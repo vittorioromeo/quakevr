@@ -1,31 +1,32 @@
-// vr_menu_pages_debug.cpp -- the VR menu's Debug pages: Recording, Cheats, the ragdoll tests, Arcane Dimensions' monsters, Debug, its Tests and Automation.
-// Split from vr_menu.cpp (a move); what they share is in vr_menu_internal.hpp.
+// vr_menu_pages_debug.cpp -- the VR menu's Debug pages: Recording, Cheats, the ragdoll tests, Arcane Dimensions'
+// monsters, Debug, its Tests and Automation. Split from vr_menu.cpp (a move); what they share is in
+// vr_menu_internal.hpp.
 
 #include "q_stdinc.h" /* (the C library its included pieces call) */
 #include "vr_menu_internal.hpp"
-#include "cmd.h" // (its .inc files)
-#include "common.h" // (its .inc files)
-#include "console.h" // (its .inc files)
-#include "cvar.h" // (its .inc files)
-#include "vr_animrec.hpp" // (its .inc files)
-#include "vr_cheats.hpp" // (its .inc files)
-#include "vr_reflex.hpp" // (the Profiling page's Reflex readout)
-#include "vr_dlssfg.hpp" // (... and Frame Generation's)
-#include "vr_fatigue.hpp" // (its .inc files)
-#include "vr_obs.hpp" // (its .inc files)
-#include "vr_ragtest.hpp" // (its .inc files)
-#include "vr_recbutton.hpp" // (its .inc files)
-#include "vr_toolgun.hpp" // (its .inc files)
+#include "cmd.h"               // (its .inc files)
+#include "common.h"            // (its .inc files)
+#include "console.h"           // (its .inc files)
+#include "cvar.h"              // (its .inc files)
+#include "vr_animrec.hpp"      // (its .inc files)
+#include "vr_cheats.hpp"       // (its .inc files)
+#include "vr_reflex.hpp"       // (the Profiling page's Reflex readout)
+#include "vr_dlssfg.hpp"       // (... and Frame Generation's)
+#include "vr_fatigue.hpp"      // (its .inc files)
+#include "vr_obs.hpp"          // (its .inc files)
+#include "vr_ragtest.hpp"      // (its .inc files)
+#include "vr_recbutton.hpp"    // (its .inc files)
+#include "vr_toolgun.hpp"      // (its .inc files)
 #include "vr_tunables_api.hpp" // (its .inc files)
-#include "vr_warmup.hpp" // (its .inc files)
-#include "vr_weight.hpp" // (its .inc files)
+#include "vr_warmup.hpp"       // (its .inc files)
+#include "vr_weight.hpp"       // (its .inc files)
 #include "vr_armourstudio.hpp"
 #include "vr_humlook.hpp"
 #include "vr_cvars.hpp"
 #include "vr_takes.hpp"
 #include "vr_tunables.hpp"
 #include "Zancle/Container/Vector.hpp" // (its .inc pieces, included inside a namespace)
-#include "Zancle/Math/MinMax.hpp" // (vr_menu_debug_tests.inc: za::max)
+#include "Zancle/Math/MinMax.hpp"      // (vr_menu_debug_tests.inc: za::max)
 
 namespace menu_detail
 {

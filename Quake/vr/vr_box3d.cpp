@@ -48,25 +48,29 @@
 //   (vr_box3d_player_push) kinematic capsules of their body's width. Kinematic bodies push props one way.
 // - Props (.vr_rigid toss and bounce entities: thrown weapons, ammo and health boxes, backpacks, armour, gibs,
 //   heads) are dynamic bodies: the convex hull of the drawn model (an alias model's frame: weapons, backpacks,
-//   armour, gibs rest on their sides as drawn; a brush model's faces: the boxes as drawn, not Quake's padded box). Mass from the volume and a density per
-//   kind (or the Mass set for its model: Held Object Offsets, vr_props.inc). Carried ones (in a hand, or both) are
-//   kinematic, following the hand, so they push other props. Solid props (.vr_rigid 2: the explosive boxes) stay
-//   SOLID_BBOX, their Quake box kept round them as they turn (solidBox), and report their hard hits (.vr_impact).
-// - Corpses lying still (vr_corpse_collide; "Corpses in the physics" below, archive/ROUND21.md, "Corpse collision") are bodies
+//   armour, gibs rest on their sides as drawn; a brush model's faces: the boxes as drawn, not Quake's padded box). Mass
+//   from the volume and a density per kind (or the Mass set for its model: Held Object Offsets, vr_props.inc). Carried
+//   ones (in a hand, or both) are kinematic, following the hand, so they push other props. Solid props (.vr_rigid 2:
+//   the explosive boxes) stay SOLID_BBOX, their Quake box kept round them as they turn (solidBox), and report their
+//   hard hits (.vr_impact).
+// - Corpses lying still (vr_corpse_collide; "Corpses in the physics" below, archive/ROUND21.md, "Corpse collision") are
+// bodies
 //   props rest on and held things meet: fixed (kinematic) or heavy dynamic bodies, their lying box or hulls fitted to
 //   their pose. Players and monsters meet them in Quake's moves as set (VR_CorpseBox).
 // - The players' hands are kinematic spheres at their fists that push solid props (syncHands, vr_box3d_hand_push).
 // - Players stand on solid props (vr_box3d_player_stand, "Standing on props": capsuleStandsOn, beforeStanding,
 //   pressStanding, rideStanding): ground to Quake's movement, their weight pressing, carried as the prop moves. Their
 //   boxes meet a solid prop's drawn box as turned, as a round column (vr_box3d_player_shape: VR_PropClip, propShape).
-// - Shots and missiles (rockets, nails, grenades, lasers, the grappling hook; the guns' traces) meet a solid prop's drawn
+// - Shots and missiles (rockets, nails, grenades, lasers, the grappling hook; the guns' traces) meet a solid prop's
+// drawn
 //   box as turned, not its Quake box (vr_box3d_shot_shape: VR_PropShotClip, shotShape).
-// - And kinematic bodies at full speed that push the other props and hold them up (syncReach, archive/ROUND21.md, "Hands and
+// - And kinematic bodies at full speed that push the other props and hold them up (syncReach, archive/ROUND21.md,
+// "Hands and
 //   weapons as bodies"): an empty hand's open hand or fist (vr_box3d_hand_props; not grenades, which the palm catches),
 //   a held weapon's drawn hull (vr_box3d_weapon_push: a grenade is batted). What was inside one as it was made (let go
 //   of, thrown, a weapon taken) passes through it until clear; what is heavier than vr_box3d_hand_hold_mass slips off.
-//   They push by mass (pushShare, limitPushes: vr_box3d_hand_mass, vr_box3d_weapon_arm_mass and each weapon's Mass, vr_box3d_push_force), as do
-//   the fists' spheres and the carried props: a flick barely moves a heavy prop.
+//   They push by mass (pushShare, limitPushes: vr_box3d_hand_mass, vr_box3d_weapon_arm_mass and each weapon's Mass,
+//   vr_box3d_push_force), as do the fists' spheres and the carried props: a flick barely moves a heavy prop.
 // - Box3D is authoritative for props: their origin, angles, velocity (.velocity, the centre of mass's), spin
 //   (.vr_spin, rad/s) and sleep (FL_ONGROUND and its groundentity) are written back every frame. What QC changes
 //   (a throw, a nudge, a force grab's drop, a knock, a teleport, keepInWorld's put-back) is seen against what was
@@ -111,20 +115,28 @@ namespace box3d::detail
 {
 [[nodiscard]] const char* kindName(Kind k)
 {
-    switch(k)
+    switch (k)
     {
-    case Kind::Prop: return "prop";
-    case Kind::Held: return "held";
-    case Kind::Mover: return "mover";
-    case Kind::Actor: return "actor";
-    case Kind::Player: return "player";
-    case Kind::Fixture: return "fixture";
-    case Kind::Corpse: return "corpse";
-    default: return "none";
+        case Kind::Prop:
+            return "prop";
+        case Kind::Held:
+            return "held";
+        case Kind::Mover:
+            return "mover";
+        case Kind::Actor:
+            return "actor";
+        case Kind::Player:
+            return "player";
+        case Kind::Fixture:
+            return "fixture";
+        case Kind::Corpse:
+            return "corpse";
+        default:
+            return "none";
     }
 }
-using geom::vec;
 using geom::store;
+using geom::vec;
 [[nodiscard]] qmodel_t* modelOf(edict_t* ent)
 {
     const int index = static_cast<int>(ent->v.modelindex);
@@ -137,7 +149,7 @@ using geom::store;
 void setFlag(edict_t* ent, int flag, bool on)
 {
     const int flags = static_cast<int>(ent->v.flags);
-    ent->v.flags = static_cast<float>(on ? flags | flag : flags & ~flag);
+    ent->v.flags    = static_cast<float>(on ? flags | flag : flags & ~flag);
     VR_FindRadius_MayMove(ent); // (findradiusmoving's movers)
 }
 [[nodiscard]] float gravityScaleOf(edict_t* ent)
@@ -158,24 +170,24 @@ void setFlag(edict_t* ent, int flag, bool on)
 // the weapon scaling; never thinner than a unit).
 void localBox(edict_t* ent, qmodel_t* model, glm::vec3& lo, glm::vec3& hi)
 {
-    if(model && model->type == mod_brush && isSolidProp(ent))
+    if (model && model->type == mod_brush && isSolidProp(ent))
     {
         // (its Quake box follows its turn: solidBox; + its model_offset: a map's own box, a submodel drawn round its
         // middle, the rerelease's func_explode)
         const glm::vec3 offset = fields().model_offset >= 0 ? fieldVec(ent, fields().model_offset) : glm::vec3{0.f};
-        lo = geom::vec(model->mins) + offset;
-        hi = geom::vec(model->maxs) + offset;
-        const float size = props::drawnSize(model); // its Size (Held Object Offsets; the alias models': modelBox)
+        lo                     = geom::vec(model->mins) + offset;
+        hi                     = geom::vec(model->maxs) + offset;
+        const float size       = props::drawnSize(model); // its Size (Held Object Offsets; the alias models': modelBox)
         lo *= size;
         hi *= size;
     }
-    else if(!model || model->type != mod_alias)
+    else if (!model || model->type != mod_alias)
     {
         lo = vec(ent->v.mins);
         hi = vec(ent->v.maxs);
         // A brush item's (an ammo box's) Size (Held Object Offsets). Not for a SOLID_BBOX one: solidBox writes its
         // Quake box from this, which would grow again each time.
-        if(static_cast<int>(ent->v.solid) != SOLID_BBOX)
+        if (static_cast<int>(ent->v.solid) != SOLID_BBOX)
         {
             const float size = props::drawnSize(model);
             lo *= size;
@@ -185,30 +197,36 @@ void localBox(edict_t* ent, qmodel_t* model, glm::vec3& lo, glm::vec3& hi)
     else
     {
         const FieldOffsets& f = fields();
-        held::modelBox(model, fieldVec(ent, f.model_scale), fieldVec(ent, f.model_scale_origin), fieldVec(ent, f.model_offset), lo, hi);
+        held::modelBox(model,
+                       fieldVec(ent, f.model_scale),
+                       fieldVec(ent, f.model_scale_origin),
+                       fieldVec(ent, f.model_offset),
+                       lo,
+                       hi);
     }
     const glm::vec3 centre = (lo + hi) * 0.5f;
-    const glm::vec3 half = glm::max((hi - lo) * 0.5f, glm::vec3{0.5f});
-    lo = centre - half;
-    hi = centre + half;
+    const glm::vec3 half   = glm::max((hi - lo) * 0.5f, glm::vec3{0.5f});
+    lo                     = centre - half;
+    hi                     = centre + half;
 }
 
 namespace
 {
 // Water, as the old solver's: things float (items, backpacks, thrown weapons: 60% under at rest); gibs sink, slowly.
 constexpr float floatDensity = 1.f / 0.6f; // relative to water's (the lift's scale)
-constexpr float sinkDensity = 0.5f;
+constexpr float sinkDensity  = 0.5f;
 } // namespace
 
 [[nodiscard]] float waterDensity(edict_t* ent)
 {
-    const bool gib = hasFlag(ent, physics::FL_FORCEGRABBABLE) && !hasFlag(ent, FL_ITEM);
-    const int index = static_cast<int>(ent->v.modelindex);
+    const bool      gib   = hasFlag(ent, physics::FL_FORCEGRABBABLE) && !hasFlag(ent, FL_ITEM);
+    const int       index = static_cast<int>(ent->v.modelindex);
     const qmodel_t* model = index > 0 && index < MAX_MODELS ? sv.models[index] : nullptr;
-    const bool wood = modelmeta::is(model, modelmeta::Id::Vrtorch) || modelmeta::has(model, modelmeta::Trait::Plank); // (a crate's pieces float)
-    if(model)
+    const bool      wood  = modelmeta::is(model, modelmeta::Id::Vrtorch) ||
+                            modelmeta::has(model, modelmeta::Trait::Plank); // (a crate's pieces float)
+    if (model)
     {
-        if(const float stone = props::stoneDensity(model); stone > 0.f)
+        if (const float stone = props::stoneDensity(model); stone > 0.f)
         {
             return 1000.f / stone; // a rock or a brick (vr_debris.cpp) sinks as stone does, faster than a gib
         }
@@ -225,14 +243,14 @@ namespace
 [[nodiscard]] int columnNode(float x, float y, float zlo, float zhi)
 {
     hull_t* hull = &sv.worldmodel->hulls[0];
-    vec3_t a{x, y, zlo}, b{x, y, zhi};
-    int num = 0;
-    while(num >= 0)
+    vec3_t  a{x, y, zlo}, b{x, y, zhi};
+    int     num = 0;
+    while (num >= 0)
     {
-        const mclipnode_t* node = hull->clipnodes + num;
-        const mplane_t* plane = hull->planes + node->planenum;
-        float da, db;
-        if(plane->type < 3)
+        const mclipnode_t* node  = hull->clipnodes + num;
+        const mplane_t*    plane = hull->planes + node->planenum;
+        float              da, db;
+        if (plane->type < 3)
         {
             da = a[plane->type] - plane->dist;
             db = b[plane->type] - plane->dist;
@@ -242,7 +260,7 @@ namespace
             da = DoublePrecisionDotProduct(plane->normal, a) - plane->dist;
             db = DoublePrecisionDotProduct(plane->normal, b) - plane->dist;
         }
-        if((da < 0) != (db < 0))
+        if ((da < 0) != (db < 0))
         {
             break;
         }
@@ -256,8 +274,8 @@ namespace
 [[nodiscard]] bool wetFrom(int node, float x, float y, float z)
 {
     vec3_t p{x, y, z};
-    int contents = SV_HullPointContents(&sv.worldmodel->hulls[0], node, p); // (SV_PointContents' steps)
-    if(worldtrace::isLiquid(contents))
+    int    contents = SV_HullPointContents(&sv.worldmodel->hulls[0], node, p); // (SV_PointContents' steps)
+    if (worldtrace::isLiquid(contents))
     {
         contents = worldtrace::liquidKind(contents); // (a current: water)
     }
@@ -270,24 +288,24 @@ namespace
 // 2 to 15 point tests each step, 0.26 ms a frame of secret2's fight).
 [[nodiscard]] float submerged(const glm::vec3& c, float lo, float hi)
 {
-    const int node = columnNode(c.x, c.y, za::min(lo, c.z), za::max(hi, c.z));
-    float under = lo;
-    if(!wetFrom(node, c.x, c.y, lo))
+    const int node  = columnNode(c.x, c.y, za::min(lo, c.z), za::max(hi, c.z));
+    float     under = lo;
+    if (!wetFrom(node, c.x, c.y, lo))
     {
-        if(!wetFrom(node, c.x, c.y, c.z))
+        if (!wetFrom(node, c.x, c.y, c.z))
         {
             return 0.f;
         }
         under = c.z; // the bottom in a floor
     }
-    if(wetFrom(node, c.x, c.y, hi))
+    if (wetFrom(node, c.x, c.y, hi))
     {
         return 1.f;
     }
     float above = hi;
-    for(int i = 0; i < 12; i++)
+    for (int i = 0; i < 12; i++)
     {
-        const float mid = (under + above) * 0.5f;
+        const float mid                                = (under + above) * 0.5f;
         (wetFrom(node, c.x, c.y, mid) ? under : above) = mid;
     }
     return CLAMP(0.f, ((under + above) * 0.5f - lo) / za::max(hi - lo, 0.01f), 1.f);
@@ -312,31 +330,31 @@ namespace
 // Densities (kg/m^3) of the props' hulls: only their ratios matter (what knocks what how far).
 [[nodiscard]] float densityOf(edict_t* ent, const qmodel_t* model)
 {
-    if(model->type == mod_brush)
+    if (model->type == mod_brush)
     {
         return 400.f; // ammo and health boxes: full of shells, nails, cells, medkits
     }
-    if(isGrenade(model))
+    if (isGrenade(model))
     {
         return 2000.f; // an iron shell full of explosive
     }
-    if(modelmeta::has(model, modelmeta::Trait::LiveShell))
+    if (modelmeta::has(model, modelmeta::Trait::LiveShell))
     {
         return 1300.f; // a shotgun shell: plastic, lead shot, a brass head (its slot's Mass sets it: 40 g)
     }
-    if(modelmeta::has(model, modelmeta::Trait::Magazine) || modelmeta::has(model, modelmeta::Trait::LiveRound))
+    if (modelmeta::has(model, modelmeta::Trait::Magazine) || modelmeta::has(model, modelmeta::Trait::LiveRound))
     {
         return 1500.f; // a magazine: a steel box of nails, a cell (its slot's Mass sets it)
     }
-    if(const float stone = props::stoneDensity(model); stone > 0.f)
+    if (const float stone = props::stoneDensity(model); stone > 0.f)
     {
         return stone; // the rocks and bricks lying about (vr_debris.cpp)
     }
-    if(isWeaponLike(ent))
+    if (isWeaponLike(ent))
     {
         return 700.f; // guns and blades (their hulls are partly air), keys
     }
-    if(hasFlag(ent, FL_ITEM))
+    if (hasFlag(ent, FL_ITEM))
     {
         return modelmeta::has(model, modelmeta::Trait::ContainsArmor) ? 600.f : 250.f; // armour; backpacks
     }
@@ -358,7 +376,7 @@ namespace
 [[nodiscard]] float massSetting(edict_t* ent, const qmodel_t* model)
 {
     // Its own (QC .vr_prop_mass: a small gib, the gibs' models scaled down) over its model's.
-    if(const float own = ent && fields().vr_prop_mass >= 0 ? fieldFloat(ent, fields().vr_prop_mass) : 0.f; own > 0.f)
+    if (const float own = ent && fields().vr_prop_mass >= 0 ? fieldFloat(ent, fields().vr_prop_mass) : 0.f; own > 0.f)
     {
         return own;
     }
@@ -370,9 +388,10 @@ namespace
 // rigid hull of a backpack lands on an edge and tumbles down a gentle slope like a crate).
 [[nodiscard]] bool isSoft(edict_t* ent, const qmodel_t* model)
 {
-    return model->type == mod_alias && !isWeaponLike(ent) && !modelmeta::has(model, modelmeta::Trait::ContainsArmor) && !isGrenade(model) &&
-        !modelmeta::has(model, modelmeta::Trait::LiveShell) && !modelmeta::has(model, modelmeta::Trait::Magazine) &&
-        !modelmeta::has(model, modelmeta::Trait::LiveRound) && props::stoneDensity(model) <= 0.f; // (rocks and bricks are hard; a shell bounces and rolls)
+    return model->type == mod_alias && !isWeaponLike(ent) && !modelmeta::has(model, modelmeta::Trait::ContainsArmor) &&
+           !isGrenade(model) && !modelmeta::has(model, modelmeta::Trait::LiveShell) &&
+           !modelmeta::has(model, modelmeta::Trait::Magazine) && !modelmeta::has(model, modelmeta::Trait::LiveRound) &&
+           props::stoneDensity(model) <= 0.f; // (rocks and bricks are hard; a shell bounces and rolls)
 }
 
 // Whether part `b` of `r` was cut off (its body is the part it was cut from's).
@@ -385,7 +404,7 @@ namespace
 [[nodiscard]] int partsLeft(const RagdollBodies& r)
 {
     int n = 0;
-    for(int b = 0; b < r.count; b++)
+    for (int b = 0; b < r.count; b++)
     {
         n += (r.cut & (1u << b)) ? 0 : 1;
     }
@@ -400,35 +419,35 @@ namespace
 {
 void runStepTask(void* p)
 {
-    StepTask& t = *static_cast<StepTask*>(p);
-    qcvm_t* const vm = qcvm;
+    StepTask&           t       = *static_cast<StepTask*>(p);
+    qcvm_t* const       vm      = qcvm;
     globalvars_t* const globals = pr_global_struct;
-    qcvm = t.vm;
-    pr_global_struct = t.globals;
+    qcvm                        = t.vm;
+    pr_global_struct            = t.globals;
     t.fn(t.context);
-    qcvm = vm;
+    qcvm             = vm;
     pr_global_struct = globals;
 }
 } // namespace
 
-// Box3D's b3EnqueueTaskCallback (`user`: the world's StepTasks): on the pool; with one worker, no pool or past the bound, here and now
-// (nullptr: nothing to finish).
+// Box3D's b3EnqueueTaskCallback (`user`: the world's StepTasks): on the pool; with one worker, no pool or past the
+// bound, here and now (nullptr: nothing to finish).
 void* enqueueStepTask(b3TaskCallback* fn, void* context, void* user, b3TaskType /*type*/)
 {
-    StepTasks& w = *static_cast<StepTasks*>(user);
+    StepTasks&        w    = *static_cast<StepTasks*>(user);
     jobs::Pool* const pool = jobs::pool();
-    const int n = static_cast<int>(w.tasks.size());
-    const int i = w.workers > 1 && pool ? w.next.fetchAddRelaxed(1) : n;
-    if(i >= n)
+    const int         n    = static_cast<int>(w.tasks.size());
+    const int         i    = w.workers > 1 && pool ? w.next.fetchAddRelaxed(1) : n;
+    if (i >= n)
     {
         fn(context);
         return nullptr;
     }
     StepTask& t = w.tasks[static_cast<za::SizeT>(i)];
-    t.fn = fn;
-    t.context = context;
-    t.vm = qcvm;
-    t.globals = pr_global_struct;
+    t.fn        = fn;
+    t.context   = context;
+    t.vm        = qcvm;
+    t.globals   = pr_global_struct;
     t.task.post(*pool, runStepTask, &t);
     return &t;
 }
@@ -447,17 +466,16 @@ void applySimdWidth(b3WorldId id)
 
 namespace
 {
-// Box3D's workers: the game's pool's and this thread, at most vr_box3d_workers (0: no cap but Box3D's 32); 1 (the step on
-// this thread alone) with vr_box3d_threads 0, without a pool, with vr_jobs_parallel 0 (the single-threaded reference),
-// while vr_debug_box3d 2 prints from the callbacks (only the main thread prints), or while fewer than
-// vr_box3d_threads_bodies bodies are awake (`awake`; with `current` workers above one, back to one under three quarters of
-// it, so it doesn't flip each frame): a smaller step costs more handed out than on one thread (archive/ROUND21.md, "Box3D on the
-// pool").
+// Box3D's workers: the game's pool's and this thread, at most vr_box3d_workers (0: no cap but Box3D's 32); 1 (the step
+// on this thread alone) with vr_box3d_threads 0, without a pool, with vr_jobs_parallel 0 (the single-threaded
+// reference), while vr_debug_box3d 2 prints from the callbacks (only the main thread prints), or while fewer than vr_box3d_threads_bodies
+// bodies are awake (`awake`; with `current` workers above one, back to one under three quarters of it, so it doesn't
+// flip each frame): a smaller step costs more handed out than on one thread (archive/ROUND21.md, "Box3D on the pool").
 [[nodiscard]] int stepWorkers(int awake, int current)
 {
     const float least = za::max(vr_box3d_threads_bodies.value, 0.f) * (current > 1 ? 0.75f : 1.f);
-    if(!vr_box3d_threads.value || !jobs::pool() || !jobs::parallel() || vr_debug_box3d.value >= 2.f ||
-       static_cast<float>(awake) < least)
+    if (!vr_box3d_threads.value || !jobs::pool() || !jobs::parallel() || vr_debug_box3d.value >= 2.f ||
+        static_cast<float>(awake) < least)
     {
         return 1;
     }
@@ -480,7 +498,7 @@ namespace
 }
 [[nodiscard]] Slot& slotOf(int num)
 {
-    if(num >= static_cast<int>(world->slots.size()))
+    if (num >= static_cast<int>(world->slots.size()))
     {
         world->slots.resize(static_cast<za::SizeT>(num) + 64);
     }
@@ -489,7 +507,7 @@ namespace
 void markSlotActive(int num)
 {
     const auto word = static_cast<za::SizeT>(num) >> 6;
-    if(word >= world->slotsActive.size())
+    if (word >= world->slotsActive.size())
     {
         world->slotsActive.resize(word + 1, 0);
     }
@@ -498,15 +516,15 @@ void markSlotActive(int num)
 int nextActiveSlot(int from)
 {
     const za::Vector<za::U64>& bits = world->slotsActive;
-    auto w = static_cast<za::SizeT>(from + 1) >> 6;
-    if(w >= bits.size())
+    auto                       w    = static_cast<za::SizeT>(from + 1) >> 6;
+    if (w >= bits.size())
     {
         return 0;
     }
     za::U64 word = bits[w] & (~za::U64{0} << ((from + 1) & 63));
-    while(!word)
+    while (!word)
     {
-        if(++w >= bits.size())
+        if (++w >= bits.size())
         {
             return 0;
         }
@@ -516,16 +534,16 @@ int nextActiveSlot(int from)
 }
 void destroyBody(Slot& s)
 {
-    if(s.ragdoll >= 0 && s.ragdoll < static_cast<int>(world->ragdolls.size()))
+    if (s.ragdoll >= 0 && s.ragdoll < static_cast<int>(world->ragdolls.size()))
     {
         // A ragdoll's parts (their joints go with them), the hands holding it, and the client's drawing of it.
         RagdollBodies& r = world->ragdolls[static_cast<za::SizeT>(s.ragdoll)];
         dropGrabsOf(r.num);
         ragactive::end(r.active); // (its pin's anchor)
-        for(int b = 0; b < r.count; b++)
+        for (int b = 0; b < r.count; b++)
         {
             const b3BodyId body = r.body[static_cast<za::SizeT>(b)];
-            if(B3_IS_NON_NULL(body) && b3Body_IsValid(body))
+            if (B3_IS_NON_NULL(body) && b3Body_IsValid(body))
             {
                 b3DestroyBody(body);
             }
@@ -535,7 +553,7 @@ void destroyBody(Slot& s)
         s = Slot{};
         return;
     }
-    if(B3_IS_NON_NULL(s.body) && b3Body_IsValid(s.body))
+    if (B3_IS_NON_NULL(s.body) && b3Body_IsValid(s.body))
     {
         b3DestroyBody(s.body);
     }
@@ -543,53 +561,53 @@ void destroyBody(Slot& s)
 }
 void updateSettings()
 {
-    if(const int workers = stepWorkers(b3World_GetAwakeBodyCount(world->id), world->tasks.workers);
-       workers != world->tasks.workers)
+    if (const int workers = stepWorkers(b3World_GetAwakeBodyCount(world->id), world->tasks.workers);
+        workers != world->tasks.workers)
     {
         b3World_SetWorkerCount(world->id, workers);
         world->tasks.workers = workers;
     }
     const float g = sv_gravity.value;
-    if(g != world->gravity)
+    if (g != world->gravity)
     {
         b3World_SetGravity(world->id, b3Vec3{0.f, 0.f, -g / world->m2u});
         world->gravity = g;
     }
     const float friction = za::max(vr_throw_friction.value, 0.f), restitution = CLAMP(0.f, vr_throw_restitution.value, 1.f);
-    if(friction == world->friction && restitution == world->restitution)
+    if (friction == world->friction && restitution == world->restitution)
     {
         return;
     }
-    const bool first = world->friction < 0.f;
-    world->friction = friction;
+    const bool first   = world->friction < 0.f;
+    world->friction    = friction;
     world->restitution = restitution;
-    if(first)
+    if (first)
     {
         return; // (made with them)
     }
     // The materials: vr_throw_friction everywhere (Box3D mixes sqrt(a * b)), the props' vr_throw_restitution (it
     // takes the larger).
-    if(B3_IS_NON_NULL(world->worldShape))
+    if (B3_IS_NON_NULL(world->worldShape))
     {
         b3Shape_SetFriction(world->worldShape, friction);
     }
     za::Array<b3ShapeId, 64> shapes;
-    for(Slot& s : world->slots)
+    for (Slot& s : world->slots)
     {
-        if(s.kind == Kind::None || s.kind == Kind::Corpse) // (a corpse's friction is its own: vr_corpse_collide_friction)
+        if (s.kind == Kind::None || s.kind == Kind::Corpse) // (a corpse's friction is its own: vr_corpse_collide_friction)
         {
             continue;
         }
         const int count = b3Body_GetShapes(s.body, shapes.data(), static_cast<int>(shapes.size()));
-        for(int i = 0; i < count; i++)
+        for (int i = 0; i < count; i++)
         {
             b3Shape_SetFriction(shapes[i], friction);
-            if((s.kind == Kind::Prop || s.kind == Kind::Held) && !s.soft)
+            if ((s.kind == Kind::Prop || s.kind == Kind::Held) && !s.soft)
             {
                 b3Shape_SetRestitution(shapes[i], s.model && isGrenade(s.model) ? grenadeRestitution : restitution);
             }
         }
-        if(s.kind == Kind::Prop)
+        if (s.kind == Kind::Prop)
         {
             b3Body_SetAngularDamping(s.body, za::max(vr_throw_spin_drag.value, 0.f));
         }
@@ -598,53 +616,53 @@ void updateSettings()
 void destroyWorld()
 {
     joinHeldGuns(nullptr, true); // (no cut left running past its world: gunShapes is the session's)
-    if(!world)
+    if (!world)
     {
         return;
     }
-    for(ToolJointRecord& j : toolRecords.joints)
+    for (ToolJointRecord& j : toolRecords.joints)
     {
         j.id = b3_nullJointId; // (gone with the world: made again in the next one, syncToolJoints)
     }
     ragdoll::unpublishAll();
-    if(b3World_IsValid(world->id))
+    if (b3World_IsValid(world->id))
     {
         b3DestroyWorld(world->id);
     }
     keepPendingHulls(); // (built ahead, not taken: freed below with the rest)
-    for(auto& [key, hull] : world->propHulls)
+    for (auto& [key, hull] : world->propHulls)
     {
-        if(hull)
+        if (hull)
         {
             b3DestroyHull(hull);
         }
     }
-    for(auto& [key, hulls] : world->corpseHulls)
+    for (auto& [key, hulls] : world->corpseHulls)
     {
-        for(b3HullData* hull : hulls)
+        for (b3HullData* hull : hulls)
         {
             b3DestroyHull(hull);
         }
     }
-    for(auto& [key, hulls] : world->gunPieces)
+    for (auto& [key, hulls] : world->gunPieces)
     {
-        for(b3HullData* hull : hulls)
+        for (b3HullData* hull : hulls)
         {
             b3DestroyHull(hull);
         }
     }
-    for(auto& [model, hulls] : world->moverHulls)
+    for (auto& [model, hulls] : world->moverHulls)
     {
-        for(b3HullData* hull : hulls)
+        for (b3HullData* hull : hulls)
         {
             b3DestroyHull(hull);
         }
     }
-    for(const World::RetiredHull& r : world->retiredHulls)
+    for (const World::RetiredHull& r : world->retiredHulls)
     {
         b3DestroyHull(r.hull);
     }
-    if(vr_debug_box3d.value)
+    if (vr_debug_box3d.value)
     {
         Con_Printf("box3d: world destroyed after %d steps\n", world->steps);
     }
@@ -652,60 +670,62 @@ void destroyWorld()
 }
 void buildWorld()
 {
-    world = za::makeUnique<World>();
-    world->map = sv.worldmodel;
-    world->generation = worldGeneration();
-    world->m2u = units::metresToUnits();
-    world->gravity = sv_gravity.value;
-    world->friction = za::max(vr_throw_friction.value, 0.f);
+    world              = za::makeUnique<World>();
+    world->map         = sv.worldmodel;
+    world->generation  = worldGeneration();
+    world->m2u         = units::metresToUnits();
+    world->gravity     = sv_gravity.value;
+    world->friction    = za::max(vr_throw_friction.value, 0.f);
     world->restitution = CLAMP(0.f, vr_throw_restitution.value, 1.f);
 
-    b3WorldDef def = b3DefaultWorldDef();
-    def.gravity = b3Vec3{0.f, 0.f, -world->gravity / world->m2u};
-    def.enableSleep = true;
+    b3WorldDef def       = b3DefaultWorldDef();
+    def.gravity          = b3Vec3{0.f, 0.f, -world->gravity / world->m2u};
+    def.enableSleep      = true;
     def.enableContinuous = true;
     // Gyroscopic torque on every body that is not exactly isotropic (upstream's default 0.2 leaves it out for near-
     // isotropic ones): the throw's spin alignment (spinAlign) relies on Box3D's gyroscopic step.
     def.isotropicInertiaTolerance = 0.f;
     // Its tasks on the game's pool (enqueueStepTask), with stepWorkers' workers (1: all of them on this thread).
     world->tasks.workers = stepWorkers(0, 1);
-    def.workerCount = static_cast<za::U32>(world->tasks.workers);
-    def.enqueueTask = enqueueStepTask;
-    def.finishTask = finishStepTask;
-    def.userTaskContext = &world->tasks;
+    def.workerCount      = static_cast<za::U32>(world->tasks.workers);
+    def.enqueueTask      = enqueueStepTask;
+    def.finishTask       = finishStepTask;
+    def.userTaskContext  = &world->tasks;
     // Room for the map's entities as bodies and a pile's contacts from the start: no growing (a reallocation and copy
     // of Box3D's arrays) in the frame a pile collapses.
-    def.capacity.staticBodyCount = 1;
-    def.capacity.staticShapeCount = 1;
-    def.capacity.dynamicBodyCount = za::max(qcvm->num_edicts, 256);
+    def.capacity.staticBodyCount   = 1;
+    def.capacity.staticShapeCount  = 1;
+    def.capacity.dynamicBodyCount  = za::max(qcvm->num_edicts, 256);
     def.capacity.dynamicShapeCount = za::max(qcvm->num_edicts, 256) + 256;
-    def.capacity.contactCount = 4096;
-    world->id = b3CreateWorld(&def);
+    def.capacity.contactCount      = 4096;
+    world->id                      = b3CreateWorld(&def);
     b3World_SetCustomFilterCallback(world->id, shouldCollide, nullptr);
     b3World_SetPreSolveCallback(world->id, preSolve, nullptr);
 
     world->mesh = cachedWorldMesh(sv.worldmodel, world->m2u);
-    if(world->mesh)
+    if (world->mesh)
     {
-        b3BodyDef body = b3DefaultBodyDef();
-        body.type = b3_staticBody;
-        body.userData = userOf(0);
-        const b3BodyId id = b3CreateBody(world->id, &body);
-        b3ShapeDef shape = shapeDef(0, catWorld, catProp | catCorpse);
-        world->worldShape = b3CreateMeshShape(id, &shape, world->mesh, b3Vec3_one);
+        b3BodyDef body       = b3DefaultBodyDef();
+        body.type            = b3_staticBody;
+        body.userData        = userOf(0);
+        const b3BodyId id    = b3CreateBody(world->id, &body);
+        b3ShapeDef     shape = shapeDef(0, catWorld, catProp | catCorpse);
+        world->worldShape    = b3CreateMeshShape(id, &shape, world->mesh, b3Vec3_one);
     }
     {
         // (A pushable corpse turning about its yaw only is held upright by a motion lock joint to this: Box3D's motion
         // locks became a joint upstream, #236. vr_box3d_props.cpp, makeBody.)
         b3BodyDef anchor = b3DefaultBodyDef();
-        anchor.type = b3_staticBody;
-        world->anchor = b3CreateBody(world->id, &anchor);
+        anchor.type      = b3_staticBody;
+        world->anchor    = b3CreateBody(world->id, &anchor);
     }
     world->slots.resize(static_cast<za::SizeT>(qcvm->num_edicts) + 64);
-    if(vr_debug_box3d.value)
+    if (vr_debug_box3d.value)
     {
-        Con_Printf("box3d: world for %s, %d triangles, %.1f units a metre\n", sv.worldmodel->name,
-            world->mesh ? world->mesh->triangleCount : 0, world->m2u);
+        Con_Printf("box3d: world for %s, %d triangles, %.1f units a metre\n",
+                   sv.worldmodel->name,
+                   world->mesh ? world->mesh->triangleCount : 0,
+                   world->m2u);
     }
 }
 [[nodiscard]] bool wanted()
@@ -716,7 +736,7 @@ void buildWorld()
 // A toolgun joint's body: a prop's (loose or pinned), null if it has none now.
 [[nodiscard]] b3BodyId toolJointBody(int num)
 {
-    if(num <= 0 || num >= qcvm->num_edicts || num >= static_cast<int>(world->slots.size()) || EDICT_NUM(num)->free)
+    if (num <= 0 || num >= qcvm->num_edicts || num >= static_cast<int>(world->slots.size()) || EDICT_NUM(num)->free)
     {
         return b3_nullBodyId;
     }
@@ -728,79 +748,80 @@ void buildWorld()
 // once both bodies are there and one of them moves (Box3D joins nothing to nothing that moves).
 void syncToolJoints()
 {
-    for(ToolJointRecord& j : toolRecords.joints)
+    for (ToolJointRecord& j : toolRecords.joints)
     {
-        if(B3_IS_NON_NULL(j.id) && b3Joint_IsValid(j.id))
+        if (B3_IS_NON_NULL(j.id) && b3Joint_IsValid(j.id))
         {
             continue;
         }
-        j.id = b3_nullJointId;
+        j.id             = b3_nullJointId;
         const b3BodyId a = toolJointBody(j.a), b = toolJointBody(j.b);
-        if(B3_IS_NULL(a) || B3_IS_NULL(b) ||
-            (b3Body_GetType(a) != b3_dynamicBody && b3Body_GetType(b) != b3_dynamicBody))
+        if (B3_IS_NULL(a) || B3_IS_NULL(b) || (b3Body_GetType(a) != b3_dynamicBody && b3Body_GetType(b) != b3_dynamicBody))
         {
             continue;
         }
-        const auto setBase = [&](b3JointDef& base) {
-            base.bodyIdA = a;
-            base.bodyIdB = b;
-            base.localFrameA = j.frameA;
-            base.localFrameB = j.frameB;
+        const auto setBase = [&](b3JointDef& base)
+        {
+            base.bodyIdA          = a;
+            base.bodyIdB          = b;
+            base.localFrameA      = j.frameA;
+            base.localFrameB      = j.frameB;
             base.collideConnected = j.kind == qvr::box3d::ToolJoint::Rope || j.kind == qvr::box3d::ToolJoint::Spring;
         };
-        switch(j.kind)
+        switch (j.kind)
         {
-        case qvr::box3d::ToolJoint::Weld:
-        {
-            b3WeldJointDef jd = b3DefaultWeldJointDef();
-            setBase(jd.base);
-            j.id = b3CreateWeldJoint(world->id, &jd);
-            break;
-        }
-        case qvr::box3d::ToolJoint::Ball:
-        {
-            b3SphericalJointDef jd = b3DefaultSphericalJointDef();
-            setBase(jd.base);
-            j.id = b3CreateSphericalJoint(world->id, &jd);
-            break;
-        }
-        case qvr::box3d::ToolJoint::Hinge:
-        {
-            b3RevoluteJointDef jd = b3DefaultRevoluteJointDef();
-            setBase(jd.base);
-            j.id = b3CreateRevoluteJoint(world->id, &jd);
-            break;
-        }
-        case qvr::box3d::ToolJoint::Slider:
-        {
-            b3PrismaticJointDef jd = b3DefaultPrismaticJointDef();
-            setBase(jd.base);
-            j.id = b3CreatePrismaticJoint(world->id, &jd);
-            break;
-        }
-        case qvr::box3d::ToolJoint::Rope:
-        case qvr::box3d::ToolJoint::Spring:
-        {
-            b3DistanceJointDef jd = b3DefaultDistanceJointDef();
-            setBase(jd.base);
-            jd.length = j.length;
-            jd.enableSpring = true; // (a rope: no stiffness, held within its length by the limit)
-            if(j.kind == qvr::box3d::ToolJoint::Rope)
+            case qvr::box3d::ToolJoint::Weld:
             {
-                jd.hertz = 0.f;
-                jd.enableLimit = true;
-                jd.minLength = 0.f;
-                jd.maxLength = j.length;
+                b3WeldJointDef jd = b3DefaultWeldJointDef();
+                setBase(jd.base);
+                j.id = b3CreateWeldJoint(world->id, &jd);
+                break;
             }
-            else
+            case qvr::box3d::ToolJoint::Ball:
             {
-                jd.hertz = 2.f;
-                jd.dampingRatio = 0.2f;
+                b3SphericalJointDef jd = b3DefaultSphericalJointDef();
+                setBase(jd.base);
+                j.id = b3CreateSphericalJoint(world->id, &jd);
+                break;
             }
-            j.id = b3CreateDistanceJoint(world->id, &jd);
-            break;
-        }
-        default: break;
+            case qvr::box3d::ToolJoint::Hinge:
+            {
+                b3RevoluteJointDef jd = b3DefaultRevoluteJointDef();
+                setBase(jd.base);
+                j.id = b3CreateRevoluteJoint(world->id, &jd);
+                break;
+            }
+            case qvr::box3d::ToolJoint::Slider:
+            {
+                b3PrismaticJointDef jd = b3DefaultPrismaticJointDef();
+                setBase(jd.base);
+                j.id = b3CreatePrismaticJoint(world->id, &jd);
+                break;
+            }
+            case qvr::box3d::ToolJoint::Rope:
+            case qvr::box3d::ToolJoint::Spring:
+            {
+                b3DistanceJointDef jd = b3DefaultDistanceJointDef();
+                setBase(jd.base);
+                jd.length       = j.length;
+                jd.enableSpring = true; // (a rope: no stiffness, held within its length by the limit)
+                if (j.kind == qvr::box3d::ToolJoint::Rope)
+                {
+                    jd.hertz       = 0.f;
+                    jd.enableLimit = true;
+                    jd.minLength   = 0.f;
+                    jd.maxLength   = j.length;
+                }
+                else
+                {
+                    jd.hertz        = 2.f;
+                    jd.dampingRatio = 0.2f;
+                }
+                j.id = b3CreateDistanceJoint(world->id, &jd);
+                break;
+            }
+            default:
+                break;
         }
         b3Body_SetAwake(a, true);
         b3Body_SetAwake(b, true);
@@ -809,29 +830,29 @@ void syncToolJoints()
 
 namespace
 {
-// Where a rope holds a body, in its frame (units; the body's frame is its edict's origin and angles, its shapes the model
-// as drawn: vr_box3d_props.cpp createBody): the model's point `p` as drawn.
+// Where a rope holds a body, in its frame (units; the body's frame is its edict's origin and angles, its shapes the
+// model as drawn: vr_box3d_props.cpp createBody): the model's point `p` as drawn.
 [[nodiscard]] glm::vec3 drawnEnd(edict_t* e, const glm::vec3& p)
 {
-    const int index = static_cast<int>(e->v.modelindex);
-    const qmodel_t* model = index > 0 && index < MAX_MODELS ? sv.models[index] : nullptr;
-    const FieldOffsets& f = fields();
+    const int           index = static_cast<int>(e->v.modelindex);
+    const qmodel_t*     model = index > 0 && index < MAX_MODELS ? sv.models[index] : nullptr;
+    const FieldOffsets& f     = fields();
     return held::drawnPoint(model, fieldVec(e, f.model_scale), fieldVec(e, f.model_scale_origin), fieldVec(e, f.model_offset), p);
 }
 } // namespace
 
 // The things lying about held to a weapon lying about (a thrown_weapon) by a rope, each naming the other by
-// .vr_fuellink: the fuelled guns' tanks (QC vr_ad_enemyguns.qc "Fuel tanks"; classname vr_fueltank), from the gun's origin
-// (its grip) to the tank's (its middle), slack to vr_adgun_tank_rope m (or as far apart as they are when it is made, a
-// little more); the death sergeant's flails' heads (QC vr_ad_melee.qc "The flail lying about"; vr_flailhead), from the
-// handle's tip (its made model's: admelee::tipOf) to the head's ring (+x ringReach from its ball's middle), slack to the
-// chain's length, vr_flail_chain m (the held head's rope: vr_box3d_flail.cpp). Box3D's distance joint, no spring.
-// Found again each frame, so a saved game, a new world or a body made again (a hand carrying either: a kinematic body)
-// has its rope again; a pair gone, its joint goes.
+// .vr_fuellink: the fuelled guns' tanks (QC vr_ad_enemyguns.qc "Fuel tanks"; classname vr_fueltank), from the gun's
+// origin (its grip) to the tank's (its middle), slack to vr_adgun_tank_rope m (or as far apart as they are when it is
+// made, a little more); the death sergeant's flails' heads (QC vr_ad_melee.qc "The flail lying about"; vr_flailhead),
+// from the handle's tip (its made model's: admelee::tipOf) to the head's ring (+x ringReach from its ball's middle),
+// slack to the chain's length, vr_flail_chain m (the held head's rope: vr_box3d_flail.cpp). Box3D's distance joint, no
+// spring. Found again each frame, so a saved game, a new world or a body made again (a hand carrying either: a
+// kinematic body) has its rope again; a pair gone, its joint goes.
 void syncPropRopes()
 {
     const int link = fields().vr_fuellink;
-    if(link < 0)
+    if (link < 0)
     {
         return;
     }
@@ -843,102 +864,105 @@ void syncPropRopes()
         const int b = qvr::edictindex::nextClassname(from, "vr_flailhead");
         return a > 0 && b > 0 ? za::min(a, b) : za::max(a, b);
     };
-    for(int n = nextEnd(svs.maxclients); n > 0; n = nextEnd(n))
+    for (int n = nextEnd(svs.maxclients); n > 0; n = nextEnd(n))
     {
         edict_t* t = EDICT_NUM(n);
-        if(t->free || fieldInt(t, link) == 0)
+        if (t->free || fieldInt(t, link) == 0)
         {
             continue;
         }
         const char* klass = PR_GetString(t->v.classname);
-        const bool tank = !ZA_STRCMP(klass, "vr_fueltank");
-        if(!tank && ZA_STRCMP(klass, "vr_flailhead"))
+        const bool  tank  = !ZA_STRCMP(klass, "vr_fueltank");
+        if (!tank && ZA_STRCMP(klass, "vr_flailhead"))
         {
             continue;
         }
         const World::RopeKind kind = tank ? World::RopeKind::Tank : World::RopeKind::Flail;
-        edict_t* g = PROG_TO_EDICT(fieldInt(t, link));
-        const int gn = NUM_FOR_EDICT(g);
-        if(gn <= svs.maxclients || g->free || fieldInt(g, link) != EDICT_TO_PROG(t) ||
+        edict_t*              g    = PROG_TO_EDICT(fieldInt(t, link));
+        const int             gn   = NUM_FOR_EDICT(g);
+        if (gn <= svs.maxclients || g->free || fieldInt(g, link) != EDICT_TO_PROG(t) ||
             ZA_STRCMP(PR_GetString(g->v.classname), "thrown_weapon") ||
             (!tank && ZA_STRCMP(PR_GetString(g->v.model), qvr::admelee::flailModel)))
         {
             continue;
         }
         World::FuelRope* r = nullptr;
-        for(World::FuelRope& x : world->fuelRopes)
+        for (World::FuelRope& x : world->fuelRopes)
         {
-            if(x.tank == n && x.kind == kind)
+            if (x.tank == n && x.kind == kind)
             {
                 r = &x;
                 break;
             }
         }
-        if(!r)
+        if (!r)
         {
             world->fuelRopes.pushBack(World::FuelRope{});
-            r = &world->fuelRopes.back();
+            r       = &world->fuelRopes.back();
             r->tank = n;
             r->kind = kind;
         }
-        r->seen = frame;
+        r->seen           = frame;
         const b3BodyId gb = toolJointBody(gn), tb = toolJointBody(n);
-        const bool live = B3_IS_NON_NULL(r->id) && b3Joint_IsValid(r->id);
-        if(live && r->gun == gn && B3_ID_EQUALS(gb, r->gunBody) && B3_ID_EQUALS(tb, r->tankBody))
+        const bool     live = B3_IS_NON_NULL(r->id) && b3Joint_IsValid(r->id);
+        if (live && r->gun == gn && B3_ID_EQUALS(gb, r->gunBody) && B3_ID_EQUALS(tb, r->tankBody))
         {
             continue;
         }
-        if(live)
+        if (live)
         {
             b3DestroyJoint(r->id, true);
         }
-        r->id = b3_nullJointId;
-        r->gun = gn;
-        r->gunBody = gb;
+        r->id       = b3_nullJointId;
+        r->gun      = gn;
+        r->gunBody  = gb;
         r->tankBody = tb;
-        if(B3_IS_NULL(gb) || B3_IS_NULL(tb) || (b3Body_GetType(gb) != b3_dynamicBody && b3Body_GetType(tb) != b3_dynamicBody))
+        if (B3_IS_NULL(gb) || B3_IS_NULL(tb) ||
+            (b3Body_GetType(gb) != b3_dynamicBody && b3Body_GetType(tb) != b3_dynamicBody))
         {
             continue; // (made once both are there and one of them moves)
         }
-        if(tank)
+        if (tank)
         {
             const float apart = glm::length(glmv(b3Body_GetPosition(gb)) - glmv(b3Body_GetPosition(tb)));
-            r->length = za::max(za::max(vr_adgun_tank_rope.value, 0.1f), apart + 0.02f);
+            r->length         = za::max(za::max(vr_adgun_tank_rope.value, 0.1f), apart + 0.02f);
             r->gunEnd = r->tankEnd = glm::vec3{0.f};
         }
         else
         {
             glm::vec3 tip, hand;
-            if(!qvr::admelee::tipOf(qvr::admelee::flailModel, tip, hand))
+            if (!qvr::admelee::tipOf(qvr::admelee::flailModel, tip, hand))
             {
                 continue; // (no flail made: AD's data not there)
             }
-            r->gunEnd = drawnEnd(g, tip);
+            r->gunEnd  = drawnEnd(g, tip);
             r->tankEnd = drawnEnd(t, glm::vec3{qvr::admelee::flailRingReach, 0.f, 0.f});
-            r->length = za::clamp(vr_flail_chain.value, 0.1f, 2.f);
+            r->length  = za::clamp(vr_flail_chain.value, 0.1f, 2.f);
         }
-        b3DistanceJointDef jd = b3DefaultDistanceJointDef();
-        jd.base.bodyIdA = gb;
-        jd.base.bodyIdB = tb;
-        jd.base.localFrameA = b3Transform{world->toM(r->gunEnd), toB3(glm::quat{1.f, 0.f, 0.f, 0.f})};
-        jd.base.localFrameB = b3Transform{world->toM(r->tankEnd), toB3(glm::quat{1.f, 0.f, 0.f, 0.f})};
+        b3DistanceJointDef jd    = b3DefaultDistanceJointDef();
+        jd.base.bodyIdA          = gb;
+        jd.base.bodyIdB          = tb;
+        jd.base.localFrameA      = b3Transform{world->toM(r->gunEnd), toB3(glm::quat{1.f, 0.f, 0.f, 0.f})};
+        jd.base.localFrameB      = b3Transform{world->toM(r->tankEnd), toB3(glm::quat{1.f, 0.f, 0.f, 0.f})};
         jd.base.collideConnected = false;
-        jd.length = r->length;
-        jd.enableSpring = true; // (a rope: no stiffness, held within its length by the limit; the toolgun's)
-        jd.hertz = 0.f;
-        jd.enableLimit = true;
-        jd.minLength = 0.f;
-        jd.maxLength = r->length;
-        r->id = b3CreateDistanceJoint(world->id, &jd);
+        jd.length                = r->length;
+        jd.enableSpring          = true; // (a rope: no stiffness, held within its length by the limit; the toolgun's)
+        jd.hertz                 = 0.f;
+        jd.enableLimit           = true;
+        jd.minLength             = 0.f;
+        jd.maxLength             = r->length;
+        r->id                    = b3CreateDistanceJoint(world->id, &jd);
         b3Body_SetAwake(gb, true);
         b3Body_SetAwake(tb, true);
     }
-    za::vectorEraseIf(world->fuelRopes, [frame](const World::FuelRope& r) {
-        if(r.seen == frame)
+    za::vectorEraseIf(world->fuelRopes,
+                      [frame](const World::FuelRope& r)
+    {
+        if (r.seen == frame)
         {
             return false;
         }
-        if(B3_IS_NON_NULL(r.id) && b3Joint_IsValid(r.id))
+        if (B3_IS_NON_NULL(r.id) && b3Joint_IsValid(r.id))
         {
             b3DestroyJoint(r.id, true);
         }

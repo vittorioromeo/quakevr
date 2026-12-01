@@ -3,45 +3,45 @@
 #include "vr_tracy.h"
 #include "vr_api_content.h"
 #ifdef QVR_TRACY
-#include "external/tracy/tracy/TracyC.h"
-#pragma clang diagnostic push
-#pragma clang diagnostic ignored "-Wunused-private-field"
-#include "external/tracy/tracy/Tracy.hpp"
-#pragma clang diagnostic pop
-#include "Zancle/Algorithm/AnyOf.hpp"
-#include "Zancle/Base/GetArraySize.hpp"
-#include "Zancle/Base/Memset.hpp"
-#include "Zancle/Base/SizeT.hpp"
-#include "Zancle/Base/Strcmp.hpp"
-#include "Zancle/Base/Strlen.hpp"
-#include "Zancle/Base/Strncmp.hpp"
-#include "Zancle/Concurrency/Atomic.hpp"
-#include "Zancle/Concurrency/AtomicMutex.hpp"
-#include "Zancle/Concurrency/LockGuard.hpp"
-#include "Zancle/Container/AnkerlUnorderedDense.hpp"
-#include "Zancle/Container/ChunkedVector.hpp"
-#include "Zancle/Container/Vector.hpp"
-#include "Zancle/Math/MinMax.hpp"
-#include "Zancle/String/String.hpp"
-#include "Zancle/String/StringView.hpp"
-#include "external/box3d/include/box3d/base.h"
-#include "vr_mem.hpp"
-#include "vr_jobs.hpp"
-#include "vr_profile.hpp"
-#include "vr_profile.h"
-#include "cvars/vr_cvars_misc_p.hpp"
-#include "vr_backend.hpp"
-#include "vr_main.hpp"
-#include "vr_ragdoll.hpp"
-#include "vr_decals.hpp"
-#include "SDL_thread.h" // (SDL_threadID: the Tracy build, trimmed by an includes pass)
-#include "SDL_video.h" // (SDL_GL_GetCurrentContext, SDL_GL_GetProcAddress)
-#include "vr_particles.hpp"
+    #include "external/tracy/tracy/TracyC.h"
+    #pragma clang diagnostic push
+    #pragma clang diagnostic ignored "-Wunused-private-field"
+    #include "external/tracy/tracy/Tracy.hpp"
+    #pragma clang diagnostic pop
+    #include "Zancle/Algorithm/AnyOf.hpp"
+    #include "Zancle/Base/GetArraySize.hpp"
+    #include "Zancle/Base/Memset.hpp"
+    #include "Zancle/Base/SizeT.hpp"
+    #include "Zancle/Base/Strcmp.hpp"
+    #include "Zancle/Base/Strlen.hpp"
+    #include "Zancle/Base/Strncmp.hpp"
+    #include "Zancle/Concurrency/Atomic.hpp"
+    #include "Zancle/Concurrency/AtomicMutex.hpp"
+    #include "Zancle/Concurrency/LockGuard.hpp"
+    #include "Zancle/Container/AnkerlUnorderedDense.hpp"
+    #include "Zancle/Container/ChunkedVector.hpp"
+    #include "Zancle/Container/Vector.hpp"
+    #include "Zancle/Math/MinMax.hpp"
+    #include "Zancle/String/String.hpp"
+    #include "Zancle/String/StringView.hpp"
+    #include "external/box3d/include/box3d/base.h"
+    #include "vr_mem.hpp"
+    #include "vr_jobs.hpp"
+    #include "vr_profile.hpp"
+    #include "vr_profile.h"
+    #include "cvars/vr_cvars_misc_p.hpp"
+    #include "vr_backend.hpp"
+    #include "vr_main.hpp"
+    #include "vr_ragdoll.hpp"
+    #include "vr_decals.hpp"
+    #include "SDL_thread.h" // (SDL_threadID: the Tracy build, trimmed by an includes pass)
+    #include "SDL_video.h"  // (SDL_GL_GetCurrentContext, SDL_GL_GetProcAddress)
+    #include "vr_particles.hpp"
 extern "C" int r_numactiveparticles;
 extern "C" int vr_tracy_physics_zones = 0;
-extern "C" int vr_tracy_render_zones = 0;
-extern "C" int vr_tracy_gpu_zones = 0;
-#ifdef _WIN32
+extern "C" int vr_tracy_render_zones  = 0;
+extern "C" int vr_tracy_gpu_zones     = 0;
+    #ifdef _WIN32
 // GetProcessMemoryInfo (kernel32's K32 export), declared here rather than through <windows.h> (as vr_main.cpp's).
 namespace
 {
@@ -49,99 +49,108 @@ struct ProcessMemoryCounters
 {
     unsigned long cb;
     unsigned long pageFaultCount;
-    za::SizeT peakWorkingSetSize, workingSetSize, quotaPeakPagedPoolUsage, quotaPagedPoolUsage, quotaPeakNonPagedPoolUsage,
-        quotaNonPagedPoolUsage, pagefileUsage, peakPagefileUsage, privateUsage;
+    za::SizeT     peakWorkingSetSize, workingSetSize, quotaPeakPagedPoolUsage, quotaPagedPoolUsage,
+        quotaPeakNonPagedPoolUsage, quotaNonPagedPoolUsage, pagefileUsage, peakPagefileUsage, privateUsage;
 };
-}
+} // namespace
 extern "C" __declspec(dllimport) void* __stdcall GetCurrentProcess();
-extern "C" __declspec(dllimport) int __stdcall K32GetProcessMemoryInfo(void* process, ProcessMemoryCounters* counters,
-    unsigned long size);
-#endif
-extern "C" void Memory_TracyPlots(void);
-extern "C" double TexMgr_TracyBytes(void);
-extern "C" void Memory_TracySnapshot(void);
-extern "C" void Memory_TracyValidate(void);
+extern "C" __declspec(dllimport) int __stdcall   K32GetProcessMemoryInfo(void*                  process,
+                                                                         ProcessMemoryCounters* counters,
+                                                                         unsigned long          size);
+    #endif
+extern "C" void        Memory_TracyPlots(void);
+extern "C" double      TexMgr_TracyBytes(void);
+extern "C" void        Memory_TracySnapshot(void);
+extern "C" void        Memory_TracyValidate(void);
 extern "C" const char* VR_ActiveCampaignFolder();
-extern "C" int VR_IsNativeCampaignLaunch();
+extern "C" int         VR_IsNativeCampaignLaunch();
 
 namespace
 {
-constexpr unsigned maxDepth = 256;
-constexpr unsigned maxNames = 1024;
+constexpr unsigned maxDepth   = 256;
+constexpr unsigned maxNames   = 1024;
 constexpr unsigned queryCount = 4096;
 struct Open
 {
     TracyCZoneCtx cpu{};
-    uint64_t connection{};
-    const char* name{}; // a persistent name (VR_TracyCurrentName), null for VR_TracyBeginAt's
-    bool gpu{};
+    uint64_t      connection{};
+    const char*   name{}; // a persistent name (VR_TracyCurrentName), null for VR_TracyBeginAt's
+    bool          gpu{};
 };
 struct Thread
 {
-    Open stack[maxDepth]{};
-    unsigned depth{};
-    unsigned overflow{};
+    Open                                 stack[maxDepth]{};
+    unsigned                             depth{};
+    unsigned                             overflow{};
     const ___tracy_source_location_data* sources[maxNames]{};
-    unsigned names{};
-    bool named{};
+    unsigned                             names{};
+    bool                                 named{};
 };
-thread_local Thread thread;
+thread_local Thread           thread;
 ___tracy_source_location_data sources[maxNames]{};
-unsigned names{};
-za::Atomic<bool> sourceLock{false};
-za::Atomic<unsigned> dropped{0};
-unsigned forceClosed{};
-bool abortedByError{};
-SDL_threadID mainThread{};
-cvar_t gpuEnabled = {"vr_tracy_gpu", "1", CVAR_NONE};
-cvar_t gpuDetail = {"vr_tracy_gpu_detail", "0", CVAR_NONE};
-unsigned queries[queryCount]{};
-unsigned head{}, tail{}, pending{}, openGpu{}, contextSerial{};
-uint64_t connection{};
-bool gpuReady{};
-cvar_t qcDetail = {"vr_tracy_qc_detail", "0", CVAR_NONE};
-cvar_t memoryDetail = {"vr_tracy_memory_detail", "0", CVAR_NONE};
+unsigned                      names{};
+za::Atomic<bool>              sourceLock{false};
+za::Atomic<unsigned>          dropped{0};
+unsigned                      forceClosed{};
+bool                          abortedByError{};
+SDL_threadID                  mainThread{};
+cvar_t                        gpuEnabled = {"vr_tracy_gpu", "1", CVAR_NONE};
+cvar_t                        gpuDetail  = {"vr_tracy_gpu_detail", "0", CVAR_NONE};
+unsigned                      queries[queryCount]{};
+unsigned                      head{}, tail{}, pending{}, openGpu{}, contextSerial{};
+uint64_t                      connection{};
+bool                          gpuReady{};
+cvar_t                        qcDetail     = {"vr_tracy_qc_detail", "0", CVAR_NONE};
+cvar_t                        memoryDetail = {"vr_tracy_memory_detail", "0", CVAR_NONE};
 // SV_Physics's zone per edict (sv_phys.c SV_PHYS_ZONE): two or three per edict a tick inflate "Server physics" by
 // about 0.1 ms, so off by default (the player's own "SV edict client" and its hooks are always zoned).
 cvar_t physicsDetail = {"vr_tracy_physics_detail", "0", CVAR_NONE};
 // Per-entity render steps (r_alias.c: each model's frame, light, instance; a few zones a model an eye): off by default.
 cvar_t renderDetail = {"vr_tracy_render_detail", "0", CVAR_NONE};
-struct Allocation { unsigned long long bytes; int pool, end; };
+struct Allocation
+{
+    unsigned long long bytes;
+    int                pool, end;
+};
 ankerl::unordered_dense::map<const void*, Allocation> allocations;
-constexpr const char* poolNames[] = {"Zone", "Hunk", "Cache"};
-uint64_t memorySession{};
-bool memoryActive{}, snapshotting{};
-bool poolAnnounced[3]{};
-unsigned memoryMismatches{};
-unsigned memoryTransitions{};
+constexpr const char*                                 poolNames[] = {"Zone", "Hunk", "Cache"};
+uint64_t                                              memorySession{};
+bool                                                  memoryActive{}, snapshotting{};
+bool                                                  poolAnnounced[3]{};
+unsigned                                              memoryMismatches{};
+unsigned                                              memoryTransitions{};
 // Native Box3D macros use Tracy's default pool. Keep survivors even while disconnected, so later
 // native frees/reallocations remain meaningful in the next capture. Box3D can allocate on workers.
-za::AtomicMutex boxLock;
+za::AtomicMutex                                               boxLock;
 ankerl::unordered_dense::map<const void*, unsigned long long> boxLive;
-unsigned long long boxBytes{};
-uint64_t boxSession{};
-void boxSync()
+unsigned long long                                            boxBytes{};
+uint64_t                                                      boxSession{};
+void                                                          boxSync()
 {
     const uint64_t session = TracyCIsConnected ? tracy::GetProfiler().ConnectionId() : 0;
-    if(session == boxSession) return;
+    if (session == boxSession)
+        return;
     boxSession = session;
-    if(session)
-        for(const auto& [ptr, bytes] : boxLive) ___tracy_emit_memory_alloc(ptr, static_cast<za::SizeT>(bytes));
+    if (session)
+        for (const auto& [ptr, bytes] : boxLive)
+            ___tracy_emit_memory_alloc(ptr, static_cast<za::SizeT>(bytes));
 }
 void boxCheckpoint()
 {
-    bool pass;
-    za::SizeT live;
+    bool               pass;
+    za::SizeT          live;
     unsigned long long captured, actual;
     {
         const za::LockGuard lock{boxLock};
         boxSync();
-        if(!boxSession) return;
-        actual = static_cast<unsigned long long>(b3GetByteCount());
+        if (!boxSession)
+            return;
+        actual   = static_cast<unsigned long long>(b3GetByteCount());
         captured = boxBytes;
-        live = boxLive.size();
-        pass = actual == captured;
-        if(!pass) ++memoryMismatches;
+        live     = boxLive.size();
+        pass     = actual == captured;
+        if (!pass)
+            ++memoryMismatches;
         VR_TracyPlot("Box3D heap bytes", static_cast<double>(actual));
         VR_TracyPlot("Tracy default captured bytes", static_cast<double>(captured));
         VR_TracyPlot("Box3D live allocations", static_cast<double>(live));
@@ -149,29 +158,33 @@ void boxCheckpoint()
     }
     Con_Printf("Tracy Box3D default: %s live %zu bytes %llu/%llu\n", pass ? "PASS" : "FAIL", live, captured, actual);
 }
-unsigned resourceFrame{};
-double displayPeriodMs{};
-int missedDisplayPeriods{-1};
-uint64_t metadataSession{};
-char metadataMap[sizeof(cl.mapname)]{}; // (as long as the map name: a longer one never compares equal)
-thread_local bool qcOpen[1024]{};
+unsigned              resourceFrame{};
+double                displayPeriodMs{};
+int                   missedDisplayPeriods{-1};
+uint64_t              metadataSession{};
+char                  metadataMap[sizeof(cl.mapname)]{}; // (as long as the map name: a longer one never compares equal)
+thread_local bool     qcOpen[1024]{};
 thread_local unsigned qcDepth{}, qcOverflow{};
-void memorySync()
+void                  memorySync()
 {
-    if(snapshotting || memoryTransitions) return;
+    if (snapshotting || memoryTransitions)
+        return;
     const uint64_t session = TracyCIsConnected ? tracy::GetProfiler().ConnectionId() : 0;
-    const bool active = session && memoryDetail.value != 0;
-    if(session == memorySession && active == memoryActive) return;
+    const bool     active  = session && memoryDetail.value != 0;
+    if (session == memorySession && active == memoryActive)
+        return;
     // v0.14.1's server returns before advancing its serial clock for an unknown discard pool.
     // Only discard names already announced in THIS session; new sessions start with allocations.
-    if(session == memorySession && session)
-        for(unsigned pool = 0; pool < 3; ++pool)
-            if(poolAnnounced[pool]) ___tracy_emit_memory_discard(poolNames[pool]);
-    if(session != memorySession) ZA_MEMSET(poolAnnounced, 0, sizeof(poolAnnounced));
+    if (session == memorySession && session)
+        for (unsigned pool = 0; pool < 3; ++pool)
+            if (poolAnnounced[pool])
+                ___tracy_emit_memory_discard(poolNames[pool]);
+    if (session != memorySession)
+        ZA_MEMSET(poolAnnounced, 0, sizeof(poolAnnounced));
     allocations.clear();
     memorySession = session;
-    memoryActive = active;
-    if(active)
+    memoryActive  = active;
+    if (active)
     {
         snapshotting = true;
         Memory_TracySnapshot(); // baseline before any mutation, including late connect and mode changes
@@ -180,46 +193,50 @@ void memorySync()
     }
 }
 
-using QueryGen = void (APIENTRY *)(int, unsigned*);
-using QueryDelete = void (APIENTRY *)(int, const unsigned*);
-using QueryCounter = void (APIENTRY *)(unsigned, unsigned);
-using QueryIV = void (APIENTRY *)(unsigned, unsigned, int*);
-using QueryU64 = void (APIENTRY *)(unsigned, unsigned, uint64_t*);
-using Integer64 = void (APIENTRY *)(unsigned, int64_t*);
-QueryGen gen{};
-QueryDelete del{};
-QueryCounter counter{};
-QueryIV available{};
-QueryU64 result{};
-Integer64 integer64{};
-constexpr unsigned timestamp = 0x8E28;
+using QueryGen     = void(APIENTRY*)(int, unsigned*);
+using QueryDelete  = void(APIENTRY*)(int, const unsigned*);
+using QueryCounter = void(APIENTRY*)(unsigned, unsigned);
+using QueryIV      = void(APIENTRY*)(unsigned, unsigned, int*);
+using QueryU64     = void(APIENTRY*)(unsigned, unsigned, uint64_t*);
+using Integer64    = void(APIENTRY*)(unsigned, int64_t*);
+QueryGen           gen{};
+QueryDelete        del{};
+QueryCounter       counter{};
+QueryIV            available{};
+QueryU64           result{};
+Integer64          integer64{};
+constexpr unsigned timestamp      = 0x8E28;
 constexpr unsigned queryAvailable = 0x8867;
-constexpr unsigned queryResult = 0x8866;
+constexpr unsigned queryResult    = 0x8866;
 
 const ___tracy_source_location_data* source(const char* name)
 {
-    for(unsigned i = 0; i < thread.names; ++i)
-        if(thread.sources[i]->name == name)
+    for (unsigned i = 0; i < thread.names; ++i)
+        if (thread.sources[i]->name == name)
             return thread.sources[i];
-    while(sourceLock.exchangeAcquire(true)) {}
-    for(unsigned i = 0; i < names; ++i)
-        if(ZA_STRCMP(sources[i].name, name) == 0)
+    while (sourceLock.exchangeAcquire(true))
+    {
+    }
+    for (unsigned i = 0; i < names; ++i)
+        if (ZA_STRCMP(sources[i].name, name) == 0)
         {
             const auto* s = &sources[i];
             sourceLock.storeRelease(false);
-            if(thread.names < maxNames) thread.sources[thread.names++] = s;
+            if (thread.names < maxNames)
+                thread.sources[thread.names++] = s;
             return s;
         }
-    if(names == maxNames)
+    if (names == maxNames)
     {
         sourceLock.storeRelease(false);
         dropped.fetchAddRelaxed(1);
         return nullptr;
     }
     auto& s = sources[names++];
-    s = {name, "QVR scope", "Quake/vr/vr_tracy.cpp", 0, 0};
+    s       = {name, "QVR scope", "Quake/vr/vr_tracy.cpp", 0, 0};
     sourceLock.storeRelease(false);
-    if(thread.names < maxNames) thread.sources[thread.names++] = &s;
+    if (thread.names < maxNames)
+        thread.sources[thread.names++] = &s;
     return &s;
 }
 uint16_t query()
@@ -232,43 +249,47 @@ uint16_t query()
 }
 void collect()
 {
-    while(pending)
+    while (pending)
     {
         int ready = 0;
         available(queries[tail], queryAvailable, &ready);
-        if(!ready) break; // never wait for the GPU
+        if (!ready)
+            break; // never wait for the GPU
         uint64_t time = 0;
         result(queries[tail], queryResult, &time);
-        ___tracy_emit_gpu_time({static_cast<int64_t>(time), static_cast<uint16_t>(tail),
-            static_cast<uint8_t>(contextSerial)});
+        ___tracy_emit_gpu_time(
+            {static_cast<int64_t>(time), static_cast<uint16_t>(tail), static_cast<uint8_t>(contextSerial)});
         tail = (tail + 1) % queryCount;
         --pending;
     }
 }
 void gpuConnect(uint64_t session)
 {
-    if(!SDL_GL_GetCurrentContext()) return;
+    if (!SDL_GL_GetCurrentContext())
+        return;
     connection = session;
     head = tail = pending = openGpu = 0;
-    gpuReady = false;
-    if(!queries[0])
+    gpuReady                        = false;
+    if (!queries[0])
     {
-        gen = reinterpret_cast<QueryGen>(SDL_GL_GetProcAddress("glGenQueries"));
-        del = reinterpret_cast<QueryDelete>(SDL_GL_GetProcAddress("glDeleteQueries"));
-        counter = reinterpret_cast<QueryCounter>(SDL_GL_GetProcAddress("glQueryCounter"));
+        gen       = reinterpret_cast<QueryGen>(SDL_GL_GetProcAddress("glGenQueries"));
+        del       = reinterpret_cast<QueryDelete>(SDL_GL_GetProcAddress("glDeleteQueries"));
+        counter   = reinterpret_cast<QueryCounter>(SDL_GL_GetProcAddress("glQueryCounter"));
         available = reinterpret_cast<QueryIV>(SDL_GL_GetProcAddress("glGetQueryObjectiv"));
-        result = reinterpret_cast<QueryU64>(SDL_GL_GetProcAddress("glGetQueryObjectui64v"));
+        result    = reinterpret_cast<QueryU64>(SDL_GL_GetProcAddress("glGetQueryObjectui64v"));
         integer64 = reinterpret_cast<Integer64>(SDL_GL_GetProcAddress("glGetInteger64v"));
-        if(!gen || !del || !counter || !available || !result || !integer64) return;
+        if (!gen || !del || !counter || !available || !result || !integer64)
+            return;
         gen(queryCount, queries);
     }
     // IDs in Tracy's wire format are 8-bit; do not wrap into an earlier context.
-    if(contextSerial >= 254) return;
+    if (contextSerial >= 254)
+        return;
     ++contextSerial;
     int64_t time = 0;
     integer64(timestamp, &time); // one synchronization per connection/context, never per frame
-    ___tracy_emit_gpu_new_context({time, 1.f, static_cast<uint8_t>(contextSerial), 0,
-        static_cast<uint8_t>(tracy::GpuContextType::OpenGl)});
+    ___tracy_emit_gpu_new_context(
+        {time, 1.f, static_cast<uint8_t>(contextSerial), 0, static_cast<uint8_t>(tracy::GpuContextType::OpenGl)});
     constexpr char name[] = "Quake VR OpenGL";
     ___tracy_emit_gpu_context_name({static_cast<uint8_t>(contextSerial), name, sizeof(name) - 1});
     gpuReady = true;
@@ -276,44 +297,58 @@ void gpuConnect(uint64_t session)
 bool coarse(const char* name)
 {
     return ZA_STRCMP(name, "eye L") == 0 || ZA_STRCMP(name, "eye R") == 0 || ZA_STRCMP(name, "eyes: single pass") == 0 ||
-        ZA_STRCMP(name, "window view") == 0 || ZA_STRCMP(name, "shadow maps") == 0 || ZA_STRCMP(name, "3D") == 0;
+           ZA_STRCMP(name, "window view") == 0 || ZA_STRCMP(name, "shadow maps") == 0 || ZA_STRCMP(name, "3D") == 0;
 }
 void status()
 {
     Con_Printf("Tracy 0.14.1: %s, CPU depth %u, dropped %u, force-closed at frame start %u, GPU %s detail %.0f pending %u context %u\n",
-        TracyCIsConnected ? "connected" : "waiting on localhost:8086", thread.depth,
-        dropped.loadRelaxed(), forceClosed, gpuReady ? "ready" : "idle", gpuDetail.value,
-        pending, contextSerial);
+               TracyCIsConnected ? "connected" : "waiting on localhost:8086",
+               thread.depth,
+               dropped.loadRelaxed(),
+               forceClosed,
+               gpuReady ? "ready" : "idle",
+               gpuDetail.value,
+               pending,
+               contextSerial);
     Con_Printf("  detail: gpu %s, gpu_detail %s, qc %s, physics %s, render %s, memory %s (vr_tracy_preset full|off)\n",
-        gpuEnabled.string, gpuDetail.string, qcDetail.string, physicsDetail.string, renderDetail.string, memoryDetail.string);
+               gpuEnabled.string,
+               gpuDetail.string,
+               qcDetail.string,
+               physicsDetail.string,
+               renderDetail.string,
+               memoryDetail.string);
 }
 // vr_tracy_preset full|off: every detail cvar for a full capture (TRACY.md, "Full capture"), or back to the defaults.
 struct PresetValue
 {
     cvar_t* var;
-    float full;
+    float   full;
 };
 // Memory detail stays off: its allocation events cost about 5 ms of CPU a frame in a fight (combat_48: busy p50 7.4 ms
 // against 2.5; archive/ROUND22.md, "Tracy coverage"). Turn it on by hand for an allocation capture, not a timing one.
-const PresetValue presetValues[] = {{&gpuEnabled, 1.f}, {&gpuDetail, 1.f}, {&qcDetail, 1.f}, {&physicsDetail, 1.f},
-    {&renderDetail, 1.f}, {&memoryDetail, 0.f}};
+const PresetValue presetValues[] =
+    {{&gpuEnabled, 1.f}, {&gpuDetail, 1.f}, {&qcDetail, 1.f}, {&physicsDetail, 1.f}, {&renderDetail, 1.f}, {&memoryDetail, 0.f}};
 void preset()
 {
     const char* which = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
-    const bool full = q_strcasecmp(which, "full") == 0;
-    if(!full && q_strcasecmp(which, "off") != 0)
+    const bool  full  = q_strcasecmp(which, "full") == 0;
+    if (!full && q_strcasecmp(which, "off") != 0)
     {
-        Con_Printf("vr_tracy_preset full: every timing detail on (GPU passes, QC functions, physics per edict, render "
-                   "steps; memory events off: they cost ~5 ms a frame); vr_tracy_preset off: the defaults\n");
+        Con_Printf(
+            "vr_tracy_preset full: every timing detail on (GPU passes, QC functions, physics per edict, render "
+            "steps; memory events off: they cost ~5 ms a frame); vr_tracy_preset off: the defaults\n");
         status();
         return;
     }
-    for(const PresetValue& p : presetValues)
-        if(full) Cvar_SetValueQuick(p.var, p.full);
-        else Cvar_SetQuick(p.var, p.var->default_string);
+    for (const PresetValue& p : presetValues)
+        if (full)
+            Cvar_SetValueQuick(p.var, p.full);
+        else
+            Cvar_SetQuick(p.var, p.var->default_string);
     Con_Printf("Tracy detail preset: %s\n", full ? "full" : "off (defaults)");
-    if(full && qvr::vr_profile.value != 0.f)
-        Con_Printf("  vr_profile is %s: set it to 0 for a capture (it times the same scopes again)\n", qvr::vr_profile.string);
+    if (full && qvr::vr_profile.value != 0.f)
+        Con_Printf("  vr_profile is %s: set it to 0 for a capture (it times the same scopes again)\n",
+                   qvr::vr_profile.string);
     status();
 }
 void memoryTest()
@@ -342,8 +377,8 @@ void memoryTest()
     {
         // The cache never moves now (archive/ROUND25.md, "nohunk"): a loader's hunk blocks handed to the cache instead.
         cache_user_t moved{};
-        const int start = Hunk_LowMark();
-        void* head = Hunk_AllocName(64, "tracy-test head");
+        const int    start = Hunk_LowMark();
+        void*        head  = Hunk_AllocName(64, "tracy-test head");
         Hunk_AllocName(200, "tracy-test body");
         Hunk_MoveToCache(start, &moved, head, "tracy-test");
         Memory_TracyValidate();
@@ -351,7 +386,8 @@ void memoryTest()
         Cache_Free(&moved, false);
         Memory_TracyValidate();
     }
-    if(cache.data) Cache_Free(&cache, false);
+    if (cache.data)
+        Cache_Free(&cache, false);
     Memory_TracyValidate();
     ptr = Z_Malloc(71);
     Cvar_SetValueQuick(&memoryDetail, 0);
@@ -362,8 +398,13 @@ void memoryTest()
     Memory_TracyValidate();
     Cvar_SetValueQuick(&memoryDetail, oldDetail);
     unsigned long long bytes[3]{};
-    for(const auto& [p, a] : allocations) bytes[a.pool] += a.bytes;
-    Con_Printf("Tracy memory test: allocations %zu Zone %llu Hunk %llu Cache %llu bytes\n", allocations.size(), bytes[0], bytes[1], bytes[2]);
+    for (const auto& [p, a] : allocations)
+        bytes[a.pool] += a.bytes;
+    Con_Printf("Tracy memory test: allocations %zu Zone %llu Hunk %llu Cache %llu bytes\n",
+               allocations.size(),
+               bytes[0],
+               bytes[1],
+               bytes[2]);
 }
 void abortTest()
 {
@@ -372,15 +413,20 @@ void abortTest()
 }
 void stackTest()
 {
-    const unsigned before = thread.depth;
+    const unsigned before   = thread.depth;
     const unsigned oldDrops = dropped.loadRelaxed();
-    for(unsigned i = 0; i < maxDepth + 64; ++i) VR_TracyBegin("Tracy bounded nesting test", 0);
-    for(unsigned i = 0; i < maxDepth + 64; ++i) VR_TracyEnd();
+    for (unsigned i = 0; i < maxDepth + 64; ++i)
+        VR_TracyBegin("Tracy bounded nesting test", 0);
+    for (unsigned i = 0; i < maxDepth + 64; ++i)
+        VR_TracyEnd();
     Con_Printf("Tracy nesting test: %s depth %u/%u overflow %u dropped %u\n",
-        thread.depth == before && thread.overflow == 0 ? "PASS" : "FAIL", thread.depth, before,
-        thread.overflow, dropped.loadRelaxed() - oldDrops);
+               thread.depth == before && thread.overflow == 0 ? "PASS" : "FAIL",
+               thread.depth,
+               before,
+               thread.overflow,
+               dropped.loadRelaxed() - oldDrops);
 }
-}
+} // namespace
 
 extern "C" void VR_TracyInit()
 {
@@ -402,7 +448,7 @@ extern "C" void VR_TracyInit()
 }
 extern "C" void VR_TracyThreadName(const char* name)
 {
-    if(!thread.named)
+    if (!thread.named)
     {
         TracyCSetThreadName(name);
         thread.named = true;
@@ -410,10 +456,10 @@ extern "C" void VR_TracyThreadName(const char* name)
 }
 extern "C" void VR_TracyText(const char* text)
 {
-    if(thread.depth && !thread.overflow)
+    if (thread.depth && !thread.overflow)
     {
         const auto ctx = thread.stack[thread.depth - 1].cpu;
-        if(ctx.active)
+        if (ctx.active)
         {
             const za::SizeT length = ZA_STRLEN(text);
             ___tracy_emit_zone_text(ctx, text, length < 65535 ? length : 65534);
@@ -422,59 +468,66 @@ extern "C" void VR_TracyText(const char* text)
 }
 extern "C" const char* VR_TracyCurrentName()
 {
-    if(!TracyCIsConnected) return nullptr;
-    for(unsigned d = thread.depth; d > 0; --d)
-        if(thread.stack[d - 1].name) return thread.stack[d - 1].name;
+    if (!TracyCIsConnected)
+        return nullptr;
+    for (unsigned d = thread.depth; d > 0; --d)
+        if (thread.stack[d - 1].name)
+            return thread.stack[d - 1].name;
     return nullptr;
 }
 extern "C" void VR_TracyJobText(const char* from, const char* file, unsigned line)
 {
-    if(!TracyCIsConnected || !thread.depth || !thread.stack[thread.depth - 1].cpu.active) return;
+    if (!TracyCIsConnected || !thread.depth || !thread.stack[thread.depth - 1].cpu.active)
+        return;
     const char* base = file;
-    for(const char* c = file; *c; ++c)
-        if(*c == '/' || *c == '\\') base = c + 1;
-    char text[256];
+    for (const char* c = file; *c; ++c)
+        if (*c == '/' || *c == '\\')
+            base = c + 1;
+    char      text[256];
     const int length = q_snprintf(text, sizeof(text), "%s @ %s:%u", from ? from : "(no zone)", base, line);
-    ___tracy_emit_zone_text(thread.stack[thread.depth - 1].cpu, text, length < 0 ? 0 : za::min<za::SizeT>(static_cast<za::SizeT>(length), sizeof(text) - 1));
+    ___tracy_emit_zone_text(thread.stack[thread.depth - 1].cpu,
+                            text,
+                            length < 0 ? 0 : za::min<za::SizeT>(static_cast<za::SizeT>(length), sizeof(text) - 1));
 }
 extern "C" void VR_TracyBegin(const char* name, int gpu)
 {
-    if(thread.depth == maxDepth)
+    if (thread.depth == maxDepth)
     {
         ++thread.overflow;
         dropped.fetchAddRelaxed(1);
         return;
     }
     Open& o = thread.stack[thread.depth++];
-    o = {};
-    o.name = name;
-    if(!TracyCIsConnected) return;
+    o       = {};
+    o.name  = name;
+    if (!TracyCIsConnected)
+        return;
     const auto* s = source(name);
-    if(!s) return;
-#ifdef TRACY_CALLSTACK
+    if (!s)
+        return;
+    #ifdef TRACY_CALLSTACK
     o.cpu = ___tracy_emit_zone_begin_callstack(s, TRACY_CALLSTACK, 1);
-#else
+    #else
     o.cpu = ___tracy_emit_zone_begin(s, 1);
-#endif
+    #endif
     // The upstream inactive context leaves id/connectionId indeterminate: a disconnect can
     // race the check above, so never read those fields unless the returned zone is active.
-    if(!o.cpu.active)
+    if (!o.cpu.active)
     {
         o.cpu = {};
         return;
     }
     o.connection = o.cpu.connectionId;
-    if(gpu && gpuReady && gpuEnabled.value && SDL_ThreadID() == mainThread &&
-        (gpuDetail.value || coarse(name)) && connection == o.connection)
+    if (gpu && gpuReady && gpuEnabled.value && SDL_ThreadID() == mainThread && (gpuDetail.value || coarse(name)) &&
+        connection == o.connection)
     {
         // Reserve one timestamp for each open zone's end; a full ring drops whole zones.
-        if(pending + openGpu + 2 > queryCount)
+        if (pending + openGpu + 2 > queryCount)
             dropped.fetchAddRelaxed(1);
         else
         {
             const uint16_t id = query();
-            ___tracy_emit_gpu_zone_begin({reinterpret_cast<uint64_t>(s), id,
-                static_cast<uint8_t>(contextSerial)});
+            ___tracy_emit_gpu_zone_begin({reinterpret_cast<uint64_t>(s), id, static_cast<uint8_t>(contextSerial)});
             ++openGpu;
             o.gpu = true;
         }
@@ -482,42 +535,54 @@ extern "C" void VR_TracyBegin(const char* name, int gpu)
 }
 extern "C" void VR_TracyEnd()
 {
-    if(thread.overflow) { --thread.overflow; return; }
-    if(!thread.depth) return;
+    if (thread.overflow)
+    {
+        --thread.overflow;
+        return;
+    }
+    if (!thread.depth)
+        return;
     const Open o = thread.stack[--thread.depth];
-    if(o.gpu && gpuReady && connection == o.connection &&
-        tracy::GetProfiler().ConnectionId() == o.connection && TracyCIsConnected)
+    if (o.gpu && gpuReady && connection == o.connection && tracy::GetProfiler().ConnectionId() == o.connection &&
+        TracyCIsConnected)
     {
         ___tracy_emit_gpu_zone_end({query(), static_cast<uint8_t>(contextSerial)});
         --openGpu;
     }
-    if(o.cpu.active) ___tracy_emit_zone_end(o.cpu);
+    if (o.cpu.active)
+        ___tracy_emit_zone_end(o.cpu);
 }
 extern "C" void VR_TracyAbort()
 {
-    if(thread.depth || thread.overflow) abortedByError = true;
-    while(thread.depth || thread.overflow) VR_TracyEnd();
+    if (thread.depth || thread.overflow)
+        abortedByError = true;
+    while (thread.depth || thread.overflow)
+        VR_TracyEnd();
     qcDepth = qcOverflow = 0;
-    memoryTransitions = 0;
+    memoryTransitions    = 0;
 }
 extern "C" void VR_TracyFrame()
 {
     // Previous frame may have left explicit C scopes open after a non-local exit.
     // Count them: a leak outside Host_Error recovery shows up in vr_tracy_status.
-    if(thread.depth || thread.overflow) { if(!abortedByError) ++forceClosed; }
+    if (thread.depth || thread.overflow)
+    {
+        if (!abortedByError)
+            ++forceClosed;
+    }
     abortedByError = false;
     VR_TracyAbort();
     vr_tracy_physics_zones = physicsDetail.value != 0.f;
-    vr_tracy_render_zones = renderDetail.value != 0.f;
-    vr_tracy_gpu_zones = TracyCIsConnected && gpuReady && gpuEnabled.value != 0.f && gpuDetail.value != 0.f;
+    vr_tracy_render_zones  = renderDetail.value != 0.f;
+    vr_tracy_gpu_zones     = TracyCIsConnected && gpuReady && gpuEnabled.value != 0.f && gpuDetail.value != 0.f;
     TracyCFrameMark;
     memorySync();
-    if(TracyCIsConnected)
+    if (TracyCIsConnected)
     {
         const za::LockGuard lock{boxLock};
         boxSync();
     }
-    if(TracyCIsConnected)
+    if (TracyCIsConnected)
     {
         VR_TracyPlot("VR display period ms", displayPeriodMs);
         VR_TracyPlot("VR missed display periods", missedDisplayPeriods);
@@ -531,19 +596,19 @@ extern "C" void VR_TracyFrame()
         // The always-on phase timers' last frame (vr_profile.hpp FrameSample): the CPU work (the host frame less the
         // runtime's and the swap's waits) and the eyes' GPU time, which is read back a few frames late (the newest known).
         qvr::profile::FrameSample sample;
-        if(qvr::profile::frameSample(0, sample))
+        if (qvr::profile::frameSample(0, sample))
         {
             VR_TracyPlot("Frame CPU busy ms", sample.cpuMs);
             VR_TracyPlot("Frame period ms", sample.periodMs);
         }
-        for(int back = 0; back < 8 && qvr::profile::frameSample(back, sample); ++back)
-            if(sample.gpuMs >= 0.f)
+        for (int back = 0; back < 8 && qvr::profile::frameSample(back, sample); ++back)
+            if (sample.gpuMs >= 0.f)
             {
                 VR_TracyPlot("GPU eyes ms", sample.gpuMs);
                 break;
             }
         const auto session = tracy::GetProfiler().ConnectionId();
-        if(metadataSession != session || ZA_STRCMP(metadataMap, cl.mapname) != 0)
+        if (metadataSession != session || ZA_STRCMP(metadataMap, cl.mapname) != 0)
         {
             metadataSession = session;
             q_strlcpy(metadataMap, cl.mapname, sizeof(metadataMap));
@@ -551,59 +616,82 @@ extern "C" void VR_TracyFrame()
             VR_TracyText(cl.mapname);
             VR_TracyText(com_gamedir);
             VR_TracyText(gl_renderer ? gl_renderer : "unknown GL renderer");
-            char value[512];
+            char        value[512];
             const char* campaign = VR_ActiveCampaignFolder();
-            q_snprintf(value, sizeof(value), "campaign=%s native_launch=%d", campaign ? campaign : "external/default", VR_IsNativeCampaignLaunch());
+            q_snprintf(value,
+                       sizeof(value),
+                       "campaign=%s native_launch=%d",
+                       campaign ? campaign : "external/default",
+                       VR_IsNativeCampaignLaunch());
             VR_TracyText(value);
-            for(const char* name : qvr::profile::settingCvars)
-                if(const auto* v = Cvar_FindVar(name))
+            for (const char* name : qvr::profile::settingCvars)
+                if (const auto* v = Cvar_FindVar(name))
                 {
                     q_snprintf(value, sizeof(value), "%s=%s", name, v->string);
                     VR_TracyText(value);
                 }
-            for(const char* name : {"vr_ragdolls", "vr_jobs_threads", "vr_tracy_qc_detail", "vr_tracy_memory_detail", "vr_tracy_gpu", "vr_tracy_gpu_detail", "vr_tracy_physics_detail", "vr_tracy_render_detail", "vr_profile"})
-                if(const auto* v = Cvar_FindVar(name))
+            for (const char* name :
+                 {"vr_ragdolls",
+                  "vr_jobs_threads",
+                  "vr_tracy_qc_detail",
+                  "vr_tracy_memory_detail",
+                  "vr_tracy_gpu",
+                  "vr_tracy_gpu_detail",
+                  "vr_tracy_physics_detail",
+                  "vr_tracy_render_detail",
+                  "vr_profile"})
+                if (const auto* v = Cvar_FindVar(name))
                 {
                     q_snprintf(value, sizeof(value), "%s=%s", name, v->string);
                     VR_TracyText(value);
                 }
-            for(const cvar_t* v = Cvar_FindVarAfter("", 0); v; v = Cvar_FindVarAfter(v->name, 0))
-                if(ZA_STRNCMP(v->name, "vr_pbr", 6) == 0 || ZA_STRNCMP(v->name, "vr_parallax", 11) == 0)
+            for (const cvar_t* v = Cvar_FindVarAfter("", 0); v; v = Cvar_FindVarAfter(v->name, 0))
+                if (ZA_STRNCMP(v->name, "vr_pbr", 6) == 0 || ZA_STRNCMP(v->name, "vr_parallax", 11) == 0)
                 {
                     q_snprintf(value, sizeof(value), "%s=%s", v->name, v->string);
                     VR_TracyText(value);
                 }
-            if(auto* be = qvr::backend())
+            if (auto* be = qvr::backend())
             {
-                int w{}, h{}; be->eyeResolution(w, h);
-                q_snprintf(value, sizeof(value), "backend=%s runtime=%s eyes=%dx%d window=%dx%d", be->name(), be->runtimeName(), w, h, vid.width, vid.height);
+                int w{}, h{};
+                be->eyeResolution(w, h);
+                q_snprintf(value,
+                           sizeof(value),
+                           "backend=%s runtime=%s eyes=%dx%d window=%dx%d",
+                           be->name(),
+                           be->runtimeName(),
+                           w,
+                           h,
+                           vid.width,
+                           vid.height);
                 VR_TracyText(value);
             }
             VR_TracyEnd();
         }
     }
-    if(TracyCIsConnected && ++resourceFrame % 60 == 0)
+    if (TracyCIsConnected && ++resourceFrame % 60 == 0)
     {
         Memory_TracyPlots();
         qvr::ragdoll::tracyPlots();
-#ifdef _WIN32
+    #ifdef _WIN32
         ProcessMemoryCounters pmc{};
         pmc.cb = sizeof(pmc);
-        if(K32GetProcessMemoryInfo(GetCurrentProcess(), &pmc, sizeof(pmc)))
+        if (K32GetProcessMemoryInfo(GetCurrentProcess(), &pmc, sizeof(pmc)))
         {
             VR_TracyPlot("Process working set bytes", static_cast<double>(pmc.workingSetSize));
             VR_TracyPlot("Process private bytes", static_cast<double>(pmc.privateUsage));
         }
-#endif
+    #endif
         VR_TracyPlot("Texture RGBA estimate bytes", TexMgr_TracyBytes());
         const auto totals = qvr::mem::totals();
         VR_TracyPlot("VR scratch bytes", static_cast<double>(totals.scratchBytes));
         VR_TracyPlot("VR cache bytes", static_cast<double>(totals.cacheBytes));
         // Scratch/cache registrations can share a system label; emit its total, not alternating values.
         ankerl::unordered_dense::map<za::StringView, double> systemBytes;
-        for(auto* r = qvr::mem::Registration::first(); r; r = r->next())
+        for (auto* r = qvr::mem::Registration::first(); r; r = r->next())
             systemBytes[r->system()] += static_cast<double>(r->bytes());
-        for(const auto& [system, bytes] : systemBytes) VR_TracyPlot(system.data(), bytes);
+        for (const auto& [system, bytes] : systemBytes)
+            VR_TracyPlot(system.data(), bytes);
         const auto jobs = qvr::jobs::stats();
         VR_TracyPlot("Jobs executed", static_cast<double>(jobs.tasks));
         VR_TracyPlot("Jobs claimed by waiter", static_cast<double>(jobs.claimedByWaiter));
@@ -611,89 +699,120 @@ extern "C" void VR_TracyFrame()
         VR_TracyPlot("Server edicts", sv.qcvm.num_edicts);
         VR_TracyPlot("Client visible entities", cl_numvisedicts);
     }
-    if(!TracyCIsConnected)
+    if (!TracyCIsConnected)
     {
-        gpuReady = false;
+        gpuReady   = false;
         connection = 0;
         head = tail = pending = openGpu = 0;
         return;
     }
     const uint64_t session = tracy::GetProfiler().ConnectionId();
-    if(gpuEnabled.value && (!gpuReady || connection != session)) gpuConnect(session);
-    if(gpuReady) collect();
+    if (gpuEnabled.value && (!gpuReady || connection != session))
+        gpuConnect(session);
+    if (gpuReady)
+        collect();
 }
-extern "C" void VR_TracyDisplay(double ms, int missed) { displayPeriodMs = ms; missedDisplayPeriods = missed; }
+extern "C" void VR_TracyDisplay(double ms, int missed)
+{
+    displayPeriodMs      = ms;
+    missedDisplayPeriods = missed;
+}
 extern "C" void VR_TracyBoxAlloc(const void* ptr, unsigned long long bytes)
 {
-    if(!ptr) return;
+    if (!ptr)
+        return;
     const za::LockGuard lock{boxLock};
     boxSync();
-    if(boxLive.emplace(ptr, bytes).second)
+    if (boxLive.emplace(ptr, bytes).second)
     {
         boxBytes += bytes;
-        if(boxSession && TracyCIsConnected && boxSession == tracy::GetProfiler().ConnectionId())
+        if (boxSession && TracyCIsConnected && boxSession == tracy::GetProfiler().ConnectionId())
             ___tracy_emit_memory_alloc(ptr, static_cast<za::SizeT>(bytes));
     }
 }
 extern "C" void VR_TracyBoxFree(const void* ptr)
 {
-    if(!ptr) return;
+    if (!ptr)
+        return;
     const za::LockGuard lock{boxLock};
     boxSync();
     const auto it = boxLive.find(ptr);
-    if(it == boxLive.end()) return;
-    if(boxSession && TracyCIsConnected && boxSession == tracy::GetProfiler().ConnectionId()) ___tracy_emit_memory_free(ptr);
+    if (it == boxLive.end())
+        return;
+    if (boxSession && TracyCIsConnected && boxSession == tracy::GetProfiler().ConnectionId())
+        ___tracy_emit_memory_free(ptr);
     boxBytes -= it->second;
     boxLive.erase(it);
 }
-extern "C" int VR_TracyConnected() { return TracyCIsConnected; }
+extern "C" int VR_TracyConnected()
+{
+    return TracyCIsConnected;
+}
 extern "C" void VR_TracyPlot(const char* name, double value)
 {
-    if(TracyCIsConnected) ___tracy_emit_plot(name, value);
+    if (TracyCIsConnected)
+        ___tracy_emit_plot(name, value);
 }
 extern "C" void VR_TracyMessage(const char* text, unsigned length)
 {
-    if(TracyCIsConnected) TracyMessage(text, length);
+    if (TracyCIsConnected)
+        TracyMessage(text, length);
 }
 extern "C" void VR_TracyBeginAt(const char* name, const char* file, unsigned line)
 {
-    if(thread.depth == maxDepth) { ++thread.overflow; dropped.fetchAddRelaxed(1); return; }
+    if (thread.depth == maxDepth)
+    {
+        ++thread.overflow;
+        dropped.fetchAddRelaxed(1);
+        return;
+    }
     Open& o = thread.stack[thread.depth++];
-    o = {};
-    if(!TracyCIsConnected) return;
+    o       = {};
+    if (!TracyCIsConnected)
+        return;
     const auto loc = ___tracy_alloc_srcloc_name(line, file, ZA_STRLEN(file), "QVR", 3, name, ZA_STRLEN(name), 0);
-#ifdef TRACY_CALLSTACK
+    #ifdef TRACY_CALLSTACK
     o.cpu = ___tracy_emit_zone_begin_alloc_callstack(loc, TRACY_CALLSTACK, 1);
-#else
+    #else
     o.cpu = ___tracy_emit_zone_begin_alloc(loc, 1);
-#endif
-    if(o.cpu.active) o.connection = o.cpu.connectionId;
-    else o.cpu = {};
+    #endif
+    if (o.cpu.active)
+        o.connection = o.cpu.connectionId;
+    else
+        o.cpu = {};
 }
 namespace
 {
 // A zone at a persistent source location (no allocation); callstacks only where the build has them and stack is set.
 void beginStatic(const ___tracy_source_location_data* data, [[maybe_unused]] bool stack)
 {
-    if(thread.depth == maxDepth) { ++thread.overflow; dropped.fetchAddRelaxed(1); return; }
+    if (thread.depth == maxDepth)
+    {
+        ++thread.overflow;
+        dropped.fetchAddRelaxed(1);
+        return;
+    }
     Open& o = thread.stack[thread.depth++];
-    o = {};
-    o.name = data->name;
-    if(!TracyCIsConnected) return;
-#ifdef TRACY_CALLSTACK
+    o       = {};
+    o.name  = data->name;
+    if (!TracyCIsConnected)
+        return;
+    #ifdef TRACY_CALLSTACK
     o.cpu = stack ? ___tracy_emit_zone_begin_callstack(data, TRACY_CALLSTACK, 1) : ___tracy_emit_zone_begin(data, 1);
-#else
+    #else
     o.cpu = ___tracy_emit_zone_begin(data, 1);
-#endif
-    if(o.cpu.active) o.connection = o.cpu.connectionId;
-    else o.cpu = {};
+    #endif
+    if (o.cpu.active)
+        o.connection = o.cpu.connectionId;
+    else
+        o.cpu = {};
 }
 
-// QC zones (vr_tracy_qc_detail). Each QC function and builtin of a VM gets one persistent source location when its progs
-// load (VR_TracyQCProgs, server and client VMs, every load), interned by name, kind and file: Tracy reads a location
-// lazily on its own thread, so none is ever freed, and a map change reuses the same ones (one row per function across
-// loads). A call then costs a table lookup and Tracy's plain zone begin/end: no allocation, no string copy, no zone
-// text, and never a callstack (it would be the interpreter's own loop, the same for every call). The kind is the
+// QC zones (vr_tracy_qc_detail). Each QC function and builtin of a VM gets one persistent source location when its
+// progs load (VR_TracyQCProgs, server and client VMs, every load), interned by name, kind and file: Tracy reads a
+// location lazily on its own thread, so none is ever freed, and a map change reuses the same ones (one row per function
+// across loads). A call then costs a table lookup and Tracy's plain zone begin/end: no allocation, no string copy, no
+// zone text, and never a callstack (it would be the interpreter's own loop, the same for every call). The kind is the
 // location's function field ("QC function" / "QC builtin"); the progs' source file is its file.
 // Levels: 1 QC functions; 2 + the builtins not listed below; 3 every builtin too (the old coverage).
 // Trivial builtins, zoned only at level 3: called often and done in well under a microsecond, so their zones cost
@@ -706,32 +825,55 @@ void beginStatic(const ___tracy_source_location_data* data, [[maybe_unused]] boo
 // of work) are listed too. Not trivial (kept at 2): cvar (163 ns, a string lookup), traces, finds, sounds, movement.
 constexpr const char* qcTrivialBuiltins[] = {
     // vector and scalar math
-    "makevectors", "makeforward", "normalize", "vlen", "vectoyaw", "vectoangles", "anglemod", "ChangeYaw", "random",
-    "fabs", "floor", "ceil", "rint", "bound", "min", "max", "pow", "sqrt", "sin", "cos",
+    "makevectors",
+    "makeforward",
+    "normalize",
+    "vlen",
+    "vectoyaw",
+    "vectoangles",
+    "anglemod",
+    "ChangeYaw",
+    "random",
+    "fabs",
+    "floor",
+    "ceil",
+    "rint",
+    "bound",
+    "min",
+    "max",
+    "pow",
+    "sqrt",
+    "sin",
+    "cos",
     // conversions
-    "ftos", "vtos", "etos", "stof",
+    "ftos",
+    "vtos",
+    "etos",
+    "stof",
     // cached lookups
-    "cvar_hget", "nextent", "isragdoll",
+    "cvar_hget",
+    "nextent",
+    "isragdoll",
 };
 constexpr const char* qcFunctionKind = "QC function";
-constexpr const char* qcBuiltinKind = "QC builtin";
+constexpr const char* qcBuiltinKind  = "QC builtin";
 struct QCEntry
 {
     const ___tracy_source_location_data* loc{};
-    float level{}; // the lowest vr_tracy_qc_detail that zones it
+    float                                level{}; // the lowest vr_tracy_qc_detail that zones it
 };
 struct QCTable
 {
-    const qcvm_t* vm{};
-    const dfunction_t* functions{};
-    int count{};
+    const qcvm_t*       vm{};
+    const dfunction_t*  functions{};
+    int                 count{};
     za::Vector<QCEntry> entries;
 };
-QCTable qcTables[3]; // one per VM (server, client); a spare slot
-za::ChunkedVector<za::String> qcStrings; // the locations' names and files (stable addresses: Tracy keeps them)
+QCTable                       qcTables[3]; // one per VM (server, client); a spare slot
+za::ChunkedVector<za::String> qcStrings;   // the locations' names and files (stable addresses: Tracy keeps them)
 za::ChunkedVector<___tracy_source_location_data> qcLocations; // (stable addresses, the same)
 ankerl::unordered_dense::map<za::String, const ___tracy_source_location_data*> qcInterned;
-za::String qcKey;
+za::String                                                                     qcKey;
 
 const char* qcString(const char* text)
 {
@@ -744,7 +886,8 @@ const ___tracy_source_location_data* qcLocation(const char* name, const char* ki
     qcKey += kind;
     qcKey += '\x1f';
     qcKey += file;
-    if(const auto it = qcInterned.find(qcKey); it != qcInterned.end()) return it->second;
+    if (const auto it = qcInterned.find(qcKey); it != qcInterned.end())
+        return it->second;
     const auto* loc = &qcLocations.emplaceBack(___tracy_source_location_data{qcString(name), kind, qcString(file), 0, 0});
     qcInterned.emplace(qcKey, loc);
     return loc;
@@ -752,9 +895,11 @@ const ___tracy_source_location_data* qcLocation(const char* name, const char* ki
 const char* qcBuiltinName(const dfunction_t& f, char (&buffer)[32])
 {
     const char* name = PR_GetString(f.s_name);
-    if(name && *name) return name;
-    for(int j = 0; j < pr_numbuiltindefs; j++)
-        if(pr_builtindefs[j].number == -f.first_statement) return pr_builtindefs[j].name;
+    if (name && *name)
+        return name;
+    for (int j = 0; j < pr_numbuiltindefs; j++)
+        if (pr_builtindefs[j].number == -f.first_statement)
+            return pr_builtindefs[j].name;
     q_snprintf(buffer, sizeof(buffer), "builtin #%d", -f.first_statement);
     return buffer;
 }
@@ -766,59 +911,76 @@ extern "C" void VR_TracyBeginLoc(const struct vr_tracy_loc* loc)
 extern "C" void VR_TracyQCProgs()
 {
     QCTable* table = nullptr;
-    for(QCTable& t : qcTables)
-        if(t.vm == qcvm) table = &t;
-    for(QCTable& t : qcTables)
-        if(!table && !t.vm) table = &t;
-    if(!table) table = &qcTables[za::getArraySize(qcTables) - 1];
-    table->vm = qcvm;
+    for (QCTable& t : qcTables)
+        if (t.vm == qcvm)
+            table = &t;
+    for (QCTable& t : qcTables)
+        if (!table && !t.vm)
+            table = &t;
+    if (!table)
+        table = &qcTables[za::getArraySize(qcTables) - 1];
+    table->vm        = qcvm;
     table->functions = qcvm->functions;
-    table->count = qcvm->progs ? qcvm->progs->numfunctions : 0;
+    table->count     = qcvm->progs ? qcvm->progs->numfunctions : 0;
     table->entries.assign(static_cast<za::SizeT>(table->count), {});
-    for(int i = 0; i < table->count; i++)
+    for (int i = 0; i < table->count; i++)
     {
-        const dfunction_t& f = qcvm->functions[i];
-        const char* file = PR_GetString(f.s_file);
-        if(!file) file = "";
-        if(f.first_statement >= 0)
+        const dfunction_t& f    = qcvm->functions[i];
+        const char*        file = PR_GetString(f.s_file);
+        if (!file)
+            file = "";
+        if (f.first_statement >= 0)
         {
-            const char* name = PR_GetString(f.s_name);
+            const char* name  = PR_GetString(f.s_name);
             table->entries[i] = {qcLocation(name && *name ? name : "?", qcFunctionKind, file), 1};
             continue;
         }
-        char buffer[32];
-        const char* name = qcBuiltinName(f, buffer);
-        const bool trivial = za::anyOf(qcTrivialBuiltins, qcTrivialBuiltins + za::getArraySize(qcTrivialBuiltins), [name](const char* b) { return ZA_STRCMP(b, name) == 0; });
-        table->entries[i] = {qcLocation(name, qcBuiltinKind, file), trivial ? 3.f : 2.f};
+        char        buffer[32];
+        const char* name    = qcBuiltinName(f, buffer);
+        const bool  trivial = za::anyOf(qcTrivialBuiltins,
+                                        qcTrivialBuiltins + za::getArraySize(qcTrivialBuiltins),
+                                        [name](const char* b) { return ZA_STRCMP(b, name) == 0; });
+        table->entries[i]   = {qcLocation(name, qcBuiltinKind, file), trivial ? 3.f : 2.f};
     }
 }
 extern "C" void VR_TracyQC(const void* function)
 {
-    if(qcDepth >= 1024) { ++qcOverflow; return; } // include nested VM / builtin reentry
+    if (qcDepth >= 1024)
+    {
+        ++qcOverflow;
+        return;
+    } // include nested VM / builtin reentry
     const ___tracy_source_location_data* loc = nullptr;
-    if(qcDetail.value > 0 && TracyCIsConnected)
-        for(const QCTable& t : qcTables)
-            if(t.vm == qcvm)
+    if (qcDetail.value > 0 && TracyCIsConnected)
+        for (const QCTable& t : qcTables)
+            if (t.vm == qcvm)
             {
                 const ptrdiff_t i = static_cast<const dfunction_t*>(function) - t.functions;
-                if(t.functions == qcvm->functions && i >= 0 && i < t.count && t.entries[i].level <= qcDetail.value)
+                if (t.functions == qcvm->functions && i >= 0 && i < t.count && t.entries[i].level <= qcDetail.value)
                     loc = t.entries[i].loc;
                 break;
             }
     qcOpen[qcDepth++] = loc != nullptr;
-    if(loc) beginStatic(loc, false);
+    if (loc)
+        beginStatic(loc, false);
 }
 extern "C" void VR_TracyQCEnd()
 {
-    if(qcOverflow) { --qcOverflow; return; }
-    if(qcDepth && qcOpen[--qcDepth]) VR_TracyEnd();
+    if (qcOverflow)
+    {
+        --qcOverflow;
+        return;
+    }
+    if (qcDepth && qcOpen[--qcDepth])
+        VR_TracyEnd();
 }
 extern "C" void VR_TracyAlloc(const void* ptr, unsigned long long bytes, int pool, int end)
 {
     memorySync();
-    if(!memoryActive || !ptr || !TracyCIsConnected || memorySession != tracy::GetProfiler().ConnectionId()) return;
+    if (!memoryActive || !ptr || !TracyCIsConnected || memorySession != tracy::GetProfiler().ConnectionId())
+        return;
     const auto [it, inserted] = allocations.emplace(ptr, Allocation{bytes, pool, end});
-    if(inserted)
+    if (inserted)
     {
         ___tracy_emit_memory_alloc_named(ptr, static_cast<za::SizeT>(bytes), poolNames[pool]);
         poolAnnounced[pool] = true;
@@ -827,61 +989,81 @@ extern "C" void VR_TracyAlloc(const void* ptr, unsigned long long bytes, int poo
 extern "C" void VR_TracyFree(const void* ptr)
 {
     memorySync();
-    if(!memoryActive || !TracyCIsConnected || memorySession != tracy::GetProfiler().ConnectionId()) return;
+    if (!memoryActive || !TracyCIsConnected || memorySession != tracy::GetProfiler().ConnectionId())
+        return;
     const auto it = allocations.find(ptr);
-    if(it == allocations.end()) return;
+    if (it == allocations.end())
+        return;
     ___tracy_emit_memory_free_named(ptr, poolNames[it->second.pool]);
     allocations.erase(it);
 }
 extern "C" int VR_TracyCheckPool(int pool, unsigned long long count, unsigned long long bytes)
 {
-    if(!memoryActive) return 1;
+    if (!memoryActive)
+        return 1;
     unsigned long long capturedCount{}, capturedBytes{};
-    for(const auto& [ptr, a] : allocations)
-        if(a.pool == pool) { ++capturedCount; capturedBytes += a.bytes; }
+    for (const auto& [ptr, a] : allocations)
+        if (a.pool == pool)
+        {
+            ++capturedCount;
+            capturedBytes += a.bytes;
+        }
     const bool pass = count == capturedCount && bytes == capturedBytes;
-    if(!pass) ++memoryMismatches;
-    constexpr const char* countNames[] = {"Zone live blocks", "Hunk live blocks", "Cache live blocks"};
-    constexpr const char* bytesNames[] = {"Zone physical bytes", "Hunk physical bytes", "Cache physical bytes"};
-    constexpr const char* capturedNames[] = {"Tracy Zone captured bytes", "Tracy Hunk captured bytes", "Tracy Cache captured bytes"};
+    if (!pass)
+        ++memoryMismatches;
+    constexpr const char* countNames[]    = {"Zone live blocks", "Hunk live blocks", "Cache live blocks"};
+    constexpr const char* bytesNames[]    = {"Zone physical bytes", "Hunk physical bytes", "Cache physical bytes"};
+    constexpr const char* capturedNames[] = {"Tracy Zone captured bytes",
+                                             "Tracy Hunk captured bytes",
+                                             "Tracy Cache captured bytes"};
     VR_TracyPlot(countNames[pool], static_cast<double>(count));
     VR_TracyPlot(bytesNames[pool], static_cast<double>(bytes));
     VR_TracyPlot(capturedNames[pool], static_cast<double>(capturedBytes));
     VR_TracyPlot("Tracy pool mismatches", memoryMismatches);
-    Con_Printf("Tracy pool %s: %s live %llu/%llu bytes %llu/%llu\n", poolNames[pool], pass ? "PASS" : "FAIL", capturedCount, count, capturedBytes, bytes);
+    Con_Printf("Tracy pool %s: %s live %llu/%llu bytes %llu/%llu\n",
+               poolNames[pool],
+               pass ? "PASS" : "FAIL",
+               capturedCount,
+               count,
+               capturedBytes,
+               bytes);
     return pass;
 }
 extern "C" void VR_TracyHunkReset(int mark)
 {
     memorySync();
-    if(!memoryActive || !TracyCIsConnected || memorySession != tracy::GetProfiler().ConnectionId()) return;
-    for(auto it = allocations.begin(); it != allocations.end();)
-        if(it->second.pool == 1 && it->second.end > mark)
+    if (!memoryActive || !TracyCIsConnected || memorySession != tracy::GetProfiler().ConnectionId())
+        return;
+    for (auto it = allocations.begin(); it != allocations.end();)
+        if (it->second.pool == 1 && it->second.end > mark)
         {
             ___tracy_emit_memory_free_named(it->first, poolNames[1]);
             it = allocations.erase(it);
         }
-        else ++it;
+        else
+            ++it;
 }
 extern "C" void VR_TracyAllocationWindow(int enter)
 {
-    if(enter)
+    if (enter)
     {
         memorySync(); // old headers are still valid before the transition
         ++memoryTransitions;
     }
     else
     {
-        if(memoryTransitions) --memoryTransitions;
+        if (memoryTransitions)
+            --memoryTransitions;
         memorySync(); // new header/cache state is now complete, including a late connection
     }
 }
 extern "C" void VR_TracyGLShutdown()
 {
     VR_TracyAbort();
-    if(queries[0] && del) del(queryCount, queries);
+    if (queries[0] && del)
+        del(queryCount, queries);
     ZA_MEMSET(queries, 0, sizeof(queries));
-    gpuReady = false;
+    gpuReady   = false;
     connection = 0;
     head = tail = pending = openGpu = 0;
 }

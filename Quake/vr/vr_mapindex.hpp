@@ -27,8 +27,8 @@ struct Text
     za::U32 len{0};
 };
 
-constexpr char fieldSep = '\t';  // a cache line's fields
-constexpr char partSep = '\x1f'; // a multi-valued field's values, in the arena and in the cache alike
+constexpr char fieldSep = '\t';   // a cache line's fields
+constexpr char partSep  = '\x1f'; // a multi-valued field's values, in the arena and in the cache alike
 
 // Where a package is listed: Quaddicted's index, or Slipseer's pages (vr_slipseer.cpp). One model for both.
 enum class Source : za::U8
@@ -36,7 +36,7 @@ enum class Source : za::U8
     Quaddicted,
     Slipseer,
 };
-constexpr int sourceCount = 2;
+constexpr int                       sourceCount = 2;
 [[nodiscard]] constexpr const char* sourceName(Source s)
 {
     return s == Source::Slipseer ? "Slipseer" : "Quaddicted";
@@ -59,14 +59,14 @@ struct Entry
     Text description; // the package's own text (the browser's detail view)
     Text page;        // its page on the source's site (Slipseer: the map's page; "" for Quaddicted's)
     Text shot;        // its screenshot's URL ("" : none known)
-    Text needs;    // what it needs, as the source says it ("Arcane Dimensions"; "" : the stock game, or not said)
-    Source source{Source::Quaddicted};
+    Text needs;       // what it needs, as the source says it ("Arcane Dimensions"; "" : the stock game, or not said)
+    Source  source{Source::Quaddicted};
     za::U64 bytes{0};
-    int files{0}; // how many files its zip holds (the count only: the browser says "12 files")
-    bool hasProgs{false}; // its files carry a progs.dat at any path (vr_maps_allow_progs)
+    int     files{0};        // how many files its zip holds (the count only: the browser says "12 files")
+    bool    hasProgs{false}; // its files carry a progs.dat at any path (vr_maps_allow_progs)
     // Community ratings: Quaddicted's archived database (the API carries none), joined on the zip's name.
     za::U16 userRating{0}; // the users' average, x100 (100..500); 0: none
-    za::U8 rating{0};      // Quaddicted's own stars, 1..5; 0: none
+    za::U8  rating{0};     // Quaddicted's own stars, 1..5; 0: none
 
     // What the Rating sort and filter go by (x100): the users' average, else Quaddicted's stars; 0: unrated.
     [[nodiscard]] int score() const
@@ -80,16 +80,16 @@ struct Entry
 struct Index
 {
     za::Vector<Entry> entries;
-    za::Vector<char> text; // every Entry's strings, one arena
-    za::String source;     // the URL it came from (a cached copy of another URL is not used)
-    za::I64 fetchedAt{0};  // unix seconds
-    za::U64 fetchedBytes{0};
-    za::U64 jsonPeak{0}; // the largest (one page's text + its parse tree) held at once
-    za::U64 cacheBytes{0}; // the cached copy written for it
-    int fetchMs{0};
-    int parseMs{0};
-    int pages{0};
-    int rated{-1}; // packages the ratings were found for (-1: none fetched, e.g. read from the cache)
+    za::Vector<char>  text;         // every Entry's strings, one arena
+    za::String        source;       // the URL it came from (a cached copy of another URL is not used)
+    za::I64           fetchedAt{0}; // unix seconds
+    za::U64           fetchedBytes{0};
+    za::U64           jsonPeak{0};   // the largest (one page's text + its parse tree) held at once
+    za::U64           cacheBytes{0}; // the cached copy written for it
+    int               fetchMs{0};
+    int               parseMs{0};
+    int               pages{0};
+    int               rated{-1}; // packages the ratings were found for (-1: none fetched, e.g. read from the cache)
 
     auto members()
     {
@@ -97,8 +97,14 @@ struct Index
     }
 
     // A field as a C string ("" when it has nothing), and its length.
-    [[nodiscard]] const char* field(const Text& t) const { return t.len ? text.data() + t.off : ""; }
-    [[nodiscard]] za::SizeT length(const Text& t) const { return t.len; }
+    [[nodiscard]] const char* field(const Text& t) const
+    {
+        return t.len ? text.data() + t.off : "";
+    }
+    [[nodiscard]] za::SizeT length(const Text& t) const
+    {
+        return t.len;
+    }
 };
 
 // What to show (the browser's filter; maps_list builds the same thing from the console).
@@ -114,12 +120,12 @@ struct Query
 {
     za::String text;                    // words, any case, each found in the title or an author
     za::String type, gameMode, mapSize; // "" : any
-    bool allowProgs{false};            // include the packages that carry their own progs.dat
-    Sort sort{Sort::Date};
-    bool newestFirst{true};            // Date and Bytes only
-    int minRating{0};                  // Entry::score at least this (x100); 0: any, the unrated included
-    int source{-1};                    // a Source's value: only its packages; -1: every source
-    int limit{0};                      // 0: every match
+    bool       allowProgs{false};       // include the packages that carry their own progs.dat
+    Sort       sort{Sort::Date};
+    bool       newestFirst{true}; // Date and Bytes only
+    int        minRating{0};      // Entry::score at least this (x100); 0: any, the unrated included
+    int        source{-1};        // a Source's value: only its packages; -1: every source
+    int        limit{0};          // 0: every match
 };
 
 // The Slipseer entries (vr_slipseer.cpp's, in their own arena), appended to Quaddicted's: the index then holds both,
@@ -171,18 +177,18 @@ template <typename F>
 void forParts(const char* field, F&& f)
 {
     const char* p = field;
-    for(;;)
+    for (;;)
     {
         const char* end = p;
-        while(*end && *end != partSep)
+        while (*end && *end != partSep)
         {
             end++;
         }
-        if(end > p)
+        if (end > p)
         {
             f(za::String{p, static_cast<za::SizeT>(end - p)});
         }
-        if(!*end)
+        if (!*end)
         {
             break;
         }

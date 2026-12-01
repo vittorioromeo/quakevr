@@ -32,9 +32,9 @@ namespace qvr::handsource
 
 enum class Source : za::U8
 {
-    Tracked = 0,     // a controller's own motion
+    Tracked     = 0, // a controller's own motion
     Synthesized = 1, // made by the game or derived from the camera: never a gesture
-    Action = 2,      // the game's motion for an explicit button action, judged by the gesture rules (V's punch)
+    Action      = 2, // the game's motion for an explicit button action, judged by the gesture rules (V's punch)
 };
 
 // hands::update, before the hands are placed: every hand Tracked (a headset) or Synthesized (the flat screen).
@@ -45,17 +45,17 @@ void beginFrame(bool tracked);
 void mark(int h, Source s, const char* why);
 
 // This frame's source of hand `h`'s motion, and the mark that set it.
-[[nodiscard]] Source source(int h);
+[[nodiscard]] Source      source(int h);
 [[nodiscard]] const char* why(int h);
 
 // THE rule: whether motion-triggered gestures may read hand `h`'s motion this frame (Tracked or Action).
 [[nodiscard]] bool gestures(int h);
 
-// The move's bits for the server (.handsynth): 1 the off hand's motion is not for gestures, 2 the main hand's; 4 the off
-// hand's motion is a button's action (QC VR_HandMotionAction: its blow is deliberate), 8 the main hand's; 16 the off
-// hand's physics body lets bodies through (passBodies), 32 the main hand's; 64 the off hand holds its melee weapon up in
-// the flat-screen parry's guard (guarding: QC VR_FlatGuardHand), 128 the main hand; 256 the main hand's action is the
-// flat-screen two-fisted overhead blow, one hit for both fists (twoFisted: QC VR_HandTwoFisted).
+// The move's bits for the server (.handsynth): 1 the off hand's motion is not for gestures, 2 the main hand's; 4 the
+// off hand's motion is a button's action (QC VR_HandMotionAction: its blow is deliberate), 8 the main hand's; 16 the
+// off hand's physics body lets bodies through (passBodies), 32 the main hand's; 64 the off hand holds its melee weapon
+// up in the flat-screen parry's guard (guarding: QC VR_FlatGuardHand), 128 the main hand; 256 the main hand's action is
+// the flat-screen two-fisted overhead blow, one hit for both fists (twoFisted: QC VR_HandTwoFisted).
 [[nodiscard]] za::U16 moveBits();
 
 // This frame the main hand's action is V's two-fisted overhead blow (vr_flatplay.cpp, vr_flat_overhand_both): its blow
@@ -66,8 +66,8 @@ void twoFisted();
 // the flatscreen shove's hand on its way back, so it does not drag what it shoved back with it.
 void passBodies(int h);
 
-// This frame hand `h` holds its melee weapon up in the flat-screen parry's guard (vr_flatplay.cpp, vr_flat_parry_*): the
-// server parries any melee blow from in front of him with it (QC VR_Parry_FlatGuard, vr_flat_parry_cone).
+// This frame hand `h` holds its melee weapon up in the flat-screen parry's guard (vr_flatplay.cpp, vr_flat_parry_*):
+// the server parries any melee blow from in front of him with it (QC VR_Parry_FlatGuard, vr_flat_parry_cone).
 void guarding(int h);
 
 [[nodiscard]] const char* name(Source s);

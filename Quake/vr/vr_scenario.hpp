@@ -41,7 +41,7 @@ void stop();
 
 // The test loading or running ("" none), and the last start's error ("" none).
 [[nodiscard]] const char* current();
-[[nodiscard]] bool active(); // a test running (its map in, its things placed; not loading)
+[[nodiscard]] bool        active(); // a test running (its map in, its things placed; not loading)
 [[nodiscard]] const char* lastError();
 
 // Once a frame (vr_main.cpp): the placing once the map is in, the hint, vr_scenario runall's steps.

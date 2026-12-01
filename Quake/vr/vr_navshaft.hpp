@@ -31,13 +31,13 @@ namespace qvr::navshaft
 // and the highest its underside reaches (its lowest and highest stops' absmin z).
 struct Shaft
 {
-    int mover = 0;
+    int       mover = 0;
     glm::vec2 lo{0.f}, hi{0.f};
-    float zlo = 0.f, ztop = 0.f;
+    float     zlo = 0.f, ztop = 0.f;
 };
 
-// VR_OnSpawnServerAfterLoad (nav::afterLoad, before the navmesh's gather: its shafts are carved): the map's shafts, from
-// the QC's fields (a save's movers where it left them; their stops are fields).
+// VR_OnSpawnServerAfterLoad (nav::afterLoad, before the navmesh's gather: its shafts are carved): the map's shafts,
+// from the QC's fields (a save's movers where it left them; their stops are fields).
 void afterLoad();
 
 // The map's shafts (vr_shaft 1; none with it 0).
@@ -57,8 +57,8 @@ void afterLoad();
 [[nodiscard]] bool stepRefused(const edict_t* ent, const glm::vec3& from, const glm::vec3& to);
 
 // Builtin navshaft(m, what): the yaw out of the live shaft m is in, by the nearest way its box can go; -1: in none, or
-// (what 0) it has a reason there. what 1: its reasons set aside and the whole of the mover's way counted (it blocked the
-// lift, perhaps standing on its edge: QC VR_Shaft_Blocked).
+// (what 0) it has a reason there. what 1: its reasons set aside and the whole of the mover's way counted (it blocked
+// the lift, perhaps standing on its edge: QC VR_Shaft_Blocked).
 [[nodiscard]] float escapeYaw(const edict_t* ent, bool force);
 // SV_MoveToGoal (every mod's monsters walking by movetogoal): escapeYaw for a monster on the ground, else -1.
 [[nodiscard]] float moveOutYaw(const edict_t* ent, bool force);

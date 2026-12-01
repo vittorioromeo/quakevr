@@ -37,8 +37,8 @@ struct Verdict
 {
     za::String path; // the take's file (its folder gets the eval_status.csv)
     za::String label, weapons, expected, verdict, reason, events, recorded, same;
-    int frames{0};
-    double handError{-1.0};
+    int        frames{0};
+    double     handError{-1.0};
 };
 // vr_motion_eval's results, merged into eval_status.csv in each take's folder.
 void recordEval(const za::Vector<Verdict>& verdicts);
@@ -46,19 +46,19 @@ void recordEval(const za::Vector<Verdict>& verdicts);
 // ---- The menu (vr_menu.cpp) ----
 
 // Changes when the list or the selected take changes: the pages are built again.
-[[nodiscard]] int generation();
-[[nodiscard]] int rowCount();
+[[nodiscard]] int         generation();
+[[nodiscard]] int         rowCount();
 [[nodiscard]] const char* rowText(int row); // 40 columns: verdict, suspect mark, label, time, reviewed mark
 [[nodiscard]] const char* rowHelp(int row); // expected, got, why
-void pick(int row);                         // the take of that row is the one the Take page shows
+void                      pick(int row);    // the take of that row is the one the Take page shows
 
 [[nodiscard]] const char* summary();      // "474 takes: 54 failing, 39 suspect"
 [[nodiscard]] const char* reviewedLine(); // "3 reviewed (2 kept, 1 relabelled), 1 discarded"
-[[nodiscard]] const char* evalLine();  // when they were evaluated, or the re-evaluation's progress
-[[nodiscard]] const char* listTitle(); // "Failing or Suspect, Slash: 12"
+[[nodiscard]] const char* evalLine();     // when they were evaluated, or the re-evaluation's progress
+[[nodiscard]] const char* listTitle();    // "Failing or Suspect, Slash: 12"
 [[nodiscard]] const char* lastAction();
 [[nodiscard]] const char* detailLine(int line); // the picked take's details, a line of 40 columns ("" past the end)
-constexpr int detailLines = 16;
+constexpr int             detailLines = 16;
 
 void playGhost();
 void stopGhost();

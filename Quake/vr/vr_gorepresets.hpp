@@ -1,9 +1,9 @@
 // vr_gorepresets.hpp -- the Gore preset (Options > Gore: Gore Preset; archive/ROUND25.md, "Gore preset").
 //
 // One table (vr_gorepresets.cpp, rows) lists every gore setting a preset sets and its value at Minimal and Off; Full is
-// each cvar's default (default_string: vr_defaults.cfg's included), the game as shipped. The same table applies a choice
-// and tells which one the settings match now (Custom, 0, when none: a setting changed by hand). vr_gore_preset is the
-// choice shown, not a saved setting (the settings are): 1 Full, 2 Minimal, 3 Off; setting it applies it.
+// each cvar's default (default_string: vr_defaults.cfg's included), the game as shipped. The same table applies a
+// choice and tells which one the settings match now (Custom, 0, when none: a setting changed by hand). vr_gore_preset
+// is the choice shown, not a saved setting (the settings are): 1 Full, 2 Minimal, 3 Off; setting it applies it.
 //
 // Console: vr_gore_preset_status prints the state and, when Custom, the rows that differ from the nearest choice;
 // vr_gore_preset_test is the headless check (prints "gorepreset: N passed, M failed").
@@ -25,10 +25,10 @@ namespace qvr::gorepresets
 // The machinery's state for the gore table (Classic Quake, tests).
 [[nodiscard]] presetcore::Kind& kind();
 
-inline constexpr int choiceCustom = 0;
-inline constexpr int choiceFull = 1;
+inline constexpr int choiceCustom  = 0;
+inline constexpr int choiceFull    = 1;
 inline constexpr int choiceMinimal = 2;
-inline constexpr int choiceOff = 3;
+inline constexpr int choiceOff     = 3;
 
 void init();
 

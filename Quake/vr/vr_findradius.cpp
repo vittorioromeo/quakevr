@@ -1,8 +1,8 @@
-// vr_findradius.cpp -- QuakeC's findradius(): the edicts whose middles (origin + (mins + maxs) / 2) lie within a radius,
-// not SOLID_NOT, chained in edict order (the last edict first). Quake walks every edict for it; an edict is ~15 KB of
-// fields on a big AD map, so each is a page of its own, and 2259 of them cost ~10 us a call, ~230 calls a frame in
-// AD's fights (armed humanoids: three each a frame). Here, on a map with many edicts, the area grid finds them instead:
-// docs/vr-port/archive/ROUND24.md, "findradius through the area grid".
+// vr_findradius.cpp -- QuakeC's findradius(): the edicts whose middles (origin + (mins + maxs) / 2) lie within a
+// radius, not SOLID_NOT, chained in edict order (the last edict first). Quake walks every edict for it; an edict is ~15
+// KB of fields on a big AD map, so each is a page of its own, and 2259 of them cost ~10 us a call, ~230 calls a frame
+// in AD's fights (armed humanoids: three each a frame). Here, on a map with many edicts, the area grid finds them
+// instead: docs/vr-port/archive/ROUND24.md, "findradius through the area grid".
 //
 // Exact, by construction: the grid (world.c's nodes, each keeping its edicts' boxes as they were linked) holds every
 // edict that is not SOLID_NOT and has been linked since its origin, size and solid last changed, in a box holding its
@@ -42,9 +42,9 @@
 #include <stddef.h>
 
 #if defined(_MSC_VER) && !defined(__clang__)
-#include <intrin.h>
+    #include <intrin.h>
 #elif !defined(__x86_64__) && !defined(__i386__) && !defined(__aarch64__)
-#include <time.h>
+    #include <time.h>
 #endif
 
 using namespace qvr;
@@ -52,9 +52,9 @@ using namespace qvr;
 namespace
 {
 
-// The stats' clock, read twice in every findradius: the TSC on x86; AArch64's virtual counter (the Quest: a register read,
-// not clock_gettime's call each time); elsewhere the monotonic clock in nanoseconds. stats_f converts ticks by the wall
-// clock either way (pr_exec.c's QCPROF_TICKS: the same on x86).
+// The stats' clock, read twice in every findradius: the TSC on x86; AArch64's virtual counter (the Quest: a register
+// read, not clock_gettime's call each time); elsewhere the monotonic clock in nanoseconds. stats_f converts ticks by
+// the wall clock either way (pr_exec.c's QCPROF_TICKS: the same on x86).
 unsigned long long ticks()
 {
 #if defined(_MSC_VER) && !defined(__clang__)
@@ -72,19 +72,23 @@ unsigned long long ticks()
 #endif
 }
 
-constexpr unsigned char stateDirty = 1;  // tested by itself (not in the grid as it is now)
-constexpr unsigned char stateListed = 2; // in Tracking::listed
-constexpr float walkRadius = 4096.f;     // a radius past this walks (the grid would hand back most of a map)
-constexpr int gridMinEdicts = 100; // edicts in use from which the grid searches (quicker on every map measured, 135 edicts and up; below 100 a walk is cheap anyway)
+constexpr unsigned char stateDirty  = 1;      // tested by itself (not in the grid as it is now)
+constexpr unsigned char stateListed = 2;      // in Tracking::listed
+constexpr float         walkRadius  = 4096.f; // a radius past this walks (the grid would hand back most of a map)
+constexpr int gridMinEdicts = 100; // edicts in use from which the grid searches (quicker on every map measured, 135
+                                   // edicts and up; below 100 a walk is cheap anyway)
 constexpr float solidNot = static_cast<float>(SOLID_NOT); // (.solid compared as a float, as Quake's C does)
 
 // Which server edicts are dirty (the main thread). Kept across map changes: SV_ClearWorld starts it afresh; released
 // (by the memory reports' tools), it starts afresh too (every edict dirty: still exact).
 struct Tracking
 {
-    za::Vector<unsigned char> state; // [max_edicts] stateDirty | stateListed
-    za::Vector<int> listed;          // the edicts with stateListed (a dirty one is always listed), in no order
-    auto members() { return mem::list(state, listed); }
+    za::Vector<unsigned char> state;  // [max_edicts] stateDirty | stateListed
+    za::Vector<int>           listed; // the edicts with stateListed (a dirty one is always listed), in no order
+    auto                      members()
+    {
+        return mem::list(state, listed);
+    }
 };
 mem::Cache<Tracking> tracking{"findradius", mem::Never};
 
@@ -93,34 +97,38 @@ struct Lists
 {
     za::Vector<edict_t*> candidates; // the grid's
     za::Vector<edict_t*> found;      // the edicts the search chains
-    auto members() { return mem::list(candidates, found); }
+    auto                 members()
+    {
+        return mem::list(candidates, found);
+    }
 };
 mem::Scratch<Lists> lists{"findradius"};
 
 // Since the last vr_findradius_stats (the main thread).
 struct Stats
 {
-    long long calls{0}, gridCalls{0}, searches{0}, frames{0}, listed{0}, candidates{0}, hits{0};
+    long long          calls{0}, gridCalls{0}, searches{0}, frames{0}, listed{0}, candidates{0}, hits{0};
     unsigned long long cycles{0}, cycles0{0};
-    double seconds0{0.}, lastTime{-1.};
+    double             seconds0{0.}, lastTime{-1.};
 };
 Stats stats;
 
 [[nodiscard]] edict_t* edictAt(int e)
 {
-    return reinterpret_cast<edict_t*>(reinterpret_cast<byte*>(sv.qcvm.edicts) + static_cast<za::SizeT>(e) * sv.qcvm.edict_size);
+    return reinterpret_cast<edict_t*>(
+        reinterpret_cast<byte*>(sv.qcvm.edicts) + static_cast<za::SizeT>(e) * sv.qcvm.edict_size);
 }
 
 // The server edict's number, or -1 (another VM's, or none).
 [[nodiscard]] int serverEdictNumber(const edict_t* ed)
 {
-    if(!sv.qcvm.edicts || !ed)
+    if (!sv.qcvm.edicts || !ed)
     {
         return -1;
     }
-    const byte* p = reinterpret_cast<const byte*>(ed);
+    const byte* p    = reinterpret_cast<const byte*>(ed);
     const byte* base = reinterpret_cast<const byte*>(sv.qcvm.edicts);
-    if(p < base || p >= base + static_cast<za::SizeT>(sv.qcvm.max_edicts) * sv.qcvm.edict_size)
+    if (p < base || p >= base + static_cast<za::SizeT>(sv.qcvm.max_edicts) * sv.qcvm.edict_size)
     {
         return -1;
     }
@@ -135,7 +143,7 @@ void resetAll(Tracking& t)
     t.state[0] = 0; // (the world: never chained)
     t.listed.clear();
     t.listed.reserve(static_cast<za::SizeT>(n));
-    for(int e = 1; e < n; e++)
+    for (int e = 1; e < n; e++)
     {
         t.listed.pushBack(e);
     }
@@ -144,12 +152,12 @@ void resetAll(Tracking& t)
 // The tracking, sized for the server's edicts; nullptr when there are none.
 [[nodiscard]] Tracking* ready()
 {
-    if(!sv.qcvm.edicts || sv.qcvm.max_edicts <= 0)
+    if (!sv.qcvm.edicts || sv.qcvm.max_edicts <= 0)
     {
         return nullptr;
     }
     Tracking& t = tracking;
-    if(static_cast<int>(t.state.size()) != sv.qcvm.max_edicts)
+    if (static_cast<int>(t.state.size()) != sv.qcvm.max_edicts)
     {
         resetAll(t);
     }
@@ -159,7 +167,7 @@ void resetAll(Tracking& t)
 void dirty(Tracking& t, int e)
 {
     unsigned char& s = t.state[static_cast<za::SizeT>(e)];
-    if(!(s & stateListed))
+    if (!(s & stateListed))
     {
         t.listed.pushBack(e);
     }
@@ -167,30 +175,33 @@ void dirty(Tracking& t, int e)
 }
 
 // The movers (QC movernear, agent aglod): every edict linked, or its origin, size or solid stored, in this server frame
-// or the last while it was moving (velocity not zero; never a player, a monster or a pusher: findradiusmoving's movers),
-// each listed once a frame. Whatever moves is linked by its physics each frame it moves (SV_PushEntity, the noclip
-// step), so this frame's list and the last's hold every mover findradiusmoving could find, read where it is now; one
-// made this frame that has not moved yet stands where it was made (a shot at its shooter's gun) and is listed from its
-// first move.
+// or the last while it was moving (velocity not zero; never a player, a monster or a pusher: findradiusmoving's
+// movers), each listed once a frame. Whatever moves is linked by its physics each frame it moves (SV_PushEntity, the
+// noclip step), so this frame's list and the last's hold every mover findradiusmoving could find, read where it is now;
+// one made this frame that has not moved yet stands where it was made (a shot at its shooter's gun) and is listed from
+// its first move.
 struct Movers
 {
-    za::Vector<int> now, last; // this frame's, the last's
-    za::Vector<double> at;     // [max_edicts] the server time it was listed this frame (-1: not this frame)
-    auto members() { return mem::list(now, last, at); }
+    za::Vector<int>    now, last; // this frame's, the last's
+    za::Vector<double> at;        // [max_edicts] the server time it was listed this frame (-1: not this frame)
+    auto               members()
+    {
+        return mem::list(now, last, at);
+    }
 };
 mem::Cache<Movers> movers{"findradius movers", mem::Never}; // seat-shared: the server's movers (one server)
-double moversFrame = -1.; // seat-shared: the server's; Movers::now's server time
-int moversTurns = 0;      // seat-shared: the server's; frames turned since the lists began (under 2: the last's not whole)
+double             moversFrame = -1.;                       // seat-shared: the server's; Movers::now's server time
+int moversTurns = 0; // seat-shared: the server's; frames turned since the lists began (under 2: the last's not whole)
 
 // The movers' lists for the server's frame now (a new frame: this one's becomes the last's).
 [[nodiscard]] Movers* moversNow()
 {
-    if(!sv.qcvm.edicts || sv.qcvm.max_edicts <= 0)
+    if (!sv.qcvm.edicts || sv.qcvm.max_edicts <= 0)
     {
         return nullptr;
     }
     Movers& m = movers;
-    if(static_cast<int>(m.at.size()) != sv.qcvm.max_edicts)
+    if (static_cast<int>(m.at.size()) != sv.qcvm.max_edicts)
     {
         m.at.assign(static_cast<za::SizeT>(sv.qcvm.max_edicts), -1.);
         m.now.clear();
@@ -198,10 +209,10 @@ int moversTurns = 0;      // seat-shared: the server's; frames turned since the 
         moversFrame = sv.qcvm.time;
         moversTurns = 0;
     }
-    if(moversFrame != sv.qcvm.time)
+    if (moversFrame != sv.qcvm.time)
     {
         m.last.clear();
-        for(int e : m.now)
+        for (int e : m.now)
         {
             m.last.pushBack(e);
         }
@@ -214,13 +225,14 @@ int moversTurns = 0;      // seat-shared: the server's; frames turned since the 
 
 void moverNote(int e, const edict_t* ent)
 {
-    if(e <= 0 || ent->free || DotProduct(ent->v.velocity, ent->v.velocity) <= 0.f ||
-       ((int)ent->v.flags & (FL_CLIENT | FL_MONSTER)) || static_cast<int>(ent->v.movetype) == static_cast<int>(MOVETYPE_PUSH))
+    if (e <= 0 || ent->free || DotProduct(ent->v.velocity, ent->v.velocity) <= 0.f ||
+        ((int)ent->v.flags & (FL_CLIENT | FL_MONSTER)) ||
+        static_cast<int>(ent->v.movetype) == static_cast<int>(MOVETYPE_PUSH))
     {
         return;
     }
     Movers* m = moversNow();
-    if(!m || e >= static_cast<int>(m->at.size()) || m->at[static_cast<za::SizeT>(e)] == sv.qcvm.time)
+    if (!m || e >= static_cast<int>(m->at.size()) || m->at[static_cast<za::SizeT>(e)] == sv.qcvm.time)
     {
         return;
     }
@@ -232,7 +244,7 @@ void moverNote(int e, const edict_t* ent)
 // monster or a pusher.
 [[nodiscard]] inline bool isMover(const edict_t* ent)
 {
-    if(ent->free)
+    if (ent->free)
     {
         return false;
     }
@@ -255,17 +267,20 @@ void moverNote(int e, const edict_t* ent)
 struct MayMove
 {
     za::Vector<unsigned char> listed; // [max_edicts] in `list`; empty: every edict to be read again
-    za::Vector<int> list;             // in no order
-    auto members() { return mem::list(listed, list); }
+    za::Vector<int>           list;   // in no order
+    auto                      members()
+    {
+        return mem::list(listed, list);
+    }
 };
 mem::Cache<MayMove> mayMove{"findradius movers listed", mem::Never}; // seat-shared: the server's (one server)
-bool moverCheck = false;  // seat-shared: the server's check (vr_findradius_movercheck)
-long long moverDiffs = 0; // seat-shared: the server's (its differences since the last vr_findradius_stats)
+bool                moverCheck = false; // seat-shared: the server's check (vr_findradius_movercheck)
+long long           moverDiffs = 0; // seat-shared: the server's (its differences since the last vr_findradius_stats)
 
 void mayMoveAdd(int e)
 {
     MayMove& m = mayMove;
-    if(e <= 0 || static_cast<int>(m.listed.size()) != sv.qcvm.max_edicts || m.listed[static_cast<za::SizeT>(e)])
+    if (e <= 0 || static_cast<int>(m.listed.size()) != sv.qcvm.max_edicts || m.listed[static_cast<za::SizeT>(e)])
     {
         return; // (none, every edict to be read again, or listed)
     }
@@ -276,18 +291,18 @@ void mayMoveAdd(int e)
 // The list, every edict read again if it must be; nullptr without the server's edicts.
 [[nodiscard]] MayMove* mayMoveReady()
 {
-    if(!sv.qcvm.edicts || sv.qcvm.max_edicts <= 0)
+    if (!sv.qcvm.edicts || sv.qcvm.max_edicts <= 0)
     {
         return nullptr;
     }
     MayMove& m = mayMove;
-    if(static_cast<int>(m.listed.size()) != sv.qcvm.max_edicts)
+    if (static_cast<int>(m.listed.size()) != sv.qcvm.max_edicts)
     {
         m.listed.assign(static_cast<za::SizeT>(sv.qcvm.max_edicts), 0);
         m.list.clear();
-        for(int e = 1; e < sv.qcvm.num_edicts; e++)
+        for (int e = 1; e < sv.qcvm.num_edicts; e++)
         {
-            if(isMover(edictAt(e)))
+            if (isMover(edictAt(e)))
             {
                 m.listed[static_cast<za::SizeT>(e)] = 1;
                 m.list.pushBack(e);
@@ -301,23 +316,23 @@ void mayMoveAdd(int e)
 [[nodiscard]] inline bool inRadius(const edict_t* ent, const float* org, float rad)
 {
     float d, lensq;
-    if(ent->free)
+    if (ent->free)
     {
         return false;
     }
-    if(ent->v.solid == solidNot)
+    if (ent->v.solid == solidNot)
     {
         return false;
     }
-    d = org[0] - (ent->v.origin[0] + (ent->v.mins[0] + ent->v.maxs[0]) * 0.5);
+    d     = org[0] - (ent->v.origin[0] + (ent->v.mins[0] + ent->v.maxs[0]) * 0.5);
     lensq = d * d;
-    if(lensq > rad)
+    if (lensq > rad)
     {
         return false;
     }
     d = org[1] - (ent->v.origin[1] + (ent->v.mins[1] + ent->v.maxs[1]) * 0.5);
     lensq += d * d;
-    if(lensq > rad)
+    if (lensq > rad)
     {
         return false;
     }
@@ -330,16 +345,17 @@ void mayMoveAdd(int e)
 float moverSpeed = -1.f;
 
 // What the search keeps: in the radius and, for VR_FindRadiusMoving, moving at moverSpeed or more, never a player, a
-// monster or a pusher. The mover test runs in the search, before the grid's sort (qcpu, 2026-11-23: the armed humanoids'
-// scans found ~50 a call on the firing range, nearly all standing monsters and props, each sorted only to be dropped);
-// the same entities in the same order as testing them after.
+// monster or a pusher. The mover test runs in the search, before the grid's sort (qcpu, 2026-11-23: the armed
+// humanoids' scans found ~50 a call on the firing range, nearly all standing monsters and props, each sorted only to be
+// dropped); the same entities in the same order as testing them after.
 [[nodiscard]] inline bool wanted(const edict_t* ent, const float* org, float rad)
 {
-    if(moverSpeed >= 0.f && !ent->free)
+    if (moverSpeed >= 0.f && !ent->free)
     {
         const float v2 = DotProduct(ent->v.velocity, ent->v.velocity);
-        if(((int)ent->v.flags & (FL_CLIENT | FL_MONSTER)) || static_cast<int>(ent->v.movetype) == static_cast<int>(MOVETYPE_PUSH) ||
-           v2 <= 0.f || v2 < moverSpeed * moverSpeed)
+        if (((int)ent->v.flags & (FL_CLIENT | FL_MONSTER)) ||
+            static_cast<int>(ent->v.movetype) == static_cast<int>(MOVETYPE_PUSH) || v2 <= 0.f ||
+            v2 < moverSpeed * moverSpeed)
         {
             return false;
         }
@@ -354,11 +370,11 @@ void walk(const float* org, float rad, za::Vector<edict_t*>& out)
 {
     out.clear();
     edict_t* ent = NEXT_EDICT(qcvm->edicts);
-    for(int i = 1; i < qcvm->num_edicts; i++, ent = NEXT_EDICT(ent))
+    for (int i = 1; i < qcvm->num_edicts; i++, ent = NEXT_EDICT(ent))
     {
         // The edicts are kilobytes apart, beyond the hardware prefetchers' reach (a page): the lines this walk reads
         // asked for walkAhead edicts ahead (archive/ROUND24.md, "Tracy session 11-07").
-        if(i + walkAhead < qcvm->num_edicts)
+        if (i + walkAhead < qcvm->num_edicts)
         {
             const byte* ahead = reinterpret_cast<const byte*>(ent) + walkAhead * qcvm->edict_size;
             __builtin_prefetch(ahead);
@@ -367,7 +383,7 @@ void walk(const float* org, float rad, za::Vector<edict_t*>& out)
             __builtin_prefetch(ahead + offsetof(edict_t, v.mins));
             __builtin_prefetch(ahead + offsetof(edict_t, v.maxs) + sizeof(ent->v.maxs) - 1);
         }
-        if(wanted(ent, org, rad))
+        if (wanted(ent, org, rad))
         {
             out.pushBack(ent);
         }
@@ -379,31 +395,31 @@ void gridSearch(Tracking& t, const float* org, float rad, za::Vector<edict_t*>& 
 {
     out.clear();
     stats.searches++;
-    const int numEdicts = sv.qcvm.num_edicts;
-    za::Vector<int>& listed = t.listed;
-    za::SizeT kept = 0;
-    for(za::SizeT i = 0; i < listed.size(); i++)
+    const int        numEdicts = sv.qcvm.num_edicts;
+    za::Vector<int>& listed    = t.listed;
+    za::SizeT        kept      = 0;
+    for (za::SizeT i = 0; i < listed.size(); i++)
     {
-        const int e = listed[i];
+        const int      e = listed[i];
         unsigned char& s = t.state[static_cast<za::SizeT>(e)];
-        if(!(s & stateDirty))
+        if (!(s & stateDirty))
         {
             s = 0; // (linked since)
             continue;
         }
-        if(e >= numEdicts)
+        if (e >= numEdicts)
         {
             s = 0; // (not in use: taken again through ED_Alloc, which marks it)
             continue;
         }
         const edict_t* ent = edictAt(e);
-        if(ent->free || ent->v.solid == solidNot)
+        if (ent->free || ent->v.solid == solidNot)
         {
             s = 0; // (skipped as it is; made solid again, or taken again, it is marked)
             continue;
         }
         listed[kept++] = e;
-        if(wanted(ent, org, rad))
+        if (wanted(ent, org, rad))
         {
             out.pushBack(edictAt(e));
         }
@@ -413,12 +429,12 @@ void gridSearch(Tracking& t, const float* org, float rad, za::Vector<edict_t*>& 
 
     // A box round the sphere, with room for the roundings: a middle within it passes the box (its linked box holds it).
     const float r = ZA_MATH_SQRTF(rad);
-    float lo[3], hi[3];
-    for(int k = 0; k < 3; k++)
+    float       lo[3], hi[3];
+    for (int k = 0; k < 3; k++)
     {
         const float margin = 1.f + 1e-5f * (ZA_MATH_FABSF(org[k]) + r);
-        lo[k] = org[k] - r - margin;
-        hi[k] = org[k] + r + margin;
+        lo[k]              = org[k] - r - margin;
+        hi[k]              = org[k] + r + margin;
     }
     za::Vector<edict_t*>& candidates = lists.candidates;
     candidates.resize(static_cast<za::SizeT>(numEdicts));
@@ -426,20 +442,20 @@ void gridSearch(Tracking& t, const float* org, float rad, za::Vector<edict_t*>& 
     SV_AreaRadiusCandidates(lo, hi, candidates.data(), &count, numEdicts);
     stats.candidates += count;
     const byte* base = reinterpret_cast<const byte*>(sv.qcvm.edicts);
-    for(int i = 0; i < count; i++)
+    for (int i = 0; i < count; i++)
     {
-        edict_t* ent = candidates[static_cast<za::SizeT>(i)];
-        const int e = static_cast<int>((reinterpret_cast<const byte*>(ent) - base) / sv.qcvm.edict_size);
-        if(t.state[static_cast<za::SizeT>(e)] & stateDirty)
+        edict_t*  ent = candidates[static_cast<za::SizeT>(i)];
+        const int e   = static_cast<int>((reinterpret_cast<const byte*>(ent) - base) / sv.qcvm.edict_size);
+        if (t.state[static_cast<za::SizeT>(e)] & stateDirty)
         {
             continue; // (tested above)
         }
-        if(wanted(ent, org, rad))
+        if (wanted(ent, org, rad))
         {
             out.pushBack(ent);
         }
     }
-    if(out.size() > 1)
+    if (out.size() > 1)
     {
         za::quickSort(out.data(), out.data() + out.size()); // edict order (the edicts are one array)
     }
@@ -451,24 +467,24 @@ void moverSearch(MayMove& m, const float* org, float rad, za::Vector<edict_t*>& 
 {
     out.clear();
     const int numEdicts = sv.qcvm.num_edicts;
-    za::SizeT kept = 0;
-    for(za::SizeT i = 0; i < m.list.size(); i++)
+    za::SizeT kept      = 0;
+    for (za::SizeT i = 0; i < m.list.size(); i++)
     {
-        const int e = m.list[i];
-        edict_t* ent = edictAt(e);
-        if(e >= numEdicts || !isMover(ent))
+        const int e   = m.list[i];
+        edict_t*  ent = edictAt(e);
+        if (e >= numEdicts || !isMover(ent))
         {
             m.listed[static_cast<za::SizeT>(e)] = 0; // (taken again, or made a mover: listed then)
             continue;
         }
         m.list[kept++] = e;
-        if(wanted(ent, org, rad))
+        if (wanted(ent, org, rad))
         {
             out.pushBack(ent);
         }
     }
     m.list.resize(kept);
-    if(out.size() > 1)
+    if (out.size() > 1)
     {
         za::quickSort(out.data(), out.data() + out.size());
     }
@@ -482,27 +498,33 @@ void moverSearch(MayMove& m, const float* org, float rad, za::Vector<edict_t*>& 
 // vr_findradius_stats: since the last time (then zeroed).
 void stats_f()
 {
-    const double seconds = Sys_DoubleTime() - stats.seconds0;
-    const unsigned long long cycles = ticks() - stats.cycles0;
-    const double nsPerCycle = stats.cycles0 && cycles ? seconds * 1e9 / static_cast<double>(cycles) : 0.;
-    const double frames = stats.frames > 0 ? static_cast<double>(stats.frames) : 1.;
-    const double calls = stats.calls > 0 ? static_cast<double>(stats.calls) : 1.;
-    const double grids = stats.searches > 0 ? static_cast<double>(stats.searches) : 1.;
+    const double             seconds    = Sys_DoubleTime() - stats.seconds0;
+    const unsigned long long cycles     = ticks() - stats.cycles0;
+    const double             nsPerCycle = stats.cycles0 && cycles ? seconds * 1e9 / static_cast<double>(cycles) : 0.;
+    const double             frames     = stats.frames > 0 ? static_cast<double>(stats.frames) : 1.;
+    const double             calls      = stats.calls > 0 ? static_cast<double>(stats.calls) : 1.;
+    const double             grids      = stats.searches > 0 ? static_cast<double>(stats.searches) : 1.;
     // (short lines: the console wraps at its width)
-    Con_Printf("findradius: %lld frames, %.1f calls/frame, %lld by grid, %.3f ms/frame, %.2f us/call\n", stats.frames,
-        static_cast<double>(stats.calls) / frames, stats.gridCalls, static_cast<double>(stats.cycles) * nsPerCycle / 1e6 / frames,
-        static_cast<double>(stats.cycles) * nsPerCycle / 1e3 / calls);
+    Con_Printf("findradius: %lld frames, %.1f calls/frame, %lld by grid, %.3f ms/frame, %.2f us/call\n",
+               stats.frames,
+               static_cast<double>(stats.calls) / frames,
+               stats.gridCalls,
+               static_cast<double>(stats.cycles) * nsPerCycle / 1e6 / frames,
+               static_cast<double>(stats.cycles) * nsPerCycle / 1e3 / calls);
     Con_Printf("findradius grid: %.1f dirty, %.1f candidates a search; %.1f found a call; %d edicts\n",
-        static_cast<double>(stats.listed) / grids, static_cast<double>(stats.candidates) / grids,
-        static_cast<double>(stats.hits) / calls, sv.qcvm.edicts ? sv.qcvm.num_edicts : 0);
-    if(moverCheck)
+               static_cast<double>(stats.listed) / grids,
+               static_cast<double>(stats.candidates) / grids,
+               static_cast<double>(stats.hits) / calls,
+               sv.qcvm.edicts ? sv.qcvm.num_edicts : 0);
+    if (moverCheck)
     {
-        Con_Printf("findradius movers: %lld differences from the walk (%d listed)\n", moverDiffs,
-            static_cast<int>(static_cast<MayMove&>(mayMove).list.size()));
+        Con_Printf("findradius movers: %lld differences from the walk (%d listed)\n",
+                   moverDiffs,
+                   static_cast<int>(static_cast<MayMove&>(mayMove).list.size()));
     }
-    moverDiffs = 0;
-    stats = Stats{};
-    stats.cycles0 = ticks();
+    moverDiffs     = 0;
+    stats          = Stats{};
+    stats.cycles0  = ticks();
     stats.seconds0 = Sys_DoubleTime();
 }
 
@@ -512,12 +534,12 @@ extern "C" edict_t* VR_FindRadius(const float* org, float rad)
 {
     rad *= rad;
     const unsigned long long start = ticks();
-    if(!stats.cycles0)
+    if (!stats.cycles0)
     {
-        stats.cycles0 = start;
+        stats.cycles0  = start;
         stats.seconds0 = Sys_DoubleTime();
     }
-    if(qcvm == &sv.qcvm && sv.qcvm.time != stats.lastTime)
+    if (qcvm == &sv.qcvm && sv.qcvm.time != stats.lastTime)
     {
         stats.lastTime = sv.qcvm.time;
         stats.frames++;
@@ -527,47 +549,49 @@ extern "C" edict_t* VR_FindRadius(const float* org, float rad)
     Tracking* t = qcvm == &sv.qcvm ? ready() : nullptr;
     // The grid: the server's, a sphere it can search (a number, not most of the map); a big map (or forced).
     const bool gridUsable = t && finite3(org) && rad >= 0.f && rad <= walkRadius * walkRadius;
-    const int mode = static_cast<int>(vr_findradius_grid.value);
-    const bool grid = gridUsable && (mode == 2 || (mode == 1 && qcvm->num_edicts >= gridMinEdicts));
+    const int  mode       = static_cast<int>(vr_findradius_grid.value);
+    const bool grid       = gridUsable && (mode == 2 || (mode == 1 && qcvm->num_edicts >= gridMinEdicts));
 
     za::Vector<edict_t*>& found = lists.found;
     MayMove* m = moverSpeed >= 0.f && t && !(static_cast<int>(sv_perf_off.value) & 16384) ? mayMoveReady() : nullptr;
-    if(m)
+    if (m)
     {
         moverSearch(*m, org, rad, found);
-        if(moverCheck)
+        if (moverCheck)
         {
             za::Vector<edict_t*>& other = lists.candidates; // (the grid's own scratch: gridSearch's after it is read)
-            za::Vector<edict_t*> mine;
+            za::Vector<edict_t*>  mine;
             mine.reserve(found.size());
-            for(edict_t* e : found)
+            for (edict_t* e : found)
             {
                 mine.pushBack(e);
             }
             walk(org, rad, other);
             bool same = other.size() == mine.size();
-            for(za::SizeT i = 0; same && i < mine.size(); i++)
+            for (za::SizeT i = 0; same && i < mine.size(); i++)
             {
                 same = other[i] == mine[i];
             }
-            if(!same && ++moverDiffs <= 8)
+            if (!same && ++moverDiffs <= 8)
             {
                 const edict_t* odd = other.size() > mine.size() ? other.back() : (mine.empty() ? nullptr : mine.back());
-                for(za::SizeT i = 0; i < other.size(); i++)
+                for (za::SizeT i = 0; i < other.size(); i++)
                 {
-                    if(i >= mine.size() || other[i] != mine[i])
+                    if (i >= mine.size() || other[i] != mine[i])
                     {
                         odd = other[i];
                         break;
                     }
                 }
-                Con_Printf("findradius movers: %d found, the walk %d (edict %d %s)\n", static_cast<int>(mine.size()),
-                    static_cast<int>(other.size()), odd ? NUM_FOR_EDICT(const_cast<edict_t*>(odd)) : -1,
-                    odd ? PR_GetString(odd->v.classname) : "-");
+                Con_Printf("findradius movers: %d found, the walk %d (edict %d %s)\n",
+                           static_cast<int>(mine.size()),
+                           static_cast<int>(other.size()),
+                           odd ? NUM_FOR_EDICT(const_cast<edict_t*>(odd)) : -1,
+                           odd ? PR_GetString(odd->v.classname) : "-");
             }
         }
     }
-    else if(grid)
+    else if (grid)
     {
         stats.gridCalls++;
         gridSearch(*t, org, rad, found);
@@ -578,10 +602,10 @@ extern "C" edict_t* VR_FindRadius(const float* org, float rad)
     }
 
     edict_t* chain = qcvm->edicts;
-    for(edict_t* ent : found) // (VR_FindRadiusMoving's movers only: wanted, in the search)
+    for (edict_t* ent : found) // (VR_FindRadiusMoving's movers only: wanted, in the search)
     {
         ent->v.chain = EDICT_TO_PROG(chain);
-        chain = ent;
+        chain        = ent;
     }
     moverSpeed = -1.f;
     stats.hits += static_cast<long long>(found.size());
@@ -606,25 +630,25 @@ extern "C" edict_t* VR_FindRadiusMoving(const float* org, float rad, float minSp
 extern "C" int VR_FindRadius_MoverNear(const float* org, float rad)
 {
     Movers* m = moversNow();
-    if(!m || moversTurns < 2 || qcvm != &sv.qcvm)
+    if (!m || moversTurns < 2 || qcvm != &sv.qcvm)
     {
         return 1;
     }
-    const float r2 = rad * rad;
-    moverSpeed = 0.f;
-    bool near = false;
+    const float r2                 = rad * rad;
+    moverSpeed                     = 0.f;
+    bool                   near    = false;
     const za::Vector<int>* both[2] = {&m->now, &m->last};
-    for(const za::Vector<int>* list : both)
+    for (const za::Vector<int>* list : both)
     {
-        for(int e : *list)
+        for (int e : *list)
         {
-            if(e < sv.qcvm.num_edicts && wanted(edictAt(e), org, r2))
+            if (e < sv.qcvm.num_edicts && wanted(edictAt(e), org, r2))
             {
                 near = true;
                 break;
             }
         }
-        if(near)
+        if (near)
         {
             break;
         }
@@ -638,7 +662,7 @@ extern "C" void VR_FindRadius_Dirty(edict_t* ed)
     const int e = serverEdictNumber(ed);
     mayMoveAdd(e); // (taken, cleared, parsed: it may be a mover now)
     Tracking* t = e > 0 ? ready() : nullptr;
-    if(t)
+    if (t)
     {
         dirty(*t, e);
     }
@@ -648,23 +672,23 @@ extern "C" void VR_FindRadius_Linked(edict_t* ed)
 {
     const int e = serverEdictNumber(ed);
     Tracking* t = e > 0 ? ready() : nullptr;
-    if(!t)
+    if (!t)
     {
         return;
     }
     moverNote(e, ed);
-    if(isMover(ed))
+    if (isMover(ed))
     {
         mayMoveAdd(e);
     }
     unsigned char& s = t->state[static_cast<za::SizeT>(e)];
-    if(ed->v.solid != solidNot)
+    if (ed->v.solid != solidNot)
     {
         // In the grid by its abs box: clean only when that box holds its middle (the walk's, in its precision).
-        for(int k = 0; k < 3; k++)
+        for (int k = 0; k < 3; k++)
         {
             const double middle = ed->v.origin[k] + (ed->v.mins[k] + ed->v.maxs[k]) * 0.5;
-            if(!(middle >= ed->v.absmin[k] && middle <= ed->v.absmax[k]))
+            if (!(middle >= ed->v.absmin[k] && middle <= ed->v.absmax[k]))
             {
                 dirty(*t, e);
                 return;
@@ -676,7 +700,7 @@ extern "C" void VR_FindRadius_Linked(edict_t* ed)
 
 extern "C" void VR_FindRadius_Reset()
 {
-    if(sv.qcvm.edicts && sv.qcvm.max_edicts > 0)
+    if (sv.qcvm.edicts && sv.qcvm.max_edicts > 0)
     {
         resetAll(tracking);
         Movers& m = movers;
@@ -696,7 +720,7 @@ namespace qvr::findradius
 
 void moverStored(int e, bool velocity)
 {
-    if(e > 0 && e < sv.qcvm.max_edicts && (velocity || isMover(edictAt(e))))
+    if (e > 0 && e < sv.qcvm.max_edicts && (velocity || isMover(edictAt(e))))
     {
         mayMoveAdd(e);
     }
@@ -707,7 +731,9 @@ void registerCommands()
     Cmd_AddCommand("vr_findradius_stats", stats_f);
     // vr_findradius_movercheck 0|1: findradiusmoving's every search through the listed movers compared with the walk
     // (the differences in vr_findradius_stats; questopt5-19's exactness check).
-    Cmd_AddCommand("vr_findradius_movercheck", [] {
+    Cmd_AddCommand("vr_findradius_movercheck",
+                   []
+    {
         moverCheck = Cmd_Argc() > 1 && Q_atoi(Cmd_Argv(1)) != 0;
         Con_Printf("vr_findradius_movercheck %d\n", moverCheck ? 1 : 0);
     });
@@ -716,7 +742,7 @@ void registerCommands()
 void markDirty(int e)
 {
     Tracking* t = e > 0 ? ready() : nullptr;
-    if(t && e < static_cast<int>(t->state.size()))
+    if (t && e < static_cast<int>(t->state.size()))
     {
         dirty(*t, e);
         moverNote(e, edictAt(e));

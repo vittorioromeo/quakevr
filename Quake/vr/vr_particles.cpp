@@ -101,7 +101,7 @@ using namespace detail;
 
 NearLimits nearLimits()
 {
-    const float cm = units::metresToUnits() * 0.01f;
+    const float cm   = units::metresToUnits() * 0.01f;
     const float cull = za::max(0.f, vr_particle_near_cull.value) * cm;
     return {cull, za::max(cull, za::max(0.f, vr_particle_near_fade.value) * cm)};
 }
@@ -110,9 +110,10 @@ namespace detail
 {
 
 za::Vector<Particle> pool; // reserved to maxParticles at startup (init): it never reallocates in play
-double lastRun = -1.0;
+double               lastRun = -1.0;
 
-za::FastNonCryptoRng rng{static_cast<za::U64>(za::Clock::nowNanoseconds())}; // a new sequence every run (vr_particle_seed: a fixed one)
+za::FastNonCryptoRng rng{
+    static_cast<za::U64>(za::Clock::nowNanoseconds())}; // a new sequence every run (vr_particle_seed: a fixed one)
 
 namespace
 {
@@ -122,9 +123,11 @@ namespace
 // about 55 units from one swirl to the next. Gunfire smoke (GunParticle::turb) rides it: turbulent, not random jitter.
 [[nodiscard]] glm::vec3 swirl(const glm::vec3& o, float phase)
 {
-    const float t = static_cast<float>(ZA_MATH_FMOD(cl.time, 2000.0)) * 4.f + phase;
+    const float     t = static_cast<float>(ZA_MATH_FMOD(cl.time, 2000.0)) * 4.f + phase;
     const glm::vec3 q = o * 0.115f;
-    return {za::sin(q.y * 1.3f + q.z + t), za::sin(q.z * 1.1f + q.x * 0.9f + t * 1.17f), za::sin(q.x * 1.2f + q.y * 0.8f + t * 0.83f)};
+    return {za::sin(q.y * 1.3f + q.z + t),
+            za::sin(q.z * 1.1f + q.x * 0.9f + t * 1.17f),
+            za::sin(q.x * 1.2f + q.y * 0.8f + t * 0.83f)};
 }
 
 } // namespace
@@ -134,60 +137,71 @@ namespace
 
 void explosion(const glm::vec3& org)
 {
-    make(256, [&](Particle& p, int i) {
+    make(256,
+         [&](Particle& p, int i)
+    {
         p.cell = CellCircle;
         setColor(p, ramp1[0], 255);
-        p.die = cl.time + 1.5;
-        p.ramp = static_cast<float>(rndi(0, 4));
+        p.die   = cl.time + 1.5;
+        p.ramp  = static_cast<float>(rndi(0, 4));
         p.scale = vrand::range(rng, 0.6f, 1.2f);
-        p.acc = gravity(0.5f);
-        p.type = i & 1 ? Explode : Explode2;
-        p.org = org + glm::vec3{vrand::range(rng, -16, 16), vrand::range(rng, -16, 16), vrand::range(rng, -16, 16)};
-        p.vel = {vrand::range(rng, -256, 256), vrand::range(rng, -256, 256), vrand::range(rng, -256, 256)};
+        p.acc   = gravity(0.5f);
+        p.type  = i & 1 ? Explode : Explode2;
+        p.org   = org + glm::vec3{vrand::range(rng, -16, 16), vrand::range(rng, -16, 16), vrand::range(rng, -16, 16)};
+        p.vel   = {vrand::range(rng, -256, 256), vrand::range(rng, -256, 256), vrand::range(rng, -256, 256)};
     });
-    make(64, [&](Particle& p, int) {
+    make(64,
+         [&](Particle& p, int)
+    {
         p.cell = CellSpark;
         setColor(p, ramp1[0], 255);
-        p.die = cl.time + 1.5;
-        p.scale = vrand::range(rng, 1.9f, 2.9f) * 0.55f;
-        p.acc = gravity(0.5f);
-        p.type = Rock;
+        p.die      = cl.time + 1.5;
+        p.scale    = vrand::range(rng, 1.9f, 2.9f) * 0.55f;
+        p.acc      = gravity(0.5f);
+        p.type     = Rock;
         p.spinBack = rndi(0, 2);
         p.org = org + glm::vec3{vrand::range(rng, -16, 16), vrand::range(rng, -16, 16), vrand::range(rng, -16, 16)};
         p.vel = {vrand::range(rng, -256, 256), vrand::range(rng, -256, 256), vrand::range(rng, -256, 256)};
     });
-    make(48, [&](Particle& p, int) {
+    make(48,
+         [&](Particle& p, int)
+    {
         p.cell = CellRock;
         setColor(p, 167 + rndi(0, 8), 255);
-        p.die = cl.time + 1.5;
-        p.scale = vrand::range(rng, 0.9f, 1.9f);
-        p.acc = gravity(0.5f);
-        p.type = Rock;
+        p.die      = cl.time + 1.5;
+        p.scale    = vrand::range(rng, 0.9f, 1.9f);
+        p.acc      = gravity(0.5f);
+        p.type     = Rock;
         p.spinBack = rndi(0, 2);
         p.org = org + glm::vec3{vrand::range(rng, -16, 16), vrand::range(rng, -16, 16), vrand::range(rng, -16, 16)};
         p.vel = {vrand::range(rng, -256, 256), vrand::range(rng, -256, 256), vrand::range(rng, -256, 256)};
     });
-    make(za::clamp(vr_explosion_particles.value, 0.f, 16.f), [&](Particle& p, int) {
+    make(za::clamp(vr_explosion_particles.value, 0.f, 16.f),
+         [&](Particle& p, int)
+    {
         p.cell = CellExplosion;
         // The fire texture is neutral: tint it as flame, rather than the sparks' sulphur-yellow palette entry.
-        p.color = glm::vec4{1.f, 0.48f, 0.12f, 1.f};
-        p.die = cl.time + 1.5;
-        p.scale = vrand::range(rng, 0.5f, 2.1f) * 2.f;
-        p.acc = gravity(0.05f);
-        p.type = TxExplode;
+        p.color    = glm::vec4{1.f, 0.48f, 0.12f, 1.f};
+        p.die      = cl.time + 1.5;
+        p.scale    = vrand::range(rng, 0.5f, 2.1f) * 2.f;
+        p.acc      = gravity(0.05f);
+        p.type     = TxExplode;
         p.spinBack = rndi(0, 2);
         p.org = org + glm::vec3{vrand::range(rng, -11, 11), vrand::range(rng, -11, 11), vrand::range(rng, -11, 11)};
         p.vel = {vrand::range(rng, -8, 8), vrand::range(rng, -8, 8), vrand::range(rng, -8, 8)};
-    }, false); // Exact large-fireball count; the general particle multiplier controls the other particles.
-    make(3, [&](Particle& p, int) {
+    },
+         false); // Exact large-fireball count; the general particle multiplier controls the other particles.
+    make(3,
+         [&](Particle& p, int)
+    {
         p.cell = CellSmoke;
         setColor(p, rndi(0, 8), 225);
-        p.die = cl.time + 3.5;
+        p.die   = cl.time + 3.5;
         p.scale = vrand::range(rng, 1.2f, 1.5f);
-        p.type = TxSmoke;
-        p.acc = gravity(-0.09f);
-        p.org = org + glm::vec3{rndi(-4, 4), rndi(-4, 4), rndi(-4, 4)};
-        p.vel = {vrand::range(rng, -24, 24), vrand::range(rng, -24, 24), vrand::range(rng, -24, 24)};
+        p.type  = TxSmoke;
+        p.acc   = gravity(-0.09f);
+        p.org   = org + glm::vec3{rndi(-4, 4), rndi(-4, 4), rndi(-4, 4)};
+        p.vel   = {vrand::range(rng, -24, 24), vrand::range(rng, -24, 24), vrand::range(rng, -24, 24)};
     });
 }
 
@@ -195,50 +209,60 @@ void bulletPuff(const glm::vec3& org, const glm::vec3& dir, int color, int count
 {
     // Quake's black (a bullet, a nail): grey chips of the wall, not black ones.
     const auto debris = [color]() { return color < 8 ? rndi(6, 13) : (color & ~7) + rndi(0, 8); };
-    make(count * 0.7f, [&](Particle& p, int) {
+    make(count * 0.7f,
+         [&](Particle& p, int)
+    {
         p.cell = CellRock;
         setColor(p, debris(), 255);
-        p.die = cl.time + 0.7 * rndi(0, 5);
-        p.scale = vrand::range(rng, 0.5f, 0.9f);
-        p.type = Rock;
+        p.die      = cl.time + 0.7 * rndi(0, 5);
+        p.scale    = vrand::range(rng, 0.5f, 0.9f);
+        p.type     = Rock;
         p.spinBack = rndi(0, 2);
-        p.acc = gravity(0.26f);
-        p.org = org + glm::vec3{rndi(-4, 4), rndi(-4, 4), rndi(-4, 4)};
-        p.vel = (dir + 0.3f) * glm::vec3{vrand::range(rng, -75, 75), vrand::range(rng, -75, 75), vrand::range(rng, -75, 75)};
+        p.acc      = gravity(0.26f);
+        p.org      = org + glm::vec3{rndi(-4, 4), rndi(-4, 4), rndi(-4, 4)};
+        p.vel      = (dir + 0.3f) *
+                     glm::vec3{vrand::range(rng, -75, 75), vrand::range(rng, -75, 75), vrand::range(rng, -75, 75)};
     });
-    make(1, [&](Particle& p, int) {
+    make(1,
+         [&](Particle& p, int)
+    {
         p.cell = CellSmoke;
         setColor(p, rndi(0, 8), 45);
-        p.die = cl.time + 1.25 * rndi(0, 5);
+        p.die   = cl.time + 1.25 * rndi(0, 5);
         p.scale = vrand::range(rng, 0.3f, 0.5f);
-        p.type = TxSmoke;
-        p.acc = gravity(-0.09f);
-        p.org = org + glm::vec3{rndi(-2, 2), rndi(-2, 2), rndi(-2, 2)};
-        p.vel = {vrand::range(rng, -12, 12), vrand::range(rng, -12, 12), vrand::range(rng, -12, 12)};
+        p.type  = TxSmoke;
+        p.acc   = gravity(-0.09f);
+        p.org   = org + glm::vec3{rndi(-2, 2), rndi(-2, 2), rndi(-2, 2)};
+        p.vel   = {vrand::range(rng, -12, 12), vrand::range(rng, -12, 12), vrand::range(rng, -12, 12)};
     });
-    make(count * 0.7f, [&](Particle& p, int) {
+    make(count * 0.7f,
+         [&](Particle& p, int)
+    {
         p.cell = CellCircle;
         setColor(p, debris(), 255);
-        p.die = cl.time + 0.75 * rndi(0, 5);
+        p.die   = cl.time + 0.75 * rndi(0, 5);
         p.scale = vrand::range(rng, 0.05f, 0.3f);
-        p.type = Static;
-        p.acc = gravity(0.08f);
-        p.org = org + glm::vec3{rndi(-4, 4), rndi(-4, 4), rndi(-4, 4)};
-        p.vel = {vrand::range(rng, -24, 24), vrand::range(rng, -24, 24), vrand::range(rng, -24, 24) + vrand::range(rng, 10, 40)};
+        p.type  = Static;
+        p.acc   = gravity(0.08f);
+        p.org   = org + glm::vec3{rndi(-4, 4), rndi(-4, 4), rndi(-4, 4)};
+        p.vel   = {vrand::range(rng, -24, 24),
+                   vrand::range(rng, -24, 24),
+                   vrand::range(rng, -24, 24) + vrand::range(rng, 10, 40)};
     });
-    make(count * 0.4f, [&](Particle& p, int) {
+    make(count * 0.4f,
+         [&](Particle& p, int)
+    {
         p.cell = CellSpark;
         setColor(p, 109 + rndi(0, 8), 255);
-        p.die = cl.time + 1.25 * rndi(0, 5);
-        p.scale = vrand::range(rng, 1.95f, 2.87f) * 0.35f;
-        p.type = Rock;
+        p.die      = cl.time + 1.25 * rndi(0, 5);
+        p.scale    = vrand::range(rng, 1.95f, 2.87f) * 0.35f;
+        p.type     = Rock;
         p.spinBack = rndi(0, 2);
-        p.acc = gravity(1.f);
-        p.org = org + glm::vec3{rndi(-4, 4), rndi(-4, 4), rndi(-4, 4)};
-        p.vel = {vrand::range(rng, -48, 48), vrand::range(rng, -48, 48), vrand::range(rng, 60, 360)};
+        p.acc      = gravity(1.f);
+        p.org      = org + glm::vec3{rndi(-4, 4), rndi(-4, 4), rndi(-4, 4)};
+        p.vel      = {vrand::range(rng, -48, 48), vrand::range(rng, -48, 48), vrand::range(rng, 60, 360)};
     });
 }
-
 
 
 // The particles made since `first` in the force grab's hue (vr_forcegrab_hue; by default the
@@ -247,10 +271,10 @@ void bulletPuff(const glm::vec3& org, const glm::vec3& dir, int color, int count
 void inForceGrabHue(za::SizeT first)
 {
     const glm::vec3 c = hue::color(vr_forcegrab_hue, vr_forcegrab_saturation, 0.75f, 1.f);
-    for(za::SizeT i = first; i < pool.size(); i++)
+    for (za::SizeT i = first; i < pool.size(); i++)
     {
         Particle& p = pool[i];
-        p.color = glm::vec4{c * za::max(p.color.r, p.color.g, p.color.b), p.color.a};
+        p.color     = glm::vec4{c * za::max(p.color.r, p.color.g, p.color.b), p.color.a};
     }
 }
 
@@ -259,9 +283,9 @@ void inForceGrabHue(za::SizeT first)
 // Where plinking drops went back into their liquid this run (their rings, made after it).
 struct Plink
 {
-    float x, y, surface, scale;
+    float     x, y, surface, scale;
     glm::vec4 color;
-    int liquid;
+    int       liquid;
 };
 za::Vector<Plink> plinks;
 
@@ -269,12 +293,12 @@ za::Vector<Plink> plinks;
 // records (fixed slots), anything shared (the liquids' rise cache, the rings, the compaction, the bounds) after it on this
 // thread in the pool's order: the same results bit for bit whatever the threads (vr_particle_jobs_test). Split from
 // splitParticles particles on (below it a split costs more than it saves: archive/ROUND24.md, "Particles on the thread pool").
-jobs::Site simSite{"particle sim"};
-jobs::Site instanceSite{"particle verts"};
-constexpr za::SizeT particleChunk = 2048;
+jobs::Site          simSite{"particle sim"};
+jobs::Site          instanceSite{"particle verts"};
+constexpr za::SizeT particleChunk  = 2048;
 constexpr za::SizeT splitParticles = 12288;
-// The particle passes' split: as above, or (vr_particle_jobs_test) never, always in the usual chunks, or always in small
-// ones (so that a few particles split too).
+// The particle passes' split: as above, or (vr_particle_jobs_test) never, always in the usual chunks, or always in
+// small ones (so that a few particles split too).
 enum class Split
 {
     Auto,
@@ -298,22 +322,26 @@ void simulate(float dt)
 {
     const float time2 = dt * 10.f;
     const float time3 = dt * 15.f;
-    const float dvel = 4.f * dt;
-    const auto fade = [dt](Particle& p, float perSecond255) { p.color.a += perSecond255 / 255.f * dt; };
-    const auto spin = [dt](Particle& p, float rate) { p.angle += rate * dt * (p.spinBack ? -1.f : 1.f); };
+    const float dvel  = 4.f * dt;
+    const auto  fade  = [dt](Particle& p, float perSecond255) { p.color.a += perSecond255 / 255.f * dt; };
+    const auto  spin  = [dt](Particle& p, float rate) { p.angle += rate * dt * (p.spinBack ? -1.f : 1.f); };
 
-    jobs::parallelFor(simSite, pool.size(), chunkNow(), [&](za::SizeT begin, za::SizeT end) {
-        for(za::SizeT i = begin; i < end; i++)
+    jobs::parallelFor(simSite,
+                      pool.size(),
+                      chunkNow(),
+                      [&](za::SizeT begin, za::SizeT end)
+    {
+        for (za::SizeT i = begin; i < end; i++)
         {
             Particle& p = pool[i];
             p.vel += p.acc * dt;
             p.org += p.vel * dt;
 
-            switch(p.type)
+            switch (p.type)
             {
                 case Explode:
                     p.ramp += time2;
-                    if(p.ramp >= 8.f)
+                    if (p.ramp >= 8.f)
                     {
                         p.die = -1.0;
                     }
@@ -325,7 +353,7 @@ void simulate(float dt)
                     break;
                 case Explode2:
                     p.ramp += time3;
-                    if(p.ramp >= 8.f)
+                    if (p.ramp >= 8.f)
                     {
                         p.die = -1.0;
                     }
@@ -335,7 +363,9 @@ void simulate(float dt)
                     }
                     p.vel -= p.vel * dt;
                     break;
-                case Blob: p.vel += p.vel * dvel; break;
+                case Blob:
+                    p.vel += p.vel * dvel;
+                    break;
                 case TxExplode:
                     fade(p, -345.f);
                     p.scale += 135.f * dt;
@@ -353,7 +383,9 @@ void simulate(float dt)
                     fade(p, -84.f);
                     p.scale -= 32.f * dt;
                     break;
-                case Rock: spin(p, 25.f); break;
+                case Rock:
+                    spin(p, 25.f);
+                    break;
                 case GunSmoke:
                     fade(p, -110.f);
                     p.scale += 69.f * dt;
@@ -363,14 +395,16 @@ void simulate(float dt)
                     fade(p, -80.f);
                     p.scale -= 0.1f * dt;
                     break;
-                case Drip: fade(p, -170.f); break;
+                case Drip:
+                    fade(p, -170.f);
+                    break;
                 case Custom:
-                    // Fading in first (`ramp` seconds of it left: the shore's spray, as `fade` rises to its peak), then out
-                    // to nothing by its end.
-                    if(p.ramp > 0.f)
+                    // Fading in first (`ramp` seconds of it left: the shore's spray, as `fade` rises to its peak), then
+                    // out to nothing by its end.
+                    if (p.ramp > 0.f)
                     {
                         p.ramp -= dt;
-                        if(p.ramp <= 0.f)
+                        if (p.ramp <= 0.f)
                         {
                             p.color.a += p.fade * (dt + p.ramp);
                             p.fade = -p.color.a / za::max(static_cast<float>(p.die - cl.time), 0.05f);
@@ -379,7 +413,7 @@ void simulate(float dt)
                     }
                     p.color.a += p.fade * dt;
                     p.scale += p.grow * dt;
-                    if(p.turb > 0)
+                    if (p.turb > 0)
                     {
                         const float phase = static_cast<float>(ZA_MATH_FMOD(p.die * 7.31, 6.2831853));
                         p.vel += swirl(p.org, phase) * (2.f * static_cast<float>(p.turb) * dt);
@@ -387,36 +421,38 @@ void simulate(float dt)
                     p.vel *= za::max(0.f, 1.f - p.drag * dt);
                     p.angle += p.spin * dt;
                     break;
-                default: break;
+                default:
+                    break;
             }
         }
-    }, splitNow(pool.size()));
+    },
+                      splitNow(pool.size()));
 
-    // In the pool's order on this thread: the liquids' rise (water::surfaceRise fills a cache as it goes), the rings, and
-    // the dead ones taken out.
-    const glm::vec3 eye = geom::vec(r_refdef.vieworg);
-    za::SizeT kept = 0;
-    for(za::SizeT i = 0; i < pool.size(); i++)
+    // In the pool's order on this thread: the liquids' rise (water::surfaceRise fills a cache as it goes), the rings,
+    // and the dead ones taken out.
+    const glm::vec3 eye  = geom::vec(r_refdef.vieworg);
+    za::SizeT       kept = 0;
+    for (za::SizeT i = 0; i < pool.size(); i++)
     {
         Particle& p = pool[i];
-        if(p.liquid || p.plink)
+        if (p.liquid || p.plink)
         {
             // A drop falling to its liquid: the surface where it is, raised or sunk by the waves and ripples (close to it).
-            if(p.liquid && !p.flat && p.vel.z < 0.f && p.org.z < p.floor + 48.f)
+            if (p.liquid && !p.flat && p.vel.z < 0.f && p.org.z < p.floor + 48.f)
             {
                 p.rise = water::surfaceRise({p.org.x, p.org.y, p.floor + 0.5f}, p.liquid, eye);
             }
             // A drop going back into its liquid: a little ring where it went in (added after the loop).
-            if(p.plink && p.org.z < p.floor + p.rise && p.vel.z < 0.f && p.die >= cl.time && plinks.size() < 48)
+            if (p.plink && p.org.z < p.floor + p.rise && p.vel.z < 0.f && p.die >= cl.time && plinks.size() < 48)
             {
                 plinks.pushBack({p.org.x, p.org.y, p.floor + 0.5f, p.scale, p.color, p.liquid});
             }
         }
-        if(p.die < cl.time || p.color.a <= 0.f || p.scale <= 0.f || (p.org.z < p.floor + p.rise && p.vel.z < 0.f))
+        if (p.die < cl.time || p.color.a <= 0.f || p.scale <= 0.f || (p.org.z < p.floor + p.rise && p.vel.z < 0.f))
         {
             continue;
         }
-        if(kept != i)
+        if (kept != i)
         {
             pool[kept] = p;
         }
@@ -424,24 +460,24 @@ void simulate(float dt)
     }
     pool.resize(kept);
 
-    for(const Plink& k : plinks)
+    for (const Plink& k : plinks)
     {
-        if(pool.size() >= maxParticles)
+        if (pool.size() >= maxParticles)
         {
             break;
         }
         Particle p;
-        p.cell = CellRing;
-        p.flat = true;
-        p.angle = rndAngle();
-        p.color = glm::vec4{glm::vec3{k.color}, 0.2f};
-        p.die = cl.time + 0.5;
-        p.scale = 0.5f + 0.6f * k.scale;
-        p.type = Custom;
-        p.fade = -0.2f / 0.5f;
-        p.grow = 14.f / 0.525f; // its crest (at 0.525 of the scale) spreading at 14 units/s
-        p.org = {k.x, k.y, k.surface + 0.35f};
-        p.floor = k.surface;
+        p.cell   = CellRing;
+        p.flat   = true;
+        p.angle  = rndAngle();
+        p.color  = glm::vec4{glm::vec3{k.color}, 0.2f};
+        p.die    = cl.time + 0.5;
+        p.scale  = 0.5f + 0.6f * k.scale;
+        p.type   = Custom;
+        p.fade   = -0.2f / 0.5f;
+        p.grow   = 14.f / 0.525f; // its crest (at 0.525 of the scale) spreading at 14 units/s
+        p.org    = {k.x, k.y, k.surface + 0.35f};
+        p.floor  = k.surface;
         p.liquid = k.liquid;
         pool.pushBack(p);
     }
@@ -450,13 +486,13 @@ void simulate(float dt)
 
 void run()
 {
-    if(vr_particle_freeze.value != 0.f || cl.time == lastRun)
+    if (vr_particle_freeze.value != 0.f || cl.time == lastRun)
     {
         return;
     }
     const float dt = lastRun < 0.0 ? 0.f : static_cast<float>(CLAMP(0.0, cl.time - lastRun, 0.1));
-    lastRun = cl.time;
-    if(dt > 0.f)
+    lastRun        = cl.time;
+    if (dt > 0.f)
     {
         simulate(dt);
     }
@@ -464,33 +500,33 @@ void run()
 
 // ---- Drawing --------------------------------------------------------------------------------
 
-gfx::Texture atlas = 0;
-bool atlasFailed = false;
-glm::vec4 cellUv[CellCount]{};
-bool cellTrim[CellCount]{};
+gfx::Texture atlas       = 0;
+bool         atlasFailed = false;
+glm::vec4    cellUv[CellCount]{};
+bool         cellTrim[CellCount]{};
 
-constexpr int cellSize = 132; // 128 plus a border
+constexpr int cellSize     = 132; // 128 plus a border
 constexpr int atlasColumns = 4;
-constexpr int atlasRows = 4;
+constexpr int atlasRows    = 4;
 static_assert(CellCount <= atlasColumns * atlasRows, "the atlas has no room for another cell: add a row");
 
 // A soft disc as the old engine's generated circle (sharpness 8): a quarter of the quad across,
 // which is how big the old off-centre disc was.
 [[nodiscard]] za::Vector<za::U8> buildDisc(int size)
 {
-    constexpr float sharpness = 8.f;
+    constexpr float    sharpness = 8.f;
     za::Vector<za::U8> dst(static_cast<za::SizeT>(size * size * 4), 255);
-    const float c = (size - 1) * 0.5f;
-    const float k = 16.f / (size * 0.25f); // the old 16-texel radius, over a quarter of the size
-    for(int y = 0; y < size; y++)
+    const float        c = (size - 1) * 0.5f;
+    const float        k = 16.f / (size * 0.25f); // the old 16-texel radius, over a quarter of the size
+    for (int y = 0; y < size; y++)
     {
-        for(int x = 0; x < size; x++)
+        for (int x = 0; x < size; x++)
         {
-            const float dx = (x - c) * k;
-            const float dy = (y - c) * k;
-            const float r = za::min(255.f, dx * dx + dy * dy);
-            dst[static_cast<za::SizeT>((y * size + x) * 4 + 3)] =
-                static_cast<za::U8>(za::min(255.f, sharpness * (255.f - r)));
+            const float dx                                      = (x - c) * k;
+            const float dy                                      = (y - c) * k;
+            const float r                                       = za::min(255.f, dx * dx + dy * dy);
+            dst[static_cast<za::SizeT>((y * size + x) * 4 + 3)] = static_cast<za::U8>(
+                za::min(255.f, sharpness * (255.f - r)));
         }
     }
     return dst;
@@ -500,14 +536,14 @@ static_assert(CellCount <= atlasColumns * atlasRows, "the atlas has no room for 
 [[nodiscard]] za::Vector<za::U8> buildGlow(int size)
 {
     za::Vector<za::U8> dst(static_cast<za::SizeT>(size * size * 4), 255);
-    const float c = (size - 1) * 0.5f;
-    for(int y = 0; y < size; y++)
+    const float        c = (size - 1) * 0.5f;
+    for (int y = 0; y < size; y++)
     {
-        for(int x = 0; x < size; x++)
+        for (int x = 0; x < size; x++)
         {
             const float dx = (x - c) / c, dy = (y - c) / c;
             const float r2 = dx * dx + dy * dy;
-            const float a = za::max(0.f, za::exp(-r2 * 4.5f) - za::exp(-4.5f)) / (1.f - za::exp(-4.5f));
+            const float a  = za::max(0.f, za::exp(-r2 * 4.5f) - za::exp(-4.5f)) / (1.f - za::exp(-4.5f));
             dst[static_cast<za::SizeT>((y * size + x) * 4 + 3)] = static_cast<za::U8>(a * 255.f + 0.5f);
         }
     }
@@ -520,18 +556,19 @@ static_assert(CellCount <= atlasColumns * atlasRows, "the atlas has no room for 
 [[nodiscard]] za::Vector<za::U8> buildRing(int size)
 {
     za::Vector<za::U8> dst(static_cast<za::SizeT>(size * size * 4), 255);
-    const float c = (size - 1) * 0.5f;
-    for(int y = 0; y < size; y++)
+    const float        c = (size - 1) * 0.5f;
+    for (int y = 0; y < size; y++)
     {
-        for(int x = 0; x < size; x++)
+        for (int x = 0; x < size; x++)
         {
             const float dx = (x - c) / c, dy = (y - c) / c;
-            const float r = za::sqrt(dx * dx + dy * dy);
-            const float t = za::atan2(dy, dx);
-            const float band = (r - 0.7f) / (r < 0.7f ? 0.1f : 0.05f);
-            const float inner = (r - 0.5f) / 0.05f;
+            const float r      = za::sqrt(dx * dx + dy * dy);
+            const float t      = za::atan2(dy, dx);
+            const float band   = (r - 0.7f) / (r < 0.7f ? 0.1f : 0.05f);
+            const float inner  = (r - 0.5f) / 0.05f;
             const float broken = 0.72f + 0.16f * za::sin(7.f * t + 1.3f) + 0.12f * za::sin(17.f * t + 0.4f);
-            const float a = r >= 0.98f ? 0.f : za::min(1.f, za::exp(-band * band) * broken + 0.18f * za::exp(-inner * inner));
+            const float a = r >= 0.98f ? 0.f
+                                       : za::min(1.f, za::exp(-band * band) * broken + 0.18f * za::exp(-inner * inner));
             dst[static_cast<za::SizeT>((y * size + x) * 4 + 3)] = static_cast<za::U8>(a * 255.f + 0.5f);
         }
     }
@@ -543,22 +580,22 @@ static_assert(CellCount <= atlasColumns * atlasRows, "the atlas has no room for 
 [[nodiscard]] za::Vector<za::U8> buildDrop(int size)
 {
     za::Vector<za::U8> dst(static_cast<za::SizeT>(size * size * 4), 0);
-    const float c = (size - 1) * 0.5f;
-    for(int y = 0; y < size; y++)
+    const float        c = (size - 1) * 0.5f;
+    for (int y = 0; y < size; y++)
     {
-        for(int x = 0; x < size; x++)
+        for (int x = 0; x < size; x++)
         {
             const float dx = (x - c) / c, dy = (y - c) / c;
-            const float rn = za::sqrt(dx * dx + dy * dy) / 0.78f; // 1: the drop's edge
+            const float rn   = za::sqrt(dx * dx + dy * dy) / 0.78f; // 1: the drop's edge
             const float body = za::clamp((1.f - rn) / 0.2f, 0.f, 1.f);
             const float gx = dx + 0.3f, gy = dy + 0.3f;
             const float glint = za::exp(-(gx * gx + gy * gy) / (0.2f * 0.2f));
-            const float halo = rn > 1.f ? 0.22f * za::exp(-((rn - 1.f) / 0.12f) * ((rn - 1.f) / 0.12f)) : 0.f;
-            const float a = za::min(1.f, za::max(body * (0.72f + 0.28f * rn * rn * rn), glint) + halo);
-            const float v = za::min(1.f, 0.7f + 0.25f * rn * rn + 0.6f * glint);
-            za::U8* px = &dst[static_cast<za::SizeT>((y * size + x) * 4)];
+            const float halo  = rn > 1.f ? 0.22f * za::exp(-((rn - 1.f) / 0.12f) * ((rn - 1.f) / 0.12f)) : 0.f;
+            const float a     = za::min(1.f, za::max(body * (0.72f + 0.28f * rn * rn * rn), glint) + halo);
+            const float v     = za::min(1.f, 0.7f + 0.25f * rn * rn + 0.6f * glint);
+            za::U8*     px    = &dst[static_cast<za::SizeT>((y * size + x) * 4)];
             px[0] = px[1] = px[2] = static_cast<za::U8>(v * 255.f + 0.5f);
-            px[3] = static_cast<za::U8>(a * 255.f + 0.5f);
+            px[3]                 = static_cast<za::U8>(a * 255.f + 0.5f);
         }
     }
     return dst;
@@ -568,7 +605,7 @@ static_assert(CellCount <= atlasColumns * atlasRows, "the atlas has no room for 
 struct CellRandom
 {
     za::U32 state;
-    float next()
+    float   next()
     {
         return vrand::lcg01(state);
     }
@@ -578,34 +615,38 @@ struct CellRandom
 [[nodiscard]] za::Vector<za::U8> buildSpray(int size)
 {
     za::Vector<float> alpha(static_cast<za::SizeT>(size * size), 0.f);
-    const float c = (size - 1) * 0.5f;
-    CellRandom rand{0x5eed1u};
-    for(int i = 0; i < 220; i++)
+    const float       c = (size - 1) * 0.5f;
+    CellRandom        rand{0x5eed1u};
+    for (int i = 0; i < 220; i++)
     {
         // Gaussian (Box-Muller), kept inside the cell.
         const float u = za::max(rand.next(), 1e-4f), t = rand.next() * 6.2831853f;
-        const float r = za::min(za::sqrt(-2.f * za::log(u)) * 0.33f, 0.88f);
+        const float r  = za::min(za::sqrt(-2.f * za::log(u)) * 0.33f, 0.88f);
         const float px = c + za::cos(t) * r * c, py = c + za::sin(t) * r * c;
-        const float radius = (0.7f + 1.6f * rand.next() * rand.next()) * size / 128.f;
+        const float radius   = (0.7f + 1.6f * rand.next() * rand.next()) * size / 128.f;
         const float strength = 0.55f + 0.45f * rand.next();
-        for(int y = za::max(0, static_cast<int>(py - radius - 2.f)); y <= za::min(size - 1, static_cast<int>(py + radius + 2.f)); y++)
+        for (int y = za::max(0, static_cast<int>(py - radius - 2.f));
+             y <= za::min(size - 1, static_cast<int>(py + radius + 2.f));
+             y++)
         {
-            for(int x = za::max(0, static_cast<int>(px - radius - 2.f)); x <= za::min(size - 1, static_cast<int>(px + radius + 2.f)); x++)
+            for (int x = za::max(0, static_cast<int>(px - radius - 2.f));
+                 x <= za::min(size - 1, static_cast<int>(px + radius + 2.f));
+                 x++)
             {
-                const float d = za::sqrt((x - px) * (x - px) + (y - py) * (y - py));
-                const float a = strength * za::clamp(radius + 0.7f - d, 0.f, 1.f);
-                float& dstA = alpha[static_cast<za::SizeT>(y * size + x)];
-                dstA = za::max(dstA, a);
+                const float d    = za::sqrt((x - px) * (x - px) + (y - py) * (y - py));
+                const float a    = strength * za::clamp(radius + 0.7f - d, 0.f, 1.f);
+                float&      dstA = alpha[static_cast<za::SizeT>(y * size + x)];
+                dstA             = za::max(dstA, a);
             }
         }
     }
     za::Vector<za::U8> dst(static_cast<za::SizeT>(size * size * 4), 255);
-    for(int y = 0; y < size; y++)
+    for (int y = 0; y < size; y++)
     {
-        for(int x = 0; x < size; x++)
+        for (int x = 0; x < size; x++)
         {
             const float dx = (x - c) / c, dy = (y - c) / c;
-            const float r2 = dx * dx + dy * dy;
+            const float r2   = dx * dx + dy * dy;
             const float haze = 0.3f * za::max(0.f, za::exp(-r2 * 3.5f) - za::exp(-3.5f));
             const float a = za::min(1.f, alpha[static_cast<za::SizeT>(y * size + x)] + haze) * (r2 >= 1.f ? 0.f : 1.f);
             dst[static_cast<za::SizeT>((y * size + x) * 4 + 3)] = static_cast<za::U8>(a * 255.f + 0.5f);
@@ -622,29 +663,31 @@ struct CellRandom
         float x, y, r;
     };
     za::Vector<Bubble> bubbles;
-    const float c = (size - 1) * 0.5f;
-    CellRandom rand{0xf0a3u};
-    for(int i = 0; i < 90; i++)
+    const float        c = (size - 1) * 0.5f;
+    CellRandom         rand{0xf0a3u};
+    for (int i = 0; i < 90; i++)
     {
         const float r = za::sqrt(rand.next()) * 0.85f, t = rand.next() * 6.2831853f;
-        bubbles.pushBack({c + za::cos(t) * r * c, c + za::sin(t) * r * c, (2.f + 6.f * rand.next() * rand.next()) * size / 128.f});
+        bubbles.pushBack(
+            {c + za::cos(t) * r * c, c + za::sin(t) * r * c, (2.f + 6.f * rand.next() * rand.next()) * size / 128.f});
     }
     za::Vector<za::U8> dst(static_cast<za::SizeT>(size * size * 4), 255);
-    for(int y = 0; y < size; y++)
+    for (int y = 0; y < size; y++)
     {
-        for(int x = 0; x < size; x++)
+        for (int x = 0; x < size; x++)
         {
             const float dx = (x - c) / c, dy = (y - c) / c;
-            const float r = za::sqrt(dx * dx + dy * dy);
-            const float t = za::atan2(dy, dx);
-            const float edge = r + 0.05f * za::sin(3.f * t + 0.7f) + 0.04f * za::sin(7.f * t + 2.1f) + 0.03f * za::sin(13.f * t + 4.f);
+            const float r     = za::sqrt(dx * dx + dy * dy);
+            const float t     = za::atan2(dy, dx);
+            const float edge  = r + 0.05f * za::sin(3.f * t + 0.7f) + 0.04f * za::sin(7.f * t + 2.1f) +
+                                0.03f * za::sin(13.f * t + 4.f);
             const float patch = za::clamp((0.92f - edge) / 0.45f, 0.f, 1.f);
-            float b = 0.14f; // the film
-            for(const Bubble& bu : bubbles)
+            float       b     = 0.14f; // the film
+            for (const Bubble& bu : bubbles)
             {
-                const float d = za::sqrt((x - bu.x) * (x - bu.x) + (y - bu.y) * (y - bu.y));
+                const float d   = za::sqrt((x - bu.x) * (x - bu.x) + (y - bu.y) * (y - bu.y));
                 const float rim = (d - bu.r) / (0.9f * size / 128.f);
-                b = za::max(b, d < bu.r ? 0.12f + 0.7f * za::exp(-rim * rim) : za::exp(-rim * rim));
+                b               = za::max(b, d < bu.r ? 0.12f + 0.7f * za::exp(-rim * rim) : za::exp(-rim * rim));
             }
             dst[static_cast<za::SizeT>((y * size + x) * 4 + 3)] = static_cast<za::U8>(za::min(1.f, b * patch) * 255.f + 0.5f);
         }
@@ -654,22 +697,24 @@ struct CellRandom
 
 bool ensureAtlas()
 {
-    if(atlas || atlasFailed)
+    if (atlas || atlasFailed)
     {
         return atlas != 0;
     }
 
-    const int width = cellSize * atlasColumns;
-    const int height = cellSize * atlasRows;
+    const int          width  = cellSize * atlasColumns;
+    const int          height = cellSize * atlasRows;
     za::Vector<za::U8> pixels(static_cast<za::SizeT>(width * height * 4), 0);
 
-    const auto put = [&](Cell cell, const za::U8* rgba, int w, int h) {
+    const auto put = [&](Cell cell, const za::U8* rgba, int w, int h)
+    {
         const int cx = (cell % atlasColumns) * cellSize + 2;
         const int cy = (cell / atlasColumns) * cellSize + 2;
-        for(int y = 0; y < h; y++)
+        for (int y = 0; y < h; y++)
         {
-            ZA_MEMCPY(&pixels[static_cast<za::SizeT>(((cy + y) * width + cx) * 4)], rgba + static_cast<za::SizeT>(y * w * 4),
-                static_cast<za::SizeT>(w * 4));
+            ZA_MEMCPY(&pixels[static_cast<za::SizeT>(((cy + y) * width + cx) * 4)],
+                      rgba + static_cast<za::SizeT>(y * w * 4),
+                      static_cast<za::SizeT>(w * 4));
         }
         // Half a texel in, so that filtering stays inside the image.
         cellUv[cell] = {(cx + 0.5f) / width, (cy + 0.5f) / height, (cx + w - 0.5f) / width, (cy + h - 0.5f) / height};
@@ -684,21 +729,24 @@ bool ensureAtlas()
 
     struct File
     {
-        Cell cell;
+        Cell        cell;
         const char* name;
     };
-    constexpr File files[] = {{CellExplosion, "textures/particle_explosion"}, {CellSmoke, "textures/particle_smoke"},
+    constexpr File files[] = {{CellExplosion, "textures/particle_explosion"},
+                              {CellSmoke, "textures/particle_smoke"},
+                              // clang-format off
         {CellBlood, "textures/particle_blood"}, {CellBloodMist, "textures/particle_blood_mist"},
         {CellLightning, "textures/particle_lightning"}, {CellSpark, "textures/particle_spark"},
         {CellRock, "textures/particle_rock"}, {CellGunSmoke, "textures/particle_gun_smoke"},
         {CellFire, "textures/particle_fire"}};
-    for(const File& f : files)
+    // clang-format on
+    for (const File& f : files)
     {
-        const int mark = Hunk_LowMark();
-        int w = 0, h = 0;
+        const int      mark = Hunk_LowMark();
+        int            w = 0, h = 0;
         enum srcformat fmt;
-        const byte* data = Image_LoadImage(f.name, &w, &h, &fmt);
-        if(!data || w > cellSize - 4 || h > cellSize - 4)
+        const byte*    data = Image_LoadImage(f.name, &w, &h, &fmt);
+        if (!data || w > cellSize - 4 || h > cellSize - 4)
         {
             Hunk_FreeToLowMark(mark);
             Con_Warning("VR: particle texture %s missing or too big; using Quake's particles\n", f.name);
@@ -710,9 +758,9 @@ bool ensureAtlas()
     }
 
     // Premultiplied (drawn with the premultiplied blend: glows, alpha 0, add) and mipmapped.
-    for(za::SizeT i = 0; i < pixels.size(); i += 4)
+    for (za::SizeT i = 0; i < pixels.size(); i += 4)
     {
-        for(za::SizeT c = 0; c < 3; c++)
+        for (za::SizeT c = 0; c < 3; c++)
         {
             pixels[i + c] = static_cast<za::U8>((pixels[i + c] * pixels[i + 3] + 127) / 255);
         }
@@ -721,20 +769,20 @@ bool ensureAtlas()
     // even the faintest authored wisp contributes to the bounds. The shader only trims
     // level 0..2 reads whose entire sampling footprint stays within this guard.
     glm::vec4 support[CellCount];
-    for(int cell = 0; cell < CellCount; cell++)
+    for (int cell = 0; cell < CellCount; cell++)
     {
         const glm::vec4 uv = cellUv[cell];
-        glm::vec2 lo{1.f}, hi{0.f};
-        const int x0 = za::max(0, static_cast<int>(uv.x * width - 16.f));
-        const int y0 = za::max(0, static_cast<int>(uv.y * height - 16.f));
-        const int x1 = za::min(width - 1, static_cast<int>(uv.z * width + 16.f));
-        const int y1 = za::min(height - 1, static_cast<int>(uv.w * height + 16.f));
-        for(int y = y0; y <= y1; y++)
+        glm::vec2       lo{1.f}, hi{0.f};
+        const int       x0 = za::max(0, static_cast<int>(uv.x * width - 16.f));
+        const int       y0 = za::max(0, static_cast<int>(uv.y * height - 16.f));
+        const int       x1 = za::min(width - 1, static_cast<int>(uv.z * width + 16.f));
+        const int       y1 = za::min(height - 1, static_cast<int>(uv.w * height + 16.f));
+        for (int y = y0; y <= y1; y++)
         {
-            for(int x = x0; x <= x1; x++)
+            for (int x = x0; x <= x1; x++)
             {
                 const auto i = static_cast<za::SizeT>((y * width + x) * 4);
-                if(pixels[i] || pixels[i + 1] || pixels[i + 2] || pixels[i + 3])
+                if (pixels[i] || pixels[i + 1] || pixels[i + 2] || pixels[i + 3])
                 {
                     const glm::vec2 center{(x + 0.5f) / width, (y + 0.5f) / height};
                     lo = glm::min(lo, center);
@@ -746,12 +794,13 @@ bool ensureAtlas()
         // Reject marginal savings before selecting a larger shader. Even with the
         // maximum accepted footprint, a candidate must remove at least 10% of area.
         const glm::vec2 margin{15.f / width, 15.f / height};
-        const glm::vec2 size = glm::max(glm::vec2{0.f}, glm::min(glm::vec2{uv.z, uv.w}, hi + margin) -
-            glm::max(glm::vec2{uv.x, uv.y}, lo - margin));
-        cellTrim[cell] = size.x * size.y < 0.9f * (uv.z - uv.x) * (uv.w - uv.y);
+        const glm::vec2 size = glm::max(glm::vec2{0.f},
+                                        glm::min(glm::vec2{uv.z, uv.w}, hi + margin) -
+                                            glm::max(glm::vec2{uv.x, uv.y}, lo - margin));
+        cellTrim[cell]       = size.x * size.y < 0.9f * (uv.z - uv.x) * (uv.w - uv.y);
     }
     gfx::particleSupportBounds({support, CellCount}, width, height);
-    atlas = gfx::createTexture(width, height, pixels.data(), true, "particle atlas");
+    atlas       = gfx::createTexture(width, height, pixels.data(), true, "particle atlas");
     atlasFailed = atlas == 0;
     return atlas != 0;
 }
@@ -764,71 +813,90 @@ bool spawn(const glm::vec3& org, const glm::vec3& dir, Preset preset, int count)
     QVR_PROFILE("particle spawn");
     // The splash's ripples on the liquid (vr_water_ripples, vr_water.cpp), with Quake VR's particles or without.
     glm::vec3 surface{0.f};
-    int under = 0;
-    if(preset == Preset::Splash)
+    int       under = 0;
+    if (preset == Preset::Splash)
     {
-        if(VR_NoLiquidEffects(cl.worldmodel, &org.x)) { return true; }
+        if (VR_NoLiquidEffects(cl.worldmodel, &org.x))
+        {
+            return true;
+        }
         water::addRipple(org, static_cast<float>(count));
     }
-    else if(preset == Preset::Explosion && (under = underwaterExplosion(org, surface)) > 0)
+    else if (preset == Preset::Explosion && (under = underwaterExplosion(org, surface)) > 0)
     {
         water::addRipple(surface, static_cast<float>(under));
     }
-    else if(preset == Preset::Blood || preset == Preset::BloodTrail)
+    else if (preset == Preset::Blood || preset == Preset::BloodTrail)
     {
         // Blood in a liquid, or falling onto one: a cloud on its surface (vr_water_blood), with the particles or without.
-        (void)water::addBlood(org, preset == Preset::Blood ? za::clamp(static_cast<float>(count) / 20.f, 0.15f, 1.f)
-                                                           : za::min(0.1f * static_cast<float>(count), 0.3f));
+        (void)water::addBlood(org,
+                              preset == Preset::Blood ? za::clamp(static_cast<float>(count) / 20.f, 0.15f, 1.f)
+                                                      : za::min(0.1f * static_cast<float>(count), 0.3f));
     }
 
-    if(preset == Preset::Blood || preset == Preset::BloodTrail)
+    if (preset == Preset::Blood || preset == Preset::BloodTrail)
     {
         // Hit Blood (vr_blood_amount): fewer drops, or none (the gore preset Off): Quake's dots too.
         const float mult = za::max(0.f, vr_blood_amount.value);
-        if(mult <= 0.f)
+        if (mult <= 0.f)
         {
             return true;
         }
         count = za::max(1, static_cast<int>(static_cast<float>(count) * mult + 0.5f));
-        // Close up (vr_blood_near, the Standalone preset's gore cap): fewer, down to vr_blood_near_mult at the eye, where
-        // each drop and cloud covers much of the view (the GPU's fill); a share of one made by chance, so a gib's trail
-        // of single drops thins out too.
-        // (The streams' droplets, drips and specks: nearBloodMade, each.)
-        if(const float keep = nearBloodKeep(org); keep < 1.f)
+        // Close up (vr_blood_near, the Standalone preset's gore cap): fewer, down to vr_blood_near_mult at the eye,
+        // where each drop and cloud covers much of the view (the GPU's fill); a share of one made by chance, so a gib's
+        // trail of single drops thins out too. (The streams' droplets, drips and specks: nearBloodMade, each.)
+        if (const float keep = nearBloodKeep(org); keep < 1.f)
         {
-            const float want = static_cast<float>(count) * keep;
-            const int whole = static_cast<int>(want);
-            count = whole + (vrand::range(rng, 0.f, 1.f) < want - static_cast<float>(whole) ? 1 : 0);
-            if(count <= 0)
+            const float want  = static_cast<float>(count) * keep;
+            const int   whole = static_cast<int>(want);
+            count             = whole + (vrand::range(rng, 0.f, 1.f) < want - static_cast<float>(whole) ? 1 : 0);
+            if (count <= 0)
             {
                 return true;
             }
         }
     }
 
-    if(!vr_particles.value || !ensureAtlas())
+    if (!vr_particles.value || !ensureAtlas())
     {
         return false;
     }
 
-    switch(preset)
+    switch (preset)
     {
-        case Preset::BulletPuff: bulletPuff(org, dir, 0, count); break;
-        case Preset::Blood: blood(org, dir, count); break;
+        case Preset::BulletPuff:
+            bulletPuff(org, dir, 0, count);
+            break;
+        case Preset::Blood:
+            blood(org, dir, count);
+            break;
         case Preset::Explosion:
             explosion(org);
-            if(under > 0)
+            if (under > 0)
             {
                 splash(surface, glm::vec3{0.f, 0.f, -1.f}, under);
             }
             break;
-        case Preset::Lightning: lightning(org, count); break;
-        case Preset::Smoke: smoke(org, count, false); break;
-        case Preset::Sparks: sparks(org, count, 102, 112, 0.45f, 0.0); break;
-        case Preset::GunSmoke: gunSmoke(org, count); break;
-        case Preset::Teleport: sparks(org, count, 208, 220, 0.65f, 0.6); break;
+        case Preset::Lightning:
+            lightning(org, count);
+            break;
+        case Preset::Smoke:
+            smoke(org, count, false);
+            break;
+        case Preset::Sparks:
+            sparks(org, count, 102, 112, 0.45f, 0.0);
+            break;
+        case Preset::GunSmoke:
+            gunSmoke(org, count);
+            break;
+        case Preset::Teleport:
+            sparks(org, count, 208, 220, 0.65f, 0.6);
+            break;
         // Subtle and slow: faint, small, drifting up.
-        case Preset::GunPickup: sparkles(org, count, 12, 16, 70, 120, 1.6, 0.22f, -0.03f, 6.f, 2.f, 1.f, 6.f); break;
+        case Preset::GunPickup:
+            sparkles(org, count, 12, 16, 70, 120, 1.6, 0.22f, -0.03f, 6.f, 2.f, 1.f, 6.f);
+            break;
         case Preset::GunForceGrab: // QVR r18: in the player's hue
         {
             const za::SizeT first = pool.size();
@@ -836,8 +904,12 @@ bool spawn(const glm::vec3& org, const glm::vec3& dir, Preset preset, int count)
             inForceGrabHue(first);
             break;
         }
-        case Preset::LavaSpike: sparkles(org, count, 247, 254, 180, 225, 0.5, 0.17f, 0.17f, 0.3f, 2.f, 0.f, 0.f); break;
-        case Preset::BigSmoke: smoke(org, count, true); break;
+        case Preset::LavaSpike:
+            sparkles(org, count, 247, 254, 180, 225, 0.5, 0.17f, 0.17f, 0.3f, 2.f, 0.f, 0.f);
+            break;
+        case Preset::BigSmoke:
+            smoke(org, count, true);
+            break;
         case Preset::ForceGrabTrail: // QVR r18: in the player's hue
         {
             const za::SizeT first = pool.size();
@@ -845,27 +917,57 @@ bool spawn(const glm::vec3& org, const glm::vec3& dir, Preset preset, int count)
             inForceGrabHue(first);
             break;
         }
-        case Preset::BloodTrail: bloodTrail(org, dir, count); break;
-        case Preset::Splash: splash(org, dir, count); break;
-        case Preset::WoodDust: woodDust(org, dir, count); break;
-        case Preset::ChainsawSmoke: chainsawSmoke(org, glm::length(dir) > 0.01f ? glm::normalize(dir) : dir, count); break;
-        case Preset::ContactSparks: contactSparks(org, count); break;
-        case Preset::BatterySmoke: batterySmoke(org, count); break;
-        case Preset::AdFlame: adStreamFire(org, dir, count, false); break;
-        case Preset::AdPoison: adStreamFire(org, dir, count, true); break;
-        case Preset::PoisonPuff: poisonPuff(org, dir, count); break;
-        case Preset::ElectricSparks: electricSparks(org, dir, count); break;
+        case Preset::BloodTrail:
+            bloodTrail(org, dir, count);
+            break;
+        case Preset::Splash:
+            splash(org, dir, count);
+            break;
+        case Preset::WoodDust:
+            woodDust(org, dir, count);
+            break;
+        case Preset::ChainsawSmoke:
+            chainsawSmoke(org, glm::length(dir) > 0.01f ? glm::normalize(dir) : dir, count);
+            break;
+        case Preset::ContactSparks:
+            contactSparks(org, count);
+            break;
+        case Preset::BatterySmoke:
+            batterySmoke(org, count);
+            break;
+        case Preset::AdFlame:
+            adStreamFire(org, dir, count, false);
+            break;
+        case Preset::AdPoison:
+            adStreamFire(org, dir, count, true);
+            break;
+        case Preset::PoisonPuff:
+            poisonPuff(org, dir, count);
+            break;
+        case Preset::ElectricSparks:
+            electricSparks(org, dir, count);
+            break;
         case Preset::AdFlameHit: // a flame spent on a wall: a tongue or two licking up off it (its scorch: vr_decals.cpp)
         {
             const glm::vec3 back = glm::dot(dir, dir) > 1e-4f ? -glm::normalize(dir) : glm::vec3{0.f, 0.f, 1.f};
             adStreamFire(org + back * 3.f, back * 0.15f + glm::vec3{0.f, 0.f, 0.35f}, count, false);
             break;
         }
-        case Preset::Steam: steam(org, count); break;
-        case Preset::TankFire: tankFire(org, dir, count); break;
-        case Preset::TankSmoke: tankSmoke(org, dir, count); break;
-        case Preset::TankCloud: tankCloud(org, dir, count); break;
-        default: blood(org, dir, count); break;
+        case Preset::Steam:
+            steam(org, count);
+            break;
+        case Preset::TankFire:
+            tankFire(org, dir, count);
+            break;
+        case Preset::TankSmoke:
+            tankSmoke(org, dir, count);
+            break;
+        case Preset::TankCloud:
+            tankCloud(org, dir, count);
+            break;
+        default:
+            blood(org, dir, count);
+            break;
     }
     return true;
 }
@@ -884,7 +986,7 @@ void init()
 
 void prepare()
 {
-    if(vr_particles.value)
+    if (vr_particles.value)
     {
         (void)ensureAtlas();
     }
@@ -895,7 +997,7 @@ void clear()
     pool.clear();
     lastRun = -1.0;
     // Tests: the same particles every run (vr_particle_seed; 0: random).
-    if(vr_particle_seed.value != 0.f)
+    if (vr_particle_seed.value != 0.f)
     {
         rng = za::FastNonCryptoRng{static_cast<za::U32>(vr_particle_seed.value)};
     }
@@ -913,62 +1015,62 @@ mem::Reset clientStateReset{"particles", mem::ResetEvent::ClientState, mem::Rese
 // rock: they straddle the line where the liquid's plane cuts the wall, so it is not one straight edge. Each grows a
 // little, drifts along the shore and out into the liquid, and fades out over its life. From the world's shore
 // (water::shoreSegments: the liquid tops' rims, found once as the map's liquid mesh is made), only the segments within
-// kShoreReach of the eye (shoreNear: listed again when the eye has moved kShoreRelist units) whose faces were in a view's
-// PVS lately; fewer further off, none past kShoreReach. At most about kShoreMaxLive of them alive (the rate scaled down
-// past it). Each liquid's rate, life, opacity, size and colour its own (water::foamLook).
+// kShoreReach of the eye (shoreNear: listed again when the eye has moved kShoreRelist units) whose faces were in a
+// view's PVS lately; fewer further off, none past kShoreReach. At most about kShoreMaxLive of them alive (the rate
+// scaled down past it). Each liquid's rate, life, opacity, size and colour its own (water::foamLook).
 ShoreNear shoreNear;
 
 [[nodiscard]] float pointSegmentDistance(const glm::vec2& p, const glm::vec2& a, const glm::vec2& b)
 {
-    const glm::vec2 ab = b - a;
-    const float len2 = glm::dot(ab, ab);
-    const float t = len2 > 0.f ? za::clamp(glm::dot(p - a, ab) / len2, 0.f, 1.f) : 0.f;
+    const glm::vec2 ab   = b - a;
+    const float     len2 = glm::dot(ab, ab);
+    const float     t    = len2 > 0.f ? za::clamp(glm::dot(p - a, ab) / len2, 0.f, 1.f) : 0.f;
     return glm::length(p - (a + ab * t));
 }
 
 void shoreFoam()
 {
-    if(vr_particle_freeze.value != 0.f || vr_water_foam.value <= 0.f || !vr_particles.value || !cl.worldmodel ||
+    if (vr_particle_freeze.value != 0.f || vr_water_foam.value <= 0.f || !vr_particles.value || !cl.worldmodel ||
         cl.time == shoreNear.last)
     {
         return;
     }
-    const float dt = shoreNear.last < 0.0 ? 0.f : static_cast<float>(CLAMP(0.0, cl.time - shoreNear.last, 0.1));
-    shoreNear.last = cl.time;
-    shoreNear.spawned = 0;
+    const float dt         = shoreNear.last < 0.0 ? 0.f : static_cast<float>(CLAMP(0.0, cl.time - shoreNear.last, 0.1));
+    shoreNear.last         = cl.time;
+    shoreNear.spawned      = 0;
     shoreNear.expectedLive = 0.f;
-    unsigned generation = 0;
-    const za::Vector<water::ShoreSegment>& shore = water::shoreSegments(generation);
-    if(dt <= 0.f || shore.empty())
+    unsigned                               generation = 0;
+    const za::Vector<water::ShoreSegment>& shore      = water::shoreSegments(generation);
+    if (dt <= 0.f || shore.empty())
     {
         return;
     }
-    const double start = Sys_DoubleTime();
+    const double    start = Sys_DoubleTime();
     water::FoamLook looks[3];
-    float rate[3];
-    bool any = false;
-    const float mult = za::max(0.f, vr_particle_mult.value);
-    for(int i = 0; i < 3; i++)
+    float           rate[3];
+    bool            any  = false;
+    const float     mult = za::max(0.f, vr_particle_mult.value);
+    for (int i = 0; i < 3; i++)
     {
         looks[i] = water::foamLook(i);
-        rate[i] = looks[i].on && looks[i].particleOpacity > 0.f ? looks[i].particles * kShoreRate * mult : 0.f;
+        rate[i]  = looks[i].on && looks[i].particleOpacity > 0.f ? looks[i].particles * kShoreRate * mult : 0.f;
         any |= rate[i] > 0.f;
     }
-    if(!any || !ensureAtlas())
+    if (!any || !ensureAtlas())
     {
         return;
     }
     const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
-    if(generation != shoreNear.generation || glm::length(eye - shoreNear.at) > kShoreRelist)
+    if (generation != shoreNear.generation || glm::length(eye - shoreNear.at) > kShoreRelist)
     {
         shoreNear.generation = generation;
-        shoreNear.at = eye;
+        shoreNear.at         = eye;
         shoreNear.list.clear();
         const float reach = kShoreReach + kShoreRelist;
-        for(za::SizeT i = 0; i < shore.size(); i++)
+        for (za::SizeT i = 0; i < shore.size(); i++)
         {
             const water::ShoreSegment& s = shore[i];
-            if(za::fabs(s.z - eye.z) < reach && pointSegmentDistance(glm::vec2(eye), s.a, s.b) < reach)
+            if (za::fabs(s.z - eye.z) < reach && pointSegmentDistance(glm::vec2(eye), s.a, s.b) < reach)
             {
                 shoreNear.list.pushBack(static_cast<za::U32>(i));
             }
@@ -976,58 +1078,58 @@ void shoreFoam()
     }
     // how many would be alive at the rates asked (the segments seen lately, as if all near): the cap's scale
     float live = 0.f;
-    for(const za::U32 i : shoreNear.list)
+    for (const za::U32 i : shoreNear.list)
     {
         const water::ShoreSegment& s = shore[i];
-        if(rate[s.liquid] > 0.f && water::shoreSeen(s))
+        if (rate[s.liquid] > 0.f && water::shoreSeen(s))
         {
             live += glm::length(s.b - s.a) * rate[s.liquid] * looks[s.liquid].particleLife;
         }
     }
     shoreNear.expectedLive = live;
-    const float scale = live > kShoreMaxLive ? kShoreMaxLive / live : 1.f;
-    for(const za::U32 i : shoreNear.list)
+    const float scale      = live > kShoreMaxLive ? kShoreMaxLive / live : 1.f;
+    for (const za::U32 i : shoreNear.list)
     {
         const water::ShoreSegment& s = shore[i];
-        if(rate[s.liquid] <= 0.f || !water::shoreSeen(s))
+        if (rate[s.liquid] <= 0.f || !water::shoreSeen(s))
         {
             continue;
         }
-        const glm::vec2 d = s.b - s.a;
-        const float len = glm::length(d);
-        const int n = static_cast<int>(len * rate[s.liquid] * scale * dt + vrand::range(rng, 0.f, 1.f));
-        for(int k = 0; k < n && pool.size() < maxParticles; k++)
+        const glm::vec2 d   = s.b - s.a;
+        const float     len = glm::length(d);
+        const int       n   = static_cast<int>(len * rate[s.liquid] * scale * dt + vrand::range(rng, 0.f, 1.f));
+        for (int k = 0; k < n && pool.size() < maxParticles; k++)
         {
-            const glm::vec2 at = s.a + d * vrand::range(rng, 0.f, 1.f);
-            const float away = glm::length(glm::vec3{at.x, at.y, s.z} - eye);
-            if(away > kShoreReach || (away > kShoreNear && vrand::range(rng, kShoreNear, kShoreReach) < away))
+            const glm::vec2 at   = s.a + d * vrand::range(rng, 0.f, 1.f);
+            const float     away = glm::length(glm::vec3{at.x, at.y, s.z} - eye);
+            if (away > kShoreReach || (away > kShoreNear && vrand::range(rng, kShoreNear, kShoreReach) < away))
             {
                 continue;
             }
-            const water::FoamLook& l = looks[s.liquid];
-            const bool lava = s.liquid == 1;
-            const float size = l.particleSize;
-            const float life = l.particleLife * vrand::range(rng, 0.7f, 1.3f);
-            const glm::vec2 along = d / len;
+            const water::FoamLook& l     = looks[s.liquid];
+            const bool             lava  = s.liquid == 1;
+            const float            size  = l.particleSize;
+            const float            life  = l.particleLife * vrand::range(rng, 0.7f, 1.3f);
+            const glm::vec2        along = d / len;
             // on the shore's line (the particle shore setting out from it), a little either side: over the hard edge
             const glm::vec3 org{at + s.in * (l.particleShore + vrand::range(rng, -0.5f, 1.5f) * size), s.z};
-            Particle p;
-            p.angle = rndAngle();
-            p.type = Custom;
+            Particle        p;
+            p.angle  = rndAngle();
+            p.type   = Custom;
             p.liquid = water::foamContents(s.liquid); // (its light: lava's glows)
-            p.die = cl.time + life;
+            p.die    = cl.time + life;
             // Rising puffs of bubbly foam (the shore spray, vr_water_foam_particle_spray 1, retired in round 23).
             const float alpha = l.particleOpacity * vrand::range(rng, 0.7f, 1.f);
-            p.cell = CellFoam;
-            p.color = glm::vec4{l.color * (lava ? 1.f : shadeAt(org)) * vrand::range(rng, 0.9f, 1.1f), alpha};
-            const float big = vrand::range(rng, 3.f, 5.f) * size; // 3 to 4.5 units across, growing to 7 to 11
-            p.scale = 0.6f * big;
-            p.grow = 0.9f * big / life;
-            p.fade = -alpha / life;
-            p.spin = vrand::range(rng, -0.6f, 0.6f);
-            p.drag = 0.8f;
+            p.cell            = CellFoam;
+            p.color           = glm::vec4{l.color * (lava ? 1.f : shadeAt(org)) * vrand::range(rng, 0.9f, 1.1f), alpha};
+            const float big   = vrand::range(rng, 3.f, 5.f) * size; // 3 to 4.5 units across, growing to 7 to 11
+            p.scale           = 0.6f * big;
+            p.grow            = 0.9f * big / life;
+            p.fade            = -alpha / life;
+            p.spin            = vrand::range(rng, -0.6f, 0.6f);
+            p.drag            = 0.8f;
             // a little above the surface (the bottom in the liquid), drifting along the shore and out
-            p.org = org + glm::vec3{0.f, 0.f, vrand::range(rng, 0.1f, 0.5f) * 0.75f * p.scale};
+            p.org             = org + glm::vec3{0.f, 0.f, vrand::range(rng, 0.1f, 0.5f) * 0.75f * p.scale};
             const float drift = vrand::range(rng, -4.f, 4.f);
             p.vel = glm::vec3{along * drift + s.in * vrand::range(rng, 0.5f, 2.5f), vrand::range(rng, 0.f, 1.5f)};
             pool.pushBack(p);
@@ -1042,7 +1144,10 @@ void shoreFoam()
 int largeExplosionCount()
 {
     int n = 0;
-    for(const Particle& p : pool) { n += p.cell == CellExplosion && p.type == TxExplode ? 1 : 0; }
+    for (const Particle& p : pool)
+    {
+        n += p.cell == CellExplosion && p.type == TxExplode ? 1 : 0;
+    }
     return n;
 }
 
@@ -1055,7 +1160,7 @@ int liveCount()
 // The particles spawned since the pool had n taken back (splitscreen: a later seat's same event, CL_SeatFxEnd).
 void truncate(const int n)
 {
-    if(n >= 0 && static_cast<za::SizeT>(n) < pool.size())
+    if (n >= 0 && static_cast<za::SizeT>(n) < pool.size())
     {
         pool.resize(static_cast<za::SizeT>(n));
     }
@@ -1082,22 +1187,30 @@ struct Softness
 [[nodiscard]] bool softOn()
 {
     return vr_soft_particles.value != 0.f && vr_soft_particles_scale.value > 0.f &&
-           (GL_NeedsSceneEffects() || (GL_NeedsPostprocess() && stereo::directEye() < 2)); // else the window's
-                                                                       // depth, or an eye's own renderbuffer: none to read
+           (GL_NeedsSceneEffects() ||
+            (GL_NeedsPostprocess() && stereo::directEye() < 2)); // else the window's
+                                                                 // depth, or an eye's own renderbuffer: none to read
 }
 
 [[nodiscard]] Softness softness(Cell cell, float radius)
 {
     float fade = 0.f;
-    bool puff = false;
-    switch(cell)
+    bool  puff = false;
+    switch (cell)
     {
-        case CellRing: return {}; // (lying on a liquid)
-        case CellFoam: fade = za::clamp(radius * 0.5f, 1.f, 4.f); break; // (lying: none; standing, the shore's: soft on the rock)
+        case CellRing:
+            return {}; // (lying on a liquid)
+        case CellFoam:
+            fade = za::clamp(radius * 0.5f, 1.f, 4.f);
+            break; // (lying: none; standing, the shore's: soft on the rock)
         case CellCircle:
         case CellDrop:
-        case CellSpark: fade = 1.5f; break;
-        case CellRock: fade = 1.f; break;
+        case CellSpark:
+            fade = 1.5f;
+            break;
+        case CellRock:
+            fade = 1.f;
+            break;
         default:
             puff = true;
             fade = za::clamp(radius * 0.35f, 1.5f, 16.f);
@@ -1121,49 +1234,58 @@ namespace
 struct LyingScratch
 {
     za::Vector<gfx::Vertex> grid;
-    auto members() { return qvr::mem::list(grid); }
+    auto                    members()
+    {
+        return qvr::mem::list(grid);
+    }
 };
 mem::Scratch<LyingScratch> lyingScratch{"particles"};
 
 } // namespace
 
-void lieOnLiquid(const Particle& p, const glm::vec3& r, const glm::vec3& u, const glm::vec4& uv, const glm::vec4& color, const glm::vec3& eye)
+void lieOnLiquid(const Particle&  p,
+                 const glm::vec3& r,
+                 const glm::vec3& u,
+                 const glm::vec4& uv,
+                 const glm::vec4& color,
+                 const glm::vec3& eye)
 {
     const int n = za::clamp(static_cast<int>(za::ceil(1.5f * p.scale / 10.f)), 1, 12);
     // (at least a unit: the grid's triangles are a little off the bilinear surface worked out here)
-    const float lift = za::max(p.org.z - p.floor, 1.f);
+    const float              lift = za::max(p.org.z - p.floor, 1.f);
     za::Vector<gfx::Vertex>& grid = lyingScratch.grid;
     grid.resize(static_cast<za::SizeT>((n + 1) * (n + 1)));
-    for(int j = 0; j <= n; j++)
+    for (int j = 0; j <= n; j++)
     {
-        for(int i = 0; i <= n; i++)
+        for (int i = 0; i <= n; i++)
         {
             const float fu = static_cast<float>(i) / n, fr = static_cast<float>(j) / n;
-            glm::vec3 pos = p.org + u * (2.f * fu - 1.f) + r * (2.f * fr - 1.f);
-            pos.z = p.floor + lift + water::surfaceRise({pos.x, pos.y, p.floor}, p.liquid, eye);
-            grid[static_cast<za::SizeT>(j * (n + 1) + i)] = {pos, {uv.x + (uv.z - uv.x) * fu, uv.y + (uv.w - uv.y) * fr}, color, 0.f};
+            glm::vec3   pos = p.org + u * (2.f * fu - 1.f) + r * (2.f * fr - 1.f);
+            pos.z           = p.floor + lift + water::surfaceRise({pos.x, pos.y, p.floor}, p.liquid, eye);
+            grid[static_cast<za::SizeT>(j * (n + 1) + i)] =
+                {pos, {uv.x + (uv.z - uv.x) * fu, uv.y + (uv.w - uv.y) * fr}, color, 0.f};
         }
     }
     const za::SizeT end = lyingCount + static_cast<za::SizeT>(n * n * 6);
-    if(lyingVertices.size() < end)
+    if (lyingVertices.size() < end)
     {
         lyingVertices.resize(end);
     }
     gfx::Vertex* out = lyingVertices.data() + lyingCount;
-    for(int j = 0; j < n; j++)
+    for (int j = 0; j < n; j++)
     {
-        for(int i = 0; i < n; i++)
+        for (int i = 0; i < n; i++)
         {
             const gfx::Vertex& a = grid[static_cast<za::SizeT>(j * (n + 1) + i)];
             const gfx::Vertex& b = grid[static_cast<za::SizeT>(j * (n + 1) + i + 1)];
             const gfx::Vertex& c = grid[static_cast<za::SizeT>((j + 1) * (n + 1) + i)];
             const gfx::Vertex& d = grid[static_cast<za::SizeT>((j + 1) * (n + 1) + i + 1)];
-            out[0] = a;
-            out[1] = b;
-            out[2] = d;
-            out[3] = a;
-            out[4] = d;
-            out[5] = c;
+            out[0]               = a;
+            out[1]               = b;
+            out[2]               = d;
+            out[3]               = a;
+            out[4]               = d;
+            out[5]               = c;
             out += 6;
         }
     }
@@ -1194,16 +1316,17 @@ void lieOnLiquid(const Particle& p, const glm::vec3& r, const glm::vec3& u, cons
 // steam aside).
 [[nodiscard]] Lighting classify(const Particle& p)
 {
-    if(p.additive)
+    if (p.additive)
     {
         return Lighting::Emissive;
     }
-    switch(p.type)
+    switch (p.type)
     {
         case Explode:
         case Explode2:
         case Blob:
-        case Lightning: return Lighting::Emissive; // (fire's colour ramps, electricity)
+        case Lightning:
+            return Lighting::Emissive; // (fire's colour ramps, electricity)
         case Static:
         case TxExplode:
         case TxSmoke:
@@ -1212,19 +1335,21 @@ void lieOnLiquid(const Particle& p, const glm::vec3& r, const glm::vec3& u, cons
         case GunSmoke:
         case GunPickup:
         case Drip:
-        case Custom: break; // (by its look)
+        case Custom:
+            break; // (by its look)
     }
-    if(p.liquid == CONTENTS_LAVA && p.cell != CellSmoke)
+    if (p.liquid == CONTENTS_LAVA && p.cell != CellSmoke)
     {
         return Lighting::Emissive; // a lava splash's drops, rings and foam
     }
-    switch(p.cell)
+    switch (p.cell)
     {
         case CellExplosion: // fireballs (alpha blended in explosion(): still fire)
         case CellLightning:
         case CellSpark: // hot sparks and embers, glints (wood chips are set Lit: woodDust)
         case CellGlow:
-        case CellFire: return Lighting::Emissive;
+        case CellFire:
+            return Lighting::Emissive;
         case CellCircle: // blood, dust, chips, drips (the fire ramps are Explode and Blob above)
         case CellSmoke:  // smoke, dust, steam
         case CellBlood:
@@ -1234,8 +1359,10 @@ void lieOnLiquid(const Particle& p, const glm::vec3& r, const glm::vec3& u, cons
         case CellRing: // water: ripples, drops, spray, foam
         case CellDrop:
         case CellSpray:
-        case CellFoam: return Lighting::Lit;
-        case CellCount: break;
+        case CellFoam:
+            return Lighting::Lit;
+        case CellCount:
+            break;
     }
     return Lighting::Lit;
 }
@@ -1245,29 +1372,29 @@ void lieOnLiquid(const Particle& p, const glm::vec3& r, const glm::vec3& u, cons
 struct LightTrace
 {
     const qmodel_t* world{nullptr}; // (the map's: none from another)
-    int key[3]{};
-    lightcache_t cache{};
-    za::U8 rgb[3]{};
+    int             key[3]{};
+    lightcache_t    cache{};
+    za::U8          rgb[3]{};
 };
 constexpr za::SizeT lightTraceSlots = 4096; // (a power of two)
-constexpr int traceBudget = 512;            // traces a frame at most
-constexpr float retraceDistance = 8.f;      // units moved across since its last trace (the luxels are 16)
-constexpr float retraceRise = 16.f;         // units up or down (the trace finds the floor under it: the same light)
-constexpr float lightCellSize = 16.f;       // a kept trace's cell, across and up (a luxel)
-LightTrace lightTraces[lightTraceSlots];
+constexpr int       traceBudget     = 512;  // traces a frame at most
+constexpr float     retraceDistance = 8.f;  // units moved across since its last trace (the luxels are 16)
+constexpr float     retraceRise     = 16.f; // units up or down (the trace finds the floor under it: the same light)
+constexpr float     lightCellSize   = 16.f; // a kept trace's cell, across and up (a luxel)
+LightTrace          lightTraces[lightTraceSlots];
 
 // The grid's light of a cell, as a kept trace.
 struct GridLight
 {
     const qmodel_t* world{nullptr};
-    int key[3]{};
-    int frame{0}; // when it was read
-    bool styled{false};
-    za::U8 rgb[3]{};
+    int             key[3]{};
+    int             frame{0}; // when it was read
+    bool            styled{false};
+    za::U8          rgb[3]{};
 };
-constexpr int gridReadBudget = 128;  // reads a frame at most (a read costs some 40 times a kept trace's copy)
+constexpr int gridReadBudget  = 128; // reads a frame at most (a read costs some 40 times a kept trace's copy)
 constexpr int gridLightFrames = 36;  // a cell read again after this long: half a second for a moved slider to show
-GridLight gridLights[lightTraceSlots];
+GridLight     gridLights[lightTraceSlots];
 za::U8 gridLastRead[3]{128, 128, 128}; // the latest read: what a new particle takes over the budget (it's near: a burst's)
 
 // This frame's dynamic lights that may reach particles (indices into r_lightbuffer.lights), and each particle's light
@@ -1275,14 +1402,14 @@ za::U8 gridLastRead[3]{128, 128, 128}; // the latest read: what a new particle t
 struct FrameLight
 {
     glm::vec3 pos;
-    float radius;
+    float     radius;
     glm::vec3 color;
     glm::vec4 spot; // gpulight_t's (VR_SpotCone; w 0: a point light)
 };
-FrameLight frameLights[MAX_DLIGHTS];
-int frameLightCount = 0;
+FrameLight            frameLights[MAX_DLIGHTS];
+int                   frameLightCount = 0;
 za::Vector<glm::vec3> lightOf;
-za::SizeT lightCount = 0; // the particles lightOf is for (the pool may have grown since)
+za::SizeT             lightCount = 0; // the particles lightOf is for (the pool may have grown since)
 
 LightStats lightStats;
 jobs::Site lightSite{"particle light"}; // (its parallelFor: vr_jobs_sites)
@@ -1291,10 +1418,10 @@ jobs::Site lightSite{"particle light"}; // (its parallelFor: vr_jobs_sites)
 // splits, 0.3 ms off the main thread; explosions_storm (1400 lit, 13 lights, 800 reaches), particles_dense (5700,
 // 5, 100) and combat_48 (2400, 6, 200) stay on the caller (a split's start costs more than it saves there).
 constexpr za::SizeT splitLightWork = 65536;
-double lightMsSum = 0.0; // lightParticles' time over the frames since the last report
-int lightFrames = 0;
-long long lightTraceSum = 0; // ... and the traces it made
-long long lightLitSum = 0;   // ... and the particles it lit
+double              lightMsSum     = 0.0; // lightParticles' time over the frames since the last report
+int                 lightFrames    = 0;
+long long           lightTraceSum  = 0; // ... and the traces it made
+long long           lightLitSum    = 0; // ... and the particles it lit
 
 [[nodiscard]] za::U8 lightByte(float v)
 {
@@ -1304,9 +1431,9 @@ long long lightLitSum = 0;   // ... and the particles it lit
 // Whether a surface's light changes (a light style other than 0, Quake's steady one; 255 ends the list).
 [[nodiscard]] bool flickers(const msurface_t& surf)
 {
-    for(int k = 0; k < MAXLIGHTMAPS && surf.styles[k] != 255; k++)
+    for (int k = 0; k < MAXLIGHTMAPS && surf.styles[k] != 255; k++)
     {
-        if(surf.styles[k] != 0)
+        if (surf.styles[k] != 0)
         {
             return true;
         }
@@ -1317,26 +1444,27 @@ long long lightLitSum = 0;   // ... and the particles it lit
 // lightmapOf with the grid on (the block comment above).
 void gridLightOf(Particle& p, za::SizeT index, LightStats& st)
 {
-    const glm::vec3 d = glm::abs(p.org - geom::vec(p.lightCache.pos));
-    const bool kept = p.lightKnown && za::max(d.x, za::max(d.y, d.z)) < retraceDistance;
-    if(kept && !(p.lightStyled && ((index + static_cast<za::SizeT>(host_framecount)) & 3) == 0))
+    const glm::vec3 d    = glm::abs(p.org - geom::vec(p.lightCache.pos));
+    const bool      kept = p.lightKnown && za::max(d.x, za::max(d.y, d.z)) < retraceDistance;
+    if (kept && !(p.lightStyled && ((index + static_cast<za::SizeT>(host_framecount)) & 3) == 0))
     {
         return;
     }
-    const int key[3] = {static_cast<int>(za::floor(p.org.x / lightCellSize)), static_cast<int>(za::floor(p.org.y / lightCellSize)),
-        static_cast<int>(za::floor(p.org.z / lightCellSize))};
-    const za::U32 hash = (static_cast<za::U32>(key[0]) * 73856093u) ^ (static_cast<za::U32>(key[1]) * 19349663u) ^
-                         (static_cast<za::U32>(key[2]) * 83492791u);
-    GridLight& t = gridLights[hash & (lightTraceSlots - 1)];
-    const bool same = t.world == cl.worldmodel && t.key[0] == key[0] && t.key[1] == key[1] && t.key[2] == key[2];
-    if(same && !(t.styled && t.frame != host_framecount) && host_framecount - t.frame < gridLightFrames)
+    const int     key[3] = {static_cast<int>(za::floor(p.org.x / lightCellSize)),
+                            static_cast<int>(za::floor(p.org.y / lightCellSize)),
+                            static_cast<int>(za::floor(p.org.z / lightCellSize))};
+    const za::U32 hash   = (static_cast<za::U32>(key[0]) * 73856093u) ^ (static_cast<za::U32>(key[1]) * 19349663u) ^
+                           (static_cast<za::U32>(key[2]) * 83492791u);
+    GridLight&    t      = gridLights[hash & (lightTraceSlots - 1)];
+    const bool    same   = t.world == cl.worldmodel && t.key[0] == key[0] && t.key[1] == key[1] && t.key[2] == key[2];
+    if (same && !(t.styled && t.frame != host_framecount) && host_framecount - t.frame < gridLightFrames)
     {
         st.shared++;
     }
-    else if(st.traces >= gridReadBudget)
+    else if (st.traces >= gridReadBudget)
     {
         st.stale++; // its last light a frame longer
-        if(!p.lightKnown)
+        if (!p.lightKnown)
         {
             ZA_MEMCPY(p.lightmap, gridLastRead, sizeof(p.lightmap));
         }
@@ -1345,10 +1473,10 @@ void gridLightOf(Particle& p, za::SizeT index, LightStats& st)
     else
     {
         glm::vec3 level{0.f};
-        bool styled = false;
-        if(!ambient::gridLightAt(p.org, level, &styled))
+        bool      styled = false;
+        if (!ambient::gridLightAt(p.org, level, &styled))
         {
-            vec3_t at{p.org.x, p.org.y, p.org.z}; // (no probe in sight: the floor's, as a model's)
+            vec3_t       at{p.org.x, p.org.y, p.org.z}; // (no probe in sight: the floor's, as a model's)
             lightcache_t cache{};
             (void)R_LightPoint(at, 2.f, &cache);
             level = glm::vec3{lightcolor[0], lightcolor[1], lightcolor[2]};
@@ -1356,42 +1484,42 @@ void gridLightOf(Particle& p, za::SizeT index, LightStats& st)
         st.traces++;
         t.world = cl.worldmodel;
         ZA_MEMCPY(t.key, key, sizeof(t.key));
-        t.frame = host_framecount;
+        t.frame  = host_framecount;
         t.styled = styled;
-        for(int c = 0; c < 3; c++)
+        for (int c = 0; c < 3; c++)
         {
-            t.rgb[c] = lightByte(level[c]);
+            t.rgb[c]        = lightByte(level[c]);
             gridLastRead[c] = t.rgb[c];
         }
     }
     ZA_MEMCPY(p.lightmap, t.rgb, sizeof(p.lightmap));
-    p.lightStyled = t.styled;
+    p.lightStyled       = t.styled;
     p.lightCache.pos[0] = p.org.x;
     p.lightCache.pos[1] = p.org.y;
     p.lightCache.pos[2] = p.org.z;
-    p.lightKnown = true;
+    p.lightKnown        = true;
 }
 
 // The lightmap's light at the particle (p.lightmap: 0..255, 128 Quake's full).
 void lightmapOf(Particle& p, za::SizeT index, LightStats& st)
 {
-    if(!cl.worldmodel->lightdata)
+    if (!cl.worldmodel->lightdata)
     {
         p.lightmap[0] = p.lightmap[1] = p.lightmap[2] = 128; // a map with no light: drawn fullbright
-        p.lightKnown = true;
+        p.lightKnown                                  = true;
         return;
     }
     const glm::vec3 d = glm::abs(p.org - geom::vec(p.lightCache.pos));
-    if(p.lightKnown && za::max(d.x, d.y) < retraceDistance && d.z < retraceRise)
+    if (p.lightKnown && za::max(d.x, d.y) < retraceDistance && d.z < retraceRise)
     {
         // The light styles' flicker: the cached place's texels read again (no trace), a quarter of them each frame,
         // on a surface lit by a style that changes (not 0, Quake's steady light).
-        if(p.lightCache.surfidx > 0 && ((index + static_cast<za::SizeT>(host_framecount)) & 3) == 0 &&
+        if (p.lightCache.surfidx > 0 && ((index + static_cast<za::SizeT>(host_framecount)) & 3) == 0 &&
             flickers(cl.worldmodel->surfaces[p.lightCache.surfidx - 1]))
         {
             vec3_t at{p.lightCache.pos[0], p.lightCache.pos[1], p.lightCache.pos[2]};
             (void)R_LightPoint(at, 2.f, &p.lightCache);
-            for(int c = 0; c < 3; c++)
+            for (int c = 0; c < 3; c++)
             {
                 p.lightmap[c] = lightByte(lightcolor[c]);
             }
@@ -1399,19 +1527,20 @@ void lightmapOf(Particle& p, za::SizeT index, LightStats& st)
         }
         return;
     }
-    const int key[3] = {static_cast<int>(za::floor(p.org.x / lightCellSize)), static_cast<int>(za::floor(p.org.y / lightCellSize)),
-        static_cast<int>(za::floor(p.org.z / lightCellSize))};
-    const za::U32 hash = (static_cast<za::U32>(key[0]) * 73856093u) ^ (static_cast<za::U32>(key[1]) * 19349663u) ^
-                         (static_cast<za::U32>(key[2]) * 83492791u);
-    LightTrace& t = lightTraces[hash & (lightTraceSlots - 1)];
-    if(t.world == cl.worldmodel && t.key[0] == key[0] && t.key[1] == key[1] && t.key[2] == key[2])
+    const int     key[3] = {static_cast<int>(za::floor(p.org.x / lightCellSize)),
+                            static_cast<int>(za::floor(p.org.y / lightCellSize)),
+                            static_cast<int>(za::floor(p.org.z / lightCellSize))};
+    const za::U32 hash   = (static_cast<za::U32>(key[0]) * 73856093u) ^ (static_cast<za::U32>(key[1]) * 19349663u) ^
+                           (static_cast<za::U32>(key[2]) * 83492791u);
+    LightTrace&   t      = lightTraces[hash & (lightTraceSlots - 1)];
+    if (t.world == cl.worldmodel && t.key[0] == key[0] && t.key[1] == key[1] && t.key[2] == key[2])
     {
         p.lightCache = t.cache;
-        if(p.lightCache.surfidx > 0 && flickers(cl.worldmodel->surfaces[p.lightCache.surfidx - 1]))
+        if (p.lightCache.surfidx > 0 && flickers(cl.worldmodel->surfaces[p.lightCache.surfidx - 1]))
         {
             vec3_t at{p.lightCache.pos[0], p.lightCache.pos[1], p.lightCache.pos[2]};
             (void)R_LightPoint(at, 2.f, &p.lightCache); // (its texels now: no trace)
-            for(int c = 0; c < 3; c++)
+            for (int c = 0; c < 3; c++)
             {
                 p.lightmap[c] = lightByte(lightcolor[c]);
             }
@@ -1424,15 +1553,15 @@ void lightmapOf(Particle& p, za::SizeT index, LightStats& st)
         st.shared++;
         return;
     }
-    if(st.traces >= traceBudget)
+    if (st.traces >= traceBudget)
     {
         st.stale++; // its last light a frame longer (a new one where no cell was traced: Quake's full light until then)
         return;
     }
     vec3_t at{p.org.x, p.org.y, p.org.z};
-    p.lightCache.surfidx = 0; // (a trace from here, whatever was cached)
+    p.lightCache.surfidx = 0;                   // (a trace from here, whatever was cached)
     (void)R_LightPoint(at, 2.f, &p.lightCache); // (from 2 units up: one lying on the floor finds the floor)
-    for(int c = 0; c < 3; c++)
+    for (int c = 0; c < 3; c++)
     {
         p.lightmap[c] = lightByte(lightcolor[c]);
     }
@@ -1456,14 +1585,14 @@ void lightmapOf(Particle& p, za::SizeT index, LightStats& st)
 [[nodiscard]] glm::vec3 retroLevels(const glm::vec3& l)
 {
     const float steps = za::clamp(vr_retrolight_model_steps.value, 0.f, 256.f);
-    const float m = za::max(l.x, l.y, l.z) * 0.5f;
-    if(steps <= 0.f || m <= 1e-5f)
+    const float m     = za::max(l.x, l.y, l.z) * 0.5f;
+    if (steps <= 0.f || m <= 1e-5f)
     {
         return l;
     }
     // Even in brightness: the levels in the square root of the light (m^0.5, then back by squaring); else in the light
     // itself. (A square root and a product: two powf calls a particle were a quarter millisecond a frame in a fight.)
-    if(vr_retrolight_spacing.value != 0.f)
+    if (vr_retrolight_spacing.value != 0.f)
     {
         const float q = za::max(za::floor(za::sqrt(m) * steps + 0.5f), 0.f) / steps;
         return l * (q * q / m);
@@ -1475,34 +1604,34 @@ void lightmapOf(Particle& p, za::SizeT index, LightStats& st)
 // What litLight needs of the frame.
 struct LitFrame
 {
-    const float* curve; // lighting::lightCurve of each lightmap value
+    const float*      curve; // lighting::lightCurve of each lightmap value
     const FrameLight* lights;
-    int lightCount;
-    bool darkplaces, retro;
+    int               lightCount;
+    bool              darkplaces, retro;
 };
 
 // A lit particle's light: its lightmap's (after the contrast, as the world's) and the dynamic lights added after it.
 [[nodiscard]] glm::vec3 litLight(const Particle& p, const LitFrame& lf, za::SizeT& reached)
 {
     glm::vec3 c{lf.curve[p.lightmap[0]], lf.curve[p.lightmap[1]], lf.curve[p.lightmap[2]]};
-    for(int k = 0; k < lf.lightCount; k++)
+    for (int k = 0; k < lf.lightCount; k++)
     {
-        const FrameLight& l = lf.lights[k];
-        const glm::vec3 to = p.org - l.pos;
-        const float d2 = glm::dot(to, to);
-        if(d2 >= l.radius * l.radius)
+        const FrameLight& l  = lf.lights[k];
+        const glm::vec3   to = p.org - l.pos;
+        const float       d2 = glm::dot(to, to);
+        if (d2 >= l.radius * l.radius)
         {
             continue;
         }
         reached++;
         const float dist = za::sqrt(d2);
         float add = lf.darkplaces ? darkplacesAtten(dist, l.radius) * 128.f : l.radius - dist; // (128: Quake's full)
-        if(l.spot.w != 0.f && dist > 1e-3f) // VR_SpotCone's
+        if (l.spot.w != 0.f && dist > 1e-3f)                                                   // VR_SpotCone's
         {
             const float t = za::clamp(l.spot.w - glm::dot(glm::vec3{l.spot}, to) / dist, 0.f, 1.f);
             add *= 1.f - t * t * (3.f - 2.f * t);
         }
-        if(add > 0.f)
+        if (add > 0.f)
         {
             c += add * l.color;
         }
@@ -1515,63 +1644,66 @@ struct LitFrame
 void lightParticles()
 {
     const za::I64 start = za::Clock::nowNanoseconds();
-    LightStats st;
-    if(lightOf.size() < pool.size())
+    LightStats    st;
+    if (lightOf.size() < pool.size())
     {
         lightOf.resize(pool.size());
     }
-    const bool on = lightOn() && cl.worldmodel;
+    const bool on   = lightOn() && cl.worldmodel;
     frameLightCount = 0;
-    if(on)
+    if (on)
     {
-        for(int i = 0; i < r_framedata.numlights && i < MAX_DLIGHTS; i++)
+        for (int i = 0; i < r_framedata.numlights && i < MAX_DLIGHTS; i++)
         {
             const gpulight_t& l = r_lightbuffer.lights[i];
-            if(l.shadow[3] != 0.f || l.gatelo[3] != 0.f || l.radius <= 0.f)
+            if (l.shadow[3] != 0.f || l.gatelo[3] != 0.f || l.radius <= 0.f)
             {
                 continue; // a map light's shadow entry, a light through a portal, none
             }
             const glm::vec3 axis{l.spot[0], l.spot[1], l.spot[2]};
-            frameLights[frameLightCount++] = {{l.pos[0], l.pos[1], l.pos[2]}, l.radius, {l.color[0], l.color[1], l.color[2]},
-                glm::dot(axis, axis) > 0.f ? glm::vec4{axis, l.spot[3]} : glm::vec4{0.f}};
+            frameLights[frameLightCount++] = {{l.pos[0], l.pos[1], l.pos[2]},
+                                              l.radius,
+                                              {l.color[0], l.color[1], l.color[2]},
+                                              glm::dot(axis, axis) > 0.f ? glm::vec4{axis, l.spot[3]} : glm::vec4{0.f}};
         }
     }
-    st.lights = frameLightCount;
+    st.lights             = frameLightCount;
     const bool darkplaces = vr_dlight_falloff.value != 0.f;
     // lighting::lightCurve on every lightmap value once (a power each: not three for every particle).
     float curve[256];
-    for(int v = 0; v < 256; v++)
+    for (int v = 0; v < 256; v++)
     {
         float k[3] = {static_cast<float>(v), 0.f, 0.f};
         lighting::lightCurve(k);
         curve[v] = k[0];
     }
-    const bool retro = retrolight::on() && vr_retrolight_models.value != 0.f;
+    const bool     retro = retrolight::on() && vr_retrolight_models.value != 0.f;
     const LitFrame lf{curve, frameLights, frameLightCount, darkplaces, retro};
     // The lightmap's light in order on this thread: the traces share a budget and a cache, and R_LightPoint its globals
     // (and the model's data: never read on the pool's threads). With many particles and lights, the dynamic lights
     // after it on the game's threads (each writing only its own lightOf: the same results however it is split);
     // else in the same pass (splitLightWork).
-    const za::SizeT work = static_cast<za::SizeT>(lightStats.lit) * static_cast<za::SizeT>(frameLightCount) + 4 * lightStats.reached;
-    const bool split = jobs::workers() > 0 && work >= splitLightWork;
-    const bool gridLit = ambient::gridOn();
+    const za::SizeT work    = static_cast<za::SizeT>(lightStats.lit) * static_cast<za::SizeT>(frameLightCount) +
+                              4 * lightStats.reached;
+    const bool      split   = jobs::workers() > 0 && work >= splitLightWork;
+    const bool      gridLit = ambient::gridOn();
     {
         // (profiling builds: on this thread, every particle's lightmap light; the dynamic lights too unless split)
         QVR_TRACY_SCOPE(zoneLightmap, "particle light: lightmap pass");
-        for(za::SizeT i = 0; i < pool.size(); i++)
+        for (za::SizeT i = 0; i < pool.size(); i++)
         {
             Particle& p = pool[i];
-            if(p.lighting == Lighting::Auto)
+            if (p.lighting == Lighting::Auto)
             {
                 p.lighting = classify(p);
             }
-            if(!on || p.lighting == Lighting::Emissive)
+            if (!on || p.lighting == Lighting::Emissive)
             {
                 st.emissive += p.lighting == Lighting::Emissive ? 1 : 0;
                 lightOf[i] = glm::vec3{1.f};
                 continue;
             }
-            if(gridLit)
+            if (gridLit)
             {
                 gridLightOf(p, i, st);
             }
@@ -1579,22 +1711,26 @@ void lightParticles()
             {
                 lightmapOf(p, i, st);
             }
-            if(!split)
+            if (!split)
             {
                 lightOf[i] = litLight(p, lf, st.reached);
             }
             st.lit++;
         }
     }
-    if(split)
+    if (split)
     {
         za::Atomic<za::SizeT> reached{0};
-        jobs::parallelFor(lightSite, pool.size(), 1024, [&](za::SizeT begin, za::SizeT end) {
+        jobs::parallelFor(lightSite,
+                          pool.size(),
+                          1024,
+                          [&](za::SizeT begin, za::SizeT end)
+        {
             za::SizeT n = 0;
-            for(za::SizeT i = begin; i < end; i++)
+            for (za::SizeT i = begin; i < end; i++)
             {
                 const Particle& p = pool[i];
-                if(on && p.lighting != Lighting::Emissive)
+                if (on && p.lighting != Lighting::Emissive)
                 {
                     lightOf[i] = litLight(p, lf, n);
                 }
@@ -1604,7 +1740,7 @@ void lightParticles()
         st.reached = reached.loadRelaxed(); // (after the call: every chunk ran)
     }
     lightCount = pool.size();
-    st.ms = static_cast<double>(za::Clock::nowNanoseconds() - start) * 1e-6;
+    st.ms      = static_cast<double>(za::Clock::nowNanoseconds() - start) * 1e-6;
     lightMsSum += st.ms;
     lightFrames++;
     lightTraceSum += st.traces;
@@ -1616,14 +1752,15 @@ void lightParticles()
 // vr_debug_particle_waste's counts since the last report, drained from the GPU's 32-bit counters once a frame (a near
 // burst at 2784 pixels an eye overflows them in a few frames).
 za::U64 wasteTotals[gfx::particleWasteSlots * 3]{};
-bool wasteCounted = false;
+bool    wasteCounted = false;
 
 void drainWaste()
 {
     za::U32 counts[gfx::particleWasteSlots * 3]{};
-    if(gfx::readParticleWaste({counts, gfx::particleWasteSlots * 3}))
+    if (gfx::readParticleWaste({counts, gfx::particleWasteSlots * 3}))
     {
-        for(int i = 0; i < gfx::particleWasteSlots * 3; i++) wasteTotals[i] += counts[i];
+        for (int i = 0; i < gfx::particleWasteSlots * 3; i++)
+            wasteTotals[i] += counts[i];
         wasteCounted = true;
     }
 }
@@ -1635,111 +1772,116 @@ void drainWaste()
 // 64 units more than its quad). Each eye skips the draw (and the scene's distances) when the box round all of them is
 // out of its view.
 za::Vector<gfx::ParticleInstance> instances;
-za::SizeT instanceCount = 0;   // this frame's (instances only grows: no record constructed again each frame)
-za::Vector<za::U32> lying; // this frame's lying ones (indices into the pool)
-gfx::ParticleBatch batch;         // this frame's upload
-glm::vec3 boundsMin{0.f}, boundsMax{0.f}; // round all of this frame's quads (as far as each can reach)
-int builtFrame = -1;             // host_framecount of the last build
+za::SizeT           instanceCount = 0; // this frame's (instances only grows: no record constructed again each frame)
+za::Vector<za::U32> lying;             // this frame's lying ones (indices into the pool)
+gfx::ParticleBatch  batch;             // this frame's upload
+glm::vec3           boundsMin{0.f}, boundsMax{0.f}; // round all of this frame's quads (as far as each can reach)
+int                 builtFrame = -1;                // host_framecount of the last build
 
 // A chunk's share of fillInstances (its own slot): its bounds, its lying ones, and whether any is trimmed.
 struct InstanceChunk
 {
     glm::vec3 lo, hi;
     za::SizeT lying;
-    bool trim;
+    bool      trim;
 };
-za::Vector<InstanceChunk> instanceChunks; // (only grows)
-bool instancesTrim = false; // this frame's: a trimmed cell among them
+za::Vector<InstanceChunk> instanceChunks;        // (only grows)
+bool                      instancesTrim = false; // this frame's: a trimmed cell among them
 
 // The frame's instance records (instances, instanceCount, lying, the bounds), each particle's in its own slot (its index
 // in the pool) on the game's threads; then, if a splash's lying ones are among them, closed up in order on this thread.
 void fillInstances()
 {
     lying.clear();
-    if(instances.size() < pool.size())
+    if (instances.size() < pool.size())
     {
         instances.resize(pool.size());
     }
-    const za::SizeT chunk = chunkNow();
+    const za::SizeT chunk  = chunkNow();
     const za::SizeT chunks = (pool.size() + chunk - 1) / chunk;
-    const bool split = splitNow(pool.size());
-    const za::SizeT step = split ? chunk : za::max(pool.size(), za::SizeT{1}); // (one chunk on this thread: one slot)
-    if(instanceChunks.size() < chunks + 1)
+    const bool      split  = splitNow(pool.size());
+    const za::SizeT step   = split ? chunk : za::max(pool.size(), za::SizeT{1}); // (one chunk on this thread: one slot)
+    if (instanceChunks.size() < chunks + 1)
     {
         instanceChunks.resize(chunks + 1);
     }
-    jobs::parallelFor(instanceSite, pool.size(), step, [&](za::SizeT begin, za::SizeT end) {
+    jobs::parallelFor(instanceSite,
+                      pool.size(),
+                      step,
+                      [&](za::SizeT begin, za::SizeT end)
+    {
         glm::vec3 lo{ZA_FLOAT_MAX}, hi{-ZA_FLOAT_MAX};
         za::SizeT lyingHere = 0;
-        bool trim = false;
-        for(za::SizeT i = begin; i < end; i++)
+        bool      trim      = false;
+        for (za::SizeT i = begin; i < end; i++)
         {
             Particle& p = pool[i];
-            if(p.flat && p.liquid)
+            if (p.flat && p.liquid)
             {
                 lyingHere++; // a splash's rings and foam (per view: buildLying)
                 continue;
             }
             const float reach = 1.5f * p.scale + (p.streak > 0.f ? 8.f : 0.f);
-            lo = glm::min(lo, p.org - reach);
-            hi = glm::max(hi, p.org + reach);
+            lo                = glm::min(lo, p.org - reach);
+            hi                = glm::max(hi, p.org + reach);
             // The quad's right and up, turned by the particle's angle about the view direction.
-            if(p.angle != p.csAngle)
+            if (p.angle != p.csAngle)
             {
-                p.cs = {za::cos(p.angle), za::sin(p.angle)};
+                p.cs      = {za::cos(p.angle), za::sin(p.angle)};
                 p.csAngle = p.angle;
             }
             // Premultiplied: a glow's alpha 0 adds it.
-            const float a = za::min(p.color.a, 1.f);
-            const Softness sn = softness(p.cell, 0.75f * p.scale);
-            gfx::ParticleInstance& q = instances[i];
-            q.org = p.org;
-            q.half = 0.75f * p.scale;
-            q.color = {glm::vec3{p.color} * lightOf[i] * a, p.additive ? 0.f : a}; // (lit: lightParticles)
-            q.vel = p.vel;
+            const float            a  = za::min(p.color.a, 1.f);
+            const Softness         sn = softness(p.cell, 0.75f * p.scale);
+            gfx::ParticleInstance& q  = instances[i];
+            q.org                     = p.org;
+            q.half                    = 0.75f * p.scale;
+            q.color  = {glm::vec3{p.color} * lightOf[i] * a, p.additive ? 0.f : a}; // (lit: lightParticles)
+            q.vel    = p.vel;
             q.streak = p.streak;
-            q.cos = p.cs.x;
-            q.sin = p.cs.y;
-            q.soft = sn.fade;
-            q.pull = sn.pull;
-            q.uv = cellUv[p.cell];
-            q.flat = p.flat ? 1.f : 0.f;
-            q.cell = cellTrim[p.cell] ? static_cast<float>(p.cell) : -1.f;
-            q.kind = static_cast<float>(p.cell);
-            q.pad = 0.f; // (flags.w: the shader skips retro textures; none does since the shore's spray, round 23)
+            q.cos    = p.cs.x;
+            q.sin    = p.cs.y;
+            q.soft   = sn.fade;
+            q.pull   = sn.pull;
+            q.uv     = cellUv[p.cell];
+            q.flat   = p.flat ? 1.f : 0.f;
+            q.cell   = cellTrim[p.cell] ? static_cast<float>(p.cell) : -1.f;
+            q.kind   = static_cast<float>(p.cell);
+            q.pad    = 0.f; // (flags.w: the shader skips retro textures; none does since the shore's spray, round 23)
             trim |= cellTrim[p.cell];
         }
         instanceChunks[begin / step] = {lo, hi, lyingHere, trim};
-    }, split);
+    },
+                      split);
 
     glm::vec3 lo{ZA_FLOAT_MAX}, hi{-ZA_FLOAT_MAX};
-    za::SizeT lyingAll = 0;
-    instancesTrim = false;
+    za::SizeT lyingAll   = 0;
+    instancesTrim        = false;
     const za::SizeT used = (pool.size() + step - 1) / step;
-    for(za::SizeT c = 0; c < used; c++)
+    for (za::SizeT c = 0; c < used; c++)
     {
         const InstanceChunk& k = instanceChunks[c];
-        lo = glm::min(lo, k.lo);
-        hi = glm::max(hi, k.hi);
+        lo                     = glm::min(lo, k.lo);
+        hi                     = glm::max(hi, k.hi);
         lyingAll += k.lying;
         instancesTrim |= k.trim;
     }
-    boundsMin = lo;
-    boundsMax = hi;
+    boundsMin     = lo;
+    boundsMax     = hi;
     instanceCount = pool.size();
-    if(lyingAll)
+    if (lyingAll)
     {
         // Closed up past the lying ones (in order), which go to their own list.
         za::SizeT out = 0;
-        for(za::SizeT i = 0; i < pool.size(); i++)
+        for (za::SizeT i = 0; i < pool.size(); i++)
         {
             const Particle& p = pool[i];
-            if(p.flat && p.liquid)
+            if (p.flat && p.liquid)
             {
                 lying.pushBack(static_cast<za::U32>(i));
                 continue;
             }
-            if(out != i)
+            if (out != i)
             {
                 instances[out] = instances[i];
             }
@@ -1759,7 +1901,7 @@ void buildInstances()
 void buildLying()
 {
     lyingCount = 0;
-    if(lying.empty())
+    if (lying.empty())
     {
         return;
     }
@@ -1767,30 +1909,30 @@ void buildLying()
     gfx::sceneCamera(eye, right, up);
     // Near the eye as the others (the particle vertex shader): faded from vr_particle_near_fade to _near_cull, none nearer.
     const auto [cull, fadeFrom] = nearLimits();
-    for(const za::U32 i : lying)
+    for (const za::U32 i : lying)
     {
-        Particle& p = pool[i];
+        Particle&   p           = pool[i];
         const float eyeDistance = glm::distance(p.org, eye);
-        if(eyeDistance < cull)
+        if (eyeDistance < cull)
         {
             continue;
         }
         float nearFade = 1.f;
-        if(eyeDistance < fadeFrom)
+        if (eyeDistance < fadeFrom)
         {
             const float f = za::clamp((eyeDistance - cull) / za::max(fadeFrom - cull, 1e-3f), 0.f, 1.f);
-            nearFade = f * f * (3.f - 2.f * f);
+            nearFade      = f * f * (3.f - 2.f * f);
         }
         const float reach = 1.5f * p.scale + 64.f;
-        vec3_t mins = {p.org.x - reach, p.org.y - reach, p.org.z - reach};
-        vec3_t maxs = {p.org.x + reach, p.org.y + reach, p.org.z + reach};
-        if(R_CullBox(mins, maxs))
+        vec3_t      mins  = {p.org.x - reach, p.org.y - reach, p.org.z - reach};
+        vec3_t      maxs  = {p.org.x + reach, p.org.y + reach, p.org.z + reach};
+        if (R_CullBox(mins, maxs))
         {
             continue;
         }
-        if(p.angle != p.csAngle)
+        if (p.angle != p.csAngle)
         {
-            p.cs = {za::cos(p.angle), za::sin(p.angle)};
+            p.cs      = {za::cos(p.angle), za::sin(p.angle)};
             p.csAngle = p.angle;
         }
         const float c = p.cs.x;
@@ -1798,21 +1940,21 @@ void buildLying()
         // Lying on the horizontal plane.
         const glm::vec3 pr{1.f, 0.f, 0.f};
         const glm::vec3 pu{0.f, 1.f, 0.f};
-        glm::vec3 r = (pr * c + pu * s) * (0.75f * p.scale);
-        glm::vec3 u = (pu * c - pr * s) * (0.75f * p.scale);
-        if(p.streak > 0.f)
+        glm::vec3       r = (pr * c + pu * s) * (0.75f * p.scale);
+        glm::vec3       u = (pu * c - pr * s) * (0.75f * p.scale);
+        if (p.streak > 0.f)
         {
-            const glm::vec3 ray = glm::normalize(p.org - eye);
+            const glm::vec3 ray    = glm::normalize(p.org - eye);
             const glm::vec3 across = p.vel - ray * glm::dot(p.vel, ray);
-            const float speed = glm::length(across);
-            if(speed > 1.f)
+            const float     speed  = glm::length(across);
+            if (speed > 1.f)
             {
                 const glm::vec3 along = across / speed;
-                r = glm::cross(along, ray) * (0.75f * p.scale);
-                u = along * (0.75f * p.scale + za::min(p.streak * speed, 8.f));
+                r                     = glm::cross(along, ray) * (0.75f * p.scale);
+                u                     = along * (0.75f * p.scale + za::min(p.streak * speed, 8.f));
             }
         }
-        const float a = za::min(p.color.a, 1.f);
+        const float     a     = za::min(p.color.a, 1.f);
         const glm::vec4 color = glm::vec4{glm::vec3{p.color} * lightOf[i] * a, p.additive ? 0.f : a} * nearFade;
         lieOnLiquid(p, r, u, cellUv[p.cell], color, eye);
     }
@@ -1826,19 +1968,19 @@ void buildLying()
 // PASS` or `FAIL`. `vr_particle_jobs_test <count>`: a steady pool of that many (the bench: each way's time a step).
 void jobsTest_f()
 {
-    if(cls.state != ca_connected || !cl.worldmodel)
+    if (cls.state != ca_connected || !cl.worldmodel)
     {
         Con_Printf("vr_particle_jobs_test: FAIL (not in a map)\n");
         return;
     }
-    const za::Vector<Particle> saved = pool;
-    const za::FastNonCryptoRng savedRng = rng;
-    const double savedTime = cl.time;
-    vec3_t fwd, right, up;
+    const za::Vector<Particle> saved     = pool;
+    const za::FastNonCryptoRng savedRng  = rng;
+    const double               savedTime = cl.time;
+    vec3_t                     fwd, right, up;
     AngleVectors(r_refdef.viewangles, fwd, right, up);
     const glm::vec3 eye = geom::vec(r_refdef.vieworg), f{fwd[0], fwd[1], fwd[2]}, r{right[0], right[1], right[2]};
-    rng = za::FastNonCryptoRng{za::U32{0x5eedu}};
-    for(int k = 0; k <= static_cast<int>(Preset::BloodTrail); k++)
+    rng                 = za::FastNonCryptoRng{za::U32{0x5eedu}};
+    for (int k = 0; k <= static_cast<int>(Preset::BloodTrail); k++)
     {
         const glm::vec3 at = eye + f * 160.f + r * (static_cast<float>(k) - 6.5f) * 24.f;
         (void)spawn(at, glm::normalize(f + glm::vec3{0.f, 0.f, 0.5f}), static_cast<Preset>(k), 400);
@@ -1848,21 +1990,21 @@ void jobsTest_f()
     // into a liquid): the passes' time at that size on one thread and split (the time is the bench's; the hash the
     // test's).
     const int steady = Cmd_Argc() > 1 ? CLAMP(0, Q_atoi(Cmd_Argv(1)), static_cast<int>(maxParticles) - 64) : 0;
-    if(steady > 0 && !pool.empty())
+    if (steady > 0 && !pool.empty())
     {
         const za::Vector<Particle> burst = pool;
         pool.clear();
-        for(int i = 0; i < steady; i++)
+        for (int i = 0; i < steady; i++)
         {
             Particle p = burst[static_cast<za::SizeT>(i) % burst.size()];
             p.org += glm::vec3{0.f, 0.f, static_cast<float>(i / static_cast<int>(burst.size()))};
-            p.die = savedTime + 1000.0;
-            p.floor = -1e9f;
+            p.die    = savedTime + 1000.0;
+            p.floor  = -1e9f;
             p.liquid = 0;
-            p.plink = false;
-            p.flat = false;
-            if(p.type != Custom && p.type != Static && p.type != Blob && p.type != Rock && p.type != TxSmoke &&
-               p.type != TxBigSmoke && p.type != Drip)
+            p.plink  = false;
+            p.flat   = false;
+            if (p.type != Custom && p.type != Static && p.type != Blob && p.type != Rock && p.type != TxSmoke &&
+                p.type != TxBigSmoke && p.type != Drip)
             {
                 p.type = Custom;
                 p.fade = 0.f;
@@ -1873,35 +2015,36 @@ void jobsTest_f()
             pool.pushBack(p);
         }
     }
-    const za::Vector<Particle> start = pool;
+    const za::Vector<Particle> start    = pool;
     const za::FastNonCryptoRng startRng = rng;
-    constexpr Split modes[] = {Split::Never, Split::Always, Split::AlwaysSmall};
-    constexpr const char* names[] = {"this thread alone", "split, chunks of 2048", "split, chunks of 64"};
-    za::U64 hashes[3]{};
-    za::SizeT most = 0, last = 0, lyingSeen = 0;
-    double ms[3]{};
-    for(int m = 0; m < 3; m++)
+    constexpr Split            modes[]  = {Split::Never, Split::Always, Split::AlwaysSmall};
+    constexpr const char*      names[]  = {"this thread alone", "split, chunks of 2048", "split, chunks of 64"};
+    za::U64                    hashes[3]{};
+    za::SizeT                  most = 0, last = 0, lyingSeen = 0;
+    double                     ms[3]{};
+    for (int m = 0; m < 3; m++)
     {
-        pool = start;
-        rng = startRng;
-        cl.time = savedTime;
-        splitMode = modes[m];
-        za::U64 h = 1469598103934665603ull;
-        const auto mix = [&h](const void* p, za::SizeT n) {
-            for(za::SizeT k = 0; k < n; k++)
+        pool           = start;
+        rng            = startRng;
+        cl.time        = savedTime;
+        splitMode      = modes[m];
+        za::U64    h   = 1469598103934665603ull;
+        const auto mix = [&h](const void* p, za::SizeT n)
+        {
+            for (za::SizeT k = 0; k < n; k++)
             {
                 h = (h ^ static_cast<const unsigned char*>(p)[k]) * 1099511628211ull;
             }
         };
         za::I64 nanoseconds = 0; // (the passes alone: not the hashing)
-        for(int s = 0; s < 240; s++)
+        for (int s = 0; s < 240; s++)
         {
             cl.time = savedTime + (s + 1) / 72.0;
-            if(lightOf.size() < pool.size() + 64)
+            if (lightOf.size() < pool.size() + 64)
             {
                 lightOf.resize(pool.size() + 64); // (the rings simulate adds)
             }
-            for(glm::vec3& l : lightOf)
+            for (glm::vec3& l : lightOf)
             {
                 l = glm::vec3{1.f};
             }
@@ -1909,10 +2052,25 @@ void jobsTest_f()
             simulate(1.f / 72.f);
             fillInstances();
             nanoseconds += za::Clock::nowNanoseconds() - t0;
-            for(const Particle& p : pool)
+            for (const Particle& p : pool)
             {
-                const float v[] = {p.org.x, p.org.y, p.org.z, p.vel.x, p.vel.y, p.vel.z, p.color.r, p.color.g, p.color.b,
-                    p.color.a, p.angle, p.scale, p.ramp, p.rise, p.cs.x, p.cs.y};
+                const float v[] =
+                    {p.org.x,
+                     p.org.y,
+                     p.org.z,
+                     p.vel.x,
+                     p.vel.y,
+                     p.vel.z,
+                     p.color.r,
+                     p.color.g,
+                     p.color.b,
+                     p.color.a,
+                     p.angle,
+                     p.scale,
+                     p.ramp,
+                     p.rise,
+                     p.cs.x,
+                     p.cs.y};
                 mix(v, sizeof(v));
                 mix(&p.die, sizeof(p.die));
             }
@@ -1923,25 +2081,31 @@ void jobsTest_f()
             most = za::max(most, pool.size());
             lyingSeen += lying.size();
         }
-        ms[m] = static_cast<double>(nanoseconds) * 1e-6 / 240.0;
-        last = pool.size();
+        ms[m]     = static_cast<double>(nanoseconds) * 1e-6 / 240.0;
+        last      = pool.size();
         hashes[m] = h;
     }
     splitMode = Split::Auto;
-    pool = saved;
-    rng = savedRng;
-    cl.time = savedTime;
+    pool      = saved;
+    rng       = savedRng;
+    cl.time   = savedTime;
     lying.clear();
     instanceCount = 0;
-    for(int m = 0; m < 3; m++)
+    for (int m = 0; m < 3; m++)
     {
-        Con_Printf("vr_particle_jobs_test: %-22s hash %016llx (%.3f ms a step)\n", names[m], static_cast<unsigned long long>(hashes[m]),
-            ms[m]);
+        Con_Printf("vr_particle_jobs_test: %-22s hash %016llx (%.3f ms a step)\n",
+                   names[m],
+                   static_cast<unsigned long long>(hashes[m]),
+                   ms[m]);
     }
     const bool same = hashes[0] == hashes[1] && hashes[0] == hashes[2];
     Con_Printf("vr_particle_jobs_test: 240 steps, up to %d particles (%d at the end, %d lying seen), %d workers%s: %s\n",
-        static_cast<int>(most), static_cast<int>(last), static_cast<int>(lyingSeen), jobs::workers(),
-        jobs::parallel() ? "" : " (vr_jobs_parallel 0: nothing split)", same ? "PASS" : "FAIL");
+               static_cast<int>(most),
+               static_cast<int>(last),
+               static_cast<int>(lyingSeen),
+               jobs::workers(),
+               jobs::parallel() ? "" : " (vr_jobs_parallel 0: nothing split)",
+               same ? "PASS" : "FAIL");
 }
 
 } // namespace qvr::particles
@@ -1975,11 +2139,10 @@ struct DrawnLimits
     return {cull * cull, za::clamp(vr_particle_max_screen.value, 0.f, 4.f) * 0.5f * viewHeight};
 }
 // A particle's half size on the screen as drawn, `w` from the eye along the view.
-[[nodiscard]] float drawnHalf(const gfx::ParticleInstance& q, const glm::vec3& eye, float w, float pixelScale,
-    const DrawnLimits& lim)
+[[nodiscard]] float drawnHalf(const gfx::ParticleInstance& q, const glm::vec3& eye, float w, float pixelScale, const DrawnLimits& lim)
 {
     const glm::vec3 d = q.org - eye;
-    if(glm::dot(d, d) < lim.cull2)
+    if (glm::dot(d, d) < lim.cull2)
     {
         return 0.f;
     }
@@ -1994,23 +2157,23 @@ struct DrawnLimits
     glm::vec3 eye, right, up;
     gfx::sceneCamera(eye, right, up);
     const glm::vec3 forward = glm::cross(up, right);
-    const float screen = static_cast<float>(viewport[2]) * static_cast<float>(viewport[3]);
-    if(screen <= 0.f)
+    const float     screen  = static_cast<float>(viewport[2]) * static_cast<float>(viewport[3]);
+    if (screen <= 0.f)
     {
         return 0.f;
     }
-    float area = 0.f;
-    const DrawnLimits lim = drawnLimits(static_cast<float>(viewport[3]));
-    for(za::SizeT i = 0; i < instanceCount; i++)
+    float             area = 0.f;
+    const DrawnLimits lim  = drawnLimits(static_cast<float>(viewport[3]));
+    for (za::SizeT i = 0; i < instanceCount; i++)
     {
         const gfx::ParticleInstance& q = instances[i];
-        const float w = glm::dot(q.org - eye, forward);
-        if(w <= 1.f)
+        const float                  w = glm::dot(q.org - eye, forward);
+        if (w <= 1.f)
         {
             continue;
         }
         const float half = drawnHalf(q, eye, w, split.pixelScale, lim);
-        if(half > 0.f && half >= split.largePixels)
+        if (half > 0.f && half >= split.largePixels)
         {
             area += za::min(4.f * half * half, screen);
         }
@@ -2021,16 +2184,16 @@ struct DrawnLimits
 // Whether this frame's particles are drawn at half size (vr_particle_halfres): decided in its first view, for every
 // view (the eyes alike), when they would cover enough of it to pay for blending them in (and clearing their
 // target): from a view and a half of them, until under one.
-bool halfRes = false;
-int halfResFrame = -1;
+bool halfRes      = false;
+int  halfResFrame = -1;
 
 [[nodiscard]] bool halfResThisFrame(const gfx::ParticleSplit& split, const int viewport[4])
 {
-    if(halfResFrame != host_framecount)
+    if (halfResFrame != host_framecount)
     {
-        halfResFrame = host_framecount;
+        halfResFrame      = host_framecount;
         const float cover = vr_particle_halfres_force.value != 0.f ? 2.f : largeCover(split, viewport);
-        halfRes = cover >= (halfRes ? 1.f : 1.5f);
+        halfRes           = cover >= (halfRes ? 1.f : 1.5f);
     }
     return halfRes;
 }
@@ -2040,28 +2203,28 @@ int halfResFrame = -1;
 [[nodiscard]] float screenCover(float pixelScale, const int viewport[4])
 {
     const float width = static_cast<float>(viewport[2]), height = static_cast<float>(viewport[3]);
-    if(width <= 0.f || height <= 0.f)
+    if (width <= 0.f || height <= 0.f)
     {
         return 0.f;
     }
     const glm::mat4 mvp = gfx::sceneViewProjection();
-    glm::vec3 eye, right, up;
+    glm::vec3       eye, right, up;
     gfx::sceneCamera(eye, right, up);
-    const DrawnLimits lim = drawnLimits(height);
-    float area = 0.f;
-    for(za::SizeT i = 0; i < instanceCount; i++)
+    const DrawnLimits lim  = drawnLimits(height);
+    float             area = 0.f;
+    for (za::SizeT i = 0; i < instanceCount; i++)
     {
-        const gfx::ParticleInstance& q = instances[i];
-        const glm::vec4 clip = mvp * glm::vec4{q.org, 1.f};
-        if(clip.w <= 1.f)
+        const gfx::ParticleInstance& q    = instances[i];
+        const glm::vec4              clip = mvp * glm::vec4{q.org, 1.f};
+        if (clip.w <= 1.f)
         {
             continue;
         }
         const float half = drawnHalf(q, eye, clip.w, pixelScale, lim);
         const float x = (clip.x / clip.w * 0.5f + 0.5f) * width, y = (clip.y / clip.w * 0.5f + 0.5f) * height;
         const float across = za::min(x + half, width) - za::max(x - half, 0.f);
-        const float down = za::min(y + half, height) - za::max(y - half, 0.f);
-        if(across > 0.f && down > 0.f)
+        const float down   = za::min(y + half, height) - za::max(y - half, 0.f);
+        if (across > 0.f && down > 0.f)
         {
             area += across * down;
         }
@@ -2073,21 +2236,21 @@ int halfResFrame = -1;
 // decided in its first view, for every view, when all of them would cover enough of it to pay for the target's clear,
 // the opaque marks and the blend into the scene: from vr_particle_saturate_cover views of them, until under two thirds
 // of that (0: always).
-bool reverseOrder = false;
-int reverseOrderFrame = -1;
+bool reverseOrder      = false;
+int  reverseOrderFrame = -1;
 
 [[nodiscard]] bool reverseOrderThisFrame(float pixelScale, const int viewport[4])
 {
-    if(vr_particle_saturate.value == 0.f)
+    if (vr_particle_saturate.value == 0.f)
     {
         return false;
     }
-    if(reverseOrderFrame != host_framecount)
+    if (reverseOrderFrame != host_framecount)
     {
         reverseOrderFrame = host_framecount;
-        const float from = za::max(0.f, vr_particle_saturate_cover.value);
+        const float from  = za::max(0.f, vr_particle_saturate_cover.value);
         const float cover = from > 0.f ? screenCover(pixelScale, viewport) : 0.f;
-        reverseOrder = cover >= (reverseOrder ? from * (2.f / 3.f) : from);
+        reverseOrder      = cover >= (reverseOrder ? from * (2.f / 3.f) : from);
     }
     return reverseOrder;
 }
@@ -2101,17 +2264,26 @@ void logFrame(const gfx::ParticleSplit& split, const int viewport[4], bool half)
     glm::vec3 eye, right, up;
     gfx::sceneCamera(eye, right, up);
     const float nearUnits = units::metresToUnits() * 0.5f;
-    int nearCount = 0;
-    for(za::SizeT i = 0; i < instanceCount; i++)
+    int         nearCount = 0;
+    for (za::SizeT i = 0; i < instanceCount; i++)
     {
         const glm::vec3 d = instances[i].org - eye;
         nearCount += glm::dot(d, d) < nearUnits * nearUnits ? 1 : 0;
     }
-    profile::systems::frameLogLine(va("framelog: %d particles %d live, %d drawn, %d within 0.5 m, cover %.2f views (large %.2f), half %d, "
-               "reverse %d, view %dx%d, half targets made %d\n",
-        host_framecount, liveCount(), static_cast<int>(instanceCount), nearCount,
-        screenCover(split.pixelScale, viewport), largeCover(split, viewport), half ? 1 : 0,
-        reverseOrderThisFrame(split.pixelScale, viewport) ? 1 : 0, viewport[2], viewport[3], gfx::halfTargetsMade()));
+    profile::systems::frameLogLine(
+        va("framelog: %d particles %d live, %d drawn, %d within 0.5 m, cover %.2f views (large %.2f), half %d, "
+           "reverse %d, view %dx%d, half targets made %d\n",
+           host_framecount,
+           liveCount(),
+           static_cast<int>(instanceCount),
+           nearCount,
+           screenCover(split.pixelScale, viewport),
+           largeCover(split, viewport),
+           half ? 1 : 0,
+           reverseOrderThisFrame(split.pixelScale, viewport) ? 1 : 0,
+           viewport[2],
+           viewport[3],
+           gfx::halfTargetsMade()));
 }
 
 } // namespace qvr::particles
@@ -2126,20 +2298,20 @@ extern "C" void VR_DrawSceneTranslucent()
 
     // The particles first (on the CPU): the simulation and the records for the GPU once a frame, then this view's
     // pieces lying on the waves (those in its frustum). The shore's foam first (once a frame: its own clock).
-    if((cl.protocolflags & PRFL_QUAKEVR) && builtFrame != host_framecount)
+    if ((cl.protocolflags & PRFL_QUAKEVR) && builtFrame != host_framecount)
     {
         QVR_PROFILE("particle shore foam");
         shoreFoam();
     }
     const bool particles = (cl.protocolflags & PRFL_QUAKEVR) && !pool.empty() && atlas;
-    const bool soft = softOn();
-    bool inView = false;
-    if(particles)
+    const bool soft      = softOn();
+    bool       inView    = false;
+    if (particles)
     {
-        if(builtFrame != host_framecount)
+        if (builtFrame != host_framecount)
         {
             builtFrame = host_framecount;
-            if(vr_debug_particle_waste.value != 0.f)
+            if (vr_debug_particle_waste.value != 0.f)
             {
                 drainWaste(); // the last frame's (vr_particle_waste_report)
             }
@@ -2158,19 +2330,19 @@ extern "C" void VR_DrawSceneTranslucent()
             QVR_PROFILE("particle lying");
             buildLying();
         }
-        if(instanceCount > 0)
+        if (instanceCount > 0)
         {
             vec3_t mins = {boundsMin.x, boundsMin.y, boundsMin.z};
             vec3_t maxs = {boundsMax.x, boundsMax.y, boundsMax.z};
-            inView = !R_CullBox(mins, maxs);
+            inView      = !R_CullBox(mins, maxs);
         }
     }
     else
     {
         lyingCount = 0;
     }
-    const bool drawn = inView || lyingCount > 0;
-    const int retroSet = retro::categorySet(retro::Category::Particles);
+    const bool drawn    = inView || lyingCount > 0;
+    const int  retroSet = retro::categorySet(retro::Category::Particles);
 
     // Retro keeps the full-resolution look by default. Its separate opt-in half-resolution
     // mode retains the world grid/palette but trades some edge detail for lower overdraw.
@@ -2178,16 +2350,17 @@ extern "C" void VR_DrawSceneTranslucent()
     R_SceneViewport(viewport);
     // (Quake's projection: its rows swapped about, as R_DrawParticles reads it: 1 / tan(fov y / 2) at [2][1].)
     const gfx::ParticleSplit split{za::abs(r_matproj[2 * 4 + 1]) * 0.5f * static_cast<float>(viewport[3]),
-        retroSet > 0 ? za::max(0.f, vr_particle_retro_halfres_pixels.value) :
-                       za::max(0.f, vr_particle_halfres_pixels.value),
-        static_cast<float>(viewport[2]), static_cast<float>(viewport[3])};
+                                   retroSet > 0 ? za::max(0.f, vr_particle_retro_halfres_pixels.value)
+                                                : za::max(0.f, vr_particle_halfres_pixels.value),
+                                   static_cast<float>(viewport[2]),
+                                   static_cast<float>(viewport[3])};
     const bool allowHalf = retroSet > 0 ? vr_particle_retro_halfres.value != 0.f : vr_particle_halfres.value != 0.f;
     // (Also in the frames composited in reverse order, the densest: at 2784 an eye 1.4 against 5.0 ms at full size,
     // archive/ROUND22.md "Half resolution in the densest frames"; vr_particle_halfres_dense 0, full size there, retired.)
     const bool half = inView && allowHalf &&
                       (GL_NeedsSceneEffects() || (GL_NeedsPostprocess() && !stereo::directEye())) && // (direct: no
                       halfResThisFrame(split, viewport); // colour texture of ours to put them over at half size)
-    if(inView && loggedFrame != host_framecount && profile::systems::frameLogOn())
+    if (inView && loggedFrame != host_framecount && profile::systems::frameLogOn())
     {
         loggedFrame = host_framecount;
         logFrame(split, viewport, half);
@@ -2196,16 +2369,16 @@ extern "C" void VR_DrawSceneTranslucent()
     // The opaque scene's distances, for the soft ones (the liquids' when they made them this view): only when a soft
     // sprite or particle is drawn, or particles at half size (hidden behind them).
     gfx::Texture distances = 0;
-    if((drawn || R_SoftSpritesPending()) && (soft || half))
+    if ((drawn || R_SoftSpritesPending()) && (soft || half))
     {
         QVR_GPU_PROFILE("vr scene distances");
         distances = water::opaqueSceneDistances();
     }
-    if(R_SoftSpritesPending())
+    if (R_SoftSpritesPending())
     {
         QVR_GPU_PROFILE("sprites");
         R_DrawSpriteModelsSoft(distances); // first: they stood for opaque (and write depth)
-        if(distances && drawn)
+        if (distances && drawn)
         {
             // The particles fade against them too (moved towards the eye, they would be drawn over them).
             water::sceneDepthChanged();
@@ -2213,43 +2386,52 @@ extern "C" void VR_DrawSceneTranslucent()
         }
     }
 
-    text3d::drawTranslucent(); // the floating texts, the wrist log (vr_text3d.cpp)
-    flashlight::drawTranslucent(); // the flashlight's visible beam (vr_flashlight.cpp)
-    weaponfx::drawTranslucent(); // the bullet tracers (vr_weaponfx.cpp)
-    lootbeams::drawTranslucent(); // the pillars of light over loot lying about (vr_lootbeams.cpp)
+    text3d::drawTranslucent();      // the floating texts, the wrist log (vr_text3d.cpp)
+    flashlight::drawTranslucent();  // the flashlight's visible beam (vr_flashlight.cpp)
+    weaponfx::drawTranslucent();    // the bullet tracers (vr_weaponfx.cpp)
+    lootbeams::drawTranslucent();   // the pillars of light over loot lying about (vr_lootbeams.cpp)
     muzzlewisps::drawTranslucent(); // the smoke wisps off your guns' barrels after firing (vr_muzzlewisps.cpp)
-    lines::drawInScene();          // the lightning's arcs (vr_shock.cpp), depth-tested
+    lines::drawInScene();           // the lightning's arcs (vr_shock.cpp), depth-tested
 
-    if(!drawn)
+    if (!drawn)
     {
         return;
     }
 
     QVR_PROFILE("particle upload"); // (the draw calls; the records were uploaded once this frame)
-    const gfx::State state{.shade = gfx::Shade::Texture, .blend = gfx::Blend::Premultiplied, .depthTest = true, .depthWrite = false,
-        .sceneDistances = soft ? distances : 0, .retro = retroSet}; // retro textures (vr_retro.hpp)
-    if(lyingCount > 0)
+    const gfx::State state{.shade          = gfx::Shade::Texture,
+                           .blend          = gfx::Blend::Premultiplied,
+                           .depthTest      = true,
+                           .depthWrite     = false,
+                           .sceneDistances = soft ? distances : 0,
+                           .retro          = retroSet}; // retro textures (vr_retro.hpp)
+    if (lyingCount > 0)
     {
         gfx::draw({lyingVertices.data(), lyingCount}, gfx::sceneViewProjection(), state, atlas); // first: under the rest
         lyingCount = 0;
     }
-    if(inView)
+    if (inView)
     {
         // Moved towards the eye only when the scene's distances are read (else not soft at all). At half size: all of
         // them (vr_particle_halfres_pixels 0), or the large ones, blended in under the small ones.
-        const bool pull = soft && distances;
-        bool halfDrawn = false;
-        if(half && distances)
+        const bool pull      = soft && distances;
+        bool       halfDrawn = false;
+        if (half && distances)
         {
             QVR_GPU_PROFILE("half size");
             int width = 0, height = 0;
             water::opaqueSceneDistancesSize(width, height);
             halfDrawn = gfx::drawParticlesHalf(batch, pull, atlas, split, distances, width, height, viewport, soft, retroSet, R_SetupGL);
         }
-        if(!halfDrawn || split.largePixels > 0.f)
+        if (!halfDrawn || split.largePixels > 0.f)
         {
-            gfx::drawParticles(batch, pull, state, atlas, halfDrawn ? gfx::ParticlePass::Small : gfx::ParticlePass::All, split,
-                reverseOrderThisFrame(split.pixelScale, viewport));
+            gfx::drawParticles(batch,
+                               pull,
+                               state,
+                               atlas,
+                               halfDrawn ? gfx::ParticlePass::Small : gfx::ParticlePass::All,
+                               split,
+                               reverseOrderThisFrame(split.pixelScale, viewport));
         }
     }
 }
@@ -2267,25 +2449,28 @@ GrenadeTrailLog grenadeTrails;
 } // namespace
 
 // A grenade's smoke trail: not a hand grenade with its pin in (vr_grenade.qc: skin 1 of progs/grenade.mdl, of the
-// multi-grenade's progs/mervup.mdl or of the proximity grenade's progs/proxbomb.mdl, muted by make_grenade_skins.py until
-// it is armed).
+// multi-grenade's progs/mervup.mdl or of the proximity grenade's progs/proxbomb.mdl, muted by make_grenade_skins.py
+// until it is armed).
 extern "C" int VR_GrenadeTrail(int ent)
 {
-    if(ent <= 0 || ent >= cl.num_entities)
+    if (ent <= 0 || ent >= cl.num_entities)
     {
         return 1;
     }
-    const entity_t& e = cl_entities[ent];
-    constexpr int unarmedSkin = 1;
-    const bool smokes = !(e.model && e.skinnum == unarmedSkin && qvr::modelmeta::isQuakeGrenade(e.model));
+    const entity_t& e           = cl_entities[ent];
+    constexpr int   unarmedSkin = 1;
+    const bool      smokes      = !(e.model && e.skinnum == unarmedSkin && qvr::modelmeta::isQuakeGrenade(e.model));
     // developer 1: each grenade's trail as it starts or stops.
     const auto n = static_cast<za::SizeT>(ent);
-    if(developer.value && (!grenadeTrails.seen[n] || grenadeTrails.smoking[n] != smokes))
+    if (developer.value && (!grenadeTrails.seen[n] || grenadeTrails.smoking[n] != smokes))
     {
         grenadeTrails.seen.set(static_cast<za::SizeT>(n));
         grenadeTrails.smoking.setBit(static_cast<za::SizeT>(n), smokes);
-        Con_DPrintf("grenade %d (%s, skin %d): smoke trail %s\n", ent, e.model ? e.model->name : "?", e.skinnum,
-            smokes ? "on" : "off");
+        Con_DPrintf("grenade %d (%s, skin %d): smoke trail %s\n",
+                    ent,
+                    e.model ? e.model->name : "?",
+                    e.skinnum,
+                    smokes ? "on" : "off");
     }
     return smokes;
 }
@@ -2296,26 +2481,26 @@ extern "C" int VR_RunParticleEffect(const float* org, const float* dir, int colo
     QVR_PROFILE("particle spawn");
     using namespace qvr;
     using namespace qvr::particles;
-    if(!(cl.protocolflags & PRFL_QUAKEVR))
+    if (!(cl.protocolflags & PRFL_QUAKEVR))
     {
         return 0;
     }
     const glm::vec3 o{org[0], org[1], org[2]};
     const glm::vec3 d{dir[0], dir[1], dir[2]};
-    if(count == 1024)
+    if (count == 1024)
     {
         return spawn(o, d, Preset::Explosion, 1); // Quake's "explosion" count
     }
-    if(color >= 64 && color < 80)
+    if (color >= 64 && color < 80)
     {
         return spawn(o, d, Preset::Blood, za::max(1, count / 8));
     }
-    if(!vr_particles.value || !ensureAtlas())
+    if (!vr_particles.value || !ensureAtlas())
     {
         return 0;
     }
     // A scrag's spit and a hell knight's spike on a wall (TE_WIZSPIKE, TE_KNIGHTSPIKE).
-    if((color == 20 && count == 30) || (color == 226 && count == 20))
+    if ((color == 20 && count == 30) || (color == 226 && count == 20))
     {
         magicImpact(o, color == 20 ? scragGreen : knightOrange, count);
         return 1;
@@ -2337,7 +2522,7 @@ extern "C" int VR_ParticleExplosion2(const float* org, int colorStart, int color
 {
     using namespace qvr;
     using namespace qvr::particles;
-    if(!(cl.protocolflags & PRFL_QUAKEVR) || !vr_particles.value || !ensureAtlas())
+    if (!(cl.protocolflags & PRFL_QUAKEVR) || !vr_particles.value || !ensureAtlas())
     {
         return 0;
     }
@@ -2351,19 +2536,21 @@ extern "C" int VR_EntityTrail(int ent, int type)
 {
     QVR_PROFILE("particle spawn");
     using namespace qvr::particles;
-    if(!enabled() || ent <= 0 || ent >= cl.num_entities)
+    if (!enabled() || ent <= 0 || ent >= cl.num_entities)
     {
         return 0;
     }
-    const entity_t& e = cl_entities[ent];
-    float size = 1.f;
-    if(e.model)
+    const entity_t& e    = cl_entities[ent];
+    float           size = 1.f;
+    if (e.model)
     {
-        const glm::vec3 extent{e.model->maxs[0] - e.model->mins[0], e.model->maxs[1] - e.model->mins[1],
-            e.model->maxs[2] - e.model->mins[2]};
+        const glm::vec3 extent{e.model->maxs[0] - e.model->mins[0],
+                               e.model->maxs[1] - e.model->mins[1],
+                               e.model->maxs[2] - e.model->mins[2]};
         size = za::clamp(glm::length(extent) * 0.5f / 9.f, 0.7f, 2.5f);
     }
-    if((type & 127) == 1 && qvr::vr_adgun_bolt_fx.value && adElectricBolt(e.model)) // AD support: its plasma rifles' bolt: electric, not grenade smoke
+    if ((type & 127) == 1 && qvr::vr_adgun_bolt_fx.value &&
+        adElectricBolt(e.model)) // AD support: its plasma rifles' bolt: electric, not grenade smoke
     {
         electricTrail({e.trailorg[0], e.trailorg[1], e.trailorg[2]}, {e.origin[0], e.origin[1], e.origin[2]});
         return 1;
@@ -2375,7 +2562,7 @@ extern "C" int VR_EntityTrail(int ent, int type)
 extern "C" int VR_BlobExplosion(const float* org)
 {
     using namespace qvr::particles;
-    if(!enabled())
+    if (!enabled())
     {
         return 0;
     }
@@ -2386,7 +2573,7 @@ extern "C" int VR_BlobExplosion(const float* org)
 extern "C" int VR_LavaSplash(const float* org)
 {
     using namespace qvr::particles;
-    if(!enabled())
+    if (!enabled())
     {
         return 0;
     }
@@ -2397,7 +2584,7 @@ extern "C" int VR_LavaSplash(const float* org)
 extern "C" int VR_TeleportSplash(const float* org)
 {
     using namespace qvr::particles;
-    if(!enabled())
+    if (!enabled())
     {
         return 0;
     }

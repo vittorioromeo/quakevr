@@ -1,7 +1,7 @@
-// vr_closequarters.hpp -- close-quarters slowdown (vr_closequarters; Locomotion > Close Quarters): walking straight into
-// a live enemy's face near it is gradually slowed, so a full-speed run into one doesn't end in a mess of bodies, while
-// strafing past it keeps (nearly) full speed. SV_AirMove calls VR_CloseQuartersMove (vr_api.h) on the wish velocity.
-// archive/ROUND23.md, "Close-quarters slowdown".
+// vr_closequarters.hpp -- close-quarters slowdown (vr_closequarters; Locomotion > Close Quarters): walking straight
+// into a live enemy's face near it is gradually slowed, so a full-speed run into one doesn't end in a mess of bodies,
+// while strafing past it keeps (nearly) full speed. SV_AirMove calls VR_CloseQuartersMove (vr_api.h) on the wish
+// velocity. archive/ROUND23.md, "Close-quarters slowdown".
 
 #pragma once
 

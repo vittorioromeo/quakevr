@@ -23,31 +23,31 @@ namespace qvr::emissive
 // vr_view.cpp, as a weapon's ammo screen is queued: its light, in front of the screen centred at
 // `pos` and facing along `angles` (Quake angles; the readable side faces right x up).
 void weaponScreenLight(int hand, const glm::vec3& pos, const glm::vec3& angles);
-// (syncfix5) Another player's copy's held gun's (player entity `player`, 1..16, `hand` 0 off, 1 main): the same light, keys
-// -0x5C60 .. -0x5C7F.
+// (syncfix5) Another player's copy's held gun's (player entity `player`, 1..16, `hand` 0 off, 1 main): the same light,
+// keys -0x5C60 .. -0x5C7F.
 void otherWeaponScreenLight(int player, int hand, const glm::vec3& pos, const glm::vec3& angles);
 
 // vr_view.cpp: a lava nailgun's glow (v_lava.mdl, v_lava2.mdl) at `pos`, `strength` of a held one's (the holstered
 // and lying ones: vr_lavagun_light_idle; fading in and out as the gun morphs), for this frame. `index`: which gun
 // (0, 1 the hands, then the holsters and the ones lying round, up to lavaGunLights).
 inline constexpr int lavaGunLights = 16;
-void lavaGunLight(int index, const glm::vec3& pos, float strength);
+void                 lavaGunLight(int index, const glm::vec3& pos, float strength);
 
-// Incandescent blades (vr_hotblade.cpp): the light blade `index` (0 .. hotBladeLights - 1) casts this frame from `pos`, in
-// `color`, `strength` 0..2 (its glow times vr_hotblade_light; 0: none, its light put out), reaching `radius` units.
+// Incandescent blades (vr_hotblade.cpp): the light blade `index` (0 .. hotBladeLights - 1) casts this frame from `pos`,
+// in `color`, `strength` 0..2 (its glow times vr_hotblade_light; 0: none, its light put out), reaching `radius` units.
 inline constexpr int hotBladeLights = 16;
 void hotBladeLight(int index, const glm::vec3& pos, const glm::vec3& color, float strength, float radius);
-// (syncfix5) Another player's copy's hot barrel in `hand` (player entity `player`, 1..16): the same light, keys -0x5A20 ..
-// -0x5A3F (lasting a frame: none cast, it goes out by itself).
+// (syncfix5) Another player's copy's hot barrel in `hand` (player entity `player`, 1..16): the same light, keys -0x5A20
+// .. -0x5A3F (lasting a frame: none cast, it goes out by itself).
 void otherHotBarrelLight(int player, int hand, const glm::vec3& pos, const glm::vec3& color, float strength, float radius);
-// Dwell's Crystal Lance charging (vr_lancecharge.cpp): player `player`'s (1..16: yours too) crystal tip in `hand` lit this
-// frame, the same light, keys -0x5A40 .. -0x5A5F (lasting a frame).
+// Dwell's Crystal Lance charging (vr_lancecharge.cpp): player `player`'s (1..16: yours too) crystal tip in `hand` lit
+// this frame, the same light, keys -0x5A40 .. -0x5A5F (lasting a frame).
 void lanceChargeLight(int player, int hand, const glm::vec3& pos, const glm::vec3& color, float strength, float radius);
 
 // A power-up's glow on you (vr_view.cpp powerupGlow: Quad's blue, the pentagram's red, the biosuit's green): light
 // `index` (0, 1 the hands) this frame at `pos` in `color`, reaching `radius` units, `strength` 0..2 (0: put out).
 // Unshadowed.
-inline constexpr int powerupLights = 2;
+inline constexpr int powerupLights   = 2;
 inline constexpr int powerupLightKey = -0x5980; // their dlights' keys: this - the index
 void powerupLight(int index, const glm::vec3& pos, float strength, float radius, const glm::vec3& color);
 // Another player's copy's (syncfix: player entity `player`, 1..16, `hand` 0 off, 1 main): keys after yours.
@@ -61,8 +61,8 @@ void powerupGlowLight(int key, const glm::vec3& pos, float strength, float radiu
 // files are another game's; the torches' lights (by entity, with the world they were placed in).
 void onGameDirChanged();
 
-// The torch lights lit in the current client's dynamic lights (VR_TorchLights'; splitscreen: each drawn seat's own), and
-// the farthest of them from `eye` (vr_seat_render_test).
+// The torch lights lit in the current client's dynamic lights (VR_TorchLights'; splitscreen: each drawn seat's own),
+// and the farthest of them from `eye` (vr_seat_render_test).
 [[nodiscard]] int torchLightsLit(const glm::vec3& eye, float& farthest);
 
 } // namespace qvr::emissive

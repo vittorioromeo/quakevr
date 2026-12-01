@@ -9,10 +9,10 @@
 //   vr_config_test newdefault; exec <sparse>.cfg; vr_config_test checkdefault   a changed default reaches it
 //   vr_config_test done                                              "config_test: N passed, M failed"
 // "vr_config_test dumpfull <name>" writes every archived setting (the full config's lines) for comparing builds.
-// The config's tracking (vr_cvars.cpp ConfigTrack; archive/REVIEW_NEXT_2026-11-18.md, finding 4): "vr_config_test tracked"
-// right after a writeconfig (nothing changed, the tracking as the file and the settings read afresh); "vr_config_test
-// trackedit" its writes, a failed one and a name two settings share; "vr_config_test cost [n]" a menu close's no-change
-// test timed, saveConfigNow's against the map of every setting it made until 2026-11-19.
+// The config's tracking (vr_cvars.cpp ConfigTrack; archive/REVIEW_NEXT_2026-11-18.md, finding 4): "vr_config_test
+// tracked" right after a writeconfig (nothing changed, the tracking as the file and the settings read afresh);
+// "vr_config_test trackedit" its writes, a failed one and a name two settings share; "vr_config_test cost [n]" a menu
+// close's no-change test timed, saveConfigNow's against the map of every setting it made until 2026-11-19.
 
 #include "cvar_type.h"
 #include "vr_alloccount.hpp"
@@ -53,15 +53,15 @@ namespace
 // A default moved by "newdefault": the setting, its new default, and the value it must have after the sparse config.
 struct MovedDefault
 {
-    cvar_t* var = nullptr;
+    cvar_t*    var = nullptr;
     za::String expect;
 };
 
 struct ConfigTest
 {
-    testkit::Tally tally;
+    testkit::Tally                                       tally;
     ankerl::unordered_dense::map<za::String, za::String> snap; // every archived setting's value at "snap"
-    MovedDefault moved[3];                                     // newdefault: one at its default, a slot one, a changed one
+    MovedDefault moved[3];  // newdefault: one at its default, a slot one, a changed one
     MovedDefault merged[2]; // othercopy: one another copy put back to its default (its line gone), one it changed
 };
 ConfigTest configTest;
@@ -98,12 +98,12 @@ constexpr const char* testName = "config_test";
 [[nodiscard]] cvar_t* nextArchived(const cvar_t* var)
 {
     const auto tables = standInTables();
-    for(za::SizeT t = 0; t < tables.size(); t++)
+    for (za::SizeT t = 0; t < tables.size(); t++)
     {
         const za::Span<cvar_t> table = tables[t];
-        if(var >= table.data() && var < table.data() + table.size())
+        if (var >= table.data() && var < table.data() + table.size())
         {
-            if(var + 1 < table.data() + table.size())
+            if (var + 1 < table.data() + table.size())
             {
                 return const_cast<cvar_t*>(var + 1);
             }
@@ -117,7 +117,7 @@ constexpr const char* testName = "config_test";
 void snap()
 {
     configTest.snap.clear();
-    for(cvar_t* var = firstArchived(); var; var = nextArchived(var))
+    for (cvar_t* var = firstArchived(); var; var = nextArchived(var))
     {
         configTest.snap[za::String{var->name}] = var->string;
     }
@@ -128,77 +128,88 @@ void snap()
 void checkFile(const char* name)
 {
     za::String text;
-    if(!configTest.tally.check(files::readText(va("%s/%s", com_gamedir, name), text), testName, "the config not read"))
+    if (!configTest.tally.check(files::readText(va("%s/%s", com_gamedir, name), text), testName, "the config not read"))
     {
         return;
     }
     ankerl::unordered_dense::map<za::String, za::String> lines;
-    bool resetFirst = false;
-    bool sawVr = false;
-    int unchangedVr = 0, wrongValue = 0, vrLines = 0, slotLines = 0;
-    const za::StringView all{text.cStr()};
-    for(za::SizeT start = 0; start < all.size();)
+    bool                                                 resetFirst  = false;
+    bool                                                 sawVr       = false;
+    int                                                  unchangedVr = 0, wrongValue = 0, vrLines = 0, slotLines = 0;
+    const za::StringView                                 all{text.cStr()};
+    for (za::SizeT start = 0; start < all.size();)
     {
-        za::SizeT end = all.find('\n', start);
-        end = end == za::StringView::nPos ? all.size() : end;
+        za::SizeT end       = all.find('\n', start);
+        end                 = end == za::StringView::nPos ? all.size() : end;
         za::StringView line = all.substrByPosLen(start, end - start);
-        start = end + 1;
-        if(line == za::StringView{"vr_config_defaults"})
+        start               = end + 1;
+        if (line == za::StringView{"vr_config_defaults"})
         {
             resetFirst = !sawVr;
             continue;
         }
         const za::SizeT space = line.find(' ');
-        if(space == za::StringView::nPos || line.size() < space + 3 || line[space + 1] != '"' || line[line.size() - 1] != '"')
+        if (space == za::StringView::nPos || line.size() < space + 3 || line[space + 1] != '"' ||
+            line[line.size() - 1] != '"')
         {
             continue; // (a bind, vid_restart...)
         }
         const za::String cname{line.substrByPosLen(0, space)};
         const za::String value{line.substrByPosLen(space + 2, line.size() - space - 3)};
-        cvar_t* var = Cvar_FindVar(cname.cStr());
-        if(!var || !(var->flags & CVAR_ARCHIVE))
+        cvar_t*          var = Cvar_FindVar(cname.cStr());
+        if (!var || !(var->flags & CVAR_ARCHIVE))
         {
             continue;
         }
         lines[cname] = value;
-        if(!ZA_STRNCMP(var->name, "vr_", 3))
+        if (!ZA_STRNCMP(var->name, "vr_", 3))
         {
             sawVr = true;
             vrLines++;
             slotLines += isSlot(var) ? 1 : 0;
-            if(!VR_ConfigSaves(var))
+            if (!VR_ConfigSaves(var))
             {
-                if(unchangedVr++ < 5)
+                if (unchangedVr++ < 5)
                 {
                     Con_Printf("%s: FAIL %s \"%s\" written at its default\n", testName, var->name, value.cStr());
                 }
             }
         }
         const auto was = configTest.snap.find(cname);
-        if(was == configTest.snap.end() || was->second != value)
+        if (was == configTest.snap.end() || was->second != value)
         {
-            if(wrongValue++ < 5)
+            if (wrongValue++ < 5)
             {
-                Con_Printf("%s: FAIL %s \"%s\" written, \"%s\" snapped\n", testName, var->name, value.cStr(),
-                    was == configTest.snap.end() ? "(none)" : was->second.cStr());
+                Con_Printf("%s: FAIL %s \"%s\" written, \"%s\" snapped\n",
+                           testName,
+                           var->name,
+                           value.cStr(),
+                           was == configTest.snap.end() ? "(none)" : was->second.cStr());
             }
         }
     }
     int missing = 0, archived = 0, changedVr = 0, changedSlots = 0;
-    for(cvar_t* var = firstArchived(); var; var = nextArchived(var))
+    for (cvar_t* var = firstArchived(); var; var = nextArchived(var))
     {
         archived++;
-        const bool vr = !ZA_STRNCMP(var->name, "vr_", 3);
+        const bool vr    = !ZA_STRNCMP(var->name, "vr_", 3);
         const bool saves = VR_ConfigSaves(var) != 0;
         changedVr += vr && saves ? 1 : 0;
         changedSlots += vr && saves && isSlot(var) ? 1 : 0;
-        if(saves && !lines.contains(za::String{var->name}) && missing++ < 5)
+        if (saves && !lines.contains(za::String{var->name}) && missing++ < 5)
         {
             Con_Printf("%s: FAIL %s \"%s\" not written\n", testName, var->name, var->string);
         }
     }
-    Con_Printf("%s: %s: %d lines of %d archived settings; vr_ %d (slots %d) of %d changed (slots %d)\n", testName, name,
-        static_cast<int>(lines.size()), archived, vrLines, slotLines, changedVr, changedSlots);
+    Con_Printf("%s: %s: %d lines of %d archived settings; vr_ %d (slots %d) of %d changed (slots %d)\n",
+               testName,
+               name,
+               static_cast<int>(lines.size()),
+               archived,
+               vrLines,
+               slotLines,
+               changedVr,
+               changedSlots);
     configTest.tally.check(resetFirst, testName, "no vr_config_defaults line before the vr_ settings");
     configTest.tally.check(unchangedVr == 0, testName, "vr_ settings at their defaults written");
     configTest.tally.check(wrongValue == 0, testName, "settings written with other values than snapped");
@@ -210,9 +221,9 @@ void checkFile(const char* name)
 void scramble()
 {
     int count = 0;
-    for(cvar_t* var = firstArchived(); var; var = nextArchived(var))
+    for (cvar_t* var = firstArchived(); var; var = nextArchived(var))
     {
-        if(plain(var) && isNumber(var->default_string))
+        if (plain(var) && isNumber(var->default_string))
         {
             Cvar_SetQuick(var, sameSettingValue(var->string, "7") ? "8" : "7");
             count++;
@@ -224,19 +235,19 @@ void scramble()
 void compare()
 {
     int differ = 0, sameNumber = 0;
-    for(cvar_t* var = firstArchived(); var; var = nextArchived(var))
+    for (cvar_t* var = firstArchived(); var; var = nextArchived(var))
     {
         const auto was = configTest.snap.find(za::String{var->name});
-        if(was == configTest.snap.end() || was->second == za::StringView{var->string})
+        if (was == configTest.snap.end() || was->second == za::StringView{var->string})
         {
             continue;
         }
-        if(sameSettingValue(was->second.cStr(), var->string))
+        if (sameSettingValue(was->second.cStr(), var->string))
         {
             sameNumber++; // (the default's text, the same number: "0.50" for "0.5")
             continue;
         }
-        if(differ++ < 8)
+        if (differ++ < 8)
         {
             Con_Printf("%s: FAIL %s \"%s\", snapped \"%s\"\n", testName, var->name, var->string, was->second.cStr());
         }
@@ -250,18 +261,19 @@ void compare()
 void newDefault()
 {
     MovedDefault* m = configTest.moved;
-    for(cvar_t* var = firstArchived(); var; var = nextArchived(var))
+    for (cvar_t* var = firstArchived(); var; var = nextArchived(var))
     {
-        if(!plain(var) || !isNumber(var->default_string) || !isNumber(var->string))
+        if (!plain(var) || !isNumber(var->default_string) || !isNumber(var->string))
         {
             continue;
         }
-        const bool atDefault = !VR_ConfigSaves(var);
-        MovedDefault* slot = atDefault && !isSlot(var) && !m[0].var ? &m[0]
-                             : atDefault && isSlot(var) && !m[1].var ? &m[1]
-                             : !atDefault && !isSlot(var) && !m[2].var && !ZA_STRSTR(var->name, "_version") ? &m[2]
-                                                                                                                 : nullptr;
-        if(!slot)
+        const bool    atDefault = !VR_ConfigSaves(var);
+        MovedDefault* slot      = atDefault && !isSlot(var) && !m[0].var  ? &m[0]
+                                  : atDefault && isSlot(var) && !m[1].var ? &m[1]
+                                  : !atDefault && !isSlot(var) && !m[2].var && !ZA_STRSTR(var->name, "_version")
+                                      ? &m[2]
+                                      : nullptr;
+        if (!slot)
         {
             continue;
         }
@@ -269,8 +281,8 @@ void newDefault()
         const za::String moved{va("%g", atDefault ? Q_atof(var->default_string) + 1.5 : Q_atof(var->string) + 2.5)};
         Z_Free(const_cast<char*>(var->default_string));
         var->default_string = Z_Strdup(moved.cStr());
-        slot->var = var;
-        slot->expect = atDefault ? moved : was;
+        slot->var           = var;
+        slot->expect        = atDefault ? moved : was;
         Con_Printf("%s: newdefault: %s default %s (expect %s)\n", testName, var->name, moved.cStr(), slot->expect.cStr());
     }
     configTest.tally.check(m[0].var && m[1].var && m[2].var, testName, "newdefault: no settings to move");
@@ -278,77 +290,87 @@ void newDefault()
 
 void checkDefault()
 {
-    for(const MovedDefault& m : configTest.moved)
+    for (const MovedDefault& m : configTest.moved)
     {
-        if(m.var)
+        if (m.var)
         {
-            configTest.tally.check(sameSettingValue(m.var->string, m.expect.cStr()), testName,
-                va("%s \"%s\" after the sparse config, expected \"%s\"", m.var->name, m.var->string, m.expect.cStr()));
+            configTest.tally
+                .check(sameSettingValue(m.var->string, m.expect.cStr()),
+                       testName,
+                       va("%s \"%s\" after the sparse config, expected \"%s\"", m.var->name, m.var->string, m.expect.cStr()));
         }
     }
 }
 
 // Another copy of the game on the same (sparse) config, as VR_ConfigMergeOthers sees it: the game folder's config
-// edited on disk, a changed setting's line removed (that copy put it back to its default) and a line added for one at its
-// default (that copy changed it). The next "writeconfig" (the game folder's config: merged) takes both.
+// edited on disk, a changed setting's line removed (that copy put it back to its default) and a line added for one at
+// its default (that copy changed it). The next "writeconfig" (the game folder's config: merged) takes both.
 void otherCopy()
 {
     const char* path = va("%s/%s", com_gamedir, CONFIG_NAME);
-    za::String text;
-    if(!configTest.tally.check(files::readText(path, text), testName, "othercopy: the config not read"))
+    za::String  text;
+    if (!configTest.tally.check(files::readText(path, text), testName, "othercopy: the config not read"))
     {
         return;
     }
     MovedDefault* m = configTest.merged;
     m[0] = m[1] = MovedDefault{};
-    for(cvar_t* var = firstArchived(); var; var = nextArchived(var))
+    for (cvar_t* var = firstArchived(); var; var = nextArchived(var))
     {
-        if(!plain(var) || !isNumber(var->default_string) || isSlot(var) || ZA_STRSTR(var->name, "_version"))
+        if (!plain(var) || !isNumber(var->default_string) || isSlot(var) || ZA_STRSTR(var->name, "_version"))
         {
             continue;
         }
         const bool atDefault = !VR_ConfigSaves(var);
-        if(!atDefault && !m[0].var)
+        if (!atDefault && !m[0].var)
         {
             m[0] = {var, za::String{var->default_string}};
         }
-        else if(atDefault && !m[1].var)
+        else if (atDefault && !m[1].var)
         {
             m[1] = {var, za::String{va("%g", Q_atof(var->default_string) + 1.5)}};
         }
     }
-    if(!configTest.tally.check(m[0].var && m[1].var, testName, "othercopy: no settings to change"))
+    if (!configTest.tally.check(m[0].var && m[1].var, testName, "othercopy: no settings to change"))
     {
         return;
     }
-    const za::String gone{va("%s \"", m[0].var->name)};
-    za::String edited;
+    const za::String     gone{va("%s \"", m[0].var->name)};
+    za::String           edited;
     const za::StringView all{text.cStr()};
-    for(za::SizeT start = 0; start < all.size();)
+    for (za::SizeT start = 0; start < all.size();)
     {
-        za::SizeT end = all.find('\n', start);
-        end = end == za::StringView::nPos ? all.size() : end + 1;
+        za::SizeT end             = all.find('\n', start);
+        end                       = end == za::StringView::nPos ? all.size() : end + 1;
         const za::StringView line = all.substrByPosLen(start, end - start);
-        start = end;
-        if(line.size() < gone.size() || line.substrByPosLen(0, gone.size()) != za::StringView{gone.cStr()})
+        start                     = end;
+        if (line.size() < gone.size() || line.substrByPosLen(0, gone.size()) != za::StringView{gone.cStr()})
         {
             edited += line;
         }
     }
     edited += va("%s \"%s\"\n", m[1].var->name, m[1].expect.cStr());
     configTest.tally.check(files::writeBytes(path, edited.cStr(), edited.size()), testName, "othercopy: not written");
-    Con_Printf("%s: othercopy: %s's line removed (expect %s), %s \"%s\" added\n", testName, m[0].var->name,
-        m[0].expect.cStr(), m[1].var->name, m[1].expect.cStr());
+    Con_Printf("%s: othercopy: %s's line removed (expect %s), %s \"%s\" added\n",
+               testName,
+               m[0].var->name,
+               m[0].expect.cStr(),
+               m[1].var->name,
+               m[1].expect.cStr());
 }
 
 void checkMerge()
 {
-    for(const MovedDefault& m : configTest.merged)
+    for (const MovedDefault& m : configTest.merged)
     {
-        if(m.var)
+        if (m.var)
         {
-            configTest.tally.check(sameSettingValue(m.var->string, m.expect.cStr()), testName,
-                va("merge: %s \"%s\", expected \"%s\" from the other copy", m.var->name, m.var->string, m.expect.cStr()));
+            configTest.tally.check(sameSettingValue(m.var->string, m.expect.cStr()),
+                                   testName,
+                                   va("merge: %s \"%s\", expected \"%s\" from the other copy",
+                                      m.var->name,
+                                      m.var->string,
+                                      m.expect.cStr()));
         }
     }
 }
@@ -356,13 +378,13 @@ void checkMerge()
 void dumpFull(const char* name)
 {
     FILE* f = Sys_fopen(va("%s/%s", com_gamedir, name), "wb");
-    if(!f)
+    if (!f)
     {
         Con_Printf("%s: can't write %s\n", testName, name);
         return;
     }
     int count = 0;
-    for(cvar_t* var = firstArchived(); var; var = nextArchived(var))
+    for (cvar_t* var = firstArchived(); var; var = nextArchived(var))
     {
         fprintf(f, "%s \"%s\"\n", var->name, var->string);
         count++;
@@ -375,27 +397,29 @@ void dumpFull(const char* name)
 // (savecfg_test.sh: the menu's Save Default wrote the config and tunables.cfg before any quit).
 void hasLine()
 {
-    za::String text;
+    za::String  text;
     const char* name = Cmd_Argv(2);
-    if(!configTest.tally.check(files::readText(va("%s/%s", com_gamedir, name), text), testName, va("%s not read", name)))
+    if (!configTest.tally.check(files::readText(va("%s/%s", com_gamedir, name), text), testName, va("%s not read", name)))
     {
         return;
     }
     za::String want = "\n";
-    for(int i = 3; i < Cmd_Argc() - 1; i++)
+    for (int i = 3; i < Cmd_Argc() - 1; i++)
     {
         want += Cmd_Argv(i);
         want += " ";
     }
     want += va("\"%s\"", Cmd_Argv(Cmd_Argc() - 1)); // (then \n or \r\n: the closing quote ends the value)
     const za::String all = za::String{"\n"} + text;
-    configTest.tally.check(ZA_STRSTR(all.cStr(), want.cStr()) != nullptr, testName, va("%s has no line %s", name, want.cStr() + 1));
+    configTest.tally.check(ZA_STRSTR(all.cStr(), want.cStr()) != nullptr,
+                           testName,
+                           va("%s has no line %s", name, want.cStr() + 1));
 }
 
 // A check's line either way: "config_test: PASS|FAIL <what>".
 void expect(bool ok, const char* what)
 {
-    if(configTest.tally.check(ok, testName, what))
+    if (configTest.tally.check(ok, testName, what))
     {
         Con_Printf("%s: PASS %s\n", testName, what);
     }
@@ -414,9 +438,15 @@ void expectTracked(const char* path, int hereDiffers, const char* when)
 {
     const ConfigTrackCheck c = configTrackCheck(path);
     expect(c.on && c.fileDiffers == 0 && c.hereDiffers == hereDiffers,
-        va("%s: the tracking as read afresh (file %d differ%s%s, here %d of %d expected%s%s)", when, c.fileDiffers,
-            c.fileDiffers ? ", first " : "", c.firstFile.cStr(), c.hereDiffers, hereDiffers, c.hereDiffers ? ", first " : "",
-            c.firstHere.cStr()));
+           va("%s: the tracking as read afresh (file %d differ%s%s, here %d of %d expected%s%s)",
+              when,
+              c.fileDiffers,
+              c.fileDiffers ? ", first " : "",
+              c.firstFile.cStr(),
+              c.hereDiffers,
+              hereDiffers,
+              c.hereDiffers ? ", first " : "",
+              c.firstHere.cStr()));
 }
 
 void tracked()
@@ -426,39 +456,42 @@ void tracked()
 }
 
 // The tracking through writes: two settings changed (a cvar, a stand-in) and counted; a write that fails (its temporary
-// file can't be made; the config not replaced after it was written) leaves them counted and the tracking as the file still is; a write
-// that succeeds tracks them. Then a name two settings share (a stand-in renamed to the cvar's name for the test, the
-// tracking read again): the stand-in is the setting the map kept (the last), in the count and through three writes
-// (both changed, the cvar only, neither: the file's value is the last line's, else the first's default). Every value,
-// name and the tracking put back after.
+// file can't be made; the config not replaced after it was written) leaves them counted and the tracking as the file
+// still is; a write that succeeds tracks them. Then a name two settings share (a stand-in renamed to the cvar's name
+// for the test, the tracking read again): the stand-in is the setting the map kept (the last), in the count and through
+// three writes (both changed, the cvar only, neither: the file's value is the last line's, else the first's default).
+// Every value, name and the tracking put back after.
 void trackEdit()
 {
     const za::String path{va("%s/%s", com_gamedir, CONFIG_NAME)};
-    if(!configTest.tally.check(configTrackCheck(path.cStr()).on, testName, "trackedit: the game folder's config not tracked"))
+    if (!configTest.tally.check(configTrackCheck(path.cStr()).on, testName, "trackedit: the game folder's config not tracked"))
     {
         return;
     }
     cvar_t* var = nullptr;
-    for(cvar_t* v = firstArchived(); v && !var; v = Cvar_FindVarAfter(v->name, CVAR_ARCHIVE))
+    for (cvar_t* v = firstArchived(); v && !var; v = Cvar_FindVarAfter(v->name, CVAR_ARCHIVE))
     {
-        var = plain(v) && !isSlot(v) && isNumber(v->default_string) && !ZA_STRCMP(v->string, v->default_string)
-                      && !ZA_STRSTR(v->name, "_version")
+        var = plain(v) && !isSlot(v) && isNumber(v->default_string) && !ZA_STRCMP(v->string, v->default_string) &&
+                      !ZA_STRSTR(v->name, "_version")
                   ? v
                   : nullptr;
     }
-    cvar_t* standIn = nullptr;
-    const auto tables = standInTables(); // (held: a range-for over standInTables()[0] would dangle)
-    for(cvar_t& v : tables[0])
+    cvar_t*    standIn = nullptr;
+    const auto tables  = standInTables(); // (held: a range-for over standInTables()[0] would dangle)
+    for (cvar_t& v : tables[0])
     {
-        standIn = standIn ? standIn : isNumber(v.default_string) && !ZA_STRCMP(v.string, v.default_string) ? &v : nullptr;
+        standIn = standIn ? standIn
+                  : isNumber(v.default_string) && !ZA_STRCMP(v.string, v.default_string)
+                      ? &v
+                      : nullptr;
     }
-    if(!configTest.tally.check(var && standIn, testName, "trackedit: no settings to change"))
+    if (!configTest.tally.check(var && standIn, testName, "trackedit: no settings to change"))
     {
         return;
     }
     Con_Printf("%s: trackedit: %s and %s\n", testName, var->name, standIn->name);
     const auto write = [] { return Host_WriteConfigurationToFile(CONFIG_NAME) != 0; };
-    const auto bump = [](cvar_t* v, double by) { Cvar_SetQuick(v, va("%g", Q_atof(v->default_string) + by)); };
+    const auto bump  = [](cvar_t* v, double by) { Cvar_SetQuick(v, va("%g", Q_atof(v->default_string) + by)); };
 
     expect(write(), "trackedit: the config written");
     expectChanged(0, "after a write");
@@ -488,7 +521,7 @@ void trackEdit()
     Cvar_SetQuick(var, var->default_string);
     Cvar_SetQuick(standIn, standIn->default_string);
     const char* const standInName = standIn->name;
-    standIn->name = var->name;
+    standIn->name                 = var->name;
     configTrackAgain(path.cStr());
     expect(configTrackCheck(path.cStr()).sharedNames == 2, "a name two settings have: tracked as shared");
     bump(var, 1.5);
@@ -518,25 +551,30 @@ void trackEdit()
 // A menu close's no-change test, `n` times each way: its time and heap allocations on this thread.
 void cost(int n)
 {
-    const auto measure = [n](const char* what, auto&& count) {
-        const alloccount::Stats before = alloccount::statsThisThread();
-        const za::I64 t0 = za::Clock::nowNanoseconds();
-        int changed = 0;
-        for(int i = 0; i < n; i++)
+    const auto measure = [n](const char* what, auto&& count)
+    {
+        const alloccount::Stats before  = alloccount::statsThisThread();
+        const za::I64           t0      = za::Clock::nowNanoseconds();
+        int                     changed = 0;
+        for (int i = 0; i < n; i++)
         {
             changed += count();
         }
-        const za::I64 t1 = za::Clock::nowNanoseconds();
-        const alloccount::Stats after = alloccount::statsThisThread();
-        za::U64 allocations = 0;
-        for(const alloccount::Kind k : {alloccount::Kind::New, alloccount::Kind::Malloc, alloccount::Kind::Calloc,
-                alloccount::Kind::Realloc})
+        const za::I64           t1          = za::Clock::nowNanoseconds();
+        const alloccount::Stats after       = alloccount::statsThisThread();
+        za::U64                 allocations = 0;
+        for (const alloccount::Kind k :
+             {alloccount::Kind::New, alloccount::Kind::Malloc, alloccount::Kind::Calloc, alloccount::Kind::Realloc})
         {
             allocations += after.calls[static_cast<int>(k)] - before.calls[static_cast<int>(k)];
         }
-        Con_Printf("%s: cost: %s: %.3f ms and %.0f allocations (%.0f KiB asked) a call, %d changed\n", testName, what,
-            za::nanosecondsToMilliseconds(t1 - t0) / n, static_cast<double>(allocations) / n,
-            static_cast<double>(after.requestedBytes - before.requestedBytes) / 1024.0 / n, changed / n);
+        Con_Printf("%s: cost: %s: %.3f ms and %.0f allocations (%.0f KiB asked) a call, %d changed\n",
+                   testName,
+                   what,
+                   za::nanosecondsToMilliseconds(t1 - t0) / n,
+                   static_cast<double>(allocations) / n,
+                   static_cast<double>(after.requestedBytes - before.requestedBytes) / 1024.0 / n,
+                   changed / n);
     };
     measure("saveConfigNow's walk", [] { return configChangedCount(); });
     measure("the map (until 2026-11-19)", [] { return configChangedCountByMap(); });
@@ -545,69 +583,70 @@ void cost(int n)
 void test_f()
 {
     const char* step = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
-    const char* arg = Cmd_Argc() > 2 ? Cmd_Argv(2) : "";
-    if(!ZA_STRCMP(step, "snap"))
+    const char* arg  = Cmd_Argc() > 2 ? Cmd_Argv(2) : "";
+    if (!ZA_STRCMP(step, "snap"))
     {
         snap();
     }
-    else if(!ZA_STRCMP(step, "hasline") && Cmd_Argc() >= 5)
+    else if (!ZA_STRCMP(step, "hasline") && Cmd_Argc() >= 5)
     {
         hasLine();
     }
-    else if(!ZA_STRCMP(step, "checkfile") && *arg)
+    else if (!ZA_STRCMP(step, "checkfile") && *arg)
     {
         checkFile(arg);
     }
-    else if(!ZA_STRCMP(step, "scramble"))
+    else if (!ZA_STRCMP(step, "scramble"))
     {
         scramble();
     }
-    else if(!ZA_STRCMP(step, "compare"))
+    else if (!ZA_STRCMP(step, "compare"))
     {
         compare();
     }
-    else if(!ZA_STRCMP(step, "newdefault"))
+    else if (!ZA_STRCMP(step, "newdefault"))
     {
         newDefault();
     }
-    else if(!ZA_STRCMP(step, "checkdefault"))
+    else if (!ZA_STRCMP(step, "checkdefault"))
     {
         checkDefault();
     }
-    else if(!ZA_STRCMP(step, "othercopy"))
+    else if (!ZA_STRCMP(step, "othercopy"))
     {
         otherCopy();
     }
-    else if(!ZA_STRCMP(step, "checkmerge"))
+    else if (!ZA_STRCMP(step, "checkmerge"))
     {
         checkMerge();
     }
-    else if(!ZA_STRCMP(step, "dumpfull") && *arg)
+    else if (!ZA_STRCMP(step, "dumpfull") && *arg)
     {
         dumpFull(arg);
     }
-    else if(!ZA_STRCMP(step, "tracked"))
+    else if (!ZA_STRCMP(step, "tracked"))
     {
         tracked();
     }
-    else if(!ZA_STRCMP(step, "trackedit"))
+    else if (!ZA_STRCMP(step, "trackedit"))
     {
         trackEdit();
     }
-    else if(!ZA_STRCMP(step, "cost"))
+    else if (!ZA_STRCMP(step, "cost"))
     {
         cost(*arg ? za::max(Q_atoi(arg), 1) : 20);
     }
-    else if(!ZA_STRCMP(step, "done"))
+    else if (!ZA_STRCMP(step, "done"))
     {
         configTest.tally.verdict(testName);
         configTest.tally.reset();
     }
     else
     {
-        Con_Printf("vr_config_test snap | checkfile <name.cfg> | scramble | compare | newdefault | checkdefault | "
-                   "othercopy | checkmerge | dumpfull <name> | hasline <file> <word>... <value> | tracked | trackedit | "
-                   "cost [n] | done\n");
+        Con_Printf(
+            "vr_config_test snap | checkfile <name.cfg> | scramble | compare | newdefault | checkdefault | "
+            "othercopy | checkmerge | dumpfull <name> | hasline <file> <word>... <value> | tracked | trackedit | "
+            "cost [n] | done\n");
     }
 }
 

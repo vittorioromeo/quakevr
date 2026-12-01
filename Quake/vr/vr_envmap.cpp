@@ -48,9 +48,9 @@
 #include "vr_glutil.hpp"
 
 #if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
-#include <SDL2/SDL.h>
+    #include <SDL2/SDL.h>
 #else
-#include "SDL.h"
+    #include "SDL.h"
 #endif
 
 #include "Zancle/Base/IntTypes.hpp"
@@ -64,7 +64,6 @@
 #include "Zancle/String/ToString.hpp"
 
 
-
 extern "C" float skyflatcolor[3]; // gl_sky.c: the sky's average colour
 
 namespace qvr::envmap
@@ -72,30 +71,30 @@ namespace qvr::envmap
 namespace
 {
 
-constexpr int size = 64;       // each face's texels
-constexpr int levels = 7;      // 64 down to 1
-constexpr float nearZ = 2.f;   // units
-constexpr int stillEvery = 8;  // frames between faces while the cube's place hasn't moved
-constexpr float moveUnits = 4.f; // how far the hands move before the cube follows them
-constexpr int wantedFrames = 30; // frames the cube is kept up to date after a model last used it
-constexpr int numStyles = static_cast<int>(sizeof(r_lightbuffer.lightstyles) / sizeof(r_lightbuffer.lightstyles[0]));
+constexpr int   size         = 64;  // each face's texels
+constexpr int   levels       = 7;   // 64 down to 1
+constexpr float nearZ        = 2.f; // units
+constexpr int   stillEvery   = 8;   // frames between faces while the cube's place hasn't moved
+constexpr float moveUnits    = 4.f; // how far the hands move before the cube follows them
+constexpr int   wantedFrames = 30;  // frames the cube is kept up to date after a model last used it
+constexpr int   numStyles = static_cast<int>(sizeof(r_lightbuffer.lightstyles) / sizeof(r_lightbuffer.lightstyles[0]));
 static_assert(2 + numStyles <= 96, "the shaders' Styles[] would run into their Textured and Centre (locations 96, 97)");
 
-GLuint cube = 0;
-GLuint faceViews[6] = {}; // each face of the cube as a 2D texture with its levels (glTextureView): its own mipmaps
-GLuint depth = 0;
-GLuint fbo = 0;
-GLuint program = 0;
-GLuint colorBuffer = 0; // per vertex of the brush models' vertex buffer: albedo, emissive (RGBA8 each)
-GLuint indexBuffer = 0; // the world's faces but the sky, as triangles, a texture's together
-GLsizei numIndices = 0;
-bool failed = false;
+GLuint  cube         = 0;
+GLuint  faceViews[6] = {}; // each face of the cube as a 2D texture with its levels (glTextureView): its own mipmaps
+GLuint  depth        = 0;
+GLuint  fbo          = 0;
+GLuint  program      = 0;
+GLuint  colorBuffer  = 0; // per vertex of the brush models' vertex buffer: albedo, emissive (RGBA8 each)
+GLuint  indexBuffer  = 0; // the world's faces but the sky, as triangles, a texture's together
+GLsizei numIndices   = 0;
+bool    failed       = false;
 
 // A texture's triangles in the index buffer (the water cube draws them with it bound).
 struct TexRange
 {
     texture_t* texture;
-    GLsizei first, count;
+    GLsizei    first, count;
 };
 za::Vector<TexRange> texRanges;
 
@@ -103,33 +102,33 @@ za::Vector<TexRange> texRanges;
 // the face's height, its box across, the leaf over it (its PVS bit).
 struct LevelLiquid
 {
-    float z;
+    float     z;
     glm::vec2 mins, maxs;
-    glm::vec2 mid; // its vertices' centroid
-    int leaf;      // the one over it, in the PVS's bits (the leaf's number less 1)
+    glm::vec2 mid;  // its vertices' centroid
+    int       leaf; // the one over it, in the PVS's bits (the leaf's number less 1)
 };
 za::Vector<LevelLiquid> levelLiquids;
 
 // What the buffers were made for.
-const qmodel_t* builtWorld = nullptr;
-int builtGeneration = -1;
-GLuint builtVbo = 0;
-za::SizeT builtVboSize = 0;
+const qmodel_t* builtWorld      = nullptr;
+int             builtGeneration = -1;
+GLuint          builtVbo        = 0;
+za::SizeT       builtVboSize    = 0;
 
 // The cube: its faces done since it was made (6: usable), the next face, where the current round of faces is seen
 // from, frames since the last face.
-int facesDone = 0;
-int nextFace = 0;
+int       facesDone = 0;
+int       nextFace  = 0;
 glm::vec3 centre{0.f};
-bool centreValid = false;
-int sinceFace = 0;
-int lastWanted = -1000; // host_framecount a model last asked for reflections
+bool      centreValid = false;
+int       sinceFace   = 0;
+int       lastWanted  = -1000; // host_framecount a model last asked for reflections
 
 // The cube map's faces (GL's order, +X -X +Y -Y +Z -Z): where each looks, and its up (as GL samples cube maps).
-const glm::vec3 faceForward[6] = {{1.f, 0.f, 0.f}, {-1.f, 0.f, 0.f}, {0.f, 1.f, 0.f},
-                                  {0.f, -1.f, 0.f}, {0.f, 0.f, 1.f}, {0.f, 0.f, -1.f}};
-const glm::vec3 faceUp[6] = {{0.f, -1.f, 0.f}, {0.f, -1.f, 0.f}, {0.f, 0.f, 1.f},
-                             {0.f, 0.f, -1.f}, {0.f, -1.f, 0.f}, {0.f, -1.f, 0.f}};
+const glm::vec3 faceForward[6] =
+    {{1.f, 0.f, 0.f}, {-1.f, 0.f, 0.f}, {0.f, 1.f, 0.f}, {0.f, -1.f, 0.f}, {0.f, 0.f, 1.f}, {0.f, 0.f, -1.f}};
+const glm::vec3 faceUp[6] =
+    {{0.f, -1.f, 0.f}, {0.f, -1.f, 0.f}, {0.f, 0.f, 1.f}, {0.f, 0.f, -1.f}, {0.f, -1.f, 0.f}, {0.f, -1.f, 0.f}};
 
 // The world's own attributes (glvert_t: position, texture and lightmap coordinates, the lightmap's offset to its
 // other styles, the styles), and each face's colours from the colour buffer.
@@ -137,7 +136,8 @@ const glm::vec3 faceUp[6] = {{0.f, -1.f, 0.f}, {0.f, -1.f, 0.f}, {0.f, 0.f, 1.f}
 [[nodiscard]] za::String vertexShader()
 {
     return "#version 430\n"
-           "#define NSTYLES " + za::toString(numStyles) + "\n" + R"(
+           "#define NSTYLES " +
+           za::toString(numStyles) + "\n" + R"(
 layout(location = 0) in vec3 in_pos;
 layout(location = 1) in vec4 in_uv;
 layout(location = 2) in float in_lmofs;
@@ -252,26 +252,26 @@ constexpr glm::vec4 noAverage{0.5f, 0.5f, 0.5f, 1.f};
 struct AverageRead
 {
     const gltexture_t* tex;
-    int level, w, h;   // w 0: none (noAverage)
-    za::SizeT offset;     // in the pixel-pack buffer (bytes)
+    int                level, w, h; // w 0: none (noAverage)
+    za::SizeT          offset;      // in the pixel-pack buffer (bytes)
 };
 
 // The level and size of t's readback (w 0: none).
 [[nodiscard]] AverageRead averageReadOf(const gltexture_t* t)
 {
     AverageRead r{t, 0, 0, 0, 0};
-    if(!t || !t->texnum || t->target != GL_TEXTURE_2D)
+    if (!t || !t->texnum || t->target != GL_TEXTURE_2D)
     {
         return r;
     }
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, t->texnum);
     int level = 0;
     int w = za::max<int>(1, t->width), h = za::max<int>(1, t->height);
-    while(w > 1 || h > 1)
+    while (w > 1 || h > 1)
     {
         GLint next = 0;
         glGetTexLevelParameteriv(GL_TEXTURE_2D, level + 1, GL_TEXTURE_WIDTH, &next);
-        if(next <= 0)
+        if (next <= 0)
         {
             break;
         }
@@ -281,41 +281,41 @@ struct AverageRead
     }
     glGetTexLevelParameteriv(GL_TEXTURE_2D, level, GL_TEXTURE_WIDTH, &w);
     glGetTexLevelParameteriv(GL_TEXTURE_2D, level, GL_TEXTURE_HEIGHT, &h);
-    if(w <= 0 || h <= 0 || w * h > 256 * 256)
+    if (w <= 0 || h <= 0 || w * h > 256 * 256)
     {
         return r;
     }
     r.level = level;
-    r.w = w;
-    r.h = h;
+    r.w     = w;
+    r.h     = h;
     return r;
 }
 
 // The averages of `textures` (null ones: noAverage), by texture.
-void averageColors(za::Span<const gltexture_t* const> textures,
-    ankerl::unordered_dense::map<const gltexture_t*, glm::vec4>& out)
+void averageColors(za::Span<const gltexture_t* const>                           textures,
+                   ankerl::unordered_dense::map<const gltexture_t*, glm::vec4>& out)
 {
     za::Vector<AverageRead> reads;
-    za::SizeT total = 0;
-    for(const gltexture_t* t : textures)
+    za::SizeT               total = 0;
+    for (const gltexture_t* t : textures)
     {
         AverageRead r = averageReadOf(t);
-        if(r.w > 0)
+        if (r.w > 0)
         {
             r.offset = total;
             total += static_cast<za::SizeT>(r.w) * r.h * 4 * sizeof(float);
         }
         reads.pushBack(r);
     }
-    const float* px = nullptr;
-    GLuint pack = 0;
+    const float*      px   = nullptr;
+    GLuint            pack = 0;
     za::Vector<float> host; // ES: no glGetTexImage into a pack buffer; each read through gfx::readTexImage
-    if(total > 0 && VR_GLESCompat())
+    if (total > 0 && VR_GLESCompat())
     {
         host.resize(total / sizeof(float));
-        for(const AverageRead& r : reads)
+        for (const AverageRead& r : reads)
         {
-            if(r.w > 0)
+            if (r.w > 0)
             {
                 GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, r.tex->texnum);
                 VR_GLGetTexImage(GL_TEXTURE_2D, r.level, GL_RGBA, GL_FLOAT, host.data() + r.offset / sizeof(float));
@@ -323,12 +323,12 @@ void averageColors(za::Span<const gltexture_t* const> textures,
         }
         px = host.data();
     }
-    else if(total > 0)
+    else if (total > 0)
     {
         pack = GL_CreateBuffer(GL_PIXEL_PACK_BUFFER, GL_STREAM_READ, "vr envmap averages", total, nullptr);
-        for(const AverageRead& r : reads)
+        for (const AverageRead& r : reads)
         {
-            if(r.w > 0)
+            if (r.w > 0)
             {
                 GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, r.tex->texnum);
 #ifndef __ANDROID__ // (Android: always the ES branch above)
@@ -336,28 +336,31 @@ void averageColors(za::Span<const gltexture_t* const> textures,
 #endif
             }
         }
-        px = static_cast<const float*>(GL_MapBufferRangeFunc(GL_PIXEL_PACK_BUFFER, 0, static_cast<GLsizeiptr>(total),
-            GL_MAP_READ_BIT)); // (the one wait)
+        px = static_cast<const float*>(
+            GL_MapBufferRangeFunc(GL_PIXEL_PACK_BUFFER,
+                                  0,
+                                  static_cast<GLsizeiptr>(total),
+                                  GL_MAP_READ_BIT)); // (the one wait)
     }
-    for(const AverageRead& r : reads)
+    for (const AverageRead& r : reads)
     {
-        if(r.w <= 0 || !px)
+        if (r.w <= 0 || !px)
         {
             out[r.tex] = noAverage;
             continue;
         }
-        const float* p = px + r.offset / sizeof(float);
+        const float*    p = px + r.offset / sizeof(float);
         const za::SizeT n = static_cast<za::SizeT>(r.w) * r.h * 4;
-        glm::vec4 sum{0.f};
-        for(za::SizeT i = 0; i < n; i += 4)
+        glm::vec4       sum{0.f};
+        for (za::SizeT i = 0; i < n; i += 4)
         {
             sum += glm::vec4{p[i], p[i + 1], p[i + 2], p[i + 3]};
         }
         out[r.tex] = sum / static_cast<float>(r.w * r.h);
     }
-    if(pack)
+    if (pack)
     {
-        if(px)
+        if (px)
         {
             GL_UnmapBufferFunc(GL_PIXEL_PACK_BUFFER);
         }
@@ -371,9 +374,9 @@ void resetWater();
 void destroyWorld()
 {
     resetWater();
-    for(GLuint* b : {&colorBuffer, &indexBuffer})
+    for (GLuint* b : {&colorBuffer, &indexBuffer})
     {
-        if(*b)
+        if (*b)
         {
             GL_DeleteBuffer(*b);
             *b = 0;
@@ -382,11 +385,11 @@ void destroyWorld()
     numIndices = 0;
     texRanges.clear();
     levelLiquids.clear();
-    builtWorld = nullptr;
-    builtVbo = 0;
+    builtWorld   = nullptr;
+    builtVbo     = 0;
     builtVboSize = 0;
-    facesDone = 0;
-    centreValid = false;
+    facesDone    = 0;
+    centreValid  = false;
 }
 
 // The world's faces (not its brush entities, not the sky: the cube is cleared to the sky's colour), each in its
@@ -394,10 +397,10 @@ void destroyWorld()
 void buildWorld()
 {
     destroyWorld();
-    const double start = Sys_DoubleTime();
-    qmodel_t* m = cl.worldmodel;
+    const double    start    = Sys_DoubleTime();
+    qmodel_t*       m        = cl.worldmodel;
     const za::SizeT numVerts = gl_bmodel_vbo_size / sizeof(glvert_t);
-    if(!m || !gl_bmodel_vbo || !numVerts)
+    if (!m || !gl_bmodel_vbo || !numVerts)
     {
         return;
     }
@@ -406,14 +409,14 @@ void buildWorld()
     {
         za::U32 albedo, emissive; // packed
     };
-    ankerl::unordered_dense::map<const texture_t*, Colors> colors;
-    za::Vector<za::U32> perVertex(numVerts * 2, 0u);
+    ankerl::unordered_dense::map<const texture_t*, Colors>        colors;
+    za::Vector<za::U32>                                           perVertex(numVerts * 2, 0u);
     ankerl::unordered_dense::map<texture_t*, za::Vector<za::U32>> byTexture;
-    za::Vector<texture_t*> textureOrder; // as first met (the same each build)
+    za::Vector<texture_t*>                                        textureOrder; // as first met (the same each build)
     // The faces drawn, their texture (null: none)
     const auto faceTexture = [&](const msurface_t* s) -> texture_t*
     {
-        if((s->flags & SURF_DRAWSKY) || s->numedges < 3 || s->vbo_firstvert < 0 ||
+        if ((s->flags & SURF_DRAWSKY) || s->numedges < 3 || s->vbo_firstvert < 0 ||
             static_cast<za::SizeT>(s->vbo_firstvert + s->numedges) > numVerts)
         {
             return nullptr;
@@ -426,14 +429,14 @@ void buildWorld()
     ankerl::unordered_dense::map<const gltexture_t*, glm::vec4> averages;
     {
         ankerl::unordered_dense::set<const gltexture_t*> seen;
-        za::Vector<const gltexture_t*> wanted;
-        for(int i = 0; i < m->nummodelsurfaces; i++)
+        za::Vector<const gltexture_t*>                   wanted;
+        for (int i = 0; i < m->nummodelsurfaces; i++)
         {
-            if(const texture_t* t = faceTexture(&m->surfaces[m->firstmodelsurface + i]))
+            if (const texture_t* t = faceTexture(&m->surfaces[m->firstmodelsurface + i]))
             {
-                for(const gltexture_t* g : {t->gltexture, t->fullbright})
+                for (const gltexture_t* g : {t->gltexture, t->fullbright})
                 {
-                    if(g && seen.insert(g).second)
+                    if (g && seen.insert(g).second)
                     {
                         wanted.pushBack(g);
                     }
@@ -444,69 +447,69 @@ void buildWorld()
     }
     const auto averageColor = [&](const gltexture_t* g) { return averages.find(g)->second; };
 
-    for(int i = 0; i < m->nummodelsurfaces; i++)
+    for (int i = 0; i < m->nummodelsurfaces; i++)
     {
         const msurface_t* s = &m->surfaces[m->firstmodelsurface + i];
-        texture_t* t = faceTexture(s);
-        if(!t)
+        texture_t*        t = faceTexture(s);
+        if (!t)
         {
             continue;
         }
-        if((t->type == TEXTYPE_WATER || t->type == TEXTYPE_SLIME) && za::fabs(s->plane->normal[2]) > 0.99f)
+        if ((t->type == TEXTYPE_WATER || t->type == TEXTYPE_SLIME) && za::fabs(s->plane->normal[2]) > 0.99f)
         {
             // (both sides of a level face share its plane; seen from above where the air is over it)
             LevelLiquid l;
-            l.z = s->plane->dist * s->plane->normal[2];
+            l.z    = s->plane->dist * s->plane->normal[2];
             l.mins = {s->mins[0], s->mins[1]};
             l.maxs = {s->maxs[0], s->maxs[1]};
             glm::vec2 mid{0.f}; // its vertices' centroid (in the face: it is convex)
-            for(int k = 0; k < s->numedges; k++)
+            for (int k = 0; k < s->numedges; k++)
             {
-                const int e = m->surfedges[s->firstedge + k];
+                const int    e = m->surfedges[s->firstedge + k];
                 const float* v = m->vertexes[e >= 0 ? m->edges[e].v[0] : m->edges[-e].v[1]].position;
                 mid += glm::vec2{v[0], v[1]};
             }
             mid /= static_cast<float>(s->numedges);
-            l.mid = mid;
-            vec3_t above = {mid.x, mid.y, l.z + 2.f};
-            const mleaf_t* leaf = Mod_PointInLeaf(above, m);
+            l.mid                = mid;
+            vec3_t         above = {mid.x, mid.y, l.z + 2.f};
+            const mleaf_t* leaf  = Mod_PointInLeaf(above, m);
             l.leaf = leaf && leaf->contents != CONTENTS_SOLID ? static_cast<int>(leaf - m->leafs) - 1 : -1;
-            if(l.leaf >= 0 && leaf->contents == CONTENTS_EMPTY)
+            if (l.leaf >= 0 && leaf->contents == CONTENTS_EMPTY)
             {
                 levelLiquids.pushBack(l);
             }
         }
         auto it = colors.find(t);
-        if(it == colors.end())
+        if (it == colors.end())
         {
             const glm::vec4 base = averageColor(t->gltexture);
-            glm::vec3 albedo{base};
-            glm::vec3 emissive{0.f};
-            if(t->type != TEXTYPE_CUTOUT && !TEXTYPE_ISLIQUID(t->type))
+            glm::vec3       albedo{base};
+            glm::vec3       emissive{0.f};
+            if (t->type != TEXTYPE_CUTOUT && !TEXTYPE_ISLIQUID(t->type))
             {
                 // Ironwail's fullbright texels in the texture's alpha (0: unlit), or a texture of their own.
-                albedo = glm::vec3{base} * base.a;
+                albedo   = glm::vec3{base} * base.a;
                 emissive = glm::vec3{base} * (1.f - base.a);
             }
-            if(t->fullbright)
+            if (t->fullbright)
             {
                 emissive += glm::vec3{averageColor(t->fullbright)};
             }
             const za::U32 flag = TEXTYPE_ISLIQUID(t->type) ? 0u : t->type == TEXTYPE_CUTOUT ? 128u : 255u;
-            it = colors.emplace(t, Colors{packColor(albedo, flag), packColor(emissive)}).first;
+            it                 = colors.emplace(t, Colors{packColor(albedo, flag), packColor(emissive)}).first;
         }
-        for(int k = 0; k < s->numedges; k++)
+        for (int k = 0; k < s->numedges; k++)
         {
-            perVertex[(s->vbo_firstvert + k) * 2] = it->second.albedo;
+            perVertex[(s->vbo_firstvert + k) * 2]     = it->second.albedo;
             perVertex[(s->vbo_firstvert + k) * 2 + 1] = it->second.emissive;
         }
         auto bt = byTexture.find(t);
-        if(bt == byTexture.end())
+        if (bt == byTexture.end())
         {
             bt = byTexture.emplace(t, za::Vector<za::U32>{}).first;
             textureOrder.pushBack(t);
         }
-        for(int k = 2; k < s->numedges; k++)
+        for (int k = 2; k < s->numedges; k++)
         {
             bt->second.pushBack(s->vbo_firstvert);
             bt->second.pushBack(s->vbo_firstvert + k - 1);
@@ -516,41 +519,49 @@ void buildWorld()
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, 0);
 
     za::Vector<za::U32> indices;
-    for(texture_t* t : textureOrder)
+    for (texture_t* t : textureOrder)
     {
         const za::Vector<za::U32>& list = byTexture.find(t)->second;
         texRanges.pushBack(TexRange{t, static_cast<GLsizei>(indices.size()), static_cast<GLsizei>(list.size())});
-        for(const za::U32 index : list)
+        for (const za::U32 index : list)
         {
             indices.pushBack(index);
         }
     }
 
-    builtWorld = m;
+    builtWorld      = m;
     builtGeneration = worldGeneration();
-    builtVbo = gl_bmodel_vbo;
-    builtVboSize = gl_bmodel_vbo_size;
-    if(indices.empty())
+    builtVbo        = gl_bmodel_vbo;
+    builtVboSize    = gl_bmodel_vbo_size;
+    if (indices.empty())
     {
         return;
     }
-    colorBuffer = GL_CreateBuffer(GL_ARRAY_BUFFER, GL_STATIC_DRAW, "vr envmap colours",
-        perVertex.size() * sizeof(perVertex[0]), perVertex.data());
-    indexBuffer = GL_CreateBuffer(GL_ELEMENT_ARRAY_BUFFER, GL_STATIC_DRAW, "vr envmap indices",
-        indices.size() * sizeof(indices[0]), indices.data());
-    numIndices = static_cast<GLsizei>(indices.size());
-    Con_DPrintf("VR envmap: %d triangles, %d textures, built in %.1f ms\n", numIndices / 3,
-        static_cast<int>(colors.size()), (Sys_DoubleTime() - start) * 1000.0);
+    colorBuffer = GL_CreateBuffer(GL_ARRAY_BUFFER,
+                                  GL_STATIC_DRAW,
+                                  "vr envmap colours",
+                                  perVertex.size() * sizeof(perVertex[0]),
+                                  perVertex.data());
+    indexBuffer = GL_CreateBuffer(GL_ELEMENT_ARRAY_BUFFER,
+                                  GL_STATIC_DRAW,
+                                  "vr envmap indices",
+                                  indices.size() * sizeof(indices[0]),
+                                  indices.data());
+    numIndices  = static_cast<GLsizei>(indices.size());
+    Con_DPrintf("VR envmap: %d triangles, %d textures, built in %.1f ms\n",
+                numIndices / 3,
+                static_cast<int>(colors.size()),
+                (Sys_DoubleTime() - start) * 1000.0);
 }
 
 [[nodiscard]] bool ensureTargets()
 {
-    if(cube || failed)
+    if (cube || failed)
     {
         return !failed;
     }
     program = gfx::glProgram(vertexShader().cStr(), fragmentShader, "vr envmap");
-    if(!program)
+    if (!program)
     {
         failed = true;
         return false;
@@ -570,11 +581,12 @@ void buildWorld()
     // One view per face, so that only the face just drawn gets its mipmaps made again (not all six). Not under
     // -glescompat (ES 3.2 has no texture views; OES/EXT_texture_view on the Quest: [?]): the whole cube's mipmaps.
     using TextureViewFn = void(APIENTRY*)(GLuint, GLenum, GLuint, GLenum, GLuint, GLuint, GLuint, GLuint);
-    if(const auto textureView =
-            VR_GLESForm(VR_GLES_FORM_VIEWS) ? nullptr : reinterpret_cast<TextureViewFn>(SDL_GL_GetProcAddress("glTextureView")))
+    if (const auto textureView = VR_GLESForm(VR_GLES_FORM_VIEWS)
+                                     ? nullptr
+                                     : reinterpret_cast<TextureViewFn>(SDL_GL_GetProcAddress("glTextureView")))
     {
         glGenTextures(6, faceViews);
-        for(int f = 0; f < 6; f++)
+        for (int f = 0; f < 6; f++)
         {
             textureView(faceViews[f], GL_TEXTURE_2D, cube, GL_R11F_G11F_B10F, 0, levels, static_cast<GLuint>(f), 1);
             GL_ObjectLabelFunc(GL_TEXTURE, faceViews[f], -1, "envmap face view"); // (vr_vram_report: no storage of its own)
@@ -593,7 +605,7 @@ void buildWorld()
     GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, depth, 0);
     const bool ok = GL_CheckFramebufferStatusFunc(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE;
     GL_BindFramebufferFunc(GL_FRAMEBUFFER, 0);
-    if(!ok)
+    if (!ok)
     {
         Con_Warning("VR envmap: framebuffer incomplete\n");
         shutdown();
@@ -608,9 +620,9 @@ void buildWorld()
 [[nodiscard]] glm::vec3 viewPoint()
 {
     const hands::State& s = hands::current();
-    glm::vec3 p = (s.pos[0] + s.pos[1]) * 0.5f;
-    vec3_t q{p.x, p.y, p.z};
-    if(Mod_PointInLeaf(q, cl.worldmodel)->contents == CONTENTS_SOLID)
+    glm::vec3           p = (s.pos[0] + s.pos[1]) * 0.5f;
+    vec3_t              q{p.x, p.y, p.z};
+    if (Mod_PointInLeaf(q, cl.worldmodel)->contents == CONTENTS_SOLID)
     {
         p = s.head;
     }
@@ -623,10 +635,10 @@ void drawFace(GLuint tex, int face, const glm::vec3& at, const GLfloat clear[4],
 {
     // Reversed depth to [0, 1] (the engine's glClipControl), infinitely far: depth = near / distance.
     glm::mat4 proj{0.f};
-    proj[0][0] = 1.f; // 90 degrees
-    proj[1][1] = 1.f;
-    proj[2][3] = -1.f;
-    proj[3][2] = nearZ;
+    proj[0][0]               = 1.f; // 90 degrees
+    proj[1][1]               = 1.f;
+    proj[2][3]               = -1.f;
+    proj[3][2]               = nearZ;
     const glm::mat4 viewProj = proj * glm::lookAt(at, at + faceForward[face], faceUp[face]);
 
     GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_CUBE_MAP_POSITIVE_X + face, tex, 0);
@@ -635,27 +647,29 @@ void drawFace(GLuint tex, int face, const glm::vec3& at, const GLfloat clear[4],
     GL_ClearBufferfvFunc(GL_DEPTH, 0, &far0);
     GL_UniformMatrix4fvFunc(0, 1, GL_FALSE, glm::value_ptr(viewProj));
     GL_Uniform3fFunc(97, at.x, at.y, at.z);
-    if(!textured)
+    if (!textured)
     {
         GL_Uniform1iFunc(96, 0);
         glDrawElements(GL_TRIANGLES, numIndices, GL_UNSIGNED_INT, nullptr);
         return;
     }
-    for(const TexRange& r : texRanges) // a texture at a time, as it is now (animated ones)
+    for (const TexRange& r : texRanges) // a texture at a time, as it is now (animated ones)
     {
         const texture_t* t = R_TextureAnimation(r.texture, 0);
-        if(!t || !t->gltexture)
+        if (!t || !t->gltexture)
         {
             t = r.texture;
         }
         GL_Bind(GL_TEXTURE1, t->gltexture);
-        if(t->fullbright)
+        if (t->fullbright)
         {
             GL_Bind(GL_TEXTURE2, t->fullbright);
         }
         GL_Uniform1iFunc(96, t->fullbright ? 2 : 1);
-        glDrawElements(GL_TRIANGLES, r.count, GL_UNSIGNED_INT,
-            reinterpret_cast<void*>(static_cast<za::UIntPtrT>(r.first) * sizeof(za::U32)));
+        glDrawElements(GL_TRIANGLES,
+                       r.count,
+                       GL_UNSIGNED_INT,
+                       reinterpret_cast<void*>(static_cast<za::UIntPtrT>(r.first) * sizeof(za::U32)));
     }
 }
 
@@ -666,7 +680,7 @@ void bindWorld()
     GL_UseProgram(program);
     GL_Uniform1fFunc(1, lighting::lightContrast());
     GL_Uniform1fFunc(98, lighting::ambientFloor()); // the reflections are lit as the room is
-    for(int i = 0; i < numStyles; i++)
+    for (int i = 0; i < numStyles; i++)
     {
         GL_Uniform1fFunc(2 + i, r_lightbuffer.lightstyles[i]);
     }
@@ -686,7 +700,8 @@ void bindWorld()
 // The world's buffers for this map (made again for a new one, or the brush models' vertices made again).
 [[nodiscard]] bool ensureWorld()
 {
-    if(builtWorld != cl.worldmodel || builtGeneration != worldGeneration() || builtVbo != gl_bmodel_vbo || builtVboSize != gl_bmodel_vbo_size)
+    if (builtWorld != cl.worldmodel || builtGeneration != worldGeneration() || builtVbo != gl_bmodel_vbo ||
+        builtVboSize != gl_bmodel_vbo_size)
     {
         QVR_PROFILE("env cube build");
         buildWorld();
@@ -705,41 +720,41 @@ void bindWorld()
 namespace wet
 {
 
-constexpr int size = 128;           // each face's texels
-constexpr int levels = 8;           // 128 down to 1
-constexpr float above = 8.f;        // units over the surface its centre is
-constexpr float range = 1536.f;     // how far from the head a surface may be to be chosen
+constexpr int   size   = 128;        // each face's texels
+constexpr int   levels = 8;          // 128 down to 1
+constexpr float above  = 8.f;        // units over the surface its centre is
+constexpr float range  = 1536.f;     // how far from the head a surface may be to be chosen
 constexpr float switchMargin = 64.f; // how much nearer another height's surface must be to take the cube from this one's
-constexpr float moveUnits = 32.f;   // how far the place wanted moves before a cube is made there
-constexpr int facesPerFrame = 2;
-constexpr int refreshEvery = 12;    // frames between rounds while the place stays (flickering lights, doors)
-constexpr float skyDistance = 8192.f;
-constexpr float fadeDistance = 1280.f; // how far across from its centre the reflection fades out (from 0.6 of it)
+constexpr float moveUnits     = 32.f; // how far the place wanted moves before a cube is made there
+constexpr int   facesPerFrame = 2;
+constexpr int   refreshEvery  = 12; // frames between rounds while the place stays (flickering lights, doors)
+constexpr float skyDistance   = 8192.f;
+constexpr float fadeDistance  = 1280.f; // how far across from its centre the reflection fades out (from 0.6 of it)
 
 struct Cube
 {
-    GLuint tex = 0;
+    GLuint    tex = 0;
     glm::vec3 centre{0.f};
-    float planeZ = 0.f;
-    bool valid = false;
+    float     planeZ = 0.f;
+    bool      valid  = false;
 };
-Cube cubes[2];
-int front = 0;
-GLuint depth = 0;
-GLuint fbo = 0;
-bool failed = false;
-bool active = false;  // a surface was chosen this frame (the shaders read the front cube)
-bool inRound = false; // a round of faces under way into the back cube
-int nextFace = 0;
-int sinceRound = 0;
+Cube   cubes[2];
+int    front      = 0;
+GLuint depth      = 0;
+GLuint fbo        = 0;
+bool   failed     = false;
+bool   active     = false; // a surface was chosen this frame (the shaders read the front cube)
+bool   inRound    = false; // a round of faces under way into the back cube
+int    nextFace   = 0;
+int    sinceRound = 0;
 
 [[nodiscard]] bool ensureTargets()
 {
-    if(fbo || failed)
+    if (fbo || failed)
     {
         return !failed;
     }
-    for(Cube& c : cubes)
+    for (Cube& c : cubes)
     {
         glGenTextures(1, &c.tex);
         GL_BindNative(GL_TEXTURE0, GL_TEXTURE_CUBE_MAP, c.tex);
@@ -767,7 +782,7 @@ int sinceRound = 0;
     GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, depth, 0);
     const bool ok = GL_CheckFramebufferStatusFunc(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE;
     GL_BindFramebufferFunc(GL_FRAMEBUFFER, 0);
-    if(!ok)
+    if (!ok)
     {
         Con_Warning("VR water cube: framebuffer incomplete\n");
         failed = true;
@@ -778,27 +793,27 @@ int sinceRound = 0;
 
 void destroy()
 {
-    if(fbo)
+    if (fbo)
     {
         GL_DeleteFramebuffersFunc(1, &fbo);
         fbo = 0;
     }
-    for(Cube& c : cubes)
+    for (Cube& c : cubes)
     {
-        if(c.tex)
+        if (c.tex)
         {
             GL_DeleteNativeTexture(c.tex);
             c.tex = 0;
         }
         c.valid = false;
     }
-    if(depth)
+    if (depth)
     {
         GL_DeleteNativeTexture(depth);
         depth = 0;
     }
-    failed = false;
-    active = false;
+    failed  = false;
+    active  = false;
     inRound = false;
 }
 
@@ -808,48 +823,48 @@ void destroy()
 [[nodiscard]] bool wantedPlace(glm::vec3& at, float& planeZ)
 {
     const glm::vec3 head = hands::current().head;
-    vec3_t h{head.x, head.y, head.z};
-    mleaf_t* leaf = Mod_PointInLeaf(h, cl.worldmodel);
-    if(!leaf || leaf->contents != CONTENTS_EMPTY)
+    vec3_t          h{head.x, head.y, head.z};
+    mleaf_t*        leaf = Mod_PointInLeaf(h, cl.worldmodel);
+    if (!leaf || leaf->contents != CONTENTS_EMPTY)
     {
         return false;
     }
-    const byte* vis = Mod_LeafPVS(leaf, cl.worldmodel);
-    const Cube& f = cubes[front];
-    const LevelLiquid* best = nullptr;
+    const byte*        vis      = Mod_LeafPVS(leaf, cl.worldmodel);
+    const Cube&        f        = cubes[front];
+    const LevelLiquid* best     = nullptr;
     const LevelLiquid* bestHere = nullptr; // at the front cube's height
-    float bestDist = range, bestHereDist = range;
-    for(const LevelLiquid& l : levelLiquids)
+    float              bestDist = range, bestHereDist = range;
+    for (const LevelLiquid& l : levelLiquids)
     {
-        if(l.z > head.z - 1.f || (vis && !(vis[l.leaf >> 3] & (1 << (l.leaf & 7)))))
+        if (l.z > head.z - 1.f || (vis && !(vis[l.leaf >> 3] & (1 << (l.leaf & 7)))))
         {
             continue;
         }
         const glm::vec2 nearest = glm::clamp(glm::vec2{head}, l.mins, l.maxs);
-        const float d = glm::length(glm::vec3{nearest - glm::vec2{head}, l.z - head.z});
-        if(d < bestDist)
+        const float     d       = glm::length(glm::vec3{nearest - glm::vec2{head}, l.z - head.z});
+        if (d < bestDist)
         {
             bestDist = d;
-            best = &l;
+            best     = &l;
         }
-        if(f.valid && za::fabs(l.z - f.planeZ) < 0.5f && d < bestHereDist)
+        if (f.valid && za::fabs(l.z - f.planeZ) < 0.5f && d < bestHereDist)
         {
             bestHereDist = d;
-            bestHere = &l;
+            bestHere     = &l;
         }
     }
-    if(bestHere && bestHereDist <= bestDist + switchMargin)
+    if (bestHere && bestHereDist <= bestDist + switchMargin)
     {
         best = bestHere;
     }
-    if(!best)
+    if (!best)
     {
         return false;
     }
     planeZ = best->z;
-    at = glm::vec3{glm::clamp(glm::vec2{head}, best->mins, best->maxs), best->z + above};
+    at     = glm::vec3{glm::clamp(glm::vec2{head}, best->mins, best->maxs), best->z + above};
     vec3_t p{at.x, at.y, at.z};
-    if(Mod_PointInLeaf(p, cl.worldmodel)->contents == CONTENTS_SOLID)
+    if (Mod_PointInLeaf(p, cl.worldmodel)->contents == CONTENTS_SOLID)
     {
         at = glm::vec3{best->mid, best->z + above};
     }
@@ -859,18 +874,18 @@ void destroy()
 void update()
 {
     active = false;
-    if(vr_water_reflections.value <= 0.f || vr_water_fresnel.value <= 0.f || !cl.worldmodel || !gl_clipcontrol_able ||
+    if (vr_water_reflections.value <= 0.f || vr_water_fresnel.value <= 0.f || !cl.worldmodel || !gl_clipcontrol_able ||
         !lightmap_texture)
     {
         return;
     }
-    if(!ensureWorld() || levelLiquids.empty() || !ensureTargets())
+    if (!ensureWorld() || levelLiquids.empty() || !ensureTargets())
     {
         return;
     }
     glm::vec3 at;
-    float planeZ = 0.f;
-    if(!wantedPlace(at, planeZ))
+    float     planeZ = 0.f;
+    if (!wantedPlace(at, planeZ))
     {
         return;
     }
@@ -878,19 +893,19 @@ void update()
 
     Cube& f = cubes[front];
     Cube& b = cubes[1 - front];
-    if(!inRound)
+    if (!inRound)
     {
         const bool moved = !f.valid || za::fabs(planeZ - f.planeZ) > 0.5f || glm::distance(at, f.centre) > moveUnits;
-        if(!moved && ++sinceRound < refreshEvery)
+        if (!moved && ++sinceRound < refreshEvery)
         {
             return;
         }
-        inRound = true;
-        nextFace = 0;
+        inRound    = true;
+        nextFace   = 0;
         sinceRound = 0;
-        b.valid = false;
-        b.centre = moved ? at : f.centre;
-        b.planeZ = moved ? planeZ : f.planeZ;
+        b.valid    = false;
+        b.centre   = moved ? at : f.centre;
+        b.planeZ   = moved ? planeZ : f.planeZ;
     }
 
     QVR_GPU_PROFILE("water cube");
@@ -899,18 +914,18 @@ void update()
     glViewport(0, 0, size, size);
     bindWorld();
     const GLfloat sky[4] = {skyflatcolor[0], skyflatcolor[1], skyflatcolor[2], skyDistance};
-    for(int i = 0; i < facesPerFrame && nextFace < 6; i++)
+    for (int i = 0; i < facesPerFrame && nextFace < 6; i++)
     {
         drawFace(b.tex, nextFace++, b.centre, sky, true);
     }
     GL_BindFramebufferFunc(GL_FRAMEBUFFER, 0);
-    if(nextFace >= 6)
+    if (nextFace >= 6)
     {
         GL_BindNative(GL_TEXTURE0, GL_TEXTURE_CUBE_MAP, b.tex);
         GL_GenerateMipmapFunc(GL_TEXTURE_CUBE_MAP);
         GL_BindNative(GL_TEXTURE0, GL_TEXTURE_CUBE_MAP, 0);
         b.valid = true;
-        front = 1 - front;
+        front   = 1 - front;
         inRound = false;
     }
     GL_EndGroup();
@@ -920,20 +935,20 @@ void update()
 
 void resetWater()
 {
-    for(wet::Cube& c : wet::cubes)
+    for (wet::Cube& c : wet::cubes)
     {
         c.valid = false;
     }
     wet::inRound = false;
-    wet::active = false;
+    wet::active  = false;
 }
 
 } // namespace
 
 void prepare()
 {
-    if((vr_weapon_reflections.value > 0.f || vr_water_reflections.value != 0.f) && cl.worldmodel && gl_clipcontrol_able &&
-        lightmap_texture)
+    if ((vr_weapon_reflections.value > 0.f || vr_water_reflections.value != 0.f) && cl.worldmodel &&
+        gl_clipcontrol_able && lightmap_texture)
     {
         QVR_PROFILE("env cube build");
         (void)ensureWorld();
@@ -944,28 +959,28 @@ void update()
 {
     wet::update(); // the water's (vr_water_reflections)
 
-    if(vr_weapon_reflections.value <= 0.f || !cl.worldmodel || !gl_clipcontrol_able || !lightmap_texture ||
+    if (vr_weapon_reflections.value <= 0.f || !cl.worldmodel || !gl_clipcontrol_able || !lightmap_texture ||
         host_framecount - lastWanted > wantedFrames)
     {
         return;
     }
-    if(!ensureWorld())
+    if (!ensureWorld())
     {
         return;
     }
 
     // One face a frame while the cube's round is under way or the hands have moved, else one every few frames
     // (flickering lights, doors); each round of six faces is seen from one place.
-    const glm::vec3 p = viewPoint();
-    const bool moved = !centreValid || glm::distance(p, centre) > moveUnits;
+    const glm::vec3 p     = viewPoint();
+    const bool      moved = !centreValid || glm::distance(p, centre) > moveUnits;
     ++sinceFace;
-    if(facesDone >= 6 && !moved && sinceFace < stillEvery)
+    if (facesDone >= 6 && !moved && sinceFace < stillEvery)
     {
         return;
     }
-    if(nextFace == 0)
+    if (nextFace == 0)
     {
-        centre = p;
+        centre      = p;
         centreValid = true;
     }
     sinceFace = 0;
@@ -976,14 +991,14 @@ void update()
     glViewport(0, 0, size, size);
     bindWorld();
 
-    const int face = nextFace;
+    const int     face   = nextFace;
     const GLfloat sky[4] = {0.16f, 0.17f, 0.2f, 1.f};
     drawFace(cube, face, centre, sky, false);
-    nextFace = (nextFace + 1) % 6;
+    nextFace  = (nextFace + 1) % 6;
     facesDone = za::min(facesDone + 1, 1 << 20);
 
     GL_BindFramebufferFunc(GL_FRAMEBUFFER, 0);
-    if(faceViews[face])
+    if (faceViews[face])
     {
         // That face's levels only: the others' are as they were made.
         GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, faceViews[face]);
@@ -1002,38 +1017,38 @@ void update()
 // vr_envmap_dump: the cube's faces (+X -X +Y -Y +Z -Z, as GL samples them) side by side into <gamedir>/envmap.tga.
 void dump_f()
 {
-    if(!cube || facesDone < 6)
+    if (!cube || facesDone < 6)
     {
         Con_Printf("vr_envmap_dump: no cube yet (hold a weapon, vr_weapon_reflections 1)\n");
         return;
     }
-    za::Vector<float> face(size * size * 3);
+    za::Vector<float>  face(size * size * 3);
     za::Vector<za::U8> img(18 + size * 6 * size * 3, 0);
-    img[2] = 2; // uncompressed true colour
+    img[2]  = 2; // uncompressed true colour
     img[12] = static_cast<za::U8>((size * 6) & 255);
     img[13] = static_cast<za::U8>((size * 6) >> 8);
     img[14] = static_cast<za::U8>(size & 255);
     img[15] = static_cast<za::U8>(size >> 8);
     img[16] = 24;
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_CUBE_MAP, cube);
-    for(int f = 0; f < 6; f++)
+    for (int f = 0; f < 6; f++)
     {
         VR_GLGetTexImage(GL_TEXTURE_CUBE_MAP_POSITIVE_X + f, 0, GL_RGB, GL_FLOAT, face.data());
-        for(int y = 0; y < size; y++)
+        for (int y = 0; y < size; y++)
         {
-            for(int x = 0; x < size; x++)
+            for (int x = 0; x < size; x++)
             {
                 const float* c = &face[(y * size + x) * 3];
-                za::U8* d = &img[18 + (y * size * 6 + f * size + x) * 3];
-                d[0] = static_cast<za::U8>(za::clamp(c[2], 0.f, 1.f) * 255.f);
-                d[1] = static_cast<za::U8>(za::clamp(c[1], 0.f, 1.f) * 255.f);
-                d[2] = static_cast<za::U8>(za::clamp(c[0], 0.f, 1.f) * 255.f);
+                za::U8*      d = &img[18 + (y * size * 6 + f * size + x) * 3];
+                d[0]           = static_cast<za::U8>(za::clamp(c[2], 0.f, 1.f) * 255.f);
+                d[1]           = static_cast<za::U8>(za::clamp(c[1], 0.f, 1.f) * 255.f);
+                d[2]           = static_cast<za::U8>(za::clamp(c[0], 0.f, 1.f) * 255.f);
             }
         }
     }
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_CUBE_MAP, 0);
     const char* path = va("%s/envmap.tga", com_gamedir);
-    if(FILE* file = fopen(path, "wb"))
+    if (FILE* file = fopen(path, "wb"))
     {
         fwrite(img.data(), 1, img.size(), file);
         fclose(file);
@@ -1048,14 +1063,14 @@ void init()
 
 void readbackTest(int& passed, int& failed)
 {
-    if(!cube || facesDone < 6)
+    if (!cube || facesDone < 6)
     {
         return;
     }
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_CUBE_MAP, cube);
-    for(int f = 0; f < 6; f++)
+    for (int f = 0; f < 6; f++)
     {
-        for(int level = 0; level < levels; level++)
+        for (int level = 0; level < levels; level++)
         {
             const int same = gfx::readTexImageSame(GL_TEXTURE_CUBE_MAP_POSITIVE_X + f, level, GL_RGBA, GL_FLOAT, "envmap");
             (same > 0 ? passed : failed)++;
@@ -1068,35 +1083,35 @@ void shutdown()
 {
     destroyWorld();
     wet::destroy();
-    if(fbo)
+    if (fbo)
     {
         GL_DeleteFramebuffersFunc(1, &fbo);
         fbo = 0;
     }
-    for(GLuint& v : faceViews)
+    for (GLuint& v : faceViews)
     {
-        if(v)
+        if (v)
         {
             GL_DeleteNativeTexture(v);
             v = 0;
         }
     }
-    for(GLuint* t : {&cube, &depth})
+    for (GLuint* t : {&cube, &depth})
     {
-        if(*t)
+        if (*t)
         {
             GL_DeleteNativeTexture(*t);
             *t = 0;
         }
     }
-    if(program)
+    if (program)
     {
         GL_DeleteProgramFunc(program);
         program = 0;
     }
     facesDone = 0;
-    nextFace = 0;
-    failed = false;
+    nextFace  = 0;
+    failed    = false;
 }
 
 [[nodiscard]] bool ready()
@@ -1121,10 +1136,10 @@ void wanted()
 
 void waterFrameData(float out[4], float out2[4], bool eyeInLiquid)
 {
-    const wet::Cube& f = wet::cubes[wet::front];
-    const bool on = wet::active && f.valid && !eyeInLiquid;
+    const wet::Cube& f  = wet::cubes[wet::front];
+    const bool       on = wet::active && f.valid && !eyeInLiquid;
     geom::store(f.centre, out);
-    out[3] = on ? za::clamp(vr_water_reflections.value, 0.f, 1.f) : 0.f;
+    out[3]  = on ? za::clamp(vr_water_reflections.value, 0.f, 1.f) : 0.f;
     out2[0] = f.planeZ;
     out2[1] = wet::fadeDistance;
     out2[2] = 0.5f; // a little softer than its texels: they are coarse
@@ -1157,29 +1172,31 @@ constexpr float madeMetal = 0.2f, madeLod = 3.5f;
     struct Entry
     {
         modelmeta::Id id;
-        float metal;
-        float lod; // the cube's mip level read: blurrier (rougher) the higher
+        float         metal;
+        float         lod; // the cube's mip level read: blurrier (rougher) the higher
     };
     static constexpr Entry table[] = {
+        // clang-format off
         {modelmeta::Id::VShot, 1.f, 2.5f},    {modelmeta::Id::VShot2, 1.f, 2.5f}, {modelmeta::Id::VNail, 1.f, 2.5f},
         {modelmeta::Id::VNail2, 1.f, 2.5f},   {modelmeta::Id::VRock, 0.8f, 3.f},  {modelmeta::Id::VRock2, 0.8f, 3.f},
         {modelmeta::Id::VLight, 0.9f, 2.5f},  {modelmeta::Id::VAxe, 0.9f, 2.f},   {modelmeta::Id::VKsword, 1.f, 1.5f},
         {modelmeta::Id::VHksword, 1.f, 1.5f}, {modelmeta::Id::VDagger, 1.f, 1.5f}, {modelmeta::Id::VHammer, 0.8f, 2.5f},
         {modelmeta::Id::VCrowbar, 0.5f, 3.f}, // (painted: its worn steel shows at the edges and the ends)
         {modelmeta::Id::Mg3SuperAxe, 0.8f, 2.5f}, {modelmeta::Id::Mg3SuperAxeGlow, 0.8f, 2.5f}, // (MG3's, as Mjolnir)
+        // clang-format on
         // (AD's Widowmaker, its hand-made art: painted, rusted panels. At the others' 0.7 its grey panels mirrored a bright
         // room near-white in the hand, far lighter than the pickup's dark look: his note 2026-10-29.)
         {modelmeta::Id::AdVrWidowmaker, madeMetal, madeLod},
     };
-    for(const Entry& e : table)
+    for (const Entry& e : table)
     {
-        if(id == e.id)
+        if (id == e.id)
         {
             lod = e.lod;
             return e.metal;
         }
     }
-    if(made)
+    if (made)
     {
         lod = madeLod;
         return madeMetal;
@@ -1195,30 +1212,30 @@ constexpr float madeMetal = 0.2f, madeLod = 3.5f;
 extern "C" void VR_AliasSurface(const entity_t* e, float out[4])
 {
     out[0] = out[1] = out[2] = out[3] = 0.f;
-    if(!e || !e->model || e->model->type != mod_alias)
+    if (!e || !e->model || e->model->type != mod_alias)
     {
         return;
     }
-    const auto& info = modelmeta::get(e->model);
-    const bool view = e == &cl.viewent || VR_IsViewEntity(e);
-    const bool self = e == &cl_entities[cl.viewentity];
-    const bool weapon = view && weapons::slotForModel(e->model) >= 0 && !info.has(modelmeta::Trait::Hand);
+    const auto& info   = modelmeta::get(e->model);
+    const bool  view   = e == &cl.viewent || VR_IsViewEntity(e);
+    const bool  self   = e == &cl_entities[cl.viewentity];
+    const bool  weapon = view && weapons::slotForModel(e->model) >= 0 && !info.has(modelmeta::Trait::Hand);
 
     // Rim light: monsters and things full, held weapons less, your hands a little, your body not (seen from
     // inside, its edges are everywhere).
     const float rim = za::clamp(vr_rim_light.value, 0.f, 1.f);
-    if(self)
+    if (self)
     {
         out[0] = 0.f;
     }
-    else if(weapon)
+    else if (weapon)
     {
         out[0] = rim * 0.6f;
     }
-    else if(view)
+    else if (view)
     {
         const bool hand = info.has(modelmeta::Trait::Hand);
-        out[0] = hand ? rim * 0.35f : 0.f;
+        out[0]          = hand ? rim * 0.35f : 0.f;
     }
     else
     {
@@ -1228,29 +1245,29 @@ extern "C" void VR_AliasSurface(const entity_t* e, float out[4])
     // Reflections: held weapons, and weapons lying close to the cube's place (its view of the room is roughly
     // theirs within a few metres).
     const float strength = za::clamp(vr_weapon_reflections_strength.value, 0.f, 2.f);
-    if(vr_weapon_reflections.value <= 0.f || strength <= 0.f)
+    if (vr_weapon_reflections.value <= 0.f || strength <= 0.f)
     {
         return;
     }
-    float lod = 3.f;
+    float lod   = 3.f;
     float metal = 0.f;
-    if(weapon)
+    if (weapon)
     {
         metal = weaponMetal(info.id, lod, adweapons::isMade(e->model->name));
     }
-    else if(!view && (info.has(modelmeta::Trait::WorldWeapon) || info.has(modelmeta::Trait::ViewWeapon)))
+    else if (!view && (info.has(modelmeta::Trait::WorldWeapon) || info.has(modelmeta::Trait::ViewWeapon)))
     {
         metal = weaponMetal(info.id, lod, adweapons::isMade(e->model->name)) * 0.8f;
         const glm::vec3 o{e->origin[0], e->origin[1], e->origin[2]};
         metal *= 1.f - glm::smoothstep(96.f, 256.f, glm::distance(o, envmap::place()));
         lod += 0.5f;
     }
-    if(metal <= 0.f)
+    if (metal <= 0.f)
     {
         return;
     }
     envmap::wanted();
-    if(!envmap::ready())
+    if (!envmap::ready())
     {
         return;
     }

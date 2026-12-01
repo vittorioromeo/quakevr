@@ -21,14 +21,14 @@ namespace qvr::verlet
 
 void fall(glm::vec3* p, glm::vec3* prev, const char* pinned, za::SizeT n, float dt, float lastDt, float drag, float gravity)
 {
-    const float keep = za::exp(-drag * dt) * (lastDt > 0.f ? dt / lastDt : 1.f);
+    const float     keep = za::exp(-drag * dt) * (lastDt > 0.f ? dt / lastDt : 1.f);
     const glm::vec3 down{0.f, 0.f, -gravity * dt * dt};
-    for(za::SizeT i = 0; i < n; i++)
+    for (za::SizeT i = 0; i < n; i++)
     {
-        if(!pinned[i])
+        if (!pinned[i])
         {
             const glm::vec3 v = (p[i] - prev[i]) * keep;
-            prev[i] = p[i];
+            prev[i]           = p[i];
             p[i] += v + down;
         }
     }
@@ -36,17 +36,17 @@ void fall(glm::vec3* p, glm::vec3* prev, const char* pinned, za::SizeT n, float 
 
 void holdLengths(glm::vec3* p, const char* pinned, za::SizeT n, const float* rest, int iterations, float stiffness)
 {
-    for(int it = 0; it < iterations; it++)
+    for (int it = 0; it < iterations; it++)
     {
-        for(za::SizeT j = 0; j + 1 < n; j++)
+        for (za::SizeT j = 0; j + 1 < n; j++)
         {
-            glm::vec3& a = p[j];
-            glm::vec3& b = p[j + 1];
-            const float wa = pinned[j] ? 0.f : 1.f;
-            const float wb = pinned[j + 1] ? 0.f : 1.f;
-            const glm::vec3 d = b - a;
-            const float len = glm::length(d);
-            if(len <= rest[j] || wa + wb <= 0.f)
+            glm::vec3&      a   = p[j];
+            glm::vec3&      b   = p[j + 1];
+            const float     wa  = pinned[j] ? 0.f : 1.f;
+            const float     wb  = pinned[j + 1] ? 0.f : 1.f;
+            const glm::vec3 d   = b - a;
+            const float     len = glm::length(d);
+            if (len <= rest[j] || wa + wb <= 0.f)
             {
                 continue;
             }
@@ -60,13 +60,13 @@ void holdLengths(glm::vec3* p, const char* pinned, za::SizeT n, const float* res
 namespace
 {
 
-// `q` moved along the line from `at` to within lo .. hi of `at`, `prevQ` with it (the move gives it no speed). `fallback`:
-// the way to go when the two are on the same spot. False when it was within them.
+// `q` moved along the line from `at` to within lo .. hi of `at`, `prevQ` with it (the move gives it no speed).
+// `fallback`: the way to go when the two are on the same spot. False when it was within them.
 bool keepWithin(const glm::vec3& at, glm::vec3& q, glm::vec3& prevQ, float lo, float hi, const glm::vec3& fallback)
 {
-    const glm::vec3 d = q - at;
-    const float len = glm::length(d);
-    if(len >= lo && len <= hi)
+    const glm::vec3 d   = q - at;
+    const float     len = glm::length(d);
+    if (len >= lo && len <= hi)
     {
         return false;
     }
@@ -80,84 +80,97 @@ bool keepWithin(const glm::vec3& at, glm::vec3& q, glm::vec3& prevQ, float lo, f
 
 void limitPieces(glm::vec3* p, glm::vec3* prev, const char* pinned, za::SizeT n, const float* rest, float share, int rounds)
 {
-    if(n < 3)
+    if (n < 3)
     {
         return;
     }
-    const glm::vec3 chord = p[n - 1] - p[0];
-    const float chordLen = glm::length(chord);
-    const glm::vec3 way = chordLen > 1e-4f ? chord / chordLen : glm::vec3{0.f, 0.f, -1.f};
-    for(int round = 0; round < rounds; round++)
+    const glm::vec3 chord    = p[n - 1] - p[0];
+    const float     chordLen = glm::length(chord);
+    const glm::vec3 way      = chordLen > 1e-4f ? chord / chordLen : glm::vec3{0.f, 0.f, -1.f};
+    for (int round = 0; round < rounds; round++)
     {
         bool moved = false;
         // (From the last point back, then from the first on: each pass moves only the point it comes to, so a limit an
         // end's move broke is passed along the chain in one go.)
-        for(za::SizeT j = n - 1; j > 0; j--)
+        for (za::SizeT j = n - 1; j > 0; j--)
         {
-            if(!pinned[j - 1])
+            if (!pinned[j - 1])
             {
-                moved = keepWithin(p[j], p[j - 1], prev[j - 1], rest[j - 1] * (1.f - share), rest[j - 1] * (1.f + share), -way) || moved;
+                moved = keepWithin(p[j], p[j - 1], prev[j - 1], rest[j - 1] * (1.f - share), rest[j - 1] * (1.f + share), -way) ||
+                        moved;
             }
         }
-        for(za::SizeT j = 0; j + 1 < n; j++)
+        for (za::SizeT j = 0; j + 1 < n; j++)
         {
-            if(!pinned[j + 1])
+            if (!pinned[j + 1])
             {
-                moved = keepWithin(p[j], p[j + 1], prev[j + 1], rest[j] * (1.f - share), rest[j] * (1.f + share), way) || moved;
+                moved = keepWithin(p[j], p[j + 1], prev[j + 1], rest[j] * (1.f - share), rest[j] * (1.f + share), way) ||
+                        moved;
             }
         }
-        if(!moved)
+        if (!moved)
         {
             return;
         }
     }
 }
 
-void collide(glm::vec3* p, glm::vec3* prev, const glm::vec3* from, const char* pinned, za::SizeT n, float rad, float slide,
-    int* traces, char* touching, bool serverWorld)
+void collide(glm::vec3*       p,
+             glm::vec3*       prev,
+             const glm::vec3* from,
+             const char*      pinned,
+             za::SizeT        n,
+             float            rad,
+             float            slide,
+             int*             traces,
+             char*            touching,
+             bool             serverWorld)
 {
-    int count = 0;
-    const auto touch = [&](za::SizeT i) {
-        if(touching)
+    int        count = 0;
+    const auto touch = [&](za::SizeT i)
+    {
+        if (touching)
         {
             touching[i] = 1;
         }
     };
-    if(touching)
+    if (touching)
     {
-        for(za::SizeT i = 0; i < n; i++)
+        for (za::SizeT i = 0; i < n; i++)
         {
             touching[i] = 0;
         }
     }
-    const auto trace = [&](const glm::vec3& a, const glm::vec3& b) {
+    const auto trace = [&](const glm::vec3& a, const glm::vec3& b)
+    {
         count++;
         return serverWorld ? worldtrace::serverLine(a, b, nullptr) : worldtrace::world(a, b);
     };
-    for(za::SizeT i = 0; i < n; i++)
+    for (za::SizeT i = 0; i < n; i++)
     {
-        if(pinned[i])
+        if (pinned[i])
         {
             continue;
         }
         // Lying on the floor: held its thickness over it, its speed into it gone and some of its speed along it lost.
         // (A point moved only by the trace below sank through the thickness each frame and was put back on top: the
         // slack on the floor bounced by the thickness, many times a second.)
-        const auto settle = [&] {
+        const auto settle = [&]
+        {
             const trace_t down = trace(p[i], p[i] - glm::vec3{0.f, 0.f, rad});
-            if(down.startsolid || down.allsolid || down.fraction >= 1.f)
+            if (down.startsolid || down.allsolid || down.fraction >= 1.f)
             {
                 return;
             }
             const glm::vec3 nrm = worldtrace::normal(down);
-            if(nrm.z < 0.3f)
+            if (nrm.z < 0.3f)
             {
                 return;
             }
             touch(i);
             const glm::vec3 on = worldtrace::endPos(down) + nrm * rad;
-            const float up = glm::dot(on - p[i], nrm);
-            if(up <= 0.f || trace(p[i], on).fraction < 1.f)
+            const float     up = glm::dot(on - p[i], nrm);
+            if (up <= 0.f || trace(p[i], on).fraction < 1.f)
             {
                 return;
             }
@@ -167,32 +180,32 @@ void collide(glm::vec3* p, glm::vec3* prev, const glm::vec3* from, const char* p
             p[i] += nrm * up;
             prev[i] = p[i] - v;
         };
-        if(glm::distance(from[i], p[i]) < 1e-4f)
+        if (glm::distance(from[i], p[i]) < 1e-4f)
         {
             settle();
             continue;
         }
         const glm::vec3 was = from[i], to = p[i];
-        const trace_t tr = trace(was, to);
-        if(tr.startsolid || tr.allsolid || tr.fraction >= 1.f)
+        const trace_t   tr = trace(was, to);
+        if (tr.startsolid || tr.allsolid || tr.fraction >= 1.f)
         {
-            if(!tr.startsolid && !tr.allsolid)
+            if (!tr.startsolid && !tr.allsolid)
             {
                 settle();
             }
             continue;
         }
         touch(i);
-        const glm::vec3 nrm = worldtrace::normal(tr);
-        const glm::vec3 at = worldtrace::endPos(tr) + nrm * rad;
-        glm::vec3 rest = to - at;
+        const glm::vec3 nrm  = worldtrace::normal(tr);
+        const glm::vec3 at   = worldtrace::endPos(tr) + nrm * rad;
+        glm::vec3       rest = to - at;
         rest -= nrm * glm::dot(rest, nrm);
         const trace_t tr2 = trace(at, at + rest);
-        if(tr2.startsolid)
+        if (tr2.startsolid)
         {
             p[i] = at;
         }
-        else if(tr2.fraction < 1.f)
+        else if (tr2.fraction < 1.f)
         {
             p[i] = worldtrace::endPos(tr2) + worldtrace::normal(tr2) * rad;
         }
@@ -205,30 +218,30 @@ void collide(glm::vec3* p, glm::vec3* prev, const glm::vec3* from, const char* p
         prev[i] = p[i] - along * slide;
         settle();
     }
-    for(za::SizeT i = 0; i + 1 < n; i++)
+    for (za::SizeT i = 0; i + 1 < n; i++)
     {
-        if(pinned[i] && pinned[i + 1])
+        if (pinned[i] && pinned[i + 1])
         {
             continue;
         }
         const trace_t tr = trace(p[i], p[i + 1]);
-        if(tr.startsolid || tr.allsolid || tr.fraction >= 1.f)
+        if (tr.startsolid || tr.allsolid || tr.fraction >= 1.f)
         {
             continue;
         }
         const glm::vec3 nrm = worldtrace::normal(tr);
         const glm::vec3 hit = worldtrace::endPos(tr);
-        for(const za::SizeT j : {i, i + 1})
+        for (const za::SizeT j : {i, i + 1})
         {
-            if(pinned[j])
+            if (pinned[j])
             {
                 continue;
             }
             const float under = glm::dot(hit - p[j], nrm) + rad;
-            if(under > 0.f)
+            if (under > 0.f)
             {
                 const glm::vec3 to = p[j] + nrm * under;
-                if(trace(p[j], to).fraction >= 1.f)
+                if (trace(p[j], to).fraction >= 1.f)
                 {
                     p[j] = to;
                     prev[j] += nrm * under; // (no speed from it)
@@ -237,7 +250,7 @@ void collide(glm::vec3* p, glm::vec3* prev, const glm::vec3* from, const char* p
             }
         }
     }
-    if(traces)
+    if (traces)
     {
         *traces += count;
     }
@@ -246,23 +259,23 @@ void collide(glm::vec3* p, glm::vec3* prev, const glm::vec3* from, const char* p
 void resample(const glm::vec3* pts, int count, int n, za::Vector<glm::vec3>& out)
 {
     float total = 0.f;
-    for(int i = 1; i < count; i++)
+    for (int i = 1; i < count; i++)
     {
         total += glm::distance(pts[i - 1], pts[i]);
     }
     out.pushBack(pts[0]);
-    int seg = 1;
+    int   seg      = 1;
     float segStart = 0.f;
-    for(int k = 1; k < n; k++)
+    for (int k = 1; k < n; k++)
     {
         const float want = total * static_cast<float>(k) / static_cast<float>(n);
-        while(seg + 1 < count && segStart + glm::distance(pts[seg - 1], pts[seg]) < want)
+        while (seg + 1 < count && segStart + glm::distance(pts[seg - 1], pts[seg]) < want)
         {
             segStart += glm::distance(pts[seg - 1], pts[seg]);
             seg++;
         }
         const float len = count > 1 ? glm::distance(pts[seg - 1], pts[seg]) : 0.f;
-        const float t = len > 1e-4f ? za::clamp((want - segStart) / len, 0.f, 1.f) : 0.f;
+        const float t   = len > 1e-4f ? za::clamp((want - segStart) / len, 0.f, 1.f) : 0.f;
         out.pushBack(count > 1 ? glm::mix(pts[seg - 1], pts[seg], t) : pts[0]);
     }
     out.pushBack(pts[count - 1]);

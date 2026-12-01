@@ -18,7 +18,7 @@ namespace qvr::strings
 za::String lower(const za::StringView s)
 {
     za::String out{s};
-    for(char& c : out)
+    for (char& c : out)
     {
         c = static_cast<char>(tolower(static_cast<unsigned char>(c)));
     }
@@ -33,7 +33,7 @@ za::String lower(const char* s)
 za::String trim(const za::StringView s)
 {
     const za::SizeT a = s.findFirstNotOf(" \t\r\n");
-    if(a == za::StringView::nPos)
+    if (a == za::StringView::nPos)
     {
         return za::String{};
     }
@@ -49,7 +49,7 @@ void appendf(za::String& out, const char* fmt, ...)
     va_copy(again, args);
     const int n = q_vsnprintf(buf, sizeof(buf), fmt, args);
     va_end(args);
-    if(n >= 0 && static_cast<za::SizeT>(n) < sizeof(buf))
+    if (n >= 0 && static_cast<za::SizeT>(n) < sizeof(buf))
     {
         out += buf;
     }

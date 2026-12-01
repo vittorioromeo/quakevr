@@ -31,16 +31,16 @@ void columns(za::Vector<Column>& c);
 // not Windows; known once the first read has finished): the caller asks GL as before.
 struct Vram
 {
-    int totalMb{-1};
-    int freeMb{-1};
+    int  totalMb{-1};
+    int  freeMb{-1};
     bool readable{true};
-    int reads{0}; // reads finished
-    int selfMb{-1};      // this process's dedicated GPU memory (Windows' "GPU Process Memory" counters; -1: not known)
+    int  reads{0};       // reads finished
+    int  selfMb{-1};     // this process's dedicated GPU memory (Windows' "GPU Process Memory" counters; -1: not known)
     za::String programs; // the other programs holding the most, "vrcompositor.exe:2100 chrome.exe:900" (MB)
 };
-void requestVram();
+void               requestVram();
 [[nodiscard]] Vram latestVram();
-void finishVram(); // VR_Shutdown, before the pool's: a read under way finished, NVML closed
+void               finishVram(); // VR_Shutdown, before the pool's: a read under way finished, NVML closed
 
 // Each program's GPU memory as Windows counts it (the "GPU Process Memory" performance counters, its dedicated and
 // shared usage, every adapter summed), the most first; `self` this process. Empty where there are none (not Windows,
@@ -48,10 +48,10 @@ void finishVram(); // VR_Shutdown, before the pool's: a read under way finished,
 struct ProgramVram
 {
     za::String name;
-    unsigned pid{0};
-    double dedicatedMb{0.0};
-    double sharedMb{0.0};
-    bool self{false};
+    unsigned   pid{0};
+    double     dedicatedMb{0.0};
+    double     sharedMb{0.0};
+    bool       self{false};
 };
 [[nodiscard]] za::Vector<ProgramVram> programVram();
 

@@ -1,7 +1,7 @@
-// vr_physsound.hpp -- the physics sounds (docs/vr-port/archive/ROUND21.md, "Physics sounds"): Box3D's props knocking into the
-// level and each other (by what they are made of, how heavy they are and how hard they hit), scraping while they slide
-// with friction, and a climbing hand taking a hold. Server side: sent to every client as Quake's sounds are. See
-// vr_physsound.cpp.
+// vr_physsound.hpp -- the physics sounds (docs/vr-port/archive/ROUND21.md, "Physics sounds"): Box3D's props knocking
+// into the level and each other (by what they are made of, how heavy they are and how hard they hit), scraping while
+// they slide with friction, and a climbing hand taking a hold. Server side: sent to every client as Quake's sounds are.
+// See vr_physsound.cpp.
 #pragma once
 #include <glm/vec3.hpp>
 #include "q_defs.h"
@@ -28,7 +28,7 @@ enum class Material : za::U8
 };
 
 // The material of the prop `ent` drawn with `model` (by its model and class).
-[[nodiscard]] Material materialOf(edict_t* ent, const qmodel_t* model);
+[[nodiscard]] Material    materialOf(edict_t* ent, const qmodel_t* model);
 [[nodiscard]] const char* materialName(Material m);
 
 // A new map, loading (VR_OnSpawnServerBeforeLoad): the sounds precached (with Quake VR's progs), the bodies' state
@@ -51,9 +51,9 @@ bool emitSound(int ent, int channel, int index, float volume, float attenuation,
 // vr_physsound_body_min_speed, at most every two vr_physsound_interval per body (not per part).
 void hit(int num, Material material, float mass, float speed, const glm::vec3& at, bool body = false);
 
-// A prop sliding this frame (vr_box3d.cpp, its contacts after the step): `slip` m/s at its contacts, `press` how hard it
-// is pressed onto them (1: its weight). Called once a frame for each prop that slides; one not called stops scraping.
-// `body`: a ragdoll's or a pushable corpse's drag (`mass` the sliding part's), vr_physsound_bodies loud.
+// A prop sliding this frame (vr_box3d.cpp, its contacts after the step): `slip` m/s at its contacts, `press` how hard
+// it is pressed onto them (1: its weight). Called once a frame for each prop that slides; one not called stops
+// scraping. `body`: a ragdoll's or a pushable corpse's drag (`mass` the sliding part's), vr_physsound_bodies loud.
 void slide(int num, Material material, float mass, float slip, float press, const glm::vec3& at, bool body = false);
 
 // The tests (QC physsoundinfo): entity `num`'s impact sounds played since the map began (what 0), the server's time of
@@ -94,13 +94,13 @@ void ropeGrab(edict_t* player, const glm::vec3& at, int rope, RopeMaterial mater
 // the next one is due ropeSlideGrainGap after. Counted among the rope's sounds (ropeSoundInfo). ropeSlideStop: his
 // scrape cut off (the slide ended).
 inline constexpr double ropeSlideGrainGap = 0.42; // seconds: a grain's length (0.5) less its fade
-bool ropeSlideGrain(edict_t* player, int rope, RopeMaterial material);
-void ropeSlideStop(edict_t* player);
+bool                    ropeSlideGrain(edict_t* player, int rope, RopeMaterial material);
+void                    ropeSlideStop(edict_t* player);
 
 // Chain `rope` this frame (vr_climbrope.cpp serverFrame): its fastest link moving `speed` units/s at `at`, its links
-// `jostle` units/s against their neighbours. Knocked hard enough (pushed, shot, taken, climbed: vr_physsound_chain_knock;
-// ropes8b: not a mere swing, nor held still) and moving (vr_physsound_chain_speed) its links clink (the light metal
-// knocks), quiet (vr_physsound_chain), the harder the more often (every 0.6 s to 0.25 s).
+// `jostle` units/s against their neighbours. Knocked hard enough (pushed, shot, taken, climbed:
+// vr_physsound_chain_knock; ropes8b: not a mere swing, nor held still) and moving (vr_physsound_chain_speed) its links
+// clink (the light metal knocks), quiet (vr_physsound_chain), the harder the more often (every 0.6 s to 0.25 s).
 void chainMoves(int rope, const glm::vec3& at, float speed, float jostle);
 
 // The tests (vr_rope_sound_test): rope entity `num`'s sounds since the map began (count) and its last one's recording

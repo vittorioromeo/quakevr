@@ -3,24 +3,24 @@
 
 #ifndef _WIN32
 
-#include "vr_platform.h"
+    #include "vr_platform.h"
 
-#include "Zancle/Base/Memcpy.hpp"
-#include "Zancle/Container/Vector.hpp"
-#include "Zancle/String/String.hpp"
+    #include "Zancle/Base/Memcpy.hpp"
+    #include "Zancle/Container/Vector.hpp"
+    #include "Zancle/String/String.hpp"
 
-#include <dlfcn.h>
-#include <fcntl.h>
-#include <netdb.h>
-#include <netinet/in.h>
-#include <signal.h>
-#include <spawn.h>
-#include <stdlib.h>
-#include <sys/socket.h>
-#include <sys/wait.h>
-#include <unistd.h>
-#include <stdio.h>
-#include <sys/stat.h>
+    #include <dlfcn.h>
+    #include <fcntl.h>
+    #include <netdb.h>
+    #include <netinet/in.h>
+    #include <signal.h>
+    #include <spawn.h>
+    #include <stdlib.h>
+    #include <sys/socket.h>
+    #include <sys/wait.h>
+    #include <unistd.h>
+    #include <stdio.h>
+    #include <sys/stat.h>
 
 extern char** environ;
 
@@ -44,7 +44,7 @@ void* libSymbol(void* lib, const char* name)
 
 void libClose(void* lib)
 {
-    if(lib)
+    if (lib)
     {
         dlclose(lib);
     }
@@ -82,19 +82,19 @@ bool hiResSleep(double)
 bool resolveIpv4(const char* name, za::U32& ipv4)
 {
     addrinfo hints{};
-    hints.ai_family = AF_INET;
+    hints.ai_family   = AF_INET;
     hints.ai_socktype = SOCK_DGRAM;
-    addrinfo* list = nullptr;
-    if(getaddrinfo(name, nullptr, &hints, &list) != 0 || !list)
+    addrinfo* list    = nullptr;
+    if (getaddrinfo(name, nullptr, &hints, &list) != 0 || !list)
     {
         return false;
     }
     bool found = false;
-    for(const addrinfo* a = list; a; a = a->ai_next)
+    for (const addrinfo* a = list; a; a = a->ai_next)
     {
-        if(a->ai_family == AF_INET && a->ai_addr)
+        if (a->ai_family == AF_INET && a->ai_addr)
         {
-            ipv4 = reinterpret_cast<const sockaddr_in*>(a->ai_addr)->sin_addr.s_addr;
+            ipv4  = reinterpret_cast<const sockaddr_in*>(a->ai_addr)->sin_addr.s_addr;
             found = true;
             break;
         }
@@ -106,12 +106,12 @@ bool resolveIpv4(const char* name, za::U32& ipv4)
 bool fileIdentity(const char* path, FileIdentity& out)
 {
     struct stat st;
-    if(stat(path, &st) != 0)
+    if (stat(path, &st) != 0)
     {
         return false;
     }
-    out.volume = static_cast<za::U64>(st.st_dev);
-    out.index = static_cast<za::U64>(st.st_ino);
+    out.volume    = static_cast<za::U64>(st.st_dev);
+    out.index     = static_cast<za::U64>(st.st_ino);
     out.directory = S_ISDIR(st.st_mode);
     return true;
 }
@@ -186,7 +186,7 @@ bool glMakeCurrent(void*, void*)
 
 bool registryString(RegistryRoot, const char*, const char*, char* out, za::SizeT size)
 {
-    if(size)
+    if (size)
     {
         out[0] = '\0';
     }
@@ -210,54 +210,54 @@ namespace
 
 void* spawn(const Spawn& s, char* error, za::SizeT errorSize)
 {
-    if(s.commandLine)
+    if (s.commandLine)
     {
         // (a whole command line, through the shell, in the background: detached only)
         za::String cmd{s.commandLine};
         cmd += " &";
-        if(system(cmd.cStr()) != 0)
+        if (system(cmd.cStr()) != 0)
         {
             snprintf(error, errorSize, "can't start it");
             return nullptr;
         }
         return reinterpret_cast<void*>(static_cast<za::U64>(1)); // (started, not kept)
     }
-    char self[4096];
+    char        self[4096];
     const char* exe = s.exe;
-    if(!exe)
+    if (!exe)
     {
         const ssize_t n = readlink("/proc/self/exe", self, sizeof(self) - 1);
-        if(n <= 0)
+        if (n <= 0)
         {
             snprintf(error, errorSize, "can't find the game's executable");
             return nullptr;
         }
         self[n] = '\0';
-        exe = self;
+        exe     = self;
     }
     za::Vector<char*> argv{const_cast<char*>(exe)};
-    for(const char* const* a = s.args; a && *a; a++)
+    for (const char* const* a = s.args; a && *a; a++)
     {
         argv.pushBack(const_cast<char*>(*a));
     }
     argv.pushBack(nullptr);
     za::Vector<char*> envp;
-    for(char** e = environ; *e; e++)
+    for (char** e = environ; *e; e++)
     {
         envp.pushBack(*e);
     }
-    for(const char* const* e = s.env; e && *e; e++)
+    for (const char* const* e = s.env; e && *e; e++)
     {
         envp.pushBack(const_cast<char*>(*e));
     }
     envp.pushBack(nullptr);
-    int fd = -1;
+    int                        fd = -1;
     posix_spawn_file_actions_t actions;
     posix_spawn_file_actions_init(&actions);
-    if(s.log)
+    if (s.log)
     {
         fd = open(s.log, O_WRONLY | O_CREAT | O_TRUNC, 0644);
-        if(fd < 0)
+        if (fd < 0)
         {
             posix_spawn_file_actions_destroy(&actions);
             snprintf(error, errorSize, "can't write its log");
@@ -266,14 +266,14 @@ void* spawn(const Spawn& s, char* error, za::SizeT errorSize)
         posix_spawn_file_actions_adddup2(&actions, fd, 1);
         posix_spawn_file_actions_adddup2(&actions, fd, 2);
     }
-    pid_t pid = 0;
-    const int rc = posix_spawn(&pid, exe, &actions, nullptr, argv.data(), envp.data());
+    pid_t     pid = 0;
+    const int rc  = posix_spawn(&pid, exe, &actions, nullptr, argv.data(), envp.data());
     posix_spawn_file_actions_destroy(&actions);
-    if(fd >= 0)
+    if (fd >= 0)
     {
         close(fd);
     }
-    if(rc != 0 || pid <= 0)
+    if (rc != 0 || pid <= 0)
     {
         snprintf(error, errorSize, "can't start it");
         return nullptr;
@@ -283,9 +283,9 @@ void* spawn(const Spawn& s, char* error, za::SizeT errorSize)
 
 bool spawnRunning(void* process, int& exitCode)
 {
-    int status = 0;
-    const pid_t r = waitpid(pidOf(process), &status, WNOHANG);
-    if(r == 0)
+    int         status = 0;
+    const pid_t r      = waitpid(pidOf(process), &status, WNOHANG);
+    if (r == 0)
     {
         return true;
     }
@@ -317,28 +317,28 @@ void spawnCloseJob()
 bool findOnPath(const char* name, char* out, za::SizeT size)
 {
     const char* path = getenv("PATH");
-    if(!path || size == 0)
+    if (!path || size == 0)
     {
         return false;
     }
     za::String dir;
-    for(const char* p = path;; p++)
+    for (const char* p = path;; p++)
     {
-        if(*p == ':' || *p == '\0')
+        if (*p == ':' || *p == '\0')
         {
-            if(!dir.empty())
+            if (!dir.empty())
             {
                 za::String full = dir;
                 full += "/";
                 full += name;
-                if(access(full.cStr(), X_OK) == 0 && full.size() < size)
+                if (access(full.cStr(), X_OK) == 0 && full.size() < size)
                 {
                     ZA_MEMCPY(out, full.cStr(), full.size() + 1);
                     return true;
                 }
             }
             dir.clear();
-            if(*p == '\0')
+            if (*p == '\0')
             {
                 break;
             }

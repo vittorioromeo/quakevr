@@ -1,5 +1,5 @@
-// vr_handfit.hpp -- the hand fits' shared core (round 22, "One hand-fit core"): a hand's points against a shape, and the
-// hand slid along a line until it rests on it.
+// vr_handfit.hpp -- the hand fits' shared core (round 22, "One hand-fit core"): a hand's points against a shape, and
+// the hand slid along a line until it rests on it.
 //
 // Three thin callers, each with its own points and line:
 // - held::surfaceFit (vr_held.cpp, vr_held_surface_fit): a carried prop on the fist's cells, along the palm's normal;
@@ -8,8 +8,8 @@
 //
 // The shape query is sunk(): how far a point is in the shape past what it is allowed (its probe's w). A shape that can
 // say it exactly also answers outAlong(): how far the point must move along the line to be no further in. The solver,
-// slide(), takes a set of probes along a line: from that exact answer where the shape has one, else by marching the line
-// and halving the step where the probes cross the surface.
+// slide(), takes a set of probes along a line: from that exact answer where the shape has one, else by marching the
+// line and halving the step where the probes cross the surface.
 #pragma once
 
 #include <glm/vec3.hpp>
@@ -37,11 +37,11 @@ struct Shape
     Kind kind{Kind::Hulls};
 
     const glm::vec4* planes{nullptr}; // Hulls
-    const int* hullEnds{nullptr};
-    int hulls{0};
+    const int*       hullEnds{nullptr};
+    int              hulls{0};
 
     const Triangle* triangles{nullptr}; // Surface
-    int triangleCount{0};
+    int             triangleCount{0};
 
     float (*distance)(const void* context, const glm::vec3& p){nullptr}; // Distance (units)
     const void* context{nullptr};
@@ -64,8 +64,8 @@ struct Group
 struct Probes
 {
     const glm::vec4* points{nullptr};
-    const Group* groups{nullptr};
-    int groupCount{0};
+    const Group*     groups{nullptr};
+    int              groupCount{0};
 };
 
 // The shape query: how far `p` is in the shape past `allowed` (positive: in; a Hulls shape says 0 out of it, and leaves a
@@ -81,7 +81,7 @@ struct Probes
 
 struct Slide
 {
-    bool found{false};
+    bool  found{false};
     float t{0.f};      // how far the probes move along the line
     float before{0.f}; // (marched) the deepest group's sunk() where they were
 };
@@ -89,8 +89,8 @@ struct Slide
 // The solver: the probes moved along `e` (unit) until they rest on the shape, `t` along it. Hulls, Surface (outAlong):
 // at once, the least move that leaves no group in past its allowance (the caller caps it; Hulls only ever push out, a
 // Surface also draws in to it); found unless no group has anything over it (Surface) or one can't come out (Hulls: t is
-// none). Distance (marched, `reach` at most): from clear of it, the first move towards it (positive) where they touch it;
-// from in it, the first move back out (negative) where they are all clear; not found if none within the reach.
+// none). Distance (marched, `reach` at most): from clear of it, the first move towards it (positive) where they touch
+// it; from in it, the first move back out (negative) where they are all clear; not found if none within the reach.
 [[nodiscard]] Slide slide(const Shape& shape, const Probes& probes, const glm::vec3& e, float reach);
 
 } // namespace qvr::handfit

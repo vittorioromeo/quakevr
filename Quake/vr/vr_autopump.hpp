@@ -1,6 +1,6 @@
-// vr_autopump.hpp -- the shotgun's auto pump (archive/ROUND21.md, "Shotgun auto pump"): after each shot the gun cycles itself,
-// its fore-end driven back along its guide rods and sprung forward again (polish_weapons.py auto_pump: the rods, the
-// housings, the yoke; the moving fore-end progs/vr_pump_on_v_shot.mdl, drawn with the gun without it,
+// vr_autopump.hpp -- the shotgun's auto pump (archive/ROUND21.md, "Shotgun auto pump"): after each shot the gun cycles
+// itself, its fore-end driven back along its guide rods and sprung forward again (polish_weapons.py auto_pump: the
+// rods, the housings, the yoke; the moving fore-end progs/vr_pump_on_v_shot.mdl, drawn with the gun without it,
 // progs/vr_pumpbody_on_v_shot.mdl, while it moves: vr_view.cpp setupPumps). The spent shell leaves the ejection port as
 // the fore-end reaches the back (vr_shells.cpp waits for it), with a light tick in the hand and a mechanical clack at
 // each end of the stroke.
@@ -19,8 +19,8 @@ namespace qvr::autopump
 // A shot of the shotgun in `hand` (QVR_SVC_FIRED, vr_weaponfx_test: weaponfx::playerFired): a stroke starts; one still
 // running starts over.
 void fired(int hand);
-// (syncfix5) Another player's (entity `ent`) shotgun in his `hand` fired (QVR_SVC_FIRED: weaponfx's otherPlayerFired): its
-// stroke's clacks heard at his copy's gun as yours are at yours (frame).
+// (syncfix5) Another player's (entity `ent`) shotgun in his `hand` fired (QVR_SVC_FIRED: weaponfx's otherPlayerFired):
+// its stroke's clacks heard at his copy's gun as yours are at yours (frame).
 void otherFired(int ent, int hand);
 
 // How far back the fore-end of the shotgun in `hand` is now, in its model's units (0 at rest, or off).

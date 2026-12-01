@@ -29,7 +29,11 @@ namespace qvr::audio
 [[nodiscard]] IPLVector3 dirToSteam(const glm::vec3& q);
 // The listener (or a source) at `pos` looking along forward, right, up (Quake's).
 [[nodiscard]] IPLCoordinateSpace3 coordinates(
-    const glm::vec3& pos, const glm::vec3& fwd, const glm::vec3& right, const glm::vec3& up, float unitsPerMetre);
+    const glm::vec3& pos,
+    const glm::vec3& fwd,
+    const glm::vec3& right,
+    const glm::vec3& up,
+    float            unitsPerMetre);
 
 // What the map's faces are made of, by their textures' names (materialOf): how much they absorb, scatter and let
 // through (low, middle, high frequencies).
@@ -41,16 +45,16 @@ enum class SurfaceMaterial : int
     Grate, // fence textures ({...): mostly open
     Count
 };
-[[nodiscard]] SurfaceMaterial materialOf(const char* textureName, bool fence);
+[[nodiscard]] SurfaceMaterial    materialOf(const char* textureName, bool fence);
 [[nodiscard]] const IPLMaterial& material(SurfaceMaterial m);
 
 // Triangles in Steam Audio's space (metres).
 struct Mesh
 {
-    za::Vector<IPLVector3> vertices;
+    za::Vector<IPLVector3>  vertices;
     za::Vector<IPLTriangle> triangles;
-    za::Vector<IPLint32> materials; // one per triangle (SurfaceMaterial)
-    void clear()
+    za::Vector<IPLint32>    materials; // one per triangle (SurfaceMaterial)
+    void                    clear()
     {
         vertices.clear();
         triangles.clear();
@@ -68,32 +72,32 @@ void appendBrushModel(const qmodel_t* model, Mesh& out, float unitsPerMetre);
 // A source's direct path, as simulated.
 struct DirectResult
 {
-    float occlusion{1.f};                   // 1 in the open, 0 hidden
-    float transmission[3]{1.f, 1.f, 1.f};   // what gets through what hides it (low, middle, high)
-    float air[3]{1.f, 1.f, 1.f};            // the air's absorption over the distance
+    float occlusion{1.f};                 // 1 in the open, 0 hidden
+    float transmission[3]{1.f, 1.f, 1.f}; // what gets through what hides it (low, middle, high)
+    float air[3]{1.f, 1.f, 1.f};          // the air's absorption over the distance
 };
 
 struct SimSettings
 {
-    bool occlusion{false};
-    int occlusionSamples{8};   // 1: a single ray (on or off); more: partial occlusion (a sphere's points)
-    float occlusionRadius{0.5f}; // metres
-    bool air{false};
-    bool reverb{false};
-    int rays{2048};
-    int bounces{16};
-    float duration{1.5f};      // s of impulse response (convolution, hybrid)
-    int order{1};              // its Ambisonics order
-    float hybridTransition{0.1f}; // s: convolution for this much, parametric after (hybrid)
+    bool   occlusion{false};
+    int    occlusionSamples{8};   // 1: a single ray (on or off); more: partial occlusion (a sphere's points)
+    float  occlusionRadius{0.5f}; // metres
+    bool   air{false};
+    bool   reverb{false};
+    int    rays{2048};
+    int    bounces{16};
+    float  duration{1.5f};         // s of impulse response (convolution, hybrid)
+    int    order{1};               // its Ambisonics order
+    float  hybridTransition{0.1f}; // s: convolution for this much, parametric after (hybrid)
     double directInterval{1.0 / 30.0};
     double reverbInterval{0.25};
     // questopt6c: the room's simulation (a pool task; ~300 ms a run on the Quest 3 in ad_tears) kept to this share of a
     // worker: the next run waits its last run's time over this (0: no cap, the interval alone).
     double reverbDuty{0.0};
-    float reverbStill{0.f};      // metres: the listener within this of the last run's place counts as still (0: never)
+    float  reverbStill{0.f};     // metres: the listener within this of the last run's place counts as still (0: never)
     double reverbStillTime{2.0}; // s between runs while the listener stays still
-    bool second{false};       // a second room response, for the game-time render's own reverb (an effect takes each
-                               // new response from its source once: one source can't feed two)
+    bool   second{false};        // a second room response, for the game-time render's own reverb (an effect takes each
+                                 // new response from its source once: one source can't feed two)
 };
 
 class Simulation
@@ -103,13 +107,13 @@ public:
 
     struct Source
     {
-        bool active{false};
-        unsigned serial{0}; // the voice's sound (a result for an older one is not given: direct())
+        bool       active{false};
+        unsigned   serial{0}; // the voice's sound (a result for an older one is not given: direct())
         IPLVector3 pos{};
     };
 
-    Simulation() = default;
-    Simulation(const Simulation&) = delete;
+    Simulation()                             = default;
+    Simulation(const Simulation&)            = delete;
     Simulation& operator=(const Simulation&) = delete;
     ~Simulation();
 
@@ -132,7 +136,7 @@ public:
     // A new scene made from `world` on the pool (in use from the first update after it is made; until then, none).
     void buildScene(Mesh&& world);
     // ... or at once (tests).
-    void buildSceneNow(Mesh&& world);
+    void               buildSceneNow(Mesh&& world);
     [[nodiscard]] bool hasScene() const
     {
         return scene != nullptr;
@@ -175,99 +179,99 @@ public:
     // vr_snd_bench: the runs so far and the last one's time, each kind.
     struct Runs
     {
-        int direct{0};
+        int    direct{0};
         double directMs{0.0};
-        int reflections{0};
+        int    reflections{0};
         double reflectionsMs{0.0};
     };
     [[nodiscard]] Runs runs() const;
-    void saveObj(const char* baseName);
+    void               saveObj(const char* baseName);
 
 private:
     struct DirectJob
     {
-        IPLCoordinateSpace3 listener{};
+        IPLCoordinateSpace3           listener{};
         za::Array<Source, maxSources> sources{};
-        int count{0};
-        SimSettings settings;
+        int                           count{0};
+        SimSettings                   settings;
     };
     struct ReflectionsJob
     {
         IPLCoordinateSpace3 listener{};
-        SimSettings settings;
+        SimSettings         settings;
     };
     struct Built
     {
-        IPLScene scene{nullptr};
+        IPLScene      scene{nullptr};
         IPLStaticMesh mesh{nullptr};
-        int triangles{0};
-        double ms{0.0};
+        int           triangles{0};
+        double        ms{0.0};
     };
     struct SubScene
     {
-        IPLScene scene{nullptr};
+        IPLScene      scene{nullptr};
         IPLStaticMesh mesh{nullptr};
-        bool made{false};
+        bool          made{false};
     };
     struct Instance
     {
-        int key{0};
-        int sub{0};
+        int              key{0};
+        int              sub{0};
         IPLInstancedMesh mesh{nullptr};
-        IPLMatrix4x4 transform{};
-        bool wanted{false};
-        bool moved{false};
-        bool remake{false};
+        IPLMatrix4x4     transform{};
+        bool             wanted{false};
+        bool             moved{false};
+        bool             remake{false};
     };
 
     static Built build(const steamaudio::Api* sa, IPLContext context, Mesh&& mesh);
-    void runDirect(const DirectJob& job);
-    void runReflections(const ReflectionsJob& job);
-    void finishTasks(); // waits
-    void useBuilt(Built b);
-    void releaseScene();
-    void applyInstances();
+    void         runDirect(const DirectJob& job);
+    void         runReflections(const ReflectionsJob& job);
+    void         finishTasks(); // waits
+    void         useBuilt(Built b);
+    void         releaseScene();
+    void         applyInstances();
 
-    const steamaudio::Api* sa{nullptr};
-    IPLSimulator simulator{nullptr};
-    IPLReflectionEffectType type{IPL_REFLECTIONEFFECTTYPE_PARAMETRIC};
-    int order{0};
+    const steamaudio::Api*           sa{nullptr};
+    IPLSimulator                     simulator{nullptr};
+    IPLReflectionEffectType          type{IPL_REFLECTIONEFFECTTYPE_PARAMETRIC};
+    int                              order{0};
     za::Array<IPLSource, maxSources> sources{};
-    IPLSource reverbSource{nullptr};
-    IPLSource reverbSecond{nullptr}; // (the same place: idle unless SimSettings::second)
+    IPLSource                        reverbSource{nullptr};
+    IPLSource                        reverbSecond{nullptr}; // (the same place: idle unless SimSettings::second)
 
-    IPLScene scene{nullptr};
-    IPLStaticMesh worldMesh{nullptr};
-    int triangles{0};
-    double buildMs{0.0};
-    jobs::Future<Built> building;
+    IPLScene             scene{nullptr};
+    IPLStaticMesh        worldMesh{nullptr};
+    int                  triangles{0};
+    double               buildMs{0.0};
+    jobs::Future<Built>  building;
     za::Vector<SubScene> subScenes; // by submodel number
     za::Vector<Instance> instances;
     // instances' index + 1 by key (an entity number; 0: none), so placeInstance finds one without a scan per entity.
     za::Vector<int> instanceAt;
-    void indexInstances();
-    bool dirty{false};
+    void            indexInstances();
+    bool            dirty{false};
 
     jobs::Future<void> directTask;
     jobs::Future<void> reflectionsTask;
-    DirectJob directJob;          // the running direct task's (the main thread's between tasks)
-    ReflectionsJob reflectionsJob; // the same for reflections
-    double lastDirect{-1e9};
-    double lastReflections{-1e9};
-    IPLVector3 lastReflectionsAt{0.f, 0.f, 0.f}; // the listener's place at the last run (Steam Audio's metres)
+    DirectJob          directJob;      // the running direct task's (the main thread's between tasks)
+    ReflectionsJob     reflectionsJob; // the same for reflections
+    double             lastDirect{-1e9};
+    double             lastReflections{-1e9};
+    IPLVector3         lastReflectionsAt{0.f, 0.f, 0.f}; // the listener's place at the last run (Steam Audio's metres)
 
-    mutable za::AtomicMutex mutex; // guards what follows
+    mutable za::AtomicMutex             mutex; // guards what follows
     za::Array<DirectResult, maxSources> directOut{};
-    za::Array<bool, maxSources> directValid{};
-    za::Array<unsigned, maxSources> directSerial{};
-    IPLReflectionEffectParams reflectionsOut{};
-    bool reflectionsValid{false};
-    IPLReflectionEffectParams reflectionsSecondOut{};
-    bool reflectionsSecondValid{false};
-    double directTaskMs{0.0};
-    double reflectionsTaskMs{0.0};
-    int directRuns{0};
-    int reflectionsRuns{0};
+    za::Array<bool, maxSources>         directValid{};
+    za::Array<unsigned, maxSources>     directSerial{};
+    IPLReflectionEffectParams           reflectionsOut{};
+    bool                                reflectionsValid{false};
+    IPLReflectionEffectParams           reflectionsSecondOut{};
+    bool                                reflectionsSecondValid{false};
+    double                              directTaskMs{0.0};
+    double                              reflectionsTaskMs{0.0};
+    int                                 directRuns{0};
+    int                                 reflectionsRuns{0};
 };
 
 // The brush entities the client sees (doors, lifts, trains, func_walls), placed in the simulation's scene; returns how

@@ -32,18 +32,23 @@ namespace qvr::worldtrace
 // (not rotated; never `pass`), by the hull SV_Move picks for the box's size; no portals, hit models, monsters or players
 // whatever `type` (the client has no solidity of its entities); `ent` always null. Nothing without a map, nor in a demo.
 [[nodiscard]] za::Optional<trace_t> move(
-    const glm::vec3& start, const glm::vec3& mins, const glm::vec3& maxs, const glm::vec3& end, int type, int pass = 0);
+    const glm::vec3& start,
+    const glm::vec3& mins,
+    const glm::vec3& maxs,
+    const glm::vec3& end,
+    int              type,
+    int              pass = 0);
 
 // A line as the shots go (QC's MOVE_PORTALS tracelines, one crossing for both: vr_portals.cpp crossGates): a point
 // from `start` towards `end` (`type` as move's, the local player passed), on through the teleporters it crosses, with
-// vr_portals_walk on. `seen`: where it stops as seen from `start`, on the line at the share of its length it went (past a
-// gate: where the view through the gate shows what it hit; what flatscreen's guns aim at); `at`: where that is in the
+// vr_portals_walk on. `seen`: where it stops as seen from `start`, on the line at the share of its length it went (past
+// a gate: where the view through the gate shows what it hit; what flatscreen's guns aim at); `at`: where that is in the
 // world (the far room's). Neither crossing a gate: both endPos, as move gives. Nothing when not hosting.
 struct ShotStop
 {
     glm::vec3 seen{0.f};
     glm::vec3 at{0.f};
-    int gates = 0; // the gates it went through
+    int       gates = 0; // the gates it went through
 };
 [[nodiscard]] za::Optional<ShotStop> shotLine(const glm::vec3& start, const glm::vec3& end, int type);
 
@@ -56,14 +61,25 @@ struct ShotStop
 // health, ammo and explosive boxes) nor a model drawn scaled or offset: their hulls are their models'
 // own, unscaled and unturned, not what is drawn. `line` is how far along the world alone it
 // gets, 0..1. `hitEntity`: the client entity the line stopped at (0: the world, or nothing).
-[[nodiscard]] trace_t world(const glm::vec3& start, const glm::vec3& end, bool brushEntities = true, bool ownFiles = false,
-    int skipA = 0, int skipB = 0, int* hitEntity = nullptr);
+[[nodiscard]] trace_t world(const glm::vec3& start,
+                            const glm::vec3& end,
+                            bool             brushEntities = true,
+                            bool             ownFiles      = false,
+                            int              skipA         = 0,
+                            int              skipB         = 0,
+                            int*             hitEntity     = nullptr);
 // world() in its two parts (questopt5-7: a caller keeps the world's part, which never changes for the same line): the
 // world's geometry alone, then `tr` (that part's) cut short by the moving brush models as world() does.
 // world(s, e) == withBrushEntities(worldOnly(s, e), s, e).
 [[nodiscard]] trace_t worldOnly(const glm::vec3& start, const glm::vec3& end);
-[[nodiscard]] trace_t withBrushEntities(trace_t tr, const glm::vec3& start, const glm::vec3& end, bool ownFiles = false,
-    int skipA = 0, int skipB = 0, int* hitEntity = nullptr);
+[[nodiscard]] trace_t withBrushEntities(
+    trace_t          tr,
+    const glm::vec3& start,
+    const glm::vec3& end,
+    bool             ownFiles  = false,
+    int              skipA     = 0,
+    int              skipB     = 0,
+    int*             hitEntity = nullptr);
 [[nodiscard]] float line(const glm::vec3& start, const glm::vec3& end);
 
 // A line through the local server's world (SV_Move with a point box, MOVE_NOMONSTERS by default) passing the current
@@ -95,8 +111,8 @@ struct ShotStop
 [[nodiscard]] inline int contentsOf(qmodel_t* world, const glm::vec3& p)
 {
     vec3_t v{p.x, p.y, p.z};
-    int c = SV_HullPointContents(&world->hulls[0], 0, v);
-    if(c <= CONTENTS_CURRENT_0 && c >= CONTENTS_CURRENT_DOWN)
+    int    c = SV_HullPointContents(&world->hulls[0], 0, v);
+    if (c <= CONTENTS_CURRENT_0 && c >= CONTENTS_CURRENT_DOWN)
     {
         c = CONTENTS_WATER;
     }
@@ -105,7 +121,7 @@ struct ShotStop
 
 [[nodiscard]] inline int clientContents(const glm::vec3& p)
 {
-    if(!cl.worldmodel)
+    if (!cl.worldmodel)
     {
         return CONTENTS_EMPTY;
     }
@@ -116,7 +132,7 @@ struct ShotStop
 [[nodiscard]] inline int liquidContents(const glm::vec3& p, bool client)
 {
     vec3_t v{p.x, p.y, p.z};
-    if(client)
+    if (client)
     {
         return cl.worldmodel ? VR_LiquidContents(cl.worldmodel, v, Mod_PointInLeaf(v, cl.worldmodel)->contents)
                              : CONTENTS_EMPTY;
@@ -127,12 +143,16 @@ struct ShotStop
 // The liquid contents `c` is: CONTENTS_WATER (a current too), _SLIME or _LAVA; 0 for anything else (the sky, a solid).
 [[nodiscard]] constexpr int liquidKind(int c)
 {
-    return c <= CONTENTS_WATER && c >= CONTENTS_LAVA                 ? c
-           : c <= CONTENTS_CURRENT_0 && c >= CONTENTS_CURRENT_DOWN ? CONTENTS_WATER
-                                                                     : 0;
+    return c <= CONTENTS_WATER && c >= CONTENTS_LAVA ? c
+           : c <= CONTENTS_CURRENT_0 && c >= CONTENTS_CURRENT_DOWN
+               ? CONTENTS_WATER
+               : 0;
 }
 
-[[nodiscard]] constexpr bool isLiquid(int c) { return liquidKind(c) != 0; }
+[[nodiscard]] constexpr bool isLiquid(int c)
+{
+    return liquidKind(c) != 0;
+}
 
 // Whether the player's box (Quake's hull 1) moves from `start` to `end` through the world's
 // geometry unblocked, from the client's own data.

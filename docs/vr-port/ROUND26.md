@@ -15067,6 +15067,36 @@ vr_rope_braid_relief default 0.8 -> 1.2 (tunables.inc + rope hpp); shader unchan
 - seat_state_allowlist.txt: the 9 moved snd_dma.c variables listed under their iw files (renamed, nothing added).
 ## iwmove9 (B9 platform/build/rest + the plan's last step)
 B9 is 100% marked (50% before): include rewrites got `QVR BEGIN/END: includes` pairs, hooks `// QVR: ...`, 30 blocks of 4+ lines bracketed (`--check --strict` is silent for B9); `Makefile.w64`'s cosmetic win32 -> win64 comment edit reverted. `iw_diff.py` counts a deleted file as marked. Added `iw_markers` to qvr_checks (`iw_diff.py --check --strict`): REPORTING-ONLY (non-fatal in `main.cpp`'s allEntries) because B8 (host + audio, 66%) is not shipped: flip its `fatal` to true when iwmove8 is in. IRONWAIL_ISOLATION.md / IRONWAIL_DIFF.md totals regenerated (97% marked, +21098/-7272). `seat_state --tighten` dropped 40 stale allowlist entries (not ~53).
+
+## clangfmt (2026-12-01): clang-format + clang-tidy on our first-party code
+His ask (words_1201tools item 4). `.clang-format` / `.clang-tidy` at the root from Zancle's (SFML checkout), changes
+marked `QVR:` in them; scope in `Misc/quakevr/clang_scope.txt` (1,139 files: `Quake/vr/vr_*`, the 24 non-generated
+split headers, `Tools/qvr_checks`); `Misc/quakevr/clang_checks.py format|tidy|scope`, `qvr_checks format|tidy`
+(`format` in `all`: the kit build and the ship check the changed files), `qvr format|tidy [-All] [-Fix]`,
+`qvr_paths.find_llvm`. CODE_STYLE.md "Formatting and clang-tidy" has the how-to.
+- clang-format: Zancle's, minus everything that changes tokens (SortIncludes Never: our include order matters;
+  QualifierAlignment Leave; RemoveSemicolon false; no IntegerLiteralSeparator: C files and grep-able id numbers;
+  BreakStringLiterals false), Standard Latest. The reformat is whitespace/comments only: `format_all.py
+  --check-tokens` 0 of 1,139 files differ (comments and whitespace dropped, using-declaration runs sorted).
+- Gates: 8 whole `.inc` tables (vr_cvars.inc, vr_tunables.inc, vr_tunables_rows.inc, vr_ad_rigs.inc, vr_fields.inc,
+  vr_toolgun_packs.inc, vr_weapons_before79.inc, vr_weaponvalues.inc) + 171 blocks (struct-of-rows tables in
+  vr_ragdoll.cpp, vr_mgroups.cpp, vr_weapons.cpp, menu rows, X-macro lists, OpenXR binding tables, ...), found by
+  a script (scratch/clangfmt_gates.py: hand-aligned lines or one-row-a-line tables clang-format would flatten) and 3
+  by hand where clang-format does not settle (agpose/agthink X-macro lists, vr_playersteps' aligned ternary).
+- The game code (`Quake/game`) is OUT for now: the tools that read it as text (test_numbers' dispatchers, game_frames.py,
+  game_types.py, fgdgen.py, the fnum constants) use whitespace-exact regexes; a trial reformat (tabs kept,
+  `SpaceBeforeParens: Always`) still broke game_frames (QCPP_ENTERF( -> QCPP_ENTERF ( ) and test_numbers. Next step:
+  make those regexes whitespace-tolerant, then turn its `+` line on (clang_scope.txt says how).
+- Checks fixed for the new layout: seat_state reads `seat-shared:` on a wrapped declaration's last line;
+  weaponOffsetsHeldSlot got its own mark (it borrowed the line above's); vr_stats.hpp's quantileSorted (canonical) is
+  allowlisted (its template head on its own line made the check see it).
+- clang-tidy: Zancle's checks found 26,381 findings in the 541 .cpp files; 14 flooding checks dropped (counts in
+  .clang-tidy), the other 2,245 are the baseline `Misc/quakevr/clang_tidy_baseline.txt` (file, check, count: may only
+  shrink). Full run ~10 min at -j 14; not in the build (on demand). Tools/qvr_checks' own .cpp are not in the root
+  compile_commands.json (its own CMake project), so tidy skips them.
+- The reformat commit is LAST and re-runnable: `python Misc/quakevr/format_all.py --redo` (drops the reformat and its
+  .git-blame-ignore-revs commit, merges origin/next, reformats, commits both again). Branches from before it: merge it,
+  then `qvr format -Fix` their changed files.
 - iw_markers (qvr_checks: iw_diff.py --check --strict) made fatal: every batch reads 100% marked; `qvr_checks all` green.
 - Tests: smoke e1m1; vr_snd_wrap_test 5/0, vr_snd_mixcheck_test 4/0, vr_voice_test 38/0 (with -Sound); questogg 12/0;
   music_test 5/2 and vr_snd_test 45/1 ("distance: in sight") are the known pre-existing failures. 0 build warnings.
@@ -15117,6 +15147,25 @@ amount. Damage should be 1.5x higher (after quad is applied), and push 1.5x high
 
 Root cause of "renumbered tunables / edited headers or unity members do not rebuild": the ccache build (CMake default for clang-cl: a .d file via -clang:-MD -clang:-MF) got no .d on a cache hit, so Ninja recorded 0 header deps for every cached object (927 of 1043). CMakeLists.txt (QVR_CCACHE) now uses /showIncludes (deps=msvc), which ccache replays on a hit: ninja -t deps lists headers for all but 2 objects; editing a unity member (gu_ad_breakable) or tunables/vr_tunables_misc_2.hpp rebuilds its dependents (vr_tunables.cpp: its static_asserts then catch a stale table). First build after this change recompiles everything (new cache keys).
 
+## kickspot: Show Front Kick Spot (branch agent/kickspot, 2026-12-01)
+
+His words (words_1201flat3 item 6): "add a debug option to see where the front kick would hit (like a 3D spot)? The
+target location feels a bit off on enemies, I would like to see it and be able to tweak it (also add/suggest cvars)".
+- `vr_flat_kick_debug 1` (Debug > Reports > Show Front Kick Spot): each frame in flat play, `flatkick::spot` foretells the
+  kick key's blow as VR_FlatShove's kick / VR_Bash_FindNow make it (torso aim height, the swept segment, each monster's
+  padded box then its model via `hitmodel::segment`, else `contact()` on the foot's path; past the stomp pitch, stompAim)
+  and draws a ball the foot's size there (green body, yellow wall/prop, red nothing, cyan stomp body), the sweep's hull,
+  the foot's path and the aim's cross (lines queued in vr_view's debug draws; the flat overlay draws them,
+  VR_RagtoolOverlay). Each press prints `flatkick spot (...)`. New `flatkick::footPathEstimate` (footPath's fallback).
+- What decides the point and the cvars: FLATPLAY.md, "Kick tuning". Findings: the aim locks on to 96 u (`_aim_range`)
+  but the sweep reaches ~49 u ahead of his origin (0.3 m out + 0.75 m x 1.3 + pad 6.9, world scale 1.2): a grunt 60 u
+  away is aimed at and never hit; 0.55 of a grunt's box (`_aim_torso`) lands at its belt/gun in the screenshot; the
+  sweep is centred on his middle while the drawn foot comes from the right hip. The head (headpos) does not move with
+  the kick's view lean (the spot at the press is the blow's). No defaults changed.
+- Test `vr_flat_kick_spot_test` (Debug > Tests; vrtesthall, -flatscreenmode): far grunt (76 u) aimed at, foretold no
+  body, the game hit none; near grunt (36 u) foretold and hit, same aim height, same body count, the spot on its box at
+  the aim height; the marker queued while on (68 lines), none off; the stomp's spot; nothing ahead. 11/0. Scene
+  `flatkick_spot`. menu_paths.txt regenerated (quadkick's, kickstomp's, walljump's rows and this one's).
 ## Flat rope hands, ropeclimb3b: the thumb "regression" was stale builds; pace and wrist (branch agent/ropeclimb3, 2026-12-01)
 - The thumb/pole failures ropeclimb3 chased were stale objects, not its code: the old ninja/ccache builds did not rebuild
   the includers of renumbered tunables headers, vr_cvars.inc or vr_view_internal.hpp (mantle3's SeatView change hid
@@ -15161,3 +15210,21 @@ His review of the ropeclimb3 shots ("the arms are very stretched", "the hands ar
   -0.5 least). chain 5/2: clinks 0 (since the reach gate) and thumbs 59 degrees round (60). climb3 wrist bend mean 36,
   worst 81 (was 23 / 42): the palm turn is a turn off the forearm by design; vr_flat_rope_palm_turn 0 is the old grip.
 - After PNGs (2x3 grids: climbing eye/-55/205, hanging eye/-55/205): C:/OHWorkspace/qvr-kit/review/ropeclimb3c/after_*.png.
+
+## sweepdummy: the leg sweep knocks the training dummy down (branch agent/sweepdummy, 2026-12-01)
+
+- His words (words_1201flat3.md item 4): "Leg sweep (crouch+kick) doesn't seem to work on the training dummy."
+- **Cause:** the game's `VR_LegSweep_Down` (Quake/game/vr_legsweep.cpp; shared by the flat crouched sweep and the headset
+  sweep) returned 2 for any training dummy before anything else: a green "swept" for 0.6 s and nothing more (no
+  knockdown, no damage, no flinch or hit sound, nothing on its board). The engine side met it fine (FL_MONSTER, a grunt's
+  box); only the game refused it. That early-out dated from the first sweep (Oct 16), before the dummy could be knocked
+  down at all; shoves have knocked it down since (it gets up into its training pose) unless `vr_dummy_anchored`.
+- **Now:** the dummy goes down like any target of its enemy type (a grunt by default: tier normal) and takes the sweep's
+  damage (its board shows it; with the fall, 11 in the test), then gets up into its pose. Anchored (`vr_dummy_anchored 1`,
+  Advanced Settings > Gore > Dummy Stays Put: for recording takes) it stands, "swept", and takes the sweep's damage
+  (its flinch, its hit sound; it took none before). The flat sweep's report no longer counts the anchored dummy as a
+  "down" (`meet`, vr_flatlegsweep.cpp). The headset sweep's recorder event stays "standing" for an anchored dummy;
+  old takes without `vr_dummy_anchored` play back with it 0 (as for shoves), so their sweeps now knock it down.
+- **Test:** `vr_flat_legsweep_test` gained stage 8 (the dummy): vrtesthall's dummy, him 40 ahead facing it, crouched;
+  free: met, result 1, knocked down, hurt, back up still the dummy; anchored: met, result 2, standing, hurt.
+  26 passed, 0 failed (grunts, knights, ogres, shamblers unchanged). Scenario `flat_legsweep_dummy`.

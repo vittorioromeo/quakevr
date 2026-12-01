@@ -5,50 +5,57 @@
 // "Stamina 0.40: heavy x1.35, empty hand 0.8 kg, shake 0.21, run x0.98": the tired arms and legs now (Tests page).
 [[nodiscard]] const char* staminaReadout()
 {
-    char(&text)[96] = readouts.stamina;
-    q_snprintf(text, sizeof(text), "Stamina %.2f: heavy x%.2f, empty hand %.1f kg, shake %.2f, run x%.2f",
-        fatigue::staminaLeft(), weight::staminaMultiplier(), za::max(vr_weight_stamina_empty.value, 0.f) * weight::staminaShare(),
-        fatigue::shakeLevel(), fatigue::speedScaleFor(fatigue::staminaLeft()));
+    char (&text)[96] = readouts.stamina;
+    q_snprintf(text,
+               sizeof(text),
+               "Stamina %.2f: heavy x%.2f, empty hand %.1f kg, shake %.2f, run x%.2f",
+               fatigue::staminaLeft(),
+               weight::staminaMultiplier(),
+               za::max(vr_weight_stamina_empty.value, 0.f) * weight::staminaShare(),
+               fatigue::shakeLevel(),
+               fatigue::speedScaleFor(fatigue::staminaLeft()));
     return text;
 }
 
 // What tests are done with in the headset (single player).
 za::Vector<Item> pageSpawnWeapons()
 {
-    return adSpawnItems({
-        header("Grabbable Pickups Ahead of You"),
-        command("Shotgun", "vr_physics_spawn weapon_shotgun reach"),
-        command("Super Shotgun", "vr_physics_spawn weapon_supershotgun reach"),
-        command("Nailgun", "vr_physics_spawn weapon_nailgun reach"),
-        command("Super Nailgun", "vr_physics_spawn weapon_supernailgun reach"),
-        command("Grenade Launcher", "vr_physics_spawn weapon_grenadelauncher reach"),
-        command("Rocket Launcher", "vr_physics_spawn weapon_rocketlauncher reach"),
-        command("Lightning Gun", "vr_physics_spawn weapon_lightning reach"),
-        command("Crowbar", "vr_physics_spawn weapon_crowbar reach"),
-        command("Mjolnir", "vr_physics_spawn weapon_mjolnir reach"),
-        command("Laser Gun", "vr_physics_spawn weapon_laser_gun reach"),
-        command("Proximity Gun", "vr_physics_spawn weapon_proximity_gun reach"),
-        command("Nail Pistol", "vr_physics_spawn weapon_nailpistol reach")
-            .help("Quake VR's nail pistol lying ready to be picked up (with 24 nails)."),
-        command("Flare Gun", "vr_physics_spawn weapon_flaregun reach")
-            .help("Quake VR's disposable flare gun lying ready to be picked up (two flares)."),
-        command("Heavy Revolver", "vr_physics_spawn weapon_revolver reach")
-            .help("Quake VR's heavy revolver lying ready to be picked up (with 12 shells)."),
-        command("Axe", "vr_physics_spawn weapon_axe reach"),
-        command("Knight's Sword", "vr_physics_spawn weapon_knight_sword reach"),
-        command("Death Knight's Sword", "vr_physics_spawn weapon_hknight_sword reach"),
-        command("Dagger", "vr_physics_spawn weapon_dagger reach")
-            .help("Quake VR's dagger lying ready to be picked up: the knight's sword's kind, a third of its blade (weapon_dagger)."),
-        command("Ogre's Chainsaw", "vr_physics_spawn weapon_chainsaw reach"),
-        command("Burst Rifle", "vr_physics_spawn weapon_gruntgun reach")
-            .help("The grunt's 3-round burst rifle lying ready to be picked up, its magazine full (weapon_gruntgun)."),
-        command("Enforcer's Rifle", "vr_physics_spawn weapon_enfrifle reach")
-            .help("The enforcer's laser rifle lying ready to be picked up, its cell full (weapon_enfrifle)."),
-        command("Super Axe (Dawn of the Machine)", "vr_physics_spawn weapon_superaxe reach")
-            .help("Dawn of the Machine's Super Axe (needs the pack: gone at once without it)."),
-        command("Toolgun", "vr_physics_spawn weapon_toolgun reach")
-            .help("The toolgun (docs/vr-port/TOOLGUN.md): spawn, remove, physgun, scale and joint tools; B or Y opens its panel, its stick press switches the tool."),
-    }, true);
+    return adSpawnItems(
+        {
+            header("Grabbable Pickups Ahead of You"),
+            command("Shotgun", "vr_physics_spawn weapon_shotgun reach"),
+            command("Super Shotgun", "vr_physics_spawn weapon_supershotgun reach"),
+            command("Nailgun", "vr_physics_spawn weapon_nailgun reach"),
+            command("Super Nailgun", "vr_physics_spawn weapon_supernailgun reach"),
+            command("Grenade Launcher", "vr_physics_spawn weapon_grenadelauncher reach"),
+            command("Rocket Launcher", "vr_physics_spawn weapon_rocketlauncher reach"),
+            command("Lightning Gun", "vr_physics_spawn weapon_lightning reach"),
+            command("Crowbar", "vr_physics_spawn weapon_crowbar reach"),
+            command("Mjolnir", "vr_physics_spawn weapon_mjolnir reach"),
+            command("Laser Gun", "vr_physics_spawn weapon_laser_gun reach"),
+            command("Proximity Gun", "vr_physics_spawn weapon_proximity_gun reach"),
+            command("Nail Pistol", "vr_physics_spawn weapon_nailpistol reach")
+                .help("Quake VR's nail pistol lying ready to be picked up (with 24 nails)."),
+            command("Flare Gun", "vr_physics_spawn weapon_flaregun reach")
+                .help("Quake VR's disposable flare gun lying ready to be picked up (two flares)."),
+            command("Heavy Revolver", "vr_physics_spawn weapon_revolver reach")
+                .help("Quake VR's heavy revolver lying ready to be picked up (with 12 shells)."),
+            command("Axe", "vr_physics_spawn weapon_axe reach"),
+            command("Knight's Sword", "vr_physics_spawn weapon_knight_sword reach"),
+            command("Death Knight's Sword", "vr_physics_spawn weapon_hknight_sword reach"),
+            command("Dagger", "vr_physics_spawn weapon_dagger reach")
+                .help("Quake VR's dagger lying ready to be picked up: the knight's sword's kind, a third of its blade (weapon_dagger)."),
+            command("Ogre's Chainsaw", "vr_physics_spawn weapon_chainsaw reach"),
+            command("Burst Rifle", "vr_physics_spawn weapon_gruntgun reach")
+                .help("The grunt's 3-round burst rifle lying ready to be picked up, its magazine full (weapon_gruntgun)."),
+            command("Enforcer's Rifle", "vr_physics_spawn weapon_enfrifle reach")
+                .help("The enforcer's laser rifle lying ready to be picked up, its cell full (weapon_enfrifle)."),
+            command("Super Axe (Dawn of the Machine)", "vr_physics_spawn weapon_superaxe reach")
+                .help("Dawn of the Machine's Super Axe (needs the pack: gone at once without it)."),
+            command("Toolgun", "vr_physics_spawn weapon_toolgun reach")
+                .help("The toolgun (docs/vr-port/TOOLGUN.md): spawn, remove, physgun, scale and joint tools; B or Y opens its panel, its stick press switches the tool."),
+        },
+        true);
 }
 
 za::Vector<Item> pageMachineHordeTests()
@@ -78,8 +85,8 @@ za::Vector<Item> pageMachineHordeTests()
     };
 }
 
-// Dawn of the Machine (MG3) acceptance aids: its campaign only (Official Campaigns, or `vr_campaign_native mg3`), "mg3test:" lines
-// with developer 1 (QC/vr_mg3_test.qc).
+// Dawn of the Machine (MG3) acceptance aids: its campaign only (Official Campaigns, or `vr_campaign_native mg3`),
+// "mg3test:" lines with developer 1 (QC/vr_mg3_test.qc).
 za::Vector<Item> pageMg3Tests()
 {
     return {
@@ -111,8 +118,7 @@ za::Vector<Item> pageMg3Tests()
             .help("Monsters, items, intermission views and corpses here with this many runes (NOT_IF_n_RUNES removes the others)."),
         command("Walk Into the Exit", "vr_mg3_test 13")
             .help("Destructive: touch this map's first changelevel (its route); then Leave the Intermission."),
-        command("Leave the Intermission", "vr_mg3_test 14")
-            .help("One button press of the intermission (text, then the next map)."),
+        command("Leave the Intermission", "vr_mg3_test 14").help("One button press of the intermission (text, then the next map)."),
         command("Hub Skill Buttons Check", "vr_mg3_test 15")
             .help("On the hub: its Bloody Nightmare relays' state, then skill buttons 4, 1, 4 (Bloody Nightmare on, off, on)."),
         command("Seed a Full Loadout", "vr_mg3_test 16")
@@ -199,7 +205,8 @@ za::Vector<Item> pageMg3MonsterTests()
         command("An Infected Enforcer Ahead", "vr_test_spawn 32; vr_test_spawn_dist 128; impulse 241")
             .help("An infected enforcer: killed, he bursts and gets up as a fiend."),
         command("An Infected Death Knight Ahead", "vr_test_spawn 33; vr_test_spawn_dist 128; impulse 241"),
-        command("A Death Knight Lying as a Corpse", "vr_test_spawn_flags 65536; vr_test_spawn 33; vr_test_spawn_dist 128; impulse 241; vr_test_spawn_flags 0")
+        command("A Death Knight Lying as a Corpse",
+                "vr_test_spawn_flags 65536; vr_test_spawn 33; vr_test_spawn_dist 128; impulse 241; vr_test_spawn_flags 0")
             .help("An infected death knight lying as Dawn of the Machine's corpses lie (not solid) until woken: shoot him, "
                   "or wake him (he rises, his death backwards)."),
         command("Monsters Report", "vr_mg3_mtest 1")
@@ -211,7 +218,8 @@ za::Vector<Item> pageMg3MonsterTests()
             .help("Destructive: a death knight lying as a corpse (not solid, his last death frame), woken: he rises."),
         command("A Rocket Ogre Ahead", "vr_test_spawn 34; vr_test_spawn_dist 192; impulse 241")
             .help("Dawn of the Machine's rocket ogre (its data read in place): volleys of two rockets; bat them back."),
-        command("A Rocket Ogre's Ragdoll There", "vr_ragdoll 1; vr_test_spawn 34; vr_test_spawn_dead 1; vr_test_spawn_dist 128; impulse 241; wait; wait; wait; wait; wait; vr_test_spawn_dead 0"),
+        command("A Rocket Ogre's Ragdoll There",
+                "vr_ragdoll 1; vr_test_spawn 34; vr_test_spawn_dead 1; vr_test_spawn_dist 128; impulse 241; wait; wait; wait; wait; wait; vr_test_spawn_dead 0"),
         command("A Demo Dog Ahead", "vr_test_spawn 35; vr_test_spawn_dist 192; impulse 241")
             .help("Dawn of the Machine's demo dog: its leap onto you kills it; however it dies, three grenades spill."),
         command("Demo Dog Check", "vr_mg3_mtest 6")
@@ -219,7 +227,8 @@ za::Vector<Item> pageMg3MonsterTests()
                   "you, one beheaded (it lies headless, the grenades spill all the same)."),
         command("A Ranged Knight Ahead", "vr_test_spawn 36; vr_test_spawn_dist 256; impulse 241")
             .help("Dawn of the Machine's ranged knight: fans of diamonds at range; bat or parry them."),
-        command("A Ranged Knight's Ragdoll There", "vr_ragdoll 1; vr_test_spawn 36; vr_test_spawn_dead 1; vr_test_spawn_dist 128; impulse 241; wait; wait; wait; wait; wait; vr_test_spawn_dead 0"),
+        command("A Ranged Knight's Ragdoll There",
+                "vr_ragdoll 1; vr_test_spawn 36; vr_test_spawn_dead 1; vr_test_spawn_dist 128; impulse 241; wait; wait; wait; wait; wait; vr_test_spawn_dead 0"),
         command("Ranged Knight Check", "vr_mg3_mtest 7")
             .help("Destructive: a ranged knight ahead: its model, class, head zone; made to cast (six diamonds, you hurt), "
                   "killed (its death frames), another gibbed (the death knight's head)."),
@@ -249,7 +258,8 @@ za::Vector<Item> pageMg3BestiaryTests()
                   "but the lightning gun and the laser cannon."),
         command("A Super Shambler Ahead", "vr_test_spawn 45; vr_test_spawn_dist 200; impulse 241")
             .help("Dawn of the Machine's blood shambler: 2000 health, plasma sprays on its blows, lightning near and far."),
-        command("A Super Shambler's Ragdoll There", "vr_ragdoll 1; vr_test_spawn 45; vr_test_spawn_dead 1; impulse 241; wait; wait; wait; wait; wait; vr_test_spawn_dead 0")
+        command("A Super Shambler's Ragdoll There",
+                "vr_ragdoll 1; vr_test_spawn 45; vr_test_spawn_dead 1; impulse 241; wait; wait; wait; wait; wait; vr_test_spawn_dead 0")
             .help("Ragdolls on and a super shambler killed at the Distance ahead (Debug > Tests > Ahead of You): he goes limp as he "
                   "falls (his own rig on MG3's model)."),
         command("Bestiary Report", "vr_mg3_btest 1")
@@ -382,7 +392,8 @@ za::Vector<Item> pageDebugTests()
                   "from your eye, its cost a frame, Quake's time."),
         row(opt::vr_debug_touch),
         row(opt::vr_debug_doom),
-        command("Doom: Restart", "vr_doom_restart 1").help("Doom stopped (its settings saved) and started again, WADs searched again."),
+        command("Doom: Restart", "vr_doom_restart 1")
+            .help("Doom stopped (its settings saved) and started again, WADs searched again."),
         header("Arcane Dimensions"),
         command("Arcane Dimensions: Play (Developer)", "vr_campaign_native ad")
             .help("AD support in progress (ARCANE_DIMENSIONS.md): a new Arcane Dimensions game at its hub, its own start "
@@ -465,12 +476,16 @@ za::Vector<Item> pageDebugTests()
                   "axe's own blows: a zombie in pain gibbed for good, the knight's long pain, a downed zombie chopped by a "
                   "swing, a trigger's upgrade_axe key, the blow's 35. The console prints each (adshadowaxe:). Then the "
                   "Shadow Axe stays in your main hand and one zombie is left: knock it down and chop it."),
-        adSpawnRow(307, command("Arcane Dimensions: Health Vials Test", "vr_ad_test 142; wait; vr_ad_test 143; vr_physics_spawn item_healthvial 64 -24; vr_physics_spawn item_healthgem 64 24")) // AD support
+        adSpawnRow(307,
+                   command("Arcane Dimensions: Health Vials Test",
+                           "vr_ad_test 142; wait; vr_ad_test 143; vr_physics_spawn item_healthvial 64 -24; vr_physics_spawn item_healthgem 64 24")) // AD support
             .help("A health vial and a gem are force-grabbed into your main hand and put in the shoulder holster (each "
                   "heals 2-5), and AD's own vial's heal is checked (it once left you at 0 health, unable to act); "
                   "adhealth: lines in the console. Then a shotgun in your main hand and two vials ahead: force grab "
                   "them, and shoot and jump."),
-        adSpawnRow(300, command("Arcane Dimensions: Artifacts Ahead", "vr_physics_spawn item_artifact_jumpboots 64 -48; vr_physics_spawn item_artifact_blastbelt 64 0; vr_physics_spawn item_artifact_sharp_shooter 64 48; vr_physics_spawn item_artifact_lavashield 112 -24; vr_physics_spawn item_artifact_airtank 112 24")) // AD support
+        adSpawnRow(300,
+                   command("Arcane Dimensions: Artifacts Ahead",
+                           "vr_physics_spawn item_artifact_jumpboots 64 -48; vr_physics_spawn item_artifact_blastbelt 64 0; vr_physics_spawn item_artifact_sharp_shooter 64 48; vr_physics_spawn item_artifact_lavashield 112 -24; vr_physics_spawn item_artifact_airtank 112 24")) // AD support
             .help("Any map, with Arcane Dimensions' data installed: its Jump Boots, Blast Belt, Sharp Shooter, Lava Shield "
                   "and Air Tank ahead of you, to walk into (the wrist gadget shows each one held and the soonest one's "
                   "seconds left)."),
@@ -511,8 +526,7 @@ za::Vector<Item> pageDebugTests()
         open("Arcane Dimensions Monsters", pageIndex(pageAdMonsterTests)) // AD support
             .help("Arcane Dimensions' monsters with Quake VR's treatment (ragdolls, beheading, limbs, knockdowns): "
                   "spawns ahead and reports, in an AD map."),
-        open("Spawn Pickup Weapons", pageIndex(pageSpawnWeapons))
-            .help("Spawn a physical pickup ahead of you, ready to grab and use."),
+        open("Spawn Pickup Weapons", pageIndex(pageSpawnWeapons)).help("Spawn a physical pickup ahead of you, ready to grab and use."),
         header("Physics Stress"),
         row(opt::vr_test_pile_count),
         row(opt::vr_test_pile_crates),
@@ -575,7 +589,10 @@ za::Vector<Item> pageDebugTests()
         command("A 22 kHz Sound Ahead", "vr_snd_play_dir vr/torch_out.wav 0")
             .help("vr_snd_play_dir: the same sound straight ahead, to compare."),
         header("Ahead of You"),
-        adSpawnChoices(cycle("Thing", vr_test_spawn, // AD support
+        adSpawnChoices(
+            cycle("Thing",
+                  vr_test_spawn, // AD support
+                                 // clang-format off
             {{0.f, "Grunt"}, {1.f, "Ogre"}, {2.f, "Zombie"}, {3.f, "Shambler"}, {4.f, "Scrag"}, {5.f, "Knight"},
              {6.f, "Hell Knight"}, {7.f, "Dog"}, {8.f, "Enforcer"}, {9.f, "Fiend"}, {10.f, "Vore"}, {11.f, "Spawn"},
              {12.f, "Gremlin"}, {13.f, "Centroid"}, {14.f, "Mummy"}, {15.f, "Phantom Swordsman"}, {16.f, "Wrath"},
@@ -588,6 +605,7 @@ za::Vector<Item> pageDebugTests()
              {103.f, "Small Explosive Box"}, {104.f, "Explosive Box (Never Blows Up)"}, {105.f, "Ogre's Head"},
              {106.f, "Gib"}, {107.f, "Small Crate"}, {108.f, "Large Crate"}, {109.f, "Two Crates Stacked"},
              {110.f, "Rocks and Bricks"}, {111.f, "Barrel"}, {112.f, "Barrel Lying"}, {113.f, "Silver Key"}})) // AD support
+            // clang-format on
             .help("What Put It There puts ahead of you, facing you (or as Facing says). The mission packs' monsters need their game installed; Dawn "
                   "of the Machine's (its infected, which burst into zombies and fiends; its own monsters, the orb, the sacrifice: MG3's data, read in place)."),
         row(opt::vr_test_spawn_dist),
@@ -596,7 +614,8 @@ za::Vector<Item> pageDebugTests()
         row(opt::vr_test_spawn_dead),
         row(opt::vr_test_spawn_yaw),
         row(opt::vr_test_spawn_tilt),
-        adSpawnRow(static_cast<int>(vr_test_spawn.value), command("Put It There", "impulse 241").help("Puts the Thing ahead of you.")) , // AD support
+        adSpawnRow(static_cast<int>(vr_test_spawn.value),
+                   command("Put It There", "impulse 241").help("Puts the Thing ahead of you.")), // AD support
         command("Armour on Armed Grunts", "developer 1; vr_agarmor_test 1"),
         command("Armour on Beasts", "vr_agarmor_test 15")
             .help("vr_agarmor_test 15: a rottweiler, an ogre, a scrag and a fiend ahead: each kind's pieces, the client told, every "
@@ -627,22 +646,34 @@ za::Vector<Item> pageDebugTests()
             .help("vr_beastarmour_drawn: each armoured beast this game drew last frame: the pieces it was told (the mask), the pieces and "
                   "parts drawn and at which wear, its leather, and the broken pieces' debris in view; \"client-body\" where the body is this "
                   "game's own drawing of a remote server's beast (multiplayer), \"server-body\" a listen host's or a single game's."),
-        command("Armour Studio: ImGui Window Test (Flat Screen)", "vr_armourstudio_window test").help("vr_armourstudio_window test: the Armour Studio's ImGui window opened, its Start, a value's + step, Save, Reset Part and Reload the File clicked with a mock mouse (the grunt's bracer), a change made the menu's way shown on the window, Stop, Escape closes it. In a headset: the window refuses to open. Ends on \"armourwin: N passed, M failed\". It writes quakevr/data/armour_wintest.txt."),
-        command("Armour Studio: Window Handle (Gizmo) Test (Flat Screen)", "vr_armourstudio_gizmo_test").help("vr_armourstudio_gizmo_test: the Armour Studio's ImGui window and its handle on the part, dragged with a mock mouse: the grunt's cuirass moved 2 units along its forward arrow (then undone), turned 30 degrees round its up ring (yaw), sized 1.25x along its forward arm, scaled 1.5x by its centre; a rottweiler's piece moved along its up arrow. Each drag the values it should make and one undo step. Ends on \"armourgizmo: N passed, M failed\". It writes quakevr/data/armour_gizmotest.txt."),
-        command("Armour Studio: Your Clone's Armour Test", "vr_armourstudio_clone_test").help("vr_armourstudio_clone_test (a fresh game, no armour on you): Kind = Player shown (flat screen: the ImGui window; in a headset: the menu's page), your body and its mirror image wear the studio's armour, each tier, then the build switched while shown (2 to 1, 3 and 2 again); none again once the kind is another. Ends on \"armourclone: N passed, M failed\"."),
-        command("Rig Studio: Dazzle Shield Keys Test", "vr_rigstudio_test_dazzle").help("vr_rigstudio_test_dazzle (a level loaded; flat screen or headset, nothing opens): a frozen shotgun grunt shielding its eyes, its Dazzle Shield keys zero; each key part (Hand Place, Gun Place, Elbow, Forearm Twist, Hand Turn, Gun Turn, Extra IK Stretch) moves the shield by exactly what it says; each class its own key, the classes held alike sharing one; two revolvers their own; the weapons changed leave the keys alone; the keys put back after. Ends on 'rigstudio_dazzle: N passed, M failed'."),
-        command("Rig Studio: Posing Helpers Test", "vr_rigstudio_test_qol").help("vr_rigstudio_test_qol (the studio open on a shotgun grunt, flat screen: vr_rigstudio monster_vr_grunt 4): the Pose Keys overlay on the drawn arms; G X X 2.5 moves the key 2.5 forward (undo, redo), G Z 3 Esc changes nothing; R Z Z 20 turns the weapon 20 degrees; a nudge; the key steps; a snapshot saved, restored, undone; the shipped key's ghost and A/B; a key pushed out of reach listed in Problems and Auto-Fixed (one undo step); ortho, the part framed; Class Pistol equips the nail pistol and back; the Compare grid and a scan of the rifle's keys; Go on a row. Ends on 'rigstudio_qol: N passed, M failed'."),
-        command("Rig Studio: Class Picker Test", "vr_rigstudio_test_classes").help("vr_rigstudio_test_classes [kind] (the studio open, flat screen: vr_rigstudio monster_vr_grunt 4): every armed kind's every Class picker entry (Pole Weapon (Spear) among them) gives the subject its weapon and QC poses it in that class, or the kind holds no weapon of the class (said). Ends on 'rigstudio_classes: N passed, M failed'."),
-        command("Rig Studio: Every Weapon's Dazzle Shield", "vr_rigstudio_test_dazzlesweep").help("vr_rigstudio_test_dazzlesweep [zero] [shots] [clips] [kind N] [set S] [most N] [stretch X] [nudge <class>] [noaim] (a level loaded; flat screen or headset): each armed humanoid kind shielding its eyes with every weapon it may hold, one and two: its gun aimed at you (within 5 degrees), its forearm and hand where its Dazzle Shield key's first weapon put them, its weapons clear of its head; then the class isolation (a melee key moves a sword's hand alone, a pistol key a revolver's gun alone). Ends on 'dazzlesweep: N passed, M failed'."),
+        command("Armour Studio: ImGui Window Test (Flat Screen)", "vr_armourstudio_window test")
+            .help("vr_armourstudio_window test: the Armour Studio's ImGui window opened, its Start, a value's + step, Save, Reset Part and Reload the File clicked with a mock mouse (the grunt's bracer), a change made the menu's way shown on the window, Stop, Escape closes it. In a headset: the window refuses to open. Ends on \"armourwin: N passed, M failed\". It writes quakevr/data/armour_wintest.txt."),
+        command("Armour Studio: Window Handle (Gizmo) Test (Flat Screen)", "vr_armourstudio_gizmo_test")
+            .help("vr_armourstudio_gizmo_test: the Armour Studio's ImGui window and its handle on the part, dragged with a mock mouse: the grunt's cuirass moved 2 units along its forward arrow (then undone), turned 30 degrees round its up ring (yaw), sized 1.25x along its forward arm, scaled 1.5x by its centre; a rottweiler's piece moved along its up arrow. Each drag the values it should make and one undo step. Ends on \"armourgizmo: N passed, M failed\". It writes quakevr/data/armour_gizmotest.txt."),
+        command("Armour Studio: Your Clone's Armour Test", "vr_armourstudio_clone_test")
+            .help("vr_armourstudio_clone_test (a fresh game, no armour on you): Kind = Player shown (flat screen: the ImGui window; in a headset: the menu's page), your body and its mirror image wear the studio's armour, each tier, then the build switched while shown (2 to 1, 3 and 2 again); none again once the kind is another. Ends on \"armourclone: N passed, M failed\"."),
+        command("Rig Studio: Dazzle Shield Keys Test", "vr_rigstudio_test_dazzle")
+            .help("vr_rigstudio_test_dazzle (a level loaded; flat screen or headset, nothing opens): a frozen shotgun grunt shielding its eyes, its Dazzle Shield keys zero; each key part (Hand Place, Gun Place, Elbow, Forearm Twist, Hand Turn, Gun Turn, Extra IK Stretch) moves the shield by exactly what it says; each class its own key, the classes held alike sharing one; two revolvers their own; the weapons changed leave the keys alone; the keys put back after. Ends on 'rigstudio_dazzle: N passed, M failed'."),
+        command("Rig Studio: Posing Helpers Test", "vr_rigstudio_test_qol")
+            .help("vr_rigstudio_test_qol (the studio open on a shotgun grunt, flat screen: vr_rigstudio monster_vr_grunt 4): the Pose Keys overlay on the drawn arms; G X X 2.5 moves the key 2.5 forward (undo, redo), G Z 3 Esc changes nothing; R Z Z 20 turns the weapon 20 degrees; a nudge; the key steps; a snapshot saved, restored, undone; the shipped key's ghost and A/B; a key pushed out of reach listed in Problems and Auto-Fixed (one undo step); ortho, the part framed; Class Pistol equips the nail pistol and back; the Compare grid and a scan of the rifle's keys; Go on a row. Ends on 'rigstudio_qol: N passed, M failed'."),
+        command("Rig Studio: Class Picker Test", "vr_rigstudio_test_classes")
+            .help("vr_rigstudio_test_classes [kind] (the studio open, flat screen: vr_rigstudio monster_vr_grunt 4): every armed kind's every Class picker entry (Pole Weapon (Spear) among them) gives the subject its weapon and QC poses it in that class, or the kind holds no weapon of the class (said). Ends on 'rigstudio_classes: N passed, M failed'."),
+        command("Rig Studio: Every Weapon's Dazzle Shield", "vr_rigstudio_test_dazzlesweep")
+            .help("vr_rigstudio_test_dazzlesweep [zero] [shots] [clips] [kind N] [set S] [most N] [stretch X] [nudge <class>] [noaim] (a level loaded; flat screen or headset): each armed humanoid kind shielding its eyes with every weapon it may hold, one and two: its gun aimed at you (within 5 degrees), its forearm and hand where its Dazzle Shield key's first weapon put them, its weapons clear of its head; then the class isolation (a melee key moves a sword's hand alone, a pistol key a revolver's gun alone). Ends on 'dazzlesweep: N passed, M failed'."),
         toggle("Dazzle Shield: Weapons Out of Its Head", vr_agrunt_dazzle_clear)
             .help("vr_agrunt_dazzle_clear: a humanoid shielding its eyes keeps its weapons' drawn surfaces out of its drawn head (its hand "
                   "turned at the wrist, the gun hand's forearm slid if that is not enough; the shielding forearm stays). Off: as the server "
                   "aims them (the sweep above prints both: \"dazzle5 clear: mesh ... uncorrected ...\")."),
-        command("Armour Tweaks: Data File Test", "vr_armour_test").help("vr_armour_test: armour.txt's tweaks on the grunt: a bracer override moves those plates alone (the right mirrored), a sleeve's stand-off, rows; saved and read back, edited on disk and read again by the watcher, kept over a map change (it reloads this map), then the shipped file again. Ends on \"armourtest: N passed, M failed\". It writes quakevr/data/armour_test.txt."),
-        command("Armour Plates: Pop-through Check", "vr_agarmor_pop_check").help("The body against the plates on every wearer and your own: poses with bent elbows and knees, each part of the armour worn alone; by region, plates off their neighbours. The console has the numbers; vr_pp_test 14 the same in live poses."),
-        command("Armour Plates: Broken Halves Check", "vr_agarmor_split_check").help("Every wearer's and your own pieces split in two either way (vr_agarmor_split_<kind> 0 and 1), as their half models have them: each half closed, no face turned in, one island, no plate torn, no new sliver (vr_agarmor_split_check [model] [1: every line]; ends on \"agarmor split check: N passed, M failed\")."),
-        command("Armour Plates: Halves and Elbows Sheet", "vr_pp_test 17").help("Screenshots: each armed kind's broken halves laid out (vr_agarmor_split), from the front and behind; then the enforcer's and the grunt's elbows from each side, at rest and bent (vr_agarmor_bend 100). Ends on \"ppshot: done\"."),
-        command("Armour Plates: Generator Check", "vr_agarmor_look_check").help("Every wearer and body build: the same seed the same plates, triangles within the budget; the tiers' hues apart (vr_agarmor_look_check; ends on \"agarmor look: N passed, M failed\"). vr_agarmor_seed 1; vr_agarmor_rebuild shows other plates."),
+        command("Armour Tweaks: Data File Test", "vr_armour_test")
+            .help("vr_armour_test: armour.txt's tweaks on the grunt: a bracer override moves those plates alone (the right mirrored), a sleeve's stand-off, rows; saved and read back, edited on disk and read again by the watcher, kept over a map change (it reloads this map), then the shipped file again. Ends on \"armourtest: N passed, M failed\". It writes quakevr/data/armour_test.txt."),
+        command("Armour Plates: Pop-through Check", "vr_agarmor_pop_check")
+            .help("The body against the plates on every wearer and your own: poses with bent elbows and knees, each part of the armour worn alone; by region, plates off their neighbours. The console has the numbers; vr_pp_test 14 the same in live poses."),
+        command("Armour Plates: Broken Halves Check", "vr_agarmor_split_check")
+            .help("Every wearer's and your own pieces split in two either way (vr_agarmor_split_<kind> 0 and 1), as their half models have them: each half closed, no face turned in, one island, no plate torn, no new sliver (vr_agarmor_split_check [model] [1: every line]; ends on \"agarmor split check: N passed, M failed\")."),
+        command("Armour Plates: Halves and Elbows Sheet", "vr_pp_test 17")
+            .help("Screenshots: each armed kind's broken halves laid out (vr_agarmor_split), from the front and behind; then the enforcer's and the grunt's elbows from each side, at rest and bent (vr_agarmor_bend 100). Ends on \"ppshot: done\"."),
+        command("Armour Plates: Generator Check", "vr_agarmor_look_check")
+            .help("Every wearer and body build: the same seed the same plates, triangles within the budget; the tiers' hues apart (vr_agarmor_look_check; ends on \"agarmor look: N passed, M failed\"). vr_agarmor_seed 1; vr_agarmor_rebuild shows other plates."),
         command("Death Knight's Gun and Casts", "vr_agtune_test 3")
             .help("vr_agtune_test 3 (vrtesthall): an armed death knight with a shotgun hunts you for two minutes of game "
                   "time: his casts against his gun's attacks at Gun Cast Cooldown, printed at the end."),
@@ -686,8 +717,10 @@ za::Vector<Item> pageDebugTests()
         command("Your Armour Plates: Which Model", "vr_player_plates_model_check; vr_player_plates_model_check end")
             .help("Whether your plates are drawn as your body's own armour model (\"<body>#armor\"), not another model "
                   "(after a campaign switch they once were a gib or a door). Wear armour first. Prints \"ppmodel: ok|FAIL ...\"."),
-        command("Your Armour Plates: Full", "vr_pp_test 5").help("Red armour at its most (vr_pp_test 5): every plate. See it in a mirror: a Body page's clone, or vr_mock_camera."),
-        command("Your Armour Plates: Half", "vr_pp_test 6").help("Red armour at half (vr_pp_test 6): five pieces, restored in order or shed by a hit."),
+        command("Your Armour Plates: Full", "vr_pp_test 5")
+            .help("Red armour at its most (vr_pp_test 5): every plate. See it in a mirror: a Body page's clone, or vr_mock_camera."),
+        command("Your Armour Plates: Half", "vr_pp_test 6")
+            .help("Red armour at half (vr_pp_test 6): five pieces, restored in order or shed by a hit."),
         command("Your Armour Plates: Torso Only", "vr_pp_test 7").help("Red armour at 1 (vr_pp_test 7): the cuirass alone."),
         command("Armoured Beasts There", "vr_agarmor_test 16")
             .help("A rottweiler (green), an ogre (yellow), a scrag (red) and a fiend (yellow) ahead in full armour, calm (you are "
@@ -710,35 +743,47 @@ za::Vector<Item> pageDebugTests()
             .help("An armed knight and an armed death knight close ahead in full yellow armour, facing you "
                   "(vr_agarmor_test 8): the helmets' fit up close. vr_agarmor_headcam <1-4> 26 1 (the mock headset) puts "
                   "the eyes on their heads: front, side, three-quarter, behind."),
-        command("Enemy Weapon Drop Cap","developer 1; vr_dropcap_test 1")
+        command("Enemy Weapon Drop Cap", "developer 1; vr_dropcap_test 1")
             .help("vr_dropcap_test 1: 60 grunts spawned ahead and killed one by one (vr_dropcap_test_n), the first one's "
                   "rifle taken into an empty hand, a chainsaw thrown up and three other weapons dropped: the burst rifles "
                   "and chainsaws lying about never pass Most Lying About (vr_enemy_weapon_drop_max), the held one, the "
                   "flying one and the others stay (dctest: lines, PASS or FAIL). vr_dropcap_test 2: the count lying about."),
-        command("A Knight's Ragdoll There", "vr_ragdoll 1; vr_test_spawn 5; vr_test_spawn_dead 1; impulse 241; wait; wait; wait; wait; wait; vr_test_spawn_dead 0")
+        command("A Knight's Ragdoll There",
+                "vr_ragdoll 1; vr_test_spawn 5; vr_test_spawn_dead 1; impulse 241; wait; wait; wait; wait; wait; vr_test_spawn_dead 0")
             .help("Ragdolls on (Gibs and Corpses > Ragdoll Settings) and a knight killed at the Distance ahead: he goes limp as "
                   "he falls (his sword dropped)."),
-        command("An Ogre's Ragdoll There", "vr_ragdoll 1; vr_test_spawn 1; vr_test_spawn_dead 1; impulse 241; wait; wait; wait; wait; wait; vr_test_spawn_dead 0")
+        command("An Ogre's Ragdoll There",
+                "vr_ragdoll 1; vr_test_spawn 1; vr_test_spawn_dead 1; impulse 241; wait; wait; wait; wait; wait; vr_test_spawn_dead 0")
             .help("Ragdolls on (Gibs and Corpses > Ragdoll Settings) and an ogre killed at the Distance ahead: he goes limp as he falls (his chainsaw dropped)."),
-        command("An Enforcer's Ragdoll There", "vr_ragdoll 1; vr_test_spawn 8; vr_test_spawn_dead 1; impulse 241; wait; wait; wait; wait; wait; vr_test_spawn_dead 0")
+        command("An Enforcer's Ragdoll There",
+                "vr_ragdoll 1; vr_test_spawn 8; vr_test_spawn_dead 1; impulse 241; wait; wait; wait; wait; wait; vr_test_spawn_dead 0")
             .help("Ragdolls on (Gibs and Corpses > Ragdoll Settings) and an enforcer killed at the Distance ahead: he goes limp as he falls (his laser rifle dropped)."),
-        command("A Death Knight's Ragdoll There", "vr_ragdoll 1; vr_test_spawn 6; vr_test_spawn_dead 1; impulse 241; wait; wait; wait; wait; wait; vr_test_spawn_dead 0")
+        command("A Death Knight's Ragdoll There",
+                "vr_ragdoll 1; vr_test_spawn 6; vr_test_spawn_dead 1; impulse 241; wait; wait; wait; wait; wait; vr_test_spawn_dead 0")
             .help("Ragdolls on (Gibs and Corpses > Ragdoll Settings) and a death knight killed at the Distance ahead: he goes limp as he falls (his sword dropped)."),
-        command("A Rottweiler's Ragdoll There", "vr_ragdoll 1; vr_test_spawn 7; vr_test_spawn_dead 1; impulse 241; wait; wait; wait; wait; wait; vr_test_spawn_dead 0")
+        command("A Rottweiler's Ragdoll There",
+                "vr_ragdoll 1; vr_test_spawn 7; vr_test_spawn_dead 1; impulse 241; wait; wait; wait; wait; wait; vr_test_spawn_dead 0")
             .help("Ragdolls on (Gibs and Corpses > Ragdoll Settings) and a rottweiler killed at the Distance ahead: it goes limp as it falls."),
-        command("A Scrag's Ragdoll There", "vr_ragdoll 1; vr_test_spawn 4; vr_test_spawn_dead 1; impulse 241; wait; wait; wait; wait; wait; vr_test_spawn_dead 0")
+        command("A Scrag's Ragdoll There",
+                "vr_ragdoll 1; vr_test_spawn 4; vr_test_spawn_dead 1; impulse 241; wait; wait; wait; wait; wait; vr_test_spawn_dead 0")
             .help("Ragdolls on (Gibs and Corpses > Ragdoll Settings) and a scrag killed at the Distance ahead: he falls limp."),
-        command("A Fiend's Ragdoll There", "vr_ragdoll 1; vr_test_spawn 9; vr_test_spawn_dead 1; impulse 241; wait; wait; wait; wait; wait; vr_test_spawn_dead 0")
+        command("A Fiend's Ragdoll There",
+                "vr_ragdoll 1; vr_test_spawn 9; vr_test_spawn_dead 1; impulse 241; wait; wait; wait; wait; wait; vr_test_spawn_dead 0")
             .help("Ragdolls on (Gibs and Corpses > Ragdoll Settings) and a fiend killed at the Distance ahead: it goes limp as it falls."),
-        command("A Shambler's Ragdoll There", "vr_ragdoll 1; vr_test_spawn 3; vr_test_spawn_dead 1; impulse 241; wait; wait; wait; wait; wait; vr_test_spawn_dead 0")
+        command("A Shambler's Ragdoll There",
+                "vr_ragdoll 1; vr_test_spawn 3; vr_test_spawn_dead 1; impulse 241; wait; wait; wait; wait; wait; vr_test_spawn_dead 0")
             .help("Ragdolls on (Gibs and Corpses > Ragdoll Settings) and a shambler killed at the Distance ahead: he goes limp as he falls."),
-        command("A Gremlin's Ragdoll There", "vr_ragdoll 1; vr_test_spawn 12; vr_test_spawn_dead 1; impulse 241; wait; wait; wait; wait; wait; vr_test_spawn_dead 0")
+        command("A Gremlin's Ragdoll There",
+                "vr_ragdoll 1; vr_test_spawn 12; vr_test_spawn_dead 1; impulse 241; wait; wait; wait; wait; wait; vr_test_spawn_dead 0")
             .help("Ragdolls on (Gibs and Corpses > Ragdoll Settings) and a gremlin killed at the Distance ahead (Scourge of Armagon): it goes limp as it falls (a stolen gun dropped)."),
-        command("A Vore's Ragdoll There", "vr_ragdoll 1; vr_test_spawn 10; vr_test_spawn_dead 1; impulse 241; wait; wait; wait; wait; wait; vr_test_spawn_dead 0")
+        command("A Vore's Ragdoll There",
+                "vr_ragdoll 1; vr_test_spawn 10; vr_test_spawn_dead 1; impulse 241; wait; wait; wait; wait; wait; vr_test_spawn_dead 0")
             .help("Ragdolls on (Gibs and Corpses > Ragdoll Settings) and a vore killed at the Distance ahead: it goes limp as it falls."),
-        command("A Centroid's Ragdoll There", "vr_ragdoll 1; vr_test_spawn 13; vr_test_spawn_dead 1; impulse 241; wait; wait; wait; wait; wait; vr_test_spawn_dead 0")
+        command("A Centroid's Ragdoll There",
+                "vr_ragdoll 1; vr_test_spawn 13; vr_test_spawn_dead 1; impulse 241; wait; wait; wait; wait; wait; vr_test_spawn_dead 0")
             .help("Ragdolls on (Gibs and Corpses > Ragdoll Settings) and a centroid killed at the Distance ahead (Scourge of Armagon): it goes limp as it falls."),
-        command("A Grunt's Ragdoll There", "vr_ragdoll 1; vr_test_spawn 0; vr_test_spawn_dead 1; impulse 241; wait; wait; wait; wait; wait; vr_test_spawn_dead 0")
+        command("A Grunt's Ragdoll There",
+                "vr_ragdoll 1; vr_test_spawn 0; vr_test_spawn_dead 1; impulse 241; wait; wait; wait; wait; wait; vr_test_spawn_dead 0")
             .help("Ragdolls on (Gibs and Corpses > Ragdoll Settings) and a grunt killed at the Distance ahead: he goes limp as "
                   "he falls."),
         command("Go to a Crowbar on a Crate", "vr_crates_goto crowbar")
@@ -986,10 +1031,10 @@ za::Vector<Item> pageDebugTests()
                   "headset: the headset's wording. Ends on \"msgtokens: N passed, M failed\"."),
         command("Flat Keys", "vr_flatkeys_test 1")
             .help("vr_flatkeys_test 1 (-flatscreenmode only, Player > Flat Play): whether Left Ctrl has him crouched, how "
-                   "upright the game sees him (.vr_stand), the height of your eyes over your feet, what each hand holds and "
-                   "whether the flashlight is still lit after F (hold Left Ctrl, or +flatcrouch, before asking; flatkeys: "
-                   "lines). vr_flatkeys_test 2 sends G: what your main hand held, and whether it is gone after (flat drop: "
-                   "line)."),
+                  "upright the game sees him (.vr_stand), the height of your eyes over your feet, what each hand holds and "
+                  "whether the flashlight is still lit after F (hold Left Ctrl, or +flatcrouch, before asking; flatkeys: "
+                  "lines). vr_flatkeys_test 2 sends G: what your main hand held, and whether it is gone after (flat drop: "
+                  "line)."),
         header("Melee Sweep"),
         command("Melee Sweep Test", "vr_melee_sweep_test 1")
             .help("vr_melee_sweep_test 1: scripted sweeps of the weapon in your main hand past a box ahead of you and onto "
@@ -1039,8 +1084,9 @@ za::Vector<Item> pageDebugTests()
             .help("vr_kdtrig_test 21: a test monster (vr_kdtrig_test_class: 0 a grunt, 4 an ogre, 8 a shambler) 160 "
                   "units ahead of you, facing you (run into it side-on: Shoulder Charges)."),
         header("Holding Enemies"),
-        cycle("Show Struggle", "vr_struggle_debug",
-            {{0.f, "Off"}, {1.f, "Panel"}, {2.f, "Panel and Log"}, {3.f, "Panel, Log, Floor"}})
+        cycle("Show Struggle",
+              "vr_struggle_debug",
+              {{0.f, "Off"}, {1.f, "Panel"}, {2.f, "Panel and Log"}, {3.f, "Panel, Log, Floor"}})
             .help("vr_struggle_debug: a panel over each knocked-down enemy struggling in your hands (its behaviours' "
                   "weights, effort, fatigue, what you hold, the hold's lag); Panel and Log also prints `struggle:` lines; "
                   "Floor also its pelvis, chest and head over the floor (`struggle sense:`) (Combat > Holding Enemies > "
@@ -1056,8 +1102,7 @@ za::Vector<Item> pageDebugTests()
             .help("vr_enemy_melee_space_status: per kind of monster after you, the closest its box and its middle came to "
                   "your head (level; below 0 your head was inside it), the same while it attacked in melee, and how far "
                   "Melee Space pushed it back."),
-        command("Clear Melee Approach Log", "vr_enemy_melee_space_status reset")
-            .help("Starts the closest-approach log above again."),
+        command("Clear Melee Approach Log", "vr_enemy_melee_space_status reset").help("Starts the closest-approach log above again."),
         row(opt::vr_enemy_melee_arc_debug),
         toggle("Show Melee Arcs", vr_enemy_melee_arc_show)
             .help("Each melee monster after you draws its blows' rule on the floor: its arc and reach (an armed one's from "
@@ -1158,10 +1203,8 @@ za::Vector<Item> pageDebugTests()
             .help("vr_foegrab_throw_test 0: the monster nearest you thrown to your left as both hands' turn would (its kind "
                   "and health decide; no hands needed). The console traces its fall: its torso's lean, its feet, its head "
                   "(Combat > Holding Enemies > Topple)."),
-        command("Throw the Nearest Right", "vr_foegrab_throw_test 1")
-            .help("vr_foegrab_throw_test 1: the same, to your right."),
-        command("Throw the Nearest at You", "vr_foegrab_throw_test 2")
-            .help("vr_foegrab_throw_test 2: the same, towards you."),
+        command("Throw the Nearest Right", "vr_foegrab_throw_test 1").help("vr_foegrab_throw_test 1: the same, to your right."),
+        command("Throw the Nearest at You", "vr_foegrab_throw_test 2").help("vr_foegrab_throw_test 2: the same, towards you."),
         command("Smash a Corpse into a Wall", "developer 1; vr_ragsmash_test 1")
             .help("A grunt ahead killed 48 units off the nearest wall, its corpse flung at the wall hard (it thuds and "
                   "bloodies the wall), then softly (nothing): Impact Sound and Blood (vr_ragsmash_test 1; ends on "
@@ -1185,13 +1228,16 @@ za::Vector<Item> pageDebugTests()
                   "printed every 0.1 s (\"shove trace\": its lean, its whole turn, how far its feet and pelvis went)."),
         command("Shove the Nearest Down, Two Hands", "vr_knockdown_chance 100; vr_knockdown_test 22")
             .help("The same with a two-handed shove (vr_knockdown_test 22): it goes further."),
-        command("Shove the Nearest, Standing, One Hand", "vr_knockdown_chance 0; vr_knockdown_debug 1; developer 1; vr_knockdown_test 21")
+        command("Shove the Nearest, Standing, One Hand",
+                "vr_knockdown_chance 0; vr_knockdown_debug 1; developer 1; vr_knockdown_test 21")
             .help("Knockdowns' Chance 0 (set it back after) and Print Rolls on, then vr_knockdown_test 21: the nearest "
                   "monster shoved with one hand and staying up; the console prints how far it went (\"shove slide\"), "
                   "what Knockdowns' Travel is a share of."),
-        command("Shove the Nearest, Standing, Two Hands", "vr_knockdown_chance 0; vr_knockdown_debug 1; developer 1; vr_knockdown_test 22")
+        command("Shove the Nearest, Standing, Two Hands",
+                "vr_knockdown_chance 0; vr_knockdown_debug 1; developer 1; vr_knockdown_test 22")
             .help("The same with a two-handed shove (vr_knockdown_test 22)."),
-        command("Shove the Nearest, Running, Two Hands", "vr_knockdown_debug 1; developer 1; vr_test_shove_run 320; vr_knockdown_test 22; vr_test_shove_run 0")
+        command("Shove the Nearest, Running, Two Hands",
+                "vr_knockdown_debug 1; developer 1; vr_test_shove_run 320; vr_knockdown_test 22; vr_test_shove_run 0")
             .help("Print Rolls on, then vr_knockdown_test 22 as if you ran into it at 320 u/s (vr_test_shove_run): "
                   "Running Shove Carry's push (\"bash hit: ... of it your run's\") and its stagger's travel "
                   "(\"stagger: ... carried N units\"), against Shove the Nearest, Stagger."),
@@ -1200,7 +1246,8 @@ za::Vector<Item> pageDebugTests()
                   "with Active Shoves and Throws (Gibs and Corpses > Ragdoll Settings) it staggers: the console prints its "
                   "balance and whether it recovered or fell (\"stagger:\"; vr_debug_ragdoll 2: each frame's lean and "
                   "steps)."),
-        command("Shove the Nearest, Steady Stagger", "vr_knockdown_chance 0.01; vr_knockdown_debug 1; developer 1; vr_knockdown_test 21")
+        command("Shove the Nearest, Steady Stagger",
+                "vr_knockdown_chance 0.01; vr_knockdown_debug 1; developer 1; vr_knockdown_test 21")
             .help("Knockdowns' Chance 0.01 (set it back after): its balance all but full, so it staggers and recovers, "
                   "back to its animation and its AI (the hand-back's gap printed: \"handback:\")."),
         command("Hit Stagger: Chances of the Nearest", "developer 1; vr_knockdown_test 40")
@@ -1220,12 +1267,14 @@ za::Vector<Item> pageDebugTests()
         command("Impacts: Drop You onto the Nearest Down One", "developer 1; vr_knockdown_test 52")
             .help("You put 256 units (2 storeys) over the nearest knocked-down monster: landing on it crushes the part under "
                   "your feet (Landing Crush). vr_knockdown_test 53: 96 units."),
-        command("Impacts: Jump onto the Nearest Ragdoll's Head", "developer 1; vr_knockdown_test 56; vr_test_drop_height 46; "
+        command("Impacts: Jump onto the Nearest Ragdoll's Head",
+                "developer 1; vr_knockdown_test 56; vr_test_drop_height 46; "
                 "vr_knockdown_test 60")
             .help("You put over the nearest ragdoll's head (one down or a corpse), your feet 46 units over the floor: a "
                   "jump from the same level (Crush Wear; the third pops it). vr_knockdown_test 61: over its shin; 62: "
                   "the nearest living one killed."),
-        command("Impacts: Drop onto the Nearest Ragdoll's Head", "developer 1; vr_knockdown_test 56; vr_test_drop_height "
+        command("Impacts: Drop onto the Nearest Ragdoll's Head",
+                "developer 1; vr_knockdown_test 56; vr_test_drop_height "
                 "112; vr_knockdown_test 60")
             .help("As above from 112 units (two heights, Crush Pop Speed): its head pops at once."),
         command("Impacts: Drop You onto the Nearest Standing One", "developer 1; vr_knockdown_test 56; vr_knockdown_test 59")
@@ -1258,12 +1307,13 @@ za::Vector<Item> pageDebugTests()
                   "from): hanging from a ledge or a rung, a blast of Climbing: Blasts Knock You Off or more makes you let go "
                   "and throws you. Developer 1 (and vr_climb_debug 1) logs it."),
         header("Chainsaw"),
-        command("A Chainsaw in Your Hand", "impulse 164").help("A full ogre's chainsaw in the main hand (impulse 184: the off "
-                                                                "hand). Take its cord with the other hand and pull."),
-        command("Take the Nearest Chainsaw", "impulse 229").help("The chainsaw lying nearest you (an ogre's, dropped) into an "
-                                                                 "empty hand, its fuel as it was."),
-        command("Start the Engine", "impulse 230")
-            .help("The chainsaws in your hands started, as a good pull of the cord does."),
+        command("A Chainsaw in Your Hand", "impulse 164")
+            .help("A full ogre's chainsaw in the main hand (impulse 184: the off "
+                  "hand). Take its cord with the other hand and pull."),
+        command("Take the Nearest Chainsaw", "impulse 229")
+            .help("The chainsaw lying nearest you (an ogre's, dropped) into an "
+                  "empty hand, its fuel as it was."),
+        command("Start the Engine", "impulse 230").help("The chainsaws in your hands started, as a good pull of the cord does."),
         command("Drop the Chainsaws", "impulse 220")
             .help("impulse 220: the chainsaws in your hands dropped, as letting go does: one running runs on as it lies "
                   "(Runs On When Let Go), smoking and shaking about (Combat > Enemy Weapons > Chainsaw Engine)."),
@@ -1281,7 +1331,8 @@ za::Vector<Item> pageDebugTests()
         command("Holster the Main Hand's", "vr_test_weaponinst 1; impulse 120").help("Into that holster, as letting go there does."),
         command("Draw into the Main Hand", "vr_test_weaponinst 2; impulse 120").help("From that holster, as gripping there does."),
         command("Drop the Main Hand's", "vr_test_weaponinst 3; impulse 120").help("As letting go does (a throw at the hand's speed)."),
-        command("Take the Nearest Weapon", "vr_test_weaponinst 4; impulse 120").help("The weapon lying nearest you into the main hand."),
+        command("Take the Nearest Weapon", "vr_test_weaponinst 4; impulse 120")
+            .help("The weapon lying nearest you into the main hand."),
         command("Hand Off to the Off Hand", "vr_test_weaponinst 5; impulse 120")
             .help("The main hand's weapon carried by the off hand, as letting go of a two-handed weapon does."),
         command("Take It Back", "vr_test_weaponinst 6; impulse 120").help("The main hand takes the carried weapon's handle."),
@@ -1294,7 +1345,7 @@ za::Vector<Item> pageDebugTests()
         command("Classic Quake On and Off", "vr_classic_roundtrip_test")
             .help("In a map: Classic Quake pressed twice, as the hub's board does; then every setting and every texture "
                   "read from a file (the gloves' relief too) as before (\"classicroundtrip: N passed, M failed\")."),
-        command("Gore Preset","vr_gore_preset_test").help("The Gore preset's check (in a map)."),
+        command("Gore Preset", "vr_gore_preset_test").help("The Gore preset's check (in a map)."),
         command("Presets' State", "vr_graphics_preset_status; vr_gore_preset_status; vr_gameplay_preset_status")
             .help("Which level each preset's settings match, and the rows that differ when Custom."),
         header("Reloading"),
@@ -1342,7 +1393,8 @@ za::Vector<Item> pageDebugTests()
         command("Pouch Magazines Report", "vr_reload_pouch_mags; toggleconsole")
             .help("vr_reload_pouch_mags: each magazine drawn in the ammo pouch, where pouch reloading finds it and the "
                   "old row's middle (cm off it), and each gun's load point against the nearest one."),
-        toggle("Show the Pouches' Reach", "vr_show_grenade_pouch").help("Spheres where the grenade pouch and the ammo pouch are reached."),
+        toggle("Show the Pouches' Reach", "vr_show_grenade_pouch")
+            .help("Spheres where the grenade pouch and the ammo pouch are reached."),
         command("Pouch Layout Check", "vr_ammo_pouch_layout; toggleconsole")
             .help("vr_ammo_pouch_layout: every kind of round in the ammo pouch, 1 to the most: how close the nearest two "
                   "come (still and at the wobble's extremes), how far inside the leather, how far off its middle; the "
@@ -1742,8 +1794,9 @@ za::Vector<Item> pageDebugTests()
         command("Fall", "vr_pain_test 10 none").help("vr_pain_test 10 none: a hit from no direction (a fall, lava): the hands drop."),
         row(opt::vr_debug_pain),
         header("Grappling Hook"),
-        command("Report the Hooks", "impulse 239").help("Prints every hook: its state, what it is in, where its gun is, the "
-                                                         "rope's length and path (needs Developer Messages)."),
+        command("Report the Hooks", "impulse 239")
+            .help("Prints every hook: its state, what it is in, where its gun is, the "
+                  "rope's length and path (needs Developer Messages)."),
         command("Print the Ropes", "vr_grapple_rope_dump; vr_grapple_rope_draw_dump")
             .help("Prints each rope's corners (the server's) and its drawn chain: points inside the world, pieces through it."),
         header("Climbable Ropes"),
@@ -1752,7 +1805,8 @@ za::Vector<Item> pageDebugTests()
         command("Hang a Rope Ahead", "vr_rope_spawn 0")
             .help("vr_rope_spawn: a rope hung from the ceiling 96 units ahead (the toolgun's Rope Settings), to climb: grip it with either hand, "
                   "hand over hand up or down; let go or jump off mid-swing to keep its speed."),
-        command("Hang a Chain Ahead", "vr_rope_spawn 1").help("vr_rope_spawn 1: the same, a chain (drawn as links, climbed the same)."),
+        command("Hang a Chain Ahead", "vr_rope_spawn 1")
+            .help("vr_rope_spawn 1: the same, a chain (drawn as links, climbed the same)."),
         command("Test the Climbable Ropes", "vr_rope_test")
             .help("vr_rope_test: a rope and a chain made 128 units ahead, settled, thrown by an explosion, shot, pushed by a crate and a dog; "
                   "the client's copy compared (best in vrropes: its own ropes counted too). Prints PASS/FAIL lines."),
@@ -1780,10 +1834,13 @@ za::Vector<Item> pageDebugTests()
                   "to a headset's grip), then pushed swinging (the chain's links clink, rate-limited; the rope stays quiet). Prints PASS/FAIL lines."),
         header("Stamina"),
         info([]() -> const char* { return staminaReadout(); }),
-        command("Deplete Stamina", "vr_stamina_set 0").help("vr_stamina_set 0: no stamina left (tired arms: heavy hands; shaking while you hang). Hanging with none, your hands let go."),
-        command("Nearly Empty", "vr_stamina_set 0.1").help("vr_stamina_set 0.1: a tenth of your stamina left, enough to hang a moment."),
+        command("Deplete Stamina", "vr_stamina_set 0")
+            .help("vr_stamina_set 0: no stamina left (tired arms: heavy hands; shaking while you hang). Hanging with none, your hands let go."),
+        command("Nearly Empty", "vr_stamina_set 0.1")
+            .help("vr_stamina_set 0.1: a tenth of your stamina left, enough to hang a moment."),
         command("Half Stamina", "vr_stamina_set 0.5").help("vr_stamina_set 0.5: half your stamina left."),
-        command("Quarter Stamina", "vr_stamina_set 0.25").help("vr_stamina_set 0.25: a quarter of your stamina left (the run a little slower: Slower When Tired)."),
+        command("Quarter Stamina", "vr_stamina_set 0.25")
+            .help("vr_stamina_set 0.25: a quarter of your stamina left (the run a little slower: Slower When Tired)."),
         command("Restore Stamina", "vr_stamina_set 1").help("vr_stamina_set 1: rested."),
         row(opt::vr_debug_stamina_hold),
         header("Loading Notice"),
@@ -1811,8 +1868,10 @@ za::Vector<Item> pageDebugTests()
         row(opt::vr_debug_headvel),
         header("Player Hitbox (Prototype)"),
         open("Player Hitbox Settings", pageIndex(pageHitbox)).help("Movement > Player Hitbox: the widths and their toggles."),
-        open("Monster Hitbox Settings", pageIndex(pageMonsterHitbox)).help("Movement > Monster Hitbox: monsters' widths by class, and their walk tests."),
-        command("Hitbox Stats", "vr_hull_stats").help("Prints the map's rebuilt brushes and compiled hull: counts, memory, build times."),
+        open("Monster Hitbox Settings", pageIndex(pageMonsterHitbox))
+            .help("Movement > Monster Hitbox: monsters' widths by class, and their walk tests."),
+        command("Hitbox Stats", "vr_hull_stats")
+            .help("Prints the map's rebuilt brushes and compiled hull: counts, memory, build times."),
         row(opt::vr_hull_keep),
         row(opt::vr_hull_cache),
         row(opt::vr_nav_cache),

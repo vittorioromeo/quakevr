@@ -34,78 +34,78 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #define QVR_VR_TEXTEDIT_H
 
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
-typedef struct textedit_s
-{
-	char	*text;		// the field's characters, NUL-terminated
-	int		cap;		// the buffer's size, the NUL's room included
-	int		minpos;		// the first editable character (the console's ']' prompt: 1)
-	int		maxlen;		// the longest text (0: cap - 1)
-	int		caret;		// where typing goes
-	int		anchor;		// the selection's other end (== caret, or < 0: no selection)
-	int		overtype;	// typing replaces the character under the caret (the console's Insert toggle)
-	int		(*accept) (int ch);	// a typed character as the field takes it (0: refused); NULL: printable ASCII
-	const void	*id;	// the field (its undo history, its mouse clicks); NULL: the buffer
-} textedit_t;
+    typedef struct textedit_s
+    {
+        char* text;            // the field's characters, NUL-terminated
+        int   cap;             // the buffer's size, the NUL's room included
+        int   minpos;          // the first editable character (the console's ']' prompt: 1)
+        int   maxlen;          // the longest text (0: cap - 1)
+        int   caret;           // where typing goes
+        int   anchor;          // the selection's other end (== caret, or < 0: no selection)
+        int   overtype;        // typing replaces the character under the caret (the console's Insert toggle)
+        int (*accept)(int ch); // a typed character as the field takes it (0: refused); NULL: printable ASCII
+        const void* id;        // the field (its undo history, its mouse clicks); NULL: the buffer
+    } textedit_t;
 
-// What a key or a character did: nothing (the caller's own keys), taken (the caret or the selection moved), or the
-// text changed (TEXTEDIT_CHANGED has the TEXTEDIT_HANDLED bit).
-enum
-{
-	TEXTEDIT_IGNORED = 0,
-	TEXTEDIT_HANDLED = 1,
-	TEXTEDIT_CHANGED = 3
-};
+    // What a key or a character did: nothing (the caller's own keys), taken (the caret or the selection moved), or the
+    // text changed (TEXTEDIT_CHANGED has the TEXTEDIT_HANDLED bit).
+    enum
+    {
+        TEXTEDIT_IGNORED = 0,
+        TEXTEDIT_HANDLED = 1,
+        TEXTEDIT_CHANGED = 3
+    };
 
-// A field around a buffer: its caret at the text's end, no selection.
-textedit_t TextEdit_Make (char *text, int cap, int minpos);
+    // A field around a buffer: its caret at the text's end, no selection.
+    textedit_t TextEdit_Make(char* text, int cap, int minpos);
 
-// A key (keys.h) with these modifiers. Up/Down, Enter, Tab, Escape and the rest are left to the caller.
-int TextEdit_Key (textedit_t *te, int key, int shift, int ctrl);
-// The same with the modifiers as the keyboard holds them (Key_Seat: Shift, Ctrl, the Mac's Command as Ctrl).
-int TextEdit_KeyEvent (textedit_t *te, int key);
-// A typed character: the selection replaced by it (overtype: the character under the caret).
-int TextEdit_Char (textedit_t *te, int ch);
-// A string pasted or put in at the caret, replacing the selection (its first line; characters the field refuses
-// dropped).
-int TextEdit_Insert (textedit_t *te, const char *s);
-// The whole text replaced (the caret at its end, no selection), kept for undo.
-void TextEdit_Set (textedit_t *te, const char *s);
-// The caret and anchor inside the text (after the text changed elsewhere).
-void TextEdit_Clamp (textedit_t *te);
-// The selection, start < end; 0 when none.
-int TextEdit_Selection (const textedit_t *te, int *start, int *end);
-void TextEdit_SelectAll (textedit_t *te);
-void TextEdit_DeleteSelection (textedit_t *te);
+    // A key (keys.h) with these modifiers. Up/Down, Enter, Tab, Escape and the rest are left to the caller.
+    int TextEdit_Key(textedit_t* te, int key, int shift, int ctrl);
+    // The same with the modifiers as the keyboard holds them (Key_Seat: Shift, Ctrl, the Mac's Command as Ctrl).
+    int TextEdit_KeyEvent(textedit_t* te, int key);
+    // A typed character: the selection replaced by it (overtype: the character under the caret).
+    int TextEdit_Char(textedit_t* te, int ch);
+    // A string pasted or put in at the caret, replacing the selection (its first line; characters the field refuses
+    // dropped).
+    int TextEdit_Insert(textedit_t* te, const char* s);
+    // The whole text replaced (the caret at its end, no selection), kept for undo.
+    void TextEdit_Set(textedit_t* te, const char* s);
+    // The caret and anchor inside the text (after the text changed elsewhere).
+    void TextEdit_Clamp(textedit_t* te);
+    // The selection, start < end; 0 when none.
+    int  TextEdit_Selection(const textedit_t* te, int* start, int* end);
+    void TextEdit_SelectAll(textedit_t* te);
+    void TextEdit_DeleteSelection(textedit_t* te);
 
-// The mouse (and the VR laser, the menus' mouse): a press at character position `pos` (clicks counted here: 2 a
-// word, 3 the whole text; Shift extends), a drag while it is held, the release.
-void TextEdit_MouseDown (textedit_t *te, int pos, int shift);
-void TextEdit_MouseDrag (textedit_t *te, int pos);
-void TextEdit_MouseUp (void);
-int TextEdit_MouseDragging (const textedit_t *te);	// a drag under way in this field
-// The character position under x from a field's text drawn at x0 with `charw`-wide letters starting at `first`.
-int TextEdit_PosAt (const textedit_t *te, float x, float x0, float charw, int first);
+    // The mouse (and the VR laser, the menus' mouse): a press at character position `pos` (clicks counted here: 2 a
+    // word, 3 the whole text; Shift extends), a drag while it is held, the release.
+    void TextEdit_MouseDown(textedit_t* te, int pos, int shift);
+    void TextEdit_MouseDrag(textedit_t* te, int pos);
+    void TextEdit_MouseUp(void);
+    int  TextEdit_MouseDragging(const textedit_t* te); // a drag under way in this field
+    // The character position under x from a field's text drawn at x0 with `charw`-wide letters starting at `first`.
+    int TextEdit_PosAt(const textedit_t* te, float x, float x0, float charw, int first);
 
-// The first character shown so that the caret shows in `visible` columns (a long text scrolled).
-int TextEdit_FirstShown (const textedit_t *te, int visible);
-// The selection's highlight behind characters drawn at (x, y) with `charw` x `charh` letters, `first` the first shown
-// and `visible` columns (Draw_FillEx: the 2D canvas the caller draws on).
-void TextEdit_DrawSelection (const textedit_t *te, int first, int visible, float x, float y, float charw, float charh,
-	float alpha);
+    // The first character shown so that the caret shows in `visible` columns (a long text scrolled).
+    int TextEdit_FirstShown(const textedit_t* te, int visible);
+    // The selection's highlight behind characters drawn at (x, y) with `charw` x `charh` letters, `first` the first
+    // shown and `visible` columns (Draw_FillEx: the 2D canvas the caller draws on).
+    void TextEdit_DrawSelection(const textedit_t* te, int first, int visible, float x, float y, float charw, float charh, float alpha);
 
-// The undo history is one ring shared by every field, kept for the field last edited (another field's edit starts it
-// afresh).
-int TextEdit_Undo (textedit_t *te);
-int TextEdit_Redo (textedit_t *te);
+    // The undo history is one ring shared by every field, kept for the field last edited (another field's edit starts
+    // it afresh).
+    int TextEdit_Undo(textedit_t* te);
+    int TextEdit_Redo(textedit_t* te);
 
-// vr_textedit_test's clipboard in place of the desktop's (on: copy and paste use a buffer of their own); its text.
-void TextEdit_TestClipboard (int on);
-const char *TextEdit_TestClipboardText (void);
+    // vr_textedit_test's clipboard in place of the desktop's (on: copy and paste use a buffer of their own); its text.
+    void        TextEdit_TestClipboard(int on);
+    const char* TextEdit_TestClipboardText(void);
 
-void TextEdit_Init (void);	// vr_textedit_test, vr_textedit_show (vr_textedit_test.cpp)
+    void TextEdit_Init(void); // vr_textedit_test, vr_textedit_show (vr_textedit_test.cpp)
 
 #ifdef __cplusplus
 }

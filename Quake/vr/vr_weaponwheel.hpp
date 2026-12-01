@@ -44,7 +44,7 @@ namespace qvr::weaponwheel
 // One slot of the wheel.
 struct Choice
 {
-    int key{-1};       // the provider's own (the holsters': the holster 0 .. 5, -1 the empty hand, keyDrop, keyUnload, keyFlip)
+    int key{-1}; // the provider's own (the holsters': the holster 0 .. 5, -1 the empty hand, keyDrop, keyUnload, keyFlip)
     char title[20]{};  // its slot's title ("L SHOULDER")
     char name[40]{};   // what is there ("shotgun"; "" nothing: "- EMPTY -")
     char model[64]{};  // its model's file (the thumbnail; "" none)
@@ -56,22 +56,22 @@ struct Choice
     int ammoType{0};
     int reserve{-1};
     int attach{0};
-    // A split slot (wheelgrenade: the grenade entry with both kinds): 1 its top half, 2 its bottom half (the next choice in
-    // the list, at the same place on the ring); 0 a whole slot.
+    // A split slot (wheelgrenade: the grenade entry with both kinds): 1 its top half, 2 its bottom half (the next
+    // choice in the list, at the same place on the ring); 0 a whole slot.
     int half{0};
-    // An action (the holsters': EMPTY HAND, DROP, FLIP GRIP, UNLOAD; his words 2026-11-23): drawn smaller, as the holster menu's
-    // buttons, this icon above its title (name and model unused). None (the default): a slot.
+    // An action (the holsters': EMPTY HAND, DROP, FLIP GRIP, UNLOAD; his words 2026-11-23): drawn smaller, as the
+    // holster menu's buttons, this icon above its title (name and model unused). None (the default): a slot.
     gadget::MenuIcon icon{};
 };
 constexpr int maxChoices = 16;
 // The holsters' provider's actions (QC VR_Wheel_Pick's VR_WHEEL_DROP, VR_WHEEL_UNLOAD, VR_WHEEL_FLIP).
-constexpr int keyDrop = -2;
+constexpr int keyDrop   = -2;
 constexpr int keyUnload = -3;
-constexpr int keyFlip = -4;
+constexpr int keyFlip   = -4;
 // Its grenade entry (wheelgrenade, his words 2026-11-28; QC VR_WHEEL_GRENADE, VR_WHEEL_MULTIGRENADE): a grenade, or the
 // multi-grenade (CLUSTER), from the back pouch into the hand (VR_Wheel_Grenade: its weapon put away first). Both in the
 // pouch: the entry split in two halves, the grenade on top.
-constexpr int keyGrenade = -5;
+constexpr int keyGrenade      = -5;
 constexpr int keyMultiGrenade = -6;
 // One kind of the back pouch's grenades for hand `hand` (0 the left): the pouch on (vr_handgrenade), how many are left,
 // and whether a pick does something (some left, or that kind in the hand: picked, it goes back; the other kind in the
@@ -79,11 +79,11 @@ constexpr int keyMultiGrenade = -6;
 struct PouchKind
 {
     bool on{false};
-    int left{0};
+    int  left{0};
     bool usable{false};
 };
 [[nodiscard]] PouchKind pouchKind(int hand, bool multi);
-void pickPouch(int hand, bool multi);
+void                    pickPouch(int hand, bool multi);
 
 struct Provider
 {
@@ -97,16 +97,16 @@ struct Provider
 // The holsters (each holster's weapon, and the empty hand): the default.
 [[nodiscard]] const Provider& holsterProvider();
 
-// The controller button that opens it (vr_weaponwheel_button): 0 the upper face button, 1 the stick's click, 2 the lower
-// face button.
+// The controller button that opens it (vr_weaponwheel_button): 0 the upper face button, 1 the stick's click, 2 the
+// lower face button.
 [[nodiscard]] int buttonKind();
 // How long it is held first (vr_weaponwheel_hold, seconds).
 [[nodiscard]] double holdSeconds();
 // Flatscreen play: how long 1 / 2 is held first (vr_flat_wheel_hold, seconds).
 [[nodiscard]] double flatHoldSeconds();
-// Hand `hand` may open it now: alive, no menu; a headset's game: on (vr_weaponwheel), its button free (not the grappling
-// hook's reel in that hand, nor vr_menu_button's hold on it, nor the toolgun's hand); flatscreen play: vr_flat_wheel and
-// the holsters on, neither the holster menu nor the toolgun's panel up.
+// Hand `hand` may open it now: alive, no menu; a headset's game: on (vr_weaponwheel), its button free (not the
+// grappling hook's reel in that hand, nor vr_menu_button's hold on it, nor the toolgun's hand); flatscreen play:
+// vr_flat_wheel and the holsters on, neither the holster menu nor the toolgun's panel up.
 [[nodiscard]] bool canOpen(int hand);
 // A press of its button on `hand` is kept from the server while the hold may still open it (vr_input.cpp WheelHold):
 // it may open there and that hand holds a weapon, whose press edge would act on it first (a magazine's eject, the super
@@ -131,8 +131,8 @@ void release(int hand);
 // Flatscreen play: the crosshair's opacity share (vr_flatxhair.cpp): faded out as the wheel fades in
 // (vr_flat_holster_menu_xhair_fade, the holster menu's).
 [[nodiscard]] float crosshairAlpha();
-// Flatscreen play: the view's blur behind it now (pixels at 1080p; vr_flat_holster_menu_blur, the holster menu's, by its
-// fade; vr_visor.cpp menuBlur): 0 closed, or in a headset's game.
+// Flatscreen play: the view's blur behind it now (pixels at 1080p; vr_flat_holster_menu_blur, the holster menu's, by
+// its fade; vr_visor.cpp menuBlur): 0 closed, or in a headset's game.
 [[nodiscard]] float blurRadius();
 // Flatscreen play: VR_End2D's window pass: its image on the window where the hand was, its cursor on it.
 void drawFlat();

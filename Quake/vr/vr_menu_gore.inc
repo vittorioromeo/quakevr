@@ -30,7 +30,8 @@
 [[nodiscard]] za::Vector<Item> pageSmallGibsEnemies()
 {
     return {
-        open("Small Gibs, Per Enemy: Small Gibs", pageIndex(pageSmallGibs)).help("The counts themselves, the flight and Brain Chunks are on Small Gibs."),
+        open("Small Gibs, Per Enemy: Small Gibs", pageIndex(pageSmallGibs))
+            .help("The counts themselves, the flight and Brain Chunks are on Small Gibs."),
         header("Small Gibs, by Monster"),
         row(opt::vr_smallgibs_mult_grunt),
         row(opt::vr_smallgibs_mult_enforcer),
@@ -68,8 +69,8 @@
     };
 }
 
-// Gore > Decapitation (archive/ROUND21.md, "Decapitation"; QC vr_decap.qc, vr_box3d.cpp's "Decapitation"): when a blow cuts a
-// head off, how the head flies, the stump's fountain.
+// Gore > Decapitation (archive/ROUND21.md, "Decapitation"; QC vr_decap.qc, vr_box3d.cpp's "Decapitation"): when a blow
+// cuts a head off, how the head flies, the stump's fountain.
 [[nodiscard]] za::Vector<Item> pageDecapitation()
 {
     return {
@@ -126,14 +127,15 @@
     };
 }
 
-// Gore > Limb Gore (archive/ROUND21.md, "Limb gore"; QC vr_limbs.qc, vr_box3d.cpp's "Limb gore", vr_limbmodel.cpp): every
-// limb as the head: cut off or popped, by the head's chance rules.
+// Gore > Limb Gore (archive/ROUND21.md, "Limb gore"; QC vr_limbs.qc, vr_box3d.cpp's "Limb gore", vr_limbmodel.cpp):
+// every limb as the head: cut off or popped, by the head's chance rules.
 [[nodiscard]] za::Vector<Item> pageLimbGore()
 {
     return {
         row(opt::vr_limbs),
         row(opt::vr_limbs_chance_scale),
-        slider("Head Chance", vr_decap_chance_scale, 0.f, 2.f, 0.05f, "%.2fx").extend(0.f, 10.f)
+        slider("Head Chance", vr_decap_chance_scale, 0.f, 2.f, 0.05f, "%.2fx")
+            .extend(0.f, 10.f)
             .help("And every beheading or head pop's chance times this (1: as before) (vr_decap_chance_scale)."),
         row(opt::vr_limbs_corpses),
         row(opt::vr_ragdoll_crush),
@@ -143,7 +145,8 @@
         row(opt::vr_gore_trim_max),
         row(opt::vr_limbs_prebuild),
         row(opt::vr_limbs_mass_scale),
-        slider("Cut End Fountain", vr_limbs_end_fountain, 0.f, 4.f, 0.25f, "%.2f s").extend(0.f, 20.f)
+        slider("Cut End Fountain", vr_limbs_end_fountain, 0.f, 4.f, 0.25f, "%.2f s")
+            .extend(0.f, 20.f)
             .help("How long the cut end of a limb (or a head's neck) spurts a smaller fountain of its own as it flies, "
                   "dying away (the stump's: Decapitation > Fountain) (0: none) (vr_limbs_end_fountain)."),
         slider("Enforcer Laser Pops", vr_decap_pop_laser, 0.f, 1.f, 0.05f, "%.2f")
@@ -206,7 +209,8 @@
         row(opt::vr_teeth_hardness).developer(),
         row(opt::vr_teeth_blunt),
         row(opt::vr_teeth_size).developer(),
-        open("Small Gibs", pageIndex(pageSmallGibs)).help("Chunks of meat torn out by hits: when, how many, how they fly, how long they last."),
+        open("Small Gibs", pageIndex(pageSmallGibs))
+            .help("Chunks of meat torn out by hits: when, how many, how they fly, how long they last."),
         open("Decapitation", pageIndex(pageDecapitation))
             .help("A killing slash at a monster's head cuts it off: the head flies, the body falls headless, the neck spurts blood."),
         open("Limb Gore", pageIndex(pageLimbGore))

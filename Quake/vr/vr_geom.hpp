@@ -16,7 +16,7 @@ namespace qvr::geom
 {
 
 // Float pi and degrees-to-radians factor (the 3.14159265f every file used to spell out).
-inline constexpr float pi = 3.14159265f;
+inline constexpr float pi  = 3.14159265f;
 inline constexpr float deg = pi / 180.f;
 
 // Quake's world up (+z).
@@ -78,20 +78,20 @@ inline void store(const glm::vec3& g, float* out)
     return now + (target - now) * (1.f - za::exp(-dt / tau));
 }
 
-// `value` (with its `rate`, per second) eased toward `target` by a critically damped spring that covers 95% of a step in
-// `time` seconds (no overshoot; 1 - (1 + x) e^-x = 0.95 at x = 4.74). Nothing happens for dt <= 0.
+// `value` (with its `rate`, per second) eased toward `target` by a critically damped spring that covers 95% of a step
+// in `time` seconds (no overshoot; 1 - (1 + x) e^-x = 0.95 at x = 4.74). Nothing happens for dt <= 0.
 inline void easeCritical(float& value, float& rate, float target, float time, float dt)
 {
-    if(dt <= 0.f)
+    if (dt <= 0.f)
     {
         return;
     }
     const float omega = 4.74f / za::max(0.01f, time);
-    const float x = value - target;
-    const float temp = (rate + omega * x) * dt;
+    const float x     = value - target;
+    const float temp  = (rate + omega * x) * dt;
     const float decay = za::exp(-omega * dt);
-    rate = (rate - omega * temp) * decay;
-    value = target + (x + temp) * decay;
+    rate              = (rate - omega * temp) * decay;
+    value             = target + (x + temp) * decay;
 }
 
 } // namespace qvr::geom

@@ -9,6 +9,8 @@
 //   QVR_TUNABLE_CYCLE(name, label, help, {value, "label"}...)
 //   QVR_TUNABLE_TEXT(name, label, help)  a text or a vector: set with tune in the console
 
+// A table, laid out by hand: not clang-formatted, to the end of the file (docs/vr-port/CODE_STYLE.md, "Formatting and clang-tidy").
+// clang-format off
 QVR_TUNABLE_GROUP("Weapons > Other")
 QVR_TUNABLE_SLIDER(vr_compat_muzzle, "Compat Muzzle", 0.0f, 2.0f, 0.1f, "%.1f", 0.0f, 10.0f, "with another mod's progs, its shots start at the gun, not the player's head")
 QVR_TUNABLE_SLIDER(vr_2h_spread_reduction, "2h Spread Reduction", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 5.0f, "")

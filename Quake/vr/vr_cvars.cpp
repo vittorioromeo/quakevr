@@ -59,9 +59,11 @@ namespace qvr
 // (the kinds, QVR_RULE / QVR_PREF / QVR_OWN, are no engine flags: kept apart, kindRowsAll)
 // splitopts: a per-player preference (QVR_PREF) and the player's own (QVR_OWN) are each splitscreen player's own value
 // (CVAR_SEATPREF: vr_seatlook.cpp)
-#define QVR_CVAR(name, def, flags)                                                                                     \
-    cvar_t name = {#name, def,                                                                                        \
-        static_cast<cvarflags_t>(((flags) & ~qvrKindMask) | (((flags) & (QVR_PREF | QVR_OWN)) ? CVAR_SEATPREF : 0u))};
+#define QVR_CVAR(name, def, flags)           \
+    cvar_t name = {#name,                    \
+                   def,                      \
+                   static_cast<cvarflags_t>( \
+                       ((flags) & ~qvrKindMask) | (((flags) & (QVR_PREF | QVR_OWN)) ? CVAR_SEATPREF : 0u))};
 #include "vr_cvars.inc"
 #undef QVR_CVAR
 
@@ -82,8 +84,8 @@ namespace
 // values) were dropped with the cut at 1.0.1 (2026-11-08): an older config is reset (oldestMigrated).
 struct DefaultChange
 {
-    int version;
-    cvar_t* var;
+    int         version;
+    cvar_t*     var;
     const char* before;
 };
 
@@ -114,24 +116,24 @@ const DefaultChange defaultChanges[] = {
     // 133: the author's values of 2026-10-15 11:06 ("I have tweaked settings for the blood feedback, for the quad
     // effects, and some other damage and combat settings. Please make those the new defaults"; archive/ROUND22.md, "His blood,
     // quad and combat tweaks are the defaults"). A config at the old defaults takes them.
-    {133, &vr_blood_health_intensity, "0.25"},       // 0.3
-    {133, &vr_blood_health_size, "0.65"},            // 0.75
-    {133, &vr_blood_hit_bias, "0.75"},               // 0.9
-    {133, &vr_blood_hit_duration, "0.45"},           // 0.4
-    {133, &vr_blood_hit_intensity, "0.22"},          // 0.4
-    {133, &vr_blood_hit_size, "0.65"},               // 0.6
-    {133, &vr_quad_look, "1"},                       // 2
-    {133, &vr_melee_phase_time, "0.35"},             // 0.2
-    {133, &vr_foegrab_lift_time, "2"},               // 3.5
-    {133, &vr_foegrab_necksnap_angle, "30"},         // 80
-    {133, &vr_foegrab_necksnap_window, "0.3"},       // 0.2
-    {133, &vr_foegrab_necksnap_neck, "3"},           // 1.5
-    {133, &vr_reload_port_sshot_radius, "3"},        // 3.15
-    {133, &vr_reload_reinsert_clearance, "4"},       // 1.5
-    {133, &vr_decal_max, "768"},                     // 512
-    {133, &vr_decal_bucket_max, "32"},               // 24
-    {133, &vr_body_bracers, "1"},                    // 0
-    {133, &vr_pbr_strength, "1"},                    // 2.5
+    {133, &vr_blood_health_intensity, "0.25"}, // 0.3
+    {133, &vr_blood_health_size, "0.65"},      // 0.75
+    {133, &vr_blood_hit_bias, "0.75"},         // 0.9
+    {133, &vr_blood_hit_duration, "0.45"},     // 0.4
+    {133, &vr_blood_hit_intensity, "0.22"},    // 0.4
+    {133, &vr_blood_hit_size, "0.65"},         // 0.6
+    {133, &vr_quad_look, "1"},                 // 2
+    {133, &vr_melee_phase_time, "0.35"},       // 0.2
+    {133, &vr_foegrab_lift_time, "2"},         // 3.5
+    {133, &vr_foegrab_necksnap_angle, "30"},   // 80
+    {133, &vr_foegrab_necksnap_window, "0.3"}, // 0.2
+    {133, &vr_foegrab_necksnap_neck, "3"},     // 1.5
+    {133, &vr_reload_port_sshot_radius, "3"},  // 3.15
+    {133, &vr_reload_reinsert_clearance, "4"}, // 1.5
+    {133, &vr_decal_max, "768"},               // 512
+    {133, &vr_decal_bucket_max, "32"},         // 24
+    {133, &vr_body_bracers, "1"},              // 0
+    {133, &vr_pbr_strength, "1"},              // 2.5
     // (134 and 157: vr_foegrab_lift_classes's, retired for the monster groups' Lift.)
     // (135: the biosuit glow 1 -> 2, later back to 1 with no row: its rows did nothing, dropped; 216 moves a 2 to 1.)
     // 136: the bullet-time throw is the stroke's tempo's alone (archive/ROUND22.md, "Bullet-time throws: the stroke's tempo
@@ -139,92 +141,92 @@ const DefaultChange defaultChanges[] = {
     // 137: the neck snap measured by the hand line only (Velocity and its Twist Speed gone), at the author's values ("I
     // took the neck snap settings ... Those are the ones I want", 2026-10-15; archive/ROUND22.md, "Neck snap: the Hand Line
     // only"): 75 degrees within 0.15 s, the head zone as the headshots' (no margin, no neck below it).
-    {137, &vr_foegrab_necksnap_angle, "80"},         // 75
-    {137, &vr_foegrab_necksnap_window, "0.2"},       // 0.15
-    {137, &vr_foegrab_necksnap_margin, "2"},         // 0
-    {137, &vr_foegrab_necksnap_neck, "1.5"},         // 0
+    {137, &vr_foegrab_necksnap_angle, "80"},   // 75
+    {137, &vr_foegrab_necksnap_window, "0.2"}, // 0.15
+    {137, &vr_foegrab_necksnap_margin, "2"},   // 0
+    {137, &vr_foegrab_necksnap_neck, "1.5"},   // 0
     // 138: gloves (vr_gloves, vr_glove_*; archive/ROUND22.md, "Gloves; Player Appearance"): new settings only, nothing to change.
     // 139: the author's gore values (2026-10-16: "I've tweaked many values for the gore features. Please make those the
     // new defaults"; archive/ROUND22.md, "Blood streams diverge; his gore values"): sturdier corpses, deeper dents, more and
     // wider but slower streams, fewer teeth, ragdoll impacts softer per hit but capped and crushing harder.
-    {139, &vr_gore_dents_depth, "1"},                // 3
-    {139, &vr_gore_dents_max, "8"},                  // 12
-    {139, &vr_gore_dents_size, "1"},                 // 1.25
-    {139, &vr_gore_streams_width, "0.35"},           // 0.75
-    {139, &vr_ragimpact_crush_speed, "200"},         // 350
-    {139, &vr_teeth_per_enemy, "10"},                // 8
+    {139, &vr_gore_dents_depth, "1"},        // 3
+    {139, &vr_gore_dents_max, "8"},          // 12
+    {139, &vr_gore_dents_size, "1"},         // 1.25
+    {139, &vr_gore_streams_width, "0.35"},   // 0.75
+    {139, &vr_ragimpact_crush_speed, "200"}, // 350
+    {139, &vr_teeth_per_enemy, "10"},        // 8
     // 140: his knockdown values (2026-10-16: "make my five knockdown values the defaults").
-    {140, &vr_knockdown_chance, "1"},               // 0.6
-    {140, &vr_knockdown_getup_speed, "1"},          // 0.8
-    {140, &vr_knockdown_time_min, "2.5"},           // 1.75
-    {140, &vr_knockdown_time_max, "4.5"},           // 3.5
+    {140, &vr_knockdown_chance, "1"},      // 0.6
+    {140, &vr_knockdown_getup_speed, "1"}, // 0.8
+    {140, &vr_knockdown_time_min, "2.5"},  // 1.75
+    {140, &vr_knockdown_time_max, "4.5"},  // 3.5
     // 141: his ragdoll hand-follow value (2026-10-16: "I like if the hand follows the ragdoll more accurately").
     // 142: one throw for props and weapons (2026-10-16, R2 review #13; archive/ROUND22.md, "One throw for props and weapons"):
     // one two-handed window (vr_carry_two_hands_window was the props', 0.1; the weapons' a hard-coded 0.3) and one share
     // of the thrower's velocity (vr_carry_throw_inherit was the props', 1; the weapons' all of it). The old names set
     // the new settings (cvarAliases) as an old config is executed; at their old defaults they take the new ones (the
     // window is a tuning constant now, vr_throw_2h_window: its old name is retired, an old line ignored).
-    {142, &vr_throw_inherit, "1"},                  // 0.9
+    {142, &vr_throw_inherit, "1"}, // 0.9
     // 143: a jump from the same level crushes (2026-10-16: "jump from no extra height and still damage and pop the
     // limbs ... one or two jumps to kill a grunt by jumping on his head"); a hit keeps one down at least this after it.
-    {143, &vr_knockdown_hit_time, "0.5"},           // 1
-    {143, &vr_ragimpact_crush_speed, "350"},        // 180
+    {143, &vr_knockdown_hit_time, "0.5"},    // 1
+    {143, &vr_ragimpact_crush_speed, "350"}, // 180
     // 144: the menu panel grip drag reaches farther (2026-10-17: "push the menu away too").
     // 145: the magnetic holsters' tether the default chain (2026-10-17: "the nicer one").
-    {145, &vr_magholster_style, "0"},               // 1
+    {145, &vr_magholster_style, "0"}, // 1
     // 146: the leg sweep (2026-10-17): short weapons and props sweep too ("pretty much all of them should sweep"), and
     // his fall values ("direction and fall basically perfect (I tweaked some fall values)").
     // 147: the firing range's kinds' limbs made at its load, not in play (archive/ROUND22.md, "Mid-game model loads"): ten
     // ~8 ms frames for each kind a dispenser or a dummy first makes.
-    {147, &vr_limbs_prebuild, "1"},                 // 2
+    {147, &vr_limbs_prebuild, "1"}, // 2
     // 148: more of his values (2026-10-17: "I've also tweaked more settings (e.g. leg sweep values), make those the
     // defaults too"; archive/ROUND22.md, "His settings, third pass"). A config at the old defaults takes them.
-    {148, &vr_decal_carve_depth, "1"},       // 0.75
-    {148, &vr_decal_carve_max, "256"},       // 128
-    {148, &vr_decal_carve_rim, "1"},         // 1.25
-    {148, &vr_dummy_gib, "1"},               // 0
-    {148, &vr_knockdown_keep_max, "6.5"},    // 7
-    {148, &vr_mirror_hide_hud_text, "0"},    // 1
-    {148, &vr_relight_reload, "1"},          // 0
+    {148, &vr_decal_carve_depth, "1"},    // 0.75
+    {148, &vr_decal_carve_max, "256"},    // 128
+    {148, &vr_decal_carve_rim, "1"},      // 1.25
+    {148, &vr_dummy_gib, "1"},            // 0
+    {148, &vr_knockdown_keep_max, "6.5"}, // 7
+    {148, &vr_mirror_hide_hud_text, "0"}, // 1
+    {148, &vr_relight_reload, "1"},       // 0
     // 149: his holster zones, positions, sizes and depths (2026-10-17: "I've tweaked all the holster positions and
     // sizes and depths. Make all the values the new defaults"), and the shoulder holsters' reach.
-    {149, &vr_holster_zone_hip_y, "0"},                  // -2.25
-    {149, &vr_holster_zone_hip_z, "-2"},                 // -2.25
-    {149, &vr_holster_zone_hip_depth, "0.6"},            // 0.15
-    {149, &vr_holster_zone_upper_x, "0"},                // -3.75
-    {149, &vr_holster_zone_upper_y, "0"},                // 3.25
-    {149, &vr_holster_zone_upper_z, "-2"},               // -0.75
-    {149, &vr_holster_zone_upper_height, "1.1"},         // 0.7
-    {149, &vr_holster_zone_shoulder_x, "0"},             // -2.5
-    {149, &vr_holster_zone_shoulder_y, "0"},             // 1
-    {149, &vr_holster_zone_shoulder_z, "0"},             // -0.5
-    {149, &vr_holster_zone_shoulder_depth, "0.9"},       // 0.5
-    {149, &vr_holster_zone_shoulder_width, "0.9"},       // 0.5
-    {149, &vr_holster_zone_shoulder_height, "0.9"},      // 0.5
-    {149, &vr_holster_zone_ammo_x, "0"},                 // -1
-    {149, &vr_holster_zone_ammo_depth, "1"},             // 0.15
-    {149, &vr_holster_zone_ammo_width, "0.8"},           // 0.75
-    {149, &vr_holster_zone_ammo_height, "1"},            // 0.95
-    {149, &vr_shoulder_holster_thresh, "7.8"},           // 7
+    {149, &vr_holster_zone_hip_y, "0"},             // -2.25
+    {149, &vr_holster_zone_hip_z, "-2"},            // -2.25
+    {149, &vr_holster_zone_hip_depth, "0.6"},       // 0.15
+    {149, &vr_holster_zone_upper_x, "0"},           // -3.75
+    {149, &vr_holster_zone_upper_y, "0"},           // 3.25
+    {149, &vr_holster_zone_upper_z, "-2"},          // -0.75
+    {149, &vr_holster_zone_upper_height, "1.1"},    // 0.7
+    {149, &vr_holster_zone_shoulder_x, "0"},        // -2.5
+    {149, &vr_holster_zone_shoulder_y, "0"},        // 1
+    {149, &vr_holster_zone_shoulder_z, "0"},        // -0.5
+    {149, &vr_holster_zone_shoulder_depth, "0.9"},  // 0.5
+    {149, &vr_holster_zone_shoulder_width, "0.9"},  // 0.5
+    {149, &vr_holster_zone_shoulder_height, "0.9"}, // 0.5
+    {149, &vr_holster_zone_ammo_x, "0"},            // -1
+    {149, &vr_holster_zone_ammo_depth, "1"},        // 0.15
+    {149, &vr_holster_zone_ammo_width, "0.8"},      // 0.75
+    {149, &vr_holster_zone_ammo_height, "1"},       // 0.95
+    {149, &vr_shoulder_holster_thresh, "7.8"},      // 7
     // 150: his blood streams' and his own bleeding's values (2026-10-17: "I've tweaked some of the blood spurts and
     // waterfall settings. Make those the new defaults"; "increased the blood dripping rate and size for the player").
-    {150, &vr_gore_streams_width, "0.75"},              // 1
-    {150, &vr_body_blood, "1"},                         // 1.25
-    {150, &vr_body_blood_amount, "1"},                  // 1.25
-    {150, &vr_body_blood_mark_size, "1"},               // 1.5
+    {150, &vr_gore_streams_width, "0.75"}, // 1
+    {150, &vr_body_blood, "1"},            // 1.25
+    {150, &vr_body_blood_amount, "1"},     // 1.25
+    {150, &vr_body_blood_mark_size, "1"},  // 1.5
     // 151: tracked legs on by default (2026-10-17: his value).
     // 152: retro particles at half resolution by default (GPU: blood bursts +1.8 ms; renumber at merge).
-    {152, &vr_particle_retro_halfres, "0"},             // 1
+    {152, &vr_particle_retro_halfres, "0"}, // 1
     // 153: his ammo pouch zone and magnetic holster chain offsets (2026-10-17: "I've tweaked the ammo pouch zones again";
     // "the magnetic holster chain offsets: make those the new defaults"; renumber at merge).
-    {153, &vr_holster_zone_ammo_x, "-1"},               // -0.5
-    {153, &vr_holster_zone_ammo_depth, "0.15"},         // 0.2
-    {153, &vr_holster_zone_ammo_height, "0.95"},        // 1.125
-    {153, &vr_magholster_chain_x, "0"},                 // -2
-    {153, &vr_magholster_chain_y, "0"},                 // -0.75
+    {153, &vr_holster_zone_ammo_x, "-1"},        // -0.5
+    {153, &vr_holster_zone_ammo_depth, "0.15"},  // 0.2
+    {153, &vr_holster_zone_ammo_height, "0.95"}, // 1.125
+    {153, &vr_magholster_chain_x, "0"},          // -2
+    {153, &vr_magholster_chain_y, "0"},          // -0.75
     // 154: his player head and loot beam values (2026-10-17: "make all of those the defaults").
-    {154, &vr_body_head_side, "0"},                     // 1.75
-    {154, &vr_body_head_sink, "4.5"},                   // 9
+    {154, &vr_body_head_side, "0"},   // 1.75
+    {154, &vr_body_head_sink, "4.5"}, // 9
     // 156: the author's holster zones, thresholds, glove thickness and relief (his config of 2026-10-18).
     {156, &vr_glove_relief, "1"},
     {156, &vr_glove_thickness, "2"},
@@ -260,17 +262,17 @@ const DefaultChange defaultChanges[] = {
     // 159: the Widowmaker's handful his 2 (was 4), its shell port half its size (his notes 2026-10-19).
     {159, &vr_reload_port_widow_radius, "2.5"},
     // 160: his swing sounds and wet sheen (his config of 2026-10-19).
-    {160, &vr_wounds_wet_coat, "1"},                    // 2
+    {160, &vr_wounds_wet_coat, "1"}, // 2
     // 160 too: the player's chainsaw a fifth stronger (his request, 2026-10-19).
     // 161: his flame wobble (his config of 2026-10-19); your AD crossbow's bolts 1.5 times the knights' (his notes).
-    {161, &vr_flame_wobble_strength, "1"},              // 2.5
+    {161, &vr_flame_wobble_strength, "1"}, // 2.5
     // 162: his Widowmaker and AD crossbow numbers (his config of 2026-10-19).
     // 163: a projectile's kill pops a head or limb less often (his notes of 2026-10-19).
     // (164's monster group rows: namedDefaultChanges, the groups' values being data now, quakevr/data/groups.txt.)
     // 165: his wet time, the Widowmaker's motor (quieter) and load port (his config of 2026-10-19).
-    {165, &vr_wounds_wet_time, "28"},           // 15
+    {165, &vr_wounds_wet_time, "28"},            // 15
     {165, &vr_reload_port_widow_radius, "1.25"}, // 1.4
-    {165, &vr_ad_widowmaker_motor, "0.6"},      // 0.4
+    {165, &vr_ad_widowmaker_motor, "0.6"},       // 0.4
     // 166: his Ghost Hands fade (the ghost shows once the drawn hand is 6 cm off, over 7 more).
     // (Its rows named the new values until 171, so they changed nothing: 171 below does it again.)
     {166, &vr_ghost_hands_fade_from, "2"},  // 6
@@ -287,24 +289,24 @@ const DefaultChange defaultChanges[] = {
     // 171: 166's Ghost Hands fade again (its rows had the new values where the old belong: a config of 166-170 still at
     // the old 2 and 4 takes 6 and 7); the retro lighting's model steps 15 -> 16 (1.0.1's vr_defaults.cfg set 15, and the
     // line went without a row when the default moved into vr_cvars.inc, 57ee3adc4: a 1.0.1 config kept 15).
-    {171, &vr_ghost_hands_fade_from, "2"},  // 6
-    {171, &vr_ghost_hands_fade_range, "4"}, // 7
+    {171, &vr_ghost_hands_fade_from, "2"},   // 6
+    {171, &vr_ghost_hands_fade_range, "4"},  // 7
     {171, &vr_retrolight_model_steps, "15"}, // 16
     // 172: Box3D on the pool from 300 awake bodies (archive/ROUND22.md, "play_gore_fight's cost"): at 150-190 with ragdolls the
     // main thread waited on the workers longer than it took to step alone, and spiked.
     {172, &vr_box3d_threads_bodies, "150"}, // 300
     // 173: the author's values (2026-10-20 notes): more marks kept in one spot (decals vanished mid-fight where the gore
     // piled up), earned bullet time taking more damage to fill (Normal's; the other skills scale it) and less while it runs.
-    {173, &vr_decal_bucket_max, "24"},          // 128
-    {173, &vr_bullettime_earn_damage, "180"},   // 350
-    {173, &vr_bullettime_earn_active, "0.25"},  // 0.2
+    {173, &vr_decal_bucket_max, "24"},         // 128
+    {173, &vr_bullettime_earn_damage, "180"},  // 350
+    {173, &vr_bullettime_earn_active, "0.25"}, // 0.2
     // 174: the shoulder charge tuned on the author's takes of 2026-10-21 (archive/ROUND22.md, "Shoulder charge tuning"): his runs
     // with the head down were slower and his hands higher than the first guesses.
     // 175: the author's values (his config of 2026-10-21): a timed parry's reduction, the mantle's head height, one
     // hand's leg pull as strong as two; the struggle's classes: zombies struggle, the enforcer's, death knight's and
     // zombie's arms driven harder (their 5th field; archive/ROUND22.md, "Struggle 3").
-    {175, &vr_climb_mantle_height, "18"},          // 20
-    {175, &vr_foegrab_legpull_onehand, "1.3"},     // 1
+    {175, &vr_climb_mantle_height, "18"},      // 20
+    {175, &vr_foegrab_legpull_onehand, "1.3"}, // 1
     // 176: a two-hand shove goes 1.25 times as far (the author's 2026-10-21 notes; its distance goes by the push's square).
     {176, &vr_shove_push_twohand, "1"}, // 1.12
     // 177: the author's Shoulder Charges (his config of 2026-10-22: "it feels better"): on (vr_kdtrig_tackle_on 1, retired
@@ -320,8 +322,8 @@ const DefaultChange defaultChanges[] = {
     // more (archive/ROUND22.md, "Leg-drag struggle for every humanoid; the sprayer's damage").
     // (181's vr_struggle_classes row: dropped at 190, the setting retired; mgroups::migrateStruggleClasses.)
     // 182: the author's values (his config of 2026-10-22: the new flamethrower and sprayer effects, the drip sounds).
-    {182, &vr_adgun_ad_copies, "0"},      // 2
-    {182, &vr_gore_sound_drips, "1"},     // 0.65
+    {182, &vr_adgun_ad_copies, "0"},  // 2
+    {182, &vr_gore_sound_drips, "1"}, // 0.65
     // (183's vr_struggle_classes row: dropped at 190, the setting retired; mgroups::migrateStruggleClasses.)
     // 184: the author's values (his config of 2026-10-22 evening): his shoulder charge settings, more bloody footprints
     // (archive/ROUND22.md, "Shoulder charge 3: body contact, run-up, standing tall").
@@ -347,7 +349,7 @@ const DefaultChange defaultChanges[] = {
     // 193: the author's water foam (his config of 2026-10-23; archive/ROUND22.md, "Shoreline foam: per liquid, breathing,
     // particles"): fainter, finer, reaching further. Water's own now (lava and slime have their own vr_lava_foam_*,
     // vr_slime_foam_*).
-    {193, &vr_water_foam_opacity, "1"},   // 0.5
+    {193, &vr_water_foam_opacity, "1"}, // 0.5
     // 194: the death sergeant's flail heavier (the author's note vrfiringrange_2026-10-23_17-33-56): its head 3 kg, its
     // blows at most 120 (with its new least damage, speed limit and drag; archive/ROUND22.md, "The flail: heavier, smaller").
     // 195: crates need two strong hits (his note: one hard punch or swing broke one; archive/ROUND22.md, "Crates: two strong
@@ -356,9 +358,9 @@ const DefaultChange defaultChanges[] = {
     // 196: the author's shoreline foam (his config of 2026-10-23, notes start_2026-10-23_21-30-29,
     // vrfiringrange_2026-10-23_21-28-18, e1m1_2026-10-23_21-33-57; archive/ROUND22.md, "Shoreline foam: at the shore's edge"):
     // every liquid breathing more and faster, more and bigger particles, slime's scum greener and reaching further.
-    {196, &vr_water_foam_particles, "1"},          // 2
-    {196, &vr_lava_foam_particles, "0.6"},         // 1.5
-    {196, &vr_slime_foam_particles, "0.6"},        // 1.5
+    {196, &vr_water_foam_particles, "1"},   // 2
+    {196, &vr_lava_foam_particles, "0.6"},  // 1.5
+    {196, &vr_slime_foam_particles, "0.6"}, // 1.5
     // 197: AD's metal and stone breakables as before 195 (his note: metal took ~8 axe blows; archive/ROUND22.md, "The blade's
     // start; the axe's head box", Breakables): a 200-health metal piece 3-4 full axe blows, a rubble wall one.
     {197, &vr_prop_break_metal, "1.5"}, // 1
@@ -377,12 +379,12 @@ const DefaultChange defaultChanges[] = {
     // archived), and the author's values (his config of 2026-10-25 17:50, approved 2026-10-25; archive/ROUND22.md, "His config's
     // tuning as defaults"): the flail and the shoreline foam as he tuned them after 194 and 196, the fuel tank, bullet
     // time, the struggle's look, the ammo pouch's wobble.
-    {202, &vr_memstats_log, "60"},                  // 0
-    {202, &vr_xr_log_timing, "1"},                  // 0
-    {202, &vr_flail_chain, "0.45"},                 // 0.6
-    {202, &vr_bullettime_duration, "20"},           // 15
-    {202, &vr_struggle_look, "0.9"},                // 1
-    {202, &vr_struggle_look_strength, "0.6"},       // 0.8
+    {202, &vr_memstats_log, "60"},            // 0
+    {202, &vr_xr_log_timing, "1"},            // 0
+    {202, &vr_flail_chain, "0.45"},           // 0.6
+    {202, &vr_bullettime_duration, "20"},     // 15
+    {202, &vr_struggle_look, "0.9"},          // 1
+    {202, &vr_struggle_look_strength, "0.6"}, // 0.8
     // 204: Model Animation Smooth by default (approved 2026-10-25; archive/ROUND22.md, "Defaults of 2026-10-25"): a config
     // still at Quake's Blend (1) takes Smooth (3); Stepped (0) stays.
     {204, &r_lerpmodels, "1"}, // 3
@@ -397,25 +399,25 @@ const DefaultChange defaultChanges[] = {
     // them the new defaults"): the heavy revolver's damage, flicks, ejector rod, spin and hand reach; the nail pistol's
     // well. And the revolver's swipe a little more deliberate (spun by accident while loading). A config still at the
     // old default takes the new; any other value stays.
-    {209, &vr_revolver_open_flick_speed, "350"},     // 400
-    {209, &vr_revolver_open_flick_angle, "30"},      // 120
-    {209, &vr_revolver_close_flick_speed, "300"},    // 350
-    {209, &vr_revolver_close_flick_angle, "25"},     // 75
-    {209, &vr_revolver_eject_rod_reach, "2.5"},      // 1
-    {209, &vr_revolver_eject_rod_speed, "0.3"},      // 0.35
-    {209, &vr_revolver_spin_speed, "0.5"},           // 0.8
-    {214, &vr_agrunt_shove, "2"},                    // 1 (guns only; it shipped with 2 for a few hours)
-    {215, &vr_nailpistol_speed, "2600"},             // 3070 (nails 18% faster)
+    {209, &vr_revolver_open_flick_speed, "350"},  // 400
+    {209, &vr_revolver_open_flick_angle, "30"},   // 120
+    {209, &vr_revolver_close_flick_speed, "300"}, // 350
+    {209, &vr_revolver_close_flick_angle, "25"},  // 75
+    {209, &vr_revolver_eject_rod_reach, "2.5"},   // 1
+    {209, &vr_revolver_eject_rod_speed, "0.3"},   // 0.35
+    {209, &vr_revolver_spin_speed, "0.5"},        // 0.8
+    {214, &vr_agrunt_shove, "2"},                 // 1 (guns only; it shipped with 2 for a few hours)
+    {215, &vr_nailpistol_speed, "2600"},          // 3070 (nails 18% faster)
     // 216: rows that did nothing (135's suit glow, 146's topple: their defaults went back without a row) dropped, and
     // a config still at those passing values takes today's (round 23, his decision D2).
-    {209, &vr_reload_port_npistol_z, "0"},           // 1.5
-    {209, &vr_reload_port_npistol_radius, "1.5"},    // 1
+    {209, &vr_reload_port_npistol_z, "0"},        // 1.5
+    {209, &vr_reload_port_npistol_radius, "1.5"}, // 1
 };
 // Default changes of settings with no cvar of their own to point at (the held objects' slots, vr_props.cpp): by name.
 // Frozen at 218 as defaultChanges is (sparse configs).
 struct NamedDefaultChange
 {
-    int version;
+    int         version;
     const char* name;
     const char* before;
 };
@@ -459,10 +461,10 @@ const NamedDefaultChange namedDefaultChanges[] = {
     {204, "vr_prop_mass_64", "0"}, // -1 h_dguard
     {204, "vr_prop_mass_71", "0"}, // -1 h_hogre
     // 209: the nail pistol magazine's grip his (his config of 2026-10-27): Grip Mode 1 at -3.4 -0.5 -3.3, overlap 0.37.
-    {209, "vr_prop_grip_57", "2"},       // 1
-    {209, "vr_prop_grip_x_57", "0"},     // -3.4
-    {209, "vr_prop_grip_y_57", "0"},     // -0.5
-    {209, "vr_prop_grip_z_57", "0"},     // -3.3
+    {209, "vr_prop_grip_57", "2"},        // 1
+    {209, "vr_prop_grip_x_57", "0"},      // -3.4
+    {209, "vr_prop_grip_y_57", "0"},      // -0.5
+    {209, "vr_prop_grip_z_57", "0"},      // -3.3
     {209, "vr_prop_overlap_57", "0.385"}, // 0.37
 };
 // (200: the nail pistol's magazine's prop slot 56; 201: a shipped prop slot another model had taken moves that model to
@@ -483,36 +485,35 @@ const NamedDefaultChange namedDefaultChanges[] = {
 // defaults: VR_ConfigSaves). The last version: the rows above are frozen, a changed default needs none from now on.
 // 219: a vr_seated_height at or over 0.9 of the standing eye height (vr_height_calibration) back to 0 (not measured):
 // measured standing, no seated height (his config of 2026-11-02: 1.574 seated, 1.561 standing).
-// 220: vr_body_step_rate's meaning changed (a cap that rarely counted -> the steps a second at a full run): the old number
-// can't be converted, so whatever was saved goes back to the default, the player's own choice too; vr_body_step_run to
-// its new range, 0 .. 1.
-// 221: the worn pack's one fit (vr_worn_backpack_x, _y, _z, _scale, _pitch, _yaw, _roll, retired) split per kind: a config line's
-// value goes on each kind's slider once (the death knight's Up with the 6 his pack always sat higher: the look kept).
-// 222: the 16 weapon-store keys nothing reads (vr_wofs_fgr_open/fgr_thumb/index/middle/ring/pinky/fgr_x/_y/_z,
-// 2h_fgr_open, 2h_fgr_thumb, 2h_blade, length, 2h_fxd_mh_ox/_oy/_oz: round 21's fitted hands, vr_grasp.cpp) are out of
-// the store; their stand-ins are gone, so an old config's lines for them are dropped by VR_RetiredCvar (weapons::
-// removedKeyLine) rather than printed as unknown commands. Nothing to convert: nothing read their values.
-// 223: vr_prone_crawl_plant_height's meaning changed (the controller's place over the feet, a pull on under twice it ->
-// the hand's lowest point, the knuckles or fingers, a pull on 1.5 over it): whatever was saved goes back to the default
-// (his 4 of 2026-11-08 too: "I can sort of swim in the air", his note vrtesthall_2026-11-08_16-54-47).
-// 224: his Pose Studio poses, grips and IK stretch of 2026-11-12 are the shipped tables (nothing differed: the archived
-// strings were copies); an archived key or grip equal to its default is dropped (his strings then empty).
-// 225: Game Messages as Hologram back on (vr_messages_hologram 1): the checklist scene vr_center_message turned it off with a
-// "cmd" line, never put back, so the wrist's messages showed as the plain log (his note vrtesthall_2026-11-22_15-36-07).
-// 226 (optfix, OPTIONS_AUDIT.md): Ironwail's Always Run "Vanilla" (cl_alwaysrun 0 with Quake's 400 forward speed) is
-// gone, one Run/Walk row for both modes: such a config runs (cl_alwaysrun 1) at 200, QuakeSpasm's. Angle Limits is gone:
-// a narrower cl_minpitch/cl_maxpitch (Classic's 70 up, 80 down) becomes flat play's Look Up/Down Limit, the pitch cvars
-// back to the full 90.
-// 227 (flatscale, OPTIONS_AUDIT.md): Ironwail's r_scale (the window's 3D view at 1/N, pixelated) is gone: the window's
-// own render scale draws it. A config's r_scale N (2 and up) becomes vr_flat_render_scale 1/N (0.25 at least) with
-// the Nearest upscaling, the same look.
+// 220: vr_body_step_rate's meaning changed (a cap that rarely counted -> the steps a second at a full run): the old
+// number can't be converted, so whatever was saved goes back to the default, the player's own choice too;
+// vr_body_step_run to its new range, 0 .. 1. 221: the worn pack's one fit (vr_worn_backpack_x, _y, _z, _scale, _pitch,
+// _yaw, _roll, retired) split per kind: a config line's value goes on each kind's slider once (the death knight's Up
+// with the 6 his pack always sat higher: the look kept). 222: the 16 weapon-store keys nothing reads
+// (vr_wofs_fgr_open/fgr_thumb/index/middle/ring/pinky/fgr_x/_y/_z, 2h_fgr_open, 2h_fgr_thumb, 2h_blade, length,
+// 2h_fxd_mh_ox/_oy/_oz: round 21's fitted hands, vr_grasp.cpp) are out of the store; their stand-ins are gone, so an
+// old config's lines for them are dropped by VR_RetiredCvar (weapons:: removedKeyLine) rather than printed as unknown
+// commands. Nothing to convert: nothing read their values. 223: vr_prone_crawl_plant_height's meaning changed (the
+// controller's place over the feet, a pull on under twice it -> the hand's lowest point, the knuckles or fingers, a
+// pull on 1.5 over it): whatever was saved goes back to the default (his 4 of 2026-11-08 too: "I can sort of swim in
+// the air", his note vrtesthall_2026-11-08_16-54-47). 224: his Pose Studio poses, grips and IK stretch of 2026-11-12
+// are the shipped tables (nothing differed: the archived strings were copies); an archived key or grip equal to its
+// default is dropped (his strings then empty). 225: Game Messages as Hologram back on (vr_messages_hologram 1): the
+// checklist scene vr_center_message turned it off with a "cmd" line, never put back, so the wrist's messages showed as
+// the plain log (his note vrtesthall_2026-11-22_15-36-07). 226 (optfix, OPTIONS_AUDIT.md): Ironwail's Always Run
+// "Vanilla" (cl_alwaysrun 0 with Quake's 400 forward speed) is gone, one Run/Walk row for both modes: such a config
+// runs (cl_alwaysrun 1) at 200, QuakeSpasm's. Angle Limits is gone: a narrower cl_minpitch/cl_maxpitch (Classic's 70
+// up, 80 down) becomes flat play's Look Up/Down Limit, the pitch cvars back to the full 90. 227 (flatscale,
+// OPTIONS_AUDIT.md): Ironwail's r_scale (the window's 3D view at 1/N, pixelated) is gone: the window's own render scale
+// draws it. A config's r_scale N (2 and up) becomes vr_flat_render_scale 1/N (0.25 at least) with the Nearest
+// upscaling, the same look.
 constexpr int configVersion = 227;
 // 190: vr_struggle_classes retired for the monster groups' Struggle settings: the value of its line in the config just
 // executed (VR_RetiredCvar keeps it), moved into the groups by mgroups::migrateStruggleClasses if it was custom.
 za::String retiredStruggleClasses;
-bool retiredStruggleSeen = false;
-// 203: Gun Model Pitch (vr_gunmodelpitch, retired 2026-11-02) moved into Hand Pitch: its line's value in the config just
-// executed (VR_RetiredCvar keeps it; its default 7 when there is none).
+bool       retiredStruggleSeen = false;
+// 203: Gun Model Pitch (vr_gunmodelpitch, retired 2026-11-02) moved into Hand Pitch: its line's value in the config
+// just executed (VR_RetiredCvar keeps it; its default 7 when there is none).
 float retiredGunModelPitch = weapons::gunModelPitchBase;
 // 227: r_scale (Ironwail's, removed by flatscale): its line's value in the config just executed (VR_RetiredCvar keeps
 // it; 0 when there is none).
@@ -521,14 +522,15 @@ float retiredRScale = 0.f; // seat-shared: the config's line, read by the migrat
 struct RetiredPackFit
 {
     const char* name;
-    cvar_t& grunt;
-    cvar_t& knight;
-    cvar_t& dknight;
-    float dknightAdds;
-    bool seen;
-    float value;
+    cvar_t&     grunt;
+    cvar_t&     knight;
+    cvar_t&     dknight;
+    float       dknightAdds;
+    bool        seen;
+    float       value;
 };
 RetiredPackFit retiredPackFits[] = {
+    // clang-format off
     {"vr_worn_backpack_x", vr_worn_backpack_grunt_x, vr_worn_backpack_knight_x, vr_worn_backpack_dknight_x, 0.f, false, 0.f},
     {"vr_worn_backpack_y", vr_worn_backpack_grunt_y, vr_worn_backpack_knight_y, vr_worn_backpack_dknight_y, 0.f, false, 0.f},
     {"vr_worn_backpack_z", vr_worn_backpack_grunt_z, vr_worn_backpack_knight_z, vr_worn_backpack_dknight_z, 6.f, false, 0.f},
@@ -536,6 +538,7 @@ RetiredPackFit retiredPackFits[] = {
     {"vr_worn_backpack_pitch", vr_worn_backpack_grunt_pitch, vr_worn_backpack_knight_pitch, vr_worn_backpack_dknight_pitch, 0.f, false, 0.f},
     {"vr_worn_backpack_yaw", vr_worn_backpack_grunt_yaw, vr_worn_backpack_knight_yaw, vr_worn_backpack_dknight_yaw, 0.f, false, 0.f},
     {"vr_worn_backpack_roll", vr_worn_backpack_grunt_roll, vr_worn_backpack_knight_roll, vr_worn_backpack_dknight_roll, 0.f, false, 0.f},
+    // clang-format on
 };
 
 // Defaults changed after the last full configs (configVersion 217, 1.0.x and every 1.1 beta), with each one's value
@@ -549,7 +552,7 @@ RetiredPackFit retiredPackFits[] = {
 // at 1.0.1 (oldestMigrated 126) leaves them whole: they reach configs 126 to 217.
 struct FullConfigChange
 {
-    cvar_t* var;
+    cvar_t*     var;
     const char* before;
 };
 const FullConfigChange fullConfigChanges[] = {
@@ -581,14 +584,14 @@ const FullConfigChange fullConfigChanges[] = {
     {&vr_body_elbow_back, "0.25"},
     {&vr_body_elbow_hand, "0.4"},
     {&vr_body_elbow_lift, "4"},
-    {&vr_body_head_side, "1.75"},  // his head place of 2026-11-15 (the detailed head)
-    {&vr_body_head_size, "1.3"},   // the same
+    {&vr_body_head_side, "1.75"}, // his head place of 2026-11-15 (the detailed head)
+    {&vr_body_head_size, "1.3"},  // the same
     {&vr_bodytrack_arm_fit, "1"},
     {&vr_deadzone_outer, "5"},
     {&vr_decap_head_size, "1.15"}, // beheading judged at the cut (2026-11-11; release audit 2026-11-14)
     {&vr_decap_neck, "3"},         // the same
     {&vr_ghost_hands_fade_from, "6"},
-    {&vr_gore_mist_near, "40"},    // blood mist made at the camera (2026-11-10; release audit 2026-11-14)
+    {&vr_gore_mist_near, "40"}, // blood mist made at the camera (2026-11-10; release audit 2026-11-14)
     {&vr_particle_near_cull, "10"},
     {&vr_particle_near_fade, "30"},
     {&vr_relight_ao, "1.5"},
@@ -611,15 +614,15 @@ constexpr int oldestMigrated = 126;
 // Two settings' values the same (as numbers when both are; the same text always, "nan" too).
 [[nodiscard]] bool sameValue(const char* a, const char* b)
 {
-    if(!ZA_STRCMP(a, b))
+    if (!ZA_STRCMP(a, b))
     {
         return true; // (most calls: the config's tracking compares every archived setting at each menu close)
     }
-    char* endA;
-    char* endB;
+    char*        endA;
+    char*        endB;
     const double x = strtod(a, &endA);
     const double y = strtod(b, &endB);
-    if(endA != a && !*endA && endB != b && !*endB)
+    if (endA != a && !*endA && endB != b && !*endB)
     {
         return ZA_MATH_FABS(x - y) < 1e-6;
     }
@@ -639,7 +642,10 @@ struct NameHash
 struct NameEqual
 {
     using is_transparent = void;
-    [[nodiscard]] bool operator()(za::StringView a, za::StringView b) const noexcept { return a == b; }
+    [[nodiscard]] bool operator()(za::StringView a, za::StringView b) const noexcept
+    {
+        return a == b;
+    }
 };
 using SettingsMap = ankerl::unordered_dense::map<za::String, za::String, NameHash, NameEqual>;
 
@@ -650,36 +656,36 @@ struct WrittenValue
     za::String value;
 };
 
-// Two copies of the game on one config (archive/ROUND21.md, "Debug menu; quad sound; grenade catch default; no empty-hand
-// deflection"): each writes every archived setting when it quits, as it has them, so the copy that quits last undid the
-// other's changes. The author's Catch Grenades went back to "Ogres'" that way: a copy started from TrenchBroom (vrwip,
-// 16:51) stayed open through his session in the headset (17:06), where he chose "Ogres' and yours", and quit after it.
-// Now a copy writing the config merges it, setting by setting: one changed in the file since this copy read it (by
-// another copy) and left alone here takes the file's value; one changed here is written as it is here (both changed:
-// this copy's, the last). Tracked from the load of the game folder's config (vr_migrate_config), and after each write.
-// Since 2026-11-19 (archive/REVIEW_NEXT_2026-11-18.md, finding 4) the tracking is read from the file only at the config's load:
-// a menu's close compares the settings with `here` where they are (no map of them made), and a write updates `file` and
-// `here` with what it wrote and what is set (no read back). A write that fails leaves both as they were: the next
-// close finds the same settings changed and writes again.
+// Two copies of the game on one config (archive/ROUND21.md, "Debug menu; quad sound; grenade catch default; no
+// empty-hand deflection"): each writes every archived setting when it quits, as it has them, so the copy that quits
+// last undid the other's changes. The author's Catch Grenades went back to "Ogres'" that way: a copy started from
+// TrenchBroom (vrwip, 16:51) stayed open through his session in the headset (17:06), where he chose "Ogres' and yours",
+// and quit after it. Now a copy writing the config merges it, setting by setting: one changed in the file since this
+// copy read it (by another copy) and left alone here takes the file's value; one changed here is written as it is here
+// (both changed: this copy's, the last). Tracked from the load of the game folder's config (vr_migrate_config), and
+// after each write. Since 2026-11-19 (archive/REVIEW_NEXT_2026-11-18.md, finding 4) the tracking is read from the file
+// only at the config's load: a menu's close compares the settings with `here` where they are (no map of them made), and
+// a write updates `file` and `here` with what it wrote and what is set (no read back). A write that fails leaves both
+// as they were: the next close finds the same settings changed and writes again.
 struct ConfigTrack
 {
-    bool on = false;
-    za::String gamedir;
+    bool        on = false;
+    za::String  gamedir;
     SettingsMap file; // the archived settings in the config, as read or written
     SettingsMap here; // this copy's values then
-    // The archived settings whose name another has too (a stand-in's old cvar name registered as a cvar: none today), in
-    // forEachArchived's order: the last one is the setting `here` holds (archivedSettings), a sparse config's missing line
-    // the first one's default (readConfigSettings). Found at the config's load (no cvar registered later can take a
-    // name a stand-in has: Cvar_RegisterVariable refuses it).
+    // The archived settings whose name another has too (a stand-in's old cvar name registered as a cvar: none today),
+    // in forEachArchived's order: the last one is the setting `here` holds (archivedSettings), a sparse config's
+    // missing line the first one's default (readConfigSettings). Found at the config's load (no cvar registered later
+    // can take a name a stand-in has: Cvar_RegisterVariable refuses it).
     za::Vector<const cvar_t*> sharedNames;
-    za::Vector<WrittenValue> written; // the write under way's changes to `file` (VR_ConfigNoteWrite)
+    za::Vector<WrittenValue>  written; // the write under way's changes to `file` (VR_ConfigNoteWrite)
 };
 ConfigTrack configTrack;
 
 // Sparse configs (configVersion 218): the Quake VR settings (vr_*, the weapons' and props' slot tables too) are written
-// only when changed from their defaults, after a "vr_config_defaults" line that sets the others to theirs. A line in the
-// config is the player's choice, and a changed default reaches everyone else with no defaultChanges row. Ironwail's own
-// settings (r_*, gl_*, ...) are all written, as before.
+// only when changed from their defaults, after a "vr_config_defaults" line that sets the others to theirs. A line in
+// the config is the player's choice, and a changed default reaches everyone else with no defaultChanges row. Ironwail's
+// own settings (r_*, gl_*, ...) are all written, as before.
 constexpr int sparseConfigVersion = 218;
 
 [[nodiscard]] bool inSparseConfig(const cvar_t* var)
@@ -690,28 +696,28 @@ constexpr int sparseConfigVersion = 218;
 // The version markers (always written): a missing one would read as its default, which a later version can pass.
 [[nodiscard]] bool alwaysSaved(const cvar_t* var)
 {
-    return var == &vr_cfg_version || var == &vr_wofs_version || var == &vr_props_version || var == &vr_bindings_version ||
-           var == &vr_flat_pad_defaults_version;
+    return var == &vr_cfg_version || var == &vr_wofs_version || var == &vr_props_version ||
+           var == &vr_bindings_version || var == &vr_flat_pad_defaults_version;
 }
 
-// "vr_config_defaults" (a sparse config's first settings line): every Quake VR setting back to its default, so the lines
-// after it give the config's settings as a full config did (a game switch, a config executed again: none of the
+// "vr_config_defaults" (a sparse config's first settings line): every Quake VR setting back to its default, so the
+// lines after it give the config's settings as a full config did (a game switch, a config executed again: none of the
 // previous values left over).
 void configDefaults_f()
 {
-    for(cvar_t* var = Cvar_FindVarAfter("", CVAR_ARCHIVE); var; var = Cvar_FindVarAfter(var->name, CVAR_ARCHIVE))
+    for (cvar_t* var = Cvar_FindVarAfter("", CVAR_ARCHIVE); var; var = Cvar_FindVarAfter(var->name, CVAR_ARCHIVE))
     {
-        if(inSparseConfig(var) && var->default_string && !(var->flags & (CVAR_ROM | CVAR_LOCKED)) &&
-           !sameValue(var->string, var->default_string))
+        if (inSparseConfig(var) && var->default_string && !(var->flags & (CVAR_ROM | CVAR_LOCKED)) &&
+            !sameValue(var->string, var->default_string))
         {
             Cvar_SetQuick(var, var->default_string);
         }
     }
-    for(const za::Span<cvar_t> table : standInTables()) // (the weapons' and props' values: their data files')
+    for (const za::Span<cvar_t> table : standInTables()) // (the weapons' and props' values: their data files')
     {
-        for(cvar_t& var : table)
+        for (cvar_t& var : table)
         {
-            if(!sameValue(var.string, var.default_string))
+            if (!sameValue(var.string, var.default_string))
             {
                 Cvar_SetQuick(&var, var.default_string);
             }
@@ -724,23 +730,23 @@ template <typename Fn>
 [[nodiscard]] bool forEachConfigLine(const char* path, Fn&& fn)
 {
     FILE* f = Sys_fopen(path, "rb"); // (UTF-8 path: a non-ASCII game folder)
-    if(!f)
+    if (!f)
     {
         return false;
     }
     za::String line;
-    for(int c = 0; c != EOF;)
+    for (int c = 0; c != EOF;)
     {
         c = fgetc(f);
-        if(c != '\n' && c != '\r' && c != EOF)
+        if (c != '\n' && c != '\r' && c != EOF)
         {
             line += static_cast<char>(c);
             continue;
         }
         const za::SizeT space = line.find(' ');
-        const za::SizeT open = space == za::StringView::nPos ? space : line.find('"', space);
+        const za::SizeT open  = space == za::StringView::nPos ? space : line.find('"', space);
         const za::SizeT close = line.rfind('"');
-        if(open != za::StringView::nPos && close > open && line.findFirstNotOf(' ', space) == open)
+        if (open != za::StringView::nPos && close > open && line.findFirstNotOf(' ', space) == open)
         {
             const za::String name{line.substrByPosLen(0, space)};
             const za::String value{line.substrByPosLen(open + 1, close - open - 1)};
@@ -756,16 +762,16 @@ template <typename Fn>
 template <typename Fn>
 void forEachArchived(Fn&& fn)
 {
-    for(const cvar_t* var = Cvar_FindVarAfter("", CVAR_ARCHIVE); var; var = var->next) // (the list is sorted by now)
+    for (const cvar_t* var = Cvar_FindVarAfter("", CVAR_ARCHIVE); var; var = var->next) // (the list is sorted by now)
     {
-        if(var->flags & CVAR_ARCHIVE)
+        if (var->flags & CVAR_ARCHIVE)
         {
             fn(*var, false);
         }
     }
-    for(const za::Span<cvar_t> table : standInTables())
+    for (const za::Span<cvar_t> table : standInTables())
     {
-        for(const cvar_t& var : table)
+        for (const cvar_t& var : table)
         {
             fn(var, true);
         }
@@ -776,13 +782,13 @@ void forEachArchived(Fn&& fn)
 [[nodiscard]] bool lastOfName(const cvar_t& var)
 {
     bool after = false;
-    for(const cvar_t* other : configTrack.sharedNames)
+    for (const cvar_t* other : configTrack.sharedNames)
     {
-        if(other == &var)
+        if (other == &var)
         {
             after = true;
         }
-        else if(after && !ZA_STRCMP(other->name, var.name))
+        else if (after && !ZA_STRCMP(other->name, var.name))
         {
             return false;
         }
@@ -793,13 +799,13 @@ void forEachArchived(Fn&& fn)
 // The first (whose default readConfigSettings takes for a missing line), or not.
 [[nodiscard]] bool firstOfName(const cvar_t& var)
 {
-    for(const cvar_t* other : configTrack.sharedNames)
+    for (const cvar_t* other : configTrack.sharedNames)
     {
-        if(other == &var)
+        if (other == &var)
         {
             return true;
         }
-        if(!ZA_STRCMP(other->name, var.name))
+        if (!ZA_STRCMP(other->name, var.name))
         {
             return false;
         }
@@ -811,30 +817,30 @@ void forEachArchived(Fn&& fn)
 [[nodiscard]] SettingsMap readConfigSettings(const char* path)
 {
     SettingsMap settings;
-    const bool read = forEachConfigLine(path,
-        [&settings](const za::String& name, const za::String& value)
+    const bool  read = forEachConfigLine(path,
+                                         [&settings](const za::String& name, const za::String& value)
+    {
+        const cvar_t* var = Cvar_FindVar(name.cStr());
+        if (var && (var->flags & CVAR_ARCHIVE))
         {
-            const cvar_t* var = Cvar_FindVar(name.cStr());
-            if(var && (var->flags & CVAR_ARCHIVE))
-            {
-                settings[za::String{var->name}] = value; // (an old name: the new)
-            }
-        });
-    if(!read)
+            settings[za::String{var->name}] = value; // (an old name: the new)
+        }
+    });
+    if (!read)
     {
         return settings;
     }
     // A sparse config (218) has no line for a vr_ setting at its default: it sets that default (vr_config_defaults).
-    for(const cvar_t* var = Cvar_FindVarAfter("", CVAR_ARCHIVE); var; var = Cvar_FindVarAfter(var->name, CVAR_ARCHIVE))
+    for (const cvar_t* var = Cvar_FindVarAfter("", CVAR_ARCHIVE); var; var = Cvar_FindVarAfter(var->name, CVAR_ARCHIVE))
     {
-        if(inSparseConfig(var))
+        if (inSparseConfig(var))
         {
             settings.try_emplace(za::String{var->name}, var->default_string ? var->default_string : "");
         }
     }
-    for(const za::Span<cvar_t> table : standInTables()) // (the data tables' values: a line only when changed)
+    for (const za::Span<cvar_t> table : standInTables()) // (the data tables' values: a line only when changed)
     {
-        for(const cvar_t& var : table)
+        for (const cvar_t& var : table)
         {
             settings.try_emplace(za::String{var.name}, var.default_string);
         }
@@ -856,13 +862,15 @@ void findSharedNames()
 {
     za::Vector<int> count;
     count.resize(configTrack.here.size(), 0);
-    forEachArchived([&count](const cvar_t& var, bool) {
+    forEachArchived([&count](const cvar_t& var, bool)
+    {
         const auto it = configTrack.here.find(za::StringView{var.name});
         count[static_cast<za::SizeT>(it - configTrack.here.begin())]++;
     });
     configTrack.sharedNames.clear();
-    forEachArchived([&count](const cvar_t& var, bool) {
-        if(count[static_cast<za::SizeT>(configTrack.here.find(za::StringView{var.name}) - configTrack.here.begin())] > 1)
+    forEachArchived([&count](const cvar_t& var, bool)
+    {
+        if (count[static_cast<za::SizeT>(configTrack.here.find(za::StringView{var.name}) - configTrack.here.begin())] > 1)
         {
             configTrack.sharedNames.pushBack(&var);
         }
@@ -871,10 +879,10 @@ void findSharedNames()
 
 void trackConfig(const char* path)
 {
-    configTrack.on = true;
+    configTrack.on      = true;
     configTrack.gamedir = com_gamedir;
-    configTrack.file = readConfigSettings(path);
-    configTrack.here = archivedSettings();
+    configTrack.file    = readConfigSettings(path);
+    configTrack.here    = archivedSettings();
     configTrack.written.clear();
     findSharedNames();
 }
@@ -883,9 +891,10 @@ void trackConfig(const char* path)
 [[nodiscard]] int changedSinceTracked()
 {
     int changed = 0;
-    forEachArchived([&changed](const cvar_t& var, bool) {
+    forEachArchived([&changed](const cvar_t& var, bool)
+    {
         const auto was = configTrack.here.find(za::StringView{var.name});
-        if(was == configTrack.here.end() || !sameValue(was->second.cStr(), var.string))
+        if (was == configTrack.here.end() || !sameValue(was->second.cStr(), var.string))
         {
             changed += lastOfName(var) ? 1 : 0;
         }
@@ -893,18 +902,19 @@ void trackConfig(const char* path)
     return changed;
 }
 
-void migrateConfig();
+void               migrateConfig();
 [[nodiscard]] bool personal(const cvar_t* var);
 
 // A config older than 1.0.1 (vr_cfg_version < 126; the author's decisions of 2026-10-16, "ignore compatibility with any
-// pre-1.0.0 configs", and of 2026-11-08, the cut moved to 1.0.1): its Quake VR settings go back to the shipped defaults instead of being migrated, except the
-// per-player ones (personal: the body measured, the runtime, the tips seen...). The weapons' and the held objects'
-// settings are vr_ settings too: their versions become today's. The engine's own settings (r_*, gl_*...) are kept.
+// pre-1.0.0 configs", and of 2026-11-08, the cut moved to 1.0.1): its Quake VR settings go back to the shipped defaults
+// instead of being migrated, except the per-player ones (personal: the body measured, the runtime, the tips seen...).
+// The weapons' and the held objects' settings are vr_ settings too: their versions become today's. The engine's own
+// settings (r_*, gl_*...) are kept.
 void resetOldConfig(int from)
 {
-    for(cvar_t* var = Cvar_FindVarAfter("", CVAR_ARCHIVE); var; var = Cvar_FindVarAfter(var->name, CVAR_ARCHIVE))
+    for (cvar_t* var = Cvar_FindVarAfter("", CVAR_ARCHIVE); var; var = Cvar_FindVarAfter(var->name, CVAR_ARCHIVE))
     {
-        if(!ZA_STRNCMP(var->name, "vr_", 3) && !personal(var))
+        if (!ZA_STRNCMP(var->name, "vr_", 3) && !personal(var))
         {
             Cvar_SetQuick(var, var->default_string);
         }
@@ -924,7 +934,7 @@ void migrateConfig_f()
     migrateConfig();
     const char* path = va("%s/%s", com_gamedir, CONFIG_NAME);
     trackConfig(path);
-    if(sparse)
+    if (sparse)
     {
         tunablesTakeConfigLines(path); // (an older config's lines are mostly old defaults: not the player's)
     }
@@ -936,87 +946,88 @@ void migrateConfig_f()
 void migrateConfig()
 {
     bodycal::migrate(); // round 21's arm settings, whatever the version (they are moved, not changed in place)
-    if(Cmd_Argc() > 1 && !ZA_STRCMP(Cmd_Argv(1), "new"))
+    if (Cmd_Argc() > 1 && !ZA_STRCMP(Cmd_Argv(1), "new"))
     {
         Cvar_SetValueQuick(&vr_cfg_version, static_cast<float>(configVersion));
         Cvar_SetValueQuick(&vr_setup_pending, 1.f); // a first start: VR Calibration once the headset is on (vr_setup.cpp)
-        weapons::markCurrent(); // and the weapons' settings are this version's
+        weapons::markCurrent();                     // and the weapons' settings are this version's
         return;
     }
     const int from = static_cast<int>(vr_cfg_version.value);
-    if(from >= configVersion)
+    if (from >= configVersion)
     {
         return;
     }
-    if(from < oldestMigrated)
+    if (from < oldestMigrated)
     {
         resetOldConfig(from);
         return;
     }
-    for(const DefaultChange& c : defaultChanges)
+    for (const DefaultChange& c : defaultChanges)
     {
-        if(c.version > from && !ZA_STRCMP(c.var->string, c.before))
+        if (c.version > from && !ZA_STRCMP(c.var->string, c.before))
         {
             Con_DPrintf("VR: %s: new default %s (was %s)\n", c.var->name, c.var->default_string, c.before);
             Cvar_SetQuick(c.var, c.var->default_string);
         }
     }
-    if(from < sparseConfigVersion)
+    if (from < sparseConfigVersion)
     {
-        for(const FullConfigChange& c : fullConfigChanges)
+        for (const FullConfigChange& c : fullConfigChanges)
         {
-            if(sameValue(c.var->string, c.before))
+            if (sameValue(c.var->string, c.before))
             {
                 Con_DPrintf("VR: %s: new default %s (was %s)\n", c.var->name, c.var->default_string, c.before);
                 Cvar_SetQuick(c.var, c.var->default_string);
             }
         }
     }
-    if(from < 190 && retiredStruggleSeen)
+    if (from < 190 && retiredStruggleSeen)
     {
         mgroups::migrateStruggleClasses(retiredStruggleClasses.cStr()); // (a custom list into the groups' Struggle)
     }
     retiredStruggleSeen = false;
     props::takeShippedSlots(from); // (the held objects' slots shipped since: 183 AD's health vial)
     // (after the slots: a shipped slot's rows meet its own model's values, not those of a model that had taken it)
-    for(const NamedDefaultChange& c : namedDefaultChanges)
+    for (const NamedDefaultChange& c : namedDefaultChanges)
     {
         cvar_t* var = Cvar_FindVar(c.name);
-        if(var && c.version > from && sameValue(var->string, c.before))
+        if (var && c.version > from && sameValue(var->string, c.before))
         {
             Con_DPrintf("VR: %s: new default %s (was %s)\n", var->name, var->default_string, c.before);
             Cvar_SetQuick(var, var->default_string);
         }
     }
-    if(from < 210)
+    if (from < 210)
     {
         // (202, and 210: his keys and grips shipped; an archived one equal to its new default no longer kept)
         const int poses = agpose::dropShippedEqual();
         const int grips = aggrip::dropDefaultEqual();
         Con_DPrintf("VR: armed grunts: %d pose keys and %d grips equal to the new defaults dropped\n", poses, grips);
     }
-    if(from < 211)
+    if (from < 211)
     {
-        int widened = 0;
-        const int laid = agpose::migrateCategories(&widened);
-        Con_DPrintf("VR: armed grunts' pose keys: %d in the wider code, %d rifle keys laid on the gun categories\n", widened,
-            laid);
+        int       widened = 0;
+        const int laid    = agpose::migrateCategories(&widened);
+        Con_DPrintf("VR: armed grunts' pose keys: %d in the wider code, %d rifle keys laid on the gun categories\n",
+                    widened,
+                    laid);
     }
-    if(from < 212)
+    if (from < 212)
     {
-        // (212: his keys of 2026-10-27 evening shipped; after 211's: the codes the new ones, the categories laid on. The
-        // off-hand parts of 2026-10-27 need none: an entry without them reads them as zero, Auto)
+        // (212: his keys of 2026-10-27 evening shipped; after 211's: the codes the new ones, the categories laid on.
+        // The off-hand parts of 2026-10-27 need none: an entry without them reads them as zero, Auto)
         const int poses = agpose::dropShippedEqual();
         Con_DPrintf("VR: armed grunts: %d pose keys equal to the new defaults dropped\n", poses);
     }
-    if(from < 213)
+    if (from < 213)
     {
-        // (213: his keys of 2026-10-27 night shipped (the enforcer's fists, one-handed melee, two guns, pistol, launcher,
-        // sprayer, laser cannon, Widowmaker); an archived key equal to its new default no longer kept)
+        // (213: his keys of 2026-10-27 night shipped (the enforcer's fists, one-handed melee, two guns, pistol,
+        // launcher, sprayer, laser cannon, Widowmaker); an archived key equal to its new default no longer kept)
         const int poses = agpose::dropShippedEqual();
         Con_DPrintf("VR: armed grunts: %d pose keys equal to the new defaults dropped\n", poses);
     }
-    if(from < 203 && retiredGunModelPitch != weapons::gunModelPitchBase)
+    if (from < 203 && retiredGunModelPitch != weapons::gunModelPitchBase)
     {
         // configVersion 203: Gun Model Pitch lost its menu row (Hand Pitch turns both hands, the guns and the aim
         // together, as it did). What it was past 7 goes into both hands' pitch, subtracted (measured with vr_aim_check: Gun Model
@@ -1027,41 +1038,43 @@ void migrateConfig()
         Con_DPrintf("VR: Gun Model Pitch %g moved into Hand Pitch (-%g)\n", retiredGunModelPitch, extra);
     }
     retiredGunModelPitch = weapons::gunModelPitchBase;
-    if(from < 205 && sameValue(vr_heat_haze_half.string, "1"))
+    if (from < 205 && sameValue(vr_heat_haze_half.string, "1"))
     {
-        // configVersion 205: Heat Haze Detail full size by default, as High and Ultra set it; the presets below High half
-        // size (his notes 2026-10-26). A config at the old default 1 that is one of those presets as it is (with the 1:
-        // their row) keeps it; any other (High, Ultra, its own mix) takes the new default.
+        // configVersion 205: Heat Haze Detail full size by default, as High and Ultra set it; the presets below High
+        // half size (his notes 2026-10-26). A config at the old default 1 that is one of those presets as it is (with
+        // the 1: their row) keeps it; any other (High, Ultra, its own mix) takes the new default.
         const int level = gfxpresets::matchingLevel();
-        if(level < 0 || level >= gfxpresets::levelHigh)
+        if (level < 0 || level >= gfxpresets::levelHigh)
         {
             Cvar_SetQuick(&vr_heat_haze_half, vr_heat_haze_half.default_string);
         }
         Con_DPrintf("VR: vr_heat_haze_half: %s (graphics preset %d)\n", vr_heat_haze_half.string, level);
     }
-    if(from < 219 && vr_seated_height.value > 0.f &&
+    if (from < 219 && vr_seated_height.value > 0.f &&
         vr_seated_height.value >= seated::MAX_SHARE_OF_STANDING * vr_height_calibration.value)
     {
         Con_Printf("VR: Seated Height %.2f m is not a seated one (standing %.2f m): back to not measured\n",
-            vr_seated_height.value, vr_height_calibration.value);
+                   vr_seated_height.value,
+                   vr_height_calibration.value);
         Cvar_SetValueQuick(&vr_seated_height, 0.f);
     }
-    if(from < 220)
+    if (from < 220)
     {
-        Con_DPrintf("VR: vr_body_step_rate: %s for %s (its meaning changed)\n", vr_body_step_rate.default_string,
-            vr_body_step_rate.string);
+        Con_DPrintf("VR: vr_body_step_rate: %s for %s (its meaning changed)\n",
+                    vr_body_step_rate.default_string,
+                    vr_body_step_rate.string);
         Cvar_SetQuick(&vr_body_step_rate, vr_body_step_rate.default_string);
         const float run = CLAMP(0.f, vr_body_step_run.value, 1.f);
-        if(run != vr_body_step_run.value)
+        if (run != vr_body_step_run.value)
         {
             Cvar_SetValueQuick(&vr_body_step_run, run);
         }
     }
-    if(from < 221)
+    if (from < 221)
     {
-        for(RetiredPackFit& r : retiredPackFits)
+        for (RetiredPackFit& r : retiredPackFits)
         {
-            if(r.seen)
+            if (r.seen)
             {
                 Cvar_SetValueQuick(&r.grunt, r.value);
                 Cvar_SetValueQuick(&r.knight, r.value);
@@ -1070,34 +1083,35 @@ void migrateConfig()
             }
         }
     }
-    if(from < 223)
+    if (from < 223)
     {
         Con_DPrintf("VR: vr_prone_crawl_plant_height: %s for %s (its meaning changed)\n",
-            vr_prone_crawl_plant_height.default_string, vr_prone_crawl_plant_height.string);
+                    vr_prone_crawl_plant_height.default_string,
+                    vr_prone_crawl_plant_height.string);
         Cvar_SetQuick(&vr_prone_crawl_plant_height, vr_prone_crawl_plant_height.default_string);
     }
-    if(from < 224)
+    if (from < 224)
     {
         const int poses = agpose::dropShippedEqual();
         const int grips = aggrip::dropDefaultEqual();
         Con_DPrintf("VR: armed grunts: %d pose keys and %d grips equal to the shipped ones dropped\n", poses, grips);
     }
-    if(from < 225)
+    if (from < 225)
     {
         Cvar_SetQuick(&vr_messages_hologram, vr_messages_hologram.default_string);
     }
-    if(from < 226)
+    if (from < 226)
     {
-        if(Cvar_VariableValue("cl_alwaysrun") == 0.f && Cvar_VariableValue("cl_forwardspeed") >= 399.f)
+        if (Cvar_VariableValue("cl_alwaysrun") == 0.f && Cvar_VariableValue("cl_forwardspeed") >= 399.f)
         {
             Cvar_SetValue("cl_alwaysrun", 1.f);
             Cvar_SetValue("cl_forwardspeed", 200.f);
             Cvar_SetValue("cl_backspeed", 200.f);
             Con_DPrintf("VR: Always Run Vanilla: now Run (cl_alwaysrun 1, speeds 200)\n");
         }
-        const float up = -Cvar_VariableValue("cl_minpitch");
+        const float up   = -Cvar_VariableValue("cl_minpitch");
         const float down = Cvar_VariableValue("cl_maxpitch");
-        if(up < 89.f || down < 89.f)
+        if (up < 89.f || down < 89.f)
         {
             Cvar_SetValueQuick(&vr_flat_pitch_up, za::min(vr_flat_pitch_up.value, za::max(up, 0.f)));
             Cvar_SetValueQuick(&vr_flat_pitch_down, za::min(vr_flat_pitch_down.value, za::max(down, 0.f)));
@@ -1106,10 +1120,10 @@ void migrateConfig()
             Con_DPrintf("VR: Angle Limits: flat Look Up/Down Limit %g/%g\n", vr_flat_pitch_up.value, vr_flat_pitch_down.value);
         }
     }
-    if(from < 227)
+    if (from < 227)
     {
         const int n = static_cast<int>(retiredRScale);
-        if(n >= 2)
+        if (n >= 2)
         {
             Cvar_SetValueQuick(&vr_flat_render_scale, za::max(1.f / static_cast<float>(n), 0.25f));
             Cvar_SetValueQuick(&vr_flat_upscale, 3.f); // Nearest (pixelated): r_scale's look
@@ -1128,24 +1142,24 @@ ankerl::unordered_dense::map<za::String, za::String> engineDefaults;
 
 void default_f()
 {
-    if(Cmd_Argc() != 3)
+    if (Cmd_Argc() != 3)
     {
         Con_Printf("vr_default <cvar> <value>: set a Quake VR setting and make the value its default\n");
         return;
     }
     cvar_t* var = Cvar_FindVar(Cmd_Argv(1));
-    if(!var)
+    if (!var)
     {
         Con_Printf("vr_default: no cvar \"%s\"\n", Cmd_Argv(1));
         return;
     }
-    if(!(var->flags & CVAR_REGISTERED))
+    if (!(var->flags & CVAR_REGISTERED))
     {
         // A data table's stand-in (VR_CvarStandIn): its default is its table's own string, not a zone block to free.
         Con_Printf("vr_default: \"%s\" is a data table's value (its default is in quakevr/data)\n", var->name);
         return;
     }
-    if(ZA_STRNCMP(var->name, "vr_", 3) != 0)
+    if (ZA_STRNCMP(var->name, "vr_", 3) != 0)
     {
         // The engine's own default, for vr_savedefaults (vr_ cvars have compiledDefaults).
         engineDefaults.try_emplace(var->name, var->default_string ? var->default_string : "");
@@ -1159,7 +1173,7 @@ void default_f()
 struct CompiledDefault
 {
     const cvar_t* var;
-    const char* value;
+    const char*   value;
 };
 
 const CompiledDefault compiledDefaults[] = {
@@ -1171,7 +1185,7 @@ const CompiledDefault compiledDefaults[] = {
 // Each row's kind in multiplayer (vr_cvars.hpp QVR_RULE, QVR_PREF, QVR_OWN): every row, then those with one (kindRows).
 struct KindBits
 {
-    cvar_t* var;
+    cvar_t*  var;
     unsigned bits;
 };
 const KindBits kindBitsAll[] = {
@@ -1182,29 +1196,31 @@ const KindBits kindBitsAll[] = {
 
 [[nodiscard]] constexpr cvars::Kind kindFromBits(unsigned bits)
 {
-    return bits == QVR_RULE ? cvars::Kind::Rule : bits == QVR_PREF ? cvars::Kind::Pref : bits == QVR_OWN ? cvars::Kind::Own
-                                                                                                         : cvars::Kind::Unset;
+    return bits == QVR_RULE   ? cvars::Kind::Rule
+           : bits == QVR_PREF ? cvars::Kind::Pref
+           : bits == QVR_OWN  ? cvars::Kind::Own
+                              : cvars::Kind::Unset;
 }
 
 // (built at start: the rows with a kind, and a row with two kinds named)
 za::Vector<cvars::detail::KindRow> kindRowsWith;
-bool kindRowsBuilt = false;
+bool                               kindRowsBuilt = false;
 
 void buildKindRows()
 {
-    if(kindRowsBuilt)
+    if (kindRowsBuilt)
     {
         return;
     }
     kindRowsBuilt = true;
-    for(const KindBits& k : kindBitsAll)
+    for (const KindBits& k : kindBitsAll)
     {
-        if(k.bits == 0)
+        if (k.bits == 0)
         {
             continue;
         }
         const cvars::Kind kind = kindFromBits(k.bits);
-        if(kind == cvars::Kind::Unset)
+        if (kind == cvars::Kind::Unset)
         {
             Con_Warning("vr_cvars.inc: %s has more than one kind (QVR_RULE, QVR_PREF, QVR_OWN): none taken\n", k.var->name);
             continue;
@@ -1216,19 +1232,20 @@ void buildKindRows()
 // Per-player or bookkeeping settings, never shipped.
 [[nodiscard]] bool personal(const cvar_t* var)
 {
-    return var == &vr_cfg_version || var == &vr_installer_applied || var == &vr_tutorial_started|| var == &vr_bindings_version || var == &vr_flat_pad_defaults_version || var == &vr_wofs_version || var == &vr_height_calibration
-        || var == &vr_seated_height // (one's chair)
-        || var == &vr_props_version || var == &vr_menu_positions
-        || var == &vr_xr_runtime || var == &vr_xr_runtime_json || var == &vr_note_device || var == &vr_dominant_eye
-        || !ZA_STRNCMP(var->name, "vr_motion_", 10) // the motion recorder's (a tool's settings)
-        || !ZA_STRNCMP(var->name, "vr_bodycal_", 11) || !ZA_STRNCMP(var->name, "vr_body_tweak_", 14) // one's body
-        // and one's arms (Body > Arms, the player's to tweak: the author's decision, 2026-09-28; pauldrons ship)
-        || var == &vr_body_arm_length || var == &vr_body_arm_stretch || var == &vr_body_shoulder_reach
-        || var == &vr_body_forearm_twist || var == &vr_body_wrist_limits || var == &vr_body_elbow_lift
-        || var == &vr_body_elbow_spread
-        || var == &vr_body_elbow_out
-        || var == &vr_body_elbow_back || var == &vr_body_elbow_hand || var == &vr_body_elbow_tuck
-        || var == &vr_body_elbow_tuck_back || var == &vr_body_elbow_tuck_near || var == &vr_body_elbow_tuck_far;
+    return var == &vr_cfg_version || var == &vr_installer_applied || var == &vr_tutorial_started ||
+           var == &vr_bindings_version || var == &vr_flat_pad_defaults_version || var == &vr_wofs_version ||
+           var == &vr_height_calibration || var == &vr_seated_height // (one's chair)
+           || var == &vr_props_version || var == &vr_menu_positions || var == &vr_xr_runtime ||
+           var == &vr_xr_runtime_json || var == &vr_note_device || var == &vr_dominant_eye ||
+           !ZA_STRNCMP(var->name, "vr_motion_", 10) // the motion recorder's (a tool's settings)
+           || !ZA_STRNCMP(var->name, "vr_bodycal_", 11) ||
+           !ZA_STRNCMP(var->name, "vr_body_tweak_", 14) // one's body
+           // and one's arms (Body > Arms, the player's to tweak: the author's decision, 2026-09-28; pauldrons ship)
+           || var == &vr_body_arm_length || var == &vr_body_arm_stretch || var == &vr_body_shoulder_reach ||
+           var == &vr_body_forearm_twist || var == &vr_body_wrist_limits || var == &vr_body_elbow_lift ||
+           var == &vr_body_elbow_spread || var == &vr_body_elbow_out || var == &vr_body_elbow_back ||
+           var == &vr_body_elbow_hand || var == &vr_body_elbow_tuck || var == &vr_body_elbow_tuck_back ||
+           var == &vr_body_elbow_tuck_near || var == &vr_body_elbow_tuck_far;
 }
 
 // "vr_savedefaults": writes the archived Quake VR settings that differ from the compiled-in
@@ -1236,18 +1253,19 @@ void buildKindRows()
 void saveDefaults_f()
 {
     const char* path = va("%s/vr_defaults.cfg", com_gamedir);
-    FILE* f = Sys_fopen(path, "wb");
-    if(!f)
+    FILE*       f    = Sys_fopen(path, "wb");
+    if (!f)
     {
         Con_Printf("vr_savedefaults: can't write %s\n", path);
         return;
     }
-    fprintf(f, "// Quake VR's shipped settings: the tuned values over the compiled-in defaults.\n"
-               "// Executed by default.cfg (so the saved config still wins); written by \"vr_savedefaults\".\n\n");
+    fprintf(f,
+            "// Quake VR's shipped settings: the tuned values over the compiled-in defaults.\n"
+            "// Executed by default.cfg (so the saved config still wins); written by \"vr_savedefaults\".\n\n");
     int count = 0;
-    for(const CompiledDefault& d : compiledDefaults)
+    for (const CompiledDefault& d : compiledDefaults)
     {
-        if((d.var->flags & CVAR_ARCHIVE) && !personal(d.var) && !sameValue(d.var->string, d.value))
+        if ((d.var->flags & CVAR_ARCHIVE) && !personal(d.var) && !sameValue(d.var->string, d.value))
         {
             fprintf(f, "vr_default %s \"%s\"\n", d.var->name, d.var->string);
             ++count;
@@ -1255,15 +1273,15 @@ void saveDefaults_f()
     }
     // The engine's graphics settings (r_*, gl_*) changed from its own defaults too.
     fprintf(f, "\n// The engine's graphics settings.\n");
-    for(const cvar_t* var = Cvar_FindVarAfter("", CVAR_ARCHIVE); var; var = Cvar_FindVarAfter(var->name, CVAR_ARCHIVE))
+    for (const cvar_t* var = Cvar_FindVarAfter("", CVAR_ARCHIVE); var; var = Cvar_FindVarAfter(var->name, CVAR_ARCHIVE))
     {
-        if(ZA_STRNCMP(var->name, "r_", 2) != 0 && ZA_STRNCMP(var->name, "gl_", 3) != 0)
+        if (ZA_STRNCMP(var->name, "r_", 2) != 0 && ZA_STRNCMP(var->name, "gl_", 3) != 0)
         {
             continue;
         }
-        const auto it = engineDefaults.find(var->name);
+        const auto  it  = engineDefaults.find(var->name);
         const char* def = it != engineDefaults.end() ? it->second.cStr() : var->default_string;
-        if(def && !sameValue(var->string, def))
+        if (def && !sameValue(var->string, def))
         {
             fprintf(f, "vr_default %s \"%s\"\n", var->name, var->string);
             ++count;
@@ -1282,13 +1300,13 @@ void saveDefaults_f()
 void tunablesTakeConfigLines(const char* path)
 {
     (void)forEachConfigLine(path,
-        [](const za::String& name, const za::String& value)
+                            [](const za::String& name, const za::String& value)
+    {
+        if (!Cvar_FindVar(name.cStr()))
         {
-            if(!Cvar_FindVar(name.cStr()))
-            {
-                tunableTakeConfigLine(name.cStr(), value.cStr());
-            }
-        });
+            tunableTakeConfigLine(name.cStr(), value.cStr());
+        }
+    });
 }
 
 bool sameSettingValue(const char* a, const char* b)
@@ -1304,28 +1322,28 @@ bool sameSettingValue(const char* a, const char* b)
 void installerSettings_f()
 {
     byte* file = COM_LoadMallocFile("installer_settings.cfg", nullptr);
-    if(!file)
+    if (!file)
     {
         return;
     }
-    const za::StringView text{reinterpret_cast<const char*>(file)};
+    const za::StringView     text{reinterpret_cast<const char*>(file)};
     constexpr za::StringView stampTag = "// stamp ";
-    const za::SizeT at = text.find(stampTag);
-    za::String stamp;
-    if(at != za::StringView::nPos)
+    const za::SizeT          at       = text.find(stampTag);
+    za::String               stamp;
+    if (at != za::StringView::nPos)
     {
         za::SizeT end = at + stampTag.size();
-        while(end < text.size() && text[end] != '\n' && text[end] != '\r' && text[end] != ' ')
+        while (end < text.size() && text[end] != '\n' && text[end] != '\r' && text[end] != ' ')
         {
             end++;
         }
         stamp = za::String{text.substrByPosLen(at + stampTag.size(), end - at - stampTag.size())};
     }
-    if(stamp.empty())
+    if (stamp.empty())
     {
         Con_Printf("installer_settings.cfg: no \"// stamp\" line, not run\n");
     }
-    else if(stamp == za::StringView{vr_installer_applied.string})
+    else if (stamp == za::StringView{vr_installer_applied.string})
     {
         Con_DPrintf("installer_settings.cfg: stamp %s already applied\n", stamp.cStr());
     }
@@ -1334,7 +1352,9 @@ void installerSettings_f()
         // (Inserted: it runs now, before the rest of quake.rc.)
         za::String run{"\n"};
         run.append(text);
-        run += va("\nvr_installer_applied \"%s\"\necho \"installer settings applied: stamp %s\"\n", stamp.cStr(), stamp.cStr());
+        run += va("\nvr_installer_applied \"%s\"\necho \"installer settings applied: stamp %s\"\n",
+                  stamp.cStr(),
+                  stamp.cStr());
         Cbuf_InsertText(run.cStr());
     }
     VR_HeapFree(file);
@@ -1411,8 +1431,8 @@ constexpr const char* retiredCvars[] = {
     "vr_alias_prepass",
     "vr_box3d_mesh_junctions",
     "vr_snd_reverb_beside",
-    // 2026-11-05: the free hand's rest on a barrel, at a point of its own (FLATPLAY.md): the weapon's two-handed hotspot now
-    // (vr_flat_stance). tunables.cfg's and old configs' lines stay quiet:
+    // 2026-11-05: the free hand's rest on a barrel, at a point of its own (FLATPLAY.md): the weapon's two-handed
+    // hotspot now (vr_flat_stance). tunables.cfg's and old configs' lines stay quiet:
     "vr_flat_rest",
     "vr_flat_rest_along",
     "vr_flat_rest_below",
@@ -1468,8 +1488,8 @@ constexpr const char* retiredCvars[] = {
     "vr_worn_backpack_pitch",
     "vr_worn_backpack_yaw",
     "vr_worn_backpack_roll",
-    // 2026-11-02: a hand's pull only ever lifts a worn pack's wearer (archive/ROUND23.md, "Lift only"); the tear by pulling and its
-    // options went, and its two tunables, still used by the lift, are named for it now.
+    // 2026-11-02: a hand's pull only ever lifts a worn pack's wearer (archive/ROUND23.md, "Lift only"); the tear by
+    // pulling and its options went, and its two tunables, still used by the lift, are named for it now.
     "vr_worn_backpack_pull",
     "vr_worn_backpack_rip_force",
     "vr_worn_backpack_tug_stretch",
@@ -1479,17 +1499,17 @@ constexpr const char* retiredCvars[] = {
     "vr_worn_backpack_rip_time",
     "vr_worn_backpack_rip_stiffness",
     "vr_nailpistol_model",
-    // 2026-11-02: the old melee options, their "on" kept (archive/ROUND23.md, "Old melee options removed"): the swept blade, the
-    // swing through enemies, the strike past walls and floor, one swing hitting everything, the curved blades, the
-    // positional melee damage.
+    // 2026-11-02: the old melee options, their "on" kept (archive/ROUND23.md, "Old melee options removed"): the swept
+    // blade, the swing through enemies, the strike past walls and floor, one swing hitting everything, the curved
+    // blades, the positional melee damage.
     "vr_melee_swept",
     "vr_melee_phase",
     "vr_melee_world_pass",
     "vr_melee_multi",
     "vr_melee_curved_blades",
     "vr_melee_positional",
-    // 2026-10-31: the shot volumes' size, a multiplier of the old capsules, replaced by the hulls of the drawn triangles
-    // grown by vr_agrunt_vol_* units (archive/ROUND23.md, "Disarm volumes as hulls of the drawn triangles").
+    // 2026-10-31: the shot volumes' size, a multiplier of the old capsules, replaced by the hulls of the drawn
+    // triangles grown by vr_agrunt_vol_* units (archive/ROUND23.md, "Disarm volumes as hulls of the drawn triangles").
     "vr_agrunt_shotdisarm_size",
     // 2026-10-19: the class lists replaced by the monster groups' Lift, Neck Snap, Leg Sweep, Leg Grabs, Manhandle and
     // Two-Hand Throw (vr_mgrp_<group>_*; archive/ROUND22.md, "Monster groups").
@@ -1499,11 +1519,11 @@ constexpr const char* retiredCvars[] = {
     // 2026-10-23: the struggling classes' list, replaced by the monster groups' Struggle settings (vr_mgrp_<group>_struggle*;
     // archive/ROUND22.md, "Struggle in the monster groups"); a config older than 190 has its value moved (retiredStruggleClasses).
     "vr_struggle_classes",
-    // 2026-10-27: the enforcer's pistols in one hand, now the Weapon Holds' Auto (vr_agrunt_hold_enforcer_*; its default
-    // 1 was Auto's, it was never in his config; archive/ROUND22.md, "Armed humanoids' weapon holds").
+    // 2026-10-27: the enforcer's pistols in one hand, now the Weapon Holds' Auto (vr_agrunt_hold_enforcer_*; its
+    // default 1 was Auto's, it was never in his config; archive/ROUND22.md, "Armed humanoids' weapon holds").
     "vr_agrunt_enforcer_one_hand",
-    // 2026-10-15: the bullet-time throw is the stroke's tempo's alone (archive/ROUND22.md, "Bullet-time throws: the stroke's
-    // tempo only"); its switch and the older rules' settings.
+    // 2026-10-15: the bullet-time throw is the stroke's tempo's alone (archive/ROUND22.md, "Bullet-time throws: the
+    // stroke's tempo only"); its switch and the older rules' settings.
     "vr_throw_slowmo_stroke",
     "vr_throw_slowmo_real_time",
     "vr_throw_slowmo_tempo",
@@ -1525,8 +1545,8 @@ constexpr const char* retiredCvars[] = {
     "vr_prop_think_native",
     "vr_hull_method",
     "vr_decap_pop_chance", // (a switch: off, every headshot kill popped)
-    // 2026-10-17: perf attempts that did not pay off, removed (archive/ROUND22.md, "Removed perf attempts"); vr_xr_overlap was
-    // archived, the rest only set by hand
+    // 2026-10-17: perf attempts that did not pay off, removed (archive/ROUND22.md, "Removed perf attempts");
+    // vr_xr_overlap was archived, the rest only set by hand
     "vr_xr_overlap",
     "vr_debug_xr_overlap_work_ms",
     "vr_mock_end_gpu_wait",
@@ -1586,8 +1606,8 @@ constexpr const char* retiredCvars[] = {
     "vr_adgun_eliminator_splash",
     "vr_toolgun_menu_height", // 1.0.1's: the toolgun's own panel replaced its VR Settings pages (7baa39660)
     "vr_agrunt_shotdisarm_absorb", // 2026-10-27: vr_agrunt_shotdisarm_block (on by default: a shot on the weapon stops there)
-    // The old derived rig of the grunt and the enforcer (archive/ROUND22.md, "The authored rig the only one"): the authored rig
-    // always theirs, its choice and the old rig's own looks gone.
+    // The old derived rig of the grunt and the enforcer (archive/ROUND22.md, "The authored rig the only one"): the
+    // authored rig always theirs, its choice and the old rig's own looks gone.
     "vr_rig2",
     "vr_rig2_game",
     "vr_rig2_look",
@@ -1642,34 +1662,34 @@ constexpr const char* retiredCvars[] = {
     "vr_nailpistol_slide_time",       // the nail pistol's slide held back after a shot (now vr_nailpistol_slide_cycle)
     // 2026-11-01: the tug-of-war always physical (his note 23:07): the old distance-and-time tug's switch, time and
     // fights back gone (archive/ROUND23.md, "The tug always physical").
-    "vr_agrunt_tug_ragdoll",          // the tug physical (0: the old tug)
-    "vr_agrunt_tug_time",             // the old tug's pull time
-    "vr_agrunt_tug_fight",            // the old tug: how often it fought back
-    "vr_agrunt_tug_pull",             // the old tug's pull distance (a tuning constant)
+    "vr_agrunt_tug_ragdoll", // the tug physical (0: the old tug)
+    "vr_agrunt_tug_time",    // the old tug's pull time
+    "vr_agrunt_tug_fight",   // the old tug: how often it fought back
+    "vr_agrunt_tug_pull",    // the old tug's pull distance (a tuning constant)
     // 2026-11-11: switches whose default became the only path (his cvar audit; archive/ROUND24.md, "Retired switches").
-    "vr_flat_key_grab_alt",           // a second force-grab key (none since R reloads)
-    "vr_flat_wall_block_fire",        // a gun tilted up at a wall does not fire (0: it fired)
-    "vr_flat_mantle_hands",           // the empty hands on the ledge in a flat mantle (0: none)
-    "vr_flat_keys_own",               // the flat-owned keys' binds do not run (0: they ran too)
-    "vr_menu_flat_esc_game",          // Escape in the flat menu is Back to game (0: back a page)
-    "vr_decap_touch_point",           // A/B: the beheading zone judged at the first touch (0: at the cut)
-    "vr_gadget_lock_twohand",         // the gadget locks while both hands hold one thing (0: off)
-    "vr_agarmor_bridge",              // the leather bridged between plate rows each frame (0: per-limb sleeves)
-    "vr_kill_blast_fling",            // a blast kill flings the ragdoll at once (0: after the death anim)
-    "vr_model_light_grid_cache",      // the light grid cached on disk (0: rebuilt each load)
-    "vr_crouch_hull",                 // the crouched hull smaller (0: the standing hull)
-    "vr_ragdoll_self_collide",        // a ragdoll's limbs collide with each other (0: they pass)
-    "vr_bullettime_tap_twohanded",    // (cascade) taps while two-handed: the gadget lock, always on, stops them anyway
+    "vr_flat_key_grab_alt",        // a second force-grab key (none since R reloads)
+    "vr_flat_wall_block_fire",     // a gun tilted up at a wall does not fire (0: it fired)
+    "vr_flat_mantle_hands",        // the empty hands on the ledge in a flat mantle (0: none)
+    "vr_flat_keys_own",            // the flat-owned keys' binds do not run (0: they ran too)
+    "vr_menu_flat_esc_game",       // Escape in the flat menu is Back to game (0: back a page)
+    "vr_decap_touch_point",        // A/B: the beheading zone judged at the first touch (0: at the cut)
+    "vr_gadget_lock_twohand",      // the gadget locks while both hands hold one thing (0: off)
+    "vr_agarmor_bridge",           // the leather bridged between plate rows each frame (0: per-limb sleeves)
+    "vr_kill_blast_fling",         // a blast kill flings the ragdoll at once (0: after the death anim)
+    "vr_model_light_grid_cache",   // the light grid cached on disk (0: rebuilt each load)
+    "vr_crouch_hull",              // the crouched hull smaller (0: the standing hull)
+    "vr_ragdoll_self_collide",     // a ragdoll's limbs collide with each other (0: they pass)
+    "vr_bullettime_tap_twohanded", // (cascade) taps while two-handed: the gadget lock, always on, stops them anyway
     // 2026-11-13: monsters walk through every teleporter they can step into and fit (archive/ROUND25.md, "portalsall").
-    "vr_portals_monsters_all",        // 1: unpaired (id map) teleporters walked too (0: paired ones only)
+    "vr_portals_monsters_all", // 1: unpaired (id map) teleporters walked too (0: paired ones only)
     // 2026-11-14 (release audit, archive/ROUND25.md "relaudit"): names an old config still holds that printed "Unknown command".
-    "vr_handgrenade_fuse",            // beta 4's hand grenade fuse (a full config holds it): one fuse now, the tunable vr_grenade_fuse
-    "vr_nav_gate_chase",              // a tunable until 2026-11-13 (always on now; archive/ROUND25.md "revpicks")
-    "vr_nav_tele_stuck",              // a tunable until 2026-11-13 (a 0.5 s constant now)
+    "vr_handgrenade_fuse", // beta 4's hand grenade fuse (a full config holds it): one fuse now, the tunable vr_grenade_fuse
+    "vr_nav_gate_chase", // a tunable until 2026-11-13 (always on now; archive/ROUND25.md "revpicks")
+    "vr_nav_tele_stuck", // a tunable until 2026-11-13 (a 0.5 s constant now)
     // 2026-11-15 (archive/ROUND25.md "runsetup3"): a start map with skill halls has no Difficulty on Run Setup at all.
-    "vr_runsetup_halls_line",         // 1: a "the start map's skill halls" line where Difficulty went
+    "vr_runsetup_halls_line", // 1: a "the start map's skill halls" line where Difficulty went
     // 2026-12-01: climbing always on (his VR note vrtutorial_2026-11-30_16-45-05; ROUND26.md "tutpanels").
-    "vr_climb",                       // 0: no holds taken by the hands (climbing off)
+    "vr_climb", // 0: no holds taken by the hands (climbing off)
 };
 
 // Settings renamed: the old name still reads and sets the new one (Cvar_FindVar asks here when a name is not found):
@@ -1690,9 +1710,9 @@ constexpr CvarAlias cvarAliases[] = {
 
 extern "C" const char* VR_CvarAlias(const char* name)
 {
-    for(const CvarAlias& a : cvarAliases)
+    for (const CvarAlias& a : cvarAliases)
     {
-        if(!ZA_STRCMP(name, a.old))
+        if (!ZA_STRCMP(name, a.old))
         {
             return a.now;
         }
@@ -1709,59 +1729,59 @@ extern "C" int VR_RetiredCvar(const char* name)
 {
     // 2026-10-30: the weapons' blend towards frame 0 (one hand, two hands: vr_wofs_zb_NN, vr_wofs_zb_2h_NN), which
     // steadied the models' own kick; the kick is taken out now (vr_kickcancel.cpp).
-    if(!q_strncasecmp(name, "vr_wofs_zb_", 11))
+    if (!q_strncasecmp(name, "vr_wofs_zb_", 11))
     {
         return 1;
     }
     // 2026-11-04 (the migration to 222): the store keys that are gone (their stand-ins with them): a config saved while
     // they were registered still carries their lines; each is dropped whole, its value setting nothing.
-    if(qvr::weapons::removedKeyLine(name))
+    if (qvr::weapons::removedKeyLine(name))
     {
         return 1;
     }
-    if(qvr::tunableFind(name))
+    if (qvr::tunableFind(name))
     {
         return 1; // a tuning constant now (vr_tunables.inc): the line sets nothing (a sparse config's value: tunablesTakeConfigLines)
     }
     // 2026-10-31: the one two-handed recoil slider split in four: an old config's value set on each.
-    if(qvr::weapons::retiredTwoHandLine(name, Cmd_Argc() > 1 ? Cmd_Argv(1) : nullptr))
+    if (qvr::weapons::retiredTwoHandLine(name, Cmd_Argc() > 1 ? Cmd_Argv(1) : nullptr))
     {
         return 1;
     }
-    // 2026-10-30: the recoil multipliers (vr_wofs_fx_recoil*_NN, vr_recoil_kick, vr_recoil_rise): an old config's values
-    // kept for vr_wofs_version 74's conversion to cm, degrees and seconds (vr_weapons.cpp takeRecoilUnits74).
-    if(qvr::weapons::retiredRecoilLine(name, Cmd_Argc() > 1 ? Cmd_Argv(1) : nullptr))
+    // 2026-10-30: the recoil multipliers (vr_wofs_fx_recoil*_NN, vr_recoil_kick, vr_recoil_rise): an old config's
+    // values kept for vr_wofs_version 74's conversion to cm, degrees and seconds (vr_weapons.cpp takeRecoilUnits74).
+    if (qvr::weapons::retiredRecoilLine(name, Cmd_Argc() > 1 ? Cmd_Argv(1) : nullptr))
     {
         return 1;
     }
-    for(const char* retired : retiredCvars)
+    for (const char* retired : retiredCvars)
     {
-        if(!q_strcasecmp(name, retired))
+        if (!q_strcasecmp(name, retired))
         {
-            if(!q_strcasecmp(name, "vr_struggle_classes") && Cmd_Argc() > 1)
+            if (!q_strcasecmp(name, "vr_struggle_classes") && Cmd_Argc() > 1)
             {
                 qvr::retiredStruggleClasses = Cmd_Argv(1); // (its config line's value, for the migration to 190)
-                qvr::retiredStruggleSeen = true;
+                qvr::retiredStruggleSeen    = true;
             }
-            if(!q_strcasecmp(name, "vr_kdtrig_tackle_on") && Cmd_Argc() > 1 && Q_atof(Cmd_Argv(1)) == 0.f &&
+            if (!q_strcasecmp(name, "vr_kdtrig_tackle_on") && Cmd_Argc() > 1 && Q_atof(Cmd_Argv(1)) == 0.f &&
                 qvr::vr_cfg_version.value >= 177.f)
             {
                 // (Shoulder Charges turned off: now its chance 0. Before 177 off was the default, which 177 turned on.)
                 Cvar_SetQuick(&qvr::vr_kdtrig_tackle, "0");
             }
-            for(qvr::RetiredPackFit& r : qvr::retiredPackFits)
+            for (qvr::RetiredPackFit& r : qvr::retiredPackFits)
             {
-                if(Cmd_Argc() > 1 && !q_strcasecmp(name, r.name))
+                if (Cmd_Argc() > 1 && !q_strcasecmp(name, r.name))
                 {
-                    r.seen = true;
+                    r.seen  = true;
                     r.value = static_cast<float>(Q_atof(Cmd_Argv(1)));
                 }
             }
-            if(!q_strcasecmp(name, "r_scale") && Cmd_Argc() > 1)
+            if (!q_strcasecmp(name, "r_scale") && Cmd_Argc() > 1)
             {
                 qvr::retiredRScale = static_cast<float>(Q_atof(Cmd_Argv(1))); // (for the migration to 227)
             }
-            if(!q_strcasecmp(name, "vr_gunmodelpitch") && Cmd_Argc() > 1)
+            if (!q_strcasecmp(name, "vr_gunmodelpitch") && Cmd_Argc() > 1)
             {
                 qvr::retiredGunModelPitch = static_cast<float>(Q_atof(Cmd_Argv(1))); // (for the migration to 203)
             }
@@ -1775,20 +1795,22 @@ extern "C" void VR_ConfigMergeOthers(const char* path)
 {
     using namespace qvr;
     bodycal::endPreview(); // a previewed calibration is not what is set (the page shows it again the next frame)
-    if(!configTrack.on || configTrack.gamedir != com_gamedir)
+    if (!configTrack.on || configTrack.gamedir != com_gamedir)
     {
         return;
     }
     // The file's lines by their settings' names (an old name: the new; a name given twice: the last line).
     SettingsMap lines;
-    const bool read = forEachConfigLine(path, [&lines](const za::String& name, const za::String& value) {
+    const bool  read = forEachConfigLine(path,
+                                         [&lines](const za::String& name, const za::String& value)
+    {
         const cvar_t* var = Cvar_FindVar(name.cStr());
-        if(var && (var->flags & CVAR_ARCHIVE))
+        if (var && (var->flags & CVAR_ARCHIVE))
         {
             lines[za::String{var->name}] = value;
         }
     });
-    if(!read)
+    if (!read)
     {
         return;
     }
@@ -1800,30 +1822,34 @@ extern "C" void VR_ConfigMergeOthers(const char* path)
         const char* value;
     };
     za::Vector<Changed> changed;
-    const auto note = [&changed](const char* name, const char* value) {
+    const auto          note = [&changed](const char* name, const char* value)
+    {
         const auto was = configTrack.file.find(za::StringView{name});
-        if(was == configTrack.file.end() || !sameValue(was->second.cStr(), value))
+        if (was == configTrack.file.end() || !sameValue(was->second.cStr(), value))
         {
             changed.pushBack({name, value});
         }
     };
-    for(const auto& [name, value] : lines)
+    for (const auto& [name, value] : lines)
     {
         note(name.cStr(), value.cStr());
     }
-    forEachArchived([&lines, &note](const cvar_t& var, bool standIn) {
-        if((standIn || inSparseConfig(&var)) && firstOfName(var) && lines.find(za::StringView{var.name}) == lines.end())
+    forEachArchived([&lines, &note](const cvar_t& var, bool standIn)
+    {
+        if ((standIn || inSparseConfig(&var)) && firstOfName(var) && lines.find(za::StringView{var.name}) == lines.end())
         {
             note(var.name, var.default_string ? var.default_string : "");
         }
     });
-    za::quickSort(changed.begin(), changed.end(), [](const Changed& a, const Changed& b) { return ZA_STRCMP(a.name, b.name) < 0; });
-    for(const Changed& c : changed) // (in the names' order, as a std::map had them)
+    za::quickSort(changed.begin(), changed.end(), [](const Changed& a, const Changed& b) {
+        return ZA_STRCMP(a.name, b.name) < 0;
+    });
+    for (const Changed& c : changed) // (in the names' order, as a std::map had them)
     {
-        cvar_t* var = Cvar_FindVar(c.name);
+        cvar_t*    var  = Cvar_FindVar(c.name);
         const auto here = configTrack.here.find(za::StringView{c.name});
-        if(!var || (var->flags & (CVAR_ROM | CVAR_LOCKED)) || here == configTrack.here.end()
-           || !sameValue(here->second.cStr(), var->string) || sameValue(var->string, c.value))
+        if (!var || (var->flags & (CVAR_ROM | CVAR_LOCKED)) || here == configTrack.here.end() ||
+            !sameValue(here->second.cStr(), var->string) || sameValue(var->string, c.value))
         {
             continue; // changed here too (this copy's wins), or already the same
         }
@@ -1833,54 +1859,55 @@ extern "C" void VR_ConfigMergeOthers(const char* path)
 }
 
 // Host_WriteConfigurationToFile, the game folder's config just written to its temporary file (a test scene's settings
-// still as written: VR_ScenarioConfigWrite): the file's settings that the write changed, as readConfigSettings will read
-// them (a line's value, or a sparse config's default), kept for VR_ConfigWritten.
+// still as written: VR_ScenarioConfigWrite): the file's settings that the write changed, as readConfigSettings will
+// read them (a line's value, or a sparse config's default), kept for VR_ConfigWritten.
 extern "C" void VR_ConfigNoteWrite()
 {
     using namespace qvr;
     configTrack.written.clear();
-    if(!configTrack.on || configTrack.gamedir != com_gamedir)
+    if (!configTrack.on || configTrack.gamedir != com_gamedir)
     {
         return;
     }
     // A setting's value in the file: its line's (Cvar_WriteVariables, VR_ConfigWriteTables), or its default's (none).
-    const auto lined = [](const cvar_t& var, bool standIn) {
-        return standIn ? !sameValue(var.string, var.default_string) : VR_ConfigSaves(&var) != 0;
-    };
-    const auto isStandIn = [](const cvar_t* var) {
-        for(const za::Span<cvar_t> table : standInTables())
+    const auto lined = [](const cvar_t& var, bool standIn)
+    { return standIn ? !sameValue(var.string, var.default_string) : VR_ConfigSaves(&var) != 0; };
+    const auto isStandIn = [](const cvar_t* var)
+    {
+        for (const za::Span<cvar_t> table : standInTables())
         {
-            if(var >= table.data() && var < table.data() + table.size())
+            if (var >= table.data() && var < table.data() + table.size())
             {
                 return true;
             }
         }
         return false;
     };
-    forEachArchived([&](const cvar_t& var, bool standIn) {
+    forEachArchived([&](const cvar_t& var, bool standIn)
+    {
         const char* value = lined(var, standIn) ? var.string : var.default_string;
-        if(!configTrack.sharedNames.empty() && !lastOfName(var))
+        if (!configTrack.sharedNames.empty() && !lastOfName(var))
         {
             return; // (a name two settings have: once, at the last)
         }
-        if(!configTrack.sharedNames.empty() && !firstOfName(var))
+        if (!configTrack.sharedNames.empty() && !firstOfName(var))
         {
             // The last line of the name (the settings' lines in this order), else the first setting's default.
-            const char* line = nullptr;
+            const char* line  = nullptr;
             const char* first = nullptr;
-            for(const cvar_t* other : configTrack.sharedNames)
+            for (const cvar_t* other : configTrack.sharedNames)
             {
-                if(!ZA_STRCMP(other->name, var.name))
+                if (!ZA_STRCMP(other->name, var.name))
                 {
                     first = first ? first : other->default_string;
-                    line = lined(*other, isStandIn(other)) ? other->string : line;
+                    line  = lined(*other, isStandIn(other)) ? other->string : line;
                 }
             }
             value = line ? line : first;
         }
-        value = value ? value : "";
+        value          = value ? value : "";
         const auto was = configTrack.file.find(za::StringView{var.name});
-        if(was == configTrack.file.end() || !sameValue(was->second.cStr(), value))
+        if (was == configTrack.file.end() || !sameValue(was->second.cStr(), value))
         {
             configTrack.written.pushBack({za::String{var.name}, za::String{value}});
         }
@@ -1893,23 +1920,24 @@ extern "C" void VR_ConfigWritten(const char* path)
 {
     using namespace qvr;
     (void)path;
-    if(!configTrack.on || configTrack.gamedir != com_gamedir)
+    if (!configTrack.on || configTrack.gamedir != com_gamedir)
     {
         return;
     }
-    for(WrittenValue& w : configTrack.written)
+    for (WrittenValue& w : configTrack.written)
     {
         configTrack.file[ZA_MOVE(w.name)] = ZA_MOVE(w.value);
     }
     configTrack.written.clear();
     // (In the settings' order, each one's text assigned: a name two have ends on the last one's, as archivedSettings.)
-    forEachArchived([](const cvar_t& var, bool) {
+    forEachArchived([](const cvar_t& var, bool)
+    {
         const auto was = configTrack.here.find(za::StringView{var.name});
-        if(was == configTrack.here.end())
+        if (was == configTrack.here.end())
         {
             configTrack.here.try_emplace(za::String{var.name}, var.string); // (registered since)
         }
-        else if(ZA_STRCMP(was->second.cStr(), var.string) != 0)
+        else if (ZA_STRCMP(was->second.cStr(), var.string) != 0)
         {
             was->second = var.string;
         }
@@ -1937,15 +1965,15 @@ za::Array<za::Span<cvar_t>, 4> qvr::standInTables()
 extern "C" cvar_s* VR_CvarStandIn(const char* name)
 {
     cvar_t* var = qvr::weapons::findStandIn(name);
-    var = var ? var : qvr::props::findStandIn(name);
-    var = var ? var : qvr::monsterdata::findStandIn(name);
+    var         = var ? var : qvr::props::findStandIn(name);
+    var         = var ? var : qvr::monsterdata::findStandIn(name);
     return var ? var : qvr::mgroups::findStandIn(name);
 }
 
 extern "C" int VR_StandInSet(cvar_s* var, const char* value)
 {
-    return qvr::weapons::setStandIn(var, value) || qvr::props::setStandIn(var, value)
-                   || qvr::monsterdata::setStandIn(var, value) || qvr::mgroups::setStandIn(var, value)
+    return qvr::weapons::setStandIn(var, value) || qvr::props::setStandIn(var, value) ||
+                   qvr::monsterdata::setStandIn(var, value) || qvr::mgroups::setStandIn(var, value)
                ? 1
                : 0;
 }
@@ -1954,18 +1982,20 @@ extern "C" void VR_ConfigWriteTables(FILE* f)
 {
     using namespace qvr;
     za::Vector<const cvar_t*> changed;
-    for(const za::Span<cvar_t> table : standInTables())
+    for (const za::Span<cvar_t> table : standInTables())
     {
-        for(const cvar_t& var : table)
+        for (const cvar_t& var : table)
         {
-            if(!sameValue(var.string, var.default_string))
+            if (!sameValue(var.string, var.default_string))
             {
                 changed.pushBack(&var);
             }
         }
     }
-    za::quickSort(changed.begin(), changed.end(), [](const cvar_t* a, const cvar_t* b) { return ZA_STRCMP(a->name, b->name) < 0; });
-    for(const cvar_t* var : changed)
+    za::quickSort(changed.begin(), changed.end(), [](const cvar_t* a, const cvar_t* b) {
+        return ZA_STRCMP(a->name, b->name) < 0;
+    });
+    for (const cvar_t* var : changed)
     {
         fprintf(f, "%s \"%s\"\n", var->name, var->string);
     }
@@ -1977,20 +2007,20 @@ namespace qvr
 void saveConfigNow()
 {
     // Not before the game folder's config is read (it would be written over with the defaults).
-    if(!configTrack.on || configTrack.gamedir != com_gamedir)
+    if (!configTrack.on || configTrack.gamedir != com_gamedir)
     {
         return;
     }
-    // Nor in the kit's test runs (QVR_TEST_BACKGROUND): their settings are the test's, written only at quit (and put back
-    // by the kit at once). A save mid-run wrote them into the worktree's config, which the parallel copies of other tests
-    // read at start-up (run.ps1 -Instance): a stuck run's Position: Seated left it there 18 minutes and raised every
-    // climb test's hands by 13 units (nightly 2026-11-01, prop_climb 2/10).
-    if(getenv("QVR_TEST_BACKGROUND") != nullptr)
+    // Nor in the kit's test runs (QVR_TEST_BACKGROUND): their settings are the test's, written only at quit (and put
+    // back by the kit at once). A save mid-run wrote them into the worktree's config, which the parallel copies of
+    // other tests read at start-up (run.ps1 -Instance): a stuck run's Position: Seated left it there 18 minutes and
+    // raised every climb test's hands by 13 units (nightly 2026-11-01, prop_climb 2/10).
+    if (getenv("QVR_TEST_BACKGROUND") != nullptr)
     {
         return;
     }
     const int changed = changedSinceTracked();
-    if(changed > 0)
+    if (changed > 0)
     {
         Con_DPrintf("config: %d setting%s changed, saved\n", changed, changed == 1 ? "" : "s");
         Host_WriteConfiguration();
@@ -2004,12 +2034,12 @@ int configChangedCount()
 
 int configChangedCountByMap()
 {
-    if(!configTrack.on)
+    if (!configTrack.on)
     {
         return 0;
     }
     int changed = 0;
-    for(const auto& [name, value] : archivedSettings())
+    for (const auto& [name, value] : archivedSettings())
     {
         const auto was = configTrack.here.find(name);
         changed += was == configTrack.here.end() || !sameValue(was->second.cStr(), value.cStr()) ? 1 : 0;
@@ -2020,24 +2050,23 @@ int configChangedCountByMap()
 ConfigTrackCheck configTrackCheck(const char* path)
 {
     ConfigTrackCheck check;
-    check.on = configTrack.on && configTrack.gamedir == com_gamedir;
+    check.on          = configTrack.on && configTrack.gamedir == com_gamedir;
     check.sharedNames = static_cast<int>(configTrack.sharedNames.size());
     // Each map against the other both ways (a name only in one: differs).
-    const auto compare = [](const SettingsMap& tracked, const SettingsMap& fresh, int& differ, za::String& first) {
-        const auto note = [&](const za::String& name) {
-            first = differ++ == 0 ? name : first;
-        };
-        for(const auto& [name, value] : fresh)
+    const auto compare = [](const SettingsMap& tracked, const SettingsMap& fresh, int& differ, za::String& first)
+    {
+        const auto note = [&](const za::String& name) { first = differ++ == 0 ? name : first; };
+        for (const auto& [name, value] : fresh)
         {
             const auto was = tracked.find(name);
-            if(was == tracked.end() || !sameValue(was->second.cStr(), value.cStr()))
+            if (was == tracked.end() || !sameValue(was->second.cStr(), value.cStr()))
             {
                 note(name);
             }
         }
-        for(const auto& [name, value] : tracked)
+        for (const auto& [name, value] : tracked)
         {
-            if(fresh.find(name) == fresh.end())
+            if (fresh.find(name) == fresh.end())
             {
                 note(name);
             }
@@ -2050,7 +2079,7 @@ ConfigTrackCheck configTrackCheck(const char* path)
 
 void configTrackAgain(const char* path)
 {
-    if(configTrack.on && configTrack.gamedir == com_gamedir)
+    if (configTrack.on && configTrack.gamedir == com_gamedir)
     {
         trackConfig(path);
     }
@@ -2063,9 +2092,9 @@ bool configMenuWasOpen = false; // configFrame: the menu or the console was open
 
 void configFrame()
 {
-    bool& wasOpen = configMenuWasOpen;
-    const bool open = key_dest == key_menu || key_dest == key_console;
-    if(wasOpen && !open)
+    bool&      wasOpen = configMenuWasOpen;
+    const bool open    = key_dest == key_menu || key_dest == key_console;
+    if (wasOpen && !open)
     {
         saveConfigNow();
     }
@@ -2093,11 +2122,11 @@ cvars::Override::~Override()
 {
     Cvar_SetQuick(&var, was.cStr());
     Override** link = &newestOverride; // (the newest, unless one was ended out of order: za::Optional's reset)
-    while(*link && *link != this)
+    while (*link && *link != this)
     {
         link = &(*link)->older;
     }
-    if(*link)
+    if (*link)
     {
         *link = older;
     }
@@ -2106,10 +2135,11 @@ cvars::Override::~Override()
 int cvars::Override::putBackAll()
 {
     int n = 0;
-    while(Override* o = newestOverride)
+    while (Override* o = newestOverride)
     {
-        Con_Printf("Host_Error: %s put back to \"%s\" (a cvars::Override the error jumped out of)\n", o->var.name,
-            o->was.cStr());
+        Con_Printf("Host_Error: %s put back to \"%s\" (a cvars::Override the error jumped out of)\n",
+                   o->var.name,
+                   o->was.cStr());
         o->~Override(); // its scope's end, which the longjmp skips: the value back, its string freed, out of the list
         ++n;
     }
@@ -2123,7 +2153,7 @@ void cvars::Snapshot::keep(cvar_t& var)
 
 void cvars::Snapshot::restore()
 {
-    for(int i = size() - 1; i >= 0; --i)
+    for (int i = size() - 1; i >= 0; --i)
     {
         Cvar_SetQuick(saved[i].var, saved[i].value.cStr());
     }
@@ -2140,27 +2170,27 @@ const cvars::detail::KindRow* cvars::detail::kindRows(int& count)
 cvars::Kind cvars::kindOf(const cvar_t* var)
 {
     buildKindRows();
-    for(const detail::KindRow& k : kindRowsWith)
+    for (const detail::KindRow& k : kindRowsWith)
     {
-        if(k.var == var)
+        if (k.var == var)
         {
             return k.kind;
         }
     }
-    // The data tables' stand-ins, by table: the weapons' offsets and the props' values each player's own (his hands' and
-    // things' look), the monsters' and the monster groups' values the server's rules -- but a monster's small gibs (the
-    // gore he chose to see: Gore > Small Gibs).
+    // The data tables' stand-ins, by table: the weapons' offsets and the props' values each player's own (his hands'
+    // and things' look), the monsters' and the monster groups' values the server's rules -- but a monster's small gibs
+    // (the gore he chose to see: Gore > Small Gibs).
     constexpr Kind tableKinds[] = {Kind::Own, Kind::Own, Kind::Rule, Kind::Rule}; // (standInTables' order)
-    const auto tables = standInTables();
+    const auto     tables       = standInTables();
     static_assert(sizeof(tableKinds) / sizeof(tableKinds[0]) == decltype(tables)::size(), "a kind for each table");
-    for(za::SizeT t = 0; t < tables.size(); t++)
+    for (za::SizeT t = 0; t < tables.size(); t++)
     {
         const za::Span<cvar_t> table = tables[t];
-        if(table.size() == 0 || var < &table[0] || var >= &table[0] + table.size())
+        if (table.size() == 0 || var < &table[0] || var >= &table[0] + table.size())
         {
             continue;
         }
-        if(t == 2) // (monsterValues[], in vr_monsterdata.inc's order)
+        if (t == 2) // (monsterValues[], in vr_monsterdata.inc's order)
         {
             constexpr const char* monsterKeys[] = {
 #define QVR_MONSTER_VALUE(name, classname, key) #key,
@@ -2168,7 +2198,7 @@ cvars::Kind cvars::kindOf(const cvar_t* var)
 #undef QVR_MONSTER_VALUE
             };
             const za::SizeT i = static_cast<za::SizeT>(var - &table[0]);
-            if(i < sizeof(monsterKeys) / sizeof(monsterKeys[0]) &&
+            if (i < sizeof(monsterKeys) / sizeof(monsterKeys[0]) &&
                 (!ZA_STRCMP(monsterKeys[i], "smallgibs") || !ZA_STRCMP(monsterKeys[i], "smallgibs_brains")))
             {
                 return Kind::Own;
@@ -2185,4 +2215,3 @@ const char* cvars::kindName(Kind kind)
 }
 
 } // namespace qvr
-

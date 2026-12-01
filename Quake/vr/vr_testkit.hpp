@@ -10,9 +10,9 @@
 // cut such giant command functions' compile time ~10x (vr_agarmor_check.cpp's lookCheck_f 0.5 -> 0.05 s; ROUND26.md,
 // "bs3engine"). Only the shell: its hot loops stay in helpers of their own, [[gnu::noinline]], optimised as usual.
 #if defined(__clang__)
-#define QVR_DEBUG_CMD __attribute__((minsize))
+    #define QVR_DEBUG_CMD __attribute__((minsize))
 #else
-#define QVR_DEBUG_CMD
+    #define QVR_DEBUG_CMD
 #endif
 
 namespace qvr::testkit
@@ -33,14 +33,20 @@ struct Tally
     bool check(const bool ok, const char* name = nullptr, const char* what = nullptr)
     {
         (ok ? passed : failed)++;
-        if(!ok && name && what)
+        if (!ok && name && what)
         {
             Con_Printf("%s: FAIL %s\n", name, what);
         }
         return ok;
     }
-    void reset() { *this = Tally{}; }
-    void verdict(const char* name) const { testkit::verdict(name, passed, failed); }
+    void reset()
+    {
+        *this = Tally{};
+    }
+    void verdict(const char* name) const
+    {
+        testkit::verdict(name, passed, failed);
+    }
 };
 
 } // namespace qvr::testkit

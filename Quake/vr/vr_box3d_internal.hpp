@@ -76,18 +76,19 @@ using qvr::geom::smooth01;
 // The hulls made for models, by what they were made from (and the world's scale).
 struct PropHullKey
 {
-    const qmodel_t* model;
-    int frame;
+    const qmodel_t*     model;
+    int                 frame;
     za::Array<float, 6> box;
-    bool operator==(const PropHullKey&) const = default;
+    bool                operator==(const PropHullKey&) const = default;
 };
 
 struct PropHullKeyHash
 {
     [[nodiscard]] za::U64 operator()(const PropHullKey& k) const
     {
-        za::U64 h = ankerl::unordered_dense::hash<const void*>{}(k.model) ^ (static_cast<za::U64>(static_cast<za::U32>(k.frame)) * 0x9E3779B97F4A7C15ull);
-        for(const float f : k.box)
+        za::U64 h = ankerl::unordered_dense::hash<const void*>{}(k.model) ^
+                    (static_cast<za::U64>(static_cast<za::U32>(k.frame)) * 0x9E3779B97F4A7C15ull);
+        for (const float f : k.box)
         {
             // (+ 0.f: -0 and +0 are one key, as they are equal)
             h = (h ^ ZA_BIT_CAST(za::U32, f + 0.f)) * 0x100000001B3ull;
@@ -99,71 +100,70 @@ struct PropHullKeyHash
 // The sync's buffers (the server's frame: the main thread; Box3D steps with one worker, the caller's).
 struct Box3dScratch
 {
-    za::Vector<glm::vec3> propVerts;   // a prop's drawn vertices, its hull made (propHull)
-    za::Vector<glm::vec3> actorVerts;  // an actor's (actorHull)
-    za::Vector<glm::vec3> corners;     // a body's shapes' corners (floorDepth)
-    za::Vector<za::U8> carried;       // by edict: carried by a player (syncEntities)
+    za::Vector<glm::vec3>     propVerts;    // a prop's drawn vertices, its hull made (propHull)
+    za::Vector<glm::vec3>     actorVerts;   // an actor's (actorHull)
+    za::Vector<glm::vec3>     corners;      // a body's shapes' corners (floorDepth)
+    za::Vector<za::U8>        carried;      // by edict: carried by a player (syncEntities)
     za::Vector<b3ContactData> pushContacts; // a pushed prop's touching contacts, all of them (limitPushes)
-    za::Vector<glm::vec4> palmPatch;   // a hand's palm, points on its skin (handFit: a limb taken; in the world, w: -radius)
-    za::Vector<glm::vec4> fistPatch;   // and its closed hand's spheres (held::fist), the same
-    za::Vector<glm::vec3> magVerts;    // a gun's seated magazine's drawn vertices (magazineHull)
-    // A prop's contacts, all of them (supportsOf, noteBraces: a drawn fist touches in dozens; its recursion asks after its
-    // loop, when the buffer is free again).
+    za::Vector<glm::vec4> palmPatch; // a hand's palm, points on its skin (handFit: a limb taken; in the world, w: -radius)
+    za::Vector<glm::vec4> fistPatch; // and its closed hand's spheres (held::fist), the same
+    za::Vector<glm::vec3> magVerts;  // a gun's seated magazine's drawn vertices (magazineHull)
+    // A prop's contacts, all of them (supportsOf, noteBraces: a drawn fist touches in dozens; its recursion asks after
+    // its loop, when the buffer is free again).
     za::Vector<b3ContactData> braceContacts;
-    za::Vector<PropHullKey> propHullsGone; // the prop hulls' keys let go (trimPropHulls)
-    auto members()
+    za::Vector<PropHullKey>   propHullsGone; // the prop hulls' keys let go (trimPropHulls)
+    auto                      members()
     {
-        return qvr::mem::list(propVerts, actorVerts, corners, carried, pushContacts, palmPatch, fistPatch, magVerts, braceContacts,
-            propHullsGone);
+        return qvr::mem::list(propVerts, actorVerts, corners, carried, pushContacts, palmPatch, fistPatch, magVerts, braceContacts, propHullsGone);
     }
 };
 inline mem::Scratch<Box3dScratch> scratch{"box3d"};
 
 // Collision categories: props collide with everything; the rest only with props.
-constexpr za::U64 catWorld = 1;
-constexpr za::U64 catMover = 2;
-constexpr za::U64 catActor = 4;
-constexpr za::U64 catPlayer = 8;
-constexpr za::U64 catProp = 16;
-constexpr za::U64 catHeld = 32;
-constexpr za::U64 catFixture = 64;
-constexpr za::U64 catHand = 128;  // the players' hands (vr_box3d_hand_push): only against solid props
-constexpr za::U64 catSolid = 256; // a solid prop's (.vr_rigid 2: an explosive box) shapes, as well as catProp
-constexpr za::U64 catReachHand = 512;    // an empty hand's body (vr_box3d_hand_props): the loose props but grenades
+constexpr za::U64 catWorld       = 1;
+constexpr za::U64 catMover       = 2;
+constexpr za::U64 catActor       = 4;
+constexpr za::U64 catPlayer      = 8;
+constexpr za::U64 catProp        = 16;
+constexpr za::U64 catHeld        = 32;
+constexpr za::U64 catFixture     = 64;
+constexpr za::U64 catHand        = 128;  // the players' hands (vr_box3d_hand_push): only against solid props
+constexpr za::U64 catSolid       = 256;  // a solid prop's (.vr_rigid 2: an explosive box) shapes, as well as catProp
+constexpr za::U64 catReachHand   = 512;  // an empty hand's body (vr_box3d_hand_props): the loose props but grenades
 constexpr za::U64 catReachWeapon = 1024; // a held weapon's body (vr_box3d_weapon_push): the loose props
-constexpr za::U64 catReach = catReachHand | catReachWeapon;
+constexpr za::U64 catReach       = catReachHand | catReachWeapon;
 constexpr za::U64 catCorpse = 2048; // a corpse's body (vr_corpse_collide): what meets it is its own mask's (corpseMask)
-constexpr za::U64 propMask = catWorld | catMover | catActor | catPlayer | catProp | catHeld | catFixture | catCorpse;
+constexpr za::U64 propMask  = catWorld | catMover | catActor | catPlayer | catProp | catHeld | catFixture | catCorpse;
 // An explosion's chunk (vr_explosiondebris.cpp; isChunk), as well as catProp: it meets the level, doors and lifts,
 // monsters, players, props and corpses (its few grams knock them, barely), never the hands or what they hold; a contact
 // with one makes no sound, touch or impact (chunkPair).
-constexpr za::U64 catChunk = 4096;
+constexpr za::U64 catChunk  = 4096;
 constexpr za::U64 chunkMask = catWorld | catMover | catActor | catPlayer | catProp | catFixture | catCorpse;
 
 enum class Kind : za::U8
 {
     None,
-    Prop,   // a rigid body: dynamic
-    Held,   // a prop carried in a hand (or two): kinematic, following it
-    Mover,  // a brush entity: kinematic
-    Actor,  // a monster or another solid box: kinematic
-    Player, // a player's body: a kinematic capsule
+    Prop,    // a rigid body: dynamic
+    Held,    // a prop carried in a hand (or two): kinematic, following it
+    Mover,   // a brush entity: kinematic
+    Actor,   // a monster or another solid box: kinematic
+    Player,  // a player's body: a kinematic capsule
     Fixture, // a pickup that is not a rigid body (hanging in the air, on a rack): kinematic, its drawn hull
     Corpse,  // a dead monster lying still (vr_corpse_collide): kinematic (Fixed) or a heavy dynamic body (Pushable)
 };
 [[nodiscard]] const char* kindName(Kind k);
-using geom::vec;
 using geom::store;
+using geom::vec;
 [[nodiscard]] qmodel_t* modelOf(edict_t* ent);
-[[nodiscard]] bool hasFlag(edict_t* ent, int flag);
-void setFlag(edict_t* ent, int flag, bool on);
-[[nodiscard]] float gravityScaleOf(edict_t* ent);
-[[nodiscard]] bool isSolidProp(edict_t* ent);
-void localBox(edict_t* ent, qmodel_t* model, glm::vec3& lo, glm::vec3& hi);
-[[nodiscard]] float waterDensity(edict_t* ent);
-[[nodiscard]] float submerged(const glm::vec3& c, float lo, float hi);
-[[nodiscard]] bool isWeaponLike(edict_t* ent);
-[[nodiscard]] bool isGrenade(const qmodel_t* model);
+[[nodiscard]] bool      hasFlag(edict_t* ent, int flag);
+void                    setFlag(edict_t* ent, int flag, bool on);
+[[nodiscard]] float     gravityScaleOf(edict_t* ent);
+[[nodiscard]] bool      isSolidProp(edict_t* ent);
+void                    localBox(edict_t* ent, qmodel_t* model, glm::vec3& lo, glm::vec3& hi);
+[[nodiscard]] float     waterDensity(edict_t* ent);
+[[nodiscard]] float     submerged(const glm::vec3& c, float lo, float hi);
+[[nodiscard]] bool      isWeaponLike(edict_t* ent);
+[[nodiscard]] bool      isGrenade(const qmodel_t* model);
 
 constexpr float smallPropSleepThreshold = 0.15f; // m/s: a prop with its own mass (a small gib) sleeps under it (Box3D's: 0.05)
 
@@ -175,186 +175,186 @@ constexpr float smallPropSleepThreshold = 0.15f; // m/s: a prop with its own mas
 // preset's cheaper bursts (vr_box3d_gib_bullets, vr_box3d_gib_sleep, vr_box3d_gibs_awake_max).
 [[nodiscard]] bool isGibProp(edict_t* ent, const qmodel_t* model);
 
-constexpr float grenadeRestitution = 0.45f; // (Quake's bounce: 0.5; a steel ball on stone)
+constexpr float     grenadeRestitution = 0.45f; // (Quake's bounce: 0.5; a steel ball on stone)
 [[nodiscard]] float densityOf(edict_t* ent, const qmodel_t* model);
 [[nodiscard]] float propMassSetting(const qmodel_t* model);
 [[nodiscard]] float weaponMassSetting(edict_t* ent, const qmodel_t* model);
 [[nodiscard]] float massSetting(edict_t* ent, const qmodel_t* model);
-[[nodiscard]] bool isSoft(edict_t* ent, const qmodel_t* model);
+[[nodiscard]] bool  isSoft(edict_t* ent, const qmodel_t* model);
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Box3D's world
 
 struct Slot // what one edict is in the world (by its number)
 {
-    Kind kind{Kind::None};
+    Kind     kind{Kind::None};
     b3BodyId body{b3_nullBodyId};
 
     // What the body was made from: made again when it changes.
     const qmodel_t* model{nullptr};
     za::U32 modelRev{0}; // its model's revision (a runtime brush's, made again in place: brushes::revision; else 0)
-    int frame{0};
-    za::Array<float, 9> scale{};   // props: model_scale, model_scale_origin, model_offset
-    glm::vec3 mins{0.f}, maxs{0.f}; // actors: Quake's box; props: the drawn box
-    float radius{0.f};              // players: the capsule's
+    int     frame{0};
+    za::Array<float, 9> scale{};              // props: model_scale, model_scale_origin, model_offset
+    glm::vec3           mins{0.f}, maxs{0.f}; // actors: Quake's box; props: the drawn box
+    float               radius{0.f};          // players: the capsule's
 
     // The entity as last written (props) or seen (kinematic ones): QC's changes are the differences.
     glm::vec3 origin{0.f}, angles{0.f}, velocity{0.f}, spin{0.f};
     glm::vec3 arrival{0.f}; // props: the velocity this frame's step began with (0 asleep): what a touch after it sees
-    float gravityScale{1.f};
-    float madeAt{-1.f};     // props: the server's time its body was made (an edict freed after it, edict_t::freetime, is
-                            // another thing given its number: the body is stale until the next sync remakes it)
+    float     gravityScale{1.f};
+    float madeAt{-1.f}; // props: the server's time its body was made (an edict freed after it, edict_t::freetime, is
+                        // another thing given its number: the body is stale until the next sync remakes it)
     float massSetting{0.f}; // props: the Mass set for its model when it was made (vr_props.inc; 0: none)
     float skewerGen{0.f};   // a thrown blade: its .vr_skewer_gen when it was made (the gibs on it: addSkeweredShapes)
     float massScale{1.f};   // props: its estimate's Mass x when it was made (props::massScale)
     float size{1.f};        // props: its model's Size when it was made (Held Object Offsets: props::drawnSize)
-    bool asleep{false};
-    bool wet{false};      // in water (its lift and drag: beforeStep)
-    bool sleepless{false}; // Box3D's sleep off: floating (it bobs), or sinking through the water (beforeStep)
-    float lift{0.f};       // N up: its lift in water this frame (beforeStep), given again in each piece of the step
-    bool bullet{false};   // fast: continuous collision against other props too
-    bool chunk{false};    // an explosion's chunk (isChunk)
-    bool gib{false};      // props: gore or debris (isGibProp): no bullet, its own sleep and the awake cap (questspikes3)
-    bool soft{false};     // isSoft
-    bool brush{false};    // angles as a brush model's
-    bool spins{false};    // a fixture drawn spinning (an EF_ROTATE model: the map's pickups): its shape turns with it
+    bool  asleep{false};
+    bool  wet{false};       // in water (its lift and drag: beforeStep)
+    bool  sleepless{false}; // Box3D's sleep off: floating (it bobs), or sinking through the water (beforeStep)
+    float lift{0.f};        // N up: its lift in water this frame (beforeStep), given again in each piece of the step
+    bool  bullet{false};    // fast: continuous collision against other props too
+    bool  chunk{false};     // an explosion's chunk (isChunk)
+    bool  gib{false};   // props: gore or debris (isGibProp): no bullet, its own sleep and the awake cap (questspikes3)
+    bool  soft{false};  // isSoft
+    bool  brush{false}; // angles as a brush model's
+    bool  spins{false}; // a fixture drawn spinning (an EF_ROTATE model: the map's pickups): its shape turns with it
     const qmodel_t* mag{nullptr}; // props: a gun's seated magazine its body was made with (seatedMagazine; nullptr none)
-    int attach{0};                // props: the gun's attachment its body was made with (fittedAttachment; 0 none)
+    int                 attach{0}; // props: the gun's attachment its body was made with (fittedAttachment; 0 none)
     physsound::Material sound{physsound::Material::None}; // what its knocks and scrapes sound like (vr_physsound.cpp)
-    double born{0.0};     // the server's time its body was made (a prop: thrown, let go of, launched)
-    int pushedStep{-100}; // props: the last step a hand's body pushed it (limitPushes: a hit, then a shove)
+    double              born{0.0}; // the server's time its body was made (a prop: thrown, let go of, launched)
+    int pushedStep{-100};          // props: the last step a hand's body pushed it (limitPushes: a hit, then a shove)
     // Props near the hands (noteBraces, before each step): the normals (into it) of what it rests against that won't
     // give (the level, a door, a prop braced so), for preSolve: a hand's body pressing it the other way doesn't push.
     za::Array<glm::vec3, 4> braces{};
-    int braceCount{0};
-    int braceStep{-100}; // the step they are for
-    bool flight{false};   // props: thrown by a hand and not yet touched anything (noteThrows; spinAlign)
+    int                     braceCount{0};
+    int                     braceStep{-100}; // the step they are for
+    bool  flight{false};  // props: thrown by a hand and not yet touched anything (noteThrows; spinAlign)
     float flightAge{0.f}; // ... seconds of that flight so far (pointAlign)
-    float flightOff{0.f};    // ... a pointed blade's angle to its flight as it left the hand (radians; pointAlign's gate)
+    float flightOff{0.f}; // ... a pointed blade's angle to its flight as it left the hand (radians; pointAlign's gate)
     float flightTumble{0.f}; // ... and its tumble across the blade then (rad/s)
     float flightRev{0.f};    // ... thrown from the reverse grip: its leniency then (vr_throw_point_rev_*; 0 upright)
     const b3HullData* hull{nullptr}; // actors: the hull at rest (actorHull), nullptr for Quake's box
     // Corpses (vr_corpse_collide): the setting and the mask (corpseMask) its body was made with, and whether it is
     // dynamic (Pushable) and fitted to its pose (its hulls: corpseHulls) or a box.
-    int corpseMode{0};
+    int     corpseMode{0};
     za::U64 corpseMask{0};
-    bool corpseDynamic{false};
-    bool corpseFitted{false};
-    float corpseFriction{0.f};
-    int ragdoll{-1}; // a ragdoll (vr_ragdoll): its parts in World::ragdolls (body: its pelvis); -1 none
+    bool    corpseDynamic{false};
+    bool    corpseFitted{false};
+    float   corpseFriction{0.f};
+    int     ragdoll{-1}; // a ragdoll (vr_ragdoll): its parts in World::ragdolls (body: its pelvis); -1 none
     // A pushable corpse's middle after the last step (carryCorpses: through a teleporter; its body made again as its
     // frame changes is the same corpse).
     glm::vec3 lastMid{0.f};
-    bool midKnown{false};
-    // Its body asleep away from every gate (syncPortalCopies; portals::nearGate): that body, where it lay and the gates as
-    // built then. While all three stay so, no gate can take it: it is not looked at (no box, no gate test) until it
+    bool      midKnown{false};
+    // Its body asleep away from every gate (syncPortalCopies; portals::nearGate): that body, where it lay and the gates
+    // as built then. While all three stay so, no gate can take it: it is not looked at (no box, no gate test) until it
     // wakes or something moves it. A body asleep astride a gate is looked at every step, as an awake one (its copy).
-    b3BodyId restBody{b3_nullBodyId};
+    b3BodyId         restBody{b3_nullBodyId};
     b3WorldTransform restPose{};
-    unsigned restGates{0};
+    unsigned         restGates{0};
 
     // Props, held and fixtures: the settings (shapeGeneration) and the entity's box its drawn box and Mass were last
     // found the same at (stale): looked at again only when one of them changes.
-    unsigned checkedGeneration{0};
+    unsigned  checkedGeneration{0};
     glm::vec3 checkedMins{0.f}, checkedMaxs{0.f};
-    bool checkedSolid{false};
+    bool      checkedSolid{false};
 };
 
 // A ragdoll's parts (vr_ragdoll; "Ragdolls" below): one body per bone of its rig. num 0: a free entry.
 struct RagdollBodies
 {
-    int num{0};
-    const ragdoll::Rig* rig{nullptr};
-    float scale{1.f};
-    int count{0};
+    int                                    num{0};
+    const ragdoll::Rig*                    rig{nullptr};
+    float                                  scale{1.f};
+    int                                    count{0};
     za::Array<b3BodyId, ragdoll::maxBones> body{};
     // Its fastest after a step since vr_ragdoll_speeds last asked (m/s): its middle's (all its parts' momentum over its
     // mass: how it is launched), and any one part's (a limb whipped).
-    float peakMiddle{0.f}, peakPart{0.f};
+    float     peakMiddle{0.f}, peakPart{0.f};
     glm::quat turn{1.f, 0.f, 0.f, 0.f}; // its entity's yaw when it was made (the frames' bones turned by it)
-    double born{0.0};
+    double    born{0.0};
     // What its last full publish wrote (writeRagdoll): a ragdoll whose every part sleeps and whose entity and pose are
     // as written is not written again (only its message time moved on: ragdoll::republish).
     struct Written
     {
-        bool valid{false};
-        int count{0}, heldBy{0};
-        za::U32 cut{0};
-        float frame{0.f};
-        bool bleeds{false};
+        bool      valid{false};
+        int       count{0}, heldBy{0};
+        za::U32   cut{0};
+        float     frame{0.f};
+        bool      bleeds{false};
         glm::vec3 origin{0.f}, mins{0.f}, maxs{0.f}, rootPos{0.f};
         glm::quat rootRot{1.f, 0.f, 0.f, 0.f};
     } written;
-    // Its head cut off (cutHead; archive/ROUND21.md, "Decapitation"): those bones (bits) have no body nor joint now; their
-    // entries in `body` name the part they were cut from (the loops over the parts stay valid: those that add up or push
-    // per part skip them, partCut). And the head as it was cut (ragdollCut): its middle, turn, launch and spin (world).
-    // Limb gore (cutLimb): any limb so; the head* fields are the last piece cut, `lastCut` its joint, `lastCutBones` what it
-    // took.
-    za::U32 cut{0};
+    // Its head cut off (cutHead; archive/ROUND21.md, "Decapitation"): those bones (bits) have no body nor joint now;
+    // their entries in `body` name the part they were cut from (the loops over the parts stay valid: those that add up
+    // or push per part skip them, partCut). And the head as it was cut (ragdollCut): its middle, turn, launch and spin
+    // (world). Limb gore (cutLimb): any limb so; the head* fields are the last piece cut, `lastCut` its joint,
+    // `lastCutBones` what it took.
+    za::U32   cut{0};
     glm::vec3 headMid{0.f}, headVel{0.f}, headSpin{0.f};
     glm::quat headRot{1.f, 0.f, 0.f, 0.f};
-    int lastCut{-1};
-    za::U32 lastCutBones{0};
+    int       lastCut{-1};
+    za::U32   lastCutBones{0};
     // Its parts' motion times this at its next step (feedRagdoll, after the frame's knocks): a head pop's body barely
     // moves (ragdollDecap's settle, vr_decap_pop_body_speed); 1 none pending. Only the knock is scaled: each part's own
     // motion (metres, radians: the monster's walk and its animation's, or a corpse's as it lay) is
     // kept.
-    float settle{1.f};
+    float                                   settle{1.f};
     za::Array<glm::vec3, ragdoll::maxBones> ownLin{}, ownAng{};
     // A living monster knocked down (vr_knockdown; "Knockdowns" below): its loose pieces (a weapon) welded to the part
     // that held them, until it gets up or dies.
     bool knocked{false};
     // Its worn backpack (vr_box3d_wornpack.cpp; QC vr_wornpack.qc): a box shape on its chest part (it weighs, collides
     // and is held with it) until the QC tears it off; its place in that part's body, and its half sizes (units).
-    b3ShapeId pack{b3_nullShapeId};
-    int packPart{-1};
-    b3Transform packLocal{};
-    glm::vec3 packHalf{0.f};
+    b3ShapeId                               pack{b3_nullShapeId};
+    int                                     packPart{-1};
+    b3Transform                             packLocal{};
+    glm::vec3                               packHalf{0.f};
     za::Array<glm::quat, ragdoll::maxBones> struggleRest{};
-    bool struggleReady{false};
-    // Concussed stirring (vr_knockdown_stir; vr_box3d_ragdoll.cpp stirFrame): lying down alive, from as it lands, slow moves
-    // (a head turn, a hand's twitch, an arm or a leg drawn in) on a few joints at once (vr_knockdown_stir_joints), each a
-    // turn of one joint from where it lay and back, then a pause.
+    bool                                    struggleReady{false};
+    // Concussed stirring (vr_knockdown_stir; vr_box3d_ragdoll.cpp stirFrame): lying down alive, from as it lands, slow
+    // moves (a head turn, a hand's twitch, an arm or a leg drawn in) on a few joints at once
+    // (vr_knockdown_stir_joints), each a turn of one joint from where it lay and back, then a pause.
     struct StirMove
     {
-        int bone{-1};                 // the bone moving (-1: none, a pause)
-        int kind{0};                  // 0 a head turn, 1 a hand's twitch, 2 an arm, 3 a leg
-        double from{0.0}, next{-1.0}; // its start; the next one's (-1: not set yet)
-        float length{1.f};            // s
-        float angle{0.f};             // rad at its most
-        glm::vec3 axis{0.f, 1.f, 0.f}; // its bone's own space
+        int       bone{-1};                 // the bone moving (-1: none, a pause)
+        int       kind{0};                  // 0 a head turn, 1 a hand's twitch, 2 an arm, 3 a leg
+        double    from{0.0}, next{-1.0};    // its start; the next one's (-1: not set yet)
+        float     length{1.f};              // s
+        float     angle{0.f};               // rad at its most
+        glm::vec3 axis{0.f, 1.f, 0.f};      // its bone's own space
         glm::quat rest{1.f, 0.f, 0.f, 0.f}; // its joint's turn (in its parent) as the move began
-        float reached{0.f};           // this move's turn achieved along the asked one at most, deg
+        float     reached{0.f};             // this move's turn achieved along the asked one at most, deg
     };
     static constexpr int stirMoves = 4;
     struct Stir
     {
         za::Array<StirMove, stirMoves> move{};
-        za::U32 seed{0};
-        int count{0};           // moves so far (vr_knockdown_test 9)
-        int done{0};            // moves finished (not cut short by its get-up)
-        float most{0.f};        // the turn asked so far, deg (vr_knockdown_test 9)
-        float reachedSum{0.f};  // the finished moves' turns achieved over their asked ones (vr_knockdown_test 9: the mean)
-        float reachedMost{0.f}; // the most achieved, deg
-        double first{-1.0};     // the first move's start, s after it began to lie (vr_knockdown_test 9)
-        double lying{-1.0};     // when it began to lie (stirring allowed), s after birth
+        za::U32                        seed{0};
+        int                            count{0};  // moves so far (vr_knockdown_test 9)
+        int                            done{0};   // moves finished (not cut short by its get-up)
+        float                          most{0.f}; // the turn asked so far, deg (vr_knockdown_test 9)
+        float reachedSum{0.f}; // the finished moves' turns achieved over their asked ones (vr_knockdown_test 9: the mean)
+        float  reachedMost{0.f}; // the most achieved, deg
+        double first{-1.0};      // the first move's start, s after it began to lie (vr_knockdown_test 9)
+        double lying{-1.0};      // when it began to lie (stirring allowed), s after birth
     };
     Stir stir;
-    int shockJerk{-1}; // shocked (shockRagdoll): the jerk it last bucked or not at
+    int  shockJerk{-1}; // shocked (shockRagdoll): the jerk it last bucked or not at
     // Its pelvis after the last step (carryRagdolls: the step it goes in through a teleporter carries it whole).
     glm::vec3 lastPelvis{0.f};
-    bool pelvisKnown{false};
+    bool      pelvisKnown{false};
     // The two-hand throw's topple (ragdollTopple): these parts (bits, its feet) kept at pinVel (level, m/s: swept back
     // against the throw, or still) until pinUntil.
-    za::U32 pinned{0}, feet{0}; // (feet: the parts it toppled over, for the tests' ragdollStance)
-    double pinUntil{0.0};
+    za::U32   pinned{0}, feet{0}; // (feet: the parts it toppled over, for the tests' ragdollStance)
+    double    pinUntil{0.0};
     glm::vec2 pinVel{0.f};
     // Its middle's speed down (m/s, its parts' by their mass, a loose weapon not counted) before the step's piece
     // (noteFallSpeeds): a landing is no harder than its whole body comes down (touches: a fall's damage).
     float fallDown{0.f};
     // Its middle's speed (m/s, any way) and its mass (kg) then, the same parts': an impact's measure (touches, Impacts).
     float bodySpeed{0.f}, bodyMass{0.f};
-    bool warnedUnstable{false}; // a part of it went faster than unstableSpeed (noteFallSpeeds said so)
+    bool  warnedUnstable{false}; // a part of it went faster than unstableSpeed (noteFallSpeeds said so)
     // When it was last thrown (a hand let go of it, a two-hand throw, ragdollfling; -1 never): the ragdoll triggers'
     // Thrown Body watches it strike living monsters for vr_kdtrig_thrown_window s after (callBodyHits).
     double thrownAt{-1.0};
@@ -363,73 +363,73 @@ struct RagdollBodies
     float thrownPeak{0.f};
     // The living monsters its parts meet now (vr_ragknock; callBodyHits): each one's edict and the speed it closed on
     // it at as they met (units/s), its strike's speed at most while they stay met (ragdolls pass through living
-    // monsters: falling or swinging on through one gains it nothing); when they met, the meeting's hardest strike so far
-    // and whether it was struck (once a meeting).
+    // monsters: falling or swinging on through one gains it nothing); when they met, the meeting's hardest strike so
+    // far and whether it was struck (once a meeting).
     struct Meet
     {
-        int mon{0};
-        float speed{0.f};
-        bool seen{false};
-        double since{0.0}; // QC time
+        int       mon{0};
+        float     speed{0.f};
+        bool      seen{false};
+        double    since{0.0}; // QC time
         glm::vec3 best{0.f};
-        bool fired{false};
+        bool      fired{false};
     };
     za::Array<Meet, 4> meets{};
-    int meetCount{0};
+    int                meetCount{0};
     // Each part's lift in a liquid this frame (N, up; ragdollsInLiquids), given again for the step's later pieces.
     za::Array<float, ragdoll::maxBones> lift{};
     // Its active drive's forces this frame (N, world; ragactive::Parts::force), given again for the step's later pieces
     // (liftAgain), only in the frame they were set (`driveForceAt`, the server's time).
     za::Array<glm::vec3, ragdoll::maxBones> driveForce{};
     za::Array<glm::vec3, ragdoll::maxBones> driveTorque{}; // (... and torques: N m, world; ragactive::Parts::torque)
-    double driveForceAt{-1.0};
-    // A shove's knockdown (ragdollShove; archive/ROUND21.md, "A shove's knockdown: travel and a quarter turn"): driven each frame
-    // (driveShove) while `on`, its travel apart from its turn.
+    double                                  driveForceAt{-1.0};
+    // A shove's knockdown (ragdollShove; archive/ROUND21.md, "A shove's knockdown: travel and a quarter turn"): driven
+    // each frame (driveShove) while `on`, its travel apart from its turn.
     struct ShoveDrive
     {
-        bool on{false};
-        bool ledge{false};      // over a ledge: only kept going at `speed` until it has gone `reach` (past the edge)
-        bool carryOnly{false};  // ... and no turn: a backpedal gone over the lip (ragdollStaggered), its fall its own
+        bool   on{false};
+        bool   ledge{false};     // over a ledge: only kept going at `speed` until it has gone `reach` (past the edge)
+        bool   carryOnly{false}; // ... and no turn: a backpedal gone over the lip (ragdollStaggered), its fall its own
         double start{0.0};
-        glm::vec3 dir{0.f};     // level, along the shove
-        float speed{0.f};       // m/s: its travel's speed at the start, slowing evenly (decel) to none
-        float decel{0.f};       // m/s/s
-        float duration{0.f};    // s it travels
-        glm::vec3 pelvis0{0.f}; // its pelvis at the start, and how high above its feet's floor (metres)
-        float pelvisUp{0.f};
-        float reach{0.f};       // metres (over a ledge)
-        float over{1.f};        // over a ledge, past `reach`: its speed along the shove at most this times `speed` (1: free)
-        glm::vec3 from{0.f};    // its middle (centre of mass) at the start, metres
-        float angle{0.f};       // rad: the turn about its feet, reached at `time` s
-        float time{0.f};
-        float lag{0.f};         // share of the travel its feet lack as it turns (its top as much ahead), its middle none
-        float maxSpin{0.f};     // rad/s: its turn never faster
-        float rate{0.f};        // rad/s: over a ledge, its turn's (until it has turned `angle`)
-        float floor{0.f};       // over a ledge: the floor it stood on (metres up): its middle below it, it went over
-        float meanShare{0.5f};  // its parts' mean height share (mass-weighted)
+        glm::vec3 dir{0.f};      // level, along the shove
+        float     speed{0.f};    // m/s: its travel's speed at the start, slowing evenly (decel) to none
+        float     decel{0.f};    // m/s/s
+        float     duration{0.f}; // s it travels
+        glm::vec3 pelvis0{0.f};  // its pelvis at the start, and how high above its feet's floor (metres)
+        float     pelvisUp{0.f};
+        float     reach{0.f}; // metres (over a ledge)
+        float over{1.f}; // over a ledge, past `reach`: its speed along the shove at most this times `speed` (1: free)
+        glm::vec3 from{0.f};  // its middle (centre of mass) at the start, metres
+        float     angle{0.f}; // rad: the turn about its feet, reached at `time` s
+        float     time{0.f};
+        float     lag{0.f}; // share of the travel its feet lack as it turns (its top as much ahead), its middle none
+        float     maxSpin{0.f};    // rad/s: its turn never faster
+        float     rate{0.f};       // rad/s: over a ledge, its turn's (until it has turned `angle`)
+        float     floor{0.f};      // over a ledge: the floor it stood on (metres up): its middle below it, it went over
+        float     meanShare{0.5f}; // its parts' mean height share (mass-weighted)
         za::Array<float, ragdoll::maxBones> share{}; // each part's height share at the start (its feet 0, its top 1)
     } shove;
     // Active (vr_ragdoll_active; vr_ragactive.hpp): its joints driven towards a pose (a death: his death animation; a
     // living one's stagger, fall or get-up), the strengths fading; off: limp. Its joints (each part's to its parent,
     // null none) and their limp friction and stiffness, kept for a drive begun later (a knockdown's get-up).
-    ragactive::State active;
+    ragactive::State                        active;
     za::Array<b3JointId, ragdoll::maxBones> joints{};
-    float jointFriction{0.f}, jointStiffness{0.f};
+    float                                   jointFriction{0.f}, jointStiffness{0.f};
     double staggerStuck{-1.0}; // a recovered stagger with no room to stand since (it falls after a while)
-    float staggerPace{1.f};    // an elite's (QC ragdollpace): its staggers this much quicker (StaggerInfo::pace)
-    float risePace{1.f};       // ... and its get-up's rise
+    float  staggerPace{1.f};   // an elite's (QC ragdollpace): its staggers this much quicker (StaggerInfo::pace)
+    float  risePace{1.f};      // ... and its get-up's rise
     // Its get-up as its body rises (ragdollGetUp): the frame the QC chose (1, 2), where it will stand, its yaw (rad).
-    int riseWhich{0};
+    int       riseWhich{0};
     glm::vec3 riseSpot{0.f};
-    float riseYaw{0.f};
+    float     riseYaw{0.f};
     // A rise begun and still asked for (ragdollGetUp): if it lapses (lost its pose, or no room left at its spot), the
     // next ask waits vr_knockdown_retry (returns 0) before trying again; after riseLapsesMost the old blended get-up.
-    bool riseAsked{false};
-    int riseLapses{0};
+    bool   riseAsked{false};
+    int    riseLapses{0};
     double riseStuck{-1.0}; // risen, its spot taken since (it slumps after a while)
     double swimGoalAt{-1.0}; // a living knockdown swimming (livingSwim): when its goal (where it can stand) was looked for
     bool drowning{false};    // knocked down drowning (ragdollDrowning): its living swim begins frantic
-    bool heldWet{false};     // its get-up asked while a hand holds it in a liquid (ragdollGetUp: it stays down; printed once)
+    bool heldWet{false}; // its get-up asked while a hand holds it in a liquid (ragdollGetUp: it stays down; printed once)
     bool neckSnapped{false}; // its neck snapped (ragdollNeckSnapped): its head's joint loose, never driven
     // Each part's squeeze between a brush entity and the level (vr_box3d_crush.cpp): s it has held so far; negative,
     // its crush handed to the QC, s left before it counts again.
@@ -439,26 +439,26 @@ struct RagdollBodies
 // A knocked-down monster getting up ("Knockdowns"): its ragdoll's last pose blended into its animation as it plays.
 struct Recovery
 {
-    int num{0};
-    const ragdoll::Rig* rig{nullptr};
-    float scale{1.f};
-    int count{0};
+    int                                     num{0};
+    const ragdoll::Rig*                     rig{nullptr};
+    float                                   scale{1.f};
+    int                                     count{0};
     za::Array<glm::quat, ragdoll::maxBones> rot{};
     za::Array<glm::vec3, ragdoll::maxBones> pos{};
-    double start{0.0};
-    double since{0.0}; // its ragdoll's making (RagdollBodies::born): limbsBleed's
-    float duration{0.35f};
-    int frame{-1}, prevFrame{-1};
+    double                                  start{0.0};
+    double                                  since{0.0}; // its ragdoll's making (RagdollBodies::born): limbsBleed's
+    float                                   duration{0.35f};
+    int                                     frame{-1}, prevFrame{-1};
     double changed{0.0}; // the server time its frame changed (the think that changed it: due then)
     double due{0.0};     // its next think, as of the last step
 };
 [[nodiscard]] bool partCut(const RagdollBodies& r, int b);
-[[nodiscard]] int partsLeft(const RagdollBodies& r);
+[[nodiscard]] int  partsLeft(const RagdollBodies& r);
 
-// The most shapes a body has: a gun's convex pieces (vr_box3d_gun_pieces, at most maxGunPieces) and its seated magazine's
-// hull; a thrown blade's pieces and the skewered gibs' spheres on it (addSkeweredShapes: none past this).
+// The most shapes a body has: a gun's convex pieces (vr_box3d_gun_pieces, at most maxGunPieces) and its seated
+// magazine's hull; a thrown blade's pieces and the skewered gibs' spheres on it (addSkeweredShapes: none past this).
 constexpr int maxBodyShapes = 32;
-constexpr int maxGunPieces = maxBodyShapes - 1; // (the magazine's one more)
+constexpr int maxGunPieces  = maxBodyShapes - 1; // (the magazine's one more)
 
 // The guns' convex pieces (gunPieces) as made, in model units, kept from map to map (made again only when the models'
 // slots or the VR models change: their pointers are the keys): a gun first picked up on a map took 35 to 60 ms to cut
@@ -467,46 +467,49 @@ struct GunShapeCache
 {
     struct Entry
     {
-        PropHullKey key;
-        int most{0};       // vr_box3d_gun_pieces as made
-        int firstPiece{0}; // in pieceEnds
-        int pieces{0};     // 0: none made (one hull)
+        PropHullKey    key;
+        int            most{0};       // vr_box3d_gun_pieces as made
+        int            firstPiece{0}; // in pieceEnds
+        int            pieces{0};     // 0: none made (one hull)
         convex::Report report;
     };
-    za::Vector<Entry> entries;
-    za::Vector<int> pieceEnds;      // each piece's end in points
-    za::Vector<glm::vec3> points;   // the pieces' hulls' points, model units
-    auto members() { return mem::list(entries, pieceEnds, points); }
+    za::Vector<Entry>     entries;
+    za::Vector<int>       pieceEnds; // each piece's end in points
+    za::Vector<glm::vec3> points;    // the pieces' hulls' points, model units
+    auto                  members()
+    {
+        return mem::list(entries, pieceEnds, points);
+    }
 };
 inline mem::Cache<GunShapeCache> gunShapes{"box3d gun shapes", mem::GameDirChange | mem::ModelReload};
 
 // A prop's hardest hit in a frame, for its .vr_impact (an explosive box dropped or thrown).
 struct Shock
 {
-    int num{0};
-    int other{0}; // what it hit (0: the level)
+    int   num{0};
+    int   other{0};   // what it hit (0: the level)
     float speed{0.f}; // m/s, the contact points' approach
 };
 
 // A ragdoll's part striking the level hard, the part's hardest in a frame (touches; Impacts: QC VR_RagImpact_Hit).
 struct Impact
 {
-    int num{0};
-    glm::vec3 at{0.f};  // the contact point (units)
-    float speed{0.f};   // m/s: the part's approach, no faster than vr_ragimpact_whip times its whole body's speed
-    float raw{0.f};     // m/s: the part's approach
-    float mass{0.f};    // kg behind it: the part's, vr_ragimpact_body of the rest of the body (and a hand's, held)
-    float partMass{0.f};
-    float bodyMass{0.f};
-    bool held{false};   // a hand holds the part (it drives it)
-    int part{-1};       // which part (its ragdoll's body): each part's hardest strike kept
+    int       num{0};
+    glm::vec3 at{0.f};    // the contact point (units)
+    float     speed{0.f}; // m/s: the part's approach, no faster than vr_ragimpact_whip times its whole body's speed
+    float     raw{0.f};   // m/s: the part's approach
+    float     mass{0.f};  // kg behind it: the part's, vr_ragimpact_body of the rest of the body (and a hand's, held)
+    float     partMass{0.f};
+    float     bodyMass{0.f};
+    bool      held{false};          // a hand holds the part (it drives it)
+    int       part{-1};             // which part (its ragdoll's body): each part's hardest strike kept
     glm::vec3 into{0.f, 0.f, -1.f}; // the blow's way into the part (unit: from the level it struck into the body)
 };
 
 // A prop near a hand's body before a step, and its motion then (notePushed, limitPushes).
 struct Pushed
 {
-    int num{0};
+    int       num{0};
     glm::vec3 velocity{0.f}, spin{0.f}; // m/s, rad/s
     int parts{-1}; // a ragdoll's: its parts' motion from here in World::pushedParts (velocity, spin: two a part); -1 none
 };
@@ -517,19 +520,19 @@ struct Pushed
 // the callbacks it may call (shouldCollide, preSolve) read the entities.
 struct StepTask
 {
-    jobs::Task task;
+    jobs::Task      task;
     b3TaskCallback* fn{nullptr};
-    void* context{nullptr};
-    qcvm_t* vm{nullptr};
-    globalvars_t* globals{nullptr};
+    void*           context{nullptr};
+    qcvm_t*         vm{nullptr};
+    globalvars_t*   globals{nullptr};
 };
 
 // A world's (its b3WorldDef's userTaskContext): its workers and the tasks of the step under way.
 struct StepTasks
 {
-    int workers{1}; // Box3D's (stepWorkers; 1: the step on the stepping thread alone)
-    za::Array<StepTask, B3_MAX_TASKS + 8> tasks; // a step's (Box3D enqueues at most B3_MAX_TASKS)
-    za::Atomic<int> next{0};                      // the step's next in `tasks` (0 before each step)
+    int                                   workers{1}; // Box3D's (stepWorkers; 1: the step on the stepping thread alone)
+    za::Array<StepTask, B3_MAX_TASKS + 8> tasks;      // a step's (Box3D enqueues at most B3_MAX_TASKS)
+    za::Atomic<int>                       next{0};    // the step's next in `tasks` (0 before each step)
 };
 
 // vr_physics_frametime's phases of a server frame's physics (VR_PhysicsFrameEnd's, and SV_Physics's round them).
@@ -545,19 +548,20 @@ enum FramePhase
     PhaseAfter,         // the touches' QC (SV_Impact), the shocks, watchInside, the sounds
     framePhases
 };
-constexpr const char* framePhaseNames[framePhases] = {"server physics", "box3d", "sync", "before", "step", "solver", "write", "after"};
+constexpr const char* framePhaseNames[framePhases] =
+    {"server physics", "box3d", "sync", "before", "step", "solver", "write", "after"};
 // The awake ragdolls' parts' contacts by what the other shape is (ragdollContactSplit; vr_physics_frametime's split
-// line, ragperf2 in archive/ROUND25.md): each kind touching (even index) or only near (odd: the fattened bounds overlap, the
-// narrow phase runs on it, the solver doesn't see it).
+// line, ragperf2 in archive/ROUND25.md): each kind touching (even index) or only near (odd: the fattened bounds
+// overlap, the narrow phase runs on it, the solver doesn't see it).
 enum ContactSplit : int
 {
     SplitSelfJoined, // two of one ragdoll's parts with a joint between them (collideConnected: the upper arm and chest)
-    SplitSelfApart = 2, // two of one ragdoll's parts without
-    SplitRagdolls = 4,  // two ragdolls' parts (vr_ragdoll_collide_each)
-    SplitWorld = 6,     // the world's and movers' brushes
-    SplitHands = 8,     // the hands' and held weapons' bodies
-    SplitOther = 10,    // props, held things, corpses' single bodies
-    contactSplits = 12
+    SplitSelfApart = 2,  // two of one ragdoll's parts without
+    SplitRagdolls  = 4,  // two ragdolls' parts (vr_ragdoll_collide_each)
+    SplitWorld     = 6,  // the world's and movers' brushes
+    SplitHands     = 8,  // the hands' and held weapons' bodies
+    SplitOther     = 10, // props, held things, corpses' single bodies
+    contactSplits  = 12
 };
 constexpr const char* contactSplitNames[contactSplits / 2] = {"self joined", "self apart", "ragdolls", "world", "hands", "other"};
 
@@ -566,22 +570,22 @@ struct World
     b3WorldId id{};
     StepTasks tasks;
     // vr_physics_steptime: the steps' time since it last printed.
-    double stepTime{0.0}, stepTimeMax{0.0}; // s, a frame's
-    int stepFrames{0};
+    double  stepTime{0.0}, stepTimeMax{0.0}; // s, a frame's
+    int     stepFrames{0};
     za::U64 stepAwake{0}; // the awake bodies, summed over the frames
     // vr_physics_steptime: each frame's step since it last printed (its median, 95th percentile; by awake bodies).
     struct StepSample
     {
         float ms{0.f};
-        int awake{0}; // the awake bodies as the step began (what stepWorkers saw)
+        int   awake{0}; // the awake bodies as the step began (what stepWorkers saw)
     };
     za::Vector<StepSample> stepSamples;
-    b3Profile stepProfile{}; // Box3D's own (ms), summed over the steps (vr_physics_steptime bins)
+    b3Profile              stepProfile{}; // Box3D's own (ms), summed over the steps (vr_physics_steptime bins)
     // vr_physics_frametime: each server frame's physics by phase (ms; framePhaseNames) since it last printed.
     struct FrameSample
     {
         float ms[framePhases]{};
-        int awake{0}; // the awake bodies after the step
+        int   awake{0}; // the awake bodies after the step
         // Deterministic counts (a frame's work, whatever the machine's load): Box3D's contacts the step touched (its
         // collide pass: the touching ones and the awake sets' others), its islands, and the hands' and held weapons'
         // reach bodies' touching contacts with the bodies they press (ragperf, archive/ROUND25.md).
@@ -589,30 +593,30 @@ struct World
         int split[contactSplits]{}; // (ragdollContactSplit)
     };
     za::Vector<FrameSample> frameSamples;
-    const qmodel_t* map{nullptr};
-    int generation{-1};
-    float m2u{1.f};      // units a metre
-    float gravity{0.f};  // sv_gravity at the last update
-    float friction{-1.f}, restitution{-1.f};
-    b3MeshData* mesh{nullptr}; // (meshCache's)
-    b3ShapeId worldShape{b3_nullShapeId};
+    const qmodel_t*         map{nullptr};
+    int                     generation{-1};
+    float                   m2u{1.f};     // units a metre
+    float                   gravity{0.f}; // sv_gravity at the last update
+    float                   friction{-1.f}, restitution{-1.f};
+    b3MeshData*             mesh{nullptr}; // (meshCache's)
+    b3ShapeId               worldShape{b3_nullShapeId};
     b3BodyId anchor{b3_nullBodyId}; // a static body without shapes at the origin: body A of the motion lock joints
     za::Vector<za::Pair<int, int>> impacts; // the step's touches (kept: no allocation a frame)
-    za::Vector<Shock> shocks; // props with a .vr_impact hitting something this frame (the hardest hit each)
-    za::Vector<Shock> falls;  // knocked-down monsters' ragdolls hitting the level this frame (the hardest, vertically)
+    za::Vector<Shock>  shocks; // props with a .vr_impact hitting something this frame (the hardest hit each)
+    za::Vector<Shock>  falls;  // knocked-down monsters' ragdolls hitting the level this frame (the hardest, vertically)
     za::Vector<Impact> ragImpacts; // ragdolls' parts striking the level this frame (the hardest each: callRagImpacts)
-    za::Vector<Pushed> pushed; // the props near the hands' bodies before this step (kept: no allocation a frame)
+    za::Vector<Pushed> pushed;     // the props near the hands' bodies before this step (kept: no allocation a frame)
     za::Vector<glm::vec3> pushedParts; // the ragdolls' among them: each part's velocity and spin (Pushed::parts)
     struct PortalCopy
     {
-        b3BodyId original{b3_nullBodyId}, copy{b3_nullBodyId};
+        b3BodyId  original{b3_nullBodyId}, copy{b3_nullBodyId};
         glm::mat3 turn{1.f};
         glm::vec3 shift{0.f}, velocity{0.f}, spin{0.f};
         glm::vec4 here{0.f}, there{0.f};
-        bool dynamic{false};
+        bool      dynamic{false};
     };
     za::Vector<PortalCopy> portalCopies;
-    za::Vector<Slot> slots; // by edict number
+    za::Vector<Slot>       slots; // by edict number
     // The slots the frame's slot loops visit (bits by edict number): set when one is given a body (markSlotActive),
     // cleared when beforeStep finds it without one (Kind::None, no ragdoll: every slot loop skips it).
     za::Vector<za::U64> slotsActive;
@@ -628,24 +632,24 @@ struct World
             Weapon,  // the held weapon's drawn hull (view::drawnWeapon)
             Capsule, // a held weapon not drawn here (another player's): the hand to its muzzle
         };
-        What what{None};
+        What            what{None};
         const qmodel_t* model{nullptr};
-        bool mirrored{false};
-        unsigned generation{0};
-        float scale{0.f};
-        glm::vec3 muzzle{0.f}; // (Capsule) in the hand's frame
+        bool            mirrored{false};
+        unsigned        generation{0};
+        float           scale{0.f};
+        glm::vec3       muzzle{0.f};  // (Capsule) in the hand's frame
         const qmodel_t* mag{nullptr}; // (Weapon) its seated magazine, solid with it (view::DrawnWeapon::mag)
-        bool operator==(const ReachKey&) const = default;
+        bool            operator==(const ReachKey&) const = default;
     };
     struct HandBody
     {
-        b3BodyId body{b3_nullBodyId};
-        bool armed{false};
-        glm::vec3 at{0.f};
-        b3BodyId reach{b3_nullBodyId};
-        ReachKey key{};
-        za::Vector<int> ignore; // props the reach body passes through until clear of them (inside it as it was made)
-        int held{0};             // the prop the hand carried last frame (0: none)
+        b3BodyId        body{b3_nullBodyId};
+        bool            armed{false};
+        glm::vec3       at{0.f};
+        b3BodyId        reach{b3_nullBodyId};
+        ReachKey        key{};
+        za::Vector<int> ignore;  // props the reach body passes through until clear of them (inside it as it was made)
+        int             held{0}; // the prop the hand carried last frame (0: none)
         float weaponMass{0.f};   // the held weapon's own mass (kg: Weapon Weights' Mass; 0: none, or not a weapon)
         za::Vector<glm::vec4> fist; // the push body's spheres (the drawn fist, in the hand's frame; empty: the one sphere)
         za::Vector<b3Vec3> outline; // a weapon in convex pieces: their hull's points (its frame, m: sweepReach's sweep)
@@ -659,26 +663,26 @@ struct World
     // Box3D's workers (no push there: the hand is held back instead).
     struct PressHit
     {
-        int client{0};
-        int hand{0};
-        int prop{0};
-        glm::vec3 n{0.f}; // from the hand's body to the prop
-        float sep{0.f};   // m, at the step's start
-        b3BodyId body{b3_nullBodyId};
+        int       client{0};
+        int       hand{0};
+        int       prop{0};
+        glm::vec3 n{0.f};   // from the hand's body to the prop
+        float     sep{0.f}; // m, at the step's start
+        b3BodyId  body{b3_nullBodyId};
     };
     za::Array<PressHit, 128> pressHits;
-    za::Atomic<int> pressHitCount{0};
-    za::Vector<glm::vec3> walkOrigins; // physical walking also nudges nonblocking corpses
+    za::Atomic<int>          pressHitCount{0};
+    za::Vector<glm::vec3>    walkOrigins; // physical walking also nudges nonblocking corpses
     // Throws (vr_box3d_throw_grace, noteThrows): what was thrown passes through its thrower's hands' bodies a moment.
     struct Grace
     {
-        int num{0};             // the thing thrown
-        int player{0};          // its thrower (client)
-        double born{0.0};       // its body's (Slot::born): the same body still
-        double until{0.0};      // the server's time it meets the hands again
-        bool skips{true};       // false: only watched (vr_debug_box3d with the grace off: its numbers, for comparing)
-        bool ragdoll{false};    // a ragdoll's (ragdollGrace: a judo throw's enemy): `born` its RagdollBodies'
-        glm::vec3 velocity{0.f}; // m/s, rad/s: as it left the hand
+        int       num{0};         // the thing thrown
+        int       player{0};      // its thrower (client)
+        double    born{0.0};      // its body's (Slot::born): the same body still
+        double    until{0.0};     // the server's time it meets the hands again
+        bool      skips{true};    // false: only watched (vr_debug_box3d with the grace off: its numbers, for comparing)
+        bool      ragdoll{false}; // a ragdoll's (ragdollGrace: a judo throw's enemy): `born` its RagdollBodies'
+        glm::vec3 velocity{0.f};  // m/s, rad/s: as it left the hand
         glm::vec3 spin{0.f};
         // The hands' contacts it passed through (steps): counted by preSolve, on Box3D's workers (relaxed; copied with
         // the grace).
@@ -686,7 +690,9 @@ struct World
         {
             za::Atomic<int> n{0};
             Count() = default;
-            Count(const Count& o) noexcept : n{o.n.loadRelaxed()} {}
+            Count(const Count& o) noexcept : n{o.n.loadRelaxed()}
+            {
+            }
             Count& operator=(const Count& o) noexcept
             {
                 n.storeRelaxed(o.n.loadRelaxed());
@@ -695,7 +701,7 @@ struct World
         } skipped;
     };
     za::Vector<Grace> graces;
-    za::Vector<int> made; // the props whose bodies were made this frame (createBody): what may have been thrown
+    za::Vector<int>   made; // the props whose bodies were made this frame (createBody): what may have been thrown
     // The things lying about held to a weapon lying about by a rope (syncPropRopes): the fuelled guns' tanks (QC
     // vr_ad_enemyguns.qc "Fuel tanks"), the flails' heads (QC vr_ad_melee.qc "The flail lying about"): found again each
     // frame from their .vr_fuellink, the joint made again whenever either body is. `tank` the loose end (the tank, the
@@ -707,58 +713,59 @@ struct World
     };
     struct FuelRope
     {
-        RopeKind kind{RopeKind::Tank};
-        int tank{0}, gun{0};
-        b3BodyId tankBody{b3_nullBodyId}, gunBody{b3_nullBodyId};
+        RopeKind  kind{RopeKind::Tank};
+        int       tank{0}, gun{0};
+        b3BodyId  tankBody{b3_nullBodyId}, gunBody{b3_nullBodyId};
         b3JointId id{b3_nullJointId};
-        float length{0.f};             // metres: the rope's most
-        glm::vec3 gunEnd{0.f}, tankEnd{0.f}; // units, in each body's frame: where the rope holds it (a flail's: the handle's tip, the head's ring)
-        int seen{0};                   // the frame (serverFrames) it was last found
+        float     length{0.f}; // metres: the rope's most
+        glm::vec3 gunEnd{0.f},
+            tankEnd{0.f}; // units, in each body's frame: where the rope holds it (a flail's: the handle's tip, the head's ring)
+        int seen{0}; // the frame (serverFrames) it was last found
     };
     za::Vector<FuelRope> fuelRopes;
-    int fuelFrame{0};
+    int                  fuelFrame{0};
     // Small gibs and monster drops whose bodies were made inside a monster's or a player's (noteBornInside): they pass
     // through it until clear of it (shouldCollide), as a hand's reach body passes through what was inside it
     // (HandBody::ignore).
     struct Inside
     {
-        int prop{0};      // the small gib or drop
-        int other{0};     // the monster or player
+        int    prop{0};   // the small gib or drop
+        int    other{0};  // the monster or player
         double born{0.0}; // the small gib's body's (Slot::born): the same body still
     };
     za::Vector<Inside> inside;
     // The players standing on solid props (by client; vr_box3d_player_stand, "Standing on props" below).
     struct Stand
     {
-        int ground{0};          // the prop stood on at the frame's end (0: none): this frame's, then the last's
-        glm::vec3 feet{0.f};    // the point stood on (units): under the player's origin, at its feet, in the prop's box
-        b3Vec3 local{};         // that point in the prop's body before this frame's step
-        float top{0.f};         // the top of the prop's Quake box then (units): what his box stands on
+        int       ground{0}; // the prop stood on at the frame's end (0: none): this frame's, then the last's
+        glm::vec3 feet{0.f}; // the point stood on (units): under the player's origin, at its feet, in the prop's box
+        b3Vec3    local{};   // that point in the prop's body before this frame's step
+        float     top{0.f};  // the top of the prop's Quake box then (units): what his box stands on
         // A jump's push on the prop jumped from, spread over jumpPushTime (a force, not a blow: see beforeStanding).
-        int pushed{0};          // the prop (0: none)
-        b3Vec3 pushLocal{};     // where, in its body
-        float pushForce{0.f};   // N, down
-        float pushLeft{0.f};    // s
+        int    pushed{0};      // the prop (0: none)
+        b3Vec3 pushLocal{};    // where, in its body
+        float  pushForce{0.f}; // N, down
+        float  pushLeft{0.f};  // s
     };
     za::Vector<Stand> stands;
     // The climbing hands' pulls on light props this frame (climbPull; vr_climb.cpp, "Holds on props"): a force through
     // each piece of the step (pressStanding's), then forgotten.
     struct ClimbPull
     {
-        int num{0};
+        int      num{0};
         b3BodyId body{b3_nullBodyId};
-        b3Vec3 local{}; // where, in its body
-        b3Vec3 force{}; // N (Box3D's: its gravity's)
+        b3Vec3   local{}; // where, in its body
+        b3Vec3   force{}; // N (Box3D's: its gravity's)
     };
     za::Vector<ClimbPull> climbPulls;
     // A player's move blocked by a solid prop's side this frame (VR_PlayerBumps): he shoves it (shoveBumped).
     struct Bump
     {
-        int player{0};
-        int num{0};
+        int       player{0};
+        int       num{0};
         glm::vec3 dir{0.f};     // horizontal, into the prop
-        float speed{0.f};       // units/s, his speed into it
-        bool slide{false};      // his flat-screen slide met it: pushed on (dir: his slide's way turned off to its side,
+        float     speed{0.f};   // units/s, his speed into it
+        bool      slide{false}; // his flat-screen slide met it: pushed on (dir: his slide's way turned off to its side,
                                 // speed: his level speed; shoveBumped, vr_flat_slide_prop_push)
     };
     za::Vector<Bump> bumps;
@@ -766,16 +773,16 @@ struct World
     // The hulls of the props made this frame, posted to the pool before syncEntities' loop (prebuildPropHulls; propHull
     // takes each; what is left goes into propHulls at the loop's end).
     ankerl::unordered_dense::map<PropHullKey, jobs::Future<b3HullData*>, PropHullKeyHash> pendingHulls;
-    ankerl::unordered_dense::map<const qmodel_t*, za::Vector<b3HullData*>> moverHulls;
-    // A runtime brush's model made again in place (vr_brushes.cpp): the revision its hulls were made from, and the hulls
-    // let go of (a body made with them may still be about until its slot is made again: freed once no mover body of
-    // that model and revision is left, freeRetiredHulls, or with the world).
+    ankerl::unordered_dense::map<const qmodel_t*, za::Vector<b3HullData*>>                moverHulls;
+    // A runtime brush's model made again in place (vr_brushes.cpp): the revision its hulls were made from, and the
+    // hulls let go of (a body made with them may still be about until its slot is made again: freed once no mover body
+    // of that model and revision is left, freeRetiredHulls, or with the world).
     ankerl::unordered_dense::map<const qmodel_t*, za::U32> moverHullRevs;
     struct RetiredHull
     {
         const qmodel_t* model;
-        za::U32 rev;
-        b3HullData* hull;
+        za::U32         rev;
+        b3HullData*     hull;
     };
     za::Vector<RetiredHull> retiredHulls;
     // The guns' convex pieces (gunPieces; empty: one hull), by model and frame (a held gun's: frame -2, -3 mirrored).
@@ -788,33 +795,33 @@ struct World
     // death animation over, for a corpse the QC doesn't say lies still); -1: not a dead monster.
     struct CorpseWatch
     {
-        float frame{-1.f};
-        float model{0.f};
-        double since{-1.0};
+        float     frame{-1.f};
+        float     model{0.f};
+        double    since{-1.0};
         glm::vec3 origin{0.f}, last{0.f}; // where it is, and where it was the server frame before (createRagdoll)
-        double changed{-1.0};              // when its frame last changed from one seen (not as it was first seen: a load)
-        bool dying{false}; // seen dead but still solid (its frame and origin kept): the frame it stops being solid in
-                           // is known to be new or not (the fiend's death6: SOLID_NOT and the frame together)
+        double    changed{-1.0}; // when its frame last changed from one seen (not as it was first seen: a load)
+        bool dying{false};   // seen dead but still solid (its frame and origin kept): the frame it stops being solid in
+                             // is known to be new or not (the fiend's death6: SOLID_NOT and the frame together)
         bool settled{false}; // put at its death's last frame, once (settleCorpses: left still mid-death)
     };
     za::Vector<CorpseWatch> corpseWatch;
-    bool corpseFrameSaid{false}; // settleCorpses said its first in this world (the rest: developer)
+    bool                    corpseFrameSaid{false}; // settleCorpses said its first in this world (the rest: developer)
     // By edict: a monster's (live or dying) last three places its origin changed to, and when (watchCorpses; its own
     // motion: ownMotion), and its velocity the frame before (what the frame's knock added to it); n how many are known.
     struct MonsterMotion
     {
         za::Array<glm::vec3, 3> at{};
-        za::Array<double, 3> when{};
-        int n{0};
-        glm::vec3 vel{0.f};
+        za::Array<double, 3>    when{};
+        int                     n{0};
+        glm::vec3               vel{0.f};
         // Its own motion the last frame it was alive (units/s), and when (an active death's stumble: deathMotion).
         glm::vec3 alive{0.f};
-        double aliveAt{-1.0};
+        double    aliveAt{-1.0};
     };
     za::Vector<MonsterMotion> motion;
     // watchCorpses' edicts: the monsters it left a watch or a motion on (ascending; every other's is cleared), and the
     // ones it visits (those and the monsters now: the edict index's; edictindex::flaggedOrKept).
-    za::Vector<int> corpseNums, corpseScan;
+    za::Vector<int>           corpseNums, corpseScan;
     za::Vector<RagdollBodies> ragdolls; // (Slot::ragdoll)
     // A full ragdoll pool (vr_ragdoll_max): the corpses waiting for QC to make room (VR_Knockdown_MakeRoom), run after
     // syncEntities' edict loop rather than inside it; and the ones it refused, left as corpses until they are gone.
@@ -822,55 +829,55 @@ struct World
     // The corpses waiting for their ragdoll (vr_ragdoll_per_frame: the most made a frame), oldest death first.
     za::Vector<int> ragdollQueue;
     int newPropsHeld = 0; // (questspikes2) new prop bodies put off to a later frame by vr_box3d_new_props_ms (vr_box3d_info)
-    int gibsAwake = 0;    // (questspikes3) gore and debris props awake at the last capAwakeGibs (vr_box3d_gibs_awake_max on)
+    int gibsAwake = 0; // (questspikes3) gore and debris props awake at the last capAwakeGibs (vr_box3d_gibs_awake_max on)
     int gibsAwakeMost = 0; // ... the most since vr_physics_steptime printed
-    int gibsSettled = 0;  // ... settled by it (calls: a gib over the cap is settled again each frame until asleep)
+    int gibsSettled   = 0; // ... settled by it (calls: a gib over the cap is settled again each frame until asleep)
     // (ropes9) The climbing poles' bodies (syncPoles): a kinematic capsule each, the props' and corpses' only (as the
     // world's), from its top `a` to its bottom; made again when it changes length or turns, else moved to it.
     struct PoleBody
     {
-        int ent{0};
-        b3BodyId body{};
+        int       ent{0};
+        b3BodyId  body{};
         b3ShapeId shape{};
         glm::vec3 a{0.f}, b{0.f};
-        float radius{0.f};
-        bool seen{false};
-        double stillSince{0.0}; // a kinematic one's: when it last moved
+        float     radius{0.f};
+        bool      seen{false};
+        double    stillSince{0.0}; // a kinematic one's: when it last moved
     };
     za::Vector<PoleBody> poles;
-    bool syncingEntities{false};
-    za::Vector<Recovery> recoveries;    // knocked-down monsters getting up (Knockdowns)
+    bool                 syncingEntities{false};
+    za::Vector<Recovery> recoveries; // knocked-down monsters getting up (Knockdowns)
     // Hands holding a ragdoll's limb (vr_ragdoll_grab; "Ragdolls"): a kinematic body at the hand and a motor joint to
     // the limb.
     // A hold pushed as well as dragged (vr_flat_grab_push; flat-screen Grab / Pull: a big prop's drag, PropBlade, and a
     // ragdoll's limb held, RagdollGrab): the held point's target kept as far ahead of the player's body as it took hold
-    // (`arm`: units along his yaw's forward and left), not eased to the hand; `need` the force this hand's hold would need
-    // (N, its share of the mass), `strain` the s it stayed above vr_flat_grab_push_force (times how far), `angle` the held
-    // point round from the target (degrees, level, from the eyes), with their highest (`needMost`, `angleMost`).
-    // vr_box3d_ragparts.cpp keepTarget / keepStrain / keepLetGo.
+    // (`arm`: units along his yaw's forward and left), not eased to the hand; `need` the force this hand's hold would
+    // need (N, its share of the mass), `strain` the s it stayed above vr_flat_grab_push_force (times how far), `angle`
+    // the held point round from the target (degrees, level, from the eyes), with their highest (`needMost`,
+    // `angleMost`). vr_box3d_ragparts.cpp keepTarget / keepStrain / keepLetGo.
     struct PushKeep
     {
-        bool keep{false};
+        bool      keep{false};
         glm::vec2 arm{0.f};
-        float need{0.f};
-        float strain{0.f};
-        float angle{0.f};
-        float needMost{0.f};
-        float angleMost{0.f};
+        float     need{0.f};
+        float     strain{0.f};
+        float     angle{0.f};
+        float     needMost{0.f};
+        float     angleMost{0.f};
         glm::vec2 lag{0.f};  // m: the point behind its target this step, level
         glm::vec2 slip{0.f}; // m/s: and its slip from it
-        float pace{0.f};     // u/s: the player's level pace towards the held point this step (pushing it; 0 backing away)
-        float heft{0.f};     // kg: this hand's share of the mass, times pace over a walk's (vr_flat_grab_push_mass)
+        float pace{0.f}; // u/s: the player's level pace towards the held point this step (pushing it; 0 backing away)
+        float heft{0.f}; // kg: this hand's share of the mass, times pace over a walk's (vr_flat_grab_push_mass)
     };
     struct RagdollGrab
     {
-        int player{0};
-        int hand{0}; // QC's: 0 the off hand, 1 the main
-        int num{0};  // the ragdoll's entity
-        int part{0};
-        b3BodyId anchor{b3_nullBodyId};
+        int       player{0};
+        int       hand{0}; // QC's: 0 the off hand, 1 the main
+        int       num{0};  // the ragdoll's entity
+        int       part{0};
+        b3BodyId  anchor{b3_nullBodyId};
         b3JointId joint{b3_nullJointId};
-        double farSince{-1.0}; // since when the limb is far from the hand (stuck behind something: let go of)
+        double    farSince{-1.0}; // since when the limb is far from the hand (stuck behind something: let go of)
         // A soft hold's (ragdollHoldSoft: a judo throw's or a lift's enemy held on): its spring's most force (N; < 0:
         // vr_ragdoll_grab_force's), its rate (Hz; 0: grabHertz) and how far the limb may lag before it is let go of
         // (units; 0: grabStuck).
@@ -878,12 +885,13 @@ struct World
         float hertz{0.f};
         float stuck{0.f};
         // Taken by its worn backpack (vr_box3d_wornpack.cpp): the hold's point on the pack's part (its body's, metres).
-        bool onPack{false};
+        bool   onPack{false};
         b3Vec3 packGrip{0.f, 0.f, 0.f};
         // A tug-of-war's hold (ragdollTug: a hand on an armed monster's weapon, holding its hand's limb at the weapon's
         // lever): the QC's hand holds nothing, so that never lets it go; the QC ends it.
-        bool tug{false};
-        float tugReach{0.f}; // ... the hand's reach from its root body (along tugAway if set) as it took hold (m: ragdollTug what 3's stretch)
+        bool  tug{false};
+        float tugReach{
+            0.f}; // ... the hand's reach from its root body (along tugAway if set) as it took hold (m: ragdollTug what 3's stretch)
         glm::vec3 tugAway{0.f}; // ... the way that hand pulls (flat, unit; zero: out through the hand: tugAwayOf)
         // ... where the hand was as it took hold (world units) and its way out from its root body then (flat, unit; zero:
         // the hand over it): ragdollTug what 18's pull out (a downed one dragged along by it: no stretch, yet a pull).
@@ -897,55 +905,56 @@ struct World
         float tugStretch{1.f};
         // ... a hand on a blade stuck in the body, moving it by the limb it is in (ragdollTug what 12; QC vr_embedhold.qc):
         // never let go of for how far it is (the QC's `far`), not a hold on a limb to anything else (ragdollHold).
-        bool blade{false};
+        bool      blade{false};
         glm::vec3 bladeShift{0.f}; // a blade's: from the hand to what the spring pulls to (ragdollTug what 14)
         // ... and from the hand to the wound as it took hold (vr_embed_move_at_wound; world units), turned since by
-        // vr_embed_move_turn of the hand's turn from `bladeTurn`, its turn then: the spring holds the limb at the wound,
-        // not at a point out at the hilt, and the wound goes round the hand with the wrist as on a real blade.
+        // vr_embed_move_turn of the hand's turn from `bladeTurn`, its turn then: the spring holds the limb at the
+        // wound, not at a point out at the hilt, and the wound goes round the hand with the wrist as on a real blade.
         glm::vec3 bladeReach{0.f};
         glm::quat bladeTurn{1.f, 0.f, 0.f, 0.f};
         // ... taken by its handle (ragdollTug what 17; vr_embed_move_handle): the spring holds the limb at the handle's
-        // point (rigid on the limb, the blade's length out of it) on the hand, and turns it with the hand by the blade's
-        // lever (`bladeLever`, m: its most torque is its most force at it), so the handle stays in the real hand and the
-        // body goes round with the wrist. `bladeGap`: the handle from the hand as it took hold (units), eased away over
-        // vr_embed_move_match from `bladeGapAt`: gripped off the handle, the handle comes to the hand.
+        // point (rigid on the limb, the blade's length out of it) on the hand, and turns it with the hand by the
+        // blade's lever (`bladeLever`, m: its most torque is its most force at it), so the handle stays in the real
+        // hand and the body goes round with the wrist. `bladeGap`: the handle from the hand as it took hold (units),
+        // eased away over vr_embed_move_match from `bladeGapAt`: gripped off the handle, the handle comes to the hand.
         // The handle's point on the limb follows the handle as drawn (what 17 each frame, eased from `bladeHandleAt`):
         // the blade rides the model's triangle, which bends from the limb's body with the ragdoll's joints.
-        bool bladeHandle{false};
-        double bladeHandleAt{0.0};
-        float bladeLever{0.f};
+        bool      bladeHandle{false};
+        double    bladeHandleAt{0.0};
+        float     bladeLever{0.f};
         glm::vec3 bladeGap{0.f};
-        double bladeGapAt{0.0};
+        double    bladeGapAt{0.0};
         // The toolgun's physgun's hold (player 0, no hand: vr_box3d_ragparts.cpp, "The physgun's hold"): where its
         // anchor is driven to (units).
         glm::vec3 target{0.f};
-        // A flat-screen Grab / Pull's (grabRagdollReachImpl): pushed and dragged at the grab's arm length, let go of when
-        // too steep or too heavy for the pace, as a big prop's drag (PushKeep).
-        PushKeep push;
-        glm::vec2 bodyArm{0.f};  // ... its body's mass centre as it took hold, level from the player (as PushKeep::arm)
-        glm::vec3 bodyWas{0.f};  // ... and where that was kept last step (units)
+        // A flat-screen Grab / Pull's (grabRagdollReachImpl): pushed and dragged at the grab's arm length, let go of
+        // when too steep or too heavy for the pace, as a big prop's drag (PushKeep).
+        PushKeep  push;
+        glm::vec2 bodyArm{0.f}; // ... its body's mass centre as it took hold, level from the player (as PushKeep::arm)
+        glm::vec3 bodyWas{0.f}; // ... and where that was kept last step (units)
     };
     za::Vector<RagdollGrab> ragdollGrabs;
-    // A hand's blade held in a crate or a barrel by its handle (QC embedprophold; vr_box3d_ragparts.cpp, "A blade held in a
-    // prop"): a ragdoll's handle hold (RagdollGrab::bladeHandle) on a prop's body.
+    // A hand's blade held in a crate or a barrel by its handle (QC embedprophold; vr_box3d_ragparts.cpp, "A blade held
+    // in a prop"): a ragdoll's handle hold (RagdollGrab::bladeHandle) on a prop's body.
     struct PropBlade
     {
-        int player{0};
-        int hand{0};
-        int num{0}; // the prop
-        b3BodyId anchor{b3_nullBodyId}; // kinematic, where the hand has the handle
+        int       player{0};
+        int       hand{0};
+        int       num{0};                // the prop
+        b3BodyId  anchor{b3_nullBodyId}; // kinematic, where the hand has the handle
         b3JointId joint{b3_nullJointId}; // its motor joint to the prop, at the handle's point on it
-        float force{0.f};     // N at most, level and down
-        float lift{0.f};      // N at most, up
-        float lever{0.f};     // m: the handle from the wound (its most torque: its force at it)
-        glm::vec3 shift{0.f}; // from the hand to where it holds the handle (the QC's: the hand's way along the blade not slid yet)
-        glm::vec3 gap{0.f};   // the handle from there as it took hold: eased away (vr_embed_move_match)
-        double gapAt{0.0};
-        double called{0.0};   // the QC's last call (a hold it no longer makes ends)
-        // A big prop dragged by a point of its surface (flat-screen Grab / Pull, QC propdrag; no blade): the joint's spring
-        // is linear only (it hangs and swings from the hand, as a ragdoll's limb does), at `hertz`, its gap eased over
-        // `gapOver` s; it ends when that point stays more than `letGo` units off the hand.
-        bool drag{false};
+        float     force{0.f};            // N at most, level and down
+        float     lift{0.f};             // N at most, up
+        float     lever{0.f};            // m: the handle from the wound (its most torque: its force at it)
+        glm::vec3 shift{
+            0.f}; // from the hand to where it holds the handle (the QC's: the hand's way along the blade not slid yet)
+        glm::vec3 gap{0.f}; // the handle from there as it took hold: eased away (vr_embed_move_match)
+        double    gapAt{0.0};
+        double    called{0.0}; // the QC's last call (a hold it no longer makes ends)
+        // A big prop dragged by a point of its surface (flat-screen Grab / Pull, QC propdrag; no blade): the joint's
+        // spring is linear only (it hangs and swings from the hand, as a ragdoll's limb does), at `hertz`, its gap
+        // eased over `gapOver` s; it ends when that point stays more than `letGo` units off the hand.
+        bool  drag{false};
         float hertz{0.f};
         float gapOver{0.f};
         float letGo{0.f};
@@ -964,18 +973,24 @@ struct World
     struct RecentBlast
     {
         glm::vec3 at{0.f};
-        float damage{0.f};
-        double time{-1e9};
+        float     damage{0.f};
+        double    time{-1e9};
     };
     za::Array<RecentBlast, 8> recentBlasts{};
-    int nextBlast{0};
+    int                       nextBlast{0};
     bool gunsPrepared{false};   // the map's held guns' pieces made (prepareHeldGuns, at its first frame)
-    int gunsLoadout{-1};        // the first player's hands and holsters when they were (made again when they change)
+    int  gunsLoadout{-1};       // the first player's hands and holsters when they were (made again when they change)
     bool ragdollsWarmed{false}; // the map's ragdoll models rigged (syncEntities: at its first frame with vr_ragdoll on)
-    int steps{0};
+    int  steps{0};
 
-    [[nodiscard]] b3Vec3 toM(const glm::vec3& u) const { return b3Vec3{u.x / m2u, u.y / m2u, u.z / m2u}; }
-    [[nodiscard]] glm::vec3 toU(const b3Vec3& m) const { return glm::vec3{m.x, m.y, m.z} * m2u; }
+    [[nodiscard]] b3Vec3 toM(const glm::vec3& u) const
+    {
+        return b3Vec3{u.x / m2u, u.y / m2u, u.z / m2u};
+    }
+    [[nodiscard]] glm::vec3 toU(const b3Vec3& m) const
+    {
+        return glm::vec3{m.x, m.y, m.z} * m2u;
+    }
 };
 
 inline za::UniquePtr<World> world;
@@ -985,15 +1000,15 @@ inline za::UniquePtr<World> world;
 // again from them (syncToolJoints); a new server or the entity's removal forgets them (reset, toolForget). The main thread.
 struct ToolJointRecord
 {
-    int a{0}, b{0};
+    int                   a{0}, b{0};
     qvr::box3d::ToolJoint kind{qvr::box3d::ToolJoint::Weld};
-    b3Transform frameA{}, frameB{}; // in each body's frame (metres), as Box3D's joint definitions take them
-    float length{0.f};              // rope and spring: the rest length (metres)
-    b3JointId id{b3_nullJointId};   // the joint now (null: made at the next frame both bodies are there)
+    b3Transform           frameA{}, frameB{}; // in each body's frame (metres), as Box3D's joint definitions take them
+    float                 length{0.f};        // rope and spring: the rest length (metres)
+    b3JointId             id{b3_nullJointId}; // the joint now (null: made at the next frame both bodies are there)
 };
 struct ToolRecords
 {
-    za::Vector<int> pinned;
+    za::Vector<int>             pinned;
     za::Vector<ToolJointRecord> joints;
 };
 inline ToolRecords toolRecords;
@@ -1001,21 +1016,21 @@ inline ToolRecords toolRecords;
 
 constexpr za::SizeT stepSamplesMax = 1u << 16; // vr_physics_steptime's frames kept (15 minutes at 72 Hz)
 inline double serverPhysicsStart = 0.0; // SV_Physics's world's turn this frame (Sys_DoubleTime; noteServerPhysicsStart)
-inline bool frameTiming = false;        // vr_physics_frametime asked for once: its samples kept from then on
-inline bool stepTiming = false;         // vr_physics_steptime asked for once: its samples kept from then on (512 KB a world)
-inline double frameLastWall = 0.0;      // vr_physics_frametime: the wall clock when it last printed
-inline int frameLastHostFrame = 0;      // and at which host frame
-void* enqueueStepTask(b3TaskCallback* fn, void* context, void* user, b3TaskType /*type*/);
-void finishStepTask(void* task, void* /*user*/);
+inline bool   frameTiming        = false; // vr_physics_frametime asked for once: its samples kept from then on
+inline bool   stepTiming = false; // vr_physics_steptime asked for once: its samples kept from then on (512 KB a world)
+inline double frameLastWall      = 0.0; // vr_physics_frametime: the wall clock when it last printed
+inline int    frameLastHostFrame = 0;   // and at which host frame
+void*         enqueueStepTask(b3TaskCallback* fn, void* context, void* user, b3TaskType /*type*/);
+void          finishStepTask(void* task, void* /*user*/);
 
 // Box3D's wide kernels (the contact solver, hull-hull manifolds; external/box3d/README.md): SSE2's 4 lanes (AVX2's 8
 // measured no faster in the game). Set on a world before each step, with the mesh ghost handling (vr_box3d_mesh_ghosts).
-void applySimdWidth(b3WorldId id);
+void                    applySimdWidth(b3WorldId id);
 [[nodiscard]] glm::quat turnOf(const float* angles, bool brush);
-[[nodiscard]] void* userOf(int num);
-[[nodiscard]] int numOf(b3ShapeId shape);
-[[nodiscard]] Slot& slotOf(int num);
-void markSlotActive(int num); // slot `num` given a body (its kind set: createBody, createRagdoll)
+[[nodiscard]] void*     userOf(int num);
+[[nodiscard]] int       numOf(b3ShapeId shape);
+[[nodiscard]] Slot&     slotOf(int num);
+void                    markSlotActive(int num); // slot `num` given a body (its kind set: createBody, createRagdoll)
 // The next slot after `from` that the slot loops visit (World::slotsActive), in edict order; 0 none.
 [[nodiscard]] int nextActiveSlot(int from);
 
@@ -1026,7 +1041,7 @@ void dropGrabsOf(int num); // (below: "Ragdolls")
 // wound from long before does not bleed again from every limb as a later shove flings it (his note 2026-11-21).
 constexpr double bledGrace = 1.0; // s: blood drawn this long before its ragdoll was made still bleeds (shot and shoved)
 [[nodiscard]] bool limbsBleed(edict_t* ent, double since);
-void destroyBody(Slot& s);
+void               destroyBody(Slot& s);
 
 // The world model's faces as a triangle mesh (metres), sky and liquids left out, wound counter-clockwise seen from
 // the open side (a face's plane, flipped for SURF_PLANEBACK). Vertices shared by the BSP's faces stay shared, so
@@ -1039,7 +1054,7 @@ void destroyBody(Slot& s);
 // piece of its outline is a triangle's edge, shared with the neighbour's.
 struct MeshStats
 {
-    int faces{0}, triangles{0}, junctions{0}, junctionFaces{0}, middleFans{0};
+    int    faces{0}, triangles{0}, junctions{0}, junctionFaces{0}, middleFans{0};
     double ms{0.0};
 };
 [[nodiscard]] b3MeshData* worldMesh(const qmodel_t* map, float m2u, MeshStats& stats);
@@ -1053,14 +1068,14 @@ struct MeshStats
 // of the same name and counts is a new mesh.
 struct MeshCache
 {
-    char name[MAX_QPATH]{};
-    int vertexes{0}, surfaces{0};
-    float m2u{0.f};
-    b3MeshData* mesh{nullptr};
-    MeshStats stats;
-    za::U64 inputsKey{0};          // MeshInputs' hash
-    za::Vector<za::U32> inputs;    // MeshInputs' words
-    za::U32 serial{0};             // (MeshInputs' check: this entry's inputs found the same as the map's)
+    char                name[MAX_QPATH]{};
+    int                 vertexes{0}, surfaces{0};
+    float               m2u{0.f};
+    b3MeshData*         mesh{nullptr};
+    MeshStats           stats;
+    za::U64             inputsKey{0}; // MeshInputs' hash
+    za::Vector<za::U32> inputs;       // MeshInputs' words
+    za::U32             serial{0};    // (MeshInputs' check: this entry's inputs found the same as the map's)
 };
 inline za::Vector<MeshCache> meshCache; // the latest used last
 
@@ -1071,28 +1086,28 @@ inline za::Vector<MeshCache> meshCache; // the latest used last
 // words.
 struct MeshInputs
 {
-    const qmodel_t* map{nullptr};
-    za::U64 key{0};
+    const qmodel_t*     map{nullptr};
+    za::U64             key{0};
     za::Vector<za::U32> words;
     za::Vector<za::U32> same;
 };
 inline MeshInputs meshInputs;
 const MeshInputs& inputsOf(const qmodel_t* map);
 
-void settleMesh();
+void                     settleMesh();
 [[nodiscard]] MeshCache* findMesh(const qmodel_t* map, float m2u);
-[[nodiscard]] bool meshCurrent(const qmodel_t* map, float m2u, const b3MeshData* mesh);
+[[nodiscard]] bool       meshCurrent(const qmodel_t* map, float m2u, const b3MeshData* mesh);
 
 // The map's mesh made on the game's thread pool while the map spawns (beforeLoad), for the cache: put there at the
 // first look at the cache after (findMesh), or when the map's memory is about to go (finishLoads).
 struct PendingMesh
 {
     jobs::Future<b3MeshData*> job;
-    MeshCache key; // its map, scale and settings (its mesh: the job's)
-    const qmodel_t* map{nullptr};
+    MeshCache                 key; // its map, scale and settings (its mesh: the job's)
+    const qmodel_t*           map{nullptr};
 };
-inline PendingMesh pendingMesh;
-void settleMesh();
+inline PendingMesh        pendingMesh;
+void                      settleMesh();
 [[nodiscard]] b3MeshData* cachedWorldMesh(const qmodel_t* map, float m2u);
 
 // A convex region as the intersection of half-spaces dot(n, p) <= d: its corners (triples of planes meeting inside
@@ -1100,11 +1115,11 @@ void settleMesh();
 struct HalfSpace
 {
     glm::dvec3 n;
-    double d;
+    double     d;
 };
-[[nodiscard]] za::Vector<b3Vec3> corners(const za::Vector<HalfSpace>& planes, float m2u);
+[[nodiscard]] za::Vector<b3Vec3>             corners(const za::Vector<HalfSpace>& planes, float m2u);
 [[nodiscard]] const za::Vector<b3HullData*>& moverHulls(qmodel_t* model);
-[[nodiscard]] b3HullData* fittedHull(const za::Vector<b3Vec3>& points, int budget, float m2u);
+[[nodiscard]] b3HullData*                    fittedHull(const za::Vector<b3Vec3>& points, int budget, float m2u);
 
 struct GunPiecesDisk
 {
@@ -1115,8 +1130,11 @@ struct GunPiecesDisk
     za::Atomic<int> differed{0}; // of those, not the same
 };
 inline GunPiecesDisk gunPiecesDisk;
-[[nodiscard]] bool cutGun(const za::Vector<glm::vec3>& triangles, const convex::Settings& settings,
-    za::Vector<convex::Piece>& pieces, convex::Report& report, const char* name);
+[[nodiscard]] bool   cutGun(const za::Vector<glm::vec3>& triangles,
+                            const convex::Settings&      settings,
+                            za::Vector<convex::Piece>&   pieces,
+                            convex::Report&              report,
+                            const char*                  name);
 // prepareHeldGuns' cuts on the pool (vr_load_jobs 1) added to gunShapes: those done, and `model`'s or (`all`) every
 // one waited for (vr_box3d_ragdoll.cpp; each world step, a gun's pieces asked for, the world's end).
 void joinHeldGuns(const qmodel_t* model, bool all);
@@ -1129,11 +1147,11 @@ template <typename Corners>
 [[nodiscard]] const za::Vector<b3HullData*>& gunPieces(const PropHullKey& key, Corners&& corners)
 {
     const int most = za::min(static_cast<int>(vr_box3d_gun_pieces.value), maxGunPieces);
-    if(most != world->gunPiecesMost) // (the setting changed: made again, for the guns made from now on)
+    if (most != world->gunPiecesMost) // (the setting changed: made again, for the guns made from now on)
     {
-        for(auto& [made, hulls] : world->gunPieces)
+        for (auto& [made, hulls] : world->gunPieces)
         {
-            for(b3HullData* hull : hulls)
+            for (b3HullData* hull : hulls)
             {
                 b3DestroyHull(hull);
             }
@@ -1143,35 +1161,35 @@ template <typename Corners>
         world->gunPiecesMost = most;
     }
     auto it = world->gunPieces.find(key);
-    if(it != world->gunPieces.end())
+    if (it != world->gunPieces.end())
     {
         return it->second;
     }
     za::Vector<b3HullData*> hulls;
-    if(most < 2)
+    if (most < 2)
     {
         return world->gunPieces.emplace(key, ZA_MOVE(hulls)).first->second;
     }
     // Made once a session (gunShapes), its hulls once a world (in metres).
     joinHeldGuns(key.model, false); // (this gun still being cut on the pool: waited for, not cut again here)
     const GunShapeCache::Entry* made = nullptr;
-    for(const GunShapeCache::Entry& e : gunShapes.entries)
+    for (const GunShapeCache::Entry& e : gunShapes.entries)
     {
-        if(e.key == key && e.most == most)
+        if (e.key == key && e.most == most)
         {
             made = &e;
         }
     }
     za::Vector<glm::vec3>& triangles = scratch.propVerts;
-    if(!made && corners(triangles))
+    if (!made && corners(triangles))
     {
         convex::Settings settings;
         settings.maxPieces = most;
-        settings.verbose = vr_debug_box3d.value >= 2.f;
+        settings.verbose   = vr_debug_box3d.value >= 2.f;
         za::Vector<convex::Piece> pieces;
-        GunShapeCache::Entry entry{key, most, static_cast<int>(gunShapes.pieceEnds.size()), 0, {}};
-        const bool fromDisk = cutGun(triangles, settings, pieces, entry.report, key.model->name);
-        for(const convex::Piece& piece : pieces)
+        GunShapeCache::Entry      entry{key, most, static_cast<int>(gunShapes.pieceEnds.size()), 0, {}};
+        const bool                fromDisk = cutGun(triangles, settings, pieces, entry.report, key.model->name);
+        for (const convex::Piece& piece : pieces)
         {
             gunShapes.points.emplaceBackRange(piece.points.data(), piece.points.size());
             gunShapes.pieceEnds.pushBack(static_cast<int>(gunShapes.points.size()));
@@ -1179,25 +1197,32 @@ template <typename Corners>
         entry.pieces = static_cast<int>(pieces.size());
         gunShapes.entries.pushBack(entry);
         made = &gunShapes.entries.back();
-        if(vr_debug_box3d.value)
+        if (vr_debug_box3d.value)
         {
-            Con_Printf("box3d: %s: %d convex pieces in %.1f ms%s; the most a hull lies off the gun %.2f units (one hull: "
-                       "%.2f)\n",
-                key.model->name, entry.pieces, entry.report.ms, fromDisk ? " (read from the disk)" : "", entry.report.gap,
+            Con_Printf(
+                "box3d: %s: %d convex pieces in %.1f ms%s; the most a hull lies off the gun %.2f units (one hull: "
+                "%.2f)\n",
+                key.model->name,
+                entry.pieces,
+                entry.report.ms,
+                fromDisk ? " (read from the disk)" : "",
+                entry.report.gap,
                 entry.report.wholeGap);
         }
     }
-    if(made)
+    if (made)
     {
         za::Vector<b3Vec3> points;
-        for(int i = made->firstPiece; i < made->firstPiece + made->pieces; i++)
+        for (int i = made->firstPiece; i < made->firstPiece + made->pieces; i++)
         {
             points.clear();
-            for(int k = i > 0 ? gunShapes.pieceEnds[static_cast<za::SizeT>(i - 1)] : 0; k < gunShapes.pieceEnds[static_cast<za::SizeT>(i)]; k++)
+            for (int k = i > 0 ? gunShapes.pieceEnds[static_cast<za::SizeT>(i - 1)] : 0;
+                 k < gunShapes.pieceEnds[static_cast<za::SizeT>(i)];
+                 k++)
             {
                 points.pushBack(world->toM(gunShapes.points[static_cast<za::SizeT>(k)]));
             }
-            if(b3HullData* hull = convex::hull(points.data(), static_cast<int>(points.size()), static_cast<int>(points.size())))
+            if (b3HullData* hull = convex::hull(points.data(), static_cast<int>(points.size()), static_cast<int>(points.size())))
             {
                 hulls.pushBack(hull);
             }
@@ -1208,65 +1233,65 @@ template <typename Corners>
 }
 [[nodiscard]] const za::Vector<b3HullData*>& mirroredPieces(const PropHullKey& baseKey, const za::Vector<b3HullData*>& base);
 [[nodiscard]] const b3HullData* magazineHull(const qmodel_t* mag, int code, const za::Vector<glm::vec3>& vertices);
-[[nodiscard]] bool isGun(edict_t* ent);
+[[nodiscard]] bool              isGun(edict_t* ent);
 
 // The props' and actors' hulls made this session (vr_physics_hull_stats): how many, their time on the calling thread,
 // the slowest ones (VRTRACE_20261016: 13 frames of 6-7.5 ms building them in the sync).
 struct HullBuildStats
 {
-    int built{0};
-    int posted{0}, ahead{0};   // built on the pool ahead (prebuildPropHulls), and taken by propHull
-    int trimmed{0};            // let go of by trimPropHulls (the cache past its most)
+    int    built{0};
+    int    posted{0}, ahead{0}; // built on the pool ahead (prebuildPropHulls), and taken by propHull
+    int    trimmed{0};          // let go of by trimPropHulls (the cache past its most)
     double ms{0.0}, mostMs{0.0};
     struct Slow
     {
-        char model[48]{};
-        int frame{0};
+        char   model[48]{};
+        int    frame{0};
         double ms{0.0};
         double time{0.0}; // the server's
     };
     za::Array<Slow, 8> slowest{}; // by ms, the slowest first
 };
-inline HullBuildStats hullBuilds;
-[[nodiscard]] bool propHullPoints(edict_t* ent, za::Vector<b3Vec3>& points);
-[[nodiscard]] b3HullData* propHullOf(const za::Vector<b3Vec3>& points, int budget, float m2u);
-[[nodiscard]] b3HullData* propHull(edict_t* ent, qmodel_t* model, const glm::vec3& lo, const glm::vec3& hi);
-[[nodiscard]] b3HullData* actorHull(edict_t* ent, qmodel_t* model);
-[[nodiscard]] b3ShapeDef shapeDef(int num, za::U64 category, za::U64 mask);
-[[nodiscard]] bool isChunk(const qmodel_t* model);
-[[nodiscard]] bool chunkPair(b3ShapeId a, b3ShapeId b);
-void addChunkShape(edict_t* ent, int num, b3BodyId body);
-[[nodiscard]] const qmodel_t* seatedMagazine(edict_t* ent, const qmodel_t* model);
-[[nodiscard]] int fittedAttachment(edict_t* ent, const qmodel_t* model);
+inline HullBuildStats           hullBuilds;
+[[nodiscard]] bool              propHullPoints(edict_t* ent, za::Vector<b3Vec3>& points);
+[[nodiscard]] b3HullData*       propHullOf(const za::Vector<b3Vec3>& points, int budget, float m2u);
+[[nodiscard]] b3HullData*       propHull(edict_t* ent, qmodel_t* model, const glm::vec3& lo, const glm::vec3& hi);
+[[nodiscard]] b3HullData*       actorHull(edict_t* ent, qmodel_t* model);
+[[nodiscard]] b3ShapeDef        shapeDef(int num, za::U64 category, za::U64 mask);
+[[nodiscard]] bool              isChunk(const qmodel_t* model);
+[[nodiscard]] bool              chunkPair(b3ShapeId a, b3ShapeId b);
+void                            addChunkShape(edict_t* ent, int num, b3BodyId body);
+[[nodiscard]] const qmodel_t*   seatedMagazine(edict_t* ent, const qmodel_t* model);
+[[nodiscard]] int               fittedAttachment(edict_t* ent, const qmodel_t* model);
 [[nodiscard]] const b3HullData* attachmentHull(edict_t* ent, const qmodel_t* model);
-[[nodiscard]] bool isRigid(edict_t* ent);
+[[nodiscard]] bool              isRigid(edict_t* ent);
 
-[[nodiscard]] bool isCorpse(edict_t* ent, int num); // (below)
-[[nodiscard]] int corpseMode();
-[[nodiscard]] bool wantsRagdoll(edict_t* ent, int num); // (below: "Ragdolls")
-[[nodiscard]] Kind kindOf(edict_t* ent, int num, const za::Vector<za::U8>& carried);
+[[nodiscard]] bool                isCorpse(edict_t* ent, int num); // (below)
+[[nodiscard]] int                 corpseMode();
+[[nodiscard]] bool                wantsRagdoll(edict_t* ent, int num); // (below: "Ragdolls")
+[[nodiscard]] Kind                kindOf(edict_t* ent, int num, const za::Vector<za::U8>& carried);
 [[nodiscard]] za::Array<float, 9> scaleFields(edict_t* ent);
-constexpr float corpseTop = 24.f;    // units: a corpse's box no taller (VR_Corpse_Arm's lying box's most)
-constexpr float corpseStep = 16.f;   // units: a corpse a player or monster steps over is this high to them (Quake's step: 18)
-[[nodiscard]] int corpseMode();
+constexpr float corpseTop = 24.f; // units: a corpse's box no taller (VR_Corpse_Arm's lying box's most)
+constexpr float corpseStep = 16.f; // units: a corpse a player or monster steps over is this high to them (Quake's step: 18)
+[[nodiscard]] int  corpseMode();
 [[nodiscard]] bool deadMonster(edict_t* ent);
 [[nodiscard]] bool knockedDown(edict_t* ent);
 
-void watchCorpses();
-[[nodiscard]] glm::vec3 ownMotion(int num);
-[[nodiscard]] glm::vec3 deathMotion(int num);
-[[nodiscard]] bool isCorpse(edict_t* ent, int num);
-void corpseBox(edict_t* ent, glm::vec3& lo, glm::vec3& hi);
-[[nodiscard]] za::U64 corpseMask();
+void                                         watchCorpses();
+[[nodiscard]] glm::vec3                      ownMotion(int num);
+[[nodiscard]] glm::vec3                      deathMotion(int num);
+[[nodiscard]] bool                           isCorpse(edict_t* ent, int num);
+void                                         corpseBox(edict_t* ent, glm::vec3& lo, glm::vec3& hi);
+[[nodiscard]] za::U64                        corpseMask();
 [[nodiscard]] const za::Vector<b3HullData*>& corpseHulls(edict_t* ent, qmodel_t* model);
-[[nodiscard]] bool corpsePushable(edict_t* ent);
+[[nodiscard]] bool                           corpsePushable(edict_t* ent);
 int shrunkCorners(b3ShapeId shape, const b3WorldTransform& xf, float sink, za::Array<b3Vec3, B3_MAX_SHAPE_CAST_POINTS>& points);
 void overlapShrunk(b3BodyId body, float sink, b3QueryFilter filter, b3OverlapResultFcn* fcn, void* context);
 void noteCorpseInside(int num, const Slot& s);
 void addCorpseShapes(edict_t* ent, int num, qmodel_t* model, Slot& s);
 
-// Its settings: the global ones (Gibs and Corpses > Ragdolls), each replaced for a monster class by its own when that is
-// not -1 (Ragdolls > Grunt: vr_ragdoll_army_*; > Knight: vr_ragdoll_knight_*). A row a class.
+// Its settings: the global ones (Gibs and Corpses > Ragdolls), each replaced for a monster class by its own when that
+// is not -1 (Ragdolls > Grunt: vr_ragdoll_army_*; > Knight: vr_ragdoll_knight_*). A row a class.
 enum class Tune : za::U8
 {
     Start,
@@ -1286,112 +1311,237 @@ struct RagdollClass
     const char* classname;
     // The head its QC throws (ThrowHead): its prop's Mass -1 weighs what this class's head cut off its ragdoll does
     // (headPropMass). The mummy's is the zombie's model, weighed as the zombie's.
-    const char* head;
+    const char*                                             head;
     za::Array<cvar_t*, static_cast<za::SizeT>(Tune::Count)> own;
 };
 
 // The global values the classes' own fall back to (their values: the settings' and the tuning constants' alike).
-inline const za::Array<const float*, static_cast<za::SizeT>(Tune::Count)> ragdollGlobals{&vr_ragdoll_start.value,
-    &vr_ragdoll_mass.value, &vr_ragdoll_friction.value, &vr_ragdoll_joint_friction.value,
-    &vr_ragdoll_joint_stiffness.value, &vr_ragdoll_limits.value, &vr_ragdoll_damping.value, &vr_ragdoll_blast.value,
-    &vr_ragdoll_inherit.value};
+inline const za::Array<const float*, static_cast<za::SizeT>(Tune::Count)>
+    ragdollGlobals{&vr_ragdoll_start.value,
+                   &vr_ragdoll_mass.value,
+                   &vr_ragdoll_friction.value,
+                   &vr_ragdoll_joint_friction.value,
+                   &vr_ragdoll_joint_stiffness.value,
+                   &vr_ragdoll_limits.value,
+                   &vr_ragdoll_damping.value,
+                   &vr_ragdoll_blast.value,
+                   &vr_ragdoll_inherit.value};
 
 inline const RagdollClass ragdollClasses[] = {
-    {"monster_army", "progs/h_guard.mdl",
-        {&vr_ragdoll_army_start, &vr_ragdoll_army_mass, &vr_ragdoll_army_friction, &vr_ragdoll_army_joint_friction,
-            &vr_ragdoll_army_joint_stiffness, &vr_ragdoll_army_limits, &vr_ragdoll_army_damping, &vr_ragdoll_army_blast,
-            &vr_ragdoll_army_inherit}},
-    {"monster_knight", "progs/h_knight.mdl",
-        {&vr_ragdoll_knight_start, &vr_ragdoll_knight_mass, &vr_ragdoll_knight_friction,
-            &vr_ragdoll_knight_joint_friction, &vr_ragdoll_knight_joint_stiffness, &vr_ragdoll_knight_limits,
-            &vr_ragdoll_knight_damping, &vr_ragdoll_knight_blast, &vr_ragdoll_knight_inherit}},
-    {"monster_ogre", "progs/h_ogre.mdl",
-        {&vr_ragdoll_ogre_start, &vr_ragdoll_ogre_mass, &vr_ragdoll_ogre_friction, &vr_ragdoll_ogre_joint_friction,
-            &vr_ragdoll_ogre_joint_stiffness, &vr_ragdoll_ogre_limits, &vr_ragdoll_ogre_damping, &vr_ragdoll_ogre_blast,
-            &vr_ragdoll_ogre_inherit}},
-    {"monster_ogre_marksman", "progs/h_ogre.mdl",
-        {&vr_ragdoll_ogre_start, &vr_ragdoll_ogre_mass, &vr_ragdoll_ogre_friction, &vr_ragdoll_ogre_joint_friction,
-            &vr_ragdoll_ogre_joint_stiffness, &vr_ragdoll_ogre_limits, &vr_ragdoll_ogre_damping, &vr_ragdoll_ogre_blast,
-            &vr_ragdoll_ogre_inherit}},
-    {"monster_enforcer", "progs/h_mega.mdl",
-        {&vr_ragdoll_enforcer_start, &vr_ragdoll_enforcer_mass, &vr_ragdoll_enforcer_friction,
-            &vr_ragdoll_enforcer_joint_friction, &vr_ragdoll_enforcer_joint_stiffness, &vr_ragdoll_enforcer_limits,
-            &vr_ragdoll_enforcer_damping, &vr_ragdoll_enforcer_blast, &vr_ragdoll_enforcer_inherit}},
-    {"monster_hell_knight", "progs/h_hellkn.mdl",
-        {&vr_ragdoll_hknight_start, &vr_ragdoll_hknight_mass, &vr_ragdoll_hknight_friction,
-            &vr_ragdoll_hknight_joint_friction, &vr_ragdoll_hknight_joint_stiffness, &vr_ragdoll_hknight_limits,
-            &vr_ragdoll_hknight_damping, &vr_ragdoll_hknight_blast, &vr_ragdoll_hknight_inherit}},
-    {"monster_dog", "progs/h_dog.mdl",
-        {&vr_ragdoll_dog_start, &vr_ragdoll_dog_mass, &vr_ragdoll_dog_friction, &vr_ragdoll_dog_joint_friction,
-            &vr_ragdoll_dog_joint_stiffness, &vr_ragdoll_dog_limits, &vr_ragdoll_dog_damping, &vr_ragdoll_dog_blast,
-            &vr_ragdoll_dog_inherit}},
-    {"monster_wizard", "progs/h_wizard.mdl",
-        {&vr_ragdoll_wizard_start, &vr_ragdoll_wizard_mass, &vr_ragdoll_wizard_friction,
-            &vr_ragdoll_wizard_joint_friction, &vr_ragdoll_wizard_joint_stiffness, &vr_ragdoll_wizard_limits,
-            &vr_ragdoll_wizard_damping, &vr_ragdoll_wizard_blast, &vr_ragdoll_wizard_inherit}},
-    {"monster_zombie", "progs/h_zombie.mdl",
-        {&vr_ragdoll_zombie_start, &vr_ragdoll_zombie_mass, &vr_ragdoll_zombie_friction,
-            &vr_ragdoll_zombie_joint_friction, &vr_ragdoll_zombie_joint_stiffness, &vr_ragdoll_zombie_limits,
-            &vr_ragdoll_zombie_damping, &vr_ragdoll_zombie_blast, &vr_ragdoll_zombie_inherit}},
-    {"monster_demon1", "progs/h_demon.mdl",
-        {&vr_ragdoll_demon_start, &vr_ragdoll_demon_mass, &vr_ragdoll_demon_friction, &vr_ragdoll_demon_joint_friction,
-            &vr_ragdoll_demon_joint_stiffness, &vr_ragdoll_demon_limits, &vr_ragdoll_demon_damping,
-            &vr_ragdoll_demon_blast, &vr_ragdoll_demon_inherit}},
-    {"monster_shambler", "progs/h_shams.mdl",
-        {&vr_ragdoll_shambler_start, &vr_ragdoll_shambler_mass, &vr_ragdoll_shambler_friction,
-            &vr_ragdoll_shambler_joint_friction, &vr_ragdoll_shambler_joint_stiffness, &vr_ragdoll_shambler_limits,
-            &vr_ragdoll_shambler_damping, &vr_ragdoll_shambler_blast, &vr_ragdoll_shambler_inherit}},
-    {"monster_gremlin", "progs/h_grem.mdl",
-        {&vr_ragdoll_gremlin_start, &vr_ragdoll_gremlin_mass, &vr_ragdoll_gremlin_friction,
-            &vr_ragdoll_gremlin_joint_friction, &vr_ragdoll_gremlin_joint_stiffness, &vr_ragdoll_gremlin_limits,
-            &vr_ragdoll_gremlin_damping, &vr_ragdoll_gremlin_blast, &vr_ragdoll_gremlin_inherit}},
+    {"monster_army",
+     "progs/h_guard.mdl",
+     {&vr_ragdoll_army_start,
+      &vr_ragdoll_army_mass,
+      &vr_ragdoll_army_friction,
+      &vr_ragdoll_army_joint_friction,
+      &vr_ragdoll_army_joint_stiffness,
+      &vr_ragdoll_army_limits,
+      &vr_ragdoll_army_damping,
+      &vr_ragdoll_army_blast,
+      &vr_ragdoll_army_inherit}},
+    {"monster_knight",
+     "progs/h_knight.mdl",
+     {&vr_ragdoll_knight_start,
+      &vr_ragdoll_knight_mass,
+      &vr_ragdoll_knight_friction,
+      &vr_ragdoll_knight_joint_friction,
+      &vr_ragdoll_knight_joint_stiffness,
+      &vr_ragdoll_knight_limits,
+      &vr_ragdoll_knight_damping,
+      &vr_ragdoll_knight_blast,
+      &vr_ragdoll_knight_inherit}},
+    {"monster_ogre",
+     "progs/h_ogre.mdl",
+     {&vr_ragdoll_ogre_start,
+      &vr_ragdoll_ogre_mass,
+      &vr_ragdoll_ogre_friction,
+      &vr_ragdoll_ogre_joint_friction,
+      &vr_ragdoll_ogre_joint_stiffness,
+      &vr_ragdoll_ogre_limits,
+      &vr_ragdoll_ogre_damping,
+      &vr_ragdoll_ogre_blast,
+      &vr_ragdoll_ogre_inherit}},
+    {"monster_ogre_marksman",
+     "progs/h_ogre.mdl",
+     {&vr_ragdoll_ogre_start,
+      &vr_ragdoll_ogre_mass,
+      &vr_ragdoll_ogre_friction,
+      &vr_ragdoll_ogre_joint_friction,
+      &vr_ragdoll_ogre_joint_stiffness,
+      &vr_ragdoll_ogre_limits,
+      &vr_ragdoll_ogre_damping,
+      &vr_ragdoll_ogre_blast,
+      &vr_ragdoll_ogre_inherit}},
+    {"monster_enforcer",
+     "progs/h_mega.mdl",
+     {&vr_ragdoll_enforcer_start,
+      &vr_ragdoll_enforcer_mass,
+      &vr_ragdoll_enforcer_friction,
+      &vr_ragdoll_enforcer_joint_friction,
+      &vr_ragdoll_enforcer_joint_stiffness,
+      &vr_ragdoll_enforcer_limits,
+      &vr_ragdoll_enforcer_damping,
+      &vr_ragdoll_enforcer_blast,
+      &vr_ragdoll_enforcer_inherit}},
+    {"monster_hell_knight",
+     "progs/h_hellkn.mdl",
+     {&vr_ragdoll_hknight_start,
+      &vr_ragdoll_hknight_mass,
+      &vr_ragdoll_hknight_friction,
+      &vr_ragdoll_hknight_joint_friction,
+      &vr_ragdoll_hknight_joint_stiffness,
+      &vr_ragdoll_hknight_limits,
+      &vr_ragdoll_hknight_damping,
+      &vr_ragdoll_hknight_blast,
+      &vr_ragdoll_hknight_inherit}},
+    {"monster_dog",
+     "progs/h_dog.mdl",
+     {&vr_ragdoll_dog_start,
+      &vr_ragdoll_dog_mass,
+      &vr_ragdoll_dog_friction,
+      &vr_ragdoll_dog_joint_friction,
+      &vr_ragdoll_dog_joint_stiffness,
+      &vr_ragdoll_dog_limits,
+      &vr_ragdoll_dog_damping,
+      &vr_ragdoll_dog_blast,
+      &vr_ragdoll_dog_inherit}},
+    {"monster_wizard",
+     "progs/h_wizard.mdl",
+     {&vr_ragdoll_wizard_start,
+      &vr_ragdoll_wizard_mass,
+      &vr_ragdoll_wizard_friction,
+      &vr_ragdoll_wizard_joint_friction,
+      &vr_ragdoll_wizard_joint_stiffness,
+      &vr_ragdoll_wizard_limits,
+      &vr_ragdoll_wizard_damping,
+      &vr_ragdoll_wizard_blast,
+      &vr_ragdoll_wizard_inherit}},
+    {"monster_zombie",
+     "progs/h_zombie.mdl",
+     {&vr_ragdoll_zombie_start,
+      &vr_ragdoll_zombie_mass,
+      &vr_ragdoll_zombie_friction,
+      &vr_ragdoll_zombie_joint_friction,
+      &vr_ragdoll_zombie_joint_stiffness,
+      &vr_ragdoll_zombie_limits,
+      &vr_ragdoll_zombie_damping,
+      &vr_ragdoll_zombie_blast,
+      &vr_ragdoll_zombie_inherit}},
+    {"monster_demon1",
+     "progs/h_demon.mdl",
+     {&vr_ragdoll_demon_start,
+      &vr_ragdoll_demon_mass,
+      &vr_ragdoll_demon_friction,
+      &vr_ragdoll_demon_joint_friction,
+      &vr_ragdoll_demon_joint_stiffness,
+      &vr_ragdoll_demon_limits,
+      &vr_ragdoll_demon_damping,
+      &vr_ragdoll_demon_blast,
+      &vr_ragdoll_demon_inherit}},
+    {"monster_shambler",
+     "progs/h_shams.mdl",
+     {&vr_ragdoll_shambler_start,
+      &vr_ragdoll_shambler_mass,
+      &vr_ragdoll_shambler_friction,
+      &vr_ragdoll_shambler_joint_friction,
+      &vr_ragdoll_shambler_joint_stiffness,
+      &vr_ragdoll_shambler_limits,
+      &vr_ragdoll_shambler_damping,
+      &vr_ragdoll_shambler_blast,
+      &vr_ragdoll_shambler_inherit}},
+    {"monster_gremlin",
+     "progs/h_grem.mdl",
+     {&vr_ragdoll_gremlin_start,
+      &vr_ragdoll_gremlin_mass,
+      &vr_ragdoll_gremlin_friction,
+      &vr_ragdoll_gremlin_joint_friction,
+      &vr_ragdoll_gremlin_joint_stiffness,
+      &vr_ragdoll_gremlin_limits,
+      &vr_ragdoll_gremlin_damping,
+      &vr_ragdoll_gremlin_blast,
+      &vr_ragdoll_gremlin_inherit}},
     // Dawn of the Machine's ranged knight (QC vr_mg3_rknight.qc): a death knight's build, the death knight's settings.
-    {"monster_ranged_knight", "progs/h_hellkn.mdl",
-        {&vr_ragdoll_hknight_start, &vr_ragdoll_hknight_mass, &vr_ragdoll_hknight_friction,
-            &vr_ragdoll_hknight_joint_friction, &vr_ragdoll_hknight_joint_stiffness, &vr_ragdoll_hknight_limits,
-            &vr_ragdoll_hknight_damping, &vr_ragdoll_hknight_blast, &vr_ragdoll_hknight_inherit}},
-    {"monster_mummy", nullptr,
-        {&vr_ragdoll_mummy_start, &vr_ragdoll_mummy_mass, &vr_ragdoll_mummy_friction, &vr_ragdoll_mummy_joint_friction,
-            &vr_ragdoll_mummy_joint_stiffness, &vr_ragdoll_mummy_limits, &vr_ragdoll_mummy_damping,
-            &vr_ragdoll_mummy_blast, &vr_ragdoll_mummy_inherit}},
-    {"monster_shalrath", "progs/h_shal.mdl",
-        {&vr_ragdoll_vore_start, &vr_ragdoll_vore_mass, &vr_ragdoll_vore_friction, &vr_ragdoll_vore_joint_friction,
-            &vr_ragdoll_vore_joint_stiffness, &vr_ragdoll_vore_limits, &vr_ragdoll_vore_damping, &vr_ragdoll_vore_blast,
-            &vr_ragdoll_vore_inherit}},
+    {"monster_ranged_knight",
+     "progs/h_hellkn.mdl",
+     {&vr_ragdoll_hknight_start,
+      &vr_ragdoll_hknight_mass,
+      &vr_ragdoll_hknight_friction,
+      &vr_ragdoll_hknight_joint_friction,
+      &vr_ragdoll_hknight_joint_stiffness,
+      &vr_ragdoll_hknight_limits,
+      &vr_ragdoll_hknight_damping,
+      &vr_ragdoll_hknight_blast,
+      &vr_ragdoll_hknight_inherit}},
+    {"monster_mummy",
+     nullptr,
+     {&vr_ragdoll_mummy_start,
+      &vr_ragdoll_mummy_mass,
+      &vr_ragdoll_mummy_friction,
+      &vr_ragdoll_mummy_joint_friction,
+      &vr_ragdoll_mummy_joint_stiffness,
+      &vr_ragdoll_mummy_limits,
+      &vr_ragdoll_mummy_damping,
+      &vr_ragdoll_mummy_blast,
+      &vr_ragdoll_mummy_inherit}},
+    {"monster_shalrath",
+     "progs/h_shal.mdl",
+     {&vr_ragdoll_vore_start,
+      &vr_ragdoll_vore_mass,
+      &vr_ragdoll_vore_friction,
+      &vr_ragdoll_vore_joint_friction,
+      &vr_ragdoll_vore_joint_stiffness,
+      &vr_ragdoll_vore_limits,
+      &vr_ragdoll_vore_damping,
+      &vr_ragdoll_vore_blast,
+      &vr_ragdoll_vore_inherit}},
     // Dawn of the Machine's super shambler: the shambler's settings (Ragdoll Settings > Shambler) and head gib.
-    {"monster_super_shambler", "progs/h_shams.mdl",
-        {&vr_ragdoll_shambler_start, &vr_ragdoll_shambler_mass, &vr_ragdoll_shambler_friction,
-            &vr_ragdoll_shambler_joint_friction, &vr_ragdoll_shambler_joint_stiffness, &vr_ragdoll_shambler_limits,
-            &vr_ragdoll_shambler_damping, &vr_ragdoll_shambler_blast, &vr_ragdoll_shambler_inherit}},
-    {"monster_scourge", "progs/h_scourg.mdl",
-        {&vr_ragdoll_centroid_start, &vr_ragdoll_centroid_mass, &vr_ragdoll_centroid_friction,
-            &vr_ragdoll_centroid_joint_friction, &vr_ragdoll_centroid_joint_stiffness, &vr_ragdoll_centroid_limits,
-            &vr_ragdoll_centroid_damping, &vr_ragdoll_centroid_blast, &vr_ragdoll_centroid_inherit}},
+    {"monster_super_shambler",
+     "progs/h_shams.mdl",
+     {&vr_ragdoll_shambler_start,
+      &vr_ragdoll_shambler_mass,
+      &vr_ragdoll_shambler_friction,
+      &vr_ragdoll_shambler_joint_friction,
+      &vr_ragdoll_shambler_joint_stiffness,
+      &vr_ragdoll_shambler_limits,
+      &vr_ragdoll_shambler_damping,
+      &vr_ragdoll_shambler_blast,
+      &vr_ragdoll_shambler_inherit}},
+    {"monster_scourge",
+     "progs/h_scourg.mdl",
+     {&vr_ragdoll_centroid_start,
+      &vr_ragdoll_centroid_mass,
+      &vr_ragdoll_centroid_friction,
+      &vr_ragdoll_centroid_joint_friction,
+      &vr_ragdoll_centroid_joint_stiffness,
+      &vr_ragdoll_centroid_limits,
+      &vr_ragdoll_centroid_damping,
+      &vr_ragdoll_centroid_blast,
+      &vr_ragdoll_centroid_inherit}},
 };
 [[nodiscard]] float tune(const edict_t* ent, Tune t);
 
 void blastRagdoll(RagdollBodies& r, const glm::vec3& at, float damage); // (below)
 
-// Active deaths (vr_ragdoll_active; vr_ragactive.hpp; archive/ROUND22.md, "Active ragdolls: core and deaths"): the classes whose
-// death animation their ragdoll plays (the most common, most humanoid ones: their rigs' arms and legs are two-bone
-// limbs), and whether they may crawl. The others go limp as before (Go Limp At).
+// Active deaths (vr_ragdoll_active; vr_ragactive.hpp; archive/ROUND22.md, "Active ragdolls: core and deaths"): the
+// classes whose death animation their ragdoll plays (the most common, most humanoid ones: their rigs' arms and legs are
+// two-bone limbs), and whether they may crawl. The others go limp as before (Go Limp At).
 struct ActiveClass
 {
     const char* classname;
-    bool crawls;
+    bool        crawls;
     // Its get-up blended from the floor, never risen with its body (the stone golem's: its body lagged its death
     // backwards by 30 units or lost it, 2026-10-23); its stagger and fall still active.
     bool blendsUp{false};
 };
 [[nodiscard]] const ActiveClass* activeClassOf(const edict_t* ent);
-[[nodiscard]] int ragdollCount();
-[[nodiscard]] bool wantsRagdoll(edict_t* ent, int num);
-[[nodiscard]] glm::quat zTo(const glm::vec3& d);
+[[nodiscard]] int                ragdollCount();
+[[nodiscard]] bool               wantsRagdoll(edict_t* ent, int num);
+[[nodiscard]] glm::quat          zTo(const glm::vec3& d);
 
 [[nodiscard]] RagdollBodies* ragdollOf(int num); // (below)
-[[nodiscard]] bool isRagdollSlot(int num);
-[[nodiscard]] bool ragdollsInside(int a, int b);
-void pruneRagdollsInside();
+[[nodiscard]] bool           isRagdollSlot(int num);
+[[nodiscard]] bool           ragdollsInside(int a, int b);
+void                         pruneRagdollsInside();
 
 bool cutHead(RagdollBodies& r, edict_t* ent, const glm::vec3& blade, bool launch); // (below)
 bool cutLimb(RagdollBodies& r, edict_t* ent, int bone, const glm::vec3& blade, bool launch);
@@ -1402,42 +1552,45 @@ bool cutLimb(RagdollBodies& r, edict_t* ent, int bone, const glm::vec3& blade, b
 struct QcCallGuard
 {
     globalvars_t saved;
-    QcCallGuard() { ZA_MEMCPY(&saved, pr_global_struct, sizeof saved); }
+    QcCallGuard()
+    {
+        ZA_MEMCPY(&saved, pr_global_struct, sizeof saved);
+    }
     ~QcCallGuard()
     {
         globalvars_t& g = *pr_global_struct;
         ZA_MEMCPY(g.pad, saved.pad, sizeof g.pad);
-        g.self = saved.self;
-        g.other = saved.other;
-        g.msg_entity = saved.msg_entity;
-        g.trace_allsolid = saved.trace_allsolid;
+        g.self             = saved.self;
+        g.other            = saved.other;
+        g.msg_entity       = saved.msg_entity;
+        g.trace_allsolid   = saved.trace_allsolid;
         g.trace_startsolid = saved.trace_startsolid;
-        g.trace_fraction = saved.trace_fraction;
+        g.trace_fraction   = saved.trace_fraction;
         VectorCopy(saved.trace_endpos, g.trace_endpos);
         VectorCopy(saved.trace_plane_normal, g.trace_plane_normal);
         g.trace_plane_dist = saved.trace_plane_dist;
-        g.trace_ent = saved.trace_ent;
-        g.trace_inopen = saved.trace_inopen;
-        g.trace_inwater = saved.trace_inwater;
+        g.trace_ent        = saved.trace_ent;
+        g.trace_inopen     = saved.trace_inopen;
+        g.trace_inwater    = saved.trace_inwater;
     }
 };
-[[nodiscard]] bool roomRefused(int num);
-[[nodiscard]] int heldLoadout();
-void prepareHeldGuns();
-bool makeRagdollRoom(edict_t* ent);
-[[nodiscard]] b3HullData* boneHull(const ragdoll::Bone& bone, float k, float& volume);
-[[nodiscard]] za::U32 neckBones(const RagdollBodies& r);
+[[nodiscard]] bool             roomRefused(int num);
+[[nodiscard]] int              heldLoadout();
+void                           prepareHeldGuns();
+bool                           makeRagdollRoom(edict_t* ent);
+[[nodiscard]] b3HullData*      boneHull(const ragdoll::Bone& bone, float k, float& volume);
+[[nodiscard]] za::U32          neckBones(const RagdollBodies& r);
 [[nodiscard]] ragactive::Parts activeParts(const RagdollBodies& r);
 
-// Active ragdolls' dismemberment (archive/ROUND22.md, "Active ragdolls: dismemberment"; vr_ragactive.cpp cutReaction): the joint
-// ragdollCutLimb is cutting, while its ragdoll is made (-1 none).
+// Active ragdolls' dismemberment (archive/ROUND22.md, "Active ragdolls: dismemberment"; vr_ragactive.cpp cutReaction):
+// the joint ragdollCutLimb is cutting, while its ragdoll is made (-1 none).
 inline int cutDeathJoint = -1;
-bool createRagdoll(edict_t* ent, int num, Slot& s, bool now = false);
-void driveShove(RagdollBodies& r, float dt);
-void traceWallGlue(edict_t* ent, const RagdollBodies& r, float dt); // (vr_debug_ragdoll_wall)
-void feedRagdoll(edict_t* ent, Slot& s);
-float activeFloorBelow(const glm::vec3& at, float depth);
-bool activeOnFloor(b3BodyId body);
+bool       createRagdoll(edict_t* ent, int num, Slot& s, bool now = false);
+void       driveShove(RagdollBodies& r, float dt);
+void       traceWallGlue(edict_t* ent, const RagdollBodies& r, float dt); // (vr_debug_ragdoll_wall)
+void       feedRagdoll(edict_t* ent, Slot& s);
+float      activeFloorBelow(const glm::vec3& at, float depth);
+bool       activeOnFloor(b3BodyId body);
 
 
 // The liquid a drive of entity `num` feels (activeLiquidAt; a test's swim on dry land, vr_ragdoll_act: that liquid
@@ -1445,93 +1598,107 @@ bool activeOnFloor(b3BodyId body);
 using LiquidFn = ragactive::Liquid (*)(const glm::vec3&);
 [[nodiscard]] LiquidFn liquidFor(int num);
 
-[[nodiscard]] bool standSpot(edict_t* ent, const glm::vec3& from, const glm::vec3& at, const glm::vec3& mins,
-    const glm::vec3& maxs, float range, glm::vec3& out, bool anywhere); // (below)
+[[nodiscard]] bool standSpot(
+    edict_t*         ent,
+    const glm::vec3& from,
+    const glm::vec3& at,
+    const glm::vec3& mins,
+    const glm::vec3& maxs,
+    float            range,
+    glm::vec3&       out,
+    bool             anywhere); // (below)
 void driveActive(Slot& s, float dt);
 // A living knockdown's struggle in a player's hands (vr_struggle; vr_box3d_struggle.cpp): `in` filled in (what holds it,
 // its class's profile; in.want false: none), its drive and its struggle begun when it should (driveActive, each frame).
-void livingStruggle(RagdollBodies& r, ragactive::StruggleInput& in);
-void struggleStatus_f(); // vr_struggle_status
+void                livingStruggle(RagdollBodies& r, ragactive::StruggleInput& in);
+void                struggleStatus_f(); // vr_struggle_status
 [[nodiscard]] float shockLeft(edict_t* ent);
-void shockRagdoll(edict_t* ent, Slot& s, float dt);
-void writeRagdoll(edict_t* ent, Slot& s);
-void updateRecoveries();
-[[nodiscard]] bool standSpot(edict_t* ent, const glm::vec3& from, const glm::vec3& at, const glm::vec3& mins,
-    const glm::vec3& maxs, float range, glm::vec3& out, bool anywhere = false);
-void blastRagdoll(RagdollBodies& r, const glm::vec3& at, float damage);
-[[nodiscard]] b3BodyId ragdollPartNear(int num, const glm::vec3& at);
-bool cutLimb(RagdollBodies& r, edict_t* ent, int bone, const glm::vec3& blade, bool launch);
-bool cutHead(RagdollBodies& r, edict_t* ent, const glm::vec3& blade, bool launch);
-void dropGrabsOf(int num);
+void                shockRagdoll(edict_t* ent, Slot& s, float dt);
+void                writeRagdoll(edict_t* ent, Slot& s);
+void                updateRecoveries();
+[[nodiscard]] bool  standSpot(
+    edict_t*         ent,
+    const glm::vec3& from,
+    const glm::vec3& at,
+    const glm::vec3& mins,
+    const glm::vec3& maxs,
+    float            range,
+    glm::vec3&       out,
+    bool             anywhere = false);
+void                         blastRagdoll(RagdollBodies& r, const glm::vec3& at, float damage);
+[[nodiscard]] b3BodyId       ragdollPartNear(int num, const glm::vec3& at);
+bool                         cutLimb(RagdollBodies& r, edict_t* ent, int bone, const glm::vec3& blade, bool launch);
+bool                         cutHead(RagdollBodies& r, edict_t* ent, const glm::vec3& blade, bool launch);
+void                         dropGrabsOf(int num);
 [[nodiscard]] RagdollBodies* ragdollOf(int num);
 // The worn backpack (vr_box3d_wornpack.cpp): made on its chest part as the ragdoll is (createRagdoll, after its parts);
 // how far `at` (units) is from it (-1: none on).
-void createRagdollPack(RagdollBodies& r, edict_t* ent, int num, const Slot& s);
+void                createRagdollPack(RagdollBodies& r, edict_t* ent, int num, const Slot& s);
 [[nodiscard]] float packDistance(const RagdollBodies& r, const glm::vec3& at);
 // The point of its pack's shape nearest `at` (units; false: none on): a hold taken on the pack (holdSoft's `pack`).
 [[nodiscard]] bool packNearest(const RagdollBodies& r, const glm::vec3& at, glm::vec3& out);
-[[nodiscard]] int nearestPart(const RagdollBodies& r, const glm::vec3& at, float& distance);
+[[nodiscard]] int  nearestPart(const RagdollBodies& r, const glm::vec3& at, float& distance);
 // The part of `r` a ray from `from` along `dir` (unit) meets first within `range` units and the point (metres); -1 none
 // (the physgun's beam; flat Grab / Pull's crosshair, vr_ragdoll_aim).
 [[nodiscard]] int rayPart(const RagdollBodies& r, const glm::vec3& from, const glm::vec3& dir, float range, b3Vec3& point);
 // The part that holds rig `rig`'s loose piece `loose` (a monster's weapon, welded there while it is down or
 // staggering), -1 none (vr_box3d_ragdoll.cpp).
 [[nodiscard]] int looseHolder(const ragdoll::Rig& rig, int loose);
-void syncRagdollGrabs(float dt);
-void syncPropBlades(float dt);
+void              syncRagdollGrabs(float dt);
+void              syncPropBlades(float dt);
 float holdPropDrag(int num, edict_t* player, int hand, const glm::vec3& target, float force, float lift, float hertz, float letGo);
 [[nodiscard]] bool propDragOf(int player, int hand, int& num, glm::vec3& at, glm::quat& turn, float& off);
 // Whether player `player` pushes prop or ragdoll `num` with his hands (vr_flat_grab_push): his body's capsule doesn't shove it (preSolve).
-[[nodiscard]] bool dragsProp(int player, int num);
+[[nodiscard]] bool  dragsProp(int player, int num);
 [[nodiscard]] float grabReach(int player, int hand);
-inline unsigned shapeGeneration = 1;
+inline unsigned     shapeGeneration = 1;
 
-void writeProp(edict_t* ent, Slot& s);
-[[nodiscard]] b3Quat rotationOf(edict_t* ent, const Slot& s);
-[[nodiscard]] bool graced(int player, int num);
-bool isSmallGib(edict_t* ent);
-float monsterDropAge(edict_t* ent);
-[[nodiscard]] bool smallGibSpared(int num);
-void traceGibContacts();
-[[nodiscard]] bool bornInside(int a, int b);
-void noteThrows();
-void syncHands(float dt);
+void                           writeProp(edict_t* ent, Slot& s);
+[[nodiscard]] b3Quat           rotationOf(edict_t* ent, const Slot& s);
+[[nodiscard]] bool             graced(int player, int num);
+bool                           isSmallGib(edict_t* ent);
+float                          monsterDropAge(edict_t* ent);
+[[nodiscard]] bool             smallGibSpared(int num);
+void                           traceGibContacts();
+[[nodiscard]] bool             bornInside(int a, int b);
+void                           noteThrows();
+void                           syncHands(float dt);
 [[nodiscard]] World::HandBody* reachOf(b3BodyId body, int player);
 // The players' hand bodies' (the fists' spheres, the reach bodies) touching contacts now (vr_physics_frametime's count).
 [[nodiscard]] int reachTouchCount();
 // The awake ragdolls' parts' contacts now, added into `out` by kind (ContactSplit; each pair once).
-void ragdollContactSplit(int (&out)[contactSplits]);
+void               ragdollContactSplit(int (&out)[contactSplits]);
 [[nodiscard]] bool reachSkips(const World::HandBody& hb, int player, int num);
 // Whether hand `hand` (QC's: 0 the off hand, 1 the main) of client `player` holds `num`'s ragdoll in a tug (ragdolltug).
-[[nodiscard]] bool tugHolds(int player, int hand, int num);
-[[nodiscard]] float pushKeep(Slot& s, float pusher, float m, float gain, float dt);
-[[nodiscard]] float reachMass(const World::HandBody& hb);
-void syncReach(float dt);
-void feedProp(edict_t* ent, Slot& s);
-void feedCorpse(edict_t* ent, Slot& s);
-void writeCorpse(edict_t* ent, Slot& s);
-void settleCorpses();
-void keepPendingHulls();
-void syncEntities(float dt);
+[[nodiscard]] bool     tugHolds(int player, int hand, int num);
+[[nodiscard]] float    pushKeep(Slot& s, float pusher, float m, float gain, float dt);
+[[nodiscard]] float    reachMass(const World::HandBody& hb);
+void                   syncReach(float dt);
+void                   feedProp(edict_t* ent, Slot& s);
+void                   feedCorpse(edict_t* ent, Slot& s);
+void                   writeCorpse(edict_t* ent, Slot& s);
+void                   settleCorpses();
+void                   keepPendingHulls();
+void                   syncEntities(float dt);
 [[nodiscard]] edict_t* supportOf(const Slot& s);
-void writeProp(edict_t* ent, Slot& s);
-[[nodiscard]] bool reachMeets(b3ShapeId reach, b3ShapeId other);
-[[nodiscard]] bool passesGun(int round, int gun);
-[[nodiscard]] int partsOverlapping(const RagdollBodies& r, int& pairs, int& deep);
-[[nodiscard]] int armsInsideChest(const RagdollBodies& r, int& samples);
-bool shouldCollide(b3ShapeId a, b3ShapeId b, void*);
-bool preSolve(b3ShapeId a, b3ShapeId b, b3Pos point, b3Vec3 normal, float separation, void*);
-void syncPortalCopies(float dt);
-void carryRagdolls();
-void carryCorpses();
-void feedPortalCopies();
-void finishPortalCopies();
-[[nodiscard]] float pusherMass(b3ShapeId shape);
-void notePushed(float dt);
-void limitPushes(float dt);
-void updateSettings();
-void destroyWorld();
-void buildWorld();
+void                   writeProp(edict_t* ent, Slot& s);
+[[nodiscard]] bool     reachMeets(b3ShapeId reach, b3ShapeId other);
+[[nodiscard]] bool     passesGun(int round, int gun);
+[[nodiscard]] int      partsOverlapping(const RagdollBodies& r, int& pairs, int& deep);
+[[nodiscard]] int      armsInsideChest(const RagdollBodies& r, int& samples);
+bool                   shouldCollide(b3ShapeId a, b3ShapeId b, void*);
+bool                   preSolve(b3ShapeId a, b3ShapeId b, b3Pos point, b3Vec3 normal, float separation, void*);
+void                   syncPortalCopies(float dt);
+void                   carryRagdolls();
+void                   carryCorpses();
+void                   feedPortalCopies();
+void                   finishPortalCopies();
+[[nodiscard]] float    pusherMass(b3ShapeId shape);
+void                   notePushed(float dt);
+void                   limitPushes(float dt);
+void                   updateSettings();
+void                   destroyWorld();
+void                   buildWorld();
 
 void addProfile(b3Profile& a, const b3Profile& b);
 
@@ -1542,24 +1709,24 @@ void playerOverProp(edict_t* p); // (below, with the players' shape against prop
 void watchInside();
 void printVersion(); // Box3D's version line: once, at the first reset/toss/physics frame (the configs read by then)
 void startup();      // at startup (box3d::init): Box3D's allocator, the vr_physics_* commands (vr_scenario validate)
-void noteBraces(float dt);                      // before each step: what the props near the hands rest against
+void noteBraces(float dt); // before each step: what the props near the hands rest against
 // preSolve: a hand's body `hand` meeting `prop` (`n` from it to the prop) pressing it into what holds it: noted, no push.
 [[nodiscard]] bool pressHit(b3ShapeId hand, b3ShapeId prop, const glm::vec3& n, float separation);
-void notePress(float dt);                       // after a frame's steps (vr_box3d_hands.cpp)
+void               notePress(float dt); // after a frame's steps (vr_box3d_hands.cpp)
 // `velocity` less what of it goes into what holds `body` (the level, a braced stack: vr_box3d_press_back; push).
 [[nodiscard]] glm::vec3 unbraced(b3BodyId body, const glm::vec3& velocity);
 [[nodiscard]] glm::vec3 heldPress(int num);     // the press of the hand carrying prop `num`
-void pressTest_f();    // vr_prop_press_test (vr_box3d_presstest.cpp)
-void pressTestFrame(); // (its next step, each server frame)
-void strikeTest_f();    // vr_prop_strike_test (vr_box3d_striketest.cpp)
-void strikeTestFrame(); // (its next step, each server frame)
-void portalSleepTest_f();    // vr_physics_portal_sleep_test (vr_box3d_portaltest.cpp)
-void portalSleepTestFrame(); // (its next phase, each server frame)
-void gunShapesTest_f();      // vr_physics_gun_shapes_test (vr_box3d_portaltest.cpp)
-void gunShapesTestFrame();   // (its next phase, each server frame)
-[[nodiscard]] bool wanted();
-[[nodiscard]] b3BodyId toolJointBody(int num);
-void syncToolJoints();
+void                    pressTest_f();          // vr_prop_press_test (vr_box3d_presstest.cpp)
+void                    pressTestFrame();       // (its next step, each server frame)
+void                    strikeTest_f();         // vr_prop_strike_test (vr_box3d_striketest.cpp)
+void                    strikeTestFrame();      // (its next step, each server frame)
+void                    portalSleepTest_f();    // vr_physics_portal_sleep_test (vr_box3d_portaltest.cpp)
+void                    portalSleepTestFrame(); // (its next phase, each server frame)
+void                    gunShapesTest_f();      // vr_physics_gun_shapes_test (vr_box3d_portaltest.cpp)
+void                    gunShapesTestFrame();   // (its next phase, each server frame)
+[[nodiscard]] bool      wanted();
+[[nodiscard]] b3BodyId  toolJointBody(int num);
+void                    syncToolJoints();
 void syncPropRopes(); // (vr_box3d.cpp: the fuelled guns' tanks held to their guns, the flails' heads to their handles)
 // AD support: the death sergeant's flail's heads (vr_box3d_flail.cpp): made and led before the step, their hits after
 // each step, dealt (QC VR_Flail_Hit) after the frame's.
@@ -1568,89 +1735,90 @@ void noteFlailHits(const b3ContactEvents& events);
 void callFlailHits();
 // Ragdolls crushed by brush entities (vr_box3d_crush.cpp; vr_ragdoll_crush): found after the frame's step, dealt (QC
 // VR_Crush_Ragdoll) after the frame's other callbacks.
-void noteCrushes(float dt);
-void callCrushes();
-void beforeStanding();
+void               noteCrushes(float dt);
+void               callCrushes();
+void               beforeStanding();
 [[nodiscard]] bool solidProp(int num);
-void nudgeWalkedRagdolls(float dt);
-void shoveBumped(float dt);
-void unstickProps();
-void pressStanding(float dt);
-void rideStanding();
+void               nudgeWalkedRagdolls(float dt);
+void               shoveBumped(float dt);
+void               unstickProps();
+void               pressStanding(float dt);
+void               rideStanding();
 
-// Players against solid props' shapes (vr_box3d_player_shape; archive/ROUND21.md, "Standing on props 3"). Quake met a solid
-// prop with the upright box round it (solidBox): a tilted box was taller and wider than drawn (landing on it, the player
-// stood in the air over its face; jumping onto it, he met its box's top corner), and walking into a box turned 45
-// degrees stopped him further from its face than from one lying with the grid. Now the player's own box meets the prop's
-// drawn box as it is turned, and as a round column (a 16-sided prism: his width across its flats, his box's height,
-// flat-bottomed as his box is), so he stops as far from a box's face turned any way as from a wall's (his box's
+// Players against solid props' shapes (vr_box3d_player_shape; archive/ROUND21.md, "Standing on props 3"). Quake met a
+// solid prop with the upright box round it (solidBox): a tilted box was taller and wider than drawn (landing on it, the
+// player stood in the air over its face; jumping onto it, he met its box's top corner), and walking into a box turned
+// 45 degrees stopped him further from its face than from one lying with the grid. Now the player's own box meets the
+// prop's drawn box as it is turned, and as a round column (a 16-sided prism: his width across its flats, his box's
+// height, flat-bottomed as his box is), so he stops as far from a box's face turned any way as from a wall's (his box's
 // half-width). The trace is the column's origin against the Minkowski sum of the prop's box and the column, as Quake
 // traces its hulls: the half-spaces of every face normal and edge-pair normal of the two, entered and left along the
 // move, stopped DIST_EPSILON short (Quake 3's brush trace).
 
-constexpr int columnSides = 16;
+constexpr int    columnSides  = 16;
 constexpr double traceEpsilon = 0.03125; // DIST_EPSILON (world.c): how far short of the surface a trace stops
 
 struct PropShape
 {
-    glm::dvec3 centre{0.0};      // the prop's drawn box: its centre, its axes, half its size
-    za::Array<glm::dvec3, 3> axes{};
-    glm::dvec3 half{0.0};
+    glm::dvec3                         centre{0.0}; // the prop's drawn box: its centre, its axes, half its size
+    za::Array<glm::dvec3, 3>           axes{};
+    glm::dvec3                         half{0.0};
     za::Array<glm::dvec2, columnSides> ring{}; // the player's column round his origin: its corners across ...
-    double bottom{0.0}, top{0.0};               // ... from his feet to his head
+    double                             bottom{0.0}, top{0.0}; // ... from his feet to his head
     za::Array<glm::dvec3, 2 * (4 + columnSides / 2 + 3 * (1 + columnSides / 2))> normals{};
-    int count{0};
+    int                                                                          count{0};
 };
 
-// Shots and missiles against solid props' shapes (vr_box3d_shot_shape; archive/ROUND21.md, "Missiles meet a turned prop's
-// shape"): a shot's or a missile's box (a point, mostly) swept against the prop's drawn box as it is turned, as Quake
-// traces a box against a hull: the half-spaces of their Minkowski sum (the prop's 3 axes; with a box, the world's 3 and
-// the 9 edge pairs too), exact and cheap (a point: 6 planes).
+// Shots and missiles against solid props' shapes (vr_box3d_shot_shape; archive/ROUND21.md, "Missiles meet a turned
+// prop's shape"): a shot's or a missile's box (a point, mostly) swept against the prop's drawn box as it is turned, as
+// Quake traces a box against a hull: the half-spaces of their Minkowski sum (the prop's 3 axes; with a box, the world's
+// 3 and the 9 edge pairs too), exact and cheap (a point: 6 planes).
 struct ShotShape
 {
-    glm::dvec3 centre{0.0}; // the prop's drawn box (less the mover's box's offset from its origin): its centre, axes, half its size
-    za::Array<glm::dvec3, 3> axes{};
-    glm::dvec3 half{0.0};
-    glm::dvec3 ext{0.0}; // half the mover's box
+    glm::dvec3 centre{
+        0.0}; // the prop's drawn box (less the mover's box's offset from its origin): its centre, axes, half its size
+    za::Array<glm::dvec3, 3>      axes{};
+    glm::dvec3                    half{0.0};
+    glm::dvec3                    ext{0.0}; // half the mover's box
     za::Array<glm::dvec3, 2 * 15> normals{};
-    int count{0};
+    int                           count{0};
 };
 [[nodiscard]] PropShape propShape(edict_t* touch, const Slot& s, const float* mins, const float* maxs);
-[[nodiscard]] double propSupport(const PropShape& p, const glm::dvec3& n);
-[[nodiscard]] double propSupport(const ShotShape& p, const glm::dvec3& n);
+[[nodiscard]] double    propSupport(const PropShape& p, const glm::dvec3& n);
+[[nodiscard]] double    propSupport(const ShotShape& p, const glm::dvec3& n);
 
 // Quake 3's brush trace of the player's origin (or a shot's) from start to end against the sum's half-spaces. False:
 // missed.
 template <typename Shape>
 [[nodiscard]] bool traceProp(const Shape& p, const glm::dvec3& start, const glm::dvec3& end, trace_t& trace)
 {
-    double enter = -1.0, leave = 1.0;
-    bool startOut = false, getOut = false;
+    double     enter = -1.0, leave = 1.0;
+    bool       startOut = false, getOut = false;
     glm::dvec3 normal{0.0, 0.0, 1.0};
-    double dist = 0.0;
-    for(int k = 0; k < p.count; k++)
+    double     dist = 0.0;
+    for (int k = 0; k < p.count; k++)
     {
-        const glm::dvec3& n = p.normals[static_cast<za::SizeT>(k)];
-        const double h = propSupport(p, n);
-        const double d1 = glm::dot(n, start) - h, d2 = glm::dot(n, end) - h;
-        getOut = getOut || d2 > 0.0;
+        const glm::dvec3& n  = p.normals[static_cast<za::SizeT>(k)];
+        const double      h  = propSupport(p, n);
+        const double      d1 = glm::dot(n, start) - h, d2 = glm::dot(n, end) - h;
+        getOut   = getOut || d2 > 0.0;
         startOut = startOut || d1 > 0.0;
-        if(d1 > 0.0 && (d2 >= traceEpsilon || d2 >= d1))
+        if (d1 > 0.0 && (d2 >= traceEpsilon || d2 >= d1))
         {
             return false; // (in front of this face all along)
         }
-        if(d1 <= 0.0 && d2 <= 0.0)
+        if (d1 <= 0.0 && d2 <= 0.0)
         {
             continue;
         }
-        if(d1 > d2)
+        if (d1 > d2)
         {
             const double f = (d1 - traceEpsilon) / (d1 - d2);
-            if(f > enter)
+            if (f > enter)
             {
-                enter = f;
+                enter  = f;
                 normal = n;
-                dist = h;
+                dist   = h;
             }
         }
         else
@@ -1658,44 +1826,44 @@ template <typename Shape>
             leave = za::min(leave, (d1 + traceEpsilon) / (d1 - d2));
         }
     }
-    if(!startOut)
+    if (!startOut)
     {
         // Started inside: as Quake's hull trace, the move isn't cut (VR_PropLetsOut may let him out).
         trace.startsolid = true;
-        trace.allsolid = !getOut;
-        trace.fraction = 1.f;
+        trace.allsolid   = !getOut;
+        trace.fraction   = 1.f;
         return true;
     }
-    if(enter >= leave || enter <= -1.0)
+    if (enter >= leave || enter <= -1.0)
     {
         return false;
     }
     const double f = za::max(enter, 0.0);
     trace.fraction = static_cast<float>(f);
-    for(int k = 0; k < 3; k++)
+    for (int k = 0; k < 3; k++)
     {
-        trace.endpos[k] = static_cast<float>(start[k] + f * (end[k] - start[k]));
+        trace.endpos[k]       = static_cast<float>(start[k] + f * (end[k] - start[k]));
         trace.plane.normal[k] = static_cast<float>(normal[k]);
     }
     trace.plane.dist = static_cast<float>(dist);
     return true;
 }
 [[nodiscard]] double columnGap(const PropShape& p, const glm::dvec3& origin);
-void playerOverProp(edict_t* p);
+void                 playerOverProp(edict_t* p);
 
 // vr_physics_inside [1 | 0]: a test's watch on players passing into solid props (archive/ROUND21.md, "Phasing through a
 // toppled box"). Each frame, a player's origin inside a solid prop's drawn box grown by his column (where none of his
 // moves may go, vr_box3d_player_shape) is counted, and the first frame of each time in is printed.
 struct InsideWatch
 {
-    bool on{false};
-    int frames{0}, inside{0}, times{0}, longest{0};
-    double deepest{0.0};
+    bool                               on{false};
+    int                                frames{0}, inside{0}, times{0}, longest{0};
+    double                             deepest{0.0};
     za::Array<int, MAX_SCOREBOARD + 1> in{}, run{}; // (the prop each player is in, 0: none; for how many frames)
 };
-inline InsideWatch insideWatch;
-void watchInside();
-void pressClimbing();
+inline InsideWatch      insideWatch;
+void                    watchInside();
+void                    pressClimbing();
 [[nodiscard]] ShotShape shotShape(const edict_t* touch, const Slot& s, const float* mins, const float* maxs);
 } // namespace box3d::detail
 
@@ -1715,12 +1883,20 @@ using namespace detail;
 // The API's functions that one part defines and another calls (not in vr_box3d.hpp).
 namespace qvr::box3d
 {
-bool canRagdoll(edict_t* ent);
+bool  canRagdoll(edict_t* ent);
 float headPropMass(const char* model);
-int nearestProp();
+int   nearestProp();
 float propMass(edict_t* ent);
 bool push(edict_t* ent, const glm::vec3& at, const glm::vec3& velocity, float pusherMass, float restitution, float most);
 bool loosenNeck(RagdollBodies& r, edict_t* ent); // (ragdollNeckSnapped's joints; a saved game's snapped neck made so again)
-edict_t* spawnClass(const char* classname, const glm::vec3& origin, const glm::vec3& angles, const char* model,
-    const char* key, float value, bool probe, float weaponFlags, const char* key2, float value2);
+edict_t* spawnClass(const char*      classname,
+                    const glm::vec3& origin,
+                    const glm::vec3& angles,
+                    const char*      model,
+                    const char*      key,
+                    float            value,
+                    bool             probe,
+                    float            weaponFlags,
+                    const char*      key2,
+                    float            value2);
 } // namespace qvr::box3d

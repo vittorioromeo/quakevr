@@ -1,0 +1,74 @@
+# clang_scope.txt -- the first-party C/C++ files clang-format and clang-tidy check (Misc/quakevr/clang_checks.py: qvr_checks
+# format / tidy, qvr format / tidy, format_all.py). docs/vr-port/CODE_STYLE.md, "Formatting and clang-tidy";
+# docs/vr-port/IRONWAIL_ISOLATION.md, "First-party code that is not in Quake/vr/vr_*".
+#
+# One glob a line: "+ glob" puts the matching tracked files in, "- glob" takes them out; the LAST matching line wins.
+# A glob is a path from the repository root: * and ? stay within one folder, ** spans folders. Only .c .cpp .h .hpp .inc
+# files count. Out by design: Ironwail's own files and the hooks in them, Quake/vr/iw/*.c (Ironwail-style C, included
+# into Ironwail's files), Quake/vr/external, Quake/thirdparty, and the generated files (their generator's output is the
+# truth: a --check compares it byte for byte).
+
+# The VR module.
++ Quake/vr/vr_*
+
+# The game code (QuakeC turned C++): NOT YET. Its text is a format tools read with whitespace-exact regexes (Tools/qvr_checks
+# test_numbers' dispatchers `name (args)`, statics/game_fnum's `constexpr int x = N;`, Misc/quakevr/game_frames.py's
+# QCPP_ENTERF(N) / QCPP_STATE( / `\tint x;` members, game_types.py, Misc/trenchbroom/fgdgen.py's spawn functions): a
+# trial reformat broke four of them. Make those tolerant of clang-format's spacing and alignment first, then turn the +
+# line on (with Quake/game/.clang-format: UseTab ForIndentation, SpaceBeforeParens Always, its own conventions) and
+# gate game_globals.h / game_fields.h (one tab-indented member a line, read by game_types.py and game_frames.py).
+# Its generated views, declarations and tables stay out either way.
+# + Quake/game/**
+- Quake/game/gview/**
+- Quake/game/decls/**
+- Quake/game/game_bi.h
+- Quake/game/game_consts.h
+- Quake/game/game_frames.cpp
+- Quake/game/game_frames.h
+- Quake/game/game_gview_check.cpp
+# The game's tables (hand-edited since vmimage, one entry a line: 93,000 and 30,000 lines; clang-format takes over a
+# minute on game_defs.cpp, and the game_fnum check reads game_table.cpp's lines).
+- Quake/game/game_defs.cpp
+- Quake/game/game_table.cpp
+
+# The headers split out of Ironwail's (quakedef.h, q_stdinc.h, ...): first-party, under their old names.
++ Quake/client_seat.h
++ Quake/cvar_type.h
++ Quake/download.h
++ Quake/filelist.h
++ Quake/host.h
++ Quake/keys_seat.h
++ Quake/pr_bicore.h
++ Quake/q_cbase.h
++ Quake/q_defs.h
++ Quake/q_endian.h
++ Quake/q_filefwd.h
++ Quake/q_gl.h
++ Quake/q_gltypes.h
++ Quake/q_items.h
++ Quake/q_limits.h
++ Quake/q_sdl.h
++ Quake/q_simd.h
++ Quake/q_types.h
++ Quake/q_version.h
++ Quake/q_windows.h
++ Quake/q_winsock.h
++ Quake/refdef.h
++ Quake/savedata.h
++ Quake/vid_rect.h
+
+# The build's source checks.
++ Tools/qvr_checks/**
+
+# Generated (Quake/vr/cvars and Quake/vr/tunables are all generated: gen_cvar_areas.py, gen_tunable_areas.py; q_glapi.h:
+# gen_q_glapi.py; they are not in the + lines above). The VR module's generated data files (each says by what):
+- Quake/vr/vr_ad_data.inc
+- Quake/vr/vr_ad_spawnguns.inc
+- Quake/vr/vr_ad_spawnitems.inc
+- Quake/vr/vr_ad_spawns.inc
+- Quake/vr/vr_bigfont_glyphs.inc
+- Quake/vr/vr_bindsetup_art.inc
+- Quake/vr/vr_bodybare.inc
+- Quake/vr/vr_dwell_data.inc
+- Quake/vr/vr_handrig_data.inc
+- Quake/vr/vr_quoth_data.inc

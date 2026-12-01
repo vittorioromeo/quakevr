@@ -24,7 +24,12 @@ namespace qvr::progs
 {
 
 inline constexpr int firstExtSpawnParm = 17;
-inline constexpr int lastExtSpawnParm = 77; // (77: the carried weapons' attachments, QC/vr_attach.qc; 51..56: Dawn of the Machine's upgrades and bloody weapons, QC/vr_mg3_defs.qc; 57..72: Arcane Dimensions' level state, QC/vr_ad_bridge.qc; 73: the magnetic holsters' bindings, QC/vr_magholster.qc; 74: bullet time's meter, QC/client.qc; 75: the armour plates shown, QC/client.qc; 76: Dwell's weapon variants carried, QC/dwell/dw_items.qc)
+inline constexpr int lastExtSpawnParm  = 77; // (77: the carried weapons' attachments, QC/vr_attach.qc; 51..56: Dawn of
+                                             // the Machine's upgrades and bloody weapons, QC/vr_mg3_defs.qc; 57..72:
+                                             // Arcane Dimensions' level state, QC/vr_ad_bridge.qc; 73: the magnetic
+                                             // holsters' bindings, QC/vr_magholster.qc; 74: bullet time's meter,
+                                             // QC/client.qc; 75: the armour plates shown, QC/client.qc; 76: Dwell's
+                                             // weapon variants carried, QC/dwell/dw_items.qc)
 inline constexpr int numExtSpawnParms = lastExtSpawnParm - firstExtSpawnParm + 1;
 
 // Offsets (in floats, from edict_t::v) of the VR entity fields; -1 when absent.
@@ -36,20 +41,20 @@ struct FieldOffsets
 #undef QVR_FIELD
 };
 
-// The melee history's fields (QC vr_melee.qc: a hand's blow keeps its last poses in a ring; the melee builtins read it):
-// the arrays' first elements (FTEQCC names them "mh_hdt[0]"...), each VR_MELEE_HISTORY long (vr_melee_shared.h). `valid`
-// when all were found, the arrays that long.
+// The melee history's fields (QC vr_melee.qc: a hand's blow keeps its last poses in a ring; the melee builtins read
+// it): the arrays' first elements (FTEQCC names them "mh_hdt[0]"...), each VR_MELEE_HISTORY long (vr_melee_shared.h).
+// `valid` when all were found, the arrays that long.
 struct MeleeHistoryFields
 {
     bool valid{false};
-    int hfar{-1};   // .vector mh_hfar[]: the far end's velocity at each pose
-    int hgrip{-1};  // .vector mh_hgrip[]: the grip's
-    int hwrist{-1}; // .vector mh_hwrist[]: the wrist's
-    int hdt{-1};    // .float mh_hdt[]: each pose's time step (0: none, the ring's end)
-    int hi{-1};     // .float mh_hi: the newest pose's index
-    int vgrip{-1};  // .vector mh_vgrip, mh_vfar: the grip's and the far end's velocity now
-    int vfar{-1};
-    int rgrip{-1};  // .vector mh_rgrip: the grip now (from the head, in the play space)
+    int  hfar{-1};   // .vector mh_hfar[]: the far end's velocity at each pose
+    int  hgrip{-1};  // .vector mh_hgrip[]: the grip's
+    int  hwrist{-1}; // .vector mh_hwrist[]: the wrist's
+    int  hdt{-1};    // .float mh_hdt[]: each pose's time step (0: none, the ring's end)
+    int  hi{-1};     // .float mh_hi: the newest pose's index
+    int  vgrip{-1};  // .vector mh_vgrip, mh_vfar: the grip's and the far end's velocity now
+    int  vfar{-1};
+    int  rgrip{-1}; // .vector mh_rgrip: the grip now (from the head, in the play space)
 };
 
 // One hand's fields of the player (handFields: index 1 the main hand's, 0 the off hand's), from FieldOffsets.
@@ -70,29 +75,32 @@ struct HandFields
 // Resolved for sv.qcvm each time progs are loaded.
 struct Bindings
 {
-    bool isVrProgs{false};
-    FieldOffsets fields;
+    bool               isVrProgs{false};
+    FieldOffsets       fields;
     MeleeHistoryFields melee;
-    HandFields hands[2]; // [0] the off hand's, [1] the main hand's
+    HandFields         hands[2]; // [0] the off hand's, [1] the main hand's
 
     func_t OnSpawnServerBeforeLoad{0};
     func_t OnSpawnServerAfterLoad{0};
     func_t OnLoadGame{0};
     func_t Motion_Sample{0}; // the motion recorder's (QC vr_motion.qc)
     func_t Motion_Equip{0};
-    func_t Dummy_Replay{0}; // a motion take's strike of the training dummy (QC vr_dummy.qc)
+    func_t Dummy_Replay{0};    // a motion take's strike of the training dummy (QC vr_dummy.qc)
     func_t Dummy_RetypeAll{0}; // the training dummies as vr_dummy_type has them, now (QC vr_dummy.qc)
-    func_t Probe_Kinds{0}; // one of each kind of monster that can appear later, as the map spawns (QC vr_probe.qc)
+    func_t Probe_Kinds{0};     // one of each kind of monster that can appear later, as the map spawns (QC vr_probe.qc)
     func_t Carry_Handtouch{0}; // a thing a hand can carry (QC vr_carry.qc VR_Carry_Setup): taken by the fist's touch
-    func_t Scene_Clean{0}; // Debug > Cheats and Recording's cleanups (QC vr_cheats.qc; vr_cheats.cpp)
+    func_t Scene_Clean{0};     // Debug > Cheats and Recording's cleanups (QC vr_cheats.qc; vr_cheats.cpp)
     func_t Ragdoll_Handtouch{0}; // a ragdoll's limb under a hand (QC vr_carry.qc; vr_box3d.cpp gives it to a ragdoll)
     // A carried prop's touch: QC forcegrabbable_touch and those that only call it (a rock's or a brick's, a crate's
     // piece's, a thrown weapon's: vr_physics.cpp's touch spares the calls that can do nothing).
     func_t propTouches[4]{};
-    func_t gibTouch{0}; // QC VR_Gib_Touch: a loose gib's or head's (vr_physics.cpp's touch spares its calls that can do nothing, B13b)
+    func_t gibTouch{
+        0}; // QC VR_Gib_Touch: a loose gib's or head's (vr_physics.cpp's touch spares its calls that can do nothing, B13b)
     func_t RunRefusesEnt{0}; // QC VR_Run_RefusesEnt: a thing the run refuses (Melee Only) shows no loot beam (vr_server.cpp)
-    func_t ClipSizeOf{0}; // a weapon's own magazine size, by id and record (QC VR_ClipSizeOf: vr_server.cpp, the ammo screens' warnings)
-    func_t AxeStick_Plate{0}; // a thrown blade about to stick in a body: whether an unbroken plate stops it there (QC vr_axestick.qc)
+    func_t ClipSizeOf{
+        0}; // a weapon's own magazine size, by id and record (QC VR_ClipSizeOf: vr_server.cpp, the ammo screens' warnings)
+    func_t AxeStick_Plate{
+        0}; // a thrown blade about to stick in a body: whether an unbroken plate stops it there (QC vr_axestick.qc)
     func_t AxeStick_Stuck{0}; // a thrown axe's blade stuck in something (QC vr_axestick.qc; vr_axestick.cpp)
     // The ragdolls' per-frame QC (vr_box3d_step.cpp's callBodyHits, callRagImpacts, monsterFell; vr_box3d_ragdoll.cpp's
     // makeRagdollRoom): resolved here, not by name each frame (findFunction scans every function).
@@ -103,12 +111,12 @@ struct Bindings
     func_t Flail_Rattle{0}; // ... its chain rattling, the head swung fast
     func_t Monster_Fall{0};
     func_t Knockdown_MakeRoom{0};
-    func_t Stamina_Max{0};  // the stamina pool's size and what a player has left (QC vr_melee.qc: staminaMax, staminaLeft)
+    func_t Stamina_Max{0}; // the stamina pool's size and what a player has left (QC vr_melee.qc: staminaMax, staminaLeft)
     func_t Stamina_Left{0};
-    func_t Stamina_On{0};     // (staminaOn, staminaEffort: VR_Stamina_On, VR_Stamina_Effort)
+    func_t Stamina_On{0}; // (staminaOn, staminaEffort: VR_Stamina_On, VR_Stamina_Effort)
     func_t Stamina_Effort{0};
     func_t WaterClimb_Climbed{0}; // a player climbed out of the water by hand (QC VR_WaterClimb_Climbed: the feel, the print)
-    func_t Grapple_Taut{0};       // a grapple's rope went taut holding a player (QC VR_Grapple_Taut: the twang, the jolt)
+    func_t Grapple_Taut{0}; // a grapple's rope went taut holding a player (QC VR_Grapple_Taut: the twang, the jolt)
     // The monster grab's QC (vr_foegrab.cpp's callQc and head zone), resolved here, not by name per call.
     struct FoeGrab
     {
@@ -123,7 +131,7 @@ struct Bindings
         func_t BreakFree{0};
         func_t NeckSnap{0};
         func_t Lift{0};
-        func_t MonsterMass{0}; // VR_Grapple_MonsterMass
+        func_t MonsterMass{0};  // VR_Grapple_MonsterMass
         func_t LegSweepDown{0}; // VR_LegSweep_Down
     } foegrab;
     // The arena's perk cards (QC vr_arena_perks.qc; vr_arenacards.cpp's poll and debug offer), resolved once per map.
@@ -150,8 +158,8 @@ struct Bindings
     float* musicTrack{nullptr};
     // vr_map_content_seed: the map's content seed (srvrandom::mapSeed), set at its load; saved with the game
     float* mapContentSeed{nullptr};
-    float* spawnLive{nullptr}; // vr_spawn_live: 1 round a spawn function run in a live game (box3d::spawnClass)
-    float* agrHold{nullptr};   // vr_agr_hold: > 0 while a tool spawns (no armed replacement: progs::ToolSpawn)
+    float* spawnLive{nullptr};    // vr_spawn_live: 1 round a spawn function run in a live game (box3d::spawnClass)
+    float* agrHold{nullptr};      // vr_agr_hold: > 0 while a tool spawns (no armed replacement: progs::ToolSpawn)
     float* arHoldRoll{nullptr};   // vr_ar_hold_roll: 1 while a spawn's armour is its spawner's, not the skill's roll
     float* arBeastRolls{nullptr}; // vr_ar_beast_rolls: the beasts' skill rolls so far (the toolgun's armour test)
     float* playerTimeOffset{nullptr}; // vr_player_time_offset: the player's clock ahead of time (vr_timescale.cpp)
@@ -168,8 +176,26 @@ struct Bindings
     // agposesend's pose (QC vr_armedgrunt_pose.qc VR_AGP_Pose's globals, in AgPoseGlobal's order). Any null: QC writes it.
     enum AgPoseGlobal
     {
-        agpWr, agpV, agpFw, agpUp, agpF, agpR, agpWo, agpWl, agpVl, agpFwl, agpUpl, agpTq, agpElr, agpEll, agkGp, agkGr, agkLp,
-        agkLr, agpWaist, agPoseCount
+        agpWr,
+        agpV,
+        agpFw,
+        agpUp,
+        agpF,
+        agpR,
+        agpWo,
+        agpWl,
+        agpVl,
+        agpFwl,
+        agpUpl,
+        agpTq,
+        agpElr,
+        agpEll,
+        agkGp,
+        agkGr,
+        agkLp,
+        agkLr,
+        agpWaist,
+        agPoseCount
     };
     float* agPose[agPoseCount]{};
     float* blowLine[3]{}; // blowline's (vr_blowline.cpp): vr_blow_a, vr_blow_b, vr_blow_more
@@ -177,14 +203,26 @@ struct Bindings
 };
 
 [[nodiscard]] const Bindings& bindings();
-// A tool's spawn (the toolgun, the Rig Studio, the ragdoll tool) while one stands: the plain monster it names, never its
-// armed replacement (vr_agrunt_repl, vr_agknight: QC vr_agr_hold, read by VR_AGR_Replace and VR_AKN_Replace; QC's own
-// spawner, VR_Test_Spawn, holds it too). The armed kinds are their own classes (monster_vr_grunt...).
+// A tool's spawn (the toolgun, the Rig Studio, the ragdoll tool) while one stands: the plain monster it names, never
+// its armed replacement (vr_agrunt_repl, vr_agknight: QC vr_agr_hold, read by VR_AGR_Replace and VR_AKN_Replace; QC's
+// own spawner, VR_Test_Spawn, holds it too). The armed kinds are their own classes (monster_vr_grunt...).
 struct ToolSpawn
 {
-    ToolSpawn() { if(float* h = bindings().agrHold) { *h += 1.f; } }
-    ~ToolSpawn() { if(float* h = bindings().agrHold) { *h -= 1.f; } }
-    ToolSpawn(const ToolSpawn&) = delete;
+    ToolSpawn()
+    {
+        if (float* h = bindings().agrHold)
+        {
+            *h += 1.f;
+        }
+    }
+    ~ToolSpawn()
+    {
+        if (float* h = bindings().agrHold)
+        {
+            *h -= 1.f;
+        }
+    }
+    ToolSpawn(const ToolSpawn&)            = delete;
     ToolSpawn& operator=(const ToolSpawn&) = delete;
 };
 
@@ -218,7 +256,7 @@ struct ToolSpawn
 // Optional fields: absent ones read as zero, and are not written.
 [[nodiscard]] inline glm::vec3 fieldVec(edict_t* ent, int ofs)
 {
-    if(ofs < 0)
+    if (ofs < 0)
     {
         return glm::vec3{0.f};
     }
@@ -247,18 +285,18 @@ struct ToolSpawn
 
 inline void setFieldVec(edict_t* ent, int ofs, const glm::vec3& v)
 {
-    if(ofs >= 0)
+    if (ofs >= 0)
     {
         float* f = fieldPtr(ent, ofs);
-        f[0] = v.x;
-        f[1] = v.y;
-        f[2] = v.z;
+        f[0]     = v.x;
+        f[1]     = v.y;
+        f[2]     = v.z;
     }
 }
 
 inline void setFieldFloat(edict_t* ent, int ofs, float value)
 {
-    if(ofs >= 0)
+    if (ofs >= 0)
     {
         fieldFloat(ent, ofs) = value;
     }
@@ -274,9 +312,15 @@ inline void setFieldFloat(edict_t* ent, int ofs, float value)
 struct ServerVm
 {
     qcvm_t* old{nullptr};
-    ServerVm() { PR_PushQCVM(&sv.qcvm, &old); }
-    ~ServerVm() { PR_PopQCVM(old); }
-    ServerVm(const ServerVm&) = delete;
+    ServerVm()
+    {
+        PR_PushQCVM(&sv.qcvm, &old);
+    }
+    ~ServerVm()
+    {
+        PR_PopQCVM(old);
+    }
+    ServerVm(const ServerVm&)            = delete;
     ServerVm& operator=(const ServerVm&) = delete;
 };
 
@@ -297,7 +341,8 @@ struct ServerVm
 // Measured against sv.qcvm's edicts, whichever VM is current, and never NUM_FOR_EDICT's Host_Error on a foreign pointer.
 [[nodiscard]] inline int clientSlot(const edict_t* player)
 {
-    if(!player || !sv.active || !sv.qcvm.edicts || sv.qcvm.edict_size <= 0 || (const byte*)player < (const byte*)sv.qcvm.edicts)
+    if (!player || !sv.active || !sv.qcvm.edicts || sv.qcvm.edict_size <= 0 ||
+        (const byte*)player < (const byte*)sv.qcvm.edicts)
     {
         return -1;
     }
@@ -308,7 +353,7 @@ struct ServerVm
 // the game. A dedicated server's: client 0's, as before (it has no own client).
 [[nodiscard]] inline edict_t* localPlayer()
 {
-    if(!sv.active || svs.maxclients < 1)
+    if (!sv.active || svs.maxclients < 1)
     {
         return nullptr;
     }
@@ -327,7 +372,7 @@ enum class OwnSource : int
 };
 [[nodiscard]] inline OwnSource ownSource()
 {
-    if(localPlayer())
+    if (localPlayer())
     {
         return OwnSource::Edict;
     }
@@ -337,15 +382,17 @@ enum class OwnSource : int
 // The own player on the ground and not swimming (his waterlevel under 2; ownSource's answer).
 [[nodiscard]] inline bool ownStanding()
 {
-    switch(ownSource())
+    switch (ownSource())
     {
         case OwnSource::Edict:
         {
             const edict_t* p = localPlayer();
             return (static_cast<int>(p->v.flags) & FL_ONGROUND) != 0 && p->v.waterlevel < 2.f;
         }
-        case OwnSource::Client: return cl.onground && !cl.inwater;
-        case OwnSource::None: break;
+        case OwnSource::Client:
+            return cl.onground && !cl.inwater;
+        case OwnSource::None:
+            break;
     }
     return false;
 }
@@ -361,7 +408,7 @@ enum class OwnSource : int
 // The local server's edict `num` in use (null: not hosting, out of range or free). Any current VM.
 [[nodiscard]] inline edict_t* edictAt(int num)
 {
-    if(!sv.active || num <= 0 || num >= sv.qcvm.num_edicts)
+    if (!sv.active || num <= 0 || num >= sv.qcvm.num_edicts)
     {
         return nullptr;
     }
@@ -373,10 +420,10 @@ enum class OwnSource : int
 template <typename F>
 void forEachEdict(int first, F&& fn)
 {
-    for(int i = first; i < qcvm->num_edicts; ++i)
+    for (int i = first; i < qcvm->num_edicts; ++i)
     {
         edict_t* e = EDICT_NUM(i);
-        if(!e->free)
+        if (!e->free)
         {
             fn(e);
         }
@@ -388,17 +435,19 @@ void forEachEdict(int first, F&& fn)
 template <typename F>
 [[nodiscard]] edict_t* nearestBy(int first, float limit, F&& distance, float* bestOut = nullptr)
 {
-    edict_t* best = nullptr;
-    float bestDist = limit;
-    forEachEdict(first, [&](edict_t* e) {
+    edict_t* best     = nullptr;
+    float    bestDist = limit;
+    forEachEdict(first,
+                 [&](edict_t* e)
+    {
         const float d = distance(e);
-        if(d < bestDist)
+        if (d < bestDist)
         {
             bestDist = d;
-            best = e;
+            best     = e;
         }
     });
-    if(bestOut)
+    if (bestOut)
     {
         *bestOut = bestDist;
     }
@@ -409,15 +458,15 @@ template <typename F>
 // false (nothing run) when fn is 0. qcFloat, qcText and qcVec read its return (0, "", `fallback` when not run).
 inline bool callQc(func_t fn, float a = 0.f, float b = 0.f, float c = 0.f)
 {
-    if(!fn)
+    if (!fn)
     {
         return false;
     }
     pr_global_struct->time = qcvm->time;
     pr_global_struct->self = EDICT_TO_PROG(qcvm->edicts);
-    G_FLOAT(OFS_PARM0) = a;
-    G_FLOAT(OFS_PARM1) = b;
-    G_FLOAT(OFS_PARM2) = c;
+    G_FLOAT(OFS_PARM0)     = a;
+    G_FLOAT(OFS_PARM1)     = b;
+    G_FLOAT(OFS_PARM2)     = c;
     PR_ExecuteProgram(fn);
     return true;
 }
@@ -469,9 +518,9 @@ inline void qcText(char* dst, za::SizeT size, func_t fn, float a = 0.f)
 inline void setVecParm(int ofs, const glm::vec3& v)
 {
     float* f = G_VECTOR(ofs);
-    f[0] = v.x;
-    f[1] = v.y;
-    f[2] = v.z;
+    f[0]     = v.x;
+    f[1]     = v.y;
+    f[2]     = v.z;
 }
 
 inline void returnVec(const glm::vec3& v)
@@ -524,8 +573,8 @@ void modelCheck_f();
 // The server's frame: a loaded save's warning (another build's: VR_ReadSaveInfo) centre printed once the player is in;
 // or the game code's (progs.dat not this build's: the check at each progs load).
 void loadNoticeFrame();
-// vr_gamecode: where the game code (progs.dat) comes from and whether it is this build's (said again), the base dirs and
-// the search path (Debug > Diagnostics; a player's "guns only props" report).
+// vr_gamecode: where the game code (progs.dat) comes from and whether it is this build's (said again), the base dirs
+// and the search path (Debug > Diagnostics; a player's "guns only props" report).
 void gameCode_f();
 // Client `client`'s stored level-start parm17..parm75 (numExtSpawnParms of them; parm1..16 are in its client_t): a coop
 // save's per-player blocks (vr_coopsave.cpp).
@@ -533,4 +582,8 @@ void gameCode_f();
 
 } // namespace qvr::progs
 
-namespace qvr::progs { void propQueriesTest_f(); void forcegrabGridStats_f(); }
+namespace qvr::progs
+{
+void propQueriesTest_f();
+void forcegrabGridStats_f();
+} // namespace qvr::progs

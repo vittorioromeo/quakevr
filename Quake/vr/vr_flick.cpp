@@ -45,12 +45,12 @@ constexpr int widSuperShotgun = WID_SUPER_SHOTGUN;
 bool current[2]{false, false};
 // cl.time the super shotgun that breaks open was last flicked (its bit held flickHold seconds: one frame's bit was lost
 // among the moves the server reads at its own tick, a flick seen late in its swing doing nothing), -1 none.
-double flickedAt[2]{-1.0, -1.0};
+double           flickedAt[2]{-1.0, -1.0};
 constexpr double flickHold = 0.12;
-float spinLeft[2]{0.f, 0.f};                            // degrees of the visual spin still to go
-glm::vec3 restUp[2]{glm::vec3{0.f, 0.f, 1.f}, glm::vec3{0.f, 0.f, 1.f}}; // hand's up while still
-double lastTime = -1.0;     // cl.time of the last detection
-double lastSpinTime = -1.0; // vr_gametime of the last spin step: every rendered frame, smoothly
+float            spinLeft[2]{0.f, 0.f}; // degrees of the visual spin still to go
+glm::vec3        restUp[2]{glm::vec3{0.f, 0.f, 1.f}, glm::vec3{0.f, 0.f, 1.f}}; // hand's up while still
+double           lastTime     = -1.0;                                           // cl.time of the last detection
+double           lastSpinTime = -1.0; // vr_gametime of the last spin step: every rendered frame, smoothly
 
 constexpr int weaponFlagSsgOpen = 32; // QC's QVR_WPNFLAG_SSG_OPEN
 
@@ -64,15 +64,15 @@ constexpr int weaponFlagSsgOpen = 32; // QC's QVR_WPNFLAG_SSG_OPEN
 [[nodiscard]] bool canFlick(int hand)
 {
     using namespace protocol;
-    const bool main = hand == HAND_MAIN;
-    const int weapon = cl.stats[main ? STAT_QVR_WEAPON : STAT_QVR_WEAPON2];
-    const int clip = cl.stats[main ? STAT_QVR_WEAPONCLIP : STAT_QVR_WEAPONCLIP2];
-    const int clipSize = cl.stats[main ? STAT_QVR_WEAPONCLIPSIZE : STAT_QVR_WEAPONCLIPSIZE2];
-    if(weapon != widSuperShotgun || !twohand::flickAllowed(hand))
+    const bool main     = hand == HAND_MAIN;
+    const int  weapon   = cl.stats[main ? STAT_QVR_WEAPON : STAT_QVR_WEAPON2];
+    const int  clip     = cl.stats[main ? STAT_QVR_WEAPONCLIP : STAT_QVR_WEAPONCLIP2];
+    const int  clipSize = cl.stats[main ? STAT_QVR_WEAPONCLIPSIZE : STAT_QVR_WEAPONCLIPSIZE2];
+    if (weapon != widSuperShotgun || !twohand::flickAllowed(hand))
     {
         return false;
     }
-    if(breaksOpen())
+    if (breaksOpen())
     {
         // (Open by Flick, Close by Flick: each its own switch. Any shells in it are thrown out as it opens.)
         const bool open = cl.stats[main ? STAT_QVR_WEAPONFLAGS : STAT_QVR_WEAPONFLAGS2] & weaponFlagSsgOpen;
@@ -81,40 +81,40 @@ constexpr int weaponFlagSsgOpen = 32; // QC's QVR_WPNFLAG_SSG_OPEN
     return clip != clipSize;
 }
 
-// How fast (radians a second) the wrist must turn for a flick of the weapon in `hand`: the super shotgun that breaks open
-// its own speeds to flick it open and shut (vr_reload_ssg_flick_open_speed, _close_speed, degrees a second; the author:
-// even small flicks opened and shut it); else the classic flick reload's (vr_spinreload_x_angular_threshold).
+// How fast (radians a second) the wrist must turn for a flick of the weapon in `hand`: the super shotgun that breaks
+// open its own speeds to flick it open and shut (vr_reload_ssg_flick_open_speed, _close_speed, degrees a second; the
+// author: even small flicks opened and shut it); else the classic flick reload's (vr_spinreload_x_angular_threshold).
 [[nodiscard]] float flickSpeed(int hand)
 {
     using namespace protocol;
     const bool main = hand == HAND_MAIN;
-    if(!breaksOpen() || cl.stats[main ? STAT_QVR_WEAPON : STAT_QVR_WEAPON2] != widSuperShotgun)
+    if (!breaksOpen() || cl.stats[main ? STAT_QVR_WEAPON : STAT_QVR_WEAPON2] != widSuperShotgun)
     {
         return vr_spinreload_x_angular_threshold.value;
     }
     const bool open = cl.stats[main ? STAT_QVR_WEAPONFLAGS : STAT_QVR_WEAPONFLAGS2] & weaponFlagSsgOpen;
-    if(!open)
+    if (!open)
     {
         return glm::radians(vr_reload_ssg_flick_open_speed.value);
     }
-    // Both barrels loaded, the flick shut is a little more lenient (vr_reload_ssg_close_flick_loaded divides its speed; the
-    // author: a loaded one a tiny bit easier to flick shut than one that still needs loading).
-    const int clip = cl.stats[main ? STAT_QVR_WEAPONCLIP : STAT_QVR_WEAPONCLIP2];
+    // Both barrels loaded, the flick shut is a little more lenient (vr_reload_ssg_close_flick_loaded divides its speed;
+    // the author: a loaded one a tiny bit easier to flick shut than one that still needs loading).
+    const int clip     = cl.stats[main ? STAT_QVR_WEAPONCLIP : STAT_QVR_WEAPONCLIP2];
     const int clipSize = cl.stats[main ? STAT_QVR_WEAPONCLIPSIZE : STAT_QVR_WEAPONCLIPSIZE2];
     const float leniency = clipSize > 0 && clip >= clipSize ? za::fmax(vr_reload_ssg_close_flick_loaded.value, 0.1f) : 1.f;
     return glm::radians(vr_reload_ssg_flick_close_speed.value / leniency);
 }
 
 // Under how fast (radians a second) the wrist counts as still, its up then what a flick swings the barrel towards: the
-// classic flick reload's 1.5; the super shotgun that breaks open vr_reload_ssg_flick_rest (degrees a second), at most 3/4
-// of its flick's speed. The author's note of 2026-10-08: after loading, a flick shut it only after a significant wait: the
-// gun hand still moving as the pair went in (over 86 deg/s, the old 1.5) kept its up from before it moved, so the flick had
-// to swing past that before it counted (the hand had to pause first).
+// classic flick reload's 1.5; the super shotgun that breaks open vr_reload_ssg_flick_rest (degrees a second), at most
+// 3/4 of its flick's speed. The author's note of 2026-10-08: after loading, a flick shut it only after a significant
+// wait: the gun hand still moving as the pair went in (over 86 deg/s, the old 1.5) kept its up from before it moved, so
+// the flick had to swing past that before it counted (the hand had to pause first).
 [[nodiscard]] float restSpeed(int hand)
 {
     using namespace protocol;
     const bool main = hand == HAND_MAIN;
-    if(!breaksOpen() || cl.stats[main ? STAT_QVR_WEAPON : STAT_QVR_WEAPON2] != widSuperShotgun)
+    if (!breaksOpen() || cl.stats[main ? STAT_QVR_WEAPON : STAT_QVR_WEAPON2] != widSuperShotgun)
     {
         return 1.5f;
     }
@@ -132,24 +132,24 @@ constexpr int weaponFlagSsgOpen = 32; // QC's QVR_WPNFLAG_SSG_OPEN
 // hand's flick bit for a moment (pried; its own is the flick): the server toggles it on the edge.
 struct Pry
 {
-    bool armed{false};
-    float base{0.f}; // the angle as both took hold
-    float lo{0.f};   // the least and the most of it since then (or since the last toggle)
-    float hi{0.f};
-    float prev{0.f};
+    bool   armed{false};
+    float  base{0.f}; // the angle as both took hold
+    float  lo{0.f};   // the least and the most of it since then (or since the last toggle)
+    float  hi{0.f};
+    float  prev{0.f};
     double downAt{-1.0}; // cl.time it last went down fast (the barrels pushed down), and up
     double upAt{-1.0};
-    double sentAt{-1.0}; // cl.time the last toggle was sent (the bit held a moment; then a pause)
+    double sentAt{-1.0};    // cl.time the last toggle was sent (the bit held a moment; then a pause)
     double liftSince{-1.0}; // cl.time the barrels were first lifted far and fast enough (vr_reload_ssg_lift_hold)
 };
-Pry pries[2];
+Pry    pries[2];
 double prevTime = -1.0; // cl.time of the detection before this one
 
 [[nodiscard]] float pryAngle(const hands::State& s, int hand)
 {
-    const glm::vec3 d = s.unresolvedPos[1 - hand] - s.unresolvedPos[hand];
-    const float len = glm::length(d);
-    glm::vec3 fwd, right, up;
+    const glm::vec3 d   = s.unresolvedPos[1 - hand] - s.unresolvedPos[hand];
+    const float     len = glm::length(d);
+    glm::vec3       fwd, right, up;
     hands::angleVectors(s.aimRot[hand], fwd, right, up);
     return len > 1e-3f ? glm::degrees(za::atan2(-glm::dot(d, up) / len, glm::dot(d, fwd) / len)) : 0.f;
 }
@@ -157,79 +157,85 @@ double prevTime = -1.0; // cl.time of the detection before this one
 void updatePry(const hands::State& s, int hand, float dt)
 {
     using namespace protocol;
-    Pry& p = pries[hand];
-    const bool main = hand == HAND_MAIN;
-    const int other = 1 - hand;
-    const bool ssg = cl.stats[main ? STAT_QVR_WEAPON : STAT_QVR_WEAPON2] == widSuperShotgun && breaksOpen() &&
-                     (vr_reload_ssg_pry.value != 0.f || vr_reload_ssg_close_pry.value != 0.f);
-    if(!ssg || !client::grabbing(other) || (!p.armed && !twohand::helping(other)))
+    Pry&       p     = pries[hand];
+    const bool main  = hand == HAND_MAIN;
+    const int  other = 1 - hand;
+    const bool ssg   = cl.stats[main ? STAT_QVR_WEAPON : STAT_QVR_WEAPON2] == widSuperShotgun && breaksOpen() &&
+                       (vr_reload_ssg_pry.value != 0.f || vr_reload_ssg_close_pry.value != 0.f);
+    if (!ssg || !client::grabbing(other) || (!p.armed && !twohand::helping(other)))
     {
         p.armed = false;
         return;
     }
     // Hands the game moves (vr_handsource.hpp: the flat-screen look, the wall tilt) pry nothing: disarmed, measured afresh.
-    if(!handsource::gestures(hand) || !handsource::gestures(other))
+    if (!handsource::gestures(hand) || !handsource::gestures(other))
     {
         p.armed = false;
         return;
     }
     const float a = pryAngle(s, hand);
-    if(!p.armed)
+    if (!p.armed)
     {
-        p = Pry{};
+        p       = Pry{};
         p.armed = true;
-        p.base = a;
-        if(vr_reload_debug.value && developer.value)
+        p.base  = a;
+        if (vr_reload_debug.value && developer.value)
         {
-            Con_Printf("ssg: both hands on it (%s hand's gun), the front hand %.1f deg below its aim\n", main ? "main" : "off",
-                static_cast<double>(a));
+            Con_Printf("ssg: both hands on it (%s hand's gun), the front hand %.1f deg below its aim\n",
+                       main ? "main" : "off",
+                       static_cast<double>(a));
         }
         return;
     }
-    const float dev = a - p.base;
+    const float dev  = a - p.base;
     const float rate = dt > 0.f ? (dev - p.prev) / dt : 0.f;
-    p.prev = dev;
-    if(rate >= vr_reload_ssg_pry_speed.value)
+    p.prev           = dev;
+    if (rate >= vr_reload_ssg_pry_speed.value)
     {
         p.downAt = cl.time;
     }
-    if(rate <= -vr_reload_ssg_lift_speed.value)
+    if (rate <= -vr_reload_ssg_lift_speed.value)
     {
         p.upAt = cl.time;
     }
-    p.lo = za::fmin(p.lo, dev);
-    p.hi = za::fmax(p.hi, dev);
+    p.lo             = za::fmin(p.lo, dev);
+    p.hi             = za::fmax(p.hi, dev);
     const float need = vr_reload_ssg_pry_angle.value;
-    if(vr_reload_debug.value >= 2 && developer.value)
+    if (vr_reload_debug.value >= 2 && developer.value)
     {
-        Con_Printf("ssg: the pry %.1f deg (least %.1f, most %.1f; %.0f deg/s)\n", static_cast<double>(dev),
-            static_cast<double>(p.lo), static_cast<double>(p.hi), static_cast<double>(rate));
+        Con_Printf("ssg: the pry %.1f deg (least %.1f, most %.1f; %.0f deg/s)\n",
+                   static_cast<double>(dev),
+                   static_cast<double>(p.lo),
+                   static_cast<double>(p.hi),
+                   static_cast<double>(rate));
     }
-    if(p.sentAt >= 0.0 && cl.time < p.sentAt + 0.4)
+    if (p.sentAt >= 0.0 && cl.time < p.sentAt + 0.4)
     {
         return;
     }
     const bool open = cl.stats[main ? STAT_QVR_WEAPONFLAGS : STAT_QVR_WEAPONFLAGS2] & weaponFlagSsgOpen;
-    const bool pry = !open && vr_reload_ssg_pry.value != 0.f && dev - p.lo >= need && p.downAt >= 0.0 &&
-                     cl.time < p.downAt + 0.25;
+    const bool pry  = !open && vr_reload_ssg_pry.value != 0.f && dev - p.lo >= need && p.downAt >= 0.0 &&
+                      cl.time < p.downAt + 0.25;
     // The lift (the author: it shut by accident): its own angle and speed, and held that far for vr_reload_ssg_lift_hold.
     const float liftNeed = vr_reload_ssg_lift_angle.value;
-    if(!open || vr_reload_ssg_close_pry.value == 0.f || p.hi - dev < liftNeed)
+    if (!open || vr_reload_ssg_close_pry.value == 0.f || p.hi - dev < liftNeed)
     {
         p.liftSince = -1.0;
     }
-    else if(p.liftSince < 0.0 && p.upAt >= 0.0 && cl.time < p.upAt + 0.25)
+    else if (p.liftSince < 0.0 && p.upAt >= 0.0 && cl.time < p.upAt + 0.25)
     {
         p.liftSince = cl.time;
     }
     const bool lift = p.liftSince >= 0.0 && cl.time - p.liftSince >= za::fmax(vr_reload_ssg_lift_hold.value, 0.f);
-    if(pry || lift)
+    if (pry || lift)
     {
         p.sentAt = cl.time;
-        if(developer.value)
+        if (developer.value)
         {
-            Con_Printf("ssg: %s (%s hand's gun, %.0f deg)\n", pry ? "pried open" : "the barrels lifted shut",
-                main ? "main" : "off", static_cast<double>(pry ? dev - p.lo : p.hi - dev));
+            Con_Printf("ssg: %s (%s hand's gun, %.0f deg)\n",
+                       pry ? "pried open" : "the barrels lifted shut",
+                       main ? "main" : "off",
+                       static_cast<double>(pry ? dev - p.lo : p.hi - dev));
         }
         p.lo = p.hi = dev;
         p.liftSince = -1.0;
@@ -247,52 +253,55 @@ bool pried(int hand)
 void update(hands::State& s)
 {
     const bool newFrame = cl.time != lastTime;
-    if(newFrame)
+    if (newFrame)
     {
         const float dt = prevTime >= 0.0 ? static_cast<float>(CLAMP(0.0, cl.time - lastTime, 0.1)) : 0.f;
-        prevTime = cl.time;
-        for(int h = 0; h < HAND_COUNT; h++)
+        prevTime       = cl.time;
+        for (int h = 0; h < HAND_COUNT; h++)
         {
             updatePry(s, h, dt);
         }
     }
-    lastTime = cl.time;
+    lastTime           = cl.time;
     const float spinDt = lastSpinTime >= 0.0 ? static_cast<float>(CLAMP(0.0, vr_gametime - lastSpinTime, 0.1)) : 0.f;
-    lastSpinTime = vr_gametime;
+    lastSpinTime       = vr_gametime;
 
-    for(int h = 0; h < HAND_COUNT; h++)
+    for (int h = 0; h < HAND_COUNT; h++)
     {
         glm::vec3 fwd, right, up;
         hands::angleVectors(s.rot[h], fwd, right, up);
 
-        if(newFrame)
+        if (newFrame)
         {
             const bool before = current[h];
-            current[h] = false;
+            current[h]        = false;
 
-            // The hand's up while it is still (restSpeed), whether it may flick now or not: what a flick swings the barrel
-            // towards.
+            // The hand's up while it is still (restSpeed), whether it may flick now or not: what a flick swings the
+            // barrel towards.
             const float speed = glm::length(s.angVel[h]);
-            if(speed < restSpeed(h))
+            if (speed < restSpeed(h))
             {
                 restUp[h] = up;
             }
-            if(canFlick(h) && handsource::gestures(h)) // (not a hand the game moves: vr_handsource.hpp)
+            if (canFlick(h) && handsource::gestures(h)) // (not a hand the game moves: vr_handsource.hpp)
             {
                 current[h] = speed >= flickSpeed(h) && glm::dot(fwd, restUp[h]) > 0.6f;
-                if(vr_reload_debug.value >= 2.f && speed >= restSpeed(h))
+                if (vr_reload_debug.value >= 2.f && speed >= restSpeed(h))
                 {
                     Con_Printf("flick: %s hand turning %.1f rad/s (needs %.1f), the barrel %.2f towards its up at rest (needs 0.6)\n",
-                        h == HAND_MAIN ? "main" : "off", speed, flickSpeed(h), glm::dot(fwd, restUp[h]));
+                               h == HAND_MAIN ? "main" : "off",
+                               speed,
+                               flickSpeed(h),
+                               glm::dot(fwd, restUp[h]));
                 }
-                if(current[h] && breaksOpen())
+                if (current[h] && breaksOpen())
                 {
                     flickedAt[h] = cl.time;
                 }
-                if(current[h] && !before && spinLeft[h] <= 0.f)
+                if (current[h] && !before && spinLeft[h] <= 0.f)
                 {
                     Con_DPrintf("flick reload (%s hand, %.1f rad/s)\n", h == HAND_MAIN ? "main" : "off", speed);
-                    if(!breaksOpen())
+                    if (!breaksOpen())
                     {
                         spin(h);
                     }
@@ -301,17 +310,17 @@ void update(hands::State& s)
         }
         spinLeft[h] = za::fmax(spinLeft[h] - spinDt * vr_spinreload_pitch_speed.value, 0.f);
 
-        if(spinLeft[h] <= 0.f)
+        if (spinLeft[h] <= 0.f)
         {
             s.visualRot[h] = s.rot[h];
             continue;
         }
 
         // Turn the barrel up and back around the hand's right axis.
-        const float a = glm::radians(360.f - spinLeft[h]);
+        const float     a       = glm::radians(360.f - spinLeft[h]);
         const glm::vec3 spunFwd = fwd * za::cos(a) + up * za::sin(a);
-        const glm::vec3 spunUp = up * za::cos(a) - fwd * za::sin(a);
-        s.visualRot[h] = hands::anglesFromVectors(spunFwd, spunUp);
+        const glm::vec3 spunUp  = up * za::cos(a) - fwd * za::sin(a);
+        s.visualRot[h]          = hands::anglesFromVectors(spunFwd, spunUp);
     }
 }
 
@@ -337,15 +346,15 @@ float spinAngle(int hand)
 
 void reset()
 {
-    for(int h = 0; h < 2; h++)
+    for (int h = 0; h < 2; h++)
     {
-        current[h] = false;
-        spinLeft[h] = 0.f;
-        pries[h] = Pry{};
+        current[h]   = false;
+        spinLeft[h]  = 0.f;
+        pries[h]     = Pry{};
         flickedAt[h] = -1.0;
     }
-    prevTime = -1.0;
-    lastTime = -1.0;
+    prevTime     = -1.0;
+    lastTime     = -1.0;
     lastSpinTime = -1.0;
 }
 

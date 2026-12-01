@@ -54,28 +54,34 @@ constexpr Entry entries[monsterValueCount] = {
 
 constexpr const char* dataPath = "data/monsters.txt";
 
-za::Array<za::String, monsterValueCount> texts;    // each value's text now
-za::Array<za::String, monsterValueCount> defaults; // ... and monsters.txt's
-za::Vector<const char*> classnames;                // monsters.txt's blocks' names, in vr_monsterdata.inc's order
-za::Vector<const char*> keyNames;                  // ... and its keys
+za::Array<za::String, monsterValueCount> texts;      // each value's text now
+za::Array<za::String, monsterValueCount> defaults;   // ... and monsters.txt's
+za::Vector<const char*>                  classnames; // monsters.txt's blocks' names, in vr_monsterdata.inc's order
+za::Vector<const char*>                  keyNames;   // ... and its keys
 // Looked up by a lowered name without making a za::String of it (findStandIn: the lunges' QC, every few frames).
 struct NameHash
 {
     using is_transparent = void;
-    [[nodiscard]] za::SizeT operator()(za::StringView s) const { return ankerl::unordered_dense::hash<za::StringView>{}(s); }
+    [[nodiscard]] za::SizeT operator()(za::StringView s) const
+    {
+        return ankerl::unordered_dense::hash<za::StringView>{}(s);
+    }
 };
 struct NameEqual
 {
     using is_transparent = void;
-    [[nodiscard]] bool operator()(za::StringView a, za::StringView b) const { return a == b; }
+    [[nodiscard]] bool operator()(za::StringView a, za::StringView b) const
+    {
+        return a == b;
+    }
 };
 ankerl::unordered_dense::map<za::String, int, NameHash, NameEqual> byName; // a value's index by its old cvar name
 
 [[nodiscard]] int indexOf(za::Vector<const char*>& names, const char* name)
 {
-    for(za::SizeT i = 0; i < names.size(); i++)
+    for (za::SizeT i = 0; i < names.size(); i++)
     {
-        if(!ZA_STRCMP(names[i], name))
+        if (!ZA_STRCMP(names[i], name))
         {
             return static_cast<int>(i);
         }
@@ -93,15 +99,15 @@ ankerl::unordered_dense::map<za::String, int, NameHash, NameEqual> byName; // a 
 // vr_monster_dump <classname> ... (or all): each value, its old cvar name and monsters.txt's default.
 void dump_f()
 {
-    if(Cmd_Argc() < 2)
+    if (Cmd_Argc() < 2)
     {
-        for(const char* klass : classnames)
+        for (const char* klass : classnames)
         {
-            int n = 0;
+            int n   = 0;
             int own = 0;
-            for(int i = 0; i < monsterValueCount; i++)
+            for (int i = 0; i < monsterValueCount; i++)
             {
-                if(!ZA_STRCMP(entries[i].classname, klass))
+                if (!ZA_STRCMP(entries[i].classname, klass))
                 {
                     n++;
                     own += changed(i);
@@ -113,25 +119,29 @@ void dump_f()
         return;
     }
     const bool all = !q_strcasecmp(Cmd_Argv(1), "all");
-    for(const char* klass : classnames)
+    for (const char* klass : classnames)
     {
         bool wanted = all;
-        for(int a = 1; a < Cmd_Argc() && !wanted; a++)
+        for (int a = 1; a < Cmd_Argc() && !wanted; a++)
         {
             wanted = !ZA_STRCMP(Cmd_Argv(a), klass);
         }
-        if(!wanted)
+        if (!wanted)
         {
             continue;
         }
         Con_Printf("monster %s\n", klass);
-        for(int i = 0; i < monsterValueCount; i++)
+        for (int i = 0; i < monsterValueCount; i++)
         {
-            if(!ZA_STRCMP(entries[i].classname, klass))
+            if (!ZA_STRCMP(entries[i].classname, klass))
             {
                 const cvar_t& v = monsterValues[i];
-                Con_Printf("    %s \"%s\" // %s, default \"%s\"%s\n", entries[i].key, v.string, v.name, v.default_string,
-                    changed(i) ? " *" : "");
+                Con_Printf("    %s \"%s\" // %s, default \"%s\"%s\n",
+                           entries[i].key,
+                           v.string,
+                           v.name,
+                           v.default_string,
+                           changed(i) ? " *" : "");
             }
         }
     }
@@ -145,37 +155,41 @@ void registerCvars()
     keyNames.clear();
     za::Array<int, monsterValueCount> slotOf{};
     za::Array<int, monsterValueCount> keyOf{};
-    for(int i = 0; i < monsterValueCount; i++)
+    for (int i = 0; i < monsterValueCount; i++)
     {
         slotOf[i] = indexOf(classnames, entries[i].classname);
-        keyOf[i] = indexOf(keyNames, entries[i].key);
+        keyOf[i]  = indexOf(keyNames, entries[i].key);
     }
-    const int numKeys = static_cast<int>(keyNames.size());
-    const DataFileSpec spec{dataPath, "monster", "vr_monsterdata.inc", static_cast<int>(classnames.size()),
-        {keyNames.data(), keyNames.size()}, {classnames.data(), classnames.size()}};
+    const int              numKeys = static_cast<int>(keyNames.size());
+    const DataFileSpec     spec{dataPath,
+                                "monster",
+                                "vr_monsterdata.inc",
+                                static_cast<int>(classnames.size()),
+                                {keyNames.data(), keyNames.size()},
+                                {classnames.data(), classnames.size()}};
     za::Vector<za::String> keyDefaults;
     keyDefaults.resize(keyNames.size());
     za::Vector<DataFileValue> own;
-    if(!readDataFile(spec, {keyDefaults.data(), keyDefaults.size()}, own))
+    if (!readDataFile(spec, {keyDefaults.data(), keyDefaults.size()}, own))
     {
         Con_Printf("\x02No %s in the game folder: every monster's per-class value is 0 (reinstall the game)\n", dataPath);
     }
     za::Vector<const char*> value; // by slot * numKeys + key: the block's value, else the defaults block's
     value.resize(classnames.size() * keyNames.size(), nullptr);
-    for(const DataFileValue& o : own)
+    for (const DataFileValue& o : own)
     {
         value[o.slot * numKeys + o.key] = o.value.cStr(); // (a key given twice: the last)
     }
     byName.clear();
-    for(int i = 0; i < monsterValueCount; i++)
+    for (int i = 0; i < monsterValueCount; i++)
     {
-        const char* v = value[slotOf[i] * numKeys + keyOf[i]];
-        defaults[i] = v ? v : keyDefaults[keyOf[i]].cStr();
-        texts[i] = defaults[i];
-        cvar_t& var = monsterValues[i];
-        var.string = texts[i].cStr();
-        var.default_string = defaults[i].cStr();
-        var.value = Q_atof(var.string); // (its flags, CVAR_ARCHIVE, and a callback set already kept)
+        const char* v                = value[slotOf[i] * numKeys + keyOf[i]];
+        defaults[i]                  = v ? v : keyDefaults[keyOf[i]].cStr();
+        texts[i]                     = defaults[i];
+        cvar_t& var                  = monsterValues[i];
+        var.string                   = texts[i].cStr();
+        var.default_string           = defaults[i].cStr();
+        var.value                    = Q_atof(var.string); // (its flags, CVAR_ARCHIVE, and a callback set already kept)
         byName[za::String{var.name}] = i;
     }
     Cmd_AddCommand("vr_monster_dump", dump_f);
@@ -193,20 +207,20 @@ cvar_t* findStandIn(const char* name)
 bool setStandIn(cvar_t* var, const char* value)
 {
     const za::PtrDiffT i = var - monsterValues;
-    if(i < 0 || i >= monsterValueCount)
+    if (i < 0 || i >= monsterValueCount)
     {
         return false;
     }
-    if(!ZA_STRCMP(var->string, value))
+    if (!ZA_STRCMP(var->string, value))
     {
         return true;
     }
     VR_NoteCvarChanging(var, value);
     za::String text{value};
-    texts[i] = ZA_MOVE(text);
+    texts[i]    = ZA_MOVE(text);
     var->string = texts[i].cStr();
-    var->value = Q_atof(var->string);
-    if(var->callback)
+    var->value  = Q_atof(var->string);
+    if (var->callback)
     {
         var->callback(var);
     }

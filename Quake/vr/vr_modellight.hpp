@@ -23,8 +23,8 @@ namespace qvr::modellight
 struct MapLight
 {
     glm::vec3 pos;
-    float value; // Quake's "light": brightness at the light, falling off linearly
-    float scale; // "wait": how fast it falls off (1 by default); it reaches value / scale units
+    float     value; // Quake's "light": brightness at the light, falling off linearly
+    float     scale; // "wait": how fast it falls off (1 by default); it reaches value / scale units
 };
 
 // The current map's lights, parsed when it loads.

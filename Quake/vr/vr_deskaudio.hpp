@@ -23,9 +23,9 @@ void init(); // commands (vr_coop_flatseat_audio_devices)
 
 enum Mode
 {
-    None = 0,   // no desk seat beside a headset
+    None   = 0, // no desk seat beside a headset
     Shared = 1, // his listener mixed into the one output
-    Own = 2,    // his own output
+    Own    = 2, // his own output
 };
 [[nodiscard]] Mode mode();
 
@@ -34,10 +34,10 @@ enum Mode
 void setTestSink(bool on);
 
 // His Options' "Desk Player Audio Output" (vr_menu_desk_audio): 0 Default (system), then each output device.
-void refreshDevices();
-[[nodiscard]] int deviceCount();
+void                      refreshDevices();
+[[nodiscard]] int         deviceCount();
 [[nodiscard]] const char* deviceLabel(int i);
-[[nodiscard]] int deviceChosen(); // vr_coop_flatseat_audio's in the list (0: Default, or a device not plugged in)
-void chooseDevice(int i);         // vr_coop_flatseat_audio set to it
+[[nodiscard]] int deviceChosen();      // vr_coop_flatseat_audio's in the list (0: Default, or a device not plugged in)
+void              chooseDevice(int i); // vr_coop_flatseat_audio set to it
 
 } // namespace qvr::deskaudio

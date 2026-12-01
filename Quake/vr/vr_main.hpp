@@ -30,8 +30,8 @@ class Backend;
 // A headset session is up, whichever seat is current: the frame's pacing, the mirror, the runtime's own needs.
 [[nodiscard]] bool headsetUp();
 
-// The game's desktop window lacks the keyboard's focus (another program's window in front), or vr_debug_window_unfocused
-// says so; a test run's hidden window (QVR_TEST_BACKGROUND) counts as focused.
+// The game's desktop window lacks the keyboard's focus (another program's window in front), or
+// vr_debug_window_unfocused says so; a test run's hidden window (QVR_TEST_BACKGROUND) counts as focused.
 [[nodiscard]] bool windowUnfocused();
 
 // The desktop window's presents since the last take (VR_SkipSwap, VR_MirrorPresented): those made and how long the
@@ -39,8 +39,8 @@ class Backend;
 // vr_mirror_hz), and the present rate's cap the last frame had (0: none). For the OpenXR timing line.
 struct MirrorPresents
 {
-    int presented{0};
-    int skipped{0};
+    int    presented{0};
+    int    skipped{0};
     double swapMsSum{0.0};
     double swapMsMax{0.0};
     double capHz{0.0};
@@ -60,9 +60,9 @@ struct MirrorPresents
 // loading panel instead of the runtime's dots; once a run, at the first frame, with no backend yet. True if one runs.
 // The configs then keep it (vr_enabled 1, the same backend) or restart it as usual.
 bool startForLoading();
-// A map load's long wait (vr_shaderload.cpp VR_MapLoadingFrame): a frame of the backend's for the loading panel, the one
-// the host frame began if it is still open, else a new one. False: none (no backend, the session not running).
-[[nodiscard]] bool loadingFrameBegin();
+// A map load's long wait (vr_shaderload.cpp VR_MapLoadingFrame): a frame of the backend's for the loading panel, the
+// one the host frame began if it is still open, else a new one. False: none (no backend, the session not running).
+[[nodiscard]] bool              loadingFrameBegin();
 [[nodiscard]] const FrameState& frameState();
 
 // QVR round 21: the frames' rate and cost, averaged over half a second, for the wrist gadget's FPS counter

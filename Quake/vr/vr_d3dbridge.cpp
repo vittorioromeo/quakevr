@@ -4,11 +4,11 @@
 #include "vr_d3dbridge.hpp"
 
 #if defined(_WIN32) && !defined(__ANDROID__)
-#include "q_windows.h"
-#include <d3d12.h>
-#include <dxgi1_5.h>
-#include "SDL_syswm.h"
-#define QVR_D3DBRIDGE 1
+    #include "q_windows.h"
+    #include <d3d12.h>
+    #include <dxgi1_5.h>
+    #include "SDL_syswm.h"
+    #define QVR_D3DBRIDGE 1
 #endif
 
 #include "q_defs.h"
@@ -36,135 +36,143 @@ namespace
 {
 
 // GL_EXT_memory_object(_win32), GL_EXT_semaphore(_win32)
-using CreateMemoryObjectsFn = void(APIENTRY*)(GLsizei n, GLuint* objects);
-using DeleteMemoryObjectsFn = void(APIENTRY*)(GLsizei n, const GLuint* objects);
+using CreateMemoryObjectsFn     = void(APIENTRY*)(GLsizei n, GLuint* objects);
+using DeleteMemoryObjectsFn     = void(APIENTRY*)(GLsizei n, const GLuint* objects);
 using MemoryObjectParameterivFn = void(APIENTRY*)(GLuint object, GLenum pname, const GLint* params);
 using ImportMemoryWin32HandleFn = void(APIENTRY*)(GLuint memory, GLuint64 size, GLenum handleType, void* handle);
-using TexStorageMem2DFn = void(APIENTRY*)(GLenum target, GLsizei levels, GLenum internalFormat, GLsizei width,
-    GLsizei height, GLuint memory, GLuint64 offset);
-using GenSemaphoresFn = void(APIENTRY*)(GLsizei n, GLuint* semaphores);
+using TexStorageMem2DFn         = void(
+    APIENTRY*)(GLenum target, GLsizei levels, GLenum internalFormat, GLsizei width, GLsizei height, GLuint memory, GLuint64 offset);
+using GenSemaphoresFn              = void(APIENTRY*)(GLsizei n, GLuint* semaphores);
 using ImportSemaphoreWin32HandleFn = void(APIENTRY*)(GLuint semaphore, GLenum handleType, void* handle);
-using SemaphoreParameterui64vFn = void(APIENTRY*)(GLuint semaphore, GLenum pname, const GLuint64* params);
-using SemaphoreOpFn = void(APIENTRY*)(GLuint semaphore, GLuint numBuffers, const GLuint* buffers, GLuint numTextures,
-    const GLuint* textures, const GLenum* layouts);
-using GetUnsignedBytevFn = void(APIENTRY*)(GLenum pname, GLubyte* data);
+using SemaphoreParameterui64vFn    = void(APIENTRY*)(GLuint semaphore, GLenum pname, const GLuint64* params);
+using SemaphoreOpFn                = void(APIENTRY*)(
+    GLuint        semaphore,
+    GLuint        numBuffers,
+    const GLuint* buffers,
+    GLuint        numTextures,
+    const GLuint* textures,
+    const GLenum* layouts);
+using GetUnsignedBytevFn              = void(APIENTRY*)(GLenum pname, GLubyte* data);
 constexpr GLenum kHandleD3D12Resource = 0x958A; // GL_HANDLE_TYPE_D3D12_RESOURCE_EXT
-constexpr GLenum kHandleD3D12Fence = 0x9594;    // GL_HANDLE_TYPE_D3D12_FENCE_EXT
-constexpr GLenum kD3D12FenceValue = 0x9595;     // GL_D3D12_FENCE_VALUE_EXT
-constexpr GLenum kDedicatedMemory = 0x9581;     // GL_DEDICATED_MEMORY_OBJECT_EXT
-constexpr GLenum kDeviceLuid = 0x9599;          // GL_DEVICE_LUID_EXT
-constexpr UINT kNvidiaVendor = 0x10DE;
-constexpr int kAllocators = 3;
-constexpr int kJobs = 8;
-constexpr int kTimes = 512;
-constexpr int kMaxImages = 4;
+constexpr GLenum kHandleD3D12Fence    = 0x9594; // GL_HANDLE_TYPE_D3D12_FENCE_EXT
+constexpr GLenum kD3D12FenceValue     = 0x9595; // GL_D3D12_FENCE_VALUE_EXT
+constexpr GLenum kDedicatedMemory     = 0x9581; // GL_DEDICATED_MEMORY_OBJECT_EXT
+constexpr GLenum kDeviceLuid          = 0x9599; // GL_DEVICE_LUID_EXT
+constexpr UINT   kNvidiaVendor        = 0x10DE;
+constexpr int    kAllocators          = 3;
+constexpr int    kJobs                = 8;
+constexpr int    kTimes               = 512;
+constexpr int    kMaxImages           = 4;
 
 struct Gl
 {
-    CreateMemoryObjectsFn createMemoryObjects = nullptr;
-    DeleteMemoryObjectsFn deleteMemoryObjects = nullptr;
-    MemoryObjectParameterivFn memoryObjectParameteriv = nullptr;
-    ImportMemoryWin32HandleFn importMemory = nullptr;
-    TexStorageMem2DFn texStorageMem2D = nullptr;
-    GenSemaphoresFn genSemaphores = nullptr;
-    ImportSemaphoreWin32HandleFn importSemaphore = nullptr;
-    SemaphoreParameterui64vFn semaphoreParameter = nullptr;
-    SemaphoreOpFn signal = nullptr;
-    SemaphoreOpFn wait = nullptr;
-    GetUnsignedBytevFn getUnsignedBytev = nullptr;
+    CreateMemoryObjectsFn        createMemoryObjects     = nullptr;
+    DeleteMemoryObjectsFn        deleteMemoryObjects     = nullptr;
+    MemoryObjectParameterivFn    memoryObjectParameteriv = nullptr;
+    ImportMemoryWin32HandleFn    importMemory            = nullptr;
+    TexStorageMem2DFn            texStorageMem2D         = nullptr;
+    GenSemaphoresFn              genSemaphores           = nullptr;
+    ImportSemaphoreWin32HandleFn importSemaphore         = nullptr;
+    SemaphoreParameterui64vFn    semaphoreParameter      = nullptr;
+    SemaphoreOpFn                signal                  = nullptr;
+    SemaphoreOpFn                wait                    = nullptr;
+    GetUnsignedBytevFn           getUnsignedBytev        = nullptr;
 };
 
 // A command list with a ring of allocators, recycled behind a CPU fence (one per thread that records)
 struct Recorder
 {
-    ID3D12CommandAllocator* alloc[kAllocators] = {};
-    UINT64 allocValue[kAllocators] = {};
-    ID3D12GraphicsCommandList* list = nullptr;
-    ID3D12CommandQueue* queue = nullptr; // (not owned: the work queue or the present queue)
-    ID3D12Fence* fence = nullptr;
-    HANDLE event = nullptr;
-    UINT64 value = 0;
-    int cur = 0;
-    bool open = false;
+    ID3D12CommandAllocator*    alloc[kAllocators]      = {};
+    UINT64                     allocValue[kAllocators] = {};
+    ID3D12GraphicsCommandList* list                    = nullptr;
+    ID3D12CommandQueue*        queue                   = nullptr; // (not owned: the work queue or the present queue)
+    ID3D12Fence*               fence                   = nullptr;
+    HANDLE                     event                   = nullptr;
+    UINT64                     value                   = 0;
+    int                        cur                     = 0;
+    bool                       open                    = false;
 };
 
 struct Job
 {
     ID3D12Resource* images[kMaxImages] = {};
-    int count = 0;
-    int interval = 0;
-    double spacing = 0.0;
+    int             count              = 0;
+    int             interval           = 0;
+    double          spacing            = 0.0;
     UINT64 ready = 0; // the work queue's `ready` value after which the images are written (the present queue waits on it)
     unsigned id = 0;
 };
 
 struct Times
 {
-    double t[kTimes] = {};
-    bool generated[kTimes] = {};
-    unsigned n = 0; // since the last reset
-    double callSeconds = 0.0; // the present calls' total (the copy's recording and Present)
+    double   t[kTimes]         = {};
+    bool     generated[kTimes] = {};
+    unsigned n                 = 0;   // since the last reset
+    double   callSeconds       = 0.0; // the present calls' total (the copy's recording and Present)
 };
 
 struct Bridge
 {
-    bool probed = false;
-    const char* probeWhy = nullptr;
-    bool tried = false;
-    bool failed = false;
-    char why[192] = {};
-    Gl gl;
-    HWND hwnd = nullptr;
-    ID3D12Device* dev = nullptr;
+    bool          probed   = false;
+    const char*   probeWhy = nullptr;
+    bool          tried    = false;
+    bool          failed   = false;
+    char          why[192] = {};
+    Gl            gl;
+    HWND          hwnd = nullptr;
+    ID3D12Device* dev  = nullptr;
     // Two queues (fgperf, 2026-12-01): the work queue (NGX, the hand-overs with GL: it waits on GL's semaphore while GL
     // draws) and the present queue (the swapchain's: the copies into its back buffers and the presents). On one queue a
     // present queued behind the hand-over's wait for GL's whole next frame: the presents bunched after GL's frames.
-    ID3D12CommandQueue* queue = nullptr;        // the work queue
+    ID3D12CommandQueue* queue        = nullptr; // the work queue
     ID3D12CommandQueue* presentQueue = nullptr; // the present queue
-    ID3D12Fence* ready = nullptr;  // the work queue's: an image handed over by GL (the present queue waits on it)
-    UINT64 readyValue = 0;
-    ID3D12Fence* idleFence = nullptr; // (the main thread's flushQueue)
-    HANDLE idleEvent = nullptr;
-    UINT64 idleValue = 0;
-    volatile LONG64 presentSubmitted = 0; // the present recorder's fence value after its last copy (GL waits for it)
-    IDXGISwapChain3* swap = nullptr; // (null until something presents through it: Reflex, frame generation)
-    IDXGIFactory2* factory2 = nullptr;
-    bool tearing = false;
-    bool swapTried = false;
-    ID3D12Fence* shared = nullptr; // GL's semaphore and the queue's fence: the hand-overs
-    GLuint semaphore = 0;
-    UINT64 sharedValue = 0;
-    Recorder main;   // the work queue's (the main thread)
-    Recorder thread; // the present queue's (the present thread's; the main thread's before that thread starts)
-    Shared image;    // the window's image the main thread presents (GL's back buffer, the right way up)
-    GLuint fbo = 0;
-    int w = 0;
-    int h = 0;
-    volatile LONG presents = 0;
-    bool checkWanted = false;
-    bool checked = false;
-    int differing = 0;
+    ID3D12Fence*        ready = nullptr; // the work queue's: an image handed over by GL (the present queue waits on it)
+    UINT64              readyValue    = 0;
+    ID3D12Fence*        idleFence     = nullptr; // (the main thread's flushQueue)
+    HANDLE              idleEvent     = nullptr;
+    UINT64              idleValue     = 0;
+    volatile LONG64  presentSubmitted = 0; // the present recorder's fence value after its last copy (GL waits for it)
+    IDXGISwapChain3* swap             = nullptr; // (null until something presents through it: Reflex, frame generation)
+    IDXGIFactory2*   factory2         = nullptr;
+    bool             tearing          = false;
+    bool             swapTried        = false;
+    ID3D12Fence*     shared           = nullptr; // GL's semaphore and the queue's fence: the hand-overs
+    GLuint           semaphore        = 0;
+    UINT64           sharedValue      = 0;
+    Recorder         main;   // the work queue's (the main thread)
+    Recorder         thread; // the present queue's (the present thread's; the main thread's before that thread starts)
+    Shared           image;  // the window's image the main thread presents (GL's back buffer, the right way up)
+    GLuint           fbo         = 0;
+    int              w           = 0;
+    int              h           = 0;
+    volatile LONG    presents    = 0;
+    bool             checkWanted = false;
+    bool             checked     = false;
+    int              differing   = 0;
     // the present thread
-    HANDLE threadHandle = nullptr;
-    HANDLE beatTimer = nullptr; // the present thread's high-resolution waitable timer (nullptr: Sleep's)
-    CRITICAL_SECTION lock;
+    HANDLE             threadHandle = nullptr;
+    HANDLE             beatTimer    = nullptr; // the present thread's high-resolution waitable timer (nullptr: Sleep's)
+    CRITICAL_SECTION   lock;
     CONDITION_VARIABLE changed;
-    Job jobs[kJobs];
-    unsigned submitted = 0; // jobs handed over
-    unsigned done = 0;      // jobs presented
-    bool threadFailed = false;
-    Times times;
-    double qpcPeriod = 0.0;
+    Job                jobs[kJobs];
+    unsigned           submitted    = 0; // jobs handed over
+    unsigned           done         = 0; // jobs presented
+    bool               threadFailed = false;
+    Times              times;
+    double             qpcPeriod = 0.0;
 };
 Bridge bridge; // seat-shared: the one window's D3D12 device and swapchain
 
 void fail(const char* what, long code)
 {
     bridge.failed = true;
-    if(code)
+    if (code)
     {
-        q_snprintf(bridge.why, sizeof(bridge.why), "Couldn't present through Direct3D 12: %s (0x%08lX).", what,
-            static_cast<unsigned long>(code));
+        q_snprintf(bridge.why,
+                   sizeof(bridge.why),
+                   "Couldn't present through Direct3D 12: %s (0x%08lX).",
+                   what,
+                   static_cast<unsigned long>(code));
     }
     else
     {
@@ -176,7 +184,7 @@ void fail(const char* what, long code)
 template <typename T>
 void release(T*& p)
 {
-    if(p)
+    if (p)
     {
         p->Release();
         p = nullptr;
@@ -194,7 +202,7 @@ void release(T*& p)
 {
     SDL_SysWMinfo info;
     SDL_VERSION(&info.version);
-    if(SDL_GetWindowWMInfo(static_cast<SDL_Window*>(VID_GetWindow()), &info) != SDL_TRUE)
+    if (SDL_GetWindowWMInfo(static_cast<SDL_Window*>(VID_GetWindow()), &info) != SDL_TRUE)
     {
         return nullptr;
     }
@@ -212,10 +220,10 @@ template <typename F>
 {
     GLint n = 0;
     glGetIntegerv(GL_NUM_EXTENSIONS, &n);
-    for(GLint i = 0; i < n; i++)
+    for (GLint i = 0; i < n; i++)
     {
         const char* ext = reinterpret_cast<const char*>(GL_GetStringiFunc(GL_EXTENSIONS, static_cast<GLuint>(i)));
-        if(ext && strcmp(ext, name) == 0)
+        if (ext && strcmp(ext, name) == 0)
         {
             return true;
         }
@@ -225,7 +233,7 @@ template <typename F>
 
 [[nodiscard]] bool hasInterop()
 {
-    if(!hasExtension("GL_EXT_memory_object_win32") || !hasExtension("GL_EXT_semaphore_win32"))
+    if (!hasExtension("GL_EXT_memory_object_win32") || !hasExtension("GL_EXT_semaphore_win32"))
     {
         return false;
     }
@@ -235,55 +243,65 @@ template <typename F>
            getGl(g.deleteMemoryObjects, "glDeleteMemoryObjectsEXT") &&
            getGl(g.memoryObjectParameteriv, "glMemoryObjectParameterivEXT") &&
            getGl(g.importMemory, "glImportMemoryWin32HandleEXT") && getGl(g.texStorageMem2D, "glTexStorageMem2DEXT") &&
-           getGl(g.genSemaphores, "glGenSemaphoresEXT") &&
-           getGl(g.importSemaphore, "glImportSemaphoreWin32HandleEXT") &&
+           getGl(g.genSemaphores, "glGenSemaphoresEXT") && getGl(g.importSemaphore, "glImportSemaphoreWin32HandleEXT") &&
            getGl(g.semaphoreParameter, "glSemaphoreParameterui64vEXT") && getGl(g.signal, "glSignalSemaphoreEXT") &&
            getGl(g.wait, "glWaitSemaphoreEXT");
 }
 
 [[nodiscard]] GLenum glFormatOf(int dxgiFormat)
 {
-    switch(dxgiFormat)
+    switch (dxgiFormat)
     {
-        case DXGI_FORMAT_R16G16B16A16_FLOAT: return GL_RGBA16F;
-        case DXGI_FORMAT_R32_FLOAT: return GL_R32F;
-        case DXGI_FORMAT_R16G16_FLOAT: return GL_RG16F;
-        case DXGI_FORMAT_R8_UNORM: return GL_R8;
-        default: return GL_RGBA8;
+        case DXGI_FORMAT_R16G16B16A16_FLOAT:
+            return GL_RGBA16F;
+        case DXGI_FORMAT_R32_FLOAT:
+            return GL_R32F;
+        case DXGI_FORMAT_R16G16_FLOAT:
+            return GL_RG16F;
+        case DXGI_FORMAT_R8_UNORM:
+            return GL_R8;
+        default:
+            return GL_RGBA8;
     }
 }
 
 [[nodiscard]] bool makeRecorder(Recorder& r, ID3D12CommandQueue* queue)
 {
     r.queue = queue;
-    for(ID3D12CommandAllocator*& a : r.alloc)
+    for (ID3D12CommandAllocator*& a : r.alloc)
     {
-        if(FAILED(bridge.dev->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, __uuidof(ID3D12CommandAllocator),
-               reinterpret_cast<void**>(&a))))
+        if (FAILED(bridge.dev->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT,
+                                                      __uuidof(ID3D12CommandAllocator),
+                                                      reinterpret_cast<void**>(&a))))
         {
             return false;
         }
     }
-    if(FAILED(bridge.dev->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, r.alloc[0], nullptr,
-           __uuidof(ID3D12GraphicsCommandList), reinterpret_cast<void**>(&r.list))))
+    if (FAILED(bridge.dev->CreateCommandList(0,
+                                             D3D12_COMMAND_LIST_TYPE_DIRECT,
+                                             r.alloc[0],
+                                             nullptr,
+                                             __uuidof(ID3D12GraphicsCommandList),
+                                             reinterpret_cast<void**>(&r.list))))
     {
         return false;
     }
     r.list->Close();
     r.event = CreateEventW(nullptr, FALSE, FALSE, nullptr);
-    return r.event && SUCCEEDED(bridge.dev->CreateFence(0, D3D12_FENCE_FLAG_NONE, __uuidof(ID3D12Fence),
-                                  reinterpret_cast<void**>(&r.fence)));
+    return r.event &&
+           SUCCEEDED(
+               bridge.dev->CreateFence(0, D3D12_FENCE_FLAG_NONE, __uuidof(ID3D12Fence), reinterpret_cast<void**>(&r.fence)));
 }
 
 void freeRecorder(Recorder& r)
 {
-    for(ID3D12CommandAllocator*& a : r.alloc)
+    for (ID3D12CommandAllocator*& a : r.alloc)
     {
         release(a);
     }
     release(r.list);
     release(r.fence);
-    if(r.event)
+    if (r.event)
     {
         CloseHandle(r.event);
     }
@@ -292,7 +310,7 @@ void freeRecorder(Recorder& r)
 
 void waitValue(Recorder& r, UINT64 v)
 {
-    if(r.fence->GetCompletedValue() < v)
+    if (r.fence->GetCompletedValue() < v)
     {
         r.fence->SetEventOnCompletion(v, r.event);
         WaitForSingleObject(r.event, 5000);
@@ -301,13 +319,13 @@ void waitValue(Recorder& r, UINT64 v)
 
 [[nodiscard]] ID3D12GraphicsCommandList* record(Recorder& r)
 {
-    if(r.open)
+    if (r.open)
     {
         return r.list;
     }
     r.cur = (r.cur + 1) % kAllocators;
     waitValue(r, r.allocValue[r.cur]);
-    if(FAILED(r.alloc[r.cur]->Reset()) || FAILED(r.list->Reset(r.alloc[r.cur], nullptr)))
+    if (FAILED(r.alloc[r.cur]->Reset()) || FAILED(r.list->Reset(r.alloc[r.cur], nullptr)))
     {
         return nullptr;
     }
@@ -317,12 +335,12 @@ void waitValue(Recorder& r, UINT64 v)
 
 [[nodiscard]] bool execute(Recorder& r)
 {
-    if(!r.open)
+    if (!r.open)
     {
         return true;
     }
     r.open = false;
-    if(FAILED(r.list->Close()))
+    if (FAILED(r.list->Close()))
     {
         return false;
     }
@@ -330,8 +348,8 @@ void waitValue(Recorder& r, UINT64 v)
     r.queue->ExecuteCommandLists(1, lists);
     r.value++;
     r.allocValue[r.cur] = r.value;
-    const bool ok = SUCCEEDED(r.queue->Signal(r.fence, r.value));
-    if(&r == &bridge.thread)
+    const bool ok       = SUCCEEDED(r.queue->Signal(r.fence, r.value));
+    if (&r == &bridge.thread)
     {
         InterlockedExchange64(&bridge.presentSubmitted, static_cast<LONG64>(r.value));
     }
@@ -351,7 +369,7 @@ void flushQueue(ID3D12CommandQueue* q)
 {
     bridge.idleValue++;
     q->Signal(bridge.idleFence, bridge.idleValue);
-    if(bridge.idleFence->GetCompletedValue() < bridge.idleValue)
+    if (bridge.idleFence->GetCompletedValue() < bridge.idleValue)
     {
         bridge.idleFence->SetEventOnCompletion(bridge.idleValue, bridge.idleEvent);
         WaitForSingleObject(bridge.idleEvent, 5000);
@@ -369,47 +387,48 @@ void flushQueue(ID3D12CommandQueue* q)
 void copyTo(ID3D12GraphicsCommandList* list, ID3D12Resource* back, ID3D12Resource* src)
 {
     D3D12_RESOURCE_BARRIER b = {};
-    b.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
-    b.Transition.pResource = back;
+    b.Type                   = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
+    b.Transition.pResource   = back;
     b.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
     b.Transition.StateBefore = D3D12_RESOURCE_STATE_PRESENT;
-    b.Transition.StateAfter = D3D12_RESOURCE_STATE_COPY_DEST;
+    b.Transition.StateAfter  = D3D12_RESOURCE_STATE_COPY_DEST;
     list->ResourceBarrier(1, &b);
     list->CopyResource(back, src);
     b.Transition.StateBefore = D3D12_RESOURCE_STATE_COPY_DEST;
-    b.Transition.StateAfter = D3D12_RESOURCE_STATE_PRESENT;
+    b.Transition.StateAfter  = D3D12_RESOURCE_STATE_PRESENT;
     list->ResourceBarrier(1, &b);
 }
 
 // One image into the swapchain's current back buffer and presented (`r` the calling thread's recorder)
 [[nodiscard]] HRESULT presentImage(Recorder& r, ID3D12Resource* src, int interval, UINT64 ready)
 {
-    if(ready)
+    if (ready)
     {
         r.queue->Wait(bridge.ready, ready); // (GL's hand-over of the image, on the work queue)
     }
     ID3D12Resource* back = nullptr;
-    HRESULT hr = bridge.swap->GetBuffer(bridge.swap->GetCurrentBackBufferIndex(), __uuidof(ID3D12Resource),
-        reinterpret_cast<void**>(&back));
-    if(FAILED(hr))
+    HRESULT         hr   = bridge.swap->GetBuffer(bridge.swap->GetCurrentBackBufferIndex(),
+                                                  __uuidof(ID3D12Resource),
+                                                  reinterpret_cast<void**>(&back));
+    if (FAILED(hr))
     {
         return hr;
     }
     ID3D12GraphicsCommandList* list = record(r);
-    if(!list)
+    if (!list)
     {
         release(back);
         return E_FAIL;
     }
     copyTo(list, back, src);
     release(back);
-    if(!execute(r))
+    if (!execute(r))
     {
         return E_FAIL;
     }
     const int sync = q_min(abs(interval), 4);
     hr = bridge.swap->Present(static_cast<UINT>(sync), sync == 0 && bridge.tearing ? DXGI_PRESENT_ALLOW_TEARING : 0);
-    if(SUCCEEDED(hr))
+    if (SUCCEEDED(hr))
     {
         InterlockedIncrement(&bridge.presents);
     }
@@ -419,12 +438,12 @@ void copyTo(ID3D12GraphicsCommandList* list, ID3D12Resource* back, ID3D12Resourc
 // The window's image texture at w x h and the blit's framebuffer
 [[nodiscard]] bool makeTarget(int w, int h)
 {
-    if(!makeShared(bridge.image, w, h, DXGI_FORMAT_R8G8B8A8_UNORM))
+    if (!makeShared(bridge.image, w, h, DXGI_FORMAT_R8G8B8A8_UNORM))
     {
         fail("the shared window image", 0);
         return false;
     }
-    if(!bridge.fbo)
+    if (!bridge.fbo)
     {
         GL_GenFramebuffersFunc(1, &bridge.fbo);
     }
@@ -432,7 +451,7 @@ void copyTo(ID3D12GraphicsCommandList* list, ID3D12Resource* back, ID3D12Resourc
     GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, bridge.image.gl, 0);
     const GLenum status = GL_CheckFramebufferStatusFunc(GL_FRAMEBUFFER);
     GL_BindFramebufferFunc(GL_FRAMEBUFFER, 0);
-    if(status != GL_FRAMEBUFFER_COMPLETE)
+    if (status != GL_FRAMEBUFFER_COMPLETE)
     {
         fail("the shared texture's framebuffer is incomplete", static_cast<long>(status));
         return false;
@@ -444,32 +463,34 @@ void copyTo(ID3D12GraphicsCommandList* list, ID3D12Resource* back, ID3D12Resourc
 
 [[nodiscard]] IDXGIAdapter1* findAdapter(IDXGIFactory1* factory)
 {
-    GLubyte luid[8] = {};
-    bool haveLuid = false;
-    if(bridge.gl.getUnsignedBytev)
+    GLubyte luid[8]  = {};
+    bool    haveLuid = false;
+    if (bridge.gl.getUnsignedBytev)
     {
-        while(glGetError() != GL_NO_ERROR) {}
+        while (glGetError() != GL_NO_ERROR)
+        {
+        }
         bridge.gl.getUnsignedBytev(kDeviceLuid, luid);
         haveLuid = glGetError() == GL_NO_ERROR;
     }
-    IDXGIAdapter1* found = nullptr;
+    IDXGIAdapter1* found       = nullptr;
     IDXGIAdapter1* firstNvidia = nullptr;
-    for(UINT i = 0; !found; i++)
+    for (UINT i = 0; !found; i++)
     {
         IDXGIAdapter1* a = nullptr;
-        if(factory->EnumAdapters1(i, &a) == DXGI_ERROR_NOT_FOUND)
+        if (factory->EnumAdapters1(i, &a) == DXGI_ERROR_NOT_FOUND)
         {
             break;
         }
         DXGI_ADAPTER_DESC1 desc;
-        if(SUCCEEDED(a->GetDesc1(&desc)) && desc.VendorId == kNvidiaVendor && !(desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE))
+        if (SUCCEEDED(a->GetDesc1(&desc)) && desc.VendorId == kNvidiaVendor && !(desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE))
         {
-            if(haveLuid && memcmp(&desc.AdapterLuid, luid, sizeof(luid)) == 0)
+            if (haveLuid && memcmp(&desc.AdapterLuid, luid, sizeof(luid)) == 0)
             {
                 found = a;
                 continue;
             }
-            if(!firstNvidia)
+            if (!firstNvidia)
             {
                 firstNvidia = a;
                 continue;
@@ -477,7 +498,7 @@ void copyTo(ID3D12GraphicsCommandList* list, ID3D12Resource* back, ID3D12Resourc
         }
         a->Release();
     }
-    if(found)
+    if (found)
     {
         release(firstNvidia);
         return found;
@@ -488,26 +509,25 @@ void copyTo(ID3D12GraphicsCommandList* list, ID3D12Resource* back, ID3D12Resourc
 [[nodiscard]] bool createDevice()
 {
     using CreateFactoryFn = HRESULT(WINAPI*)(REFIID, void**);
-    HMODULE dxgi = LoadLibraryA("dxgi.dll");
-    HMODULE d3d12 = LoadLibraryA("d3d12.dll");
-    const auto createFactory =
-        dxgi ? reinterpret_cast<CreateFactoryFn>(GetProcAddress(dxgi, "CreateDXGIFactory1")) : nullptr;
-    const auto createDevice =
-        d3d12 ? reinterpret_cast<PFN_D3D12_CREATE_DEVICE>(GetProcAddress(d3d12, "D3D12CreateDevice")) : nullptr;
-    if(!createFactory || !createDevice)
+    HMODULE dxgi          = LoadLibraryA("dxgi.dll");
+    HMODULE d3d12         = LoadLibraryA("d3d12.dll");
+    const auto createFactory = dxgi ? reinterpret_cast<CreateFactoryFn>(GetProcAddress(dxgi, "CreateDXGIFactory1")) : nullptr;
+    const auto createDevice = d3d12 ? reinterpret_cast<PFN_D3D12_CREATE_DEVICE>(GetProcAddress(d3d12, "D3D12CreateDevice"))
+                                    : nullptr;
+    if (!createFactory || !createDevice)
     {
         fail("dxgi.dll or d3d12.dll missing", 0);
         return false;
     }
     IDXGIFactory1* factory = nullptr;
-    HRESULT hr = createFactory(__uuidof(IDXGIFactory1), reinterpret_cast<void**>(&factory));
-    if(FAILED(hr))
+    HRESULT        hr      = createFactory(__uuidof(IDXGIFactory1), reinterpret_cast<void**>(&factory));
+    if (FAILED(hr))
     {
         fail("CreateDXGIFactory1", hr);
         return false;
     }
     IDXGIAdapter1* adapter = findAdapter(factory);
-    if(!adapter)
+    if (!adapter)
     {
         release(factory);
         fail("no NVIDIA adapter in DXGI", 0);
@@ -515,31 +535,29 @@ void copyTo(ID3D12GraphicsCommandList* list, ID3D12Resource* back, ID3D12Resourc
     }
     hr = createDevice(adapter, D3D_FEATURE_LEVEL_11_0, __uuidof(ID3D12Device), reinterpret_cast<void**>(&bridge.dev));
     release(adapter);
-    if(FAILED(hr))
+    if (FAILED(hr))
     {
         release(factory);
         fail("D3D12CreateDevice", hr);
         return false;
     }
     D3D12_COMMAND_QUEUE_DESC qd = {};
-    qd.Type = D3D12_COMMAND_LIST_TYPE_DIRECT;
+    qd.Type                     = D3D12_COMMAND_LIST_TYPE_DIRECT;
     hr = bridge.dev->CreateCommandQueue(&qd, __uuidof(ID3D12CommandQueue), reinterpret_cast<void**>(&bridge.queue));
-    if(SUCCEEDED(hr))
+    if (SUCCEEDED(hr))
     {
-        hr = bridge.dev->CreateCommandQueue(&qd, __uuidof(ID3D12CommandQueue),
-            reinterpret_cast<void**>(&bridge.presentQueue));
+        hr = bridge.dev->CreateCommandQueue(&qd, __uuidof(ID3D12CommandQueue), reinterpret_cast<void**>(&bridge.presentQueue));
     }
-    if(SUCCEEDED(hr))
+    if (SUCCEEDED(hr))
     {
         hr = bridge.dev->CreateFence(0, D3D12_FENCE_FLAG_NONE, __uuidof(ID3D12Fence), reinterpret_cast<void**>(&bridge.ready));
     }
-    if(SUCCEEDED(hr))
+    if (SUCCEEDED(hr))
     {
-        hr = bridge.dev->CreateFence(0, D3D12_FENCE_FLAG_NONE, __uuidof(ID3D12Fence),
-            reinterpret_cast<void**>(&bridge.idleFence));
+        hr = bridge.dev->CreateFence(0, D3D12_FENCE_FLAG_NONE, __uuidof(ID3D12Fence), reinterpret_cast<void**>(&bridge.idleFence));
     }
     bridge.idleEvent = SUCCEEDED(hr) ? CreateEventW(nullptr, FALSE, FALSE, nullptr) : nullptr;
-    if(FAILED(hr) || !bridge.idleEvent)
+    if (FAILED(hr) || !bridge.idleEvent)
     {
         release(factory);
         fail("CreateCommandQueue", hr);
@@ -547,22 +565,21 @@ void copyTo(ID3D12GraphicsCommandList* list, ID3D12Resource* back, ID3D12Resourc
     }
 
     IDXGIFactory5* factory5 = nullptr;
-    if(SUCCEEDED(factory->QueryInterface(__uuidof(IDXGIFactory5), reinterpret_cast<void**>(&factory5))))
+    if (SUCCEEDED(factory->QueryInterface(__uuidof(IDXGIFactory5), reinterpret_cast<void**>(&factory5))))
     {
         BOOL allow = FALSE;
-        bridge.tearing = SUCCEEDED(factory5->CheckFeatureSupport(DXGI_FEATURE_PRESENT_ALLOW_TEARING, &allow,
-                             sizeof(allow))) &&
+        bridge.tearing = SUCCEEDED(factory5->CheckFeatureSupport(DXGI_FEATURE_PRESENT_ALLOW_TEARING, &allow, sizeof(allow))) &&
                          allow;
         release(factory5);
     }
     hr = factory->QueryInterface(__uuidof(IDXGIFactory2), reinterpret_cast<void**>(&bridge.factory2));
     release(factory);
-    if(FAILED(hr))
+    if (FAILED(hr))
     {
         fail("IDXGIFactory2", hr);
         return false;
     }
-    if(!makeRecorder(bridge.main, bridge.queue) || !makeRecorder(bridge.thread, bridge.presentQueue))
+    if (!makeRecorder(bridge.main, bridge.queue) || !makeRecorder(bridge.thread, bridge.presentQueue))
     {
         fail("the command lists", 0);
         return false;
@@ -571,20 +588,22 @@ void copyTo(ID3D12GraphicsCommandList* list, ID3D12Resource* back, ID3D12Resourc
     // the hand-overs' fence, GL's semaphore over it
     hr = bridge.dev->CreateFence(0, D3D12_FENCE_FLAG_SHARED, __uuidof(ID3D12Fence), reinterpret_cast<void**>(&bridge.shared));
     HANDLE handle = nullptr;
-    if(SUCCEEDED(hr))
+    if (SUCCEEDED(hr))
     {
         hr = bridge.dev->CreateSharedHandle(bridge.shared, nullptr, GENERIC_ALL, nullptr, &handle);
     }
-    if(FAILED(hr))
+    if (FAILED(hr))
     {
         fail("the shared fence", hr);
         return false;
     }
-    while(glGetError() != GL_NO_ERROR) {}
+    while (glGetError() != GL_NO_ERROR)
+    {
+    }
     bridge.gl.genSemaphores(1, &bridge.semaphore);
     bridge.gl.importSemaphore(bridge.semaphore, kHandleD3D12Fence, handle); // (the handle kept open: the session's)
     const GLenum err = glGetError();
-    if(err != GL_NO_ERROR)
+    if (err != GL_NO_ERROR)
     {
         fail("glImportSemaphoreWin32HandleEXT", static_cast<long>(err));
         return false;
@@ -604,25 +623,25 @@ void copyTo(ID3D12GraphicsCommandList* list, ID3D12Resource* back, ID3D12Resourc
     int h = 0;
     VID_LoadingSize(&w, &h);
     DXGI_SWAP_CHAIN_DESC1 sd = {};
-    sd.Width = static_cast<UINT>(q_max(w, 1));
-    sd.Height = static_cast<UINT>(q_max(h, 1));
-    sd.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
-    sd.SampleDesc.Count = 1;
-    sd.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
-    sd.BufferCount = 3; // (frame generation presents two images a frame)
-    sd.Scaling = DXGI_SCALING_STRETCH;
-    sd.SwapEffect = DXGI_SWAP_EFFECT_FLIP_DISCARD;
-    sd.AlphaMode = DXGI_ALPHA_MODE_IGNORE;
-    sd.Flags = bridge.tearing ? DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING : 0;
-    IDXGISwapChain1* swap1 = nullptr;
+    sd.Width                 = static_cast<UINT>(q_max(w, 1));
+    sd.Height                = static_cast<UINT>(q_max(h, 1));
+    sd.Format                = DXGI_FORMAT_R8G8B8A8_UNORM;
+    sd.SampleDesc.Count      = 1;
+    sd.BufferUsage           = DXGI_USAGE_RENDER_TARGET_OUTPUT;
+    sd.BufferCount           = 3; // (frame generation presents two images a frame)
+    sd.Scaling               = DXGI_SCALING_STRETCH;
+    sd.SwapEffect            = DXGI_SWAP_EFFECT_FLIP_DISCARD;
+    sd.AlphaMode             = DXGI_ALPHA_MODE_IGNORE;
+    sd.Flags                 = bridge.tearing ? DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING : 0;
+    IDXGISwapChain1* swap1   = nullptr;
     HRESULT hr = bridge.factory2->CreateSwapChainForHwnd(bridge.presentQueue, bridge.hwnd, &sd, nullptr, nullptr, &swap1);
-    if(SUCCEEDED(hr))
+    if (SUCCEEDED(hr))
     {
         bridge.factory2->MakeWindowAssociation(bridge.hwnd, DXGI_MWA_NO_ALT_ENTER | DXGI_MWA_NO_WINDOW_CHANGES);
         hr = swap1->QueryInterface(__uuidof(IDXGISwapChain3), reinterpret_cast<void**>(&bridge.swap));
         release(swap1);
     }
-    if(FAILED(hr))
+    if (FAILED(hr))
     {
         fail("CreateSwapChainForHwnd", hr);
         return false;
@@ -642,7 +661,7 @@ void teardown()
     freeRecorder(bridge.thread);
     release(bridge.ready);
     release(bridge.idleFence);
-    if(bridge.idleEvent)
+    if (bridge.idleEvent)
     {
         CloseHandle(bridge.idleEvent);
         bridge.idleEvent = nullptr;
@@ -656,27 +675,32 @@ void teardown()
 // bottom-up. D3D's copy read back through a readback buffer.
 void compareImages()
 {
-    const int w = bridge.w;
-    const int h = bridge.h;
-    auto* tex = static_cast<ID3D12Resource*>(bridge.image.d3d);
-    const D3D12_RESOURCE_DESC desc = tex->GetDesc();
-    D3D12_PLACED_SUBRESOURCE_FOOTPRINT fp = {};
-    UINT64 total = 0;
+    const int                          w     = bridge.w;
+    const int                          h     = bridge.h;
+    auto*                              tex   = static_cast<ID3D12Resource*>(bridge.image.d3d);
+    const D3D12_RESOURCE_DESC          desc  = tex->GetDesc();
+    D3D12_PLACED_SUBRESOURCE_FOOTPRINT fp    = {};
+    UINT64                             total = 0;
     bridge.dev->GetCopyableFootprints(&desc, 0, 1, 0, &fp, nullptr, nullptr, &total);
-    D3D12_HEAP_PROPERTIES hp = {};
-    hp.Type = D3D12_HEAP_TYPE_READBACK;
-    D3D12_RESOURCE_DESC bd = {};
-    bd.Dimension = D3D12_RESOURCE_DIMENSION_BUFFER;
-    bd.Width = total;
-    bd.Height = 1;
-    bd.DepthOrArraySize = 1;
-    bd.MipLevels = 1;
-    bd.SampleDesc.Count = 1;
-    bd.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
-    ID3D12Resource* buf = nullptr;
+    D3D12_HEAP_PROPERTIES hp        = {};
+    hp.Type                         = D3D12_HEAP_TYPE_READBACK;
+    D3D12_RESOURCE_DESC bd          = {};
+    bd.Dimension                    = D3D12_RESOURCE_DIMENSION_BUFFER;
+    bd.Width                        = total;
+    bd.Height                       = 1;
+    bd.DepthOrArraySize             = 1;
+    bd.MipLevels                    = 1;
+    bd.SampleDesc.Count             = 1;
+    bd.Layout                       = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
+    ID3D12Resource*            buf  = nullptr;
     ID3D12GraphicsCommandList* list = nullptr;
-    if(FAILED(bridge.dev->CreateCommittedResource(&hp, D3D12_HEAP_FLAG_NONE, &bd, D3D12_RESOURCE_STATE_COPY_DEST, nullptr,
-           __uuidof(ID3D12Resource), reinterpret_cast<void**>(&buf))) ||
+    if (FAILED(bridge.dev->CreateCommittedResource(&hp,
+                                                   D3D12_HEAP_FLAG_NONE,
+                                                   &bd,
+                                                   D3D12_RESOURCE_STATE_COPY_DEST,
+                                                   nullptr,
+                                                   __uuidof(ID3D12Resource),
+                                                   reinterpret_cast<void**>(&buf))) ||
         !(list = record(bridge.main)))
     {
         release(buf);
@@ -684,16 +708,16 @@ void compareImages()
         return;
     }
     D3D12_TEXTURE_COPY_LOCATION dst = {};
-    dst.pResource = buf;
-    dst.Type = D3D12_TEXTURE_COPY_TYPE_PLACED_FOOTPRINT;
-    dst.PlacedFootprint = fp;
+    dst.pResource                   = buf;
+    dst.Type                        = D3D12_TEXTURE_COPY_TYPE_PLACED_FOOTPRINT;
+    dst.PlacedFootprint             = fp;
     D3D12_TEXTURE_COPY_LOCATION src = {};
-    src.pResource = tex;
-    src.Type = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;
-    src.SubresourceIndex = 0;
+    src.pResource                   = tex;
+    src.Type                        = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;
+    src.SubresourceIndex            = 0;
     list->CopyTextureRegion(&dst, 0, 0, 0, &src, nullptr);
     void* mapped = nullptr;
-    if(!execute(bridge.main) || (flush(bridge.main), FAILED(buf->Map(0, nullptr, &mapped))))
+    if (!execute(bridge.main) || (flush(bridge.main), FAILED(buf->Map(0, nullptr, &mapped))))
     {
         release(buf);
         bridge.differing = -1;
@@ -705,14 +729,14 @@ void compareImages()
     glPixelStorei(GL_PACK_ALIGNMENT, 1);
     glReadPixels(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, gl.data());
     int differ = 0;
-    for(int y = 0; y < h; y++)
+    for (int y = 0; y < h; y++)
     {
         const unsigned char* d3dRow = static_cast<const unsigned char*>(mapped) + fp.Offset + fp.Footprint.RowPitch * y;
-        const unsigned char* glRow = gl.data() + static_cast<size_t>(h - 1 - y) * w * 4;
-        for(int x = 0; x < w; x++)
+        const unsigned char* glRow  = gl.data() + static_cast<size_t>(h - 1 - y) * w * 4;
+        for (int x = 0; x < w; x++)
         {
             // (alpha ignored: the window's is undefined)
-            if(memcmp(d3dRow + x * 4, glRow + x * 4, 3) != 0)
+            if (memcmp(d3dRow + x * 4, glRow + x * 4, 3) != 0)
             {
                 differ++;
             }
@@ -730,24 +754,24 @@ void compareImages()
 // the beat (fgperf).
 void waitUntil(double t)
 {
-    for(;;)
+    for (;;)
     {
         const double left = t - now();
-        if(left <= 0.0)
+        if (left <= 0.0)
         {
             return;
         }
-        if(left > 0.0006 && bridge.beatTimer)
+        if (left > 0.0006 && bridge.beatTimer)
         {
             LARGE_INTEGER due;
             due.QuadPart = -static_cast<LONGLONG>((left - 0.0003) * 1e7); // (relative, 100 ns units)
-            if(SetWaitableTimer(bridge.beatTimer, &due, 0, nullptr, nullptr, FALSE))
+            if (SetWaitableTimer(bridge.beatTimer, &due, 0, nullptr, nullptr, FALSE))
             {
                 WaitForSingleObject(bridge.beatTimer, 100);
                 continue;
             }
         }
-        if(left > 0.002 && !bridge.beatTimer)
+        if (left > 0.002 && !bridge.beatTimer)
         {
             Sleep(static_cast<DWORD>((left - 0.0015) * 1000.0));
         }
@@ -761,10 +785,10 @@ void waitUntil(double t)
 DWORD WINAPI presentThread(void*)
 {
     double last = 0.0;
-    for(;;)
+    for (;;)
     {
         EnterCriticalSection(&bridge.lock);
-        while(bridge.done == bridge.submitted)
+        while (bridge.done == bridge.submitted)
         {
             SleepConditionVariableCS(&bridge.changed, &bridge.lock, INFINITE);
         }
@@ -778,21 +802,21 @@ DWORD WINAPI presentThread(void*)
         // frames a second, fgperf 2026-12-01.) The first image not sooner than half a spacing after the last present
         // (a job that came early, right after the last real image). Times are the presents' starts (a Present that
         // blocks doesn't shift the beat).
-        for(int i = 0; i < job.count; i++)
+        for (int i = 0; i < job.count; i++)
         {
             const double target = last + (i == 0 ? 0.5 : 1.0) * job.spacing;
             waitUntil(target);
-            last = q_max(now(), target);
-            const HRESULT hr = presentImage(bridge.thread, job.images[i], job.interval, job.ready);
-            const double called = now() - last;
+            last                 = q_max(now(), target);
+            const HRESULT hr     = presentImage(bridge.thread, job.images[i], job.interval, job.ready);
+            const double  called = now() - last;
             EnterCriticalSection(&bridge.lock);
             bridge.times.callSeconds += called;
-            if(FAILED(hr))
+            if (FAILED(hr))
             {
                 bridge.threadFailed = true;
             }
-            Times& t = bridge.times;
-            t.t[t.n % kTimes] = last;
+            Times& t                  = bridge.times;
+            t.t[t.n % kTimes]         = last;
             t.generated[t.n % kTimes] = i < job.count - 1;
             t.n++;
             LeaveCriticalSection(&bridge.lock);
@@ -810,24 +834,27 @@ DWORD WINAPI presentThread(void*)
     int w = 0;
     int h = 0;
     VID_LoadingSize(&w, &h);
-    if(w <= 0 || h <= 0)
+    if (w <= 0 || h <= 0)
     {
         return false;
     }
-    if(w == bridge.w && h == bridge.h && bridge.image.d3d)
+    if (w == bridge.w && h == bridge.h && bridge.image.d3d)
     {
         return true;
     }
-    if(bridge.threadHandle)
+    if (bridge.threadHandle)
     {
         waitJob(bridge.submitted);
     }
     flush(bridge.main);
     flushQueue(bridge.presentQueue);
     freeShared(bridge.image);
-    const HRESULT hr = bridge.swap->ResizeBuffers(0, static_cast<UINT>(w), static_cast<UINT>(h), DXGI_FORMAT_UNKNOWN,
-        bridge.tearing ? DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING : 0);
-    if(FAILED(hr))
+    const HRESULT hr = bridge.swap->ResizeBuffers(0,
+                                                  static_cast<UINT>(w),
+                                                  static_cast<UINT>(h),
+                                                  DXGI_FORMAT_UNKNOWN,
+                                                  bridge.tearing ? DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING : 0);
+    if (FAILED(hr))
     {
         fail("ResizeBuffers", hr);
         return false;
@@ -839,26 +866,25 @@ DWORD WINAPI presentThread(void*)
 
 const char* probe()
 {
-    if(vr_nvidia_force_unavailable.value == 1.f)
+    if (vr_nvidia_force_unavailable.value == 1.f)
     {
         return "Not an NVIDIA graphics card.";
     }
-    if(vr_nvidia_force_unavailable.value == 2.f)
+    if (vr_nvidia_force_unavailable.value == 2.f)
     {
         return "The graphics driver lacks GL_EXT_memory_object_win32 / GL_EXT_semaphore_win32 (update the NVIDIA driver).";
     }
-    if(!bridge.probed)
+    if (!bridge.probed)
     {
-        bridge.probed = true;
+        bridge.probed      = true;
         const char* vendor = reinterpret_cast<const char*>(glGetString(GL_VENDOR));
-        if(!vendor || !strstr(vendor, "NVIDIA"))
+        if (!vendor || !strstr(vendor, "NVIDIA"))
         {
             bridge.probeWhy = "Not an NVIDIA graphics card.";
         }
-        else if(!hasInterop())
+        else if (!hasInterop())
         {
-            bridge.probeWhy =
-                "The graphics driver lacks GL_EXT_memory_object_win32 / GL_EXT_semaphore_win32 (update the NVIDIA driver).";
+            bridge.probeWhy = "The graphics driver lacks GL_EXT_memory_object_win32 / GL_EXT_semaphore_win32 (update the NVIDIA driver).";
         }
     }
     return bridge.probeWhy;
@@ -866,22 +892,22 @@ const char* probe()
 
 bool startDevice()
 {
-    if(bridge.dev && bridge.semaphore && !bridge.failed)
+    if (bridge.dev && bridge.semaphore && !bridge.failed)
     {
         return true;
     }
-    if(bridge.tried || probe())
+    if (bridge.tried || probe())
     {
         return false;
     }
     bridge.tried = true;
-    bridge.hwnd = windowHandle();
-    if(!bridge.hwnd)
+    bridge.hwnd  = windowHandle();
+    if (!bridge.hwnd)
     {
         fail("no window handle", 0);
         return false;
     }
-    if(!createDevice())
+    if (!createDevice())
     {
         teardown();
         return false;
@@ -892,22 +918,24 @@ bool startDevice()
 
 bool start()
 {
-    if(bridge.swap && !bridge.failed)
+    if (bridge.swap && !bridge.failed)
     {
         return true;
     }
-    if(!startDevice() || bridge.swapTried)
+    if (!startDevice() || bridge.swapTried)
     {
         return false;
     }
     bridge.swapTried = true;
-    if(!createSwapchain() || !makeTarget(bridge.w, bridge.h))
+    if (!createSwapchain() || !makeTarget(bridge.w, bridge.h))
     {
         teardown();
         return false;
     }
-    Con_DPrintf("d3dbridge: presenting through a DXGI flip swapchain, %dx%d%s\n", bridge.w, bridge.h,
-        bridge.tearing ? ", tearing allowed" : "");
+    Con_DPrintf("d3dbridge: presenting through a DXGI flip swapchain, %dx%d%s\n",
+                bridge.w,
+                bridge.h,
+                bridge.tearing ? ", tearing allowed" : "");
     return true;
 }
 
@@ -944,41 +972,51 @@ bool submit()
 bool makeShared(Shared& s, int w, int h, int dxgiFormat, bool uav)
 {
     freeShared(s);
-    if(!device())
+    if (!device())
     {
         return false;
     }
     D3D12_HEAP_PROPERTIES hp = {};
-    hp.Type = D3D12_HEAP_TYPE_DEFAULT;
-    D3D12_RESOURCE_DESC rd = {};
-    rd.Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D;
-    rd.Width = static_cast<UINT64>(w);
-    rd.Height = static_cast<UINT>(h);
-    rd.DepthOrArraySize = 1;
-    rd.MipLevels = 1;
-    rd.Format = static_cast<DXGI_FORMAT>(dxgiFormat);
-    rd.SampleDesc.Count = 1;
-    rd.Layout = D3D12_TEXTURE_LAYOUT_UNKNOWN;
+    hp.Type                  = D3D12_HEAP_TYPE_DEFAULT;
+    D3D12_RESOURCE_DESC rd   = {};
+    rd.Dimension             = D3D12_RESOURCE_DIMENSION_TEXTURE2D;
+    rd.Width                 = static_cast<UINT64>(w);
+    rd.Height                = static_cast<UINT>(h);
+    rd.DepthOrArraySize      = 1;
+    rd.MipLevels             = 1;
+    rd.Format                = static_cast<DXGI_FORMAT>(dxgiFormat);
+    rd.SampleDesc.Count      = 1;
+    rd.Layout                = D3D12_TEXTURE_LAYOUT_UNKNOWN;
     // (simultaneous access: GL and D3D take turns, the resource always back in COMMON between command lists)
-    rd.Flags = D3D12_RESOURCE_FLAG_ALLOW_SIMULTANEOUS_ACCESS | D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET |
-               (uav ? D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS : D3D12_RESOURCE_FLAG_NONE);
-    ID3D12Resource* tex = nullptr;
-    HRESULT hr = bridge.dev->CreateCommittedResource(&hp, D3D12_HEAP_FLAG_SHARED, &rd, D3D12_RESOURCE_STATE_COMMON, nullptr,
-        __uuidof(ID3D12Resource), reinterpret_cast<void**>(&tex));
-    HANDLE handle = nullptr;
-    if(SUCCEEDED(hr))
+    rd.Flags               = D3D12_RESOURCE_FLAG_ALLOW_SIMULTANEOUS_ACCESS | D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET |
+                             (uav ? D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS : D3D12_RESOURCE_FLAG_NONE);
+    ID3D12Resource* tex    = nullptr;
+    HRESULT         hr     = bridge.dev->CreateCommittedResource(&hp,
+                                                                 D3D12_HEAP_FLAG_SHARED,
+                                                                 &rd,
+                                                                 D3D12_RESOURCE_STATE_COMMON,
+                                                                 nullptr,
+                                                                 __uuidof(ID3D12Resource),
+                                                                 reinterpret_cast<void**>(&tex));
+    HANDLE          handle = nullptr;
+    if (SUCCEEDED(hr))
     {
         hr = bridge.dev->CreateSharedHandle(tex, nullptr, GENERIC_ALL, nullptr, &handle);
     }
-    if(FAILED(hr))
+    if (FAILED(hr))
     {
-        Con_Printf("d3dbridge: a shared texture (format %d, %dx%d): 0x%08lX\n", dxgiFormat, w, h,
-            static_cast<unsigned long>(hr));
+        Con_Printf("d3dbridge: a shared texture (format %d, %dx%d): 0x%08lX\n",
+                   dxgiFormat,
+                   w,
+                   h,
+                   static_cast<unsigned long>(hr));
         release(tex);
         return false;
     }
     const D3D12_RESOURCE_ALLOCATION_INFO info = bridge.dev->GetResourceAllocationInfo(0, 1, &rd);
-    while(glGetError() != GL_NO_ERROR) {}
+    while (glGetError() != GL_NO_ERROR)
+    {
+    }
     GLuint memory = 0;
     bridge.gl.createMemoryObjects(1, &memory);
     const GLint dedicated = GL_TRUE;
@@ -991,7 +1029,7 @@ bool makeShared(Shared& s, int w, int h, int dxgiFormat, bool uav)
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
     const GLenum err = glGetError();
-    if(err != GL_NO_ERROR)
+    if (err != GL_NO_ERROR)
     {
         Con_Printf("d3dbridge: GL's import of a shared texture (format %d, %dx%d): GL error 0x%04X\n", dxgiFormat, w, h, err);
         GL_DeleteNativeTexture(gl);
@@ -1000,30 +1038,30 @@ bool makeShared(Shared& s, int w, int h, int dxgiFormat, bool uav)
         release(tex);
         return false;
     }
-    s.d3d = tex;
+    s.d3d    = tex;
     s.handle = handle; // (GL may import it later than the call: its driver thread; closed with the texture)
-    s.gl = gl;
+    s.gl     = gl;
     s.memory = memory;
-    s.w = w;
-    s.h = h;
+    s.w      = w;
+    s.h      = h;
     return true;
 }
 
 void freeShared(Shared& s)
 {
-    if(s.gl)
+    if (s.gl)
     {
         GL_DeleteNativeTexture(s.gl);
     }
-    if(s.memory && bridge.gl.deleteMemoryObjects)
+    if (s.memory && bridge.gl.deleteMemoryObjects)
     {
         bridge.gl.deleteMemoryObjects(1, &s.memory);
     }
-    if(s.d3d)
+    if (s.d3d)
     {
         static_cast<ID3D12Resource*>(s.d3d)->Release();
     }
-    if(s.handle)
+    if (s.handle)
     {
         CloseHandle(s.handle);
     }
@@ -1032,12 +1070,12 @@ void freeShared(Shared& s)
 
 bool lockForGL()
 {
-    if(!device())
+    if (!device())
     {
         return false;
     }
     // (the present queue's copies submitted so far read images GL may now write: the window image, a set's)
-    if(const LONG64 copied = InterlockedCompareExchange64(&bridge.presentSubmitted, 0, 0))
+    if (const LONG64 copied = InterlockedCompareExchange64(&bridge.presentSubmitted, 0, 0))
     {
         bridge.queue->Wait(bridge.thread.fence, static_cast<UINT64>(copied));
     }
@@ -1050,7 +1088,7 @@ bool lockForGL()
 
 void unlockForD3D()
 {
-    if(!device())
+    if (!device())
     {
         return;
     }
@@ -1063,19 +1101,19 @@ void unlockForD3D()
 
 bool present(int interval)
 {
-    if(!running() || !followWindow())
+    if (!running() || !followWindow())
     {
         return false;
     }
     const int w = bridge.w;
     const int h = bridge.h;
-    if(bridge.threadHandle) // (frame generation started: every present through its thread, in order)
+    if (bridge.threadHandle) // (frame generation started: every present through its thread, in order)
     {
         waitJob(bridge.submitted);
     }
 
     // GL's window back buffer into the shared texture, upside down (GL's rows run bottom-up, D3D's top-down)
-    if(!lockForGL())
+    if (!lockForGL())
     {
         return false;
     }
@@ -1085,14 +1123,14 @@ bool present(int interval)
     GL_BindFramebufferFunc(GL_FRAMEBUFFER, 0);
     unlockForD3D();
 
-    if(bridge.checkWanted)
+    if (bridge.checkWanted)
     {
         bridge.checkWanted = false;
         compareImages();
         bridge.checked = true;
     }
 
-    if(bridge.threadHandle)
+    if (bridge.threadHandle)
     {
         void* images[] = {bridge.image.d3d};
         (void)presentFrames(images, 1, interval, 0.0);
@@ -1100,7 +1138,7 @@ bool present(int interval)
     }
     // (the present recorder: the present thread's once it starts, the main thread's until then)
     const HRESULT hr = presentImage(bridge.thread, static_cast<ID3D12Resource*>(bridge.image.d3d), interval, markReady());
-    if(FAILED(hr))
+    if (FAILED(hr))
     {
         fail("Present", hr);
         return false;
@@ -1110,17 +1148,19 @@ bool present(int interval)
 
 unsigned presentFrames(void* const* images, int count, int interval, double spacing)
 {
-    if(!running() || count <= 0)
+    if (!running() || count <= 0)
     {
         return 0;
     }
-    if(!bridge.threadHandle)
+    if (!bridge.threadHandle)
     {
         // (the main thread's presents were on the same present recorder and queue: the thread's follow in order)
-        bridge.beatTimer = CreateWaitableTimerExW(nullptr, nullptr, 0x00000002 /* CREATE_WAITABLE_TIMER_HIGH_RESOLUTION */,
-            TIMER_ALL_ACCESS);
+        bridge.beatTimer    = CreateWaitableTimerExW(nullptr,
+                                                     nullptr,
+                                                     0x00000002 /* CREATE_WAITABLE_TIMER_HIGH_RESOLUTION */,
+                                                     TIMER_ALL_ACCESS);
         bridge.threadHandle = CreateThread(nullptr, 0, presentThread, nullptr, 0, nullptr);
-        if(!bridge.threadHandle)
+        if (!bridge.threadHandle)
         {
             fail("the present thread", static_cast<long>(GetLastError()));
             return 0;
@@ -1129,24 +1169,24 @@ unsigned presentFrames(void* const* images, int count, int interval, double spac
         Con_DPrintf("d3dbridge: presenting from a present thread\n");
     }
     EnterCriticalSection(&bridge.lock);
-    while(bridge.submitted - bridge.done >= kJobs - 1)
+    while (bridge.submitted - bridge.done >= kJobs - 1)
     {
         SleepConditionVariableCS(&bridge.changed, &bridge.lock, INFINITE);
     }
-    Job& job = bridge.jobs[(bridge.submitted + 1) % kJobs];
+    Job& job  = bridge.jobs[(bridge.submitted + 1) % kJobs];
     job.count = q_min(count, kMaxImages);
-    for(int i = 0; i < job.count; i++)
+    for (int i = 0; i < job.count; i++)
     {
         job.images[i] = static_cast<ID3D12Resource*>(images[i]);
     }
     job.interval = interval;
-    job.spacing = spacing;
-    job.ready = markReady(); // (the caller handed the images over: unlockForD3D)
-    job.id = ++bridge.submitted;
+    job.spacing  = spacing;
+    job.ready    = markReady(); // (the caller handed the images over: unlockForD3D)
+    job.id       = ++bridge.submitted;
     WakeAllConditionVariable(&bridge.changed);
     const bool threadFailed = bridge.threadFailed;
     LeaveCriticalSection(&bridge.lock);
-    if(threadFailed)
+    if (threadFailed)
     {
         fail("Present (the present thread)", 0);
     }
@@ -1155,7 +1195,7 @@ unsigned presentFrames(void* const* images, int count, int interval, double spac
 
 bool jobDone(unsigned job)
 {
-    if(!bridge.threadHandle)
+    if (!bridge.threadHandle)
     {
         return true;
     }
@@ -1167,12 +1207,12 @@ bool jobDone(unsigned job)
 
 void waitJob(unsigned job)
 {
-    if(!bridge.threadHandle)
+    if (!bridge.threadHandle)
     {
         return;
     }
     EnterCriticalSection(&bridge.lock);
-    while(static_cast<int>(bridge.done - job) < 0)
+    while (static_cast<int>(bridge.done - job) < 0)
     {
         SleepConditionVariableCS(&bridge.changed, &bridge.lock, 1000);
     }
@@ -1186,7 +1226,7 @@ bool threadRunning()
 
 void idle()
 {
-    if(!device())
+    if (!device())
     {
         return;
     }
@@ -1204,61 +1244,61 @@ void windowSize(int& w, int& h)
 PresentStats presentStats()
 {
     PresentStats s;
-    if(!bridge.threadHandle)
+    if (!bridge.threadHandle)
     {
         return s;
     }
     EnterCriticalSection(&bridge.lock);
     const Times t = bridge.times;
     LeaveCriticalSection(&bridge.lock);
-    const unsigned n = q_min(t.n, static_cast<unsigned>(kTimes));
+    const unsigned n     = q_min(t.n, static_cast<unsigned>(kTimes));
     const unsigned first = t.n - n;
-    double sum = 0.0, sum2 = 0.0, g2r = 0.0, r2g = 0.0;
-    int gaps = 0, nG2r = 0, nR2g = 0;
-    for(unsigned i = first; i < t.n; i++)
+    double         sum = 0.0, sum2 = 0.0, g2r = 0.0, r2g = 0.0;
+    int            gaps = 0, nG2r = 0, nR2g = 0;
+    for (unsigned i = first; i < t.n; i++)
     {
         const bool gen = t.generated[i % kTimes];
         s.generated += gen ? 1 : 0;
         s.real += gen ? 0 : 1;
-        if(i == first)
+        if (i == first)
         {
             continue;
         }
-        const double gap = 1000.0 * (t.t[i % kTimes] - t.t[(i - 1) % kTimes]);
-        const bool prevGen = t.generated[(i - 1) % kTimes];
+        const double gap     = 1000.0 * (t.t[i % kTimes] - t.t[(i - 1) % kTimes]);
+        const bool   prevGen = t.generated[(i - 1) % kTimes];
         sum += gap;
         sum2 += gap * gap;
         gaps++;
-        if(prevGen && !gen)
+        if (prevGen && !gen)
         {
             g2r += gap;
             nG2r++;
         }
-        else if(!prevGen && gen)
+        else if (!prevGen && gen)
         {
             r2g += gap;
             nR2g++;
         }
     }
-    if(gaps)
+    if (gaps)
     {
-        s.meanGapMs = sum / gaps;
+        s.meanGapMs   = sum / gaps;
         s.spreadGapMs = za::sqrt(q_max(0.0, sum2 / gaps - s.meanGapMs * s.meanGapMs));
     }
     s.meanGenToRealMs = nG2r ? g2r / nG2r : 0.0;
-    s.meanCallMs = t.n ? 1000.0 * t.callSeconds / t.n : 0.0;
+    s.meanCallMs      = t.n ? 1000.0 * t.callSeconds / t.n : 0.0;
     s.meanRealToGenMs = nR2g ? r2g / nR2g : 0.0;
     return s;
 }
 
 void resetPresentStats()
 {
-    if(!bridge.threadHandle)
+    if (!bridge.threadHandle)
     {
         return;
     }
     EnterCriticalSection(&bridge.lock);
-    bridge.times.n = 0;
+    bridge.times.n           = 0;
     bridge.times.callSeconds = 0.0;
     LeaveCriticalSection(&bridge.lock);
 }
@@ -1266,8 +1306,8 @@ void resetPresentStats()
 void requestCheck()
 {
     bridge.checkWanted = true;
-    bridge.checked = false;
-    bridge.differing = 0;
+    bridge.checked     = false;
+    bridge.differing   = 0;
 }
 
 bool checked()
@@ -1323,7 +1363,9 @@ bool lockForGL()
 {
     return false;
 }
-void unlockForD3D() {}
+void unlockForD3D()
+{
+}
 bool running()
 {
     return false;
@@ -1348,12 +1390,16 @@ bool jobDone(unsigned)
 {
     return true;
 }
-void waitJob(unsigned) {}
+void waitJob(unsigned)
+{
+}
 bool threadRunning()
 {
     return false;
 }
-void idle() {}
+void idle()
+{
+}
 void windowSize(int& w, int& h)
 {
     w = h = 0;
@@ -1362,8 +1408,12 @@ PresentStats presentStats()
 {
     return {};
 }
-void resetPresentStats() {}
-void requestCheck() {}
+void resetPresentStats()
+{
+}
+void requestCheck()
+{
+}
 bool checked()
 {
     return false;
@@ -1381,10 +1431,15 @@ unsigned presents()
 
 void registerCommands()
 {
-    Cmd_AddCommand("vr_d3dbridge_check", [] {
-        if(!running())
+    Cmd_AddCommand("vr_d3dbridge_check",
+                   []
+    {
+        if (!running())
         {
-            Con_Printf("d3dbridge_check: not running (%s)\n", failure() ? failure() : probe() ? probe() : "not started");
+            Con_Printf("d3dbridge_check: not running (%s)\n",
+                       failure() ? failure()
+                       : probe() ? probe()
+                                 : "not started");
             return;
         }
         requestCheck();
@@ -1392,8 +1447,10 @@ void registerCommands()
 #ifdef QVR_D3DBRIDGE
     // vr_d3dbridge_resize <w> <h> (tests): the window resized as a player's drag would (run.sh's -width/-height lock
     // vid_width): the swapchain's buffers and the shared texture made again at the next present
-    Cmd_AddCommand("vr_d3dbridge_resize", [] {
-        if(Cmd_Argc() > 2)
+    Cmd_AddCommand("vr_d3dbridge_resize",
+                   []
+    {
+        if (Cmd_Argc() > 2)
         {
             SDL_SetWindowSize(static_cast<SDL_Window*>(VID_GetWindow()), atoi(Cmd_Argv(1)), atoi(Cmd_Argv(2)));
         }

@@ -84,7 +84,7 @@
 namespace qvr::motion
 {
 
-Row captureRow(bool tick, double svDt); // vr_motion.cpp: this frame's row, as the recorder makes it
+Row        captureRow(bool tick, double svDt); // vr_motion.cpp: this frame's row, as the recorder makes it
 za::String resolveTake(const za::String& arg);
 za::String weaponSettingsLine(); // vr_motion.cpp: the header's "weapon settings" line as it would be written now
 
@@ -108,15 +108,15 @@ bool fixedLoading = false;
 za::Vector<za::String> split(za::StringView s, char sep)
 {
     za::Vector<za::String> out;
-    za::String cur;
-    for(const char c : s)
+    za::String             cur;
+    for (const char c : s)
     {
-        if(c == sep)
+        if (c == sep)
         {
             out.pushBack(cur);
             cur.clear();
         }
-        else if(c != '\r')
+        else if (c != '\r')
         {
             cur += c;
         }
@@ -132,24 +132,24 @@ namespace
 [[nodiscard]] za::Vector<Event> parseEvents(const za::String& cell)
 {
     za::Vector<Event> out;
-    if(cell.empty())
+    if (cell.empty())
     {
         return out;
     }
-    for(const za::String& e : split(cell, ';'))
+    for (const za::String& e : split(cell, ';'))
     {
         const za::Vector<za::String> f = split(e, ':');
-        if(f.size() < 9)
+        if (f.size() < 9)
         {
             continue;
         }
         Event ev;
-        ev.kind = f[0];
-        ev.sub = f[1];
-        ev.hand = f[2] == "main" ? HAND_MAIN : f[2] == "off" ? HAND_OFF : -1;
+        ev.kind  = f[0];
+        ev.sub   = f[1];
+        ev.hand  = f[2] == "main" ? HAND_MAIN : f[2] == "off" ? HAND_OFF : -1;
         ev.value = strtof(f[3].cStr(), nullptr);
         ev.hasAt = !f[4].empty();
-        if(ev.hasAt)
+        if (ev.hasAt)
         {
             ev.at = {strtof(f[4].cStr(), nullptr), strtof(f[5].cStr(), nullptr), strtof(f[6].cStr(), nullptr)};
         }
@@ -164,42 +164,43 @@ namespace
 [[nodiscard]] bool loadTake(const za::String& path, Take& take, za::String& error)
 {
     za::String text;
-    if(!files::readText(path.cStr(), text, files::Mode::Binary))
+    if (!files::readText(path.cStr(), text, files::Mode::Binary))
     {
         error = "can't open " + path;
         return false;
     }
-    take = Take{};
+    take      = Take{};
     take.path = path;
     take.name = za::String{files::fileName(path)};
 
     za::Vector<za::StringView> lines;
     files::forLines(text, [&](za::StringView l) { lines.pushBack(l); });
-    za::Vector<za::String> names;
+    za::Vector<za::String>                        names;
     ankerl::unordered_dense::map<za::String, int> col;
-    for(za::StringView line : lines)
+    for (za::StringView line : lines)
     {
-        if(line.endsWith('\r'))
+        if (line.endsWith('\r'))
         {
             line.removeSuffix(1);
         }
-        if(line.empty())
+        if (line.empty())
         {
             continue;
         }
-        if(line[0] == '#')
+        if (line[0] == '#')
         {
             const za::SizeT colon = line.find(':');
-            if(colon != za::StringView::nPos)
+            if (colon != za::StringView::nPos)
             {
-                take.header[qvr::strings::trim(line.substrByPosLen(1, colon - 1))] = qvr::strings::trim(line.substrByPosLen(colon + 1));
+                take.header[qvr::strings::trim(line.substrByPosLen(1, colon - 1))] = qvr::strings::trim(
+                    line.substrByPosLen(colon + 1));
             }
             continue;
         }
-        if(names.empty())
+        if (names.empty())
         {
             names = split(line, ',');
-            for(za::SizeT i = 0; i < names.size(); i++)
+            for (za::SizeT i = 0; i < names.size(); i++)
             {
                 col[qvr::strings::trim(names[i])] = static_cast<int>(i);
             }
@@ -207,177 +208,181 @@ namespace
         }
 
         const za::Vector<za::String> cells = split(line, ',');
-        const auto has = [&](const char* name) {
+        const auto                   has   = [&](const char* name)
+        {
             const auto it = col.find(name);
             return it != col.end() && it->second < static_cast<int>(cells.size()) && !cells[it->second].empty();
         };
-        const auto str = [&](const za::String& name) -> za::String {
+        const auto str = [&](const za::String& name) -> za::String
+        {
             const auto it = col.find(name);
             return it != col.end() && it->second < static_cast<int>(cells.size()) ? cells[it->second] : za::String{};
         };
-        const auto num = [&](const za::String& name, double def) {
+        const auto num = [&](const za::String& name, double def)
+        {
             const za::String v = str(name);
             return v.empty() ? def : strtod(v.cStr(), nullptr);
         };
-        const auto f = [&](const za::String& name, float def) { return static_cast<float>(num(name, def)); };
-        const auto vec = [&](const za::String& a, const za::String& b, const za::String& c) {
-            return glm::vec3{f(a, 0.f), f(b, 0.f), f(c, 0.f)};
-        };
+        const auto f   = [&](const za::String& name, float def) { return static_cast<float>(num(name, def)); };
+        const auto vec = [&](const za::String& a, const za::String& b, const za::String& c)
+        { return glm::vec3{f(a, 0.f), f(b, 0.f), f(c, 0.f)}; };
 
         Frame fr;
-        fr.t = num("t", 0.0);
-        fr.dt = num("dt", 1.0 / 90.0);
+        fr.t                   = num("t", 0.0);
+        fr.dt                  = num("dt", 1.0 / 90.0);
         const za::String phase = str("phase");
-        fr.phase = phase == "pre" ? PhasePre : phase == "tail" ? PhaseTail : PhaseRec;
-        if(has("sv_tick"))
+        fr.phase               = phase == "pre" ? PhasePre : phase == "tail" ? PhaseTail : PhaseRec;
+        if (has("sv_tick"))
         {
             take.hasTicks = true;
-            fr.tick = num("sv_tick", 0.0) != 0.0;
-            fr.svDt = num("sv_dt", 0.0);
+            fr.tick       = num("sv_tick", 0.0) != 0.0;
+            fr.svDt       = num("sv_dt", 0.0);
         }
-        if(has("xr_time"))
+        if (has("xr_time"))
         {
-            take.hasXrTime = true;
+            take.hasXrTime   = true;
             fr.tracking.time = num("xr_time", 0.0);
         }
-        if(has("play_yaw"))
+        if (has("play_yaw"))
         {
             take.hasPlayYaw = true;
-            fr.playYaw = f("play_yaw", 0.f);
+            fr.playYaw      = f("play_yaw", 0.f);
         }
 
         // The runtime's tracking.
-        const auto pose = [&](const za::String& p, Pose& out, bool grip) {
-            out.position = vec(p + "px", p + "py", p + "pz");
+        const auto pose = [&](const za::String& p, Pose& out, bool grip)
+        {
+            out.position    = vec(p + "px", p + "py", p + "pz");
             out.orientation = glm::quat{f(p + "qw", 1.f), f(p + "qx", 0.f), f(p + "qy", 0.f), f(p + "qz", 0.f)};
-            if(glm::length(out.orientation) < 0.5f)
+            if (glm::length(out.orientation) < 0.5f)
             {
                 out.orientation = glm::quat{1.f, 0.f, 0.f, 0.f};
             }
-            out.orientation = glm::normalize(out.orientation);
-            out.linearVelocity = vec(p + "vx", p + "vy", p + "vz");
+            out.orientation     = glm::normalize(out.orientation);
+            out.linearVelocity  = vec(p + "vx", p + "vy", p + "vz");
             out.angularVelocity = vec(p + "wx", p + "wy", p + "wz");
-            out.valid = num(p + "valid", 1.0) != 0.0;
-            out.velocityValid = num(p + "vvalid", 1.0) != 0.0;
-            if(grip)
+            out.valid           = num(p + "valid", 1.0) != 0.0;
+            out.velocityValid   = num(p + "vvalid", 1.0) != 0.0;
+            if (grip)
             {
-                out.gripVelocity = vec(p + "gx", p + "gy", p + "gz");
+                out.gripVelocity      = vec(p + "gx", p + "gy", p + "gz");
                 out.gripVelocityValid = num(p + "gvalid", 0.0) != 0.0;
             }
         };
         pose("raw_head_", fr.tracking.head, false);
         pose("raw_m_", fr.tracking.hands[HAND_MAIN], true);
         pose("raw_o_", fr.tracking.hands[HAND_OFF], true);
-        for(const int h : {HAND_MAIN, HAND_OFF})
+        for (const int h : {HAND_MAIN, HAND_OFF})
         {
-            const za::String p = h == HAND_MAIN ? "m_" : "o_";
-            HandInput& hi = fr.tracking.input.hands[h];
-            const int buttons = static_cast<int>(num(p + "buttons", 0.0));
-            hi.trigger = (buttons & 1) != 0;
-            hi.grip = (buttons & 2) != 0;
-            hi.primary = (buttons & 4) != 0;
-            hi.secondary = (buttons & 8) != 0;
-            hi.stickClick = (buttons & 16) != 0;
-            hi.menu = false; // (never the menu in a replay)
-            hi.triggerValue = f(p + "trigger", hi.trigger ? 1.f : 0.f);
-            hi.gripValue = f(p + "grip", hi.grip ? 1.f : 0.f);
-            hi.thumbTouch = num(p + "thumb", 0.0) != 0.0;
-            hi.stick = {f(p + "stick_x", 0.f), f(p + "stick_y", 0.f)};
-            fr.helping[h] = num(p + "helping", 0.0) != 0.0;
-            if(has((p + "wid").cStr()))
+            const za::String p       = h == HAND_MAIN ? "m_" : "o_";
+            HandInput&       hi      = fr.tracking.input.hands[h];
+            const int        buttons = static_cast<int>(num(p + "buttons", 0.0));
+            hi.trigger               = (buttons & 1) != 0;
+            hi.grip                  = (buttons & 2) != 0;
+            hi.primary               = (buttons & 4) != 0;
+            hi.secondary             = (buttons & 8) != 0;
+            hi.stickClick            = (buttons & 16) != 0;
+            hi.menu                  = false; // (never the menu in a replay)
+            hi.triggerValue          = f(p + "trigger", hi.trigger ? 1.f : 0.f);
+            hi.gripValue             = f(p + "grip", hi.grip ? 1.f : 0.f);
+            hi.thumbTouch            = num(p + "thumb", 0.0) != 0.0;
+            hi.stick                 = {f(p + "stick_x", 0.f), f(p + "stick_y", 0.f)};
+            fr.helping[h]            = num(p + "helping", 0.0) != 0.0;
+            if (has((p + "wid").cStr()))
             {
                 take.hasWeapons = true;
-                fr.wid[h] = static_cast<int>(num(p + "wid", 0.0));
-                fr.wflags[h] = static_cast<int>(num(p + "wflags", 0.0));
+                fr.wid[h]       = static_cast<int>(num(p + "wid", 0.0));
+                fr.wflags[h]    = static_cast<int>(num(p + "wflags", 0.0));
             }
-            if(has((p + "pos_w_x").cStr()))
+            if (has((p + "pos_w_x").cStr()))
             {
-                fr.hasW = true;
+                fr.hasW     = true;
                 fr.handW[h] = vec(p + "pos_w_x", p + "pos_w_y", p + "pos_w_z");
             }
-            if(has((p + "pos_d_x_u").cStr()))
+            if (has((p + "pos_d_x_u").cStr()))
             {
-                fr.hasD = true;
+                fr.hasD     = true;
                 fr.handD[h] = vec(p + "pos_d_x_u", p + "pos_d_y_u", p + "pos_d_z_u");
             }
         }
-        fr.headD = vec("head_d_x_u", "head_d_y_u", "head_d_z_u");
+        fr.headD  = vec("head_d_x_u", "head_d_y_u", "head_d_z_u");
         fr.events = parseEvents(str("events"));
 
-        if(has("org_w_x"))
+        if (has("org_w_x"))
         {
             fr.hasOrg = true;
-            fr.org = vec("org_w_x", "org_w_y", "org_w_z");
+            fr.org    = vec("org_w_x", "org_w_y", "org_w_z");
         }
         fr.leanPF = vec("lean_x_u", "lean_y_u", "lean_z_u");
-        if(has("sv_org_w_x"))
+        if (has("sv_org_w_x"))
         {
             fr.hasSvOrg = true;
-            fr.svOrg = vec("sv_org_w_x", "sv_org_w_y", "sv_org_w_z");
+            fr.svOrg    = vec("sv_org_w_x", "sv_org_w_y", "sv_org_w_z");
         }
-        if(has("pvel_x_u"))
+        if (has("pvel_x_u"))
         {
             fr.hasVel = true;
-            fr.velPF = vec("pvel_x_u", "pvel_y_u", "pvel_z_u");
+            fr.velPF  = vec("pvel_x_u", "pvel_y_u", "pvel_z_u");
         }
-        if(has("mon_x_u"))
+        if (has("mon_x_u"))
         {
-            fr.hasMon = true;
+            fr.hasMon   = true;
             fr.monClass = str("mon_class");
-            fr.monPF = vec("mon_x_u", "mon_y_u", "mon_z_u");
-            if(has("mon_w_x"))
+            fr.monPF    = vec("mon_x_u", "mon_y_u", "mon_z_u");
+            if (has("mon_w_x"))
             {
                 fr.hasMonW = true;
-                fr.monW = vec("mon_w_x", "mon_w_y", "mon_w_z");
+                fr.monW    = vec("mon_w_x", "mon_w_y", "mon_w_z");
                 fr.monYawW = f("mon_yaw_w", 0.f);
             }
         }
         take.frames.pushBack(ZA_MOVE(fr));
     }
-    if(take.frames.empty())
+    if (take.frames.empty())
     {
         error = "no frames in " + path;
         return false;
     }
 
-    const auto h = [&](const char* key) {
+    const auto h = [&](const char* key)
+    {
         const auto it = take.header.find(key);
         return it == take.header.end() ? za::String{} : it->second;
     };
-    take.label = h("label");
-    take.category = h("category");
-    take.detail = h("detail");
-    take.map = h("map");
+    take.label        = h("label");
+    take.category     = h("category");
+    take.detail       = h("detail");
+    take.map          = h("map");
     take.dummyAttacks = h("dummy attacks").rfind("on", 0) == 0;
-    if(take.label.empty())
+    if (take.label.empty())
     {
         take.label = take.name.substrByPosLen(0, take.name.rfind('.'));
     }
-    if(take.category.empty())
+    if (take.category.empty())
     {
         take.category = categoryOf(take.label);
     }
     take.firstRec = 0;
-    for(za::SizeT i = 0; i < take.frames.size(); i++)
+    for (za::SizeT i = 0; i < take.frames.size(); i++)
     {
-        if(take.frames[i].phase == PhaseRec)
+        if (take.frames[i].phase == PhaseRec)
         {
             take.firstRec = i;
             break;
         }
     }
-    if(const za::String y = h("yaw0"); !y.empty())
+    if (const za::String y = h("yaw0"); !y.empty())
     {
         take.hasYaw0 = true;
-        take.yaw0 = strtof(y.cStr(), nullptr);
+        take.yaw0    = strtof(y.cStr(), nullptr);
     }
     else
     {
         // A synthetic take: the head's heading at the start (as vr_hands.cpp turns tracking into Quake's
         // angles), and the play space's turn.
-        const Frame& fr = take.frames[take.firstRec];
+        const Frame&    fr  = take.frames[take.firstRec];
         const glm::vec3 fwd = fr.tracking.head.orientation * glm::vec3{0.f, 0.f, -1.f};
-        take.yaw0 = glm::degrees(za::atan2(-fwd.x, -fwd.z)) + fr.playYaw;
+        take.yaw0           = glm::degrees(za::atan2(-fwd.x, -fwd.z)) + fr.playYaw;
     }
     return true;
 }
@@ -390,27 +395,64 @@ namespace
 // `recorded`, the melee's own too.
 [[nodiscard]] bool placingSetting(const za::String& name, bool melee)
 {
-    static constexpr const char* placing[] = {"vr_world_scale", "vr_height_calibration", "vr_floor_offset", "vr_stick_swap",
-        "vr_gunangle", "vr_gunyaw", "vr_offhandpitch", "vr_offhandyaw", "vr_handcal_", "vr_gunmodel", "vr_weapon_grip_mode", "vr_2h_",
-        "vr_lean_", "vr_roomscale_", "vr_body_", "vr_throw_release", "vr_throw_grab_press", "vr_wofs_",
-        "vr_controller_legacy_pose", "vr_weapon_cycle_mode", "vr_hull_", "vr_dummy_gore", "vr_dummy_type", "vr_dummy_health",
-        "vr_dummy_anchored", "vr_move_", "vr_deadzone_outer"};
+    static constexpr const char* placing[] =
+        {"vr_world_scale",
+         "vr_height_calibration",
+         "vr_floor_offset",
+         "vr_stick_swap",
+         "vr_gunangle",
+         "vr_gunyaw",
+         "vr_offhandpitch",
+         "vr_offhandyaw",
+         "vr_handcal_",
+         "vr_gunmodel",
+         "vr_weapon_grip_mode",
+         "vr_2h_",
+         "vr_lean_",
+         "vr_roomscale_",
+         "vr_body_",
+         "vr_throw_release",
+         "vr_throw_grab_press",
+         "vr_wofs_",
+         "vr_controller_legacy_pose",
+         "vr_weapon_cycle_mode",
+         "vr_hull_",
+         "vr_dummy_gore",
+         "vr_dummy_type",
+         "vr_dummy_health",
+         "vr_dummy_anchored",
+         "vr_move_",
+         "vr_deadzone_outer"};
     // (Every setting the QC's melee, damage and hit reactions read.)
-    static constexpr const char* meleeOnes[] = {"vr_melee_", "vr_bash", "vr_shove", "vr_parry", "vr_deflect", "vr_headbutt",
-        "vr_sword_", "vr_damage_", "vr_push", "vr_hit_push", "vr_kill_push", "vr_carry_melee_mult", "vr_positional_damage",
-        "vr_headshot_mult", "vr_limbshot_mult", "vr_legshot_mult"};
-    for(const char* p : placing)
+    static constexpr const char* meleeOnes[] =
+        {"vr_melee_",
+         "vr_bash",
+         "vr_shove",
+         "vr_parry",
+         "vr_deflect",
+         "vr_headbutt",
+         "vr_sword_",
+         "vr_damage_",
+         "vr_push",
+         "vr_hit_push",
+         "vr_kill_push",
+         "vr_carry_melee_mult",
+         "vr_positional_damage",
+         "vr_headshot_mult",
+         "vr_limbshot_mult",
+         "vr_legshot_mult"};
+    for (const char* p : placing)
     {
-        if(name.rfind(p, 0) == 0)
+        if (name.rfind(p, 0) == 0)
         {
             return true;
         }
     }
-    if(melee)
+    if (melee)
     {
-        for(const char* p : meleeOnes)
+        for (const char* p : meleeOnes)
         {
-            if(name.rfind(p, 0) == 0)
+            if (name.rfind(p, 0) == 0)
             {
                 return true;
             }
@@ -437,7 +479,7 @@ namespace detail
 [[nodiscard]] bool decodeAnchor(const cvar_t& var, za::String& value)
 {
     za::replace(value.begin(), value.end(), '_', ' ');
-    if(anchor::isAnchor(value.cStr()))
+    if (anchor::isAnchor(value.cStr()))
     {
         return true;
     }
@@ -450,20 +492,20 @@ namespace detail
 void collectSettings(const za::String& value, bool pairs, za::Vector<za::Pair<za::String, za::String>>& out)
 {
     files::Words words{value};
-    za::String w;
-    if(pairs)
+    za::String   w;
+    if (pairs)
     {
         za::String v;
-        while(words >> w >> v)
+        while (words >> w >> v)
         {
             out.emplaceBack(w, v);
         }
         return;
     }
-    while(words >> w)
+    while (words >> w)
     {
         const za::SizeT eq = w.find('=');
-        if(eq != za::StringView::nPos)
+        if (eq != za::StringView::nPos)
         {
             out.pushBack({za::String{w.substrByPosLen(0, eq)}, za::String{w.substrByPosLen(eq + 1)}});
         }
@@ -485,27 +527,27 @@ za::String setupFoegrab; // vr_foegrab's value, held off during the setup (start
 void retypeDummies()
 {
     const func_t fn = progs::bindings().Dummy_RetypeAll;
-    if(!fn || !sv.active)
+    if (!fn || !sv.active)
     {
         return;
     }
     qcvm_t* const old = qcvm;
-    if(old != &sv.qcvm)
+    if (old != &sv.qcvm)
     {
-        if(old)
+        if (old)
         {
             PR_SwitchQCVM(nullptr);
         }
         PR_SwitchQCVM(&sv.qcvm);
     }
-    pr_global_struct->time = qcvm->time;
-    pr_global_struct->self = EDICT_TO_PROG(qcvm->edicts);
+    pr_global_struct->time  = qcvm->time;
+    pr_global_struct->self  = EDICT_TO_PROG(qcvm->edicts);
     pr_global_struct->other = EDICT_TO_PROG(qcvm->edicts);
     PR_ExecuteProgram(fn);
-    if(old != &sv.qcvm)
+    if (old != &sv.qcvm)
     {
         PR_SwitchQCVM(nullptr);
-        if(old)
+        if (old)
         {
             PR_SwitchQCVM(old);
         }
@@ -515,20 +557,21 @@ void retypeDummies()
 void applySettings(const Take& take, bool melee)
 {
     za::Vector<za::Pair<za::String, za::String>> list;
-    const auto h = [&](const char* key) {
+    const auto                                   h = [&](const char* key)
+    {
         const auto it = take.header.find(key);
         return it == take.header.end() ? za::String{} : it->second;
     };
-    if(const za::String all = h("settings"); !all.empty())
+    if (const za::String all = h("settings"); !all.empty())
     {
         collectSettings(all, false, list);
     }
     else
     {
         // A take from before the settings line: its own lines.
-        for(const char* key : {"vr_world_scale", "vr_height_calibration", "vr_floor_offset"})
+        for (const char* key : {"vr_world_scale", "vr_height_calibration", "vr_floor_offset"})
         {
-            if(const za::String v = h(key); !v.empty())
+            if (const za::String v = h(key); !v.empty())
             {
                 list.emplaceBack(key, v);
             }
@@ -538,71 +581,79 @@ void applySettings(const Take& take, bool melee)
     }
     collectSettings(h("weapon settings"), false, list);
     // A take from before the hand calibration: the hands as they were then (none), not as calibrated now.
-    for(const cvar_t* var : {&vr_handcal_x, &vr_handcal_y, &vr_handcal_z, &vr_handcal_roll, &vr_handcal_off_mirror,
-            &vr_handcal_off_x, &vr_handcal_off_y, &vr_handcal_off_z, &vr_handcal_off_roll})
+    for (const cvar_t* var :
+         {&vr_handcal_x,
+          &vr_handcal_y,
+          &vr_handcal_z,
+          &vr_handcal_roll,
+          &vr_handcal_off_mirror,
+          &vr_handcal_off_x,
+          &vr_handcal_off_y,
+          &vr_handcal_off_z,
+          &vr_handcal_off_roll})
     {
-        if(!za::anyOf(list.begin(), list.end(), [&](const auto& kv) { return kv.first == var->name; }))
+        if (!za::anyOf(list.begin(), list.end(), [&](const auto& kv) { return kv.first == var->name; }))
         {
             list.emplaceBack(var->name, var->default_string);
         }
     }
-    // A take from before the player's narrower box (config 51, vr_hull.cpp): Quake's 32 box, as then (a narrower one lets
-    // the body stand closer to the target, and the blow meets it with another part of the weapon).
-    for(const char* name : {"vr_hull_width", "vr_hull_ent_width", "vr_hull_hit_width"})
+    // A take from before the player's narrower box (config 51, vr_hull.cpp): Quake's 32 box, as then (a narrower one
+    // lets the body stand closer to the target, and the blow meets it with another part of the weapon).
+    for (const char* name : {"vr_hull_width", "vr_hull_ent_width", "vr_hull_hit_width"})
     {
-        if(!za::anyOf(list.begin(), list.end(), [&](const auto& kv) { return kv.first == name; }))
+        if (!za::anyOf(list.begin(), list.end(), [&](const auto& kv) { return kv.first == name; }))
         {
             list.emplaceBack(name, "0");
         }
     }
-    // A take from before the training dummy bled (vr_dummy_gore): clean, as then (the small gibs torn out of it are struck
-    // by the blow's follow-through: hits the take never had).
-    if(!za::anyOf(list.begin(), list.end(), [](const auto& kv) { return kv.first == "vr_dummy_gore"; }))
+    // A take from before the training dummy bled (vr_dummy_gore): clean, as then (the small gibs torn out of it are
+    // struck by the blow's follow-through: hits the take never had).
+    if (!za::anyOf(list.begin(), list.end(), [](const auto& kv) { return kv.first == "vr_dummy_gore"; }))
     {
         list.emplaceBack("vr_dummy_gore", "0");
     }
     // A take from before the dummy that stays put (vr_dummy_anchored): shoved, staggered and knocked down, as then.
-    if(!za::anyOf(list.begin(), list.end(), [](const auto& kv) { return kv.first == "vr_dummy_anchored"; }))
+    if (!za::anyOf(list.begin(), list.end(), [](const auto& kv) { return kv.first == "vr_dummy_anchored"; }))
     {
         list.emplaceBack("vr_dummy_anchored", "0");
     }
     // A take from before the stick's response curve (vr_move_curve; archive/ROUND22.md "Thumbstick locomotion response"): the
     // stick as then (vr_move_legacy: each axis's deadzone, straight, running uncapped), so its run-ups run as recorded.
-    if(!za::anyOf(list.begin(), list.end(), [](const auto& kv) { return kv.first == "vr_move_curve"; }))
+    if (!za::anyOf(list.begin(), list.end(), [](const auto& kv) { return kv.first == "vr_move_curve"; }))
     {
         list.emplaceBack("vr_move_legacy", "1");
     }
-    // A take from before the training dummy's enemies and health (vr_dummy_type, vr_dummy_health): a grunt, of a grunt's
-    // health, as then.
-    for(const char* name : {"vr_dummy_type", "vr_dummy_health"})
+    // A take from before the training dummy's enemies and health (vr_dummy_type, vr_dummy_health): a grunt, of a
+    // grunt's health, as then.
+    for (const char* name : {"vr_dummy_type", "vr_dummy_health"})
     {
-        if(!za::anyOf(list.begin(), list.end(), [&](const auto& kv) { return kv.first == name; }))
+        if (!za::anyOf(list.begin(), list.end(), [&](const auto& kv) { return kv.first == name; }))
         {
             const cvar_t* var = Cvar_FindVar(name);
             list.emplaceBack(name, var ? var->default_string : "0");
         }
     }
-    if(melee)
+    if (melee)
     {
         collectSettings(h("melee settings"), false, list);
     }
     int applied = 0, notAnchors = 0;
-    for(auto& [name, value] : list)
+    for (auto& [name, value] : list)
     {
-        if(!placingSetting(name, melee))
+        if (!placingSetting(name, melee))
         {
             continue;
         }
         cvar_t* var = Cvar_FindVar(name.cStr());
-        if(!var)
+        if (!var)
         {
             continue;
         }
-        if(anchorSetting(name) && !decodeAnchor(*var, value))
+        if (anchorSetting(name) && !decodeAnchor(*var, value))
         {
             notAnchors++;
         }
-        if(!ZA_STRCMP(var->string, value.cStr()))
+        if (!ZA_STRCMP(var->string, value.cStr()))
         {
             continue;
         }
@@ -610,14 +661,15 @@ void applySettings(const Take& take, bool melee)
         Cvar_SetQuick(var, value.cStr());
         applied++;
     }
-    if(applied)
+    if (applied)
     {
         Con_DPrintf("vr_motion_play: %d settings as recorded\n", applied);
     }
-    if(notAnchors)
+    if (notAnchors)
     {
-        Con_Printf("Warning: vr_motion_play: %d weapon anchors of the take are not points (a take from before the anchors): "
-                   "their defaults instead\n",
+        Con_Printf(
+            "Warning: vr_motion_play: %d weapon anchors of the take are not points (a take from before the anchors): "
+            "their defaults instead\n",
             notAnchors);
     }
 }
@@ -634,8 +686,8 @@ void restoreSettings()
 
 constexpr double setupDt = 1.0 / 72.0; // a server frame with every host frame: the same start every time
 // seat-shared: the motion recorder's playback (drives the one mock headset)
-za::U64 fixedFrameCount = 0;           // vr_fixed_frames' frames so far (vr_fixed_frames_jitter's)
-bool fixedClockStarted = false;        // seat-shared: the host's clock; fixedClockStarts has said so (once a process)
+za::U64 fixedFrameCount   = 0;     // vr_fixed_frames' frames so far (vr_fixed_frames_jitter's)
+bool    fixedClockStarted = false; // seat-shared: the host's clock; fixedClockStarts has said so (once a process)
 
 // vr_fixed_frames' host frame (vr_fixed_frames_rate: 72, a server frame with each; 90, a headset's frames over the
 // server's 72 Hz, the drawn motion's smoothness tests).
@@ -644,13 +696,13 @@ bool fixedClockStarted = false;        // seat-shared: the host's clock; fixedCl
     const float rate = vr_fixed_frames_rate.value;
     return rate == 72.f || rate < 10.f ? setupDt : 1.0 / static_cast<double>(za::min(rate, 1000.f));
 }
-constexpr double setupPress = 0.2;     // the main hand's grip
-constexpr double setupEquip = 0.3;     // the weapons
-constexpr double setupOffGrip = 0.45;  // the off hand's grip (a two-handed grip taken again)
-constexpr double setupAll = 0.9;       // every control as the take starts; the player placed again
-constexpr double setupEnd = 1.3;
-constexpr double postTime = 0.3;
-constexpr float noTargetDistance = 40.f; // units ahead to the dummy for a take without a monster
+constexpr double setupPress       = 0.2;  // the main hand's grip
+constexpr double setupEquip       = 0.3;  // the weapons
+constexpr double setupOffGrip     = 0.45; // the off hand's grip (a two-handed grip taken again)
+constexpr double setupAll         = 0.9;  // every control as the take starts; the player placed again
+constexpr double setupEnd         = 1.3;
+constexpr double postTime         = 0.3;
+constexpr float  noTargetDistance = 40.f; // units ahead to the dummy for a take without a monster
 
 } // namespace
 
@@ -662,15 +714,15 @@ namespace detail
 [[nodiscard]] bool parseTestOption(int& i, Options& o)
 {
     const char* a = Cmd_Argv(i);
-    if(!q_strcasecmp(a, "at") && i + 4 < Cmd_Argc())
+    if (!q_strcasecmp(a, "at") && i + 4 < Cmd_Argc())
     {
         o.atSet = true;
-        o.at = glm::vec3{Q_atof(Cmd_Argv(i + 1)), Q_atof(Cmd_Argv(i + 2)), Q_atof(Cmd_Argv(i + 3))};
+        o.at    = glm::vec3{Q_atof(Cmd_Argv(i + 1)), Q_atof(Cmd_Argv(i + 2)), Q_atof(Cmd_Argv(i + 3))};
         o.atYaw = Q_atof(Cmd_Argv(i + 4));
         i += 4;
         return true;
     }
-    if(!q_strcasecmp(a, "weapon") && i + 1 < Cmd_Argc())
+    if (!q_strcasecmp(a, "weapon") && i + 1 < Cmd_Argc())
     {
         o.weapon = Q_atoi(Cmd_Argv(++i));
         return true;
@@ -681,17 +733,17 @@ namespace detail
 // The same options from a vr_motion_eval list line's text after its take ("at <x y z yaw> weapon <id>").
 void applyLineOptions(const char* s, Options& o)
 {
-    float x, y, z, yaw;
+    float       x, y, z, yaw;
     const char* at = ZA_STRSTR(s, "at ");
-    if(at && sscanf(at + 3, "%f %f %f %f", &x, &y, &z, &yaw) == 4)
+    if (at && sscanf(at + 3, "%f %f %f %f", &x, &y, &z, &yaw) == 4)
     {
         o.atSet = true;
-        o.at = glm::vec3{x, y, z};
+        o.at    = glm::vec3{x, y, z};
         o.atYaw = yaw;
     }
-    int id;
+    int         id;
     const char* w = ZA_STRSTR(s, "weapon ");
-    if(w && sscanf(w + 7, "%d", &id) == 1)
+    if (w && sscanf(w + 7, "%d", &id) == 1)
     {
         o.weapon = id;
     }
@@ -705,7 +757,7 @@ namespace
 // A repeatable jitter: frame k's time off by up to `amount` frames (a hash of k: the same every run), none for frame 0.
 [[nodiscard]] double frameJitter(za::U64 k, double amount)
 {
-    if(k == 0 || amount <= 0.0)
+    if (k == 0 || amount <= 0.0)
     {
         return 0.0;
     }
@@ -722,71 +774,73 @@ namespace
 // The take resampled at `hz` frames a second (another headset's rate): poses and velocities interpolated
 // (positions and velocities linearly, orientations by slerp), the controls and the rest from the frame before;
 // the server frames left to the engine (its 72 Hz ticks, as with a headset at that rate). `jitter`: each frame's time
-// off by up to that fraction of a frame (frameJitter), as a headset's frame times vary around its rate. The take's events
-// stay at their times, for the report. `stutter`: every this many frames one is dropped (a missed frame: the one before
-// it shown twice as long), as a headset that can't keep up.
+// off by up to that fraction of a frame (frameJitter), as a headset's frame times vary around its rate. The take's
+// events stay at their times, for the report. `stutter`: every this many frames one is dropped (a missed frame: the one
+// before it shown twice as long), as a headset that can't keep up.
 void resample(Take& take, float hz, float jitter, int stutter)
 {
-    za::Vector<Frame> out;
-    const za::Vector<Frame>& in = take.frames;
-    const double dt = 1.0 / hz;
-    const double tStart = in.front().t;
-    const double tEnd = in.back().t;
-    za::SizeT j = 0;
-    za::SizeT nextEvents = 0;
-    double prevT = tStart;
-    for(za::U64 k = 0;; k++)
+    za::Vector<Frame>        out;
+    const za::Vector<Frame>& in         = take.frames;
+    const double             dt         = 1.0 / hz;
+    const double             tStart     = in.front().t;
+    const double             tEnd       = in.back().t;
+    za::SizeT                j          = 0;
+    za::SizeT                nextEvents = 0;
+    double                   prevT      = tStart;
+    for (za::U64 k = 0;; k++)
     {
-        const double t = tStart + static_cast<double>(k) * dt + frameJitter(k, za::clamp(static_cast<double>(jitter), 0.0, 0.45)) * dt;
-        if(t > tEnd + 1e-9)
+        const double t = tStart + static_cast<double>(k) * dt +
+                         frameJitter(k, za::clamp(static_cast<double>(jitter), 0.0, 0.45)) * dt;
+        if (t > tEnd + 1e-9)
         {
             break;
         }
-        if(stutter > 1 && k > 0 && k % static_cast<za::U64>(stutter) == 0)
+        if (stutter > 1 && k > 0 && k % static_cast<za::U64>(stutter) == 0)
         {
             continue; // (dropped: the next frame's dt spans two)
         }
-        while(j + 1 < in.size() && in[j + 1].t <= t)
+        while (j + 1 < in.size() && in[j + 1].t <= t)
         {
             j++;
         }
         const Frame& a = in[j];
         const Frame& b = in[za::min(j + 1, in.size() - 1)];
-        const float s = b.t > a.t ? static_cast<float>(za::clamp((t - a.t) / (b.t - a.t), 0.0, 1.0)) : 0.f;
-        Frame f = a;
-        f.t = t;
-        f.dt = k > 0 ? t - prevT : dt;
-        prevT = t;
-        f.tick = false;
-        f.hasD = false;
+        const float  s = b.t > a.t ? static_cast<float>(za::clamp((t - a.t) / (b.t - a.t), 0.0, 1.0)) : 0.f;
+        Frame        f = a;
+        f.t            = t;
+        f.dt           = k > 0 ? t - prevT : dt;
+        prevT          = t;
+        f.tick         = false;
+        f.hasD         = false;
         f.events.clear();
-        const auto blend = [&](Pose& p, const Pose& pa, const Pose& pb) {
-            p.position = glm::mix(pa.position, pb.position, s);
-            p.orientation = glm::slerp(pa.orientation, pb.orientation, s);
-            p.linearVelocity = glm::mix(pa.linearVelocity, pb.linearVelocity, s);
+        const auto blend = [&](Pose& p, const Pose& pa, const Pose& pb)
+        {
+            p.position        = glm::mix(pa.position, pb.position, s);
+            p.orientation     = glm::slerp(pa.orientation, pb.orientation, s);
+            p.linearVelocity  = glm::mix(pa.linearVelocity, pb.linearVelocity, s);
             p.angularVelocity = glm::mix(pa.angularVelocity, pb.angularVelocity, s);
-            p.gripVelocity = glm::mix(pa.gripVelocity, pb.gripVelocity, s);
+            p.gripVelocity    = glm::mix(pa.gripVelocity, pb.gripVelocity, s);
         };
         blend(f.tracking.head, a.tracking.head, b.tracking.head);
-        for(int h = 0; h < HAND_COUNT; h++)
+        for (int h = 0; h < HAND_COUNT; h++)
         {
             blend(f.tracking.hands[h], a.tracking.hands[h], b.tracking.hands[h]);
         }
         f.playYaw = a.playYaw + za::remainder(b.playYaw - a.playYaw, 360.f) * s;
         // The source frames' events up to this one.
-        for(; nextEvents < in.size() && in[nextEvents].t <= t; nextEvents++)
+        for (; nextEvents < in.size() && in[nextEvents].t <= t; nextEvents++)
         {
             f.events.emplaceBackRange(in[nextEvents].events.data(), in[nextEvents].events.size());
         }
         out.pushBack(ZA_MOVE(f));
     }
-    take.frames = ZA_MOVE(out);
-    take.hasTicks = false;
+    take.frames    = ZA_MOVE(out);
+    take.hasTicks  = false;
     take.hasXrTime = false; // (the frames at their resampled times: realtime is theirs)
-    take.firstRec = 0;
-    for(za::SizeT i = 0; i < take.frames.size(); i++)
+    take.firstRec  = 0;
+    for (za::SizeT i = 0; i < take.frames.size(); i++)
     {
-        if(take.frames[i].phase == PhaseRec)
+        if (take.frames[i].phase == PhaseRec)
         {
             take.firstRec = i;
             break;
@@ -819,13 +873,13 @@ double postElapsed = 0.0;
 // seat-shared: the motion recorder's playback (drives the one mock headset)
 za::SizeT nextFrame = 0;
 // seat-shared: the motion recorder's playback (drives the one mock headset)
-za::SizeT cur = 0;        // the frame this host frame plays
+za::SizeT cur = 0; // the frame this host frame plays
 // seat-shared: the motion recorder's playback (drives the one mock headset)
-int targetEnt = 0;     // the target's entity number (0: none)
+int targetEnt = 0; // the target's entity number (0: none)
 // seat-shared: the motion recorder's playback (drives the one mock headset)
-bool placed = false;   // the placement is worked out
+bool placed = false; // the placement is worked out
 // seat-shared: the motion recorder's playback (drives the one mock headset)
-float delta = 0.f;     // the take's turn in this world (degrees): world yaw = recorded + delta
+float delta = 0.f; // the take's turn in this world (degrees): world yaw = recorded + delta
 // seat-shared: the motion recorder's playback (drives the one mock headset)
 glm::vec3 placeOrigin{0.f};
 // seat-shared: the motion recorder's playback (drives the one mock headset)
@@ -843,7 +897,7 @@ double wallStart = 0.0;
 // seat-shared: the motion recorder's playback (drives the one mock headset)
 double playClock = 0.0; // the take's time played so far
 // seat-shared: the motion recorder's playback (drives the one mock headset)
-double xrOffset = 0.0;  // a take with xr_time: realtime less its first played frame's (the poses' times on our clock)
+double xrOffset = 0.0; // a take with xr_time: realtime less its first played frame's (the poses' times on our clock)
 // seat-shared: the motion recorder's playback (drives the one mock headset)
 za::Vector<Row> replayRows;
 } // namespace
@@ -860,39 +914,42 @@ namespace
 
 [[nodiscard]] edict_t* findTarget(const za::String& wanted, const za::String& recordedClass, const glm::vec3& from)
 {
-    if(!wanted.empty() && wanted[0] == '#')
+    if (!wanted.empty() && wanted[0] == '#')
     {
         const int n = atoi(wanted.cStr() + 1);
-        if(n > 0 && n < qcvm->num_edicts && !EDICT_NUM(n)->free)
+        if (n > 0 && n < qcvm->num_edicts && !EDICT_NUM(n)->free)
         {
             return EDICT_NUM(n);
         }
         return nullptr;
     }
-    const auto nearestOf = [&](const za::String& className) -> edict_t* {
-        edict_t* best = nullptr;
-        float bestDist = 1e9f;
-        progs::forEachEdict(1, [&](edict_t* e) {
-            if(className != progs::targetClass(e))
+    const auto nearestOf = [&](const za::String& className) -> edict_t*
+    {
+        edict_t* best     = nullptr;
+        float    bestDist = 1e9f;
+        progs::forEachEdict(1,
+                            [&](edict_t* e)
+        {
+            if (className != progs::targetClass(e))
             {
                 return;
             }
             const float d = glm::distance(geom::vec(e->v.origin), from);
-            if(d < bestDist)
+            if (d < bestDist)
             {
                 bestDist = d;
-                best = e;
+                best     = e;
             }
         });
         return best;
     };
-    if(!wanted.empty())
+    if (!wanted.empty())
     {
         return nearestOf(wanted);
     }
-    if(!recordedClass.empty())
+    if (!recordedClass.empty())
     {
-        if(edict_t* e = nearestOf(recordedClass))
+        if (edict_t* e = nearestOf(recordedClass))
         {
             return e;
         }
@@ -904,31 +961,31 @@ namespace
 // monster, turned into this world.
 void workOutPlacement(edict_t* player)
 {
-    const Frame& f0 = take.frames.front();
+    const Frame&    f0 = take.frames.front();
     const glm::vec3 here{player->v.origin[0], player->v.origin[1], player->v.origin[2]};
-    edict_t* target = opts.atSet ? nullptr : findTarget(opts.target, f0.hasMon ? f0.monClass : za::String{}, here);
-    targetEnt = target ? NUM_FOR_EDICT(target) : 0;
+    edict_t* target    = opts.atSet ? nullptr : findTarget(opts.target, f0.hasMon ? f0.monClass : za::String{}, here);
+    targetEnt          = target ? NUM_FOR_EDICT(target) : 0;
     report.targetClass = target ? progs::targetClass(target) : "";
-    report.targetName = target ? PR_GetString(target->v.classname) : "";
-    placed = true;
-    if((!target && !opts.atSet) || !opts.place)
+    report.targetName  = target ? PR_GetString(target->v.classname) : "";
+    placed             = true;
+    if ((!target && !opts.atSet) || !opts.place)
     {
-        delta = opts.yawSet ? opts.yaw - take.yaw0 : 0.f;
+        delta       = opts.yawSet ? opts.yaw - take.yaw0 : 0.f;
         placeOrigin = here;
-        if(!target)
+        if (!target)
         {
             report.warnings += "no target in this map; ";
         }
         return;
     }
     const glm::vec3 tOrigin = opts.atSet ? opts.at : geom::vec(target->v.origin);
-    const float tYaw = opts.atSet ? opts.atYaw : target->v.angles[1];
+    const float     tYaw    = opts.atSet ? opts.atYaw : target->v.angles[1];
 
-    if(!opts.atSet && f0.hasMon && f0.hasMonW && f0.hasOrg && !opts.yawSet && f0.monClass == report.targetClass)
+    if (!opts.atSet && f0.hasMon && f0.hasMonW && f0.hasOrg && !opts.yawSet && f0.monClass == report.targetClass)
     {
         // The same kind of target: as recorded, moved with it but not turned (its box doesn't turn: the
         // training dummy's yaw changes as it is hit, which must not turn the take about it).
-        delta = 0.f;
+        delta       = 0.f;
         placeOrigin = tOrigin + hands::rotateYaw((f0.hasSvOrg ? f0.svOrg : f0.org) - f0.monW, delta);
     }
     else
@@ -936,48 +993,56 @@ void workOutPlacement(edict_t* player)
         // Another target, or a synthetic take: in front of the target, the take's monster (or a
         // point noTargetDistance ahead) where the target is.
         const glm::vec3 monPF = f0.hasMon ? f0.monPF : glm::vec3{noTargetDistance, 0.f, 0.f};
-        float yawP;
-        if(opts.yawSet)
+        float           yawP;
+        if (opts.yawSet)
         {
             yawP = opts.yaw;
         }
         else
         {
             const float bearing = glm::degrees(za::atan2(monPF.y, monPF.x));
-            yawP = tYaw + 180.f - bearing;
+            yawP                = tYaw + 180.f - bearing;
         }
-        delta = za::remainder(yawP - take.yaw0, 360.f);
-        placeOrigin = tOrigin - hands::rotateYaw(glm::vec3{monPF.x, monPF.y, 0.f}, yawP);
+        delta         = za::remainder(yawP - take.yaw0, 360.f);
+        placeOrigin   = tOrigin - hands::rotateYaw(glm::vec3{monPF.x, monPF.y, 0.f}, yawP);
         placeOrigin.z = tOrigin.z - (f0.hasMon ? monPF.z : 0.f);
-        if(!f0.hasMon)
+        if (!f0.hasMon)
         {
             report.warnings += "the take has no monster: the target put 40 units ahead; ";
         }
     }
-    placeLean = hands::rotateYaw(f0.leanPF, take.yaw0 + delta);
+    placeLean     = hands::rotateYaw(f0.leanPF, take.yaw0 + delta);
     placeVelocity = f0.hasVel ? hands::rotateYaw(f0.velPF, take.yaw0 + delta) : glm::vec3{0.f};
     Con_DPrintf("vr_motion_play: %s #%d at %.1f %.1f %.1f; the player at %.2f %.2f %.2f, turned %.1f\n",
-        report.targetClass.cStr(), targetEnt, tOrigin.x, tOrigin.y, tOrigin.z, placeOrigin.x, placeOrigin.y, placeOrigin.z,
-        delta);
+                report.targetClass.cStr(),
+                targetEnt,
+                tOrigin.x,
+                tOrigin.y,
+                tOrigin.z,
+                placeOrigin.x,
+                placeOrigin.y,
+                placeOrigin.z,
+                delta);
 }
 
 void placePlayer(edict_t* player)
 {
     // Where its box is free: a take recorded in noclip (setpos) may have the feet a little in the floor
     // (the server would put the player back where it was), or a step may be higher here.
-    glm::vec3 at = placeOrigin;
-    bool free = false;
-    const auto fits = [&](const glm::vec3& p) {
+    glm::vec3  at   = placeOrigin;
+    bool       free = false;
+    const auto fits = [&](const glm::vec3& p)
+    {
         vec3_t o{p.x, p.y, p.z};
         return !SV_Move(o, player->v.mins, player->v.maxs, o, MOVE_NORMAL, player).startsolid;
     };
-    for(float up = 0.f; up <= 18.f && !free; up += 0.25f)
+    for (float up = 0.f; up <= 18.f && !free; up += 0.25f)
     {
-        if(fits(placeOrigin + glm::vec3{0.f, 0.f, up}))
+        if (fits(placeOrigin + glm::vec3{0.f, 0.f, up}))
         {
             free = true;
             at.z = placeOrigin.z + up;
-            if(up > 0.f)
+            if (up > 0.f)
             {
                 report.warnings += va("placed %.2f units higher (the take's spot is in the floor here); ", up);
             }
@@ -985,31 +1050,32 @@ void placePlayer(edict_t* player)
     }
     // Into the target (a take recorded in noclip, or a synthetic take against a box turned another way):
     // stepped back from it until the boxes are apart (from a point given, `at`: from a wall there, as one stands).
-    if(!free && (targetEnt > 0 || opts.atSet))
+    if (!free && (targetEnt > 0 || opts.atSet))
     {
-        const glm::vec3 t = opts.atSet ? opts.at
-                                       : glm::vec3{EDICT_NUM(targetEnt)->v.origin[0], EDICT_NUM(targetEnt)->v.origin[1], 0.f};
-        glm::vec3 away{placeOrigin.x - t.x, placeOrigin.y - t.y, 0.f};
+        const glm::vec3 t = opts.atSet
+                                ? opts.at
+                                : glm::vec3{EDICT_NUM(targetEnt)->v.origin[0], EDICT_NUM(targetEnt)->v.origin[1], 0.f};
+        glm::vec3       away{placeOrigin.x - t.x, placeOrigin.y - t.y, 0.f};
         away = glm::length(away) > 0.01f ? glm::normalize(away) : glm::vec3{1.f, 0.f, 0.f};
-        for(float back = 0.5f; back <= 32.f && !free; back += 0.5f)
+        for (float back = 0.5f; back <= 32.f && !free; back += 0.5f)
         {
-            for(float up = 0.f; up <= 2.f && !free; up += 0.25f)
+            for (float up = 0.f; up <= 2.f && !free; up += 0.25f)
             {
                 const glm::vec3 p = placeOrigin + away * back + glm::vec3{0.f, 0.f, up};
-                if(fits(p))
+                if (fits(p))
                 {
                     free = true;
-                    at = p;
+                    at   = p;
                     report.warnings += va("placed %.1f units further from the target (the boxes overlapped); ", back);
                 }
             }
         }
     }
-    if(!free && report.warnings.find("overlaps") == za::StringView::nPos)
+    if (!free && report.warnings.find("overlaps") == za::StringView::nPos)
     {
         report.warnings += "the player's box overlaps something where the take has it (recorded in noclip?); ";
     }
-    placeOrigin = at;
+    placeOrigin         = at;
     player->v.origin[0] = placeOrigin.x;
     player->v.origin[1] = placeOrigin.y;
     player->v.origin[2] = placeOrigin.z;
@@ -1021,19 +1087,19 @@ void placePlayer(edict_t* player)
 void equip(edict_t* player)
 {
     const func_t fn = progs::bindings().Motion_Equip;
-    if(!fn || !take.hasWeapons)
+    if (!fn || !take.hasWeapons)
     {
         return;
     }
     const Frame& f0 = take.frames.front();
-    for(const int h : {HAND_MAIN, HAND_OFF})
+    for (const int h : {HAND_MAIN, HAND_OFF})
     {
-        pr_global_struct->time = qcvm->time;
-        pr_global_struct->self = EDICT_TO_PROG(player);
+        pr_global_struct->time  = qcvm->time;
+        pr_global_struct->self  = EDICT_TO_PROG(player);
         pr_global_struct->other = EDICT_TO_PROG(qcvm->edicts);
-        G_FLOAT(OFS_PARM0) = static_cast<float>(h);
-        G_FLOAT(OFS_PARM1) = static_cast<float>(h == HAND_MAIN && opts.weapon >= 0 ? opts.weapon : f0.wid[h]);
-        G_FLOAT(OFS_PARM2) = static_cast<float>(f0.wflags[h]);
+        G_FLOAT(OFS_PARM0)      = static_cast<float>(h);
+        G_FLOAT(OFS_PARM1)      = static_cast<float>(h == HAND_MAIN && opts.weapon >= 0 ? opts.weapon : f0.wid[h]);
+        G_FLOAT(OFS_PARM2)      = static_cast<float>(f0.wflags[h]);
         PR_ExecuteProgram(fn);
     }
 }
@@ -1049,34 +1115,34 @@ int strikesDone = 0;
 
 void doStrikes(za::SizeT upTo)
 {
-    for(; strikeNext <= upTo && strikeNext < take.frames.size(); strikeNext++)
+    for (; strikeNext <= upTo && strikeNext < take.frames.size(); strikeNext++)
     {
-        for(const Event& e : take.frames[strikeNext].events)
+        for (const Event& e : take.frames[strikeNext].events)
         {
-            const float what = e.kind != "strike" ? 0.f
+            const float what = e.kind != "strike"  ? 0.f
                                : e.sub == "windup" ? 1.f
                                : e.sub == "blow"   ? 2.f
                                : e.sub == "miss"   ? 3.f
                                                    : 0.f;
-            if(what == 0.f)
+            if (what == 0.f)
             {
                 continue;
             }
-            const func_t fn = progs::bindings().Dummy_Replay;
-            edict_t* target = targetEnt > 0 && targetEnt < qcvm->num_edicts ? EDICT_NUM(targetEnt) : nullptr;
-            if(!fn || !target || target->free || !progs::isTrainingDummy(target))
+            const func_t fn     = progs::bindings().Dummy_Replay;
+            edict_t*     target = targetEnt > 0 && targetEnt < qcvm->num_edicts ? EDICT_NUM(targetEnt) : nullptr;
+            if (!fn || !target || target->free || !progs::isTrainingDummy(target))
             {
-                if(report.warnings.find("dummy's strikes") == za::StringView::nPos)
+                if (report.warnings.find("dummy's strikes") == za::StringView::nPos)
                 {
                     report.warnings += "the take's dummy's strikes aren't done again: its target isn't the training dummy; ";
                 }
                 continue;
             }
-            pr_global_struct->time = qcvm->time;
-            pr_global_struct->self = EDICT_TO_PROG(target);
+            pr_global_struct->time  = qcvm->time;
+            pr_global_struct->self  = EDICT_TO_PROG(target);
             pr_global_struct->other = EDICT_TO_PROG(qcvm->edicts);
-            G_FLOAT(OFS_PARM0) = what;
-            G_FLOAT(OFS_PARM1) = e.value;
+            G_FLOAT(OFS_PARM0)      = what;
+            G_FLOAT(OFS_PARM1)      = e.value;
             PR_ExecuteProgram(fn);
             strikesDone++;
         }
@@ -1087,21 +1153,21 @@ void doStrikes(za::SizeT upTo)
 [[nodiscard]] InputState setupInput()
 {
     const InputState& all = take.frames.front().tracking.input;
-    if(setupTime >= setupAll)
+    if (setupTime >= setupAll)
     {
         return all;
     }
     // A hand holding its own weapon grips before the weapons are given (it holds it: vr_weapon_grip_mode 0
     // drops a weapon a hand doesn't grip); an empty hand gripping (a two-handed grip on the other's weapon)
     // after, where it takes that grip.
-    InputState in;
+    InputState   in;
     const Frame& f0 = take.frames.front();
-    for(const int h : {HAND_MAIN, HAND_OFF})
+    for (const int h : {HAND_MAIN, HAND_OFF})
     {
         const bool holds = !take.hasWeapons || f0.wid[h] != 0 || (h == HAND_MAIN && f0.wid[HAND_OFF] == 0);
-        if(all.hands[h].grip && setupTime >= (holds ? setupPress : setupOffGrip))
+        if (all.hands[h].grip && setupTime >= (holds ? setupPress : setupOffGrip))
         {
-            in.hands[h].grip = true;
+            in.hands[h].grip      = true;
             in.hands[h].gripValue = all.hands[h].gripValue;
         }
     }
@@ -1121,16 +1187,16 @@ bool isHit(const Event& e)
 [[nodiscard]] za::String eventText(const Event& e)
 {
     za::String s = e.kind;
-    if(!e.sub.empty())
+    if (!e.sub.empty())
     {
         s += "/" + e.sub;
     }
     s += e.hand == HAND_MAIN ? " main" : e.hand == HAND_OFF ? " off" : "";
-    if(isHit(e) || e.kind == "parry")
+    if (isHit(e) || e.kind == "parry")
     {
         s += va(" %.1f", e.value);
     }
-    if(!e.detail.empty())
+    if (!e.detail.empty())
     {
         s += " (" + e.detail + ")";
     }
@@ -1139,33 +1205,34 @@ bool isHit(const Event& e)
 
 [[nodiscard]] Match matchHits(const Report& r)
 {
-    Match m;
+    Match            m;
     za::Vector<bool> used(r.replayed.size(), false);
-    for(za::SizeT j = 0; j < r.replayed.size(); j++)
+    for (za::SizeT j = 0; j < r.replayed.size(); j++)
     {
         m.replayedHits += isHit(r.replayed[j]);
     }
-    for(za::SizeT i = 0; i < r.recorded.size(); i++)
+    for (za::SizeT i = 0; i < r.recorded.size(); i++)
     {
         const Event& a = r.recorded[i];
-        if(!isHit(a))
+        if (!isHit(a))
         {
             continue;
         }
         m.recordedHits++;
-        for(za::SizeT j = 0; j < r.replayed.size(); j++)
+        for (za::SizeT j = 0; j < r.replayed.size(); j++)
         {
             const Event& b = r.replayed[j];
-            if(used[j] || !isHit(b) || a.kind != b.kind || a.sub != b.sub || a.hand != b.hand || a.target != b.target ||
-               a.detail != b.detail)
+            if (used[j] || !isHit(b) || a.kind != b.kind || a.sub != b.sub || a.hand != b.hand ||
+                a.target != b.target || a.detail != b.detail)
             {
                 continue;
             }
             used[j] = true;
             m.matched++;
             m.maxDamageDiff = za::max(m.maxDamageDiff,
-                za::fabs(static_cast<double>(a.value - b.value)) / za::max(1.0, za::fabs(static_cast<double>(a.value))));
-            m.maxTimeDiff = za::max(m.maxTimeDiff, za::fabs(r.recordedT[i] - r.replayedT[j]));
+                                      za::fabs(static_cast<double>(a.value - b.value)) /
+                                          za::max(1.0, za::fabs(static_cast<double>(a.value))));
+            m.maxTimeDiff   = za::max(m.maxTimeDiff, za::fabs(r.recordedT[i] - r.replayedT[j]));
             break;
         }
     }
@@ -1175,12 +1242,12 @@ bool isHit(const Event& e)
 [[nodiscard]] za::String eventsText(const za::Vector<Event>& events, const za::Vector<double>& times, bool hitsAndPushes)
 {
     za::String s;
-    for(za::SizeT i = 0; i < events.size(); i++)
+    for (za::SizeT i = 0; i < events.size(); i++)
     {
         const Event& e = events[i];
-        if(hitsAndPushes && !isHit(e) && e.kind != "push" && e.kind != "parry" && e.kind != "deflect" && e.kind != "strike" &&
-           e.kind != "decap" && e.kind != "necksnap" && e.kind != "legsweep" &&
-           e.kind != "lift" && e.kind != "judothrow" && e.kind != "shouldercharge")
+        if (hitsAndPushes && !isHit(e) && e.kind != "push" && e.kind != "parry" && e.kind != "deflect" &&
+            e.kind != "strike" && e.kind != "decap" && e.kind != "necksnap" && e.kind != "legsweep" &&
+            e.kind != "lift" && e.kind != "judothrow" && e.kind != "shouldercharge")
         {
             continue;
         }
@@ -1196,37 +1263,37 @@ namespace
 
 void saveReplay()
 {
-    if(replayRows.empty())
+    if (replayRows.empty())
     {
         return;
     }
     TakeInfo info;
-    info.label = take.label;
-    info.category = take.category;
-    info.detail = take.detail;
-    const auto it = take.header.find("note");
-    info.note = it != take.header.end() ? it->second : "";
-    info.date = take.header.count("date") ? take.header.at("date") : "";
-    info.map = cl.mapname;
-    info.source = "replay of " + take.name;
+    info.label       = take.label;
+    info.category    = take.category;
+    info.detail      = take.detail;
+    const auto it    = take.header.find("note");
+    info.note        = it != take.header.end() ? it->second : "";
+    info.date        = take.header.count("date") ? take.header.at("date") : "";
+    info.map         = cl.mapname;
+    info.source      = "replay of " + take.name;
     const Row* first = &replayRows.front();
-    for(const Row& r : replayRows)
+    for (const Row& r : replayRows)
     {
-        if(r.phase == PhaseRec)
+        if (r.phase == PhaseRec)
         {
             first = &r;
             break;
         }
     }
-    info.yaw0 = first->headAngles.y;
-    info.origin0 = first->origin;
-    info.t0 = first->realtime;
-    info.take = 0;
+    info.yaw0            = first->headAngles.y;
+    info.origin0         = first->origin;
+    info.t0              = first->realtime;
+    info.take            = 0;
     const za::String dir = motionsDir() + "/replays";
     Sys_mkdir(dir.cStr());
     const za::String stem{take.name.substrByPosLen(0, take.name.rfind('.'))};
     const za::String path = dir + "/" + stem + "_replay.csv";
-    if(writeTake(path, info, replayRows))
+    if (writeTake(path, info, replayRows))
     {
         Con_Printf("vr_motion_play: the replay is motions/replays/%s_replay.csv\n", stem.cStr());
     }
@@ -1236,42 +1303,50 @@ void finish()
 {
     state = State::Idle;
     restoreSettings();
-    report.ok = true;
+    report.ok     = true;
     report.frames = static_cast<int>(take.frames.size());
-    if(opts.save)
+    if (opts.save)
     {
         saveReplay();
     }
     replayRows.clear();
 
     const Match m = matchHits(report);
-    if(!opts.quiet)
+    if (!opts.quiet)
     {
-        Con_Printf("vr_motion_play: %s: %d frames against %s\n", take.name.cStr(), report.frames,
-            report.targetClass.empty() ? "nothing" : report.targetClass.cStr());
+        Con_Printf("vr_motion_play: %s: %d frames against %s\n",
+                   take.name.cStr(),
+                   report.frames,
+                   report.targetClass.empty() ? "nothing" : report.targetClass.cStr());
         Con_Printf("  recorded: %s\n", eventsText(report.recorded, report.recordedT, true).cStr());
         Con_Printf("  replayed: %s\n", eventsText(report.replayed, report.replayedT, true).cStr());
-        if(m.recordedHits || m.replayedHits)
+        if (m.recordedHits || m.replayedHits)
         {
             Con_Printf("  hits: %d recorded, %d replayed, %d matched (damage within %.1f%%, time within %.3f s)\n",
-                m.recordedHits, m.replayedHits, m.matched, m.maxDamageDiff * 100.0, m.maxTimeDiff);
+                       m.recordedHits,
+                       m.replayedHits,
+                       m.matched,
+                       m.maxDamageDiff * 100.0,
+                       m.maxTimeDiff);
         }
-        if(report.errCount)
+        if (report.errCount)
         {
             Con_Printf("  hands vs the take, relative to the dummy: main max %.3f rms %.3f, off max %.3f rms %.3f units\n",
-                report.errMax[HAND_MAIN], za::sqrt(report.errSum[HAND_MAIN] / report.errCount), report.errMax[HAND_OFF],
-                za::sqrt(report.errSum[HAND_OFF] / report.errCount));
+                       report.errMax[HAND_MAIN],
+                       za::sqrt(report.errSum[HAND_MAIN] / report.errCount),
+                       report.errMax[HAND_OFF],
+                       za::sqrt(report.errSum[HAND_OFF] / report.errCount));
         }
-        if(take.dummyAttacks)
+        if (take.dummyAttacks)
         {
             Con_Printf("  the training dummy struck back in the take: %d of its strike events done again\n", strikesDone);
         }
-        if(!report.warnings.empty())
+        if (!report.warnings.empty())
         {
             Con_Printf("  note: %s\n", report.warnings.cStr());
         }
     }
-    if(onDone)
+    if (onDone)
     {
         onDone(report);
     }
@@ -1284,7 +1359,7 @@ namespace detail
 
 void stopPlayback(const char* why)
 {
-    if(state == State::Idle)
+    if (state == State::Idle)
     {
         return;
     }
@@ -1293,7 +1368,7 @@ void stopPlayback(const char* why)
     restoreSettings();
     replayRows.clear();
     report.ok = false;
-    if(onDone)
+    if (onDone)
     {
         onDone(report);
     }
@@ -1302,19 +1377,19 @@ void stopPlayback(const char* why)
 [[nodiscard]] bool startPlayback(const za::String& path, const Options& o)
 {
     za::String error;
-    Take t;
-    if(!loadTake(path, t, error))
+    Take       t;
+    if (!loadTake(path, t, error))
     {
         Con_Printf("vr_motion_play: %s\n", error.cStr());
         return false;
     }
     const Backend* be = backend();
-    if(!be || ZA_STRCMP(be->name(), "mock") != 0)
+    if (!be || ZA_STRCMP(be->name(), "mock") != 0)
     {
         Con_Printf("vr_motion_play: plays in the mock headset only (vr_backend mock)\n");
         return false;
     }
-    if(!sv.active || !svs.clients[0].active || !progs::bindings().isVrProgs || !hands::current().valid)
+    if (!sv.active || !svs.clients[0].active || !progs::bindings().isVrProgs || !hands::current().valid)
     {
         Con_Printf("vr_motion_play: load a map first (map vrmelee-recording)\n");
         return false;
@@ -1322,16 +1397,16 @@ void stopPlayback(const char* why)
     // A take whose player is moving as it starts (walking into place with the stick, pushed back by the last
     // shove): starting it in motion can't be exact (the client's origin lags the server's, the move of the
     // first frame's server frame), so it starts where the player stood still for a few frames in its lead-in.
-    if(t.frames.front().hasVel && glm::length(t.frames.front().velPF) > 0.f)
+    if (t.frames.front().hasVel && glm::length(t.frames.front().velPF) > 0.f)
     {
-        for(za::SizeT i = 3; i < t.firstRec; i++)
+        for (za::SizeT i = 3; i < t.firstRec; i++)
         {
             bool still = true;
-            for(za::SizeT j = i - 3; j <= i; j++)
+            for (za::SizeT j = i - 3; j <= i; j++)
             {
                 still = still && t.frames[j].hasVel && glm::length(t.frames[j].velPF) == 0.f;
             }
-            if(still)
+            if (still)
             {
                 t.frames.erase(t.frames.begin(), t.frames.begin() + static_cast<long>(i));
                 t.firstRec -= i;
@@ -1339,39 +1414,39 @@ void stopPlayback(const char* why)
             }
         }
     }
-    if(o.rate > 0.f)
+    if (o.rate > 0.f)
     {
         resample(t, za::clamp(o.rate, 20.f, 500.f), o.jitter, o.stutter);
     }
-    take = ZA_MOVE(t);
-    opts = o;
-    report = Report{};
+    take        = ZA_MOVE(t);
+    opts        = o;
+    report      = Report{};
     report.file = take.name;
-    for(const Frame& f : take.frames)
+    for (const Frame& f : take.frames)
     {
-        if(f.phase == PhasePre)
+        if (f.phase == PhasePre)
         {
             continue;
         }
-        for(const Event& e : f.events)
+        for (const Event& e : f.events)
         {
             report.recorded.pushBack(e);
             report.recordedT.pushBack(f.t);
         }
     }
-    for(const int h : {HAND_MAIN, HAND_OFF})
+    for (const int h : {HAND_MAIN, HAND_OFF})
     {
         report.wid[h] = h == HAND_MAIN && opts.weapon >= 0 ? opts.weapon : take.frames[take.firstRec].wid[h];
     }
     applySettings(take, opts.recorded);
     // The training dummy's attacks off (put back afterwards): in a replay it strikes only as the take has it.
-    if(vr_dummy_attacks.value != 0.f)
+    if (vr_dummy_attacks.value != 0.f)
     {
         savedSettings.keep(vr_dummy_attacks);
         Cvar_SetQuick(&vr_dummy_attacks, "0");
     }
     // Nor gibbed by the take's blows (vr_dummy_gib): it stays to take them all.
-    if(vr_dummy_gib.value != 0.f)
+    if (vr_dummy_gib.value != 0.f)
     {
         savedSettings.keep(vr_dummy_gib);
         Cvar_SetQuick(&vr_dummy_gib, "0");
@@ -1379,7 +1454,7 @@ void stopPlayback(const char* why)
     // Nor held (vr_foegrab) by a grip the setup closes beside it: in the take that hand had held its weapon since long
     // before (an axe gripped by a hand next to the dummy took the dummy instead, and the axe fell). Back on as the take
     // plays: a grip already closed doesn't take hold later.
-    if(vr_foegrab.value != 0.f)
+    if (vr_foegrab.value != 0.f)
     {
         savedSettings.keep(vr_foegrab);
         setupFoegrab = vr_foegrab.string;
@@ -1390,19 +1465,19 @@ void stopPlayback(const char* why)
     // after any other, or alone (vr_motion_eval's shards).
     hands::resetForPlayback();
     avatar::resetMotion(); // (the holsters and pouches go with the body: a grip in them takes what is there)
-    strikeNext = 0;
-    strikesDone = 0;
-    state = State::Setup;
-    setupTime = 0.0;
-    postElapsed = 0.0;
-    nextFrame = 0;
-    cur = 0;
-    placed = false;
-    placeRequest = true;
-    equipRequest = false;
+    strikeNext    = 0;
+    strikesDone   = 0;
+    state         = State::Setup;
+    setupTime     = 0.0;
+    postElapsed   = 0.0;
+    nextFrame     = 0;
+    cur           = 0;
+    placed        = false;
+    placeRequest  = true;
+    equipRequest  = false;
     launchRequest = false;
-    delta = 0.f;
-    targetEnt = 0;
+    delta         = 0.f;
+    targetEnt     = 0;
     replayRows.clear();
     srand(1); // (the engine's rand() and QC's random(): the same draws every time)
     qvr::srvrandom::seedNow(1u);
@@ -1414,69 +1489,69 @@ void stopPlayback(const char* why)
 namespace
 {
 
-// vr_motion_play <take> [map <name>] [target <classname|#entity>] [yaw <degrees>] [rate <hz> [jitter <fraction>]] [noplace] [watch] [save] [recorded] [quiet]
-// [at <x> <y> <z> <yaw>] [weapon <id>] (Options)
-// vr_motion_play stop
+// vr_motion_play <take> [map <name>] [target <classname|#entity>] [yaw <degrees>] [rate <hz> [jitter <fraction>]]
+// [noplace] [watch] [save] [recorded] [quiet] [at <x> <y> <z> <yaw>] [weapon <id>] (Options) vr_motion_play stop
 void play_f()
 {
-    if(Cmd_Argc() < 2)
+    if (Cmd_Argc() < 2)
     {
-        Con_Printf("usage: vr_motion_play <take> [map <name>] [target <classname|#entity>] [yaw <degrees>] [rate <hz> [jitter <fraction>]] [noplace] [watch] "
-                   "[save] [recorded] [quiet] [at <x> <y> <z> <yaw>] [weapon <id>]; vr_motion_play stop\n");
+        Con_Printf(
+            "usage: vr_motion_play <take> [map <name>] [target <classname|#entity>] [yaw <degrees>] [rate <hz> [jitter <fraction>]] [noplace] [watch] "
+            "[save] [recorded] [quiet] [at <x> <y> <z> <yaw>] [weapon <id>]; vr_motion_play stop\n");
         return;
     }
-    if(!q_strcasecmp(Cmd_Argv(1), "stop"))
+    if (!q_strcasecmp(Cmd_Argv(1), "stop"))
     {
         stopPlayback("vr_motion_play stop");
         return;
     }
-    Options o;
+    Options    o;
     za::String playMap = "vrmelee-recording";
-    for(int i = 2; i < Cmd_Argc(); i++)
+    for (int i = 2; i < Cmd_Argc(); i++)
     {
         const char* a = Cmd_Argv(i);
-        if(!q_strcasecmp(a, "map") && i + 1 < Cmd_Argc())
+        if (!q_strcasecmp(a, "map") && i + 1 < Cmd_Argc())
         {
             playMap = Cmd_Argv(++i);
         }
-        else if(!q_strcasecmp(a, "target") && i + 1 < Cmd_Argc())
+        else if (!q_strcasecmp(a, "target") && i + 1 < Cmd_Argc())
         {
             o.target = Cmd_Argv(++i);
         }
-        else if(!q_strcasecmp(a, "yaw") && i + 1 < Cmd_Argc())
+        else if (!q_strcasecmp(a, "yaw") && i + 1 < Cmd_Argc())
         {
             o.yawSet = true;
-            o.yaw = Q_atof(Cmd_Argv(++i));
+            o.yaw    = Q_atof(Cmd_Argv(++i));
         }
-        else if(!q_strcasecmp(a, "rate") && i + 1 < Cmd_Argc())
+        else if (!q_strcasecmp(a, "rate") && i + 1 < Cmd_Argc())
         {
             o.rate = Q_atof(Cmd_Argv(++i));
         }
-        else if(!q_strcasecmp(a, "jitter") && i + 1 < Cmd_Argc())
+        else if (!q_strcasecmp(a, "jitter") && i + 1 < Cmd_Argc())
         {
             o.jitter = Q_atof(Cmd_Argv(++i));
         }
-        else if(!q_strcasecmp(a, "noplace"))
+        else if (!q_strcasecmp(a, "noplace"))
         {
             o.place = false;
         }
-        else if(!q_strcasecmp(a, "watch"))
+        else if (!q_strcasecmp(a, "watch"))
         {
             o.watch = true;
         }
-        else if(!q_strcasecmp(a, "save"))
+        else if (!q_strcasecmp(a, "save"))
         {
             o.save = true;
         }
-        else if(!q_strcasecmp(a, "recorded"))
+        else if (!q_strcasecmp(a, "recorded"))
         {
             o.recorded = true;
         }
-        else if(!q_strcasecmp(a, "quiet"))
+        else if (!q_strcasecmp(a, "quiet"))
         {
             o.quiet = true;
         }
-        else if(parseTestOption(i, o))
+        else if (parseTestOption(i, o))
         {
         }
         else
@@ -1485,14 +1560,14 @@ void play_f()
             return;
         }
     }
-    if(state != State::Idle)
+    if (state != State::Idle)
     {
         Con_Printf("vr_motion_play: a take is playing (vr_motion_play stop)\n");
         return;
     }
-    onDone = nullptr;
+    onDone                = nullptr;
     const za::String path = resolveTake(Cmd_Argv(1));
-    if(path.empty())
+    if (path.empty())
     {
         Con_Printf("vr_motion_play: no take \"%s\" (in motions/, the game folder, or a path)\n", Cmd_Argv(1));
         return;
@@ -1500,15 +1575,16 @@ void play_f()
     // The room is loaded only for a plain replay: `noplace` (where you stand) and `target` (a thing a script spawned,
     // an entity number) refer to the map already running, so a script's map and setup are kept (a map given still wins).
     bool mapGiven = false;
-    for(int i = 2; i < Cmd_Argc(); i++)
+    for (int i = 2; i < Cmd_Argc(); i++)
     {
         mapGiven = mapGiven || !q_strcasecmp(Cmd_Argv(i), "map");
     }
-    const bool keepMap = sv.active && !mapGiven && (!o.place || !o.target.empty());
-    const Backend* be = backend();
-    if(be && ZA_STRCMP(be->name(), "mock") == 0 && !keepMap && (!sv.active || q_strcasecmp(cl.mapname, playMap.cStr()) != 0))
+    const bool     keepMap = sv.active && !mapGiven && (!o.place || !o.target.empty());
+    const Backend* be      = backend();
+    if (be && ZA_STRCMP(be->name(), "mock") == 0 && !keepMap &&
+        (!sv.active || q_strcasecmp(cl.mapname, playMap.cStr()) != 0))
     {
-        if(!COM_FileExists(va("maps/%s.bsp", playMap.cStr()), nullptr))
+        if (!COM_FileExists(va("maps/%s.bsp", playMap.cStr()), nullptr))
         {
             Con_Printf("vr_motion_play: cannot find map %s\n", playMap.cStr());
             return;
@@ -1516,7 +1592,7 @@ void play_f()
         // Direct replay and Review Takes use the same room as evaluation. The take's placement
         // remains relative to its target; its header and hand settings are left intact.
         za::String script = "map " + playMap + '\n';
-        for(int i = 0; i < 60; i++)
+        for (int i = 0; i < 60; i++)
         {
             script += "wait\n";
         }
@@ -1532,11 +1608,11 @@ void play_f()
 // A take's file: as given, in motions/, or in the game folder ("" if none).
 za::String resolveTake(const za::String& arg)
 {
-    for(const za::String& p : {arg, motionsDir() + "/" + arg, za::String{com_gamedir} + "/" + arg})
+    for (const za::String& p : {arg, motionsDir() + "/" + arg, za::String{com_gamedir} + "/" + arg})
     {
-        for(const za::String& q : {p, p + ".csv"})
+        for (const za::String& q : {p, p + ".csv"})
         {
-            if(Sys_FileType(q.cStr()) == FS_ENT_FILE)
+            if (Sys_FileType(q.cStr()) == FS_ENT_FILE)
             {
                 return q;
             }
@@ -1552,7 +1628,7 @@ bool playing()
 
 const char* playSource()
 {
-    if(state == State::Idle)
+    if (state == State::Idle)
     {
         return "";
     }
@@ -1573,9 +1649,9 @@ bool playDummyAttacks()
 double hostFrameTime(double time)
 {
     double dt = time;
-    if(state == State::Idle && (fixedLoading || vr_fixed_frames.value != 0.f))
+    if (state == State::Idle && (fixedLoading || vr_fixed_frames.value != 0.f))
     {
-        if(fixedLoading)
+        if (fixedLoading)
         {
             return setupDt;
         }
@@ -1585,14 +1661,14 @@ double hostFrameTime(double time)
         fixedFrameCount++;
         // vr_fixed_frames_stutter: every this many frames one dropped (this one twice as long).
         const za::U64 stutter = static_cast<za::U64>(za::max(vr_fixed_frames_stutter.value, 0.f));
-        const double frames = stutter > 1 && fixedFrameCount % stutter == 0 ? 2.0 : 1.0;
+        const double  frames  = stutter > 1 && fixedFrameCount % stutter == 0 ? 2.0 : 1.0;
         return fixedFrameDt() * (frames + frameJitter(fixedFrameCount, jitter) - frameJitter(fixedFrameCount - 1, jitter));
     }
-    if(state == State::Setup || state == State::Post)
+    if (state == State::Setup || state == State::Post)
     {
         dt = setupDt;
     }
-    else if(state == State::Play)
+    else if (state == State::Play)
     {
         cur = za::min(nextFrame, take.frames.size() - 1);
         nextFrame++;
@@ -1603,11 +1679,11 @@ double hostFrameTime(double time)
         return time;
     }
     playClock += dt;
-    if(opts.watch)
+    if (opts.watch)
     {
         // At the recorded pace: wait for the wall clock.
         const double ahead = playClock - (Sys_DoubleTime() - wallStart);
-        if(ahead > 0.0)
+        if (ahead > 0.0)
         {
             za::ThisThread::sleepFor(za::microseconds(static_cast<za::I64>(za::min(ahead, 0.1) * 1e6)));
         }
@@ -1617,7 +1693,7 @@ double hostFrameTime(double time)
 
 double fixedClockStarts()
 {
-    if(fixedClockStarted || state != State::Idle || fixedLoading || vr_fixed_frames.value == 0.f)
+    if (fixedClockStarted || state != State::Idle || fixedLoading || vr_fixed_frames.value == 0.f)
     {
         return 0.0;
     }
@@ -1640,7 +1716,7 @@ double displayTimeFor(double time)
 bool gameClockFixed()
 {
     // hostFrameTime's cases that don't read the frame's wall-clock time (a take in watch mode waits for the wall clock).
-    if(state == State::Idle)
+    if (state == State::Idle)
     {
         return fixedLoading || vr_fixed_frames.value != 0.f;
     }
@@ -1650,44 +1726,45 @@ bool gameClockFixed()
 int serverFrameOverride(double& frametime)
 {
     // (Before this host frame's server frame: the dummy's strikes in the take's frame it plays.)
-    if(state == State::Play && take.dummyAttacks && sv.active)
+    if (state == State::Play && take.dummyAttacks && sv.active)
     {
         qcvm_t* const old = qcvm;
-        if(old != &sv.qcvm)
+        if (old != &sv.qcvm)
         {
-            if(old)
+            if (old)
             {
                 PR_SwitchQCVM(nullptr);
             }
             PR_SwitchQCVM(&sv.qcvm);
         }
         doStrikes(cur);
-        if(old != &sv.qcvm)
+        if (old != &sv.qcvm)
         {
             PR_SwitchQCVM(nullptr);
-            if(old)
+            if (old)
             {
                 PR_SwitchQCVM(old);
             }
         }
     }
 
-    if(state == State::Idle && !fixedLoading && vr_fixed_frames.value != 0.f &&
-       (fixedFrameDt() != setupDt || host_fixedtick.value != 0.f || vr_fixed_frames_jitter.value > 0.f))
+    if (state == State::Idle && !fixedLoading && vr_fixed_frames.value != 0.f &&
+        (fixedFrameDt() != setupDt || host_fixedtick.value != 0.f || vr_fixed_frames_jitter.value > 0.f))
     {
         // (vr_fixed_frames_rate: the drawn frames at their own rate, the server's on its 72 Hz clock; at 72 with
         // host_fixedtick, the engine's ticks are this frame's, one each: host_tickstats measures them.)
         return -1;
     }
-    if(state == State::Setup || state == State::Post || (state == State::Idle && (fixedLoading || vr_fixed_frames.value != 0.f)))
+    if (state == State::Setup || state == State::Post ||
+        (state == State::Idle && (fixedLoading || vr_fixed_frames.value != 0.f)))
     {
         frametime = setupDt;
         return 1;
     }
-    if(state == State::Play && take.hasTicks)
+    if (state == State::Play && take.hasTicks)
     {
         const Frame& f = take.frames[cur];
-        frametime = f.svDt > 0.0 ? f.svDt : setupDt;
+        frametime      = f.svDt > 0.0 ? f.svDt : setupDt;
         return f.tick ? 1 : 0;
     }
     return -1;
@@ -1695,45 +1772,45 @@ int serverFrameOverride(double& frametime)
 
 void playAfterTracking(TrackingState& tracking, FrameState& frame)
 {
-    if(state == State::Idle)
+    if (state == State::Idle)
     {
         return;
     }
-    const Frame& f = state == State::Setup ? take.frames.front()
+    const Frame& f = state == State::Setup  ? take.frames.front()
                      : state == State::Post ? take.frames.back()
                                             : take.frames[cur];
-    GripInRaw grips[HAND_COUNT]; // the controllers' own (not in the take): where the Show Controller preview goes
+    GripInRaw    grips[HAND_COUNT]; // the controllers' own (not in the take): where the Show Controller preview goes
     za::copy(tracking.gripInHand, tracking.gripInHand + HAND_COUNT, grips);
     tracking = f.tracking;
     za::copy(grips, grips + za::getArraySize(grips), tracking.gripInHand);
     tracking.time = realtime;
-    if(state == State::Play && take.hasXrTime)
+    if (state == State::Play && take.hasXrTime)
     {
         // The poses at their recorded times (the runtime's: a frame's dt is when the game ran it, jittered by a
         // millisecond; the melee measures speeds over the poses' times, hands::State::poseTime).
-        if(cur == 0)
+        if (cur == 0)
         {
             xrOffset = realtime - f.tracking.time;
         }
         tracking.time = f.tracking.time + xrOffset;
     }
-    if(state == State::Setup)
+    if (state == State::Setup)
     {
         tracking.input = setupInput();
     }
     // Turning is the take's play_yaw (the main stick's turn is in it: not twice).
-    for(HandInput& in : tracking.input.hands)
+    for (HandInput& in : tracking.input.hands)
     {
         in.menu = false;
     }
     tracking.input.hands[1 - hands::moveHand()].stick.x = 0.f; // (the turning stick)
     hands::setPlaySpaceYaw((take.hasPlayYaw ? f.playYaw : 0.f) + delta);
-    if(state == State::Play && cur == 0)
+    if (state == State::Play && cur == 0)
     {
         hands::setLean(placeLean);
         angvel::reset(); // the angular velocity's detection, from the take's own samples
     }
-    for(int eye = 0; eye < 2; eye++)
+    for (int eye = 0; eye < 2; eye++)
     {
         frame.eyes[eye].pose = tracking.head;
         frame.eyes[eye].pose.position.x += eye == 0 ? -0.032f : 0.032f;
@@ -1744,33 +1821,33 @@ void playAfterTracking(TrackingState& tracking, FrameState& frame)
 
 void playServerFrame()
 {
-    if(state != State::Setup || !sv.active || !svs.clients[0].active)
+    if (state != State::Setup || !sv.active || !svs.clients[0].active)
     {
         return;
     }
     edict_t* player = progs::localPlayer();
-    if(!placed)
+    if (!placed)
     {
         workOutPlacement(player);
     }
-    if(placeRequest)
+    if (placeRequest)
     {
         placeRequest = false;
-        if(opts.place)
+        if (opts.place)
         {
             placePlayer(player);
         }
     }
-    if(equipRequest)
+    if (equipRequest)
     {
         equipRequest = false;
         equip(player);
     }
-    if(launchRequest)
+    if (launchRequest)
     {
         // The setup's last frame: where the take starts, moving as it was.
         launchRequest = false;
-        if(opts.place)
+        if (opts.place)
         {
             placePlayer(player);
             player->v.velocity[0] = placeVelocity.x;
@@ -1783,7 +1860,7 @@ void playServerFrame()
 
 void playServerSample(edict_t*& target)
 {
-    if(state != State::Idle && targetEnt > 0 && targetEnt < qcvm->num_edicts && !EDICT_NUM(targetEnt)->free)
+    if (state != State::Idle && targetEnt > 0 && targetEnt < qcvm->num_edicts && !EDICT_NUM(targetEnt)->free)
     {
         target = EDICT_NUM(targetEnt);
     }
@@ -1791,42 +1868,45 @@ void playServerSample(edict_t*& target)
 
 void playFrameEnd(za::Vector<Event>& events, bool tick, double svDt)
 {
-    switch(state)
+    switch (state)
     {
-        case State::Idle: evalFrame(); return;
+        case State::Idle:
+            evalFrame();
+            return;
 
         case State::Setup:
         {
             const double before = setupTime;
             setupTime += setupDt;
-            if(before < setupEquip && setupTime >= setupEquip)
+            if (before < setupEquip && setupTime >= setupEquip)
             {
                 equipRequest = true;
             }
-            if(before < setupAll && setupTime >= setupAll)
+            if (before < setupAll && setupTime >= setupAll)
             {
                 placeRequest = true; // again: nothing moved it since
             }
-            if(setupTime < setupEnd && setupTime + setupDt >= setupEnd)
+            if (setupTime < setupEnd && setupTime + setupDt >= setupEnd)
             {
                 launchRequest = true; // (the next frame is the setup's last)
             }
             events.clear();
-            if(setupTime >= setupEnd)
+            if (setupTime >= setupEnd)
             {
                 // The two-handed grip as recorded?
                 const Frame& f0 = take.frames.front();
-                for(const int h : {HAND_MAIN, HAND_OFF})
+                for (const int h : {HAND_MAIN, HAND_OFF})
                 {
-                    if(f0.helping[h] != twohand::helping(h))
+                    if (f0.helping[h] != twohand::helping(h))
                     {
                         report.warnings += va("the %s hand %s the other's weapon in the take, %s here; ",
-                            h == HAND_MAIN ? "main" : "off", f0.helping[h] ? "steadied" : "didn't steady",
-                            twohand::helping(h) ? "does" : "doesn't");
+                                              h == HAND_MAIN ? "main" : "off",
+                                              f0.helping[h] ? "steadied" : "didn't steady",
+                                              twohand::helping(h) ? "does" : "doesn't");
                     }
                 }
                 state = State::Play;
-                if(!setupFoegrab.empty())
+                if (!setupFoegrab.empty())
                 {
                     Cvar_SetQuick(&vr_foegrab, setupFoegrab.cStr()); // (held off for the setup: startPlayback)
                     setupFoegrab.clear();
@@ -1834,7 +1914,7 @@ void playFrameEnd(za::Vector<Event>& events, bool tick, double svDt)
                 nextFrame = 0;
                 wallStart = Sys_DoubleTime();
                 playClock = 0.0;
-                if(opts.rate > 0.f && !opts.quiet)
+                if (opts.rate > 0.f && !opts.quiet)
                 {
                     Cmd_ExecuteString("host_tickstats reset", src_command); // the server's ticks at that rate
                 }
@@ -1845,18 +1925,18 @@ void playFrameEnd(za::Vector<Event>& events, bool tick, double svDt)
         case State::Play:
         case State::Post:
         {
-            if(!sv.active || !hands::current().valid)
+            if (!sv.active || !hands::current().valid)
             {
                 stopPlayback("the game ended");
                 return;
             }
-            const bool post = state == State::Post;
-            const Frame& f = post ? take.frames.back() : take.frames[cur];
-            Row r = captureRow(tick, svDt); // (takes the frame's events)
-            r.phase = post ? PhaseTail : f.phase;
-            for(const Event& e : r.events)
+            const bool   post = state == State::Post;
+            const Frame& f    = post ? take.frames.back() : take.frames[cur];
+            Row          r    = captureRow(tick, svDt); // (takes the frame's events)
+            r.phase           = post ? PhaseTail : f.phase;
+            for (const Event& e : r.events)
             {
-                if(r.phase != PhasePre)
+                if (r.phase != PhasePre)
                 {
                     report.replayed.pushBack(e);
                     report.replayedT.pushBack(post ? f.t + postElapsed : f.t);
@@ -1864,20 +1944,22 @@ void playFrameEnd(za::Vector<Event>& events, bool tick, double svDt)
             }
             // The hands relative to the target, against the take's: from its origin, in the world's axes turned
             // as the take was (a synthetic take's: in the dummy's frame).
-            if(!post && (f.hasW ? f.hasMonW : f.hasD) && r.sv && r.sv->monster)
+            if (!post && (f.hasW ? f.hasMonW : f.hasD) && r.sv && r.sv->monster)
             {
                 const ServerSample& sv = *r.sv;
-                for(const int h : {HAND_MAIN, HAND_OFF})
+                for (const int h : {HAND_MAIN, HAND_OFF})
                 {
                     const double e = f.hasW
-                        ? glm::distance(r.hands[h].pos - sv.monOrigin, hands::rotateYaw(f.handW[h] - f.monW, delta))
-                        : glm::distance(hands::rotateYaw(r.hands[h].pos - sv.monOrigin, -sv.monAngles.y), f.handD[h]);
+                                         ? glm::distance(r.hands[h].pos - sv.monOrigin,
+                                                         hands::rotateYaw(f.handW[h] - f.monW, delta))
+                                         : glm::distance(hands::rotateYaw(r.hands[h].pos - sv.monOrigin, -sv.monAngles.y),
+                                                         f.handD[h]);
                     report.errMax[h] = za::max(report.errMax[h], e);
                     report.errSum[h] += e * e;
                 }
                 report.errCount++;
             }
-            if(r.phase == PhaseRec && r.sv && r.sv->qc)
+            if (r.phase == PhaseRec && r.sv && r.sv->qc)
             {
                 report.recFrames++;
                 const glm::vec3* p = r.sv->value("parry");
@@ -1885,25 +1967,27 @@ void playFrameEnd(za::Vector<Event>& events, bool tick, double svDt)
                 report.guardFrames += g && g->x >= 0.f;
                 report.parryAnyFrames += (g && g->x >= 0.f) || (p && p->z != 0.f);
             }
-            if(opts.save)
+            if (opts.save)
             {
                 replayRows.pushBack(ZA_MOVE(r));
             }
-            if(post)
+            if (post)
             {
                 postElapsed += setupDt;
-                if(postElapsed >= postTime)
+                if (postElapsed >= postTime)
                 {
                     finish();
                 }
             }
-            else if(cur + 1 >= take.frames.size())
+            else if (cur + 1 >= take.frames.size())
             {
-                state = State::Post;
+                state       = State::Post;
                 postElapsed = 0.0;
-                if(opts.rate > 0.f && !opts.quiet)
+                if (opts.rate > 0.f && !opts.quiet)
                 {
-                    Con_Printf("vr_motion_play: the server's ticks over the take at %g Hz frames (jitter %g):\n", opts.rate, opts.jitter);
+                    Con_Printf("vr_motion_play: the server's ticks over the take at %g Hz frames (jitter %g):\n",
+                               opts.rate,
+                               opts.jitter);
                     Cmd_ExecuteString("host_tickstats", src_command);
                 }
             }

@@ -42,7 +42,7 @@
 
 extern "C"
 {
-double vr_gametime = 0.0; // realtime, slowed by the time scale (vr_api.h)
+    double vr_gametime = 0.0; // realtime, slowed by the time scale (vr_api.h)
 }
 
 namespace qvr::timescale
@@ -56,9 +56,9 @@ constexpr float minScale = 0.05f;
 // and how far vr_gametime has fallen behind realtime.
 struct Clock
 {
-    float scale = 1.f;
-    bool sandevistan = false;
-    double behind = 0.0;
+    float  scale       = 1.f;
+    bool   sandevistan = false;
+    double behind      = 0.0;
 };
 Clock scaleClock;
 
@@ -68,18 +68,18 @@ struct Follow
 {
     glm::vec3 pos{0.f};
     glm::quat rot{1.f, 0.f, 0.f, 0.f};
-    bool on = false;
+    bool      on = false;
 };
 
 // The hands' followers, and the runtime clock slowed with the world (filterHands).
 struct Hands
 {
     Follow hand[HAND_COUNT];
-    double behind = 0.0;       // seconds the slowed runtime clock is behind the runtime's
-    double lastRuntime = -1.0; // the runtime clock at the last frame (< 0: none yet)
-    float lag[HAND_COUNT]{};   // metres each hand is behind its controller (vr_slowmo_probe)
-    Pose controller[HAND_COUNT]; // each controller's own pose, its velocities in the game's time (controllerPose)
-    bool controllerOn[HAND_COUNT]{};
+    double behind      = 0.0;      // seconds the slowed runtime clock is behind the runtime's
+    double lastRuntime = -1.0;     // the runtime clock at the last frame (< 0: none yet)
+    float  lag[HAND_COUNT]{};      // metres each hand is behind its controller (vr_slowmo_probe)
+    Pose   controller[HAND_COUNT]; // each controller's own pose, its velocities in the game's time (controllerPose)
+    bool   controllerOn[HAND_COUNT]{};
 };
 Hands slowHands;
 
@@ -89,12 +89,12 @@ Hands slowHands;
 constexpr int timerCount = 5; // nextthink and the attack_finished fields (vr_fields.inc)
 struct PlayerTime
 {
-    double worldFrame = 0.0; // the world's frame while an entity runs in the player's time (0: none)
-    float before[timerCount]{};
-    double offset = 0.0;
+    double             worldFrame = 0.0; // the world's frame while an entity runs in the player's time (0: none)
+    float              before[timerCount]{};
+    double             offset = 0.0;
     za::Vector<za::U8> wasFree;
-    int edicts = 0;
-    bool spawns = false; // what the player's frame spawned is looked for (its missiles in its time)
+    int                edicts = 0;
+    bool               spawns = false; // what the player's frame spawned is looked for (its missiles in its time)
 };
 PlayerTime playerTime;
 
@@ -102,17 +102,17 @@ PlayerTime playerTime;
 // server keeps its own time).
 [[nodiscard]] float wanted()
 {
-    if(!sv.active || svs.maxclients != 1)
+    if (!sv.active || svs.maxclients != 1)
     {
         return 1.f;
     }
     float s = 1.f;
-    if(vr_timescale.value > 0.f && vr_timescale.value != 1.f)
+    if (vr_timescale.value > 0.f && vr_timescale.value != 1.f)
     {
         s = za::clamp(vr_timescale.value, minScale, 4.f);
     }
-    // Bullet time's, or flatscreen play's holster menu's (vr_flatholster.cpp: vr_flat_holster_menu_timescale while open),
-    // or the headset's weapon wheel's (vr_weaponwheel.cpp: vr_weaponwheel_timescale while open).
+    // Bullet time's, or flatscreen play's holster menu's (vr_flatholster.cpp: vr_flat_holster_menu_timescale while
+    // open), or the headset's weapon wheel's (vr_weaponwheel.cpp: vr_weaponwheel_timescale while open).
     const float bullet = za::min(za::min(bullettime::scale(), flatholster::timeScale()), weaponwheel::timeScale());
     return bullet < s ? za::max(bullet, minScale) : s;
 }
@@ -122,8 +122,8 @@ PlayerTime playerTime;
 {
     // (the Pose Studio's Live paused: the game's clock all but stopped, the player walking up to its subject in real time)
     const double live = poselive::playerSpeedup();
-    const float s = scaleClock.scale;
-    if(s == 1.f || svs.maxclients != 1 || !(scaleClock.sandevistan || vr_timescale_move_realtime.value != 0.f))
+    const float  s    = scaleClock.scale;
+    if (s == 1.f || svs.maxclients != 1 || !(scaleClock.sandevistan || vr_timescale_move_realtime.value != 0.f))
     {
         return live;
     }
@@ -133,7 +133,7 @@ PlayerTime playerTime;
 // vr_slowmo [scale]: toggles slow motion (vr_timescale between 1 and vr_slowmo_scale); with a scale, sets that.
 void slowmo_f()
 {
-    if(Cmd_Argc() >= 2)
+    if (Cmd_Argc() >= 2)
     {
         Cvar_SetValueQuick(&vr_timescale, static_cast<float>(Q_atof(Cmd_Argv(1))));
     }
@@ -141,7 +141,8 @@ void slowmo_f()
     {
         Cvar_SetValueQuick(&vr_timescale, vr_timescale.value != 1.f ? 1.f : vr_slowmo_scale.value);
     }
-    Con_Printf("time scale %g%s\n", vr_timescale.value,
+    Con_Printf("time scale %g%s\n",
+               vr_timescale.value,
                wanted() == 1.f && vr_timescale.value != 1.f ? " (single player only)" : "");
 }
 
@@ -151,9 +152,9 @@ struct VmScope
     qcvm_t* const old = qcvm;
     VmScope()
     {
-        if(old != &sv.qcvm)
+        if (old != &sv.qcvm)
         {
-            if(old)
+            if (old)
             {
                 PR_SwitchQCVM(nullptr);
             }
@@ -162,16 +163,16 @@ struct VmScope
     }
     ~VmScope()
     {
-        if(old != &sv.qcvm)
+        if (old != &sv.qcvm)
         {
             PR_SwitchQCVM(nullptr);
-            if(old)
+            if (old)
             {
                 PR_SwitchQCVM(old);
             }
         }
     }
-    VmScope(const VmScope&) = delete;
+    VmScope(const VmScope&)            = delete;
     VmScope& operator=(const VmScope&) = delete;
 };
 
@@ -181,45 +182,71 @@ struct VmScope
 // these at the same game time at different scales (archive/ROUND21.md, "Slow motion").
 void probe_f()
 {
-    if(!sv.active)
+    if (!sv.active)
     {
         Con_Printf("vr_slowmo_probe: no local game\n");
         return;
     }
-    const VmScope vm;
+    const VmScope        vm;
     const edict_t* const pl = sv_player;
     Con_Printf("probe scale %.3f%s sv %.4f real %.4f game %.4f cl %.4f own +%.4f player %.2f %.2f %.2f vel %.1f %.1f %.1f",
-               scaleClock.scale, scaleClock.sandevistan ? " sandevistan" : "", qcvm->time, realtime, vr_gametime,
-               cl.time, playerTime.offset, pl ? pl->v.origin[0] : 0.f, pl ? pl->v.origin[1] : 0.f,
-               pl ? pl->v.origin[2] : 0.f, pl ? pl->v.velocity[0] : 0.f, pl ? pl->v.velocity[1] : 0.f,
+               scaleClock.scale,
+               scaleClock.sandevistan ? " sandevistan" : "",
+               qcvm->time,
+               realtime,
+               vr_gametime,
+               cl.time,
+               playerTime.offset,
+               pl ? pl->v.origin[0] : 0.f,
+               pl ? pl->v.origin[1] : 0.f,
+               pl ? pl->v.origin[2] : 0.f,
+               pl ? pl->v.velocity[0] : 0.f,
+               pl ? pl->v.velocity[1] : 0.f,
                pl ? pl->v.velocity[2] : 0.f);
     {
-        const hands::State& hs = hands::current();
-        const bullettime::Meter m = bullettime::meter();
-        Con_Printf(" | main hand %.2f m/s, %.3f m behind | bullet time %s %.2f | ammo %d %d %d %d clip %d", glm::length(hs.vel[HAND_MAIN]),
-                   slowHands.lag[HAND_MAIN], m.active ? "on" : m.cooling ? "cooling" : "off", m.level, cl.stats[STAT_SHELLS], cl.stats[STAT_NAILS], cl.stats[STAT_ROCKETS], cl.stats[STAT_CELLS], cl.stats[protocol::STAT_QVR_WEAPONCLIP]);
+        const hands::State&     hs = hands::current();
+        const bullettime::Meter m  = bullettime::meter();
+        Con_Printf(" | main hand %.2f m/s, %.3f m behind | bullet time %s %.2f | ammo %d %d %d %d clip %d",
+                   glm::length(hs.vel[HAND_MAIN]),
+                   slowHands.lag[HAND_MAIN],
+                   m.active    ? "on"
+                   : m.cooling ? "cooling"
+                               : "off",
+                   m.level,
+                   cl.stats[STAT_SHELLS],
+                   cl.stats[STAT_NAILS],
+                   cl.stats[STAT_ROCKETS],
+                   cl.stats[STAT_CELLS],
+                   cl.stats[protocol::STAT_QVR_WEAPONCLIP]);
     }
-    if(Cmd_Argc() >= 2)
+    if (Cmd_Argc() >= 2)
     {
-        edict_t* found = nullptr;
+        edict_t*  found  = nullptr;
         const int number = Q_atoi(Cmd_Argv(1));
-        if(number > 0 && number < qcvm->num_edicts && !EDICT_NUM(number)->free)
+        if (number > 0 && number < qcvm->num_edicts && !EDICT_NUM(number)->free)
         {
             found = EDICT_NUM(number);
         }
-        for(int i = 1; number <= 0 && i < qcvm->num_edicts; i++)
+        for (int i = 1; number <= 0 && i < qcvm->num_edicts; i++)
         {
             edict_t* const e = EDICT_NUM(i);
-            if(!e->free && !ZA_STRCMP(PR_GetString(e->v.classname), Cmd_Argv(1)))
+            if (!e->free && !ZA_STRCMP(PR_GetString(e->v.classname), Cmd_Argv(1)))
             {
                 found = e; // (the newest: the loop goes on past it)
             }
         }
-        if(found)
+        if (found)
         {
-            Con_Printf(" | %s %d next %.4f at %.2f %.2f %.2f vel %.1f %.1f %.1f", Cmd_Argv(1), NUM_FOR_EDICT(found),
-                       found->v.nextthink, found->v.origin[0], found->v.origin[1], found->v.origin[2],
-                       found->v.velocity[0], found->v.velocity[1], found->v.velocity[2]);
+            Con_Printf(" | %s %d next %.4f at %.2f %.2f %.2f vel %.1f %.1f %.1f",
+                       Cmd_Argv(1),
+                       NUM_FOR_EDICT(found),
+                       found->v.nextthink,
+                       found->v.origin[0],
+                       found->v.origin[1],
+                       found->v.origin[2],
+                       found->v.velocity[0],
+                       found->v.velocity[1],
+                       found->v.velocity[2]);
         }
         else
         {
@@ -233,13 +260,13 @@ void probe_f()
 [[nodiscard]] float turnBetween(const glm::quat& from, const glm::quat& to, glm::vec3& axis)
 {
     glm::quat d = to * glm::inverse(from);
-    if(d.w < 0.f)
+    if (d.w < 0.f)
     {
         d = -d;
     }
     const glm::vec3 v{d.x, d.y, d.z};
-    const float s = glm::length(v);
-    if(s < 1e-7f)
+    const float     s = glm::length(v);
+    if (s < 1e-7f)
     {
         axis = glm::vec3{0.f, 0.f, 1.f};
         return 0.f;
@@ -252,10 +279,10 @@ void probe_f()
 void playerTimers(edict_t* ent, float* out[timerCount])
 {
     const progs::FieldOffsets& f = progs::fields();
-    const int offsets[timerCount - 1] = {f.attack_finished, f.offhand_attack_finished, f.mainhand_melee_attack_finished,
-                                         f.offhand_melee_attack_finished};
+    const int                  offsets[timerCount - 1] =
+        {f.attack_finished, f.offhand_attack_finished, f.mainhand_melee_attack_finished, f.offhand_melee_attack_finished};
     out[0] = &ent->v.nextthink;
-    for(int i = 1; i < timerCount; i++)
+    for (int i = 1; i < timerCount; i++)
     {
         out[i] = offsets[i - 1] >= 0 ? progs::fieldPtr(ent, offsets[i - 1]) : nullptr;
     }
@@ -264,7 +291,7 @@ void playerTimers(edict_t* ent, float* out[timerCount])
 // A timer set in the player's time (`time` + its seconds): those seconds shortened to the world's.
 void intoWorldTime(float& timer, float before, double time, float s)
 {
-    if(timer != before && timer > static_cast<float>(time))
+    if (timer != before && timer > static_cast<float>(time))
     {
         timer = static_cast<float>(time + (static_cast<double>(timer) - time) * static_cast<double>(s));
     }
@@ -273,8 +300,7 @@ void intoWorldTime(float& timer, float before, double time, float s)
 [[nodiscard]] bool missileType(const edict_t* ent)
 {
     const int m = static_cast<int>(ent->v.movetype);
-    return m == MOVETYPE_TOSS || m == MOVETYPE_BOUNCE || m == MOVETYPE_FLY || m == MOVETYPE_FLYMISSILE ||
-           m == MOVETYPE_GIB;
+    return m == MOVETYPE_TOSS || m == MOVETYPE_BOUNCE || m == MOVETYPE_FLY || m == MOVETYPE_FLYMISSILE || m == MOVETYPE_GIB;
 }
 
 // Whether edict `num` is a client's (every player's frame and missiles are his own time, not edict 1's alone; the
@@ -326,36 +352,36 @@ float turnSpeedup()
 
 void filterHands(TrackingState& t)
 {
-    const float s = scaleClock.scale;
-    const bool slowed = s != 1.f && !scaleClock.sandevistan; // the hands slowed with the world
+    const float s      = scaleClock.scale;
+    const bool  slowed = s != 1.f && !scaleClock.sandevistan; // the hands slowed with the world
 
     // The runtime clock, slowed with the world: what the throws' and spins' velocities are measured on.
-    if(t.time >= 0.0)
+    if (t.time >= 0.0)
     {
-        if(slowHands.lastRuntime >= 0.0 && t.time > slowHands.lastRuntime && slowed)
+        if (slowHands.lastRuntime >= 0.0 && t.time > slowHands.lastRuntime && slowed)
         {
             slowHands.behind += (t.time - slowHands.lastRuntime) * (1.0 - static_cast<double>(s));
         }
         slowHands.lastRuntime = t.time;
-        if(slowHands.behind != 0.0)
+        if (slowHands.behind != 0.0)
         {
             t.time -= slowHands.behind;
         }
     }
 
     // (The weapon wheel open: the hands are the controllers', as in a menu: the hand is its cursor, in real time.)
-    const bool inGame = key_dest == key_game && cls.state == ca_connected && !weaponwheel::openInHeadset();
-    bool following = false;
-    for(const Follow& f : slowHands.hand)
+    const bool inGame    = key_dest == key_game && cls.state == ca_connected && !weaponwheel::openInHeadset();
+    bool       following = false;
+    for (const Follow& f : slowHands.hand)
     {
         following = following || f.on;
     }
-    if(!inGame || scaleClock.sandevistan || (s == 1.f && !following))
+    if (!inGame || scaleClock.sandevistan || (s == 1.f && !following))
     {
-        for(int h = 0; h < HAND_COUNT; h++)
+        for (int h = 0; h < HAND_COUNT; h++)
         {
-            slowHands.hand[h].on = false;
-            slowHands.lag[h] = 0.f;
+            slowHands.hand[h].on      = false;
+            slowHands.lag[h]          = 0.f;
             slowHands.controllerOn[h] = false;
         }
         return;
@@ -363,65 +389,65 @@ void filterHands(TrackingState& t)
 
     // Each hand follows from the head (never slowed): walking in the room, ducking, a dodge carry the hands along as
     // they are; only their own moves from the head are slowed (and QC's melee measures them from the head).
-    const glm::vec3 head = t.head.valid ? t.head.position : glm::vec3{0.f};
+    const glm::vec3 head    = t.head.valid ? t.head.position : glm::vec3{0.f};
     const glm::vec3 headVel = t.head.valid && t.head.velocityValid ? t.head.linearVelocity : glm::vec3{0.f};
-    const float dt = static_cast<float>(host_frametime); // the game's time this frame (slowed)
-    const float maxStep = vr_timescale_hand_speed.value > 0.f ? vr_timescale_hand_speed.value * dt : 1e9f;
-    const float maxTurn = vr_timescale_hand_spin.value > 0.f ? vr_timescale_hand_spin.value * dt : 1e9f;
-    for(int h = 0; h < HAND_COUNT; h++)
+    const float     dt      = static_cast<float>(host_frametime); // the game's time this frame (slowed)
+    const float     maxStep = vr_timescale_hand_speed.value > 0.f ? vr_timescale_hand_speed.value * dt : 1e9f;
+    const float     maxTurn = vr_timescale_hand_spin.value > 0.f ? vr_timescale_hand_spin.value * dt : 1e9f;
+    for (int h = 0; h < HAND_COUNT; h++)
     {
-        Pose& p = t.hands[h];
+        Pose&   p = t.hands[h];
         Follow& f = slowHands.hand[h];
-        if(!p.valid)
+        if (!p.valid)
         {
-            f.on = false;
+            f.on                      = false;
             slowHands.controllerOn[h] = false;
             continue;
         }
         const glm::vec3 fromHead = p.position - head;
-        if(!f.on)
+        if (!f.on)
         {
             f.pos = fromHead;
             f.rot = p.orientation;
-            f.on = true;
+            f.on  = true;
         }
 
         // Towards the controller, as fast as the slowed world lets it.
-        const glm::vec3 d = fromHead - f.pos;
-        const float len = glm::length(d);
-        const bool limited = len > maxStep;
-        const glm::vec3 step = limited ? d * (maxStep / len) : d;
+        const glm::vec3 d       = fromHead - f.pos;
+        const float     len     = glm::length(d);
+        const bool      limited = len > maxStep;
+        const glm::vec3 step    = limited ? d * (maxStep / len) : d;
         f.pos += step;
 
-        glm::vec3 axis;
-        const float angle = turnBetween(f.rot, p.orientation, axis);
-        const bool turnLimited = angle > maxTurn;
+        glm::vec3   axis;
+        const float angle       = turnBetween(f.rot, p.orientation, axis);
+        const bool  turnLimited = angle > maxTurn;
         f.rot = turnLimited ? glm::normalize(glm::slerp(f.rot, p.orientation, maxTurn / angle)) : p.orientation;
 
         // Its velocities in the game's time: the controller's, sped up as the world is slowed (a hand moved slowly
         // is a normal blow in the slowed world), or the head's and the most the follower moves.
         // The controller's own, before the hand is moved off it.
-        Pose& own = slowHands.controller[h];
-        own = p;
+        Pose& own                 = slowHands.controller[h];
+        own                       = p;
         slowHands.controllerOn[h] = true;
-        if(p.velocityValid)
+        if (p.velocityValid)
         {
-            const float toGame = 1.f / s;
-            own.linearVelocity = p.linearVelocity * toGame;
-            own.gripVelocity = p.gripVelocity * toGame;
-            own.angularVelocity = p.angularVelocity * toGame;
+            const float toGame    = 1.f / s;
+            own.linearVelocity    = p.linearVelocity * toGame;
+            own.gripVelocity      = p.gripVelocity * toGame;
+            own.angularVelocity   = p.angularVelocity * toGame;
             const glm::vec3 moved = headVel * toGame + (dt > 0.f ? step / dt : glm::vec3{0.f});
-            p.linearVelocity = limited ? moved : p.linearVelocity * toGame;
-            p.gripVelocity = limited ? moved : p.gripVelocity * toGame;
-            p.angularVelocity = turnLimited ? axis * (dt > 0.f ? maxTurn / dt : 0.f) : p.angularVelocity * toGame;
+            p.linearVelocity      = limited ? moved : p.linearVelocity * toGame;
+            p.gripVelocity        = limited ? moved : p.gripVelocity * toGame;
+            p.angularVelocity     = turnLimited ? axis * (dt > 0.f ? maxTurn / dt : 0.f) : p.angularVelocity * toGame;
         }
         const glm::vec3 drawn = head + f.pos;
-        slowHands.lag[h] = glm::length(p.position - drawn);
-        p.position = drawn;
-        p.orientation = f.rot;
+        slowHands.lag[h]      = glm::length(p.position - drawn);
+        p.position            = drawn;
+        p.orientation         = f.rot;
 
         // Back at a time scale of 1 and caught up: the controller's own pose from the next frame on.
-        if(s == 1.f && !limited && !turnLimited)
+        if (s == 1.f && !limited && !turnLimited)
         {
             f.on = false;
         }
@@ -431,12 +457,12 @@ void filterHands(TrackingState& t)
 bool onHostError()
 {
     const bool open = playerTime.worldFrame > 0.0;
-    if(open)
+    if (open)
     {
         host_frametime = playerTime.worldFrame; // (the world's frame back, as VR_PhysicsEntityEnd puts it)
     }
     playerTime.worldFrame = 0.0;
-    playerTime.spawns = false;
+    playerTime.spawns     = false;
     return open;
 }
 
@@ -453,21 +479,21 @@ extern "C" void VR_AdvanceTime(double dt)
     qvr::bullettime::advance(dt);
     qvr::bttrails::advance(dt); // bullet time's distortion trails (vr_bttrails.cpp)
     const float target = qvr::timescale::wanted();
-    if(scaleClock.scale != target)
+    if (scaleClock.scale != target)
     {
         const float ramp = qvr::vr_timescale_ramp.value;
         const float most = ramp > 0.f ? static_cast<float>(dt) / ramp : 1.f;
-        const float gap = target - scaleClock.scale;
+        const float gap  = target - scaleClock.scale;
         scaleClock.scale = za::fabs(gap) <= most ? target : scaleClock.scale + (gap > 0.f ? most : -most);
     }
     scaleClock.sandevistan = scaleClock.scale < 1.f && svs.maxclients == 1 &&
                              (qvr::vr_sandevistan.value != 0.f || qvr::bullettime::sandevistan());
-    if(scaleClock.scale != 1.f && !scaleClock.sandevistan)
+    if (scaleClock.scale != 1.f && !scaleClock.sandevistan)
     {
         scaleClock.behind += dt * (1.0 - static_cast<double>(scaleClock.scale));
     }
     vr_gametime = scaleClock.behind != 0.0 ? realtime - scaleClock.behind : realtime;
-    if(!sv.active)
+    if (!sv.active)
     {
         playerTime.offset = 0.0;
     }
@@ -488,35 +514,36 @@ extern "C" double VR_PlayerMoveSpeedup(void)
     return qvr::timescale::moveSpeedup();
 }
 
-// Host_ServerFrame, round SV_RunClients: the player's clock for QC (vr_player_time_offset); the player's moves (Quake's acceleration and friction) in its own time.
+// Host_ServerFrame, round SV_RunClients: the player's clock for QC (vr_player_time_offset); the player's moves (Quake's
+// acceleration and friction) in its own time.
 extern "C" double VR_PlayerRunBegin(void)
 {
     // The player's clock for QC's melee (0 until a Sandevistan; then as far ahead as it got, for good).
     const qvr::progs::Bindings& b = qvr::progs::bindings();
-    if(b.playerTimeOffset)
+    if (b.playerTimeOffset)
     {
         *b.playerTimeOffset = static_cast<float>(playerTime.offset);
     }
-    if(b.handTimeScale)
+    if (b.handTimeScale)
     {
         *b.handTimeScale = qvr::timescale::handScale(); // (QC's grabs judge a hand's speed in real time: VR_AG_PropHandTouch)
     }
     const double k = qvr::timescale::moveSpeedup();
-    if(k == 1.0)
+    if (k == 1.0)
     {
         return 0.0;
     }
-    const double world = host_frametime;
-    host_frametime = world * k;
+    const double world          = host_frametime;
+    host_frametime              = world * k;
     pr_global_struct->frametime = static_cast<float>(host_frametime);
     return world;
 }
 
 extern "C" void VR_PlayerRunEnd(double world)
 {
-    if(world > 0.0)
+    if (world > 0.0)
     {
-        host_frametime = world;
+        host_frametime              = world;
         pr_global_struct->frametime = static_cast<float>(world);
     }
 }
@@ -529,40 +556,40 @@ extern "C" void VR_PlayerRunEnd(double world)
 extern "C" double VR_PhysicsEntityBegin(edict_t* ent, int num)
 {
     using namespace qvr::timescale;
-    if(num == 0)
+    if (num == 0)
     {
         qvr::box3d::noteServerPhysicsStart(); // (vr_physics_frametime)
     }
     const double k = moveSpeedup();
-    if(k == 1.0)
+    if (k == 1.0)
     {
         return 0.0;
     }
     const bool player = clientEdict(num);
-    if(!player && !(scaleClock.sandevistan && qvr::vr_sandevistan_missiles.value != 0.f && missileType(ent) &&
-                    ent->v.owner != 0 && clientEdict(NUM_FOR_EDICT(PROG_TO_EDICT(ent->v.owner)))))
+    if (!player && !(scaleClock.sandevistan && qvr::vr_sandevistan_missiles.value != 0.f && missileType(ent) &&
+                     ent->v.owner != 0 && clientEdict(NUM_FOR_EDICT(PROG_TO_EDICT(ent->v.owner)))))
     {
         return 0.0;
     }
-    const double world = host_frametime;
-    host_frametime = world * k;
+    const double world          = host_frametime;
+    host_frametime              = world * k;
     pr_global_struct->frametime = static_cast<float>(host_frametime);
-    playerTime.worldFrame = world;
-    playerTime.before[0] = ent->v.nextthink;
-    if(player)
+    playerTime.worldFrame       = world;
+    playerTime.before[0]        = ent->v.nextthink;
+    if (player)
     {
         float* timers[timerCount];
         playerTimers(ent, timers);
-        for(int i = 1; i < timerCount; i++)
+        for (int i = 1; i < timerCount; i++)
         {
             playerTime.before[i] = timers[i] ? *timers[i] : 0.f;
         }
         playerTime.spawns = scaleClock.sandevistan && qvr::vr_sandevistan_missiles.value != 0.f;
-        if(playerTime.spawns)
+        if (playerTime.spawns)
         {
             playerTime.edicts = qcvm->num_edicts;
             playerTime.wasFree.resize(static_cast<za::SizeT>(qcvm->num_edicts));
-            for(int i = 0; i < qcvm->num_edicts; i++)
+            for (int i = 0; i < qcvm->num_edicts; i++)
             {
                 playerTime.wasFree[static_cast<za::SizeT>(i)] = EDICT_NUM(i)->free ? 1 : 0;
             }
@@ -574,45 +601,45 @@ extern "C" double VR_PhysicsEntityBegin(edict_t* ent, int num)
 extern "C" void VR_PhysicsEntityEnd(edict_t* ent, int num, double world)
 {
     using namespace qvr::timescale;
-    host_frametime = world;
+    host_frametime              = world;
     pr_global_struct->frametime = static_cast<float>(world);
-    playerTime.worldFrame = 0.0;
-    if(ent->free)
+    playerTime.worldFrame       = 0.0;
+    if (ent->free)
     {
         return;
     }
     const double time = qcvm->time;
-    const float s = static_cast<float>(1.0 / moveSpeedup()); // (the world's time over the player's)
+    const float  s    = static_cast<float>(1.0 / moveSpeedup()); // (the world's time over the player's)
     intoWorldTime(ent->v.nextthink, playerTime.before[0], time, s);
-    if(!clientEdict(num))
+    if (!clientEdict(num))
     {
         return;
     }
     float* timers[timerCount];
     playerTimers(ent, timers);
-    for(int i = 1; i < timerCount; i++)
+    for (int i = 1; i < timerCount; i++)
     {
-        if(timers[i])
+        if (timers[i])
         {
             intoWorldTime(*timers[i], playerTime.before[i], time, s);
         }
     }
     // What the player spawned in its frame (a rocket, a grenade, a thrown weapon): its first think in the player's time.
-    if(playerTime.spawns)
+    if (playerTime.spawns)
     {
         const int owner = EDICT_TO_PROG(ent);
-        for(int i = svs.maxclients + 1; i < qcvm->num_edicts; i++)
+        for (int i = svs.maxclients + 1; i < qcvm->num_edicts; i++)
         {
-            edict_t* const e = EDICT_NUM(i);
-            const bool fresh = i >= playerTime.edicts || playerTime.wasFree[static_cast<za::SizeT>(i)] != 0;
-            if(fresh && !e->free && e->v.owner == owner && e->v.nextthink > static_cast<float>(time))
+            edict_t* const e     = EDICT_NUM(i);
+            const bool     fresh = i >= playerTime.edicts || playerTime.wasFree[static_cast<za::SizeT>(i)] != 0;
+            if (fresh && !e->free && e->v.owner == owner && e->v.nextthink > static_cast<float>(time))
             {
                 e->v.nextthink = static_cast<float>(time + (static_cast<double>(e->v.nextthink) - time) * s);
             }
         }
     }
     // The player's clock: ahead by what its frame was longer than the world's (Sandevistan only: the melee's).
-    if(scaleClock.sandevistan)
+    if (scaleClock.sandevistan)
     {
         playerTime.offset += world * (1.0 / static_cast<double>(scaleClock.scale) - 1.0);
     }

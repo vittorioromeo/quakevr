@@ -22,7 +22,7 @@ inline constexpr int maxLevels = 5;
 // A row: a setting and its value at each level (nullptr: its default).
 struct Row
 {
-    cvar_s* var;
+    cvar_s*     var;
     const char* values[maxLevels];
 };
 
@@ -30,21 +30,26 @@ inline constexpr const char* D = nullptr;
 
 struct Table
 {
-    const char* what;     // "graphics", "gore", "gameplay": messages, and the My Settings file's name
-    const char* menuPath; // where its My Settings button is, for the file's comment
-    const Row* rows;
-    int rowCount;
+    const char*        what;     // "graphics", "gore", "gameplay": messages, and the My Settings file's name
+    const char*        menuPath; // where its My Settings button is, for the file's comment
+    const Row*         rows;
+    int                rowCount;
     const char* const* levelNames;
-    int levelCount;
+    int                levelCount;
 };
 
 // One kind's state: its My Settings (read the first time it is asked for in a game folder) and its menu's note.
 class Kind
 {
 public:
-    explicit Kind(const Table& table) : t{table} {}
+    explicit Kind(const Table& table) : t{table}
+    {
+    }
 
-    [[nodiscard]] const Table& table() const { return t; }
+    [[nodiscard]] const Table& table() const
+    {
+        return t;
+    }
 
     // The level's name (clamped to the table's levels).
     [[nodiscard]] const char* levelName(int level) const;
@@ -90,7 +95,7 @@ public:
     // The menu's buttons.
     void menuApply(int level);
     void menuRestoreMine();
-    void menuSaveMine(); // pressed twice within 3 seconds (it replaces what was kept)
+    void menuSaveMine();            // pressed twice within 3 seconds (it replaces what was kept)
     void setNote(const char* text); // the menu's note line (also for a button of its own: the Standalone preset's)
 
     [[nodiscard]] za::String minePath() const;
@@ -105,21 +110,21 @@ private:
         za::String value;
     };
 
-    void loadMine();
-    void writeMine();
-    void captureMine();
+    void                     loadMine();
+    void                     writeMine();
+    void                     captureMine();
     [[nodiscard]] const Row* findRow(const char* name) const;
 
-    const Table& t;
-    za::String mineFrom; // the file My Settings were read from (another game folder: read again)
-    bool testFile{false};
-    bool mineLoaded{false};
-    bool minePresent{false};
+    const Table&          t;
+    za::String            mineFrom; // the file My Settings were read from (another game folder: read again)
+    bool                  testFile{false};
+    bool                  mineLoaded{false};
+    bool                  minePresent{false};
     za::Vector<MineEntry> mine;
-    char note[160]{};
-    double noteTime{-100.0};
-    double saveArmedTime{-100.0};
-    char line[96]{};
+    char                  note[160]{};
+    double                noteTime{-100.0};
+    double                saveArmedTime{-100.0};
+    char                  line[96]{};
 };
 
 // Two values the same: as numbers when both are ("1" and "1.0"), else as text.

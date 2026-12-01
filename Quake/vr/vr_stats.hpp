@@ -18,19 +18,24 @@ enum class Rank
 
 // The index of the q quantile (0..1) among n > 0 sorted values. T is the arithmetic type the site rounded in
 // (float or double: the same rule gives different borderline picks in the other).
-template <typename T> [[nodiscard]] inline za::SizeT rankIndex(const za::SizeT n, const T q, const Rank rule)
+template <typename T>
+[[nodiscard]] inline za::SizeT rankIndex(const za::SizeT n, const T q, const Rank rule)
 {
-    switch(rule)
+    switch (rule)
     {
-        case Rank::Floor: return static_cast<za::SizeT>(q * static_cast<T>(n - 1));
-        case Rank::Nearest: return za::min(n - 1, static_cast<za::SizeT>(q * static_cast<T>(n - 1) + static_cast<T>(0.5)));
-        case Rank::Count: return za::min(static_cast<za::SizeT>(q * static_cast<T>(n)), n - 1);
+        case Rank::Floor:
+            return static_cast<za::SizeT>(q * static_cast<T>(n - 1));
+        case Rank::Nearest:
+            return za::min(n - 1, static_cast<za::SizeT>(q * static_cast<T>(n - 1) + static_cast<T>(0.5)));
+        case Rank::Count:
+            return za::min(static_cast<za::SizeT>(q * static_cast<T>(n)), n - 1);
     }
     return 0;
 }
 
 // The q quantile of n values sorted ascending (0 for none).
-template <typename T> [[nodiscard]] inline float quantileSorted(const float* sorted, const za::SizeT n, const T q, const Rank rule)
+template <typename T>
+[[nodiscard]] inline float quantileSorted(const float* sorted, const za::SizeT n, const T q, const Rank rule)
 {
     return n == 0 ? 0.f : sorted[rankIndex<T>(n, q, rule)];
 }

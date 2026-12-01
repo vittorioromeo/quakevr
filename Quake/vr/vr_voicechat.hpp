@@ -37,28 +37,28 @@ struct client_s;
 namespace qvr::voicechat
 {
 
-inline constexpr int sampleRate = 48000;
-inline constexpr int frameSamples = 960;  // 20 ms
-inline constexpr int maxFrameBytes = 160; // an Opus frame's bytes at most (64 kbit/s)
+inline constexpr int sampleRate          = 48000;
+inline constexpr int frameSamples        = 960; // 20 ms
+inline constexpr int maxFrameBytes       = 160; // an Opus frame's bytes at most (64 kbit/s)
 inline constexpr int maxFramesPerMessage = 6;
-inline constexpr int flagSpurtStart = 1;  // the first frame of a talk spurt
-inline constexpr int flagSpurtEnd = 2;    // a talk spurt's end marker (no data)
+inline constexpr int flagSpurtStart      = 1; // the first frame of a talk spurt
+inline constexpr int flagSpurtEnd        = 2; // a talk spurt's end marker (no data)
 
 // One voice frame as it goes up (QVR_CLC_VOICE), is relayed (QVR_SVC_VOICE) and waits in a jitter buffer: on the wire
 // [short seq][byte flags][byte len][len bytes].
 struct Frame
 {
     za::U16 seq{0};
-    za::U8 flags{0};
-    za::U8 len{0};
-    za::U8 data[maxFrameBytes]{};
+    za::U8  flags{0};
+    za::U8  len{0};
+    za::U8  data[maxFrameBytes]{};
 };
 inline constexpr int frameHeaderBytes = 4;
 
 // `f` written into `msg`.
 void writeFrame(sizebuf_t* msg, const Frame& f);
-// The next frame of net_message into `f`: false a bad read or one longer than maxFrameBytes (its bytes read past, so the
-// message's next frame is still in step).
+// The next frame of net_message into `f`: false a bad read or one longer than maxFrameBytes (its bytes read past, so
+// the message's next frame is still in step).
 [[nodiscard]] bool readFrame(Frame& f);
 
 // Sequence number `a` after `b` (> 0), before (< 0), modulo 2^16.
@@ -83,15 +83,15 @@ void parse();
 // The Voice Chat page (Options > HUD, Haptics and Sound > Voice Chat; vr_menu_voicechat.inc): the other players'
 // rows, by scoreboard slot. listed: a player in the slot, not you. players(): which slots are listed, a bit a slot (the
 // page is built again when it changes). The row's text: his name, his volume, talking (heard, or arriving muted).
-[[nodiscard]] bool listed(int slot);
+[[nodiscard]] bool               listed(int slot);
 [[nodiscard]] unsigned long long players();
-[[nodiscard]] const char* playerLine(int slot);
-[[nodiscard]] bool muted(int slot);
+[[nodiscard]] const char*        playerLine(int slot);
+[[nodiscard]] bool               muted(int slot);
 // The talking indicator's (the wrist gadget's scoreboard page): the player in the slot heard now, or you sending.
-[[nodiscard]] bool talkingNow(int slot);
+[[nodiscard]] bool  talkingNow(int slot);
 [[nodiscard]] float playerVolume(int slot);
-void setMuted(int slot, bool on);
-void setPlayerVolume(int slot, float volume);
+void                setMuted(int slot, bool on);
+void                setPlayerVolume(int slot, float volume);
 // Your own line: off, single player, push-to-talk or voice activation, sending, your microphone's level.
 [[nodiscard]] const char* ownLine();
 
@@ -101,21 +101,21 @@ void setPlayerVolume(int slot, float volume);
 // The Voice Chat page's Microphone picker (voicemic; his words 2026-11-30): SDL's capture devices, "Default (system)"
 // first (index 0). refreshDevices: the list read again (at most once a second unless `force`; skipped while a device
 // opens or closes); deviceGeneration changes when the list does (the page is built again). The choice is kept in
-// vr_note_device by name (Voice Notes', voice chat's and the smoke blow's one microphone): deviceChosen is the device it
-// names (0: empty, or no such device: the default); chooseDevice(i) sets it ("" for 0).
-void refreshDevices(bool force);
-[[nodiscard]] unsigned deviceGeneration();
-[[nodiscard]] int deviceCount();
+// vr_note_device by name (Voice Notes', voice chat's and the smoke blow's one microphone): deviceChosen is the device
+// it names (0: empty, or no such device: the default); chooseDevice(i) sets it ("" for 0).
+void                      refreshDevices(bool force);
+[[nodiscard]] unsigned    deviceGeneration();
+[[nodiscard]] int         deviceCount();
 [[nodiscard]] const char* deviceLabel(int i); // (stable storage: valid for the whole run)
-[[nodiscard]] int deviceChosen();
-void chooseDevice(int i);
+[[nodiscard]] int         deviceChosen();
+void                      chooseDevice(int i);
 
-// Test Microphone (vr_voicechat_mic_test; the Voice Chat page): while on, the chosen microphone open (or the test tone),
-// its level metered (RMS and peak after Noise Suppression and Microphone Gain, as it would be sent) and played back to you
-// (no spatialization, through the voices' resampling and Volume). Off when the Voice Chat page is not shown.
-// micTestLevel: the smoothed RMS on the meter's 0..1 (-60..0 dBFS); micTestText: the meter row's text.
-[[nodiscard]] bool micTesting();
-[[nodiscard]] float micTestLevel();
+// Test Microphone (vr_voicechat_mic_test; the Voice Chat page): while on, the chosen microphone open (or the test
+// tone), its level metered (RMS and peak after Noise Suppression and Microphone Gain, as it would be sent) and played
+// back to you (no spatialization, through the voices' resampling and Volume). Off when the Voice Chat page is not
+// shown. micTestLevel: the smoothed RMS on the meter's 0..1 (-60..0 dBFS); micTestText: the meter row's text.
+[[nodiscard]] bool        micTesting();
+[[nodiscard]] float       micTestLevel();
 [[nodiscard]] const char* micTestText();
 
 // Server (vr_voicerelay.cpp).
@@ -134,8 +134,8 @@ void serverSelftest(za::FunctionRef<void(bool ok, const char* what)> check);
 struct WireRead
 {
     sizebuf_t saved;
-    int savedCount;
-    qboolean savedBad;
+    int       savedCount;
+    qboolean  savedBad;
     explicit WireRead(const sizebuf_t& from) : saved{net_message}, savedCount{msg_readcount}, savedBad{msg_badread}
     {
         net_message = from;
@@ -143,9 +143,9 @@ struct WireRead
     }
     void restore()
     {
-        net_message = saved;
+        net_message   = saved;
         msg_readcount = savedCount;
-        msg_badread = savedBad;
+        msg_badread   = savedBad;
     }
 };
 

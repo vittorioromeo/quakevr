@@ -40,21 +40,21 @@ namespace qvr::hitmodel
 // (MOVE_HITMODEL and the class in the two bits above it, world.h); QC passes it to hitmodel_segment.
 enum class Class : int
 {
-    Guns = 0,
+    Guns    = 0,
     Grapple = 1,
-    Melee = 2,
-    Thrown = 3,
+    Melee   = 2,
+    Thrown  = 3,
 };
 
 struct Hit
 {
-    float t{1.f};              // along the segment, 0..1 (0: it started inside)
-    bool startInside{false};
-    glm::vec3 point{0.f};      // where the segment meets the grown model
-    glm::vec3 surface{0.f};    // the same place on the model itself
+    float     t{1.f}; // along the segment, 0..1 (0: it started inside)
+    bool      startInside{false};
+    glm::vec3 point{0.f};            // where the segment meets the grown model
+    glm::vec3 surface{0.f};          // the same place on the model itself
     glm::vec3 normal{0.f, 0.f, 1.f}; // the grown surface's, facing the segment's start
-    int tri{-1};               // the triangle met (-1: started inside), and where on it: corner 0 + u (1 - 0) + v (2 - 0)
-    float u{0.f}, v{0.f};
+    int       tri{-1}; // the triangle met (-1: started inside), and where on it: corner 0 + u (1 - 0) + v (2 - 0)
+    float     u{0.f}, v{0.f};
 };
 
 // Whether `ent`'s model is what is hit (a monster or a corpse with a Quake .mdl).
@@ -70,8 +70,15 @@ bool segment(edict_s* ent, const glm::vec3& a, const glm::vec3& b, float radius,
 
 // The engine's clip (SV_ClipToLinks): the box (at the entity's origin and where it is drawn, grown by the mover's box
 // and the tolerance) as the broad phase, then the model. False: missed (the move goes on through the box).
-bool clip(edict_s* ent, const glm::vec3& a, const glm::vec3& b, const glm::vec3& mins, const glm::vec3& maxs, float tolerance,
-    Class c, float maxT, Hit& out);
+bool clip(edict_s*         ent,
+          const glm::vec3& a,
+          const glm::vec3& b,
+          const glm::vec3& mins,
+          const glm::vec3& maxs,
+          float            tolerance,
+          Class            c,
+          float            maxT,
+          Hit&             out);
 
 // Where on the model standing (its "stand" frame, or frame 0) the point `p` on its drawn surface is, placed at its
 // origin and turned with its yaw: the frame positional damage's head sphere and regions are measured in. The last
@@ -82,9 +89,9 @@ bool restPoint(edict_s* ent, const glm::vec3& p, glm::vec3& out);
 // target, its model has no rig, or the triangle is of no one part (QC then decides by the point's place).
 [[nodiscard]] int restRegion(edict_s* ent, const glm::vec3& p);
 
-// The point of `ent`'s model as drawn now nearest `p`: its triangle and where on it (out.tri, .u, .v: anchorFrame's), the
-// point (out.surface, .point), the triangle's outward normal, and how far `p` is from it (`dist`; inside or out). False:
-// `ent` is no target. (Holding enemies, vr_foegrab.cpp: where a hand takes hold.)
+// The point of `ent`'s model as drawn now nearest `p`: its triangle and where on it (out.tri, .u, .v: anchorFrame's),
+// the point (out.surface, .point), the triangle's outward normal, and how far `p` is from it (`dist`; inside or out).
+// False: `ent` is no target. (Holding enemies, vr_foegrab.cpp: where a hand takes hold.)
 bool nearest(edict_s* ent, const glm::vec3& p, Hit& out, float& dist);
 // ... any entity's Quake .mdl as drawn (a ragdoll's as its parts carry it), the option on or off (a fire's flames: QC
 // modelnearest). False: no such model.
@@ -105,8 +112,8 @@ bool drawnVertexPoints(edict_s* ent, const int* verts, int n, glm::vec3* out);
 // R_SetupAliasFrame's and R_SetupEntityTransform's, read as drawing it does: clientLerp).
 struct DrawnLerp
 {
-    int pose1{0}, pose2{0};
-    float blend{0.f};
+    int       pose1{0}, pose2{0};
+    float     blend{0.f};
     glm::vec3 origin{0.f}, angles{0.f};
     // The client entity drawn (clientLerp's): its vertices then as the shader draws them (animsmooth::drawnPoints: the
     // spline, the rebuild; vr_armour_on_drawn), not the frames' bytes. Null: the frames' lerp of the bytes.
@@ -128,22 +135,22 @@ bool drawnVertexPoints(edict_s* ent, const DrawnLerp& lerp, const int* verts, in
 
 // nearest() for many points against one pose: pose() takes `ent`'s model as drawn now (its vertices posed once, each
 // triangle's bounds), then nearestPosed() finds a point's nearest on it, its result nearest()'s to the bit (the
-// triangles whose bounds can't be nearer passed over). A point farther than `beyond` from the posed model's bounds is not
-// searched: false, `dist` that bound's distance (no more than nearest()'s). pose()'s false: `ent` is no target (call
-// nearestPosed() only after a true; the next pose() replaces it). (A hand's fist's spheres, vr_foegrab.cpp.)
+// triangles whose bounds can't be nearer passed over). A point farther than `beyond` from the posed model's bounds is
+// not searched: false, `dist` that bound's distance (no more than nearest()'s). pose()'s false: `ent` is no target
+// (call nearestPosed() only after a true; the next pose() replaces it). (A hand's fist's spheres, vr_foegrab.cpp.)
 bool pose(edict_s* ent);
 bool nearestPosed(const glm::vec3& p, float beyond, Hit& out, float& dist);
 
 // Where the place (u, v) on triangle `tri` of `ent`'s model (a Hit's) is as drawn now, and a frame there: x along the
 // triangle's first edge, z its normal (outwards), y their cross. What stays on the model where it was hit follows it (a
-// thrown axe stuck in a monster, vr_axestick.cpp). False: no target, or no such triangle. `notSolid`: a body not solid just
-// now too (a monster dying, a limb being cut).
+// thrown axe stuck in a monster, vr_axestick.cpp). False: no target, or no such triangle. `notSolid`: a body not solid
+// just now too (a monster dying, a limb being cut).
 bool anchorFrame(edict_s* ent, int tri, float u, float v, glm::vec3& point, glm::mat3& axes, bool notSolid = false);
 
-void serverFrame();  // the lerp's state (VR_ServerFrameEnd)
-void afterLoad();    // every precached alias model's hierarchy built
-void reset();        // the world is going (the hunk: models, edicts)
-void debugDraw();    // vr_debug_hits (the view, each frame)
+void serverFrame(); // the lerp's state (VR_ServerFrameEnd)
+void afterLoad();   // every precached alias model's hierarchy built
+void reset();       // the world is going (the hunk: models, edicts)
+void debugDraw();   // vr_debug_hits (the view, each frame)
 
 // Show Hit Zones (vr_debug_hitzones; QC vr_decap.qc VR_Decap_DebugFrame): a zone of edict `num` this server frame, in its
 // own frame (x forward along its yaw, y to its left, z up, from its origin): a box `lo`..`hi` (radius 0), or a capsule of

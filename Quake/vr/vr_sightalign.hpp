@@ -31,8 +31,8 @@ namespace qvr::sightalign
 // models not known). `painted`: found on the skin's sights.
 struct SightLine
 {
-    bool valid{false};
-    bool painted{false};
+    bool      valid{false};
+    bool      painted{false};
     glm::vec3 rear{0.f};
     glm::vec3 front{0.f};
 };
@@ -63,11 +63,11 @@ enum class Phase
     Result, // a correction to Apply or Cancel
 };
 [[nodiscard]] Phase phase();
-bool start(int hand, int returnPage);
-void apply();
-void cancel();
-[[nodiscard]] bool canUndo();
-void undo();
+bool                start(int hand, int returnPage);
+void                apply();
+void                cancel();
+[[nodiscard]] bool  canUndo();
+void                undo();
 // Changes whenever the page's section must be built again (the phase, an undo made possible or not).
 [[nodiscard]] int version();
 // The section's text lines (0..): the last result, or why the held weapon can't be aligned; null past the last.

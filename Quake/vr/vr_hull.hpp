@@ -72,26 +72,30 @@ void setWriteEveryTree(bool on);
 // thread; false without a server map.
 struct NavBrush
 {
-    int first, count;
+    int  first, count;
     bool clip;
 };
 [[nodiscard]] bool navSolids(int sub, bool clips, za::Vector<glm::vec4>& planes, za::Vector<NavBrush>& brushes);
 
-// A walking monster's box against the map as it moves (vr_mhull: its class's width and Quake's height; else Quake's hull
-// for its size): its width and height.
+// A walking monster's box against the map as it moves (vr_mhull: its class's width and Quake's height; else Quake's
+// hull for its size): its width and height.
 void moveSize(const edict_t* ent, float& width, float& height);
 
 // A monster's corners for SV_CheckBottom (vr_mhull_ledges): absMins..absMaxs narrowed to its width; true if narrowed.
 [[nodiscard]] bool footprint(const edict_t* ent, float* absMins, float* absMaxs);
 
-// A player's box as a shot or missile meets it: narrowed (vr_hull_hit_width) and, a bullet or missile (`projectile`), only
-// up to the top of his head (vr_hull_hit_head). True if changed.
+// A player's box as a shot or missile meets it: narrowed (vr_hull_hit_width) and, a bullet or missile (`projectile`),
+// only up to the top of his head (vr_hull_hit_head). True if changed.
 [[nodiscard]] bool hitBox(const edict_t* touch, float* boxMins, float* boxMaxs, bool projectile);
 
 // SV_ClipMoveToEntity for a SOLID_BSP entity with moveBox's box (the compiled hull): false if not a brush model, or
 // a brush model other than the world with vr_hull_brushmodels off: Quake's hull is used.
-[[nodiscard]] bool clipBSP(const edict_t* ent, const float* start, const float* boxMins, const float* boxMaxs,
-    const float* end, trace_t& trace);
+[[nodiscard]] bool clipBSP(const edict_t* ent,
+                           const float*   start,
+                           const float*   boxMins,
+                           const float*   boxMaxs,
+                           const float*   end,
+                           trace_t&       trace);
 
 // The client's lean recentring (worldtrace::playerBoxFits): the player's box, narrowed, from start to end in the
 // world: 1 if it gets there, 0 if not, -1 when narrowing is off (Quake's hull 1 is used).
@@ -101,8 +105,14 @@ void moveSize(const edict_t* ent, float& width, float& height);
 // 32) and `height` tall over his feet (crouchedHeight; 0: hull 1's) from start to end against `model` (the client's map
 // `world` or one of its brush models, in the model's own space), as the server's SV_Move meets it (moveBox). False:
 // width and height both 0 (Quake's hull 1), a server in this game (its map's brushes), or not the map's model.
-[[nodiscard]] bool clientPlayerTrace(qmodel_t* world, qmodel_t* model, float width, float height, const float* start,
-    const float* end, trace_t& trace);
+[[nodiscard]] bool clientPlayerTrace(
+    qmodel_t*    world,
+    qmodel_t*    model,
+    float        width,
+    float        height,
+    const float* start,
+    const float* end,
+    trace_t&     trace);
 
 // A client's move received (vr_server.cpp): his crouch from his head's height over his feet: crouched
 // when his eyes are under the crouched box's top (vr_crouch_height); standing again once they are back over it and the
@@ -132,24 +142,24 @@ void updateCrouch(edict_t* ent, const glm::vec3& head, bool flatscreenCrouch, bo
 [[nodiscard]] bool flatCrouchHeld(const edict_t* ent);
 // Flat-screen play's rise from a crouch (vr_flatplay.cpp pollKeysFlat): the highest the local player's eyes may stand
 // over his feet in the box this server gives him -- his crouched box's top less flatEyeHeadroom (8), so the view never
-// rises into a ceiling his box is kept under (updateCrouch, the key let go: standing if it fits, else the tallest crouched
-// box that does, else the one he has: the headset's checks); -1 standing, while his crouch key holds him down (that box
-// follows his own lowered eyes and is no ceiling to them), or no server here (no limit).
+// rises into a ceiling his box is kept under (updateCrouch, the key let go: standing if it fits, else the tallest
+// crouched box that does, else the one he has: the headset's checks); -1 standing, while his crouch key holds him down
+// (that box follows his own lowered eyes and is no ceiling to them), or no server here (no limit).
 [[nodiscard]] float localEyeCap();
 // Standing up under a low ceiling (vr_lowceil; updateCrouch): a headset player lying or crouched whose real head rises
 // into the ceiling over his box: 0 not, 1 lying (lie back down), 2 crouched (crouch back down). Held, he keeps his box
 // and stays where he is (crouchSpeedMax 0, the arms' crawl, VR_ClientRoomscaleMove, VR_ClientTeleport).
 [[nodiscard]] int heightHold(const edict_t* ent);
-// Held, the height in the world over which his hands touch nothing (his box's top: a teleporter in the wall over a vent);
-// 1e30 when not held.
+// Held, the height in the world over which his hands touch nothing (his box's top: a teleporter in the wall over a
+// vent); 1e30 when not held.
 [[nodiscard]] float heldReachTop(const edict_t* ent);
-// The local player's (client 1 of this server; all 0 with no server here): the hold's kind, whether his eyes are past the
-// ceiling or a wall seen from his box (the view darkened: vr_lowceil.cpp), his eyes' height over his feet, the ceiling's
-// found (0: none) and his box's top.
+// The local player's (client 1 of this server; all 0 with no server here): the hold's kind, whether his eyes are past
+// the ceiling or a wall seen from his box (the view darkened: vr_lowceil.cpp), his eyes' height over his feet, the
+// ceiling's found (0: none) and his box's top.
 struct LocalHold
 {
-    int kind{0};
-    bool hidden{false};
+    int   kind{0};
+    bool  hidden{false};
     float eye{0.f};
     float ceiling{0.f};
     float top{0.f};

@@ -24,7 +24,7 @@ namespace
 {
     // A Quake error: its crash report has the stack that failed it (vr_crash.cpp; off the main thread too). Before the
     // engine is up (a static initialiser's: no host to shut down) the report alone, and the process ends.
-    if(!host_parms)
+    if (!host_parms)
     {
         char what[1024];
         q_snprintf(what, sizeof(what), "Zancle assertion failed: ZA_ASSERT(%s) at %s:%d", code, file, line);

@@ -33,18 +33,18 @@ namespace
 // colour of a threat, apart from the loot beams' hues and the player's own -- and its strength (0..2): a pulse round
 // `strength`, faded in over `fadeIn` units past the distance so a foe crossing it does not pop.
 constexpr float colourCode = 15.f + 16.f * 4.f + 256.f * 2.f;
-constexpr float strength = 1.55f;
-constexpr float pulse = 0.25f;
-constexpr float pulseHz = 0.8f;
-constexpr float fadeIn = 96.f;
-constexpr int maxShown = 64; // the foes outlined in one view at most (a wave's last few: a handful)
+constexpr float strength   = 1.55f;
+constexpr float pulse      = 0.25f;
+constexpr float pulseHz    = 0.8f;
+constexpr float fadeIn     = 96.f;
+constexpr int   maxShown   = 64; // the foes outlined in one view at most (a wave's last few: a handful)
 
 za::Vector<unsigned char> sent;   // the server's: per entity, what the clients were last told
-za::Vector<int> kept, visit; // seat-shared: the server's (serverFrame: the entities last sent 1; those it visits)
+za::Vector<int> kept, visit;      // seat-shared: the server's (serverFrame: the entities last sent 1; those it visits)
 za::Vector<unsigned char> marked; // the client's: per entity, marked by the server
-int numMarked = 0;
-entity_t* shown[maxShown];        // this view's outlined foes (VR_DrawArenaXray)
-int lastLog[3] = {-1, -1, -1};    // the developer line's last numbers: marked, in the view, outlined
+int                       numMarked = 0;
+entity_t*                 shown[maxShown];           // this view's outlined foes (VR_DrawArenaXray)
+int                       lastLog[3] = {-1, -1, -1}; // the developer line's last numbers: marked, in the view, outlined
 
 [[nodiscard]] unsigned char stateOf(edict_t* e)
 {
@@ -68,27 +68,28 @@ void writeState(sizebuf_t* msg, int num, unsigned char on)
 
 void serverFrame()
 {
-    if(!sv.active || progs::fields().vr_xray < 0)
+    if (!sv.active || progs::fields().vr_xray < 0)
     {
         return;
     }
     const int n = sv.qcvm.num_edicts;
-    if(static_cast<int>(sent.size()) < n)
+    if (static_cast<int>(sent.size()) < n)
     {
         sent.resize(static_cast<za::SizeT>(n), 0);
     }
-    const auto check = [n](int i) {
+    const auto check = [n](int i)
+    {
         const unsigned char now = i < n ? stateOf(EDICT_NUM(i)) : 0;
-        unsigned char& was = sent[static_cast<za::SizeT>(i)];
-        if(now != was && sv.reliable_datagram.cursize + 8 < sv.reliable_datagram.maxsize)
+        unsigned char&      was = sent[static_cast<za::SizeT>(i)];
+        if (now != was && sv.reliable_datagram.cursize + 8 < sv.reliable_datagram.maxsize)
         {
             writeState(&sv.reliable_datagram, i, now);
             was = now;
         }
     };
-    if(static_cast<int>(sv_perf_off.value) & 4096)
+    if (static_cast<int>(sv_perf_off.value) & 4096)
     {
-        for(int i = svs.maxclients + 1; i < static_cast<int>(sent.size()); i++)
+        for (int i = svs.maxclients + 1; i < static_cast<int>(sent.size()); i++)
         {
             check(i);
         }
@@ -97,16 +98,16 @@ void serverFrame()
     // (questopt5-17: only the edicts whose state can be 1 (.vr_xray not 0: the edict index's) or was last sent 1, in
     // the same order; the walk of every edict was 0.1 ms a server tick on the PC in ad_sepulcher, no arena)
     kept.clear();
-    for(za::SizeT i = static_cast<za::SizeT>(svs.maxclients) + 1; i < sent.size(); i++)
+    for (za::SizeT i = static_cast<za::SizeT>(svs.maxclients) + 1; i < sent.size(); i++)
     {
-        if(sent[i])
+        if (sent[i])
         {
             kept.pushBack(static_cast<int>(i));
         }
     }
     const int field = progs::fields().vr_xray;
     edictindex::nonzeroOrKept(svs.maxclients, &field, 1, kept, visit);
-    for(const int i : visit)
+    for (const int i : visit)
     {
         check(i);
     }
@@ -115,17 +116,17 @@ void serverFrame()
 void serverWriteAll(sizebuf_t* msg)
 {
     sent.clear();
-    if(!sv.active || progs::fields().vr_xray < 0)
+    if (!sv.active || progs::fields().vr_xray < 0)
     {
         return;
     }
     writeState(msg, -1, 0);
     sent.resize(static_cast<za::SizeT>(sv.qcvm.num_edicts), 0);
-    for(int i = svs.maxclients + 1; i < sv.qcvm.num_edicts; i++)
+    for (int i = svs.maxclients + 1; i < sv.qcvm.num_edicts; i++)
     {
-        const unsigned char now = stateOf(EDICT_NUM(i));
+        const unsigned char now         = stateOf(EDICT_NUM(i));
         sent[static_cast<za::SizeT>(i)] = now;
-        if(now && msg->cursize + 8 < msg->maxsize)
+        if (now && msg->cursize + 8 < msg->maxsize)
         {
             writeState(msg, i, now);
         }
@@ -134,15 +135,15 @@ void serverWriteAll(sizebuf_t* msg)
 
 void parseEvent()
 {
-    const int num = MSG_ReadShort();
-    const unsigned char on = MSG_ReadByte() != 0 ? 1 : 0;
-    if(num < 0)
+    const int           num = MSG_ReadShort();
+    const unsigned char on  = MSG_ReadByte() != 0 ? 1 : 0;
+    if (num < 0)
     {
         marked.clear();
         numMarked = 0;
         return;
     }
-    if(num >= static_cast<int>(marked.size()))
+    if (num >= static_cast<int>(marked.size()))
     {
         marked.resize(static_cast<za::SizeT>(num + 1), 0);
     }
@@ -168,8 +169,8 @@ extern "C" float VR_ArenaXrayGlow(const entity_t* e)
     vec3_t delta;
     VectorSubtract(e->origin, r_refdef.vieworg, delta);
     const float past = VectorLength(delta) - CLAMP(0.f, vr_arena_xray_distance.value, 100000.f);
-    const float in = vr_arena_xray_distance.value > 0.f ? za::clamp(past / fadeIn, 0.f, 1.f) : 1.f;
-    const float s = in * (strength + pulse * za::sin(static_cast<float>(cl.time) * pulseHz * 6.2831853f));
+    const float in   = vr_arena_xray_distance.value > 0.f ? za::clamp(past / fadeIn, 0.f, 1.f) : 1.f;
+    const float s    = in * (strength + pulse * za::sin(static_cast<float>(cl.time) * pulseHz * 6.2831853f));
     return -2.f - 2.f * colourCode - za::clamp(s, 0.f, 1.95f);
 }
 
@@ -179,15 +180,15 @@ extern "C" void VR_DrawArenaXray(void)
 {
     using namespace qvr;
     using namespace qvr::arenaxray;
-    int n = 0;
+    int n      = 0;
     int inView = 0;
-    if(vr_arena_xray.value != 0.f && numMarked > 0 && cls.state == ca_connected && cl_entities)
+    if (vr_arena_xray.value != 0.f && numMarked > 0 && cls.state == ca_connected && cl_entities)
     {
         const float dist = CLAMP(0.f, vr_arena_xray_distance.value, 100000.f);
-        for(int i = 0; i < cl_numvisedicts && n < maxShown; i++)
+        for (int i = 0; i < cl_numvisedicts && n < maxShown; i++)
         {
             entity_t* e = cl_visedicts[i];
-            if(!e || !e->model || e->model->type != mod_alias || e < cl_entities || e >= cl_entities + cl_max_edicts ||
+            if (!e || !e->model || e->model->type != mod_alias || e < cl_entities || e >= cl_entities + cl_max_edicts ||
                 !markedOn(static_cast<int>(e - cl_entities)))
             {
                 continue;
@@ -195,23 +196,23 @@ extern "C" void VR_DrawArenaXray(void)
             inView++;
             vec3_t delta;
             VectorSubtract(e->origin, r_refdef.vieworg, delta);
-            if(VectorLength(delta) > dist)
+            if (VectorLength(delta) > dist)
             {
                 shown[n++] = e;
             }
         }
-        if(n > 0)
+        if (n > 0)
         {
             GL_BeginGroup("arena xray");
             R_DrawAliasModels_Xray(shown, n);
             GL_EndGroup();
         }
     }
-    if(vr_arena_xray_shown.value != static_cast<float>(n))
+    if (vr_arena_xray_shown.value != static_cast<float>(n))
     {
         Cvar_SetROM(vr_arena_xray_shown.name, va("%d", n)); // (read-only to the console)
     }
-    if(numMarked != lastLog[0] || inView != lastLog[1] || n != lastLog[2]) // (developer: what changed, once)
+    if (numMarked != lastLog[0] || inView != lastLog[1] || n != lastLog[2]) // (developer: what changed, once)
     {
         lastLog[0] = numMarked;
         lastLog[1] = inView;

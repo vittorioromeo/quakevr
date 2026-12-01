@@ -1,11 +1,11 @@
-// vr_limbmodel.hpp -- limb gore's limb models (archive/ROUND21.md, "Limb gore"): a monster's limb cut off, as a model of its own,
-// made as it loads from the player's own copy of the monster's .mdl (nothing of id's written anywhere).
+// vr_limbmodel.hpp -- limb gore's limb models (archive/ROUND21.md, "Limb gore"): a monster's limb cut off, as a model
+// of its own, made as it loads from the player's own copy of the monster's .mdl (nothing of id's written anywhere).
 //
 // "<monster model>#limb<bone>" (progs/soldier.mdl#limb4): the triangles whose three corners are on the bones a cut at
-// <bone> takes off (ragdoll::limbBones: the bone and every bone on it), in the ragdoll rig's rest pose (the .mdl's first
-// frame), centred on ragdoll::limbMiddle; the cut capped in blood: each triangle that crossed the cut with two corners
-// on the limb gives a cap triangle from those two to the cap's middle, its texels a strip of blood reds appended under
-// each skin. Flags EF_GIB (a blood trail; a zombie's EF_ZOMGIB). One frame.
+// <bone> takes off (ragdoll::limbBones: the bone and every bone on it), in the ragdoll rig's rest pose (the .mdl's
+// first frame), centred on ragdoll::limbMiddle; the cut capped in blood: each triangle that crossed the cut with two
+// corners on the limb gives a cap triangle from those two to the cap's middle, its texels a strip of blood reds
+// appended under each skin. Flags EF_GIB (a blood trail; a zombie's EF_ZOMGIB). One frame.
 
 #pragma once
 

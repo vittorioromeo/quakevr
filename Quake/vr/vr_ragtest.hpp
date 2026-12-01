@@ -15,21 +15,21 @@
 namespace qvr::ragtest
 {
 
-// A test's forcing of edict `num`'s next active death (vr_box3d.cpp asks, startActiveDeath and driveActive), until `until`
-// (server time): the wound's or the crawl's chance sure, no pelvis pin (thrown where the shot throws him, not where his
-// death animation falls), its own motion as it dies (units/s: a stumble; 0 its own; `still`: none, moved there by the
-// test, not walking), the liquid its drive feels everywhere (a swim on dry land; None: the world's).
+// A test's forcing of edict `num`'s next active death (vr_box3d.cpp asks, startActiveDeath and driveActive), until
+// `until` (server time): the wound's or the crawl's chance sure, no pelvis pin (thrown where the shot throws him, not
+// where his death animation falls), its own motion as it dies (units/s: a stumble; 0 its own; `still`: none, moved
+// there by the test, not walking), the liquid its drive feels everywhere (a swim on dry land; None: the world's).
 struct Force
 {
-    int num{0};
-    bool wound{false};
-    bool crawl{false};
-    bool noPin{false};
-    bool still{false};
-    glm::vec3 walk{0.f};
+    int               num{0};
+    bool              wound{false};
+    bool              crawl{false};
+    bool              noPin{false};
+    bool              still{false};
+    glm::vec3         walk{0.f};
     ragactive::Liquid liquid{ragactive::Liquid::None};
-    bool grab{false}; // a fall's grab at another made sure (vr_ragdoll_active_grab's chance)
-    double until{0.0};
+    bool              grab{false}; // a fall's grab at another made sure (vr_ragdoll_active_grab's chance)
+    double            until{0.0};
 };
 [[nodiscard]] const Force* forced(int num);
 
@@ -39,8 +39,8 @@ void frame();
 // vr_ragdoll_act <name> [entity]: the action `name` on the nearest supported monster (or that entity); no name: the list.
 void registerCommands();
 
-// The menu's rows (vr_menu.cpp, Debug > Tests > Ragdoll Behaviours), in the table's order: its group (a heading where it
-// changes), its label, its command (vr_ragdoll_act <name>), its help.
+// The menu's rows (vr_menu.cpp, Debug > Tests > Ragdoll Behaviours), in the table's order: its group (a heading where
+// it changes), its label, its command (vr_ragdoll_act <name>), its help.
 struct Row
 {
     const char* group;

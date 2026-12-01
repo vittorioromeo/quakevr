@@ -34,38 +34,38 @@ namespace qvr::dynres
 namespace
 {
 
-constexpr float bucketStep = 0.05f;      // the scales tried: the ceiling, then 0.05 lower each
+constexpr float  bucketStep      = 0.05f;         // the scales tried: the ceiling, then 0.05 lower each
 constexpr double unknownPeriodMs = 1000.0 / 90.0; // the display period when the backend gives none (the mock)
-constexpr double dropFit = 0.95;         // a drop goes to the bucket whose predicted time is within this of the budget
-constexpr double riseFit = 0.85;         // a rise only to a bucket predicted within this of the budget (hysteresis)
-constexpr double holdAfterDrop = 1.0;    // seconds after a drop before a rise
-constexpr double holdAfterRise = 0.5;    // seconds between rises
-constexpr double slowRate = 0.05;        // the slow average's weight of each new frame (about 0.2 s at 90 Hz)
-constexpr int ringSize = 32;             // frames remembered with the scale they were drawn at (read back 2-5 late)
-constexpr double settleGap = 0.1;        // seconds between two frames' eyes that make the next ones settle (a load),
-constexpr int settleFrames = 30;         // ... for this many frames
+constexpr double dropFit         = 0.95; // a drop goes to the bucket whose predicted time is within this of the budget
+constexpr double riseFit         = 0.85; // a rise only to a bucket predicted within this of the budget (hysteresis)
+constexpr double holdAfterDrop   = 1.0;  // seconds after a drop before a rise
+constexpr double holdAfterRise   = 0.5;  // seconds between rises
+constexpr double slowRate        = 0.05; // the slow average's weight of each new frame (about 0.2 s at 90 Hz)
+constexpr int    ringSize        = 32;   // frames remembered with the scale they were drawn at (read back 2-5 late)
+constexpr double settleGap       = 0.1;  // seconds between two frames' eyes that make the next ones settle (a load),
+constexpr int    settleFrames    = 30;   // ... for this many frames
 
 struct State
 {
-    int bucket = 0; // 0: the ceiling
-    float drawnScale[ringSize]{};
+    int                bucket = 0; // 0: the ceiling
+    float              drawnScale[ringSize]{};
     unsigned long long drawnSerial[ringSize]{};
-    double lastCost = -1.0; // the eyes' GPU ms over the drawn scale's square: the last frame's,
-    double slowCost = -1.0; // and its slow average
-    double changedAt = -1e9; // nowSeconds of the last change
-    bool lastWasDrop = false;
-    unsigned long long changeSerial = 0; // the first frame drawn at the current bucket
-    double lastMs = -1.0;   // the newest frame's eyes' GPU ms (the status line)
-    double budgetMs = 0.0;
-    bool on = false;        // was on at the last frame (off: reset when it comes back)
-    double printedAt = 0.0; // vr_dynres_log 2: the last line's time, and the eyes' GPU ms summed since
-    double printSum = 0.0;
-    double printMax = 0.0;
-    int printFrames = 0;
-    double frameAt = 0.0;   // nowSeconds of the last beginFrame
-    unsigned long long settledSerial = 0; // frames before this one are not read: VR's start, a load, a hitch
-    bool fight = false;     // the fight floor open (vr_dynres_min_fight): the scale may go below vr_dynres_min
-    int overAtFloor = 0;    // frames over the budget at vr_dynres_min (leaky: one under takes overLeak back)
+    double             lastCost      = -1.0; // the eyes' GPU ms over the drawn scale's square: the last frame's,
+    double             slowCost      = -1.0; // and its slow average
+    double             changedAt     = -1e9; // nowSeconds of the last change
+    bool               lastWasDrop   = false;
+    unsigned long long changeSerial  = 0;    // the first frame drawn at the current bucket
+    double             lastMs        = -1.0; // the newest frame's eyes' GPU ms (the status line)
+    double             budgetMs      = 0.0;
+    bool               on            = false; // was on at the last frame (off: reset when it comes back)
+    double             printedAt     = 0.0; // vr_dynres_log 2: the last line's time, and the eyes' GPU ms summed since
+    double             printSum      = 0.0;
+    double             printMax      = 0.0;
+    int                printFrames   = 0;
+    double             frameAt       = 0.0; // nowSeconds of the last beginFrame
+    unsigned long long settledSerial = 0;   // frames before this one are not read: VR's start, a load, a hitch
+    bool fight       = false; // the fight floor open (vr_dynres_min_fight): the scale may go below vr_dynres_min
+    int  overAtFloor = 0;     // frames over the budget at vr_dynres_min (leaky: one under takes overLeak back)
 };
 State st;
 
@@ -75,14 +75,14 @@ constexpr int overLeak = 4; // a frame under the budget at the floor takes this 
 // frames drawn while on, the fight floor's openings.
 struct FightStats
 {
-    unsigned long long below = 0;
+    unsigned long long below  = 0;
     unsigned long long frames = 0;
-    int opened = 0;
+    int                opened = 0;
 };
 FightStats fightStats;
 
 GLuint loadProgram = 0;
-bool loadFailed = false;
+bool   loadFailed  = false;
 
 constexpr const char* loadVs = gfx::fullscreenTriangleVs;
 
@@ -106,7 +106,7 @@ void main()
 
 [[nodiscard]] bool enabled()
 {
-    if(vr_dynres.value < 1.f)
+    if (vr_dynres.value < 1.f)
     {
         return false;
     }
@@ -158,7 +158,8 @@ void main()
     const double period = profile::displayPeriodMs();
     // (SpaceWarp: the period is the doubled one; vr_spacewarp_budget's share of it, the rest the runtime's and headroom)
     const double share = spacewarp::frameOn() ? za::clamp(static_cast<double>(vr_spacewarp_budget.value), 0.5, 1.0) : 1.0;
-    return za::clamp(static_cast<double>(vr_dynres_target.value), 0.3, 1.0) * share * (period > 0.0 ? period : unknownPeriodMs);
+    return za::clamp(static_cast<double>(vr_dynres_target.value), 0.3, 1.0) * share *
+           (period > 0.0 ? period : unknownPeriodMs);
 }
 
 int changeCount = 0; // bucket changes so far (changes(): vr_stereo_targets_test)
@@ -167,32 +168,36 @@ void change(int bucket, unsigned long long serial, double ms, float drawn)
 {
     const float from = bucketScale(st.bucket);
     ++changeCount;
-    if(st.fight && bucket < st.bucket && bucket <= normalLowestBucket())
+    if (st.fight && bucket < st.bucket && bucket <= normalLowestBucket())
     {
-        st.fight = false; // risen back to vr_dynres_min: the fight floor shut until the next fight
+        st.fight       = false; // risen back to vr_dynres_min: the fight floor shut until the next fight
         st.overAtFloor = 0;
-        if(vr_dynres_log.value != 0.f)
+        if (vr_dynres_log.value != 0.f)
         {
             Con_Printf("dynres: fight floor shut\n");
         }
     }
-    st.lastWasDrop = bucket > st.bucket;
-    st.bucket = bucket;
-    st.changedAt = profile::nowSeconds();
+    st.lastWasDrop  = bucket > st.bucket;
+    st.bucket       = bucket;
+    st.changedAt    = profile::nowSeconds();
     st.changeSerial = serial + ringSize; // (set to the next frame's by beginFrame)
-    if(vr_dynres_log.value != 0.f)
+    if (vr_dynres_log.value != 0.f)
     {
-        Con_Printf("dynres: %.2f -> %.2f (eyes' GPU %.2f ms at %.2f, budget %.2f ms)\n", static_cast<double>(from),
-            static_cast<double>(bucketScale(bucket)), ms, static_cast<double>(drawn), st.budgetMs);
+        Con_Printf("dynres: %.2f -> %.2f (eyes' GPU %.2f ms at %.2f, budget %.2f ms)\n",
+                   static_cast<double>(from),
+                   static_cast<double>(bucketScale(bucket)),
+                   ms,
+                   static_cast<double>(drawn),
+                   st.budgetMs);
     }
 }
 
-// vr_menu_render_scale (C4i, QUEST_OPTIMISATIONS.md 6p): while a menu is open the eyes are drawn at least at this scale, so that
-// its panel (drawn into the eyes) is as sharp as the headset shows it; 0: no floor, -1: 1 under the ES profile (the
-// Quest), else none. Dynamic resolution waits meanwhile (those frames' GPU times are not its bucket's).
+// vr_menu_render_scale (C4i, QUEST_OPTIMISATIONS.md 6p): while a menu is open the eyes are drawn at least at this
+// scale, so that its panel (drawn into the eyes) is as sharp as the headset shows it; 0: no floor, -1: 1 under the ES
+// profile (the Quest), else none. Dynamic resolution waits meanwhile (those frames' GPU times are not its bucket's).
 [[nodiscard]] float menuFloor()
 {
-    if(key_dest != key_menu)
+    if (key_dest != key_menu)
     {
         return 0.f;
     }
@@ -211,7 +216,7 @@ int changes()
 int eyeSize(int image, int max, float scale)
 {
     int size = static_cast<int>(za::lround(static_cast<double>(image) * scale));
-    if(max > 0)
+    if (max > 0)
     {
         size = za::min(size, max);
     }
@@ -225,7 +230,7 @@ float allocationScale()
 
 float scale()
 {
-    if(!enabled())
+    if (!enabled())
     {
         return za::max(za::clamp(vr_render_scale.value, 0.25f, 2.f), menuFloor());
     }
@@ -235,32 +240,32 @@ float scale()
 void beginFrame()
 {
     const bool on = enabled();
-    if(!on)
+    if (!on)
     {
-        if(st.on)
+        if (st.on)
         {
             st = State{};
         }
         return;
     }
-    st.bucket = za::clamp(st.bucket, 0, lowestBucket());
+    st.bucket                       = za::clamp(st.bucket, 0, lowestBucket());
     const unsigned long long serial = profile::nextFrameSerial();
     // Its start, or after a gap (a map loaded, a hitch): the next frames' GPU times (textures uploaded, shaders made on
     // first use) are not the scene's, and are left out.
     const double now = profile::nowSeconds();
-    if(!st.on || now - st.frameAt > settleGap)
+    if (!st.on || now - st.frameAt > settleGap)
     {
         st.settledSerial = serial + settleFrames;
         st.lastCost = st.slowCost = -1.0;
     }
-    st.on = true;
-    st.frameAt = now;
+    st.on                            = true;
+    st.frameAt                       = now;
     st.drawnScale[serial % ringSize] = bucketScale(st.bucket);
     ++fightStats.frames;
     fightStats.below += bucketScale(st.bucket) < normalFloorScale() - 1e-4f ? 1 : 0;
     // (a menu's floor, or its native resample: not measured, those frames' GPU is not the bucket's)
     st.drawnSerial[serial % ringSize] = menuFloor() > bucketScale(st.bucket) || key_dest == key_menu ? 0 : serial;
-    if(st.changeSerial > serial)
+    if (st.changeSerial > serial)
     {
         st.changeSerial = serial; // the first frame at the new bucket
     }
@@ -269,49 +274,52 @@ void beginFrame()
 
 void gpuFrame(unsigned long long serial, double eyesMs)
 {
-    if(!st.on || eyesMs <= 0.0 || st.drawnSerial[serial % ringSize] != serial || serial < st.settledSerial)
+    if (!st.on || eyesMs <= 0.0 || st.drawnSerial[serial % ringSize] != serial || serial < st.settledSerial)
     {
         return;
     }
-    const float drawn = st.drawnScale[serial % ringSize];
-    const double cost = eyesMs / (static_cast<double>(drawn) * drawn);
-    st.lastMs = eyesMs;
-    st.budgetMs = budgetMs();
-    if(st.lastCost < 0.0)
+    const float  drawn = st.drawnScale[serial % ringSize];
+    const double cost  = eyesMs / (static_cast<double>(drawn) * drawn);
+    st.lastMs          = eyesMs;
+    st.budgetMs        = budgetMs();
+    if (st.lastCost < 0.0)
     {
         st.lastCost = st.slowCost = cost;
         return;
     }
     // Two frames in a row over: the lesser of them (one late frame, the compositor's, does not drop it).
     const double attack = za::min(cost, st.lastCost);
-    st.lastCost = cost;
+    st.lastCost         = cost;
     st.slowCost += slowRate * (cost - st.slowCost);
     VR_TracyPlot("Dynres budget ms", st.budgetMs);
-    if(vr_dynres_log.value >= 2.f) // two lines a second: the scale, the eyes' GPU time (mean, worst)
+    if (vr_dynres_log.value >= 2.f) // two lines a second: the scale, the eyes' GPU time (mean, worst)
     {
         st.printSum += eyesMs;
         st.printMax = za::max(st.printMax, eyesMs);
         ++st.printFrames;
         const double now = profile::nowSeconds();
-        if(now - st.printedAt >= 0.5)
+        if (now - st.printedAt >= 0.5)
         {
             Con_Printf("dynres: at %.2f, eyes' GPU %.2f ms mean %.2f max (%d frames), budget %.2f ms\n",
-                static_cast<double>(bucketScale(st.bucket)), st.printSum / st.printFrames, st.printMax, st.printFrames,
-                st.budgetMs);
+                       static_cast<double>(bucketScale(st.bucket)),
+                       st.printSum / st.printFrames,
+                       st.printMax,
+                       st.printFrames,
+                       st.budgetMs);
             st.printedAt = now;
             st.printSum = st.printMax = 0.0;
-            st.printFrames = 0;
+            st.printFrames            = 0;
         }
     }
 
-    const float current = bucketScale(st.bucket);
-    const bool atCurrent = serial >= st.changeSerial; // drawn at the current bucket (else in flight before the change)
+    const float current   = bucketScale(st.bucket);
+    const bool  atCurrent = serial >= st.changeSerial; // drawn at the current bucket (else in flight before the change)
     // The fight floor (vr_dynres_min_fight): opened once the eyes stayed over the budget at vr_dynres_min for
     // vr_dynres_fight_frames (a fight, not a spike: frames under it take overLeak each back); shut by change() when the
     // scale has risen back to vr_dynres_min by the usual slow rise.
-    if(!st.fight && atCurrent && fightFloorScale() < normalFloorScale() && st.bucket >= normalLowestBucket())
+    if (!st.fight && atCurrent && fightFloorScale() < normalFloorScale() && st.bucket >= normalLowestBucket())
     {
-        if(attack * current * current > st.budgetMs)
+        if (attack * current * current > st.budgetMs)
         {
             ++st.overAtFloor;
         }
@@ -319,33 +327,36 @@ void gpuFrame(unsigned long long serial, double eyesMs)
         {
             st.overAtFloor = za::max(0, st.overAtFloor - overLeak);
         }
-        if(st.overAtFloor >= za::max(1, static_cast<int>(vr_dynres_fight_frames.value)))
+        if (st.overAtFloor >= za::max(1, static_cast<int>(vr_dynres_fight_frames.value)))
         {
             st.fight = true;
             ++fightStats.opened;
-            if(vr_dynres_log.value != 0.f)
+            if (vr_dynres_log.value != 0.f)
             {
                 Con_Printf("dynres: fight floor open (%.2f, eyes' GPU %.2f ms at %.2f, budget %.2f ms)\n",
-                    static_cast<double>(fightFloorScale()), eyesMs, static_cast<double>(drawn), st.budgetMs);
+                           static_cast<double>(fightFloorScale()),
+                           eyesMs,
+                           static_cast<double>(drawn),
+                           st.budgetMs);
             }
         }
     }
     const int lowest = lowestBucket();
-    if(atCurrent && attack * current * current > st.budgetMs && st.bucket < lowest)
+    if (atCurrent && attack * current * current > st.budgetMs && st.bucket < lowest)
     {
         int bucket = st.bucket + 1;
-        while(bucket < lowest && attack * bucketScale(bucket) * bucketScale(bucket) > st.budgetMs * dropFit)
+        while (bucket < lowest && attack * bucketScale(bucket) * bucketScale(bucket) > st.budgetMs * dropFit)
         {
             ++bucket;
         }
         change(bucket, serial, eyesMs, drawn);
         return;
     }
-    if(atCurrent && st.bucket > 0 &&
+    if (atCurrent && st.bucket > 0 &&
         profile::nowSeconds() - st.changedAt >= (st.lastWasDrop ? holdAfterDrop : holdAfterRise))
     {
         const float up = bucketScale(st.bucket - 1);
-        if(za::max(st.slowCost, attack) * up * up <= st.budgetMs * riseFit)
+        if (za::max(st.slowCost, attack) * up * up <= st.budgetMs * riseFit)
         {
             change(st.bucket - 1, serial, eyesMs, drawn);
         }
@@ -354,20 +365,33 @@ void gpuFrame(unsigned long long serial, double eyesMs)
 
 bool statusLine(char* out, int size)
 {
-    if(!st.on)
+    if (!st.on)
     {
         return false;
     }
-    if(st.lastMs > 0.0 && fightFloorScale() < normalFloorScale())
+    if (st.lastMs > 0.0 && fightFloorScale() < normalFloorScale())
     {
-        q_snprintf(out, size, "Dynamic res x%.2f of %.2f, GPU %.1f of %.1f ms, fight floor %d, %.1f%% below", static_cast<double>(scale()),
-            static_cast<double>(ceilingScale()), st.lastMs, st.budgetMs, fightStats.opened,
-            fightStats.frames ? 100.0 * static_cast<double>(fightStats.below) / static_cast<double>(fightStats.frames) : 0.0);
+        q_snprintf(out,
+                   size,
+                   "Dynamic res x%.2f of %.2f, GPU %.1f of %.1f ms, fight floor %d, %.1f%% below",
+                   static_cast<double>(scale()),
+                   static_cast<double>(ceilingScale()),
+                   st.lastMs,
+                   st.budgetMs,
+                   fightStats.opened,
+                   fightStats.frames
+                       ? 100.0 * static_cast<double>(fightStats.below) / static_cast<double>(fightStats.frames)
+                       : 0.0);
     }
-    else if(st.lastMs > 0.0)
+    else if (st.lastMs > 0.0)
     {
-        q_snprintf(out, size, "Dynamic res x%.2f of %.2f, GPU %.1f of %.1f ms", static_cast<double>(scale()),
-            static_cast<double>(ceilingScale()), st.lastMs, st.budgetMs);
+        q_snprintf(out,
+                   size,
+                   "Dynamic res x%.2f of %.2f, GPU %.1f of %.1f ms",
+                   static_cast<double>(scale()),
+                   static_cast<double>(ceilingScale()),
+                   st.lastMs,
+                   st.budgetMs);
     }
     else
     {
@@ -379,21 +403,21 @@ bool statusLine(char* out, int size)
 void testLoad(int eye, unsigned fbo, int width, int height)
 {
     const float load = za::min(za::abs(vr_dynres_test_load.value), 1000.f);
-    if(load <= 0.f || width <= 0 || height <= 0)
+    if (load <= 0.f || width <= 0 || height <= 0)
     {
         return;
     }
-    if(vr_dynres_test_load.value < 0.f && eye == 1)
+    if (vr_dynres_test_load.value < 0.f && eye == 1)
     {
         Cvar_SetValueQuick(&vr_dynres_test_load, 0.f); // a one-frame pulse: this frame's eyes, then none
     }
-    if(!loadProgram && !loadFailed)
+    if (!loadProgram && !loadFailed)
     {
         loadProgram = gfx::glProgram(loadVs, loadFs, "vr dynres test load");
-        loadFailed = !loadProgram;
+        loadFailed  = !loadProgram;
         gfx::ownDeferred(loadProgram, &loadFailed);
     }
-    if(!loadProgram)
+    if (!loadProgram)
     {
         return;
     }
@@ -412,10 +436,10 @@ void testLoad(int eye, unsigned fbo, int width, int height)
 // Its GL programs made now (gfx::precompilePrograms, at start-up), as their first use would: no compile in play.
 void precompilePrograms()
 {
-    if(!loadProgram && !loadFailed)
+    if (!loadProgram && !loadFailed)
     {
         loadProgram = gfx::glProgram(loadVs, loadFs, "vr dynres test load");
-        loadFailed = !loadProgram;
+        loadFailed  = !loadProgram;
         gfx::ownDeferred(loadProgram, &loadFailed);
     }
 }

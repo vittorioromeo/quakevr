@@ -85,21 +85,21 @@ namespace
 {
 
 // The pretend headset's recommended eye size (its images'), and its largest.
-constexpr int imageWidth = 1024;
-constexpr int imageHeight = 1024;
-constexpr int maxImageSize = 4096; // (a headset's: 3292 x 3524 is about 3406 square, for timings)
-constexpr float halfIpd = 0.032f;
+constexpr int   imageWidth   = 1024;
+constexpr int   imageHeight  = 1024;
+constexpr int   maxImageSize = 4096; // (a headset's: 3292 x 3524 is about 3406 square, for timings)
+constexpr float halfIpd      = 0.032f;
 
 // Controller input set from the console, for testing without a headset.
 InputState mockInput;
 
 [[nodiscard]] int mockHand(const char* name)
 {
-    if(!q_strcasecmp(name, "main"))
+    if (!q_strcasecmp(name, "main"))
     {
         return HAND_MAIN;
     }
-    if(!q_strcasecmp(name, "off"))
+    if (!q_strcasecmp(name, "off"))
     {
         return HAND_OFF;
     }
@@ -112,12 +112,12 @@ bool setMockButton(int hand, const char* control, bool on);
 void mockButton_f()
 {
     const int hand = Cmd_Argc() == 4 ? mockHand(Cmd_Argv(1)) : -1;
-    if(hand < 0)
+    if (hand < 0)
     {
         Con_Printf("usage: vr_mock_button <main|off> <trigger|grip|primary|secondary|stickclick|menu> <0|1>\n");
         return;
     }
-    if(!setMockButton(hand, Cmd_Argv(2), Q_atoi(Cmd_Argv(3)) != 0))
+    if (!setMockButton(hand, Cmd_Argv(2), Q_atoi(Cmd_Argv(3)) != 0))
     {
         Con_Printf("vr_mock_button: unknown control \"%s\"\n", Cmd_Argv(2));
     }
@@ -128,24 +128,27 @@ bool setMockButton(int hand, const char* control, bool on)
     struct Control
     {
         const char* name;
-        bool HandInput::*button;
+        bool HandInput::* button;
     };
-    constexpr Control controls[] = {{"trigger", &HandInput::trigger}, {"grip", &HandInput::grip},
-        {"primary", &HandInput::primary}, {"secondary", &HandInput::secondary},
-        {"stickclick", &HandInput::stickClick}, {"menu", &HandInput::menu}};
+    constexpr Control controls[] = {{"trigger", &HandInput::trigger},
+                                    {"grip", &HandInput::grip},
+                                    {"primary", &HandInput::primary},
+                                    {"secondary", &HandInput::secondary},
+                                    {"stickclick", &HandInput::stickClick},
+                                    {"menu", &HandInput::menu}};
 
-    for(const Control& c : controls)
+    for (const Control& c : controls)
     {
-        if(!q_strcasecmp(control, c.name))
+        if (!q_strcasecmp(control, c.name))
         {
             HandInput& in = mockInput.hands[hand];
-            in.*c.button = on;
+            in.*c.button  = on;
 
             // Like a real controller: the fingers follow the trigger and grip, the thumb rests
             // on the face buttons.
             in.triggerValue = in.trigger ? 1.f : 0.f;
-            in.gripValue = in.grip ? 1.f : 0.f;
-            in.thumbTouch = in.primary || in.secondary || in.stickClick;
+            in.gripValue    = in.grip ? 1.f : 0.f;
+            in.thumbTouch   = in.primary || in.secondary || in.stickClick;
             in.triggerTouch = in.trigger;
             return true;
         }
@@ -159,15 +162,16 @@ bool setMockButton(int hand, const char* control, bool on)
 void mockFingers_f()
 {
     const int hand = Cmd_Argc() >= 4 ? mockHand(Cmd_Argv(1)) : -1;
-    if(hand < 0)
+    if (hand < 0)
     {
-        Con_Printf("usage: vr_mock_fingers <main|off> <trigger 0..1> <grip 0..1> [<thumb 0|1> [<index on the trigger 0|1>]]\n");
+        Con_Printf(
+            "usage: vr_mock_fingers <main|off> <trigger 0..1> <grip 0..1> [<thumb 0|1> [<index on the trigger 0|1>]]\n");
         return;
     }
-    HandInput& in = mockInput.hands[hand];
+    HandInput& in   = mockInput.hands[hand];
     in.triggerValue = CLAMP(0.f, static_cast<float>(Q_atof(Cmd_Argv(2))), 1.f);
-    in.gripValue = CLAMP(0.f, static_cast<float>(Q_atof(Cmd_Argv(3))), 1.f);
-    if(Cmd_Argc() >= 5)
+    in.gripValue    = CLAMP(0.f, static_cast<float>(Q_atof(Cmd_Argv(3))), 1.f);
+    if (Cmd_Argc() >= 5)
     {
         in.thumbTouch = Q_atoi(Cmd_Argv(4)) != 0;
     }
@@ -186,17 +190,17 @@ void mockFingers_f()
 }
 
 constexpr int mockHead = HAND_COUNT;
-glm::vec3 mockHandPos[HAND_COUNT + 1];
-bool mockHandSet[HAND_COUNT + 1]{};
-glm::quat mockHandRot[HAND_COUNT];
-bool mockHandRotSet[HAND_COUNT]{};
+glm::vec3     mockHandPos[HAND_COUNT + 1];
+bool          mockHandSet[HAND_COUNT + 1]{};
+glm::quat     mockHandRot[HAND_COUNT];
+bool          mockHandRotSet[HAND_COUNT]{};
 
-// vr_mock_hand_glide: vr_mock_hand_to's move glided over that many seconds (realtime), the hand reporting the glide's own
-// velocity (a tap or a swing at a known speed: the wrist gadget's screen tap tests).
+// vr_mock_hand_glide: vr_mock_hand_to's move glided over that many seconds (realtime), the hand reporting the glide's
+// own velocity (a tap or a swing at a known speed: the wrist gadget's screen tap tests).
 struct HandGlide
 {
     glm::vec3 from{0.f}, to{0.f};
-    double start = -1.0, length = 0.0; // start < 0: none
+    double    start = -1.0, length = 0.0; // start < 0: none
 };
 HandGlide handGlide[HAND_COUNT];
 glm::quat mockHeadOrientation{1.f, 0.f, 0.f, 0.f}; // vr_mock_look, vr_mock_hand head, vr_mock_play
@@ -204,23 +208,23 @@ glm::quat mockHeadOrientation{1.f, 0.f, 0.f, 0.f}; // vr_mock_look, vr_mock_hand
 void mockHand_f()
 {
     int hand = Cmd_Argc() >= 2 ? mockHand(Cmd_Argv(1)) : -1;
-    if(Cmd_Argc() >= 2 && !q_strcasecmp(Cmd_Argv(1), "head"))
+    if (Cmd_Argc() >= 2 && !q_strcasecmp(Cmd_Argv(1), "head"))
     {
         hand = mockHead;
     }
-    if(hand < 0 || (Cmd_Argc() != 2 && Cmd_Argc() != 5 && Cmd_Argc() != 8))
+    if (hand < 0 || (Cmd_Argc() != 2 && Cmd_Argc() != 5 && Cmd_Argc() != 8))
     {
         Con_Printf("usage: vr_mock_hand <main|off|head> [<x> <y> <z> [<pitch> <yaw> <roll>]]\n");
         return;
     }
     mockHandSet[hand] = Cmd_Argc() >= 5;
     mockHandPos[hand] = {Q_atof(Cmd_Argv(2)), Q_atof(Cmd_Argv(3)), Q_atof(Cmd_Argv(4))};
-    if(hand < HAND_COUNT)
+    if (hand < HAND_COUNT)
     {
         mockHandRotSet[hand] = Cmd_Argc() == 8;
-        mockHandRot[hand] = mockRotation(Q_atof(Cmd_Argv(5)), Q_atof(Cmd_Argv(6)), Q_atof(Cmd_Argv(7)));
+        mockHandRot[hand]    = mockRotation(Q_atof(Cmd_Argv(5)), Q_atof(Cmd_Argv(6)), Q_atof(Cmd_Argv(7)));
     }
-    else if(Cmd_Argc() == 8)
+    else if (Cmd_Argc() == 8)
     {
         mockHeadOrientation = mockRotation(Q_atof(Cmd_Argv(5)), Q_atof(Cmd_Argv(6)), Q_atof(Cmd_Argv(7)));
     }
@@ -231,14 +235,14 @@ void mockHand_f()
 void mockHandTurn_f()
 {
     const int hand = Cmd_Argc() == 5 ? mockHand(Cmd_Argv(1)) : -1;
-    if(hand < 0)
+    if (hand < 0)
     {
         Con_Printf("usage: vr_mock_hand_turn <main|off> <pitch> <yaw> <roll>\n");
         return;
     }
-    if(!mockHandRotSet[hand])
+    if (!mockHandRotSet[hand])
     {
-        mockHandRot[hand] = mockRotation(0.f, 0.f, 0.f);
+        mockHandRot[hand]    = mockRotation(0.f, 0.f, 0.f);
         mockHandRotSet[hand] = true;
     }
     mockHandRot[hand] = mockHandRot[hand] * mockRotation(Q_atof(Cmd_Argv(2)), Q_atof(Cmd_Argv(3)), Q_atof(Cmd_Argv(4)));
@@ -264,71 +268,71 @@ void mockHandTurn_f()
 // yaw left, roll as the hands'). "vr_mock_play" alone stops it.
 struct PlayKey
 {
-    double t;
+    double    t;
     glm::vec3 pos;
-    bool hasRot;
+    bool      hasRot;
     glm::quat rot;
-    bool rel{false}; // ("rel": pos from playAnchor)
+    bool      rel{false}; // ("rel": pos from playAnchor)
 };
 glm::vec3 playAnchor[HAND_COUNT + 1];
-bool playAnchored[HAND_COUNT + 1]{};
+bool      playAnchored[HAND_COUNT + 1]{};
 struct PlayButton
 {
     double t;
-    int hand; // -1: `control` is a console command
-    char control[64];
-    bool on;
+    int    hand; // -1: `control` is a console command
+    char   control[64];
+    bool   on;
 };
-za::Vector<PlayKey> playKeys[HAND_COUNT + 1];
+za::Vector<PlayKey>    playKeys[HAND_COUNT + 1];
 za::Vector<PlayButton> playButtons;
 struct PlayGrip
 {
     double t;
-    float value;
+    float  value;
 };
 za::Vector<PlayGrip> playGrips[HAND_COUNT];
-za::SizeT playNextButton = 0;
-double playStart = -1.0;
-double playEnd = 0.0;
+za::SizeT            playNextButton = 0;
+double               playStart      = -1.0;
+double               playEnd        = 0.0;
 
 void mockPlay_f()
 {
-    for(auto& keys : playKeys)
+    for (auto& keys : playKeys)
     {
         keys.clear();
     }
     playButtons.clear();
-    for(auto& grips : playGrips)
+    for (auto& grips : playGrips)
     {
         grips.clear();
     }
     playNextButton = 0;
-    playStart = -1.0;
-    playEnd = 0.0;
-    for(bool& anchored : playAnchored)
+    playStart      = -1.0;
+    playEnd        = 0.0;
+    for (bool& anchored : playAnchored)
     {
         anchored = false;
     }
-    if(Cmd_Argc() != 2)
+    if (Cmd_Argc() != 2)
     {
         return;
     }
 
     FILE* file = fopen(Cmd_Argv(1), "r");
-    if(!file)
+    if (!file)
     {
         Con_Printf("vr_mock_play: can't open \"%s\"\n", Cmd_Argv(1));
         return;
     }
     char line[256];
-    while(fgets(line, sizeof(line), file))
+    while (fgets(line, sizeof(line), file))
     {
         double t;
-        char what[16], a[16];
-        float x, y, z, pitch, yaw, roll;
-        int on;
-        char command[64];
-        if(sscanf(line, "%lf cmd %63[^\r\n]", &t, command) == 2)
+        char   what[16], a[16];
+        float  x, y, z, pitch, yaw, roll;
+        int    on;
+        char   command[64];
+        if (sscanf(line, "%lf cmd %63[^\r\n]", &t, command) == 2)
         {
             PlayButton b{t, -1, {}, true};
             q_strlcpy(b.control, command, sizeof(b.control));
@@ -336,29 +340,29 @@ void mockPlay_f()
             playEnd = za::max(playEnd, t);
             continue;
         }
-        if(float value; sscanf(line, "%lf grip %15s %f", &t, what, &value) == 3)
+        if (float value; sscanf(line, "%lf grip %15s %f", &t, what, &value) == 3)
         {
-            if(const int hand = mockHand(what); hand >= 0)
+            if (const int hand = mockHand(what); hand >= 0)
             {
                 playGrips[hand].pushBack({t, CLAMP(0.f, value, 1.f)});
                 playEnd = za::max(playEnd, t);
             }
             continue;
         }
-        if(sscanf(line, "%lf rel %15s %f %f %f", &t, what, &x, &y, &z) == 5)
+        if (sscanf(line, "%lf rel %15s %f %f %f", &t, what, &x, &y, &z) == 5)
         {
-            if(const int hand = mockHand(what); hand >= 0)
+            if (const int hand = mockHand(what); hand >= 0)
             {
                 playKeys[hand].pushBack({t, {x, y, z}, false, glm::quat{1.f, 0.f, 0.f, 0.f}, true});
                 playEnd = za::max(playEnd, t);
             }
             continue;
         }
-        if(sscanf(line, "%lf button %15s %15s %d", &t, what, a, &on) == 4)
+        if (sscanf(line, "%lf button %15s %15s %d", &t, what, a, &on) == 4)
         {
             PlayButton b{t, mockHand(what), {}, on != 0};
             q_strlcpy(b.control, a, sizeof(b.control));
-            if(b.hand >= 0)
+            if (b.hand >= 0)
             {
                 playButtons.pushBack(b);
                 playEnd = za::max(playEnd, t);
@@ -366,27 +370,28 @@ void mockPlay_f()
             continue;
         }
         const int n = sscanf(line, "%lf %15s %f %f %f %f %f %f", &t, what, &x, &y, &z, &pitch, &yaw, &roll);
-        if(n != 5 && n != 8)
+        if (n != 5 && n != 8)
         {
             continue;
         }
         const int target = !q_strcasecmp(what, "head") ? mockHead : mockHand(what);
-        if(target < 0)
+        if (target < 0)
         {
             continue;
         }
-        playKeys[target].pushBack({t, {x, y, z}, n == 8,
-            n == 8 ? mockRotation(pitch, yaw, roll) : glm::quat{1.f, 0.f, 0.f, 0.f}});
+        playKeys[target].pushBack(
+            {t, {x, y, z}, n == 8, n == 8 ? mockRotation(pitch, yaw, roll) : glm::quat{1.f, 0.f, 0.f, 0.f}});
         playEnd = za::max(playEnd, t);
     }
     fclose(file);
-    za::stableSort(playButtons.begin(), playButtons.end(),
-        [](const PlayButton& l, const PlayButton& r) { return l.t < r.t; });
-    for(auto& keys : playKeys)
+    za::stableSort(playButtons.begin(), playButtons.end(), [](const PlayButton& l, const PlayButton& r) {
+        return l.t < r.t;
+    });
+    for (auto& keys : playKeys)
     {
         za::stableSort(keys.begin(), keys.end(), [](const PlayKey& l, const PlayKey& r) { return l.t < r.t; });
     }
-    for(auto& grips : playGrips)
+    for (auto& grips : playGrips)
     {
         za::stableSort(grips.begin(), grips.end(), [](const PlayGrip& l, const PlayGrip& r) { return l.t < r.t; });
     }
@@ -397,66 +402,66 @@ void mockPlay_f()
 // velocities (tracking space) into `vel`/`angVel` with `played` set.
 void playFrame(double now, glm::vec3* vel, glm::vec3* angVel, bool* played)
 {
-    if(playStart < 0.0)
+    if (playStart < 0.0)
     {
         return;
     }
     const double t = now - playStart;
-    for(int target = 0; target <= HAND_COUNT; target++)
+    for (int target = 0; target <= HAND_COUNT; target++)
     {
         const za::Vector<PlayKey>& keys = playKeys[target];
-        if(keys.empty())
+        if (keys.empty())
         {
             continue;
         }
         za::SizeT i = 0;
-        while(i + 1 < keys.size() && keys[i + 1].t <= t)
+        while (i + 1 < keys.size() && keys[i + 1].t <= t)
         {
             i++;
         }
-        const PlayKey& k0 = keys[i];
-        const PlayKey& k1 = i + 1 < keys.size() ? keys[i + 1] : keys[i];
-        const double span = k1.t - k0.t;
-        const float s = span > 0.0 ? static_cast<float>(za::clamp((t - k0.t) / span, 0.0, 1.0)) : 1.f;
-        glm::vec3 from{0.f};
-        if(k0.rel)
+        const PlayKey& k0   = keys[i];
+        const PlayKey& k1   = i + 1 < keys.size() ? keys[i + 1] : keys[i];
+        const double   span = k1.t - k0.t;
+        const float    s    = span > 0.0 ? static_cast<float>(za::clamp((t - k0.t) / span, 0.0, 1.0)) : 1.f;
+        glm::vec3      from{0.f};
+        if (k0.rel)
         {
-            if(t < keys[0].t)
+            if (t < keys[0].t)
             {
                 continue; // (not reached yet: the hand left where it is)
             }
-            if(!playAnchored[target])
+            if (!playAnchored[target])
             {
-                playAnchor[target] = mockHandPos[target] - keys[0].pos;
+                playAnchor[target]   = mockHandPos[target] - keys[0].pos;
                 playAnchored[target] = true;
             }
             from = playAnchor[target];
         }
         mockHandPos[target] = from + glm::mix(k0.pos, k1.pos, s);
         mockHandSet[target] = true;
-        if(target == mockHead)
+        if (target == mockHead)
         {
-            if(k0.hasRot && k1.hasRot)
+            if (k0.hasRot && k1.hasRot)
             {
                 mockHeadOrientation = glm::slerp(k0.rot, k1.rot, s);
             }
             continue;
         }
-        if(k0.hasRot && k1.hasRot)
+        if (k0.hasRot && k1.hasRot)
         {
-            mockHandRot[target] = glm::slerp(k0.rot, k1.rot, s);
+            mockHandRot[target]    = glm::slerp(k0.rot, k1.rot, s);
             mockHandRotSet[target] = true;
         }
         played[target] = true;
-        vel[target] = glm::vec3{0.f};
+        vel[target]    = glm::vec3{0.f};
         angVel[target] = glm::vec3{0.f};
-        if(span > 0.0 && t >= k0.t && t <= k1.t)
+        if (span > 0.0 && t >= k0.t && t <= k1.t)
         {
             vel[target] = (k1.pos - k0.pos) / static_cast<float>(span);
-            if(k0.hasRot && k1.hasRot)
+            if (k0.hasRot && k1.hasRot)
             {
                 glm::quat d = k1.rot * glm::inverse(k0.rot);
-                if(d.w < 0.f)
+                if (d.w < 0.f)
                 {
                     d = -d;
                 }
@@ -464,30 +469,30 @@ void playFrame(double now, glm::vec3* vel, glm::vec3* angVel, bool* played)
             }
         }
     }
-    for(int h = 0; h < HAND_COUNT; h++)
+    for (int h = 0; h < HAND_COUNT; h++)
     {
         const za::Vector<PlayGrip>& grips = playGrips[h];
-        if(grips.empty())
+        if (grips.empty())
         {
             continue;
         }
         za::SizeT i = 0;
-        while(i + 1 < grips.size() && grips[i + 1].t <= t)
+        while (i + 1 < grips.size() && grips[i + 1].t <= t)
         {
             i++;
         }
-        const PlayGrip& g0 = grips[i];
-        const PlayGrip& g1 = i + 1 < grips.size() ? grips[i + 1] : grips[i];
-        const double span = g1.t - g0.t;
+        const PlayGrip& g0   = grips[i];
+        const PlayGrip& g1   = i + 1 < grips.size() ? grips[i + 1] : grips[i];
+        const double    span = g1.t - g0.t;
         const float s = t <= g0.t ? 0.f : span > 0.0 ? static_cast<float>(za::clamp((t - g0.t) / span, 0.0, 1.0)) : 1.f;
-        HandInput& in = mockInput.hands[h];
-        in.gripValue = t < g0.t ? in.gripValue : g0.value + (g1.value - g0.value) * s;
-        in.grip = in.gripValue >= 0.5f;
+        HandInput&  in = mockInput.hands[h];
+        in.gripValue   = t < g0.t ? in.gripValue : g0.value + (g1.value - g0.value) * s;
+        in.grip        = in.gripValue >= 0.5f;
     }
-    while(playNextButton < playButtons.size() && playButtons[playNextButton].t <= t)
+    while (playNextButton < playButtons.size() && playButtons[playNextButton].t <= t)
     {
         const PlayButton& b = playButtons[playNextButton++];
-        if(b.hand < 0)
+        if (b.hand < 0)
         {
             Cbuf_InsertText(va("%s\n", b.control)); // ahead of a script waiting in the buffer
         }
@@ -496,7 +501,7 @@ void playFrame(double now, glm::vec3* vel, glm::vec3* angVel, bool* played)
             setMockButton(b.hand, b.control, b.on);
         }
     }
-    if(t > playEnd)
+    if (t > playEnd)
     {
         playStart = -1.0;
     }
@@ -507,18 +512,18 @@ void playFrame(double now, glm::vec3* vel, glm::vec3* angVel, bool* played)
 [[nodiscard]] Fov mockEyeFov(int eye)
 {
     float deg[4] = {};
-    if(!q_strcasecmp(vr_mock_fov.string, "quest3"))
+    if (!q_strcasecmp(vr_mock_fov.string, "quest3"))
     {
         deg[0] = 54.f, deg[1] = 43.f, deg[2] = 47.f, deg[3] = 51.f;
     }
     else
     {
         const char* s = vr_mock_fov.string;
-        for(float& d : deg)
+        for (float& d : deg)
         {
             char* end = nullptr;
-            d = strtof(s, &end);
-            if(end == s || d <= 0.f || d >= 89.f)
+            d         = strtof(s, &end);
+            if (end == s || d <= 0.f || d >= 89.f)
             {
                 return Fov{};
             }
@@ -533,15 +538,14 @@ void playFrame(double now, glm::vec3* vel, glm::vec3* angVel, bool* played)
 
 void mockLook_f()
 {
-    if(Cmd_Argc() != 3)
+    if (Cmd_Argc() != 3)
     {
         Con_Printf("usage: vr_mock_look <pitch> <yaw>\n");
         return;
     }
     const float pitch = glm::radians(Q_atof(Cmd_Argv(1)));
-    const float yaw = glm::radians(Q_atof(Cmd_Argv(2)));
-    mockHeadOrientation =
-        glm::angleAxis(yaw, glm::vec3{0.f, 1.f, 0.f}) * glm::angleAxis(-pitch, glm::vec3{1.f, 0.f, 0.f});
+    const float yaw   = glm::radians(Q_atof(Cmd_Argv(2)));
+    mockHeadOrientation = glm::angleAxis(yaw, glm::vec3{0.f, 1.f, 0.f}) * glm::angleAxis(-pitch, glm::vec3{1.f, 0.f, 0.f});
 }
 
 // vr_mock_hand_to <main|off> <x> <y> <z>: moves the mock hand (its tracking-space position; its orientation kept) so
@@ -551,64 +555,65 @@ void mockLook_f()
 // kept out of the floor lands short of a point under it; run it again (or a few frames on) to follow a weapon.
 // "weaponpalm": the same with the palm's middle there instead of the hand's point (the fist lowered onto the weapon
 // meets it however it lies; the hand's point, the fist's front top, can pass beside a thin bar: weapon_catch_test.sh).
-// "vr_mock_hand_to <main|off> agweapon <fraction> [<cm>]": in the nearest armed monster's held weapon, from the end behind
-// its grip (0) to its muzzle's (1), at its slice's middle (the grab-anywhere tests: vr_agrunt_test 39); "agweaponpalm":
-// the palm's middle there instead of the hand's point (a fist closing round it).
-// "vr_mock_hand_to <main|off> spot <index> [<height cm>]": at its hotspot `index` (a grip's point, a blade's zone's middle:
-// view::groundHotspotPoint; -1: its handle, its origin), `height` cm over it (vr_weapon_grab_hotspots tests). "vr_mock_hand_to <main|off> button":
-// its fingertip on the wrist gadget's side button (the gear lights: vr_gearlights.cpp), or `units` off its face ("button
-// <units>"). "vr_mock_hand_to <main|off> screen <cm> [<side cm>] [<part>]": its middle (palm) `cm` over the gadget
-// screen's middle along its normal, `side cm` along its right ("screenbutt", or the part "butt": the butt of the gun it
-// holds instead; a part of the drawn hand, its point furthest towards the screen: palmskin, back, knuckles, fingers, tips,
-// thumb): steps down the normal make a tap (vr_bullettime_tap), steps along the right a swing across it. "vr_mock_hand_to <main|off> carried": at
-// the handle of the weapon the other hand carries (taking it back). "vr_mock_hand_to <main|off> held <fraction> [<cm>]": in the
-// weapon the other hand holds or carries, `fraction` of the way from its handle to its tip, `cm` over it
-// "vr_mock_hand_to <main|off> heldspot <index>": at hotspot `index` of the weapon the other hand holds, as drawn
-// (view::weaponHotspot; the flick reload test).
-// (view::heldWeaponPoint; vr_weapon_grab_anywhere tests).
-// "vr_mock_hand_to <main|off> ragdoll <part> [<units>]": at the middle of that part of the ragdoll nearest you (its
-// rig's bone number: vr_ragdoll_info; "near": the part nearest the hand; "head", "neck": its head's joint), `units` over it (the grab tests). "vr_mock_hand_to <main|off> by <dx> <dy> <dz>":
-// moved by that much (world units: lifting, swinging what it holds). "vr_mock_hand_to <main|off> nearest <classname>
+// "vr_mock_hand_to <main|off> agweapon <fraction> [<cm>]": in the nearest armed monster's held weapon, from the end
+// behind its grip (0) to its muzzle's (1), at its slice's middle (the grab-anywhere tests: vr_agrunt_test 39);
+// "agweaponpalm": the palm's middle there instead of the hand's point (a fist closing round it). "vr_mock_hand_to
+// <main|off> spot <index> [<height cm>]": at its hotspot `index` (a grip's point, a blade's zone's middle: view::groundHotspotPoint;
+// -1: its handle, its origin), `height` cm over it (vr_weapon_grab_hotspots tests). "vr_mock_hand_to <main|off>
+// button": its fingertip on the wrist gadget's side button (the gear lights: vr_gearlights.cpp), or `units` off its
+// face ("button <units>"). "vr_mock_hand_to <main|off> screen <cm> [<side cm>] [<part>]": its middle (palm) `cm` over
+// the gadget screen's middle along its normal, `side cm` along its right ("screenbutt", or the part "butt": the butt of
+// the gun it holds instead; a part of the drawn hand, its point furthest towards the screen: palmskin, back, knuckles,
+// fingers, tips, thumb): steps down the normal make a tap (vr_bullettime_tap), steps along the right a swing across it.
+// "vr_mock_hand_to <main|off> carried": at the handle of the weapon the other hand carries (taking it back).
+// "vr_mock_hand_to <main|off> held <fraction> [<cm>]": in the weapon the other hand holds or carries, `fraction` of the
+// way from its handle to its tip, `cm` over it "vr_mock_hand_to <main|off> heldspot <index>": at hotspot `index` of the
+// weapon the other hand holds, as drawn (view::weaponHotspot; the flick reload test). (view::heldWeaponPoint;
+// vr_weapon_grab_anywhere tests). "vr_mock_hand_to <main|off> ragdoll <part> [<units>]": at the middle of that part of
+// the ragdoll nearest you (its rig's bone number: vr_ragdoll_info; "near": the part nearest the hand; "head", "neck":
+// its head's joint), `units` over it (the grab tests). "vr_mock_hand_to <main|off> by <dx> <dy> <dz>": moved by that
+// much (world units: lifting, swinging what it holds). "vr_mock_hand_to <main|off> nearest <classname>
 // [<units>]": at the origin of the entity of that classname nearest you (vr_limb: a limb cut off), `units` over it
 // (the server's: a local game); "nearestmodel <substring> [<units>]": the drawn one whose model's name holds it (a
-// remote client's too). "vr_mock_hand_to <main|off> ammopouch [<left>]": at the ammo pouch (vr_reload_mode 3), `left` units to its left (ammomags' halves); "pouchport [<units>]": the hand's own
-// gun's load point on the pouch's rounds' top, units above them (pouch reloading); "pouchmag <slot> [<up> [<left>
+// remote client's too). "vr_mock_hand_to <main|off> ammopouch [<left>]": at the ammo pouch (vr_reload_mode 3), `left`
+// units to its left (ammomags' halves); "pouchport [<units>]": the hand's own gun's load point on the pouch's rounds'
+// top, units above them (pouch reloading); "pouchmag <slot> [<up> [<left>
 // [<out>]]]": on that magazine's top as drawn in the pouch, moved by those units; "holster <0..5>": at that holster's
 // point (body::Holster); "grenadepouch": at the grenade pouch (vr_handgrenade); "vr_mock_hand_to <main|off> lport
-// [<units> [<dx> <dy> <dz>]]": what the hand holds (a shell's middle, a magazine's top: view::heldRoundRef) at the loading
-// port of the gun the other hand holds, `units` below it, moved by dx dy dz in the world; "lportmid": its middle there (a magazine's too: the top-of-the-magazine tests).
-// "vr_mock_hand_to <main|off> mag <along> [<out>]": on the attached magazine of the other hand's gun, `along` its length
-// (1 its feed end, 0 its middle, -1 its far end), `out` units off its side (vr_reload.qc: grips and hits on its box);
-// "magpalm": the palm's middle there instead of the hand's point, "magheld" the middle of what it holds (the solid
-// magazine's tests: vr_reload_mag_collide).
-// "vr_mock_hand_to <main|off> touch <x> <y> [<cm>]": its fingertip `cm` in front of the touchscreen (vr_touch.hpp: the
-// screen an app asks touches of, Doom's) at its pixel (x, y).
-// "vr_mock_hand_to <main|off> wbutton <front|side|back|degrees> [<units>] [<azimuth>]": its fingertip `units` (2) off the
-// other gun's ammo button, in front of its face, beside it or behind it, or `degrees` off its face (0 front, 180 behind)
-// turned `azimuth` degrees round it (vr_weapon_button_cone).
+// [<units> [<dx> <dy> <dz>]]": what the hand holds (a shell's middle, a magazine's top: view::heldRoundRef) at the
+// loading port of the gun the other hand holds, `units` below it, moved by dx dy dz in the world; "lportmid": its
+// middle there (a magazine's too: the top-of-the-magazine tests). "vr_mock_hand_to <main|off> mag <along> [<out>]": on
+// the attached magazine of the other hand's gun, `along` its length (1 its feed end, 0 its middle, -1 its far end),
+// `out` units off its side (vr_reload.qc: grips and hits on its box); "magpalm": the palm's middle there instead of the
+// hand's point, "magheld" the middle of what it holds (the solid magazine's tests: vr_reload_mag_collide). "vr_mock_hand_to
+// <main|off> touch <x> <y> [<cm>]": its fingertip `cm` in front of the touchscreen (vr_touch.hpp: the screen an app
+// asks touches of, Doom's) at its pixel (x, y). "vr_mock_hand_to <main|off> wbutton <front|side|back|degrees> [<units>]
+// [<azimuth>]": its fingertip `units` (2) off the other gun's ammo button, in front of its face, beside it or behind
+// it, or `degrees` off its face (0 front, 180 behind) turned `azimuth` degrees round it (vr_weapon_button_cone).
 
 // The thrown_weapon nearest the player (the server's: its qcvm pushed), or null; `armed`: an armed monster's held
 // weapon (QC vr_ag_weapon) instead; `side` (armed): 0 either, 1 only one in a left hand, 2 only one in a right hand (QC
 // .vr_ag_left: a dual wielder's).
 edict_t* nearestThrownWeapon(bool armed = false, int side = 0)
 {
-    edict_t* player = EDICT_NUM(1);
-    edict_t* best = nullptr;
-    float bestDist = 0.f;
-    progs::forEachEdict(svs.maxclients + 1, [&](edict_t* e) {
-        if(ZA_STRCMP(PR_GetString(e->v.classname), armed ? "vr_ag_weapon" : "thrown_weapon") || !e->v.modelindex)
+    edict_t* player   = EDICT_NUM(1);
+    edict_t* best     = nullptr;
+    float    bestDist = 0.f;
+    progs::forEachEdict(svs.maxclients + 1,
+                        [&](edict_t* e)
+    {
+        if (ZA_STRCMP(PR_GetString(e->v.classname), armed ? "vr_ag_weapon" : "thrown_weapon") || !e->v.modelindex)
         {
             return;
         }
-        if(side != 0 && (progs::fieldFloatOr(e, progs::fields().vr_ag_left, 0.f) != 0.f) != (side == 1))
+        if (side != 0 && (progs::fieldFloatOr(e, progs::fields().vr_ag_left, 0.f) != 0.f) != (side == 1))
         {
             return;
         }
-        const float d = glm::distance(geom::vec(e->v.origin),
-            geom::vec(player->v.origin));
-        if(!best || d < bestDist)
+        const float d = glm::distance(geom::vec(e->v.origin), geom::vec(player->v.origin));
+        if (!best || d < bestDist)
         {
-            best = e;
+            best     = e;
             bestDist = d;
         }
     });
@@ -619,25 +624,25 @@ edict_t* nearestThrownWeapon(bool armed = false, int side = 0)
 // view's (as the view's ground spots look for one), its client entity number; 0 none.
 int nearestClientWeapon()
 {
-    if(cls.state != ca_connected || cl.viewentity <= 0)
+    if (cls.state != ca_connected || cl.viewentity <= 0)
     {
         return 0;
     }
-    const glm::vec3 me = geom::vec(cl_entities[cl.viewentity].origin);
-    int best = 0;
-    float bestDist = 0.f;
-    for(int i = 0; i < cl_numvisedicts; i++)
+    const glm::vec3 me       = geom::vec(cl_entities[cl.viewentity].origin);
+    int             best     = 0;
+    float           bestDist = 0.f;
+    for (int i = 0; i < cl_numvisedicts; i++)
     {
         const entity_t* e = cl_visedicts[i];
-        if(!e || e < cl_entities || e >= cl_entities + cl_max_edicts || !e->model || e->model->type != mod_alias ||
+        if (!e || e < cl_entities || e >= cl_entities + cl_max_edicts || !e->model || e->model->type != mod_alias ||
             view::find(e) || e == &cl_entities[cl.viewentity] || !modelmeta::has(e->model, modelmeta::Trait::ViewWeapon))
         {
             continue;
         }
         const float d = glm::distance(geom::vec(e->origin), me);
-        if(!best || d < bestDist)
+        if (!best || d < bestDist)
         {
-            best = static_cast<int>(e - cl_entities);
+            best     = static_cast<int>(e - cl_entities);
             bestDist = d;
         }
     }
@@ -646,14 +651,14 @@ int nearestClientWeapon()
 
 bool weaponSpot(int index, float height, glm::vec3& out)
 {
-    int num = 0;
+    int         num  = 0;
     const char* name = "";
-    glm::vec3 handle{0.f}; // (its origin: index -1)
-    if(!sv.active || svs.maxclients < 1)
+    glm::vec3   handle{0.f}; // (its origin: index -1)
+    if (!sv.active || svs.maxclients < 1)
     {
-        num = nearestClientWeapon();
+        num  = nearestClientWeapon();
         name = "a weapon (this client's entity)";
-        if(num)
+        if (num)
         {
             handle = geom::vec(cl_entities[num].origin);
         }
@@ -663,19 +668,19 @@ bool weaponSpot(int index, float height, glm::vec3& out)
         qcvm_t* oldVm = nullptr;
         PR_PushQCVM(&sv.qcvm, &oldVm);
         edict_t* best = nearestThrownWeapon();
-        num = best ? NUM_FOR_EDICT(best) : 0;
-        name = best ? PR_GetString(best->v.netname) : "";
-        if(best)
+        num           = best ? NUM_FOR_EDICT(best) : 0;
+        name          = best ? PR_GetString(best->v.netname) : "";
+        if (best)
         {
             handle = geom::vec(best->v.origin);
         }
         PR_PopQCVM(oldVm);
     }
-    if(!num || (index >= 0 && !view::groundHotspotPoint(num, index, out)))
+    if (!num || (index >= 0 && !view::groundHotspotPoint(num, index, out)))
     {
         return false;
     }
-    if(index < 0)
+    if (index < 0)
     {
         out = handle;
     }
@@ -688,51 +693,52 @@ bool weaponSpot(int index, float height, glm::vec3& out)
 // end ahead (1, its muzzle), at the middle of its slice there (in it, not on its top); `side` as nearestThrownWeapon's.
 bool weaponPoint(float fraction, float height, glm::vec3& out, bool armed = false, int side = 0)
 {
-    if(!sv.active || svs.maxclients < 1)
+    if (!sv.active || svs.maxclients < 1)
     {
         return false;
     }
     qcvm_t* oldVm = nullptr;
     PR_PushQCVM(&sv.qcvm, &oldVm);
-    edict_t* best = nearestThrownWeapon(armed, side);
+    edict_t*              best = nearestThrownWeapon(armed, side);
     za::Vector<glm::vec3> verts;
-    const bool found = best && held::drawnVertices(best, verts) && !verts.empty();
-    glm::vec3 ahead{1.f, 0.f, 0.f};
-    const char* name = found ? PR_GetString(best->v.netname) : "";
-    if(found)
+    const bool            found = best && held::drawnVertices(best, verts) && !verts.empty();
+    glm::vec3             ahead{1.f, 0.f, 0.f};
+    const char*           name = found ? PR_GetString(best->v.netname) : "";
+    if (found)
     {
         // (In its axes from its origin: to the world. An armed monster's: where it is drawn (disarmhull::weapon, the place
         // its disarm and grab volume is read at: the hand goes where you see the weapon), else the server's place.)
-        glm::mat3 axes = held::axesFromAngles(best->v.angles, false);
-        glm::vec3 origin{best->v.origin[0], best->v.origin[1], best->v.origin[2]};
+        glm::mat3          axes = held::axesFromAngles(best->v.angles, false);
+        glm::vec3          origin{best->v.origin[0], best->v.origin[1], best->v.origin[2]};
         disarmhull::Placed placed;
-        if(armed && disarmhull::weapon(best, placed))
+        if (armed && disarmhull::weapon(best, placed))
         {
-            axes = placed.axes;
+            axes   = placed.axes;
             origin = placed.origin;
         }
         ahead = axes[0];
-        for(glm::vec3& v : verts)
+        for (glm::vec3& v : verts)
         {
             v = origin + axes * v;
         }
     }
     PR_PopQCVM(oldVm);
-    if(!found)
+    if (!found)
     {
         return false;
     }
     glm::vec3 centre{0.f};
-    for(const glm::vec3& v : verts)
+    for (const glm::vec3& v : verts)
     {
         centre += v;
     }
     centre /= static_cast<float>(verts.size());
-    const auto farthest = [&](const glm::vec3& from) {
+    const auto farthest = [&](const glm::vec3& from)
+    {
         glm::vec3 pick = from;
-        for(const glm::vec3& v : verts)
+        for (const glm::vec3& v : verts)
         {
-            if(glm::distance(v, from) > glm::distance(pick, from))
+            if (glm::distance(v, from) > glm::distance(pick, from))
             {
                 pick = v;
             }
@@ -741,21 +747,21 @@ bool weaponPoint(float fraction, float height, glm::vec3& out, bool armed = fals
     };
     glm::vec3 a = farthest(centre);
     glm::vec3 b = farthest(a);
-    if(armed && glm::dot(b - a, ahead) < 0.f)
+    if (armed && glm::dot(b - a, ahead) < 0.f)
     {
         const glm::vec3 t = a; // (0 behind, 1 ahead)
-        a = b;
-        b = t;
+        a                 = b;
+        b                 = t;
     }
     const glm::vec3 axis = glm::normalize(b - a + glm::vec3{0.f, 0.f, 1e-6f});
-    const glm::vec3 at = glm::mix(a, b, fraction);
+    const glm::vec3 at   = glm::mix(a, b, fraction);
     // Its slice there (the drawn points within a unit and a half along its length): their middle, and its top.
     glm::vec3 mid{0.f};
-    float top = -1e9f;
-    int n = 0;
-    for(const glm::vec3& v : verts)
+    float     top = -1e9f;
+    int       n   = 0;
+    for (const glm::vec3& v : verts)
     {
-        if(za::fabs(glm::dot(v - at, axis)) <= 1.5f)
+        if (za::fabs(glm::dot(v - at, axis)) <= 1.5f)
         {
             mid += v;
             top = za::fmax(top, v.z);
@@ -765,7 +771,12 @@ bool weaponPoint(float fraction, float height, glm::vec3& out, bool armed = fals
     out = n ? glm::vec3{mid.x / n, mid.y / n, armed ? mid.z / n : top} : at;
     out.z += height * 0.01f * units::metresToUnits();
     Con_Printf("vr_mock_hand_to: %s, %.2f of the way along (%.1f units long): %.1f %.1f %.1f\n",
-        name, fraction, glm::distance(a, b), out.x, out.y, out.z);
+               name,
+               fraction,
+               glm::distance(a, b),
+               out.x,
+               out.y,
+               out.z);
     return true;
 }
 
@@ -773,7 +784,7 @@ bool weaponPoint(float fraction, float height, glm::vec3& out, bool armed = fals
 void moveHandTo(int hand, const glm::vec3& target, bool quiet = false)
 {
     const hands::State& st = hands::current();
-    if(!st.valid)
+    if (!st.valid)
     {
         Con_Printf("vr_mock_hand_to: the hands aren't known yet\n");
         return;
@@ -782,63 +793,66 @@ void moveHandTo(int hand, const glm::vec3& target, bool quiet = false)
     glm::vec3 fwd, right, up;
     hands::angleVectors(glm::vec3{0.f, hands::playSpaceYaw(), 0.f}, fwd, right, up);
     const glm::vec3 d = (target - st.pos[hand]) / units::metresToUnits();
-    if(!mockHandSet[hand])
+    if (!mockHandSet[hand])
     {
         mockHandPos[hand] = standingPose().hands[hand].position;
         mockHandSet[hand] = true;
     }
     glm::vec3 to = mockHandPos[hand] + glm::vec3{glm::dot(d, right), glm::dot(d, up), -glm::dot(d, fwd)};
-    if(vr_mock_hand_to_absolute.value != 0.f && hand < 2)
+    if (vr_mock_hand_to_absolute.value != 0.f && hand < 2)
     {
         // (From the play space's place, not the hand's last: a hand put each frame on a moving thing follows it; the
         // hand's last place lags the commands by a frame or two, and the correction from it overshot and spiralled.)
-        const glm::vec3 room = hands::rotateYaw(target - st.spaceOrigin, -st.turnYaw) / units::metresToUnits();
+        const glm::vec3 room   = hands::rotateYaw(target - st.spaceOrigin, -st.turnYaw) / units::metresToUnits();
         const glm::vec3 lifted = hand == HAND_MAIN ? glm::vec3{0.f, vr_mock_hand_lift.value, vr_mock_hand_pull.value}
-                                                     : glm::vec3{0.f, 0.f, vr_mock_hand_pull_off.value};
+                                                   : glm::vec3{0.f, 0.f, vr_mock_hand_pull_off.value};
         to = glm::vec3{-room.y, room.z, -room.x} - hands::calibrationOffset(hand) - lifted; // (tracking from Quake's axes)
     }
-    if(vr_mock_hand_glide.value > 0.f && hand < HAND_COUNT)
+    if (vr_mock_hand_glide.value > 0.f && hand < HAND_COUNT)
     {
         handGlide[hand] = {mockHandPos[hand], to, realtime, static_cast<double>(vr_mock_hand_glide.value)};
     }
     else
     {
-        if(hand < HAND_COUNT)
+        if (hand < HAND_COUNT)
         {
             handGlide[hand].start = -1.0;
         }
         mockHandPos[hand] = to;
     }
-    if(!quiet)
+    if (!quiet)
     {
-        Con_Printf("vr_mock_hand_to: %s hand at %.3f %.3f %.3f (tracking)\n", hand == HAND_MAIN ? "main" : "off",
-            mockHandPos[hand].x, mockHandPos[hand].y, mockHandPos[hand].z);
+        Con_Printf("vr_mock_hand_to: %s hand at %.3f %.3f %.3f (tracking)\n",
+                   hand == HAND_MAIN ? "main" : "off",
+                   mockHandPos[hand].x,
+                   mockHandPos[hand].y,
+                   mockHandPos[hand].z);
     }
 }
 
-// vr_mock_hand_follow <main|off> <part|cycle|off> [<units over it>]: every frame the hand put at the middle of that part
-// of the ragdoll nearest the player (its rig's bone number, as vr_mock_hand_to's "ragdoll"); "cycle": its parts in turn,
-// followCycleFrames each (the off hand half its parts on from the main's); "off": no more. A test's hands kept in the
-// bodies however the blows throw them (ragperf_scene.py's RP_INSIDE; set vr_mock_hand_to_absolute 1).
+// vr_mock_hand_follow <main|off> <part|cycle|off> [<units over it>]: every frame the hand put at the middle of that
+// part of the ragdoll nearest the player (its rig's bone number, as vr_mock_hand_to's "ragdoll"); "cycle": its parts in
+// turn, followCycleFrames each (the off hand half its parts on from the main's); "off": no more. A test's hands kept in
+// the bodies however the blows throw them (ragperf_scene.py's RP_INSIDE; set vr_mock_hand_to_absolute 1).
 constexpr int followNone = -100, followCycle = -101;
 constexpr int followCycleFrames = 8;
 struct HandFollow
 {
-    int part{followNone};
+    int   part{followNone};
     float over{0.f}; // units
 };
 HandFollow handFollow[HAND_COUNT];
 
 void followFrame()
 {
-    if(!sv.active || svs.maxclients < 1)
+    if (!sv.active || svs.maxclients < 1)
     {
         return;
     }
-    for(int h = 0; h < HAND_COUNT; h++)
+    for (int h = 0; h < HAND_COUNT; h++)
     {
         const HandFollow& f = handFollow[h];
-        if(f.part == followNone)
+        if (f.part == followNone)
         {
             continue;
         }
@@ -847,12 +861,12 @@ void followFrame()
                              ? (host_framecount / followCycleFrames + (h == HAND_MAIN ? 0 : cycleParts / 2)) % cycleParts
                              : f.part;
         glm::vec3 target{0.f};
-        int num = 0;
+        int       num = 0;
         {
             progs::ServerVm serverVm;
             num = box3d::ragdollPartCentre(geom::vec(progs::playerEdict()->v.origin), part, target);
         }
-        if(num)
+        if (num)
         {
             target.z += f.over;
             moveHandTo(h, target, true);
@@ -862,14 +876,19 @@ void followFrame()
 
 void mockHandFollow_f()
 {
-    const int hand = Cmd_Argc() >= 3 ? (!q_strcasecmp(Cmd_Argv(1), "main") ? HAND_MAIN : !q_strcasecmp(Cmd_Argv(1), "off") ? HAND_OFF : -1) : -1;
-    if(hand < 0)
+    const int hand = Cmd_Argc() >= 3 ? (!q_strcasecmp(Cmd_Argv(1), "main")  ? HAND_MAIN
+                                        : !q_strcasecmp(Cmd_Argv(1), "off") ? HAND_OFF
+                                                                            : -1)
+                                     : -1;
+    if (hand < 0)
     {
         Con_Printf("usage: vr_mock_hand_follow <main|off> <part|cycle|off> [<units over it>]\n");
         return;
     }
-    const char* which = Cmd_Argv(2);
-    handFollow[hand].part = !q_strcasecmp(which, "off") ? followNone : !q_strcasecmp(which, "cycle") ? followCycle : Q_atoi(which);
+    const char* which     = Cmd_Argv(2);
+    handFollow[hand].part = !q_strcasecmp(which, "off")     ? followNone
+                            : !q_strcasecmp(which, "cycle") ? followCycle
+                                                            : Q_atoi(which);
     handFollow[hand].over = Cmd_Argc() >= 4 ? Q_atof(Cmd_Argv(3)) : 0.f;
     Con_Printf("vr_mock_hand_follow: %s hand %s\n", hand == HAND_MAIN ? "main" : "off", which);
 }
@@ -879,39 +898,44 @@ void mockHandFollow_f()
 // end, in the well; 0 its middle; -1 its far end), `out` units off its side (0 on it; negative: into it).
 void handToMag(int hand, bool magPalm, bool magHeld)
 {
-    const hands::State& st = hands::current();
-    const int gun = 1 - hand;
-    if(!st.magBoxValid[gun])
+    const hands::State& st  = hands::current();
+    const int           gun = 1 - hand;
+    if (!st.magBoxValid[gun])
     {
         Con_Printf("vr_mock_hand_to: the other hand's gun has no magazine in\n");
         return;
     }
-    const glm::vec3* box = st.magBox[gun];
-    const float side = glm::length(box[2]);
-    const float out = Cmd_Argc() >= 5 ? static_cast<float>(Q_atof(Cmd_Argv(4))) : 0.f;
-    const glm::vec3 across = side > 1e-4f ? box[2] / side : glm::vec3{0.f, 0.f, 1.f};
+    const glm::vec3* box    = st.magBox[gun];
+    const float      side   = glm::length(box[2]);
+    const float      out    = Cmd_Argc() >= 5 ? static_cast<float>(Q_atof(Cmd_Argv(4))) : 0.f;
+    const glm::vec3  across = side > 1e-4f ? box[2] / side : glm::vec3{0.f, 0.f, 1.f};
     Con_Printf("vr_mock_hand_to: the magazine's box %.2f by %.2f by %.2f units (length, across, through)\n",
-        2.f * glm::length(box[1]), 2.f * side, 2.f * glm::length(box[3]));
+               2.f * glm::length(box[1]),
+               2.f * side,
+               2.f * glm::length(box[3]));
     // ("magpalm": the palm's middle there, not the hand's point: hands::palmPoint; "magheld": the drawn middle of what
     // it holds. The solid magazine's tests.)
-    const int heldNum = magHeld ? held::heldEntity(hand) : 0;
-    const glm::vec3 palm = magPalm   ? hands::palmPoint(st, hand) - st.pos[hand]
-                           : heldNum ? held::drawnCentre(heldNum) - st.pos[hand]
-                                     : glm::vec3{0.f};
+    const int       heldNum = magHeld ? held::heldEntity(hand) : 0;
+    const glm::vec3 palm    = magPalm   ? hands::palmPoint(st, hand) - st.pos[hand]
+                              : heldNum ? held::drawnCentre(heldNum) - st.pos[hand]
+                                        : glm::vec3{0.f};
     moveHandTo(hand, box[0] + box[1] * static_cast<float>(Q_atof(Cmd_Argv(3))) + across * (side + out) - palm);
 }
 
 // The fingertip off the other gun's ammo button: in front of it, beside it or behind it (vr_weapon_button_cone).
 void handToWallButton(int hand)
 {
-    const char* how = Cmd_Argv(3);
-    const float angle = !q_strcasecmp(how, "front") ? 0.f
+    const char* how   = Cmd_Argv(3);
+    const float angle = !q_strcasecmp(how, "front")  ? 0.f
                         : !q_strcasecmp(how, "side") ? 90.f
                         : !q_strcasecmp(how, "back") ? 180.f
-                                                      : static_cast<float>(Q_atof(how));
-    glm::vec3 target;
-    if(!view::weaponButtonHandTarget(hand, angle, Cmd_Argc() >= 6 ? static_cast<float>(Q_atof(Cmd_Argv(5))) : 0.f,
-           Cmd_Argc() >= 5 ? static_cast<float>(Q_atof(Cmd_Argv(4))) : 2.f, target))
+                                                     : static_cast<float>(Q_atof(how));
+    glm::vec3   target;
+    if (!view::weaponButtonHandTarget(hand,
+                                      angle,
+                                      Cmd_Argc() >= 6 ? static_cast<float>(Q_atof(Cmd_Argv(5))) : 0.f,
+                                      Cmd_Argc() >= 5 ? static_cast<float>(Q_atof(Cmd_Argv(4))) : 2.f,
+                                      target))
     {
         Con_Printf("vr_mock_hand_to: the other hand's gun shows no button\n");
         return;
@@ -927,13 +951,13 @@ void handToWallButton(int hand)
 void handToBladehandle(int hand)
 {
     const bool isHandle = !q_strcasecmp(Cmd_Argv(2), "bladehandle");
-    glm::vec3 offset{0.f}, target;
-    for(int i = 0; i < 3 && Cmd_Argc() > 4 + i; i++)
+    glm::vec3  offset{0.f}, target;
+    for (int i = 0; i < 3 && Cmd_Argc() > 4 + i; i++)
     {
         offset[i] = static_cast<float>(Q_atof(Cmd_Argv(4 + i)));
     }
-    if(isHandle ? !bladeedit::handlePoint(Q_atoi(Cmd_Argv(3)), offset, target)
-                : !bladeedit::buttonPoint(Q_atoi(Cmd_Argv(3)), target))
+    if (isHandle ? !bladeedit::handlePoint(Q_atoi(Cmd_Argv(3)), offset, target)
+                 : !bladeedit::buttonPoint(Q_atoi(Cmd_Argv(3)), target))
     {
         Con_Printf("vr_mock_hand_to: no Edit Blade Shape %s %s\n", isHandle ? "handle" : "button", Cmd_Argv(3));
         return;
@@ -949,12 +973,13 @@ void handToBladehandle(int hand)
 void handToPosePart(int hand)
 {
     const bool isPart = !q_strcasecmp(Cmd_Argv(2), "posepart");
-    glm::vec3 offset{0.f}, target;
-    for(int i = 0; i < 3 && Cmd_Argc() > 4 + i; i++)
+    glm::vec3  offset{0.f}, target;
+    for (int i = 0; i < 3 && Cmd_Argc() > 4 + i; i++)
     {
         offset[i] = static_cast<float>(Q_atof(Cmd_Argv(4 + i)));
     }
-    if(isPart ? !posestudio::partPoint(hand, Q_atoi(Cmd_Argv(3)), offset, target) : !posestudio::buttonPoint(Q_atoi(Cmd_Argv(3)), target))
+    if (isPart ? !posestudio::partPoint(hand, Q_atoi(Cmd_Argv(3)), offset, target)
+               : !posestudio::buttonPoint(Q_atoi(Cmd_Argv(3)), target))
     {
         Con_Printf("vr_mock_hand_to: no Pose Studio %s %s\n", isPart ? "part" : "button", Cmd_Argv(3));
         return;
@@ -970,28 +995,29 @@ void handToPosePart(int hand)
 void handToZone(int hand)
 {
     const hands::State& st = hands::current();
-    const glm::vec3 off{Cmd_Argc() > 4 ? Q_atof(Cmd_Argv(4)) : 0.f, Cmd_Argc() > 5 ? Q_atof(Cmd_Argv(5)) : 0.f,
-        Cmd_Argc() > 6 ? Q_atof(Cmd_Argv(6)) : 0.f};
-    glm::vec3 target;
-    const int zone = Q_atoi(Cmd_Argv(3));
-    const bool box = !q_strcasecmp(Cmd_Argv(2), "zonebox");
-    const bool atHandle = !q_strcasecmp(Cmd_Argv(2), "zonehandle");
-    glm::vec3 mid;
-    if(atHandle ? !(zones::gripPoint(st, zone, target) && zones::boxMiddle(st, zone, mid))
-        : box ? !zones::boxMiddle(st, zone, target, off)
-              : !zones::drawnPoint(st, zone, off, target))
+    const glm::vec3     off{Cmd_Argc() > 4 ? Q_atof(Cmd_Argv(4)) : 0.f,
+                            Cmd_Argc() > 5 ? Q_atof(Cmd_Argv(5)) : 0.f,
+                            Cmd_Argc() > 6 ? Q_atof(Cmd_Argv(6)) : 0.f};
+    glm::vec3           target;
+    const int           zone     = Q_atoi(Cmd_Argv(3));
+    const bool          box      = !q_strcasecmp(Cmd_Argv(2), "zonebox");
+    const bool          atHandle = !q_strcasecmp(Cmd_Argv(2), "zonehandle");
+    glm::vec3           mid;
+    if (atHandle ? !(zones::gripPoint(st, zone, target) && zones::boxMiddle(st, zone, mid))
+        : box    ? !zones::boxMiddle(st, zone, target, off)
+                 : !zones::drawnPoint(st, zone, off, target))
     {
         Con_Printf("vr_mock_hand_to: no zone %s%s\n", Cmd_Argv(3), atHandle ? " (or no gun holstered there)" : "");
         return;
     }
-    if(atHandle && glm::distance(target, mid) > 1e-4f)
+    if (atHandle && glm::distance(target, mid) > 1e-4f)
     {
         target += glm::normalize(target - mid) * off.x;
     }
     glm::vec3 handle, tip;
-    if(!q_strcasecmp(Cmd_Argv(2), "zonegrip"))
+    if (!q_strcasecmp(Cmd_Argv(2), "zonegrip"))
     {
-        if(!view::heldWeaponLine(hand, handle, tip))
+        if (!view::heldWeaponLine(hand, handle, tip))
         {
             Con_Printf("vr_mock_hand_to: no gun in that hand\n");
             return;
@@ -999,9 +1025,9 @@ void handToZone(int hand)
         target += st.pos[hand] - handle;
     }
     glm::vec3 palm;
-    if(!q_strcasecmp(Cmd_Argv(2), "zonepalm")) // (the palm of the hand holding a gun: the zones' hand point)
+    if (!q_strcasecmp(Cmd_Argv(2), "zonepalm")) // (the palm of the hand holding a gun: the zones' hand point)
     {
-        if(!view::heldHandPoint(hand, palm))
+        if (!view::heldHandPoint(hand, palm))
         {
             Con_Printf("vr_mock_hand_to: no gun in that hand\n");
             return;
@@ -1017,10 +1043,10 @@ void handToZone(int hand)
 void handToHolster(int hand)
 {
     const hands::State& st = hands::current();
-    glm::vec3 target;
-    if(Cmd_Argc() == 3)
+    glm::vec3           target;
+    if (Cmd_Argc() == 3)
     {
-        if(!body::pouchEnabled())
+        if (!body::pouchEnabled())
         {
             Con_Printf("vr_mock_hand_to: no grenade pouch (vr_handgrenade)\n");
             return;
@@ -1030,7 +1056,7 @@ void handToHolster(int hand)
     else
     {
         const int h = Q_atoi(Cmd_Argv(3));
-        if(h < 0 || h >= body::HolsterCount)
+        if (h < 0 || h >= body::HolsterCount)
         {
             Con_Printf("vr_mock_hand_to: holster 0..%d\n", body::HolsterCount - 1);
             return;
@@ -1040,7 +1066,7 @@ void handToHolster(int hand)
     // With the zones (vr_holster_zones 1): their box's middle (his zones, 2026-10-17, are moved off the reach points;
     // a hand there is no longer in some of them).
     glm::vec3 mid;
-    if(zones::enabled() && zones::boxMiddle(st, Cmd_Argc() == 3 ? zones::ZoneGrenadePouch : Q_atoi(Cmd_Argv(3)), mid))
+    if (zones::enabled() && zones::boxMiddle(st, Cmd_Argc() == 3 ? zones::ZoneGrenadePouch : Q_atoi(Cmd_Argv(3)), mid))
     {
         target = mid;
     }
@@ -1054,19 +1080,24 @@ void handToHolster(int hand)
 void handToPouchPort(int hand)
 {
     const hands::State& st = hands::current();
-    glm::vec3 box[4];
-    if(!st.loadPortValid[hand] || !view::ammoPouchRounds(box))
+    glm::vec3           box[4];
+    if (!st.loadPortValid[hand] || !view::ammoPouchRounds(box))
     {
         Con_Printf("vr_mock_hand_to: no gun with a load point in that hand, or no ammo pouch\n");
         return;
     }
-    const float up = glm::length(box[3]);
+    const float     up  = glm::length(box[3]);
     const glm::vec3 top = box[0] + box[3] +
                           (up > 1e-4f ? box[3] / up : glm::vec3{0.f, 0.f, 1.f}) *
                               (Cmd_Argc() == 4 ? static_cast<float>(Q_atof(Cmd_Argv(3))) : 0.f);
     Con_Printf("vr_mock_hand_to: the pouch's rounds' top %.1f %.1f %.1f (up %.2f %.2f %.2f), the load point %.1f off the hand\n",
-        top.x, top.y, top.z, box[3].x / za::max(up, 1e-4f), box[3].y / za::max(up, 1e-4f), box[3].z / za::max(up, 1e-4f),
-        glm::distance(st.loadPort[hand], st.pos[hand]));
+               top.x,
+               top.y,
+               top.z,
+               box[3].x / za::max(up, 1e-4f),
+               box[3].y / za::max(up, 1e-4f),
+               box[3].z / za::max(up, 1e-4f),
+               glm::distance(st.loadPort[hand], st.pos[hand]));
     moveHandTo(hand, top - (st.loadPort[hand] - st.pos[hand]));
 }
 
@@ -1076,20 +1107,26 @@ void handToPouchPort(int hand)
 void handToPouchMag(int hand)
 {
     const hands::State& st = hands::current();
-    glm::vec3 top[pouchitems::magsMost], up, box[4];
-    const int n = view::ammoPouchMags(top, up);
-    const int j = Q_atoi(Cmd_Argv(3));
-    if(!st.loadPortValid[hand] || !view::ammoPouchRounds(box) || j < 0 || j >= n)
+    glm::vec3           top[pouchitems::magsMost], up, box[4];
+    const int           n = view::ammoPouchMags(top, up);
+    const int           j = Q_atoi(Cmd_Argv(3));
+    if (!st.loadPortValid[hand] || !view::ammoPouchRounds(box) || j < 0 || j >= n)
     {
         Con_Printf("vr_mock_hand_to: no gun with a load point in that hand, or no such magazine drawn (%d)\n", n);
         return;
     }
-    const auto arg = [](int i) { return Cmd_Argc() > i ? static_cast<float>(Q_atof(Cmd_Argv(i))) : 0.f; };
+    const auto      arg  = [](int i) { return Cmd_Argc() > i ? static_cast<float>(Q_atof(Cmd_Argv(i))) : 0.f; };
     const glm::vec3 left = glm::length(box[2]) > 1e-6f ? glm::normalize(box[2]) : glm::vec3{0.f, 1.f, 0.f};
-    const glm::vec3 out = glm::length(box[1]) > 1e-6f ? glm::normalize(box[1]) : glm::vec3{1.f, 0.f, 0.f};
-    const glm::vec3 at = top[j] + up * arg(4) + left * arg(5) + out * arg(6);
-    Con_Printf("vr_mock_hand_to: magazine %d's top %.2f %.2f %.2f, the load point at %.2f %.2f %.2f\n", j, top[j].x,
-        top[j].y, top[j].z, at.x, at.y, at.z);
+    const glm::vec3 out  = glm::length(box[1]) > 1e-6f ? glm::normalize(box[1]) : glm::vec3{1.f, 0.f, 0.f};
+    const glm::vec3 at   = top[j] + up * arg(4) + left * arg(5) + out * arg(6);
+    Con_Printf("vr_mock_hand_to: magazine %d's top %.2f %.2f %.2f, the load point at %.2f %.2f %.2f\n",
+               j,
+               top[j].x,
+               top[j].y,
+               top[j].z,
+               at.x,
+               at.y,
+               at.z);
     moveHandTo(hand, at - (st.loadPort[hand] - st.pos[hand]));
 }
 
@@ -1099,22 +1136,22 @@ void handToPouchMag(int hand)
 void handToAmmoOrLoadPort(int hand, bool ammoPouch, bool loadPortMid)
 {
     const hands::State& st = hands::current();
-    glm::vec3 target{0.f};
-    if(ammoPouch)
+    glm::vec3           target{0.f};
+    if (ammoPouch)
     {
-        if(!body::ammoPouchEnabled())
+        if (!body::ammoPouchEnabled())
         {
             Con_Printf("vr_mock_hand_to: no ammo pouch (vr_reload_mode 3, Weapon Mode Immersive)\n");
             return;
         }
         target = body::ammoPouchPosition(st);
         glm::vec3 mid; // (the zones': their box's middle, as the holsters')
-        if(zones::enabled() && zones::boxMiddle(st, zones::ZoneAmmoPouch, mid))
+        if (zones::enabled() && zones::boxMiddle(st, zones::ZoneAmmoPouch, mid))
         {
             target = mid;
         }
         // (ammomags: "ammopouch <left>": moved that many units to the pouch's left, negative its right: its halves.)
-        if(glm::vec3 box[4]; Cmd_Argc() > 3 && view::ammoPouchRounds(box) && glm::length(box[2]) > 1e-6f)
+        if (glm::vec3 box[4]; Cmd_Argc() > 3 && view::ammoPouchRounds(box) && glm::length(box[2]) > 1e-6f)
         {
             target += glm::normalize(box[2]) * static_cast<float>(Q_atof(Cmd_Argv(3)));
         }
@@ -1122,30 +1159,39 @@ void handToAmmoOrLoadPort(int hand, bool ammoPouch, bool loadPortMid)
     }
     else
     {
-        if(!st.loadPortValid[1 - hand])
+        if (!st.loadPortValid[1 - hand])
         {
             Con_Printf("vr_mock_hand_to: the other hand holds no gun with a loading port\n");
             return;
         }
         target = st.loadPort[1 - hand];
         Con_Printf("vr_mock_hand_to: the other hand's gun's loading port: %.1f %.1f %.1f\n", target.x, target.y, target.z);
-        if(glm::vec3 ref; !loadPortMid && view::heldRoundRef(hand, ref))
+        if (glm::vec3 ref; !loadPortMid && view::heldRoundRef(hand, ref))
         {
             target -= ref - st.pos[hand]; // (a magazine's top, a shell's middle)
-            if(const int num = held::heldEntity(hand); num > 0)
+            if (const int num = held::heldEntity(hand); num > 0)
             {
                 const entity_t& e = cl_entities[num];
                 Con_Printf("vr_mock_hand_to: held %d at %.1f %.1f %.1f angles %.1f %.1f %.1f, its reference %.1f %.1f %.1f\n",
-                    num, e.origin[0], e.origin[1], e.origin[2], e.angles[0], e.angles[1], e.angles[2], ref.x, ref.y, ref.z);
+                           num,
+                           e.origin[0],
+                           e.origin[1],
+                           e.origin[2],
+                           e.angles[0],
+                           e.angles[1],
+                           e.angles[2],
+                           ref.x,
+                           ref.y,
+                           ref.z);
             }
         }
-        else if(const int num = held::heldEntity(hand); loadPortMid && num > 0 && num < cl_max_edicts)
+        else if (const int num = held::heldEntity(hand); loadPortMid && num > 0 && num < cl_max_edicts)
         {
             const entity_t& e = cl_entities[num]; // (lportmid: its middle, not its reference point)
             target -= geom::vec(e.origin) - st.pos[hand];
         }
         target.z -= Cmd_Argc() >= 4 ? Q_atof(Cmd_Argv(3)) : 0.f;
-        if(Cmd_Argc() == 7) // (a correction in the world, units: mp_disarm's eye on the server's round and port)
+        if (Cmd_Argc() == 7) // (a correction in the world, units: mp_disarm's eye on the server's round and port)
         {
             target += glm::vec3{Q_atof(Cmd_Argv(4)), Q_atof(Cmd_Argv(5)), Q_atof(Cmd_Argv(6))};
         }
@@ -1159,46 +1205,46 @@ void handToNearest(int hand)
 {
     qcvm_t* oldVm = nullptr;
     PR_PushQCVM(&sv.qcvm, &oldVm);
-    const edict_t* player = EDICT_NUM(1);
+    const edict_t*  player = EDICT_NUM(1);
     const glm::vec3 from{player->v.origin[0], player->v.origin[1], player->v.origin[2]};
-    glm::vec3 target{0.f};
-    float best = 1e30f;
-    int found = 0;
-    for(int i = svs.maxclients + 1; i < qcvm->num_edicts; i++)
+    glm::vec3       target{0.f};
+    float           best  = 1e30f;
+    int             found = 0;
+    for (int i = svs.maxclients + 1; i < qcvm->num_edicts; i++)
     {
         const edict_t* e = EDICT_NUM(i);
-        if(e->free || ZA_STRCMP(PR_GetString(e->v.classname), Cmd_Argv(3)) != 0)
+        if (e->free || ZA_STRCMP(PR_GetString(e->v.classname), Cmd_Argv(3)) != 0)
         {
             continue;
         }
         // (Not one already taken: a pickup put in the pack stays, undrawn and not solid, until it is removed or comes
         // back: room 8's second box of shells found the first, collected, by the hand at the holster.)
-        if(!*PR_GetString(e->v.model) && static_cast<int>(e->v.solid) == SOLID_NOT)
+        if (!*PR_GetString(e->v.model) && static_cast<int>(e->v.solid) == SOLID_NOT)
         {
             continue;
         }
         const glm::vec3 at{e->v.origin[0], e->v.origin[1], e->v.origin[2]};
-        if(glm::distance(at, from) < best)
+        if (glm::distance(at, from) < best)
         {
-            best = glm::distance(at, from);
+            best   = glm::distance(at, from);
             target = at;
-            found = i;
+            found  = i;
         }
     }
     PR_PopQCVM(oldVm);
-    if(!found)
+    if (!found)
     {
         Con_Printf("vr_mock_hand_to: no %s\n", Cmd_Argv(3));
         return;
     }
     // ("head": the middle of its head zone, the neck snap's: foegrab::headZoneCentre; then `units` over it.)
     const bool head = Cmd_Argc() >= 5 && !q_strcasecmp(Cmd_Argv(4), "head");
-    if(head)
+    if (head)
     {
         PR_PushQCVM(&sv.qcvm, &oldVm);
         const bool zone = foegrab::headZoneCentre(EDICT_NUM(found), target);
         PR_PopQCVM(oldVm);
-        if(!zone)
+        if (!zone)
         {
             Con_Printf("vr_mock_hand_to: %s %d has no head zone\n", Cmd_Argv(3), found);
             return;
@@ -1208,9 +1254,15 @@ void handToNearest(int hand)
     // ("nearest <class> <units> palm": the palm's middle there, not the hand's point (hands::palmPoint): a fist closing
     // on a small thing lying about, whatever way it came to rest; reload_test's lying shell.)
     const bool palm = !head && Cmd_Argc() >= 6 && !q_strcasecmp(Cmd_Argv(5), "palm");
-    Con_Printf("vr_mock_hand_to: %s %d%s: %.1f %.1f %.1f%s\n", Cmd_Argv(3), found, head ? "'s head" : "", target.x,
-        target.y, target.z, palm ? " (the palm)" : "");
-    if(palm)
+    Con_Printf("vr_mock_hand_to: %s %d%s: %.1f %.1f %.1f%s\n",
+               Cmd_Argv(3),
+               found,
+               head ? "'s head" : "",
+               target.x,
+               target.y,
+               target.z,
+               palm ? " (the palm)" : "");
+    if (palm)
     {
         const hands::State& st = hands::current();
         target -= hands::palmPoint(st, hand) - st.pos[hand];
@@ -1223,38 +1275,42 @@ void handToNearest(int hand)
 // server there: MP B10b, a round another player dropped).
 void handToNearestModel(int hand)
 {
-    if(cls.state != ca_connected || cl.viewentity <= 0)
+    if (cls.state != ca_connected || cl.viewentity <= 0)
     {
         Con_Printf("vr_mock_hand_to: not connected\n");
         return;
     }
-    const glm::vec3 me = geom::vec(cl_entities[cl.viewentity].origin);
-    const entity_t* best = nullptr;
-    float bestDist = 0.f;
-    for(int i = 0; i < cl_numvisedicts; i++)
+    const glm::vec3 me       = geom::vec(cl_entities[cl.viewentity].origin);
+    const entity_t* best     = nullptr;
+    float           bestDist = 0.f;
+    for (int i = 0; i < cl_numvisedicts; i++)
     {
         const entity_t* e = cl_visedicts[i];
-        if(!e || e < cl_entities || e >= cl_entities + cl_max_edicts || !e->model || view::find(e) ||
+        if (!e || e < cl_entities || e >= cl_entities + cl_max_edicts || !e->model || view::find(e) ||
             e == &cl_entities[cl.viewentity] || !ZA_STRSTR(e->model->name, Cmd_Argv(3)))
         {
             continue;
         }
         const float d = glm::distance(geom::vec(e->origin), me);
-        if(!best || d < bestDist)
+        if (!best || d < bestDist)
         {
-            best = e;
+            best     = e;
             bestDist = d;
         }
     }
-    if(!best)
+    if (!best)
     {
         Con_Printf("vr_mock_hand_to: no drawn %s\n", Cmd_Argv(3));
         return;
     }
     glm::vec3 target = geom::vec(best->origin);
     target.z += Cmd_Argc() >= 5 ? Q_atof(Cmd_Argv(4)) : 0.f;
-    Con_Printf("vr_mock_hand_to: %s (entity %d): %.1f %.1f %.1f\n", best->model->name,
-        static_cast<int>(best - cl_entities), target.x, target.y, target.z);
+    Con_Printf("vr_mock_hand_to: %s (entity %d): %.1f %.1f %.1f\n",
+               best->model->name,
+               static_cast<int>(best - cl_entities),
+               target.x,
+               target.y,
+               target.z);
     moveHandTo(hand, target);
 }
 
@@ -1263,83 +1319,88 @@ void handToNearestModel(int hand)
 void handToRagdollOrBy(int hand, bool by)
 {
     const hands::State& st = hands::current();
-    glm::vec3 target{0.f};
-    if(by)
+    glm::vec3           target{0.f};
+    if (by)
     {
         target = st.pos[hand] + glm::vec3{Q_atof(Cmd_Argv(3)), Q_atof(Cmd_Argv(4)), Q_atof(Cmd_Argv(5))};
     }
-    else if(sv.active && svs.maxclients >= 1)
+    else if (sv.active && svs.maxclients >= 1)
     {
         qcvm_t* oldVm = nullptr;
         PR_PushQCVM(&sv.qcvm, &oldVm);
         // (Part "near": the one nearest the hand; "head": its rig's head; "neck": its head's joint; a name (its
         // beginning, e.g. "shin_r"): the first part so named; else its number.)
-        const edict_t* player = progs::playerEdict();
-        const char* which = Cmd_Argv(3);
-        const bool nearest = !q_strcasecmp(which, "near");
-        const bool named = !nearest && q_strcasecmp(which, "head") && q_strcasecmp(which, "neck") &&
-                           ((which[0] >= 'a' && which[0] <= 'z') || (which[0] >= 'A' && which[0] <= 'Z'));
-        const int num = box3d::ragdollPartCentre(nearest ? hands::current().pos[hand]
-                                                         : geom::vec(player->v.origin),
-            nearest                          ? -1
-            : named                          ? -4
-            : !q_strcasecmp(which, "head") ? -2
-            : !q_strcasecmp(which, "neck") ? -3
-                                             : Q_atoi(which),
-            target, named ? which : nullptr);
+        const edict_t* player  = progs::playerEdict();
+        const char*    which   = Cmd_Argv(3);
+        const bool     nearest = !q_strcasecmp(which, "near");
+        const bool     named   = !nearest && q_strcasecmp(which, "head") && q_strcasecmp(which, "neck") &&
+                                 ((which[0] >= 'a' && which[0] <= 'z') || (which[0] >= 'A' && which[0] <= 'Z'));
+        const int num = box3d::ragdollPartCentre(nearest ? hands::current().pos[hand] : geom::vec(player->v.origin),
+                                                 nearest                        ? -1
+                                                 : named                        ? -4
+                                                 : !q_strcasecmp(which, "head") ? -2
+                                                 : !q_strcasecmp(which, "neck") ? -3
+                                                                                : Q_atoi(which),
+                                                 target,
+                                                 named ? which : nullptr);
         PR_PopQCVM(oldVm);
-        if(!num)
+        if (!num)
         {
             Con_Printf("vr_mock_hand_to: no ragdoll, or no such part\n");
             return;
         }
         target.z += Cmd_Argc() >= 5 ? Q_atof(Cmd_Argv(4)) : 0.f;
-        Con_Printf("vr_mock_hand_to: ragdoll %d, its part %s: %.1f %.1f %.1f\n", num, Cmd_Argv(3), target.x, target.y, target.z);
+        Con_Printf("vr_mock_hand_to: ragdoll %d, its part %s: %.1f %.1f %.1f\n",
+                   num,
+                   Cmd_Argv(3),
+                   target.x,
+                   target.y,
+                   target.z);
     }
     moveHandTo(hand, target);
 }
 
 void mockHandTo_f()
 {
-    const int hand = Cmd_Argc() >= 2 ? mockHand(Cmd_Argv(1)) : -1;
-    const bool agPalm = Cmd_Argc() >= 4 && !q_strcasecmp(Cmd_Argv(2), "agweaponpalm");
-    const bool agWeapon = (Cmd_Argc() >= 4 && !q_strcasecmp(Cmd_Argv(2), "agweapon")) || agPalm;
+    const int  hand       = Cmd_Argc() >= 2 ? mockHand(Cmd_Argv(1)) : -1;
+    const bool agPalm     = Cmd_Argc() >= 4 && !q_strcasecmp(Cmd_Argv(2), "agweaponpalm");
+    const bool agWeapon   = (Cmd_Argc() >= 4 && !q_strcasecmp(Cmd_Argv(2), "agweapon")) || agPalm;
     const bool weaponPalm = Cmd_Argc() >= 4 && !q_strcasecmp(Cmd_Argv(2), "weaponpalm");
-    const bool weapon = (Cmd_Argc() >= 4 && !q_strcasecmp(Cmd_Argv(2), "weapon")) || agWeapon || weaponPalm;
-    const bool spot = Cmd_Argc() >= 4 && !q_strcasecmp(Cmd_Argv(2), "spot");
-    const bool carried = Cmd_Argc() == 3 && !q_strcasecmp(Cmd_Argv(2), "carried");
-    const bool inHeld = Cmd_Argc() >= 4 && !q_strcasecmp(Cmd_Argv(2), "held");
-    const bool button = (Cmd_Argc() == 3 || Cmd_Argc() == 4) && !q_strcasecmp(Cmd_Argv(2), "button");
+    const bool weapon     = (Cmd_Argc() >= 4 && !q_strcasecmp(Cmd_Argv(2), "weapon")) || agWeapon || weaponPalm;
+    const bool spot       = Cmd_Argc() >= 4 && !q_strcasecmp(Cmd_Argv(2), "spot");
+    const bool carried    = Cmd_Argc() == 3 && !q_strcasecmp(Cmd_Argv(2), "carried");
+    const bool inHeld     = Cmd_Argc() >= 4 && !q_strcasecmp(Cmd_Argv(2), "held");
+    const bool button     = (Cmd_Argc() == 3 || Cmd_Argc() == 4) && !q_strcasecmp(Cmd_Argv(2), "button");
     const bool screenButt = (Cmd_Argc() == 4 || Cmd_Argc() == 5) && !q_strcasecmp(Cmd_Argv(2), "screenbutt");
-    const bool wrist = screenButt || (Cmd_Argc() >= 4 && Cmd_Argc() <= 6 && !q_strcasecmp(Cmd_Argv(2), "screen"));
+    const bool wrist      = screenButt || (Cmd_Argc() >= 4 && Cmd_Argc() <= 6 && !q_strcasecmp(Cmd_Argv(2), "screen"));
     // ("heldspot <index> palm": the hand's palm there, not its point: a cup is taken by the palm.)
-    const bool heldSpot = (Cmd_Argc() == 4 || (Cmd_Argc() == 5 && !q_strcasecmp(Cmd_Argv(4), "palm"))) &&
-                          !q_strcasecmp(Cmd_Argv(2), "heldspot");
+    const bool heldSpot    = (Cmd_Argc() == 4 || (Cmd_Argc() == 5 && !q_strcasecmp(Cmd_Argv(4), "palm"))) &&
+                             !q_strcasecmp(Cmd_Argv(2), "heldspot");
     const bool ragdollPart = Cmd_Argc() >= 4 && !q_strcasecmp(Cmd_Argv(2), "ragdoll");
-    const bool by = Cmd_Argc() == 6 && !q_strcasecmp(Cmd_Argv(2), "by");
-    const bool nearestOf = Cmd_Argc() >= 4 && !q_strcasecmp(Cmd_Argv(2), "nearest");
-    const bool ammoPouch = (Cmd_Argc() == 3 || Cmd_Argc() == 4) && !q_strcasecmp(Cmd_Argv(2), "ammopouch");
+    const bool by          = Cmd_Argc() == 6 && !q_strcasecmp(Cmd_Argv(2), "by");
+    const bool nearestOf   = Cmd_Argc() >= 4 && !q_strcasecmp(Cmd_Argv(2), "nearest");
+    const bool ammoPouch   = (Cmd_Argc() == 3 || Cmd_Argc() == 4) && !q_strcasecmp(Cmd_Argv(2), "ammopouch");
     const bool loadPortMid = Cmd_Argc() == 3 && !q_strcasecmp(Cmd_Argv(2), "lportmid");
-    const bool loadPort =
-        ((Cmd_Argc() == 3 || Cmd_Argc() == 4 || Cmd_Argc() == 7) && !q_strcasecmp(Cmd_Argv(2), "lport")) || loadPortMid;
+    const bool loadPort = ((Cmd_Argc() == 3 || Cmd_Argc() == 4 || Cmd_Argc() == 7) && !q_strcasecmp(Cmd_Argv(2), "lport")) ||
+                          loadPortMid;
     const bool magPalm = Cmd_Argc() >= 4 && !q_strcasecmp(Cmd_Argv(2), "magpalm");
     const bool magHeld = Cmd_Argc() >= 4 && !q_strcasecmp(Cmd_Argv(2), "magheld");
-    if(Cmd_Argc() >= 4 && (!q_strcasecmp(Cmd_Argv(2), "mag") || magPalm || magHeld) && hand >= 0)
+    if (Cmd_Argc() >= 4 && (!q_strcasecmp(Cmd_Argv(2), "mag") || magPalm || magHeld) && hand >= 0)
     {
         handToMag(hand, magPalm, magHeld);
         return;
     }
-    if(Cmd_Argc() >= 4 && !q_strcasecmp(Cmd_Argv(2), "wbutton") && hand >= 0)
+    if (Cmd_Argc() >= 4 && !q_strcasecmp(Cmd_Argv(2), "wbutton") && hand >= 0)
     {
         handToWallButton(hand);
         return;
     }
-    if(hand >= 0 && Cmd_Argc() >= 4 && !q_strcasecmp(Cmd_Argv(2), "setupbutton"))
+    if (hand >= 0 && Cmd_Argc() >= 4 && !q_strcasecmp(Cmd_Argv(2), "setupbutton"))
     {
-        // "setupbutton <index>": at Holster Setup's panel button `index` (vr_holstersetup.cpp: 0 Symmetry, 1 Undo, 2 Reset
-        // Holster, 3 Reset All, 4 Cancel, 5 Done).
+        // "setupbutton <index>": at Holster Setup's panel button `index` (vr_holstersetup.cpp: 0 Symmetry, 1 Undo, 2
+        // Reset Holster, 3 Reset All, 4 Cancel, 5 Done).
         glm::vec3 target;
-        if(!holstersetup::buttonPoint(Q_atoi(Cmd_Argv(3)), target))
+        if (!holstersetup::buttonPoint(Q_atoi(Cmd_Argv(3)), target))
         {
             Con_Printf("vr_mock_hand_to: no Holster Setup button %s\n", Cmd_Argv(3));
             return;
@@ -1347,78 +1408,79 @@ void mockHandTo_f()
         moveHandTo(hand, target);
         return;
     }
-    if(hand >= 0 && Cmd_Argc() >= 3 && !q_strcasecmp(Cmd_Argv(2), "torch"))
+    if (hand >= 0 && Cmd_Argc() >= 3 && !q_strcasecmp(Cmd_Argv(2), "torch"))
     {
         // "torch [along left out]": at the belt torch's slot's middle as its settings put it (flashlight::beltSlot),
         // plus units along its beam, its left and its switch's side (round 26, flash_grab_test.py slot).
         flashlight::BeltSlot slot;
-        if(!flashlight::beltSlot(hands::current(), slot))
+        if (!flashlight::beltSlot(hands::current(), slot))
         {
             Con_Printf("vr_mock_hand_to: no belt torch\n");
             return;
         }
-        const glm::vec3 off{Cmd_Argc() > 3 ? Q_atof(Cmd_Argv(3)) : 0.f, Cmd_Argc() > 4 ? Q_atof(Cmd_Argv(4)) : 0.f,
-            Cmd_Argc() > 5 ? Q_atof(Cmd_Argv(5)) : 0.f};
+        const glm::vec3 off{Cmd_Argc() > 3 ? Q_atof(Cmd_Argv(3)) : 0.f,
+                            Cmd_Argc() > 4 ? Q_atof(Cmd_Argv(4)) : 0.f,
+                            Cmd_Argc() > 5 ? Q_atof(Cmd_Argv(5)) : 0.f};
         moveHandTo(hand, slot.middle + slot.rot * off);
         return;
     }
-    if(hand >= 0 && Cmd_Argc() >= 4 &&
+    if (hand >= 0 && Cmd_Argc() >= 4 &&
         (!q_strcasecmp(Cmd_Argv(2), "bladehandle") || !q_strcasecmp(Cmd_Argv(2), "bladebutton")))
     {
         handToBladehandle(hand);
         return;
     }
-    if(hand >= 0 && Cmd_Argc() >= 4 && (!q_strcasecmp(Cmd_Argv(2), "posepart") || !q_strcasecmp(Cmd_Argv(2), "posebutton")))
+    if (hand >= 0 && Cmd_Argc() >= 4 &&
+        (!q_strcasecmp(Cmd_Argv(2), "posepart") || !q_strcasecmp(Cmd_Argv(2), "posebutton")))
     {
         handToPosePart(hand);
         return;
     }
-    if(hand >= 0 && Cmd_Argc() >= 4 &&
+    if (hand >= 0 && Cmd_Argc() >= 4 &&
         (!q_strcasecmp(Cmd_Argv(2), "zone") || !q_strcasecmp(Cmd_Argv(2), "zonegrip") ||
-            !q_strcasecmp(Cmd_Argv(2), "zonepalm") || !q_strcasecmp(Cmd_Argv(2), "zonebox") ||
-            !q_strcasecmp(Cmd_Argv(2), "zonehandle")))
+         !q_strcasecmp(Cmd_Argv(2), "zonepalm") || !q_strcasecmp(Cmd_Argv(2), "zonebox") ||
+         !q_strcasecmp(Cmd_Argv(2), "zonehandle")))
     {
         handToZone(hand);
         return;
     }
-    if(hand >= 0 && ((Cmd_Argc() == 4 && !q_strcasecmp(Cmd_Argv(2), "holster")) ||
-                        (Cmd_Argc() == 3 && !q_strcasecmp(Cmd_Argv(2), "grenadepouch"))))
+    if (hand >= 0 && ((Cmd_Argc() == 4 && !q_strcasecmp(Cmd_Argv(2), "holster")) ||
+                      (Cmd_Argc() == 3 && !q_strcasecmp(Cmd_Argv(2), "grenadepouch"))))
     {
         handToHolster(hand);
         return;
     }
-    if((Cmd_Argc() == 3 || Cmd_Argc() == 4) && !q_strcasecmp(Cmd_Argv(2), "pouchport") && hand >= 0)
+    if ((Cmd_Argc() == 3 || Cmd_Argc() == 4) && !q_strcasecmp(Cmd_Argv(2), "pouchport") && hand >= 0)
     {
         handToPouchPort(hand);
         return;
     }
-    if(Cmd_Argc() >= 4 && Cmd_Argc() <= 7 && !q_strcasecmp(Cmd_Argv(2), "pouchmag") && hand >= 0)
+    if (Cmd_Argc() >= 4 && Cmd_Argc() <= 7 && !q_strcasecmp(Cmd_Argv(2), "pouchmag") && hand >= 0)
     {
         handToPouchMag(hand);
         return;
     }
-    if((ammoPouch || loadPort) && hand >= 0)
+    if ((ammoPouch || loadPort) && hand >= 0)
     {
         handToAmmoOrLoadPort(hand, ammoPouch, loadPortMid);
         return;
     }
-    if(nearestOf && hand >= 0 && sv.active && svs.maxclients >= 1)
+    if (nearestOf && hand >= 0 && sv.active && svs.maxclients >= 1)
     {
         handToNearest(hand);
         return;
     }
-    if(hand >= 0 && Cmd_Argc() >= 4 && Cmd_Argc() <= 5 && !q_strcasecmp(Cmd_Argv(2), "nearestmodel"))
+    if (hand >= 0 && Cmd_Argc() >= 4 && Cmd_Argc() <= 5 && !q_strcasecmp(Cmd_Argv(2), "nearestmodel"))
     {
         handToNearestModel(hand);
         return;
     }
-    if(hand >= 0 && Cmd_Argc() >= 5 && !q_strcasecmp(Cmd_Argv(2), "touch"))
+    if (hand >= 0 && Cmd_Argc() >= 5 && !q_strcasecmp(Cmd_Argv(2), "touch"))
     {
         // The touchscreen (vr_touch.hpp): the fingertip `cm` (0) in front of the screen an app asks touches of, at its
         // pixel (x, y); a step to 0 or under touches it, back out to 2 lets go.
         glm::vec3 target{0.f};
-        if(!touch::handTarget(hand, Q_atof(Cmd_Argv(3)), Q_atof(Cmd_Argv(4)), Cmd_Argc() >= 6 ? Q_atof(Cmd_Argv(5)) : 0.f,
-               target))
+        if (!touch::handTarget(hand, Q_atof(Cmd_Argv(3)), Q_atof(Cmd_Argv(4)), Cmd_Argc() >= 6 ? Q_atof(Cmd_Argv(5)) : 0.f, target))
         {
             Con_Printf("vr_mock_hand_to: no touchscreen asked for (Doom: vr_doom 1)\n");
             return;
@@ -1426,99 +1488,111 @@ void mockHandTo_f()
         moveHandTo(hand, target);
         return;
     }
-    if((ragdollPart || by) && hand >= 0)
+    if ((ragdollPart || by) && hand >= 0)
     {
         handToRagdollOrBy(hand, by);
         return;
     }
-    if(hand < 0 || (!weapon && !spot && !carried && !inHeld && !button && !wrist && !heldSpot && Cmd_Argc() != 5))
+    if (hand < 0 || (!weapon && !spot && !carried && !inHeld && !button && !wrist && !heldSpot && Cmd_Argc() != 5))
     {
-        Con_Printf("usage: vr_mock_hand_to <main|off> <x> <y> <z>\n"
-                   "       vr_mock_hand_to <main|off> touch <x> <y> [<cm in front>]\n"
-                   "       vr_mock_hand_to <main|off> weapon|weaponpalm <fraction> [<height cm>]\n"
-                   "       vr_mock_hand_to <main|off> spot <hotspot index> [<height cm>]\n"
-                   "       vr_mock_hand_to <main|off> carried\n"
-                   "       vr_mock_hand_to <main|off> held <fraction> [<cm>]\n"
-                   "       vr_mock_hand_to <main|off> button [<units off its face>]\n"
-                   "       vr_mock_hand_to <main|off> screen|screenbutt <cm> [<side cm>] [<part>]\n"
-                   "       vr_mock_hand_to <main|off> heldspot <hotspot index>\n"
-                   "       vr_mock_hand_to <main|off> mag <along -1..1> [<units off its side>]\n"
-                   "       vr_mock_hand_to <main|off> ragdoll <part|near|head> [<units over it>]\n"
-                   "       vr_mock_hand_to <main|off> by <dx> <dy> <dz>\n"
-                   "       vr_mock_hand_to <main|off> nearest <classname> [<units over it>]\n"
-                   "       vr_mock_hand_to <main|off> nearestmodel <model name part> [<units over it>]\n"
-                   "       vr_mock_hand_to <main|off> ammopouch [<left units>]\n"
-                   "       vr_mock_hand_to <main|off> pouchport [<units above>]\n"
-                   "       vr_mock_hand_to <main|off> pouchmag <slot> [<up> [<left> [<out>]]]\n"
-                   "       vr_mock_hand_to <main|off> holster <0..5>\n"
-                   "       vr_mock_hand_to <main|off> grenadepouch\n"
-                   "       vr_mock_hand_to <main|off> lport [<units below it> [<dx> <dy> <dz>]]\n"
-                   "       vr_mock_hand_to <main|off> lportmid\n");
+        Con_Printf(
+            "usage: vr_mock_hand_to <main|off> <x> <y> <z>\n"
+            "       vr_mock_hand_to <main|off> touch <x> <y> [<cm in front>]\n"
+            "       vr_mock_hand_to <main|off> weapon|weaponpalm <fraction> [<height cm>]\n"
+            "       vr_mock_hand_to <main|off> spot <hotspot index> [<height cm>]\n"
+            "       vr_mock_hand_to <main|off> carried\n"
+            "       vr_mock_hand_to <main|off> held <fraction> [<cm>]\n"
+            "       vr_mock_hand_to <main|off> button [<units off its face>]\n"
+            "       vr_mock_hand_to <main|off> screen|screenbutt <cm> [<side cm>] [<part>]\n"
+            "       vr_mock_hand_to <main|off> heldspot <hotspot index>\n"
+            "       vr_mock_hand_to <main|off> mag <along -1..1> [<units off its side>]\n"
+            "       vr_mock_hand_to <main|off> ragdoll <part|near|head> [<units over it>]\n"
+            "       vr_mock_hand_to <main|off> by <dx> <dy> <dz>\n"
+            "       vr_mock_hand_to <main|off> nearest <classname> [<units over it>]\n"
+            "       vr_mock_hand_to <main|off> nearestmodel <model name part> [<units over it>]\n"
+            "       vr_mock_hand_to <main|off> ammopouch [<left units>]\n"
+            "       vr_mock_hand_to <main|off> pouchport [<units above>]\n"
+            "       vr_mock_hand_to <main|off> pouchmag <slot> [<up> [<left> [<out>]]]\n"
+            "       vr_mock_hand_to <main|off> holster <0..5>\n"
+            "       vr_mock_hand_to <main|off> grenadepouch\n"
+            "       vr_mock_hand_to <main|off> lport [<units below it> [<dx> <dy> <dz>]]\n"
+            "       vr_mock_hand_to <main|off> lportmid\n");
         return;
     }
     glm::vec3 target{0.f};
-    if(heldSpot)
+    if (heldSpot)
     {
         const view::WeaponHotspot h = view::weaponHotspot(1 - hand, Q_atoi(Cmd_Argv(3)));
-        if(h.type == 0)
+        if (h.type == 0)
         {
             Con_Printf("vr_mock_hand_to: the other hand holds no weapon, or it has no such hotspot\n");
             return;
         }
         target = h.pos;
-        if(Cmd_Argc() == 5)
+        if (Cmd_Argc() == 5)
         {
             const hands::State& st = hands::current();
             target -= hands::palmPoint(st, hand) - st.pos[hand];
         }
         Con_Printf("vr_mock_hand_to: the other hand's weapon's hotspot %d (type %d): %.1f %.1f %.1f\n",
-            Q_atoi(Cmd_Argv(3)), h.type, target.x, target.y, target.z);
+                   Q_atoi(Cmd_Argv(3)),
+                   h.type,
+                   target.x,
+                   target.y,
+                   target.z);
     }
-    if(button && !gearlights::buttonHandTarget(hand, Cmd_Argc() == 4 ? Q_atof(Cmd_Argv(3)) : 0.f, target))
+    if (button && !gearlights::buttonHandTarget(hand, Cmd_Argc() == 4 ? Q_atof(Cmd_Argv(3)) : 0.f, target))
     {
         Con_Printf("vr_mock_hand_to: no gadget shown\n");
         return;
     }
     const char* const part = screenButt ? "butt" : Cmd_Argc() == 6 ? Cmd_Argv(5) : nullptr;
-    if(wrist && !bullettime::tapHandTarget(hand, Q_atof(Cmd_Argv(3)), Cmd_Argc() >= 5 ? Q_atof(Cmd_Argv(4)) : 0.f, part,
-                    target))
+    if (wrist &&
+        !bullettime::tapHandTarget(hand, Q_atof(Cmd_Argv(3)), Cmd_Argc() >= 5 ? Q_atof(Cmd_Argv(4)) : 0.f, part, target))
     {
         Con_Printf("vr_mock_hand_to: no gadget shown%s\n", part ? ", or no such part (no gun in that hand)" : "");
         return;
     }
-    if(!carried && !weapon && !spot && !inHeld && !button && !wrist && !heldSpot)
+    if (!carried && !weapon && !spot && !inHeld && !button && !wrist && !heldSpot)
     {
         target = glm::vec3{Q_atof(Cmd_Argv(2)), Q_atof(Cmd_Argv(3)), Q_atof(Cmd_Argv(4))};
     }
-    if(carried && !twohand::carriedHandle(1 - hand, target))
+    if (carried && !twohand::carriedHandle(1 - hand, target))
     {
         Con_Printf("vr_mock_hand_to: the other hand carries no weapon\n");
         return;
     }
     const float height = Cmd_Argc() >= 5 ? Q_atof(Cmd_Argv(4)) : 0.f;
     // (agweapon's 5th word: "left" or "right", a dual wielder's weapon in that hand; else the nearest)
-    const int side = agWeapon && Cmd_Argc() >= 6 ? (!q_strcasecmp(Cmd_Argv(5), "left") ? 1 : !q_strcasecmp(Cmd_Argv(5), "right") ? 2 : 0) : 0;
-    if(weapon && !weaponPoint(Q_atof(Cmd_Argv(3)), height, target, agWeapon, side))
+    const int side = agWeapon && Cmd_Argc() >= 6
+                         ? (!q_strcasecmp(Cmd_Argv(5), "left")    ? 1
+                            : !q_strcasecmp(Cmd_Argv(5), "right") ? 2
+                                                                  : 0)
+                         : 0;
+    if (weapon && !weaponPoint(Q_atof(Cmd_Argv(3)), height, target, agWeapon, side))
     {
         Con_Printf("vr_mock_hand_to: no weapon lying about\n");
         return;
     }
-    if(agPalm || weaponPalm)
+    if (agPalm || weaponPalm)
     {
         const hands::State& st = hands::current();
         target -= hands::palmPoint(st, hand) - st.pos[hand]; // (its palm's middle there, not the hand's point)
     }
-    if(inHeld)
+    if (inHeld)
     {
-        if(!view::heldWeaponPoint(1 - hand, Q_atof(Cmd_Argv(3)), height, target))
+        if (!view::heldWeaponPoint(1 - hand, Q_atof(Cmd_Argv(3)), height, target))
         {
             Con_Printf("vr_mock_hand_to: the other hand holds no weapon\n");
             return;
         }
         Con_Printf("vr_mock_hand_to: the other hand's weapon, %.2f of the way to its tip: %.1f %.1f %.1f\n",
-            Q_atof(Cmd_Argv(3)), target.x, target.y, target.z);
+                   Q_atof(Cmd_Argv(3)),
+                   target.x,
+                   target.y,
+                   target.z);
     }
-    if(spot && !weaponSpot(Q_atoi(Cmd_Argv(3)), height, target))
+    if (spot && !weaponSpot(Q_atoi(Cmd_Argv(3)), height, target))
     {
         Con_Printf("vr_mock_hand_to: no weapon lying about, or no such hotspot (none, or a cup)\n");
         return;
@@ -1540,18 +1614,18 @@ MockAim mockAim[HAND_COUNT];
 
 void mockHandAim_f()
 {
-    const int hand = Cmd_Argc() >= 3 ? mockHand(Cmd_Argv(1)) : -1;
+    const int  hand    = Cmd_Argc() >= 3 ? mockHand(Cmd_Argv(1)) : -1;
     const bool ragdoll = Cmd_Argc() == 4 && !q_strcasecmp(Cmd_Argv(2), "ragdoll");
-    if(hand < 0 || hand >= HAND_COUNT || (Cmd_Argc() != 3 && Cmd_Argc() != 5 && !ragdoll))
+    if (hand < 0 || hand >= HAND_COUNT || (Cmd_Argc() != 3 && Cmd_Argc() != 5 && !ragdoll))
     {
         Con_Printf("vr_mock_hand_aim <main|off> <x> <y> <z> | monster | ragdoll <part> | off\n");
         return;
     }
     MockAim& a = mockAim[hand];
-    a.on = q_strcasecmp(Cmd_Argv(2), "off") != 0;
-    a.monster = Cmd_Argc() == 3 && !q_strcasecmp(Cmd_Argv(2), "monster");
-    a.part = ragdoll ? Q_atoi(Cmd_Argv(3)) : -4;
-    if(Cmd_Argc() == 5)
+    a.on       = q_strcasecmp(Cmd_Argv(2), "off") != 0;
+    a.monster  = Cmd_Argc() == 3 && !q_strcasecmp(Cmd_Argv(2), "monster");
+    a.part     = ragdoll ? Q_atoi(Cmd_Argv(3)) : -4;
+    if (Cmd_Argc() == 5)
     {
         a.point = {Q_atof(Cmd_Argv(2)), Q_atof(Cmd_Argv(3)), Q_atof(Cmd_Argv(4))};
     }
@@ -1560,26 +1634,32 @@ void mockHandAim_f()
 // The middle of the live monster nearest the player (false: none).
 bool nearestMonster(glm::vec3& out)
 {
-    if(!sv.active)
+    if (!sv.active)
     {
         return false;
     }
     const progs::ServerVm vm;
-    const edict_t* player = progs::playerEdict();
-    const glm::vec3 from{player->v.origin[0], player->v.origin[1], player->v.origin[2]};
-    const auto middle = [](const edict_t* e) {
-        return glm::vec3{(e->v.absmin[0] + e->v.absmax[0]) * 0.5f, (e->v.absmin[1] + e->v.absmax[1]) * 0.5f,
-            (e->v.absmin[2] + e->v.absmax[2]) * 0.5f};
+    const edict_t*        player = progs::playerEdict();
+    const glm::vec3       from{player->v.origin[0], player->v.origin[1], player->v.origin[2]};
+    const auto            middle = [](const edict_t* e)
+    {
+        return glm::vec3{(e->v.absmin[0] + e->v.absmax[0]) * 0.5f,
+                         (e->v.absmin[1] + e->v.absmax[1]) * 0.5f,
+                         (e->v.absmin[2] + e->v.absmax[2]) * 0.5f};
     };
-    float best = 1e30f;
-    const edict_t* nearest = progs::nearestBy(svs.maxclients + 1, 1e30f, [&](const edict_t* e) {
+    float          best    = 1e30f;
+    const edict_t* nearest = progs::nearestBy(svs.maxclients + 1,
+                                              1e30f,
+                                              [&](const edict_t* e)
+    {
         // (Not a training dummy, vr_dummy: it never dies; vrtutorial's in room 12b, nearer through the wall than the
         // arena's next wave, drew the playtest's walk out of the arena between waves.)
         const bool live = (static_cast<int>(e->v.flags) & FL_MONSTER) && e->v.health > 0.f && e->v.takedamage != 0.f &&
                           ZA_STRCMP(PR_GetString(e->v.classname), "vr_dummy") != 0;
         return live ? glm::distance(middle(e), from) : 1e30f;
-    }, &best);
-    if(nearest)
+    },
+                                              &best);
+    if (nearest)
     {
         out = middle(nearest);
     }
@@ -1589,14 +1669,13 @@ bool nearestMonster(glm::vec3& out)
 // The middle of part `part` of the ragdoll nearest the player (vr_mock_hand_aim's "ragdoll"; false: none).
 bool ragdollPartTarget(int part, glm::vec3& out)
 {
-    if(!sv.active)
+    if (!sv.active)
     {
         return false;
     }
     progs::ServerVm serverVm;
-    const edict_t* player = progs::playerEdict();
-    const bool found = box3d::ragdollPartCentre(geom::vec(player->v.origin),
-                           part, out) != 0;
+    const edict_t*  player = progs::playerEdict();
+    const bool      found  = box3d::ragdollPartCentre(geom::vec(player->v.origin), part, out) != 0;
     return found;
 }
 
@@ -1604,25 +1683,25 @@ bool ragdollPartTarget(int part, glm::vec3& out)
 void aimFrame()
 {
     const hands::State& st = hands::current();
-    if(!st.valid)
+    if (!st.valid)
     {
         return;
     }
-    for(int h = 0; h < HAND_COUNT; h++)
+    for (int h = 0; h < HAND_COUNT; h++)
     {
-        MockAim& a = mockAim[h];
+        MockAim&  a      = mockAim[h];
         glm::vec3 target = a.point;
-        if(!a.on || (a.monster && !nearestMonster(target)) || (a.part > -4 && !ragdollPartTarget(a.part, target)))
+        if (!a.on || (a.monster && !nearestMonster(target)) || (a.part > -4 && !ragdollPartTarget(a.part, target)))
         {
             continue;
         }
-        const glm::vec3 cur = hands::forward(st.aimRot[h]);
-        const glm::vec3 from = glm::length(st.muzzle[h]) > 0.f ? st.muzzle[h] : st.pos[h];
-        const glm::vec3 want = glm::normalize(target - from);
-        const glm::vec3 axis = glm::cross(cur, want);
-        const float s = glm::length(axis);
-        const float angle = glm::atan(s, glm::dot(cur, want));
-        if(s < 1e-6f || angle < 1e-4f)
+        const glm::vec3 cur   = hands::forward(st.aimRot[h]);
+        const glm::vec3 from  = glm::length(st.muzzle[h]) > 0.f ? st.muzzle[h] : st.pos[h];
+        const glm::vec3 want  = glm::normalize(target - from);
+        const glm::vec3 axis  = glm::cross(cur, want);
+        const float     s     = glm::length(axis);
+        const float     angle = glm::atan(s, glm::dot(cur, want));
+        if (s < 1e-6f || angle < 1e-4f)
         {
             continue;
         }
@@ -1630,9 +1709,9 @@ void aimFrame()
         hands::angleVectors(glm::vec3{0.f, hands::playSpaceYaw(), 0.f}, fwd, right, up);
         const glm::vec3 w = axis / s;
         const glm::vec3 t{glm::dot(w, right), glm::dot(w, up), -glm::dot(w, fwd)};
-        if(!mockHandRotSet[h])
+        if (!mockHandRotSet[h])
         {
-            mockHandRot[h] = standingPose().hands[h].orientation;
+            mockHandRot[h]    = standingPose().hands[h].orientation;
             mockHandRotSet[h] = true;
         }
         mockHandRot[h] = glm::normalize(glm::angleAxis(angle * 0.8f, t) * mockHandRot[h]);
@@ -1646,52 +1725,53 @@ void aimFrame()
 // "nearest <classname> <radius> [<within>]": towards the nearest entity of that class (only one within `within`).
 struct MockWalk
 {
-    bool on{false};
-    bool monster{false}; // "monster": towards the nearest live monster
-    char klass[64]{};      // "nearest <classname>": towards the nearest entity of that classname
-    float within{1e30f};   // (and only one within this: "nearest <classname> <radius> <within>"; none: "no <classname>")
+    bool  on{false};
+    bool  monster{false}; // "monster": towards the nearest live monster
+    char  klass[64]{};    // "nearest <classname>": towards the nearest entity of that classname
+    float within{1e30f};  // (and only one within this: "nearest <classname> <radius> <within>"; none: "no <classname>")
     glm::vec2 target{0.f};
-    float radius{16.f};
-    float best{1e30f};
-    double bestTime{0.0};
+    float     radius{16.f};
+    float     best{1e30f};
+    double    bestTime{0.0};
 };
 MockWalk mockWalk;
 
 void mockWalkTo_f()
 {
-    if(Cmd_Argc() == 2 && !q_strcasecmp(Cmd_Argv(1), "off"))
+    if (Cmd_Argc() == 2 && !q_strcasecmp(Cmd_Argv(1), "off"))
     {
-        mockWalk.on = false;
+        mockWalk.on                     = false;
         mockInput.hands[HAND_OFF].stick = {0.f, 0.f};
         return;
     }
     const bool nearest = (Cmd_Argc() == 4 || Cmd_Argc() == 5) && !q_strcasecmp(Cmd_Argv(1), "nearest");
-    if(Cmd_Argc() != 3 && Cmd_Argc() != 4 && !nearest)
+    if (Cmd_Argc() != 3 && Cmd_Argc() != 4 && !nearest)
     {
-        Con_Printf("vr_mock_walk_to <x> <y> [<radius>] | monster <radius> | nearest <classname> <radius> [<within>] | "
-                   "off\n");
+        Con_Printf(
+            "vr_mock_walk_to <x> <y> [<radius>] | monster <radius> | nearest <classname> <radius> [<within>] | "
+            "off\n");
         return;
     }
-    mockWalk.on = true;
-    mockWalk.monster = !q_strcasecmp(Cmd_Argv(1), "monster");
+    mockWalk.on       = true;
+    mockWalk.monster  = !q_strcasecmp(Cmd_Argv(1), "monster");
     mockWalk.klass[0] = 0;
-    if(nearest)
+    if (nearest)
     {
         q_strlcpy(mockWalk.klass, Cmd_Argv(2), sizeof(mockWalk.klass));
-        mockWalk.target = {0.f, 0.f};
-        mockWalk.radius = static_cast<float>(Q_atof(Cmd_Argv(3)));
-        mockWalk.within = Cmd_Argc() == 5 ? static_cast<float>(Q_atof(Cmd_Argv(4))) : 1e30f;
-        mockWalk.best = 1e30f;
+        mockWalk.target   = {0.f, 0.f};
+        mockWalk.radius   = static_cast<float>(Q_atof(Cmd_Argv(3)));
+        mockWalk.within   = Cmd_Argc() == 5 ? static_cast<float>(Q_atof(Cmd_Argv(4))) : 1e30f;
+        mockWalk.best     = 1e30f;
         mockWalk.bestTime = realtime;
         return;
     }
     mockWalk.target = {Q_atof(Cmd_Argv(1)), Q_atof(Cmd_Argv(2))};
     mockWalk.radius = Cmd_Argc() == 4 ? static_cast<float>(Q_atof(Cmd_Argv(3))) : 16.f;
-    if(mockWalk.monster)
+    if (mockWalk.monster)
     {
         mockWalk.radius = static_cast<float>(Q_atof(Cmd_Argv(2)));
     }
-    mockWalk.best = 1e30f;
+    mockWalk.best     = 1e30f;
     mockWalk.bestTime = realtime;
 }
 
@@ -1700,29 +1780,29 @@ void mockWalkTo_f()
 // play space's axes: turned so, a punch or a throw goes that way.
 struct MockTurn
 {
-    bool on{false};
-    bool monster{false}; // "monster": facing the nearest live monster, every frame, until "off"
+    bool  on{false};
+    bool  monster{false}; // "monster": facing the nearest live monster, every frame, until "off"
     float yaw{0.f};
 };
 MockTurn mockTurn;
 
 void mockTurnTo_f()
 {
-    if(Cmd_Argc() != 2)
+    if (Cmd_Argc() != 2)
     {
         Con_Printf("vr_mock_turn_to <yaw> | monster | off\n");
         return;
     }
-    mockTurn.on = q_strcasecmp(Cmd_Argv(1), "off") != 0;
+    mockTurn.on      = q_strcasecmp(Cmd_Argv(1), "off") != 0;
     mockTurn.monster = !q_strcasecmp(Cmd_Argv(1), "monster");
-    mockTurn.yaw = static_cast<float>(Q_atof(Cmd_Argv(1)));
-    if(!mockTurn.on)
+    mockTurn.yaw     = static_cast<float>(Q_atof(Cmd_Argv(1)));
+    if (!mockTurn.on)
     {
         mockInput.hands[HAND_MAIN].stick = {0.f, 0.f};
     }
-    if(glm::vec3 m; mockTurn.monster)
+    if (glm::vec3 m; mockTurn.monster)
     {
-        if(nearestMonster(m))
+        if (nearestMonster(m))
         {
             Con_Printf("vr_mock_turn_to: the nearest monster at %.0f %.0f %.0f\n", m.x, m.y, m.z);
         }
@@ -1736,13 +1816,13 @@ void mockTurnTo_f()
 
 void turnFrame()
 {
-    if(!mockTurn.on)
+    if (!mockTurn.on)
     {
         return;
     }
-    if(glm::vec3 m; mockTurn.monster)
+    if (glm::vec3 m; mockTurn.monster)
     {
-        if(!nearestMonster(m))
+        if (!nearestMonster(m))
         {
             mockInput.hands[HAND_MAIN].stick = {0.f, 0.f};
             return;
@@ -1750,20 +1830,20 @@ void turnFrame()
         qcvm_t* oldVm = nullptr; // (the server's player: where it is now)
         PR_PushQCVM(&sv.qcvm, &oldVm);
         const edict_t* player = EDICT_NUM(1);
-        const float px = player->v.origin[0], py = player->v.origin[1];
+        const float    px = player->v.origin[0], py = player->v.origin[1];
         PR_PopQCVM(oldVm);
         mockTurn.yaw = glm::degrees(glm::atan(m.y - py, m.x - px));
     }
     float diff = mockTurn.yaw - hands::playSpaceYaw();
     diff -= 360.f * glm::floor((diff + 180.f) / 360.f);
-    if(mockTurn.monster && glm::abs(diff) < 2.f)
+    if (mockTurn.monster && glm::abs(diff) < 2.f)
     {
         mockInput.hands[HAND_MAIN].stick = {0.f, 0.f};
         return;
     }
-    if(glm::abs(diff) < 2.f)
+    if (glm::abs(diff) < 2.f)
     {
-        mockTurn.on = false;
+        mockTurn.on                      = false;
         mockInput.hands[HAND_MAIN].stick = {0.f, 0.f};
         Con_Printf("vr_mock_turn_to: facing %.0f\n", hands::playSpaceYaw());
         return;
@@ -1775,94 +1855,96 @@ void turnFrame()
 void walkFrame()
 {
     turnFrame();
-    if(!mockWalk.on || !sv.active)
+    if (!mockWalk.on || !sv.active)
     {
         return;
     }
     qcvm_t* oldVm = nullptr;
     PR_PushQCVM(&sv.qcvm, &oldVm);
-    const edict_t* player = progs::playerEdict();
+    const edict_t*  player = progs::playerEdict();
     const glm::vec3 at{player->v.origin[0], player->v.origin[1], player->v.origin[2]};
     PR_PopQCVM(oldVm);
-    if(glm::vec3 m; mockWalk.monster)
+    if (glm::vec3 m; mockWalk.monster)
     {
-        if(!nearestMonster(m))
+        if (!nearestMonster(m))
         {
             mockInput.hands[HAND_OFF].stick = {0.f, 0.f};
             return;
         }
         mockWalk.target = {m.x, m.y};
     }
-    if(mockWalk.klass[0])
+    if (mockWalk.klass[0])
     {
         // the nearest entity of that classname (its box's middle)
         float best = mockWalk.within;
         PR_PushQCVM(&sv.qcvm, &oldVm);
-        progs::forEachEdict(svs.maxclients + 1, [&](const edict_t* e) {
-            if(ZA_STRCMP(PR_GetString(e->v.classname), mockWalk.klass) != 0)
+        progs::forEachEdict(svs.maxclients + 1,
+                            [&](const edict_t* e)
+        {
+            if (ZA_STRCMP(PR_GetString(e->v.classname), mockWalk.klass) != 0)
             {
                 return;
             }
             const glm::vec2 mid{(e->v.absmin[0] + e->v.absmax[0]) * 0.5f, (e->v.absmin[1] + e->v.absmax[1]) * 0.5f};
-            if(glm::distance(mid, glm::vec2{at.x, at.y}) < best)
+            if (glm::distance(mid, glm::vec2{at.x, at.y}) < best)
             {
-                best = glm::distance(mid, glm::vec2{at.x, at.y});
+                best            = glm::distance(mid, glm::vec2{at.x, at.y});
                 mockWalk.target = mid;
             }
         });
         PR_PopQCVM(oldVm);
-        if(best >= mockWalk.within)
+        if (best >= mockWalk.within)
         {
-            mockWalk.on = false;
+            mockWalk.on                     = false;
             mockInput.hands[HAND_OFF].stick = {0.f, 0.f};
             Con_Printf("vr_mock_walk_to: no %s\n", mockWalk.klass);
             return;
         }
     }
-    const glm::vec2 d = mockWalk.target - glm::vec2{at.x, at.y};
-    const float dist = glm::length(d);
-    const char* done = nullptr;
-    if(dist <= mockWalk.radius)
+    const glm::vec2 d    = mockWalk.target - glm::vec2{at.x, at.y};
+    const float     dist = glm::length(d);
+    const char*     done = nullptr;
+    if (dist <= mockWalk.radius)
     {
         done = "arrived";
     }
-    else if(dist < mockWalk.best - 1.f)
+    else if (dist < mockWalk.best - 1.f)
     {
-        mockWalk.best = dist;
+        mockWalk.best     = dist;
         mockWalk.bestTime = realtime;
     }
-    else if(realtime - mockWalk.bestTime > 2.0)
+    else if (realtime - mockWalk.bestTime > 2.0)
     {
         done = "stuck";
     }
-    if(done)
+    if (done)
     {
-        mockWalk.on = false;
+        mockWalk.on                     = false;
         mockInput.hands[HAND_OFF].stick = {0.f, 0.f};
         Con_Printf("vr_mock_walk_to: %s at %.0f %.0f %.0f\n", done, at.x, at.y, at.z);
         return;
     }
-    const float yaw = glm::degrees(glm::atan(d.y, d.x)) - hands::playSpaceYaw();
-    const glm::vec3 headFwd = mockHeadOrientation * glm::vec3{0.f, 0.f, -1.f};
-    const float pitch = glm::asin(glm::clamp(headFwd.y, -1.f, 1.f));
-    mockHeadOrientation = glm::angleAxis(glm::radians(yaw), glm::vec3{0.f, 1.f, 0.f}) *
-                          glm::angleAxis(pitch, glm::vec3{1.f, 0.f, 0.f});
+    const float     yaw             = glm::degrees(glm::atan(d.y, d.x)) - hands::playSpaceYaw();
+    const glm::vec3 headFwd         = mockHeadOrientation * glm::vec3{0.f, 0.f, -1.f};
+    const float     pitch           = glm::asin(glm::clamp(headFwd.y, -1.f, 1.f));
+    mockHeadOrientation             = glm::angleAxis(glm::radians(yaw), glm::vec3{0.f, 1.f, 0.f}) *
+                                      glm::angleAxis(pitch, glm::vec3{1.f, 0.f, 0.f});
     mockInput.hands[HAND_OFF].stick = {0.f, glm::clamp(dist / 64.f, 0.35f, 1.f)}; // (slowing down: little overshoot)
 }
 
 // vr_mock_camera <x> <y> <z> <pitch> <yaw>: the eyes drawn from there (tracking space, metres; pitch down positive)
 // instead of from the head, which stays where it is (the body and the hands with it): a spectator's view of the
 // player, for screenshots. "vr_mock_camera" alone: from the head again.
-bool mockCameraSet = false;
+bool      mockCameraSet = false;
 glm::vec3 mockCameraPos{0.f};
 glm::quat mockCameraRot{1.f, 0.f, 0.f, 0.f};
 
 // setMockEyeCameras: each eye from its own world point (the glitch finder's front and side views in one eyeshot).
 struct EyeCams
 {
-    bool on{false};
+    bool      on{false};
     glm::vec3 at[2]{glm::vec3{0.f}, glm::vec3{0.f}};
-    float pitch[2]{0.f, 0.f}, yaw[2]{0.f, 0.f};
+    float     pitch[2]{0.f, 0.f}, yaw[2]{0.f, 0.f};
 };
 EyeCams eyeCams;
 
@@ -1872,12 +1954,12 @@ za::U64 mockResetCount = 0;
 
 void mockCamera_f()
 {
-    if(Cmd_Argc() == 1)
+    if (Cmd_Argc() == 1)
     {
         mockCameraSet = false;
         return;
     }
-    if(Cmd_Argc() != 6)
+    if (Cmd_Argc() != 6)
     {
         Con_Printf("usage: vr_mock_camera [<x> <y> <z> <pitch> <yaw>]\n");
         return;
@@ -1892,7 +1974,7 @@ void mockCamera_f()
 void mockStick_f()
 {
     const int hand = Cmd_Argc() == 4 ? mockHand(Cmd_Argv(1)) : -1;
-    if(hand < 0)
+    if (hand < 0)
     {
         Con_Printf("usage: vr_mock_stick <main|off> <x> <y>\n");
         return;
@@ -1901,26 +1983,26 @@ void mockStick_f()
 }
 
 // vr_mock_swing: the main hand swings on a 60cm arm around the shoulder, from behind the head
-// to in front of the chest and back, with exact velocities (as a runtime reports them). vr_mock_swing_both: the off hand
-// too, rigidly with it.
+// to in front of the chest and back, with exact velocities (as a runtime reports them). vr_mock_swing_both: the off
+// hand too, rigidly with it.
 void swing(Pose& hand, double time, float period)
 {
     const glm::vec3 shoulder{0.2f, 1.45f, 0.f};
-    constexpr float radius = 0.6f;
-    constexpr float centre = 0.6f; // radians forward from straight up
+    constexpr float radius    = 0.6f;
+    constexpr float centre    = 0.6f; // radians forward from straight up
     constexpr float amplitude = 0.9f;
 
-    const float w = 2.f * 3.14159265f / period;
-    const float phase = static_cast<float>(za::fmod(time, static_cast<double>(period))) * w;
-    const float theta = centre + amplitude * za::sin(phase);
+    const float w         = 2.f * 3.14159265f / period;
+    const float phase     = static_cast<float>(za::fmod(time, static_cast<double>(period))) * w;
+    const float theta     = centre + amplitude * za::sin(phase);
     const float thetaRate = amplitude * w * za::cos(phase);
 
     // theta 0 is straight up; increasing theta brings the hand forward (-z) and down.
-    hand.position = shoulder + radius * glm::vec3{0.f, za::cos(theta), -za::sin(theta)};
-    hand.orientation = glm::angleAxis(-(theta - 1.2f), glm::vec3{1.f, 0.f, 0.f});
-    hand.linearVelocity = radius * thetaRate * glm::vec3{0.f, -za::sin(theta), -za::cos(theta)};
+    hand.position        = shoulder + radius * glm::vec3{0.f, za::cos(theta), -za::sin(theta)};
+    hand.orientation     = glm::angleAxis(-(theta - 1.2f), glm::vec3{1.f, 0.f, 0.f});
+    hand.linearVelocity  = radius * thetaRate * glm::vec3{0.f, -za::sin(theta), -za::cos(theta)};
     hand.angularVelocity = glm::vec3{-thetaRate, 0.f, 0.f};
-    hand.velocityValid = true;
+    hand.velocityValid   = true;
 }
 
 // vr_mock_armpump: both hands pump forward and back from where they are (-z forward) as in running, `period` seconds a
@@ -1928,18 +2010,18 @@ void swing(Pose& hand, double time, float period)
 // swung from the elbow), with exact velocities.
 void armPump(Pose* hands, double time, float period, float amp, bool sync)
 {
-    const float w = 2.f * 3.14159265f / period;
+    const float w    = 2.f * 3.14159265f / period;
     const float base = static_cast<float>(za::fmod(time, static_cast<double>(period))) * w;
-    for(int h = 0; h < HAND_COUNT; h++)
+    for (int h = 0; h < HAND_COUNT; h++)
     {
         const float phase = base + (h == HAND_OFF && !sync ? 3.14159265f : 0.f);
-        const float s = za::sin(phase);
-        const float c = za::cos(phase);
-        Pose& hand = hands[h];
+        const float s     = za::sin(phase);
+        const float c     = za::cos(phase);
+        Pose&       hand  = hands[h];
         hand.position += glm::vec3{0.f, 0.25f * amp * s * s, -amp * s};
-        hand.linearVelocity = glm::vec3{0.f, 0.5f * amp * w * s * c, -amp * w * c};
+        hand.linearVelocity  = glm::vec3{0.f, 0.5f * amp * w * s * c, -amp * w * c};
         hand.angularVelocity = glm::vec3{0.f};
-        hand.velocityValid = true;
+        hand.velocityValid   = true;
     }
 }
 
@@ -1950,18 +2032,18 @@ struct ScriptedMotion
 {
     glm::vec3 lastPos{0.f};
     glm::vec3 velocity{0.f};
-    double lastMove = 0.0;
+    double    lastMove = 0.0;
 
     [[nodiscard]] glm::vec3 update(const glm::vec3& pos, double now)
     {
-        if(pos != lastPos)
+        if (pos != lastPos)
         {
             velocity = lastMove > 0.0 ? (pos - lastPos) / static_cast<float>(za::clamp(now - lastMove, 0.004, 0.05))
                                       : glm::vec3{0.f};
-            lastPos = pos;
+            lastPos  = pos;
             lastMove = now;
         }
-        else if(now - lastMove > 0.04)
+        else if (now - lastMove > 0.04)
         {
             velocity = glm::vec3{0.f};
         }
@@ -1969,29 +2051,29 @@ struct ScriptedMotion
     }
 };
 
-// A hand's turning, as its angular velocity (tracking space, radians a second), from its orientation's changes: the hands
-// turned by vr_mock_hand / vr_mock_hand_turn report it with vr_mock_turn_velocity 1 (the super shotgun's flick tests);
-// 0 (the default): none, as before.
+// A hand's turning, as its angular velocity (tracking space, radians a second), from its orientation's changes: the
+// hands turned by vr_mock_hand / vr_mock_hand_turn report it with vr_mock_turn_velocity 1 (the super shotgun's flick
+// tests); 0 (the default): none, as before.
 struct ScriptedTurn
 {
     glm::quat last{1.f, 0.f, 0.f, 0.f};
     glm::vec3 angVel{0.f};
-    double lastMove = 0.0;
+    double    lastMove = 0.0;
 
     [[nodiscard]] glm::vec3 update(const glm::quat& rot, double now)
     {
-        if(rot != last)
+        if (rot != last)
         {
-            const glm::quat d = glm::normalize(rot * glm::inverse(last));
-            const float angle = glm::angle(d);
-            angVel = lastMove > 0.0 && angle > 1e-5f
-                         ? glm::axis(d) * ((angle > glm::pi<float>() ? angle - glm::two_pi<float>() : angle) /
-                                              static_cast<float>(za::clamp(now - lastMove, 0.004, 0.05)))
-                         : glm::vec3{0.f};
-            last = rot;
+            const glm::quat d     = glm::normalize(rot * glm::inverse(last));
+            const float     angle = glm::angle(d);
+            angVel   = lastMove > 0.0 && angle > 1e-5f
+                           ? glm::axis(d) * ((angle > glm::pi<float>() ? angle - glm::two_pi<float>() : angle) /
+                                             static_cast<float>(za::clamp(now - lastMove, 0.004, 0.05)))
+                           : glm::vec3{0.f};
+            last     = rot;
             lastMove = now;
         }
-        else if(now - lastMove > 0.04)
+        else if (now - lastMove > 0.04)
         {
             angVel = glm::vec3{0.f};
         }
@@ -2028,7 +2110,7 @@ public:
 
     void stop() override
     {
-        for(gfx::Texture& tex : textures)
+        for (gfx::Texture& tex : textures)
         {
             gfx::destroyTexture(tex);
             tex = 0;
@@ -2038,44 +2120,44 @@ public:
 
     [[nodiscard]] bool beginFrame(TrackingState& tracking, FrameState& frame) override
     {
-        if(frameBegun)
+        if (frameBegun)
         {
             endFrame(false); // the previous frame was not rendered (as OpenXR's backend ends it)
         }
         frameBegun = true;
-        if(vr_mock_refresh.value > 0.f)
+        if (vr_mock_refresh.value > 0.f)
         {
             // vr_mock_refresh: a runtime's predicted display period (dynres's budget: the GPU benchmark at 120 Hz)
             profile::noteDisplayPeriod(1000.0 / za::clamp(static_cast<double>(vr_mock_refresh.value), 30.0, 240.0));
         }
-        if(seenResets != mockResetCount)
+        if (seenResets != mockResetCount)
         {
             // resetMockState (vr_test_reset): the scripted moves as a new backend's
             seenResets = mockResetCount;
             za::fill(handMotion, ScriptedMotion{});
             za::fill(handTurn, ScriptedTurn{});
-            headMotion = ScriptedMotion{};
+            headMotion  = ScriptedMotion{};
             shake.start = -1.0;
             shake.frame = -10;
         }
 
         glm::vec3 playVel[HAND_COUNT + 1], playAngVel[HAND_COUNT + 1];
-        bool played[HAND_COUNT + 1]{};
+        bool      played[HAND_COUNT + 1]{};
         playFrame(realtime, playVel, playAngVel, played);
         aimFrame();
         walkFrame();
         followFrame();
 
-        tracking = standingPose();
+        tracking       = standingPose();
         tracking.input = mockInput;
-        tracking.time = realtime;
-        for(int h = 0; h < HAND_COUNT; h++)
+        tracking.time  = realtime;
+        for (int h = 0; h < HAND_COUNT; h++)
         {
-            if(HandGlide& g = handGlide[h]; g.start >= 0.0)
+            if (HandGlide& g = handGlide[h]; g.start >= 0.0)
             {
                 const double t = za::clamp((realtime - g.start) / za::max(g.length, 1e-3), 0.0, 1.0);
                 mockHandPos[h] = glm::mix(g.from, g.to, static_cast<float>(t));
-                if(t >= 1.0)
+                if (t >= 1.0)
                 {
                     g.start = -1.0;
                 }
@@ -2085,114 +2167,121 @@ public:
             const glm::vec3 lifted = h == HAND_MAIN ? glm::vec3{0.f, vr_mock_hand_lift.value, vr_mock_hand_pull.value}
                                                     : glm::vec3{0.f, 0.f, vr_mock_hand_pull_off.value};
             tracking.hands[h].position = (mockHandSet[h] ? mockHandPos[h] : tracking.hands[h].position) + lifted;
-            if(mockHandRotSet[h])
+            if (mockHandRotSet[h])
             {
                 tracking.hands[h].orientation = mockHandRot[h];
             }
         }
-        if(mockHandSet[mockHead])
+        if (mockHandSet[mockHead])
         {
             tracking.head.position = mockHandPos[mockHead];
         }
         tracking.head.orientation = mockHeadOrientation;
-        if(vr_mock_shake.value != 0.f || vr_mock_shake_turn.value != 0.f)
+        if (vr_mock_shake.value != 0.f || vr_mock_shake_turn.value != 0.f)
         {
             // A shaky head (vr_mock_shake): quick small turns (a few incommensurate sines on each axis) and a small
-            // wobble of the position (4 mm a degree), over a slow turn (vr_mock_shake_turn), from when it starts. Driven
-            // by realtime, which vr_fixed_frames steps by 1/72 s a frame: the same poses every run.
+            // wobble of the position (4 mm a degree), over a slow turn (vr_mock_shake_turn), from when it starts.
+            // Driven by realtime, which vr_fixed_frames steps by 1/72 s a frame: the same poses every run.
             double& shakeStart = shake.start;
-            int& shakeFrame = shake.frame;
-            if(host_framecount > shakeFrame + 1)
+            int&    shakeFrame = shake.frame;
+            if (host_framecount > shakeFrame + 1)
             {
                 shakeStart = realtime; // the shake's time from when it starts
             }
-            shakeFrame = host_framecount;
-            const float t = static_cast<float>(realtime - shakeStart);
-            const float a = glm::radians(vr_mock_shake.value);
-            const auto wave = [t](float f1, float f2, float f3, float phase) {
+            shakeFrame       = host_framecount;
+            const float t    = static_cast<float>(realtime - shakeStart);
+            const float a    = glm::radians(vr_mock_shake.value);
+            const auto  wave = [t](float f1, float f2, float f3, float phase)
+            {
                 return 0.5f * za::sin(6.2831853f * f1 * t + phase) +
                        0.3f * za::sin(6.2831853f * f2 * t + 2.1f * phase + 1.f) +
                        0.2f * za::sin(6.2831853f * f3 * t + 3.7f * phase + 2.f);
             };
-            const float yaw = glm::radians(vr_mock_shake_turn.value) * t + a * wave(5.3f, 8.9f, 12.7f, 0.3f);
-            const float pitch = a * wave(6.1f, 9.7f, 13.1f, 1.7f);
-            const float roll = a * wave(4.9f, 7.3f, 11.3f, 2.9f);
+            const float yaw           = glm::radians(vr_mock_shake_turn.value) * t + a * wave(5.3f, 8.9f, 12.7f, 0.3f);
+            const float pitch         = a * wave(6.1f, 9.7f, 13.1f, 1.7f);
+            const float roll          = a * wave(4.9f, 7.3f, 11.3f, 2.9f);
             tracking.head.orientation = glm::angleAxis(yaw, glm::vec3{0.f, 1.f, 0.f}) * mockHeadOrientation *
                                         glm::angleAxis(-pitch, glm::vec3{1.f, 0.f, 0.f}) *
                                         glm::angleAxis(roll, glm::vec3{0.f, 0.f, -1.f});
-            const float m = 0.004f * vr_mock_shake.value;
-            tracking.head.position += m * glm::vec3{wave(5.7f, 9.1f, 12.1f, 0.9f), wave(6.7f, 8.3f, 11.9f, 2.3f),
-                                              wave(4.3f, 7.9f, 10.9f, 1.1f)};
+            const float m             = 0.004f * vr_mock_shake.value;
+            tracking.head.position += m * glm::vec3{wave(5.7f, 9.1f, 12.1f, 0.9f),
+                                                    wave(6.7f, 8.3f, 11.9f, 2.3f),
+                                                    wave(4.3f, 7.9f, 10.9f, 1.1f)};
         }
         const bool swingBoth = vr_mock_swing.value > 0.f && vr_mock_swing_both.value != 0.f;
-        if(vr_mock_swing.value > 0.f)
+        if (vr_mock_swing.value > 0.f)
         {
             // vr_mock_swing_both: the off hand goes with it rigidly, as it was from the main hand (both hands on one
             // weapon swinging it).
             const Pose before = tracking.hands[HAND_MAIN];
             swing(tracking.hands[HAND_MAIN], realtime, vr_mock_swing.value);
-            if(swingBoth)
+            if (swingBoth)
             {
-                const Pose& m = tracking.hands[HAND_MAIN];
-                Pose& o = tracking.hands[HAND_OFF];
+                const Pose&     m    = tracking.hands[HAND_MAIN];
+                Pose&           o    = tracking.hands[HAND_OFF];
                 const glm::quat turn = m.orientation * glm::inverse(before.orientation);
-                o.position = m.position + turn * (o.position - before.position);
-                o.orientation = turn * o.orientation;
-                o.linearVelocity = m.linearVelocity + glm::cross(m.angularVelocity, o.position - m.position);
-                o.angularVelocity = m.angularVelocity;
-                o.velocityValid = true;
+                o.position           = m.position + turn * (o.position - before.position);
+                o.orientation        = turn * o.orientation;
+                o.linearVelocity     = m.linearVelocity + glm::cross(m.angularVelocity, o.position - m.position);
+                o.angularVelocity    = m.angularVelocity;
+                o.velocityValid      = true;
             }
         }
 
         const bool pumping = vr_mock_armpump.value > 0.f;
-        if(pumping)
+        if (pumping)
         {
             armPump(tracking.hands, realtime, vr_mock_armpump.value, vr_mock_armpump_amp.value, vr_mock_armpump_sync.value != 0.f);
         }
 
         // Hands moved by vr_mock_hand report the velocity of the motion, as a runtime would.
-        for(int h = 0; h < HAND_COUNT; h++)
+        for (int h = 0; h < HAND_COUNT; h++)
         {
             Pose& hand = tracking.hands[h];
-            if((h == HAND_MAIN && vr_mock_swing.value > 0.f) || (h == HAND_OFF && swingBoth) || pumping)
+            if ((h == HAND_MAIN && vr_mock_swing.value > 0.f) || (h == HAND_OFF && swingBoth) || pumping)
             {
                 continue; // exact velocities
             }
-            hand.linearVelocity = handMotion[h].update(hand.position, realtime);
+            hand.linearVelocity     = handMotion[h].update(hand.position, realtime);
             const glm::vec3 turning = handTurn[h].update(hand.orientation, realtime);
-            hand.angularVelocity = vr_mock_turn_velocity.value ? turning : glm::vec3{0.f};
-            if(const HandGlide& g = handGlide[h]; g.start >= 0.0)
+            hand.angularVelocity    = vr_mock_turn_velocity.value ? turning : glm::vec3{0.f};
+            if (const HandGlide& g = handGlide[h]; g.start >= 0.0)
             {
                 hand.linearVelocity = (g.to - g.from) / static_cast<float>(za::max(g.length, 1e-3)); // the glide's own
             }
-            if(played[h])
+            if (played[h])
             {
-                hand.linearVelocity = playVel[h]; // vr_mock_play: the motion's own
+                hand.linearVelocity  = playVel[h]; // vr_mock_play: the motion's own
                 hand.angularVelocity = playAngVel[h];
             }
             hand.velocityValid = true;
         }
 
         // The mock stands for Quest controllers: with vr_controller_legacy_pose its hands are the raw poses the real
-        // backend makes of a Touch controller's grip pose, whose grip lies where it would (the Show Controller preview).
-        // With vr_mock_grip_velocity, the grip's velocity too, as the OpenXR backend reports it (toLegacyPose): the raw
-        // point's, less the turn's swing of the raw point about the grip.
-        for(int h = 0; h < HAND_COUNT; h++)
+        // backend makes of a Touch controller's grip pose, whose grip lies where it would (the Show Controller
+        // preview). With vr_mock_grip_velocity, the grip's velocity too, as the OpenXR backend reports it
+        // (toLegacyPose): the raw point's, less the turn's swing of the raw point about the grip.
+        for (int h = 0; h < HAND_COUNT; h++)
         {
-            Pose& hand = tracking.hands[h];
-            tracking.gripInHand[h] = vr_controller_legacy_pose.value ? legacyGripInRaw(true, h == HAND_MAIN ? 1 : 0) : GripInRaw{};
+            Pose& hand             = tracking.hands[h];
+            tracking.gripInHand[h] = vr_controller_legacy_pose.value ? legacyGripInRaw(true, h == HAND_MAIN ? 1 : 0)
+                                                                     : GripInRaw{};
             hand.gripVelocityValid = vr_mock_grip_velocity.value != 0.f && vr_controller_legacy_pose.value != 0.f;
             hand.gripVelocity = hand.gripVelocityValid
-                                    ? hand.linearVelocity - glm::cross(hand.angularVelocity, -(hand.orientation * tracking.gripInHand[h].offset))
+                                    ? hand.linearVelocity - glm::cross(hand.angularVelocity,
+                                                                       -(hand.orientation * tracking.gripInHand[h].offset))
                                     : glm::vec3{0.f};
             // vr_mock_angvel_local: the angular velocity in the controller's own frame, as VirtualDesktopXR reports it,
             // and the legacy pose's velocity the OpenXR backend's toLegacyPose makes with it (vr_angvel.cpp fixes both).
-            if(vr_mock_angvel_local.value)
+            if (vr_mock_angvel_local.value)
             {
-                hand.angularVelocity = glm::inverse(angvel::controllerFrame(hand, tracking.gripInHand[h])) * hand.angularVelocity;
-                if(hand.gripVelocityValid)
+                hand.angularVelocity = glm::inverse(angvel::controllerFrame(hand, tracking.gripInHand[h])) *
+                                       hand.angularVelocity;
+                if (hand.gripVelocityValid)
                 {
-                    hand.linearVelocity = hand.gripVelocity + glm::cross(hand.angularVelocity, -(hand.orientation * tracking.gripInHand[h].offset));
+                    hand.linearVelocity = hand.gripVelocity +
+                                          glm::cross(hand.angularVelocity,
+                                                     -(hand.orientation * tracking.gripInHand[h].offset));
                 }
             }
         }
@@ -2202,48 +2291,51 @@ public:
 
         // The head likewise (a lunge scripted with vr_mock_hand head).
         tracking.head.linearVelocity = headMotion.update(tracking.head.position, realtime);
-        tracking.head.velocityValid = true;
-        lastHead = tracking.head;
+        tracking.head.velocityValid  = true;
+        lastHead                     = tracking.head;
 
         frame.shouldRender = true;
-        for(int eye = 0; eye < 2; eye++)
+        for (int eye = 0; eye < 2; eye++)
         {
             frame.eyes[eye].pose = tracking.head;
-            if(mockCameraSet)
+            if (mockCameraSet)
             {
-                frame.eyes[eye].pose.position = mockCameraPos;
+                frame.eyes[eye].pose.position    = mockCameraPos;
                 frame.eyes[eye].pose.orientation = mockCameraRot;
             }
             const hands::State& hs = hands::current();
-            if(eyeCams.on && hs.valid)
+            if (eyeCams.on && hs.valid)
             {
                 // (the world point in the tracking space: from the head's world place, the play space's axes)
-                glm::vec3 fwd, right, up;
+                glm::vec3   fwd, right, up;
                 const float ps = hands::playSpaceYaw();
                 hands::angleVectors(glm::vec3{0.f, ps, 0.f}, fwd, right, up);
-                const glm::vec3 d = (eyeCams.at[eye] - hs.head) / units::metresToUnits();
-                frame.eyes[eye].pose.position = tracking.head.position + glm::vec3{glm::dot(d, right), glm::dot(d, up), -glm::dot(d, fwd)};
-                frame.eyes[eye].pose.orientation = glm::angleAxis(glm::radians(eyeCams.yaw[eye] - ps), glm::vec3{0.f, 1.f, 0.f}) *
-                                                   glm::angleAxis(-glm::radians(eyeCams.pitch[eye]), glm::vec3{1.f, 0.f, 0.f});
-                frame.eyes[eye].fov = Fov{};
+                const glm::vec3 d             = (eyeCams.at[eye] - hs.head) / units::metresToUnits();
+                frame.eyes[eye].pose.position = tracking.head.position +
+                                                glm::vec3{glm::dot(d, right), glm::dot(d, up), -glm::dot(d, fwd)};
+                frame.eyes[eye]
+                    .pose.orientation = glm::angleAxis(glm::radians(eyeCams.yaw[eye] - ps), glm::vec3{0.f, 1.f, 0.f}) *
+                                        glm::angleAxis(-glm::radians(eyeCams.pitch[eye]), glm::vec3{1.f, 0.f, 0.f});
+                frame.eyes[eye].fov   = Fov{};
                 continue;
             }
             frame.eyes[eye].pose.position.x += eye == 0 ? -halfIpd : halfIpd;
             const Fov f = mockEyeFov(eye);
-            frame.eyes[eye].fov = {reducedFovAngle(f.left), reducedFovAngle(f.right), reducedFovAngle(f.up), reducedFovAngle(f.down)};
+            frame.eyes[eye].fov =
+                {reducedFovAngle(f.left), reducedFovAngle(f.right), reducedFovAngle(f.up), reducedFovAngle(f.down)};
         }
         // vr_mock_gaze "right up" (degrees from the head's forward): a tracked gaze (vr_foveated_gaze).
         frame.gaze = Pose{};
-        if(vr_mock_gaze.string[0] && vr_mock_eye_tracking.value != 0.f)
+        if (vr_mock_gaze.string[0] && vr_mock_eye_tracking.value != 0.f)
         {
-            char* end = nullptr;
-            const float right = strtof(vr_mock_gaze.string, &end);
-            const float up = end ? strtof(end, nullptr) : 0.f;
-            frame.gaze = tracking.head;
+            char*       end        = nullptr;
+            const float right      = strtof(vr_mock_gaze.string, &end);
+            const float up         = end ? strtof(end, nullptr) : 0.f;
+            frame.gaze             = tracking.head;
             frame.gaze.orientation = tracking.head.orientation *
                                      glm::angleAxis(glm::radians(-right), glm::vec3{0.f, 1.f, 0.f}) *
                                      glm::angleAxis(glm::radians(up), glm::vec3{1.f, 0.f, 0.f});
-            frame.gaze.valid = true;
+            frame.gaze.valid       = true;
         }
 
         return true;
@@ -2251,18 +2343,18 @@ public:
 
     void eyeResolution(int& width, int& height) const override
     {
-        width = width_;
+        width  = width_;
         height = height_;
     }
 
     [[nodiscard]] EyeSizes eyeSizes() const override
     {
         EyeSizes s;
-        s.recommendedWidth = imageWidth;
+        s.recommendedWidth  = imageWidth;
         s.recommendedHeight = imageHeight;
         s.maxWidth = s.maxHeight = maxImageSize;
-        s.width = width_;
-        s.height = height_;
+        s.width                  = width_;
+        s.height                 = height_;
         return s;
     }
 
@@ -2270,11 +2362,11 @@ public:
     // 17% of it, as a headset's lenses hide), to test vr_visibility_mask.
     [[nodiscard]] const HiddenArea* hiddenArea(int /* eye */) const override
     {
-        if(vr_mock_hidden_area.value == 0.f)
+        if (vr_mock_hidden_area.value == 0.f)
         {
             return nullptr;
         }
-        if(hidden_.vertices.empty())
+        if (hidden_.vertices.empty())
         {
             makeHiddenArea();
         }
@@ -2312,9 +2404,9 @@ public:
         const double t0 = Sys_DoubleTime();
         xrstall::debugStall();
         xrstall::frame(0.0, (Sys_DoubleTime() - t0) * 1000.0, 0.0, "MOCK");
-        if(!rendered && lastHead.valid)
+        if (!rendered && lastHead.valid)
         {
-            if(!panelShown && realtime - panelLastShown > 1.0)
+            if (!panelShown && realtime - panelLastShown > 1.0)
             {
                 panelPlaced = placeRuntimePanel(lastHead);
             }
@@ -2325,7 +2417,7 @@ public:
 
     [[nodiscard]] bool runtimePanel(Pose& pose, glm::vec2& size) const override
     {
-        if(!panelShown)
+        if (!panelShown)
         {
             return false;
         }
@@ -2336,38 +2428,38 @@ public:
     }
 
 private:
-    bool frameBegun{false};
-    Pose lastHead;
-    Pose panelPlaced;
-    bool panelShown{false};
+    bool   frameBegun{false};
+    Pose   lastHead;
+    Pose   panelPlaced;
+    bool   panelShown{false};
     double panelLastShown{-10.0};
 
-    gfx::Texture textures[2]{};
-    int width_{0};
-    int height_{0};
+    gfx::Texture       textures[2]{};
+    int                width_{0};
+    int                height_{0};
     mutable HiddenArea hidden_;
 
     // The eye images, at the recommended size like a runtime's (vr_render_scale does not change
     // them: the eyes are resampled into them).
     void ensureTextures()
     {
-        if(textures[0])
+        if (textures[0])
         {
             return;
         }
         // vr_mock_eye_size: other sizes, to measure the resample (vr_upscale) at a headset's.
         const int size = vr_mock_eye_size.value > 0.f
-            ? za::clamp(static_cast<int>(vr_mock_eye_size.value), 256, maxImageSize)
-            : imageWidth;
+                             ? za::clamp(static_cast<int>(vr_mock_eye_size.value), 256, maxImageSize)
+                             : imageWidth;
         // vr_mock_eye_height: a headset's taller images (the GPU benchmark's Quest 3 at VD's Ultra).
         const int height = vr_mock_eye_height.value > 0.f
-            ? za::clamp(static_cast<int>(vr_mock_eye_height.value), 256, maxImageSize)
-            : size;
-        for(gfx::Texture& tex : textures)
+                               ? za::clamp(static_cast<int>(vr_mock_eye_height.value), 256, maxImageSize)
+                               : size;
+        for (gfx::Texture& tex : textures)
         {
             tex = gfx::createTexture(size, height, nullptr, false, "xr swapchain image (mock)");
         }
-        width_ = size;
+        width_  = size;
         height_ = height;
     }
 
@@ -2376,34 +2468,34 @@ private:
     // to the mock's field of view (Fov{}: 0.8 radians each way).
     void makeHiddenArea() const
     {
-        constexpr int segments = 64; // a multiple of 8: the corners' rays are among them
-        constexpr float radius = 1.04f;
-        const float tangent = za::tan(Fov{}.right);
-        for(int i = 0; i < segments; i++)
+        constexpr int   segments = 64; // a multiple of 8: the corners' rays are among them
+        constexpr float radius   = 1.04f;
+        const float     tangent  = za::tan(Fov{}.right);
+        for (int i = 0; i < segments; i++)
         {
-            const float a = 2.f * 3.14159265f * static_cast<float>(i) / segments;
+            const float     a = 2.f * 3.14159265f * static_cast<float>(i) / segments;
             const glm::vec2 dir{za::cos(a), za::sin(a)};
-            const float toEdge = 1.f / za::max(za::fabs(dir.x), za::fabs(dir.y));
+            const float     toEdge = 1.f / za::max(za::fabs(dir.x), za::fabs(dir.y));
             hidden_.vertices.pushBack(dir * za::min(radius, toEdge) * tangent); // inner
-            hidden_.vertices.pushBack(dir * toEdge * tangent);                      // outer
+            hidden_.vertices.pushBack(dir * toEdge * tangent);                  // outer
         }
-        for(int i = 0; i < segments; i++)
+        for (int i = 0; i < segments; i++)
         {
             const za::U32 in0 = 2 * i, out0 = 2 * i + 1;
             const za::U32 in1 = 2 * ((i + 1) % segments), out1 = in1 + 1;
-            for(za::U32 v : {in0, out0, out1, in0, out1, in1})
+            for (za::U32 v : {in0, out0, out1, in0, out1, in1})
             {
                 hidden_.indices.pushBack(v);
             }
         }
     }
     ScriptedMotion handMotion[HAND_COUNT];
-    ScriptedTurn handTurn[HAND_COUNT];
+    ScriptedTurn   handTurn[HAND_COUNT];
     ScriptedMotion headMotion; // headbutts
     struct
     {
         double start{-1.0}; // realtime when the shake started (vr_mock_shake)
-        int frame{-10};      // the last frame it moved the head (host_framecount): a gap starts it again
+        int    frame{-10};  // the last frame it moved the head (host_framecount): a gap starts it again
     } shake;
     za::U64 seenResets = 0; // mockResetCount when the scripted moves last started again
 };
@@ -2416,12 +2508,12 @@ TrackingState standingPose()
 
     TrackingState out;
     out.head.position = {0.f, eyeHeight, 0.f};
-    out.head.valid = true;
+    out.head.valid    = true;
 
     // Hands at chest height, 40cm forward, 20cm to each side.
-    out.hands[HAND_OFF].position = {-0.2f, eyeHeight - 0.4f, -0.4f};
+    out.hands[HAND_OFF].position  = {-0.2f, eyeHeight - 0.4f, -0.4f};
     out.hands[HAND_MAIN].position = {0.2f, eyeHeight - 0.4f, -0.4f};
-    for(Pose& hand : out.hands)
+    for (Pose& hand : out.hands)
     {
         hand.valid = true;
     }
@@ -2434,7 +2526,8 @@ void registerMockCommands()
     Cmd_AddCommand("vr_mock_button", mockButton_f);
     Cmd_AddCommand("vr_mock_stick", mockStick_f);
     Cmd_AddCommand("vr_mock_hand", mockHand_f);
-    Cmd_AddCommand("vr_mock_hand_turn", mockHandTurn_f);    Cmd_AddCommand("vr_mock_hand_to", mockHandTo_f);
+    Cmd_AddCommand("vr_mock_hand_turn", mockHandTurn_f);
+    Cmd_AddCommand("vr_mock_hand_to", mockHandTo_f);
     Cmd_AddCommand("vr_mock_hand_aim", mockHandAim_f);
     Cmd_AddCommand("vr_mock_hand_follow", mockHandFollow_f);
     Cmd_AddCommand("vr_mock_walk_to", mockWalkTo_f);
@@ -2456,36 +2549,36 @@ void resetMockState()
     mockHeadOrientation = glm::quat{1.f, 0.f, 0.f, 0.f};
     za::fill(playAnchor, glm::vec3{0.f});
     za::fill(playAnchored, false);
-    for(za::Vector<PlayKey>& keys : playKeys)
+    for (za::Vector<PlayKey>& keys : playKeys)
     {
         keys.clear();
     }
     playButtons.clear();
-    for(za::Vector<PlayGrip>& grips : playGrips)
+    for (za::Vector<PlayGrip>& grips : playGrips)
     {
         grips.clear();
     }
     playNextButton = 0;
-    playStart = -1.0;
-    playEnd = 0.0;
+    playStart      = -1.0;
+    playEnd        = 0.0;
     za::fill(mockAim, MockAim{});
-    mockWalk = MockWalk{};
-    mockTurn = MockTurn{};
+    mockWalk      = MockWalk{};
+    mockTurn      = MockTurn{};
     mockCameraSet = false;
     mockCameraPos = glm::vec3{0.f};
     mockCameraRot = glm::quat{1.f, 0.f, 0.f, 0.f};
-    eyeCams = EyeCams{};
+    eyeCams       = EyeCams{};
     mockResetCount++;
 }
 
 void setMockEyeCameras(bool on, const glm::vec3* at, const float* pitchDeg, const float* yawDeg)
 {
     eyeCams.on = on && at && pitchDeg && yawDeg;
-    for(int eye = 0; eye < 2 && eyeCams.on; eye++)
+    for (int eye = 0; eye < 2 && eyeCams.on; eye++)
     {
-        eyeCams.at[eye] = at[eye];
+        eyeCams.at[eye]    = at[eye];
         eyeCams.pitch[eye] = pitchDeg[eye];
-        eyeCams.yaw[eye] = yawDeg[eye];
+        eyeCams.yaw[eye]   = yawDeg[eye];
     }
 }
 

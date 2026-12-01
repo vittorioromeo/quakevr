@@ -55,8 +55,8 @@ struct Grid
 // Whether the point `p` (a hand) presses the button whose middle is `centre`.
 [[nodiscard]] inline bool pressedBy(const Frame& f, const Grid& g, const glm::vec3& centre, const glm::vec3& p)
 {
-    const float m2u = units::metresToUnits();
-    const glm::vec3 d = p - centre;
+    const float     m2u = units::metresToUnits();
+    const glm::vec3 d   = p - centre;
     return za::fabs(glm::dot(d, f.right)) <= (g.width * 0.5f + 0.01f) * m2u &&
            za::fabs(glm::dot(d, f.up)) <= (g.height * 0.5f + 0.01f) * m2u &&
            za::fabs(glm::dot(d, f.normal)) <= g.depth * m2u;
@@ -66,9 +66,9 @@ struct Grid
 template <typename CentreFn, typename ShownFn>
 [[nodiscard]] int buttonUnder(const Frame& f, const Grid& g, int count, const glm::vec3& p, CentreFn&& centre, ShownFn&& shown)
 {
-    for(int b = 0; b < count; b++)
+    for (int b = 0; b < count; b++)
     {
-        if(shown(b) && pressedBy(f, g, centre(b), p))
+        if (shown(b) && pressedBy(f, g, centre(b), p))
         {
             return b;
         }
@@ -80,9 +80,9 @@ template <typename CentreFn, typename ShownFn>
 template <typename T>
 void pushUndo(za::Vector<T>& undo, int max, T&& item)
 {
-    if(static_cast<int>(undo.size()) >= max)
+    if (static_cast<int>(undo.size()) >= max)
     {
-        for(int i = 0; i + 1 < static_cast<int>(undo.size()); i++)
+        for (int i = 0; i + 1 < static_cast<int>(undo.size()); i++)
         {
             undo[static_cast<za::SizeT>(i)] = static_cast<T&&>(undo[static_cast<za::SizeT>(i + 1)]);
         }
@@ -99,12 +99,27 @@ void say(za::String& line, double& until, const char* tool, const za::String& te
 
 struct Rect
 {
-    float x0{0.f}, y0{0.f}, x1{0.f}, y1{0.f};
-    [[nodiscard]] bool contains(const glm::vec2& p) const { return p.x >= x0 && p.x < x1 && p.y >= y0 && p.y < y1; }
-    [[nodiscard]] float cx() const { return (x0 + x1) * 0.5f; }
-    [[nodiscard]] float cy() const { return (y0 + y1) * 0.5f; }
-    [[nodiscard]] float w() const { return x1 - x0; }
-    [[nodiscard]] float h() const { return y1 - y0; }
+    float              x0{0.f}, y0{0.f}, x1{0.f}, y1{0.f};
+    [[nodiscard]] bool contains(const glm::vec2& p) const
+    {
+        return p.x >= x0 && p.x < x1 && p.y >= y0 && p.y < y1;
+    }
+    [[nodiscard]] float cx() const
+    {
+        return (x0 + x1) * 0.5f;
+    }
+    [[nodiscard]] float cy() const
+    {
+        return (y0 + y1) * 0.5f;
+    }
+    [[nodiscard]] float w() const
+    {
+        return x1 - x0;
+    }
+    [[nodiscard]] float h() const
+    {
+        return y1 - y0;
+    }
 };
 
 void fill(const Rect& r, const glm::vec4& c);

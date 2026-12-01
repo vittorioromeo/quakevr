@@ -1,16 +1,16 @@
-// vr_muzzlewisps.hpp -- smoke wisps off your guns' barrels after you stop firing (archive/ROUND23.md, "Persistent muzzle
-// wisps"): once a gun has not fired for a moment (vr_gunfx_wisp_delay), each of its barrels (the shotgun's one, the
-// super shotgun's and the nailgun's two; the thunderbolt's one, faint and blue-grey) trails a very thin, faint, soft line of smoke for a few seconds
-// (vr_gunfx_wisp_time), following the muzzle as the gun moves: the smoke left behind rises and curls in a slow
-// turbulent flow (a divergence-free field: it curls, never bunches up), widening and fading over vr_gunfx_wisp_fade.
-// Each barrel's trail is a chain of points let go at the muzzle (a ring of them: nothing allocated), drawn as one soft
-// ribbon (vr_ribbons.hpp), all of them in one draw. Your guns only; settings: Weapons > Weapon Effects > Gunfire
-// Particles (vr_gunfx_wisp*). vr_debug_gunfx 1 prints "gunfx wisps start ..." as a gun's start (and how long after its
-// last shot) and "gunfx wisps faded ..." once they are gone.
+// vr_muzzlewisps.hpp -- smoke wisps off your guns' barrels after you stop firing (archive/ROUND23.md, "Persistent
+// muzzle wisps"): once a gun has not fired for a moment (vr_gunfx_wisp_delay), each of its barrels (the shotgun's one,
+// the super shotgun's and the nailgun's two; the thunderbolt's one, faint and blue-grey) trails a very thin, faint,
+// soft line of smoke for a few seconds (vr_gunfx_wisp_time), following the muzzle as the gun moves: the smoke left
+// behind rises and curls in a slow turbulent flow (a divergence-free field: it curls, never bunches up), widening and
+// fading over vr_gunfx_wisp_fade. Each barrel's trail is a chain of points let go at the muzzle (a ring of them:
+// nothing allocated), drawn as one soft ribbon (vr_ribbons.hpp), all of them in one draw. Your guns only; settings:
+// Weapons > Weapon Effects > Gunfire Particles (vr_gunfx_wisp*). vr_debug_gunfx 1 prints "gunfx wisps start ..." as a
+// gun's start (and how long after its last shot) and "gunfx wisps faded ..." once they are gone.
 //
 // Blowing on them (vr_smoke_blow, opt-in; vr_smoke_blow_* tunables): with smoke near your mouth the microphone's level
-// is listened to (voicenotes::micLevel); above the threshold for a moment, the smoke within reach of your mouth is pushed
-// the way you face and ages faster. vr_smoke_blow_check tests it with a fake level on fake wisps.
+// is listened to (voicenotes::micLevel); above the threshold for a moment, the smoke within reach of your mouth is
+// pushed the way you face and ages faster. vr_smoke_blow_check tests it with a fake level on fake wisps.
 
 #pragma once
 
@@ -21,16 +21,16 @@ namespace qvr::muzzlewisps
 
 constexpr int maxBarrels = 2;
 
-// Your hand's gun this frame (gunfx::handFrame): its barrels' muzzles, the way they point, and how its shots charge them
-// (a shot's share of full smoke, 0 none: the gun leaves no wisps), how thick the smoke is (its opacity at full) and its
-// tint (times its grey: the thunderbolt's blue-grey).
+// Your hand's gun this frame (gunfx::handFrame): its barrels' muzzles, the way they point, and how its shots charge
+// them (a shot's share of full smoke, 0 none: the gun leaves no wisps), how thick the smoke is (its opacity at full)
+// and its tint (times its grey: the thunderbolt's blue-grey).
 struct Gun
 {
     glm::vec3 at[maxBarrels]{};
-    int barrels{0};
+    int       barrels{0};
     glm::vec3 fwd{1.f, 0.f, 0.f};
-    float charge{0.f};
-    float alpha{0.f};
+    float     charge{0.f};
+    float     alpha{0.f};
     glm::vec3 tint{1.f};
 };
 

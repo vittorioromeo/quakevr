@@ -21,9 +21,9 @@ namespace qvrc
 za::String readRaw(const fs::path& p, bool* ok)
 {
     FILE* f = _wfopen(p.c_str(), L"rb");
-    if(!f)
+    if (!f)
     {
-        if(ok)
+        if (ok)
         {
             *ok = false;
         }
@@ -33,13 +33,13 @@ za::String readRaw(const fs::path& p, bool* ok)
     _fseeki64(f, 0, SEEK_END);
     const long long size = _ftelli64(f);
     _fseeki64(f, 0, SEEK_SET);
-    if(size > 0)
+    if (size > 0)
     {
         s.resize(static_cast<za::SizeT>(size));
         s.resize(fread(s.data(), 1, s.size(), f));
     }
     fclose(f);
-    if(ok)
+    if (ok)
     {
         *ok = true;
     }
@@ -49,18 +49,18 @@ za::String readRaw(const fs::path& p, bool* ok)
 za::String readText(const fs::path& p, bool* ok)
 {
     za::String s = readRaw(p, ok);
-    if(s.find('\r') == npos)
+    if (s.find('\r') == npos)
     {
         return s;
     }
     za::String o;
     o.reserve(s.size());
-    for(za::SizeT i = 0; i < s.size(); ++i)
+    for (za::SizeT i = 0; i < s.size(); ++i)
     {
-        if(s[i] == '\r')
+        if (s[i] == '\r')
         {
             o += '\n';
-            if(i + 1 < s.size() && s[i + 1] == '\n')
+            if (i + 1 < s.size() && s[i + 1] == '\n')
             {
                 ++i;
             }
@@ -76,7 +76,7 @@ za::String readText(const fs::path& p, bool* ok)
 bool writeRaw(const fs::path& p, za::StringView data)
 {
     FILE* f = _wfopen(p.c_str(), L"wb");
-    if(!f)
+    if (!f)
     {
         return false;
     }
@@ -87,23 +87,24 @@ bool writeRaw(const fs::path& p, za::StringView data)
 za::Vector<fs::path> listFiles(const fs::path& dir, const za::Vector<za::StringView>& exts, bool recursive)
 {
     za::Vector<fs::path> out;
-    std::error_code ec;
-    auto want = [&](const fs::directory_entry& e) {
-        if(!e.is_regular_file(ec))
+    std::error_code      ec;
+    auto                 want = [&](const fs::directory_entry& e)
+    {
+        if (!e.is_regular_file(ec))
         {
             return false;
         }
-        if(exts.empty())
+        if (exts.empty())
         {
             return true;
         }
         return has(exts, za::StringView{pathStr(e.path().extension())});
     };
-    if(recursive)
+    if (recursive)
     {
-        for(fs::recursive_directory_iterator it(dir, ec), end; !ec && it != end; it.increment(ec))
+        for (fs::recursive_directory_iterator it(dir, ec), end; !ec && it != end; it.increment(ec))
         {
-            if(want(*it))
+            if (want(*it))
             {
                 out.pushBack(it->path());
             }
@@ -111,9 +112,9 @@ za::Vector<fs::path> listFiles(const fs::path& dir, const za::Vector<za::StringV
     }
     else
     {
-        for(fs::directory_iterator it(dir, ec), end; !ec && it != end; it.increment(ec))
+        for (fs::directory_iterator it(dir, ec), end; !ec && it != end; it.increment(ec))
         {
-            if(want(*it))
+            if (want(*it))
             {
                 out.pushBack(it->path());
             }
@@ -133,16 +134,16 @@ namespace
 za::Vector<za::String> lowerParts(const fs::path& p)
 {
     za::Vector<za::String> parts;
-    for(const auto& part : p)
+    for (const auto& part : p)
     {
         za::String s = pathStr(part);
-        if(s == "\\" || s == "/")
+        if (s == "\\" || s == "/")
         {
             continue;
         }
-        for(char& c : s)
+        for (char& c : s)
         {
-            if(c >= 'A' && c <= 'Z')
+            if (c >= 'A' && c <= 'Z')
             {
                 c = static_cast<char>(c - 'A' + 'a');
             }
@@ -158,13 +159,13 @@ void sortPaths(za::Vector<fs::path>& v)
 {
     za::Vector<za::Pair<za::Vector<za::String>, fs::path>> keyed;
     keyed.reserve(v.size());
-    for(auto& p : v)
+    for (auto& p : v)
     {
         keyed.emplaceBack(lowerParts(p), ZA_MOVE(p));
     }
     za::stableSort(keyed.begin(), keyed.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
     v.clear();
-    for(auto& k : keyed)
+    for (auto& k : keyed)
     {
         v.pushBack(ZA_MOVE(k.second));
     }
@@ -177,13 +178,13 @@ void sortStrings(za::Vector<za::String>& v)
 
 bool allDigits(za::StringView s)
 {
-    if(s.empty())
+    if (s.empty())
     {
         return false;
     }
-    for(const char c : s)
+    for (const char c : s)
     {
-        if(!isDigit(c))
+        if (!isDigit(c))
         {
             return false;
         }
@@ -194,9 +195,9 @@ bool allDigits(za::StringView s)
 long long toInt(za::StringView digits)
 {
     long long v = 0;
-    for(const char c : digits)
+    for (const char c : digits)
     {
-        if(!isDigit(c))
+        if (!isDigit(c))
         {
             break;
         }
@@ -209,11 +210,11 @@ za::StringView trim(za::StringView s)
 {
     za::SizeT a = 0;
     za::SizeT b = s.size();
-    while(a < b && isSpace(s[a]))
+    while (a < b && isSpace(s[a]))
     {
         ++a;
     }
-    while(b > a && isSpace(s[b - 1]))
+    while (b > a && isSpace(s[b - 1]))
     {
         --b;
     }
@@ -223,11 +224,11 @@ za::StringView trim(za::StringView s)
 za::Vector<za::StringView> splitLines(za::StringView s)
 {
     za::Vector<za::StringView> out;
-    za::SizeT a = 0;
-    while(a < s.size())
+    za::SizeT                  a = 0;
+    while (a < s.size())
     {
         const za::SizeT e = s.find('\n', a);
-        if(e == npos)
+        if (e == npos)
         {
             out.pushBack(s.substrByPosLen(a));
             break;
@@ -241,19 +242,19 @@ za::Vector<za::StringView> splitLines(za::StringView s)
 za::Vector<za::StringView> splitWords(za::StringView s)
 {
     za::Vector<za::StringView> out;
-    za::SizeT i = 0;
-    while(i < s.size())
+    za::SizeT                  i = 0;
+    while (i < s.size())
     {
-        while(i < s.size() && isSpace(s[i]))
+        while (i < s.size() && isSpace(s[i]))
         {
             ++i;
         }
         const za::SizeT a = i;
-        while(i < s.size() && !isSpace(s[i]))
+        while (i < s.size() && !isSpace(s[i]))
         {
             ++i;
         }
-        if(i > a)
+        if (i > a)
         {
             out.pushBack(s.substrByPosLen(a, i - a));
         }
@@ -264,9 +265,9 @@ za::Vector<za::StringView> splitWords(za::StringView s)
 za::String blankKeepNewlines(za::StringView s)
 {
     za::String o{s};
-    for(char& c : o)
+    for (char& c : o)
     {
-        if(c != '\n')
+        if (c != '\n')
         {
             c = ' ';
         }
@@ -277,7 +278,7 @@ za::String blankKeepNewlines(za::StringView s)
 int lineAt(za::StringView text, za::SizeT pos)
 {
     int n = 1;
-    for(za::SizeT i = 0; i < pos; ++i)
+    for (za::SizeT i = 0; i < pos; ++i)
     {
         n += text[i] == '\n';
     }
@@ -296,7 +297,7 @@ bool endsWith(za::StringView s, za::StringView p)
 
 za::SizeT skipSpace(za::StringView s, za::SizeT pos)
 {
-    while(pos < s.size() && isSpace(s[pos]))
+    while (pos < s.size() && isSpace(s[pos]))
     {
         ++pos;
     }
@@ -305,12 +306,12 @@ za::SizeT skipSpace(za::StringView s, za::SizeT pos)
 
 za::SizeT identAt(za::StringView s, za::SizeT pos)
 {
-    if(pos >= s.size() || isDigit(s[pos]) || !isWord(s[pos]))
+    if (pos >= s.size() || isDigit(s[pos]) || !isWord(s[pos]))
     {
         return 0;
     }
     za::SizeT e = pos + 1;
-    while(e < s.size() && isWord(s[e]))
+    while (e < s.size() && isWord(s[e]))
     {
         ++e;
     }
@@ -320,15 +321,15 @@ za::SizeT identAt(za::StringView s, za::SizeT pos)
 za::SizeT matchClose(za::StringView s, za::SizeT i, char open, char close)
 {
     int depth = 0;
-    for(za::SizeT j = i; j < s.size(); ++j)
+    for (za::SizeT j = i; j < s.size(); ++j)
     {
-        if(s[j] == open)
+        if (s[j] == open)
         {
             ++depth;
         }
-        else if(s[j] == close)
+        else if (s[j] == close)
         {
-            if(--depth == 0)
+            if (--depth == 0)
             {
                 return j;
             }
@@ -341,9 +342,9 @@ za::String withoutCr(za::StringView s)
 {
     za::String o;
     o.reserve(s.size());
-    for(const char c : s)
+    for (const char c : s)
     {
-        if(c != '\r')
+        if (c != '\r')
         {
             o += c;
         }
@@ -353,9 +354,9 @@ za::String withoutCr(za::StringView s)
 
 void replaceChar(za::String& s, char from, char to)
 {
-    for(char& c : s)
+    for (char& c : s)
     {
-        if(c == from)
+        if (c == from)
         {
             c = to;
         }
@@ -365,18 +366,17 @@ void replaceChar(za::String& s, char from, char to)
 za::Vector<za::String> lineStartGroups(za::StringView text, za::StringView pattern, char first)
 {
     za::Vector<za::String> out;
-    const std::regex re(pattern.data(), pattern.size());
-    za::SizeT next = 0; // (finditer: no match starts inside the last one)
-    for(za::SizeT ls = 0; ls < text.size();)
+    const std::regex       re(pattern.data(), pattern.size());
+    za::SizeT              next = 0; // (finditer: no match starts inside the last one)
+    for (za::SizeT ls = 0; ls < text.size();)
     {
-        if(ls >= next)
+        if (ls >= next)
         {
             const za::SizeT p = skipSpace(text, ls);
-            if(p < text.size() && text[p] == first)
+            if (p < text.size() && text[p] == first)
             {
                 std::cmatch m;
-                if(std::regex_search(text.data() + ls, text.data() + text.size(), m, re,
-                                     std::regex_constants::match_continuous))
+                if (std::regex_search(text.data() + ls, text.data() + text.size(), m, re, std::regex_constants::match_continuous))
                 {
                     out.emplaceBack(m[1].first, static_cast<za::SizeT>(m[1].length()));
                     next = ls + za::max<za::SizeT>(1, static_cast<za::SizeT>(m.length(0)));
@@ -384,7 +384,7 @@ za::Vector<za::String> lineStartGroups(za::StringView text, za::StringView patte
             }
         }
         const za::SizeT nl = text.find('\n', ls);
-        if(nl == npos)
+        if (nl == npos)
         {
             break;
         }
@@ -402,7 +402,7 @@ namespace
 za::Vector<wchar_t> widen(za::StringView s)
 {
     za::Vector<wchar_t> w;
-    if(s.empty())
+    if (s.empty())
     {
         return w;
     }
@@ -414,7 +414,7 @@ za::Vector<wchar_t> widen(za::StringView s)
 
 void appendRepeated(za::Vector<wchar_t>& cmd, za::SizeT count, wchar_t c)
 {
-    for(za::SizeT k = 0; k < count; ++k)
+    for (za::SizeT k = 0; k < count; ++k)
     {
         cmd.pushBack(c);
     }
@@ -424,33 +424,33 @@ void appendRepeated(za::Vector<wchar_t>& cmd, za::SizeT count, wchar_t c)
 void appendQuoted(za::Vector<wchar_t>& cmd, const za::Vector<wchar_t>& arg)
 {
     bool plain = !arg.empty();
-    for(const wchar_t c : arg)
+    for (const wchar_t c : arg)
     {
         plain = plain && c != L' ' && c != L'\t' && c != L'\n' && c != L'\v' && c != L'"';
     }
-    if(plain)
+    if (plain)
     {
-        for(const wchar_t c : arg)
+        for (const wchar_t c : arg)
         {
             cmd.pushBack(c);
         }
         return;
     }
     cmd.pushBack(L'"');
-    for(za::SizeT i = 0;; ++i)
+    for (za::SizeT i = 0;; ++i)
     {
         za::SizeT backslashes = 0;
-        while(i < arg.size() && arg[i] == L'\\')
+        while (i < arg.size() && arg[i] == L'\\')
         {
             ++i;
             ++backslashes;
         }
-        if(i == arg.size())
+        if (i == arg.size())
         {
             appendRepeated(cmd, backslashes * 2, L'\\');
             break;
         }
-        if(arg[i] == L'"')
+        if (arg[i] == L'"')
         {
             appendRepeated(cmd, backslashes * 2 + 1, L'\\');
         }
@@ -465,9 +465,9 @@ void appendQuoted(za::Vector<wchar_t>& cmd, const za::Vector<wchar_t>& arg)
 
 void drain(HANDLE h, za::String& into)
 {
-    char buf[1 << 16];
+    char  buf[1 << 16];
     DWORD got = 0;
-    while(ReadFile(h, buf, sizeof(buf), &got, nullptr) && got > 0)
+    while (ReadFile(h, buf, sizeof(buf), &got, nullptr) && got > 0)
     {
         into.append(buf, got);
     }
@@ -477,18 +477,18 @@ void drain(HANDLE h, za::String& into)
 
 ProcResult runProcess(const za::Vector<za::String>& args, const fs::path& cwd, bool mergeStderr)
 {
-    ProcResult r;
+    ProcResult          r;
     SECURITY_ATTRIBUTES sa{sizeof(sa), nullptr, TRUE};
-    HANDLE outRead = nullptr;
-    HANDLE outWrite = nullptr;
-    HANDLE errRead = nullptr;
-    HANDLE errWrite = nullptr;
-    if(!CreatePipe(&outRead, &outWrite, &sa, 0))
+    HANDLE              outRead  = nullptr;
+    HANDLE              outWrite = nullptr;
+    HANDLE              errRead  = nullptr;
+    HANDLE              errWrite = nullptr;
+    if (!CreatePipe(&outRead, &outWrite, &sa, 0))
     {
         return r;
     }
     SetHandleInformation(outRead, HANDLE_FLAG_INHERIT, 0);
-    if(!mergeStderr)
+    if (!mergeStderr)
     {
         CreatePipe(&errRead, &errWrite, &sa, 0);
         SetHandleInformation(errRead, HANDLE_FLAG_INHERIT, 0);
@@ -496,29 +496,28 @@ ProcResult runProcess(const za::Vector<za::String>& args, const fs::path& cwd, b
     HANDLE nul = CreateFileW(L"NUL", GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, &sa, OPEN_EXISTING, 0, nullptr);
 
     // Only these handles go to the child: another thread's pipes must not (their reader would wait for this child).
-    HANDLE inherit[3] = {nul, outWrite, mergeStderr ? outWrite : errWrite};
+    HANDLE      inherit[3]   = {nul, outWrite, mergeStderr ? outWrite : errWrite};
     const DWORD inheritCount = mergeStderr ? 2 : 3;
-    SIZE_T attrSize = 0;
+    SIZE_T      attrSize     = 0;
     InitializeProcThreadAttributeList(nullptr, 1, 0, &attrSize);
     za::Vector<char> attrBuf;
     attrBuf.resize(attrSize);
     auto* attrs = reinterpret_cast<LPPROC_THREAD_ATTRIBUTE_LIST>(attrBuf.data());
     InitializeProcThreadAttributeList(attrs, 1, 0, &attrSize);
-    UpdateProcThreadAttribute(attrs, 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST, inherit, inheritCount * sizeof(HANDLE),
-                              nullptr, nullptr);
+    UpdateProcThreadAttribute(attrs, 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST, inherit, inheritCount * sizeof(HANDLE), nullptr, nullptr);
 
     STARTUPINFOEXW si{};
-    si.StartupInfo.cb = sizeof(si);
-    si.StartupInfo.dwFlags = STARTF_USESTDHANDLES;
-    si.StartupInfo.hStdInput = nul;
+    si.StartupInfo.cb         = sizeof(si);
+    si.StartupInfo.dwFlags    = STARTF_USESTDHANDLES;
+    si.StartupInfo.hStdInput  = nul;
     si.StartupInfo.hStdOutput = outWrite;
-    si.StartupInfo.hStdError = mergeStderr ? outWrite : errWrite;
-    si.lpAttributeList = attrs;
+    si.StartupInfo.hStdError  = mergeStderr ? outWrite : errWrite;
+    si.lpAttributeList        = attrs;
 
     za::Vector<wchar_t> cmd;
-    for(za::SizeT i = 0; i < args.size(); ++i)
+    for (za::SizeT i = 0; i < args.size(); ++i)
     {
-        if(i)
+        if (i)
         {
             cmd.pushBack(L' ');
         }
@@ -526,20 +525,27 @@ ProcResult runProcess(const za::Vector<za::String>& args, const fs::path& cwd, b
     }
     cmd.pushBack(L'\0');
     PROCESS_INFORMATION pi{};
-    const BOOL ok = CreateProcessW(nullptr, cmd.data(), nullptr, nullptr, TRUE,
-                                   EXTENDED_STARTUPINFO_PRESENT | CREATE_NO_WINDOW, nullptr,
-                                   cwd.empty() ? nullptr : cwd.c_str(), &si.StartupInfo, &pi);
+    const BOOL          ok = CreateProcessW(nullptr,
+                                            cmd.data(),
+                                            nullptr,
+                                            nullptr,
+                                            TRUE,
+                                            EXTENDED_STARTUPINFO_PRESENT | CREATE_NO_WINDOW,
+                                            nullptr,
+                                            cwd.empty() ? nullptr : cwd.c_str(),
+                                            &si.StartupInfo,
+                                            &pi);
     DeleteProcThreadAttributeList(attrs);
     CloseHandle(outWrite);
-    if(errWrite)
+    if (errWrite)
     {
         CloseHandle(errWrite);
     }
     CloseHandle(nul);
-    if(!ok)
+    if (!ok)
     {
         CloseHandle(outRead);
-        if(errRead)
+        if (errRead)
         {
             CloseHandle(errRead);
         }
@@ -547,12 +553,12 @@ ProcResult runProcess(const za::Vector<za::String>& args, const fs::path& cwd, b
     }
     r.started = true;
     za::Thread errThread;
-    if(errRead)
+    if (errRead)
     {
         errThread = za::Thread([&] { drain(errRead, r.err); });
     }
     drain(outRead, r.out);
-    if(errThread.joinable())
+    if (errThread.joinable())
     {
         errThread.join();
     }
@@ -563,7 +569,7 @@ ProcResult runProcess(const za::Vector<za::String>& args, const fs::path& cwd, b
     CloseHandle(pi.hProcess);
     CloseHandle(pi.hThread);
     CloseHandle(outRead);
-    if(errRead)
+    if (errRead)
     {
         CloseHandle(errRead);
     }
@@ -572,12 +578,12 @@ ProcResult runProcess(const za::Vector<za::String>& args, const fs::path& cwd, b
 
 fs::path which(za::StringView name)
 {
-    wchar_t buf[MAX_PATH * 4];
+    wchar_t             buf[MAX_PATH * 4];
     za::Vector<wchar_t> w = widen(name);
     w.pushBack(L'\0');
-    for(const wchar_t* ext : {L".exe", L".com", L".bat", L".cmd", L""})
+    for (const wchar_t* ext : {L".exe", L".com", L".bat", L".cmd", L""})
     {
-        if(SearchPathW(nullptr, w.data(), ext, static_cast<DWORD>(sizeof(buf) / sizeof(buf[0])), buf, nullptr))
+        if (SearchPathW(nullptr, w.data(), ext, static_cast<DWORD>(sizeof(buf) / sizeof(buf[0])), buf, nullptr))
         {
             return fs::path(buf);
         }

@@ -16,10 +16,10 @@ namespace qvr::mdlbuild
 {
     int   best    = 0;
     float bestDot = -2.f;
-    for(int i = 0; i < NUMVERTEXNORMALS; i++)
+    for (int i = 0; i < NUMVERTEXNORMALS; i++)
     {
         const float k = d.x * r_avertexnormals[i][0] + d.y * r_avertexnormals[i][1] + d.z * r_avertexnormals[i][2];
-        if(k > bestDot)
+        if (k > bestDot)
         {
             bestDot = k;
             best    = i;

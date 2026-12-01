@@ -1,15 +1,15 @@
-// vr_menu_ragtool.inc -- Debug > Ragdoll Tool (vr_ragtool.cpp, docs/vr-port/RAGTOOL.md): the ragdoll tool's panel (Tab in
-// the tool), its subject, its behaviour and how it is played, what is drawn, and its registry's settings by group (each
-// group a page), with the presets. Included by vr_menu.cpp (inside its namespace).
+// vr_menu_ragtool.inc -- Debug > Ragdoll Tool (vr_ragtool.cpp, docs/vr-port/RAGTOOL.md): the ragdoll tool's panel (Tab
+// in the tool), its subject, its behaviour and how it is played, what is drawn, and its registry's settings by group
+// (each group a page), with the presets. Included by vr_menu.cpp (inside its namespace).
 
 [[nodiscard]] za::Vector<Choice> ragtoolModelChoices()
 {
     za::Vector<Choice> out;
-    for(int i = 0; i < ragtool::modelCount(); i++)
+    for (int i = 0; i < ragtool::modelCount(); i++)
     {
         out.pushBack({static_cast<float>(i), ragtool::modelLabel(i)});
     }
-    if(out.empty())
+    if (out.empty())
     {
         out.pushBack({0.f, "(none: start the tool)"});
     }
@@ -19,7 +19,7 @@
 [[nodiscard]] za::Vector<Choice> ragtoolBehaviourChoices()
 {
     za::Vector<Choice> out;
-    for(int i = 0; i < ragtool::behaviourCount(); i++)
+    for (int i = 0; i < ragtool::behaviourCount(); i++)
     {
         out.pushBack({static_cast<float>(i), ragtool::behaviourLabel(i)});
     }
@@ -29,21 +29,29 @@
 [[nodiscard]] za::Vector<Item> ragtoolParamRows(int group)
 {
     za::Vector<Item> items{header(ragtool::groupName(group))};
-    for(int i = 0; i < ragtool::paramCount(); i++)
+    for (int i = 0; i < ragtool::paramCount(); i++)
     {
         const ragtool::Param& p = ragtool::param(i);
-        if(p.group != group)
+        if (p.group != group)
         {
             continue;
         }
-        items.pushBack(slider(p.label, p.cvar, p.min, p.max, p.step, p.format)
-                           .help(p.respawn ? "Set as the ragdoll is made: Respawn (R) to see it." : "Live: the next frame's drive."));
+        items.pushBack(
+            slider(p.label, p.cvar, p.min, p.max, p.step, p.format)
+                .help(p.respawn ? "Set as the ragdoll is made: Respawn (R) to see it." : "Live: the next frame's drive."));
     }
     items.pushBack(header("Presets"));
-    constexpr const char* resets[] = {"vr_ragtool_reset 0", "vr_ragtool_reset 1", "vr_ragtool_reset 2",
-        "vr_ragtool_reset 3", "vr_ragtool_reset 4", "vr_ragtool_reset 5", "vr_ragtool_reset 6", "vr_ragtool_reset 7",
-        "vr_ragtool_reset 8"};
-    if(group >= 0 && group < static_cast<int>(sizeof(resets) / sizeof(resets[0])))
+    constexpr const char* resets[] =
+        {"vr_ragtool_reset 0",
+         "vr_ragtool_reset 1",
+         "vr_ragtool_reset 2",
+         "vr_ragtool_reset 3",
+         "vr_ragtool_reset 4",
+         "vr_ragtool_reset 5",
+         "vr_ragtool_reset 6",
+         "vr_ragtool_reset 7",
+         "vr_ragtool_reset 8"};
+    if (group >= 0 && group < static_cast<int>(sizeof(resets) / sizeof(resets[0])))
     {
         items.pushBack(command("Reset This Group", resets[group]).help("This group's settings back to their defaults."));
     }
@@ -51,7 +59,7 @@
     return items;
 }
 
-template<int Group>
+template <int Group>
 [[nodiscard]] za::Vector<Item> pageRagtoolParams()
 {
     return ragtoolParamRows(Group);

@@ -61,17 +61,17 @@ namespace
 
 constexpr glm::vec3 kickUp{0.f, 0.f, 1.f};
 // The kick's reach in height (the foot's aim, units over the kicker's box bottom): a leg reaches no higher, no lower.
-constexpr float aimLowest = 10.f;
+constexpr float aimLowest  = 10.f;
 constexpr float aimHighest = 50.f;
 // kickaim: looking down, the kick reaches lower: down to this over the box bottom (a body on the floor).
 constexpr float aimFloor = 2.f;
 // The kick's foot path as the game estimates it (footPath: a remote client's; torsoAim's tilt): his hip a little under
 // his origin, the leg about 1.4 thigh-and-shin lengths of a man's 28 units out, as the drawn kick's.
 constexpr float pathHipUnder = 4.f;
-constexpr float pathReach = 40.f;
+constexpr float pathReach    = 40.f;
 
-// The kicking leg's chain is solved this share short of straight (its length times its stretch): the knee keeps a little
-// bend, on its own side, and never pops through.
+// The kicking leg's chain is solved this share short of straight (its length times its stretch): the knee keeps a
+// little bend, on its own side, and never pops through.
 constexpr float straightShare = 0.985f;
 
 // The kick's parts' times (seconds), vr_flat_kick_anim_speed times faster. Two chained motions (flatkick2, his words
@@ -80,20 +80,38 @@ constexpr float straightShare = 0.985f;
 // hold, the retraction (back to the chamber) and the recovery (the foot down).
 struct Times
 {
-    float chamber, extend, hold, retract, recover, handoff;
-    [[nodiscard]] float extendStart() const { return chamber * (1.f - handoff); }
-    [[nodiscard]] float impact() const { return extendStart() + extend; }
-    [[nodiscard]] float retractStart() const { return impact() + hold; }
-    [[nodiscard]] float recoverStart() const { return za::max(chamber, retractStart() + retract); }
-    [[nodiscard]] float total() const { return recoverStart() + recover; }
+    float               chamber, extend, hold, retract, recover, handoff;
+    [[nodiscard]] float extendStart() const
+    {
+        return chamber * (1.f - handoff);
+    }
+    [[nodiscard]] float impact() const
+    {
+        return extendStart() + extend;
+    }
+    [[nodiscard]] float retractStart() const
+    {
+        return impact() + hold;
+    }
+    [[nodiscard]] float recoverStart() const
+    {
+        return za::max(chamber, retractStart() + retract);
+    }
+    [[nodiscard]] float total() const
+    {
+        return recoverStart() + recover;
+    }
 };
 
 [[nodiscard]] Times times(float speed)
 {
     const float k = 1.f / (za::clamp(vr_flat_kick_anim_speed.value, 0.25f, 4.f) * za::clamp(speed, 0.1f, 1.f));
-    return {za::clamp(vr_flat_kick_chamber_time.value, 0.02f, 1.f) * k, za::clamp(vr_flat_kick_extend_time.value, 0.02f, 1.f) * k,
-        za::clamp(vr_flat_kick_hold_time.value, 0.f, 1.f) * k, za::clamp(vr_flat_kick_retract_time.value, 0.02f, 1.f) * k,
-        za::clamp(vr_flat_kick_recover_time.value, 0.02f, 1.f) * k, za::clamp(vr_flat_kick_handoff.value, 0.f, 0.8f)};
+    return {za::clamp(vr_flat_kick_chamber_time.value, 0.02f, 1.f) * k,
+            za::clamp(vr_flat_kick_extend_time.value, 0.02f, 1.f) * k,
+            za::clamp(vr_flat_kick_hold_time.value, 0.f, 1.f) * k,
+            za::clamp(vr_flat_kick_retract_time.value, 0.02f, 1.f) * k,
+            za::clamp(vr_flat_kick_recover_time.value, 0.02f, 1.f) * k,
+            za::clamp(vr_flat_kick_handoff.value, 0.f, 0.8f)};
 }
 
 // 0..1 eased out (fast first: the snap) by power `p` (1 linear).
@@ -114,55 +132,58 @@ struct Times
 // jolt (j, 0..1, after the leg reaches out). A body amount is mix(bc * its chamber value, its extension value, be).
 struct Phase
 {
-    float c{0.f}, e{0.f}, bc{0.f}, be{0.f}, j{0.f};
-    [[nodiscard]] float body(float chamberValue, float extendValue) const { return glm::mix(bc * chamberValue, extendValue, be); }
+    float               c{0.f}, e{0.f}, bc{0.f}, be{0.f}, j{0.f};
+    [[nodiscard]] float body(float chamberValue, float extendValue) const
+    {
+        return glm::mix(bc * chamberValue, extendValue, be);
+    }
 };
 
 // A seat's kick (seat::Part::FlatKick).
 struct Kick
 {
-    bool running{false};
-    bool sent{false};       // the game told (impulse 19)
-    double at{-1e9};        // its start (vr_gametime)
-    double ready{-1e9};     // the key kicks again from here
-    int side{1};            // the kicking leg (0 the body's left, 1 its right)
-    bool aimFound{false};
-    float aimZ{0.f};        // the torso height it goes for (world), with aimFound
-    int kicks{0};
-    int blocked{0};         // presses refused by flatplay::blowBlocked (crouching, lying down, ...)
+    bool   running{false};
+    bool   sent{false}; // the game told (impulse 19)
+    double at{-1e9};    // its start (vr_gametime)
+    double ready{-1e9}; // the key kicks again from here
+    int    side{1};     // the kicking leg (0 the body's left, 1 its right)
+    bool   aimFound{false};
+    float  aimZ{0.f}; // the torso height it goes for (world), with aimFound
+    int    kicks{0};
+    int    blocked{0}; // presses refused by flatplay::blowBlocked (crouching, lying down, ...)
     // The drawn leg as posed through this kick (legPosed; the report and vr_flat_kick_test):
-    float kneeRise{0.f};    // the knee's highest over the hip in the chamber, a share of the thigh
-    float bendMin{1e9f};    // the knee's least way off the hip-to-foot line to its bend's side (units; over 0: the right way)
-    float stretchMax{0.f};  // the longest of the thigh and the shin over its own length
-    bool footSeen{false};   // the foot at full extension (the first frame from the impact) on the view:
+    float kneeRise{0.f}; // the knee's highest over the hip in the chamber, a share of the thigh
+    float bendMin{1e9f}; // the knee's least way off the hip-to-foot line to its bend's side (units; over 0: the right way)
+    float stretchMax{0.f};        // the longest of the thigh and the shin over its own length
+    bool  footSeen{false};        // the foot at full extension (the first frame from the impact) on the view:
     float footX{0.f}, footY{0.f}; // ... -1..1 from the centre to the edges (y up)
-    float footZ{0.f};       // ... its height (the world)
-    bool extended{false};   // the leg at full extension (the first frame from the impact, whatever the camera; kick2h):
-    float footYaw{0.f};     // ... the hip-to-foot line's level yaw off the view's (degrees, + to his left)
-    float footPitch{0.f};   // ... its pitch (degrees, down +; kickaim)
-    float bodyYaw{0.f};     // ... the body's yaw off the view then (the long gun's stance turn, flatsight::stanceYaw)
-    float speed{1.f};       // its animation's speed, set at the press (kickhit: flatplay::tiredSpeed, low stamina's)
+    float footZ{0.f};             // ... its height (the world)
+    bool  extended{false}; // the leg at full extension (the first frame from the impact, whatever the camera; kick2h):
+    float footYaw{0.f};    // ... the hip-to-foot line's level yaw off the view's (degrees, + to his left)
+    float footPitch{0.f};  // ... its pitch (degrees, down +; kickaim)
+    float bodyYaw{0.f};    // ... the body's yaw off the view then (the long gun's stance turn, flatsight::stanceYaw)
+    float speed{1.f};      // its animation's speed, set at the press (kickhit: flatplay::tiredSpeed, low stamina's)
     // kickhit: the foot's path as drawn (leg, its last frame; footPath, the game's): the hip and the full extension off
     // the player's origin; and the foot stopped at a wall or a prop (contact) through this kick.
-    bool pathSeen{false};
+    bool      pathSeen{false};
     glm::vec3 hipOff{0.f}, extOff{0.f};
-    bool stopped{false};
-    float stopGap{0.f};     // ... the foot's centre from the surface met at full extension (units)
-    int stopEnt{-1};        // ... what it met (0 the world)
+    bool      stopped{false};
+    float     stopGap{0.f}; // ... the foot's centre from the surface met at full extension (units)
+    int       stopEnt{-1};  // ... what it met (0 the world)
     // jumpkick (his words 2026-12-01: kicking while jumping "the kicking leg doesn't look correct (it seems to move
     // unpredictably as you jump). The kicking leg should ignore the jumping animation"): pressed in the air; the aim's height
     // kept off the drawn origin (the leg's way holds to the body as it rises and falls, not to the world's height at the press).
-    bool jump{false};
+    bool  jump{false};
     float aimRel{0.f};
-    bool stomp{false};      // kickstomp: looking down past vr_flat_kick_stomp_pitch at the press: the foot down, not out
-                            // (aimRel then the stomp's height off his origin: his floor, or the body stomped)
-    // Each leg's pose on the ground (off the hip, on the view's level frame: forward, left, up; the knee's way likewise), what
-    // the kicking leg starts from and goes back to in the air instead of the jump's tucked legs.
+    bool  stomp{false}; // kickstomp: looking down past vr_flat_kick_stomp_pitch at the press: the foot down, not out
+                        // (aimRel then the stomp's height off his origin: his floor, or the body stomped)
+    // Each leg's pose on the ground (off the hip, on the view's level frame: forward, left, up; the knee's way
+    // likewise), what the kicking leg starts from and goes back to in the air instead of the jump's tucked legs.
     glm::vec3 restOff[2]{glm::vec3{0.f}, glm::vec3{0.f}};
     glm::vec3 restKnee[2]{glm::vec3{1.f, 0.f, 0.f}, glm::vec3{1.f, 0.f, 0.f}};
-    bool restSeen[2]{false, false};
+    bool      restSeen[2]{false, false};
     // The kicking leg as last posed (posed(); vr_flat_kick_jump_test).
-    bool posedSeen{false};
+    bool  posedSeen{false};
     Posed posedLeg;
 };
 
@@ -179,45 +200,51 @@ struct Kick
 
 [[nodiscard]] Phase phase()
 {
-    Phase p;
+    Phase       p;
     const Kick& k = st();
-    if(!k.running)
+    if (!k.running)
     {
         return p;
     }
     const Times w = times();
     const float t = static_cast<float>(vr_gametime - k.at);
     // The chamber's share (`ease` into it): up over the chamber, held through the extension, down over the recovery.
-    const auto chambered = [&w, t](float ease) {
-        if(t < w.chamber)
+    const auto chambered = [&w, t](float ease)
+    {
+        if (t < w.chamber)
         {
             return easeOut(t / w.chamber, ease);
         }
-        return t < w.recoverStart() ? 1.f : 1.f - easeInOut((t - w.recoverStart()) / w.recover, vr_flat_kick_recover_ease.value);
+        return t < w.recoverStart()
+                   ? 1.f
+                   : 1.f - easeInOut((t - w.recoverStart()) / w.recover, vr_flat_kick_recover_ease.value);
     };
     // The extension's: out from its start (the hand-off), held, back over the retraction.
-    const auto extended = [&w, t](float ease) {
-        if(t < w.extendStart())
+    const auto extended = [&w, t](float ease)
+    {
+        if (t < w.extendStart())
         {
             return 0.f;
         }
-        if(t < w.impact())
+        if (t < w.impact())
         {
             return easeOut((t - w.extendStart()) / w.extend, ease);
         }
-        return t < w.retractStart() ? 1.f : 1.f - easeInOut((t - w.retractStart()) / w.retract, vr_flat_kick_retract_ease.value);
+        return t < w.retractStart()
+                   ? 1.f
+                   : 1.f - easeInOut((t - w.retractStart()) / w.retract, vr_flat_kick_retract_ease.value);
     };
-    p.c = chambered(vr_flat_kick_chamber_ease.value);
-    p.e = extended(vr_flat_kick_extend_ease.value);
+    p.c  = chambered(vr_flat_kick_chamber_ease.value);
+    p.e  = extended(vr_flat_kick_extend_ease.value);
     p.bc = chambered(vr_flat_kick_body_chamber_ease.value);
     p.be = extended(vr_flat_kick_body_extend_ease.value);
     // The impact's jolt: in over its first fifth, settled (squared) by vr_flat_kick_cam_settle.
-    const float since = static_cast<float>(vr_gametime - k.at) - w.impact();
+    const float since  = static_cast<float>(vr_gametime - k.at) - w.impact();
     const float settle = za::clamp(vr_flat_kick_cam_settle.value, 0.02f, 1.f);
-    if(since >= 0.f && since < settle)
+    if (since >= 0.f && since < settle)
     {
         const float x = since / settle;
-        p.j = za::min(1.f, x / 0.2f) * (1.f - x) * (1.f - x);
+        p.j           = za::min(1.f, x / 0.2f) * (1.f - x) * (1.f - x);
     }
     return p;
 }
@@ -239,26 +266,27 @@ struct Kick
 void aimAtPress(Kick& k)
 {
     k.aimFound = false;
-    k.aimRel = k.stomp ? -24.f : 0.f; // (kickstomp, a client of another server: the standing hull's bottom)
-    if(!sv.active)
+    k.aimRel   = k.stomp ? -24.f : 0.f; // (kickstomp, a client of another server: the standing hull's bottom)
+    if (!sv.active)
     {
         return;
     }
     const progs::ServerVm vm;
-    if(const edict_t* p = progs::localPlayer(); p && k.stomp)
+    if (const edict_t* p = progs::localPlayer(); p && k.stomp)
     {
         // (kickstomp: the foot comes down on the body stomped, else on his floor.)
         const Stomp s = stompAim(p, cl.viewangles[YAW]);
-        k.aimFound = s.found;
-        k.aimZ = s.at.z;
-        k.aimRel = s.at.z - p->v.origin[2];
+        k.aimFound    = s.found;
+        k.aimZ        = s.at.z;
+        k.aimRel      = s.at.z - p->v.origin[2];
     }
-    else if(p)
+    else if (p)
     {
         const Aim a = torsoAim(p, cl.viewangles[YAW], cl.viewangles[PITCH]);
-        k.aimFound = true;
-        k.aimZ = a.z;
-        k.aimRel = a.z - p->v.origin[2]; // (off his origin on the server: the drawn one trails it by a frame's rise in a jump)
+        k.aimFound  = true;
+        k.aimZ      = a.z;
+        k.aimRel = a.z -
+                   p->v.origin[2]; // (off his origin on the server: the drawn one trails it by a frame's rise in a jump)
     }
 }
 
@@ -277,23 +305,23 @@ void aimAtPress(Kick& k)
 // The seat whose player is `player` (the local one's: seat 0 with one seat), null if none draws him (a client's).
 [[nodiscard]] const Kick* kickOf(const edict_t* player)
 {
-    if(!player)
+    if (!player)
     {
         return nullptr;
     }
     int s = seat::seatOfPlayer(NUM_FOR_EDICT(const_cast<edict_t*>(player)));
-    if(s < 0 && player == progs::localPlayer())
+    if (s < 0 && player == progs::localPlayer())
     {
         s = 0;
     }
     return s >= 0 ? &seat::part<Kick>(seat::at(s), seat::Part::FlatKick) : nullptr;
 }
 
-GameReport report; // seat-shared: the game's last kick (the server's; the tests read it)
-bool kicking = false; // seat-shared: while the game's VR_FlatKick runs (one call, on the server)
-bool gameJump = false; // seat-shared: ... and it is a jumping kick (jumpkick: its Jumping multipliers)
-bool flatBlow = false; // seat-shared: while a flat blow lands (VR_FlatShove's VR_Bash_Land, on the server)
-FootBlow foot;         // seat-shared: kickmelee: the kick's foot while VR_FlatKick_Weapons asks the weapons (on the server)
+GameReport report;           // seat-shared: the game's last kick (the server's; the tests read it)
+bool       kicking  = false; // seat-shared: while the game's VR_FlatKick runs (one call, on the server)
+bool       gameJump = false; // seat-shared: ... and it is a jumping kick (jumpkick: its Jumping multipliers)
+bool       flatBlow = false; // seat-shared: while a flat blow lands (VR_FlatShove's VR_Bash_Land, on the server)
+FootBlow   foot; // seat-shared: kickmelee: the kick's foot while VR_FlatKick_Weapons asks the weapons (on the server)
 
 // vr_flat_kick_now: the kick key's kick, from the console (the tests' button).
 void kickNow_f()
@@ -307,15 +335,42 @@ void report_f()
     const Kick& k = st();
     const Phase p = phase();
     Con_Printf("flatkick: running %d sent %d kicks %d leg %d aim %s %.1f; phase c %.2f e %.2f body %.2f %.2f j %.2f\n",
-        k.running ? 1 : 0, k.sent ? 1 : 0, k.kicks, k.side, k.aimFound ? "found" : "none", k.aimZ, p.c, p.e, p.bc, p.be, p.j);
-    Con_Printf("flatkick: drawn leg: knee rise %.2f of the thigh, bend side min %.1f, longest bone x%.3f, foot on screen %s %.2f %.2f "
-               "(z %.1f)\n",
-        k.kneeRise, k.bendMin < 1e8f ? k.bendMin : 0.f, k.stretchMax, k.footSeen ? "at" : "unseen", k.footX, k.footY, k.footZ);
-    Con_Printf("flatkick: the hip-to-foot line at full extension %.1f deg off the view (the body %.1f off it), %.1f deg down\n", k.footYaw,
-        k.bodyYaw, k.footPitch);
+               k.running ? 1 : 0,
+               k.sent ? 1 : 0,
+               k.kicks,
+               k.side,
+               k.aimFound ? "found" : "none",
+               k.aimZ,
+               p.c,
+               p.e,
+               p.bc,
+               p.be,
+               p.j);
+    Con_Printf(
+        "flatkick: drawn leg: knee rise %.2f of the thigh, bend side min %.1f, longest bone x%.3f, foot on screen %s %.2f %.2f "
+        "(z %.1f)\n",
+        k.kneeRise,
+        k.bendMin < 1e8f ? k.bendMin : 0.f,
+        k.stretchMax,
+        k.footSeen ? "at" : "unseen",
+        k.footX,
+        k.footY,
+        k.footZ);
+    Con_Printf("flatkick: the hip-to-foot line at full extension %.1f deg off the view (the body %.1f off it), %.1f deg down\n",
+               k.footYaw,
+               k.bodyYaw,
+               k.footPitch);
     const GameReport& r = report;
     Con_Printf("flatkick: game kicks %d shoves %d aim z %.1f torso %.1f target %d hits %d push %.2f stamina %.1f chance %.3f\n",
-        r.kicks, r.shoves, r.aimZ, r.torsoZ, r.target, r.hits, r.push, r.stamina, r.chance);
+               r.kicks,
+               r.shoves,
+               r.aimZ,
+               r.torsoZ,
+               r.target,
+               r.hits,
+               r.push,
+               r.stamina,
+               r.chance);
     Con_Printf("flatkick: game tilt %.1f down %.1f left (view pitch %.1f)\n", r.tiltPitch, r.tiltYaw, r.viewPitch);
 }
 
@@ -333,59 +388,59 @@ void report_f()
 // (the monster there, the game's blow counted, its frames watched); a blow that never lands in testGiveUp frames is a
 // FAIL "timed out". Ends "flat_kick_test: N passed, M failed".
 
-constexpr int pushTrials = 3;
-constexpr int rollTrials = 16;
-constexpr int watchFrames = 24;   // the grunt watched after the blow (a knockdown starts within it)
-constexpr int speedFrames = 4;    // its speed read over the first of them
-constexpr int testGiveUp = 900;
-constexpr za::U64 rollSeed = 1201u;
+constexpr int     pushTrials  = 3;
+constexpr int     rollTrials  = 16;
+constexpr int     watchFrames = 24; // the grunt watched after the blow (a knockdown starts within it)
+constexpr int     speedFrames = 4;  // its speed read over the first of them
+constexpr int     testGiveUp  = 900;
+constexpr za::U64 rollSeed    = 1201u;
 
 enum class Stage
 {
-    Wait,      // the map
-    Spawn,     // a fresh grunt asked for
-    Settle,    // it is there: stamina full, a few frames
-    Blow,      // the blow asked until the game counts it
-    Watch,     // the grunt watched
-    Gate,      // the states that stop a blow (gateStep)
+    Wait,   // the map
+    Spawn,  // a fresh grunt asked for
+    Settle, // it is there: stamina full, a few frames
+    Blow,   // the blow asked until the game counts it
+    Watch,  // the grunt watched
+    Gate,   // the states that stop a blow (gateStep)
     Done
 };
 
 struct KickTest
 {
-    bool on{false};
-    bool shots{false};
+    bool  on{false};
+    bool  shots{false};
     Stage stage{Stage::Wait};
-    int series{0};       // 0 push (kicks), 1 push (shoves), 2 rolls (kicks), 3 rolls (shoves), 4 the empty kick
-    int trial{0};
-    int frames{0};
-    int total{0};
-    int grunt{0};        // its edict number
-    bool spawned{false}; // the next grunt asked for
-    int countWas{0};
+    int   series{0}; // 0 push (kicks), 1 push (shoves), 2 rolls (kicks), 3 rolls (shoves), 4 the empty kick
+    int   trial{0};
+    int   frames{0};
+    int   total{0};
+    int   grunt{0};       // its edict number
+    bool  spawned{false}; // the next grunt asked for
+    int   countWas{0};
     float speed{0.f};
-    bool down{false};    // fell (its vr_knockdown 1) while watched
-    int downsWas{0};     // the game's knockdown rolls before the blow
+    bool  down{false}; // fell (its vr_knockdown 1) while watched
+    int   downsWas{0}; // the game's knockdown rolls before the blow
     float speedSum[2]{0.f, 0.f};
-    int downs[2]{0, 0};
+    int   downs[2]{0, 0};
     float chanceSum[2]{0.f, 0.f}; // the knockdown rolls' chances (VR_Knockdown_Try's), summed
-    int rolls[2]{0, 0};           // ... the blows that rolled (a grunt the blow's own stagger toppled first never rolls)
+    int   rolls[2]{0, 0}; // ... the blows that rolled (a grunt the blow's own stagger toppled first never rolls)
     // quadkick: the first plain kick's (series 0) and the quad kick's (series 5): damage and push asked, health lost.
     float healthWas{0.f};
     float damage[2]{0.f, 0.f}, quadPush{0.f}, lost[2]{0.f, 0.f}, quadSpeed{0.f};
     float stamina[2]{0.f, 0.f};
     float push[2]{0.f, 0.f};
     float aimZ{0.f}, torsoZ{0.f}, wantZ{0.f};
-    int aimTarget{0};
-    Kick drawn;                  // the first kick as drawn (its legPosed measures, his own view: no orbit)
-    int gate{0};                 // gateStep's step
-    int kicksWas{0}, blockedWas{0};
-    int shot{0};
-    float knockdownWas{1.f};     // vr_knockdown and vr_knockdown_chance before the test (put back at its end)
+    int   aimTarget{0};
+    Kick  drawn;   // the first kick as drawn (its legPosed measures, his own view: no orbit)
+    int   gate{0}; // gateStep's step
+    int   kicksWas{0}, blockedWas{0};
+    int   shot{0};
+    float knockdownWas{1.f}; // vr_knockdown and vr_knockdown_chance before the test (put back at its end)
     float chanceWas{0.6f};
-    float surpriseWas{1.f};      // vr_knockdown_surprise (off for the rolls: an unaware grunt, notarget's, always falls)
-    float damageWas{0.f};        // vr_knockdown_damage (off for the rolls: the kick's harder blow's health lost raised its
-                                 // chance besides vr_flat_kick_knockdown, kickhit)
+    float surpriseWas{1.f}; // vr_knockdown_surprise (off for the rolls: an unaware grunt, notarget's, always falls)
+    float damageWas{0.f};   // vr_knockdown_damage (off for the rolls: the kick's harder blow's health lost raised its
+                            // chance besides vr_flat_kick_knockdown, kickhit)
     testkit::Tally tally;
 };
 
@@ -403,29 +458,29 @@ KickTest kt; // seat-shared: a test's own (one at a time)
 // quadkick: his Quad Damage on (30 s, quad's own field: no item, no sound) or off, on the server's player.
 void setQuad(bool on)
 {
-    if(!sv.active)
+    if (!sv.active)
     {
         return;
     }
     // (On the server's VM, whichever is active here: the test's end may come with none.)
     qcvm_t* const was = qcvm;
-    if(was != &sv.qcvm)
+    if (was != &sv.qcvm)
     {
-        if(was)
+        if (was)
         {
             PR_SwitchQCVM(nullptr);
         }
         PR_SwitchQCVM(&sv.qcvm);
     }
     const edict_t* p = progs::localPlayer();
-    if(eval_t* q = p ? GetEdictFieldValueByName(const_cast<edict_t*>(p), "super_damage_finished") : nullptr)
+    if (eval_t* q = p ? GetEdictFieldValueByName(const_cast<edict_t*>(p), "super_damage_finished") : nullptr)
     {
         q->_float = on ? static_cast<float>(qcvm->time) + 30.f : 0.f;
     }
-    if(was != &sv.qcvm)
+    if (was != &sv.qcvm)
     {
         PR_SwitchQCVM(nullptr);
-        if(was)
+        if (was)
         {
             PR_SwitchQCVM(was);
         }
@@ -440,7 +495,7 @@ void setQuad(bool on)
 // The server's edict `n` when it is a living monster, else null (on the server's VM).
 [[nodiscard]] edict_t* liveMonster(int n)
 {
-    if(n <= 0 || n >= qcvm->num_edicts)
+    if (n <= 0 || n >= qcvm->num_edicts)
     {
         return nullptr;
     }
@@ -451,20 +506,20 @@ void setQuad(bool on)
 // The test's grunt: the nearest living monster within 120 units of him.
 [[nodiscard]] int findGrunt(const edict_t* p)
 {
-    int best = 0;
+    int   best  = 0;
     float bestD = 120.f;
-    for(int i = 1; i < qcvm->num_edicts; i++)
+    for (int i = 1; i < qcvm->num_edicts; i++)
     {
         const edict_t* e = liveMonster(i);
-        if(!e)
+        if (!e)
         {
             continue;
         }
         const float d = glm::length(geom::vec(e->v.origin) - geom::vec(p->v.origin));
-        if(d < bestD)
+        if (d < bestD)
         {
             bestD = d;
-            best = i;
+            best  = i;
         }
     }
     return best;
@@ -472,7 +527,7 @@ void setQuad(bool on)
 
 void testCheck(bool ok, const char* what)
 {
-    if(kt.tally.check(ok, "flat_kick_test", what))
+    if (kt.tally.check(ok, "flat_kick_test", what))
     {
         Con_Printf("flat_kick_test: PASS %s\n", what);
     }
@@ -480,64 +535,103 @@ void testCheck(bool ok, const char* what)
 
 void testEnd()
 {
-    KickTest& t = kt;
+    KickTest&   t     = kt;
     const float sp[2] = {t.speedSum[0] / pushTrials, t.speedSum[1] / pushTrials};
-    Con_Printf("flat_kick_test: push speed kick %.1f shove %.1f u/s; push asked kick %.2f shove %.2f; stamina kick %.1f shove %.1f; "
-               "knockdowns kick %d/%d shove %d/%d\n",
-        sp[0], sp[1], t.push[0], t.push[1], t.stamina[0], t.stamina[1], t.downs[0], rollTrials, t.downs[1], rollTrials);
+    Con_Printf(
+        "flat_kick_test: push speed kick %.1f shove %.1f u/s; push asked kick %.2f shove %.2f; stamina kick %.1f shove %.1f; "
+        "knockdowns kick %d/%d shove %d/%d\n",
+        sp[0],
+        sp[1],
+        t.push[0],
+        t.push[1],
+        t.stamina[0],
+        t.stamina[1],
+        t.downs[0],
+        rollTrials,
+        t.downs[1],
+        rollTrials);
     testCheck(sp[0] > sp[1] && sp[1] > 1.f, "the kick pushes the grunt faster than the two-handed shove");
     testCheck(t.push[0] > t.push[1], "the kick's push asked is over the shove's");
     const float want = t.stamina[1] * za::clamp(vr_flat_kick_stamina.value, 0.f, 10.f);
-    testCheck(t.stamina[1] > 0.f && za::abs(t.stamina[0] - want) < 0.01f, "the kick costs vr_flat_kick_stamina (1.5) times the two-handed shove's stamina");
+    testCheck(t.stamina[1] > 0.f && za::abs(t.stamina[0] - want) < 0.01f,
+              "the kick costs vr_flat_kick_stamina (1.5) times the two-handed shove's stamina");
     // (The chance itself, not the falls counted: the seeded draws are not the same ones for both series once anything else
     // on the server draws in between: 8/16 against 9/16 was seen at 0.70 against 0.40, flatkick2.)
     // (Over the blows that rolled: a grunt the kick's own stagger toppled before the roll has none, the chance not asked.
     // Seen since vr_flat_shove_push 0.6, kickpush3: the first seeded kick, 15 of 16 rolled; the average over all 16 was
     // 0.388 against 0.413.)
-    const float kickChance = t.rolls[0] > 0 ? t.chanceSum[0] / static_cast<float>(t.rolls[0]) : 0.f;
+    const float kickChance  = t.rolls[0] > 0 ? t.chanceSum[0] / static_cast<float>(t.rolls[0]) : 0.f;
     const float shoveChance = t.rolls[1] > 0 ? t.chanceSum[1] / static_cast<float>(t.rolls[1]) : 0.f;
-    const float wantChance = za::min(1.f, shoveChance * za::clamp(vr_flat_kick_knockdown.value, 0.f, 20.f));
-    Con_Printf("flat_kick_test: knockdown chance kick %.3f (%d rolled) shove %.3f (%d rolled) (want %.3f)\n", kickChance, t.rolls[0],
-        shoveChance, t.rolls[1], wantChance);
-    testCheck(t.rolls[0] >= rollTrials / 2 && t.rolls[1] >= rollTrials / 2 && shoveChance > 0.f && kickChance > shoveChance &&
-                  za::abs(kickChance - wantChance) < 0.01f,
-        "the kick's knockdown chance is vr_flat_kick_knockdown (1.75) times the shove's");
-    // quadkick (his words 2026-12-01): with Quad Damage on, the kick's damage vr_flat_kick_quad_damage (1.5) times more on
-    // top of quad's own x4 (T_Damage), its push vr_flat_kick_quad_push (1.5) times more.
-    const float quadDmg = za::max(0.f, vr_flat_kick_quad_damage.value);
+    const float wantChance  = za::min(1.f, shoveChance * za::clamp(vr_flat_kick_knockdown.value, 0.f, 20.f));
+    Con_Printf("flat_kick_test: knockdown chance kick %.3f (%d rolled) shove %.3f (%d rolled) (want %.3f)\n",
+               kickChance,
+               t.rolls[0],
+               shoveChance,
+               t.rolls[1],
+               wantChance);
+    testCheck(t.rolls[0] >= rollTrials / 2 && t.rolls[1] >= rollTrials / 2 && shoveChance > 0.f &&
+                  kickChance > shoveChance && za::abs(kickChance - wantChance) < 0.01f,
+              "the kick's knockdown chance is vr_flat_kick_knockdown (1.75) times the shove's");
+    // quadkick (his words 2026-12-01): with Quad Damage on, the kick's damage vr_flat_kick_quad_damage (1.5) times more
+    // on top of quad's own x4 (T_Damage), its push vr_flat_kick_quad_push (1.5) times more.
+    const float quadDmg  = za::max(0.f, vr_flat_kick_quad_damage.value);
     const float quadPush = za::max(0.f, vr_flat_kick_quad_push.value);
-    Con_Printf("flat_kick_test: quad kick: damage asked %.2f (plain %.2f, want %.2f), push asked %.2f (plain %.2f, want %.2f), "
-               "health lost %.1f (plain %.1f), speed %.1f (plain %.1f)\n",
-        t.damage[1], t.damage[0], t.damage[0] * quadDmg, t.quadPush, t.push[0], t.push[0] * quadPush, t.lost[1], t.lost[0], t.quadSpeed, sp[0]);
+    Con_Printf(
+        "flat_kick_test: quad kick: damage asked %.2f (plain %.2f, want %.2f), push asked %.2f (plain %.2f, want %.2f), "
+        "health lost %.1f (plain %.1f), speed %.1f (plain %.1f)\n",
+        t.damage[1],
+        t.damage[0],
+        t.damage[0] * quadDmg,
+        t.quadPush,
+        t.push[0],
+        t.push[0] * quadPush,
+        t.lost[1],
+        t.lost[0],
+        t.quadSpeed,
+        sp[0]);
     testCheck(t.damage[0] > 0.f && za::abs(t.damage[1] - t.damage[0] * quadDmg) < 0.01f,
-        "with quad the kick's damage is vr_flat_kick_quad_damage (1.5) times the plain kick's");
+              "with quad the kick's damage is vr_flat_kick_quad_damage (1.5) times the plain kick's");
     testCheck(t.push[0] > 0.f && za::abs(t.quadPush - t.push[0] * quadPush) < 0.01f,
-        "with quad the kick's push is vr_flat_kick_quad_push (1.5) times the plain kick's");
+              "with quad the kick's push is vr_flat_kick_quad_push (1.5) times the plain kick's");
     testCheck(t.lost[0] > 0.f && t.lost[1] >= za::min(t.healthWas, t.lost[0] * 4.f * quadDmg) - 1.f,
-        "with quad the grunt loses quad's x4 times the kick's 1.5 (or all its health)");
+              "with quad the grunt loses quad's x4 times the kick's 1.5 (or all its health)");
     setQuad(false);
     Con_Printf("flat_kick_test: aim z %.1f, the grunt's torso %.1f (want %.1f), target %d\n", t.aimZ, t.torsoZ, t.wantZ, t.aimTarget);
     testCheck(t.aimTarget > 0 && za::abs(t.aimZ - t.wantZ) < 0.5f && za::abs(t.torsoZ - t.wantZ) < 0.5f,
-        "the kick aims at the grunt's torso height");
-    // The drawn leg (flatkick2): the chamber high, the knee bending its way, the stretch within its limit, the foot near
-    // the middle of his view at full extension.
-    const Kick& d = t.drawn;
+              "the kick aims at the grunt's torso height");
+    // The drawn leg (flatkick2): the chamber high, the knee bending its way, the stretch within its limit, the foot
+    // near the middle of his view at full extension.
+    const Kick& d     = t.drawn;
     const float limit = za::clamp(vr_flat_kick_stretch.value, 1.f, 1.5f);
-    Con_Printf("flat_kick_test: drawn leg: knee rise %.2f of the thigh at the chamber, bend side min %.1f, longest bone x%.3f "
-               "(limit x%.2f), foot on screen %s %.2f %.2f (z %.1f, aim %.1f)\n",
-        d.kneeRise, d.bendMin < 1e8f ? d.bendMin : 0.f, d.stretchMax, limit, d.footSeen ? "at" : "unseen", d.footX, d.footY, d.footZ, t.aimZ);
-    testCheck(d.kneeRise >= 0.6f, "the knee rises high at the chamber's peak (over 0.6 of the thigh above the hip: up to the chest)");
+    Con_Printf(
+        "flat_kick_test: drawn leg: knee rise %.2f of the thigh at the chamber, bend side min %.1f, longest bone x%.3f "
+        "(limit x%.2f), foot on screen %s %.2f %.2f (z %.1f, aim %.1f)\n",
+        d.kneeRise,
+        d.bendMin < 1e8f ? d.bendMin : 0.f,
+        d.stretchMax,
+        limit,
+        d.footSeen ? "at" : "unseen",
+        d.footX,
+        d.footY,
+        d.footZ,
+        t.aimZ);
+    testCheck(d.kneeRise >= 0.6f,
+              "the knee rises high at the chamber's peak (over 0.6 of the thigh above the hip: up to the chest)");
     testCheck(d.stretchMax > 0.f && d.bendMin < 1e8f && d.bendMin > 0.f,
-        "the knee bends the right way (above the hip-to-foot line) through the chamber and the extension");
+              "the knee bends the right way (above the hip-to-foot line) through the chamber and the extension");
     testCheck(d.stretchMax > 0.f && d.stretchMax <= limit + 0.005f, "no leg bone longer than the stretch limit");
     // (kickhit: the foot's height follows the tunables, not a fixed share of the screen: his promoted reach 1.5, stretch
     // 1.5 and aim up 6 put it at -0.42 of the half-height, under the old 0.3. It goes to the torso aim plus
     // vr_flat_kick_aim_up; on the screen.)
     const float footWant = t.aimZ + za::clamp(vr_flat_kick_aim_up.value, -24.f, 32.f);
     testCheck(d.footSeen && za::abs(d.footZ - footWant) < 1.5f && za::abs(d.footY) < 0.9f && za::abs(d.footX) < 0.6f,
-        "at full extension the foot is on the screen at the torso aim plus vr_flat_kick_aim_up");
-    Cbuf_AddText(va("vr_knockdown %g; vr_knockdown_chance %g; vr_knockdown_surprise %g; tune vr_knockdown_damage %g; vr_flat_orbit\n",
-        t.knockdownWas, t.chanceWas, t.surpriseWas, t.damageWas));
+              "at full extension the foot is on the screen at the torso aim plus vr_flat_kick_aim_up");
+    Cbuf_AddText(
+        va("vr_knockdown %g; vr_knockdown_chance %g; vr_knockdown_surprise %g; tune vr_knockdown_damage %g; vr_flat_orbit\n",
+           t.knockdownWas,
+           t.chanceWas,
+           t.surpriseWas,
+           t.damageWas));
     t.tally.verdict("flat_kick_test");
     t.on = false;
 }
@@ -548,8 +642,9 @@ void checkEmpty(const edict_t* p)
     const GameReport& r = report;
     const float own = p->v.absmin[2] + (p->v.absmax[2] - p->v.absmin[2]) * za::clamp(vr_flat_kick_aim_torso.value, 0.f, 1.f);
     Con_Printf("flat_kick_test: nothing ahead: aim z %.1f, his torso %.1f, target %d\n", r.aimZ, own, r.target);
-    testCheck(r.target == 0 && za::abs(r.aimZ - za::clamp(own, p->v.absmin[2] + aimLowest, p->v.absmin[2] + aimHighest)) < 0.5f,
-        "with nothing ahead the kick goes at his own torso height");
+    testCheck(r.target == 0 &&
+                  za::abs(r.aimZ - za::clamp(own, p->v.absmin[2] + aimLowest, p->v.absmin[2] + aimHighest)) < 0.5f,
+              "with nothing ahead the kick goes at his own torso height");
 }
 
 // The pictures (`shots`): six through the second kick from his side (vr_flat_orbit), six through the third in his own
@@ -559,51 +654,53 @@ void testShots()
 {
     KickTest& t = kt;
     // (Not the first kick's: the console is still going up through it.)
-    if(!t.shots || t.series != 0 || (t.trial != 1 && t.trial != 2) || !st().running)
+    if (!t.shots || t.series != 0 || (t.trial != 1 && t.trial != 2) || !st().running)
     {
         return;
     }
     const float since = static_cast<float>(vr_gametime - st().at);
-    while(t.shot < shotCount && since >= shotTime(t.shot))
+    while (t.shot < shotCount && since >= shotTime(t.shot))
     {
         Cbuf_AddText("screenshot\n");
         t.shot++;
     }
 }
 
-// 6) The states that stop a blow (flatplay::blowBlocked; his words 2026-12-01): crouched (+flatcrouch), the kick refused
-// and the shove not; lying down (vr_prone_toggle), both refused. Each step waits on its state (eased in), then presses
-// both and looks 3 frames later; then lets go and waits for him to stand.
+// 6) The states that stop a blow (flatplay::blowBlocked; his words 2026-12-01): crouched (+flatcrouch), the kick
+// refused and the shove not; lying down (vr_prone_toggle), both refused. Each step waits on its state (eased in), then
+// presses both and looks 3 frames later; then lets go and waits for him to stand.
 void gateStep(KickTest& t)
 {
-    const Kick& k = st();
-    const bool shoves = flatplay::shoving(HAND_OFF) || flatplay::shoving(HAND_MAIN);
-    const auto press = [&t, &k] {
-        t.kicksWas = k.kicks;
+    const Kick& k      = st();
+    const bool  shoves = flatplay::shoving(HAND_OFF) || flatplay::shoving(HAND_MAIN);
+    const auto  press  = [&t, &k]
+    {
+        t.kicksWas   = k.kicks;
         t.blockedWas = k.blocked;
         Cbuf_AddText("vr_flat_kick_now; vr_flat_shove_now\n");
         t.gate++;
         t.frames = 0;
     };
-    const auto next = [&t](const char* text) {
+    const auto next = [&t](const char* text)
+    {
         Cbuf_AddText(text);
         t.gate++;
         t.frames = 0;
     };
-    switch(t.gate)
+    switch (t.gate)
     {
         case 0:
             next("+flatcrouch\n");
             return;
         case 1:
-            if(t.frames >= 3 && flatplay::crouchHeld() && flatplay::crouchRatio() > 0.5f && !shoves && !busy())
+            if (t.frames >= 3 && flatplay::crouchHeld() && flatplay::crouchRatio() > 0.5f && !shoves && !busy())
             {
                 press();
                 return;
             }
             break;
         case 2:
-            if(t.frames >= 3)
+            if (t.frames >= 3)
             {
                 testCheck(k.kicks == t.kicksWas && k.blocked > t.blockedWas, "no kick while crouching");
                 testCheck(shoves, "the shove still works while crouching");
@@ -611,21 +708,21 @@ void gateStep(KickTest& t)
             }
             return;
         case 3:
-            if(!shoves && flatplay::crouchRatio() < 0.05f)
+            if (!shoves && flatplay::crouchRatio() < 0.05f)
             {
                 next("vr_prone_toggle\n");
                 return;
             }
             break;
         case 4:
-            if(flatplay::proneRatio() > 0.95f)
+            if (flatplay::proneRatio() > 0.95f)
             {
                 press();
                 return;
             }
             break;
         case 5:
-            if(t.frames >= 3)
+            if (t.frames >= 3)
             {
                 testCheck(k.kicks == t.kicksWas && k.blocked > t.blockedWas, "no kick while lying down");
                 testCheck(!shoves && flatplay::blowBlocked(false) != nullptr, "no shove while lying down");
@@ -633,12 +730,12 @@ void gateStep(KickTest& t)
             }
             return;
         case 6:
-            if(flatplay::proneRatio() < 0.01f)
+            if (flatplay::proneRatio() < 0.01f)
             {
                 // (quadkick: on to the quad kick, series 5.)
                 t.series = 5;
-                t.trial = 0;
-                t.stage = Stage::Spawn;
+                t.trial  = 0;
+                t.stage  = Stage::Spawn;
                 t.frames = 0;
                 return;
             }
@@ -647,7 +744,7 @@ void gateStep(KickTest& t)
             t.stage = Stage::Done;
             return;
     }
-    if(t.frames > testGiveUp)
+    if (t.frames > testGiveUp)
     {
         testCheck(false, va("timed out (the blow states' step %d)", t.gate));
         t.stage = Stage::Done;
@@ -658,15 +755,15 @@ void gateStep(KickTest& t)
 [[nodiscard]] bool testStep(KickTest& t)
 {
     const progs::ServerVm vm;
-    const edict_t* p = progs::localPlayer();
+    const edict_t*        p = progs::localPlayer();
     t.frames++;
-    switch(t.stage)
+    switch (t.stage)
     {
         case Stage::Wait:
-            if(p)
+            if (p)
             {
                 Cbuf_AddText("vr_knockdown 0\n");
-                t.stage = Stage::Spawn;
+                t.stage  = Stage::Spawn;
                 t.frames = 0;
             }
             break;
@@ -674,100 +771,102 @@ void gateStep(KickTest& t)
             // (The last grunt killed first, then the next asked for once none is near: a kill asked with the spawn
             // could take the new one, the nearest.)
             // (Removed, not killed: its body left there tripped the next one, a knockdown of its own.)
-            if(t.frames == 1)
+            if (t.frames == 1)
             {
                 t.spawned = false;
-                if(t.grunt > 0)
+                if (t.grunt > 0)
                 {
                     Cbuf_AddText(va("vr_test_remove %d\n", t.grunt));
                     t.grunt = 0;
                 }
             }
-            if(!t.spawned && t.frames % 30 == 15)
+            if (!t.spawned && t.frames % 30 == 15)
             {
                 Cbuf_AddText("vr_test_kill 1\n"); // (another still near: killed, every 30 frames while one is)
             }
-            else if(!t.spawned && t.frames > 2 && findGrunt(p) == 0 && t.series != 4)
+            else if (!t.spawned && t.frames > 2 && findGrunt(p) == 0 && t.series != 4)
             {
                 t.spawned = true;
                 Cbuf_AddText("vr_test_spawn 0; vr_test_spawn_dist 44; impulse 241\n");
             }
-            else if(t.series == 4 ? t.frames > 2 && findGrunt(p) == 0 : t.spawned && (t.grunt = findGrunt(p)) > 0)
+            else if (t.series == 4 ? t.frames > 2 && findGrunt(p) == 0 : t.spawned && (t.grunt = findGrunt(p)) > 0)
             {
                 Cbuf_AddText("vr_stamina_set 1\n");
-                t.stage = Stage::Settle;
+                t.stage  = Stage::Settle;
                 t.frames = 0;
             }
-            else if(t.frames > testGiveUp)
+            else if (t.frames > testGiveUp)
             {
                 testCheck(false, "timed out (no grunt ahead)");
                 t.stage = Stage::Done;
             }
             break;
         case Stage::Settle:
-            if(t.frames >= 3 && !busy() && !flatplay::shoving(0) && !flatplay::shoving(1))
+            if (t.frames >= 3 && !busy() && !flatplay::shoving(0) && !flatplay::shoving(1))
             {
                 // (The grunt's torso as it stands, before the blow moves it: what the kick should go for.)
-                if(const edict_t* g = liveMonster(t.grunt); g && t.series == 0 && t.trial == 0)
+                if (const edict_t* g = liveMonster(t.grunt); g && t.series == 0 && t.trial == 0)
                 {
-                    t.wantZ = g->v.absmin[2] + (g->v.absmax[2] - g->v.absmin[2]) * za::clamp(vr_flat_kick_aim_torso.value, 0.f, 1.f);
+                    t.wantZ = g->v.absmin[2] +
+                              (g->v.absmax[2] - g->v.absmin[2]) * za::clamp(vr_flat_kick_aim_torso.value, 0.f, 1.f);
                 }
-                t.countWas = kickSeries(t.series) ? report.kicks : report.shoves;
-                t.downsWas = report.downs;
-                report.chance = -1.f; // (a blow that never rolls shows it: kept out of the chance's average)
+                t.countWas       = kickSeries(t.series) ? report.kicks : report.shoves;
+                t.downsWas       = report.downs;
+                report.chance    = -1.f; // (a blow that never rolls shows it: kept out of the chance's average)
                 const edict_t* g = liveMonster(t.grunt);
-                t.healthWas = g ? g->v.health : 0.f;
+                t.healthWas      = g ? g->v.health : 0.f;
                 setQuad(t.series == 5);
                 // (`shots`: the second kick seen from his side, the third in his eyes; testShots.)
-                if(t.shots && t.series == 0 && t.trial >= 1)
+                if (t.shots && t.series == 0 && t.trial >= 1)
                 {
                     Cbuf_AddText(t.trial == 1 ? "vr_flat_orbit 90 80 6\n" : "vr_flat_orbit\n");
                     t.shot = 0;
                 }
-                t.stage = Stage::Blow;
+                t.stage  = Stage::Blow;
                 t.frames = 0;
             }
             break;
         case Stage::Blow:
         {
             const int now = kickSeries(t.series) ? report.kicks : report.shoves;
-            if(now != t.countWas)
+            if (now != t.countWas)
             {
-                t.stage = Stage::Watch;
-                t.frames = 0;
-                t.speed = 0.f;
-                t.down = false;
+                t.stage     = Stage::Watch;
+                t.frames    = 0;
+                t.speed     = 0.f;
+                t.down      = false;
                 const int i = kickSeries(t.series) ? 0 : 1;
-                if(t.series < 4) // (the empty kick lands on nothing: no stamina paid, no push)
+                if (t.series < 4) // (the empty kick lands on nothing: no stamina paid, no push)
                 {
                     t.stamina[i] = report.stamina;
-                    t.push[i] = report.push;
+                    t.push[i]    = report.push;
                 }
-                if((t.series == 0 && t.trial == 0) || t.series == 5) // (quadkick: the blow lands this frame)
+                if ((t.series == 0 && t.trial == 0) || t.series == 5) // (quadkick: the blow lands this frame)
                 {
                     const int q = t.series == 5 ? 1 : 0;
                     t.damage[q] = report.damage;
-                    t.lost[q] = t.healthWas - (t.grunt > 0 && t.grunt < qcvm->num_edicts ? EDICT_NUM(t.grunt)->v.health : t.healthWas);
-                    if(q)
+                    t.lost[q] = t.healthWas -
+                                (t.grunt > 0 && t.grunt < qcvm->num_edicts ? EDICT_NUM(t.grunt)->v.health : t.healthWas);
+                    if (q)
                     {
                         t.quadPush = report.push;
                     }
                 }
-                if(t.series == 0 && t.trial == 0)
+                if (t.series == 0 && t.trial == 0)
                 {
-                    t.aimZ = report.aimZ;
-                    t.torsoZ = report.torsoZ;
+                    t.aimZ      = report.aimZ;
+                    t.torsoZ    = report.torsoZ;
                     t.aimTarget = report.target == t.grunt ? report.target : 0;
                 }
-                if(t.series == 4)
+                if (t.series == 4)
                 {
                     checkEmpty(p);
-                    t.stage = Stage::Gate;
+                    t.stage  = Stage::Gate;
                     t.frames = 0;
-                    t.gate = 0;
+                    t.gate   = 0;
                 }
             }
-            else if(t.frames > testGiveUp)
+            else if (t.frames > testGiveUp)
             {
                 testCheck(false, "timed out (the blow never landed)");
                 t.stage = Stage::Done;
@@ -782,71 +881,80 @@ void gateStep(KickTest& t)
         case Stage::Watch:
         {
             const edict_t* g = t.grunt > 0 && t.grunt < qcvm->num_edicts ? EDICT_NUM(t.grunt) : nullptr;
-            if(g && !g->free)
+            if (g && !g->free)
             {
-                if(t.frames <= speedFrames)
+                if (t.frames <= speedFrames)
                 {
                     t.speed = za::max(t.speed, glm::length(glm::vec2{g->v.velocity[0], g->v.velocity[1]}));
                 }
-                if(const eval_t* kd = GetEdictFieldValueByName(const_cast<edict_t*>(g), "vr_knockdown"); kd && kd->_float == 1.f) // (1 down; 2 getting up)
+                if (const eval_t* kd = GetEdictFieldValueByName(const_cast<edict_t*>(g), "vr_knockdown");
+                    kd && kd->_float == 1.f) // (1 down; 2 getting up)
                 {
                     t.down = true;
                 }
             }
-            if(t.frames >= watchFrames)
+            if (t.frames >= watchFrames)
             {
                 const int i = kickSeries(t.series) ? 0 : 1;
-                if(t.series <= 1)
+                if (t.series <= 1)
                 {
                     t.speedSum[i] += t.speed;
                 }
                 // (The roll's own verdict: a grunt thrown into the hall's wall or a body falls whatever the roll said.)
                 const bool rolled = report.downs != t.downsWas;
-                if(t.series == 0 && t.trial == 0)
+                if (t.series == 0 && t.trial == 0)
                 {
                     t.drawn = st(); // (the first kick as drawn, in his own view: the measures legPosed kept)
                 }
-                if(t.series > 1 && rolled)
+                if (t.series > 1 && rolled)
                 {
                     t.downs[i]++;
                 }
-                if((t.series == 2 || t.series == 3) && report.chance >= 0.f)
+                if ((t.series == 2 || t.series == 3) && report.chance >= 0.f)
                 {
                     t.chanceSum[i] += report.chance;
                     t.rolls[i]++;
                 }
-                Con_Printf("flat_kick_test: %s %d: speed %.1f, chance %s, roll %s, %s\n", t.series == 5 ? "quad kick" : kickSeries(t.series) ? "kick" : "shove",
-                    t.trial, t.speed, report.chance >= 0.f ? va("%.3f", report.chance) : "none (no roll)", rolled ? "down" : "stagger",
-                    t.down ? "knocked down" : "standing");
-                if(t.series == 5)
+                Con_Printf("flat_kick_test: %s %d: speed %.1f, chance %s, roll %s, %s\n",
+                           t.series == 5          ? "quad kick"
+                           : kickSeries(t.series) ? "kick"
+                                                  : "shove",
+                           t.trial,
+                           t.speed,
+                           report.chance >= 0.f ? va("%.3f", report.chance) : "none (no roll)",
+                           rolled ? "down" : "stagger",
+                           t.down ? "knocked down" : "standing");
+                if (t.series == 5)
                 {
                     t.quadSpeed = t.speed;
                 }
-                if(++t.trial >= trialsOf(t.series))
+                if (++t.trial >= trialsOf(t.series))
                 {
                     t.trial = 0;
                     t.series++;
-                    if(t.series == 1 && t.shots)
+                    if (t.series == 1 && t.shots)
                     {
                         Cbuf_AddText("vr_flat_orbit\n");
                     }
-                    if(t.series == 2 || t.series == 3)
+                    if (t.series == 2 || t.series == 3)
                     {
-                        Cbuf_AddText(va("vr_knockdown 1; vr_knockdown_chance %g; vr_knockdown_surprise 0; tune vr_knockdown_damage 0\n", rollChance));
+                        Cbuf_AddText(
+                            va("vr_knockdown 1; vr_knockdown_chance %g; vr_knockdown_surprise 0; tune vr_knockdown_damage 0\n",
+                               rollChance));
                         srvrandom::seedNow(rollSeed); // (the same draws for both series)
                     }
-                    if(t.series == 4)
+                    if (t.series == 4)
                     {
                         Cbuf_AddText("vr_knockdown 0\n");
                     }
-                    if(t.series > 5)
+                    if (t.series > 5)
                     {
                         setQuad(false);
                         t.stage = Stage::Done;
                         break;
                     }
                 }
-                t.stage = Stage::Spawn;
+                t.stage  = Stage::Spawn;
                 t.frames = 0;
             }
             break;
@@ -863,17 +971,17 @@ void gateStep(KickTest& t)
 void testFrame()
 {
     KickTest& t = kt;
-    if(!t.on)
+    if (!t.on)
     {
         return;
     }
-    if(++t.total > testGiveUp * 12)
+    if (++t.total > testGiveUp * 12)
     {
         testCheck(false, "timed out (the whole test)");
         testEnd();
         return;
     }
-    if(sv.active && cls.signon == SIGNONS && testStep(t))
+    if (sv.active && cls.signon == SIGNONS && testStep(t))
     {
         testEnd();
     }
@@ -881,13 +989,13 @@ void testFrame()
 
 void kickTest_f()
 {
-    kt = KickTest{};
-    kt.on = true;
-    kt.shots = Cmd_Argc() >= 2 && !q_strcasecmp(Cmd_Argv(1), "shots");
+    kt              = KickTest{};
+    kt.on           = true;
+    kt.shots        = Cmd_Argc() >= 2 && !q_strcasecmp(Cmd_Argv(1), "shots");
     kt.knockdownWas = vr_knockdown.value;
-    kt.chanceWas = vr_knockdown_chance.value;
-    kt.surpriseWas = vr_knockdown_surprise.value;
-    kt.damageWas = vr_knockdown_damage.value;
+    kt.chanceWas    = vr_knockdown_chance.value;
+    kt.surpriseWas  = vr_knockdown_surprise.value;
+    kt.damageWas    = vr_knockdown_damage.value;
     Con_Printf("flat_kick_test: started\n");
 }
 
@@ -904,8 +1012,8 @@ struct AimCase
 {
     const char* name;
     const char* setup;
-    int wid;     // the main hand's weapon (STAT_QVR_WEAPON); -1: both hands empty
-    bool stance; // the two-handed stance turns the body
+    int         wid;    // the main hand's weapon (STAT_QVR_WEAPON); -1: both hands empty
+    bool        stance; // the two-handed stance turns the body
 };
 
 constexpr AimCase aimCases[] = {
@@ -913,8 +1021,8 @@ constexpr AimCase aimCases[] = {
     {"one-handed (axe)", "impulse 152\n", WID_AXE, false},
     {"two-handed stance (super shotgun)", "impulse 155\n", WID_SUPER_SHOTGUN, true},
 };
-constexpr int aimCaseCount = static_cast<int>(sizeof(aimCases) / sizeof(aimCases[0]));
-constexpr float aimYawMost = 4.f;   // degrees off the view's forward at most (the foot's own vr_flat_kick_foot_out ~1.5)
+constexpr int   aimCaseCount = static_cast<int>(sizeof(aimCases) / sizeof(aimCases[0]));
+constexpr float aimYawMost = 4.f; // degrees off the view's forward at most (the foot's own vr_flat_kick_foot_out ~1.5)
 constexpr float aimStanceLeast = 5.f; // degrees the stance turns the body at least (its case's own check)
 
 enum class AimStage
@@ -930,13 +1038,13 @@ enum class AimStage
 
 struct AimTest
 {
-    bool on{false};
-    bool shots{false};
-    AimStage stage{AimStage::Wait};
-    int which{0};
-    int frames{0};
-    int total{0};
-    int kicksWas{0};
+    bool           on{false};
+    bool           shots{false};
+    AimStage       stage{AimStage::Wait};
+    int            which{0};
+    int            frames{0};
+    int            total{0};
+    int            kicksWas{0};
     testkit::Tally tally;
 };
 
@@ -945,86 +1053,95 @@ AimTest aimTst; // seat-shared: a test's own (one at a time)
 [[nodiscard]] bool aimHandsReady(const AimCase& c)
 {
     const bool hands = c.wid < 0 ? flatsight::handEmpty(HAND_MAIN) && flatsight::handEmpty(HAND_OFF)
-                                 : cl.stats[protocol::STAT_QVR_WEAPON] == c.wid && !flatsight::handEmpty(HAND_MAIN) && flatsight::handEmpty(HAND_OFF);
+                                 : cl.stats[protocol::STAT_QVR_WEAPON] == c.wid && !flatsight::handEmpty(HAND_MAIN) &&
+                                       flatsight::handEmpty(HAND_OFF);
     return hands && (c.stance ? flatsight::stanceRaw() >= 1.f : flatsight::stanceRaw() <= 0.f);
 }
 
 void aimTestStep(AimTest& t)
 {
     const AimCase& c = aimCases[t.which];
-    const Kick& k = st();
+    const Kick&    k = st();
     t.frames++;
-    switch(t.stage)
+    switch (t.stage)
     {
         case AimStage::Wait:
-            if(sv.active && cls.signon == SIGNONS && progs::localPlayer())
+            if (sv.active && cls.signon == SIGNONS && progs::localPlayer())
             {
-                t.stage = AimStage::Setup;
+                t.stage  = AimStage::Setup;
                 t.frames = 0;
             }
             return;
         case AimStage::Setup:
             Cbuf_AddText(c.setup);
-            t.stage = AimStage::Ready;
+            t.stage  = AimStage::Ready;
             t.frames = 0;
             return;
         case AimStage::Ready:
             // (A few frames for the hands' own ease after the weapon and the stance are there.)
-            if(t.frames >= 3 && aimHandsReady(c) && !busy() && !flatplay::shoving(HAND_OFF) && !flatplay::shoving(HAND_MAIN))
+            if (t.frames >= 3 && aimHandsReady(c) && !busy() && !flatplay::shoving(HAND_OFF) &&
+                !flatplay::shoving(HAND_MAIN))
             {
-                if(t.shots)
+                if (t.shots)
                 {
                     Cbuf_AddText("vr_flat_orbit 180 50 -90 65\n");
                 }
                 t.kicksWas = k.kicks;
-                t.stage = AimStage::Kick;
-                t.frames = 0;
+                t.stage    = AimStage::Kick;
+                t.frames   = 0;
                 return;
             }
             break;
         case AimStage::Kick:
-            if(k.kicks != t.kicksWas)
+            if (k.kicks != t.kicksWas)
             {
-                t.stage = AimStage::Extend;
+                t.stage  = AimStage::Extend;
                 t.frames = 0;
                 return;
             }
             Cbuf_AddText("vr_flat_kick_now\n"); // (asked each frame until it takes)
             break;
         case AimStage::Extend:
-            if(k.extended)
+            if (k.extended)
             {
-                Con_Printf("flat_kick_aim_test: %s: the foot %.1f deg off the view's forward at full extension (the body %.1f off it, "
-                           "main hand weapon %d)\n",
-                    c.name, k.footYaw, k.bodyYaw, cl.stats[protocol::STAT_QVR_WEAPON]);
+                Con_Printf(
+                    "flat_kick_aim_test: %s: the foot %.1f deg off the view's forward at full extension (the body %.1f off it, "
+                    "main hand weapon %d)\n",
+                    c.name,
+                    k.footYaw,
+                    k.bodyYaw,
+                    cl.stats[protocol::STAT_QVR_WEAPON]);
                 const bool ok = za::abs(k.footYaw) <= aimYawMost;
-                if(t.tally.check(ok, "flat_kick_aim_test", va("%s: the kick goes straight ahead (within %g deg)", c.name, aimYawMost)))
+                if (t.tally.check(ok,
+                                  "flat_kick_aim_test",
+                                  va("%s: the kick goes straight ahead (within %g deg)", c.name, aimYawMost)))
                 {
                     Con_Printf("flat_kick_aim_test: PASS %s: the kick goes straight ahead\n", c.name);
                 }
-                if(c.stance &&
-                    t.tally.check(za::abs(k.bodyYaw) >= aimStanceLeast, "flat_kick_aim_test", va("%s: the stance turns the body", c.name)))
+                if (c.stance && t.tally.check(za::abs(k.bodyYaw) >= aimStanceLeast,
+                                              "flat_kick_aim_test",
+                                              va("%s: the stance turns the body", c.name)))
                 {
                     Con_Printf("flat_kick_aim_test: PASS %s: the stance turns the body\n", c.name);
                 }
-                if(t.shots)
+                if (t.shots)
                 {
                     Cbuf_AddText("screenshot\n");
                 }
-                t.stage = AimStage::Back;
+                t.stage  = AimStage::Back;
                 t.frames = 0;
                 return;
             }
             break;
         case AimStage::Back:
-            if(!busy())
+            if (!busy())
             {
-                if(t.shots)
+                if (t.shots)
                 {
                     Cbuf_AddText("vr_flat_orbit\n");
                 }
                 t.which++;
-                t.stage = t.which < aimCaseCount ? AimStage::Setup : AimStage::Done;
+                t.stage  = t.which < aimCaseCount ? AimStage::Setup : AimStage::Done;
                 t.frames = 0;
                 return;
             }
@@ -1032,7 +1149,7 @@ void aimTestStep(AimTest& t)
         case AimStage::Done:
             return;
     }
-    if(t.frames > testGiveUp)
+    if (t.frames > testGiveUp)
     {
         t.tally.check(false, "flat_kick_aim_test", va("%s: timed out (stage %d)", c.name, static_cast<int>(t.stage)));
         t.stage = AimStage::Done;
@@ -1042,11 +1159,11 @@ void aimTestStep(AimTest& t)
 void aimTestFrame()
 {
     AimTest& t = aimTst;
-    if(!t.on)
+    if (!t.on)
     {
         return;
     }
-    if(++t.total <= testGiveUp * 6)
+    if (++t.total <= testGiveUp * 6)
     {
         aimTestStep(t);
     }
@@ -1055,9 +1172,9 @@ void aimTestFrame()
         t.tally.check(false, "flat_kick_aim_test", "timed out (the whole test)");
         t.stage = AimStage::Done;
     }
-    if(t.stage == AimStage::Done)
+    if (t.stage == AimStage::Done)
     {
-        if(t.shots)
+        if (t.shots)
         {
             Cbuf_AddText("vr_flat_orbit\n");
         }
@@ -1068,8 +1185,8 @@ void aimTestFrame()
 
 void aimTest_f()
 {
-    aimTst = AimTest{};
-    aimTst.on = true;
+    aimTst       = AimTest{};
+    aimTst.on    = true;
     aimTst.shots = Cmd_Argc() >= 2 && !q_strcasecmp(Cmd_Argv(1), "shots");
     Con_Printf("flat_kick_aim_test: started\n");
 }
@@ -1091,55 +1208,55 @@ void aimTest_f()
 // `shots`: a screenshot at the crate's and the wall's kicks (his review). Each wait a condition; FAIL "timed out" at
 // hitGiveUp frames. Ends "flat_kick_hit_test: N passed, M failed".
 
-constexpr int hitGiveUp = 600;
-constexpr int hitTravelFrames = 144; // the grunt's travel read 2 s after the kick
-constexpr int hitPropFrames = 36;    // a prop's speed watched over half a second
-constexpr float hitTravelTol = 0.6f;  // the exhausted kick's measured travel within this share of the rested one's
-constexpr float hitCarryTol = 0.1f;   // ... its stagger's planned carry within this share
-constexpr float hitWallAhead = 30.f; // units from his origin to the wall
-constexpr float hitSteady = 0.01f;   // the grunts' knockdown chance: a steady stagger (its whole carry, no fall)
-constexpr int hitLaunchFrames = 216; // the launch series' farthest read over 3 s
+constexpr int   hitGiveUp       = 600;
+constexpr int   hitTravelFrames = 144;   // the grunt's travel read 2 s after the kick
+constexpr int   hitPropFrames   = 36;    // a prop's speed watched over half a second
+constexpr float hitTravelTol    = 0.6f;  // the exhausted kick's measured travel within this share of the rested one's
+constexpr float hitCarryTol     = 0.1f;  // ... its stagger's planned carry within this share
+constexpr float hitWallAhead    = 30.f;  // units from his origin to the wall
+constexpr float hitSteady       = 0.01f; // the grunts' knockdown chance: a steady stagger (its whole carry, no fall)
+constexpr int   hitLaunchFrames = 216;   // the launch series' farthest read over 3 s
 constexpr float hitLaunchMost = 9.f; // metres: the farthest at most (a standing dog kicked: 18 m at Shove Strength 1, 8 at 0.6)
 const char* const hitLaunchNames[4] = {"dog kicked", "dog shoved", "grunt kicked", "grunt shoved"};
-const char* const hitProps[2] = {"vr_crate", "vr_barrel"};
+const char* const hitProps[2]       = {"vr_crate", "vr_barrel"};
 
 enum class HitStage
 {
     Wait,
-    Spawn,     // the grunt or the prop asked for (by `series`)
-    Settle,    // there and still
-    Blow,      // the blow asked until the game counts it
-    Watch,     // what it did
+    Spawn,  // the grunt or the prop asked for (by `series`)
+    Settle, // there and still
+    Blow,   // the blow asked until the game counts it
+    Watch,  // what it did
     Done
 };
 
 struct HitTest
 {
-    bool on{false};
-    bool shots{false};
+    bool     on{false};
+    bool     shots{false};
     HitStage stage{HitStage::Wait};
-    int series{0};       // 0 grunt rested, 1 grunt out of stamina, 2-5 props (crate kick, crate shove, barrel kick, barrel
-                         // shove), 6 miss kick, 7 miss shove, 8 low stamina, 9 the wall, 10-13 the launch (hitLaunchNames)
-    int frames{0};
-    int total{0};
-    int ent{0};
-    bool spawned{false};
-    glm::vec3 from{0.f}, last{0.f};
-    double lastAt{0.0};
-    int still{0};
-    float speedMax{0.f};
-    int countWas{0};
-    long long decalsWas{0}; // (decals::laidCount: the ring drops its oldest and faded marks, so its size can fall)
-    int missedWas{0};
-    float healthWas{0.f};
-    int blowFrames{0};
-    float travel[2]{0.f, 0.f};
-    float carry[2]{0.f, 0.f};
-    float propSpeed[4]{0.f, 0.f, 0.f, 0.f};
-    float launch[4]{0.f, 0.f, 0.f, 0.f}; // the launch series' farthest, units
-    glm::vec3 home{0.f};                  // where he began (the launch series start there, the wall's move undone)
-    float crateHealthWas{0.f}, surpriseWas{1.f}, chanceWas{0.6f};
-    float travelMax{0.f}; // the grunt's farthest from where it stood (before it walks back)
+    int series{0}; // 0 grunt rested, 1 grunt out of stamina, 2-5 props (crate kick, crate shove, barrel kick, barrel
+                   // shove), 6 miss kick, 7 miss shove, 8 low stamina, 9 the wall, 10-13 the launch (hitLaunchNames)
+    int            frames{0};
+    int            total{0};
+    int            ent{0};
+    bool           spawned{false};
+    glm::vec3      from{0.f}, last{0.f};
+    double         lastAt{0.0};
+    int            still{0};
+    float          speedMax{0.f};
+    int            countWas{0};
+    long long      decalsWas{0}; // (decals::laidCount: the ring drops its oldest and faded marks, so its size can fall)
+    int            missedWas{0};
+    float          healthWas{0.f};
+    int            blowFrames{0};
+    float          travel[2]{0.f, 0.f};
+    float          carry[2]{0.f, 0.f};
+    float          propSpeed[4]{0.f, 0.f, 0.f, 0.f};
+    float          launch[4]{0.f, 0.f, 0.f, 0.f}; // the launch series' farthest, units
+    glm::vec3      home{0.f}; // where he began (the launch series start there, the wall's move undone)
+    float          crateHealthWas{0.f}, surpriseWas{1.f}, chanceWas{0.6f};
+    float          travelMax{0.f}; // the grunt's farthest from where it stood (before it walks back)
     testkit::Tally tally;
 };
 
@@ -1157,7 +1274,7 @@ HitTest ht; // seat-shared: a test's own (one at a time)
 
 void hitCheck(bool ok, const char* what)
 {
-    if(ht.tally.check(ok, "flat_kick_hit_test", what))
+    if (ht.tally.check(ok, "flat_kick_hit_test", what))
     {
         Con_Printf("flat_kick_hit_test: PASS %s\n", what);
     }
@@ -1171,21 +1288,21 @@ void hitCheck(bool ok, const char* what)
 // The loose prop (a Box3D body's mass) nearest 36 units ahead of him, within 24 (vr_physics_spawn's; on the server's VM).
 [[nodiscard]] int propAhead(const edict_t* p)
 {
-    const glm::vec3 at = geom::vec(p->v.origin) + levelFwdOf(cl.viewangles[YAW]) * 36.f;
-    int best = 0;
-    float bestD = 24.f;
-    for(int i = 1; i < qcvm->num_edicts; i++)
+    const glm::vec3 at    = geom::vec(p->v.origin) + levelFwdOf(cl.viewangles[YAW]) * 36.f;
+    int             best  = 0;
+    float           bestD = 24.f;
+    for (int i = 1; i < qcvm->num_edicts; i++)
     {
         edict_t* e = EDICT_NUM(i);
-        if(e->free || e == p || (static_cast<int>(e->v.flags) & FL_MONSTER) || box3d::propMass(e) <= 0.f)
+        if (e->free || e == p || (static_cast<int>(e->v.flags) & FL_MONSTER) || box3d::propMass(e) <= 0.f)
         {
             continue;
         }
         const float d = glm::length(level2(geom::vec(e->v.origin) - at));
-        if(d < bestD)
+        if (d < bestD)
         {
             bestD = d;
-            best = i;
+            best  = i;
         }
     }
     return best;
@@ -1196,28 +1313,47 @@ void hitToWall(edict_t* p)
 {
     const glm::vec3 org = geom::vec(p->v.origin);
     const glm::vec3 fwd = levelFwdOf(cl.viewangles[YAW]);
-    vec3_t a, b;
+    vec3_t          a, b;
     geom::store(org, a);
     geom::store(org + fwd * 2000.f, b);
     const trace_t tr = SV_Move(a, p->v.mins, p->v.maxs, b, MOVE_NOMONSTERS, p);
     const float free = tr.fraction * 2000.f + p->v.maxs[0]; // (the box's front at the wall: his origin its half-width short)
     geom::store(org + fwd * za::max(0.f, free - hitWallAhead), p->v.origin);
     SV_LinkEdict(p, false);
-    Con_Printf("flat_kick_hit_test: the wall %.0f units ahead, moved %.0f to %.0f from it\n", free, free - hitWallAhead, hitWallAhead);
+    Con_Printf("flat_kick_hit_test: the wall %.0f units ahead, moved %.0f to %.0f from it\n",
+               free,
+               free - hitWallAhead,
+               hitWallAhead);
 }
 
 void hitEnd()
 {
     HitTest& t = ht;
-    Con_Printf("flat_kick_hit_test: grunt travel rested %.1f, out of stamina %.1f; props kicked/shoved: crate %.1f/%.1f, barrel "
-               "%.1f/%.1f u/s (least %.0f)\n",
-        t.travel[0], t.travel[1], t.propSpeed[0], t.propSpeed[1], t.propSpeed[2], t.propSpeed[3], vr_flat_blow_prop_least.value);
+    Con_Printf(
+        "flat_kick_hit_test: grunt travel rested %.1f, out of stamina %.1f; props kicked/shoved: crate %.1f/%.1f, barrel "
+        "%.1f/%.1f u/s (least %.0f)\n",
+        t.travel[0],
+        t.travel[1],
+        t.propSpeed[0],
+        t.propSpeed[1],
+        t.propSpeed[2],
+        t.propSpeed[3],
+        vr_flat_blow_prop_least.value);
     const float m2u = units::metresToUnits();
-    Con_Printf("flat_kick_hit_test: launch (farthest, m): dog kicked %.2f, shoved %.2f; grunt kicked %.2f, shoved %.2f "
-               "(vr_flat_shove_push %g, vr_flat_kick_push %g)\n",
-        t.launch[0] / m2u, t.launch[1] / m2u, t.launch[2] / m2u, t.launch[3] / m2u, vr_flat_shove_push.value, vr_flat_kick_push.value);
-    Cbuf_AddText(va("vr_crate_health %g; vr_knockdown_surprise %g; vr_knockdown_chance %g; vr_debug_stamina_hold 0; vr_stamina_set 1\n",
-        t.crateHealthWas, t.surpriseWas, t.chanceWas));
+    Con_Printf(
+        "flat_kick_hit_test: launch (farthest, m): dog kicked %.2f, shoved %.2f; grunt kicked %.2f, shoved %.2f "
+        "(vr_flat_shove_push %g, vr_flat_kick_push %g)\n",
+        t.launch[0] / m2u,
+        t.launch[1] / m2u,
+        t.launch[2] / m2u,
+        t.launch[3] / m2u,
+        vr_flat_shove_push.value,
+        vr_flat_kick_push.value);
+    Cbuf_AddText(
+        va("vr_crate_health %g; vr_knockdown_surprise %g; vr_knockdown_chance %g; vr_debug_stamina_hold 0; vr_stamina_set 1\n",
+           t.crateHealthWas,
+           t.surpriseWas,
+           t.chanceWas));
     t.tally.verdict("flat_kick_hit_test");
     t.on = false;
 }
@@ -1225,19 +1361,22 @@ void hitEnd()
 // What the blow did, checked once watched (or at once).
 void hitChecks(HitTest& t)
 {
-    const GameReport& r = report;
-    const Kick& k = st();
-    const float radius = za::clamp(vr_flat_kick_foot_radius.value, 0.f, 16.f);
-    switch(t.series)
+    const GameReport& r      = report;
+    const Kick&       k      = st();
+    const float       radius = za::clamp(vr_flat_kick_foot_radius.value, 0.f, 16.f);
+    switch (t.series)
     {
         case 0:
         case 1:
         {
             t.travel[t.series] = t.travelMax;
-            t.carry[t.series] = r.staggerCarry;
+            t.carry[t.series]  = r.staggerCarry;
             Con_Printf("flat_kick_hit_test: grunt %s: travel %.1f, its stagger's carry %.1f (staggers out of stamina %d)\n",
-                t.series ? "out of stamina" : "rested", t.travel[t.series], t.carry[t.series], r.tiredStaggers);
-            if(t.series == 1)
+                       t.series ? "out of stamina" : "rested",
+                       t.travel[t.series],
+                       t.carry[t.series],
+                       r.tiredStaggers);
+            if (t.series == 1)
             {
                 hitCheck(r.tiredStaggers >= 1, "out of stamina the kick still staggers the grunt as an active ragdoll");
                 // (The same stagger's carry for both, within hitCarryTol; the travel measured besides, within hitTravelTol:
@@ -1246,9 +1385,9 @@ void hitChecks(HitTest& t)
                 // is held at its limit; since vr_flat_shove_push 0.6 the exhausted one's (its push times
                 // vr_bash_exhaust_push) is under it: 69 against 197.5, 193 at 1.)
                 hitCheck(t.carry[0] > 1.f && t.carry[1] > 1.f && t.carry[1] <= (1.f + hitCarryTol) * t.carry[0],
-                    "the stagger carries the grunt kicked out of stamina no farther than one kicked rested");
+                         "the stagger carries the grunt kicked out of stamina no farther than one kicked rested");
                 hitCheck(t.travel[0] > 1.f && t.travel[1] > 1.f && t.travel[1] <= (1.f + hitTravelTol) * t.travel[0],
-                    "the grunt kicked out of stamina goes no farther than one kicked rested");
+                         "the grunt kicked out of stamina goes no farther than one kicked rested");
             }
             return;
         }
@@ -1257,56 +1396,91 @@ void hitChecks(HitTest& t)
         case 4:
         case 5:
         {
-            const int i = t.series - 2;
-            t.propSpeed[i] = t.speedMax;
-            const edict_t* e = t.ent > 0 && t.ent < qcvm->num_edicts ? EDICT_NUM(t.ent) : nullptr;
-            const float mass = e && !e->free ? box3d::propMass(const_cast<edict_t*>(e)) : 0.f;
-            Con_Printf("flat_kick_hit_test: %s %s: %.1f u/s (%.1f kg), props pushed %d (first %d)\n", hitProps[i / 2],
-                hitKicks(t.series) ? "kicked" : "shoved", t.speedMax, mass, r.props, r.propNum);
+            const int i         = t.series - 2;
+            t.propSpeed[i]      = t.speedMax;
+            const edict_t* e    = t.ent > 0 && t.ent < qcvm->num_edicts ? EDICT_NUM(t.ent) : nullptr;
+            const float    mass = e && !e->free ? box3d::propMass(const_cast<edict_t*>(e)) : 0.f;
+            Con_Printf("flat_kick_hit_test: %s %s: %.1f u/s (%.1f kg), props pushed %d (first %d)\n",
+                       hitProps[i / 2],
+                       hitKicks(t.series) ? "kicked" : "shoved",
+                       t.speedMax,
+                       mass,
+                       r.props,
+                       r.propNum);
             hitCheck(r.props >= 1 && r.propNum == t.ent && t.speedMax > vr_flat_blow_prop_least.value,
-                va("the %s %s moves faster than vr_flat_blow_prop_least", hitProps[i / 2], hitKicks(t.series) ? "kicked" : "shoved"));
-            if(t.series == 2)
+                     va("the %s %s moves faster than vr_flat_blow_prop_least",
+                        hitProps[i / 2],
+                        hitKicks(t.series) ? "kicked" : "shoved"));
+            if (t.series == 2)
             {
                 const float health = e && !e->free ? e->v.health : 0.f;
-                Con_Printf("flat_kick_hit_test: the crate's kick: struck %d (ent %d), hits played %d, damage %.1f, health %.0f -> %.0f; "
-                           "the foot stopped %d at %d, %.1f units off its surface\n",
-                    r.struck, r.struckEnt, r.struckSound, r.struckDamage, t.healthWas, health, k.stopped ? 1 : 0, k.stopEnt, k.stopGap);
+                Con_Printf(
+                    "flat_kick_hit_test: the crate's kick: struck %d (ent %d), hits played %d, damage %.1f, health %.0f -> %.0f; "
+                    "the foot stopped %d at %d, %.1f units off its surface\n",
+                    r.struck,
+                    r.struckEnt,
+                    r.struckSound,
+                    r.struckDamage,
+                    t.healthWas,
+                    health,
+                    k.stopped ? 1 : 0,
+                    k.stopEnt,
+                    k.stopGap);
                 hitCheck(k.stopped && k.stopEnt == t.ent && k.stopGap > -1.f && k.stopGap < radius + 3.f,
-                    "the kicking foot stops at the crate's mesh");
-                hitCheck(r.struck == 2 && r.struckEnt == t.ent && r.struckSound > 0 && r.struckDamage > 0.f && health < t.healthWas,
-                    "the kick on the crate is a melee hit (its sound, its damage)");
+                         "the kicking foot stops at the crate's mesh");
+                hitCheck(r.struck == 2 && r.struckEnt == t.ent && r.struckSound > 0 && r.struckDamage > 0.f &&
+                             health < t.healthWas,
+                         "the kick on the crate is a melee hit (its sound, its damage)");
             }
             return;
         }
         case 6:
         case 7:
         {
-            const float cost = vr_shove_stamina_cost_2h.value * (t.series == 6 ? za::max(0.f, vr_flat_kick_stamina.value) : 1.f);
+            const float cost = vr_shove_stamina_cost_2h.value *
+                               (t.series == 6 ? za::max(0.f, vr_flat_kick_stamina.value) : 1.f);
             const float want = cost * za::max(0.f, vr_flat_blow_miss_stamina.value);
-            Con_Printf("flat_kick_hit_test: %s at nothing: missed %d, stamina asked %.2f (want %.2f)\n", t.series == 6 ? "kick" : "shove",
-                r.missed - t.missedWas, r.missPaid, want);
+            Con_Printf("flat_kick_hit_test: %s at nothing: missed %d, stamina asked %.2f (want %.2f)\n",
+                       t.series == 6 ? "kick" : "shove",
+                       r.missed - t.missedWas,
+                       r.missPaid,
+                       want);
             hitCheck(r.missed == t.missedWas + 1 && want > 0.f && za::abs(r.missPaid - want) < 0.01f,
-                t.series == 6 ? "a missed kick costs vr_flat_blow_miss_stamina of its stamina" :
-                                "a missed shove costs vr_flat_blow_miss_stamina of its stamina");
+                     t.series == 6 ? "a missed kick costs vr_flat_blow_miss_stamina of its stamina"
+                                   : "a missed shove costs vr_flat_blow_miss_stamina of its stamina");
             return;
         }
         case 8:
         {
             const float want = times(k.speed).impact() * 72.f;
-            Con_Printf("flat_kick_hit_test: out of stamina: speed %.2f, the blow %d frames from the press (want %.0f)\n", k.speed,
-                t.blowFrames, want);
-            hitCheck(za::abs(k.speed - za::clamp(vr_flat_blow_tired_slow.value, 0.1f, 1.f)) < 0.02f && za::abs(t.blowFrames - want) <= 4.f,
-                "out of stamina the kick plays at vr_flat_blow_tired_slow, its blow landing as the slowed leg reaches out");
+            Con_Printf("flat_kick_hit_test: out of stamina: speed %.2f, the blow %d frames from the press (want %.0f)\n",
+                       k.speed,
+                       t.blowFrames,
+                       want);
+            hitCheck(za::abs(k.speed - za::clamp(vr_flat_blow_tired_slow.value, 0.1f, 1.f)) < 0.02f &&
+                         za::abs(t.blowFrames - want) <= 4.f,
+                     "out of stamina the kick plays at vr_flat_blow_tired_slow, its blow landing as the slowed leg reaches out");
             return;
         }
         case 9:
         {
             const long long decals = decals::laidCount();
-            Con_Printf("flat_kick_hit_test: the wall: struck %d (ent %d) at %.1f, hits played %d, decals laid %lld -> %lld; the foot "
-                       "stopped %d at %d, %.1f units off it\n",
-                r.struck, r.struckEnt, r.struckDist, r.struckSound, t.decalsWas, decals, k.stopped ? 1 : 0, k.stopEnt, k.stopGap);
-            hitCheck(k.stopped && k.stopEnt == 0 && k.stopGap > -1.f && k.stopGap < radius + 3.f, "the kicking foot stops at the wall");
-            hitCheck(r.struck == 1 && r.struckSound > 0 && decals > t.decalsWas, "the kick on the wall is a melee hit (its sound, a dent)");
+            Con_Printf(
+                "flat_kick_hit_test: the wall: struck %d (ent %d) at %.1f, hits played %d, decals laid %lld -> %lld; the foot "
+                "stopped %d at %d, %.1f units off it\n",
+                r.struck,
+                r.struckEnt,
+                r.struckDist,
+                r.struckSound,
+                t.decalsWas,
+                decals,
+                k.stopped ? 1 : 0,
+                k.stopEnt,
+                k.stopGap);
+            hitCheck(k.stopped && k.stopEnt == 0 && k.stopGap > -1.f && k.stopGap < radius + 3.f,
+                     "the kicking foot stops at the wall");
+            hitCheck(r.struck == 1 && r.struckSound > 0 && decals > t.decalsWas,
+                     "the kick on the wall is a melee hit (its sound, a dent)");
             return;
         }
         case 10:
@@ -1314,14 +1488,17 @@ void hitChecks(HitTest& t)
         case 12:
         case 13:
         {
-            const int i = t.series - 10;
+            const int   i   = t.series - 10;
             const float m2u = units::metresToUnits();
-            t.launch[i] = t.travelMax;
+            t.launch[i]     = t.travelMax;
             Con_Printf("flat_kick_hit_test: launch: %s: farthest %.1f units (%.2f m), its roll's chance %.2f, downs so far %d\n",
-                hitLaunchNames[i],
-                t.travelMax, t.travelMax / m2u, r.chance, r.downs);
+                       hitLaunchNames[i],
+                       t.travelMax,
+                       t.travelMax / m2u,
+                       r.chance,
+                       r.downs);
             hitCheck(t.travelMax > 1.f && t.travelMax < hitLaunchMost * m2u,
-                va("the %s goes somewhere but under %.0f m", hitLaunchNames[i], hitLaunchMost));
+                     va("the %s goes somewhere but under %.0f m", hitLaunchNames[i], hitLaunchMost));
             return;
         }
         default:
@@ -1332,39 +1509,42 @@ void hitChecks(HitTest& t)
 [[nodiscard]] bool hitStep(HitTest& t)
 {
     const progs::ServerVm vm;
-    edict_t* p = progs::localPlayer();
+    edict_t*              p = progs::localPlayer();
     t.frames++;
-    const bool prop = t.series >= 2 && t.series <= 5;
+    const bool prop  = t.series >= 2 && t.series <= 5;
     const bool grunt = t.series <= 1 || hitLaunch(t.series); // (a monster: the launch series' dog too)
-    const auto next = [&t] {
+    const auto next  = [&t]
+    {
         t.series++;
-        t.stage = t.series > 13 ? HitStage::Done : HitStage::Spawn;
+        t.stage  = t.series > 13 ? HitStage::Done : HitStage::Spawn;
         t.frames = 0;
     };
-    switch(t.stage)
+    switch (t.stage)
     {
         case HitStage::Wait:
-            if(p)
+            if (p)
             {
-                Cbuf_AddText(va("vr_knockdown 1; vr_knockdown_surprise 0; vr_knockdown_chance %g; vr_crate_health 9999\n", hitSteady));
-                t.home = geom::vec(p->v.origin);
-                t.stage = HitStage::Spawn;
+                Cbuf_AddText(va("vr_knockdown 1; vr_knockdown_surprise 0; vr_knockdown_chance %g; vr_crate_health 9999\n",
+                                hitSteady));
+                t.home   = geom::vec(p->v.origin);
+                t.stage  = HitStage::Spawn;
                 t.frames = 0;
             }
             break;
         case HitStage::Spawn:
-            if(t.frames == 1)
+            if (t.frames == 1)
             {
                 t.spawned = false;
-                if(t.ent > 0)
+                if (t.ent > 0)
                 {
                     Cbuf_AddText(va("vr_test_remove %d\n", t.ent));
                     t.ent = 0;
                 }
                 // (Stamina: rested and held for all but the exhausted grunt and the low-stamina kick.)
-                Cbuf_AddText(t.series == 1 || t.series == 8 ? "vr_stamina_set 0; vr_debug_stamina_hold 1\n" :
-                                                               "vr_debug_stamina_hold 0; vr_stamina_set 1; vr_debug_stamina_hold 1\n");
-                if(t.series == 10 && p)
+                Cbuf_AddText(t.series == 1 || t.series == 8
+                                 ? "vr_stamina_set 0; vr_debug_stamina_hold 1\n"
+                                 : "vr_debug_stamina_hold 0; vr_stamina_set 1; vr_debug_stamina_hold 1\n");
+                if (t.series == 10 && p)
                 {
                     // (The launch: back where he began, the wall's move undone; the game's knockdown chance again.)
                     geom::store(t.home, p->v.origin);
@@ -1373,49 +1553,50 @@ void hitChecks(HitTest& t)
                 }
                 return false;
             }
-            if(grunt)
+            if (grunt)
             {
-                if(!t.spawned && t.frames % 30 == 15 && findGrunt(p) != 0)
+                if (!t.spawned && t.frames % 30 == 15 && findGrunt(p) != 0)
                 {
                     Cbuf_AddText("vr_test_kill 1\n");
                 }
-                else if(!t.spawned && t.frames > 2 && findGrunt(p) == 0)
+                else if (!t.spawned && t.frames > 2 && findGrunt(p) == 0)
                 {
                     t.spawned = true;
                     // (7: the firing range's dog; the launch series 10/11.)
-                    Cbuf_AddText(va("vr_test_spawn %d; vr_test_spawn_dist 44; impulse 241\n", t.series == 10 || t.series == 11 ? 7 : 0));
+                    Cbuf_AddText(va("vr_test_spawn %d; vr_test_spawn_dist 44; impulse 241\n",
+                                    t.series == 10 || t.series == 11 ? 7 : 0));
                 }
-                else if(t.spawned && (t.ent = findGrunt(p)) > 0)
+                else if (t.spawned && (t.ent = findGrunt(p)) > 0)
                 {
-                    t.stage = HitStage::Settle;
+                    t.stage  = HitStage::Settle;
                     t.frames = 0;
                 }
             }
-            else if(prop)
+            else if (prop)
             {
-                if(!t.spawned && t.frames > 2)
+                if (!t.spawned && t.frames > 2)
                 {
                     t.spawned = true;
                     Cbuf_AddText(va("vr_physics_spawn %s 36\n", hitProps[(t.series - 2) / 2]));
                 }
-                else if(t.spawned && (t.ent = propAhead(p)) > 0)
+                else if (t.spawned && (t.ent = propAhead(p)) > 0)
                 {
-                    t.stage = HitStage::Settle;
+                    t.stage  = HitStage::Settle;
                     t.frames = 0;
-                    t.still = 0;
-                    t.last = geom::vec(EDICT_NUM(t.ent)->v.origin);
+                    t.still  = 0;
+                    t.last   = geom::vec(EDICT_NUM(t.ent)->v.origin);
                 }
             }
-            else if(t.frames > 2)
+            else if (t.frames > 2)
             {
-                if(t.series == 9)
+                if (t.series == 9)
                 {
                     hitToWall(p);
                 }
-                t.stage = HitStage::Settle;
+                t.stage  = HitStage::Settle;
                 t.frames = 0;
             }
-            if(t.frames > hitGiveUp)
+            if (t.frames > hitGiveUp)
             {
                 hitCheck(false, va("timed out (series %d: nothing to hit)", t.series));
                 t.stage = HitStage::Done;
@@ -1423,60 +1604,62 @@ void hitChecks(HitTest& t)
             break;
         case HitStage::Settle:
         {
-            if(t.series == 8 && t.frames <= 30)
+            if (t.series == 8 && t.frames <= 30)
             {
-                // (The speed's own steps, 10 frames each for his hud's stats: none, half the threshold, rested; then none
-                // again for the kick.)
-                const float at = za::clamp(vr_flat_blow_tired_at.value, 0.f, 1.f);
+                // (The speed's own steps, 10 frames each for his hud's stats: none, half the threshold, rested; then
+                // none again for the kick.)
+                const float at   = za::clamp(vr_flat_blow_tired_at.value, 0.f, 1.f);
                 const float slow = za::clamp(vr_flat_blow_tired_slow.value, 0.1f, 1.f);
                 const float fast = za::clamp(vr_flat_blow_tired_fast.value, 0.1f, 1.f);
-                const float now = flatplay::tiredSpeed();
-                if(t.frames == 10)
+                const float now  = flatplay::tiredSpeed();
+                if (t.frames == 10)
                 {
                     Con_Printf("flat_kick_hit_test: speed with no stamina %.2f\n", now);
                     hitCheck(za::abs(now - slow) < 0.02f, "with no stamina the blows' speed is vr_flat_blow_tired_slow");
                     Cbuf_AddText(va("vr_stamina_set %g\n", at * 0.5f));
                 }
-                else if(t.frames == 20)
+                else if (t.frames == 20)
                 {
                     const float want = slow + (fast - slow) * 0.5f;
                     Con_Printf("flat_kick_hit_test: speed at half the threshold %.2f (want %.2f)\n", now, want);
-                    hitCheck(za::abs(now - want) < 0.03f, "at half vr_flat_blow_tired_at the speed is halfway from the tired to the exhausted");
+                    hitCheck(za::abs(now - want) < 0.03f,
+                             "at half vr_flat_blow_tired_at the speed is halfway from the tired to the exhausted");
                     Cbuf_AddText("vr_stamina_set 1\n");
                 }
-                else if(t.frames == 30)
+                else if (t.frames == 30)
                 {
                     hitCheck(now == 1.f, "rested the blows play at full speed");
                     Cbuf_AddText("vr_stamina_set 0\n");
                 }
                 break;
             }
-            if(prop && t.ent > 0)
+            if (prop && t.ent > 0)
             {
                 const glm::vec3 now = geom::vec(EDICT_NUM(t.ent)->v.origin);
-                t.still = glm::length(now - t.last) < 0.05f ? t.still + 1 : 0;
-                t.last = now;
+                t.still             = glm::length(now - t.last) < 0.05f ? t.still + 1 : 0;
+                t.last              = now;
             }
             // (10 frames: the stamina set reaches his hud's stats; a prop still for 12.)
-            if(t.frames >= 10 && !busy() && !flatplay::shoving(0) && !flatplay::shoving(1) && (!prop || t.still >= 12 || t.frames > 300))
+            if (t.frames >= 10 && !busy() && !flatplay::shoving(0) && !flatplay::shoving(1) &&
+                (!prop || t.still >= 12 || t.frames > 300))
             {
-                if(t.ent > 0)
+                if (t.ent > 0)
                 {
                     const edict_t* e = EDICT_NUM(t.ent);
                     t.from = t.last = geom::vec(e->v.origin);
-                    t.healthWas = e->v.health;
-                    t.lastAt = qcvm->time;
+                    t.healthWas     = e->v.health;
+                    t.lastAt        = qcvm->time;
                 }
-                if(grunt)
+                if (grunt)
                 {
                     srvrandom::seedNow(rollSeed);
                 }
-                t.countWas = hitKicks(t.series) ? report.kicks : report.shoves;
-                t.missedWas = report.missed;
-                t.decalsWas = decals::laidCount();
+                t.countWas   = hitKicks(t.series) ? report.kicks : report.shoves;
+                t.missedWas  = report.missed;
+                t.decalsWas  = decals::laidCount();
                 t.blowFrames = 0;
-                t.stage = HitStage::Blow;
-                t.frames = 0;
+                t.stage      = HitStage::Blow;
+                t.frames     = 0;
             }
             break;
         }
@@ -1484,31 +1667,31 @@ void hitChecks(HitTest& t)
         {
             t.blowFrames++;
             const int now = hitKicks(t.series) ? report.kicks : report.shoves;
-            if(now != t.countWas)
+            if (now != t.countWas)
             {
-                t.stage = HitStage::Watch;
-                t.frames = 0;
-                t.speedMax = 0.f;
+                t.stage     = HitStage::Watch;
+                t.frames    = 0;
+                t.speedMax  = 0.f;
                 t.travelMax = 0.f;
-                if(t.shots && (t.series == 2 || t.series == 9))
+                if (t.shots && (t.series == 2 || t.series == 9))
                 {
                     Cbuf_AddText("screenshot\n");
                 }
-                if(t.series >= 6 && !hitLaunch(t.series))
+                if (t.series >= 6 && !hitLaunch(t.series))
                 {
                     t.frames = 1000; // (nothing to watch but the dent, a few frames on)
                 }
             }
-            else if(t.frames > hitGiveUp)
+            else if (t.frames > hitGiveUp)
             {
                 hitCheck(false, va("timed out (series %d: the blow never landed)", t.series));
                 t.stage = HitStage::Done;
             }
-            else if(t.blowFrames == 1 || !(hitKicks(t.series) ? busy() : flatplay::shoving(0) || flatplay::shoving(1)))
+            else if (t.blowFrames == 1 || !(hitKicks(t.series) ? busy() : flatplay::shoving(0) || flatplay::shoving(1)))
             {
                 // (Asked once, again only if it did not take: the low-stamina kick's frames are counted from its press.)
                 Cbuf_AddText(hitKicks(t.series) ? "vr_flat_kick_now\n" : "vr_flat_shove_now\n");
-                if(t.blowFrames > 1)
+                if (t.blowFrames > 1)
                 {
                     t.blowFrames = 1;
                 }
@@ -1517,32 +1700,39 @@ void hitChecks(HitTest& t)
         }
         case HitStage::Watch:
         {
-            if(grunt && t.ent > 0 && !EDICT_NUM(t.ent)->free)
+            if (grunt && t.ent > 0 && !EDICT_NUM(t.ent)->free)
             {
                 const edict_t* e = EDICT_NUM(t.ent);
-                const float d = glm::length(level2(geom::vec(e->v.origin) - t.from));
-                t.travelMax = za::max(t.travelMax, d);
-                if(hitLaunch(t.series) && t.frames % 18 == 0)
+                const float    d = glm::length(level2(geom::vec(e->v.origin) - t.from));
+                t.travelMax      = za::max(t.travelMax, d);
+                if (hitLaunch(t.series) && t.frames % 18 == 0)
                 {
                     // (Its path a quarter second at a time: the throw against its own run or leap after it.)
-                    Con_Printf("flat_kick_hit_test: launch: %s at %.2f s: %.0f units, %.0f u/s level, %s\n", hitLaunchNames[t.series - 10],
-                        t.frames / 72.f, d, glm::length(level2(geom::vec(e->v.velocity))),
-                        static_cast<int>(e->v.flags) & FL_ONGROUND ? "on the ground" : "in the air");
+                    Con_Printf("flat_kick_hit_test: launch: %s at %.2f s: %.0f units, %.0f u/s level, %s\n",
+                               hitLaunchNames[t.series - 10],
+                               t.frames / 72.f,
+                               d,
+                               glm::length(level2(geom::vec(e->v.velocity))),
+                               static_cast<int>(e->v.flags) & FL_ONGROUND ? "on the ground" : "in the air");
                 }
             }
-            if(prop && t.ent > 0 && !EDICT_NUM(t.ent)->free)
+            if (prop && t.ent > 0 && !EDICT_NUM(t.ent)->free)
             {
                 const glm::vec3 now = geom::vec(EDICT_NUM(t.ent)->v.origin);
-                const double dt = qcvm->time - t.lastAt;
-                if(dt > 1e-4)
+                const double    dt  = qcvm->time - t.lastAt;
+                if (dt > 1e-4)
                 {
                     t.speedMax = za::max(t.speedMax, glm::length(level2(now - t.last)) / static_cast<float>(dt));
                 }
-                t.last = now;
+                t.last   = now;
                 t.lastAt = qcvm->time;
             }
-            const int frames = hitLaunch(t.series) ? hitLaunchFrames : grunt ? hitTravelFrames : prop ? hitPropFrames : t.series == 9 ? 1006 : 1000;
-            if(t.frames >= frames)
+            const int frames = hitLaunch(t.series) ? hitLaunchFrames
+                               : grunt             ? hitTravelFrames
+                               : prop              ? hitPropFrames
+                               : t.series == 9     ? 1006
+                                                   : 1000;
+            if (t.frames >= frames)
             {
                 hitChecks(t);
                 next();
@@ -1558,17 +1748,17 @@ void hitChecks(HitTest& t)
 void hitTestFrame()
 {
     HitTest& t = ht;
-    if(!t.on)
+    if (!t.on)
     {
         return;
     }
-    if(++t.total > hitGiveUp * 20)
+    if (++t.total > hitGiveUp * 20)
     {
         hitCheck(false, "timed out (the whole test)");
         hitEnd();
         return;
     }
-    if(sv.active && cls.signon == SIGNONS && hitStep(t))
+    if (sv.active && cls.signon == SIGNONS && hitStep(t))
     {
         hitEnd();
     }
@@ -1576,12 +1766,12 @@ void hitTestFrame()
 
 void hitTest_f()
 {
-    ht = HitTest{};
-    ht.on = true;
-    ht.shots = Cmd_Argc() >= 2 && !q_strcasecmp(Cmd_Argv(1), "shots");
+    ht                = HitTest{};
+    ht.on             = true;
+    ht.shots          = Cmd_Argc() >= 2 && !q_strcasecmp(Cmd_Argv(1), "shots");
     ht.crateHealthWas = vr_crate_health.value;
-    ht.surpriseWas = vr_knockdown_surprise.value;
-    ht.chanceWas = vr_knockdown_chance.value;
+    ht.surpriseWas    = vr_knockdown_surprise.value;
+    ht.chanceWas      = vr_knockdown_chance.value;
     Con_Printf("flat_kick_hit_test: started\n");
 }
 
@@ -1589,42 +1779,43 @@ void hitTest_f()
 
 void init()
 {
-    Cmd_AddCommand("vr_flat_kick_now", kickNow_f);     // the kick key's kick, the console's way (tests)
-    Cmd_AddCommand("vr_flat_kick_report", report_f);   // Debug > Reports
-    Cmd_AddCommand("vr_flat_kick_test", kickTest_f);   // Debug > Tests
+    Cmd_AddCommand("vr_flat_kick_now", kickNow_f);      // the kick key's kick, the console's way (tests)
+    Cmd_AddCommand("vr_flat_kick_report", report_f);    // Debug > Reports
+    Cmd_AddCommand("vr_flat_kick_test", kickTest_f);    // Debug > Tests
     Cmd_AddCommand("vr_flat_kick_aim_test", aimTest_f); // Debug > Tests (kick2h)
     Cmd_AddCommand("vr_flat_kick_hit_test", hitTest_f); // Debug > Tests (kickhit)
-    jumpTestInit(); // vr_flat_kick_jump_test (Debug > Tests; jumpkick)
-    disarmTestInit(); // vr_flat_kick_disarm_test (Debug > Tests; kickmelee)
-    tiltTestInit(); // vr_flat_kick_tilt_test (Debug > Tests; kickaim)
-    stompTestInit(); // vr_flat_kick_stomp_test (Debug > Tests; kickstomp)
+    jumpTestInit();                                     // vr_flat_kick_jump_test (Debug > Tests; jumpkick)
+    disarmTestInit();                                   // vr_flat_kick_disarm_test (Debug > Tests; kickmelee)
+    tiltTestInit();                                     // vr_flat_kick_tilt_test (Debug > Tests; kickaim)
+    stompTestInit();                                    // vr_flat_kick_stomp_test (Debug > Tests; kickstomp)
+    spotTestInit();                                     // vr_flat_kick_spot_test (Debug > Tests; kickspot)
 }
 
 void press(const char* from)
 {
     Kick& k = st();
-    if(vr_flat_kick.value == 0.f || !flatplay::active())
+    if (vr_flat_kick.value == 0.f || !flatplay::active())
     {
         return;
     }
-    if(flatlegsweep::wanted()) // (sweepkick: crouched, the kick key sweeps instead; the front kick refused: vr_flatlegsweep.cpp)
+    if (flatlegsweep::wanted()) // (sweepkick: crouched, the kick key sweeps instead; the front kick refused: vr_flatlegsweep.cpp)
     {
         k.blocked++;
         flatlegsweep::press(from);
         return;
     }
-    if(const char* why = flatplay::blowBlocked(true))
+    if (const char* why = flatplay::blowBlocked(true))
     {
         k.blocked++;
-        if(vr_flatplay_debug.value)
+        if (vr_flatplay_debug.value)
         {
             Con_Printf("flatkick (%s): not while %s\n", from, why);
         }
         return;
     }
-    if(k.running || vr_gametime < k.ready)
+    if (k.running || vr_gametime < k.ready)
     {
-        if(vr_flatplay_debug.value)
+        if (vr_flatplay_debug.value)
         {
             Con_Printf("flatkick (%s): %s\n", from, k.running ? "one runs" : "cooling down");
         }
@@ -1632,27 +1823,34 @@ void press(const char* from)
     }
     k.speed = flatplay::tiredSpeed(); // (kickhit: slower on low stamina; the blow lands as the slowed leg reaches out)
     const Times w = times();
-    k.running = true;
-    k.sent = false;
-    k.at = vr_gametime;
-    k.stopped = false;
-    k.stopEnt = -1;
-    k.ready = vr_gametime + za::max(za::clamp(vr_flat_kick_cooldown.value, 0.f, 5.f), w.total());
-    k.side = vr_flat_kick_leg.value != 0.f ? 1 : 0;
+    k.running     = true;
+    k.sent        = false;
+    k.at          = vr_gametime;
+    k.stopped     = false;
+    k.stopEnt     = -1;
+    k.ready       = vr_gametime + za::max(za::clamp(vr_flat_kick_cooldown.value, 0.f, 5.f), w.total());
+    k.side        = vr_flat_kick_leg.value != 0.f ? 1 : 0;
     k.kicks++;
-    k.kneeRise = 0.f;
-    k.bendMin = 1e9f;
+    k.kneeRise   = 0.f;
+    k.bendMin    = 1e9f;
     k.stretchMax = 0.f;
-    k.footSeen = false;
-    k.extended = false;
-    k.posedSeen = false;
-    k.jump = !cl.onground; // (jumpkick: pressed in the air; the whole kick a jumping one)
-    k.stomp = !k.jump && stompWanted(cl.viewangles[PITCH]); // (kickstomp: looking almost straight down)
+    k.footSeen   = false;
+    k.extended   = false;
+    k.posedSeen  = false;
+    k.jump       = !cl.onground; // (jumpkick: pressed in the air; the whole kick a jumping one)
+    k.stomp      = !k.jump && stompWanted(cl.viewangles[PITCH]); // (kickstomp: looking almost straight down)
     aimAtPress(k);
-    if(vr_flatplay_debug.value)
+    spotPrint(from); // (kickspot: vr_flat_kick_debug)
+    if (vr_flatplay_debug.value)
     {
-        Con_Printf("flatkick (%s): the %s leg, aim %s %.1f%s\n", from, k.side ? "right" : "left", k.aimFound ? "at" : "none", k.aimZ,
-            k.jump ? ", jumping" : k.stomp ? ", a stomp" : "");
+        Con_Printf("flatkick (%s): the %s leg, aim %s %.1f%s\n",
+                   from,
+                   k.side ? "right" : "left",
+                   k.aimFound ? "at" : "none",
+                   k.aimZ,
+                   k.jump    ? ", jumping"
+                   : k.stomp ? ", a stomp"
+                             : "");
     }
 }
 
@@ -1665,30 +1863,31 @@ void frame(bool on)
     disarmTestFrame();
     tiltTestFrame();
     stompTestFrame();
+    spotTestFrame();
     Kick& k = st();
-    if(!on)
+    if (!on)
     {
         k.running = false;
         return;
     }
     testShots();
-    if(!k.running)
+    if (!k.running)
     {
         return;
     }
     const Times w = times();
     const float t = static_cast<float>(vr_gametime - k.at);
-    if(!k.sent && t >= w.impact())
+    if (!k.sent && t >= w.impact())
     {
         k.sent = true;
         // (the game's VR_FlatKick, a stomp's VR_FlatStomp: weapons.cpp's impulses)
         Cbuf_InsertText(k.stomp ? "impulse 114\n" : "impulse 19\n");
-        if(vr_flatplay_debug.value)
+        if (vr_flatplay_debug.value)
         {
             Con_Printf("flatkick: the game told (impulse %d) at %.3f s\n", k.stomp ? 114 : 19, t);
         }
     }
-    if(t >= za::max(w.total(), w.impact() + za::clamp(vr_flat_kick_cam_settle.value, 0.02f, 1.f)))
+    if (t >= za::max(w.total(), w.impact() + za::clamp(vr_flat_kick_cam_settle.value, 0.02f, 1.f)))
     {
         k.running = false;
     }
@@ -1702,17 +1901,19 @@ bool busy()
 void apply(hands::State& s)
 {
     const Phase p = phase();
-    if(p.bc <= 0.f && p.be <= 0.f)
+    if (p.bc <= 0.f && p.be <= 0.f)
     {
         return;
     }
     const glm::vec3 fwd = levelFwdOf(cl.viewangles[YAW]);
     const glm::vec3 right{fwd.y, -fwd.x, 0.f};
     // (His words: in the chamber "pull my hands backwards a little bit", on the extension "pull my hands down even further".)
-    const float back = p.body(za::clamp(vr_flat_kick_hands_back_chamber.value, -24.f, 24.f), za::clamp(vr_flat_kick_hands_back.value, -24.f, 24.f));
-    const float down = p.body(za::clamp(vr_flat_kick_hands_down_chamber.value, -24.f, 24.f), za::clamp(vr_flat_kick_hands_down.value, -24.f, 24.f));
+    const float back  = p.body(za::clamp(vr_flat_kick_hands_back_chamber.value, -24.f, 24.f),
+                               za::clamp(vr_flat_kick_hands_back.value, -24.f, 24.f));
+    const float down  = p.body(za::clamp(vr_flat_kick_hands_down_chamber.value, -24.f, 24.f),
+                               za::clamp(vr_flat_kick_hands_down.value, -24.f, 24.f));
     const float apart = p.bc * za::clamp(vr_flat_kick_hands_apart.value, -12.f, 12.f);
-    for(int h = 0; h < HAND_COUNT; h++)
+    for (int h = 0; h < HAND_COUNT; h++)
     {
         s.pos[h] += -fwd * back - kickUp * down + right * (h == HAND_MAIN ? apart : -apart);
     }
@@ -1720,8 +1921,8 @@ void apply(hands::State& s)
 
 bool leg(int side, const glm::vec3& hip, float thigh, float shin, glm::vec3& target, glm::vec3& kneeDir, float& stretch)
 {
-    Kick& k = st();
-    const Phase p = phase();
+    Kick&       k      = st();
+    const Phase p      = phase();
     const float length = thigh + shin;
     // Straight ahead on the view's level frame, not the body's (kick2h, his words 2026-12-01: in the two-handed stance "it
     // goes too far outwards to the right"): a long gun's stance turns the hips and legs vr_flat_stance_turn (and
@@ -1729,67 +1930,72 @@ bool leg(int side, const glm::vec3& hip, float thigh, float shin, glm::vec3& tar
     // (torsoAim) is the view's too.
     const glm::vec3 fwd = levelFwdOf(cl.viewangles[YAW]);
     const glm::vec3 left{-fwd.y, fwd.x, 0.f};
-    // jumpkick: each leg's pose on the ground, off its hip on the view's level frame (what a kick in the air starts from
-    // and goes back to: not the jump's tucked legs).
+    // jumpkick: each leg's pose on the ground, off its hip on the view's level frame (what a kick in the air starts
+    // from and goes back to: not the jump's tucked legs).
     const bool air = !cl.onground;
-    if(!air && side >= 0 && side < 2)
+    if (!air && side >= 0 && side < 2)
     {
         const glm::vec3 d = target - hip;
-        k.restOff[side] = {glm::dot(d, fwd), glm::dot(d, left), d.z};
-        k.restKnee[side] = {glm::dot(kneeDir, fwd), glm::dot(kneeDir, left), kneeDir.z};
-        k.restSeen[side] = true;
+        k.restOff[side]   = {glm::dot(d, fwd), glm::dot(d, left), d.z};
+        k.restKnee[side]  = {glm::dot(kneeDir, fwd), glm::dot(kneeDir, left), kneeDir.z};
+        k.restSeen[side]  = true;
     }
-    if(!k.running || side != k.side || p.c <= 0.f || length < 1.f)
+    if (!k.running || side != k.side || p.c <= 0.f || length < 1.f)
     {
         return false;
     }
-    if(air)
+    if (air)
     {
         // (Eased in with the chamber and out with the recovery: from the jump's legs to the ground's as the knee comes up.)
         const glm::vec3 ro = k.restSeen[side] ? k.restOff[side] : glm::vec3{0.f, 0.f, -0.95f * length};
         const glm::vec3 rk = k.restKnee[side];
-        target = glm::mix(target, hip + fwd * ro.x + left * ro.y + kickUp * ro.z, p.c);
-        kneeDir = glm::normalize(glm::mix(kneeDir, fwd * rk.x + left * rk.y + kickUp * rk.z, p.c) + glm::vec3{1e-4f, 0.f, 0.f});
+        target             = glm::mix(target, hip + fwd * ro.x + left * ro.y + kickUp * ro.z, p.c);
+        kneeDir            = glm::normalize(
+            glm::mix(kneeDir, fwd * rk.x + left * rk.y + kickUp * rk.z, p.c) + glm::vec3{1e-4f, 0.f, 0.f});
     }
     const glm::vec3 outDir = side == 0 ? left : -left;
-    const glm::vec3 out = outDir * za::clamp(vr_flat_kick_foot_out.value, -12.f, 12.f);
+    const glm::vec3 out    = outDir * za::clamp(vr_flat_kick_foot_out.value, -12.f, 12.f);
     // The chamber (his words: "my knee almost touches my chest"): the thigh up ahead vr_flat_kick_chamber_knee degrees
     // over level, the shin folded back vr_flat_kick_chamber_fold off its line, the foot under the knee.
-    const float rise = glm::radians(za::clamp(vr_flat_kick_chamber_knee.value, -30.f, 80.f));
-    const float shinAt = rise - glm::radians(za::clamp(vr_flat_kick_chamber_fold.value, 30.f, 170.f));
+    const float     rise     = glm::radians(za::clamp(vr_flat_kick_chamber_knee.value, -30.f, 80.f));
+    const float     shinAt   = rise - glm::radians(za::clamp(vr_flat_kick_chamber_fold.value, 30.f, 170.f));
     const glm::vec3 thighDir = fwd * za::cos(rise) + kickUp * za::sin(rise);
-    const glm::vec3 chamber = hip + thighDir * thigh + (fwd * za::cos(shinAt) + kickUp * za::sin(shinAt)) * shin + out;
-    const float most = za::clamp(vr_flat_kick_stretch.value, 1.f, 1.5f);
-    if(k.stomp)
+    const glm::vec3 chamber  = hip + thighDir * thigh + (fwd * za::cos(shinAt) + kickUp * za::sin(shinAt)) * shin + out;
+    const float     most     = za::clamp(vr_flat_kick_stretch.value, 1.f, 1.5f);
+    if (k.stomp)
     {
-        // kickstomp: from the chamber the foot comes down onto the spot vr_flat_kick_stomp_ahead ahead, at the floor or the
-        // body stomped (aimRel off the drawn origin) vr_flat_kick_stomp_foot_up over it; the knee stays forward.
+        // kickstomp: from the chamber the foot comes down onto the spot vr_flat_kick_stomp_ahead ahead, at the floor or
+        // the body stomped (aimRel off the drawn origin) vr_flat_kick_stomp_foot_up over it; the knee stays forward.
         const glm::vec3 base = drawnOrigin();
         const glm::vec3 spot{base.x, base.y, base.z + k.aimRel + za::clamp(vr_flat_kick_stomp_foot_up.value, -8.f, 32.f)};
         const glm::vec3 down = spot + fwd * za::clamp(vr_flat_kick_stomp_ahead.value, -16.f, 48.f) + out;
-        target = glm::mix(target, glm::mix(chamber, down, p.e), p.c);
-        kneeDir = glm::normalize(glm::mix(kneeDir, glm::normalize(glm::mix(thighDir, fwd, p.e)), p.c));
-        stretch = za::clamp(glm::length(target - hip) / (length * straightShare), 1.f, most);
-        k.pathSeen = true;
-        k.hipOff = hip - base;
-        k.extOff = down - base;
+        target               = glm::mix(target, glm::mix(chamber, down, p.e), p.c);
+        kneeDir              = glm::normalize(glm::mix(kneeDir, glm::normalize(glm::mix(thighDir, fwd, p.e)), p.c));
+        stretch              = za::clamp(glm::length(target - hip) / (length * straightShare), 1.f, most);
+        k.pathSeen           = true;
+        k.hipOff             = hip - base;
+        k.extOff             = down - base;
         return true;
     }
     // Out: the leg reaching vr_flat_kick_reach of its length (over 1: stretched, within vr_flat_kick_stretch) to the
     // torso height it goes for, vr_flat_kick_aim_up over it.
     const float r = length * za::min(za::clamp(vr_flat_kick_reach.value, 0.5f, 1.5f), most * straightShare);
     // (jumpkick: the aim's height off the drawn origin as at the press: the same on the ground, held to the body in a jump.)
-    const float wantZ = (k.aimFound ? drawnOrigin().z + k.aimRel : hip.z + length * za::clamp(vr_flat_kick_height.value, -0.5f, 1.f)) +
-                        za::clamp(vr_flat_kick_aim_up.value, -24.f, 32.f);
-    const float dz = za::clamp(wantZ - hip.z, -0.6f * r, 0.9f * r);
-    glm::vec3 extended = hip + fwd * za::sqrt(za::max(0.f, r * r - dz * dz)) + kickUp * dz + out;
+    const float wantZ    = (k.aimFound ? drawnOrigin().z + k.aimRel
+                                       : hip.z + length * za::clamp(vr_flat_kick_height.value, -0.5f, 1.f)) +
+                           za::clamp(vr_flat_kick_aim_up.value, -24.f, 32.f);
+    const float dz       = za::clamp(wantZ - hip.z, -0.6f * r, 0.9f * r);
+    glm::vec3   extended = hip + fwd * za::sqrt(za::max(0.f, r * r - dz * dz)) + kickUp * dz + out;
     // jumpkick: a jumping kick's own target: its line from the hip turned in and tipped up, then moved.
     const float inSign = side == 0 ? -1.f : 1.f; // (about the up axis, + turns towards the body's left: the right leg's in)
-    if(k.jump)
+    if (k.jump)
     {
-        const glm::mat3 turn =
-            glm::mat3_cast(glm::angleAxis(glm::radians(inSign * za::clamp(vr_flat_kick_jump_target_yaw.value, -60.f, 60.f)), kickUp)) *
-            glm::mat3_cast(glm::angleAxis(glm::radians(za::clamp(vr_flat_kick_jump_target_pitch.value, -60.f, 60.f)), -left));
+        const glm::mat3
+            turn = glm::mat3_cast(
+                       glm::angleAxis(glm::radians(inSign * za::clamp(vr_flat_kick_jump_target_yaw.value, -60.f, 60.f)),
+                                      kickUp)) *
+                   glm::mat3_cast(
+                       glm::angleAxis(glm::radians(za::clamp(vr_flat_kick_jump_target_pitch.value, -60.f, 60.f)), -left));
         extended = hip + turn * (extended - hip) + fwd * za::clamp(vr_flat_kick_jump_target_fwd.value, -32.f, 32.f) +
                    outDir * za::clamp(vr_flat_kick_jump_target_out.value, -32.f, 32.f) +
                    kickUp * za::clamp(vr_flat_kick_jump_target_up.value, -32.f, 32.f);
@@ -1798,19 +2004,19 @@ bool leg(int side, const glm::vec3& hip, float thigh, float shin, glm::vec3& tar
     // geometry"; "Kicking a large prop should also ... not go through its mesh"): the foot's way from the hip out stops
     // vr_flat_kick_foot_radius short of a wall or a prop's mesh it meets (the game's blow there is a melee hit: footPath).
     {
-        Kick& km = st();
+        Kick&           km   = st();
         const glm::vec3 base = drawnOrigin();
-        km.pathSeen = true;
-        km.hipOff = hip - base;
-        km.extOff = extended - base;
-        if(p.e > 0.f && sv.active)
+        km.pathSeen          = true;
+        km.hipOff            = hip - base;
+        km.extOff            = extended - base;
+        if (p.e > 0.f && sv.active)
         {
             const progs::ServerVm vm;
             const Contact c = contact(progs::localPlayer(), hip, extended, za::clamp(vr_flat_kick_foot_radius.value, 0.f, 16.f));
-            if(c.hit)
+            if (c.hit)
             {
                 extended = glm::mix(hip, extended, c.stop);
-                if(t0Impact(km))
+                if (t0Impact(km))
                 {
                     km.stopped = true;
                     km.stopEnt = c.ent;
@@ -1820,18 +2026,19 @@ bool leg(int side, const glm::vec3& hip, float thigh, float shin, glm::vec3& tar
         }
     }
     target = glm::mix(target, glm::mix(chamber, extended, p.e), p.c);
-    if(k.jump)
+    if (k.jump)
     {
         // (jumpkick: a jumping kick's foot moved through the whole kick, eased in and out with the chamber.)
-        target += (fwd * za::clamp(vr_flat_kick_jump_foot_fwd.value, -24.f, 24.f) + outDir * za::clamp(vr_flat_kick_jump_foot_out.value, -24.f, 24.f) +
-                      kickUp * za::clamp(vr_flat_kick_jump_foot_up.value, -24.f, 24.f)) *
+        target += (fwd * za::clamp(vr_flat_kick_jump_foot_fwd.value, -24.f, 24.f) +
+                   outDir * za::clamp(vr_flat_kick_jump_foot_out.value, -24.f, 24.f) +
+                   kickUp * za::clamp(vr_flat_kick_jump_foot_up.value, -24.f, 24.f)) *
                   p.c;
     }
     // The knee where the thigh points in the chamber, then up over the leg as it goes out (above the hip-to-foot line:
     // a front kick's, whatever the leg's angle).
     kneeDir = glm::normalize(glm::mix(kneeDir, glm::normalize(glm::mix(thighDir, kickUp, p.e)), p.c));
-    // The stretch (his words: "some IK stretch ... to ensure that the kick actually reaches forward"): the thigh and the
-    // shin lengthen alike as the foot goes past straightShare of the leg, up to vr_flat_kick_stretch.
+    // The stretch (his words: "some IK stretch ... to ensure that the kick actually reaches forward"): the thigh and
+    // the shin lengthen alike as the foot goes past straightShare of the leg, up to vr_flat_kick_stretch.
     stretch = za::clamp(glm::length(target - hip) / (length * straightShare), 1.f, most);
     return true;
 }
@@ -1839,61 +2046,61 @@ bool leg(int side, const glm::vec3& hip, float thigh, float shin, glm::vec3& tar
 void legPosed(int side, const glm::vec3& hip, const glm::vec3& knee, const glm::vec3& foot, float thigh, float shin)
 {
     Kick& k = st();
-    if(!k.running || side != k.side || thigh < 1e-3f || shin < 1e-3f)
+    if (!k.running || side != k.side || thigh < 1e-3f || shin < 1e-3f)
     {
         return;
     }
-    const Times w = times();
-    const float t = static_cast<float>(vr_gametime - k.at);
-    k.posedSeen = true; // (jumpkick: the test's samples)
-    k.posedLeg.knee = knee - hip;
-    k.posedLeg.foot = foot - hip;
+    const Times w    = times();
+    const float t    = static_cast<float>(vr_gametime - k.at);
+    k.posedSeen      = true; // (jumpkick: the test's samples)
+    k.posedLeg.knee  = knee - hip;
+    k.posedLeg.foot  = foot - hip;
     k.posedLeg.since = t;
-    k.posedLeg.c = phase().c;
-    k.posedLeg.air = !cl.onground;
+    k.posedLeg.c     = phase().c;
+    k.posedLeg.air   = !cl.onground;
     k.posedLeg.hipUp = hip.z - drawnOrigin().z;
     k.stretchMax = za::max(k.stretchMax, za::max(glm::distance(hip, knee) / thigh, glm::distance(knee, foot) / shin));
-    if(t <= w.extendStart())
+    if (t <= w.extendStart())
     {
         k.kneeRise = za::max(k.kneeRise, (knee.z - hip.z) / thigh);
     }
     // The knee's side: off the hip-to-foot line, towards that line's up (a front kick's knee is over it throughout).
     const glm::vec3 d = foot - hip;
-    if(const float len = glm::length(d); phase().c >= 0.5f && len > 1e-3f)
+    if (const float len = glm::length(d); phase().c >= 0.5f && len > 1e-3f)
     {
-        const glm::vec3 dir = d / len;
+        const glm::vec3 dir    = d / len;
         const glm::vec3 upSide = kickUp - dir * glm::dot(kickUp, dir);
-        if(glm::length(upSide) > 1e-3f)
+        if (glm::length(upSide) > 1e-3f)
         {
             const glm::vec3 off = (knee - hip) - dir * glm::dot(knee - hip, dir);
-            k.bendMin = za::min(k.bendMin, glm::dot(off, glm::normalize(upSide)));
+            k.bendMin           = za::min(k.bendMin, glm::dot(off, glm::normalize(upSide)));
         }
     }
     // The foot at full extension on his view (the frame's own: r_refdef), the first frame from the impact.
-    if(!k.footSeen && t >= w.impact())
+    if (!k.footSeen && t >= w.impact())
     {
         vec3_t f, r, u;
         AngleVectors(r_refdef.viewangles, f, r, u);
-        const glm::vec3 to = foot - geom::vec(r_refdef.vieworg);
-        const float ahead = glm::dot(to, geom::vec(f));
-        const float tx = za::tan(glm::radians(r_refdef.fov_x * 0.5f));
-        const float ty = za::tan(glm::radians(r_refdef.fov_y * 0.5f));
-        if(ahead > 1.f && tx > 1e-3f && ty > 1e-3f)
+        const glm::vec3 to    = foot - geom::vec(r_refdef.vieworg);
+        const float     ahead = glm::dot(to, geom::vec(f));
+        const float     tx    = za::tan(glm::radians(r_refdef.fov_x * 0.5f));
+        const float     ty    = za::tan(glm::radians(r_refdef.fov_y * 0.5f));
+        if (ahead > 1.f && tx > 1e-3f && ty > 1e-3f)
         {
             k.footSeen = true;
-            k.footX = glm::dot(to, geom::vec(r)) / ahead / tx;
-            k.footY = glm::dot(to, geom::vec(u)) / ahead / ty;
-            k.footZ = foot.z;
+            k.footX    = glm::dot(to, geom::vec(r)) / ahead / tx;
+            k.footY    = glm::dot(to, geom::vec(u)) / ahead / ty;
+            k.footZ    = foot.z;
         }
     }
     // Its way at full extension (kick2h): the hip-to-foot line against the view's forward, whatever the camera.
-    if(!k.extended && t >= w.impact())
+    if (!k.extended && t >= w.impact())
     {
-        k.extended = true;
-        k.footYaw = geom::yawDelta(geom::yawOf(foot - hip), cl.viewangles[YAW]);
+        k.extended           = true;
+        k.footYaw            = geom::yawDelta(geom::yawOf(foot - hip), cl.viewangles[YAW]);
         const glm::vec3 line = foot - hip;
-        k.footPitch = glm::degrees(za::atan2(-line.z, glm::length(glm::vec2{line.x, line.y})));
-        k.bodyYaw = flatsight::stanceYaw();
+        k.footPitch          = glm::degrees(za::atan2(-line.z, glm::length(glm::vec2{line.x, line.y})));
+        k.bodyYaw            = flatsight::stanceYaw();
     }
 }
 
@@ -1901,14 +2108,14 @@ float footToes(int side, const glm::vec3& shinDir, glm::vec3& toes)
 {
     const Kick& k = st();
     const Phase p = phase();
-    if(!k.running || side != k.side || p.c <= 0.f)
+    if (!k.running || side != k.side || p.c <= 0.f)
     {
         return 0.f;
     }
     // The sole to the target: the toes up off the shin (vr_flat_kick_toes_up: 0 along it, 1 straight up).
     const float up = za::clamp(vr_flat_kick_toes_up.value, 0.f, 1.f);
-    toes = glm::normalize(shinDir * (1.f - up) + kickUp * up + glm::vec3{0.f, 0.f, 1e-3f});
-    if(k.stomp)
+    toes           = glm::normalize(shinDir * (1.f - up) + kickUp * up + glm::vec3{0.f, 0.f, 1e-3f});
+    if (k.stomp)
     {
         // (kickstomp: the sole down onto what it stomps, the toes ahead.)
         toes = levelFwdOf(cl.viewangles[YAW]);
@@ -1919,27 +2126,33 @@ float footToes(int side, const glm::vec3& shinDir, glm::vec3& toes)
 void footTurn(int side, glm::mat3& rot)
 {
     const Kick& k = st();
-    if(!k.running || !k.jump || side != k.side)
+    if (!k.running || !k.jump || side != k.side)
     {
         return;
     }
     // (His words: "I want to rotate the heel a bit inwards". With the toes up and the sole to the target, a roll about
-    // the kick's forward swings the heel across: + about the forward turns the toes to the body's right, the right leg's
-    // heel in.)
+    // the kick's forward swings the heel across: + about the forward turns the toes to the body's right, the right
+    // leg's heel in.)
     const glm::vec3 fwd = levelFwdOf(cl.viewangles[YAW]);
     const glm::vec3 left{-fwd.y, fwd.x, 0.f};
-    const float inSign = side == 0 ? -1.f : 1.f;
-    const glm::quat yaw = glm::angleAxis(glm::radians(inSign * za::clamp(vr_flat_kick_jump_foot_yaw.value, -90.f, 90.f)), kickUp);
+    const float     inSign = side == 0 ? -1.f : 1.f;
+    const glm::quat yaw = glm::angleAxis(glm::radians(inSign * za::clamp(vr_flat_kick_jump_foot_yaw.value, -90.f, 90.f)),
+                                         kickUp);
     const glm::quat pitch = glm::angleAxis(glm::radians(za::clamp(vr_flat_kick_jump_foot_pitch.value, -90.f, 90.f)), left);
-    const glm::quat roll = glm::angleAxis(glm::radians(inSign * za::clamp(vr_flat_kick_jump_foot_roll.value, -90.f, 90.f)), fwd);
+    const glm::quat roll = glm::angleAxis(glm::radians(inSign * za::clamp(vr_flat_kick_jump_foot_roll.value, -90.f, 90.f)),
+                                          fwd);
     rot = glm::mat3_cast(yaw * pitch * roll) * rot;
 }
 
 float shotTime(int i)
 {
-    const Times w = times();
-    const float at[shotCount] = {w.chamber * 0.5f, w.extendStart(), w.extendStart() + w.extend * 0.5f, w.impact(),
-        w.retractStart() + w.retract * 0.5f, w.recoverStart() + w.recover * 0.5f};
+    const Times w             = times();
+    const float at[shotCount] = {w.chamber * 0.5f,
+                                 w.extendStart(),
+                                 w.extendStart() + w.extend * 0.5f,
+                                 w.impact(),
+                                 w.retractStart() + w.retract * 0.5f,
+                                 w.recoverStart() + w.recover * 0.5f};
     return at[za::clamp(i, 0, shotCount - 1)];
 }
 
@@ -1964,7 +2177,7 @@ bool jumping()
 bool posed(Posed& out)
 {
     const Kick& k = st();
-    if(!k.running || !k.posedSeen)
+    if (!k.running || !k.posedSeen)
     {
         return false;
     }
@@ -1975,106 +2188,114 @@ bool posed(Posed& out)
 float torsoLean()
 {
     // (His words: in the chamber "slightly tilt my torso back", on the extension "tilt my torso back even further".)
-    return -bodyShare() * phase().body(za::clamp(vr_flat_kick_lean_chamber.value, -45.f, 45.f), za::clamp(vr_flat_kick_lean.value, -45.f, 45.f));
+    return -bodyShare() * phase().body(za::clamp(vr_flat_kick_lean_chamber.value, -45.f, 45.f),
+                                       za::clamp(vr_flat_kick_lean.value, -45.f, 45.f));
 }
 
 void view(float yaw, glm::vec3& angles, glm::vec3& shift)
 {
     const Phase p = phase();
-    if(p.bc <= 0.f && p.be <= 0.f && p.j <= 0.f)
+    if (p.bc <= 0.f && p.be <= 0.f && p.j <= 0.f)
     {
         return;
     }
     // A small move with the chamber, the snap with the extension, the jolt on the impact.
     const float follow = za::clamp(vr_flat_kick_cam_follow.value, 0.f, 2.f) * bodyShare(); // (kickstomp: a stomp's share)
     const float rollSide = st().side == 1 ? 1.f : -1.f;
-    const float pitch = p.body(za::clamp(vr_flat_kick_cam_chamber_pitch.value, -20.f, 20.f), za::clamp(vr_flat_kick_cam_pitch.value, -20.f, 20.f));
-    const float back = p.body(za::clamp(vr_flat_kick_cam_chamber_back.value, -16.f, 16.f), za::clamp(vr_flat_kick_cam_back.value, -16.f, 16.f));
-    const float down = p.body(za::clamp(vr_flat_kick_cam_chamber_down.value, -16.f, 16.f), za::clamp(vr_flat_kick_cam_down.value, -16.f, 16.f));
+    const float pitch    = p.body(za::clamp(vr_flat_kick_cam_chamber_pitch.value, -20.f, 20.f),
+                                  za::clamp(vr_flat_kick_cam_pitch.value, -20.f, 20.f));
+    const float back     = p.body(za::clamp(vr_flat_kick_cam_chamber_back.value, -16.f, 16.f),
+                                  za::clamp(vr_flat_kick_cam_back.value, -16.f, 16.f));
+    const float down     = p.body(za::clamp(vr_flat_kick_cam_chamber_down.value, -16.f, 16.f),
+                                  za::clamp(vr_flat_kick_cam_down.value, -16.f, 16.f));
     angles.x += follow * pitch + p.j * za::clamp(vr_flat_kick_cam_impact_pitch.value, -20.f, 20.f);
     angles.z += follow * p.be * rollSide * za::clamp(vr_flat_kick_cam_roll.value, -20.f, 20.f);
     const glm::vec3 fwd = levelFwdOf(yaw);
-    shift += -fwd * (follow * back + p.j * za::clamp(vr_flat_kick_cam_impact_back.value, -16.f, 16.f)) - kickUp * (follow * down);
+    shift += -fwd * (follow * back + p.j * za::clamp(vr_flat_kick_cam_impact_back.value, -16.f, 16.f)) -
+             kickUp * (follow * down);
 }
 
 Tilt aimTilt(float frontYaw, float camYaw, float camPitch)
 {
     const float share = za::clamp(vr_flat_kick_tilt_share.value, 0.f, 1.f);
-    const float down = za::clamp(vr_flat_kick_tilt_down.value, 0.f, 60.f);
-    const float up = za::clamp(vr_flat_kick_tilt_up.value, 0.f, 60.f);
-    const float side = za::clamp(vr_flat_kick_tilt_yaw.value, 0.f, 60.f);
-    Tilt t;
+    const float down  = za::clamp(vr_flat_kick_tilt_down.value, 0.f, 60.f);
+    const float up    = za::clamp(vr_flat_kick_tilt_up.value, 0.f, 60.f);
+    const float side  = za::clamp(vr_flat_kick_tilt_yaw.value, 0.f, 60.f);
+    Tilt        t;
     t.pitch = za::clamp(share * geom::yawDelta(camPitch, 0.f), -up, down);
-    t.yaw = za::clamp(share * geom::yawDelta(camYaw, frontYaw), -side, side);
+    t.yaw   = za::clamp(share * geom::yawDelta(camYaw, frontYaw), -side, side);
     return t;
 }
 
 Aim torsoAim(const edict_s* player, float yaw, float pitch)
 {
     Aim a;
-    if(!player)
+    if (!player)
     {
         return a;
     }
     // kickaim: the camera's tilt (the flat kick's front is the view's yaw: no yaw tilt there).
-    const Tilt tilt = aimTilt(yaw, yaw, pitch);
-    a.tiltPitch = tilt.pitch;
-    a.tiltYaw = tilt.yaw;
-    const float tiltRad = glm::radians(tilt.pitch);
-    const float torso = za::clamp(vr_flat_kick_aim_torso.value, 0.f, 1.f);
-    const float bottom = player->v.absmin[2];
-    const auto reachable = [bottom](float z) { return za::clamp(z, bottom + aimLowest, bottom + aimHighest); };
+    const Tilt tilt       = aimTilt(yaw, yaw, pitch);
+    a.tiltPitch           = tilt.pitch;
+    a.tiltYaw             = tilt.yaw;
+    const float tiltRad   = glm::radians(tilt.pitch);
+    const float torso     = za::clamp(vr_flat_kick_aim_torso.value, 0.f, 1.f);
+    const float bottom    = player->v.absmin[2];
+    const auto  reachable = [bottom](float z) { return za::clamp(z, bottom + aimLowest, bottom + aimHighest); };
     // (Looking down: as low as the tilt brings the foot, a body on the floor in reach.)
-    const float lowest = tilt.pitch > 0.f ? za::max(aimFloor, aimLowest - pathReach * za::sin(tiltRad)) : aimLowest;
-    a.z = reachable(bottom + (player->v.absmax[2] - bottom) * torso);
+    const float lowest  = tilt.pitch > 0.f ? za::max(aimFloor, aimLowest - pathReach * za::sin(tiltRad)) : aimLowest;
+    a.z                 = reachable(bottom + (player->v.absmax[2] - bottom) * torso);
     const glm::vec3 org = geom::vec(player->v.origin);
     // (The cone's axis: the level look (kickdisarm2: narrowed to vr_flat_kick_aim_cone 25), turned by the tilt's yaw.)
-    const glm::vec3 fwd = levelFwdOf(yaw + tilt.yaw);
-    const float range = za::clamp(vr_flat_kick_aim_range.value, 0.f, 400.f);
-    const float cosCone = za::cos(glm::radians(za::clamp(vr_flat_kick_aim_cone.value, 0.f, 90.f)));
-    float best = 1e9f;
-    for(int i = 1; i < qcvm->num_edicts; i++)
+    const glm::vec3 fwd     = levelFwdOf(yaw + tilt.yaw);
+    const float     range   = za::clamp(vr_flat_kick_aim_range.value, 0.f, 400.f);
+    const float     cosCone = za::cos(glm::radians(za::clamp(vr_flat_kick_aim_cone.value, 0.f, 90.f)));
+    float           best    = 1e9f;
+    for (int i = 1; i < qcvm->num_edicts; i++)
     {
         const edict_t* e = EDICT_NUM(i);
-        if(e->free || e == player)
+        if (e->free || e == player)
         {
             continue;
         }
-        const int solid = static_cast<int>(e->v.solid);
+        const int  solid   = static_cast<int>(e->v.solid);
         const bool monster = (static_cast<int>(e->v.flags) & FL_MONSTER) != 0;
-        if((solid != SOLID_BBOX && solid != SOLID_SLIDEBOX) || (monster ? e->v.health <= 0.f : static_cast<int>(e->v.takedamage) == DAMAGE_NO))
+        if ((solid != SOLID_BBOX && solid != SOLID_SLIDEBOX) ||
+            (monster ? e->v.health <= 0.f : static_cast<int>(e->v.takedamage) == DAMAGE_NO))
         {
             continue;
         }
         // (Within a leg's reach in height: its box over his feet and under his eyes.)
-        if(e->v.absmax[2] < bottom + lowest || e->v.absmin[2] > bottom + aimHighest)
+        if (e->v.absmax[2] < bottom + lowest || e->v.absmin[2] > bottom + aimHighest)
         {
             continue;
         }
-        glm::vec3 d = 0.5f * (geom::vec(e->v.absmin) + geom::vec(e->v.absmax)) - org;
-        d.z = 0.f;
+        glm::vec3 d        = 0.5f * (geom::vec(e->v.absmin) + geom::vec(e->v.absmax)) - org;
+        d.z                = 0.f;
         const float centre = glm::length(d);
         const float radius = 0.5f * za::max(e->v.absmax[0] - e->v.absmin[0], e->v.absmax[1] - e->v.absmin[1]);
-        const float dist = za::max(0.f, centre - radius);
-        if(dist > range || dist >= best || (centre > 1.f && glm::dot(d / centre, fwd) < cosCone))
+        const float dist   = za::max(0.f, centre - radius);
+        if (dist > range || dist >= best || (centre > 1.f && glm::dot(d / centre, fwd) < cosCone))
         {
             continue;
         }
-        best = dist;
-        a.found = true;
+        best     = dist;
+        a.found  = true;
         a.target = i;
-        a.dist = dist;
-        a.z = reachable(e->v.absmin[2] + (e->v.absmax[2] - e->v.absmin[2]) * torso);
+        a.dist   = dist;
+        a.z      = reachable(e->v.absmin[2] + (e->v.absmax[2] - e->v.absmin[2]) * torso);
     }
-    // kickaim: the foot's line from the hip (pathReach long, to the height above plus vr_flat_kick_aim_up) turned by the
-    // tilt's pitch; the height it then goes for. (No tilt: the height as it was.)
-    if(tilt.pitch != 0.f)
+    // kickaim: the foot's line from the hip (pathReach long, to the height above plus vr_flat_kick_aim_up) turned by
+    // the tilt's pitch; the height it then goes for. (No tilt: the height as it was.)
+    if (tilt.pitch != 0.f)
     {
-        const float hip = org.z - pathHipUnder;
-        const float up = za::clamp(vr_flat_kick_aim_up.value, -24.f, 32.f);
-        const float dz = za::clamp(a.z + up - hip, -0.6f * pathReach, 0.9f * pathReach);
+        const float hip    = org.z - pathHipUnder;
+        const float up     = za::clamp(vr_flat_kick_aim_up.value, -24.f, 32.f);
+        const float dz     = za::clamp(a.z + up - hip, -0.6f * pathReach, 0.9f * pathReach);
         const float turned = pathReach * za::sin(za::asin(dz / pathReach) - tiltRad);
-        a.z = za::clamp(hip + za::clamp(turned, -0.6f * pathReach, 0.9f * pathReach) - up, bottom + aimFloor, bottom + aimHighest);
+        a.z                = za::clamp(hip + za::clamp(turned, -0.6f * pathReach, 0.9f * pathReach) - up,
+                                       bottom + aimFloor,
+                                       bottom + aimHighest);
     }
     return a;
 }
@@ -2082,8 +2303,8 @@ Aim torsoAim(const edict_s* player, float yaw, float pitch)
 bool extension(float& yaw, float& pitch)
 {
     const Kick& k = st();
-    yaw = k.footYaw;
-    pitch = k.footPitch;
+    yaw           = k.footYaw;
+    pitch         = k.footPitch;
     return k.extended;
 }
 
@@ -2099,9 +2320,9 @@ bool gameKicking()
 
 void setGameKicking(bool on, bool jump)
 {
-    kicking = on;
+    kicking  = on;
     gameJump = on && jump;
-    if(on)
+    if (on)
     {
         report.jump = gameJump;
     }
@@ -2109,7 +2330,7 @@ void setGameKicking(bool on, bool jump)
 
 bool jumpKick(const edict_s* player)
 {
-    if(const Kick* k = kickOf(player); k && k->running)
+    if (const Kick* k = kickOf(player); k && k->running)
     {
         return k->jump;
     }
@@ -2118,17 +2339,23 @@ bool jumpKick(const edict_s* player)
 
 float gameStaminaMul()
 {
-    return !kicking ? 1.f : za::max(0.f, vr_flat_kick_stamina.value) * (gameJump ? za::max(0.f, vr_flat_kick_jump_stamina.value) : 1.f);
+    return !kicking ? 1.f
+                    : za::max(0.f, vr_flat_kick_stamina.value) *
+                          (gameJump ? za::max(0.f, vr_flat_kick_jump_stamina.value) : 1.f);
 }
 
 float gamePushMul()
 {
-    return !kicking ? 1.f : za::max(0.f, vr_flat_kick_push.value) * (gameJump ? za::max(0.f, vr_flat_kick_jump_push.value) : 1.f);
+    return !kicking
+               ? 1.f
+               : za::max(0.f, vr_flat_kick_push.value) * (gameJump ? za::max(0.f, vr_flat_kick_jump_push.value) : 1.f);
 }
 
 float gameDamageMul()
 {
-    return !kicking ? 1.f : za::max(0.f, vr_flat_kick_damage.value) * (gameJump ? za::max(0.f, vr_flat_kick_jump_damage.value) : 1.f);
+    return !kicking
+               ? 1.f
+               : za::max(0.f, vr_flat_kick_damage.value) * (gameJump ? za::max(0.f, vr_flat_kick_jump_damage.value) : 1.f);
 }
 
 bool gameFlatBlow()
@@ -2153,10 +2380,10 @@ float gameStrikeSpeed()
 
 Contact contact(const edict_s* player, const glm::vec3& from, const glm::vec3& to, float radius)
 {
-    Contact c;
-    const glm::vec3 d = to - from;
-    const float len = glm::length(d);
-    if(len < 1e-3f || !sv.active)
+    Contact         c;
+    const glm::vec3 d   = to - from;
+    const float     len = glm::length(d);
+    if (len < 1e-3f || !sv.active)
     {
         return c;
     }
@@ -2167,28 +2394,29 @@ Contact contact(const edict_s* player, const glm::vec3& from, const glm::vec3& t
     vec3_t a, b;
     geom::store(from, a);
     geom::store(end, b);
-    const trace_t tr = SV_Move(a, vec3_origin, vec3_origin, b, MOVE_NOMONSTERS, const_cast<edict_t*>(player));
-    float best = 1e30f;
-    if(!tr.allsolid && tr.fraction < 1.f)
+    const trace_t tr   = SV_Move(a, vec3_origin, vec3_origin, b, MOVE_NOMONSTERS, const_cast<edict_t*>(player));
+    float         best = 1e30f;
+    if (!tr.allsolid && tr.fraction < 1.f)
     {
-        best = tr.fraction * (len + radius);
-        c.hit = true;
-        c.ent = tr.ent ? NUM_FOR_EDICT(tr.ent) : 0;
-        c.point = geom::vec(tr.endpos);
+        best     = tr.fraction * (len + radius);
+        c.hit    = true;
+        c.ent    = tr.ent ? NUM_FOR_EDICT(tr.ent) : 0;
+        c.point  = geom::vec(tr.endpos);
         c.normal = geom::vec(tr.plane.normal);
     }
     // A loose prop's mesh (box3d's hull), when nearer.
     box3d::PropHit ph;
-    if(box3d::castProps(from, end, player ? NUM_FOR_EDICT(const_cast<edict_t*>(player)) : 0, ph) && ph.num > 0 && ph.fraction * (len + radius) < best)
+    if (box3d::castProps(from, end, player ? NUM_FOR_EDICT(const_cast<edict_t*>(player)) : 0, ph) && ph.num > 0 &&
+        ph.fraction * (len + radius) < best)
     {
-        best = ph.fraction * (len + radius);
-        c.hit = true;
-        c.prop = true;
-        c.ent = ph.num;
-        c.point = ph.point;
+        best     = ph.fraction * (len + radius);
+        c.hit    = true;
+        c.prop   = true;
+        c.ent    = ph.num;
+        c.point  = ph.point;
         c.normal = glm::length(ph.normal) > 1e-3f ? glm::normalize(ph.normal) : -dir;
     }
-    if(c.hit)
+    if (c.hit)
     {
         c.dist = best;
         c.stop = za::clamp((best - radius) / len, 0.f, 1.f);
@@ -2199,56 +2427,67 @@ Contact contact(const edict_s* player, const glm::vec3& from, const glm::vec3& t
 void footPath(const edict_s* player, float yaw, float aimZ, glm::vec3& from, glm::vec3& to)
 {
     const glm::vec3 org = geom::vec(player->v.origin);
-    if(const Kick* k = kickOf(player); k && k->pathSeen)
+    if (const Kick* k = kickOf(player); k && k->pathSeen)
     {
         from = org + k->hipOff;
-        to = org + k->extOff;
+        to   = org + k->extOff;
         return;
     }
-    // (Not drawn here, a remote client's: pathHipUnder, pathReach.)
+    footPathEstimate(player, yaw, aimZ, from, to); // (not drawn here, a remote client's)
+}
+
+void footPathEstimate(const edict_s* player, float yaw, float aimZ, glm::vec3& from, glm::vec3& to)
+{
+    // (pathHipUnder, pathReach.)
+    const glm::vec3 org   = geom::vec(player->v.origin);
     constexpr float reach = pathReach;
-    from = org - kickUp * pathHipUnder;
+    from                  = org - kickUp * pathHipUnder;
     const float dz = za::clamp(aimZ + za::clamp(vr_flat_kick_aim_up.value, -24.f, 32.f) - from.z, -0.6f * reach, 0.9f * reach);
     to = from + levelFwdOf(yaw) * za::sqrt(za::max(0.f, reach * reach - dz * dz)) + kickUp * dz;
 }
 
 int pushProps(const glm::vec3& from, const glm::vec3& to, const glm::vec3& across, float speed, float mass, int& first)
 {
-    first = 0;
+    first             = 0;
     const glm::vec3 d = to - from;
-    if(glm::length(d) < 1e-3f || speed <= 0.f)
+    if (glm::length(d) < 1e-3f || speed <= 0.f)
     {
         return 0;
     }
     const glm::vec3 dir = glm::normalize(d);
-    int pushed[3]{0, 0, 0};
-    int count = 0;
-    for(int i = 0; i < 3; i++)
+    int             pushed[3]{0, 0, 0};
+    int             count = 0;
+    for (int i = 0; i < 3; i++)
     {
         const glm::vec3 side = across * static_cast<float>(i - 1);
-        if(i != 1 && glm::length(across) < 1e-3f)
+        if (i != 1 && glm::length(across) < 1e-3f)
         {
             continue;
         }
         box3d::PropHit ph;
-        if(!box3d::castProps(from + side, to + side, 0, ph) || ph.num <= 0 || ph.num == pushed[0] || ph.num == pushed[1] || ph.num == pushed[2])
+        if (!box3d::castProps(from + side, to + side, 0, ph) || ph.num <= 0 || ph.num == pushed[0] ||
+            ph.num == pushed[1] || ph.num == pushed[2])
         {
             continue;
         }
         // (A monster's ragdoll, down or staggering, is the blow's own to push: VR_Bash_Hit.)
-        if(static_cast<int>(EDICT_NUM(ph.num)->v.flags) & (FL_MONSTER | FL_CLIENT))
+        if (static_cast<int>(EDICT_NUM(ph.num)->v.flags) & (FL_MONSTER | FL_CLIENT))
         {
             continue;
         }
-        if(box3d::push(EDICT_NUM(ph.num), ph.point, dir * speed, za::max(0.f, mass)))
+        if (box3d::push(EDICT_NUM(ph.num), ph.point, dir * speed, za::max(0.f, mass)))
         {
             pushed[i] = ph.num;
-            first = first ? first : ph.num;
+            first     = first ? first : ph.num;
             count++;
-            if(vr_flatplay_debug.value)
+            if (vr_flatplay_debug.value)
             {
-                Con_Printf("flat blow: prop %d (%s, %.1f kg) pushed at %.0f u/s by %.0f kg\n", ph.num,
-                    PR_GetString(EDICT_NUM(ph.num)->v.classname), box3d::propMass(EDICT_NUM(ph.num)), speed, mass);
+                Con_Printf("flat blow: prop %d (%s, %.1f kg) pushed at %.0f u/s by %.0f kg\n",
+                           ph.num,
+                           PR_GetString(EDICT_NUM(ph.num)->v.classname),
+                           box3d::propMass(EDICT_NUM(ph.num)),
+                           speed,
+                           mass);
             }
         }
     }

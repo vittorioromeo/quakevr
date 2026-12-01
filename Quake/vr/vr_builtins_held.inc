@@ -7,8 +7,13 @@
 // void(string kind, string sub, float hand, float value, vector at, entity targ, string detail) motionevent
 void PF_motionevent()
 {
-    motion::qcEvent(G_STRING(OFS_PARM0), G_STRING(OFS_PARM1), static_cast<int>(G_FLOAT(OFS_PARM2)), G_FLOAT(OFS_PARM3),
-        G_VECTOR(OFS_PARM4), G_EDICT(OFS_PARM5), G_STRING(OFS_PARM6));
+    motion::qcEvent(G_STRING(OFS_PARM0),
+                    G_STRING(OFS_PARM1),
+                    static_cast<int>(G_FLOAT(OFS_PARM2)),
+                    G_FLOAT(OFS_PARM3),
+                    G_VECTOR(OFS_PARM4),
+                    G_EDICT(OFS_PARM5),
+                    G_STRING(OFS_PARM6));
 }
 
 // void(float hand, vector at, string name) motionpoint
@@ -27,7 +32,7 @@ void PF_motionvalue()
 // VR_Anim_Event), the local player's alone, kept only while a recording runs.
 void PF_animevent()
 {
-    if(G_EDICT(OFS_PARM0) != progs::localPlayer())
+    if (G_EDICT(OFS_PARM0) != progs::localPlayer())
     {
         return;
     }
@@ -43,19 +48,19 @@ void PF_animevent()
 // on his hand now.
 [[nodiscard]] view::WeaponHotspot playerHotspot()
 {
-    edict_t* player = G_EDICT(OFS_PARM0);
-    const int hand = static_cast<int>(G_FLOAT(OFS_PARM1)) == 0 ? 0 : 1;
-    const int index = static_cast<int>(G_FLOAT(OFS_PARM2));
-    const heldpose::Hand* r = heldpose::slotHand(player, hand);
-    if(!r || index < 0 || index >= heldpose::maxSpots)
+    edict_t*              player = G_EDICT(OFS_PARM0);
+    const int             hand   = static_cast<int>(G_FLOAT(OFS_PARM1)) == 0 ? 0 : 1;
+    const int             index  = static_cast<int>(G_FLOAT(OFS_PARM2));
+    const heldpose::Hand* r      = heldpose::slotHand(player, hand);
+    if (!r || index < 0 || index >= heldpose::maxSpots)
     {
         return {};
     }
-    if(r->placed)
+    if (r->placed)
     {
         return {r->spotType[index], r->spotWorld[index], r->spotBias[index], r->spotShare[index]};
     }
-    if(r->spotType[index] == 0)
+    if (r->spotType[index] == 0)
     {
         return {};
     }
@@ -64,28 +69,28 @@ void PF_animevent()
 
 void PF_weaponhotspot()
 {
-    const view::WeaponHotspot h = playerHotspot();
-    float* out = G_VECTOR(OFS_RETURN);
-    out[0] = h.pos.x;
-    out[1] = h.pos.y;
-    out[2] = h.pos.z;
+    const view::WeaponHotspot h   = playerHotspot();
+    float*                    out = G_VECTOR(OFS_RETURN);
+    out[0]                        = h.pos.x;
+    out[1]                        = h.pos.y;
+    out[2]                        = h.pos.z;
 }
 
 void PF_weaponhotspotinfo()
 {
-    const view::WeaponHotspot h = playerHotspot();
-    const int what = static_cast<int>(G_FLOAT(OFS_PARM3));
-    G_FLOAT(OFS_RETURN) = what == 0 ? static_cast<float>(h.type) : what == 1 ? h.bias : h.share;
+    const view::WeaponHotspot h    = playerHotspot();
+    const int                 what = static_cast<int>(G_FLOAT(OFS_PARM3));
+    G_FLOAT(OFS_RETURN)            = what == 0 ? static_cast<float>(h.type) : what == 1 ? h.bias : h.share;
 }
 
 // float(entity player, float hand, entity weapon) weapongrabspot: the hotspot (index + 1; 0 none: its handle) by which
-// `player`'s empty `hand` takes `weapon` lying about (vr_weapon_grab_hotspots: the player's view found the hand nearer that
-// grip or blade hotspot than the handle; vr_twohand.cpp groundSpot; another player's as his client sent it: B3f).
+// `player`'s empty `hand` takes `weapon` lying about (vr_weapon_grab_hotspots: the player's view found the hand nearer
+// that grip or blade hotspot than the handle; vr_twohand.cpp groundSpot; another player's as his client sent it: B3f).
 void PF_weapongrabspot()
 {
-    edict_t* player = G_EDICT(OFS_PARM0);
-    edict_t* weapon = G_EDICT(OFS_PARM2);
-    const int hand = static_cast<int>(G_FLOAT(OFS_PARM1)) == 0 ? 0 : 1;
+    edict_t*  player    = G_EDICT(OFS_PARM0);
+    edict_t*  weapon    = G_EDICT(OFS_PARM2);
+    const int hand      = static_cast<int>(G_FLOAT(OFS_PARM1)) == 0 ? 0 : 1;
     G_FLOAT(OFS_RETURN) = static_cast<float>(heldpose::grabSpot(player, hand, weapon));
 }
 
@@ -96,14 +101,14 @@ void PF_weapongrabspot()
 // float embedstick(entity w, entity host, vector at, vector vel, float hand): axestick::stickHeld.
 void PF_embedstick()
 {
-    edict_t* w = G_EDICT(OFS_PARM0);
-    edict_t* host = G_EDICT(OFS_PARM1);
-    const float* at = G_VECTOR(OFS_PARM2);
-    const float* vel = G_VECTOR(OFS_PARM3);
+    edict_t*        w    = G_EDICT(OFS_PARM0);
+    edict_t*        host = G_EDICT(OFS_PARM1);
+    const float*    at   = G_VECTOR(OFS_PARM2);
+    const float*    vel  = G_VECTOR(OFS_PARM3);
     const glm::vec3 place{at[0], at[1], at[2]};
     const glm::vec3 going{vel[0], vel[1], vel[2]};
-    const int hand = static_cast<int>(G_FLOAT(OFS_PARM4));
-    G_FLOAT(OFS_RETURN) = static_cast<float>(axestick::stickHeld(w, host, place, going, hand));
+    const int       hand = static_cast<int>(G_FLOAT(OFS_PARM4));
+    G_FLOAT(OFS_RETURN)  = static_cast<float>(axestick::stickHeld(w, host, place, going, hand));
 }
 
 // float embedproppull(entity prop, vector at, vector target, vector targetVel, float force, float hertz, float lift): a hand's
@@ -113,98 +118,110 @@ void PF_embedstick()
 // (box3d::climbPull: a force at the point, so a crate pulled high tips). The pull now, N; -1 not a solid Box3D prop.
 void PF_embedproppull()
 {
-    edict_t* prop = G_EDICT(OFS_PARM0);
-    const glm::vec3 at = geom::vec(G_VECTOR(OFS_PARM1));
-    const glm::vec3 target = geom::vec(G_VECTOR(OFS_PARM2));
-    const glm::vec3 targetVel = geom::vec(G_VECTOR(OFS_PARM3));
-    const float most = za::max(0.f, G_FLOAT(OFS_PARM4));
-    const float hertz = za::max(0.01f, G_FLOAT(OFS_PARM5));
-    const float lift = za::max(0.f, G_FLOAT(OFS_PARM6));
+    edict_t*         prop      = G_EDICT(OFS_PARM0);
+    const glm::vec3  at        = geom::vec(G_VECTOR(OFS_PARM1));
+    const glm::vec3  target    = geom::vec(G_VECTOR(OFS_PARM2));
+    const glm::vec3  targetVel = geom::vec(G_VECTOR(OFS_PARM3));
+    const float      most      = za::max(0.f, G_FLOAT(OFS_PARM4));
+    const float      hertz     = za::max(0.01f, G_FLOAT(OFS_PARM5));
+    const float      lift      = za::max(0.f, G_FLOAT(OFS_PARM6));
     box3d::ClimbBody body;
-    const int num = NUM_FOR_EDICT(prop);
-    if(prop == qcvm->edicts || prop->free || !box3d::climbBody(num, body) || body.fixed)
+    const int        num = NUM_FOR_EDICT(prop);
+    if (prop == qcvm->edicts || prop->free || !box3d::climbBody(num, body) || body.fixed)
     {
         G_FLOAT(OFS_RETURN) = -1.f;
         return;
     }
     const float m2u = units::metresToUnits();
-    const float w = 2.f * glm::pi<float>() * hertz;
+    const float w   = 2.f * glm::pi<float>() * hertz;
     // (m/s^2: the spring and its damping, critical)
     const glm::vec3 accel = (w * w * (target - at) + 2.f * w * (targetVel - body.pointVelocity(at))) / m2u;
-    glm::vec3 force = accel * za::max(body.mass, 1.f);
+    glm::vec3       force = accel * za::max(body.mass, 1.f);
     // Level (and down) at most `most`; up at most `lift` times its weight: a crate dragged, not hoisted on one blade.
-    glm::vec3 level{force.x, force.y, 0.f};
+    glm::vec3   level{force.x, force.y, 0.f};
     const float n = glm::length(level);
-    if(n > most)
+    if (n > most)
     {
         level *= most / za::max(n, 1e-6f);
     }
     const float weight = za::max(body.mass, 1.f) * za::max(sv_gravity.value / m2u, 0.f); // N (Box3D's gravity is Quake's)
     force = glm::vec3{level.x, level.y, force.z > 0.f ? za::min(force.z, lift * weight) : za::max(force.z, -most)};
     const float applied = glm::length(force);
-    if(applied > 1e-3f)
+    if (applied > 1e-3f)
     {
         box3d::propPull(num, at, force);
     }
     G_FLOAT(OFS_RETURN) = applied;
 }
 
-// float(entity prop, entity player, float hand, vector handle, vector wound, vector shift, float force, float lift) embedprophold:
-// box3d::propBladeHold (`lift`: times the prop's weight); `force` under 0: that hand's hold is over.
+// float(entity prop, entity player, float hand, vector handle, vector wound, vector shift, float force, float lift)
+// embedprophold: box3d::propBladeHold (`lift`: times the prop's weight); `force` under 0: that hand's hold is over.
 void PF_embedprophold()
 {
-    edict_t* prop = G_EDICT(OFS_PARM0);
-    edict_t* player = G_EDICT(OFS_PARM1);
-    const int hand = static_cast<int>(G_FLOAT(OFS_PARM2)) == 0 ? 0 : 1;
-    const float force = G_FLOAT(OFS_PARM6);
+    edict_t*    prop    = G_EDICT(OFS_PARM0);
+    edict_t*    player  = G_EDICT(OFS_PARM1);
+    const int   hand    = static_cast<int>(G_FLOAT(OFS_PARM2)) == 0 ? 0 : 1;
+    const float force   = G_FLOAT(OFS_PARM6);
     G_FLOAT(OFS_RETURN) = -1.f;
-    if(force < 0.f)
+    if (force < 0.f)
     {
         box3d::propBladeRelease(NUM_FOR_EDICT(player), hand);
         return;
     }
     box3d::ClimbBody body;
-    const int num = NUM_FOR_EDICT(prop);
-    if(prop == qcvm->edicts || prop->free || !box3d::climbBody(num, body) || body.fixed)
+    const int        num = NUM_FOR_EDICT(prop);
+    if (prop == qcvm->edicts || prop->free || !box3d::climbBody(num, body) || body.fixed)
     {
         return;
     }
-    const float weight = za::max(body.mass, 1.f) * za::max(sv_gravity.value / units::metresToUnits(), 0.f); // N
-    G_FLOAT(OFS_RETURN) = box3d::propBladeHold(num, player, hand, geom::vec(G_VECTOR(OFS_PARM3)), geom::vec(G_VECTOR(OFS_PARM4)),
-        geom::vec(G_VECTOR(OFS_PARM5)), force, za::max(G_FLOAT(OFS_PARM7), 0.f) * weight);
+    const float weight  = za::max(body.mass, 1.f) * za::max(sv_gravity.value / units::metresToUnits(), 0.f); // N
+    G_FLOAT(OFS_RETURN) = box3d::propBladeHold(num,
+                                               player,
+                                               hand,
+                                               geom::vec(G_VECTOR(OFS_PARM3)),
+                                               geom::vec(G_VECTOR(OFS_PARM4)),
+                                               geom::vec(G_VECTOR(OFS_PARM5)),
+                                               force,
+                                               za::max(G_FLOAT(OFS_PARM7), 0.f) * weight);
 }
 
-// float propdrag(entity prop, entity player, float hand, vector target, float force, float lift, float hertz, float letgo):
-// QC vr_flatgrab.qc; box3d::propDrag. `lift` times its weight; `force` under 0: the hand's hold is over.
+// float propdrag(entity prop, entity player, float hand, vector target, float force, float lift, float hertz, float
+// letgo): QC vr_flatgrab.qc; box3d::propDrag. `lift` times its weight; `force` under 0: the hand's hold is over.
 void PF_propdrag()
 {
-    edict_t* prop = G_EDICT(OFS_PARM0);
-    edict_t* player = G_EDICT(OFS_PARM1);
-    const int hand = static_cast<int>(G_FLOAT(OFS_PARM2)) == 0 ? 0 : 1;
-    const float force = G_FLOAT(OFS_PARM4);
+    edict_t*    prop    = G_EDICT(OFS_PARM0);
+    edict_t*    player  = G_EDICT(OFS_PARM1);
+    const int   hand    = static_cast<int>(G_FLOAT(OFS_PARM2)) == 0 ? 0 : 1;
+    const float force   = G_FLOAT(OFS_PARM4);
     G_FLOAT(OFS_RETURN) = -1.f;
-    if(force < 0.f)
+    if (force < 0.f)
     {
         box3d::propBladeRelease(NUM_FOR_EDICT(player), hand);
         return;
     }
     box3d::ClimbBody body;
-    const int num = NUM_FOR_EDICT(prop);
-    if(prop == qcvm->edicts || prop->free || !box3d::climbBody(num, body) || body.fixed)
+    const int        num = NUM_FOR_EDICT(prop);
+    if (prop == qcvm->edicts || prop->free || !box3d::climbBody(num, body) || body.fixed)
     {
         return;
     }
-    const float weight = za::max(body.mass, 1.f) * za::max(sv_gravity.value / units::metresToUnits(), 0.f); // N
-    G_FLOAT(OFS_RETURN) = box3d::propDrag(num, player, hand, geom::vec(G_VECTOR(OFS_PARM3)), force, za::max(G_FLOAT(OFS_PARM5), 0.f) * weight,
-        G_FLOAT(OFS_PARM6), G_FLOAT(OFS_PARM7));
+    const float weight  = za::max(body.mass, 1.f) * za::max(sv_gravity.value / units::metresToUnits(), 0.f); // N
+    G_FLOAT(OFS_RETURN) = box3d::propDrag(num,
+                                          player,
+                                          hand,
+                                          geom::vec(G_VECTOR(OFS_PARM3)),
+                                          force,
+                                          za::max(G_FLOAT(OFS_PARM5), 0.f) * weight,
+                                          G_FLOAT(OFS_PARM6),
+                                          G_FLOAT(OFS_PARM7));
 }
 
 void PF_weaponanygrip()
 {
-    edict_t* player = G_EDICT(OFS_PARM0);
-    const int hand = static_cast<int>(G_FLOAT(OFS_PARM1)) == 0 ? 0 : 1;
-    const heldpose::Hand* r = heldpose::slotHand(player, hand); // (every player's from his slot: B11a)
-    G_FLOAT(OFS_RETURN) = r ? static_cast<float>(r->helpKind) : 0.f;
+    edict_t*              player = G_EDICT(OFS_PARM0);
+    const int             hand   = static_cast<int>(G_FLOAT(OFS_PARM1)) == 0 ? 0 : 1;
+    const heldpose::Hand* r      = heldpose::slotHand(player, hand); // (every player's from his slot: B11a)
+    G_FLOAT(OFS_RETURN)          = r ? static_cast<float>(r->helpKind) : 0.f;
 }
 
 // vector(entity player, float hand, float what) weapondrawnpose: the weapon `player`'s `hand` carries off its handle (the
@@ -218,14 +235,14 @@ void PF_weaponanygrip()
 // frame); e's origin if its model is no weapon's (an armed grunt's held weapon, QC vr_armedgrunt.qc: its shots' start).
 static void weaponModelMuzzle(edict_t* e, float* r)
 {
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
         r[i] = e->v.origin[i];
     }
     const int index = static_cast<int>(e->v.modelindex);
     qmodel_t* model = index > 0 && index < MAX_MODELS ? sv.models[index] : nullptr;
-    const int slot = model && model->type == mod_alias ? weapons::slotForModel(model) : -1;
-    if(slot < 0 || slot == weapons::fistSlot())
+    const int slot  = model && model->type == mod_alias ? weapons::slotForModel(model) : -1;
+    if (slot < 0 || slot == weapons::fistSlot())
     {
         return;
     }
@@ -233,9 +250,15 @@ static void weaponModelMuzzle(edict_t* e, float* r)
     ent.model = model;
     VectorCopy(e->v.origin, ent.origin);
     VectorCopy(e->v.angles, ent.angles);
-    const glm::vec3 muzzle = view::anchorPosition(ent, false, 1.f, weapons::anchor(slot, weapons::Key::MuzzleAnchor),
-        weapons::vec(slot, weapons::Key::MuzzleOffsetX, weapons::Key::MuzzleOffsetY, weapons::Key::MuzzleOffsetZ));
-    for(int i = 0; i < 3; i++)
+    const glm::vec3 muzzle = view::anchorPosition(ent,
+                                                  false,
+                                                  1.f,
+                                                  weapons::anchor(slot, weapons::Key::MuzzleAnchor),
+                                                  weapons::vec(slot,
+                                                               weapons::Key::MuzzleOffsetX,
+                                                               weapons::Key::MuzzleOffsetY,
+                                                               weapons::Key::MuzzleOffsetZ));
+    for (int i = 0; i < 3; i++)
     {
         r[i] = muzzle[i];
     }
@@ -243,99 +266,99 @@ static void weaponModelMuzzle(edict_t* e, float* r)
 
 void PF_weapondrawnpose()
 {
-    edict_t* player = G_EDICT(OFS_PARM0);
-    const int hand = static_cast<int>(G_FLOAT(OFS_PARM1)) == 0 ? 0 : 1;
-    const int what = static_cast<int>(G_FLOAT(OFS_PARM2));
-    if(what == 6)
+    edict_t*  player = G_EDICT(OFS_PARM0);
+    const int hand   = static_cast<int>(G_FLOAT(OFS_PARM1)) == 0 ? 0 : 1;
+    const int what   = static_cast<int>(G_FLOAT(OFS_PARM2));
+    if (what == 6)
     {
         weaponModelMuzzle(player, G_VECTOR(OFS_RETURN));
         return;
     }
-    if(what == 21 || what == 22)
+    if (what == 21 || what == 22)
     {
         // weapondrawnpose(p, 0, 21): an armed humanoid's held weapon `p` as the arms drew it lately (this listen server's
         // own view): its drawn forward's turn off the server's (world; the axis times degrees); 22 its drawn origin less
         // the server's. '0 0 0' (both): not drawn lately (a dedicated server, out of view). vr_agrunt_shot_drawn.
-        glm::vec3 turn{0.f}, off{0.f};
+        glm::vec3  turn{0.f}, off{0.f};
         const bool local = sv.active && cls.state == ca_connected;
-        if(!local || !hitreact::drawnWeaponTurn(NUM_FOR_EDICT(player), turn, off))
+        if (!local || !hitreact::drawnWeaponTurn(NUM_FOR_EDICT(player), turn, off))
         {
             turn = off = glm::vec3{0.f};
         }
         const glm::vec3 out = what == 21 ? turn : off;
-        for(int i = 0; i < 3; i++)
+        for (int i = 0; i < 3; i++)
         {
             G_VECTOR(OFS_RETURN)[i] = out[i];
         }
         return;
     }
-    if(what >= 30 && what <= 32)
+    if (what >= 30 && what <= 32)
     {
-        // weapondrawnpose(p, 0, 30 / 31 / 32): an armed humanoid's held weapon `p` as drawn lately (this listen server's own
-        // view, alive or on its ragdoll's hand: hitreact::drawnWeapon): its origin, its forward, its up (world); '0 0 0'
-        // (all): not drawn lately. QC VR_AG_DrawnFrame: the disarm volumes, a ragdoll's weapon.
-        glm::vec3 at{0.f}, fw{0.f}, up{0.f};
+        // weapondrawnpose(p, 0, 30 / 31 / 32): an armed humanoid's held weapon `p` as drawn lately (this listen
+        // server's own view, alive or on its ragdoll's hand: hitreact::drawnWeapon): its origin, its forward, its up
+        // (world); '0 0 0' (all): not drawn lately. QC VR_AG_DrawnFrame: the disarm volumes, a ragdoll's weapon.
+        glm::vec3  at{0.f}, fw{0.f}, up{0.f};
         const bool local = sv.active && cls.state == ca_connected;
-        if(!local || !hitreact::drawnWeapon(NUM_FOR_EDICT(player), at, fw, up))
+        if (!local || !hitreact::drawnWeapon(NUM_FOR_EDICT(player), at, fw, up))
         {
             at = fw = up = glm::vec3{0.f};
         }
         progs::returnVec(what == 30 ? at : what == 31 ? fw : up);
         return;
     }
-    if(what >= 33 && what <= 35)
+    if (what >= 33 && what <= 35)
     {
         // weapondrawnpose(p, 0, 33 / 34 / 35): weapon `p`'s drawn model along its long axis (held::drawnExtent), in its own
         // axes (forward, left, up) from its origin: 33 its back end, 34 its front end, 35 '<its most off that line>
         // <its length> 0'; '0 0 0' (all): no drawn surface. QC VR_AG_WeaponLine: its disarm volumes the weapon's own size.
         glm::vec3 back{0.f}, front{0.f};
-        float radius = 0.f;
-        if(!held::drawnExtent(player, back, front, radius))
+        float     radius = 0.f;
+        if (!held::drawnExtent(player, back, front, radius))
         {
             back = front = glm::vec3{0.f};
-            radius = 0.f;
+            radius       = 0.f;
         }
         progs::returnVec(what == 33 ? back : what == 34 ? front : glm::vec3{radius, glm::distance(front, back), 0.f});
         return;
     }
-    if(what >= 57 && what <= 59)
+    if (what >= 57 && what <= 59)
     {
-        // weapondrawnpose(g, side, 57 / 58 / 59): armed humanoid `g`'s arm on `side` (0 right, 1 left) as solved lately (this
-        // listen server's own view: hitreact::drawnArm): its shoulder, its elbow, its hand's grip (world); '0 0 0' (all):
-        // not drawn lately. QC test 232: the shielding forearm before its eyes.
-        glm::vec3 sh{0.f}, el{0.f}, hd{0.f};
+        // weapondrawnpose(g, side, 57 / 58 / 59): armed humanoid `g`'s arm on `side` (0 right, 1 left) as solved lately
+        // (this listen server's own view: hitreact::drawnArm): its shoulder, its elbow, its hand's grip (world); '0 0
+        // 0' (all): not drawn lately. QC test 232: the shielding forearm before its eyes.
+        glm::vec3  sh{0.f}, el{0.f}, hd{0.f};
         const bool local = sv.active && cls.state == ca_connected;
-        if(!local || !hitreact::drawnArm(NUM_FOR_EDICT(player), hand, sh, el, hd))
+        if (!local || !hitreact::drawnArm(NUM_FOR_EDICT(player), hand, sh, el, hd))
         {
             sh = el = hd = glm::vec3{0.f};
         }
         progs::returnVec(what == 57 ? sh : what == 58 ? el : hd);
         return;
     }
-    if(what == 61)
+    if (what == 61)
     {
-        // weapondrawnpose(g, 0, 61): armed humanoid `g`'s head's middle as its arms were last solved (world; this listen
-        // server's own view: hitreact::drawnHead); '0 0 0' not drawn lately. QC test 232: the shield's hand not over its
-        // head in a crouch (dazzleup).
-        glm::vec3 head{0.f};
+        // weapondrawnpose(g, 0, 61): armed humanoid `g`'s head's middle as its arms were last solved (world; this
+        // listen server's own view: hitreact::drawnHead); '0 0 0' not drawn lately. QC test 232: the shield's hand not
+        // over its head in a crouch (dazzleup).
+        glm::vec3  head{0.f};
         const bool local = sv.active && cls.state == ca_connected;
-        if(!local || !hitreact::drawnHead(NUM_FOR_EDICT(player), head))
+        if (!local || !hitreact::drawnHead(NUM_FOR_EDICT(player), head))
         {
             head = glm::vec3{0.f};
         }
         progs::returnVec(head);
         return;
     }
-    if(what == 60)
+    if (what == 60)
     {
         // weapondrawnpose(p, hand, 60) (embedghost): the local player's `hand` as this listen server's own view drew it: '<its
         // stuck heavy revolver's crane swing, degrees, drawn in its parts where it is (0 none)> <the entity it is drawn for
         // (0 none)> <1 if the hand itself draws a gun>'; '-1 -1 -1' not drawn here. QC vr_embedghost_test.
-        float swing = 0.f;
-        int ent = 0;
-        bool gun = false;
+        float      swing = 0.f;
+        int        ent   = 0;
+        bool       gun   = false;
         const bool local = sv.active && cls.state == ca_connected;
-        if(!local || !view::embeddedRevolverProbe(hand, swing, ent, gun))
+        if (!local || !view::embeddedRevolverProbe(hand, swing, ent, gun))
         {
             progs::returnVec(glm::vec3{-1.f});
             return;
@@ -343,50 +366,51 @@ void PF_weapondrawnpose()
         progs::returnVec(glm::vec3{swing, static_cast<float>(ent), gun ? 1.f : 0.f});
         return;
     }
-    if(what == 36)
+    if (what == 36)
     {
-        // weapondrawnpose(g, side, 36): armed humanoid `g`'s ragdoll's hand bone holding its weapon on `side` (0 the main
-        // weapon's, 1 the left one's: as ragdollProps draws it, agarms::ragdollGrip) as '<bone> 0 0'; -1 none. QC
-        // VR_AG_RagProp: the limb its weapon rides (.vr_ag_rb), not the limb nearest it as the ragdoll began (a two-handed
-        // weapon's support hand: the off hand, his rocket launcher note).
-        rigpose::Rigid grip;
-        int bone = -1;
-        const int mi = static_cast<int>(player->v.modelindex);
+        // weapondrawnpose(g, side, 36): armed humanoid `g`'s ragdoll's hand bone holding its weapon on `side` (0 the
+        // main weapon's, 1 the left one's: as ragdollProps draws it, agarms::ragdollGrip) as '<bone> 0 0'; -1 none. QC
+        // VR_AG_RagProp: the limb its weapon rides (.vr_ag_rb), not the limb nearest it as the ragdoll began (a
+        // two-handed weapon's support hand: the off hand, his rocket launcher note).
+        rigpose::Rigid  grip;
+        int             bone  = -1;
+        const int       mi    = static_cast<int>(player->v.modelindex);
         const qmodel_t* model = mi > 0 && mi < MAX_MODELS ? sv.models[mi] : nullptr;
-        if(!model || !agarms::ragdollGrip(model, hand, grip, bone))
+        if (!model || !agarms::ragdollGrip(model, hand, grip, bone))
         {
             bone = -1;
         }
         progs::returnVec({static_cast<float>(bone), 0.f, 0.f});
         return;
     }
-    if(what == 39)
+    if (what == 39)
     {
         // weapondrawnpose(g, hand, 39): armed humanoid `g`'s ragdoll's arm held by your `hand` (QC's) in a tug, as drawn
         // now (ragdoll::drawnTugStretch: vr_agrunt_tug_ik_stretch on the physical tug's drawn pose) as '<factor> <the held
         // point's distance from your hand> <the same without the stretch>' (units); '0 0 0' no ragdoll. QC test 19.
-        float k = 0.f, gap = 0.f, gap0 = 0.f;
+        float      k = 0.f, gap = 0.f, gap0 = 0.f;
         const bool local = sv.active && cls.state == ca_connected;
-        if(!local || !ragdoll::drawnTugStretch(NUM_FOR_EDICT(player), hand, k, gap, gap0))
+        if (!local || !ragdoll::drawnTugStretch(NUM_FOR_EDICT(player), hand, k, gap, gap0))
         {
             k = gap = gap0 = 0.f;
         }
         progs::returnVec({k, gap, gap0});
         return;
     }
-    if(what == 43)
+    if (what == 43)
     {
-        // weapondrawnpose(w, hand, 43[, p]): the reverse grip (archive/ROUND25.md "revgrip"; QC VR_RevGrip_Choose): how player `p`'s
-        // `hand` (QC's; without `p` this listen server's own) takes the loose weapon `w` now: '<1 reversed, 0 upright> <1 it may
-        // be held reversed, else 0> <the cosine of its blade's way and the thumb's side's>' (view::reverseGripChoice; another
-        // player's by his move's hand and his own vr_revgrip: heldpose::reverseGrip, B3f).
-        edict_t* taker = qcvm->argc > 3 ? G_EDICT(OFS_PARM3) : nullptr;
-        float cosine = 1.f;
+        // weapondrawnpose(w, hand, 43[, p]): the reverse grip (archive/ROUND25.md "revgrip"; QC VR_RevGrip_Choose): how
+        // player `p`'s `hand` (QC's; without `p` this listen server's own) takes the loose weapon `w` now: '<1
+        // reversed, 0 upright> <1 it may be held reversed, else 0> <the cosine of its blade's way and the thumb's
+        // side's>' (view::reverseGripChoice; another player's by his move's hand and his own vr_revgrip:
+        // heldpose::reverseGrip, B3f).
+        edict_t*  taker  = qcvm->argc > 3 ? G_EDICT(OFS_PARM3) : nullptr;
+        float     cosine = 1.f;
         const int choice = heldpose::reverseGrip(taker, hand, player, cosine);
         progs::returnVec({choice > 0 ? 1.f : 0.f, choice >= 0 ? 1.f : 0.f, cosine});
         return;
     }
-    if(what == 44 || what == 45)
+    if (what == 44 || what == 45)
     {
         // weapondrawnpose(player, hand, 44 / 45): this listen server's own `hand`'s weapon as drawn last, in the hand's frame
         // (tests: QC vr_revgrip_test.qc): 44 its forward axis, 45 its up axis; '0 0 0' none. (view::heldWeaponAxes)
@@ -394,34 +418,34 @@ void PF_weapondrawnpose()
         progs::returnVec(!r || !r->axesKnown ? glm::vec3{0.f} : what == 44 ? r->axesForward : r->axesUp);
         return;
     }
-    if(what == 46)
+    if (what == 46)
     {
-        // weapondrawnpose(player, hand, 46): '<its share of the reverse grip as drawn (0..1: tests)> <1: the weapon held may be
-        // held reversed (QC VR_RevGrip_HandFrame: its eject button flips it)> <1 its grip may be flipped now, -1 not while the other
-        // hand holds it away from its handle (view::gripFlipBlocked, archive/ROUND25.md "flipgate"), 0 none>'.
-        // (z: 1 in flat play too, the flat holster menu's FLIP GRIP button's: view::heldGripFlippable; every player's from
-        // his slot: B11a)
-        const heldpose::Hand* r = heldpose::slotHand(player, hand);
-        const float flippable = !r || !r->flippable ? 0.f : r->flipBlocked ? -1.f : 1.f;
+        // weapondrawnpose(player, hand, 46): '<its share of the reverse grip as drawn (0..1: tests)> <1: the weapon
+        // held may be held reversed (QC VR_RevGrip_HandFrame: its eject button flips it)> <1 its grip may be flipped
+        // now, -1 not while the other hand holds it away from its handle (view::gripFlipBlocked, archive/ROUND25.md
+        // "flipgate"), 0 none>'. (z: 1 in flat play too, the flat holster menu's FLIP GRIP button's:
+        // view::heldGripFlippable; every player's from his slot: B11a)
+        const heldpose::Hand* r         = heldpose::slotHand(player, hand);
+        const float           flippable = !r || !r->flippable ? 0.f : r->flipBlocked ? -1.f : 1.f;
         progs::returnVec(r ? glm::vec3{r->flip, r->mayReverse ? 1.f : 0.f, flippable} : glm::vec3{0.f});
         return;
     }
-    if(what == 47)
+    if (what == 47)
     {
-        // weapondrawnpose(player, hand, 47): the flip grip (archive/ROUND25.md "flipgrip"): how this listen server's own `hand` takes the
-        // weapon its other hand carries off its handle now (QC VRTakeCarriedWeapon), as 43 (view::carriedGripChoice).
-        // (every player's from his slot: B11c)
-        const heldpose::Hand* r = heldpose::slotHand(player, hand);
-        const int choice = r ? r->carriedGrip : -1;
+        // weapondrawnpose(player, hand, 47): the flip grip (archive/ROUND25.md "flipgrip"): how this listen server's
+        // own `hand` takes the weapon its other hand carries off its handle now (QC VRTakeCarriedWeapon), as 43
+        // (view::carriedGripChoice). (every player's from his slot: B11c)
+        const heldpose::Hand* r      = heldpose::slotHand(player, hand);
+        const int             choice = r ? r->carriedGrip : -1;
         progs::returnVec({choice > 0 ? 1.f : 0.f, choice >= 0 ? 1.f : 0.f, r ? r->carriedGripCos : 1.f});
         return;
     }
-    if(what == 48)
+    if (what == 48)
     {
-        // weapondrawnpose(w, hand, 48): where the point of a hand taking the loose weapon `w` reversed is (tests; the grabs' handle:
-        // view::looseReversedHandPoint); '0 0 0' none.
+        // weapondrawnpose(w, hand, 48): where the point of a hand taking the loose weapon `w` reversed is (tests; the
+        // grabs' handle: view::looseReversedHandPoint); '0 0 0' none.
         const int index = static_cast<int>(player->v.modelindex);
-        entity_t ent{};
+        entity_t  ent{};
         ent.model = index > 0 && index < MAX_MODELS ? sv.models[index] : nullptr;
         VectorCopy(player->v.origin, ent.origin);
         VectorCopy(player->v.angles, ent.angles);
@@ -429,27 +453,27 @@ void PF_weapondrawnpose()
         progs::returnVec(view::looseReversedHandPoint(ent, point) ? point : glm::vec3{0.f});
         return;
     }
-    if(what == 49 || what == 50)
+    if (what == 49 || what == 50)
     {
-        // weapondrawnpose(player, hand, 49 / 50): this listen server's own `hand`'s weapon leaving it (a drop, a throw: QC
-        // DropWeaponInHandScaled), held reversed as drawn: 49 the angles it is let go of at (the hand's, the reverse grip's turn
-        // baked in: the prop keeps the way it was held), 50 its origin's move from the hand's point; the hand's angles and
-        // '0 0 0' upright, or not the local player's (view::leavingTurn).
-        const FieldOffsets& f = fields();
-        const int rotField = hand ? f.handrot : f.offhandrot;
-        const glm::vec3 handRot = rotField >= 0 ? progs::fieldVec(player, rotField) : glm::vec3{0.f};
+        // weapondrawnpose(player, hand, 49 / 50): this listen server's own `hand`'s weapon leaving it (a drop, a throw:
+        // QC DropWeaponInHandScaled), held reversed as drawn: 49 the angles it is let go of at (the hand's, the reverse
+        // grip's turn baked in: the prop keeps the way it was held), 50 its origin's move from the hand's point; the
+        // hand's angles and '0 0 0' upright, or not the local player's (view::leavingTurn).
+        const FieldOffsets& f        = fields();
+        const int           rotField = hand ? f.handrot : f.offhandrot;
+        const glm::vec3     handRot  = rotField >= 0 ? progs::fieldVec(player, rotField) : glm::vec3{0.f};
         // (every player's: the reverse grip his view drew it with, from his slot; on the hand of the move the server runs: B11c)
-        glm::vec3 shift{0.f};
+        glm::vec3             shift{0.f};
         const heldpose::Hand* r = heldpose::slotHand(player, hand);
         glm::vec3 rot = r ? view::leavingTurn(r->leaveSlot, hand == 0, r->leaveFlip, handRot, shift) : handRot;
-        if(what == 49 && r && r->placed && r->leaveAnglesKnown && r->leaveFlip > 0.f)
+        if (what == 49 && r && r->placed && r->leaveAnglesKnown && r->leaveFlip > 0.f)
         {
             rot = r->leaveAngles;
         }
         progs::returnVec(what == 49 ? rot : shift);
         return;
     }
-    if(what == 54)
+    if (what == 54)
     {
         // weapondrawnpose(world, tag, 54): the armed humanoids' arms counted under vr_agrunt_ik_tag `tag` since the last
         // vr_agrunt_ik_err: the right and left hands' grips most off their goals (reach short) and the off hand most off its
@@ -459,27 +483,27 @@ void PF_weapondrawnpose()
         progs::returnVec(m);
         return;
     }
-    if(what == 55 || what == 56)
+    if (what == 55 || what == 56)
     {
-        // weapondrawnpose(world, tag, 55): ... the right hand's most's way (where its wrist was brought less its goal, model
-        // space: x forward, y left, z up); 56 the left's; '0 0 0' none.
+        // weapondrawnpose(world, tag, 55): ... the right hand's most's way (where its wrist was brought less its goal,
+        // model space: x forward, y left, z up); 56 the left's; '0 0 0' none.
         glm::vec3 by[2]{glm::vec3{0.f}, glm::vec3{0.f}};
-        float r = 0.f, l = 0.f, s = 0.f;
+        float     r = 0.f, l = 0.f, s = 0.f;
         (void)agarms::reachErr(static_cast<int>(G_FLOAT(OFS_PARM1)), r, l, s, by);
         progs::returnVec(by[what - 55]);
         return;
     }
-    if(what == 53)
+    if (what == 53)
     {
         // weapondrawnpose(bot, hand, 53): a bot's weapon's muzzle (a blade's tip) as every client draws it (bots3:
         // server::botHeld, view::placeHeld at its handpos, handrot); '0 0 0' none (not a bot, an empty hand, a fist).
         // QC bot_setvrfields' muzzlepos: the disarm grab's and the parry's weapon line (VR_Melee_Line).
         view::HeldPlace p;
-        const int slot = progs::clientSlot(player);
+        const int       slot = progs::clientSlot(player);
         progs::returnVec(server::isBot(slot) && server::botHeld(player, hand, p) ? p.muzzle : glm::vec3{0.f});
         return;
     }
-    if(what == 51 || what == 52)
+    if (what == 51 || what == 52)
     {
         // weapondrawnpose(player, hand, 51 / 52): this listen server's own `hand` as drawn last (view::drawnHandPose), world axes:
         // 51 its forward (from the wrist to the knuckles), 52 its up (the back of the hand); '0 0 0' not drawn. Tests: QC
@@ -489,17 +513,18 @@ void PF_weapondrawnpose()
         progs::returnVec(!r || !r->handKnown ? glm::vec3{0.f} : what == 51 ? r->handForward : r->handUp);
         return;
     }
-    if(what == 40)
+    if (what == 40)
     {
         // weapondrawnpose(player, hand, 40): this listen server's own `hand` (QC's) as drawn against the models
-        // (vr_modelcollide.cpp) as '<the live monster it went into (Through; 0 none)> <how far it is drawn from where it is
-        // tracked (units)> 0'. QC vr_wornpack_test 4.
+        // (vr_modelcollide.cpp) as '<the live monster it went into (Through; 0 none)> <how far it is drawn from where
+        // it is tracked (units)> 0'. QC vr_wornpack_test 4.
         const bool local = sv.active && cls.state == ca_connected && hand >= 0 && hand <= 1;
         progs::returnVec({local ? static_cast<float>(modelcollide::throughBody(hand)) : 0.f,
-            local ? glm::length(modelcollide::drawnOffset(hand)) : 0.f, 0.f});
+                          local ? glm::length(modelcollide::drawnOffset(hand)) : 0.f,
+                          0.f});
         return;
     }
-    if(what == 37 || what == 38 || what == 41 || what == 42)
+    if (what == 37 || what == 38 || what == 41 || what == 42)
     {
         // weapondrawnpose(g, side, 37 / 38): armed humanoid `g`'s forearm on `side` (0 right: its skin's forearm,
         // agarms::armPart 1, the cyan hull's; was the ragdoll rig's parent of the hand bone: on a rig with no hand bone
@@ -507,20 +532,21 @@ void PF_weapondrawnpose()
         // blows' body), 38 as its animation frame has them (hitmodel::vertexPoint, the frame's); '0 0 0' none (not drawn
         // lately, no skin). 41 / 42: as 37, its hand (armPart 0) / its upper arm's top (armPart 2). QC test 79
         // (vr_stalepose_test.qc), 16.
-        glm::vec3 sum{0.f};
-        int n = 0;
-        const int mi = static_cast<int>(player->v.modelindex);
-        const qmodel_t* model = mi > 0 && mi < MAX_MODELS ? sv.models[mi] : nullptr;
-        const za::Vector<int>* fore = nullptr;
-        za::Vector<glm::vec3> drawn; // (a test's query: made each call)
-        const int part = what == 41 ? 0 : what == 42 ? 2 : 1;
-        if(model && agarms::armPart(model, hand, part, fore) && (what == 38 || drawnpose::armedMesh(player, drawn, nullptr)))
+        glm::vec3              sum{0.f};
+        int                    n     = 0;
+        const int              mi    = static_cast<int>(player->v.modelindex);
+        const qmodel_t*        model = mi > 0 && mi < MAX_MODELS ? sv.models[mi] : nullptr;
+        const za::Vector<int>* fore  = nullptr;
+        za::Vector<glm::vec3>  drawn; // (a test's query: made each call)
+        const int              part = what == 41 ? 0 : what == 42 ? 2 : 1;
+        if (model && agarms::armPart(model, hand, part, fore) &&
+            (what == 38 || drawnpose::armedMesh(player, drawn, nullptr)))
         {
-            for(const int v : *fore)
+            for (const int v : *fore)
             {
                 glm::vec3 p;
-                if((what != 38 && (v < 0 || static_cast<za::SizeT>(v) >= drawn.size())) ||
-                   (what == 38 && !hitmodel::vertexPoint(player, v, p)))
+                if ((what != 38 && (v < 0 || static_cast<za::SizeT>(v) >= drawn.size())) ||
+                    (what == 38 && !hitmodel::vertexPoint(player, v, p)))
                 {
                     continue;
                 }
@@ -531,50 +557,52 @@ void PF_weapondrawnpose()
         progs::returnVec(n > 0 ? sum / static_cast<float>(n) : glm::vec3{0.f});
         return;
     }
-    if(what == 29)
+    if (what == 29)
     {
         // weapondrawnpose(e, side, 29): armed humanoid `e`'s drawn hand `side` (0 right) less its head's middle (model
         // space: x forward, y left, z up), as this listen server's own view drew it this frame or the last; '0 0 0' not
         // drawn lately (agarms::drawnHandFromHead; QC test 90, the fists' guard as the Pose Studio shows it).
-        glm::vec3 rel{0.f};
-        int frame = -1;
+        glm::vec3  rel{0.f};
+        int        frame = -1;
         const bool local = sv.active && cls.state == ca_connected;
-        if(!local || !agarms::drawnHandFromHead(NUM_FOR_EDICT(player), hand, rel, frame) || host_framecount - frame > 2)
+        if (!local || !agarms::drawnHandFromHead(NUM_FOR_EDICT(player), hand, rel, frame) || host_framecount - frame > 2)
         {
             rel = glm::vec3{0.f};
         }
         progs::returnVec(rel);
         return;
     }
-    if(what == 20)
+    if (what == 20)
     {
         // weapondrawnpose(e, 0, 20): '<e's entity number> 0 0' (the glitch finder's subject: vr_agglitch_ent).
         progs::returnVec({static_cast<float>(NUM_FOR_EDICT(player)), 0.f, 0.f});
         return;
     }
-    if(what == 23)
+    if (what == 23)
     {
         // weapondrawnpose(e, +-(code + share), 23): the Pose Studio's Live subject `e` had key `code` laid on at that
         // share this frame (negative: mirrored, a left hook's); recorded with its frame (vr_poselive.hpp).
         poselive::qcKey(NUM_FOR_EDICT(player), G_FLOAT(OFS_PARM1));
-        for(int i = 0; i < 3; i++)
+        for (int i = 0; i < 3; i++)
         {
             G_VECTOR(OFS_RETURN)[i] = 0.f;
         }
         return;
     }
-    if(what == 24)
+    if (what == 24)
     {
         // weapondrawnpose(world, kind * 1000 + code, 24): the Weapon Holds (vr_agholds.inc; QC VR_AGH_Hands): '<hands>
         // <setting> <class>', hands 1 or 2 (0: no row for that weapon), setting 0 Auto, 1 One-Handed, 2 Two-Handed; class
         // its pose category (agpose::Class: the Pose Category's, a gun with no row or a melee weapon agpose::Gun).
         const int arg = static_cast<int>(G_FLOAT(OFS_PARM1));
-        int set = 0;
-        const int h = agholds::hands(arg / 1000, arg % 1000, &set);
-        progs::returnVec({static_cast<float>(h), static_cast<float>(set), static_cast<float>(agholds::poseClass(arg / 1000, arg % 1000, nullptr))});
+        int       set = 0;
+        const int h   = agholds::hands(arg / 1000, arg % 1000, &set);
+        progs::returnVec({static_cast<float>(h),
+                          static_cast<float>(set),
+                          static_cast<float>(agholds::poseClass(arg / 1000, arg % 1000, nullptr))});
         return;
     }
-    if(what == 28)
+    if (what == 28)
     {
         // weapondrawnpose(world, kind * 100 + class, 28): '<factor> 0 0', the IK stretch of that kind and pose class
         // (agpose::stretch; 1 none), sent in the pose message's off-hand block (QC VR_AGP_Pose).
@@ -582,19 +610,19 @@ void PF_weapondrawnpose()
         progs::returnVec({agpose::stretch(arg / 100, arg % 100), 0.f, 0.f});
         return;
     }
-    if(what >= 25 && what <= 27)
+    if (what >= 25 && what <= 27)
     {
         // weapondrawnpose(world, code, 25..27): pose key `code`'s off-hand parts (agpose::GripPos, GripTurn, OffHand:
         // x its OffMode), '0 0 0' none.
-        const agpose::Key k = agpose::value(static_cast<int>(G_FLOAT(OFS_PARM1)));
-        const glm::vec3 out = k.v[agpose::GripPos + (what - 25)];
-        for(int i = 0; i < 3; i++)
+        const agpose::Key k   = agpose::value(static_cast<int>(G_FLOAT(OFS_PARM1)));
+        const glm::vec3   out = k.v[agpose::GripPos + (what - 25)];
+        for (int i = 0; i < 3; i++)
         {
             G_VECTOR(OFS_RETURN)[i] = out[i];
         }
         return;
     }
-    if(what >= 11 && what <= 19)
+    if (what >= 11 && what <= 19)
     {
         // The armed humanoids' pose keys (vr_agpose.hpp; QC vr_armedgrunt_pose.qc VR_AGK_*), the builtin slots being full:
         // `hand` a key's code, 11..17 its parts (agpose::Part; 25..27 the off hand's, above), 18 '1 0 0' if it has one
@@ -602,16 +630,16 @@ void PF_weapondrawnpose()
         // class): posestudio::qcHold.
         const int arg = static_cast<int>(G_FLOAT(OFS_PARM1));
         glm::vec3 out{0.f};
-        if(what == 19 && arg < 0)
+        if (what == 19 && arg < 0)
         {
             // (`hand` -1: the Rig Studio's strike timeline on `player`: x a play's speed, y its time, z 1 while it drives it)
             out = rigstudio::strikeQuery(NUM_FOR_EDICT(player));
         }
-        else if(what == 19)
+        else if (what == 19)
         {
             out = posestudio::qcHold(NUM_FOR_EDICT(player), arg / 100, arg % 100);
             glm::vec3 studio;
-            if(rigstudio::qcHold(NUM_FOR_EDICT(player), arg / 100, arg % 100, studio))
+            if (rigstudio::qcHold(NUM_FOR_EDICT(player), arg / 100, arg % 100, studio))
             {
                 out = studio; // (the Rig Studio's subject: its aim target's Aim stance, or the Pose Handles' key)
             }
@@ -619,62 +647,62 @@ void PF_weapondrawnpose()
         else
         {
             agpose::Key k;
-            const bool has = agpose::get(arg, k);
-            out = what == 18 ? glm::vec3{has ? 1.f : 0.f, 0.f, 0.f} : k.v[what - 11];
+            const bool  has = agpose::get(arg, k);
+            out             = what == 18 ? glm::vec3{has ? 1.f : 0.f, 0.f, 0.f} : k.v[what - 11];
         }
-        for(int i = 0; i < 3; i++)
+        for (int i = 0; i < 3; i++)
         {
             G_VECTOR(OFS_RETURN)[i] = out[i];
         }
         return;
     }
-    if(what >= 8 && what <= 10)
+    if (what >= 8 && what <= 10)
     {
-        // The weapon model `player` (a weapon entity) is drawn with, in its own frame (view::weaponLocalGeometry): 8 its
-        // muzzle (a blade's tip), 9 its butt, 10 its second grip (z +1000: a Cup's, no point); '0 0 0' none.
+        // The weapon model `player` (a weapon entity) is drawn with, in its own frame (view::weaponLocalGeometry): 8
+        // its muzzle (a blade's tip), 9 its butt, 10 its second grip (z +1000: a Cup's, no point); '0 0 0' none.
         const int index = static_cast<int>(player->v.modelindex);
         qmodel_t* model = index > 0 && index < MAX_MODELS ? sv.models[index] : nullptr;
         glm::vec3 muzzle{0.f}, butt{0.f}, second{0.f};
-        int type = 0;
+        int       type = 0;
         glm::vec3 out{0.f};
-        if(view::weaponLocalGeometry(model, muzzle, butt, second, type))
+        if (view::weaponLocalGeometry(model, muzzle, butt, second, type))
         {
             out = what == 8 ? muzzle : what == 9 ? butt : (type == 2 ? glm::vec3{0.f, 0.f, 1000.f} : second);
         }
-        for(int i = 0; i < 3; i++)
+        for (int i = 0; i < 3; i++)
         {
             G_VECTOR(OFS_RETURN)[i] = out[i];
         }
         return;
     }
-    if(what == 7)
+    if (what == 7)
     {
-        // x: the Weapon Offsets slot (-1 none) of the weapon `player`'s `hand` holds (its weaponmodel, weaponmodel2): the
-        // blade's shape (QC VR_Melee_ShapeOf; admeleebend, admeleehead with -1 - slot).
-        const FieldOffsets& f = fields();
-        const char* name = hand ? PR_GetString(player->v.weaponmodel)
-                                : (f.weaponmodel2 >= 0 ? PR_GetString(fieldInt(player, f.weaponmodel2)) : "");
-        G_VECTOR(OFS_RETURN)[0] = static_cast<float>(name && *name ? weapons::slotForName(name) : -1);
+        // x: the Weapon Offsets slot (-1 none) of the weapon `player`'s `hand` holds (its weaponmodel, weaponmodel2):
+        // the blade's shape (QC VR_Melee_ShapeOf; admeleebend, admeleehead with -1 - slot).
+        const FieldOffsets& f    = fields();
+        const char*         name = hand ? PR_GetString(player->v.weaponmodel)
+                                        : (f.weaponmodel2 >= 0 ? PR_GetString(fieldInt(player, f.weaponmodel2)) : "");
+        G_VECTOR(OFS_RETURN)[0]  = static_cast<float>(name && *name ? weapons::slotForName(name) : -1);
         G_VECTOR(OFS_RETURN)[1] = G_VECTOR(OFS_RETURN)[2] = 0.f;
         return;
     }
-    glm::vec3 pos{0.f}, rot{0.f}, tip{0.f};
-    bool known = false;
-    const heldpose::Hand* r = heldpose::slotHand(player, hand); // (every player's from his slot: B11a)
-    if(r && r->placed)
+    glm::vec3             pos{0.f}, rot{0.f}, tip{0.f};
+    bool                  known = false;
+    const heldpose::Hand* r     = heldpose::slotHand(player, hand); // (every player's from his slot: B11a)
+    if (r && r->placed)
     {
         // This game's own player's, where his view drew it this frame.
         known = r->carriedKnown;
-        pos = r->carriedPos;
-        rot = r->carriedRot;
-        tip = r->carriedTipWorld;
-        if(known && (what == 4 || what == 5))
+        pos   = r->carriedPos;
+        rot   = r->carriedRot;
+        tip   = r->carriedTipWorld;
+        if (known && (what == 4 || what == 5))
         {
             known = r->carrying;
-            rot = what == 4 ? r->carriedHandle : r->carriedTip;
+            rot   = what == 4 ? r->carriedHandle : r->carriedTip;
         }
     }
-    else if(r && r->carrying)
+    else if (r && r->carrying)
     {
         // Another player's, as his client drew it (B3e): its handle and tip in his hand's frame (forward, right, up) on
         // the hand of the move the server runs, as QC places them (VR_Melee_FreeLine); its axes turned with the hand.
@@ -682,17 +710,21 @@ void PF_weapondrawnpose()
         glm::mat3 ax;
         heldpose::handPose(player, hand, hp, ax);
         const auto place = [&](const glm::vec3& l) { return hp + ax * glm::vec3{l.x, -l.y, l.z}; };
-        known = true;
-        pos = place(r->carriedHandle);
-        tip = place(r->carriedTip);
+        known            = true;
+        pos              = place(r->carriedHandle);
+        tip              = place(r->carriedTip);
         held::anglesFromAxes(ax * r->carriedAxes, &rot[0], true);
-        if(what == 4 || what == 5)
+        if (what == 4 || what == 5)
         {
             rot = what == 4 ? r->carriedHandle : r->carriedTip;
         }
     }
-    const glm::vec3 out = !known ? glm::vec3{0.f} : what == 0 ? pos : what == 1 || what >= 4 ? rot : what == 3 ? tip : glm::vec3{1.f, 0.f, 0.f};
-    for(int i = 0; i < 3; i++)
+    const glm::vec3 out = !known                   ? glm::vec3{0.f}
+                          : what == 0              ? pos
+                          : what == 1 || what >= 4 ? rot
+                          : what == 3              ? tip
+                                                   : glm::vec3{1.f, 0.f, 0.f};
+    for (int i = 0; i < 3; i++)
     {
         G_VECTOR(OFS_RETURN)[i] = out[i];
     }
@@ -702,7 +734,7 @@ void PF_weapondrawnpose()
 // their results in QC globals (Bindings::agkPart, agDrawn, agExtent; QC builtins.qc) as traceline's in trace_*.
 static void setGlobalVec(float* g, const glm::vec3& v)
 {
-    if(g)
+    if (g)
     {
         g[0] = v.x;
         g[1] = v.y;
@@ -715,11 +747,11 @@ static void setGlobalVec(float* g, const glm::vec3& v)
 void PF_agposekey()
 {
     agpose::Key k;
-    const bool has = agpose::get(static_cast<int>(G_FLOAT(OFS_PARM0)), k);
-    if(has)
+    const bool  has = agpose::get(static_cast<int>(G_FLOAT(OFS_PARM0)), k);
+    if (has)
     {
         const Bindings& b = bindings();
-        for(int i = 0; i < agpose::numOldParts; i++)
+        for (int i = 0; i < agpose::numOldParts; i++)
         {
             setGlobalVec(b.agkPart[i], k.v[i]);
         }
@@ -733,11 +765,11 @@ void PF_agposekey()
 static agpose::ActTimes actTimesParm(int vecParm, int recParm)
 {
     agpose::ActTimes a;
-    const float* v = G_VECTOR(vecParm);
-    a.t[0] = v[0];
-    a.t[1] = v[1];
-    a.t[2] = v[2];
-    a.t[3] = G_FLOAT(recParm);
+    const float*     v = G_VECTOR(vecParm);
+    a.t[0]             = v[0];
+    a.t[1]             = v[1];
+    a.t[2]             = v[2];
+    a.t[3]             = G_FLOAT(recParm);
     return a;
 }
 
@@ -746,9 +778,12 @@ static agpose::ActTimes actTimesParm(int vecParm, int recParm)
 // share>', -1 the stance.
 void PF_agstrikeblend()
 {
-    const int c = static_cast<int>(G_FLOAT(OFS_PARM0));
-    const agpose::ActBlend b = agpose::actBlend(agpose::kindOf(c), agpose::classOf(c), agpose::poseOf(c),
-        actTimesParm(OFS_PARM2, OFS_PARM3), G_FLOAT(OFS_PARM1));
+    const int              c = static_cast<int>(G_FLOAT(OFS_PARM0));
+    const agpose::ActBlend b = agpose::actBlend(agpose::kindOf(c),
+                                                agpose::classOf(c),
+                                                agpose::poseOf(c),
+                                                actTimesParm(OFS_PARM2, OFS_PARM3),
+                                                G_FLOAT(OFS_PARM1));
     progs::returnVec({static_cast<float>(b.a), static_cast<float>(b.b), b.f});
 }
 
@@ -763,10 +798,11 @@ void PF_agkeytime()
 // and its origin, forward and up in vr_ag_df_o, _fw, _up (QC VR_AG_DrawnFrame's); FALSE not drawn lately (them left).
 void PF_agdrawnframe()
 {
-    glm::vec3 at{0.f}, fw{0.f}, up{0.f};
+    glm::vec3  at{0.f}, fw{0.f}, up{0.f};
     const bool local = sv.active && cls.state == ca_connected;
-    const bool drawn = local && hitreact::drawnWeapon(NUM_FOR_EDICT(G_EDICT(OFS_PARM0)), at, fw, up) && fw != glm::vec3{0.f};
-    if(drawn)
+    const bool drawn = local && hitreact::drawnWeapon(NUM_FOR_EDICT(G_EDICT(OFS_PARM0)), at, fw, up) &&
+                       fw != glm::vec3{0.f};
+    if (drawn)
     {
         const Bindings& b = bindings();
         setGlobalVec(b.agDrawn[0], at);
@@ -776,17 +812,17 @@ void PF_agdrawnframe()
     G_FLOAT(OFS_RETURN) = drawn ? 1.f : 0.f;
 }
 
-// vector(entity p) agweaponextent: weapon `p`'s drawn model along its long axis (held::drawnExtent; weapondrawnpose(p, 0,
-// 33..35)): '<its most off that line> <its length> 0', its back and front ends (its own axes) in vr_ag_wx_back, _front;
-// all '0 0 0' with no drawn surface.
+// vector(entity p) agweaponextent: weapon `p`'s drawn model along its long axis (held::drawnExtent; weapondrawnpose(p,
+// 0, 33..35)): '<its most off that line> <its length> 0', its back and front ends (its own axes) in vr_ag_wx_back,
+// _front; all '0 0 0' with no drawn surface.
 void PF_agweaponextent()
 {
     glm::vec3 back{0.f}, front{0.f};
-    float radius = 0.f;
-    if(!held::drawnExtent(G_EDICT(OFS_PARM0), back, front, radius))
+    float     radius = 0.f;
+    if (!held::drawnExtent(G_EDICT(OFS_PARM0), back, front, radius))
     {
         back = front = glm::vec3{0.f};
-        radius = 0.f;
+        radius       = 0.f;
     }
     const Bindings& b = bindings();
     setGlobalVec(b.agExtent[0], back);
@@ -818,7 +854,7 @@ sizebuf_t* agpsScoped = nullptr;
 // QC WriteByte, WriteShort, WriteCoord (MSG_BROADCAST: VR_BroadcastDest's room kept as for QuakeC's own writes)
 void agpsByte(float v)
 {
-    if(agpsScoped)
+    if (agpsScoped)
     {
         MSG_WriteByte(agpsScoped, static_cast<int>(v));
         return;
@@ -829,7 +865,7 @@ void agpsByte(float v)
 }
 void agpsShort(float v)
 {
-    if(agpsScoped)
+    if (agpsScoped)
     {
         MSG_WriteShort(agpsScoped, static_cast<int>(v));
         return;
@@ -840,9 +876,9 @@ void agpsShort(float v)
 }
 void agpsVec(const float* v) // (VR_AGP_WriteVec)
 {
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
-        if(agpsScoped)
+        if (agpsScoped)
         {
             MSG_WriteCoord(agpsScoped, v[i], sv.protocolflags);
             continue;
@@ -854,14 +890,14 @@ void agpsVec(const float* v) // (VR_AGP_WriteVec)
 }
 void agpsDir(const float* v) // (VR_AGP_WriteDir)
 {
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
         agpsShort(agpsRint(v[i] * 32000));
     }
 }
 void agpsShorts(const float* v, float per) // (VR_AGP_WriteShorts)
 {
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
         agpsShort(agpsRint(agpsMax(-32000, agpsMin(32000, v[i] * per))));
     }
@@ -881,66 +917,66 @@ bool agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretc
 // the take's, `gx`, `gy`, `gz` the gun's axes. FALSE: not written (vr_agposesend 0, or a global missing): QC writes it.
 void PF_agposesend()
 {
-    const Bindings& b = bindings();
+    const Bindings& b   = bindings();
     G_FLOAT(OFS_RETURN) = 0.f;
-    if(vr_agposesend.value == 0.f)
+    if (vr_agposesend.value == 0.f)
     {
         return;
     }
-    for(const float* g : b.agPose)
+    for (const float* g : b.agPose)
     {
-        if(!g)
+        if (!g)
         {
             return;
         }
     }
-    const int fl = static_cast<int>(G_FLOAT(OFS_PARM3));
-    int bytes = static_cast<int>(G_FLOAT(OFS_PARM4));
-    int sendFl = fl & 255, offFl = (fl >> 8) & 255;
+    const int fl     = static_cast<int>(G_FLOAT(OFS_PARM3));
+    int       bytes  = static_cast<int>(G_FLOAT(OFS_PARM4));
+    int       sendFl = fl & 255, offFl = (fl >> 8) & 255;
     {
-        // (the dazzle shield's place, reach, elbow and head clearance, vr_builtins_agpose.inc; its IK stretch the shield's
-        // when the block carries one; its melee set's hint put back)
+        // (the dazzle shield's place, reach, elbow and head clearance, vr_builtins_agpose.inc; its IK stretch the
+        // shield's when the block carries one; its melee set's hint put back)
         float st = (offFl & 16) != 0 ? 1.f + static_cast<float>(bytes & 255) / 500.f : 1.f;
         float parms[8][3]; // (its QuakeC calls use the parameters' globals: this builtin's own put back after)
-        for(int i = 0; i < 8; i++)
+        for (int i = 0; i < 8; i++)
         {
             const float* v = G_VECTOR(OFS_PARM0 + 3 * i);
-            parms[i][0] = v[0];
-            parms[i][1] = v[1];
-            parms[i][2] = v[2];
+            parms[i][0]    = v[0];
+            parms[i][1]    = v[1];
+            parms[i][2]    = v[2];
         }
         const bool shielding = agShieldSend(G_EDICT(OFS_PARM0), G_EDICT(OFS_PARM1), G_EDICT(OFS_PARM2), sendFl, st, (fl & 65536) != 0);
-        if(shielding)
+        if (shielding)
         {
             // (the clients told the shield is up: the off-hand block's 64, their head clearance (vr_hitreact_skin.cpp
-            // headClear*, ROUND26.md "dazzle5"). No block yet: one made, its flags 4 and 16 (VR_AGP_FREE, VR_AGP_TWO) its
-            // first bits as the block carries them, so a client without the 64 reads the same pose.)
-            if(offFl == 0)
+            // headClear*, ROUND26.md "dazzle5"). No block yet: one made, its flags 4 and 16 (VR_AGP_FREE, VR_AGP_TWO)
+            // its first bits as the block carries them, so a client without the 64 reads the same pose.)
+            if (offFl == 0)
             {
                 offFl = ((sendFl & 4) != 0 ? 1 : 0) | ((sendFl & 16) != 0 ? 2 : 0);
                 sendFl |= 4 | 16;
             }
             offFl |= 64;
         }
-        for(int i = 0; i < 8; i++)
+        for (int i = 0; i < 8; i++)
         {
             float* v = G_VECTOR(OFS_PARM0 + 3 * i);
-            v[0] = parms[i][0];
-            v[1] = parms[i][1];
-            v[2] = parms[i][2];
+            v[0]     = parms[i][0];
+            v[1]     = parms[i][1];
+            v[2]     = parms[i][2];
         }
-        if((offFl & 16) != 0)
+        if ((offFl & 16) != 0)
         {
             bytes = (bytes & ~255) | static_cast<int>(agpsRint(agpsMin(255, agpsMax(1, (st - 1.f) * 500.f))));
         }
         dazzledata::setMeleeHint(false);
         dazzledata::setGunClassHint(-1);
     }
-    const bool body = (fl & 65536) != 0;
-    const float* gx = G_VECTOR(OFS_PARM5);
-    const float* gy = G_VECTOR(OFS_PARM6);
-    const float* gz = G_VECTOR(OFS_PARM7);
-    const auto glob = [&b](int i) { return b.agPose[i]; };
+    const bool   body = (fl & 65536) != 0;
+    const float* gx   = G_VECTOR(OFS_PARM5);
+    const float* gy   = G_VECTOR(OFS_PARM6);
+    const float* gz   = G_VECTOR(OFS_PARM7);
+    const auto   glob = [&b](int i) { return b.agPose[i]; };
     // (to the clients that see `g`: vr_net_cullposes; MP_PLAN.md, B2)
     agpsScoped = qvr::server::scopedBegin(G_EDICTNUM(OFS_PARM0));
     agpsByte(39); // svc_quakevr
@@ -952,7 +988,7 @@ void PF_agposesend()
     agpsVec(glob(Bindings::agpV));
     agpsLocalDir(glob(Bindings::agpFw), b);
     agpsLocalDir(glob(Bindings::agpUp), b);
-    for(const int w : {Bindings::agpFw, Bindings::agpUp})
+    for (const int w : {Bindings::agpFw, Bindings::agpUp})
     {
         const float f[3] = {agpsDot(glob(w), gx), agpsDot(glob(w), gy), agpsDot(glob(w), gz)};
         agpsDir(f);
@@ -960,46 +996,46 @@ void PF_agposesend()
     agpsByte(agpsRint(agpsMin(1, agpsMax(0, *glob(Bindings::agpWo))) * 255));
     agpsByte(agpsRint(agpsMin(1, agpsMax(0, *glob(Bindings::agpWl))) * 255));
     agpsVec(glob(Bindings::agpVl));
-    if(sendFl & 8) // VR_AGP_LEFTWPN
+    if (sendFl & 8) // VR_AGP_LEFTWPN
     {
         agpsShort(static_cast<float>(G_EDICTNUM(OFS_PARM2)));
         agpsLocalDir(glob(Bindings::agpFwl), b);
         agpsLocalDir(glob(Bindings::agpUpl), b);
     }
-    if(body)
+    if (body)
     {
         const float* tq = glob(Bindings::agpTq);
-        for(int i = 0; i < 3; i++)
+        for (int i = 0; i < 3; i++)
         {
             agpsShort(agpsRint(tq[i] * 100));
         }
         agpsDir(glob(Bindings::agpElr));
         agpsDir(glob(Bindings::agpEll));
         agpsVec(glob(Bindings::agpWaist));
-        if(sendFl & 1) // VR_AGP_FIXED
+        if (sendFl & 1) // VR_AGP_FIXED
         {
             agpsByte(static_cast<float>((bytes >> 8) & 255));
         }
     }
-    if(offFl)
+    if (offFl)
     {
         agpsByte(static_cast<float>(offFl));
-        if(offFl & 4)
+        if (offFl & 4)
         {
             agpsShorts(glob(Bindings::agkGp), 100);
             agpsShorts(glob(Bindings::agkGr), 10);
         }
-        if(offFl & 8)
+        if (offFl & 8)
         {
             agpsShorts(glob(Bindings::agkLp), 100);
             agpsShorts(glob(Bindings::agkLr), 10);
         }
-        if(offFl & 16)
+        if (offFl & 16)
         {
             agpsByte(static_cast<float>(bytes & 255));
         }
     }
-    if(agpsScoped)
+    if (agpsScoped)
     {
         agpsScoped = nullptr;
         qvr::server::scopedEnd();
@@ -1014,16 +1050,16 @@ void PF_agposesend()
 // sword's) and its blade start's bend (Blade From); z 1 if it has either: Edit Blade Shape.
 void PF_admeleebend()
 {
-    if(const int kind = static_cast<int>(G_FLOAT(OFS_PARM0)); kind < 0)
+    if (const int kind = static_cast<int>(G_FLOAT(OFS_PARM0)); kind < 0)
     {
         const blade::Shape s = blade::shape(-1 - kind);
-        const float f = G_FLOAT(OFS_PARM1);
-        glm::vec2 k{0.f};
-        if(s.spine)
+        const float        f = G_FLOAT(OFS_PARM1);
+        glm::vec2          k{0.f};
+        if (s.spine)
         {
             k = blade::spineAt(s, f);
         }
-        else if(const cvar_t* id = weapons::cvar(-1 - kind, weapons::Key::ID); id && f > 0.f)
+        else if (const cvar_t* id = weapons::cvar(-1 - kind, weapons::Key::ID); id && f > 0.f)
         {
             k = admelee::bend(admelee::kindOfModel(id->string), f);
         }
@@ -1047,31 +1083,33 @@ void PF_admeleebend()
 void PF_admeleehead()
 {
     glm::vec3 lo{0.f}, hi{0.f};
-    if(const int kind = static_cast<int>(G_FLOAT(OFS_PARM0)); kind < 0)
+    if (const int kind = static_cast<int>(G_FLOAT(OFS_PARM0)); kind < 0)
     {
-        const blade::Shape s = blade::shape(-1 - kind);
-        const int which = static_cast<int>(G_FLOAT(OFS_PARM1));
-        const glm::vec3 out = which == 2   ? glm::vec3{s.nearBack, s.width,
-                                                 (s.spine ? 1.f : 0.f) + (s.head ? 2.f : 0.f) + (blade::hasFrom(s) ? 4.f : 0.f) +
-                                                     (blade::hasEnds(s) ? 8.f : 0.f)}
-                              : which == 3 ? glm::vec3{blade::hasFrom(s) ? s.from : -1.f, s.fromOff.x, s.fromOff.y}
-                              : which == 4 ? s.origin
-                              : which == 5 ? s.tipOffset
-                              : !s.head    ? glm::vec3{0.f}
-                              : which == 1 ? s.headHi
-                                           : s.headLo;
-        for(int i = 0; i < 3; i++)
+        const blade::Shape s     = blade::shape(-1 - kind);
+        const int          which = static_cast<int>(G_FLOAT(OFS_PARM1));
+        const glm::vec3    out = which == 2
+                                     ? glm::vec3{s.nearBack,
+                                                 s.width,
+                                                 (s.spine ? 1.f : 0.f) + (s.head ? 2.f : 0.f) +
+                                                     (blade::hasFrom(s) ? 4.f : 0.f) + (blade::hasEnds(s) ? 8.f : 0.f)}
+                                 : which == 3 ? glm::vec3{blade::hasFrom(s) ? s.from : -1.f, s.fromOff.x, s.fromOff.y}
+                                 : which == 4 ? s.origin
+                                 : which == 5 ? s.tipOffset
+                                 : !s.head    ? glm::vec3{0.f}
+                                 : which == 1 ? s.headHi
+                                              : s.headLo;
+        for (int i = 0; i < 3; i++)
         {
             G_VECTOR(OFS_RETURN)[i] = out[i];
         }
         return;
     }
-    if(!admelee::head(static_cast<int>(G_FLOAT(OFS_PARM0)), lo, hi))
+    if (!admelee::head(static_cast<int>(G_FLOAT(OFS_PARM0)), lo, hi))
     {
         lo = hi = glm::vec3{0.f};
     }
     const glm::vec3& out = G_FLOAT(OFS_PARM1) != 0.f ? hi : lo;
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
         G_VECTOR(OFS_RETURN)[i] = out[i];
     }
@@ -1083,8 +1121,11 @@ void PF_meleeshow()
 {
     const float* a = G_VECTOR(OFS_PARM2);
     const float* b = G_VECTOR(OFS_PARM3);
-    meleeshow::add(static_cast<int>(G_FLOAT(OFS_PARM0)), static_cast<int>(G_FLOAT(OFS_PARM1)),
-        geom::vec(a), geom::vec(b), G_FLOAT(OFS_PARM4));
+    meleeshow::add(static_cast<int>(G_FLOAT(OFS_PARM0)),
+                   static_cast<int>(G_FLOAT(OFS_PARM1)),
+                   geom::vec(a),
+                   geom::vec(b),
+                   G_FLOAT(OFS_PARM4));
 }
 
 // float(entity weapon, float what, vector a, vector b, float v) meleeshowfoe: Show Melee Arcs' armed humanoid swings
@@ -1094,12 +1135,15 @@ void PF_meleeshow()
 void PF_meleeshowfoe()
 {
     edict_t* w = G_EDICT(OFS_PARM0);
-    if(w != qcvm->edicts)
+    if (w != qcvm->edicts)
     {
-        meleeshow::addFoe(NUM_FOR_EDICT(w), static_cast<int>(G_FLOAT(OFS_PARM1)), geom::vec(G_VECTOR(OFS_PARM2)),
-            geom::vec(G_VECTOR(OFS_PARM3)), G_FLOAT(OFS_PARM4));
+        meleeshow::addFoe(NUM_FOR_EDICT(w),
+                          static_cast<int>(G_FLOAT(OFS_PARM1)),
+                          geom::vec(G_VECTOR(OFS_PARM2)),
+                          geom::vec(G_VECTOR(OFS_PARM3)),
+                          G_FLOAT(OFS_PARM4));
     }
-    else if(static_cast<int>(G_FLOAT(OFS_PARM1)) == -2)
+    else if (static_cast<int>(G_FLOAT(OFS_PARM1)) == -2)
     {
         G_FLOAT(OFS_RETURN) = meleeshow::remoteWanted() ? 1.f : 0.f;
         return;
@@ -1113,54 +1157,54 @@ void PF_meleeshowfoe()
 void PF_flatthrowaim()
 {
     edict_t* p = G_EDICT(OFS_PARM0);
-    if(sv.active && cls.state == ca_connected && NUM_FOR_EDICT(p) == cl.viewentity)
+    if (sv.active && cls.state == ca_connected && NUM_FOR_EDICT(p) == cl.viewentity)
     {
         flatxhair::noteThrowAim(static_cast<int>(G_FLOAT(OFS_PARM1)), geom::vec(G_VECTOR(OFS_PARM2)));
     }
 }
 
-// (xhairmiss) vector(entity player, float hand) flatthrowfrom: while that hand winds up a flat throw, how far it will have
-// moved when the thing leaves it (flatgrenade::releaseShift: the follow-through's release time); this listen server's
-// own player only ('0 0 0' otherwise: the aim from the hand where it is, as before).
+// (xhairmiss) vector(entity player, float hand) flatthrowfrom: while that hand winds up a flat throw, how far it will
+// have moved when the thing leaves it (flatgrenade::releaseShift: the follow-through's release time); this listen
+// server's own player only ('0 0 0' otherwise: the aim from the hand where it is, as before).
 void PF_flatthrowfrom()
 {
-    edict_t* p = G_EDICT(OFS_PARM0);
+    edict_t*  p = G_EDICT(OFS_PARM0);
     glm::vec3 shift{0.f};
-    if(sv.active && cls.state == ca_connected && NUM_FOR_EDICT(p) == cl.viewentity)
+    if (sv.active && cls.state == ca_connected && NUM_FOR_EDICT(p) == cl.viewentity)
     {
         shift = flatgrenade::releaseShift(static_cast<int>(G_FLOAT(OFS_PARM1)));
     }
     geom::store(shift, G_VECTOR(OFS_RETURN));
 }
 
-// (xhairmiss) vector(string model) weaponmasscentre: where a weapon with that (precached) model thrown has its centre of
-// mass, in its entity's axes off its origin (box3d::weaponMassCentre); '0 0 0' unknown.
+// (xhairmiss) vector(string model) weaponmasscentre: where a weapon with that (precached) model thrown has its centre
+// of mass, in its entity's axes off its origin (box3d::weaponMassCentre); '0 0 0' unknown.
 void PF_weaponmasscentre()
 {
-    const char* name = G_STRING(OFS_PARM0);
-    int index = 0;
-    for(int i = 1; i < MAX_MODELS && sv.model_precache[i]; i++)
+    const char* name  = G_STRING(OFS_PARM0);
+    int         index = 0;
+    for (int i = 1; i < MAX_MODELS && sv.model_precache[i]; i++)
     {
-        if(name && ZA_STRCMP(sv.model_precache[i], name) == 0)
+        if (name && ZA_STRCMP(sv.model_precache[i], name) == 0)
         {
             index = i;
             break;
         }
     }
     glm::vec3 c{0.f};
-    if(index <= 0 || !sv.models[index] || !box3d::weaponMassCentre(sv.models[index], c))
+    if (index <= 0 || !sv.models[index] || !box3d::weaponMassCentre(sv.models[index], c))
     {
         c = glm::vec3{0.f};
     }
     geom::store(c, G_VECTOR(OFS_RETURN));
 }
 
-// Magnetic holsters (QC vr_magholster.qc; vr_magholster.cpp). float(entity player) magholsterpoll: what the player asked
-// since the last call, taken (1 the off hand's bind button at a holster, 2 the main hand's, 4 every bound weapon home at
-// once: vr_magholster_return; another player's as his client sent them: heldpose::magPoll, B3f). vector(entity player,
-// float slot) holsterpos: holster `slot`'s place (body::Holster, the holsterweapon<slot> fields' order) as the local
-// player's body has it, another player's as his client drew it (his move's holsters, carried with his entity since:
-// MP_PLAN.md B6b); '0 0 0': unknown (QC's own estimate then).
+// Magnetic holsters (QC vr_magholster.qc; vr_magholster.cpp). float(entity player) magholsterpoll: what the player
+// asked since the last call, taken (1 the off hand's bind button at a holster, 2 the main hand's, 4 every bound weapon
+// home at once: vr_magholster_return; another player's as his client sent them: heldpose::magPoll, B3f). vector(entity
+// player, float slot) holsterpos: holster `slot`'s place (body::Holster, the holsterweapon<slot> fields' order) as the
+// local player's body has it, another player's as his client drew it (his move's holsters, carried with his entity
+// since: MP_PLAN.md B6b); '0 0 0': unknown (QC's own estimate then).
 void PF_magholsterpoll()
 {
     G_FLOAT(OFS_RETURN) = static_cast<float>(heldpose::magPoll(G_EDICT(OFS_PARM0)));
@@ -1168,14 +1212,14 @@ void PF_magholsterpoll()
 
 void PF_holsterpos()
 {
-    edict_t* player = G_EDICT(OFS_PARM0);
-    const int slot = static_cast<int>(G_FLOAT(OFS_PARM1));
+    edict_t*  player = G_EDICT(OFS_PARM0);
+    const int slot   = static_cast<int>(G_FLOAT(OFS_PARM1));
     glm::vec3 out{0.f};
-    if(!heldpose::holsterPoint(player, slot, out)) // (every player's: B11c)
+    if (!heldpose::holsterPoint(player, slot, out)) // (every player's: B11c)
     {
         out = glm::vec3{0.f};
     }
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
         G_VECTOR(OFS_RETURN)[i] = out[i];
     }
@@ -1230,13 +1274,16 @@ void PF_crateput()
 // cratecrowbarput: lays `e` (a thrown weapon, its model set), that one of them, on it (crates::putCrowbar).
 void PF_cratecrowbar()
 {
-    const int i = static_cast<int>(G_FLOAT(OFS_PARM0));
-    G_FLOAT(OFS_RETURN) = static_cast<float>((crates::hasCrowbar(i) ? crates::TopCrowbar : 0) | (crates::hasFlareGun(i) ? crates::TopFlareGun : 0));
+    const int i         = static_cast<int>(G_FLOAT(OFS_PARM0));
+    G_FLOAT(OFS_RETURN) = static_cast<float>(
+        (crates::hasCrowbar(i) ? crates::TopCrowbar : 0) | (crates::hasFlareGun(i) ? crates::TopFlareGun : 0));
 }
 
 void PF_cratecrowbarput()
 {
-    const crates::TopItem what = G_FLOAT(OFS_PARM2) == static_cast<float>(crates::TopFlareGun) ? crates::TopFlareGun : crates::TopCrowbar;
+    const crates::TopItem what = G_FLOAT(OFS_PARM2) == static_cast<float>(crates::TopFlareGun)
+                                     ? crates::TopFlareGun
+                                     : crates::TopCrowbar;
     G_FLOAT(OFS_RETURN) = crates::putCrowbar(G_EDICT(OFS_PARM0), static_cast<int>(G_FLOAT(OFS_PARM1)), what) ? 1.f : 0.f;
 }
 
@@ -1246,30 +1293,33 @@ void PF_crateplace()
 }
 
 // entity sightblocked(vector start, vector end, entity ignore, entity ignore2): the solid prop that blocks sight
-// (.vr_blocksight: a crate, an explosive box; not one in a hand) between `start` and `end`, met by its shape as it lies;
-// world if none (crates::sightBlocked). QC's visible() (ai.qc): monsters don't see you behind one.
+// (.vr_blocksight: a crate, an explosive box; not one in a hand) between `start` and `end`, met by its shape as it
+// lies; world if none (crates::sightBlocked). QC's visible() (ai.qc): monsters don't see you behind one.
 void PF_sightblocked()
 {
-    const float* a = G_VECTOR(OFS_PARM0);
-    const float* b = G_VECTOR(OFS_PARM1);
-    const int ignoreA = qcvm->argc > 2 ? NUM_FOR_EDICT(G_EDICT(OFS_PARM2)) : 0;
-    const int ignoreB = qcvm->argc > 3 ? NUM_FOR_EDICT(G_EDICT(OFS_PARM3)) : 0;
-    const int num = crates::sightBlocked(geom::vec(a), geom::vec(b), ignoreA, ignoreB);
-    G_INT(OFS_RETURN) = EDICT_TO_PROG(EDICT_NUM(num));
+    const float* a       = G_VECTOR(OFS_PARM0);
+    const float* b       = G_VECTOR(OFS_PARM1);
+    const int    ignoreA = qcvm->argc > 2 ? NUM_FOR_EDICT(G_EDICT(OFS_PARM2)) : 0;
+    const int    ignoreB = qcvm->argc > 3 ? NUM_FOR_EDICT(G_EDICT(OFS_PARM3)) : 0;
+    const int    num     = crates::sightBlocked(geom::vec(a), geom::vec(b), ignoreA, ignoreB);
+    G_INT(OFS_RETURN)    = EDICT_TO_PROG(EDICT_NUM(num));
 }
 
 // unseenfar's sights: each player's fat PVS as SV_WriteEntitiesToClient sends by it (the gates' destinations round it
 // too), made at its first use in a server frame and kept for that frame's other calls (keyed by the server's time and
 // the eye: never stale). The server's frame: the main thread.
-extern "C" byte* SV_FatPVS(vec3_t org, qmodel_t* worldmodel); // (sv_main.c)
+extern "C" byte*    SV_FatPVS(vec3_t org, qmodel_t* worldmodel); // (sv_main.c)
 extern "C" qboolean SV_EdictInPVS(edict_t* test, byte* pvs);
-extern "C" void VR_PortalAddPVS(byte* pvs, const float org[3]); // (vr_portals.cpp)
+extern "C" void     VR_PortalAddPVS(byte* pvs, const float org[3]); // (vr_portals.cpp)
 struct UnseenScratch
 {
-    za::Vector<byte> pvs;     // player i's at [i * stride, (i + 1) * stride)
-    za::Vector<double> made;  // player i's: the server time it was made at
-    za::Vector<float> eyes;   // player i's: the eye it was made from (x y z)
-    auto members() { return mem::list(pvs, made, eyes); }
+    za::Vector<byte>   pvs;  // player i's at [i * stride, (i + 1) * stride)
+    za::Vector<double> made; // player i's: the server time it was made at
+    za::Vector<float>  eyes; // player i's: the eye it was made from (x y z)
+    auto               members()
+    {
+        return mem::list(pvs, made, eyes);
+    }
 };
 mem::Scratch<UnseenScratch> unseenScratch{"unseenfar"};
 
@@ -1277,15 +1327,15 @@ mem::Scratch<UnseenScratch> unseenScratch{"unseenfar"};
 // entity in too many leafs, or one sent past it, always is).
 [[nodiscard]] bool unseenInPvs(int i, const edict_t* e, const glm::vec3& eye)
 {
-    if(!e || e->free || e->num_leafs >= MAX_ENT_LEAFS || VR_SV_SendPastPVS(const_cast<edict_t*>(e)) || !sv.worldmodel)
+    if (!e || e->free || e->num_leafs >= MAX_ENT_LEAFS || VR_SV_SendPastPVS(const_cast<edict_t*>(e)) || !sv.worldmodel)
     {
         return true;
     }
-    const za::SizeT bytes = static_cast<za::SizeT>((sv.worldmodel->numleafs + 7) >> 3);
+    const za::SizeT bytes  = static_cast<za::SizeT>((sv.worldmodel->numleafs + 7) >> 3);
     const za::SizeT stride = (bytes + 63) & ~static_cast<za::SizeT>(63);
-    const za::SizeT n = static_cast<za::SizeT>(svs.maxclients);
-    UnseenScratch& s = unseenScratch;
-    if(s.made.size() != n || s.pvs.size() != n * stride)
+    const za::SizeT n      = static_cast<za::SizeT>(svs.maxclients);
+    UnseenScratch&  s      = unseenScratch;
+    if (s.made.size() != n || s.pvs.size() != n * stride)
     {
         s.pvs.clear();
         s.pvs.resize(n * stride, static_cast<byte>(0));
@@ -1294,19 +1344,19 @@ mem::Scratch<UnseenScratch> unseenScratch{"unseenfar"};
         s.eyes.clear();
         s.eyes.resize(n * 3, 0.f);
     }
-    byte* mine = s.pvs.data() + static_cast<za::SizeT>(i) * stride;
-    float* was = s.eyes.data() + static_cast<za::SizeT>(i) * 3;
-    if(s.made[static_cast<za::SizeT>(i)] != sv.qcvm.time || was[0] != eye.x || was[1] != eye.y || was[2] != eye.z)
+    byte*  mine = s.pvs.data() + static_cast<za::SizeT>(i) * stride;
+    float* was  = s.eyes.data() + static_cast<za::SizeT>(i) * 3;
+    if (s.made[static_cast<za::SizeT>(i)] != sv.qcvm.time || was[0] != eye.x || was[1] != eye.y || was[2] != eye.z)
     {
-        vec3_t org = {eye.x, eye.y, eye.z};
+        vec3_t      org = {eye.x, eye.y, eye.z};
         const byte* fat = SV_FatPVS(org, sv.worldmodel);
         memcpy(mine, fat, bytes);
         memset(mine + bytes, 0, stride - bytes);
         VR_PortalAddPVS(mine, org);
         s.made[static_cast<za::SizeT>(i)] = sv.qcvm.time;
-        was[0] = eye.x;
-        was[1] = eye.y;
-        was[2] = eye.z;
+        was[0]                            = eye.x;
+        was[1]                            = eye.y;
+        was[2]                            = eye.z;
     }
     return SV_EdictInPVS(const_cast<edict_t*>(e), mine);
 }
@@ -1319,28 +1369,28 @@ mem::Scratch<UnseenScratch> unseenScratch{"unseenfar"};
 // packs' placing.
 void PF_unseenfar()
 {
-    const edict_t* e = G_EDICT(OFS_PARM0);
-    const float near = G_FLOAT(OFS_PARM1);
-    const edict_t* e2 = qcvm->argc > 2 ? G_EDICT(OFS_PARM2) : nullptr;
-    if(e2 == qcvm->edicts)
+    const edict_t* e    = G_EDICT(OFS_PARM0);
+    const float    near = G_FLOAT(OFS_PARM1);
+    const edict_t* e2   = qcvm->argc > 2 ? G_EDICT(OFS_PARM2) : nullptr;
+    if (e2 == qcvm->edicts)
     {
         e2 = nullptr;
     }
-    const float cone = glm::radians(za::clamp(vr_agrunt_pose_lod_cone.value, 0.f, 180.f));
-    const glm::vec3 mid = geom::vec(e->v.origin) + (geom::vec(e->v.mins) + geom::vec(e->v.maxs)) * 0.5f;
-    const float round = glm::length(geom::vec(e->v.maxs) - geom::vec(e->v.mins)) * 0.5f;
-    G_FLOAT(OFS_RETURN) = 1.f;
-    for(int i = 0; i < svs.maxclients; i++)
+    const float     cone  = glm::radians(za::clamp(vr_agrunt_pose_lod_cone.value, 0.f, 180.f));
+    const glm::vec3 mid   = geom::vec(e->v.origin) + (geom::vec(e->v.mins) + geom::vec(e->v.maxs)) * 0.5f;
+    const float     round = glm::length(geom::vec(e->v.maxs) - geom::vec(e->v.mins)) * 0.5f;
+    G_FLOAT(OFS_RETURN)   = 1.f;
+    for (int i = 0; i < svs.maxclients; i++)
     {
         const client_t& c = svs.clients[i];
-        if(!c.active || !c.edict)
+        if (!c.active || !c.edict)
         {
             continue;
         }
-        const edict_t* p = c.edict;
-        const glm::vec3 to = mid - (geom::vec(p->v.origin) + geom::vec(p->v.view_ofs));
-        const float dist = glm::length(to);
-        if(dist <= near + round)
+        const edict_t*  p    = c.edict;
+        const glm::vec3 to   = mid - (geom::vec(p->v.origin) + geom::vec(p->v.view_ofs));
+        const float     dist = glm::length(to);
+        if (dist <= near + round)
         {
             G_FLOAT(OFS_RETURN) = 0.f;
             return;
@@ -1349,10 +1399,10 @@ void PF_unseenfar()
         vec3_t look = {p->v.v_angle[0], p->v.v_angle[1], p->v.v_angle[2]};
         AngleVectors(look, f, r, u);
         const float off = acosf(za::clamp(glm::dot(to / dist, geom::vec(f)), -1.f, 1.f));
-        if(off - za::atan2(round, dist) <= cone)
+        if (off - za::atan2(round, dist) <= cone)
         {
             const glm::vec3 eye = geom::vec(p->v.origin) + geom::vec(p->v.view_ofs);
-            if(unseenInPvs(i, e, eye) || (e2 && unseenInPvs(i, e2, eye)))
+            if (unseenInPvs(i, e, eye) || (e2 && unseenInPvs(i, e2, eye)))
             {
                 G_FLOAT(OFS_RETURN) = 0.f;
                 return;
@@ -1362,58 +1412,57 @@ void PF_unseenfar()
 }
 
 // vector turnrpy(vector d, vector c, vector s): QC VR_AGP_TurnDir's turn (roll about x, pitch about y, yaw about z: the
-// armed humanoids' chest turn), c and s the three angles' cosines and sines. Each step one float operation in QC's order
-// (no fused multiply-adds: -ffp-contract=off), so the result is QC's to the bit.
+// armed humanoids' chest turn), c and s the three angles' cosines and sines. Each step one float operation in QC's
+// order (no fused multiply-adds: -ffp-contract=off), so the result is QC's to the bit.
 void PF_turnrpy()
 {
-    const float* d = G_VECTOR(OFS_PARM0);
-    const float* c = G_VECTOR(OFS_PARM1);
-    const float* s = G_VECTOR(OFS_PARM2);
-    float a = d[1] * c[0];
-    float b = d[2] * s[0];
-    const float y1 = a - b;
-    a = d[1] * s[0];
-    b = d[2] * c[0];
-    const float z1 = a + b;
-    a = d[0] * c[1];
-    b = z1 * s[1];
-    const float x2 = a + b;
-    a = -d[0];
-    a = a * s[1];
-    b = z1 * c[1];
-    const float z2 = a + b;
-    a = x2 * c[2];
-    b = y1 * s[2];
-    const float x3 = a - b;
-    a = x2 * s[2];
-    b = y1 * c[2];
-    const float y3 = a + b;
-    float* out = G_VECTOR(OFS_RETURN);
-    out[0] = x3;
-    out[1] = y3;
-    out[2] = z2;
+    const float* d  = G_VECTOR(OFS_PARM0);
+    const float* c  = G_VECTOR(OFS_PARM1);
+    const float* s  = G_VECTOR(OFS_PARM2);
+    float        a  = d[1] * c[0];
+    float        b  = d[2] * s[0];
+    const float  y1 = a - b;
+    a               = d[1] * s[0];
+    b               = d[2] * c[0];
+    const float z1  = a + b;
+    a               = d[0] * c[1];
+    b               = z1 * s[1];
+    const float x2  = a + b;
+    a               = -d[0];
+    a               = a * s[1];
+    b               = z1 * c[1];
+    const float z2  = a + b;
+    a               = x2 * c[2];
+    b               = y1 * s[2];
+    const float x3  = a - b;
+    a               = x2 * s[2];
+    b               = y1 * c[2];
+    const float y3  = a + b;
+    float*      out = G_VECTOR(OFS_RETURN);
+    out[0]          = x3;
+    out[1]          = y3;
+    out[2]          = z2;
 }
 
 // float heldshape(entity prop, vector start, vector end): where the line from `start` to `end` first meets the shape of
-// `prop` held in a hand (its held body, as the hand holds it), as a fraction of it; 1 if it doesn't or `prop` isn't held
-// (box3d::heldRay). A crate held up stops monsters' shots (weapons.qc VR_Crate_ShieldShot).
+// `prop` held in a hand (its held body, as the hand holds it), as a fraction of it; 1 if it doesn't or `prop` isn't
+// held (box3d::heldRay). A crate held up stops monsters' shots (weapons.qc VR_Crate_ShieldShot).
 void PF_heldshape()
 {
-    const float* a = G_VECTOR(OFS_PARM1);
-    const float* b = G_VECTOR(OFS_PARM2);
-    G_FLOAT(OFS_RETURN) = box3d::heldRay(NUM_FOR_EDICT(G_EDICT(OFS_PARM0)), geom::vec(a),
-        geom::vec(b));
+    const float* a      = G_VECTOR(OFS_PARM1);
+    const float* b      = G_VECTOR(OFS_PARM2);
+    G_FLOAT(OFS_RETURN) = box3d::heldRay(NUM_FOR_EDICT(G_EDICT(OFS_PARM0)), geom::vec(a), geom::vec(b));
 }
 
-// float heldbox(entity prop, vector mins, vector maxs, float reach): whether the shape of `prop` held in a hand meets the
-// box mins..maxs (world) grown by `reach` units: 1 yes, 0 no, -1 `prop` has no held body (box3d::heldBox). A held prop
-// presses a wall button it touches (buttons.qc VR_Buttons_PropFrame).
+// float heldbox(entity prop, vector mins, vector maxs, float reach): whether the shape of `prop` held in a hand meets
+// the box mins..maxs (world) grown by `reach` units: 1 yes, 0 no, -1 `prop` has no held body (box3d::heldBox). A held
+// prop presses a wall button it touches (buttons.qc VR_Buttons_PropFrame).
 void PF_heldbox()
 {
-    const float* lo = G_VECTOR(OFS_PARM1);
-    const float* hi = G_VECTOR(OFS_PARM2);
-    G_FLOAT(OFS_RETURN) = static_cast<float>(box3d::heldBox(NUM_FOR_EDICT(G_EDICT(OFS_PARM0)), geom::vec(lo),
-        geom::vec(hi), G_FLOAT(OFS_PARM3)));
+    const float* lo     = G_VECTOR(OFS_PARM1);
+    const float* hi     = G_VECTOR(OFS_PARM2);
+    G_FLOAT(OFS_RETURN) = static_cast<float>(
+        box3d::heldBox(NUM_FOR_EDICT(G_EDICT(OFS_PARM0)), geom::vec(lo), geom::vec(hi), G_FLOAT(OFS_PARM3)));
 }
 
 // entity findradiusmoving(vector org, float rad, float minspeed): findradius's chain, only what moves at `minspeed` or
@@ -1437,9 +1486,9 @@ void PF_movernear()
 // (Named in 9 letters as thinkcost was: the built progs' string area keeps its layout.)
 void PF_thinkruns()
 {
-    edict_t* e = G_EDICT(OFS_PARM0);
+    edict_t* e          = G_EDICT(OFS_PARM0);
     G_FLOAT(OFS_RETURN) = static_cast<float>(e->thinkcount);
-    if(G_FLOAT(OFS_PARM1) != 0.f)
+    if (G_FLOAT(OFS_PARM1) != 0.f)
     {
         e->thinkcount = 0;
     }

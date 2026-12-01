@@ -1,18 +1,18 @@
 // vr_avatar_pitch.cpp -- the body's pitch (vr_avatar_internal.hpp, BodyPitch): one pose state that turns the trunk
 // forward about the top of the neck, eased both ways; solveTorso (vr_avatar.cpp) applies it, the swimming legs
 // (vr_avatar_legs.cpp, swimFoot) trail along it. Its first source is swimming: fully under water (Quake's
-// waterlevel 3) and not standing on the bottom, the trunk tips forward vr_body_swim_tilt_angle degrees, the legs trailing
-// behind and up (archive/ROUND24.md, "Swimming tilt"). Close to a ledge you can climb out of the water at (the ledge map,
-// vr_ledges.hpp: a lip with water in the drop below it and its top above the water), it straightens again, so that the
-// legs are already under the body when the hands take the ledge (the climbing feet, vr_avatar_climb.cpp, step onto the
-// wall from there). VR and flat-screen play pose the body through the same avatar::pose, so both tilt.
+// waterlevel 3) and not standing on the bottom, the trunk tips forward vr_body_swim_tilt_angle degrees, the legs
+// trailing behind and up (archive/ROUND24.md, "Swimming tilt"). Close to a ledge you can climb out of the water at (the
+// ledge map, vr_ledges.hpp: a lip with water in the drop below it and its top above the water), it straightens again,
+// so that the legs are already under the body when the hands take the ledge (the climbing feet, vr_avatar_climb.cpp,
+// step onto the wall from there). VR and flat-screen play pose the body through the same avatar::pose, so both tilt.
 //
-// Lying down (vr_prone; archive/ROUND24.md, "Lying down and crawling") is the second source: while the server has the local
-// player lying down (vr_hull.cpp: his eyes under vr_prone_eye, his box low) the target turns the trunk until the hips
-// rest vr_prone_hip_floor over the floor (pronePitchTarget; at most vr_prone_body_angle), eased over vr_prone_body_time;
-// the same pivot (the head stays where the headset or the flat-screen eye is). BodyPitch::lying, its share, straightens
-// the crouched trunk (solveTorso) and lays the legs on the floor behind (solveLeg); the arms follow the controllers from
-// wherever the turned chest puts the shoulders.
+// Lying down (vr_prone; archive/ROUND24.md, "Lying down and crawling") is the second source: while the server has the
+// local player lying down (vr_hull.cpp: his eyes under vr_prone_eye, his box low) the target turns the trunk until the
+// hips rest vr_prone_hip_floor over the floor (pronePitchTarget; at most vr_prone_body_angle), eased over
+// vr_prone_body_time; the same pivot (the head stays where the headset or the flat-screen eye is). BodyPitch::lying,
+// its share, straightens the crouched trunk (solveTorso) and lays the legs on the floor behind (solveLeg); the arms
+// follow the controllers from wherever the turned chest puts the shoulders.
 
 #include "q_types.h"
 #include "vr_avatar.hpp"
@@ -74,12 +74,12 @@ void easePitch(float& angle, float& rate, float target, float easeTime, float dt
 
 float swimPitchTarget(const SwimPitchIn& in)
 {
-    if(!in.on || in.waterlevel < 3 || in.onGround)
+    if (!in.on || in.waterlevel < 3 || in.onGround)
     {
         return 0.f;
     }
     float share = 1.f;
-    if(in.ledgeRange > 0.f && in.ledgeDist >= 0.f)
+    if (in.ledgeRange > 0.f && in.ledgeDist >= 0.f)
     {
         // Upright within a third of the range, all of the tilt from its end.
         share = geom::smoothstep(in.ledgeRange * 0.35f, in.ledgeRange, in.ledgeDist);
@@ -90,34 +90,34 @@ float swimPitchTarget(const SwimPitchIn& in)
 float pronePitchTarget(float most, float drop, float torso, float torsoBack)
 {
     const float cap = CLAMP(0.f, most, 100.f);
-    if(torso <= 1.f || cap <= 0.f)
+    if (torso <= 1.f || cap <= 0.f)
     {
         return cap;
     }
-    // The straight trunk hangs from the neck's top: the pelvis `torso` under it and `torsoBack` behind. Turned forward by
-    // a about the body's left, the pelvis comes torsoBack sin a - torso cos a above the neck (Ry: z' = -x sin a + z cos a);
-    // that is -drop at a = phi + asin(-drop / r), phi = atan2(torso, torsoBack). (Until 2026-11-08 the target went past
-    // 90 as the eyes stood higher, which lifted the hips off the floor: the body floated, his note.)
-    const float r = za::sqrt(torso * torso + torsoBack * torsoBack);
+    // The straight trunk hangs from the neck's top: the pelvis `torso` under it and `torsoBack` behind. Turned forward
+    // by a about the body's left, the pelvis comes torsoBack sin a - torso cos a above the neck (Ry: z' = -x sin a + z
+    // cos a); that is -drop at a = phi + asin(-drop / r), phi = atan2(torso, torsoBack). (Until 2026-11-08 the target
+    // went past 90 as the eyes stood higher, which lifted the hips off the floor: the body floated, his note.)
+    const float r   = za::sqrt(torso * torso + torsoBack * torsoBack);
     const float phi = glm::atan(torso, torsoBack);
-    const float a = glm::degrees(phi + za::asin(CLAMP(-1.f, -drop / r, 1.f)));
+    const float a   = glm::degrees(phi + za::asin(CLAMP(-1.f, -drop / r, 1.f)));
     return CLAMP(0.f, a, cap);
 }
 
 float slidePitchTarget(float most, float drop, float torso, float torsoBack)
 {
     const float cap = CLAMP(0.f, most, 80.f);
-    if(torso <= 1.f || cap <= 0.f)
+    if (torso <= 1.f || cap <= 0.f)
     {
         return cap;
     }
-    // Leant back by b (the pitch -b), the pelvis comes -(torsoBack sin b + torso cos b) = -r cos(b - psi) under the neck,
-    // psi = atan2(torsoBack, torso): lowest at b = psi, rising past it; -drop at b = psi + acos(drop / r). (Until
+    // Leant back by b (the pitch -b), the pelvis comes -(torsoBack sin b + torso cos b) = -r cos(b - psi) under the
+    // neck, psi = atan2(torsoBack, torso): lowest at b = psi, rising past it; -drop at b = psi + acos(drop / r). (Until
     // 2026-11-08 the lean was vr_flat_slide_body_angle itself: at his 80 the hips rose to the neck's height, the legs
     // reaching down to the floor, the whole body floating: his note.)
-    const float r = za::sqrt(torso * torso + torsoBack * torsoBack);
+    const float r   = za::sqrt(torso * torso + torsoBack * torsoBack);
     const float psi = glm::atan(torsoBack, torso);
-    const float b = glm::degrees(psi + glm::acos(CLAMP(-1.f, drop / r, 1.f)));
+    const float b   = glm::degrees(psi + glm::acos(CLAMP(-1.f, drop / r, 1.f)));
     return CLAMP(0.f, b, cap);
 }
 
@@ -132,7 +132,7 @@ constexpr float LEDGE_WATER_BELOW = 40.f; // units under the lip the water may s
 
 [[nodiscard]] bool liquidAt(const glm::vec3& p)
 {
-    if(!cl.worldmodel)
+    if (!cl.worldmodel)
     {
         return false;
     }
@@ -144,46 +144,46 @@ constexpr float LEDGE_WATER_BELOW = 40.f; // units under the lip the water may s
 // top out of the water, water in the drop in front of it no more than LEDGE_WATER_BELOW under the lip. -1: none.
 [[nodiscard]] float nearestExitLedge(const glm::vec3& head, float range, glm::vec3* at = nullptr, glm::vec3* out = nullptr)
 {
-    if(range <= 0.f || !progs::localPlayer() || !sv.worldmodel)
+    if (range <= 0.f || !progs::localPlayer() || !sv.worldmodel)
     {
         return -1.f;
     }
     const ledges::Map* m = ledges::of(sv.worldmodel);
-    if(!m)
+    if (!m)
     {
         return -1.f;
     }
     za::Vector<int> near;
     m->nearby(head - glm::vec3{range}, head + glm::vec3{range}, near);
     float best = -1.f;
-    for(const int i : near)
+    for (const int i : near)
     {
-        const ledges::Edge& e = m->edges[static_cast<za::SizeT>(i)];
-        const float t = CLAMP(0.f, glm::dot(head - e.a, e.dir), e.len);
-        const glm::vec3 lip = e.point(t);
-        const float d = glm::distance(head, lip);
-        if(d > range || (best >= 0.f && d >= best))
+        const ledges::Edge& e   = m->edges[static_cast<za::SizeT>(i)];
+        const float         t   = CLAMP(0.f, glm::dot(head - e.a, e.dir), e.len);
+        const glm::vec3     lip = e.point(t);
+        const float         d   = glm::distance(head, lip);
+        if (d > range || (best >= 0.f && d >= best))
         {
             continue;
         }
         const ledges::Sample& sm = m->sampleAt(e, t);
-        if(liquidAt(lip + UP * 2.f - e.out * 2.f))
+        if (liquidAt(lip + UP * 2.f - e.out * 2.f))
         {
             continue; // the top is under water: no way out there
         }
-        const glm::vec3 drop = lip + e.out * (sm.dropOut + 4.f);
-        bool water = false;
-        for(float below = 8.f; below <= LEDGE_WATER_BELOW && !water; below += 16.f)
+        const glm::vec3 drop  = lip + e.out * (sm.dropOut + 4.f);
+        bool            water = false;
+        for (float below = 8.f; below <= LEDGE_WATER_BELOW && !water; below += 16.f)
         {
             water = liquidAt(drop - UP * below);
         }
-        if(water)
+        if (water)
         {
             best = d;
-            if(at)
+            if (at)
             {
                 *at = lip;
-                if(out)
+                if (out)
                 {
                     *out = e.out;
                 }
@@ -196,20 +196,39 @@ constexpr float LEDGE_WATER_BELOW = 40.f; // units under the lip the water may s
 void bodyPitch_f()
 {
     const BodyPitch& p = bodyPitch;
-    Con_Printf("body_pitch: angle %.2f target %.2f rate %.2f source %s waterlevel %d ground %d ledge %.1f frames %u "
-               "lying %.2f\n",
-        p.angle, p.target, p.rate, p.source == PitchSource::Swim ? "swim" : p.source == PitchSource::Prone ? "prone" : p.source == PitchSource::Slide ? "slide" : p.source == PitchSource::Mantle ? "mantle" : "none",
-        p.waterlevel, p.onGround ? 1 : 0, p.ledgeDist, p.updates, p.lying);
+    Con_Printf(
+        "body_pitch: angle %.2f target %.2f rate %.2f source %s waterlevel %d ground %d ledge %.1f frames %u "
+        "lying %.2f\n",
+        p.angle,
+        p.target,
+        p.rate,
+        p.source == PitchSource::Swim     ? "swim"
+        : p.source == PitchSource::Prone  ? "prone"
+        : p.source == PitchSource::Slide  ? "slide"
+        : p.source == PitchSource::Mantle ? "mantle"
+                                          : "none",
+        p.waterlevel,
+        p.onGround ? 1 : 0,
+        p.ledgeDist,
+        p.updates,
+        p.lying);
     // vr_body_pitch <range>: also the nearest ledge out of the water within that many units of the eyes (finding one).
-    if(Cmd_Argc() >= 2)
+    if (Cmd_Argc() >= 2)
     {
-        const float range = CLAMP(0.f, static_cast<float>(Q_atof(Cmd_Argv(1))), 4096.f);
+        const float     range = CLAMP(0.f, static_cast<float>(Q_atof(Cmd_Argv(1))), 4096.f);
         const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
-        glm::vec3 at{0.f};
-        glm::vec3 out{0.f};
-        const float d = nearestExitLedge(eye, range, &at, &out);
-        Con_Printf("body_pitch: exit ledge within %.0f: %s %.0f %.0f %.0f (%.0f units), towards the water %.2f %.2f\n", range,
-            d >= 0.f ? "at" : "none", at.x, at.y, at.z, d, out.x, out.y);
+        glm::vec3       at{0.f};
+        glm::vec3       out{0.f};
+        const float     d = nearestExitLedge(eye, range, &at, &out);
+        Con_Printf("body_pitch: exit ledge within %.0f: %s %.0f %.0f %.0f (%.0f units), towards the water %.2f %.2f\n",
+                   range,
+                   d >= 0.f ? "at" : "none",
+                   at.x,
+                   at.y,
+                   at.z,
+                   d,
+                   out.x,
+                   out.y);
     }
 }
 
@@ -219,32 +238,34 @@ void bodyPitch_f()
 // after a change hardly moving). Prints "body_pitch_test: N passed, M failed".
 void bodyPitchTest_f()
 {
-    constexpr const char* NAME = "body_pitch_test";
-    constexpr float DT = 1.f / 72.f;
-    constexpr float ANGLE = 45.f, EASE = 0.8f, RANGE = 64.f;
-    testkit::Tally t;
-    char what[256];
-    float angle = 0.f, rate = 0.f, maxStep = 0.f, firstStep = 0.f, lowest = 0.f;
-    const auto run = [&](const SwimPitchIn& in, float seconds) {
-        maxStep = 0.f;
-        lowest = angle;
+    constexpr const char* NAME  = "body_pitch_test";
+    constexpr float       DT    = 1.f / 72.f;
+    constexpr float       ANGLE = 45.f, EASE = 0.8f, RANGE = 64.f;
+    testkit::Tally        t;
+    char                  what[256];
+    float                 angle = 0.f, rate = 0.f, maxStep = 0.f, firstStep = 0.f, lowest = 0.f;
+    const auto            run = [&](const SwimPitchIn& in, float seconds)
+    {
+        maxStep          = 0.f;
+        lowest           = angle;
         const int frames = static_cast<int>(seconds * 72.f + 0.5f);
-        for(int f = 0; f < frames; f++)
+        for (int f = 0; f < frames; f++)
         {
             const float before = angle;
             easePitch(angle, rate, swimPitchTarget(in), EASE, DT);
             const float step = za::abs(angle - before);
-            maxStep = za::max(maxStep, step);
-            lowest = za::min(lowest, angle);
-            if(f == 0)
+            maxStep          = za::max(maxStep, step);
+            lowest           = za::min(lowest, angle);
+            if (f == 0)
             {
                 firstStep = step;
             }
         }
     };
-    const auto check = [&](bool ok, const char* fmt, auto... args) {
+    const auto check = [&](bool ok, const char* fmt, auto... args)
+    {
         snprintf(what, sizeof(what), fmt, args...);
-        if(t.check(ok, NAME, what))
+        if (t.check(ok, NAME, what))
         {
             Con_Printf("%s: PASS %s\n", NAME, what);
         }
@@ -252,8 +273,8 @@ void bodyPitchTest_f()
     // The fastest a 45-degree step turns at 72 Hz: its peak rate is 45 omega / e (omega 4.74 / EASE), a frame of it.
     const float fastest = ANGLE * (4.74f / EASE) / 2.71828f * DT * 1.05f;
     SwimPitchIn in;
-    in.on = true;
-    in.angle = ANGLE;
+    in.on         = true;
+    in.angle      = ANGLE;
     in.ledgeRange = RANGE;
 
     in.waterlevel = 0;
@@ -273,12 +294,18 @@ void bodyPitchTest_f()
 
     in.ledgeDist = 0.2f * RANGE;
     run(in, 2.f * EASE);
-    check(angle < 0.5f && lowest > -0.5f, "by a ledge (%.0f units): angle %.3f, lowest %.3f (upright, no overshoot)", in.ledgeDist,
-        angle, lowest);
+    check(angle < 0.5f && lowest > -0.5f,
+          "by a ledge (%.0f units): angle %.3f, lowest %.3f (upright, no overshoot)",
+          in.ledgeDist,
+          angle,
+          lowest);
     in.ledgeDist = 0.675f * RANGE;
     run(in, 3.f * EASE);
-    check(za::abs(angle - 0.5f * ANGLE) < 1.f, "half the ledge range (%.0f units): angle %.3f (about %.1f)", in.ledgeDist, angle,
-        0.5f * ANGLE);
+    check(za::abs(angle - 0.5f * ANGLE) < 1.f,
+          "half the ledge range (%.0f units): angle %.3f (about %.1f)",
+          in.ledgeDist,
+          angle,
+          0.5f * ANGLE);
     in.ledgeDist = 2.f * RANGE;
     run(in, 3.f * EASE);
     check(za::abs(angle - ANGLE) < 0.1f, "past the ledge range: angle %.3f (%.0f)", angle, ANGLE);
@@ -307,7 +334,7 @@ void bodyPitchTest_f()
     check(maxStep <= fastest, "out: largest frame step %.3f (<= %.3f)", maxStep, fastest);
     // In and out every half second (bobbing at the surface): never past the angle, never below upright.
     float highest = angle;
-    for(int i = 0; i < 6; i++)
+    for (int i = 0; i < 6; i++)
     {
         in.waterlevel = i % 2 == 0 ? 3 : 2;
         run(in, 0.5f);
@@ -317,29 +344,33 @@ void bodyPitchTest_f()
     check(highest <= ANGLE + 0.01f, "bobbing: highest %.3f (<= %.0f)", highest, ANGLE);
 
     // Lying down (vr_prone): the neck's top as high as the hips should rest, flat 90; higher, propped up (the trunk
-    // slopes down to the hips on the floor: less than 90); never past the most; off at 0; and the ease down to it and back
-    // up as smooth as the swimming one's.
-    const float flatT = pronePitchTarget(90.f, 0.f, 20.f, 0.f);
+    // slopes down to the hips on the floor: less than 90); never past the most; off at 0; and the ease down to it and
+    // back up as smooth as the swimming one's.
+    const float flatT    = pronePitchTarget(90.f, 0.f, 20.f, 0.f);
     const float proppedT = pronePitchTarget(90.f, 10.f, 20.f, 0.f);
-    const float backT = pronePitchTarget(100.f, 0.f, 20.f, 2.f);
+    const float backT    = pronePitchTarget(100.f, 0.f, 20.f, 2.f);
     check(za::abs(flatT - 90.f) < 0.01f, "lying flat: target %.2f (90)", flatT);
-    check(za::abs(proppedT - 60.f) < 0.01f, "propped up (the neck 10 over the hips' place, a 20 trunk): target %.2f (60)", proppedT);
+    check(za::abs(proppedT - 60.f) < 0.01f,
+          "propped up (the neck 10 over the hips' place, a 20 trunk): target %.2f (60)",
+          proppedT);
     check(za::abs(backT - (90.f - glm::degrees(za::asin(2.f / za::sqrt(404.f))))) < 0.01f,
-        "the pelvis behind the neck: target %.2f (a little short of 90, level)", backT);
+          "the pelvis behind the neck: target %.2f (a little short of 90, level)",
+          backT);
     const float cappedT = pronePitchTarget(45.f, 0.f, 20.f, 0.f);
     check(za::abs(cappedT - 45.f) < 0.01f, "capped by vr_prone_body_angle: target %.2f (45)", cappedT);
     const float offT = pronePitchTarget(0.f, 10.f, 20.f, 0.f);
     check(offT == 0.f, "lying down's angle 0: target %.2f (0)", offT);
-    angle = rate = 0.f;
-    const auto runTo = [&](float target, float seconds) {
-        maxStep = 0.f;
+    angle = rate     = 0.f;
+    const auto runTo = [&](float target, float seconds)
+    {
+        maxStep          = 0.f;
         const int frames = static_cast<int>(seconds * 72.f + 0.5f);
-        for(int f = 0; f < frames; f++)
+        for (int f = 0; f < frames; f++)
         {
             const float before = angle;
             easePitch(angle, rate, target, 0.6f, DT);
             maxStep = za::max(maxStep, za::abs(angle - before));
-            if(f == 0)
+            if (f == 0)
             {
                 firstStep = za::abs(angle - before);
             }
@@ -351,8 +382,11 @@ void bodyPitchTest_f()
     // (The first frame's turn from rest: about the target times (omega dt)^2 / 2, 0.64 here; a smooth start is under a
     // quarter of the fastest frame's.)
     check(firstStep < 0.25f * fastestProne && maxStep <= fastestProne,
-        "lying down: first step %.3f (< %.3f, a smooth start), largest %.3f (<= %.3f)", firstStep, 0.25f * fastestProne,
-        maxStep, fastestProne);
+          "lying down: first step %.3f (< %.3f, a smooth start), largest %.3f (<= %.3f)",
+          firstStep,
+          0.25f * fastestProne,
+          maxStep,
+          fastestProne);
     runTo(0.f, 0.6f);
     check(angle <= 0.06f * proppedT && maxStep <= fastestProne, "getting up: after 0.6 s %.2f, largest step %.3f", angle, maxStep);
     t.verdict(NAME);
@@ -376,7 +410,7 @@ namespace detail
 glm::mat3 bodyPitchTurn(const Body& b, float share)
 {
     const float angle = bodyPitch.angle * share;
-    if(angle == 0.f)
+    if (angle == 0.f)
     {
         return glm::mat3{1.f};
     }
@@ -387,7 +421,7 @@ glm::mat3 bodyLeanRollTurn(const Body& b)
 {
     // (+ right: about the forward, a positive turn takes the left side up and the right side down.)
     const float roll = flatmove::proneLeanRoll() * bodyPitch.lying;
-    if(roll == 0.f)
+    if (roll == 0.f)
     {
         return glm::mat3{1.f};
     }
@@ -399,128 +433,131 @@ void updateBodyPitch(const hands::State& s, float dt)
     BodyPitch& p = bodyPitch;
     p.updates++;
     // Fully under water: Quake's own waterlevel (the eyes under) and ground, from the server's player; a client of
-    // another server: the eyes in a liquid, off the ground as the client knows it. Another player's: as his server has him
-    // (avatar::Subject, from his avatar: MP_PLAN.md, B5b).
+    // another server: the eyes in a liquid, off the ground as the client knows it. Another player's: as his server has
+    // him (avatar::Subject, from his avatar: MP_PLAN.md, B5b).
     const edict_t* pl = posingOther() ? nullptr : progs::localPlayer();
-    if(posingOther())
+    if (posingOther())
     {
         p.waterlevel = subject->waterlevel;
-        p.onGround = subject->onGround;
+        p.onGround   = subject->onGround;
     }
-    else if(pl)
+    else if (pl)
     {
         p.waterlevel = static_cast<int>(pl->v.waterlevel);
-        p.onGround = (static_cast<int>(pl->v.flags) & FL_ONGROUND) != 0;
+        p.onGround   = (static_cast<int>(pl->v.flags) & FL_ONGROUND) != 0;
     }
     else
     {
         p.waterlevel = liquidAt(s.head) ? 3 : 0;
-        p.onGround = cl.onground;
+        p.onGround   = cl.onground;
     }
 
     SwimPitchIn in;
-    in.on = vr_body_swim_tilt.value != 0.f;
-    in.waterlevel = p.waterlevel;
-    in.onGround = p.onGround;
-    in.angle = vr_body_swim_tilt_angle.value;
-    in.ledgeRange = za::max(0.f, vr_body_swim_tilt_ledge.value);
-    in.climb = climbing.weight;
+    in.on               = vr_body_swim_tilt.value != 0.f;
+    in.waterlevel       = p.waterlevel;
+    in.onGround         = p.onGround;
+    in.angle            = vr_body_swim_tilt_angle.value;
+    in.ledgeRange       = za::max(0.f, vr_body_swim_tilt_ledge.value);
+    in.climb            = climbing.weight;
     const bool swimming = in.on && in.waterlevel >= 3 && !in.onGround;
-    p.ledgeDist = swimming ? nearestExitLedge(s.head, in.ledgeRange) : -1.f;
-    in.ledgeDist = p.ledgeDist;
+    p.ledgeDist         = swimming ? nearestExitLedge(s.head, in.ledgeRange) : -1.f;
+    in.ledgeDist        = p.ledgeDist;
 
-    p.target = swimPitchTarget(in);
-    p.source = swimming ? PitchSource::Swim : PitchSource::None;
+    p.target   = swimPitchTarget(in);
+    p.source   = swimming ? PitchSource::Swim : PitchSource::None;
     p.easeTime = CLAMP(0.1f, vr_body_swim_tilt_time.value, 3.f);
-    p.legs = 1.f;
+    p.legs     = 1.f;
     // Lying down (vr_prone): the server's word for the local player (vr_hull.cpp: his eyes under vr_prone_eye, his box
     // low); a client of another server: his eyes that low over the floor. Swimming wins (lying down needs a floor).
     // Another player's: the server's word (his lying box), his eyes over his box's feet (his entity's origin, 24 over them).
     const int served = posingOther() ? (subject->lying ? 1 : 0) : hull::localProne();
-    // (Flat-screen: the eyes over the box's feet -- his standing eyes are Quake's 46 there, not the calibrated height his
-    // head's headHeight is measured from.)
+    // (Flat-screen: the eyes over the box's feet -- his standing eyes are Quake's 46 there, not the calibrated height
+    // his head's headHeight is measured from.)
     const float eyeOverFloor = localFlat() || posingOther() ? s.head.z - (s.playerOrigin.z - 24.f)
-                                                           : s.headHeight * units::metresToUnits();
-    const bool inWater = p.waterlevel >= 2;
-    const bool lying = !inWater && (posingOther() || vr_prone.value != 0.f) &&
-                       (served >= 0 ? served == 1 : eyeOverFloor < vr_prone_eye.value);
-    // The drawn trunk's own lengths (solveTorso: the pelvis to the head's bind, vr_body_torso_back behind the neck's top,
-    // that vr_body_eye_up under the eye) and the neck's top over the floor: lying down and sliding turn the trunk about it
-    // until the hips are where they rest.
-    const float m2w = detail::metresToUnits() * detail::bodyScale();
+                                                            : s.headHeight * units::metresToUnits();
+    const bool  inWater      = p.waterlevel >= 2;
+    const bool  lying        = !inWater && (posingOther() || vr_prone.value != 0.f) &&
+                               (served >= 0 ? served == 1 : eyeOverFloor < vr_prone_eye.value);
+    // The drawn trunk's own lengths (solveTorso: the pelvis to the head's bind, vr_body_torso_back behind the neck's
+    // top, that vr_body_eye_up under the eye) and the neck's top over the floor: lying down and sliding turn the trunk
+    // about it until the hips are where they rest.
+    const float m2w   = detail::metresToUnits() * detail::bodyScale();
     const float torso = glm::distance(bind().pos[Pelvis], bind().pos[Head]) * m2w;
     // (Over the box's own floor where the server has him: the headset's calibrated height put the hips 2 units up.)
     float eyeOverBox = eyeOverFloor;
-    if(pl)
+    if (pl)
     {
         eyeOverBox = s.head.z - (pl->v.origin[2] + pl->v.mins[2]);
     }
     const float neckOverFloor = eyeOverBox - vr_body_eye_up.value * m2w;
-    if(lying && !swimming)
+    if (lying && !swimming)
     {
         // The hips down to vr_prone_hip_floor over the floor (flat-screen, from the neck vr_flat_prone_neck_drop lower).
         const float drop = neckOverFloor - (posingOther() ? 0.f : flatplay::proneNeckDrop()) -
                            CLAMP(0.f, vr_prone_hip_floor.value, 10.f);
-        p.target = pronePitchTarget(vr_prone_body_angle.value, drop, torso, vr_body_torso_back.value * m2w);
-        p.source = PitchSource::Prone;
-        p.easeTime = CLAMP(0.1f, vr_prone_body_time.value, 3.f);
-        p.lyingFrom = 1.f;
-        p.lyingAngle = za::max(30.f, p.target);
+        p.target         = pronePitchTarget(vr_prone_body_angle.value, drop, torso, vr_body_torso_back.value * m2w);
+        p.source         = PitchSource::Prone;
+        p.easeTime       = CLAMP(0.1f, vr_prone_body_time.value, 3.f);
+        p.lyingFrom      = 1.f;
+        p.lyingAngle     = za::max(30.f, p.target);
     }
-    else if(swimming)
+    else if (swimming)
     {
         p.lyingFrom = 0.f;
     }
-    else if(p.lyingFrom > 0.f)
+    else if (p.lyingFrom > 0.f)
     {
         p.easeTime = CLAMP(0.1f, vr_prone_body_time.value, 3.f); // getting up: lying down's own time
     }
-    // Sliding (flat-screen play, vr_flatmove.cpp; a headset's with vr_slide and vr_slide_body, vr_slide.cpp): the trunk leant back about the neck until the hips sit
-    // vr_flat_slide_hip_floor over the floor (at most vr_flat_slide_body_angle), so the hips come forward under the lowered
-    // eyes, the buttocks and the legs on the floor in front (solveLeg), only the trunk held up.
-    // Another player's body: the server's word on his slide (Subject::sliding, his avatar's gear byte), the same pose.
-    // (Before mpslide, 2026-11-20, never: his copy stayed crouched while his own client showed the slide.)
-    const bool slid = posingOther() ? subject->sliding : flatplay::active() ? flatmove::slidePose() : slide::headsetPose();
-    if(slid && !swimming && !lying)
+    // Sliding (flat-screen play, vr_flatmove.cpp; a headset's with vr_slide and vr_slide_body, vr_slide.cpp): the trunk
+    // leant back about the neck until the hips sit vr_flat_slide_hip_floor over the floor (at most
+    // vr_flat_slide_body_angle), so the hips come forward under the lowered eyes, the buttocks and the legs on the
+    // floor in front (solveLeg), only the trunk held up. Another player's body: the server's word on his slide
+    // (Subject::sliding, his avatar's gear byte), the same pose. (Before mpslide, 2026-11-20, never: his copy stayed
+    // crouched while his own client showed the slide.)
+    const bool slid = posingOther()        ? subject->sliding
+                      : flatplay::active() ? flatmove::slidePose()
+                                           : slide::headsetPose();
+    if (slid && !swimming && !lying)
     {
         const float drop = neckOverFloor - za::clamp(vr_flat_slide_hip_floor.value, 0.f, 12.f);
-        p.target = -slidePitchTarget(vr_flat_slide_body_angle.value, drop, torso, vr_body_torso_back.value * m2w);
-        p.source = PitchSource::Slide;
-        p.easeTime = CLAMP(0.05f, vr_flat_slide_body_time.value, 1.f);
-        p.slidingFrom = 1.f;
+        p.target       = -slidePitchTarget(vr_flat_slide_body_angle.value, drop, torso, vr_body_torso_back.value * m2w);
+        p.source       = PitchSource::Slide;
+        p.easeTime     = CLAMP(0.05f, vr_flat_slide_body_time.value, 1.f);
+        p.slidingFrom  = 1.f;
         p.slidingAngle = za::max(10.f, -p.target);
-        p.lyingFrom = 0.f;
+        p.lyingFrom    = 0.f;
     }
-    else if(p.slidingFrom > 0.f)
+    else if (p.slidingFrom > 0.f)
     {
         p.easeTime = CLAMP(0.05f, vr_flat_slide_body_time.value, 1.f); // up out of it: the slide's own time
-        if(swimming || lying)
+        if (swimming || lying)
         {
-            p.slidingFrom = 0.f;
+            p.slidingFrom  = 0.f;
             p.slidingShare = p.slidingRate = 0.f;
         }
     }
     // (mantleanim, his flat note 2026-12-01: the forearms on the ledge) A flat mantle seen in third person, the drawn body
     // leant in over the ledge (climb::mantleLean): the trunk forward by vr_flat_mantle_pitch about the neck, by the lean's
     // share, so the chest and the shoulders go over the top while the hips stay off its face; the legs half with it.
-    if(const float share = posingOther() || swimming || lying || slid ? 0.f : climb::mantleLeanShare(); share > 0.f)
+    if (const float share = posingOther() || swimming || lying || slid ? 0.f : climb::mantleLeanShare(); share > 0.f)
     {
-        p.target = za::clamp(vr_flat_mantle_pitch.value, 0.f, 60.f) * share;
-        p.source = PitchSource::Mantle;
+        p.target   = za::clamp(vr_flat_mantle_pitch.value, 0.f, 60.f) * share;
+        p.source   = PitchSource::Mantle;
         p.easeTime = 0.12f;
-        p.legs = 0.5f;
+        p.legs     = 0.5f;
     }
     easePitch(p.angle, p.rate, p.target, p.easeTime, dt);
     // (Sliding's share: its own spring, on the angle's clock -- BodyPitch::sliding.)
     easePitch(p.slidingShare, p.slidingRate, p.source == PitchSource::Slide ? 1.f : 0.f, p.easeTime, dt);
-    if(p.target == 0.f && za::abs(p.angle) < 0.01f && za::abs(p.rate) < 0.01f)
+    if (p.target == 0.f && za::abs(p.angle) < 0.01f && za::abs(p.rate) < 0.01f)
     {
         p.angle = p.rate = 0.f; // settled upright: exactly as without it
-        p.lyingFrom = 0.f;
-        p.slidingFrom = 0.f;
+        p.lyingFrom      = 0.f;
+        p.slidingFrom    = 0.f;
         p.slidingShare = p.slidingRate = 0.f;
     }
-    p.lying = p.lyingFrom * CLAMP(0.f, p.angle / p.lyingAngle, 1.f);
+    p.lying   = p.lyingFrom * CLAMP(0.f, p.angle / p.lyingAngle, 1.f);
     p.sliding = p.slidingFrom * CLAMP(0.f, p.slidingShare, 1.f);
 }
 
@@ -531,23 +568,23 @@ SlideOff::SlideOff(bool want)
 {
     using detail::bodyPitch;
     on = want && bodyPitch.slidingFrom > 0.f;
-    if(!on)
+    if (!on)
     {
         return;
     }
-    sliding = bodyPitch.sliding;
-    angle = bodyPitch.angle;
+    sliding           = bodyPitch.sliding;
+    angle             = bodyPitch.angle;
     bodyPitch.sliding = 0.f;
-    bodyPitch.angle = za::max(bodyPitch.angle, 0.f);
+    bodyPitch.angle   = za::max(bodyPitch.angle, 0.f);
 }
 
 void SlideOff::end()
 {
-    if(on)
+    if (on)
     {
         detail::bodyPitch.sliding = sliding;
-        detail::bodyPitch.angle = angle;
-        on = false;
+        detail::bodyPitch.angle   = angle;
+        on                        = false;
     }
 }
 

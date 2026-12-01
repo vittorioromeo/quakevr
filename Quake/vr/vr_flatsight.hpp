@@ -52,23 +52,23 @@ void testReset();
 // leaves the pose alone.
 void apply(hands::State& s, const glm::vec3& aim, const glm::vec3& reach);
 
-// vr_view.cpp, the frame's muzzles just placed on the steady hands: each one's place in its hand's frame, what a turn of
-// the hand before the next placing carries it by. Nothing outside the mode.
+// vr_view.cpp, the frame's muzzles just placed on the steady hands: each one's place in its hand's frame, what a turn
+// of the hand before the next placing carries it by. Nothing outside the mode.
 void notePlaced(const hands::State& s);
 
-// Hand `h`'s weapon's muzzle (a melee weapon's tip) in that hand's own frame (forward, right, up), as the view last placed
-// it (notePlaced); false while none is known.
+// Hand `h`'s weapon's muzzle (a melee weapon's tip) in that hand's own frame (forward, right, up), as the view last
+// placed it (notePlaced); false while none is known.
 [[nodiscard]] bool muzzleInHand(int h, glm::vec3& out);
 
 // (xhairmiss: flatplay::noteStrikePath's rehearsed blow.) Where apply's pin of the free hand on the grip of hand `h`'s
-// weapon would pull hand `h` (pinToGrip: in towards the free arm, as far as the grip is out of its reach) with that hand
-// posed as in `s`: the grip as the view last placed it in the hand's frame (notePlaced), turned with the hand, slid along
-// the pole to the thrust's other-hand slide `slide` (flatplay::thrustOffSlide). Zero unless that hand's free hand was
-// pinned on its grip last time.
+// weapon would pull hand `h` (pinToGrip: in towards the free arm, as far as the grip is out of its reach) with that
+// hand posed as in `s`: the grip as the view last placed it in the hand's frame (notePlaced), turned with the hand,
+// slid along the pole to the thrust's other-hand slide `slide` (flatplay::thrustOffSlide). Zero unless that hand's free
+// hand was pinned on its grip last time.
 [[nodiscard]] glm::vec3 gripPull(const hands::State& s, int h, float slide);
 
-// vr_view.cpp, the frame's weapons placed, the hands still as drawn: each weapon's sight line in its hand's frame, what the
-// ironsight is solved from. Nothing outside the mode.
+// vr_view.cpp, the frame's weapons placed, the hands still as drawn: each weapon's sight line in its hand's frame, what
+// the ironsight is solved from. Nothing outside the mode.
 void noteDrawn(const hands::State& s);
 
 // flatplay::drawnOffset: the sight's place for the drawn hand `h` in the frame of the camera it is drawn with: its place and
@@ -85,8 +85,8 @@ void noteDrawn(const hands::State& s);
 // field of view's narrowing are spent over, and what flatplay eases vr_flat_gun_near to vr_flat_ads_near by when it
 // decides whether a drawn view counts as the player's own eyes (flatplay::keepNear). 0 outside the mode.
 [[nodiscard]] float adsShare();
-// Whether the ironsight is asked for now (the right mouse button, held or toggled on, or vr_flat_aim): its travel may not have
-// begun (adsShare). A procedural reload is cancelled as it is asked for (vr_flatprocreload.cpp, flatfix).
+// Whether the ironsight is asked for now (the right mouse button, held or toggled on, or vr_flat_aim): its travel may
+// not have begun (adsShare). A procedural reload is cancelled as it is asked for (vr_flatprocreload.cpp, flatfix).
 [[nodiscard]] bool adsWanted();
 
 // The same travel as far as it brings the weapon onto its sights: adsShare, but 0 for a zoom-only gun (weapons.txt
@@ -95,9 +95,9 @@ void noteDrawn(const hands::State& s);
 [[nodiscard]] float poseShare();
 // Whether the held weapon's aim is zoom alone (fsight_mode 1); false outside the mode or with nothing held one-handed.
 [[nodiscard]] bool zoomAim();
-// The zoom-only aim's visor look (vr_flat_zoom_visor; vr_flatlook.cpp draws it): its strength this frame, the cvar's eased
-// in with the zoom's travel (0: none: off, not zooming, outside the mode), and `shimmer`, 1 falling to 0 over a moment after
-// the zoom engages (the look's chromatic shimmer and scan).
+// The zoom-only aim's visor look (vr_flat_zoom_visor; vr_flatlook.cpp draws it): its strength this frame, the cvar's
+// eased in with the zoom's travel (0: none: off, not zooming, outside the mode), and `shimmer`, 1 falling to 0 over a
+// moment after the zoom engages (the look's chromatic shimmer and scan).
 [[nodiscard]] float zoomVisor(float& shimmer);
 
 // How far hand `h`'s weapon is on its sights this frame, 0 outside the mode: the view's own looks are spent out with it.
@@ -108,8 +108,8 @@ void noteDrawn(const hands::State& s);
 // the point it turns round, off the hand in the view's frame (`pivot`; vr_flat_wall_tilt_pivot). 0 outside the mode.
 [[nodiscard]] float wallTilt(int h, glm::vec3* pivot = nullptr);
 
-// That turn in the world, for a view whose axes are `axes` (columns forward, right, up): flatplay::drawnOffset turns the
-// drawn hand by it round the pivot. The game's hand keeps the crosshair's turn. Identity outside the mode.
+// That turn in the world, for a view whose axes are `axes` (columns forward, right, up): flatplay::drawnOffset turns
+// the drawn hand by it round the pivot. The game's hand keeps the crosshair's turn. Identity outside the mode.
 [[nodiscard]] glm::mat3 wallTurn(int h, const glm::mat3& axes);
 
 // vr_flat_wall_shot (his words 2026-11-09: "I would like the shots to actually go in the direction of the muzzle"): how much
@@ -117,12 +117,12 @@ void noteDrawn(const hands::State& s);
 // a few degrees), not from its start eased onto the crosshair's ray. 0 with the cvar off or outside the mode.
 [[nodiscard]] float wallShot(int h);
 
-// The shot's angles `angles` (the crosshair's, turned by the weapon's Shot Pitch and Yaw) turned as the wall turned the gun
-// (vr_client.cpp handMove: what the move sends). Unchanged with vr_flat_wall_shot 0, off a wall, outside the mode.
+// The shot's angles `angles` (the crosshair's, turned by the weapon's Shot Pitch and Yaw) turned as the wall turned the
+// gun (vr_client.cpp handMove: what the move sends). Unchanged with vr_flat_wall_shot 0, off a wall, outside the mode.
 [[nodiscard]] glm::vec3 wallShotAngles(int h, const glm::vec3& angles);
 
-// Hand `h`'s gun as the view last drew it: its muzzle and its angles (vr_flat_xhair_probe: where the drawn gun points against
-// where its shots go). False with no muzzle placed, outside the mode.
+// Hand `h`'s gun as the view last drew it: its muzzle and its angles (vr_flat_xhair_probe: where the drawn gun points
+// against where its shots go). False with no muzzle placed, outside the mode.
 [[nodiscard]] bool drawnGun(int h, glm::vec3& muzzle, glm::vec3& rot);
 
 // Whether hand `h`'s trigger is stopped: its gun is turned out of a wall past a few degrees
@@ -153,15 +153,15 @@ void keepRecoil(glm::vec3& pos, glm::vec3& angles);
 // Whether the empty hand `h` is going to, or is on, the held weapon's two-handed grip.
 [[nodiscard]] bool adsHelper(int h);
 
-// What the crosshair is on: the ray through the middle of the screen, stopped where a shot's would stop (monsters' models,
-// the world). The guns aim at it; flatplay's punch, swing and shove go for it (flatplay meleeAimPoint).
+// What the crosshair is on: the ray through the middle of the screen, stopped where a shot's would stop (monsters'
+// models, the world). The guns aim at it; flatplay's punch, swing and shove go for it (flatplay meleeAimPoint).
 [[nodiscard]] glm::vec3 crosshairHit(const hands::State& s, const glm::vec3& aim);
 
-// The stance (vr_flat_stance). How far the free hand `h` is drawn on the held long gun's two-handed hotspot, 0..1: the view
-// draws it there with the pose a helping hand has there (no grip: twohand::drawnTransition). 0 in a headset.
+// The stance (vr_flat_stance). How far the free hand `h` is drawn on the held long gun's two-handed hotspot, 0..1: the
+// view draws it there with the pose a helping hand has there (no grip: twohand::drawnTransition). 0 in a headset.
 [[nodiscard]] float lookShare(int h);
-// flatfix4: the stance's look will draw the free hand `h` on the gun's hotspot (wanted for it, no grip's pin taking it): a
-// procedural reload's return then holds the hand and lets the look carry it (flatprocreload::returnShare).
+// flatfix4: the stance's look will draw the free hand `h` on the gun's hotspot (wanted for it, no grip's pin taking
+// it): a procedural reload's return then holds the hand and lets the look carry it (flatprocreload::returnShare).
 [[nodiscard]] bool lookTakes(int h);
 // reloadstudio6: the look on the free hand `h` as it is (before its ease; 0 another hand's), and as it would be settled
 // (lookTakes: its target; else 0): a procedural reload's first key takes it off in step (flatprocreload::lookLeave).
@@ -175,39 +175,40 @@ void keepRecoil(glm::vec3& pos, glm::vec3& angles);
 // The grip's point that pin takes the free hand `h` to, as this frame's pose has it; false for none.
 [[nodiscard]] bool pinPoint(int h, glm::vec3& out);
 
-// How far the free hand `h` is pinned on the held weapon's two-handed grip (pinToGrip: its pose put there), 0..1. 0 in a
-// headset.
+// How far the free hand `h` is pinned on the held weapon's two-handed grip (pinToGrip: its pose put there), 0..1. 0 in
+// a headset.
 [[nodiscard]] float pinShare(int h);
 
-// How far down the fore-end, towards the holding hand, the free hand `h` holds instead of on the hotspot itself (units along the
-// held hand's forward): where its arm can't take the hotspot (sighted with a long gun, looking up), it slides along the gun and
-// stays on it rather than letting go. 0 elsewhere.
+// How far down the fore-end, towards the holding hand, the free hand `h` holds instead of on the hotspot itself (units
+// along the held hand's forward): where its arm can't take the hotspot (sighted with a long gun, looking up), it slides
+// along the gun and stays on it rather than letting go. 0 elsewhere.
 [[nodiscard]] float lookSlide(int h);
 
-// The elbow's pole for the free arm `h` on the hotspot, looking up: `way` (world, unit) down under the gun and out at its own side,
-// and the share of the arm's own pole it takes (vr_flat_up_elbow, by how far up he looks; 0: none). avatar::solveArm reads it, so
-// that arm clears the eye instead of bending its elbow up in front of it. 0 for any other arm, and in a headset.
+// The elbow's pole for the free arm `h` on the hotspot, looking up: `way` (world, unit) down under the gun and out at
+// its own side, and the share of the arm's own pole it takes (vr_flat_up_elbow, by how far up he looks; 0: none).
+// avatar::solveArm reads it, so that arm clears the eye instead of bending its elbow up in front of it. 0 for any other
+// arm, and in a headset.
 [[nodiscard]] float elbowPole(int h, glm::vec3& way);
 
-// How far the torso is turned for a long gun, degrees of yaw (the free hand's shoulder forward), and the share of that turn
-// for hand `h`'s gun: 0 for anything else.
+// How far the torso is turned for a long gun, degrees of yaw (the free hand's shoulder forward), and the share of that
+// turn for hand `h`'s gun: 0 for anything else.
 [[nodiscard]] float stanceYaw();
 [[nodiscard]] float stanceShare(int h);
-// The same share for any gun in the stance, one the free hand really grips included (the grenade and rocket launchers, the
-// proximity gun, the laser cannon, the Enforcer's rifle: their grips are taken for real, `carry`): the stance's height
-// (vr_flat_stance_up), which stanceShare would otherwise leave those guns 4 units under the others.
+// The same share for any gun in the stance, one the free hand really grips included (the grenade and rocket launchers,
+// the proximity gun, the laser cannon, the Enforcer's rifle: their grips are taken for real, `carry`): the stance's
+// height (vr_flat_stance_up), which stanceShare would otherwise leave those guns 4 units under the others.
 [[nodiscard]] float stanceLift(int h);
-// How far the free hand has let go of the gun in hand `h` (0..1): a hipfire gun pushed back or tilted at a wall (the wall
-// state) is held one-handed, the free hand easing off to its own pose over vr_flat_wall_tilt_time, and back onto the gun
-// as it comes off the wall. 0 outside the mode.
+// How far the free hand has let go of the gun in hand `h` (0..1): a hipfire gun pushed back or tilted at a wall (the
+// wall state) is held one-handed, the free hand easing off to its own pose over vr_flat_wall_tilt_time, and back onto
+// the gun as it comes off the wall. 0 outside the mode.
 [[nodiscard]] float wallLetGo(int h);
 
-// The stance's kind: a pistol's (vr_flat_stance_pistol: both hands in front of him, vr_flat_pistol_*) rather than a long gun's
-// (vr_flat_stance_*: the gun's hand towards the shoulder pocket, by his cheek).
+// The stance's kind: a pistol's (vr_flat_stance_pistol: both hands in front of him, vr_flat_pistol_*) rather than a
+// long gun's (vr_flat_stance_*: the gun's hand towards the shoulder pocket, by his cheek).
 [[nodiscard]] bool stancePistol();
 
-// The chest's lean forward into the gun, degrees: the ironsight's travel in a two-handed stance (vr_flat_ads_lean). The head and
-// the eye stay; avatar::solveTorso adds it to the chest's share of the look.
+// The chest's lean forward into the gun, degrees: the ironsight's travel in a two-handed stance (vr_flat_ads_lean). The
+// head and the eye stay; avatar::solveTorso adds it to the chest's share of the look.
 [[nodiscard]] float stanceLean();
 
 // The field of view to render with: `basefov`, narrowed by vr_flat_aim_fov while the ironsight is on. Outside the
@@ -223,10 +224,9 @@ void keepRecoil(glm::vec3& pos, glm::vec3& angles);
 // vr_flatplay_status's line: the ironsight, and where the free hand is.
 void statusLine();
 
-// vr_flat_sweep's row (vr_flatsweep.cpp): the free hand against the hotspot, the shot against the crosshair's point, the sights
-// against the ray. -1: doesn't apply to what is held.
-// The stance's gun hand `h`: the hotspot the free hand is drawn on, in that hand's frame, and how far into the stance it is (0: no
-// stance on this hand, `local` not set).
+// vr_flat_sweep's row (vr_flatsweep.cpp): the free hand against the hotspot, the shot against the crosshair's point,
+// the sights against the ray. -1: doesn't apply to what is held. The stance's gun hand `h`: the hotspot the free hand
+// is drawn on, in that hand's frame, and how far into the stance it is (0: no stance on this hand, `local` not set).
 [[nodiscard]] float stanceSpot(int h, glm::vec3& local);
 // The rear of the weapon hand `h` holds (its model's back end, on its middle line) off that hand, in the view's frame (forward, right,
 // up), as it was last drawn: the stock the flat pose keeps out of the chest. False: not known for what it holds now.
@@ -234,22 +234,22 @@ void statusLine();
 
 struct SweepNumbers
 {
-    int holding{-1};
-    bool hasSpot{false};
-    float lookShare{0.f};
-    bool lookFar{false};
-    float spotOff{-1.f};
-    float spotSlide{0.f}; // how far down the fore-end the free hand holds (lookSlide)
-    float armHip{0.f};
-    float armSight{0.f};
-    float shotDeg{-1.f};
-    float shotApart{-1.f};
+    int       holding{-1};
+    bool      hasSpot{false};
+    float     lookShare{0.f};
+    bool      lookFar{false};
+    float     spotOff{-1.f};
+    float     spotSlide{0.f}; // how far down the fore-end the free hand holds (lookSlide)
+    float     armHip{0.f};
+    float     armSight{0.f};
+    float     shotDeg{-1.f};
+    float     shotApart{-1.f};
     glm::vec3 shotPoint{0.f}; // what the crosshair is on, and where the shot's line stops
     glm::vec3 shotStop{0.f};
-    float rearOff{-1.f};
-    float frontOff{-1.f};
-    float relief{0.f};
-    float adsT{0.f};
+    float     rearOff{-1.f};
+    float     frontOff{-1.f};
+    float     relief{0.f};
+    float     adsT{0.f};
     float wallOn{0.f}; // the held hand's wall state (0..1): there its arm and the stock go into the torso on purpose
 };
 [[nodiscard]] SweepNumbers sweepNumbers(const hands::State& s);
@@ -259,8 +259,8 @@ struct SweepNumbers
 
 // Tests (vr_flatplay_debug 2, the move pass, next to flatplay::printMove): what the two parts did to this frame's shot.
 void print(const hands::State& s);
-// Tests (vr_flatleanpose_test): hand `h`'s shot against what the crosshair is on -- the angle between its way and the way
-// to that point, and how far from the point its line stops. False: the hand holds no gun that aims at the point.
+// Tests (vr_flatleanpose_test): hand `h`'s shot against what the crosshair is on -- the angle between its way and the
+// way to that point, and how far from the point its line stops. False: the hand holds no gun that aims at the point.
 [[nodiscard]] bool shotOff(const hands::State& s, int h, float& degrees, float& apart);
 
 } // namespace qvr::flatsight

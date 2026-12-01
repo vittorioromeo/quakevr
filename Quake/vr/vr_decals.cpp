@@ -92,7 +92,7 @@ namespace
 unsigned stressSerial = 0;
 // The vr_decal_carve_test command's lattice place counter (carveTest_f), and its last marks' middle, surface normal and
 // way across (for its look).
-unsigned carveTestSerial = 0;
+unsigned  carveTestSerial = 0;
 glm::vec3 carveTestCentre{0.f}, carveTestNormal{0.f}, carveTestAcross{0.f};
 
 enum Kind : int
@@ -107,7 +107,7 @@ enum Kind : int
     Pool,     // a pool of blood, thick and dark
     Splotch,  // a gib's splat: a big blot with spikes and drops all round
     // The melee marks' (vr_decal_melee): a blunt blow's dent, a blade's groove (stretched along it), carved
-    Scuff,    // the surface crushed a little darker in the middle, its dust lighter round it
+    Scuff, // the surface crushed a little darker in the middle, its dust lighter round it
     // Bloody prints (vr_bloodprints.cpp), the gore's blood: a boot's sole (heel at the cell's -x, toes +x, its inner
     // side +y: a right boot seen from above), by strength (cells: strong, worn, faint); a hand's (wrist -x, fingers +x,
     // the thumb +y: a right hand seen from its back), strong and faint.
@@ -125,20 +125,20 @@ enum Kind : int
 // The atlas: 8 x 5 cells of 256 texels (2048 x 1280 RGBA, mipmapped: 14 MB). Blood splats 0-5, drops 6-7, scorches
 // 8-10, chips 11-15, splatters 16-19, streaks 20-22, pools 23-25, splotches 26-28, scuffs 29-30, footprints 31-33,
 // handprints 34-35 (36-39 free).
-constexpr int cellSize = 256;
-constexpr int cellsPerRow = 8;
-constexpr int cellRows = 5;
-constexpr int atlasWidth = cellSize * cellsPerRow;
-constexpr int atlasHeight = cellSize * cellRows;
+constexpr int cellSize             = 256;
+constexpr int cellsPerRow          = 8;
+constexpr int cellRows             = 5;
+constexpr int atlasWidth           = cellSize * cellsPerRow;
+constexpr int atlasHeight          = cellSize * cellRows;
 constexpr int firstCell[KindCount] = {0, 6, 8, 11, 16, 20, 23, 26, 29, 31, 34};
 constexpr int cellCount[KindCount] = {6, 2, 3, 5, 4, 3, 3, 3, 2, 3, 2};
-// Every kind has cells, contiguous, and they all fit in the atlas (buildAtlas writes each cell's texels; a cell past the
-// last row would write past the image).
+// Every kind has cells, contiguous, and they all fit in the atlas (buildAtlas writes each cell's texels; a cell past
+// the last row would write past the image).
 constexpr bool atlasCellsValid()
 {
-    for(int k = 0; k < KindCount; k++)
+    for (int k = 0; k < KindCount; k++)
     {
-        if(cellCount[k] < 1 || (k + 1 < KindCount && firstCell[k] + cellCount[k] != firstCell[k + 1]))
+        if (cellCount[k] < 1 || (k + 1 < KindCount && firstCell[k] + cellCount[k] != firstCell[k + 1]))
         {
             return false;
         }
@@ -164,32 +164,35 @@ struct Corner
 struct DecalScratch
 {
     za::Vector<glm::vec3> poly, clipped; // a face's polygon cut to the mark (clipToWorld)
-    za::Vector<Corner> tris;             // the mark's triangles (add)
-    auto members() { return qvr::mem::list(poly, clipped, tris); }
+    za::Vector<Corner>    tris;          // the mark's triangles (add)
+    auto                  members()
+    {
+        return qvr::mem::list(poly, clipped, tris);
+    }
 };
 mem::Scratch<DecalScratch> scratch{"decals"};
 
 struct Decal
 {
-    glm::vec3 centre, u, v; // u, v: half extents on the surface (at its full size)
-    int cell;
-    double born;            // when it shows (a delayed one later than it was placed)
-    float grow = 0.f;       // seconds it takes to spread to its full size (0: at once),
-    float growFrom = 1.f;   // from this part of it
-    bool fromStart = false; // spreading from its -u end (a run down a wall), not its middle
-    float darken = 0.f;     // how much darker it gets as it spreads and dries
-    za::Vector<Corner> tris; // its footprint clipped to the world's faces under it (clipToWorld)
-    glm::vec3 normal{0.f};   // the surface's it was laid on,
-    float depth = 0.f;       // and how far from that plane a face takes it (clipToWorld)
+    glm::vec3          centre, u, v; // u, v: half extents on the surface (at its full size)
+    int                cell;
+    double             born;              // when it shows (a delayed one later than it was placed)
+    float              grow      = 0.f;   // seconds it takes to spread to its full size (0: at once),
+    float              growFrom  = 1.f;   // from this part of it
+    bool               fromStart = false; // spreading from its -u end (a run down a wall), not its middle
+    float              darken    = 0.f;   // how much darker it gets as it spreads and dries
+    za::Vector<Corner> tris;              // its footprint clipped to the world's faces under it (clipToWorld)
+    glm::vec3          normal{0.f};       // the surface's it was laid on,
+    float              depth = 0.f;       // and how far from that plane a face takes it (clipToWorld)
     // The world decal grid's buckets it is listed in (worldBuckets), for the grid of `bucketsMask` (0: not made yet):
     // a mark keeps its place, so only the new ones are hashed when the grid is made again.
     za::Vector<za::U32> buckets;
-    za::U32 bucketsMask = 0;
+    za::U32             bucketsMask = 0;
     // The world faces it reaches (worldReachMark, questopt5-15), found for the reach base `reachOf` (0: not yet).
     za::Vector<za::U32> reach;
-    za::U32 reachOf = 0;
-    int brush = 0; // the runtime brush (vr_brushes.cpp) it lies on, by id (0: none; -1: more than one)
-    bool permTried = false; // baked into the permanent layer and found no face there (it stays live)
+    za::U32             reachOf = 0;
+    int                 brush = 0; // the runtime brush (vr_brushes.cpp) it lies on, by id (0: none; -1: more than one)
+    bool                permTried = false; // baked into the permanent layer and found no face there (it stays live)
     // Carved (vr_decal_carve; the shader's Decal.carve): its crater's depth in units (0: flat), radius in units, rim's
     // height over its depth, dark core's part of the radius + 2 x its shape (0 a pit, 1 a nail's hole, 2 a blast's).
     glm::vec4 carve{0.f};
@@ -197,10 +200,10 @@ struct Decal
 
 // Oldest first (drawn in that order; the oldest go first): a ring of vr_decal_max slots, whose marks' triangles keep
 // their buffers for the next mark laid there.
-Ring<Decal> decals;
+Ring<Decal>         decals;
 constexpr za::SizeT slotCorners = 12; // a slot's room made at the map's load (prepare): its mark's triangles' corners,
 constexpr za::SizeT slotBuckets = 16; // ... the world grid's buckets it is listed in
-int dropCount = 0; // the blood drops among them
+int                 dropCount   = 0;  // the blood drops among them
 
 [[nodiscard]] bool isDrop(const Decal& d)
 {
@@ -216,10 +219,10 @@ void popOldest()
     decals.popFront();
 }
 int addedThisFrame = 0;
-int addedFrame = -1;
-int goreFrame = -1; // the host frame gore::frame last ran in
+int addedFrame     = -1;
+int goreFrame      = -1; // the host frame gore::frame last ran in
 long long bakedAtOnce = 0; // marks baked straight into the permanent layer (MarkOptions::bakeNow), never live (vr_decal_count)
-long long pushedEver = 0;  // seat-shared: the world's marks laid since start-up (laidCount)
+long long pushedEver = 0; // seat-shared: the world's marks laid since start-up (laidCount)
 
 // ---- The atlas ---------------------------------------------------------------------------------
 
@@ -229,8 +232,14 @@ thread_local unsigned rngState = 12345u; // (the atlas is made on a worker threa
 // which the engine's effects share, so how many particles a frame drew leaves the marks as they were. Its tests
 // restart it (markSeed) to make the same marks every run.
 za::U32 markState = 0x2545F491u;
-void markSeed(const za::U32 seed) { markState = seed != 0u ? seed : 1u; }
-[[nodiscard]] za::U32 markDraw() { return vrand::xorshift32(markState); }
+void    markSeed(const za::U32 seed)
+{
+    markState = seed != 0u ? seed : 1u;
+}
+[[nodiscard]] za::U32 markDraw()
+{
+    return vrand::xorshift32(markState);
+}
 [[nodiscard]] float frand()
 {
     return vrand::lcg01(rngState);
@@ -239,7 +248,7 @@ void markSeed(const za::U32 seed) { markState = seed != 0u ? seed : 1u; }
 [[nodiscard]] float hash(int i, int seed)
 {
     unsigned h = static_cast<unsigned>(i) * 374761393u + static_cast<unsigned>(seed) * 668265263u;
-    h = (h ^ (h >> 13)) * 1274126177u;
+    h          = (h ^ (h >> 13)) * 1274126177u;
     return static_cast<float>(h & 0xFFFF) / 65535.f;
 }
 
@@ -247,7 +256,7 @@ void markSeed(const za::U32 seed) { markState = seed != 0u ? seed : 1u; }
 [[nodiscard]] float ring(float a, int lobes, int seed)
 {
     const float x = a * lobes;
-    const int i = static_cast<int>(za::floor(x));
+    const int   i = static_cast<int>(za::floor(x));
     const float f = x - i;
     const float s = f * f * (3.f - 2.f * f);
     return hash(((i % lobes) + lobes) % lobes, seed) * (1.f - s) + hash((((i + 1) % lobes) + lobes) % lobes, seed) * s;
@@ -258,7 +267,7 @@ using geom::smoothstep;
 // Smooth value noise over the plane, 0..1.
 [[nodiscard]] float noise(glm::vec2 p, int seed)
 {
-    const int x = static_cast<int>(za::floor(p.x)), y = static_cast<int>(za::floor(p.y));
+    const int   x = static_cast<int>(za::floor(p.x)), y = static_cast<int>(za::floor(p.y));
     const float fx = p.x - x, fy = p.y - y;
     const float sx = fx * fx * (3.f - 2.f * fx), sy = fy * fy * (3.f - 2.f * fy);
     const auto h = [seed](int i, int j) { // (the lattice point mixed in unsigned arithmetic: it wraps)
@@ -270,14 +279,14 @@ using geom::smoothstep;
 [[nodiscard]] float segmentDistance(glm::vec2 p, glm::vec2 a, glm::vec2 b, float& along)
 {
     const glm::vec2 ab = b - a;
-    along = za::clamp(glm::dot(p - a, ab) / za::max(glm::dot(ab, ab), 1e-8f), 0.f, 1.f);
+    along              = za::clamp(glm::dot(p - a, ab) / za::max(glm::dot(ab, ab), 1e-8f), 0.f, 1.f);
     return glm::length(p - a - ab * along);
 }
 
 struct Blob
 {
     glm::vec2 c;
-    float r;
+    float     r;
     glm::vec2 stretch; // elongation direction times its amount
 };
 
@@ -285,14 +294,14 @@ struct Blob
 struct Crack
 {
     za::Vector<glm::vec2> points;
-    float width;
+    float                 width;
 };
 
 // A chip's cracks and the flecks of debris round it (small blobs).
 struct ChipShape
 {
     za::Vector<Crack> cracks;
-    za::Vector<Blob> flecks;
+    za::Vector<Blob>  flecks;
 };
 
 // A chip, variant `seed`: a crater knocked into the surface, its rim thrown up round it, cracks
@@ -304,29 +313,31 @@ struct ChipShape
     const float radius = 0.2f + 0.05f * hash(1, seed); // the crater's
 
     // The crater's radius where `q` is, over it: a ragged hole.
-    const auto relative = [&](glm::vec2 q) {
-        const float a = za::atan2(q.y, q.x) / 6.2831853f + 0.5f;
+    const auto relative = [&](glm::vec2 q)
+    {
+        const float a    = za::atan2(q.y, q.x) / 6.2831853f + 0.5f;
         const float edge = radius * (1.f + 0.22f * (ring(a, 7, seed) - 0.5f) + 0.12f * (ring(a, 19, seed + 1) - 0.5f));
         return glm::length(q) / edge;
     };
-    const auto height = [&](glm::vec2 q) {
+    const auto height = [&](glm::vec2 q)
+    {
         const float rr = relative(q);
-        float h = rr < 1.f ? -0.1f * (1.f - rr * rr) : 0.f;                      // the bowl
-        h += 0.022f * za::exp(-(rr - 1.05f) * (rr - 1.05f) / 0.09f);            // the rim
+        float       h  = rr < 1.f ? -0.1f * (1.f - rr * rr) : 0.f;                  // the bowl
+        h += 0.022f * za::exp(-(rr - 1.05f) * (rr - 1.05f) / 0.09f);                // the rim
         h += 0.012f * (noise(q * 26.f, seed + 2) - 0.5f) * za::max(0.f, 1.3f - rr); // broken, rough
         return h;
     };
 
-    const float e = 1.5f / cellSize;
-    const float dx = (height(p + glm::vec2{e, 0.f}) - height(p - glm::vec2{e, 0.f})) / (2.f * e);
-    const float dy = (height(p + glm::vec2{0.f, e}) - height(p - glm::vec2{0.f, e})) / (2.f * e);
-    const glm::vec3 n = glm::normalize(glm::vec3{-dx, -dy, 1.f});
-    const float rr = relative(p);
+    const float     e  = 1.5f / cellSize;
+    const float     dx = (height(p + glm::vec2{e, 0.f}) - height(p - glm::vec2{e, 0.f})) / (2.f * e);
+    const float     dy = (height(p + glm::vec2{0.f, e}) - height(p - glm::vec2{0.f, e})) / (2.f * e);
+    const glm::vec3 n  = glm::normalize(glm::vec3{-dx, -dy, 1.f});
+    const float     rr = relative(p);
 
     // Lit as the flat surface round it is lit: 1 where flat.
     float shade = za::max(0.f, glm::dot(n, chipLight)) / chipLight.z;
     // The crater's own shadow: its wall on the light's side hides the floor next to it.
-    if(rr < 1.f)
+    if (rr < 1.f)
     {
         const glm::vec2 dir = p / za::max(glm::length(p), 1e-4f);
         shade *= 1.f - 0.55f * smoothstep(-0.2f, 0.9f, dir.y) * (1.f - rr * rr);
@@ -339,26 +350,26 @@ struct ChipShape
 
     // The cracks: dark grooves, fading out along them.
     float crack = 0.f;
-    for(const Crack& c : shape.cracks)
+    for (const Crack& c : shape.cracks)
     {
-        for(za::SizeT i = 0; i + 1 < c.points.size(); i++)
+        for (za::SizeT i = 0; i + 1 < c.points.size(); i++)
         {
-            float along = 0.f;
-            const float d = segmentDistance(p, c.points[i], c.points[i + 1], along);
-            const float t = (static_cast<float>(i) + along) / static_cast<float>(c.points.size() - 1);
-            const float w = c.width * (1.f - 0.85f * t);
-            crack = za::max(crack, smoothstep(w, w * 0.3f, d) * (1.f - 0.5f * t));
+            float       along = 0.f;
+            const float d     = segmentDistance(p, c.points[i], c.points[i + 1], along);
+            const float t     = (static_cast<float>(i) + along) / static_cast<float>(c.points.size() - 1);
+            const float w     = c.width * (1.f - 0.85f * t);
+            crack             = za::max(crack, smoothstep(w, w * 0.3f, d) * (1.f - 0.5f * t));
         }
     }
     f *= 1.f - 0.7f * crack * smoothstep(0.7f, 1.1f, rr);
 
     // Dust round it (lighter), flecks of debris (darker), fading out towards the cell's edge.
-    const float a = za::atan2(p.y, p.x) / 6.2831853f + 0.5f;
-    const float r = glm::length(p);
+    const float a    = za::atan2(p.y, p.x) / 6.2831853f + 0.5f;
+    const float r    = glm::length(p);
     const float halo = smoothstep(0.55f + 0.25f * ring(a, 11, seed + 3), 0.25f, r) * smoothstep(0.8f, 1.3f, rr);
     f *= 1.f + 0.16f * halo * noise(p * 9.f, seed + 4);
     float fleck = 0.f;
-    for(const Blob& b : shape.flecks)
+    for (const Blob& b : shape.flecks)
     {
         fleck = za::max(fleck, smoothstep(b.r, b.r * 0.4f, glm::length(p - b.c)));
     }
@@ -375,22 +386,22 @@ void cellTexel(Kind kind, int seed, const za::Vector<Blob>& blobs, glm::vec2 p, 
 {
     const float r = glm::length(p);
     const float a = za::atan2(p.y, p.x) / 6.2831853f + 0.5f;
-    switch(kind)
+    switch (kind)
     {
         case Blood:
         case BloodDrop:
         {
             float cover = 0.f;
-            if(kind == Blood)
+            if (kind == Blood)
             {
                 const float edge = 0.38f + 0.16f * ring(a, 7, seed) + 0.06f * ring(a, 19, seed + 5);
-                cover = smoothstep(edge + 0.03f, edge - 0.03f, r);
+                cover            = smoothstep(edge + 0.03f, edge - 0.03f, r);
             }
-            for(const Blob& b : blobs)
+            for (const Blob& b : blobs)
             {
-                glm::vec2 d = p - b.c;
-                const glm::vec2 axis = glm::normalize(b.stretch + glm::vec2{1e-4f});
-                const float stretch = glm::length(b.stretch);
+                glm::vec2       d       = p - b.c;
+                const glm::vec2 axis    = glm::normalize(b.stretch + glm::vec2{1e-4f});
+                const float     stretch = glm::length(b.stretch);
                 d -= axis * glm::dot(d, axis) * (stretch / (1.f + stretch));
                 cover = za::max(cover, smoothstep(b.r + 0.02f, b.r - 0.02f, glm::length(d)));
             }
@@ -402,12 +413,14 @@ void cellTexel(Kind kind, int seed, const za::Vector<Blob>& blobs, glm::vec2 p, 
         case Scorch:
         {
             const float edge = 0.72f + 0.2f * ring(a, 9, seed) + 0.08f * (noise(p * 5.f, seed + 1) - 0.5f);
-            const float soot = 0.55f * noise(p * 4.f, seed + 3) + 0.3f * noise(p * 11.f, seed + 4) + 0.15f * noise(p * 29.f, seed + 5);
-            alpha = smoothstep(edge, 0.1f, r) * za::clamp(0.35f + 0.85f * soot, 0.f, 1.f) * 0.95f;
-            color = glm::vec3{0.1f, 0.085f, 0.07f};
+            const float soot = 0.55f * noise(p * 4.f, seed + 3) + 0.3f * noise(p * 11.f, seed + 4) +
+                               0.15f * noise(p * 29.f, seed + 5);
+            alpha            = smoothstep(edge, 0.1f, r) * za::clamp(0.35f + 0.85f * soot, 0.f, 1.f) * 0.95f;
+            color            = glm::vec3{0.1f, 0.085f, 0.07f};
             break;
         }
-        default: break; // chipTexel, goreTexel
+        default:
+            break; // chipTexel, goreTexel
     }
 }
 
@@ -415,10 +428,10 @@ void cellTexel(Kind kind, int seed, const za::Vector<Blob>& blobs, glm::vec2 p, 
 // little lighter round it, mottled; nothing past its edge (what the surface is multiplied by).
 [[nodiscard]] glm::vec3 scuffTexel(int seed, glm::vec2 p)
 {
-    const float r = glm::length(p);
+    const float r     = glm::length(p);
     const float grain = 0.6f * noise(p * 9.f, seed) + 0.4f * noise(p * 23.f, seed + 1);
     const float crush = smoothstep(0.55f, 0.f, r) * (0.08f + 0.1f * grain);
-    const float dust = smoothstep(0.85f, 0.5f, r) * smoothstep(0.15f, 0.5f, r) * 0.08f * grain;
+    const float dust  = smoothstep(0.85f, 0.5f, r) * smoothstep(0.15f, 0.5f, r) * 0.08f * grain;
     return glm::vec3{1.f - crush + dust};
 }
 
@@ -433,7 +446,7 @@ struct Ellipse
 struct Capsule
 {
     glm::vec2 a, b;
-    float ra, rb;
+    float     ra, rb;
 };
 
 // A run down a wall: along +x from `x0` to `x1` about `y`, wavering, `width` across (half),
@@ -447,9 +460,9 @@ struct GoreShape
 {
     za::Vector<Ellipse> ellipses;
     za::Vector<Capsule> capsules;
-    za::Vector<Run> runs;
-    float edge = 0.f; // a ragged blot round the middle this big (0 none): splotches and pools
-    int lobes = 9;
+    za::Vector<Run>     runs;
+    float               edge  = 0.f; // a ragged blot round the middle this big (0 none): splotches and pools
+    int                 lobes = 9;
 };
 
 [[nodiscard]] float ellipseDistance(const Ellipse& e, glm::vec2 p)
@@ -461,37 +474,37 @@ struct GoreShape
 [[nodiscard]] float goreDistance(const GoreShape& s, int seed, glm::vec2 p)
 {
     float d = 10.f;
-    if(s.edge > 0.f)
+    if (s.edge > 0.f)
     {
-        const float a = za::atan2(p.y, p.x) / 6.2831853f + 0.5f;
-        const float edge = s.edge * (1.f + 0.3f * (ring(a, s.lobes, seed) - 0.5f) + 0.14f * (ring(a, 23, seed + 1) - 0.5f) +
-                                        0.05f * (ring(a, 61, seed + 2) - 0.5f));
-        d = glm::length(p) - edge;
+        const float a    = za::atan2(p.y, p.x) / 6.2831853f + 0.5f;
+        const float edge = s.edge * (1.f + 0.3f * (ring(a, s.lobes, seed) - 0.5f) +
+                                     0.14f * (ring(a, 23, seed + 1) - 0.5f) + 0.05f * (ring(a, 61, seed + 2) - 0.5f));
+        d                = glm::length(p) - edge;
     }
-    for(const Ellipse& e : s.ellipses)
+    for (const Ellipse& e : s.ellipses)
     {
-        if(za::fabs(p.x - e.c.x) < e.r.x + 0.05f && za::fabs(p.y - e.c.y) < e.r.y + 0.05f)
+        if (za::fabs(p.x - e.c.x) < e.r.x + 0.05f && za::fabs(p.y - e.c.y) < e.r.y + 0.05f)
         {
             d = za::min(d, ellipseDistance(e, p));
         }
     }
-    for(const Capsule& c : s.capsules)
+    for (const Capsule& c : s.capsules)
     {
-        float t = 0.f;
+        float       t    = 0.f;
         const float dist = segmentDistance(p, c.a, c.b, t);
-        d = za::min(d, dist - glm::mix(c.ra, c.rb, t));
+        d                = za::min(d, dist - glm::mix(c.ra, c.rb, t));
     }
-    for(const Run& r : s.runs)
+    for (const Run& r : s.runs)
     {
-        if(p.x < r.x0 - 0.1f || p.x > r.x1 + 0.1f)
+        if (p.x < r.x0 - 0.1f || p.x > r.x1 + 0.1f)
         {
             continue;
         }
-        const float along = za::clamp((p.x - r.x0) / za::max(r.x1 - r.x0, 1e-3f), 0.f, 1.f);
-        const float y = r.y + 0.025f * za::sin(p.x * 7.f + r.phase) + 0.012f * za::sin(p.x * 19.f + r.phase * 2.f);
-        const float w = r.width * (1.f - 0.4f * along);
+        const float along  = za::clamp((p.x - r.x0) / za::max(r.x1 - r.x0, 1e-3f), 0.f, 1.f);
+        const float y      = r.y + 0.025f * za::sin(p.x * 7.f + r.phase) + 0.012f * za::sin(p.x * 19.f + r.phase * 2.f);
+        const float w      = r.width * (1.f - 0.4f * along);
         const float inside = za::max(r.x0 - p.x, p.x - r.x1); // < 0 between its ends
-        d = za::min(d, za::max(za::fabs(p.y - y) - w, inside));
+        d                  = za::min(d, za::max(za::fabs(p.y - y) - w, inside));
         // The drop at its end (the quad is stretched along x: short in x).
         d = za::min(d, ellipseDistance({{r.x1, y}, {w * 0.7f, w * 1.6f}}, p));
     }
@@ -502,7 +515,7 @@ struct GoreShape
 [[nodiscard]] GoreShape goreShape(Kind kind)
 {
     GoreShape s;
-    switch(kind)
+    switch (kind)
     {
         case Splatter:
         {
@@ -510,25 +523,25 @@ struct GoreShape
             // +x in a fan, smaller and more drawn out the further they flew, some with a tail.
             const glm::vec2 core{-0.45f + 0.06f * frand(), (frand() - 0.5f) * 0.08f};
             s.ellipses.pushBack({core, {0.3f + 0.06f * frand(), 0.24f + 0.06f * frand()}});
-            for(int i = 0; i < 5; i++)
+            for (int i = 0; i < 5; i++)
             {
                 const float a = frand() * 6.2831853f;
                 s.ellipses.pushBack({core + glm::vec2{za::cos(a) * 0.24f + 0.1f, za::sin(a) * 0.2f},
-                    glm::vec2{0.09f + 0.07f * frand(), 0.08f + 0.06f * frand()}});
+                                     glm::vec2{0.09f + 0.07f * frand(), 0.08f + 0.06f * frand()}});
             }
-            for(int i = 0; i < 46; i++)
+            for (int i = 0; i < 46; i++)
             {
-                const float t = za::pow(frand(), 0.8f);
-                const float ang = (frand() + frand() + frand() - 1.5f) * 0.55f;
+                const float     t   = za::pow(frand(), 0.8f);
+                const float     ang = (frand() + frand() + frand() - 1.5f) * 0.55f;
                 const glm::vec2 dir{za::cos(ang), za::sin(ang)};
                 const glm::vec2 at = core + dir * (0.2f + t * 1.1f);
-                if(za::fabs(at.x) > 0.9f || za::fabs(at.y) > 0.9f)
+                if (za::fabs(at.x) > 0.9f || za::fabs(at.y) > 0.9f)
                 {
                     continue;
                 }
-                const float r = (0.07f * (1.f - t) + 0.014f) * (0.6f + 0.8f * frand());
+                const float r       = (0.07f * (1.f - t) + 0.014f) * (0.6f + 0.8f * frand());
                 const float stretch = 1.f + 2.5f * t * frand();
-                if(t > 0.2f && frand() < 0.55f)
+                if (t > 0.2f && frand() < 0.55f)
                 {
                     s.capsules.pushBack({at - dir * (0.05f + 0.22f * t), at, r * 0.3f, r});
                 }
@@ -544,7 +557,7 @@ struct GoreShape
             s.ellipses.pushBack({{-0.8f, (frand() - 0.5f) * 0.1f}, {0.14f, 0.34f + 0.1f * frand()}});
             s.ellipses.pushBack({{-0.72f, (frand() - 0.5f) * 0.3f}, {0.08f, 0.16f}});
             const int runs = 2 + static_cast<int>(frand() * 3.f);
-            for(int i = 0; i < runs; i++)
+            for (int i = 0; i < runs; i++)
             {
                 const float y = (static_cast<float>(i) + 0.5f) / runs * 0.56f - 0.28f + (frand() - 0.5f) * 0.08f;
                 s.runs.pushBack({-0.78f, -0.35f + frand() * 1.15f, y, 0.025f + 0.045f * frand(), frand() * 6.28f});
@@ -553,27 +566,27 @@ struct GoreShape
         }
         case Pool:
         {
-            s.edge = 0.6f;
+            s.edge  = 0.6f;
             s.lobes = 5 + static_cast<int>(frand() * 3.f);
-            for(int i = 0; i < 4; i++)
+            for (int i = 0; i < 4; i++)
             {
-                const float a = frand() * 6.2831853f;
+                const float     a = frand() * 6.2831853f;
                 const glm::vec2 dir{za::cos(a), za::sin(a)};
                 s.ellipses.pushBack({dir * (0.5f + 0.15f * frand()), glm::vec2{0.14f + 0.1f * frand()}});
             }
-            for(int i = 0; i < 10; i++)
+            for (int i = 0; i < 10; i++)
             {
                 const float a = frand() * 6.2831853f;
-                s.ellipses.pushBack(
-                    {glm::vec2{za::cos(a), za::sin(a)} * (0.78f + 0.12f * frand()), glm::vec2{0.015f + 0.025f * frand()}});
+                s.ellipses.pushBack({glm::vec2{za::cos(a), za::sin(a)} * (0.78f + 0.12f * frand()),
+                                     glm::vec2{0.015f + 0.025f * frand()}});
             }
             break;
         }
         case Footprint:
         {
-            // A boot's sole, the cell stretched along it (vr_bloodprints.cpp's aspect, about 2.6): the heel block at -x,
-            // a lighter waist along the outer side (-y), the forefoot widest at the ball, the toe rounded at +x, its
-            // inner side (+y) further out.
+            // A boot's sole, the cell stretched along it (vr_bloodprints.cpp's aspect, about 2.6): the heel block at
+            // -x, a lighter waist along the outer side (-y), the forefoot widest at the ball, the toe rounded at +x,
+            // its inner side (+y) further out.
             s.ellipses.pushBack({{-0.6f, -0.04f}, {0.26f, 0.66f}});
             s.ellipses.pushBack({{0.3f, 0.06f}, {0.48f, 0.8f}});
             s.ellipses.pushBack({{0.6f, 0.12f}, {0.24f, 0.64f}});
@@ -596,19 +609,19 @@ struct GoreShape
         case Splotch:
         {
             // A ragged blot, spikes thrown out from it ending in drops, drops round it.
-            s.edge = 0.3f;
-            s.lobes = 7 + static_cast<int>(frand() * 5.f);
+            s.edge           = 0.3f;
+            s.lobes          = 7 + static_cast<int>(frand() * 5.f);
             const int spikes = 8 + static_cast<int>(frand() * 6.f);
-            for(int i = 0; i < spikes; i++)
+            for (int i = 0; i < spikes; i++)
             {
-                const float a = (static_cast<float>(i) + frand() * 0.8f) / spikes * 6.2831853f;
+                const float     a = (static_cast<float>(i) + frand() * 0.8f) / spikes * 6.2831853f;
                 const glm::vec2 dir{za::cos(a), za::sin(a)};
-                const float len = 0.5f + 0.4f * frand();
-                const float w = 0.045f + 0.04f * frand();
+                const float     len = 0.5f + 0.4f * frand();
+                const float     w   = 0.045f + 0.04f * frand();
                 s.capsules.pushBack({dir * 0.2f, dir * len, w, w * 0.25f});
                 s.ellipses.pushBack({dir * (len + 0.03f), glm::vec2{w * (0.5f + 0.4f * frand())}});
             }
-            for(int i = 0; i < 26; i++)
+            for (int i = 0; i < 26; i++)
             {
                 const float a = frand() * 6.2831853f;
                 s.ellipses.pushBack(
@@ -616,7 +629,8 @@ struct GoreShape
             }
             break;
         }
-        default: break;
+        default:
+            break;
     }
     return s;
 }
@@ -626,33 +640,33 @@ struct GoreShape
 [[nodiscard]] glm::vec3 goreTexel(Kind kind, int seed, const GoreShape& s, glm::vec2 p)
 {
     const float d = goreDistance(s, seed, p);
-    if(d > 0.02f)
+    if (d > 0.02f)
     {
         return glm::vec3{1.f};
     }
-    const float cover = smoothstep(0.012f, -0.012f, d);
-    const float thick = smoothstep(0.f, kind == Pool ? -0.25f : -0.07f, d);
-    const float alpha = cover * (0.84f + 0.1f * noise(p * 14.f, seed) + 0.06f * noise(p * 45.f, seed + 1));
-    const glm::vec3 thin = kind == Pool ? glm::vec3{0.72f, 0.04f, 0.03f} : glm::vec3{0.8f, 0.05f, 0.04f};
-    const glm::vec3 deep = kind == Pool ? glm::vec3{0.38f, 0.015f, 0.01f} : glm::vec3{0.42f, 0.02f, 0.015f};
+    const float     cover = smoothstep(0.012f, -0.012f, d);
+    const float     thick = smoothstep(0.f, kind == Pool ? -0.25f : -0.07f, d);
+    const float     alpha = cover * (0.84f + 0.1f * noise(p * 14.f, seed) + 0.06f * noise(p * 45.f, seed + 1));
+    const glm::vec3 thin  = kind == Pool ? glm::vec3{0.72f, 0.04f, 0.03f} : glm::vec3{0.8f, 0.05f, 0.04f};
+    const glm::vec3 deep  = kind == Pool ? glm::vec3{0.38f, 0.015f, 0.01f} : glm::vec3{0.42f, 0.02f, 0.015f};
     const glm::vec3 color = glm::mix(thin, deep, thick * (0.75f + 0.25f * noise(p * 6.f, seed + 2)));
     return glm::mix(glm::vec3{1.f}, color, za::clamp(alpha, 0.f, 1.f));
 }
 
-// A print's texel (Footprint, Handprint), variant `variant` (0 the strongest; the later ones more worn): the gore's blood
-// over its shape, a boot's tread across it, blotchy where it printed less, the worn ones in patches and lighter.
+// A print's texel (Footprint, Handprint), variant `variant` (0 the strongest; the later ones more worn): the gore's
+// blood over its shape, a boot's tread across it, blotchy where it printed less, the worn ones in patches and lighter.
 [[nodiscard]] glm::vec3 printTexel(Kind kind, int variant, int seed, const GoreShape& s, glm::vec2 p)
 {
     const float d = goreDistance(s, seed, p);
-    if(d > 0.02f)
+    if (d > 0.02f)
     {
         return glm::vec3{1.f};
     }
     float cover = smoothstep(0.015f, -0.015f, d);
-    if(kind == Footprint)
+    if (kind == Footprint)
     {
         // The tread: lugs across it, a slight chevron, and the waist printing less.
-        const float t = p.x * 6.5f + za::fabs(p.y) * 1.1f;
+        const float t      = p.x * 6.5f + za::fabs(p.y) * 1.1f;
         const float groove = t - za::floor(t);
         cover *= 0.15f + 0.85f * smoothstep(0.12f, 0.22f, groove) * smoothstep(0.92f, 0.82f, groove);
         cover *= p.x > -0.36f && p.x < -0.1f ? 0.7f : 1.f;
@@ -661,8 +675,12 @@ struct GoreShape
     const float blot = noise(p * 6.f, seed) * 0.6f + noise(p * 15.f, seed + 3) * 0.4f;
     const float keep = variant == 0 ? 0.12f : variant == 1 ? 0.38f : 0.55f;
     cover *= smoothstep(keep - 0.08f, keep + 0.08f, blot);
-    const float alpha = cover * (variant == 0 ? 0.9f : variant == 1 ? 0.75f : 0.6f) * (0.85f + 0.15f * noise(p * 30.f, seed + 1));
-    const float thick = smoothstep(0.f, -0.12f, d) * (variant == 0 ? 1.f : 0.5f);
+    const float     alpha = cover *
+                            (variant == 0   ? 0.9f
+                             : variant == 1 ? 0.75f
+                                            : 0.6f) *
+                            (0.85f + 0.15f * noise(p * 30.f, seed + 1));
+    const float     thick = smoothstep(0.f, -0.12f, d) * (variant == 0 ? 1.f : 0.5f);
     const glm::vec3 color = glm::mix(glm::vec3{0.8f, 0.05f, 0.04f}, glm::vec3{0.42f, 0.02f, 0.015f}, thick);
     return glm::mix(glm::vec3{1.f}, color, za::clamp(alpha, 0.f, 1.f));
 }
@@ -672,10 +690,10 @@ struct GoreShape
 // by the colour. Linear in `f`, so that filtering and the fading vertex colour stay right.
 void encode(glm::vec3 f, unsigned char* out)
 {
-    f = glm::clamp(f, 0.f, 2.f);
-    const float dim = za::max(0.f, 1.f - za::min(f.r, f.g, f.b));
-    const glm::vec3 c = f - 1.f + dim;
-    for(int i = 0; i < 3; i++)
+    f                   = glm::clamp(f, 0.f, 2.f);
+    const float     dim = za::max(0.f, 1.f - za::min(f.r, f.g, f.b));
+    const glm::vec3 c   = f - 1.f + dim;
+    for (int i = 0; i < 3; i++)
     {
         out[i] = static_cast<unsigned char>(za::clamp(c[i], 0.f, 1.f) * 255.f + 0.5f);
     }
@@ -687,40 +705,45 @@ jobs::Site atlasSite{"decal atlas"}; // (its parallelFor: vr_jobs_sites)
 [[nodiscard]] za::Vector<unsigned char> buildAtlas()
 {
     za::Vector<unsigned char> rgba(atlasWidth * atlasHeight * 4, 0);
-    // The cells shared out among the game's threads (vr_jobs.hpp): each writes its own texels, its random numbers seeded
-    // by its number (the thread's own generator): the same atlas whatever ran it.
+    // The cells shared out among the game's threads (vr_jobs.hpp): each writes its own texels, its random numbers
+    // seeded by its number (the thread's own generator): the same atlas whatever ran it.
     const int cells = firstCell[KindCount - 1] + cellCount[KindCount - 1];
-    jobs::parallelFor(atlasSite, static_cast<za::SizeT>(cells), 1, [&](za::SizeT c0, za::SizeT c1) {
-        for(int cell = static_cast<int>(c0); cell < static_cast<int>(c1); cell++)
+    jobs::parallelFor(atlasSite,
+                      static_cast<za::SizeT>(cells),
+                      1,
+                      [&](za::SizeT c0, za::SizeT c1)
+    {
+        for (int cell = static_cast<int>(c0); cell < static_cast<int>(c1); cell++)
         {
             int kind = KindCount - 1;
-            while(cell < firstCell[kind])
+            while (cell < firstCell[kind])
             {
                 kind--;
             }
             const int seed = cell * 131 + 7;
-            rngState = static_cast<unsigned>(seed);
+            rngState       = static_cast<unsigned>(seed);
 
             // A chip's cracks (a few, jagged, out from the crater's edge) and flecks.
-            ChipShape chip;
+            ChipShape          chip;
             za::Vector<Crack>& cracks = chip.cracks;
-            if(kind == Hole)
+            if (kind == Hole)
             {
-                for(int i = 0; i < 70; i++)
+                for (int i = 0; i < 70; i++)
                 {
-                    const float ang = frand() * 6.2831853f;
+                    const float ang  = frand() * 6.2831853f;
                     const float dist = 0.28f + 0.5f * frand() * frand();
-                    chip.flecks.pushBack({glm::vec2{za::cos(ang), za::sin(ang)} * dist, 0.006f + frand() * 0.012f, glm::vec2{0.f}});
+                    chip.flecks.pushBack(
+                        {glm::vec2{za::cos(ang), za::sin(ang)} * dist, 0.006f + frand() * 0.012f, glm::vec2{0.f}});
                 }
                 const int count = 3 + static_cast<int>(frand() * 4.f);
-                for(int i = 0; i < count; i++)
+                for (int i = 0; i < count; i++)
                 {
-                    float ang = (static_cast<float>(i) + 0.2f + frand() * 0.6f) / count * 6.2831853f;
-                    glm::vec2 at = glm::vec2{za::cos(ang), za::sin(ang)} * 0.18f;
-                    Crack c{{at}, 0.012f + frand() * 0.012f};
+                    float       ang = (static_cast<float>(i) + 0.2f + frand() * 0.6f) / count * 6.2831853f;
+                    glm::vec2   at  = glm::vec2{za::cos(ang), za::sin(ang)} * 0.18f;
+                    Crack       c{{at}, 0.012f + frand() * 0.012f};
                     const float length = 0.25f + frand() * 0.45f;
-                    const int steps = 4 + static_cast<int>(frand() * 3.f);
-                    for(int s = 0; s < steps; s++)
+                    const int   steps  = 4 + static_cast<int>(frand() * 3.f);
+                    for (int s = 0; s < steps; s++)
                     {
                         ang += (frand() - 0.5f) * 0.9f;
                         at += glm::vec2{za::cos(ang), za::sin(ang)} * (length / steps);
@@ -728,58 +751,58 @@ jobs::Site atlasSite{"decal atlas"}; // (its parallelFor: vr_jobs_sites)
                     }
                     cracks.pushBack(ZA_MOVE(c));
                     // Now and then a branch off its middle.
-                    if(frand() < 0.4f)
+                    if (frand() < 0.4f)
                     {
                         const glm::vec2 from = cracks.back().points[cracks.back().points.size() / 2];
-                        const float b = ang + (frand() < 0.5f ? -0.8f : 0.8f);
+                        const float     b    = ang + (frand() < 0.5f ? -0.8f : 0.8f);
                         cracks.pushBack({{from, from + glm::vec2{za::cos(b), za::sin(b)} * (0.08f + frand() * 0.12f)},
-                            cracks.back().width * 0.6f});
+                                         cracks.back().width * 0.6f});
                     }
                 }
             }
 
             // Blood's satellite droplets and streaks (a drop cell: a few drops only).
             za::Vector<Blob> blobs;
-            const int count = kind == Blood ? 9 + static_cast<int>(frand() * 6) : kind == BloodDrop ? 4 : 0;
-            for(int i = 0; i < count; i++)
+            const int        count = kind == Blood ? 9 + static_cast<int>(frand() * 6) : kind == BloodDrop ? 4 : 0;
+            for (int i = 0; i < count; i++)
             {
-                const float ang = frand() * 6.2831853f;
-                const float dist = kind == Blood ? 0.45f + frand() * 0.45f : frand() * 0.55f;
+                const float     ang  = frand() * 6.2831853f;
+                const float     dist = kind == Blood ? 0.45f + frand() * 0.45f : frand() * 0.55f;
                 const glm::vec2 dir{za::cos(ang), za::sin(ang)};
-                const float streak = kind == Blood && frand() < 0.4f ? 1.f + frand() * 3.f : 0.f;
-                blobs.pushBack({dir * dist, (kind == Blood ? 0.03f : 0.08f) + frand() * (kind == Blood ? 0.06f : 0.12f),
-                    dir * streak});
+                const float     streak = kind == Blood && frand() < 0.4f ? 1.f + frand() * 3.f : 0.f;
+                blobs.pushBack(
+                    {dir * dist, (kind == Blood ? 0.03f : 0.08f) + frand() * (kind == Blood ? 0.06f : 0.12f), dir * streak});
             }
 
             // The gore's shapes.
             const GoreShape gore = goreKind(kind) ? goreShape(static_cast<Kind>(kind)) : GoreShape{};
 
             const int ox = (cell % cellsPerRow) * cellSize, oy = (cell / cellsPerRow) * cellSize;
-            for(int y = 0; y < cellSize; y++)
+            for (int y = 0; y < cellSize; y++)
             {
-                for(int x = 0; x < cellSize; x++)
+                for (int x = 0; x < cellSize; x++)
                 {
                     const glm::vec2 p{(x + 0.5f) / cellSize * 2.f - 1.f, (y + 0.5f) / cellSize * 2.f - 1.f};
-                    glm::vec3 f{1.f};
-                    if(kind == Hole)
+                    glm::vec3       f{1.f};
+                    if (kind == Hole)
                     {
                         f = chipTexel(seed, chip, p);
                     }
-                    else if(kind == Footprint || kind == Handprint)
+                    else if (kind == Footprint || kind == Handprint)
                     {
                         f = printTexel(static_cast<Kind>(kind), cell - firstCell[kind], seed, gore, p);
                     }
-                    else if(goreKind(kind))
+                    else if (goreKind(kind))
                     {
                         f = goreTexel(static_cast<Kind>(kind), seed, gore, p);
                     }
-                    else if(kind == Scuff)
+                    else if (kind == Scuff)
                     {
                         f = scuffTexel(seed, p);
                     }
                     else
                     {
-                        float alpha = 0.f;
+                        float     alpha = 0.f;
                         glm::vec3 color{1.f};
                         cellTexel(static_cast<Kind>(kind), seed, blobs, p, alpha, color);
                         f = glm::mix(glm::vec3{1.f}, color, za::clamp(alpha, 0.f, 1.f));
@@ -787,7 +810,7 @@ jobs::Site atlasSite{"decal atlas"}; // (its parallelFor: vr_jobs_sites)
                     // Faded out to nothing at the cell's border: filtering (and the smaller
                     // mipmaps) must not reach the next cell.
                     const int edge = za::min(x, y, cellSize - 1 - x, cellSize - 1 - y);
-                    f = glm::mix(glm::vec3{1.f}, f, smoothstep(3.f, 14.f, static_cast<float>(edge)));
+                    f              = glm::mix(glm::vec3{1.f}, f, smoothstep(3.f, 14.f, static_cast<float>(edge)));
                     encode(f, &rgba[((oy + y) * atlasWidth + ox + x) * 4]);
                 }
             }
@@ -796,24 +819,26 @@ jobs::Site atlasSite{"decal atlas"}; // (its parallelFor: vr_jobs_sites)
     return rgba;
 }
 
-// The atlas's texels, made from start-up on the game's threads (decals::init): buildAtlas reads nothing but its arguments
-// and constants, and the random numbers are the thread's own.
+// The atlas's texels, made from start-up on the game's threads (decals::init): buildAtlas reads nothing but its
+// arguments and constants, and the random numbers are the thread's own.
 jobs::Future<za::Vector<unsigned char>> atlasTexels;
 
 void makeAtlas()
 {
-    const double t0 = Sys_DoubleTime();
-    const bool ahead = atlasTexels.valid();
-    const za::Vector<unsigned char> rgba = ahead ? atlasTexels.get() : buildAtlas();
-    if(developer.value)
+    const double                    t0    = Sys_DoubleTime();
+    const bool                      ahead = atlasTexels.valid();
+    const za::Vector<unsigned char> rgba  = ahead ? atlasTexels.get() : buildAtlas();
+    if (developer.value)
     {
         za::U32 hash = 2166136261u; // (FNV-1a: the same atlas whatever made it)
-        for(const unsigned char t : rgba)
+        for (const unsigned char t : rgba)
         {
             hash = (hash ^ t) * 16777619u;
         }
-        Con_DPrintf("VR decals: the atlas %s (%.1f ms waited; texels %08x)\n", ahead ? "made ahead" : "made now",
-            (Sys_DoubleTime() - t0) * 1e3, hash);
+        Con_DPrintf("VR decals: the atlas %s (%.1f ms waited; texels %08x)\n",
+                    ahead ? "made ahead" : "made now",
+                    (Sys_DoubleTime() - t0) * 1e3,
+                    hash);
     }
     atlas = gfx::createTexture(atlasWidth, atlasHeight, rgba.data(), true, "decal atlas");
 }
@@ -826,30 +851,30 @@ void makeAtlas()
 [[nodiscard]] bool hitWorld(const glm::vec3& from, const glm::vec3& to, glm::vec3& where, glm::vec3& normal, float& fraction)
 {
     // With the permanent layer on, the brush models too: a mark on a door is baked into its faces.
-    trace_t tr = worldtrace::world(from, to, permdecals::on());
-    bool world = tr.fraction < 1.f && !tr.startsolid && !tr.allsolid;
+    trace_t tr    = worldtrace::world(from, to, permdecals::on());
+    bool    world = tr.fraction < 1.f && !tr.startsolid && !tr.allsolid;
     // A brush entity of its own file (or the map's, the permanent layer off) nearer: marked in its space (add).
-    if(trace_t te; entityAlong(from, to, world ? tr.fraction : 1.f, te) > 0)
+    if (trace_t te; entityAlong(from, to, world ? tr.fraction : 1.f, te) > 0)
     {
-        tr = te;
+        tr    = te;
         world = true;
     }
     // The boxes made in the game are the world's kind too (vr_brushes.cpp): the nearer of the two.
     glm::vec3 bw, bn;
-    float bf = 1.f;
-    if(brushes::traceLine(from, to, bw, bn, bf) && (!world || bf < tr.fraction))
+    float     bf = 1.f;
+    if (brushes::traceLine(from, to, bw, bn, bf) && (!world || bf < tr.fraction))
     {
-        where = bw;
-        normal = bn;
+        where    = bw;
+        normal   = bn;
         fraction = bf;
         return true;
     }
-    if(!world)
+    if (!world)
     {
         return false;
     }
-    where = worldtrace::endPos(tr);
-    normal = worldtrace::normal(tr);
+    where    = worldtrace::endPos(tr);
+    normal   = worldtrace::normal(tr);
     fraction = tr.fraction;
     return true;
 }
@@ -858,19 +883,19 @@ void makeAtlas()
 [[nodiscard]] bool nearest(const glm::vec3& org, float reach, const glm::vec3& prefer, glm::vec3& where, glm::vec3& normal)
 {
     const glm::vec3 dirs[] = {prefer, {0, 0, -1}, {1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}};
-    float best = 2.f;
-    for(const glm::vec3& d : dirs)
+    float           best   = 2.f;
+    for (const glm::vec3& d : dirs)
     {
-        if(glm::dot(d, d) < 0.5f)
+        if (glm::dot(d, d) < 0.5f)
         {
             continue;
         }
         glm::vec3 w, n;
-        float f;
-        if(hitWorld(org, org + glm::normalize(d) * reach, w, n, f) && f < best)
+        float     f;
+        if (hitWorld(org, org + glm::normalize(d) * reach, w, n, f) && f < best)
         {
-            best = f;
-            where = w;
+            best   = f;
+            where  = w;
             normal = n;
         }
     }
@@ -882,16 +907,16 @@ void clipPolygon(const za::Vector<glm::vec3>& poly, const glm::vec3& normal, flo
 {
     out.clear();
     const za::SizeT n = poly.size();
-    for(za::SizeT i = 0; i < n; i++)
+    for (za::SizeT i = 0; i < n; i++)
     {
-        const glm::vec3& a = poly[i];
-        const glm::vec3& b = poly[(i + 1) % n];
-        const float da = glm::dot(a, normal) - dist, db = glm::dot(b, normal) - dist;
-        if(da <= 0.f)
+        const glm::vec3& a  = poly[i];
+        const glm::vec3& b  = poly[(i + 1) % n];
+        const float      da = glm::dot(a, normal) - dist, db = glm::dot(b, normal) - dist;
+        if (da <= 0.f)
         {
             out.pushBack(a);
         }
-        if((da < 0.f && db > 0.f) || (da > 0.f && db < 0.f))
+        if ((da < 0.f && db > 0.f) || (da > 0.f && db < 0.f))
         {
             out.pushBack(a + (b - a) * (da / (da - db)));
         }
@@ -904,11 +929,11 @@ constexpr za::SizeT maxCorners = 32 * 3; // a mark's triangles' corners at most:
 void facePolygon(const qmodel_t* m, const msurface_t* s, za::Vector<glm::vec3>& poly)
 {
     poly.clear();
-    for(int e = 0; e < s->numedges; e++)
+    for (int e = 0; e < s->numedges; e++)
     {
-        const int se = m->surfedges[s->firstedge + e];
+        const int          se = m->surfedges[s->firstedge + e];
         const unsigned int vi = se >= 0 ? m->edges[se].v[0] : m->edges[-se].v[1];
-        const float* p = m->vertexes[vi].position;
+        const float*       p  = m->vertexes[vi].position;
         poly.pushBack({p[0], p[1], p[2]});
     }
 }
@@ -916,29 +941,32 @@ void facePolygon(const qmodel_t* m, const msurface_t* s, za::Vector<glm::vec3>& 
 // scratch.poly (a face facing `sn`) cut to decal `d`'s footprint, as triangles added to `tris`.
 void layOnFace(const Decal& d, const glm::vec3& sn, za::Vector<Corner>& tris)
 {
-    const float hu = glm::length(d.u), hv = glm::length(d.v);
-    const glm::vec3 U = d.u / hu, V = d.v / hv;
-    const float sideDist[4] = {glm::dot(d.centre, U) + hu, glm::dot(d.centre, -U) + hu, glm::dot(d.centre, V) + hv,
-        glm::dot(d.centre, -V) + hv};
-    const glm::vec3 sideNormal[4] = {U, -U, V, -V};
-    za::Vector<glm::vec3>& poly = scratch.poly;
-    za::Vector<glm::vec3>& clipped = scratch.clipped;
-    for(int k = 0; k < 4 && poly.size() >= 3; k++)
+    const float            hu = glm::length(d.u), hv = glm::length(d.v);
+    const glm::vec3        U = d.u / hu, V = d.v / hv;
+    const float            sideDist[4]   = {glm::dot(d.centre, U) + hu,
+                                            glm::dot(d.centre, -U) + hu,
+                                            glm::dot(d.centre, V) + hv,
+                                            glm::dot(d.centre, -V) + hv};
+    const glm::vec3        sideNormal[4] = {U, -U, V, -V};
+    za::Vector<glm::vec3>& poly          = scratch.poly;
+    za::Vector<glm::vec3>& clipped       = scratch.clipped;
+    for (int k = 0; k < 4 && poly.size() >= 3; k++)
     {
         clipPolygon(poly, sideNormal[k], sideDist[k], clipped);
         poly.swap(clipped);
     }
-    if(poly.size() < 3)
+    if (poly.size() < 3)
     {
         return;
     }
     // A fan of triangles, lifted off the face (not fighting it for depth), its cell
     // coordinates from where each corner is in the footprint.
-    const auto corner = [&](const glm::vec3& p) {
+    const auto corner = [&](const glm::vec3& p)
+    {
         const glm::vec3 r = p - d.centre;
         return Corner{p + sn * 0.2f, {glm::dot(r, U) / hu * 0.5f + 0.5f, glm::dot(r, V) / hv * 0.5f + 0.5f}};
     };
-    for(za::SizeT k = 1; k + 1 < poly.size() && tris.size() < maxCorners; k++)
+    for (za::SizeT k = 1; k + 1 < poly.size() && tris.size() < maxCorners; k++)
     {
         tris.pushBack(corner(poly[0]));
         tris.pushBack(corner(poly[k]));
@@ -949,69 +977,69 @@ void layOnFace(const Decal& d, const glm::vec3& sn, za::Vector<Corner>& tris)
 // Lays decal `d` (on a surface facing `n`) on the world: its footprint (the box of its centre, u
 // and v, `depth` deep either side of the surface) cut out of each face of the world in it that faces
 // about its way, as triangles (into `tris`, emptied first), lifted off the face a little. Faces are found down the BSP
-// tree (those on the nodes whose planes cross the box); sky, liquids and fences are left out. `brush`: the runtime brush
-// it was laid on (0: none, -1: more than one).
+// tree (those on the nodes whose planes cross the box); sky, liquids and fences are left out. `brush`: the runtime
+// brush it was laid on (0: none, -1: more than one).
 void clipToWorld(const Decal& d, const glm::vec3& n, float depth, za::Vector<Corner>& tris, int& brush)
 {
     tris.clear();
-    brush = 0;
-    const qmodel_t* m = cl.worldmodel;
-    const float hu = glm::length(d.u), hv = glm::length(d.v);
-    if(!m || !m->nodes || hu <= 0.f || hv <= 0.f)
+    brush              = 0;
+    const qmodel_t* m  = cl.worldmodel;
+    const float     hu = glm::length(d.u), hv = glm::length(d.v);
+    if (!m || !m->nodes || hu <= 0.f || hv <= 0.f)
     {
         return;
     }
-    const glm::vec3 extent = glm::abs(d.u) + glm::abs(d.v) + glm::abs(n) * depth;
-    const glm::vec3 lo = d.centre - extent, hi = d.centre + extent;
-    za::Vector<glm::vec3>& poly = scratch.poly;
-    const auto layOn = [&](const glm::vec3& sn) { layOnFace(d, sn, tris); };
-    const mnode_t* stack[256];
-    int top = 0;
-    stack[top++] = m->nodes + m->hulls[0].firstclipnode;
-    while(top > 0 && tris.size() < maxCorners)
+    const glm::vec3        extent = glm::abs(d.u) + glm::abs(d.v) + glm::abs(n) * depth;
+    const glm::vec3        lo = d.centre - extent, hi = d.centre + extent;
+    za::Vector<glm::vec3>& poly  = scratch.poly;
+    const auto             layOn = [&](const glm::vec3& sn) { layOnFace(d, sn, tris); };
+    const mnode_t*         stack[256];
+    int                    top = 0;
+    stack[top++]               = m->nodes + m->hulls[0].firstclipnode;
+    while (top > 0 && tris.size() < maxCorners)
     {
         const mnode_t* node = stack[--top];
-        if(node->contents < 0)
+        if (node->contents < 0)
         {
             continue; // a leaf
         }
         const mplane_t* plane = node->plane;
         const glm::vec3 pn{plane->normal[0], plane->normal[1], plane->normal[2]};
-        const float side = glm::dot(d.centre, pn) - plane->dist;
-        const float reach = glm::dot(extent, glm::abs(pn));
-        if(side > reach)
+        const float     side  = glm::dot(d.centre, pn) - plane->dist;
+        const float     reach = glm::dot(extent, glm::abs(pn));
+        if (side > reach)
         {
             stack[top++] = node->children[0];
             continue;
         }
-        if(side < -reach)
+        if (side < -reach)
         {
             stack[top++] = node->children[1];
             continue;
         }
-        if(top + 2 <= 256)
+        if (top + 2 <= 256)
         {
             stack[top++] = node->children[0];
             stack[top++] = node->children[1];
         }
 
         // The faces on this node's plane.
-        for(unsigned int i = 0; i < node->numsurfaces && tris.size() < maxCorners; i++)
+        for (unsigned int i = 0; i < node->numsurfaces && tris.size() < maxCorners; i++)
         {
             const msurface_t* s = m->surfaces + node->firstsurface + i;
-            if(s->flags & (SURF_DRAWSKY | SURF_DRAWTURB | SURF_DRAWFENCE | SURF_NOTEXTURE))
+            if (s->flags & (SURF_DRAWSKY | SURF_DRAWTURB | SURF_DRAWFENCE | SURF_NOTEXTURE))
             {
                 continue;
             }
-            if(s->maxs[0] < lo.x || s->mins[0] > hi.x || s->maxs[1] < lo.y || s->mins[1] > hi.y || s->maxs[2] < lo.z ||
+            if (s->maxs[0] < lo.x || s->mins[0] > hi.x || s->maxs[1] < lo.y || s->mins[1] > hi.y || s->maxs[2] < lo.z ||
                 s->mins[2] > hi.z)
             {
                 continue;
             }
-            const float flip = (s->flags & SURF_PLANEBACK) ? -1.f : 1.f;
-            const glm::vec3 sn = geom::vec(s->plane->normal) * flip;
-            const float off = glm::dot(d.centre, sn) - s->plane->dist * flip; // the centre in front of it (> 0)
-            if(glm::dot(sn, n) < 0.5f || za::fabs(off) > depth)
+            const float     flip = (s->flags & SURF_PLANEBACK) ? -1.f : 1.f;
+            const glm::vec3 sn   = geom::vec(s->plane->normal) * flip;
+            const float     off  = glm::dot(d.centre, sn) - s->plane->dist * flip; // the centre in front of it (> 0)
+            if (glm::dot(sn, n) < 0.5f || za::fabs(off) > depth)
             {
                 continue;
             }
@@ -1020,20 +1048,23 @@ void clipToWorld(const Decal& d, const glm::vec3& n, float depth, za::Vector<Cor
         }
     }
     // The boxes made in the game (vr_brushes.cpp): their faces in the footprint's box, as the world's.
-    brushes::facesIn(lo, hi, [&](const za::Vector<glm::vec3>& face, const glm::vec3& sn, int id) {
-        if(tris.size() >= maxCorners || face.size() < 3 || glm::dot(sn, n) < 0.5f ||
+    brushes::facesIn(lo,
+                     hi,
+                     [&](const za::Vector<glm::vec3>& face, const glm::vec3& sn, int id)
+    {
+        if (tris.size() >= maxCorners || face.size() < 3 || glm::dot(sn, n) < 0.5f ||
             za::fabs(glm::dot(d.centre - face[0], sn)) > depth)
         {
             return;
         }
         poly.clear();
-        for(const glm::vec3& p : face)
+        for (const glm::vec3& p : face)
         {
             poly.pushBack(p);
         }
         const za::SizeT before = tris.size();
         layOn(sn);
-        if(tris.size() > before)
+        if (tris.size() > before)
         {
             brush = brush == 0 || brush == id ? id : -1;
         }
@@ -1048,12 +1079,12 @@ void clipToWorld(const Decal& d, const glm::vec3& n, float depth, za::Vector<Cor
 // where the entity is drawn, each frame (moving, turning with it). Flat: the carved relief is the world's shader's.
 struct EntityDecal
 {
-    int ent = 0;
+    int             ent   = 0;
     const qmodel_t* model = nullptr;
-    Decal d; // in the model's space
+    Decal           d; // in the model's space
 };
-constexpr za::SizeT maxEntityDecals = 128;
-Ring<EntityDecal> entityDecals{maxEntityDecals};
+constexpr za::SizeT     maxEntityDecals = 128;
+Ring<EntityDecal>       entityDecals{maxEntityDecals};
 za::Vector<gfx::Vertex> entityVertices, entityLocal; // (drawEntityDecals')
 
 // Whether a mark on entity `e` is laid on it here (not the items' boxes, b_*.bsp; not the boxes made in the game,
@@ -1061,11 +1092,11 @@ za::Vector<gfx::Vertex> entityVertices, entityLocal; // (drawEntityDecals')
 [[nodiscard]] bool markable(const entity_t& e)
 {
     const qmodel_t* m = e.model;
-    if(!vr_decal_entities.value || !m || m->type != mod_brush || m == cl.worldmodel || VR_IsRuntimeBrushModel(m))
+    if (!vr_decal_entities.value || !m || m->type != mod_brush || m == cl.worldmodel || VR_IsRuntimeBrushModel(m))
     {
         return false;
     }
-    if(m->name[0] == '*')
+    if (m->name[0] == '*')
     {
         return !permdecals::on();
     }
@@ -1075,12 +1106,12 @@ za::Vector<gfx::Vertex> entityVertices, entityLocal; // (drawEntityDecals')
 // The markable brush entity along `from` -> `to` nearer than the world's `fraction` (1: none), or 0.
 [[nodiscard]] int entityAlong(const glm::vec3& from, const glm::vec3& to, float fraction, trace_t& tr)
 {
-    if(!vr_decal_entities.value)
+    if (!vr_decal_entities.value)
     {
         return 0;
     }
     int ent = 0;
-    tr = worldtrace::world(from, to, true, true, 0, 0, &ent);
+    tr      = worldtrace::world(from, to, true, true, 0, 0, &ent);
     return ent > 0 && tr.fraction < fraction && !tr.startsolid && markable(cl_entities[ent]) ? ent : 0;
 }
 
@@ -1088,27 +1119,27 @@ za::Vector<gfx::Vertex> entityVertices, entityLocal; // (drawEntityDecals')
 void clipToModel(const Decal& d, const qmodel_t* m, za::Vector<Corner>& tris)
 {
     tris.clear();
-    if(glm::length(d.u) <= 0.f || glm::length(d.v) <= 0.f)
+    if (glm::length(d.u) <= 0.f || glm::length(d.v) <= 0.f)
     {
         return;
     }
     const glm::vec3 extent = glm::abs(d.u) + glm::abs(d.v) + glm::abs(d.normal) * d.depth;
     const glm::vec3 lo = d.centre - extent, hi = d.centre + extent;
-    for(int i = 0; i < m->nummodelsurfaces && tris.size() < maxCorners; i++)
+    for (int i = 0; i < m->nummodelsurfaces && tris.size() < maxCorners; i++)
     {
         const msurface_t* s = m->surfaces + m->firstmodelsurface + i;
-        if(s->flags & (SURF_DRAWSKY | SURF_DRAWTURB | SURF_DRAWFENCE | SURF_NOTEXTURE))
+        if (s->flags & (SURF_DRAWSKY | SURF_DRAWTURB | SURF_DRAWFENCE | SURF_NOTEXTURE))
         {
             continue;
         }
-        if(s->maxs[0] < lo.x || s->mins[0] > hi.x || s->maxs[1] < lo.y || s->mins[1] > hi.y || s->maxs[2] < lo.z ||
+        if (s->maxs[0] < lo.x || s->mins[0] > hi.x || s->maxs[1] < lo.y || s->mins[1] > hi.y || s->maxs[2] < lo.z ||
             s->mins[2] > hi.z)
         {
             continue;
         }
-        const float flip = (s->flags & SURF_PLANEBACK) ? -1.f : 1.f;
-        const glm::vec3 sn = geom::vec(s->plane->normal) * flip;
-        if(glm::dot(sn, d.normal) < 0.5f || za::fabs(glm::dot(d.centre, sn) - s->plane->dist * flip) > d.depth)
+        const float     flip = (s->flags & SURF_PLANEBACK) ? -1.f : 1.f;
+        const glm::vec3 sn   = geom::vec(s->plane->normal) * flip;
+        if (glm::dot(sn, d.normal) < 0.5f || za::fabs(glm::dot(d.centre, sn) - s->plane->dist * flip) > d.depth)
         {
             continue;
         }
@@ -1121,30 +1152,30 @@ void clipToModel(const Decal& d, const qmodel_t* m, za::Vector<Corner>& tris)
 bool addOnEntity(int ent, const Decal& d)
 {
     entity_t& e = cl_entities[ent];
-    float mat[16];
+    float     mat[16];
     VR_BModelMatrix(&e, mat);
     const glm::mat4 toModel = glm::inverse(glm::make_mat4(mat));
     const glm::mat3 turn{toModel};
-    Decal local = d;
-    local.centre = glm::vec3{toModel * glm::vec4{d.centre, 1.f}};
-    local.u = turn * d.u;
-    local.v = turn * d.v;
-    local.normal = glm::normalize(turn * d.normal);
+    Decal           local = d;
+    local.centre          = glm::vec3{toModel * glm::vec4{d.centre, 1.f}};
+    local.u               = turn * d.u;
+    local.v               = turn * d.v;
+    local.normal          = glm::normalize(turn * d.normal);
     clipToModel(local, e.model, scratch.tris);
-    if(scratch.tris.empty())
+    if (scratch.tris.empty())
     {
         return false;
     }
-    if(entityDecals.full())
+    if (entityDecals.full())
     {
         entityDecals.popFront();
     }
     EntityDecal& slot = entityDecals.pushBack();
-    slot.ent = ent;
-    slot.model = e.model;
-    slot.d = local;
+    slot.ent          = ent;
+    slot.model        = e.model;
+    slot.d            = local;
     slot.d.tris.clear();
-    for(const Corner& c : scratch.tris)
+    for (const Corner& c : scratch.tris)
     {
         slot.d.tris.pushBack(c);
     }
@@ -1158,42 +1189,42 @@ bool addOnEntity(int ent, const Decal& d)
 {
     struct Candidate
     {
-        float weight;
+        float     weight;
         glm::vec3 pos;
     };
     Candidate best[4]{};
-    for(const modellight::MapLight& l : modellight::mapLights())
+    for (const modellight::MapLight& l : modellight::mapLights())
     {
-        const glm::vec3 d = l.pos - where;
-        const float dist = glm::length(d);
-        const float facing = dist > 1.f ? glm::dot(d, n) / dist : 0.f;
-        const float weight = (l.value - dist * za::max(l.scale, 0.01f)) * facing;
-        if(facing <= 0.05f || weight <= best[3].weight)
+        const glm::vec3 d      = l.pos - where;
+        const float     dist   = glm::length(d);
+        const float     facing = dist > 1.f ? glm::dot(d, n) / dist : 0.f;
+        const float     weight = (l.value - dist * za::max(l.scale, 0.01f)) * facing;
+        if (facing <= 0.05f || weight <= best[3].weight)
         {
             continue;
         }
         int i = 3;
-        for(; i > 0 && best[i - 1].weight < weight; i--)
+        for (; i > 0 && best[i - 1].weight < weight; i--)
         {
             best[i] = best[i - 1];
         }
         best[i] = {weight, l.pos};
     }
-    for(const Candidate& c : best)
+    for (const Candidate& c : best)
     {
-        if(c.weight <= 0.f)
+        if (c.weight <= 0.f)
         {
             break;
         }
         glm::vec3 w, hn;
-        float f;
-        if(hitWorld(where + n * 1.f, c.pos, w, hn, f))
+        float     f;
+        if (hitWorld(where + n * 1.f, c.pos, w, hn, f))
         {
             continue; // it does not see it
         }
-        const glm::vec3 d = c.pos - where;
+        const glm::vec3 d     = c.pos - where;
         const glm::vec3 along = d - n * glm::dot(d, n);
-        if(glm::length(along) > 0.05f * glm::length(d))
+        if (glm::length(along) > 0.05f * glm::length(d))
         {
             return glm::normalize(along);
         }
@@ -1212,7 +1243,7 @@ bool addOnEntity(int ent, const Decal& d)
 // settled with the permanent layer on, not lost.
 void bakeEarly(const Decal& d)
 {
-    if(d.brush != 0 || d.permTried || !permdecals::on())
+    if (d.brush != 0 || d.permTried || !permdecals::on())
     {
         return;
     }
@@ -1224,27 +1255,27 @@ void bakeEarly(const Decal& d)
 // buffer the slot's last mark had. `d` is moved in (its own vectors are not copied): `tris` may be its own triangles.
 void pushDecal(Decal&& d, const za::Vector<Corner>& tris, int max)
 {
-    while(decals.size() >= static_cast<za::SizeT>(max))
+    while (decals.size() >= static_cast<za::SizeT>(max))
     {
         bakeEarly(decals.front());
         popOldest();
     }
-    if(decals.capacity() != static_cast<za::SizeT>(max))
+    if (decals.capacity() != static_cast<za::SizeT>(max))
     {
         decals.setCapacity(static_cast<za::SizeT>(max));
     }
     Decal& slot = decals.pushBack();
     pushedEver++;
-    za::Vector<Corner> buffer = ZA_MOVE(slot.tris);
+    za::Vector<Corner>  buffer       = ZA_MOVE(slot.tris);
     za::Vector<za::U32> bucketBuffer = ZA_MOVE(slot.buckets);
-    za::Vector<za::U32> reachBuffer = ZA_MOVE(slot.reach);
-    const bool ownTris = &tris == &d.tris;
-    if(!ownTris)
+    za::Vector<za::U32> reachBuffer  = ZA_MOVE(slot.reach);
+    const bool          ownTris      = &tris == &d.tris;
+    if (!ownTris)
     {
         buffer.assignRange(tris.begin(), tris.end());
     }
     slot = ZA_MOVE(d);
-    if(!ownTris)
+    if (!ownTris)
     {
         slot.tris = ZA_MOVE(buffer); // (its triangles kept as moved in otherwise)
     }
@@ -1252,7 +1283,7 @@ void pushDecal(Decal&& d, const za::Vector<Corner>& tris, int max)
     slot.buckets.clear();
     slot.reach = ZA_MOVE(reachBuffer);
     slot.reach.clear();
-    slot.reachOf = 0;
+    slot.reachOf     = 0;
     slot.bucketsMask = 0;
     dropCount += isDrop(slot);
     worldDirty = true; // (the world's shader takes it in the next frame: in both eyes together)
@@ -1260,53 +1291,58 @@ void pushDecal(Decal&& d, const za::Vector<Corner>& tris, int max)
 
 // `carve`: carved (vr_decal_carve) as {its crater's depth in units (0 flat), radius over the mark's half size, rim's
 // height over its depth, core + 2 x shape} (Decal::carve).
-bool add(Kind kind, const glm::vec3& where, const glm::vec3& normal, float size, const MarkOptions& o = {},
-    const glm::vec4& carve = glm::vec4{0.f})
+bool add(Kind               kind,
+         const glm::vec3&   where,
+         const glm::vec3&   normal,
+         float              size,
+         const MarkOptions& o     = {},
+         const glm::vec4&   carve = glm::vec4{0.f})
 {
     QVR_PROFILE("decal add");
     const int max = static_cast<int>(vr_decal_max.value);
-    if(!vr_decals.value || max <= 0 || !cl.worldmodel)
+    if (!vr_decals.value || max <= 0 || !cl.worldmodel)
     {
         return false;
     }
-    if(addedFrame != host_framecount)
+    if (addedFrame != host_framecount)
     {
-        addedFrame = host_framecount;
+        addedFrame     = host_framecount;
         addedThisFrame = 0;
     }
-    if(++addedThisFrame > 64)
+    if (++addedThisFrame > 64)
     {
         return false; // a shotgun blast into a wall is enough at once (the gore spreads its own over frames)
     }
 
     // Not the same mark twice in one place (Quake's effect and Quake VR's for one hit).
-    for(za::SizeT k = 0; k < decals.size() && k < 16; k++)
+    for (za::SizeT k = 0; k < decals.size() && k < 16; k++)
     {
         const Decal& e = decals[decals.size() - 1 - k];
-        if(cl.time - e.born < 0.1 && glm::distance(e.centre, where) < 2.f && o.delay <= 0.f)
+        if (cl.time - e.born < 0.1 && glm::distance(e.centre, where) < 2.f && o.delay <= 0.f)
         {
             return false;
         }
     }
 
-    const glm::vec3 n = glm::normalize(normal);
-    const glm::vec3 t0 = glm::normalize(glm::cross(n, za::fabs(n.z) < 0.9f ? glm::vec3{0, 0, 1} : glm::vec3{1, 0, 0}));
-    const glm::vec3 t1 = glm::cross(n, t0);
-    const float ang = static_cast<float>(markDraw() % 6283u) * 0.001f;
-    glm::vec3 u = (t0 * za::cos(ang) + t1 * za::sin(ang));
+    const glm::vec3 n   = glm::normalize(normal);
+    const glm::vec3 t0  = glm::normalize(glm::cross(n, za::fabs(n.z) < 0.9f ? glm::vec3{0, 0, 1} : glm::vec3{1, 0, 0}));
+    const glm::vec3 t1  = glm::cross(n, t0);
+    const float     ang = static_cast<float>(markDraw() % 6283u) * 0.001f;
+    glm::vec3       u   = (t0 * za::cos(ang) + t1 * za::sin(ang));
     // Turned along `along` on the surface, if given (a spray's way, a run's down, a blade's groove).
     bool along = false;
-    if(const glm::vec3 a = o.along - n * glm::dot(o.along, n); glm::length(a) > 0.1f * glm::length(o.along) && glm::length(a) > 1e-4f)
+    if (const glm::vec3 a = o.along - n * glm::dot(o.along, n);
+        glm::length(a) > 0.1f * glm::length(o.along) && glm::length(a) > 1e-4f)
     {
-        u = glm::normalize(a);
+        u     = glm::normalize(a);
         along = true;
     }
     glm::vec3 v = glm::cross(n, u) * (o.mirror ? -1.f : 1.f);
-    if((kind == Hole || carve.x > 0.f) && !along)
+    if ((kind == Hole || carve.x > 0.f) && !along)
     {
         // Its relief lit from where the light comes from (v: the cell's lit side; a carved crater's guess at where the
         // baked light comes from, CarveAt); mirrored at random for variety (the light stays).
-        if(const glm::vec3 lit = lightAlong(where, n); glm::dot(lit, lit) > 0.f)
+        if (const glm::vec3 lit = lightAlong(where, n); glm::dot(lit, lit) > 0.f)
         {
             v = lit;
             u = glm::cross(v, n) * (markDraw() & 1u ? 1.f : -1.f);
@@ -1315,20 +1351,21 @@ bool add(Kind kind, const glm::vec3& where, const glm::vec3& normal, float size,
     // Laid on the world's faces under it, cut where they end (an edge, a corner): over a wall's
     // panels and recesses, the floor of an alcove, the steps of a stair. A run down a wall keeps
     // its top where it is.
-    const bool big = goreKind(kind);
+    const bool  big   = goreKind(kind);
     const float halfV = size * 0.5f, halfU = halfV * za::max(0.25f, o.aspect);
-    const int variant = o.variant >= 0 ? za::min(o.variant, cellCount[kind] - 1) : static_cast<int>(markDraw() % static_cast<za::U32>(cellCount[kind]));
+    const int   variant = o.variant >= 0 ? za::min(o.variant, cellCount[kind] - 1)
+                                         : static_cast<int>(markDraw() % static_cast<za::U32>(cellCount[kind]));
     Decal d{o.fromStart ? where + u * halfU : where, u * halfU, v * halfV, firstCell[kind] + variant, cl.time + o.delay};
-    d.grow = o.grow;
-    d.growFrom = za::clamp(o.growFrom, 0.f, 1.f);
+    d.grow      = o.grow;
+    d.growFrom  = za::clamp(o.growFrom, 0.f, 1.f);
     d.fromStart = o.fromStart;
-    d.darken = za::clamp(o.darken * (big ? za::clamp(vr_gore_decal_dark.value, 0.f, 2.f) : 1.f), 0.f, 0.9f);
-    d.normal = n;
-    d.depth = big ? za::clamp(halfV * 0.35f, 4.f, 12.f) : 3.f;
-    d.carve = carve.x > 0.f ? glm::vec4{carve.x, carve.y * halfV, carve.z, carve.w} : glm::vec4{0.f};
+    d.darken    = za::clamp(o.darken * (big ? za::clamp(vr_gore_decal_dark.value, 0.f, 2.f) : 1.f), 0.f, 0.9f);
+    d.normal    = n;
+    d.depth     = big ? za::clamp(halfV * 0.35f, 4.f, 12.f) : 3.f;
+    d.carve     = carve.x > 0.f ? glm::vec4{carve.x, carve.y * halfV, carve.z, carve.w} : glm::vec4{0.f};
     // On a brush entity of its own file (or the map's, the permanent layer off): laid on it, in its space.
     trace_t onEnt;
-    if(const int ent = entityAlong(where + n * 2.f, where - n * 3.f, 1.f, onEnt); ent > 0)
+    if (const int ent = entityAlong(where + n * 2.f, where - n * 3.f, 1.f, onEnt); ent > 0)
     {
         return addOnEntity(ent, d);
     }
@@ -1337,25 +1374,25 @@ bool add(Kind kind, const glm::vec3& where, const glm::vec3& normal, float size,
     // With the permanent layer on, its part on the brush models (doors, lifts) baked when it shows (at once,
     // or after its delay), in their own space: the live marks are the static world's.
     int onModels = 0;
-    if(permdecals::on())
+    if (permdecals::on())
     {
-        if(!atlas)
+        if (!atlas)
         {
             makeAtlas();
         }
         onModels = permdecals::bakeEntities(stampOf(d), d.born); // (shown later: baked then)
     }
-    if(tris.empty())
+    if (tris.empty())
     {
         return onModels > 0;
     }
-    // Straight into the permanent layer (MarkOptions::bakeNow): what bakeSettled does a tenth of a second later, without
-    // the ring's grid made again as it comes and as it goes.
-    if(o.bakeNow && permdecals::on() && d.brush == 0 && o.delay <= 0.f && d.carve.x <= 0.f &&
+    // Straight into the permanent layer (MarkOptions::bakeNow): what bakeSettled does a tenth of a second later,
+    // without the ring's grid made again as it comes and as it goes.
+    if (o.bakeNow && permdecals::on() && d.brush == 0 && o.delay <= 0.f && d.carve.x <= 0.f &&
         permdecals::pendingPages() < za::max(1, static_cast<int>(vr_permdecal_bake_max.value)))
     {
         QVR_PROFILE("decal baked at once");
-        if(permdecals::bakeWorld(stampOf(d)) > 0)
+        if (permdecals::bakeWorld(stampOf(d)) > 0)
         {
             bakedAtOnce++;
             return true;
@@ -1363,11 +1400,11 @@ bool add(Kind kind, const glm::vec3& where, const glm::vec3& normal, float size,
     }
     // Drops (a steady drip from wounds, gibs and ceilings) take at most a quarter of the marks: the
     // oldest drop goes, not a splat or a pool (the others keep their order).
-    if(kind == BloodDrop && dropCount >= za::max(16, max / 4))
+    if (kind == BloodDrop && dropCount >= za::max(16, max / 4))
     {
-        for(za::SizeT k = 0; k < decals.size(); k++)
+        for (za::SizeT k = 0; k < decals.size(); k++)
         {
-            if(isDrop(decals[k]))
+            if (isDrop(decals[k]))
             {
                 bakeEarly(decals[k]);
                 worldDirty = true;
@@ -1392,14 +1429,14 @@ bool add(Kind kind, const glm::vec3& where, const glm::vec3& normal, float size,
 // fromEffect). The expansions' and Arcane Dimensions' weapons send the same ones.
 enum class Impact
 {
-    Pellet,        // a shotgun's pellet, an enforcer's or a gunner's bullet (TE_GUNSHOT)
-    Nail,          // a nail (TE_SPIKE)
-    SuperNail,     // a super nail (TE_SUPERSPIKE)
-    LavaNail,      // Dissolution of Eternity's lava nails (TE_SPIKE, TE_SUPERSPIKE from a progs/lspike.mdl)
+    Pellet,    // a shotgun's pellet, an enforcer's or a gunner's bullet (TE_GUNSHOT)
+    Nail,      // a nail (TE_SPIKE)
+    SuperNail, // a super nail (TE_SUPERSPIKE)
+    LavaNail,  // Dissolution of Eternity's lava nails (TE_SPIKE, TE_SUPERSPIKE from a progs/lspike.mdl)
     LavaSuperNail,
-    MonsterSpike,  // a scrag's or a death knight's (TE_WIZSPIKE, TE_KNIGHTSPIKE)
-    Blow,          // a melee blow, a stuck axe, the grapple (the QC's bullet puffs and sparks)
-    Blast          // a rocket's, a grenade's (TE_EXPLOSION, TE_EXPLOSION2, the QC's explosions)
+    MonsterSpike, // a scrag's or a death knight's (TE_WIZSPIKE, TE_KNIGHTSPIKE)
+    Blow,         // a melee blow, a stuck axe, the grapple (the QC's bullet puffs and sparks)
+    Blast         // a rocket's, a grenade's (TE_EXPLOSION, TE_EXPLOSION2, the QC's explosions)
 };
 
 // Each's mark: its kind, size (and +- at random), its crater (depth in units, radius over the mark's half size, rim's
@@ -1407,45 +1444,53 @@ enum class Impact
 // cvar it grows with (as its square root, from that cvar's shipped value; none: nullptr).
 struct ImpactShape
 {
-    Kind kind;
-    float size, jitter;
-    float depth, radius, rim, core, shape;
+    Kind          kind;
+    float         size, jitter;
+    float         depth, radius, rim, core, shape;
     const cvar_t* damage;
-    float shipped;
+    float         shipped;
 };
 
 [[nodiscard]] ImpactShape impactShape(Impact what)
 {
-    switch(what)
+    switch (what)
     {
-        case Impact::Pellet: return {Hole, 6.5f, 1.f, 0.9f, 0.46f, 0.32f, 0.3f, 0.f, &vr_dmg_shotgun, 4.f};
-        case Impact::Nail: return {Hole, 7.f, 0.8f, 1.7f, 0.3f, 0.25f, 0.5f, 1.f, &vr_dmg_nail, 9.f};
-        case Impact::SuperNail: return {Hole, 9.f, 1.f, 2.2f, 0.34f, 0.25f, 0.5f, 1.f, &vr_dmg_super_nail, 18.f};
-        case Impact::LavaNail: return {Hole, 9.5f, 1.f, 2.f, 0.36f, 0.3f, 0.45f, 1.f, &vr_dmg_lava_nail, 15.f};
-        case Impact::LavaSuperNail: return {Hole, 11.f, 1.f, 2.4f, 0.37f, 0.3f, 0.45f, 1.f, &vr_dmg_lava_nail, 15.f};
-        case Impact::MonsterSpike: return {Hole, 8.f, 1.f, 1.6f, 0.34f, 0.25f, 0.45f, 1.f, nullptr, 1.f};
-        case Impact::Blow: return {Hole, 7.f, 1.f, 0.6f, 0.42f, 0.35f, 0.2f, 0.f, nullptr, 1.f};
-        case Impact::Blast: return {Scorch, 52.f, 8.f, 4.f, 0.46f, 0.4f, 0.f, 2.f, &vr_dmg_rocket, 100.f};
+        case Impact::Pellet:
+            return {Hole, 6.5f, 1.f, 0.9f, 0.46f, 0.32f, 0.3f, 0.f, &vr_dmg_shotgun, 4.f};
+        case Impact::Nail:
+            return {Hole, 7.f, 0.8f, 1.7f, 0.3f, 0.25f, 0.5f, 1.f, &vr_dmg_nail, 9.f};
+        case Impact::SuperNail:
+            return {Hole, 9.f, 1.f, 2.2f, 0.34f, 0.25f, 0.5f, 1.f, &vr_dmg_super_nail, 18.f};
+        case Impact::LavaNail:
+            return {Hole, 9.5f, 1.f, 2.f, 0.36f, 0.3f, 0.45f, 1.f, &vr_dmg_lava_nail, 15.f};
+        case Impact::LavaSuperNail:
+            return {Hole, 11.f, 1.f, 2.4f, 0.37f, 0.3f, 0.45f, 1.f, &vr_dmg_lava_nail, 15.f};
+        case Impact::MonsterSpike:
+            return {Hole, 8.f, 1.f, 1.6f, 0.34f, 0.25f, 0.45f, 1.f, nullptr, 1.f};
+        case Impact::Blow:
+            return {Hole, 7.f, 1.f, 0.6f, 0.42f, 0.35f, 0.2f, 0.f, nullptr, 1.f};
+        case Impact::Blast:
+            return {Scorch, 52.f, 8.f, 4.f, 0.46f, 0.4f, 0.f, 2.f, &vr_dmg_rocket, 100.f};
     }
     return {Hole, 6.5f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f, nullptr, 1.f};
 }
 
-// The melee marks laid lately (meleeEvent): the same blow's Quake effect (a gunshot's puff, sparks) leaves no pit of its
-// own next to one, nor does the same blow (a held prop's knock: its physics hit too) a second mark.
+// The melee marks laid lately (meleeEvent): the same blow's Quake effect (a gunshot's puff, sparks) leaves no pit of
+// its own next to one, nor does the same blow (a held prop's knock: its physics hit too) a second mark.
 struct RecentMelee
 {
     glm::vec3 at{0.f};
-    double time = -1.0;
+    double    time = -1.0;
 };
 constexpr int recentMeleeCount = 8;
-RecentMelee recentMelee[recentMeleeCount];
-int recentMeleeNext = 0;
+RecentMelee   recentMelee[recentMeleeCount];
+int           recentMeleeNext = 0;
 
 [[nodiscard]] bool meleeMarkNear(const glm::vec3& at, float within, double since)
 {
-    for(const RecentMelee& r : recentMelee)
+    for (const RecentMelee& r : recentMelee)
     {
-        if(r.time >= 0.0 && cl.time >= r.time && cl.time - r.time <= since && glm::distance(r.at, at) < within)
+        if (r.time >= 0.0 && cl.time >= r.time && cl.time - r.time <= since && glm::distance(r.at, at) < within)
         {
             return true;
         }
@@ -1453,24 +1498,26 @@ int recentMeleeNext = 0;
     return false;
 }
 
-// A mark of `what` laid at `where` (normal `normal`): carved, unless it is off (vr_decal_carve 0: Quake VR's flat marks,
-// their sizes as before carving).
+// A mark of `what` laid at `where` (normal `normal`): carved, unless it is off (vr_decal_carve 0: Quake VR's flat
+// marks, their sizes as before carving).
 bool impactMark(Impact what, const glm::vec3& where, const glm::vec3& normal)
 {
-    const ImpactShape s = impactShape(what);
-    const bool carving = vr_decal_carve.value != 0.f;
-    if((what == Impact::Pellet || what == Impact::Blow) && meleeMarkNear(where, 10.f, 0.25))
+    const ImpactShape s       = impactShape(what);
+    const bool        carving = vr_decal_carve.value != 0.f;
+    if ((what == Impact::Pellet || what == Impact::Blow) && meleeMarkNear(where, 10.f, 0.25))
     {
         return false; // a melee blow's own mark is there (meleeEvent)
     }
-    if(!carving)
+    if (!carving)
     {
-        const float size = s.kind == Scorch ? random(44.f, 60.f) : what == Impact::Blow ? random(6.f, 8.f) : random(5.5f, 7.5f);
+        const float size = s.kind == Scorch       ? random(44.f, 60.f)
+                           : what == Impact::Blow ? random(6.f, 8.f)
+                                                  : random(5.5f, 7.5f);
         return add(s.kind, where, normal, size);
     }
     const float grows = s.damage ? za::clamp(za::sqrt(za::max(s.damage->value, 0.f) / s.shipped), 0.6f, 1.8f) : 1.f;
-    const float wide = za::clamp(vr_decal_carve_size.value, 0.5f, 2.f);
-    const float size = (s.size + random(-s.jitter, s.jitter)) * grows * wide;
+    const float wide  = za::clamp(vr_decal_carve_size.value, 0.5f, 2.f);
+    const float size  = (s.size + random(-s.jitter, s.jitter)) * grows * wide;
     return add(s.kind, where, normal, size, {}, glm::vec4{s.depth * grows, s.radius, s.rim, s.core + 2.f * s.shape});
 }
 
@@ -1478,9 +1525,10 @@ bool impactMark(Impact what, const glm::vec3& where, const glm::vec3& normal)
 // below it (else nearest).
 void impactAt(Impact what, const glm::vec3& org, const glm::vec3& dir)
 {
-    glm::vec3 where, normal;
+    glm::vec3       where, normal;
     const glm::vec3 back = glm::dot(dir, dir) > 1e-4f ? -glm::normalize(dir) : glm::vec3{0.f};
-    if(what == Impact::Blast ? nearest(org, 64.f, glm::vec3{0, 0, -1}, where, normal) : nearest(org, 6.f, back, where, normal))
+    if (what == Impact::Blast ? nearest(org, 64.f, glm::vec3{0, 0, -1}, where, normal)
+                              : nearest(org, 6.f, back, where, normal))
     {
         (void)impactMark(what, where, normal);
     }
@@ -1503,21 +1551,26 @@ bool meleeMark(MeleeMark kind, const glm::vec3& where, const glm::vec3& normal, 
 {
     const float grows = za::clamp(za::sqrt(za::max(damage, 1.f) / 20.f), 0.6f, 1.8f);
     MarkOptions o;
-    if(kind == MeleeMark::Blunt)
+    if (kind == MeleeMark::Blunt)
     {
         // Shallow and round (a pellet's pit is 0.9 deep, 6.5 wide): its radius 0.48 of the mark's half size.
-        const float size = (12.f + random(-1.f, 1.f)) * grows * za::clamp(vr_decal_melee_blunt_size.value, 0.5f, 2.f);
+        const float size  = (12.f + random(-1.f, 1.f)) * grows * za::clamp(vr_decal_melee_blunt_size.value, 0.5f, 2.f);
         const float depth = 0.6f * grows * za::clamp(vr_decal_melee_blunt_depth.value, 0.f, 4.f);
         return add(Scuff, where, normal, size, o, glm::vec4{depth, 0.48f, 0.25f, 2.f * 3.f});
     }
     // The groove 0.6 of the mark's width across and of its length along, its length over its width the mark's aspect.
-    const float width = (kind == MeleeMark::Chop ? 5.f : 3.6f) * za::sqrt(grows) * za::clamp(vr_decal_melee_slash_width.value, 0.5f, 2.f);
-    const float length = (kind == MeleeMark::Stab ? 7.f : kind == MeleeMark::Chop ? 15.f : 26.f) * grows *
-                         za::clamp(vr_decal_melee_slash_length.value, 0.5f, 2.f) * random(0.85f, 1.15f);
-    const float depth = (kind == MeleeMark::Chop ? 1.1f : kind == MeleeMark::Stab ? 1.f : 0.8f) * grows *
-                        za::clamp(vr_decal_melee_slash_depth.value, 0.f, 4.f);
-    o.along = line;
-    o.aspect = za::max(1.f, length / width);
+    const float width  = (kind == MeleeMark::Chop ? 5.f : 3.6f) * za::sqrt(grows) *
+                         za::clamp(vr_decal_melee_slash_width.value, 0.5f, 2.f);
+    const float length = (kind == MeleeMark::Stab   ? 7.f
+                          : kind == MeleeMark::Chop ? 15.f
+                                                    : 26.f) *
+                         grows * za::clamp(vr_decal_melee_slash_length.value, 0.5f, 2.f) * random(0.85f, 1.15f);
+    const float depth  = (kind == MeleeMark::Chop   ? 1.1f
+                          : kind == MeleeMark::Stab ? 1.f
+                                                    : 0.8f) *
+                         grows * za::clamp(vr_decal_melee_slash_depth.value, 0.f, 4.f);
+    o.along            = line;
+    o.aspect           = za::max(1.f, length / width);
     return add(Scuff, where, normal, width, o, glm::vec4{depth, 0.6f, 0.2f, 2.f * 4.f});
 }
 
@@ -1525,10 +1578,10 @@ bool meleeMark(MeleeMark kind, const glm::vec3& where, const glm::vec3& normal, 
 // the last updates (the nail goes in the message that brings its hit).
 [[nodiscard]] bool lavaNailNear(const glm::vec3& pos)
 {
-    for(int i = 1; i < cl.num_entities; i++)
+    for (int i = 1; i < cl.num_entities; i++)
     {
         const entity_t& e = cl_entities[i];
-        if(e.model && e.msgtime >= cl.mtime[1] - 0.001 && !q_strcasecmp(e.model->name, "progs/lspike.mdl") &&
+        if (e.model && e.msgtime >= cl.mtime[1] - 0.001 && !q_strcasecmp(e.model->name, "progs/lspike.mdl") &&
             glm::distance(geom::vec(e.origin), pos) < 160.f)
         {
             return true;
@@ -1543,58 +1596,58 @@ bool meleeMark(MeleeMark kind, const glm::vec3& where, const glm::vec3& normal, 
 struct Gib
 {
     const qmodel_t* model = nullptr;
-    double seen = 0.0;       // cl.time it was last drawn,
-    glm::vec3 origin{0.f};   // and where
-    double msgTime = 0.0;    // the server message `velocity` is from
-    glm::vec3 velocity{0.f}; // between its last two positions from the server
-    bool moving = false;     // `velocity` is known
-    float sinceTrail = 0.f;  // units travelled since the last trail particles,
-    float sinceDrop = 0.f;   // and since the last drop on the floor
-    int dropsLeft = 0;       // a gib bleeds dry
-    double splatTime = 0.0;  // its last splat
-    double stillSince = 0.0; // cl.time it stopped moving (0: moving)
-    bool restChecked = false; // looked under it since it stopped,
-    bool hanging = false;     // nothing under it (stuck to a ceiling or a wall, or held): it drips
-    int pools = 0;            // pools left under it at rest (vr_gore)
+    double          seen  = 0.0;         // cl.time it was last drawn,
+    glm::vec3       origin{0.f};         // and where
+    double          msgTime = 0.0;       // the server message `velocity` is from
+    glm::vec3       velocity{0.f};       // between its last two positions from the server
+    bool            moving      = false; // `velocity` is known
+    float           sinceTrail  = 0.f;   // units travelled since the last trail particles,
+    float           sinceDrop   = 0.f;   // and since the last drop on the floor
+    int             dropsLeft   = 0;     // a gib bleeds dry
+    double          splatTime   = 0.0;   // its last splat
+    double          stillSince  = 0.0;   // cl.time it stopped moving (0: moving)
+    bool            restChecked = false; // looked under it since it stopped,
+    bool            hanging     = false; // nothing under it (stuck to a ceiling or a wall, or held): it drips
+    int             pools       = 0;     // pools left under it at rest (vr_gore)
 };
 
 ankerl::unordered_dense::map<int, Gib> gibs;
-int gibsPrunedFrame = 0;
+int                                    gibsPrunedFrame = 0;
 
 // A ragdoll's limbs flung (limbTrail), by entity and limb: where each end was last drawn.
 struct Limb
 {
     glm::vec3 at{0.f};
-    double seen = 0.0;
-    float sinceTrail = 0.f, sinceDrop = 0.f;
-    int dropsLeft = 0;
+    double    seen       = 0.0;
+    float     sinceTrail = 0.f, sinceDrop = 0.f;
+    int       dropsLeft = 0;
 };
 ankerl::unordered_dense::map<int, Limb> limbs;
-int limbsPrunedFrame = 0;
-int limbsBled = 0;      // frames a ragdoll's limb bled a trail (limbTrail), since the engine started (vr_decal_count)
-int limbsSpared = 0;    // ... and frames one was flung as fast without bleeding: an unwounded live one's (vr_decal_count)
-constexpr int limbDrops = 6;           // drops a limb leaves in all
+int                                     limbsPrunedFrame = 0;
+int limbsBled   = 0; // frames a ragdoll's limb bled a trail (limbTrail), since the engine started (vr_decal_count)
+int limbsSpared = 0; // ... and frames one was flung as fast without bleeding: an unwounded live one's (vr_decal_count)
+constexpr int   limbDrops      = 6;     // drops a limb leaves in all
 constexpr float limbBleedSpeed = 150.f; // units/s: a limb flung faster than this bleeds a trail
 
 // Hipnotic's bullet holes turned into chips (VR_BulletHoleSprite), by entity number: where they were.
 ankerl::unordered_dense::map<int, glm::vec3> holes;
-int holesPrunedFrame = 0;
+int                                          holesPrunedFrame = 0;
 
-constexpr int gibDrops = 64;           // drops a gib leaves in all
-constexpr float gibTrailSpacing = 5.f; // units between trail particles (vr_gib_blood_trail 1)
-constexpr float gibDropSpacing = 20.f; // and between drops
-constexpr float gibSplatSpeed = 150.f; // units/s it must go at, and its velocity turn, to splat
+constexpr int   gibDrops        = 64;    // drops a gib leaves in all
+constexpr float gibTrailSpacing = 5.f;   // units between trail particles (vr_gib_blood_trail 1)
+constexpr float gibDropSpacing  = 20.f;  // and between drops
+constexpr float gibSplatSpeed   = 150.f; // units/s it must go at, and its velocity turn, to splat
 
 // Calls `f` every `spacing` units along `from` -> `to` (at most `max` times), `since` carrying the
 // distance travelled since the last one over from call to call.
 template <typename F>
 void along(const glm::vec3& from, const glm::vec3& to, float spacing, float& since, int max, F&& f)
 {
-    const glm::vec3 d = to - from;
-    const float len = glm::length(d);
-    float at = za::max(0.f, spacing - since); // how far along the next one is
-    int n = 0;
-    while(at <= len && n < max)
+    const glm::vec3 d   = to - from;
+    const float     len = glm::length(d);
+    float           at  = za::max(0.f, spacing - since); // how far along the next one is
+    int             n   = 0;
+    while (at <= len && n < max)
     {
         f(from + d * (len > 0.f ? at / len : 0.f));
         at += spacing;
@@ -1607,9 +1660,9 @@ void along(const glm::vec3& from, const glm::vec3& to, float spacing, float& sin
 void drip(const glm::vec3& org)
 {
     const glm::vec3 o = org + glm::vec3{random(-2.f, 2.f), random(-2.f, 2.f), 0.f};
-    glm::vec3 where, normal;
-    float f;
-    if(hitWorld(o, o - glm::vec3{0, 0, 128}, where, normal, f) && normal.z > 0.6f)
+    glm::vec3       where, normal;
+    float           f;
+    if (hitWorld(o, o - glm::vec3{0, 0, 128}, where, normal, f) && normal.z > 0.6f)
     {
         // Low over the floor (sliding, rolling, carried low) a smear; from higher, smaller drops. As
         // big as Quake's gibs call for (a gib is 10-30 units across).
@@ -1622,24 +1675,24 @@ void drip(const glm::vec3& org)
 void splat(const glm::vec3& from, const glm::vec3& to, const glm::vec3& oldVelocity, const glm::vec3& change)
 {
     const float strength = glm::length(change);
-    const float reach = glm::distance(from, to) + 16.f; // a gib's box is about this big
-    glm::vec3 where, normal;
-    float f;
+    const float reach    = glm::distance(from, to) + 16.f; // a gib's box is about this big
+    glm::vec3   where, normal;
+    float       f;
     // The surface pushed it back along its normal, so it lies the other way (else ahead of it).
-    if(!hitWorld(from, from - change / strength * reach, where, normal, f) &&
-       !hitWorld(from, from + glm::normalize(oldVelocity) * reach, where, normal, f))
+    if (!hitWorld(from, from - change / strength * reach, where, normal, f) &&
+        !hitWorld(from, from + glm::normalize(oldVelocity) * reach, where, normal, f))
     {
         return;
     }
     // With the gore (vr_gore), a big splat, runs down a wall, drips from a ceiling.
-    if(!gore::gibImpact(where, normal, strength, oldVelocity))
+    if (!gore::gibImpact(where, normal, strength, oldVelocity))
     {
         add(Blood, where, normal, za::clamp(16.f + strength * 0.03f, 16.f, 40.f));
     }
 
     // Quake VR's blood (Quake's own with vr_particles 0).
     vec3_t org, dir;
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
         org[i] = where[i] + normal[i] * 2.f;
         dir[i] = normal[i] * 2.f;
@@ -1652,8 +1705,8 @@ void splat(const glm::vec3& from, const glm::vec3& to, const glm::vec3& oldVeloc
 void drop(const glm::vec3& org, float size)
 {
     glm::vec3 where, normal;
-    float f;
-    if(vr_decals.value && cl.worldmodel &&
+    float     f;
+    if (vr_decals.value && cl.worldmodel &&
         hitWorld(org + glm::vec3{0, 0, 2}, org - glm::vec3{0, 0, 16}, where, normal, f) && normal.z > 0.6f)
     {
         add(BloodDrop, where, normal, size);
@@ -1664,7 +1717,7 @@ bool place(Mark mark, const glm::vec3& where, const glm::vec3& normal, float siz
 {
     constexpr Kind kinds[] = {Blood, BloodDrop, Splatter, Streak, Pool, Splotch, Footprint, Handprint};
     const bool placed = vr_decals.value && cl.worldmodel && add(kinds[static_cast<int>(mark)], where, normal, size, o);
-    if(placed && mark == Mark::Pool)
+    if (placed && mark == Mark::Pool)
     {
         goresound::notePool(where, normal, size); // (wet underfoot: vr_goresound.cpp)
     }
@@ -1685,14 +1738,14 @@ bool trace(const glm::vec3& from, const glm::vec3& to, glm::vec3& where, glm::ve
 void chip(const glm::vec3& org)
 {
     glm::vec3 where, normal;
-    if(vr_decals.value && cl.worldmodel && nearest(org, 8.f, glm::vec3{0.f}, where, normal))
+    if (vr_decals.value && cl.worldmodel && nearest(org, 8.f, glm::vec3{0.f}, where, normal))
     {
         // Onto the surface straight under it (`nearest` looks along the axes only).
         glm::vec3 w, n;
-        float f;
-        if(hitWorld(org + normal * 2.f, org - normal * 8.f, w, n, f))
+        float     f;
+        if (hitWorld(org + normal * 2.f, org - normal * 8.f, w, n, f))
         {
-            where = w;
+            where  = w;
             normal = n;
         }
         (void)impactMark(Impact::Pellet, where, normal);
@@ -1701,25 +1754,25 @@ void chip(const glm::vec3& org)
 
 bool meleeEvent(const glm::vec3& org, const glm::vec3& dir, int preset, int count)
 {
-    if(preset != EventMeleeMark)
+    if (preset != EventMeleeMark)
     {
         return false;
     }
     flatxhair::noteMeleeMark(org); // (vr_flat_xhair_probe: where the blow landed against the crosshair)
-    if(!vr_decals.value || !vr_decal_melee.value || !vr_decal_carve.value || !cl.worldmodel)
+    if (!vr_decals.value || !vr_decal_melee.value || !vr_decal_carve.value || !cl.worldmodel)
     {
         return true; // (the blow's Quake effect leaves its pit, as before)
     }
-    const int kind = za::clamp(count / 1000, 0, 3);
-    const float damage = static_cast<float>(count % 1000) * 0.25f;
-    const glm::vec3 d = glm::dot(dir, dir) > 1e-4f ? glm::normalize(dir) : glm::vec3{0.f};
-    glm::vec3 where, normal;
-    if(!nearest(org, 8.f, kind == 0 ? d : glm::vec3{0.f}, where, normal) || meleeMarkNear(where, 6.f, 0.15))
+    const int       kind   = za::clamp(count / 1000, 0, 3);
+    const float     damage = static_cast<float>(count % 1000) * 0.25f;
+    const glm::vec3 d      = glm::dot(dir, dir) > 1e-4f ? glm::normalize(dir) : glm::vec3{0.f};
+    glm::vec3       where, normal;
+    if (!nearest(org, 8.f, kind == 0 ? d : glm::vec3{0.f}, where, normal) || meleeMarkNear(where, 6.f, 0.15))
     {
         return true;
     }
     recentMelee[recentMeleeNext] = {where, cl.time};
-    recentMeleeNext = (recentMeleeNext + 1) % recentMeleeCount;
+    recentMeleeNext              = (recentMeleeNext + 1) % recentMeleeCount;
     (void)meleeMark(static_cast<MeleeMark>(kind), where, normal, kind == 0 ? glm::vec3{0.f} : d, damage);
     return true;
 }
@@ -1727,7 +1780,7 @@ bool meleeEvent(const glm::vec3& org, const glm::vec3& dir, int preset, int coun
 void propHit(const glm::vec3& at, const glm::vec3& normal, float speed, float mass)
 {
     const float least = vr_decal_melee_prop_speed.value;
-    if(least <= 0.f || speed < least || !sv.active || sv.datagram.cursize > MAX_DATAGRAM - 24)
+    if (least <= 0.f || speed < least || !sv.active || sv.datagram.cursize > MAX_DATAGRAM - 24)
     {
         return;
     }
@@ -1735,11 +1788,11 @@ void propHit(const glm::vec3& at, const glm::vec3& normal, float speed, float ma
     const float damage = 20.f * (speed / 10.f) * za::clamp(za::pow(za::max(mass, 0.1f) / 10.f, 1.f / 3.f), 0.5f, 1.6f);
     MSG_WriteByte(&sv.datagram, protocol::svc_quakevr);
     MSG_WriteByte(&sv.datagram, protocol::QVR_SVC_PARTICLE2);
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
         MSG_WriteCoord(&sv.datagram, at[i] + normal[i] * 2.f, sv.protocolflags);
     }
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
         MSG_WriteChar(&sv.datagram, CLAMP(-127, static_cast<int>(-normal[i] * 7.f * 16.f), 127));
     }
@@ -1750,23 +1803,24 @@ void propHit(const glm::vec3& at, const glm::vec3& normal, float speed, float ma
 
 double nextScorch = 0.0; // fromEffect's flamethrower scorches: none before this (cl.time), a few a second at most
 // fromEffect's Preset::AdFlameHit: where the last flameHitRing flames' scorches went (far away at first).
-constexpr int flameHitRing = 24;
+constexpr int flameHitRing  = 24;
 constexpr int flameHitStack = 6;
 glm::vec3 flameHits[flameHitRing]{glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f},
-    glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f},
-    glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f},
-    glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f}};
-int flameHitNext = 0;
+                                  glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f},
+                                  glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f},
+                                  glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f},
+                                  glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f}};
+int       flameHitNext = 0;
 
-// The live scorches among the newest 64 marks within `radius` of `where`, on a surface facing the same way (fromEffect's
-// flamethrower scorches with the permanent layer off: a few a spot, darkening it, then no more).
+// The live scorches among the newest 64 marks within `radius` of `where`, on a surface facing the same way
+// (fromEffect's flamethrower scorches with the permanent layer off: a few a spot, darkening it, then no more).
 [[nodiscard]] int liveScorchesAt(const glm::vec3& where, const glm::vec3& normal, float radius)
 {
     int n = 0;
-    for(za::SizeT k = 0; k < decals.size() && k < 64; k++)
+    for (za::SizeT k = 0; k < decals.size() && k < 64; k++)
     {
         const Decal& e = decals[decals.size() - 1 - k];
-        if(e.cell >= firstCell[Scorch] && e.cell < firstCell[Scorch] + cellCount[Scorch] &&
+        if (e.cell >= firstCell[Scorch] && e.cell < firstCell[Scorch] + cellCount[Scorch] &&
             glm::dot(e.normal, normal) > 0.9f && glm::distance(e.centre, where) < radius)
         {
             n++;
@@ -1775,16 +1829,18 @@ int flameHitNext = 0;
     return n;
 }
 
-// Lightning striking a surface: a lasting burn, as the flamethrowers' (a ragged patch baked at once: archive/ROUND24.md, "Lightning burn
-// marks"). A bolt held on a spot marks vr_lightning_burn_stack times there and no more, one every vr_lightning_burn_gap s at
-// most, so a held beam doesn't fill the permanent layer. None in a liquid (under water), none on the sky.
-double nextBurn = 0.0;
+// Lightning striking a surface: a lasting burn, as the flamethrowers' (a ragged patch baked at once:
+// archive/ROUND24.md, "Lightning burn marks"). A bolt held on a spot marks vr_lightning_burn_stack times there and no
+// more, one every vr_lightning_burn_gap s at most, so a held beam doesn't fill the permanent layer. None in a liquid
+// (under water), none on the sky.
+double        nextBurn = 0.0;
 constexpr int burnRing = 24;
-glm::vec3 burnHits[burnRing]{glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f},
-    glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f},
-    glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f},
-    glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f}};
-int burnNext = 0;
+glm::vec3     burnHits[burnRing]{glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f},
+                                 glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f},
+                                 glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f},
+                                 glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f},
+                                 glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f}, glm::vec3{1e9f}};
+int           burnNext = 0;
 
 [[nodiscard]] int worldContents(const glm::vec3& p)
 {
@@ -1795,61 +1851,64 @@ int burnNext = 0;
 void lightningBurn(const glm::vec3& org, const glm::vec3& along)
 {
     const float wide = vr_lightning_burn_size.value;
-    if(wide <= 0.f || (cl.time < nextBurn && cl.time >= nextBurn - 1.0) || worldtrace::isLiquid(worldContents(org)))
+    if (wide <= 0.f || (cl.time < nextBurn && cl.time >= nextBurn - 1.0) || worldtrace::isLiquid(worldContents(org)))
     {
         return;
     }
     glm::vec3 where, normal;
-    if(!nearest(org, 12.f, along, where, normal) || worldContents(where - normal * 2.f) == CONTENTS_SKY)
+    if (!nearest(org, 12.f, along, where, normal) || worldContents(where - normal * 2.f) == CONTENTS_SKY)
     {
         return;
     }
-    const float size = wide * random(0.8f, 1.25f);
-    int stacked = 0;
-    for(const glm::vec3& p : burnHits)
+    const float size    = wide * random(0.8f, 1.25f);
+    int         stacked = 0;
+    for (const glm::vec3& p : burnHits)
     {
         stacked += glm::distance(p, where) < size * 0.4f ? 1 : 0;
     }
-    if(stacked >= static_cast<int>(vr_lightning_burn_stack.value) || (!permdecals::on() && liveScorchesAt(where, normal, size * 0.5f) >= 3))
+    if (stacked >= static_cast<int>(vr_lightning_burn_stack.value) ||
+        (!permdecals::on() && liveScorchesAt(where, normal, size * 0.5f) >= 3))
     {
         return;
     }
-    nextBurn = cl.time + za::max(0.f, vr_lightning_burn_gap.value);
+    nextBurn           = cl.time + za::max(0.f, vr_lightning_burn_gap.value);
     burnHits[burnNext] = where;
-    burnNext = (burnNext + 1) % burnRing;
-    const glm::vec3 t1 = glm::normalize(glm::cross(normal, glm::abs(normal.z) < 0.9f ? glm::vec3{0.f, 0.f, 1.f} : glm::vec3{1.f, 0.f, 0.f}));
+    burnNext           = (burnNext + 1) % burnRing;
+    const glm::vec3 t1 = glm::normalize(
+        glm::cross(normal, glm::abs(normal.z) < 0.9f ? glm::vec3{0.f, 0.f, 1.f} : glm::vec3{1.f, 0.f, 0.f}));
     const glm::vec3 t2 = glm::cross(normal, t1);
-    const float a = random(0.f, 6.2831853f);
-    MarkOptions o;
+    const float     a  = random(0.f, 6.2831853f);
+    MarkOptions     o;
     o.bakeNow = true;
-    o.along = t1 * za::cos(a + 1.3f) + t2 * za::sin(a + 1.3f);
-    o.aspect = random(1.f, 1.6f);
+    o.along   = t1 * za::cos(a + 1.3f) + t2 * za::sin(a + 1.3f);
+    o.aspect  = random(1.f, 1.6f);
     add(Scorch, where + (t1 * za::cos(a) + t2 * za::sin(a)) * (size * random(0.f, 0.3f)), normal, size, o);
 }
 
 void fromEffect(const glm::vec3& org, const glm::vec3& dir, particles::Preset preset, int count)
 {
     using particles::Preset;
-    if(!vr_decals.value || !cl.worldmodel)
+    if (!vr_decals.value || !cl.worldmodel)
     {
         return;
     }
-    glm::vec3 where, normal;
-    float f;
+    glm::vec3       where, normal;
+    float           f;
     const glm::vec3 back = glm::dot(dir, dir) > 1e-4f ? -glm::normalize(dir) : glm::vec3{0.f};
-    switch(preset)
+    switch (preset)
     {
         case Preset::Blood: // a pool on the floor below, spatter on a wall near by
         {
             const float size = za::clamp(8.f + count * 0.4f, 8.f, 28.f);
-            if(hitWorld(org, org - glm::vec3{0, 0, 160}, where, normal, f) && normal.z > 0.6f)
+            if (hitWorld(org, org - glm::vec3{0, 0, 160}, where, normal, f) && normal.z > 0.6f)
             {
                 add(Blood, where, normal, size * (0.8f + f * 0.6f)); // the farther it falls, the wider it spreads
             }
             // (With the gore, its sprays mark the walls: vr_gore.cpp.)
-            const float a = random(0.f, 6.2831853f);
-            const glm::vec3 side = glm::dot(dir, dir) > 1e-4f ? glm::normalize(dir) : glm::vec3{za::cos(a), za::sin(a), random(-0.3f, 0.2f)};
-            if(gore::level() == 0 && hitWorld(org, org + glm::normalize(side) * 72.f, where, normal, f))
+            const float     a    = random(0.f, 6.2831853f);
+            const glm::vec3 side = glm::dot(dir, dir) > 1e-4f ? glm::normalize(dir)
+                                                              : glm::vec3{za::cos(a), za::sin(a), random(-0.3f, 0.2f)};
+            if (gore::level() == 0 && hitWorld(org, org + glm::normalize(side) * 72.f, where, normal, f))
             {
                 add(Blood, where, normal, size * 0.7f);
             }
@@ -1859,25 +1918,29 @@ void fromEffect(const glm::vec3& org, const glm::vec3& dir, particles::Preset pr
         case Preset::Sparks:     // a melee blow on a wall
             impactAt(Impact::Blow, org, dir);
             break;
-        case Preset::Explosion: impactAt(Impact::Blast, org, glm::vec3{0.f}); break;
-        case Preset::Lightning: lightningBurn(org, -back); break;
+        case Preset::Explosion:
+            impactAt(Impact::Blast, org, glm::vec3{0.f});
+            break;
+        case Preset::Lightning:
+            lightningBurn(org, -back);
+            break;
         case Preset::LavaSpike:
-            if(nearest(org, 10.f, back, where, normal))
+            if (nearest(org, 10.f, back, where, normal))
             {
                 add(Scorch, where, normal, random(8.f, 14.f));
             }
             break;
         case Preset::AdFlame: // a flamethrower's flame licking a wall or floor: now and then a scorch (vr_adgun_fx_scorch)
         {
-            // Cheap (archive/ROUND22.md, "Cheap scorch marks"): with the permanent layer, baked into it at once, never live
-            // (MarkOptions::bakeNow: no live grid made again); without it, live, three a spot at most (darkened, then
-            // none more there: the stream held on it makes the grid again only as it moves on).
+            // Cheap (archive/ROUND22.md, "Cheap scorch marks"): with the permanent layer, baked into it at once, never
+            // live (MarkOptions::bakeNow: no live grid made again); without it, live, three a spot at most (darkened,
+            // then none more there: the stream held on it makes the grid again only as it moves on).
             const float often = za::clamp(vr_adgun_fx_scorch.value, 0.f, 3.f);
-            if(often > 0.f && (cl.time >= nextScorch || cl.time < nextScorch - 1.0) && random(0.f, 1.f) < 0.12f * often &&
-                nearest(org, 12.f, -back, where, normal))
+            if (often > 0.f && (cl.time >= nextScorch || cl.time < nextScorch - 1.0) &&
+                random(0.f, 1.f) < 0.12f * often && nearest(org, 12.f, -back, where, normal))
             {
                 nextScorch = cl.time + 0.06 / often;
-                if(permdecals::on() || liveScorchesAt(where, normal, 6.f) < 3)
+                if (permdecals::on() || liveScorchesAt(where, normal, 6.f) < 3)
                 {
                     MarkOptions o;
                     o.bakeNow = true;
@@ -1889,39 +1952,40 @@ void fromEffect(const glm::vec3& org, const glm::vec3& dir, particles::Preset pr
         case Preset::AdFlameHit: // a flamethrower's flame spent on a wall, the floor or a brush: a scorch every time
         {
             // (The flames die on what they touch, so the stream's own scorches above, as they fly by close to a
-            // surface, came only at a slant: archive/ROUND22.md, "Flamethrower scorches on every hit".) As big as the flame's
-            // sprite; vr_adgun_fx_scorch under 1 the share of hits that mark, over it a little bigger. Baked at once
-            // as above; with the layer off, three a spot at most.
-            // Each a little aside and drawn out (the stream's spread: a ragged patch, not one disc stamped dark), and
-            // no more once a spot has flameHitStack of the last flameHitRing (black already: held there, the stream
-            // marks again as it moves on).
+            // surface, came only at a slant: archive/ROUND22.md, "Flamethrower scorches on every hit".) As big as the
+            // flame's sprite; vr_adgun_fx_scorch under 1 the share of hits that mark, over it a little bigger. Baked at
+            // once as above; with the layer off, three a spot at most. Each a little aside and drawn out (the stream's
+            // spread: a ragged patch, not one disc stamped dark), and no more once a spot has flameHitStack of the last
+            // flameHitRing (black already: held there, the stream marks again as it moves on).
             const float often = za::clamp(vr_adgun_fx_scorch.value, 0.f, 3.f);
-            if(often > 0.f && (often >= 1.f || random(0.f, 1.f) < often) && nearest(org, 16.f, -back, where, normal))
+            if (often > 0.f && (often >= 1.f || random(0.f, 1.f) < often) && nearest(org, 16.f, -back, where, normal))
             {
-                const float size = random(16.f, 26.f) * (0.85f + 0.15f * za::max(1.f, often));
-                int stacked = 0;
-                for(const glm::vec3& p : flameHits)
+                const float size    = random(16.f, 26.f) * (0.85f + 0.15f * za::max(1.f, often));
+                int         stacked = 0;
+                for (const glm::vec3& p : flameHits)
                 {
                     stacked += glm::distance(p, where) < size * 0.4f ? 1 : 0;
                 }
-                const glm::vec3 t1 = glm::normalize(glm::cross(normal, glm::abs(normal.z) < 0.9f ? glm::vec3{0.f, 0.f, 1.f} : glm::vec3{1.f, 0.f, 0.f}));
-                const glm::vec3 t2 = glm::cross(normal, t1);
-                const float a = random(0.f, 6.2831853f);
+                const glm::vec3 t1 = glm::normalize(
+                    glm::cross(normal, glm::abs(normal.z) < 0.9f ? glm::vec3{0.f, 0.f, 1.f} : glm::vec3{1.f, 0.f, 0.f}));
+                const glm::vec3 t2   = glm::cross(normal, t1);
+                const float     a    = random(0.f, 6.2831853f);
                 const glm::vec3 side = t1 * za::cos(a) + t2 * za::sin(a);
-                if(stacked < flameHitStack && (permdecals::on() || liveScorchesAt(where, normal, size * 0.5f) < 3))
+                if (stacked < flameHitStack && (permdecals::on() || liveScorchesAt(where, normal, size * 0.5f) < 3))
                 {
                     flameHits[flameHitNext] = where;
-                    flameHitNext = (flameHitNext + 1) % flameHitRing;
+                    flameHitNext            = (flameHitNext + 1) % flameHitRing;
                     MarkOptions o;
                     o.bakeNow = true;
-                    o.along = t1 * za::cos(a + 1.3f) + t2 * za::sin(a + 1.3f);
-                    o.aspect = random(1.f, 1.6f);
+                    o.along   = t1 * za::cos(a + 1.3f) + t2 * za::sin(a + 1.3f);
+                    o.aspect  = random(1.f, 1.6f);
                     add(Scorch, where + side * (size * random(0.f, 0.3f)), normal, size, o);
                 }
             }
             break;
         }
-        default: break;
+        default:
+            break;
     }
 }
 
@@ -1929,37 +1993,37 @@ void fromEffect(const glm::vec3& org, const glm::vec3& dir, particles::Preset pr
 void appendDecal(const Decal& d, double life, za::Vector<gfx::Vertex>& out)
 {
     const float age = static_cast<float>(cl.time - d.born);
-    if(age < 0.f)
+    if (age < 0.f)
     {
         return; // not there yet (blood flying to it)
     }
     constexpr float insetU = 0.5f / atlasWidth, insetV = 0.5f / atlasHeight;
-    const float a = za::clamp(static_cast<float>((life - age) / 5.0), 0.f, 1.f);
+    const float     a = za::clamp(static_cast<float>((life - age) / 5.0), 0.f, 1.f);
     // Spreading (a pool, a run down a wall; eased out: fast at first), and darkening as it does
     // (and dries).
     float s = 1.f;
-    if(d.grow > 0.f)
+    if (d.grow > 0.f)
     {
         const float t = 1.f - za::min(1.f, age / d.grow);
-        s = d.growFrom + (1.f - d.growFrom) * (1.f - t * t);
+        s             = d.growFrom + (1.f - d.growFrom) * (1.f - t * t);
     }
-    const float dark = 1.f - d.darken * za::min(1.f, age / za::max(d.grow, 8.f));
+    const float     dark = 1.f - d.darken * za::min(1.f, age / za::max(d.grow, 8.f));
     const glm::vec4 c{a * dark, a * dark, a * dark, a};
-    const float u0 = static_cast<float>(d.cell % cellsPerRow) / cellsPerRow + insetU;
-    const float v0 = static_cast<float>(d.cell / cellsPerRow) / cellRows + insetV;
+    const float     u0 = static_cast<float>(d.cell % cellsPerRow) / cellsPerRow + insetU;
+    const float     v0 = static_cast<float>(d.cell / cellsPerRow) / cellRows + insetV;
     const glm::vec2 cellSpan{1.f / cellsPerRow - 2.f * insetU, 1.f / cellRows - 2.f * insetV};
     // Spreading: its triangles drawn in towards where it spreads from, along the surface (its
     // middle; a run's top, along u only).
     const glm::vec3 U = glm::normalize(d.u), V = glm::normalize(d.v);
     const glm::vec3 anchor = d.fromStart ? d.centre - d.u : d.centre;
-    const float su = s, sv = d.fromStart ? 1.f : s;
-    for(const Corner& k : d.tris)
+    const float     su = s, sv = d.fromStart ? 1.f : s;
+    for (const Corner& k : d.tris)
     {
         glm::vec3 p = k.pos;
-        if(s < 1.f)
+        if (s < 1.f)
         {
-            const glm::vec3 r = p - anchor;
-            const float ru = glm::dot(r, U), rv = glm::dot(r, V);
+            const glm::vec3 r  = p - anchor;
+            const float     ru = glm::dot(r, U), rv = glm::dot(r, V);
             p = anchor + r - U * (ru * (1.f - su)) - V * (rv * (1.f - sv));
         }
         out.pushBack({p, {u0 + k.uv.x * cellSpan.x, v0 + k.uv.y * cellSpan.y}, c});
@@ -1970,7 +2034,7 @@ void appendDecal(const Decal& d, double life, za::Vector<gfx::Vertex>& out)
 double expire()
 {
     const double life = za::max(5.f, vr_decal_life.value);
-    while(!decals.empty() && cl.time - decals.front().born > life)
+    while (!decals.empty() && cl.time - decals.front().born > life)
     {
         bakeEarly(decals.front()); // (the permanent layer off: kept for when it is on)
         popOldest();
@@ -1994,7 +2058,7 @@ struct WorldDecal
 };
 static_assert(sizeof(WorldDecal) == 96);
 static_assert(cellsPerRow == 8 && cellRows == 5 && atlasWidth == 2048 && atlasHeight == 1280,
-    "QVR_DECAL_FUNCTIONS (vr_glsl.h) and the permanent layer's bake (vr_permdecals.cpp) have the atlas's layout");
+              "QVR_DECAL_FUNCTIONS (vr_glsl.h) and the permanent layer's bake (vr_permdecals.cpp) have the atlas's layout");
 
 // The grid they are found in (DecalGrid): cells of 32 units, hashed into buckets as the shader hashes them. A mark is
 // listed in the buckets of the cells that reach its rectangle (at its full size, through the surface along its normal:
@@ -2007,11 +2071,12 @@ constexpr float worldCell = 32.f;
 // holes in the pools under a pile of gibs'). Each pixel of the world walks its bucket's whole list: a pile of 255 cost
 // the frame rate where it was looked at (2026-10-12: vr_decal_bucket_max).
 constexpr za::U32 worldBucketMarksMax = 255;
-za::U32 worldBucketMarks = worldBucketMarksMax; // the limit the last grid made was listed under
+za::U32           worldBucketMarks    = worldBucketMarksMax; // the limit the last grid made was listed under
 
 [[nodiscard]] za::U32 worldBucketLimit()
 {
-    return static_cast<za::U32>(za::clamp(static_cast<int>(vr_decal_bucket_max.value), 1, static_cast<int>(worldBucketMarksMax)));
+    return static_cast<za::U32>(
+        za::clamp(static_cast<int>(vr_decal_bucket_max.value), 1, static_cast<int>(worldBucketMarksMax)));
 }
 // The cells looked at: those of a mark's box, and as far again as the parallax mapping can move a pixel along a
 // surface (3 times its depth, vr_parallax_depth up to 4); listed, those that reach its rectangle.
@@ -2024,34 +2089,34 @@ constexpr float worldReach = 12.f;
 }
 
 za::Vector<WorldDecal> worldDecals;
-za::Vector<za::U32> worldGrid;
+za::Vector<za::U32>    worldGrid;
 // Reused scratch: stamp each bucket once per mark (its memberships kept in the mark: Decal::buckets).
 za::Vector<za::U32> worldBucketStamp;
-za::U32 worldStamp = 0;
+za::U32             worldStamp = 0;
 // Reused scratch: whether each mark was listed in the last grid made (each of its buckets had room), by ring order.
 za::Vector<za::U8> worldMarkListed;
-za::U32 worldLeftOut = 0; // marks left out of the last grid made (a bucket of theirs full)
+za::U32            worldLeftOut = 0; // marks left out of the last grid made (a bucket of theirs full)
 gfx::StorageBuffer worldDecalBuffer, worldGridBuffer;
-double worldClock = 0.0; // cl.time the marks' times count from (the floats near 0)
-long long worldBuilds = 0;
+double             worldClock  = 0.0; // cl.time the marks' times count from (the floats near 0)
+long long          worldBuilds = 0;
 int worldFrame = -1; // the host frame of the last view that drew the marks on the world (VR_DecalsFrame: its first view makes the grid)
 
-// questopt5-15: the world's faces a live mark can reach, for the world's vertex shader (QVR_WORLD_VS_DECALREACH: a bit a
-// vertex of the brush models' buffer, gl_VertexID's): elsewhere the shader's walk over the marks (DecalsAt, CarveAt) is
-// skipped, a fixed cost on every pixel of the world once any mark is live (ad_magna's 6.7 ms of 19.5 on the Quest,
+// questopt5-15: the world's faces a live mark can reach, for the world's vertex shader (QVR_WORLD_VS_DECALREACH: a bit
+// a vertex of the brush models' buffer, gl_VertexID's): elsewhere the shader's walk over the marks (DecalsAt, CarveAt)
+// is skipped, a fixed cost on every pixel of the world once any mark is live (ad_magna's 6.7 ms of 19.5 on the Quest,
 // questopt5-14). r_perf_off 33554432: every face walks, as before (a measure).
 constexpr int worldReachPerfOff = 33554432;
 // r_perf_off 67108864 (a measure: the marks gone): no face walks, the vertex shader's reads kept (what the reached faces cost).
 constexpr int worldReachPerfNone = 67108864;
 za::Vector<za::U32> worldReachBase; // seat-shared: the world's grid's (every view's). This map's: 1 but on the world model's own faces' vertices
-za::Vector<za::U32> worldReachBits; // seat-shared: the last grid's: the base, and the faces a listed mark reaches
-za::Vector<za::U32> worldReachStamp; // seat-shared: each world surface: the build that found a mark reaching it
-za::U32 worldReachGen = 0; // seat-shared: (worldReachStamp's)
-za::U32 worldReachBaseGen = 0; // seat-shared: the base's generation (Decal::reachOf: its faces found for it)
-const qmodel_t* worldReachModel = nullptr; // seat-shared: the map and vertex count the base was made for
-za::SizeT worldReachVerts = 0; // seat-shared: (as worldReachModel)
-bool worldReachOn = true; // seat-shared: the last grid's (r_perf_off 33554432 clear)
-int worldReachPerf = 0; // seat-shared: the last grid's r_perf_off bits (worldReachPerfOff, worldReachPerfNone)
+za::Vector<za::U32> worldReachBits;    // seat-shared: the last grid's: the base, and the faces a listed mark reaches
+za::Vector<za::U32> worldReachStamp;   // seat-shared: each world surface: the build that found a mark reaching it
+za::U32             worldReachGen = 0; // seat-shared: (worldReachStamp's)
+za::U32         worldReachBaseGen = 0; // seat-shared: the base's generation (Decal::reachOf: its faces found for it)
+const qmodel_t* worldReachModel   = nullptr; // seat-shared: the map and vertex count the base was made for
+za::SizeT       worldReachVerts   = 0;       // seat-shared: (as worldReachModel)
+bool            worldReachOn      = true;    // seat-shared: the last grid's (r_perf_off 33554432 clear)
+int     worldReachPerf  = 0; // seat-shared: the last grid's r_perf_off bits (worldReachPerfOff, worldReachPerfNone)
 za::U32 worldReachFaces = 0; // seat-shared: the world faces the last grid reaches (the stats)
 gfx::StorageBuffer worldReachBuffer; // seat-shared: the world's grid's
 
@@ -2059,40 +2124,41 @@ gfx::StorageBuffer worldReachBuffer; // seat-shared: the world's grid's
 // table matches mask + 1.
 void worldBuckets(const WorldDecal& d, za::U32 mask, za::Vector<za::U32>& out)
 {
-    if(++worldStamp == 0)
+    if (++worldStamp == 0)
     {
         // Reusing generation 1 must not mistake an old stamp for this mark's membership.
         worldBucketStamp.assign(worldBucketStamp.size(), 0u);
         worldStamp = 1;
     }
-    const glm::vec3 c{d.centre};
-    const glm::vec3 extent = glm::abs(glm::vec3{d.u}) * d.u.w + glm::abs(glm::vec3{d.v}) * d.v.w +
-                             glm::abs(glm::vec3{d.n}) * d.n.w + glm::vec3{worldReach};
+    const glm::vec3  c{d.centre};
+    const glm::vec3  extent = glm::abs(glm::vec3{d.u}) * d.u.w + glm::abs(glm::vec3{d.v}) * d.v.w +
+                              glm::abs(glm::vec3{d.n}) * d.n.w + glm::vec3{worldReach};
     const glm::ivec3 lo{glm::floor((c - extent) * (1.f / worldCell))};
     const glm::ivec3 hi{glm::floor((c + extent) * (1.f / worldCell))};
     // A cell reaches the rectangle unless its box (a little larger: the shader's rounding) projected on the
     // rectangle's length or width way misses it (the shader's own early-out, with room to spare; the projection
     // along the other ways only lets more cells in).
     const glm::vec3 u{d.u}, v{d.v};
-    const float half = worldCell * 0.5f + 0.25f;
-    const float reachU = d.u.w * 1.002f + 0.05f + half * (za::fabs(u.x) + za::fabs(u.y) + za::fabs(u.z));
-    const float reachV = d.v.w * 1.002f + 0.05f + half * (za::fabs(v.x) + za::fabs(v.y) + za::fabs(v.z));
-    for(int z = lo.z; z <= hi.z; z++)
+    const float     half   = worldCell * 0.5f + 0.25f;
+    const float     reachU = d.u.w * 1.002f + 0.05f + half * (za::fabs(u.x) + za::fabs(u.y) + za::fabs(u.z));
+    const float     reachV = d.v.w * 1.002f + 0.05f + half * (za::fabs(v.x) + za::fabs(v.y) + za::fabs(v.z));
+    for (int z = lo.z; z <= hi.z; z++)
     {
-        for(int y = lo.y; y <= hi.y; y++)
+        for (int y = lo.y; y <= hi.y; y++)
         {
-            for(int x = lo.x; x <= hi.x; x++)
+            for (int x = lo.x; x <= hi.x; x++)
             {
-                const glm::vec3 r =
-                    glm::vec3{static_cast<float>(x) + 0.5f, static_cast<float>(y) + 0.5f, static_cast<float>(z) + 0.5f} *
-                        worldCell -
-                    c;
-                if(za::fabs(glm::dot(r, u)) > reachU || za::fabs(glm::dot(r, v)) > reachV)
+                const glm::vec3 r = glm::vec3{static_cast<float>(x) + 0.5f,
+                                              static_cast<float>(y) + 0.5f,
+                                              static_cast<float>(z) + 0.5f} *
+                                        worldCell -
+                                    c;
+                if (za::fabs(glm::dot(r, u)) > reachU || za::fabs(glm::dot(r, v)) > reachV)
                 {
                     continue;
                 }
                 const za::U32 b = worldCellHash(x, y, z) & mask;
-                if(worldBucketStamp[b] != worldStamp)
+                if (worldBucketStamp[b] != worldStamp)
                 {
                     worldBucketStamp[b] = worldStamp;
                     out.pushBack(b);
@@ -2120,23 +2186,23 @@ void worldBuckets(const WorldDecal& d, za::U32 mask, za::Vector<za::U32>& out)
 void worldReachMakeBase()
 {
     const qmodel_t* m = cl.worldmodel;
-    worldReachModel = m;
-    worldReachVerts = worldReachVertexCount();
+    worldReachModel   = m;
+    worldReachVerts   = worldReachVertexCount();
     worldReachBase.assign(za::max(za::SizeT{1}, (worldReachVerts + 31) / 32), ~0u);
     worldReachStamp.assign(m ? static_cast<za::SizeT>(m->numsurfaces) : 0u, 0u);
-    worldReachGen = 0;
+    worldReachGen     = 0;
     worldReachBaseGen = worldReachBaseGen + 1 == 0 ? 1 : worldReachBaseGen + 1;
-    if(!m)
+    if (!m)
     {
         return;
     }
-    for(int i = m->firstmodelsurface; i < m->firstmodelsurface + m->nummodelsurfaces && i < m->numsurfaces; i++)
+    for (int i = m->firstmodelsurface; i < m->firstmodelsurface + m->nummodelsurfaces && i < m->numsurfaces; i++)
     {
         const msurface_t& s = m->surfaces[i];
-        for(int k = 0; k < s.numedges; k++)
+        for (int k = 0; k < s.numedges; k++)
         {
             const za::SizeT at = static_cast<za::SizeT>(s.vbo_firstvert) + static_cast<za::SizeT>(k);
-            if(s.vbo_firstvert >= 0 && at < worldReachVerts)
+            if (s.vbo_firstvert >= 0 && at < worldReachVerts)
             {
                 worldReachBase[at >> 5] &= ~(1u << (at & 31u));
             }
@@ -2150,30 +2216,30 @@ void worldReachMakeBase()
 // as the grid's) and a unit's rounding on each. u, v and n are square (laid on the face: n its normal, u and v along it).
 struct ReachQuery
 {
-    glm::vec3 c, u, v, n;
-    float nw, au, av;
-    float lo[3], hi[3]; // the box any such q is in (the faces looked for in the BSP)
+    glm::vec3            c, u, v, n;
+    float                nw, au, av;
+    float                lo[3], hi[3]; // the box any such q is in (the faces looked for in the BSP)
     za::Vector<za::U32>* out;
 };
 
 void worldReachFace(za::U32 index, const ReachQuery& q)
 {
     const msurface_t& s = cl.worldmodel->surfaces[index];
-    glm::vec3 f{s.plane->normal[0], s.plane->normal[1], s.plane->normal[2]};
-    float d = s.plane->dist;
-    if(s.flags & SURF_PLANEBACK)
+    glm::vec3         f{s.plane->normal[0], s.plane->normal[1], s.plane->normal[2]};
+    float             d = s.plane->dist;
+    if (s.flags & SURF_PLANEBACK)
     {
         f = -f;
         d = -d;
     }
-    if(glm::dot(f, q.n) < 0.45f || za::fabs(glm::dot(q.c, f) - d) > q.nw + 1.f)
+    if (glm::dot(f, q.n) < 0.45f || za::fabs(glm::dot(q.c, f) - d) > q.nw + 1.f)
     {
         return;
     }
     const glm::vec3 lo{s.mins[0], s.mins[1], s.mins[2]}, hi{s.maxs[0], s.maxs[1], s.maxs[2]};
     const glm::vec3 r = (lo + hi) * 0.5f - q.c, h = (hi - lo) * 0.5f + 1.f;
-    if(za::fabs(glm::dot(r, q.u)) > q.au + glm::dot(h, glm::abs(q.u)) ||
-       za::fabs(glm::dot(r, q.v)) > q.av + glm::dot(h, glm::abs(q.v)))
+    if (za::fabs(glm::dot(r, q.u)) > q.au + glm::dot(h, glm::abs(q.u)) ||
+        za::fabs(glm::dot(r, q.v)) > q.av + glm::dot(h, glm::abs(q.v)))
     {
         return;
     }
@@ -2184,23 +2250,23 @@ void worldReachFace(za::U32 index, const ReachQuery& q)
 void worldReachNode(mnode_t* node, const ReachQuery& q)
 {
     const qmodel_t* m = cl.worldmodel;
-    while(node && node->contents >= 0)
+    while (node && node->contents >= 0)
     {
         const int side = BoxOnPlaneSide(const_cast<float*>(q.lo), const_cast<float*>(q.hi), node->plane);
-        if(side == 1)
+        if (side == 1)
         {
             node = node->children[0];
             continue;
         }
-        if(side == 2)
+        if (side == 2)
         {
             node = node->children[1];
             continue;
         }
-        for(unsigned i = 0; i < node->numsurfaces; i++)
+        for (unsigned i = 0; i < node->numsurfaces; i++)
         {
             const unsigned at = node->firstsurface + i;
-            if(static_cast<int>(at) < m->numsurfaces)
+            if (static_cast<int>(at) < m->numsurfaces)
             {
                 worldReachFace(at, q);
             }
@@ -2215,27 +2281,27 @@ void worldReachMark(const WorldDecal& w, za::Vector<za::U32>& out)
 {
     out.clear();
     constexpr float shift = worldReach + 4.f; // the parallax's shift along the face (the grid's reach, and more)
-    ReachQuery q;
-    q.out = &out;
-    q.c = glm::vec3{w.centre};
-    q.u = glm::vec3{w.u};
-    q.v = glm::vec3{w.v};
-    q.n = glm::vec3{w.n};
-    q.nw = w.n.w;
+    ReachQuery      q;
+    q.out    = &out;
+    q.c      = glm::vec3{w.centre};
+    q.u      = glm::vec3{w.u};
+    q.v      = glm::vec3{w.v};
+    q.n      = glm::vec3{w.n};
+    q.nw     = w.n.w;
     float au = w.u.w * 1.001f + 0.01f, av = w.v.w * 1.001f + 0.01f;
-    if(w.carve.x > 0.f) // CarveAt: within 3 radii (a groove: its length's way, times its length over its width)
+    if (w.carve.x > 0.f) // CarveAt: within 3 radii (a groove: its length's way, times its length over its width)
     {
         const float el = w.carve.w > 7.5f ? za::max(w.u.w / za::max(w.v.w, 1e-3f), 1.f) : 1.f;
-        au = za::max(au, 3.f * w.carve.y * el);
-        av = za::max(av, 3.f * w.carve.y);
+        au             = za::max(au, 3.f * w.carve.y * el);
+        av             = za::max(av, 3.f * w.carve.y);
     }
     q.au = au + shift + 1.f;
     q.av = av + shift + 1.f;
     // q = c + a u + b v + t n: |a| <= au, |b| <= av, and the plane within n.w of c tilted 60 degrees at most:
     // |t| <= (n.w + 0.87 (|a| + |b|)) / 0.5 (with the faces' own test's slack); its box along the world's axes.
-    const float t = (q.nw + 1.f + 0.9f * (q.au + q.av)) / 0.45f + 1.f;
+    const float     t    = (q.nw + 1.f + 0.9f * (q.au + q.av)) / 0.45f + 1.f;
     const glm::vec3 half = glm::abs(q.u) * q.au + glm::abs(q.v) * q.av + glm::abs(q.n) * t + 1.f;
-    for(int a = 0; a < 3; a++)
+    for (int a = 0; a < 3; a++)
     {
         q.lo[a] = q.c[a] - half[a];
         q.hi[a] = q.c[a] + half[a];
@@ -2248,56 +2314,56 @@ void worldReachBuild()
 {
     QVR_PROFILE("decal reach");
     worldReachPerf = static_cast<int>(r_perf_off.value) & (worldReachPerfOff | worldReachPerfNone);
-    worldReachOn = !(worldReachPerf & worldReachPerfOff);
-    if(worldReachModel != cl.worldmodel || worldReachVerts != worldReachVertexCount())
+    worldReachOn   = !(worldReachPerf & worldReachPerfOff);
+    if (worldReachModel != cl.worldmodel || worldReachVerts != worldReachVertexCount())
     {
         worldReachMakeBase();
     }
     worldReachFaces = 0;
-    if(!worldReachOn || !cl.worldmodel || !cl.worldmodel->nodes)
+    if (!worldReachOn || !cl.worldmodel || !cl.worldmodel->nodes)
     {
         worldReachBits.assign(worldReachBase.size(), ~0u);
         gfx::upload(worldReachBuffer, worldReachBits.data(), worldReachBits.size() * sizeof(za::U32));
         return;
     }
     worldReachBits = worldReachBase;
-    if(worldReachPerf & worldReachPerfNone)
+    if (worldReachPerf & worldReachPerfNone)
     {
         gfx::upload(worldReachBuffer, worldReachBits.data(), worldReachBits.size() * sizeof(za::U32));
         return;
     }
-    if(++worldReachGen == 0)
+    if (++worldReachGen == 0)
     {
         worldReachStamp.assign(worldReachStamp.size(), 0u);
         worldReachGen = 1;
     }
     const qmodel_t* m = cl.worldmodel;
-    for(za::SizeT k = 0; k < worldDecals.size(); k++)
+    for (za::SizeT k = 0; k < worldDecals.size(); k++)
     {
-        if(!worldMarkListed[k])
+        if (!worldMarkListed[k])
         {
             continue; // (in no bucket: never found)
         }
         Decal& d = decals[k];
-        if(d.reachOf != worldReachBaseGen)
+        if (d.reachOf != worldReachBaseGen)
         {
             QVR_PROFILE("decal reach faces");
             worldReachMark(worldDecals[k], d.reach);
             d.reachOf = worldReachBaseGen;
         }
-        for(const za::U32 index : d.reach)
+        for (const za::U32 index : d.reach)
         {
-            if(index >= worldReachStamp.size() || worldReachStamp[index] == worldReachGen)
+            if (index >= worldReachStamp.size() || worldReachStamp[index] == worldReachGen)
             {
                 continue;
             }
             worldReachStamp[index] = worldReachGen;
             worldReachFaces++;
             const msurface_t& s = m->surfaces[index];
-            for(int e = 0; e < s.numedges; e++)
+            for (int e = 0; e < s.numedges; e++)
             {
                 const za::SizeT at = static_cast<za::SizeT>(s.vbo_firstvert) + static_cast<za::SizeT>(e);
-                if(s.vbo_firstvert >= 0 && at < worldReachVerts)
+                if (s.vbo_firstvert >= 0 && at < worldReachVerts)
                 {
                     worldReachBits[at >> 5] |= 1u << (at & 31u);
                 }
@@ -2316,15 +2382,15 @@ void buildWorld()
     {
         QVR_PROFILE("decal records");
         worldDecals.clear();
-        for(za::SizeT k = 0; k < decals.size(); k++)
+        for (za::SizeT k = 0; k < decals.size(); k++)
         {
-            const Decal& d = decals[k];
-            const float hu = glm::length(d.u), hv = glm::length(d.v);
-            WorldDecal w;
+            const Decal& d  = decals[k];
+            const float  hu = glm::length(d.u), hv = glm::length(d.v);
+            WorldDecal   w;
             w.centre = {d.centre, static_cast<float>(d.cell)};
-            w.u = {hu > 0.f ? d.u / hu : glm::vec3{0.f}, za::max(hu, 1e-3f)};
-            w.v = {hv > 0.f ? d.v / hv : glm::vec3{0.f}, za::max(hv, 1e-3f)};
-            w.n = {d.normal, d.depth};
+            w.u      = {hu > 0.f ? d.u / hu : glm::vec3{0.f}, za::max(hu, 1e-3f)};
+            w.v      = {hv > 0.f ? d.v / hv : glm::vec3{0.f}, za::max(hv, 1e-3f)};
+            w.n      = {d.normal, d.depth};
             w.time = {static_cast<float>(d.born - worldClock), d.grow, d.growFrom, d.darken + (d.fromStart ? 2.f : 0.f)};
             w.carve = d.carve;
             worldDecals.pushBack(w);
@@ -2335,16 +2401,16 @@ void buildWorld()
     za::SizeT cells = 0;
     {
         QVR_PROFILE("decal grid sizing");
-        for(const WorldDecal& w : worldDecals)
+        for (const WorldDecal& w : worldDecals)
         {
             const glm::vec3 extent = glm::abs(glm::vec3{w.u}) * w.u.w + glm::abs(glm::vec3{w.v}) * w.v.w +
                                      glm::abs(glm::vec3{w.n}) * w.n.w + glm::vec3{worldReach};
-            const glm::vec3 span = glm::floor(extent * (2.f / worldCell)) + 2.f;
+            const glm::vec3 span   = glm::floor(extent * (2.f / worldCell)) + 2.f;
             cells += static_cast<za::SizeT>(span.x * span.y * span.z);
         }
     }
     za::U32 buckets = 256;
-    while(buckets < 2 * cells && buckets < (1u << 20))
+    while (buckets < 2 * cells && buckets < (1u << 20))
     {
         buckets <<= 1;
     }
@@ -2354,35 +2420,35 @@ void buildWorld()
         // Newest first, a mark is listed if each of its buckets has room (its header counts the marks listed in it,
         // then holds its list's start and length: the prefix pass): in all of them, or none.
         worldGrid.assign(1 + buckets, 0u);
-        if(worldBucketStamp.size() != buckets)
+        if (worldBucketStamp.size() != buckets)
         {
             worldBucketStamp.assign(buckets, 0u);
             worldStamp = 0;
         }
         worldMarkListed.assign(decals.size(), za::U8{0});
-        worldLeftOut = 0;
+        worldLeftOut     = 0;
         worldBucketMarks = worldBucketLimit();
-        for(za::SizeT k = decals.size(); k-- > 0;)
+        for (za::SizeT k = decals.size(); k-- > 0;)
         {
             Decal& d = decals[k];
-            if(d.bucketsMask != mask) // (new, or the grid's size changed)
+            if (d.bucketsMask != mask) // (new, or the grid's size changed)
             {
                 d.buckets.clear();
                 worldBuckets(worldDecals[k], mask, d.buckets);
                 d.bucketsMask = mask;
             }
             bool room = true;
-            for(const za::U32 b : d.buckets)
+            for (const za::U32 b : d.buckets)
             {
                 room = room && worldGrid[1 + b] < worldBucketMarks;
             }
-            if(!room)
+            if (!room)
             {
                 worldLeftOut++;
                 continue;
             }
             worldMarkListed[k] = 1;
-            for(const za::U32 b : d.buckets)
+            for (const za::U32 b : d.buckets)
             {
                 worldGrid[1 + b]++;
             }
@@ -2393,9 +2459,9 @@ void buildWorld()
     {
         QVR_PROFILE("decal grid prefix");
         worldGrid[0] = mask;
-        for(za::U32 b = 0; b < buckets; b++)
+        for (za::U32 b = 0; b < buckets; b++)
         {
-            const za::U32 n = worldGrid[1 + b];
+            const za::U32 n  = worldGrid[1 + b];
             worldGrid[1 + b] = total << 8; // (its length counted up as the fill lists its marks)
             total += n;
         }
@@ -2405,15 +2471,15 @@ void buildWorld()
         QVR_PROFILE("decal grid fill");
         // Newest first again: a bucket's header's length grows with each mark listed, to the length the prefix pass
         // gave its list (vr_decal_bucket_max at most, 255: its 8 bits).
-        for(za::SizeT k = worldDecals.size(); k-- > 0;)
+        for (za::SizeT k = worldDecals.size(); k-- > 0;)
         {
-            if(!worldMarkListed[k])
+            if (!worldMarkListed[k])
             {
                 continue;
             }
-            for(const za::U32 b : decals[k].buckets)
+            for (const za::U32 b : decals[k].buckets)
             {
-                za::U32& header = worldGrid[1 + b];
+                za::U32& header                                          = worldGrid[1 + b];
                 worldGrid[1 + buckets + (header >> 8) + (header & 255u)] = static_cast<za::U32>(k);
                 header++;
             }
@@ -2425,7 +2491,7 @@ void buildWorld()
     gfx::upload(worldGridBuffer, worldGrid.data(), worldGrid.size() * sizeof(za::U32));
 }
 
-int permFrame = -1;  // the host frame bakeSettled last ran in (VR_DecalsFrame's first view: the main thread)
+int permFrame = -1;          // the host frame bakeSettled last ran in (VR_DecalsFrame's first view: the main thread)
 za::Vector<za::U8> bakedNow; // (bakeSettled's: the marks gone from the ring this frame, by ring order)
 
 // With the permanent layer on, the marks that have settled (shown, spread, darkened; a tenth of a second
@@ -2436,61 +2502,60 @@ za::Vector<za::U8> bakedNow; // (bakeSettled's: the marks gone from the ring thi
 // the world draws.
 void bakeSettled()
 {
-    if(permFrame == host_framecount)
+    if (permFrame == host_framecount)
     {
         return;
     }
     permFrame = host_framecount;
-    if(!cl.worldmodel)
+    if (!cl.worldmodel)
     {
         return;
     }
     const int restored = permdecals::restore(); // (a saved game's marks, once its map has loaded)
-    if(restored != 0 && !atlas)
+    if (restored != 0 && !atlas)
     {
         makeAtlas();
     }
-    if(permdecals::on())
+    if (permdecals::on())
     {
         (void)permdecals::bakeDue(); // (the brush models' marks shown by now)
     }
-    if(vr_decals.value && permdecals::on() && !decals.empty())
+    if (vr_decals.value && permdecals::on() && !decals.empty())
     {
         QVR_PROFILE("decals baked");
-        if(!atlas)
+        if (!atlas)
         {
             makeAtlas();
         }
-        const int budget = za::max(1, static_cast<int>(vr_permdecal_bake_max.value));
-        const za::SizeT n = decals.size();
+        const int       budget = za::max(1, static_cast<int>(vr_permdecal_bake_max.value));
+        const za::SizeT n      = decals.size();
         bakedNow.assign(n, 0);
         za::SizeT gone = 0;
-        // Carved marks (vr_decal_carve) stay live, the newest vr_decal_carve_max of them (the layer keeps no depth), until
-        // they are older or would start to fade out (vr_decal_life): then baked flat as the others.
-        const bool carving = vr_decal_carve.value != 0.f;
-        const int carveMax = za::max(0, static_cast<int>(vr_decal_carve_max.value));
-        int carvedLeft = 0; // the carved marks from here on, this one too
-        if(carving)
+        // Carved marks (vr_decal_carve) stay live, the newest vr_decal_carve_max of them (the layer keeps no depth),
+        // until they are older or would start to fade out (vr_decal_life): then baked flat as the others.
+        const bool carving    = vr_decal_carve.value != 0.f;
+        const int  carveMax   = za::max(0, static_cast<int>(vr_decal_carve_max.value));
+        int        carvedLeft = 0; // the carved marks from here on, this one too
+        if (carving)
         {
-            for(za::SizeT i = 0; i < n; i++)
+            for (za::SizeT i = 0; i < n; i++)
             {
                 carvedLeft += decals[i].carve.x > 0.f ? 1 : 0;
             }
         }
         const double carveUntil = static_cast<double>(za::max(10.f, vr_decal_life.value)) - 6.0;
-        for(za::SizeT i = 0; i < n; i++)
+        for (za::SizeT i = 0; i < n; i++)
         {
-            Decal& d = decals[i];
+            Decal&     d      = decals[i];
             const bool carved = carving && d.carve.x > 0.f;
-            if(carved && carvedLeft-- <= carveMax && cl.time - d.born < carveUntil)
+            if (carved && carvedLeft-- <= carveMax && cl.time - d.born < carveUntil)
             {
                 continue;
             }
-            const double settled =
-                d.born + za::max(0.1f, d.grow, d.darken > 0.f ? za::max(d.grow, 8.f) : 0.f);
-            if(d.brush == 0 && !d.permTried && cl.time >= settled && permdecals::pendingPages() < budget)
+            const double settled = d.born + za::max(0.1f, d.grow, d.darken > 0.f ? za::max(d.grow, 8.f) : 0.f);
+            if (d.brush == 0 && !d.permTried && cl.time >= settled && permdecals::pendingPages() < budget)
             {
-                if(permdecals::bakeWorld(stampOf(d)) > 0)
+                if (permdecals::bakeWorld(stampOf(d)) > 0)
                 {
                     bakedNow[i] = 1;
                     gone++;
@@ -2500,30 +2565,30 @@ void bakeSettled()
             }
         }
         // Kept marks moved back over the gone ones (in order), the gone then off the front.
-        if(gone > 0)
+        if (gone > 0)
         {
             za::SizeT firstKept = n;
-            for(za::SizeT i = n; i-- > 0;)
+            for (za::SizeT i = n; i-- > 0;)
             {
-                if(bakedNow[i])
+                if (bakedNow[i])
                 {
                     dropCount -= isDrop(decals[i]);
                     continue;
                 }
                 firstKept--;
-                if(firstKept != i)
+                if (firstKept != i)
                 {
                     za::genericSwap(decals[firstKept], decals[i]);
                 }
             }
-            for(za::SizeT i = 0; i < firstKept; i++)
+            for (za::SizeT i = 0; i < firstKept; i++)
             {
                 decals.popFront();
             }
             worldDirty = true;
         }
     }
-    if(atlas)
+    if (atlas)
     {
         permdecals::flush(atlas);
     }
@@ -2533,47 +2598,50 @@ void bakeSettled()
 // another model dropped.
 void drawEntityDecals()
 {
-    for(za::SizeT k = 0; k < entityDecals.size();)
+    for (za::SizeT k = 0; k < entityDecals.size();)
     {
-        const EntityDecal& m = entityDecals[k];
-        const bool gone = m.ent <= 0 || m.ent >= cl.num_entities || cl_entities[m.ent].model != m.model;
-        if(gone)
+        const EntityDecal& m    = entityDecals[k];
+        const bool         gone = m.ent <= 0 || m.ent >= cl.num_entities || cl_entities[m.ent].model != m.model;
+        if (gone)
         {
             entityDecals.eraseAt(k);
             continue;
         }
         k++;
     }
-    if(entityDecals.empty())
+    if (entityDecals.empty())
     {
         return;
     }
-    if(!atlas)
+    if (!atlas)
     {
         makeAtlas();
     }
     // The layer on: they stay (as the baked marks), to the cap; off, they fade as the live marks.
     const double life = permdecals::on() ? 1e9 : za::max(5.f, vr_decal_life.value);
     entityVertices.clear();
-    for(za::SizeT k = 0; k < entityDecals.size(); k++)
+    for (za::SizeT k = 0; k < entityDecals.size(); k++)
     {
         const EntityDecal& m = entityDecals[k];
-        entity_t& e = cl_entities[m.ent];
-        float mat[16];
+        entity_t&          e = cl_entities[m.ent];
+        float              mat[16];
         VR_BModelMatrix(&e, mat);
         const glm::mat4 toWorld = glm::make_mat4(mat);
         entityLocal.clear();
         appendDecal(m.d, life, entityLocal);
-        for(gfx::Vertex& v : entityLocal)
+        for (gfx::Vertex& v : entityLocal)
         {
             v.pos = glm::vec3{toWorld * glm::vec4{v.pos, 1.f}};
             entityVertices.pushBack(v);
         }
     }
-    if(!entityVertices.empty())
+    if (!entityVertices.empty())
     {
-        const gfx::State state{.shade = gfx::Shade::Texture, .blend = gfx::Blend::Modulate, .depthTest = true,
-            .depthWrite = false, .retro = retro::categorySet(retro::Category::Decals)};
+        const gfx::State state{.shade      = gfx::Shade::Texture,
+                               .blend      = gfx::Blend::Modulate,
+                               .depthTest  = true,
+                               .depthWrite = false,
+                               .retro      = retro::categorySet(retro::Category::Decals)};
         gfx::draw(entityVertices, gfx::sceneViewProjection(), state, atlas);
     }
 }
@@ -2581,12 +2649,12 @@ void drawEntityDecals()
 void draw()
 {
     QVR_GPU_PROFILE("decals");
-    if(!vr_decals.value)
+    if (!vr_decals.value)
     {
         return;
     }
     // The gore's work for the frame first (its marks, drips and pools: vr_gore.cpp), once.
-    if(goreFrame != host_framecount)
+    if (goreFrame != host_framecount)
     {
         goreFrame = host_framecount;
         gore::frame();
@@ -2617,59 +2685,58 @@ int stressMarks(int count, float size, Stress kind)
     vec3_t forward, right, up;
     AngleVectors(cl.viewangles, forward, right, up);
     const glm::vec3 f{forward[0], forward[1], 0.f}, r{right[0], right[1], 0.f};
-    const auto& e = cl_entities[cl.viewentity];
+    const auto&     e = cl_entities[cl.viewentity];
     const glm::vec3 origin{e.origin[0], e.origin[1], e.origin[2]};
-    const bool wall = kind == Stress::Wall || kind == Stress::Run;
-    const bool pile = kind == Stress::Stack || kind == Stress::Cluster;
+    const bool      wall = kind == Stress::Wall || kind == Stress::Run;
+    const bool      pile = kind == Stress::Stack || kind == Stress::Cluster;
     // The marks' turns and atlas cells the same each time (their stream restarted): what else drew from it (as many
     // times as frames came, or a chip somewhere) leaves them as they were
     markSeed(stressSerial * 2654435761u + 1u);
     int made = 0;
-    for(int i = 0; i < count; i++)
+    for (int i = 0; i < count; i++)
     {
         // Permute the 64 x 64 lattice so that the newest marks cover the whole area (on a wall: 6 units apart across
         // it, 2 up it from 32 below the eyes).
-        const unsigned k = (stressSerial++ * 109u) & 4095u;
+        const unsigned  k      = (stressSerial++ * 109u) & 4095u;
         const glm::vec3 across = r * (6.f * (static_cast<float>(k >> 6u) - 31.5f));
         glm::vec3 from = wall ? origin + across + glm::vec3{0.f, 0.f, 2.f * static_cast<float>(k & 63u) - 32.f}
-                              : origin + f * (64.f + 6.f * static_cast<float>(k & 63u)) + across +
-                                    glm::vec3{0.f, 0.f, 24.f};
+                              : origin + f * (64.f + 6.f * static_cast<float>(k & 63u)) + across + glm::vec3{0.f, 0.f, 24.f};
         float markSize = size;
-        if(pile)
+        if (pile)
         {
             // (stacked: a few units apart, round the spot, as add takes one mark a place in a tenth of a second)
-            const bool stack = kind == Stress::Stack;
+            const bool  stack = kind == Stress::Stack;
             const float turn = static_cast<float>(i) * 2.39996f, out = 2.5f + 0.25f * static_cast<float>(i);
             const float a = stack ? out * za::cos(turn) : random(-1.f, 1.f) * size;
             const float b = stack ? out * za::sin(turn) : random(-1.f, 1.f) * size;
-            from = origin + glm::normalize(f) * (96.f + a) + glm::normalize(r) * b + glm::vec3{0.f, 0.f, 24.f};
-            markSize = size * (stack ? random(0.5f, 1.f) : random(0.4f, 1.f));
+            from          = origin + glm::normalize(f) * (96.f + a) + glm::normalize(r) * b + glm::vec3{0.f, 0.f, 24.f};
+            markSize      = size * (stack ? random(0.5f, 1.f) : random(0.4f, 1.f));
         }
         const glm::vec3 to = wall ? from + glm::normalize(f) * 2048.f : from - glm::vec3{0.f, 0.f, 2048.f};
-        glm::vec3 where, normal;
-        float fraction;
-        if(!hitWorld(from, to, where, normal, fraction))
+        glm::vec3       where, normal;
+        float           fraction;
+        if (!hitWorld(from, to, where, normal, fraction))
         {
             continue;
         }
         MarkOptions o;
-        Mark mark = Mark::Splatter;
-        if(kind == Stress::Pool || kind == Stress::Stack || (kind == Stress::Cluster && (i & 1)))
+        Mark        mark = Mark::Splatter;
+        if (kind == Stress::Pool || kind == Stress::Stack || (kind == Stress::Cluster && (i & 1)))
         {
-            mark = Mark::Pool;
-            o.grow = 6.f;
+            mark       = Mark::Pool;
+            o.grow     = 6.f;
             o.growFrom = 0.12f;
-            o.darken = 0.5f;
+            o.darken   = 0.5f;
         }
-        else if(kind == Stress::Run)
+        else if (kind == Stress::Run)
         {
-            mark = Mark::Streak;
-            o.along = glm::vec3{0.f, 0.f, -1.f};
-            o.aspect = 4.f;
-            o.grow = 3.f;
-            o.growFrom = 0.15f;
+            mark        = Mark::Streak;
+            o.along     = glm::vec3{0.f, 0.f, -1.f};
+            o.aspect    = 4.f;
+            o.grow      = 3.f;
+            o.growFrom  = 0.15f;
             o.fromStart = true;
-            o.darken = 0.3f;
+            o.darken    = 0.3f;
         }
         made += place(mark, where, normal, markSize, o);
     }
@@ -2678,15 +2745,15 @@ int stressMarks(int count, float size, Stress kind)
 
 void carveTest_f()
 {
-    if(!cl.worldmodel)
+    if (!cl.worldmodel)
     {
         Con_Printf("vr_decal_carve_test: enter a map first\n");
         return;
     }
     // The head (in VR; else the view as last drawn).
     const hands::State& hs = hands::current();
-    glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]}, f, r, u;
-    if(hs.valid)
+    glm::vec3           eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]}, f, r, u;
+    if (hs.valid)
     {
         eye = hs.head;
         hands::angleVectors(hs.headAngles, f, r, u);
@@ -2701,66 +2768,67 @@ void carveTest_f()
 
     // The view moved to look at the last marks laid: head-on from `dist` along their surface's normal, or grazing (15
     // degrees over it, from their left), through setpos (and the mock headset's look, vr_mock_look).
-    if(!q_strcasecmp(what, "look"))
+    if (!q_strcasecmp(what, "look"))
     {
-        if(glm::dot(carveTestNormal, carveTestNormal) == 0.f || cl.viewentity <= 0 || cl.viewentity >= cl.num_entities)
+        if (glm::dot(carveTestNormal, carveTestNormal) == 0.f || cl.viewentity <= 0 || cl.viewentity >= cl.num_entities)
         {
             Con_Printf("vr_decal_carve_test look head|graze [dist]: lay some first\n");
             return;
         }
-        const bool graze = Cmd_Argc() > 2 && !q_strcasecmp(Cmd_Argv(2), "graze");
-        const float dist = Cmd_Argc() > 3 ? za::clamp(Q_atof(Cmd_Argv(3)), 8.f, 1024.f) : 40.f;
+        const bool      graze = Cmd_Argc() > 2 && !q_strcasecmp(Cmd_Argv(2), "graze");
+        const float     dist  = Cmd_Argc() > 3 ? za::clamp(Q_atof(Cmd_Argv(3)), 8.f, 1024.f) : 40.f;
         const glm::vec3 n = carveTestNormal, side = carveTestAcross;
         constexpr float s15 = 0.258819f, c15 = 0.965926f;
         // (head-on: 10 degrees from the normal, so that a floor's view keeps its yaw)
         const glm::vec3 to = carveTestCentre + (graze ? n * s15 - side * c15 : glm::normalize(n - side * 0.176f)) * dist;
-        const glm::vec3 d = glm::normalize(carveTestCentre - to);
-        const float yaw = za::atan2(d.y, d.x) * (180.f / 3.14159265f);
-        const float pitch = -za::atan2(d.z, glm::length(glm::vec2{d.x, d.y})) * (180.f / 3.14159265f);
-        const auto& e = cl_entities[cl.viewentity];
-        const glm::vec3 o = to - (eye - geom::vec(e.origin)); // (the eye's height over it)
+        const glm::vec3 d     = glm::normalize(carveTestCentre - to);
+        const float     yaw   = za::atan2(d.y, d.x) * (180.f / 3.14159265f);
+        const float     pitch = -za::atan2(d.z, glm::length(glm::vec2{d.x, d.y})) * (180.f / 3.14159265f);
+        const auto&     e     = cl_entities[cl.viewentity];
+        const glm::vec3 o     = to - (eye - geom::vec(e.origin)); // (the eye's height over it)
         Cbuf_InsertText(va("vr_mock_look %.2f 0; setpos %.2f %.2f %.2f 0 %.2f 0\n", pitch, o.x, o.y, o.z, yaw));
         return;
     }
 
-    const bool melee = !q_strcasecmp(what, "melee"); // (the melee marks: vr_decal_melee)
-    const int lattice = melee ? 0 : za::clamp(atoi(what), 0, 64);
-    glm::vec3 centre, n;
-    float fraction;
-    if(!hitWorld(eye, eye + f * 1024.f, centre, n, fraction))
+    const bool melee   = !q_strcasecmp(what, "melee"); // (the melee marks: vr_decal_melee)
+    const int  lattice = melee ? 0 : za::clamp(atoi(what), 0, 64);
+    glm::vec3  centre, n;
+    float      fraction;
+    if (!hitWorld(eye, eye + f * 1024.f, centre, n, fraction))
     {
         Con_Printf("vr_decal_carve_test: no surface ahead\n");
         return;
     }
     // On the surface: `up` its upward way (a floor's: away from the eye), `across` to the right.
-    glm::vec3 upward = za::fabs(n.z) < 0.7f ? glm::vec3{0.f, 0.f, 1.f} : f;
-    upward = glm::normalize(upward - n * glm::dot(upward, n));
+    glm::vec3 upward       = za::fabs(n.z) < 0.7f ? glm::vec3{0.f, 0.f, 1.f} : f;
+    upward                 = glm::normalize(upward - n * glm::dot(upward, n));
     const glm::vec3 across = glm::cross(upward, n);
-    carveTestCentre = centre;
-    carveTestNormal = n;
-    carveTestAcross = across;
+    carveTestCentre        = centre;
+    carveTestNormal        = n;
+    carveTestAcross        = across;
     markSeed(carveTestSerial * 2654435761u + 7u);
-    const auto at = [&](Impact kind, float a, float b) {
+    const auto at = [&](Impact kind, float a, float b)
+    {
         const glm::vec3 p = centre + across * a + upward * b;
-        glm::vec3 where, normal;
-        float fr;
+        glm::vec3       where, normal;
+        float           fr;
         return hitWorld(p + n * 8.f, p - n * 16.f, where, normal, fr) && impactMark(kind, where, normal);
     };
     int made = 0;
-    if(melee)
+    if (melee)
     {
         // (below)
     }
-    else if(!q_strcasecmp(what, "blast"))
+    else if (!q_strcasecmp(what, "blast"))
     {
         made += at(Impact::Blast, 0.f, 0.f); // (one blast's crater in the middle)
     }
-    else if(lattice > 0)
+    else if (lattice > 0)
     {
         // A lattice 12 units apart, 16 across, pellets, nails and super nails in turn, continued by the next call (each
         // call 64 at most: add's limit a frame).
         constexpr Impact kinds[] = {Impact::Pellet, Impact::Nail, Impact::SuperNail};
-        for(int i = 0; i < lattice; i++, carveTestSerial++)
+        for (int i = 0; i < lattice; i++, carveTestSerial++)
         {
             const float a = 12.f * (static_cast<float>(carveTestSerial % 16u) - 7.5f);
             const float b = 12.f * (static_cast<float>(carveTestSerial / 16u) - 6.f);
@@ -2770,15 +2838,15 @@ void carveTest_f()
     else
     {
         // Pellets in a row, nails and super nails under them, lava nails under those, a blast's crater to the right.
-        for(int i = 0; i < 5; i++)
+        for (int i = 0; i < 5; i++)
         {
             made += at(Impact::Pellet, -36.f + 9.f * static_cast<float>(i), 14.f);
         }
-        for(int i = 0; i < 3; i++)
+        for (int i = 0; i < 3; i++)
         {
             made += at(Impact::Nail, -36.f + 10.f * static_cast<float>(i), 0.f);
         }
-        for(int i = 0; i < 2; i++)
+        for (int i = 0; i < 2; i++)
         {
             made += at(Impact::SuperNail, -4.f + 12.f * static_cast<float>(i), 0.f);
         }
@@ -2786,48 +2854,55 @@ void carveTest_f()
         made += at(Impact::LavaSuperNail, -16.f, -14.f);
         made += at(Impact::Blast, 40.f, 0.f);
     }
-    if(melee)
+    if (melee)
     {
-        const auto blow = [&](MeleeMark kind, float a, float b, const glm::vec3& line, float damage) {
+        const auto blow = [&](MeleeMark kind, float a, float b, const glm::vec3& line, float damage)
+        {
             const glm::vec3 p = centre + across * a + upward * b;
-            glm::vec3 where, normal;
-            float fr;
+            glm::vec3       where, normal;
+            float           fr;
             return hitWorld(p + n * 8.f, p - n * 16.f, where, normal, fr) && meleeMark(kind, where, normal, line, damage);
         };
-        const char* only = Cmd_Argc() > 2 ? Cmd_Argv(2) : "";
-        const int count = za::clamp(atoi(only), 0, 64);
-        if(!q_strcasecmp(only, "blunt"))
+        const char* only  = Cmd_Argc() > 2 ? Cmd_Argv(2) : "";
+        const int   count = za::clamp(atoi(only), 0, 64);
+        if (!q_strcasecmp(only, "blunt"))
         {
             // Dents of 10, 20 and 40 damage in a row (close-ups).
-            for(int i = 0; i < 3; i++)
+            for (int i = 0; i < 3; i++)
             {
-                made += blow(MeleeMark::Blunt, -14.f + 13.f * static_cast<float>(i) + 2.f * static_cast<float>(i * i), 0.f,
-                    glm::vec3{0.f}, 10.f * static_cast<float>(1 << i));
+                made += blow(MeleeMark::Blunt,
+                             -14.f + 13.f * static_cast<float>(i) + 2.f * static_cast<float>(i * i),
+                             0.f,
+                             glm::vec3{0.f},
+                             10.f * static_cast<float>(1 << i));
             }
         }
-        else if(!q_strcasecmp(only, "slash"))
+        else if (!q_strcasecmp(only, "slash"))
         {
             made += blow(MeleeMark::Slash, 0.f, 0.f, across + upward * 0.3f, 20.f); // one slash (close-ups)
         }
-        else if(count > 0)
+        else if (count > 0)
         {
             // A lattice of dents and slashes 20 units apart, 8 across, continued by the next call.
-            for(int i = 0; i < count; i++, carveTestSerial++)
+            for (int i = 0; i < count; i++, carveTestSerial++)
             {
                 const float a = 20.f * (static_cast<float>(carveTestSerial % 8u) - 3.5f);
                 const float b = 20.f * (static_cast<float>(carveTestSerial / 8u % 8u) - 3.5f);
-                made += carveTestSerial % 2u ? blow(MeleeMark::Slash, a, b, across + upward * 0.4f, 20.f) :
-                                               blow(MeleeMark::Blunt, a, b, glm::vec3{0.f}, 20.f);
+                made += carveTestSerial % 2u ? blow(MeleeMark::Slash, a, b, across + upward * 0.4f, 20.f)
+                                             : blow(MeleeMark::Blunt, a, b, glm::vec3{0.f}, 20.f);
             }
         }
         else
         {
             // Dents of 10, 20 and 40 damage over a slash across (20), a slanting one and an axe's chop (30) under it, a
             // stab and a slash up at the sides.
-            for(int i = 0; i < 3; i++)
+            for (int i = 0; i < 3; i++)
             {
-                made += blow(MeleeMark::Blunt, -16.f + 15.f * static_cast<float>(i) + 2.f * static_cast<float>(i * i), 14.f,
-                    glm::vec3{0.f}, 10.f * static_cast<float>(1 << i));
+                made += blow(MeleeMark::Blunt,
+                             -16.f + 15.f * static_cast<float>(i) + 2.f * static_cast<float>(i * i),
+                             14.f,
+                             glm::vec3{0.f},
+                             10.f * static_cast<float>(1 << i));
             }
             made += blow(MeleeMark::Slash, 0.f, 0.f, across, 20.f);
             made += blow(MeleeMark::Slash, -10.f, -14.f, across + upward, 20.f);
@@ -2836,43 +2911,57 @@ void carveTest_f()
             made += blow(MeleeMark::Slash, 28.f, -4.f, upward, 20.f);
         }
     }
-    Con_Printf("vr_decal_carve_test: %d marks laid round %.1f %.1f %.1f (normal %.2f %.2f %.2f), %.0f units ahead of %.1f %.1f "
-               "%.1f along %.2f %.2f %.2f\n",
-        made, centre.x, centre.y, centre.z, n.x, n.y, n.z, fraction * 1024.f, eye.x, eye.y, eye.z, f.x, f.y, f.z);
+    Con_Printf(
+        "vr_decal_carve_test: %d marks laid round %.1f %.1f %.1f (normal %.2f %.2f %.2f), %.0f units ahead of %.1f %.1f "
+        "%.1f along %.2f %.2f %.2f\n",
+        made,
+        centre.x,
+        centre.y,
+        centre.z,
+        n.x,
+        n.y,
+        n.z,
+        fraction * 1024.f,
+        eye.x,
+        eye.y,
+        eye.z,
+        f.x,
+        f.y,
+        f.z);
 }
 
 void stress_f()
 {
-    if(!cl.worldmodel || cl.viewentity <= 0 || cl.viewentity >= cl.num_entities)
+    if (!cl.worldmodel || cl.viewentity <= 0 || cl.viewentity >= cl.num_entities)
     {
         Con_Printf("vr_decal_stress: enter a map first\n");
         return;
     }
-    const int count = Cmd_Argc() > 1 ? za::clamp(atoi(Cmd_Argv(1)), 1, 64) : 64;
-    const float size = Cmd_Argc() > 2 ? za::clamp(Q_atof(Cmd_Argv(2)), 1.f, 256.f) : 64.f;
-    const char* name = Cmd_Argc() > 3 ? Cmd_Argv(3) : "splatter";
-    Stress kind = Stress::Splatter;
-    if(!q_strcasecmp(name, "pool"))
+    const int   count = Cmd_Argc() > 1 ? za::clamp(atoi(Cmd_Argv(1)), 1, 64) : 64;
+    const float size  = Cmd_Argc() > 2 ? za::clamp(Q_atof(Cmd_Argv(2)), 1.f, 256.f) : 64.f;
+    const char* name  = Cmd_Argc() > 3 ? Cmd_Argv(3) : "splatter";
+    Stress      kind  = Stress::Splatter;
+    if (!q_strcasecmp(name, "pool"))
     {
         kind = Stress::Pool;
     }
-    else if(!q_strcasecmp(name, "wall"))
+    else if (!q_strcasecmp(name, "wall"))
     {
         kind = Stress::Wall;
     }
-    else if(!q_strcasecmp(name, "run"))
+    else if (!q_strcasecmp(name, "run"))
     {
         kind = Stress::Run;
     }
-    else if(!q_strcasecmp(name, "stack"))
+    else if (!q_strcasecmp(name, "stack"))
     {
         kind = Stress::Stack;
     }
-    else if(!q_strcasecmp(name, "cluster"))
+    else if (!q_strcasecmp(name, "cluster"))
     {
         kind = Stress::Cluster;
     }
-    else if(q_strcasecmp(name, "splatter"))
+    else if (q_strcasecmp(name, "splatter"))
     {
         Con_Printf("vr_decal_stress [count] [size] [splatter|pool|wall|run|stack|cluster]: unknown kind %s\n", name);
         return;
@@ -2883,56 +2972,68 @@ void stress_f()
 
 void at_f()
 {
-    if(Cmd_Argc() < 7 || !cl.worldmodel)
+    if (Cmd_Argc() < 7 || !cl.worldmodel)
     {
-        Con_Printf("vr_decal_at x y z dx dy dz [blood|hole|scorch|pool] [size] [delay]: a mark where the line meets a surface "
-                   "(shown `delay` seconds later, as the gore's flying blood)\n");
+        Con_Printf(
+            "vr_decal_at x y z dx dy dz [blood|hole|scorch|pool] [size] [delay]: a mark where the line meets a surface "
+            "(shown `delay` seconds later, as the gore's flying blood)\n");
         return;
     }
     const glm::vec3 from{Q_atof(Cmd_Argv(1)), Q_atof(Cmd_Argv(2)), Q_atof(Cmd_Argv(3))};
     const glm::vec3 dir{Q_atof(Cmd_Argv(4)), Q_atof(Cmd_Argv(5)), Q_atof(Cmd_Argv(6))};
-    const char* name = Cmd_Argc() > 7 ? Cmd_Argv(7) : "blood";
-    const Kind kind = !q_strcasecmp(name, "hole") ? Hole : !q_strcasecmp(name, "scorch") ? Scorch : !q_strcasecmp(name, "pool") ? Pool : Blood;
-    const float size = Cmd_Argc() > 8 ? Q_atof(Cmd_Argv(8)) : 24.f;
-    glm::vec3 where, normal;
-    float f;
-    if(glm::dot(dir, dir) < 1e-6f || !hitWorld(from, from + glm::normalize(dir) * 512.f, where, normal, f))
+    const char*     name = Cmd_Argc() > 7 ? Cmd_Argv(7) : "blood";
+    const Kind      kind = !q_strcasecmp(name, "hole")     ? Hole
+                           : !q_strcasecmp(name, "scorch") ? Scorch
+                           : !q_strcasecmp(name, "pool")   ? Pool
+                                                           : Blood;
+    const float     size = Cmd_Argc() > 8 ? Q_atof(Cmd_Argv(8)) : 24.f;
+    glm::vec3       where, normal;
+    float           f;
+    if (glm::dot(dir, dir) < 1e-6f || !hitWorld(from, from + glm::normalize(dir) * 512.f, where, normal, f))
     {
         Con_Printf("vr_decal_at: nothing there\n");
         return;
     }
     // Its turn and cell from its arguments (the marks' stream: the same mark each run, whatever ran before it).
     unsigned seed = 2166136261u;
-    for(const char* c = Cmd_Args(); c && *c; c++)
+    for (const char* c = Cmd_Args(); c && *c; c++)
     {
         seed = (seed ^ static_cast<unsigned char>(*c)) * 16777619u;
     }
     markSeed(seed);
     MarkOptions o;
-    o.delay = Cmd_Argc() > 9 ? za::max(0.f, static_cast<float>(Q_atof(Cmd_Argv(9)))) : 0.f;
-    const bool made = add(kind, where, normal, size, o);
-    int entity = 0;
+    o.delay           = Cmd_Argc() > 9 ? za::max(0.f, static_cast<float>(Q_atof(Cmd_Argv(9)))) : 0.f;
+    const bool made   = add(kind, where, normal, size, o);
+    int        entity = 0;
     (void)worldtrace::world(from, from + glm::normalize(dir) * 512.f, true, true, 0, 0, &entity);
     Con_Printf("vr_decal_at: %s at %.1f %.1f %.1f (normal %.2f %.2f %.2f), entity %d (%s); %d marks on brush entities\n",
-        made ? "laid" : "none", where.x, where.y, where.z, normal.x, normal.y, normal.z, entity,
-        entity > 0 && cl_entities[entity].model ? cl_entities[entity].model->name : "-", static_cast<int>(entityDecals.size()));
+               made ? "laid" : "none",
+               where.x,
+               where.y,
+               where.z,
+               normal.x,
+               normal.y,
+               normal.z,
+               entity,
+               entity > 0 && cl_entities[entity].model ? cl_entities[entity].model->name : "-",
+               static_cast<int>(entityDecals.size()));
 }
 
 void count_f()
 {
     int kinds[KindCount]{};
-    for(za::SizeT k = 0; k < decals.size(); k++)
+    for (za::SizeT k = 0; k < decals.size(); k++)
     {
-        const Decal& d = decals[k];
-        int kind = KindCount - 1;
-        while(kind > 0 && d.cell < firstCell[kind])
+        const Decal& d    = decals[k];
+        int          kind = KindCount - 1;
+        while (kind > 0 && d.cell < firstCell[kind])
         {
             kind--;
         }
         kinds[kind]++;
     }
     int showing = 0, onBrushes = 0, carved = 0, nailShaped = 0, craters = 0, dents = 0, grooves = 0;
-    for(za::SizeT k = 0; k < decals.size(); k++)
+    for (za::SizeT k = 0; k < decals.size(); k++)
     {
         const Decal& d = decals[k];
         showing += d.tris.empty() ? 0 : 1;
@@ -2943,38 +3044,66 @@ void count_f()
         dents += d.carve.x > 0.f && d.carve.w >= 6.f && d.carve.w < 8.f ? 1 : 0;
         grooves += d.carve.x > 0.f && d.carve.w >= 8.f ? 1 : 0;
     }
-    Con_Printf("%d decals: %d blood, %d drops, %d scorch, %d chips, %d splatters, %d streaks, %d pools, %d splotches, %d "
-               "scuffs, %d footprints, %d handprints\n",
-        static_cast<int>(decals.size()), kinds[Blood], kinds[BloodDrop], kinds[Scorch], kinds[Hole], kinds[Splatter],
-        kinds[Streak], kinds[Pool], kinds[Splotch], kinds[Scuff], kinds[Footprint], kinds[Handprint]);
-    Con_Printf("%d carved (vr_decal_carve %g, style %g): %d pits, %d nail holes, %d blast craters, %d melee dents, %d "
-               "blade grooves\n",
-        carved, vr_decal_carve.value, vr_decal_carve_style.value, carved - nailShaped - craters - dents - grooves,
-        nailShaped, craters, dents, grooves);
-    Con_Printf("decals laid: %d (%d on runtime brushes; the rest removed in place); %lld baked at once, never live "
-               "(the flamethrowers' scorches)\n",
-        showing, onBrushes, bakedAtOnce);
+    Con_Printf(
+        "%d decals: %d blood, %d drops, %d scorch, %d chips, %d splatters, %d streaks, %d pools, %d splotches, %d "
+        "scuffs, %d footprints, %d handprints\n",
+        static_cast<int>(decals.size()),
+        kinds[Blood],
+        kinds[BloodDrop],
+        kinds[Scorch],
+        kinds[Hole],
+        kinds[Splatter],
+        kinds[Streak],
+        kinds[Pool],
+        kinds[Splotch],
+        kinds[Scuff],
+        kinds[Footprint],
+        kinds[Handprint]);
+    Con_Printf(
+        "%d carved (vr_decal_carve %g, style %g): %d pits, %d nail holes, %d blast craters, %d melee dents, %d "
+        "blade grooves\n",
+        carved,
+        vr_decal_carve.value,
+        vr_decal_carve_style.value,
+        carved - nailShaped - craters - dents - grooves,
+        nailShaped,
+        craters,
+        dents,
+        grooves);
+    Con_Printf(
+        "decals laid: %d (%d on runtime brushes; the rest removed in place); %lld baked at once, never live "
+        "(the flamethrowers' scorches)\n",
+        showing,
+        onBrushes,
+        bakedAtOnce);
     Con_Printf("ragdoll limbs flung: %d frames bled a trail, %d spared (an unwounded live one's)\n", limbsBled, limbsSpared);
     Con_Printf("%d marks on brush entities (vr_decal_entities %g), %d vertices drawn for them last\n",
-        static_cast<int>(entityDecals.size()), vr_decal_entities.value, static_cast<int>(entityVertices.size()));
-    Con_Printf("drawn in the world's shader, following its parallax (vr_parallax %g, depth %g, "
-               "texture heights %s): %d marks, %d grid entries, made %lld times so far\n",
-        vr_parallax.value, vr_parallax_depth.value, TexMgr_IndexedSmooth() ? "on" : "only replacement textures' (vr_texture_smooth 2 for Quake's)",
-        static_cast<int>(worldDecals.size()), static_cast<int>(worldGrid.size()), worldBuilds);
+               static_cast<int>(entityDecals.size()),
+               vr_decal_entities.value,
+               static_cast<int>(entityVertices.size()));
+    Con_Printf(
+        "drawn in the world's shader, following its parallax (vr_parallax %g, depth %g, "
+        "texture heights %s): %d marks, %d grid entries, made %lld times so far\n",
+        vr_parallax.value,
+        vr_parallax_depth.value,
+        TexMgr_IndexedSmooth() ? "on" : "only replacement textures' (vr_texture_smooth 2 for Quake's)",
+        static_cast<int>(worldDecals.size()),
+        static_cast<int>(worldGrid.size()),
+        worldBuilds);
     za::U32 occupied = 0, full = 0, largest = 0, longest = 0;
     za::Vector<za::U32> counts; // each bucket's marks (all of them: the grid lists them while each of a mark's has room)
     counts.assign(worldGrid.empty() ? 0u : worldGrid[0] + 1u, 0u);
-    for(za::SizeT k = 0; k < decals.size(); k++)
+    for (za::SizeT k = 0; k < decals.size(); k++)
     {
-        if(!worldGrid.empty() && decals[k].bucketsMask == worldGrid[0]) // (hashed for the last grid made)
+        if (!worldGrid.empty() && decals[k].bucketsMask == worldGrid[0]) // (hashed for the last grid made)
         {
-            for(const za::U32 b : decals[k].buckets)
+            for (const za::U32 b : decals[k].buckets)
             {
                 counts[b]++;
             }
         }
     }
-    for(za::SizeT b = 0; b < counts.size(); b++)
+    for (za::SizeT b = 0; b < counts.size(); b++)
     {
         occupied += counts[b] > 0;
         full += counts[b] > worldBucketMarks;
@@ -2982,14 +3111,25 @@ void count_f()
         longest = za::max(longest, worldGrid[1 + b] & 255u);
     }
     const za::U32 listed = worldGrid.empty() ? 0u : static_cast<za::U32>(worldGrid.size()) - worldGrid[0] - 2u;
-    Con_Printf("world decal grid: %d buckets, %u occupied, %u over %u marks (%u marks left out whole), %u the most "
-               "in one, %u the longest list; %u listed (the cells reaching each mark); %.1f KB marks, %.1f KB grid\n",
-        static_cast<int>(counts.size()), occupied, full, worldBucketMarks, worldLeftOut, largest, longest, listed,
+    Con_Printf(
+        "world decal grid: %d buckets, %u occupied, %u over %u marks (%u marks left out whole), %u the most "
+        "in one, %u the longest list; %u listed (the cells reaching each mark); %.1f KB marks, %.1f KB grid\n",
+        static_cast<int>(counts.size()),
+        occupied,
+        full,
+        worldBucketMarks,
+        worldLeftOut,
+        largest,
+        longest,
+        listed,
         static_cast<double>(worldDecals.size() * sizeof(WorldDecal)) / 1024.0,
         static_cast<double>(worldGrid.size() * sizeof(za::U32)) / 1024.0);
     const qmodel_t* wm = cl.worldmodel;
     Con_Printf("world decal reach: %u of %d world faces walk the marks (%s; r_perf_off %d: every face)\n",
-        worldReachFaces, wm ? wm->nummodelsurfaces : 0, worldReachOn ? "on" : "off", worldReachPerfOff);
+               worldReachFaces,
+               wm ? wm->nummodelsurfaces : 0,
+               worldReachOn ? "on" : "off",
+               worldReachPerfOff);
     gore::count();
 }
 
@@ -2997,27 +3137,30 @@ void atlas_f()
 {
     // As the marks look on a mid grey wall: grey * (colour + 1 - alpha), the texels premultiplied.
     const za::Vector<unsigned char> rgba = buildAtlas();
-    za::Vector<unsigned char> out(static_cast<za::SizeT>(atlasWidth) * atlasHeight * 3);
-    for(za::SizeT i = 0; i < out.size() / 3; i++)
+    za::Vector<unsigned char>       out(static_cast<za::SizeT>(atlasWidth) * atlasHeight * 3);
+    for (za::SizeT i = 0; i < out.size() / 3; i++)
     {
         const float dim = rgba[i * 4 + 3] / 255.f;
-        for(int c = 0; c < 3; c++)
+        for (int c = 0; c < 3; c++)
         {
-            const float f = rgba[i * 4 + c] / 255.f + 1.f - dim;
+            const float f  = rgba[i * 4 + c] / 255.f + 1.f - dim;
             out[i * 3 + c] = static_cast<unsigned char>(za::clamp(f * 0.6f, 0.f, 1.f) * 255.f + 0.5f);
         }
     }
     const char* name = "decal_atlas.png";
-    if(Image_WritePNG(name, out.data(), atlasWidth, atlasHeight, 24, false))
+    if (Image_WritePNG(name, out.data(), atlasWidth, atlasHeight, 24, false))
     {
         Con_Printf("Wrote %s/%s (%d x %d cells: blood, drops, scorches, chips, splatters, streaks, pools, splotches)\n",
-            com_gamedir, name, cellsPerRow, cellRows);
+                   com_gamedir,
+                   name,
+                   cellsPerRow,
+                   cellRows);
     }
 }
 
 void init()
 {
-    if(!atlasTexels.valid() && !atlas)
+    if (!atlasTexels.valid() && !atlas)
     {
         atlasTexels = jobs::async(buildAtlas);
     }
@@ -3025,7 +3168,7 @@ void init()
 
 void prepare()
 {
-    if(!atlas && vr_decals.value)
+    if (!atlas && vr_decals.value)
     {
         makeAtlas();
     }
@@ -3033,39 +3176,41 @@ void prepare()
     // them (2 to 4 heap events a new mark until every slot had been used; 200 marks of an E1M1 fight and an arena wave,
     // 2026-11-07: 12 corners at most, 97% in 8 grid buckets or fewer, 9 at most). A bigger mark still grows its slot's.
     const int max = static_cast<int>(vr_decal_max.value);
-    if(vr_decals.value && max > 0)
+    if (vr_decals.value && max > 0)
     {
-        if(decals.capacity() != static_cast<za::SizeT>(max))
+        if (decals.capacity() != static_cast<za::SizeT>(max))
         {
             decals.setCapacity(static_cast<za::SizeT>(max));
         }
-        decals.forEachSlot([](Decal& d) {
+        decals.forEachSlot([](Decal& d)
+        {
             d.tris.reserve(slotCorners);
             d.buckets.reserve(slotBuckets);
         });
     }
     // The world's shader with the decals' retro code (their retro set), made at the first mark otherwise: the first
     // punch's 8 ms hitch (archive/ROUND22.md, "Gore hitches").
-    if(vr_decals.value && retro::categorySet(retro::Category::Decals) > 0)
+    if (vr_decals.value && retro::categorySet(retro::Category::Decals) > 0)
     {
         // (The opaque world's: with the parallax's depth written, as vr_lighting.cpp sets r_framedata.parallax2[3].)
-        R_PrewarmDecalPrograms(vr_parallax.value != 0.f && vr_normalmaps.value != 0.f && vr_parallax_depth_write.value != 0.f);
+        R_PrewarmDecalPrograms(
+            vr_parallax.value != 0.f && vr_normalmaps.value != 0.f && vr_parallax_depth_write.value != 0.f);
     }
 }
 
 void prepareTranslucent()
 {
-    if(!vr_decals.value || retro::categorySet(retro::Category::Decals) <= 0)
+    if (!vr_decals.value || retro::categorySet(retro::Category::Decals) <= 0)
     {
         return;
     }
     // A brush model spawned translucent (AD's glass, water volumes, illusionary walls: its baseline's alpha). Made
     // otherwise when one is first drawn with a retro mark about (R_ChooseBModelProgram): 2.6-3.1 s in play.
-    for(int i = 1; i < cl.num_entities; ++i)
+    for (int i = 1; i < cl.num_entities; ++i)
     {
         const entity_state_t& b = cl_entities[i].baseline;
         const qmodel_t* m = b.modelindex > 0 && b.modelindex < MAX_MODELS ? cl.model_precache[b.modelindex] : nullptr;
-        if(m && m->type == mod_brush && m->name[0] == '*' && b.alpha != ENTALPHA_DEFAULT && b.alpha != ENTALPHA_ONE)
+        if (m && m->type == mod_brush && m->name[0] == '*' && b.alpha != ENTALPHA_DEFAULT && b.alpha != ENTALPHA_ONE)
         {
             R_PrewarmTranslucentDecalPrograms();
             return;
@@ -3077,7 +3222,7 @@ void clear()
 {
     decals.clear();
     entityDecals.clear();
-    dropCount = 0;
+    dropCount  = 0;
     worldDirty = true;
     gibs.clear();
     holes.clear();
@@ -3094,14 +3239,15 @@ mem::Reset clientStateReset{"decals", mem::ResetEvent::ClientState, mem::ResetPh
 // A mark laid on brush `id` (one on several brushes: if its middle is in lo..hi).
 [[nodiscard]] bool onBrush(const Decal& d, int id, const glm::vec3& lo, const glm::vec3& hi)
 {
-    return !d.tris.empty() && (d.brush == id || (d.brush == -1 && !glm::any(glm::lessThan(d.centre, lo)) &&
-                                                     !glm::any(glm::greaterThan(d.centre, hi))));
+    return !d.tris.empty() &&
+           (d.brush == id ||
+            (d.brush == -1 && !glm::any(glm::lessThan(d.centre, lo)) && !glm::any(glm::greaterThan(d.centre, hi))));
 }
 
 int countOn(int id, const glm::vec3& lo, const glm::vec3& hi)
 {
     int n = 0;
-    for(za::SizeT k = 0; k < decals.size(); k++)
+    for (za::SizeT k = 0; k < decals.size(); k++)
     {
         n += onBrush(decals[k], id, lo, hi) ? 1 : 0;
     }
@@ -3110,21 +3256,21 @@ int countOn(int id, const glm::vec3& lo, const glm::vec3& hi)
 
 void removeOn(int id, const glm::vec3& lo, const glm::vec3& hi)
 {
-    for(za::SizeT k = 0; k < decals.size(); k++)
+    for (za::SizeT k = 0; k < decals.size(); k++)
     {
         Decal& d = decals[k];
-        if(!onBrush(d, id, lo, hi))
+        if (!onBrush(d, id, lo, hi))
         {
             continue;
         }
         // Gone in place (its ring slot kept: the ring only loses its oldest): no area, no triangles.
         d.tris.clear();
         d.u = d.v = glm::vec3{0.f};
-        d.depth = 0.f;
+        d.depth   = 0.f;
         d.buckets.clear();
         d.bucketsMask = 0;
         d.reach.clear();
-        d.reachOf = 0;
+        d.reachOf  = 0;
         worldDirty = true;
     }
 }
@@ -3143,10 +3289,10 @@ long long laidCount()
 void liveStamps(za::Vector<permdecals::Stamp>& out)
 {
     out.clear();
-    for(za::SizeT k = 0; k < decals.size(); k++)
+    for (za::SizeT k = 0; k < decals.size(); k++)
     {
         const Decal& d = decals[k];
-        if(d.brush == 0 && !d.permTried && !d.tris.empty())
+        if (d.brush == 0 && !d.permTried && !d.tris.empty())
         {
             out.pushBack(stampOf(d));
         }
@@ -3158,50 +3304,56 @@ void liveStamps(za::Vector<permdecals::Stamp>& out)
 // density, vr_gib_blood_trail; fewer drops).
 void limbTrail(int key, const glm::vec3& at, bool bleeds)
 {
-    if(!vr_ragdoll_blood.value || !vr_gib_blood.value || !cl.worldmodel)
+    if (!vr_ragdoll_blood.value || !vr_gib_blood.value || !cl.worldmodel)
     {
         return;
     }
-    if(host_framecount - limbsPrunedFrame > 100 || host_framecount < limbsPrunedFrame)
+    if (host_framecount - limbsPrunedFrame > 100 || host_framecount < limbsPrunedFrame)
     {
         limbsPrunedFrame = host_framecount;
         erase_if(limbs, [](const auto& kv) { return cl.time - kv.second.seen > 1.0 || cl.time < kv.second.seen; });
     }
-    Limb& l = limbs[key];
+    Limb&       l  = limbs[key];
     const float dt = static_cast<float>(cl.time - l.seen);
-    if(dt > 0.25f || dt < 0.f || glm::distance(l.at, at) > 128.f)
+    if (dt > 0.25f || dt < 0.f || glm::distance(l.at, at) > 128.f)
     {
-        l = Limb{};
-        l.at = at;
-        l.seen = cl.time;
+        l           = Limb{};
+        l.at        = at;
+        l.seen      = cl.time;
         l.dropsLeft = limbDrops;
         return;
     }
     const float travelled = glm::distance(l.at, at);
-    const float density = za::clamp(vr_gib_blood_trail.value, 0.f, 4.f);
-    if(!bleeds && dt > 0.f && travelled / dt > limbBleedSpeed)
+    const float density   = za::clamp(vr_gib_blood_trail.value, 0.f, 4.f);
+    if (!bleeds && dt > 0.f && travelled / dt > limbBleedSpeed)
     {
         limbsSpared++;
     }
-    else if(dt > 0.f && travelled > 0.01f && travelled / dt > limbBleedSpeed && density > 0.f)
+    else if (dt > 0.f && travelled > 0.01f && travelled / dt > limbBleedSpeed && density > 0.f)
     {
         const glm::vec3 dir = (at - l.at) / travelled;
         limbsBled++;
-        if(particles::enabled())
+        if (particles::enabled())
         {
-            along(l.at, at, 2.f * gibTrailSpacing / density, l.sinceTrail, 12,
-                [&](const glm::vec3& p) { particles::spawn(p, dir, particles::Preset::BloodTrail, 1); });
+            along(l.at, at, 2.f * gibTrailSpacing / density, l.sinceTrail, 12, [&](const glm::vec3& p) {
+                particles::spawn(p, dir, particles::Preset::BloodTrail, 1);
+            });
         }
-        if(vr_decals.value && l.dropsLeft > 0)
+        if (vr_decals.value && l.dropsLeft > 0)
         {
-            along(l.at, at, 3.f * gibDropSpacing / density, l.sinceDrop, za::min(1, l.dropsLeft),
-                [&](const glm::vec3& p) {
-                    drip(p);
-                    l.dropsLeft--;
-                });
+            along(l.at,
+                  at,
+                  3.f * gibDropSpacing / density,
+                  l.sinceDrop,
+                  za::min(1, l.dropsLeft),
+                  [&](const glm::vec3& p)
+            {
+                drip(p);
+                l.dropsLeft--;
+            });
         }
     }
-    l.at = at;
+    l.at   = at;
     l.seen = cl.time;
 }
 
@@ -3211,19 +3363,28 @@ void limbTrail(int key, const glm::vec3& at, bool bleeds)
 extern "C" void VR_DecalTempEntity(int what, const float* pos)
 {
     using namespace qvr::decals;
-    if(!qvr::vr_decals.value || !cl.worldmodel)
+    if (!qvr::vr_decals.value || !cl.worldmodel)
     {
         return;
     }
     const glm::vec3 p{pos[0], pos[1], pos[2]};
-    Impact impact = Impact::Pellet;
-    switch(what)
+    Impact          impact = Impact::Pellet;
+    switch (what)
     {
-        case QVR_DECAL_TE_EXPLOSION: impact = Impact::Blast; break;
-        case QVR_DECAL_TE_SPIKE: impact = lavaNailNear(p) ? Impact::LavaNail : Impact::Nail; break;
-        case QVR_DECAL_TE_SUPERSPIKE: impact = lavaNailNear(p) ? Impact::LavaSuperNail : Impact::SuperNail; break;
-        case QVR_DECAL_TE_MONSTERSPIKE: impact = Impact::MonsterSpike; break;
-        default: break;
+        case QVR_DECAL_TE_EXPLOSION:
+            impact = Impact::Blast;
+            break;
+        case QVR_DECAL_TE_SPIKE:
+            impact = lavaNailNear(p) ? Impact::LavaNail : Impact::Nail;
+            break;
+        case QVR_DECAL_TE_SUPERSPIKE:
+            impact = lavaNailNear(p) ? Impact::LavaSuperNail : Impact::SuperNail;
+            break;
+        case QVR_DECAL_TE_MONSTERSPIKE:
+            impact = Impact::MonsterSpike;
+            break;
+        default:
+            break;
     }
     impactAt(impact, p, glm::vec3{0.f});
 }
@@ -3238,14 +3399,14 @@ extern "C" int VR_BulletHoleSprite(int ent)
     using namespace qvr::decals;
 
     const entity_t& e = cl_entities[ent];
-    if(!e.model || e.model->type != mod_sprite || !modelmeta::is(e.model, modelmeta::Id::BulletDecal) ||
+    if (!e.model || e.model->type != mod_sprite || !modelmeta::is(e.model, modelmeta::Id::BulletDecal) ||
         !(cl.protocolflags & PRFL_QUAKEVR) || !vr_decals.value || !cl.worldmodel)
     {
         return 0;
     }
 
     // Forgotten when the slot holds something else.
-    if(host_framecount - holesPrunedFrame > 100 || host_framecount < holesPrunedFrame)
+    if (host_framecount - holesPrunedFrame > 100 || host_framecount < holesPrunedFrame)
     {
         holesPrunedFrame = host_framecount;
         erase_if(holes, [](const auto& kv) { // (ankerl's, by ADL: std::erase_if's for its maps)
@@ -3255,8 +3416,8 @@ extern "C" int VR_BulletHoleSprite(int ent)
     }
 
     const glm::vec3 o{e.origin[0], e.origin[1], e.origin[2]};
-    const auto it = holes.find(ent);
-    if(it == holes.end() || glm::distance(it->second, o) > 0.5f)
+    const auto      it = holes.find(ent);
+    if (it == holes.end() || glm::distance(it->second, o) > 0.5f)
     {
         holes[ent] = o;
         chip(o);
@@ -3274,7 +3435,7 @@ extern "C" int VR_GibTrail(int ent, int zombie)
     using namespace qvr;
     using namespace qvr::decals;
     QVR_PROFILE("gib trail");
-    if(!vr_gib_blood.value || ent <= 0 || ent >= cl.num_entities || !cl.worldmodel)
+    if (!vr_gib_blood.value || ent <= 0 || ent >= cl.num_entities || !cl.worldmodel)
     {
         return 0;
     }
@@ -3282,7 +3443,7 @@ extern "C" int VR_GibTrail(int ent, int zombie)
     const glm::vec3 o{e.origin[0], e.origin[1], e.origin[2]};
 
     // Forgotten when not seen for a second.
-    if(host_framecount - gibsPrunedFrame > 100 || host_framecount < gibsPrunedFrame)
+    if (host_framecount - gibsPrunedFrame > 100 || host_framecount < gibsPrunedFrame)
     {
         gibsPrunedFrame = host_framecount;
         erase_if(gibs, [](const auto& kv) { return cl.time - kv.second.seen > 1.0 || cl.time < kv.second.seen; });
@@ -3290,93 +3451,99 @@ extern "C" int VR_GibTrail(int ent, int zombie)
 
     // A new one (or a new gib in the slot, or a teleport): from here.
     Gib& g = gibs[ent];
-    if(g.model != e.model || cl.time - g.seen > 0.25 || cl.time < g.seen || glm::distance(g.origin, o) > 128.f)
+    if (g.model != e.model || cl.time - g.seen > 0.25 || cl.time < g.seen || glm::distance(g.origin, o) > 128.f)
     {
-        g = Gib{};
-        g.model = e.model;
-        g.origin = o;
-        g.msgTime = e.msgtime;
+        g           = Gib{};
+        g.model     = e.model;
+        g.origin    = o;
+        g.msgTime   = e.msgtime;
         g.dropsLeft = gibDrops;
     }
 
     // A new position from the server: its velocity since the one before, and whether the world
     // turned it (a bounce, a landing, a wall).
     const double dt = cl.mtime[0] - cl.mtime[1];
-    if(e.msgtime != g.msgTime && dt > 0.001)
+    if (e.msgtime != g.msgTime && dt > 0.001)
     {
         g.msgTime = e.msgtime;
         const glm::vec3 p0{e.msg_origins[0][0], e.msg_origins[0][1], e.msg_origins[0][2]};
         const glm::vec3 p1{e.msg_origins[1][0], e.msg_origins[1][1], e.msg_origins[1][2]};
         const glm::vec3 v = (p0 - p1) / static_cast<float>(dt);
-        if(g.moving && glm::length(g.velocity) > gibSplatSpeed && cl.time - g.splatTime > 0.15)
+        if (g.moving && glm::length(g.velocity) > gibSplatSpeed && cl.time - g.splatTime > 0.15)
         {
             const glm::vec3 change = v - (g.velocity - glm::vec3{0.f, 0.f, sv_gravity.value * static_cast<float>(dt)});
-            if(glm::length(change) > gibSplatSpeed)
+            if (glm::length(change) > gibSplatSpeed)
             {
                 g.splatTime = cl.time;
                 splat(p1, p0, g.velocity, change);
             }
         }
         g.velocity = v;
-        g.moving = true;
+        g.moving   = true;
     }
 
     // The trail, where it went since the last frame (a zombie's gibs bleed less).
-    const float density = za::clamp(vr_gib_blood_trail.value, 0.f, 4.f) * (zombie ? 0.5f : 1.f);
-    const bool ours = particles::enabled();
+    const float density   = za::clamp(vr_gib_blood_trail.value, 0.f, 4.f) * (zombie ? 0.5f : 1.f);
+    const bool  ours      = particles::enabled();
     const float travelled = glm::distance(g.origin, o);
-    if(density > 0.f && travelled > 0.01f)
+    if (density > 0.f && travelled > 0.01f)
     {
         const glm::vec3 dir = (o - g.origin) / travelled;
-        if(ours)
+        if (ours)
         {
-            along(g.origin, o, gibTrailSpacing / density, g.sinceTrail, 24,
-                [&](const glm::vec3& p) { particles::spawn(p, dir, particles::Preset::BloodTrail, 1); });
+            along(g.origin, o, gibTrailSpacing / density, g.sinceTrail, 24, [&](const glm::vec3& p) {
+                particles::spawn(p, dir, particles::Preset::BloodTrail, 1);
+            });
         }
-        if(vr_decals.value && g.dropsLeft > 0)
+        if (vr_decals.value && g.dropsLeft > 0)
         {
-            along(g.origin, o, gibDropSpacing / density, g.sinceDrop, za::min(4, g.dropsLeft),
-                [&](const glm::vec3& p) {
-                    drip(p);
-                    g.dropsLeft--;
-                });
+            along(g.origin,
+                  o,
+                  gibDropSpacing / density,
+                  g.sinceDrop,
+                  za::min(4, g.dropsLeft),
+                  [&](const glm::vec3& p)
+            {
+                drip(p);
+                g.dropsLeft--;
+            });
         }
     }
 
     // At rest (vr_gore): a small pool spreads under it; hanging (nothing under it: stuck to a
     // ceiling or a wall, or held still), it drips.
-    if(travelled < 0.05f && vr_decals.value && gore::level() > 0)
+    if (travelled < 0.05f && vr_decals.value && gore::level() > 0)
     {
-        if(g.stillSince <= 0.0)
+        if (g.stillSince <= 0.0)
         {
             g.stillSince = cl.time;
         }
-        if(!g.restChecked && cl.time - g.stillSince > 0.3)
+        if (!g.restChecked && cl.time - g.stillSince > 0.3)
         {
             g.restChecked = true;
-            glm::vec3 where, normal;
-            float f;
+            glm::vec3   where, normal;
+            float       f;
             const float below = (e.model ? za::clamp(-e.model->mins[2], 4.f, 16.f) : 8.f) + 10.f;
-            g.hanging = !hitWorld(o, o - glm::vec3{0.f, 0.f, below}, where, normal, f);
-            if(!g.hanging && normal.z > 0.7f && g.pools < 2)
+            g.hanging         = !hitWorld(o, o - glm::vec3{0.f, 0.f, below}, where, normal, f);
+            if (!g.hanging && normal.z > 0.7f && g.pools < 2)
             {
                 g.pools++;
                 gore::gibRest(where, normal);
             }
         }
-        if(g.hanging)
+        if (g.hanging)
         {
             gore::gibHanging(ent, o);
         }
     }
-    else if(travelled >= 0.05f)
+    else if (travelled >= 0.05f)
     {
-        g.stillSince = 0.0;
+        g.stillSince  = 0.0;
         g.restChecked = false;
-        g.hanging = false;
+        g.hanging     = false;
     }
     g.origin = o;
-    g.seen = cl.time;
+    g.seen   = cl.time;
     return ours;
 }
 
@@ -3389,7 +3556,7 @@ extern "C" void VR_DecalsFrame(float clock[4])
     using namespace qvr::decals;
     bakeSettled(); // (the permanent layer's: once a frame)
     clock[0] = clock[1] = clock[2] = clock[3] = 0.f;
-    if(!vr_decals.value || !cl.worldmodel)
+    if (!vr_decals.value || !cl.worldmodel)
     {
         return;
     }
@@ -3397,30 +3564,30 @@ extern "C" void VR_DecalsFrame(float clock[4])
     // landing in the left eye's particles, the gore's frame in its decals::draw) show in both eyes together, from the
     // next frame (made again in the right eye, they showed there a frame before the left).
     const bool firstView = worldFrame != host_framecount;
-    worldFrame = host_framecount;
-    const double life = expire();
-    if(qvr::decals::decals.empty())
+    worldFrame           = host_framecount;
+    const double life    = expire();
+    if (qvr::decals::decals.empty())
     {
         return;
     }
-    if(!atlas)
+    if (!atlas)
     {
         makeAtlas();
     }
-    if(worldBucketLimit() != worldBucketMarks)
+    if (worldBucketLimit() != worldBucketMarks)
     {
         worldDirty = true; // (vr_decal_bucket_max changed: the grid listed again under it)
     }
-    if(worldReachStale())
+    if (worldReachStale())
     {
         worldDirty = true; // (a new map, the vertices made again, r_perf_off 33554432 changed: the reach found again)
     }
-    if(worldDirty && firstView)
+    if (worldDirty && firstView)
     {
         worldDirty = false;
         buildWorld();
     }
-    if(!atlas || worldDecals.empty())
+    if (!atlas || worldDecals.empty())
     {
         return;
     }
@@ -3438,8 +3605,8 @@ extern "C" void VR_DecalCarveFrame(float out[4])
 {
     using namespace qvr;
     const bool on = vr_decal_carve.value != 0.f && vr_decals.value != 0.f;
-    out[0] = on ? za::clamp(vr_decal_carve_depth.value, 0.f, 4.f) : 0.f;
-    out[1] = za::clamp(vr_decal_carve_rim.value, 0.f, 4.f);
+    out[0]        = on ? za::clamp(vr_decal_carve_depth.value, 0.f, 4.f) : 0.f;
+    out[1]        = za::clamp(vr_decal_carve_rim.value, 0.f, 4.f);
     const float style = vr_decal_carve_style.value < 0.f ? 3.f : za::clamp(za::floor(vr_decal_carve_style.value), 0.f, 2.f);
     out[2] = za::clamp(za::floor(vr_decal_carve_steps.value), 4.f, 64.f) + 128.f * style;
     out[3] = za::max(vr_decal_carve_fade.value, 16.f);
@@ -3450,7 +3617,7 @@ extern "C" void VR_BindDecals(void)
 {
     using namespace qvr::decals;
     permdecals::bind(); // (the permanent layer: its table on 10, its atlas on unit 18)
-    if(worldDecals.empty() || !atlas)
+    if (worldDecals.empty() || !atlas)
     {
         return;
     }

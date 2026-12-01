@@ -127,9 +127,13 @@ constexpr presetcore::Row presetRows[] = {
 
 constexpr const char* levelNames[levelCount] = {"Off (Quake)", "Low", "Medium", "High", "Ultra"};
 
-constexpr presetcore::Table table{"graphics", "Options > Graphics Presets", presetRows,
-    static_cast<int>(sizeof(presetRows) / sizeof(presetRows[0])), levelNames, levelCount};
-presetcore::Kind presetKind{table};
+constexpr presetcore::Table table{"graphics",
+                                  "Options > Graphics Presets",
+                                  presetRows,
+                                  static_cast<int>(sizeof(presetRows) / sizeof(presetRows[0])),
+                                  levelNames,
+                                  levelCount};
+presetcore::Kind            presetKind{table};
 
 // Standalone (the Quest's preset, OpenGL ES; QUEST_OPTIMISATIONS.md section 6c on): the Low preset, then these rows, at three
 // targets, measured on the headset (the QUEST_PLAN sections in the comments). Listed with the graphics presets on every
@@ -232,12 +236,16 @@ constexpr presetcore::Row standaloneRows[] = {
 
 constexpr int standaloneLevelCount = 3;
 constexpr const char* standaloneLevelNames[standaloneLevelCount] = {"Quest 3 (72 Hz)", "Quest 3 (90 Hz)", "Quest 2 (72 Hz)"};
-constexpr presetcore::Table standaloneTable{"standalone", "Options > Graphics Presets > Standalone", standaloneRows,
-    static_cast<int>(sizeof(standaloneRows) / sizeof(standaloneRows[0])), standaloneLevelNames, standaloneLevelCount};
-presetcore::Kind standaloneKind{standaloneTable};
-constexpr int levelLow = 1; // Standalone starts from it
-char standaloneStateText[96]{}; // gfxpresets::stateName's "Standalone (Quest 2 (72 Hz))"
-char menuStateText[112]{};      // gfxpresets::menuStateLine's "Now: ..."
+constexpr presetcore::Table standaloneTable{"standalone",
+                                            "Options > Graphics Presets > Standalone",
+                                            standaloneRows,
+                                            static_cast<int>(sizeof(standaloneRows) / sizeof(standaloneRows[0])),
+                                            standaloneLevelNames,
+                                            standaloneLevelCount};
+presetcore::Kind            standaloneKind{standaloneTable};
+constexpr int               levelLow = 1;              // Standalone starts from it
+char                        standaloneStateText[96]{}; // gfxpresets::stateName's "Standalone (Quest 2 (72 Hz))"
+char                        menuStateText[112]{};      // gfxpresets::menuStateLine's "Now: ..."
 
 // Its rows' values from before were kept in quest_my_settings.cfg until the preset was named Standalone (2026-11-22):
 // moved to standalone_my_settings.cfg the first time it is asked for, when there is none of the new name.
@@ -245,7 +253,7 @@ void migrateQuestMine()
 {
     const za::String now = standaloneKind.minePath();
     const za::String old = za::String{com_gamedir} + "/quest_my_settings.cfg";
-    if(!files::exists(now.cStr()) && files::exists(old.cStr()) && files::rename(old.cStr(), now.cStr()))
+    if (!files::exists(now.cStr()) && files::exists(old.cStr()) && files::rename(old.cStr(), now.cStr()))
     {
         Con_DPrintf("standalone preset: %s moved to %s\n", old.cStr(), now.cStr());
     }
@@ -253,9 +261,9 @@ void migrateQuestMine()
 
 bool isStandaloneRow(const cvar_t* var)
 {
-    for(const presetcore::Row& row : standaloneRows)
+    for (const presetcore::Row& row : standaloneRows)
     {
-        if(row.var == var)
+        if (row.var == var)
         {
             return true;
         }
@@ -267,13 +275,13 @@ bool isStandaloneRow(const cvar_t* var)
 int matchStandalone()
 {
     const int level = standaloneKind.matchingLevel();
-    if(level < 0)
+    if (level < 0)
     {
         return -1;
     }
-    for(const presetcore::Row& row : presetRows)
+    for (const presetcore::Row& row : presetRows)
     {
-        if(!isStandaloneRow(row.var) && !presetcore::same(row.var->string, presetKind.target(row, levelLow)))
+        if (!isStandaloneRow(row.var) && !presetcore::same(row.var->string, presetKind.target(row, levelLow)))
         {
             return -1;
         }
@@ -286,7 +294,7 @@ int matchStandalone()
 void leaveStandalone()
 {
     migrateQuestMine();
-    if(standaloneKind.matchingLevel() >= 0 && standaloneKind.restoreMine(true)) // (rows added since: their defaults)
+    if (standaloneKind.matchingLevel() >= 0 && standaloneKind.restoreMine(true)) // (rows added since: their defaults)
     {
         Con_DPrintf("standalone preset: its rows set back as they were before it\n");
     }
@@ -306,10 +314,10 @@ void pickStandalone(int level); // (below: timed, pickUndo)
 void standalonePresetCmd()
 {
     const char* const cmd = Cmd_Argv(0);
-    if(Cmd_Argc() < 2)
+    if (Cmd_Argc() < 2)
     {
         Con_Printf("%s <level>: the Low graphics preset, then the Standalone rows (\"mine\": as before)\n", cmd);
-        for(int i = 0; i < standaloneLevelCount; i++)
+        for (int i = 0; i < standaloneLevelCount; i++)
         {
             Con_Printf("  %d %s\n", i, standaloneLevelNames[i]);
         }
@@ -317,58 +325,66 @@ void standalonePresetCmd()
         standaloneKind.printStatus();
         return;
     }
-    if(!q_strcasecmp(Cmd_Argv(1), "mine"))
+    if (!q_strcasecmp(Cmd_Argv(1), "mine"))
     {
         migrateQuestMine();
-        if(!standaloneKind.restoreMine() || !presetKind.restoreMine())
+        if (!standaloneKind.restoreMine() || !presetKind.restoreMine())
         {
             Con_Printf("%s: no settings kept from before yet\n", cmd);
         }
         return;
     }
     const int level = Q_atoi(Cmd_Argv(1));
-    if(level < 0 || level >= standaloneLevelCount)
+    if (level < 0 || level >= standaloneLevelCount)
     {
         Con_Printf("%s: 0 to %d\n", cmd, standaloneLevelCount - 1);
         return;
     }
     pickStandalone(level);
-    Con_Printf("%s: Standalone, %s (the Low preset and %d rows)\n", cmd, standaloneLevelNames[level],
-        standaloneTable.rowCount);
+    Con_Printf("%s: Standalone, %s (the Low preset and %d rows)\n", cmd, standaloneLevelNames[level], standaloneTable.rowCount);
 }
 
 // The Quest's must-haves (vr_quest_check): saved settings that break the headset's frames, whatever the config says.
 struct QuestMust
 {
-    cvar_t* var;
+    cvar_t*     var;
     const char* value;
     const char* why;
-    bool atMost; // a ceiling (lower values kept), not the one value
+    bool        atMost; // a ceiling (lower values kept), not the one value
 };
 const QuestMust questMusts[] = {
     {&vid_fsaa, "0", "MSAA goes through memory on the Quest 3: ~100 ms a frame (QUEST_OPTIMISATIONS.md, C4e)", false},
     {&vr_bloom, "0", "the bloom's chain draws coloured squares or black views on the Quest (C4f)", false},
     // his saved config's two PC values against the Quest preset (adb session of 2026-11-17: 44 fps of 72 with both,
     // 51 with the first set back, 63 with both)
-    {&vr_shadow_dlights, "0", "the dynamic lights' shadow maps cost the Quest 3 ~4 ms a frame (44 -> 51 fps, his saved config)", true},
-    {&vr_dynres_min, "0.65", "the dynamic resolution's floor above the Quest preset's keeps fights GPU-bound (his saved PC value: 51 -> 63 fps)", true},
+    {&vr_shadow_dlights,
+     "0",
+     "the dynamic lights' shadow maps cost the Quest 3 ~4 ms a frame (44 -> 51 fps, his saved config)",
+     true},
+    {&vr_dynres_min,
+     "0.65",
+     "the dynamic resolution's floor above the Quest preset's keeps fights GPU-bound (his saved PC value: 51 -> 63 fps)",
+     true},
     // questcrash: the shadowed map lights cost as the dynamic lights' (Medium and up turn them on)
     {&vr_shadow_maplights, "0", "the map lights' shadow maps cost the Quest 3 as the dynamic lights' do", true},
     // questcrash2: OIT's programs ran in both of his crashes at vrstart (SIGSEGV in the driver under xrEndFrame, worn);
     // it also takes the eyes off the Quest's straight-in path (vr_stereo.cpp) and costs a render pass an eye (C4j)
-    {&r_oit, "0", "OIT on the Quest: a render pass more an eye, the eyes through the post-process, and his crashes at vrstart", false},
+    {&r_oit,
+     "0",
+     "OIT on the Quest: a render pass more an eye, the eyes through the post-process, and his crashes at vrstart",
+     false},
 };
 
 // questcrash: the must-haves set back (vr_quest_guard 0: only said); `who` names the caller in each line.
 void holdQuestMusts(const char* who)
 {
-    for(const QuestMust& m : questMusts)
+    for (const QuestMust& m : questMusts)
     {
-        if(m.atMost ? m.var->value <= Q_atof(m.value) : !q_strcasecmp(m.var->string, m.value))
+        if (m.atMost ? m.var->value <= Q_atof(m.value) : !q_strcasecmp(m.var->string, m.value))
         {
             continue;
         }
-        if(vr_quest_guard.value == 0.f)
+        if (vr_quest_guard.value == 0.f)
         {
             Con_Printf("%s: %s %s kept (vr_quest_guard 0): %s\n", who, m.var->name, m.var->string, m.why);
             continue;
@@ -379,10 +395,10 @@ void holdQuestMusts(const char* who)
 }
 
 // questcrash (his Quest, 2026-11-26): "Quake (off)" and then Low picked mid-game left the Quest under 1 fps, Standalone
-// out of reach. Leaving Standalone had put back every Standalone row as it was before it: the PC's defaults (the eyes at
-// full resolution, no dynamic resolution, no foveation, OIT, the float depth...). On the Quest (and under -glescompat) a
-// graphics preset or My Settings now sets its look while the headset's budget stays: the Standalone rows no graphics
-// preset sets keep the nearest Standalone level's values, and the must-haves above hold.
+// out of reach. Leaving Standalone had put back every Standalone row as it was before it: the PC's defaults (the eyes
+// at full resolution, no dynamic resolution, no foveation, OIT, the float depth...). On the Quest (and under
+// -glescompat) a graphics preset or My Settings now sets its look while the headset's budget stays: the Standalone rows
+// no graphics preset sets keep the nearest Standalone level's values, and the must-haves above hold.
 bool questBudget()
 {
     return VR_GLESCompat() || VR_Android();
@@ -390,9 +406,9 @@ bool questBudget()
 
 bool inPresetRows(const cvar_t* var)
 {
-    for(const presetcore::Row& row : presetRows)
+    for (const presetcore::Row& row : presetRows)
     {
-        if(row.var == var)
+        if (row.var == var)
         {
             return true;
         }
@@ -403,13 +419,13 @@ bool inPresetRows(const cvar_t* var)
 // The Standalone level nearest the settings now (fewest rows differing; the first on a tie).
 int nearestStandalone()
 {
-    int best = 0;
+    int best      = 0;
     int bestCount = 1 << 30;
-    for(int level = 0; level < standaloneLevelCount; level++)
+    for (int level = 0; level < standaloneLevelCount; level++)
     {
-        if(const int n = standaloneKind.differing(level, false); n < bestCount)
+        if (const int n = standaloneKind.differing(level, false); n < bestCount)
         {
-            best = level;
+            best      = level;
             bestCount = n;
         }
     }
@@ -419,53 +435,55 @@ int nearestStandalone()
 void keepQuestBudget(int level)
 {
     int set = 0;
-    for(const presetcore::Row& row : standaloneRows)
+    for (const presetcore::Row& row : standaloneRows)
     {
         const char* const value = standaloneKind.target(row, level);
-        if(!inPresetRows(row.var) && !presetcore::same(row.var->string, value))
+        if (!inPresetRows(row.var) && !presetcore::same(row.var->string, value))
         {
             Cvar_SetQuick(row.var, value);
             set++;
         }
     }
-    if(set > 0)
+    if (set > 0)
     {
-        Con_Printf("graphics preset: %d of the Quest's budget rows kept at Standalone (%s)\n", set, standaloneLevelNames[level]);
+        Con_Printf("graphics preset: %d of the Quest's budget rows kept at Standalone (%s)\n",
+                   set,
+                   standaloneLevelNames[level]);
     }
 }
 
-// questcrash: a pick that leaves the game too slow to reach the menu again is put back. After a preset, Standalone or My
-// Settings is picked, the frames are timed (in VR); past a second's grace (the programs it compiles), if the median of
-// the next revertFrames frames is under vr_preset_revert_fps, every row of both tables goes back to its value before
+// questcrash: a pick that leaves the game too slow to reach the menu again is put back. After a preset, Standalone or
+// My Settings is picked, the frames are timed (in VR); past a second's grace (the programs it compiles), if the median
+// of the next revertFrames frames is under vr_preset_revert_fps, every row of both tables goes back to its value before
 // the pick, said on the console and the menu's note line. vr_preset_revert_test <ms>: each frame counted as that long.
-constexpr int revertFrames = 8;
-constexpr double revertGrace = 1.0;
+constexpr int    revertFrames = 8;
+constexpr double revertGrace  = 1.0;
 struct PickUndo
 {
     za::Vector<za::String> values; // presetRows' then standaloneRows'
-    bool armed{false};
-    bool pending{false}; // a pick's snapshot taken, not yet armed (nested picks: the outer one's)
-    double elapsed{0.0};
-    double last{0.0};
-    float frames[revertFrames]{};
-    int count{0};
-    float testMs{0.f};
+    bool                   armed{false};
+    bool                   pending{false}; // a pick's snapshot taken, not yet armed (nested picks: the outer one's)
+    double                 elapsed{0.0};
+    double                 last{0.0};
+    float                  frames[revertFrames]{};
+    int                    count{0};
+    float                  testMs{0.f};
 };
 PickUndo pickUndo; // seat-shared: the graphics preset's undo (the settings are the process's)
 
 void snapshotPick()
 {
-    if(pickUndo.pending)
+    if (pickUndo.pending)
     {
         return;
     }
     pickUndo.pending = true;
     pickUndo.values.clear();
-    for(const presetcore::Row& row : presetRows)
+    for (const presetcore::Row& row : presetRows)
     {
         pickUndo.values.pushBack(za::String{row.var->string});
     }
-    for(const presetcore::Row& row : standaloneRows)
+    for (const presetcore::Row& row : standaloneRows)
     {
         pickUndo.values.pushBack(za::String{row.var->string});
     }
@@ -474,10 +492,10 @@ void snapshotPick()
 void armPick()
 {
     pickUndo.pending = false;
-    pickUndo.armed = vr_preset_revert_fps.value > 0.f;
+    pickUndo.armed   = vr_preset_revert_fps.value > 0.f;
     pickUndo.elapsed = 0.0;
-    pickUndo.last = Sys_DoubleTime();
-    pickUndo.count = 0;
+    pickUndo.last    = Sys_DoubleTime();
+    pickUndo.count   = 0;
 }
 
 // A pick: the values before it kept, then on the Quest its budget kept and the must-haves held, then timed.
@@ -487,9 +505,9 @@ void pick(F&& set)
     const bool outer = !pickUndo.pending;
     snapshotPick();
     set();
-    if(outer)
+    if (outer)
     {
-        if(questBudget())
+        if (questBudget())
         {
             holdQuestMusts("graphics preset (Quest)");
         }
@@ -500,23 +518,25 @@ void pick(F&& set)
 void revertPick(float medianMs)
 {
     int i = 0;
-    for(const presetcore::Row& row : presetRows)
+    for (const presetcore::Row& row : presetRows)
     {
         Cvar_SetQuick(row.var, pickUndo.values[static_cast<za::SizeT>(i++)].cStr());
     }
-    for(const presetcore::Row& row : standaloneRows)
+    for (const presetcore::Row& row : standaloneRows)
     {
         Cvar_SetQuick(row.var, pickUndo.values[static_cast<za::SizeT>(i++)].cStr());
     }
     Con_Printf("graphics preset: put back as before the pick: frames took %.0f ms (under %g fps, vr_preset_revert_fps)\n",
-        static_cast<double>(medianMs), static_cast<double>(vr_preset_revert_fps.value));
+               static_cast<double>(medianMs),
+               static_cast<double>(vr_preset_revert_fps.value));
     presetKind.setNote("Too slow on this headset: put back as before.");
 }
 
 void revertTestCmd()
 {
     pickUndo.testMs = Cmd_Argc() > 1 ? za::max(0.f, static_cast<float>(Q_atof(Cmd_Argv(1)))) : 0.f;
-    Con_Printf("vr_preset_revert_test: each frame counted as %g ms after a pick (0: timed)\n", static_cast<double>(pickUndo.testMs));
+    Con_Printf("vr_preset_revert_test: each frame counted as %g ms after a pick (0: timed)\n",
+               static_cast<double>(pickUndo.testMs));
 }
 
 // vr_quest_check (Android starts, after the saved config; Debug > Startup): the Standalone rows that differ from the
@@ -524,24 +544,25 @@ void revertTestCmd()
 // said; with vr_quest_guard 0 only printed.
 void questCheckCmd()
 {
-    if(!VR_GLESCompat() && !VR_Android())
+    if (!VR_GLESCompat() && !VR_Android())
     {
         Con_Printf("vr_quest_check: the Quest's settings, only under -glescompat (or on Android)\n");
         return;
     }
     migrateQuestMine();
     standaloneKind.printStatus();
-    // questcrash2 (his Quest, 2026-11-27): builds before questcrash put the PC's values back into the Quest's budget rows
-    // when a graphics preset was picked from Standalone (the eyes at full resolution, no dynamic resolution, foveation
-    // off, OIT...), and the config kept them: under 15 fps at vrstart, the eyes through the post-process, a crash at
-    // every start worn. No Quest preset turns OIT on, so OIT saved on the Quest marks such a config: its budget rows go
-    // to the nearest Standalone level once (as a pick does since questcrash), the look's rows (the graphics preset's)
-    // kept.
-    if(r_oit.value != 0.f && vr_quest_guard.value != 0.f)
+    // questcrash2 (his Quest, 2026-11-27): builds before questcrash put the PC's values back into the Quest's budget
+    // rows when a graphics preset was picked from Standalone (the eyes at full resolution, no dynamic resolution,
+    // foveation off, OIT...), and the config kept them: under 15 fps at vrstart, the eyes through the post-process, a
+    // crash at every start worn. No Quest preset turns OIT on, so OIT saved on the Quest marks such a config: its
+    // budget rows go to the nearest Standalone level once (as a pick does since questcrash), the look's rows (the
+    // graphics preset's) kept.
+    if (r_oit.value != 0.f && vr_quest_guard.value != 0.f)
     {
         const int level = nearestStandalone();
-        Con_Printf("vr_quest_check: the config has the PC's values in the Quest's budget rows (OIT on: a build before "
-                   "questcrash left Standalone that way): set at Standalone (%s), the graphics preset's look kept\n",
+        Con_Printf(
+            "vr_quest_check: the config has the PC's values in the Quest's budget rows (OIT on: a build before "
+            "questcrash left Standalone that way): set at Standalone (%s), the graphics preset's look kept\n",
             standaloneLevelNames[level]);
         keepQuestBudget(level);
     }
@@ -552,7 +573,7 @@ void questCheckCmd()
 // (questcrash) the budget rows at the nearest Standalone level, kept after the pick (leaveStandaloneAfter).
 int leaveStandaloneBefore()
 {
-    if(!questBudget())
+    if (!questBudget())
     {
         leaveStandalone();
         return -1;
@@ -563,7 +584,7 @@ int leaveStandaloneBefore()
 
 void leaveStandaloneAfter(int keep)
 {
-    if(keep >= 0)
+    if (keep >= 0)
     {
         keepQuestBudget(keep);
     }
@@ -578,11 +599,12 @@ void pickStandalone(int level)
 bool pickMine()
 {
     bool restored = false;
-    pick([&restored] {
-        if(presetKind.hasMine())
+    pick([&restored]
+    {
+        if (presetKind.hasMine())
         {
             const int keep = leaveStandaloneBefore();
-            restored = presetKind.restoreMine();
+            restored       = presetKind.restoreMine();
             leaveStandaloneAfter(keep);
         }
     });
@@ -591,7 +613,8 @@ bool pickMine()
 
 void pickLevel(int level)
 {
-    pick([level] {
+    pick([level]
+    {
         const int keep = leaveStandaloneBefore();
         presetKind.apply(level);
         leaveStandaloneAfter(keep);
@@ -603,17 +626,17 @@ void pickLevel(int level)
 void onPresetCvar(cvar_t* var)
 {
     const int level = static_cast<int>(var->value);
-    if(var->value < 0.f)
+    if (var->value < 0.f)
     {
         return;
     }
-    if(level == levelStandalone)
+    if (level == levelStandalone)
     {
         pickStandalone(0);
     }
-    else if(level == levelMine)
+    else if (level == levelMine)
     {
-        if(!restoreMine())
+        if (!restoreMine())
         {
             Con_Printf("vr_graphics_preset: no My Settings kept yet\n");
         }
@@ -628,14 +651,16 @@ void onPresetCvar(cvar_t* var)
 void saveCmd()
 {
     presetKind.saveMine();
-    Con_Printf("graphics preset: My Settings saved (%d settings, %s)\n", presetKind.table().rowCount, presetKind.minePath().cStr());
+    Con_Printf("graphics preset: My Settings saved (%d settings, %s)\n",
+               presetKind.table().rowCount,
+               presetKind.minePath().cStr());
 }
 
 // vr_graphics_preset_status: the state, and the rows that differ from the nearest preset (tests, and to see what a
 // Custom is made of).
 void statusCmd()
 {
-    if(const int level = matchStandalone(); level >= 0)
+    if (const int level = matchStandalone(); level >= 0)
     {
         Con_Printf("graphics preset: Standalone, %s\n", standaloneLevelNames[level]);
         return;
@@ -694,12 +719,14 @@ bool matchesMine()
 
 const char* stateName()
 {
-    if(presetKind.matchingLevel() < 0)
+    if (presetKind.matchingLevel() < 0)
     {
-        if(const int level = matchStandalone(); level >= 0)
+        if (const int level = matchStandalone(); level >= 0)
         {
-            q_snprintf(standaloneStateText, sizeof(standaloneStateText), level == 0 ? "Standalone" : "Standalone (%s)",
-                standaloneLevelNames[level]);
+            q_snprintf(standaloneStateText,
+                       sizeof(standaloneStateText),
+                       level == 0 ? "Standalone" : "Standalone (%s)",
+                       standaloneLevelNames[level]);
             return standaloneStateText;
         }
     }
@@ -719,7 +746,8 @@ const char* menuNoteLine()
 
 void menuApply(int level)
 {
-    pick([level] {
+    pick([level]
+    {
         const int keep = leaveStandaloneBefore();
         presetKind.menuApply(level);
         leaveStandaloneAfter(keep);
@@ -728,7 +756,8 @@ void menuApply(int level)
 
 void menuRestoreMine()
 {
-    pick([] {
+    pick([]
+    {
         const int keep = presetKind.hasMine() ? leaveStandaloneBefore() : -1;
         presetKind.menuRestoreMine();
         leaveStandaloneAfter(keep);
@@ -738,43 +767,44 @@ void menuRestoreMine()
 // questcrash: once a frame in VR (vr_stereo.cpp): a pick's frames timed, put back when too slow (pickUndo).
 void frame()
 {
-    if(!pickUndo.armed)
+    if (!pickUndo.armed)
     {
         return;
     }
     const double now = Sys_DoubleTime();
-    const double dt = pickUndo.testMs > 0.f ? static_cast<double>(pickUndo.testMs) * 0.001 : now - pickUndo.last;
-    pickUndo.last = now;
+    const double dt  = pickUndo.testMs > 0.f ? static_cast<double>(pickUndo.testMs) * 0.001 : now - pickUndo.last;
+    pickUndo.last    = now;
     pickUndo.elapsed += dt;
-    if(pickUndo.elapsed <= revertGrace)
+    if (pickUndo.elapsed <= revertGrace)
     {
         return;
     }
     pickUndo.frames[pickUndo.count++] = static_cast<float>(dt);
-    if(pickUndo.count < revertFrames)
+    if (pickUndo.count < revertFrames)
     {
         return;
     }
     pickUndo.armed = false;
     float sorted[revertFrames];
-    for(int i = 0; i < revertFrames; i++)
+    for (int i = 0; i < revertFrames; i++)
     {
         int j = i;
-        for(; j > 0 && sorted[j - 1] > pickUndo.frames[i]; j--)
+        for (; j > 0 && sorted[j - 1] > pickUndo.frames[i]; j--)
         {
             sorted[j] = sorted[j - 1];
         }
         sorted[j] = pickUndo.frames[i];
     }
     const float median = 0.5f * (sorted[revertFrames / 2 - 1] + sorted[revertFrames / 2]);
-    if(vr_preset_revert_fps.value > 0.f && median * vr_preset_revert_fps.value > 1.f)
+    if (vr_preset_revert_fps.value > 0.f && median * vr_preset_revert_fps.value > 1.f)
     {
         revertPick(median * 1000.f);
     }
     else
     {
-        Con_DPrintf("graphics preset: the pick's frames %.1f ms (median of %d): kept\n", static_cast<double>(median * 1000.f),
-            revertFrames);
+        Con_DPrintf("graphics preset: the pick's frames %.1f ms (median of %d): kept\n",
+                    static_cast<double>(median * 1000.f),
+                    revertFrames);
     }
 }
 

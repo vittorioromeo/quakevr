@@ -72,104 +72,111 @@ namespace
 namespace aw = qvr::arenawaves;
 
 // The panel in the headset: this many window pixels, this many texels each.
-constexpr int panelPixelsX = 1120;
-constexpr int panelPixelsY = 840;
-constexpr float panelTexels = 2.f;
+constexpr int   panelPixelsX   = 1120;
+constexpr int   panelPixelsY   = 840;
+constexpr float panelTexels    = 2.f;
 constexpr float panelFontScale = 1.25f;
-constexpr float dropBelowEyes = 0.2f; // (of its distance: as the perk cards)
-constexpr float wheelPerSecond = 6.f; // the stick's wheel, full over
-constexpr float stickDeadzone = 0.25f;
+constexpr float dropBelowEyes  = 0.2f; // (of its distance: as the perk cards)
+constexpr float wheelPerSecond = 6.f;  // the stick's wheel, full over
+constexpr float stickDeadzone  = 0.25f;
 
 constexpr const char* const armourWords[] = {"none", "green", "yellow", "red", "random"};
-constexpr const char* const pieceWords[] = {"chest+helmet", "chest", "helmet", "chest+helmet+shoulders", "chest+helmet+shoulders+forearms",
-    "chest+helmet+thighs+shins", "full", "random"};
+constexpr const char* const pieceWords[] =
+    {"chest+helmet",
+     "chest",
+     "helmet",
+     "chest+helmet+shoulders",
+     "chest+helmet+shoulders+forearms",
+     "chest+helmet+thighs+shins",
+     "full",
+     "random"};
 constexpr const char* const afterWords[] = {"End: ARENA CLEARED", "Repeat the last wave", "Loop from the first"};
-constexpr const char keyRows[] = "abcdefghijklmnopqrstuvwxyz0123456789_-";
+constexpr const char        keyRows[]    = "abcdefghijklmnopqrstuvwxyz0123456789_-";
 
-constexpr int maxKinds = 24;
+constexpr int maxKinds  = 24;
 constexpr int maxInfect = 16;
-constexpr int maxSpots = 400;
-constexpr int armedRows = 4;  // (QC VR_AM_COUNT)
-constexpr int codeTop = 128;  // the "weapon" keys asked: 1..127 (QC VR_AG_Decode's codes)
+constexpr int maxSpots  = 400;
+constexpr int armedRows = 4;   // (QC VR_AM_COUNT)
+constexpr int codeTop   = 128; // the "weapon" keys asked: 1..127 (QC VR_AG_Decode's codes)
 
 // The game's lists: asked of QC once a map. The weapons by each armed row, all of them whatever vr_agknight and
 // vr_agdknight say (those are about what a map's knights become; the toolgun's list follows them, a preset names its kind).
 struct Catalogue
 {
     const void* progs{nullptr};
-    char map[64]{};
-    int kinds{0};
-    char kindName[maxKinds][24]{};
-    int kindRow[maxKinds]{}; // its armed row, -1 a plain monster
-    int infect{0};
-    char infectName[maxInfect][24]{};
-    float ad{-1.f};
-    int fits[armedRows][codeTop]{}; // QC VR_AM_UiWeapon's: 0 not; 1 + 2 one-handed + 4 * its class
-    char codeName[codeTop][40]{};
-    int codes[codeTop]{};           // those any row holds: by class (melee first), then code
-    int codeCount{0};
+    char        map[64]{};
+    int         kinds{0};
+    char        kindName[maxKinds][24]{};
+    int         kindRow[maxKinds]{}; // its armed row, -1 a plain monster
+    int         infect{0};
+    char        infectName[maxInfect][24]{};
+    float       ad{-1.f};
+    int         fits[armedRows][codeTop]{}; // QC VR_AM_UiWeapon's: 0 not; 1 + 2 one-handed + 4 * its class
+    char        codeName[codeTop][40]{};
+    int         codes[codeTop]{}; // those any row holds: by class (melee first), then code
+    int         codeCount{0};
 };
 
 // A widget laid out this frame: the tests click them by name.
 struct Spot
 {
-    char name[56]{};
+    char   name[56]{};
     ImVec2 centre{0.f, 0.f};
 };
 
 struct Editor
 {
-    bool open{false};
+    bool       open{false};
     aw::Preset preset;
-    char name[49]{};     // the file it is from or was saved as ("": a new one)
-    bool dirty{false};
-    int wave{0};
-    int entry{0};
-    char map[64]{};
-    int playWave{1};
-    char status[256]{};
-    char saveName[49]{};
-    char pick[49]{};     // the Load list's choice
-    bool askDiscard{false};
-    bool askDelete{false};
-    bool askSaveAs{false};
-    bool askClose{false}; // Play and Close, from inside the window: drawWindow closes after its End
-    bool hold{true};
-    float columnsBottom{0.f}; // the window's middle row's bottom (its lists end there)
+    char       name[49]{}; // the file it is from or was saved as ("": a new one)
+    bool       dirty{false};
+    int        wave{0};
+    int        entry{0};
+    char       map[64]{};
+    int        playWave{1};
+    char       status[256]{};
+    char       saveName[49]{};
+    char       pick[49]{}; // the Load list's choice
+    bool       askDiscard{false};
+    bool       askDelete{false};
+    bool       askSaveAs{false};
+    bool       askClose{false}; // Play and Close, from inside the window: drawWindow closes after its End
+    bool       hold{true};
+    float      columnsBottom{0.f}; // the window's middle row's bottom (its lists end there)
 
-    Catalogue cat;
-    za::Vector<za::String> files;   // the folder's presets
-    bool filesStale{true};
+    Catalogue              cat;
+    za::Vector<za::String> files; // the folder's presets
+    bool                   filesStale{true};
     za::Vector<za::String> assignMaps;
 
     // The headset's panel.
     gfx::RenderTarget target;
-    bool placed{false};
-    bool panelUp{false};  // the panel's frame is what ImGui draws in (else the desktop window)
-    glm::vec3 centre{0.f}, right{0.f}, up{0.f};
-    bool hit[2]{false, false};
-    glm::vec3 point[2]{glm::vec3{0.f}, glm::vec3{0.f}};
-    glm::vec2 cursor[2]{glm::vec2{0.f}, glm::vec2{0.f}};
-    bool trigger[2]{false, false};
-    float wheel{0.f};
-    double lastWheel{0.0};
+    bool              placed{false};
+    bool              panelUp{false}; // the panel's frame is what ImGui draws in (else the desktop window)
+    glm::vec3         centre{0.f}, right{0.f}, up{0.f};
+    bool              hit[2]{false, false};
+    glm::vec3         point[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    glm::vec2         cursor[2]{glm::vec2{0.f}, glm::vec2{0.f}};
+    bool              trigger[2]{false, false};
+    float             wheel{0.f};
+    double            lastWheel{0.0};
 
     // The tests' mouse (a click: moved there, pressed, let go, each a frame).
     za::InPlaceVector<Spot, maxSpots> spots;
-    char clickName[56]{};
-    int clickPhase{0};
-    ImVec2 clickAt{0.f, 0.f};
-    bool testing{false};
-    int testStep{0};
-    int testWait{0};
-    int testPassed{0};
-    int testFailed{0};
+    char                              clickName[56]{};
+    int                               clickPhase{0};
+    ImVec2                            clickAt{0.f, 0.f};
+    bool                              testing{false};
+    int                               testStep{0};
+    int                               testWait{0};
+    int                               testPassed{0};
+    int                               testFailed{0};
     // The test past a click that shuts the editor (testClosedFrame): armed, the step to reopen on (0: the verdict), the
     // wave Play asked for (0: it was Close), the frames waited for that wave.
     bool testClosing{false};
-    int testResume{0};
-    int testPlayed{0};
-    int testPlayFrames{0};
+    int  testResume{0};
+    int  testPlayed{0};
+    int  testPlayFrames{0};
 };
 Editor ed;
 
@@ -190,55 +197,56 @@ void say(const char* s)
 void refreshCatalogue()
 {
     Catalogue& c = ed.cat;
-    if(!sv.active)
+    if (!sv.active)
     {
-        c.kinds = 0;
+        c.kinds  = 0;
         c.infect = 0;
-        c.progs = nullptr;
+        c.progs  = nullptr;
         return;
     }
-    if(c.progs == sv.qcvm.progs && !ZA_STRCMP(c.map, sv.name) && c.ad == vr_ad_mounted.value)
+    if (c.progs == sv.qcvm.progs && !ZA_STRCMP(c.map, sv.name) && c.ad == vr_ad_mounted.value)
     {
         return;
     }
     c.progs = sv.qcvm.progs;
-    c.ad = vr_ad_mounted.value;
+    c.ad    = vr_ad_mounted.value;
     setText(c.map, sv.name);
     const progs::ServerVm vm;
-    const func_t kindCount = progs::findFunction("VR_ARENA_KindCount");
-    const func_t kindName = progs::findFunction("VR_ARENA_KindName");
-    const func_t kindRow = progs::findFunction("VR_ARENA_ArmedRow");
-    const func_t infectCount = progs::findFunction("VR_Infect_UiCount");
-    const func_t infectName = progs::findFunction("VR_Infect_UiName");
-    c.kinds = za::clamp(static_cast<int>(progs::qcFloat(kindCount)), 0, maxKinds);
-    for(int i = 0; i < c.kinds; i++)
+    const func_t          kindCount   = progs::findFunction("VR_ARENA_KindCount");
+    const func_t          kindName    = progs::findFunction("VR_ARENA_KindName");
+    const func_t          kindRow     = progs::findFunction("VR_ARENA_ArmedRow");
+    const func_t          infectCount = progs::findFunction("VR_Infect_UiCount");
+    const func_t          infectName  = progs::findFunction("VR_Infect_UiName");
+    c.kinds                           = za::clamp(static_cast<int>(progs::qcFloat(kindCount)), 0, maxKinds);
+    for (int i = 0; i < c.kinds; i++)
     {
         progs::qcText(c.kindName[i], sizeof(c.kindName[i]), kindName, static_cast<float>(i));
         c.kindRow[i] = static_cast<int>(progs::qcFloat(kindRow, static_cast<float>(i)));
     }
-    const func_t weapon = progs::findFunction("VR_AM_UiWeapon");
+    const func_t weapon     = progs::findFunction("VR_AM_UiWeapon");
     const func_t weaponName = progs::findFunction("VR_AM_UiWeaponName");
-    c.codeCount = 0;
-    for(int code = 1; code < codeTop; code++)
+    c.codeCount             = 0;
+    for (int code = 1; code < codeTop; code++)
     {
         int klass = -1;
-        for(int row = 0; row < armedRows; row++)
+        for (int row = 0; row < armedRows; row++)
         {
             c.fits[row][code] = static_cast<int>(progs::qcFloat(weapon, static_cast<float>(row), static_cast<float>(code)));
-            if(c.fits[row][code] && klass < 0)
+            if (c.fits[row][code] && klass < 0)
             {
                 klass = c.fits[row][code] / 4;
             }
         }
-        if(klass < 0)
+        if (klass < 0)
         {
             continue;
         }
         progs::qcText(c.codeName[code], sizeof(c.codeName[code]), weaponName, static_cast<float>(code));
-        const auto classOf = [&](int other) {
-            for(int row = 0; row < armedRows; row++)
+        const auto classOf = [&](int other)
+        {
+            for (int row = 0; row < armedRows; row++)
             {
-                if(c.fits[row][other])
+                if (c.fits[row][other])
                 {
                     return c.fits[row][other] / 4;
                 }
@@ -246,7 +254,7 @@ void refreshCatalogue()
             return 0;
         };
         int at = c.codeCount++;
-        while(at > 0 && classOf(c.codes[at - 1]) > klass)
+        while (at > 0 && classOf(c.codes[at - 1]) > klass)
         {
             c.codes[at] = c.codes[at - 1];
             at--;
@@ -254,7 +262,7 @@ void refreshCatalogue()
         c.codes[at] = code;
     }
     c.infect = za::clamp(static_cast<int>(progs::qcFloat(infectCount)), 0, maxInfect);
-    for(int i = 0; i < c.infect; i++)
+    for (int i = 0; i < c.infect; i++)
     {
         progs::qcText(c.infectName[i], sizeof(c.infectName[i]), infectName, static_cast<float>(i));
     }
@@ -263,9 +271,9 @@ void refreshCatalogue()
 // Armed kind's row (-1 plain; -2 not a kind this game has).
 [[nodiscard]] int rowOf(const char* kind)
 {
-    for(int i = 0; i < ed.cat.kinds; i++)
+    for (int i = 0; i < ed.cat.kinds; i++)
     {
-        if(!ZA_STRCMP(ed.cat.kindName[i], kind))
+        if (!ZA_STRCMP(ed.cat.kindName[i], kind))
         {
             return ed.cat.kindRow[i];
         }
@@ -288,10 +296,10 @@ void refreshCatalogue()
 // The weapon's code by its name (0: none such for that row), as QC finds it (VR_ARENA_WeaponCode).
 [[nodiscard]] int codeOf(int row, const char* name)
 {
-    for(int i = 0; i < ed.cat.codeCount; i++)
+    for (int i = 0; i < ed.cat.codeCount; i++)
     {
         const int code = ed.cat.codes[i];
-        if(fitsOf(row, code) && !ZA_STRCMP(ed.cat.codeName[code], name))
+        if (fitsOf(row, code) && !ZA_STRCMP(ed.cat.codeName[code], name))
         {
             return code;
         }
@@ -302,41 +310,41 @@ void refreshCatalogue()
 // What's wrong with an entry as this game stands ("": nothing): the red line in the list; QC skips it at the map's start.
 [[nodiscard]] const char* problemOf(const aw::Entry& e)
 {
-    if(const char* why = aw::badReason(e); why[0])
+    if (const char* why = aw::badReason(e); why[0])
     {
         return why;
     }
     const int row = rowOf(e.kind);
-    if(row == -2)
+    if (row == -2)
     {
         return "an unknown kind";
     }
-    if(row >= 0)
+    if (row >= 0)
     {
         int mainCode = 0;
-        if(ZA_STRCMP(e.mainHand, "random") != 0 && ZA_STRCMP(e.mainHand, "none") != 0)
+        if (ZA_STRCMP(e.mainHand, "random") != 0 && ZA_STRCMP(e.mainHand, "none") != 0)
         {
             mainCode = codeOf(row, e.mainHand);
-            if(!mainCode)
+            if (!mainCode)
             {
                 return "a weapon its kind can't hold";
             }
         }
-        if(ZA_STRCMP(e.off, "none") != 0)
+        if (ZA_STRCMP(e.off, "none") != 0)
         {
             const int off = codeOf(row, e.off);
-            if(!off)
+            if (!off)
             {
                 return "an off hand weapon its kind can't hold";
             }
-            if(!mainCode || !pairsOf(row, mainCode, off))
+            if (!mainCode || !pairsOf(row, mainCode, off))
             {
                 return "off hand doesn't pair with the main hand";
             }
         }
     }
     bool known = false;
-    for(int i = 0; i < ed.cat.infect; i++)
+    for (int i = 0; i < ed.cat.infect; i++)
     {
         known = known || !ZA_STRCMP(ed.cat.infectName[i], e.infected);
     }
@@ -346,31 +354,36 @@ void refreshCatalogue()
 // One line on what an entry holds.
 void describe(char* out, za::SizeT size, const aw::Entry& e)
 {
-    const int row = rowOf(e.kind);
-    char hands[96] = "";
-    if(row >= 0)
+    const int row       = rowOf(e.kind);
+    char      hands[96] = "";
+    if (row >= 0)
     {
-        if(ZA_STRCMP(e.off, "none") != 0)
+        if (ZA_STRCMP(e.off, "none") != 0)
         {
             q_snprintf(hands, sizeof(hands), ": %s + %s", e.mainHand, e.off);
         }
         else
         {
-            q_snprintf(hands, sizeof(hands), ": %s", !ZA_STRCMP(e.mainHand, "none") ? "fists" : !ZA_STRCMP(e.mainHand, "random") ? "from the pool" : e.mainHand);
+            q_snprintf(hands,
+                       sizeof(hands),
+                       ": %s",
+                       !ZA_STRCMP(e.mainHand, "none")     ? "fists"
+                       : !ZA_STRCMP(e.mainHand, "random") ? "from the pool"
+                                                          : e.mainHand);
         }
     }
     char armour[72] = "";
-    if(row >= 0 && ZA_STRCMP(e.armour, "none") != 0)
+    if (row >= 0 && ZA_STRCMP(e.armour, "none") != 0)
     {
         q_snprintf(armour, sizeof(armour), ", %s armour (%s)", e.armour, e.pieces);
     }
     char infected[48] = "";
-    if(ZA_STRCMP(e.infected, "none") != 0)
+    if (ZA_STRCMP(e.infected, "none") != 0)
     {
         q_snprintf(infected, sizeof(infected), ", infected: %s", e.infected);
     }
     char delay[24] = "";
-    if(e.delay > 0.f)
+    if (e.delay > 0.f)
     {
         q_snprintf(delay, sizeof(delay), ", after %g s", e.delay);
     }
@@ -380,7 +393,7 @@ void describe(char* out, za::SizeT size, const aw::Entry& e)
 [[nodiscard]] int foesIn(const aw::Wave& w)
 {
     int n = 0;
-    for(const aw::Entry& e : w.entries)
+    for (const aw::Entry& e : w.entries)
     {
         n += e.count;
     }
@@ -389,7 +402,7 @@ void describe(char* out, za::SizeT size, const aw::Entry& e)
 
 [[nodiscard]] aw::Wave* currentWave()
 {
-    if(ed.wave < 0 || ed.wave >= static_cast<int>(ed.preset.waves.size()))
+    if (ed.wave < 0 || ed.wave >= static_cast<int>(ed.preset.waves.size()))
     {
         return nullptr;
     }
@@ -399,7 +412,7 @@ void describe(char* out, za::SizeT size, const aw::Entry& e)
 [[nodiscard]] aw::Entry* currentEntry()
 {
     aw::Wave* w = currentWave();
-    if(!w || ed.entry < 0 || ed.entry >= static_cast<int>(w->entries.size()))
+    if (!w || ed.entry < 0 || ed.entry >= static_cast<int>(w->entries.size()))
     {
         return nullptr;
     }
@@ -413,21 +426,21 @@ void newPreset()
     w.entries.pushBack(aw::Entry{});
     ed.preset.waves.pushBack(static_cast<aw::Wave&&>(w));
     ed.name[0] = '\0';
-    ed.dirty = false;
-    ed.wave = 0;
-    ed.entry = 0;
+    ed.dirty   = false;
+    ed.wave    = 0;
+    ed.entry   = 0;
 }
 
 void loadPick()
 {
     aw::Preset p;
     za::String why;
-    if(aw::load(ed.pick, p, why))
+    if (aw::load(ed.pick, p, why))
     {
         ed.preset = static_cast<aw::Preset&&>(p);
         setText(ed.name, ed.pick);
         ed.dirty = false;
-        ed.wave = 0;
+        ed.wave  = 0;
         ed.entry = 0;
         say(why.empty() ? va("loaded %s", ed.name) : va("loaded %s: %s", ed.name, why.cStr()));
     }
@@ -440,10 +453,10 @@ void loadPick()
 void saveTo(const char* name)
 {
     za::String why;
-    if(aw::save(name, ed.preset, why))
+    if (aw::save(name, ed.preset, why))
     {
         setText(ed.name, name);
-        ed.dirty = false;
+        ed.dirty      = false;
         ed.filesStale = true;
         say(va("saved %s", name));
     }
@@ -457,7 +470,7 @@ void saveTo(const char* name)
 template <typename T>
 void swapItems(za::Vector<T>& v, int a, int b)
 {
-    T t = static_cast<T&&>(v[static_cast<za::SizeT>(a)]);
+    T t                          = static_cast<T&&>(v[static_cast<za::SizeT>(a)]);
     v[static_cast<za::SizeT>(a)] = static_cast<T&&>(v[static_cast<za::SizeT>(b)]);
     v[static_cast<za::SizeT>(b)] = static_cast<T&&>(t);
 }
@@ -471,49 +484,49 @@ void swapItems(za::Vector<T>& v, int a, int b)
 
 void place(const hands::State& s)
 {
-    const float yaw = glm::radians(s.headAngles.y);
+    const float     yaw = glm::radians(s.headAngles.y);
     const glm::vec3 fwd{za::cos(yaw), za::sin(yaw), 0.f};
-    const float d = za::max(vr_waveeditor_distance.value, 8.f);
-    const float drop = d * dropBelowEyes;
-    ed.centre = s.head + fwd * d - glm::vec3{0.f, 0.f, drop};
-    ed.right = glm::vec3{fwd.y, -fwd.x, 0.f};
-    const float tilt = za::atan2(drop, d);
-    ed.up = glm::normalize(glm::vec3{0.f, 0.f, 1.f} * za::cos(tilt) + fwd * za::sin(tilt));
-    ed.placed = true;
+    const float     d    = za::max(vr_waveeditor_distance.value, 8.f);
+    const float     drop = d * dropBelowEyes;
+    ed.centre            = s.head + fwd * d - glm::vec3{0.f, 0.f, drop};
+    ed.right             = glm::vec3{fwd.y, -fwd.x, 0.f};
+    const float tilt     = za::atan2(drop, d);
+    ed.up                = glm::normalize(glm::vec3{0.f, 0.f, 1.f} * za::cos(tilt) + fwd * za::sin(tilt));
+    ed.placed            = true;
 }
 
 void quad(glm::vec3& corner, glm::vec3& xAxis, glm::vec3& yAxis)
 {
     const float w = panelWidth();
     const float h = w * static_cast<float>(panelPixelsY) / static_cast<float>(panelPixelsX);
-    corner = ed.centre - ed.right * (w * 0.5f) - ed.up * (h * 0.5f);
-    xAxis = ed.right * w;
-    yAxis = ed.up * h;
+    corner        = ed.centre - ed.right * (w * 0.5f) - ed.up * (h * 0.5f);
+    xAxis         = ed.right * w;
+    yAxis         = ed.up * h;
 }
 
 [[nodiscard]] bool laserHit(const hands::State& s, int hand, glm::vec3& point, glm::vec2& cursor)
 {
     glm::vec3 origin, dir, r, u, corner, xAxis, yAxis;
-    if(!toolgun::controllerFrame(s, hand, origin, dir, r, u))
+    if (!toolgun::controllerFrame(s, hand, origin, dir, r, u))
     {
         return false;
     }
     quad(corner, xAxis, yAxis);
     const glm::vec3 normal = glm::cross(xAxis, yAxis);
-    const float along = glm::dot(dir, normal);
-    if(za::fabs(along) < 1e-6f)
+    const float     along  = glm::dot(dir, normal);
+    if (za::fabs(along) < 1e-6f)
     {
         return false;
     }
     const float t = glm::dot(corner - origin, normal) / along;
-    if(t <= 0.f)
+    if (t <= 0.f)
     {
         return false;
     }
-    point = origin + dir * t;
+    point          = origin + dir * t;
     const float uu = glm::dot(point - corner, xAxis) / glm::dot(xAxis, xAxis);
     const float vv = glm::dot(point - corner, yAxis) / glm::dot(yAxis, yAxis);
-    if(uu < 0.f || uu > 1.f || vv < 0.f || vv > 1.f)
+    if (uu < 0.f || uu > 1.f || vv < 0.f || vv > 1.f)
     {
         return false;
     }
@@ -525,7 +538,7 @@ void quad(glm::vec3& corner, glm::vec3& xAxis, glm::vec3& yAxis)
 
 void noteSpot(const char* name)
 {
-    if(ed.spots.size() < ed.spots.capacity())
+    if (ed.spots.size() < ed.spots.capacity())
     {
         Spot s;
         setText(s.name, name);
@@ -539,7 +552,7 @@ void noteSpot(const char* name)
 void cleanLabel(char* out, za::SizeT size, const char* label)
 {
     q_strlcpy(out, label, size);
-    if(char* hash = ZA_STRSTR(out, "##"))
+    if (char* hash = ZA_STRSTR(out, "##"))
     {
         *hash = '\0';
     }
@@ -547,12 +560,12 @@ void cleanLabel(char* out, za::SizeT size, const char* label)
 
 [[nodiscard]] bool btn(const char* label, bool enabled = true)
 {
-    if(!enabled)
+    if (!enabled)
     {
         ImGui::BeginDisabled();
     }
     const bool on = ImGui::Button(label);
-    if(!enabled)
+    if (!enabled)
     {
         ImGui::EndDisabled();
     }
@@ -564,12 +577,12 @@ void cleanLabel(char* out, za::SizeT size, const char* label)
 
 [[nodiscard]] bool pickBegin(const char* label, const char* preview, bool enabled = true)
 {
-    if(!enabled)
+    if (!enabled)
     {
         ImGui::BeginDisabled();
     }
     const bool open = ImGui::BeginCombo(label, preview, ImGuiComboFlags_HeightLargest); // (long lists: less to scroll with a stick)
-    if(!enabled)
+    if (!enabled)
     {
         ImGui::EndDisabled();
     }
@@ -587,7 +600,7 @@ void cleanLabel(char* out, za::SizeT size, const char* label)
     char name[56];
     q_snprintf(name, sizeof(name), "%s:%s", combo, item);
     noteSpot(name);
-    if(selected)
+    if (selected)
     {
         ImGui::SetItemDefaultFocus();
     }
@@ -599,11 +612,11 @@ template <za::SizeT N, za::SizeT M>
 bool pickWord(const char* label, char (&value)[N], const char* const (&words)[M], bool enabled = true)
 {
     bool changed = false;
-    if(pickBegin(label, value, enabled))
+    if (pickBegin(label, value, enabled))
     {
-        for(const char* w : words)
+        for (const char* w : words)
         {
-            if(pickItem(label, w, !ZA_STRCMP(value, w)))
+            if (pickItem(label, w, !ZA_STRCMP(value, w)))
             {
                 setText(value, w);
                 changed = true;
@@ -619,11 +632,11 @@ bool pickWord(const char* label, char (&value)[N], const char* const (&words)[M]
 void presetBar()
 {
     ImGui::SetNextItemWidth(220.f);
-    if(pickBegin("##load", ed.pick[0] ? ed.pick : "(saved presets)"))
+    if (pickBegin("##load", ed.pick[0] ? ed.pick : "(saved presets)"))
     {
-        for(const za::String& f : ed.files)
+        for (const za::String& f : ed.files)
         {
-            if(pickItem("load", f.cStr(), !ZA_STRCMP(ed.pick, f.cStr())))
+            if (pickItem("load", f.cStr(), !ZA_STRCMP(ed.pick, f.cStr())))
             {
                 setText(ed.pick, f.cStr());
             }
@@ -631,9 +644,9 @@ void presetBar()
         ImGui::EndCombo();
     }
     ImGui::SameLine();
-    if(btn("Load", ed.pick[0] != 0))
+    if (btn("Load", ed.pick[0] != 0))
     {
-        if(ed.dirty)
+        if (ed.dirty)
         {
             ed.askDiscard = true;
         }
@@ -643,11 +656,11 @@ void presetBar()
         }
     }
     ImGui::SameLine();
-    if(btn("New"))
+    if (btn("New"))
     {
-        if(ed.dirty)
+        if (ed.dirty)
         {
-            ed.pick[0] = '\0';
+            ed.pick[0]    = '\0';
             ed.askDiscard = true;
         }
         else
@@ -656,18 +669,18 @@ void presetBar()
         }
     }
     ImGui::SameLine();
-    if(btn("Save", ed.name[0] != 0))
+    if (btn("Save", ed.name[0] != 0))
     {
         saveTo(ed.name);
     }
     ImGui::SameLine();
-    if(btn("Save As"))
+    if (btn("Save As"))
     {
         setText(ed.saveName, ed.name);
         ed.askSaveAs = true;
     }
     ImGui::SameLine();
-    if(btn("Delete", aw::removable(ed.name))) // (a player's copy, never a shipped preset: vr_arenawaves.hpp)
+    if (btn("Delete", aw::removable(ed.name))) // (a player's copy, never a shipped preset: vr_arenawaves.hpp)
     {
         ed.askDelete = true;
     }
@@ -675,14 +688,14 @@ void presetBar()
     ImGui::Text("Editing: %s%s", ed.name[0] ? ed.name : "(new)", ed.dirty ? " *" : "");
     ImGui::SetNextItemWidth(240.f);
     int after = static_cast<int>(ed.preset.after);
-    if(pickBegin("After the last wave", afterWords[za::clamp(after, 0, 2)]))
+    if (pickBegin("After the last wave", afterWords[za::clamp(after, 0, 2)]))
     {
-        for(int i = 0; i < 3; i++)
+        for (int i = 0; i < 3; i++)
         {
-            if(pickItem("After the last wave", afterWords[i], after == i))
+            if (pickItem("After the last wave", afterWords[i], after == i))
             {
                 ed.preset.after = static_cast<aw::After>(i);
-                ed.dirty = true;
+                ed.dirty        = true;
             }
         }
         ImGui::EndCombo();
@@ -692,55 +705,57 @@ void presetBar()
 void wavesColumn()
 {
     ImGui::SeparatorText("Waves");
-    if(btn("Add Wave") && static_cast<int>(ed.preset.waves.size()) < aw::maxWaves)
+    if (btn("Add Wave") && static_cast<int>(ed.preset.waves.size()) < aw::maxWaves)
     {
         aw::Wave w;
         w.entries.pushBack(aw::Entry{});
         ed.preset.waves.pushBack(static_cast<aw::Wave&&>(w));
-        ed.wave = static_cast<int>(ed.preset.waves.size()) - 1;
+        ed.wave  = static_cast<int>(ed.preset.waves.size()) - 1;
         ed.entry = 0;
         ed.dirty = true;
     }
     ImGui::SameLine();
-    if(btn("Duplicate Wave", currentWave() != nullptr) && static_cast<int>(ed.preset.waves.size()) < aw::maxWaves)
+    if (btn("Duplicate Wave", currentWave() != nullptr) && static_cast<int>(ed.preset.waves.size()) < aw::maxWaves)
     {
-        aw::Wave copy = *currentWave();
-        const za::SizeT at = static_cast<za::SizeT>(ed.wave) + 1;
+        aw::Wave        copy = *currentWave();
+        const za::SizeT at   = static_cast<za::SizeT>(ed.wave) + 1;
         ed.preset.waves.insert(ed.preset.waves.begin() + at, static_cast<aw::Wave&&>(copy));
         ed.wave++;
         ed.dirty = true;
     }
-    if(btn("Remove Wave", currentWave() != nullptr))
+    if (btn("Remove Wave", currentWave() != nullptr))
     {
         ed.preset.waves.erase(ed.preset.waves.begin() + static_cast<za::SizeT>(ed.wave));
-        ed.wave = za::max(0, za::min(ed.wave, static_cast<int>(ed.preset.waves.size()) - 1));
+        ed.wave  = za::max(0, za::min(ed.wave, static_cast<int>(ed.preset.waves.size()) - 1));
         ed.entry = 0;
         ed.dirty = true;
     }
     ImGui::SameLine();
-    if(btn("Wave Up", ed.wave > 0))
+    if (btn("Wave Up", ed.wave > 0))
     {
         swapItems(ed.preset.waves, ed.wave, ed.wave - 1);
         ed.wave--;
         ed.dirty = true;
     }
     ImGui::SameLine();
-    if(btn("Wave Down", ed.wave + 1 < static_cast<int>(ed.preset.waves.size())))
+    if (btn("Wave Down", ed.wave + 1 < static_cast<int>(ed.preset.waves.size())))
     {
         swapItems(ed.preset.waves, ed.wave, ed.wave + 1);
         ed.wave++;
         ed.dirty = true;
     }
-    if(ImGui::BeginChild("waves", ImVec2{0.f, za::max(ed.columnsBottom - ImGui::GetCursorScreenPos().y, 40.f)}, ImGuiChildFlags_Borders))
+    if (ImGui::BeginChild("waves",
+                          ImVec2{0.f, za::max(ed.columnsBottom - ImGui::GetCursorScreenPos().y, 40.f)},
+                          ImGuiChildFlags_Borders))
     {
-        for(int i = 0; i < static_cast<int>(ed.preset.waves.size()); i++)
+        for (int i = 0; i < static_cast<int>(ed.preset.waves.size()); i++)
         {
             const aw::Wave& w = ed.preset.waves[static_cast<za::SizeT>(i)];
-            char line[64];
+            char            line[64];
             q_snprintf(line, sizeof(line), "Wave %d: %d foes##w%d", i + 1, foesIn(w), i);
-            if(ImGui::Selectable(line, ed.wave == i))
+            if (ImGui::Selectable(line, ed.wave == i))
             {
-                ed.wave = i;
+                ed.wave  = i;
                 ed.entry = 0;
             }
             char name[24];
@@ -754,43 +769,43 @@ void wavesColumn()
 void entriesColumn()
 {
     aw::Wave* w = currentWave();
-    char head[64];
+    char      head[64];
     q_snprintf(head, sizeof(head), "Wave %d: what it holds", ed.wave + 1);
     ImGui::SeparatorText(head);
-    if(!w)
+    if (!w)
     {
         ImGui::TextDisabled("No waves: Add Wave.");
         return;
     }
-    if(btn("Add Entry") && static_cast<int>(w->entries.size()) < aw::maxEntries)
+    if (btn("Add Entry") && static_cast<int>(w->entries.size()) < aw::maxEntries)
     {
         w->entries.pushBack(aw::Entry{});
         ed.entry = static_cast<int>(w->entries.size()) - 1;
         ed.dirty = true;
     }
     ImGui::SameLine();
-    if(btn("Duplicate Entry", currentEntry() != nullptr) && static_cast<int>(w->entries.size()) < aw::maxEntries)
+    if (btn("Duplicate Entry", currentEntry() != nullptr) && static_cast<int>(w->entries.size()) < aw::maxEntries)
     {
         const aw::Entry copy = *currentEntry();
         w->entries.insert(w->entries.begin() + static_cast<za::SizeT>(ed.entry) + 1, copy);
         ed.entry++;
         ed.dirty = true;
     }
-    if(btn("Remove Entry", currentEntry() != nullptr))
+    if (btn("Remove Entry", currentEntry() != nullptr))
     {
         w->entries.erase(w->entries.begin() + static_cast<za::SizeT>(ed.entry));
         ed.entry = za::max(0, za::min(ed.entry, static_cast<int>(w->entries.size()) - 1));
         ed.dirty = true;
     }
     ImGui::SameLine();
-    if(btn("Entry Up", ed.entry > 0))
+    if (btn("Entry Up", ed.entry > 0))
     {
         swapItems(w->entries, ed.entry, ed.entry - 1);
         ed.entry--;
         ed.dirty = true;
     }
     ImGui::SameLine();
-    if(btn("Entry Down", ed.entry + 1 < static_cast<int>(w->entries.size())))
+    if (btn("Entry Down", ed.entry + 1 < static_cast<int>(w->entries.size())))
     {
         swapItems(w->entries, ed.entry, ed.entry + 1);
         ed.entry++;
@@ -798,37 +813,39 @@ void entriesColumn()
     }
     const int foes = foesIn(*w);
     ImGui::SetNextItemWidth(160.f);
-    if(ImGui::SliderInt("Up at once (0: the arena's own)", &w->pool, 0, aw::maxCount))
+    if (ImGui::SliderInt("Up at once (0: the arena's own)", &w->pool, 0, aw::maxCount))
     {
         ed.dirty = true;
     }
     noteSpot("Pool");
-    if(foes > aw::maxCount)
+    if (foes > aw::maxCount)
     {
         ImGui::SameLine();
         ImGui::TextColored(ImVec4{1.f, 0.4f, 0.3f, 1.f}, "%d foes: only the first %d come", foes, aw::maxCount);
     }
-    if(ImGui::BeginChild("entries", ImVec2{0.f, za::max(ed.columnsBottom - ImGui::GetCursorScreenPos().y, 40.f)}, ImGuiChildFlags_Borders))
+    if (ImGui::BeginChild("entries",
+                          ImVec2{0.f, za::max(ed.columnsBottom - ImGui::GetCursorScreenPos().y, 40.f)},
+                          ImGuiChildFlags_Borders))
     {
-        for(int i = 0; i < static_cast<int>(w->entries.size()); i++)
+        for (int i = 0; i < static_cast<int>(w->entries.size()); i++)
         {
             const aw::Entry& e = w->entries[static_cast<za::SizeT>(i)];
-            char line[256];
+            char             line[256];
             describe(line, sizeof(line) - 8, e);
             const char* why = problemOf(e);
             ImGui::PushID(i);
-            if(why[0])
+            if (why[0])
             {
                 ImGui::PushStyleColor(ImGuiCol_Text, ImVec4{1.f, 0.4f, 0.3f, 1.f});
             }
-            if(ImGui::Selectable(line, ed.entry == i))
+            if (ImGui::Selectable(line, ed.entry == i))
             {
                 ed.entry = i;
             }
-            if(why[0])
+            if (why[0])
             {
                 ImGui::PopStyleColor();
-                if(ImGui::IsItemHovered())
+                if (ImGui::IsItemHovered())
                 {
                     ImGui::SetTooltip("%s: skipped when the map starts", why);
                 }
@@ -846,22 +863,22 @@ void entryColumn()
 {
     aw::Entry* e = currentEntry();
     ImGui::SeparatorText("Entry");
-    if(!e)
+    if (!e)
     {
         ImGui::TextDisabled("No entry chosen.");
         return;
     }
-    if(ed.cat.kinds == 0)
+    if (ed.cat.kinds == 0)
     {
         ImGui::TextDisabled("No game running: its lists come with a map.");
     }
     const float width = ImGui::GetContentRegionAvail().x * 0.62f;
     ImGui::SetNextItemWidth(width);
-    if(pickBegin("Kind", e->kind))
+    if (pickBegin("Kind", e->kind))
     {
-        for(int i = 0; i < ed.cat.kinds; i++)
+        for (int i = 0; i < ed.cat.kinds; i++)
         {
-            if(pickItem("Kind", ed.cat.kindName[i], !ZA_STRCMP(e->kind, ed.cat.kindName[i])))
+            if (pickItem("Kind", ed.cat.kindName[i], !ZA_STRCMP(e->kind, ed.cat.kindName[i])))
             {
                 setText(e->kind, ed.cat.kindName[i]);
                 ed.dirty = true;
@@ -871,43 +888,47 @@ void entryColumn()
     }
     const int row = rowOf(e->kind);
     // What the new kind can't hold falls back to what it can.
-    if(row < 0 && (ZA_STRCMP(e->mainHand, "none") != 0 || ZA_STRCMP(e->off, "none") != 0 || ZA_STRCMP(e->armour, "none") != 0))
+    if (row < 0 &&
+        (ZA_STRCMP(e->mainHand, "none") != 0 || ZA_STRCMP(e->off, "none") != 0 || ZA_STRCMP(e->armour, "none") != 0))
     {
-        if(row == -1)
+        if (row == -1)
         {
             setText(e->mainHand, "none");
             setText(e->off, "none");
             setText(e->armour, "none");
         }
     }
-    if(row >= 0 && ZA_STRCMP(e->mainHand, "random") != 0 && ZA_STRCMP(e->mainHand, "none") != 0 && !codeOf(row, e->mainHand) && ed.dirty)
+    if (row >= 0 && ZA_STRCMP(e->mainHand, "random") != 0 && ZA_STRCMP(e->mainHand, "none") != 0 &&
+        !codeOf(row, e->mainHand) && ed.dirty)
     {
         setText(e->mainHand, "random");
     }
-    const bool armed = row >= 0;
-    const int mainCode = armed && ZA_STRCMP(e->mainHand, "random") != 0 && ZA_STRCMP(e->mainHand, "none") != 0 ? codeOf(row, e->mainHand) : 0;
-    if(armed && ZA_STRCMP(e->off, "none") != 0 && ed.dirty && (!mainCode || !pairsOf(row, mainCode, codeOf(row, e->off))))
+    const bool armed    = row >= 0;
+    const int  mainCode = armed && ZA_STRCMP(e->mainHand, "random") != 0 && ZA_STRCMP(e->mainHand, "none") != 0
+                              ? codeOf(row, e->mainHand)
+                              : 0;
+    if (armed && ZA_STRCMP(e->off, "none") != 0 && ed.dirty && (!mainCode || !pairsOf(row, mainCode, codeOf(row, e->off))))
     {
         setText(e->off, "none");
     }
     ImGui::SetNextItemWidth(width);
-    if(pickBegin("Main Hand", e->mainHand, armed))
+    if (pickBegin("Main Hand", e->mainHand, armed))
     {
-        if(pickItem("Main Hand", "random", !ZA_STRCMP(e->mainHand, "random")))
+        if (pickItem("Main Hand", "random", !ZA_STRCMP(e->mainHand, "random")))
         {
             setText(e->mainHand, "random");
             ed.dirty = true;
         }
-        if(pickItem("Main Hand", "none", !ZA_STRCMP(e->mainHand, "none")))
+        if (pickItem("Main Hand", "none", !ZA_STRCMP(e->mainHand, "none")))
         {
             setText(e->mainHand, "none");
             ed.dirty = true;
         }
-        for(int i = 0; i < ed.cat.codeCount; i++)
+        for (int i = 0; i < ed.cat.codeCount; i++)
         {
-            const int code = ed.cat.codes[i];
+            const int   code = ed.cat.codes[i];
             const char* name = ed.cat.codeName[code];
-            if(fitsOf(row, code) && pickItem("Main Hand", name, !ZA_STRCMP(e->mainHand, name)))
+            if (fitsOf(row, code) && pickItem("Main Hand", name, !ZA_STRCMP(e->mainHand, name)))
             {
                 setText(e->mainHand, name);
                 ed.dirty = true;
@@ -916,18 +937,18 @@ void entryColumn()
         ImGui::EndCombo();
     }
     ImGui::SetNextItemWidth(width);
-    if(pickBegin("Off Hand", e->off, armed && (fitsOf(row, mainCode) & 2) != 0))
+    if (pickBegin("Off Hand", e->off, armed && (fitsOf(row, mainCode) & 2) != 0))
     {
-        if(pickItem("Off Hand", "none", !ZA_STRCMP(e->off, "none")))
+        if (pickItem("Off Hand", "none", !ZA_STRCMP(e->off, "none")))
         {
             setText(e->off, "none");
             ed.dirty = true;
         }
-        for(int i = 0; i < ed.cat.codeCount; i++)
+        for (int i = 0; i < ed.cat.codeCount; i++)
         {
-            const int code = ed.cat.codes[i];
+            const int   code = ed.cat.codes[i];
             const char* name = ed.cat.codeName[code];
-            if(pairsOf(row, mainCode, code) && pickItem("Off Hand", name, !ZA_STRCMP(e->off, name)))
+            if (pairsOf(row, mainCode, code) && pickItem("Off Hand", name, !ZA_STRCMP(e->off, name)))
             {
                 setText(e->off, name);
                 ed.dirty = true;
@@ -936,21 +957,21 @@ void entryColumn()
         ImGui::EndCombo();
     }
     ImGui::SetNextItemWidth(width);
-    if(pickWord("Armour", e->armour, armourWords, armed))
+    if (pickWord("Armour", e->armour, armourWords, armed))
     {
         ed.dirty = true;
     }
     ImGui::SetNextItemWidth(width);
-    if(pickWord("Pieces", e->pieces, pieceWords, armed && ZA_STRCMP(e->armour, "none") != 0))
+    if (pickWord("Pieces", e->pieces, pieceWords, armed && ZA_STRCMP(e->armour, "none") != 0))
     {
         ed.dirty = true;
     }
     ImGui::SetNextItemWidth(width);
-    if(pickBegin("Infected With", e->infected))
+    if (pickBegin("Infected With", e->infected))
     {
-        for(int i = 0; i < ed.cat.infect; i++)
+        for (int i = 0; i < ed.cat.infect; i++)
         {
-            if(pickItem("Infected With", ed.cat.infectName[i], !ZA_STRCMP(e->infected, ed.cat.infectName[i])))
+            if (pickItem("Infected With", ed.cat.infectName[i], !ZA_STRCMP(e->infected, ed.cat.infectName[i])))
             {
                 setText(e->infected, ed.cat.infectName[i]);
                 ed.dirty = true;
@@ -959,22 +980,22 @@ void entryColumn()
         ImGui::EndCombo();
     }
     ImGui::SetNextItemWidth(width);
-    if(ImGui::SliderInt("Count", &e->count, 0, aw::maxCount))
+    if (ImGui::SliderInt("Count", &e->count, 0, aw::maxCount))
     {
         ed.dirty = true;
     }
     noteSpot("Count");
     ImGui::SetNextItemWidth(width);
-    if(ImGui::SliderFloat("Delay (s)", &e->delay, 0.f, 120.f, "%.0f"))
+    if (ImGui::SliderFloat("Delay (s)", &e->delay, 0.f, 120.f, "%.0f"))
     {
         e->delay = static_cast<float>(static_cast<int>(e->delay + 0.5f)); // (whole seconds: what the file then says)
         ed.dirty = true;
     }
     noteSpot("Delay");
     bool boss = e->boss != 0;
-    if(ImGui::Checkbox("Boss", &boss))
+    if (ImGui::Checkbox("Boss", &boss))
     {
-        e->boss = boss ? 1 : 0;
+        e->boss  = boss ? 1 : 0;
         ed.dirty = true;
     }
     noteSpot("Boss");
@@ -984,22 +1005,23 @@ void assignBar()
 {
     ImGui::SeparatorText("Which preset plays");
     ImGui::SetNextItemWidth(170.f);
-    if(pickBegin("Map", ed.map))
+    if (pickBegin("Map", ed.map))
     {
-        if(sv.active && pickItem("Map", sv.name, !ZA_STRCMP(ed.map, sv.name)))
+        if (sv.active && pickItem("Map", sv.name, !ZA_STRCMP(ed.map, sv.name)))
         {
             setText(ed.map, sv.name);
         }
-        for(const char* arena : aw::arenaMaps())
+        for (const char* arena : aw::arenaMaps())
         {
-            if(ZA_STRCMP(sv.active ? sv.name : "", arena) != 0 && pickItem("Map", arena, !ZA_STRCMP(ed.map, arena)))
+            if (ZA_STRCMP(sv.active ? sv.name : "", arena) != 0 && pickItem("Map", arena, !ZA_STRCMP(ed.map, arena)))
             {
                 setText(ed.map, arena);
             }
         }
-        for(const za::String& m : ed.assignMaps)
+        for (const za::String& m : ed.assignMaps)
         {
-            if(!aw::isArenaMap(m.cStr()) && ZA_STRCMP(m.cStr(), sv.active ? sv.name : "") != 0 && pickItem("Map", m.cStr(), !ZA_STRCMP(ed.map, m.cStr())))
+            if (!aw::isArenaMap(m.cStr()) && ZA_STRCMP(m.cStr(), sv.active ? sv.name : "") != 0 &&
+                pickItem("Map", m.cStr(), !ZA_STRCMP(ed.map, m.cStr())))
             {
                 setText(ed.map, m.cStr());
             }
@@ -1007,22 +1029,22 @@ void assignBar()
         ImGui::EndCombo();
     }
     const float comboWidth = za::max((ImGui::GetContentRegionAvail().x - 170.f) / 4.f - 80.f, 90.f);
-    for(int skill = 0; skill < aw::skillCount; skill++)
+    for (int skill = 0; skill < aw::skillCount; skill++)
     {
         ImGui::SameLine();
         const za::String now = aw::assigned(ed.map, skill);
         ImGui::SetNextItemWidth(comboWidth);
-        if(pickBegin(aw::skillNames[skill], now.empty() ? "Default" : now.cStr()))
+        if (pickBegin(aw::skillNames[skill], now.empty() ? "Default" : now.cStr()))
         {
-            if(pickItem(aw::skillNames[skill], "Default", now.empty()))
+            if (pickItem(aw::skillNames[skill], "Default", now.empty()))
             {
                 aw::setAssigned(ed.map, skill, "");
                 ed.assignMaps = aw::listedMaps();
                 say(va("%s %s: Default", ed.map, aw::skillNames[skill]));
             }
-            for(const za::String& f : ed.files)
+            for (const za::String& f : ed.files)
             {
-                if(pickItem(aw::skillNames[skill], f.cStr(), !ZA_STRCMP(now.cStr(), f.cStr())))
+                if (pickItem(aw::skillNames[skill], f.cStr(), !ZA_STRCMP(now.cStr(), f.cStr())))
                 {
                     aw::setAssigned(ed.map, skill, f.cStr());
                     ed.assignMaps = aw::listedMaps();
@@ -1034,41 +1056,41 @@ void assignBar()
     }
 }
 
-// Closed by the Play and Close buttons and the window's X (all after the window's End: it ends ImGui's frame, imgui::want,
-// so never between a Begin and its End), the console's vr_waveeditor_close, the game's shutdown.
+// Closed by the Play and Close buttons and the window's X (all after the window's End: it ends ImGui's frame,
+// imgui::want, so never between a Begin and its End), the console's vr_waveeditor_close, the game's shutdown.
 void closeEditor();
 
 void playBar()
 {
     ImGui::SetNextItemWidth(170.f);
     const int waves = za::max(1, static_cast<int>(ed.preset.waves.size()));
-    ed.playWave = za::clamp(ed.playWave, 1, waves);
+    ed.playWave     = za::clamp(ed.playWave, 1, waves);
     ImGui::SliderInt("Play from wave", &ed.playWave, 1, waves);
     noteSpot("Play from wave");
     ImGui::SameLine();
-    if(btn("Play", !ed.preset.waves.empty()))
+    if (btn("Play", !ed.preset.waves.empty()))
     {
         const char* name = ed.name[0] ? ed.name : "(unsaved)";
         aw::play(ed.map, name, ed.preset, ed.playWave);
         ed.askClose = true;
         return;
     }
-    if(ed.panelUp)
+    if (ed.panelUp)
     {
         ImGui::SameLine();
-        if(btn("Recentre"))
+        if (btn("Recentre"))
         {
             ed.placed = false;
         }
     }
     ImGui::SameLine();
-    if(btn("Close"))
+    if (btn("Close"))
     {
         ed.askClose = true;
         return;
     }
     ImGui::TextWrapped("%s", ed.status);
-    if(const za::String& r = aw::lastReport(); !r.empty())
+    if (const za::String& r = aw::lastReport(); !r.empty())
     {
         ImGui::TextDisabled("This map's arena said:");
         ImGui::TextWrapped("%s", r.cStr());
@@ -1078,27 +1100,27 @@ void playBar()
 // The popups: asked for from the bar (their own frame's ID stack), one at a time.
 void popups()
 {
-    if(ed.askDiscard)
+    if (ed.askDiscard)
     {
         ImGui::OpenPopup("Discard your changes?");
         ed.askDiscard = false;
     }
-    if(ed.askDelete)
+    if (ed.askDelete)
     {
         ImGui::OpenPopup("Delete this preset?");
         ed.askDelete = false;
     }
-    if(ed.askSaveAs)
+    if (ed.askSaveAs)
     {
         ImGui::OpenPopup("Save As");
         ed.askSaveAs = false;
     }
-    if(ImGui::BeginPopupModal("Discard your changes?", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+    if (ImGui::BeginPopupModal("Discard your changes?", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
     {
         ImGui::Text("%s has unsaved changes.", ed.name[0] ? ed.name : "This new preset");
-        if(btn("Discard"))
+        if (btn("Discard"))
         {
-            if(ed.pick[0])
+            if (ed.pick[0])
             {
                 loadPick();
             }
@@ -1109,20 +1131,20 @@ void popups()
             ImGui::CloseCurrentPopup();
         }
         ImGui::SameLine();
-        if(btn("Keep Editing"))
+        if (btn("Keep Editing"))
         {
             ImGui::CloseCurrentPopup();
         }
         ImGui::EndPopup();
     }
-    if(ImGui::BeginPopupModal("Delete this preset?", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+    if (ImGui::BeginPopupModal("Delete this preset?", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
     {
         ImGui::Text("Delete %s? Its file goes; this can't be undone.", ed.name);
-        if(btn("Yes, Delete"))
+        if (btn("Yes, Delete"))
         {
             const bool gone = aw::removeFile(ed.name);
             say(va("%s %s", gone ? "deleted" : "couldn't delete", ed.name));
-            if(!ZA_STRCMP(ed.pick, ed.name))
+            if (!ZA_STRCMP(ed.pick, ed.name))
             {
                 ed.pick[0] = '\0';
             }
@@ -1131,34 +1153,34 @@ void popups()
             ImGui::CloseCurrentPopup();
         }
         ImGui::SameLine();
-        if(btn("Keep It"))
+        if (btn("Keep It"))
         {
             ImGui::CloseCurrentPopup();
         }
         ImGui::EndPopup();
     }
-    if(ImGui::BeginPopupModal("Save As", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+    if (ImGui::BeginPopupModal("Save As", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
     {
         ImGui::SetNextItemWidth(320.f);
         ImGui::InputText("Name", ed.saveName, sizeof(ed.saveName), ImGuiInputTextFlags_CharsNoBlank);
         noteSpot("Name");
-        if(ed.panelUp)
+        if (ed.panelUp)
         {
             // The window's own keys: no keyboard in a headset.
-            for(int i = 0; keyRows[i]; i++)
+            for (int i = 0; keyRows[i]; i++)
             {
                 char key[8];
                 q_snprintf(key, sizeof(key), "%c##k%d", keyRows[i], i);
-                if(i % 13 != 0)
+                if (i % 13 != 0)
                 {
                     ImGui::SameLine();
                 }
-                if(ImGui::Button(key, ImVec2{36.f, 36.f}))
+                if (ImGui::Button(key, ImVec2{36.f, 36.f}))
                 {
                     const za::SizeT n = ZA_STRLEN(ed.saveName);
-                    if(n + 1 < sizeof(ed.saveName))
+                    if (n + 1 < sizeof(ed.saveName))
                     {
-                        ed.saveName[n] = keyRows[i];
+                        ed.saveName[n]     = keyRows[i];
                         ed.saveName[n + 1] = '\0';
                     }
                 }
@@ -1166,32 +1188,32 @@ void popups()
                 q_snprintf(name, sizeof(name), "key:%c", keyRows[i]);
                 noteSpot(name);
             }
-            if(btn("Backspace"))
+            if (btn("Backspace"))
             {
                 const za::SizeT n = ZA_STRLEN(ed.saveName);
-                if(n > 0)
+                if (n > 0)
                 {
                     ed.saveName[n - 1] = '\0';
                 }
             }
             ImGui::SameLine();
-            if(btn("Clear"))
+            if (btn("Clear"))
             {
                 ed.saveName[0] = '\0';
             }
         }
         const bool ok = aw::validName(ed.saveName);
-        if(!ok)
+        if (!ok)
         {
             ImGui::TextColored(ImVec4{1.f, 0.4f, 0.3f, 1.f}, "Letters, digits, _ and - only.");
         }
-        if(btn("Save It", ok))
+        if (btn("Save It", ok))
         {
             saveTo(ed.saveName);
             ImGui::CloseCurrentPopup();
         }
         ImGui::SameLine();
-        if(btn("Cancel"))
+        if (btn("Cancel"))
         {
             ImGui::CloseCurrentPopup();
         }
@@ -1203,14 +1225,14 @@ void drawWindow()
 {
     ed.spots.clear();
     refreshCatalogue();
-    if(ed.filesStale)
+    if (ed.filesStale)
     {
-        ed.files = aw::list();
+        ed.files      = aw::list();
         ed.assignMaps = aw::listedMaps();
         ed.filesStale = false;
     }
     ImGuiWindowFlags flags = ImGuiWindowFlags_NoCollapse;
-    if(ed.panelUp)
+    if (ed.panelUp)
     {
         ImGui::SetNextWindowPos(ImVec2{0.f, 0.f});
         ImGui::SetNextWindowSize(ImGui::GetIO().DisplaySize);
@@ -1226,7 +1248,7 @@ void drawWindow()
         ImGui::SetNextWindowSizeConstraints(ImVec2{320.f, 240.f}, screen);
     }
     bool keep = true;
-    if(!ImGui::Begin("Arena Wave Editor", &keep, flags))
+    if (!ImGui::Begin("Arena Wave Editor", &keep, flags))
     {
         ImGui::End();
         return;
@@ -1234,8 +1256,8 @@ void drawWindow()
     presetBar();
     const float bottom = 150.f;
     const float height = za::max(ImGui::GetContentRegionAvail().y - bottom, 120.f);
-    ed.columnsBottom = ImGui::GetCursorScreenPos().y + height - 4.f;
-    if(ImGui::BeginTable("columns", 3, ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_Resizable, ImVec2{0.f, height}))
+    ed.columnsBottom   = ImGui::GetCursorScreenPos().y + height - 4.f;
+    if (ImGui::BeginTable("columns", 3, ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_Resizable, ImVec2{0.f, height}))
     {
         ImGui::TableSetupColumn("waves", ImGuiTableColumnFlags_WidthStretch, 0.24f);
         ImGui::TableSetupColumn("entries", ImGuiTableColumnFlags_WidthStretch, 0.46f);
@@ -1253,7 +1275,7 @@ void drawWindow()
     popups();
     playBar();
     ImGui::End();
-    if(!keep || ed.askClose)
+    if (!keep || ed.askClose)
     {
         closeEditor();
     }
@@ -1261,15 +1283,15 @@ void drawWindow()
 
 void closeEditor()
 {
-    ed.open = false;
-    ed.askClose = false;
-    ed.testing = false;
+    ed.open       = false;
+    ed.askClose   = false;
+    ed.testing    = false;
     ed.clickPhase = 0;
     imgui::want(false);
     imgui::setPanel(0, 0, 0, 1.f);
     ed.target.destroy();
     ed.panelUp = false;
-    ed.placed = false;
+    ed.placed  = false;
     SDL_SetRelativeMouseMode(SDL_FALSE);
     IN_Activate();
     Con_Printf("waveeditor: closed%s\n", ed.dirty ? " (unsaved changes kept in this session: vr_waveeditor to go on)" : "");
@@ -1285,9 +1307,9 @@ void click(const char* name)
 
 [[nodiscard]] const Spot* spotNamed(const char* name)
 {
-    for(const Spot& s : ed.spots)
+    for (const Spot& s : ed.spots)
     {
-        if(!ZA_STRCMP(s.name, name))
+        if (!ZA_STRCMP(s.name, name))
         {
             return &s;
         }
@@ -1298,29 +1320,32 @@ void click(const char* name)
 // What the tests' mouse does this frame: fed to ImGui before its frame.
 void feedMock()
 {
-    if(ed.clickPhase <= 0)
+    if (ed.clickPhase <= 0)
     {
         return;
     }
-    if(ed.clickPhase == 1)
+    if (ed.clickPhase == 1)
     {
         const Spot* s = spotNamed(ed.clickName);
-        if(!s)
+        if (!s)
         {
             ed.testFailed++;
-            Con_Printf("waveeditor test: FAIL no widget named \"%s\" (step %d; %d files, %d widgets)\n", ed.clickName, ed.testStep,
-                static_cast<int>(ed.files.size()), static_cast<int>(ed.spots.size()));
+            Con_Printf("waveeditor test: FAIL no widget named \"%s\" (step %d; %d files, %d widgets)\n",
+                       ed.clickName,
+                       ed.testStep,
+                       static_cast<int>(ed.files.size()),
+                       static_cast<int>(ed.spots.size()));
             ed.clickPhase = 0;
             return;
         }
         ed.clickAt = s->centre;
         imgui::feedMouse(ed.clickAt.x, ed.clickAt.y, false, 0.f);
     }
-    else if(ed.clickPhase == 2)
+    else if (ed.clickPhase == 2)
     {
         imgui::feedMouse(ed.clickAt.x, ed.clickAt.y, true, 0.f);
     }
-    else if(ed.clickPhase == 3)
+    else if (ed.clickPhase == 3)
     {
         imgui::feedMouse(ed.clickAt.x, ed.clickAt.y, false, 0.f);
     }
@@ -1340,7 +1365,7 @@ void open_f();
 
 void testVerdict()
 {
-    ed.testing = false;
+    ed.testing     = false;
     ed.testClosing = false;
     aw::playOff(); // (the next map: what's assigned, not the test's preset)
     qvr::testkit::verdict("waveeditor test", ed.testPassed, ed.testFailed);
@@ -1349,124 +1374,239 @@ void testVerdict()
 // A click that should shut the editor; then testClosedFrame goes on (0: to the verdict, else reopening on that step).
 void clickToClose(const char* name, int played, int resume)
 {
-    ed.testClosing = true;
-    ed.testPlayed = played;
+    ed.testClosing    = true;
+    ed.testPlayed     = played;
     ed.testPlayFrames = 0;
-    ed.testResume = resume;
+    ed.testResume     = resume;
     click(name);
 }
 
 // The whole editor through its widgets, as a hand would. One step each time the last click is over.
 void testFrame()
 {
-    if(!ed.testing || ed.clickPhase > 0)
+    if (!ed.testing || ed.clickPhase > 0)
     {
         return;
     }
-    if(ed.testWait > 0) // (a popup or a list comes up a frame after what opens it)
+    if (ed.testWait > 0) // (a popup or a list comes up a frame after what opens it)
     {
         ed.testWait--;
         return;
     }
     constexpr const char* const testName = "fixture_ui";
-    const int step = ed.testStep++;
-    ed.testWait = 1;
-    const aw::Wave* w0 = ed.preset.waves.empty() ? nullptr : &ed.preset.waves[0];
-    switch(step)
+    const int                   step     = ed.testStep++;
+    ed.testWait                          = 1;
+    const aw::Wave* w0                   = ed.preset.waves.empty() ? nullptr : &ed.preset.waves[0];
+    switch (step)
     {
-    case 0: newPreset(); click("Add Wave"); break;
-    case 1: check(ed.preset.waves.size() == 2 && ed.wave == 1, "Add Wave: two waves, the new one chosen"); click("Duplicate Wave"); break;
-    case 2: check(ed.preset.waves.size() == 3 && ed.wave == 2, "Duplicate Wave: three"); click("Remove Wave"); break;
-    case 3: check(ed.preset.waves.size() == 2 && ed.wave == 1, "Remove Wave: two"); click("Add Entry"); break;
-    case 4: check(ed.preset.waves[1].entries.size() == 2 && ed.entry == 1, "Add Entry: the wave holds two"); click("Kind"); break;
-    case 5: click("Kind:ogre"); break;
-    case 6: check(!ZA_STRCMP(ed.preset.waves[1].entries[1].kind, "ogre") && !ZA_STRCMP(ed.preset.waves[1].entries[1].mainHand, "none"), "Kind: an ogre, no weapon"); click("Infected With"); break;
-    case 7: click("Infected With:shambler"); break;
-    case 8: check(!ZA_STRCMP(ed.preset.waves[1].entries[1].infected, "shambler"), "Infected With: a shambler"); click("entry1"); break;
-    case 9: click("Main Hand"); break;
-    case 10: click("Main Hand:Axe"); break;
-    case 11: check(!ZA_STRCMP(ed.preset.waves[1].entries[0].mainHand, "Axe"), va("Main Hand: the axe (%s, entry %d)", ed.preset.waves[1].entries[0].mainHand, ed.entry)); click("Armour"); break;
-    case 12: click("Armour:red"); break;
-    case 13: check(!ZA_STRCMP(ed.preset.waves[1].entries[0].armour, "red"), "Armour: red"); click("Wave Up"); break;
-    case 14: check(ed.wave == 0 && ed.preset.waves[0].entries.size() == 2, "Wave Up: it's first now"); click("Entry Down"); break;
-    case 15: check(!ZA_STRCMP(ed.preset.waves[0].entries[1].kind, "grunt") && ed.entry == 1, "Entry Down"); click("Save As"); break;
-    case 16: setText(ed.saveName, testName); click("Name"); break; // (the field typed in: below, with the panel's keys)
-    case 17: if(ed.panelUp) { click("key:x"); } break;
-    case 18: if(ed.panelUp) { check(!ZA_STRCMP(ed.saveName, "fixture_uix"), "the panel's keys type"); click("Backspace"); } break;
-    case 19: check(!ZA_STRCMP(ed.saveName, testName), "the name to save under"); click("Save It"); break;
-    case 20: check(!ZA_STRCMP(ed.name, testName) && !ed.dirty, "Save As: saved, nothing unsaved"); click("New"); break;
-    case 21: check(ed.preset.waves.size() == 1 && !ed.name[0], "New: one wave, no name"); setText(ed.pick, testName); click("Load"); break;
-    case 22: check(!ZA_STRCMP(ed.name, testName) && ed.preset.waves.size() == 2 && !ZA_STRCMP(w0->entries[1].kind, "grunt"), "Load: it's back"); click("Normal"); break;
-    case 23: click(va("Normal:%s", testName)); break;
-    case 24: check(!ZA_STRCMP(aw::assigned(ed.map, 1).cStr(), testName), "Normal's preset for this map"); click("Normal"); break;
-    case 25: click("Normal:Default"); break;
-    case 26: check(aw::assigned(ed.map, 1).empty(), "Normal back to Default"); click("Delete"); break;
-    case 27: click("Keep It"); break;
-    case 28: check(!ZA_STRCMP(ed.name, testName), "Delete asks: Keep It keeps it"); click("Delete"); break;
-    case 29: click("Yes, Delete"); break;
-    case 30:
-    {
-        ed.filesStale = true;
-        ed.files = aw::list();
-        bool left = false;
-        for(const za::String& f : ed.files)
+        case 0:
+            newPreset();
+            click("Add Wave");
+            break;
+        case 1:
+            check(ed.preset.waves.size() == 2 && ed.wave == 1, "Add Wave: two waves, the new one chosen");
+            click("Duplicate Wave");
+            break;
+        case 2:
+            check(ed.preset.waves.size() == 3 && ed.wave == 2, "Duplicate Wave: three");
+            click("Remove Wave");
+            break;
+        case 3:
+            check(ed.preset.waves.size() == 2 && ed.wave == 1, "Remove Wave: two");
+            click("Add Entry");
+            break;
+        case 4:
+            check(ed.preset.waves[1].entries.size() == 2 && ed.entry == 1, "Add Entry: the wave holds two");
+            click("Kind");
+            break;
+        case 5:
+            click("Kind:ogre");
+            break;
+        case 6:
+            check(!ZA_STRCMP(ed.preset.waves[1].entries[1].kind, "ogre") &&
+                      !ZA_STRCMP(ed.preset.waves[1].entries[1].mainHand, "none"),
+                  "Kind: an ogre, no weapon");
+            click("Infected With");
+            break;
+        case 7:
+            click("Infected With:shambler");
+            break;
+        case 8:
+            check(!ZA_STRCMP(ed.preset.waves[1].entries[1].infected, "shambler"), "Infected With: a shambler");
+            click("entry1");
+            break;
+        case 9:
+            click("Main Hand");
+            break;
+        case 10:
+            click("Main Hand:Axe");
+            break;
+        case 11:
+            check(!ZA_STRCMP(ed.preset.waves[1].entries[0].mainHand, "Axe"),
+                  va("Main Hand: the axe (%s, entry %d)", ed.preset.waves[1].entries[0].mainHand, ed.entry));
+            click("Armour");
+            break;
+        case 12:
+            click("Armour:red");
+            break;
+        case 13:
+            check(!ZA_STRCMP(ed.preset.waves[1].entries[0].armour, "red"), "Armour: red");
+            click("Wave Up");
+            break;
+        case 14:
+            check(ed.wave == 0 && ed.preset.waves[0].entries.size() == 2, "Wave Up: it's first now");
+            click("Entry Down");
+            break;
+        case 15:
+            check(!ZA_STRCMP(ed.preset.waves[0].entries[1].kind, "grunt") && ed.entry == 1, "Entry Down");
+            click("Save As");
+            break;
+        case 16:
+            setText(ed.saveName, testName);
+            click("Name");
+            break; // (the field typed in: below, with the panel's keys)
+        case 17:
+            if (ed.panelUp)
+            {
+                click("key:x");
+            }
+            break;
+        case 18:
+            if (ed.panelUp)
+            {
+                check(!ZA_STRCMP(ed.saveName, "fixture_uix"), "the panel's keys type");
+                click("Backspace");
+            }
+            break;
+        case 19:
+            check(!ZA_STRCMP(ed.saveName, testName), "the name to save under");
+            click("Save It");
+            break;
+        case 20:
+            check(!ZA_STRCMP(ed.name, testName) && !ed.dirty, "Save As: saved, nothing unsaved");
+            click("New");
+            break;
+        case 21:
+            check(ed.preset.waves.size() == 1 && !ed.name[0], "New: one wave, no name");
+            setText(ed.pick, testName);
+            click("Load");
+            break;
+        case 22:
+            check(!ZA_STRCMP(ed.name, testName) && ed.preset.waves.size() == 2 && !ZA_STRCMP(w0->entries[1].kind, "grunt"),
+                  "Load: it's back");
+            click("Normal");
+            break;
+        case 23:
+            click(va("Normal:%s", testName));
+            break;
+        case 24:
+            check(!ZA_STRCMP(aw::assigned(ed.map, 1).cStr(), testName), "Normal's preset for this map");
+            click("Normal");
+            break;
+        case 25:
+            click("Normal:Default");
+            break;
+        case 26:
+            check(aw::assigned(ed.map, 1).empty(), "Normal back to Default");
+            click("Delete");
+            break;
+        case 27:
+            click("Keep It");
+            break;
+        case 28:
+            check(!ZA_STRCMP(ed.name, testName), "Delete asks: Keep It keeps it");
+            click("Delete");
+            break;
+        case 29:
+            click("Yes, Delete");
+            break;
+        case 30:
         {
-            left = left || !ZA_STRCMP(f.cStr(), testName);
+            ed.filesStale = true;
+            ed.files      = aw::list();
+            bool left     = false;
+            for (const za::String& f : ed.files)
+            {
+                left = left || !ZA_STRCMP(f.cStr(), testName);
+            }
+            check(!left, "Yes, Delete: its file is gone");
+            clickToClose("Close", 0, 32);
+            break;
         }
-        check(!left, "Yes, Delete: its file is gone");
-        clickToClose("Close", 0, 32);
-        break;
-    }
-    // (31, 35, 38: the click before should have shut the editor; a step only an editor still open comes to)
-    case 31: check(false, "Close: the editor stayed open"); testVerdict(); break;
-    case 32: click("Add Wave"); break;
-    case 33: click("Add Wave"); break;
-    case 34: check(ed.preset.waves.size() == 3, "three waves to play"); setText(ed.map, aw::defaultArenaMap()); ed.playWave = 1; clickToClose("Play", 1, 36); break;
-    case 35: check(false, "Play from wave 1: the editor stayed open"); testVerdict(); break;
-    case 36: click("Play from wave"); break;
-    case 37:
-        check(ed.playWave > 1, va("the slider, clicked: wave %d", ed.playWave));
-        clickToClose("Play", ed.playWave, 0);
-        break;
-    case 38: check(false, "Play from a later wave: the editor stayed open"); testVerdict(); break;
-    default: break;
+        // (31, 35, 38: the click before should have shut the editor; a step only an editor still open comes to)
+        case 31:
+            check(false, "Close: the editor stayed open");
+            testVerdict();
+            break;
+        case 32:
+            click("Add Wave");
+            break;
+        case 33:
+            click("Add Wave");
+            break;
+        case 34:
+            check(ed.preset.waves.size() == 3, "three waves to play");
+            setText(ed.map, aw::defaultArenaMap());
+            ed.playWave = 1;
+            clickToClose("Play", 1, 36);
+            break;
+        case 35:
+            check(false, "Play from wave 1: the editor stayed open");
+            testVerdict();
+            break;
+        case 36:
+            click("Play from wave");
+            break;
+        case 37:
+            check(ed.playWave > 1, va("the slider, clicked: wave %d", ed.playWave));
+            clickToClose("Play", ed.playWave, 0);
+            break;
+        case 38:
+            check(false, "Play from a later wave: the editor stayed open");
+            testVerdict();
+            break;
+        default:
+            break;
     }
 }
 
 // The test while the editor's shut by its click: it really shut, and Play's arena began at the wave asked for.
 void testClosedFrame()
 {
-    if(!ed.testClosing)
+    if (!ed.testClosing)
     {
         return;
     }
-    if(ed.testPlayed == 0)
+    if (ed.testPlayed == 0)
     {
-        check(!imgui::wanted() && !imgui::frameOpen() && !ed.panelUp && !ed.target.fbo, "Close: the editor's shut, its frame and panel gone");
+        check(!imgui::wanted() && !imgui::frameOpen() && !ed.panelUp && !ed.target.fbo,
+              "Close: the editor's shut, its frame and panel gone");
     }
     else
     {
         // (Play's map command ran before this frame: these are the new map's globals)
-        const progs::Bindings& b = progs::bindings();
-        const float began = sv.active && b.arenaWaveAt ? *b.arenaWaveAt : 0.f;
-        if(began <= 0.f && ++ed.testPlayFrames < testPlayGiveUp)
+        const progs::Bindings& b     = progs::bindings();
+        const float            began = sv.active && b.arenaWaveAt ? *b.arenaWaveAt : 0.f;
+        if (began <= 0.f && ++ed.testPlayFrames < testPlayGiveUp)
         {
             return;
         }
-        const int wave = began > 0.f ? static_cast<int>(*b.arenaWave) : 0;
+        const int wave  = began > 0.f ? static_cast<int>(*b.arenaWave) : 0;
         const int waves = b.arenaPresetWaves ? static_cast<int>(*b.arenaPresetWaves) : 0;
         check(!imgui::wanted() && !ed.panelUp, "Play: the editor's shut");
-        check(wave == ed.testPlayed, va("Play from wave %d: the arena began at wave %d (%s, %d frames)", ed.testPlayed, wave, sv.name, ed.testPlayFrames));
-        check(waves == static_cast<int>(ed.preset.waves.size()) && aw::playing(), va("its preset is the one playing (%d waves)", waves));
+        check(wave == ed.testPlayed,
+              va("Play from wave %d: the arena began at wave %d (%s, %d frames)", ed.testPlayed, wave, sv.name, ed.testPlayFrames));
+        check(waves == static_cast<int>(ed.preset.waves.size()) && aw::playing(),
+              va("its preset is the one playing (%d waves)", waves));
     }
     ed.testClosing = false;
-    if(ed.testResume == 0)
+    if (ed.testResume == 0)
     {
         testVerdict();
         return;
     }
     open_f();
-    ed.testing = true;
+    ed.testing  = true;
     ed.testStep = ed.testResume;
     ed.testWait = 2;
 }
@@ -1475,29 +1615,29 @@ void testClosedFrame()
 
 void open_f()
 {
-    if(rigstudio::active())
+    if (rigstudio::active())
     {
         Con_Printf("waveeditor: close the Rig Studio first (vr_rigstudio_close)\n");
         return;
     }
-    if(weaponstudio::active())
+    if (weaponstudio::active())
     {
         Con_Printf("waveeditor: close the Weapon Studio first (vr_weaponstudio_close)\n");
         return;
     }
-    if(ed.open)
+    if (ed.open)
     {
         return;
     }
-    if(ed.preset.waves.empty())
+    if (ed.preset.waves.empty())
     {
         newPreset();
     }
-    if(!ed.map[0])
+    if (!ed.map[0])
     {
         setText(ed.map, aw::defaultArenaMap());
     }
-    if(!sv.active)
+    if (!sv.active)
     {
         Cbuf_InsertText(va("map %s\n", aw::defaultArenaMap())); // (the game's lists come with a map)
     }
@@ -1505,35 +1645,35 @@ void open_f()
     {
         setText(ed.map, sv.name);
     }
-    ed.open = true;
+    ed.open       = true;
     ed.filesStale = true;
-    ed.placed = false;
-    ed.hold = true;
+    ed.placed     = false;
+    ed.hold       = true;
     IN_Activate();
     key_dest = key_game;
-    m_state = m_none;
+    m_state  = m_none;
     Con_Printf("waveeditor: open (%s)\n", VR_IsActive() ? "on a panel in the headset" : "on the screen");
 }
 
 void close_f()
 {
-    if(ed.open)
+    if (ed.open)
     {
         closeEditor();
     }
 }
 
-// vr_waveeditor_test: every button, list and popup clicked by the tests' mouse. Open it first. Ends on "waveeditor test:
-// N passed, M failed".
+// vr_waveeditor_test: every button, list and popup clicked by the tests' mouse. Open it first. Ends on "waveeditor
+// test: N passed, M failed".
 void test_f()
 {
-    if(!ed.open)
+    if (!ed.open)
     {
         open_f();
     }
-    ed.testing = true;
-    ed.testStep = 0;
-    ed.testWait = 2;
+    ed.testing    = true;
+    ed.testStep   = 0;
+    ed.testWait   = 2;
     ed.testPassed = 0;
     ed.testFailed = 0;
 }
@@ -1541,7 +1681,7 @@ void test_f()
 // vr_waveeditor_load <name>: the preset into the editor (a picture's first step; Load from the console).
 void load_f()
 {
-    if(Cmd_Argc() > 1)
+    if (Cmd_Argc() > 1)
     {
         setText(ed.pick, Cmd_Argv(1));
         loadPick();
@@ -1564,7 +1704,7 @@ void init()
 
 void shutdown()
 {
-    if(ed.open)
+    if (ed.open)
     {
         closeEditor();
     }
@@ -1582,17 +1722,19 @@ bool holds()
 
 void clientFrame()
 {
-    if(!ed.open)
+    if (!ed.open)
     {
         testClosedFrame();
         return;
     }
     ed.panelUp = VR_IsActive() != 0;
-    if(ed.panelUp)
+    if (ed.panelUp)
     {
         const GLuint bound = GL_BoundDrawFramebuffer();
-        if(!ed.target.ensure(static_cast<int>(panelPixelsX * panelTexels), static_cast<int>(panelPixelsY * panelTexels),
-               gfx::RenderTargetFormat{.fboName = "vr canvas"}, "wave editor"))
+        if (!ed.target.ensure(static_cast<int>(panelPixelsX * panelTexels),
+                              static_cast<int>(panelPixelsY * panelTexels),
+                              gfx::RenderTargetFormat{.fboName = "vr canvas"},
+                              "wave editor"))
         {
             Con_Warning("VR: the wave editor's framebuffer is incomplete\n");
         }
@@ -1604,15 +1746,18 @@ void clientFrame()
         imgui::setPanel(0, 0, 0, 1.f);
     }
     imgui::want(true);
-    if(ed.clickPhase > 0)
+    if (ed.clickPhase > 0)
     {
         feedMock();
     }
-    else if(ed.panelUp)
+    else if (ed.panelUp)
     {
         // The laser's hand: the one its trigger holds, else the main hand on the panel, else the off hand.
-        int hand = ed.trigger[HAND_MAIN] ? HAND_MAIN : ed.trigger[HAND_OFF] ? HAND_OFF : ed.hit[HAND_MAIN] ? HAND_MAIN : HAND_OFF;
-        if(ed.hit[hand])
+        int hand = ed.trigger[HAND_MAIN]  ? HAND_MAIN
+                   : ed.trigger[HAND_OFF] ? HAND_OFF
+                   : ed.hit[HAND_MAIN]    ? HAND_MAIN
+                                          : HAND_OFF;
+        if (ed.hit[hand])
         {
             imgui::feedMouse(ed.cursor[hand].x, ed.cursor[hand].y, ed.trigger[hand], ed.wheel);
         }
@@ -1622,23 +1767,23 @@ void clientFrame()
         }
         ed.wheel = 0.f;
     }
-    if(!imgui::beginFrame())
+    if (!imgui::beginFrame())
     {
         return;
     }
-    if(!ed.panelUp)
+    if (!ed.panelUp)
     {
         // The mouse free and shown (the game's own look held), as the Rig Studio's.
-        if(SDL_GetRelativeMouseMode())
+        if (SDL_GetRelativeMouseMode())
         {
             SDL_SetRelativeMouseMode(SDL_FALSE);
         }
-        if(SDL_ShowCursor(SDL_QUERY) != SDL_ENABLE)
+        if (SDL_ShowCursor(SDL_QUERY) != SDL_ENABLE)
         {
             SDL_ShowCursor(SDL_ENABLE);
         }
     }
-    if(ed.panelUp && panelFontScale != ImGui::GetStyle().FontScaleMain)
+    if (ed.panelUp && panelFontScale != ImGui::GetStyle().FontScaleMain)
     {
         ImGui::GetStyle().FontScaleMain = panelFontScale;
     }
@@ -1648,15 +1793,15 @@ void clientFrame()
 
 void frame(const hands::State& s)
 {
-    if(!ed.open || !VR_IsActive() || !s.valid)
+    if (!ed.open || !VR_IsActive() || !s.valid)
     {
         return;
     }
-    if(!ed.placed)
+    if (!ed.placed)
     {
         place(s);
     }
-    for(int h = 0; h < 2; h++)
+    for (int h = 0; h < 2; h++)
     {
         ed.hit[h] = laserHit(s, h, ed.point[h], ed.cursor[h]);
     }
@@ -1664,7 +1809,7 @@ void frame(const hands::State& s)
 
 bool button(int hand, posing::Button b, bool down)
 {
-    if(!ed.open || b != posing::Button::Trigger || hand < 0 || hand > 1)
+    if (!ed.open || b != posing::Button::Trigger || hand < 0 || hand > 1)
     {
         return false;
     }
@@ -1674,15 +1819,15 @@ bool button(int hand, posing::Button b, bool down)
 
 bool sticks(const glm::vec2& off, const glm::vec2& main)
 {
-    if(!ed.open)
+    if (!ed.open)
     {
         return false;
     }
-    const float y = za::fabs(main.y) > za::fabs(off.y) ? main.y : off.y;
+    const float  y   = za::fabs(main.y) > za::fabs(off.y) ? main.y : off.y;
     const double now = realtime;
-    const float dt = static_cast<float>(za::min(now - ed.lastWheel, 0.1));
-    ed.lastWheel = now;
-    if(za::fabs(y) > stickDeadzone)
+    const float  dt  = static_cast<float>(za::min(now - ed.lastWheel, 0.1));
+    ed.lastWheel     = now;
+    if (za::fabs(y) > stickDeadzone)
     {
         ed.wheel += y * wheelPerSecond * dt;
     }
@@ -1691,22 +1836,26 @@ bool sticks(const glm::vec2& off, const glm::vec2& main)
 
 void drawInEye(const hands::State& s)
 {
-    if(!ed.open || !ed.placed || !ed.panelUp || renderdoc::hidingPanel() || !ed.target.tex || !s.valid)
+    if (!ed.open || !ed.placed || !ed.panelUp || renderdoc::hidingPanel() || !ed.target.tex || !s.valid)
     {
         return;
     }
     glm::vec3 corner, xAxis, yAxis;
     quad(corner, xAxis, yAxis);
-    const glm::vec4 white{1.f};
-    const gfx::Vertex c[4] = {{corner, {0.f, 0.f}, white}, {corner + xAxis, {1.f, 0.f}, white},
-        {corner + xAxis + yAxis, {1.f, 1.f}, white}, {corner + yAxis, {0.f, 1.f}, white}};
+    const glm::vec4   white{1.f};
+    const gfx::Vertex c[4]    = {{corner, {0.f, 0.f}, white},
+                                 {corner + xAxis, {1.f, 0.f}, white},
+                                 {corner + xAxis + yAxis, {1.f, 1.f}, white},
+                                 {corner + yAxis, {0.f, 1.f}, white}};
     const gfx::Vertex tris[6] = {c[0], c[1], c[2], c[0], c[2], c[3]};
-    gfx::draw(tris, gfx::sceneViewProjection(),
-        {.shade = gfx::Shade::Texture, .blend = gfx::Blend::Opaque, .depthTest = false, .depthWrite = false}, ed.target.tex);
-    for(int h = 0; h < 2; h++)
+    gfx::draw(tris,
+              gfx::sceneViewProjection(),
+              {.shade = gfx::Shade::Texture, .blend = gfx::Blend::Opaque, .depthTest = false, .depthWrite = false},
+              ed.target.tex);
+    for (int h = 0; h < 2; h++)
     {
         glm::vec3 origin, fwd, r, u;
-        if(toolgun::controllerFrame(s, h, origin, fwd, r, u))
+        if (toolgun::controllerFrame(s, h, origin, fwd, r, u))
         {
             menuui::drawLaser(origin, ed.hit[h] ? ed.point[h] : origin + fwd * 8.f, ed.hit[h], ed.trigger[h], 0.5f);
         }

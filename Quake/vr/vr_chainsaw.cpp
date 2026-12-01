@@ -67,73 +67,72 @@
 #include "vr_api_host.h"
 
 
-
 namespace qvr::chainsaw
 {
 namespace
 {
 
-constexpr int pulledFrame = 9;           // the model's frame without the handle (QC VR_SAW_PULLED_FRAME)
-constexpr int soloFrame = 10;            // and the handle alone (make_chainsaw.py HANDLE_ONLY): drawn in the fist
-constexpr double grabBlend = 0.1;        // seconds the handle takes from its seat into the fist's turn as it is taken
-constexpr float reach = 0.09f;           // metres from the handle's middle a fist takes it within
-constexpr float cordLength = 0.4f;       // metres the cord goes out past the pull's distance: then the hand lets go
-constexpr float rearm = 0.35f;           // the next pull once the hand is back within this share of the pull's distance
-constexpr double pullLatch = 0.15;       // seconds the move says "pulled" (QC reads its edge once a server frame)
-constexpr const char* weakPullSound = "vr/saw_pull_weak.wav"; // (QC precaches it too: loaded with the map)
-constexpr double retractTime = 0.12;     // seconds the handle flies back into its seat
-constexpr float handleHalf = 0.045f;     // metres, half the T-handle's length (in the fist)
-constexpr float handleRadius = 0.012f;   // metres
-constexpr int wpnFlagSawRunning = 4;     // QC QVR_WPNFLAG_SAW_RUNNING: the engine runs
-constexpr int wpnFlagSawChain = 8;       // QC QVR_WPNFLAG_SAW_CHAIN: the chain runs
+constexpr int         pulledFrame = 9;     // the model's frame without the handle (QC VR_SAW_PULLED_FRAME)
+constexpr int         soloFrame   = 10;    // and the handle alone (make_chainsaw.py HANDLE_ONLY): drawn in the fist
+constexpr double      grabBlend   = 0.1;   // seconds the handle takes from its seat into the fist's turn as it is taken
+constexpr float       reach       = 0.09f; // metres from the handle's middle a fist takes it within
+constexpr float       cordLength  = 0.4f;  // metres the cord goes out past the pull's distance: then the hand lets go
+constexpr float       rearm     = 0.35f; // the next pull once the hand is back within this share of the pull's distance
+constexpr double      pullLatch = 0.15;  // seconds the move says "pulled" (QC reads its edge once a server frame)
+constexpr const char* weakPullSound     = "vr/saw_pull_weak.wav"; // (QC precaches it too: loaded with the map)
+constexpr double      retractTime       = 0.12;                   // seconds the handle flies back into its seat
+constexpr float       handleHalf        = 0.045f;                 // metres, half the T-handle's length (in the fist)
+constexpr float       handleRadius      = 0.012f;                 // metres
+constexpr int         wpnFlagSawRunning = 4;                      // QC QVR_WPNFLAG_SAW_RUNNING: the engine runs
+constexpr int         wpnFlagSawChain   = 8;                      // QC QVR_WPNFLAG_SAW_CHAIN: the chain runs
 // The engine's exhaust (model space: the right side of the engine block, ahead of the cord's handle; QC VR_SAW_EXHAUST)
 // and the way its smoke leaves it (out to the right, a little up).
 constexpr glm::vec3 exhaustPoint{25.f, -9.f, 2.f};
 constexpr glm::vec3 exhaustOut{0.f, -1.f, 0.4f};
-constexpr float shakeDegPerMm = 0.2f;    // the hand's turn as it shakes, degrees a mm of vr_chainsaw_shake
-constexpr float shakeChain = 1.6f;       // harder with the chain running
-constexpr float weakPullShare = 0.5f;    // a weak pull's feedback (shake, smoke, sparks) against a good one's
-constexpr za::U8 bitOffHolds = 1;  // QC VR_SAWCORD_OFF_HOLDS: the off hand holds the main hand's chainsaw's cord
-constexpr za::U8 bitMainHolds = 2; // VR_SAWCORD_MAIN_HOLDS
-constexpr za::U8 bitOffPulled = 4; // VR_SAWCORD_OFF_PULLED: that cord pulled
-constexpr za::U8 bitMainPulled = 8;
+constexpr float     shakeDegPerMm = 0.2f; // the hand's turn as it shakes, degrees a mm of vr_chainsaw_shake
+constexpr float     shakeChain    = 1.6f; // harder with the chain running
+constexpr float     weakPullShare = 0.5f; // a weak pull's feedback (shake, smoke, sparks) against a good one's
+constexpr za::U8    bitOffHolds   = 1;    // QC VR_SAWCORD_OFF_HOLDS: the off hand holds the main hand's chainsaw's cord
+constexpr za::U8    bitMainHolds  = 2;    // VR_SAWCORD_MAIN_HOLDS
+constexpr za::U8    bitOffPulled  = 4;    // VR_SAWCORD_OFF_PULLED: that cord pulled
+constexpr za::U8    bitMainPulled = 8;
 
 // The handle, read from the model (model space).
 struct Handle
 {
     const qmodel_t* model{nullptr};
-    const void* data{nullptr}; // its alias header (read again after vr_model_reload)
-    bool valid{false};
-    bool solo{false};    // the model has soloFrame (else the handle in the fist is a plain tube)
-    glm::vec3 seat{0.f}; // the handle's middle, seated
-    glm::vec3 hole{0.f}; // the cord's hole
-    float barStart{0.f}; // x from which the model's vertices are its bar
+    const void*     data{nullptr}; // its alias header (read again after vr_model_reload)
+    bool            valid{false};
+    bool            solo{false};   // the model has soloFrame (else the handle in the fist is a plain tube)
+    glm::vec3       seat{0.f};     // the handle's middle, seated
+    glm::vec3       hole{0.f};     // the cord's hole
+    float           barStart{0.f}; // x from which the model's vertices are its bar
 };
 Handle handle;
 
 struct State
 {
-    int holder{-1};           // the hand holding a cord (the chainsaw is in the other), -1 none
-    bool armed{true};         // a pull may come (the hand came back since the last)
-    double pulledUntil{-1.0}; // the move says "pulled" until then (vr_gametime)
-    int pulledBy{-1};         // which hand pulled
-    float peakSpeed{0.f};     // m/s along the cord, the most in the last frames (a crossing between frames)
-    double retractFrom{-1.0}; // the handle flying back since then (vr_gametime; -1 not)
-    int retractHand{-1};      // the chainsaw's hand it flies back to
+    int       holder{-1};        // the hand holding a cord (the chainsaw is in the other), -1 none
+    bool      armed{true};       // a pull may come (the hand came back since the last)
+    double    pulledUntil{-1.0}; // the move says "pulled" until then (vr_gametime)
+    int       pulledBy{-1};      // which hand pulled
+    float     peakSpeed{0.f};    // m/s along the cord, the most in the last frames (a crossing between frames)
+    double    retractFrom{-1.0}; // the handle flying back since then (vr_gametime; -1 not)
+    int       retractHand{-1};   // the chainsaw's hand it flies back to
     glm::vec3 retractStart{0.f};
     glm::vec3 handlePos{0.f}, handleAxis{0.f, 0.f, 1.f}; // drawn this frame (world)
-    bool drawHandle{false};
+    bool      drawHandle{false};
     glm::mat3 handleTurn{1.f}; // drawn this frame: the world turn from the handle seated to as drawn
     glm::mat3 heldTurn{1.f};   // the last in the fist (flying back from it)
-    double heldFrom{-1.0};     // the hold began then (vr_gametime): the handle eases from its seat into the fist
-    float handleSign{0.f};     // the handle's x along (+1) or against (-1) the fist's channel (0: not chosen yet)
+    double    heldFrom{-1.0};  // the hold began then (vr_gametime): the handle eases from its seat into the fist
+    float     handleSign{0.f}; // the handle's x along (+1) or against (-1) the fist's channel (0: not chosen yet)
     glm::vec3 seatWorld[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // each hand's chainsaw's handle seat, as drawn last frame
-    bool sawDrawn[2]{false, false};
-    bool gripTaken[2]{false, false}; // a grip press the cord took (its release is taken too)
-    int lastFrame{-1};               // the frame setupView last ran in (once a frame)
-    double smokeTime{-1.0};          // cl.time the exhaust's smoke was last made at (-1: not yet)
-    float smokeDue[2]{0.f, 0.f};     // each hand's chainsaw's puffs due (a share of one carried on)
-    double shakePrinted{-1.0};       // vr_debug_chainsaw's last shake line (vr_gametime)
+    bool      sawDrawn[2]{false, false};
+    bool      gripTaken[2]{false, false}; // a grip press the cord took (its release is taken too)
+    int       lastFrame{-1};              // the frame setupView last ran in (once a frame)
+    double    smokeTime{-1.0};            // cl.time the exhaust's smoke was last made at (-1: not yet)
+    float     smokeDue[2]{0.f, 0.f};      // each hand's chainsaw's puffs due (a share of one carried on)
+    double    shakePrinted{-1.0};         // vr_debug_chainsaw's last shake line (vr_gametime)
     double pullKickAt[2]{-1.0, -1.0}; // each hand's chainsaw's last pull's kick (vr_gametime; -1 none): it shakes after it
     float pullKick[2]{0.f, 0.f};      // how hard (1 a good pull, weakPullShare a weak one)
 };
@@ -143,22 +142,22 @@ State st;
 // cord): the seated handle of a chainsaw in a hand dangles about its seat, drawn on its own (the saw without it), a
 // damped spring the saw's motion swings (the handle lagging behind its seat's changes of speed), swaying a little at rest.
 // Until a cord is first pulled (mode 1: the game's player remembers it, QC .vr_saw_cord_pulled), or always (mode 2).
-constexpr float dangleOmega = 2.2f * glm::two_pi<float>(); // the spring's own frequency (2.2 Hz)
+constexpr float dangleOmega   = 2.2f * glm::two_pi<float>(); // the spring's own frequency (2.2 Hz)
 constexpr float dangleDamping = 0.15f;                       // its damping ratio: a few swings before it settles
-constexpr float dangleCarry = 0.25f;  // the share of the seat's change of speed the handle lags by (1: a free mass)
-constexpr float dangleMost = 0.02f;   // metres: the most it moves off its seat
-constexpr float dangleIdle = 0.004f;  // metres: its sway at rest
-constexpr float dangleTilt = 12.f;    // degrees it rocks at dangleMost (its top the way it moved)
-constexpr float dangleJump = 0.5f;    // metres the seat moved in a frame: a jump (a teleport), no swing
+constexpr float dangleCarry   = 0.25f;  // the share of the seat's change of speed the handle lags by (1: a free mass)
+constexpr float dangleMost    = 0.02f;  // metres: the most it moves off its seat
+constexpr float dangleIdle    = 0.004f; // metres: its sway at rest
+constexpr float dangleTilt    = 12.f;   // degrees it rocks at dangleMost (its top the way it moved)
+constexpr float dangleJump    = 0.5f;   // metres the seat moved in a frame: a jump (a teleport), no swing
 struct Dangle
 {
-    int hand{-1};          // the chainsaw's hand its handle dangles on this frame (-1 none)
-    glm::vec3 off{0.f};    // the handle's offset from its seat by the swing (world units, across the saw's up)
-    glm::vec3 rate{0.f};   // ... its rate (units/s)
+    int       hand{-1};  // the chainsaw's hand its handle dangles on this frame (-1 none)
+    glm::vec3 off{0.f};  // the handle's offset from its seat by the swing (world units, across the saw's up)
+    glm::vec3 rate{0.f}; // ... its rate (units/s)
     glm::vec3 lastSeat{0.f}, lastSeatVel{0.f};
-    double time{-1.0};     // vr_gametime of the last step (-1: start afresh)
-    float now{0.f};        // cm off its seat this frame (the swing and the sway)
-    float peak{0.f};       // cm, the most since vr_chainsaw_cord_info
+    double    time{-1.0}; // vr_gametime of the last step (-1: start afresh)
+    float     now{0.f};   // cm off its seat this frame (the swing and the sway)
+    float     peak{0.f};  // cm, the most since vr_chainsaw_cord_info
 };
 Dangle dangle;
 bool pulledHere = false; // a cord pulled in this session: the memory when the game is not this program's (a remote server)
@@ -168,8 +167,8 @@ coil::Cord cord;
 struct CordDraw
 {
     gfx::TubeBatch cord, handle;
-    int sides{0};
-    int builtFrame{-1};
+    int            sides{0};
+    int            builtFrame{-1};
 };
 CordDraw cordDraw;
 
@@ -177,7 +176,10 @@ struct Scratch
 {
     za::Vector<gfx::TubeRing> rings;
     za::Vector<gfx::TubeRing> handleRings;
-    auto members() { return qvr::mem::list(rings, handleRings); }
+    auto                      members()
+    {
+        return qvr::mem::list(rings, handleRings);
+    }
 };
 mem::Scratch<Scratch> scratch{"chainsaw"};
 
@@ -192,51 +194,60 @@ const Handle& handleOf(const qmodel_t* model)
     const auto* hdr = model && model->type == mod_alias
                           ? static_cast<const aliashdr_t*>(Mod_Extradata(const_cast<qmodel_t*>(model)))
                           : nullptr;
-    if(handle.model == model && handle.data == hdr)
+    if (handle.model == model && handle.data == hdr)
     {
         return handle;
     }
-    handle = Handle{};
+    handle       = Handle{};
     handle.model = model;
-    handle.data = hdr;
-    if(!hdr || hdr->poseverttype != aliashdr_t::PV_QUAKE1 || hdr->numframes <= pulledFrame)
+    handle.data  = hdr;
+    if (!hdr || hdr->poseverttype != aliashdr_t::PV_QUAKE1 || hdr->numframes <= pulledFrame)
     {
         Con_DPrintf("chainsaw: %s has no pulled frame: no cord\n", model ? model->name : "(none)");
         return handle;
     }
-    const auto* base = reinterpret_cast<const trivertx_t*>(reinterpret_cast<const byte*>(hdr) + hdr->vertexes);
+    const auto*       base   = reinterpret_cast<const trivertx_t*>(reinterpret_cast<const byte*>(hdr) + hdr->vertexes);
     const trivertx_t* seated = base + static_cast<za::SizeT>(hdr->frames[0].firstpose) * hdr->numverts;
     const trivertx_t* pulled = base + static_cast<za::SizeT>(hdr->frames[pulledFrame].firstpose) * hdr->numverts;
-    const auto at = [&](const trivertx_t& t) {
-        return glm::vec3{t.v[0] * hdr->scale[0] + hdr->scale_origin[0], t.v[1] * hdr->scale[1] + hdr->scale_origin[1],
-            t.v[2] * hdr->scale[2] + hdr->scale_origin[2]};
+    const auto        at     = [&](const trivertx_t& t)
+    {
+        return glm::vec3{t.v[0] * hdr->scale[0] + hdr->scale_origin[0],
+                         t.v[1] * hdr->scale[1] + hdr->scale_origin[1],
+                         t.v[2] * hdr->scale[2] + hdr->scale_origin[2]};
     };
     glm::vec3 seat{0.f}, hole{0.f};
-    int n = 0;
-    float lo = 1e9f, hi = -1e9f;
-    for(int v = 0; v < hdr->numverts; v++)
+    int       n  = 0;
+    float     lo = 1e9f, hi = -1e9f;
+    for (int v = 0; v < hdr->numverts; v++)
     {
         const glm::vec3 a = at(seated[v]);
-        lo = za::min(lo, a.x);
-        hi = za::max(hi, a.x);
-        if(ZA_MEMCMP(seated[v].v, pulled[v].v, 3) != 0)
+        lo                = za::min(lo, a.x);
+        hi                = za::max(hi, a.x);
+        if (ZA_MEMCMP(seated[v].v, pulled[v].v, 3) != 0)
         {
             seat += a;
             hole += at(pulled[v]);
             n++;
         }
     }
-    if(n == 0)
+    if (n == 0)
     {
         return handle;
     }
-    handle.valid = true;
-    handle.solo = hdr->numframes > soloFrame;
-    handle.seat = seat / static_cast<float>(n);
-    handle.hole = hole / static_cast<float>(n);
+    handle.valid    = true;
+    handle.solo     = hdr->numframes > soloFrame;
+    handle.seat     = seat / static_cast<float>(n);
+    handle.hole     = hole / static_cast<float>(n);
     handle.barStart = lo + (hi - lo) * 0.58f; // (make_chainsaw.py: the bar out of the engine block)
-    Con_DPrintf("chainsaw: %s: the cord's handle (%d vertices) at %.2f %.2f %.2f, its hole at %.2f %.2f %.2f\n", model->name, n,
-        handle.seat.x, handle.seat.y, handle.seat.z, handle.hole.x, handle.hole.y, handle.hole.z);
+    Con_DPrintf("chainsaw: %s: the cord's handle (%d vertices) at %.2f %.2f %.2f, its hole at %.2f %.2f %.2f\n",
+                model->name,
+                n,
+                handle.seat.x,
+                handle.seat.y,
+                handle.seat.z,
+                handle.hole.x,
+                handle.hole.y,
+                handle.hole.z);
     return handle;
 }
 
@@ -263,10 +274,10 @@ const Handle& handleOf(const qmodel_t* model)
 // The exhaust of the chainsaw drawn as `ve` (world) and the way its smoke leaves it (a unit vector).
 void exhaustOf(const view::ViewEntity& ve, glm::vec3& at, glm::vec3& dir)
 {
-    at = view::modelPoint(ve, exhaustPoint);
+    at                  = view::modelPoint(ve, exhaustPoint);
     const glm::vec3 out = view::modelPoint(ve, exhaustPoint + exhaustOut) - at;
-    const float len = glm::length(out);
-    dir = len > 1e-4f ? out / len : glm::vec3{0.f, 0.f, 1.f};
+    const float     len = glm::length(out);
+    dir                 = len > 1e-4f ? out / len : glm::vec3{0.f, 0.f, 1.f};
 }
 
 // An engine's buzz on one axis (-1..1): three fast sines, out of step on each axis and hand (a running engine's
@@ -275,11 +286,12 @@ void exhaustOf(const view::ViewEntity& ve, glm::vec3& at, glm::vec3& dir)
 {
     constexpr float freq[3]{19.f, 29.f, 43.f};
     constexpr float share[3]{0.5f, 0.3f, 0.2f};
-    float n = 0.f;
-    for(int k = 0; k < 3; k++)
+    float           n = 0.f;
+    for (int k = 0; k < 3; k++)
     {
-        const float f = freq[k] * (1.f + 0.047f * static_cast<float>(axis) + 0.089f * static_cast<float>(hand));
-        const float phase = 1.7f * static_cast<float>(hand) + 2.3f * static_cast<float>(axis) + 0.9f * static_cast<float>(k);
+        const float f     = freq[k] * (1.f + 0.047f * static_cast<float>(axis) + 0.089f * static_cast<float>(hand));
+        const float phase = 1.7f * static_cast<float>(hand) + 2.3f * static_cast<float>(axis) +
+                            0.9f * static_cast<float>(k);
         n += share[k] * za::sin(glm::two_pi<float>() * f * t + phase);
     }
     return n;
@@ -290,20 +302,20 @@ void exhaustOf(const view::ViewEntity& ve, glm::vec3& at, glm::vec3& dir)
 void smokeFrame()
 {
     const double now = cl.time;
-    const float dt = st.smokeTime < 0.0 ? 0.f : static_cast<float>(za::clamp(now - st.smokeTime, 0.0, 0.1));
-    st.smokeTime = now;
+    const float  dt  = st.smokeTime < 0.0 ? 0.f : static_cast<float>(za::clamp(now - st.smokeTime, 0.0, 0.1));
+    st.smokeTime     = now;
     const float rate = za::max(0.f, vr_chainsaw_smoke.value);
-    for(int h = 0; h < 2; h++)
+    for (int h = 0; h < 2; h++)
     {
         const view::ViewEntity* ve = st.sawDrawn[h] && (flagsOf(h) & wpnFlagSawRunning) ? sawIn(h) : nullptr;
-        if(!ve || rate <= 0.f)
+        if (!ve || rate <= 0.f)
         {
             st.smokeDue[h] = 0.f;
             continue;
         }
         st.smokeDue[h] += rate * dt;
         const int n = static_cast<int>(st.smokeDue[h]);
-        if(n <= 0)
+        if (n <= 0)
         {
             continue;
         }
@@ -311,10 +323,14 @@ void smokeFrame()
         glm::vec3 at, dir;
         exhaustOf(*ve, at, dir);
         particles::chainsawSmoke(at, dir, n);
-        if(vr_debug_chainsaw.value)
+        if (vr_debug_chainsaw.value)
         {
-            Con_Printf("chainsaw: %s hand's exhaust: %d puff(s) at %.1f %.1f %.1f\n", h == HAND_MAIN ? "main" : "off", n,
-                at.x, at.y, at.z);
+            Con_Printf("chainsaw: %s hand's exhaust: %d puff(s) at %.1f %.1f %.1f\n",
+                       h == HAND_MAIN ? "main" : "off",
+                       n,
+                       at.x,
+                       at.y,
+                       at.z);
         }
     }
 }
@@ -325,41 +341,48 @@ void smokeFrame()
 // (vr_chainsaw_pull_sparks, a casing's: particles::shellEject). Running or with an empty tank, nothing (the sound only).
 void pullFeedback(int sawHand, float share)
 {
-    const view::ViewEntity* ve = sawIn(sawHand);
-    const float fuel = fuelOf(sawHand);
-    if(!ve || (flagsOf(sawHand) & wpnFlagSawRunning) || fuel <= 0.f)
+    const view::ViewEntity* ve   = sawIn(sawHand);
+    const float             fuel = fuelOf(sawHand);
+    if (!ve || (flagsOf(sawHand) & wpnFlagSawRunning) || fuel <= 0.f)
     {
-        if(vr_debug_chainsaw.value)
+        if (vr_debug_chainsaw.value)
         {
-            Con_Printf("chainsaw: %s hand's pull: no feedback (%s)\n", sawHand == HAND_MAIN ? "main" : "off",
-                !ve ? "not drawn" : fuel <= 0.f ? "no fuel" : "running");
+            Con_Printf("chainsaw: %s hand's pull: no feedback (%s)\n",
+                       sawHand == HAND_MAIN ? "main" : "off",
+                       !ve           ? "not drawn"
+                       : fuel <= 0.f ? "no fuel"
+                                     : "running");
         }
         return;
     }
     st.pullKickAt[sawHand] = vr_gametime;
-    st.pullKick[sawHand] = share;
+    st.pullKick[sawHand]   = share;
     glm::vec3 at, dir;
     exhaustOf(*ve, at, dir);
-    const int puffs = static_cast<int>(za::ceil(za::max(0.f, vr_chainsaw_pull_smoke.value) * share));
+    const int puffs  = static_cast<int>(za::ceil(za::max(0.f, vr_chainsaw_pull_smoke.value) * share));
     const int sparks = static_cast<int>(za::ceil(za::max(0.f, vr_chainsaw_pull_sparks.value) * share));
     particles::chainsawSmoke(at, dir, puffs);
-    if(sparks > 0)
+    if (sparks > 0)
     {
         particles::shellEject(at, dir, 0.f, sparks); // no smoke of its own: only its sparks
     }
-    if(vr_debug_chainsaw.value)
+    if (vr_debug_chainsaw.value)
     {
         Con_Printf("chainsaw: %s hand's pull feedback: %.2f, fuel %.1f, %d puff(s), %d spark(s)\n",
-            sawHand == HAND_MAIN ? "main" : "off", share, fuel, puffs, sparks);
+                   sawHand == HAND_MAIN ? "main" : "off",
+                   share,
+                   fuel,
+                   puffs,
+                   sparks);
     }
 }
 
 // The shake left of `hand`'s chainsaw's last pull (mm, dying out over vr_chainsaw_pull_shake_time), 0 none.
 [[nodiscard]] float pullShakeMm(int hand)
 {
-    const float time = vr_chainsaw_pull_shake_time.value;
+    const float time  = vr_chainsaw_pull_shake_time.value;
     const float since = static_cast<float>(vr_gametime - st.pullKickAt[hand]);
-    if(st.pullKickAt[hand] < 0.0 || time <= 0.f || since < 0.f || since >= time)
+    if (st.pullKickAt[hand] < 0.0 || time <= 0.f || since < 0.f || since >= time)
     {
         return 0.f;
     }
@@ -370,17 +393,17 @@ void pullFeedback(int sawHand, float share)
 // Where a fist closes (its grip channel's middle, world) and the channel's direction.
 void fistOf(const hands::State& s, int hand, glm::vec3& point, glm::vec3& dir)
 {
-    const grip::HandFrame f = grip::handFrame(hand, hand == HAND_OFF, true);
-    const glm::mat3 axes = held::axesFromAngles(&s.rot[hand][0], true);
-    point = s.pos[hand] + axes * f.channelPoint;
-    dir = glm::normalize(axes * f.channelDir);
+    const grip::HandFrame f    = grip::handFrame(hand, hand == HAND_OFF, true);
+    const glm::mat3       axes = held::axesFromAngles(&s.rot[hand][0], true);
+    point                      = s.pos[hand] + axes * f.channelPoint;
+    dir                        = glm::normalize(axes * f.channelDir);
 }
 
 // A right-handed frame from its x and (roughly) its z.
 [[nodiscard]] glm::mat3 frameOf(const glm::vec3& x, const glm::vec3& zHint)
 {
     glm::vec3 z = zHint - x * glm::dot(zHint, x);
-    if(glm::length(z) < 1e-4f)
+    if (glm::length(z) < 1e-4f)
     {
         z = za::fabs(x.z) < 0.9f ? glm::vec3{0.f, 0.f, 1.f} : glm::vec3{1.f, 0.f, 0.f};
         z = z - x * glm::dot(z, x);
@@ -401,54 +424,58 @@ void fistOf(const hands::State& s, int hand, glm::vec3& point, glm::vec3& dir)
 
 void letGo(int sawHand, const glm::vec3& from)
 {
-    st.retractFrom = vr_gametime;
-    st.retractHand = sawHand;
+    st.retractFrom  = vr_gametime;
+    st.retractHand  = sawHand;
     st.retractStart = from;
-    st.holder = -1;
-    st.armed = true;
-    st.peakSpeed = 0.f;
+    st.holder       = -1;
+    st.armed        = true;
+    st.peakSpeed    = 0.f;
 }
 
 void debugLog(const char* what, int hand, float ext, float speed)
 {
-    if(vr_debug_chainsaw.value)
+    if (vr_debug_chainsaw.value)
     {
-        Con_Printf("chainsaw cord (%s hand): %s, out %.1f cm, %.2f m/s along it\n", hand == HAND_MAIN ? "main" : "off", what,
-            ext / units::metresToUnits() * 100.f, speed);
+        Con_Printf("chainsaw cord (%s hand): %s, out %.1f cm, %.2f m/s along it\n",
+                   hand == HAND_MAIN ? "main" : "off",
+                   what,
+                   ext / units::metresToUnits() * 100.f,
+                   speed);
     }
 }
 
 // The game's player's QC .vr_saw_cord_pulled (this program's own game, single player), nullptr else.
 [[nodiscard]] eval_t* pulledField()
 {
-    return sv.active && svs.maxclients == 1 && qcvm->num_edicts > 1 ? GetEdictFieldValueByName(EDICT_NUM(1), "vr_saw_cord_pulled")
-                                                                    : nullptr;
+    return sv.active && svs.maxclients == 1 && qcvm->num_edicts > 1
+               ? GetEdictFieldValueByName(EDICT_NUM(1), "vr_saw_cord_pulled")
+               : nullptr;
 }
 
 // Whether a chainsaw's cord has been pulled yet (the cord's hint stops): the game's player's memory, else this session's.
 [[nodiscard]] bool pulledOnce()
 {
-    if(!sv.active || svs.maxclients != 1)
+    if (!sv.active || svs.maxclients != 1)
     {
         return pulledHere;
     }
     qcvm_t* previous;
     PR_PushQCVM(&sv.qcvm, &previous);
-    const eval_t* field = pulledField();
-    const bool pulled = field ? field->_float != 0.f : pulledHere;
+    const eval_t* field  = pulledField();
+    const bool    pulled = field ? field->_float != 0.f : pulledHere;
     PR_PopQCVM(previous);
     return pulled;
 }
 
-// A cord pulled (a good pull or a weak one), or vr_chainsaw_cord_pulled: remembered (saved with the game, carried to the
-// next level by parm50: QC client.qc).
+// A cord pulled (a good pull or a weak one), or vr_chainsaw_cord_pulled: remembered (saved with the game, carried to
+// the next level by parm50: QC client.qc).
 void setPulled(bool pulled)
 {
     pulledHere = pulled;
-    if(sv.active && svs.maxclients == 1)
+    if (sv.active && svs.maxclients == 1)
     {
         progs::ServerVm vm;
-        if(eval_t* field = pulledField())
+        if (eval_t* field = pulledField())
         {
             field->_float = pulled ? 1.f : 0.f;
         }
@@ -460,70 +487,73 @@ void setPulled(bool pulled)
 int dangleStep()
 {
     const float mode = vr_chainsaw_cord_hint.value;
-    int hand = -1;
-    if(mode >= 1.f && vr_chainsaw_model_handle.value && handle.solo)
+    int         hand = -1;
+    if (mode >= 1.f && vr_chainsaw_model_handle.value && handle.solo)
     {
         hand = st.sawDrawn[HAND_MAIN] ? HAND_MAIN : st.sawDrawn[HAND_OFF] ? HAND_OFF : -1;
     }
     const view::ViewEntity* ve = hand >= 0 ? sawIn(hand) : nullptr;
-    if(!ve || (mode < 2.f && pulledOnce()))
+    if (!ve || (mode < 2.f && pulledOnce()))
     {
         dangle.hand = -1;
         dangle.time = -1.0;
-        dangle.now = 0.f;
+        dangle.now  = 0.f;
         return -1;
     }
     const glm::vec3 seat = st.seatWorld[hand];
-    const glm::vec3 xs = glm::normalize(view::modelPoint(*ve, handle.seat + glm::vec3{1.f, 0.f, 0.f}) - seat);
-    const glm::vec3 up = glm::normalize(view::modelPoint(*ve, handle.seat + glm::vec3{0.f, 0.f, 1.f}) - seat);
-    const double now = vr_gametime;
-    const float most = metres(dangleMost);
-    const auto flat = [&up](const glm::vec3& v) { return v - up * glm::dot(v, up); };
-    if(dangle.time < 0.0 || hand != dangle.hand || now < dangle.time || glm::distance(seat, dangle.lastSeat) > metres(dangleJump))
+    const glm::vec3 xs   = glm::normalize(view::modelPoint(*ve, handle.seat + glm::vec3{1.f, 0.f, 0.f}) - seat);
+    const glm::vec3 up   = glm::normalize(view::modelPoint(*ve, handle.seat + glm::vec3{0.f, 0.f, 1.f}) - seat);
+    const double    now  = vr_gametime;
+    const float     most = metres(dangleMost);
+    const auto      flat = [&up](const glm::vec3& v) { return v - up * glm::dot(v, up); };
+    if (dangle.time < 0.0 || hand != dangle.hand || now < dangle.time ||
+        glm::distance(seat, dangle.lastSeat) > metres(dangleJump))
     {
         dangle.off = dangle.rate = dangle.lastSeatVel = glm::vec3{0.f};
-        dangle.lastSeat = seat;
+        dangle.lastSeat                               = seat;
     }
-    else if(const float dt = static_cast<float>(za::min(now - dangle.time, 0.05)); dt > 0.f)
+    else if (const float dt = static_cast<float>(za::min(now - dangle.time, 0.05)); dt > 0.f)
     {
         const glm::vec3 seatVel = (seat - dangle.lastSeat) / dt;
         dangle.rate -= flat(seatVel - dangle.lastSeatVel) * dangleCarry; // (the handle lags behind)
-        const int n = za::clamp(static_cast<int>(za::ceil(dt * 240.f)), 1, 12);
+        const int   n = za::clamp(static_cast<int>(za::ceil(dt * 240.f)), 1, 12);
         const float h = dt / static_cast<float>(n);
-        for(int i = 0; i < n; i++)
+        for (int i = 0; i < n; i++)
         {
-            const glm::vec3 acc = -(dangleOmega * dangleOmega) * dangle.off - (2.f * dangleDamping * dangleOmega) * dangle.rate;
+            const glm::vec3 acc = -(dangleOmega * dangleOmega) * dangle.off -
+                                  (2.f * dangleDamping * dangleOmega) * dangle.rate;
             dangle.rate += acc * h;
             dangle.off += dangle.rate * h;
         }
-        dangle.off = flat(dangle.off);
+        dangle.off  = flat(dangle.off);
         dangle.rate = flat(dangle.rate);
-        if(const float l = glm::length(dangle.off); l > most)
+        if (const float l = glm::length(dangle.off); l > most)
         {
             const glm::vec3 out = dangle.off / l;
-            dangle.off = out * most;
+            dangle.off          = out * most;
             dangle.rate -= out * za::max(0.f, glm::dot(dangle.rate, out));
         }
-        dangle.lastSeat = seat;
+        dangle.lastSeat    = seat;
         dangle.lastSeatVel = seatVel;
     }
     dangle.time = now;
     dangle.hand = hand;
 
     // At rest, a slow sway (two out-of-step sines across the saw's up).
-    const float t = static_cast<float>(za::fmod(now, 1000.0));
+    const float     t      = static_cast<float>(za::fmod(now, 1000.0));
     const glm::vec3 across = glm::normalize(glm::cross(up, xs));
-    glm::vec3 total = dangle.off + metres(dangleIdle) * (xs * za::sin(glm::two_pi<float>() * 0.9f * t) +
-                                                            across * (0.6f * za::sin(glm::two_pi<float>() * 0.63f * t + 1.1f)));
-    if(const float l = glm::length(total); l > most)
+    glm::vec3       total  = dangle.off +
+                             metres(dangleIdle) * (xs * za::sin(glm::two_pi<float>() * 0.9f * t) +
+                                                   across * (0.6f * za::sin(glm::two_pi<float>() * 0.63f * t + 1.1f)));
+    if (const float l = glm::length(total); l > most)
     {
         total *= most / l;
     }
-    const float l = glm::length(total);
-    dangle.now = l / units::metresToUnits() * 100.f;
-    dangle.peak = za::max(dangle.peak, dangle.now);
-    st.handlePos = seat + total;
-    st.handleAxis = xs;
+    const float l        = glm::length(total);
+    dangle.now           = l / units::metresToUnits() * 100.f;
+    dangle.peak          = za::max(dangle.peak, dangle.now);
+    st.handlePos         = seat + total;
+    st.handleAxis        = xs;
     const glm::vec3 axis = glm::cross(up, total);
     st.handleTurn = glm::length(axis) > 1e-6f
                         ? glm::mat3_cast(glm::angleAxis(glm::radians(dangleTilt * l / most), glm::normalize(axis)))
@@ -535,18 +565,26 @@ int dangleStep()
 // vr_chainsaw_cord_info: the cord's hint's state.
 void cordInfo_f()
 {
-    Con_Printf("chainsaw cord hint: %s; a cord %s pulled yet (%s); dangling on %s, %.2f cm off its seat now, the most %.2f cm "
-               "since the last\n",
-        vr_chainsaw_cord_hint.value >= 2.f ? "always" : vr_chainsaw_cord_hint.value >= 1.f ? "until the first pull" : "off",
-        pulledOnce() ? "was" : "was not", sv.active && svs.maxclients == 1 ? "the game's" : "this session's",
-        dangle.hand < 0 ? "no hand" : dangle.hand == HAND_MAIN ? "the main hand" : "the off hand", dangle.now, dangle.peak);
+    Con_Printf(
+        "chainsaw cord hint: %s; a cord %s pulled yet (%s); dangling on %s, %.2f cm off its seat now, the most %.2f cm "
+        "since the last\n",
+        vr_chainsaw_cord_hint.value >= 2.f   ? "always"
+        : vr_chainsaw_cord_hint.value >= 1.f ? "until the first pull"
+                                             : "off",
+        pulledOnce() ? "was" : "was not",
+        sv.active && svs.maxclients == 1 ? "the game's" : "this session's",
+        dangle.hand < 0            ? "no hand"
+        : dangle.hand == HAND_MAIN ? "the main hand"
+                                   : "the off hand",
+        dangle.now,
+        dangle.peak);
     dangle.peak = 0.f;
 }
 
 // vr_chainsaw_cord_pulled 0|1: as if a cord had been pulled (1) or never (0).
 void cordPulled_f()
 {
-    if(Cmd_Argc() < 2)
+    if (Cmd_Argc() < 2)
     {
         Con_Printf("vr_chainsaw_cord_pulled 0|1: %d\n", pulledOnce() ? 1 : 0);
         return;
@@ -559,8 +597,8 @@ void cordPulled_f()
 void fit_f()
 {
     const hands::State& s = hands::current();
-    view::WeaponFrame wf;
-    if(!s.valid || !view::weaponFrame(s, HAND_MAIN, wf) || !isChainsaw(wf.model))
+    view::WeaponFrame   wf;
+    if (!s.valid || !view::weaponFrame(s, HAND_MAIN, wf) || !isChainsaw(wf.model))
     {
         Con_Printf("vr_chainsaw_fit: hold the chainsaw in the main hand\n");
         return;
@@ -571,31 +609,49 @@ void fit_f()
     const glm::vec3 pm{inv * glm::vec4{p, 1.f}};
     const glm::vec3 dm = glm::normalize(glm::vec3{inv * glm::vec4{d, 0.f}});
     const glm::vec3 fm{inv * glm::vec4{wf.fist, 1.f}};
-    glm::vec3 fwd, right, up;
+    glm::vec3       fwd, right, up;
     hands::angleVectors(s.rot[HAND_MAIN], fwd, right, up);
     const glm::vec3 am = glm::normalize(glm::vec3{inv * glm::vec4{fwd, 0.f}});
-    Con_Printf("vr_chainsaw_fit: fist channel at %.2f %.2f %.2f along %.3f %.3f %.3f (model); drawn fist %.2f %.2f %.2f; aim "
-               "%.3f %.3f %.3f\n",
-        pm.x, pm.y, pm.z, dm.x, dm.y, dm.z, fm.x, fm.y, fm.z, am.x, am.y, am.z);
+    Con_Printf(
+        "vr_chainsaw_fit: fist channel at %.2f %.2f %.2f along %.3f %.3f %.3f (model); drawn fist %.2f %.2f %.2f; aim "
+        "%.3f %.3f %.3f\n",
+        pm.x,
+        pm.y,
+        pm.z,
+        dm.x,
+        dm.y,
+        dm.z,
+        fm.x,
+        fm.y,
+        fm.z,
+        am.x,
+        am.y,
+        am.z);
     // Where the off hand's fist must go to take the cord (the mock's vr_mock_hand: metres right, up, back of the view's yaw).
-    if(st.sawDrawn[HAND_MAIN])
+    if (st.sawDrawn[HAND_MAIN])
     {
         glm::vec3 op, od;
         fistOf(s, HAND_OFF, op, od);
         hands::angleVectors(glm::vec3{0.f, cl.viewangles[YAW], 0.f}, fwd, right, up);
         const glm::vec3 d = (st.seatWorld[HAND_MAIN] - op) / units::metresToUnits();
         Con_Printf("vr_chainsaw_fit: the cord's handle from the off hand's fist: right %.3f up %.3f back %.3f m\n",
-            glm::dot(d, right), glm::dot(d, up), -glm::dot(d, fwd));
+                   glm::dot(d, right),
+                   glm::dot(d, up),
+                   -glm::dot(d, fwd));
         // Its hotspots (two, on the front handle's loop).
         int count = 0;
-        for(int i = 0; i < weapons::maxHotspots; i++)
+        for (int i = 0; i < weapons::maxHotspots; i++)
         {
-            if(const view::WeaponHotspot h = view::weaponHotspot(HAND_MAIN, i); h.type)
+            if (const view::WeaponHotspot h = view::weaponHotspot(HAND_MAIN, i); h.type)
             {
                 count++;
                 const glm::vec3 e = (h.pos - op) / units::metresToUnits();
                 Con_Printf("vr_chainsaw_fit: hotspot %d (type %d) from the off hand's fist: right %.3f up %.3f back %.3f m\n",
-                    i + 1, h.type, glm::dot(e, right), glm::dot(e, up), -glm::dot(e, fwd));
+                           i + 1,
+                           h.type,
+                           glm::dot(e, right),
+                           glm::dot(e, up),
+                           -glm::dot(e, fwd));
             }
         }
         Con_Printf("vr_chainsaw_fit: %d hotspots\n", count);
@@ -613,7 +669,7 @@ void init()
 
 void reset()
 {
-    st = State{};
+    st     = State{};
     dangle = Dangle{};
     handle = Handle{}; // (keyed by a model: a new map may load it elsewhere)
     cord.hide();
@@ -633,17 +689,17 @@ bool holds(int hand)
 
 za::U8 moveBits()
 {
-    za::U8 bits = 0;
+    za::U8    bits   = 0;
     const int holder = st.holder >= 0 ? st.holder : st.retractFrom >= 0.0 ? 1 - st.retractHand : -1;
-    if(holder == HAND_OFF)
+    if (holder == HAND_OFF)
     {
         bits |= bitOffHolds;
     }
-    else if(holder == HAND_MAIN)
+    else if (holder == HAND_MAIN)
     {
         bits |= bitMainHolds;
     }
-    if(vr_gametime < st.pulledUntil)
+    if (vr_gametime < st.pulledUntil)
     {
         bits |= st.pulledBy == HAND_OFF ? bitOffPulled : bitMainPulled;
     }
@@ -652,7 +708,7 @@ za::U8 moveBits()
 
 float sinkDepth(int hand, const qmodel_t* model)
 {
-    if(!isChainsaw(model) || hand < 0 || hand > 1)
+    if (!isChainsaw(model) || hand < 0 || hand > 1)
     {
         return 0.f;
     }
@@ -667,15 +723,15 @@ float barStart(const qmodel_t* model)
 
 bool grip(int hand, bool pressed)
 {
-    if(hand < 0 || hand > 1)
+    if (hand < 0 || hand > 1)
     {
         return false;
     }
-    if(!pressed)
+    if (!pressed)
     {
-        const bool taken = st.gripTaken[hand];
+        const bool taken   = st.gripTaken[hand];
         st.gripTaken[hand] = false;
-        if(st.holder == hand)
+        if (st.holder == hand)
         {
             letGo(1 - hand, st.handlePos);
             debugLog("let go", hand, 0.f, 0.f);
@@ -683,9 +739,9 @@ bool grip(int hand, bool pressed)
         return taken;
     }
     // An empty hand at the handle of the chainsaw in the other.
-    const int sawHand = 1 - hand;
-    const hands::State& s = hands::current();
-    if(!s.valid || st.holder >= 0 || !st.sawDrawn[sawHand] || !held::handEmpty(hand) || flashlight::holds(hand) ||
+    const int           sawHand = 1 - hand;
+    const hands::State& s       = hands::current();
+    if (!s.valid || st.holder >= 0 || !st.sawDrawn[sawHand] || !held::handEmpty(hand) || flashlight::holds(hand) ||
         held::heldEntity(hand) != 0 || cl.stats[STAT_HEALTH] <= 0)
     {
         return false;
@@ -693,21 +749,23 @@ bool grip(int hand, bool pressed)
     glm::vec3 p, d;
     fistOf(s, hand, p, d);
     const float dist = glm::distance(p, st.seatWorld[sawHand]);
-    if(vr_debug_chainsaw.value)
+    if (vr_debug_chainsaw.value)
     {
-        Con_Printf("chainsaw cord (%s hand): grip %.1f cm from the handle (reach %.0f)\n", hand == HAND_MAIN ? "main" : "off",
-            dist / units::metresToUnits() * 100.f, reach * 100.f);
+        Con_Printf("chainsaw cord (%s hand): grip %.1f cm from the handle (reach %.0f)\n",
+                   hand == HAND_MAIN ? "main" : "off",
+                   dist / units::metresToUnits() * 100.f,
+                   reach * 100.f);
     }
-    if(dist > metres(reach))
+    if (dist > metres(reach))
     {
         return false;
     }
-    st.holder = hand;
-    st.armed = true;
-    st.peakSpeed = 0.f;
-    st.retractFrom = -1.0;
-    st.heldFrom = vr_gametime;
-    st.handleSign = 0.f;
+    st.holder          = hand;
+    st.armed           = true;
+    st.peakSpeed       = 0.f;
+    st.retractFrom     = -1.0;
+    st.heldFrom        = vr_gametime;
+    st.handleSign      = 0.f;
     st.gripTaken[hand] = true;
     debugLog("taken", hand, 0.f, 0.f);
     return true;
@@ -715,56 +773,59 @@ bool grip(int hand, bool pressed)
 
 void shake(int hand, glm::vec3& pos, glm::vec3& angles)
 {
-    pos = glm::vec3{0.f};
+    pos    = glm::vec3{0.f};
     angles = glm::vec3{0.f};
-    if(hand < 0 || hand > 1 || !sawIn(hand) || cl.stats[STAT_HEALTH] <= 0)
+    if (hand < 0 || hand > 1 || !sawIn(hand) || cl.stats[STAT_HEALTH] <= 0)
     {
         return;
     }
     // Steadied by the other hand, less (not still).
     const float two = za::clamp(twohand::transition(hand), 0.f, 1.f);
-    float mm = 0.f;
-    if(flagsOf(hand) & wpnFlagSawRunning)
+    float       mm  = 0.f;
+    if (flagsOf(hand) & wpnFlagSawRunning)
     {
         mm = za::max(0.f, vr_chainsaw_shake.value) * (1.f - two) + za::max(0.f, vr_chainsaw_shake_2h.value) * two;
-        if(flagsOf(hand) & wpnFlagSawChain)
+        if (flagsOf(hand) & wpnFlagSawChain)
         {
             mm *= shakeChain;
         }
     }
     // A pull's kick (it may just have caught: the stronger).
     mm = za::max(mm, pullShakeMm(hand));
-    if(mm <= 0.f)
+    if (mm <= 0.f)
     {
         return;
     }
-    const float t = static_cast<float>(za::fmod(vr_gametime, 1000.0));
+    const float t      = static_cast<float>(za::fmod(vr_gametime, 1000.0));
     const float amount = mm * 0.001f * units::metresToUnits();
-    pos = glm::vec3{buzz(t, hand, 0), buzz(t, hand, 1), buzz(t, hand, 2)} * amount;
-    angles = glm::vec3{buzz(t, hand, 3), buzz(t, hand, 4), buzz(t, hand, 5)} * (mm * shakeDegPerMm);
-    if(vr_debug_chainsaw.value && vr_gametime - st.shakePrinted >= 0.5)
+    pos                = glm::vec3{buzz(t, hand, 0), buzz(t, hand, 1), buzz(t, hand, 2)} * amount;
+    angles             = glm::vec3{buzz(t, hand, 3), buzz(t, hand, 4), buzz(t, hand, 5)} * (mm * shakeDegPerMm);
+    if (vr_debug_chainsaw.value && vr_gametime - st.shakePrinted >= 0.5)
     {
         st.shakePrinted = vr_gametime;
         Con_Printf("chainsaw: %s hand shakes %.2f mm (two-handed %.2f), now %.3f mm %.3f deg\n",
-            hand == HAND_MAIN ? "main" : "off", mm, two, glm::length(pos) / units::metresToUnits() * 1000.f,
-            glm::length(angles));
+                   hand == HAND_MAIN ? "main" : "off",
+                   mm,
+                   two,
+                   glm::length(pos) / units::metresToUnits() * 1000.f,
+                   glm::length(angles));
     }
 }
 
 void setupView(const hands::State& s)
 {
-    if(st.lastFrame == host_framecount)
+    if (st.lastFrame == host_framecount)
     {
         return;
     }
     st.lastFrame = host_framecount;
 
     const bool alive = cl.stats[STAT_HEALTH] > 0 && !cl.intermission;
-    for(int h = 0; h < 2; h++)
+    for (int h = 0; h < 2; h++)
     {
         const view::ViewEntity* ve = alive && s.valid ? sawIn(h) : nullptr;
-        st.sawDrawn[h] = ve && handleOf(ve->ent.model).valid;
-        if(st.sawDrawn[h])
+        st.sawDrawn[h]             = ve && handleOf(ve->ent.model).valid;
+        if (st.sawDrawn[h])
         {
             st.seatWorld[h] = view::modelPoint(*ve, handle.seat);
         }
@@ -773,51 +834,52 @@ void setupView(const hands::State& s)
     st.drawHandle = false;
 
     // The chainsaw left the other hand, or the holder took something: the handle goes (nothing to fly back to).
-    if(st.holder >= 0 && (!st.sawDrawn[1 - st.holder] || !held::handEmpty(st.holder)))
+    if (st.holder >= 0 && (!st.sawDrawn[1 - st.holder] || !held::handEmpty(st.holder)))
     {
         st.holder = -1;
-        st.armed = true;
+        st.armed  = true;
         cord.hide();
     }
-    if(st.retractFrom >= 0.0 && (!st.sawDrawn[st.retractHand] || vr_gametime - st.retractFrom > retractTime))
+    if (st.retractFrom >= 0.0 && (!st.sawDrawn[st.retractHand] || vr_gametime - st.retractFrom > retractTime))
     {
         st.retractFrom = -1.0;
         st.retractHand = -1;
     }
 
     const int sawHand = st.holder >= 0 ? 1 - st.holder : st.retractHand >= 0 ? st.retractHand : dangleStep();
-    if(st.holder >= 0 || st.retractHand >= 0)
+    if (st.holder >= 0 || st.retractHand >= 0)
     {
         dangle.hand = -1;
         dangle.time = -1.0;
     }
-    if(sawHand < 0)
+    if (sawHand < 0)
     {
         cord.hide();
         return;
     }
-    const view::ViewEntity* ve = sawIn(sawHand);
-    const glm::vec3 hole = view::modelPoint(*ve, handle.hole);
-    const glm::vec3 sawUp = glm::normalize(view::modelPoint(*ve, handle.hole + glm::vec3{0.f, 0.f, 1.f}) - hole);
+    const view::ViewEntity* ve   = sawIn(sawHand);
+    const glm::vec3         hole = view::modelPoint(*ve, handle.hole);
+    const glm::vec3 sawUp        = glm::normalize(view::modelPoint(*ve, handle.hole + glm::vec3{0.f, 0.f, 1.f}) - hole);
 
-    if(st.holder >= 0)
+    if (st.holder >= 0)
     {
         const int h = st.holder;
         glm::vec3 p, axis;
         fistOf(s, h, p, axis);
-        const glm::vec3 out = p - hole;
-        const float ext = glm::length(out) - glm::distance(st.seatWorld[sawHand], hole);
-        const glm::vec3 dir = glm::length(out) > 1e-3f ? out / glm::length(out) : sawUp;
-        const float speed = handsource::gestures(h) ? glm::dot(s.vel[h], dir) : 0.f; // m/s away from the hole (vr_handsource.hpp)
-        st.peakSpeed = za::max(st.peakSpeed * 0.5f, speed);
-        const float need = metres(za::fmax(1.f, vr_chainsaw_pull_distance.value) * 0.01f);
-        if(st.armed && ext >= need)
+        const glm::vec3 out   = p - hole;
+        const float     ext   = glm::length(out) - glm::distance(st.seatWorld[sawHand], hole);
+        const glm::vec3 dir   = glm::length(out) > 1e-3f ? out / glm::length(out) : sawUp;
+        const float     speed = handsource::gestures(h) ? glm::dot(s.vel[h], dir)
+                                                        : 0.f; // m/s away from the hole (vr_handsource.hpp)
+        st.peakSpeed          = za::max(st.peakSpeed * 0.5f, speed);
+        const float need      = metres(za::fmax(1.f, vr_chainsaw_pull_distance.value) * 0.01f);
+        if (st.armed && ext >= need)
         {
             st.armed = false;
-            if(st.peakSpeed >= vr_chainsaw_pull_speed.value)
+            if (st.peakSpeed >= vr_chainsaw_pull_speed.value)
             {
                 st.pulledUntil = vr_gametime + pullLatch;
-                st.pulledBy = h;
+                st.pulledBy    = h;
                 debugLog("pulled", h, ext, st.peakSpeed);
                 pullFeedback(sawHand, 1.f);
                 setPulled(true); // (the cord's hint stops)
@@ -831,12 +893,12 @@ void setupView(const hands::State& s)
                 setPulled(true);
             }
         }
-        else if(!st.armed && ext < need * rearm)
+        else if (!st.armed && ext < need * rearm)
         {
             st.armed = true;
             debugLog("back: ready for the next pull", h, ext, speed);
         }
-        if(ext > need + metres(cordLength))
+        if (ext > need + metres(cordLength))
         {
             debugLog("out past its length: let go", h, ext, speed);
             st.handlePos = p;
@@ -850,41 +912,41 @@ void setupView(const hands::State& s)
             const glm::vec3 seatW = st.seatWorld[sawHand];
             const glm::vec3 xs = glm::normalize(view::modelPoint(*ve, handle.seat + glm::vec3{1.f, 0.f, 0.f}) - seatW);
             const glm::vec3 zs = view::modelPoint(*ve, handle.seat + glm::vec3{0.f, 0.f, 1.f}) - seatW;
-            if(st.handleSign == 0.f)
+            if (st.handleSign == 0.f)
             {
                 st.handleSign = glm::dot(axis, xs) >= 0.f ? 1.f : -1.f;
             }
-            const glm::vec3 up = glm::length(p - hole) > 1e-3f ? glm::normalize(p - hole) : sawUp;
-            const glm::mat3 turn = frameOf(axis * st.handleSign, up) * glm::transpose(frameOf(xs, zs));
-            const float b = static_cast<float>(za::clamp((vr_gametime - st.heldFrom) / grabBlend, 0.0, 1.0));
-            const float eased = b * b * (3.f - 2.f * b);
-            st.handlePos = glm::mix(seatW, p, eased);
-            st.handleAxis = axis;
+            const glm::vec3 up    = glm::length(p - hole) > 1e-3f ? glm::normalize(p - hole) : sawUp;
+            const glm::mat3 turn  = frameOf(axis * st.handleSign, up) * glm::transpose(frameOf(xs, zs));
+            const float     b     = static_cast<float>(za::clamp((vr_gametime - st.heldFrom) / grabBlend, 0.0, 1.0));
+            const float     eased = b * b * (3.f - 2.f * b);
+            st.handlePos          = glm::mix(seatW, p, eased);
+            st.handleAxis         = axis;
             st.handleTurn = st.heldTurn = slerpTurn(glm::mat3{1.f}, turn, eased);
-            st.drawHandle = true;
+            st.drawHandle               = true;
         }
     }
-    if(st.holder < 0 && st.retractFrom >= 0.0)
+    if (st.holder < 0 && st.retractFrom >= 0.0)
     {
         // Flying back: along the cord into its seat, turning back to its seated turn.
         const float t = static_cast<float>(za::clamp((vr_gametime - st.retractFrom) / retractTime, 0.0, 1.0));
-        st.handlePos = glm::mix(st.retractStart, st.seatWorld[sawHand], t * t);
+        st.handlePos  = glm::mix(st.retractStart, st.seatWorld[sawHand], t * t);
         st.handleTurn = slerpTurn(st.heldTurn, glm::mat3{1.f}, t * t);
         st.drawHandle = t < 1.f;
     }
-    if(!st.drawHandle)
+    if (!st.drawHandle)
     {
         cord.hide();
         return;
     }
     coil::Style style; // a plain cable
-    style.wireRadius = 0.0022f;
-    style.albedo = glm::vec3{0.2f, 0.18f, 0.14f};
+    style.wireRadius         = 0.0022f;
+    style.albedo             = glm::vec3{0.2f, 0.18f, 0.14f};
     const glm::vec3 toHandle = st.handlePos - hole;
-    const glm::vec3 inDir = glm::length(toHandle) > 1e-3f ? -toHandle / glm::length(toHandle) : -sawUp;
+    const glm::vec3 inDir    = glm::length(toHandle) > 1e-3f ? -toHandle / glm::length(toHandle) : -sawUp;
     cord.update(hole, sawUp, st.handlePos, inDir, style);
 
-    if(vr_debug_chainsaw.value >= 2.f)
+    if (vr_debug_chainsaw.value >= 2.f)
     {
         lines::line(st.seatWorld[sawHand], hole, 0.2f, glm::vec4{1.f, 1.f, 0.f, 1.f}, glm::vec4{1.f, 0.5f, 0.f, 1.f});
     }
@@ -892,7 +954,7 @@ void setupView(const hands::State& s)
 
 bool handleOff(int hand, int& frame)
 {
-    if(dangle.hand != hand || !st.drawHandle || st.holder >= 0 || st.retractHand >= 0)
+    if (dangle.hand != hand || !st.drawHandle || st.holder >= 0 || st.retractHand >= 0)
     {
         return false;
     }
@@ -903,90 +965,93 @@ bool handleOff(int hand, int& frame)
 bool handleEntity(const view::ViewEntity*& saw, glm::vec3& origin, glm::vec3& angles, int& frame)
 {
     const int sawHand = st.holder >= 0 ? 1 - st.holder : st.retractHand >= 0 ? st.retractHand : dangle.hand;
-    if(!st.drawHandle || sawHand < 0 || !st.sawDrawn[sawHand] || !vr_chainsaw_model_handle.value)
+    if (!st.drawHandle || sawHand < 0 || !st.sawDrawn[sawHand] || !vr_chainsaw_model_handle.value)
     {
         return false;
     }
     saw = sawIn(sawHand);
-    if(!saw || !handleOf(saw->ent.model).solo)
+    if (!saw || !handleOf(saw->ent.model).solo)
     {
         return false;
     }
     // The saw's own placing turned about the handle's seat by handleTurn, the seat moved to handlePos.
     const entity_t& e = saw->ent;
-    float m[16];
-    vec3_t zero{0.f, 0.f, 0.f}, a;
+    float           m[16];
+    vec3_t          zero{0.f, 0.f, 0.f}, a;
     VectorCopy(e.angles, a);
     R_EntityMatrix(m, zero, a, ENTSCALE_DEFAULT);
     const glm::mat3 rot{geom::vec(m), glm::vec3{m[4], m[5], m[6]}, glm::vec3{m[8], m[9], m[10]}};
-    const glm::mat3 r = st.handleTurn * rot;
+    const glm::mat3 r  = st.handleTurn * rot;
     const glm::vec3 fa = hands::anglesFromVectors(glm::normalize(r[0]), glm::normalize(r[2]));
-    angles = glm::vec3{-fa.x, fa.y, fa.z}; // (an alias model's pitch: view's aliasAngles)
-    origin = st.handlePos - st.handleTurn * (st.seatWorld[sawHand] - geom::vec(e.origin));
-    frame = soloFrame;
-    if(vr_debug_chainsaw.value >= 2.f)
+    angles             = glm::vec3{-fa.x, fa.y, fa.z}; // (an alias model's pitch: view's aliasAngles)
+    origin             = st.handlePos - st.handleTurn * (st.seatWorld[sawHand] - geom::vec(e.origin));
+    frame              = soloFrame;
+    if (vr_debug_chainsaw.value >= 2.f)
     {
         // The angles back through the renderer's matrix: they must give the turn asked for.
-        float m2[16];
+        float  m2[16];
         vec3_t a2{angles.x, angles.y, angles.z};
         R_EntityMatrix(m2, zero, a2, ENTSCALE_DEFAULT);
         float err = 0.f;
-        for(int c = 0; c < 3; c++)
+        for (int c = 0; c < 3; c++)
         {
             err = za::max(err, glm::length(glm::vec3{m2[c * 4], m2[c * 4 + 1], m2[c * 4 + 2]} - glm::normalize(r[c])));
         }
         const float turned = glm::degrees(glm::angle(glm::quat_cast(st.handleTurn)));
         Con_Printf("chainsaw handle: drawn %.1f cm from its seat, turned %.0f deg, angles error %.4f\n",
-            glm::distance(st.handlePos, st.seatWorld[sawHand]) / units::metresToUnits() * 100.f, turned, err);
+                   glm::distance(st.handlePos, st.seatWorld[sawHand]) / units::metresToUnits() * 100.f,
+                   turned,
+                   err);
     }
     return true;
 }
 
 void drawOpaque()
 {
-    if(!st.drawHandle || !cord.visible())
+    if (!st.drawHandle || !cord.visible())
     {
         return;
     }
     CordDraw& d = cordDraw;
-    if(d.builtFrame != host_framecount)
+    if (d.builtFrame != host_framecount)
     {
         d.builtFrame = host_framecount;
         QVR_PROFILE("chainsaw cord");
         const hands::State& s = hands::current();
-        d.cord = cord.build(0.5f * (s.eyeOrigin[0] + s.eyeOrigin[1]), scratch.rings, d.sides) ? gfx::uploadTube(scratch.rings)
-                                                                                              : gfx::TubeBatch{};
+        d.cord                = cord.build(0.5f * (s.eyeOrigin[0] + s.eyeOrigin[1]), scratch.rings, d.sides)
+                                    ? gfx::uploadTube(scratch.rings)
+                                    : gfx::TubeBatch{};
         // The T-handle across the fist: a short thick tube, closed at its ends.
         za::Vector<gfx::TubeRing>& rings = scratch.handleRings;
         rings.clear();
-        const glm::vec3 axis = glm::normalize(st.handleAxis);
-        const glm::vec3 ref = za::fabs(axis.z) < 0.9f ? glm::vec3{0.f, 0.f, 1.f} : glm::vec3{1.f, 0.f, 0.f};
+        const glm::vec3 axis   = glm::normalize(st.handleAxis);
+        const glm::vec3 ref    = za::fabs(axis.z) < 0.9f ? glm::vec3{0.f, 0.f, 1.f} : glm::vec3{1.f, 0.f, 0.f};
         const glm::vec3 across = glm::normalize(glm::cross(ref, axis));
-        const glm::vec3 light = coil::lightAt(st.handlePos);
-        const float half = metres(handleHalf), r = metres(handleRadius);
-        const float at[4][2] = {{-1.f, 0.05f}, {-0.97f, 1.f}, {0.97f, 1.f}, {1.f, 0.05f}};
-        for(const auto& a : at)
+        const glm::vec3 light  = coil::lightAt(st.handlePos);
+        const float     half = metres(handleHalf), r = metres(handleRadius);
+        const float     at[4][2] = {{-1.f, 0.05f}, {-0.97f, 1.f}, {0.97f, 1.f}, {1.f, 0.05f}};
+        for (const auto& a : at)
         {
             gfx::TubeRing ring{};
-            ring.mid = glm::vec4{st.handlePos + axis * (half * a[0]), r * a[1]};
-            ring.across = glm::vec4{across, 0.f};
-            ring.along = glm::vec4{axis, 0.f};
+            ring.mid     = glm::vec4{st.handlePos + axis * (half * a[0]), r * a[1]};
+            ring.across  = glm::vec4{across, 0.f};
+            ring.along   = glm::vec4{axis, 0.f};
             ring.ambient = glm::vec4{light, 0.f};
-            ring.lamp = glm::vec4{0.f};
+            ring.lamp    = glm::vec4{0.f};
             ring.lampDir = glm::vec4{0.f, 0.f, 1.f, 0.f};
             rings.pushBack(ring);
         }
         d.handle = gfx::uploadTube(rings);
     }
     QVR_GPU_PROFILE("chainsaw cord draw");
-    if(d.cord.count)
+    if (d.cord.count)
     {
         gfx::drawTube(d.cord, d.sides, cord.albedo(), glm::normalize(glm::vec3{0.3f, 0.2f, 1.f}));
     }
     const view::ViewEntity* saw = nullptr;
-    glm::vec3 origin, angles;
-    int frame = 0;
-    if(!handleEntity(saw, origin, angles, frame)) // (else the model's own handle: the view draws it)
+    glm::vec3               origin, angles;
+    int                     frame = 0;
+    if (!handleEntity(saw, origin, angles, frame)) // (else the model's own handle: the view draws it)
     {
         gfx::drawTube(d.handle, 12, glm::vec3{0.55f, 0.36f, 0.08f}, glm::normalize(glm::vec3{0.3f, 0.2f, 1.f}));
     }

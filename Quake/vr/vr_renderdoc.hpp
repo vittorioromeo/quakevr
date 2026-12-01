@@ -18,6 +18,6 @@ bool capture(int frames, float delay);
 bool captureFromCvars();
 // The toolgun's panel is left out of the frames being captured (vr_renderdoc_hide_menu).
 [[nodiscard]] bool hidingPanel();
-void presented(); // the desktop window was presented (GL_EndRendering)
+void               presented(); // the desktop window was presented (GL_EndRendering)
 
 } // namespace qvr::renderdoc

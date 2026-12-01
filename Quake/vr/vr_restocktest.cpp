@@ -24,12 +24,12 @@ constexpr const char* testName = "restock_test";
 
 struct Test
 {
-    bool on{false};
-    double until{0.0};
-    double half{0.0};
-    bool halfDone{false};
+    bool            on{false};
+    double          until{0.0};
+    double          half{0.0};
+    bool            halfDone{false};
     za::Vector<int> halfCounts; // by the restocks' order
-    testkit::Tally tally;
+    testkit::Tally  tally;
 };
 Test test; // seat-shared: the server's map
 
@@ -56,27 +56,27 @@ Test test; // seat-shared: the server's map
 {
     const bool weapon = !q_strncasecmp(contents, "weapon_", 7);
     const bool debris = named(contents, "vr_debris_piece");
-    int n = 0;
-    for(int i = 1; i < qcvm->num_edicts; i++)
+    int        n      = 0;
+    for (int i = 1; i < qcvm->num_edicts; i++)
     {
         edict_t* e = EDICT_NUM(i);
-        if(e->free || e == r || !e->v.modelindex)
+        if (e->free || e == r || !e->v.modelindex)
         {
             continue;
         }
         const char* classname = PR_GetString(e->v.classname);
-        const bool kind = weapon   ? named(classname, "thrown_weapon") || named(classname, contents)
-                          : debris ? named(classname, "vr_rock") || named(classname, "vr_brick")
-                                   : named(classname, contents);
-        if(!kind)
+        const bool  kind      = weapon   ? named(classname, "thrown_weapon") || named(classname, contents)
+                                : debris ? named(classname, "vr_rock") || named(classname, "vr_brick")
+                                         : named(classname, contents);
+        if (!kind)
         {
             continue;
         }
         vec3_t mid, d;
-        for(int k = 0; k < 3; k++)
+        for (int k = 0; k < 3; k++)
         {
             mid[k] = (e->v.absmin[k] + e->v.absmax[k]) * 0.5f;
-            d[k] = mid[k] - r->v.origin[k];
+            d[k]   = mid[k] - r->v.origin[k];
         }
         n += VectorLength(d) <= distance ? 1 : 0;
     }
@@ -92,16 +92,16 @@ void end()
 void test_f()
 {
     test = Test{};
-    if(!sv.active)
+    if (!sv.active)
     {
         test.tally.check(false, testName, "no map running");
         end();
         return;
     }
     const double seconds = Cmd_Argc() > 1 ? q_max(Q_atof(Cmd_Argv(1)), 2.0) : 60.0;
-    test.until = sv.qcvm.time + seconds;
-    test.half = sv.qcvm.time + seconds * 0.5;
-    test.on = true;
+    test.until           = sv.qcvm.time + seconds;
+    test.half            = sv.qcvm.time + seconds * 0.5;
+    test.on              = true;
     Con_Printf("%s: started (%.0f s of game time)\n", testName, seconds);
 }
 
@@ -114,61 +114,71 @@ void init()
 
 void frame()
 {
-    if(!test.on)
+    if (!test.on)
     {
         return;
     }
-    if(!sv.active)
+    if (!sv.active)
     {
         test.tally.check(false, testName, "the map ended before the check");
         end();
         return;
     }
     const bool atHalf = !test.halfDone && sv.qcvm.time >= test.half;
-    if(!atHalf && sv.qcvm.time < test.until)
+    if (!atHalf && sv.qcvm.time < test.until)
     {
         return;
     }
     const progs::ServerVm vm;
-    int restocks = 0;
-    for(int i = 1; i < qcvm->num_edicts; i++)
+    int                   restocks = 0;
+    for (int i = 1; i < qcvm->num_edicts; i++)
     {
         edict_t* r = EDICT_NUM(i);
-        if(r->free || !named(PR_GetString(r->v.classname), "func_vr_restock"))
+        if (r->free || !named(PR_GetString(r->v.classname), "func_vr_restock"))
         {
             continue;
         }
         restocks++;
         const char* contents = stringField(r, "contents");
-        const int count = q_max(static_cast<int>(floatField(r, "count")), 1);
+        const int   count    = q_max(static_cast<int>(floatField(r, "count")), 1);
         const float distance = floatField(r, "distance");
-        const float wait = floatField(r, "wait");
-        const int n = near(r, contents, distance);
-        if(atHalf)
+        const float wait     = floatField(r, "wait");
+        const int   n        = near(r, contents, distance);
+        if (atHalf)
         {
             test.halfCounts.pushBack(n);
             continue;
         }
-        const int half = restocks - 1 < static_cast<int>(test.halfCounts.size()) ? test.halfCounts[restocks - 1] : 0;
-        const float* o = r->v.origin;
-        test.tally.check(n <= q_max(half, count), testName,
-            va("%s at %.0f %.0f %.0f: %d near, %d half way (count %d): still made", contents, o[0], o[1], o[2], n, half, count));
+        const int    half = restocks - 1 < static_cast<int>(test.halfCounts.size()) ? test.halfCounts[restocks - 1] : 0;
+        const float* o    = r->v.origin;
+        test.tally
+            .check(n <= q_max(half, count),
+                   testName,
+                   va("%s at %.0f %.0f %.0f: %d near, %d half way (count %d): still made", contents, o[0], o[1], o[2], n, half, count));
         // (A weapon's own seen and kept to its count: the dagger's flags. One that only makes when used needs none.)
-        if(wait > 0.f && !q_strncasecmp(contents, "weapon_", 7))
+        if (wait > 0.f && !q_strncasecmp(contents, "weapon_", 7))
         {
-            test.tally.check(n >= 1 && n <= count, testName,
-                va("%s at %.0f %.0f %.0f: %d near, of %d", contents, o[0], o[1], o[2], n, count));
+            test.tally.check(n >= 1 && n <= count,
+                             testName,
+                             va("%s at %.0f %.0f %.0f: %d near, of %d", contents, o[0], o[1], o[2], n, count));
         }
-        Con_DPrintf("%s: %s at %.0f %.0f %.0f: %d near (of %d)\n", testName, contents, r->v.origin[0], r->v.origin[1],
-            r->v.origin[2], n, count);
+        Con_DPrintf("%s: %s at %.0f %.0f %.0f: %d near (of %d)\n",
+                    testName,
+                    contents,
+                    r->v.origin[0],
+                    r->v.origin[1],
+                    r->v.origin[2],
+                    n,
+                    count);
     }
-    if(atHalf)
+    if (atHalf)
     {
         test.halfDone = true;
         return;
     }
-    test.tally.check(restocks > 0 && restocks == static_cast<int>(test.halfCounts.size()), testName,
-        va("the map's restocks: %d (%d half way)", restocks, static_cast<int>(test.halfCounts.size())));
+    test.tally.check(restocks > 0 && restocks == static_cast<int>(test.halfCounts.size()),
+                     testName,
+                     va("the map's restocks: %d (%d half way)", restocks, static_cast<int>(test.halfCounts.size())));
     end();
 }
 

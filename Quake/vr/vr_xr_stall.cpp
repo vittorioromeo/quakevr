@@ -29,12 +29,12 @@ namespace
 // headset's frames are 7-14 ms; the drop's were 100 ms, xrEndFrame 79-87 ms of it); held from heldFrames in a row
 // (a hitch is one frame), over after onTimeFrames in a row on time. An episode's start is logged at most once every
 // logEvery seconds (its end only when its start was).
-constexpr double heldPeriods = 3.0;
-constexpr double heldFloorMs = 25.0;
-constexpr int heldFrames = 3;
-constexpr int onTimeFrames = 30;
-constexpr double logEvery = 10.0;
-constexpr int recentCount = 3;
+constexpr double heldPeriods  = 3.0;
+constexpr double heldFloorMs  = 25.0;
+constexpr int    heldFrames   = 3;
+constexpr int    onTimeFrames = 30;
+constexpr double logEvery     = 10.0;
+constexpr int    recentCount  = 3;
 
 struct Recent
 {
@@ -46,17 +46,17 @@ struct Recent
 struct Watch
 {
     Recent recent[recentCount];
-    int recentNext{0};
-    double lastFrame{-1.0};      // the last frame() call (Sys_DoubleTime)
-    int over{0};                 // frames held in a row
-    int onTime{0};               // frames on time in a row, while held
-    bool held{false};
-    bool logged{false};          // this episode's start was logged
-    double since{0.0};           // the episode's start (its heldFrames-th frame)
-    double lastHeld{0.0};        // its last frame held
-    double lastLogged{-1e9};     // the last start logged
-    int unlogged{0};             // episodes not logged since (logEvery)
-    int frames{0};               // the episode's frames
+    int    recentNext{0};
+    double lastFrame{-1.0}; // the last frame() call (Sys_DoubleTime)
+    int    over{0};         // frames held in a row
+    int    onTime{0};       // frames on time in a row, while held
+    bool   held{false};
+    bool   logged{false};    // this episode's start was logged
+    double since{0.0};       // the episode's start (its heldFrames-th frame)
+    double lastHeld{0.0};    // its last frame held
+    double lastLogged{-1e9}; // the last start logged
+    int    unlogged{0};      // episodes not logged since (logEvery)
+    int    frames{0};        // the episode's frames
     double maxWaitMs{0.0};
     double maxEndMs{0.0};
 };
@@ -66,18 +66,18 @@ Watch watch;
 struct Failure
 {
     const char* call{nullptr};
-    int code{0};
-    double logged{-1e9};
-    int repeats{0};
+    int         code{0};
+    double      logged{-1e9};
+    int         repeats{0};
 };
 Failure failures[2]; // xrWaitFrame's, xrEndFrame's (by name)
 
 // The text in a log line's quotes: its quotes and control characters made apostrophes.
 void clean(char* text)
 {
-    for(char* c = text; *c; c++)
+    for (char* c = text; *c; c++)
     {
-        if(*c == '"' || static_cast<unsigned char>(*c) < 32)
+        if (*c == '"' || static_cast<unsigned char>(*c) < 32)
         {
             *c = '\'';
         }
@@ -89,13 +89,12 @@ za::String foreground()
 {
 #ifdef _WIN32
     qvr::plat::ForegroundWindow w;
-    if(!qvr::plat::foregroundWindow(w))
+    if (!qvr::plat::foregroundWindow(w))
     {
         return "no foreground window";
     }
     clean(w.title);
-    return va("foreground %s \"%s\" (pid %lu; %s)", w.program, w.title, w.pid,
-        w.ours ? "the game's window" : "not the game's window");
+    return va("foreground %s \"%s\" (pid %lu; %s)", w.program, w.title, w.pid, w.ours ? "the game's window" : "not the game's window");
 #else
     return "foreground window not known";
 #endif
@@ -104,21 +103,24 @@ za::String foreground()
 // What else was going on: the session, the windows, the frames, the CPU and the GPU.
 za::String context(const char* state, double periodMs)
 {
-    za::String text = va("session %s; %s, SDL window %s; period %.2f ms; frames (wait/end/interval ms):", state,
-        foreground().cStr(), windowUnfocused() ? "unfocused" : "focused", periodMs);
-    for(int i = 0; i < recentCount; i++)
+    za::String text = va("session %s; %s, SDL window %s; period %.2f ms; frames (wait/end/interval ms):",
+                         state,
+                         foreground().cStr(),
+                         windowUnfocused() ? "unfocused" : "focused",
+                         periodMs);
+    for (int i = 0; i < recentCount; i++)
     {
         const Recent& r = watch.recent[(watch.recentNext + i) % recentCount];
         text += va(" %.1f/%.1f/%.1f", r.waitMs, r.endMs, r.intervalMs);
     }
     profile::FrameSample sample;
-    if(profile::frameSample(0, sample))
+    if (profile::frameSample(0, sample))
     {
         text += va("; CPU busy %.2f ms", sample.cpuMs);
     }
-    for(int back = 0; back < 8 && profile::frameSample(back, sample); ++back)
+    for (int back = 0; back < 8 && profile::frameSample(back, sample); ++back)
     {
-        if(sample.gpuMs >= 0.f)
+        if (sample.gpuMs >= 0.f)
         {
             text += va(", GPU eyes %.2f ms", sample.gpuMs);
             break;
@@ -137,7 +139,7 @@ void say(const char* line)
 
 const char* wallClock()
 {
-    if(qvr::plat::LocalTime t; qvr::plat::localTime(t))
+    if (qvr::plat::LocalTime t; qvr::plat::localTime(t))
     {
         return va("%02d:%02d:%02d.%03d", t.hour, t.minute, t.second, t.millisecond);
     }
@@ -149,7 +151,7 @@ void note(const char* line)
     xrruntime::logLine(line);
 #ifdef QVR_TRACY
     za::SizeT length = ZA_STRLEN(line);
-    while(length && line[length - 1] == '\n')
+    while (length && line[length - 1] == '\n')
     {
         length--;
     }
@@ -159,36 +161,36 @@ void note(const char* line)
 
 void frame(double waitMs, double endMs, double periodMs, const char* state)
 {
-    Watch& w = watch;
+    Watch&       w   = watch;
     const double now = Sys_DoubleTime();
-    Recent& r = w.recent[w.recentNext];
-    w.recentNext = (w.recentNext + 1) % recentCount;
-    r.waitMs = static_cast<float>(waitMs);
-    r.endMs = static_cast<float>(endMs);
-    r.intervalMs = w.lastFrame >= 0.0 ? static_cast<float>((now - w.lastFrame) * 1000.0) : 0.f;
-    w.lastFrame = now;
+    Recent&      r   = w.recent[w.recentNext];
+    w.recentNext     = (w.recentNext + 1) % recentCount;
+    r.waitMs         = static_cast<float>(waitMs);
+    r.endMs          = static_cast<float>(endMs);
+    r.intervalMs     = w.lastFrame >= 0.0 ? static_cast<float>((now - w.lastFrame) * 1000.0) : 0.f;
+    w.lastFrame      = now;
 
     const double limit = za::max(heldFloorMs, heldPeriods * periodMs);
-    const bool over = waitMs > limit || endMs > limit;
-    if(!w.held)
+    const bool   over  = waitMs > limit || endMs > limit;
+    if (!w.held)
     {
         w.over = over ? w.over + 1 : 0;
-        if(w.over < heldFrames)
+        if (w.over < heldFrames)
         {
             return;
         }
-        w.held = true;
+        w.held   = true;
         w.onTime = 0;
         w.since = w.lastHeld = now;
-        w.frames = w.over;
+        w.frames             = w.over;
         w.maxWaitMs = w.maxEndMs = 0.0;
-        for(const Recent& f : w.recent)
+        for (const Recent& f : w.recent)
         {
             w.maxWaitMs = za::max(w.maxWaitMs, static_cast<double>(f.waitMs));
-            w.maxEndMs = za::max(w.maxEndMs, static_cast<double>(f.endMs));
+            w.maxEndMs  = za::max(w.maxEndMs, static_cast<double>(f.endMs));
         }
         w.logged = now - w.lastLogged >= logEvery;
-        if(!w.logged)
+        if (!w.logged)
         {
             w.unlogged++;
             return;
@@ -197,8 +199,9 @@ void frame(double waitMs, double endMs, double periodMs, const char* state)
         // (Each part copied before the next: va's buffers are few.)
         za::String line = wallClock();
         line += va(" held frames: the runtime holds the frames (%d in a row with xrWaitFrame or xrEndFrame over %.1f ms)",
-            heldFrames, limit);
-        if(w.unlogged)
+                   heldFrames,
+                   limit);
+        if (w.unlogged)
         {
             line += va(", %d more episodes since the last logged", w.unlogged);
         }
@@ -210,20 +213,23 @@ void frame(double waitMs, double endMs, double periodMs, const char* state)
 
     w.frames++;
     w.maxWaitMs = za::max(w.maxWaitMs, waitMs);
-    w.maxEndMs = za::max(w.maxEndMs, endMs);
-    w.onTime = over ? 0 : w.onTime + 1;
-    w.lastHeld = over ? now : w.lastHeld;
-    if(w.onTime < onTimeFrames)
+    w.maxEndMs  = za::max(w.maxEndMs, endMs);
+    w.onTime    = over ? 0 : w.onTime + 1;
+    w.lastHeld  = over ? now : w.lastHeld;
+    if (w.onTime < onTimeFrames)
     {
         return;
     }
     w.held = false;
     w.over = 0;
-    if(w.logged)
+    if (w.logged)
     {
         za::String line = wallClock();
         line += va(" held frames over: %.1f s, %d frames held (xrWaitFrame up to %.1f ms, xrEndFrame up to %.1f ms)",
-            w.lastHeld - w.since, w.frames - onTimeFrames, w.maxWaitMs, w.maxEndMs);
+                   w.lastHeld - w.since,
+                   w.frames - onTimeFrames,
+                   w.maxWaitMs,
+                   w.maxEndMs);
         line += "; " + context(state, periodMs) + "\n";
         say(line.cStr());
     }
@@ -231,16 +237,16 @@ void frame(double waitMs, double endMs, double periodMs, const char* state)
 
 void callFailed(const char* call, int code, const char* codeName)
 {
-    Failure& f = failures[call && call[2] == 'E' ? 1 : 0]; // ("xrEndFrame", else "xrWaitFrame")
+    Failure&     f   = failures[call && call[2] == 'E' ? 1 : 0]; // ("xrEndFrame", else "xrWaitFrame")
     const double now = Sys_DoubleTime();
-    if(f.call == call && f.code == code && now - f.logged < 1.0)
+    if (f.call == call && f.code == code && now - f.logged < 1.0)
     {
         f.repeats++;
         return;
     }
     za::String line = wallClock();
     line += va(" %s failed: %s (%d)", call, codeName, code);
-    if(f.repeats)
+    if (f.repeats)
     {
         line += va(" (%s failed %d more times since its last line)", f.call, f.repeats);
     }
@@ -252,7 +258,7 @@ void callFailed(const char* call, int code, const char* codeName)
 
 void debugStall()
 {
-    if(vr_debug_frame_stall_ms.value > 0.f)
+    if (vr_debug_frame_stall_ms.value > 0.f)
     {
         Sys_Sleep(static_cast<unsigned long>(za::min(vr_debug_frame_stall_ms.value, 1000.f)));
     }

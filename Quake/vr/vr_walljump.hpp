@@ -37,11 +37,11 @@ namespace qvr::walljump
 // The numbers a move runs by (tuning(): the settings').
 struct Tuning
 {
-    bool on{false};
+    bool  on{false};
     float window{0.2f};      // s: a press and a wall met at most this far apart, either way
     float reach{10.f};       // units: a wall this near his box counts as met
     float cooldown{0.3f};    // s: after one, the next no sooner
-    int most{3};             // wall jumps in one airtime at most
+    int   most{3};           // wall jumps in one airtime at most
     float sameWall{30.f};    // degrees: a wall facing within this of the last one's is the same wall (0: no rule)
     float restitution{0.8f}; // the bounce: the part into the wall turned out times this
     float keep{0.9f};        // his speed along the floor kept
@@ -65,8 +65,8 @@ struct State
     float normal[2]{};     // the wall met: its facing along the floor (unit)
     float inVel[2]{};      // his way along the floor as he met it (before it stopped him)
     float lastNormal[2]{}; // the last wall jumped off this airtime (sameWall)
-    int used{0};           // wall jumps this airtime
-    bool jumpWas{false};   // the jump key held at the last move (a new press: held now, not then)
+    int   used{0};         // wall jumps this airtime
+    bool  jumpWas{false};  // the jump key held at the last move (a new press: held now, not then)
 
     [[nodiscard]] bool idle() const
     {
@@ -77,13 +77,13 @@ struct State
 // What a wall jump did (pmove's hook: the server's sounds, stamina, his client's kick; the tests).
 struct Kick
 {
-    glm::vec3 normal{0.f};   // the wall's facing (along the floor)
-    glm::vec3 at{0.f};       // the contact (on the wall at his waist)
-    glm::vec3 inVel{0.f};    // his way along the floor as he met it
-    glm::vec3 wish{0.f};     // the stick's way (unit or 0)
-    glm::vec3 look{0.f};     // the camera's yaw (unit)
-    glm::vec3 out{0.f};      // his velocity after it
-    float cost{0.f};
+    glm::vec3 normal{0.f}; // the wall's facing (along the floor)
+    glm::vec3 at{0.f};     // the contact (on the wall at his waist)
+    glm::vec3 inVel{0.f};  // his way along the floor as he met it
+    glm::vec3 wish{0.f};   // the stick's way (unit or 0)
+    glm::vec3 look{0.f};   // the camera's yaw (unit)
+    glm::vec3 out{0.f};    // his velocity after it
+    float     cost{0.f};
 };
 
 [[nodiscard]] Tuning tuning();
@@ -101,12 +101,11 @@ void parseKick();
 // The drawn body's leg (vr_avatar_legs.cpp solveLeg, his own body): `side` 0 the body's left, 1 its right; `hip` the
 // thigh's top (world), `thigh`/`shin` the bones' lengths. The foot nearer the wall goes out to it and pushes off (moves
 // `target` and `kneeDir`, sets `stretch`); false when this leg is not kicking.
-[[nodiscard]] bool leg(int side, const glm::vec3& hip, float thigh, float shin, glm::vec3& target, glm::vec3& kneeDir,
-    float& stretch);
+[[nodiscard]] bool leg(int side, const glm::vec3& hip, float thigh, float shin, glm::vec3& target, glm::vec3& kneeDir, float& stretch);
 // The kicking foot's sole to the wall: the toes' way `toes` and the share; 0: none.
 [[nodiscard]] float footToes(int side, glm::vec3& toes);
 
-void init(); // vr_walljump_test, vr_walljump_debug's prints
+void init();      // vr_walljump_test, vr_walljump_debug's prints
 void testFrame(); // vr_walljump_test's step, once a frame
 
 } // namespace qvr::walljump

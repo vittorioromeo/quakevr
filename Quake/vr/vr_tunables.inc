@@ -7,6 +7,8 @@
 // it a menu row. The list per page and why: archive/ROUND23.md, "Settings tiers".
 
 // Weapons > Other
+// A table, laid out by hand: not clang-formatted, to the end of the file (docs/vr-port/CODE_STYLE.md, "Formatting and clang-tidy").
+// clang-format off
 QVR_TUNABLE(vr_compat_muzzle, "1") // with another mod's progs, its shots start at the gun, not the player's head
 QVR_TUNABLE(vr_2h_spread_reduction, "0.5")
 QVR_TUNABLE(vr_2h_cup_stock, "1")

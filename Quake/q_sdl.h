@@ -12,9 +12,9 @@ of the License, or (at your option) any later version.
 // quakedef.h has only the few SDL headers the engine headers need: include this where SDL's API is used, nowhere else.
 
 #if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
-#include <SDL2/SDL.h>
+    #include <SDL2/SDL.h>
 #else
-#include "SDL.h"
+    #include "SDL.h"
 #endif
 
 #endif /* Q_SDL_H */

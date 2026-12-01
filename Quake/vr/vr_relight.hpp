@@ -41,7 +41,7 @@ void shutdown();
 struct BatchResult
 {
     bool ended{false};
-    int maps{0}, relit{0}, skipped{0}, failed{0}, cancelled{0}, alreadyLit{0};
+    int  maps{0}, relit{0}, skipped{0}, failed{0}, cancelled{0}, alreadyLit{0};
 };
 [[nodiscard]] BatchResult lastBatch();
 
