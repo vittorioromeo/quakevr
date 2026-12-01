@@ -14420,3 +14420,18 @@ Follow-up to kickmelee and kickmelee2 (their Open lists). Game behaviour unchang
   4-34 deg (was 38-50, 0-2 shots); the sides improved too (left 2-26 deg mostly; right side still 56-62 in some runs: the
   gun arm under the body, no shots required there). 237 (every gun, every pose): 33/0, on the back revolver 4 / 2,
   enforcer nail pistol 3 / 3, grunt nail pistol 2 / 1 shots. 246 2/0, 92 22/0.
+## Single-pass stereo: the left eye's black silhouettes on the Quest fixed (branch agent/questopt6f, 2026-12-01)
+
+The multiview pass (`R_RenderStereoSingle`, gl_rmain.c) now counts as a scene of its own for the world/brush arrays'
+pre-merges (`R_PreMergeBModelCalls`, r_world.c): it used to draw from the right eye's merge plans of the frame before,
+so what only the left eye sees (its outer edge) was missing, black where the sky found its depth taken. Plans dispatched
+and never drawn from are now dropped (single-pass eyes no longer dispatch stale world merges each frame).
+- `vr_mock_fov` (mock backend; "" default): the left eye's field of view "left right up down" in degrees, the right
+  eye's mirrored, or "quest3" (54 43 47 51). `vr_stereo_single_passes` +8 (debug): the pass's frustum culls nothing.
+- `stereo_single_es_test.sh`: a hub case with vr_mock_fov quest3 (three two-pass shots, then single-pass; still pixels
+  compared, the left eye's own fifth exactly; `Misc/quakevr/stereo_single_still.py`).
+- Also: decls/ad_mon_bossidchthon.h and orig_mon_boss.h include game_types_fwd.h (the Android build failed on game::Ent).
+- Measured and decided in QUEST_OPTIMISATIONS.md "Single-pass stereo: the left eye's silhouettes fixed; re-measured":
+  still off (a small GPU loss everywhere, +2 ms in the hub; CPU -1.0 to -1.3 ms). Open: the two-layer image is not
+  foveated on the device (single-pass is sharper away from the centre; lead: its unfoveated depth texture).
+- Tests: stereo_single_es_test 9/0, stereo_targets 12/0, selfchecks 5/0 (PC); release APK built (check_apk 30/0).
