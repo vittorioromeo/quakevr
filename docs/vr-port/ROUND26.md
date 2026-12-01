@@ -14083,6 +14083,15 @@ past them at 250 u/s left them hanging down at full stretch.
 - Open: the frame strip (`vr_flatmantle_test 1 4` with -Out) gave "no screenshots" in the headless run: not looked into;
   an armed hand's wrist leaves its arm by up to 2.3 units for a few frames as it goes back to its weapon pose after the
   push off with the body still leant in; VR's body is unchanged (its hands are the controllers; not checked).
+- (mantleholster, his flat note 2026-12-01: holsters and pouches "move backwards significantly and detach from the body")
+  The gear's carrier, `avatar::Follower` (vr_avatar.cpp: every holster, both pouches, chestAnchor), now poses its trunk
+  from the same leant-in state as pose() (`drawnLean`: `climb::mantleLeanPosed()`, the lean as last posed, your own flat
+  body only); its upright reference unchanged. VR has no lean (mantleLean is flat third person only), so nothing to fix
+  there. The frame strip's "no screenshots": its `screenshot` was added after the script's waits and quit (now
+  `Cbuf_InsertText`). Test: vr_flatmantle_test in third person checks the hips' holsters and both pouches in the drawn
+  pelvis's frame against where they sat standing: 18.7 units off before, 1.7 at most after (limit 3); flatslide_test runs
+  it (31/0). Review strip: qvr-kit/review/1201flat/mantleholster_midmantle.png. flatslidepose's 3 vrtesthall failures
+  (15:15 p-20 "drawn off pose") are on next already (the same with the change off).
 ## DLSS, flat TAA and FSR in each splitscreen tile (branch agent/splitdlss, 2026-12-01)
 
 His words (2026-12-01, item 20): "DLSS and upscaling do not seem to be correctly applied in splitscreen mode."
@@ -14508,3 +14517,66 @@ bit more narrow and only disarm if the kick ends up hitting the weapon almost ex
   hand path is unchanged: the new branch is only under FootBlow::on).
 - Open: an enemy aiming its gun straight at you holds it in front of its middle; the foot on its barrel disarms only past
   Disarm Torso Front (22 units in front of its middle): not measured with an aiming grunt (the test's grunts are idle).
+## Rope climbing: hand over hand drawn again, wrist roll (branch agent/ropeclimb2, 2026-12-01)
+
+His flat note 2026-12-01 (item 5): "The hands seem to stay still both at the same height, it doesn't look like the player
+has one hand above and below and alternating them to climb, please restore that behavior. ... what I really wanted was a
+roll variable so that the wrist is more relaxed."
+- Cause (measured, `vr_rope_flat_test climb3`): flat climbing changes hands every flatRopeStep (12 units) climbed, 8 times a
+  second at vr_flat_ladder_speed 100, but the drawn hand eased onto each new hold for up to pinInMax (0.2 s), longer than
+  that, so the two were drawn only 4.2 units apart on average, swapping every 0.12 s. The same numbers before ropewrist
+  (a build of 4ec9cf700 with the test cherry-picked: identical heights frame for frame) and with ropewrist's yaw/pitch off:
+  ropewrist did not change the heights; it put the hands side by side round the rope (vr_flat_rope_hand_yaw 80), where
+  the small stagger no longer showed as one fist over the other.
+- Fix (vr_climb.cpp): in flat-screen play a hand's move to its next hold up or down an upright rope or pole takes at most
+  flatRopeRegrabEase (0.08 s), so it is there, over the other, before the other moves on: 8.4 units apart on average
+  (palms e.g. 38 and 50 over the feet), the higher hand changing 23 times in 3 s. New vr_flat_rope_climb_step (Tunables >
+  Rope Climb Hand Step, 12, 8..32): the stroke; 16 draws them 12.3 apart (wider, slower strokes, the top hand overhead)
+  but a crouch slide begun from it had a wrist 0.75 units off its arm for 2 frames (rope_flat_test slide), so 12 stays.
+- Roll: vr_rope_hand_roll (VR, Tunables > Movement > Other "Rope Grip Wrist Roll") and vr_flat_rope_hand_roll (flat,
+  "Rope Grip: Wrist Roll"), -15 (degrees, -60..60): the gripping hand rolled about its fist's front (the forearm's twist),
+  the thumb's side tipped in towards the body's middle (> 0 out), mirrored per hand; in climb::ropePitch's turn
+  (vr_view_hands.cpp ropeGrip draws it), not under a monkey traverse. +25 (out) pulled the thumb off the rope (the thumb
+  check 41 degrees round, needs 60); -25 and -15 pass. The wrists' bend barely moves with it (58 at 0, 58 at -15: the
+  forearm twist takes it); the hand bone's tip changes 5-6 degrees at -15 (the climb3 log's "tip").
+- Tests: `vr_rope_flat_test climb3` (new mode: 3 s, 300 units, up the rope, the palms' heights, wrists, bend and tip logged
+  every 1/8 s; `climb3 shots`); a new check in rope/pole/climb3 "hand over hand": the palms 6 units apart on average and the
+  higher hand changing at least once a 40 units climbed (before the fix 4.2: FAIL). The pole's elbow check's "out of the
+  shoulders' line" average is 3 cm now (was 5; hand over hand the reaching arm's elbow comes nearer it: 4.0-4.3).
+  rope_flat_test rope 11/0, pole 10/0, chain 6/0, slide 9/0, poleslide 10/0, climb3 10/0; rope_climb_test rope_hands 8/0,
+  chain_hands 8/0, pole_hands 7/0, rope_climb 12/0, pole_wood 13/0; tunables_test 13/0.
+- Review shot: qvr-kit/review/1201flat/ropeclimb2_after.png (climb3 shots: climbing from his front and back, then hanging).
+- VR: a headset's hands are his own (hand over hand is his motion); only the roll applies there (vr_rope_hand_grip 2).
+
+## Windows build with CMake + Ninja + clang-cl (cmakeninja, 2026-12-01)
+
+`cmake --preset release && cmake --build --preset release` builds the whole Windows x64 game without MSBuild
+(build/win-release: ironwail.exe, qvr_dlss.dll, qvr_doom.dll, the DLLs); presets debug and release-lto too; Visual
+Studio opens the folder. Same compiler, settings, unity groups (91, member for member) and files as the projects;
+Misc/quakevr/build_sync_check.py (run by every Windows configure; --selftest) stops the two builds drifting. Checked: the
+5 game_idiom_hash scenes identical to the MSBuild exe's, saveload 30/0, the e1m1 smoke. Timings (clean 38 s vs 95 s,
+no-op 0.7 s vs 4-7 s, one game file 5.9 vs 12.8 s, one VR file 3.2 vs 5.6 s), what make_release.ps1 would need, and the
+recommendation (retire the .vcxproj after a round side by side): BUILD_SPEED.md, "Building with CMake on Windows".
+## crawl2: a slower, narrower crawl that slides instead of stepping (branch agent/crawl2, 2026-12-01)
+
+His words (flat session 12-01, item 2): slower ("the stride cvar range should be higher"), the legs less out to the sides
+("I tried tweaking the knee out variable but it didn't do much"), no footsteps crawling but slides synced with it, in VR too.
+
+- **Pace:** vr_flat_crawl_stride (Crawl Stroke Length) now 0.1..6 m (was capped at 2, where he was); default 3.
+- **Width:** the spread is the drawn knee's: a foot drawn towards its hip bends the leg, and the knee goes out (the hip is
+  ~3.4 units over the floor: no room to bend it down). Knee Out moves the foot out, which bends the leg less, so the knee
+  stays about put. New vr_flat_crawl_knee_width (Crawl Knee Width, 0.2..1, default 0.8; 1 the old crawl): the knee comes in
+  to that share at the same height, the thigh its length further back, the shin on towards the foot (vr_avatar_legs.cpp
+  solveLeg). Measured: knees out 10.1 units (width 1) -> 8.8 (0.8; 87%: the solver's small outward pole bias), feet 5.3 -> 3.9.
+- **Sound:** lying down no touchdown is counted (updateGait, updateStance) and the old trigger is silent for any lying client
+  (oldStepSilent: hull::hasLyingBox, the server's sound, so multiplayer too). A soft slide (our vr/phys/scrape_soft1-4) plays
+  on each push of the crawl's cycle (0 and pi: a leg drawn up, the other side's hand reaching) vr_footstep_crawl_phase (30 deg)
+  into it, from that leg, at vr_footstep_crawl_vol (0.3) x vr_footstep_player_volume (vr_playersteps.cpp crawlSlides; the
+  cycle advances in VR too: GaitNow::crawling). Local only: other players hear no crawl, as before no steps.
+- **Tests:** vr_flattpbody_test 31/0 (new: a second crawl at width 1, the knees' share checked; knees/feet out printed).
+  Misc/quakevr/crawl_sounds_test.sh (vr_body_step_report <label> crawl): flat 3 s: 0 touchdowns, 0 sounds, old 0 played;
+  slides L 4 R 3 over 6.09 pushes, at most 5.2 deg late; VR (mock head at 0.28 m) 6 s: 0/0/0, slides L 1 R 1 over 1.96
+  pushes, 0.8 deg late. 2/0. prone_test.py 26/6 (the known flat 6), flat_feet_test 14/0.
+- **Review:** qvr-kit/review/1201flat/crawl2_knee_width.png (top-down, width 1 vs 0.8, the same frame).
+## f10bind (2026-12-01)
+F10 = vr_flat_tp_toggle was already in quakevr/default.cfg and Quake/default_cfg.h (so fresh configs and Reset to defaults, which exec default.cfg, bind it; no other default claims F10). Saved configs from before still had the old default F10 quit: vr_checkbindings (vr_input.cpp migrateF10) now swaps exactly that for vr_flat_tp_toggle; a player own F10 bind is kept. Test: Misc/quakevr/f10bind_test.sh (3/0).
