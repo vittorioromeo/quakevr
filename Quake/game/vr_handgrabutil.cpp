@@ -2,6 +2,8 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "decls/vr.h"
+#include "decls/vr_carry.h"
+#include "decls/vr_util.h"
 #include "gview/vr_handgrabutil.h"
 #include "game_fields.h"
 #include "game_ent.h"
@@ -39,6 +41,27 @@ constexpr game::StrImm pressed {53513}; // "pressed"
 } // namespace qstr
 using game::FnFrame;
 namespace bi = game::bi;
+
+// pouchtrigger (GitHub #85 item 2): the hands' bits the trigger take reads (QVR_VRBITS0_*: vr_client.cpp VrBits0) and
+// vr_pouch_trig's own (the trigger last frame; what the hand holds was taken by its trigger)
+constexpr int vrbitsOffGrip = 1 << 1;
+constexpr int vrbitsMainGrip = 1 << 3;
+constexpr int vrbits2hAiming = 1 << 5;
+constexpr int trigPrevOff = 1;
+constexpr int trigPrevMain = 2;
+constexpr int trigTookOff = 4;
+constexpr int trigTookMain = 8;
+constexpr float trigFresh = 0.125f; // (a press this recent starts a take: the grip's, VR_HandGrabUtil_StartedHandGrabbing)
+
+// the hand's trigger (VRGetFireButtonPressed) and grip (VR_HandGrabUtil_IsHandGrabbing); hand 1 main, 0 off
+bool pouchTrigTrigger (game::Ent p, float hand)
+{
+	return (hand != 0.0f ? p->button0 : p->button3) != 0.0f;
+}
+bool pouchTrigGrip (game::Ent p, float hand)
+{
+	return ((int)p->vrbits0 & (hand != 0.0f ? vrbitsMainGrip : vrbitsOffGrip)) != 0;
+}
 } // namespace
 
 namespace qc
@@ -121,6 +144,7 @@ void VR_HandGrabUtil_UpdateState (game::Ent xEntPlayer)
 		bi::dprint (bi::sprintf (qstr::grip_s_s_off_hand_s, E(xEntPlayer)->netname.bits (), ternary_77501, G->time));
 	}
 	// }
+	qc::VR_PouchTrig_Frame (xEntPlayer); // (pouchtrigger: the triggers' presses, as the grips')
 }
 
 // vr_handgrabutil.qc:79
@@ -142,6 +166,92 @@ float VR_HandGrabUtil_StartedHandGrabbing (game::Ent xEntPlayer, float xHand)
 	// return time < lastGrabTime + 0.125
 	// && time > lastReleaseTime;
 	return (G->time < (lastGrabTime + 0.125f)) && (G->time > lastReleaseTime);
+}
+
+// pouchtrigger (GitHub #85 item 2): vr_pouch_grab_button, the player's own (a per-player preference): the button an
+// empty hand takes from the ammo and grenade pouches with, 0 the grip, 1 the trigger, 2 either. Flat-screen play: the grip
+// (its pouches have their own keys).
+float VR_PouchTrig_Mode (game::Ent p)
+{
+	QCPP_VM ();
+	if (qc::VR_FlatPlay (p) != 0.0f)
+		return 0.0f;
+	return bi::clientpref (p, G->cvarh_vr_pouch_grab_button);
+}
+
+// Each frame before the hands' (VR_HandGrabUtil_UpdateState): each trigger's press, when it starts a take (only an
+// empty hand's: not one that fired, then holstered or dropped its gun with the trigger still held; not the off hand
+// steadying a two-handed weapon), and what a trigger took forgotten once it lets go (or the hand holds nothing).
+void VR_PouchTrig_Frame (game::Ent p)
+{
+	QCPP_VM ();
+	const float mode = qc::VR_PouchTrig_Mode (p);
+	int bits = (int)p->vr_pouch_trig;
+	for (int h = 0; h < 2; h++)
+	{
+		const float hand = (float)h; // (cVR_OffHand 0, cVR_MainHand 1)
+		const int prevBit = h ? trigPrevMain : trigPrevOff;
+		const int tookBit = h ? trigTookMain : trigTookOff;
+		const bool trig = pouchTrigTrigger (p, hand);
+		if (trig && !(bits & prevBit))
+		{
+			const bool starts = mode >= 1.0f && qc::VR_HandGrenade_PouchHandEmpty (p, hand) != 0.0f &&
+			                    !(h == 0 && ((int)p->vrbits0 & vrbits2hAiming));
+			p.set (h ? &qfields::vr_pouch_trig_main : &qfields::vr_pouch_trig_off, starts ? G->time : 0.0f);
+		}
+		if (!trig || qc::VR_Carry_Held (p, hand) == G->world)
+			bits &= ~tookBit;
+		bits = trig ? (bits | prevBit) : (bits & ~prevBit);
+	}
+	p.set (&qfields::vr_pouch_trig, (float)bits);
+}
+
+// The trigger's start of a pouch take (Trigger, Either): a fresh press of the empty hand's trigger, still held.
+float VR_PouchTrig_Pressed (game::Ent p, float hand)
+{
+	QCPP_VM ();
+	if (qc::VR_PouchTrig_Mode (p) < 1.0f || !pouchTrigTrigger (p, hand))
+		return 0.0f;
+	const float at = hand != 0.0f ? p->vr_pouch_trig_main : p->vr_pouch_trig_off;
+	return at > 0.0f && G->time < at + trigFresh;
+}
+
+// A pouch take's start (the ammo and grenade pouches' grab candidates, in VR_HandGrabUtil_StartedHandGrabbing's place):
+// the grip's press (Grip, Either) or the trigger's (Trigger, Either).
+float VR_PouchTrig_Started (game::Ent p, float hand)
+{
+	QCPP_VM ();
+	if (qc::VR_PouchTrig_Mode (p) != 1.0f && qc::VR_HandGrabUtil_StartedHandGrabbing (p, hand) != 0.0f)
+		return 1.0f;
+	return qc::VR_PouchTrig_Pressed (p, hand);
+}
+
+// After a pouch take (VR_Reload_Take, VR_HandGrenade_Take): taken by the trigger, the hand holds it while that trigger is
+// held (VR_PouchTrig_Holding); the press that took it is no press on it (VR_Carry_HandFrame's trigger edge: a grenade's
+// pin, Carry Take).
+void VR_PouchTrig_Took (game::Ent p, float hand)
+{
+	QCPP_VM ();
+	if (qc::VR_PouchTrig_Pressed (p, hand) == 0.0f)
+		return;
+	const game::Ent held = qc::VR_Carry_Held (p, hand);
+	if (held == G->world)
+		return;
+	p.set (&qfields::vr_pouch_trig, (float)((int)p->vr_pouch_trig | (hand != 0.0f ? trigTookMain : trigTookOff)));
+	held.set (&qfields::carry_trigger, 1.0f);
+}
+
+// Whether the hand keeps what it carries (VR_Carry_HandFrame, in VR_HandGrabUtil_IsHandGrabbing's place): its grip, or
+// the trigger that took it from a pouch, still held. (Grip mode: the grip, as before.)
+float VR_PouchTrig_Holding (game::Ent p, float hand)
+{
+	return pouchTrigGrip (p, hand) || ((int)p->vr_pouch_trig & (hand != 0.0f ? trigTookMain : trigTookOff)) != 0;
+}
+
+// Whether a button that takes from the pouches is held (the pouches' "tried" bits last while it is: one take a press).
+float VR_PouchTrig_Pressing (game::Ent p, float hand)
+{
+	return pouchTrigGrip (p, hand) || (qc::VR_PouchTrig_Mode (p) >= 1.0f && pouchTrigTrigger (p, hand));
 }
 
 // vr_handgrabutil.qc:107

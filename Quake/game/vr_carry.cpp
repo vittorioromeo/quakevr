@@ -4018,7 +4018,8 @@ void VR_Carry_HandFrame (float xHand)
 	// float given = VR_Carry_GivenHeld(xHand, box); // (every frame: the grip's press forgets it)
 	given = qc::VR_Carry_GivenHeld(game::self (), xHand, Ent (box));
 	// if(!VR_HandGrabUtil_IsHandGrabbing(self, xHand) && !given)
-	t0 = !(((!(!(float)((int)E(G->self)->vrbits0 & (int)G->FL_CLIENT_))) * (xHand != G->cVR_OffHand)) + ((!(!(float)((int)E(G->self)->vrbits0 & (int)G->VR_ATT_DAGGER_))) * (xHand == G->cVR_OffHand)));
+	// (pouchtrigger: or the trigger that took it from a pouch, held: VR_PouchTrig_Holding)
+	t0 = !qc::VR_PouchTrig_Holding(G->self, xHand);
 	if (t0 && (!given))
 	{
 		// if(VR_HandGrenade_LetGo(xHand, box))

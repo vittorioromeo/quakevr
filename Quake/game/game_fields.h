@@ -3370,6 +3370,9 @@ struct qfields
 	float vr_humo_prop; // 4387
 	float vr_hold_offgrip; // 4388: a stuck gun's hands (VR_Embed_Bit) holding it off its grip: no firing (vr_embedhold.cpp)
 	game::Ent vr_blow_foot; // 4389: kickmelee2: the flat kick's foot as a blow (VR_Blow(VR_HAND_FOOT): vr_melee_params.cpp)
+	float vr_pouch_trig; // 4390: pouchtrigger: each hand's trigger last frame (1 off, 2 main) and what it holds taken by it (4 off, 8 main): vr_handgrabutil.cpp VR_PouchTrig_*
+	float vr_pouch_trig_main; // 4391: pouchtrigger: when the main hand's trigger was pressed, empty (0: not)
+	float vr_pouch_trig_off; // 4392: pouchtrigger: the off hand's
 };
 // (new fields go at the struct's end, after its last member: the progs' entityfields is sizeof (qfields); each has its line in
 // game_table.cpp's qcpp_fields.)

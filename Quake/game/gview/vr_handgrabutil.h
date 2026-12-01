@@ -7,7 +7,8 @@
 
 struct qgv_vr_handgrabutil
 {
-	int _0[31];
+	int _0[30];
+	game::Ent world; // 30
 	float time; // 31
 	int _32[584];
 	float cVR_OffHand; // 616
@@ -20,6 +21,8 @@ struct qgv_vr_handgrabutil
 	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
 	int _636[1507];
 	float cvarh_vr_debug_carry; // 2143
+	int _2144[85883];
+	float cvarh_vr_pouch_grab_button; // 88027
 };
 
 #endif

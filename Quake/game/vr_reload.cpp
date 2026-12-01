@@ -5204,9 +5204,10 @@ float VR_Reload_GrabCandidate (float xHand)
 	}
 	aid = ternary_77503;
 	// return VR_HandGrenade_PouchHandEmpty(self, xHand) && aid >= 0 && VR_HandGrabUtil_StartedHandGrabbing(self, xHand) &&
+	// (pouchtrigger: the grip's press or the trigger's, vr_pouch_grab_button: VR_PouchTrig_Started)
 	t0 = qc::VR_HandGrenade_PouchHandEmpty(G->self, xHand);
 	t1 = aid >= 0.0f;
-	t0 = (t0 && t1) && qc::VR_HandGrabUtil_StartedHandGrabbing(G->self, xHand);
+	t0 = (t0 && t1) && qc::VR_PouchTrig_Started(G->self, xHand);
 	if (QI(t0))
 	{
 		// !(self.vr_reload_tried & bit);
@@ -5343,7 +5344,7 @@ void VR_Reload_HandFrame (float xHand)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Reload_HandFrame);
 	const Ent self = game::self ();
-	float bit, ternary, at, was, emptyHand, aid, ternary_77506, t0, t1, t2;
+	float bit, ternary, at, was, emptyHand, aid, ternary_77506, t0, t1;
 	int held;
 	// float bit = xHand == cVR_MainHand ? 2 : 1;
 	if (xHand == G->TRUE_)
@@ -5374,10 +5375,8 @@ void VR_Reload_HandFrame (float xHand)
 		// self.vr_reload_at = self.vr_reload_at | bit;
 		self.set (&qfields::vr_reload_at, (float)((int)self->vr_reload_at | (int)bit));
 	}
-	// if(!VR_HandGrabUtil_IsHandGrabbing(self, xHand))
-	t1 = (float)((int)self->vrbits0 & (int)G->FL_CLIENT_);
-	t2 = !t1;
-	if (!QI(((!t2) * (xHand != G->cVR_OffHand)) + ((!(!(float)((int)self->vrbits0 & (int)G->VR_ATT_DAGGER_))) * (xHand == G->cVR_OffHand))))
+	// if(!VR_HandGrabUtil_IsHandGrabbing(self, xHand)) (pouchtrigger: nor the trigger that takes: VR_PouchTrig_Pressing)
+	if (!qc::VR_PouchTrig_Pressing(G->self, xHand))
 	{
 		// self.vr_reload_tried = self.vr_reload_tried - (self.vr_reload_tried & bit);
 		t0 = self->vr_reload_tried - (float)((int)self->vr_reload_tried & (int)bit);
@@ -5452,6 +5451,7 @@ void VR_Reload_HandFrame (float xHand)
 		self.set (&qfields::vr_reload_tried, (float)((int)self->vr_reload_tried | (int)bit));
 		// VR_Reload_Take(xHand);
 		qc::VR_Reload_Take(xHand);
+		qc::VR_PouchTrig_Took(G->self, xHand); // (pouchtrigger: taken by the trigger, held while it is)
 	}
 	// };
 }

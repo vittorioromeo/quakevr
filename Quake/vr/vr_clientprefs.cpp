@@ -60,7 +60,7 @@ constexpr const char* prefNames[] = {
     "vr_reload_mode_gl", "vr_reload_mode_prox", "vr_reload_mode_rl", "vr_reload_mode_light", "vr_reload_mode_widow",
     "vr_reload_mode_adplasma", "vr_reload_mode_npistol", "vr_reload_mode_revolver",
     // grabbing and grenades
-    "vr_forcegrab_mode", "vr_handgrenade_arm",
+    "vr_forcegrab_mode", "vr_handgrenade_arm", "vr_pouch_grab_button",
     // flat-screen play's
     "vr_flat_autoreload", "vr_flat_reload_hold", "vr_flat_grenade_arm_mode", "vr_flat_holster_drop_ahead",
     "vr_flat_holsters", "vr_flat_saw_autostart",
