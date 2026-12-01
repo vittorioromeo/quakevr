@@ -867,9 +867,10 @@ void placeFlat(const glm::vec3& aim, float yaw)
     rig().state.spaceOrigin    = rig().state.playerOrigin;
     rig().state.leanHold       = 0.f;
     rig().state.standingHeight = units::eyeHeight();
-    rig().state.head           = rig().state.playerOrigin + glm::vec3{0.f, 0.f, cl.viewheight};
-    rig().state.headAngles     = aim;
-    rig().state.headHeight     = units::eyeHeight(); // (vr_flat_body_height: the mode's fixed height)
+    // (deskcam: at the body's own eye height, flatplay::eyeLift over Quake's; the view rises with it, VR_FlatViewDrop)
+    rig().state.head       = rig().state.playerOrigin + glm::vec3{0.f, 0.f, cl.viewheight + flatplay::eyeLift()};
+    rig().state.headAngles = aim;
+    rig().state.headHeight = units::eyeHeight(); // (vr_flat_body_height: the mode's fixed height)
 
     // -flatscreenmode holding his crouch (Left Ctrl, +flatcrouch: vr_flatplay.cpp) puts his head down by the eased
     // vr_flat_crouch_drop, and his height with it: crouchRatio (below, the same way a tracked crouch reads), the body's

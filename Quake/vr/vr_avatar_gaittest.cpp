@@ -80,7 +80,9 @@ struct Samples
     Corr  twistFoot; // the chest's yaw off the hips' vs the left foot ahead
     Corr  legs;      // crawling: the left foot's distance from its hip vs the right's
     Corr  handLeg;   // crawling: the left hand ahead vs the right foot's distance from its hip
+    Corr  gunLeg;    // crawlarm: the right (armed) hand ahead vs the left knee out to its side
     Range armFwd, twist, sway, bob, footL, footR, handZ;
+    Range gunFwd; // crawlarm: the right hand (the axe's, one-handed) ahead of its shoulder
     Range kneeOut, footOut, kneeZ,
         hipZ; // crawl2: each knee and foot out to its own side of its hip; the knees', hips' height
     Range gripL,
@@ -196,6 +198,13 @@ void sample(const Body& b, const hands::State& st)
     s.footR.add(distR);
     s.legs.add(distL, distR);
     s.handLeg.add(armFwd, distR);
+    {
+        const float gunFwd = glm::dot(b.bones[HandR].pos - b.bones[UpperArmR].pos, b.fwd);
+        s.gunFwd.add(gunFwd);
+        // (the left knee out to its side: drawn up it bends out, the measure at Crawl Knee Width under 1, where the
+        // foot's distance from its hip barely changes)
+        s.gunLeg.add(gunFwd, glm::dot(b.bones[ThighL + 1].pos - b.bones[ThighL].pos, b.left));
+    }
     s.handZ.add(wr.z - b.footFloorZ);
     {
         const float kl = glm::dot(b.bones[ThighL + 1].pos - b.bones[ThighL].pos, b.left);
@@ -437,12 +446,14 @@ void gtFrame(const Body& b, const hands::State& st)
                 }
                 else
                 {
-                    gtCheck(gt.s.footL.span() < 0.05f && gt.s.footR.span() < 0.05f && gt.s.armFwd.span() < 0.05f,
-                            "%s: the legs and the free hand still (%.2f %.2f, %.2f units)",
+                    gtCheck(gt.s.footL.span() < 0.05f && gt.s.footR.span() < 0.05f && gt.s.armFwd.span() < 0.05f &&
+                                gt.s.gunFwd.span() < 0.05f,
+                            "%s: the legs and both hands still (%.2f %.2f, %.2f, the axe's %.2f units)",
                             name,
                             gt.s.footL.span(),
                             gt.s.footR.span(),
-                            gt.s.armFwd.span());
+                            gt.s.armFwd.span(),
+                            gt.s.gunFwd.span());
                     gtCheck(gt.s.stretchMost <= stretchLimit,
                             "%s: the free arm never stretched (at most x%.3f)",
                             name,
@@ -536,6 +547,21 @@ void gtFrame(const Body& b, const hands::State& st)
                 gtCheck(s.handLeg.r() < -0.3f,
                         "crawling: the left hand reaches as the right leg draws up (r %.2f, under -0.3)",
                         s.handLeg.r());
+                // crawlarm (his words 2026-12-01, item 9): the axe's hand (one-handed) crawls too, less than the free
+                // hand (vr_flat_crawl_gun_share of its stroke), with its own side: reaching as the left leg draws up.
+                Con_Printf("%s: crawling: the axe's hand ahead %.1f..%.1f (r with the left knee out %.2f)\n",
+                           gtName(),
+                           s.gunFwd.lo,
+                           s.gunFwd.hi,
+                           s.gunLeg.r());
+                gtCheck(s.gunFwd.span() > 0.02f * k && s.gunFwd.span() < 0.75f * s.armFwd.span(),
+                        "crawling: the axe's hand crawls, less than the free hand (%.1f units vs %.1f; over %.1f, under 75%%)",
+                        s.gunFwd.span(),
+                        s.armFwd.span(),
+                        0.02f * k);
+                gtCheck(s.gunLeg.r() > 0.6f,
+                        "crawling: the axe's hand reaches as the left leg draws up (r with its knee out %.2f, over 0.6)",
+                        s.gunLeg.r());
                 gtCheck(s.stretchMost <= stretchLimit, "crawling: the free arm never stretched (at most x%.3f)", s.stretchMost);
                 gtCheck(s.handZ.lo > -1.f,
                         "crawling: the free hand over the floor (its wrist %.1f over it at the lowest)",

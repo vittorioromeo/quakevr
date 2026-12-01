@@ -520,6 +520,8 @@ QVR_TUNABLE(vr_knockdown_ledge_backpedal_tip, "100") // u/s: gone over the lip, 
 QVR_TUNABLE(vr_knockdown_ledge_backpedal_past, "32") // units: ... this far on or until it has dropped
 QVR_TUNABLE(vr_knockdown_ledge_backpedal_vary, "0.2") // its first speed and how far it goes, each times 1 plus or minus up to this, by chance
 QVR_TUNABLE(vr_knockdown_ledge_backpedal_carry, "2") // how far it goes at least, times the way to past the edge (its speed slows evenly to none over it: more goes over the edge faster), times up to the vary's more
+QVR_TUNABLE(vr_knockdown_restagger_push, "1") // stagger2: a shove or kick on one already staggering adds this many times a fresh blow's carry to what was left of the first's (its stagger begun again along both); its fall's push (toppled) times this too
+QVR_TUNABLE(vr_knockdown_restagger_topple, "2.5") // stagger2: ... it goes over at once at its knockdown chance times this (at most 1; the stamina's cut too); else it staggers on, the less steady
 QVR_TUNABLE(vr_knockdown_ledge_backpedal_balance, "0.7") // its balance, from this to 1 by chance (its torso's tone: how it flails going back; under about this it sags too far to keep going)
 QVR_TUNABLE(vr_knockdown_ledge_topple, "56") // units: a shove with a ledge this near ahead of its middle topples it over at once (the old launch); further, up to vr_knockdown_ledge_backpedal_reach, it backpedals (his note, 2026-11-05)
 QVR_TUNABLE(vr_knockdown_ledge_backpedal_reach, "92") // units: ... with a ledge further than this ahead of its middle, the shove is an ordinary one (no ledge)
@@ -2454,6 +2456,7 @@ QVR_TUNABLE(vr_flat_crawl_pull, "0.35") // and how far ahead it pulls back to al
 QVR_TUNABLE(vr_flat_crawl_out, "0.15") // and how far out at its own side (-0.5..1, a share of the arm)
 QVR_TUNABLE(vr_flat_crawl_down, "0.25") // and how far below its shoulder, on the floor (-0.5..1, a share of the arm)
 QVR_TUNABLE(vr_flat_crawl_lift, "0.12") // and how high it lifts reaching forward (0..0.5, a share of the arm)
+QVR_TUNABLE(vr_flat_crawl_gun_share, "0.35") // crawlarm: a hand holding a weapon in one hand moves with this share of its side's crawl stroke, its aim kept (0..1)
 QVR_TUNABLE(vr_flat_crawl_pitch, "10") // and its fingers this far below level (degrees, -90..90)
 QVR_TUNABLE(vr_flat_crawl_roll, "-60") // and rolled this far (degrees, -180..180; mirrored for the left hand)
 QVR_TUNABLE(vr_flat_crawl_knee, "0.35") // the crawl: how far a drawn-up leg's foot comes towards its hip, a share of the leg (0..0.7)

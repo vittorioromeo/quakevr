@@ -11,6 +11,9 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "../vr/vr_flatkick.hpp"
+#include "../vr/vr_box3d.hpp"
+#include "../vr/tunables/vr_tunables_knockdown.hpp"
+#include "console.h"
 
 #include "../vr/tunables/vr_tunables_flat.hpp"
 
@@ -1776,6 +1779,54 @@ float VR_Knockdown_LedgeBackpedal (Ent e, glm::vec3 xForward, float xPush)
 	return G->TRUE_;
 }
 
+// stagger2 (his words 2026-12-01, words_1201flat5 item 8: "Shoving/kicking an enemy while they're playing the stagger
+// animation after an initial shove/kick should impart more velocity and likely cause them to topple. At the moment it seems
+// that shoving/kicking an enemy a second time while they're backpedaling doesn't have any effect on them"): a blow on one
+// staggering as a ragdoll (.vr_knockdown 1, .vr_kd_stagger) was turned away here as knocked down already (and by
+// VR_Knockdown_GetUpShove: not rising), its stagger going on untouched. Now VR_Knockdown_Try rolls it as any blow (its
+// `chance`: the stamina's cut, the kick's, the hands') times vr_knockdown_restagger_topple: under it, over at once (a fall
+// along the blow, its push added); else its stagger begun again along the new blow's carry and what was left of the first's
+// (box3d::ragdollRestagger), its balance from the roll as a fresh stagger's. False: not staggering after all.
+float VR_Knockdown_Restagger (Ent e, glm::vec3 xForward, float xPush, float chance)
+{
+	QCPP_VM ();
+	const float topple = qbi::min_ (1.0f, chance * qbi::max_ (0.0f, qvr::vr_knockdown_restagger_topple.value));
+	const float roll = qbi::random ();
+	const bool over = roll < topple;
+	const float balance = qbi::min_ (1.0f, qbi::max_ (0.0f, 0.5f + ((roll - topple) * G->VR_MELEE_WRIST_POMMEL_)));
+	const float reach = qc::VR_Shove_Reach (e); // (the new blow's launch: VR_Push's, just set)
+	const int how = qvr::box3d::ragdollRestagger (e.ed (), xForward, xPush, balance, reach, qbi::max_ (1.0f, G->vr_kd_stagger_far), over);
+	if (qvr::flatkick::gameFlatBlow ())
+	{
+		qvr::flatkick::GameReport& r = qvr::flatkick::gameReport ();
+		r.restaggerChance = topple;
+		r.restaggers += how != 0 ? 1 : 0;
+		r.restaggerTopples += how == 1 ? 1 : 0;
+	}
+	if (qbi::cvar_hget (G->cvarh_vr_knockdown_debug) != 0.0f)
+	{
+		Con_Printf ("knockdown: %s struck again staggering: topple chance %.2f (its %.2f x %g), roll %.2f: %s\n",
+		            PR_GetString (E (e)->classname.bits ()),
+		            topple,
+		            chance,
+		            qvr::vr_knockdown_restagger_topple.value,
+		            roll,
+		            how == 1   ? "over at once"
+		            : how == 2 ? "staggering on"
+		                       : "not staggering (nothing done)");
+	}
+	if (how == 0)
+	{
+		return 0.0f;
+	}
+	// (Its think's stagger watch: its time anew (VR_KD_STAGGER_MOST from now); toppled, ragdollstaggered's 0 takes it down.)
+	e.set (&qfields::vr_kd_since, G->time);
+	e.set (&qfields::vr_kd_dir, xForward);
+	e.set (&qfields::vr_kd_balance, balance);
+	e.set (&qfields::nextthink, G->time + 0.0500000007f);
+	return G->TRUE_;
+}
+
 // vr_knockdown.qc:874
 float VR_Knockdown_Try (Ent e, glm::vec3 xForward, float xKind, float xHand, float xPush)
 {
@@ -1795,7 +1846,9 @@ float VR_Knockdown_Try (Ent e, glm::vec3 xForward, float xKind, float xHand, flo
 		t1 = !(float)((int)self->flags & (int)G->FL_CLIENT_);
 	}
 	t0 = (t0 || t1) || E (e)->health <= 0.0f;
-	t1 = E (e)->vr_knockdown;
+	// stagger2: one staggering as a ragdoll is rolled as any (VR_Knockdown_Restagger after its chance below).
+	const bool again = E (e)->vr_knockdown == 1.0f && E (e)->vr_kd_stagger != 0.0f;
+	t1 = again ? 0.0f : E (e)->vr_knockdown;
 	t0 = t0 || t1;
 	if (!QI (t0))
 	{
@@ -1834,7 +1887,10 @@ float VR_Knockdown_Try (Ent e, glm::vec3 xForward, float xKind, float xHand, flo
 		return 0.0f;
 	}
 	// VR_Manhandle_Shaken(e); // (a hand's hold may knock it down a moment: vr_foegrab_manhandle_stagger)
-	qc::VR_Manhandle_Shaken (e);
+	if (!again)
+	{
+		qc::VR_Manhandle_Shaken (e);
+	}
 	// float base = monstergroupget(e, MGP_SHOVE) * VR_Poise_Factor(e);
 	t0 = bi::monstergroupget (e, G->IID_WETSUIT_);
 	base = t0 * qc::VR_Poise_Factor (e);
@@ -1915,6 +1971,10 @@ float VR_Knockdown_Try (Ent e, glm::vec3 xForward, float xKind, float xHand, flo
 	t0 = chance * stamina;
 	const float rested = chance; // (kickhit: before the stamina's cut)
 	chance = t0 * qc::VR_KD_Scale (e);
+	if (again)
+	{
+		return qc::VR_Knockdown_Restagger (e, xForward, xPush, chance);
+	}
 	// kickhit (his words 2026-12-01: "Kicking while out of stamina also pushes enemies very far back because the active
 	// ragdoll path isn't taken, the pushing distance when that path isn't taken should be consistent"): a flat blow on a
 	// monster that would have staggered as a ragdoll but for the stamina's cut (its knockdown chance none) still staggers,

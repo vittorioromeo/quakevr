@@ -406,12 +406,13 @@ struct Stagger
     glm::vec3 dir{1.f, 0.f, 0.f}; // level: the shove's way
     float     travel{0.f};        // metres the pin carries its pelvis along dir
     float     time{0.4f};         // s over which (slowing to none)
-    float     balance{0.5f};      // 0 about to fall .. 1 steady
-    float     height{1.f};        // m: its pelvis over its feet as it stood
-    glm::vec3 pelvis0{0.f};       // its pelvis then (world, metres)
-    glm::vec3 lift{0.f};          // its pin's anchor from the stand frame's pelvis to where its pelvis was (metres)
-    glm::vec3 led{0.f};           // ... and from there, where a blade in it has led it (metres; level)
-    float     ledGive{0.f}; // this step: 1/s, how readily its stance gives way to a hold by a blade (0: none holds it)
+    float from{0.f}; // s (its drive's clock, as `time`): its carry's start (struck again staggering: anew there, restagger)
+    float     balance{0.5f}; // 0 about to fall .. 1 steady
+    float     height{1.f};   // m: its pelvis over its feet as it stood
+    glm::vec3 pelvis0{0.f};  // its pelvis then (world, metres)
+    glm::vec3 lift{0.f};     // its pin's anchor from the stand frame's pelvis to where its pelvis was (metres)
+    glm::vec3 led{0.f};      // ... and from there, where a blade in it has led it (metres; level)
+    float     ledGive{0.f};  // this step: 1/s, how readily its stance gives way to a hold by a blade (0: none holds it)
     float     lean{0.f}, leanMost{0.f}; // deg: its middle over its feet now, at most
     float     over{-1.f};               // s after the drive began: leaning past its limit since (-1: not)
     float     farSince{-1.f};           // ... past twice it since
@@ -874,6 +875,11 @@ struct StaggerInfo
     float (*floorBelow)(const glm::vec3& at, float depth){nullptr};
 };
 void beginStagger(State& s, const Parts& p, const StaggerInfo& info, double now);
+// stagger2: its stagger (going) struck again along level `dir`: carried on from where its pin's anchor is along what was
+// left of its carry and `more` metres along `dir` (summed), over a fresh carry's time from now; its balance the lesser of
+// its own and `balance` (under half: it gives way after a beaten one's steps from here); its pelvis at the new carry's
+// first speed (the old one's taken off), its top pushed by `push` as a fresh stagger's. Its feet and steps go on.
+void restagger(State& s, const Parts& p, const glm::vec3& dir, float more, float push, float balance, double now);
 
 // A fall (the drive begun or going): towards level `dir`, the arms bracing, the torso and head keeping some tone, the
 // legs giving; parts `slack` (with their limbs) for `slackTime` s (a throw's held ones); `curl`: a throw (more tone in

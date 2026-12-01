@@ -237,6 +237,7 @@ struct FlatState
     glm::vec3 local[2]{glm::vec3{0.f}, glm::vec3{0.f}};
     float     hang[2]{0.f, 0.f}; // how far an empty hand has gone to hanging at rest (poseHands)
     float guard[2]{0.f, 0.f}; // that rest's share of the guard (vr_flat_empty_hand_pose: 1 the guard, 0 relaxed), eased
+    float crawlHeld[2]{0.f, 0.f}; // crawlarm: how far a hand holding a weapon in one hand joins the crawl (crawlHeldPose), eased
     // The melee parry's guard (vr_flat_parry_*): each hand's linear share of the way into it (0..1; parryShare eases it),
     // whether the right mouse button asks for it, and the times it was last asked for and last reached (the status).
     float  parry[2]{0.f, 0.f};
@@ -1033,6 +1034,25 @@ constexpr float armSwingBack = 0.6f;
 // reaches out to Crawl Reach, lifted (Crawl Lift), and pulls back along the floor to Crawl Pull. A hand in the guard
 // (`guard`: both hands empty) crawls only while moving; still, it keeps its guard. Shares of the arm off the shoulder,
 // in the hang's level frame (`at`), and the hand's pitch and roll, eased in by how far down he is.
+[[nodiscard]] float crawlReach()
+{
+    return za::clamp(vr_flat_crawl_reach.value, -0.5f, 1.f);
+}
+[[nodiscard]] float crawlPull()
+{
+    return za::clamp(vr_flat_crawl_pull.value, -0.5f, 1.f);
+}
+
+// Hand `h`'s crawling stroke now, off the middle of its reach and pull, at the full crawl (shares of the arm, the
+// hang's level frame): x ahead (Crawl Reach to Crawl Pull and back), z the lift (Crawl Lift on the way forward: the
+// reach growing, the second half of its cycle). The two hands in turn.
+[[nodiscard]] glm::vec2 crawlStroke(int h, const avatar::GaitNow& g)
+{
+    const float psi = g.crawlPhase + (h == HAND_OFF ? glm::pi<float>() : 0.f);
+    return {0.5f * (crawlReach() - crawlPull()) * za::cos(psi),
+            za::clamp(vr_flat_crawl_lift.value, 0.f, 0.5f) * za::max(0.f, -za::sin(psi))};
+}
+
 void crawlPose(int h, float guard, float natural, float sideOf, glm::vec3& at, float& pitchTo, float& rollTo)
 {
     const float lying = proneShare();
@@ -1046,12 +1066,9 @@ void crawlPose(int h, float guard, float natural, float sideOf, glm::vec3& at, f
     {
         return;
     }
-    const float reach = za::clamp(vr_flat_crawl_reach.value, -0.5f, 1.f);
-    const float pull  = za::clamp(vr_flat_crawl_pull.value, -0.5f, 1.f);
-    const float psi   = g.crawlPhase + (h == HAND_OFF ? glm::pi<float>() : 0.f);
-    const float ahead = 0.5f * (reach + pull) + 0.5f * (reach - pull) * za::cos(psi) * g.crawl;
-    // (lifted on the way forward: the reach growing, the second half of its cycle)
-    const float     lift    = za::clamp(vr_flat_crawl_lift.value, 0.f, 0.5f) * za::max(0.f, -za::sin(psi)) * g.crawl;
+    const glm::vec2 stroke  = crawlStroke(h, g) * g.crawl;
+    const float     ahead   = 0.5f * (crawlReach() + crawlPull()) + stroke.x;
+    const float     lift    = stroke.y;
     const glm::vec3 crawlAt = glm::vec3{ahead,
                                         sideOf * za::clamp(vr_flat_crawl_out.value, -0.5f, 1.f),
                                         -za::clamp(vr_flat_crawl_down.value, -0.5f, 1.f) + lift} *
@@ -1059,6 +1076,39 @@ void crawlPose(int h, float guard, float natural, float sideOf, glm::vec3& at, f
     at += (crawlAt - at) * w;
     pitchTo += (za::clamp(vr_flat_crawl_pitch.value, -90.f, 90.f) - pitchTo) * w;
     rollTo += (sideOf * za::clamp(vr_flat_crawl_roll.value, -180.f, 180.f) - rollTo) * w;
+}
+
+// crawlarm (his words 2026-12-01: "An hand holding a weapon 1H should also participate to the laying down crawling
+// animation, but with less intensity"): lying down and crawling, a hand holding a weapon in one hand moves with its own
+// side's stroke (crawlStroke: the free hand's reach, pull and lift) by Crawl: Held Weapon Motion (vr_flat_crawl_gun_share),
+// its aim kept, as the swim stroke's held weapon (vr_flat_swim_gun_share). Not a weapon held in two hands (the free hand
+// on its grip, the melee two-handed stance, a pole), nor while the hand does anything else (a shot, a blow, the parry,
+// the sights, a reload's trip, a grab, the grenade, the hands' swap): eased out of it and back at handEase. Flat-screen
+// only (a headset's hands are its controllers'), the player's own hands (a bot's body is posed from its own gait).
+void crawlHeldPose(hands::State& s, int h, float yaw, float dt)
+{
+    const int   slot = heldIn(h);
+    const bool  own = slot >= 0 && !twohand::poleWeapon(slot) && !client::attacking(h) && !punching(h) && !shoving(h) &&
+                      parryShare(h) <= 0.f && !flatreload::busy(h) && !flatfgrab::busy(h) && !flatgrenade::busy(h) &&
+                      !flatswap::busy() && flatsight::poseShare() <= 0.01f;
+    const float want  = own ? (1.f - flatsight::pinShare(1 - h)) * (1.f - melee2HShare(h)) : 0.f;
+    float&      in    = fs().crawlHeld[h];
+    in                = slot < 0 ? 0.f : dt > 0.f ? in + (want - in) * ease(handEase, dt) : in;
+    const float lying = proneShare();
+    if (in <= 0.f || lying <= 0.f)
+    {
+        return;
+    }
+    const avatar::GaitNow g = avatar::ownGait();
+    const float           w = in * lying * g.crawl * za::clamp(vr_flat_crawl_gun_share.value, 0.f, 1.f) * armNatural();
+    if (w <= 0.f)
+    {
+        return;
+    }
+    glm::vec3 levelFwd, levelRight, levelUp;
+    hands::angleVectors({0.f, yaw, 0.f}, levelFwd, levelRight, levelUp);
+    const glm::vec2 stroke = crawlStroke(h, g);
+    s.pos[h] += (levelFwd * stroke.x + levelUp * stroke.y) * w;
 }
 
 // A lying-down gun pose number at the look `pitch` (Quake's: positive down): `level` at a level look, going to `down`
@@ -3380,7 +3430,7 @@ void pollKeys()
     // view never reaches into the ceiling of a vent the box just passes: 12 at the default 16.)
     const float boxTop = za::max(12.f, vr_prone_height.value);
     const float eye = za::clamp(vr_flat_prone_eye.value, 6.f, za::max(6.f, za::min(vr_prone_eye.value - 2.f, boxTop - 4.f)));
-    return za::clamp(cl.viewheight + 24.f - eye, 0.f, 44.f);
+    return za::clamp(cl.viewheight + 24.f + eyeLift() - eye, 0.f, 68.f); // (deskcam: from the lifted standing eyes)
 }
 
 // Underwater (waterlevel >= 2: swimming depth or submerged): crouch keys swim down without crouching when
@@ -3886,10 +3936,10 @@ void pollKeysFlat()
     // over his own lowered eyes, its cap always under them, and capping by it dragged the view down in steps of a box
     // (8 units a frame: the crouch looked instant). localEyeCap says nothing then (-1).
     const float cap  = qvr::hull::localEyeCap();
-    const float down = za::clamp(vr_flat_crouch_drop.value, 0.f, 40.f);
+    const float down = za::max(0.f, za::clamp(vr_flat_crouch_drop.value, 0.f, 40.f) + eyeLift()); // (crouchDrop's span)
     if (cap >= 0.f && down > 0.f)
     {
-        const float standEye = cl.viewheight + 24.f;
+        const float standEye = cl.viewheight + 24.f + eyeLift(); // (deskcam: the body's own standing eyes)
         const float least    = za::clamp((standEye - cap) / down, 0.f, 1.f);
         if (keyState().ratio < least)
         {
@@ -4606,10 +4656,30 @@ float crouchDrop()
 {
     // Lying down (vr_flat_key_prone) goes lower than the crouch: the deeper of the two.
     // A slide (vr_flatmove.cpp) takes him vr_flat_slide_drop lower than the crouch.
-    return active() ? za::max(keyState().ratio * za::clamp(vr_flat_crouch_drop.value, 0.f, 40.f),
-                              keyState().proneRatio * proneDrop()) +
-                          flatmove::slideDrop()
-                    : 0.f;
+    // (deskcam: from the lifted standing eyes, eyeLift: the crouch's own drop and the lift, so a full crouch's eyes are
+    // where Quake's put them, inside the same crouched box; lying down measures to its eye height itself: proneDrop.)
+    return active()
+               ? za::max(keyState().ratio * za::max(0.f, za::clamp(vr_flat_crouch_drop.value, 0.f, 40.f) + eyeLift()),
+                         keyState().proneRatio * proneDrop()) +
+                     flatmove::slideDrop()
+               : 0.f;
+}
+
+float bodyEyeLift(float eyeMetres, float m2u)
+{
+    constexpr float quakeEye = DEFAULT_VIEWHEIGHT + 24.f; // Quake's standing eyes over the box's feet (mins z -24)
+    constexpr float most     = 24.f;                      // (avatar.cpp's flatLiftMost: the body height range's ends)
+    return vr_flat_eye_from_body.value != 0.f && eyeMetres > 0.f ? za::clamp(eyeMetres * m2u - quakeEye, -most, most) : 0.f;
+}
+
+float eyeLift()
+{
+    return active() ? bodyEyeLift(units::eyeHeight(), units::metresToUnits()) : 0.f;
+}
+
+float eyeOverOrigin()
+{
+    return cl.viewheight + eyeLift() - crouchDrop();
 }
 
 float proneRatio()
@@ -6065,6 +6135,11 @@ void poseHands(hands::State& s, const glm::vec3& aim)
             s.rot[h].x += (pitchTo - s.rot[h].x) * fs().hang[h];
             s.rot[h].z += (rollTo - s.rot[h].z) * fs().hang[h];
         }
+        // crawlarm: a weapon held in one hand crawls with its side, a little (crawlHeldPose). The player's own hands.
+        if (bot == nullptr)
+        {
+            crawlHeldPose(s, h, aim.y, static_cast<float>(dt));
+        }
         if (propSwing)
         {
             swingOverhead(); // (a prop in the fist: from the guard, back to it)
@@ -7198,7 +7273,7 @@ void traceCrouch(float eyeZ)
         t.left = static_cast<int>(vr_flat_crouch_trace.value);
     }
     t.lastFrame      = host_framecount;
-    const float down = za::clamp(vr_flat_crouch_drop.value, 0.f, 40.f);
+    const float down = za::max(0.f, za::clamp(vr_flat_crouch_drop.value, 0.f, 40.f) + eyeLift()); // (crouchDrop's span)
     // The most the eye may move a frame: the drop over the crouch's time at the ease's steepest (1.5: smoothstep's).
     const float steepest = crouchSmooth() ? 1.5f : 1.f;
     const float allow    = down * steepest * keyState().lastDt / za::clamp(vr_flat_crouch_time.value, 0.05f, 2.f);
@@ -7354,7 +7429,8 @@ extern "C" void VR_FlatViewDrop(float* vieworg, const float* viewangles)
     const glm::vec3 nudge = qvr::flatplay::camShiftWorld(qvr::geom::vec(viewangles));
     vieworg[0] += nudge.x;
     vieworg[1] += nudge.y;
-    vieworg[2] += nudge.z - qvr::flatplay::crouchDrop();
+    // (deskcam: the body's own standing eyes, eyeLift, before the crouch's drop from them)
+    vieworg[2] += nudge.z + qvr::flatplay::eyeLift() - qvr::flatplay::crouchDrop();
     qvr::flatplay::traceCrouch(vieworg[2]);
     qvr::flatplay::traceViewOrg = {vieworg[0], vieworg[1], vieworg[2]};
 }

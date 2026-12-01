@@ -1,0 +1,9 @@
+# shove_again: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Flat-screen or VR: a shove or kick on
+# an enemy already staggering back from one carries it on farther and mostly topples it (ROUND26.md "stagger2";
+# vr_flat_restagger_test).
+title Flat-screen or VR: shove a staggering enemy again
+map vrtesthall
+god
+notarget
+spawn "Grunt" 96 0
+hint Shove or kick the grunt; while it is still backpedalling from the blow, step after it and shove or kick it again. Before, the second blow did nothing; now it mostly goes over at once (its knockdown chance times Shove Again: Topple Boost, 2.5x), and when it keeps its feet it is carried on farther back (what was left of the first push plus a fresh one) and less steady. A grunt the first blow beat falls on its own within a few steps. Debug > Tunables > Shove Again rows tune it (Extra Carry 1x, Topple Boost 2.5x).

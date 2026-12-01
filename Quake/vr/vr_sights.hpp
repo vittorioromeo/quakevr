@@ -30,4 +30,20 @@ void init(); // vr_sight_front_test: the front post table against the models' sk
 [[nodiscard]] bool lavaSighted(const char* name);
 [[nodiscard]] bool isSightIndex(int i, bool lava);
 
+// (sightmixed: vr_seat_mixed_test) a probe of the sighted skins' images each seat's views bind (r_alias.c's draws):
+// armed by probeStart, stopped by probeStop; probeCompare reads back the images two seats' views bound of the same
+// skins and measures the hue of the texels where they differ, in each.
+struct ProbeResult
+{
+    int   skins  = 0;    // the sighted skins (and glows) both seats' views bound
+    int   same   = 0;    // ... of them, bound as the same image (one colour in both)
+    int   unread = 0;    // ... whose images couldn't be read back
+    int   texels = 0;    // the texels that differ between the two seats' images
+    float hue[2]{};      // their mean hue (degrees, weighted by saturation and value) in seat A's image, seat B's
+    bool  steady = true; // every seat's views bound one image of each skin while armed
+};
+void                      probeStart();
+void                      probeStop();
+[[nodiscard]] ProbeResult probeCompare(int seatA, int seatB);
+
 } // namespace qvr::sights

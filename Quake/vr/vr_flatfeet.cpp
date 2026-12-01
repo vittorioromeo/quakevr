@@ -28,7 +28,13 @@
 #include "vr_seat.hpp"
 #include "vr_testkit.hpp"
 #include "vr_trace.hpp"
+#include "vr_flatplay.hpp"
+#include "vr_hands.hpp"
+#include "vr_units.hpp"
+#include "render.h"
+#include "cvars/vr_cvars_flat.hpp"
 
+#include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/MinMax.hpp"
 
 namespace qvr::flatfeet
@@ -140,6 +146,23 @@ float gap(const Feet& f)
 namespace
 {
 
+// deskcam: this seat's view as last drawn (VR_FlatViewDrop's, before a lean), its posed head and its flat body's own
+// eye height, each over its box's feet (the server's box: a local game). False: not in a local flat-screen game.
+[[nodiscard]] bool eyeHeights(float& view, float& head, float& body)
+{
+    if (!flatplay::active() || !sv.active || cl.viewentity < 1 || cl.viewentity > svs.maxclients ||
+        !svs.clients[cl.viewentity - 1].edict)
+    {
+        return false;
+    }
+    const edict_t* p    = svs.clients[cl.viewentity - 1].edict;
+    const float    feet = p->v.origin[2] + p->v.mins[2];
+    view                = flatplay::lastViewOrigin().z - feet;
+    head                = hands::current().head.z - feet;
+    body                = units::eyeHeight() * units::metresToUnits();
+    return true;
+}
+
 void feetFloor_f()
 {
     if (cls.state != ca_connected || !cl.worldmodel)
@@ -176,6 +199,46 @@ void feetFloor_f()
                        f.sole[1] - f.floor[1]);
         }
     }
+    float view = 0.f, head = 0.f, body = 0.f;
+    if (eyeHeights(view, head, body))
+    {
+        Con_Printf("vr_feet_floor: eyes: view %.2f, posed head %.2f, body %.2f units over your box's feet (lift %.2f)\n",
+                   view,
+                   head,
+                   body,
+                   flatplay::eyeLift());
+    }
+}
+
+// vr_flat_eye_test (deskcam; Misc/quakevr/flat_eye_test.sh): standing still in flat play, this seat's view as last
+// drawn and its posed head at its body's own eye height over its box's feet (vr_flat_eye_from_body 1), its lower foot
+// on the floor. Prints "flat_eye_test: N passed, M failed".
+void eyeTest_f()
+{
+    testkit::Tally tally;
+    const auto     check = [&](const bool ok, const char* what)
+    {
+        if (tally.check(ok, "flat_eye_test", what))
+        {
+            Con_Printf("flat_eye_test: PASS %s\n", what);
+        }
+    };
+    float view = 0.f, head = 0.f, body = 0.f;
+    if (!eyeHeights(view, head, body))
+    {
+        check(false, "in a local flat-screen game");
+    }
+    else
+    {
+        const bool on = vr_flat_eye_from_body.value != 0.f;
+        check(!on || za::abs(view - body) < 0.5f,
+              va("the view %.2f units over the feet, the body's eye height %.2f", view, body));
+        check(za::abs(head - view) < 0.5f, va("the posed head %.2f units over the feet, with the view", head));
+        Feet        f;
+        const float gap = ownFeet(f) ? za::min(f.sole[0] - f.floor[0], f.sole[1] - f.floor[1]) : 99.f;
+        check(za::abs(gap) < 0.5f, va("the lower foot on the floor (%.2f units over it)", gap));
+    }
+    testkit::verdict("flat_eye_test", tally.passed, tally.failed);
 }
 
 // ---- vr_flat_feet_test ----
@@ -240,6 +303,8 @@ struct FeetTest
     int            index{0};
     int            phase{0};
     Range          own[2], other[2]; // per seat: its own body, its copy of the other seat's
+    Range view[2], head[2]; // deskcam: per seat, its drawn view's and its posed head's height over its box's feet
+    float bodyEye[2]{};     // ... and its flat body's own eye height (units)
 } test;
 
 bool check(const bool ok, const char* what)
@@ -312,6 +377,15 @@ void sample(const int s)
     {
         test.other[s].add(gap(f));
     }
+    // deskcam: this seat's view (as just drawn) and posed head over its box's feet (the server's box: a local game)
+    if (sv.active && playerOf(s) > 0 && playerOf(s) <= svs.maxclients && svs.clients[playerOf(s) - 1].edict)
+    {
+        const edict_t* p    = svs.clients[playerOf(s) - 1].edict;
+        const float    feet = p->v.origin[2] + p->v.mins[2];
+        test.view[s].add(r_refdef.vieworg[2] - feet);
+        test.head[s].add(hands::current().head.z - feet);
+        test.bodyEye[s] = units::eyeHeight() * units::metresToUnits();
+    }
 }
 
 void judge(const Case& c)
@@ -347,6 +421,25 @@ void judge(const Case& c)
             {
                 check(r.lo >= -flatTolerance, line);
             }
+        }
+        // deskcam (vr_flat_eye_from_body 1): standing still on the flat floor, the seat sees from its body's own eye
+        // height and its posed head is there (no floor raised, the legs full length: the feet checks above).
+        if (c.strict && !c.crouch && vr_flat_eye_from_body.value != 0.f)
+        {
+            const Range& v = test.view[s];
+            const Range& h = test.head[s];
+            const float  e = test.bodyEye[s];
+            check(v.n > 0 && h.n > 0 && za::max(za::abs(v.lo - e), za::abs(v.hi - e)) < flatTolerance &&
+                      za::max(za::abs(h.lo - e), za::abs(h.hi - e)) < flatTolerance,
+                  va("%s: seat %d's eyes at its body's eye height %.2f units over its feet (view %.2f .. %.2f, head "
+                     "%.2f .. %.2f)",
+                     c.name,
+                     s + 1,
+                     static_cast<double>(e),
+                     static_cast<double>(v.lo),
+                     static_cast<double>(v.hi),
+                     static_cast<double>(h.lo),
+                     static_cast<double>(h.hi)));
         }
     }
 }
@@ -444,6 +537,7 @@ void testFrameOn()
                         Cbuf_AddText("seat 1 +flatcrouch; seat 2 +flatcrouch\n");
                     }
                     t.own[0] = t.own[1] = t.other[0] = t.other[1] = Range{};
+                    t.view[0] = t.view[1] = t.head[0] = t.head[1] = Range{};
                     t.phase                                       = 1;
                     t.frames                                      = 0;
                     return;
@@ -528,6 +622,7 @@ void init()
 {
     Cmd_AddCommand("vr_feet_floor", feetFloor_f);
     Cmd_AddCommand("vr_flat_feet_test", test_f);
+    Cmd_AddCommand("vr_flat_eye_test", eyeTest_f); // (deskcam)
 }
 
 } // namespace qvr::flatfeet

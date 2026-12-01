@@ -489,15 +489,22 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
     const Bind& bd = bind();
     b.m2w          = detail::metresToUnits() * (scale > 0.f ? scale : detail::bodyScale());
     b.floorZ       = s.head.z - s.headHeight * detail::metresToUnits();
-    // flatfeet (his feedback 2026-11-29: "in flatscreen mode it seems like the players' feet penetrate the floor a little
-    // bit, this is noticeable in splitscreen"): a flat-screen body's head stands at Quake's view height over its box's feet
-    // (46 units), not at its body height (vr_flat_body_height: 1.55 m at vr_world_scale 1.2 is 48.8 units), so the floor
-    // the head's height gives was 2.8 units under the box's: the feet sank. Its floor is raised to the box's (the legs fitted
-    // that much shorter: legFit, the trunk where it was), and its feet stand on its box's floor (footFloorZ: the local body's
-    // floorZ also rides the view's bob and a step's easing with the drawn body; the feet do not).
-    const bool flatBody = posingOther() ? subject->flat : localFlat();
+    // flatfeet (his feedback 2026-11-29: "in flatscreen mode it seems like the players' feet penetrate the floor a
+    // little bit, this is noticeable in splitscreen"): a flat-screen body's head stands at Quake's view height over its
+    // box's feet (46 units), not at its body height (vr_flat_body_height: 1.55 m at vr_world_scale 1.2 is 48.8 units),
+    // so the floor the head's height gives was 2.8 units under the box's: the feet sank. Its floor is raised to the
+    // box's (the legs fitted that much shorter: legFit, the trunk where it was), and its feet stand on its box's floor
+    // (footFloorZ: the local body's floorZ also rides the view's bob and a step's easing with the drawn body; the feet
+    // do not). deskcam (his words 2026-12-01: "Let's try lifting the camera and un-shortening the legs"): with vr_flat_eye_from_body
+    // on (the default) a flat body's head stands at its own eye height over its box's feet (flatplay::bodyEyeLift over
+    // Quake's 46: his client lifts his view, his posed head and the head his moves send, so another's copy comes lifted
+    // too), the floor its head gives is its box's already: nothing raised, the legs full length. (Another's lift is
+    // taken as this client's setting gives it: the same in one process, splitscreen and the desk seat.)
+    const bool  flatBody  = posingOther() ? subject->flat : localFlat();
+    const float m2uFloor  = detail::metresToUnits();
     const float floorLift = flatBody && s.standingHeight > 0.f
-                                ? za::clamp(s.standingHeight * detail::metresToUnits() - (DEFAULT_VIEWHEIGHT + flatBoxFeet),
+                                ? za::clamp(s.standingHeight * m2uFloor - (DEFAULT_VIEWHEIGHT + flatBoxFeet) -
+                                                flatplay::bodyEyeLift(s.standingHeight, m2uFloor),
                                             -flatLiftMost,
                                             flatLiftMost)
                                 : 0.f;

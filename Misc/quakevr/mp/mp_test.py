@@ -92,6 +92,9 @@ Tests:
              his seated body, his nailgun's magazine in the server's hull of it (B6b); B's armour's plates (yellow,
              their pieces) on A's copy of his body, fewer as his armour wears; A's view of B (B6c).
     flatbody  a flat-screen B's body as A draws it is at his flat body height (B6b).
+    bodysync  (mpbodysync) flat A kicks, stomps, leg sweeps and wall jumps: B's copy of him moves its leg as A's own
+             body does (vr_mp_legtrace on both: frame by frame within 6 units at the best lag) and has his body
+             action; B hears the stomp's swooshes. Red: A sending none (vr_mp_test_noaction 1), B's copy stands still.
     disarm   (B10) A holds a shotgun out; B's hand closes on it and pulls gently: it slips off; B yanks: it is his. B tosses
              it to A, who takes it. B's holsters as A draws them (a shotgun in each slot, one drawn, after his death). A
              shell, a nail magazine and a rocket from A's pouch let fall: B's hand takes each up and lets it go at his
@@ -202,6 +205,7 @@ The last line is the verdict, "mp_<test>: N passed, M failed".
 """
 
 import argparse
+import bisect
 import math
 import os
 import random
@@ -2200,6 +2204,259 @@ def slide(s, flat=True):
                 own[0] >= SLIDE_SHARE, "sliding %.2f, pitch %.1f" % own)
     s.check("%s slides: A's copy of his body in the slide pose too, leant back (the server's word)" % what,
             copy[0] >= SLIDE_SHARE and copy[1] < -1.0, "sliding %.2f, pitch %.1f; after %d reports" % (copy + (n,)))
+
+
+# mp_bodysync (mpbodysync, his words 2026-12-01: "Also check if the same issue is present in multiplayer"): flatanimsync's
+# body actions (bodyaction::State in the move, QVR_NET_VERSION 54) seen by a remote client. The numbers are
+# seat_sync_test flatlegs's (vr_seatsync.cpp: legsTolerance, legsMoved).
+BODYSYNC_TOL = 6.0       # units: B's copy's ankle (off its pelvis) within this of A's own, frame by frame at the best lag
+BODYSYNC_MOVED = 10.0    # units: A's own ankle moves at least this (the action ran)
+BODYSYNC_STILL = 3.0     # units: the red check's copy (no action sent) moves its ankle at most this
+BODYSYNC_LAGS = (-0.05, 0.5)  # s: the copy's lag behind A's own trace tried (cl.time on each, B's interpolation delay)
+BODYSYNC_SLACK = 1.0 / 72.0  # s: each frame's lag give or take this (the action reaches B in the server's 72 Hz
+# messages, two processes' clocks: in the first runs the worst frames, 6-7 units off, were the fast kicks' and sweeps'
+# frames 4-14 ms out of step at 500-1000 u/s; seat_sync_test's one process has no such step)
+BODYSYNC_SECONDS = 2.0   # s of each client's game time traced (vr_mp_legtrace): the press and the action's end in it
+BODYSYNC_STANCE = 4.0    # units: A's own ankles and B's copy's at rest at most this apart before a press (the copy's
+# stance stood 2.5 units wider in the first runs)
+BODYSYNC_GAP = 128.0    # units: B watches A from this far
+STOMP_SOUND = "sound:vr/shove.wav"  # stomp3's swooshes (flatkick::otherSounds: the knee up's, the foot down's)
+
+
+def legs_of(lines):
+    """vr_mp_legtrace's lines -> [(ct, kind, flags, (left ankle off the pelvis), (right))]."""
+    out = []
+    for l in lines:
+        m = re.match(r"mp_legs: ent=\d+ ct=(\S+) k=(\d+) fl=(\d+) s=\S+ l=(\S+) (\S+) (\S+) r=(\S+) (\S+) (\S+)", l.strip())
+        if m:
+            v = [float(x) for x in m.groups()]
+            out.append((v[0], int(v[1]), int(v[2]), tuple(v[3:6]), tuple(v[6:9])))
+    return out
+
+
+def legs_rest(trace, leg):
+    """The ankle `leg` (3 left, 4 right) at the press: the frame before the trace's first with a body action (none: its
+    first frame). The comparisons are from there: a copy's standing stance is not a body action's (a remote copy's feet
+    stood up to 2.5 units off A's own at rest), and A's feet may still step from setpos's place at the trace's start."""
+    first = next((i for i, p in enumerate(trace) if p[1] != 0), 0)
+    return trace[max(first - 1, 0)][leg]
+
+
+def legs_peak(trace, leg):
+    """The ankle `leg`'s farthest from where it was at the press (legs_rest), over the trace from the press on."""
+    rest = legs_rest(trace, leg)
+    first = next((i for i, p in enumerate(trace) if p[1] != 0), 0)
+    return max((dist(p[leg], rest) for p in trace[first:]), default=0.0)
+
+
+def legs_at(trace, t, leg):
+    """The ankle `leg` at time `t` (linear between the trace's samples) or None outside it."""
+    if not trace or t < trace[0][0] or t > trace[-1][0]:
+        return None
+    i = max(bisect.bisect_left([p[0] for p in trace], t), 1)
+    p, q = trace[i - 1], trace[i]
+    u = 0.0 if q[0] <= p[0] else (t - p[0]) / (q[0] - p[0])
+    return tuple(a + (b - a) * u for a, b in zip(p[leg], q[leg]))
+
+
+def legs_gap(own, copy, leg):
+    """The copy's ankle against A's own (each from where it was at the press: legs_rest) over A's action and 0.1 s
+    after it, the copy `lag` s behind give or take BODYSYNC_SLACK (the nearest of its places then): the worst frame's
+    gap at the best lag -> (gap, lag, frames compared)."""
+    acting = [p[0] for p in own if p[1] != 0]
+    if not acting:
+        return 1e9, 0.0, 0
+    window = [p for p in own if acting[0] <= p[0] <= acting[-1] + 0.1]
+    own_rest, copy_rest = legs_rest(own, leg), legs_rest(copy, leg)
+    off = tuple(c - o for o, c in zip(own_rest, copy_rest))
+    best = (1e9, 0.0, 0)
+    lag = BODYSYNC_LAGS[0]
+    while lag <= BODYSYNC_LAGS[1]:
+        worst, n = 0.0, 0
+        for p in window:
+            cs = [legs_at(copy, p[0] + lag + k * BODYSYNC_SLACK / 2.0, leg) for k in (-2, -1, 0, 1, 2)]
+            if cs[2] is None:
+                worst = 1e9  # (the copy's trace does not cover this lag)
+                break
+            o = tuple(x + d for x, d in zip(p[leg], off))
+            worst, n = max(worst, min(dist(o, c) for c in cs if c is not None)), n + 1
+        if n and worst < best[0]:
+            best = (worst, lag, n)
+        lag += 1.0 / 144.0
+    return best
+
+
+def bodysync_settled(s, a, b, ea, what, tries=60):
+    """Reports on A and B until A's own body's ankles and B's copy's (off their pelvises) have stood still (within 0.25
+    units) across three reports: the steps after a setpos, a crouch reaching B, done (at most `tries` reports)."""
+    prev, still = None, 0
+    for _ in range(tries):
+        la, lb = reports(s, [a, b])
+        o, c = body_of(la, "mp_body_own").get(ea), body_of(lb, "mp_body").get(ea)
+        if not o or not c:
+            prev, still = None, 0
+            continue
+        now = [tuple(x - y for x, y in zip(f[k], f["pelvis"])) for f in (o, c) for k in ("ankle0", "ankle1")]
+        still = still + 1 if prev and all(dist(x, y) < 0.25 for x, y in zip(now, prev)) else 0
+        prev = now
+        if still >= 2:
+            return max(dist(now[0], now[2]), dist(now[1], now[3]))
+    raise StepFailed("A's feet (his own and B's copy) never stood still before the %s" % what)
+
+
+def bodysync_trace(s, a, b, ea, press, what, seconds=BODYSYNC_SECONDS):
+    """A's own body and B's copy of it traced (vr_mp_legtrace) while `press(a)` starts A's action -> (A's trace, B's,
+    B's sounds round A since the press (near_counts)). First A's feet stand still, his own and B's copy's in the same
+    stance (within BODYSYNC_STANCE): a teleport (setpos) left his own foot 6 units ahead of the copy's, his own body's
+    foot planting, not a body action's; a kick puts them back (at most 3)."""
+    for _ in range(3):
+        off = bodysync_settled(s, a, b, ea, what)
+        if off <= BODYSYNC_STANCE:
+            break
+        s.note("%s: A's own feet %.1f units off B's copy's at rest: a kick first" % (what, off))
+        mk = a.mark()
+        a.cmd("vr_flat_kick_now; vr_mp_legtrace 0 1")
+        a.wait(r"mp_legs: done", 10, mk, "A's kick to stand as his copy (%s)" % what)
+    ma, mb = a.mark(), b.mark()
+    a.cmd("vr_mp_legtrace 0 %g" % seconds)
+    b.cmd("vr_mp_legtrace %d %g" % (ea, seconds))
+    a.wait(r"mp_legs: ", 10, ma, "A tracing his own body (%s)" % what)
+    b.wait(r"mp_legs: ", 10, mb, "B tracing A's copy (%s)" % what)
+    t0 = time.time()
+    press(a)
+    na, _ = a.wait(r"mp_legs: done", 3 * seconds + 10, ma, "A's trace (%s)" % what)
+    nb, _ = b.wait(r"mp_legs: done", 3 * seconds + 10, mb, "B's trace (%s)" % what)
+    heard = near_counts(near_lines(b, ea, time.time() - t0 + 0.5))
+    return legs_of(a.lines[ma:na]), legs_of(b.lines[mb:nb]), heard
+
+
+def bodysync_case(s, a, b, ea, name, press, kind, flag=0, sound=False, red=False, seconds=BODYSYNC_SECONDS):
+    """One action of A's traced on A and on B; checks it ran on A (kind, flag, his ankle moved) and that B's copy of him
+    moved its leg as A's own did (as far; frame by frame within BODYSYNC_TOL at the best lag) and heard its sounds;
+    `red` (A sends no body action: vr_mp_test_noaction 1): B's copy stood still and heard none."""
+    own, copy, heard = bodysync_trace(s, a, b, ea, press, name, seconds)
+    tag = name + (" (red: no body action sent)" if red else "")
+    ran = [p for p in own if p[1] == kind and (flag == 0 or p[2] & flag)]
+    s.check("%s: A's own body action is a %s (kind %d)" % (tag, name, kind), bool(ran),
+            "kinds seen %s in %d frames" % (sorted(set(p[1] for p in own)), len(own)))
+    if not own or not copy:
+        s.check("%s: B traced A's copy" % tag, False, "A %d frames, B %d" % (len(own), len(copy)))
+        return
+    leg = 4 if legs_peak(own, 4) >= legs_peak(own, 3) else 3
+    mine, his = legs_peak(own, leg), legs_peak(copy, leg)
+    s.check("%s: A's own body moves its leg (%.1f units, at least %g)" % (tag, mine, BODYSYNC_MOVED),
+            mine >= BODYSYNC_MOVED, "%s leg, %d frames" % ("right" if leg == 4 else "left", len(own)))
+    swooshes = heard.get(STOMP_SOUND, 0)
+    s.metric("bodysync_%s%s_own" % (name, "_red" if red else ""), mine)
+    s.metric("bodysync_%s%s_copy" % (name, "_red" if red else ""), his)
+    if red:
+        s.check("%s: B's copy of A stands still (its ankle %.1f units at most, %g)" % (tag, his, BODYSYNC_STILL),
+                his <= BODYSYNC_STILL, "A's own %.1f; %d frames on B" % (mine, len(copy)))
+        if sound:
+            s.check("%s: B hears no stomp swoosh from A" % tag, swooshes == 0, "%d" % swooshes)
+        return
+    gap, lag, n = legs_gap(own, copy, leg)
+    s.metric("bodysync_%s_gap" % name, gap)
+    seen = [p for p in copy if p[1] == kind and (flag == 0 or p[2] & flag)]
+    s.check("%s: B has A's body action (a %s)" % (tag, name), bool(seen),
+            "kinds on B %s in %d frames" % (sorted(set(p[1] for p in copy)), len(copy)))
+    s.check("%s: B sees A's leg move as A does (%.1f vs %.1f units; frame by frame %.1f apart at worst, at most %g)"
+            % (tag, his, mine, gap, BODYSYNC_TOL),
+            abs(his - mine) <= BODYSYNC_TOL and gap <= BODYSYNC_TOL,
+            "%.0f ms behind, %d frames compared" % (lag * 1000.0, n))
+    if sound:
+        s.check("%s: B hears A's stomp swooshes (the knee up's and the foot down's)" % tag, swooshes >= 2,
+                "%d %s; B's sounds round A: %s" % (swooshes, STOMP_SOUND,
+                                                   sorted(k for k in heard if k.startswith("sound:")) or "-"))
+
+
+def bodysync_place(s, srv, a, b, ea, eb, at, yaw, pitch=0.0):
+    """A at `at` facing `yaw` (looking `pitch` down), B BODYSYNC_GAP units north of him facing south (A's legs in his
+    sight: e1m1's way north of OPEN_SPOT is open); both at rest."""
+    put_at(srv, b, eb, (at[0], at[1] + BODYSYNC_GAP, at[2]), 270)
+    put_at(srv, a, ea, at, None)
+    a.cmd("setpos %.1f %.1f %.1f %.1f %.1f 0; noclip" % (at[0], at[1], at[2], pitch, yaw))
+    a.quiet(r"mp_(move|pos): ", 0.5, 20, "A at rest")
+
+
+def bodysync_crouched(s, a, ea, standing):
+    """A's own pelvis (mp_body_own) at least 6 units under `standing` (his +flatcrouch settled; at most 40 reports)."""
+    for _ in range(40):
+        o = body_of(reports(s, [a])[0], "mp_body_own").get(ea)
+        if o and o["pelvis"][2] <= standing - 6.0:
+            return
+    raise StepFailed("A never crouched (+flatcrouch)")
+
+
+def bodysync_walljump(s, srv, a, ea, tries=4):
+    """A's press: he jumps off the floor against the wall he faces (+forward held), and in the air jumps again: a wall
+    jump (the server's "walljump:" line, vr_walljump_debug; at most `tries` jumps, each waiting on his rise)."""
+    def press(inst):
+        for _ in range(tries):
+            ms = srv.mark()
+            z0 = (org_of(status(srv), "mp_client", "slot", ea - 1) or [0, 0, 0])[2]
+            inst.cmd("+jump")
+            for _ in range(40):  # (off the floor: 8 units up on the server)
+                got = org_of(status(srv), "mp_client", "slot", ea - 1)
+                if got and got[2] >= z0 + 8.0:
+                    break
+            inst.cmd("-jump; wait; +jump")
+            hit = wait_or_none(srv, r"walljump: ", 2, ms)
+            inst.cmd("-jump")
+            if hit:
+                inst.cmd("-forward")
+                return
+            inst.quiet(r"mp_(move|pos): ", 0.3, 10, "A landed")
+        inst.cmd("-forward")
+    return press
+
+
+def bodysync(s):
+    """mpbodysync (2026-12-01): flat A's kick, stomp, leg sweep and wall jump as a remote client B sees them (a dedicated
+    server, two flat clients). vr_mp_legtrace on both: A's own body's ankles off its pelvis each frame, and B's copy of
+    A's; B's copy moves the leg as A's own does (seat_sync_test flatlegs's numbers) and has his body action; B hears the
+    stomp's swooshes (flatkick::otherSounds). Red: A sending no body action (vr_mp_test_noaction 1), B's copy of him
+    stands still through a kick and a stomp, and B hears no swoosh."""
+    s.client_sound = True  # (B's sounds round A: the stomp's swooshes, vr_mp_near)
+    srv, a, b, ea, eb = join(s, flat="AB", srv_first="vr_walljump_debug 1")
+    srv.cmd("vr_walljump_debug 1")
+    kick = lambda inst: inst.cmd("vr_flat_kick_now")
+    bodysync_place(s, srv, a, b, ea, eb, OPEN_SPOT, 90)
+    own = body_of(reports(s, [a])[0], "mp_body_own").get(ea)
+    standing = own["pelvis"][2] if own else OPEN_SPOT[2]
+    bodysync_case(s, a, b, ea, "kick", kick, 1)
+    bodysync_place(s, srv, a, b, ea, eb, OPEN_SPOT, 90, 80.0)
+    bodysync_case(s, a, b, ea, "stomp", kick, 1, flag=4, sound=True)
+    bodysync_place(s, srv, a, b, ea, eb, OPEN_SPOT, 90)
+    a.cmd("+flatcrouch")
+    bodysync_crouched(s, a, ea, standing)
+    bodysync_case(s, a, b, ea, "sweep", kick, 2)
+    a.cmd("-flatcrouch")
+    # The wall jump: A runs south from OPEN_SPOT into the wall (his origin still across 3 reports, 16 units on at
+    # least; at most 120 reports), B behind him.
+    bodysync_place(s, srv, a, b, ea, eb, OPEN_SPOT, 270)
+    a.cmd("+forward")
+    hist = []
+    for _ in range(120):
+        got = org_of(status(srv), "mp_client", "slot", ea - 1)
+        if got:
+            hist.append(got)
+        if (len(hist) >= 3 and dist(hist[-1], OPEN_SPOT[:2] + (hist[-1][2],)) >= 16.0
+                and all(dist(hist[-1], h) < 0.5 for h in hist[-3:])):
+            break
+    wall = hist[-1] if hist else OPEN_SPOT
+    rad = math.radians(270)
+    put_at(srv, b, eb, (wall[0] - math.cos(rad) * BODYSYNC_GAP, wall[1] - math.sin(rad) * BODYSYNC_GAP, wall[2]), 270)
+    s.note("A against the wall at %.0f %.0f %.0f" % tuple(wall))
+    bodysync_case(s, a, b, ea, "walljump", bodysync_walljump(s, srv, a, ea), 3, seconds=8.0)
+    a.cmd("-forward")
+    # Red: no body action sent.
+    a.cmd("vr_mp_test_noaction 1")
+    bodysync_place(s, srv, a, b, ea, eb, OPEN_SPOT, 90)
+    bodysync_case(s, a, b, ea, "kick", kick, 1, red=True)
+    bodysync_place(s, srv, a, b, ea, eb, OPEN_SPOT, 90, 80.0)
+    bodysync_case(s, a, b, ea, "stomp", kick, 1, flag=4, sound=True, red=True)
+    a.cmd("vr_mp_test_noaction 0")
 
 
 ADS_HEAD_EYE = 2.0   # mp_adspose: A's copy of sighted flat B: its drawn eyes within this of B's eye (units; before adspose 5.1, adspose 3.8; the cheek's offset 1.2)
@@ -11608,6 +11865,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             slide(s)
         elif test == "mp_slide_vr":
             slide(s, flat=False)
+        elif test == "mp_bodysync":
+            bodysync(s)
         elif test == "mp_adspose":
             adspose(s)
         elif test == "mp_deathbody":
@@ -11773,6 +12032,7 @@ SUITE = [
     ("mp_flatbody", ()),
     ("mp_slide", ()),
     ("mp_slide_vr", ()),
+    ("mp_bodysync", ()),
     ("mp_adspose", ()),
     ("mp_deathbody", ()),
     ("mp_deathlook", ()),
@@ -11829,7 +12089,7 @@ def in_profile(name, profile):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("test", choices=["coop", "bandwidth", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "grab", "guard", "teleport", "held", "ground", "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "overflow", "overflow_coop"])
+    ap.add_argument("test", choices=["coop", "bandwidth", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "grab", "guard", "teleport", "held", "ground", "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "overflow", "overflow_coop"])
     tree_base = default_base(REPO)
     ap.add_argument("--base", required=tree_base is None, default=tree_base,
                     help="the game folder (id1, quakevr...; default: this checkout's own, the kit's bases/<checkout>/qbase)")
@@ -11898,7 +12158,7 @@ def main_run(args):
     if args.test == "coop":
         ok = run(args, "mp_coop", args.lag, args.jitter, args.loss)
     elif args.test in ("bandwidth", "wpnsync", "wpnsync_flat", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "grab", "guard", "teleport", "held", "ground",
-                       "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "lagcomp", "cmdguard", "disarm", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "overflow", "overflow_coop"):
+                       "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "lagcomp", "cmdguard", "disarm", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "overflow", "overflow_coop"):
         ok = run(args, "mp_" + args.test)
     elif args.test == "voice":
         ok = run(args, "mp_voice", args.lag, args.jitter, args.loss)

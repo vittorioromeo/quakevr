@@ -177,6 +177,7 @@ extern cvar_t vr_flat_tp_death_lift;
 extern cvar_t vr_flat_death_vomit;
 extern cvar_t vr_flat_death_vomit_look;
 extern cvar_t vr_flat_body_height;
+extern cvar_t vr_flat_eye_from_body;
 extern cvar_t vr_flat_mantle;
 extern cvar_t vr_flat_mantle_reach;
 extern cvar_t vr_flat_mantle_height;

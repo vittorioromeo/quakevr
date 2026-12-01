@@ -527,7 +527,7 @@ void stepLean(bool on, float dt)
         // The wall at his side: the eye never goes past what fits, at once (it would show the inside of the wall),
         // and comes back out no faster than the lean's own speed.
         const entity_t& pl = cl_entities[cl.viewentity];
-        const glm::vec3 eye{pl.origin[0], pl.origin[1], pl.origin[2] + cl.viewheight - flatplay::crouchDrop()};
+        const glm::vec3 eye{pl.origin[0], pl.origin[1], pl.origin[2] + flatplay::eyeOverOrigin()};
         const float     side = target > 0.f ? 1.f : -1.f;
         const float     room = leanRoom(eye, cl.viewangles[YAW], side, za::abs(target));
         target               = side * za::min(za::abs(target), room);
@@ -1528,8 +1528,8 @@ void leanTestFrame()
             {
                 const hands::State& s  = hands::current();
                 const entity_t&     pl = cl_entities[cl.viewentity];
-                const glm::vec3 straight{pl.origin[0], pl.origin[1], pl.origin[2] + cl.viewheight - flatplay::crouchDrop()};
-                const float side = glm::dot(s.head - straight, levelRight(cl.viewangles[YAW]));
+                const glm::vec3     straight{pl.origin[0], pl.origin[1], pl.origin[2] + flatplay::eyeOverOrigin()};
+                const float         side = glm::dot(s.head - straight, levelRight(cl.viewangles[YAW]));
                 q_snprintf(line,
                            sizeof(line),
                            "leant right: the eye %.1f units right (of %.0f), roll %.1f (of %.0f), down %.1f",
@@ -1681,9 +1681,9 @@ void leanTestFrame()
             {
                 const hands::State& s  = hands::current();
                 const entity_t&     pl = cl_entities[cl.viewentity];
-                const glm::vec3 straight{pl.origin[0], pl.origin[1], pl.origin[2] + cl.viewheight - flatplay::crouchDrop()};
-                const float way = seatView().lean.cmdR ? 1.f : -1.f;
-                const float out = way * glm::dot(s.head - straight, levelRight(cl.viewangles[YAW]));
+                const glm::vec3     straight{pl.origin[0], pl.origin[1], pl.origin[2] + flatplay::eyeOverOrigin()};
+                const float         way = seatView().lean.cmdR ? 1.f : -1.f;
+                const float         out = way * glm::dot(s.head - straight, levelRight(cl.viewangles[YAW]));
                 // All of the lean, or as far as the hall leaves room that way (leanRoom's lines: the eye, under it, the
                 // weapon's place ahead -- facing the wall, its line sideways can meet the wall's trim), most of it at least.
                 const float room = leanRoom(straight, cl.viewangles[YAW], way, full);
@@ -1919,10 +1919,10 @@ void proneTestFrame()
             if (inPhase > time + 0.2)
             {
                 const entity_t& pl = cl_entities[cl.viewentity];
-                const glm::vec3 straight{pl.origin[0], pl.origin[1], pl.origin[2] + cl.viewheight - flatplay::crouchDrop()};
-                const float side  = glm::dot(s.head - straight, levelRight(cl.viewangles[YAW]));
-                const float dist  = za::clamp(vr_flat_lean_prone_dist.value, 0.f, leanDistMost);
-                const float angle = za::clamp(vr_flat_lean_prone_angle.value, 0.f, leanAngleMost);
+                const glm::vec3 straight{pl.origin[0], pl.origin[1], pl.origin[2] + flatplay::eyeOverOrigin()};
+                const float     side  = glm::dot(s.head - straight, levelRight(cl.viewangles[YAW]));
+                const float     dist  = za::clamp(vr_flat_lean_prone_dist.value, 0.f, leanDistMost);
+                const float     angle = za::clamp(vr_flat_lean_prone_angle.value, 0.f, leanAngleMost);
                 q_snprintf(line,
                            sizeof(line),
                            "lying down, leant right: the eye %.1f units right (of %.0f), roll %.1f (of %.0f), the body's roll %.1f",

@@ -7,6 +7,13 @@
 //   - (phase 2) the window shows seat 2's own view (window::View::Desk), both seats' views drawn every frame, seat 2's
 //     filling the window from its own player, counted as drawn, with flat play's near plane (the window's float depth);
 //     two screenshots of the window (as it joins, and after its walk: its visor booted);
+//   - (sightmixed) each seat's iron sights in its own colour: seat 1's in the headset's eyes, seat 2's in the window (the
+//     sighted skins' images each view bound, read back: the texels that differ between them in each seat's hue), swapped
+//     in without an upload;
+//   - (flatseatleak) the headset's controllers reach seat 1 alone: the VR moving stick walks seat 1, seat 2 stands and its
+//     move has none of it; the VR main hand raised moves seat 1's arm, seat 2's arms (its own view's body, seat 1's view of
+//     it) kept; seat 2's usercmd and VR move (as the server has them) within their idle range under each VR input alone
+//     (the sticks, the hand, the grips, A, X, B and Y, a stick click) and all at once;
 //   - the routing: a desktop key (an SDL key event) presses seat 2's key and bind, not seat 1's; seat 2 walks by it, seat 1
 //     stays; the mouse turns seat 2, not seat 1; a spare controller drives seat 2;
 //   - (phase 3) seat 2's flat play end to end: it takes a nail gun walked over, its holster menu switches weapons, the
@@ -33,6 +40,9 @@
 #include "menu.h"
 #include "SDL_mouse.h"
 #include "vr_seat.hpp"
+#include "vr_sights.hpp"
+#include "vr_engine_render.hpp"
+#include "cvars/vr_cvars_misc_s.hpp"
 
 #include "cvars/vr_cvars_misc_c.hpp"
 #include "vr_api_host.h"
@@ -46,6 +56,7 @@
 #include "cmd.h"
 #include "progs.h"
 #include "server.h"
+#include "world.h"
 #include "console.h"
 #include "screen.h"
 #include "render.h"
@@ -68,9 +79,16 @@
 #include "vr_progs.hpp"
 #include "vr_protocol.hpp"
 #include "vr_testkit.hpp"
+#include "vr_units.hpp"
 #include "vr_window.hpp"
+#include "cvars/vr_cvars_flat.hpp"
+#include "vr_avatar.hpp"
+#include "vr_move.hpp"
+#include "vr_server.hpp"
 
 #include "Zancle/Math/Abs.hpp"
+#include "Zancle/Math/Fabs.hpp"
+#include "Zancle/Math/MinMax.hpp"
 
 #include <SDL.h>
 
@@ -93,19 +111,25 @@ constexpr int         tapFrames = 2; // a tapped desktop key held this long (let
 enum class Step
 {
     Off,
-    WaitGame,  // the local game in play, seat 1 signed on
-    WaitJoin,  // vr_coop_flatseat 1: seat 2 in, signed on, viewing its player
-    View,      // (phase 2) the window shows seat 2's view, both seats drawn
-    Walk,      // W held on the desktop: seat 2 walks
-    Mouse,     // the mouse moved: seat 2 turns
-    Pickup,    // (phase 3) a nail gun at seat 2's feet: it takes it, walked over
-    Switch,    // seat 2's holster menu (R on a holster): another weapon into its hand, then the nail gun back
-    Fire,      // the desktop's mouse button held: seat 2 fires (its nails go down), seat 1's ammo kept
-    Reload,    // R held on the desktop: seat 2's magazine filled again
-    Hurt,      // vr_hurt on seat 2's slot: its health (the server's, its client's), its damage flash; seat 1's kept
-    HeadFire,  // (phase 4) seat 1 fires in the headset (the mock controller's trigger): its magazine or shells go down
-    HeadHurt,  // vr_hurt on seat 1's slot: its health; seat 2's kept
-    Audio,     // the sounds of both listeners: shared, then his own output (the test's sink), each output measured
+    WaitGame, // the local game in play, seat 1 signed on
+    WaitJoin, // vr_coop_flatseat 1: seat 2 in, signed on, viewing its player
+    View,     // (phase 2) the window shows seat 2's view, both seats drawn
+    Sights,   // (sightmixed) seat 1's sight colour in the eyes, seat 2's in the window, swapped without uploads
+    VrStick,  // (flatseatleak) the VR moving stick pushed: seat 1 walks, seat 2 stays (its move has none of it)
+    VrSettle, // the stick let go: both players still again
+    VrHands,  // the VR main hand raised: seat 1's arm follows, seat 2's arms (its own view's, seat 1's view of it) kept
+    Generic,  // seat 2's move and pose idle, then with every VR input at once: the same (within the idle's own range)
+    VrDone,   // the VR input let go: both players still again
+    Walk,     // W held on the desktop: seat 2 walks
+    Mouse,    // the mouse moved: seat 2 turns
+    Pickup,   // (phase 3) a nail gun at seat 2's feet: it takes it, walked over
+    Switch,   // seat 2's holster menu (R on a holster): another weapon into its hand, then the nail gun back
+    Fire,     // the desktop's mouse button held: seat 2 fires (its nails go down), seat 1's ammo kept
+    Reload,   // R held on the desktop: seat 2's magazine filled again
+    Hurt,     // vr_hurt on seat 2's slot: its health (the server's, its client's), its damage flash; seat 1's kept
+    HeadFire, // (phase 4) seat 1 fires in the headset (the mock controller's trigger): its magazine or shells go down
+    HeadHurt, // vr_hurt on seat 1's slot: its health; seat 2's kept
+    Audio,    // the sounds of both listeners: shared, then his own output (the test's sink), each output measured
     AudioCost, // the mixer's cost with his own mix, under a load of looping sounds
     MenuOpen,  // Escape on the desktop: seat 2's own menu, in its view; seat 1's game goes on (it walks, no pause)
     MenuClose, // Escape again: seat 2's menu shut
@@ -130,6 +154,51 @@ enum class Sound
 constexpr float audioWindow = 0.3f; // seconds of the mix measured per sound
 constexpr float costWindow  = 0.5f; // seconds of the mix under the cost step's load
 constexpr int   testChannel = 7;    // the test sound's entity channel (none of the game's)
+
+// (flatseatleak) the VR-input steps
+constexpr int vrStickFrames = 72; // the VR moving stick held this long (1 s)
+constexpr int vrHandFrames  = 36; // the VR hand raised this long before the arms are compared (the IK's eases settled)
+constexpr int phaseFrames = 36; // the generic step's phases: idle (seat 2's own range of its move's fields), then each
+                                // VR input alone (vrInputs), then all of them at once, this long each
+// the generic step's VR inputs: each phase's commands on, then off (the turning stick turns back as long: seat 1 faces
+// as it did for the later steps)
+struct VrInput
+{
+    const char* name;
+    const char* on;
+    const char* half; // half way through (null: nothing)
+    const char* off;
+};
+constexpr VrInput vrInputs[] = {
+    {"moving stick", "vr_mock_stick off 0.7 0.7\n", nullptr, "vr_mock_stick off 0 0\n"},
+    {"turning stick", "vr_mock_stick main 1 0\n", "vr_mock_stick main -1 0\n", "vr_mock_stick main 0 0\n"},
+    {"main hand raised", "vr_mock_hand main 0.3 1.8 -0.5\n", nullptr, "vr_mock_hand main\n"},
+    {"grips",
+     "vr_mock_button main grip 1\nvr_mock_button off grip 1\n",
+     nullptr,
+     "vr_mock_button main grip 0\nvr_mock_button off grip 0\n"},
+    {"A button", "vr_mock_button main primary 1\n", nullptr, "vr_mock_button main primary 0\n"},
+    {"X button", "vr_mock_button off primary 1\n", nullptr, "vr_mock_button off primary 0\n"},
+    {"B and Y buttons",
+     "vr_mock_button main secondary 1\nvr_mock_button off secondary 1\n",
+     nullptr,
+     "vr_mock_button main secondary 0\nvr_mock_button off secondary 0\n"},
+    // (one stick: both at once are the menu, vr_menu_button 1)
+    {"main stick click", "vr_mock_button main stickclick 1\n", nullptr, "vr_mock_button main stickclick 0\n"},
+};
+constexpr int   vrInputCount = static_cast<int>(sizeof(vrInputs) / sizeof(vrInputs[0]));
+constexpr int   vrPhases     = vrInputCount + 1; // each alone, then all at once
+constexpr float armKept      = 0.5f; // units: an arm joint of seat 2 moved no more than this as the VR hand rose
+constexpr float fieldSlack = 0.5f; // a move field past its idle range by more than this (units, degrees): VR input reached it
+// seat 2's move's fields the generic step compares: its usercmd as the server has it, its VR move (from its origin)
+constexpr int         deskFields = 39;
+constexpr const char* deskFieldNames[deskFields] =
+    {"forwardmove", "sidemove",    "upmove",         "cmd pitch",    "cmd yaw",      "cmd roll",   "head pitch",
+     "head yaw",    "head roll",   "play space yaw", "off hand x",   "off hand y",   "off hand z", "main hand x",
+     "main hand y", "main hand z", "off pitch",      "off yaw",      "off roll",     "main pitch", "main yaw",
+     "main roll",   "VR bits",     "buttons",        "head x",       "head y",       "head z",     "drawn off x",
+     "drawn off y", "drawn off z", "drawn main x",   "drawn main y", "drawn main z", "body yaw",   "head height",
+     "origin x",    "origin y",    "origin z",       "view height"};
 
 // seat-shared: vr_seat_mixed_test's own state machine
 struct MixedTest
@@ -161,6 +230,18 @@ struct MixedTest
     Sound sound    = Sound::SharedDesk;
     int   soundEnt = -1;    // the test sound's entity (-1: none playing)
     bool  soundOn  = false; // the sound started and the outputs' stats reset: measuring
+    // (flatseatleak) the VR-input steps' marks
+    vec3_t    home0{};        // seat 1's origin as the VR stick began (put back after the VR steps)
+    float     cmdMax1 = 0.f;  // seat 2's largest move (forward + side + up) the server had while the VR stick pushed
+    glm::vec3 arm0{0.f};      // seat 1's main wrist from its head as the VR hand rose (its own body)
+    glm::vec3 arms1[4]{};     // seat 2's elbows and wrists from its head: its own view's body
+    glm::vec3 arms1Seen[4]{}; // ... and seat 1's view of it
+    bool      seen1 = false, own1 = false, own0 = false;    // which of those bodies were posed
+    float     idleMin[deskFields]{}, idleMax[deskFields]{}; // seat 2's move's fields over the idle frames
+    float     vrDev[deskFields]{}; // ... how far past that range they went in this VR input's phase
+    // (sightmixed) the sights step: each seat's sight settings as it began (put back after), the uploads then
+    char         sightWas[2][3][32]{};
+    unsigned int sightUploads0 = 0;
 } mixedTest;
 
 bool check(const bool ok, const char* what)
@@ -489,6 +570,382 @@ void audioCostFrame()
     toMenuOpen();
 }
 
+// (flatseatleak) seat 2's move as the server has it: its usercmd and its VR move, positions from its origin (false: none)
+[[nodiscard]] bool deskMove(float out[deskFields])
+{
+    edict_t*      p    = playerOf(1);
+    const int     slot = serverSlot(1);
+    const VrMove* m    = p ? server::clientMove(p) : nullptr;
+    if (!m || slot < 0)
+    {
+        return false;
+    }
+    const usercmd_t& c = svs.clients[slot].cmd;
+    const glm::vec3  o{p->v.origin[0], p->v.origin[1], p->v.origin[2]};
+    int              i    = 0;
+    const auto       put3 = [&](const glm::vec3& v)
+    {
+        out[i++] = v.x;
+        out[i++] = v.y;
+        out[i++] = v.z;
+    };
+    put3({c.forwardmove, c.sidemove, c.upmove});
+    put3({c.viewangles[0], c.viewangles[1], c.viewangles[2]});
+    put3(m->headAngles);
+    out[i++] = m->vrYaw;
+    put3(m->hands[HAND_OFF].pos - o);
+    put3(m->hands[HAND_MAIN].pos - o);
+    put3(m->hands[HAND_OFF].rot);
+    put3(m->hands[HAND_MAIN].rot);
+    out[i++] = static_cast<float>(m->vrBits0);
+    out[i++] = static_cast<float>(m->buttons);
+    put3(m->headPos - o);
+    put3(m->drawn[HAND_OFF].handOrigin - o);
+    put3(m->drawn[HAND_MAIN].handOrigin - o);
+    out[i++] = m->body.yaw;
+    out[i++] = m->body.headHeight;
+    out[i++] = o.x;
+    out[i++] = o.y;
+    out[i++] = o.z;
+    out[i++] = p->v.view_ofs[2];
+    return i == deskFields;
+}
+
+// (flatseatleak) an angle field's difference, wrapped (the others' plain)
+[[nodiscard]] bool angleField(const int f)
+{
+    return (f >= 3 && f <= 9) || (f >= 16 && f <= 21) || f == 33;
+}
+
+// (flatseatleak) seat s's own body's arm joints from its head (its view's: avatar::skeleton), side 1 the main hand's
+[[nodiscard]] bool ownArms(const int s, glm::vec3 out[4])
+{
+    const Scope      in(at(s));
+    avatar::Skeleton k;
+    if (!avatar::skeleton(k))
+    {
+        return false;
+    }
+    out[0] = k.elbow[0] - k.head;
+    out[1] = k.wrist[0] - k.head;
+    out[2] = k.elbow[1] - k.head;
+    out[3] = k.wrist[1] - k.head;
+    return true;
+}
+
+// (flatseatleak) seat 1's view of seat 2's body's arm joints from its head
+[[nodiscard]] bool seenArms(glm::vec3 out[4])
+{
+    avatar::Skeleton k;
+    if (!avatar::seatOtherSkeleton(0, serverSlot(1) + 1, k))
+    {
+        return false;
+    }
+    out[0] = k.elbow[0] - k.head;
+    out[1] = k.wrist[0] - k.head;
+    out[2] = k.elbow[1] - k.head;
+    out[3] = k.wrist[1] - k.head;
+    return true;
+}
+
+[[nodiscard]] float armsMoved(const glm::vec3 a[4], const glm::vec3 b[4])
+{
+    float most = 0.f;
+    for (int j = 0; j < 4; j++)
+    {
+        most = za::max(most, glm::distance(a[j], b[j]));
+    }
+    return most;
+}
+
+// (flatseatleak) the VR-input steps: whatever the headset's controllers do reaches seat 1 alone (his words 2026-12-01:
+// the VR player's thumbstick moved the flat-screen player too; his hands' motion moved the flat-screen player's arms).
+void leakFrame()
+{
+    MixedTest& t = mixedTest;
+    switch (t.step)
+    {
+        case Step::VrStick:
+        {
+            if (t.frames == 1)
+            {
+                VectorCopy(playerOf(0)->v.origin, t.start0);
+                VectorCopy(playerOf(1)->v.origin, t.start1);
+                t.cmdMax1 = 0.f;
+                VectorCopy(playerOf(0)->v.origin, t.home0);
+                Cbuf_AddText("vr_mock_stick off 0 1\n");
+                return;
+            }
+            const usercmd_t& c = svs.clients[serverSlot(1)].cmd;
+            t.cmdMax1          = za::max(t.cmdMax1, za::abs(c.forwardmove) + za::abs(c.sidemove) + za::abs(c.upmove));
+            if (t.frames < vrStickFrames)
+            {
+                return;
+            }
+            const float d0 = flatDistance(playerOf(0)->v.origin, t.start0);
+            const float d1 = flatDistance(playerOf(1)->v.origin, t.start1);
+            check(d0 > 16.f, va("the VR stick walked seat 1 (%.1f units)", d0));
+            check(d1 < 4.f, va("the VR stick left seat 2 standing (%.1f units)", d1));
+            check(t.cmdMax1 == 0.f, va("seat 2's move had none of the VR stick (largest %.1f)", t.cmdMax1));
+            Cbuf_AddText("vr_mock_stick off 0 0\n");
+            go(Step::VrSettle);
+            return;
+        }
+        case Step::VrSettle:
+        {
+            const float v0 = glm::length(glm::vec2{playerOf(0)->v.velocity[0], playerOf(0)->v.velocity[1]});
+            const float v1 = glm::length(glm::vec2{playerOf(1)->v.velocity[0], playerOf(1)->v.velocity[1]});
+            if (t.frames < 3 || v0 > 1.f || v1 > 1.f)
+            {
+                return;
+            }
+            glm::vec3 a0[4];
+            t.own0  = ownArms(0, a0);
+            t.arm0  = a0[3];
+            t.own1  = ownArms(1, t.arms1);
+            t.seen1 = seenArms(t.arms1Seen);
+            check(t.own0 && t.seen1,
+                  va("the bodies posed (seat 1's own %d, seat 1's view of seat 2 %d, seat 2's own %d)", t.own0, t.seen1, t.own1));
+            Cbuf_AddText("vr_mock_hand main 0.25 1.75 -0.6\n");
+            go(Step::VrHands);
+            return;
+        }
+        case Step::VrHands:
+        {
+            if (t.frames < vrHandFrames)
+            {
+                return;
+            }
+            glm::vec3 a0[4], a1[4], s1[4];
+            if (t.own0 && ownArms(0, a0))
+            {
+                const float d = glm::distance(a0[3], t.arm0);
+                check(d > 4.f, va("the VR hand raised moved seat 1's arm (its wrist %.1f units)", d));
+            }
+            if (t.own1 && ownArms(1, a1))
+            {
+                const float d = armsMoved(a1, t.arms1);
+                check(d < armKept, va("seat 2's own arms kept as the VR hand rose (moved %.2f units)", d));
+            }
+            if (t.seen1 && seenArms(s1))
+            {
+                const float d = armsMoved(s1, t.arms1Seen);
+                check(d < armKept, va("seat 2's arms as seat 1 sees them kept as the VR hand rose (moved %.2f units)", d));
+            }
+            Cbuf_AddText("vr_mock_hand main\n");
+            go(Step::Generic);
+            return;
+        }
+        case Step::Generic:
+        {
+            float f[deskFields];
+            if (!deskMove(f))
+            {
+                check(false, "seat 2's move known to the server");
+                go(Step::Walk);
+                return;
+            }
+            const int  ph = (t.frames - 1) / phaseFrames; // 0 idle, 1..vrInputCount one VR input, vrPhases all of them
+            const int  at = (t.frames - 1) % phaseFrames;
+            const auto send = [](const int phase, const int which)
+            {
+                // which: 0 on, 1 half way, 2 off
+                for (int k = 0; k < vrInputCount; k++)
+                {
+                    if (phase == vrPhases || phase == k + 1)
+                    {
+                        const VrInput& v = vrInputs[k];
+                        const char*    c = which == 0 ? v.on : which == 1 ? v.half : v.off;
+                        if (c)
+                        {
+                            Cbuf_AddText(c);
+                        }
+                    }
+                }
+            };
+            if (ph == 0)
+            {
+                for (int i = 0; i < deskFields; i++)
+                {
+                    t.idleMin[i] = at == 0 ? f[i] : za::min(t.idleMin[i], f[i]);
+                    t.idleMax[i] = at == 0 ? f[i] : za::max(t.idleMax[i], f[i]);
+                    t.vrDev[i]   = 0.f;
+                }
+                if (at == phaseFrames - 1)
+                {
+                    send(1, 0);
+                }
+                return;
+            }
+            for (int i = 0; i < deskFields; i++)
+            {
+                const float lo  = t.idleMin[i];
+                const float hi  = t.idleMax[i];
+                const float off = angleField(i) ? za::max(za::abs(geom::yawDelta(f[i], lo)) - (hi - lo), 0.f)
+                                                : za::max(za::max(lo - f[i], f[i] - hi), 0.f);
+                t.vrDev[i]      = za::max(t.vrDev[i], off);
+            }
+            if (at == phaseFrames / 2)
+            {
+                send(ph, 1);
+            }
+            if (at < phaseFrames - 1)
+            {
+                return;
+            }
+            send(ph, 2);
+            int worst = 0;
+            int past  = 0;
+            for (int i = 0; i < deskFields; i++)
+            {
+                past += t.vrDev[i] > fieldSlack ? 1 : 0;
+                worst = t.vrDev[i] > t.vrDev[worst] ? i : worst;
+            }
+            const char* input = ph == vrPhases ? "every VR input at once" : vrInputs[ph - 1].name;
+            check(past == 0,
+                  va("seat 2's usercmd and pose unchanged by the VR %s (%d of %d fields past their idle range; most: %s by "
+                     "%.2f)",
+                     input,
+                     past,
+                     deskFields,
+                     deskFieldNames[worst],
+                     t.vrDev[worst]));
+            for (int i = 0; i < deskFields; i++)
+            {
+                if (t.vrDev[i] > fieldSlack)
+                {
+                    Con_Printf("%s: (%s) seat 2's %s went %.2f past its idle range [%.2f, %.2f]\n",
+                               testName,
+                               input,
+                               deskFieldNames[i],
+                               t.vrDev[i],
+                               t.idleMin[i],
+                               t.idleMax[i]);
+                }
+                t.vrDev[i] = 0.f;
+            }
+            if (ph < vrPhases)
+            {
+                send(ph + 1, 0);
+                return;
+            }
+            go(Step::VrDone);
+            return;
+        }
+        case Step::VrDone:
+        {
+            // the VR input let go: both players still again before the desktop's key walks seat 2
+            const float v0 = glm::length(glm::vec2{playerOf(0)->v.velocity[0], playerOf(0)->v.velocity[1]});
+            const float v1 = glm::length(glm::vec2{playerOf(1)->v.velocity[0], playerOf(1)->v.velocity[1]});
+            if (t.frames < 3 || v0 > 1.f || v1 > 1.f)
+            {
+                return;
+            }
+            // seat 1 put back where the VR stick found it (the later steps walk it where the map has room)
+            edict_t* p0 = playerOf(0);
+            VectorCopy(t.home0, p0->v.origin);
+            VectorCopy(vec3_origin, p0->v.velocity);
+            {
+                const progs::ServerVm vm; // (the client's frame: no VM is current)
+                SV_LinkEdict(p0, false);
+            }
+            VectorCopy(playerOf(0)->v.origin, t.start0);
+            VectorCopy(playerOf(1)->v.origin, t.start1);
+            pushKey(true);
+            go(Step::Walk);
+            return;
+        }
+        default:
+            return;
+    }
+}
+
+// (sightmixed) the sights' colours: frame 1 each seat its own (seat 1 sightHues[0], seat 2 sightHues[1], no front post
+// shift), sightSettle frames for the swaps' first uploads, then the probe over sightProbeFrames: the images each seat's
+// views bound, read back
+constexpr float       sightHues[2]     = {120.f, 240.f}; // green in the headset, blue at the desk
+constexpr int         sightSettle      = 12;
+constexpr int         sightProbeFrames = 12;
+constexpr float       sightHueSlack    = 25.f; // degrees: a view's sights within this of its seat's hue
+cvar_t* const         sightVars[3]     = {&vr_sight_hue, &vr_sight_saturation, &vr_sight_front_hue_shift};
+constexpr const char* sightSet[2][3]   = {{"120", "1", "0"}, {"240", "1", "0"}};
+
+[[nodiscard]] float hueApart(const float a, const float b)
+{
+    const float d = za::fabs(a - b);
+    return d > 180.f ? 360.f - d : d;
+}
+
+void sightsFrame()
+{
+    MixedTest& t = mixedTest;
+    if (t.frames == 1)
+    {
+        for (int s = 0; s < 2; ++s)
+        {
+            const Scope in(at(s));
+            for (int k = 0; k < 3; ++k)
+            {
+                q_strlcpy(t.sightWas[s][k], sightVars[k]->string, sizeof(t.sightWas[s][k]));
+                Cvar_SetQuick(sightVars[k], sightSet[s][k]);
+            }
+        }
+        return;
+    }
+    if (t.frames == sightSettle)
+    {
+        unsigned int swaps = 0;
+        int          kept = 0, keyed = 0;
+        TexMgr_VariantStats(&t.sightUploads0, &swaps, &kept, &keyed);
+        sights::probeStart();
+        return;
+    }
+    if (t.frames < sightSettle + sightProbeFrames)
+    {
+        return;
+    }
+    sights::probeStop();
+    const sights::ProbeResult r       = sights::probeCompare(0, 1);
+    unsigned int              uploads = 0, swaps = 0;
+    int                       kept = 0, keyed = 0;
+    TexMgr_VariantStats(&uploads, &swaps, &kept, &keyed);
+    uploads -= t.sightUploads0;
+    Con_Printf(
+        "%s: sights: %d skins in both views (%d one image, %d unread), %d texels differ, hue %.0f in the eyes, "
+        "%.0f in the window; %u uploads, %d keyed, %d kept aside\n",
+        testName,
+        r.skins,
+        r.same,
+        r.unread,
+        r.texels,
+        static_cast<double>(r.hue[0]),
+        static_cast<double>(r.hue[1]),
+        uploads,
+        keyed,
+        kept);
+    check(r.skins > 0 && r.unread == 0, va("a sighted skin drawn in both views, read back (%d skins)", r.skins));
+    check(r.texels > 0 && hueApart(r.hue[0], sightHues[0]) < sightHueSlack,
+          va("the headset's eyes draw seat 1's sights in its own colour (hue %.0f, want %.0f; %d texels differ)",
+             static_cast<double>(r.hue[0]),
+             static_cast<double>(sightHues[0]),
+             r.texels));
+    check(r.texels > 0 && hueApart(r.hue[1], sightHues[1]) < sightHueSlack,
+          va("the window draws seat 2's sights in its own colour (hue %.0f, want %.0f)",
+             static_cast<double>(r.hue[1]),
+             static_cast<double>(sightHues[1])));
+    check(r.steady, "each view bound one image of each sighted skin over the probe");
+    check(uploads == 0, va("the colours swapped in, not uploaded, at every view (%u uploads over the probe)", uploads));
+    for (int s = 0; s < 2; ++s)
+    {
+        const Scope in(at(s));
+        for (int k = 0; k < 3; ++k)
+        {
+            Cvar_SetQuick(sightVars[k], t.sightWas[s][k]);
+        }
+    }
+    go(Step::VrStick);
+}
+
 void testFrame()
 {
     MixedTest& t = mixedTest;
@@ -538,6 +995,13 @@ void testFrame()
             go(Step::View);
             return;
         }
+        case Step::VrStick:
+        case Step::VrSettle:
+        case Step::VrHands:
+        case Step::Generic:
+        case Step::VrDone:
+            leakFrame();
+            return;
         case Step::View:
         {
             // phase 2: the window shows seat 2's own view, drawn every frame after the eyes; seat 1's still drawn (the eyes)
@@ -569,16 +1033,30 @@ void testFrame()
                 const float     d  = glm::distance(glm::vec3{v1->drawnorg[0], v1->drawnorg[1], v1->drawnorg[2]},
                                                    glm::vec3{me.origin[0], me.origin[1], me.origin[2]});
                 check(d < 64.f, va("seat 2's view is from its own player (%.1f units from it)", d));
+                // deskcam (vr_flat_eye_from_body 1): the desk seat sees from its flat body's own eye height over its
+                // box's feet (vr_flat_body_height at the world scale's units), its posed head there too.
+                const edict_t* p2      = playerOf(1);
+                const float    feet    = p2->v.origin[2] + p2->v.mins[2];
+                const float    bodyEye = units::eyeHeight() * units::metresToUnits();
+                const float    viewEye = v1->drawnorg[2] - feet, headEye = hands::current().head.z - feet;
+                check(vr_flat_eye_from_body.value == 0.f ||
+                          (za::abs(viewEye - bodyEye) < 0.5f && za::abs(headEye - bodyEye) < 0.5f),
+                      va("seat 2's eyes at its body's eye height (view %.2f, head %.2f, body %.2f units over its feet; "
+                         "flatplay::eyeLift %.2f)",
+                         viewEye,
+                         headEye,
+                         bodyEye,
+                         flatplay::eyeLift()));
                 Key_SetBinding(testKey, "+forward"); // (seat 2's own copy of the keyboard's binds)
                 Key_SetBinding(K_MOUSE1, "+attack");
             }
             Cbuf_AddText("screenshot\n"); // (the run's -Out: the window as seat 2 sees it)
-            VectorCopy(playerOf(0)->v.origin, t.start0);
-            VectorCopy(playerOf(1)->v.origin, t.start1);
-            pushKey(true);
-            go(Step::Walk);
+            go(Step::Sights);
             return;
         }
+        case Step::Sights:
+            sightsFrame();
+            return;
         case Step::Walk:
             if (t.frames == 2)
             {
