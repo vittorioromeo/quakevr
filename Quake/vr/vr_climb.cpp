@@ -4408,6 +4408,16 @@ constexpr float flatSlideFloorDrop = 48.f; // (flatfb1124) units: a slide at its
 constexpr float flatRopeStep = 12.f;   // units along the rope: a hand's new hold past the other's
 constexpr float flatRopeTurn = 120.f;  // units/s the body goes round the rope (turning) or in under it at most
 
+// (ropeclimb2, his flat note 2026-12-01: "it doesn't look like the player has one hand above and below and alternating
+// them") Units along an upright rope or pole: climbing up or down it, the moving hand's new hold past the other's
+// (vr_flat_rope_climb_step, 12 as flatRopeStep: hands changed every 12 units climbed, 8 times a second at 100 units/s;
+// the drawn hand had eased on for up to pinInMax, longer than that, so the two were drawn about 4 apart: now
+// flatRopeRegrabEase, 8 apart, the higher one over the other until the other comes past it).
+[[nodiscard]] float flatRopeClimbStep()
+{
+    return za::clamp(vr_flat_rope_climb_step.value, 8.f, 32.f);
+}
+
 // Whether the rope let go of (flatRopeLeft) is still not taken again: for vr_flat_rope_retake seconds (off one, the next
 // one is taken). (ropes11, his note 2026-11-23: he wants to grab the same pole again after jumping off; ropes10 kept it
 // until he stood on the ground, for a slow slide down a pole that was its boxes holding him, vr_pole_fall_test)
@@ -4929,18 +4939,19 @@ int flatRopeFrame(edict_t* ent, Climber& c, const VrMove& move, double time)
             return 1;
         }
     }
-    // Hand over hand: going up, the lower hand (once under the shoulders) flatRopeStep over the other's; going down, the
-    // higher (once half an arm over them) flatRopeStep under the other's. (Not past the rope's top or its free end.)
+    // Hand over hand: going up, the lower hand (once under the shoulders) flatRopeClimbStep over the other's; going down,
+    // the higher (once half an arm over them) flatRopeClimbStep under the other's. (Not past the rope's top or its free end.)
     const glm::vec3 shoulder = ladderShoulder(ent, move);
     const int ropeEnt = c.grips[hi].entNum;
+    const float step = flatRopeClimbStep();
     climbrope::Grab next;
     if(held == 2 && dir > 0 && holdNow(c.grips[lo]).z < shoulder.z &&
-        climbrope::grabAlong(ropeEnt, client, c.grips[hi].ropeS - flatRopeStep, next) && next.s < c.grips[hi].ropeS - 1.f)
+        climbrope::grabAlong(ropeEnt, client, c.grips[hi].ropeS - step, next) && next.s < c.grips[hi].ropeS - 1.f)
     {
         ropeTake(ent, c, move, lo, next);
     }
     else if(held == 2 && dir < 0 && !slide && holdNow(c.grips[hi]).z > shoulder.z + 0.5f * armReach() &&
-            climbrope::grabAlong(ropeEnt, client, c.grips[lo].ropeS + flatRopeStep, next) && next.s > c.grips[lo].ropeS + 1.f)
+            climbrope::grabAlong(ropeEnt, client, c.grips[lo].ropeS + step, next) && next.s > c.grips[lo].ropeS + 1.f)
     {
         ropeTake(ent, c, move, hi, next);
     }
@@ -5394,6 +5405,7 @@ constexpr float ropeHoldNear = 12.f;   // units: a hold this near a drawn rope i
 // (ropejitter, his VR note start 2026-11-30 17:04: the hands came off a fast-moving rope or chain) A hand drawn on a rope
 // stays on it while its hold is this near it (a fast swing's jerk, a late message): not drawn off at the server's hold.
 constexpr float ropeHoldKeep = 32.f;
+constexpr float flatRopeRegrabEase = 0.08f; // (ropeclimb2) seconds a flat climb's hand takes at most to its next hold up or down a rope
 constexpr float ropeHandOut = 0.025f;  // m: a hand on a rope, its palm's middle from the rope towards the climber (the rope hold's offset)
 constexpr float ropeHandSurface = 0.4f; // of its thickness: at least this far (a thick chain's surface, a little in: ropePalm)
 
@@ -6258,6 +6270,7 @@ float qvr::climb::drawnHand(const hands::State& s, int hand, const glm::mat3& ha
         glm::vec3 axis{0.f};
         float thick = 0.f;
         glm::vec3 palmOut = out;
+        bool onUprightRope = false; // (ropeclimb2) on a rope or pole, not under a monkey traverse's
         bool rung = false; // (tutorial) on a thin round rung (rungAt)
         const int holdSerial = (bits >> (2 + 6 * hand)) & 63;
         // (ropejitter) The same hold drawn on a rope last frame: kept on it further off (ropeHoldKeep), not dropped to
@@ -6283,6 +6296,7 @@ float qvr::climb::drawnHand(const hands::State& s, int hand, const glm::mat3& ha
                 const float reach = glm::length(hold - axis);
                 palmOut = ropeSideOut(palmOut, ropeUp, axis, shoulders[hand]);
                 hold = axis + palmOut * reach;
+                onUprightRope = true;
             }
             pin.offset = hold - at;
             pin.axis = axis - hold;
@@ -6411,6 +6425,12 @@ float qvr::climb::drawnHand(const hands::State& s, int hand, const glm::mat3& ha
             pin.fromRung = pin.toRung;
             pin.along = 0.f;
             pin.inTime = easeTime(glm::distance(hold, pin.from));
+            // (ropeclimb2) Flat-screen hand over hand up or down an upright rope or pole: on to the new hold within
+            // flatRopeRegrabEase, so the hand is there, over (or under) the other, before the other moves on.
+            if(onUprightRope && flatplay::active())
+            {
+                pin.inTime = za::min(pin.inTime, flatRopeRegrabEase);
+            }
         }
         pin.to = hold; // (a hold on a moving brush model moves)
         pin.toOut = palmOut;
@@ -6528,7 +6548,21 @@ bool qvr::climb::ropePitch(int hand, glm::mat3& turn)
     const Pin& pin = pins()[hand];
     const glm::vec3 out = qvr::geom::safeNormalize(glm::mix(pin.fromOut, pin.toOut, pin.eased()), pin.toOut);
     turn = ropePitchTurn(out, up);
+    // (ropeclimb2, his flat note 2026-12-01: "what I really wanted was a roll variable so that the wrist is more relaxed")
+    // Then rolled by vr_rope_hand_roll about the fist's front (the knuckles' way, in line with the forearm: the forearm's
+    // twist), the thumb's side up the rope tipped out towards the hand's own side (the main hand's right, the off hand's
+    // left; < 0 in, towards the body's middle).
+    if(const float roll = glm::radians(ropeHandRoll()); za::abs(roll) > 1e-4f && out.z > -0.5f) // (not under a monkey traverse's)
+    {
+        const glm::vec3 front = turn * gripAxes(out, up)[0];
+        turn = glm::mat3_cast(glm::angleAxis(hand == 1 ? roll : -roll, front)) * turn;
+    }
     return true;
+}
+
+float qvr::climb::ropeHandRoll()
+{
+    return za::clamp(flatplay::active() ? vr_flat_rope_hand_roll.value : vr_rope_hand_roll.value, -60.f, 60.f);
 }
 
 float qvr::climb::drawnShare(int hand)

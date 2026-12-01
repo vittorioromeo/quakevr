@@ -29,6 +29,7 @@ Flat-screen: in third person (F10), mantle onto a block: the hip holsters and th
 Flat-screen: Lying down and moving, the third-person crawl is slower (Crawl Stroke Length, up to 6) and the drawn-up knees stay closer in (Crawl Knee Width) {tags:flatscreen} {test:flat_tp_body}
 Flat-screen or VR: Crawling lying down makes no footsteps, only a soft slide on each push of the crawl {tags:vr,flatscreen} {test:flat_tp_body}
 Build: in VS2026, File > Open > Folder on the repo, pick the "release" preset, build: ironwail.exe builds with Ninja and the game runs as the MSBuild one does {tags:build} {test:cmake_sync}
+Flat-screen: climb a rope in third person (F10): one hand above the other, swapping as you climb; Tunables Rope Grip: Wrist Roll relaxes the wrists {tags:flatscreen} {test:rope_flat_climb3}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
