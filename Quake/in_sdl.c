@@ -24,6 +24,7 @@ https://github.com/yquake2/yquake2/blob/master/src/client/input/sdl.c
 
 */
 
+// QVR BEGIN: includes (includes rounds: explicit lists, quakedef.h split)
 #include "q_stdinc.h"
 #include "q_limits.h"
 #include "q_items.h"
@@ -54,6 +55,7 @@ https://github.com/yquake2/yquake2/blob/master/src/client/input/sdl.c
 #include "vr/vr_api_phys.h"
 #include "vr/vr_api_client.h"
 #include "cvar_type.h"
+// QVR END
 #if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
 #include <SDL2/SDL.h>
 #else
@@ -64,8 +66,8 @@ extern cvar_t ui_mouse;
 extern cvar_t language;
 
 static qboolean windowhasfocus = true;	//just in case sdl fails to tell us... -- seat-shared: the window's
-static textmode_t textmode = TEXTMODE_OFF;	// seat-shared: the window's text input (the console and menus': one, phase 9)
-static keydevice_t lastactivetype = KD_NONE;	// seat-shared: the menus' button glyphs (one menu, phase 9)
+static textmode_t textmode = TEXTMODE_OFF;	// QVR: seat-shared: the window's text input (the console and menus': one, phase 9)
+static keydevice_t lastactivetype = KD_NONE;	// QVR: seat-shared: the menus' button glyphs (one menu, phase 9)
 
 static cvar_t in_debugkeys = {"in_debugkeys", "0", CVAR_NONE};
 
@@ -120,6 +122,7 @@ cvar_t gyro_calibration_z = {"gyro_calibration_z", "0", CVAR_ARCHIVE};
 
 cvar_t gyro_noise_thresh = {"gyro_noise_thresh", "1.5", CVAR_ARCHIVE};
 
+// QVR BEGIN: splitscreen: up to four pads, each its own state (joypad_t); was joy_active_*, gyro_*, flick (pad 0's)
 typedef struct joyaxis_s
 {
 	float x;
@@ -178,14 +181,15 @@ typedef struct joypad_s
 } joypad_t;
 
 #define MAX_JOYPADS 4
-static joypad_t joy_pads[MAX_JOYPADS] = // seat-shared: the controllers open, each driving the seat IN_PadSeat names
+static joypad_t joy_pads[MAX_JOYPADS] = // QVR: seat-shared: the controllers open, each driving the seat IN_PadSeat names
 {
 	{NULL, -1, -1}, {NULL, -1, -1}, {NULL, -1, -1}, {NULL, -1, -1}
 };
 #define joy_primary (&joy_pads[0])
 static void IN_PadKeepAsRead (joypad_t *pad); // QVR: splitscreen (below)
+// QVR END
 
-static qboolean	no_mouse = false; // seat-shared: the system's mouse (-nomouse)
+static qboolean	no_mouse = false; // QVR: seat-shared: the system's mouse (-nomouse)
 
 static const int buttonremap[] =
 {
@@ -201,9 +205,10 @@ static const int buttonremap[] =
 
 // used for gyro calibration
 #define GYRO_CALIBRATION_SAMPLES	300
-static float gyro_accum[3] = {0.f, 0.f, 0.f};	// seat-shared: the calibration's (pad 0's: the Options menu's gamepad)
-static unsigned int updates_countdown = 0;		// seat-shared: the calibration's
+static float gyro_accum[3] = {0.f, 0.f, 0.f};	// QVR: seat-shared: the calibration's (pad 0's: the Options menu's gamepad)
+static unsigned int updates_countdown = 0;		// QVR: seat-shared: the calibration's
 
+// QVR BEGIN: splitscreen: the pads' seats (IN_PadSeat, IN_SeatPad); the flick state per pad
 // split11: pad k left its seat in the local multiplayer game running now (IN_PadSetUnseated): it drives no seat
 static qboolean IN_PadIsUnseated (int k)
 {
@@ -270,6 +275,7 @@ static int IN_PadIndex (const joypad_t *pad)
 {
 	return (int) (pad - joy_pads);
 }
+// QVR END
 
 static int SDLCALL IN_FilterMouseEvents (const SDL_Event *event)
 {
@@ -282,7 +288,7 @@ static int SDLCALL IN_FilterMouseEvents (const SDL_Event *event)
 		{
 			VR_MenuPadHide (); // QVR: the gamepad's menu cursor hidden (padflat)
 			M_Mousemove (event->motion.x, event->motion.y);
-		}
+		} // QVR: the gamepad cursor hidden (padflat)
 		else if (key_dest == key_console)
 			Con_Mousemove (event->motion.x, event->motion.y);
 		return 0;
@@ -463,6 +469,7 @@ void IN_DeactivateForMenu (void)
 }
 
 // QVR: a pad closed: the slot free again (its seat's keys are not let go here, as Ironwail's pad was not)
+// QVR BEGIN: splitscreen: a pad closed (was IN_UseController's close of the one pad)
 static void IN_ClosePad (joypad_t *pad)
 {
 	if (pad->controller)
@@ -482,7 +489,9 @@ static void IN_ClosePad (joypad_t *pad)
 	pad->device = -1;
 	pad->type = GAMEPAD_NONE;
 }
+// QVR END
 
+// QVR BEGIN: splitscreen: the pad of an instance; a controller opened into any pad (was IN_UseController's open)
 // QVR: the pad holding a controller instance (NULL: none)
 static joypad_t *IN_PadForInstance (SDL_JoystickID id)
 {
@@ -499,6 +508,7 @@ static qboolean IN_OpenPad (joypad_t *pad, int device_index)
 {
 	SDL_GameController *gamecontroller;
 	const char *controllername;
+// QVR END
 
 	gamecontroller = SDL_GameControllerOpen (device_index);
 	if (!gamecontroller)
@@ -510,32 +520,36 @@ static qboolean IN_OpenPad (joypad_t *pad, int device_index)
 	controllername = SDL_GameControllerName (gamecontroller);
 	if (!controllername)
 		controllername = "[Unknown gamepad]";
+	// QVR BEGIN: splitscreen: the other pads' names
 	if (pad == joy_primary)
 		Con_Printf ("Using gamepad: %s\n", controllername);
 	else
 		Con_Printf ("Gamepad %d (splitscreen): %s\n", IN_PadIndex (pad) + 1, controllername);
+	// QVR END
 
+	// QVR BEGIN: splitscreen: the pad's
 	IN_ClosePad (pad);
 	pad->controller = gamecontroller;
 	pad->instanceid = SDL_JoystickInstanceID (SDL_GameControllerGetJoystick (gamecontroller));
 	pad->device = device_index;
+	// QVR END
 	// Save controller name so we can print it when unplugged (SDL_GameControllerName would return NULL)
-	q_strlcpy (pad->name, controllername, sizeof (pad->name));
+	q_strlcpy (pad->name, controllername, sizeof (pad->name)); // QVR: splitscreen: the pad's
 
 	// Save controller family so we can show more appropriate button names
 #if SDL_VERSION_ATLEAST(2, 0, 12)
-	switch (SDL_GameControllerGetType (pad->controller))
+	switch (SDL_GameControllerGetType (pad->controller)) // QVR: splitscreen: the pad's
 	{
 	default:
 	case SDL_CONTROLLER_TYPE_XBOX360:
 	case SDL_CONTROLLER_TYPE_XBOXONE:
-		pad->type = GAMEPAD_XBOX;
+		pad->type = GAMEPAD_XBOX; // QVR: splitscreen: the pad's
 		break;
 
 	case SDL_CONTROLLER_TYPE_PS3:
 	case SDL_CONTROLLER_TYPE_PS4:
 	case SDL_CONTROLLER_TYPE_PS5:
-		pad->type = GAMEPAD_PLAYSTATION;
+		pad->type = GAMEPAD_PLAYSTATION; // QVR: splitscreen: the pad's
 		break;
 
 	case SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_PRO:
@@ -544,26 +558,26 @@ static qboolean IN_OpenPad (joypad_t *pad, int device_index)
 	case SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_JOYCON_RIGHT:
 	case SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_JOYCON_PAIR:
 #endif // SDL_VERSION_ATLEAST(2, 24, 0)
-		pad->type = GAMEPAD_NINTENDO;
+		pad->type = GAMEPAD_NINTENDO; // QVR: splitscreen: the pad's
 		break;
 	}
 #else
 	// No controller type info (old SDL headers), assume Xbox-compatible
-	pad->type = GAMEPAD_XBOX;
+	pad->type = GAMEPAD_XBOX; // QVR: splitscreen: the pad's
 #endif // SDL_VERSION_ATLEAST(2, 0, 12)
 
 #if SDL_VERSION_ATLEAST(2, 0, 14)
-	if (SDL_GameControllerHasLED (pad->controller))
+	if (SDL_GameControllerHasLED (pad->controller)) // QVR: splitscreen: the pad's
 	{
 		// orange LED, seemed fitting for Quake
-		SDL_GameControllerSetLED (pad->controller, 80, 20, 0);
+		SDL_GameControllerSetLED (pad->controller, 80, 20, 0); // QVR: splitscreen: the pad's
 	}
-	if (SDL_GameControllerHasSensor (pad->controller, SDL_SENSOR_GYRO)
+	if (SDL_GameControllerHasSensor (pad->controller, SDL_SENSOR_GYRO) // QVR: splitscreen: the pad's
 		&& !SDL_GameControllerSetSensorEnabled (pad->controller, SDL_SENSOR_GYRO, SDL_TRUE))
 	{
-		pad->gyro_present = true;
+		pad->gyro_present = true; // QVR: splitscreen: the pad's
 #if SDL_VERSION_ATLEAST(2, 0, 16)
-		Con_Printf ("Gyro sensor enabled at %g Hz\n", SDL_GameControllerGetSensorDataRate (pad->controller, SDL_SENSOR_GYRO));
+		Con_Printf ("Gyro sensor enabled at %g Hz\n", SDL_GameControllerGetSensorDataRate (pad->controller, SDL_SENSOR_GYRO)); // QVR: splitscreen: the pad's
 #else
 		Con_printf ("Gyro sensor enabled.\n")
 #endif // SDL_VERSION_ATLEAST(2, 0, 16)
@@ -575,48 +589,14 @@ static qboolean IN_OpenPad (joypad_t *pad, int device_index)
 #endif // SDL_VERSION_ATLEAST(2, 0, 14)
 
 #if SDL_VERSION_ATLEAST (2, 0, 9)
-	pad->has_rumble = SDL_GameControllerHasRumble (pad->controller);
+	pad->has_rumble = SDL_GameControllerHasRumble (pad->controller); // QVR: splitscreen: the pad's
 #endif // SDL_VERSION_ATLEAST (2, 0, 9)
 	return true;
 }
 
-// QVR: pads 1-3: every other game controller plugged in, opened into a free pad; the ones unplugged closed (their
-// device indices brought up to date). Pad 0 (IN_UseController) is chosen first, as before.
-static void IN_RefreshExtraPads (void)
-{
-	int i, k, count;
-	joypad_t *pad;
+#include "vr/iw/in_sdl_extrapads.c" // QVR: IN_RefreshExtraPads, splitscreen's pads 1-3 opened and closed (moved out as it was)
 
-	if (!SDL_WasInit (SDL_INIT_GAMECONTROLLER))
-		return;
-	count = SDL_NumJoysticks ();
-	for (k = 1; k < MAX_JOYPADS; k++)
-	{
-		pad = &joy_pads[k];
-		if (!pad->controller)
-			continue;
-		pad->device = -1;
-		for (i = 0; i < count; i++)
-			if (SDL_JoystickGetDeviceInstanceID (i) == pad->instanceid)
-				pad->device = i;
-		if (pad->device == -1)
-		{
-			Con_Printf ("Gamepad removed: %s\n", pad->name);
-			IN_ClosePad (pad);
-		}
-	}
-	for (i = 0; i < count; i++)
-	{
-		if (!SDL_IsGameController (i) || IN_PadForInstance (SDL_JoystickGetDeviceInstanceID (i)))
-			continue;
-		for (k = 1; k < MAX_JOYPADS && joy_pads[k].controller; k++)
-			;
-		if (k == MAX_JOYPADS)
-			break;
-		IN_OpenPad (&joy_pads[k], i);
-	}
-}
-
+// QVR BEGIN: splitscreen: pad 0's controller through IN_OpenPad / IN_ClosePad (another pad gives it up)
 static qboolean IN_UseController (int device_index)
 {
 	joypad_t *other;
@@ -651,6 +631,7 @@ static qboolean IN_UseController (int device_index)
 	Cvar_SetValueQuick (&joy_device, device_index);
 	return true;
 }
+// QVR END
 
 static void IN_SetupJoystick (void)
 {
@@ -664,14 +645,14 @@ static qboolean IN_RemapJoystick (void)
 {
 	int i, count;
 
-	if (joy_primary->instanceid == -1)
+	if (joy_primary->instanceid == -1) // QVR: splitscreen: pad 0's
 		return false;
 
 	for (i = 0, count = SDL_NumJoysticks (); i < count; i++)
 	{
-		if (SDL_JoystickGetDeviceInstanceID (i) == joy_primary->instanceid)
+		if (SDL_JoystickGetDeviceInstanceID (i) == joy_primary->instanceid) // QVR: splitscreen: pad 0's
 		{
-			joy_primary->device = i;
+			joy_primary->device = i; // QVR: splitscreen: pad 0's
 			Cvar_SetValueQuick (&joy_device, i);
 			return true;
 		}
@@ -739,7 +720,7 @@ void IN_StartupJoystick (void)
 
 void IN_ShutdownJoystick (void)
 {
-	int k;
+	int k; // QVR: splitscreen: every pad
 
 	IN_UseController (-1);
 	for (k = 1; k < MAX_JOYPADS; k++) // QVR: splitscreen: the other pads
@@ -751,16 +732,17 @@ void IN_ShutdownJoystick (void)
 // phase 9)
 qboolean IN_HasGamepad (void)
 {
-	return joy_primary->controller != NULL;
+	return joy_primary->controller != NULL; // QVR: splitscreen: pad 0's
 }
 
 const char *IN_GetGamepadName (void)
 {
-	return joy_primary->controller ? joy_primary->name : NULL;
+	return joy_primary->controller ? joy_primary->name : NULL; // QVR: splitscreen: pad 0's
 }
 
 gamepadtype_t IN_GetGamepadType (void)
 {
+	// QVR BEGIN: splitscreen: pad 0's type; the seat's pad's SDL type and last use (vr_bindsetup.cpp, vr_bindpanel.cpp)
 	return joy_primary->type;
 }
 
@@ -787,6 +769,7 @@ int IN_GetGamepadSdlType (void)
 int IN_GamepadLastUsed (void)
 {
 	return IN_SeatPad (CL_SeatIndex ()) != NULL && IN_GetLastActiveDeviceType () == KD_GAMEPAD; // (split20: the current seat's pad)
+	// QVR END
 }
 
 void IN_UseNextGamepad (int dir, qboolean allow_disable)
@@ -796,7 +779,7 @@ void IN_UseNextGamepad (int dir, qboolean allow_disable)
 	numdev = SDL_NumJoysticks ();
 	numiter = allow_disable ? numdev : numdev - 1;
 
-	for (i = 0, j = joy_primary->device + dir; i < numiter; i++, j += dir)
+	for (i = 0, j = joy_primary->device + dir; i < numiter; i++, j += dir) // QVR: splitscreen: pad 0's
 	{
 		if (j < -1)
 			j = numdev - 1;
@@ -811,13 +794,14 @@ void IN_UseNextGamepad (int dir, qboolean allow_disable)
 	IN_RefreshExtraPads (); // QVR: splitscreen: the one pad 0 gave up opened as another pad
 }
 
+// QVR BEGIN: optfix: the game's haptic events on the gamepads
 // QVR: optfix: a game haptic event on the gamepads (flat screen): motor 0 the low (off hand), 1 the high (main hand),
 // `amount` 0..1 (Vibration Strength applied) for `seconds`; the strongest of those under way kept.
 static struct
 {
 	double	until[2];
 	float	amount[2];
-} in_haptic; // seat-shared: a haptic event carries no seat (haptics::pulse); every active pad plays it
+} in_haptic; // QVR: seat-shared: a haptic event carries no seat (haptics::pulse); every active pad plays it
 
 void IN_HapticPulse (int motor, float seconds, float amount)
 {
@@ -825,116 +809,36 @@ void IN_HapticPulse (int motor, float seconds, float amount)
 	if (realtime >= in_haptic.until[motor] || amount > in_haptic.amount[motor])
 		in_haptic.amount[motor] = amount;
 	in_haptic.until[motor] = q_max (in_haptic.until[motor], realtime + q_max (seconds, 0.05f));
+// QVR END
 }
 
 qboolean IN_HasRumble (void)
 {
-	return joy_primary->has_rumble;
+	return joy_primary->has_rumble; // QVR: splitscreen: pad 0's
 }
 
 // QVR: splitscreen: the gyro and alt modifier buttons are the seat's whose bind runs them (seatkeys_t)
 void IN_GyroActionDown (void)
 {
-	Key_Seat ()->gyrobutton = true;
+	Key_Seat ()->gyrobutton = true; // QVR: splitscreen: the seat's gyro button
 }
 
 void IN_GyroActionUp (void)
 {
-	Key_Seat ()->gyrobutton = false;
+	Key_Seat ()->gyrobutton = false; // QVR: splitscreen: the seat's gyro button
 }
 
 static void IN_JoyAltModifierDown (void)
 {
-	Key_Seat ()->altmodifier = true;
+	Key_Seat ()->altmodifier = true; // QVR: splitscreen: the seat's alt modifier
 }
 
 static void IN_JoyAltModifierUp (void)
 {
-	Key_Seat ()->altmodifier = false;
+	Key_Seat ()->altmodifier = false; // QVR: splitscreen: the seat's alt modifier
 }
 
-/*
-================
-IN_Pads_f -- QVR (splitscreen)
-
-in_pads: the controllers open and the seat each drives (Debug menu: Splitscreen pads)
-================
-*/
-static void IN_Pads_f (void)
-{
-	int k, seat;
-	const joypad_t *pad;
-
-	Con_Printf ("%d seat(s) in play; seat 1: keyboard and mouse\n", CL_SeatsInPlay ());
-	for (k = 0; k < MAX_JOYPADS; k++)
-	{
-		pad = &joy_pads[k];
-		seat = IN_PadSeat (k);
-		if (!pad->controller && !pad->mock)
-			Con_Printf ("pad %d: -\n", k + 1);
-		else
-			Con_Printf ("pad %d: %s (device %d)%s, %s%s\n", k + 1, pad->mock ? "mock pad" : pad->name, pad->device,
-				k == 0 ? ", the Options menu's" : "", seat < 0 ? "drives no seat" : "drives seat ",
-				seat < 0 ? "" : va ("%d", seat + 1));
-	}
-}
-
-/*
-================
-IN_MockPad, IN_MockPadButton, IN_MockPadAxes -- QVR (vr_seat_test)
-
-A pad without a controller, its buttons and sticks set by the test, polled by IN_Commands as a real one is. split12: a
-real controller plugged in at k is stood in for while the mock is on (its reads are the mock's: every read takes
-mockbuttons / mockaxes when pad->mock), so the tests run the same with a controller attached (the seat tests' pad 0 was
-the plugged-in one, its stick at rest).
-================
-*/
-void IN_MockPad (int k, qboolean on)
-{
-	joypad_t *pad;
-
-	if (k < 0 || k >= MAX_JOYPADS)
-		return;
-	pad = &joy_pads[k];
-	if (pad->controller)
-	{
-		pad->mock = on;
-		memset (&pad->mockbuttons, 0, sizeof (pad->mockbuttons));
-		memset (&pad->mockaxes, 0, sizeof (pad->mockaxes));
-		return;
-	}
-	memset (pad, 0, sizeof (*pad));
-	pad->instanceid = -1;
-	pad->device = -1;
-	pad->seat = -1;
-	pad->mock = on;
-	if (on)
-		q_strlcpy (pad->name, "mock pad", sizeof (pad->name));
-}
-
-void IN_MockPadButton (int k, int button, qboolean down)
-{
-	if (k >= 0 && k < MAX_JOYPADS && button >= 0 && button < SDL_CONTROLLER_BUTTON_MAX)
-		joy_pads[k].mockbuttons.buttondown[button] = down;
-}
-
-void IN_MockPadAxes (int k, float lx, float ly, float rx, float ry)
-{
-	if (k < 0 || k >= MAX_JOYPADS)
-		return;
-	joy_pads[k].mockaxes.axisvalue[SDL_CONTROLLER_AXIS_LEFTX] = lx;
-	joy_pads[k].mockaxes.axisvalue[SDL_CONTROLLER_AXIS_LEFTY] = ly;
-	joy_pads[k].mockaxes.axisvalue[SDL_CONTROLLER_AXIS_RIGHTX] = rx;
-	joy_pads[k].mockaxes.axisvalue[SDL_CONTROLLER_AXIS_RIGHTY] = ry;
-}
-
-void IN_MockPadTriggers (int k, float left, float right)
-{
-	if (k < 0 || k >= MAX_JOYPADS)
-		return;
-	joy_pads[k].mockaxes.axisvalue[SDL_CONTROLLER_AXIS_TRIGGERLEFT] = left;
-	joy_pads[k].mockaxes.axisvalue[SDL_CONTROLLER_AXIS_TRIGGERRIGHT] = right;
-}
+#include "vr/iw/in_sdl_mockpads.c" // QVR: IN_Pads_f and the tests' mock pads (IN_MockPad*, vr_seat_test) (moved out as it was)
 
 /*
 ================
@@ -945,7 +849,7 @@ Called when joy_device changes
 */
 static void Joy_Device_f (cvar_t *cvar)
 {
-	if ((int)cvar->value != joy_primary->device)
+	if ((int)cvar->value != joy_primary->device) // QVR: splitscreen: pad 0's
 		IN_SetupJoystick ();
 }
 
@@ -974,10 +878,12 @@ Called when joy_flick changes
 */
 static void Joy_Flick_f (cvar_t *cvar)
 {
+	// QVR BEGIN: splitscreen: every pad's flick state
 	int k;
 
 	for (k = 0; k < MAX_JOYPADS; k++) // QVR: every pad's
 		IN_ResetFlickState (&joy_pads[k]);
+	// QVR END
 }
 
 /*
@@ -1067,12 +973,14 @@ void IN_Init (void)
 
 	IN_Activate();
 	IN_StartupJoystick();
+	// QVR BEGIN: the key filter only with the keyboard's focus
 	// QVR: only with the keyboard's focus (else on SDL_WINDOWEVENT_FOCUS_GAINED). The hook is the whole desktop's:
 	// each key press in any program waits until this thread services it (it pumps once a frame, not at all through
 	// a load), up to Windows' LowLevelHooksTimeout. A window never focused (a test run's, hidden or in the background)
 	// never had a focus loss to take it off, and its loads held up every key the desktop's player pressed.
 	if (SDL_GetWindowFlags ((SDL_Window *) VID_GetWindow ()) & SDL_WINDOW_INPUT_FOCUS)
 		Sys_ActivateKeyFilter(true);
+	// QVR END
 }
 
 void IN_Shutdown (void)
@@ -1089,34 +997,39 @@ extern cvar_t scr_fov;
 
 static float IN_FovScale (void)
 {
+	// QVR BEGIN: flatscreen play's look FOV and aim sensitivity
 	// QVR: without flatscreen play's speed FOV (vr_flatspeedfov.cpp): a degree of mouse stays a degree of turn at any speed.
 	// In its ironsight, times vr_flat_aim_sens and the match distance's correction (vr_flataimsens.cpp; 1 at their defaults).
 	// (mixedseats: a seat whose view was never drawn flat, the desk seat beside a headset, has no base fov yet: scr_fov's)
 	const float lookfov = VR_FlatLookFov (r_refdef.basefov > 0.f ? r_refdef.basefov : scr_fov.value);
 	return tan (DEG2RAD (lookfov) * 0.5f) / tan (DEG2RAD (scr_fov.value) * 0.5f) * VR_FlatAimSens (lookfov, scr_fov.value);
+	// QVR END
 }
 
 // QVR: splitscreen: the mouse is seat 0's (its motion goes to seat 0's mouse_dx/dy whichever seat is current)
 void IN_MouseMotion(int dx, int dy)
 {
-	seatkeys_t *mouse = Key_SeatOf (CL_SeatDesk ()); // (mixedseats: the desk seat's beside a headset)
+	seatkeys_t *mouse = Key_SeatOf (CL_SeatDesk ()); // (mixedseats: the desk seat's beside a headset) // QVR: mixedseats: the desk seat's mouse
 
 	if (!windowhasfocus)
 		dx = dy = 0;	//don't change view angles etc while unfocused.
 	if (cls.state != ca_connected || cls.signon != SIGNONS || key_dest != key_game || CL_InCutscene ())
 	{
-		mouse->mouse_dx = 0;
+		mouse->mouse_dx = 0; // QVR: splitscreen: the seat's mouse (was total_dx, total_dy)
 		mouse->mouse_dy = 0;
 		return;
 	}
+	// QVR BEGIN: flatscreen play's toolgun panel cursor; the seat's mouse
 	if (VR_FlatToolgunMouse (dx, dy)) // QVR: flatscreen play's toolgun panel cursor, or its adjust key held: not the view's
 		return;
 	mouse->mouse_dx += dx;
 	mouse->mouse_dy += dy;
+	// QVR END
 }
 
 // QVR: the tests' mouse (vr_flatleanmouse_test; vr/vr_flatmove.cpp): counts as if the mouse moved, the window's focus
 // aside (the headless window has none). Seat 0's, as the mouse.
+// QVR BEGIN: the tests' mouse (vr_flatleanmouse_test)
 void IN_MockMouseMotion (int dx, int dy)
 {
 	if (cls.state != ca_connected || cls.signon != SIGNONS || key_dest != key_game)
@@ -1124,7 +1037,9 @@ void IN_MockMouseMotion (int dx, int dy)
 	Key_SeatOf (CL_SeatDesk ())->mouse_dx += dx;
 	Key_SeatOf (CL_SeatDesk ())->mouse_dy += dy;
 }
+// QVR END
 
+// QVR: was the joyaxisstate_t typedef (moved up), joy_buttonstate, joy_axisstate, joy_buttontimer, joy_emulatedkeytimer (per pad: joypad_t)
 
 #ifdef __WATCOMC__ /* OW1.9 doesn't have powf() / sqrtf() */
 #define powf pow
@@ -1243,6 +1158,7 @@ and generates key repeats if the button is held down.
 Adapted from DarkPlaces by lordhavoc
 ================
 */
+// QVR BEGIN: padflat: a gamepad's key event through the menus' gamepad cursor
 // QVR: a gamepad's key event, through the menus' gamepad cursor (padflat; vr/vr_menuui.cpp): A clicks while it shows
 static void IN_PadKeyEvent (int key, qboolean down)
 {
@@ -1251,6 +1167,7 @@ static void IN_PadKeyEvent (int key, qboolean down)
 		Key_Event (key, down);
 }
 
+// QVR END
 static void IN_JoyKeyEvent(qboolean wasdown, qboolean isdown, int key, double *timer)
 {
 	static const double repeatdelay = 0.5; // time (in seconds) between initial press and first repetition
@@ -1267,14 +1184,14 @@ static void IN_JoyKeyEvent(qboolean wasdown, qboolean isdown, int key, double *t
 			{
 				*timer = currenttime + 1.0 / repeatrate;
 				lastactivetype = KD_GAMEPAD;
-				IN_PadKeyEvent(key, true);
+				IN_PadKeyEvent(key, true); // QVR: padflat: through the menus' gamepad cursor
 			}
 		}
 		else
 		{
 			*timer = 0;
 			lastactivetype = KD_GAMEPAD;
-			IN_PadKeyEvent(key, false);
+			IN_PadKeyEvent(key, false); // QVR: padflat: through the menus' gamepad cursor
 		}
 	}
 	else
@@ -1283,12 +1200,12 @@ static void IN_JoyKeyEvent(qboolean wasdown, qboolean isdown, int key, double *t
 		{
 			*timer = currenttime + repeatdelay;
 			lastactivetype = KD_GAMEPAD;
-			IN_PadKeyEvent(key, true);
+			IN_PadKeyEvent(key, true); // QVR: padflat: through the menus' gamepad cursor
 		}
 	}
 }
 
-static joyaxis_t IN_GetLookAxis (const joyaxisstate_t *state)
+static joyaxis_t IN_GetLookAxis (const joyaxisstate_t *state) // QVR: const: a pad's state passed read-only
 {
 	joyaxis_t axis;
 	axis.x = state->axisvalue[joy_swapmovelook.value ? SDL_CONTROLLER_AXIS_LEFTX : SDL_CONTROLLER_AXIS_RIGHTX];
@@ -1296,7 +1213,7 @@ static joyaxis_t IN_GetLookAxis (const joyaxisstate_t *state)
 	return axis;
 }
 
-static joyaxis_t IN_GetMoveAxis (const joyaxisstate_t *state)
+static joyaxis_t IN_GetMoveAxis (const joyaxisstate_t *state) // QVR: const: a pad's state passed read-only
 {
 	joyaxis_t axis;
 	axis.x = state->axisvalue[joy_swapmovelook.value ? SDL_CONTROLLER_AXIS_RIGHTX : SDL_CONTROLLER_AXIS_LEFTX];
@@ -1308,7 +1225,7 @@ static joyaxis_t IN_GetMoveAxis (const joyaxisstate_t *state)
 // after the last device used was a gamepad); driving a controller's seat, always
 static qboolean IN_JoyActive (joypad_t *pad)
 {
-	if (!pad || (!pad->controller && !pad->mock))
+	if (!pad || (!pad->controller && !pad->mock)) // QVR: splitscreen: the pad's (a mock pad too)
 		return false;
 	return joy_always_active.value || lastactivetype == KD_GAMEPAD || IN_PadSeat (IN_PadIndex (pad)) > 0;
 }
@@ -1317,53 +1234,62 @@ static qboolean IN_JoyActive (joypad_t *pad)
 ================
 IN_PadEmit -- QVR (splitscreen: Ironwail's IN_Commands' events, for any pad)
 
-A pad's new buttons and sticks: key events for what changed, in the current seat (the pad's), then kept as its state
+A pad's new buttons and sticks: key events for what changed, in the current seat (the pad's), then kept as its state // QVR: splitscreen
 ================
 */
-static void IN_PadEmit (joypad_t *pad, const joybuttonstate_t *newbuttons, const joyaxisstate_t *newaxisstate)
+static void IN_PadEmit (joypad_t *pad, const joybuttonstate_t *newbuttons, const joyaxisstate_t *newaxisstate) // QVR: splitscreen: a pad's events (was IN_Commands)
 {
+	// QVR: was joyaxisstate_t newaxisstate; (a parameter)
 	int i;
 	const float stickthreshold = 0.9;
 	const float triggerthreshold = joy_deadzone_trigger.value;
+	// QVR: was if (!joy_active_controller) return; (IN_PadPoll reads the pad)
 
 	// emit key events for controller buttons
 	for (i = 0; i < SDL_CONTROLLER_BUTTON_MAX; i++)
 	{
+		// QVR BEGIN: splitscreen: the pad's buttons
 		qboolean newstate = newbuttons->buttondown[i];
 		qboolean oldstate = pad->buttonstate.buttondown[i];
 
 		pad->buttonstate.buttondown[i] = newstate;
 
+		// QVR END
 		// NOTE: This can cause a reentrant call of IN_Commands, via SCR_ModalMessage when confirming a new game.
-		IN_JoyKeyEvent(oldstate, newstate, IN_KeyForControllerButton((SDL_GameControllerButton)i), &pad->buttontimer[i]);
+		IN_JoyKeyEvent(oldstate, newstate, IN_KeyForControllerButton((SDL_GameControllerButton)i), &pad->buttontimer[i]); // QVR: splitscreen: the pad's
 	}
+// QVR BEGIN: split21: the menu's gamepad cursor
 
 	// emit emulated arrow keys so the analog sticks can be used in the menu
 	// QVR: split21: the menu's gamepad cursor (padflat) is seat 1's full menu's; a seat 2-4 pad's own seat menu takes the
 	// emulated arrows (splitscreen phase 9: Key_SeatDest is the pad's seat's)
 	if (Key_SeatDest () == key_menu && VR_MenuPadStick (IN_ApplyDeadzone (IN_GetMoveAxis (newaxisstate), 0.f, joy_outer_threshold_move.value).x,
 			IN_ApplyDeadzone (IN_GetMoveAxis (newaxisstate), 0.f, joy_outer_threshold_move.value).y, (float) host_rawframetime))
+// QVR END
 	{
 		// QVR: the left stick moved the menu's gamepad cursor (padflat; the d-pad still steps the rows)
 		if (IN_AxisMagnitude (IN_GetMoveAxis (newaxisstate)) > joy_deadzone_move.value)
 			lastactivetype = KD_GAMEPAD;
 	}
-	else if (Key_SeatDest () != key_game)
+	else if (Key_SeatDest () != key_game) // QVR: split21: the seat's destination
 	{
+		// QVR BEGIN: splitscreen: the pad's
 		joyaxis_t old_move = IN_GetMoveAxis (&pad->axisstate);
 		joyaxis_t new_move = IN_GetMoveAxis (newaxisstate);
 		IN_JoyKeyEvent(old_move.x < -stickthreshold, new_move.x < -stickthreshold, K_LEFTARROW,		&pad->emulatedkeytimer[0]);
 		IN_JoyKeyEvent(old_move.x >  stickthreshold, new_move.x >  stickthreshold, K_RIGHTARROW,	&pad->emulatedkeytimer[1]);
 		IN_JoyKeyEvent(old_move.y < -stickthreshold, new_move.y < -stickthreshold, K_UPARROW,		&pad->emulatedkeytimer[2]);
 		IN_JoyKeyEvent(old_move.y >  stickthreshold, new_move.y >  stickthreshold, K_DOWNARROW,		&pad->emulatedkeytimer[3]);
+		// QVR END
 	}
 	else if (lastactivetype != KD_GAMEPAD)
 	{
-		if (IN_AxisMagnitude (IN_GetLookAxis (newaxisstate)) > joy_deadzone_look.value ||
+		if (IN_AxisMagnitude (IN_GetLookAxis (newaxisstate)) > joy_deadzone_look.value || // QVR: splitscreen: the pad's
 			IN_AxisMagnitude (IN_GetMoveAxis (newaxisstate)) > joy_deadzone_move.value)
 			lastactivetype = KD_GAMEPAD;
 	}
 
+	// QVR BEGIN: splitscreen: the triggers' keys and the kept state (moved up); IN_PadPoll, the rest of IN_Commands for any pad
 	// emit emulated keys for the analog triggers
 	IN_JoyKeyEvent(pad->axisstate.axisvalue[SDL_CONTROLLER_AXIS_TRIGGERLEFT] > triggerthreshold,  newaxisstate->axisvalue[SDL_CONTROLLER_AXIS_TRIGGERLEFT] > triggerthreshold, K_LTRIGGER, &pad->emulatedkeytimer[4]);
 	IN_JoyKeyEvent(pad->axisstate.axisvalue[SDL_CONTROLLER_AXIS_TRIGGERRIGHT] > triggerthreshold, newaxisstate->axisvalue[SDL_CONTROLLER_AXIS_TRIGGERRIGHT] > triggerthreshold, K_RTRIGGER, &pad->emulatedkeytimer[5]);
@@ -1392,16 +1318,17 @@ static void IN_PadPoll (joypad_t *pad)
 
 	IN_PadEmit (pad, &newbuttons, &newaxisstate);
 
+	// QVR END
 	// scroll console with look stick
 	if (Key_SeatDest () == key_console) // QVR: (seat 1's console only)
 	{
 		const float scrollthreshold = 0.1f;
 		const float maxscrollspeed = 72.f; // lines per second
-		const float scrollinterval = 1.f / maxscrollspeed;
+		const float scrollinterval = 1.f / maxscrollspeed; // QVR: no function-local static: the pad's scrolltimer
 		joyaxis_t raw, deadzone, eased;
 		float scale;
 
-		raw = IN_GetLookAxis (&pad->axisstate);
+		raw = IN_GetLookAxis (&pad->axisstate); // QVR: splitscreen: the pad's
 		deadzone = IN_ApplyDeadzone (raw, joy_deadzone_look.value, joy_outer_threshold_look.value);
 		eased = IN_ApplyEasing (deadzone, joy_exponent.value);
 		if (joy_invert.value)
@@ -1411,27 +1338,31 @@ static void IN_PadPoll (joypad_t *pad)
 		if (scale > scrollthreshold)
 		{
 			scale = (scale - scrollthreshold) / (1.f - scrollthreshold);
-			pad->scrolltimer -= scale * host_rawframetime;
+			pad->scrolltimer -= scale * host_rawframetime; // QVR: splitscreen: the pad's
 			if (pad->scrolltimer < 0.0)
 			{
-				int ticks = (int) ceil (-pad->scrolltimer / scrollinterval);
+				int ticks = (int) ceil (-pad->scrolltimer / scrollinterval); // QVR: splitscreen: the pad's
 				pad->scrolltimer += ticks * scrollinterval;
 				Con_Scroll (eased.y < 0.0f ? ticks : -ticks);
 			}
 		}
 		else
 		{
-			pad->scrolltimer = 0.0;
+			pad->scrolltimer = 0.0; // QVR: splitscreen: the pad's
 		}
 	}
 
+// QVR: was the triggers' keys and joy_axisstate = newaxisstate (moved up: IN_PadEmit)
 #if SDL_VERSION_ATLEAST (2, 0, 9)
+	// QVR BEGIN: optfix: the game's haptic events
 	// QVR: optfix: the game's haptic events (shots, holsters, impacts: vr_main.cpp haptics::pulse) on the flat screen too,
 	// over the sound's rumble (joy_rumble), the off hand's on the low motor, the main hand's on the high one
 	if (pad->controller && pad->has_rumble && !IN_IsCalibratingGyro () && IN_JoyActive (pad) &&
 		(joy_rumble.value > 0.f || realtime < in_haptic.until[0] || realtime < in_haptic.until[1]))
+	// QVR END
 	{
 		float strength = CLAMP (0.f, joy_rumble.value, 1.f) * 0xffff;
+		// QVR BEGIN: seatlocal: the pad's seat's sound; the game's haptic events
 		float lolevel, hilevel, lofreq, hifreq;
 		S_GetSeatFreqLevels (IN_PadSeat (IN_PadIndex (pad)), &lolevel, &hilevel); // QVR: seatlocal: what its own seat hears (one seat: the mix)
 		lofreq = GetClampedFraction (lolevel, 0.067f, 0.45f) * strength;
@@ -1442,73 +1373,13 @@ static void IN_PadPoll (joypad_t *pad)
 		if (realtime < in_haptic.until[1])
 			hifreq = q_max (hifreq, CLAMP (0.f, in_haptic.amount[1], 1.f) * 0xffff);
 		SDL_GameControllerRumble (pad->controller, lofreq, hifreq, 100);
+		// QVR END
 	}
 #endif // SDL_VERSION_ATLEAST (2, 0, 9)
 }
 
-/*
-================
-IN_PadsToJoinScreen -- QVR (splitscreen phase 10)
-
-While the join screen is up (M_Splitscreen_OwnsPads) every pad is the screen's: a pad's A joins, its B leaves...
-whichever seat it drives (vr/vr_splitjoin.cpp reads them with IN_PadDown, IN_PadAxis). No key events: on the first
-frame each pad lets go in its seat; then its state is kept as read, so a button still held when the screen shuts
-(Start, which starts the game) is not pressed again in the pad's new seat.
-================
-*/
-static qboolean joy_joinscreen = false; // seat-shared: the join screen had the pads last frame (one screen: seat 1's)
-
-static void IN_PadsToJoinScreen (const joybuttonstate_t *nobuttons, const joyaxisstate_t *noaxes)
-{
-	joypad_t *pad;
-	int k, seat, prev;
-
-	for (k = 0; k < MAX_JOYPADS; k++)
-	{
-		pad = &joy_pads[k];
-		if (!pad->controller && !pad->mock)
-			continue;
-		if (!joy_joinscreen && pad->seat >= 0) // (let go in its seat: the buttons that opened the screen)
-		{
-			prev = CL_SeatSet (pad->seat);
-			IN_PadEmit (pad, nobuttons, noaxes);
-			CL_SeatSet (prev);
-		}
-		IN_PadKeepAsRead (pad);
-	}
-	joy_joinscreen = true;
-	M_Splitscreen_Pads (); // (it joins and leaves seats)
-	for (k = 0; k < MAX_JOYPADS; k++) // (each pad's seat now: no letting go there when the screen shuts)
-	{
-		pad = &joy_pads[k];
-		seat = IN_PadSeat (k);
-		if (seat != pad->seat && seat > 0 && !Key_SeatHasBindings (seat))
-			Key_SeatCopyBindings (seat, 0);
-		pad->seat = seat;
-	}
-}
-
-// QVR: splitscreen phase 10: pad k's name (NULL: no pad there), a button held, a stick's axis (as last read)
-const char *IN_PadName (int k)
-{
-	if (k < 0 || k >= MAX_JOYPADS || (!joy_pads[k].controller && !joy_pads[k].mock))
-		return NULL;
-	return joy_pads[k].name;
-}
-
-qboolean IN_PadDown (int k, int button)
-{
-	if (!IN_PadName (k) || button < 0 || button >= SDL_CONTROLLER_BUTTON_MAX)
-		return false;
-	return joy_pads[k].buttonstate.buttondown[button];
-}
-
-float IN_PadAxis (int k, int axis)
-{
-	if (!IN_PadName (k) || axis < 0 || axis >= SDL_CONTROLLER_AXIS_MAX)
-		return 0.f;
-	return joy_pads[k].axisstate.axisvalue[axis];
-}
+#include "vr/iw/in_sdl_joinscreen.c" // QVR: the pads on the splitscreen join screen (IN_PadsToJoinScreen, IN_PadName, IN_PadDown, IN_PadAxis) (moved out as it was)
+#include "vr/iw/in_sdl_padpoll.c" // QVR: a pad no seat polls kept as read, and split11's drop-in (IN_PadKeepAsRead, IN_PadDropIn) (moved out as it was)
 
 /*
 ================
@@ -1520,51 +1391,7 @@ QVR: splitscreen: every pad's, each with its seat current (IN_PadSeat: the devic
 press that seat's buttons. A pad whose seat changed (seats joined or left, unplugged) lets go there first.
 ================
 */
-/*
-================
-IN_PadKeepAsRead -- QVR (splitscreen)
-
-A pad no seat polls (the join screen has it, or it drives none): its state kept as read, so what it holds when a seat
-polls it again is no press there; nor a key repeat (split11: a held Start's repeat, a press to a seat that never saw
-the press, opened the seat's menu as the join screen shut).
-================
-*/
-static void IN_PadKeepAsRead (joypad_t *pad)
-{
-	int i;
-	for (i = 0; i < SDL_CONTROLLER_BUTTON_MAX; i++)
-	{
-		pad->buttonstate.buttondown[i] = pad->mock ? pad->mockbuttons.buttondown[i] : SDL_GameControllerGetButton (pad->controller, (SDL_GameControllerButton)i);
-		if (pad->buttonstate.buttondown[i])
-			pad->buttontimer[i] = Sys_DoubleTime () + 1e9; // (no repeat until it is let go and pressed again)
-	}
-	for (i = 0; i < SDL_CONTROLLER_AXIS_MAX; i++)
-		pad->axisstate.axisvalue[i] = pad->mock ? pad->mockaxes.axisvalue[i] : SDL_GameControllerGetAxis (pad->controller, (SDL_GameControllerAxis)i) / 32768.0f;
-}
-
-/*
-================
-IN_PadDropIn -- QVR (split11)
-
-A pad that drives no seat (one that left its seat, or a spare) in a running local multiplayer game, flatscreen: its
-Start or A joins it as the next free seat at once (drop-in, no menu: VR_SeatDropIn).
-================
-*/
-static void IN_PadDropIn (int k)
-{
-	joypad_t *pad = &joy_pads[k];
-	qboolean held;
-	if (!pad->controller && !pad->mock)
-		return;
-	// (its state kept as read, as the join screen keeps it: the buttons held as it joins are no presses in its seat, so
-	// the Start that joins opens no seat menu and the A no jump)
-	IN_PadKeepAsRead (pad);
-	held = pad->buttonstate.buttondown[SDL_CONTROLLER_BUTTON_START] || pad->buttonstate.buttondown[SDL_CONTROLLER_BUTTON_A];
-	if (held && !pad->joinheld && sv.active && svs.maxclients > 1 && !cls.demoplayback && cls.signon == SIGNONS)
-		VR_SeatDropIn (k);
-	pad->joinheld = held;
-}
-
+// QVR BEGIN: splitscreen: every pad polled in its seat (Ironwail's body is IN_PadPoll / IN_PadEmit)
 void IN_Commands (void)
 {
 	joybuttonstate_t nobuttons;
@@ -1606,6 +1433,7 @@ void IN_Commands (void)
 		CL_SeatSet (prev);
 	}
 }
+// QVR END
 
 
 /*
@@ -1633,13 +1461,13 @@ void IN_JoyMove (usercmd_t *cmd)
 	extern	cvar_t	sv_maxspeed;
 	joypad_t *pad = IN_SeatPad (CL_SeatIndex ()); // QVR: splitscreen: the pad driving the seat moving
 
-	if (!pad)
+	if (!pad) // QVR: splitscreen: the seat's pad
 		return;
 
 	if (cl.paused || Key_SeatDest () != key_game) // QVR: splitscreen phase 9: the moving seat's (its seat menu open: no move)
 		return;
 
-	moveRaw = IN_GetMoveAxis (&pad->axisstate);
+	moveRaw = IN_GetMoveAxis (&pad->axisstate); // QVR: splitscreen: the pad's
 	lookRaw = IN_GetLookAxis (&pad->axisstate);
 
 	moveDeadzone = IN_ApplyDeadzone(moveRaw, joy_deadzone_move.value, joy_outer_threshold_move.value);
@@ -1664,6 +1492,7 @@ void IN_JoyMove (usercmd_t *cmd)
 	if (CL_InCutscene ())
 		return;
 
+	// QVR BEGIN: flatscreen play's stick cursor (padflat)
 	// QVR: flatscreen play's open weapon wheel or holster menu: the right stick is their cursor (padflat; vr_flatplay.cpp;
 	// split21: the pad's seat's wheel and menu, its own cursor's remainder)
 	if (VR_FlatStickCursor (lookDeadzone.x, lookDeadzone.y, (float) host_rawframetime))
@@ -1690,8 +1519,9 @@ void IN_JoyMove (usercmd_t *cmd)
 		pad->cursorfrac[0] = pad->cursorfrac[1] = 0.f;
 	}
 
+	// QVR END
 	// handle flick stick if enabled
-	if (joy_flick.value && pad->gyro_present && gyro_enable.value)
+	if (joy_flick.value && pad->gyro_present && gyro_enable.value) // QVR: splitscreen: the pad's
 	{
 		float		angle, scale, lerp_frac, delta;
 		qboolean	isactive, wasactive;
@@ -1702,19 +1532,19 @@ void IN_JoyMove (usercmd_t *cmd)
 
 		// handle state transitions
 		isactive = scale > joy_flick_deadzone.value;
-		wasactive = pad->flick.prev_scale > joy_flick_deadzone.value;
+		wasactive = pad->flick.prev_scale > joy_flick_deadzone.value; // QVR: splitscreen: the pad's
 		if (isactive != wasactive)
 		{
 			if (!wasactive) // start new flick
 			{
-				pad->flick.prev_lerp_frac = 0.f;
+				pad->flick.prev_lerp_frac = 0.f; // QVR: splitscreen: the pad's
 				pad->flick.yaw = angle;
 				pad->flick.pitch = cl.viewangles[PITCH];
 			}
 		}
 		else if (isactive) // continuous adjustments
 		{
-			delta = AngleDifference (angle, pad->flick.prev_angle);
+			delta = AngleDifference (angle, pad->flick.prev_angle); // QVR: splitscreen: the pad's
 			if (joy_flick_noise_thresh.value > 0.f) // filter small movements
 			{
 				float filter_scale = fabs (delta) / joy_flick_noise_thresh.value;
@@ -1722,43 +1552,44 @@ void IN_JoyMove (usercmd_t *cmd)
 				{
 					filter_scale = LERP (0.05f, 1.f, filter_scale * filter_scale);
 					delta *= filter_scale;
-					angle = NormalizeAngle (pad->flick.prev_angle + delta);
+					angle = NormalizeAngle (pad->flick.prev_angle + delta); // QVR: splitscreen: the pad's
 				}
 			}
-			pad->flick.yaw_delta += delta;
+			pad->flick.yaw_delta += delta; // QVR: splitscreen: the pad's
 		}
 
 		// apply yaw adjustment
 		if (joy_flick_adjust_speed.value > 0.f)
-			delta = pad->flick.yaw_delta * q_min (1.0, host_rawframetime * joy_flick_adjust_speed.value);
+			delta = pad->flick.yaw_delta * q_min (1.0, host_rawframetime * joy_flick_adjust_speed.value); // QVR: splitscreen: the pad's
 		else
-			delta = pad->flick.yaw_delta;
+			delta = pad->flick.yaw_delta; // QVR: splitscreen: the pad's
 		if (fabs (delta) > 0.01)
 		{
 			cl.viewangles[YAW] -= delta;
-			pad->flick.yaw_delta -= delta;
+			pad->flick.yaw_delta -= delta; // QVR: splitscreen: the pad's
 		}
 
 		// advance angle animation
 		if (joy_flick_time.value > 0.f)
 		{
-			lerp_frac = pad->flick.prev_lerp_frac + host_rawframetime / joy_flick_time.value;
+			lerp_frac = pad->flick.prev_lerp_frac + host_rawframetime / joy_flick_time.value; // QVR: splitscreen: the pad's
 			lerp_frac = CLAMP (0.f, lerp_frac, 1.f);
 		}
 		else
 			lerp_frac = 1.f;
 
-		delta = IN_FlickStickEasing (lerp_frac) - IN_FlickStickEasing (pad->flick.prev_lerp_frac);
+		delta = IN_FlickStickEasing (lerp_frac) - IN_FlickStickEasing (pad->flick.prev_lerp_frac); // QVR: splitscreen: the pad's
 		cl.viewangles[YAW] -= pad->flick.yaw * delta;
 		cl.viewangles[PITCH] -= pad->flick.pitch * delta * CLAMP (0.f, joy_flick_recenter.value, 1.f);
 
 		// update state
-		pad->flick.prev_scale = scale;
+		pad->flick.prev_scale = scale; // QVR: splitscreen: the pad's
 		pad->flick.prev_angle = angle;
 		pad->flick.prev_lerp_frac = lerp_frac;
 	}
 	else // traditional joystick look
 	{
+		// QVR BEGIN: flatscreen play's ironsight; splitopts: the seat's invert
 		float right, down;
 		// QVR: flatscreen play's ironsight slows the stick as it does the mouse (vr_flataimsens.cpp); exactly 1 otherwise
 		// QVR: splitopts: a seat 2-4's own sensitivity and invert are its joy_ settings (CVAR_SEATPREF)
@@ -1766,7 +1597,9 @@ void IN_JoyMove (usercmd_t *cmd)
 		const qboolean invert = joy_invert.value != 0.f;
 
 		IN_ResetFlickState (pad);
+		// QVR END
 
+		// QVR BEGIN: flatscreen play's rolled view and ironsight; splitscreen: the pad's flick
 		right = lookEased.x * joy_sensitivity_yaw.value * host_rawframetime * aim;
 		down = lookEased.y * joy_sensitivity_pitch.value * (invert ? -1.0 : 1.0) * host_rawframetime * aim;
 		if (VR_FlatLookTurn (&right, &down)) // QVR: flatscreen play's view rolled: along the rolled screen (see IN_MouseMove)
@@ -1779,6 +1612,7 @@ void IN_JoyMove (usercmd_t *cmd)
 			cl.viewangles[YAW] -= lookEased.x * joy_sensitivity_yaw.value * host_rawframetime * aim;
 			cl.viewangles[PITCH] += lookEased.y * joy_sensitivity_pitch.value * (invert ? -1.0 : 1.0) * host_rawframetime * aim;
 		}
+		// QVR END
 
 		if (lookEased.x != 0 || lookEased.y != 0)
 			V_StopPitchDrift();
@@ -1803,7 +1637,7 @@ void IN_GyroMove(usercmd_t *cmd)
 	if (!gyro_enable.value)
 		return;
 
-	if (!IN_JoyActive (pad))
+	if (!IN_JoyActive (pad)) // QVR: splitscreen: the pad's
 		return;
 
 	if (cl.paused || Key_SeatDest () != key_game) // QVR: splitscreen phase 9: the moving seat's (its seat menu open: no move)
@@ -1816,15 +1650,15 @@ void IN_GyroMove(usercmd_t *cmd)
 	switch ((int)gyro_mode.value)
 	{
 	case GYRO_BUTTON_DISABLES:
-		if (Key_Seat ()->gyrobutton)
+		if (Key_Seat ()->gyrobutton) // QVR: splitscreen: the seat's gyro button
 			return;
 		break;
 	case GYRO_BUTTON_ENABLES:
-		if (!Key_Seat ()->gyrobutton)
+		if (!Key_Seat ()->gyrobutton) // QVR: splitscreen: the seat's gyro button
 			return;
 		break;
 	case GYRO_BUTTON_INVERTS_DIR:
-		if (Key_Seat ()->gyrobutton)
+		if (Key_Seat ()->gyrobutton) // QVR: splitscreen: the seat's gyro button
 			scale = -scale;
 		break;
 	default:
@@ -1832,6 +1666,7 @@ void IN_GyroMove(usercmd_t *cmd)
 	}
 
 	// apply gyro
+	// QVR BEGIN: flatscreen play's rolled view; splitscreen: the pad's gyro
 	{
 		float right = -(scale * pad->gyro_yaw * gyro_yawsensitivity.value);
 		float down = -(scale * pad->gyro_pitch * gyro_pitchsensitivity.value);
@@ -1846,6 +1681,7 @@ void IN_GyroMove(usercmd_t *cmd)
 			cl.viewangles[PITCH] -= scale * pad->gyro_pitch * gyro_pitchsensitivity.value;
 		}
 	}
+	// QVR END
 
 	// Default pitch drift code tries to move towards the ideal pitch
 	// every frame, which means it is always fighting the player's input.
@@ -1860,20 +1696,20 @@ void IN_GyroMove(usercmd_t *cmd)
 	// store angle delta and reset centering anim if centerview was used this frame
 	if (cl.lastcenterstart == cl.time)
 	{
-		pad->gyro_center_frac = 0.f;
+		pad->gyro_center_frac = 0.f; // QVR: splitscreen: the pad's
 		pad->gyro_center_amount = cl.idealpitch - cl.viewangles[PITCH];
 	}
 
 	// try to roughly mimic the look of the default pitch drift code
-	if (pad->gyro_center_amount != 0.f && v_centerspeed.value > 0.f)
+	if (pad->gyro_center_amount != 0.f && v_centerspeed.value > 0.f) // QVR: splitscreen: the pad's
 	{
-		duration = fabs (pad->gyro_center_amount / v_centerspeed.value);
+		duration = fabs (pad->gyro_center_amount / v_centerspeed.value); // QVR: splitscreen: the pad's
 		lerp_frac = pad->gyro_center_frac + host_rawframetime / duration;
 		lerp_frac = CLAMP (0.f, lerp_frac, 1.f);
 	}
 	else
 		lerp_frac = 1.f;
-	scale = IN_RecenterEasing (lerp_frac) - IN_RecenterEasing (pad->gyro_center_frac);
+	scale = IN_RecenterEasing (lerp_frac) - IN_RecenterEasing (pad->gyro_center_frac); // QVR: splitscreen: the pad's
 	pad->gyro_center_frac = lerp_frac;
 	cl.viewangles[PITCH] += pad->gyro_center_amount * scale;
 
@@ -1888,7 +1724,7 @@ void IN_MouseMove(usercmd_t *cmd)
 {
 	float		dmx, dmy;
 	float		sens;
-	qboolean	mlook = (CL_SeatInput()->mlook.state & 1) || freelook.value;
+	qboolean	mlook = (CL_SeatInput()->mlook.state & 1) || freelook.value; // QVR: splitscreen: the seat's
 
 	sens = sensitivity.value * IN_FovScale ();
 
@@ -1896,9 +1732,10 @@ void IN_MouseMove(usercmd_t *cmd)
 	dmx = Key_Seat ()->mouse_dx * sens;
 	dmy = Key_Seat ()->mouse_dy * sens;
 
-	Key_Seat ()->mouse_dx = 0;
+	Key_Seat ()->mouse_dx = 0; // QVR: splitscreen: the seat's mouse
 	Key_Seat ()->mouse_dy = 0;
 
+	// QVR BEGIN: flatscreen play's rolled view; splitscreen: the seat's
 	if (mlook && !(CL_SeatInput()->strafe.state & 1) && !lookstrafe.value)
 	{
 		// QVR: flatscreen play's view rolled (a lean, a strafe, a hit): the mouse turns it along the rolled screen, straight
@@ -1919,6 +1756,7 @@ void IN_MouseMove(usercmd_t *cmd)
 	}
 
 	if ((CL_SeatInput()->strafe.state & 1) || (lookstrafe.value && mlook))
+	// QVR END
 		cmd->sidemove += m_side.value * dmx;
 	else
 		cl.viewangles[YAW] -= m_yaw.value * dmx;
@@ -1929,7 +1767,7 @@ void IN_MouseMove(usercmd_t *cmd)
 			V_StopPitchDrift ();
 	}
 
-	if (mlook && !(CL_SeatInput()->strafe.state & 1))
+	if (mlook && !(CL_SeatInput()->strafe.state & 1)) // QVR: splitscreen: the seat's
 	{
 		cl.viewangles[PITCH] += m_pitch.value * dmy;
 		/* johnfitz -- variable pitch clamping */
@@ -1940,7 +1778,7 @@ void IN_MouseMove(usercmd_t *cmd)
 	}
 	else
 	{
-		if ((CL_SeatInput()->strafe.state & 1) && noclip_anglehack)
+		if ((CL_SeatInput()->strafe.state & 1) && noclip_anglehack) // QVR: splitscreen: the seat's
 			cmd->upmove -= m_forward.value * dmy;
 		else
 			cmd->forwardmove -= m_forward.value * dmy;
@@ -2123,7 +1961,7 @@ void IN_StartGyroCalibration (void)
 {
 #if SDL_VERSION_ATLEAST (2, 0, 9)
 	// Disable rumble temporarily
-	if (joy_primary->has_rumble)
+	if (joy_primary->has_rumble) // QVR: splitscreen: pad 0's
 		SDL_GameControllerRumble (joy_primary->controller, 0, 0, 100);
 #endif // SDL_VERSION_ATLEAST (2, 0, 9)
 
@@ -2173,23 +2011,23 @@ static qboolean IN_UpdateGyroCalibration (const float newsample[3])
 
 qboolean IN_HasGyro (void)
 {
-	return joy_primary->gyro_present;
+	return joy_primary->gyro_present; // QVR: splitscreen: pad 0's
 }
 
 float IN_GetRawGyroMagnitude (void)
 {
-	if (!joy_primary->gyro_present)
+	if (!joy_primary->gyro_present) // QVR: splitscreen: pad 0's
 		return 0.f;
-	return joy_primary->gyro_raw_mag;
+	return joy_primary->gyro_raw_mag; // QVR: splitscreen: pad 0's
 }
 
 float IN_GetRawLookMagnitude (void)
 {
 	joyaxis_t axis;
-	if (!joy_primary->controller)
+	if (!joy_primary->controller) // QVR: splitscreen: pad 0's
 		return 0.f;
 
-	axis.x = joy_primary->axisstate.axisvalue[joy_swapmovelook.value ? SDL_CONTROLLER_AXIS_LEFTX : SDL_CONTROLLER_AXIS_RIGHTX];
+	axis.x = joy_primary->axisstate.axisvalue[joy_swapmovelook.value ? SDL_CONTROLLER_AXIS_LEFTX : SDL_CONTROLLER_AXIS_RIGHTX]; // QVR: splitscreen: pad 0's
 	axis.y = joy_primary->axisstate.axisvalue[joy_swapmovelook.value ? SDL_CONTROLLER_AXIS_LEFTY : SDL_CONTROLLER_AXIS_RIGHTY];
 
 	return IN_AxisMagnitude (axis);
@@ -2198,10 +2036,10 @@ float IN_GetRawLookMagnitude (void)
 float IN_GetRawMoveMagnitude (void)
 {
 	joyaxis_t axis;
-	if (!joy_primary->controller)
+	if (!joy_primary->controller) // QVR: splitscreen: pad 0's
 		return 0.f;
 
-	axis.x = joy_primary->axisstate.axisvalue[joy_swapmovelook.value ? SDL_CONTROLLER_AXIS_RIGHTX : SDL_CONTROLLER_AXIS_LEFTX];
+	axis.x = joy_primary->axisstate.axisvalue[joy_swapmovelook.value ? SDL_CONTROLLER_AXIS_RIGHTX : SDL_CONTROLLER_AXIS_LEFTX]; // QVR: splitscreen: pad 0's
 	axis.y = joy_primary->axisstate.axisvalue[joy_swapmovelook.value ? SDL_CONTROLLER_AXIS_RIGHTY : SDL_CONTROLLER_AXIS_LEFTY];
 
 	return IN_AxisMagnitude (axis);
@@ -2210,10 +2048,10 @@ float IN_GetRawMoveMagnitude (void)
 float IN_GetRawTriggerMagnitude (void)
 {
 	float left, right;
-	if (!joy_primary->controller)
+	if (!joy_primary->controller) // QVR: splitscreen: pad 0's
 		return 0.f;
 
-	left = fabs (joy_primary->axisstate.axisvalue[SDL_CONTROLLER_AXIS_TRIGGERLEFT]);
+	left = fabs (joy_primary->axisstate.axisvalue[SDL_CONTROLLER_AXIS_TRIGGERLEFT]); // QVR: splitscreen: pad 0's
 	right = fabs (joy_primary->axisstate.axisvalue[SDL_CONTROLLER_AXIS_TRIGGERRIGHT]);
 
 	return q_max (left, right);
@@ -2242,29 +2080,14 @@ static float IN_FilterGyroSample (float prev, float cur)
 	return cur;
 }
 
-// QVR: vr_seat_test's keyboard: a real SDL key event for a Quake key (its scancode), handled as the keyboard's
-void IN_MockKeyboardKey (int key, qboolean down)
-{
-	SDL_Event event;
-	int sc;
-
-	for (sc = 0; sc < SDL_NUM_SCANCODES && IN_SDL2_ScancodeToQuakeKey ((SDL_Scancode) sc) != key; sc++)
-		;
-	if (sc == SDL_NUM_SCANCODES)
-		return;
-	memset (&event, 0, sizeof (event));
-	event.type = down ? SDL_KEYDOWN : SDL_KEYUP;
-	event.key.state = down ? SDL_PRESSED : SDL_RELEASED;
-	event.key.keysym.scancode = (SDL_Scancode) sc;
-	SDL_PushEvent (&event);
-	IN_SendKeyEvents ();
-}
+#include "vr/iw/in_sdl_mockkey.c" // QVR: IN_MockKeyboardKey, vr_seat_test's keyboard (moved out as it was)
 
 void IN_SendKeyEvents (void)
 {
 	SDL_Event event;
 	int key;
 	qboolean down;
+	// QVR BEGIN: splitscreen: the keyboard's and mouse's events are the desk seat's; sound in the headset
 	// QVR: splitscreen: the events here are the keyboard's and the mouse's (the pads are polled: IN_Commands), always
 	// seat 0's: its keys, its binds (the device names its seat)
 	int seat = CL_SeatSet (CL_SeatDesk ()); // (mixedseats: the desk seat's beside a headset)
@@ -2273,6 +2096,7 @@ void IN_SendKeyEvents (void)
 	// desktop): never blocked then, nor left blocked from a flat screen's lost focus as VR starts
 	if (VR_HeadsetUp () && !windowhasfocus)
 		S_UnblockSound ();
+	// QVR END
 
 	while (SDL_PollEvent(&event))
 	{
@@ -2373,7 +2197,7 @@ void IN_SendKeyEvents (void)
 		case SDL_CONTROLLERSENSORUPDATE:
 			if (event.csensor.sensor == SDL_SENSOR_GYRO && IN_PadForInstance (event.csensor.which)) // QVR: any pad's
 			{
-				joypad_t *pad = IN_PadForInstance (event.csensor.which);
+				joypad_t *pad = IN_PadForInstance (event.csensor.which); // QVR: splitscreen: the sensor's pad
 				float prev_yaw = pad->gyro_yaw;
 				float prev_pitch = pad->gyro_pitch;
 
@@ -2381,15 +2205,15 @@ void IN_SendKeyEvents (void)
 					break;
 
 				if (!gyro_turning_axis.value)
-					pad->gyro_yaw = event.csensor.data[1] - gyro_calibration_y.value; // yaw
+					pad->gyro_yaw = event.csensor.data[1] - gyro_calibration_y.value; // yaw // QVR: splitscreen: the pad's
 				else
-					pad->gyro_yaw = -(event.csensor.data[2] - gyro_calibration_z.value); // roll
+					pad->gyro_yaw = -(event.csensor.data[2] - gyro_calibration_z.value); // roll // QVR: splitscreen: the pad's
 				pad->gyro_pitch = event.csensor.data[0] - gyro_calibration_x.value;
 
 				// Save unfiltered magnitude to display in the UI
-				pad->gyro_raw_mag = RAD2DEG (sqrt (pad->gyro_yaw*pad->gyro_yaw + pad->gyro_pitch*pad->gyro_pitch));
+				pad->gyro_raw_mag = RAD2DEG (sqrt (pad->gyro_yaw*pad->gyro_yaw + pad->gyro_pitch*pad->gyro_pitch)); // QVR: splitscreen: the pad's
 
-				pad->gyro_yaw = IN_FilterGyroSample (prev_yaw, pad->gyro_yaw);
+				pad->gyro_yaw = IN_FilterGyroSample (prev_yaw, pad->gyro_yaw); // QVR: splitscreen: the pad's
 				pad->gyro_pitch = IN_FilterGyroSample (prev_pitch, pad->gyro_pitch);
 			}
 			break;

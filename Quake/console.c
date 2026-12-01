@@ -21,6 +21,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 // console.c
 
+// QVR BEGIN: includes (includes rounds: explicit lists, quakedef.h split)
 #include "q_version.h"
 #include "q_stdinc.h"
 #include <math.h>
@@ -57,6 +58,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_api_client.h"
 #include "vr/vr_api_render.h"
 #include "cvar_type.h"
+// QVR END
 
 #include <sys/types.h>
 #include <time.h>
@@ -68,6 +70,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include <unistd.h>
 #endif
 
+// QVR: was extern qboolean keydown[256]; (splitscreen: per seat, Key_Seat)
 int 		con_linewidth;
 
 float		con_cursorspeed = 4;
@@ -143,7 +146,7 @@ static conselection_t	con_mouseselection;
 static conselection_t	con_selection;
 static int				con_clickx;
 static int				con_clicky;
-static qboolean			con_inputpress;	// seat-shared: one console (QVR textedit: the press is on the line being typed)
+static qboolean			con_inputpress;	// QVR: seat-shared: one console (QVR textedit: the press is on the line being typed)
 static int Con_InputFirstShown (void);
 
 cvar_t		con_notifytime = {"con_notifytime","3",CVAR_NONE};	//seconds
@@ -159,12 +162,13 @@ char		con_lastcenterstring[1024]; //johnfitz
 #define	CON_NOTIFY_LINES 4	// QVR: the notify lines shown (the original NUM_CON_TIMES)
 double		con_times[NUM_CON_TIMES];	// realtime time the line was generated
 						// for transparent notify lines
+// QVR BEGIN: splitscreen's notify lines per seat; the wrist gadget's log
 // QVR: splitscreen (splitmenu, item 4): the seats each notify line is for, a bit a seat: a server's print (svc_print)
 // parsed by a seat's client is that seat's alone ("You got the cells" only in the tile of the player who picked them
 // up); any other line every seat's (0xff). One seat in play: every line shown, as before.
-static unsigned char	con_seats[NUM_CON_TIMES]; // seat-shared: the one console's lines, each marked with its seats
+static unsigned char	con_seats[NUM_CON_TIMES]; // QVR: seat-shared: the one console's lines, each marked with its seats
 static qboolean Con_NotifyForSeat (int i);
-static qboolean	con_allseats; // seat-shared: the server's print being printed is for every seat (a broadcast: Con_ServerPrint)
+static qboolean	con_allseats; // QVR: seat-shared: the server's print being printed is for every seat (a broadcast: Con_ServerPrint)
 
 // QVR: the same for more lines, for the wrist gadget's log (vr_notify_wrist, Con_NotifyLine).
 #define	VR_CON_TIMES 16
@@ -174,101 +178,13 @@ static double	vr_con_times[VR_CON_TIMES];
 static unsigned char	vr_con_server[VR_CON_TIMES];
 static int	vr_con_kind;
 static void Con_NotifyInfo_f (void); // QVR: vr_notify_info
+// QVR END
 
 int			con_vislines;
 
 qboolean	con_initialized;
 
-/*
-QVR (consolemod, ROUND26.md): the drop-down console in the menus' look (vr_menupaint.hpp's colours, the same font):
-the log over a warm dark panel, a gap, the prompt on its own row, and a status bar at the bottom with buttons (Clear,
-Time, A- A+ the font size, Ln- Ln+ the line spacing, Reset) and the accent line along the bottom edge, which the mouse
-drags to make the console taller or shorter. A scroll bar right of the log; timestamps right-aligned (con_timestamps);
-the buffer re-wrapped, not cut, when its width changes (the font size: scr_conscale). Each button is a `con_view`
-command too (and `con_view test`, its self-test).
-*/
-cvar_t		con_height_vr = {"con_height_vr", "1", CVAR_ARCHIVE};	// QVR: the same in the headset, a part of the menus' central zone
-cvar_t		con_height = {"con_height", "0.5", CVAR_ARCHIVE};		// the console's height while down (part of the screen)
-cvar_t		con_linespacing = {"con_linespacing", "1", CVAR_ARCHIVE};	// pixels between the log's rows (0..8)
-cvar_t		con_timestamps = {"con_timestamps", "0", CVAR_ARCHIVE};	// each message's time right of its first row
-cvar_t		con_theme = {"con_theme", "1", CVAR_ARCHIVE};			// 1: the menus' warm dark panel; 0: Quake's picture alone
-
-#define		CON_MIN_HEIGHT	0.2f
-#define		CON_MAX_SPACING	8
-#define		CON_BAR_HEIGHT	15	// the status bar (canvas pixels): its top line, the buttons, the accent line
-#define		CON_PROMPT_PAD	2	// round the line being typed, in its row
-#define		CON_LOG_GAP		6	// between the log and the prompt's row
-#define		CON_MIN_WIDTH	38	// the narrowest line (vid.conwidth 320): the per-line arrays' size
-#define		CON_FONT_STEP	0.25f
-
-// The menus' colours (vr_menupaint.hpp, menupaint::colors).
-static const float	con_rgb_panel[3] = {0.07f, 0.055f, 0.04f};	// boxFill
-static const float	con_rgb_track[3] = {0.16f, 0.13f, 0.10f};		// track
-static const float	con_rgb_border[3] = {0.60f, 0.40f, 0.18f};	// boxBorder
-static const float	con_rgb_accent[3] = {1.f, 0.70f, 0.30f};		// highlightEdge
-static const float	con_rgb_hover[3] = {0.45f, 0.26f, 0.08f};		// buttonHover
-static const float	con_rgb_thumb[3] = {0.86f, 0.55f, 0.18f};		// scrollThumb
-static const float	con_rgb_knob[3] = {0.62f, 0.58f, 0.52f};		// knobOff
-static const float	con_rgb_label[3] = {0.92f, 0.88f, 0.80f};		// the buttons' labels (Quake's white, warmed)
-
-// Each line of the buffer (by its slot, line % con_totallines): its time (seconds into the day, -1 none) and how it
-// began: 0 a new message, 1 a word wrapped onto it, 2 a line too long cut onto it (Con_CheckResize joins those again).
-static int				*con_stamps;	// seat-shared: the one console's
-static unsigned char	*con_wrapped;	// seat-shared: the one console's
-static int				con_wrapkind;		// seat-shared: the one console's; the next line's (Con_Print)
-static int				con_used;			// seat-shared: the one console's; lines printed since the last clear (the scroll bar's and Con_Scroll's end)
-static time_t			con_stamptime;		// seat-shared: the one console's; the last time asked, and its seconds into the day
-static int				con_stampsecs;	// seat-shared: the one console's
-
-// Where the parts go on the console canvas (Con_UpdateLayout): the log's rows go up from logbottom, the newest first.
-typedef struct
-{
-	int		pitch;		// a row's height (8 + con_linespacing)
-	int		textofs;	// its text's offset down in it
-	int		top;		// the console's top (vid.conheight - con_vislines)
-	int		logbottom;
-	int		rows;		// the log's rows (the top one perhaps partly shown)
-	int		prompttop;	// the prompt row's box
-	int		inputy;		// the line being typed
-	int		bartop;		// the status bar's
-} conlayout_t;
-static conlayout_t	con_layout;	// seat-shared: the one console's
-
-typedef enum
-{
-	CB_CLEAR,
-	CB_TIME,
-	CB_FONTDOWN,
-	CB_FONTUP,
-	CB_LINEDOWN,
-	CB_LINEUP,
-	CB_RESET,
-	CB_COUNT
-} conbutton_t;
-static const char *const	con_buttonlabels[CB_COUNT] = {"Clear", "Time", "A-", "A+", "Ln-", "Ln+", "Reset"};
-static const char *const	con_buttonargs[CB_COUNT] = {"clear", "timestamps", "font-", "font+", "line-", "line+", "reset"};
-
-typedef enum
-{
-	CUI_NONE,
-	CUI_BUTTON,
-	CUI_RESIZE,	// the bottom edge (and the bar round the buttons): dragged up and down
-	CUI_SCROLL,	// the scroll bar
-} conuikind_t;
-
-typedef struct
-{
-	conuikind_t	kind;
-	int			button;
-} conhit_t;
-
-static conhit_t	con_uihover;		// seat-shared: the one console's; under the mouse, not pressed
-static conhit_t	con_uipress;		// seat-shared: the one console's; a press held on a part
-static float	con_resizegrab;		// seat-shared: the one console's; window pixels from the mouse down to the bottom edge, at the press
-static float	con_drawalpha = 1.f;	// seat-shared: the one console's; Con_DrawConsole's fade (the options' previews)
-
-static void Con_ViewAction (const char *arg);
-static void Con_View_f (void);
+#include "vr/iw/console_mod_state.c" // QVR: consolemod: the console's cvars, colours, layout and UI state (moved out as it was)
 
 
 /*
@@ -299,61 +215,7 @@ static size_t Con_StrLen (int line)
 	return len;
 }
 
-/*
-================
-Con_UpdateLayout -- QVR (consolemod): where the log, the prompt and the bar go for con_vislines
-================
-*/
-static void Con_UpdateLayout (void)
-{
-	conlayout_t *l = &con_layout;
-	int spacing = CLAMP (0, (int) con_linespacing.value, CON_MAX_SPACING);
-
-	l->pitch = 8 + spacing;
-	l->textofs = (spacing + 1) / 2;
-	l->top = vid.conheight - con_vislines;
-	l->bartop = vid.conheight - CON_BAR_HEIGHT;
-	l->prompttop = l->bartop - 3 - (8 + CON_PROMPT_PAD * 2);
-	l->inputy = l->prompttop + CON_PROMPT_PAD;
-	l->logbottom = l->prompttop - CON_LOG_GAP;
-	l->rows = q_max (0, (l->logbottom - l->top + l->pitch - 1) / l->pitch);
-}
-
-// The text's y of the log's row k (0: the newest shown, at the bottom).
-static int Con_RowY (int k)
-{
-	return con_layout.logbottom - (k + 1) * con_layout.pitch + con_layout.textofs;
-}
-
-// The furthest back the log scrolls: its oldest line in the top row.
-static int Con_MaxBackscroll (void)
-{
-	return q_max (0, con_used - q_max (con_layout.rows, 1));
-}
-
-// QVR (vrkeyboard): a headset's laser on the console's panel stands in for the desktop mouse (Con_VRPointer, from
-// vr/vr_menuui.cpp): its window position while on, else SDL's mouse.
-static qboolean	con_vrpointer;					// seat-shared: the one console's, the headset's laser
-static int		con_vrpointerx;					// seat-shared: as con_vrpointer
-static int		con_vrpointery;					// seat-shared: as con_vrpointer
-
-void Con_VRPointer (qboolean on, int x, int y)
-{
-	con_vrpointer = on;
-	con_vrpointerx = x;
-	con_vrpointery = y;
-}
-
-static void Con_PointerState (int *x, int *y)
-{
-	if (con_vrpointer)
-	{
-		*x = con_vrpointerx;
-		*y = con_vrpointery;
-		return;
-	}
-	SDL_GetMouseState (x, y);
-}
+#include "vr/iw/console_layout.c" // QVR: consolemod: where the log, the prompt and the bar go (Con_UpdateLayout), the headset's pointer (moved out as it was)
 
 static void Con_ScreenToCanvas (int x, int y, int *outx, int *outy)
 {
@@ -389,6 +251,7 @@ static qboolean Con_CanvasToOffset (int x, int y, conofs_t *ofs, contest_t testm
 	qboolean ret = true;
 	int sb = con_backscroll ? 1 : 0; // QVR: the bottom row then shows the scrollback's notice
 
+	// QVR BEGIN: consolemod: the log's rows in the layout (con_layout)
 	Con_UpdateLayout ();
 
 // Apply rounding
@@ -428,6 +291,7 @@ static qboolean Con_CanvasToOffset (int x, int y, conofs_t *ofs, contest_t testm
 		{
 			x = 0;
 			y = 0;
+	// QVR END
 		}
 	}
 
@@ -753,133 +617,7 @@ static void Con_ApplyMouseSelection (void)
 Con_SetMouseState
 ================
 */
-/*
-================
-QVR (consolemod): the status bar's buttons, the bottom edge and the scroll bar under the mouse
-================
-*/
-
-// Button b's box (canvas pixels): left to right from the bar's left.
-static void Con_ButtonRect (int b, int *x0, int *x1, int *y0, int *y1)
-{
-	int i, x = 4;
-	for (i = 0; i < b; i++)
-		x += (int) strlen (con_buttonlabels[i]) * 8 + 8 + 3;
-	*x0 = x;
-	*x1 = x + (int) strlen (con_buttonlabels[b]) * 8 + 8;
-	*y0 = con_layout.bartop + 2;
-	*y1 = con_layout.bartop + 12;
-}
-
-// QVR (vrkeyboard): button `arg`'s (con_buttonargs: "clear", "timestamps"...) middle in window pixels, for the
-// tests; false when the console is not down or there is no such button.
-qboolean Con_ButtonWindowCentre (const char *arg, int *x, int *y)
-{
-	drawtransform_t t;
-	int b, x0, x1, y0, y1;
-	float px, py;
-	Con_UpdateLayout ();
-	if (con_vislines <= 0)
-		return false;
-	for (b = 0; b < CB_COUNT && strcmp (con_buttonargs[b], arg); b++)
-		;
-	if (b >= CB_COUNT)
-		return false;
-	Con_ButtonRect (b, &x0, &x1, &y0, &y1);
-	Draw_GetCanvasTransform (CANVAS_CONSOLE, &t);
-	px = (x0 + x1) * 0.5f * t.scale[0] + t.offset[0];
-	py = (y0 + y1) * 0.5f * t.scale[1] + t.offset[1];
-	*x = glx + (int) ((px + 1.f) * 0.5f * glwidth);
-	*y = gly + (int) ((1.f - py) * 0.5f * glheight);
-	return true;
-}
-
-static int Con_ButtonsRight (void)
-{
-	int x0, x1, y0, y1;
-	Con_ButtonRect (CB_COUNT - 1, &x0, &x1, &y0, &y1);
-	return x1;
-}
-
-static int Con_ScrollTrackTop (void)
-{
-	return q_max (con_layout.top, 0) + 3;
-}
-
-static conhit_t Con_HitUI (int cx, int cy)
-{
-	conhit_t hit = {CUI_NONE, 0};
-	int b, x0, x1, y0, y1;
-
-	Con_UpdateLayout ();
-	if (con_vislines <= 0)
-		return hit;
-	if (cy >= con_layout.bartop)
-	{
-		for (b = 0; b < CB_COUNT; b++)
-		{
-			Con_ButtonRect (b, &x0, &x1, &y0, &y1);
-			if (cy < vid.conheight - 3 && cx >= x0 && cx < x1 && cy >= y0 - 1 && cy < y1 + 1)
-			{
-				hit.kind = CUI_BUTTON;
-				hit.button = b;
-				return hit;
-			}
-		}
-		if (!con_forcedup) // (forced up: the whole screen's, not resized)
-			hit.kind = CUI_RESIZE;
-		return hit;
-	}
-	if (cx >= vid.conwidth - 8 && cy >= con_layout.top && cy < con_layout.logbottom)
-		hit.kind = CUI_SCROLL;
-	return hit;
-}
-
-// The cvar for the console's height here: the headset's (a part of the menus' central zone) or the screen's.
-static cvar_t *Con_HeightVar (void)
-{
-	float x, y, w, h;
-	return VR_ConsoleZone (&x, &y, &w, &h) ? &con_height_vr : &con_height;
-}
-
-// The console's height set by a drag of its bottom edge (a part of the screen's, kept to CON_MIN_HEIGHT..1).
-static void Con_ResizeTo (float fraction)
-{
-	fraction = CLAMP (CON_MIN_HEIGHT, fraction, 1.f);
-	cvar_t *var = Con_HeightVar ();
-	if (fraction != var->value)
-		Cvar_SetValueQuick (var, fraction);
-}
-
-// The scroll bar dragged or clicked at canvas y: the thumb's middle there.
-static void Con_ScrollTo (int cy)
-{
-	int top = Con_ScrollTrackTop (), bottom = con_layout.logbottom - 3;
-	int maxback = Con_MaxBackscroll ();
-	float frac;
-	if (bottom <= top)
-		return;
-	frac = (bottom - cy) / (float) (bottom - top);
-	con_backscroll = CLAMP (0, (int) (frac * maxback + 0.5f), maxback);
-}
-
-static void Con_UIDrag (int wy, int cy)
-{
-	if (con_uipress.kind == CUI_RESIZE && glheight > 0)
-		Con_ResizeTo ((wy + con_resizegrab - gly) / (float) glheight);
-	else if (con_uipress.kind == CUI_SCROLL)
-		Con_ScrollTo (cy);
-}
-
-qboolean Con_Resizing (void)
-{
-	return con_uipress.kind == CUI_RESIZE && key_dest == key_console;
-}
-
-float Con_HeightFraction (void)
-{
-	return CLAMP (CON_MIN_HEIGHT, Con_HeightVar ()->value, 1.f);
-}
+#include "vr/iw/console_ui.c" // QVR: consolemod: the status bar's buttons, the bottom edge and the scroll bar under the mouse (moved out as it was)
 
 static void Con_SetMouseState (conmouse_t state)
 {
@@ -889,6 +627,7 @@ static void Con_SetMouseState (conmouse_t state)
 	if (con_mousestate == state)
 		return;
 
+	// QVR BEGIN: consolemod: a press on the bar, the bottom edge or the scroll bar
 	// QVR (consolemod): a press on the bar, the bottom edge or the scroll bar is theirs (no selection); its release
 	// on the button pressed runs it
 	if (state == CMS_PRESSED || con_uipress.kind != CUI_NONE)
@@ -946,10 +685,11 @@ static void Con_SetMouseState (conmouse_t state)
 		return;
 	}
 
+	// QVR END
 	switch (state)
 	{
 	case CMS_PRESSED:
-		Con_PointerState (&x, &y);
+		Con_PointerState (&x, &y); // QVR: vrkeyboard: the headset's pointer stands in for the mouse
 		Con_ScreenToCanvas (x, y, &con_clickx, &con_clicky);
 		Con_CanvasToOffset (con_clickx, con_clicky, &pos, CT_NEAREST);
 
@@ -994,6 +734,7 @@ Mouse movement callback
 */
 void Con_Mousemove (int x, int y)
 {
+	// QVR BEGIN: consolemod: the bottom edge or the scroll bar dragged
 	if (con_uipress.kind != CUI_NONE) // QVR (consolemod): the bottom edge or the scroll bar dragged
 	{
 		int cx, cy;
@@ -1001,9 +742,11 @@ void Con_Mousemove (int x, int y)
 		Con_UIDrag (y, cy);
 		return;
 	}
+	// QVR END
 	if (con_mousestate == CMS_NOTPRESSED)
 	{
 		conofs_t ofs;
+		// QVR BEGIN: consolemod: the canvas position; the UI's hover
 		qboolean inside;
 		int cx, cy;
 		Con_ScreenToCanvas (x, y, &cx, &cy);
@@ -1015,16 +758,18 @@ void Con_Mousemove (int x, int y)
 			return;
 		}
 		inside = Con_ScreenToOffset (x, y, &ofs, CT_INSIDE);
+		// QVR END
 		Con_SetHotLink (Con_GetLinkAtPixel (x, y));
 		VID_SetMouseCursor (con_hotlink ? MOUSECURSOR_HAND : inside ? MOUSECURSOR_IBEAM : MOUSECURSOR_DEFAULT);
 	}
 	else
 	{
-		int cx, cy, delta, mid, half;
+		int cx, cy, delta, mid, half; // QVR: consolemod: the log's middle and half height
 		float frac;
 
-		con_uihover.kind = CUI_NONE;
+		con_uihover.kind = CUI_NONE; // QVR: consolemod: no hover while dragging a selection
 		Con_ScreenToCanvas (x, y, &cx, &cy);
+		// QVR BEGIN: textedit: the line's selection dragged
 		if (con_inputpress) // QVR (textedit): the line's selection dragged
 		{
 			textedit_t te = Key_LineEdit ();
@@ -1034,19 +779,22 @@ void Con_Mousemove (int x, int y)
 				con_mousestate = CMS_DRAGGING;
 			return;
 		}
+		// QVR END
 		Con_CanvasToOffset (cx, cy, &con_mouseselection.end, CT_NEAREST);
 		Con_ApplyMouseSelection ();
 		if (Con_OfsCompare (&con_mouseselection.begin, &con_mouseselection.end) != 0)
 			Con_SetMouseState (CMS_DRAGGING);
 
+		// QVR BEGIN: consolemod: the log's auto-scroll range
 		// Compute distance inside the auto-scroll range (QVR: the log's, consolemod)
 		mid = (q_max (con_layout.top, 0) + con_layout.logbottom) / 2;
 		half = (con_layout.logbottom - q_max (con_layout.top, 0)) / 2;
 		delta = cy - mid;
 		if (abs (delta) < half - CON_SCROLL_ZONE)
+		// QVR END
 			delta = 0;
 		else
-			delta -= IntSign (delta) * (half - CON_SCROLL_ZONE);
+			delta -= IntSign (delta) * (half - CON_SCROLL_ZONE); // QVR: consolemod: the log's auto-scroll range
 		delta = CLAMP (-CON_SCROLL_ZONE, delta, CON_SCROLL_ZONE);
 
 		if (delta < 0)
@@ -1078,7 +826,7 @@ Con_ForceMouseMove
 void Con_ForceMouseMove (void)
 {
 	int x, y;
-	Con_PointerState (&x, &y);
+	Con_PointerState (&x, &y); // QVR: vrkeyboard: the headset's pointer stands in for the mouse
 	Con_Mousemove (x, y);
 }
 
@@ -1099,7 +847,7 @@ static void Con_UpdateMouseState (void)
 		return;
 	}
 
-	if (!Key_Seat ()->down[K_MOUSE1])
+	if (!Key_Seat ()->down[K_MOUSE1]) // QVR: splitscreen: the seat's keys
 		Con_SetMouseState (CMS_NOTPRESSED);
 	else if (con_mousestate == CMS_NOTPRESSED)
 		Con_SetMouseState (CMS_PRESSED);
@@ -1156,15 +904,17 @@ extern int history_line; //johnfitz
 
 void Con_ToggleConsole_f (void)
 {
+	// QVR BEGIN: splitscreen and mixedseats: one console, the desk seat's
 	if (CL_SeatIndex () != 0 && CL_SeatIndex () != CL_SeatDesk ()) // QVR: splitscreen phase 9: the console is seat 1's (a seat 2-4's bind does nothing); mixedseats: the desk seat's too, in its view
 		return;
 	if (key_dest != key_console && VR_SeatKeyDestElsewhere (key_console) >= 0) // QVR: mixedseats phase 3: one console (its typing is one): not while the other player's is down
 		return;
+	// QVR END
 	if (key_dest == key_console/* || (key_dest == key_game && con_forcedup)*/)
 	{
 		key_lines[edit_line][1] = 0;	// clear any typing
 		key_linepos = 1;
-		key_lineanchor = -1;
+		key_lineanchor = -1; // QVR: textedit: the selection dropped
 		con_backscroll = 0; //johnfitz -- toggleconsole should return you to the bottom of the scrollback
 		history_line = edit_line; //johnfitz -- it should also return you to the bottom of the command history
 		key_tabhint[0] = '\0';			// clear tab hint
@@ -1204,15 +954,17 @@ static void Con_Clear_f (void)
 		Q_memset (con_text, ' ', con_buffersize); //johnfitz -- con_buffersize replaces CON_TEXTSIZE
 
 	con_backscroll = 0; //johnfitz -- if console is empty, being scrolled up is confusing
+	// QVR BEGIN: consolemod: the timestamps and wraps cleared
 	con_used = 1; // QVR (consolemod): the line being printed to
 	if (con_stamps)
 		memset (con_stamps, 0xff, sizeof (int) * (con_buffersize / CON_MIN_WIDTH + 1));
 	if (con_wrapped)
 		memset (con_wrapped, 0, con_buffersize / CON_MIN_WIDTH + 1);
+	// QVR END
 
 	Con_SetHotLink (NULL);
 	for (i = 0; i < VEC_SIZE (con_links); i++)
-		VR_HeapFree (con_links[i]);
+		VR_HeapFree (con_links[i]); // QVR: the VR heap
 	VEC_CLEAR (con_links);
 }
 
@@ -1251,7 +1003,7 @@ qboolean Con_CopySelectionToClipboard (void)
 
 	// Convert to UTF-8
 	maxsize = UTF8_FromQuake (NULL, 0, qtext);
-	utf8 = (char *) VR_HeapMalloc (maxsize);
+	utf8 = (char *) VR_HeapMalloc (maxsize); // QVR: the VR heap
 	if (!utf8)
 		Sys_Error ("Con_CopySelectionToClipboard: out of memory on %" SDL_PRIu64 " bytes", (uint64_t)maxsize);
 	UTF8_FromQuake (utf8, maxsize, qtext);
@@ -1260,7 +1012,7 @@ qboolean Con_CopySelectionToClipboard (void)
 	SDL_SetClipboardText (utf8);
 
 	// Clean up temporary buffers
-	VR_HeapFree (utf8);
+	VR_HeapFree (utf8); // QVR: the VR heap
 	VEC_FREE (qtext);
 
 	Con_ClearSelection ();
@@ -1342,73 +1094,7 @@ void Con_ClearNotify (void)
 	memset (vr_con_times, 0, sizeof(vr_con_times)); // QVR
 }
 
-/*
-================
-Con_NotifyLine
-
-QVR: for the wrist gadget's log (vr_notify_wrist), the console line `age` lines back from the
-newest (0): its text (con_linewidth characters, padded with spaces) and the seconds since it was
-printed. 0 when there is no such line, or it is not a notify line (cleared, or [skipnotify]).
-================
-*/
-int Con_NotifyLine (int age, const char **text, int *length, double *seconds, int *server)
-{
-	int line = con_current - age;
-	double time;
-
-	if (!con_initialized || age < 0 || age >= VR_CON_TIMES || age >= con_totallines || line < 0)
-		return 0;
-	if (!Con_NotifyForSeat (line)) // QVR: splitscreen: another seat's (the flat visor's log in each tile: its own)
-		return 0;
-	time = vr_con_times[line % VR_CON_TIMES];
-	if (!time)
-		return 0;
-	*text = con_text + (line % con_totallines) * con_linewidth;
-	*length = con_linewidth;
-	*seconds = realtime - time;
-	*server = vr_con_server[line % VR_CON_TIMES];
-	return 1;
-}
-
-/*
-================
-Con_ServerPrint
-
-QVR: a server's print (svc_print), its lines marked as the server's: the game's messages (pickups,
-deaths, chat) for the wrist gadget's hologram (vr_messages_hologram).
-================
-*/
-void Con_ServerPrint (const char *str)
-{
-	// QVR: splitscreen: "[allseats]": a broadcast (bprint), sent to one of the local seats for all of them (host.c
-	// SV_BroadcastPrintf): every tile's line, not that seat's alone (Con_PrintSeats)
-	con_allseats = !Q_strncmp (str, "[allseats]", 10);
-	vr_con_kind = 1;
-	Con_Printf ("%s", con_allseats ? str + 10 : str);
-	vr_con_kind = 0;
-	con_allseats = false;
-}
-
-/*
-================
-Con_PrintSeats, Con_NotifyForSeat
-
-QVR: splitscreen (splitmenu, item 4): the seats the text being printed is for (con_seats): a server's print the current
-seat's alone while more than one seat plays (each seat's client parses the prints the server sent that player: sprint,
-and its own copy of a bprint), anything else every seat's. And whether line i is shown in the current seat's tile.
-================
-*/
-static unsigned char Con_PrintSeats (void)
-{
-	if (vr_con_kind > 0 && !con_allseats && CL_SeatsInPlay () > 1)
-		return (unsigned char) (1u << CL_SeatIndex ());
-	return 0xff;
-}
-
-static qboolean Con_NotifyForSeat (int i)
-{
-	return CL_SeatsInPlay () <= 1 || (con_seats[i % NUM_CON_TIMES] & (1u << CL_SeatIndex ())) != 0;
-}
+#include "vr/iw/console_notifylines.c" // QVR: the wrist gadget's log and splitscreen's per-seat notify lines (Con_NotifyLine, Con_ServerPrint, Con_PrintSeats) (moved out as it was)
 
 
 /*
@@ -1452,62 +1138,11 @@ Con_CheckResize
 If the line width has changed, reformat the buffer.
 ================
 */
-// QVR (consolemod): Con_CheckResize's walk over the old buffer, a message (its wrapped rows joined again) at a time.
-typedef struct
-{
-	const char			*text;		// the old buffer
-	const unsigned char	*wrapped;	// its rows' con_wrapped
-	int					width, total;	// its line width and lines
-	int					line, last;		// the row being read, the newest
-	int					col, len;		// the next character in it, its length
-	qboolean			pad;			// a word was wrapped after it: a space between
-} conreflow_t;
-
-static void Con_ReflowRow (conreflow_t *r)
-{
-	const char *row = r->text + (r->line % r->total) * r->width;
-	int next = r->line < r->last ? r->wrapped[(r->line + 1) % r->total] : 0;
-	r->col = 0;
-	r->len = r->width;
-	if (next != 2) // (cut mid-word onto the next row: all of it; else without the spaces after it)
-		while (r->len > 0 && (row[r->len - 1] & 0x7f) == ' ')
-			r->len--;
-	r->pad = next == 1;
-}
-
-// The message's next character, or -1 at its end.
-static int Con_ReflowNext (conreflow_t *r)
-{
-	for (;;)
-	{
-		if (r->col < r->len)
-			return (unsigned char) r->text[(r->line % r->total) * r->width + r->col++];
-		if (r->pad)
-		{
-			r->pad = false;
-			return ' ';
-		}
-		if (r->line >= r->last || !r->wrapped[(r->line + 1) % r->total])
-			return -1;
-		r->line++;
-		Con_ReflowRow (r);
-	}
-}
-
-// A new row in the new buffer, after *line.
-static void Con_ReflowFeed (int *line, int *x, int kind, int stamp)
-{
-	int slot;
-	(*line)++;
-	slot = *line % con_totallines;
-	Q_memset (con_text + slot * con_linewidth, ' ', con_linewidth);
-	con_stamps[slot] = stamp;
-	con_wrapped[slot] = (unsigned char) kind;
-	*x = 0;
-}
+#include "vr/iw/console_reflow.c" // QVR: consolemod: Con_CheckResize's re-wrapping walk over the old buffer (moved out as it was)
 
 void Con_CheckResize (void)
 {
+	// QVR BEGIN: consolemod: the buffer re-wrapped, not cut (each message's rows joined again; console_reflow.c)
 	int	i, c, l, x, width, oldwidth, oldtotallines, numlines, slots, line, oldx;
 	char	*tbuf; //johnfitz -- tbuf no longer a static array
 	int		*sbuf;
@@ -1598,6 +1233,7 @@ void Con_CheckResize (void)
 	con_backscroll = 0;
 	con_current = line;
 	con_x = (oldx && x < con_linewidth) ? x : 0; // (a line being printed goes on where it now ends)
+	// QVR END
 }
 
 
@@ -1634,7 +1270,6 @@ void Con_Scroll (int lines)
 Con_Init
 ================
 */
-
 void Con_Init (void)
 {
 	int i;
@@ -1650,12 +1285,14 @@ void Con_Init (void)
 		con_buffersize = CON_TEXTSIZE;
 	//johnfitz
 
-	con_text = (char *) Hunk_AllocName (con_buffersize, "context");//johnfitz -- con_buffersize replaces CON_TEXTSIZE
+	con_text = (char *) Hunk_AllocName (con_buffersize, "context");//johnfitz -- con_buffersize replaces CON_TEXTSIZE // QVR: was Hunk_AllocNameNoFill (zone.c has none)
 	Q_memset (con_text, ' ', con_buffersize);//johnfitz -- con_buffersize replaces CON_TEXTSIZE
+	// QVR BEGIN: consolemod: each line's time and wrapping
 	// QVR (consolemod): each line's time and wrapping, for as many lines as the narrowest console has
 	con_stamps = (int *) Hunk_AllocName ((con_buffersize / CON_MIN_WIDTH + 1) * sizeof (int), "constamps");
 	memset (con_stamps, 0xff, (con_buffersize / CON_MIN_WIDTH + 1) * sizeof (int));
 	con_wrapped = (unsigned char *) Hunk_AllocName (con_buffersize / CON_MIN_WIDTH + 1, "conwrap");
+	// QVR END
 	con_linewidth = -1;
 
 	//johnfitz -- no need to run Con_CheckResize here
@@ -1673,6 +1310,7 @@ void Con_Init (void)
 	Cvar_RegisterVariable (&con_notifyfadetime);
 	Cvar_RegisterVariable (&con_logcenterprint); //johnfitz
 	Cvar_RegisterVariable (&con_maxcols);
+	// QVR BEGIN: consolemod's cvars and con_view; vr_notify_info
 	Cvar_RegisterVariable (&con_height); // QVR (consolemod)
 	Cvar_RegisterVariable (&con_height_vr);
 	Cvar_RegisterVariable (&con_linespacing);
@@ -1681,6 +1319,7 @@ void Con_Init (void)
 	Cmd_AddCommand ("con_view", Con_View_f);
 
 	Cmd_AddCommand ("vr_notify_info", Con_NotifyInfo_f); // QVR
+	// QVR END
 
 	Cmd_AddCommand ("toggleconsole", Con_ToggleConsole_f);
 	Cmd_AddCommand ("messagemode", Con_MessageMode_f);
@@ -1709,6 +1348,7 @@ static void Con_Linefeed (void)
 	con_current++;
 	Q_memset (&con_text[(con_current%con_totallines)*con_linewidth], ' ', con_linewidth);
 
+	// QVR BEGIN: consolemod: the line's time and how it began
 	// QVR (consolemod): the line's time and how it began
 	if (con_stamps && con_current >= 0)
 	{
@@ -1729,6 +1369,7 @@ static void Con_Linefeed (void)
 	}
 	con_wrapkind = 0;
 	con_used = q_min (con_used + 1, con_totallines);
+	// QVR END
 }
 
 /*
@@ -1791,7 +1432,7 @@ static void Con_Print (const char *txt)
 				if (con_x)
 					con_wrapkind = 1; // QVR (consolemod): a word wrapped
 				con_x = 0;
-			}
+			} // QVR: consolemod: a word wrapped
 
 			boundary = false;
 		}
@@ -1810,6 +1451,7 @@ static void Con_Print (const char *txt)
 		// mark time for transparent overlay
 			if (con_current >= 0)
 				con_times[con_current % NUM_CON_TIMES] = skipnotify ? 0 : realtime;
+			// QVR BEGIN: splitscreen: whose line; the server's prints for the wrist gadget
 			if (con_current >= 0)
 				con_seats[con_current % NUM_CON_TIMES] = Con_PrintSeats (); // QVR: (splitscreen: whose line)
 			if (con_current >= 0)
@@ -1817,11 +1459,14 @@ static void Con_Print (const char *txt)
 				vr_con_times[con_current % VR_CON_TIMES] = skipnotify || vr_con_kind < 0 ? 0 : realtime; // QVR
 				vr_con_server[con_current % VR_CON_TIMES] = vr_con_kind > 0; // QVR
 			}
+			// QVR END
 		}
+		// QVR BEGIN: the server's print continuing a line; splitscreen: its seats
 		if (vr_con_kind > 0 && con_current >= 0)
 			vr_con_server[con_current % VR_CON_TIMES] = 1; // QVR: a server's print continuing a line
 		if (con_current >= 0)
 			con_seats[con_current % NUM_CON_TIMES] |= Con_PrintSeats (); // QVR: (a line another seat's print goes on)
+		// QVR END
 
 		switch (c)
 		{
@@ -1832,7 +1477,7 @@ static void Con_Print (const char *txt)
 
 		case '\r':
 			con_x = 0;
-			con_wrapkind = 0;
+			con_wrapkind = 0; // QVR: consolemod: a new message
 			cr = 1;
 			break;
 
@@ -1841,7 +1486,7 @@ static void Con_Print (const char *txt)
 			con_text[y*con_linewidth+con_x] = c | mask;
 			con_x++;
 			if (con_x >= con_linewidth)
-			{
+			{ // QVR: consolemod: a line too long, cut
 				con_x = 0;
 				con_wrapkind = 2; // QVR (consolemod): a line too long, cut
 			}
@@ -1856,69 +1501,7 @@ static void Con_Print (const char *txt)
 static char	logfilename[MAX_OSPATH];	// current logfile name
 static int	log_fd = -1;			// log file descriptor
 
-// QVR: the console log is buffered (one write a second, not one a line) and goes to the run's console.log too
-// (quakevr/logs/<date>_<time>/, every run: vr/vr_runlogs.cpp; LOG_OpenRun), beside -condebug's qconsole.log. Until the
-// run's file is opened (after the filesystem) the lines wait in the buffer: the file has them from the first. Flushed at
-// LOG_Tick (a second after the last), a full buffer, LOG_Close, exit() and a crash (LOG_Flush, from the crash reporter).
-static int	log_run_fd = -1;		// the run's console.log
-static qboolean	log_run_ready;		// LOG_OpenRun was called (opened or not): the buffer goes out as it fills
-static char	log_buf[65536];
-static int	log_len;
-static double	log_flushed;		// Sys_DoubleTime of the last flush
-static SDL_SpinLock	log_lock;		// (Con_Printf from any thread; the crash reporter flushes with a try)
-
-static void LOG_WriteFd (int *fd, const char *data, int len)
-{
-	if (*fd == -1 || len <= 0)
-		return;
-	if (write (*fd, data, len) < 0)
-	{
-		close (*fd);
-		*fd = -1;
-		fprintf (stderr, "Error writing to log file\n");
-	}
-}
-
-static void LOG_FlushLocked (void)
-{
-	LOG_WriteFd (&log_fd, log_buf, log_len);
-	LOG_WriteFd (&log_run_fd, log_buf, log_len);
-	log_len = 0;
-	log_flushed = Sys_DoubleTime ();
-}
-
-/*
-================
-LOG_Flush
-
-QVR: the buffered lines written out now (the crash reporter, a VR start's failure, a bug report). Never waits: with
-the lock held elsewhere (a thread stopped mid-line by the crash) it writes anyway.
-================
-*/
-void LOG_Flush (void)
-{
-	qboolean locked = SDL_AtomicTryLock (&log_lock);
-	if (log_run_ready || log_fd != -1)
-		LOG_FlushLocked ();
-	if (locked)
-		SDL_AtomicUnlock (&log_lock);
-}
-
-// QVR: Host_Frame: the lines a second old written out (a hang or a kill loses at most a second's); every frame's
-// with vr_log_flush_frames (the kit's -QuitOn: a test's verdict line seen at once).
-void LOG_Tick (void)
-{
-	if (!log_len || !log_run_ready || (Sys_DoubleTime () - log_flushed < 1.0 && !VR_LogFlushFrames ()))
-		return;
-	SDL_AtomicLock (&log_lock);
-	LOG_FlushLocked ();
-	SDL_AtomicUnlock (&log_lock);
-}
-
-static void LOG_AtExit (void)
-{
-	LOG_Flush ();
-}
+#include "vr/iw/console_logbuf.c" // QVR: the buffered console log and the run's console.log (LOG_Flush, LOG_Tick) (moved out as it was)
 
 /*
 ================
@@ -1931,6 +1514,7 @@ Note: msg is expected to be in UTF-8, not Quake charset
 */
 void Con_DebugLog(const char *msg)
 {
+	// QVR BEGIN: the buffered log and the run's console.log (console_logbuf.c)
 	int len = (int) strlen (msg);
 
 	// QVR: buffered (above); before the run's file is opened, kept for it while the buffer has room
@@ -1955,6 +1539,7 @@ void Con_DebugLog(const char *msg)
 		log_len += len;
 	}
 	SDL_AtomicUnlock (&log_lock);
+	// QVR END
 }
 
 
@@ -1998,12 +1583,14 @@ void Con_Printf (const char *fmt, ...)
 // also echo to debugging console
 	Sys_Printf ("%s", Con_StripControlPrefixes (msg));
 
+	// QVR BEGIN: background threads log only (no console buffer, no GL)
 	// QVR: background file/map parsing may log, but must not touch the console buffer or GL.
 	if (!VR_OnMainThread ())
 		return;
 
 	VR_TestConsolePrint (msg); // QVR: vr_waitprint's wait for a line
 	VR_NoteConsolePrint (msg); // QVR: the voice notes' console ring (vr_notectx.cpp)
+	// QVR END
 
 	if (!con_initialized)
 		return;
@@ -2130,6 +1717,7 @@ void Con_LinkPrintf (const char *addr, const char *fmt, ...)
 	char		msg[MAXPRINTMSG];
 	char		*text;
 
+	// QVR BEGIN: a dedicated server has no console text
 	if (!con_initialized) // QVR: a dedicated server has no console text (con_totallines 0, divided by below): the text alone
 	{
 		va_start (argptr, fmt);
@@ -2138,9 +1726,10 @@ void Con_LinkPrintf (const char *addr, const char *fmt, ...)
 		Con_SafePrintf ("%s", msg);
 		return;
 	}
+	// QVR END
 
 	len = strlen (addr);
-	link = (conlink_t *) VR_HeapMalloc (sizeof (conlink_t) + len + 1);
+	link = (conlink_t *) VR_HeapMalloc (sizeof (conlink_t) + len + 1); // QVR: the VR heap
 	if (!link)
 		Sys_Error ("Con_LinkPrintf: out of memory on %" SDL_PRIu64 " bytes", (uint64_t)(sizeof (conlink_t) + len + 1));
 	
@@ -2193,12 +1782,14 @@ void Con_SafePrintf (const char *fmt, ...)
 	q_vsnprintf (msg, sizeof(msg), fmt, argptr);
 	va_end (argptr);
 
+	// QVR BEGIN: background threads: no loading flag race
 	// QVR: never race the main thread's loading flag; Con_Printf keeps worker output in the log.
 	if (!VR_OnMainThread ())
 	{
 		Con_Printf ("%s", msg);
 		return;
 	}
+	// QVR END
 
 	temp = scr_disabled_for_loading;
 	scr_disabled_for_loading = true;
@@ -2299,11 +1890,13 @@ typedef struct tab_s
 } tab_t;
 tab_t	*tablist;
 
+// QVR BEGIN: the tab matches kept as found, sorted when wanted
 // QVR: the matches as found (Con_AddToTabList), sorted into tablist only when it is wanted (Con_FinishTabList: not for
 // the hint typing updates, key by key).
 static tab_t	**con_tab_found;
 static tab_t	**con_tab_sortbuf;
 static qboolean	con_tab_listed;
+// QVR END
 
 //defs from elsewhere
 extern	cmd_function_t	*cmd_functions;
@@ -2331,10 +1924,10 @@ static qboolean	bash_singlematch;
 
 void Con_AddToTabList (const char *name, const char *partial, const char *type)
 {
-	tab_t	*t;
+	tab_t	*t; // QVR: the tab matches kept as found (Con_FinishTabList sorts)
 	char	*i_bash, *i_bash2;
 	const char *i_name, *i_name2;
-	int		namelen, typelen;
+	int		namelen, typelen; // QVR: the tab matches kept as found
 
 	if (!Con_Match (name, partial))
 		return;
@@ -2373,6 +1966,7 @@ void Con_AddToTabList (const char *name, const char *partial, const char *type)
 		}
 	}
 
+	// QVR: was mark = Hunk_LowMark (); (the matches kept: con_tab_found)
 	namelen = (int) strlen (name) + 1;
 	typelen = type ? (int) strlen (type) + 1 : 0;
 	t = (tab_t *) Hunk_AllocName (sizeof (tab_t) + namelen + typelen, "tablist");
@@ -2385,6 +1979,7 @@ void Con_AddToTabList (const char *name, const char *partial, const char *type)
 	}
 	t->count = 1;
 
+	// QVR BEGIN: the tab matches sorted only when the list is wanted (Con_FinishTabList); was the insertion into tablist
 	VEC_PUSH (con_tab_found, t); // QVR: kept in the order found, sorted only when the list is wanted (Con_FinishTabList)
 }
 
@@ -2464,6 +2059,7 @@ static void Con_FinishTabList (void)
 		src[i]->prev = src[(i + kept - 1) % kept];
 	}
 	tablist = src[0];
+	// QVR END
 }
 
 /*
@@ -2555,7 +2151,7 @@ static qboolean CompleteBindKeys (const char *partial, void *unused)
 	{
 		const char *name = Key_KeynumToString (i);
 		if (strcmp (name, "<UNKNOWN KEYNUM>") != 0)
-			Con_AddToTabList (name, partial, Key_Seat ()->bindings[i]);
+			Con_AddToTabList (name, partial, Key_Seat ()->bindings[i]); // QVR: splitscreen: the seat's bindings
 	}
 
 	return true;
@@ -2571,11 +2167,11 @@ static qboolean CompleteUnbindKeys (const char *partial, void *unused)
 
 	for (i = 0; i < MAX_KEYS; i++)
 	{
-		if (Key_Seat ()->bindings[i])
+		if (Key_Seat ()->bindings[i]) // QVR: splitscreen: the seat's bindings
 		{
 			const char *name = Key_KeynumToString (i);
 			if (strcmp (name, "<UNKNOWN KEYNUM>") != 0)
-				Con_AddToTabList (name, partial, Key_Seat ()->bindings[i]);
+				Con_AddToTabList (name, partial, Key_Seat ()->bindings[i]); // QVR: splitscreen: the seat's bindings
 		}
 	}
 
@@ -2812,6 +2408,7 @@ void Con_TabComplete (tabcomplete_t mode)
 		q_strlcpy (key_tabpartial, partial, MAXCMDLINE);
 		BuildTabList (key_tabpartial);
 
+		// QVR BEGIN: the hint wants only the match: no list sorted for it
 		// QVR: the hint wants only the match when it is the only one (else bash_partial): no list sorted for it
 		if (mode == TABCOMPLETE_AUTOHINT)
 		{
@@ -2833,6 +2430,7 @@ void Con_TabComplete (tabcomplete_t mode)
 	// First time, just show maximum matching chars -- S.A.
 			match = bash_singlematch ? tablist->name : bash_partial;
 		}
+		// QVR END
 	}
 	else
 	{
@@ -2844,12 +2442,12 @@ void Con_TabComplete (tabcomplete_t mode)
 
 		//find current match -- can't save a pointer because the list will be rebuilt each time
 		t = tablist;
-		match = Key_Seat ()->down[K_SHIFT] ? t->prev->name : t->name;
+		match = Key_Seat ()->down[K_SHIFT] ? t->prev->name : t->name; // QVR: splitscreen: the seat's keys
 		do
 		{
 			if (!q_strcasecmp (t->name, partial))
 			{
-				match = Key_Seat ()->down[K_SHIFT] ? t->prev->name : t->next->name;
+				match = Key_Seat ()->down[K_SHIFT] ? t->prev->name : t->next->name; // QVR: splitscreen: the seat's keys
 				break;
 			}
 			t = t->next;
@@ -2932,107 +2530,7 @@ Con_DrawNotify
 Draws the last few lines of output transparently over the game top
 ================
 */
-// QVR: console line i's text when it is a notify line drawn in view (its alpha), else NULL: not the hologram's
-// alone (vr_messages_hologram_only), nor the console's alone (vr_hud_console_log 0: not a game message).
-static const char *Con_NotifyViewLine (int i, float *alpha)
-{
-	const char	*text;
-	int		server;
-
-	if (i < 0 || i <= con_current - NUM_CON_TIMES || !Con_NotifyForSeat (i)) // (splitscreen: another seat's line)
-		return NULL;
-	*alpha = Con_NotifyAlpha (con_times[i % NUM_CON_TIMES]);
-	if (*alpha <= 0.f)
-		return NULL;
-	text = con_text + (i % con_totallines)*con_linewidth;
-	server = vr_con_server[i % VR_CON_TIMES];
-	if (server && VR_GameLineOnWrist (text, con_linewidth)) // the hologram's alone
-		return NULL;
-	if (VR_ConsoleLogLine (text, con_linewidth, server)) // the console's alone
-		return NULL;
-	return text;
-}
-
-// QVR: the first console line the notify lines are drawn from: the last CON_NOTIFY_LINES lines, as ever; while more
-// than one seat plays, as far back as the newest CON_NOTIFY_LINES the current seat's tile shows (its own among the
-// others': Con_NotifyForSeat), within the NUM_CON_TIMES lines kept.
-static int Con_NotifyFirst (void)
-{
-	int		i, shown = 0;
-	float	alpha;
-
-	if (CL_SeatsInPlay () <= 1)
-		return con_current - CON_NOTIFY_LINES + 1;
-	for (i = con_current; i > con_current - NUM_CON_TIMES && i >= 0; i--)
-		if (Con_NotifyViewLine (i, &alpha) && ++shown == CON_NOTIFY_LINES)
-			return i;
-	return i + 1;
-}
-
-// QVR: whether a notify line holding `text` is shown now in the current seat's view (vr_seat_look_test)
-qboolean Con_NotifyShown (const char *text)
-{
-	char	line[256];
-	int		i, len;
-	float	alpha;
-	const char	*t;
-
-	for (i = Con_NotifyFirst (); i <= con_current; i++)
-	{
-		if (!(t = Con_NotifyViewLine (i, &alpha)))
-			continue;
-		len = q_min (con_linewidth, (int) sizeof (line) - 1);
-		memcpy (line, t, len);
-		line[len] = 0;
-		if (strstr (line, text))
-			return true;
-	}
-	for (i = 0; i < VR_CON_TIMES; i++) // (the flat visor's log and the wrist's: Con_NotifyLine)
-	{
-		double	seconds;
-		int		server;
-		if (!Con_NotifyLine (i, &t, &len, &seconds, &server))
-			continue;
-		len = q_min (len, (int) sizeof (line) - 1);
-		memcpy (line, t, len);
-		line[len] = 0;
-		if (strstr (line, text))
-			return true;
-	}
-	return false;
-}
-
-/*
-================
-Con_NotifyInfo_f
-
-QVR: vr_notify_info (tests, Debug menu): the notify lines shown now, in view (or the flat screen's top) and in the
-wrist gadget's log, printed to the console alone ([skipnotify]).
-================
-*/
-static void Con_NotifyInfo_f (void)
-{
-	char	lines[NUM_CON_TIMES][256];
-	int		i, len, count = 0;
-	float	alpha;
-	const char	*text;
-
-	for (i = Con_NotifyFirst (); i <= con_current; i++) // QVR: (the current seat's: splitscreen)
-	{
-		if (!(text = Con_NotifyViewLine (i, &alpha)))
-			continue;
-		len = q_min (con_linewidth, (int) sizeof (lines[0]) - 1);
-		memcpy (lines[count], text, len);
-		while (len > 0 && (lines[count][len - 1] & 127) == ' ')
-			len--;
-		lines[count][len] = 0;
-		count++;
-	}
-	Con_Printf ("[skipnotify]vr_notify_info: view %d line(s)%s\n", count, VR_NotifyOnWrist () ? " (not drawn: on the wrist)" : "");
-	for (i = 0; i < count; i++)
-		Con_Printf ("[skipnotify]  view: %s\n", lines[i]);
-	VR_NotifyLogInfo ();
-}
+#include "vr/iw/console_notifyview.c" // QVR: the notify lines in view, per seat (Con_NotifyViewLine, Con_NotifyShown, vr_notify_info) (moved out as it was)
 
 void Con_DrawNotify (void)
 {
@@ -3089,6 +2587,7 @@ void Con_DrawNotify (void)
 
 		// QVR (textedit): scrolled to the caret, the selection highlighted (vr/vr_textedit.h)
 		{
+			// QVR BEGIN: textedit: the chat line scrolled to its caret
 			textedit_t te = Key_GetChatEdit ();
 			int visible = q_max (con_linewidth - x - 1, 1);
 			int first = TextEdit_FirstShown (&te, visible);
@@ -3097,7 +2596,9 @@ void Con_DrawNotify (void)
 			for (i = 0; text[i] && i < visible; i++)
 				Draw_Character ((x+i)<<3, v, text[i]);
 			Draw_Character ((x + te.caret - first)<<3, v, 10 + ((int)(realtime*con_cursorspeed)&1));
+			// QVR END
 		}
+		// QVR: was the cursor at the line's end (textedit: at the caret, above)
 		v += 8;
 
 		scr_tileclear_updates = 0; //johnfitz
@@ -3113,36 +2614,7 @@ The input line scrolls horizontally if typing goes beyond the right edge
 */
 extern	qpic_t *pic_ovr, *pic_ins; //johnfitz -- new cursor handling
 
-/*
-================
-QVR (consolemod): the menus' shapes on the console canvas, faded with the console (con_drawalpha)
-================
-*/
-
-// A box x0..x1, y0..y1 (canvas pixels), its corners rounded by r.
-static void Con_Box (int x0, int y0, int x1, int y1, const float *rgb, float alpha, int r)
-{
-	int i, inset;
-	alpha *= con_drawalpha;
-	if (x1 <= x0 || y1 <= y0)
-		return;
-	r = q_min (r, q_min ((x1 - x0) / 2, (y1 - y0) / 2));
-	for (i = 0; i < r; i++)
-	{
-		inset = r - 1 - i;
-		Draw_FillEx (x0 + inset, y0 + i, x1 - x0 - 2 * inset, 1, rgb, alpha);
-		Draw_FillEx (x0 + inset, y1 - 1 - i, x1 - x0 - 2 * inset, 1, rgb, alpha);
-	}
-	Draw_FillEx (x0, y0 + r, x1 - x0, y1 - y0 - 2 * r, rgb, alpha);
-}
-
-static void Con_DrawStringTint (int x, int y, const char *s, const float *rgb, float alpha)
-{
-	GL_PushCanvasColor (rgb[0], rgb[1], rgb[2], alpha * con_drawalpha);
-	for (; *s; s++, x += 8)
-		Draw_Character (x, y, *s);
-	GL_PopCanvasColor ();
-}
+#include "vr/iw/console_shapes.c" // QVR: consolemod: the menus' shapes on the console canvas (Con_Box, Con_DrawStringTint) (moved out as it was)
 
 /*
 ================
@@ -3151,15 +2623,18 @@ Con_DrawInput -- johnfitz -- modified to allow insert editing
 The input line scrolls horizontally if typing goes beyond the right edge
 ================
 */
+// QVR BEGIN: consolemod: the line's first character shown
 // The first character of the line shown (a long line scrolled to its caret).
 static int Con_InputFirstShown (void)
 {
 	return key_linepos >= con_linewidth ? 1 + key_linepos - con_linewidth : 0;
 }
+// QVR END
 
 void Con_DrawInput (void)
 {
 	const char *workline = key_lines[edit_line];
+	// QVR BEGIN: consolemod and textedit: the prompt on its own row, the selection, the console's alpha
 	int	i, ofs, len, y, boxtop, boxbottom;
 
 	if (key_dest != key_console && !con_forcedup)
@@ -3210,6 +2685,7 @@ void Con_DrawInput (void)
 	{
 		i = key_linepos - ofs;
 		Draw_Pic ((i+1)<<3, y, key_insert ? pic_ins : pic_ovr);
+	// QVR END
 	}
 }
 
@@ -3247,111 +2723,7 @@ static void Con_DrawSelectionHighlight (int x, int y, int line, float alpha)
 	Draw_FillEx (x + begin.col*8, y, (end.col-begin.col)*8, con_layout.pitch, con_rgb_accent, 0.38f * alpha);
 }
 
-// QVR (consolemod): line j's time right of its row (text y), when it starts a message and its time differs from the
-// line above's (the top row's always): over a dark box where the row's text reaches under it.
-static void Con_DrawStamp (int j, int y, qboolean toprow)
-{
-	char buf[16];
-	int s, sx;
-
-	if (j < 0 || !con_stamps)
-		return;
-	s = con_stamps[j % con_totallines];
-	if (s < 0 || con_wrapped[j % con_totallines] || !Con_StrLen (j))
-		return;
-	if (!toprow && j > 0 && con_stamps[(j - 1) % con_totallines] == s)
-		return;
-	q_snprintf (buf, sizeof (buf), "%02d:%02d:%02d", s / 3600, s / 60 % 60, s % 60);
-	sx = (CON_MARGIN + con_linewidth - 8) * 8;
-	if ((int) Con_StrLen (j) > con_linewidth - 9)
-		Con_Box (sx - 4, y - 1, sx + 65, y + 9, con_rgb_panel, 0.92f, 1);
-	Con_DrawStringTint (sx, y, buf, con_rgb_thumb, 0.85f);
-}
-
-// QVR (consolemod): the scroll bar right of the log: its track, and a thumb where the log is scrolled back to
-static void Con_DrawScrollbar (void)
-{
-	int top = Con_ScrollTrackTop (), bottom = con_layout.logbottom - 3;
-	int x0 = vid.conwidth - 6, x1 = vid.conwidth - 3;
-	int maxback = Con_MaxBackscroll (), visible = q_max (con_layout.rows, 1);
-	int h = bottom - top, th, ty;
-	qboolean lit = con_uihover.kind == CUI_SCROLL || con_uipress.kind == CUI_SCROLL;
-
-	if (h < 8)
-		return;
-	Con_Box (x0, top, x1, bottom, con_rgb_track, 0.85f, 1);
-	if (maxback <= 0)
-		return; // (all of it shown)
-	th = q_max (6, h * visible / (visible + maxback));
-	ty = bottom - th - (int) ((h - th) * (float) q_min (con_backscroll, maxback) / maxback);
-	Con_Box (x0 - lit, ty, x1 + lit, ty + th, lit ? con_rgb_accent : con_rgb_thumb, 0.9f, 1);
-}
-
-// The bar's right side: what the button or the edge under the mouse does, else the version.
-static const char *Con_BarTip (char *buf, size_t size)
-{
-	conhit_t h = con_uipress.kind != CUI_NONE ? con_uipress : con_uihover;
-	if (h.kind == CUI_RESIZE)
-		q_snprintf (buf, size, "Drag: height %d%%", (int) (Con_HeightFraction () * 100.f + 0.5f));
-	else if (h.kind == CUI_SCROLL)
-		q_snprintf (buf, size, "Scrolled back %d lines", con_backscroll);
-	else if (h.kind != CUI_BUTTON)
-		return CONSOLE_TITLE_STRING;
-	else switch (h.button)
-	{
-	case CB_CLEAR:		q_strlcpy (buf, "Clear the log", size); break;
-	case CB_TIME:		q_snprintf (buf, size, "Timestamps: %s", con_timestamps.value ? "on" : "off"); break;
-	case CB_FONTDOWN:
-	case CB_FONTUP:		q_snprintf (buf, size, "Font size %.2f", (float) vid.guiwidth / q_max (vid.conwidth, 1)); break;
-	case CB_LINEDOWN:
-	case CB_LINEUP:		q_snprintf (buf, size, "Line spacing %d", CLAMP (0, (int) con_linespacing.value, CON_MAX_SPACING)); break;
-	default:			q_strlcpy (buf, "Default height, font, spacing", size); break;
-	}
-	return buf;
-}
-
-// QVR (consolemod): the status bar: the buttons, a grip, the tip or version, the accent line along the bottom edge
-static void Con_DrawBar (void)
-{
-	char buf[64];
-	const char *tip;
-	int b, x0, x1, y0, y1, tx, gx, gy, i;
-	int bt = con_layout.bartop, w = vid.conwidth, h = vid.conheight;
-	qboolean lit, on, edge;
-
-	Con_Box (0, bt, w, h, con_rgb_panel, 0.9f, 0);
-	Con_Box (0, bt, w, bt + 1, con_rgb_border, 0.7f, 0);
-	for (b = 0; b < CB_COUNT; b++)
-	{
-		lit = (con_uihover.kind == CUI_BUTTON && con_uihover.button == b) ||
-			(con_uipress.kind == CUI_BUTTON && con_uipress.button == b);
-		on = b == CB_TIME && con_timestamps.value;
-		Con_ButtonRect (b, &x0, &x1, &y0, &y1);
-		Con_Box (x0, y0, x1, y1, (lit || on) ? con_rgb_accent : con_rgb_border, 1.f, 2);
-		Con_Box (x0 + 1, y0 + 1, x1 - 1, y1 - 1, lit ? con_rgb_hover : con_rgb_track, 0.95f, 1);
-		Con_DrawStringTint (x0 + 4, y0 + 1, con_buttonlabels[b], (lit || on) ? con_rgb_accent : con_rgb_label, 1.f);
-	}
-
-	tip = Con_BarTip (buf, sizeof (buf));
-	tx = w - (int) strlen (tip) * 8 - 10;
-	if (tx > Con_ButtonsRight () + 8)
-		Con_DrawStringTint (tx, bt + 3, tip, tip == buf ? con_rgb_accent : con_rgb_knob, 0.9f);
-	else
-		tx = w;
-
-	edge = con_uihover.kind == CUI_RESIZE || con_uipress.kind == CUI_RESIZE;
-	if (!con_forcedup)
-	{
-		// the grip: three short lines in the bar's middle, across and down (menulayout3, his item 19: static, not
-		// between the buttons and the tip, whose text changes under the mouse), where it clears them both
-		gy = (bt + h - 2) / 2;
-		gx = w / 2;
-		if (gx - 8 > Con_ButtonsRight () + 4 && gx + 8 < tx - 4)
-			for (i = 0; i < 3; i++)
-				Con_Box (gx - 8, gy - 4 + i * 3, gx + 8, gy - 3 + i * 3, edge ? con_rgb_accent : con_rgb_knob, 0.6f, 0);
-	}
-	Con_Box (0, h - 2, w, h, con_rgb_accent, edge ? 1.f : (con_forcedup ? 0.35f : 0.75f), 0);
-}
+#include "vr/iw/console_drawbar.c" // QVR: consolemod: the timestamps, the scroll bar and the status bar drawn (moved out as it was)
 
 /*
 ================
@@ -3363,6 +2735,7 @@ The typing input line at the bottom should only be drawn if typing is allowed
 */
 void Con_DrawConsole (int lines, qboolean drawbg, qboolean drawinput)
 {
+	// QVR BEGIN: consolemod: the log in the layout's rows, timestamps, the scroll bar and the bar, the theme
 	int	x, y, j, k, sb;
 	const char	*text;
 	qboolean forced;
@@ -3452,227 +2825,10 @@ void Con_DrawConsole (int lines, qboolean drawbg, qboolean drawinput)
 
 	GL_PopCanvasColor ();
 	con_drawalpha = 1.f;
+	// QVR END
 }
 
-/*
-================
-QVR (consolemod): con_view <clear | timestamps | font- | font+ | line- | line+ | reset | test> -- the status bar's
-buttons as a command (alone: the settings)
-================
-*/
-
-// The console's font size (scr_conscale) a step smaller or bigger (scr_conwidth, if set, cleared: the scale then counts).
-static void Con_StepFont (int dir)
-{
-	float maxscale = q_max (1.f, vid.guiwidth / 320.f);
-	float cur = scr_conwidth.value > 0 ? vid.guiwidth / scr_conwidth.value : (scr_conscale.value > 0 ? scr_conscale.value : 1.f);
-	float next = CLAMP (1.f, (floorf (cur / CON_FONT_STEP + 0.5f) + dir) * CON_FONT_STEP, maxscale);
-	if (scr_conwidth.value > 0)
-		Cvar_SetValueQuick (&scr_conwidth, 0.f);
-	Cvar_SetValueQuick (&scr_conscale, next);
-}
-
-static void Con_ViewTest (void);
-
-static void Con_ViewAction (const char *arg)
-{
-	if (!q_strcasecmp (arg, "clear"))
-		Con_Clear_f ();
-	else if (!q_strcasecmp (arg, "timestamps"))
-		Cvar_SetValueQuick (&con_timestamps, con_timestamps.value ? 0.f : 1.f);
-	else if (!q_strcasecmp (arg, "font-") || !q_strcasecmp (arg, "font+"))
-		Con_StepFont (arg[4] == '+' ? 1 : -1);
-	else if (!q_strcasecmp (arg, "line-") || !q_strcasecmp (arg, "line+"))
-		Cvar_SetValueQuick (&con_linespacing, CLAMP (0, (int) con_linespacing.value + (arg[4] == '+' ? 1 : -1), CON_MAX_SPACING));
-	else if (!q_strcasecmp (arg, "reset"))
-	{
-		Cvar_SetQuick (&con_height, con_height.default_string);
-		Cvar_SetQuick (&con_height_vr, con_height_vr.default_string);
-		Cvar_SetQuick (&con_linespacing, con_linespacing.default_string);
-		Cvar_SetQuick (&scr_conscale, scr_conscale.default_string);
-		if (scr_conwidth.value > 0)
-			Cvar_SetQuick (&scr_conwidth, scr_conwidth.default_string);
-		con_backscroll = 0;
-	}
-	else if (!q_strcasecmp (arg, "test"))
-		Con_ViewTest ();
-	else
-	{
-		Con_Printf ("con_view <clear | timestamps | font- | font+ | line- | line+ | reset | test>\n");
-		Con_Printf ("con_height %g, con_linespacing %g, con_timestamps %g, scr_conscale %g, con_theme %g\n",
-			con_height.value, con_linespacing.value, con_timestamps.value, scr_conscale.value, con_theme.value);
-	}
-}
-
-static void Con_View_f (void)
-{
-	Con_ViewAction (Cmd_Argc () > 1 ? Cmd_Argv (1) : "");
-}
-
-static void Con_TestCheck (qboolean ok, const char *what, int *passed, int *failed)
-{
-	if (ok)
-		(*passed)++;
-	else
-	{
-		(*failed)++;
-		Con_Printf ("con_view test: FAIL %s\n", what);
-	}
-}
-
-// The newest message whose first row starts with `marker`: its first line, and its rows (0: none in the last 400).
-static int Con_TestFind (const char *marker, int *first)
-{
-	int j, n, len = (int) strlen (marker);
-	for (j = con_current; j > con_current - 400 && j > con_current - con_used; j--)
-	{
-		if (!con_wrapped[j % con_totallines] && !strncmp (Con_GetLine (j), marker, len))
-		{
-			*first = j;
-			for (n = 1; j + n <= con_current && con_wrapped[(j + n) % con_totallines]; n++)
-				;
-			return n;
-		}
-	}
-	return 0;
-}
-
-// Its letters (not spaces), and whether every "wNN" is whole on one row.
-static int Con_TestLetters (int first, int rows, qboolean *wordswhole)
-{
-	int n = 0, r, x;
-	*wordswhole = true;
-	for (r = 0; r < rows; r++)
-	{
-		const char *t = Con_GetLine (first + r);
-		for (x = 0; x < con_linewidth; x++)
-		{
-			if ((t[x] & 0x7f) != ' ')
-				n++;
-			if (t[x] == 'w' && (x == 0 || t[x - 1] == ' ') &&
-				(x + 2 >= con_linewidth || !q_isdigit (t[x + 1]) || !q_isdigit (t[x + 2])))
-				*wordswhole = false;
-		}
-	}
-	return n;
-}
-
-static void Con_ViewTest (void)
-{
-	int passed = 0, failed = 0, b, x0, x1, y0, y1, first = 0, rows, wide, savedwidth, savedvis = con_vislines, i;
-	char savedheight[32], savedspacing[32], savedscale[32], savedstamps[32], longword[101], words[200];
-	qboolean whole;
-	conhit_t hit;
-	conofs_t ofs;
-	float maxscale = q_max (1.f, vid.guiwidth / 320.f);
-
-	q_strlcpy (savedheight, Con_HeightVar ()->string, sizeof (savedheight));
-	q_strlcpy (savedspacing, con_linespacing.string, sizeof (savedspacing));
-	q_strlcpy (savedscale, scr_conscale.string, sizeof (savedscale));
-	q_strlcpy (savedstamps, con_timestamps.string, sizeof (savedstamps));
-	Cvar_SetQuick (&con_linespacing, "1");
-
-	// the layout of a half-screen console
-	con_vislines = vid.conheight / 2;
-	con_backscroll = 0;
-	Con_UpdateLayout ();
-	Con_TestCheck (con_layout.rows > 0 && con_layout.logbottom < con_layout.prompttop &&
-		con_layout.prompttop < con_layout.bartop && con_layout.rows * con_layout.pitch >= con_layout.logbottom - con_layout.top,
-		"layout", &passed, &failed);
-
-	// the mouse over each part
-	for (b = 0; b < CB_COUNT; b++)
-	{
-		Con_ButtonRect (b, &x0, &x1, &y0, &y1);
-		hit = Con_HitUI ((x0 + x1) / 2, (y0 + y1) / 2);
-		Con_TestCheck (hit.kind == CUI_BUTTON && hit.button == b, va ("button %s hit", con_buttonlabels[b]), &passed, &failed);
-	}
-	hit = Con_HitUI (vid.conwidth / 2, vid.conheight - 1);
-	Con_TestCheck (hit.kind == (con_forcedup ? CUI_NONE : CUI_RESIZE), "bottom edge hit", &passed, &failed);
-	hit = Con_HitUI (vid.conwidth - 4, (con_layout.top + con_layout.logbottom) / 2);
-	Con_TestCheck (hit.kind == CUI_SCROLL, "scroll bar hit", &passed, &failed);
-	hit = Con_HitUI (vid.conwidth / 2, (con_layout.top + con_layout.logbottom) / 2);
-	Con_TestCheck (hit.kind == CUI_NONE, "log not a part", &passed, &failed);
-	Con_TestCheck (Con_CanvasToOffset (12, Con_RowY (1) + 3, &ofs, CT_INSIDE) && ofs.line == con_current - 1 && ofs.col == 0,
-		"row 1 is the line before the newest", &passed, &failed);
-	Con_TestCheck (!Con_CanvasToOffset (12, con_layout.inputy + 3, &ofs, CT_INSIDE), "the prompt not the log", &passed, &failed);
-
-	// the buttons' actions
-	Con_ViewAction ("line+");
-	Con_TestCheck (con_linespacing.value == 2.f, "line+", &passed, &failed);
-	Con_ViewAction ("line-");
-	Con_ViewAction ("line-");
-	Con_TestCheck (con_linespacing.value == 0.f, "line- twice", &passed, &failed);
-	Cvar_SetQuick (&con_timestamps, "0");
-	Con_ViewAction ("timestamps");
-	Con_TestCheck (con_timestamps.value == 1.f, "timestamps on", &passed, &failed);
-	Con_Printf ("con_view test: a stamped line\n");
-	Con_TestCheck (con_stamps[(con_current - 1) % con_totallines] >= 0, "a line's time kept", &passed, &failed);
-	Con_ViewAction ("timestamps");
-	Con_TestCheck (con_timestamps.value == 0.f, "timestamps off", &passed, &failed);
-	Con_ResizeTo (0.7f);
-	Con_TestCheck (fabs (Con_HeightVar ()->value - 0.7f) < 0.001f, "drag to 70%", &passed, &failed);
-	Con_ResizeTo (0.05f);
-	Con_TestCheck (fabs (Con_HeightVar ()->value - CON_MIN_HEIGHT) < 0.001f, "drag stops at the least", &passed, &failed);
-	Con_ResizeTo (2.f);
-	Con_TestCheck (Con_HeightVar ()->value == 1.f, "drag stops at the whole screen", &passed, &failed);
-	if (maxscale >= 1.25f)
-	{
-		Cvar_SetQuick (&scr_conscale, "1");
-		Con_ViewAction ("font+");
-		Con_TestCheck (scr_conscale.value == 1.25f, "font+", &passed, &failed);
-		Con_ViewAction ("font-");
-		Con_ViewAction ("font-");
-		Con_TestCheck (scr_conscale.value == 1.f, "font- stops at 1", &passed, &failed);
-	}
-	Cvar_SetQuick (&con_linespacing, "5");
-	Cvar_SetQuick (Con_HeightVar (), "0.9");
-	Con_ViewAction ("reset");
-	Con_TestCheck (!strcmp (Con_HeightVar ()->string, Con_HeightVar ()->default_string) &&
-		!strcmp (con_linespacing.string, con_linespacing.default_string) &&
-		!strcmp (scr_conscale.string, scr_conscale.default_string), "reset", &passed, &failed);
-
-	// the scroll bar dragged to its ends
-	for (i = 0; i < 80; i++)
-		Con_Printf ("con_view test: filler %d\n", i);
-	Con_UpdateLayout ();
-	Con_ScrollTo (Con_ScrollTrackTop ());
-	Con_TestCheck (con_backscroll == Con_MaxBackscroll () && con_backscroll > 0, "scroll bar to the top", &passed, &failed);
-	Con_ScrollTo (con_layout.logbottom);
-	Con_TestCheck (con_backscroll == 0, "scroll bar to the bottom", &passed, &failed);
-
-	// the buffer re-wrapped, not cut, when narrower and wide again (a long word cut, words wrapped whole)
-	for (i = 0; i < 100; i++)
-		longword[i] = 'a' + i % 26;
-	longword[100] = 0;
-	q_strlcpy (words, "conflowB", sizeof (words));
-	for (i = 0; i < 40; i++)
-		q_strlcat (words, va (" w%02d", i), sizeof (words));
-	Con_Printf ("conflowA %s\n%s\n", longword, words);
-	Con_CheckResize (); // (the width for the font size now: the test changed it)
-	savedwidth = vid.conwidth;
-	wide = con_linewidth;
-	for (i = 0; i < 2; i++)
-	{
-		vid.conwidth = i ? savedwidth : 320;
-		Con_CheckResize ();
-		rows = Con_TestFind ("conflowA", &first);
-		Con_TestCheck (rows > 0 && Con_TestLetters (first, rows, &whole) == 108 && (i || rows >= 3),
-			va ("long word kept at width %d (%d rows)", con_linewidth, rows), &passed, &failed);
-		rows = Con_TestFind ("conflowB", &first);
-		Con_TestCheck (rows > 0 && Con_TestLetters (first, rows, &whole) == 128 && whole,
-			va ("words kept whole at width %d (%d rows)", con_linewidth, rows), &passed, &failed);
-	}
-	Con_TestCheck (con_linewidth == wide, "width back", &passed, &failed);
-
-	Cvar_SetQuick (Con_HeightVar (), savedheight);
-	Cvar_SetQuick (&con_linespacing, savedspacing);
-	Cvar_SetQuick (&scr_conscale, savedscale);
-	Cvar_SetQuick (&con_timestamps, savedstamps);
-	con_vislines = savedvis;
-	con_backscroll = 0;
-	Con_Printf ("con_view test: %d passed, %d failed\n", passed, failed);
-}
+#include "vr/iw/console_view.c" // QVR: consolemod: con_view, the console's buttons as a command, and its self-test (moved out as it was)
 
 /*
 ==================
@@ -3724,11 +2880,13 @@ void LOG_Init (quakeparms_t *parms)
 
 	inittime = time (NULL);
 	strftime (session, sizeof(session), "%m/%d/%Y %H:%M:%S", localtime(&inittime));
+	// QVR BEGIN: -condebugfile: the log elsewhere (the multiplayer harness)
 	// QVR: -condebugfile <path>: the log there instead (several games sharing one basedir: the multiplayer harness)
 	if (COM_CheckParm ("-condebugfile") && COM_CheckParm ("-condebugfile") + 1 < com_argc)
 		q_strlcpy (logfilename, com_argv[COM_CheckParm ("-condebugfile") + 1], sizeof(logfilename));
 	else
 		q_snprintf (logfilename, sizeof(logfilename), "%s/qconsole.log", parms->basedir);
+	// QVR END
 
 //	unlink (logfilename);
 
@@ -3743,38 +2901,11 @@ void LOG_Init (quakeparms_t *parms)
 
 }
 
-/*
-================
-LOG_OpenRun
-
-QVR: the run's console.log (vr/vr_runlogs.cpp; null: none, the buffer goes to qconsole.log alone): the lines so far
-(from the first) written into it, then every line, beside -condebug's qconsole.log
-================
-*/
-void LOG_OpenRun (const char *path)
-{
-	time_t	now = time (NULL);
-	char	session[64];
-
-	SDL_AtomicLock (&log_lock);
-	if (path)
-	{
-		log_run_fd = open (path, O_WRONLY | O_CREAT | O_TRUNC, 0666);
-		if (log_run_fd == -1)
-			fprintf (stderr, "Error: Unable to create log file %s\n", path);
-		else
-		{
-			strftime (session, sizeof(session), "LOG started on: %m/%d/%Y %H:%M:%S \n", localtime(&now));
-			LOG_WriteFd (&log_run_fd, session, (int) strlen (session));
-		}
-	}
-	log_run_ready = true;
-	LOG_FlushLocked ();
-	SDL_AtomicUnlock (&log_lock);
-}
+#include "vr/iw/console_logrun.c" // QVR: LOG_OpenRun, the run's console.log opened (moved out as it was)
 
 void LOG_Close (void)
 {
+	// QVR BEGIN: the buffered log flushed and the run's console.log closed
 	SDL_AtomicLock (&log_lock);
 	LOG_FlushLocked ();
 	if (log_fd != -1)
@@ -3783,5 +2914,6 @@ void LOG_Close (void)
 		close (log_run_fd);
 	log_fd = log_run_fd = -1;
 	SDL_AtomicUnlock (&log_lock);
+	// QVR END
 }
 

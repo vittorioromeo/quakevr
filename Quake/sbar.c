@@ -21,6 +21,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 // sbar.c -- status bar code
 
+// QVR BEGIN: includes (includes rounds: explicit lists, quakedef.h split)
 #include "q_defs.h"
 #include <stdio.h>
 #include <string.h>
@@ -44,8 +45,9 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "glquake.h"
 #include "host.h"
 #include "vr/vr_api_proto.h"
+// QVR END
 
-// seat-shared: the status bar's pictures, redraw count or draw scratch
+// QVR: seat-shared: the status bar's pictures, redraw count or draw scratch
 static int		sb_updates;		// if >= vid.numpages, no update needed
 
 #define STAT_MINUS		10	// num frame for '-' stats digit
@@ -53,63 +55,63 @@ static int		sb_updates;		// if >= vid.numpages, no update needed
 #define SBAR2_MARGIN_X	16
 #define SBAR2_MARGIN_Y	10
 
-// seat-shared: the status bar's pictures, redraw count or draw scratch
+// QVR: seat-shared: the status bar's pictures, redraw count or draw scratch
 static qpic_t		*sb_nums[2][11];
-// seat-shared: the status bar's pictures, redraw count or draw scratch
+// QVR: seat-shared: the status bar's pictures, redraw count or draw scratch
 static qpic_t		*sb_colon, *sb_slash;
-// seat-shared: the status bar's pictures, redraw count or draw scratch
+// QVR: seat-shared: the status bar's pictures, redraw count or draw scratch
 static qpic_t		*sb_ibar;
-// seat-shared: the status bar's pictures, redraw count or draw scratch
+// QVR: seat-shared: the status bar's pictures, redraw count or draw scratch
 static qpic_t		*sb_sbar;
-// seat-shared: the status bar's pictures, redraw count or draw scratch
+// QVR: seat-shared: the status bar's pictures, redraw count or draw scratch
 static qpic_t		*sb_scorebar;
 
-// seat-shared: the status bar's pictures, redraw count or draw scratch
+// QVR: seat-shared: the status bar's pictures, redraw count or draw scratch
 static qpic_t		*sb_weapons[7][8];   // 0 is active, 1 is owned, 2-5 are flashes
-// seat-shared: the status bar's pictures, redraw count or draw scratch
+// QVR: seat-shared: the status bar's pictures, redraw count or draw scratch
 static qpic_t		*sb_ammo[4];
-// seat-shared: the status bar's pictures, redraw count or draw scratch
+// QVR: seat-shared: the status bar's pictures, redraw count or draw scratch
 static qpic_t		*sb_sigil[4];
-// seat-shared: the status bar's pictures, redraw count or draw scratch
+// QVR: seat-shared: the status bar's pictures, redraw count or draw scratch
 static qpic_t		*sb_armor[3];
-// seat-shared: the status bar's pictures, redraw count or draw scratch
+// QVR: seat-shared: the status bar's pictures, redraw count or draw scratch
 static qpic_t		*sb_items[32];
 
-// seat-shared: the status bar's pictures, redraw count or draw scratch
+// QVR: seat-shared: the status bar's pictures, redraw count or draw scratch
 static qpic_t		*sb_faces[7][2];	// 0 is gibbed, 1 is dead, 2-6 are alive
 							// 0 is static, 1 is temporary animation
-// seat-shared: the status bar's pictures, redraw count or draw scratch
+// QVR: seat-shared: the status bar's pictures, redraw count or draw scratch
 static qpic_t		*sb_face_invis;
-// seat-shared: the status bar's pictures, redraw count or draw scratch
+// QVR: seat-shared: the status bar's pictures, redraw count or draw scratch
 static qpic_t		*sb_face_quad;
-// seat-shared: the status bar's pictures, redraw count or draw scratch
+// QVR: seat-shared: the status bar's pictures, redraw count or draw scratch
 static qpic_t		*sb_face_invuln;
-// seat-shared: the status bar's pictures, redraw count or draw scratch
+// QVR: seat-shared: the status bar's pictures, redraw count or draw scratch
 static qpic_t		*sb_face_invis_invuln;
 
 // QVR: splitscreen phase 3: sb_showscores is the seat's HUD's (seathud_t's showscores).
 
 int		sb_lines;			// scan lines to draw
 
-// seat-shared: the status bar's pictures, redraw count or draw scratch
+// QVR: seat-shared: the status bar's pictures, redraw count or draw scratch
 static qpic_t		*rsb_invbar[2];
-// seat-shared: the status bar's pictures, redraw count or draw scratch
+// QVR: seat-shared: the status bar's pictures, redraw count or draw scratch
 static qpic_t		*rsb_weapons[5];
-// seat-shared: the status bar's pictures, redraw count or draw scratch
+// QVR: seat-shared: the status bar's pictures, redraw count or draw scratch
 static qpic_t		*rsb_items[2];
-// seat-shared: the status bar's pictures, redraw count or draw scratch
+// QVR: seat-shared: the status bar's pictures, redraw count or draw scratch
 static qpic_t		*rsb_ammo[3];
-// seat-shared: the status bar's pictures, redraw count or draw scratch
+// QVR: seat-shared: the status bar's pictures, redraw count or draw scratch
 static qpic_t		*rsb_teambord;		// PGM 01/19/97 - team color border
 
 //MED 01/04/97 added two more weapons + 3 alternates for grenade launcher
-// seat-shared: the status bar's pictures, redraw count or draw scratch
+// QVR: seat-shared: the status bar's pictures, redraw count or draw scratch
 static qpic_t		*hsb_weapons[7][5];   // 0 is active, 1 is owned, 2-5 are flashes
 //MED 01/04/97 added array to simplify weapon parsing
-// seat-shared: the status bar's pictures, redraw count or draw scratch
+// QVR: seat-shared: the status bar's pictures, redraw count or draw scratch
 static int		hipweapons[4] = {HIT_LASER_CANNON_BIT,HIT_MJOLNIR_BIT,4,HIT_PROXIMITY_GUN_BIT};
 //MED 01/04/97 added hipnotic items array
-// seat-shared: the status bar's pictures, redraw count or draw scratch
+// QVR: seat-shared: the status bar's pictures, redraw count or draw scratch
 static qpic_t		*hsb_items[2];
 
 void Sbar_MiniDeathmatchOverlay (void);
@@ -123,7 +125,7 @@ Sbar_ShowingScores
 */
 qboolean Sbar_ShowingScores (void)
 {
-	return SCR_SeatHud ()->showscores || cl.stats[STAT_HEALTH] <= 0;
+	return SCR_SeatHud ()->showscores || cl.stats[STAT_HEALTH] <= 0; // QVR: splitscreen: the seat's HUD (SCR_SeatHud)
 }
 
 /*
@@ -135,9 +137,9 @@ Tab key down
 */
 void Sbar_ShowScores (void)
 {
-	if (SCR_SeatHud ()->showscores)
+	if (SCR_SeatHud ()->showscores) // QVR: splitscreen: the seat's HUD
 		return;
-	SCR_SeatHud ()->showscores = true;
+	SCR_SeatHud ()->showscores = true; // QVR: splitscreen: the seat's HUD
 	sb_updates = 0;
 }
 
@@ -150,7 +152,7 @@ Tab key up
 */
 void Sbar_DontShowScores (void)
 {
-	SCR_SeatHud ()->showscores = false;
+	SCR_SeatHud ()->showscores = false; // QVR: splitscreen: the seat's HUD
 	sb_updates = 0;
 }
 
@@ -476,9 +478,9 @@ void Sbar_DrawSmallNum (int x, int y, int num)
 
 //=============================================================================
 
-// seat-shared: the status bar's pictures, redraw count or draw scratch
+// QVR: seat-shared: the status bar's pictures, redraw count or draw scratch
 int		fragsort[MAX_SCOREBOARD];
-// seat-shared: the status bar's pictures, redraw count or draw scratch
+// QVR: seat-shared: the status bar's pictures, redraw count or draw scratch
 int		scoreboardlines;
 
 /*
@@ -1298,13 +1300,13 @@ static void Sbar_DrawSigils (void)
 			t = q_max (t, cl.item_gettime[28+i]);
 	t = q_max (t, cl.spawntime);
 
-	if (!SCR_SeatHud ()->showscores && (cl.time - t > 3.f || scr_viewsize.value >= 120))
+	if (!SCR_SeatHud ()->showscores && (cl.time - t > 3.f || scr_viewsize.value >= 120)) // QVR: splitscreen: the seat's HUD
 		return;
 
 	GL_SetCanvas (CANVAS_SBAR);
 
 	x = 160 - 32/2;
-	if (SCR_SeatHud ()->showscores)
+	if (SCR_SeatHud ()->showscores) // QVR: splitscreen: the seat's HUD
 		y = -20;
 	else if (hudstyle == HUD_CLASSIC || hudstyle == HUD_MODERN_CENTERAMMO)
 		y = -8;
@@ -1598,10 +1600,12 @@ void Sbar_DrawFace (void)
 
 // PGM 01/19/97 - team color drawing
 // PGM 03/02/97 - fixed so color swatch only appears in CTF modes
+	// QVR BEGIN: MP_PLAN B26: team colours only for a player's view
 	// QVR (MP_PLAN B26): only for a player's view (the scoreboard has cl.maxclients entries; a camera entity's view or a
 	// bad svc_setview read before the array's start or past its end)
 	if (rogue && (cl.maxclients != 1) && (teamplay.value>3) && (teamplay.value<7) && cl.viewentity >= 1 &&
 		cl.viewentity <= cl.maxclients)
+	// QVR END
 	{
 		int	top, bottom;
 		int	xofs;
@@ -1651,101 +1655,7 @@ void Sbar_DrawFace (void)
 	Sbar_DrawPic (112, 0, Sbar_FacePic ());
 }
 
-/*
-===============
-Sbar_DrawFlatHud -- QVR: flatscreen play's layout of the modern status bar at hudstyle 1 (VR_FlatHudOn,
-Quake/vr/vr_flathud.cpp; docs/vr-port/FLATPLAY.md, "The status bar"): the portrait and the health in the middle over
-the ammo bar (the armour to their left), bullet time's meter over them, and each hand's ammo at its own bottom corner
-(the left hand's at the left edge, the right hand's at the right). Called on CANVAS_SBAR2.
-===============
-*/
-static const float sb_flat_timecolors[4][3] = {
-	{0.20f, 0.45f, 0.70f},	// filling (not enough to start)
-	{0.30f, 0.85f, 1.00f},	// ready
-	{1.00f, 0.85f, 0.20f},	// running
-	{0.50f, 0.50f, 0.50f},	// cooling down
-};
-static const float sb_flat_timeback[3] = {0.f, 0.f, 0.f};
-
-// QVR: flatscreen play's reserve beside its clip (VR_FlatHudClip): small type, its bottom with the big numbers' at `y`
-// (Sbar coordinates, as Sbar_DrawNum's), starting at `x` (`alignRight`: ending there).
-static void Sbar_DrawReserveNum (int x, int y, int num, qboolean alignRight)
-{
-	char	str[16];
-	int		len;
-
-	q_snprintf (str, sizeof (str), "%d", num);
-	len = (int) strlen (str);
-	Sbar_DrawString (alignRight ? x - 8 * len : x, y + 16, str);
-}
-
-// QVR: where the first digit Sbar_DrawNum draws of `num` in 3 digits at `x` stands (it right-aligns them).
-static int Sbar_NumLeftEdge (int x, int num)
-{
-	int digits = num >= 100 || num <= -10 ? 3 : num >= 10 || num < 0 ? 2 : 1;
-	return x + 24 * (3 - digits);
-}
-
-// QVR: a hand's ammo number, `x` and `y` as Sbar_DrawNum's 3 digits: with a flat-screen player's clip (VR_FlatHudClip) the
-// clip in the big numbers and the reserve `count` in small type beside them (`smallLeft`: to their left, else their
-// right); otherwise `count` alone, as before.
-static void Sbar_DrawHandAmmo (int x, int y, int left, int count, qboolean smallLeft)
-{
-	int		clip, size;
-
-	if (!VR_FlatHudClip (left, &clip, &size))
-	{
-		Sbar_DrawNum (x, y, count, 3, count <= 10);
-		return;
-	}
-	Sbar_DrawNum (x, y, clip, 3, clip * 4 <= size);
-	Sbar_DrawReserveNum (smallLeft ? Sbar_NumLeftEdge (x, clip) - 3 : x + 72 + 3, y, count, smallLeft);
-}
-
-static void Sbar_DrawFlatHud (int armor, qboolean invuln)
-{
-	int		cx, rowtop, x, y, count, pic;
-	float	level;
-	int		state;
-
-	cx = (int)((glcanvas.right + glcanvas.left) * 0.5f + 0.5f);
-	rowtop = (int)(glcanvas.bottom - 9 - 4 - 24 + 0.5f); // a face's height over the ammo bar (Sbar_DrawInventory2)
-
-	// the portrait and the health, centred; the armour to their left
-	Sbar_DrawPic (cx - 52, rowtop - 24, Sbar_FacePic ());
-	Sbar_DrawNum (cx - 20, rowtop - 24, cl.stats[STAT_HEALTH], 3, cl.stats[STAT_HEALTH] <= 25);
-	if (armor > 0)
-	{
-		Sbar_DrawPic (cx - 172, rowtop - 24, Sbar_ArmorPic ());
-		Sbar_DrawNum (cx - 140, rowtop - 24, armor, 3, invuln || armor <= 25);
-	}
-
-	// bullet time's meter over them: filling, ready, running, cooling down
-	if (VR_FlatHudTime (&level, &state))
-	{
-		y = rowtop - 7;
-		Draw_FillEx (cx - 52, y, 104, 4, sb_flat_timeback, 0.6f);
-		Draw_FillEx (cx - 52, y, 104 * CLAMP (0.f, level, 1.f), 4, sb_flat_timecolors[CLAMP (0, state, 3)], 1.f);
-	}
-
-	// each hand's ammo at its own corner
-	y = (int)(glcanvas.bottom - SBAR2_MARGIN_Y - 24 + 0.5f);
-	if (VR_FlatHudHand (1, &count, &pic))
-	{
-		x = (int)(glcanvas.left + SBAR2_MARGIN_X + 0.5f);
-		if (pic >= 0 && pic < 4)
-			Sbar_DrawPic (x, y - 24, sb_ammo[pic]);
-		Sbar_DrawHandAmmo (x + 32, y - 24, 1, count, false);
-	}
-	if (VR_FlatHudHand (0, &count, &pic))
-	{
-		x = (int)(glcanvas.right - SBAR2_MARGIN_X - 24 + 0.5f);
-		if (pic >= 0 && pic < 4)
-			Sbar_DrawPic (x, y - 24, sb_ammo[pic]);
-		Sbar_DrawHandAmmo (x - 32 - 48, y - 24, 0, count, true);
-	}
-}
-
+#include "vr/iw/sbar_flathud.c" // QVR: Sbar_DrawFlatHud and its helpers, flatscreen play's layout of the modern status bar (vr_flat_hud) (moved out as it was)
 /*
 ===============
 Sbar_Draw
@@ -1755,15 +1665,17 @@ void Sbar_Draw (void)
 {
 	qboolean invuln;
 	int armor;
-	float x, y, w; //johnfitz
+	float x, y, w; //johnfitz // QVR: was float x, y, w, h (h was CSQC's only)
 	qpic_t *pic;
 
 	if (scr_con_current == vid.height)
 		return;		// console is full screen
 
+	// QVR: was the CSQC_DrawHud / CSQC_DrawScores call (CSQC's dead hooks removed, vmimage); the intermission check moved up, before the visor
 	if (cl.intermission)
 		return; //johnfitz -- never draw sbar during intermission
 
+	// QVR BEGIN: flatscreen play's visor is the HUD
 	if (VR_VisorOn ()) // QVR: flatscreen play's visor is the HUD (vr/vr_visor.cpp); the scores still on TAB and at death
 	{
 		if (SCR_SeatHud ()->showscores || cl.stats[STAT_HEALTH] <= 0)
@@ -1775,6 +1687,7 @@ void Sbar_Draw (void)
 		}
 		return;
 	}
+	// QVR END
 
 	if (sb_updates >= vid.numpages && !gl_clear.value && scr_sbaralpha.value >= 1 //johnfitz -- gl_clear, scr_sbaralpha
         && vid_gamma.value == 1)                         //ericw -- must draw sbar every frame if doing glsl gamma
@@ -1833,7 +1746,7 @@ void Sbar_Draw (void)
 			}
 		}
 
-		if (SCR_SeatHud ()->showscores || cl.stats[STAT_HEALTH] <= 0)
+		if (SCR_SeatHud ()->showscores || cl.stats[STAT_HEALTH] <= 0) // QVR: splitscreen: the seat's HUD
 		{
 			Sbar_DrawPicAlpha (0, 0, sb_scorebar, scr_sbaralpha.value); //johnfitz -- scr_sbaralpha
 			Sbar_DrawScoreboard ();
@@ -1879,6 +1792,7 @@ void Sbar_Draw (void)
 			if (pic)
 				Sbar_DrawPic (224, 0, pic);
 
+			// QVR BEGIN: a flatscreen player's clip and reserve (VR_FlatHudClip)
 			{
 				// QVR: a flat-screen player's clip big, his reserve small just left of its digits (in the places a clip under
 				// 100 leaves free)
@@ -1892,6 +1806,7 @@ void Sbar_Draw (void)
 					Sbar_DrawNum (248, 0, cl.stats[STAT_AMMO], 3,
 								  cl.stats[STAT_AMMO] <= 10);
 			}
+			// QVR END
 		}
 
 		//johnfitz -- removed the vid.width > 320 check here
@@ -1900,7 +1815,7 @@ void Sbar_Draw (void)
 	}
 	else
 	{
-		if (SCR_SeatHud ()->showscores || cl.stats[STAT_HEALTH] <= 0)
+		if (SCR_SeatHud ()->showscores || cl.stats[STAT_HEALTH] <= 0) // QVR: splitscreen: the seat's HUD
 		{
 			GL_SetCanvas (CANVAS_SBAR); //johnfitz
 			Sbar_DrawPicAlpha (0, 0, sb_scorebar, scr_sbaralpha.value); //johnfitz -- scr_sbaralpha
@@ -1911,6 +1826,7 @@ void Sbar_Draw (void)
 		{
 			GL_SetCanvas (CANVAS_SBAR2);
 
+			// QVR BEGIN: flatscreen play's own layout (vr_flat_hud)
 			if (VR_FlatHudOn ()) // QVR: flatscreen play's own layout (vr_flat_hud)
 			{
 				Sbar_DrawFlatHud (armor, invuln);
@@ -1920,6 +1836,7 @@ void Sbar_Draw (void)
 				Sbar_DrawSigils ();
 				return;
 			}
+			// QVR END
 
 			x = (int)(glcanvas.left + SBAR2_MARGIN_X + 0.5f);
 			y = (int)(glcanvas.bottom - SBAR2_MARGIN_Y - 48 + 0.5f);
