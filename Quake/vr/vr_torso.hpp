@@ -12,7 +12,16 @@ namespace qvr::torso
 // snap and smooth turns and the server's yaw turn it at once), `handsValid` whether both controllers are tracked.
 [[nodiscard]] float estimate(const hands::State& s, float headYaw, float turnYaw, bool handsValid);
 
-// Starts the estimate over from the head (a new map, tracking lost).
+// Equipment Anchor Headset (vr_gear_anchor 1; GitHub #85, Pavlov's way): the yaw the holsters and pouches face (world
+// degrees), once per hands update in VR. The head's, but still until the head is more than vr_gear_anchor_deadzone off
+// (a glance round does not swing them), then eased there at vr_gear_anchor_speed; kept in the play space as estimate().
+[[nodiscard]] float gearYaw(float headYaw, float turnYaw);
+// For vr_gear_anchor_test: the most gearYaw has turned since gearMark() (degrees), and its yaw in the play space.
+void gearMark();
+[[nodiscard]] float gearSwing();
+[[nodiscard]] float gearYawInSpace();
+
+// Starts the estimate over from the head (a new map, tracking lost); the gear's yaw too.
 void reset();
 
 // vr_torso_report [label]: the last estimate's parts, in the play space's degrees (left positive).

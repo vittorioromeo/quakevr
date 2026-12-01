@@ -2004,6 +2004,7 @@ QVR_CVAR(vr_gore_mist_dark, "0.4", CVAR_ARCHIVE)      // how dark their red is (
 QVR_CVAR(vr_gore_mist_near, "0", CVAR_ARCHIVE)        // none made closer to the eyes than this many units (0, the default since 2026-11-10: always made, his note "I would like them to always spawn"; 40 was 1.5 m: no mist from a blow in arm's reach). Drawn near the eyes: vr_particle_near_fade, _near_cull
 QVR_CVAR(vr_corpse_dying, "1", CVAR_ARCHIVE)          // a monster dying takes a corpse's damage during its death animation (QC combat.qc: gibbed by it, never killed again)
 QVR_CVAR(vr_body_anchors, "1", CVAR_ARCHIVE)          // holsters, virtual stock and hand collisions follow the body's lean and crouch
+QVR_CVAR(vr_gear_anchor, "0", CVAR_ARCHIVE | QVR_OWN) // Equipment Anchor (GitHub #85): 0 Body, the holsters and pouches ride the drawn body; 1 Headset, they keep their place from the headset (its position and yaw past vr_gear_anchor_deadzone; pitch and roll left out), as in Pavlov (VR only; body::holsterPositions)
 QVR_CVAR(vr_debug_climb_feet, "0", CVAR_NONE)         // 1 print each foothold the climbing feet find (climbfoot), 2 also each frame's feet (climbfeet), 3 draw them
 QVR_CVAR(vr_body_debug, "0", CVAR_NONE)              // 1 draw the skeleton; 2, 3 also show the body in front of you, facing you or from its left
 QVR_CVAR(vr_body_eye_forward, "0.08", CVAR_ARCHIVE)   // metres from the top of the neck to the eyes, forward and up

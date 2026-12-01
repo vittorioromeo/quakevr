@@ -58,6 +58,9 @@ struct HolsterPlate
 };
 using HolsterPlates = za::Array<HolsterPlate, HolsterCount>;
 [[nodiscard]] HolsterPositions holsterPositions(const hands::State& s, HolsterPlates* plates = nullptr);
+// The yaw the holsters and pouches face (world degrees): the body's, or with Equipment Anchor Headset (vr_gear_anchor 1,
+// hands::State::gearOnHead) the head's past its deadzone (State::gearYaw). Their drawn turn off the body takes it.
+[[nodiscard]] float gearYaw(const hands::State& s);
 
 // Your holsters as they sit on your standing body (fbmisc1123; holsterPositions' placement before the body's lean, crouch
 // and thighs carry them), in the frame of the part that carries each (the hips' the pelvis, the others' the chest:
@@ -135,5 +138,13 @@ void crouchReport_f();
 // up and down (world units), after flat-screen play's vr_flat_holster_bob_h / _v (Misc/quakevr/flatholsterbob_test.sh);
 // the pouch and the right chest holster as drawn off the drawn eye (pouchcam, chestcam: forward, right, up).
 void flatHolsterBobReport_f();
+
+// vr_gear_anchor_test <part> (holsteranchor, GitHub #85; Misc/quakevr/gearanchor_test.sh): Equipment Anchor Headset.
+// "still": every holster and pouch from your state now, then leant 30 degrees, the hips turned 45, walked 100 units and all
+// three: each one's offset from the head in the gear's yaw no more than 1 unit off (the most printed). "mark": the gear's
+// yaw marked; "flick <max>": it has turned less than <max> degrees since; "follow <yaw> <tol>": it faces within <tol> of
+// <yaw> (the play space's degrees) now. "verdict": "vr_gear_anchor_test: N passed, M failed" (Body mode: vr_seated_status's
+// lines against the placement before, by the script).
+void gearAnchorTest_f();
 
 } // namespace qvr::body

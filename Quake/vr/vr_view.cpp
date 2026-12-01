@@ -2266,7 +2266,7 @@ void idleAttachments(const entity_t& e, bool mirrored, int slot, view::ViewEntit
 
 [[gnu::noinline]] void setupHolsters(const hands::State& s, bool queueTexts)
 {
-    const float yaw = s.bodyYaw;
+    const float yaw = body::gearYaw(s); // (Equipment Anchor Headset: the gear's yaw)
 
     // The hips and upper holsters without a body to lie on, turned with the body's yaw.
     const glm::vec3 angles[LeftShoulder] = {
@@ -2456,7 +2456,7 @@ void setupPouch(const hands::State& s)
     body::HolsterPlate plate;
     const glm::vec3 pos = body::pouchPosition(s, &plate);
     glm::vec3 fwd, right, up;
-    hands::angleVectors({0.f, s.bodyYaw, 0.f}, fwd, right, up);
+    hands::angleVectors({0.f, body::gearYaw(s), 0.f}, fwd, right, up);
     glm::vec3 out = plate.out != glm::vec3{0.f} ? plate.out : -fwd;
     glm::vec3 surfaceUp = plate.out != glm::vec3{0.f} ? plate.up : up;
     glm::vec3 outwards = right;
@@ -3592,7 +3592,7 @@ namespace
     body::HolsterPlate plate;
     const glm::vec3 pos = body::ammoPouchPosition(s, &plate);
     glm::vec3 fwd, right, up;
-    hands::angleVectors({0.f, s.bodyYaw, 0.f}, fwd, right, up);
+    hands::angleVectors({0.f, body::gearYaw(s), 0.f}, fwd, right, up);
     glm::vec3 out = plate.out != glm::vec3{0.f} ? plate.out : fwd;
     glm::vec3 surfaceUp = plate.out != glm::vec3{0.f} ? plate.up : up;
     glm::vec3 outwards = right;

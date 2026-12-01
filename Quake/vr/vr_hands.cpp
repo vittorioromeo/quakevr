@@ -1003,6 +1003,10 @@ void update()
     {
         slide::headsetLegs(rig().state.bodyYaw);
     }
+    // Equipment Anchor Headset (vr_gear_anchor 1; GitHub #85): the holsters and pouches face the head's yaw past a
+    // deadzone, kept from the head (body::holsterPositions and the rest). Its yaw kept going either way (no jump on a switch).
+    rig().state.gearYaw = vrActive() ? torso::gearYaw(headYawBlended(), rig().turnYaw) : rig().state.bodyYaw;
+    rig().state.gearOnHead = vrActive() && vr_gear_anchor.value != 0.f;
 
     rig().state.crouchRatio = rig().state.headHeight > 0.f
                             ? CLAMP(0.f, units::eyeHeight() / rig().state.headHeight - 1.f, 1.f)

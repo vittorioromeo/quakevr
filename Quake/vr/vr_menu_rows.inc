@@ -148,6 +148,12 @@ QVR_CYCLE(vr_quad_look, "Quad Damage Look",
     "Quad damage on you: a soft pulsing blue glow round your hands, arms and body, lighting the world round you "
     "blue; or Quake's electric arcs crackling over your hands and forearms (as when lightning strikes you); or both.",
     {1.f, "Blue Glow"}, {0.f, "Lightning Arcs"}, {2.f, "Both"})
+QVR_CYCLE(vr_gear_anchor, "Equipment Anchor",
+    "Where the holsters and pouches stay. Body: on your drawn body, leaning and turning with it. Headset: at the same "
+    "place from your headset whatever your body does (leaning, turning your hips, walking), so your hand always finds "
+    "them by the same reach; they turn only once you turn your head well round (a glance leaves them be). The body is "
+    "drawn as before either way.",
+    {0.f, "Body"}, {1.f, "Headset"})
 QVR_TOGGLE(vr_body_anchors, "Anchors Follow Body",
     "Holsters, the virtual stock and hand collisions follow the body's lean and crouch.")
 QVR_TOGGLE(vr_body_collide, "Body Collisions",
