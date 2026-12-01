@@ -36,6 +36,7 @@ Flat-screen: Upscaling DLSS, Frame Generation 2x with an FPS limit of 120: the F
 Flat-screen or VR: co-op on vrtesthall (one start): a second local seat and a remote client spawn beside the start, the host not telefragged {tags:multiplayer,splitscreen,vr,flatscreen} {test:coop_spawn}
 Flat-screen: kick (middle mouse button) an armed grunt's gun: it flies out of its hands as when you punch it, and the grunt is still shoved back; a jumping kick on the gun does the same (a little harder). {tags:flatscreen,enemies} {test:flatkick_disarm}
 Flat-screen: kick an aware armed grunt (notarget off) at its gun while its guard is up: sometimes it parries the kick as it parries punches (sparks, you are pushed back) instead of losing the gun. {tags:flatscreen,enemies} {test:flatkick_disarm}
+Flat-screen or VR: Dazzle an armed grunt with the flashlight, then hit it so it flinches, crouches or falls: its shielding hand comes down smoothly while it is low (never raised far above its head) and comes back up in front of its eyes once it stands again (Tunables > Armed Humanoids > Flashlight Dazzle > Shield Only Upright). {tags:vr,flatscreen,enemies} {test:agrunt_flashblind}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
