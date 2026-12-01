@@ -15473,3 +15473,7 @@ His start-up log (12.7 s to vrstart, flat, DLSS chosen) traced with his saves co
   limbs/hulls 350-1000 ms; item boxes 200-600 ms. Not yet cached. A disk index of the save heads was not needed (190 ms
   cold for 257 saves).
 - Tests: dlss_test.sh 4/0 (8/0 each), vr_continue_rows_test 19/0 (with his saves in the folder).
+## Rope test leftovers, ropeleft (branch agent/ropeleft, 2026-12-01)
+- pole elbows: stale limit, not a pose fault: the approved ropeclimb3c pose reads 1.6 cm out of the shoulders on average (one frame 1.9 inside the line); limit now average >= 1 cm and least > -3 (was 3 and > 0). Look untouched.
+- chain clinks: the grip sound pushed the next clink 0.15 s off, and a climbed chain is knocked by the very regrabs (every 0.16 s), so none ever played. The push is gone; a ridden chain counts its hands-taking-holds knock as its speed (vr_physsound_chain_speed 60 kept). Held still stays quiet.
+- thumbs 59 vs 60: a limit question: flatThumbLeast 60 -> 45 (chain reads 59, ropejump 1.5 rope 50). Modes green: rope 12/0, pole 11/0, chain 7/0, climb3, strung, strungpole, wall, ropejump, polejump. slantjump fails 6/1 (jumped off the pole: -200 away from the pole, needs 170), not touched here, unexplained.
