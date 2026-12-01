@@ -437,6 +437,11 @@ bool ragdollBackpedal(edict_t* ent, const glm::vec3& dir, float push, float bala
 // VR_Knockdown_GetUpShove; vr_knockdown_getup_shove): 1 back down, a fall along it; 2 a balance step (a stagger: a
 // shove weaker than `stepBelow` on one at least `late` through its get-up, 0..1); 0 not rising (nothing done).
 int ragdollRiseShove(edict_t* ent, const glm::vec3& dir, float push, float stepBelow, float late);
+// stagger2: a blow along `dir` (its push `push`, its carry standing `reach` units, `farther` ragdollStagger's) on a living
+// one already staggering (QC VR_Knockdown_Try): `topple`, 1, over at once, a fall along it with the blow's push added to its
+// parts' speed; else 2, its stagger begun again at `balance` along the new blow's carry (vr_knockdown_restagger_push times
+// a fresh shove's) and what was left of the first's, summed. 0: not staggering (a tug's, a ledge's: nothing done).
+int ragdollRestagger(edict_t* ent, const glm::vec3& dir, float push, float balance, float reach, float farther, bool topple);
 int ragdollStaggered(edict_t* ent, const glm::vec3& mins, const glm::vec3& maxs);
 // A two-hand throw's fall (after ragdollTopple): its arms bracing, its torso curling, the parts nearest `palms` (units,
 // `count` of them) slack a moment; its legs keep their tone `legsHold` s (ragactive::beginFall: a leg sweep's). False:

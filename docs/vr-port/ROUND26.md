@@ -15672,6 +15672,42 @@ never ran for him; the test placed a headset player, so it passed. Reproduced he
   mp_monkey_flat 9/0, tunables_test 13/0. `rope` 11/1: wrists off the axis 7.0 (8 frames past 7) at the climb's start: his
   promoted vr_flat_rope_palm_turn -15 (with 45 it passes that check), not this branch.
 
+## A shove or kick on a staggering enemy carries it on and mostly topples it (branch agent/stagger2, 2026-12-01)
+
+His words (words_1201flat5 item 8): "Shoving/kicking an enemy while they're playing the stagger animation after an initial
+shove/kick should impart more velocity and likely cause them to topple. At the moment it seems that shoving/kicking an
+enemy a second time while they're backpedaling doesn't have any effect on them, which is weird."
+
+- Why nothing happened: two things. The flat sweep (VR_Bash_FindNow) missed a staggering ragdoll: its box was met but its
+  model's test (hitmodel_segment) missed at every step (a grunt backpedalling, the hands at its chest), so the flat shove
+  said "nothing in reach". And had it hit, VR_Knockdown_Try turned it away as knocked down already (.vr_knockdown 1) and
+  VR_Knockdown_GetUpShove as not rising: the stagger went on untouched.
+- Now: the sweep meets one staggering as a ragdoll (.vr_knockdown 1, .vr_kd_stagger) by its box alone. VR_Knockdown_Try
+  rolls it as any blow (its chance: stamina, kick, hands, health lost) and hands it to VR_Knockdown_Restagger: topple
+  chance = that chance x `vr_knockdown_restagger_topple` (2.5, at most 1). Under it: over at once (box3d::ragdollRestagger:
+  startFall along the blow, the blow's push added to its parts' speed, top more than feet). Else it staggers on:
+  ragactive::restagger extends the stagger in place (its clock and feet going on: restarting it with beginStagger jumped
+  its pin's carry, timed from the drive's start, and it fell within a step): the pin's anchor folded into `lift`, the new
+  carry = what was left of the old + `vr_knockdown_restagger_push` (1) x a fresh shove's (pace, kick speed), summed as
+  vectors, over a fresh carry's time from now (`Stagger::from`, staggerShare reads from..time; 0 for every other stagger:
+  unchanged); balance the lesser of its own and the roll's (beaten: gives way after a beaten one's steps from here);
+  more steps; the pelvis's speed set to the new carry's (the old taken off), the top pushed as a fresh stagger's. The
+  QC's watch restarts (.vr_kd_since). Tugs and ledge backpedals are left alone (0: nothing done).
+- Tunables (Debug > Tunables): Shove Again: Extra Carry (`vr_knockdown_restagger_push` 1), Shove Again: Topple Boost
+  (`vr_knockdown_restagger_topple` 2.5). Debug prints under vr_knockdown_debug ("restagger:", "struck again staggering").
+- At the game's default a grunt's chance for a two-handed flat shove is ~0.83, so a second blow on a grunt still on its
+  feet topples it every time; a grunt the first blow beat (roll under its chance) falls on its own ~0.4 s in, usually
+  before a second flat shove's windup lands.
+- Files: Quake/game/vr_knockdown.cpp (VR_Knockdown_Restagger, Try), Quake/game/vr_melee_bash.cpp (FindNow),
+  Quake/vr/vr_box3d_knockdown.cpp (ragdollRestagger; staggerBegin split from ragdollStagger), Quake/vr/vr_ragactive.cpp/.hpp
+  (restagger, Stagger::from), vr_flatkick.hpp (GameReport restaggers/restaggerTopples/restaggerChance).
+- Test `vr_flat_restagger_test` (Debug > Tests > Shove Again Test; -flatscreenmode, vrtesthall; vr_flatkick_restagger.cpp):
+  3 grunts shoved once (steady) against 3 shoved again 10 frames into the stagger (him moved 40 behind it, boost 0):
+  farthest 100.5 vs 132.2 units (x1.32, wants > 1.25), each second shove a restagger; 8 shoved steady then again at the
+  game's chance: 8 restaggers, 8 over at once (wants 60%). 6/0. Also flat_kick_hit_test 32/0, flat_kick_test 17/0.
+  Scenario `shove_again`.
+- Open: a restaggered steady grunt usually sags and goes down at the end of its longer carry (~1 s in, its pelvis at 55%):
+  reads as the second shove's push winning; lower Extra Carry if it should keep its feet more.
 ## Mixed seats: the headset's controllers drive the VR player only (branch agent/flatseatleak, 2026-12-01)
 His words (2026-12-01, `vr_coop_flatseat`): the VR player's thumbstick moved the flat-screen player too, and his hands'
 motion seemed to move the flat-screen player's arms. Every path from the headset's controllers or pose to a player was

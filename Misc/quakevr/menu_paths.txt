@@ -3226,6 +3226,8 @@ vr_knockdown_ledge_backpedal_tip|2|Tunables|Ledge Shove: Tip Over Speed|Advanced
 vr_knockdown_ledge_backpedal_past|2|Tunables|Ledge Shove: Carried Past|Advanced Settings > Debug > Tunables > Ledge Shove: Carried Past
 vr_knockdown_ledge_backpedal_vary|2|Tunables|Ledge Shove: Variation|Advanced Settings > Debug > Tunables > Ledge Shove: Variation
 vr_knockdown_ledge_backpedal_carry|2|Tunables|Ledge Shove: Past the Edge|Advanced Settings > Debug > Tunables > Ledge Shove: Past the Edge
+vr_knockdown_restagger_push|2|Tunables|Shove Again: Extra Carry|Advanced Settings > Debug > Tunables > Shove Again: Extra Carry
+vr_knockdown_restagger_topple|2|Tunables|Shove Again: Topple Boost|Advanced Settings > Debug > Tunables > Shove Again: Topple Boost
 vr_knockdown_ledge_backpedal_balance|2|Tunables|Ledge Shove: Balance|Advanced Settings > Debug > Tunables > Ledge Shove: Balance
 vr_knockdown_ledge_topple|2|Tunables|Ledge Shove: Topple Within|Advanced Settings > Debug > Tunables > Ledge Shove: Topple Within
 vr_knockdown_ledge_backpedal_reach|2|Tunables|Ledge Shove: Backpedal Within|Advanced Settings > Debug > Tunables > Ledge Shove: Backpedal Within
@@ -6370,6 +6372,7 @@ vr_flat_prl_scrub|2|Debug - Reports|Procedural Reload: Scrub|Advanced Settings >
 |2|Debug - Reports|Front Kick Camera Tilt Test|Advanced Settings > Debug > Reports > Front Kick Camera Tilt Test
 |2|Debug - Reports|Front Kick Stomp Test|Advanced Settings > Debug > Reports > Front Kick Stomp Test
 |2|Debug - Reports|Front Kick Spot Test|Advanced Settings > Debug > Reports > Front Kick Spot Test
+|2|Debug - Reports|Shove Again Test|Advanced Settings > Debug > Reports > Shove Again Test
 |2|Debug - Reports|Front Kick Report|Advanced Settings > Debug > Reports > Front Kick Report
 |2|Debug - Reports|Leg Sweep Test|Advanced Settings > Debug > Reports > Leg Sweep Test
 |2|Debug - Reports|Leg Sweep Report|Advanced Settings > Debug > Reports > Leg Sweep Report
@@ -6530,6 +6533,8 @@ vr_net_ragdolls|2|Debug - Reports|Network: Send Ragdolls' Parts|Advanced Setting
 |2|Debug - Reports|Network: Follow the Next Player (Navmesh)|Advanced Settings > Debug > Reports > Network: Follow the Next Player (Navmesh)
 |2|Debug - Reports|Network: Lockstep Status|Advanced Settings > Debug > Reports > Network: Lockstep Status
 vr_mp_lockstep_movelog|2|Debug - Reports|Network: Lockstep Move Log|Advanced Settings > Debug > Reports > Network: Lockstep Move Log
+|2|Debug - Reports|Network: Trace a Player's Legs|Advanced Settings > Debug > Reports > Network: Trace a Player's Legs
+vr_mp_test_noaction|2|Debug - Reports|Network: Body Actions Unsent|Advanced Settings > Debug > Reports > Network: Body Actions Unsent
 |2|Debug - Reports|Network: Held Weapons|Advanced Settings > Debug > Reports > Network: Held Weapons
 vr_mp_watch|2|Debug - Reports|Network: Watch Players|Advanced Settings > Debug > Reports > Network: Watch Players
 |2|Debug - Reports|Network: Player Avatars|Advanced Settings > Debug > Reports > Network: Player Avatars

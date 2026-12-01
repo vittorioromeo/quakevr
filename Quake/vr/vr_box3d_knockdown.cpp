@@ -1052,18 +1052,16 @@ namespace
 }
 } // namespace
 
-bool ragdollStagger(edict_t* ent, const glm::vec3& dir, float push, float balance, float reach, float recoverAt, bool sure, float farther)
+namespace
 {
-    RagdollBodies* rp = ent && world ? ragdollOf(NUM_FOR_EDICT(ent)) : nullptr;
-    if (!rp || !ragdollCanStagger(ent))
-    {
-        return false;
-    }
-    RagdollBodies& r = *rp;
+// `r`'s stagger begun along `dir`, carried `travel` metres (before its pace and speed): ragdollStagger's and
+// ragdollRestagger's.
+void staggerBegin(RagdollBodies& r, edict_t* ent, const glm::vec3& dir, float push, float balance, float travel, float recoverAt, bool sure)
+{
     beginLiving(r, ent);
     ragactive::StaggerInfo si;
     si.dir       = dir;
-    si.travel    = staggerShare(reach, farther) / world->m2u;
+    si.travel    = travel;
     si.speed     = staggerSpeed();
     si.push      = push;
     si.balance   = balance;
@@ -1100,7 +1098,93 @@ bool ragdollStagger(edict_t* ent, const glm::vec3& dir, float push, float balanc
             recoverAt > 0.f ? "at" : "by its balance, from",
             recoverAt > 0.f ? recoverAt : g.time + 0.2f);
     }
+}
+} // namespace
+
+bool ragdollStagger(edict_t* ent, const glm::vec3& dir, float push, float balance, float reach, float recoverAt, bool sure, float farther)
+{
+    RagdollBodies* rp = ent && world ? ragdollOf(NUM_FOR_EDICT(ent)) : nullptr;
+    if (!rp || !ragdollCanStagger(ent))
+    {
+        return false;
+    }
+    staggerBegin(*rp, ent, dir, push, balance, staggerShare(reach, farther) / world->m2u, recoverAt, sure);
     return true;
+}
+
+int ragdollRestagger(edict_t* ent, const glm::vec3& dir, float push, float balance, float reach, float farther, bool topple)
+{
+    RagdollBodies* rp = ent && world ? ragdollOf(NUM_FOR_EDICT(ent)) : nullptr;
+    if (!rp || !rp->rig || !activeLiving(ent))
+    {
+        return 0;
+    }
+    RagdollBodies&            r = *rp;
+    const ragactive::Stagger& g = r.active.stagger;
+    // (Not a tug-of-war's (its own end) nor a backpedal over a ledge (going over it already).)
+    if (!r.active.on || !g.on || g.outcome != ragactive::Outcome::Going || g.tug || g.ledge)
+    {
+        return 0;
+    }
+    glm::vec3 d{dir.x, dir.y, 0.f};
+    if (glm::length(d) < 1e-3f)
+    {
+        return 0;
+    }
+    d                = glm::normalize(d);
+    const float more = za::clamp(vr_knockdown_restagger_push.value, 0.f, 4.f);
+    if (topple)
+    {
+        // Over at once: a fall along the blow from where it is, the blow's push added to its parts' speed (its top more
+        // than its feet: it goes over backwards, not slid along; ragdollRiseShove's back down).
+        startFall(ent, r, d, 0u, 0.f, false);
+        const glm::vec3 kick = d * (2.2f * za::clamp(push, 0.2f, 2.f) * za::max(more, 0.25f)) + glm::vec3{0.f, 0.f, 0.4f}; // m/s
+        for (int b = 0; b < r.count; b++)
+        {
+            if (partCut(r, b))
+            {
+                continue;
+            }
+            const b3BodyId body  = r.body[static_cast<za::SizeT>(b)];
+            const float    share = r.rig->bones[b].joint == ragdoll::Joint::Loose ? 0.f : (b == 0 ? 0.6f : 1.f);
+            b3Body_SetLinearVelocity(body, b3v(glmv(b3Body_GetLinearVelocity(body)) + kick * share));
+            b3Body_SetAwake(body, true);
+        }
+        if (vr_knockdown_debug.value || vr_debug_ragdoll.value)
+        {
+            Con_Printf("restagger: %d %s struck again staggering (push %.2f): over at once, falling\n",
+                       r.num,
+                       PR_GetString(ent->v.classname),
+                       push);
+        }
+        return 1;
+    }
+    // Staggering on: carried on from where it is (its stagger's clock and feet going on: a stagger begun anew there
+    // jumped its carry and fell within a step) along what was left of its carry and the new blow's (`more` times a
+    // fresh shove's, its pace and speed as a fresh one's), summed (ragactive::restagger).
+    const float fresh = staggerShare(reach, farther) / world->m2u * more * staggerSpeed() / (g.pace * g.pace);
+    const float was   = g.travel;
+    ragactive::restagger(r.active, activeParts(r), d, fresh, push * za::max(more, 0.25f), balance, qcvm->time);
+    r.staggerStuck = -1.0;
+    if (flatkick::gameFlatBlow())
+    {
+        flatkick::gameReport().staggerCarry = g.travel * world->m2u;
+    }
+    if (vr_knockdown_debug.value || vr_debug_ragdoll.value)
+    {
+        Con_Printf(
+            "restagger: %d %s struck again staggering (push %.2f, balance %.2f): its carry %.0f units, %.0f more: "
+            "%.0f on from here over %.2f s\n",
+            r.num,
+            PR_GetString(ent->v.classname),
+            push,
+            balance,
+            was * world->m2u,
+            fresh * world->m2u,
+            g.travel * world->m2u,
+            g.time - g.from);
+    }
+    return 2;
 }
 
 bool ragdollPace(edict_t* ent, float stagger, float rise)

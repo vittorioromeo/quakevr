@@ -32,29 +32,29 @@ inline constexpr Tunable vr_revolver_heavy_health{"vr_revolver_heavy_health", "1
 inline constexpr Tunable vr_revolver_cock_time{"vr_revolver_cock_time", "0.10", tunableValue("0.10")};
 inline constexpr Tunable vr_revolver_spread{"vr_revolver_spread", "0.15", tunableValue("0.15")};
 #else
-extern Tunable tunables[3045]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3047]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_revolver_volume = tunables[71];
 inline constexpr Tunable& vr_revolver_smoke = tunables[72];
-inline constexpr Tunable& vr_revolver_close_flick_time = tunables[627];
-inline constexpr Tunable& vr_revolver_flick_sustain = tunables[628];
-inline constexpr Tunable& vr_revolver_close_push_speed = tunables[629];
-inline constexpr Tunable& vr_revolver_flick_hand_weight = tunables[630];
-inline constexpr Tunable& vr_revolver_flick_hand_cap = tunables[631];
-inline constexpr Tunable& vr_revolver_flick_wrist_lever = tunables[632];
-inline constexpr Tunable& vr_revolver_flick_motion_time = tunables[633];
-inline constexpr Tunable& vr_revolver_eject_travel = tunables[634];
-inline constexpr Tunable& vr_revolver_eject_window = tunables[635];
-inline constexpr Tunable& vr_revolver_eject_cone = tunables[636];
-inline constexpr Tunable& vr_revolver_eject_turn = tunables[637];
-inline constexpr Tunable& vr_revolver_spin_mult = tunables[638];
-inline constexpr Tunable& vr_revolver_spin_friction = tunables[639];
-inline constexpr Tunable& vr_revolver_lineup_turn_time = tunables[640];
-inline constexpr Tunable& vr_revolver_spin_max = tunables[641];
-inline constexpr Tunable& vr_revolver_hand_reach = tunables[642];
-inline constexpr Tunable& vr_revolver_dmg_random = tunables[1397];
-inline constexpr Tunable& vr_revolver_heavy_health = tunables[1398];
-inline constexpr Tunable& vr_revolver_cock_time = tunables[1399];
-inline constexpr Tunable& vr_revolver_spread = tunables[1400];
+inline constexpr Tunable& vr_revolver_close_flick_time = tunables[629];
+inline constexpr Tunable& vr_revolver_flick_sustain = tunables[630];
+inline constexpr Tunable& vr_revolver_close_push_speed = tunables[631];
+inline constexpr Tunable& vr_revolver_flick_hand_weight = tunables[632];
+inline constexpr Tunable& vr_revolver_flick_hand_cap = tunables[633];
+inline constexpr Tunable& vr_revolver_flick_wrist_lever = tunables[634];
+inline constexpr Tunable& vr_revolver_flick_motion_time = tunables[635];
+inline constexpr Tunable& vr_revolver_eject_travel = tunables[636];
+inline constexpr Tunable& vr_revolver_eject_window = tunables[637];
+inline constexpr Tunable& vr_revolver_eject_cone = tunables[638];
+inline constexpr Tunable& vr_revolver_eject_turn = tunables[639];
+inline constexpr Tunable& vr_revolver_spin_mult = tunables[640];
+inline constexpr Tunable& vr_revolver_spin_friction = tunables[641];
+inline constexpr Tunable& vr_revolver_lineup_turn_time = tunables[642];
+inline constexpr Tunable& vr_revolver_spin_max = tunables[643];
+inline constexpr Tunable& vr_revolver_hand_reach = tunables[644];
+inline constexpr Tunable& vr_revolver_dmg_random = tunables[1399];
+inline constexpr Tunable& vr_revolver_heavy_health = tunables[1400];
+inline constexpr Tunable& vr_revolver_cock_time = tunables[1401];
+inline constexpr Tunable& vr_revolver_spread = tunables[1402];
 #endif
 
 } // namespace qvr
