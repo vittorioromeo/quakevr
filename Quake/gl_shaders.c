@@ -136,14 +136,21 @@ static int GL_ShaderStrings (GLenum type, const char *source, const char *extrad
 		(gl_world_lite & (1 << 29)) ? "mediump" : ""
 	);
 	strings[numstrings++] = header;
-	if (gl_multiview_compile) // QVR: a multiview twin (single-pass stereo): both eyes from each draw
+	// QVR: a multiview twin (single-pass stereo): both eyes from each draw. The fragment shader's view comes from the
+	// vertex shader as a flat input (QvrViewIndex: the source's main renamed, a main of ours sets it and calls it), not
+	// from gl_ViewID_OVR: on the Quest's Adreno the fragment shaders' gl_ViewID_OVR read the right eye's values for parts of
+	// the left eye's (its fog and light clusters: black far hills against the sky and stray pixels on lit floors in the
+	// left eye; questopt6d found, questopt6e fixed). The PC's drivers draw the same either way.
+	if (gl_multiview_compile)
 		strings[numstrings++] = type == GL_VERTEX_SHADER ?
-			"#extension GL_OVR_multiview2 : require\nlayout(num_views = 2) in;\n#define QVR_MULTIVIEW 1\n#define QVR_VIEW int(gl_ViewID_OVR)\n" :
-			"#extension GL_OVR_multiview2 : require\n#define QVR_MULTIVIEW 1\n#define QVR_VIEW int(gl_ViewID_OVR)\n";
+			"#extension GL_OVR_multiview2 : require\nlayout(num_views = 2) in;\n#define QVR_MULTIVIEW 1\n#define QVR_VIEW int(gl_ViewID_OVR)\n#define main QvrViewMain\n" :
+			"#extension GL_OVR_multiview2 : require\n#define QVR_MULTIVIEW 1\nlayout(location=30) flat in int QvrViewIndex;\n#define QVR_VIEW QvrViewIndex\n";
 
 	if (extradefs && *extradefs)
 		strings[numstrings++] = extradefs;
 	strings[numstrings++] = source;
+	if (gl_multiview_compile && type == GL_VERTEX_SHADER)
+		strings[numstrings++] = "\n#undef main\nlayout(location=30) flat out int QvrViewIndex; // (30: no shader's own; ES 3.2 drivers have 32)\n\nvoid main()\n{\n\tQvrViewIndex = int(gl_ViewID_OVR);\n\tQvrViewMain();\n}\n";
 	return numstrings;
 }
 
