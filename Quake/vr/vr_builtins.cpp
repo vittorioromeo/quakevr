@@ -159,6 +159,7 @@
 #include "Zancle/Base/Memcpy.hpp"
 #include "vr_api_proto.h"
 #include "vr_api_content.h"
+#include "pr_bicore.h" // (qcidiom11: the PFC_* value cores of tracebox, makeforward, isragdoll)
 
 extern "C" cvar_t v_iyaw_level, v_iroll_level, v_ipitch_level; // (view.c)
 
@@ -181,8 +182,7 @@ constexpr int firstVrBuiltin = 800;
 
 void PF_makeforward()
 {
-    vec3_t right, up;
-    AngleVectors(G_VECTOR(OFS_PARM0), pr_global_struct->v_forward, right, up);
+    PFC_makeforward(G_VECTOR(OFS_PARM0));
 }
 
 // The bounds of an entity's model (its mins with `max` 0, maxs otherwise), in model space:
@@ -556,19 +556,8 @@ void PF_forcegrabpoint()
 // traceline with a box (the engine's own collision, hulls and all); sets the trace_ globals.
 void PF_tracebox()
 {
-    const trace_t trace = SV_Move(G_VECTOR(OFS_PARM0), G_VECTOR(OFS_PARM1), G_VECTOR(OFS_PARM2),
-        G_VECTOR(OFS_PARM3), static_cast<int>(G_FLOAT(OFS_PARM4)), G_EDICT(OFS_PARM5));
-
-    pr_global_struct->trace_allsolid = trace.allsolid;
-    pr_global_struct->trace_startsolid = trace.startsolid;
-    pr_global_struct->trace_fraction = trace.fraction;
-    pr_global_struct->trace_inwater = trace.inwater;
-    pr_global_struct->trace_inopen = trace.inopen;
-    VectorCopy(trace.endpos, pr_global_struct->trace_endpos);
-    VectorCopy(trace.plane.normal, pr_global_struct->trace_plane_normal);
-    pr_global_struct->trace_plane_dist = trace.plane.dist;
-    edict_t* hit = trace.ent ? trace.ent : qcvm->edicts;
-    pr_global_struct->trace_ent = EDICT_TO_PROG(hit);
+    PFC_tracebox(G_VECTOR(OFS_PARM0), G_VECTOR(OFS_PARM1), G_VECTOR(OFS_PARM2), G_VECTOR(OFS_PARM3), G_FLOAT(OFS_PARM4),
+        G_INT(OFS_PARM5));
 }
 
 // ----------------------------------------------------------------------------
@@ -1404,4 +1393,44 @@ mem::Reset serverWorldReset{"builtins", mem::ResetEvent::ServerWorld, mem::Reset
 float VR_QC_CvarHGet(float h)
 {
     return qvr::progs::cvarHGet(h);
+}
+
+// ----------------------------------------------------------------------------
+// (qcidiom11) The value cores (pr_bicore.h, C linkage, so at file scope): each PF_* above reads its OFS_PARM* into
+// its core; the game's bi:: wrappers (Quake/game/game_bicore.h) call the cores with no OFS_PARM stores.
+
+// makeforward: v_forward only.
+void PFC_makeforward(const float* angles)
+{
+    vec3_t a, right, up;
+    VectorCopy(angles, a); // (the caller's may be v_forward itself)
+    AngleVectors(a, pr_global_struct->v_forward, right, up);
+}
+
+void PFC_tracebox(const float* a, const float* mn, const float* mx, const float* b, float nomonsters, int entofs)
+{
+    // (copied first: the caller's may be the entity's own fields, as the builtin's parameter slots were copies)
+    vec3_t v1, mins, maxs, v2;
+    VectorCopy(a, v1);
+    VectorCopy(mn, mins);
+    VectorCopy(mx, maxs);
+    VectorCopy(b, v2);
+    const trace_t trace = SV_Move(v1, mins, maxs, v2, static_cast<int>(nomonsters), PROG_TO_EDICT(entofs));
+
+    pr_global_struct->trace_allsolid = trace.allsolid;
+    pr_global_struct->trace_startsolid = trace.startsolid;
+    pr_global_struct->trace_fraction = trace.fraction;
+    pr_global_struct->trace_inwater = trace.inwater;
+    pr_global_struct->trace_inopen = trace.inopen;
+    VectorCopy(trace.endpos, pr_global_struct->trace_endpos);
+    VectorCopy(trace.plane.normal, pr_global_struct->trace_plane_normal);
+    pr_global_struct->trace_plane_dist = trace.plane.dist;
+    edict_t* hit = trace.ent ? trace.ent : qcvm->edicts;
+    pr_global_struct->trace_ent = EDICT_TO_PROG(hit);
+}
+
+// isragdoll(e): 1 while e is a ragdoll.
+float PFC_isragdoll(int entofs)
+{
+    return qvr::box3d::isRagdoll(NUM_FOR_EDICT(PROG_TO_EDICT(entofs))) ? 1.f : 0.f;
 }

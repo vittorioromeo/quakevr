@@ -52,6 +52,7 @@ constexpr int VR_Gore_TestCrowd = 3524;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -140,7 +141,7 @@ float VR_Limb_TestFountains ()
 }
 
 // vr_limbs_test.qc:58
-int VR_Limb_TestTarget (float xLive)
+Ent VR_Limb_TestTarget (float xLive)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Limb_TestTarget);
@@ -221,7 +222,7 @@ int VR_Limb_TestTarget (float xLive)
 		e = bi::nextent (Ent (e)).ofs ();
 	}
 	// return best;
-	return best;
+	return Ent (best);
 }
 
 // vr_limbs_test.qc:81
@@ -312,7 +313,7 @@ void VR_Limb_TestLookAtCut (float xTest)
 	if (xTest == 39.0f)
 	{
 		// entity m = VR_Limb_TestTarget(0);
-		m = qc::VR_Limb_TestTarget(0.0f);
+		m = qc::VR_Limb_TestTarget(0.0f).ofs ();
 		// float stumps = (m != world && isragdoll(m)) ? ragdolllimbs(m, 2) : 0;
 		t0 = m != G->world.ofs ();
 		if (QI(t0))
@@ -803,7 +804,7 @@ void VR_Limb_Test (float xTest)
 	if (xTest == 29.0f)
 	{
 		// m = VR_Limb_TestTarget(0);
-		m = qc::VR_Limb_TestTarget(0.0f);
+		m = qc::VR_Limb_TestTarget(0.0f).ofs ();
 		// if(m == world)
 		if (m == G->world.ofs ())
 		{
@@ -846,7 +847,7 @@ void VR_Limb_Test (float xTest)
 	if ((xTest >= 24.0f) && (xTest <= 28.0f))
 	{
 		// m = VR_Limb_TestTarget(0);
-		m = qc::VR_Limb_TestTarget(0.0f);
+		m = qc::VR_Limb_TestTarget(0.0f).ofs ();
 		// if(m == world)
 		if (m == G->world.ofs ())
 		{
@@ -1051,7 +1052,7 @@ void VR_Limb_Test (float xTest)
 	if ((xTest == 22.0f) || (xTest == 23.0f))
 	{
 		// m = VR_Limb_TestTarget(1);
-		m = qc::VR_Limb_TestTarget(1.0f);
+		m = qc::VR_Limb_TestTarget(1.0f).ofs ();
 		// if(m == world)
 		if (m == G->world.ofs ())
 		{
@@ -1125,7 +1126,7 @@ void VR_Limb_Test (float xTest)
 	if ((xTest == 20.0f) || (xTest == 21.0f))
 	{
 		// m = VR_Limb_TestTarget(1);
-		m = qc::VR_Limb_TestTarget(1.0f);
+		m = qc::VR_Limb_TestTarget(1.0f).ofs ();
 		// if(m == world)
 		if (m == G->world.ofs ())
 		{
@@ -1173,7 +1174,7 @@ void VR_Limb_Test (float xTest)
 		// self = shooter;
 		G->self = Ent (shooter);
 		// entity bolt = LaunchLaser(shooter.origin, '1 0 0');
-		bolt = qc::LaunchLaser(E(shooter)->origin, glm::vec3(1.0f, 0.0f, 0.0f));
+		bolt = qc::LaunchLaser(E(shooter)->origin, glm::vec3(1.0f, 0.0f, 0.0f)).ofs ();
 		// self = bolt;
 		G->self = Ent (bolt);
 		// vector bd = '1 0 0';
@@ -1326,12 +1327,12 @@ void VR_Limb_Test (float xTest)
 	if (xTest == 16.0f)
 	{
 		// m = VR_Limb_TestTarget(0);
-		m = qc::VR_Limb_TestTarget(0.0f);
+		m = qc::VR_Limb_TestTarget(0.0f).ofs ();
 		// if(m == world)
 		if (m == G->world.ofs ())
 		{
 			// m = VR_Decap_TestTarget(FALSE);
-			m = qc::VR_Decap_TestTarget(G->cVR_OffHand);
+			m = qc::VR_Decap_TestTarget(G->cVR_OffHand).ofs ();
 		}
 		// VR_Gore_Print(sprintf("limbtest: 16 %s's body at %.0f u/s (ragdoll %g)\n", m.classname, vlen(limbplace(m, 0, 2)), isragdoll(m)));
 		F(OFS_RETURN) = qbi::vlen(bi::limbplace (Ent (m), 0.0f, 2.0f));
@@ -1397,7 +1398,7 @@ void VR_Limb_Test (float xTest)
 		// float most = cvar_hget(cvarh_vr_limbs_max);
 		most = qbi::cvar_hget(G->cvarh_vr_limbs_max);
 		// m = VR_Limb_TestTarget(-1);
-		m = qc::VR_Limb_TestTarget(-1.0f);
+		m = qc::VR_Limb_TestTarget(-1.0f).ofs ();
 		// if(m == world)
 		if (m == G->world.ofs ())
 		{
@@ -1446,7 +1447,7 @@ void VR_Limb_Test (float xTest)
 		}
 		ternary_77603 = ternary_77604;
 	}
-	m = qc::VR_Limb_TestTarget(ternary_77603);
+	m = qc::VR_Limb_TestTarget(ternary_77603).ofs ();
 	// if(m == world)
 	if (m == G->world.ofs ())
 	{
@@ -1487,7 +1488,7 @@ void VR_Limb_Test (float xTest)
 					v6 = E(G->self)->origin + E(G->self)->view_ofs;
 					v6 = v6 + (G->v_forward * 48.0f);
 					// '0 0 0', '0 0 0');
-					t = qc::VR_Limb_Throw(Ent (m), Str (lm), b, (v6 + (G->v_right * ((n * 12.0f) - 50.0f))) - glm::vec3(0.0f, 0.0f, 6.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+					t = qc::VR_Limb_Throw(Ent (m), Str (lm), b, (v6 + (G->v_right * ((n * 12.0f) - 50.0f))) - glm::vec3(0.0f, 0.0f, 6.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f)).ofs ();
 					// t.movetype = MOVETYPE_NONE; // (they hang there to be looked at)
 					QSETF(t, fld::movetype, 240234, 0.0f);
 					// t.vr_rigid = 0;
@@ -1754,7 +1755,7 @@ void VR_TestCut_Frame ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_TestCut_Frame);
 	float want;
-	int pl, oself;
+	int pl;
 	// float want = cvar_hget(cvarh_vr_test_cut);
 	want = qbi::cvar_hget(G->cvarh_vr_test_cut);
 	// if(want < 1)
@@ -1774,13 +1775,11 @@ void VR_TestCut_Frame ()
 		return;
 	}
 	// entity oself = self;
-	oself = G->self.ofs ();
 	// self = pl;
-	G->self = Ent (pl);
+	const SelfScope selfScope{Ent (pl)};
 	// VR_TestCut(want);
 	qc::VR_TestCut(want);
 	// self = oself;
-	G->self = Ent (oself);
 	// };
 }
 
@@ -1813,7 +1812,7 @@ void VR_TestCut (float want)
 	{
 		ternary_77504 = 1.0f;
 	}
-	m = qc::VR_Limb_TestTarget(ternary_77504);
+	m = qc::VR_Limb_TestTarget(ternary_77504).ofs ();
 	// if(m == world)
 	if (m == G->world.ofs ())
 	{
@@ -2121,7 +2120,7 @@ void VR_Limb_TestFountains ()
 void VR_Limb_TestTarget ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_Limb_TestTarget (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_Limb_TestTarget (F(OFS_PARM0)).ofs ();
 }
 void VR_Limb_TestBone ()
 {

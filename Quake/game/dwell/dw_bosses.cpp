@@ -1778,7 +1778,7 @@ float dw_d1_missile (float offSide, float isDash)
 	dmg = ternary_77514;
 	// entity m = DW_Missile(org, normalize(dir) * 750, "progs/proj_d1boss.mdl", 0, dmg, 5);
 	v0 = qbi::normalize(dir) * 750.0f;
-	m = qc::DW_Missile(org, v0, QSTRS(76232, "progs/proj_d1boss.mdl"), 0.0f, dmg, 5.0f);
+	m = qc::DW_Missile(org, v0, QSTRS(76232, "progs/proj_d1boss.mdl"), 0.0f, dmg, 5.0f).ofs ();
 	// m.avelocity = '300 300 300';
 	Ent (m).set (&qfields::avelocity, glm::vec3(300.0f, 300.0f, 300.0f));
 	// m.lip = 750;
@@ -2444,13 +2444,13 @@ void dw_d2_turn (float want)
 }
 
 // dwell/dw_bosses.qc:276
-int DW_SwarmShot (glm::vec3 from, glm::vec3 spot, float dmg, float spd)
+Ent DW_SwarmShot (glm::vec3 from, glm::vec3 spot, float dmg, float spd)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::DW_SwarmShot);
 	int m, mk;
 	// entity m = DW_Missile(from, '0 0 400', "progs/e2/hell_rocket.mdl", 0, dmg, 8);
-	m = qc::DW_Missile(from, glm::vec3(0.0f, 0.0f, 400.0f), QSTRS(76248, "progs/e2/hell_rocket.mdl"), 0.0f, dmg, 8.0f);
+	m = qc::DW_Missile(from, glm::vec3(0.0f, 0.0f, 400.0f), QSTRS(76248, "progs/e2/hell_rocket.mdl"), 0.0f, dmg, 8.0f).ofs ();
 	// m.vr_foeshot = TRUE; // (an enemy's shot whatever fired it: a swing bats it back, vr_deflect)
 	Ent (m).set (&qfields::vr_foeshot, G->TRUE_);
 	// m.lip = spd;
@@ -2478,7 +2478,7 @@ int DW_SwarmShot (glm::vec3 from, glm::vec3 spot, float dmg, float spd)
 	// m.pain_finished = time + 4;
 	Ent (m).set (&qfields::pain_finished, G->time + 4.0f);
 	// return m;
-	return m;
+	return Ent (m);
 }
 
 // dwell/dw_bosses.qc:296
@@ -3476,7 +3476,7 @@ void dw_hb_touch ()
 }
 
 // dwell/dw_bosses.qc:735
-int DW_HellShot (glm::vec3 org, glm::vec3 dir, float spd, float hurt, float life)
+Ent DW_HellShot (glm::vec3 org, glm::vec3 dir, float spd, float hurt, float life)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::DW_HellShot);
@@ -3523,11 +3523,11 @@ int DW_HellShot (glm::vec3 org, glm::vec3 dir, float spd, float hurt, float life
 	// dw_hell_shots = dw_hell_shots + 1;
 	G->dw_hell_shots = G->dw_hell_shots + 1.0f;
 	// return b;
-	return b;
+	return Ent (b);
 }
 
 // dwell/dw_bosses.qc:760
-int DW_HellPiece (glm::vec3 org)
+Ent DW_HellPiece (glm::vec3 org)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::DW_HellPiece);
@@ -3549,7 +3549,7 @@ int DW_HellPiece (glm::vec3 org)
 	// dw_hell_shots = dw_hell_shots + 1;
 	G->dw_hell_shots = G->dw_hell_shots + 1.0f;
 	// return b;
-	return b;
+	return Ent (b);
 }
 
 // dwell/dw_bosses.qc:774
@@ -3778,7 +3778,7 @@ void dw_hell_tick ()
 			// traceline(spot + '0 0 64', spot - '0 0 1024', TRUE, self.enemy);
 			bi::traceline (spot + glm::vec3(0.0f, 0.0f, 64.0f), spot - glm::vec3(0.0f, 0.0f, 1024.0f), G->TRUE_, E(G->self)->enemy);
 			// entity m = DW_SwarmShot(self.origin, trace_endpos, r.dmg, r.speed);
-			m = qc::DW_SwarmShot(E(G->self)->origin, G->trace_endpos, r_dmg, v2.z);
+			m = qc::DW_SwarmShot(E(G->self)->origin, G->trace_endpos, r_dmg, v2.z).ofs ();
 			// m.owner = self.owner;
 			Ent (m).set (&qfields::owner, E(G->self)->owner);
 			// m.classname = "dw_hellshot"; // (its siblings pass each other: DW_MissileTouch)
@@ -3898,7 +3898,7 @@ void dw_hell_tick ()
 				frame.loop ();
 				if (!(i < v1.y)) break;
 				// entity s = DW_HellPiece(self.origin);
-				s = qc::DW_HellPiece(E(G->self)->origin);
+				s = qc::DW_HellPiece(E(G->self)->origin).ofs ();
 				// s.cnt = i * 360 / r.n;
 				Ent (s).set (&qfields::cnt, (i * 360.0f) / v1.y);
 				// s.dw_r0 = time;
@@ -3947,7 +3947,7 @@ void dw_hell_tick ()
 			// sct = DW_HellPiece(self.origin + DW_Yaw(i * 15) * r.a);
 			v3 = E(G->self)->origin;
 			v7 = qc::DW_Yaw(i * 15.0f) * v0.z;
-			sct = qc::DW_HellPiece(v3 + v7);
+			sct = qc::DW_HellPiece(v3 + v7).ofs ();
 			// sct.angles = '0 1 0' * (i * 15);
 			v3 = glm::vec3(0.0f, 1.0f, 0.0f) * (i * 15.0f);
 			Ent (sct).set (&qfields::angles, v3);
@@ -4371,7 +4371,7 @@ void dw_d2_turn ()
 void DW_SwarmShot ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::DW_SwarmShot (QV(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3));
+	I(OFS_RETURN) = qc::DW_SwarmShot (QV(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3)).ofs ();
 }
 void dw_d2_swarm ()
 {
@@ -4488,12 +4488,12 @@ void dw_hb_touch ()
 void DW_HellShot ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::DW_HellShot (QV(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4));
+	I(OFS_RETURN) = qc::DW_HellShot (QV(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4)).ofs ();
 }
 void DW_HellPiece ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::DW_HellPiece (QV(OFS_PARM0));
+	I(OFS_RETURN) = qc::DW_HellPiece (QV(OFS_PARM0)).ofs ();
 }
 void DW_HellRing ()
 {

@@ -1010,7 +1010,7 @@ float VRIsWeaponReloadingEnabledFor (Ent ent, float xHand)
 	{
 		// VRIsWeaponReloadingEnabledForInst(ent, VRGetWeapon(xHand), VRGetEntWeaponInst(ent, xHand));
 		t5 = (self->weapon * (xHand != G->cVR_OffHand)) + (self->weapon2 * (xHand == G->cVR_OffHand));
-		I(OFS_RETURN) = qc::VRGetEntWeaponInst(ent, xHand);
+		I(OFS_RETURN) = qc::VRGetEntWeaponInst(ent, xHand).ofs ();
 		F(OFS_RETURN) = qc::VRIsWeaponReloadingEnabledForInst(ent, t5, Ent (QI(F(OFS_RETURN))));
 	}
 	return t0 && F(OFS_RETURN);
@@ -1083,25 +1083,25 @@ float VR_OwnerSpared (Ent xOther)
 }
 
 // vr_util.qc:712
-int VR_Player ()
+Ent VR_Player ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Player);
 	// inline entity() VR_Player = { return find(world, classname, "player"); };
-	return bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	return bi::find (G->world, fld::classname, QSTRS(53483, "player"));
 }
 
 // vr_util.qc:714
-int VR_NextPlayer (Ent p)
+Ent VR_NextPlayer (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_NextPlayer);
 	// inline entity(entity p) VR_NextPlayer = { return find(p, classname, "player"); };
-	return bi::find (p, fld::classname, QSTRS(53483, "player")).ofs ();
+	return bi::find (p, fld::classname, QSTRS(53483, "player"));
 }
 
 // vr_util.qc:718
-int VR_PlayerAlive ()
+Ent VR_PlayerAlive ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PlayerAlive);
@@ -1116,14 +1116,14 @@ int VR_PlayerAlive ()
 		// if(p.health > 0 && !p.deadflag) { return p; }
 		if (E(p)->health > 0.0f && !E(p)->deadflag)
 		{
-			return p;
+			return Ent (p);
 		}
 		// p = VR_NextPlayer(p);
 		p = bi::find (Ent (p), fld::classname, QSTRS(53483, "player")).ofs ();
 	}
 	// }
 	// return world;
-	return G->world.ofs ();
+	return G->world;
 }
 
 // vr_util.qc:731
@@ -1677,17 +1677,17 @@ void VR_OwnerSpared ()
 void VR_Player ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_Player ();
+	I(OFS_RETURN) = qc::VR_Player ().ofs ();
 }
 void VR_NextPlayer ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_NextPlayer (Ent (I(OFS_PARM0)));
+	I(OFS_RETURN) = qc::VR_NextPlayer (Ent (I(OFS_PARM0))).ofs ();
 }
 void VR_PlayerAlive ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_PlayerAlive ();
+	I(OFS_RETURN) = qc::VR_PlayerAlive ().ofs ();
 }
 void VR_IsLiquid ()
 {

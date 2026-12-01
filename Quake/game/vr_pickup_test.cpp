@@ -79,6 +79,7 @@ constexpr int VR_PickupTest_Frame = 3696;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -349,7 +350,7 @@ void VR_PickupTest_Row ()
 			// traceline(dropAt, dropAt - '0 0 256', TRUE, player);
 			bi::traceline (dropAt, dropAt - glm::vec3(0.0f, 0.0f, 256.0f), G->TRUE_, Ent (player));
 			// entity dropped = CreateThrownWeapon(world, wid, 0, WeaponInst_New(WeaponIdToBaseClipSize(wid)),
-			I(OFS_RETURN) = qc::WeaponInst_New(qc::WeaponIdToBaseClipSize(wid));
+			I(OFS_RETURN) = qc::WeaponInst_New(qc::WeaponIdToBaseClipSize(wid)).ofs ();
 			// trace_endpos + '0 0 12', '0 1 0' * player.v_angle_y, '0 0 0', '0 0 0', FALSE, FALSE,
 			v0 = G->trace_endpos + glm::vec3(0.0f, 0.0f, 12.0f);
 			v1 = glm::vec3(0.0f, 1.0f, 0.0f) * E(player)->v_angle.y;
@@ -513,7 +514,7 @@ void VR_PickupTest_EnemyGuns ()
 				wflags = G->TRUE_;
 			}
 			// WeaponInst_New(WeaponIdToBaseClipSize(wid)), trace_endpos + '0 0 16', '0 1 0' * player.v_angle_y,
-			I(OFS_RETURN) = qc::WeaponInst_New(qc::WeaponIdToBaseClipSize(wid));
+			I(OFS_RETURN) = qc::WeaponInst_New(qc::WeaponIdToBaseClipSize(wid)).ofs ();
 			v0 = G->trace_endpos + glm::vec3(0.0f, 0.0f, 16.0f);
 			v1 = glm::vec3(0.0f, 1.0f, 0.0f) * E(player)->v_angle.y;
 			// '0 0 0', '0 0 0', FALSE, FALSE, WeaponIdToThrowDamage(wid));
@@ -655,7 +656,7 @@ void VR_PickupTest_Take ()
 	// float wid = VRGetEntWeapon(self, hand);
 	wid = (E(G->self)->weapon * (hand != G->cVR_OffHand)) + (E(G->self)->weapon2 * (hand == G->cVR_OffHand));
 	// WeaponIdToWeaponName(wid), VRGetEntWeaponClip(self, hand),
-	t4 = QF (qc::WeaponIdToWeaponName(wid));
+	t4 = qc::WeaponIdToWeaponName(wid).bits ();
 	// VR_AmmoUtil_GetAmmoCountByAmmoId(self, WeaponIdToAmmoId(wid, 0)),
 	t5 = qc::VRGetEntWeaponClip(G->self, hand);
 	F(OFS_RETURN) = qc::WeaponIdToAmmoId(wid, 0.0f);
@@ -989,7 +990,7 @@ float VR_FgBusyTest_Offer (float xHow, float xBusy)
 	else if (xHow == 2.0f)
 	{
 		// w = CreateThrownWeapon(pl, WID_NAILGUN, 0, WeaponInst_New(WeaponIdToBaseClipSize(WID_NAILGUN)), at, '0 0 0',
-		I(OFS_RETURN) = qc::WeaponInst_New(qc::WeaponIdToBaseClipSize(6.0f));
+		I(OFS_RETURN) = qc::WeaponInst_New(qc::WeaponIdToBaseClipSize(6.0f)).ofs ();
 		// '0 0 0', '0 0 0', FALSE /* disappear on hit ./, FALSE /* deal damage ./, 0);
 		F(54559) = G->cVR_OffHand;
 		F(54562) = G->cVR_OffHand;
@@ -1326,37 +1327,37 @@ void VR_FgBusyTest_Run ()
 }
 
 // vr_pickup_test.qc:511
-int VR_ClassTest_Name (float i)
+Str VR_ClassTest_Name (float i)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ClassTest_Name);
 	// if(i == 0) { return "weapon_axe"; }
 	if (i == 0.0f)
 	{
-		return QSTR(54086, "weapon_axe");
+		return Str (QSTR(54086, "weapon_axe"));
 	}
 	// if(i == 1) { return "weapon_knight_sword"; }
 	if (i == 1.0f)
 	{
-		return QSTR(54125, "weapon_knight_sword");
+		return Str (QSTR(54125, "weapon_knight_sword"));
 	}
 	// if(i == 2) { return "weapon_hknight_sword"; }
 	if (i == 2.0f)
 	{
-		return QSTR(58236, "weapon_hknight_sword");
+		return Str (QSTR(58236, "weapon_hknight_sword"));
 	}
 	// if(i == 3) { return "weapon_chainsaw"; }
 	if (i == 3.0f)
 	{
-		return QSTR(54128, "weapon_chainsaw");
+		return Str (QSTR(54128, "weapon_chainsaw"));
 	}
 	// if(i == 4) { return "weapon_gruntgun"; }
 	if (i == 4.0f)
 	{
-		return QSTR(54130, "weapon_gruntgun");
+		return Str (QSTR(54130, "weapon_gruntgun"));
 	}
 	// return "weapon_enfrifle";
-	return QSTR(54133, "weapon_enfrifle");
+	return Str (QSTR(54133, "weapon_enfrifle"));
 }
 
 // vr_pickup_test.qc:521
@@ -1388,12 +1389,12 @@ float VR_ClassTest_Wid (float i)
 }
 
 // vr_pickup_test.qc:533
-int VR_ClassTest_Spawn (Str c, glm::vec3 at, float wid)
+Ent VR_ClassTest_Spawn (Str c, glm::vec3 at, float wid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ClassTest_Spawn);
 	float t1 = F(83264); // (read before written on a path: the VM's slot)
-	int e, oself, w, t0;
+	int e, w, t0;
 	// entity e = spawn();
 	e = bi::spawn ().ofs ();
 	// e.classname = c;
@@ -1401,41 +1402,41 @@ int VR_ClassTest_Spawn (Str c, glm::vec3 at, float wid)
 	// setorigin(e, at);
 	bi::setorigin (Ent (e), at);
 	// entity oself = self;
-	oself = G->self.ofs ();
 	// self = e;
-	G->self = Ent (e);
-	// if(c == "weapon_axe")           { weapon_axe(); }
-	if (QCPP_SEQ(c, QSTR(54086, "weapon_axe")))
 	{
-		qc::weapon_axe();
-		// else if(c == "weapon_knight_sword")  { weapon_knight_sword(); }
+		const SelfScope selfScope{Ent (e)};
+		// if(c == "weapon_axe")           { weapon_axe(); }
+		if (QCPP_SEQ(c, QSTR(54086, "weapon_axe")))
+		{
+			qc::weapon_axe();
+			// else if(c == "weapon_knight_sword")  { weapon_knight_sword(); }
+		}
+		else if (QCPP_SEQ(c, QSTR(54125, "weapon_knight_sword")))
+		{
+			qc::weapon_knight_sword();
+			// else if(c == "weapon_hknight_sword") { weapon_hknight_sword(); }
+		}
+		else if (QCPP_SEQ(c, QSTR(58236, "weapon_hknight_sword")))
+		{
+			qc::weapon_hknight_sword();
+			// else if(c == "weapon_chainsaw")      { weapon_chainsaw(); }
+		}
+		else if (QCPP_SEQ(c, QSTR(54128, "weapon_chainsaw")))
+		{
+			qc::weapon_chainsaw();
+			// else if(c == "weapon_gruntgun")      { weapon_gruntgun(); }
+		}
+		else if (QCPP_SEQ(c, QSTR(54130, "weapon_gruntgun")))
+		{
+			qc::weapon_gruntgun();
+			// else                                 { weapon_enfrifle(); }
+		}
+		else
+		{
+			qc::weapon_enfrifle();
+			// self = oself;
+		}
 	}
-	else if (QCPP_SEQ(c, QSTR(54125, "weapon_knight_sword")))
-	{
-		qc::weapon_knight_sword();
-		// else if(c == "weapon_hknight_sword") { weapon_hknight_sword(); }
-	}
-	else if (QCPP_SEQ(c, QSTR(58236, "weapon_hknight_sword")))
-	{
-		qc::weapon_hknight_sword();
-		// else if(c == "weapon_chainsaw")      { weapon_chainsaw(); }
-	}
-	else if (QCPP_SEQ(c, QSTR(54128, "weapon_chainsaw")))
-	{
-		qc::weapon_chainsaw();
-		// else if(c == "weapon_gruntgun")      { weapon_gruntgun(); }
-	}
-	else if (QCPP_SEQ(c, QSTR(54130, "weapon_gruntgun")))
-	{
-		qc::weapon_gruntgun();
-		// else                                 { weapon_enfrifle(); }
-	}
-	else
-	{
-		qc::weapon_enfrifle();
-		// self = oself;
-	}
-	G->self = Ent (oself);
 	// vr_classtest_spawner = e;
 	G->vr_classtest_spawner = Ent (e);
 	// entity w = nextent(world);
@@ -1461,14 +1462,14 @@ int VR_ClassTest_Spawn (Str c, glm::vec3 at, float wid)
 		if (QF(t0) && t1)
 		{
 			// return w;
-			return w;
+			return Ent (w);
 		}
 		// w = nextent(w);
 		w = bi::nextent (Ent (w)).ofs ();
 	}
 	// }
 	// return world;
-	return G->world.ofs ();
+	return G->world;
 }
 
 // vr_pickup_test.qc:561
@@ -1552,11 +1553,11 @@ void VR_ClassTest_Run ()
 		frame.loop ();
 		if (!(i < G->QVR_HS_RIGHT_HIP_HOLSTER_)) break;
 		// string c = VR_ClassTest_Name(i);
-		c = qc::VR_ClassTest_Name(i);
+		c = qc::VR_ClassTest_Name(i).id ();
 		// float wid = VR_ClassTest_Wid(i);
 		wid = qc::VR_ClassTest_Wid(i);
 		// entity w = VR_ClassTest_Spawn(c, self.origin + v_forward * 40 + '0 0 8', wid);
-		w = qc::VR_ClassTest_Spawn(Str (c), (E(G->self)->origin + (G->v_forward * 40.0f)) + glm::vec3(0.0f, 0.0f, 8.0f), wid);
+		w = qc::VR_ClassTest_Spawn(Str (c), (E(G->self)->origin + (G->v_forward * 40.0f)) + glm::vec3(0.0f, 0.0f, 8.0f), wid).ofs ();
 		// VR_Test_Check(w != world, sprintf("%s spawns a weapon %g lying ahead", c, wid));
 		t0 = w != G->world.ofs ();
 		bi::sprintf (QSTRS(58239, "%s spawns a weapon %g lying ahead"), c, wid);
@@ -1582,7 +1583,7 @@ void VR_ClassTest_Run ()
 			held = t0 + (E(G->self)->weapon2 * 0.0f);
 			// VR_Test_Check(held == wid, sprintf("%s picked up: the main hand holds %g (%s)", c, held, WeaponIdToWeaponName(held)));
 			t2 = held == wid;
-			I(OFS_RETURN) = qc::WeaponIdToWeaponName(held);
+			I(OFS_RETURN) = qc::WeaponIdToWeaponName(held).id ();
 			bi::sprintf (QSTRS(58241, "%s picked up: the main hand holds %g (%s)"), c, held, F(OFS_RETURN));
 			qc::VR_Test_Check(t2, Str (QI(F(OFS_RETURN))));
 			// if(i == 2)
@@ -1620,7 +1621,7 @@ void VR_ClassTest_SaveSpawn ()
 	// makevectors(self.v_angle);
 	bi::makevectors (self->v_angle);
 	// entity w = VR_ClassTest_Spawn("weapon_gruntgun", self.origin + v_forward * 40 + '0 0 8', WID_GRUNTGUN);
-	w = qc::VR_ClassTest_Spawn(QSTRS(54130, "weapon_gruntgun"), (self->origin + (G->v_forward * 40.0f)) + glm::vec3(0.0f, 0.0f, 8.0f), 15.0f);
+	w = qc::VR_ClassTest_Spawn(QSTRS(54130, "weapon_gruntgun"), (self->origin + (G->v_forward * 40.0f)) + glm::vec3(0.0f, 0.0f, 8.0f), 15.0f).ofs ();
 	// bprint(sprintf("classsave: weapon_gruntgun %s\n", w != world ? "lying ahead" : "missing"));
 	if (w != G->world.ofs ())
 	{
@@ -2313,7 +2314,7 @@ void VR_PalmGrabTest_Steer ()
 }
 
 // vr_pickup_test.qc:1017
-int VR_PalmGrabTest_Gun (glm::vec3 p)
+Ent VR_PalmGrabTest_Gun (glm::vec3 p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PalmGrabTest_Gun);
@@ -2345,7 +2346,7 @@ int VR_PalmGrabTest_Gun (glm::vec3 p)
 	}
 	// }
 	// return best;
-	return best;
+	return Ent (best);
 }
 
 // vr_pickup_test.qc:1034
@@ -2479,7 +2480,7 @@ void VR_PalmGrabTest_Frame ()
 			return;
 		}
 		// palmgrab_gun = VR_PalmGrabTest_Gun(self.origin);
-		G->palmgrab_gun = Ent (qc::VR_PalmGrabTest_Gun(self->origin));
+		G->palmgrab_gun = qc::VR_PalmGrabTest_Gun(self->origin);
 		// float lies = palmgrab_gun != world && palmgrab_gun.origin_z < self.absmin_z + 12 &&
 		t6 = QI(G->palmgrab_gun != G->world);
 		if (t6)
@@ -2572,7 +2573,7 @@ void VR_PalmGrabTest_Frame ()
 		if (G->palmgrab_frames == 108.0f)
 		{
 			// palmgrab_gun = VR_PalmGrabTest_Gun(self.offhandpos);
-			G->palmgrab_gun = Ent (qc::VR_PalmGrabTest_Gun(self->offhandpos));
+			G->palmgrab_gun = qc::VR_PalmGrabTest_Gun(self->offhandpos);
 			// VR_Test_Check(palmgrab_gun != world && offWeapon != WID_SHOTGUN, "(A) let go of, it lies about again");
 			qc::VR_Test_Check(float(float(G->palmgrab_gun != G->world) && float(offWeapon != 4.0f)), QSTRS(58305, "(A) let go of, it lies about again"));
 			// if(palmgrab_gun == world)
@@ -2669,7 +2670,7 @@ void VR_PickupTest_Frame ()
 	const FnFrame frame (fnum::VR_PickupTest_Frame);
 	float t1 = F(83301); // (read before written on a path: the VM's slot)
 	float ask;
-	int kp, kself, pself, pgself, tself, p, tpself, oself;
+	int kp, pself, pgself, tself, p, oself;
 	bool t0;
 	// VR_LMTest_Frame(); // (its next step, once a load's first frames ran)
 	qc::VR_LMTest_Frame();
@@ -2681,9 +2682,8 @@ void VR_PickupTest_Frame ()
 		// entity kp = VR_Player();
 		kp = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 		// entity kself = self;
-		kself = G->self.ofs ();
 		// self = kp;
-		G->self = Ent (kp);
+		const SelfScope selfScope{Ent (kp)};
 		// if(kp != world)
 		if (kp != G->world.ofs ())
 		{
@@ -2691,7 +2691,6 @@ void VR_PickupTest_Frame ()
 			qc::VR_KeyTipTest_Frame();
 		}
 		// self = kself;
-		G->self = Ent (kself);
 	}
 	// if(palmrest_step && VR_Player() != world)
 	t0 = G->palmrest_step != 0.0f;
@@ -2788,13 +2787,11 @@ void VR_PickupTest_Frame ()
 			return;
 		}
 		// entity tpself = self;
-		tpself = G->self.ofs ();
 		// self = p;
-		G->self = Ent (p);
+		const SelfScope selfScope2{Ent (p)};
 		// VR_TutPitTest_Start();
 		qc::VR_TutPitTest_Start();
 		// self = tpself;
-		G->self = Ent (tpself);
 		// return;
 		return;
 	}
@@ -3036,7 +3033,7 @@ void VR_FgBusyTest_Run ()
 void VR_ClassTest_Name ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_ClassTest_Name (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_ClassTest_Name (F(OFS_PARM0)).id ();
 }
 void VR_ClassTest_Wid ()
 {
@@ -3046,7 +3043,7 @@ void VR_ClassTest_Wid ()
 void VR_ClassTest_Spawn ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_ClassTest_Spawn (Str (I(OFS_PARM0)), QV(OFS_PARM1), F(OFS_PARM2));
+	I(OFS_RETURN) = qc::VR_ClassTest_Spawn (Str (I(OFS_PARM0)), QV(OFS_PARM1), F(OFS_PARM2)).ofs ();
 }
 void VR_ClassTest_Take ()
 {
@@ -3140,7 +3137,7 @@ void VR_PalmGrabTest_Steer ()
 void VR_PalmGrabTest_Gun ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_PalmGrabTest_Gun (QV(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_PalmGrabTest_Gun (QV(OFS_PARM0)).ofs ();
 }
 void VR_PalmGrabTest_Start ()
 {

@@ -377,8 +377,27 @@ Each pass is idempotent, rewrites only what it proves, and leaves a file with no
    from git `ed5a18af4^`; for a mod converted from its own QuakeC, point `QC_REV` / `qc_sources` at it), then `--tidy`
    and `--fix scratch/game_params_touched.txt` (compile-driven, like game_types_explicit.py); `--unqualified <files>`
    for hand-written calls without `qc::`, `--unqualified --defs` for a definition whose parameter is unnamed.
-6. `python Misc/quakevr/game_gview.py`, `python Misc/quakevr/game_frames.py`, `python Misc/trenchbroom/fgdgen.py
+   The returns the same way (qcidiom11): declare an entity / string / function return `Ent` / `Str` / `Fn`; for
+   converted code still returning `int`, `python Misc/quakevr/game_returns.py --apply [--files a.cpp,...]` types them
+   from the QuakeC (the declaration, the definition, each `return e;` as `Ent (e)` or the typed value `e.ofs ()` was
+   read from, `Ent (qc::f (...))` copies dropped), then `game_params.py --fix scratch/game_returns_touched.txt` names
+   each int use of a call (`qc::f ().ofs ()`).
+6. Step 7, `self` (qcidiom11): `python Misc/quakevr/game_self.py --swaps <files>` turns a QuakeC swap
+   (`oself = self; self = e; ...; self = oself;`) into `const SelfScope selfScope (e);` (game_ent.h; its own `{ }`
+   block when statements follow the restore) where that is the same writes at the same points (no `return`, `break`,
+   `continue` or `goto` out of the region, `e` a plain read); a swap it refuses (the printed reasons) stays as it is
+   or is rewritten by hand. In new code write the scope directly: a `return` inside it then restores self too, which
+   QuakeC didn't (usually the fix the QuakeC needed). `game_self.py --plan Quake/game` lists the functions that could
+   take `self` as a parameter (they read it, never write it, make no dynamic call, and their callees are the same),
+   with their caller counts: a new function reading self that is on that list's terms takes `Ent self` as its first
+   parameter instead of `game::self ()`; its qc:: entry (the thunk the engine calls) reads the global.
+7. `python Misc/quakevr/game_gview.py`, `python Misc/quakevr/game_frames.py`, `python Misc/trenchbroom/fgdgen.py
    --check`; the build regenerates the project lists.
+
+After the remaining steps (8 and 9: the late OFS_RETURN temporaries and the `goto` control flow made structured, then
+10, the C++ names) the same holds, with fewer passes: new QuakeC is written straight in 10.2's form (the passes above
+are only for a whole converted mod, run in this order, each one's leftovers listed); the target style is whatever the
+tree's newest converted files look like, and GAME_CPP_IDIOMS.md's step table says which pass produces which form.
 
 Code that already ran (a port of existing game code rather than new code) is proven per pass by
 `bash Misc/quakevr/game_idiom_hash.sh <tree> <label>` against a run before the pass (the 5 seeded scenes' state hashes

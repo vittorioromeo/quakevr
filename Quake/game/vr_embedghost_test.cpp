@@ -126,7 +126,7 @@ void startGun (int i)
 
 const char *gunName ()
 {
-	return Str (qc::WeaponIdToWeaponName (eg.wid)).c_str ();
+	return qc::WeaponIdToWeaponName (eg.wid).c_str ();
 }
 
 // the hand's state after the press (`after`) or after letting go
@@ -155,20 +155,20 @@ void stabFrame ()
 		// given (VR_EH_Give): its bayonet on, as test 97's VR_AER_Frame puts it
 		const Ent rec (qc::VRGetEntWeaponInst (p, handMain));
 		rec.set (&qfields::wi_attach, attBayonet);
-		p.set (&qfields::weaponmodel, Str (qc::VR_Attach_HandModel (p, handMain)));
+		p.set (&qfields::weaponmodel, qc::VR_Attach_HandModel (p, handMain));
 		qc::W_SetCurrentAmmoFor (handMain);
 	}
 	if (done == 0.0f)
 		return;
-	const int w = qc::VR_EH_Blade ();
+	const game::Ent w = qc::VR_EH_Blade ();
 	Con_Printf ("embedghost: %s stabbed: %s\n", gunName (), w ? "stuck, held" : "not stuck");
-	check (w != 0 && qc::VR_PropFire_Held (p, handMain) == w, "the gun with its bayonet stabbed in sticks, the hand drives it");
+	check (w.ofs () != 0 && qc::VR_PropFire_Held (p, handMain) == w, "the gun with its bayonet stabbed in sticks, the hand drives it");
 	if (!w)
 	{
 		startGun (eg.gun + 1);
 		return;
 	}
-	eg.held = w;
+	eg.held = w.ofs ();
 	eg.model0 = p->weaponmodel.id ();
 	Cbuf_AddText ("vr_mock_button main secondary 1\n");
 	eg.presses = 1;
@@ -211,7 +211,7 @@ void settleFrame ()
 void letGoFrame ()
 {
 	QCPP_VM ();
-	const bool off = qc::VR_EH_Blade () == 0;
+	const bool off = qc::VR_EH_Blade ().ofs () == 0;
 	if (!off && eg.frames < letGoFrames)
 		return;
 	if (off && eg.frames < drawnFrames)

@@ -448,12 +448,12 @@ void W_FireNailPistol (float xHand)
 	// entity newmis = lava ? launch_lava_spike(VRGetMuzzlePos(xHand), dir) : launch_spike(VRGetMuzzlePos(xHand), dir);
 	if (lava != 0.0f)
 	{
-		t7 = QF(qc::launch_lava_spike((self->muzzlepos * float(xHand != G->cVR_OffHand)) + (self->offmuzzlepos * float(xHand == G->cVR_OffHand)), dir));
+		t7 = qc::launch_lava_spike((self->muzzlepos * float(xHand != G->cVR_OffHand)) + (self->offmuzzlepos * float(xHand == G->cVR_OffHand)), dir).bits ();
 		ternary_77508 = QI(t7);
 	}
 	else
 	{
-		ternary_77508 = qc::launch_spike((self->muzzlepos * float(xHand != G->cVR_OffHand)) + (self->offmuzzlepos * float(xHand == G->cVR_OffHand)), dir);
+		ternary_77508 = qc::launch_spike((self->muzzlepos * float(xHand != G->cVR_OffHand)) + (self->offmuzzlepos * float(xHand == G->cVR_OffHand)), dir).ofs ();
 	}
 	newmis = ternary_77508;
 	// if(lava) { vr_np_lavashots++; }

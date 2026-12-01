@@ -611,67 +611,67 @@ void ArraySet_vr_agrt_res (float indexs___, float value___)
 
 
 // vr_armedrepl_test.qc:28
-int VR_AGRT_CvarName (float i)
+Str VR_AGRT_CvarName (float i)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGRT_CvarName);
 	// if(i == 0) { return "vr_agrunt_repl"; }
 	if (i == 0.0f)
 	{
-		return QSTR(51372, "vr_agrunt_repl");
+		return Str (QSTR(51372, "vr_agrunt_repl"));
 	}
 	// if(i == 1) { return "vr_agrunt_repl_common"; }
 	if (i == 1.0f)
 	{
-		return QSTR(51374, "vr_agrunt_repl_common");
+		return Str (QSTR(51374, "vr_agrunt_repl_common"));
 	}
 	// if(i == 2) { return "vr_agrunt_repl_uncommon"; }
 	if (i == 2.0f)
 	{
-		return QSTR(51388, "vr_agrunt_repl_uncommon");
+		return Str (QSTR(51388, "vr_agrunt_repl_uncommon"));
 	}
 	// if(i == 3) { return "vr_agrunt_repl_rare"; }
 	if (i == 3.0f)
 	{
-		return QSTR(51381, "vr_agrunt_repl_rare");
+		return Str (QSTR(51381, "vr_agrunt_repl_rare"));
 	}
 	// if(i == 4) { return "vr_agrunt_repl_rare_map"; }
 	if (i == 4.0f)
 	{
-		return QSTR(51382, "vr_agrunt_repl_rare_map");
+		return Str (QSTR(51382, "vr_agrunt_repl_rare_map"));
 	}
 	// if(i == 5) { return "vr_agrunt_repl_dual"; }
 	if (i == 5.0f)
 	{
-		return QSTR(51377, "vr_agrunt_repl_dual");
+		return Str (QSTR(51377, "vr_agrunt_repl_dual"));
 	}
 	// if(i == 6) { return "vr_agrunt_repl_gunaxe"; }
 	if (i == 6.0f)
 	{
-		return QSTR(51378, "vr_agrunt_repl_gunaxe");
+		return Str (QSTR(51378, "vr_agrunt_repl_gunaxe"));
 	}
 	// if(i == 7) { return "vr_agrunt_repl_seed"; }
 	if (i == 7.0f)
 	{
-		return QSTR(51383, "vr_agrunt_repl_seed");
+		return Str (QSTR(51383, "vr_agrunt_repl_seed"));
 	}
 	// if(i == 8) { return "vr_agrunt_repl_id"; }
 	if (i == 8.0f)
 	{
-		return QSTR(51379, "vr_agrunt_repl_id");
+		return Str (QSTR(51379, "vr_agrunt_repl_id"));
 	}
 	// if(i == 9) { return "vr_agrunt_w_axe"; }
 	if (i == 9.0f)
 	{
-		return QSTR(51497, "vr_agrunt_w_axe");
+		return Str (QSTR(51497, "vr_agrunt_w_axe"));
 	}
 	// if(i == 10) { return "vr_agrunt_w_dagger"; }
 	if (i == 10.0f)
 	{
-		return QSTR(51500, "vr_agrunt_w_dagger");
+		return Str (QSTR(51500, "vr_agrunt_w_dagger"));
 	}
 	// return "";
-	return QSTR(53425, "");
+	return Str (QSTR(53425, ""));
 }
 
 // vr_armedrepl_test.qc:45
@@ -687,7 +687,7 @@ void VR_AGRT_Save ()
 		frame.loop ();
 		if (!(i < G->IID_WETSUIT_)) break;
 		// vr_agrt_keep[i] = cvar(VR_AGRT_CvarName(i));
-		qc::ArraySet_vr_agrt_keep(i, bi::cvar (Str (QI (QF(qc::VR_AGRT_CvarName(i))))));
+		qc::ArraySet_vr_agrt_keep(i, bi::cvar (Str (QI (qc::VR_AGRT_CvarName(i).bits ()))));
 		// }
 		i = i + 1.0f;
 	}
@@ -709,7 +709,7 @@ void VR_AGRT_Restore ()
 		frame.loop ();
 		if (!(i < G->IID_WETSUIT_)) break;
 		// cvar_set(VR_AGRT_CvarName(i), ftos(vr_agrt_keep[i]));
-		I(OFS_RETURN) = qc::VR_AGRT_CvarName(i);
+		I(OFS_RETURN) = qc::VR_AGRT_CvarName(i).id ();
 		t0 = F(OFS_RETURN);
 		bi::cvar_set (Str (QI (t0)), Str (QI (bi::ftos ((qc::ArrayGet_vr_agrt_keep(i), F(OFS_RETURN))).bits ())));
 		// }
@@ -868,7 +868,7 @@ void VR_AGRT_Own (float wid, float has)
 }
 
 // vr_armedrepl_test.qc:144
-int VR_AGRT_Make (float kind, glm::vec3 at, float repl)
+Ent VR_AGRT_Make (float kind, glm::vec3 at, float repl)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGRT_Make);
@@ -916,7 +916,7 @@ int VR_AGRT_Make (float kind, glm::vec3 at, float repl)
 	// self = oldself;
 	G->self = Ent (oldself);
 	// return g;
-	return g_;
+	return Ent (g_);
 }
 
 // vr_armedrepl_test.qc:159
@@ -1211,7 +1211,7 @@ void VR_AGRT_Stats ()
 			t1 = qbi::floor(wk / 4.0f) * 60.0f;
 			t1 = 200.0f + t1;
 			QSETV(OFS_RETURN, qc::VR_AGRT_Ahead(t1, ((float)((int)wk & (int)3.0f) * 60.0f) - 90.0f));
-			wg = qc::VR_AGRT_Make(t0, QV(OFS_RETURN), G->TRUE_);
+			wg = qc::VR_AGRT_Make(t0, QV(OFS_RETURN), G->TRUE_).ofs ();
 			// entity wb = wg.vr_ag_prop2;
 			wb = E(wg)->vr_ag_prop2.ofs ();
 			// float dg = wb && wb.weapon == WID_SWORD && VR_ADMelee_Kind(wb.weaponflags) == VR_SWORDKIND_DAGGER;
@@ -1324,7 +1324,7 @@ void VR_AGRT_Stats ()
 				t0 = (float)((int)k & (int)1.0f);
 				t1 = qbi::floor(k / 4.0f) * 60.0f;
 				QSETV(OFS_RETURN, qc::VR_AGRT_Ahead(200.0f + t1, ((float)((int)k & (int)3.0f) * 60.0f) - 90.0f));
-				g_ = qc::VR_AGRT_Make(t0, QV(OFS_RETURN), G->TRUE_);
+				g_ = qc::VR_AGRT_Make(t0, QV(OFS_RETURN), G->TRUE_).ofs ();
 				// float code = (g.vr_ag_prop ? g.vr_ag_prop.weapon : -1) * 31 + (g.vr_ag_prop2 ? g.vr_ag_prop2.weapon : -1);
 				if (E(g_)->vr_ag_prop)
 				{
@@ -1377,7 +1377,7 @@ void VR_AGRT_Stats ()
 		}
 		// entity v = VR_AGRT_Make(0, VR_AGRT_Ahead(200, 0), FALSE);
 		QSETV(OFS_RETURN, qc::VR_AGRT_Ahead(200.0f, 0.0f));
-		v = qc::VR_AGRT_Make(0.0f, QV(OFS_RETURN), G->cVR_OffHand);
+		v = qc::VR_AGRT_Make(0.0f, QV(OFS_RETURN), G->cVR_OffHand).ofs ();
 		// plain = (!v.vr_ag) * (v.classname == "monster_army");
 		plain = (!E(v)->vr_ag) * QCPP_SEQ(E(v)->classname, QSTR(53651, "monster_army"));
 		// VR_AGRT_Remove(v);
@@ -1397,7 +1397,7 @@ void VR_AGRT_Stats ()
 		bi::cvar_set (QSTRS(51372, "vr_agrunt_repl"), QSTRS(54853, "1"));
 		// entity t = VR_Test_Spawn(world, 0, VR_AGRT_Ahead(200, 0), -1);
 		QSETV(OFS_RETURN, qc::VR_AGRT_Ahead(200.0f, 0.0f));
-		t = qc::VR_Test_Spawn(G->world, 0.0f, QV(OFS_RETURN), -1.0f);
+		t = qc::VR_Test_Spawn(G->world, 0.0f, QV(OFS_RETURN), -1.0f).ofs ();
 		// float tplain = t && !t.vr_ag && !t.vr_agr && t.classname == "monster_army";
 		if (t)
 		{
@@ -1770,7 +1770,7 @@ void VR_AGRT_Balance ()
 		qc::VR_AGRT_Set(0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
 		// vr_agrt_g = VR_AGRT_Make(kind, VR_AGRT_Ahead(320, 0), repl);
 		QSETV(OFS_RETURN, qc::VR_AGRT_Ahead(320.0f, 0.0f));
-		G->vr_agrt_g = Ent (qc::VR_AGRT_Make(kind, QV(OFS_RETURN), repl));
+		G->vr_agrt_g = qc::VR_AGRT_Make(kind, QV(OFS_RETURN), repl);
 		// vr_agrt_step = 1;
 		G->vr_agrt_step = 1.0f;
 		// vr_agrt_until = time + 0.6;
@@ -1887,7 +1887,7 @@ void VR_AGRT_Balance ()
 			if (!(j < 8.0f)) break;
 			// entity m = VR_AGRT_Make(kind, VR_AGRT_Ahead(260, (j - 3.5) * 48), repl);
 			QSETV(OFS_RETURN, qc::VR_AGRT_Ahead(260.0f, (j - 3.5f) * 48.0f));
-			m = qc::VR_AGRT_Make(kind, QV(OFS_RETURN), repl);
+			m = qc::VR_AGRT_Make(kind, QV(OFS_RETURN), repl).ofs ();
 			// m.vr_agrt_mark = 1;
 			Ent (m).set (&qfields::vr_agrt_mark, 1.0f);
 			// }
@@ -2029,7 +2029,7 @@ void VR_AGRT_GunAxe ()
 		bi::cvar_set (QSTRS(51500, "vr_agrunt_w_dagger"), QSTRS(53525, "0"));
 		// vr_agrt_g = VR_AGRT_Make(0, VR_AGRT_Ahead(320, 0), TRUE);
 		QSETV(OFS_RETURN, qc::VR_AGRT_Ahead(320.0f, 0.0f));
-		G->vr_agrt_g = Ent (qc::VR_AGRT_Make(0.0f, QV(OFS_RETURN), G->TRUE_));
+		G->vr_agrt_g = qc::VR_AGRT_Make(0.0f, QV(OFS_RETURN), G->TRUE_);
 		// g = vr_agrt_g;
 		g_ = G->vr_agrt_g.ofs ();
 		// VR_AGT_Check(sprintf("gun and axe: spawned with %s and %s", g.vr_ag_prop.netname, g.vr_ag_prop2.netname),
@@ -2143,7 +2143,7 @@ void VR_AGRT_GunAxe ()
 			qc::VR_AGRT_Set(1.0f, 0.0f, 0.0f, 0.0f, 1.0f);
 			// vr_agrt_g = VR_AGRT_Make(0, VR_AGRT_Ahead(320, 0), TRUE);
 			QSETV(OFS_RETURN, qc::VR_AGRT_Ahead(320.0f, 0.0f));
-			G->vr_agrt_g = Ent (qc::VR_AGRT_Make(0.0f, QV(OFS_RETURN), G->TRUE_));
+			G->vr_agrt_g = qc::VR_AGRT_Make(0.0f, QV(OFS_RETURN), G->TRUE_);
 			// g = vr_agrt_g;
 			g_ = G->vr_agrt_g.ofs ();
 			// if(g.vr_ag_prop.weapon == WID_SHOTGUN || g.vr_ag_prop.weapon == WID_NAILPISTOL)
@@ -2193,7 +2193,7 @@ void VR_AGRT_GunAxe ()
 			// makevectors(g.angles);
 			bi::makevectors (E(g_)->angles);
 			// CreateThrownWeapon(g, WID_SHOTGUN, 0, WeaponInst_New(VR_AG_ClipSize(WID_SHOTGUN)), g.origin + v_right * 40 + '0 0 8',
-			I(OFS_RETURN) = qc::WeaponInst_New(qc::VR_AG_ClipSize(4.0f));
+			I(OFS_RETURN) = qc::WeaponInst_New(qc::VR_AG_ClipSize(4.0f)).ofs ();
 			// '0 0 0', '0 0 0', '0 0 0', FALSE, FALSE, 0);
 			F(54559) = G->cVR_OffHand;
 			F(54562) = G->cVR_OffHand;
@@ -2256,7 +2256,7 @@ void VR_AGRT_GunAxe ()
 			qc::VR_AGRT_Set(0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
 			// vr_agrt_g = VR_AGRT_Make(0, VR_AGRT_Ahead(320, 0), TRUE);
 			QSETV(OFS_RETURN, qc::VR_AGRT_Ahead(320.0f, 0.0f));
-			G->vr_agrt_g = Ent (qc::VR_AGRT_Make(0.0f, QV(OFS_RETURN), G->TRUE_));
+			G->vr_agrt_g = qc::VR_AGRT_Make(0.0f, QV(OFS_RETURN), G->TRUE_);
 			// g = vr_agrt_g;
 			g_ = G->vr_agrt_g.ofs ();
 			// entity b = g.vr_ag_prop2;
@@ -2648,7 +2648,7 @@ void ArraySet_vr_agrt_res ()
 void VR_AGRT_CvarName ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AGRT_CvarName (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_AGRT_CvarName (F(OFS_PARM0)).id ();
 }
 void VR_AGRT_Save ()
 {
@@ -2689,7 +2689,7 @@ void VR_AGRT_Own ()
 void VR_AGRT_Make ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AGRT_Make (F(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2));
+	I(OFS_RETURN) = qc::VR_AGRT_Make (F(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2)).ofs ();
 }
 void VR_AGRT_Ahead ()
 {

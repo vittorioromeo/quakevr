@@ -141,11 +141,11 @@ void VR_AD_StealthAnim (float xWalking)
 }
 
 // vr_ad_stealth.qc:42
-int VR_AD_StealthPath (Ent m)
+Ent VR_AD_StealthPath (Ent m)
 {
 	const FnFrame frame (fnum::VR_AD_StealthPath);
 	// return m.ad_movetarget;
-	return E(m)->ad_movetarget.ofs ();
+	return E(m)->ad_movetarget;
 }
 
 // vr_ad_stealth.qc:47
@@ -361,7 +361,7 @@ void VR_AD_StealthAnim ()
 void VR_AD_StealthPath ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AD_StealthPath (Ent (I(OFS_PARM0)));
+	I(OFS_RETURN) = qc::VR_AD_StealthPath (Ent (I(OFS_PARM0))).ofs ();
 }
 void VR_AD_StealthSetPath ()
 {

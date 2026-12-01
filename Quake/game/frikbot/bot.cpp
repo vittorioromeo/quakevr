@@ -68,6 +68,7 @@ constexpr int BotImpulses = 9493;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -1272,7 +1273,7 @@ float FindAnotherColor (float tcolor)
 }
 
 // frikbot/bot.qc:969
-int GetClientEntity (float num)
+Ent GetClientEntity (float num)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::GetClientEntity);
@@ -1293,7 +1294,7 @@ int GetClientEntity (float num)
 	}
 	// }
 	// return upsy;
-	return upsy;
+	return Ent (upsy);
 }
 
 // frikbot/bot.qc:982
@@ -1318,7 +1319,7 @@ void BotConnect (float whichteam, float whatbot, float whatskill)
 	// bot_count = bot_count + 1;
 	G->bot_count = G->bot_count + 1.0f;
 	// self = GetClientEntity(f);
-	G->self = Ent (qc::GetClientEntity(f));
+	G->self = qc::GetClientEntity(f);
 	// if(!saved_bots)
 	if (!QI(G->saved_bots))
 	{
@@ -1333,14 +1334,14 @@ void BotConnect (float whichteam, float whatbot, float whatskill)
 	if (whatbot != 0.0f)
 	{
 		// self.netname = BotName(whatbot);
-		I(OFS_RETURN) = qc::BotName(whatbot);
+		I(OFS_RETURN) = qc::BotName(whatbot).id ();
 		game::self ().set (&qfields::netname, game::Str (I(OFS_RETURN)));
 		// else
 		// self.netname = PickARandomName();
 	}
 	else
 	{
-		I(OFS_RETURN) = qc::PickARandomName();
+		I(OFS_RETURN) = qc::PickARandomName().id ();
 		game::self ().set (&qfields::netname, game::Str (I(OFS_RETURN)));
 		// whatskill = rint(whatskill);
 	}
@@ -1435,11 +1436,10 @@ void BotDisconnect (Ent bot)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::BotDisconnect);
-	int h, uself;
+	int h;
 	// uself = self;
-	uself = G->self.ofs ();
 	// self = bot;
-	G->self = bot;
+	const SelfScope selfScope (bot);
 	// bot_count = bot_count - 1;
 	G->bot_count = G->bot_count - 1.0f;
 	// current_bots = current_bots - (current_bots & ClientBitFlag(self.b_num - 1));
@@ -1487,7 +1487,6 @@ void BotDisconnect (Ent bot)
 		game::self ().set (&qfields::b_clientno, -1.0f);
 	}
 	// self = uself;
-	G->self = Ent (uself);
 	// };
 }
 
@@ -1499,7 +1498,7 @@ void BotInvalidClientNo (float clientno)
 	const Ent self = game::self ();
 	int bot;
 	// bot = GetClientEntity(clientno);
-	bot = qc::GetClientEntity(clientno);
+	bot = qc::GetClientEntity(clientno).ofs ();
 	// if(bot.b_clientno > 0)
 	if (E(bot)->b_clientno > 0.0f)
 	{
@@ -1538,7 +1537,7 @@ void LoadWaypoint ()
 	// org_z = cvar_hget(cvarh_saved3);
 	org.z = qbi::cvar_hget(G->cvarh_saved3);
 	// tep = make_waypoint(org);
-	tep = qc::make_waypoint(org);
+	tep = qc::make_waypoint(org).ofs ();
 	// r = cvar_hget(cvarh_saved4);
 	r = qbi::cvar_hget(G->cvarh_saved4);
 	// tep.b_aiflags = floor(r / 4);
@@ -2071,7 +2070,7 @@ void FindAnotherColor ()
 void GetClientEntity ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::GetClientEntity (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::GetClientEntity (F(OFS_PARM0)).ofs ();
 }
 void BotConnect ()
 {

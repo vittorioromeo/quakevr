@@ -108,7 +108,7 @@ float VR_DMLoose_WeaponCounts (Ent w)
 }
 
 // vr_dmloose.qc:32
-int VR_DMLoose_Chain (float kind)
+Ent VR_DMLoose_Chain (float kind)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DMLoose_Chain);
@@ -177,7 +177,7 @@ int VR_DMLoose_Chain (float kind)
 	}
 	// }
 	// return first;
-	return first;
+	return Ent (first);
 }
 
 // vr_dmloose.qc:53
@@ -205,7 +205,7 @@ void VR_DMLoose_Cap (float kind, float most)
 	float t0;
 	int first, oldest, before, prev, e;
 	// entity first = VR_DMLoose_Chain(kind);
-	first = qc::VR_DMLoose_Chain(kind);
+	first = qc::VR_DMLoose_Chain(kind).ofs ();
 	// while(first && vr_dml_count > most)
 	for (;;)
 	{
@@ -554,7 +554,7 @@ void VR_DMLoose_WeaponCounts ()
 void VR_DMLoose_Chain ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_DMLoose_Chain (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_DMLoose_Chain (F(OFS_PARM0)).ofs ();
 }
 void VR_DMLoose_Age ()
 {

@@ -49,6 +49,7 @@ constexpr int VR_AGBY_LoopFrame = 20965;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -152,7 +153,7 @@ void VR_AGBY_ChancesBack ()
 }
 
 // vr_armedgrunt_bayonet_test.qc:58
-int VR_AGBY_Spawn (float wid, float dist, Str xChance)
+Ent VR_AGBY_Spawn (float wid, float dist, Str xChance)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGBY_Spawn);
@@ -168,11 +169,11 @@ int VR_AGBY_Spawn (float wid, float dist, Str xChance)
 	// VR_AGBY_Chances(xChance);
 	qc::VR_AGBY_Chances(xChance);
 	// entity g = VR_AGT_Spawn(wid, dist);
-	g_ = qc::VR_AGT_Spawn(wid, dist);
+	g_ = qc::VR_AGT_Spawn(wid, dist).ofs ();
 	// VR_AGBY_ChancesBack();
 	qc::VR_AGBY_ChancesBack();
 	// return g;
-	return g_;
+	return Ent (g_);
 }
 
 // vr_armedgrunt_bayonet_test.qc:69
@@ -227,7 +228,7 @@ void VR_AGBY_Frame ()
 	float t2 = F(77514); // (read before written on a path: the VM's slot)
 	float t4 = F(77516); // (read before written on a path: the VM's slot)
 	float ternary, dmg, t0, t3, t6, t8, t9, t10, t12, t13;
-	int p, g_, a, b, c, os1, os, w, c5, os5, r6, t5;
+	int p, g_, a, b, c, w, c5, r6, t5;
 	glm::vec3 v0;
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player.ofs ();
@@ -243,11 +244,11 @@ void VR_AGBY_Frame ()
 		// vr_agt_step = 1;
 		G->vr_agt_step = 1.0f;
 		// entity a = VR_AGBY_Spawn(WID_SHOTGUN, 140, "1");
-		a = qc::VR_AGBY_Spawn(4.0f, 140.0f, QSTRS(54853, "1"));
+		a = qc::VR_AGBY_Spawn(4.0f, 140.0f, QSTRS(54853, "1")).ofs ();
 		// entity b = VR_AGBY_Spawn(WID_AXE, 140, "1");
-		b = qc::VR_AGBY_Spawn(2.0f, 140.0f, QSTRS(54853, "1"));
+		b = qc::VR_AGBY_Spawn(2.0f, 140.0f, QSTRS(54853, "1")).ofs ();
 		// entity c = VR_AGBY_Spawn(WID_SHOTGUN, 140, "0");
-		c = qc::VR_AGBY_Spawn(4.0f, 140.0f, QSTRS(53525, "0"));
+		c = qc::VR_AGBY_Spawn(4.0f, 140.0f, QSTRS(53525, "0")).ofs ();
 		// a.vr_ag_prop ? VR_Attach_Of(a.vr_ag_prop.weaponinst) : -1), VR_AGBY_Has(a));
 		if (E(a)->vr_ag_prop)
 		{
@@ -388,15 +389,15 @@ void VR_AGBY_Frame ()
 		t0 = !qc::VR_AxeStick_IsStuck(E(g_)->vr_ag_prop);
 		qc::VR_AGT_Check(QSTRS(72890, "agbayonet: ... never stuck in you (nothing of its stuck to y..."), t0);
 		// entity os1 = self;
-		os1 = G->self.ofs ();
 		// self = p;
-		G->self = Ent (p);
-		// VRGiveEntWeapon(p, cVR_MainHand, WID_CROWBAR, 0, 0); // (the meleerules test's guard: the crowbar across)
-		qc::VRGiveEntWeapon(Ent (p), G->TRUE_, 17.0f, 0.0f, 0.0f);
-		// W_SetCurrentAmmo();
-		qc::W_SetCurrentAmmo();
-		// self = os1;
-		G->self = Ent (os1);
+		{
+			const SelfScope selfScope{Ent (p)};
+			// VRGiveEntWeapon(p, cVR_MainHand, WID_CROWBAR, 0, 0); // (the meleerules test's guard: the crowbar across)
+			qc::VRGiveEntWeapon(Ent (p), G->TRUE_, 17.0f, 0.0f, 0.0f);
+			// W_SetCurrentAmmo();
+			qc::W_SetCurrentAmmo();
+			// self = os1;
+		}
 		// localcmd("vr_mock_hand off -0.35 0.85 0 0 0 0\nvr_mock_hand main 0.15 1.35 -0.35 0 90 0\nwait5\nimpulse 249\n");
 		bi::localcmd (QSTRS(72891, "vr_mock_hand off -0.35 0.85 0 0 0 0\nvr_mock_hand main 0.15 1..."));
 		// vr_agby_p0 = vr_parry_count;
@@ -424,13 +425,13 @@ void VR_AGBY_Frame ()
 		if (G->vr_agby_s0 >= 0.0f)
 		{
 			// entity os = self;
-			os = G->self.ofs ();
 			// self = g;
-			G->self = Ent (g_);
-			// VR_AGP_Thrust(); // (its next thrust at once, not after its shove's cool-down)
-			qc::VR_AGP_Thrust();
-			// self = os;
-			G->self = Ent (os);
+			{
+				const SelfScope selfScope2{Ent (g_)};
+				// VR_AGP_Thrust(); // (its next thrust at once, not after its shove's cool-down)
+				qc::VR_AGP_Thrust();
+				// self = os;
+			}
 			// vr_agby_s0 = -1; // (forced)
 			G->vr_agby_s0 = -1.0f;
 			// vr_agby_p0 = vr_parry_count;
@@ -549,7 +550,7 @@ void VR_AGBY_Frame ()
 			return;
 		}
 		// if(VRGetEntWeaponInst(p, cVR_MainHand) != vr_agby_rec && vr_agby_n < 120)
-		I(OFS_RETURN) = qc::VRGetEntWeaponInst(Ent (p), G->TRUE_);
+		I(OFS_RETURN) = qc::VRGetEntWeaponInst(Ent (p), G->TRUE_).ofs ();
 		if ((I(OFS_RETURN) != G->vr_agby_rec.ofs ()) && (G->vr_agby_n < 120.0f))
 		{
 			// return;
@@ -559,7 +560,7 @@ void VR_AGBY_Frame ()
 		t0 = E(p)->weapon;
 		bi::sprintf (QSTRS(72895, "agbayonet: your hand takes it up: the same record, the bayon..."), t0 + (E(p)->weapon2 * 0.0f));
 		t2 = F(OFS_RETURN);
-		I(OFS_RETURN) = qc::VRGetEntWeaponInst(Ent (p), G->TRUE_);
+		I(OFS_RETURN) = qc::VRGetEntWeaponInst(Ent (p), G->TRUE_).ofs ();
 		t3 = I(OFS_RETURN) == G->vr_agby_rec.ofs ();
 		if (QI(t3))
 		{
@@ -583,7 +584,7 @@ void VR_AGBY_Frame ()
 			return;
 		}
 		// entity c5 = VR_Carry_Held(p, cVR_OffHand);
-		c5 = qc::VR_Carry_Held(Ent (p), G->cVR_OffHand);
+		c5 = qc::VR_Carry_Held(Ent (p), G->cVR_OffHand).ofs ();
 		// vr_agby_rec.wi_attach, c5.classname, VRGetEntWeapon(p, cVR_OffHand), VRGetEntWeapon(p, cVR_MainHand)),
 		t4 = E(p)->weapon2;
 		t6 = E(p)->weapon;
@@ -598,15 +599,15 @@ void VR_AGBY_Frame ()
 		}
 		qc::VR_AGT_Check(Str (QI(t8)), float(QF(t5) && t9));
 		// entity os5 = self;
-		os5 = G->self.ofs ();
 		// self = p;
-		G->self = Ent (p);
-		// VRGiveEntWeapon(p, cVR_MainHand, WID_NAILGUN, 0, 0);
-		qc::VRGiveEntWeapon(Ent (p), G->TRUE_, 6.0f, 0.0f, 0.0f);
-		// W_SetCurrentAmmo();
-		qc::W_SetCurrentAmmo();
-		// self = os5;
-		G->self = Ent (os5);
+		{
+			const SelfScope selfScope3{Ent (p)};
+			// VRGiveEntWeapon(p, cVR_MainHand, WID_NAILGUN, 0, 0);
+			qc::VRGiveEntWeapon(Ent (p), G->TRUE_, 6.0f, 0.0f, 0.0f);
+			// W_SetCurrentAmmo();
+			qc::W_SetCurrentAmmo();
+			// self = os5;
+		}
 		// localcmd("impulse 52\n");
 		bi::localcmd (QSTRS(60104, "impulse 52\n"));
 		// VR_AGBY_To(6);
@@ -624,13 +625,13 @@ void VR_AGBY_Frame ()
 			return;
 		}
 		// entity r6 = VRGetEntWeaponInst(p, cVR_MainHand);
-		r6 = qc::VRGetEntWeaponInst(Ent (p), G->TRUE_);
+		r6 = qc::VRGetEntWeaponInst(Ent (p), G->TRUE_).ofs ();
 		// VR_AGT_Check(sprintf("agbayonet: ... and on a nailgun (weapon %g, kind %g, the off hand empty %g)", VRGetEntWeapon(p, cVR_MainHand),
 		t5 = QI(E(p)->weapon);
 		t10 = QF(t5) + (E(p)->weapon2 * 0.0f);
 		// VR_Attach_Of(r6), VR_Carry_Held(p, cVR_OffHand) == world), VRGetEntWeapon(p, cVR_MainHand) == WID_NAILGUN &&
 		t9 = qc::VR_Attach_Of(Ent (r6));
-		I(OFS_RETURN) = qc::VR_Carry_Held(Ent (p), G->cVR_OffHand);
+		I(OFS_RETURN) = qc::VR_Carry_Held(Ent (p), G->cVR_OffHand).ofs ();
 		t9 = bi::sprintf (QSTRS(72898, "agbayonet: ... and on a nailgun (weapon %g, kind %g, the off..."), t10, t9, float(I(OFS_RETURN) == G->world.ofs ())).bits ();
 		t10 = E(p)->weapon;
 		t13 = t10 + (E(p)->weapon2 * 0.0f);
@@ -644,7 +645,7 @@ void VR_AGBY_Frame ()
 		t12 = t12 && t13;
 		if (QI(t12))
 		{
-			I(OFS_RETURN) = qc::VR_Carry_Held(Ent (p), G->cVR_OffHand);
+			I(OFS_RETURN) = qc::VR_Carry_Held(Ent (p), G->cVR_OffHand).ofs ();
 			t13 = I(OFS_RETURN) == G->world.ofs ();
 		}
 		qc::VR_AGT_Check(Str (QI(t9)), float(t12 && t13));
@@ -662,7 +663,7 @@ void VR_AGBY_SpawnOne ()
 	// VR_AGPT_Clear();
 	qc::VR_AGPT_Clear ();
 	// vr_agt_grunt = VR_AGBY_Spawn(WID_SHOTGUN, 160, "1");
-	G->vr_agt_grunt = Ent (qc::VR_AGBY_Spawn (4.0f, 160.0f, QSTRS(54853, "1")));
+	G->vr_agt_grunt = qc::VR_AGBY_Spawn (4.0f, 160.0f, QSTRS(54853, "1"));
 	// VR_AGT_Hunt(vr_agt_grunt);
 	qc::VR_AGT_Hunt (G->vr_agt_grunt);
 	// VR_AGBY_Has(vr_agt_grunt)));
@@ -685,7 +686,7 @@ void VR_AGBY_StripFrame ()
 	const FnFrame frame (fnum::VR_AGBY_StripFrame);
 	float t1 = F(87701); // (read before written on a path: the VM's slot)
 	float side, s, t0;
-	int p, g_, t, ternary, os;
+	int p, g_, t, ternary;
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
@@ -698,7 +699,7 @@ void VR_AGBY_StripFrame ()
 		// VR_AGPT_Clear();
 		qc::VR_AGPT_Clear();
 		// vr_agt_grunt = g = VR_AGBY_Spawn(WID_SHOTGUN, 110, "1");
-		I(OFS_RETURN) = qc::VR_AGBY_Spawn(4.0f, 110.0f, QSTRS(54853, "1"));
+		I(OFS_RETURN) = qc::VR_AGBY_Spawn(4.0f, 110.0f, QSTRS(54853, "1")).ofs ();
 		g_ = I(OFS_RETURN);
 		G->vr_agt_grunt = Ent (I(OFS_RETURN));
 		// if(!vr_agby_tgt)
@@ -771,13 +772,13 @@ void VR_AGBY_StripFrame ()
 			return;
 		}
 		// entity os = self;
-		os = G->self.ofs ();
 		// self = g;
-		G->self = Ent (g_);
-		// VR_AGP_Thrust();
-		qc::VR_AGP_Thrust();
-		// self = os;
-		G->self = Ent (os);
+		{
+			const SelfScope selfScope{Ent (g_)};
+			// VR_AGP_Thrust();
+			qc::VR_AGP_Thrust();
+			// self = os;
+		}
 		// vr_agt_step = 2;
 		G->vr_agt_step = 2.0f;
 	}
@@ -842,7 +843,7 @@ void VR_AGBY_LoopFrame (float atYou)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGBY_LoopFrame);
 	float ok, most, t0, t1;
-	int p, g_, ternary, ternary_77503, t, ternary_77505, ternary_77507, os;
+	int p, g_, ternary, ternary_77503, t, ternary_77505, ternary_77507;
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
@@ -869,7 +870,7 @@ void VR_AGBY_LoopFrame (float atYou)
 			qc::VR_AGT_Remove(G->vr_agby_lg);
 		}
 		// vr_agt_grunt = g = VR_AGBY_Spawn(WID_SHOTGUN, 110, "1");
-		I(OFS_RETURN) = qc::VR_AGBY_Spawn(4.0f, 110.0f, QSTRS(54853, "1"));
+		I(OFS_RETURN) = qc::VR_AGBY_Spawn(4.0f, 110.0f, QSTRS(54853, "1")).ofs ();
 		g_ = I(OFS_RETURN);
 		G->vr_agt_grunt = Ent (I(OFS_RETURN));
 		// vr_agby_lg = g;
@@ -1011,15 +1012,15 @@ void VR_AGBY_LoopFrame (float atYou)
 		return;
 	}
 	// entity os = self;
-	os = G->self.ofs ();
 	// self = g;
-	G->self = Ent (g_);
-	// VR_AGP_Thrust();
-	qc::VR_AGP_Thrust();
-	// self.vr_ag_act_hit = 2; // (no blow dealt: harmless, at you too)
-	game::self ().set (&qfields::vr_ag_act_hit, 2.0f);
-	// self = os;
-	G->self = Ent (os);
+	{
+		const SelfScope selfScope{Ent (g_)};
+		// VR_AGP_Thrust();
+		qc::VR_AGP_Thrust();
+		// self.vr_ag_act_hit = 2; // (no blow dealt: harmless, at you too)
+		game::self ().set (&qfields::vr_ag_act_hit, 2.0f);
+		// self = os;
+	}
 	// vr_agby_loops = vr_agby_loops + 1;
 	G->vr_agby_loops = G->vr_agby_loops + 1.0f;
 	// vr_agby_min = 0;
@@ -1056,7 +1057,7 @@ void VR_AGBY_ChancesBack ()
 void VR_AGBY_Spawn ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AGBY_Spawn (F(OFS_PARM0), F(OFS_PARM1), Str (I(OFS_PARM2)));
+	I(OFS_RETURN) = qc::VR_AGBY_Spawn (F(OFS_PARM0), F(OFS_PARM1), Str (I(OFS_PARM2))).ofs ();
 }
 void VR_AGBY_Has ()
 {

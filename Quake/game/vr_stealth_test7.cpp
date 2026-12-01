@@ -51,7 +51,7 @@ namespace qc
 {
 
 // vr_stealth_test7.qc:39
-int VR_STT7_Name ()
+game::Str VR_STT7_Name ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT7_Name);
@@ -67,35 +67,35 @@ int VR_STT7_Name ()
 		{
 			ternary = QSTR(56310, "fight");
 		}
-		return bi::sprintf (QSTRS(56308, "%s%g"), ternary, G->stt7_lift).id ();
+		return bi::sprintf (QSTRS(56308, "%s%g"), ternary, G->stt7_lift);
 	}
 	// if(stt7_case == 0) { return "investigate"; }
 	if (G->stt7_case == 0.0f)
 	{
-		return QSTR(56309, "investigate");
+		return game::Str (QSTR(56309, "investigate"));
 	}
 	// if(stt7_case == 1) { return "fight"; }
 	if (G->stt7_case == 1.0f)
 	{
-		return QSTR(56310, "fight");
+		return game::Str (QSTR(56310, "fight"));
 	}
 	// if(stt7_case == 3) { return "bot"; }
 	if (G->stt7_case == 3.0f)
 	{
-		return QSTR(56311, "bot");
+		return game::Str (QSTR(56311, "bot"));
 	}
 	// if(stt7_case == 4) { return sprintf("under%g", stt7_lift); }
 	if (G->stt7_case == 4.0f)
 	{
-		return bi::sprintf (QSTRS(56312, "under%g"), G->stt7_lift).id ();
+		return bi::sprintf (QSTRS(56312, "under%g"), G->stt7_lift);
 	}
 	// if(stt2_step == 133) { return sprintf("ride%g", stt7_lift); }
 	if (G->stt2_step == 133.0f)
 	{
-		return bi::sprintf (QSTRS(56313, "ride%g"), G->stt7_lift).id ();
+		return bi::sprintf (QSTRS(56313, "ride%g"), G->stt7_lift);
 	}
 	// return "ride";
-	return QSTR(56314, "ride");
+	return game::Str (QSTR(56314, "ride"));
 }
 
 // vr_stealth_test7.qc:50
@@ -255,7 +255,7 @@ void VR_STT7_Release ()
 }
 
 // vr_stealth_test7.qc:113
-int VR_STT7_Shaft (float n)
+Ent VR_STT7_Shaft (float n)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT7_Shaft);
@@ -272,7 +272,7 @@ int VR_STT7_Shaft (float n)
 			// if(n == 0) { return e; }
 			if (n == 0.0f)
 			{
-				return e;
+				return Ent (e);
 			}
 			// n = n - 1;
 			n = n - 1.0f;
@@ -281,11 +281,11 @@ int VR_STT7_Shaft (float n)
 		e = bi::find (Ent (e), fld::classname, QSTRS(56292, "plat")).ofs ();
 	}
 	// return world;
-	return G->world.ofs ();
+	return G->world;
 }
 
 // vr_stealth_test7.qc:129
-int VR_STT7_Bot ()
+Ent VR_STT7_Bot ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT7_Bot);
@@ -311,13 +311,13 @@ int VR_STT7_Bot ()
 		}
 		if (t0 && t1)
 		{
-			return b;
+			return Ent (b);
 		}
 		// }
 		b = bi::find (Ent (b), fld::classname, QSTRS(53483, "player")).ofs ();
 	}
 	// return world;
-	return G->world.ofs ();
+	return G->world;
 }
 
 // vr_stealth_test7.qc:138
@@ -350,7 +350,7 @@ void VR_STT7_Next ()
 	t0 = (G->stt7_case > G->stt7_last) && QF(t1);
 	if (QI(t0))
 	{
-		I(OFS_RETURN) = qc::VR_STT7_Shaft(G->stt7_lift + 1.0f);
+		I(OFS_RETURN) = qc::VR_STT7_Shaft(G->stt7_lift + 1.0f).ofs ();
 		t1 = QI(I(OFS_RETURN) != G->world.ofs ());
 	}
 	if (t0 && QF(t1))
@@ -381,7 +381,7 @@ void VR_STT7_Fail (game::Str xWhy)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT7_Fail);
 	// VR_Test_Check(FALSE, sprintf("%s_%s", VR_STT7_Name(), xWhy));
-	I(OFS_RETURN) = qc::VR_STT7_Name();
+	I(OFS_RETURN) = qc::VR_STT7_Name().id ();
 	bi::sprintf (QSTRS(56318, "%s_%s"), F(OFS_RETURN), xWhy);
 	qc::VR_Test_Check(G->cVR_OffHand, game::Str (QI(F(OFS_RETURN))));
 	// VR_STT7_Next();
@@ -465,7 +465,7 @@ void VR_STT7_Frame ()
 		if (G->stt2_step == 133.0f)
 		{
 			// stt7_plat = VR_STT7_Shaft(stt7_lift);
-			G->stt7_plat = Ent (qc::VR_STT7_Shaft(G->stt7_lift));
+			G->stt7_plat = qc::VR_STT7_Shaft(G->stt7_lift);
 		}
 		// for(entity e = find(world, classname, "plat"); e && stt2_step != 133; e = find(e, classname, "plat"))
 		e = bi::find (G->world, fld::classname, QSTRS(56292, "plat")).ofs ();
@@ -556,7 +556,7 @@ void VR_STT7_Frame ()
 		if (G->stt7_case == 3.0f)
 		{
 			// stt7_m = VR_STT7_Bot();
-			G->stt7_m = Ent (qc::VR_STT7_Bot());
+			G->stt7_m = qc::VR_STT7_Bot();
 			// if(stt7_m == world)
 			if (G->stt7_m == G->world)
 			{
@@ -586,7 +586,7 @@ void VR_STT7_Frame ()
 		if (G->stt7_case == 4.0f)
 		{
 			// stt7_m = VR_STT2_Spawn(stt7_mid, 0, 0);
-			G->stt7_m = Ent (qc::VR_STT2_Spawn(G->stt7_mid, 0.0f, 0.0f));
+			G->stt7_m = qc::VR_STT2_Spawn(G->stt7_mid, 0.0f, 0.0f);
 			// setorigin(p, [(stt7_plat.absmin_x + stt7_plat.absmax_x) * 0.5, (stt7_plat.absmin_y + stt7_plat.absmax_y) * 0.5,
 			t0 = (E(G->stt7_plat)->absmin.x + E(G->stt7_plat)->absmax.x) * 0.5f;
 			t1 = QI((E(G->stt7_plat)->absmin.y + E(G->stt7_plat)->absmax.y) * 0.5f);
@@ -600,7 +600,7 @@ void VR_STT7_Frame ()
 		else if (G->stt7_case == 0.0f)
 		{
 			// stt7_m = VR_STT2_Spawn(spot, vectoyaw(stt7_mid - spot), 0);
-			G->stt7_m = Ent (qc::VR_STT2_Spawn(spot, bi::vectoyaw (G->stt7_mid - spot), 0.0f));
+			G->stt7_m = qc::VR_STT2_Spawn(spot, bi::vectoyaw (G->stt7_mid - spot), 0.0f);
 			// setorigin(p, [(stt7_plat.absmin_x + stt7_plat.absmax_x) * 0.5, (stt7_plat.absmin_y + stt7_plat.absmax_y) * 0.5,
 			t0 = (E(G->stt7_plat)->absmin.x + E(G->stt7_plat)->absmax.x) * 0.5f;
 			t1 = QI((E(G->stt7_plat)->absmin.y + E(G->stt7_plat)->absmax.y) * 0.5f);
@@ -635,7 +635,7 @@ void VR_STT7_Frame ()
 			t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->VR_HANDGUARD_MAIN_);
 			Ent (p).set (&qfields::flags, t0);
 			// stt7_m = VR_STT2_Spawn(spot, vectoyaw(stt7_mid - spot), 5);
-			G->stt7_m = Ent (qc::VR_STT2_Spawn(spot, bi::vectoyaw (G->stt7_mid - spot), 5.0f));
+			G->stt7_m = qc::VR_STT2_Spawn(spot, bi::vectoyaw (G->stt7_mid - spot), 5.0f);
 			// p.velocity = '0 0 0';
 		}
 		Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
@@ -692,7 +692,7 @@ void VR_STT7_Frame ()
 			// VR_Stealth_Spot(stt7_m, p);
 			qc::VR_Stealth_Spot(G->stt7_m, Ent (p));
 			// bprint(sprintf("shafttest:   %s: the monster after %s (his flags %g)\n", VR_STT7_Name(), stt7_m.enemy.classname, p.flags));
-			I(OFS_RETURN) = qc::VR_STT7_Name();
+			I(OFS_RETURN) = qc::VR_STT7_Name().id ();
 			bi::bprint (bi::sprintf (QSTRS(56327, "shafttest:   %s: the monster after %s (his flags %g)\n"), F(OFS_RETURN), E(E(G->stt7_m)->enemy)->classname.bits (), E(p)->flags));
 			// stt7_entered = 0;
 		}
@@ -710,7 +710,7 @@ void VR_STT7_Frame ()
 		if (QI(t0))
 		{
 			// bprint(sprintf("shafttest:   %s %.0f s: the monster at %v (state %g, phase %g), the shaft at %v\n", VR_STT7_Name(),
-			I(OFS_RETURN) = qc::VR_STT7_Name();
+			I(OFS_RETURN) = qc::VR_STT7_Name().id ();
 			// t, stt7_m.origin, stt7_m.stl_state, stt7_m.stl_phase, stt7_mid));
 			bi::bprint (bi::sprintf (QSTRS(56328, "shafttest:   %s %.0f s: the monster at %v (state %g, phase %..."), F(OFS_RETURN), t, E(G->stt7_m)->origin, E(G->stt7_m)->stl_state, E(G->stt7_m)->stl_phase, G->stt7_mid));
 		}
@@ -730,7 +730,7 @@ void VR_STT7_Frame ()
 				return;
 			}
 			// VR_Test_Check(TRUE, sprintf("%s_%s", VR_STT7_Name(), sprintf("walked out (%.1f s)", t)));
-			I(OFS_RETURN) = qc::VR_STT7_Name();
+			I(OFS_RETURN) = qc::VR_STT7_Name().id ();
 			t0 = F(OFS_RETURN);
 			bi::sprintf (QSTRS(56330, "walked out (%.1f s)"), t);
 			bi::sprintf (QSTRS(56318, "%s_%s"), t0, F(OFS_RETURN));
@@ -772,7 +772,7 @@ void VR_STT7_Frame ()
 			// VR_Test_Check(!VR_STT7_InLiveBy(stt7_m, 0 - cvar_hget(cvarh_vr_shaft_margin)), sprintf("%s_%s", VR_STT7_Name(),
 			t0 = 0.0f - qbi::cvar_hget(G->cvarh_vr_shaft_margin);
 			t0 = !qc::VR_STT7_InLiveBy(G->stt7_m, t0);
-			I(OFS_RETURN) = qc::VR_STT7_Name();
+			I(OFS_RETURN) = qc::VR_STT7_Name().id ();
 			// sprintf("out from under the lift (%v; the lift %v - %v)", stt7_m.origin, stt7_plat.absmin, stt7_plat.absmax)));
 			t1 = QI(F(OFS_RETURN));
 			bi::sprintf (QSTRS(56332, "out from under the lift (%v; the lift %v - %v)"), E(G->stt7_m)->origin, E(G->stt7_plat)->absmin, E(G->stt7_plat)->absmax);
@@ -799,14 +799,14 @@ void VR_STT7_Frame ()
 			}
 			// VR_Test_Check(t < 25, sprintf("%s_%s", VR_STT7_Name(), sprintf("searched (%.1f s)", t)));
 			t0 = t < 25.0f;
-			I(OFS_RETURN) = qc::VR_STT7_Name();
+			I(OFS_RETURN) = qc::VR_STT7_Name().id ();
 			t1 = QI(F(OFS_RETURN));
 			bi::sprintf (QSTRS(56333, "searched (%.1f s)"), t);
 			bi::sprintf (QSTRS(56318, "%s_%s"), t1, F(OFS_RETURN));
 			qc::VR_Test_Check(t0, game::Str (QI(F(OFS_RETURN))));
 			// VR_Test_Check(!VR_STT7_InLive(stt7_m), sprintf("%s_%s", VR_STT7_Name(), sprintf("outside the shaft (in it %g frames)", stt7_entered)));
 			t0 = !qc::VR_STT7_InLive(G->stt7_m);
-			I(OFS_RETURN) = qc::VR_STT7_Name();
+			I(OFS_RETURN) = qc::VR_STT7_Name().id ();
 			t1 = QI(F(OFS_RETURN));
 			bi::sprintf (QSTRS(56334, "outside the shaft (in it %g frames)"), G->stt7_entered);
 			bi::sprintf (QSTRS(56318, "%s_%s"), t1, F(OFS_RETURN));
@@ -830,7 +830,7 @@ void VR_STT7_Frame ()
 					return;
 				}
 				// VR_Test_Check(TRUE, sprintf("%s_%s", VR_STT7_Name(), sprintf("went in after him (%.1f s)", t)));
-				I(OFS_RETURN) = qc::VR_STT7_Name();
+				I(OFS_RETURN) = qc::VR_STT7_Name().id ();
 				t0 = F(OFS_RETURN);
 				bi::sprintf (QSTRS(56336, "went in after him (%.1f s)"), t);
 				bi::sprintf (QSTRS(56318, "%s_%s"), t0, F(OFS_RETURN));
@@ -867,14 +867,14 @@ void VR_STT7_Frame ()
 			}
 			// VR_Test_Check(t < 20, sprintf("%s_%s", VR_STT7_Name(), sprintf("waited by the shaft (%.1f s)", t)));
 			t0 = t < 20.0f;
-			I(OFS_RETURN) = qc::VR_STT7_Name();
+			I(OFS_RETURN) = qc::VR_STT7_Name().id ();
 			t1 = QI(F(OFS_RETURN));
 			bi::sprintf (QSTRS(56337, "waited by the shaft (%.1f s)"), t);
 			bi::sprintf (QSTRS(56318, "%s_%s"), t1, F(OFS_RETURN));
 			qc::VR_Test_Check(t0, game::Str (QI(F(OFS_RETURN))));
 			// VR_Test_Check(stt7_entered == 0, sprintf("%s_%s", VR_STT7_Name(), sprintf("never in the raised lift's shaft (%g frames)", stt7_entered)));
 			t0 = G->stt7_entered == 0.0f;
-			I(OFS_RETURN) = qc::VR_STT7_Name();
+			I(OFS_RETURN) = qc::VR_STT7_Name().id ();
 			t1 = QI(F(OFS_RETURN));
 			bi::sprintf (QSTRS(56338, "never in the raised lift's shaft (%g frames)"), G->stt7_entered);
 			bi::sprintf (QSTRS(56318, "%s_%s"), t1, F(OFS_RETURN));
@@ -903,14 +903,14 @@ void VR_STT7_Frame ()
 		d6 = qbi::vlen(v0);
 		// VR_Test_Check(VR_STT7_InLiveBy(stt7_m, 64), sprintf("%s_%s", VR_STT7_Name(), sprintf("waits by the shaft's edge (%.0f units from its middle, from %.0f)", d6, st
 		t0 = qc::VR_STT7_InLiveBy(G->stt7_m, 64.0f);
-		I(OFS_RETURN) = qc::VR_STT7_Name();
+		I(OFS_RETURN) = qc::VR_STT7_Name().id ();
 		t1 = QI(F(OFS_RETURN));
 		bi::sprintf (QSTRS(56339, "waits by the shaft's edge (%.0f units from its middle, from ..."), d6, G->stt7_wait);
 		bi::sprintf (QSTRS(56318, "%s_%s"), t1, F(OFS_RETURN));
 		qc::VR_Test_Check(t0, game::Str (QI(F(OFS_RETURN))));
 		// VR_Test_Check(stt7_entered == 0, sprintf("%s_%s", VR_STT7_Name(), sprintf("never in the raised lift's shaft (%g frames)", stt7_entered)));
 		t0 = G->stt7_entered == 0.0f;
-		I(OFS_RETURN) = qc::VR_STT7_Name();
+		I(OFS_RETURN) = qc::VR_STT7_Name().id ();
 		t1 = QI(F(OFS_RETURN));
 		bi::sprintf (QSTRS(56338, "never in the raised lift's shaft (%g frames)"), G->stt7_entered);
 		bi::sprintf (QSTRS(56318, "%s_%s"), t1, F(OFS_RETURN));
@@ -940,7 +940,7 @@ void VR_STT7_Frame ()
 			return;
 		}
 		// VR_Test_Check(TRUE, sprintf("%s_%s", VR_STT7_Name(), sprintf("walked out (%.1f s)", t)));
-		I(OFS_RETURN) = qc::VR_STT7_Name();
+		I(OFS_RETURN) = qc::VR_STT7_Name().id ();
 		t0 = F(OFS_RETURN);
 		bi::sprintf (QSTRS(56330, "walked out (%.1f s)"), t);
 		bi::sprintf (QSTRS(56318, "%s_%s"), t0, F(OFS_RETURN));
@@ -986,7 +986,7 @@ void VR_STT7_Frame ()
 			G->stt7_wait = 1.0f;
 			// VR_Test_Check(stt7_bounces == 0, sprintf("%s_%s", VR_STT7_Name(), sprintf("down with no bounce (%g, %.1f s)", stt7_bounces, t)));
 			t0 = G->stt7_bounces == 0.0f;
-			I(OFS_RETURN) = qc::VR_STT7_Name();
+			I(OFS_RETURN) = qc::VR_STT7_Name().id ();
 			t1 = QI(F(OFS_RETURN));
 			bi::sprintf (QSTRS(56343, "down with no bounce (%g, %.1f s)"), G->stt7_bounces, t);
 			bi::sprintf (QSTRS(56318, "%s_%s"), t1, F(OFS_RETURN));
@@ -1013,7 +1013,7 @@ void VR_STT7_Frame ()
 		}
 		// VR_Test_Check(stt7_bounces == 0, sprintf("%s_%s", VR_STT7_Name(), sprintf("rode up (%.1f s, %g bounces, in the raised shaft %g frames)", t, stt7_bounces,
 		t0 = G->stt7_bounces == 0.0f;
-		I(OFS_RETURN) = qc::VR_STT7_Name();
+		I(OFS_RETURN) = qc::VR_STT7_Name().id ();
 		// stt7_entered)));
 		t1 = QI(F(OFS_RETURN));
 		bi::sprintf (QSTRS(56345, "rode up (%.1f s, %g bounces, in the raised shaft %g frames)"), t, G->stt7_bounces, G->stt7_entered);
@@ -1070,7 +1070,7 @@ namespace qct
 void VR_STT7_Name ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_STT7_Name ();
+	I(OFS_RETURN) = qc::VR_STT7_Name ().id ();
 }
 void VR_STT7_Stage ()
 {
@@ -1109,12 +1109,12 @@ void VR_STT7_Release ()
 void VR_STT7_Shaft ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_STT7_Shaft (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_STT7_Shaft (F(OFS_PARM0)).ofs ();
 }
 void VR_STT7_Bot ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_STT7_Bot ();
+	I(OFS_RETURN) = qc::VR_STT7_Bot ().ofs ();
 }
 void VR_STT7_Next ()
 {

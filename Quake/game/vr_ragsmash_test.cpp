@@ -51,6 +51,7 @@ constexpr int VR_RagSmash_TestFrame = 20877;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -944,7 +945,7 @@ void VR_RST_Begin (Ent p)
 	fw = qbi::normalize(fw);
 	// vr_rst_g = VR_Test_Spawn(p, 0, p.origin + fw * 128, vectoyaw(fw * -1));
 	v0 = E(p)->origin + (fw * 128.0f);
-	G->vr_rst_g = Ent (qc::VR_Test_Spawn(p, 0.0f, v0, bi::vectoyaw (fw * -1.0f)));
+	G->vr_rst_g = qc::VR_Test_Spawn(p, 0.0f, v0, bi::vectoyaw (fw * -1.0f));
 	// if(vr_rst_g == world)
 	if (G->vr_rst_g == G->world)
 	{
@@ -965,7 +966,7 @@ void VR_RST_Begin (Ent p)
 }
 
 // vr_ragsmash_test.qc:141
-int VR_RWG_Variant (float v)
+Str VR_RWG_Variant (float v)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RWG_Variant);
@@ -974,7 +975,7 @@ int VR_RWG_Variant (float v)
 	if (v == 0.0f)
 	{
 		ternary = QSTR(72624, "all on");
-		return ternary;
+		return Str (ternary);
 	}
 	if (v == 1.0f)
 	{
@@ -993,7 +994,7 @@ int VR_RWG_Variant (float v)
 		ternary_77501 = ternary_77502;
 	}
 	ternary = ternary_77501;
-	return ternary;
+	return Str (ternary);
 }
 
 // vr_ragsmash_test.qc:144
@@ -1086,7 +1087,7 @@ void VR_RWG_Spawn (Ent p)
 	// VR_RWG_SetVariant(VR_RWG_Var());
 	qc::VR_RWG_SetVariant(qc::VR_RWG_Var());
 	// vr_rwg_g = VR_Test_Spawn(p, kind, vr_rwg_spot, vectoyaw(p.origin - vr_rwg_spot));
-	G->vr_rwg_g = Ent (qc::VR_Test_Spawn(p, kind, G->vr_rwg_spot, bi::vectoyaw (E(p)->origin - G->vr_rwg_spot)));
+	G->vr_rwg_g = qc::VR_Test_Spawn(p, kind, G->vr_rwg_spot, bi::vectoyaw (E(p)->origin - G->vr_rwg_spot));
 	// vr_rwg_state = 1;
 	G->vr_rwg_state = 1.0f;
 	// vr_rwg_frames = 0;
@@ -1184,7 +1185,7 @@ void VR_RWG_Finish ()
 			ternary = QSTR(55662, "grunt");
 		}
 		t0 = 4.0f * qbi::floor(c / 4.0f);
-		I(OFS_RETURN) = qc::VR_RWG_Variant(c - t0);
+		I(OFS_RETURN) = qc::VR_RWG_Variant(c - t0).id ();
 		cell = bi::sprintf (QSTRS(60272, "%s, %s"), ternary, F(OFS_RETURN)).id ();
 		// string height = sprintf("its middle %.1f units up while a ragdoll", vr_rwg_sum_h[c] / max(1, vr_rwg_sum_n[c]));
 		qc::ArrayGet_vr_rwg_sum_h(c);
@@ -1217,7 +1218,7 @@ void VR_RWG_Frame (Ent p)
 	const FnFrame frame (fnum::VR_RWG_Frame);
 	float t2 = F(87690); // (read before written on a path: the VM's slot)
 	float w, open, ternary, ternary_77504, ternary_77505, ternary_77507, rag, ternary_77509, ternary_77510, near_, propped, ternary_77516, ternary_77517, ternary_77518, ternary_77519, c, tick, ternary_77522, hmean, t0;
-	int g_, oldSelf, how, ternary_77525, ternary_77526, ternary_77527, cell, ternary_77529;
+	int g_, how, ternary_77525, ternary_77526, ternary_77527, cell, ternary_77529;
 	glm::vec3 mid, v0, v1;
 	// entity g = vr_rwg_g;
 	g_ = G->vr_rwg_g.ofs ();
@@ -1347,30 +1348,30 @@ void VR_RWG_Frame (Ent p)
 		// g.enemy = p;
 		Ent (g_).set (&qfields::enemy, p);
 		// entity oldSelf = self;
-		oldSelf = G->self.ofs ();
 		// self = p;
-		G->self = p;
-		// vr_bash_exhaust_dmg = 0;
-		G->vr_bash_exhaust_dmg = 0.0f;
-		// vr_bash_exhaust_push = 0;
-		G->vr_bash_exhaust_push = 0.0f;
-		// VR_Bash_Hit(g, g.origin + '0 0 16', vr_rst_way * (VR_RWG_Var() == 3 ? -1 : 1), QVR_HITKIND_SHOVE, -1, 0,
-		v0 = E(g_)->origin + glm::vec3(0.0f, 0.0f, 16.0f);
-		t0 = qc::VR_RWG_Var() == 3.0f;
-		if (QI(t0))
 		{
-			ternary_77507 = -1.0f;
+			const SelfScope selfScope (p);
+			// vr_bash_exhaust_dmg = 0;
+			G->vr_bash_exhaust_dmg = 0.0f;
+			// vr_bash_exhaust_push = 0;
+			G->vr_bash_exhaust_push = 0.0f;
+			// VR_Bash_Hit(g, g.origin + '0 0 16', vr_rst_way * (VR_RWG_Var() == 3 ? -1 : 1), QVR_HITKIND_SHOVE, -1, 0,
+			v0 = E(g_)->origin + glm::vec3(0.0f, 0.0f, 16.0f);
+			t0 = qc::VR_RWG_Var() == 3.0f;
+			if (QI(t0))
+			{
+				ternary_77507 = -1.0f;
+			}
+			else
+			{
+				ternary_77507 = 1.0f;
+			}
+			v1 = G->vr_rst_way * ternary_77507;
+			// VR_Shove_HandsPush(TRUE));
+			F(OFS_RETURN) = qc::VR_Shove_HandsPush(G->TRUE_);
+			qc::VR_Bash_Hit(Ent (g_), v0, v1, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, -1.0f, 0.0f, F(OFS_RETURN));
+			// self = oldSelf;
 		}
-		else
-		{
-			ternary_77507 = 1.0f;
-		}
-		v1 = G->vr_rst_way * ternary_77507;
-		// VR_Shove_HandsPush(TRUE));
-		F(OFS_RETURN) = qc::VR_Shove_HandsPush(G->TRUE_);
-		qc::VR_Bash_Hit(Ent (g_), v0, v1, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, -1.0f, 0.0f, F(OFS_RETURN));
-		// self = oldSelf;
-		G->self = Ent (oldSelf);
 		// vr_rwg_hsum = 0;
 		G->vr_rwg_hsum = 0.0f;
 		// vr_rwg_state = 3;
@@ -1555,7 +1556,7 @@ void VR_RWG_Frame (Ent p)
 	{
 		ternary_77529 = QSTR(55662, "grunt");
 	}
-	I(OFS_RETURN) = qc::VR_RWG_Variant(qc::VR_RWG_Var());
+	I(OFS_RETURN) = qc::VR_RWG_Variant(qc::VR_RWG_Var()).id ();
 	// vr_rwg_trial - 3 * c);
 	cell = bi::sprintf (QSTRS(72651, "%s, %s, %g"), ternary_77529, F(OFS_RETURN), G->vr_rwg_trial - (3.0f * c)).id ();
 	// vr_rwg_rag * tick, vr_rwg_wallf * tick, vr_rwg_prop * tick, vr_rwg_wallmost * tick, how));
@@ -1940,7 +1941,7 @@ void VR_RST_Begin ()
 void VR_RWG_Variant ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_RWG_Variant (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_RWG_Variant (F(OFS_PARM0)).id ();
 }
 void VR_RWG_Var ()
 {

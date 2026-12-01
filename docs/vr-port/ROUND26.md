@@ -13726,6 +13726,13 @@ installer self-test (dlss) 1/1. Details, numbers and open points: TEMPORAL.md 9b
 - Not built: 9c.5's intensity/tone/model/mask rows (OptiScaler_DLSSNR documents no ini keys for them: they wait for NVIDIA's
   SDK). The On case on a real injector is untested (needs his own OptiScaler_DLSSNR and DLL; officially RTX 50).
 
+## qcidiom11: typed returns, 7 more builtin cores, step 7 begun (scoped self swaps)
+
+- Typed returns on 610 qc:: functions (Ent 350, Str 260; Misc/quakevr/game_returns.py), 7 more value cores (setmodel,
+  cvar_set, ftos, vtos, tracebox, makeforward, isragdoll), 334 self swaps as `const SelfScope` (Misc/quakevr/game_self.py
+  --swaps; --plan proposes 4,406 functions for self as a parameter, not applied). Details: GAME_CPP_IDIOMS.md
+  "qcidiom11"; QUAKEC_MIGRATION.md 10.3 (passes 5-6, and new QuakeC after the steps).
+- Proof per batch: the 5 game_idiom_hash scenes identical to the base, saveload 30/0; the agrunt batch once at the end.
 ## Quest scenario survey on beta7 (branch agent/questopt6-1, 2026-12-01)
 
 One headset launch a scene (hip1m1 69 woken, ad_sepulcher and ad_magna all woken, ad_tears, the e1m1 gib fight,

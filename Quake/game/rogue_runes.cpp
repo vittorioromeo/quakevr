@@ -120,7 +120,7 @@ void RuneTouch ()
 }
 
 // rogue_runes.qc:49
-int RuneSpawnPoint ()
+Ent RuneSpawnPoint ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::RuneSpawnPoint);
@@ -131,7 +131,7 @@ s389329:
 	// if(rune_spawn_spot != world)
 	if (!(G->rune_spawn_spot != G->world)) goto s389329;
 	// return rune_spawn_spot;
-	return G->rune_spawn_spot.ofs ();
+	return G->rune_spawn_spot;
 }
 
 // rogue_runes.qc:60
@@ -142,7 +142,7 @@ void RuneRespawn ()
 	const Ent self = game::self ();
 	int spot, t0;
 	// spot = RuneSpawnPoint();
-	spot = qc::RuneSpawnPoint();
+	spot = qc::RuneSpawnPoint().ofs ();
 	// setorigin(self, spot.origin);
 	bi::setorigin (G->self, E(spot)->origin);
 	// self.velocity_z = 300;
@@ -169,7 +169,7 @@ void SpawnRune (float r, Ent spot)
 	if (spot == G->world)
 	{
 		// spot = RuneSpawnPoint();
-		spot = Ent (qc::RuneSpawnPoint());
+		spot = qc::RuneSpawnPoint();
 	}
 	// item = spawn();
 	item = bi::spawn ().ofs ();
@@ -545,7 +545,7 @@ void RuneTouch ()
 void RuneSpawnPoint ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::RuneSpawnPoint ();
+	I(OFS_RETURN) = qc::RuneSpawnPoint ().ofs ();
 }
 void RuneRespawn ()
 {

@@ -33,6 +33,7 @@ constexpr int VR_MeleeArcTest_Frame = 4792;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
 
@@ -69,7 +70,7 @@ void VR_MeleeArcTest_Start (Ent p, float request)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MeleeArcTest_Start);
 	float mode, dist, ternary, bestd, yaw, ternary_77517, t0, t1;
-	int best, e, oself;
+	int best, e;
 	glm::vec3 d, ternary_77510, o;
 	// float mode = request - floor(request / 10) * 10;
 	t0 = qbi::floor(request / 10.0f) * 10.0f;
@@ -179,20 +180,20 @@ void VR_MeleeArcTest_Start (Ent p, float request)
 		Ent (best).set (&qfields::delay, 0.0f);
 	}
 	// entity oself = self;
-	oself = G->self.ofs ();
 	// self = best;
-	G->self = Ent (best);
-	// if(!AD_TestWake(p)) // AD support: AD's monsters by AD's AI
-	t0 = qc::AD_TestWake(p);
-	if (!QI(t0))
 	{
-		// self.enemy = p;
-		game::self ().set (&qfields::enemy, p);
-		// FoundTarget();
-		qc::FoundTarget();
+		const SelfScope selfScope{Ent (best)};
+		// if(!AD_TestWake(p)) // AD support: AD's monsters by AD's AI
+		t0 = qc::AD_TestWake(p);
+		if (!QI(t0))
+		{
+			// self.enemy = p;
+			game::self ().set (&qfields::enemy, p);
+			// FoundTarget();
+			qc::FoundTarget();
+		}
+		// self = oself;
 	}
-	// self = oself;
-	G->self = Ent (oself);
 	// best.angles_y = anglemod(yaw); // (as set: waking may turn it)
 	bi::anglemod (yaw);
 	QSETF(best, fld::angles_y, 351917, F(OFS_RETURN));

@@ -634,9 +634,9 @@ void VR_AGAIT_Begin ()
 	if ((G->vr_agait_kind == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) && QCPP_ENOT(G->vr_agait_lying))
 	{
 		// entity src = VR_AGT_Spawn(WID_SHOTGUN, 300);
-		src = qc::VR_AGT_Spawn(4.0f, 300.0f);
+		src = qc::VR_AGT_Spawn(4.0f, 300.0f).ofs ();
 		// vr_agait_lying = VR_AG_DropHeld(src, '0 0 0');
-		G->vr_agait_lying = Ent (qc::VR_AG_DropHeld(Ent (src), glm::vec3(0.0f, 0.0f, 0.0f)));
+		G->vr_agait_lying = qc::VR_AG_DropHeld(Ent (src), glm::vec3(0.0f, 0.0f, 0.0f));
 		// VR_AGT_Remove(src);
 		qc::VR_AGT_Remove(Ent (src));
 		// vr_agait_t0 = time;
@@ -645,7 +645,7 @@ void VR_AGAIT_Begin ()
 		return;
 	}
 	// vr_agt_grunt = VR_AGT_Spawn(vr_agait_wid, dist);
-	G->vr_agt_grunt = Ent (qc::VR_AGT_Spawn(G->vr_agait_wid, dist));
+	G->vr_agt_grunt = qc::VR_AGT_Spawn(G->vr_agait_wid, dist);
 	// entity g = vr_agt_grunt;
 	g_ = G->vr_agt_grunt.ofs ();
 	// if(vr_agait_native)
@@ -1101,7 +1101,7 @@ void VR_AGLT_Frame ()
 		// VR_AGPT_Clear();
 		qc::VR_AGPT_Clear();
 		// vr_agt_grunt = VR_AGT_Spawn(WID_SHOTGUN, 120);
-		G->vr_agt_grunt = Ent (qc::VR_AGT_Spawn(4.0f, 120.0f));
+		G->vr_agt_grunt = qc::VR_AGT_Spawn(4.0f, 120.0f);
 		// g = vr_agt_grunt;
 		g_ = G->vr_agt_grunt.ofs ();
 		// p.flags = p.flags | FL_NOTARGET;

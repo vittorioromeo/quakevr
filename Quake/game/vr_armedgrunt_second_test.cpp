@@ -142,9 +142,9 @@ void VR_AGSN_Frame ()
 			Ent (p).set (&qfields::flags, (float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_));
 			// vr_agsn_g = VR_AGT_Spawn(WID_SHOTGUN, 260);
 		}
-		G->vr_agsn_g = Ent (qc::VR_AGT_Spawn(4.0f, 260.0f));
+		G->vr_agsn_g = qc::VR_AGT_Spawn(4.0f, 260.0f);
 		// entity src = VR_AGT_Spawn(WID_NAILGUN, 220);
-		src = qc::VR_AGT_Spawn(6.0f, 220.0f);
+		src = qc::VR_AGT_Spawn(6.0f, 220.0f).ofs ();
 		// vector at = src.origin;
 		at = E(src)->origin;
 		// VR_AG_DropHeld(src, '0 0 0');
@@ -152,7 +152,7 @@ void VR_AGSN_Frame ()
 		// VR_AGT_Remove(src);
 		qc::VR_AGT_Remove(Ent (src));
 		// vr_agsn_w = VR_AGT_LyingNear(at);
-		G->vr_agsn_w = Ent (qc::VR_AGT_LyingNear(at));
+		G->vr_agsn_w = qc::VR_AGT_LyingNear(at);
 		// makevectors(vr_agsn_g.angles);
 		bi::makevectors (E(G->vr_agsn_g)->angles);
 		// vector spot = vr_agsn_g.origin + v_right * VR_AGSN_Dist(c);

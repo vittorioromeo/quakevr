@@ -54,6 +54,7 @@ constexpr int VR_DRP_ShowLines = 20338;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -67,19 +68,18 @@ float VR_DRP_PlayerSeg (Ent pl, float h)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DRP_PlayerSeg);
 	float ok;
-	int was;
 	glm::vec3 grip;
 	bool t0;
 	// entity was = self;
-	was = G->self.ofs ();
 	// self = pl; // (VR_Melee_Line's helpers read self: VR_Parry_HandFor)
-	G->self = pl;
-	// float ok = VR_Parry_WeaponLine(pl, h);
-	ok = qc::VR_Parry_WeaponLine(pl, h);
-	// vector grip = vr_mline_grip;
-	grip = G->vr_mline_grip;
-	// self = was;
-	G->self = Ent (was);
+	{
+		const SelfScope selfScope (pl);
+		// float ok = VR_Parry_WeaponLine(pl, h);
+		ok = qc::VR_Parry_WeaponLine(pl, h);
+		// vector grip = vr_mline_grip;
+		grip = G->vr_mline_grip;
+		// self = was;
+	}
 	// if(!ok)
 	if (!QI(ok))
 	{

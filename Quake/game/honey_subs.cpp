@@ -28,6 +28,7 @@ constexpr int DelayCenterprint_think = 8432;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
 
@@ -78,15 +79,12 @@ void SUB_Activate (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SUB_Activate);
-	int t0;
 	// tmp = self;
-	t0 = G->self.ofs ();
 	// self = e;
-	G->self = e;
+	const SelfScope selfScope (e);
 	// SUB_UseTargets();
 	qc::SUB_UseTargets();
 	// self = tmp;
-	G->self = Ent (t0);
 	// }
 }
 

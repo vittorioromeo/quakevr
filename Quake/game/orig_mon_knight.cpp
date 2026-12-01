@@ -246,7 +246,7 @@ void kn_idle_sound ()
 		if (!qc::VR_OtherFlags() && (float)((int)self->spawnflags & (int)2.0f))
 		{
 			// sound(self, CHAN_VOICE, VR_StatueFile("statue/idle.wav", "knight/idle.wav"), 1, ATTN_IDLE);
-			I(OFS_RETURN) = qc::VR_StatueFile(QSTRS(61984, "statue/idle.wav"), QSTRS(55559, "knight/idle.wav"));
+			I(OFS_RETURN) = qc::VR_StatueFile(QSTRS(61984, "statue/idle.wav"), QSTRS(55559, "knight/idle.wav")).id ();
 			qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QI(F(OFS_RETURN))), 1.0f, G->VR_ATT_DAGGER_);
 			// };
 			return;
@@ -867,7 +867,7 @@ void knight_pain (Ent, float)
 	if (!qc::VR_OtherFlags() && (float)((int)self->spawnflags & (int)2.0f))
 	{
 		// sound(self, CHAN_VOICE, VR_StatueFile("statue/pain.wav", "knight/khurt.wav"), 1, ATTN_NORM);
-		I(OFS_RETURN) = qc::VR_StatueFile(QSTRS(61968, "statue/pain.wav"), QSTRS(55558, "knight/khurt.wav"));
+		I(OFS_RETURN) = qc::VR_StatueFile(QSTRS(61968, "statue/pain.wav"), QSTRS(55558, "knight/khurt.wav")).id ();
 		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QI(F(OFS_RETURN))), 1.0f, G->TRUE_);
 		// else
 		// sound(self, CHAN_VOICE, "knight/khurt.wav", 1, ATTN_NORM);
@@ -1226,13 +1226,13 @@ void knight_die ()
 		if (!qc::VR_OtherFlags() && (float)((int)self->spawnflags & (int)2.0f))
 		{
 			// ThrowGib(VR_StatueFile("progs/statgib1.mdl", "progs/vr_rock1.mdl"), self.health);
-			I(OFS_RETURN) = qc::VR_StatueFile(QSTRS(53452, "progs/statgib1.mdl"), QSTRS(53712, "progs/vr_rock1.mdl"));
+			I(OFS_RETURN) = qc::VR_StatueFile(QSTRS(53452, "progs/statgib1.mdl"), QSTRS(53712, "progs/vr_rock1.mdl")).id ();
 			qc::ThrowGib(Str (QI(F(OFS_RETURN))), self->health);
 			// ThrowGib(VR_StatueFile("progs/statgib2.mdl", "progs/vr_rock2.mdl"), self.health);
-			I(OFS_RETURN) = qc::VR_StatueFile(QSTRS(53453, "progs/statgib2.mdl"), QSTRS(53713, "progs/vr_rock2.mdl"));
+			I(OFS_RETURN) = qc::VR_StatueFile(QSTRS(53453, "progs/statgib2.mdl"), QSTRS(53713, "progs/vr_rock2.mdl")).id ();
 			qc::ThrowGib(Str (QI(F(OFS_RETURN))), self->health);
 			// ThrowGib(VR_StatueFile("progs/statgib3.mdl", "progs/vr_rock3.mdl"), self.health);
-			I(OFS_RETURN) = qc::VR_StatueFile(QSTRS(53454, "progs/statgib3.mdl"), QSTRS(53714, "progs/vr_rock3.mdl"));
+			I(OFS_RETURN) = qc::VR_StatueFile(QSTRS(53454, "progs/statgib3.mdl"), QSTRS(53714, "progs/vr_rock3.mdl")).id ();
 			qc::ThrowGib(Str (QI(F(OFS_RETURN))), self->health);
 			// return;
 			return;
@@ -1250,7 +1250,7 @@ void knight_die ()
 	if (!qc::VR_OtherFlags() && (float)((int)self->spawnflags & (int)2.0f))
 	{
 		// sound(self, CHAN_VOICE, VR_StatueFile("statue/death.wav", "knight/kdeath.wav"), 1, ATTN_NORM);
-		I(OFS_RETURN) = qc::VR_StatueFile(QSTRS(61969, "statue/death.wav"), QSTRS(55557, "knight/kdeath.wav"));
+		I(OFS_RETURN) = qc::VR_StatueFile(QSTRS(61969, "statue/death.wav"), QSTRS(55557, "knight/kdeath.wav")).id ();
 		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QI(F(OFS_RETURN))), 1.0f, G->TRUE_);
 		// else
 		// sound(self, CHAN_VOICE, "knight/kdeath.wav", 1, ATTN_NORM);
@@ -1280,7 +1280,7 @@ void knight_pause ()
 	const FnFrame frame (fnum::knight_pause);
 	const Ent self = game::self ();
 	// sound(self, CHAN_VOICE, VR_StatueFile("statue/see.wav", "knight/ksight.wav"), 1, ATTN_NORM);
-	I(OFS_RETURN) = qc::VR_StatueFile(QSTRS(61985, "statue/see.wav"), QSTRS(53629, "knight/ksight.wav"));
+	I(OFS_RETURN) = qc::VR_StatueFile(QSTRS(61985, "statue/see.wav"), QSTRS(53629, "knight/ksight.wav")).id ();
 	qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QI(F(OFS_RETURN))), 1.0f, G->TRUE_);
 	// self.takedamage = DAMAGE_AIM;
 	self.set (&qfields::takedamage, G->VR_ATT_DAGGER_);
@@ -1377,19 +1377,19 @@ void monster_knight ()
 	if (t0 && t1)
 	{
 		// precache_model(VR_StatueFile("progs/statgib1.mdl", "progs/vr_rock1.mdl"));
-		bi::precache_model (Str (QI (QF(qc::VR_StatueFile(QSTRS(53452, "progs/statgib1.mdl"), QSTRS(53712, "progs/vr_rock1.mdl"))))));
+		bi::precache_model (Str (QI (qc::VR_StatueFile(QSTRS(53452, "progs/statgib1.mdl"), QSTRS(53712, "progs/vr_rock1.mdl")).bits ())));
 		// precache_model(VR_StatueFile("progs/statgib2.mdl", "progs/vr_rock2.mdl"));
-		bi::precache_model (Str (QI (QF(qc::VR_StatueFile(QSTRS(53453, "progs/statgib2.mdl"), QSTRS(53713, "progs/vr_rock2.mdl"))))));
+		bi::precache_model (Str (QI (qc::VR_StatueFile(QSTRS(53453, "progs/statgib2.mdl"), QSTRS(53713, "progs/vr_rock2.mdl")).bits ())));
 		// precache_model(VR_StatueFile("progs/statgib3.mdl", "progs/vr_rock3.mdl"));
-		bi::precache_model (Str (QI (QF(qc::VR_StatueFile(QSTRS(53454, "progs/statgib3.mdl"), QSTRS(53714, "progs/vr_rock3.mdl"))))));
+		bi::precache_model (Str (QI (qc::VR_StatueFile(QSTRS(53454, "progs/statgib3.mdl"), QSTRS(53714, "progs/vr_rock3.mdl")).bits ())));
 		// precache_sound(VR_StatueFile("statue/see.wav", "knight/ksight.wav"));
-		bi::precache_sound (Str (QI (QF(qc::VR_StatueFile(QSTRS(61985, "statue/see.wav"), QSTRS(53629, "knight/ksight.wav"))))));
+		bi::precache_sound (Str (QI (qc::VR_StatueFile(QSTRS(61985, "statue/see.wav"), QSTRS(53629, "knight/ksight.wav")).bits ())));
 		// precache_sound(VR_StatueFile("statue/idle.wav", "knight/idle.wav"));
-		bi::precache_sound (Str (QI (QF(qc::VR_StatueFile(QSTRS(61984, "statue/idle.wav"), QSTRS(55559, "knight/idle.wav"))))));
+		bi::precache_sound (Str (QI (qc::VR_StatueFile(QSTRS(61984, "statue/idle.wav"), QSTRS(55559, "knight/idle.wav")).bits ())));
 		// precache_sound(VR_StatueFile("statue/pain.wav", "knight/khurt.wav"));
-		bi::precache_sound (Str (QI (QF(qc::VR_StatueFile(QSTRS(61968, "statue/pain.wav"), QSTRS(55558, "knight/khurt.wav"))))));
+		bi::precache_sound (Str (QI (qc::VR_StatueFile(QSTRS(61968, "statue/pain.wav"), QSTRS(55558, "knight/khurt.wav")).bits ())));
 		// precache_sound(VR_StatueFile("statue/death.wav", "knight/kdeath.wav"));
-		bi::precache_sound (Str (QI (QF(qc::VR_StatueFile(QSTRS(61969, "statue/death.wav"), QSTRS(55557, "knight/kdeath.wav"))))));
+		bi::precache_sound (Str (QI (qc::VR_StatueFile(QSTRS(61969, "statue/death.wav"), QSTRS(55557, "knight/kdeath.wav")).bits ())));
 		// else
 		// precache_sound("knight/kdeath.wav");
 	}

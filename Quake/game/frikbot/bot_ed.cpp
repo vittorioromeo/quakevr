@@ -195,7 +195,7 @@ void bot_menu_display ()
 				break;
 			case 4:
 				// t = make_waypoint(self.origin + self.view_ofs);
-				t = qc::make_waypoint(E(G->self)->origin + E(G->self)->view_ofs);
+				t = qc::make_waypoint(E(G->self)->origin + E(G->self)->view_ofs).ofs ();
 				// if(!LinkWays(self.current_way, t))
 				t0 = qc::LinkWays(Ent (QI(E(G->self)->current_way.bits ())), Ent (t));
 				if (!QI(t0))
@@ -207,7 +207,7 @@ void bot_menu_display ()
 				break;
 			case 5:
 				// t = make_waypoint(self.origin + self.view_ofs);
-				t = qc::make_waypoint(E(G->self)->origin + E(G->self)->view_ofs);
+				t = qc::make_waypoint(E(G->self)->origin + E(G->self)->view_ofs).ofs ();
 				// if(!LinkWays(self.current_way, t))
 				t0 = qc::LinkWays(Ent (QI(E(G->self)->current_way.bits ())), Ent (t));
 				if (!QI(t0))
@@ -221,7 +221,7 @@ void bot_menu_display ()
 				break;
 			case 6:
 				// t = make_waypoint(self.origin + self.view_ofs);
-				t = qc::make_waypoint(E(G->self)->origin + E(G->self)->view_ofs);
+				t = qc::make_waypoint(E(G->self)->origin + E(G->self)->view_ofs).ofs ();
 				// if(!TeleLinkWays(self.current_way, t))
 				t0 = qc::TeleLinkWays(Ent (QI(E(G->self)->current_way.bits ())), Ent (t));
 				if (!QI(t0))
@@ -1709,7 +1709,7 @@ void bot_way_edit ()
 		if (E(G->self)->b_menu == 14.0f)
 		{
 			// t = WaypointForNum(self.b_menu_value);
-			t = qc::WaypointForNum(E(G->self)->b_menu_value);
+			t = qc::WaypointForNum(E(G->self)->b_menu_value).ofs ();
 			// if(t)
 			if (t)
 			{

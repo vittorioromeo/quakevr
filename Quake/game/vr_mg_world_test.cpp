@@ -137,7 +137,7 @@ void MG_TestFrame ()
 		return;
 	}
 	// entity fog = VR_Fog_InfoEntity(world);
-	fog = qc::VR_Fog_InfoEntity(G->world, fld::fog_info_entity);
+	fog = qc::VR_Fog_InfoEntity(G->world, fld::fog_info_entity).ofs ();
 	// mapname, fog.fog_density, fog.fog_color, p.fog_density, p.fog_color));
 	bi::dprint (bi::sprintf (QSTRS(61335, "mgworldtest: map %s world fog %.6f %v; player fog %.6f %v\n"), G->mapname, E(fog)->fog_density, E(fog)->fog_color, E(p)->fog_density, E(p)->fog_color));
 	// if(request == 1) return;

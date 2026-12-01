@@ -421,7 +421,7 @@ void ad_mammothshield_update ()
 		// self.ad_part_vel = '0 0 4';  // Move upwards ... gradually
 		self.set (&qfields::ad_part_vel, glm::vec3(0.0f, 0.0f, 4.0f));
 		// self.ad_part_emitter = ad_spawn_pemitter(self, self, self.ad_part_active, ad_PARTICLE_START_ON);
-		self.set (&qfields::ad_part_emitter, game::Ent (qc::ad_spawn_pemitter(G->self, G->self, self->ad_part_active, G->VR_ATT_DAGGER_)));
+		self.set (&qfields::ad_part_emitter, qc::ad_spawn_pemitter(G->self, G->self, self->ad_part_active, G->VR_ATT_DAGGER_));
 	}
 	// if (self.ad_estate == ad_ESTATE_DISABLE) ad_mammothshield_switchoff();
 	if (self->ad_estate == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
@@ -514,7 +514,7 @@ void ad_mammothshield_setup ()
 }
 
 // ad/ad_mon_bossmammoth.qc:428
-int ad_mammoth_devmarker ()
+Ent ad_mammoth_devmarker ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_mammoth_devmarker);
@@ -533,7 +533,7 @@ int ad_mammoth_devmarker ()
 	// setsize (ad_targ, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 	bi::setsize (Ent (ad_targ), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// return ad_targ;
-	return ad_targ;
+	return Ent (ad_targ);
 }
 
 // ad/ad_mon_bossmammoth.qc:441
@@ -1041,7 +1041,7 @@ float ad_mammoth_CheckTether ()
 	t0 = QI(qc::ad_infront(self->ad_movelast));
 	if (QF(t0) != 0.0f)
 	{
-		F(OFS_RETURN) = qc::ad_infront(Ent (QI(QF(qc::ad_SUB_entEnemyTarget()))));
+		F(OFS_RETURN) = qc::ad_infront(Ent (QI(qc::ad_SUB_entEnemyTarget().bits ())));
 	}
 	if (QF(t0) && F(OFS_RETURN))
 	{
@@ -1079,7 +1079,7 @@ void ad_mammothCheckAttack ()
 		}
 		// self.ad_enemydist = ad_range_distance(ad_SUB_entEnemyTarget(), ad_TRUE);
 	}
-	F(OFS_PARM0) = QF(qc::ad_SUB_entEnemyTarget());
+	F(OFS_PARM0) = qc::ad_SUB_entEnemyTarget().bits ();
 	F(OFS_PARM1) = G->TRUE_;
 	QCPP_CALL(597560, 2, qct::ad_range_distance);
 	self.set (&qfields::ad_enemydist, F(OFS_RETURN));
@@ -1285,7 +1285,7 @@ void ad_mammoth_laser (glm::vec3 ad_offset, float ad_side)
 		{
 			// self.ad_attack_track = ad_SUB_Tracking(ad_SUB_orgEnemyTarget(), ad_offset, ad_SUB_entEnemyTarget(), self.ad_attack_speed);
 			v0 = qc::ad_SUB_orgEnemyTarget();
-			I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget();
+			I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget().ofs ();
 			QSETV(OFS_RETURN, qc::ad_SUB_Tracking(v0, ad_offset, Ent (QI(F(OFS_RETURN))), self->ad_attack_speed));
 			self.set (&qfields::ad_attack_track, QV(OFS_RETURN));
 			// else
@@ -1293,7 +1293,7 @@ void ad_mammoth_laser (glm::vec3 ad_offset, float ad_side)
 		}
 		else
 		{
-			I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget();
+			I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget().ofs ();
 			QSETV(OFS_RETURN, qc::ad_SUB_Tracking(self->ad_attack_track, ad_offset, Ent (QI(F(OFS_RETURN))), self->ad_attack_speed));
 			self.set (&qfields::ad_attack_track, QV(OFS_RETURN));
 			// ad_vec = normalize(self.ad_attack_track - ad_org);
@@ -1484,7 +1484,7 @@ void ad_mammoth_coreattack (glm::vec3 ad_offset)
 		{
 			// self.ad_attack_track = ad_SUB_Tracking(ad_SUB_orgEnemyTarget(), ad_offset, ad_SUB_entEnemyTarget(), self.ad_attack_speed);
 			v0 = qc::ad_SUB_orgEnemyTarget();
-			I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget();
+			I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget().ofs ();
 			QSETV(OFS_RETURN, qc::ad_SUB_Tracking(v0, ad_offset, Ent (QI(F(OFS_RETURN))), self->ad_attack_speed));
 			self.set (&qfields::ad_attack_track, QV(OFS_RETURN));
 			// else
@@ -1492,7 +1492,7 @@ void ad_mammoth_coreattack (glm::vec3 ad_offset)
 		}
 		else
 		{
-			I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget();
+			I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget().ofs ();
 			QSETV(OFS_RETURN, qc::ad_SUB_Tracking(self->ad_attack_track, ad_offset, Ent (QI(F(OFS_RETURN))), self->ad_attack_speed));
 			self.set (&qfields::ad_attack_track, QV(OFS_RETURN));
 			// ad_vec = normalize(self.ad_attack_track - ad_org);
@@ -2980,7 +2980,7 @@ void ad_mammoth_framecheck ()
 	// if (!self.ad_tno1) self.ad_tno1 = ad_mammoth_devmarker();
 	if (!self->ad_tno1)
 	{
-		self.set (&qfields::ad_tno1, game::Ent (qc::ad_mammoth_devmarker()));
+		self.set (&qfields::ad_tno1, qc::ad_mammoth_devmarker());
 	}
 	// setorigin(self.ad_tno1, self.ad_finaldest);
 	bi::setorigin (self->ad_tno1, self->ad_finaldest);
@@ -3136,7 +3136,7 @@ void ad_mammoth_range ()
 		}
 		else
 		{
-			F(OFS_PARM0) = QF(qc::ad_SUB_entEnemyTarget());
+			F(OFS_PARM0) = qc::ad_SUB_entEnemyTarget().bits ();
 			F(OFS_PARM1) = G->cVR_OffHand;
 			QCPP_CALL(599745, 2, qct::ad_range_distance);
 			game::self ().set (&qfields::ad_enemydist, F(OFS_RETURN));
@@ -3906,7 +3906,7 @@ void ad_mammothshield_setup ()
 void ad_mammoth_devmarker ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::ad_mammoth_devmarker ();
+	I(OFS_RETURN) = qc::ad_mammoth_devmarker ().ofs ();
 }
 void ad_mammoth_genericgibs ()
 {

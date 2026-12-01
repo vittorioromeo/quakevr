@@ -40,6 +40,7 @@ constexpr int cu_trap_lightning = 22645;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
 
@@ -114,7 +115,7 @@ void cu_spikeshooter_fire ()
 		// sound (self, cu_CHAN_VOICE, "weapons/grenade.wav", self.volume, cu_ATTN_NORM);
 		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(56878, "weapons/grenade.wav"), self->volume, G->TRUE_);
 		// cu_e = cu_launch_grenade(self.origin, cu_dir * self.speed);
-		cu_e = qc::cu_launch_grenade(self->origin, cu_dir * self->speed);
+		cu_e = qc::cu_launch_grenade(self->origin, cu_dir * self->speed).ofs ();
 		// cu_e.touch = cu_OgreGrenadeTouch;
 		Ent (cu_e).set (&qfields::touch, G->cu_OgreGrenadeTouch);
 		// cu_e.cu_th_die = cu_OgreGrenadeExplode;
@@ -128,14 +129,14 @@ void cu_spikeshooter_fire ()
 		// sound (self, cu_CHAN_VOICE, "weapons/sgun1.wav", self.volume, cu_ATTN_NORM);
 		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(56737, "weapons/sgun1.wav"), self->volume, G->TRUE_);
 		// cu_e = cu_launch_rocket(self.origin, cu_dir * 1000);
-		cu_e = qc::cu_launch_rocket(self->origin, cu_dir * 1000.0f);
+		cu_e = qc::cu_launch_rocket(self->origin, cu_dir * 1000.0f).ofs ();
 		// }
 		return;
 	}
 	// sound (self, cu_CHAN_VOICE, "weapons/spike2.wav", self.volume, cu_ATTN_NORM);
 	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(56731, "weapons/spike2.wav"), self->volume, G->TRUE_);
 	// cu_e = cu_launch_nail (self.origin, cu_dir * 500);
-	cu_e = qc::cu_launch_nail(self->origin, cu_dir * 500.0f);
+	cu_e = qc::cu_launch_nail(self->origin, cu_dir * 500.0f).ofs ();
 	// if (self.spawnflags & cu_SF_SHOOT_SUPERSPIKE)
 	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
@@ -413,7 +414,7 @@ void cu_trap_lightning_fire ()
 	float t2 = F(87873); // (read before written on a path: the VM's slot)
 	float cu_i;
 	int t1 = I(87872); // (read before written on a path: the VM's slot)
-	int cu_last, cu_oself, t0;
+	int cu_last, t0;
 	glm::vec3 cu_tgt, cu_org, cu_nudge;
 	// float cu_i = 0;
 	cu_i = 0.0f;
@@ -421,7 +422,7 @@ void cu_trap_lightning_fire ()
 	if (!E(G->self)->enemy)
 	{
 		// self.enemy = cu_findunlockedtarget(self, world);
-		I(OFS_RETURN) = qc::cu_findunlockedtarget(G->self, G->world);
+		I(OFS_RETURN) = qc::cu_findunlockedtarget(G->self, G->world).ofs ();
 		game::self ().set (&qfields::enemy, Ent (I(OFS_RETURN)));
 	}
 	// if (!self.enemy)
@@ -641,15 +642,13 @@ s810311:
 					bi::ftos (E(G->self)->cu_strength);
 					qc::cu_dprint4(game::Str (t0), QSTRS(53739, " "), game::Str (QI(F(OFS_RETURN))), QSTRS(76016, " zapping cthon with a thing\n"));
 					// cu_oself = self;
-					cu_oself = G->self.ofs ();
 					// self = trace_ent;
-					G->self = G->trace_ent;
+					const SelfScope selfScope (G->trace_ent);
 					// self.health = self.health - 1;
 					game::self ().set (&qfields::health, E(G->self)->health - 1.0f);
 					// cu_boss_pain(cu_activator, 1);
 					qc::cu_boss_pain(G->cu_activator, 1.0f);
 					// self = cu_oself;
-					G->self = Ent (cu_oself);
 				}
 				// } while (cu_i < 8 && trace_ent != world);
 			}
