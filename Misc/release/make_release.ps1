@@ -885,7 +885,7 @@ Say "FGD: ok"
 Step "Engine and game code (CMake preset release-dist: ThinLTO, release flavour, $versionText)"
 # (QVR_RELEASE's version is VERSION's: the build would ship another one than this release's)
 $versionNow = "$(Get-Content -LiteralPath $versionFile -TotalCount 1)".Trim()
-if ($versionNow -ne $Version) { throw "VERSION says $versionNow, this release is $Version: bump VERSION (-BumpVersion)" }
+if ($versionNow -ne $Version) { throw "VERSION says $versionNow, this release is ${Version}: bump VERSION (-BumpVersion)" }
 $buildArgs = @("Misc\quakevr\qvr_paths.py", "build", "release-dist")
 if ($Rebuild) { $buildArgs += "--clean-first" }
 Invoke-Logged $python $buildArgs (Join-Path $logs "build.log") | Out-Null
