@@ -22,6 +22,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef QUAKE_INPUT_H
 #define QUAKE_INPUT_H
 
+// QVR BEGIN: includes (includes rounds) and C linkage for the C++ files
 #include "q_defs.h"
 #include "protocol.h"
 #include "keys.h"
@@ -30,6 +31,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 extern "C" {
 #endif
 
+// QVR END
 // input.h -- external (non-keyboard) input devices
 
 void IN_Init (void);
@@ -41,6 +43,7 @@ void IN_Commands (void);
 
 // mouse moved by dx and dy pixels
 void IN_MouseMotion(int dx, int dy);
+// QVR BEGIN: splitscreen pads and the tests' mock input
 void IN_MockMouseMotion (int dx, int dy); // QVR: the tests' mouse (focus aside; vr_flatleanmouse_test)
 
 // QVR: splitscreen (docs/vr-port/SPLITSCREEN.md, phase 2): up to four game controllers open, pad k driving the seat
@@ -59,6 +62,7 @@ void IN_PadSetUnseated (int k, qboolean unseated);
 void IN_JoyMove (usercmd_t *cmd);
 void IN_MouseMove (usercmd_t *cmd);
 void IN_MockKeyboardKey (int key, qboolean down); // a key event as the keyboard's (an SDL event, IN_SendKeyEvents)
+// QVR END
 
 //
 // controller gyro
@@ -124,7 +128,7 @@ void IN_Deactivate (qboolean free_cursor);
 void IN_DeactivateForConsole (void);
 void IN_DeactivateForMenu (void);
 
-#ifdef __cplusplus
+#ifdef __cplusplus // QVR: C linkage for the C++ files
 }
 #endif
 #endif

@@ -23,11 +23,13 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef _QUAKE_KEYS_H
 #define _QUAKE_KEYS_H
 
+// QVR BEGIN: includes (includes rounds; textedit)
 #include "q_defs.h"
 #include "q_filefwd.h" // QVR (includes-8): FILE without <stdio.h>
 #include "keys_seat.h"
 
 #include "vr/vr_textedit.h" // QVR (textedit): the one text-field editor
+// QVR END
 
 //
 // gamepad button definitions
@@ -79,10 +81,12 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 	def (K_TOUCHPAD_ALT,	/*auto*/,		NULL,				"TOUCHPAD (alt)",			NULL)				\
 
 
+// QVR BEGIN: C linkage for the C++ files
 #ifdef __cplusplus
 extern "C" {
 #endif
 
+// QVR END
 //
 // these are the key numbers that should be passed to Key_Event
 //
@@ -180,10 +184,12 @@ typedef enum keycode_t
 	NUM_KEYCODES,
 } keycode_t;
 
+// QVR: was #define MAX_KEYS 256 (moved to keys_seat.h: splitscreen)
 COMPILE_TIME_ASSERT (too_many_keycodes, NUM_KEYCODES <= MAX_KEYS);
 
 #define	MAXCMDLINE	256
 
+// QVR: was typedef enum {...} keydest_t; (moved to keys_seat.h: splitscreen)
 typedef enum textmode_t
 {
 	TEXTMODE_OFF,		// no char events
@@ -210,18 +216,22 @@ typedef enum
 } keydevicemask_t;
 
 extern keydest_t	key_dest;
+// QVR BEGIN: splitscreen: the seat's key destination; was extern char *keybindings[MAX_KEYS] (per seat: keys_seat.h)
 // QVR: splitscreen phase 9, splitopts: where the current seat's keys go. Every seat's with one seat in play, or with
 // scr_splitmenu 1: key_dest, as always. Else key_menu for the seat whose menu is open (VR_MenuSeatOwner) and key_game for
 // the others; the console and the chat line are seat 1's.
 keydest_t Key_SeatDest (void);
 
+// QVR END
 
+// QVR BEGIN: splitscreen: per-seat keys; was extern qboolean joy_altmodifier_pressed (per seat: keys_seat.h)
 seatkeys_t *Key_Seat (void);			// the current seat's (vr_seat.cpp)
 seatkeys_t *Key_SeatOf (int seat);		// seat 0..3's
 void Key_SeatCopyBindings (int to, int from);	// a seat's bindings made a copy of another's (a pad's seat at its join)
 qboolean Key_SeatHasBindings (int seat);
 void Key_SeatWriteBindings (FILE *f);		// split20: seats 2-4's saved controller bindings (seat_bind lines; vr_seat.cpp)
 extern int	key_lastpress; // QVR: the last key pressed (menu.c: what opened the main menu)
+// QVR END
 
 #define		CMDLINES 64
 
@@ -261,17 +271,19 @@ void Key_WriteBindings (FILE *f);
 void Key_EndChat (void);
 const char *Key_GetChatBuffer (void);
 int Key_GetChatMsgLen (void);
+// QVR BEGIN: textedit: the console line and chat as text-field editor fields
 // QVR (textedit): the console's line and chat's as the one text-field editor's fields (vr/vr_textedit.h); a change
 // made through Key_LineEdit's field is kept with Key_LineEditDone (the caret, the selection, the completion's hint).
 textedit_t Key_LineEdit (void);
 void Key_LineEditDone (const textedit_t *te, int result);
 textedit_t Key_GetChatEdit (void);
 qboolean Key_IsConsoleToggle (int key);	// QVR (textedit): the key runs toggleconsole (opens the console from any menu)
+// QVR END
 
 void History_Init (void);
 void History_Shutdown (void);
 
-#ifdef __cplusplus
+#ifdef __cplusplus // QVR: C linkage for the C++ files
 }
 #endif
 #endif	/* _QUAKE_KEYS_H */

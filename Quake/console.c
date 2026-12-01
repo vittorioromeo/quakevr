@@ -1634,7 +1634,6 @@ void Con_Scroll (int lines)
 Con_Init
 ================
 */
-
 void Con_Init (void)
 {
 	int i;
@@ -2825,9 +2824,9 @@ void Con_TabComplete (tabcomplete_t mode)
 			if (!tablist)
 				return;
 
-			// print list if length > 1 and action is user-initiated
-			if (tablist->next != tablist && mode == TABCOMPLETE_USER)
-				Con_PrintTabList ();
+		// print list if length > 1 and action is user-initiated
+		if (tablist->next != tablist && mode == TABCOMPLETE_USER)
+			Con_PrintTabList ();
 
 	//	match = tablist->name;
 	// First time, just show maximum matching chars -- S.A.

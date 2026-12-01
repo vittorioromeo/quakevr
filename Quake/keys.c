@@ -317,7 +317,7 @@ void Key_Console (int key)
 		Cbuf_AddText ("\n");
 		Con_Printf ("%s\n", workline);
 
-		// If the last two lines are identical, skip storing this line in history
+		// If the last two lines are identical, skip storing this line in history 
 		// by not incrementing edit_line
 		if (strcmp(workline, key_lines[(edit_line - 1) & (CMDLINES - 1)]))
 			edit_line = (edit_line + 1) & (CMDLINES - 1);
