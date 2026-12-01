@@ -1,0 +1,4 @@
+# Mechanical commits git blame skips: git config blame.ignoreRevsFile .git-blame-ignore-revs (GitHub
+# reads this file by itself). Misc/quakevr/format_all.py adds its reformat here.
+# clang-format first-party code (1060 files)
+0dab545c3aec32546d08fdb7cfd6dd405a707e7d
