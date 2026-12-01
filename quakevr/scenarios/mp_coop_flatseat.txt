@@ -1,8 +1,10 @@
 # mp_coop_flatseat: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Mixed seats (SPLITSCREEN.md
 # section 44): a coop game you host in the headset, the flat-screen player brought in on the desktop window.
+# E1M1, not vrtesthall (beta7): vrtesthall has one player start and no coop starts, so the joining player spawned onto
+# you (both telefragged) beside its live wall buttons (START CALIBRATION, NEW GAME: "campaign 1; map start"), which the
+# deaths sometimes pressed: another map mid-scene, runall's hang. E1M1 has coop starts.
 title Local co-op: you in the headset, a second player on the desktop with the keyboard, mouse or a controller
 mp coop
-map vrtesthall
-start 0 -288 25 90
+map e1m1
 cvar vr_coop_flatseat 1
-hint A second player joins (the console says so) and stands in the hall: someone at the desk plays him with W A S D and the mouse, or a controller, and the window shows his own view and visor; your controllers move only you. His Escape opens his own menu in the window while you play on in the headset; his console key opens his console there. Debug > Reports "Local Co-op: Flat-Screen Player" off (or his menu's Quit): he leaves.
+hint A second player joins (the console says so) and stands near you: someone at the desk plays him with W A S D and the mouse, or a controller, and the window shows his own view and visor; your controllers move only you. His Escape opens his own menu in the window while you play on in the headset; his console key opens his console there. Debug > Reports "Local Co-op: Flat-Screen Player" off (or his menu's Quit): he leaves.

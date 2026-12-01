@@ -207,6 +207,13 @@ bool runAllQuit = false;    // and the game quit after it
 int runAllFrames = 0;       // its frames since the current one was placed
 // seat-shared: the scenario runner's counts (a test's own, one at a time)
 int runAllCount = 0, runAllFailed = 0, runAllSkipped = 0;
+// runall: the placed scene ended by something else (another map, a load, a run starting: a wall button its players
+// pressed, beta7): its FAIL and the next scene, from frame() (never mid-spawn). Empty: none pending.
+struct Interrupted
+{
+    za::String id;
+    za::String why;
+} interrupted; // seat-shared: the scenario runner's (a test's own, one at a time)
 bool startNotInstalled = false; // the last start() failed only on an add-on not installed (runall: SKIP, not FAIL) // seat-shared: the game install's notice
 float givenWeapon[2] = {-1.f, -1.f}; // per QC hand (0 off, 1 main): the weapon its give left there (-1: none given)
 double placedAt = 0.0;      // the server's time when the current one was placed
@@ -1549,6 +1556,10 @@ void worldReset()
     if(phase == Active)
     {
         Con_Printf("vr_scenario: %s ended (another map or a load)\n", state.run.id.cStr());
+        if(runAll)
+        {
+            interrupted = {state.run.id, za::String{"ended by another map or a load before its verdict"}};
+        }
         end();
     }
 }
@@ -1570,6 +1581,10 @@ void endBeforeRun()
     if(phase == Active)
     {
         Con_Printf("vr_scenario: %s ended (a run starts: its settings put back before the run's)\n", state.run.id.cStr());
+        if(runAll)
+        {
+            interrupted = {state.run.id, za::String{"ended by a new game started meanwhile (a map's button?) before its verdict"}};
+        }
         end();
     }
 }
@@ -1622,6 +1637,15 @@ void frame()
     {
         svs.maxclients = slotsBefore; // (an mp scene's slots back once no game runs: a new game's own maxplayers after)
         slotsBefore = 0;
+    }
+    if(phase == Idle && runAll && !interrupted.id.empty())
+    {
+        // (the scene ended under it: a FAIL, never a wait for a verdict that can't come: beta7's 900 s timeout)
+        runAllFailed++;
+        Con_Printf("SCNRUN|%s|FAIL|%s\n", interrupted.id.cStr(), interrupted.why.cStr());
+        interrupted = {};
+        runNext();
+        return;
     }
     if(phase != Active)
     {
@@ -1779,6 +1803,7 @@ void command_f()
             allIds(state.queue);
         }
         runAll = true;
+        interrupted = {};
         runAllCount = runAllFailed = runAllSkipped = 0;
         runNext();
     }
