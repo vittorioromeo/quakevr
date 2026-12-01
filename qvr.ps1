@@ -20,7 +20,7 @@ prompt, nothing to install beyond Visual Studio's "C++ Clang tools for Windows" 
   qvr default [config]                      show or set the default configuration (release unless set)
   qvr basedir [path]                        show or set the game folder (default: Steam's Quake folder)
 
-A run: in the game folder, "-basedir <it> -game quakevr" (as ironwail.vcxproj.user), -flatscreenmode in flat mode
+A run: in the game folder, "-basedir <it> -game quakevr", -flatscreenmode in flat mode
 (none in VR mode), the console log (-condebug into build/win-<config>/qconsole.log) streamed here until the game exits,
 then its exit code (the script's own exit code too). Arguments after "--" go to the game as they are
 (qvr run -- -window +map e1m1). The log lines are the script's output: qvr run | Select-String vr_ filters them.

@@ -3,7 +3,7 @@
 # release's settings in a folder of its own: <tree>/build/prof; all threads, no kit CPU pool, no compile cache), every
 # clang-cl call with -ftime-trace (through _CL_), so that cpu_sum.py can add the compile CPU-s and ClangBuildAnalyzer can
 # rank the headers. Extra arguments are configure options (e.g. -DQVR_PCH=OFF: no precompiled headers, as under ccache;
-# QVR_PRESET=release-lto picks another preset). The numbers before 2026-12-01 are MSBuild's (BUILD_SPEED.md): not comparable.
+# QVR_PRESET=release-lto picks another preset). Numbers from before 2026-12-01 are another build system's (BUILD_SPEED.md): not comparable.
 #   Output: <tree>/scratch/inc_prof/<label>.log, <label>_cpu.csv (machine load), <label>_cba.txt (the analysis),
 #   one line appended to <tree>/scratch/inc_prof/times.txt: label, rc, wall, mean machine load, compile CPU-s.
 # Also writes reports/<time>_<label>/report.md (cba_report.py; cba_report.ps1 is the same from a plain checkout).

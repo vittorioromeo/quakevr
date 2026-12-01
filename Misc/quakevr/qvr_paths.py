@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """qvr_paths.py -- where the Windows builds are and how to make them: the one place every tool asks (CMake + Ninja,
-CMakePresets.json; docs/vr-port/BUILD_SPEED.md, "Building with CMake on Windows"). MSBuild is not used anywhere.
+CMakePresets.json; docs/vr-port/BUILD_SPEED.md, "Building with CMake on Windows"), the only build system on Windows.
 
     python Misc/quakevr/qvr_paths.py bindir [preset]          the preset's build folder (default: release)
     python Misc/quakevr/qvr_paths.py exe [preset]             its ironwail.exe

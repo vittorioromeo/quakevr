@@ -1899,3 +1899,35 @@ instant, the file lists are wildcards again (no gen_vcxproj_items.py, no QvrItem
 Visual Studio opens the folder with the same debugger. Before the projects go: the kit's build.sh and run.ps1 on
 build/win-release, make_release.ps1 and the Tracy builds on CMake (above), and his F5 habits checked in Open Folder for a
 few days. Until then the sync check keeps the two from drifting.
+
+## MSBuild retired: every Windows tool on CMake + Ninja (branch agent/msbuildout, 2026-12-01)
+
+His ask (2026-12-01): "Port the release script, Tracy and checks to CMake + Ninja. Let's try to remove dependency on
+MSBuild everywhere." Done: the Visual Studio projects (Windows/VisualStudio/*.vcxproj, .filters, .sln, the .props),
+gen_vcxproj_items.py, build_sync_check.py (and vr.cmake's sync check), Tools/qvr_checks' and fakexr's projects are
+gone. **Visual Studio 2026 opens the CMake folder directly** (File > Open > Folder on the repository root: the presets
+in its toolbar, Ninja builds, the same debugger with ironwail.natvis, now Windows/ironwail.natvis); `qvr.ps1` does the
+same from a plain PowerShell. His local `*.vcxproj.user` files and old `Windows/VisualStudio/Build-*` folders stay where
+they are (still git-ignored).
+
+One helper knows every build folder: **Misc/quakevr/qvr_paths.py** (`bindir|exe [preset]`, `cmake`, `build [preset]
+[-D VAR=VALUE] [--clean-first]`, `checks [--build]`, `presets`; also a module). The presets' folders are
+build/win-<preset>.
+
+| Tool | Now |
+|---|---|
+| Release (Misc/release/make_release.ps1) | `qvr_paths.py build release-dist`: the new preset **release-dist** = release-lto + `QVR_RELEASE` + `QVR_NO_TESTS` (the old ReleaseLTO + /p:QvrReleaseVersion); the exe, .pdb and qvr_gen/qvr_buildver.h from build/win-release-dist; VERSION must equal -Version (the old project's check); warnings counted as clang's "warning:" |
+| Package (Windows/package-quakevr.ps1) | default bin build/win-release-dist (-WithTests: release-lto); -Build builds that preset. The file list is the MSBuild package's, line for line (4549 paths): CMake now copies Quake/ironwail.pak beside the exe as the project did |
+| Tracy (Misc/quakevr/build_tracy.ps1, TRACY.md) | the presets release-tracy / release-tracyfull; -CallstackDepth / -SystemTracing become QVR_TRACY_CALLSTACK / QVR_TRACY_SYSTEM_TRACING |
+| qvr_checks | Tools/qvr_checks/CMakeLists.txt, its own small project (same flags: C++23, /O2, /W4, static CRT) into build/qvr_checks/qvr_checks.exe as before: `qvr_paths.py checks --build` |
+| compile_commands.json (compile_db.py, make_compile_commands.py, game_types_strict.py, include_check.py) | CMake's own export: the preset **compdb** (configure only: QVR_GAME_UNITY=0, QVR_PCH=OFF), /WX dropped; every preset exports its own too |
+| game_unity.py | items relative to the repository root (vr.cmake runs it there), not Windows/VisualStudio: the same 91 groups |
+| ccache | `-DQVR_CCACHE=<ccache.exe>` (CMake's compiler launcher, /Brepro and the tree-independent debug info the cache props set); with QVR_PCH=OFF |
+| Build profiling (cba_report.ps1, profile_build.sh, cpu_sum.py, unity_bench.py) | the preset's settings in a folder of their own (build/cba/obj-<preset>, build/prof, build/ub-*), cpu_sum.py reads CMakeFiles/<target>.dir |
+| check_nopch.sh, fakexr/build.sh (fakexr/CMakeLists.txt) | CMake + Ninja on Windows too |
+| Exe paths (mp_test.py, mp_local.ps1, trenchbroom/install.ps1, qvrprof.sh, package_dlss_test.sh, check_shadow_casters.py) | build/win-release (and build/win-release-lto where they preferred ReleaseLTO) |
+
+The kit (build.sh, run.ps1/run.sh, eval, HANDOFF/README) is shared with the live ship pipeline and is switched by the
+coordinator after this lands (scratch/msbuildout_kit.md in the branch's worktree has each replacement). Left on
+purpose: the installer's .NET build (Installer/*.sln, Directory.Build.props: the .NET SDK's own MSBuild, not the C++
+projects), and the history above (timings and notes that name the old projects).

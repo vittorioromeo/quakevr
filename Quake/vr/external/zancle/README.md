@@ -55,7 +55,7 @@ Build (every build file compiles the same set):
   which `quakevr.props` references; CMake's `qvr_zancle`; the Makefiles' `ZANCLE_CXXFLAGS`. Links `synchronization.lib`
   (WaitOnAddress).
   - Release: optimised, `NDEBUG` (Zancle's asserts off).
-  - Debug, by the switch `QVR_ZANCLE_DEBUG` (MSBuild property, CMake option, Makefile variable; `docs/BUILDING.md`):
+  - Debug, by the switch `QVR_ZANCLE_DEBUG` (CMake option, Makefile variable; `docs/BUILDING.md`):
     on (the default while the migration settles), built as the engine's Debug (unoptimised, Zancle's asserts on; the
     engine gets the define `QVR_ZANCLE_DEBUG`); off, optimised with its asserts off, as in Release.
 - In the engine's own files Zancle's headers follow the engine's settings: its asserts follow the engine's `NDEBUG`

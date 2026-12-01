@@ -25,8 +25,7 @@ executable imports none of them from the C runtime; elsewhere mimalloc's own `MI
   library's);
 - `MI_DEBUG` as mimalloc chooses it: 0 with `NDEBUG` (Release), 2 otherwise (Debug: its asserts, double and invalid
   free detection); no other defines (no `MI_OPT_ARCH`: the x64 baseline, as the rest of the engine);
-- MSBuild's `QVR_MIMALLOC` (default true on x64; `msbuild -p:QVR_MIMALLOC=false`) and CMake's `QVR_MIMALLOC` (default
-  ON except macOS and 32-bit Windows) build without it. At run time on Windows, `-nomimalloc` on the command line or
+- CMake's `QVR_MIMALLOC` (default ON except macOS and 32-bit Windows; `-DQVR_MIMALLOC=OFF`) builds without it. At run time on Windows, `-nomimalloc` on the command line or
   `QVR_MIMALLOC=0` in the environment sends every call to the C runtime's heap instead (an A/B in one build).
 - mimalloc's own environment options work as upstream documents them (`MIMALLOC_SHOW_STATS=1`, `MIMALLOC_VERBOSE=1`,
   ...). The console: `vr_heap` (`vr_heap stats`, `test`, `stress`, `collect`).
