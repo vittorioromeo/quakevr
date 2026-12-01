@@ -87,7 +87,7 @@ float VR_AGSP_KeyCase (Ent g_, Ent w)
 			// makevectors('0 1 0' * g.angles_y);
 			bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(g_)->angles.y);
 			// vr_agsp_sw = s = VR_AGT_Spawn(WID_SWORD, 60);
-			I(OFS_RETURN) = qc::VR_AGT_Spawn(13.0f, 60.0f);
+			I(OFS_RETURN) = qc::VR_AGT_Spawn(13.0f, 60.0f).ofs ();
 			s = I(OFS_RETURN);
 			G->vr_agsp_sw = Ent (I(OFS_RETURN));
 			// setorigin(s, g.origin + v_right * 70); // (beside it, the same way)
@@ -251,7 +251,7 @@ void VR_AGSP_Frame ()
 		// VR_AGPT_Clear();
 		qc::VR_AGPT_Clear();
 		// vr_agt_grunt = g = VR_AGT_Spawn(VR_AG_CODE_SPEAR, 130);
-		I(OFS_RETURN) = qc::VR_AGT_Spawn(G->VR_BMT_FRAME_STOP_, 130.0f);
+		I(OFS_RETURN) = qc::VR_AGT_Spawn(G->VR_BMT_FRAME_STOP_, 130.0f).ofs ();
 		g_ = I(OFS_RETURN);
 		G->vr_agt_grunt = Ent (I(OFS_RETURN));
 		// if(!vr_agsp_tgt)

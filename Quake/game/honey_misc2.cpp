@@ -70,6 +70,7 @@ constexpr int func_pump = 8383;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -506,7 +507,6 @@ void PlayerStartFallInPit (Ent client)
 	QCPP_VM ();
 	const FnFrame frame (fnum::PlayerStartFallInPit);
 	float t0;
-	int oself;
 	// if(client.state == STATE_FALLING) return;
 	if (E(client)->state == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
@@ -532,14 +532,12 @@ void PlayerStartFallInPit (Ent client)
 	// client.enemy = self.owner;
 	client.set (&qfields::enemy, E(G->self)->owner);
 	// oself = self;
-	oself = G->self.ofs ();
 	// self = client;
-	G->self = client;
+	const SelfScope selfScope (client);
 	// SUB_DoLater(PlayerHitPitBottom, 1.5 + (random() * 2.5));
 	t0 = qbi::random() * 2.5f;
 	qc::SUB_DoLater(G->PlayerHitPitBottom, 1.5f + t0);
 	// self = oself;
-	G->self = Ent (oself);
 	// };
 }
 

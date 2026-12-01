@@ -73,6 +73,7 @@ constexpr int MG3_ShubEnding = 2746;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -503,7 +504,7 @@ void MG3_explosion_repeater_use ()
 	const FnFrame frame (fnum::MG3_explosion_repeater_use);
 	float t0;
 	int t1 = I(80793); // (read before written on a path: the VM's slot)
-	int c, oself;
+	int c;
 	// if(self.delay > 0) { // the first use waits its delay
 	t0 = E(G->self)->delay > 0.0f;
 	if (QI(t0))
@@ -548,11 +549,11 @@ void MG3_explosion_repeater_use ()
 	// MG3_explosion_blasts = MG3_explosion_blasts + 1;
 	G->MG3_explosion_blasts = G->MG3_explosion_blasts + 1.0f;
 	// entity oself = self;
-	oself = G->self.ofs ();
 	// self = c; MG3_explosion_child_activate(); self = oself;
-	G->self = Ent (c);
-	qc::MG3_explosion_child_activate();
-	G->self = Ent (oself);
+	{
+		const SelfScope selfScope{Ent (c)};
+		qc::MG3_explosion_child_activate();
+	}
 	// if(self.spawnflags & 4) {
 	if ((float)((int)E(G->self)->spawnflags & (int)4.0f) != 0.0f)
 	{

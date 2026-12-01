@@ -309,7 +309,7 @@ void item_draught_insight ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_draught_insight);
 	// void() item_draught_insight = { MG3_DraughtSpawn(VR_ModelOr("progs/gold_ring.mdl", "owned/mg3/progs/gold_ring.mdl"), "$mg3_qc_ring_of_insight", -2048); };
-	qc::MG3_DraughtSpawn (Str (QI (QF (qc::VR_ModelOr (QSTRS(56932, "progs/gold_ring.mdl"), QSTRS(56933, "owned/mg3/progs/gold_ring.mdl"))))), QSTRS(56934, "$mg3_qc_ring_of_insight"), -2048.0f);
+	qc::MG3_DraughtSpawn (Str (QI (qc::VR_ModelOr (QSTRS(56932, "progs/gold_ring.mdl"), QSTRS(56933, "owned/mg3/progs/gold_ring.mdl")).bits ())), QSTRS(56934, "$mg3_qc_ring_of_insight"), -2048.0f);
 }
 
 /*QUAKED item_draught_stupor (0 .5 .8) (0 0 0) (32 32 32) OVERRIDE_DEST
@@ -322,7 +322,7 @@ void item_draught_stupor ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_draught_stupor);
 	// void() item_draught_stupor = { MG3_DraughtSpawn(VR_ModelOr("progs/onyx_ring.mdl", "owned/mg3/progs/onyx_ring.mdl"), "$mg3_qc_ring_of_oblivion", 2048); };
-	qc::MG3_DraughtSpawn (Str (QI (QF (qc::VR_ModelOr (QSTRS(56935, "progs/onyx_ring.mdl"), QSTRS(56936, "owned/mg3/progs/onyx_ring.mdl"))))), QSTRS(56937, "$mg3_qc_ring_of_oblivion"), 2048.0f);
+	qc::MG3_DraughtSpawn (Str (QI (qc::VR_ModelOr (QSTRS(56935, "progs/onyx_ring.mdl"), QSTRS(56936, "owned/mg3/progs/onyx_ring.mdl")).bits ())), QSTRS(56937, "$mg3_qc_ring_of_oblivion"), 2048.0f);
 }
 
 /*QUAKED item_artifact_lavasuit (0 .5 .8) (-16 -16 -24) (16 16 32)
@@ -337,7 +337,7 @@ void item_artifact_lavasuit ()
 	const Ent self = game::self ();
 	int mdl;
 	// string mdl = VR_ModelOr("progs/lavasuit.mdl", VR_ModelOr("owned/mg3/progs/lavasuit.mdl", "progs/suit.mdl"));
-	mdl = qc::VR_ModelOr(QSTRS(56938, "progs/lavasuit.mdl"), Str (QI(QF (qc::VR_ModelOr(QSTRS(56939, "owned/mg3/progs/lavasuit.mdl"), QSTRS(54006, "progs/suit.mdl"))))));
+	mdl = qc::VR_ModelOr(QSTRS(56938, "progs/lavasuit.mdl"), Str (QI(qc::VR_ModelOr(QSTRS(56939, "owned/mg3/progs/lavasuit.mdl"), QSTRS(54006, "progs/suit.mdl")).bits ()))).id ();
 	// self.handtouch = powerup_touch;
 	self.set (&qfields::handtouch, G->powerup_touch);
 	// precache_model(mdl);
@@ -510,7 +510,7 @@ void item_head_hellknight ()
 		return;
 	}
 	// string mdl = VR_ModelOr("progs/item_h_hellkn.mdl", "progs/h_hellkn.mdl");
-	mdl = qc::VR_ModelOr(QSTRS(56945, "progs/item_h_hellkn.mdl"), QSTRS(53710, "progs/h_hellkn.mdl"));
+	mdl = qc::VR_ModelOr(QSTRS(56945, "progs/item_h_hellkn.mdl"), QSTRS(53710, "progs/h_hellkn.mdl")).id ();
 	// precache_model(mdl);
 	bi::precache_model (Str (mdl));
 	// precache_sound("player/tornoff2.wav");

@@ -207,7 +207,7 @@ void MG1_H_Unit ()
 		qc::itemTouch();
 		qc::VR_Test_Check(float(E(sink)->cnt == i), QSTRS(61504, "rune target fires exactly once"));
 		// entity spot = MG1_ReturnSpawn();
-		spot = qc::MG1_ReturnSpawn();
+		spot = qc::MG1_ReturnSpawn().ofs ();
 		// VR_Test_Check(spot.netname == sprintf("start_%g", i) && MG1_LastRune() == 0 && (serverflags & 31) == bit,"return chooses authored spot and clears only last-pick
 		t0 = E(spot)->netname.bits ();
 		t0 = QCPP_SEQ(QI(t0), bi::sprintf (QSTRS(61505, "start_%g"), i).id ());
@@ -515,7 +515,7 @@ void MG1_H_Puzzle ()
 }
 
 // vr_mg_hub_test.qc:108
-int MG1_H_NextExit (float alt)
+Ent MG1_H_NextExit (float alt)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG1_H_NextExit);
@@ -564,14 +564,14 @@ int MG1_H_NextExit (float alt)
 		}
 		// }
 		// return e;
-		return e;
+		return Ent (e);
 	}
 	// first = find(world, classname, "trigger_changelevel");
 	first = bi::find (G->world, fld::classname, QSTRS(55380, "trigger_changelevel")).ofs ();
 	// if(!alt) return first;
 	if (!QI(alt))
 	{
-		return first;
+		return Ent (first);
 	}
 	// e = first;
 	e = first;
@@ -588,7 +588,7 @@ int MG1_H_NextExit (float alt)
 		e = bi::find (Ent (e), fld::classname, QSTRS(55380, "trigger_changelevel")).ofs ();
 	}
 	// return e;
-	return e;
+	return Ent (e);
 }
 
 // vr_mg_hub_test.qc:133
@@ -890,32 +890,32 @@ void MG1_H_Route (float request)
 		// p.holsterweapon0 = WID_SHOTGUN; p.holsterweaponflags0 = 0; p.holsterweaponinst0 = WeaponInst_Carried(WID_SHOTGUN, 1, 0);
 		QSETF(p, fld::holsterweapon0, 346351, 4.0f);
 		QSETF(p, fld::holsterweaponflags0, 346353, 0.0f);
-		I(OFS_RETURN) = qc::WeaponInst_Carried(4.0f, 1.0f, 0.0f);
+		I(OFS_RETURN) = qc::WeaponInst_Carried(4.0f, 1.0f, 0.0f).ofs ();
 		QSETI(p, fld::holsterweaponinst0, 346359, I(OFS_RETURN));
 		// p.holsterweapon1 = WID_SHOTGUN; p.holsterweaponflags1 = 0; p.holsterweaponinst1 = WeaponInst_Carried(WID_SHOTGUN, 2, 0);
 		QSETF(p, fld::holsterweapon1, 346361, 4.0f);
 		QSETF(p, fld::holsterweaponflags1, 346363, 0.0f);
-		I(OFS_RETURN) = qc::WeaponInst_Carried(4.0f, 2.0f, 0.0f);
+		I(OFS_RETURN) = qc::WeaponInst_Carried(4.0f, 2.0f, 0.0f).ofs ();
 		QSETI(p, fld::holsterweaponinst1, 346369, I(OFS_RETURN));
 		// p.holsterweapon2 = WID_SHOTGUN; p.holsterweaponflags2 = 0; p.holsterweaponinst2 = WeaponInst_Carried(WID_SHOTGUN, 3, 0);
 		QSETF(p, fld::holsterweapon2, 346371, 4.0f);
 		QSETF(p, fld::holsterweaponflags2, 346373, 0.0f);
-		I(OFS_RETURN) = qc::WeaponInst_Carried(4.0f, 3.0f, 0.0f);
+		I(OFS_RETURN) = qc::WeaponInst_Carried(4.0f, 3.0f, 0.0f).ofs ();
 		QSETI(p, fld::holsterweaponinst2, 346379, I(OFS_RETURN));
 		// p.holsterweapon3 = WID_SHOTGUN; p.holsterweaponflags3 = 0; p.holsterweaponinst3 = WeaponInst_Carried(WID_SHOTGUN, 4, 0);
 		QSETF(p, fld::holsterweapon3, 346381, 4.0f);
 		QSETF(p, fld::holsterweaponflags3, 346383, 0.0f);
-		I(OFS_RETURN) = qc::WeaponInst_Carried(4.0f, 4.0f, 0.0f);
+		I(OFS_RETURN) = qc::WeaponInst_Carried(4.0f, 4.0f, 0.0f).ofs ();
 		QSETI(p, fld::holsterweaponinst3, 346389, I(OFS_RETURN));
 		// p.holsterweapon4 = WID_SHOTGUN; p.holsterweaponflags4 = 0; p.holsterweaponinst4 = WeaponInst_Carried(WID_SHOTGUN, 5, 0);
 		QSETF(p, fld::holsterweapon4, 346391, 4.0f);
 		QSETF(p, fld::holsterweaponflags4, 346393, 0.0f);
-		I(OFS_RETURN) = qc::WeaponInst_Carried(4.0f, 5.0f, 0.0f);
+		I(OFS_RETURN) = qc::WeaponInst_Carried(4.0f, 5.0f, 0.0f).ofs ();
 		QSETI(p, fld::holsterweaponinst4, 346399, I(OFS_RETURN));
 		// p.holsterweapon5 = WID_SHOTGUN; p.holsterweaponflags5 = 0; p.holsterweaponinst5 = WeaponInst_Carried(WID_SHOTGUN, 6, 0);
 		QSETF(p, fld::holsterweapon5, 346401, 4.0f);
 		QSETF(p, fld::holsterweaponflags5, 346403, 0.0f);
-		I(OFS_RETURN) = qc::WeaponInst_Carried(4.0f, 6.0f, 0.0f);
+		I(OFS_RETURN) = qc::WeaponInst_Carried(4.0f, 6.0f, 0.0f).ofs ();
 		QSETI(p, fld::holsterweaponinst5, 346409, I(OFS_RETURN));
 		// dprint("mghubtest: seeded all six independent holster clips/ids; hold both grips for hand carry\n");
 		bi::dprint (QSTRS(61539, "mghubtest: seeded all six independent holster clips/ids; hol..."));
@@ -1017,7 +1017,7 @@ void MG1_H_Route (float request)
 				if ((request == 30.0f) || t1)
 				{
 					// entity walk = MG1_H_NextExit(request == 32);
-					walk = qc::MG1_H_NextExit(float(request == 32.0f));
+					walk = qc::MG1_H_NextExit(float(request == 32.0f)).ofs ();
 					// if(walk) {
 					if (walk)
 					{
@@ -1313,7 +1313,7 @@ void MG1_H_Puzzle ()
 void MG1_H_NextExit ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::MG1_H_NextExit (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::MG1_H_NextExit (F(OFS_PARM0)).ofs ();
 }
 void MG1_H_RouteAutorun ()
 {

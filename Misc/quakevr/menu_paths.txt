@@ -9765,6 +9765,9 @@ vr_flat_tp_up|1|Third-Person Camera|Height Above Eyes|Advanced Settings > Moveme
 vr_flat_tp_side|1|Third-Person Camera|Shoulder|Advanced Settings > Movement > Locomotion > Third-Person Camera > Shoulder
 vr_flat_tp_auto_swap|1|Third-Person Camera|Swap Shoulder At Walls|Advanced Settings > Movement > Locomotion > Third-Person Camera > Swap Shoulder At Walls
 vr_flat_tp_fov|1|Third-Person Camera|Field Of View|Advanced Settings > Movement > Locomotion > Third-Person Camera > Field Of View
+vr_flat_tp_pitch|1|Third-Person Camera|Camera Pitch|Advanced Settings > Movement > Locomotion > Third-Person Camera > Camera Pitch
+vr_flat_tp_yaw|1|Third-Person Camera|Camera Yaw|Advanced Settings > Movement > Locomotion > Third-Person Camera > Camera Yaw
+vr_flat_tp_roll|1|Third-Person Camera|Camera Roll|Advanced Settings > Movement > Locomotion > Third-Person Camera > Camera Roll
 vr_flat_tp_probe|1|Third-Person Camera|Wall Margin|Advanced Settings > Movement > Locomotion > Third-Person Camera > Wall Margin
 vr_flat_tp_ease_out|1|Third-Person Camera|Ease Back Out|Advanced Settings > Movement > Locomotion > Third-Person Camera > Ease Back Out
 vr_flat_tp_ease_side|1|Third-Person Camera|Shoulder Swap Time|Advanced Settings > Movement > Locomotion > Third-Person Camera > Shoulder Swap Time
@@ -9772,6 +9775,8 @@ vr_flat_tp_fade|1|Third-Person Camera|Fade Body Nearer Than|Advanced Settings > 
 vr_flat_tp_fade_min|1|Third-Person Camera|Faded Body Opacity|Advanced Settings > Movement > Locomotion > Third-Person Camera > Faded Body Opacity
 vr_flat_tp_aim|1|Third-Person Camera|Aiming Down The Sights|Advanced Settings > Movement > Locomotion > Third-Person Camera > Aiming Down The Sights
 vr_flat_tp_aim_scale|1|Third-Person Camera|Sighted Distance|Advanced Settings > Movement > Locomotion > Third-Person Camera > Sighted Distance
+vr_flat_tp_death|1|Third-Person Camera|Follow Your Body When Dead|Advanced Settings > Movement > Locomotion > Third-Person Camera > Follow Your Body When Dead
+vr_flat_tp_death_lift|1|Third-Person Camera|Height Above Your Body|Advanced Settings > Movement > Locomotion > Third-Person Camera > Height Above Your Body
 |1|Third-Person Camera|Reset This Page|Advanced Settings > Movement > Locomotion > Third-Person Camera > Reset This Page
 @page|2|Gibs and Corpses - Corpse Damage and Health||Advanced Settings > Carrying and Throwing > Gibs and Corpses > Corpse Damage and Health
 @page|2|Gibs and Corpses - Ragdolls||Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings

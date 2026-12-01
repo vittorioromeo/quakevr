@@ -1451,12 +1451,27 @@ there; 1 it stays over the shoulder, its distance behind drawn in to **Sighted D
 the shoulder's offset kept so the head stays off the crosshair), with the sight's zoom, and the crosshair stays (no sight
 picture is seen from behind).
 
-Off (the default), outside flatscreen play, dead, in an intermission, with the fly camera or the orbit aid, nothing of it
-runs: the view leaves V_CalcRefdef's hook exactly as it came, the field of view is the same and no entity's alpha is
+**Camera Angle** (`vr_flat_tp_pitch` / `_yaw` / `_roll`, degrees, 0 by default; his request 2026-12-01): the drawn view
+turned off the look, e.g. a bird's eye view with Height Above Eyes (now up to 256) and Distance Behind (up to 400)
+raised. Only the drawn view turns: the aim, the crosshair's ray and the shots stay the look's, and the crosshair (the
+visor one and Quake's) is drawn where the look's line is on the turned view (`flattp::aimShift`, added to
+`VR_FlatCrosshairShift`; a line through the camera lands on one point of the screen at any depth). The turn goes over
+the sights' travel in both sight modes, so aiming down the sights is on the look again.
+
+**Dying** (`vr_flat_tp_death`, 1; his request 2026-12-01): dead (not gibbed), the camera stays out and follows the
+ragdoll: its pivot eases (0.1 s) onto the body's head's eyes (`deathview::bodyEyes`), `vr_flat_tp_death_lift` (16) above
+them (under the ceiling), the arm as ever from the look (the mouse turns it round the body); Quake's dead roll is left
+out; the first-person death view is cleared (`VR_FlatDeathView`), the body's head is drawn and the hands and gear are not.
+No body (vr_death_view 0, a remote client): it follows Quake's dead eye. 0: the death view as with the camera off.
+
+Off (the default), outside flatscreen play, dead with `vr_flat_tp_death` 0, in an intermission, with the fly camera or
+the orbit aid, nothing of it runs: the view leaves V_CalcRefdef's hook exactly as it came, the field of view is the same and no entity's alpha is
 touched. `vr_flat_tp_status` (Debug > Tests: Flat Third-Person Camera Status) prints the settings, the share of the arm,
 the shoulder and how much of each leg is clear. Test: `vr_flat_tp_test` (Debug > Tests; `flattp_test [shots]`): off as before, at the offsets in the open, pulled in backed into a wall, a 6 s walk turning and strafing
 round e1m1's start never with the camera in a wall or one between it and the eye, the shot on the crosshair's point
-(within 2 units plus 1% of the range, 6 px), both sight modes.
+(within 2 units plus 1% of the range, 6 px), both sight modes; turned (20 15 10) the view turned by that, the aim's
+point unchanged and the shot on the moved crosshair, sighted first person on the look; dead (impulse 195) out on the
+ragdoll's head, no death view, no dead roll. F10 is bound to `vr_flat_tp_toggle` by default (was `quit`).
 
 ## Hotkeys: what the headset does that a key does (and doesn't)
 

@@ -1356,7 +1356,7 @@ void boss_missile (float r, glm::vec3 p)
 	}
 	vec = qbi::normalize(d - org);
 	// newmis = launch_spike(org, vec);
-	newmis = qc::launch_spike(org, vec);
+	newmis = qc::launch_spike(org, vec).ofs ();
 	// setmodel(newmis, "progs/lavaball.mdl");
 	bi::setmodel (Ent (newmis), QSTRS(56721, "progs/lavaball.mdl"));
 	// newmis.avelocity = '200 100 300';

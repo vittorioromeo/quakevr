@@ -211,7 +211,7 @@ void VR_FuelTank_WornPlace (Ent t, Ent m)
 }
 
 // vr_adtankworn.qc:98
-int VR_FuelTank_WornMake (Ent p, Ent m)
+Ent VR_FuelTank_WornMake (Ent p, Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FuelTank_WornMake);
@@ -285,7 +285,7 @@ int VR_FuelTank_WornMake (Ent p, Ent m)
 		bi::dprint (bi::sprintf (QSTRS(72404, "adgun: %s wears %s's tank\n"), E(m)->classname.bits (), E(p)->netname.bits ()));
 	}
 	// return t;
-	return t;
+	return Ent (t);
 }
 
 // vr_adtankworn.qc:134
@@ -341,7 +341,7 @@ void VR_FuelTank_Wear (Ent xProp)
 	if ((t0 || t1) || !E(t)->modelindex)
 	{
 		// t = VR_FuelTank_WornMake(xProp, m);
-		t = qc::VR_FuelTank_WornMake(xProp, Ent (m));
+		t = qc::VR_FuelTank_WornMake(xProp, Ent (m)).ofs ();
 	}
 	// VR_FuelTank_WornPlace(t, m);
 	qc::VR_FuelTank_WornPlace(Ent (t), Ent (m));
@@ -349,7 +349,7 @@ void VR_FuelTank_Wear (Ent xProp)
 }
 
 // vr_adtankworn.qc:152
-int VR_FuelTank_TestWearer (Ent p, float xWid, float xDist)
+Ent VR_FuelTank_TestWearer (Ent p, float xWid, float xDist)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FuelTank_TestWearer);
@@ -378,11 +378,11 @@ int VR_FuelTank_TestWearer (Ent p, float xWid, float xDist)
 	// self = oldself;
 	G->self = Ent (oldself);
 	// return g;
-	return g_;
+	return Ent (g_);
 }
 
 // vr_adtankworn.qc:169
-int VR_FuelTank_TestWorn (Ent p)
+Ent VR_FuelTank_TestWorn (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FuelTank_TestWorn);
@@ -413,7 +413,7 @@ int VR_FuelTank_TestWorn (Ent p)
 		t = bi::find (Ent (t), fld::classname, QSTRS(55117, "vr_fueltank_worn")).ofs ();
 	}
 	// return best;
-	return best;
+	return Ent (best);
 }
 } // namespace qc
 
@@ -447,7 +447,7 @@ void VR_FuelTank_WornPlace ()
 void VR_FuelTank_WornMake ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_FuelTank_WornMake (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
+	I(OFS_RETURN) = qc::VR_FuelTank_WornMake (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1))).ofs ();
 }
 void VR_FuelTank_Wear ()
 {
@@ -458,11 +458,11 @@ void VR_FuelTank_Wear ()
 void VR_FuelTank_TestWearer ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_FuelTank_TestWearer (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2));
+	I(OFS_RETURN) = qc::VR_FuelTank_TestWearer (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2)).ofs ();
 }
 void VR_FuelTank_TestWorn ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_FuelTank_TestWorn (Ent (I(OFS_PARM0)));
+	I(OFS_RETURN) = qc::VR_FuelTank_TestWorn (Ent (I(OFS_PARM0))).ofs ();
 }
 } // namespace qct

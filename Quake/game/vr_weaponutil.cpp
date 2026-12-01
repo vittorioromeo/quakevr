@@ -2235,7 +2235,7 @@ void VR_WeaponUtil_EntDelWeapon (game::Ent xEnt, float xWeaponId)
 }
 
 // vr_weaponutil.qc:98
-int FindEntPlayerForDrop ()
+game::Ent FindEntPlayerForDrop ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::FindEntPlayerForDrop);
@@ -2244,10 +2244,10 @@ int FindEntPlayerForDrop ()
 	if (F(OFS_RETURN) == G->VR_ATT_DAGGER_)
 	{
 		// return world;
-		return G->world.ofs ();
+		return G->world;
 	}
 	// return VR_Player();
-	return bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	return bi::find (G->world, fld::classname, QSTRS(53483, "player"));
 }
 
 // vr_weaponutil.qc:108
@@ -2381,7 +2381,7 @@ float WeaponIdToItemId (float wid)
 }
 
 // vr_weaponutil.qc:253
-int WeaponIdToModel (float wid, float xWeaponFlags)
+game::Str WeaponIdToModel (float wid, float xWeaponFlags)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::WeaponIdToModel);
@@ -2391,7 +2391,7 @@ int WeaponIdToModel (float wid, float xWeaponFlags)
 	if (!((wid >= 0.0f) && (wid <= 31.0f)))
 	{
 		bi::bprint (QSTRS(54150, "Assertion failure!\n'WeaponIdToModel' at 254\nExpression is fa..."));
-		return QSTR(53425, "");
+		return game::Str (QSTR(53425, ""));
 	}
 	// xWeaponFlags = VR_Pack_WeaponFlags(wid, xWeaponFlags);
 	xWeaponFlags = qc::VR_Pack_WeaponFlags(wid, xWeaponFlags);
@@ -2409,10 +2409,10 @@ int WeaponIdToModel (float wid, float xWeaponFlags)
 	// if(VRHasBit(xWeaponFlags, QVR_WPNFLAG_USE_SECONDARY_AMMO)) { return VR_WEAPONS[wid].model2; }
 	if (!((!(float)((int)xWeaponFlags & (int)1.0f)) != 0.0f))
 	{
-		return (qc::ArrayGet_VR_WEAPONS((wid * 13.0f) + 5.0f), I(OFS_RETURN));
+		return game::Str ((qc::ArrayGet_VR_WEAPONS((wid * 13.0f) + 5.0f), I(OFS_RETURN)));
 	}
 	// return VR_WEAPONS[wid].model;
-	return (qc::ArrayGet_VR_WEAPONS((wid * 13.0f) + 4.0f), I(OFS_RETURN));
+	return game::Str ((qc::ArrayGet_VR_WEAPONS((wid * 13.0f) + 4.0f), I(OFS_RETURN)));
 }
 
 // vr_weaponutil.qc:263
@@ -2577,7 +2577,7 @@ float WeaponIdToInitialAmmoCount (float wid)
 }
 
 // vr_weaponutil.qc:332
-int WeaponNameOf (float wid, float xWeaponFlags)
+game::Str WeaponNameOf (float wid, float xWeaponFlags)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::WeaponNameOf);
@@ -2591,14 +2591,14 @@ int WeaponNameOf (float wid, float xWeaponFlags)
 	if ((wid == 13.0f) && (float)((int)xWeaponFlags & (int)G->TRUE_))
 	{
 		// return "Hell Knight's Sword";
-		return QSTR(54158, "Hell Knight's Sword");
+		return game::Str (QSTR(54158, "Hell Knight's Sword"));
 	}
 	// return WeaponIdToWeaponName(wid);
 	return qc::WeaponIdToWeaponName(wid);
 }
 
 // vr_weaponutil.qc:345
-int WeaponIdToWeaponName (float wid)
+game::Str WeaponIdToWeaponName (float wid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::WeaponIdToWeaponName);
@@ -2608,7 +2608,7 @@ int WeaponIdToWeaponName (float wid)
 	if (!((wid >= 0.0f) && (wid <= 31.0f)))
 	{
 		bi::bprint (QSTRS(54159, "Assertion failure!\n'WeaponIdToWeaponName' at 346\nExpression ..."));
-		return QSTR(53425, "");
+		return game::Str (QSTR(53425, ""));
 	}
 	// if(VR_IsADGun(wid)) { return VR_ADGun_Name(wid); } // AD support (vr_ad_guns_defs.qc)
 	t0 = qc::VR_IsADGun(wid) != 0.0f;
@@ -2617,7 +2617,7 @@ int WeaponIdToWeaponName (float wid)
 		return qc::VR_ADGun_Name(wid);
 	}
 	// return VR_WEAPONS[wid].name;
-	return (qc::ArrayGet_VR_WEAPONS((wid * 13.0f) + 6.0f), I(OFS_RETURN));
+	return game::Str ((qc::ArrayGet_VR_WEAPONS((wid * 13.0f) + 6.0f), I(OFS_RETURN)));
 }
 
 // vr_weaponutil.qc:352
@@ -2895,7 +2895,7 @@ float VR_ClipSizeIn (game::Ent p, float xHand)
 	float t4;
 	// return VR_ClipSizeOf(VRGetEntWeapon(p, xHand), VRGetEntWeaponInst(p, xHand));
 	t4 = (E(p)->weapon * (xHand != G->cVR_OffHand)) + (E(p)->weapon2 * (xHand == G->cVR_OffHand));
-	return qc::VR_ClipSizeOf(t4, game::Ent (QI(QF (qc::VRGetEntWeaponInst(p, xHand)))));
+	return qc::VR_ClipSizeOf(t4, game::Ent (QI(qc::VRGetEntWeaponInst(p, xHand).bits ())));
 }
 
 // vr_weaponutil.qc:457
@@ -2962,7 +2962,7 @@ void VR_WeaponUtil_EntDelWeapon ()
 void FindEntPlayerForDrop ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::FindEntPlayerForDrop ();
+	I(OFS_RETURN) = qc::FindEntPlayerForDrop ().ofs ();
 }
 void TryEnemyDrop ()
 {
@@ -2987,7 +2987,7 @@ void WeaponIdToItemId ()
 void WeaponIdToModel ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::WeaponIdToModel (F(OFS_PARM0), F(OFS_PARM1));
+	I(OFS_RETURN) = qc::WeaponIdToModel (F(OFS_PARM0), F(OFS_PARM1)).id ();
 }
 void WeaponIdToAmmoId ()
 {
@@ -3032,12 +3032,12 @@ void WeaponIdToInitialAmmoCount ()
 void WeaponNameOf ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::WeaponNameOf (F(OFS_PARM0), F(OFS_PARM1));
+	I(OFS_RETURN) = qc::WeaponNameOf (F(OFS_PARM0), F(OFS_PARM1)).id ();
 }
 void WeaponIdToWeaponName ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::WeaponIdToWeaponName (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::WeaponIdToWeaponName (F(OFS_PARM0)).id ();
 }
 void WeaponSupportsSecondaryAmmoFlag ()
 {

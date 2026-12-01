@@ -62,7 +62,7 @@ void ambient_use ();
 void ambient_machine ();
 void ambient_teleport ();
 void ambient_secret_think ();
-int ambient_secret_spawn (glm::vec3);
+game::Ent ambient_secret_spawn (glm::vec3);
 void misc_tree ();
 void info_stuffcmd_do ();
 void info_stuffcmd ();

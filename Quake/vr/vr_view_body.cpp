@@ -815,6 +815,112 @@ void platesModelCheck_f()
     Con_Printf("ppmodel: %s build %d, body %s, plates %s (pieces %d)\n", ok ? "ok" : "FAIL", build, bodyName, plateName, ownPlates().entityPieces[0]);
 }
 
+namespace
+{
+
+// The light each view entity was last drawn in (R_AliasLightFinish's, after VR_AliasLightModifier: modellight's
+// vr_body_light_check), and the host frame. One slot a ViewEntity of the run (view::find).
+struct LitNote
+{
+    glm::vec3 color{0.f};
+    int frame{-1};
+};
+constexpr za::SizeT litSlots = sizeof(view_detail::Entities) / sizeof(ViewEntity);
+LitNote litNotes[litSlots]; // seat-shared: a debug read of the last frame drawn
+
+[[nodiscard]] za::SizeT litSlot(const entity_t* e)
+{
+    const ViewEntity* ve = find(e);
+    const auto* first = reinterpret_cast<const ViewEntity*>(&entities());
+    if(!ve || ve < first || ve >= first + litSlots)
+    {
+        return litSlots;
+    }
+    return static_cast<za::SizeT>(ve - first);
+}
+
+// Whether a model's skin `skin` has fullbright texels (drawn at full light whatever the light: Quake's palette's last
+// 32 colours).
+[[nodiscard]] bool hasFullbrights(const entity_t& e)
+{
+    if(!e.model || e.model->type != mod_alias)
+    {
+        return false;
+    }
+    const auto* hdr = static_cast<const aliashdr_t*>(Mod_Extradata(e.model));
+    const int skin = za::clamp(e.skinnum, 0, za::max(hdr->numskins - 1, 0));
+    return hdr->fbtextures[skin][0] != nullptr;
+}
+
+} // namespace
+
+void noteLit(const entity_t* e, const float lightcolor[3])
+{
+    const za::SizeT slot = litSlot(e);
+    if(slot < litSlots)
+    {
+        litNotes[slot] = LitNote{glm::vec3{lightcolor[0], lightcolor[1], lightcolor[2]}, host_framecount};
+    }
+}
+
+// vr_body_light_check: what is worn on the body (the pauldrons, the pouches and the rounds in the ammo pouch, the
+// holstered weapons) lit as the body is (modellight, his note 2026-12-01: "some parts of the player model seem to be
+// fullbright or lighted even in total darkness"): each drawn this frame or the last at most 1.25 times as bright as the
+// body (+0.02), and none with fullbright texels. BODYLIGHT lines, then "bodylight_test: N
+// passed, M failed".
+void bodyLightCheck_f()
+{
+    testkit::Tally tally;
+    const LitNote& body = litNotes[litSlot(&entities().body.ent)];
+    if(!entities().body.visible || body.frame < host_framecount - 2)
+    {
+        Con_Printf("BODYLIGHT FAIL the body not drawn\n");
+        tally.check(false);
+        tally.verdict("bodylight_test");
+        return;
+    }
+    const float bodySum = body.color.x + body.color.y + body.color.z;
+    Con_Printf("BODYLIGHT body %.3f %.3f %.3f\n", body.color.x, body.color.y, body.color.z);
+    constexpr float tolerance = 1.25f;
+    int parts = 0;
+    const auto part = [&](const ViewEntity& ve, const char* what) {
+        const LitNote& n = litNotes[litSlot(&ve.ent)];
+        if(!ve.visible || !ve.ent.model || n.frame < host_framecount - 2)
+        {
+            if(ve.visible && ve.ent.model)
+            {
+                Con_Printf("BODYLIGHT %s (%s): not drawn lately (frame %d, now %d)\n", what, ve.ent.model->name, n.frame, host_framecount);
+            }
+            return;
+        }
+        parts++;
+        const float sum = n.color.x + n.color.y + n.color.z;
+        const bool fb = hasFullbrights(ve.ent);
+        const bool ok = sum <= bodySum * tolerance + 0.02f && !fb;
+        Con_Printf("BODYLIGHT %s %s (%s): %.3f %.3f %.3f, %.2fx the body's%s\n", ok ? "PASS" : "FAIL", what, ve.ent.model->name,
+            n.color.x, n.color.y, n.color.z, bodySum > 0.f ? sum / bodySum : 0.f, fb ? ", fullbright texels" : "");
+        tally.check(ok);
+    };
+    for(int side = 0; side < 2; side++)
+    {
+        part(entities().pauldron[side], "pauldron");
+        part(entities().pauldronArm[side], "pauldron lames");
+    }
+    part(entities().pouch, "grenade pouch");
+    part(entities().ammoPouch, "ammo pouch");
+    for(const ViewEntity& item : entities().ammoPouchItem)
+    {
+        part(item, "ammo pouch round");
+    }
+    for(const ViewEntity& h : entities().holster)
+    {
+        part(h, "holstered weapon");
+    }
+    Con_Printf("BODYLIGHT %d parts drawn\n", parts);
+    tally.check(parts > 0);
+    tally.verdict("bodylight_test");
+}
+
 int platesState(int what)
 {
     const PlayerPlates& p = ownPlates();

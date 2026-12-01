@@ -41,67 +41,67 @@ namespace qc
 {
 
 // vr_armedgrunt_blade_test.qc:31
-int VR_AGBL_Name (float c)
+Str VR_AGBL_Name (float c)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGBL_Name);
 	// if(c == 0) { return "sword on its blade's middle, 3 m/s, unaware"; }
 	if (c == 0.0f)
 	{
-		return QSTR(73086, "sword on its blade's middle, 3 m/s, unaware");
+		return Str (QSTR(73086, "sword on its blade's middle, 3 m/s, unaware"));
 	}
 	// if(c == 1) { return "sword on its blade's middle, 5 m/s, caught out"; }
 	if (c == 1.0f)
 	{
-		return QSTR(73087, "sword on its blade's middle, 5 m/s, caught out");
+		return Str (QSTR(73087, "sword on its blade's middle, 5 m/s, caught out"));
 	}
 	// if(c == 2) { return "sword on its blade's tip, 3 m/s, unaware"; }
 	if (c == 2.0f)
 	{
-		return QSTR(73088, "sword on its blade's tip, 3 m/s, unaware");
+		return Str (QSTR(73088, "sword on its blade's tip, 3 m/s, unaware"));
 	}
 	// if(c == 3) { return "sword on its blade's tip, 5 m/s, caught out"; }
 	if (c == 3.0f)
 	{
-		return QSTR(73089, "sword on its blade's tip, 5 m/s, caught out");
+		return Str (QSTR(73089, "sword on its blade's tip, 5 m/s, caught out"));
 	}
 	// if(c == 4) { return "sword on its blade's middle, 8 m/s, caught out"; }
 	if (c == 4.0f)
 	{
-		return QSTR(73090, "sword on its blade's middle, 8 m/s, caught out");
+		return Str (QSTR(73090, "sword on its blade's middle, 8 m/s, caught out"));
 	}
 	// if(c == 5) { return "fist on its blade's middle, 5 m/s, caught out"; }
 	if (c == 5.0f)
 	{
-		return QSTR(73091, "fist on its blade's middle, 5 m/s, caught out");
+		return Str (QSTR(73091, "fist on its blade's middle, 5 m/s, caught out"));
 	}
 	// if(c == 6) { return "sword on its sword hand, 5 m/s, caught out"; }
 	if (c == 6.0f)
 	{
-		return QSTR(73092, "sword on its sword hand, 5 m/s, caught out");
+		return Str (QSTR(73092, "sword on its sword hand, 5 m/s, caught out"));
 	}
 	// if(c == 7) { return "sword on its blade's middle, 5 m/s, into its raised parry, beat 1"; }
 	if (c == 7.0f)
 	{
-		return QSTR(73093, "sword on its blade's middle, 5 m/s, into its raised parry, b...");
+		return Str (QSTR(73093, "sword on its blade's middle, 5 m/s, into its raised parry, b..."));
 	}
 	// if(c == 8) { return "the melee's cut through its blade into its chest, 5 m/s, caught out"; }
 	if (c == 8.0f)
 	{
-		return QSTR(73094, "the melee's cut through its blade into its chest, 5 m/s, cau...");
+		return Str (QSTR(73094, "the melee's cut through its blade into its chest, 5 m/s, cau..."));
 	}
 	// if(c == 9) { return "the melee's cut across its legs, 5 m/s, caught out"; }
 	if (c == 9.0f)
 	{
-		return QSTR(73095, "the melee's cut across its legs, 5 m/s, caught out");
+		return Str (QSTR(73095, "the melee's cut across its legs, 5 m/s, caught out"));
 	}
 	// if(c == 10) { return "sword on a shotgun grunt's barrel, 5 m/s, caught out"; }
 	if (c == 10.0f)
 	{
-		return QSTR(73096, "sword on a shotgun grunt's barrel, 5 m/s, caught out");
+		return Str (QSTR(73096, "sword on a shotgun grunt's barrel, 5 m/s, caught out"));
 	}
 	// return "sword on its blade's middle, 4 m/s, aware and facing you";
-	return QSTR(73097, "sword on its blade's middle, 4 m/s, aware and facing you");
+	return Str (QSTR(73097, "sword on its blade's middle, 4 m/s, aware and facing you"));
 }
 
 // vr_armedgrunt_blade_test.qc:47
@@ -406,7 +406,7 @@ void VR_AGBL_Strike (Ent g_, float c)
 		got = bi::sprintf (QSTRS(73102, "%s, dealt %g of %g"), got, dmg, G->vr_agpt2_expect).id ();
 	}
 	// VR_AGT_Check(sprintf("blade %s: %s; expected %s (%s%s)", VR_AGBL_Name(c), got, want, vr_ag_strike_why, vr_agbc_why), ok);
-	I(OFS_RETURN) = qc::VR_AGBL_Name(c);
+	I(OFS_RETURN) = qc::VR_AGBL_Name(c).id ();
 	qc::VR_AGT_Check(Str (QI(bi::sprintf (QSTRS(73103, "blade %s: %s; expected %s (%s%s)"), F(OFS_RETURN), got, want, G->vr_ag_strike_why, G->vr_agbc_why).bits ())), ok);
 	// };
 }
@@ -472,7 +472,7 @@ void VR_AGBL_Frame ()
 		{
 			ternary_77502 = 13.0f;
 		}
-		G->vr_agt_grunt = Ent (qc::VR_AGT_Spawn(ternary_77502, 60.0f));
+		G->vr_agt_grunt = qc::VR_AGT_Spawn(ternary_77502, 60.0f);
 		// vr_agbl_until = time + 5;
 		G->vr_agbl_until = G->time + 5.0f;
 		// vr_agt_step = 1;
@@ -502,7 +502,7 @@ void VR_AGBL_Frame ()
 			if (G->time > G->vr_agbl_until)
 			{
 				// VR_AGT_Check(sprintf("blade %s: timed out (takedamage %g, weapon %g)", VR_AGBL_Name(vr_agbl_case),
-				I(OFS_RETURN) = qc::VR_AGBL_Name(G->vr_agbl_case);
+				I(OFS_RETURN) = qc::VR_AGBL_Name(G->vr_agbl_case).id ();
 				// g.takedamage, g.vr_ag_prop != world), FALSE);
 				F(OFS_PARM0) = bi::sprintf (QSTRS(73104, "blade %s: timed out (takedamage %g, weapon %g)"), F(OFS_RETURN), E(g_)->takedamage, float(E(g_)->vr_ag_prop != G->world)).bits ();
 				F(OFS_PARM1) = G->cVR_OffHand;
@@ -538,7 +538,7 @@ namespace qct
 void VR_AGBL_Name ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AGBL_Name (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_AGBL_Name (F(OFS_PARM0)).id ();
 }
 void VR_AGBL_End ()
 {

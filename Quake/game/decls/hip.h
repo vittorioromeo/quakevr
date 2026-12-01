@@ -456,7 +456,7 @@ void GremlinDropBackpack ();
 void gremlin_die ();
 void Gremlin_MeleeAttack ();
 float GremlinCheckNoAmmo ();
-int GremlinFindVictim ();
+game::Ent GremlinFindVictim ();
 void Gremlin_FireRocket ();
 void Gremlin_FireNailGun (float);
 void Gremlin_FireLaserGun (float);

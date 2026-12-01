@@ -226,7 +226,7 @@ void ViolentDeath (float gibCount)
 }
 
 // rogue_new_ai.qc:134
-int StartGib (Str gibname)
+Ent StartGib (Str gibname)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::StartGib);
@@ -259,7 +259,7 @@ int StartGib (Str gibname)
 	// new.flags = 0;
 	Ent (new_).set (&qfields::flags, 0.0f);
 	// return new;
-	return new_;
+	return Ent (new_);
 }
 } // namespace qc
 
@@ -293,6 +293,6 @@ void ViolentDeath ()
 void StartGib ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::StartGib (Str (I(OFS_PARM0)));
+	I(OFS_RETURN) = qc::StartGib (Str (I(OFS_PARM0))).ofs ();
 }
 } // namespace qct

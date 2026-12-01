@@ -167,42 +167,42 @@ void ArrayGet_ark_t_keep (float __indexg)
 
 
 // vr_arena_perks_test.qc:36
-int VR_APK_CvarName (float i)
+Str VR_APK_CvarName (float i)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_APK_CvarName);
 	// if(i == 0) { return "vr_arena_perks"; }
 	if (i == 0.0f)
 	{
-		return QSTR(51579, "vr_arena_perks");
+		return Str (QSTR(51579, "vr_arena_perks"));
 	}
 	// if(i == 1) { return "vr_arena_perk_count"; }
 	if (i == 1.0f)
 	{
-		return QSTR(51578, "vr_arena_perk_count");
+		return Str (QSTR(51578, "vr_arena_perk_count"));
 	}
 	// if(i == 2) { return "vr_arena_max_alive"; }
 	if (i == 2.0f)
 	{
-		return QSTR(51575, "vr_arena_max_alive");
+		return Str (QSTR(51575, "vr_arena_max_alive"));
 	}
 	// if(i == 3) { return "vr_arena_wave_rest"; }
 	if (i == 3.0f)
 	{
-		return QSTR(51590, "vr_arena_wave_rest");
+		return Str (QSTR(51590, "vr_arena_wave_rest"));
 	}
 	// if(i == 4) { return "vr_arena_skill_impact"; }
 	if (i == 4.0f)
 	{
-		return QSTR(51586, "vr_arena_skill_impact");
+		return Str (QSTR(51586, "vr_arena_skill_impact"));
 	}
 	// if(i == 5) { return "vr_arena_countdown"; }
 	if (i == 5.0f)
 	{
-		return QSTR(51566, "vr_arena_countdown");
+		return Str (QSTR(51566, "vr_arena_countdown"));
 	}
 	// return "";
-	return QSTR(53425, "");
+	return Str (QSTR(53425, ""));
 }
 
 // vr_arena_perks_test.qc:48
@@ -217,7 +217,7 @@ void VR_APK_Save ()
 	{
 		frame.loop ();
 		if (!(i < G->QVR_HS_RIGHT_HIP_HOLSTER_)) break;
-		qc::ArraySet_ark_t_keep(i, bi::cvar (Str (QI (QF(qc::VR_APK_CvarName(i))))));
+		qc::ArraySet_ark_t_keep(i, bi::cvar (Str (QI (qc::VR_APK_CvarName(i).bits ()))));
 		i = i + 1.0f;
 	}
 	// }
@@ -235,7 +235,7 @@ void VR_APK_Restore ()
 	{
 		frame.loop ();
 		if (!(i < G->QVR_HS_RIGHT_HIP_HOLSTER_)) break;
-		I(OFS_RETURN) = qc::VR_APK_CvarName(i);
+		I(OFS_RETURN) = qc::VR_APK_CvarName(i).id ();
 		t0 = F(OFS_RETURN);
 		bi::cvar_set (Str (QI (t0)), Str (QI (bi::ftos ((qc::ArrayGet_ark_t_keep(i), F(OFS_RETURN))).bits ())));
 		i = i + 1.0f;
@@ -623,7 +623,7 @@ void VR_APK1_Pool ()
 			frame.loop ();
 			if (!(j < G->FL_CLIENT_)) break;
 			// if(VR_ARK_Model(bit) == VR_ARK_Model(VR_ARK_PoolBit(j))) { named = FALSE; }
-			t0 = QF (qc::VR_ARK_Model(bit));
+			t0 = qc::VR_ARK_Model(bit).bits ();
 			t0 = QCPP_SEQ(QI(t0), qc::VR_ARK_Model(qc::VR_ARK_PoolBit(j)));
 			if (QI(t0))
 			{
@@ -654,10 +654,10 @@ void VR_APK1_Pool ()
 			coloured = G->cVR_OffHand;
 		}
 		// if(strlen(VR_ARK_Name(bit)) > 14 || strlen(VR_ARK_What(bit)) > 64) { coloured = FALSE; }
-		t0 = bi::strlen (Str (QI (QF(qc::VR_ARK_Name(bit))))) > 14.0f;
+		t0 = bi::strlen (Str (QI (qc::VR_ARK_Name(bit).bits ()))) > 14.0f;
 		if (!QI(t0))
 		{
-			t1 = bi::strlen (Str (QI (QF(qc::VR_ARK_What(bit))))) > 64.0f;
+			t1 = bi::strlen (Str (QI (qc::VR_ARK_What(bit).bits ()))) > 64.0f;
 		}
 		if (t0 || t1)
 		{
@@ -777,7 +777,7 @@ void VR_APK3_Save ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_APK3_Save);
 	// ark_t_p = VR_PlayerAlive();
-	G->ark_t_p = Ent (qc::VR_PlayerAlive ());
+	G->ark_t_p = qc::VR_PlayerAlive ();
 	// if(!ark_t_p) { return; }
 	if (!G->ark_t_p)
 	{
@@ -1327,7 +1327,7 @@ float VR_APK4_KillOne ()
 	const FnFrame frame (fnum::VR_APK4_KillOne);
 	int p, e, next;
 	// entity p = VR_PlayerAlive();
-	p = qc::VR_PlayerAlive();
+	p = qc::VR_PlayerAlive().ofs ();
 	// if(p == world) { return 0; }
 	if (p == G->world.ofs ())
 	{
@@ -1499,7 +1499,7 @@ void VR_APK5_Begin ()
 		return;
 	}
 	// if(VR_PlayerAlive() == world)
-	I(OFS_RETURN) = qc::VR_PlayerAlive();
+	I(OFS_RETURN) = qc::VR_PlayerAlive().ofs ();
 	if (I(OFS_RETURN) == G->world.ofs ())
 	{
 		// VR_APK_Check(FALSE, "no player is up to choose (god, and the map's own player)");
@@ -1704,7 +1704,7 @@ void VR_APK5_Frame ()
 		F(OFS_RETURN) = qc::VR_ARK_Has(G->ark_t5_bit);
 		// VR_ARK_Name(ark_t5_bit)));
 		t0 = F(OFS_RETURN);
-		I(OFS_RETURN) = qc::VR_ARK_Name(G->ark_t5_bit);
+		I(OFS_RETURN) = qc::VR_ARK_Name(G->ark_t5_bit).id ();
 		bi::sprintf (QSTRS(75139, "the trigger on card %g took its perk (%s)"), G->VR_ATT_DAGGER_, F(OFS_RETURN));
 		qc::VR_APK_Check(t0, Str (QI(F(OFS_RETURN))));
 		// VR_APK_Check(ar_mgr.ark_taken == ark_t5_bit, "and that perk alone");
@@ -1914,7 +1914,7 @@ void ArrayGet_ark_t_keep ()
 void VR_APK_CvarName ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_APK_CvarName (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_APK_CvarName (F(OFS_PARM0)).id ();
 }
 void VR_APK_Save ()
 {

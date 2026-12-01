@@ -42,7 +42,7 @@ namespace qc
 {
 
 // vr_weaponinst_test.qc:17
-int VR_WeaponInst_TestDesc (Ent xInst, float xWid)
+Str VR_WeaponInst_TestDesc (Ent xInst, float xWid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WeaponInst_TestDesc);
@@ -50,10 +50,10 @@ int VR_WeaponInst_TestDesc (Ent xInst, float xWid)
 	if (xWid == 0.0f)
 	{
 		// return "-";
-		return QSTR(58150, "-");
+		return Str (QSTR(58150, "-"));
 	}
 	// return sprintf("weapon %g #%g clip %g", xWid, xInst.wi_uid, xInst.wi_clip);
-	return bi::sprintf (QSTRS(53482, "weapon %g #%g clip %g"), xWid, E(xInst)->wi_uid, E(xInst)->wi_clip).id ();
+	return bi::sprintf (QSTRS(53482, "weapon %g #%g clip %g"), xWid, E(xInst)->wi_uid, E(xInst)->wi_clip);
 }
 
 // vr_weaponinst_test.qc:26
@@ -91,8 +91,8 @@ void VR_WeaponInst_TestList ()
 	}
 	// string s = sprintf("weaponinst: main %s | off %s", VR_WeaponInst_TestDesc(self.weaponinst, self.weapon),
 	// VR_WeaponInst_TestDesc(self.weaponinst2, self.weapon2));
-	t0 = QF (qc::VR_WeaponInst_TestDesc(self->weaponinst, self->weapon));
-	I(OFS_RETURN) = qc::VR_WeaponInst_TestDesc(self->weaponinst2, self->weapon2);
+	t0 = qc::VR_WeaponInst_TestDesc(self->weaponinst, self->weapon).bits ();
+	I(OFS_RETURN) = qc::VR_WeaponInst_TestDesc(self->weaponinst2, self->weapon2).id ();
 	s = bi::sprintf (QSTRS(58478, "weaponinst: main %s | off %s"), t0, F(OFS_RETURN)).id ();
 	// for(hs = QVR_HS_LEFT_SHOULDER_HOLSTER; hs <= QVR_HS_RIGHT_UPPER_HOLSTER; hs++)
 	hs = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
@@ -110,9 +110,9 @@ void VR_WeaponInst_TestList ()
 		{
 			// s = strcat(s, sprintf(" | holster %g %s", hs, VR_WeaponInst_TestDesc(VRGetEntHolsterWeaponInst(self, hs),
 			// getHolsterWeapon(hs))));
-			t0 = QF (qc::VRGetEntHolsterWeaponInst(G->self, hs));
+			t0 = qc::VRGetEntHolsterWeaponInst(G->self, hs).bits ();
 			F(OFS_RETURN) = qc::getHolsterWeapon(hs);
-			I(OFS_RETURN) = qc::VR_WeaponInst_TestDesc(Ent (QI(t0)), F(OFS_RETURN));
+			I(OFS_RETURN) = qc::VR_WeaponInst_TestDesc(Ent (QI(t0)), F(OFS_RETURN)).id ();
 			bi::sprintf (QSTRS(58479, " | holster %g %s"), hs, F(OFS_RETURN));
 			s = bi::strcat (Str (s), Str (QI (F(OFS_RETURN)))).id ();
 		}
@@ -146,7 +146,7 @@ void VR_WeaponInst_TestList ()
 		if (QI(t0))
 		{
 			// s = strcat(s, sprintf(" | lying %s %.0fu", VR_WeaponInst_TestDesc(e.weaponinst, e.weapon), vlen(e.origin - self.origin)));
-			t0 = QF (qc::VR_WeaponInst_TestDesc(E(e)->weaponinst, E(e)->weapon));
+			t0 = qc::VR_WeaponInst_TestDesc(E(e)->weaponinst, E(e)->weapon).bits ();
 			F(OFS_RETURN) = qbi::vlen(E(e)->origin - self->origin);
 			bi::sprintf (QSTRS(58480, " | lying %s %.0fu"), t0, F(OFS_RETURN));
 			s = bi::strcat (Str (s), Str (QI (F(OFS_RETURN)))).id ();
@@ -347,7 +347,7 @@ namespace qct
 void VR_WeaponInst_TestDesc ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_WeaponInst_TestDesc (Ent (I(OFS_PARM0)), F(OFS_PARM1));
+	I(OFS_RETURN) = qc::VR_WeaponInst_TestDesc (Ent (I(OFS_PARM0)), F(OFS_PARM1)).id ();
 }
 void VR_WeaponInst_TestList ()
 {

@@ -84,6 +84,7 @@ constexpr int cu_func_door_secret = 22385;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
 
@@ -394,17 +395,14 @@ void cu_door_killed ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_door_killed);
-	int cu_oself;
 	// cu_oself = self;
-	cu_oself = G->self.ofs ();
 	// self = self.owner;
-	G->self = E(G->self)->owner;
+	const SelfScope selfScope (E(G->self)->owner);
 	// self.health = self.max_health;
 	game::self ().set (&qfields::health, E(G->self)->max_health);
 	// cu_door_use ();
 	qc::cu_door_use();
 	// self = cu_oself;
-	G->self = Ent (cu_oself);
 	// }
 }
 
@@ -759,7 +757,7 @@ float cu_door_getslocked (Ent cu_d)
 }
 
 // copper/cu_doors.qc:392
-int cu_door_spawn_field (glm::vec3 cu_fmins, glm::vec3 cu_fmaxs)
+Ent cu_door_spawn_field (glm::vec3 cu_fmins, glm::vec3 cu_fmaxs)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_door_spawn_field);
@@ -782,7 +780,7 @@ int cu_door_spawn_field (glm::vec3 cu_fmins, glm::vec3 cu_fmaxs)
 	// setsize (cu_trigger, cu_t1 - '60 60 8', cu_t2 + '60 60 8');
 	bi::setsize (Ent (cu_trigger), cu_t1 - glm::vec3(60.0f, 60.0f, 8.0f), cu_t2 + glm::vec3(60.0f, 60.0f, 8.0f));
 	// return (cu_trigger);
-	return cu_trigger;
+	return Ent (cu_trigger);
 }
 
 // copper/cu_doors.qc:409
@@ -871,7 +869,7 @@ s800497:
 		}
 		// self.cu_trigger_field = cu_door_spawn_field(cu_cmins, cu_cmaxs);
 	}
-	self.set (&qfields::cu_trigger_field, game::Ent (qc::cu_door_spawn_field(cu_cmins, cu_cmaxs)));
+	self.set (&qfields::cu_trigger_field, qc::cu_door_spawn_field(cu_cmins, cu_cmaxs));
 	// if (self.cu_customflags & cu_CFL_LOCKED)
 	if ((float)((int)self->cu_customflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
 	{
@@ -1527,11 +1525,10 @@ void cu_secret_door_force (Ent cu_door)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_secret_door_force);
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
-	int cu_oself, t0;
+	int t0;
 	// cu_oself = self;
-	cu_oself = G->self.ofs ();
 	// self = cu_door;
-	G->self = cu_door;
+	const SelfScope selfScope (cu_door);
 	// if (self.think == cu_secretdoor_move4) // waiting in open pos, extend timer
 	if (E(G->self)->think == G->cu_secretdoor_move4)
 	{
@@ -1560,7 +1557,6 @@ void cu_secret_door_force (Ent cu_door)
 		}
 		// self = cu_oself;
 	}
-	G->self = Ent (cu_oself);
 	// }
 }
 
@@ -2304,7 +2300,7 @@ void cu_door_getslocked ()
 void cu_door_spawn_field ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::cu_door_spawn_field (QV(OFS_PARM0), QV(OFS_PARM1));
+	I(OFS_RETURN) = qc::cu_door_spawn_field (QV(OFS_PARM0), QV(OFS_PARM1)).ofs ();
 }
 void cu_door_finalize ()
 {

@@ -698,7 +698,7 @@ void ad_garg_fire10 ()
 	QCPP_STATE(33.0f, G->ad_garg_run1);
 	qc::ad_ai_face();
 	// self.ad_enemydist = ad_range_distance(ad_SUB_entEnemyTarget(), ad_FALSE);
-	F(OFS_PARM0) = QF(qc::ad_SUB_entEnemyTarget());
+	F(OFS_PARM0) = qc::ad_SUB_entEnemyTarget().bits ();
 	F(OFS_PARM1) = G->cVR_OffHand;
 	QCPP_CALL(567455, 2, qct::ad_range_distance);
 	self.set (&qfields::ad_enemydist, F(OFS_RETURN));

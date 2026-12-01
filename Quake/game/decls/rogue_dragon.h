@@ -45,7 +45,7 @@ void dragon_walk11 ();
 void dragon_walk12 ();
 void dragon_walk13 ();
 void FireballTouch ();
-int launch_fireball (glm::vec3, glm::vec3);
+game::Ent launch_fireball (glm::vec3, glm::vec3);
 void dragon_fireball ();
 void dragon_tail_touch ();
 void dragon_tail ();

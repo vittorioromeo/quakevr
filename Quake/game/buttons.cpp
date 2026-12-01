@@ -111,6 +111,7 @@ constexpr int func_enemy_dispenser = 2293;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -139,7 +140,6 @@ void VRButtonPressHaptic (Ent entPlayer)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VRButtonPressHaptic);
 	float t0;
-	int oldSelf;
 	// if(!entPlayer.ishuman)
 	if (!QI(E(entPlayer)->ishuman))
 	{
@@ -147,9 +147,8 @@ void VRButtonPressHaptic (Ent entPlayer)
 		return;
 	}
 	// entity oldSelf = self;
-	oldSelf = G->self.ofs ();
 	// self = entPlayer;
-	G->self = entPlayer;
+	const SelfScope selfScope (entPlayer);
 	// if(VRIsTouchingHandFake(entPlayer))
 	t0 = qc::VRIsTouchingHandFake(entPlayer) != 0.0f;
 	if (QI(t0))
@@ -166,7 +165,6 @@ void VRButtonPressHaptic (Ent entPlayer)
 		bi::haptic (qc::VRGetTouchingHand(entPlayer), 0.0f, 0.300000012f, 75.0f, 1.0f);
 		// self = oldSelf;
 	}
-	G->self = Ent (oldSelf);
 	// }
 }
 
@@ -315,7 +313,7 @@ float button_campaign_unavailable ()
 }
 
 // buttons.qc:103
-int button_campaign_unavailable_text ()
+Str button_campaign_unavailable_text ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::button_campaign_unavailable_text);
@@ -326,20 +324,20 @@ int button_campaign_unavailable_text ()
 	// if(prefix == "vr_activestartpaknameidx 6; ") return "Arcane Dimensions is not installed.\nOfficial Campaigns says what it needs.";
 	if (QCPP_SEQ(prefix, QSTR(56408, "vr_activestartpaknameidx 6; ")))
 	{
-		return QSTR(56411, "Arcane Dimensions is not installed.\nOfficial Campaigns says ...");
+		return Str (QSTR(56411, "Arcane Dimensions is not installed.\nOfficial Campaigns says ..."));
 	}
 	// if(prefix == "vr_activestartpaknameidx 7; ") return "Dwell is not installed.\nOfficial Campaigns says what it needs.";
 	if (QCPP_SEQ(prefix, QSTR(56409, "vr_activestartpaknameidx 7; ")))
 	{
-		return QSTR(56412, "Dwell is not installed.\nOfficial Campaigns says what it need...");
+		return Str (QSTR(56412, "Dwell is not installed.\nOfficial Campaigns says what it need..."));
 	}
 	// if(prefix == "vr_activestartpaknameidx 8; ") return "Quoth is not installed.\nOfficial Campaigns says what it needs.";
 	if (QCPP_SEQ(prefix, QSTR(56410, "vr_activestartpaknameidx 8; ")))
 	{
-		return QSTR(56413, "Quoth is not installed.\nOfficial Campaigns says what it need...");
+		return Str (QSTR(56413, "Quoth is not installed.\nOfficial Campaigns says what it need..."));
 	}
 	// return "Campaign unavailable. Restore its owned data; Quake is available.";
-	return QSTR(56414, "Campaign unavailable. Restore its owned data; Quake is avail...");
+	return Str (QSTR(56414, "Campaign unavailable. Restore its owned data; Quake is avail..."));
 }
 
 // buttons.qc:112
@@ -377,7 +375,7 @@ void button_fire ()
 		if (QCPP_SEQ(E(self->enemy)->classname, QSTR(53483, "player")))
 		{
 			// centerprint(self.enemy, button_campaign_unavailable_text());
-			I(OFS_RETURN) = qc::button_campaign_unavailable_text();
+			I(OFS_RETURN) = qc::button_campaign_unavailable_text().id ();
 			qc::centerprint(self->enemy, Str (QI(F(OFS_RETURN))));
 		}
 		// return;
@@ -812,7 +810,7 @@ void VR_Buttons_PropFrame (Ent xPlayer, float xHand)
 	int held, b, how;
 	glm::vec3 lo, hi;
 	// entity held = VR_Carry_Held(xPlayer, xHand);
-	held = qc::VR_Carry_Held(xPlayer, xHand);
+	held = qc::VR_Carry_Held(xPlayer, xHand).ofs ();
 	// if(held == world || (xHand == cVR_OffHand && held == xPlayer.mainhand_held)) // (held in both: once)
 	t0 = held == G->world.ofs ();
 	if (!QI(t0))
@@ -1771,7 +1769,7 @@ void func_weapon_dispenser_use ()
 	glm::vec3 v0, v1;
 	// WeaponInst_New(WeaponIdToBaseClipSize(self.weapon)) /* a new one, loaded ./,
 	// self.origin, randomVec(180),
-	t0 = QF (qc::WeaponInst_New(qc::WeaponIdToBaseClipSize(self->weapon)));
+	t0 = qc::WeaponInst_New(qc::WeaponIdToBaseClipSize(self->weapon)).bits ();
 	// '0 0 0', LegacyThrowSpin('0 0 0', randomVec(20)),
 	v0 = qc::randomVec(180.0f);
 	QSETV(OFS_RETURN, qc::randomVec(20.0f));
@@ -1893,7 +1891,7 @@ void VR_WeaponGrabbable_Clear (Ent w)
 }
 
 // buttons.qc:859
-int VR_WeaponGrabbable_Make (Ent xSpawner)
+Ent VR_WeaponGrabbable_Make (Ent xSpawner)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WeaponGrabbable_Make);
@@ -1915,7 +1913,7 @@ int VR_WeaponGrabbable_Make (Ent xSpawner)
 	// VR_ADMelee_Placed(xSpawner.weapon, xSpawner.weaponflags); // AD support: an AD melee weapon (vr_ad_melee.qc)
 	qc::VR_ADMelee_Placed(E(xSpawner)->weapon, E(xSpawner)->weaponflags);
 	// entity inst = WeaponInst_New(WeaponIdToBaseClipSize(xSpawner.weapon)); // a new one, loaded
-	inst = qc::WeaponInst_New(qc::WeaponIdToBaseClipSize(E(xSpawner)->weapon));
+	inst = qc::WeaponInst_New(qc::WeaponIdToBaseClipSize(E(xSpawner)->weapon)).ofs ();
 	// inst.wi_adup = vr_grab_adup; // AD support: an upgrade's prop (the toolgun)
 	Ent (inst).set (&qfields::wi_adup, G->vr_grab_adup);
 	// inst.wi_dwvar = vr_grab_dwvar; // Dwell's weapons: a variant's prop (the toolgun; dw_items.qc DW_WeaponProp)
@@ -1953,7 +1951,7 @@ int VR_WeaponGrabbable_Make (Ent xSpawner)
 		qc::VR_WeaponGrabbable_Clear(Ent (w));
 	}
 	// return w;
-	return w;
+	return Ent (w);
 }
 
 /*QUAKED func_weapon_grabbable (0 .5 .8) (-8 -8 -8) (8 8 8) AS_PLACED BY_HANDLE
@@ -2004,7 +2002,7 @@ void VR_WeaponClass_Spawn (float xWid, float xFlags)
 	// self.weaponflags = xFlags;
 	self.set (&qfields::weaponflags, xFlags);
 	// precache_model(WeaponIdToModel(xWid, xFlags)); // (the weapon's; the spawner itself draws nothing)
-	bi::precache_model (Str (QI (QF(qc::WeaponIdToModel(xWid, xFlags)))));
+	bi::precache_model (Str (QI (qc::WeaponIdToModel(xWid, xFlags).bits ())));
 	// func_weapon_grabbable();
 	qc::func_weapon_grabbable();
 	// };
@@ -2125,199 +2123,199 @@ void weapon_enfrifle ()
 }
 
 // buttons.qc:986
-int VR_EnemyDispenser_Model (float choice)
+Str VR_EnemyDispenser_Model (float choice)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EnemyDispenser_Model);
 	// if(choice == 5)  { return "progs/knight.mdl"; }
 	if (choice == 5.0f)
 	{
-		return QSTR(55473, "progs/knight.mdl");
+		return Str (QSTR(55473, "progs/knight.mdl"));
 	}
 	// else if(choice == 6)  { return "progs/hknight.mdl"; }
 	if (choice == 6.0f)
 	{
-		return QSTR(55472, "progs/hknight.mdl");
+		return Str (QSTR(55472, "progs/hknight.mdl"));
 	}
 	// else if(choice == 7)  { return "progs/dog.mdl"; }
 	if (choice == 7.0f)
 	{
-		return QSTR(55469, "progs/dog.mdl");
+		return Str (QSTR(55469, "progs/dog.mdl"));
 	}
 	// else if(choice == 8)  { return "progs/enforcer.mdl"; }
 	if (choice == 8.0f)
 	{
-		return QSTR(55470, "progs/enforcer.mdl");
+		return Str (QSTR(55470, "progs/enforcer.mdl"));
 	}
 	// else if(choice == 9)  { return "progs/demon.mdl"; }
 	if (choice == 9.0f)
 	{
-		return QSTR(55468, "progs/demon.mdl");
+		return Str (QSTR(55468, "progs/demon.mdl"));
 	}
 	// else if(choice == 10) { return "progs/shalrath.mdl"; }
 	if (choice == 10.0f)
 	{
-		return QSTR(55477, "progs/shalrath.mdl");
+		return Str (QSTR(55477, "progs/shalrath.mdl"));
 	}
 	// else if(choice == 11) { return "progs/tarbaby.mdl"; }
 	if (choice == 11.0f)
 	{
-		return QSTR(56450, "progs/tarbaby.mdl");
+		return Str (QSTR(56450, "progs/tarbaby.mdl"));
 	}
 	// else if(choice == 12) { return "progs/grem.mdl"; }
 	if (choice == 12.0f)
 	{
-		return QSTR(56451, "progs/grem.mdl");
+		return Str (QSTR(56451, "progs/grem.mdl"));
 	}
 	// else if(choice == 13) { return "progs/scor.mdl"; }
 	if (choice == 13.0f)
 	{
-		return QSTR(56452, "progs/scor.mdl");
+		return Str (QSTR(56452, "progs/scor.mdl"));
 	}
 	// else if(choice == 14) { return "progs/mummy.mdl"; }
 	if (choice == 14.0f)
 	{
-		return QSTR(56453, "progs/mummy.mdl");
+		return Str (QSTR(56453, "progs/mummy.mdl"));
 	}
 	// else if(choice == 15) { return "progs/sword.mdl"; }
 	if (choice == 15.0f)
 	{
-		return QSTR(53587, "progs/sword.mdl");
+		return Str (QSTR(53587, "progs/sword.mdl"));
 	}
 	// else if(choice == 16) { return "progs/wrath.mdl"; }
 	if (choice == 16.0f)
 	{
-		return QSTR(56454, "progs/wrath.mdl");
+		return Str (QSTR(56454, "progs/wrath.mdl"));
 	}
 	// else if(choice == 17) { return "progs/s_wrath.mdl"; }
 	if (choice == 17.0f)
 	{
-		return QSTR(56455, "progs/s_wrath.mdl");
+		return Str (QSTR(56455, "progs/s_wrath.mdl"));
 	}
 	// else if(choice == 18) { return "progs/morph_eg.mdl"; }
 	if (choice == 18.0f)
 	{
-		return QSTR(56456, "progs/morph_eg.mdl");
+		return Str (QSTR(56456, "progs/morph_eg.mdl"));
 	}
 	// else if(choice == 19) { return "progs/dragon.mdl"; }
 	if (choice == 19.0f)
 	{
-		return QSTR(56457, "progs/dragon.mdl");
+		return Str (QSTR(56457, "progs/dragon.mdl"));
 	}
 	// else if(choice == 20) { return "progs/ogre.mdl"; } // (Honey's model only in its maps: monster_ogre_marksman)
 	if (choice == 20.0f)
 	{
-		return QSTR(55360, "progs/ogre.mdl");
+		return Str (QSTR(55360, "progs/ogre.mdl"));
 	}
 	// else if(choice == 30) { return "progs/zombie.mdl"; }
 	if (choice == 30.0f)
 	{
-		return QSTR(55615, "progs/zombie.mdl");
+		return Str (QSTR(55615, "progs/zombie.mdl"));
 	}
 	// else if(choice == 31) { return "progs/zombie.mdl"; }
 	if (choice == 31.0f)
 	{
-		return QSTR(55615, "progs/zombie.mdl");
+		return Str (QSTR(55615, "progs/zombie.mdl"));
 	}
 	// else if(choice == 32) { return "progs/demon.mdl"; }
 	if (choice == 32.0f)
 	{
-		return QSTR(55468, "progs/demon.mdl");
+		return Str (QSTR(55468, "progs/demon.mdl"));
 	}
 	// else if(choice == 33) { return "progs/demon.mdl"; }
 	if (choice == 33.0f)
 	{
-		return QSTR(55468, "progs/demon.mdl");
+		return Str (QSTR(55468, "progs/demon.mdl"));
 	}
 	// else if(choice == 34) { return "owned/mg3/progs/ogre_rocket.mdl"; } // (MG3's own: its pack's, read in place)
 	if (choice == 34.0f)
 	{
-		return QSTR(56458, "owned/mg3/progs/ogre_rocket.mdl");
+		return Str (QSTR(56458, "owned/mg3/progs/ogre_rocket.mdl"));
 	}
 	// else if(choice == 35) { return "owned/mg3/progs/dog_explosive.mdl"; }
 	if (choice == 35.0f)
 	{
-		return QSTR(56459, "owned/mg3/progs/dog_explosive.mdl");
+		return Str (QSTR(56459, "owned/mg3/progs/dog_explosive.mdl"));
 	}
 	// else if(choice == 36) { return "owned/mg3/progs/rknight.mdl"; }
 	if (choice == 36.0f)
 	{
-		return QSTR(56460, "owned/mg3/progs/rknight.mdl");
+		return Str (QSTR(56460, "owned/mg3/progs/rknight.mdl"));
 	}
 	// else if(choice == 40) { return "owned/mg3/progs/teleporter_eye_blink.mdl"; }
 	if (choice == 40.0f)
 	{
-		return QSTR(56461, "owned/mg3/progs/teleporter_eye_blink.mdl");
+		return Str (QSTR(56461, "owned/mg3/progs/teleporter_eye_blink.mdl"));
 	}
 	// else if(choice == 41) { return "progs/tarbaby.mdl"; }
 	if (choice == 41.0f)
 	{
-		return QSTR(56450, "progs/tarbaby.mdl");
+		return Str (QSTR(56450, "progs/tarbaby.mdl"));
 	}
 	// else if(choice == 42) { return "progs/player.mdl"; }
 	if (choice == 42.0f)
 	{
-		return QSTR(55482, "progs/player.mdl");
+		return Str (QSTR(55482, "progs/player.mdl"));
 	}
 	// else if(choice == 43) { return "owned/mg3/progs/player_hanging_animated.mdl"; }
 	if (choice == 43.0f)
 	{
-		return QSTR(56462, "owned/mg3/progs/player_hanging_animated.mdl");
+		return Str (QSTR(56462, "owned/mg3/progs/player_hanging_animated.mdl"));
 	}
 	// else if(choice == 44) { return "owned/mg3/progs/lavaman.mdl"; }
 	if (choice == 44.0f)
 	{
-		return QSTR(56463, "owned/mg3/progs/lavaman.mdl");
+		return Str (QSTR(56463, "owned/mg3/progs/lavaman.mdl"));
 	}
 	// else if(choice == 45) { return "owned/mg3/progs/shambler_blood.mdl"; }
 	if (choice == 45.0f)
 	{
-		return QSTR(56464, "owned/mg3/progs/shambler_blood.mdl");
+		return Str (QSTR(56464, "owned/mg3/progs/shambler_blood.mdl"));
 	}
 	// else if(choice == 60) { return "owned/mg3/progs/teleporter_eye.mdl"; } // (Shub: the registered game's model, her eyes MG3's)
 	if (choice == 60.0f)
 	{
-		return QSTR(56465, "owned/mg3/progs/teleporter_eye.mdl");
+		return Str (QSTR(56465, "owned/mg3/progs/teleporter_eye.mdl"));
 	}
 	// else if(choice == 61) { return "progs/zombie.mdl"; }
 	if (choice == 61.0f)
 	{
-		return QSTR(55615, "progs/zombie.mdl");
+		return Str (QSTR(55615, "progs/zombie.mdl"));
 	}
 	// else if(choice == 62) { return "owned/mg3/progs/teleporter_eye.mdl"; }
 	if (choice == 62.0f)
 	{
-		return QSTR(56465, "owned/mg3/progs/teleporter_eye.mdl");
+		return Str (QSTR(56465, "owned/mg3/progs/teleporter_eye.mdl"));
 	}
 	// else if(choice == 63) { return "owned/mg3/progs/teleporter_eye.mdl"; }
 	if (choice == 63.0f)
 	{
-		return QSTR(56465, "owned/mg3/progs/teleporter_eye.mdl");
+		return Str (QSTR(56465, "owned/mg3/progs/teleporter_eye.mdl"));
 	}
 	// else if(choice == 50) { return "progs/boss.mdl"; } // (id's: MG3's spheres too, its spawn checks)
 	if (choice == 50.0f)
 	{
-		return QSTR(56466, "progs/boss.mdl");
+		return Str (QSTR(56466, "progs/boss.mdl"));
 	}
 	// else if(choice == 70) { return "progs/e1/mon_kami.mdl"; }      // Dwell's (dwell/dw_monsters.qc; DWELL.md P2b)
 	if (choice == 70.0f)
 	{
-		return QSTR(56467, "progs/e1/mon_kami.mdl");
+		return Str (QSTR(56467, "progs/e1/mon_kami.mdl"));
 	}
 	// else if(choice == 71) { return "progs/e2/mon_brute.mdl"; }
 	if (choice == 71.0f)
 	{
-		return QSTR(56469, "progs/e2/mon_brute.mdl");
+		return Str (QSTR(56469, "progs/e2/mon_brute.mdl"));
 	}
 	// else if(choice == 72) { return "progs/e2/mon_excavator.mdl"; }
 	if (choice == 72.0f)
 	{
-		return QSTR(56470, "progs/e2/mon_excavator.mdl");
+		return Str (QSTR(56470, "progs/e2/mon_excavator.mdl"));
 	}
 	// else if(choice == 73) { return "progs/mon_d1boss.mdl"; }
 	if (choice == 73.0f)
 	{
-		return QSTR(56471, "progs/mon_d1boss.mdl");
+		return Str (QSTR(56471, "progs/mon_d1boss.mdl"));
 	}
 	// else if(choice >= 200 && VR_AD_DispenserModel(choice) != "") { return VR_AD_DispenserModel(choice); } // AD support: AD's monsters (vr_ad_monsters.qc)
 	if (choice >= 200.0f && QCPP_SNE(qc::VR_AD_DispenserModel(choice), QSTR(53425, "")))
@@ -2325,7 +2323,7 @@ int VR_EnemyDispenser_Model (float choice)
 		return qc::VR_AD_DispenserModel(choice);
 	}
 	// return NULLSTR;
-	return I(616);
+	return Str (I(616));
 }
 
 // buttons.qc:1034
@@ -2699,7 +2697,7 @@ void func_enemy_dispenser_use ()
 	// float choice = self.weapon;
 	choice = E(G->self)->weapon;
 	// string mdl = VR_EnemyDispenser_Model(choice);
-	mdl = qc::VR_EnemyDispenser_Model(choice);
+	mdl = qc::VR_EnemyDispenser_Model(choice).id ();
 	// if(mdl != NULLSTR && !fileexists(mdl)) // (its model there: the monster's own spawn checks the rest)
 	t0 = QCPP_SNE(mdl, I(616));
 	if (QI(t0))
@@ -2820,7 +2818,7 @@ void func_enemy_dispenser ()
 	}
 	else
 	{
-		mdl = qc::VR_EnemyDispenser_Model(self->weapon);
+		mdl = qc::VR_EnemyDispenser_Model(self->weapon).id ();
 		// if(mdl != NULLSTR && fileexists(mdl))
 		t0 = QCPP_SNE(mdl, I(616));
 		if (QI(t0))
@@ -2892,7 +2890,7 @@ void button_campaign_unavailable ()
 void button_campaign_unavailable_text ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::button_campaign_unavailable_text ();
+	I(OFS_RETURN) = qc::button_campaign_unavailable_text ().id ();
 }
 void button_fire ()
 {
@@ -3057,7 +3055,7 @@ void VR_WeaponGrabbable_Clear ()
 void VR_WeaponGrabbable_Make ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_WeaponGrabbable_Make (Ent (I(OFS_PARM0)));
+	I(OFS_RETURN) = qc::VR_WeaponGrabbable_Make (Ent (I(OFS_PARM0))).ofs ();
 }
 void func_weapon_grabbable ()
 {
@@ -3122,7 +3120,7 @@ void weapon_enfrifle ()
 void VR_EnemyDispenser_Model ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_EnemyDispenser_Model (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_EnemyDispenser_Model (F(OFS_PARM0)).id ();
 }
 void VR_EnemyDispenser_Spawn ()
 {

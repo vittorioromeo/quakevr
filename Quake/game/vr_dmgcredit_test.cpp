@@ -184,117 +184,117 @@ float VR_DCTest_Flags (float i)
 }
 
 // vr_dmgcredit_test.qc:59
-int VR_DCTest_Name (float i)
+Str VR_DCTest_Name (float i)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DCTest_Name);
 	// if(i == 0)  { return "shotgun"; }
 	if (i == 0.0f)
 	{
-		return QSTR(58864, "shotgun");
+		return Str (QSTR(58864, "shotgun"));
 	}
 	// if(i == 1)  { return "super shotgun"; }
 	if (i == 1.0f)
 	{
-		return QSTR(58865, "super shotgun");
+		return Str (QSTR(58865, "super shotgun"));
 	}
 	// if(i == 2)  { return "nails"; }
 	if (i == 2.0f)
 	{
-		return QSTR(54057, "nails");
+		return Str (QSTR(54057, "nails"));
 	}
 	// if(i == 3)  { return "super nails"; }
 	if (i == 3.0f)
 	{
-		return QSTR(58868, "super nails");
+		return Str (QSTR(58868, "super nails"));
 	}
 	// if(i == 4)  { return "grenade"; }
 	if (i == 4.0f)
 	{
-		return QSTR(53559, "grenade");
+		return Str (QSTR(53559, "grenade"));
 	}
 	// if(i == 5)  { return "rocket"; }
 	if (i == 5.0f)
 	{
-		return QSTR(53558, "rocket");
+		return Str (QSTR(53558, "rocket"));
 	}
 	// if(i == 6)  { return "lightning"; }
 	if (i == 6.0f)
 	{
-		return QSTR(55236, "lightning");
+		return Str (QSTR(55236, "lightning"));
 	}
 	// if(i == 7)  { return "laser cannon"; }
 	if (i == 7.0f)
 	{
-		return QSTR(71100, "laser cannon");
+		return Str (QSTR(71100, "laser cannon"));
 	}
 	// if(i == 8)  { return "proximity grenade"; }
 	if (i == 8.0f)
 	{
-		return QSTR(54682, "proximity grenade");
+		return Str (QSTR(54682, "proximity grenade"));
 	}
 	// if(i == 9)  { return "lava nails"; }
 	if (i == 9.0f)
 	{
-		return QSTR(54060, "lava nails");
+		return Str (QSTR(54060, "lava nails"));
 	}
 	// if(i == 10) { return "lava super nails"; }
 	if (i == 10.0f)
 	{
-		return QSTR(71101, "lava super nails");
+		return Str (QSTR(71101, "lava super nails"));
 	}
 	// if(i == 11) { return "multi grenades"; }
 	if (i == 11.0f)
 	{
-		return QSTR(71102, "multi grenades");
+		return Str (QSTR(71102, "multi grenades"));
 	}
 	// if(i == 12) { return "multi rockets"; }
 	if (i == 12.0f)
 	{
-		return QSTR(54061, "multi rockets");
+		return Str (QSTR(54061, "multi rockets"));
 	}
 	// if(i == 13) { return "plasma"; }
 	if (i == 13.0f)
 	{
-		return QSTR(53560, "plasma");
+		return Str (QSTR(53560, "plasma"));
 	}
 	// if(i == 14) { return "grunt's shotgun"; }
 	if (i == 14.0f)
 	{
-		return QSTR(71103, "grunt's shotgun");
+		return Str (QSTR(71103, "grunt's shotgun"));
 	}
 	// if(i == 15) { return "enforcer's rifle"; }
 	if (i == 15.0f)
 	{
-		return QSTR(58099, "enforcer's rifle");
+		return Str (QSTR(58099, "enforcer's rifle"));
 	}
 	// if(i == 16) { return "AD rocket soldier's launcher"; }
 	if (i == 16.0f)
 	{
-		return QSTR(71104, "AD rocket soldier's launcher");
+		return Str (QSTR(71104, "AD rocket soldier's launcher"));
 	}
 	// if(i == 17) { return "AD grenade soldier's launcher"; }
 	if (i == 17.0f)
 	{
-		return QSTR(71105, "AD grenade soldier's launcher");
+		return Str (QSTR(71105, "AD grenade soldier's launcher"));
 	}
 	// if(i == 18) { return "AD plasma rifle"; }
 	if (i == 18.0f)
 	{
-		return QSTR(71106, "AD plasma rifle");
+		return Str (QSTR(71106, "AD plasma rifle"));
 	}
 	// if(i == 19) { return "AD defender's shotgun"; }
 	if (i == 19.0f)
 	{
-		return QSTR(71107, "AD defender's shotgun");
+		return Str (QSTR(71107, "AD defender's shotgun"));
 	}
 	// if(i == 20) { return "thrown axe"; }
 	if (i == 20.0f)
 	{
-		return QSTR(71108, "thrown axe");
+		return Str (QSTR(71108, "thrown axe"));
 	}
 	// return "thrown laser cannon";
-	return QSTR(71109, "thrown laser cannon");
+	return Str (QSTR(71109, "thrown laser cannon"));
 }
 
 // vr_dmgcredit_test.qc:85
@@ -554,7 +554,7 @@ void VR_DCTest_Fire (float i)
 		// vector dir = VRGetWeaponFireRotFwd(h);
 		dir = qc::VRGetWeaponFireRotFwd(h);
 		// CreateThrownWeapon(self, wid, 0, WeaponInst_New(WeaponIdToBaseClipSize(wid)), VRGetMuzzlePos(h),
-		t0 = QF(qc::WeaponInst_New(qc::WeaponIdToBaseClipSize(wid)));
+		t0 = qc::WeaponInst_New(qc::WeaponIdToBaseClipSize(wid)).bits ();
 		v4 = (E(G->self)->muzzlepos * float(h != G->cVR_OffHand)) + (E(G->self)->offmuzzlepos * float(h == G->cVR_OffHand));
 		// vectoangles(dir), dir * 700, '0 0 0', FALSE, TRUE, WeaponIdToThrowDamage(wid));
 		bi::vectoangles (dir);
@@ -713,7 +713,7 @@ void VR_DCTest_Fire (float i)
 }
 
 // vr_dmgcredit_test.qc:203
-int VR_DCTest_Hit (float b)
+Str VR_DCTest_Hit (float b)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DCTest_Hit);
@@ -722,10 +722,10 @@ int VR_DCTest_Hit (float b)
 	if (b != 0.0f)
 	{
 		ternary = QSTR(53771, "hit");
-		return ternary;
+		return Str (ternary);
 	}
 	ternary = QSTR(60959, "refused");
-	return ternary;
+	return Str (ternary);
 }
 
 // vr_dmgcredit_test.qc:206
@@ -807,7 +807,7 @@ void VR_DCTest_Think ()
 		{
 			// dprint(sprintf("dmgcredit: %s pass %g: muzzle %v aim %v target %v, clip %g -> %g\n", VR_DCTest_Name(i),
 			// vr_dctest_pass, VRGetMuzzlePos(cVR_MainHand), VRGetWeaponFireRotFwd(cVR_MainHand),
-			t0 = QF(qc::VR_DCTest_Name(i));
+			t0 = qc::VR_DCTest_Name(i).bits ();
 			v4 = (E(G->self)->muzzlepos * 1.0f) + (E(G->self)->offmuzzlepos * 0.0f);
 			// vr_dctest_target.origin, clip, VRGetEntWeaponClip(p, cVR_MainHand)));
 			v3 = qc::VRGetWeaponFireRotFwd(G->TRUE_);
@@ -860,10 +860,10 @@ void VR_DCTest_Think ()
 	// float ok = credited == own;
 	ok = credited == own;
 	// bprint(sprintf("dmgcredit: %s: own %g %s, last %g %s", VR_DCTest_Name(i), own, VR_DCTest_Hit(vr_dctest_ownhit), last,
-	t0 = QF (qc::VR_DCTest_Name(i));
+	t0 = qc::VR_DCTest_Name(i).bits ();
 	// VR_DCTest_Hit(vr_dctest_hit)));
-	t1 = QI(QF (qc::VR_DCTest_Hit(G->vr_dctest_ownhit)));
-	bi::bprint (bi::sprintf (QSTRS(71112, "dmgcredit: %s: own %g %s, last %g %s"), t0, own, t1, last, QF (qc::VR_DCTest_Hit(G->vr_dctest_hit))));
+	t1 = QI(qc::VR_DCTest_Hit(G->vr_dctest_ownhit).bits ());
+	bi::bprint (bi::sprintf (QSTRS(71112, "dmgcredit: %s: own %g %s, last %g %s"), t0, own, t1, last, qc::VR_DCTest_Hit(G->vr_dctest_hit).bits ()));
 	// bprint(sprintf(" (by %s): credited %g: %s\n", vr_dctest_by, credited, ok ? "PASS" : "FAIL"));
 	if (ok != 0.0f)
 	{
@@ -891,7 +891,7 @@ void VR_DCTest_Think ()
 		}
 		if (!(t0 && QF(t1))) break;
 		// bprint(sprintf("dmgcredit: %s: not there, skipped\n", VR_DCTest_Name(vr_dctest_index)));
-		bi::bprint (bi::sprintf (QSTRS(71114, "dmgcredit: %s: not there, skipped\n"), QF (qc::VR_DCTest_Name(G->vr_dctest_index))));
+		bi::bprint (bi::sprintf (QSTRS(71114, "dmgcredit: %s: not there, skipped\n"), qc::VR_DCTest_Name(G->vr_dctest_index).bits ()));
 		// vr_dctest_index = vr_dctest_index + 1;
 		G->vr_dctest_index = G->vr_dctest_index + 1.0f;
 	}
@@ -967,7 +967,7 @@ void VR_DCTest_Frame ()
 	if (!QI(t0))
 	{
 		// bprint(sprintf("dmgcredit: %s: not there, skipped\n", VR_DCTest_Name(vr_dctest_index)));
-		bi::bprint (bi::sprintf (QSTRS(71114, "dmgcredit: %s: not there, skipped\n"), QF (qc::VR_DCTest_Name(G->vr_dctest_index))));
+		bi::bprint (bi::sprintf (QSTRS(71114, "dmgcredit: %s: not there, skipped\n"), qc::VR_DCTest_Name(G->vr_dctest_index).bits ()));
 		// return;
 		return;
 	}
@@ -1009,7 +1009,7 @@ void VR_DCTest_Flags ()
 void VR_DCTest_Name ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_DCTest_Name (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_DCTest_Name (F(OFS_PARM0)).id ();
 }
 void VR_DCTest_Expect ()
 {
@@ -1059,7 +1059,7 @@ void VR_DCTest_Fire ()
 void VR_DCTest_Hit ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_DCTest_Hit (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_DCTest_Hit (F(OFS_PARM0)).id ();
 }
 void VR_DCTest_Think ()
 {

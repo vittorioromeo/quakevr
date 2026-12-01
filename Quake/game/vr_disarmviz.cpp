@@ -172,7 +172,7 @@ void VR_DV_Weapon (Ent g_, Ent p, Ent pl)
 		t2 = E(g_)->vr_ag_tug_hand;
 		bi::debugdisarm (p, G->IID_WETSUIT_, (E(QI(t0))->handpos * float(t2 != G->cVR_OffHand)) + (E(QI(t0))->offhandpos * float(t2 == G->cVR_OffHand)), E(p)->origin, share);
 		// s = VR_AG_TugReadout(g); // (every number its rules read; its verdict kept a few seconds as it ends: VR_AG_TugEnd)
-		s = qc::VR_AG_TugReadout(g_);
+		s = qc::VR_AG_TugReadout(g_).id ();
 		// else if(!cvar_hget(cvarh_vr_agrunt_disarm_yank))
 	}
 	else
@@ -195,7 +195,7 @@ void VR_DV_Weapon (Ent g_, Ent p, Ent pl)
 		{
 			if (pl)
 			{
-				t0 = QF(qc::VR_AG_TugEasy(g_, pl));
+				t0 = qc::VR_AG_TugEasy(g_, pl).bits ();
 				ternary_77524 = QI(t0);
 			}
 			else
@@ -217,7 +217,7 @@ void VR_DV_Weapon (Ent g_, Ent p, Ent pl)
 			// string gs = VR_AGG_Label(g); // (its guard: preparry, windup, recovering; vr_armedgrunt_guard.qc)
 		}
 	}
-	gs = qc::VR_AGG_Label(g_);
+	gs = qc::VR_AGG_Label(g_).id ();
 	// if(gs != "")
 	if (QI(QCPP_SNE(gs, QSTR(53425, ""))))
 	{
@@ -280,7 +280,7 @@ void VR_DV_Hand (Ent pl, float h)
 	// self = pl;
 	G->self = pl;
 	// entity b = VR_Blow(h);
-	b = qc::VR_Blow(h);
+	b = qc::VR_Blow(h).ofs ();
 	// self = was;
 	G->self = game::Ent (was);
 	// float n = b.mh_n;

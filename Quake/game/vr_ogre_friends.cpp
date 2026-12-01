@@ -36,7 +36,7 @@ namespace qc
 {
 
 // vr_ogre_friends.qc:17
-int VR_Ogre_FriendOnLob (float deg)
+Ent VR_Ogre_FriendOnLob (float deg)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Ogre_FriendOnLob);
@@ -90,17 +90,17 @@ int VR_Ogre_FriendOnLob (float deg)
 		if (t0)
 		{
 			// return vr_ag_arc_hit;
-			return G->vr_ag_arc_hit.ofs ();
+			return G->vr_ag_arc_hit;
 		}
 		// }
 		i = i + 1.0f;
 	}
 	// return world;
-	return G->world.ofs ();
+	return G->world;
 }
 
 // vr_ogre_friends.qc:36
-int VR_Ogre_FriendInWay ()
+Ent VR_Ogre_FriendInWay ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Ogre_FriendInWay);
@@ -118,7 +118,7 @@ int VR_Ogre_FriendInWay ()
 	if (QF(t0) || t1)
 	{
 		// return world;
-		return G->world.ofs ();
+		return G->world;
 	}
 	// float deg = cvar_hget(cvarh_vr_ogre_friendly_spread);
 	deg = qbi::cvar_hget(G->cvarh_vr_ogre_friendly_spread);
@@ -163,7 +163,7 @@ float VR_Ogre_FriendHold ()
 	// float giveup = cvar_hget(cvarh_vr_ogre_friendly_giveup);
 	giveup = qbi::cvar_hget(G->cvarh_vr_ogre_friendly_giveup);
 	// if(!VR_AI_FriendCare(VR_Ogre_FriendInWay(), care, giveup, cvar_hget(cvarh_vr_ogre_friendly_step), max(2, giveup)))
-	t0 = QF (qc::VR_Ogre_FriendInWay());
+	t0 = qc::VR_Ogre_FriendInWay().bits ();
 	t1 = qbi::cvar_hget(G->cvarh_vr_ogre_friendly_step);
 	t0 = qc::VR_AI_FriendCare(Ent (QI(t0)), care, giveup, t1, qbi::max_(2.0f, giveup));
 	if (!QI(t0))
@@ -218,12 +218,12 @@ namespace qct
 void VR_Ogre_FriendOnLob ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_Ogre_FriendOnLob (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_Ogre_FriendOnLob (F(OFS_PARM0)).ofs ();
 }
 void VR_Ogre_FriendInWay ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_Ogre_FriendInWay ();
+	I(OFS_RETURN) = qc::VR_Ogre_FriendInWay ().ofs ();
 }
 void VR_Ogre_FriendHold ()
 {

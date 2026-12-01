@@ -62,6 +62,7 @@ constexpr int ad_func_rotate_door = 9831;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -1156,7 +1157,6 @@ void ad_movewall_blocked ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_movewall_blocked);
-	int ad_temp;
 	// if (time < self.owner.ad_attack_finished) return;
 	if (G->time < E(E(G->self)->owner)->ad_attack_finished)
 	{
@@ -1168,13 +1168,11 @@ void ad_movewall_blocked ()
 	if (QCPP_SEQ(E(E(G->self)->owner)->classname, QSTR(62274, "func_rotate_door")))
 	{
 		// ad_temp = self;
-		ad_temp = G->self.ofs ();
 		// self = self.owner;
-		G->self = E(G->self)->owner;
+		const SelfScope selfScope (E(G->self)->owner);
 		// ad_rotate_door_group_reversedirection();
 		qc::ad_rotate_door_group_reversedirection();
 		// self = ad_temp;
-		G->self = Ent (ad_temp);
 	}
 	// if ( self.dmg ) {
 	if (E(G->self)->dmg != 0.0f)

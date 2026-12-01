@@ -129,7 +129,7 @@ void VR_ITT_Use ()
 }
 
 // vr_itemrules_test.qc:20
-int VR_ITT_Spawn (Str xClass, glm::vec3 xAt, float xFlags)
+Ent VR_ITT_Spawn (Str xClass, glm::vec3 xAt, float xFlags)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ITT_Spawn);
@@ -178,7 +178,7 @@ int VR_ITT_Spawn (Str xClass, glm::vec3 xAt, float xFlags)
 	// self = oldself;
 	G->self = Ent (oldself);
 	// return it;
-	return it;
+	return Ent (it);
 }
 
 // vr_itemrules_test.qc:40
@@ -300,7 +300,7 @@ void VR_ITT_Case (Ent p, Str xClass, Str xWhat, float xFlags)
 	// makevectors(p.v_angle_y * '0 1 0');
 	bi::makevectors (E(p)->v_angle.y * glm::vec3(0.0f, 1.0f, 0.0f));
 	// entity it = VR_ITT_Spawn(xClass, p.origin + v_forward * 64, xFlags);
-	it = qc::VR_ITT_Spawn(xClass, E(p)->origin + (G->v_forward * 64.0f), xFlags);
+	it = qc::VR_ITT_Spawn(xClass, E(p)->origin + (G->v_forward * 64.0f), xFlags).ofs ();
 	// VR_Test_Check(it.handtouch == itemTouch || it.carry_use == itemTouch,
 	t0 = E(it)->handtouch == G->itemTouch;
 	if (!QI(t0))
@@ -1097,7 +1097,7 @@ void VR_ITT_Use ()
 void VR_ITT_Spawn ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_ITT_Spawn (Str (I(OFS_PARM0)), QV(OFS_PARM1), F(OFS_PARM2));
+	I(OFS_RETURN) = qc::VR_ITT_Spawn (Str (I(OFS_PARM0)), QV(OFS_PARM1), F(OFS_PARM2)).ofs ();
 }
 void VR_ITT_Touch ()
 {

@@ -386,7 +386,7 @@ void VR_AxeStick_Stuck (float xKind, float xSpeed)
 	// self.throwhit = QVR_THROWHIT_HIT;
 	game::self ().set (&qfields::throwhit, G->TRUE_);
 	// self.vr_stick_by = VR_Throw_Thrower(self); // (its owner; past vr_throw_self_grace who threw it)
-	I(OFS_RETURN) = qc::VR_Throw_Thrower(G->self);
+	I(OFS_RETURN) = qc::VR_Throw_Thrower(G->self).ofs ();
 	game::self ().set (&qfields::vr_stick_by, Ent (I(OFS_RETURN)));
 	// self.vr_stick_next = time + AXESTICK_BLEED_TICK;
 	game::self ().set (&qfields::vr_stick_next, G->time + G->cVR_Forcegrab_AfterFoe);
@@ -1116,7 +1116,7 @@ glm::vec3 VR_AxeStick_Angles (glm::vec3 fw, glm::vec3 up)
 }
 
 // vr_axestick.qc:540
-int VR_AxeStick_Nearest (glm::vec3 xAt)
+Ent VR_AxeStick_Nearest (glm::vec3 xAt)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AxeStick_Nearest);
@@ -1151,7 +1151,7 @@ int VR_AxeStick_Nearest (glm::vec3 xAt)
 		e = bi::find (Ent (e), fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
 	}
 	// return best;
-	return best;
+	return Ent (best);
 }
 } // namespace qc
 
@@ -1288,6 +1288,6 @@ void VR_AxeStick_Angles ()
 void VR_AxeStick_Nearest ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AxeStick_Nearest (QV(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_AxeStick_Nearest (QV(OFS_PARM0)).ofs ();
 }
 } // namespace qct

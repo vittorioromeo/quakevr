@@ -963,7 +963,7 @@ void cu_ZombieFireGrenade (glm::vec3 cu_st)
 	// cu_missile = cu_toss_projectile(cu_org, cu_lerpVector(cu_goodvel, cu_badvel, cu_saturate(0.2 + cu_dist/400)),"zgrenade");
 	F(OFS_RETURN) = qc::cu_saturate(0.200000003f + (cu_dist / 400.0f));
 	QSETV(OFS_RETURN, qc::cu_lerpVector(cu_goodvel, cu_badvel, F(OFS_RETURN)));
-	cu_missile = qc::cu_toss_projectile(cu_org, QV(OFS_RETURN), QSTRS(62060, "zgrenade"));
+	cu_missile = qc::cu_toss_projectile(cu_org, QV(OFS_RETURN), QSTRS(62060, "zgrenade")).ofs ();
 	// cu_missile.cu_lifetime_finished = time + 2.5;
 	Ent (cu_missile).set (&qfields::cu_lifetime_finished, G->time + 2.5f);
 	// cu_missile.touch = cu_ZombieGrenadeTouch;
@@ -2650,7 +2650,7 @@ void cu_zombie_die ()
 	if ((float)((int)self->cu_customflags & (int)G->TRUE_) != 0.0f)
 	{
 		// cu_GibSpray (VR_ModelOr("progs/h_zombnm.mdl", "progs/h_zombie.mdl"), self.health);
-		I(OFS_RETURN) = qc::VR_ModelOr(QSTRS(76070, "progs/h_zombnm.mdl"), QSTRS(53720, "progs/h_zombie.mdl"));
+		I(OFS_RETURN) = qc::VR_ModelOr(QSTRS(76070, "progs/h_zombnm.mdl"), QSTRS(53720, "progs/h_zombie.mdl")).id ();
 		qc::cu_GibSpray(Str (QI(F(OFS_RETURN))), self->health);
 		// else
 		// cu_GibSpray ("progs/h_zombie.mdl", self.health);
@@ -2771,7 +2771,7 @@ void cu_zombie_return ()
 		// cu_monster_zombie_spawn();
 		qc::cu_monster_zombie_spawn();
 		// setmodel (self, VR_ModelOr("progs/zombienm.mdl", "progs/zombie.mdl"));
-		I(OFS_RETURN) = qc::VR_ModelOr(QSTRS(76072, "progs/zombienm.mdl"), QSTRS(55615, "progs/zombie.mdl"));
+		I(OFS_RETURN) = qc::VR_ModelOr(QSTRS(76072, "progs/zombienm.mdl"), QSTRS(55615, "progs/zombie.mdl")).id ();
 		bi::setmodel (G->self, Str (QI (F(OFS_RETURN))));
 		// setsize (self, '-16 -16 -24', '16 16 40');
 		bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
@@ -2962,11 +2962,11 @@ void cu_monster_zombie ()
 	}
 	bi::precache_model (QSTRS(55615, "progs/zombie.mdl"));
 	// precache_model (VR_ModelOr("progs/zombienm.mdl", "progs/zombie.mdl"));
-	bi::precache_model (Str (QI (QF(qc::VR_ModelOr(QSTRS(76072, "progs/zombienm.mdl"), QSTRS(55615, "progs/zombie.mdl"))))));
+	bi::precache_model (Str (QI (qc::VR_ModelOr(QSTRS(76072, "progs/zombienm.mdl"), QSTRS(55615, "progs/zombie.mdl")).bits ())));
 	// precache_model ("progs/h_zombie.mdl");
 	bi::precache_model (QSTRS(53720, "progs/h_zombie.mdl"));
 	// precache_model (VR_ModelOr("progs/h_zombnm.mdl", "progs/h_zombie.mdl"));
-	bi::precache_model (Str (QI (QF(qc::VR_ModelOr(QSTRS(76070, "progs/h_zombnm.mdl"), QSTRS(53720, "progs/h_zombie.mdl"))))));
+	bi::precache_model (Str (QI (qc::VR_ModelOr(QSTRS(76070, "progs/h_zombnm.mdl"), QSTRS(53720, "progs/h_zombie.mdl")).bits ())));
 	// precache_model ("progs/zom_gib.mdl");
 	bi::precache_model (QSTRS(55616, "progs/zom_gib.mdl"));
 	// precache_sound ("zombie/z_idle.wav");

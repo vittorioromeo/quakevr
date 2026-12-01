@@ -105,6 +105,7 @@ constexpr int cu_target_fade = 22774;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -241,7 +242,7 @@ void cu_BecomeBlast (float cu_blasttype)
 	if (cu_blasttype == 2.0f)
 	{
 		// setmodel (self, VR_ModelOr("progs/s_explo2.spr", "progs/s_explod.spr"));
-		I(OFS_RETURN) = qc::VR_ModelOr(QSTRS(75870, "progs/s_explo2.spr"), QSTRS(57005, "progs/s_explod.spr"));
+		I(OFS_RETURN) = qc::VR_ModelOr(QSTRS(75870, "progs/s_explo2.spr"), QSTRS(57005, "progs/s_explod.spr")).id ();
 		bi::setmodel (G->self, Str (QI (F(OFS_RETURN))));
 		// else
 		// setmodel (self, "progs/s_explod.spr");
@@ -301,7 +302,7 @@ void cu_fx_explode ()
 }
 
 // copper/cu_fx.qc:86
-int cu_kaboom (glm::vec3 cu_org, float cu_damg, Ent cu_parent, float)
+Ent cu_kaboom (glm::vec3 cu_org, float cu_damg, Ent cu_parent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_kaboom);
@@ -320,7 +321,7 @@ int cu_kaboom (glm::vec3 cu_org, float cu_damg, Ent cu_parent, float)
 		qc::cu_T_RadiusDamage(Ent (cu_boom), cu_parent, cu_damg, Ent (cu_boom), G->TRUE_);
 	}
 	// return cu_boom;
-	return cu_boom;
+	return Ent (cu_boom);
 }
 
 // copper/cu_fx.qc:104
@@ -1170,7 +1171,7 @@ void cu_screenshake_oneshot (float cu_attack, float cu_sustain, float cu_release
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_screenshake_oneshot);
-	int cu_shake, cu_oself;
+	int cu_shake;
 	// cu_shake = spawn();
 	cu_shake = bi::spawn ().ofs ();
 	// cu_shake.delay = cu_attack;
@@ -1182,15 +1183,13 @@ void cu_screenshake_oneshot (float cu_attack, float cu_sustain, float cu_release
 	// cu_shake.cu_strength = cu_str;
 	Ent (cu_shake).set (&qfields::cu_strength, cu_str);
 	// cu_oself = self;
-	cu_oself = G->self.ofs ();
 	// self = cu_shake;
-	G->self = Ent (cu_shake);
+	const SelfScope selfScope{Ent (cu_shake)};
 	// cu_target_screenshake();
 	qc::cu_target_screenshake();
 	// cu_screenshake_use();
 	qc::cu_screenshake_use();
 	// self = cu_oself;
-	G->self = Ent (cu_oself);
 	// }
 }
 
@@ -1238,7 +1237,7 @@ void cu_target_explosion_use ()
 	int cu_bewm, t0;
 	glm::vec3 cu_offset = QV(77445); // (read before written on a path: the VM's slot)
 	// self.enemy = cu_SUB_PlayerizeActivator();
-	self.set (&qfields::enemy, game::Ent (qc::cu_SUB_PlayerizeActivator()));
+	self.set (&qfields::enemy, qc::cu_SUB_PlayerizeActivator());
 	// cu_playercount_convert(count);
 	qc::cu_playercount_convert(fld::count);
 	// if (self.count == 1 && self.delay == 0 && self.cu_rand == 0)
@@ -1525,7 +1524,7 @@ void cu_bubble_split ()
 		return;
 	}
 	// cu_bubble = cu_bubble_spawn(self.origin);
-	cu_bubble = qc::cu_bubble_spawn(self->origin);
+	cu_bubble = qc::cu_bubble_spawn(self->origin).ofs ();
 	// cu_bubble.frame = 1;
 	Ent (cu_bubble).set (&qfields::frame, 1.0f);
 	// cu_bubble.cu_cnt = floor(9 + random()*4);
@@ -1647,7 +1646,7 @@ void cu_bubble_bob ()
 }
 
 // copper/cu_fx.qc:937
-int cu_bubble_spawn (glm::vec3 cu_org)
+Ent cu_bubble_spawn (glm::vec3 cu_org)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_bubble_spawn);
@@ -1685,14 +1684,14 @@ int cu_bubble_spawn (glm::vec3 cu_org)
 		// cu_bubble.cu_cnt = 11;
 		Ent (cu_bubble).set (&qfields::cu_cnt, 11.0f);
 		// return cu_bubble;
-		return cu_bubble;
+		return Ent (cu_bubble);
 	}
 	// cu_bubble.frame = 0;
 	Ent (cu_bubble).set (&qfields::frame, 0.0f);
 	// cu_bubble.cu_cnt = 0;
 	Ent (cu_bubble).set (&qfields::cu_cnt, 0.0f);
 	// return cu_bubble;
-	return cu_bubble;
+	return Ent (cu_bubble);
 }
 
 // copper/cu_fx.qc:971
@@ -1965,7 +1964,7 @@ s814331:
 		cu_spd = QF(t0) * t7;
 		// cu_chunk = cu_toss_projectile(cu_org, normalize(cu_dir) * cu_spd, "debris");
 		v0 = qbi::normalize(cu_dir) * cu_spd;
-		cu_chunk = qc::cu_toss_projectile(cu_org, v0, QSTRS(76038, "debris"));
+		cu_chunk = qc::cu_toss_projectile(cu_org, v0, QSTRS(76038, "debris")).ofs ();
 		// cu_chunk.cu_type = "debris";
 		Ent (cu_chunk).set (&qfields::cu_type, QSTRS(76038, "debris"));
 		// cu_chunk.solid = cu_SOLID_NOT;
@@ -2128,19 +2127,19 @@ void cu_target_debris ()
 	// self.cu_cnt = 3;
 	self.set (&qfields::cu_cnt, 3.0f);
 	// self.model = VR_ModelOr("progs/debris1.mdl", "progs/vr_rock1.mdl");
-	self.set (&qfields::model, game::Str (qc::VR_ModelOr(QSTRS(76039, "progs/debris1.mdl"), QSTRS(53712, "progs/vr_rock1.mdl"))));
+	self.set (&qfields::model, qc::VR_ModelOr(QSTRS(76039, "progs/debris1.mdl"), QSTRS(53712, "progs/vr_rock1.mdl")));
 	// self.cu_model2 = VR_ModelOr("progs/debris2.mdl", "progs/vr_rock1.mdl");
-	I(OFS_RETURN) = qc::VR_ModelOr(QSTRS(76040, "progs/debris2.mdl"), QSTRS(53712, "progs/vr_rock1.mdl"));
+	I(OFS_RETURN) = qc::VR_ModelOr(QSTRS(76040, "progs/debris2.mdl"), QSTRS(53712, "progs/vr_rock1.mdl")).id ();
 	QSETI(G->self, fld::cu_model2, 814552, I(OFS_RETURN));
 	// self.cu_model3 = VR_ModelOr("progs/debris3.mdl", "progs/vr_rock1.mdl");
-	I(OFS_RETURN) = qc::VR_ModelOr(QSTRS(76041, "progs/debris3.mdl"), QSTRS(53712, "progs/vr_rock1.mdl"));
+	I(OFS_RETURN) = qc::VR_ModelOr(QSTRS(76041, "progs/debris3.mdl"), QSTRS(53712, "progs/vr_rock1.mdl")).id ();
 	QSETI(G->self, fld::cu_model3, 814557, I(OFS_RETURN));
 	// precache_model(VR_ModelOr("progs/debris1.mdl", "progs/vr_rock1.mdl"));
-	bi::precache_model (Str (QI (QF(qc::VR_ModelOr(QSTRS(76039, "progs/debris1.mdl"), QSTRS(53712, "progs/vr_rock1.mdl"))))));
+	bi::precache_model (Str (QI (qc::VR_ModelOr(QSTRS(76039, "progs/debris1.mdl"), QSTRS(53712, "progs/vr_rock1.mdl")).bits ())));
 	// precache_model(VR_ModelOr("progs/debris2.mdl", "progs/vr_rock1.mdl"));
-	bi::precache_model (Str (QI (QF(qc::VR_ModelOr(QSTRS(76040, "progs/debris2.mdl"), QSTRS(53712, "progs/vr_rock1.mdl"))))));
+	bi::precache_model (Str (QI (qc::VR_ModelOr(QSTRS(76040, "progs/debris2.mdl"), QSTRS(53712, "progs/vr_rock1.mdl")).bits ())));
 	// precache_model(VR_ModelOr("progs/debris3.mdl", "progs/vr_rock1.mdl"));
-	bi::precache_model (Str (QI (QF(qc::VR_ModelOr(QSTRS(76041, "progs/debris3.mdl"), QSTRS(53712, "progs/vr_rock1.mdl"))))));
+	bi::precache_model (Str (QI (qc::VR_ModelOr(QSTRS(76041, "progs/debris3.mdl"), QSTRS(53712, "progs/vr_rock1.mdl")).bits ())));
 	// }
 s814574:
 }
@@ -2340,7 +2339,7 @@ void cu_target_fade_set (float cu_f)
 			else if (E(cu_e)->style != 0.0f)
 			{
 				// lightstyle(cu_e.style, cu_light_str(cu_f));
-				I(OFS_RETURN) = qc::cu_light_str(cu_f);
+				I(OFS_RETURN) = qc::cu_light_str(cu_f).id ();
 				bi::lightstyle (E(cu_e)->style, Str (QI (F(OFS_RETURN))));
 			}
 			// cu_t = cu_t.chain;
@@ -2352,7 +2351,7 @@ void cu_target_fade_set (float cu_f)
 	if (self->style != 0.0f)
 	{
 		// lightstyle(self.style, cu_light_str(cu_f));
-		I(OFS_RETURN) = qc::cu_light_str(cu_f);
+		I(OFS_RETURN) = qc::cu_light_str(cu_f).id ();
 		bi::lightstyle (self->style, Str (QI (F(OFS_RETURN))));
 	}
 	// }
@@ -3046,7 +3045,7 @@ void cu_fx_explode ()
 void cu_kaboom ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::cu_kaboom (QV(OFS_PARM0), F(OFS_PARM1), Ent (I(OFS_PARM2)), F(OFS_PARM3));
+	I(OFS_RETURN) = qc::cu_kaboom (QV(OFS_PARM0), F(OFS_PARM1), Ent (I(OFS_PARM2)), F(OFS_PARM3)).ofs ();
 }
 void cu_fx_trail ()
 {
@@ -3194,7 +3193,7 @@ void cu_bubble_bob ()
 void cu_bubble_spawn ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::cu_bubble_spawn (QV(OFS_PARM0));
+	I(OFS_RETURN) = qc::cu_bubble_spawn (QV(OFS_PARM0)).ofs ();
 }
 void cu_make_bubbles ()
 {

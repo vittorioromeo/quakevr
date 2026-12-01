@@ -1236,7 +1236,7 @@ void cu_lavaball_fly ()
 	F(OFS_RETURN) = qc::cu_crandom();
 	cu_vel.z = cu_vel.z + (F(OFS_RETURN) * self->mangle.z);
 	// cu_fireball = cu_launch_lavamissile(self.origin, cu_vel);
-	cu_fireball = qc::cu_launch_lavamissile(self->origin, cu_vel);
+	cu_fireball = qc::cu_launch_lavamissile(self->origin, cu_vel).ofs ();
 	// cu_fireball.movetype = cu_MOVETYPE_TOSS;
 	Ent (cu_fireball).set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// cu_fireball.classname = "fireball";

@@ -1253,7 +1253,7 @@ void cu_target_items_use ()
 	const FnFrame frame (fnum::cu_target_items_use);
 	int cu_act, t0;
 	// entity cu_act = cu_SUB_PlayerizeActivator();
-	cu_act = qc::cu_SUB_PlayerizeActivator();
+	cu_act = qc::cu_SUB_PlayerizeActivator().ofs ();
 	// if (cu_act.classname != "player") return;
 	if (QI(QCPP_SNE(E(cu_act)->classname, QSTR(53483, "player"))))
 	{

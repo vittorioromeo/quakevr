@@ -266,7 +266,7 @@ void VR_DPT_Frame ()
 	if (G->vr_agt_step == 1.0f)
 	{
 		// vr_agt_grunt = g = VR_AGT_Spawn(VR_DPT_Wid(vr_dpt_k), 60);
-		I(OFS_RETURN) = qc::VR_AGT_Spawn(qc::VR_DPT_Wid(G->vr_dpt_k), 60.0f);
+		I(OFS_RETURN) = qc::VR_AGT_Spawn(qc::VR_DPT_Wid(G->vr_dpt_k), 60.0f).ofs ();
 		g_ = I(OFS_RETURN);
 		G->vr_agt_grunt = Ent (I(OFS_RETURN));
 		// g.health = 400;

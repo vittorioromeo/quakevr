@@ -516,7 +516,7 @@ float VR_ARK_IndexOf (float xBit)
 }
 
 // vr_arena_perks.qc:112
-int VR_ARK_Name (float xBit)
+game::Str VR_ARK_Name (float xBit)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARK_Name);
@@ -529,14 +529,14 @@ int VR_ARK_Name (float xBit)
 	{
 		t0 = (qc::ArrayGet_VR_ARK_PERKS((i * 7.0f) + 1.0f), F(OFS_RETURN));
 		ternary = QI(t0);
-		return ternary;
+		return game::Str (ternary);
 	}
 	ternary = QSTR(53425, "");
-	return ternary;
+	return game::Str (ternary);
 }
 
 // vr_arena_perks.qc:118
-int VR_ARK_What (float xBit)
+game::Str VR_ARK_What (float xBit)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARK_What);
@@ -549,14 +549,14 @@ int VR_ARK_What (float xBit)
 	{
 		t0 = (qc::ArrayGet_VR_ARK_PERKS((i * 7.0f) + 2.0f), F(OFS_RETURN));
 		ternary = QI(t0);
-		return ternary;
+		return game::Str (ternary);
 	}
 	ternary = QSTR(53425, "");
-	return ternary;
+	return game::Str (ternary);
 }
 
 // vr_arena_perks.qc:124
-int VR_ARK_Model (float xBit)
+game::Str VR_ARK_Model (float xBit)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARK_Model);
@@ -569,10 +569,10 @@ int VR_ARK_Model (float xBit)
 	{
 		t0 = (qc::ArrayGet_VR_ARK_PERKS((i * 7.0f) + 3.0f), F(OFS_RETURN));
 		ternary = QI(t0);
-		return ternary;
+		return game::Str (ternary);
 	}
 	ternary = QSTR(53425, "");
-	return ternary;
+	return game::Str (ternary);
 }
 
 // vr_arena_perks.qc:130
@@ -723,7 +723,7 @@ float VR_ARK_Take (float xBit)
 	if (QI(t0))
 	{
 		// VR_ARK_CountTaken(), ARK_POOL_N));
-		t0 = QF(qc::VR_ARK_Name(xBit));
+		t0 = qc::VR_ARK_Name(xBit).bits ();
 		F(OFS_RETURN) = qc::VR_ARK_CountTaken();
 		bi::dprint (bi::sprintf (QSTRS(72358, "arena_perks: %s taken (%g of %g)\n"), t0, F(OFS_RETURN), G->FL_CLIENT_));
 	}
@@ -1029,7 +1029,7 @@ float VR_ARK_CardBit (float i)
 }
 
 // vr_arena_perks.qc:338
-int VR_ARK_CardTitle ()
+game::Str VR_ARK_CardTitle ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARK_CardTitle);
@@ -1037,7 +1037,7 @@ int VR_ARK_CardTitle ()
 	F(OFS_PARM1) = E(G->ar_mgr)->ark_offer_wave;
 	I(OFS_PARM0) = QSTR(72369, "BOSS WAVE %g CLEARED");
 	QCPP_BUILTIN(696246, 2, 65); // sprintf
-	return I(OFS_RETURN);
+	return game::Str (I(OFS_RETURN));
 }
 
 // vr_arena_perks.qc:340
@@ -1085,13 +1085,13 @@ float VR_ARK_CardPick (float i)
 		return 0.0f;
 	}
 	// string name = VR_ARK_Name(bit);
-	name = qc::VR_ARK_Name(bit);
+	name = qc::VR_ARK_Name(bit).id ();
 	// VR_ARK_Take(bit);
 	qc::VR_ARK_Take(bit);
 	// VR_ARK_CloseOffer();
 	qc::VR_ARK_CloseOffer();
 	// entity p = VR_PlayerAlive();
-	p = qc::VR_PlayerAlive();
+	p = qc::VR_PlayerAlive().ofs ();
 	// entity o = VR_Player();
 	o = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// while(o)
@@ -1102,7 +1102,7 @@ float VR_ARK_CardPick (float i)
 		// if(o == p) { VR_ARENA_Show(o, sprintf("ARENA - %s taken\n\n%s\n", name, VR_ARK_What(bit)), AR_SAY); }
 		if (o == p)
 		{
-			I(OFS_RETURN) = qc::VR_ARK_What(bit);
+			I(OFS_RETURN) = qc::VR_ARK_What(bit).id ();
 			bi::sprintf (QSTRS(72371, "ARENA - %s taken\n\n%s\n"), name, F(OFS_RETURN));
 			qc::VR_ARENA_Show(Ent (o), game::Str (QI(F(OFS_RETURN))), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 			// else { VR_ARENA_Show(o, sprintf("ARENA - %s taken\n", name), AR_SAY); }
@@ -1582,17 +1582,17 @@ void VR_ARK_IndexOf ()
 void VR_ARK_Name ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_ARK_Name (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_ARK_Name (F(OFS_PARM0)).id ();
 }
 void VR_ARK_What ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_ARK_What (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_ARK_What (F(OFS_PARM0)).id ();
 }
 void VR_ARK_Model ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_ARK_Model (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_ARK_Model (F(OFS_PARM0)).id ();
 }
 void VR_ARK_Colour ()
 {
@@ -1704,7 +1704,7 @@ void VR_ARK_CardBit ()
 void VR_ARK_CardTitle ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_ARK_CardTitle ();
+	I(OFS_RETURN) = qc::VR_ARK_CardTitle ().id ();
 }
 void VR_ARK_PoolSize ()
 {

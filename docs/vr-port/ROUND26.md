@@ -13726,6 +13726,13 @@ installer self-test (dlss) 1/1. Details, numbers and open points: TEMPORAL.md 9b
 - Not built: 9c.5's intensity/tone/model/mask rows (OptiScaler_DLSSNR documents no ini keys for them: they wait for NVIDIA's
   SDK). The On case on a real injector is untested (needs his own OptiScaler_DLSSNR and DLL; officially RTX 50).
 
+## qcidiom11: typed returns, 7 more builtin cores, step 7 begun (scoped self swaps)
+
+- Typed returns on 610 qc:: functions (Ent 350, Str 260; Misc/quakevr/game_returns.py), 7 more value cores (setmodel,
+  cvar_set, ftos, vtos, tracebox, makeforward, isragdoll), 334 self swaps as `const SelfScope` (Misc/quakevr/game_self.py
+  --swaps; --plan proposes 4,406 functions for self as a parameter, not applied). Details: GAME_CPP_IDIOMS.md
+  "qcidiom11"; QUAKEC_MIGRATION.md 10.3 (passes 5-6, and new QuakeC after the steps).
+- Proof per batch: the 5 game_idiom_hash scenes identical to the base, saveload 30/0; the agrunt batch once at the end.
 ## Quest scenario survey on beta7 (branch agent/questopt6-1, 2026-12-01)
 
 One headset launch a scene (hip1m1 69 woken, ad_sepulcher and ad_magna all woken, ad_tears, the e1m1 gib fight,
@@ -13780,3 +13787,59 @@ the VR hub, those options are handled by the run setup menu anyway."
   "restock_test: [0-9]+ passed"`. Review images: qvr-kit/scratch/fb1127n/tutfix3_flat.png (range panel Crosshair Off
   and Classic at one size; the pool wall without a panel; under water), tutfix3_vr.png (the swim panel).
   Scenes: tutorial_swimpanel, tutorial_rangepanel, tutorial_blades (new), vrstart_panels.
+
+## modellight: the skin colour on the neck, not the helmet; body parts' light in darkness (branch agent/modellight, 2026-12-01)
+
+His words (words_1201t.md): 12. "some parts of the player model seem to be fullbright or lighted even in total darkness
+(e.g. back pouch, pauldrons, ammo pouch, ammo inside ammo pouch). They should be consistently lighted like the rest of the
+models." 21. "Skin color customization does not seem to affect the player's neck. It also seems to incorrectly affect
+the helmet's metal texture. It should only affect the skin."
+
+Skin colour (21, done). The body's skin masks (progs/vrbody_NN_00_skinmask.tga, Misc/quakevr/make_skin_masks.py) held
+only the arms' block (v < 0.4); the neck lives in the head block (v 0.424 .. 0.441). The masks now also take the head
+block's texels painted in the skin's colours (palette 116-127; 112-115 are BROWN's leather), so the neck and the
+placeholder face are tinted, the hair not. The ranger's head (vr_rangerhead.cpp VR_RangerHeadImage) marked every texel of
+palette row 7 (112-127) as skin; his helmet's metal and beard use that row's darks, scattered. Now faceSkin: a texel of
+116+ or 114+ counts only where at least half of the 5 x 5 round it (in his skin) is 116+: his forehead, cheeks and chin,
+not the helmet's speckles (helmet back region: 469 texels before, 25 now, those the neck's bottom edge).
+`vr_body_skin_mask_check [skin]` (a test): the neck's band tinted (100 % now, 0 before), his face tinted (867 texels),
+texels amid his helmet's metal tinted 0 (of 20969; 6468 would have been under the old rule) -> `skinmask_test: 3 passed,
+0 failed`. Scene `skintone_neck` (Skin Tone -1).
+
+Light in darkness (12, NOT fixed: cause not found). `vr_body_light_check` records the light each view entity is drawn in
+(VR_AliasLightModifier, after the minimum light and the curve) and compares the pauldrons, lames, the grenade and ammo
+pouches, the rounds in the ammo pouch and the holstered weapons with the body, and checks their skins for fullbright
+texels. In vrtutorial's dark course (quest_darkroom), VR and flatscreen, flashlight off and on its head: every part 0.85
+to 1.01 times the body's light, no fullbright texels in vrpauldron(_arm), vrpouch(_ammo), vr_shell_live (their skins
+have no palette 224+ texels; no _luma/_glow files). So the CPU-side light and the fullbright layer are not the cause.
+Screens with model light grid intensity 0 and with r_dynamic 0 did not reproduce his pictures (lit pauldrons and back
+pouch, black body): the pauldrons only a little lighter. Left to check: the shader's per-pixel terms that differ between
+the body (vr_gl_alias_body 2: dynamic lights added flat, R_AliasLightFinishBody) and the attached models (per pixel:
+vr_dlight_models), the ambient cube each reads (vr_ambient.cpp gridPoint: view entities at their origin with the eye as
+the anchor) and his flatscreen third-person view in a truly black spot (his screenshots fb1201t_3/4). The check only
+compares parts drawn in the view (a part culled is never lit: look at the body, e.g. `vr_mock_camera 0 1.9 -0.6 45 180`).
+## Third-person camera: follows the ragdoll, camera angle, F10 (branch agent/tpcam, 2026-12-01)
+
+His words (flatscreen feedback 2026-12-01): 2. "Dying with third person camera enabled should not go into the first-person
+death camera mode, the camera should follow the player ragdoll still in third person." 5. "Please also add customizable
+rotation offsets for the third person camera, to let the player experiment with other camera styles (e.g. bird's eye
+view). The aiming should be unaffected, the dynamic crosshair will point to where the player is aiming. Going into ADS
+will normally use the first-person camera." 8. "Please change the F10 key from "quit" to "toggle third person mode" by
+default."
+
+- Dying: `vr_flat_tp_death` (1) keeps the camera on while dead (`flattp::on`), its pivot eased onto the ragdoll's head
+  (`deathview::bodyEyes`) `vr_flat_tp_death_lift` (16) above it; `VR_FlatDeathView` clears the death view instead
+  (head drawn), the hands and gear are hidden (`vr_view.cpp`, as for the immersive death view), Quake's dead roll 80 left
+  out. Menu: Third-Person Camera > Dying.
+- Camera Angle: `vr_flat_tp_pitch` / `_yaw` / `_roll` (0) turn the drawn view only; the crosshair moves to the look's
+  line on the turned view (`flattp::aimShift` in `VR_FlatCrosshairShift`: both the visor and Quake's crosshair); the turn
+  goes over the sights' travel in both sight modes. Ranges raised for it: Distance Behind to 400, Height Above Eyes to
+  +-256. Position offsets unchanged otherwise.
+- F10: `bind F10 "vr_flat_tp_toggle"` in quakevr/default.cfg and default_cfg.h (a saved config keeps its own bind).
+- Files: vr_flattp.cpp/.hpp, vr_deathview.cpp/.hpp, vr_flatplay.cpp, vr_flatsight.cpp, vr_view.cpp, vr_cvars.inc, menu
+  rows/pages, FLATPLAY.md ("The third-person camera"). Scene `flat_tp_camera`.
+- Test: `vr_flat_tp_test` grew steps 9-13 (turned: view turned by 20 15 10, aim point unchanged, shot on the moved
+  crosshair; sighted turned: first person, no turn; dead via impulse 195: out on the ragdoll's head, no death view, roll =
+  the turn's): 13 passed, 0 failed. `exec default.cfg; bind F10` prints vr_flat_tp_toggle.
+- Open: the dead camera's arm is the live one (56 behind at the look's pitch); a lying body can fill the view until the
+  mouse looks down; a death-specific distance or pitch could follow if he wants one.

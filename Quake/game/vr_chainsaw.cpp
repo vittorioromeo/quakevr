@@ -219,7 +219,7 @@ void VR_Saw_Debug (Str xWhat)
 }
 
 // vr_chainsaw.qc:156
-int VR_Saw_HandName (float xHand)
+Str VR_Saw_HandName (float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Saw_HandName);
@@ -228,10 +228,10 @@ int VR_Saw_HandName (float xHand)
 	if (xHand == G->cVR_OffHand)
 	{
 		ternary = QSTR(53501, "off");
-		return ternary;
+		return Str (ternary);
 	}
 	ternary = QSTR(53500, "main");
-	return ternary;
+	return Str (ternary);
 }
 
 // vr_chainsaw.qc:175
@@ -531,7 +531,7 @@ void VR_DropOgreChainsaw ()
 	least = F(OFS_RETURN);
 	// WeaponInst_New(floor(least + random() * (VR_CHAINSAW_TANK - least))) /* its fuel ./,
 	F(OFS_RETURN) = qbi::random();
-	I(OFS_RETURN) = qc::WeaponInst_New(qbi::floor(least + (F(OFS_RETURN) * (G->VR_SHOVE_MINSPEED_ - least))));
+	I(OFS_RETURN) = qc::WeaponInst_New(qbi::floor(least + (F(OFS_RETURN) * (G->VR_SHOVE_MINSPEED_ - least)))).ofs ();
 	// at, self.angles, vel, randomVec(40),
 	t0 = F(OFS_RETURN);
 	// WeaponIdToThrowDamage(WID_CHAINSAW))); // (scenery at vr_enemy_held_drops 0)
@@ -860,7 +860,7 @@ float VR_Chainsaw_Cut (float xHand)
 		t2 = qbi::cvar_hget(G->cvarh_vr_debug_chainsaw) != 0.0f;
 		if (!QI(t2)) continue;
 		// dprint(sprintf("chainsaw: %s hand cuts %s: %g damage, health %g\n", VR_Saw_HandName(xHand), e.classname, hurt,
-		I(OFS_RETURN) = qc::VR_Saw_HandName(xHand);
+		I(OFS_RETURN) = qc::VR_Saw_HandName(xHand).id ();
 		// e.health));
 		bi::dprint (bi::sprintf (QSTRS(57704, "chainsaw: %s hand cuts %s: %g damage, health %g\n"), F(OFS_RETURN), E(e)->classname.bits (), hurt, E(e)->health));
 	}
@@ -925,7 +925,7 @@ float VR_Saw_ForcedFail (float xHand)
 		self.set (&qfields::vr_saw_fails, fails);
 		// VR_Saw_Debug(sprintf("chainsaw: %s hand's pull %g of the start (%g always fail)\n", VR_Saw_HandName(xHand), pulls, fails));
 	}
-	I(OFS_RETURN) = qc::VR_Saw_HandName(xHand);
+	I(OFS_RETURN) = qc::VR_Saw_HandName(xHand).id ();
 	qc::VR_Saw_Debug(Str (QI(bi::sprintf (QSTRS(57705, "chainsaw: %s hand's pull %g of the start (%g always fail)\n"), F(OFS_RETURN), pulls, fails).bits ())));
 	// return pulls <= fails;
 	return pulls <= fails;
@@ -1022,7 +1022,7 @@ void VR_Chainsaw_Frame (float xHand)
 			// sound(self, VRGetHandChannel(xHand), "vr/saw_pull_weak.wav", 0.6, ATTN_NORM);
 			qc::sound(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTRS(57683, "vr/saw_pull_weak.wav"), 0.600000024f, G->TRUE_);
 			// VR_Saw_Debug(sprintf("chainsaw: %s hand's cord pulled: already running\n", VR_Saw_HandName(xHand)));
-			I(OFS_RETURN) = qc::VR_Saw_HandName(xHand);
+			I(OFS_RETURN) = qc::VR_Saw_HandName(xHand).id ();
 			qc::VR_Saw_Debug(Str (QI(bi::sprintf (QSTRS(57706, "chainsaw: %s hand's cord pulled: already running\n"), F(OFS_RETURN)).bits ())));
 			// else if(fuel <= 0)
 		}
@@ -1031,7 +1031,7 @@ void VR_Chainsaw_Frame (float xHand)
 			// sound(self, VRGetHandChannel(xHand), "vr/saw_pull_weak.wav", 1, ATTN_NORM);
 			qc::sound(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTRS(57683, "vr/saw_pull_weak.wav"), 1.0f, G->TRUE_);
 			// VR_Saw_Debug(sprintf("chainsaw: %s hand's cord pulled: no fuel\n", VR_Saw_HandName(xHand)));
-			I(OFS_RETURN) = qc::VR_Saw_HandName(xHand);
+			I(OFS_RETURN) = qc::VR_Saw_HandName(xHand).id ();
 			qc::VR_Saw_Debug(Str (QI(bi::sprintf (QSTRS(57707, "chainsaw: %s hand's cord pulled: no fuel\n"), F(OFS_RETURN)).bits ())));
 			// else if(!VR_Saw_ForcedFail(xHand) && random() < cvar_hget(cvarh_vr_chainsaw_start_chance))
 		}
@@ -1066,7 +1066,7 @@ void VR_Chainsaw_Frame (float xHand)
 				// VRGunHaptic(xHand, 0.3, 60, 0.8);
 				qc::VRGunHaptic(xHand, 0.300000012f, 60.0f, 0.800000012f);
 				// VR_Saw_Debug(sprintf("chainsaw: %s hand's cord pulled: started, fuel %g\n", VR_Saw_HandName(xHand), fuel));
-				I(OFS_RETURN) = qc::VR_Saw_HandName(xHand);
+				I(OFS_RETURN) = qc::VR_Saw_HandName(xHand).id ();
 				qc::VR_Saw_Debug(Str (QI(bi::sprintf (QSTRS(57708, "chainsaw: %s hand's cord pulled: started, fuel %g\n"), F(OFS_RETURN), fuel).bits ())));
 				// else
 				// sound(self, VRGetHandChannel(xHand), "vr/saw_pull.wav", 1, ATTN_NORM);
@@ -1077,7 +1077,7 @@ void VR_Chainsaw_Frame (float xHand)
 				// VRGunHaptic(xHand, 0.15, 40, 0.4);
 				qc::VRGunHaptic(xHand, 0.150000006f, 40.0f, 0.400000006f);
 				// VR_Saw_Debug(sprintf("chainsaw: %s hand's cord pulled: it didn't catch\n", VR_Saw_HandName(xHand)));
-				I(OFS_RETURN) = qc::VR_Saw_HandName(xHand);
+				I(OFS_RETURN) = qc::VR_Saw_HandName(xHand).id ();
 				qc::VR_Saw_Debug(Str (QI(bi::sprintf (QSTRS(57709, "chainsaw: %s hand's cord pulled: it didn't catch\n"), F(OFS_RETURN)).bits ())));
 				// if(!running && fuel > 0 && VR_FlatPlay(self) && cvar_hget(cvarh_vr_flat_saw_autostart))
 			}
@@ -1104,7 +1104,7 @@ void VR_Chainsaw_Frame (float xHand)
 		// loop = VR_SAW_LOOP_START;
 		loop = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 		// VR_Saw_Debug(sprintf("chainsaw: %s hand's started by itself (flatscreen), fuel %g\n", VR_Saw_HandName(xHand), fuel));
-		I(OFS_RETURN) = qc::VR_Saw_HandName(xHand);
+		I(OFS_RETURN) = qc::VR_Saw_HandName(xHand).id ();
 		qc::VR_Saw_Debug(Str (QI(bi::sprintf (QSTRS(57710, "chainsaw: %s hand's started by itself (flatscreen), fuel %g\n"), F(OFS_RETURN), fuel).bits ())));
 	}
 	// float chain = FALSE;
@@ -1154,7 +1154,7 @@ void VR_Chainsaw_Frame (float xHand)
 				game::self ().set (&qfields::vr_saw_click_next, G->time + 0.5f);
 				// VR_Saw_Debug(sprintf("chainsaw: %s hand's stalled: out of fuel\n", VR_Saw_HandName(xHand)));
 			}
-			I(OFS_RETURN) = qc::VR_Saw_HandName(xHand);
+			I(OFS_RETURN) = qc::VR_Saw_HandName(xHand).id ();
 			qc::VR_Saw_Debug(Str (QI(bi::sprintf (QSTRS(57711, "chainsaw: %s hand's stalled: out of fuel\n"), F(OFS_RETURN)).bits ())));
 		}
 		// if(running)
@@ -1375,7 +1375,7 @@ void VR_Chainsaw_Frame (float xHand)
 				game::self ().set (&qfields::vr_saw_click_next, G->time + 0.5f);
 				// VR_Saw_Debug(sprintf("chainsaw: %s hand's trigger: empty click at %g\n", VR_Saw_HandName(xHand), time));
 			}
-			I(OFS_RETURN) = qc::VR_Saw_HandName(xHand);
+			I(OFS_RETURN) = qc::VR_Saw_HandName(xHand).id ();
 			qc::VR_Saw_Debug(Str (QI(bi::sprintf (QSTRS(57712, "chainsaw: %s hand's trigger: empty click at %g\n"), F(OFS_RETURN), G->time).bits ())));
 		}
 		// flags = flags - (flags & QVR_WPNFLAG_SAW_STATE);
@@ -1442,7 +1442,7 @@ void VR_Chainsaw_Impulse (float xEmpty)
 			flags = (self->weaponflags * (hand != G->cVR_OffHand)) + (self->weaponflags2 * (hand == G->cVR_OffHand));
 			// bprint(sprintf("chainsaw: %s hand: fuel %g, running %g, chain %g, cord %g\n", VR_Saw_HandName(hand),
 			// VRGetWeaponClip(hand), !!(flags & QVR_WPNFLAG_SAW_RUNNING), !!(flags & QVR_WPNFLAG_SAW_CHAIN), self.sawcord));
-			t8 = QF (qc::VR_Saw_HandName(hand));
+			t8 = qc::VR_Saw_HandName(hand).bits ();
 			F(OFS_RETURN) = qc::VRGetWeaponClip(hand);
 			bi::bprint (bi::sprintf (QSTRS(57713, "chainsaw: %s hand: fuel %g, running %g, chain %g, cord %g\n"), t8, F(OFS_RETURN), float(!(!(float)((int)flags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_))), float(!(!(float)((int)flags & (int)G->FL_CLIENT_))), self->sawcord));
 			// }
@@ -1501,7 +1501,7 @@ void VR_Chainsaw_StartAll ()
 				qc::VR_Saw_SetLoop(hand, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 			}
 			// bprint(sprintf("chainsaw: %s hand's started (test), fuel %g\n", VR_Saw_HandName(hand), VRGetWeaponClip(hand)));
-			t10 = QF (qc::VR_Saw_HandName(hand));
+			t10 = qc::VR_Saw_HandName(hand).bits ();
 			F(OFS_RETURN) = qc::VRGetWeaponClip(hand);
 			bi::bprint (bi::sprintf (QSTRS(57714, "chainsaw: %s hand's started (test), fuel %g\n"), t10, F(OFS_RETURN)));
 			// }
@@ -1617,7 +1617,7 @@ void VR_Chainsaw_TakeNearest ()
 	// bprint(sprintf("chainsaw: taking the one %g units away (fuel %g) into the %s hand\n", bestDist, best.weaponinst.wi_clip,
 	t0 = E(best)->weaponinst.bits ();
 	// VR_Saw_HandName(hand)));
-	I(OFS_RETURN) = qc::VR_Saw_HandName(hand);
+	I(OFS_RETURN) = qc::VR_Saw_HandName(hand).id ();
 	bi::bprint (bi::sprintf (QSTRS(57716, "chainsaw: taking the one %g units away (fuel %g) into the %s..."), bestDist, E(QI(t0))->wi_clip, F(OFS_RETURN)));
 	// entity oldSelf = self;
 	oldSelf = G->self.ofs ();
@@ -1696,7 +1696,7 @@ void VR_Saw_Debug ()
 void VR_Saw_HandName ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_Saw_HandName (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_Saw_HandName (F(OFS_PARM0)).id ();
 }
 void VR_Saw_PropRuns ()
 {

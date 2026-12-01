@@ -195,7 +195,7 @@ void cu_weapon_touch ()
 	if (G->coop == 1.0f)
 	{
 		// entity cu_pl = cu_get_next_client(other);
-		cu_pl = qc::cu_get_next_client(G->other);
+		cu_pl = qc::cu_get_next_client(G->other).ofs ();
 		// while (cu_pl != other)
 		for (;;)
 		{
@@ -204,7 +204,7 @@ void cu_weapon_touch ()
 			// cu_weapon_give(cu_pl);
 			qc::cu_weapon_give(Ent (cu_pl));
 			// cu_pl = cu_get_next_client(cu_pl);
-			cu_pl = qc::cu_get_next_client(Ent (cu_pl));
+			cu_pl = qc::cu_get_next_client(Ent (cu_pl)).ofs ();
 		}
 		// }
 	}

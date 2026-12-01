@@ -38,6 +38,7 @@ constexpr int VR_Stealth_TestFrame = 2238;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
 
@@ -75,7 +76,7 @@ void VR_STT_Reset (float xAway)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT_Reset);
 	float ternary;
-	int m, os, t0;
+	int m, t0;
 	// entity m = stt_m;
 	m = G->stt_m.ofs ();
 	// m.enemy = m.oldenemy = m.goalentity = m.movetarget = world;
@@ -121,17 +122,17 @@ void VR_STT_Reset (float xAway)
 	// m.pain_finished = 0;
 	Ent (m).set (&qfields::pain_finished, 0.0f);
 	// entity os = self;
-	os = G->self.ofs ();
 	// self = m;
-	G->self = Ent (m);
-	// droptofloor();
-	bi::droptofloor ();
-	// self.flags = self.flags | FL_ONGROUND;
-	game::self ().set (&qfields::flags, (float)((int)E(G->self)->flags | (int)G->FL_ONGROUND_));
-	// VR_Stealth_Anim(m, FALSE); // (its stand, paused for good: AD's monsters' too)
-	qc::VR_Stealth_Anim(Ent (m), G->cVR_OffHand);
-	// self = os;
-	G->self = Ent (os);
+	{
+		const SelfScope selfScope{Ent (m)};
+		// droptofloor();
+		bi::droptofloor ();
+		// self.flags = self.flags | FL_ONGROUND;
+		game::self ().set (&qfields::flags, (float)((int)E(G->self)->flags | (int)G->FL_ONGROUND_));
+		// VR_Stealth_Anim(m, FALSE); // (its stand, paused for good: AD's monsters' too)
+		qc::VR_Stealth_Anim(Ent (m), G->cVR_OffHand);
+		// self = os;
+	}
 	// stt_p.velocity = '0 0 0';
 	G->stt_p.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// setorigin(stt_p, stt_phome);
@@ -227,7 +228,7 @@ void VR_Stealth_TestFrame ()
 	float t1 = F(77560); // (read before written on a path: the VM's slot)
 	float t8 = F(80715); // (read before written on a path: the VM's slot)
 	float ask, nearest, ternary, ternary_77503, t, walled, pvs, adclass, h0, sneak, plain, ternary_77525, d2, b0, b1, b2, b3, b4, b5, b6, b7, nall, l, t0;
-	int e, m, p, os, ternary_77508, os6, g_, hide, it, h;
+	int e, m, p, os, ternary_77508, g_, hide, it, h;
 	glm::vec3 open, d0, d, c, hv, bm, v0, v1, v2;
 	// float ask = cvar_hget(cvarh_vr_stealth_test);
 	ask = qbi::cvar_hget(G->cvarh_vr_stealth_test);
@@ -574,13 +575,13 @@ void VR_Stealth_TestFrame ()
 			bi::sprintf (QSTRS(56358, "enemy %s"), E(E(m)->enemy)->classname.bits ());
 			qc::VR_STT_Report(QSTRS(56362, "touch unnoticed (contact off)"), t0, game::Str (QI(F(OFS_RETURN))));
 			// entity os6 = self;
-			os6 = G->self.ofs ();
 			// self = p;
-			G->self = Ent (p);
-			// VR_FoeGrab_Taken(m, cVR_MainHand, 0);
-			qc::VR_FoeGrab_Taken(Ent (m), G->TRUE_, 0.0f);
-			// self = os6;
-			G->self = Ent (os6);
+			{
+				const SelfScope selfScope{Ent (p)};
+				// VR_FoeGrab_Taken(m, cVR_MainHand, 0);
+				qc::VR_FoeGrab_Taken(Ent (m), G->TRUE_, 0.0f);
+				// self = os6;
+			}
 			// VR_STT_Stage(12);
 			qc::VR_STT_Stage(12.0f);
 			// return;
@@ -1310,7 +1311,7 @@ void VR_Stealth_TestFrame ()
 			// stt_at = trace_endpos + v_forward * 24;
 			G->stt_at = G->trace_endpos + (G->v_forward * 24.0f);
 			// stt_gib = VR_Crate_TestSpawn(stt_at, 1, 0, FALSE);
-			G->stt_gib = Ent (qc::VR_Crate_TestSpawn(G->stt_at, 1.0f, 0.0f, G->cVR_OffHand));
+			G->stt_gib = qc::VR_Crate_TestSpawn(G->stt_at, 1.0f, 0.0f, G->cVR_OffHand);
 			// stt_v = 9999;
 			G->stt_v = 9999.0f;
 			// VR_STT_Stage(1);

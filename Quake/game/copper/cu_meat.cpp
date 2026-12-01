@@ -72,7 +72,7 @@ glm::vec3 cu_GibVelocityForHealth (float cu_dm)
 }
 
 // copper/cu_meat.qc:34
-int cu_ThrowGib (Str cu_gibname, glm::vec3 cu_vel)
+Ent cu_ThrowGib (Str cu_gibname, glm::vec3 cu_vel)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ThrowGib);
@@ -120,7 +120,7 @@ int cu_ThrowGib (Str cu_gibname, glm::vec3 cu_vel)
 	// cu_gib.cu_type = "gib";
 	Ent (cu_gib).set (&qfields::cu_type, QSTRS(54301, "gib"));
 	// return cu_gib;
-	return cu_gib;
+	return Ent (cu_gib);
 }
 
 // copper/cu_meat.qc:62
@@ -223,7 +223,7 @@ void cu_SpawnMeatSpray (glm::vec3 cu_org, glm::vec3 cu_vel)
 	t1 = 50.0f * qbi::random();
 	cu_mvel.z = cu_mvel.z + (250.0f + t1);
 	// cu_meat = cu_toss_projectile(cu_org, cu_mvel, "gib");
-	cu_meat = qc::cu_toss_projectile(cu_org, cu_mvel, QSTRS(54301, "gib"));
+	cu_meat = qc::cu_toss_projectile(cu_org, cu_mvel, QSTRS(54301, "gib")).ofs ();
 	// cu_meat.cu_type = "gib";
 	Ent (cu_meat).set (&qfields::cu_type, QSTRS(54301, "gib"));
 	// cu_meat.avelocity = '3000 1000 2000';
@@ -304,7 +304,7 @@ void cu_target_meat_fireworks_do (Str cu_gibname)
 	// cu_spray *= self.owner.speed * 2;
 	cu_spray = cu_spray * (E(self->owner)->speed * 2.0f);
 	// cu_gib = cu_ThrowGib(cu_gibname, cu_spray);
-	cu_gib = qc::cu_ThrowGib(cu_gibname, cu_spray);
+	cu_gib = qc::cu_ThrowGib(cu_gibname, cu_spray).ofs ();
 	// setorigin(cu_gib, self.origin + self.pos1);
 	bi::setorigin (Ent (cu_gib), self->origin + self->pos1);
 	// }
@@ -546,7 +546,7 @@ void cu_GibVelocityForHealth ()
 void cu_ThrowGib ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::cu_ThrowGib (Str (I(OFS_PARM0)), QV(OFS_PARM1));
+	I(OFS_RETURN) = qc::cu_ThrowGib (Str (I(OFS_PARM0)), QV(OFS_PARM1)).ofs ();
 }
 void cu_ThrowHead ()
 {

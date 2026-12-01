@@ -65,6 +65,7 @@ constexpr int MG_trigger_explosion_use = 1818;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -545,7 +546,7 @@ void MG_T_Shake ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_T_Shake);
 	float starttime, hit, intensity;
-	int t, shaker;
+	int t;
 	// starttime = self.MG_storednextthink - self.wait;
 	starttime = E(G->self)->MG_storednextthink - E(G->self)->wait;
 	// if (intermission_running)
@@ -591,9 +592,8 @@ void MG_T_Shake ()
 		if (E(t)->ishuman != 0.0f)
 		{
 			// entity shaker = self;
-			shaker = G->self.ofs ();
 			// self = t;
-			G->self = Ent (t);
+			const SelfScope selfScope{Ent (t)};
 			// float intensity = min(1, max(0, hit / 10));
 			intensity = qbi::min_(1.0f, qbi::max_(0.0f, hit / 10.0f));
 			// haptic(cVR_MainHand, 0, 0.055, 35, intensity);
@@ -601,7 +601,6 @@ void MG_T_Shake ()
 			// haptic(cVR_OffHand, 0, 0.055, 35, intensity);
 			bi::haptic (G->cVR_OffHand, 0.0f, 0.0549999997f, 35.0f, intensity);
 			// self = shaker;
-			G->self = Ent (shaker);
 		}
 		// t = VR_NextPlayer(t);
 		t = bi::find (Ent (t), fld::classname, QSTRS(53483, "player")).ofs ();
@@ -728,7 +727,7 @@ void trigger_sound ()
 }
 
 // vr_mg_triggers.qc:279
-int MG_NextLightningTarget (Ent start, Str name)
+Ent MG_NextLightningTarget (Ent start, Str name)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_NextLightningTarget);
@@ -749,7 +748,7 @@ int MG_NextLightningTarget (Ent start, Str name)
 		e = bi::find (Ent (e), fld::targetname, name).ofs ();
 	}
 	// return e;
-	return e;
+	return Ent (e);
 }
 
 // vr_mg_triggers.qc:285
@@ -759,7 +758,7 @@ void MG_play_lightning ()
 	const FnFrame frame (fnum::MG_play_lightning);
 	float t7 = F(80529); // (read before written on a path: the VM's slot)
 	float rt, cnt, triggertwice, ternary, activatetargets, ternary_77504, i, odelay;
-	int t, oself, lightning_actor, t6;
+	int t, lightning_actor, t6;
 	glm::vec3 endpos, startpos;
 	// if (!self.target)
 	if (QCPP_SNOT(E(G->self)->target))
@@ -809,7 +808,7 @@ void MG_play_lightning ()
 	// float i = 0;
 	i = 0.0f;
 	// t = MG_NextLightningTarget(world, self.target);
-	t = qc::MG_NextLightningTarget(G->world, Str (QI(E(G->self)->target.bits ())));
+	t = qc::MG_NextLightningTarget(G->world, Str (QI(E(G->self)->target.bits ()))).ofs ();
 	// while(t)
 	for (;;)
 	{
@@ -822,7 +821,7 @@ void MG_play_lightning ()
 			if (i < rt)
 			{
 				// t = MG_NextLightningTarget(t, self.target);
-				t = qc::MG_NextLightningTarget(Ent (t), Str (QI(E(G->self)->target.bits ())));
+				t = qc::MG_NextLightningTarget(Ent (t), Str (QI(E(G->self)->target.bits ()))).ofs ();
 				// i++;
 				i = i + 1.0f;
 				// continue;
@@ -897,33 +896,33 @@ void MG_play_lightning ()
 		if (activatetargets && E(t)->target.bits ())
 		{
 			// oself = self;
-			oself = G->self.ofs ();
 			// self = t;
-			G->self = Ent (t);
-			// activator = lightning_actor;
-			G->activator = Ent (lightning_actor);
-			// SUB_UseTargets();
-			qc::SUB_UseTargets();
-			// if(triggertwice)
-			if (triggertwice != 0.0f)
 			{
-				// float odelay = self.delay;
-				odelay = E(G->self)->delay;
-				// self.delay = odelay + 0.2;
-				t7 = QF(QCPP_ADDRESS(G->self, fld::delay, 151048));
-				QCPP_STOREP(QI(t7), QI(odelay + 0.200000003f));
-				// SUB_UseTargets(); //Quickly turn on and off
+				const SelfScope selfScope{Ent (t)};
+				// activator = lightning_actor;
+				G->activator = Ent (lightning_actor);
+				// SUB_UseTargets();
 				qc::SUB_UseTargets();
-				// self.delay = odelay;
-				game::self ().set (&qfields::delay, odelay);
+				// if(triggertwice)
+				if (triggertwice != 0.0f)
+				{
+					// float odelay = self.delay;
+					odelay = E(G->self)->delay;
+					// self.delay = odelay + 0.2;
+					t7 = QF(QCPP_ADDRESS(G->self, fld::delay, 151048));
+					QCPP_STOREP(QI(t7), QI(odelay + 0.200000003f));
+					// SUB_UseTargets(); //Quickly turn on and off
+					qc::SUB_UseTargets();
+					// self.delay = odelay;
+					game::self ().set (&qfields::delay, odelay);
+				}
+				// self = oself;
 			}
-			// self = oself;
-			G->self = Ent (oself);
 			// activator = lightning_actor;
 			G->activator = Ent (lightning_actor);
 		}
 		// t = MG_NextLightningTarget(t, self.target);
-		t = qc::MG_NextLightningTarget(Ent (t), Str (QI(E(G->self)->target.bits ())));
+		t = qc::MG_NextLightningTarget(Ent (t), Str (QI(E(G->self)->target.bits ()))).ofs ();
 	}
 	// }
 	// };
@@ -1521,7 +1520,7 @@ void trigger_sound ()
 void MG_NextLightningTarget ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::MG_NextLightningTarget (Ent (I(OFS_PARM0)), Str (I(OFS_PARM1)));
+	I(OFS_RETURN) = qc::MG_NextLightningTarget (Ent (I(OFS_PARM0)), Str (I(OFS_PARM1))).ofs ();
 }
 void MG_play_lightning ()
 {

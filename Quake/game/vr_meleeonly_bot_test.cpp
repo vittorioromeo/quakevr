@@ -76,7 +76,7 @@ void VR_MeleeOnlyBotTest_Run ()
 	// BotConnect(0, 0, 1);
 	qc::BotConnect(0.0f, 0.0f, 1.0f);
 	// entity bot = GetClientEntity(f);
-	bot = qc::GetClientEntity(f);
+	bot = qc::GetClientEntity(f).ofs ();
 	// self = bot;
 	G->self = Ent (bot);
 	// VR_Test_Check(bot.holsterweapon2 == WID_SWORD && VR_ADMelee_Kind(bot.holsterweaponflags2) == VR_SWORDKIND_DAGGER,
@@ -128,7 +128,7 @@ void VR_MeleeOnlyBotTest_Run ()
 	// "given a shotgun and a rocket launcher, it keeps the dagger");
 	qc::VR_Test_Check(float(t0 && t2), QSTRS(64260, "given a shotgun and a rocket launcher, it keeps the dagger"));
 	// entity e = VR_MOT_Make(bot, 1);
-	e = qc::VR_MOT_Make(Ent (bot), 1.0f);
+	e = qc::VR_MOT_Make(Ent (bot), 1.0f).ofs ();
 	// VR_Test_Check(e != world && priority_for_thing(e) == 0, "a map's shotgun pickup is no goal");
 	t0 = e != G->world.ofs ();
 	if (QI(t0))
@@ -142,7 +142,7 @@ void VR_MeleeOnlyBotTest_Run ()
 		bi::remove (Ent (e));
 	}
 	// e = VR_MOT_Make(bot, 3);
-	e = qc::VR_MOT_Make(Ent (bot), 3.0f);
+	e = qc::VR_MOT_Make(Ent (bot), 3.0f).ofs ();
 	// VR_Test_Check(e != world && priority_for_thing(e) == 0, "a box of shells is no goal");
 	t0 = e != G->world.ofs ();
 	if (QI(t0))
@@ -156,7 +156,7 @@ void VR_MeleeOnlyBotTest_Run ()
 		bi::remove (Ent (e));
 	}
 	// e = VR_MOT_Make(bot, 0);
-	e = qc::VR_MOT_Make(Ent (bot), 0.0f);
+	e = qc::VR_MOT_Make(Ent (bot), 0.0f).ofs ();
 	// float pr = priority_for_thing(e);
 	pr = qc::priority_for_thing(Ent (e));
 	// VR_Test_Check(pr == 0 && e.model != string_null && bot.weapon != WID_GRUNTGUN, "a thrown burst rifle near it: not snatched");
@@ -177,7 +177,7 @@ void VR_MeleeOnlyBotTest_Run ()
 		bi::remove (Ent (e));
 	}
 	// e = VR_MOT_Make(bot, 4);
-	e = qc::VR_MOT_Make(Ent (bot), 4.0f);
+	e = qc::VR_MOT_Make(Ent (bot), 4.0f).ofs ();
 	// pr = priority_for_thing(e);
 	pr = qc::priority_for_thing(Ent (e));
 	// VR_Test_Check(e.model == string_null || bot.weapon == WID_AXE, "a thrown axe near it: snatched");
@@ -198,7 +198,7 @@ void VR_MeleeOnlyBotTest_Run ()
 	bi::makevectors (E(bot)->v_angle.y * glm::vec3(0.0f, 1.0f, 0.0f));
 	// entity g = VR_Test_Spawn(bot, 0, bot.origin + v_forward * 48, anglemod(bot.v_angle_y + 180));
 	v0 = E(bot)->origin + (G->v_forward * 48.0f);
-	g_ = qc::VR_Test_Spawn(Ent (bot), 0.0f, v0, bi::anglemod (E(bot)->v_angle.y + 180.0f));
+	g_ = qc::VR_Test_Spawn(Ent (bot), 0.0f, v0, bi::anglemod (E(bot)->v_angle.y + 180.0f)).ofs ();
 	// VR_Test_Check(g != world, "a grunt spawned ahead of the bot");
 	qc::VR_Test_Check(float(g_ != G->world.ofs ()), QSTRS(64265, "a grunt spawned ahead of the bot"));
 	// if(g != world)
@@ -265,7 +265,7 @@ void VR_MeleeOnlyBotTest_Run ()
 	// VR_Test_Check(bot_pick_weapon(-1) == WID_ROCKET_LAUNCHER, "off: it picks the rocket launcher");
 	qc::VR_Test_Check(float(qc::bot_pick_weapon(-1.0f) == 10.0f), QSTRS(64268, "off: it picks the rocket launcher"));
 	// e = VR_MOT_Make(bot, 1);
-	e = qc::VR_MOT_Make(Ent (bot), 1.0f);
+	e = qc::VR_MOT_Make(Ent (bot), 1.0f).ofs ();
 	// VR_Test_Check(e != world && priority_for_thing(e) > 0, "off: a map's shotgun pickup is a goal");
 	t0 = e != G->world.ofs ();
 	if (QI(t0))

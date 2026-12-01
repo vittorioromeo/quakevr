@@ -250,7 +250,7 @@ void cu_WizardAttackFinished ()
 }
 
 // copper/cu_m_wizard.qc:116
-int cu_launch_wizspike (glm::vec3 cu_org, glm::vec3 cu_vel)
+Ent cu_launch_wizspike (glm::vec3 cu_org, glm::vec3 cu_vel)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_launch_wizspike);
@@ -259,17 +259,17 @@ int cu_launch_wizspike (glm::vec3 cu_org, glm::vec3 cu_vel)
 	if (G->cu_skill == 3.0f)
 	{
 		// cu_spike = cu_launch_projectile(cu_org, cu_vel*720, "wizspike"); // FLYMISSILE
-		cu_spike = qc::cu_launch_projectile(cu_org, cu_vel * 720.0f, QSTRS(55223, "wizspike"));
+		cu_spike = qc::cu_launch_projectile(cu_org, cu_vel * 720.0f, QSTRS(55223, "wizspike")).ofs ();
 		// cu_spike.dmg = 20;
 		Ent (cu_spike).set (&qfields::dmg, 20.0f);
 		// cu_SUB_ChangeModel (cu_spike, VR_ModelOr("progs/w_spike2.mdl", "progs/w_spike.mdl"));
-		qc::cu_SUB_ChangeModel(Ent (cu_spike), Str (QI(QF (qc::VR_ModelOr(QSTRS(76057, "progs/w_spike2.mdl"), QSTRS(53531, "progs/w_spike.mdl"))))));
+		qc::cu_SUB_ChangeModel(Ent (cu_spike), Str (QI(qc::VR_ModelOr(QSTRS(76057, "progs/w_spike2.mdl"), QSTRS(53531, "progs/w_spike.mdl")).bits ())));
 		// else
 		// cu_spike = cu_launch_projectile(cu_org, cu_vel*600, "wizspike"); // FLYMISSILE
 	}
 	else
 	{
-		cu_spike = qc::cu_launch_projectile(cu_org, cu_vel * 600.0f, QSTRS(55223, "wizspike"));
+		cu_spike = qc::cu_launch_projectile(cu_org, cu_vel * 600.0f, QSTRS(55223, "wizspike")).ofs ();
 		// cu_spike.dmg = 9;
 		Ent (cu_spike).set (&qfields::dmg, 9.0f);
 		// cu_SUB_ChangeModel (cu_spike, "progs/w_spike.mdl");
@@ -278,7 +278,7 @@ int cu_launch_wizspike (glm::vec3 cu_org, glm::vec3 cu_vel)
 	}
 	Ent (cu_spike).set (&qfields::touch, G->cu_spike_touch);
 	// return cu_spike;
-	return cu_spike;
+	return Ent (cu_spike);
 }
 
 // copper/cu_m_wizard.qc:137
@@ -302,7 +302,7 @@ void cu_Wiz_FastFire ()
 		// sound (self, cu_CHAN_WEAPON, "wizard/wattack.wav", 1, cu_ATTN_NORM);
 		qc::sound(G->self, G->TRUE_, QSTRS(53532, "wizard/wattack.wav"), 1.0f, G->TRUE_);
 		// cu_wsp = cu_launch_wizspike (self.origin, cu_vec);
-		cu_wsp = qc::cu_launch_wizspike(self->origin, cu_vec);
+		cu_wsp = qc::cu_launch_wizspike(self->origin, cu_vec).ofs ();
 		// cu_wsp.owner = cu_wsp.cu_trueowner = self.owner;
 		t0 = self->owner.ofs ();
 		Ent (cu_wsp).set (&qfields::cu_trueowner, Ent (t0));
@@ -1408,7 +1408,7 @@ void cu_monster_wizard ()
 	// precache_model ("progs/w_spike.mdl");
 	bi::precache_model (QSTRS(53531, "progs/w_spike.mdl"));
 	// precache_model (VR_ModelOr("progs/w_spike2.mdl", "progs/w_spike.mdl"));
-	bi::precache_model (Str (QI (QF(qc::VR_ModelOr(QSTRS(76057, "progs/w_spike2.mdl"), QSTRS(53531, "progs/w_spike.mdl"))))));
+	bi::precache_model (Str (QI (qc::VR_ModelOr(QSTRS(76057, "progs/w_spike2.mdl"), QSTRS(53531, "progs/w_spike.mdl")).bits ())));
 	// precache_sound ("wizard/hit.wav");  // used by c code
 	bi::precache_sound (QSTRS(55610, "wizard/hit.wav"));
 	// precache_sound ("wizard/wattack.wav");
@@ -1458,7 +1458,7 @@ void cu_WizardAttackFinished ()
 void cu_launch_wizspike ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::cu_launch_wizspike (QV(OFS_PARM0), QV(OFS_PARM1));
+	I(OFS_RETURN) = qc::cu_launch_wizspike (QV(OFS_PARM0), QV(OFS_PARM1)).ofs ();
 }
 void cu_Wiz_FastFire ()
 {
