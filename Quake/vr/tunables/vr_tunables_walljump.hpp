@@ -9,8 +9,8 @@ namespace qvr
 {
 
 #ifdef QVR_RELEASE
-inline constexpr Tunable vr_walljump_window{"vr_walljump_window", "0.2", tunableValue("0.2")};
-inline constexpr Tunable vr_walljump_reach{"vr_walljump_reach", "10", tunableValue("10")};
+inline constexpr Tunable vr_walljump_window{"vr_walljump_window", "1", tunableValue("1")};
+inline constexpr Tunable vr_walljump_reach{"vr_walljump_reach", "64", tunableValue("64")};
 inline constexpr Tunable vr_walljump_cooldown{"vr_walljump_cooldown", "0.3", tunableValue("0.3")};
 inline constexpr Tunable vr_walljump_max{"vr_walljump_max", "3", tunableValue("3")};
 inline constexpr Tunable vr_walljump_same_wall{"vr_walljump_same_wall", "30", tunableValue("30")};
