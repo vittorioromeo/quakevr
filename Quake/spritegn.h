@@ -65,10 +65,13 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #define SPRITE_VERSION	1
 
+// QVR BEGIN: C linkage for the VR module
+// QVR: C linkage for the VR module's C++
 #ifdef __cplusplus
 extern "C" {
 #endif
 
+// QVR END
 // must match definition in modelgen.h
 #ifndef SYNCTYPE_T
 #define SYNCTYPE_T
@@ -117,8 +120,11 @@ typedef struct {
 #define IDSPRITEHEADER	(('P'<<24)+('S'<<16)+('D'<<8)+'I')
 														// little-endian "IDSP"
 
+// QVR BEGIN: C linkage for the VR module
+// QVR: end of the C linkage
 #ifdef __cplusplus
 }
 #endif
+// QVR END
 #endif	/* __SPRITEGEN_H */
 

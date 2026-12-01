@@ -115,6 +115,14 @@ int checkGlApi(const Ctx& ctx, const Args& args, Out& out)
     return runPython(ctx, "Misc/quakevr/includes/gen_q_glapi.py", Args{"--check"}, out);
 }
 
+// iw_markers: every hunk of our changes to the original Ironwail files carries a QVR marker (IRONWAIL_ISOLATION.md; B1-B9
+// are 100% marked). Misc/quakevr/iw_diff.py --check --strict lists the unmarked ones. Skipped without Python.
+int checkIwMarkers(const Ctx& ctx, const Args& args, Out& out)
+{
+    (void)args;
+    return runPython(ctx, "Misc/quakevr/iw_diff.py", Args{"--check", "--strict"}, out);
+}
+
 namespace
 {
 

@@ -21,6 +21,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 //r_sprite.c -- sprite model rendering
 
+// QVR BEGIN: includes (includes rounds: quakedef.h split)
 #include "q_defs.h"
 #include <string.h>
 #include <math.h>
@@ -38,6 +39,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "glquake.h"
 #include "q_gl.h"
 #include "vr/vr_api_render.h"
+// QVR END
 
 typedef struct spritevert_t {
 	vec3_t		pos;
@@ -55,7 +57,7 @@ static qboolean batchshowtris;
 static GLushort batchindices[6 * MAX_BATCH_SPRITES];
 static qboolean batchindices_init = false;
 
-// QVR: soft sprites (vr/vr_particles.cpp): left by the opaque pass, drawn after the translucent one, fading out close in
+// QVR BEGIN: soft sprites (vr/vr_particles.cpp): left by the opaque pass, drawn after the translucent one, fading out close in
 // front of the scene (premultiplied, writing depth where they are, as in the opaque pass)
 static entity_t **softsprites;
 static int numsoftsprites;
@@ -66,6 +68,7 @@ static float batchalpha = 1.f; // QVR: the entity's alpha (soft pass only; see-t
 static entity_t *batchentity; // QVR: retro textures (vr/vr_retro.cpp)
 static qboolean badspritesaid; // QVR: R_DrawSpriteModel_Real's skip, said once (developer 1)
 static mspriteframe_t *batchframe; // QVR
+// QVR END
 
 /*
 ================
@@ -191,24 +194,29 @@ static void R_FlushSpriteInstances (void)
 
 	if (showtris)
 		GL_SetState (GLS_BLEND_OPAQUE | GLS_NO_ZWRITE | GLS_CULL_BACK | GLS_ATTRIBS(2));
+	// QVR BEGIN: soft sprites: premultiplied blend
 	else if (softpass) // QVR
 	{
 		GL_SetState (GLS_BLEND_ALPHA | (batchalpha < 1.f ? GLS_NO_ZWRITE : 0) | GLS_CULL_BACK | GLS_ATTRIBS(2));
 		glBlendFunc (GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
 	}
+	// QVR END
 	else
 		GL_SetState (GLS_BLEND_OPAQUE | GLS_CULL_BACK | GLS_ATTRIBS(2));
+	// QVR BEGIN: soft sprites: the fade, its depth texture
 	GL_Uniform4fFunc (0, softpass && softdistances ? batchsoftfade : 0.f, softpass ? 1.f : 0.f,
 		softpass ? batchalpha : 1.f, 0.f); // QVR
 	if (softpass && softdistances) // QVR
 		GL_BindNative (GL_TEXTURE1, GL_TEXTURE_2D, softdistances);
+	// QVR END
 
 	GL_Bind (GL_TEXTURE0, showtris ? whitetexture : batchtexture);
-	{ // QVR: retro textures (vr/vr_retro.cpp): the batch's set, its texture's Quake size
+	{ // QVR BEGIN: retro textures (vr/vr_retro.cpp): the batch's set, its texture's Quake size
 		float retro[4];
 		VR_RetroSprite (batchentity, batchframe, showtris, retro);
 		GL_Uniform4fFunc (1, retro[0], retro[1], retro[2], retro[3]);
 	}
+	// QVR END
 
 	GL_Upload (GL_ARRAY_BUFFER, batchverts, sizeof(batchverts[0]) * 4 * numbatchquads, &buf, &ofs);
 	GL_BindBuffer (GL_ARRAY_BUFFER, buf);
@@ -244,6 +252,7 @@ static void R_DrawSpriteModel_Real (entity_t *e, qboolean showtris)
 	float			angle, sr, cr;
 	spritevert_t	*verts;
 	float			scale = ENTSCALE_DECODE(e->scale);
+	// QVR BEGIN: soft sprites' fade and alpha; the old explosion sprite not drawn
 	float			softfade = 0.f; // QVR
 	float			alpha; // QVR
 
@@ -251,16 +260,18 @@ static void R_DrawSpriteModel_Real (entity_t *e, qboolean showtris)
 	// explosion's particles and debris (vr_particles.cpp, vr_explosiondebris.cpp) are the explosion.
 	if (!strcmp (e->model->name, "progs/s_explod.spr"))
 		return;
+	// QVR END
 
 	frame = R_GetSpriteFrame (e);
 	psprite = (msprite_t *) e->model->cache.data;
-	if (!frame || !frame->gltexture) // QVR: a sprite with no frame to draw: skipped, not a crash
+	if (!frame || !frame->gltexture) // QVR BEGIN: a sprite with no frame to draw: skipped, not a crash
 	{
 		if (!badspritesaid)
 			Con_DPrintf ("R_DrawSpriteModel: '%s' frame %d has no picture: not drawn\n", e->model->name, e->frame);
 		badspritesaid = true;
 		return;
 	}
+	// QVR END
 
 	switch(psprite->type)
 	{
@@ -312,11 +323,13 @@ static void R_DrawSpriteModel_Real (entity_t *e, qboolean showtris)
 		return;
 	}
 
+	// QVR BEGIN: soft sprites' fade; its alpha (AD's see-through flames)
 	if (softpass && softdistances && psprite->type != SPR_ORIENTED) // QVR: not those lying on walls
 		softfade = VR_SoftSpriteFade (0.5f * q_max (frame->right - frame->left, frame->up - frame->down) * scale);
 
 	// QVR: its alpha (AD's see-through flames, vr_adgun_stream_alpha): in the soft pass, premultiplied
 	alpha = softpass ? ENTALPHA_DECODE (e->alpha) : 1.f;
+	// QVR END
 
 	if (numbatchquads)
 		if (numbatchquads == countof(batchverts) / 4 || batchmodel != e->model || batchtexture != frame->gltexture
@@ -328,10 +341,12 @@ static void R_DrawSpriteModel_Real (entity_t *e, qboolean showtris)
 		batchmodel = e->model;
 		batchtexture = frame->gltexture;
 		batchshowtris = showtris;
+		// QVR BEGIN: the batch's soft fade, alpha, entity and frame
 		batchsoftfade = softfade; // QVR
 		batchalpha = alpha; // QVR
 		batchentity = e; // QVR: retro textures (its model's set)
 		batchframe = frame; // QVR
+		// QVR END
 	}
 	verts = batchverts + numbatchquads * 4;
 	++numbatchquads;
@@ -354,51 +369,7 @@ static void R_DrawSpriteModel_Real (entity_t *e, qboolean showtris)
 	verts[3].uv[1] = frame->tmax;
 }
 
-/*
-=================
-R_DrawSpriteModelCopies -- QVR
-
-A sprite, and AD's flamethrowers' flame and poison sprites again between each and where it came from
-(vr_adgun_ad_copies: a fuller stream, drawn only): spread over the tenth of a second of its way behind it (the
-flames' spacing), each a little younger (its frames: a tenth of a second each).
-=================
-*/
-static cvar_t *adcopiesvar; // (found once)
-
-static void R_DrawSpriteModelCopies (entity_t *e, qboolean showtris)
-{
-	entity_t copy;
-	vec3_t step;
-	double dt;
-	int n, k;
-
-	R_DrawSpriteModel_Real (e, showtris);
-	if (!adcopiesvar)
-		adcopiesvar = Cvar_FindVar ("vr_adgun_ad_copies");
-	n = adcopiesvar ? (int) CLAMP (0.f, adcopiesvar->value, 3.f) : 0;
-	if (n <= 0 || strncmp (e->model->name, "progs/s_burst_", 14))
-		return;
-	if (strcmp (e->model->name, "progs/s_burst_flame.spr") && strcmp (e->model->name, "progs/s_burst_poison.spr") &&
-		strcmp (e->model->name, "progs/s_burst_smoke.spr"))
-		return;
-	dt = cl.mtime[0] - cl.mtime[1];
-	VectorSubtract (e->msg_origins[0], e->msg_origins[1], step);
-	if (dt <= 0.001 || DotProduct (step, step) < 1.f)
-		return; // (not moving: just made, or stopped)
-	VectorScale (step, (float) (0.1 / q_max (dt, 0.01)), step);
-	if (DotProduct (step, step) > 120.f * 120.f)
-		return; // (a jump: not a flight)
-	copy = *e;
-	for (k = 1; k <= n; k++)
-	{
-		const float f = (float) k / (float) (n + 1);
-		VectorMA (e->origin, -f, step, copy.origin);
-		copy.frame = q_max (0, (int) floorf ((float) e->frame - f + 0.5f));
-		R_DrawSpriteModel_Real (&copy, showtris);
-	}
-	if (batchentity == &copy)
-		batchentity = e; // (the batch's retro set is its model's: not the copy's, gone after this)
-}
+#include "vr/iw/r_sprite_copies.c" // QVR: R_DrawSpriteModelCopies: AD's flame and poison sprites drawn again along their way (moved out as it was)
 
 /*
 =================
@@ -408,50 +379,19 @@ R_DrawSpriteModels
 void R_DrawSpriteModels (entity_t **ents, int count)
 {
 	int i;
-	if (VR_SoftSprites ()) // QVR: left for R_DrawSpriteModelsSoft
+	if (VR_SoftSprites ()) // QVR BEGIN: left for R_DrawSpriteModelsSoft
 	{
 		softsprites = ents;
 		numsoftsprites = count;
 		return;
 	}
+	// QVR END
 	for (i = 0; i < count; i++)
-		R_DrawSpriteModelCopies (ents[i], false);
+		R_DrawSpriteModelCopies (ents[i], false); // QVR: was R_DrawSpriteModel_Real (ents[i], false): AD's copies too
 	R_FlushSpriteInstances ();
 }
 
-/*
-=================
-R_SoftSpritesPending -- QVR
-
-Whether sprites were left for R_DrawSpriteModelsSoft this view.
-=================
-*/
-qboolean R_SoftSpritesPending (void)
-{
-	return numsoftsprites > 0;
-}
-
-/*
-=================
-R_DrawSpriteModelsSoft -- QVR
-
-The sprites R_DrawSpriteModels left, after the translucent pass (vr/vr_particles.cpp): fading out close in front of
-the opaque scene, its distances along the view `distances` (0: none, drawn hard).
-=================
-*/
-void R_DrawSpriteModelsSoft (GLuint distances)
-{
-	int i;
-	if (!numsoftsprites)
-		return;
-	softpass = true;
-	softdistances = distances;
-	for (i = 0; i < numsoftsprites; i++)
-		R_DrawSpriteModelCopies (softsprites[i], false);
-	R_FlushSpriteInstances ();
-	softpass = false;
-	numsoftsprites = 0;
-}
+#include "vr/iw/r_sprite_soft.c" // QVR: soft sprites: R_SoftSpritesPending, R_DrawSpriteModelsSoft (vr/vr_particles.cpp) (moved out as it was)
 
 /*
 =================

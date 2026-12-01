@@ -1,5 +1,7 @@
 #include "miniz.h"
+// QVR BEGIN: includes (the includes rounds: quakedef.h split; the VR API)
 #include <string.h>
+// QVR END: includes
 
 /**************************************************************************
  *

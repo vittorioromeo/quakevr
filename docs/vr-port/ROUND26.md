@@ -14868,6 +14868,23 @@ so that pushes are 60% strong as what they are now."
 ## vrstartonly (round25)
 - vrstart's four world menu panels showed in Dimension of the Past's start (and any map loaded after vrstart): vr_worldui.cpp readMap() skipped re-reading when cl.worldmodel's pointer matched, but the next map's model reuses the slot. Now keyed on the model pointer, entity text pointer and file name. Checked headless (-game dopa): vrstart 4, e5start 0, start 0, vrstart 4, vrtutorial 5 (its own tutorial panels).
 
+## iwmove4: batch B4 (model/world drawing) isolated and marked (branch agent/iwmove4, 2026-12-01)
+
+- Batch B4 of `iw_diff.py --batches` (14 files: r_alias, r_world, r_brush, r_sprite, r_part, gl_mesh, gl_model.c/h,
+  gl_rlight, gl_refrag, gl_sky, gl_fog, gl_warp, render.h): 69% -> 100% hunks marked, `--check --strict` silent for them;
+  +5177/-381 -> +3375/-388 vs upstream (r_alias +1930 -> +1172, r_world +1454 -> +844, gl_mesh +386 -> +165). No behaviour change.
+- Moved as they were into `Quake/vr/iw/` (whole new definitions only, included at the same place, so the hot render paths
+  stay in their translation unit): r_alias_meshpool, r_alias_posedbox (posed boxes, cull stats: 531 lines), r_alias_wounds,
+  r_alias_sortdepth; r_world_bmodelwounds, r_world_arrays (merges, pre-merges, the arrays' draws, qfov3's one pass: 364
+  lines), r_world_calltextures, r_world_fragments, r_world_solidsplit, r_world_liquidmesh; r_brush_runtime; r_sprite_copies,
+  r_sprite_soft; gl_mesh_pools; gl_model_surfhash, gl_model_reload, gl_model_entsubmodels, gl_model_aliassortkey;
+  gl_rlight_holdspoint; gl_fog_check. Each block a verbatim run of origin/next's lines; the 14 files with their blocks
+  expanded equal origin/next once comments and whitespace are stripped. 13 seat_state allowlist keys renamed to the blocks.
+- Upstream code that the VR refactors split (R_DrawAliasModel_Real's transform, R_ChooseBModelProgram's dither,
+  R_AddBModelCall's texture choice) stays in place, bracketed. Class d: 3 cosmetic edits reverted (gl_fog.c `;}`,
+  r_world.c `=ent`, `=zfix`); the Hunk_*NoFill calls stay `Hunk_Alloc*` (zone.c has none), marked.
+- Tests: build 0 warnings; smoke e1m1 with the moved commands (vr_fog_check 1002/0, mod_surfhash, r_alias_pool_info);
+  permdecal_test, stereo_single_es_test, animsmooth_test.
 ## Sharpening on top of DLSS (branch agent/dlsssharpen, 2026-12-01)
 - His ask (words_1201flat2 item 4): flat Sharpening (vr_flat_upscale_sharpness, default 0.5) now works under Upscaling DLSS: RCAS alone (the FSR pass's sharpening, same strength mapping) runs on DLSS's full-size output, after the warp (blood, flashes) and before the HUD/menus, exactly where FSR's RCAS runs. DLSS's own sharpness is deprecated in current SDKs, so it is never set. The Scaling page's flat Sharpening row is no longer dimmed under DLSS; its help names DLSS.
 - How: vr_upscale.cpp: VR_FlatUpscaling returns 1 at the same size when VR_DlssDrawn() and the sharpness is above 0, so R_WarpScaleView warps into the upscaler's source and VR_FlatUpscaleResolve runs resampleWith's native path (sharpenAtNative, as vr_upscale_sharpen_native does for the eyes). No gl_* file touched. Splitscreen: per seat tile (VR_DlssDrawn is per view). FlatResolveStats.sharpens counts these passes.
@@ -14875,6 +14892,9 @@ so that pushes are 60% strong as what they are now."
 - Tests: vr_dlss_test checks the sharpen passes (every frame above 0, none at 0); dlss_test.sh's DLAA case now runs at Sharpening 0 (4/0 runs, real DLSS). split_upscale_test.sh 94/0, flatscale_test.sh 18/0, settings_page_test 23/0. Flat pair (DLSS Quality, e1m1 start, sharpness 0 vs 0.5, same frame): mean abs diff 0.23/255, 0.4% pixels > 2, Laplacian energy 6.65 -> 7.42 (+12%).
 - Open: the 0.5 default now sharpens DLSS players' view too (it was ignored before); 0 turns it off.
 
+## compdbmsvc: compile_commands.json works with MSYS2 clangd
+
+Misc/quakevr/compile_db.py now inserts -imsvc entries (MSVC STL + atlmfc, Windows SDK ucrt/um/shared/winrt, found from the clang-cl path inside VS) into every entry, so a clangd that cannot locate VS (MSYS2 22.1.8) resolves <initializer_list>, <sys/types.h>. Before: MSYS2 clangd --check errors 3/1/0/5/0 (InitializerList.hpp, vr_hands.cpp, combat.cpp, sv_phys.c, vr_hands.hpp); after 0/0/0/0/0 on both MSYS2 and VS clangd. Rerun Misc/quakevr/compile_db.py to refresh the root database. No .clangd needed.
 ## braidrelief (2026-12-01)
 vr_rope_braid_relief default 0.8 -> 1.2 (tunables.inc + rope hpp); shader unchanged, colour untouched. Shots: scratch/braid_0.8.png, braid_1.2.png (vr_rope_test in vrropes, not a close up).
 
@@ -14896,3 +14916,5 @@ vr_rope_braid_relief default 0.8 -> 1.2 (tunables.inc + rope hpp); shader unchan
   `#if VORBIS_HAVE_LIB` split around them); the trailing blank line upstream has restored. Everything else is token for
   token origin/next's once the iw blocks are inlined (scratch/iwmove8_same.py).
 - seat_state_allowlist.txt: the 9 moved snd_dma.c variables listed under their iw files (renamed, nothing added).
+## iwmove9 (B9 platform/build/rest + the plan's last step)
+B9 is 100% marked (50% before): include rewrites got `QVR BEGIN/END: includes` pairs, hooks `// QVR: ...`, 30 blocks of 4+ lines bracketed (`--check --strict` is silent for B9); `Makefile.w64`'s cosmetic win32 -> win64 comment edit reverted. `iw_diff.py` counts a deleted file as marked. Added `iw_markers` to qvr_checks (`iw_diff.py --check --strict`): REPORTING-ONLY (non-fatal in `main.cpp`'s allEntries) because B8 (host + audio, 66%) is not shipped: flip its `fatal` to true when iwmove8 is in. IRONWAIL_ISOLATION.md / IRONWAIL_DIFF.md totals regenerated (97% marked, +21098/-7272). `seat_state --tighten` dropped 40 stale allowlist entries (not ~53).
