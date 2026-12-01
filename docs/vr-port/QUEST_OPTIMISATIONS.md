@@ -3374,3 +3374,49 @@ eyes straight into the foveated images), `sdir` = `vr_stereo_single 1` into the 
   the hub, and the left-eye silhouettes). `vr_xr_eye_array` stays 1 so that single-pass, when turned on, takes this path.
 - Headset afterwards: beta7 reinstalled (`install -r`, md5 4e82b178...), his 461 files (39 saves) md5-equal; the launches'
   autosaves/cfg and eyeshots moved to `/data/local/tmp/q6_parked/`; no headset setting changed.
+
+## Single-pass stereo: the left eye's silhouettes fixed; re-measured (questopt6f, 2026-12-01)
+
+**The silhouettes were the pass drawing from the right eye's cull of the frame before.** `R_PreMergeBModelCalls` (qfov3:
+each scene's world/brush merge plans dispatched before its clear, with that scene's cull) runs in `R_RenderScene`, which
+the multiview pass (`R_RenderStereoSingle`) never calls: its flushes took the last scene's slot, the right eye's, whose
+plans (merged from the right eye's cull, left `ready` since the eyes draw no world in single-pass) were used again the
+next frame. So the left layer got only the surfaces the right eye's frustum held: what only the left eye sees (its outer
+edge: the hub's cliff, the pier's post) was missing, and black where the sky (drawn later, per eye) found its depth
+taken. Fix: the pass is a scene of its own (`R_PreMergeBModelCalls` after its `R_SetupView`, before the clear); a plan
+dispatched but not drawn from by the next frame is dropped (the single-pass eyes' stale world plans had been dispatched
+every frame for nothing). Found on the PC: `vr_mock_fov quest3` (new: the mock's eyes as the Quest 3's, each wider on
+its own side) reproduced it in the hub at once; the PC's mock eyes, alike, had no left-only part.
+- PC: `stereo_single_es_test.sh` 9/0 with its new hub case (three two-pass shots, then single-pass: identical where the
+  two-pass shots agree; the left fifth, the left eye's own part, exactly; the old build differed in 91,949 pixels there).
+- Device (his Quest 3, paused hub, eyeshots): the black cliff and post gone in the left eye. Single-pass still differs
+  from two-pass on high-detail ground away from the centre in **both** eyes (~20,000 pixels over 24 against ~3,600
+  between two two-pass shots): single-pass is *sharper* there, i.e. **the two-layer image is not foveated**. Lead: its
+  depth is a two-layer texture (multiview takes no renderbuffer) with no foveation bits, and an unfoveated depth texture
+  beside a foveated colour keeps the Adreno driver from foveating (vr_stereo.cpp's form 2 note); the fix would set
+  QCOM_texture_foveated bits and both layers' focal points on that depth texture to match the runtime's. Not tried (the
+  driver crashed at xrEndFrame on mismatched foveated targets before, qfov).
+
+**Measured after the fix** (measurement APK, his config, unworn, scale 0.7, one launch a scene, 216-frame blocks
+two/sdir/sdir/two/two/sdir after a 72-frame settle; `scratch/q6f/mk.py`, not committed). Medians over 3 blocks, ms:
+
+| scene | path | GPU | busy | period | late | draws |
+|---|---|---|---|---|---|---|
+| vrstart hub | two | **9.47** | 7.18 | 13.89 | 0% | 190 |
+| | sdir | 11.47 | **7.06** | 13.89 | 0% | 174 |
+| ad_magna, all woken | two | **19.35** | 12.49 | 21.17 | 61.9% | 253 |
+| | sdir | 19.62 | **11.19** | 21.32 | 64.4% | 177 |
+| ad_tears (start) | two | **12.52** | 18.69 | 19.63 | 41.1% | 228 |
+| | sdir | 12.70 | **17.67** | **18.60** | **28.7%** | 164 |
+
+- questopt6e's GPU wins in ad_magna/ad_tears (-0.7/-1.0 ms) are gone: they were partly the bug (the left layer drew only
+  what the right eye saw). Now the pass costs a little GPU everywhere (+0.2-0.3 ms; +2.0 in the fill-bound hub, the
+  unfoveated image) and saves CPU (-1.0 to -1.3 ms: fewer draws), which helps only where the CPU is the limit (ad_tears:
+  late 41% -> 29%). ad_magna this launch was GPU-bound (19.4 ms; 16.2 in questopt6e's launch).
+- **Decision: still off** (`vr_stereo_single` 0 in every preset, no per-map choice): no clear win (a GPU loss in every
+  scene, and its look is not the shipped one while the two-layer image goes unfoveated). Worth another look once that
+  image is foveated: the hub's +2 ms is most likely that, and ad_tears' CPU win would then stand alone.
+- Headset afterwards: beta7 reinstalled (`install -r`, md5 4e82b178...), his 461 files (39 saves) md5-equal; the
+  launches' autosaves and cfg moved to `/data/local/tmp/q6_parked/`, the hub's eyeshots to `q6_parked/q6f_eyeshots_a`
+  (they reused the names vrstart_000..002 of questopt6e's leftover shots from 05:20, which they overwrote: test shots, not
+  his saves); no headset setting changed.

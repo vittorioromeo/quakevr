@@ -7,6 +7,11 @@
 # Checks: the shot frames single-pass and no program drawn in the pass without its twin (the world's array twins and
 # the alias forms the ES profile draws with: drawn without one they filled both layers from the first view); each eye
 # identical to two-pass (0 pixels differ); every ES program's multiview twin builds (vr_multiview_check).
+# Second scene (questopt6f): the hub (vrstart) at its start with the Quest 3's eyes (vr_mock_fov quest3: each eye sees
+# more on its own side), where only the left eye sees the cliff and the pier's post at its left edge: three two-pass
+# shots 150 frames apart, then single-pass; each eye identical to two-pass where the three agree (the hub's water moves
+# while paused), and the left eye's own part non-empty. (The pass once drew from the right eye's merged cull of the
+# frame before: what only the left eye saw was missing, black where the sky is drawn later.)
 # Prints PASS/FAIL lines and `stereo_single_es: N passed, M failed`; exits 1 on a failure.
 AGENT=${1:-quest}
 source "$(dirname "$0")/qvrtest.sh"
@@ -20,15 +25,20 @@ SCRIPT="vr_standalone_preset 0; vr_dynres 0; sv_random_seed 7; vr_particle_seed 
 SCRIPT="$SCRIPT; setpos 1312 1150 -240 0 270 0; wait60; $GRUNTS; wait30; vr_limb_test 10; wait150; pause; vr_particle_freeze 1"
 SCRIPT="$SCRIPT; wait600; $SHOT; vr_stereo_single 1; vr_waituntil vr_stereo_single_ran == 1 20000; vr_stereo_single_info; $SHOT; vr_stereo_single_info"
 SCRIPT="$SCRIPT; vr_multiview_check; toggleconsole; quit"
+# shots <dir> <started>: the eye shots taken since <started> copied as shot1.L.png, shot1.R.png, ...; prints their count
+shots() {
+    local n=0 f
+    for f in $(ls -tr "$GAME"/eyeshots/*_L.png 2>/dev/null); do
+        if [ "$f" -nt "$2" ]; then n=$((n + 1)); cp "$f" "$1/shot$n.L.png"; cp "${f%_L.png}_R.png" "$1/shot$n.R.png"; fi
+    done
+    echo $n
+}
 started="$S/started"
 touch "$started"
 QVR_GLES_COMPAT=1 QVR_GLES_CLIP_CONTROL=1 QVR_GLES_DEBUG=keep:views bash $KIT/run.sh $AGENT -Timeout 600 \
     -Filter "vr_stereo_single [01]|programs drawn|not ported|twin failed|vr_multiview_check|rror" \
     -QuitOn "^vr_multiview_check: [0-9]+ passed" -Script "$SCRIPT" > "$S/run.log" 2>&1
-n=0
-for f in $(ls -tr "$GAME"/eyeshots/*_L.png 2>/dev/null); do
-    if [ "$f" -nt "$started" ]; then n=$((n + 1)); cp "$f" "$S/shot$n.L.png"; cp "${f%_L.png}_R.png" "$S/shot$n.R.png"; fi
-done
+n=$(shots "$S" "$started")
 # (the info line after the shot: the frames since the one before it, the shot's among them)
 info=$(grep -a -A1 "vr_stereo_single 1:" "$S/run.log" | tr '\n' ' ')
 check $(grep -qE "multiview available; 3 of 3 frames single-pass" <<<"$info" && echo 1 || echo 0) "the shot frames single-pass"
@@ -42,5 +52,31 @@ for eye in L R; do
     check $([ "$n" -ge 2 ] && [ "$d" = "0" ] && echo 1 || echo 0) "eye $eye single-pass identical to two-pass (${d:-no shots}: pixels differing)"
 done
 expect_verdict "$(cat "$S/run.log")" "vr_multiview_check" "every ES program's multiview twin builds"
+
+# The hub, the Quest 3's eyes: what only the left eye sees.
+H=$S/hub; mkdir -p "$H"
+SCRIPT="vr_standalone_preset 0; vr_dynres 0; vr_mock_fov quest3; sv_random_seed 7; vr_particle_seed 7; map vrstart; wait120; god 1"
+SCRIPT="$SCRIPT; notarget; wait60; pause; vr_particle_freeze 1; wait300; $SHOT; wait150; $SHOT; wait150; $SHOT; vr_stereo_single 1"
+SCRIPT="$SCRIPT; vr_waituntil vr_stereo_single_ran == 1 20000; vr_stereo_single_info; $SHOT; vr_stereo_single_info; echo stereo_single_es hub: shots done"
+SCRIPT="$SCRIPT; toggleconsole; quit"
+touch "$H/started"
+QVR_GLES_COMPAT=1 QVR_GLES_CLIP_CONTROL=1 QVR_GLES_DEBUG=keep:views bash $KIT/run.sh $AGENT -Timeout 600 \
+    -Filter "vr_stereo_single [01]|programs drawn|not ported|twin failed|shots done|rror" \
+    -QuitOn "^stereo_single_es hub: shots done" -Script "$SCRIPT" > "$H/run.log" 2>&1
+n=$(shots "$H" "$H/started")
+info=$(grep -a -A1 "vr_stereo_single 1:" "$H/run.log" | tr '\n' ' ')
+check $(grep -qE "multiview available; 3 of 3 frames single-pass" <<<"$info" && echo 1 || echo 0) "the hub's shot frames single-pass"
+for eye in L R; do
+    r=""
+    if [ "$n" -ge 4 ]; then
+        r=$(python "$TREE/Misc/quakevr/stereo_single_still.py" "$H/shot1.$eye.png" "$H/shot2.$eye.png" "$H/shot3.$eye.png" "$H/shot4.$eye.png" 2>/dev/null)
+    fi
+    # (up to 200 of ~850,000: the moving water's pixels that matched by chance in the three two-pass shots; the bug
+    # this guards against differed in ~90,000 in the left fifth alone)
+    check $([ -n "$r" ] && [ "${r%% *}" -ge 0 ] && [ "${r%% *}" -le 200 ] && echo 1 || echo 0) "hub eye $eye single-pass as two-pass where it is still (${r:-no shots}: differing, of still; <= 200)"
+done
+# (the left eye's own part: its left fifth, where the right eye does not reach at the cliff's and the post's distance)
+check $([ "$n" -ge 4 ] && python "$TREE/Misc/quakevr/stereo_single_still.py" --left 0.2 "$H/shot1.L.png" "$H/shot2.L.png" "$H/shot3.L.png" "$H/shot4.L.png" 2>/dev/null | grep -qE "^0 of [0-9]{4,}" && echo 1 || echo 0) \
+    "hub: the left eye's own part (its left fifth) still and identical"
 verdict
 exit $fail

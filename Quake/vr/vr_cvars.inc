@@ -858,7 +858,8 @@ QVR_CVAR(vr_stereo_single, "0", CVAR_ARCHIVE)
 // Debug > Profiling and Memory > Single-Pass Stereo's Passes: what the multiview pass draws (the rest per eye), bits:
 // 1 the opaque world and brush models, 2 the alias models (not the view entities); 3 both. +4 (questopt6e's A/B; not
 // into the two-layer image): each layer cleared through its texture view with its hidden area before the pass, as
-// questopt6d did (else both cleared at once in the multiview framebuffer)
+// questopt6d did (else both cleared at once in the multiview framebuffer); +8 (a debug A/B): the pass's frustum culls
+// nothing (both eyes' PVS still)
 QVR_CVAR(vr_stereo_single_passes, "3", CVAR_NONE)
 // Debug > Profiling and Memory > Eyes Straight Into Images (questopt6d): 0 the eyes never drawn straight into the headset's
 // images (vr_stereo.cpp: through the post-process, as single-pass stereo and bloom take them): the A/B of what drawing
@@ -977,6 +978,11 @@ QVR_CVAR(vr_mock_gaze, "", CVAR_NONE)
 // Mock backend: 1 it has an eye tracker (EyeTracking::Ready, vr_mock_gaze its gaze); 0 the runtime offers none
 // (NotOffered, no gaze): the foveation's fallback to the lens centre, switched live (vr_foveated_gaze_test).
 QVR_CVAR(vr_mock_eye_tracking, "1", CVAR_NONE)
+// Mock backend: the left eye's field of view "left right up down" in degrees out from its forward (the right eye's
+// mirrored: its left is the left eye's right), as a headset's runtime reports them; "" the mock's own (45.8 each way,
+// both eyes alike). "quest3": the Quest 3's (54 43 47 51 for the left eye: each eye sees more on its own side, the
+// part the other eye does not). For single-pass stereo's parity where only one eye sees (stereo_single_es_test).
+QVR_CVAR(vr_mock_fov, "", CVAR_NONE)
 
 QVR_CVAR(vr_enabled, "0", CVAR_NONE)
 // No main hand setting (archive/ROUND21.md, "Handedness: separate options"): the hands are the physical ones, and each thing

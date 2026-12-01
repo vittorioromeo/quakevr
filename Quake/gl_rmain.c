@@ -2461,6 +2461,8 @@ void R_RenderStereoSingle (void)
 	R_SetupView ();
 	VR_ProfileEnd ();
 	VR_ProfileBeginGPU ("scene");
+	R_PreMergeBModelCalls (); // a scene of its own (questopt6f): else its flushes took the last scene's plans, merged from the
+							  // right eye's cull the frame before, and the left eye lost what only it sees
 	{
 		framesetup_t saved = framesetup;
 		framesetup.scene_fbo = VR_StereoSingleBeginScene (); // (a pass that binds the scene again binds the arrays)
