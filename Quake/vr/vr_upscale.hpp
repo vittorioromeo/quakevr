@@ -48,6 +48,16 @@ void init();
 [[nodiscard]] float sceneTargetFactor();
 [[nodiscard]] float flatViewScale();
 
+// The window's view's resamples by its upscaler (VR_FlatUpscaleResolve) so far, by splitscreen seat (0 one view), and the
+// last one's sizes: from srcW x srcH into its tile's dstW x dstH (vr_split_upscale_test).
+struct FlatResolveStats
+{
+    unsigned count = 0;
+    int mode = 0; // upscaling's (0 Bilinear, 1 FSR, 2 NIS)
+    int srcWidth = 0, srcHeight = 0, dstWidth = 0, dstHeight = 0;
+};
+[[nodiscard]] FlatResolveStats flatResolveStats(int seat);
+
 // The eye's post-processed colours, `source` (width x height, its framebuffer `sourceFbo`: the bottom left of a texture
 // allocatedWidth x allocatedHeight, larger under dynamic resolution, whose texels past the part it edges with the part's
 // last ones), into the framebuffer `target` (imageWidth x imageHeight). Leaves `target` bound.

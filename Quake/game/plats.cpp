@@ -10,6 +10,8 @@
 #include "game_ent.h"
 #include "../vr/tunables/vr_tunables_nav.hpp"
 #include "../vr/vr_nav.hpp"
+#include "../vr/vr_navshaft.hpp"
+#include "../vr/tunables/vr_tunables_misc_s.hpp"
 
 namespace
 {
@@ -147,6 +149,26 @@ void plat_go_down ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::plat_go_down);
 	const Ent self = game::self ();
+	// QVR (lifts2; his flat session 2026-12-01: monsters under a lift he stood on were hurt as it came down): a lift at
+	// rest about to come down waits while a monster stands under it, which is sent out of the shaft as one that blocked
+	// it (VR_Shaft_Blocked), at most vr_shaft_lift_wait seconds (the time it gave up by kept in the plat's unused
+	// pain_finished), then comes down as Quake's (plat_crush sends it back, now without hurting a monster).
+	if (qvr::vr_shaft_lift_wait.value > 0.0f && self->velocity == glm::vec3 (0.0f))
+	{
+		edict_t* under = qvr::navshaft::monsterUnder (PROG_TO_EDICT (self.ofs ()));
+		if (under && self->pain_finished <= 0.0f)
+		{
+			self.set (&qfields::pain_finished, G->time + qvr::vr_shaft_lift_wait.value);
+		}
+		if (under && G->time < self->pain_finished)
+		{
+			qc::VR_Shaft_Blocked (Ent (EDICT_TO_PROG (under)));
+			self.set (&qfields::think, G->plat_go_down);
+			self.set (&qfields::nextthink, self->ltime + 0.25f);
+			return;
+		}
+	}
+	self.set (&qfields::pain_finished, 0.0f);
 	// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
 	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 	// self.state = STATE_DOWN;
@@ -310,7 +332,12 @@ void plat_crush ()
 	// VR_Shaft_Blocked(other); // QVR: a monster in the way walks out of the shaft (vr_ai_props.qc); the bounce is Quake's
 	qc::VR_Shaft_Blocked(G->other);
 	// T_Damage(other, self, self, 1);
-	qc::T_Damage(G->other, G->self, G->self, 1.0f);
+	// QVR (lifts2): a live monster in the way is sent back from, not hurt (vr_shaft_lift_wait; 0: Quake's 1 damage)
+	if (!(qvr::vr_shaft_lift_wait.value > 0.0f && qvr::vr_shaft.value != 0.0f && ((int)E(G->other)->flags & (int)G->FL_MONSTER_) &&
+		  E(G->other)->health > 0.0f))
+	{
+		qc::T_Damage(G->other, G->self, G->self, 1.0f);
+	}
 	// if(self.state == STATE_UP)
 	if (E(G->self)->state == G->VR_ATT_DAGGER_)
 	{

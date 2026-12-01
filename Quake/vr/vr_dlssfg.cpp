@@ -62,6 +62,8 @@ constexpr const char* kNoDll =
     "NVIDIA DLSS, which downloads it from NVIDIA.";
 constexpr const char* kNoCard = "Frame Generation needs an NVIDIA RTX 40-series graphics card or newer.";
 constexpr const char* kNotRunning = "DLSS isn't running.";
+constexpr const char* kSplit = "Off in splitscreen: Frame Generation works on one view, not the players' tiles (DLSS "
+                               "itself still upscales each tile).";
 
 // A generated frame made presentable: turned the right way up, and the real frame's HUD over it (its pixels where the
 // backbuffer differs from the HUD-less copy: the 2D pass drew there). Frame generation interpolates the whole image, so
@@ -181,6 +183,10 @@ Fg fg; // seat-shared: the one window's frame generation
     if(static_cast<int>(vr_flat_upscale.value) != kUpscaleDlss)
     {
         return kNeedsDlss;
+    }
+    if(SCR_SeatsDrawn() > 1) // (splitdlss: the HUD-less copy, the motion and the camera are one view's)
+    {
+        return kSplit;
     }
     if(dllMissing())
     {

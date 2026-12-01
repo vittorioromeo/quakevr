@@ -76,4 +76,15 @@ void afterLoad();
 // the box at `to`); -1: none.
 [[nodiscard]] int blocks(const edict_t* ent, const glm::vec3& to);
 
+// plat_go_down / plat_crush (plats.cpp, lifts2): the first live monster standing under the shaft mover `mover` (its
+// box in the footprint, below the underside where it is now, above the lowest); nullptr: none, `mover` isn't a shaft,
+// or vr_shaft 0.
+[[nodiscard]] edict_t* monsterUnder(const edict_t* mover);
+
+// vr_shaft_crushtest (nav::init registers it, nav::serverFrame runs it each server frame; NAVMESH.md 24): the player
+// rides a lift up and stays on it, an alerted monster below, then steps off and the lift comes down; the monster must
+// never stand under the raised lift nor be hurt by it.
+void testInit();
+void testFrame();
+
 } // namespace qvr::navshaft
