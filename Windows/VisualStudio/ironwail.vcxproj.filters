@@ -6789,6 +6789,9 @@
     <ClCompile Include="..\..\Quake\vr\vr_flatkick_jump.cpp">
       <Filter>VR</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\Quake\vr\vr_flatkick_tilt.cpp">
+      <Filter>VR</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\Quake\vr\vr_flatleanpose.cpp">
       <Filter>VR</Filter>
     </ClCompile>

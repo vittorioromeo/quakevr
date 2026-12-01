@@ -3548,12 +3548,16 @@ void VR_FlatShove (float xHand, float xBoth)
 	v0 = v0 + (fwd * (G->VR_BLADE_FROM_CLUB_ * m2u));
 	if (kick)
 	{
-		// The kick goes for the torso height of what is in front (vr_flat_kick_aim_*: the drawn leg's aim too).
-		const qvr::flatkick::Aim aim = qvr::flatkick::torsoAim (G->self.ed (), self->v_viewangle.y);
+		// The kick goes for the torso height of what is in front (vr_flat_kick_aim_*: the drawn leg's aim too), tilted a
+		// little by the view's pitch (kickaim: vr_flat_kick_tilt_*).
+		const qvr::flatkick::Aim aim = qvr::flatkick::torsoAim (G->self.ed (), self->v_viewangle.y, self->v_viewangle.x);
 		v0.z = aim.z;
 		kickReport.aimZ = aim.z;
 		kickReport.torsoZ = aim.z;
 		kickReport.target = aim.target;
+		kickReport.tiltPitch = aim.tiltPitch;
+		kickReport.tiltYaw = aim.tiltYaw;
+		kickReport.viewPitch = self->v_viewangle.x;
 	}
 	Ent (b).set (&qfields::mh_grip, v0);
 	// vector at = b.mh_grip;
