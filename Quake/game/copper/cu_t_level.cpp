@@ -698,9 +698,8 @@ void cu_changelevel_do (Ent self)
 	if (G->coop || G->deathmatch)
 	{
 		// bprint (other.netname);
-		bi::bprint (E(G->other)->netname);
 		// bprint (" exited the level\n");
-		bi::bprint (qstr::exited_the_level_nl);
+		game::bprint (E(G->other)->netname, qstr::exited_the_level_nl);
 	}
 	// cu_nextmap = self.map;
 	G->cu_nextmap = self->map;

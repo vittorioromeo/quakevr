@@ -112,8 +112,7 @@ void cu_bprint2 (Str cu_s, Str cu_ss)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_bprint2);
 	// { bprint(cu_s); bprint(cu_ss); }
-	bi::bprint (cu_s);
-	bi::bprint (cu_ss);
+	game::bprint (cu_s, cu_ss);
 }
 
 // copper/cu_utility.qc:9
@@ -122,9 +121,7 @@ void cu_bprint3 (Str cu_s, Str cu_ss, Str cu_sss)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_bprint3);
 	// { bprint(cu_s); bprint(cu_ss); bprint(cu_sss); }
-	bi::bprint (cu_s);
-	bi::bprint (cu_ss);
-	bi::bprint (cu_sss);
+	game::bprint (cu_s, cu_ss, cu_sss);
 }
 
 // copper/cu_utility.qc:11
@@ -133,10 +130,7 @@ void cu_bprint4 (Str cu_s, Str cu_ss, Str cu_sss, Str cu_ssss)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_bprint4);
 	// { bprint(cu_s); bprint(cu_ss); bprint(cu_sss); bprint(cu_ssss); }
-	bi::bprint (cu_s);
-	bi::bprint (cu_ss);
-	bi::bprint (cu_sss);
-	bi::bprint (cu_ssss);
+	game::bprint (cu_s, cu_ss, cu_sss, cu_ssss);
 }
 
 // copper/cu_utility.qc:13
@@ -145,11 +139,7 @@ void cu_bprint5 (Str cu_s, Str cu_ss, Str cu_sss, Str cu_ssss, Str cu_sssss)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_bprint5);
 	// { bprint(cu_s); bprint(cu_ss); bprint(cu_sss); bprint(cu_ssss); bprint(cu_sssss); }
-	bi::bprint (cu_s);
-	bi::bprint (cu_ss);
-	bi::bprint (cu_sss);
-	bi::bprint (cu_ssss);
-	bi::bprint (cu_sssss);
+	game::bprint (cu_s, cu_ss, cu_sss, cu_ssss, cu_sssss);
 }
 
 // copper/cu_utility.qc:16
@@ -158,8 +148,7 @@ void cu_dprint2 (Str cu_s, Str cu_ss)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dprint2);
 	// { dprint(cu_s); dprint(cu_ss); }
-	bi::dprint (cu_s);
-	bi::dprint (cu_ss);
+	game::dprint (cu_s, cu_ss);
 }
 
 // copper/cu_utility.qc:18
@@ -168,9 +157,7 @@ void cu_dprint3 (Str cu_s, Str cu_ss, Str cu_sss)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dprint3);
 	// { dprint(cu_s); dprint(cu_ss); dprint(cu_sss); }
-	bi::dprint (cu_s);
-	bi::dprint (cu_ss);
-	bi::dprint (cu_sss);
+	game::dprint (cu_s, cu_ss, cu_sss);
 }
 
 // copper/cu_utility.qc:20
@@ -179,10 +166,7 @@ void cu_dprint4 (Str cu_s, Str cu_ss, Str cu_sss, Str cu_ssss)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dprint4);
 	// { dprint(cu_s); dprint(cu_ss); dprint(cu_sss); dprint(cu_ssss); }
-	bi::dprint (cu_s);
-	bi::dprint (cu_ss);
-	bi::dprint (cu_sss);
-	bi::dprint (cu_ssss);
+	game::dprint (cu_s, cu_ss, cu_sss, cu_ssss);
 }
 
 // copper/cu_utility.qc:22
@@ -191,11 +175,7 @@ void cu_dprint5 (Str cu_s, Str cu_ss, Str cu_sss, Str cu_ssss, Str cu_sssss)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dprint5);
 	// { dprint(cu_s); dprint(cu_ss); dprint(cu_sss); dprint(cu_ssss); dprint(cu_sssss); }
-	bi::dprint (cu_s);
-	bi::dprint (cu_ss);
-	bi::dprint (cu_sss);
-	bi::dprint (cu_ssss);
-	bi::dprint (cu_sssss);
+	game::dprint (cu_s, cu_ss, cu_sss, cu_ssss, cu_sssss);
 }
 
 // copper/cu_utility.qc:26
@@ -1347,11 +1327,9 @@ float cu_BoxPlaneTest (glm::vec3 cu_planeN, float cu_planeD, glm::vec3 cu_mn, gl
 		cu_outCount = cu_outCount + 1.0f;
 	}
 	// dprint(": ");
-	bi::dprint (qstr::colon_space);
 	// dprint(ftos(cu_outCount));
-	bi::dprint (bi::ftos (cu_outCount));
 	// dprint(" ");
-	bi::dprint (qstr::space);
+	game::dprint (qstr::colon_space, cu_outCount, qstr::space);
 	// return cu_outCount;
 	return cu_outCount;
 }

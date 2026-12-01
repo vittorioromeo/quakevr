@@ -245,11 +245,9 @@ float getHolsterWeapon (Ent self, float xHolster)
 		return self->holsterweapon5;
 	}
 	// bprint("`getHolsterWeapon`: invalid holster ID: ");
-	bi::bprint (qstr::getholsterweapon_invalid_holster_id);
 	// bprint(ftos(xHolster));
-	bi::bprint (bi::ftos (xHolster));
 	// bprint("\n");
-	bi::bprint (qstr::nl);
+	game::bprint (qstr::getholsterweapon_invalid_holster_id, xHolster, qstr::nl);
 	// return self.holsterweapon0;
 	return self->holsterweapon0;
 }
@@ -296,11 +294,9 @@ void setHolsterWeapon (Ent self, float xHolster, float v)
 		return;
 	}
 	// bprint("`setHolsterWeapon`: invalid holster ID: ");
-	bi::bprint (qstr::setholsterweapon_invalid_holster_id);
 	// bprint(ftos(xHolster));
-	bi::bprint (bi::ftos (xHolster));
 	// bprint("\n");
-	bi::bprint (qstr::nl);
+	game::bprint (qstr::setholsterweapon_invalid_holster_id, xHolster, qstr::nl);
 	// }
 }
 
@@ -346,11 +342,9 @@ void setHolsterWeaponModel (Ent self, float xHolster, Str v)
 		return;
 	}
 	// bprint("`setHolsterWeaponModel`: invalid holster ID: ");
-	bi::bprint (qstr::setholsterweaponmodel_invalid_holster_id);
 	// bprint(ftos(xHolster));
-	bi::bprint (bi::ftos (xHolster));
 	// bprint("\n");
-	bi::bprint (qstr::nl);
+	game::bprint (qstr::setholsterweaponmodel_invalid_holster_id, xHolster, qstr::nl);
 	// }
 }
 
@@ -390,11 +384,9 @@ float getHolsterWeaponFlags (Ent self, float xHolster)
 		return self->holsterweaponflags5;
 	}
 	// bprint("`getHolsterWeaponFlags`: invalid holster ID: ");
-	bi::bprint (qstr::getholsterweaponflags_invalid_holster_id);
 	// bprint(ftos(xHolster));
-	bi::bprint (bi::ftos (xHolster));
 	// bprint("\n");
-	bi::bprint (qstr::nl);
+	game::bprint (qstr::getholsterweaponflags_invalid_holster_id, xHolster, qstr::nl);
 	// return self.holsterweaponflags0;
 	return self->holsterweaponflags0;
 }
@@ -441,11 +433,9 @@ void setHolsterWeaponFlags (Ent self, float xHolster, float v)
 		return;
 	}
 	// bprint("`setHolsterWeaponFlags`: invalid holster ID: ");
-	bi::bprint (qstr::setholsterweaponflags_invalid_holster_id);
 	// bprint(ftos(xHolster));
-	bi::bprint (bi::ftos (xHolster));
 	// bprint("\n");
-	bi::bprint (qstr::nl);
+	game::bprint (qstr::setholsterweaponflags_invalid_holster_id, xHolster, qstr::nl);
 	// }
 }
 

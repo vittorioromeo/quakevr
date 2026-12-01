@@ -2654,9 +2654,8 @@ void ClientKill ()
 		// }
 	}
 	// bprint(self.netname);
-	bi::bprint (E(G->self)->netname);
 	// bprint(" suicides\n");
-	bi::bprint (qstr::suicides_nl);
+	game::bprint (E(G->self)->netname, qstr::suicides_nl);
 	// set_suicide_frame();
 	qc::set_suicide_frame(game::self ());
 	// self.modelindex = modelindex_player;
@@ -5320,9 +5319,8 @@ void ClientConnect ()
 	// ClientInRankings();
 	qc::ClientInRankings();
 	// bprint(self.netname);
-	bi::bprint (E(G->self)->netname);
 	// bprint(" entered the game\n");
-	bi::bprint (qstr::entered_the_game_nl);
+	game::bprint (E(G->self)->netname, qstr::entered_the_game_nl);
 	// self.suicide_count = 0;
 	game::self ().set (&qfields::suicide_count, 0.0f);
 	// self.ctf_killed = 0;
@@ -5379,13 +5377,10 @@ void ClientDisconnect (Ent self)
 	// VR_Carry_Dead();
 	qc::VR_Carry_Dead(self);
 	// bprint(self.netname);
-	bi::bprint (self->netname);
 	// bprint(" left the game with ");
-	bi::bprint (qstr::left_the_game_with);
 	// bprint(ftos(self.frags));
-	bi::bprint (bi::ftos (self->frags));
 	// bprint(" frags\n");
-	bi::bprint (qstr::frags_nl);
+	game::bprint (self->netname, qstr::left_the_game_with, self->frags, qstr::frags_nl);
 	// sound(self, CHAN_BODY, "player/tornoff2.wav", 1, ATTN_NONE);
 	qc::sound(self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::player_tornoff2_wav, 1.0f, G->cVR_OffHand);
 	// set_suicide_frame();
@@ -6166,11 +6161,9 @@ void DoXHandMeleeImpl (float xHand, Str xSound, game::Fn xWpnFn)
 		return;
 	}
 	// bprint("'DoXHandMeleeImpl': Invalid hand '");
-	bi::bprint (qstr::doxhandmeleeimpl_invalid_hand);
 	// bprint(ftos(xHand));
-	bi::bprint (bi::ftos (xHand));
 	// bprint("'");
-	bi::bprint (qstr::quote);
+	game::bprint (qstr::doxhandmeleeimpl_invalid_hand, xHand, qstr::quote);
 	// }
 }
 
@@ -6190,11 +6183,9 @@ float DoXHandMelee (float xHand, float xWpnId, Str xSound, game::Fn xWpnFn)
 		return qc::DoOffHandMelee(xWpnId, xSound, xWpnFn);
 	}
 	// bprint("'DoXHandMelee': Invalid hand '");
-	bi::bprint (qstr::doxhandmelee_invalid_hand);
 	// bprint(ftos(xHand));
-	bi::bprint (bi::ftos (xHand));
 	// bprint("'");
-	bi::bprint (qstr::quote);
+	game::bprint (qstr::doxhandmelee_invalid_hand, xHand, qstr::quote);
 	// return FALSE;
 	return 0.0f;
 }

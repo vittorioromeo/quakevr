@@ -125,9 +125,8 @@ void tag_token_drop ()
 		return;
 	}
 	// bprint(tagToken.owner.netname);
-	bi::bprint (E(E(tagToken)->owner)->netname);
 	// bprint(" lost the tag token!\n");
-	bi::bprint (qstr::lost_the_tag_token_nl);
+	game::bprint (E(E(tagToken)->owner)->netname, qstr::lost_the_tag_token_nl);
 	// tagToken.tag_frags = 0;
 	Ent (tagToken).set (&qfields::tag_frags, 0.0f);
 	// tagToken.solid = SOLID_TRIGGER;
@@ -155,9 +154,8 @@ void tag_token_think (Ent self)
 		if (self->tag_message_time < G->time)
 		{
 			// bprint(self.owner.netname);
-			bi::bprint (E(self->owner)->netname);
 			// bprint(" has the tag token!\n");
-			bi::bprint (qstr::has_the_tag_token_nl);
+			game::bprint (E(self->owner)->netname, qstr::has_the_tag_token_nl);
 			// self.tag_message_time = time + 30;
 			self.set (&qfields::tag_message_time, G->time + 30.0f);
 		}
@@ -193,9 +191,8 @@ void tag_token_touch (Ent self)
 	// sound(self, CHAN_AUTO, "runes/end1.wav", 1, ATTN_NORM);
 	qc::sound(self, G->cVR_OffHand, qstr::runes_end1_wav, 1.0f, G->TRUE_);
 	// bprint(other.netname);
-	bi::bprint (E(G->other)->netname);
 	// bprint(" got the tag token!\n");
-	bi::bprint (qstr::got_the_tag_token_nl);
+	game::bprint (E(G->other)->netname, qstr::got_the_tag_token_nl);
 	// self.tag_message_time = time + 30;
 	self.set (&qfields::tag_message_time, G->time + 30.0f);
 	// self.owner = other;
@@ -299,9 +296,8 @@ void dmatch_score (Ent self, Ent targ, Ent attacker)
 			}
 			if (!(E(tagToken)->tag_frags == 10.0f)) goto s379343;
 			// bprint(attacker.netname);
-			bi::bprint (E(attacker)->netname);
 			// bprint(" lost the tag token\n");
-			bi::bprint (qstr::lost_the_tag_token_nl_2);
+			game::bprint (E(attacker)->netname, qstr::lost_the_tag_token_nl_2);
 			// tagToken.solid = SOLID_TRIGGER;
 			Ent (tagToken).set (&qfields::solid, G->TRUE_);
 			// tagToken.tag_frags = 0;

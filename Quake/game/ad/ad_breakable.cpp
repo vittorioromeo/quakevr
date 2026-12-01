@@ -2669,11 +2669,9 @@ void ad_func_breakable (Ent self)
 			// ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
 			qc::ad_spawn_marker(self->oldorigin, G->cVR_OffHand);
 			// dprint("\b[BRKMDL]\b Origin - ");
-			bi::dprint (qstr::origin);
 			// dprint(vtos(self.oldorigin));
-			bi::dprint (bi::vtos (self->oldorigin));
 			// dprint("\n");
-			bi::dprint (qstr::nl);
+			game::dprint (qstr::origin, self->oldorigin, qstr::nl);
 			// remove(self);
 			bi::remove (self);
 			// return;

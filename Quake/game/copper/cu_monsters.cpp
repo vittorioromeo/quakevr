@@ -967,13 +967,10 @@ void cu_monster_start_go ()
 		if (!cu_pathgoal)
 		{
 			// dprint (self.classname);
-			bi::dprint (E(G->self)->classname);
 			// dprint (" at ");
-			bi::dprint (qstr::at_2);
 			// dprint (vtos(self.origin));
-			bi::dprint (bi::vtos (E(G->self)->origin));
 			// dprint (" can't find target\n");
-			bi::dprint (qstr::can_t_find_target_nl);
+			game::dprint (E(G->self)->classname, qstr::at_2, E(G->self)->origin, qstr::can_t_find_target_nl);
 		}
 		// if (cu_pathgoal.classname == "path_corner")
 		if (QCPP_SEQ(E(cu_pathgoal)->classname, qstr::path_corner))
@@ -1129,11 +1126,9 @@ void cu_flymonster_start_go ()
 	if (!t0)
 	{
 		// dprint ("flymonster in wall at: ");
-		bi::dprint (qstr::flymonster_in_wall_at);
 		// dprint (vtos(self.origin));
-		bi::dprint (bi::vtos (E(G->self)->origin));
 		// dprint ("\n");
-		bi::dprint (qstr::nl);
+		game::dprint (qstr::flymonster_in_wall_at, E(G->self)->origin, qstr::nl);
 	}
 	// cu_monster_start_go();
 	qc::cu_monster_start_go();

@@ -587,9 +587,8 @@ void dprint_str_v_str (Str s1, glm::vec3 v, Str s2)
 	QCPP_VM ();
 	const FnFrame frame (fnum::dprint_str_v_str);
 	// dprint(s1);
-	bi::dprint (s1);
 	// dprint("[");
-	bi::dprint (qstr::lb);
+	game::dprint (s1, qstr::lb);
 	// dprint_float(v_x);
 	qc::dprint_float(v.x);
 	// dprint(", ");
@@ -601,9 +600,8 @@ void dprint_str_v_str (Str s1, glm::vec3 v, Str s2)
 	// dprint_float(v_z);
 	qc::dprint_float(v.z);
 	// dprint("]");
-	bi::dprint (qstr::rb);
 	// dprint(s2);
-	bi::dprint (s2);
+	game::dprint (qstr::rb, s2);
 	// }
 }
 

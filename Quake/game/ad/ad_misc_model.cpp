@@ -804,12 +804,8 @@ void ad_misc_model_on ()
 		if (!QI(t0))
 		{
 			// dprint ("\n\b[Model]\b "); dprint (self.mdl);
-			bi::dprint (qstr::nl);
-			bi::dprint (E(G->self)->mdl);
 			// dprint (" stuck at ("); dprint (vtos(self.origin)); dprint (")\n");
-			bi::dprint (qstr::stuck_at);
-			bi::dprint (bi::vtos (E(G->self)->origin));
-			bi::dprint (qstr::nl_2);
+			game::dprint (qstr::nl, E(G->self)->mdl, qstr::stuck_at, E(G->self)->origin, qstr::nl_2);
 			// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 			qc::ad_spawn_marker(E(G->self)->origin, G->cVR_OffHand);
 			// remove(self);

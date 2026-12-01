@@ -1274,10 +1274,8 @@ void ad_SetupSpawnCoopLocations ()
 		// ad_prevloc.owner = ad_coop_ent;
 		Ent (ad_prevloc).set (&qfields::owner, G->ad_coop_ent);
 		// dprint("\b[COOP]\b Spawn locations found (");
-		bi::dprint (qstr::spawn_locations_found);
 		// dprint(ftos(ad_coop_ent.count)); dprint(")\n");
-		bi::dprint (bi::ftos (E(G->ad_coop_ent)->count));
-		bi::dprint (qstr::nl);
+		game::dprint (qstr::spawn_locations_found, E(G->ad_coop_ent)->count, qstr::nl);
 		// };
 		return;
 	}
@@ -1783,10 +1781,8 @@ void ad_PlayerPreThink ()
 			if (QI(t0))
 			{
 				// dprint("\b[RND_SYNC]\b FC ("); dprint(ftos(ad_framecount));
-				bi::dprint (qstr::fc);
-				bi::dprint (bi::ftos (G->ad_framecount));
 				// dprint(") Skill 4 death detected!\n");
-				bi::dprint (qstr::skill_4_death_detected_nl);
+				game::dprint (qstr::fc, G->ad_framecount, qstr::skill_4_death_detected_nl);
 				// ad_chaoscount = 10;
 				G->ad_chaoscount = 10.0f;
 				// ad_framecount = ad_framecount + ad_RND_FRAMECOUNT;
@@ -1796,10 +1792,8 @@ void ad_PlayerPreThink ()
 			}
 			else
 			{
-				bi::dprint (qstr::fc);
-				bi::dprint (bi::ftos (G->ad_framecount));
 				// dprint(") Save Game Found!\n");
-				bi::dprint (qstr::save_game_found_nl);
+				game::dprint (qstr::fc, G->ad_framecount, qstr::save_game_found_nl);
 				// if (ad_chaoscount == 2) {
 			}
 		}
@@ -2331,8 +2325,7 @@ void ad_PlayerPostThink ()
 	if (t0 && t1)
 	{
 		// dprint(ftos(self.jump_flag)); dprint(" ");
-		bi::dprint (bi::ftos (E(G->self)->jump_flag));
-		bi::dprint (qstr::space);
+		game::dprint (E(G->self)->jump_flag, qstr::space);
 	}
 	// if (self.velocity_z == 0 && !(self.flags & ad_FL_ONGROUND) && ad_postthink) {
 	t0 = E(G->self)->velocity.z == 0.0f;
@@ -2369,11 +2362,9 @@ void ad_PlayerPostThink ()
 						// self.ad_jumptimer = time + 2;
 						game::self ().set (&qfields::ad_jumptimer, G->time + 2.0f);
 						// dprint("[SLIDING] Unbreakable obj at ");
-						bi::dprint (qstr::sliding_unbreakable_obj_at);
 						// dprint(vtos(self.ad_jumptouch.origin));
-						bi::dprint (bi::vtos (E(E(G->self)->ad_jumptouch)->origin));
 						// dprint("\n");
-						bi::dprint (qstr::nl_2);
+						game::dprint (qstr::sliding_unbreakable_obj_at, E(E(G->self)->ad_jumptouch)->origin, qstr::nl_2);
 						// else {
 						// if ( (self.ad_jumptouch.origin_z + self.ad_jumptouch.ad_bbmaxs_z) < self.origin_z-self.view_ofs_z &&
 					}

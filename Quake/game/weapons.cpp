@@ -7952,13 +7952,10 @@ void DumpEntities ()
 		frame.loop ();
 		if (!(head != G->world.ofs ())) break;
 		// dprint(ftos(i));
-		bi::dprint (bi::ftos (i));
 		// dprint(" ");
-		bi::dprint (qstr::space);
 		// dprint(head.classname);
-		bi::dprint (E(head)->classname);
 		// dprint("\n");
-		bi::dprint (qstr::nl);
+		game::dprint (i, qstr::space, E(head)->classname, qstr::nl);
 		// head = nextent(head);
 		head = bi::nextent (Ent (head)).ofs ();
 		// i = i + 1;
@@ -7988,19 +7985,13 @@ void DumpLiveEntities ()
 		if (E(head)->health > 0.0f)
 		{
 			// dprint(ftos(i));
-			bi::dprint (bi::ftos (i));
 			// dprint(" ");
-			bi::dprint (qstr::space);
 			// dprint(head.classname);
-			bi::dprint (E(head)->classname);
 			// dprint(" ");
-			bi::dprint (qstr::space);
 			// dprint(vtos(head.origin));
-			bi::dprint (bi::vtos (E(head)->origin));
 			// dprint("\n");
-			bi::dprint (qstr::nl);
 			// dprint("--------------------\n");
-			bi::dprint (qstr::nl_2);
+			game::dprint (i, qstr::space, E(head)->classname, qstr::space, E(head)->origin, qstr::nl, qstr::nl_2);
 		}
 		// head = nextent(head);
 		head = bi::nextent (Ent (head)).ofs ();
@@ -8073,11 +8064,9 @@ void DumpCoordinates ()
 	if (pl)
 	{
 		// bprint("Player: ");
-		bi::bprint (qstr::player_2);
 		// bprint(vtos(pl.origin));
-		bi::bprint (bi::vtos (E(pl)->origin));
 		// bprint("\n");
-		bi::bprint (qstr::nl);
+		game::bprint (qstr::player_2, E(pl)->origin, qstr::nl);
 	}
 	// };
 }

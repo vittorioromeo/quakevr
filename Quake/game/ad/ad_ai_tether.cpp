@@ -92,12 +92,9 @@ void ad_display_tethersystem (Ent self, Ent ad_targ)
 		ad_targ.set (&qfields::ad_tetherenemy, 0.0f);
 		// dprint("\b[Tether system]\b\n");
 	}
-	bi::dprint (qstr::nl);
 	// dprint("--------------------------------------\n");
-	bi::dprint (qstr::nl_2);
 	// dprint("Class ("); dprint(ad_targ.classname);
-	bi::dprint (qstr::class_);
-	bi::dprint (E(ad_targ)->classname);
+	game::dprint (qstr::nl, qstr::nl_2, qstr::class_, E(ad_targ)->classname);
 	// if (ad_targ.ad_tethered) dprint(") Active (YES)\n");
 	if (E(ad_targ)->ad_tethered != 0.0f)
 	{
@@ -109,29 +106,15 @@ void ad_display_tethersystem (Ent self, Ent ad_targ)
 		bi::dprint (qstr::active_no_nl);
 		// dprint("Dist Max ("); dprint(ftos(ad_targ.ad_tetherrange));
 	}
-	bi::dprint (qstr::dist_max);
-	bi::dprint (bi::ftos (E(ad_targ)->ad_tetherrange));
 	// dprint(") Tether ("); dprint(ftos(ad_targ.ad_tetherdist));
-	bi::dprint (qstr::tether);
-	bi::dprint (bi::ftos (E(ad_targ)->ad_tetherdist));
 	// dprint(") Enemy ("); dprint(ftos(ad_targ.ad_tetherenemy));
-	bi::dprint (qstr::enemy);
-	bi::dprint (bi::ftos (E(ad_targ)->ad_tetherenemy));
 	// dprint(")\n");
-	bi::dprint (qstr::nl_3);
 	// dprint("Wait time ("); dprint(ftos(ad_targ.ad_tetherwait));
-	bi::dprint (qstr::wait_time);
-	bi::dprint (bi::ftos (E(ad_targ)->ad_tetherwait));
 	// dprint(") Turn ("); dprint(ftos(ad_targ.ad_tetherturn));
-	bi::dprint (qstr::turn);
-	bi::dprint (bi::ftos (E(ad_targ)->ad_tetherturn));
 	// dprint(") Pause ("); dprint(ftos(ad_targ.ad_tetherpause));
-	bi::dprint (qstr::pause);
-	bi::dprint (bi::ftos (E(ad_targ)->ad_tetherpause));
 	// dprint(")\n");
-	bi::dprint (qstr::nl_3);
 	// dprint("--------------------------------------\n");
-	bi::dprint (qstr::nl_2);
+	game::dprint (qstr::dist_max, E(ad_targ)->ad_tetherrange, qstr::tether, E(ad_targ)->ad_tetherdist, qstr::enemy, E(ad_targ)->ad_tetherenemy, qstr::nl_3, qstr::wait_time, E(ad_targ)->ad_tetherwait, qstr::turn, E(ad_targ)->ad_tetherturn, qstr::pause, E(ad_targ)->ad_tetherpause, qstr::nl_3, qstr::nl_2);
 	// };
 }
 
@@ -147,11 +130,9 @@ void ad_setup_tethersystem (Ent self)
 		if (!self->ad_th_missile)
 		{
 			// dprint("\b[TETHER]\b No range attack for ");
-			bi::dprint (qstr::no_range_attack_for);
 			// dprint(self.ad_tethertarget);
-			bi::dprint (self->ad_tethertarget);
 			// dprint("\n");
-			bi::dprint (qstr::nl_4);
+			game::dprint (qstr::no_range_attack_for, self->ad_tethertarget, qstr::nl_4);
 			// self.ad_tethertarget = "";
 			self.set (&qfields::ad_tethertarget, qstr::empty);
 			// return;

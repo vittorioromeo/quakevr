@@ -2278,21 +2278,14 @@ void DumpWaypoints (Ent self)
 	// filecount = 1;
 	G->filecount = 1.0f;
 	// bprint("// ");
-	bi::bprint (qstr::slash_slash_space);
 	// bprint(world.message);
-	bi::bprint (E(G->world)->message);
 	// bprint(" - maps/");    // 2001-09-10 FrikBot support by FrikaC/Maddes
-	bi::bprint (qstr::maps);
 	// bprint(mapname);
-	bi::bprint (G->mapname);
 	// bprint(".way\n");
-	bi::bprint (qstr::way_nl);
 	// bprint("// Ways by ");
-	bi::bprint (qstr::ways_by);
 	// bprint(self.netname);
-	bi::bprint (self->netname);
 	// bprint("\n");
-	bi::bprint (qstr::nl);
+	game::bprint (qstr::slash_slash_space, E(G->world)->message, qstr::maps, G->mapname, qstr::way_nl, qstr::ways_by, self->netname, qstr::nl);
 	// if(!fixer)
 	if (!G->fixer)
 	{
@@ -2352,39 +2345,33 @@ void PrintQCWaypoint (Ent self)
 	// h = vtos(t.origin);
 	h = bi::vtos (E(t)->origin).id ();
 	// bprint(h);
-	bi::bprint (Str (h));
 	// bprint(", '");
-	bi::bprint (qstr::comma_space_quote);
+	game::bprint (Str (h), qstr::comma_space_quote);
 	// h = ftos(t.target1.count);
 	h = bi::ftos (E(E(t)->target1)->count).id ();
 	// bprint(h);
-	bi::bprint (Str (h));
 	// bprint(" ");
-	bi::bprint (qstr::space);
+	game::bprint (Str (h), qstr::space);
 	// h = ftos(t.target2.count);
 	h = bi::ftos (E(E(t)->target2)->count).id ();
 	// bprint(h);
-	bi::bprint (Str (h));
 	// bprint(" ");
-	bi::bprint (qstr::space);
+	game::bprint (Str (h), qstr::space);
 	// h = ftos(t.target3.count);
 	h = bi::ftos (E(E(t)->target3)->count).id ();
 	// bprint(h);
-	bi::bprint (Str (h));
 	// bprint("', ");
-	bi::bprint (qstr::quote_comma_space);
+	game::bprint (Str (h), qstr::quote_comma_space);
 	// h = ftos(t.target4.count);
 	h = bi::ftos (E(E(t)->target4)->count).id ();
 	// bprint(h);
-	bi::bprint (Str (h));
 	// bprint(", ");
-	bi::bprint (qstr::comma_space);
+	game::bprint (Str (h), qstr::comma_space);
 	// h = ftos(t.b_aiflags);
 	h = bi::ftos (E(t)->b_aiflags).id ();
 	// bprint(h);
-	bi::bprint (Str (h));
 	// bprint(");\n");
-	bi::bprint (qstr::nl_2);
+	game::bprint (Str (h), qstr::nl_2);
 	// self.nextthink = time + 0.01;
 	self.set (&qfields::nextthink, G->time + 0.00999999978f);
 	// self.enemy = t;
@@ -2398,23 +2385,15 @@ void QCDumpWaypoints (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::QCDumpWaypoints);
 	// bprint("/* QC Waypoint Dump - src/frikbot/map_");
-	bi::bprint (qstr::qc_waypoint_dump_src_frikbot_map);
 	// bprint(mapname);
-	bi::bprint (G->mapname);
 	// bprint(".qc\nFor instructions please read the\nreadme.html that comes with FrikBot ./\n\nvoid(vector org, vector bit1, float bit4, float flargs) make_way;\n");
-	bi::bprint (qstr::qc_nl_for_instructions_please_read);
 	// bprint("// Ways by ");
-	bi::bprint (qstr::ways_by);
 	// bprint(self.netname);
-	bi::bprint (self->netname);
 	// bprint("\n\n");
-	bi::bprint (qstr::nl_nl);
 	// bprint("void() map_");
-	bi::bprint (qstr::void_map);
 	// bprint(mapname);
-	bi::bprint (G->mapname);
 	// bprint(" =\n{\n");
-	bi::bprint (qstr::nl_nl_2);
+	game::bprint (qstr::qc_waypoint_dump_src_frikbot_map, G->mapname, qstr::qc_nl_for_instructions_please_read, qstr::ways_by, self->netname, qstr::nl_nl, qstr::void_map, G->mapname, qstr::nl_nl_2);
 	// if(!fixer)
 	if (!G->fixer)
 	{
@@ -2474,15 +2453,13 @@ void PrintBSPWaypoint (Ent self)
 	// h = ftos(t.origin_x);
 	h = bi::ftos (E(t)->origin.x).id ();
 	// bprint(h);
-	bi::bprint (Str (h));
 	// bprint(" ");
-	bi::bprint (qstr::space);
+	game::bprint (Str (h), qstr::space);
 	// h = ftos(t.origin_y);
 	h = bi::ftos (E(t)->origin.y).id ();
 	// bprint(h);
-	bi::bprint (Str (h));
 	// bprint(" ");
-	bi::bprint (qstr::space);
+	game::bprint (Str (h), qstr::space);
 	// h = ftos(t.origin_z);
 	h = bi::ftos (E(t)->origin.z).id ();
 	// bprint(h);
@@ -2552,11 +2529,9 @@ void BSPDumpWaypoints ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::BSPDumpWaypoints);
 	// bprint("/* BSP entities Dump - maps/");
-	bi::bprint (qstr::bsp_entities_dump_maps);
 	// bprint(mapname);
-	bi::bprint (G->mapname);
 	// bprint(".ent\nFor instructions please read the\nreadme.html that comes with FrikBot ./\n\n");    // 2001-09-10 FrikBot support by FrikaC/Maddes
-	bi::bprint (qstr::ent_nl_for_instructions_please_read);
+	game::bprint (qstr::bsp_entities_dump_maps, G->mapname, qstr::ent_nl_for_instructions_please_read);
 	// if(!fixer)
 	if (!G->fixer)
 	{

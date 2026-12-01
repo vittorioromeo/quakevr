@@ -4050,13 +4050,9 @@ float ad_rnd_CheckSaveGameReboot ()
 	if ((ad_cleanflags == 0.0f) && (ad_cleansavegame > 0.0f))
 	{
 		// dprint("\b[RND_SYNC]\b Chaos Mode (");
-		bi::dprint (qstr::chaos_mode);
 		// dprint(ftos(ad_cleanflags)); dprint(") Save (");
-		bi::dprint (bi::ftos (ad_cleanflags));
-		bi::dprint (qstr::save);
 		// dprint(ftos(ad_cleansavegame)); dprint(") Wrong!\n");
-		bi::dprint (bi::ftos (ad_cleansavegame));
-		bi::dprint (qstr::wrong_nl);
+		game::dprint (qstr::chaos_mode, ad_cleanflags, qstr::save, ad_cleansavegame, qstr::wrong_nl);
 		// cvar_set("scratch3", ftos(ad_cleansavegame));
 		bi::cvar_set (qstr::scratch3, Str (QI (bi::ftos (ad_cleansavegame).bits ())));
 		// cvar_set("scratch2", ftos(ad_savegameseed));
@@ -4070,13 +4066,9 @@ float ad_rnd_CheckSaveGameReboot ()
 	if ((ad_cleanflags > 0.0f) && (ad_cleansavegame == 0.0f))
 	{
 		// dprint("\b[RND_SYNC]\b Chaos Mode (");
-		bi::dprint (qstr::chaos_mode);
 		// dprint(ftos(ad_cleanflags)); dprint(") Save (");
-		bi::dprint (bi::ftos (ad_cleanflags));
-		bi::dprint (qstr::save);
 		// dprint(ftos(ad_cleansavegame)); dprint(") Wrong!\n");
-		bi::dprint (bi::ftos (ad_cleansavegame));
-		bi::dprint (qstr::wrong_nl);
+		game::dprint (qstr::chaos_mode, ad_cleanflags, qstr::save, ad_cleansavegame, qstr::wrong_nl);
 		// ad_savegamechaos = ad_cleanflags;
 		G->ad_savegamechaos = ad_cleanflags;
 		// ad_savegameseed = ad_currentseed;
@@ -4085,20 +4077,12 @@ float ad_rnd_CheckSaveGameReboot ()
 		return 0.0f;
 	}
 	// dprint("\b[RND_SYNC]\b Chaos (");
-	bi::dprint (qstr::chaos);
 	// dprint(ftos(ad_randomflags)); dprint(") Save (");
-	bi::dprint (bi::ftos (G->ad_randomflags));
-	bi::dprint (qstr::save);
 	// dprint(ftos(ad_savegamechaos)); dprint(")\n");
-	bi::dprint (bi::ftos (G->ad_savegamechaos));
-	bi::dprint (qstr::nl_2);
 	// dprint("\b[RND_SYNC]\b Seed (");
-	bi::dprint (qstr::seed);
 	// dprint(ftos(ad_currentseed)); dprint(") Save (");
-	bi::dprint (bi::ftos (ad_currentseed));
-	bi::dprint (qstr::save);
 	// dprint(ftos(ad_savegameseed));
-	bi::dprint (bi::ftos (G->ad_savegameseed));
+	game::dprint (qstr::chaos, G->ad_randomflags, qstr::save, G->ad_savegamechaos, qstr::nl_2, qstr::seed, ad_currentseed, qstr::save, G->ad_savegameseed);
 	// if (ad_currentseed == ad_savegameseed) {
 	if (ad_currentseed == G->ad_savegameseed)
 	{

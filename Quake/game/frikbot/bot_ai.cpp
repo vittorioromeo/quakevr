@@ -214,11 +214,9 @@ void target_drop (Ent self, Ent ent)
 		// bprint("Invalid target tg '");
 		break;
 	default:
-		bi::bprint (qstr::invalid_target_tg);
 		// bprint(ftos(tg));
-		bi::bprint (bi::ftos (tg));
 		// bprint("'\n");
-		bi::bprint (qstr::nl);
+		game::bprint (qstr::invalid_target_tg, tg, qstr::nl);
 		// self.search_time = time + 5;
 		break;
 	}
@@ -1008,11 +1006,9 @@ float priority_for_thing (Ent thing)
 	if (QI(t0))
 	{
 		// bprint("priority_for_thing(");
-		bi::bprint (qstr::priority_for_thing);
 		// bprint(thing.netname);
-		bi::bprint (E(thing)->netname);
 		// bprint(")\n");
-		bi::bprint (qstr::nl_2);
+		game::bprint (qstr::priority_for_thing, E(thing)->netname, qstr::nl_2);
 	}
 	// thisp = 0;
 	thisp = 0.0f;
@@ -1358,15 +1354,11 @@ void bot_look_for_crap (float scope)
 	if (QI(t0))
 	{
 		// bprint("bot_look_for_crap(");
-		bi::bprint (qstr::bot_look_for_crap);
 		// bprint(ftos(scope));
-		bi::bprint (bi::ftos (scope));
 		// bprint(") [radius: ");
-		bi::bprint (qstr::radius);
 		// bprint(ftos(radius));
-		bi::bprint (bi::ftos (radius));
 		// bprint("]\n");
-		bi::bprint (qstr::nl_3);
+		game::bprint (qstr::bot_look_for_crap, scope, qstr::radius, radius, qstr::nl_3);
 	}
 	// entity best = NULLENT;
 	best = G->world.ofs ();
@@ -1386,11 +1378,9 @@ void bot_look_for_crap (float scope)
 		if (QI(t0))
 		{
 			// bprint(" -> ");
-			bi::bprint (qstr::space_dash_gt_space);
 			// bprint(ftos(thatp));
-			bi::bprint (bi::ftos (thatp));
 			// bprint("\n\n");
-			bi::bprint (qstr::nl_nl);
+			game::bprint (qstr::space_dash_gt_space, thatp, qstr::nl_nl);
 		}
 		// if(thatp && !scope)
 		if (thatp && (!scope))
@@ -1441,11 +1431,9 @@ void bot_look_for_crap (float scope)
 		if (QI(t0))
 		{
 			// bprint("added best:");
-			bi::bprint (qstr::added_best);
 			// bprint(best.netname);
-			bi::bprint (E(best)->netname);
 			// bprint("\n");
-			bi::bprint (qstr::nl_4);
+			game::bprint (qstr::added_best, E(best)->netname, qstr::nl_4);
 		}
 		// if(scope)
 		if (scope != 0.0f)

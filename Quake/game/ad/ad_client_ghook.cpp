@@ -375,11 +375,9 @@ void ad_GrappleHook_Display (Ent self)
 		return;
 	}
 	// dprint("\n\b  [-- Grapple Hook Statistics --]\b\n");
-	bi::dprint (qstr::nl_nl);
 	// dprint(    "-----------------------------------\n");
-	bi::dprint (qstr::nl);
 	// dprint(  "\bT Description   Value   Def  Time\b\n");
-	bi::dprint (qstr::nl_2);
+	game::dprint (qstr::nl_nl, qstr::nl, qstr::nl_2);
 	// if (self.ad_gh_hookstyle == ad_GHC_HOOKSTYLE) dprint("D Move Style    ");
 	if (self->ad_gh_hookstyle == G->cVR_OffHand)
 	{
@@ -561,15 +559,13 @@ void ad_GrappleHook_Display (Ent self)
 	bi::dprint (qstr::space);
 	// ad_lftos(self, ad_GHC_DMGWORLD, 5, 0, ad_BUFFER_DPRINT); dprint("\n");
 	qc::ad_lftos(self, G->FL_CLIENT_, 5.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	bi::dprint (qstr::nl_3);
 	// dprint("- Func Hooks    "); ad_trigtotal = ad_func_ghook_count();
-	bi::dprint (qstr::func_hooks);
+	game::dprint (qstr::nl_3, qstr::func_hooks);
 	ad_trigtotal = qc::ad_func_ghook_count();
 	// ad_lftos(self, ad_trigtotal, 5, 0, ad_BUFFER_DPRINT); dprint("     -\n");
 	qc::ad_lftos(self, ad_trigtotal, 5.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	bi::dprint (qstr::nl_4);
 	// dprint("- Debug Markers ");
-	bi::dprint (qstr::debug_markers);
+	game::dprint (qstr::nl_4, qstr::debug_markers);
 	// ad_lftos(self, self.ad_gh_debugmove, 5, 0, ad_BUFFER_DPRINT); dprint("     -\n");
 	qc::ad_lftos(self, self->ad_gh_debugmove, 5.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	bi::dprint (qstr::nl_4);
@@ -584,8 +580,7 @@ void ad_GrappleHook_Display (Ent self)
 		bi::dprint (qstr::w_linear_chain);
 		// dprint(vtos(self.ad_hookent.ad_gh_linechain));dprint("\n");
 	}
-	bi::dprint (bi::vtos (E(self->ad_hookent)->ad_gh_linechain));
-	bi::dprint (qstr::nl_3);
+	game::dprint (E(self->ad_hookent)->ad_gh_linechain, qstr::nl_3);
 	// if (self.ad_hookent.ad_gh_jumpchain == ad_GHC_JUMPCHAIN) dprint("D Jump chain    ");
 	if (qveq(E(self->ad_hookent)->ad_gh_jumpchain, G->ad_GHC_JUMPCHAIN))
 	{
@@ -597,8 +592,7 @@ void ad_GrappleHook_Display (Ent self)
 		bi::dprint (qstr::w_jump_chain);
 		// dprint(vtos(self.ad_hookent.ad_gh_jumpchain)); dprint("\n");
 	}
-	bi::dprint (bi::vtos (E(self->ad_hookent)->ad_gh_jumpchain));
-	bi::dprint (qstr::nl_3);
+	game::dprint (E(self->ad_hookent)->ad_gh_jumpchain, qstr::nl_3);
 	// if (self.ad_hookent.ad_gh_boostchain == ad_GHC_BOOSTCHAIN) dprint("D Boost chain   ");
 	if (qveq(E(self->ad_hookent)->ad_gh_boostchain, G->ad_GHC_BOOSTCHAIN))
 	{
@@ -610,8 +604,7 @@ void ad_GrappleHook_Display (Ent self)
 		bi::dprint (qstr::w_boost_chain);
 		// dprint(vtos(self.ad_hookent.ad_gh_boostchain)); dprint("\n");
 	}
-	bi::dprint (bi::vtos (E(self->ad_hookent)->ad_gh_boostchain));
-	bi::dprint (qstr::nl_3);
+	game::dprint (E(self->ad_hookent)->ad_gh_boostchain, qstr::nl_3);
 	// if (self.ad_hookent.ad_gh_movemonster == ad_GNC_MOVEMONS) dprint("D Move monster  ");
 	if (qveq(E(self->ad_hookent)->ad_gh_movemonster, G->ad_GNC_MOVEMONS))
 	{
@@ -623,10 +616,8 @@ void ad_GrappleHook_Display (Ent self)
 		bi::dprint (qstr::w_move_monster);
 		// dprint(vtos(self.ad_hookent.ad_gh_movemonster)); dprint("\n");
 	}
-	bi::dprint (bi::vtos (E(self->ad_hookent)->ad_gh_movemonster));
-	bi::dprint (qstr::nl_3);
 	// dprint("-----------------------------------\n");
-	bi::dprint (qstr::nl);
+	game::dprint (E(self->ad_hookent)->ad_gh_movemonster, qstr::nl_3, qstr::nl);
 	// };
 }
 

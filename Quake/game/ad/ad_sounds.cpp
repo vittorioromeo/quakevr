@@ -352,10 +352,8 @@ void ad_ambient_generalpurpose (Ent self)
 	if (QCPP_SEQ(self->noise, qstr::empty))
 	{
 		// dprint("\b[AMBIENT_SOUND]\b Missing sound file at ");
-		bi::dprint (qstr::missing_sound_file_at);
 		// dprint(vtos(self.origin)); dprint("\n");
-		bi::dprint (bi::vtos (self->origin));
-		bi::dprint (qstr::nl);
+		game::dprint (qstr::missing_sound_file_at, self->origin, qstr::nl);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// remove(self);

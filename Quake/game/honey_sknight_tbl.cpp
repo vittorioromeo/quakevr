@@ -222,11 +222,9 @@ void sknight_spearpos_init (Ent self)
 		return;
 	}
 	// dprint("WARNING: Unaccounted for spear: #");
-	bi::dprint (qstr::warning_unaccounted_for_spear);
 	// dprint(ftos(self.cnt));
-	bi::dprint (bi::ftos (self->cnt));
 	// dprint(".\n");
-	bi::dprint (qstr::nl);
+	game::dprint (qstr::warning_unaccounted_for_spear, self->cnt, qstr::nl);
 	// self.pos1 = '0 0 0';
 	self.set (&qfields::pos1, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.pos2 = '0 0 0';

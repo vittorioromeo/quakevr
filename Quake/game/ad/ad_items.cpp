@@ -458,13 +458,9 @@ void ad_item_debugcustomdl (Ent self)
 	if (QI(QCPP_SNE(self->mdl, qstr::empty)))
 	{
 		// dprint("\b[ITEMS]\b "); dprint(self.classname);
-		bi::dprint (qstr::dot_dot_dot_dot_dot_dot_2);
-		bi::dprint (self->classname);
 		// dprint(" with Custom mdl ("); dprint(self.mdl);
-		bi::dprint (qstr::with_custom_mdl);
-		bi::dprint (self->mdl);
 		// dprint(")\n");
-		bi::dprint (qstr::nl);
+		game::dprint (qstr::dot_dot_dot_dot_dot_dot_2, self->classname, qstr::with_custom_mdl, self->mdl, qstr::nl);
 		// ad_spawn_marker(self.origin+'0 0 32', ad_SPNMARK_GREEN);
 		qc::ad_spawn_marker(self->origin + glm::vec3(0.0f, 0.0f, 32.0f), G->VR_ATT_DAGGER_);
 	}

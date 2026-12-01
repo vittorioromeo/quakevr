@@ -160,7 +160,7 @@ void ad_lftos (Ent ad_str_player, float ad_str_num, float ad_topbit, float ad_bo
 			}
 			else if ((float)((int)ad_buffer & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 			{
-				bi::dprint (bi::ftos (ad_str_result));
+				game::dprint (ad_str_result);
 			}
 			// ad_str_num = ad_str_num - (ad_str_result * ad_str_pow);
 		}
@@ -296,7 +296,7 @@ void ad_lftos (Ent ad_str_player, float ad_str_num, float ad_topbit, float ad_bo
 			}
 			else if ((float)((int)ad_buffer & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 			{
-				bi::dprint (bi::ftos (ad_str_result));
+				game::dprint (ad_str_result);
 			}
 			// ad_str_num = ad_str_num - (ad_str_result * ad_str_pow);
 		}

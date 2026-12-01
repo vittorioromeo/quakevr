@@ -119,13 +119,9 @@ void ad_finish_particle (Ent self)
 	if (G->ad_part_debug == 2.0f)
 	{
 		// dprint("Return Free ("); dprint(ftos(ad_part_free.cnt));
-		bi::dprint (qstr::return_free);
-		bi::dprint (bi::ftos (E(G->ad_part_free)->cnt));
 		// dprint(") Next ("); dprint(ftos(ad_part_free.ad_entchain.cnt));
-		bi::dprint (qstr::next);
-		bi::dprint (bi::ftos (E(E(G->ad_part_free)->ad_entchain)->cnt));
 		// dprint(")\n");
-		bi::dprint (qstr::nl);
+		game::dprint (qstr::return_free, E(G->ad_part_free)->cnt, qstr::next, E(E(G->ad_part_free)->ad_entchain)->cnt, qstr::nl);
 	}
 	// };
 }
@@ -161,10 +157,8 @@ Ent ad_fetch_particle ()
 		// if (ad_part_message < time) {
 		if (!(G->ad_part_message < G->time)) goto s459637;
 		// dprint("\b[PARTICLE]\b current limit ("); dprint(ftos(ad_part_max));
-		bi::dprint (qstr::current_limit);
-		bi::dprint (bi::ftos (G->ad_part_max));
 		// dprint(") too low!\n");
-		bi::dprint (qstr::too_low_nl);
+		game::dprint (qstr::current_limit, G->ad_part_max, qstr::too_low_nl);
 		// ad_part_message = time + 5; // interval console spam
 		G->ad_part_message = G->time + 5.0f;
 		// return (ad_tpart_ret);
@@ -182,21 +176,12 @@ Ent ad_fetch_particle ()
 	if (E(E(G->ad_part_free)->ad_entchain)->ad_classtype != G->GH_HOLD_SPEED_)
 	{
 		// dprint("\b[PARTICLE_FETCH]\b Next free particle is wrong classtype!!\n");
-		bi::dprint (qstr::next_free_particle_is_wrong_classtype);
 		// dprint("Free ("); dprint(ftos(ad_part_free.cnt));
-		bi::dprint (qstr::free);
-		bi::dprint (bi::ftos (E(G->ad_part_free)->cnt));
 		// dprint(") Ctype ("); dprint(ftos(ad_part_free.ad_classtype));
-		bi::dprint (qstr::ctype);
-		bi::dprint (bi::ftos (E(G->ad_part_free)->ad_classtype));
 		// dprint(") Next ("); dprint(ftos(ad_part_free.ad_entchain.cnt));
-		bi::dprint (qstr::next);
-		bi::dprint (bi::ftos (E(E(G->ad_part_free)->ad_entchain)->cnt));
 		// dprint(") Ctype ("); dprint(ftos(ad_part_free.ad_entchain.ad_classtype));
-		bi::dprint (qstr::ctype);
-		bi::dprint (bi::ftos (E(E(G->ad_part_free)->ad_entchain)->ad_classtype));
 		// dprint(")\n");
-		bi::dprint (qstr::nl);
+		game::dprint (qstr::next_free_particle_is_wrong_classtype, qstr::free, E(G->ad_part_free)->cnt, qstr::ctype, E(G->ad_part_free)->ad_classtype, qstr::next, E(E(G->ad_part_free)->ad_entchain)->cnt, qstr::ctype, E(E(G->ad_part_free)->ad_entchain)->ad_classtype, qstr::nl);
 		// return (ad_tpart_ret);
 		return Ent (ad_tpart_ret);
 	}
@@ -212,13 +197,9 @@ Ent ad_fetch_particle ()
 	if (G->ad_part_debug == 2.0f)
 	{
 		// dprint("Fetch Free ("); dprint(ftos(ad_part_free.cnt));
-		bi::dprint (qstr::fetch_free);
-		bi::dprint (bi::ftos (E(G->ad_part_free)->cnt));
 		// dprint(") return ("); dprint(ftos(ad_tpart_ret.cnt));
-		bi::dprint (qstr::return_);
-		bi::dprint (bi::ftos (E(ad_tpart_ret)->cnt));
 		// dprint(")\n");
-		bi::dprint (qstr::nl);
+		game::dprint (qstr::fetch_free, E(G->ad_part_free)->cnt, qstr::return_, E(ad_tpart_ret)->cnt, qstr::nl);
 	}
 	// return (ad_tpart_ret);
 s459637:
@@ -242,13 +223,9 @@ void ad_generate_particlechain (Ent self)
 	if ((self->count + 1.0f) < G->ad_part_max)
 	{
 		// dprint("\b[PCHAIN]\b Part bank (");
-		bi::dprint (qstr::part_bank);
 		// dprint(ftos(self.count)); dprint(" / ");
-		bi::dprint (bi::ftos (self->count));
-		bi::dprint (qstr::space_slash_space);
 		// dprint(ftos(ad_part_max)); dprint(")\n");
-		bi::dprint (bi::ftos (G->ad_part_max));
-		bi::dprint (qstr::nl);
+		game::dprint (qstr::part_bank, self->count, qstr::space_slash_space, G->ad_part_max, qstr::nl);
 		// while (ad_pcount < ad_PARTICLE_BANK) {
 		for (;;)
 		{

@@ -642,9 +642,7 @@ void barrel_explode ()
 	// self.origin = (self.absmin + self.absmax) * 0.5;
 	game::self ().set (&qfields::origin, (E(G->self)->absmin + E(G->self)->absmax) * 0.5f);
 	// dprint("explobox: blows up at "); dprint(vtos(self.origin)); dprint("\n");
-	bi::dprint (qstr::explobox_blows_up_at);
-	bi::dprint (bi::vtos (E(G->self)->origin));
-	bi::dprint (qstr::nl);
+	game::dprint (qstr::explobox_blows_up_at, E(G->self)->origin, qstr::nl);
 	// T_RadiusDamage(self, self, 160, world);
 	qc::T_RadiusDamage(G->self, G->self, 160.0f, G->world);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
@@ -766,11 +764,9 @@ void misc_explobox (Ent self)
 	if ((oldz - self->origin.z) > 250.0f)
 	{
 		// dprint("explobox fell out of level at ");
-		bi::dprint (qstr::explobox_fell_out_of_level_at);
 		// dprint(vtos(self.origin));
-		bi::dprint (bi::vtos (self->origin));
 		// dprint("\n");
-		bi::dprint (qstr::nl);
+		game::dprint (qstr::explobox_fell_out_of_level_at, self->origin, qstr::nl);
 		// remove(self);
 		bi::remove (self);
 		// return;
@@ -818,11 +814,9 @@ void misc_explobox2 (Ent self)
 	if ((oldz - self->origin.z) > 250.0f)
 	{
 		// dprint("explobox fell out of level at ");
-		bi::dprint (qstr::explobox_fell_out_of_level_at);
 		// dprint(vtos(self.origin));
-		bi::dprint (bi::vtos (self->origin));
 		// dprint("\n");
-		bi::dprint (qstr::nl);
+		game::dprint (qstr::explobox_fell_out_of_level_at, self->origin, qstr::nl);
 		// remove(self);
 		bi::remove (self);
 		// return;

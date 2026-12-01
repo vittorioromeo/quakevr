@@ -236,11 +236,8 @@ void ad_trigger_strs (Str ad_target_strs, Ent ad_activator_ent)
 	if (E(ad_activator_ent)->ad_nodebuginfo == G->cVR_OffHand)
 	{
 		// dprint("\b[STR_TRIG]\b Str ("); dprint(ad_target_strs);
-		bi::dprint (qstr::str_);
-		bi::dprint (ad_target_strs);
 		// dprint(") Activator ("); dprint(ad_activator_ent.classname);
-		bi::dprint (qstr::activator);
-		bi::dprint (E(ad_activator_ent)->classname);
+		game::dprint (qstr::str_, ad_target_strs, qstr::activator, E(ad_activator_ent)->classname);
 		// if (ad_target_strs == "") dprint(") - ERROR!!\n");
 		if (QCPP_SEQ(ad_target_strs, qstr::empty))
 		{
@@ -312,11 +309,8 @@ void ad_trigger_ent (Ent ad_target_ent, Ent ad_activator_ent)
 	if (E(ad_activator_ent)->ad_nodebuginfo == G->cVR_OffHand)
 	{
 		// dprint("\b[ENT_TRIG]\b Ent ("); dprint(ftos(ad_target_ent.ad_classtype));
-		bi::dprint (qstr::ent);
-		bi::dprint (bi::ftos (E(ad_target_ent)->ad_classtype));
 		// dprint(") Activator ("); dprint(ad_activator_ent.classname);
-		bi::dprint (qstr::activator);
-		bi::dprint (E(ad_activator_ent)->classname);
+		game::dprint (qstr::ent, E(ad_target_ent)->ad_classtype, qstr::activator, E(ad_activator_ent)->classname);
 		// if (!ad_target_ent) dprint(") - ERROR!!\n");
 		if (!ad_target_ent)
 		{

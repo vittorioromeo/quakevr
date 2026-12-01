@@ -1344,10 +1344,8 @@ void ad_trigger_teleport_setup (Ent self)
 		if (E(self->goalentity)->ad_classtype != G->ad_CT_MISCTELINSTANT)
 		{
 			// dprint("\b[TRIG_TELEPORT]\b Wrong Entity (");
-			bi::dprint (qstr::wrong_entity);
 			// dprint(self.goalentity.classname); dprint(")\n");
-			bi::dprint (E(self->goalentity)->classname);
-			bi::dprint (qstr::nl);
+			game::dprint (qstr::wrong_entity, E(self->goalentity)->classname, qstr::nl);
 			// ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
 			qc::ad_spawn_marker(self->oldorigin, G->cVR_OffHand);
 		}
@@ -1357,10 +1355,8 @@ void ad_trigger_teleport_setup (Ent self)
 	else if (E(self->goalentity)->ad_classtype != G->ad_CT_MISCTELEPORT)
 	{
 		// dprint("\b[TRIG_TELEPORT]\b Wrong Entity (");
-		bi::dprint (qstr::wrong_entity);
 		// dprint(self.goalentity.classname); dprint(")\n");
-		bi::dprint (E(self->goalentity)->classname);
-		bi::dprint (qstr::nl);
+		game::dprint (qstr::wrong_entity, E(self->goalentity)->classname, qstr::nl);
 		// ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->oldorigin, G->cVR_OffHand);
 	}
@@ -3916,9 +3912,8 @@ void ad_trigger_fog_fire ()
 		if (self->ad_pain_finished < G->time)
 		{
 			// dprint("\b[FOG]\b Missing density + colour on worldspawn!\n");
-			bi::dprint (qstr::missing_density_colour_on_worldspawn_nl);
 			// dprint("\b[FOG]\b First fog blend requires worldspawn setup\n");
-			bi::dprint (qstr::first_fog_blend_requires_worldspawn);
+			game::dprint (qstr::missing_density_colour_on_worldspawn_nl, qstr::first_fog_blend_requires_worldspawn);
 		}
 		// self.ad_pain_finished = time + 1;
 		self.set (&qfields::ad_pain_finished, G->time + 1.0f);
@@ -4145,9 +4140,8 @@ void ad_trigger_skyfog_fire ()
 		if (self->ad_pain_finished < G->time)
 		{
 			// dprint("\b[SKYFOG]\b Missing density on worldspawn!\n");
-			bi::dprint (qstr::missing_density_on_worldspawn_nl);
 			// dprint("\b[SKYFOG]\b First fog blend requires worldspawn setup\n");
-			bi::dprint (qstr::first_fog_blend_requires_worldspawn_2);
+			game::dprint (qstr::missing_density_on_worldspawn_nl, qstr::first_fog_blend_requires_worldspawn_2);
 		}
 		// self.ad_pain_finished = time + 1;
 		self.set (&qfields::ad_pain_finished, G->time + 1.0f);

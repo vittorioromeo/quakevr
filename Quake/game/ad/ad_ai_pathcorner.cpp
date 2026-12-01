@@ -462,10 +462,8 @@ s468378:
 	if (!QI((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_)))
 	{
 		// dprint("\b[PATH_CORNER]\b ("); dprint(self.targetname);
-		bi::dprint (qstr::dot_dot_dot_dot_dot_dot);
-		bi::dprint (self->targetname);
 		// dprint(") - Deadend found\n");
-		bi::dprint (qstr::deadend_found_nl);
+		game::dprint (qstr::dot_dot_dot_dot_dot_dot, self->targetname, qstr::deadend_found_nl);
 		// if (self.ad_movetarget) self.ad_movetarget3 = self.ad_movetarget;
 		if (self->ad_movetarget)
 		{

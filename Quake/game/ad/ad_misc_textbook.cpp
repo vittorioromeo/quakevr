@@ -1844,11 +1844,9 @@ void ad_info_bookcont_setup (Ent self)
 	// ad_spawn_marker(self.origin, ad_SPNMARK_GREEN);
 	qc::ad_spawn_marker(self->origin, G->VR_ATT_DAGGER_);
 	// dprint("\b[STORYCTRL]\b Chapters found (");
-	bi::dprint (qstr::chapters_found);
 	// dprint(ftos(self.count));
-	bi::dprint (bi::ftos (self->count));
 	// dprint(")\n");
-	bi::dprint (qstr::nl_2);
+	game::dprint (qstr::chapters_found, self->count, qstr::nl_2);
 	// };
 }
 

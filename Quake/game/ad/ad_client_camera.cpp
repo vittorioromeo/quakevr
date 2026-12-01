@@ -105,10 +105,8 @@ void ad_SetupIntermissionCamera ()
 		// ad_prevcam.owner = ad_camera_ent;
 		Ent (ad_prevcam).set (&qfields::owner, G->ad_camera_ent);
 		// dprint("\b[CAMERA]\b Intermissions found (");
-		bi::dprint (qstr::intermissions_found);
 		// dprint(ftos(ad_camera_ent.count)); dprint(")\n");
-		bi::dprint (bi::ftos (E(G->ad_camera_ent)->count));
-		bi::dprint (qstr::nl);
+		game::dprint (qstr::intermissions_found, E(G->ad_camera_ent)->count, qstr::nl);
 		// };
 		return;
 	}

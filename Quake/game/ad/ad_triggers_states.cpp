@@ -721,13 +721,9 @@ float ad_check_bmodel_keys (Ent self)
 	if (QCPP_SEQ(self->model, qstr::empty))
 	{
 		// dprint ("\b[BMODEL]\b "); dprint (self.classname);
-		bi::dprint (qstr::dot_dot_dot_dot_dot_dot);
-		bi::dprint (self->classname);
 		// dprint (" ("); dprint (self.targetname);
-		bi::dprint (qstr::space_lp);
-		bi::dprint (self->targetname);
 		// dprint (") missing MODEL key!\n");
-		bi::dprint (qstr::missing_model_key_nl);
+		game::dprint (qstr::dot_dot_dot_dot_dot_dot, self->classname, qstr::space_lp, self->targetname, qstr::missing_model_key_nl);
 		// self.ad_classtype = ad_CT_DEVMARKER;  // Useless entity
 		self.set (&qfields::ad_classtype, G->VR_WALLTORCH_KNOCK_SPEED_);
 		// self.movetype = ad_MOVETYPE_NONE;  // Stationary
@@ -811,19 +807,11 @@ float ad_check_bmodel_modver (Ent self)
 			return G->TRUE_;
 		}
 		// dprint("Test ("); dprint(vtos(self.ad_modver_check));
-		bi::dprint (qstr::test);
-		bi::dprint (bi::vtos (self->ad_modver_check));
 		// dprint(") Mod ("); dprint(ftos(ad_mod_version));
-		bi::dprint (qstr::mod);
-		bi::dprint (bi::ftos (G->ad_mod_version));
 		// dprint(") Patch ("); dprint(ftos(ad_mod_patch));
-		bi::dprint (qstr::patch);
-		bi::dprint (bi::ftos (G->ad_mod_patch));
 		// dprint(") Beta ("); dprint(ftos(ad_mod_beta));
-		bi::dprint (qstr::beta);
-		bi::dprint (bi::ftos (G->ad_mod_beta));
 		// dprint(")\n");
-		bi::dprint (qstr::nl);
+		game::dprint (qstr::test, self->ad_modver_check, qstr::mod, G->ad_mod_version, qstr::patch, G->ad_mod_patch, qstr::beta, G->ad_mod_beta, qstr::nl);
 		// if (self.ad_modver_check_x > ad_mod_version) return ad_FALSE;
 		if (self->ad_modver_check.x > G->ad_mod_version)
 		{

@@ -643,18 +643,15 @@ void ad_display_mapvar (Ent self)
 	ad_loopcell = 0.0f;
 	ad_loopbank = 0.0f;
 	// dprint("\n\b[MAPVAR]\b Current System Values\n");
-	bi::dprint (qstr::nl_current_system_values_nl);
 	// dprint("--------------------------------------\n");
-	bi::dprint (qstr::nl);
+	game::dprint (qstr::nl_current_system_values_nl, qstr::nl);
 	// while (ad_loopbank < ad_MAPV_BLCK) {
 	for (;;)
 	{
 		frame.loop ();
 		if (!(ad_loopbank < G->QVR_HS_RIGHT_HIP_HOLSTER_)) break;
 		// dprint("Bank "); dprint(ftos(ad_loopbank)); dprint(" - ");
-		bi::dprint (qstr::bank);
-		bi::dprint (bi::ftos (ad_loopbank));
-		bi::dprint (qstr::space_dash_space);
+		game::dprint (qstr::bank, ad_loopbank, qstr::space_dash_space);
 		// ad_loopcell = 0; ad_loopspace = 4;
 		ad_loopcell = 0.0f;
 		ad_loopspace = 4.0f;
@@ -666,7 +663,7 @@ void ad_display_mapvar (Ent self)
 			// ad_loopval = ad_query_mapvar((ad_loopbank*ad_MAPV_BITS)+ad_loopcell);
 			ad_loopval = qc::ad_query_mapvar((ad_loopbank * G->VR_GUARD_NEAR_) + ad_loopcell);
 			// dprint(ftos(ad_loopval));
-			bi::dprint (bi::ftos (ad_loopval));
+			game::dprint (ad_loopval);
 			// ad_loopcell = ad_loopcell+1;
 			ad_loopcell = ad_loopcell + 1.0f;
 			// if (ad_loopcell == ad_loopspace) {

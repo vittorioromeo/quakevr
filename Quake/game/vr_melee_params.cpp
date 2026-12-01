@@ -5213,11 +5213,9 @@ void VR_Melee_Event (Str xWhat)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Melee_Event);
 	// dprint("melee event: ");
-	bi::dprint (qstr::melee_event);
 	// dprint(xWhat);
-	bi::dprint (xWhat);
 	// dprint("\n");
-	bi::dprint (qstr::nl);
+	game::dprint (qstr::melee_event, xWhat, qstr::nl);
 	// };
 }
 } // namespace qc

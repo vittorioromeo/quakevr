@@ -397,9 +397,8 @@ void ad_func_door_link ()
 			// if ( !(ad_linkdoor.spawnflags & ad_DOOR_DONT_LINK)) {
 			if (QI((float)((int)E(ad_linkdoor)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_))) continue;
 			// dprint("\b[CROSSLINK]\b really bad situation, must fix!\n");
-			bi::dprint (qstr::really_bad_situation_must_fix_nl);
 			// dprint("-----------------------------------------------\n");
-			bi::dprint (qstr::nl);
+			game::dprint (qstr::really_bad_situation_must_fix_nl, qstr::nl);
 			// eprint(ad_linkdoor.enemy);
 			bi::eprint (E(ad_linkdoor)->enemy);
 			// dprint("-----------------------------------------------\n\n");
@@ -1707,24 +1706,18 @@ void ad_trigger_doorstate_setup (Ent self)
 			}
 			else
 			{
-				bi::dprint (qstr::dot_dot_dot_dot_dot_dot);
 				// dprint(self.enemy.targetname);
-				bi::dprint (E(self->enemy)->targetname);
 				// dprint(" missing toggle spawnflag!\n");
-				bi::dprint (qstr::missing_toggle_spawnflag_nl);
+				game::dprint (qstr::dot_dot_dot_dot_dot_dot, E(self->enemy)->targetname, qstr::missing_toggle_spawnflag_nl);
 				// else {
 				// dprint("\b[TRIG_DOORSTATE]\b Target ("); dprint(self.target);
 			}
 		}
 		else
 		{
-			bi::dprint (qstr::target);
-			bi::dprint (self->target);
 			// dprint(") ("); dprint(self.enemy.classname);
-			bi::dprint (qstr::rp_space_lp);
-			bi::dprint (E(self->enemy)->classname);
 			// dprint(") Wrong!\n");
-			bi::dprint (qstr::wrong_nl);
+			game::dprint (qstr::target, self->target, qstr::rp_space_lp, E(self->enemy)->classname, qstr::wrong_nl);
 			// self.lefty = ad_FALSE;
 			self.set (&qfields::lefty, 0.0f);
 			// self.enemy = find(self.enemy, targetname, self.target);

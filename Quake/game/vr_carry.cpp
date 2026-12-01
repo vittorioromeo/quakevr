@@ -6738,14 +6738,8 @@ float VR_Gib_Damage (Ent targ, Ent inflictor, Ent, float damage)
 	// targ.vr_gib_hp = targ.vr_gib_hp - damage;
 	targ.set (&qfields::vr_gib_hp, E(targ)->vr_gib_hp - damage);
 	// dprint("gib: hit by "); dprint(inflictor.classname); dprint(" for "); dprint(ftos(damage)); dprint(", ");
-	bi::dprint (qstr::gib_hit_by);
-	bi::dprint (E(inflictor)->classname);
-	bi::dprint (qstr::for_);
-	bi::dprint (bi::ftos (damage));
-	bi::dprint (qstr::comma_space);
 	// dprint(ftos(max(0, targ.vr_gib_hp))); dprint(" left\n");
-	bi::dprint (bi::ftos (qbi::max_(0.0f, E(targ)->vr_gib_hp)));
-	bi::dprint (qstr::left_nl);
+	game::dprint (qstr::gib_hit_by, E(inflictor)->classname, qstr::for_, damage, qstr::comma_space, qbi::max_(0.0f, E(targ)->vr_gib_hp), qstr::left_nl);
 	// if(targ.vr_gib_hp <= 0)
 	if (E(targ)->vr_gib_hp <= 0.0f)
 	{
@@ -6790,9 +6784,7 @@ void VR_Head_StopFlies (Ent xHead)
 		// sound(xHead, 6, "misc/null.wav", 1, ATTN_STATIC);
 		qc::sound(xHead, 6.0f, qstr::misc_null_wav, 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// dprint("head: flies stopped at "); dprint(vtos(xHead.origin)); dprint("\n");
-		bi::dprint (qstr::head_flies_stopped_at);
-		bi::dprint (bi::vtos (E(xHead)->origin));
-		bi::dprint (qstr::nl);
+		game::dprint (qstr::head_flies_stopped_at, E(xHead)->origin, qstr::nl);
 	}
 	// };
 }
@@ -7304,9 +7296,7 @@ float VR_Gore_Stick (Ent g_, glm::vec3 at, glm::vec3 normal, float xSpeed)
 		return 0.0f;
 	}
 	// dprint("gib: stuck at "); dprint(vtos(at)); dprint("\n");
-	bi::dprint (qstr::gib_stuck_at);
-	bi::dprint (bi::vtos (at));
-	bi::dprint (qstr::nl);
+	game::dprint (qstr::gib_stuck_at, at, qstr::nl);
 	// VR_Gib_Squish(g, 0.8);
 	qc::VR_Gib_Squish(g_, 0.800000012f);
 	// g.vr_gib_stuck = time + stick * (0.5 + random());

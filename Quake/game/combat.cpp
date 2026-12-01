@@ -2324,11 +2324,7 @@ void VR_Corpse_ArmDying (Ent e)
 		// e.takedamage = DAMAGE_YES; // not DAMAGE_AIM: no autoaim at it
 		e.set (&qfields::takedamage, G->TRUE_);
 		// dprint("corpse: "); dprint(e.classname); dprint(" dying, "); dprint(ftos(e.vr_corpse_hp)); dprint(" to gib\n");
-		bi::dprint (qstr::corpse);
-		bi::dprint (E(e)->classname);
-		bi::dprint (qstr::dying);
-		bi::dprint (bi::ftos (E(e)->vr_corpse_hp));
-		bi::dprint (qstr::to_gib_nl);
+		game::dprint (qstr::corpse, E(e)->classname, qstr::dying, E(e)->vr_corpse_hp, qstr::to_gib_nl);
 	}
 	// e.solid = SOLID_NOT_BUT_TOUCHABLE;
 	e.set (&qfields::solid, G->AID_LAVA_NAILS_);
@@ -2961,10 +2957,7 @@ void VR_Corpse_Gib (Ent c, Ent inflictor, Ent attacker, float damage)
 		dir = qbi::normalize(v0 - ((E(inflictor)->absmin + E(inflictor)->absmax) * 0.5f));
 	}
 	// dprint("corpse: "); dprint(c.classname); dprint(" gibbed (kills: "); dprint(ftos(killed_monsters));
-	bi::dprint (qstr::corpse);
-	bi::dprint (E(c)->classname);
-	bi::dprint (qstr::gibbed_kills);
-	bi::dprint (bi::ftos (G->killed_monsters));
+	game::dprint (qstr::corpse, E(c)->classname, qstr::gibbed_kills, G->killed_monsters);
 	// dprint(sprintf(", gib speed x%.2f)\n", vr_gib_speed > 0 ? vr_gib_speed : 1));
 	if (G->vr_gib_speed > 0.0f)
 	{
@@ -3409,14 +3402,8 @@ void VR_Shove_Landed (Ent m, float xDrop)
 	if ((xDrop > 24.0f) || (dmg > 0.0f))
 	{
 		// dprint("shove: "); dprint(m.classname); dprint(" landed from "); dprint(ftos(xDrop)); dprint(" units, ");
-		bi::dprint (qstr::shove);
-		bi::dprint (E(m)->classname);
-		bi::dprint (qstr::landed_from);
-		bi::dprint (bi::ftos (xDrop));
-		bi::dprint (qstr::units);
 		// dprint(ftos(dmg)); dprint(" damage\n");
-		bi::dprint (bi::ftos (dmg));
-		bi::dprint (qstr::damage_nl);
+		game::dprint (qstr::shove, E(m)->classname, qstr::landed_from, xDrop, qstr::units, dmg, qstr::damage_nl);
 	}
 	// if(dmg > 0)
 	if (dmg > 0.0f)

@@ -54,10 +54,8 @@ void ad_func_spawn ()
 	if (QCPP_SEQ(self->targetname, qstr::empty))
 	{
 		// dprint("\b[FUNC_SPAWN]\b ("); dprint(self.ad_spawnclassname);
-		bi::dprint (qstr::dot_dot_dot_dot_dot_dot);
-		bi::dprint (self->ad_spawnclassname);
 		// dprint(") - Missing targetname!\n");
-		bi::dprint (qstr::missing_targetname_nl);
+		game::dprint (qstr::dot_dot_dot_dot_dot_dot, self->ad_spawnclassname, qstr::missing_targetname_nl);
 		// remove(self);
 		bi::remove (G->self);
 		// return;
@@ -67,10 +65,8 @@ void ad_func_spawn ()
 	if (!self->ad_spawnfunction)
 	{
 		// dprint("\b[FUNC_SPAWN]\b ("); dprint(self.ad_spawnclassname);
-		bi::dprint (qstr::dot_dot_dot_dot_dot_dot);
-		bi::dprint (self->ad_spawnclassname);
 		// dprint(") - Random monster not supported!\n");
-		bi::dprint (qstr::random_monster_not_supported_nl);
+		game::dprint (qstr::dot_dot_dot_dot_dot_dot, self->ad_spawnclassname, qstr::random_monster_not_supported_nl);
 		// remove(self);
 		bi::remove (G->self);
 		// return;

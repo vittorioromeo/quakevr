@@ -105,9 +105,8 @@ void sphere_remove (Ent self, Ent)
 		if (E(theSphere)->owner == self)
 		{
 			// bprint(theSphere.owner.netname);
-			bi::bprint (E(E(theSphere)->owner)->netname);
 			// bprint(" is denied Vengeance.\n");
-			bi::bprint (qstr::is_denied_vengeance_nl);
+			game::bprint (E(E(theSphere)->owner)->netname, qstr::is_denied_vengeance_nl);
 			// remove(theSphere);
 			bi::remove (Ent (theSphere));
 			// theSphere = find(world, classname, "Vengeance");

@@ -239,19 +239,11 @@ void ad_nour_WaveSetupHP (Ent self)
 		self.set (&qfields::ad_bosswavetrig, t0);
 		// dprint("\b[BOSS]\b Wave ("); dprint(ftos(self.ad_bosswave));
 	}
-	bi::dprint (qstr::wave);
-	bi::dprint (bi::ftos (self->ad_bosswave));
 	// dprint(" / "); dprint(ftos(self.ad_bosswavetotal));
-	bi::dprint (qstr::space_slash_space);
-	bi::dprint (bi::ftos (self->ad_bosswavetotal));
 	// dprint(") HP ("); dprint(ftos(self.health));
-	bi::dprint (qstr::hp);
-	bi::dprint (bi::ftos (self->health));
 	// dprint(") Trig ("); dprint(ftos(self.ad_bosswavetrig));
-	bi::dprint (qstr::trig);
-	bi::dprint (bi::ftos (self->ad_bosswavetrig));
 	// dprint(")\n");
-	bi::dprint (qstr::nl);
+	game::dprint (qstr::wave, self->ad_bosswave, qstr::space_slash_space, self->ad_bosswavetotal, qstr::hp, self->health, qstr::trig, self->ad_bosswavetrig, qstr::nl);
 	// };
 }
 
@@ -2223,13 +2215,9 @@ void ad_nour_die (Ent self)
 	const FnFrame frame (fnum::ad_nour_die);
 	int t0;
 	// dprint("[NOUR] Dying State ("); dprint(ftos(self.style));
-	bi::dprint (qstr::nour_dying_state);
-	bi::dprint (bi::ftos (self->style));
 	// dprint(") HP ("); dprint(ftos(self.health));
-	bi::dprint (qstr::hp);
-	bi::dprint (bi::ftos (self->health));
 	// dprint(")\n");
-	bi::dprint (qstr::nl);
+	game::dprint (qstr::nour_dying_state, self->style, qstr::hp, self->health, qstr::nl);
 	// self.deadflag = ad_DEAD_DEAD; // Nour bites the dust
 	self.set (&qfields::deadflag, G->VR_ATT_DAGGER_);
 	// self.effects = 0;   // Remove effects on death
@@ -2900,10 +2888,8 @@ void ad_monster_nour ()
 			if (E(G->world)->ad_no_moncountdevmsg <= 0.0f)
 			{
 				// dprint("\b[NOUR]\b ("); dprint(self.targetname);
-				bi::dprint (qstr::dot_dot_dot_dot_dot_dot);
-				bi::dprint (self->targetname);
 				// dprint(") - no monster count\n");
-				bi::dprint (qstr::no_monster_count_nl);
+				game::dprint (qstr::dot_dot_dot_dot_dot_dot, self->targetname, qstr::no_monster_count_nl);
 			}
 			// else total_monsters = total_monsters + 1;
 		}

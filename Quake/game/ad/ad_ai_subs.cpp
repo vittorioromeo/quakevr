@@ -2076,14 +2076,10 @@ void ad_ai_shockwave (glm::vec3 ad_imp_vec, float ad_imp_damage, float ad_imp_ra
 					if (QI(t1))
 					{
 						// dprint("[SHOCKWAVE] Breakable (");
-						bi::dprint (qstr::shockwave_breakable);
 						// dprint(ftos(ad_sjump.ad_classtype));
-						bi::dprint (bi::ftos (E(ad_sjump)->ad_classtype));
 						// dprint(") spnflg ("); dprint(ftos(ad_sjump.spawnflags));
-						bi::dprint (qstr::spnflg);
-						bi::dprint (bi::ftos (E(ad_sjump)->spawnflags));
 						// dprint(") Immune\n");
-						bi::dprint (qstr::immune_nl);
+						game::dprint (qstr::shockwave_breakable, E(ad_sjump)->ad_classtype, qstr::spnflg, E(ad_sjump)->spawnflags, qstr::immune_nl);
 						// else if (ad_sjump.ad_classgroup != ad_CG_STONE && ad_sjump.ad_bossflag == ad_FALSE) {
 					}
 					else

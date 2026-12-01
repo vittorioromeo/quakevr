@@ -100,13 +100,9 @@ float ad_HazardProjectile_CheckLimit (Ent ad_targ, float ad_maxextra)
 		// ad_targ.ad_proj_limit = ad_PROJ_MAXLIMIT;
 		ad_targ.set (&qfields::ad_proj_limit, G->FL_MONSTER_);
 		// dprint("\b[HAZARD]\b Monster ("); dprint(ad_targ.classname);
-		bi::dprint (qstr::monster);
-		bi::dprint (E(ad_targ)->classname);
 		// dprint(") Setup Max ("); dprint(ftos(ad_targ.ad_proj_limit));
-		bi::dprint (qstr::setup_max);
-		bi::dprint (bi::ftos (E(ad_targ)->ad_proj_limit));
 		// dprint(")\n");
-		bi::dprint (qstr::nl);
+		game::dprint (qstr::monster, E(ad_targ)->classname, qstr::setup_max, E(ad_targ)->ad_proj_limit, qstr::nl);
 	}
 	// if (ad_targ.ad_dpp_flame == 0) ad_targ.ad_dpp_flame = 0.02;
 	if (E(ad_targ)->ad_dpp_flame == 0.0f)

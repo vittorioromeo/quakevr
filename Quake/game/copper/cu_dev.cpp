@@ -199,13 +199,10 @@ void cu_dev_hitpoints ()
 		return;
 	}
 	// bprint("----------\nRockets: ");
-	bi::bprint (qstr::nl_rockets);
 	// bprint(ftos(cu_num_rockets));
-	bi::bprint (bi::ftos (G->cu_num_rockets));
 	// bprint(" Zombies: ");
-	bi::bprint (qstr::zombies);
 	// bprint(ftos(cu_num_zombies));
-	bi::bprint (bi::ftos (G->cu_num_zombies));
+	game::bprint (qstr::nl_rockets, G->cu_num_rockets, qstr::zombies, G->cu_num_zombies);
 	// cu_zdif = cu_num_rockets - cu_num_zombies;
 	cu_zdif = G->cu_num_rockets - G->cu_num_zombies;
 	// cu_zdif = cu_max(0,cu_num_rockets);
@@ -213,19 +210,13 @@ void cu_dev_hitpoints ()
 	// cu_ammo_total += cu_zdif * cu_DEBUG_DMG_PER_ROCKET;
 	G->cu_ammo_total = G->cu_ammo_total + (cu_zdif * G->ad_CT_MISCCAM);
 	// bprint("\nMonster HP: ");
-	bi::bprint (qstr::nl_monster_hp);
 	// bprint(ftos(cu_monster_health));
-	bi::bprint (bi::ftos (G->cu_monster_health));
 	// bprint("\nAmmo DP: ");
-	bi::bprint (qstr::nl_ammo_dp);
 	// bprint(ftos(cu_ammo_total));
-	bi::bprint (bi::ftos (G->cu_ammo_total));
 	// bprint("\nRATIO: ");
-	bi::bprint (qstr::nl_ratio);
 	// bprint(ftos(cu_ammo_total / cu_monster_health));
-	bi::bprint (bi::ftos (G->cu_ammo_total / G->cu_monster_health));
 	// bprint("\n");
-	bi::bprint (qstr::nl);
+	game::bprint (qstr::nl_monster_hp, G->cu_monster_health, qstr::nl_ammo_dp, G->cu_ammo_total, qstr::nl_ratio, G->cu_ammo_total / G->cu_monster_health, qstr::nl);
 	// }
 }
 

@@ -821,9 +821,8 @@ void TeamCheckLock ()
 					// stuffcmd(self, "disconnect\n");
 					qc::stuffcmd(G->self, qstr::disconnect_nl);
 					// bprint(self.netname);
-					bi::bprint (E(G->self)->netname);
 					// bprint(" has bad color sense\n");
-					bi::bprint (qstr::has_bad_color_sense_nl);
+					game::bprint (E(G->self)->netname, qstr::has_bad_color_sense_nl);
 				}
 				// if(self.ctf_killed != 1)
 				if (E(G->self)->ctf_killed != 1.0f)
@@ -1141,9 +1140,8 @@ void TeamFlagTouch ()
 	if (G->teamplay == G->AID_LAVA_NAILS_)
 	{
 		// bprint(other.netname);
-		bi::bprint (E(G->other)->netname);
 		// bprint(" ......... the flag!\n");
-		bi::bprint (qstr::the_flag_nl_4);
+		game::bprint (E(G->other)->netname, qstr::the_flag_nl_4);
 		// centerprint(other, "......... ......... ......... ............\n\n............ ...... ...... ............... ............\n");
 		qc::centerprint(G->other, qstr::nl_nl);
 		// sound(other, CHAN_ITEM, self.noise, 1, ATTN_NORM);
@@ -1304,9 +1302,8 @@ void TeamFlagTouch ()
 						if ((E(G->self)->ctf_lastfraggedcarrier + G->QVR_HS_RIGHT_HIP_HOLSTER_) > G->time)
 						{
 							// bprint(self.netname);
-							bi::bprint (E(G->self)->netname);
 							// bprint(" gets an assist for fragging the flag carrier!\n");
-							bi::bprint (qstr::gets_an_assist_for_fragging_the);
+							game::bprint (E(G->self)->netname, qstr::gets_an_assist_for_fragging_the);
 							// self.frags = self.frags + CTF_FRAG_CARRIER_ASSIST_BONUS;
 							game::self ().set (&qfields::frags, E(G->self)->frags + G->VR_ATT_DAGGER_);
 						}
@@ -2027,11 +2024,9 @@ void place_flag (Ent self)
 	if (!t0)
 	{
 		// dprint("Flag fell out of level at ");
-		bi::dprint (qstr::flag_fell_out_of_level_at);
 		// dprint(vtos(self.origin));
-		bi::dprint (bi::vtos (self->origin));
 		// dprint("\n");
-		bi::dprint (qstr::nl);
+		game::dprint (qstr::flag_fell_out_of_level_at, self->origin, qstr::nl);
 		// remove(self);
 		bi::remove (self);
 		// return;
@@ -2097,11 +2092,9 @@ void place_flagbase (Ent flg, Str cname)
 	if (!t0)
 	{
 		// dprint("Flagbase fell out of level at ");
-		bi::dprint (qstr::flagbase_fell_out_of_level_at);
 		// dprint(vtos(self.origin));
-		bi::dprint (bi::vtos (E(G->self)->origin));
 		// dprint("\n");
-		bi::dprint (qstr::nl);
+		game::dprint (qstr::flagbase_fell_out_of_level_at, E(G->self)->origin, qstr::nl);
 		// remove(self);
 		bi::remove (G->self);
 		// self = oself;
@@ -2461,47 +2454,39 @@ void TeamCheckUpdate ()
 			if (total1 > total2)
 			{
 				// bprint(ts1);
-				bi::bprint (Str (ts1));
 				// bprint(" team is leading by ");
-				bi::bprint (qstr::team_is_leading_by);
+				game::bprint (Str (ts1), qstr::team_is_leading_by);
 				// s = ftos(total1 - total2);
 				s = bi::ftos (total1 - total2).id ();
 				// bprint(s);
-				bi::bprint (Str (s));
 				// bprint(" points!\n");
-				bi::bprint (qstr::points_nl);
+				game::bprint (Str (s), qstr::points_nl);
 				// } else if(total1 < total2) {
 				goto s393510;
 			}
 			if (total1 < total2)
 			{
 				// bprint(ts2);
-				bi::bprint (Str (ts2));
 				// bprint(" team is leading by ");
-				bi::bprint (qstr::team_is_leading_by);
+				game::bprint (Str (ts2), qstr::team_is_leading_by);
 				// s = ftos(total2 - total1);
 				s = bi::ftos (total2 - total1).id ();
 				// bprint(s);
-				bi::bprint (Str (s));
 				// bprint(" points!\n");
-				bi::bprint (qstr::points_nl);
+				game::bprint (Str (s), qstr::points_nl);
 				// } else {
 				goto s393510;
 			}
 			// bprint(ts1);
-			bi::bprint (Str (ts1));
 			// bprint(" and ");
-			bi::bprint (qstr::and_);
 			// bprint(ts2);
-			bi::bprint (Str (ts2));
 			// bprint(" teams are tied with ");
-			bi::bprint (qstr::teams_are_tied_with);
+			game::bprint (Str (ts1), qstr::and_, Str (ts2), qstr::teams_are_tied_with);
 			// s = ftos(total1);
 			s = bi::ftos (total1).id ();
 			// bprint(s);
-			bi::bprint (Str (s));
 			// bprint(" points!\n");
-			bi::bprint (qstr::points_nl);
+			game::bprint (Str (s), qstr::points_nl);
 			// };
 			return;
 		}
@@ -2512,9 +2497,8 @@ void TeamCheckUpdate ()
 			if ((total1 > total2) && (total1 > total3))
 			{
 				// bprint(ts1);
-				bi::bprint (Str (ts1));
 				// bprint(" team is leading by ");
-				bi::bprint (qstr::team_is_leading_by);
+				game::bprint (Str (ts1), qstr::team_is_leading_by);
 				// if(total2 > total3)
 				if (total2 > total3)
 				{
@@ -2528,9 +2512,8 @@ void TeamCheckUpdate ()
 					s = bi::ftos (total1 - total3).id ();
 					// bprint(s);
 				}
-				bi::bprint (Str (s));
 				// bprint(" points!\n");
-				bi::bprint (qstr::points_nl);
+				game::bprint (Str (s), qstr::points_nl);
 				// };
 				return;
 			}
@@ -2538,9 +2521,8 @@ void TeamCheckUpdate ()
 			if ((total2 > total1) && (total2 > total3))
 			{
 				// bprint(ts2);
-				bi::bprint (Str (ts2));
 				// bprint(" team is leading by ");
-				bi::bprint (qstr::team_is_leading_by);
+				game::bprint (Str (ts2), qstr::team_is_leading_by);
 				// if(total1 > total3)
 				if (total1 > total3)
 				{
@@ -2554,9 +2536,8 @@ void TeamCheckUpdate ()
 					s = bi::ftos (total2 - total3).id ();
 					// bprint(s);
 				}
-				bi::bprint (Str (s));
 				// bprint(" points!\n");
-				bi::bprint (qstr::points_nl);
+				game::bprint (Str (s), qstr::points_nl);
 				// };
 				return;
 			}
@@ -2564,9 +2545,8 @@ void TeamCheckUpdate ()
 			if ((total3 > total1) && (total3 > total2))
 			{
 				// bprint(ts3);
-				bi::bprint (Str (ts3));
 				// bprint(" team is leading by ");
-				bi::bprint (qstr::team_is_leading_by);
+				game::bprint (Str (ts3), qstr::team_is_leading_by);
 				// if(total1 > total2)
 				if (total1 > total2)
 				{
@@ -2580,9 +2560,8 @@ void TeamCheckUpdate ()
 					s = bi::ftos (total3 - total2).id ();
 					// bprint(s);
 				}
-				bi::bprint (Str (s));
 				// bprint(" points!\n");
-				bi::bprint (qstr::points_nl);
+				game::bprint (Str (s), qstr::points_nl);
 				// };
 				return;
 			}
@@ -2590,19 +2569,15 @@ void TeamCheckUpdate ()
 			if (total1 == total2)
 			{
 				// bprint(ts1);
-				bi::bprint (Str (ts1));
 				// bprint(" and ");
-				bi::bprint (qstr::and_);
 				// bprint(ts2);
-				bi::bprint (Str (ts2));
 				// bprint(" teams are tied with ");
-				bi::bprint (qstr::teams_are_tied_with);
+				game::bprint (Str (ts1), qstr::and_, Str (ts2), qstr::teams_are_tied_with);
 				// s = ftos(total1);
 				s = bi::ftos (total1).id ();
 				// bprint(s);
-				bi::bprint (Str (s));
 				// bprint(" points!\n");
-				bi::bprint (qstr::points_nl);
+				game::bprint (Str (s), qstr::points_nl);
 				// };
 				return;
 			}
@@ -2610,19 +2585,15 @@ void TeamCheckUpdate ()
 			if (total3 == total2)
 			{
 				// bprint(ts2);
-				bi::bprint (Str (ts2));
 				// bprint(" and ");
-				bi::bprint (qstr::and_);
 				// bprint(ts3);
-				bi::bprint (Str (ts3));
 				// bprint(" teams are tied with ");
-				bi::bprint (qstr::teams_are_tied_with);
+				game::bprint (Str (ts2), qstr::and_, Str (ts3), qstr::teams_are_tied_with);
 				// s = ftos(total3);
 				s = bi::ftos (total3).id ();
 				// bprint(s);
-				bi::bprint (Str (s));
 				// bprint(" points!\n");
-				bi::bprint (qstr::points_nl);
+				game::bprint (Str (s), qstr::points_nl);
 				// };
 				return;
 			}
@@ -2630,40 +2601,30 @@ void TeamCheckUpdate ()
 			if (total3 == total1)
 			{
 				// bprint(ts1);
-				bi::bprint (Str (ts1));
 				// bprint(" and ");
-				bi::bprint (qstr::and_);
 				// bprint(ts3);
-				bi::bprint (Str (ts3));
 				// bprint(" teams are tied with ");
-				bi::bprint (qstr::teams_are_tied_with);
+				game::bprint (Str (ts1), qstr::and_, Str (ts3), qstr::teams_are_tied_with);
 				// s = ftos(total1);
 				s = bi::ftos (total1).id ();
 				// bprint(s);
-				bi::bprint (Str (s));
 				// bprint(" points!\n");
-				bi::bprint (qstr::points_nl);
+				game::bprint (Str (s), qstr::points_nl);
 				// };
 				return;
 			}
 			// bprint(ts1);
-			bi::bprint (Str (ts1));
 			// bprint(", ");
-			bi::bprint (qstr::comma_space);
 			// bprint(ts2);
-			bi::bprint (Str (ts2));
 			// bprint(" and ");
-			bi::bprint (qstr::and_);
 			// bprint(ts3);
-			bi::bprint (Str (ts3));
 			// bprint(" teams are tied with ");
-			bi::bprint (qstr::teams_are_tied_with);
+			game::bprint (Str (ts1), qstr::comma_space, Str (ts2), qstr::and_, Str (ts3), qstr::teams_are_tied_with);
 			// s = ftos(total1);
 			s = bi::ftos (total1).id ();
 			// bprint(s);
-			bi::bprint (Str (s));
 			// bprint(" points!\n");
-			bi::bprint (qstr::points_nl);
+			game::bprint (Str (s), qstr::points_nl);
 		}
 		// };
 	}

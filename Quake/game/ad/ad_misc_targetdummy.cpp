@@ -218,10 +218,8 @@ void ad_misc_targetdummy_stand ()
 		bi::dprint (qstr::dist);
 		qc::ad_lftos(G->self, self->ad_enemydist, 3.0f, 2.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// dprint(") Dmg ("); dprint(ftos(self.dmg));
-		bi::dprint (qstr::dmg);
-		bi::dprint (bi::ftos (self->dmg));
 		// dprint(") % (");
-		bi::dprint (qstr::rp_space_pct_space_lp);
+		game::dprint (qstr::dmg, self->dmg, qstr::rp_space_pct_space_lp);
 		// if (self.weapon & ad_IT_SHOTGUN || self.weapon & ad_IT_SUPER_SHOTGUN) {
 		t0 = (float)((int)self->weapon & (int)G->TRUE_);
 		t1 = QI(t0 != 0.0f);

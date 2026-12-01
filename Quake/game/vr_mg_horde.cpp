@@ -1752,11 +1752,9 @@ float MGH_HordeGetPlayersAlive ()
 	}
 	// }
 	// dprint("there are ");
-	bi::dprint (qstr::there_are);
 	// dprint(ftos(playercount));
-	bi::dprint (bi::ftos (playercount));
 	// dprint(" players alive.\n");
-	bi::dprint (qstr::players_alive_nl);
+	game::dprint (qstr::there_are, playercount, qstr::players_alive_nl);
 	// return playercount;
 	return playercount;
 }
@@ -2709,13 +2707,10 @@ void MGH_horde_print_keys ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MGH_horde_print_keys);
 	// dprint(ftos(MGH_keys_silver));
-	bi::dprint (Str (QI (bi::ftos (G->MGH_keys_silver).bits ())));
 	// dprint(" silver keys : ");
-	bi::dprint (qstr::silver_keys);
 	// dprint(ftos(MGH_keys_gold));
-	bi::dprint (Str (QI (bi::ftos (G->MGH_keys_gold).bits ())));
 	// dprint(" gold keys\n");
-	bi::dprint (qstr::gold_keys_nl);
+	game::dprint (G->MGH_keys_silver, qstr::silver_keys, G->MGH_keys_gold, qstr::gold_keys_nl);
 	// };
 }
 
@@ -3426,9 +3421,8 @@ s153306:
 	}
 	// }
 	// dprint("didn't find key with matching spawnflag. Return last: ");
-	bi::dprint (qstr::didn_t_find_key_with_matching);
 	// dprint(l.classname);
-	bi::dprint (E(l)->classname);
+	game::dprint (qstr::didn_t_find_key_with_matching, E(l)->classname);
 	// if (self.wave == 9)
 	if (self->wave == 9.0f)
 	{
@@ -3882,9 +3876,7 @@ void MGH_SpawnWave2 ()
 	}
 	t = qc::MGH_HordeFindSpawnpoint(squad_type).ofs ();
 	// dprint("spawnpoint found was: ");dprint(t.classname);dprint("\n");
-	bi::dprint (qstr::spawnpoint_found_was);
-	bi::dprint (E(t)->classname);
-	bi::dprint (qstr::nl);
+	game::dprint (qstr::spawnpoint_found_was, E(t)->classname, qstr::nl);
 	// if (t && (squad_cat != MGH_HORDE_SQUAD_CAT_ERROR))
 	if (QF(t) && (squad_cat != G->MGH_HORDE_SQUAD_CAT_ERROR_))
 	{
@@ -4270,17 +4262,12 @@ void MGH_Wavecheck ()
 	t1 = QCPP_ADDRESS(G->self, fld::nextthink, 154009);
 	QCPP_STOREP(t1, QI(G->time + 10.0f));
 	// dprint("\n===============\n");
-	bi::dprint (qstr::nl_nl);
 	// dprint("checking kills: ");
-	bi::dprint (qstr::checking_kills);
 	// dprint(ftos(killed_monsters));
-	bi::dprint (bi::ftos (G->killed_monsters));
 	// dprint(" of ");
-	bi::dprint (qstr::of);
 	// dprint(ftos(total_monsters));
-	bi::dprint (bi::ftos (G->total_monsters));
 	// dprint("\n");
-	bi::dprint (qstr::nl);
+	game::dprint (qstr::nl_nl, qstr::checking_kills, G->killed_monsters, qstr::of, G->total_monsters, qstr::nl);
 	// if (killed_monsters + 3 >= total_monsters)
 	if ((G->killed_monsters + 3.0f) >= G->total_monsters)
 	{
@@ -4295,15 +4282,11 @@ void MGH_Wavecheck ()
 			if (E(t)->health > 0.0f)
 			{
 				// dprint("Position of monster: ");
-				bi::dprint (qstr::position_of_monster);
 				// dprint(t.classname);
-				bi::dprint (E(t)->classname);
 				// dprint(" : ");
-				bi::dprint (qstr::space_colon_space);
 				// dprint(vtos(t.origin));
-				bi::dprint (bi::vtos (E(t)->origin));
 				// dprint("\n");
-				bi::dprint (qstr::nl);
+				game::dprint (qstr::position_of_monster, E(t)->classname, qstr::space_colon_space, E(t)->origin, qstr::nl);
 				// else
 				// t.MGH_category = string_null;
 			}
@@ -4623,11 +4606,9 @@ void MGH_remote_wavecheck ()
 		return;
 	}
 	// dprint("remote wavecheck from: ");
-	bi::dprint (qstr::remote_wavecheck_from);
 	// dprint(self.classname);
-	bi::dprint (E(G->self)->classname);
 	// dprint("\n");
-	bi::dprint (qstr::nl);
+	game::dprint (qstr::remote_wavecheck_from, E(G->self)->classname, qstr::nl);
 	// local entity stemp = self; // the entity that is triggering the remote wavecheck
 	// self = MGH_horde_ent;
 	const SelfScope selfScope (G->MGH_horde_ent);

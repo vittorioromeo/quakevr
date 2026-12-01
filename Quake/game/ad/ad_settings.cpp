@@ -647,11 +647,9 @@ float ad_impulse_playeronly (Ent self)
 	if (!QI((float)((int)self->flags & (int)G->FL_CLIENT_)))
 	{
 		// dprint("[Impulse ");
-		bi::dprint (qstr::impulse);
 		// dprint(ftos(self.impulse));
-		bi::dprint (bi::ftos (self->impulse));
 		// dprint("] only works for \bThe Player!\b\n");
-		bi::dprint (qstr::only_works_for_nl);
+		game::dprint (qstr::impulse, self->impulse, qstr::only_works_for_nl);
 		// return ad_TRUE;
 		return G->TRUE_;
 	}
@@ -1256,10 +1254,8 @@ void ad_update_configflag (float ad_regbitflag, float ad_regbitvalue)
 	if ((float)((int)ad_regbitflag & (int)G->ad_SVR_HIGHFLAG) != 0.0f)
 	{
 		// dprint("\b[TEMP1]\b Changing ("); dprint(ftos(ad_regbitflag));
-		bi::dprint (qstr::changing);
-		bi::dprint (bi::ftos (ad_regbitflag));
 		// dprint(")\n");
-		bi::dprint (qstr::nl_2);
+		game::dprint (qstr::changing, ad_regbitflag, qstr::nl_2);
 		// ad_temp1flag = cvar("temp1");
 		G->ad_temp1flag = bi::cvar (qstr::temp1);
 		// if (ad_regbitvalue > 0) ad_temp1flag = ad_temp1flag | ad_regbitflag;
@@ -1303,14 +1299,10 @@ void ad_showbits_configflag (Ent self)
 	const FnFrame frame (fnum::ad_showbits_configflag);
 	float ad_loopcnt, ad_bitcnt;
 	// dprint("\n\b[CONFIG]\b Configflag (");
-	bi::dprint (qstr::nl_configflag);
 	// dprint(ftos(ad_configflag)); dprint(")\n");
-	bi::dprint (bi::ftos (G->ad_configflag));
-	bi::dprint (qstr::nl_2);
 	// dprint("--------------------------------------\n");
-	bi::dprint (qstr::nl_4);
 	// dprint("\bBitflag V Description\b\n");
-	bi::dprint (qstr::nl_5);
+	game::dprint (qstr::nl_configflag, G->ad_configflag, qstr::nl_2, qstr::nl_4, qstr::nl_5);
 	// ad_loopcnt = 0;
 	ad_loopcnt = 0.0f;
 	// while (ad_loopcnt < 23) {
@@ -2197,10 +2189,8 @@ void ad_givesigil (Ent self, float ad_sigil_bit)
 		return;
 	}
 	// dprint("\b[SIGIL]\b Server updated (");
-	bi::dprint (qstr::server_updated);
 	// dprint(ftos(ad_sigil_bit)); dprint(")\n");
-	bi::dprint (bi::ftos (ad_sigil_bit));
-	bi::dprint (qstr::nl_2);
+	game::dprint (qstr::server_updated, ad_sigil_bit, qstr::nl_2);
 	// if (ad_sigil_bit & ad_SVR_RUNE_KEY1) ad_update_configflag(ad_SVR_RUNE_KEY1,ad_TRUE);
 	if ((float)((int)ad_sigil_bit & (int)G->TRUE_) != 0.0f)
 	{
@@ -2249,10 +2239,8 @@ void ad_givekey (Ent self, float ad_key_bit)
 		return;
 	}
 	// dprint("\b[KEYS]\b Inventory updated (");
-	bi::dprint (qstr::inventory_updated);
 	// dprint(ftos(ad_key_bit)); dprint(")\n");
-	bi::dprint (bi::ftos (ad_key_bit));
-	bi::dprint (qstr::nl_2);
+	game::dprint (qstr::inventory_updated, ad_key_bit, qstr::nl_2);
 	// if (ad_key_bit & ad_IT_KEY1) self.items = self.items | ad_IT_KEY1;
 	if ((float)((int)ad_key_bit & (int)G->SPAWNFLAG_SF_AI_BBOX_CHECK_) != 0.0f)
 	{
@@ -3731,9 +3719,8 @@ void ad_CheatCommand ()
 		return;
 	}
 	// dprint("\b[Impulse 9]\b Weapon Cheat Command\n");
-	bi::dprint (qstr::weapon_cheat_command_nl);
 	// dprint("- Use Impulse 245 to get silver/gold keys!\n");
-	bi::dprint (qstr::use_impulse_245_to_get_silver);
+	game::dprint (qstr::weapon_cheat_command_nl, qstr::use_impulse_245_to_get_silver);
 	// self.impulse = 0;
 	self.set (&qfields::impulse, 0.0f);
 	// self.ammo_rockets = 75;

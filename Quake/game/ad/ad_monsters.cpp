@@ -255,19 +255,11 @@ void ad_monster_liquid_check ()
 			// ad_spawn_marker(self.origin, 0);
 			qc::ad_spawn_marker(E(G->self)->origin, 0.0f);
 			// dprint("\b[Monster]\b ("); dprint(self.classname);
-			bi::dprint (qstr::dot_dot_dot_dot_dot_dot);
-			bi::dprint (E(G->self)->classname);
 			// dprint(") at ("); dprint(vtos(self.origin));
-			bi::dprint (qstr::at);
-			bi::dprint (bi::vtos (E(G->self)->origin));
 			// dprint(") in ("); dprint(ftos(self.ad_liquidbase));
-			bi::dprint (qstr::in);
-			bi::dprint (bi::ftos (E(G->self)->ad_liquidbase));
 			// dprint(") FC ("); dprint(ftos(ad_framecount));
-			bi::dprint (qstr::fc);
-			bi::dprint (bi::ftos (G->ad_framecount));
 			// dprint(")\n");
-			bi::dprint (qstr::nl);
+			game::dprint (qstr::dot_dot_dot_dot_dot_dot, E(G->self)->classname, qstr::at, E(G->self)->origin, qstr::in, E(G->self)->ad_liquidbase, qstr::fc, G->ad_framecount, qstr::nl);
 			// return;
 			return;
 		}
@@ -1074,10 +1066,8 @@ void ad_monster_remove_kill (Ent ad_targ, float ad_deathfunc, float ad_gibdeath)
 	const FnFrame frame (fnum::ad_monster_remove_kill);
 	float t0, t1;
 	// dprint("\b[MON_KILL]\b "); dprint(ad_targ.classname);
-	bi::dprint (qstr::dot_dot_dot_dot_dot_dot_2);
-	bi::dprint (E(ad_targ)->classname);
 	// dprint(" dropped dead!\n");
-	bi::dprint (qstr::dropped_dead_nl);
+	game::dprint (qstr::dot_dot_dot_dot_dot_dot_2, E(ad_targ)->classname, qstr::dropped_dead_nl);
 	// if (ad_targ.spawnflags & ad_MON_POINT_KNIGHT && ad_targ.health > 0)
 	t0 = (float)((int)E(ad_targ)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
 	t1 = t0 != 0.0f;
@@ -2360,10 +2350,8 @@ void ad_monster_start ()
 		if (E(G->world)->ad_no_moncountdevmsg <= 0.0f)
 		{
 			// dprint("\b[MONSTER]\b ("); dprint(self.targetname);
-			bi::dprint (qstr::dot_dot_dot_dot_dot_dot_4);
-			bi::dprint (self->targetname);
 			// dprint(") - no monster count\n");
-			bi::dprint (qstr::no_monster_count_nl);
+			game::dprint (qstr::dot_dot_dot_dot_dot_dot_4, self->targetname, qstr::no_monster_count_nl);
 		}
 		// else total_monsters = total_monsters + 1;
 	}

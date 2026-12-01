@@ -1307,10 +1307,8 @@ void ad_light_customstyle_start ()
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(E(G->self)->origin, G->cVR_OffHand);
 		// dprint("\b[LIGHT]\b light style ("); dprint(ftos(self.style));
-		bi::dprint (qstr::light_style);
-		bi::dprint (bi::ftos (E(G->self)->style));
 		// dprint(") out of range!\n");
-		bi::dprint (qstr::out_of_range_nl);
+		game::dprint (qstr::light_style, E(G->self)->style, qstr::out_of_range_nl);
 		// remove(self);
 		bi::remove (G->self);
 		// return;
@@ -1322,10 +1320,8 @@ void ad_light_customstyle_start ()
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(E(G->self)->origin, G->cVR_OffHand);
 		// dprint("\b[LIGHT]\b remap style ("); dprint(ftos(self.ad_customstyle_remap));
-		bi::dprint (qstr::remap_style);
-		bi::dprint (bi::ftos (E(G->self)->ad_customstyle_remap));
 		// dprint(") out of range!\n");
-		bi::dprint (qstr::out_of_range_nl);
+		game::dprint (qstr::remap_style, E(G->self)->ad_customstyle_remap, qstr::out_of_range_nl);
 		// remove(self);
 		bi::remove (G->self);
 		// return;

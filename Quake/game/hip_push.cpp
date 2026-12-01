@@ -54,11 +54,9 @@ void push_use (Ent self)
 	// y = fabs(other.velocity_y);
 	y = qbi::fabs(E(G->other)->velocity.y);
 	// dprint(ftos(x));
-	bi::dprint (bi::ftos (x));
 	// dprint(", ");
-	bi::dprint (qstr::comma_space);
 	// dprint(ftos(y));
-	bi::dprint (bi::ftos (y));
+	game::dprint (x, qstr::comma_space, y);
 	// if(x > y)
 	if (x > y)
 	{

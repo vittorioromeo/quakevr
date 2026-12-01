@@ -2032,10 +2032,8 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 	}
 	else
 	{
-		bi::dprint (qstr::style_no);
-		bi::dprint (bi::ftos (E(ad_pe_ent)->ad_part_style));
 		// dprint(") not valid!\n");
-		bi::dprint (qstr::not_valid_nl);
+		game::dprint (qstr::style_no, E(ad_pe_ent)->ad_part_style, qstr::not_valid_nl);
 		// ad_pe_ent.ad_part_style = ad_PARTICLE_STYLE_EMPTY; // empty definition
 		ad_pe_ent.set (&qfields::ad_part_style, 0.0f);
 		// ad_spawn_marker(ad_pe_ent.origin, ad_SPNMARK_YELLOW);// Visual problem

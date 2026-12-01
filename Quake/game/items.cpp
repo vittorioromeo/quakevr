@@ -336,11 +336,9 @@ void noclass (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::noclass);
 	// dprint("noclass spawned at");
-	bi::dprint (qstr::noclass_spawned_at);
 	// dprint(vtos(self.origin));
-	bi::dprint (Str (QI (bi::vtos (self->origin).bits ())));
 	// dprint("\n");
-	bi::dprint (qstr::nl);
+	game::dprint (qstr::noclass_spawned_at, self->origin, qstr::nl);
 	// remove(self);
 	bi::remove (self);
 	// };
@@ -1484,11 +1482,7 @@ void VR_PickupObj_Return (Ent xItem)
 	// setorigin(xItem, xItem.oldorigin);
 	bi::setorigin (xItem, E(xItem)->oldorigin);
 	// dprint("pickup: "); dprint(xItem.classname); dprint(" back at "); dprint(vtos(xItem.origin)); dprint("\n");
-	bi::dprint (qstr::pickup);
-	bi::dprint (E(xItem)->classname);
-	bi::dprint (qstr::back_at);
-	bi::dprint (bi::vtos (E(xItem)->origin));
-	bi::dprint (qstr::nl);
+	game::dprint (qstr::pickup, E(xItem)->classname, qstr::back_at, E(xItem)->origin, qstr::nl);
 	// };
 }
 
@@ -1556,14 +1550,8 @@ float VR_Armor_LetGo (float xHand, Ent xArmor)
 	if (QCPP_SEQ(E(xArmor)->model, G->string_null))
 	{
 		// dprint("armour: worn ("); dprint(xArmor.classname); dprint("), armour ");
-		bi::dprint (qstr::armour_worn);
-		bi::dprint (E(xArmor)->classname);
-		bi::dprint (qstr::armour);
 		// dprint(ftos(self.armorvalue)); dprint(" type "); dprint(ftos(self.armortype)); dprint("\n");
-		bi::dprint (bi::ftos (self->armorvalue));
-		bi::dprint (qstr::type);
-		bi::dprint (bi::ftos (self->armortype));
-		bi::dprint (qstr::nl);
+		game::dprint (qstr::armour_worn, E(xArmor)->classname, qstr::armour, self->armorvalue, qstr::type, self->armortype, qstr::nl);
 		// VR_PickupObj_Taken(xArmor);
 		qc::VR_PickupObj_Taken(xArmor);
 		// return TRUE;
@@ -1615,9 +1603,7 @@ void VR_PickupObj_Holster (float xHand, Ent xItem)
 	if (QCPP_SEQ(E(xItem)->model, G->string_null))
 	{
 		// dprint("pickup: "); dprint(xItem.netname); dprint(" taken at a holster\n");
-		bi::dprint (qstr::pickup);
-		bi::dprint (E(xItem)->netname);
-		bi::dprint (qstr::taken_at_a_holster_nl);
+		game::dprint (qstr::pickup, E(xItem)->netname, qstr::taken_at_a_holster_nl);
 		// VR_PickupObj_Taken(xItem);
 		qc::VR_PickupObj_Taken(xItem);
 		// return;
@@ -1629,18 +1615,14 @@ void VR_PickupObj_Holster (float xHand, Ent xItem)
 	if (((!had) && E(xItem)->vr_itemId) && qc::VR_ItemUtil_EntHasItem(G->self, E(xItem)->vr_itemId))
 	{
 		// dprint("pickup: "); dprint(xItem.netname); dprint(" taken at a holster, left for the others\n");
-		bi::dprint (qstr::pickup);
-		bi::dprint (E(xItem)->netname);
-		bi::dprint (qstr::taken_at_a_holster_left_for);
+		game::dprint (qstr::pickup, E(xItem)->netname, qstr::taken_at_a_holster_left_for);
 		// VR_PickupObj_Return(xItem);
 		qc::VR_PickupObj_Return(xItem);
 		// return;
 		return;
 	}
 	// dprint("pickup: "); dprint(xItem.netname); dprint(" not taken (you have it)\n");
-	bi::dprint (qstr::pickup);
-	bi::dprint (E(xItem)->netname);
-	bi::dprint (qstr::not_taken_you_have_it_nl);
+	game::dprint (qstr::pickup, E(xItem)->netname, qstr::not_taken_you_have_it_nl);
 	// sound(self, CHAN_ITEM, "player/land.wav", 0.6, ATTN_NORM);
 	qc::sound(G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::player_land_wav, 0.600000024f, G->TRUE_);
 	// if(self.ishuman)
@@ -1737,9 +1719,7 @@ void VR_PickupObj_WeaponTouch ()
 		if (QI(QCPP_SNE(E(G->self)->model, G->string_null)))
 		{
 			// dprint("pickup: "); dprint(self.netname); dprint(" not taken away\n");
-			bi::dprint (qstr::pickup);
-			bi::dprint (E(G->self)->netname);
-			bi::dprint (qstr::not_taken_away_nl);
+			game::dprint (qstr::pickup, E(G->self)->netname, qstr::not_taken_away_nl);
 			// if(forcegrabCatching)
 			if (!(G->forcegrabCatching != 0.0f)) goto s98823;
 			// VR_PickupObj_Return(self);
@@ -1748,9 +1728,7 @@ void VR_PickupObj_WeaponTouch ()
 			return;
 		}
 		// dprint("pickup: "); dprint(self.netname); dprint(" taken as a weapon\n");
-		bi::dprint (qstr::pickup);
-		bi::dprint (E(G->self)->netname);
-		bi::dprint (qstr::taken_as_a_weapon_nl);
+		game::dprint (qstr::pickup, E(G->self)->netname, qstr::taken_as_a_weapon_nl);
 		// return;
 s98823:
 		return;

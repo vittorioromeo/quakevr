@@ -1080,15 +1080,11 @@ void VR_Forcegrab_Catch (Ent e, Ent xPlayer, float xHand)
 	// vector grabPoint = VR_Forcegrab_GrabPoint(e);
 	grabPoint = qc::VR_Forcegrab_GrabPoint(e);
 	// dprint("force grab: caught ");
-	bi::dprint (qstr::force_grab_caught);
 	// dprint(e.classname);
-	bi::dprint (E(e)->classname);
 	// dprint(" at ");
-	bi::dprint (qstr::at);
 	// dprint(ftos(time - e.fg_arrive));
-	bi::dprint (bi::ftos (G->time - E(e)->fg_arrive));
 	// dprint(" s: ");
-	bi::dprint (qstr::s);
+	game::dprint (qstr::force_grab_caught, E(e)->classname, qstr::at, G->time - E(e)->fg_arrive, qstr::s);
 	// VR_Forcegrab_Distances(e, handPos);
 	qc::VR_Forcegrab_Distances(e, handPos);
 	// vector flewAt = e.origin;
@@ -1149,9 +1145,7 @@ void VR_Forcegrab_Catch (Ent e, Ent xPlayer, float xHand)
 		// VR_Haptic_ForceCatch(xHand);
 		qc::VR_Haptic_ForceCatch(xHand);
 		// dprint("force grab: catch haptic, hand "); dprint(ftos(xHand)); dprint("\n");
-		bi::dprint (qstr::force_grab_catch_haptic_hand);
-		bi::dprint (bi::ftos (xHand));
-		bi::dprint (qstr::nl);
+		game::dprint (qstr::force_grab_catch_haptic_hand, xHand, qstr::nl);
 	}
 	// self = oldSelf;
 	G->self = Ent (oldSelf);
@@ -1169,11 +1163,9 @@ void VR_Forcegrab_Miss (Ent e)
 	int p, t1;
 	glm::vec3 v, v0;
 	// dprint("force grab: missed ");
-	bi::dprint (qstr::force_grab_missed);
 	// dprint(e.classname);
-	bi::dprint (E(e)->classname);
 	// dprint("\n");
-	bi::dprint (qstr::nl);
+	game::dprint (qstr::force_grab_missed, E(e)->classname, qstr::nl);
 	// entity p = e.fg_player;
 	p = E(e)->fg_player.ofs ();
 	// float placed = FALSE;
@@ -1507,19 +1499,13 @@ void VR_Forcegrab_Launch (Ent self, Ent e, float xHand)
 	// VR_Haptic_ForceLaunch(xHand);
 	qc::VR_Haptic_ForceLaunch(xHand);
 	// dprint("force grab: ");
-	bi::dprint (qstr::force_grab);
 	// dprint(e.classname);
-	bi::dprint (E(e)->classname);
 	// dprint(" flies ");
-	bi::dprint (qstr::flies);
 	// dprint(ftos(dist));
-	bi::dprint (bi::ftos (dist));
 	// dprint(" units in ");
-	bi::dprint (qstr::units_in);
 	// dprint(ftos(flight));
-	bi::dprint (bi::ftos (flight));
 	// dprint(" s\n");
-	bi::dprint (qstr::s_nl);
+	game::dprint (qstr::force_grab, E(e)->classname, qstr::flies, dist, qstr::units_in, flight, qstr::s_nl);
 	// }
 }
 

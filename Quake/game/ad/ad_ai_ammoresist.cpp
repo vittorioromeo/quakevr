@@ -194,21 +194,12 @@ void ad_Resist_ChangeType (Ent ad_targ, float ad_artype)
 		ad_targ.set (&qfields::ad_pain_finished, G->time + 1.0f);
 		// dprint("\b[AMMO RESIST]\b");
 	}
-	bi::dprint (qstr::dot_dot_dot_dot_dot_dot);
 	// dprint(" S="); dprint(ftos(ad_targ.ad_resist_shells));
-	bi::dprint (qstr::s);
-	bi::dprint (bi::ftos (E(ad_targ)->ad_resist_shells));
 	// dprint(" N="); dprint(ftos(ad_targ.ad_resist_nails));
-	bi::dprint (qstr::n);
-	bi::dprint (bi::ftos (E(ad_targ)->ad_resist_nails));
 	// dprint(" R="); dprint(ftos(ad_targ.ad_resist_rockets));
-	bi::dprint (qstr::r);
-	bi::dprint (bi::ftos (E(ad_targ)->ad_resist_rockets));
 	// dprint(" C="); dprint(ftos(ad_targ.ad_resist_cells));
-	bi::dprint (qstr::c);
-	bi::dprint (bi::ftos (E(ad_targ)->ad_resist_cells));
 	// dprint("\n");
-	bi::dprint (qstr::nl);
+	game::dprint (qstr::dot_dot_dot_dot_dot_dot, qstr::s, E(ad_targ)->ad_resist_shells, qstr::n, E(ad_targ)->ad_resist_nails, qstr::r, E(ad_targ)->ad_resist_rockets, qstr::c, E(ad_targ)->ad_resist_cells, qstr::nl);
 	// };
 }
 

@@ -1216,26 +1216,22 @@ void MG3_setskill_use (Ent self)
 	// if(msg == "0") { bprint("$mg3_hub_selected_easy"); bprint("\n"); }
 	if (QCPP_SEQ(msg, qstr::n0))
 	{
-		bi::bprint (qstr::mg3_hub_selected_easy);
-		bi::bprint (qstr::nl);
+		game::bprint (qstr::mg3_hub_selected_easy, qstr::nl);
 		// else if(msg == "1") { bprint("$mg3_hub_selected_normal"); bprint("\n"); }
 	}
 	else if (QCPP_SEQ(msg, qstr::n1))
 	{
-		bi::bprint (qstr::mg3_hub_selected_normal);
-		bi::bprint (qstr::nl);
+		game::bprint (qstr::mg3_hub_selected_normal, qstr::nl);
 		// else if(msg == "2") { bprint("$mg3_hub_selected_hard"); bprint("\n"); }
 	}
 	else if (QCPP_SEQ(msg, qstr::n2))
 	{
-		bi::bprint (qstr::mg3_hub_selected_hard);
-		bi::bprint (qstr::nl);
+		game::bprint (qstr::mg3_hub_selected_hard, qstr::nl);
 		// else if(msg == "3") { bprint("$mg3_hub_selected_nightmare"); bprint("\n"); }
 	}
 	else if (QCPP_SEQ(msg, qstr::n3))
 	{
-		bi::bprint (qstr::mg3_hub_selected_nightmare);
-		bi::bprint (qstr::nl);
+		game::bprint (qstr::mg3_hub_selected_nightmare, qstr::nl);
 		// else if(msg == "4") {
 	}
 	else if (QCPP_SEQ(msg, qstr::n4))

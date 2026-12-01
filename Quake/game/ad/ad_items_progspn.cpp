@@ -610,11 +610,9 @@ void ad_item_proglist_controller_setup (Ent self)
 	// self.goalentity = find(world, targetname, self.ad_sighttarget);
 	self.set (&qfields::goalentity, bi::find (G->world, fld::targetname, self->ad_sighttarget));
 	// dprint("\b[-- Progression List Info --]\b\n");
-	bi::dprint (qstr::nl);
 	// dprint("--------------------------------------\n");
-	bi::dprint (qstr::nl_2);
 	// dprint("No Ekey Item Targ Class\n");
-	bi::dprint (qstr::no_ekey_item_targ_class_nl);
+	game::dprint (qstr::nl, qstr::nl_2, qstr::no_ekey_item_targ_class_nl);
 	// while (self.goalentity) {
 	for (;;)
 	{
@@ -631,7 +629,7 @@ void ad_item_proglist_controller_setup (Ent self)
 			bi::dprint (qstr::n0);
 		}
 		// dprint(ftos(self.waitmin));
-		bi::dprint (bi::ftos (self->waitmin));
+		game::dprint (self->waitmin);
 		// if (self.goalentity.ad_progspawnlist) dprint(" Yes ");
 		if (E(self->goalentity)->ad_progspawnlist != 0.0f)
 		{
@@ -681,10 +679,8 @@ void ad_item_proglist_controller_setup (Ent self)
 			ad_exit_targ = G->TRUE_;
 			// dprint(" "); dprint(self.goalentity.classname);
 		}
-		bi::dprint (qstr::space);
-		bi::dprint (E(self->goalentity)->classname);
 		// dprint("\n");
-		bi::dprint (qstr::nl_3);
+		game::dprint (qstr::space, E(self->goalentity)->classname, qstr::nl_3);
 		// if (ad_exit_targ) self.goalentity = world;
 		if (ad_exit_targ != 0.0f)
 		{
@@ -785,13 +781,9 @@ void ad_item_proglist_controller_setup (Ent self)
 	if (self->waitmin != self->ad_waitmin2)
 	{
 		// dprint("\b[TOTAL]\b List ("); dprint(ftos(self.waitmin));
-		bi::dprint (qstr::list);
-		bi::dprint (bi::ftos (self->waitmin));
 		// dprint(") Spn ("); dprint(ftos(self.ad_waitmin2));
-		bi::dprint (qstr::spn);
-		bi::dprint (bi::ftos (self->ad_waitmin2));
 		// dprint(") Dont match!\n");
-		bi::dprint (qstr::dont_match_nl);
+		game::dprint (qstr::list, self->waitmin, qstr::spn, self->ad_waitmin2, qstr::dont_match_nl);
 		// ad_spawn_marker(self.ad_movetarget.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(E(self->ad_movetarget)->origin, G->cVR_OffHand);
 		// self.state = ad_STATE_OFF;
@@ -823,13 +815,9 @@ void ad_item_proglist_controller_setup (Ent self)
 	}
 	// }
 	// dprint("\bTOTALS\b List ("); dprint(ftos(self.waitmin));
-	bi::dprint (qstr::list_2);
-	bi::dprint (bi::ftos (self->waitmin));
 	// dprint(") Spawns ("); dprint(ftos(self.ad_waitmin2));
-	bi::dprint (qstr::spawns);
-	bi::dprint (bi::ftos (self->ad_waitmin2));
 	// dprint(")\n\n");
-	bi::dprint (qstr::nl_nl_2);
+	game::dprint (qstr::list_2, self->waitmin, qstr::spawns, self->ad_waitmin2, qstr::nl_nl_2);
 	// };
 }
 

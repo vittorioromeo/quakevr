@@ -500,15 +500,10 @@ void ad_SUB_UseTargets ()
 		if (QF(t0) || QF(t1))
 		{
 			// dprint("\n----------------------------------------\n");
-			bi::dprint (qstr::nl_nl);
 			// dprint("\b[USE_TARGET]\b target == targetname, really bad!!!\n");
-			bi::dprint (qstr::target_targetname_really_bad_nl);
 			// dprint(self.classname);
-			bi::dprint (E(G->self)->classname);
 			// dprint(" ("); dprint(self.targetname); dprint(") at ");
-			bi::dprint (qstr::space_lp);
-			bi::dprint (E(G->self)->targetname);
-			bi::dprint (qstr::at);
+			game::dprint (qstr::nl_nl, qstr::target_targetname_really_bad_nl, E(G->self)->classname, qstr::space_lp, E(G->self)->targetname, qstr::at);
 			// if (self.ad_bsporigin) dprint(vtos(ad_bmodel_origin(self)));
 			if (E(G->self)->ad_bsporigin != 0.0f)
 			{
@@ -517,19 +512,13 @@ void ad_SUB_UseTargets ()
 			}
 			else
 			{
-				bi::dprint (bi::vtos (E(G->self)->origin));
+				game::dprint (E(G->self)->origin);
 				// dprint("\ntarg ("); dprint(self.target);
 			}
-			bi::dprint (qstr::nl_targ);
-			bi::dprint (E(G->self)->target);
 			// dprint(") targ2 ("); dprint(self.ad_target2);
-			bi::dprint (qstr::targ2);
-			bi::dprint (E(G->self)->ad_target2);
 			// dprint(") kill ("); dprint(self.killtarget);
-			bi::dprint (qstr::kill);
-			bi::dprint (E(G->self)->killtarget);
 			// dprint(")\n----------------------------------------\n");
-			bi::dprint (qstr::nl_nl_2);
+			game::dprint (qstr::nl_targ, E(G->self)->target, qstr::targ2, E(G->self)->ad_target2, qstr::kill, E(G->self)->killtarget, qstr::nl_nl_2);
 			// return;
 			return;
 		}
@@ -924,10 +913,8 @@ void ad_tdeath_touch ()
 			return;
 		}
 		// dprint("[TELEFRAG] Entity ("); dprint(self.owner.classname);
-		bi::dprint (qstr::telefrag_entity);
-		bi::dprint (E(E(G->self)->owner)->classname);
 		// dprint(") cannot kill boss!\n");
-		bi::dprint (qstr::cannot_kill_boss_nl);
+		game::dprint (qstr::telefrag_entity, E(E(G->self)->owner)->classname, qstr::cannot_kill_boss_nl);
 		// ad_T_Damage (self.owner, self, self, ad_MEGADEATH, ad_NOARMOR);
 		qc::ad_T_Damage(Ent (QI(E(G->self)->owner.bits ())), G->self, G->self, G->ad_MEGADEATH, G->VR_ATT_DAGGER_);
 		// self.ad_attack_finished = 0;

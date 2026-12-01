@@ -672,15 +672,11 @@ void VR_ItemUtil_Impl_PrintInvalidItemId (Str xFnName, float xItemId)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ItemUtil_Impl_PrintInvalidItemId);
 	// bprint("`");
-	bi::bprint (qstr::c60);
 	// bprint(xFnName);
-	bi::bprint (xFnName);
 	// bprint("`: invalid item id '");
-	bi::bprint (qstr::invalid_item_id);
 	// bprint(ftos(xItemId));
-	bi::bprint (bi::ftos (xItemId));
 	// bprint("'\n");
-	bi::bprint (qstr::nl);
+	game::bprint (qstr::c60, xFnName, qstr::invalid_item_id, xItemId, qstr::nl);
 	// }
 }
 
@@ -690,15 +686,11 @@ void VR_ItemUtil_Impl_PrintInvalidItemCategory (Str xFnName, float xItemId)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ItemUtil_Impl_PrintInvalidItemCategory);
 	// bprint("`");
-	bi::bprint (qstr::c60);
 	// bprint(xFnName);
-	bi::bprint (xFnName);
 	// bprint("`: invalid item category for item '");
-	bi::bprint (qstr::invalid_item_category_for_item);
 	// bprint(ftos(xItemId));
-	bi::bprint (bi::ftos (xItemId));
 	// bprint("'\n");
-	bi::bprint (qstr::nl);
+	game::bprint (qstr::c60, xFnName, qstr::invalid_item_category_for_item, xItemId, qstr::nl);
 	// }
 }
 
