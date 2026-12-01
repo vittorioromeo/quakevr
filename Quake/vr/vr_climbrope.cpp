@@ -2690,6 +2690,12 @@ struct FlatTest
     float climbBow{1e9f}, climbSide{1e9f}, climbSideSum{0.f};
     int climbArmFrames{0};
     bool elbows{false}; // (climbfix) `vr_rope_flat_test` (the rope) and `pole`: the elbows checked climbing up
+    // (ropeclimb2, his flat note 2026-12-01: "the hands seem to stay still both at the same height") climbing up (case 4):
+    // the drawn palms' heights apart (main less off: its mean size, units, over `altFrames` frames) and how often the higher
+    // hand changed (`altSwaps`: hand over hand). `climb3`: `vr_rope_flat_test climb3`, the rope climbed 3 s (300 up), logged.
+    float altSum{0.f};
+    int altFrames{0}, altSwaps{0}, altSign{0};
+    bool climb3{false};
 };
 // seat-shared: a test's
 FlatTest flatTest;
@@ -2697,6 +2703,8 @@ constexpr const char* flatTestName = "vr_rope_flat_test";
 constexpr glm::vec3 flatTestRope{200.f, -400.f, 0.f}; // (vrropes: open floor south-east of the row)
 constexpr glm::vec3 flatTestRow[2] = {{-288.f, 0.f, 0.f}, {-96.f, 0.f, 0.f}};
 constexpr float flatStrungHeight = 110.f; // (ropes7) units over the floor: the strung rope (a jump up to it)
+constexpr float altApartMean = 4.f; // (ropeclimb2) units: climbing, the drawn palms' heights apart on average at least
+constexpr float altSwapRise = 40.f; // (ropeclimb2) units: climbing, the higher hand changes at least once in this much rise
 constexpr float flatPoleHeight = 85.f;    // (ropes8a) a level pole's (as high as the strung rope settles: no sag)
 
 // (flatfb1124b, his flat note 2026-11-24: "the arms/IK jitter visually" sliding down) A frame of a slide: each drawn hand's
@@ -2992,7 +3000,25 @@ void flatTestFrame()
     case 4: // climbing up
     {
         // (ropes10: `polejump` from 300 up: the fall takes over the second the rope let go of isn't taken again for)
-        const float rise = (t.jump && !t.slant && !t.ropeJump) || t.slide ? 300.f : 80.f; // (ropes13: a slide from 300 up)
+        const float rise = (t.jump && !t.slant && !t.ropeJump) || t.slide || t.climb3 ? 300.f : 80.f; // (ropes13: a slide from 300 up)
+        if(glm::vec3 p0, p1; climbing && t.frames >= 12 && climb::drawnPalm(0, p0) && climb::drawnPalm(1, p1))
+        {
+            // (ropeclimb2) the drawn palms' heights: one above the other, swapping as he climbs
+            const float d = p1.z - p0.z;
+            const int sign = d > 2.f ? 1 : d < -2.f ? -1 : 0;
+            t.altSwaps += sign != 0 && t.altSign != 0 && sign != t.altSign ? 1 : 0;
+            t.altSign = sign != 0 ? sign : t.altSign;
+            t.altSum += za::abs(d);
+            t.altFrames++;
+            if(t.climb3 && t.frames % 9 == 0)
+            {
+                avatar::Skeleton k;
+                const bool posed = avatar::skeleton(k) && k.m2w > 0.f;
+                Con_Printf("%s: hands %.2f s: palms off %.1f main %.1f, wrists %.1f %.1f (over the feet)\n", flatTestName,
+                    static_cast<float>(t.frames) / 72.f, p0.z - feet, p1.z - feet, posed ? k.wrist[0].z - feet : 0.f,
+                    posed ? k.wrist[1].z - feet : 0.f);
+            }
+        }
         if(climbing && t.frames == 24 && t.shots && t.elbows)
         {
             // (climbfix) climbing: the elbows seen from his front left and from behind
@@ -3051,6 +3077,22 @@ void flatTestFrame()
                     t.climbBow, t.climbSideSum / n, t.climbSide, t.climbArmFrames, vr_rope_elbow_wide.value);
                 t.tally.check(out, flatTestName, what);
                 if(out)
+                {
+                    Con_Printf("%s: PASS %s\n", flatTestName, what);
+                }
+            }
+            if(t.elbows || t.climb3)
+            {
+                // (ropeclimb2) Hand over hand as drawn: the palms apart by altApartMean on average, the higher one changing
+                // at least once a altSwapRise of the climb.
+                const float n = static_cast<float>(za::max(1, t.altFrames));
+                const int swapsLeast = static_cast<int>((feet - t.feet0) / altSwapRise);
+                const bool alt = t.altFrames >= 10 && t.altSum / n >= altApartMean && t.altSwaps >= swapsLeast;
+                const char* what = va("hand over hand: the drawn palms %.1f units apart on average (at least %.0f), the higher "
+                                      "hand changed %d times (at least %d) over %d frames, %.0f up",
+                    t.altSum / n, altApartMean, t.altSwaps, swapsLeast, t.altFrames, feet - t.feet0);
+                t.tally.check(alt, flatTestName, what);
+                if(alt)
                 {
                     Con_Printf("%s: PASS %s\n", flatTestName, what);
                 }
@@ -3700,6 +3742,7 @@ void flatTest_f()
     flatTest.ropeJump = !ZA_STRCMP(mode, "ropejump");
     flatTest.jump = !ZA_STRCMP(mode, "polejump") || flatTest.slant || flatTest.ropeJump;
     flatTest.slide = !ZA_STRCMP(mode, "slide") || !ZA_STRCMP(mode, "poleslide");
+    flatTest.climb3 = !ZA_STRCMP(mode, "climb3"); // (ropeclimb2)
     flatTest.crouchDrop = !ZA_STRCMP(mode, "strungcrouch");
     flatTest.side = !ZA_STRCMP(mode, "strungside");
     flatTest.elbows = !ZA_STRCMP(mode, "") || !ZA_STRCMP(mode, "rope") || !ZA_STRCMP(mode, "pole"); // ("rope": the plain rope's, `rope shots`)
