@@ -27,6 +27,9 @@ void init();
 // jumpkick: vr_flat_kick_jump_test (vr_flatkick_jump.cpp): its command; its step once a frame (from frame()).
 void jumpTestInit();
 void jumpTestFrame();
+// kickmelee: vr_flat_kick_disarm_test (vr_flatkick_disarm.cpp): its command; its step once a frame (from frame()).
+void disarmTestInit();
+void disarmTestFrame();
 
 // The kick key's press (flatplay's keys) or vr_flat_kick_now: a kick starts unless one runs or it cools down.
 void press(const char* from);
@@ -122,6 +125,14 @@ struct GameReport
     int tiredStaggers{0};   // flat blows out of stamina that staggered a monster all the same (VR_Knockdown_Try)
     bool jump{false};       // jumpkick: the last kick was a jumping one (its Jumping multipliers)
     float damage{0.f};      // jumpkick: the last kick's damage handed to the blow (the shove's times the kick's)
+    // kickmelee: the kicks' foot on armed enemies' weapons (VR_FlatKick_Weapons), counted over all kicks.
+    int weaponNear{0};      // the last kick's monsters near the foot's path (armed or not)
+    int weaponTries{0};     // armed enemies near the foot's path asked (VR_AG_BlowOnWeapon)
+    int disarms{0};         // ... disarmed by it
+    int parried{0};         // ... that parried it
+    float strikeSpeed{0.f}; // the last kick's foot speed on a weapon (m/s: gameStrikeSpeed)
+    glm::vec3 footFrom{0.f}; // the last kick's foot path (footPath: the hip to full extension)
+    glm::vec3 footTo{0.f};
 };
 [[nodiscard]] GameReport& gameReport();
 
@@ -163,5 +174,22 @@ void setGameKicking(bool on, bool jump = false);
 // stagger slides only as far as its stagger would have carried it, VR_Knockdown_Try).
 [[nodiscard]] bool gameFlatBlow();
 void setGameFlatBlow(bool on);
+
+// kickmelee (his words 2026-12-01: the kick and the jump-kick "should share the same code paths and interactions as other
+// melee attacks such as punches"): while VR_FlatKick_Weapons asks an armed enemy whether the kick struck its weapon, the
+// punch's own test (VR_AG_BlowOnWeapon, asked for hand -1) reads the foot's blow from here instead of a hand's: its path
+// (the hip to full extension), its radius, its speed (m/s) and velocity (units/s). On the server's VM.
+struct FootBlow
+{
+    bool on{false};
+    glm::vec3 from{0.f};
+    glm::vec3 to{0.f};
+    float radius{0.f};
+    float speed{0.f};
+    glm::vec3 vel{0.f};
+};
+[[nodiscard]] FootBlow& gameFoot();
+// The kick's foot speed on what it strikes (vr_flat_kick_strike_speed; a jumping kick's times vr_flat_kick_jump_push).
+[[nodiscard]] float gameStrikeSpeed();
 
 } // namespace qvr::flatkick

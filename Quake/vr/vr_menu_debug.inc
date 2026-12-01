@@ -538,10 +538,10 @@ za::Vector<Item> pageDebugProfiling()
         command("Reflex Latency in the Console", "vr_reflex_stats")
             .help("vr_reflex_stats: NVIDIA Reflex's state and, while on, the latency NVAPI measured over the last 64 frames: "
                   "from the frame's start to the GPU's end (the PC latency), to the present, and the GPU's render time."),
-        command("DLSS 5 Injector in the Console", "vr_dlss_nr_status")
-            .help("vr_dlss_nr_status: what was found next to the game's exe for DLSS 5 (a player's own OptiScaler_DLSSNR: "
-                  "its DLL and OptiScaler.ini's [DlssNr] Enabled, nvngx_dlssnr.dll, RenoDX's add-on, ReShade), whether "
-                  "the injector is loaded in the game and whether this card is one NVIDIA runs DLSS 5 on (TEMPORAL.md 9c)."),
+        command("Frame Rates in the Console (600 frames)", "vr_dlssfg_bench 600")
+            .help("vr_dlssfg_bench: the next 600 frames timed (after 90 left out): drawn and shown frames a second (frame "
+                  "generation's included), the time in the present and in Reflex's sleep, and the present thread's gaps. "
+                  "Close the menu after choosing it (TEMPORAL.md 9b.5)."),
         row(opt::vr_perf_record),
         row(opt::vr_alias_prepass_world),
         row(opt::vr_alias_batch_posed),
@@ -1274,6 +1274,10 @@ za::Vector<Item> pageDebugReports()
                   "(off its hip) the same through both, and the jumping kick's stamina, push and damage its Jumping multipliers "
                   "(1.2) times the ground one's. \"shots\": the jumping kick from your side and in your eyes. Ends "
                   "\"flat_kick_jump_test: N passed, M failed\"."),
+        command("Front Kick Disarm Test", "map vrtesthall; god; notarget; vr_flat_kick_disarm_test")
+            .help("vr_flat_kick_disarm_test [runs]: flat-screen, an armed grunt kicked on its weapon (moved onto the foot's "
+                  "path), on the ground and in a jump, `runs` times each (3): each kick disarms it as a punch would and still "
+                  "shoves it. Ends \"flat_kick_disarm_test: N passed, M failed\"."),
         command("Front Kick Report", "vr_flat_kick_report")
             .help("vr_flat_kick_report: the front kick as drawn (its parts' shares, the leg, the aim) and the game's last kick "
                   "(its aim, target, hits, push, stamina, knockdown chance). vr_flat_kick_now kicks from the console."),

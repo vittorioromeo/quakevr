@@ -46,7 +46,7 @@ inline constexpr Tunable vr_knockdown_stir_arms{"vr_knockdown_stir_arms", "1", t
 inline constexpr Tunable vr_knockdown_stir_legs{"vr_knockdown_stir_legs", "0.6", tunableValue("0.6")};
 inline constexpr Tunable vr_knockdown_stir_force{"vr_knockdown_stir_force", "1", tunableValue("1")};
 #else
-extern Tunable tunables[2945]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[2946]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_knockdown_ledge_backpedal = tunables[411];
 inline constexpr Tunable& vr_knockdown_ledge_backpedal_speed = tunables[412];
 inline constexpr Tunable& vr_knockdown_ledge_backpedal_least = tunables[413];

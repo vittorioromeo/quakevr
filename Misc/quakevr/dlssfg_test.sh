@@ -8,8 +8,9 @@
 #     one generated present per real one, Reflex on with latency reports, and the HUD not smeared on the presented
 #     generated frame (its pixels the real frame's);
 #  4. the same on the real clock with host_maxfps 120 (-RealTime: pacing is real time): the generated and real presents
-#     evenly spaced (the two gaps within 35% of each other).
-# 3-4 need an RTX 40-series card, the module built with the DLSS SDK and nvngx_dlss.dll + nvngx_dlssg.dll next to the exe
+#     evenly spaced (the two gaps within 35% of each other), and the frame rates (fgperf): presented >= (multiplier -
+#     0.2) x real, real >= 80% of the FPS limit (the cap is the real frames'; it used to fall to ~10-25 fps).
+# 3-4 need an RTX 40-series card, the module and nvngx_dlss.dll + nvngx_dlssg.dll next to the exe
 # (copied from the SDK into the build folder for tests; never shipped). Each run ends on "dlssfg_test: N passed, M failed".
 AGENT=${1:?agent}
 KIT=${KIT:-C:/OHWorkspace/qvr-kit}

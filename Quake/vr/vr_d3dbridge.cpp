@@ -80,6 +80,7 @@ struct Recorder
     ID3D12CommandAllocator* alloc[kAllocators] = {};
     UINT64 allocValue[kAllocators] = {};
     ID3D12GraphicsCommandList* list = nullptr;
+    ID3D12CommandQueue* queue = nullptr; // (not owned: the work queue or the present queue)
     ID3D12Fence* fence = nullptr;
     HANDLE event = nullptr;
     UINT64 value = 0;
@@ -93,6 +94,7 @@ struct Job
     int count = 0;
     int interval = 0;
     double spacing = 0.0;
+    UINT64 ready = 0; // the work queue's `ready` value after which the images are written (the present queue waits on it)
     unsigned id = 0;
 };
 
@@ -101,6 +103,7 @@ struct Times
     double t[kTimes] = {};
     bool generated[kTimes] = {};
     unsigned n = 0; // since the last reset
+    double callSeconds = 0.0; // the present calls' total (the copy's recording and Present)
 };
 
 struct Bridge
@@ -113,7 +116,17 @@ struct Bridge
     Gl gl;
     HWND hwnd = nullptr;
     ID3D12Device* dev = nullptr;
-    ID3D12CommandQueue* queue = nullptr;
+    // Two queues (fgperf, 2026-12-01): the work queue (NGX, the hand-overs with GL: it waits on GL's semaphore while GL
+    // draws) and the present queue (the swapchain's: the copies into its back buffers and the presents). On one queue a
+    // present queued behind the hand-over's wait for GL's whole next frame: the presents bunched after GL's frames.
+    ID3D12CommandQueue* queue = nullptr;        // the work queue
+    ID3D12CommandQueue* presentQueue = nullptr; // the present queue
+    ID3D12Fence* ready = nullptr;  // the work queue's: an image handed over by GL (the present queue waits on it)
+    UINT64 readyValue = 0;
+    ID3D12Fence* idleFence = nullptr; // (the main thread's flushQueue)
+    HANDLE idleEvent = nullptr;
+    UINT64 idleValue = 0;
+    volatile LONG64 presentSubmitted = 0; // the present recorder's fence value after its last copy (GL waits for it)
     IDXGISwapChain3* swap = nullptr; // (null until something presents through it: Reflex, frame generation)
     IDXGIFactory2* factory2 = nullptr;
     bool tearing = false;
@@ -121,8 +134,8 @@ struct Bridge
     ID3D12Fence* shared = nullptr; // GL's semaphore and the queue's fence: the hand-overs
     GLuint semaphore = 0;
     UINT64 sharedValue = 0;
-    Recorder main;
-    Recorder thread; // (the present thread's)
+    Recorder main;   // the work queue's (the main thread)
+    Recorder thread; // the present queue's (the present thread's; the main thread's before that thread starts)
     Shared image;    // the window's image the main thread presents (GL's back buffer, the right way up)
     GLuint fbo = 0;
     int w = 0;
@@ -133,6 +146,7 @@ struct Bridge
     int differing = 0;
     // the present thread
     HANDLE threadHandle = nullptr;
+    HANDLE beatTimer = nullptr; // the present thread's high-resolution waitable timer (nullptr: Sleep's)
     CRITICAL_SECTION lock;
     CONDITION_VARIABLE changed;
     Job jobs[kJobs];
@@ -239,8 +253,9 @@ template <typename F>
     }
 }
 
-[[nodiscard]] bool makeRecorder(Recorder& r)
+[[nodiscard]] bool makeRecorder(Recorder& r, ID3D12CommandQueue* queue)
 {
+    r.queue = queue;
     for(ID3D12CommandAllocator*& a : r.alloc)
     {
         if(FAILED(bridge.dev->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, __uuidof(ID3D12CommandAllocator),
@@ -312,18 +327,43 @@ void waitValue(Recorder& r, UINT64 v)
         return false;
     }
     ID3D12CommandList* lists[] = {r.list};
-    bridge.queue->ExecuteCommandLists(1, lists);
+    r.queue->ExecuteCommandLists(1, lists);
     r.value++;
     r.allocValue[r.cur] = r.value;
-    return SUCCEEDED(bridge.queue->Signal(r.fence, r.value));
+    const bool ok = SUCCEEDED(r.queue->Signal(r.fence, r.value));
+    if(&r == &bridge.thread)
+    {
+        InterlockedExchange64(&bridge.presentSubmitted, static_cast<LONG64>(r.value));
+    }
+    return ok;
 }
 
 // Everything submitted so far finished (resizes, the check's readback)
 void flush(Recorder& r)
 {
     r.value++;
-    bridge.queue->Signal(r.fence, r.value);
+    r.queue->Signal(r.fence, r.value);
     waitValue(r, r.value);
+}
+
+// A queue's work so far finished (the main thread only: resizes, freeing images the present queue may still copy)
+void flushQueue(ID3D12CommandQueue* q)
+{
+    bridge.idleValue++;
+    q->Signal(bridge.idleFence, bridge.idleValue);
+    if(bridge.idleFence->GetCompletedValue() < bridge.idleValue)
+    {
+        bridge.idleFence->SetEventOnCompletion(bridge.idleValue, bridge.idleEvent);
+        WaitForSingleObject(bridge.idleEvent, 5000);
+    }
+}
+
+// The images GL just handed over (unlockForD3D) are ready for the present queue at the returned value of `ready`
+[[nodiscard]] UINT64 markReady()
+{
+    bridge.readyValue++;
+    bridge.queue->Signal(bridge.ready, bridge.readyValue);
+    return bridge.readyValue;
 }
 
 void copyTo(ID3D12GraphicsCommandList* list, ID3D12Resource* back, ID3D12Resource* src)
@@ -342,8 +382,12 @@ void copyTo(ID3D12GraphicsCommandList* list, ID3D12Resource* back, ID3D12Resourc
 }
 
 // One image into the swapchain's current back buffer and presented (`r` the calling thread's recorder)
-[[nodiscard]] HRESULT presentImage(Recorder& r, ID3D12Resource* src, int interval)
+[[nodiscard]] HRESULT presentImage(Recorder& r, ID3D12Resource* src, int interval, UINT64 ready)
 {
+    if(ready)
+    {
+        r.queue->Wait(bridge.ready, ready); // (GL's hand-over of the image, on the work queue)
+    }
     ID3D12Resource* back = nullptr;
     HRESULT hr = bridge.swap->GetBuffer(bridge.swap->GetCurrentBackBufferIndex(), __uuidof(ID3D12Resource),
         reinterpret_cast<void**>(&back));
@@ -480,7 +524,22 @@ void copyTo(ID3D12GraphicsCommandList* list, ID3D12Resource* back, ID3D12Resourc
     D3D12_COMMAND_QUEUE_DESC qd = {};
     qd.Type = D3D12_COMMAND_LIST_TYPE_DIRECT;
     hr = bridge.dev->CreateCommandQueue(&qd, __uuidof(ID3D12CommandQueue), reinterpret_cast<void**>(&bridge.queue));
-    if(FAILED(hr))
+    if(SUCCEEDED(hr))
+    {
+        hr = bridge.dev->CreateCommandQueue(&qd, __uuidof(ID3D12CommandQueue),
+            reinterpret_cast<void**>(&bridge.presentQueue));
+    }
+    if(SUCCEEDED(hr))
+    {
+        hr = bridge.dev->CreateFence(0, D3D12_FENCE_FLAG_NONE, __uuidof(ID3D12Fence), reinterpret_cast<void**>(&bridge.ready));
+    }
+    if(SUCCEEDED(hr))
+    {
+        hr = bridge.dev->CreateFence(0, D3D12_FENCE_FLAG_NONE, __uuidof(ID3D12Fence),
+            reinterpret_cast<void**>(&bridge.idleFence));
+    }
+    bridge.idleEvent = SUCCEEDED(hr) ? CreateEventW(nullptr, FALSE, FALSE, nullptr) : nullptr;
+    if(FAILED(hr) || !bridge.idleEvent)
     {
         release(factory);
         fail("CreateCommandQueue", hr);
@@ -503,7 +562,7 @@ void copyTo(ID3D12GraphicsCommandList* list, ID3D12Resource* back, ID3D12Resourc
         fail("IDXGIFactory2", hr);
         return false;
     }
-    if(!makeRecorder(bridge.main) || !makeRecorder(bridge.thread))
+    if(!makeRecorder(bridge.main, bridge.queue) || !makeRecorder(bridge.thread, bridge.presentQueue))
     {
         fail("the command lists", 0);
         return false;
@@ -556,7 +615,7 @@ void copyTo(ID3D12GraphicsCommandList* list, ID3D12Resource* back, ID3D12Resourc
     sd.AlphaMode = DXGI_ALPHA_MODE_IGNORE;
     sd.Flags = bridge.tearing ? DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING : 0;
     IDXGISwapChain1* swap1 = nullptr;
-    HRESULT hr = bridge.factory2->CreateSwapChainForHwnd(bridge.queue, bridge.hwnd, &sd, nullptr, nullptr, &swap1);
+    HRESULT hr = bridge.factory2->CreateSwapChainForHwnd(bridge.presentQueue, bridge.hwnd, &sd, nullptr, nullptr, &swap1);
     if(SUCCEEDED(hr))
     {
         bridge.factory2->MakeWindowAssociation(bridge.hwnd, DXGI_MWA_NO_ALT_ENTER | DXGI_MWA_NO_WINDOW_CHANGES);
@@ -581,6 +640,14 @@ void teardown()
     release(bridge.shared);
     freeRecorder(bridge.main);
     freeRecorder(bridge.thread);
+    release(bridge.ready);
+    release(bridge.idleFence);
+    if(bridge.idleEvent)
+    {
+        CloseHandle(bridge.idleEvent);
+        bridge.idleEvent = nullptr;
+    }
+    release(bridge.presentQueue);
     release(bridge.queue);
     release(bridge.dev);
 }
@@ -657,7 +724,10 @@ void compareImages()
     Con_Printf("d3dbridge_check: %dx%d, %d pixels differ\n", w, h, differ);
 }
 
-// The present thread: each job's images presented in order, evenly spaced
+// The present thread: each job's images presented in order, evenly spaced. Its waits on its own high-resolution
+// waitable timer, to 0.3 ms before the time, then a spin: Sleep wakes on the system timer's ticks, 15.6 ms apart while
+// Windows 11 ignores the process's 1 ms timer resolution (its window covered or hidden; vr_sleep.cpp), longer than
+// the beat (fgperf).
 void waitUntil(double t)
 {
     for(;;)
@@ -667,7 +737,17 @@ void waitUntil(double t)
         {
             return;
         }
-        if(left > 0.002)
+        if(left > 0.0006 && bridge.beatTimer)
+        {
+            LARGE_INTEGER due;
+            due.QuadPart = -static_cast<LONGLONG>((left - 0.0003) * 1e7); // (relative, 100 ns units)
+            if(SetWaitableTimer(bridge.beatTimer, &due, 0, nullptr, nullptr, FALSE))
+            {
+                WaitForSingleObject(bridge.beatTimer, 100);
+                continue;
+            }
+        }
+        if(left > 0.002 && !bridge.beatTimer)
         {
             Sleep(static_cast<DWORD>((left - 0.0015) * 1000.0));
         }
@@ -690,14 +770,23 @@ DWORD WINAPI presentThread(void*)
         }
         const Job job = bridge.jobs[(bridge.done + 1) % kJobs];
         LeaveCriticalSection(&bridge.lock);
-        // An even beat: each image `spacing` after the one before it (the job's first: on arrival when that is later, the
-        // real frame having come late). Times are the presents' starts (a Present that blocks doesn't shift the beat).
+        // The beat: the job's first image (a generated one) on arrival, each next one `spacing` (the real frames'
+        // interval / the images) after the one before, the real one last. A job so takes count / (count + 1) of a real
+        // frame's interval and the thread waits out the rest for the next one: it never holds the main thread back.
+        // (The first image used to wait for the last present + spacing: the main thread then waited on the thread, its
+        // frame interval became the jobs' length and fed the spacing back: the frame rate ratcheted down to ~10 real
+        // frames a second, fgperf 2026-12-01.) The first image not sooner than half a spacing after the last present
+        // (a job that came early, right after the last real image). Times are the presents' starts (a Present that
+        // blocks doesn't shift the beat).
         for(int i = 0; i < job.count; i++)
         {
-            waitUntil(last + job.spacing);
-            last = q_max(now(), last + job.spacing);
-            const HRESULT hr = presentImage(bridge.thread, job.images[i], job.interval);
+            const double target = last + (i == 0 ? 0.5 : 1.0) * job.spacing;
+            waitUntil(target);
+            last = q_max(now(), target);
+            const HRESULT hr = presentImage(bridge.thread, job.images[i], job.interval, job.ready);
+            const double called = now() - last;
             EnterCriticalSection(&bridge.lock);
+            bridge.times.callSeconds += called;
             if(FAILED(hr))
             {
                 bridge.threadFailed = true;
@@ -734,6 +823,7 @@ DWORD WINAPI presentThread(void*)
         waitJob(bridge.submitted);
     }
     flush(bridge.main);
+    flushQueue(bridge.presentQueue);
     freeShared(bridge.image);
     const HRESULT hr = bridge.swap->ResizeBuffers(0, static_cast<UINT>(w), static_cast<UINT>(h), DXGI_FORMAT_UNKNOWN,
         bridge.tearing ? DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING : 0);
@@ -946,6 +1036,11 @@ bool lockForGL()
     {
         return false;
     }
+    // (the present queue's copies submitted so far read images GL may now write: the window image, a set's)
+    if(const LONG64 copied = InterlockedCompareExchange64(&bridge.presentSubmitted, 0, 0))
+    {
+        bridge.queue->Wait(bridge.thread.fence, static_cast<UINT64>(copied));
+    }
     bridge.sharedValue++;
     bridge.queue->Signal(bridge.shared, bridge.sharedValue);
     bridge.gl.semaphoreParameter(bridge.semaphore, kD3D12FenceValue, &bridge.sharedValue);
@@ -1003,7 +1098,8 @@ bool present(int interval)
         (void)presentFrames(images, 1, interval, 0.0);
         return !bridge.failed;
     }
-    const HRESULT hr = presentImage(bridge.main, static_cast<ID3D12Resource*>(bridge.image.d3d), interval);
+    // (the present recorder: the present thread's once it starts, the main thread's until then)
+    const HRESULT hr = presentImage(bridge.thread, static_cast<ID3D12Resource*>(bridge.image.d3d), interval, markReady());
     if(FAILED(hr))
     {
         fail("Present", hr);
@@ -1020,7 +1116,9 @@ unsigned presentFrames(void* const* images, int count, int interval, double spac
     }
     if(!bridge.threadHandle)
     {
-        flush(bridge.main); // (the main thread's presents finished: the thread's are next)
+        // (the main thread's presents were on the same present recorder and queue: the thread's follow in order)
+        bridge.beatTimer = CreateWaitableTimerExW(nullptr, nullptr, 0x00000002 /* CREATE_WAITABLE_TIMER_HIGH_RESOLUTION */,
+            TIMER_ALL_ACCESS);
         bridge.threadHandle = CreateThread(nullptr, 0, presentThread, nullptr, 0, nullptr);
         if(!bridge.threadHandle)
         {
@@ -1043,6 +1141,7 @@ unsigned presentFrames(void* const* images, int count, int interval, double spac
     }
     job.interval = interval;
     job.spacing = spacing;
+    job.ready = markReady(); // (the caller handed the images over: unlockForD3D)
     job.id = ++bridge.submitted;
     WakeAllConditionVariable(&bridge.changed);
     const bool threadFailed = bridge.threadFailed;
@@ -1093,6 +1192,7 @@ void idle()
     }
     waitJob(bridge.submitted);
     flush(bridge.main);
+    flushQueue(bridge.presentQueue);
 }
 
 void windowSize(int& w, int& h)
@@ -1146,6 +1246,7 @@ PresentStats presentStats()
         s.spreadGapMs = za::sqrt(q_max(0.0, sum2 / gaps - s.meanGapMs * s.meanGapMs));
     }
     s.meanGenToRealMs = nG2r ? g2r / nG2r : 0.0;
+    s.meanCallMs = t.n ? 1000.0 * t.callSeconds / t.n : 0.0;
     s.meanRealToGenMs = nR2g ? r2g / nR2g : 0.0;
     return s;
 }
@@ -1158,6 +1259,7 @@ void resetPresentStats()
     }
     EnterCriticalSection(&bridge.lock);
     bridge.times.n = 0;
+    bridge.times.callSeconds = 0.0;
     LeaveCriticalSection(&bridge.lock);
 }
 

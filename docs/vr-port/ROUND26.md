@@ -13742,6 +13742,17 @@ server, alias submission in every scene, and (new) the spatial audio mix at 4.2-
 changed. Co-op with 2 players not measured (seat_join refused in the launch cfg). Scripts: scratch/q6x/ (not committed).
 Next: the audio mix in open maps, the world shader in fights and lit hubs, alias CPU, then the cold-start compile.
 
+## Frame Generation's frame rate fixed; the DLSS 5 row removed (branch agent/fgperf, 2026-12-01)
+- His words: "Frame generation seems to make the FPS worse" and "remove the in-game DLSS5 stuff, I've tested it with
+  RenoDX + Reshade". 2x ran at ~10 real / ~19 shown frames a second (a ratchet in the present thread's beat held the
+  main thread); now 120 / 240 at a 120 cap, 180 / 360 uncapped on a 360 Hz screen. The FPS limit caps the drawn frames
+  (Reflex sets no limit with FG; the loop's wait does); the swapchain has its own D3D12 queue; the present thread waits
+  on a high-resolution timer; the FPS counter counts generated frames too. Table and causes: TEMPORAL.md 9b.5.
+- New: `vr_dlssfg_bench <frames>` (real/presented FPS, present and sleep times, present thread gaps; run -RealTime).
+- Removed (dlss5opt): the DLSS 5 Neural Rendering row, its status line, Debug > DLSS 5 Injector, vr_dlssnr.cpp/.hpp,
+  vr_flat_dlss_nr(_dir), dlss_nr_test.sh. TEMPORAL.md 9c stays as documentation (players: RenoDX + ReShade, DX12).
+- Tests: dlssfg_test.sh 4/0 (case 4 checks presented >= 1.8x real and real >= 80% of the cap), dlss_test.sh 4/0,
+  reflex_test.sh 3/0, menu paths 6 found 0 missing.
 ## Third-person body: the trunk with the walk, the free arm relaxed and swinging, crawling lying down (branch agent/tpbody, 2026-12-01)
 
 His words (2026-12-01, flat-screen feedback): 3. "While looking at the third person camera view, I noticed that the player's
@@ -13972,6 +13983,69 @@ default."
 - Open: the dead camera's arm is the live one (56 behind at the look's pitch); a lying body can fill the view until the
   mouse looks down; a death-specific distance or pitch could follow if he wants one.
 
+## kickmelee: the front kick and the jump-kick strike an armed enemy's weapon as a punch does (branch agent/kickmelee, 2026-12-01)
+
+His words (words_1201v.md, "important"): "can you make the kick and jump-kick disarm enemies if the kick hits their weapon?
+In general, they should share the same code paths and interactions as other melee attacks such as punches, but with the
+added effect of shoving enemies as they do now. The shove and leg sweep are more "special", as they are not really normal
+melee attacks."
+
+- One shared function: the punch's strike test, `VR_AG_BlowOnWeapon` (vr_armedgrunt_parry.cpp), now takes the kick's foot
+  as its blow when asked for hand -1 while `qvr::flatkick::FootBlow` holds it (vr_flatkick.hpp): `VR_AG_StrikeMeets` sweeps
+  the foot (a ball of `vr_flat_kick_foot_radius` from the hip to full extension, the game's footPath) against the weapon's
+  and the gun hand's volumes as it sweeps a fist (with a carried thing's radius); `VR_AG_StrikeSpeed` (vr_armedgrunt_play.cpp)
+  reads the foot's speed against the same need (`vr_agrunt_disarm_swing`, the lower need on a knocked-down one). The game's
+  kick (VR_FlatShove, kick only) calls `VR_FlatKick_Weapons` (vr_melee_bash.cpp) with the foot's path before the shove
+  lands: each armed enemy near it asked; disarmed as a punch disarms (`VR_AG_DisarmBy`, the gun flung along the foot's
+  way at 100 + 15 x speed), or parried as a punch is (`VR_AGPar_Parried`). Then the kick's shove on the body as before
+  (VR_Bash_Land: push, knockdown, stagger, ragdoll speed, damage, all unchanged). A kick that strikes only a weapon is a
+  landed blow (no 0.2x miss stamina).
+- Strength: tunable `vr_flat_kick_strike_speed` (Front Kick: Strike Speed, 7 m/s; a fist needs 4.5 to disarm), a jumping
+  kick's times `vr_flat_kick_jump_push` (1.2: 8.4 m/s). It sets the disarm (over the need) and how often a raised parry is
+  beaten (`vr_agrunt_strike_beat` x min(2, speed / need)).
+- Kicks gained (the punch's): the weapon and gun-hand strike volumes (`vr_agrunt_vol_strike`, Strike Broad's box test);
+  the strike's need; the raised-parry roll (strike_beat, precise x strike_precise_mult) and the parry's reaction (its
+  sound and sparks, you pushed back, its parry stamina, which can itself disarm it when spent; it turns on you); the disarm
+  (the gun thrown, its disarm stagger, Show Disarm Volumes' mark, the strike's log). Already the kick's (kickhit): walls,
+  brushes, props and breakables struck as melee hits (sound, dent, damage), props pushed.
+- Kept off kicks (hand-only), deliberately: the blade contact (a sword's edge holding a hand on it, its cut): a boot on a
+  blade strikes its weapon instead; the hand's 0.3 s strike wait and its haptics; the open-hand/jolt "deliberate" test (a
+  kick is always one); the parry's hand haptics (Parried with hand -1). The body hit keeps the shove's hit kind (SHOVE, not
+  MELEE): the melee kind's body effects (hit zones, decapitation, limbs, teeth, two-fisted, the held prop's impact rule,
+  the per-hand damage cap) read the hand's weapon, so a kick with a sword in the off hand would decapitate; routing the
+  body hit through them needs a "foot" hand in those paths first (left open). The damage-time parry check (VR_AGPar_Blow)
+  is for MELEE hits; the kick's weapon strike above stands in for it.
+- Shove and leg sweep unchanged: the flat shove does not ask the weapons (kick only); the sweep is its own path (impulse 113).
+- Test `vr_flat_kick_disarm_test [runs]` (Debug > Tests > Front Kick Disarm Test; -flatscreenmode vrtesthall, god,
+  notarget; vr_flatkick_disarm.cpp): an armed grunt (vr_physics_spawn monster_army: a map's, armed), idle (its parry not
+  raised); a first kick learns the foot's path off him, then `runs` (3) kicks each at a fresh grunt moved so its gun's grip
+  is 0.85 along that path, held there till the blow; the same for jumping kicks (aim cone 0 for them: the foot at his own
+  height, the grunt held up at it, as one on a ledge: a jump kick from the ground goes over a standing grunt's gun).
+  Seeded. 18/0 before the merge of origin/next, 17/1 and 16/2 after it (FLAKY, open: the fresh grunt's gun grip at settle
+  varies 36-67 units ahead between spawns, its idle turn, so a placed kick now and then misses the gun or the grunt;
+  fix: hold the grunt still from its spawn, or place it by the game's weapon line, VR_AG_WeaponLine). Ground 3/3 and
+  jumping 3/3 disarmed in the clean run, each still shoved (62-95 units; held jumping grunts ~250), strike 7.0 /
+  8.4 m/s. Also: vr_flat_kick_hit_test 17/0 (the body kick's stagger carry 197.5 / 192.9, travel 108.3 / 113.5, props
+  84/68, 96/71: as before), vr_flat_kick_test 14/0, agrunt 19, 60, 94 PASS (the punch's strike, parry, tug punch).
+  vr_flat_kick_jump_test 6/2 and vr_flat_legsweep_test 22/1 fail the same on origin/next (a14518395: leg-pose checks), not
+  this change. Scene `flatkick_disarm`.
+## dlssgpl: qvr_dlss.dll without NVIDIA's NGX library (branch agent/dlssgpl, 2026-12-01)
+
+- His "Try 2 if possible": done. `qvr_dlss.dll` no longer links `nvsdk_ngx_d.lib` nor needs the SDK's headers: it
+  reads the driver's NGX core folder from `HKLM\SOFTWARE\NVIDIA Corporation\Global\NGXCore` (`FullPath`, must be inside
+  Windows' folder), loads `_nvngx.dll`, resolves its seven `NVSDK_NGX_D3D12_*` exports and sets the named parameters
+  the SDK's helpers would (`Quake/vr/dlss/qvr_ngx_abi.h`: our MIT declarations). TEMPORAL.md 3.3b has the reasoning.
+- Build: every x64 build now makes the module (ironwail.vcxproj's QvrDlssModule target no longer waits for
+  `C:\OHWorkspace\tools\DLSS`); the SDK is only needed for the test DLLs (`nvngx_dlss.dll`, `nvngx_dlssg.dll` copied
+  next to the exe, never shipped).
+- Packaging: `licenses/nvidia-dlss.txt` stays as a notice (no NVIDIA code in the module; where the runtime comes from;
+  trademarks). `package-quakevr.ps1` refuses a `qvr_dlss.dll` carrying the NGX library's strings (an old build);
+  `Misc/quakevr/dlss_module_check.py` (in package_dlss_test, check 4) reads the module's PE imports.
+- Tests: dlss_test 4/0 (DLAA, Quality 640x360, Ultra Performance), dlssfg_test 4/0 (2x, 119 of 120 generated, real-clock
+  pacing), reflex_test 3/0, package_dlss_test 16/0; after merging splitdlss (ABI 3, a feature per view, carried into
+  the new loader) split_upscale_test 94/0 and the DLSS tests again. Imports: ADVAPI32, KERNEL32, VCRUNTIME140, CRT.
+- Open: no Authenticode check of `_nvngx.dll` (catalog-signed: WinVerifyTrust on the file alone can't); the Installer's
+  C# comments still say the module "is built against" SDK 310.9.16 (now: the runtime it is tested with).
 ## The flat mantle's arms: forearms on the ledge, the body leant in, a slower push up (branch agent/mantleanim, 2026-12-01)
 
 His words (flat session 2026-12-01, item 6, attachment fb1201t_2_mantle.webp): "The mantling animation also causes the
@@ -14055,3 +14129,41 @@ correctly work in those situations, or only enable the dazzle pose when the huma
   0 failed; with `tune vr_agrunt_dazzle_upright 0` (the old behaviour) every kind's crouching, lying and getting-up
   checks fail (its hand 22-26 units over its head). Also rigstudio_dazzle 38/0, tunables_test 13/0, an e1m1 smoke.
 - Open: a fixed per-frame measure: a hit reaction's procedural bend on the client (vr_hitreact) is not seen by it.
+## Coop on a single-start map: a joining player beside the start, not on the host (branch agent/coopspawn, 2026-12-01)
+
+- Found (beta7): on vrtesthall (one `info_player_start` at z 24 on a floor at 0, no coop start) a local seat joining coop
+  telefragged the host. `VR_CoopSpawnPoint` did see the start taken (a living player within 64), but
+  `VR_DMSpotBeside` (Quake/game/client.cpp) traced the player hull from the start's own origin: a start standing on the
+  floor has the hull touching it, so every trace was startsolid, no place beside it was found, and the joiner got the
+  start itself. Remote clients and deathmatch's "every start taken" respawn took the same path.
+- Fix: the traces run 1 unit up, where `PutClientInServer` puts a player (`spot.origin + '0 0 1'`); the place found is
+  stored at the start's height (`vr_dm_beside_at`), so the player stands where it was checked. Places as before: 48 to
+  144 units off the start in 8 directions, the first clear one (a living player within 64 of it counts as taken).
+- Tests: `vr_coop_spawn_test <players> [local seats]` (Quake/vr/vr_seatlocal.cpp): the seats join by mock pads, the rest
+  are remote clients; once all are in and have stood a second: nobody dead, each within 160 units of a start, no two
+  boxes overlapping; verdict `coop_spawn_test: N passed, M failed`. `Misc/quakevr/coop_spawn_test.sh <agent>`:
+  vrtesthall 2 seats 6/0, 4 seats 15/0; e1m1 2 seats 6/0, 4 seats 15/0 (vrtesthall's three joiners 96 units off the
+  start). `mp_test.py coopspawn` (in the suite): a listen host on vrtesthall, seat 2 local and B remote, none moved off
+  the start: 7/0. Before the fix the same join printed "player was telefragged by player 2". Also run: mp_dm 27/0
+  (vr_dm_test 8, the bot beside the only dm start), mp_rejoin 19/0 (B25b).
+## agrunt 16, 92, 246 on next: bisected (branch agent/agrunt3fix, 2026-12-01)
+
+- **No stale OFS_RETURN behind them.** A scan of Quake/game for OFS_RETURN reads after a typed `qc::` call (which returns
+  in C++ and leaves OFS_RETURN alone; `scratch/agrunt3fix_stale.py` in the questi tree) finds one real case left:
+  `copper/cu_m_hknight.cpp` 1323-1453, `qc::cu_crandom (); qc::cu_hknight_shot (x, F(OFS_RETURN));` (13 sites: Copper's
+  hell knight's magic spread reads a stale value). Not fixed here (not these tests); worth a one-line-each fix.
+- **16 and 246: the 11-30 16:26 promote of his pose keys and grips (985374ebe, in merge 36b3ccb87).** First-parent bisect
+  of 246 (6156755bb good .. 23853b527 bad) ends there; 16 is 274/0 on 6d46bf8c3 and 272/2 on 36b3ccb87.
+  - 246 (drawn runs): his grunt's and enforcer's Main grips (`vr_aggrip.cpp` kind 0 yaw -3.3 -> -87.8, kind 1 -4.2 ->
+    -56.8, from his `vr_agrunt_grips`) turn the gun across the hand; a downed grunt's arm reaches along shoulder-to-target
+    and its wrist (range-clamped) cannot turn the gun's line the rest: `vr_agrunt_debug 2` shows it stuck 56-57 deg off
+    (cone 37.5), one shot then none. With the old two rows 246 is 2/0. Not fixed: the grips are his (auto-promoted).
+    A fix would aim the arm off the target by the gun's angle in the hand (raggoals `aimGoals`' Gun goal), so the wrist
+    has only the rest. With `vr_mock_fast 2` (the baseline runner: nothing drawn) 246 passes 2/0.
+  - 16 (test stale): the dual grunt's right nail pistol was knocked away by the previous case's disarmed pistol, still
+    flying (its line "held in its right hand (left 1)": the left one became its vr_ag_prop); and the rocket launcher's
+    blow-gap search (4 fixed steps towards 3 units) stopped at 2.43. `vr_disarmhull_test.cpp`: each case's
+    `thrown_weapon`s removed with the grunt; the search runs up to 16 steps until within 0.05. 274/0 x3 alone, and in
+    the runner.
+- **92**: passes alone drawn (22/0 x3) but fails under `vr_mock_fast 2` ("two 6: pulled at 0.6 m/s: torn away after
+  1.83 s ... within 2 s", 21/1), as qcidiom11 saw. Not bisected (out of budget): the drawn/undrawn difference is the lead.
