@@ -15134,3 +15134,30 @@ Root cause of "renumbered tunables / edited headers or unity members do not rebu
   after PNGs: scratch/ropeclimb3_shots/after_{rope,pole,chain,strung,strungpole}.png. The pose mode's own runs fail one
   check each on rope and chain (its pitch override), the plain modes are green.
 - Not done: monkey bars (horizontal) pose untouched; menu_paths.txt regenerated.
+## Flat rope hands, ropeclimb3c: grip points, the body's bob, the palms to the torso (branch agent/ropeclimb3c, 2026-12-01)
+His review of the ropeclimb3 shots ("the arms are very stretched", "the hands are at the same level height") and his idea
+(fb1127n/words_1201ropeidea.md: grip points, palms ~45 degrees towards the torso, hands pitched up, hands never off the wrists).
+- The stretched arms and level hands in the outside shots were two faults, not the pose: (1) flatRopeFrame/flatMonkeyFrame
+  took the shoulders' height over the origin from the move's head, placed from the body's place a frame old, so the hang's
+  target swung with the body's last step: the body bobbed 1.7 units every other frame, the elbows 20 degrees (a shot caught
+  either). Now `flatRopeShoulderUp` eases it (0.1 s): the bob is gone (origin jerk 0.1). (2) The frame drawn after each
+  screenshot poses the arms off the rope (elbows locked, wrists 10-20 off, the arm stretched to 25 units): the pose shots'
+  two waits shot that frame. Three waits now; the cause of that one frame is not found (a hitch of the shot?).
+- Grip points (`flatGripPast`, `flatGripAnchor`): from the first hold every vr_flat_rope_hand_gap (16; now 8..32) along the
+  rope, the left hand on the even ones, the right on the odd; every stroke goes to the hand's own next point past the
+  other's (at least half a gap past: never level), upright and on a level one facing along it (monkey bars: its step was
+  flatRopeStep 12, now the gap); laid again from the lower hand after a slide. Facing across a level one keeps its shuffle.
+- Climbing up, a stroke waits until its point is within 0.95 armReach over the shoulders (`flatRopeReachUp`): the first
+  stroke off a hang reached 2 units past the arm (the hand off the wrist).
+- New tunables: vr_flat_rope_palm_turn (45: past vr_flat_rope_wrist_yaw, the palm partly towards the torso),
+  vr_flat_rope_wrist_pitch (10: knuckles up past the forearm's rise), vr_flat_rope_elbow_wide (4: vr_rope_elbow_wide's flat
+  own; 6 and 9 barely moved the pole's elbows).
+- Test: `vr_rope_flat_test` (rope, pole, climb3, chain, strung, strungpole; not `pose`) checks every frame on it the posed
+  hands (`flatPoseSample`): wrists within 7 of the axis, both holding (not mid-stroke: climb::drawnAlong) at least 60% of
+  the gap apart along it, elbows bent 10..150, no hand off its arm (armWristGap 0.05). strung's back run wants a hand change
+  per gap (at most 3).
+- Results: climb3 11/0, strung 6/0, strungpole 6/0 (posed: wrists <= 5.7 off, gap >= 14, elbows 22..124, 0 off the arms).
+  pole 10/1: the old elbow check (out of the shoulders' line >= 3 cm avg, > 0 least) 2.2 avg (palm turn 0: 2.4; 30: 4.3 but
+  -0.5 least). chain 5/2: clinks 0 (since the reach gate) and thumbs 59 degrees round (60). climb3 wrist bend mean 36,
+  worst 81 (was 23 / 42): the palm turn is a turn off the forearm by design; vr_flat_rope_palm_turn 0 is the old grip.
+- After PNGs (2x3 grids: climbing eye/-55/205, hanging eye/-55/205): C:/OHWorkspace/qvr-kit/review/ropeclimb3c/after_*.png.

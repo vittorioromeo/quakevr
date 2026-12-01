@@ -1624,7 +1624,8 @@ void solveArm(Body& b, int side, const HandPose& handPose)
         // it vanishes smoothly (never sign-flipping during a pole slide) and still has dot(uDown, worldOut) == 0.
         const glm::vec3 downRef = glm::normalize(-UP - b.fwd * 0.5f);
         const glm::vec3 uDown = downRef - armDir * glm::dot(downRef, armDir) - uOut * glm::dot(downRef, uOut);
-        const float wide = za::clamp(vr_rope_elbow_wide.value, 0.f, 10.f);
+        // (ropeclimb3c: flat-screen play's own, vr_flat_rope_elbow_wide: the palms turned towards the torso bring the elbows in)
+        const float wide = za::clamp(localFlat() && !posingOther() ? vr_flat_rope_elbow_wide.value : vr_rope_elbow_wide.value, 0.f, 10.f);
         const float downEffect = za::max(0.f, -glm::dot(uDown, UP));
         const float downW = 0.8f + za::max(0.f, glm::dot(uOut, UP)) * downEffect * wide * 0.9f;
         const glm::vec3 way = safeNormalize(uOut * wide + uDown * downW, uOut);

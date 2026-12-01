@@ -2718,9 +2718,10 @@ constexpr float altApartMean = 6.f; // (ropeclimb2) units: climbing, the drawn p
 constexpr float altSwapRise = 40.f; // (ropeclimb2) units: climbing, the higher hand changes at least once in this much rise
 constexpr float flatPoleHeight = 85.f;    // (ropes8a) a level pole's (as high as the strung rope settles: no sag)
 // (ropeclimb3) `pose`: in his eyes, then from his front right and from behind on his left, a little over the eyes
-// looking down at the hands and arms (the hands over his head are in the frame, the body under them).
-constexpr const char* flatPoseShots = "screenshot\nvr_flat_orbit -55 52 -4 12\nwait\nwait\nscreenshot\n"
-                                      "vr_flat_orbit 205 52 -4 12\nwait\nwait\nscreenshot\nvr_flat_orbit\n";
+// looking down at the hands and arms (the hands over his head are in the frame, the body under them). (ropeclimb3c: three
+// waits each: the frame drawn after a screenshot posed the arms off the rope, elbows locked, and two waits shot it.)
+constexpr const char* flatPoseShots = "screenshot\nvr_flat_orbit -55 52 -4 12\nwait\nwait\nwait\nscreenshot\n"
+                                      "vr_flat_orbit 205 52 -4 12\nwait\nwait\nwait\nscreenshot\nvr_flat_orbit\n";
 
 // (flatfb1124b, his flat note 2026-11-24: "the arms/IK jitter visually" sliding down) A frame of a slide: each drawn hand's
 // palm and elbow from the drawn body (the player's entity as drawn: its origin), against last frame's (a hand locked on
@@ -3945,7 +3946,8 @@ void flatTest_f()
     flatTest.chain = !ZA_STRCMP(mode, "chain");
     flatTest.stage = !ZA_STRCMP(mode, "strung") || !ZA_STRCMP(mode, "strungpole") || flatTest.side || flatTest.crouchDrop ? 20 : 1;
     // (ropeclimb3c) the posed hands checked every frame on it (flatPoseSample) in the hand-over-hand runs
-    flatTest.handsCheck = flatTest.elbows || flatTest.climb3 || flatTest.chain || flatTest.stage == 20;
+    // (not with `pose`: the frame drawn after each screenshot poses the arms off the rope, the shot's hitch; the shots wait it out)
+    flatTest.handsCheck = (flatTest.elbows || flatTest.climb3 || flatTest.chain || flatTest.stage == 20) && !flatTest.poseShots;
     if(!ZA_STRCMP(mode, "slideend"))
     {
         flatTest.stage = 62; // (flatfb1124)

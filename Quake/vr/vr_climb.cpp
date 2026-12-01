@@ -4651,6 +4651,9 @@ constexpr float flatMonkeyHang = 0.8f;
 // went with it, the body bobbing 1.7 units every other frame and the drawn elbows 20 degrees (the pose shots caught
 // either). Eased over flatShoulderEase seconds: the swing's feedback damped.
 constexpr float flatShoulderEase = 0.1f;
+// (ropeclimb3c) Climbing up, the lower hand takes its next grip point only once that is at most this share of armReach
+// over the shoulders (a grip point's gap at least): the first stroke off a hang reached past the arm, the hand off the wrist.
+constexpr float flatRopeReachUp = 0.95f;
 [[nodiscard]] float flatRopeShoulderUp(edict_t* ent, Climber& c, const VrMove& move, float dt)
 {
     const float raw = ladderShoulder(ent, move).z - ent->v.origin[2];
@@ -4993,7 +4996,8 @@ int flatRopeFrame(edict_t* ent, Climber& c, const VrMove& move, double time)
     const int ropeEnt = c.grips[hi].entNum;
     climbrope::Grab next;
     if(held == 2 && dir > 0 && holdNow(c.grips[lo]).z < shoulder.z &&
-        climbrope::grabAlong(ropeEnt, client, flatGripPast(c, lo, c.grips[hi].ropeS, -1), next) && next.s < c.grips[hi].ropeS - 1.f)
+        climbrope::grabAlong(ropeEnt, client, flatGripPast(c, lo, c.grips[hi].ropeS, -1), next) && next.s < c.grips[hi].ropeS - 1.f &&
+        next.at.z - shoulder.z <= za::max(flatRopeHandGap() + 2.f, flatRopeReachUp * armReach()))
     {
         ropeTake(ent, c, move, lo, next);
     }
