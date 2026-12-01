@@ -15771,6 +15771,32 @@ Entity counts the same (vrstart: num_edicts 141, active 119).
 - Tests: plates_model_test 9/0, vr_agarmor_split_check 90/0, vr_menu_path_check vrstart 3/0 and vrcalibration 6/0, e1m1
   smoke.
 
+## A remote client sees the kick, stomp, sweep and wall jump (branch agent/mpbodysync, 2026-12-01)
+
+His words: "Also check if the same issue is present in multiplayer. FInd a systematic way to prevent this in the future"
+(flatanimsync's follow-up: it replicated the body actions and tested splitscreen only).
+
+- Result: no further bug in multiplayer. A remote flat client's copy of another flat player kicks, stomps, leg sweeps and
+  wall kicks as that player's own body does, and hears the stomp's swooshes.
+- `vr_mp_legtrace <ent> <seconds>` (vr_mptest.cpp; Debug > Reports > Network: Trace a Player's Legs): each frame of this
+  client's game time, a body's ankles off its pelvis (0: your own; another player's entity: your copy of him as drawn)
+  and his body action as this client has it (`mpavatar::heardActionOf`): "mp_legs:" lines, then "mp_legs: done" with
+  each ankle's peak.
+- `vr_mp_test_noaction 1` (Debug > Reports > Network: Body Actions Unsent; vr_client.cpp): this client's moves send no
+  body action (the red check).
+- Test: `python Misc/quakevr/mp/mp_test.py bodysync` (mp_bodysync, in SUITE): a dedicated server, flat A and B. A kicks,
+  stomps (setpos pitch 80) and sweeps (+flatcrouch) at e1m1's OPEN_SPOT, then wall jumps (runs south into the wall,
+  +jump, +jump again in the air: the server's "walljump:" line). B watches from 128 units north; both trace A's body.
+  Checks: A's own action ran (its kind, his ankle >= 10 units); B has his action; B's copy's peak is within 6 units of
+  A's, and so is every frame (each measured from its place at the press; the copy's best lag 30-130 ms, each frame give
+  or take 1/72 s because the action reaches another process in 72 Hz messages); B hears >= 2 vr/shove.wav round A in
+  the stomp. Red (A with vr_mp_test_noaction 1): B's copy's ankle moves 0.0 units through a kick and a stomp, and B
+  hears no swoosh. Before each press A's own feet and B's copy's stand still in one stance (a setpos can leave his own
+  foot 6 units ahead: then a kick first). Worst gaps measured: kick 2.5-2.9, stomp 3.3-3.6, sweep 2.9-4.0, wall jump
+  2.1-2.4 units. 30/0 in three runs in a row; mp_body 13/0, mp_flatbody 7/0, mp_slide 9/0.
+- The systematic guard stays flatanimsync's `qvr_checks pose_sync`; this adds an end-to-end MP check of every body action.
+- Open: a remote copy stands with its feet ~2.5 units wider than the player's own body at rest (foot planting, not a
+  body action, not tested). The listen host's view of a client is not traced (dedicated server only).
 ## Flat camera at the flat body's eye height, legs full length (branch agent/deskcam, 2026-12-01)
 
 His words (mixed-seat test): "the VR player seems tall, or maybe the flatscreen player is too short", then "Let's try
