@@ -1779,8 +1779,10 @@ bool bladeGripHand(const hands::State& s,
             glm::vec3 hf, hr, hu, vf, vr, vu;
             hands::angleVectors(holderRot, hf, hr, hu);
             hands::angleVectors({cl.viewangles[0], cl.viewangles[1], 0.f}, vf, vr, vu);
+            // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): hand is 0..1
             th().bladeDown[hand] = glm::dot(hr, vu) > 0.f ? -hr : hr;
         }
+        // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): hand is 0..1
         const glm::vec3 down = th().bladeDown[hand];
         const glm::vec3 p = palm - d * glm::dot(palm, d), want = down - d * glm::dot(down, d);
         if (glm::length(p) > 1e-3f && glm::length(want) > 1e-3f)

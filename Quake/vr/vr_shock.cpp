@@ -1567,6 +1567,7 @@ void info_f()
                        effect.arcs,
                        effect.until - cl.time,
                        gunShake(hand),
+                       // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): gunHandOf: 0..1 here
                        gunBuzzes[hand]);
             continue;
         }

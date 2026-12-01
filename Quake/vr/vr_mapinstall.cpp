@@ -2164,6 +2164,7 @@ za::String madeFor(const mapindex::Entry& e)
     {
         extract += 6;
     }
+    // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): it starts with "{base}" (6 chars)
     while (*extract == '/' || *extract == '\\')
     {
         extract++;

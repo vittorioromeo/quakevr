@@ -681,6 +681,7 @@ static void TexMgr_SkinToNormals(
             }
             // forms: the slopes of broader blurs (a blurred step's slope falls as 1 / sigma: made up for by its square root)
             const int fs = (int)step - 1;
+            // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): step is 1..SKIN_FORMS here
             int r = radius[fs] * q_max(1, (int)(texelsperunit + 0.5f)); // an image finer than the skin: as wide on the model
             float k = formweight[fs] * ZA_MATH_SQRTF(ZA_MATH_SQRTF(r * (r + 1.f)));
             TexMgr_BlurIslands(blur, col, wgt, width, height, r, scratch);

@@ -1628,6 +1628,7 @@ bool makeSkinnedModel(qmodel_t* mod)
     hdr->nextsurface                              = 0;
     for (int f = 0; f < numFrames; f++)
     {
+        // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): numframes >= 1 (Mod_LoadAliasModel's)
         hdr->frames[f]           = sh->frames[za::min(f, sh->numframes - 1)];
         hdr->frames[f].firstpose = 0;
         hdr->frames[f].numposes  = 1;

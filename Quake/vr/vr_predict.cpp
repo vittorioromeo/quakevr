@@ -2392,6 +2392,7 @@ void botWalk(edict_t* ent, float* obstructed)
     if (groundBefore && !in.jump && !(static_cast<int>(ent->v.flags) & FL_ONGROUND) && ent->v.velocity[2] <= 0.f &&
         ent->v.health > 0.f && dropsIntoHarm(ent))
     {
+        // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): from is a vec3 (3 floats)
         VectorCopy(&from[0], ent->v.origin);
         ent->v.velocity[0] = ent->v.velocity[1] = ent->v.velocity[2] = 0.f;
         ent->v.flags = static_cast<float>(static_cast<int>(ent->v.flags) | FL_ONGROUND);

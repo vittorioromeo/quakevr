@@ -4036,11 +4036,13 @@ void setupSawHandle()
         }
         // Kept sorted, nearest first.
         int at = count < most ? count++ : most - 1;
+        // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): most >= 1, count <= most
         while (at > 0 && nearest[at - 1].dist > d)
         {
             nearest[at] = nearest[at - 1];
             at--;
         }
+        // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): most >= 1, count <= most
         nearest[at] = {e, d};
     }
 

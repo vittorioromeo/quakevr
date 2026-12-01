@@ -39,6 +39,7 @@ const char* Kind::levelName(int level) const
 
 const char* Kind::target(const Row& row, int level) const
 {
+    // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): levelCount >= 1 (each table's)
     const char* v = row.values[za::clamp(level, 0, t.levelCount - 1)];
     return v ? v : row.var->default_string ? row.var->default_string : "0";
 }

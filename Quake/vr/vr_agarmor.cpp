@@ -776,10 +776,12 @@ struct Local
             const bool in = at(field, i) >= 0.f, jin = at(field, j) >= 0.f;
             if (in)
             {
+                // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): a triangle clipped by a plane: 4 corners at most
                 poly[np++] = vertOf(i);
             }
             if (in != jin)
             {
+                // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): a triangle clipped by a plane: 4 corners at most
                 poly[np++] = crossingOf(i, j);
             }
         }

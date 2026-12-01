@@ -730,7 +730,8 @@ bool decompose(const za::Vector<glm::vec3>& corners, const Settings& settings, z
                 const int   axis  = found[c].axis;
                 const float plane = found[c].plane;
                 Region      ra = w.region, rb = w.region;
-                ra.hi[axis]     = plane;
+                ra.hi[axis] = plane;
+                // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): axis is 0..2 (a cut's)
                 ra.cut[axis][1] = true;
                 rb.lo[axis]     = plane;
                 rb.cut[axis][0] = true;
@@ -760,8 +761,9 @@ bool decompose(const za::Vector<glm::vec3>& corners, const Settings& settings, z
             continue;
         }
         Work a, b;
-        a.region = b.region       = w.region;
-        a.region.hi[bestAxis]     = bestPlane;
+        a.region = b.region   = w.region;
+        a.region.hi[bestAxis] = bestPlane;
+        // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): bestAxis is 0..2 (a cut's)
         a.region.cut[bestAxis][1] = true;
         b.region.lo[bestAxis]     = bestPlane;
         b.region.cut[bestAxis][0] = true;

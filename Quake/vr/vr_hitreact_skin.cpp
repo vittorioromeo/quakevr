@@ -638,7 +638,7 @@ bool relinkSkinnedBegin(const ArmPose&    s,
     }
     rigpose::Rigid* kick = w.kick;
     const bool kicked = vr_hit_react.value == 1.f && hitreact::reacting(e) && hitreact::boneKicks(e, *rig, posed, kick);
-    const rigpose::Rigid chestKick = kicked ? kick[spec.chest] : rigpose::Rigid{};
+    const rigpose::Rigid chestKick = kicked && spec.chest >= 0 ? kick[spec.chest] : rigpose::Rigid{};
     // (the grips' and the Pose Studio's kind: AD's knights' rows take their shared kind (agpose::adKnight), as their
     // pose keys do: adrigfix, adposekind)
     const int kind     = armedPoseKind(&armedRigs[spec.kind]);
@@ -736,6 +736,7 @@ bool relinkSkinnedBegin(const ArmPose&    s,
         // (QC turned the targets about its guess of the waist, `s.waist`; the chest turns about its own joint: the
         // targets moved by the difference, a shift, so the arms ride the chest exactly. apFixed: a take's bend, the
         // targets where the lying weapon is: not moved)
+        // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): bodied: the rig has a chest (>= 0)
         const rigpose::Rigid& c     = body[spec.chest];
         const glm::vec3       shift = c.pos + c.rot * s.waist - s.waist;
         for (int side = 0; side < 2; side++)
@@ -751,6 +752,7 @@ bool relinkSkinnedBegin(const ArmPose&    s,
     {
         // (its elbows' poles in a strike: raised and drawn back in the wind-up, on its turned chest; the Pose Studio's
         // keys may send them with no turn: vr_agpose.hpp)
+        // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): bodied: the rig has a chest (>= 0)
         const glm::quat cr = bodied ? body[spec.chest].rot : glm::quat{1.f, 0.f, 0.f, 0.f};
         t.pole[0]          = cr * s.elbowR;
         t.pole[1]          = cr * s.elbowL;

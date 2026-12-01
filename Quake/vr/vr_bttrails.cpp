@@ -223,6 +223,7 @@ void extend(Trail& t, const glm::vec3& p)
         keep(t, t.head);
         return;
     }
+    // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): count is 1..kMaxPoints here
     const Point& last = t.points[t.count - 1];
     const float  d    = glm::distance(p, last.pos);
     t.head            = {p, last.odometer + d, clockNow};

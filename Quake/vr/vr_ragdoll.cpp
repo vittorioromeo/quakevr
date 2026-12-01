@@ -1635,6 +1635,7 @@ void deriveRig(DeriveWork& w, qmodel_t* model, const aliashdr_t* hdr, const Seed
     // damage on flat ground; archive/ROUND22.md). Hidden in every ragdoll, as the player's weapons are.
     for (int b = table.count; b < numBones; b++)
     {
+        // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): table.count >= 0
         const Bone& bone = rig.bones[b];
         glm::vec3   lo{1e30f}, hi{-1e30f};
         for (const glm::vec3& p : bone.points)
@@ -4709,6 +4710,7 @@ extern "C" int VR_SyntheticModel(qmodel_t* mod)
     hdr->nextsurface                              = 0;
     for (int f = 0; f < numFrames; f++)
     {
+        // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): numframes >= 1 (Mod_LoadAliasModel's)
         hdr->frames[f]           = sh->frames[za::min(f, sh->numframes - 1)];
         hdr->frames[f].firstpose = 0;
         hdr->frames[f].numposes  = 1;

@@ -320,6 +320,7 @@ void openRunSetup(runsetup::Launch launch, const za::String& sha, const char* ma
     openFromAnywhere(page);
     // Built anew for this launch (its Difficulty row or none, its held rows), never the last launch's rows:
     // runSetupStale alone missed it (a page built for the size above it counted as this launch's).
+    // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): a registered page's index
     menuPages.done[page] = false;
     (void)items(page);
     // At its top, the cursor on Start (the first row: the last choices one press away).

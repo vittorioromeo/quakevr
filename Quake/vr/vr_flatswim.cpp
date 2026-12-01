@@ -579,6 +579,7 @@ void poseHand(hands::State& s, int h, const glm::vec3& aim, const glm::vec3& sho
     {
         // (A weapon or a prop: the stroke's motion, a little; its aim kept.)
         const float g = za::clamp(vr_flat_swim_gun_share.value, 0.f, 1.f);
+        // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): h is a hand, 0..1
         s.pos[h] += world(p.at - p.centre) * (span * g * w);
     }
     else
@@ -588,6 +589,7 @@ void poseHand(hands::State& s, int h, const glm::vec3& aim, const glm::vec3& sho
                              0.f,
                              za::clamp(vr_flat_swim_up.value, -0.5f, 0.5f)};
         const glm::vec3 to = shoulder + world(p.at + lift) * span;
+        // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): h is a hand, 0..1
         s.pos[h] += (to - s.pos[h]) * w;
         s.rot[h] = flatplay::blendHandAngles(s.rot[h], flatplay::handFacing(h, world(p.fingers), world(p.palm)), w);
         handsource::mark(h, handsource::Source::Synthesized, "swim stroke");

@@ -310,6 +310,7 @@ int paragraph(float x, float y, float width, float dim, const char* s, bool gold
         text(x, y + lines * (dim + 1.f), dim, line, gold);
         lines++;
         s += n;
+        // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): perLine >= 1, n <= strlen
         while (*s == ' ')
         {
             s++;

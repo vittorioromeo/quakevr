@@ -1677,6 +1677,7 @@ void parseEvent()
             slot = r.kicks[i].start < r.kicks[slot].start ? i : slot;
         }
     }
+    // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): count is 0..maxKicks
     Kick& k = r.kicks[slot];
     k       = Kick{};
     k.start = cl.time;

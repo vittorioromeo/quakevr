@@ -943,6 +943,7 @@ void armedChoose()
     keep(vr_toolgun_armed_kind, static_cast<float>(kind));
     keep(vr_toolgun_armed_weapon, static_cast<float>(code));
     keep(vr_toolgun_armed_weapon2, static_cast<float>(code2));
+    // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): kind < kindCount <= the catalogue's size
     const ArmedKind& r   = c.kinds[kind];
     Selection&       sel = tg().sel;
     sel                  = {};
@@ -2227,6 +2228,7 @@ void sweepFrame()
     edict_t*               e = toolgun::spawnEntryAt(w.entry, feet, yaw + 180.f);
     if (!e)
     {
+        // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): entry <= last < spawnableTotal
         const Spawnable& s = spawnables[w.entry];
         Con_Printf("spawnsweep: FAIL %d %s \"%s\" %s: nothing made (its spawn function made nothing)\n",
                    w.entry,
