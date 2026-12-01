@@ -23,12 +23,14 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef __CONSOLE_H
 #define __CONSOLE_H
 
+// QVR BEGIN: includes (includes rounds) and C linkage for the C++ files
 #include "q_defs.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
+// QVR END
 //
 // console
 //
@@ -82,6 +84,7 @@ qboolean Con_CopySelectionToClipboard (void);
 //
 // debuglog
 //
+// QVR: was quakeparms_t: forward-declared (includes split: no host.h here)
 struct quakeparms_s; // (host.h)
 void LOG_Init (struct quakeparms_s *parms);
 void LOG_Close (void);
@@ -90,7 +93,7 @@ void LOG_Flush (void); // QVR: the buffered lines out now (never waits: the cras
 void LOG_Tick (void); // QVR: Host_Frame: the lines a second old out
 void Con_DebugLog (const char *msg);
 
-#ifdef __cplusplus
+#ifdef __cplusplus // QVR: C linkage for the C++ files
 }
 #endif
 #endif	/* __CONSOLE_H */
