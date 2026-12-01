@@ -14687,3 +14687,7 @@ front kick. Make this tunable."
   orbit camera) is never met low (the test keeps his eyes on it till the kick).
 - Tests: vr_flat_kick_tilt_test 12/0, vr_flat_kick_test 14/0, vr_flat_kick_aim_test 4/0, vr_flat_kick_jump_test 8/0,
   vr_flat_kick_hit_test 17/0, vr_flat_kick_disarm_test 40/0, tunables_test 13/0. Scene `flatkick_tilt`.
+
+## cltidy6 (2026-12-01)
+
+Checklist tidy: no ticked line to retire; [New] (25 lines) sorted into sections 1-11, stereo x3 and split DLSS/FSR merged, new "Building" sub-heading in section 11, tags fixed, sub-headings ordered Flat-screen / Flat-screen or VR / VR. 273 -> 271 lines. checklist_fold_check 41/0; checklist_tests_check fails only on scenes of new lines not yet shipped (pre-existing).
