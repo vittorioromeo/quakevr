@@ -21,6 +21,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 // cl_main.c  -- client main loop
 
+// QVR BEGIN: includes (the includes rounds: quakedef.h split; the VR API)
 #include "q_defs.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -62,6 +63,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_api_client.h"
 #include "vr/vr_api_content.h"
 #include "cvar_type.h"
+// QVR END
 
 // we need to declare some mouse variables here, because the menu system
 // references them even when on a unix system.
@@ -93,7 +95,7 @@ cvar_t	cl_mwheelpitch = {"cl_mwheelpitch", "5", CVAR_ARCHIVE};
 cvar_t	cl_startdemos = {"cl_startdemos", "1", CVAR_ARCHIVE};
 cvar_t	cl_confirmquit = {"cl_confirmquit", "2", CVAR_ARCHIVE}; // 0=off; 1=simple; 2=classic
 
-// QVR: cls, cl, the entity tables: the current seat's (client.h's clientseat_t, splitscreen phase 5)
+// QVR BEGIN: cls, cl, the entity tables: the current seat's (client.h's clientseat_t, splitscreen phase 5)
 
 /*
 =====================
@@ -114,15 +116,16 @@ void CL_SeatNetReady (clientseat_t *net)
 	net->cstatic.message.maxsize = (int) sizeof (net->messagebuf);
 	net->cstatic.message.cursize = 0;
 }
+// QVR END
 
-extern cvar_t	r_lerpmodels, r_lerpmove; //johnfitz
+extern cvar_t	r_lerpmodels, r_lerpmove; //johnfitz // QVR: was also host_netinterval, v_punchangles (host.h; the seat's view)
 
 
 void CL_FreeState(void)
 {
 	int i;
 	for (i = 0; i < MAX_CL_STATS; i++)
-		VR_HeapFree (cl.statss[i]);
+		VR_HeapFree (cl.statss[i]); // QVR: was free (counted: vr_alloccount)
 	PR_ClearProgs (&cl.qcvm);
 	memset (&cl, 0, sizeof(cl));
 }
@@ -135,6 +138,7 @@ CL_ClearState
 */
 void CL_ClearState (void)
 {
+	// QVR: was CSQC_Shutdown run here (Quake VR runs no CSQC)
 	if (!sv.active)
 		Host_ClearMemory ();
 
@@ -154,6 +158,7 @@ void CL_ClearState (void)
 	cl_entities = (entity_t *) Hunk_AllocName (cl_max_edicts*sizeof(entity_t), "cl_entities");
 	//johnfitz
 
+	// QVR BEGIN: the seat's view
 	memset (V_SeatView ()->punchangles, 0, sizeof (V_SeatView ()->punchangles)); // QVR: the seat's view
 }
 
@@ -182,6 +187,7 @@ void CL_ForgetModels (void)
 		for (i = 0; i < cl_max_edicts; i++)
 			cl_entities[i].model = NULL;
 	cl_numvisedicts = 0;
+	// QVR END
 }
 
 /*
@@ -259,6 +265,7 @@ void CL_EstablishConnection (const char *host)
 	CL_Disconnect ();
 
 	cls.netcon = NET_Connect (host);
+	// QVR BEGIN: (netmismatch) a server that refused: its reason said
 	if (!cls.netcon && q_strcasecmp (host, "local"))
 	{
 		// QVR: (netmismatch) a server that refused (its reason: another Quake VR version, full, banned...) or didn't
@@ -269,6 +276,7 @@ void CL_EstablishConnection (const char *host)
 			Con_Printf ("\nCouldn't join %s: %s\n\n", host, refusal);
 		Host_EndGame ("CL_Connect: couldn't join %s%s%s", host, *refusal ? ": " : "", refusal);
 	}
+	// QVR END
 	if (!cls.netcon)
 		Host_Error ("CL_Connect: connect failed");
 	Con_DPrintf ("CL_EstablishConnection: connected to %s\n", host);
@@ -280,6 +288,7 @@ void CL_EstablishConnection (const char *host)
 	MSG_WriteByte (&cls.message, clc_nop);	// NAT Fix from ProQuake
 }
 
+// QVR BEGIN: splitmenu: a seat's own name once its player set one (vr_seatlook.cpp)
 /*
 =====================
 CL_SeatName, CL_SeatConnectLocal, CL_SeatDisconnect
@@ -336,6 +345,7 @@ void CL_SeatDisconnect (void)
 	cl.sendprespawn = false;
 	CL_ClearSignons ();
 }
+// QVR END
 
 /*
 =====================
@@ -383,10 +393,12 @@ void CL_SignonReply (void)
 
 	case 4:
 		cl.spawntime = cl.mtime[0];
+		// QVR BEGIN: an older server's unanswered map check said (vr/vr_mapcheck.cpp)
 		VR_MapCheckSignedOn (); // QVR: an older server's unanswered map check said (vr/vr_mapcheck.cpp)
 		Con_DPrintf ("Client signed on: %s\n", cl.mapname); // QVR: (changelevel_signon_test.sh waits on it)
 		if (!CL_SeatHeadless ()) // QVR: (seat 0's screen: phase 7 gives the others theirs)
 			SCR_EndLoadingPlaque ();		// allow normal screen updates
+		// QVR END
 		break;
 	}
 }
@@ -711,13 +723,14 @@ void CL_RelinkEntities (void)
 			continue;
 		}
 
-		// QVR: a remote server's others (not stepping monsters: the renderer lerps their steps): from the interpolation
+		// QVR BEGIN: a remote server's others (not stepping monsters: the renderer lerps their steps): from the interpolation
 		// buffer, a delay behind the newest message (vr/vr_netsnap.cpp; MP_PLAN.md, B7b)
 		if (!(r_lerpmove.value && (ent->lerpflags & LERP_MOVESTEP)) && VR_InterpEntity (i, ent->origin, ent->angles))
 		{	// (placed)
 		}
 		else if (ent->forcelink)
 		{	// the entity was not updated in the last message
+		// QVR END
 			// so move to the final spot
 			VectorCopy (ent->msg_origins[0], ent->origin);
 			VectorCopy (ent->msg_angles[0], ent->angles);
@@ -737,7 +750,7 @@ void CL_RelinkEntities (void)
 					ent->lerpflags |= LERP_RESETMOVE; //johnfitz -- don't lerp teleports
 				}
 			}
-			// QVR: carried through a teleporter (vr_portals_walk): the lerp goes on from the older place carried
+			// QVR BEGIN: carried through a teleporter (vr_portals_walk): the lerp goes on from the older place carried
 			// through it, not a snap to the newer (a tick ahead, then still for a frame: vr/vr_portals.cpp)
 			if (f == 1 && VR_PortalLerpFrom (ent->msg_origins[1], ent->msg_origins[0], from, &turn))
 			{
@@ -762,6 +775,7 @@ void CL_RelinkEntities (void)
 					}
 				}
 			}
+			// QVR END
 
 			//johnfitz -- don't cl_lerp entities that will be r_lerped
 			if (r_lerpmove.value && (ent->lerpflags & LERP_MOVESTEP))
@@ -856,6 +870,7 @@ void CL_RelinkEntities (void)
 		}
 
 		if (ent->model->flags & EF_GIB)
+		// QVR BEGIN: Quake VR's blood trail, drops and splats
 		{
 			if (VR_GibTrail (i, 0)) // QVR: Quake VR's blood trail, drops and splats
 				CL_ResetTrail (ent);
@@ -869,6 +884,7 @@ void CL_RelinkEntities (void)
 			else
 				CL_RocketTrail (ent, 4);
 		}
+		// QVR END
 		else if (ent->model->flags & EF_TRACER)
 			CL_RocketTrail (ent, 3);
 		else if (ent->model->flags & EF_TRACER2)
@@ -883,12 +899,14 @@ void CL_RelinkEntities (void)
 			VR_TuneDlight (QVR_DLIGHT_ROCKET, i, dl); // QVR
 		}
 		else if (ent->model->flags & EF_GRENADE)
+		// QVR BEGIN: not a hand grenade with its pin in
 		{
 			if (VR_GrenadeTrail (i)) // QVR: not a hand grenade with its pin in
 				CL_RocketTrail (ent, 1);
 			else
 				CL_ResetTrail (ent);
 		}
+		// QVR END
 		else if (ent->model->flags & EF_TRACER3)
 			CL_RocketTrail (ent, 6);
 		else
@@ -915,6 +933,7 @@ void CL_RelinkEntities (void)
 		}
 	}
 
+	// QVR BEGIN: profile (the relink's own parts: archive/PERF_1102.md)
 	VR_ProfileBegin ("relink: held"); // QVR: profile (the relink's own parts: archive/PERF_1102.md)
 	VR_RelinkHeld (); // QVR: what the local player carries is drawn in the hands
 	VR_ProfileEnd ();
@@ -981,6 +1000,7 @@ void CL_ReadLockstep (void)
 		SZ_Clear (&cls.message);
 	}
 }
+	// QVR END
 
 /*
 ===============
@@ -991,7 +1011,7 @@ Read all incoming data from the server
 */
 int CL_ReadFromServer (void)
 {
-	int			ret;
+	int			ret; // QVR: was also extern int num_temp_entities (the seat's: client.h)
 	int			num_beams = 0; //johnfitz
 	int			num_dlights = 0; //johnfitz
 	beam_t		*b; //johnfitz
@@ -1001,6 +1021,7 @@ int CL_ReadFromServer (void)
 	VR_RagdollRestore (); // QVR: the ragdolls' and authored-rig grunts' own models back (vr/vr_ragdoll.cpp): each seat's own
 						  // (split18: seats 2-4's were never put back, drawn in their rest pose every other frame)
 	CL_AdvanceTime ();
+	// QVR BEGIN: (splitrender): a splitscreen seat's clock is seat 1's
 	if (CL_SeatIndex () > 0 && sv.active && !cls.demoplayback) // QVR (splitrender): a splitscreen seat's clock is seat 1's
 	{
 		// Every local seat reads the one server's messages in the same host frame, but each clock was set on its own (its
@@ -1014,6 +1035,7 @@ int CL_ReadFromServer (void)
 			cl.time = lead->cstate.time;
 		}
 	}
+	// QVR END
 
 	if (!VR_LockstepReadHeld ()) // QVR: a lockstep client's moving frame reads nothing (its waiting frames: CL_ReadLockstep)
 	do
@@ -1033,6 +1055,7 @@ int CL_ReadFromServer (void)
 
 	if (cl_shownet.value)
 		Con_Printf ("\n");
+	// QVR BEGIN: (B16) the server's silence; splitscreen seats; profile; VR lights and effects
 	CL_CheckServerSilence (); // QVR: (B16)
 	if (!CL_SeatDrawn ()) // QVR: splitscreen: a seat not drawn keeps its client world as read (a seat in a tile relinks its own)
 		return 0;
@@ -1052,6 +1075,7 @@ int CL_ReadFromServer (void)
 	}
 	VR_TorchLights (); // QVR: torches and flames flicker light onto the room (each drawn seat's own lights: phase 7)
 	VR_FlameLights (); // QVR: the flamethrowers' streams light the room (vr/vr_emissive.cpp)
+	// QVR END
 
 //johnfitz -- devstats
 
@@ -1113,7 +1137,7 @@ void CL_AccumulateCmd (void)
 		//accumulate movement from other devices
 		IN_Move (&cl.pendingcmd);
 
-		// QVR: the flatscreen fly camera (vr_flat_flycam; vr/vr_flycam.cpp): while it flies the look just taken turns the
+		// QVR BEGIN: the flatscreen fly camera (vr_flat_flycam; vr/vr_flycam.cpp): while it flies the look just taken turns the
 		// camera, and his own angles go back to what they were -- he does not turn.
 		VR_FlatFlycamLook (lookbefore, cl.viewangles);
 
@@ -1124,6 +1148,7 @@ void CL_AccumulateCmd (void)
 		// headset are bounded by cl_maxpitch / cl_minpitch alone -- and those each ran first this frame, so the mode's
 		// window only ever narrows what they let through.
 		cl.viewangles[PITCH] = VR_FlatPitchClamp (cl.viewangles[PITCH]); // QVR
+		// QVR END
 	}
 }
 
@@ -1299,7 +1324,7 @@ void CL_SetStatString_f (void)
 		if (stnum < 0 || stnum >= MAX_CL_STATS)
 			Host_Error ("CL_SetStatString_f: stnum(%d) >= MAX_CL_STATS\n", stnum);
 
-		VR_HeapFree (cl.statss[stnum]);
+		VR_HeapFree (cl.statss[stnum]); // QVR: was free (counted)
 		cl.statss[stnum] = strdup (Cmd_Argv (i + 1));
 	}
 }

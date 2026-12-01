@@ -21,6 +21,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 */
 
+// QVR BEGIN: includes (the includes rounds: quakedef.h split; the VR API; the download fences' socket headers)
 #include "q_version.h"
 #include "q_stdinc.h"
 #include "q_limits.h"
@@ -73,6 +74,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include <netinet/in.h>
 #endif
 #endif
+// QVR END
 #define MAX_URL	2048
 
 extern cvar_t	pausable;
@@ -90,7 +92,7 @@ Host_Quit_f
 */
 void Host_Quit_f (void)
 {
-	// QVR: an automated test run (the kit's run.ps1, the motion review's child copies: QVR_TEST_BACKGROUND) quits at
+	// QVR BEGIN: an automated test run (the kit's run.ps1, the motion review's child copies: QVR_TEST_BACKGROUND) quits at
 	// once; the confirmation would wait for a key forever where a script closed the console or opened a menu (no map
 	// loaded: "toggleconsole" closes the console that was up; "menu_vr ...").
 	if (key_dest != key_console && cls.state != ca_dedicated && !getenv ("QVR_TEST_BACKGROUND"))
@@ -98,11 +100,14 @@ void Host_Quit_f (void)
 		M_Menu_Quit_f ();
 		return;
 	}
+	// QVR END
+	// QVR BEGIN: quit timing; the quit's last lines not drawn (netmismatch)
 	VR_TimeQuitBegin (); // QVR: quit timing (vr_startup_times)
 	// QVR: (netmismatch) the lines printed from here on ("Client player removed"...) no longer redraw the screen: each
 	// showed the whole console over its background for a frame (the quit's menu sets key_dest to the console), the
 	// last errors in it flashing past ("red lines written quickly on a background")
 	scr_disabled_for_loading = true;
+	// QVR END
 	CL_Disconnect ();
 	VR_TimeQuitMark ("client disconnected"); // QVR
 	Host_ShutdownServer(false);
@@ -129,7 +134,7 @@ static filelist_item_t *FileList_AddWithData (const char *name, const void *data
 		if (!q_strcasecmp (name, item->name))
 			return item;
 
-	item = (filelist_item_t *) VR_HeapMalloc (sizeof(filelist_item_t) + datasize);
+	item = (filelist_item_t *) VR_HeapMalloc (sizeof(filelist_item_t) + datasize); // QVR: was malloc (counted: vr_alloccount)
 	if (!item)
 		Sys_Error ("FileList_AddWithData: out of memory on %" SDL_PRIu64 " bytes (%s)", (uint64_t)(sizeof(filelist_item_t) + datasize), name);
 	q_strlcpy (item->name, name, sizeof(item->name));
@@ -186,7 +191,7 @@ static void FileList_Clear (filelist_item_t **list)
 	while (*list)
 	{
 		blah = (*list)->next;
-		VR_HeapFree (*list);
+		VR_HeapFree (*list); // QVR: was free (counted)
 		*list = blah;
 	}
 }
@@ -424,7 +429,7 @@ static void ExtraMaps_Sort (void)
 	}
 	sum++; // NULL terminator
 
-	extralevels_sorted = (filelist_item_t **) VR_HeapRealloc (extralevels_sorted, sizeof (*extralevels_sorted) * sum);
+	extralevels_sorted = (filelist_item_t **) VR_HeapRealloc (extralevels_sorted, sizeof (*extralevels_sorted) * sum); // QVR: was realloc (counted)
 	if (!extralevels_sorted)
 		Sys_Error ("ExtraMaps_Sort: out of memory on %d items", sum);
 
@@ -467,7 +472,7 @@ static int ExtraMaps_ParseDescriptions (void *unused)
 
 		if (!Mod_LoadMapDescription (buf, sizeof (buf), item->name))
 			SDL_AtomicSet (&extra->type, MAPTYPE_BMODEL);
-		SDL_AtomicSetPtr ((void **) &extra->message, buf[0] ? VR_HeapStrdup (buf) : "");
+		SDL_AtomicSetPtr ((void **) &extra->message, buf[0] ? VR_HeapStrdup (buf) : ""); // QVR: was strdup (counted)
 	}
 
 	return 0;
@@ -563,17 +568,18 @@ void ExtraMaps_Clear (void)
 		levelinfo_t *extra = (levelinfo_t *) (item + 1);
 		if (extra->message && *extra->message)
 		{
-			VR_HeapFree ((void *)extra->message);
+			VR_HeapFree ((void *)extra->message); // QVR: was free (counted)
 			extra->message = NULL;
 		}
 	}
 
 	FileList_Clear(&extralevels);
-	// QVR: the sorted view points at the freed items: empty until ExtraMaps_Init sorts the new ones; whoever kept items
+	// QVR BEGIN: the sorted view points at the freed items: empty until ExtraMaps_Init sorts the new ones; whoever kept items
 	// from it (the Maps menu) sees the new generation and rebuilds.
 	if (extralevels_sorted)
 		extralevels_sorted[0] = NULL;
 	extralevels_generation++;
+	// QVR END
 }
 
 /*
@@ -619,6 +625,7 @@ static const char *const knownmods[][2] =
 	{"ad",			"Arcane Dimensions"},
 };
 
+// QVR BEGIN: download_t in a header (the VR map index downloads too); local and off-machine hosts refused (B24)
 // download_t and Download are declared in quakedef.h: the VR map index (Quake/vr/vr_mapindex.cpp) downloads with them.
 
 // QVR: the local addresses the map library never connects to (Download_LocalHost).
@@ -750,8 +757,9 @@ qboolean Download_OffhostRefused (const char *url)
 	return COM_CheckParm ("-loopbackonly") && !Download_LoopbackURL (url);
 #endif
 }
+// QVR END
 
-qboolean Download (const char *url, download_t *download)
+qboolean Download (const char *url, download_t *download) // QVR: was static (the VR map index's downloads)
 {
 #ifdef WITHOUT_CURL
 	download->error = "download support disabled at compile time.";
@@ -767,11 +775,13 @@ qboolean Download (const char *url, download_t *download)
 	download->response = 0;
 	download->error = NULL;
 
+	// QVR BEGIN: (B24, tests) -loopbackonly: no download from off this machine
 	if (COM_CheckParm ("-loopbackonly") && !Download_LoopbackURL (url)) // QVR: (B24, tests) net_main.c
 	{
 		download->error = "NET SAFETY: refused a download from off this machine (-loopbackonly)";
 		return false;
 	}
+	// QVR END
 
 	multi_handle = curl_multi_init ();
 	if (!multi_handle)
@@ -794,16 +804,18 @@ qboolean Download (const char *url, download_t *download)
 	curl_easy_setopt (curl, CURLOPT_HTTPHEADER, header);
 	curl_easy_setopt (curl, CURLOPT_WRITEFUNCTION, download->write_fn);
 	curl_easy_setopt (curl, CURLOPT_WRITEDATA, download->write_data);
+	// QVR BEGIN: the response's headers (vr/vr_slipseer.cpp's cache validators)
 	if (download->header_fn) // QVR: the response's headers (vr/vr_slipseer.cpp's cache validators)
 	{
 		curl_easy_setopt (curl, CURLOPT_HEADERFUNCTION, download->header_fn);
 		curl_easy_setopt (curl, CURLOPT_HEADERDATA, download->header_data);
 	}
+	// QVR END
 	curl_easy_setopt (curl, CURLOPT_USE_SSL, CURLUSESSL_ALL);
 	curl_easy_setopt (curl, CURLOPT_ACCEPT_ENCODING, "");
 	curl_easy_setopt (curl, CURLOPT_FOLLOWLOCATION, 1L);
 	curl_easy_setopt (curl, CURLOPT_MAXREDIRS, 50L);
-	// QVR: a server that never answers, or a transfer that stalls, ends the download rather than holding its thread
+	// QVR BEGIN: a server that never answers, or a transfer that stalls, ends the download rather than holding its thread
 	// (and its caller's one-job-at-a-time state) for good: 20 s to connect, under 1 byte/s for 30 s is a stall.
 	curl_easy_setopt (curl, CURLOPT_CONNECTTIMEOUT, 20L);
 	curl_easy_setopt (curl, CURLOPT_LOW_SPEED_LIMIT, 1L);
@@ -823,6 +835,7 @@ qboolean Download (const char *url, download_t *download)
 		curl_easy_setopt (curl, CURLOPT_OPENSOCKETFUNCTION, Download_OpenSocket);
 		curl_easy_setopt (curl, CURLOPT_OPENSOCKETDATA, download);
 	}
+	// QVR END
 	//curl_easy_setopt (curl, CURLOPT_VERBOSE, 1L);
 
 	mc = curl_multi_add_handle (multi_handle, curl);
@@ -845,6 +858,7 @@ qboolean Download (const char *url, download_t *download)
 			break;
 	} while (still_running);
 
+	// QVR BEGIN: a cancelled transfer and the transfer's own failure said
 	if (download->abort && SDL_AtomicGet (download->abort) && !download->error)
 		download->error = "cancelled"; // QVR
 
@@ -858,6 +872,7 @@ qboolean Download (const char *url, download_t *download)
 			if (msg->msg == CURLMSG_DONE && msg->easy_handle == curl && msg->data.result != CURLE_OK)
 				download->error = curl_easy_strerror (msg->data.result);
 	}
+	// QVR END
 
 	if (mc == CURLM_OK)
 	{
@@ -873,10 +888,12 @@ qboolean Download (const char *url, download_t *download)
 done:
 	if (mc != CURLM_OK && !download->error)
 		download->error = curl_multi_strerror (mc);
+	// QVR BEGIN: local and off-machine hosts refused (B24)
 	if (download->refused_local && download->response != 200) // QVR
 		download->error = "refused: the host is a local address";
 	if (download->refused_offhost) // QVR: (B24)
 		download->error = "NET SAFETY: refused a download's connection off this machine (-loopbackonly)";
+	// QVR END
 
 	if (header)
 		curl_slist_free_all (header);
@@ -887,6 +904,7 @@ done:
 #endif
 }
 
+// QVR BEGIN: libcurl's global state kept across NET_Shutdown (its global inits are counted)
 void Download_KeepGlobalState (void)
 {
 #ifndef WITHOUT_CURL
@@ -895,6 +913,7 @@ void Download_KeepGlobalState (void)
 	curl_global_init (CURL_GLOBAL_DEFAULT);
 #endif
 }
+// QVR END
 
 typedef struct
 {
@@ -1051,7 +1070,7 @@ static void Modlist_RegisterAddons (void *param)
 	);
 
 	extramods_json = json;
-
+	// QVR: was M_RefreshMods (); (no Mods screen since optfix)
 }
 
 static void Modlist_PrintJSONHTTPError (void *param)
@@ -1102,7 +1121,7 @@ static int Modlist_DownloadJSON (void *unused)
 		char *cachedurl = (char *) COM_LoadMallocFile_TextMode_OSPath (cacheurlpath, NULL);
 		if (cachedurl && !strcmp (cachedurl, extramods_addons_url))
 			urlchanged = false;
-		VR_HeapFree (cachedurl);
+		VR_HeapFree (cachedurl); // QVR: was free (counted)
 	}
 
 	// check cached manifest
@@ -1114,7 +1133,7 @@ static int Modlist_DownloadJSON (void *unused)
 		if (manifest)
 		{
 			json = JSON_Parse (manifest);
-			VR_HeapFree (manifest);
+			VR_HeapFree (manifest); // QVR: was free (counted)
 			manifest = NULL;
 			if (json)
 				goto done;
@@ -1201,6 +1220,7 @@ static void Modlist_FinishInstalling (void *param)
 			"\n",
 			desc, item->name
 		);
+		// QVR: was M_OnModInstall (item->name); (no Mods screen since optfix)
 	}
 }
 
@@ -1363,10 +1383,10 @@ static void Modlist_Add (const char *name)
 		if (*description)
 		{
 			if (info->full_name)
-				VR_HeapFree ((void *) info->full_name);
-			info->full_name = VR_HeapStrdup (description);
+				VR_HeapFree ((void *) info->full_name); // QVR: was free (counted)
+			info->full_name = VR_HeapStrdup (description); // QVR: was strdup (counted)
 		}
-		VR_HeapFree (buf);
+		VR_HeapFree (buf); // QVR: was free (counted)
 
 		if (info->full_name)
 			break;
@@ -1380,7 +1400,7 @@ static void Modlist_Add (const char *name)
 		{
 			qboolean is_base_mapdb = !com_searchpaths || path_id < com_searchpaths->path_id;
 			json_t *json = JSON_Parse (mapdb);
-			VR_HeapFree (mapdb);
+			VR_HeapFree (mapdb); // QVR: was free (counted)
 			if (json)
 			{
 				const jsonentry_t *episodes = JSON_Find (json->root, "episodes", JSON_ARRAY);
@@ -1407,7 +1427,7 @@ static void Modlist_Add (const char *name)
 							if (q_strcasecmp (mod_dir, name) != 0)
 								continue;
 
-						info->full_name = VR_HeapStrdup (mod_name);
+						info->full_name = VR_HeapStrdup (mod_name); // QVR: was strdup (counted)
 						break;
 					}
 				}
@@ -1423,7 +1443,7 @@ static void Modlist_Add (const char *name)
 		{
 			if (!q_strcasecmp (name, knownmods[i][0]))
 			{
-				info->full_name = VR_HeapStrdup (knownmods[i][1]);
+				info->full_name = VR_HeapStrdup (knownmods[i][1]); // QVR: was strdup (counted)
 				break;
 			}
 		}
@@ -1504,13 +1524,14 @@ static void Modlist_FindOnline (void)
 		Con_SafePrintf ("\nAdd-on server disabled\n");
 		return;
 	}
-	// QVR: an automated test run (QVR_TEST_BACKGROUND: the kit's run.ps1) uses no network unless -addons asks:
+	// QVR BEGIN: an automated test run (QVR_TEST_BACKGROUND: the kit's run.ps1) uses no network unless -addons asks:
 	// its result never depends on the network, and a short run never quits during a host name lookup.
 	if (getenv ("QVR_TEST_BACKGROUND") && !COM_CheckParm ("-addons"))
 	{
 		Con_SafePrintf ("\nAdd-on server disabled (test run)\n");
 		return;
 	}
+	// QVR END
 
 	p = COM_CheckParm ("-addons");
 	if (p && p < com_argc - 1)
@@ -1533,7 +1554,7 @@ static void Modlist_FindOnline (void)
 		--p;
 	extramods_addons_url[p] = '\0';
 
-	// QVR: (syncfix2, tests) -loopbackonly: an add-on server off this machine is never asked (the refusal printed when
+	// QVR BEGIN: (syncfix2, tests) -loopbackonly: an add-on server off this machine is never asked (the refusal printed when
 	// -addons named it)
 	if (Download_OffhostRefused (extramods_addons_url))
 	{
@@ -1543,6 +1564,7 @@ static void Modlist_FindOnline (void)
 			Con_SafePrintf ("\nAdd-on server disabled (-loopbackonly)\n");
 		return;
 	}
+	// QVR END
 
 	Con_SafePrintf ("\nUsing add-on server \"%s\"\n", extramods_addons_url);
 
@@ -1683,7 +1705,6 @@ void SaveList_Init (void)
 				FileList_Add (savename, &savelist);
 		}
 	}
-
 }
 
 //==============================================================================
@@ -1889,6 +1910,7 @@ Host_God_f
 Sets client to godmode
 ==================
 */
+// QVR BEGIN: (test scripts) a player cheat sent before the spawn is held until then
 /*
 ==================
 SV_HeldUntilSpawned
@@ -1908,6 +1930,7 @@ static qboolean SV_HeldUntilSpawned (void)
 	q_strlcat (host_client->heldcmds, "\n", sizeof (host_client->heldcmds));
 	return true;
 }
+// QVR END
 
 static void Host_God_f (void)
 {
@@ -2107,7 +2130,7 @@ static void Host_SetPos_f(void)
 		return;
 	}
 
-	// QVR: a value not finite, a place far off the map or an angle past any turn refused (a client's "setpos nan" was
+	// QVR BEGIN: a value not finite, a place far off the map or an angle past any turn refused (a client's "setpos nan" was
 	// reset by SV_CheckVelocity, but "setpos 1e30 ..." kept him there, his origin sent to every client; its angles
 	// overflowed the integer casts writing them)
 	for (i = 0; i < numargs; i++)
@@ -2121,6 +2144,7 @@ static void Host_SetPos_f(void)
 			return;
 		}
 	}
+	// QVR END
 
 	if (sv_player->v.movetype != MOVETYPE_NOCLIP)
 	{
@@ -2211,7 +2235,7 @@ Host_Ping_f
 */
 static void Host_Ping_f (void)
 {
-	int		i;
+	int		i; // QVR: was i, j; float total (the ping is VR_ClientPingMs's, review S3)
 	client_t	*client;
 
 	if (cmd_source == src_command)
@@ -2274,6 +2298,7 @@ static void Host_Map_f (void)
 	if (cmd_source != src_command)
 		return;
 
+	// QVR BEGIN: "Loading..." shown in the headset first (vr_loading.cpp): this runs again then
 	if (VR_LoadingDefer ()) // QVR: "Loading..." shown in the headset first (vr_loading.cpp): this runs again then
 		return;
 	VR_TimeLoadCommand (va ("map %s", Cmd_Argv(1))); // QVR: load timing from the command (vr_startup_times)
@@ -2286,6 +2311,7 @@ static void Host_Map_f (void)
 
 	VR_OnFreshStart (); // QVR
 	VR_RunNewGame (Cmd_Argv(1)); // QVR: a new game: the run's choices (vr_runsetup.cpp: the Run Setup's, never the last run's)
+	// QVR END
 	cls.demonum = -1;		// stop demo loop in case this fails
 
 	CL_Disconnect ();
@@ -2390,15 +2416,16 @@ static qboolean Host_AutoLoad (void)
 	Con_Printf ("Autoloading...\n");
 	Cbuf_AddText (va ("load \"%s\"\n", sv.lastsave));
 	Cbuf_Execute ();
-	Cmd_TokenizeString (cmdline);
+	Cmd_TokenizeString (cmdline); // QVR: the autoload's own arguments back (the load tokenized its own)
 
 	if (sv.autoloading)
 	{
 		sv.autoloading = false;
-		// QVR: put off for "Loading..." (vr_loading.cpp) is not a failure: the caller's own deferral takes its place and
+		// QVR BEGIN: put off for "Loading..." (vr_loading.cpp) is not a failure: the caller's own deferral takes its place and
 		// runs it again then, autoloading
 		if (!VR_LoadingWaiting ())
 			Con_Printf ("Autoload failed!\n");
+		// QVR END
 		return false;
 	}
 
@@ -2427,7 +2454,7 @@ static void Host_Changelevel_f (void)
 		return;
 	}
 
-	if (!VR_CanChangeCampaignMap(Cmd_Argv(1)))
+	if (!VR_CanChangeCampaignMap(Cmd_Argv(1))) // QVR: the active campaign's maps only
 		return;
 	//johnfitz -- check for client having map before anything else
 	q_snprintf (level, sizeof(level), "maps/%s.bsp", Cmd_Argv(1));
@@ -2446,7 +2473,7 @@ static void Host_Changelevel_f (void)
 		IN_Activate();	// -- S.A.
 	key_dest = key_game;	// remove console or menu
 	PR_SwitchQCVM(&sv.qcvm);
-	VR_SaveFlashlightState ();
+	VR_SaveFlashlightState (); // QVR: the flashlight carried over
 	SV_SaveSpawnparms ();
 	SV_SpawnServer (level);
 	PR_SwitchQCVM(NULL);
@@ -2473,7 +2500,7 @@ static void Host_Restart_f (void)
 	if (cmd_source != src_command)
 		return;
 
-	// QVR: a restart queued before an autoload's load (Host_AutoLoad runs the commands ahead of it first) is the same
+	// QVR BEGIN: a restart queued before an autoload's load (Host_AutoLoad runs the commands ahead of it first) is the same
 	// dead player's request: each would load the save again, one after another (archive/ROUND22.md, "Respawn loaded the map
 	// several times")
 	if (sv.autoloading)
@@ -2481,6 +2508,7 @@ static void Host_Restart_f (void)
 
 	if (!(Cmd_Argc () > 1 && !q_strcasecmp (Cmd_Argv (1), "fresh")) && Host_AutoLoad ())
 		return;
+	// QVR END
 
 	if (VR_LoadingDefer ()) // QVR: "Loading..." shown in the headset first (vr_loading.cpp): this runs again then
 		return;
@@ -2644,10 +2672,12 @@ qboolean Host_IsSaving (void)
 	{
 		sv.lastsave[0] = '\0';
 		if (save_data.abort.value < 0)
+		// QVR BEGIN: the save's error said (pr_save_error); was Con_Printf ("Save error.\n");
 		{
 			Con_Printf ("Save error.%s%s\n", pr_save_error[0] ? " " : "", pr_save_error);
 			pr_save_error[0] = 0;
 		}
+		// QVR END
 	}
 
 	return false;
@@ -2715,6 +2745,7 @@ static void Host_InitSaveThread (void)
 Host_Savegame_f
 ===============
 */
+// QVR BEGIN: the perf recorder's saves (Host_Savegame_f runs Host_SavegameRun)
 static void Host_SavegameRun (void);
 static void Host_Savegame_f (void) // QVR: the perf recorder's saves (the rest below)
 {
@@ -2744,8 +2775,9 @@ qboolean Host_SeatsMaySave (const char *name)
 }
 
 static void Host_SavegameRun (void)
+// QVR END
 {
-	VR_TRACY_SCOPE("Save game");
+	VR_TRACY_SCOPE("Save game"); // QVR: profiling
 	char		relname[MAX_OSPATH];
 	char		name[MAX_OSPATH];
 	const char	*skipnotify;
@@ -2767,6 +2799,7 @@ static void Host_SavegameRun (void)
 		return;
 	}
 
+	// QVR BEGIN: the run's Ironman: no saving (the quick and auto saves come here too)
 	if (VR_RunIronmanRefusesSave ()) // QVR: the run's Ironman: no saving (the quick and auto saves come here too)
 		return;
 
@@ -2775,11 +2808,12 @@ static void Host_SavegameRun (void)
 		Con_Printf ("Can't save in intermission.\n");
 		return;
 	}
+	// QVR END
 
 	// QVR: a coop game is saved with each player's block (vr/vr_coopsave.cpp, MP_PLAN.md B4); deathmatch is not
 	if (svs.maxclients != 1 && deathmatch.value)
 	{
-		Con_Printf ("Can't save deathmatch games.\n");
+		Con_Printf ("Can't save deathmatch games.\n"); // QVR: was "Can't save multiplayer games." (co-op saves)
 		return;
 	}
 
@@ -2789,11 +2823,13 @@ static void Host_SavegameRun (void)
 		return;
 	}
 
+	// QVR BEGIN: splitscreen: the level-start autosave only (as network coop plays)
 	if (!Host_SeatsMaySave (Cmd_Argv (1))) // QVR: splitscreen: the level-start autosave only (as network coop plays)
 	{
 		Con_Printf ("Can't save in splitscreen: the level-start autosave keeps the game.\n");
 		return;
 	}
+	// QVR END
 
 	if (strstr(Cmd_Argv(1), ".."))
 	{
@@ -2813,7 +2849,7 @@ static void Host_SavegameRun (void)
 	q_strlcpy (relname, Cmd_Argv(1), sizeof(relname));
 	COM_AddExtension (relname, ".sav", sizeof(relname));
 	q_snprintf (name, sizeof(name), "%s/%s", com_gamedir, relname);
-	// QVR: `save <name> 0 rotate` (Host_CheckAutosave's): the autosaves kept each a slot older first, once any save still
+	// QVR BEGIN: `save <name> 0 rotate` (Host_CheckAutosave's): the autosaves kept each a slot older first, once any save still
 	// being written is done (VR_AutosaveRotate: vr_autosave_slots, the oldest replaced)
 	if (Cmd_Argc () >= 4 && !strcmp (Cmd_Argv (3), "rotate"))
 	{
@@ -2824,6 +2860,7 @@ static void Host_SavegameRun (void)
 		VR_AutosaveRotate (name);
 	}
 	VR_AddonOnSave (name); // QVR: <save>.addon names the map package it was made in
+	// QVR END
 
 	// second argument, if present, indicates whether or not text should be printed to the notification area
 	skipnotify = (Cmd_Argc () < 3 || atof (Cmd_Argv (2))) ? "" : "[skipnotify]";
@@ -2856,7 +2893,7 @@ static void Host_SavegameRun (void)
 	save_data.abort.value = 0;
 
 	PR_SwitchQCVM (&sv.qcvm);
-	VR_SaveFlashlightState ();
+	VR_SaveFlashlightState (); // QVR: the flashlight saved
 	SaveData_Fill (&save_data);
 	PR_SwitchQCVM (NULL);
 
@@ -2876,7 +2913,7 @@ Host_Loadgame_f
 */
 static void Host_Loadgame_f (void)
 {
-	VR_TRACY_SCOPE("Load game");
+	VR_TRACY_SCOPE("Load game"); // QVR: profiling
 	static char	*start;
 	
 	char	name[MAX_OSPATH];
@@ -2924,9 +2961,10 @@ static void Host_Loadgame_f (void)
 	q_strlcpy (relname, Cmd_Argv(1), sizeof(relname));
 	COM_AddExtension (relname, ".sav", sizeof(relname));
 
-	// QVR: a save still being written in the background (a load right after a save) is finished first: read half
+	// QVR BEGIN: a save still being written in the background (a load right after a save) is finished first: read half
 	// written, it fails with "ED_ParseEntity: EOF without closing brace" (collectfx_test.sh's batched case found it)
 	Host_WaitForSaveThread ();
+	// QVR END
 
 	q_snprintf (name, sizeof(name), "%s/%s", com_gamedir, relname);
 
@@ -2961,7 +2999,7 @@ static void Host_Loadgame_f (void)
 
 // avoid leaking if the previous Host_Loadgame_f failed with a Host_Error
 	if (start != NULL)
-		VR_HeapFree (start);
+		VR_HeapFree (start); // QVR: was free (counted)
 	
 	start = (char *) COM_LoadMallocFile_TextMode_OSPath(name, NULL);
 	if (start == NULL)
@@ -2972,7 +3010,7 @@ static void Host_Loadgame_f (void)
 		return;
 	}
 
-	// QVR: its map package installed, its campaign made the active one, its build and model list
+	// QVR BEGIN: its map package installed, its campaign made the active one, its build and model list
 	if (!VR_SavePackageReady (start, name) || !VR_CanLoadCampaignSave(start) || !VR_ReadSaveInfo (start, relname))
     {
         VR_HeapFree(start);
@@ -2980,6 +3018,7 @@ static void Host_Loadgame_f (void)
         SCR_EndLoadingPlaque();
         return;
     }
+	// QVR END
 
 	data = start;
 	data = COM_ParseIntNewline (data, &version);
@@ -3004,7 +3043,7 @@ static void Host_Loadgame_f (void)
 	else if (version != SAVEGAME_VERSION || kexonly)
 	{
 		int expected = kexonly ? SAVEGAME_VERSION_KEX : SAVEGAME_VERSION;
-		VR_HeapFree (start);
+		VR_HeapFree (start); // QVR: was free (counted)
 		start = NULL;
 		if (sv.autoloading)
 			Con_Printf ("ERROR: Savegame is version %i, not %i\n", version, expected);
@@ -3025,6 +3064,7 @@ static void Host_Loadgame_f (void)
 	data = COM_ParseStringNewline (data);
 	q_strlcpy (mapname, com_token, sizeof(mapname));
 	data = COM_ParseFloatNewline (data, &time);
+	// QVR BEGIN: the save's map package mounted; a save played with its own number of players
 	VR_AddonForSave (start, name, mapname); // QVR: the map package the save was made in, mounted (before the disconnect below)
 	if (!VR_CanLoadSaveMap (mapname, start)) // QVR: the save's campaign kept for its map: SV_SpawnServer never switches
 	{
@@ -3067,6 +3107,7 @@ static void Host_Loadgame_f (void)
 		Cvar_Set ("deathmatch", "0");
 		Cvar_Set ("coop", VR_CoopSaveIsCoop () ? "1" : "0");
 	}
+	// QVR END
 
 	PR_SwitchQCVM(&sv.qcvm);
 	VR_OnBeginLoadGame (); // QVR
@@ -3076,7 +3117,7 @@ static void Host_Loadgame_f (void)
 	if (!sv.active)
 	{
 		PR_SwitchQCVM(NULL);
-		VR_HeapFree (start);
+		VR_HeapFree (start); // QVR: was free (counted)
 		start = NULL;
 		SCR_EndLoadingPlaque ();
 		Con_Printf ("Couldn't load map\n");
@@ -3119,10 +3160,11 @@ static void Host_Loadgame_f (void)
 			{
 				memset (ent, 0, qcvm->edict_size);
 				ent->baseline.scale = ENTSCALE_DEFAULT;
-				// QVR: the edict being parsed is a live one from here on, for the code its parse and link run (ED_Free
+				// QVR BEGIN: the edict being parsed is a live one from here on, for the code its parse and link run (ED_Free
 				// of a free one: VR_OnEdictFree): past the map's own edicts, it was outside num_edicts until the end
 				// of the load (a free edict past them was a Host_Error, "NUM_FOR_EDICT: bad pointer")
 				qcvm->num_edicts = entnum + 1;
+				// QVR END
 			}
 			data = ED_ParseEdict (data, ent);
 
@@ -3146,7 +3188,7 @@ static void Host_Loadgame_f (void)
 	sv.autosave.time = time;
 	sv.autosave.level_started = true; // QVR: a loaded game is not a level's start (vr_continue.cpp)
 
-	VR_HeapFree (start);
+	VR_HeapFree (start); // QVR: was free (counted)
 	start = NULL;
 
 	for (i = 0; i < NUM_SPAWN_PARMS; i++)
@@ -3159,6 +3201,7 @@ static void Host_Loadgame_f (void)
 
 	q_strlcpy (sv.lastsave, relname, sizeof (sv.lastsave));
 
+	// QVR BEGIN: the players kept were sent the map's serverinfo before the save's edicts
 	if (keepclients)
 	{
 		// QVR: the players kept were sent the map's serverinfo before the save's edicts (and the models they precache)
@@ -3178,6 +3221,7 @@ static void Host_Loadgame_f (void)
 		CL_EstablishConnection ("local");
 		Host_Reconnect_f ();
 	}
+	// QVR END
 
 	if (cls.state != ca_dedicated && key_dest == key_game)
 		IN_Activate(); // moved to here from M_Load_Key()
@@ -3503,6 +3547,7 @@ static void Host_Pause_f (void)
 
 //===========================================================================
 
+// QVR BEGIN: a signon reply that answers the level before is ignored (SV_SignonReplyStale)
 /*
 ==================
 SV_SignonReplyStale -- QVR
@@ -3521,6 +3566,7 @@ static qboolean SV_SignonReplyStale (const char *cmd)
 	Con_DPrintf ("%s from %s ignored: sent before the level's serverinfo\n", cmd, host_client->name);
 	return true;
 }
+// QVR END
 
 /*
 ==================
@@ -3557,7 +3603,7 @@ static void Host_Spawn_f (void)
 	int		i;
 	client_t	*client;
 	edict_t	*ent;
-	int		loadedslot;
+	int		loadedslot; // QVR: co-op: this client's slot loaded from the save (was sv.loadgame)
 
 	if (cmd_source == src_command)
 	{
@@ -3665,6 +3711,7 @@ static void Host_Spawn_f (void)
 // and it won't happen if the game was just loaded, so you wind up
 // with a permanent head tilt
 	ent = EDICT_NUM( 1 + (host_client - svs.clients) );
+	// QVR BEGIN: native official fog (vr_campaign 3-5) sent to a new client
 	// Native official fog is applied by spawnpoint/trigger QC and saved on the player. Spawn QC's reliable
 	// messages were cleared above; copy its resulting state here for new clients and completed save loads.
 	if (Cvar_VariableValue("vr_campaign") >= 3 && Cvar_VariableValue("vr_campaign") <= 5)
@@ -3681,9 +3728,10 @@ static void Host_Spawn_f (void)
 			MSG_WriteShort (&host_client->message, 0);
 		}
 	}
+	// QVR END
 	MSG_WriteByte (&host_client->message, svc_setangle);
 	for (i = 0; i < 2; i++)
-		if (loadedslot)
+		if (loadedslot) // QVR: was sv.loadgame
 			MSG_WriteAngle (&host_client->message, ent->v.v_angle[i], sv.protocolflags );
 		else
 			MSG_WriteAngle (&host_client->message, ent->v.angles[i], sv.protocolflags );
@@ -3713,7 +3761,7 @@ static void Host_Begin_f (void)
 		return;
 
 	host_client->spawned = true;
-	// QVR: the cheats it sent before it spawned (SV_HeldUntilSpawned), in order
+	// QVR BEGIN: the cheats it sent before it spawned (SV_HeldUntilSpawned), in order
 	if (host_client->heldcmds[0])
 	{
 		char held[sizeof (host_client->heldcmds)];
@@ -3728,6 +3776,7 @@ static void Host_Begin_f (void)
 			Cmd_ExecuteString (line, src_client);
 		}
 	}
+	// QVR END
 }
 
 //===========================================================================
@@ -3957,12 +4006,14 @@ static void Host_Give_f (void)
 			    sv_player->v.ammo_rockets = v;
 		    }
 		}
+		// QVR BEGIN: multi-rockets in every game (Quake VR's progs)
 		else if ((val = GetEdictFieldValueByName(sv_player, "ammo_multi_rockets")) != NULL)
 		{
 		    // Quake VR's progs carry multi-rockets in every game (the back pouch's multi-grenade: the weapon
 		    // wheel's CLUSTER, wheelgrenade): "give m 5" gives them outside the mission pack too.
 		    val->_float = v;
 		}
+		// QVR END
 		break;
 
 	case 'h':
@@ -4029,12 +4080,13 @@ static void Host_Give_f (void)
 		//johnfitz
 	}
 
-	// QVR: not with the VR progs. Their .currentammo is the main hand's ammo id (AID_*, W_SetCurrentAmmoFor), the count on
+	// QVR BEGIN: not with the VR progs. Their .currentammo is the main hand's ammo id (AID_*, W_SetCurrentAmmoFor), the count on
 	// the status bar is .ammocounter, and .weapon is a weapon id, not an IT_ bit (the shotgun, 4, is IT_NAILGUN): this
 	// switch left a count where the game keeps an id, and the next shot that updates the counters (one with no magazine:
 	// all of them in flat-screen play) asked for "ammo id 40" (VR_AmmoUtil_GetAmmoCountByAmmoId's assertion).
 	if (GetEdictFieldValueByName (sv_player, "ammocounter"))
 		return;
+	// QVR END
 
 	//johnfitz -- update currentammo to match new ammo (so statusbar updates correctly)
 	switch ((int)(sv_player->v.weapon))
@@ -4241,7 +4293,7 @@ static void Host_Startdemos_f (void)
 		   flat; cl_startdemos is ignored): startdemos (quake.rc, a mod's quake.rc) goes straight to the menu. An
 		   explicit playdemo, timedemo or demos still plays. */
 		Cbuf_InsertText ("menu_main\n");
-		cls.demonum = -1;
+		cls.demonum = -1; // QVR: was the cl_startdemos check and CL_NextDemo
 		return;
 	}
 	else
