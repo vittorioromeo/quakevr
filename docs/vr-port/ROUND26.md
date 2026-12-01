@@ -15621,3 +15621,41 @@ never ran for him; the test placed a headset player, so it passed. Reproduced he
   stage's 18th (forward and back): the wrists at least the tunable less 2 in front and at most 24 (9/0 each; strungside 8/0).
   mp_monkey_flat 9/0, tunables_test 13/0. `rope` 11/1: wrists off the axis 7.0 (8 frames past 7) at the climb's start: his
   promoted vr_flat_rope_palm_turn -15 (with 45 it passes that check), not this branch.
+## Faster hub start, part 2: shared plate skins, cheap board menu paths (branch agent/startupfast2, 2026-12-01)
+
+Follow-up to startupfast (his "anything we can optimize or cache?"). Measured as startupfast did (hidden mock,
+-flatscreenmode, his config exec'd, his 257 autosaves copied into the tree; best of 5, the base origin/next c85e98fde):
+
+| phase | before | after |
+|---|---|---|
+| worldspawn spawn (vrstart's precaches) | 1508 ms | 674 ms |
+| func_worldtext_banner (the {menu:} board) | 560 ms | under 20 ms (not in the trace) |
+| monsters' limbs and hulls | 339 ms | 403 ms (noise: unchanged code) |
+| item boxes kept across maps | 47 ms | 51 ms (unchanged) |
+| entities spawned | 2415 ms | 1091 ms |
+| first frame shown | 4733 ms | 3391 ms |
+
+Entity counts the same (vrstart: num_edicts 141, active 119).
+- **The armour plates share vragarmor.mdl's textures.** The hub precaches 140 plate models (5 kinds x 28 pieces and halves,
+  `<model>#plate...`, vr_agarmor.cpp derivedFile); each uploaded the same 6 vragarmor.mdl skins and made their normal maps
+  again (7 ms a plate). Now `agarmor::skinSource` (VR_SharedSkinsSource) loads vragarmor.mdl before a plate's load and
+  Mod_LoadAllSkins (gl_model.c Mod_SharedSkins) copies its gltextures/fbtextures when the skins match (number, size,
+  MF_HOLEY, owned by it), as the worn suit (makeModel) already did. A plate's normal map is now the whole suit's (the
+  worn suit's look; its islands the suit's, not the piece's). Mod_ReloadAliasModel reloads the models sharing a reloaded
+  model's textures.
+- **A board's {menu:...} path** (resolvePath, vr_menu_help.inc) builds the pages with `pathsOnly`: no stampMode (whose
+  contentMode builds every page under each link), each such page marked `unstamped` and built again, stamped, when next
+  used (items()); the search no longer goes through Search, Changed Settings, the Console or the Map Library (Changed
+  Settings builds every page: 0.7 s). Every path the same: 11141 specs (every page and page>row of menu_paths.txt)
+  compared old against new, 8198 found, identical; vrcalibration 6/0 missing, vrstart 3/0.
+- **Fixed: a crash on a skin normal map's commit** (vr_normalmaps.cpp VR_SkinNormalsPost): a print during the commit could
+  redraw the screen, whose join (VR_SkinNormalsJoin) emptied the list under the entry being committed (TexMgr_Upload32
+  reading a freed entry; reproduced 1 in 2 with prints during the plate loads, on the old code too). Each entry is now
+  taken out of the list before its commit.
+- **Open:** limbs and hulls (~350-450 ms: the dispensers' 89 monster kinds probed, 170 limb models; each limb's skin has
+  its own flesh strip, seeded by its bone, so it can't share its monster's textures without a look change; a disk cache of
+  their files saves little: their build is ~10 ms on jobs, the time is the textures and normal maps); R_NewMap ~700 ms;
+  the Continue refresh at the hub's map start 75-250 ms; GL shaders ~325 ms (the PC's program cache is off on purpose:
+  the driver caches). The first frame is ~3.4 s warm (target 3 s not reached).
+- Tests: plates_model_test 9/0, vr_agarmor_split_check 90/0, vr_menu_path_check vrstart 3/0 and vrcalibration 6/0, e1m1
+  smoke.
