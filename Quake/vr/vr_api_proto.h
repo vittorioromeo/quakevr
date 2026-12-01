@@ -279,7 +279,9 @@ extern "C"
                                     unsigned int* path_id); // a model's file as Mod_LoadModel reads it: made (VR_DerivedModelFile),
                                                             // else the game's (relit maps); VR_HeapFree it; NULL: none
     const char* VR_ModelSkinName(const char* name); // Mod_LoadAllSkins: the model name its external skins are found by
-    void        VR_TorchLights(
+    struct qmodel_s* VR_SharedSkinsSource(
+        const char* name); // Mod_LoadModel, a derived model: the model whose skins it shares (loaded now), or NULL
+    void VR_TorchLights(
         void); // CL_ReadFromServer, after the temp entities: torches and flames flicker a small light onto the room (vr_torch_lights)
     void VR_FlameLights(void); // CL_ReadFromServer, after VR_TorchLights: the flamethrowers' streams light the room, a
                                // few smoothed lights from their flames (vr_flame_lights)

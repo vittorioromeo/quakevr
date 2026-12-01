@@ -67,6 +67,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 // QVR END
 static qmodel_t*	loadmodel;
 static char	loadname[32];	// for hunk tags
+static qmodel_t*	loadskinsource; // QVR: the model whose skins the one loading shares (VR_SharedSkinsSource: Mod_SharedSkins)
 
 static void Mod_LoadSpriteModel (qmodel_t *mod, void *buffer);
 static void Mod_LoadBrushModel (qmodel_t *mod, void *buffer);
@@ -518,6 +519,7 @@ static qmodel_t *Mod_LoadModelRun (qmodel_t *mod, qboolean crash)
 	}
 	buf = VR_DerivedModelFile (mod->name, &mod->path_id); // QVR: a model made from another's file (a taken torch's flame)
 	derived = buf != NULL; // QVR
+	loadskinsource = derived ? VR_SharedSkinsSource (mod->name) : NULL; // QVR: (after its own load, if it loads now)
 	if (!buf)
 		buf = COM_LoadMallocFile (VR_ModelFile (mod->name), &mod->path_id); // QVR: relit maps
 	VR_TracyEnd (); // QVR
@@ -3197,6 +3199,31 @@ static void Mod_FloodFillSkin( byte *skin, int skinwidth, int skinheight )
 Mod_LoadAllSkins
 ===============
 */
+/*
+=================
+Mod_SharedSkins -- QVR: the loaded model whose skins are the loading one's, byte for byte (VR_SharedSkinsSource: an
+armed humanoid's plate, made from vragarmor.mdl's file), when its skins match in number, size and kind: its textures
+(and their normal maps) serve instead of uploading the same ones again; else NULL. The textures stay its own: freed
+with it (Mod_ReloadAliasModel reloads the models sharing them).
+=================
+*/
+static const aliashdr_t *Mod_SharedSkins (int numskins)
+{
+	const aliashdr_t	*src;
+	int					i;
+
+	if (!loadskinsource || loadskinsource == loadmodel || loadskinsource->needload || loadskinsource->type != mod_alias ||
+		(loadskinsource->flags & MF_HOLEY) != (loadmodel->flags & MF_HOLEY))
+		return NULL;
+	src = (const aliashdr_t *) Cache_Check (&loadskinsource->cache);
+	if (!src || src->numskins != numskins || src->skinwidth != pheader->skinwidth || src->skinheight != pheader->skinheight)
+		return NULL;
+	for (i = 0; i < numskins; i++)
+		if (!src->gltextures[i][0] || src->gltextures[i][0]->owner != loadskinsource)
+			return NULL;
+	return src;
+}
+
 static void *Mod_LoadAllSkins (int numskins, daliasskintype_t *pskintype)
 {
 	int			i, j, k, size, groupskins;
@@ -3207,6 +3234,7 @@ static void *Mod_LoadAllSkins (int numskins, daliasskintype_t *pskintype)
 	char			fbr_mask_name[MAX_QPATH]; //johnfitz -- added for fullbright support
 	src_offset_t		offset; //johnfitz
 	unsigned int		texflags = TEXPREF_PAD;
+	const aliashdr_t	*shared; // QVR
 
 	skin = (byte *)(pskintype + 1);
 	VR_SkinsBegin (); // QVR: external skins, normal maps
@@ -3218,6 +3246,7 @@ static void *Mod_LoadAllSkins (int numskins, daliasskintype_t *pskintype)
 
 	if (loadmodel->flags & MF_HOLEY)
 		texflags |= TEXPREF_ALPHA | TEXPREF_UNCOMPRESSED;
+	shared = Mod_SharedSkins (numskins); // QVR
 
 	for (i=0 ; i<numskins ; i++)
 	{
@@ -3229,6 +3258,15 @@ static void *Mod_LoadAllSkins (int numskins, daliasskintype_t *pskintype)
 			texels = (byte *) Hunk_AllocName(size, loadname);
 			pheader->texels[i] = texels - (byte *)pheader;
 			memcpy (texels, (byte *)(pskintype + 1), size);
+			// QVR BEGIN: another model's textures of these same skins (Mod_SharedSkins), not uploaded again
+			if (shared)
+			{
+				memcpy (pheader->gltextures[i], shared->gltextures[i], sizeof (pheader->gltextures[i]));
+				memcpy (pheader->fbtextures[i], shared->fbtextures[i], sizeof (pheader->fbtextures[i]));
+				pskintype = (daliasskintype_t *)((byte *)(pskintype+1) + size);
+				continue;
+			}
+			// QVR END
 
 			//johnfitz -- rewritten
 			q_snprintf (name, sizeof(name), "%s:frame%i", loadmodel->name, i);

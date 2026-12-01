@@ -107,6 +107,9 @@ void packModelBox(edict_t* ent, glm::vec3& mid, glm::vec3& half);
 void packModelBoxSized(float size, glm::vec3& mid, glm::vec3& half);
 // Mod_LoadModel (VR_DerivedModelFile): "<model>#plate<piece>"'s .mdl file (VR_HeapMalloc'd), or null.
 [[nodiscard]] unsigned char* derivedFile(const char* name, unsigned int* path_id);
+// Mod_LoadModel, before a model made by derivedFile is read (VR_SharedSkinsSource): the model whose skins its own are,
+// byte for byte (progs/vragarmor.mdl, loaded now), whose textures it takes instead of uploading its own; else null.
+[[nodiscard]] struct qmodel_s* skinSource(const char* name);
 
 // ---- The client's ----
 // QVR_SVC_ARMOR: [short entity, -1 all cleared][byte type][short pieces][short at 2/3 or under][short at 1/3 or under].

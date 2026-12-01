@@ -9,14 +9,32 @@ Mod_ReloadAliasModel -- QVR: an alias model read again from its files (vr_hand_r
 */
 void Mod_ReloadAliasModel (qmodel_t *mod)
 {
+	int			i, numsharing = 0;
+	int			sharing[MAX_MOD_KNOWN]; // (startupfast2: the models whose skins are its textures, Mod_SharedSkins)
+	qmodel_t	*m;
+	aliashdr_t	*hdr;
+
 	if (mod->type != mod_alias)
 		return;
+	for (i = 0, m = mod_known; i < mod_numknown; i++, m++) // read again after it: its textures are freed now
+	{
+		hdr = m != mod && m->type == mod_alias && !m->needload ? (aliashdr_t *) Cache_Check (&m->cache) : NULL;
+		if (hdr && hdr->gltextures[0][0] && hdr->gltextures[0][0]->owner == mod)
+		{
+			GLMesh_DeleteVertexBuffer (m);
+			Cache_Free (&m->cache, true);
+			m->needload = true;
+			sharing[numsharing++] = i;
+		}
+	}
 	GLMesh_DeleteVertexBuffer (mod);
 	TexMgr_FreeTexturesForOwner (mod);
 	if (Cache_Check (&mod->cache))
 		Cache_Free (&mod->cache, true);
 	mod->needload = true;
 	Mod_LoadModel (mod, false);
+	for (i = 0; i < numsharing; i++)
+		Mod_LoadModel (&mod_known[sharing[i]], false);
 }
 
 /*
