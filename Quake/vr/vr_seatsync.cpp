@@ -8,12 +8,15 @@
 //           steps a frame as even as the server's
 //   armfloat, armblast, armseat, armdebris (his item 1: the suit standing where an armoured grunt died; armseat the
 //           cause: each seat's pass drew the last seat's relinked plates), seatfire (each seat's +attack fires)
+//   flatlegs  (flatanimsync) seat 2 kicks, stomps and sweeps facing seat 1: seat 1's copy of him moves the leg as his own
 // Verdict "seat_sync_test: N passed, M failed".
 
 #include "q_types.h"
 #include "vr_seat.hpp"
 
 #include "vr_agarmor.hpp"
+#include "vr_avatar.hpp"
+#include "vr_bodyaction.hpp"
 #include "vr_box3d.hpp"
 #include "common.h"
 #include "net.h"
@@ -64,7 +67,8 @@ enum class Mode
     ArmSeat,
     SeatFire,
     Zones,
-    WoundMatch
+    WoundMatch,
+    FlatLegs
 };
 
 constexpr int syncPad      = 0;    // the mock pad that joins seat 2
@@ -1546,6 +1550,233 @@ void zonesStage()
     }
 }
 
+// ---- flatlegs (flatanimsync, his words 2026-12-01: "Kick, leg sweep, and stomp do not seem to be synchronized in
+// splitscreen, they are not seen from the other player") -------------------------------------------------------------
+// Seat 2 faces seat 1, 64 units ahead, and kicks, stomps (looking down) and sweeps (crouched), each from rest. Every
+// frame of each: seat 2's own body's ankles off its pelvis and seat 1's copy of seat 2's; each leg's farthest from
+// where it started, and every frame's place. Checks per action: seat 2's own body moves a leg (the action ran: its body
+// action's kind), and seat 1's copy moves it the same way: as far, and frame by frame where seat 2's own is, within
+// legsTolerance units (the copy trails the actor by a server message: the best of legsMaxLag frames' lags). Before
+// flatanimsync the copy stood still: no other player saw a kick.
+constexpr float legsTolerance = 6.f;  // units between the copy's ankle and the actor's own, frame by frame
+constexpr int   legsFrames    = 240;  // frames of each action recorded (its press to legsAfter past its end)
+constexpr int   legsMaxLag    = 12;   // the copy's lag behind the actor tried (frames)
+constexpr float legsMoved     = 10.f; // the actor's own ankle moves at least this (the action ran)
+constexpr int   legsAfter     = 36;   // frames watched after seat 2's action ends (the copy's message trails it)
+
+struct LegsAction
+{
+    const char* name;
+    const char* setup; // seat 2's, from rest facing seat 1 (pitch: setpos's)
+    float       pitch;
+    za::U8      kind;
+    za::U8      flag; // a flag its body action carries (0: none)
+};
+constexpr LegsAction legsActions[] = {
+    {"kick", "seat 2 -flatcrouch\n", 0.f, bodyaction::Kick, 0},
+    {"stomp", "seat 2 -flatcrouch\n", 80.f, bodyaction::Kick, bodyaction::flagStomp},
+    {"sweep", "seat 2 +flatcrouch\n", 0.f, bodyaction::Sweep, 0},
+};
+constexpr int legsActionCount = static_cast<int>(sizeof(legsActions) / sizeof(legsActions[0]));
+
+struct LegsWatch
+{
+    int       action  = 0;
+    bool      started = false, ended = false, kindSeen = false;
+    int       after      = 0;
+    bool      restSet[2] = {false, false}; // [0] own, [1] the copy
+    glm::vec3 rest[2][2]{};                // [own/copy][leg]: the ankle off the pelvis at the press
+    float     most[2][2]{};                // ... its farthest from rest
+    glm::vec3 at[2][2]{};                  // ... where it was then (off the pelvis)
+    int       n[2] = {0, 0};               // frames recorded
+    glm::vec3 path[2][2][legsFrames]{};    // [own/copy][leg][frame]: the ankle off the pelvis
+} legs;                                    // seat-shared: a test's own state
+
+// Seat 2's own body (`own`) or seat 1's copy of it: its ankles off its pelvis now. False: not posed.
+[[nodiscard]] bool legsNow(const bool own, const int eb, glm::vec3 out[2])
+{
+    avatar::Skeleton k;
+    if (own)
+    {
+        const Scope in(at(1));
+        if (!avatar::skeleton(k))
+        {
+            return false;
+        }
+    }
+    else if (!avatar::seatOtherSkeleton(0, eb, k))
+    {
+        return false;
+    }
+    out[0] = k.ankle[0] - k.pelvis;
+    out[1] = k.ankle[1] - k.pelvis;
+    return true;
+}
+
+void legsSample(const int eb)
+{
+    for (int w = 0; w < 2; w++)
+    {
+        glm::vec3 a[2];
+        if (!legsNow(w == 0, eb, a))
+        {
+            continue;
+        }
+        if (legs.n[w] < legsFrames)
+        {
+            legs.path[w][0][legs.n[w]] = a[0];
+            legs.path[w][1][legs.n[w]] = a[1];
+            legs.n[w]++;
+        }
+        for (int side = 0; side < 2; side++)
+        {
+            if (!legs.restSet[w])
+            {
+                legs.rest[w][side] = a[side];
+                continue;
+            }
+            const float d = glm::distance(a[side], legs.rest[w][side]);
+            if (d > legs.most[w][side])
+            {
+                legs.most[w][side] = d;
+                legs.at[w][side]   = a[side];
+            }
+        }
+        legs.restSet[w] = true;
+    }
+}
+
+void legsStage()
+{
+    SyncTest&  t      = syncTest;
+    const int  eb     = entOf(1);
+    const int  i      = legs.action;
+    const auto action = []
+    {
+        const Scope in(at(1));
+        return bodyaction::local();
+    };
+    if (t.stage >= 2 && i >= legsActionCount)
+    {
+        finish();
+        return;
+    }
+    const LegsAction& la = legsActions[za::min(i, legsActionCount - 1)];
+    switch (t.stage)
+    {
+        case 2:
+        {
+            // From rest: seat 2 64 units ahead of seat 1, facing him, looking `pitch` down (noclip off: on his feet).
+            const edict_t* p = playerOf(0);
+            if (!p)
+            {
+                return;
+            }
+            const float yaw = glm::radians(p->v.angles[1]);
+            Cbuf_AddText(la.setup);
+            Cbuf_AddText(va("seat 2 setpos %.1f %.1f %.1f %.1f %.1f 0; seat 2 noclip\n",
+                            p->v.origin[0] + za::cos(yaw) * 64.f,
+                            p->v.origin[1] + za::sin(yaw) * 64.f,
+                            p->v.origin[2],
+                            la.pitch,
+                            p->v.angles[1] + 180.f));
+            next();
+            return;
+        }
+        case 3:
+            // (settled on his feet, crouched for the sweep, the copy in sight: 1 s of game time)
+            if (t.frames < 72 || action().kind != bodyaction::None)
+            {
+                return;
+            }
+            legs        = LegsWatch{};
+            legs.action = i;
+            legsSample(eb); // (the rest: where each ankle is before the press)
+            Cbuf_AddText("seat 2 vr_flat_kick_now\n");
+            next();
+            return;
+        case 4:
+        {
+            const bodyaction::State s = action();
+            legs.started              = legs.started || s.kind != bodyaction::None;
+            legs.kindSeen = legs.kindSeen || (s.kind == la.kind && (la.flag == 0 || (s.flags & la.flag) != 0));
+            legs.ended    = legs.ended || (legs.started && s.kind == bodyaction::None);
+            legsSample(eb);
+            if (!legs.started && t.frames > 72)
+            {
+                check(false, va("%s: seat 2's %s never started (vr_flat_kick_now)", la.name, la.name));
+                legs.action = i + 1;
+                t.stage     = 2;
+                t.frames    = 0;
+                return;
+            }
+            if (!legs.ended || ++legs.after < legsAfter)
+            {
+                return;
+            }
+            const int   leg = legs.most[0][1] >= legs.most[0][0] ? 1 : 0;
+            const float own = legs.most[0][leg], copy = legs.most[1][leg];
+            // (the copy's path against the actor's, the copy `lag` frames behind: the worst frame's gap, the best lag's)
+            float off = 1e9f;
+            int   lag = 0;
+            for (int l = 0; l <= legsMaxLag; l++)
+            {
+                float worst = 0.f;
+                for (int f = 0; f + l < za::min(legs.n[0], legs.n[1]); f++)
+                {
+                    worst = za::max(worst, glm::distance(legs.path[0][leg][f], legs.path[1][leg][f + l]));
+                }
+                if (worst < off)
+                {
+                    off = worst;
+                    lag = l;
+                }
+            }
+            Con_Printf(
+                "seat_sync_test: %s %s leg: own %.1f at %.1f %.1f %.1f\nseat_sync_test: copy %.1f at %.1f %.1f %.1f, %.1f "
+                "apart at worst (%d frames late)\n",
+                la.name,
+                leg ? "right" : "left",
+                static_cast<double>(own),
+                static_cast<double>(legs.at[0][leg].x),
+                static_cast<double>(legs.at[0][leg].y),
+                static_cast<double>(legs.at[0][leg].z),
+                static_cast<double>(copy),
+                static_cast<double>(legs.at[1][leg].x),
+                static_cast<double>(legs.at[1][leg].y),
+                static_cast<double>(legs.at[1][leg].z),
+                static_cast<double>(off),
+                lag);
+            check(legs.kindSeen,
+                  va("%s: seat 2's body action is a %s (bodyaction %s)", la.name, la.name, bodyaction::kindName(la.kind)));
+            check(own >= legsMoved,
+                  va("%s: seat 2's own body moves its leg (%.1f units, at least %.0f)",
+                     la.name,
+                     static_cast<double>(own),
+                     static_cast<double>(legsMoved)));
+            check(legs.restSet[1] && za::abs(copy - own) <= legsTolerance && off <= legsTolerance,
+                  va("%s: seat 1 sees seat 2's leg move as seat 2 does (%.1f vs %.1f units; frame by frame %.1f apart at worst, at most %.0f)",
+                     la.name,
+                     static_cast<double>(copy),
+                     static_cast<double>(own),
+                     static_cast<double>(off),
+                     static_cast<double>(legsTolerance)));
+            legs.action = i + 1;
+            t.stage     = 2;
+            t.frames    = 0;
+            if (legs.action >= legsActionCount)
+            {
+                Cbuf_AddText("seat 2 -flatcrouch\n");
+                finish();
+            }
+            return;
+        }
+        default:
+            finish();
+            return;
+    }
+}
+
 void syncStage()
 {
     SyncTest& t = syncTest;
@@ -1609,6 +1840,9 @@ void syncStage()
         case Mode::WoundMatch:
             woundsStage();
             return; // (the same hits, their masks compared)
+        case Mode::FlatLegs:
+            legsStage();
+            return;
     }
 }
 
@@ -1625,8 +1859,10 @@ void syncTest_f()
                        : !ZA_STRCMP(what, "seatfire")   ? Mode::SeatFire
                        : !ZA_STRCMP(what, "zones")      ? Mode::Zones
                        : !ZA_STRCMP(what, "woundmatch") ? Mode::WoundMatch
+                       : !ZA_STRCMP(what, "flatlegs")   ? Mode::FlatLegs
                                                         : Mode::Wounds;
     syncTest.on      = true;
+    legs             = LegsWatch{};
     Con_Printf("seat_sync_test: %s started (it runs once the map is up)\n", what);
 }
 } // namespace

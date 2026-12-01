@@ -13,6 +13,7 @@
 #pragma once
 
 #include "vr_bodycal.hpp" // bodycal::Arms
+#include "vr_bodyaction.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
@@ -343,6 +344,9 @@ struct Subject
     bool sight{false};
     glm::vec3 sightRear{0.f}, sightFront{0.f};
     int       sightHand{1}; // (HAND_MAIN: the right)
+    // flatanimsync: his body action (the kick, the stomp, the leg sweep, the wall kick) as his own client poses it:
+    // posed by the same code as yours (bodyaction::posingOther while poseOther runs).
+    bodyaction::State action;
 };
 // The keys of the other bodies' state (poseOther and the lookups below): a player's entity (1 .. MAX_SCOREBOARD), or a
 // doll slot past them (otherKeys - dollSlots .. otherKeys - 1): a dead player's body drawn as his while his living copy

@@ -113,6 +113,8 @@ using Args = za::Vector<za::String>;
 // The checks (each in its own file). `args` are the subcommand's own arguments.
 int checkStatics(const Ctx& ctx, const Args& args, Out& out);
 int checkSeatState(const Ctx& ctx, const Args& args, Out& out);
+int checkPoseSync(const Ctx& ctx, const Args& args, Out& out);
+int checkPoseSync(const Ctx& ctx, const Args& args, Out& out);
 int checkTestNumbers(const Ctx& ctx, const Args& args, Out& out);
 int checkToolgunWeapons(const Ctx& ctx, const Args& args, Out& out);
 int checkClientPrefs(const Ctx& ctx, const Args& args, Out& out);

@@ -577,3 +577,28 @@ Use these instead of a local copy (refactor 2026-10-29, cluster A4).
   line of code before the table read. Each table costs a global per value: QC globals are near the id format's 64k.
 - Builtins: a `= #0` prototype is bound by name; `qvr_checks builtins` (run by the kit's build.sh) fails the
   build when one names no engine builtin, or a `vrBuiltins` entry has no prototype.
+
+## Body actions are per player (flatanimsync, 2026-12-01)
+
+His words: "animation/interaction paths should be consistent in singleplayer, splitscreen, and multiplayer". A body action
+that moves a player's legs or trunk (the front kick, its stomp and jumping kick, the crouched leg sweep, the wall jump's
+foot) lives in ONE per-player state, `bodyaction::State` (Quake/vr/vr_bodyaction.hpp): each seat's own taken from its seat
+part (`ns::action()`, gathered by `bodyaction::local()`), sent up in the move's body pose (`VrBodyPose::action`) and passed
+on in every avatar (QVR_SVC_AVATAR). Every body is posed from it by the same code: your own from your seat's, another
+player's (a splitscreen seat's copy, a remote client's) from his avatar's, `avatar::poseOther` setting
+`bodyaction::posingOther()` while it poses him. The action's module reads the body through that (its `st()` returns the
+other body's state filled from his action; his view yaw, ground and origin from the Actor), never `cl.viewangles` /
+`cl.onground` / `cl.viewentity` directly in its posing.
+
+- Never gate a body action in the poser on whose body it is (`!posingOther() && flatkick::leg(...)` drew the kick on your
+  own body only: nobody else saw it). `qvr_checks pose_sync` fails on it, and on a new `ns::leg / legPosed / footToes /
+  footTurn / footPosed / torso / torsoLean` call in `vr_avatar*.cpp` whose namespace is not a wired body action (listed in
+  Tools/qvr_checks/pose_sync.cpp and taken by vr_bodyaction.cpp's `local()`) or a reviewed local-only source (body
+  tracking).
+- Its sounds too: a sound tied to a body action is heard by every player, positional from the actor. One the game plays
+  (SV_StartSound) already is; one his own client plays (a stomp's swooshes) is played by the other clients from his
+  replicated action (`flatkick::otherSounds` from vr_mpavatar.cpp: seat 0's pass, never a local seat's own player).
+- A new action: give its module a seat part, an `action(bodyaction::State&)`, a kind in `bodyaction::Kind`, read the
+  posed body through `bodyaction::posingOther()`, add it to pose_sync's list, and add a row to `vr_seat_sync_test
+  flatlegs` (Quake/vr/vr_seatsync.cpp `legsActions`: the other seat's copy follows the actor's own body frame by frame).
+
