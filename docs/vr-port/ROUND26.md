@@ -14055,3 +14055,25 @@ His words (2026-12-01, item 20): "DLSS and upscaling do not seem to be correctly
   480x270 per tile at 4 seats, 640x180 -> 960x270 at 2; FSR 360x202 -> 480x270). Shots for review:
   `scratch/split_upscale_{dlss,fsr}_{2,4}seats.png`.
 - Open: the module DLL must ship with the exe (ABI 3: an old qvr_dlss.dll reads as "not installed").
+
+## agrunt 16, 92, 246 on next: bisected (branch agent/agrunt3fix, 2026-12-01)
+
+- **No stale OFS_RETURN behind them.** A scan of Quake/game for OFS_RETURN reads after a typed `qc::` call (which returns
+  in C++ and leaves OFS_RETURN alone; `scratch/agrunt3fix_stale.py` in the questi tree) finds one real case left:
+  `copper/cu_m_hknight.cpp` 1323-1453, `qc::cu_crandom (); qc::cu_hknight_shot (x, F(OFS_RETURN));` (13 sites: Copper's
+  hell knight's magic spread reads a stale value). Not fixed here (not these tests); worth a one-line-each fix.
+- **16 and 246: the 11-30 16:26 promote of his pose keys and grips (985374ebe, in merge 36b3ccb87).** First-parent bisect
+  of 246 (6156755bb good .. 23853b527 bad) ends there; 16 is 274/0 on 6d46bf8c3 and 272/2 on 36b3ccb87.
+  - 246 (drawn runs): his grunt's and enforcer's Main grips (`vr_aggrip.cpp` kind 0 yaw -3.3 -> -87.8, kind 1 -4.2 ->
+    -56.8, from his `vr_agrunt_grips`) turn the gun across the hand; a downed grunt's arm reaches along shoulder-to-target
+    and its wrist (range-clamped) cannot turn the gun's line the rest: `vr_agrunt_debug 2` shows it stuck 56-57 deg off
+    (cone 37.5), one shot then none. With the old two rows 246 is 2/0. Not fixed: the grips are his (auto-promoted).
+    A fix would aim the arm off the target by the gun's angle in the hand (raggoals `aimGoals`' Gun goal), so the wrist
+    has only the rest. With `vr_mock_fast 2` (the baseline runner: nothing drawn) 246 passes 2/0.
+  - 16 (test stale): the dual grunt's right nail pistol was knocked away by the previous case's disarmed pistol, still
+    flying (its line "held in its right hand (left 1)": the left one became its vr_ag_prop); and the rocket launcher's
+    blow-gap search (4 fixed steps towards 3 units) stopped at 2.43. `vr_disarmhull_test.cpp`: each case's
+    `thrown_weapon`s removed with the grunt; the search runs up to 16 steps until within 0.05. 274/0 x3 alone, and in
+    the runner.
+- **92**: passes alone drawn (22/0 x3) but fails under `vr_mock_fast 2` ("two 6: pulled at 0.6 m/s: torn away after
+  1.83 s ... within 2 s", 21/1), as qcidiom11 saw. Not bisected (out of budget): the drawn/undrawn difference is the lead.
