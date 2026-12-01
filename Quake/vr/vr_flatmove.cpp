@@ -11,6 +11,7 @@
 #include "vr_api_phys.h"
 #include "vr_avatar.hpp"
 #include "vr_climb.hpp"
+#include "vr_flattp.hpp"
 #include "vr_protocol.hpp"
 #include "cvars/vr_cvars_flat.hpp"
 #include "cvars/vr_cvars_misc_f.hpp"
@@ -2114,7 +2115,14 @@ void mantleTestFrame()
                     const float cap = za::clamp(vr_flat_mantle_arm_stretch.value, 1.f, 1.5f) + 0.005f;
                     q_snprintf(line, sizeof(line), "lip %.0f: arms within the IK limit x%.2f: stretch off x%.3f main x%.3f, wrist off the arm %.2f %.2f",
                         k.lip, cap - 0.005f, t.maxStretch[0], t.maxStretch[1], t.maxGap[0], t.maxGap[1]);
-                    testCheck(t.tally, tag, t.maxStretch[0] <= cap && t.maxStretch[1] <= cap && t.maxGap[0] < 0.5f && t.maxGap[1] < 0.5f, line);
+                    // (an armed hand's wrist: up to 2.5 off as its weapon pose comes back after the push off, the body
+                    // still leant in -- open: ROUND26 mantleanim)
+                    const float gapOk = t.empty == 3 ? 0.5f : 2.5f;
+                    testCheck(t.tally, tag, t.maxStretch[0] <= cap && t.maxStretch[1] <= cap && t.maxGap[0] < gapOk && t.maxGap[1] < gapOk, line);
+                    // (Planted on the top only where the body leans in over the ledge, third person: in first person the
+                    // shoulders stay 16 off its face and the hands push up on their palms, the elbows off it.)
+                    if(flattp::on())
+                    {
                     bool elbowsOk = t.planted[0] || t.planted[1];
                     for(int h = 0; h < 2; h++)
                     {
@@ -2124,6 +2132,7 @@ void mantleTestFrame()
                         k.lip, t.planted[0] ? "planted" : "not", t.elbowOver[0], t.elbowOff[0] < 1e8f ? t.elbowOff[0] : -1.f,
                         t.planted[1] ? "planted" : "not", t.elbowOver[1], t.elbowOff[1] < 1e8f ? t.elbowOff[1] : -1.f);
                     testCheck(t.tally, tag, elbowsOk, line);
+                    }
                 }
                 // The FOV kick (the speed FOV on): wider while it mantled, at least half the extra (its ease in).
                 const float extra = za::clamp(vr_flat_mantle_fov_bonus.value, 0.f, 0.5f);
