@@ -1,6 +1,7 @@
 // vr_dlss.cpp -- NVIDIA DLSS in flat-screen play (vr_dlss.hpp; docs/vr-port/TEMPORAL.md 9a.7).
 
 #include "vr_dlss.hpp"
+#include "vr_dlssnr.hpp"
 #include "vr_d3dbridge.hpp"
 
 #if defined(_WIN32) && !defined(__ANDROID__)
@@ -556,6 +557,7 @@ void testFrame()
 
 void registerCommands()
 {
+    dlssnr::registerCommands(); // (DLSS 5 through a player's own injector: vr_dlssnr.cpp)
     Cmd_AddCommand("vr_dlss_stats", [] {
         const char* why = reason();
         Con_Printf("dlss: %s, mode %d, %u evaluations, %dx%d -> %dx%d, %u failures\n",

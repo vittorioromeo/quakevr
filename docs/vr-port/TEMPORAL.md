@@ -1064,6 +1064,40 @@ Desktop Screen). All flat-screen only, hidden in VR.
   https://www.tomshardware.com/pc-components/gpus/all-in-one-dlss-unlocked-mod-brings-dlss-5-and-multi-frame-gen-to-rtx-20-30-and-40-series-hybrid-tool-taps-amd-fsr-3-1-to-boost-frame-rates-up-to-6x
 - RenoDX's add-on (RenoDX Discord, #dlss5): https://www.nexusmods.com/site/mods/2228 , https://github.com/clshortfuse/renodx
 
+### 9c.8 As built: the DLSS 5 row (2026-12-01, dlss5opt) and the player's instructions (unsupported)
+
+Route (a) of 9c.4, nothing else: no injector code, no NVIDIA DLL, nothing downloaded; Quake VR never loads or calls them.
+
+- **Detection** (`Quake/vr/vr_dlssnr.cpp`): next to the exe, OptiScaler's DLL (`OptiScaler.dll`, or the proxy names
+  its README uses: `dxgi.dll`, `winmm.dll`, `version.dll`, `dbghelp.dll`, `d3d12.dll`, `wininet.dll`, `winhttp.dll`,
+  `OptiScaler.asi`) **and** `OptiScaler.ini` with a `[DlssNr]` section (mainline OptiScaler has none: the row says
+  so); `nvngx_dlssnr.dll`; `renodx-dlss5.addon64` and `ReShade.ini` (status only: RenoDX's add-on hooks D3D12 DLSS,
+  not ours yet). Whether the proxy is loaded in the process (the module list, by name and folder); its version read
+  from its file's `VS_FIXEDFILEINFO` bytes (never loaded). The card: NVIDIA's rule from `GL_RENDERER` (GeForce RTX
+  50xx desktop/laptop, Blackwell RTX PRO, RTX Spark/GB10).
+- **Row**: Options > Display and Graphics > Scaling, under DLSS Mode: **DLSS 5 Neural Rendering** (`vr_flat_dlss_nr`,
+  Off/On, default Off; flat-screen only, hidden in VR under Hide). Not archived: it mirrors the ini's `[DlssNr]
+  Enabled=` (read at the first look, after the engine's start, so the default stays Off); a change writes only that
+  value (`true`/`false`; spacing, comments, line endings and every other byte kept; the key added under the header
+  when missing), through a temporary file, with `OptiScaler.ini.qvr-backup` made the first time (never overwritten).
+  It applies at the next start. No injector: dimmed with the reason (pointing here). A status line under it (40
+  characters): no injector / no `nvngx_dlssnr.dll` / not an RTX 50 / needs Upscaling DLSS / applies at the next start /
+  "OptiScaler <version>". Debug > Profiling: **DLSS 5 Injector in the Console** (`vr_dlss_nr_status`: everything found).
+- **9c.5's other rows not built**: OptiScaler_DLSSNR documents no ini keys for intensity, tone, model or masks (its
+  overlay sets them), so they wait for NVIDIA's SDK (`sl.dlss_nr`, route c).
+- **Test**: `Misc/quakevr/dlss_nr_test.sh <tree>` (`vr_dlss_nr_test <folder>`: fake injectors in a fresh scratch
+  folder, never the game's; the row's mode on the flat screen and in the mock headset). The On case on a real
+  injector is his to try (it needs his own DLLs; officially an RTX 50).
+
+**Player's instructions (unsupported; nothing from us to download).** DLSS 5 isn't part of Quake VR. A player who
+already uses the third-party **OptiScaler_DLSSNR** fork (GPL-3.0) can try it at their own risk: (1) put its files
+next to `quakevr.exe`, its DLL renamed as its README says for D3D11 games (`dxgi.dll` is the likely one: our DLSS
+creates a D3D11 device; untested), with its `OptiScaler.ini`; (2) put their own copy of `nvngx_dlssnr.dll` there (from
+a game they own; officially it runs on RTX 50 cards only); (3) in Quake VR: Upscaling **DLSS**, then **DLSS 5 Neural
+Rendering On**, and restart; NVIDIA Reflex On gives OptiScaler's overlay (Insert) a swapchain to draw on, where its
+strengths are set. To undo: the row Off (or restore `OptiScaler.ini.qvr-backup`) and remove the injector's files.
+Expect breakage with each new DLSSNR build; report issues to the injector's authors, not to Quake VR.
+
 ## 10. Staged plan and effort
 
 Effort is given in agent rounds (a round is one of our feedback rounds, like ROUND19/20). Each stage ends with
