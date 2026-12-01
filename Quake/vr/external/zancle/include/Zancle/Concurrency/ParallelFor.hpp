@@ -14,6 +14,7 @@
 #include "Zancle/Base/Ctzll.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/InterferenceSize.hpp"
+#include "Zancle/Base/Popcountll.hpp"
 #include "Zancle/Base/SizeT.hpp"
 
 #include "Zancle/Trait/RemoveReference.hpp"
@@ -136,7 +137,7 @@ public:
     ////////////////////////////////////////////////////////////
     [[nodiscard]] SizeT getSlotsInUse() const noexcept
     {
-        return static_cast<SizeT>(__builtin_popcountll(m_usedMask.loadRelaxed()));
+        return static_cast<SizeT>(ZA_POPCOUNTLL(m_usedMask.loadRelaxed()));
     }
 
 private:

@@ -14722,6 +14722,16 @@ Checklist tidy: no ticked line to retire; [New] (25 lines) sorted into sections 
 - `Misc/quakevr/iw_diff.py` (0.4 s): per Ironwail file lines, hunks, marked hunks, hunk classes a/b/c/d; `--batches`, `--md N`, `--check [--strict]` (off by default). Plan, one marker convention (`// QVR: why`, `// QVR BEGIN: why` / `// QVR END`) and the 9 batches: `IRONWAIL_ISOLATION.md`.
 - Totals vs base `1eabd0df`: 151 of 179 files touched, +28277/-7107, 4235 hunks, 58% marked (70% of lines), 1757 unmarked (123 include-only); the includes rounds split quakedef.h into 25 new headers and rewrote 54 files' include lists. No source edits.
 
+## Zancle vendored from upstream master (branch agent/zanclemaster, 2026-12-01)
+
+- Upstream branch is now `master` (his word, 2026-12-01). Vendored `826841b2` (the merge of vittorioromeo/zancle#28, which
+  took our local edits upstream); was `2f8a1ca5` plus the zancle3 commits and local edits. `zancle_vendor.py --update`
+  changed 2 files (#28's review tweaks: `ParallelFor.hpp` uses `ZA_POPCOUNTLL`; `ThreadPool.cpp` keeps the idle hook in
+  `za::Atomic` and uses `I64`) and added none; every other vendored file already matched. No local changes remain.
+- `--list-unused`: 9 headers nothing includes went (`Base/FloatTypes`, `Geometry/Priv/Vec2Base`, `Math/ClampMacro`,
+  `Cosh`, `Frexp`, `Ldexp`, `Nextafter`, `Rint`, `Trunc`); 206 files remain. `zancle.vcxproj` regenerated.
+- `external/zancle/README.md` and ZANCLE_REPORT.md name `master`; archive/ is history and keeps the old branch names.
+- Checks: Windows Release and Android builds clean, 0 warnings; `vr_jobs_test` 15/0 and an e1m1 smoke.
 ## iwmove1: menu.c and menu.h isolated and marked, batch B1 (branch agent/iwmove1, 2026-12-01)
 
 - B1 of `IRONWAIL_ISOLATION.md`: `menu.c` +2010/-1432, 46% marked -> +1136/-1493, 100%; `menu.h` +56/-6, 64% -> +68/-6, 100%;
@@ -14778,3 +14788,6 @@ Checklist tidy: no ticked line to retire; [New] (25 lines) sorted into sections 
 - Tests: con_view test 31/0, targeted baseline (settings_page, changelevel_signon, xr_runtime) green, smoke e1m1.
   vr_seat_test 68/2 ("seat 3 has none of flat play's / the hands' parts made"): the code is identical to origin/next,
   so not this branch's; ROUND26 last recorded 70/0.
+
+## vrstartonly (round25)
+- vrstart's four world menu panels showed in Dimension of the Past's start (and any map loaded after vrstart): vr_worldui.cpp readMap() skipped re-reading when cl.worldmodel's pointer matched, but the next map's model reuses the slot. Now keyed on the model pointer, entity text pointer and file name. Checked headless (-game dopa): vrstart 4, e5start 0, start 0, vrstart 4, vrtutorial 5 (its own tutorial panels).
