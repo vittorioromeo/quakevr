@@ -392,7 +392,8 @@ def apply(only):
                 decls.setdefault(m.group(1), []).append((p, ra + m.start(2), m.group(2)))
     pointers = set()
     for text in texts.values():
-        pointers |= set(re.findall(r'&qc::(\w+)', text))
+        # (the table's `&qc::f`, QVR_TEST_FN's bare `qc::f`: any reference that isn't a call)
+        pointers |= set(re.findall(r'\bqc::(\w+)\b(?!\s*\()', text))
     pure = {f for f, v in info.items() if not v[1] and not v[3]}
     changed = True
     while changed:
@@ -479,6 +480,17 @@ def apply(only):
     calls = 0
     for p, i, j, f in sites:
         if f not in cand:
+            continue
+        # a call that already passes one argument more than the definition takes passes self (a merge of a file
+        # converted on one side and taken from the other: rerun --apply after taking it)
+        nparams = 0 if not funcs[f][0][2].strip() else funcs[f][0][2].count(',') + 1
+        depth = 0
+        nargs = 0 if not codes[p][i + 1:j].strip() else 1
+        for ch in codes[p][i + 1:j]:
+            depth += ch in '([{'
+            depth -= ch in ')]}'
+            nargs += ch == ',' and depth == 0
+        if nargs == nparams + 1:
             continue
         ok = any(a <= i < b and k for a, b, k in selfok.get(p, []))
         arg = 'self' if ok else ('game::self ()' if 'game_ent.h' in texts[p] else 'G->self')
