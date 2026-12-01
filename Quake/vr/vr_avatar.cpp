@@ -1752,9 +1752,18 @@ void solveArm(Body& b, int side, const HandPose& handPose)
         // Down and back in the player's upright frame (not the tilted chest's cUp, which leans back on a swinging rope
         // so -cUp pointed forward into the camera). Kept unnormalized after orthogonalization against armDir and uOut
         // so it vanishes smoothly (never sign-flipping during a pole slide) and still has dot(uDown, worldOut) == 0.
-        const glm::vec3 downRef    = glm::normalize(-UP - b.fwd * 0.5f);
-        const glm::vec3 uDown      = downRef - armDir * glm::dot(downRef, armDir) - uOut * glm::dot(downRef, uOut);
-        const float     wide       = za::clamp(vr_rope_elbow_wide.value, 0.f, 10.f);
+        const glm::vec3 downRef = glm::normalize(-UP - b.fwd * 0.5f);
+        const glm::vec3 uDown   = downRef - armDir * glm::dot(downRef, armDir) - uOut * glm::dot(downRef, uOut);
+        // (ropeclimb3c: flat-screen play's own, vr_flat_rope_elbow_wide: the palms turned towards the torso bring the elbows in)
+        // (ropeclimb3d: under a level bar faced along it, vr_flat_rope_bar_elbow_wide: the elbows hang under the hands,
+        // the forearms up into the palm-down fists, the wrists straight; the upright rope's wide elbows bent them ~60)
+        const bool      flatOwn    = localFlat() && !posingOther();
+        const float     wide       = za::clamp(flatOwn ? (climb::flatBarHand(side == 0 ? HAND_OFF : HAND_MAIN)
+                                                              ? vr_flat_rope_bar_elbow_wide.value
+                                                              : vr_flat_rope_elbow_wide.value)
+                                                       : vr_rope_elbow_wide.value,
+                                               0.f,
+                                               10.f);
         const float     downEffect = za::max(0.f, -glm::dot(uDown, UP));
         const float     downW      = 0.8f + za::max(0.f, glm::dot(uOut, UP)) * downEffect * wide * 0.9f;
         const glm::vec3 way        = safeNormalize(uOut * wide + uDown * downW, uOut);

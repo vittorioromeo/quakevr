@@ -179,6 +179,9 @@ float drawnHand(const hands::State& s, int hand, const glm::mat3& handTurn, glm:
 // Client (ropes8a): the drawn `hand` on a rope or a pole: its axis as drawn at the hand (`at`, its way up `up`), its
 // thickness, how far the hand is drawn on it (`weight`, 0..1). False: not on one. (vr_view_hands.cpp: the grip round it.)
 [[nodiscard]] bool ropeLine(int hand, glm::vec3& at, glm::vec3& up, float& thickness, float& weight);
+// (ropeclimb3d) Client: whether `hand` is drawn on a level bar faced along it in flat-screen play (hand over hand: the
+// palm-down grip, vr_flat_rope_bar_palm_down; the elbows vr_flat_rope_bar_elbow_wide).
+[[nodiscard]] bool flatBarHand(int hand);
 // Client (tutorial): the drawn `hand` gripping a thin round rung (vr_climb_rung_grip; vr_climb.cpp findRung): its axis
 // at the hand (`axis`, its way `along`), its thickness, how far the hand is drawn on it (`weight`). False: not on one.
 [[nodiscard]] bool rungHeld(int hand, glm::vec3& axis, glm::vec3& along, float& thickness, float& weight);
@@ -198,6 +201,8 @@ float drawnHand(const hands::State& s, int hand, const glm::mat3& handTurn, glm:
 // Client: how far the drawn `hand` is on its hold, as drawnHand last made it (0..1): a flat mantle's free hand leaves
 // the other hand's gun for it (vr_view_hands.cpp).
 [[nodiscard]] float drawnShare(int hand);
+// Client (ropeclimb3c): how far the drawn `hand` has come from its last hold to its new one (0..1; 1: on it, not moving).
+[[nodiscard]] float drawnAlong(int hand);
 // Client (mantleanim): the drawn `hand` posed by a flatscreen mantle's forearms on the ledge (vr_flat_mantle_arms;
 // vr_climb.cpp mantlePlant): how far (0..1; the arm's IK stretch kept to vr_flat_mantle_arm_stretch by it); its planted
 // elbow's place on the ledge (`elbow`) and how far the elbow is pulled there (mantleElbow: the arm's pole, vr_avatar.cpp);
