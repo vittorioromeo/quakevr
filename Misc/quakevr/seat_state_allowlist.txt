@@ -268,8 +268,8 @@ Quake/gl_texmgr.c|gl_max_texture_size
 Quake/gl_texmgr.c|gl_palette_buffer
 Quake/gl_texmgr.c|gl_palette_lut
 Quake/gl_texmgr.c|gl_samplers
-Quake/gl_texmgr.c|gl_stalelatent
-Quake/gl_texmgr.c|gl_staleskips
+Quake/vr/iw/gl_texmgr_skippedbind.c|gl_stalelatent
+Quake/vr/iw/gl_texmgr_skippedbind.c|gl_staleskips
 Quake/gl_texmgr.c|gl_texfilter
 Quake/gl_texmgr.c|gl_texfilter_smooth
 Quake/gl_texmgr.c|glmode_idx

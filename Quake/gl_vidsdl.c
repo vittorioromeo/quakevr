@@ -96,8 +96,8 @@ vmode_t	modelist[MAX_MODE_LIST];
 int		nummodes;
 
 static qboolean	vid_initialized = false;
-static unsigned	vid_framesdrawn; // seat-shared: the window's; QVR: frames GL_EndRendering drew (VID_LoadingLastFrame: the loading panel's backdrop)
-static qboolean	vid_lastpresented; // seat-shared: the window's; QVR: the last of them presented (else left in the back buffer: VR_SkipSwap)
+static unsigned	vid_framesdrawn; // QVR: seat-shared: the window's; QVR: frames GL_EndRendering drew (VID_LoadingLastFrame: the loading panel's backdrop)
+static qboolean	vid_lastpresented; // QVR: seat-shared: the window's; QVR: the last of them presented (else left in the back buffer: VR_SkipSwap)
 
 static SDL_Window	*draw_context;
 static SDL_GLContext	gl_context;
@@ -146,7 +146,7 @@ unsigned glstate;
 GLint ssbo_align;
 GLint ubo_align;
 static GLuint globalvao;
-unsigned int gl_attribserial; // seat-shared: the GL context's state. QVR (questopt5-12): every vertex attribute pointer set (glquake.h)
+unsigned int gl_attribserial; // QVR: seat-shared: the GL context's state. QVR (questopt5-12): every vertex attribute pointer set (glquake.h)
 
 #define QGL_DEFINE_FUNC(ret, name, args) ret (APIENTRYP GL_##name##Func) args = NULL;
 QGL_ALL_FUNCTIONS(QGL_DEFINE_FUNC)

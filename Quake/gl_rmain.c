@@ -21,6 +21,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 // r_main.c
 
+// QVR BEGIN: includes (includes rounds: explicit lists, quakedef.h split)
 #include "q_stdinc.h" /* (the C library its included pieces call) */
 #include <stdio.h>
 #include <stdlib.h>
@@ -62,6 +63,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "refdef.h"
 #include "cvar_type.h"
 #include "vr/vr_api_render.h"
+// QVR END
 
 qboolean	r_cache_thrash;		// compatability
 
@@ -172,6 +174,7 @@ float	map_fallbackalpha;
 
 qboolean r_fullbright_cheatsafe, r_lightmap_cheatsafe, r_drawworld_cheatsafe; //johnfitz
 
+// QVR: was cvar_t r_scale = {"r_scale", "1", CVAR_ARCHIVE}; (flatscale: vr_flat_render_scale replaced r_scale)
 //==============================================================================
 //
 // FRAMEBUFFERS
@@ -188,11 +191,13 @@ GL_CreateFBOAttachment
 */
 static GLuint GL_CreateFBOAttachmentSized (GLenum format, int samples, GLenum filter, const char *name, int width, int height); // QVR (flatscale)
 static GLuint GL_CreateFBOAttachment (GLenum format, int samples, GLenum filter, const char *name)
+// QVR BEGIN: flatscale: the attachments sized (the scene's targets can be larger than the window)
 {
 	return GL_CreateFBOAttachmentSized (format, samples, filter, name, vid.width, vid.height);
 }
 
 static GLuint GL_CreateFBOAttachmentSized (GLenum format, int samples, GLenum filter, const char *name, int width, int height)
+// QVR END
 {
 	GLenum target = samples > 1 ? GL_TEXTURE_2D_MULTISAMPLE : GL_TEXTURE_2D;
 	GLuint texnum;
@@ -202,14 +207,16 @@ static GLuint GL_CreateFBOAttachmentSized (GLenum format, int samples, GLenum fi
 	GL_ObjectLabelFunc (GL_TEXTURE, texnum, -1, name);
 	if (samples > 1)
 	{
-		GL_TexStorage2DMultisampleFunc (target, samples, format, width, height, GL_FALSE);
+		GL_TexStorage2DMultisampleFunc (target, samples, format, width, height, GL_FALSE); // QVR: flatscale: its own size (was vid.width, vid.height)
 	}
 	else
 	{
+		// QVR BEGIN: the eyes' scene foveated (vr_gl_foveation), before its storage
 		int foveation = VR_SceneAttachmentFoveation (name); // QVR: the eyes' scene foveated (vr_gl_foveation), before its storage
 		if (foveation)
 			glTexParameteri (target, 0x8BFB, foveation); // GL_TEXTURE_FOVEATED_FEATURE_BITS_QCOM
 		GL_TexStorage2DFunc (target, 1, format, width, height);
+		// QVR END
 		glTexParameteri (target, GL_TEXTURE_MAG_FILTER, filter);
 		glTexParameteri (target, GL_TEXTURE_MIN_FILTER, filter);
 	}
@@ -273,6 +280,7 @@ GL_CreateFrameBuffers
 */
 void GL_CreateFrameBuffers (void)
 {
+	// QVR BEGIN: the eyes' scene is float with vr_tonemap
 	GLenum color_format = VR_SceneColorFormat (GL_RGB10_A2); // QVR: the eyes' is float with vr_tonemap
 	GLenum depth_format = VR_SceneDepthFormat (GL_DEPTH24_STENCIL8); // QVR: the eyes' is float (vr_depth_float)
 	// QVR (flatscale): the scene's targets larger than the window's for vr_flat_render_scale above 1 (1 for the eyes')
@@ -283,6 +291,7 @@ void GL_CreateFrameBuffers (void)
 	framebufs.scene_height = sceneh;
 	framebufs.scene_factor = factor;
 	gl_framebufs_serial++;
+	// QVR END
 
 	/* query MSAA limits */
 	glGetIntegerv (GL_MAX_COLOR_TEXTURE_SAMPLES, &framebufs.max_color_tex_samples);
@@ -305,7 +314,7 @@ void GL_CreateFrameBuffers (void)
 	if (framebufs.scene.samples > 1 && VR_GLSafeOff (VR_GLSAFE_MSAA)) // QVR: safe mode (vr/vr_glsafe.cpp)
 		framebufs.scene.samples = 1;
 
-	framebufs.scene.color_tex = GL_CreateFBOAttachmentSized (color_format, framebufs.scene.samples, GL_NEAREST, "scene colors", scenew, sceneh);
+	framebufs.scene.color_tex = GL_CreateFBOAttachmentSized (color_format, framebufs.scene.samples, GL_NEAREST, "scene colors", scenew, sceneh); // QVR: flatscale: the scene's targets' size (VR_SceneTargetFactor)
 	framebufs.scene.depth_stencil_tex = GL_CreateFBOAttachmentSized (depth_format, framebufs.scene.samples, GL_NEAREST, "scene depth/stencil", scenew, sceneh);
 	framebufs.scene.fbo = GL_CreateSimpleFBO (framebufs.scene.samples > 1 ? GL_TEXTURE_2D_MULTISAMPLE : GL_TEXTURE_2D,
 		framebufs.scene.color_tex,
@@ -315,7 +324,7 @@ void GL_CreateFrameBuffers (void)
 	);
 
 	/* weighted blended order-independent transparency (accum + revealage, potentially multisampled */
-	framebufs.oit.accum_tex = GL_CreateFBOAttachmentSized (GL_RGBA16F, framebufs.scene.samples, GL_NEAREST, "oit accum", scenew, sceneh);
+	framebufs.oit.accum_tex = GL_CreateFBOAttachmentSized (GL_RGBA16F, framebufs.scene.samples, GL_NEAREST, "oit accum", scenew, sceneh); // QVR: flatscale: the scene's targets' size (VR_SceneTargetFactor)
 	framebufs.oit.revealage_tex = GL_CreateFBOAttachmentSized (GL_R8, framebufs.scene.samples, GL_NEAREST, "oit revealage", scenew, sceneh);
 	framebufs.oit.fbo_scene = GL_CreateFBO (framebufs.scene.samples > 1 ? GL_TEXTURE_2D_MULTISAMPLE : GL_TEXTURE_2D,
 		framebufs.oit.mrt, 2,
@@ -327,7 +336,7 @@ void GL_CreateFrameBuffers (void)
 	/* resolved scene framebuffer (color only) */
 	if (framebufs.scene.samples > 1)
 	{
-		framebufs.resolved_scene.color_tex = GL_CreateFBOAttachmentSized (color_format, 1, GL_NEAREST, "resolved scene colors", scenew, sceneh);
+		framebufs.resolved_scene.color_tex = GL_CreateFBOAttachmentSized (color_format, 1, GL_NEAREST, "resolved scene colors", scenew, sceneh); // QVR: flatscale: the scene's targets' size (VR_SceneTargetFactor)
 		framebufs.resolved_scene.fbo = GL_CreateSimpleFBO (GL_TEXTURE_2D, framebufs.resolved_scene.color_tex, 0, 0, "resolved scene fbo");
 	}
 	else
@@ -395,10 +404,12 @@ void GL_PostProcess (void)
 	if (!GL_NeedsPostprocess ())
 		return;
 
+	// QVR BEGIN: an eye's gamma and contrast are the headset's own (vr_gamma, vr_contrast)
 	gamma = vid_gamma.value;
 	contrast = q_min (2.0f, q_max (1.0f, vid_contrast.value));
 	VR_PostProcessGamma (&gamma, &contrast); // QVR: an eye's are the headset's own (vr_gamma, vr_contrast)
 
+	// QVR END
 	GL_BeginGroup ("Postprocess");
 
 	palidx =  GLPalette_Postprocess ();
@@ -414,12 +425,14 @@ void GL_PostProcess (void)
 	GL_BindNative (GL_TEXTURE1, GL_TEXTURE_3D, gl_palette_lut);
 	GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 0, gl_palette_buffer[palidx], 0, 256 * sizeof (GLuint));
 	if (variant != 2) // some AMD drivers optimize out the uniform in variant #2
+		// QVR BEGIN: the view's drawn and allocated sizes (vr/vr_stereo.cpp: dynamic resolution)
 		GL_Uniform4fFunc (0, gamma, contrast, 1.f/r_refdef.scale, dither);
 	VR_PostProcessView (); // QVR: the view's drawn and allocated sizes (vr/vr_stereo.cpp: under dynamic resolution, a part of the targets is drawn)
 	GL_Uniform1fFunc (1, VR_PostProcessBloom ()); // QVR: an eye's glow (vr_bloom.cpp)
 	VR_PostProcessWater (); // QVR: an eye's underwater wobble (vr/vr_water.cpp)
 	if (variant == 0)
 		VR_PostProcessTone (); // QVR: an eye's tone curve, grade and dither (vr/vr_tonemap.cpp)
+		// QVR END
 
 	glDrawArrays (GL_TRIANGLES, 0, 3);
 
@@ -622,21 +635,21 @@ void GL_DepthRange (zrange_t range)
 	{
 	default:
 	case ZRANGE_FULL:
-		GL_DepthRangefFunc (0.f, 1.f);
+		GL_DepthRangefFunc (0.f, 1.f); // QVR: OpenGL ES has only glDepthRangef (was glDepthRange)
 		break;
 
 	case ZRANGE_VIEWMODEL:
 		if (gl_clipcontrol_able)
-			GL_DepthRangefFunc (0.7f, 1.f);
+			GL_DepthRangefFunc (0.7f, 1.f); // QVR: OpenGL ES has only glDepthRangef (was glDepthRange)
 		else
-			GL_DepthRangefFunc (0.f, 0.3f);
+			GL_DepthRangefFunc (0.f, 0.3f); // QVR: OpenGL ES has only glDepthRangef (was glDepthRange)
 		break;
 
 	case ZRANGE_NEAR:
 		if (gl_clipcontrol_able)
-			GL_DepthRangefFunc (1.f, 1.f);
+			GL_DepthRangefFunc (1.f, 1.f); // QVR: OpenGL ES has only glDepthRangef (was glDepthRange)
 		else
-			GL_DepthRangefFunc (0.f, 0.f);
+			GL_DepthRangefFunc (0.f, 0.f); // QVR: OpenGL ES has only glDepthRangef (was glDepthRange)
 		break;
 	}
 }
@@ -898,6 +911,7 @@ void ExtractFrustumPlane (float mvp[16], int axis, float ndcval, qboolean flip, 
 R_SetFrustum
 ===============
 */
+// QVR BEGIN: R_SetFrustum's matrices in a function of their own, shared with R_StereoViewMatrices
 /*
 =============
 R_ViewMatrices -- QVR
@@ -906,14 +920,16 @@ The projection and view matrices of r_refdef's view at fov fovx x fovy (R_SetFru
 =============
 */
 static void R_ViewMatrices (float fovx, float fovy, float proj[16], float view[16], float *outznear)
+// QVR END
 {
 	float w, h, d;
 	float znear, zfar;
+	// QVR: was float logznear, logzfar; (in R_SetFrustum below: R_ViewMatrices has the matrices)
 	float translation[16];
 	float rotation[16];
 
 	// reduce near clip distance at high FOV's to avoid seeing through walls
-	w = 1.f / tanf (DEG2RAD (fovx) * 0.5f);
+	w = 1.f / tanf (DEG2RAD (fovx) * 0.5f); // QVR: R_ViewMatrices' own fov (was r_fovx, r_fovy)
 	h = 1.f / tanf (DEG2RAD (fovy) * 0.5f);
 	d = 12.f * q_min (w, h);
 	znear = CLAMP (0.5f, d, 4.f);
@@ -923,13 +939,14 @@ static void R_ViewMatrices (float fovx, float fovy, float proj[16], float view[1
 	VR_OverrideProjection (proj); // QVR
 
 	// View matrix
-	RotationMatrix(view, DEG2RAD(-r_refdef.viewangles[ROLL]), 0);
+	RotationMatrix(view, DEG2RAD(-r_refdef.viewangles[ROLL]), 0); // QVR: R_ViewMatrices' own matrix (was r_matview)
 	RotationMatrix(rotation, DEG2RAD(-r_refdef.viewangles[PITCH]), 1);
-	MatrixMultiply(view, rotation);
+	MatrixMultiply(view, rotation); // QVR: R_ViewMatrices' own matrix (was r_matview)
 	RotationMatrix(rotation, DEG2RAD(-r_refdef.viewangles[YAW]), 2);
-	MatrixMultiply(view, rotation);
+	MatrixMultiply(view, rotation); // QVR: R_ViewMatrices' own matrix (was r_matview)
 
 	TranslationMatrix(translation, -r_refdef.vieworg[0], -r_refdef.vieworg[1], -r_refdef.vieworg[2]);
+	// QVR BEGIN: R_SetFrustum split around R_ViewMatrices (shared with R_StereoViewMatrices)
 	MatrixMultiply(view, translation);
 	*outznear = znear;
 }
@@ -959,6 +976,7 @@ void R_SetFrustum (void)
 	zfar = gl_farclip.value;
 	VR_PortalClip (r_matproj, r_matview); // QVR: through a teleporter, the near plane its plane (vr/vr_portals.cpp)
 	VR_TemporalProjection (r_matproj, r_matview); // QVR: the eye's sub-pixel jitter (vr_taa), its motion vectors' block
+	// QVR END
 
 	// View projection matrix
 	memcpy(r_matviewproj, r_matproj, 16 * sizeof(float));
@@ -995,12 +1013,14 @@ GL_NeedsPostprocess
 */
 qboolean GL_NeedsPostprocess (void)
 {
+	// QVR BEGIN: an offscreen camera always has a target
 	return vid_gamma.value != 1.f || vid_contrast.value != 1.f || softemu || R_GetEffectiveAlphaMode () == ALPHAMODE_OIT
 		|| VR_RenderingEye () || VR_PortalDrawing () // QVR: an offscreen camera always has a target
 		|| VR_FlatBulletTimeLook () // QVR: flatscreen play's bullet time look, drawn by the post-process
 		|| VR_WaterPostProcess () // QVR: a flat screen's view under water: its wobble (vr/vr_water.cpp)
 		|| VR_FlatLook () // QVR: flatscreen play's look, drawn over the view in the post-process's target (vr/vr_flatlook.cpp)
 		|| VR_FlatNearPlane () > 0.f; // QVR: the window's own depth is not the float one flatscreen play's near plane asks
+	// QVR END
 }
 
 /*
@@ -1008,54 +1028,7 @@ qboolean GL_NeedsPostprocess (void)
 R_SetupGL
 =============
 */
-/*
-=============
-R_SceneViewport -- QVR
-
-The viewport R_SetupGL sets for the scene (x, y, width, height), without a glGet.
-=============
-*/
-void R_SceneViewport (int viewport[4])
-{
-	if (!GL_NeedsSceneEffects ())
-	{
-		viewport[0] = glx + r_refdef.vrect.x;
-		viewport[1] = gly + glheight - r_refdef.vrect.y - r_refdef.vrect.height;
-		viewport[2] = r_refdef.vrect.width;
-		viewport[3] = r_refdef.vrect.height;
-	}
-	else
-	{
-		viewport[0] = 0;
-		viewport[1] = 0;
-		R_SceneDrawnSize (&viewport[2], &viewport[3]);
-	}
-}
-
-/*
-=============
-R_SceneDrawnSize -- QVR (flatscale)
-
-The scene's drawn part, from its targets' corner: r_refdef.vrect at 1/r_refdef.scale (vr_flat_render_scale's for the
-window, a gate's deeper view's), within the targets.
-=============
-*/
-void R_SceneDrawnSize (int *w, int *h)
-{
-	float scale = r_refdef.scale > 0.f ? r_refdef.scale : 1.f;
-	if (VR_DlssDrawn ()) // QVR: DLSS wrote the view back at its full size (vr/vr_dlss.cpp): the warp takes it as native
-		scale = 1.f;
-	*w = (int) (r_refdef.vrect.width / scale + 0.001f);
-	*h = (int) (r_refdef.vrect.height / scale + 0.001f);
-	if (framebufs.scene_width > 0)
-	{
-		*w = q_min (*w, framebufs.scene_width);
-		*h = q_min (*h, framebufs.scene_height);
-	}
-	*w = q_max (*w, 1);
-	*h = q_max (*h, 1);
-}
-
+#include "vr/iw/gl_rmain_sceneviewport.c" // QVR: flatscale: the scene's viewport and drawn size without a glGet (moved out as it was)
 void R_SetupGL (void)
 {
 	int viewport[4];
@@ -1065,13 +1038,16 @@ void R_SetupGL (void)
 		GL_BindFramebufferFunc (GL_FRAMEBUFFER, GL_NeedsPostprocess () ? framebufs.composite.fbo : 0u);
 		framesetup.scene_fbo = framebufs.composite.fbo;
 		framesetup.oit_fbo = framebufs.oit.fbo_composite;
+	// QVR: was glViewport (glx + r_refdef.vrect.x, ...); (R_SceneViewport below, for both)
 	}
 	else
 	{
 		GL_BindFramebufferFunc (GL_FRAMEBUFFER, framebufs.scene.fbo);
 		framesetup.scene_fbo = framebufs.scene.fbo;
 		framesetup.oit_fbo = framebufs.oit.fbo_scene;
+	// QVR: was glViewport (0, 0, r_refdef.vrect.width / r_refdef.scale, ...); (R_SceneViewport below, for both)
 	}
+	// QVR BEGIN: the scene's viewport without a glGet (R_SceneViewport); back to the translucent pass's target
 	R_SceneViewport (viewport);
 	glViewport (viewport[0], viewport[1], viewport[2], viewport[3]);
 }
@@ -1089,6 +1065,7 @@ void R_RestoreTranslucentTarget (void)
 	R_SetupGL ();
 	if (R_GetEffectiveAlphaMode () == ALPHAMODE_OIT)
 		GL_BindFramebufferFunc (GL_FRAMEBUFFER, framesetup.oit_fbo);
+	// QVR END
 }
 
 /*
@@ -1105,6 +1082,7 @@ void R_Clear (void)
 	GL_SetState (glstate & ~GLS_NO_ZWRITE); // make sure depth writes are enabled
 	GL_SampleShading (true); // QVR: (vr_gl_sample_shading changed: by the scene's start)
 	glStencilMask (~0u);
+	// QVR BEGIN: splitscreen: the view's own tile cleared, the other seats' drawn tiles kept
 	if (SCR_SeatsDrawn () > 1) // QVR: splitscreen: the view's own tile cleared, the other seats' drawn tiles kept
 	{
 		int viewport[4];
@@ -1115,6 +1093,7 @@ void R_Clear (void)
 		glDisable (GL_SCISSOR_TEST);
 		return;
 	}
+	// QVR END
 	glClear (clearbits);
 }
 
@@ -1187,10 +1166,12 @@ void R_SetupView (void)
 		r_framedata.screendither = 0.f;
 		r_framedata.texturedither = 0.f;
 	}
+	// QVR BEGIN: above 1 in the eyes' float scene (vr_tonemap)
 	r_framedata.scenetone[0] = VR_SceneTone (); // QVR: above 1 in the eyes' float scene (vr_tonemap)
 	VR_EntityGlowColor (&r_framedata.scenetone[1]); // QVR: the force grab glow's colour (the player's hue, vr/vr_fgfx.cpp)
 	VR_WoundFrameData (&r_framedata.water3[2]); // QVR: your own wounds' relief (vr/vr_wounds.cpp)
 	VR_RetroLightFrameData (&r_framedata.retrolight[0][0]); // QVR: retro lighting (vr/vr_retrolight.cpp)
+	// QVR END
 
 	Fog_SetupFrame (); //johnfitz
 	Sky_SetupFrame ();
@@ -1206,7 +1187,7 @@ void R_SetupView (void)
 	r_viewleaf = Mod_PointInLeaf (r_origin, cl.worldmodel);
 	r_viewleaf = VR_PortalViewLeaf (r_viewleaf); // QVR: through a teleporter, the destination's (its PVS, its contents; vr/vr_portals.cpp)
 
-	V_SetContentsColor (VR_LiquidContents (cl.worldmodel, r_origin, r_viewleaf->contents));
+	V_SetContentsColor (VR_LiquidContents (cl.worldmodel, r_origin, r_viewleaf->contents)); // QVR: liquid contents from the view's spot (VR_LiquidContents: vr_water.cpp)
 	V_CalcBlend ();
 
 	//johnfitz -- calculate r_fovx and r_fovy here
@@ -1216,7 +1197,7 @@ void R_SetupView (void)
 	if (r_waterwarp.value)
 	{
 		int contents = Mod_PointInLeaf (r_origin, cl.worldmodel)->contents;
-		contents = VR_LiquidContents (cl.worldmodel, r_origin, contents);
+		contents = VR_LiquidContents (cl.worldmodel, r_origin, contents); // QVR: liquid contents from the view's spot (VR_LiquidContents: vr_water.cpp)
 		qboolean forced = M_ForcedUnderwater ();
 		if (contents == CONTENTS_WATER || contents == CONTENTS_SLIME || contents == CONTENTS_LAVA || cl.forceunderwater || forced)
 		{
@@ -1239,11 +1220,13 @@ void R_SetupView (void)
 	VR_ProfileEnd (); // QVR
 
 	R_SetFrustum ();
+	// QVR BEGIN: the decals' frame (vr/vr_decals.cpp, vr/vr_permdecals.cpp), profiled
 	VR_ProfileBegin ("decals frame"); // QVR: profile
 	VR_DecalsFrame (r_framedata.decalclock); // QVR: the decals on the world (vr/vr_decals.cpp)
 	VR_DecalCarveFrame (r_framedata.decalcarve); // QVR: ... carved (vr/vr_decals.cpp)
 	VR_PermDecalsFrame (r_framedata.permdecals); // QVR: and those baked for good (vr/vr_permdecals.cpp)
 	VR_ProfileEnd (); // QVR
+	// QVR END
 
 	VR_ProfileBegin ("mark surfaces"); // QVR: profile
 	R_MarkSurfaces (); //johnfitz -- create texture chains from PVS
@@ -1257,10 +1240,12 @@ void R_SetupView (void)
 
 	VR_ProfileBeginGPU ("lights"); // QVR: profile (clustering)
 	R_PushDlights ();
+	// QVR BEGIN: the ES profile's late world cull (C4v), profiled
 	VR_ProfileEnd (); // QVR
 	VR_ProfileBegin ("world lit cull"); // QVR: profile
 	R_MarkSurfacesLate (); // QVR: the ES profile's world cull, knowing the lights reaching the world (C4v)
 	VR_ProfileEnd (); // QVR
+	// QVR END
 
 	//johnfitz -- cheat-protect some draw modes
 	r_fullbright_cheatsafe = r_lightmap_cheatsafe = false;
@@ -1342,6 +1327,7 @@ void R_DrawEntitiesOnList (qboolean alphapass) //johnfitz -- added parameter
 		VR_DebugAliasBatchesBegin ();
 
 	ofs = cl_modtype_ofs + (alphapass ? 1 : 0);
+	// QVR BEGIN: single-pass stereo: the multiview pass draws the opaque scene once for both eyes
 	stereophase = alphapass ? 0 : VR_StereoSinglePhase (); // QVR: single-pass stereo: the multiview pass (1) draws the opaque
 	// world, brush models and the alias models away from the eyes; an eye's own view after it (2) the rest
 	aliasents = entlist + ofs[2*mod_alias]; // QVR: the alias models this pass draws after the world
@@ -1400,13 +1386,16 @@ void R_DrawEntitiesOnList (qboolean alphapass) //johnfitz -- added parameter
 	if (!alphapass) // QVR (questopt5-8): by program (the translucent ones keep their sorted order)
 		aliasents = R_AliasSortByProgram (aliasents, aliascount);
 	R_DrawAliasModelsZoned (aliasents, aliascount, alphapass);
+	// QVR END
 	if (!alphapass)
+		// QVR BEGIN: the models' fragment counts (vr_model_fragments)
 		R_AliasSortDone (aliasents); // QVR
 	VR_ProfileEnd (); // QVR
 	if (modelfragments.left > 0 && !alphapass) // QVR: (vr_model_fragments)
 		R_ModelFragmentsPassDone ();
 	VR_ProfileBeginGPU ("sprite models"); // QVR: profile
 	if (!alphapass && stereophase != 1) // QVR: (per eye)
+		// QVR END
 		R_DrawSpriteModels (entlist + cl_modtype_ofs[2*mod_sprite], cl_modtype_ofs[2*mod_sprite+2] - cl_modtype_ofs[2*mod_sprite]);
 	VR_ProfileEnd (); // QVR
 	r_alias_opaque_pass = false; // QVR
@@ -2135,7 +2124,7 @@ void R_ShowTris (void)
 
 	R_DrawParticles_ShowTris ();
 
-	VR_GLPolygonMode (GL_FILL);
+	VR_GLPolygonMode (GL_FILL); // QVR: OpenGL ES has no glPolygonMode (VR_GLPolygonMode)
 	GL_PolygonOffset (OFFSET_NONE);
 	if (r_showtris.value == 1)
 		GL_DepthRange (ZRANGE_FULL);
@@ -2150,6 +2139,7 @@ void R_ShowTris (void)
 R_BeginTranslucency
 ================
 */
+// QVR BEGIN: this view's OIT targets cleared (at the first translucent draw)
 static qboolean r_oit_cleared; // QVR: this view's OIT targets cleared (at the first translucent draw)
 static qboolean r_oit_inpass; // QVR: between R_BeginTranslucency and R_EndTranslucency (the OIT targets bound)
 int r_oit_views, r_oit_viewsdrawn; // QVR: views with the OIT pass, and those with something translucent (vr_oit_stats)
@@ -2164,10 +2154,12 @@ translucent clears nothing and skips the resolve.
 ================
 */
 void R_PrepareOITDraw (int site)
+// QVR END
 {
 	static const float zeroes[4] = {0.f, 0.f, 0.f, 0.f};
 	static const float ones[4] = {1.f, 1.f, 1.f, 1.f};
 
+	// QVR BEGIN: OIT targets cleared only when a view draws something translucent; their stats (vr_oit_stats)
 	if (r_oit_cleared || !r_oit_inpass)
 		return;
 	r_oit_cleared = true;
@@ -2187,6 +2179,7 @@ void R_OITStats (void)
 	memset (r_oit_firstby, 0, sizeof (r_oit_firstby));
 }
 
+	// QVR END
 static void R_BeginTranslucency (void)
 {
 	GL_BeginGroup ("Translucent objects");
@@ -2194,9 +2187,11 @@ static void R_BeginTranslucency (void)
 	if (R_GetEffectiveAlphaMode () == ALPHAMODE_OIT)
 	{
 		GL_BindFramebufferFunc (GL_FRAMEBUFFER, framesetup.oit_fbo);
+		// QVR BEGIN: OIT: cleared at the first translucent draw (was: GL_ClearBufferfvFunc here, every view)
 		r_oit_cleared = false;
 		r_oit_inpass = true;
 		r_oit_views++;
+		// QVR END
 
 		glEnable (GL_STENCIL_TEST);
 		glStencilMask (2);
@@ -2212,6 +2207,7 @@ R_EndTranslucency
 */
 static void R_EndTranslucency (void)
 {
+	// QVR BEGIN: nothing drawn into them (cleared at the first draw)
 	r_oit_inpass = false;
 	if (R_GetEffectiveAlphaMode () == ALPHAMODE_OIT && !r_oit_cleared) // QVR: nothing drawn into them (cleared at the first draw)
 	{
@@ -2221,6 +2217,7 @@ static void R_EndTranslucency (void)
 		glDisable (GL_STENCIL_TEST);
 	}
 	else if (R_GetEffectiveAlphaMode () == ALPHAMODE_OIT)
+	// QVR END
 	{
 		GL_BeginGroup  ("OIT resolve");
 
@@ -2262,12 +2259,14 @@ void R_RenderScene (void)
 	VR_ProfileBegin ("clear"); // QVR: profile
 	// QVR END
 	R_Clear ();
+	// QVR BEGIN: vr_debug_lrz_probe (Debug > Profiling)
 	VR_ProfileEnd (); // QVR
 	VR_LrzProbe (1); // QVR: vr_debug_lrz_probe (Debug > Profiling)
 	VR_DrawHiddenArea (); // QVR: the lenses' hidden area, skipped by what follows
 	VR_DrawPortalMask (); // QVR: through a teleporter, all but the gate skipped (vr/vr_portals.cpp)
 	}
 	VR_LrzProbe (2); // QVR
+	// QVR END
 
 	Fog_EnableGFog (); //johnfitz
 	VR_ProfileEnd (); // QVR
@@ -2308,18 +2307,22 @@ void R_RenderScene (void)
 	VR_ProfileEnd (); // QVR
 
 	R_EndTranslucency ();
+	// QVR BEGIN: the haze and the particles have no motion vectors (vr/vr_temporal.cpp)
 	VR_ProfileEnd (); // QVR
 
 	VR_TemporalReactive (1); // QVR: the haze and the particles have no motion vectors (vr/vr_temporal.cpp)
 	VR_ProfileBeginGPU ("heat haze"); // QVR: profile
 	VR_DrawHeatHaze (); // QVR: the air shimmering over lava, round explosions and flames (vr/vr_haze.cpp)
 	VR_ProfileEnd (); // QVR
+	// QVR END
 
+	// QVR BEGIN: the particles and the arena x-ray, no motion vectors (vr/vr_temporal.cpp)
 	VR_DrawSceneTranslucent (); // QVR: particles
 	VR_DrawArenaXray (); // QVR: the arena's last foes, outlined through walls (vr/vr_arenaxray.cpp)
 	VR_TemporalReactive (0); // QVR
 
 	VR_ProfileBeginGPU ("view model"); // QVR: profile
+	// QVR END
 	R_DrawViewModel (); //johnfitz -- moved here from R_RenderView -- il8r -- moved for oit reasons
 	VR_ProfileEnd (); // QVR
 	VR_LrzProbe (5); // QVR
@@ -2331,12 +2334,14 @@ void R_RenderScene (void)
 	R_ShowSkeletons ();
 
 	R_ShowPointFile ();
+// QVR BEGIN: vr_gl_probe 3 to 5 (Debug > Startup)
 
 	{ // QVR: vr_gl_probe 3 to 5 (Debug > Startup)
 		extern GLuint gl_bmodel_vbo, gl_bmodel_ibo;
 		extern size_t gl_bmodel_ibo_size;
 		VR_GLProbeSceneEnd (gl_bmodel_vbo, gl_bmodel_ibo, (int)sizeof (glvert_t), (int)q_min (gl_bmodel_ibo_size / 4, (size_t)65536));
 	}
+// QVR END
 }
 
 /*
@@ -2435,50 +2440,19 @@ void R_WarpScaleView (void)
 
 	glDrawArrays (GL_TRIANGLES, 0, 3);
 
+	// QVR BEGIN: flatscale: the upscaler brings the scene back to the window's size (vr_flat_render_scale)
 	if (upscale)
 	{
 		VR_FlatUpscaleResolve (srcw, srch, targetw, targeth, fbodest, srcx, srcy, r_refdef.vrect.width, r_refdef.vrect.height);
 		GL_BindFramebufferFunc (GL_FRAMEBUFFER, fbodest);
 		glViewport (srcx, srcy, r_refdef.vrect.width, r_refdef.vrect.height);
 	}
+	// QVR END
 
 	GL_EndGroup ();
 }
 
-/*
-================
-R_RenderStereoSingle -- QVR
-
-Single-pass stereo's multiview pass (vr/vr_stereo_single.cpp, docs/vr-port/STEREO.md): the view set up once for both
-eyes (the first eye's r_refdef, a frustum and PVS holding both, both eyes' light clusters), then the passes ported so
-far drawn once into both layers of the eyes' arrays. Each eye's own R_RenderView follows and draws the rest.
-================
-*/
-void R_RenderStereoSingle (void)
-{
-	int view_numvisedicts = cl_numvisedicts;
-	memcpy (r_view_visedicts, cl_visedicts, view_numvisedicts * sizeof(cl_visedicts[0]));
-
-	VR_ProfileBeginGPU ("setup view"); // QVR: profile
-	R_SetupView ();
-	VR_ProfileEnd ();
-	VR_ProfileBeginGPU ("scene");
-	R_PreMergeBModelCalls (); // a scene of its own (questopt6f): else its flushes took the last scene's plans, merged from the
-							  // right eye's cull the frame before, and the left eye lost what only it sees
-	{
-		framesetup_t saved = framesetup;
-		framesetup.scene_fbo = VR_StereoSingleBeginScene (); // (a pass that binds the scene again binds the arrays)
-		Fog_EnableGFog ();
-		R_DrawEntitiesOnList (false);
-		VR_StereoSingleEndScene ();
-		framesetup = saved;
-	}
-	VR_ProfileEnd ();
-
-	memcpy (cl_visedicts, r_view_visedicts, view_numvisedicts * sizeof(cl_visedicts[0]));
-	cl_numvisedicts = view_numvisedicts;
-}
-
+#include "vr/iw/gl_rmain_stereosingle.c" // QVR: single-pass stereo's multiview pass (vr/vr_stereo_single.cpp) (moved out as it was)
 /*
 ================
 R_RenderView
@@ -2487,7 +2461,7 @@ R_RenderView
 void R_RenderView (void)
 {
 	double	time1, time2;
-	int		view_numvisedicts;
+	int		view_numvisedicts; // QVR: single-pass stereo: the view's entities kept (R_RenderStereoSingle)
 
 	if (r_norefresh.value)
 		return;
@@ -2508,6 +2482,7 @@ void R_RenderView (void)
 	else if (gl_finish.value)
 		glFinish ();
 
+	// QVR BEGIN: single-pass stereo: the view's entities kept for its pass (R_RenderStereoSingle); the portal view
 	view_numvisedicts = cl_numvisedicts;
 	memcpy (r_view_visedicts, cl_visedicts, view_numvisedicts * sizeof(cl_visedicts[0]));
 
@@ -2515,17 +2490,21 @@ void R_RenderView (void)
 	VR_ProfileBegin ("portal view"); // QVR: profile
 	VR_PortalView (); // QVR: the view through a teleporter moved there (vr/vr_portals.cpp)
 	VR_ProfileEnd (); // QVR
+	// QVR END
 	R_SetupView (); //johnfitz -- this does everything that should be done once per frame
 	VR_ProfileEnd (); // QVR
 	VR_ProfileBeginGPU ("scene"); // QVR: profile
 	R_RenderScene ();
+	// QVR BEGIN: temporal anti-aliasing (vr/vr_temporal.cpp), before the warp and post-processing
 	VR_ProfileEnd (); // QVR
 	if (framesetup.scene_fbo == framebufs.scene.fbo) // QVR: temporal anti-aliasing (vr/vr_temporal.cpp), before the warp and post-processing
 		VR_TemporalResolve (framebufs.scene.fbo, framebufs.scene.color_tex, framebufs.scene.depth_stencil_tex);
 	else
 		VR_TemporalResolve (framebufs.composite.fbo, framebufs.composite.color_tex, framebufs.composite.depth_stencil_tex);
 	VR_ProfileBeginGPU ("resolve/warp"); // QVR: profile
+	// QVR END
 	R_WarpScaleView ();
+	// QVR BEGIN: flatscreen play's glow, grade and vignette, before the HUD (vr/vr_flatlook.cpp)
 	VR_ProfileEnd (); // QVR
 	VR_FlatLookApply (); // QVR: flatscreen play's glow, grade and vignette, before the HUD (vr/vr_flatlook.cpp)
 	VR_DrawVisor (GL_NeedsPostprocess () ? framebufs.composite.fbo : 0u, glx + r_refdef.vrect.x, // QVR: flatscreen play's visor HUD (vr/vr_visor.cpp)
@@ -2535,6 +2514,7 @@ void R_RenderView (void)
 
 	memcpy (cl_visedicts, r_view_visedicts, view_numvisedicts * sizeof(cl_visedicts[0]));
 	cl_numvisedicts = view_numvisedicts;
+	// QVR END
 
 	//johnfitz -- modified r_speeds output
 	time2 = Sys_DoubleTime ();
