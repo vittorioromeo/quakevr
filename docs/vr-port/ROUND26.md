@@ -14387,3 +14387,24 @@ Follow-up to kickmelee and kickmelee2 (their Open lists). Game behaviour unchang
   vr_box3d_internal.hpp, Quake/game/vr_armedgrunt_play.cpp (VR_AG_TugPull).
 - **agrunt batch** (run_baseline `--groups agrunt`): 229 PASS, 5 FAIL: 231 (its usual adpose reach rows), 82 / 202 / 237
   (pass rerun; known batch flakes), 239 (ragfire revolver on its back, 0 shots: drawn, fails ~3 in 4 without this change too).
+
+## A downed grunt's arm swings its gun onto you, within its shoulder's range (branch agent/agrunt239, 2026-12-01)
+
+- **239 ("ragfire, revolver, on its back, 0 shots"): the game, not the test.** Under `sv_random_seed 1` the overlap round's
+  back case failed every run, drawn and undrawn alike (the drawn pose is not the cause: same numbers both ways). The
+  gun goal (`vr_debug_ragdoll 2`'s `raggoal: gun`) sat BLOCKED at ~1 rad off for its whole 6 s; the QC's cone (37.5) let
+  through only the odd frame (median 44 deg). Two faults in agrunt3fix2's `detail::aimArmWay` (vr_ragactive.cpp):
+  - It turned the limb by the gun's turn onto the target (`between(gun, want) * limb`), but the arm's reach swings the
+    upper bone the least way from where it is (`reachTargets`), which carries the gun elsewhere: on its back the way
+    pointed into the floor (z -0.96) and, reached, would still have left the gun ~55 deg off. Now the way is solved so
+    that the least swing carries the gun (at the wrist's middle) onto the target (a few fixed-point steps).
+  - That way was often past the shoulder's range (ragaim2: cone limit 90, target pinned at 86-89, motor at its cap): the
+    arm stuck at the limit, 100 deg from its goal. Now each candidate way's swing is kept within the shoulder
+    (`withinJoint`, as driveJoints clamps it) and the way whose clamped swing brings the gun nearest the target wins
+    (the unranged solution, the target's way, the arm as it is, 48 ways all round, then a finer look about the best;
+    a little cost for the swing: of two as good, the nearer). The way returned is the one the arm can take.
+  The wrist's half cone (keep) and the goal / aimFrame callers are unchanged. Constants: `armWay*` beside it.
+- **Results (239, 6 cases, seeds 1-5 each, drawn and undrawn):** 10/10 runs 6/0; the back cases 2-4 shots, gun median
+  4-34 deg (was 38-50, 0-2 shots); the sides improved too (left 2-26 deg mostly; right side still 56-62 in some runs: the
+  gun arm under the body, no shots required there). 237 (every gun, every pose): 33/0, on the back revolver 4 / 2,
+  enforcer nail pistol 3 / 3, grunt nail pistol 2 / 1 shots. 246 2/0, 92 22/0.
