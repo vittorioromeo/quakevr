@@ -13741,3 +13741,15 @@ QUEST_OPTIMISATIONS.md "Scenario survey on beta7". GPU: the world shader is the 
 server, alias submission in every scene, and (new) the spatial audio mix at 4.2-5.2 ms a frame in ad_tears. No code
 changed. Co-op with 2 players not measured (seat_join refused in the launch cfg). Scripts: scratch/q6x/ (not committed).
 Next: the audio mix in open maps, the world shader in fights and lit hubs, alias CPU, then the cold-start compile.
+
+## Frame Generation's frame rate fixed; the DLSS 5 row removed (branch agent/fgperf, 2026-12-01)
+- His words: "Frame generation seems to make the FPS worse" and "remove the in-game DLSS5 stuff, I've tested it with
+  RenoDX + Reshade". 2x ran at ~10 real / ~19 shown frames a second (a ratchet in the present thread's beat held the
+  main thread); now 120 / 240 at a 120 cap, 180 / 360 uncapped on a 360 Hz screen. The FPS limit caps the drawn frames
+  (Reflex sets no limit with FG; the loop's wait does); the swapchain has its own D3D12 queue; the present thread waits
+  on a high-resolution timer; the FPS counter counts generated frames too. Table and causes: TEMPORAL.md 9b.5.
+- New: `vr_dlssfg_bench <frames>` (real/presented FPS, present and sleep times, present thread gaps; run -RealTime).
+- Removed (dlss5opt): the DLSS 5 Neural Rendering row, its status line, Debug > DLSS 5 Injector, vr_dlssnr.cpp/.hpp,
+  vr_flat_dlss_nr(_dir), dlss_nr_test.sh. TEMPORAL.md 9c stays as documentation (players: RenoDX + ReShade, DX12).
+- Tests: dlssfg_test.sh 4/0 (case 4 checks presented >= 1.8x real and real >= 80% of the cap), dlss_test.sh 4/0,
+  reflex_test.sh 3/0, menu paths 6 found 0 missing.

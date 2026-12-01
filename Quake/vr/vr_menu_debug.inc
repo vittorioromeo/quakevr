@@ -530,6 +530,10 @@ za::Vector<Item> pageDebugProfiling()
         command("Reflex Latency in the Console", "vr_reflex_stats")
             .help("vr_reflex_stats: NVIDIA Reflex's state and, while on, the latency NVAPI measured over the last 64 frames: "
                   "from the frame's start to the GPU's end (the PC latency), to the present, and the GPU's render time."),
+        command("Frame Rates in the Console (600 frames)", "vr_dlssfg_bench 600")
+            .help("vr_dlssfg_bench: the next 600 frames timed (after 90 left out): drawn and shown frames a second (frame "
+                  "generation's included), the time in the present and in Reflex's sleep, and the present thread's gaps. "
+                  "Close the menu after choosing it (TEMPORAL.md 9b.5)."),
         row(opt::vr_perf_record),
         row(opt::vr_alias_prepass_world),
         row(opt::vr_alias_batch_posed),

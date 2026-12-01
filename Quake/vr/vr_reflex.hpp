@@ -19,6 +19,10 @@ namespace qvr::reflex
 // The Debug menu's readout: on/off and NVAPI's measured latency (GetLatency over the last 64 frames).
 [[nodiscard]] const char* statusLine();
 
+// The GPU's active render time over the driver's last reports (ms; 0 while off) and the sleeps' total wall time (s):
+// vr_dlssfg_bench's numbers.
+[[nodiscard]] double gpuRenderMs();
+[[nodiscard]] double sleepSeconds();
 void registerCommands();
 
 } // namespace qvr::reflex
