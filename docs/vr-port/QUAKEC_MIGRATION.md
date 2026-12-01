@@ -273,8 +273,8 @@ The steps to port a small QuakeC mod the same way (what the conversion did, by h
 
 His ask (2026-12-01): "Ensure that the QuakeC migration document also covers how future QuakeC code can be integrated
 after those steps are completed." This section is written for GAME_CPP_IDIOMS.md steps 2-6 done (step 6, the direct
-calls, done by qcidiom9 for what game_calls.py proves; the entity/string/function parameters still `int`, see
-GAME_CPP_IDIOMS.md "Step 6's state"): nothing in the tree compiles QuakeC, so a mod's or a new map's QuakeC, or more of a game's QuakeC to
+calls, done by qcidiom9 for what game_calls.py proves; the entity/string/function parameters typed by qcidiom10, the
+builtin statement calls on `bi::`; see GAME_CPP_IDIOMS.md "Step 6's state"): nothing in the tree compiles QuakeC, so a mod's or a new map's QuakeC, or more of a game's QuakeC to
 port, becomes C++ **once**, and from then on the C++ is the source. Pick the route by size: a few functions by hand
 in the target style (10.2); a whole mod through the historical converter and then the idiom passes (10.1, 10.3).
 
@@ -368,7 +368,15 @@ Each pass is idempotent, rewrites only what it proves, and leaves a file with no
    the next statement -> `e` in its place. Only what it proves unchanged (evaluation order, no other OFS_RETURN read
    left without its writer); the printed counts are what is left (`call_arg_order`, `call_stores_not_adjacent`,
    `ret_temp_kept`...): leave those in the mechanical form or rewrite them by hand with a local per argument. Needs no
-   build (text only); after it, the build and, for code that already ran, the hashes.
+   build (text only); after it, the build and, for code that already ran, the hashes. `--builtins` adds rule 4: a
+   builtin's statement call (`QCPP_BUILTIN (s, n, fnum)` with its stores) -> `bi::name (args)` in game_bi.txt's
+   parameter types; run it once more without the flag for the readers of their values.
+   The new code's own functions: declare their entity / string / function parameters `game::Ent` / `Str` / `Fn` in
+   `decls/<group>.h` (never `int`: the callers then pass `x`, not `x.ofs ()`). For converted code whose declarations
+   say `int`, `python Misc/quakevr/game_params.py --apply` types them from the QuakeC signatures (it reads the QuakeC
+   from git `ed5a18af4^`; for a mod converted from its own QuakeC, point `QC_REV` / `qc_sources` at it), then `--tidy`
+   and `--fix scratch/game_params_touched.txt` (compile-driven, like game_types_explicit.py); `--unqualified <files>`
+   for hand-written calls without `qc::`, `--unqualified --defs` for a definition whose parameter is unnamed.
 6. `python Misc/quakevr/game_gview.py`, `python Misc/quakevr/game_frames.py`, `python Misc/trenchbroom/fgdgen.py
    --check`; the build regenerates the project lists.
 

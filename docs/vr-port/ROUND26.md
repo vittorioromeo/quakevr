@@ -13622,3 +13622,18 @@ lower if nothing is hit." / "Leg sweep also needs some camera movement in the sa
   ON/OFF twice each); `--from arena` alone: cleared, out of the exit door, hub loaded. No engine change.
 - Not done: qvr_checks `setpos_walk` reads one line at a time in Misc/quakevr/*.{sh,py} (not maps/): the playtest's
   setpos and its walks are separate calls, out of its reach.
+
+## Game C++ idioms step 6: typed qc:: parameters and the builtin statement calls (branch agent/qcidiom10, 2026-12-01)
+
+- What: no behaviour change. The game functions' entity / string / function parameters are typed (`float
+  VR_Hit_Discharge (Ent xInflictor, Ent xAttacker)`; 4,533 of 4,657 int parameters), so callers pass `self`, not
+  `self.ofs ()`; 987 builtin statement calls (`QCPP_BUILTIN` + OFS_PARM stores) are `bi::name (args)`.
+- Tools: `Misc/quakevr/game_params.py` (new: --plan / --apply / --tidy / --fix / --unqualified [--defs]; the types
+  from the QuakeC signatures in git `ed5a18af4^`), `game_calls.py --builtins` (rule 4; the thunks' typed arguments
+  read), `Quake/game/game_types_fwd.h` (the decls headers' forward declarations). Details and counts:
+  GAME_CPP_IDIOMS.md "Step 6's state"; how new code does it: QUAKEC_MIGRATION.md 10.3.
+- Tests: the 5 game_idiom_hash scenes identical to the base after each batch; saveload 30/0 (batch 1), 15/0 flat
+  (batch 2); the agrunt batch (QVR_NO_POOL=1) on the final tree: see the report.
+- Left: 104 parameters of C++-only functions and the typed returns; the refused calls (by hand, a local per argument);
+  535 QCPP_BUILTIN; the cores (tracebox, setmodel, ftos/vtos, cvar_set, VR builtins); step 7 (self as a parameter) not
+  started.
