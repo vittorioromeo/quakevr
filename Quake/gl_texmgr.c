@@ -101,7 +101,7 @@ unsigned int TexMgr_FreeCount (void) { return texmgr_frees; }
 static gltexture_t	*active_gltextures, *free_gltextures;
 gltexture_t		*notexture, *nulltexture, *whitetexture, *greytexture, *blacktexture;
 
-// QVR: normal maps (TexMgr_LoadNormalMap), by the index of a texture in the array of them: a texture's normal map,
+// QVR BEGIN: normal maps (TexMgr_LoadNormalMap), by the index of a texture in the array of them: a texture's normal map,
 // and for a normal map what it is made from (and NORMALMAP_HEIGHTS) and the width of its texture in the world (for its depth).
 static gltexture_t	*gltextures_base;
 static gltexture_t	*normalmap_of[MAX_GLTEXTURES];
@@ -109,6 +109,7 @@ static byte			normalmap_kind[MAX_GLTEXTURES];
 static unsigned short	normalmap_worldwidth[MAX_GLTEXTURES];
 static byte			normalmap_generated[MAX_GLTEXTURES]; // QVR: its verified generated components (VR_PBRGeneratedFlags), for the draw's strengths
 static gltexture_t	*flatnormaltexture;
+// QVR END
 
 unsigned int d_8to24table_opaque[256];			//standard palette with alpha 255 for all colors
 unsigned int d_8to24table[256];					//standard palette, 255 is transparent
@@ -715,10 +716,11 @@ gltexture_t *TexMgr_NewTexture (void)
 //ericw -- workaround for preventing TexMgr_FreeTexture during TexMgr_ReloadImages
 static qboolean in_reload_images;
 
-// QVR: a skin's normal map made on a job (vr_load_jobs; vr/vr_normalmaps.cpp "VR_SkinNormalsPost"): TexMgr_LoadNormalMap
+// QVR BEGIN: a skin's normal map made on a job (vr_load_jobs; vr/vr_normalmaps.cpp "VR_SkinNormalsPost"): TexMgr_LoadNormalMap
 // lets TexMgr_LoadImage32 post it (texmgr_normalasync), which then returns without uploading (texmgr_normalposted);
 // TexMgr_CommitNormalMap uploads it at the join (main thread, all of it)
 static qboolean texmgr_normalasync, texmgr_normalposted;
+// QVR END
 
 /*
 ================
@@ -1543,7 +1545,7 @@ static void TexMgr_LoadImage32 (gltexture_t *glt, unsigned *data)
 			TexMgr_AlphaEdgeFix ((byte *)data, glt->width, glt->height);
 	}
 
-	// QVR: a skin's normal map made on a job, uploaded at its join (TexMgr_CommitNormalMap)
+	// QVR BEGIN: a skin's normal map made on a job, uploaded at its join (TexMgr_CommitNormalMap)
 	if (normalmap && texmgr_normalasync &&
 		VR_SkinNormalsPost (glt, (byte *) data, normalmap_kind[glt - gltextures_base], normalmap_worldwidth[glt - gltextures_base]))
 	{
@@ -1571,6 +1573,7 @@ static void TexMgr_Upload32 (gltexture_t *glt, unsigned *data, double t0)
 	byte *coveragemip = NULL; // QVR: an alpha-tested texture's mip with its coverage kept (vr_alpha_coverage)
 	float coverage = 0.f;
 	int mark = 0;
+	// QVR END
 
 	// upload
 	compress = gl_compress_textures.value && TexMgr_CanCompress (glt);

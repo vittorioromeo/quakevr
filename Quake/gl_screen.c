@@ -145,13 +145,14 @@ cvar_t		cl_screenshotname = {"cl_screenshotname", "screenshots/%map%_%date%_%tim
 cvar_t		scr_demobar_timeout = {"scr_demobar_timeout", "1", CVAR_ARCHIVE};
 
 cvar_t		scr_viewsize = {"viewsize","100", CVAR_ARCHIVE};
-// QVR: splitscreen phase 7 (docs/vr-port/SPLITSCREEN.md section 15): the seats' tiles. 0: from the window's aspect (an
+// QVR BEGIN: splitscreen phase 7 (docs/vr-port/SPLITSCREEN.md section 15): the seats' tiles. 0: from the window's aspect (an
 // ultrawide, 2:1 or wider: side by side; else 2 seats stacked, 3 one wide on top and two below, 4 a grid); 1 side by
 // side, 2 stacked, 3 one wide on top and the others below, 4 a 2x2 grid.
 cvar_t		scr_splitlayout = {"scr_splitlayout", "0", CVAR_ARCHIVE};
 cvar_t		scr_splitlines = {"scr_splitlines", "1", CVAR_ARCHIVE}; // QVR: splitview: the visor-styled lines between the seats' tiles (VR_SeatSeparators)
 cvar_t		scr_seatmarkers = {"scr_seatmarkers", "0", CVAR_NONE}; // QVR: each tile marked with its seat's colour (1); 2 also read back after the frame (vr_seat_render_test)
 cvar_t		scr_fov = {"fov","90",CVAR_ARCHIVE|CVAR_SEATPREF}; // QVR: (splitopts: each player's)	// 10 - 170
+// QVR END
 cvar_t		scr_fov_adapt = {"fov_adapt","1",CVAR_ARCHIVE};
 cvar_t		scr_zoomfov = {"zoom_fov","30",CVAR_ARCHIVE};	// 10 - 170
 cvar_t		scr_zoomspeed = {"zoom_speed","8",CVAR_ARCHIVE};
@@ -340,7 +341,7 @@ static void SCR_DrawCenterStringBG (seathud_t *hud, int y, float alpha)
 	}
 }
 
-// QVR: the centre print's fade out at the end of its time (con_notifyfade; shared with the visor's popup)
+// QVR BEGIN: the centre print's fade out at the end of its time (con_notifyfade; shared with the visor's popup)
 static float SCR_CenterPrintFade (seathud_t *hud)
 {
 	float fade = q_max (con_notifyfade.value * con_notifyfadetime.value, 0.f);
@@ -348,6 +349,7 @@ static float SCR_CenterPrintFade (seathud_t *hud)
 }
 
 static void SCR_DrawCenterString (seathud_t *hud) //actually do the drawing
+// QVR END
 {
 	char	*start;
 	int		l;
@@ -890,19 +892,21 @@ static void SCR_CalcRefdef (void)
 	//johnfitz
 
 	//johnfitz -- rewrote this section
-	// QVR: in the seat's window area (the whole window with one seat: glwidth, glheight as before)
+	// QVR BEGIN: in the seat's window area (the whole window with one seat: glwidth, glheight as before)
 	r_refdef.vrect.width = q_max(rect->width * size, 96.0f); //no smaller than 96, for icons
 	r_refdef.vrect.height = q_min((int)(rect->height * size), rect->height - sb_lines); //make room for sbar
 	r_refdef.vrect.x = rect->x + (rect->width - r_refdef.vrect.width)/2;
 	r_refdef.vrect.y = rect->y + (rect->height - sb_lines - r_refdef.vrect.height)/2;
+	// QVR END
 	//johnfitz
 
 	zoom = cl.zoom;
 	zoom *= zoom * (3.f - 2.f * zoom); // smoothstep
-	// QVR: on a flatscreen (vr_flatplay.cpp) the ironsight narrows this (vr_flat_aim_fov, vr_flatsight.cpp); in the
+	// QVR BEGIN: on a flatscreen (vr_flatplay.cpp) the ironsight narrows this (vr_flat_aim_fov, vr_flatsight.cpp); in the
 	// headset, or with it off, VR_FlatAdsFov returns the LERP unchanged. in_sdl.c IN_FovScale reads basefov, so the
 	// mouse look's speed and the crosshair's distance on the screen keep their measure.
 	r_refdef.basefov = VR_FlatAdsFov (LERP (scr_fov.value, scr_zoomfov.value, zoom));
+	// QVR END
 	r_refdef.fov_x = AdaptFovx (r_refdef.basefov, vid.width, vid.height);
 	r_refdef.fov_y = CalcFovy (r_refdef.fov_x, r_refdef.vrect.width, r_refdef.vrect.height);
 
@@ -1651,7 +1655,7 @@ static void SCR_DrawCrosshair (void)
 		return;
 
 	GL_SetCanvas (CANVAS_CROSSHAIR);
-	// QVR: the flatscreen ironsight's picture moved on the screen takes the crosshair with it (0 0 outside it).
+	// QVR BEGIN: the flatscreen ironsight's picture moved on the screen takes the crosshair with it (0 0 outside it).
 	float shiftx, shifty;
 	VR_FlatCrosshairShift (&shiftx, &shifty);
 	const float canvas = vid.guiheight / CLAMP (1.0f, scr_crosshairscale.value, 10.0f);
@@ -1662,6 +1666,7 @@ static void SCR_DrawCrosshair (void)
 	GL_PushCanvasColor (1.f, 1.f, 1.f, alpha);
 	Draw_Character(-4 + (int)(shiftx * canvas), -4 + (int)(shifty * canvas), crosshair_char);
 	GL_PopCanvasColor ();
+	// QVR END
 }
 
 typedef struct
@@ -1998,7 +2003,7 @@ static void SCR_DrawEdictInfo (void)
 SCR_SetUpToDrawConsole
 ==================
 */
-// QVR: mixedseats phase 3: the seat whose console is shown (beside a desk seat key_dest is each seat's own: the desk
+// QVR BEGIN: mixedseats phase 3: the seat whose console is shown (beside a desk seat key_dest is each seat's own: the desk
 // player's console is drawn in his view, the headset player's in the headset; kept while it goes up)
 static int scr_conseat; // seat-shared: the one console's
 static int scr_deskconsoledraws; // seat-shared: the console drawn in the desk seat's view (vr_seat_mixed_test)
@@ -2007,6 +2012,7 @@ int SCR_DeskConsoleDraws (void)
 {
 	return scr_deskconsoledraws;
 }
+// QVR END
 
 static void SCR_SetUpToDrawConsole (void)
 {
@@ -2373,7 +2379,7 @@ static void SCR_ScreenShot_f (void)
 			}
 		}
 
-		// QVR: a PNG is encoded and saved on the game's thread pool (most of a screenshot's time: a hitch in the
+		// QVR BEGIN: a PNG is encoded and saved on the game's thread pool (most of a screenshot's time: a hitch in the
 		// headset, a voice note's): the job owns the buffer; it is saved under another name, renamed when complete
 		if (!q_strncasecmp (ext, "png", sizeof(ext)) && VR_ScreenshotWrite (imagename, buffer, glwidth, glheight))
 		{
@@ -2383,6 +2389,7 @@ static void SCR_ScreenShot_f (void)
 			Con_SafePrintf ("\n");
 			return;
 		}
+		// QVR END
 		if (!q_strncasecmp (ext, "png", sizeof(ext)))
 			ok = Image_WritePNG (imagename, buffer, glwidth, glheight, 24, false);
 		else if (!q_strncasecmp (ext, "tga", sizeof(ext)))

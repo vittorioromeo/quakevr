@@ -104,7 +104,7 @@ static SDL_Cursor		*cursor_move; // QVR: the flat screen's VR menu panel's corne
 
 static qboolean	vid_locked = false; //johnfitz
 static qboolean vid_changed = false;
-// QVR: -window (-w) on the command line: a normal window with its title bar and borders, to drag and resize, whatever
+// QVR BEGIN: -window (-w) on the command line: a normal window with its title bar and borders, to drag and resize, whatever
 // vid_borderless says (kept as it is: the next launch without -window is borderless again if it was)
 static qboolean vid_cmdline_window = false;
 // QVR: -windowpos <x> <y> on the command line: a window (not fullscreen) placed with its inside's top-left there, in
@@ -116,6 +116,7 @@ static qboolean VID_Borderless (void)
 {
 	return vid_borderless.value && !vid_cmdline_window;
 }
+// QVR END
 
 void VID_Menu_Init (void); //johnfitz
 
@@ -509,11 +510,12 @@ qboolean VID_HasMouseOrInputFocus (void)
 	return (SDL_GetWindowFlags(draw_context) & (SDL_WINDOW_MOUSE_FOCUS | SDL_WINDOW_INPUT_FOCUS)) != 0;
 }
 
-// QVR: the keyboard's focus alone (the menus' "not focused" warning: the mouse over the window is not the focus)
+// QVR BEGIN: the keyboard's focus alone (the menus' "not focused" warning: the mouse over the window is not the focus)
 qboolean VID_HasInputFocus (void)
 {
 	return draw_context && (SDL_GetWindowFlags(draw_context) & SDL_WINDOW_INPUT_FOCUS) != 0;
 }
+// QVR END
 
 /*
 ====================
@@ -1183,7 +1185,7 @@ static void APIENTRY GL_DebugCallback (GLenum source, GLenum type, GLuint id, GL
 	{
 		Con_SafePrintf ("\x02GL %s %s[#%u/%s]: ", str_source, str_type, id, str_severity);
 		Con_SafePrintf ("%s\n", message);
-		// QVR: an error or undefined behaviour names the code that caused it (synchronous output: the GL call is on
+		// QVR BEGIN: an error or undefined behaviour names the code that caused it (synchronous output: the GL call is on
 		// this thread's stack), once per distinct stack.
 		if (type == GL_DEBUG_TYPE_ERROR || type == GL_DEBUG_TYPE_UNDEFINED_BEHAVIOR)
 		{
@@ -1199,6 +1201,7 @@ static void APIENTRY GL_DebugCallback (GLenum source, GLenum type, GLuint id, GL
 				Con_SafePrintf ("GL error caller: %s\n", callers);
 			}
 		}
+		// QVR END
 	}
 }
 
@@ -1271,10 +1274,11 @@ static void GL_CheckExtensions (void)
 		GL_DebugMessageCallbackFunc (&GL_DebugCallback, NULL);
 		glEnable (GL_DEBUG_OUTPUT);
 		glEnable (GL_DEBUG_OUTPUT_SYNCHRONOUS);
-		// QVR: diagnostics mode: one message of our own, so gl_debug.log shows the output works (vr/vr_diagnostics.cpp).
+		// QVR BEGIN: diagnostics mode: one message of our own, so gl_debug.log shows the output works (vr/vr_diagnostics.cpp).
 		if (VR_DiagnosticsOn ())
 			GL_DebugMessageInsertFunc (GL_DEBUG_SOURCE_APPLICATION, GL_DEBUG_TYPE_MARKER, 1, GL_DEBUG_SEVERITY_NOTIFICATION, -1,
 				"Quake VR diagnostics: GL debug output on (synchronous)");
+		// QVR END
 	}
 
 	// anisotropic filtering
@@ -1364,11 +1368,9 @@ static void GL_CheckExtensions (void)
 GL_SetStateEx
 =============
 */
-
 static void GL_SetStateEx (unsigned mask, unsigned force)
 {
 	unsigned diff = (mask ^ glstate) | force;
-
 
 	if (diff & GLS_MASK_BLEND)
 	{
@@ -1632,7 +1634,7 @@ static void GL_Init (void)
 	}
 	//johnfitz
 
-	// QVR: GL_KHR_parallel_shader_compile (or ARB's): the engine's shaders compiled and linked by the driver's threads,
+	// QVR BEGIN: GL_KHR_parallel_shader_compile (or ARB's): the engine's shaders compiled and linked by the driver's threads,
 	// as many as it likes, every status read at GL_CreateShaders' end (not after each)
 	{
 		qboolean khr = GL_FindExtension ("GL_KHR_parallel_shader_compile");
@@ -1656,6 +1658,7 @@ static void GL_Init (void)
 		VR_TIMED ("VR programs compiled and linked (VR_PrecompilePrograms)", VR_PrecompilePrograms ()); // QVR: none at a first draw in play
 	}
 	VR_GLStep ("framebuffers (GL_CreateFrameBuffers)"); // QVR: breadcrumbs (vr/vr_glsafe.cpp)
+	// QVR END
 	GL_CreateFrameBuffers ();
 	VR_GLStep ("light tiles (GLLight_CreateResources)");
 	GLLight_CreateResources ();
@@ -1734,6 +1737,7 @@ void GL_EndRendering (void)
 	if (!VR_NoWindow ()) // QVR: Android with VR running: no window image (vr/vr_main.cpp)
 		GL_PostProcess ();
 	GL_ReleaseFrameResources ();
+
 	if (!scr_skipupdate)
 		VR_ImGuiRender (); // QVR: the flat-screen tools' windows (the Rig Studio), last (vr/vr_imgui.cpp)
 	if (!scr_skipupdate)

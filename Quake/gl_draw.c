@@ -876,7 +876,7 @@ void Draw_CharacterQuadEx (float x, float y, float dimx, float dimy, char num)
 	fcol = col * 0.0625f + 1.f / (16.f * 10.f);
 	fsize = 8.f / (16.f * 10.f);
 
-	// QVR: the restyled font (vr_fontstyle.cpp): its cell, a letter with an outline or shadow drawn bigger round
+	// QVR BEGIN: the restyled font (vr_fontstyle.cpp): its cell, a letter with an outline or shadow drawn bigger round
 	// the same place (the text's layout unchanged); one with its own outline gets no second one
 	stepx = dimx / 8.f;
 	stepy = dimy / 8.f;
@@ -893,6 +893,7 @@ void Draw_CharacterQuadEx (float x, float y, float dimx, float dimy, char num)
 
 	if (stepx > 0.f)
 		Draw_TextOutline (x, y, dimx, dimy, fcol, frow, fsize, (unsigned char) num, stepx, stepy); // QVR
+	// QVR END
 
 	verts = Draw_AllocQuad ();
 	Draw_SetVertex (verts++, x,      y,      fcol,         frow);
@@ -1560,7 +1561,7 @@ void GL_SetCanvas (canvastype newcanvas)
 	if (newcanvas == glcanvas.type)
 		return;
 
-	// QVR: the flat screen's VR menu layout draws the menu canvas into its panel's rect of the window (the menu laid out
+	// QVR BEGIN: the flat screen's VR menu layout draws the menu canvas into its panel's rect of the window (the menu laid out
 	// as on the whole window, VR_MenuFlatViewport): the viewport changed going in and out of it (what is batched first).
 	panel = newcanvas == CANVAS_MENU && !VR_CanvasPixels (&fw, &fh) && VR_MenuFlatViewport (&fx, &fy, &fw, &fh);
 	if (panel || glcanvas_menupanel)
@@ -1572,6 +1573,7 @@ void GL_SetCanvas (canvastype newcanvas)
 			glViewport (glx, gly, glwidth, glheight);
 		glcanvas_menupanel = panel;
 	}
+	// QVR END
 
 	glcanvas.type = newcanvas;
 	Draw_GetCanvasTransform (glcanvas.type, &glcanvas.transform);

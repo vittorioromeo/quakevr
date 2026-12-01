@@ -56,11 +56,12 @@ static const char gui_vertex_shader[] =
 
 ////////////////////////////////////////////////////////////////
 
-// QVR: MenuRecolor (vr/vr_menubrand.cpp, vr_menu_recolor): while the menus draw, their browns, tans, oranges
+// QVR BEGIN: MenuRecolor (vr/vr_menubrand.cpp, vr_menu_recolor): while the menus draw, their browns, tans, oranges
 // and yellows (Oklab hues 40 to 115 degrees, fading out to 10 and 150) have their hue turned towards a target hue,
 // in Oklab's lightness, chroma and hue: the lightness kept as it is (highlights stay bright, shadows dark, the
 // contrast the same), the chroma times z (less only where the target's hue has no such colour in sRGB). Greys stay
 // grey; blues, purples and greens stay as they are; colours near the target hardly move.
+// QVR END
 static const char gui_fragment_shader[] =
 "layout(binding=0) uniform sampler2D Tex;\n"
 "\n"
@@ -791,7 +792,7 @@ QVR_WORLD_VS_DECALREACH // QVR: questopt5-15, w 0 on the world's faces no live m
 
 ////////////////////////////////////////////////////////////////
 
-// QVR: the opaque world's depth pre-pass with pixel depth offset (vr_parallax_depth_write; r_world.c): each pixel's
+// QVR BEGIN: the opaque world's depth pre-pass with pixel depth offset (vr_parallax_depth_write; r_world.c): each pixel's
 // depth as far as its parallax hit can be (QVR_WORLD_DEPTH_FS_MAIN)
 static const char world_depth_fragment_shader[] =
 FRAMEDATA_BUFFER
@@ -804,6 +805,7 @@ QVR_PARALLAX_DEPTH_OUT // PDO 1
 "layout(location=12) flat in float in_pdepth;\n"
 "\n"
 QVR_WORLD_DEPTH_FS_MAIN;
+// QVR END
 
 static const char world_fragment_shader[] =
 "#ifdef QVR_PROBE_MPNOWORLD\n" // QVR: qworld, vr_gles_define's probe: vr_gl_mediump left out of the world's shader
@@ -1128,11 +1130,12 @@ QVR_WORLD_FS_LIGHT // QVR: light contrast, normal maps in the baked light, specu
 "			int cluster_idx = cluster_coord.x + cluster_coord.y * LIGHT_TILES_X + cluster_coord.z * LIGHT_TILES_X * LIGHT_TILES_Y;\n"
 "			total_light = vec3(ivec3((cluster_idx + 1) * 0x45d9f3b) >> ivec3(0, 8, 16) & 255) / 255.0;\n"
 "#endif // SHOW_ACTIVE_LIGHT_CLUSTERS\n"
-// QVR: no plane made here: facing is made first, in every mode, for the normal map
+// QVR BEGIN: no plane made here: facing is made first, in every mode, for the normal map
 "#ifdef QVR_LITE_NODLFALLOFF\n" // QVR: the ES lite form (C4l): no DarkPlaces falloff (vr_dlight_falloff 0), its code out
 "			const bool darkplaces = false;\n"
 "#else\n"
 "			bool darkplaces = (ShadowFlags & 16u) != 0u; // QVR\n"
+// QVR END
 "#endif\n"
 "			bool rl_spos_same = rl_spos == rl_pos; // QVR: the shadows' place is the lights' (the cones share their direction)\n"
 "			vec3 to_eye = normalize(EyePos - rl_pos); // QVR: once for all lights' sheen\n"
@@ -1972,13 +1975,14 @@ QVR_ALIAS_FS_LITE // QVR: the ES lite form's switches compiled out of main (GL_A
 "	bool morphShown = Morph(morphSeam); // QVR: discarded at the end (after the derivatives)\n"
 "#endif\n"
 "#if MODE == " QS_STRINGIFY (ALIASSHADER_NOPERSP) "\n"
-// QVR: no half-texel shift back to the software renderer's texel corners (upstream's `uv -= 0.5 / size`): the skin is
+// QVR BEGIN: no half-texel shift back to the software renderer's texel corners (upstream's `uv -= 0.5 / size`): the skin is
 // read at the texel centres the mesh's ST put the vertices on (gl_mesh.c's + 0.5), as the standard path reads it. Quake VR's
 // guns map most faces to a line or a point of the skin (1021 of the shotgun's 1576 triangles), so with the shift every
 // sample sat exactly on a texel boundary and rounding read the texels either side of it: the glow strips next to
 // them showed as red, orange and white specks over the shotgun and the super shotgun (r_softemu_mdl_warp 1;
 // archive/ROUND22.md, "Glowing specks, part 3"). A linear gl_texturemode blended them in half.
 "	QVR_MP vec4 result = textureLod(Tex, uv, 0.);\n"
+// QVR END
 "#else\n"
 QVR_ALIAS_FS_PARALLAX // QVR: parallax occlusion mapping on the skin's heights
 "	vec4 retro = instances[in_instance].Retro; // QVR: retro textures (vr_retro.h)\n"

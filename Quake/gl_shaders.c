@@ -296,10 +296,11 @@ static GLuint GL_CreateProgramFromSources (int count, const GLchar **sources, co
 	if (count <= 0 || count > 2)
 		Sys_Error ("GL_CreateProgramFromSources: invalid source count (%d)", count);
 
-	// QVR: a name cut short lost its last defines without a word (a feature compiled in that was meant out; a define cut
+	// QVR BEGIN: a name cut short lost its last defines without a word (a feature compiled in that was meant out; a define cut
 	// before its value, a compile error): stop instead
 	if (q_vsnprintf (eval, sizeof (eval), name, argptr) >= (int) sizeof (eval))
 		Sys_Error ("GL_CreateProgram: the program's name and defines are over %d characters:\n%s", (int) sizeof (eval) - 1, eval);
+	// QVR END
 	macros[0] = 0;
 
 	pipe = strchr (name, '|');
@@ -770,7 +771,7 @@ static FUNC_PRINTF(3,4) GLuint GL_CreateProgram (const GLchar *vertSource, const
 	program = GL_CreateProgramFromSources (2, sources, types, name, argptr);
 	va_end (argptr);
 
-	// QVR: a program made in play is a hitch (a lazily made variant: GL_WorldDecalRetroProgram's translucent ones)
+	// QVR BEGIN: a program made in play is a hitch (a lazily made variant: GL_WorldDecalRetroProgram's translucent ones)
 	if (cls.state == ca_connected && cls.signon == SIGNONS)
 	{
 		char macros[256];
@@ -779,6 +780,7 @@ static FUNC_PRINTF(3,4) GLuint GL_CreateProgram (const GLchar *vertSource, const
 		va_end (argptr);
 		Con_DPrintf ("GL program made in play: %s, %.0f ms\n", macros, (Sys_DoubleTime () - start) * 1000.0);
 	}
+	// QVR END
 
 	return program;
 }

@@ -2255,11 +2255,12 @@ void R_RenderScene (void)
 	R_PreMergeBModelCalls (); // QVR: the arrays' merges before the clear: no compute between the scene's draws (qfov3)
 	R_SetupScene (); //johnfitz -- this does everything that should be done once per call to RenderScene
 
-	// QVR: single-pass stereo: an eye's view after the multiview pass goes on in its layer (cleared there, its hidden
+	// QVR BEGIN: single-pass stereo: an eye's view after the multiview pass goes on in its layer (cleared there, its hidden
 	// area and what the pass drew) instead of a clear (vr/vr_stereo_single.cpp)
 	if (!VR_StereoSingleSceneBegun ())
 	{
 	VR_ProfileBegin ("clear"); // QVR: profile
+	// QVR END
 	R_Clear ();
 	VR_ProfileEnd (); // QVR
 	VR_LrzProbe (1); // QVR: vr_debug_lrz_probe (Debug > Profiling)
@@ -2396,7 +2397,7 @@ void R_WarpScaleView (void)
 
 	GL_BeginGroup ("Warp/scale view");
 
-	// QVR: splitscreen (split11): the targets' size, not a seat's tile's (gl_screen.c); flatscale: as made (larger than
+	// QVR BEGIN: splitscreen (split11): the targets' size, not a seat's tile's (gl_screen.c); flatscale: as made (larger than
 	// the window with vr_flat_render_scale above 1)
 	if (framebufs.scene_width > 0)
 	{
@@ -2416,6 +2417,7 @@ void R_WarpScaleView (void)
 		GL_BindFramebufferFunc (GL_FRAMEBUFFER, VR_FlatUpscaleSource (targetw, targeth));
 		glViewport (0, 0, srcw, srch);
 	}
+	// QVR END
 
 	GL_UseProgram (glprogs.warpscale[water_warp]);
 	GL_SetState (GLS_BLEND_OPAQUE | GLS_NO_ZTEST | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(0));
