@@ -123,6 +123,32 @@ int checkIwMarkers(const Ctx& ctx, const Args& args, Out& out)
     return runPython(ctx, "Misc/quakevr/iw_diff.py", Args{"--check", "--strict"}, out);
 }
 
+// format: the first-party files in scope (Misc/quakevr/clang_scope.txt) are clang-formatted (.clang-format; clang-format
+// --dry-run --Werror through Misc/quakevr/clang_checks.py format: the changed files by default, --all, --fix, or the
+// files given; CODE_STYLE.md "Formatting and clang-tidy"). Skipped without Python.
+int checkFormat(const Ctx& ctx, const Args& args, Out& out)
+{
+    Args a{"format"};
+    for (const auto& x : args)
+    {
+        a.pushBack(x);
+    }
+    return runPython(ctx, "Misc/quakevr/clang_checks.py", a, out);
+}
+
+// tidy: clang-tidy (.clang-tidy, compile_commands.json) over the changed first-party files in scope, no finding past
+// Misc/quakevr/clang_tidy_baseline.txt (Misc/quakevr/clang_checks.py tidy; --all for every file). Not in `all`: a minute
+// or more for a few files. Skipped without Python.
+int checkTidy(const Ctx& ctx, const Args& args, Out& out)
+{
+    Args a{"tidy"};
+    for (const auto& x : args)
+    {
+        a.pushBack(x);
+    }
+    return runPython(ctx, "Misc/quakevr/clang_checks.py", a, out);
+}
+
 namespace
 {
 
