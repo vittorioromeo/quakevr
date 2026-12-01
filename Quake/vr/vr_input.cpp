@@ -685,13 +685,18 @@ struct SprintToggle
     bool   moved{false};     // moved across the ground since (only then does stopping end it)
     double stillSince{-1.0}; // realtime the last move ended (-1: moving, or not yet moved)
 };
-SprintToggle sprintToggle;
+// seat-shared: each seat's own, by its index (flatseatleak: the desk seat's speed key and the headset's are two players')
+SprintToggle                sprintToggles[seat::maxSeats];
+[[nodiscard]] SprintToggle& sprintToggle()
+{
+    return sprintToggles[seat::current().index];
+}
 
 // Once a move (VR_AdjustMove): moving, whether anything asks to move across the ground (the stick past its deadzone,
 // keys, a gamepad).
 void sprintToggleFrame(bool moving)
 {
-    SprintToggle& t = sprintToggle;
+    SprintToggle& t = sprintToggle();
     if (vr_sprint_toggle.value == 0.f || cl.stats[STAT_HEALTH] <= 0 || cl.intermission)
     {
         t = {};
@@ -802,8 +807,9 @@ void doubleTapFrame(glm::vec2 moving)
 // The stick's horizontal speed last asked of the server (VR_AdjustMove; the test and vr_debug_stick).
 float lastStickSpeed = 0.f;
 
-// Whether a menu was over the game at the last move (VR_AdjustMove: its opening lets the movement buttons go).
-bool menuWasOver = false;
+// Whether a menu was over the game at the seat's last move (VR_AdjustMove: its opening lets the movement buttons go).
+// seat-shared: each seat's own, by its index (flatseatleak: beside a desk seat key_dest is each seat's own)
+bool menuWasOver[seat::maxSeats]{};
 
 void stickKey(StickKey& k, float value, bool menu)
 {
@@ -963,7 +969,7 @@ void doubleTapTest_f()
                    doubleTap.phase == DoubleTap::Running ? 1 : 0,
                    static_cast<int>(doubleTap.phase),
                    static_cast<double>(lastStickSpeed),
-                   sprintToggle.on ? 1 : 0,
+                   sprintToggle().on ? 1 : 0,
                    clickDebounce[HAND_OFF].presses,
                    clickDebounce[HAND_OFF].bounces + clickDebounce[HAND_MAIN].bounces);
         return;
@@ -3067,32 +3073,35 @@ void update(const InputState& tracked)
     runHaptics();
 }
 
+// (flatseatleak) The readers below are of the headset's controllers: none of them is the desk seat's (mixed seats,
+// SPLITSCREEN.md section 44: it plays flat beside the headset on the desktop's keyboard, mouse and pads). His view has no
+// comfort vignette of the headset's motion, his move no face buttons of its controllers, his pad's keys no swap of theirs.
 float comfortVignette()
 {
     const float strength = CLAMP(0.f, vr_comfort_vignette_strength.value, 1.f);
-    return vr_comfort_vignette.value != 0.f ? strength * comfortMotion.amount : 0.f;
+    return vr_comfort_vignette.value != 0.f && !seat::currentIsDesk() ? strength * comfortMotion.amount : 0.f;
 }
 
 bool secondaryHeld(int hand)
 {
-    return hand >= 0 && hand < HAND_COUNT && wheelMoveBit(hand, &HandInput::secondary, secondaryDown[hand]) &&
-           key_dest == key_game;
+    return hand >= 0 && hand < HAND_COUNT && !seat::currentIsDesk() &&
+           wheelMoveBit(hand, &HandInput::secondary, secondaryDown[hand]) && key_dest == key_game;
 }
 
 bool secondaryPressed(int hand)
 {
-    return hand >= 0 && hand < HAND_COUNT && previous.hands[hand].secondary;
+    return hand >= 0 && hand < HAND_COUNT && !seat::currentIsDesk() && previous.hands[hand].secondary;
 }
 
 bool mirroredKey(int key)
 {
-    return key > 0 && key < MAX_KEYS && keyMirrored[key];
+    return key > 0 && key < MAX_KEYS && !seat::currentIsDesk() && keyMirrored[key];
 }
 
 bool primaryHeld(int hand)
 {
-    return hand >= 0 && hand < HAND_COUNT && wheelMoveBit(hand, &HandInput::primary, primaryDown[hand]) &&
-           key_dest == key_game;
+    return hand >= 0 && hand < HAND_COUNT && !seat::currentIsDesk() &&
+           wheelMoveBit(hand, &HandInput::primary, primaryDown[hand]) && key_dest == key_game;
 }
 
 } // namespace qvr::input
@@ -3122,14 +3131,14 @@ extern "C" void VR_SpeedPressed()
 {
     if (vr_sprint_toggle.value != 0.f)
     {
-        sprintToggle = {!sprintToggle.on};
+        sprintToggle() = {!sprintToggle().on};
     }
 }
 
 // The speed button's state for every run-or-walk choice: held (in_speed's), or with vr_sprint_toggle its switch.
 extern "C" int VR_SpeedButton(int held)
 {
-    return vr_sprint_toggle.value != 0.f ? sprintToggle.on : held != 0;
+    return vr_sprint_toggle.value != 0.f ? sprintToggle().on : held != 0;
 }
 
 namespace
@@ -3173,14 +3182,44 @@ extern "C" void VR_AdjustMove(float* forwardmove, float* sidemove, float* upmove
     // A menu over the game (flat or VR; the game running on under it: live preview, multiplayer): the player stops.
     // Its opening lets every held movement button go (keys, console +commands: CL_ReleaseMoveButtons), so nothing
     // resumes on its close until pressed again; while it is open no move at all (keys, sticks, mouse, gamepad).
-    const bool menuOver = key_dest == key_menu;
-    if (menuOver && !menuWasOver)
+    // Mixed seats (SPLITSCREEN.md section 44): the desk seat plays flat beside the headset, and nothing of the headset's
+    // controllers is his -- the moving stick, its double tap, the arm swing, the walk into a run, the stick's speed last
+    // asked -- nor the headset player's tools that pause his walking (flatseatleak; his words 2026-12-01: "When the VR
+    // player moves with the thumbstick, the flatscreen player is incorrectly moved as well"). His keys and pads only.
+    const bool desk     = seat::currentIsDesk();
+    const bool menuOver = key_dest == key_menu; // (the seat's own beside a desk seat: Seat::keyDest)
+    bool&      wasOver  = menuWasOver[seat::current().index];
+    if (menuOver && !wasOver)
     {
         CL_ReleaseMoveButtons();
-        sprintToggle = {};
-        doubleTap    = {};
+        sprintToggle() = {};
+        if (!desk)
+        {
+            doubleTap = {};
+        }
     }
-    menuWasOver = menuOver;
+    wasOver = menuOver;
+    if (desk)
+    {
+        sprintToggleFrame(!menuOver && (*forwardmove != 0.f || *sidemove != 0.f));
+        if (menuOver)
+        {
+            *forwardmove = 0.f;
+            *sidemove    = 0.f;
+            *upmove      = 0.f;
+        }
+        else if (noclipFlies() && (*forwardmove != 0.f || *sidemove != 0.f))
+        {
+            // (noclip: his keys fly where his view looks, as flat play's)
+            const glm::vec3 look{cl.viewangles[0], cl.viewangles[1], cl.viewangles[2]};
+            const float     keyFwd  = *forwardmove;
+            const float     keySide = *sidemove;
+            *forwardmove            = 0.f;
+            *sidemove               = 0.f;
+            flyMove(look, look.y, keyFwd, keySide, forwardmove, sidemove, upmove);
+        }
+        return;
+    }
     armrun::step(!menuOver); // (the arm-swing sprint's detector: every move, the stick pushed or not)
     sprintToggleFrame(!menuOver && (moveAxes != glm::vec2{0.f} || *forwardmove != 0.f || *sidemove != 0.f));
     doubleTapFrame(menuOver ? glm::vec2{0.f} : moveAxes);
@@ -3347,8 +3386,11 @@ void roomscaleJump(const hands::State& s)
 
 void resetSprintToggle()
 {
-    sprintToggle = {};
-    doubleTap    = {};
+    for (SprintToggle& t : sprintToggles)
+    {
+        t = {};
+    }
+    doubleTap = {};
 }
 
 namespace
