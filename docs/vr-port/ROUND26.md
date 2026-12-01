@@ -15477,6 +15477,28 @@ His start-up log (12.7 s to vrstart, flat, DLSS chosen) traced with his saves co
 - pole elbows: stale limit, not a pose fault: the approved ropeclimb3c pose reads 1.6 cm out of the shoulders on average (one frame 1.9 inside the line); limit now average >= 1 cm and least > -3 (was 3 and > 0). Look untouched.
 - chain clinks: the grip sound pushed the next clink 0.15 s off, and a climbed chain is knocked by the very regrabs (every 0.16 s), so none ever played. The push is gone; a ridden chain counts its hands-taking-holds knock as its speed (vr_physsound_chain_speed 60 kept). Held still stays quiet.
 - thumbs 59 vs 60: a limit question: flatThumbLeast 60 -> 45 (chain reads 59, ropejump 1.5 rope 50). Modes green: rope 12/0, pole 11/0, chain 7/0, climb3, strung, strungpole, wall, ropejump, polejump. slantjump fails 6/1 (jumped off the pole: -200 away from the pole, needs 170), not touched here, unexplained.
+
+
+## walljump2: wall jumps on a flat screen (branch agent/walljump2, 2026-12-01)
+
+His report (words_1201flat5 item 4): no wall jump in flatscreen play even with window 1 and reach 64. Cause: the wall
+jump's step (`wallJumpStep`, vr_pmove.cpp) ran only in his moves (pmove: a headset's own player, remote clients, bots),
+and a flatscreen player's walk is sv_phys.c's (`VR_PredictThink`'s `s->plain` excludes `hull::isFlat`), so the step
+never ran for him; the test placed a headset player, so it passed. Reproduced headless: `vr_walljump_test` with
+`-ExtraArgs "-flatscreenmode"` failed its three wall-jump cases.
+- Fix: `VR_ClassicWallJump` (vr_predict.cpp), called by `SV_ClientThink` after `SV_AirMove` (sv_user.c) for every
+  walk sv_phys.c runs (flatscreen, `vr_pmove_own 0`): the same step (`pmove::wallJump`, the exported wrapper) once a
+  frame, his jump key `.button2` (his clc_move's +jump), the stick and steer `SV_AirMove`'s, the memory his server slot's,
+  the stamina, sounds and his client's kick `EdictBody::wallJumped`'s as in his moves. Skipped on a ledge or hold
+  (mantlePath/hangPath), on a grappling rope, swimming, crawling; off (`vr_walljump 0`), nothing pending.
+- Test: `vr_walljump_test` case 7 "like a player": on the floor 170 units from the wall (45 degrees), turned to the run
+  (fixangle, as a teleporter: flat view and headset turn alike), `+forward`, `+jump` off the floor (the game's own jump),
+  `-jump`, `+jump` again just before the wall with `-forward`: a wall jump, with the bank-shot checks. The wall finder
+  now also wants the wall tall (not a riser), no brush entity within 160 units (flat's body presses vrtesthall's map
+  buttons: the old wall had two), and room for the push-off cases and the run. Flatscreen 42/0, headset 42/0
+  (`run.sh <tree> [-ExtraArgs "-flatscreenmode"] -Script "map vrtesthall;wait30;god;notarget;vr_walljump_test"
+  -QuitOn "walljump_test: \d+ passed"`). `vr_walljump_debug 2` prints the flat step each frame; `1` also traces case 7.
+- Defaults unchanged (window 0.2, reach 10; his tunables.cfg's 1/64 were debugging values).
 ## Flat monkey bars: the arms in front of the head (branch agent/barshoulders, 2026-12-01)
 - His flat note 10: along a level rope/pole the arms went far past the head. Measured (`vr_rope_flat_test strung`, the posed
   wrists along the view from the head): going forward both hands were 1-15 units behind the head (each hand over hand change
