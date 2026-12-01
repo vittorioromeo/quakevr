@@ -13937,7 +13937,8 @@ default."
   trademarks). `package-quakevr.ps1` refuses a `qvr_dlss.dll` carrying the NGX library's strings (an old build);
   `Misc/quakevr/dlss_module_check.py` (in package_dlss_test, check 4) reads the module's PE imports.
 - Tests: dlss_test 4/0 (DLAA, Quality 640x360, Ultra Performance), dlssfg_test 4/0 (2x, 119 of 120 generated, real-clock
-  pacing), reflex_test 3/0, package_dlss_test 16/0. Imports: ADVAPI32, KERNEL32, VCRUNTIME140, api-ms-win-crt-*.
+  pacing), reflex_test 3/0, package_dlss_test 16/0; after merging splitdlss (ABI 3, a feature per view, carried into
+  the new loader) split_upscale_test 94/0 and the DLSS tests again. Imports: ADVAPI32, KERNEL32, VCRUNTIME140, CRT.
 - Open: no Authenticode check of `_nvngx.dll` (catalog-signed: WinVerifyTrust on the file alone can't); the Installer's
   C# comments still say the module "is built against" SDK 310.9.16 (now: the runtime it is tested with).
 ## DLSS, flat TAA and FSR in each splitscreen tile (branch agent/splitdlss, 2026-12-01)
