@@ -23,11 +23,13 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef _Q_COMMON_H
 #define _Q_COMMON_H
 
+// QVR BEGIN: includes (the includes rounds)
 #include "q_defs.h"
 #include "q_filefwd.h" // QVR (includes-8): FILE without <stdio.h>
 #include "q_limits.h"
 #include "sys.h"
 
+// QVR END
 // comndef.h  -- general definitions
 
 #if defined(_WIN32)
@@ -49,9 +51,11 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #undef	min
 #undef	max
 
+// QVR BEGIN: C++ linkage (the whole header)
 #ifdef __cplusplus
 extern "C" {
 #endif
+// QVR END
 
 #if (defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 201112L))
 #define GENERIC_TYPES(x, separator) \
@@ -211,14 +215,16 @@ static inline void ToggleBit (uint32_t *arr, uint32_t i)
 
 //============================================================================
 
-#define host_bigendian Q_BIGENDIAN // (q_endian.h)
+#define host_bigendian Q_BIGENDIAN // (q_endian.h) // QVR: no SDL in the headers (includes rounds; q_endian.h)
 
+// QVR BEGIN: q_endian.h's swaps, not SDL's (includes rounds)
 #define BigShort(s)    ((short)Q_SwapBE16((s)))
 #define LittleShort(s) ((short)Q_SwapLE16((s)))
 #define BigLong(l)     ((int)Q_SwapBE32((l)))
 #define LittleLong(l)  ((int)Q_SwapLE32((l)))
 #define BigFloat(f)    Q_SwapFloatBE((f))
 #define LittleFloat(f) Q_SwapFloatLE((f))
+// QVR END
 
 //============================================================================
 
@@ -424,7 +430,7 @@ extern	int		com_numbasedirs;
 extern	char	com_basedirs[MAX_BASEDIRS][MAX_OSPATH];
 extern	char	com_gamedir[MAX_OSPATH];
 extern	char	com_nightdivedir[MAX_OSPATH];
-extern THREAD_LOCAL char com_filesource[MAX_OSPATH]; // exact last resolved root/archive, including duplicate basedirs
+extern THREAD_LOCAL char com_filesource[MAX_OSPATH]; // exact last resolved root/archive, including duplicate basedirs // QVR: the language fallback's source
 extern	THREAD_LOCAL int	file_from_pak;	// global indicating that file came from a pak
 extern	THREAD_LOCAL long long	com_fileoffset;	// QVR: where the last file found starts in its pak (0: a file of its own)
 extern	int	com_lookups_noted;	// QVR: each lookup told to VR_FileLookupNoted (vr_modelkeep.cpp)
@@ -502,9 +508,11 @@ long FS_filelength (fshandle_t *fh);
 extern struct cvar_s	registered;
 extern qboolean		standard_quake, rogue, hipnotic, mg3;
 
-void COM_ReloadVRGame (const char *paths); // Native VR campaign switch, preserves controls/autoexec.
+void COM_ReloadVRGame (const char *paths); // Native VR campaign switch, preserves controls/autoexec. // QVR: a campaign switch (COM_ReloadVRGame)
 
+// QVR BEGIN: C++ linkage (the whole header)
 #ifdef __cplusplus
 }
 #endif
+// QVR END
 #endif	/* _Q_COMMON_H */
