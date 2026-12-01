@@ -13714,3 +13714,11 @@ lower if nothing is hit." / "Leg sweep also needs some camera movement in the sa
 - Test: Misc/quakevr/dlss_nr_test.sh (vr_dlss_nr_test: 32 checks on fake injectors in scratch; the row flat-only in both modes).
 - Not built: 9c.5's intensity/tone/model/mask rows (OptiScaler_DLSSNR documents no ini keys for them: they wait for NVIDIA's
   SDK). The On case on a real injector is untested (needs his own OptiScaler_DLSSNR and DLL; officially RTX 50).
+
+## qcidiom11: typed returns, 7 more builtin cores, step 7 begun (scoped self swaps)
+
+- Typed returns on 610 qc:: functions (Ent 350, Str 260; Misc/quakevr/game_returns.py), 7 more value cores (setmodel,
+  cvar_set, ftos, vtos, tracebox, makeforward, isragdoll), 334 self swaps as `const SelfScope` (Misc/quakevr/game_self.py
+  --swaps; --plan proposes 4,406 functions for self as a parameter, not applied). Details: GAME_CPP_IDIOMS.md
+  "qcidiom11"; QUAKEC_MIGRATION.md 10.3 (passes 5-6, and new QuakeC after the steps).
+- Proof per batch: the 5 game_idiom_hash scenes identical to the base, saveload 30/0; the agrunt batch once at the end.

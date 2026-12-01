@@ -242,7 +242,10 @@ def plan(paths):
         text = open(p, encoding='latin-1').read()
         if 'namespace qc' not in text:
             continue
+        thunks = text.find('\nnamespace qct\n')
         for name, a, b in bodies(text):
+            if 0 <= thunks < a:
+                break  # (the thunks, qct::, have the same names)
             code = code_only(text[a:b])
             reads = bool(re.search(r'\bgame::self \(\)|\bG->self\b|\bself\b', code))
             writes = bool(re.search(r'\bG->self = |SelfScope', code))
