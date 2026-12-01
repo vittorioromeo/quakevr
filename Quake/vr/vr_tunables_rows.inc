@@ -9,7 +9,7 @@
 //   QVR_TUNABLE_CYCLE(name, label, help, {value, "label"}...)
 //   QVR_TUNABLE_TEXT(name, label, help)  a text or a vector: set with tune in the console
 
-// A table, laid out by hand: not clang-formatted (docs/vr-port/CODE_STYLE.md, "Formatting and clang-tidy").
+// A table, laid out by hand: not clang-formatted, to the end of the file (docs/vr-port/CODE_STYLE.md, "Formatting and clang-tidy").
 // clang-format off
 QVR_TUNABLE_GROUP("Weapons > Other")
 QVR_TUNABLE_SLIDER(vr_compat_muzzle, "Compat Muzzle", 0.0f, 2.0f, 0.1f, "%.1f", 0.0f, 10.0f, "with another mod's progs, its shots start at the gun, not the player's head")
@@ -3334,4 +3334,3 @@ QVR_TUNABLE_SLIDER(vr_walljump_leg_time, "Leg Kick Time", 0.1f, 1.f, 0.05f, "%.2
 QVR_TUNABLE_SLIDER(vr_walljump_leg_out, "Leg Out Share", 0.05f, 0.9f, 0.05f, "%.2f", 0.05f, 0.95f, "The share of the kick's time the foot takes out to the wall; the rest it comes back (vr_walljump_leg_out).")
 QVR_TUNABLE_SLIDER(vr_walljump_leg_height, "Foot Height On Wall", 0.f, 1.f, 0.05f, "%.2f", 0.f, 1.f, "Where the foot meets the wall: this share of the leg's length under the hip (vr_walljump_leg_height).")
 QVR_TUNABLE_SLIDER(vr_walljump_leg_reach, "Leg Reach", 0.5f, 1.2f, 0.05f, "%.2f", 0.5f, 1.5f, "The leg's reach to the wall at most, a share of its length: a farther wall, the foot stops short (vr_walljump_leg_reach).")
-// clang-format on

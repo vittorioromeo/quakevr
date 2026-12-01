@@ -7,7 +7,7 @@
 // it a menu row. The list per page and why: archive/ROUND23.md, "Settings tiers".
 
 // Weapons > Other
-// A table, laid out by hand: not clang-formatted (docs/vr-port/CODE_STYLE.md, "Formatting and clang-tidy").
+// A table, laid out by hand: not clang-formatted, to the end of the file (docs/vr-port/CODE_STYLE.md, "Formatting and clang-tidy").
 // clang-format off
 QVR_TUNABLE(vr_compat_muzzle, "1") // with another mod's progs, its shots start at the gun, not the player's head
 QVR_TUNABLE(vr_2h_spread_reduction, "0.5")
@@ -3393,4 +3393,3 @@ QVR_TUNABLE(vr_walljump_leg_time, "0.4") // seconds: the drawn foot's kick off t
 QVR_TUNABLE(vr_walljump_leg_out, "0.3") // the share of that time the foot takes out to the wall (the rest: back down)
 QVR_TUNABLE(vr_walljump_leg_height, "0.45") // where the foot meets the wall: this share of the leg's length under the hip
 QVR_TUNABLE(vr_walljump_leg_reach, "0.95") // the leg's reach to the wall at most, a share of its length (the foot stops short of a farther wall)
-// clang-format on

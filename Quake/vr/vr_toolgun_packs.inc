@@ -6,7 +6,7 @@
 //   needs: 0 always; 1 while `probe` (else the model) is on the search path (an installed pack's, or an owned pack's
 //   read in place: "owned/mg3/..."); 3 only in Dawn of the Machine's campaign (its once-a-map upgrades).
 //   Each spawn function checks the same files (VR_Pack_RequireSpawn) and removes itself without them.
-// A table, laid out by hand: not clang-formatted (docs/vr-port/CODE_STYLE.md, "Formatting and clang-tidy").
+// A table, laid out by hand: not clang-formatted, to the end of the file (docs/vr-port/CODE_STYLE.md, "Formatting and clang-tidy").
 // clang-format off
 #define QVR_PACK(section, pack, label, classname, model, lift, key, value, skin, needs, probe, frame) \
     {section, label, classname, model, lift, key, value, skin, false, false, false, -1, false, needs, probe, pack, frame},
@@ -235,4 +235,3 @@ QVR_PACK("Props", nullptr, "Bayonet", "vr_bayonet", "progs/bayonet.mdl", 4.f, nu
     {"Props", "Two-Point Pole", "vr_pole", "progs/beam.mdl", 0.f, nullptr, 0.f, 0, false, false, false, -1, false, 0, nullptr, "Ropes", 0, 0.f, wallStandoff, true},
 
 #undef QVR_PACK
-// clang-format on

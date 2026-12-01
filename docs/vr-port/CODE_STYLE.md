@@ -21,7 +21,7 @@ clang-tidy checks to our first-party code", from Zancle's configurations). The t
   separators or string splitting; the tidy checks Zancle's minus the ones that flood, with their counts).
 - **Gates**: code laid out as a table or aligned by hand (tunables/cvars rows, menu rows, `.inc` data, constant
   blocks, matrices, ASCII diagrams in code) goes between `// clang-format off` and `// clang-format on` lines (the
-  comment exactly so, a reason on the line above); a file that is all table gets one gate at its top. Gate a new table
+  comment exactly so, a reason on the line above); a file that is all table gets one `off` at its top and no `on` (rows another branch appends would merge past it). Gate a new table
   before formatting it, not after.
 - **Run**: `qvr format` (the changed files: since the merge base with origin/next, committed or not, and new ones),
   `qvr format -All`, `qvr format -Fix` (formats them in place); the same as `python Misc/quakevr/clang_checks.py
