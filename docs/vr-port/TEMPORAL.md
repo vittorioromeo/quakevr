@@ -979,6 +979,11 @@ to D3D12. Our part now is small: keep the NGX calls conventional, detect an inje
 row (about 0.3 round). The full options (9c.5) land with the official SDK (about 0.5 round, after 9b's D3D12 bridge).
 Nothing downloaded.**
 
+**Superseded (2026-12-01, fgperf): players use RenoDX + ReShade (DX12 install), tested by him 2026-12-01; no in-game
+options.** His words: "I've tested it with RenoDX + Reshade and it works perfectly, no need for in-game options." The
+DLSS 5 row, its status line, the Debug command, `vr_dlssnr.cpp/.hpp`, `vr_flat_dlss_nr(_dir)` and `dlss_nr_test.sh` were
+removed; 9c stays as documentation (9c.8 describes what was built and then removed).
+
 ### 9c.1 What DLSS 5 is (checked 2026-12-01)
 
 - **Not an upscaler**: a generative stage after super resolution: "frame color and motion vectors" in, one frame out,
@@ -1117,6 +1122,9 @@ Desktop Screen). All flat-screen only, hidden in VR.
 - RenoDX's add-on (RenoDX Discord, #dlss5): https://www.nexusmods.com/site/mods/2228 , https://github.com/clshortfuse/renodx
 
 ### 9c.8 As built: the DLSS 5 row (2026-12-01, dlss5opt) and the player's instructions (unsupported)
+
+**Removed the same day (fgperf): players use RenoDX + ReShade (DX12 install), tested by him 2026-12-01; no in-game
+options.** What follows is the record of what was built.
 
 Route (a) of 9c.4, nothing else: no injector code, no NVIDIA DLL, nothing downloaded; Quake VR never loads or calls them.
 

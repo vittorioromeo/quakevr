@@ -4907,12 +4907,6 @@ QVR_CYCLE(vr_flat_dlss_fg, "Frame Generation",
     "the console is open. RTX 40-series cards or newer; needs NVIDIA's nvngx_dlssg.dll (Setup's NVIDIA DLSS "
     "component downloads it).",
     {0.f, "Off"}, {1.f, "2x"}, {2.f, "3x"}, {3.f, "4x"})
-QVR_CYCLE(vr_flat_dlss_nr, "DLSS 5 Neural Rendering",
-    "NVIDIA's generative DLSS 5 filter on the DLSS image: a photoreal relighting, heavy on the card. Quake VR ships none: "
-    "this switches a third-party OptiScaler_DLSSNR you installed next to the game (its OptiScaler.ini, [DlssNr] Enabled; "
-    "a backup of the file is kept) and applies at the next start. Its strengths are set in its own overlay (Insert). "
-    "Needs Upscaling DLSS; officially RTX 50 cards only. Unsupported.",
-    {0.f, "Off"}, {1.f, "On"})
 QVR_SLIDER(vr_flat_upscale_sharpness, "Sharpening", 0.f, 1.f, 0.05f, "%.2f", noExt,
     "How much the upscaler sharpens the desktop screen's view (FSR, NIS). Too much makes edges shimmer.")
 QVR_CYCLE(vr_flat_reflex, "NVIDIA Reflex",
