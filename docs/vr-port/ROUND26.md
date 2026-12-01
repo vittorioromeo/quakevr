@@ -15224,3 +15224,14 @@ target location feels a bit off on enemies, I would like to see it and be able t
   own tip (bf2ac7f52) and its merge (ac6000cb9), clean builds, drawn or not, gait trunk on or off: mantle3's new limits, not
   this branch; left to mantle3's owner. prone_test.py here 26/6 (flat jump, crawl speed 0, the tunnel): movement, never in a
   slide (SlideOff is not entered), not this change; not compared against next.
+
+## Flat mantle: the planted elbows reach the ledge (branch agent/mantleelbow, 2026-12-01)
+
+- Fix: climb::mantleLean (vr_climb.cpp) measured the shoulders with avatar::shoulder, but it runs inside pose(), after this
+  frame's avatar::hide(): never posed yet, so the head always stood in. In first person the body is drawn ~5 units behind
+  the eye, so the lean stopped with the shoulders 7 out of the lip (not leanShoulders' 2); the elbows could not reach their
+  place on the top (the push-up branch of mantlePlant, 5 over / 4.1 off). Now avatar::shoulderLastPosed (vr_avatar.cpp:
+  this or last frame's posed shoulders, Posed::frame) feeds it: lean ~22 of vr_flat_mantle_lean 24, the forearms go down
+  at 2.5-3.4 out, the elbows 2.2-3.3 over / 1.7-2.4 off. Not the swivel smoothing (vr_flat_mantle_elbow_ease 0 failed
+  the same); its ease, rate and the test's limits are unchanged; "elbows smooth" 35-40 deg/frame (limit 70).
+- Tests: flatslide_test.sh 30/30 twice (all four vr_flatmantle_test runs 35/0), clean build.
