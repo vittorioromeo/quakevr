@@ -348,10 +348,16 @@ void finish()
           "a stomp on a body sounds of flesh (the downed grunt, the corpse)");
     check(same(s.material, "wood") || same(s.material, "metal") || same(s.material, "stone"),
           "a stomp on the floor sounds of the floor's texture (wood, metal or stone)");
+    // (box3d::push gives the struck point at least the asked speed along the push, down and a little along his facing;
+    // the part's own spin and settle add their own sideways.)
     const auto pushedRight = [](const Result& r)
-    { return r.pushed && r.pointVel.z < -1.f && glm::dot(r.pointVel, r.fwd) > 1.f; };
+    {
+        const float want = glm::length(r.pushWant);
+        return r.pushed && r.pushWant.z < 0.f && glm::dot(r.pushWant, r.fwd) > 0.f && want > 1.f &&
+               glm::dot(r.pointVel, r.pushWant / want) >= 0.9f * want;
+    };
     check(pushedRight(d) && pushedRight(c),
-          "the stomped ragdoll is pushed down and along the stomp (the downed grunt, the corpse)");
+          "the stomped ragdoll is pushed down and along the stomp at the asked speed (the downed grunt, the corpse)");
     const Result& lr = t.results[4];
     check(lr.limbAimed && lr.hits == 1 && lr.target > 0 && lr.limbPiece >= 0 &&
               za::abs(lr.limbMul - vr_flat_kick_stomp_limb_damage.value) < slack &&
