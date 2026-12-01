@@ -327,6 +327,7 @@
       ..\..\Quake\vr\vr_dlightmap.cpp;
       ..\..\Quake\vr\vr_dlss.cpp;
       ..\..\Quake\vr\vr_dlssfg.cpp;
+      ..\..\Quake\vr\vr_dlssnr.cpp;
       ..\..\Quake\vr\vr_doom.cpp;
       ..\..\Quake\vr\vr_drawblend.cpp;
       ..\..\Quake\vr\vr_drawnpose.cpp;
@@ -874,6 +875,7 @@
       ..\..\Quake\vr\vr_dlightmap.hpp;
       ..\..\Quake\vr\vr_dlss.hpp;
       ..\..\Quake\vr\vr_dlssfg.hpp;
+      ..\..\Quake\vr\vr_dlssnr.hpp;
       ..\..\Quake\vr\vr_doom.hpp;
       ..\..\Quake\vr\vr_drawblend.hpp;
       ..\..\Quake\vr\vr_drawnpose.hpp;
