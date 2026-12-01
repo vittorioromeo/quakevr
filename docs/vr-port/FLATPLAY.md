@@ -1611,7 +1611,16 @@ ahead, how high over his feet, the sweep's extent). What decides the point:
   wall, a brush or a prop's mesh `vr_flat_kick_foot_radius` (4) short (a melee hit there); `vr_flat_kick_foot_out` (1)
   moves the drawn foot sideways only.
 - **Stomp:** past `vr_flat_kick_stomp_pitch` (60) down on the ground: `_stomp_ahead` (14) units ahead, a lying body within
-  `_stomp_radius` (20).
+  `_stomp_radius` (20). Its animation (stomp2): raise (`_stomp_raise_time` 0.18 s, `_raise_ease` 2, the thigh
+  `_stomp_knee` 70 deg up, the shin `_stomp_fold` 160 off it, `_raise_fwd` 0), hold at the top (`_stomp_hold_time`
+  0.12), the stomp down (`_stomp_time` 0.08, eased in by `_stomp_accel` 2.5; the game's stomp lands on its contact frame),
+  settle (`_stomp_settle` 0.12, the foot driven `_stomp_overshoot` 1.5 u past the target and back), recover
+  (`_stomp_recover_time` 0.2). The drawn foot's target: Ahead plus `_stomp_foot_fwd`, `_stomp_foot_side` out, Foot Height
+  over the surface; its turn off flat (the standing foot's pose on the ground's normal): `_stomp_top_pitch/yaw/roll`
+  (25/0/0) at the top eased to `_stomp_land_pitch/yaw/roll` (0/0/0) at the contact (toes down +, toes out +, the outer
+  edge up +). With `vr_flat_kick_debug` the stomp draws its foot target (cyan cross and the ground's normal) and the
+  foot's axes (red toes, green left, cyan the sole's normal), and prints `flatkick stomp foot: ...` at each contact
+  (the target off him, the ankle off it, the sole's tilt, pitch, roll and yaw as drawn).
 
 kickspot's three mismatches (the aim locking on up to 96 units while the sweep reaches 49; 0.55 at a grunt's belt; the
 sweep centred on his middle while the drawn foot comes from the kicking hip) are fixed by kickaim2's defaults above.
