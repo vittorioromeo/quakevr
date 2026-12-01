@@ -14245,6 +14245,21 @@ correctly work in those situations, or only enable the dazzle pose when the huma
     the runner.
 - **92**: passes alone drawn (22/0 x3) but fails under `vr_mock_fast 2` ("two 6: pulled at 0.6 m/s: torn away after
   1.83 s ... within 2 s", 21/1), as qcidiom11 saw. Not bisected (out of budget): the drawn/undrawn difference is the lead.
+
+## Single-pass stereo on the Quest's GLES path (branch agent/questopt6d, 2026-12-01)
+
+- `vr_stereo_single 1` now runs on the Quest: the layers' views through GL_OES_texture_view (vr_stereo_single.cpp; the
+  refusal says what is missing). The world's array twins and the alias forms get multiview twins (gl_shaders.c
+  `GL_WorldArraysRegister`, the ported names): drawn without, the right eye showed the left eye's world under the ES
+  profile. A non-ported program drawn in the pass is counted in `vr_stereo_single_info`.
+- New: `vr_eye_direct` (Debug > Profiling and Memory > Eyes Straight Into Images; 1 default): 0 sends the Quest's eyes
+  through the post-process (single-pass's path) for the A/B. `vr_stereo_single_ran` (read-only): 1 when the last frame
+  ran single-pass (tests wait on it).
+- Test: `Misc/quakevr/stereo_single_es_test.sh` (5 checks: ES profile, Quest preset, paused fight, both eyes identical to
+  two-pass, every twin builds). selfchecks and stereo_targets pass.
+- Measured on the headset (QUEST_OPTIMISATIONS.md "Single-pass stereo on the Quest"): -0.7 ms GPU and -1.2 ms CPU in
+  ad_magna, +2 ms GPU in the hub and +1.4 in ad_tears against the shipped direct, foveated path; a black silhouette in
+  the hub's left eye on the device only. Left off. Next: multiview straight into an array swapchain with its foveation.
 ## kickmelee2: a kick's body hit is a punch's melee hit; the kick tests made stable (branch agent/kickmelee2, 2026-12-01)
 
 His words (words_1201v.md): kicks "should share the same code paths and interactions as other melee attacks such as

@@ -3281,3 +3281,50 @@ late. No code change.
 
 - Headset afterwards: beta7 reinstalled (`install -r`, md5 4e82b178...), his 461 files (39 saves) md5-equal, the
   launches' 6 new files moved to `/data/local/tmp/q6_parked/`; no headset setting changed.
+
+## Single-pass stereo on the Quest: working, measured, left off (questopt6d, 2026-12-01)
+
+**Why it was refused**: not the multiview extension (the Quest 3's Adreno 740 lists GL_OVR_multiview, multiview2 and
+multiview_multisampled_render_to_texture, and `glGetStringi` sees them): single-pass needs texture views of the arrays'
+layers (each eye renders on into its layer), ES 3.2 has none in its core and the ES form never looked for the extension.
+The Adreno has **GL_OES_texture_view**; `vr_stereo_single.cpp` now takes `glTextureViewOES` (or EXT) under the ES profile,
+and the refusal names what is missing. Two ES-only bugs then showed (PC under `-glescompat`, `QVR_GLES_DEBUG=keep:views`):
+the world's array twins (`QVR_WORLD_ARRAYS`, on under the ES profile) and the alias forms (opaque, plain, gore, skin,
+lean) had no multiview twin, so the pass drew them with the plain program: the driver filled both layers from the first
+view (the right eye's world seen from the left eye) or dropped the model. Both now get twins (gl_shaders.c
+`GL_WorldArraysRegister`, the ported names); a program drawn in the pass without one is counted in `vr_stereo_single_info`.
+PC: `stereo_single_es_test.sh` (paused gib fight, ES profile, Quest preset): both eyes **identical** to two-pass, 5/0.
+
+**Measured** (measurement APK of agent/questopt6d, his config, unworn, scale pinned 0.7, one launch a scene, 216-frame
+blocks interleaved two/post/single; `scratch/q6d/mk.py`, not committed). `two` = shipped (two-pass, eyes straight into the
+foveated images), `post` = two-pass through the post-process (`vr_eye_direct 0`, new: single-pass's own path), `single`
+= `vr_stereo_single 1` (always through the post-process). Medians over blocks, ms:
+
+| scene | path | blocks | GPU | busy | period | late | draws |
+|---|---|---|---|---|---|---|---|
+| vrstart hub | two | 3 | **10.51** | 7.36 | 13.89 | 0% | 200 |
+| | post | 3 | 11.56 | 7.44 | 13.88 | 0% | 200 |
+| | single | 3 | 12.46 | 7.32 | 13.95 | 0% | 184 |
+| ad_magna, all woken | two | 3 | 17.32 | 11.98 | 19.31 | 19.4% | 253 |
+| | post | 3 | 17.28 | 11.96 | 19.26 | 15.7% | 253 |
+| | single | 3 | **16.62** | **10.79** | **18.58** | **7.9%** | 177 |
+| ad_tears (start) | two | 2 | **12.56** | 15.42 | 16.48 | 23.4% | 233 |
+| | post | 2 | 14.61 | 18.44 | 19.32 | 38.7% | 233 |
+| | single | 2 | 13.96 | 18.03 | 19.19 | 35.4% | 170 |
+
+- Against its own path (post), multiview saves **0.65-0.7 ms of GPU** where the geometry is the cost (ad_magna, ad_tears)
+  and **1.2 ms of CPU** in ad_magna (draws -30%), but costs 0.9 ms of GPU in the hub (its clears and hidden areas per
+  layer, then a third render pass; each eye's own passes load the layer back: a tiler pays the stores and loads).
+- Against the shipped path it loses where the runtime's foveation and the direct draw save (hub +2 ms, ad_tears +1.4 ms
+  GPU) and wins only in ad_magna (-0.7 GPU, -1.2 CPU, late 19% -> 8%), whose geometry foveation does not cut (two = post).
+- **Pixels on the Quest**: the hub's paused shots (post two-pass against single) differ: a black silhouette where far
+  trees/hills stand against the sky in the left eye (cleared colour under depth: something the pass drew depth for but no
+  colour), and scattered pixels on the lit dock. The PC under the ES profile is identical: Adreno-only, not found.
+- **Decision: left off** (not a clear win, not pixel-correct on the device). The lever stays the one questopt6c named:
+  multiview **straight into the swapchain** (an array swapchain, its foveation kept, no post-process pass) and the layers
+  cleared in the multiview framebuffer (no per-layer passes first); then the Adreno silhouette.
+- **The "1 ms less while refused" (questopt6c)**: with the extension refused `wanted()` returns before any GL work
+  (once: the extension scan and `glMaxShaderCompilerThreadsKHR(0xFFFFFFFF)`, the spec's default), so that frame is the off
+  path call for call; the hub's blocks swing by about 1 ms with their order (questopt6c's own hub base read 8.14-10.19).
+- Headset afterwards: beta7 reinstalled (`install -r`, md5 4e82b178...), his 461 files (39 saves) md5-equal; the launches'
+  3 new files and 6 eyeshots moved to `/data/local/tmp/q6_parked/`; no headset setting changed.
