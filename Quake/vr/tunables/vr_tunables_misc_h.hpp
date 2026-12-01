@@ -82,7 +82,7 @@ inline constexpr Tunable vr_handprint_count{"vr_handprint_count", "8", tunableVa
 inline constexpr Tunable vr_handprint_size{"vr_handprint_size", "1.6", tunableValue("1.6")};
 inline constexpr Tunable vr_hit_player_fatten{"vr_hit_player_fatten", "0", tunableValue("0")};
 #else
-extern Tunable tunables[2949]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[2952]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_heavy_auto_from = tunables[44];
 inline constexpr Tunable& vr_heavy_auto_full = tunables[45];
 inline constexpr Tunable& vr_held_fit_gaps = tunables[86];
@@ -142,19 +142,19 @@ inline constexpr Tunable& vr_hit_tolerance_guns = tunables[1039];
 inline constexpr Tunable& vr_hit_tolerance_grapple = tunables[1040];
 inline constexpr Tunable& vr_hit_melee_scale = tunables[1041];
 inline constexpr Tunable& vr_hit_tolerance_thrown = tunables[1042];
-inline constexpr Tunable& vr_hit_stagger_chance = tunables[1163];
-inline constexpr Tunable& vr_hit_stagger_min = tunables[1164];
-inline constexpr Tunable& vr_hit_stagger_head = tunables[1165];
-inline constexpr Tunable& vr_hit_stagger_resist = tunables[1166];
-inline constexpr Tunable& vr_hit_stagger_cooldown = tunables[1167];
-inline constexpr Tunable& vr_headbutt_damage = tunables[1223];
-inline constexpr Tunable& vr_hull_build_mb = tunables[1599];
-inline constexpr Tunable& vr_heap_load_hold = tunables[1600];
-inline constexpr Tunable& vr_hitmodel_points_subset = tunables[1605];
-inline constexpr Tunable& vr_hitmodel_drawn = tunables[1607];
-inline constexpr Tunable& vr_handprint_count = tunables[1634];
-inline constexpr Tunable& vr_handprint_size = tunables[1635];
-inline constexpr Tunable& vr_hit_player_fatten = tunables[2835];
+inline constexpr Tunable& vr_hit_stagger_chance = tunables[1165];
+inline constexpr Tunable& vr_hit_stagger_min = tunables[1166];
+inline constexpr Tunable& vr_hit_stagger_head = tunables[1167];
+inline constexpr Tunable& vr_hit_stagger_resist = tunables[1168];
+inline constexpr Tunable& vr_hit_stagger_cooldown = tunables[1169];
+inline constexpr Tunable& vr_headbutt_damage = tunables[1225];
+inline constexpr Tunable& vr_hull_build_mb = tunables[1601];
+inline constexpr Tunable& vr_heap_load_hold = tunables[1602];
+inline constexpr Tunable& vr_hitmodel_points_subset = tunables[1607];
+inline constexpr Tunable& vr_hitmodel_drawn = tunables[1609];
+inline constexpr Tunable& vr_handprint_count = tunables[1636];
+inline constexpr Tunable& vr_handprint_size = tunables[1637];
+inline constexpr Tunable& vr_hit_player_fatten = tunables[2838];
 #endif
 
 } // namespace qvr

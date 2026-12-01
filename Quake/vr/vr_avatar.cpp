@@ -2635,6 +2635,7 @@ GaitNow ownGait()
     g.forward = gait.forward;
     g.crawlPhase = gait.crawlPhase;
     g.crawl = crawlShare(); // (vr_flat_crawl 0: the hands keep still too)
+    g.crawling = gait.crawl * bodyPitch.lying;
     return g;
 }
 

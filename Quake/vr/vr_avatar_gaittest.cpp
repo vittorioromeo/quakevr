@@ -13,6 +13,7 @@
 #include "vr_hand.hpp"
 #include "vr_testkit.hpp"
 #include "vr_api_host.h"
+#include "tunables/vr_tunables_flat.hpp"
 
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Acos.hpp"
@@ -76,6 +77,7 @@ struct Samples
     Corr legs;        // crawling: the left foot's distance from its hip vs the right's
     Corr handLeg;     // crawling: the left hand ahead vs the right foot's distance from its hip
     Range armFwd, twist, sway, bob, footL, footR, handZ;
+    Range kneeOut, footOut, kneeZ, hipZ; // crawl2: each knee and foot out to its own side of its hip; the knees', hips' height
     float stretchMost{0.f}, bendLo{180.f}, bendHi{0.f};
     float stretchAt{0.f}; // the arm ahead where it was most stretched
 };
@@ -89,6 +91,7 @@ enum Phase : int
     Stop,
     Lie,
     Crawl,
+    CrawlWide, // crawl2: again with Crawl Knee Width 1, the old wide crawl
     CrawlStop,
     Done = 99
 };
@@ -114,6 +117,8 @@ struct GaitTest
     Samples s;
     float stillArmFwd{0.f};
     float walkSwing{0.f};
+    float kneeOut{0.f};   // crawling at vr_flat_crawl_knee_width: the knees' farthest out
+    char width[32]{};     // ... that width, put back after the wide crawl
     testkit::Tally tally;
 };
 GaitTest gt; // seat-shared: a test's own (one at a time, the local body)
@@ -174,6 +179,15 @@ void sample(const Body& b, const hands::State& st)
     s.legs.add(distL, distR);
     s.handLeg.add(armFwd, distR);
     s.handZ.add(wr.z - b.footFloorZ);
+    for(int side = 0; side < 2; side++)
+    {
+        const int thigh = side == 0 ? ThighL : ThighR;
+        const glm::vec3 out = side == 0 ? b.left : -b.left;
+        s.kneeOut.add(glm::dot(b.bones[thigh + 1].pos - b.bones[thigh].pos, out));
+        s.footOut.add(glm::dot(b.bones[thigh + 2].pos - b.bones[thigh].pos, out));
+        s.kneeZ.add(b.bones[thigh + 1].pos.z - b.footFloorZ);
+        s.hipZ.add(b.bones[thigh].pos.z - b.footFloorZ);
+    }
     if(b.bones[UpperArmL].stretch > s.stretchMost)
     {
         s.stretchMost = b.bones[UpperArmL].stretch;
@@ -192,6 +206,8 @@ void report(const char* name)
                "hand over floor %.1f..%.1f\n",
         name, s.n, s.armFwd.lo, s.armFwd.hi, s.armFoot.r(), s.bendLo, s.bendHi, s.stretchMost, s.stretchAt, s.twist.span(), s.twistFoot.r(),
         s.sway.span(), s.bob.span(), s.footL.span(), s.footR.span(), s.legs.r(), s.handLeg.r(), s.handZ.lo, s.handZ.hi);
+    Con_Printf("flattpbody: %s: knees out %.1f..%.1f, feet out %.1f..%.1f, knees over the floor %.1f..%.1f, hips %.1f..%.1f\n", name,
+        s.kneeOut.lo, s.kneeOut.hi, s.footOut.lo, s.footOut.hi, s.kneeZ.lo, s.kneeZ.hi, s.hipZ.lo, s.hipZ.hi);
 }
 
 // The free arm relaxed: never stretched, the elbow bent naturally (none straight, none folded).
@@ -324,6 +340,26 @@ void gtFrame(const Body& b, const hands::State& st)
                 gtNext(gt.phase == Lie ? Crawl : Done);
             }
             break;
+        case CrawlWide:
+            if(gt.settle < 10)
+            {
+                gt.settle = gait.crawl > 0.95f ? gt.settle + 1 : 0;
+                break;
+            }
+            sample(b, st);
+            if(gt.s.n >= crawlFrames)
+            {
+                // crawl2: Crawl Knee Width brings the drawn knees in to that share of the wide crawl's.
+                report("crawling wide");
+                const float share = za::clamp(Q_atof(gt.width), 0.2f, 1.f);
+                const float wide = gt.s.kneeOut.hi;
+                gtCheck(wide > 0.f && za::abs(gt.kneeOut - share * wide) < 0.1f * wide,
+                    "crawling: Crawl Knee Width %.2f brings the knees in from %.1f to %.1f units out (%.1f expected, %.0f%% of the wide)",
+                    share, wide, gt.kneeOut, share * wide, wide > 0.f ? 100.f * gt.kneeOut / wide : 0.f);
+                Cbuf_InsertText(va("-forward\ntune vr_flat_crawl_knee_width \"%s\"\n", gt.width));
+                gtNext(CrawlStop);
+            }
+            break;
         case Crawl:
             if(gt.settle < 10)
             {
@@ -335,6 +371,8 @@ void gtFrame(const Body& b, const hands::State& st)
             {
                 const Samples& s = gt.s;
                 report("crawling");
+                gt.kneeOut = s.kneeOut.hi;
+                q_snprintf(gt.width, sizeof(gt.width), "%s", vr_flat_crawl_knee_width.string);
                 gtCheck(s.footL.span() > 0.06f * k && s.footR.span() > 0.06f * k,
                     "crawling: both legs draw up and push back (%.1f %.1f units, at least %.1f)", s.footL.span(), s.footR.span(),
                     0.06f * k);
@@ -345,8 +383,8 @@ void gtFrame(const Body& b, const hands::State& st)
                     s.handLeg.r());
                 gtCheck(s.stretchMost <= stretchLimit, "crawling: the free arm never stretched (at most x%.3f)", s.stretchMost);
                 gtCheck(s.handZ.lo > -1.f, "crawling: the free hand over the floor (its wrist %.1f over it at the lowest)", s.handZ.lo);
-                Cbuf_InsertText("-forward\n");
-                gtNext(CrawlStop);
+                Cbuf_InsertText("tune vr_flat_crawl_knee_width 1\n");
+                gtNext(CrawlWide);
             }
             break;
         case Done:

@@ -268,7 +268,8 @@ void updateGait(const Body& b, float dt)
     gait.crawl += ((crawling ? 1.f : 0.f) - gait.crawl) * ease;
     if(crawling)
     {
-        const float stroke = za::clamp(vr_flat_crawl_stride.value, 0.1f, 2.f);
+        // (crawl2, his words 2026-12-01: "I still want it to be slower -- the stride cvar range should be higher": up to 6.)
+        const float stroke = za::clamp(vr_flat_crawl_stride.value, 0.1f, 6.f);
         gait.crawlPhase = za::fmod(gait.crawlPhase + speed / stroke * dt * glm::two_pi<float>(), glm::two_pi<float>());
     }
     if(walking)
@@ -297,7 +298,8 @@ void updateGait(const Body& b, float dt)
         const float before = gait.phase;
         gait.phase = za::fmod(gait.phase + rate * dt * glm::pi<float>(), glm::two_pi<float>());
         // A foot's swing ends (its cycle wraps: the left's at the phase's wrap, the right's at half of it): a touchdown.
-        if(gait.amount > 0.5f)
+        // (crawl2: none lying down: the feet are on the floor behind, no steps; the crawl slides instead, vr_playersteps.cpp.)
+        if(gait.amount > 0.5f && bodyPitch.lying < 0.5f)
         {
             if(gait.phase < before)
             {
@@ -509,7 +511,7 @@ void updateStance(const Body& b, const glm::vec3& stand, float dt)
         {
             f.step = -1.f;
             f.lift = 0.f;
-            footSteps[side]++;
+            footSteps[side] += bodyPitch.lying < 0.5f ? 1u : 0u; // (crawl2: lying down, no steps)
             stance.follow = stance.follow == side ? -1 : 1 - side;
         }
         return;
@@ -679,6 +681,27 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
             lie += (b.fwd * za::clamp(vr_flat_crawl_knee.value, 0.f, 0.7f) + side3 * za::clamp(vr_flat_crawl_knee_out.value, 0.f, 0.5f)) *
                    (drawn * reach);
             lieKnee = safeNormalize(glm::mix(lieKnee, side3 + b.fwd * 0.3f, drawn), lieKnee);
+            // crawl2 (his words 2026-12-01: "I would also like the legs to go out to the sides slightly less, I tried tweaking
+            // the knee out variable but it didn't do much"): the drawn leg's spread is its knee's, the bend of a leg whose
+            // foot comes towards its hip (the foot out to its side, Knee Out, bends it less: the knee stays put). So the knee
+            // comes in to vr_flat_crawl_knee_width of how far out it bends, at the same height (the hip is a few units over
+            // the floor: no room to bend it down), the thigh its length further back, the shin on towards the foot.
+            const float width = glm::mix(1.f, za::clamp(vr_flat_crawl_knee_width.value, 0.2f, 1.f), crawl);
+            if(width < 0.999f)
+            {
+                glm::vec3 bent;
+                const glm::vec3 rel = twoBone(t.pos, lie, a, l, lieKnee + outward * 0.1f, lieKnee, bent) - t.pos;
+                const float out = glm::dot(rel, side3);
+                if(out > 0.f)
+                {
+                    const float outIn = out * width;
+                    const float back = za::sqrt(za::max(0.f, a * a - outIn * outIn - rel.z * rel.z));
+                    const glm::vec3 knee = t.pos + b.fwd * za::copysign(back, glm::dot(rel, b.fwd)) + side3 * outIn + UP * rel.z;
+                    lie = knee + safeNormalize(lie - knee, -b.fwd) * l;
+                    const glm::vec3 axis = safeNormalize(lie - t.pos, -b.fwd);
+                    lieKnee = safeNormalize((knee - t.pos) - axis * glm::dot(knee - t.pos, axis), lieKnee);
+                }
+            }
         }
         target = glm::mix(target, lie, lying);
         kneeDir = safeNormalize(glm::mix(kneeDir, lieKnee, lying), b.fwd);

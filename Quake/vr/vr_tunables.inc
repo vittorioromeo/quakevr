@@ -1270,6 +1270,8 @@ QVR_TUNABLE(vr_footstep_player_curve, "1.4") // how the volume rises from walk t
 QVR_TUNABLE(vr_footstep_player_adjust_vol, "0.15") // the body's small adjustments (standing steps, slow room moves), this volume (0: silent)
 QVR_TUNABLE(vr_footstep_player_adjust_gap, "0.6") // s: at most one adjustment's sound in this long
 QVR_TUNABLE(vr_footstep_player_room_speed, "60") // units/s: the walk's steps with the stick still (moving in the room) slower than this are adjustments
+QVR_TUNABLE(vr_footstep_crawl_vol, "0.3") // crawl2: lying down and moving, no steps: a soft slide on each limb's push, this volume (0: silent)
+QVR_TUNABLE(vr_footstep_crawl_phase, "30") // ... this far into the push (degrees of the crawl's cycle after a leg is drawn up / a hand reaches)
 
 // Combat > Enemy Footsteps (vr_footsteps.cpp)
 QVR_TUNABLE(vr_footstep_volume, "1") // all of them, times this (0: none)
@@ -2389,7 +2391,7 @@ QVR_TUNABLE(vr_flat_arm_swing_run, "24") // and at a full run (degrees, -45..45)
 QVR_TUNABLE(vr_flat_arm_swing_phase, "0") // and its timing: degrees of the gait's cycle after exactly opposite the legs (-180..180)
 QVR_TUNABLE(vr_flat_arm_swing_bend, "0.08") // and the elbow's bend at the front of the swing: the hand this share of its distance nearer the shoulder (0..0.3)
 QVR_TUNABLE(vr_flat_crawl, "1") // tpbody: lying down and moving, the legs crawl (each drawn up in turn) and the relaxed hands with them: 0 never, 1 flat-screen players' bodies, 2 every body (a headset's too)
-QVR_TUNABLE(vr_flat_crawl_stride, "2") // the crawl: metres of ground a full stroke (both sides) covers: its pace (0.1..2)
+QVR_TUNABLE(vr_flat_crawl_stride, "3") // the crawl: metres of ground a full stroke (both sides) covers: its pace (0.1..6; crawl2: he was at the old cap 2)
 QVR_TUNABLE(vr_flat_crawl_reach, "1") // lying down, a relaxed hand crawls while he moves: how far ahead of its shoulder it reaches, a share of the arm (-0.5..1)
 QVR_TUNABLE(vr_flat_crawl_pull, "0.35") // and how far ahead it pulls back to along the floor (-0.5..1; lying still, both hands midway)
 QVR_TUNABLE(vr_flat_crawl_out, "0.15") // and how far out at its own side (-0.5..1, a share of the arm)
@@ -2398,7 +2400,8 @@ QVR_TUNABLE(vr_flat_crawl_lift, "0.12") // and how high it lifts reaching forwar
 QVR_TUNABLE(vr_flat_crawl_pitch, "10") // and its fingers this far below level (degrees, -90..90)
 QVR_TUNABLE(vr_flat_crawl_roll, "-60") // and rolled this far (degrees, -180..180; mirrored for the left hand)
 QVR_TUNABLE(vr_flat_crawl_knee, "0.35") // the crawl: how far a drawn-up leg's foot comes towards its hip, a share of the leg (0..0.7)
-QVR_TUNABLE(vr_flat_crawl_knee_out, "0.2") // and out to its side, the knee bent out along the floor (0..0.5)
+QVR_TUNABLE(vr_flat_crawl_knee_out, "0.2") // and its foot out to its side (0..0.5; the knee bends less, about where it was)
+QVR_TUNABLE(vr_flat_crawl_knee_width, "0.8") // crawl2: the drawn-up knee out to its side, a share of how far its bend takes it (0.2..1; 1 the old wide crawl)
 QVR_TUNABLE(vr_flat_gait_trunk, "1") // tpbody: the trunk moves with the walk (the hips turn, the chest turns back, it sways and bobs): 0 still, 1 flat-screen players' bodies, 2 every body (a headset's too)
 QVR_TUNABLE(vr_flat_gait_hip_yaw, "4") // the walk: degrees the hips turn each step, the leg ahead's hip forward (0..30)
 QVR_TUNABLE(vr_flat_gait_chest_yaw, "3.5") // the walk: degrees the chest turns back the other way, the other shoulder forward (0..30)
