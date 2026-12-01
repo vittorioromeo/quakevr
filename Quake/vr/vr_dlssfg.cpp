@@ -31,6 +31,9 @@
 #include "vr_flatplay.hpp"
 #include "vr_temporal.hpp"
 #include "vr_testkit.hpp"
+#include "vr_glutil.hpp"
+#include "vr_api_fs.h" // (VR_GLShaderSource)
+#include "gl_texmgr.h"
 #include "cvars/vr_cvars_flat.hpp"
 #include "cvars/vr_cvars_misc_n.hpp"
 #include "cvars/vr_cvars_misc_f.hpp" // (vr_fixed_frames: the test's pacing check on the real clock only)
@@ -60,6 +63,27 @@ constexpr const char* kNoDll =
 constexpr const char* kNoCard = "Frame Generation needs an NVIDIA RTX 40-series graphics card or newer.";
 constexpr const char* kNotRunning = "DLSS isn't running.";
 
+// A generated frame made presentable: turned the right way up, and the real frame's HUD over it (its pixels where the
+// backbuffer differs from the HUD-less copy: the 2D pass drew there). Frame generation interpolates the whole image, so
+// a moving scene under the status bar, crosshair and messages would smear them; they are the real frame's instead.
+constexpr const char* hudCs = R"(#version 430
+layout(local_size_x = 16, local_size_y = 16) in;
+layout(binding = 0) uniform sampler2D Generated;
+layout(binding = 1) uniform sampler2D Backbuffer;
+layout(binding = 2) uniform sampler2D Hudless;
+layout(binding = 0, rgba8) uniform writeonly image2D Upright;
+void main()
+{
+    ivec2 p = ivec2(gl_GlobalInvocationID.xy);
+    ivec2 size = imageSize(Upright);
+    if (any(greaterThanEqual(p, size)))
+        return;
+    vec4 real = texelFetch(Backbuffer, p, 0);
+    vec4 c = any(notEqual(real.rgb, texelFetch(Hudless, p, 0).rgb)) ? real : texelFetch(Generated, p, 0);
+    imageStore(Upright, ivec2(p.x, size.y - 1 - p.y), vec4(c.rgb, 1.0));
+}
+)";
+
 struct Set
 {
     d3dbridge::Shared backbuffer;              // the finished frame, GL's rows (frame generation's input)
@@ -72,6 +96,7 @@ struct Set
 struct Test
 {
     int left = 0; // frames to go (0: no test)
+    bool armed = false; // waiting for the first generated frame (forced: starts at once)
     int total = 0;
     unsigned fgFramesAtStart = 0;
     unsigned pausedAtStart = 0;
@@ -95,6 +120,8 @@ struct Fg
     int w = 0, h = 0;
     int cur = 0;
     GLuint readFbo = 0, drawFbo = 0;
+    GLuint hudProgram = 0;
+    bool programFailed = false;
     bool hudlessTaken = false; // VR_FrameGenHudless took this frame's
     bool reset = true;
     double lastTime = 0.0;
@@ -223,8 +250,32 @@ void fail(const char* what)
     Con_Printf("dlssfg: %s\n", fg.failure);
 }
 
+[[nodiscard]] bool ensureProgram()
+{
+    if(!fg.hudProgram && !fg.programFailed)
+    {
+        const GLuint cs = GL_CreateShaderFunc(GL_COMPUTE_SHADER);
+        VR_GLShaderSource(cs, 1, &hudCs);
+        GL_CompileShaderFunc(cs);
+        if(gfx::compiled(cs, "vr dlssfg hud"))
+        {
+            fg.hudProgram = gfx::linkProgram(0, cs, "vr dlssfg hud");
+        }
+        else
+        {
+            GL_DeleteShaderFunc(cs);
+        }
+        fg.programFailed = !fg.hudProgram;
+    }
+    return fg.hudProgram != 0;
+}
+
 [[nodiscard]] bool ensureTargets(int w, int h)
 {
+    if(!ensureProgram())
+    {
+        return false;
+    }
     if(fg.w == w && fg.h == h && fg.hudless.d3d)
     {
         return true;
@@ -237,7 +288,7 @@ void fail(const char* what)
         ok = ok && d3dbridge::makeShared(s.backbuffer, w, h, rgba8) && d3dbridge::makeShared(s.real, w, h, rgba8);
         for(int i = 0; i < fg.maxCount && ok; i++)
         {
-            ok = d3dbridge::makeShared(s.generated[i], w, h, rgba8, true) && d3dbridge::makeShared(s.upright[i], w, h, rgba8);
+            ok = d3dbridge::makeShared(s.generated[i], w, h, rgba8, true) && d3dbridge::makeShared(s.upright[i], w, h, rgba8, true);
         }
     }
     if(!ok)
@@ -292,7 +343,9 @@ void inspect(const Set& s)
     za::Vector<unsigned char> bb, hud, gen;
     readPixels(s.backbuffer.gl, bb);
     readPixels(fg.hudless.gl, hud);
+    za::Vector<unsigned char> shown;
     readPixels(s.generated[0].gl, gen);
+    readPixels(s.upright[0].gl, shown); // (the right way up: row y is GL's h - 1 - y)
     if(fg.test.hudWanted)
     {
         fg.test.hudWanted = false;
@@ -300,10 +353,12 @@ void inspect(const Set& s)
         int hudPixels = 0, smeared = 0, moved = 0;
         for(size_t i = 0; i < bb.size(); i += 4)
         {
+            const size_t px = i / 4;
+            const size_t up = (static_cast<size_t>(fg.h - 1) - px / fg.w) * fg.w + px % fg.w;
             if(pixelDiff(&bb[i], &hud[i]) > 48)
             {
                 hudPixels++;
-                smeared += pixelDiff(&gen[i], &bb[i]) > 48 ? 1 : 0;
+                smeared += pixelDiff(&shown[up * 4], &bb[i]) > 48 ? 1 : 0;
             }
             else
             {
@@ -319,8 +374,9 @@ void inspect(const Set& s)
         fg.shotWanted = false;
         const bool ok = Image_WritePNG("dlssfg_real.png", bb.data(), fg.w, fg.h, 32, true) &&
                         Image_WritePNG("dlssfg_hudless.png", hud.data(), fg.w, fg.h, 32, true) &&
-                        Image_WritePNG("dlssfg_generated.png", gen.data(), fg.w, fg.h, 32, true);
-        Con_Printf("dlssfg_shot: %s dlssfg_real.png, dlssfg_hudless.png, dlssfg_generated.png\n", ok ? "wrote" : "couldn't write");
+                        Image_WritePNG("dlssfg_generated.png", gen.data(), fg.w, fg.h, 32, true) &&
+                        Image_WritePNG("dlssfg_shown.png", shown.data(), fg.w, fg.h, 32, false);
+        Con_Printf("dlssfg_shot: %s dlssfg_real.png, dlssfg_hudless.png, dlssfg_generated.png (raw), dlssfg_shown.png\n", ok ? "wrote" : "couldn't write");
     }
 }
 
@@ -460,12 +516,20 @@ bool present(int interval)
         return false;
     }
     void* images[kMaxGenerated + 1] = {};
+    GL_UseProgram(fg.hudProgram);
+    GL_BindNative(GL_TEXTURE1, GL_TEXTURE_2D, s.backbuffer.gl);
+    GL_BindNative(GL_TEXTURE2, GL_TEXTURE_2D, fg.hudless.gl);
     for(int i = 0; i < count; i++)
     {
-        readFrom(s.generated[i].gl);
-        blitInto(s.upright[i].gl, w, h, true);
+        GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, s.generated[i].gl);
+        GL_BindImageTextureFunc(0, s.upright[i].gl, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_RGBA8);
+        GL_DispatchComputeFunc(static_cast<GLuint>((w + 15) / 16), static_cast<GLuint>((h + 15) / 16), 1);
         images[i] = s.upright[i].d3d;
     }
+    GL_MemoryBarrierFunc(GL_ALL_BARRIER_BITS);
+    GL_BindImageTextureFunc(0, 0, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_RGBA8);
+    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, 0);
+    GL_UseProgram(0);
     images[count] = s.real.d3d;
     if((fg.test.hudWanted && !e.reset) || fg.shotWanted)
     {
@@ -555,7 +619,8 @@ void finishTest()
             fg.test.smeared, fg.test.movedPixels);
         Con_Printf("dlssfg: %s\n", reflex::statusLine());
         t.check(wanted(), "dlssfg_test", "not on");
-        t.check(frames + 6 >= static_cast<unsigned>(fg.test.total), "dlssfg_test", "frames not generated");
+        t.check(frames + 2 >= static_cast<unsigned>(fg.test.total) && fg.paused == fg.test.pausedAtStart, "dlssfg_test",
+            "frames of play not generated");
         t.check(fg.fails == 0, "dlssfg_test", "failures");
         const unsigned perReal = static_cast<unsigned>(multiplier() - 1);
         t.check(st.real > 0 && st.generated + 4 * perReal >= st.real * perReal && st.generated <= st.real * perReal + 4,
@@ -575,6 +640,14 @@ void finishTest()
 
 void testFrame()
 {
+    if(fg.test.armed && (fg.fgFrames != fg.test.fgFramesAtStart || force() > 0 ||
+                            static_cast<int>(vr_flat_upscale.value) != kUpscaleDlss || vr_flat_dlss_fg.value < 1.f))
+    {
+        fg.test.armed = false;
+        fg.test.left = fg.test.total;
+        fg.test.fgFramesAtStart = fg.fgFrames;
+        fg.test.pausedAtStart = fg.paused;
+    }
     if(fg.test.left <= 0)
     {
         return;
@@ -602,7 +675,7 @@ void registerCommands()
     Cmd_AddCommand("vr_dlssfg_test", [] {
         fg.test = Test{};
         fg.test.total = Cmd_Argc() > 1 ? q_max(16, atoi(Cmd_Argv(1))) : 120;
-        fg.test.left = fg.test.total;
+        fg.test.armed = true;
         fg.test.fgFramesAtStart = fg.fgFrames;
         fg.test.pausedAtStart = fg.paused;
         Con_Printf("dlssfg_test: %d frames, vr_flat_dlss_fg %g, forced %d\n", fg.test.total, vr_flat_dlss_fg.value, force());

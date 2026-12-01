@@ -690,14 +690,13 @@ DWORD WINAPI presentThread(void*)
         }
         const Job job = bridge.jobs[(bridge.done + 1) % kJobs];
         LeaveCriticalSection(&bridge.lock);
+        // An even beat: each image `spacing` after the one before it (the job's first: on arrival when that is later, the
+        // real frame having come late). Times are the presents' starts (a Present that blocks doesn't shift the beat).
         for(int i = 0; i < job.count; i++)
         {
-            if(i > 0)
-            {
-                waitUntil(last + job.spacing);
-            }
+            waitUntil(last + job.spacing);
+            last = q_max(now(), last + job.spacing);
             const HRESULT hr = presentImage(bridge.thread, job.images[i], job.interval);
-            last = now();
             EnterCriticalSection(&bridge.lock);
             if(FAILED(hr))
             {
