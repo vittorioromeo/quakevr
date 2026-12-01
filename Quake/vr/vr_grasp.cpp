@@ -561,6 +561,7 @@ void solveFinger(const Context& ctx, int finger, bool settle, const FingerStop* 
         // fist: the fingers open round it), and from there joint by joint as below.
         constexpr float step = 0.5f;
         float           free = -1.f;
+        // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): sampling by a tuned step: a last-sample drift is harmless
         for (float t = maxCurl; t > 0.f; t -= step)
         {
             const float cs[3]{t, t, t};
@@ -1090,6 +1091,7 @@ glm::vec3 placeInside(const handrig::Pose& pose, const Target& target, const Set
         const float reach    = za::sqrt(za::fmax(settings.palmLimit * settings.palmLimit - dx * dx - dz * dz, 0.f));
         bool        wasClear = false;
         float       clearY   = 0.f;
+        // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): a k/16 step: no drift that changes the count
         for (float dy = -reach; dy <= reach + 1e-4f; dy += 0.25f)
         {
             t.place(glm::quat{1.f, 0.f, 0.f, 0.f}, glm::vec3{dx, dy, dz});

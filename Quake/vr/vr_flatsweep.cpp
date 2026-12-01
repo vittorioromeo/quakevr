@@ -681,10 +681,13 @@ void nextStep()
         return a.fraction < 1.f && b.fraction < 1.f;
     };
     constexpr float cell = 16.f;
+    // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): sampling by a tuned step: a last-sample drift is harmless
     for (float x = world->mins[0]; x < world->maxs[0]; x += cell)
     {
+        // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): sampling by a tuned step: a last-sample drift is harmless
         for (float y = world->mins[1]; y < world->maxs[1]; y += cell)
         {
+            // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): a k/16 step: no drift that changes the count
             for (float z = world->mins[2]; z < world->maxs[2]; z += 16.f)
             {
                 float f = 0.f, c = 0.f;

@@ -164,6 +164,7 @@ void inLevel_f()
         const glm::vec3 at    = vec(e->v.origin);
         const float     most  = 0.5f * za::min(hi.x - lo.x, hi.y - lo.y, hi.z - lo.z);
         float           depth = 0.f;
+        // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): exact: k/16 start and step, no drift
         for (float in = 0.5f; in < most; in += 0.5f)
         {
             if (!qvr::box3d::boxInLevel(lo, hi, at, rot, in))

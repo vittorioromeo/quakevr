@@ -2072,6 +2072,7 @@ namespace
     over(rel, a0, c0);
     constexpr float step = 0.034906585f; // 2 deg
     float           got  = 0.f;
+    // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): sampling by a tuned step: a last-sample drift is harmless
     for (float t = step; t <= want + 1e-4f; t += step)
     {
         glm::quat q = glm::normalize(rel * glm::angleAxis(way * t, axis));

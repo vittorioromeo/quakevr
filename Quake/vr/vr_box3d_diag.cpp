@@ -540,6 +540,7 @@ void spawn_f()
         const glm::vec3 from = hs.head;
         const glm::vec3 lo = vec(player->v.absmin) - glm::vec3{8.f}, hi = vec(player->v.absmax) + glm::vec3{8.f};
         float           ahead = 0.45f * m2u;
+        // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): sampling by a tuned step: a last-sample drift is harmless
         for (; ahead < 1.f * m2u; ahead += 1.f)
         {
             const glm::vec3 p = from + f * ahead - r * left;

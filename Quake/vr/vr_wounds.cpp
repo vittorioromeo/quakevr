@@ -1270,6 +1270,7 @@ bool strikeCapsules(za::Span<const Capsule> caps,
                     float                   step = 0.4f,
                     int*                    part = nullptr)
 {
+    // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): sampling by a tuned step: a last-sample drift is harmless
     for (float s = from; s <= to; s += step)
     {
         const glm::vec3 p = org + dir * s;
@@ -2117,6 +2118,7 @@ bool waterSurface(const glm::vec3& p, float reach, float& surface)
     constexpr float step = 3.f;
     float           top  = 0.f;
     bool            any  = false;
+    // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): sampling by a tuned step: a last-sample drift is harmless
     for (float z = -reach; z <= reach; z += step)
     {
         if (inWater(p + glm::vec3{0.f, 0.f, z}))
@@ -4150,6 +4152,7 @@ void payOwedBlood()
             }
             const float strength = za::clamp(0.3f + 0.25f * o.k, 0.3f, 1.f);
             int         painted  = 0;
+            // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): sampling by a tuned step: a last-sample drift is harmless
             for (float s = 0.f; s <= owedDepth; s += owedStep)
             {
                 painted += paintPalm(&e, o.weapon, o.at + o.dir * s, owedRadius, strength) ? 1 : 0;

@@ -727,6 +727,7 @@ bool findWall(edict_t* pl, const Params& p, glm::vec3& point, glm::vec3& normal)
         const glm::vec3 hit  = vecOf(tr.endpos);
         bool            tall = true;
         float           h    = 8.f;
+        // NOLINTNEXTLINE(bugprone-float-loop-counter): sampling by a tuned step: a last-sample drift is harmless
         for (; h <= p.length && tall; h += 32.f)
         {
             const glm::vec3 a = glm::vec3{hit.x, hit.y, feet + h} + n * 24.f;

@@ -182,6 +182,7 @@ void makePlan(DisarmTest& t)
     if (t.sweep)
     {
         addPlan(t, false, true, Aim::Weapon, 0.f);
+        // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): a k/16 step: no drift that changes the count
         for (float o = -sweepFar; o <= sweepFar + 0.01f; o += 2.f)
         {
             addPlan(t, false, false, Aim::Torso, o);

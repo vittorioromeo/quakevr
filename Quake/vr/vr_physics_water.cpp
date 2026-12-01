@@ -103,6 +103,7 @@ namespace
 {
     const bool wet  = worldtrace::isLiquid(worldtrace::contents(p));
     glm::vec3  last = p;
+    // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): exact: k/16 start and step, no drift
     for (float d = 4.f; d < range + 4.f; d += 4.f)
     {
         const glm::vec3 q = p + glm::vec3{0.f, 0.f, wet ? za::min(d, range) : -za::min(d, range)};

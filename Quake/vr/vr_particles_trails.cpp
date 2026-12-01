@@ -516,6 +516,7 @@ void teleportSplash(const glm::vec3& org)
         return false;
     }
     glm::vec3 wet = p;
+    // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): exact: k/16 start and step, no drift
     for (float d = 4.f; d <= range; d += 4.f)
     {
         const glm::vec3 q = p + glm::vec3{0.f, 0.f, d};

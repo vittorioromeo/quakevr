@@ -1881,6 +1881,7 @@ bool beforeStep(edict_t* ent, const glm::vec3& com, const glm::vec3& vel, const 
             if (glm::length(pivotAxis) > 1e-4f && most > 0.f)
             {
                 const glm::vec3 pivot = best.point - push * along * 0.5f; // (in the wall, where it went in)
+                // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): exact: k/16 start and step, no drift
                 for (float deg = 5.f; deg <= most + 1e-3f; deg += 5.f)
                 {
                     const glm::mat3 t = glm::mat3_cast(glm::angleAxis(glm::radians(deg), glm::normalize(pivotAxis)));

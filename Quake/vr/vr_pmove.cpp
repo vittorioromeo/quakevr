@@ -1288,6 +1288,7 @@ namespace
         {
             continue;
         }
+        // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): a k/16 step: no drift that changes the count
         for (float in = za::min(0.5f * depth, 22.f); in >= 0.5f; in -= 2.f)
         {
             if (fits(s, in))

@@ -1434,10 +1434,13 @@ void where()
     }
     float     best = 1e9f;
     glm::vec3 water{0.f};
+    // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): exact: k/16 start and step, no drift
     for (float dx = -1536.f; dx <= 1536.f; dx += 32.f)
     {
+        // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): exact: k/16 start and step, no drift
         for (float dy = -1536.f; dy <= 1536.f; dy += 32.f)
         {
+            // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): exact: k/16 start and step, no drift
             for (float dz = -128.f; dz <= 32.f; dz += 16.f)
             {
                 vec3_t      q{p->v.origin[0] + dx, p->v.origin[1] + dy, p->v.origin[2] + dz};

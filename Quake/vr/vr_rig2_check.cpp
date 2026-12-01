@@ -635,6 +635,7 @@ void envelope(const Rig& rig, const Pose& rest)
                                 : axis == 1                ? (sgn > 0.f ? bone.swingY.y : bone.swingY.x)
                                                            : (sgn > 0.f ? bone.twist.y : bone.twist.x);
             float       clean = rest.a[b][axis];
+            // NOLINTNEXTLINE(bugprone-float-loop-counter): sampling by a tuned step: a last-sample drift is harmless
             for (float a = rest.a[b][axis]; sgn > 0.f ? a <= 180.f : a >= -180.f; a += 5.f * sgn)
             {
                 Pose p       = rest;

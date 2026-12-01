@@ -694,6 +694,7 @@ void heavyTest_f()
     const auto fastest = [&](float deg, float dur)
     {
         float most = 0.f;
+        // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): a diagnostic's sampling: a last-sample drift is harmless
         for (float t = 0.06f; t <= dur + 0.06f; t += 0.002f)
         {
             most = za::max(most, (snapAt(t, deg, dur) - snapAt(t - 0.06f, deg, dur)) / 0.06f);

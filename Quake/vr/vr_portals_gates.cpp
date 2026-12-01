@@ -436,6 +436,7 @@ bool unstick(edict_t* ent, ClientState& cs)
     {
         const int oldLeaving = cs.leavingSide;
         cs.leavingSide       = index; // (its trailing half behind the exit's plane is split as a crossing's is)
+        // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): exact: k/16 start and step, no drift
         for (float k = 0.f; k <= 2.f * bestHalf + 32.f; k += 2.f)
         {
             const glm::vec3 to = carried(sd, origin) + exitNormal * k;
@@ -454,6 +455,7 @@ bool unstick(edict_t* ent, ClientState& cs)
     };
     const auto revert = [&]() -> bool
     {
+        // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): a k/16 step: no drift that changes the count
         for (float k = za::max(-bestD, 0.f) + 1.f; k <= za::max(-bestD, 0.f) + bestHalf + 32.f; k += 2.f)
         {
             const glm::vec3 to = origin + sd.normal * k;

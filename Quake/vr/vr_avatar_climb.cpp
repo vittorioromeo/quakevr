@@ -368,6 +368,7 @@ namespace
     // rope higher up, the knees more bent: the first height within the leg's reach, rising a tenth of the leg at a time.
     glm::vec3 first{0.f};
     bool      found = false;
+    // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): no bound near a step: the count is fixed
     for (float down = side == 0 ? 0.75f : 0.85f; down >= 0.3f; down -= 0.1f)
     {
         glm::vec3 at{0.f};

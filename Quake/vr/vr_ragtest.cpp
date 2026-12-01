@@ -280,6 +280,7 @@ bool toLedge(edict_t* ent)
         const float     a = twoPi * static_cast<float>(i) / 16.f;
         const glm::vec3 dir{za::cos(a), za::sin(a), 0.f};
         float           ground = -1.f;
+        // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): exact: k/16 start and step, no drift
         for (float s = 8.f; s <= ledgeSearch; s += 8.f)
         {
             const glm::vec3 q = o + dir * s;

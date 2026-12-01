@@ -957,6 +957,7 @@ void particleTest_f()
         const auto liquid   = [](int c) { return worldtrace::isLiquid(c); };
         const bool startWet = liquid(contents(eye));
         glm::vec3  last     = eye;
+        // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): exact: k/16 start and step, no drift
         for (float d = 4.f; d <= 2048.f; d += 4.f)
         {
             const glm::vec3 q = eye + f * d;

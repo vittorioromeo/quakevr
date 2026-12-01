@@ -266,6 +266,7 @@ namespace
     if (anywhere)
     {
         const glm::vec3 base{at.x, at.y, from.z - (mins.z + maxs.z) * 0.5f};
+        // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): sampling by a tuned step: a last-sample drift is harmless
         for (float radius = 0.f; radius <= za::max(range, 0.f) + 0.01f; radius += step)
         {
             const int dirs = radius > 0.f ? za::clamp(static_cast<int>(glm::two_pi<float>() * radius / step), 8, 32) : 1;
@@ -364,6 +365,7 @@ namespace
             return report(true);
         }
         const float wetRange = range > 0.f ? range : za::max(vr_knockdown_water_search.value, 0.f);
+        // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): sampling by a tuned step: a last-sample drift is harmless
         for (float radius = step; radius <= wetRange + 0.01f; radius += radius < 48.f ? step : 2.f * step)
         {
             const int dirs = za::clamp(static_cast<int>(glm::two_pi<float>() * radius / step), 8, 32);
@@ -431,6 +433,7 @@ namespace
     {
         return true;
     }
+    // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): sampling by a tuned step: a last-sample drift is harmless
     for (float radius = step; radius <= za::max(range, 0.f) + 0.01f; radius += step)
     {
         const int dirs = za::clamp(static_cast<int>(glm::two_pi<float>() * radius / step), 8, 32);

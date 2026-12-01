@@ -1521,6 +1521,7 @@ void selectMapLights(const glm::vec3& eye, float dt)
 float pack(za::Vector<Request>& requests, int atlasSize, int atlasHeight)
 {
     za::quickSort(requests.begin(), requests.end(), [](auto& a, auto& b) { return a.size * a.rows > b.size * b.rows; });
+    // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): exact: k/16 start and step, no drift
     for (float scale = 1.f; scale >= 1.f / 16.f; scale *= 0.5f)
     {
         float x = 0.f, y = 0.f, rowHeight = 0.f;

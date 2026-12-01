@@ -172,6 +172,7 @@ namespace
     const glm::vec3& p       = b.bones[Pelvis].pos;
     float            surface = 0.f;
     bool             wet     = false;
+    // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): sampling by a tuned step: a last-sample drift is harmless
     for (float h = 0.05f; h < top + 0.3f; h += STEP)
     {
         vec3_t    v{p.x, p.y, b.floorZ + h * b.m2w};

@@ -1313,6 +1313,7 @@ int plan()
             const glm::vec3 edge  = b - a;
             const float     len   = glm::length(edge);
             const glm::vec2 along = glm::normalize(glm::vec2{edge});
+            // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): exact: k/16 start and step, no drift
             for (float t = 6.f; t < len - 2.f; t += 16.f)
             {
                 const glm::vec3 at = a + edge * (t / len);

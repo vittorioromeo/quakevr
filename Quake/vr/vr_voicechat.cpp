@@ -287,6 +287,7 @@ int resampleFrame(const float* pcm, int outRate, double& phase, float* tail, flo
     }
     const double step = static_cast<double>(sampleRate) / outRate;
     int          n    = 0;
+    // NOLINTNEXTLINE(bugprone-float-loop-counter): an accumulator (a phase/a schedule), not a count
     for (; phase < frameSamples && n < outMost; phase += step)
     {
         const double c  = phase + sincHalf;
@@ -1952,6 +1953,7 @@ int linearFrame(const float* pcm, int outRate, double& phase, float& last, float
 {
     const double step = static_cast<double>(sampleRate) / outRate;
     int          n    = 0;
+    // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): an accumulator (a phase/a schedule), not a count
     for (; phase < frameSamples; phase += step)
     {
         const int   i = static_cast<int>(phase);
