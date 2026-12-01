@@ -14474,3 +14474,6 @@ and never drawn from are now dropped (single-pass eyes no longer dispatch stale 
 - `qvr_checks game_unity` (`game_unity.py --check`, in `all`): fails when the groups at QvrGameUnity=8 average under 4 files.
 - Tests: game_idiom_hash.sh's 5 scenes identical to qcidiom14's; saveload_test 30/0. Details and the remaining top
   build costs: BUILD_SPEED.md, "unityfix".
+
+## f10bind (2026-12-01)
+F10 = vr_flat_tp_toggle was already in quakevr/default.cfg and Quake/default_cfg.h (so fresh configs and Reset to defaults, which exec default.cfg, bind it; no other default claims F10). Saved configs from before still had the old default F10 quit: vr_checkbindings (vr_input.cpp migrateF10) now swaps exactly that for vr_flat_tp_toggle; a player own F10 bind is kept. Test: Misc/quakevr/f10bind_test.sh (3/0).
