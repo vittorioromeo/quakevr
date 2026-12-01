@@ -45,6 +45,7 @@ VR: On the Quest, Debug > Profiling and Memory > Single-Pass Stereo on: both eye
 VR: grab a knocked-down sword grunt's sword as it rolls to get up and pull: its arm follows smoothly, the sword comes out within a second {tags:vr,enemies,weapons} {test:agrunt_92}
 VR: A revolver grunt knocked onto its back swings its gun round and shoots at you within a second or two, not into the floor {tags:vr,enemies} {test:agrunt_239}
 VR: Quest, Debug > Profiling and Memory > Single-Pass Stereo on: ad_magna fights feel smoother; the left eye's outer edge may show black rock (known) {tags:quest,vr} {test:stereo_single_es}
+VR: Quest, single-pass stereo on (Debug > Profiling and Memory), hub start: the left eye's far left (the cliff, the pier's post) looks the same as with it off {tags:quest,vr} {test:stereo_single_es}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
