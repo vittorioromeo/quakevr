@@ -14101,6 +14101,34 @@ His words (2026-12-01, item 20): "DLSS and upscaling do not seem to be correctly
   480x270 per tile at 4 seats, 640x180 -> 960x270 at 2; FSR 360x202 -> 480x270). Shots for review:
   `scratch/split_upscale_{dlss,fsr}_{2,4}seats.png`.
 - Open: the module DLL must ship with the exe (ABI 3: an old qvr_dlss.dll reads as "not installed").
+## Quest round 3: the world's GPU split, the room's simulation capped, co-op measured (branch agent/questopt6c, 2026-12-01)
+
+Tables and readings: QUEST_OPTIMISATIONS.md "The world's GPU is its geometry; the room's simulation capped; co-op measured".
+
+- **The room's simulation (Steam Audio's reflections, a pool task: ~300 ms a run on the Quest 3 in ad_tears, every
+  0.25 s: a worker always busy, the mix's reverb waiting for workers).** vr_audiosim.cpp `Simulation::update`: the next
+  run waits at least its last run's time over `vr_snd_reverb_duty` (-1: 0.25 on the headset (`__ANDROID__`), 0 = no cap
+  on a PC), and while the listener stays within `vr_snd_reverb_still` (16 units) of the last run's place, every
+  `vr_snd_reverb_still_time` (2 s); the response is in the world's frame, so turning needs no new one. Not archived
+  (vr_cvars.inc). Quest, ad_tears, 4 launches: reflection runs 13-14 -> 1-3 a 4-s block, the spatial mix 3.8-4.1 ->
+  2.3-2.5 ms a paint call, its reverb wall 2.9-3.3 -> 1.0-1.1 ms; frames' p90 15.1 -> 13.8 ms (medians), busy level
+  (72 Hz held). PC: 32 runs -> 4 in 8 s with both. Cost: a new room's reverb up to ~1.2 s late on the headset while
+  walking, 2 s standing still. Files: vr_audiosim.cpp/.hpp, vr_audio.cpp, vr_cvars.inc, cvars/vr_cvars_snd.hpp.
+- **The world's GPU (brief item 1) is geometry, not shading:** with the Quest preset's light texture (vr_gl_world_dlmap 1)
+  there is no per-pixel light loop; every fragment shader made a constant (QVR_PROBE_FSCONST) saves 0.2 ms of ad_magna's
+  11.4-ms world at 0.7 (1 of the hub's 5.6), and the world's cost barely follows the pixels (hub 5.6 -> 5.1 ms from 0.7
+  to 0.5). Single-pass stereo is not available on the ES path (`vr_stereo_single 1`: "no GL_OVR_multiview2"): the world
+  is drawn per eye. Next: multiview on the Quest, fewer world vertex outputs / triangles a bin. No code changed for it.
+- **Co-op measurable (item 6):** a launch cfg's `coop 1; maxplayers 2` must come after the VR start's own `maxplayers 1;
+  coop 0; map vrstart` (vr_main.cpp, when no map runs at the first frame), i.e. right before its `map`; then
+  `seat_mockpad 1 1; seat_join 1` joins seat 2. e1m1, 2 players, every monster woken: busy 8.07 / period 13.93 ms, GPU
+  8.12, 2.2% late. No code change.
+- **Cold start (item 4):** an APK update whose shaders don't change keeps the program cache (first launch 7.4 s, 0
+  compiled); the 29-35 s compile comes with new shader sources only. Not worked on.
+- Not done (budget): items 2 (alias submission CPU) and 3 (ad_sepulcher's QuakeC and Box3D), item 4's fix.
+- Tests: `vr_snd_test all` 45/1: "distance: in sight, as loud as Quake's mix" fails with the old scheduling too
+  (`vr_snd_reverb_duty 0; vr_snd_reverb_still 0`: the same FAIL): not from this change.
+- Scripts: scratch/q6c/ (mk.py, runall.sh, snd.py, pre.sh, post.sh; not committed).
 
 ## Rope, pole and chain hands: turned round it by their side, pitched up (branch agent/ropewrist, 2026-12-01)
 
