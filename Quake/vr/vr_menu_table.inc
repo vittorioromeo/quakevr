@@ -129,7 +129,6 @@ void openRunSetupArena();  // Arena Mode's row after its experimental notice: th
 [[nodiscard]] za::Vector<Item> pageGameplayPresets();
 [[nodiscard]] za::Vector<Item> pageStartBody();
 [[nodiscard]] za::Vector<Item> pageStartWeapons();
-[[nodiscard]] za::Vector<Item> pageStartStyle();
 [[nodiscard]] za::Vector<Item> pageSaves();
 [[nodiscard]] za::Vector<Item> pageVrsHeight();
 [[nodiscard]] za::Vector<Item> pageVrsHands();
@@ -495,7 +494,6 @@ inline constexpr Page pages[] = {
     // vrstart's settings pavilion's panels (vr_menu_settings.inc), with the two above: shown in the world only.
     {"Body and Hands", pageStartBody, pageBodyDisplay, LevelStandard},
     {"Weapons and Play", pageStartWeapons, pageBodyDisplay, LevelStandard},
-    {"Game Style", pageStartStyle, pageGameplayPresets, LevelStandard},
 #ifndef QVR_RELEASE
     {"Tunables", pageTunables, pageDebug, LevelDeveloper}, // a development build's (vr_menu_tunables.inc; vr_tunables.cpp)
     // Its submenus, a page a depth (titled with the submenu shown: tunablesTitle).
@@ -670,7 +668,7 @@ consteval PageRef::PageRef(PageFn build) : index(pageNumberOf(build))
 [[nodiscard]] inline bool worldPanelPage(int page)
 {
     constexpr PageRef worldPages[] = {pageTutorialTurning, pageTutorialMoving, pageTutorialSwimming,
-        pageTutorialWeapons, pageTutorialFlashlight, pageStartBody, pageStartWeapons, pageStartStyle};
+        pageTutorialWeapons, pageTutorialFlashlight, pageStartBody, pageStartWeapons};
     for(const PageRef p : worldPages)
     {
         if(page == pageIndex(p))

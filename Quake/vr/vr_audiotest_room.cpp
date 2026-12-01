@@ -10,6 +10,7 @@
 #include "protocol.h"
 #include "console.h"
 #include "q_sound.h"
+#include "sys.h"
 #include "client.h"
 #include "world.h"
 #include "Zancle/Base/Macros.hpp"
@@ -273,6 +274,110 @@ void testReverbSide(Result& res)
     // (Steam Audio's first-order listener-centred reverb leans only a little: about +-0.5 dB.)
     res.check("reverb side: leans to the near wall (the wall right against left > 0.5 dB, behind and ahead within 1 dB)",
         side[0] > 0.f && side[2] < 0.f && side[0] - side[2] > 0.5f && za::abs(side[1]) < 1.f && za::abs(side[3]) < 1.f);
+}
+
+// The reverb at half the mix's rate (vr_snd_reverb_half: Mixer::setReverb's div 2, its simulation at 22 kHz) against
+// the full rate's, as the game hears it (low-passed to 5.5 kHz: renderVoices' AntiAlias), a click in the small room
+// and the hall: its energy in three windows and its decay alike (the response is the simulation's noise either way:
+// alike, not equal), and its cost.
+void testReverbHalf(Result& res)
+{
+    const float upm = units::perMetre;
+    const Listener lis = centred();
+    const Sound snd = makeSound(testRate * 4, false, click);
+    const IPLCoordinateSpace3 lc = coordinates(lis.pos, lis.fwd, lis.right, lis.up, upm);
+    const glm::vec3 sizes[2] = {{3.f, 3.f, 2.5f}, {30.f, 20.f, 12.f}};
+    const char* names[2] = {"small", "hall"};
+    float worst = 0.f;
+    float worstDecay = 0.f;
+    double ms[2]{};
+    for(int k = 0; k < 2; k++)
+    {
+        float windows[2][3]{};
+        float decay[2]{};
+        for(int d = 0; d < 2; d++)
+        {
+            const int div = d + 1;
+            Mixer m;
+            Simulation sim;
+            const int frame = testFrame();
+            if(!m.create(testRate, frame, ""))
+            {
+                res.check("reverb half (no Steam Audio)", false);
+                return;
+            }
+            m.setReverb(IPL_REFLECTIONEFFECTTYPE_CONVOLUTION, 1, 2.f, div);
+            if(m.reverbDivisor() != div)
+            {
+                res.check("reverb half (no reverb at its rate)", false);
+                return;
+            }
+            if(!sim.create(testRate / div, frame / div, IPL_REFLECTIONEFFECTTYPE_CONVOLUTION, 1, 2.f, 4096))
+            {
+                res.check("reverb half (no simulation at its rate)", false);
+                return;
+            }
+            Mesh room;
+            const glm::vec3 half = sizes[k] * 0.5f * upm;
+            room.addBox(-half, half, true, SurfaceMaterial::Stone, upm);
+            sim.buildSceneNow(ZA_MOVE(room));
+            SimSettings ss;
+            ss.reverb = true;
+            ss.rays = 4096;
+            ss.bounces = 32;
+            ss.duration = 2.f;
+            ss.order = 1;
+            sim.runReflectionsNow(lc, ss);
+            IPLReflectionEffectParams p{};
+            if(!sim.reflections(p))
+            {
+                res.check("reverb half (no simulation)", false);
+                return;
+            }
+            Features f = baseFeatures();
+            f.reverb = 1.f;
+            f.hrtfGain = 0.f; // (the reverb alone)
+            const glm::vec3 at = lis.fwd * upm;
+            const double t0 = Sys_DoubleTime();
+            Render out = renderVoice(m, snd.cache(), lis, f, &p, 3.f, [&](double, VoiceInput& in) { in.pos = at; });
+            ms[d] += (Sys_DoubleTime() - t0) * 1000.0;
+            AntiAlias aa;
+            aa.apply(out.l.data(), out.r.data(), static_cast<int>(out.l.size()));
+            writeWav((za::String{"reverb_half"} + (div == 2 ? "_on_" : "_off_") + names[k]).cStr(), out);
+            decay[d] = rt60(out, testRate / 50);
+            double e[3]{};
+            for(int i = 0; i < static_cast<int>(out.l.size()); i++)
+            {
+                const double t = static_cast<double>(i) / testRate;
+                e[t < 0.1 ? 0 : t < 0.5 ? 1 : 2] +=
+                    static_cast<double>(out.l[i]) * out.l[i] + static_cast<double>(out.r[i]) * out.r[i];
+            }
+            for(int w = 0; w < 3; w++)
+            {
+                windows[d][w] = db(e[w] / static_cast<double>(out.l.size()));
+            }
+        }
+        for(int w = 0; w < 3; w++)
+        {
+            if(windows[0][w] > -100.f) // (the small room's tail: rung out, numbers' noise)
+            {
+                worst = za::max(worst, za::abs(windows[1][w] - windows[0][w]));
+            }
+        }
+        const float rel = za::abs(decay[1] - decay[0]) / za::max(decay[0], 0.01f);
+        worstDecay = za::max(worstDecay, rel);
+        Con_Printf("snd_test reverb half %s: energy 0-0.1 s %.1f / %.1f dB, 0.1-0.5 s %.1f / %.1f, 0.5-3 s %.1f / %.1f "
+                   "(full rate / half); RT60 %.2f / %.2f s\n",
+            names[k], windows[0][0], windows[1][0], windows[0][1], windows[1][1], windows[0][2], windows[1][2], decay[0],
+            decay[1]);
+    }
+    Con_Printf("snd_test reverb half: worst energy difference %.2f dB, worst decay difference %.0f%%; render %.0f / %.0f ms "
+               "(full rate / half: the two rooms' 3 s each)\n",
+        worst, worstDecay * 100.f, ms[0], ms[1]);
+    res.check("reverb half: as loud as the full rate's in every window (within 1.5 dB) and as long (RT60 within 20%)",
+        worst < 1.5f && worstDecay < 0.2f);
+    // (The render's time is only shown: a voice's and the pool's share in it, a busy machine's noise; vr_snd_bench's
+    // reverb_conv is the measure.)
 }
 
 void testDoppler(Result& res)

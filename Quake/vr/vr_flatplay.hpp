@@ -318,6 +318,11 @@ void poseHands(hands::State& s, const glm::vec3& aim);
 // by vr_flat_body_bob (all of it sighted), which the drawn hands ride too (drawnOffset), so body, arms and hands move as one. 0 outside
 // the mode, off the body pose, and when the drawn view isn't his own eyes.
 [[nodiscard]] glm::vec3 bodyRide(const hands::State& s);
+// The drawn view's own move off the pose's eye (`move`: s.head with the mode's nudge, camShiftWorld -- the walk's bob, a step's
+// easing) and its turn off the aim (`turn`, degrees: cl.viewangles to the drawn view's, the bob's roll, a punch, the idle
+// sway): what the torch worn at the eyes rides (vr_flashlight.cpp, vr_flat_flashlight_bob). False (both zero) outside the
+// mode or when the drawn view isn't his own eyes (a chase view, the third-person camera).
+bool viewMove(const hands::State& s, glm::vec3& move, glm::vec3& turn);
 // The drawn body as last posed, carried to where this frame's will stand (the head it is posed under: s.head with bodyRide;
 // avatar::skeletonUnder): for what is placed before this frame's body is posed. False when the body is not posed.
 [[nodiscard]] bool drawnSkeleton(const hands::State& s, avatar::Skeleton& out);

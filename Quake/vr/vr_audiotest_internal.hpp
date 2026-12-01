@@ -107,6 +107,7 @@ void testClicks(Result& res);
 void testOcclusion(Result& res);
 void testReverb(Result& res);
 void testReverbSide(Result& res);
+void testReverbHalf(Result& res);
 void testDoppler(Result& res);
 void testNearField(Result& res);
 void testDistance(Result& res);

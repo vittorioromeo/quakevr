@@ -26,6 +26,7 @@ extern cvar_t vr_snd_reverb;
 extern cvar_t vr_snd_reverb_own;
 extern cvar_t vr_snd_reverb_quality;
 extern cvar_t vr_snd_reverb_interval;
+extern cvar_t vr_snd_reverb_half;
 extern cvar_t vr_snd_pitch_jitter;
 extern cvar_t vr_snd_hit_layer;
 extern cvar_t vr_snd_hands;

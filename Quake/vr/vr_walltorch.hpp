@@ -43,6 +43,17 @@ inline constexpr float stickHeadX = 1.2f;
 // Client: whether `e` is drawn as our stick: a wall torch, on its wall or taken (its long axis the model's +x, its head that way).
 [[nodiscard]] bool isStick(const entity_t& e);
 
+// Client, the view (vr_view.cpp VR_SetupViewEntities, once every drawn move of the held props is done: flatscreen play's
+// bob, sway and turn's lag, VR's drawn hands, a push off a wall): each taken torch's flame (made in VR_WallTorchFlames on the
+// stick where the game put it) carried onto its stick's head as finally drawn, its fire's particles let out there (flatfix,
+// his words 2026-12-01: the flame "seems to lag behind" and "doesn't seem to respect the camera/viewmodel bobbing").
+// vr_walltorch_flame_follow 0: left where it was made (as before). vr_walltorch_flametrace N measures it.
+void followDrawn();
+// vr_walltorch_flametrace N (Debug > Reports): over the next N frames, how far each held torch's flame was drawn off its
+// stick's head as drawn (the most), and how far the drawn stick stood off where the game put it (the most: the bob and lag it
+// had to follow). Ends with `walltorch flametrace: ...`.
+void flameTrace();
+
 // The game directory changed: the models' slots are reused.
 void onGameDirChanged();
 // The map's load (VR_NewMap's prewarm): the flame's model made now if the map has torches (drawn from the first frame:

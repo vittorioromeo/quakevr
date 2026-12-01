@@ -3734,8 +3734,10 @@ namespace
     // hands' own as with a weapon in each (his notes 2026-11-11: "props in my offhand to behave in terms of controls ...
     // as if I were dual wielding"): LMB the right hand's, RMB the left's, each doing what it does with what it holds (a gun
     // fires, a melee weapon, a prop or the fist strikes: pollKeys' punch), and no ironsight on RMB.
+    // (flatfix, his words 2026-12-01 item 19: the round a procedural reload's free hand carries is no prop: the right button
+    // stays the ironsight's, which cancels the reload (vr_flatprocreload.cpp), and the hand never strikes with the round.)
     const int lone = loneWeaponHand();
-    if(lone >= 0 && !holdsThing(1 - lone))
+    if(lone >= 0 && (!holdsThing(1 - lone) || flatprocreload::busy(1 - lone)))
     {
         r.fire[lone] = lmb;
         r.rmbAims = true;
@@ -4596,6 +4598,24 @@ glm::vec3 bodyRide(const hands::State& s)
     const glm::vec3 aim{cl.viewangles[0], cl.viewangles[1], cl.viewangles[2]};
     const glm::vec3 cam = flycam::eyeOrg(); // (his own eye, not the fly camera's)
     return (cam - (s.head + camShiftWorld(aim))) * rideShare() + fwdBob(flycam::eyeAngles());
+}
+
+bool viewMove(const hands::State& s, glm::vec3& move, glm::vec3& turn)
+{
+    move = turn = glm::vec3{0.f};
+    if(!active() || !s.valid || !viewIsHisOwn(s))
+    {
+        return false;
+    }
+    const glm::vec3 aim{cl.viewangles[0], cl.viewangles[1], cl.viewangles[2]};
+    const glm::vec3 camAngles = flycam::eyeAngles();
+    move = flycam::eyeOrg() - (s.head + camShiftWorld(camAngles));
+    turn = camAngles - aim;
+    for(int i = 0; i < 3; i++)
+    {
+        turn[i] = za::remainder(turn[i], 360.f); // (-180..180: a yaw over the wrap is a small turn)
+    }
+    return true;
 }
 
 bool drawnSkeleton(const hands::State& s, avatar::Skeleton& out)

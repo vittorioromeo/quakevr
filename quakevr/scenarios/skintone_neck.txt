@@ -1,0 +1,8 @@
+# skintone_neck: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". modellight (ROUND26.md): the skin
+# colour (vr_skin_tone) on the neck and the ranger's face, not on his helmet's metal (his note 2026-12-01, item 21).
+title Skin colour: the neck tinted, the helmet's metal not
+map vrtesthall
+god
+notarget
+cvar vr_skin_tone -1
+hint Skin Tone is at its darkest for the test. Look at your body in the mirror (Options > Player Appearance shows it beside the panel): the neck and the face are dark, the helmet's metal keeps its own colour (no dark speckles on it).

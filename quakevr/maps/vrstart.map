@@ -82068,24 +82068,6 @@
 }
 // entity 248
 {
-"classname" "func_vr_worldui"
-"origin" "70 -14 192"
-"angle" "180"
-"page" "Game Style"
-"clip" "fit"
-"width" "72"
-}
-// entity 249
-{
-"classname" "func_worldtext_banner"
-"worldtext" "GAME STYLE\nMore: {menu:Gameplay Presets}"
-"worldtext_halign" "1"
-"worldtext_scale" "0.25"
-"angle" "180"
-"origin" "69 -14 240"
-}
-// entity 250
-{
 "classname" "func_worldtext_banner"
 "worldtext" "MOVING AND TURNING\nMore: {menu:Locomotion}"
 "worldtext_halign" "1"
@@ -82093,7 +82075,7 @@
 "angle" "270"
 "origin" "-108 17 244"
 }
-// entity 251
+// entity 249
 {
 "classname" "func_worldtext_banner"
 "worldtext" "BODY AND HANDS\nMore: {menu:Body and Display}"
@@ -82102,7 +82084,7 @@
 "angle" "90"
 "origin" "-108 -209 244"
 }
-// entity 252
+// entity 250
 {
 "classname" "func_worldtext_banner"
 "worldtext" "SETTINGS\nPoint at a panel and pull the trigger;\non a desktop screen: aim, then attack."
@@ -82111,83 +82093,83 @@
 "angle" "180"
 "origin" "-330 -96 220"
 }
-// entity 253
+// entity 251
 {
 "classname" "func_weapon_grabbable"
 "weapon" "4"
 "origin" "453 -180 100"
 "angle" "90"
 }
-// entity 254
+// entity 252
 {
 "classname" "func_weapon_grabbable"
 "weapon" "5"
 "origin" "453 -110 100"
 "angle" "90"
 }
-// entity 255
+// entity 253
 {
 "classname" "func_weapon_grabbable"
 "weapon" "6"
 "origin" "453 10 100"
 "angle" "90"
 }
-// entity 256
+// entity 254
 {
 "classname" "weapon_crowbar"
 "origin" "453 100 100"
 "angles" "0 80 90"
 }
-// entity 257
+// entity 255
 {
 "classname" "vr_bayonet"
 "origin" "440 -163 100"
 "angle" "0"
 }
-// entity 258
+// entity 256
 {
 "classname" "vr_bayonet"
 "origin" "440 -95 100"
 "angle" "0"
 }
-// entity 259
+// entity 257
 {
 "classname" "vr_bayonet"
 "origin" "440 55 100"
 "angle" "0"
 }
-// entity 260
+// entity 258
 {
 "classname" "weapon_dagger"
 "origin" "445 -8 100"
 "angle" "0"
 }
-// entity 261
+// entity 259
 {
 "classname" "item_shells"
 "origin" "453 -145 100"
 }
-// entity 262
+// entity 260
 {
 "classname" "item_shells"
 "origin" "453 -80 100"
 }
-// entity 263
+// entity 261
 {
 "classname" "item_spikes"
 "origin" "453 40 100"
 }
-// entity 264
+// entity 262
 {
 "classname" "item_spikes"
 "origin" "453 70 100"
 }
-// entity 265
+// entity 263
 {
 "classname" "item_health"
 "origin" "410 140 64"
 }
-// entity 266
+// entity 264
 {
 "classname" "func_worldtext_banner"
 "worldtext" "FIRING RANGE\nGrip a gun from the bench; put\nammunition in at a holster."
@@ -82196,7 +82178,7 @@
 "angle" "180"
 "origin" "400 -40 160"
 }
-// entity 267
+// entity 265
 {
 "classname" "func_worldtext_banner"
 "worldtext" "Shoot the targets, the crates, the rocks\non the shelf. Stronger weapons wait\nin the campaigns."
@@ -82205,7 +82187,7 @@
 "angle" "180"
 "origin" "400 -40 134"
 }
-// entity 268
+// entity 266
 {
 "classname" "func_vr_tip"
 "tipname" "vs2_range"
@@ -82213,28 +82195,28 @@
 "distance" "200"
 "origin" "453 -40 110"
 }
-// entity 269
+// entity 267
 {
 "classname" "vr_crate"
 "origin" "1100 -182 58"
 "angle" "20"
 "skin" "1"
 }
-// entity 270
+// entity 268
 {
 "classname" "vr_crate"
 "origin" "1100 -138 58"
 "angle" "13"
 "skin" "1"
 }
-// entity 271
+// entity 269
 {
 "classname" "vr_crate"
 "origin" "1100 -160 90"
 "angle" "6"
 "skin" "2"
 }
-// entity 272
+// entity 270
 {
 "classname" "vr_crate"
 "origin" "1260 -170 58"
@@ -82242,18 +82224,18 @@
 "skin" "2"
 "spawnflags" "1"
 }
-// entity 273
+// entity 271
 {
 "classname" "vr_dummy"
 "origin" "780 -40 80"
 "angle" "180"
 }
-// entity 274
+// entity 272
 {
 "classname" "misc_explobox2"
 "origin" "1300 -40 58"
 }
-// entity 275
+// entity 273
 {
 "classname" "vr_debris_piece"
 "model" "progs/vr_rock1.mdl"
@@ -82261,7 +82243,7 @@
 "angle" "87"
 "skin" "1"
 }
-// entity 276
+// entity 274
 {
 "classname" "vr_debris_piece"
 "model" "progs/vr_brick1.mdl"
@@ -82269,7 +82251,7 @@
 "angle" "337"
 "skin" "2"
 }
-// entity 277
+// entity 275
 {
 "classname" "vr_debris_piece"
 "model" "progs/vr_rock3.mdl"
@@ -82277,7 +82259,7 @@
 "angle" "298"
 "skin" "5"
 }
-// entity 278
+// entity 276
 {
 "classname" "vr_debris_piece"
 "model" "progs/vr_brick3.mdl"
@@ -82285,7 +82267,7 @@
 "angle" "43"
 "skin" "1"
 }
-// entity 279
+// entity 277
 {
 "classname" "vr_debris_piece"
 "model" "progs/vr_rock5.mdl"
@@ -82293,28 +82275,28 @@
 "angle" "154"
 "skin" "5"
 }
-// entity 280
+// entity 278
 {
 "classname" "vr_crate"
 "origin" "1240 64 58"
 "angle" "11"
 "skin" "1"
 }
-// entity 281
+// entity 279
 {
 "classname" "vr_crate"
 "origin" "1240 108 58"
 "angle" "13"
 "skin" "2"
 }
-// entity 282
+// entity 280
 {
 "classname" "vr_crate"
 "origin" "1240 86 90"
 "angle" "9"
 "skin" "1"
 }
-// entity 283
+// entity 281
 {
 "classname" "func_worldtext_banner"
 "worldtext" "THE LOOKOUT\nClimb the ladder: grip a rung with\nan empty hand, pull yourself up."
@@ -82323,7 +82305,7 @@
 "angle" "90"
 "origin" "1090 -622 136"
 }
-// entity 284
+// entity 282
 {
 "classname" "func_worldtext_banner"
 "worldtext" "From the top: dive into deep water.\nClimbing: {menu:Climbing}"
@@ -82332,7 +82314,7 @@
 "angle" "90"
 "origin" "1090 -622 112"
 }
-// entity 285
+// entity 283
 {
 "classname" "func_vr_tip"
 "tipname" "vs2_ladder"
@@ -82340,7 +82322,7 @@
 "distance" "160"
 "origin" "1160 -674 116"
 }
-// entity 286
+// entity 284
 {
 "classname" "vr_crate"
 "origin" "-1290 -830 20"
@@ -82348,28 +82330,28 @@
 "skin" "0"
 "spawnflags" "1"
 }
-// entity 287
+// entity 285
 {
 "classname" "vr_crate"
 "origin" "-1285 -790 20"
 "angle" "19"
 "skin" "1"
 }
-// entity 288
+// entity 286
 {
 "classname" "vr_crate"
 "origin" "-1110 -840 20"
 "angle" "72"
 "skin" "2"
 }
-// entity 289
+// entity 287
 {
 "classname" "vr_crate"
 "origin" "110 -220 116"
 "angle" "36"
 "skin" "2"
 }
-// entity 290
+// entity 288
 {
 "classname" "vr_crate"
 "origin" "-330 70 116"
@@ -82377,27 +82359,27 @@
 "skin" "1"
 "spawnflags" "1"
 }
-// entity 291
+// entity 289
 {
 "classname" "ambient_swamp1"
 "origin" "-900 400 152"
 }
-// entity 292
+// entity 290
 {
 "classname" "ambient_swamp1"
 "origin" "300 500 256"
 }
-// entity 293
+// entity 291
 {
 "classname" "ambient_swamp1"
 "origin" "900 -300 128"
 }
-// entity 294
+// entity 292
 {
 "classname" "ambient_swamp1"
 "origin" "-700 -700 128"
 }
-// entity 295
+// entity 293
 {
 "classname" "func_button"
 "buttonEffect" "3"

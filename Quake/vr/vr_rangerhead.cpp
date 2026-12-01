@@ -126,9 +126,14 @@ constexpr float blockU1 = 0.5f;
 constexpr float blockV0 = 0.4f;
 constexpr float blockV1 = 0.5f;
 
-// The ranger's skin colours (Quake's palette row 7: his face, as the body's arms, 116-123): the skin mask's skin.
-constexpr int skinFirst = 112;
+// The ranger's skin colours (Quake's palette row 7: his face, as the body's arms, 116-123): the skin mask's skin, where
+// most of the texels round it (a `faceRadius` square, `faceShare` of it) are its lighter half (faceFirst ..), a dark
+// one (faceDarkFirst ..) among them too (faceSkin: his helmet's metal and beard have the row's darks, scattered).
 constexpr int skinLast = 127;
+constexpr int faceFirst = 116;
+constexpr int faceDarkFirst = 114;
+constexpr int faceRadius = 2;
+constexpr float faceShare = 0.5f;
 
 struct Rect
 {
@@ -150,6 +155,7 @@ struct Ranger
     glm::vec3 mins{0.f};
     glm::vec3 maxs{0.f};
     za::Vector<unsigned char> skin; // skin 0, palette indices
+    za::Vector<unsigned char> faceMask; // 1 where `skin` is his skin (faceSkin: the skin mask's R)
     int skinW{0};
     int skinH{0};
     Rect half[2]; // the texels his front (0) and back (1) halves take
@@ -515,9 +521,10 @@ struct Tri
     return za::min(size.x, za::min(size.y, size.z)) >= minHeadSide && za::max(size.x, za::max(size.y, size.z)) <= maxHeadSide;
 }
 
-// The palette index the detailed head's packed skin has at the body's texture coordinates (u, v): the island nearest
-// across (its texels clamped to it), anywhere (the pads and the texture round the block take the nearest).
-[[nodiscard]] int detailIndexAt(const Ranger& r, float u, float v)
+// The texel (an offset into his skin) the detailed head's packed skin has at the body's texture coordinates (u, v): the
+// island nearest across (its texels clamped to it), anywhere (the pads and the texture round the block take the
+// nearest). False: no islands.
+[[nodiscard]] bool detailTexelAt(const Ranger& r, float u, float v, za::SizeT& at)
 {
     const Ranger::Island* best = nullptr;
     float bestGap = 1e30f;
@@ -532,7 +539,7 @@ struct Tri
     }
     if(!best)
     {
-        return 0;
+        return false;
     }
     const Rect& f = best->from;
     const Rect& t = best->to;
@@ -540,7 +547,57 @@ struct Tri
     const float y = za::clamp(f.y0 + (v - t.y0) / (t.y1 - t.y0) * (f.y1 - f.y0), f.y0, f.y1 - 0.01f);
     const int xi = za::clamp(static_cast<int>(x), 0, r.skinW - 1);
     const int yi = za::clamp(static_cast<int>(y), 0, r.skinH - 1);
-    return r.skin[static_cast<za::SizeT>(yi) * static_cast<za::SizeT>(r.skinW) + static_cast<za::SizeT>(xi)];
+    at = static_cast<za::SizeT>(yi) * static_cast<za::SizeT>(r.skinW) + static_cast<za::SizeT>(xi);
+    return true;
+}
+
+// The palette index there (0 without islands).
+[[nodiscard]] int detailIndexAt(const Ranger& r, float u, float v)
+{
+    za::SizeT at = 0;
+    return detailTexelAt(r, u, v, at) ? r.skin[at] : 0;
+}
+
+// His skin's own skin (the skin mask's R; modellight, his note 2026-12-01: "Skin color customization ... seems to
+// incorrectly affect the helmet's metal texture. It should only affect the skin"): a texel of the skin's light half
+// (faceFirst ..) where most of the texels round it are too, or of its dark half (faceDarkFirst ..: the face's shadows) amid
+// them. His helmet's metal and his beard take the skin's dark colours too, scattered: left out.
+[[nodiscard]] za::Vector<unsigned char> faceSkin(const Ranger& r)
+{
+    const int w = r.skinW;
+    const int h = r.skinH;
+    za::Vector<unsigned char> out;
+    out.resize(r.skin.size());
+    const auto light = [&](int x, int y) {
+        const int i = r.skin[static_cast<za::SizeT>(y) * static_cast<za::SizeT>(w) + static_cast<za::SizeT>(x)];
+        return i >= faceFirst && i <= skinLast;
+    };
+    for(int y = 0; y < h; y++)
+    {
+        for(int x = 0; x < w; x++)
+        {
+            const za::SizeT at = static_cast<za::SizeT>(y) * static_cast<za::SizeT>(w) + static_cast<za::SizeT>(x);
+            const int i = r.skin[at];
+            out[at] = 0;
+            if(i < faceDarkFirst || i > skinLast)
+            {
+                continue;
+            }
+            int around = 0;
+            for(int dy = -faceRadius; dy <= faceRadius; dy++)
+            {
+                for(int dx = -faceRadius; dx <= faceRadius; dx++)
+                {
+                    const int xx = x + dx;
+                    const int yy = y + dy;
+                    around += xx >= 0 && xx < w && yy >= 0 && yy < h && light(xx, yy) ? 1 : 0;
+                }
+            }
+            constexpr int side = 2 * faceRadius + 1;
+            out[at] = static_cast<float>(around) >= faceShare * static_cast<float>(side * side) ? 1 : 0;
+        }
+    }
+    return out;
 }
 
 // The detailed head's islands packed into the body's head block (the placeholder's head-only texels, free once his head
@@ -826,6 +883,7 @@ struct Tri
             }
             if(parse(file, ranger, detailed) && (!detailed || packDetailed(ranger)))
             {
+                ranger.faceMask = faceSkin(ranger);
                 q_strlcpy(ranger.path, where, sizeof(ranger.path));
                 Con_DPrintf("vr_body_ranger_head: the %shead of %s (%d triangles, %d vertices)\n", detailed ? "detailed " : "",
                     where, static_cast<int>(ranger.tris.size() / 3), static_cast<int>(ranger.pos.size()));
@@ -875,12 +933,13 @@ struct Tri
     return {u0 + (s.x - r.x0) / (r.x1 - r.x0) * (u1 - u0), v.x + (s.y - r.y0) / (r.y1 - r.y0) * (v.y - v.x)};
 }
 
-// The palette index his skin has at the body's texture coordinates (u, v) in the painted region.
-[[nodiscard]] int fromBody(float u, float v)
+// His skin's texel (an offset into it) at the body's texture coordinates (u, v) in the painted region.
+[[nodiscard]] za::SizeT texelFromBody(float u, float v)
 {
     if(ranger.detailed)
     {
-        return detailIndexAt(ranger, u, v);
+        za::SizeT at = 0;
+        return detailTexelAt(ranger, u, v, at) ? at : 0;
     }
     const int h = u >= (destU0 + destU1) * 0.5f ? 1 : 0;
     float u0;
@@ -891,7 +950,7 @@ struct Tri
     const float y = za::clamp(r.y0 + (v - dv.x) / (dv.y - dv.x) * (r.y1 - r.y0), r.y0, r.y1 - 0.01f);
     const int xi = za::clamp(static_cast<int>(x), 0, ranger.skinW - 1);
     const int yi = za::clamp(static_cast<int>(y), 0, ranger.skinH - 1);
-    return ranger.skin[static_cast<za::SizeT>(yi) * static_cast<za::SizeT>(ranger.skinW) + static_cast<za::SizeT>(xi)];
+    return static_cast<za::SizeT>(yi) * static_cast<za::SizeT>(ranger.skinW) + static_cast<za::SizeT>(xi);
 }
 
 enum class Kind
@@ -1158,6 +1217,121 @@ void qvr::rangerhead::info_f()
         Con_Printf("  %s: head %.2f..%.2f, neck top %.2f (down at most %.2f), pivot %.2f\n", p.name, bottom, crown,
             ringZ + za::max(q.upUnits - q.sinkUnits, -p.ringDropMax), p.ringDropMax, p.pivot.z);
     }
+}
+
+namespace
+{
+
+// The palette's index of an RGB texel among the skin's row (112 .. skinLast), else -1.
+[[nodiscard]] int skinRowIndex(const unsigned char* px)
+{
+    for(int i = 112; i <= skinLast; i++)
+    {
+        const unsigned c = d_8to24table[i];
+        if(px[0] == (c & 255u) && px[1] == ((c >> 8) & 255u) && px[2] == ((c >> 16) & 255u))
+        {
+            return i;
+        }
+    }
+    return -1;
+}
+
+} // namespace
+
+// vr_body_skin_mask_check [skin]: what the skin colour (vr_skin_tone) tints on the body's skin (progs/vrbody_NN_00 and its
+// _skinmask, as loaded: his head painted on): the neck's band (make_skin_masks.py; modellight, his note 2026-12-01: "Skin
+// color customization does not seem to affect the player's neck") and, of his head, the texels amid his helmet's metal
+// (under a quarter of the 7 x 7 round them his skin's light colours: none tinted) and his face's (some tinted).
+// SKINMASK lines, then "skinmask_test: N passed, M failed".
+void qvr::rangerhead::skinMaskCheck_f()
+{
+    const int skin = Cmd_Argc() > 1 ? za::clamp(Q_atoi(Cmd_Argv(1)), 0, 15) : 0;
+    char name[MAX_QPATH];
+    testkit::Tally tally;
+    const auto verdict = [&](bool ok, const char* what) {
+        Con_Printf("SKINMASK %s %s\n", ok ? "PASS" : "FAIL", what);
+        tally.check(ok);
+    };
+    const int mark = Hunk_LowMark();
+    int w = 0;
+    int h = 0;
+    int mw = 0;
+    int mh = 0;
+    enum srcformat fmt = SRC_RGBA;
+    enum srcformat mfmt = SRC_RGBA;
+    q_snprintf(name, sizeof(name), "progs/vrbody_%02d_00", skin);
+    const byte* tex = Image_LoadImage(name, &w, &h, &fmt);
+    q_snprintf(name, sizeof(name), "progs/vrbody_%02d_00_skinmask", skin);
+    const byte* mask = Image_LoadImage(name, &mw, &mh, &mfmt);
+    if(!tex || !mask || fmt != SRC_RGBA || mfmt != SRC_RGBA || w != mw || h != mh)
+    {
+        verdict(false, "the body's skin and its mask loaded, the same size");
+        Hunk_FreeToLowMark(mark);
+        tally.verdict("skinmask_test");
+        return;
+    }
+    const auto at = [&](const byte* img, int x, int y) {
+        return img + (static_cast<za::SizeT>(y) * static_cast<za::SizeT>(w) + static_cast<za::SizeT>(x)) * 4;
+    };
+    // The neck: the head block's band below his head (v 0.424 .. 0.441), a texel in from its edges.
+    int neck = 0;
+    int neckTinted = 0;
+    for(int y = static_cast<int>(0.426f * static_cast<float>(h)); y < static_cast<int>(0.439f * static_cast<float>(h)); y++)
+    {
+        for(int x = static_cast<int>(0.02f * static_cast<float>(w)); x < static_cast<int>(0.48f * static_cast<float>(w)); x++)
+        {
+            neck++;
+            neckTinted += at(mask, x, y)[0] > 127 ? 1 : 0;
+        }
+    }
+    Con_Printf("SKINMASK neck: %d of %d texels tinted\n", neckTinted, neck);
+    verdict(neck > 0 && static_cast<float>(neckTinted) >= 0.9f * static_cast<float>(neck), "the neck tinted (90% of its band)");
+
+    if(!ranger.on || !ranger.ok)
+    {
+        Con_Printf("SKINMASK no ranger head (%s): his face and helmet not checked\n", ranger.on ? "none found" : "off");
+    }
+    else
+    {
+        constexpr int r = 3;
+        int face = 0;
+        int metal = 0;
+        int metalTinted = 0;
+        int metalRow = 0; // amid the metal, of the skin's row (the old mask: tinted)
+        const bool d = ranger.detailed; // (his islands' place, else his two halves')
+        const int x0 = static_cast<int>((d ? detailU0 : destU0) * static_cast<float>(w)) + r;
+        const int x1 = static_cast<int>((d ? detailU1 : destU1) * static_cast<float>(w)) - r;
+        const int y0 = static_cast<int>((d ? detailV0 : destV0) * static_cast<float>(h)) + r;
+        const int y1 = static_cast<int>((d ? detailV1 : destV1) * static_cast<float>(h)) - r;
+        for(int y = y0; y < y1; y++)
+        {
+            for(int x = x0; x < x1; x++)
+            {
+                const bool tinted = at(mask, x, y)[0] > 127;
+                face += tinted ? 1 : 0;
+                int light = 0;
+                for(int dy = -r; dy <= r; dy++)
+                {
+                    for(int dx = -r; dx <= r; dx++)
+                    {
+                        light += skinRowIndex(at(tex, x + dx, y + dy)) >= faceFirst ? 1 : 0;
+                    }
+                }
+                if(4 * light < (2 * r + 1) * (2 * r + 1))
+                {
+                    metal++;
+                    metalTinted += tinted ? 1 : 0;
+                    metalRow += skinRowIndex(at(tex, x, y)) >= 0 ? 1 : 0;
+                }
+            }
+        }
+        Con_Printf("SKINMASK his head (%s): %d texels tinted; amid his helmet's metal %d texels, %d tinted (%d of the skin's "
+                   "colours: the old mask's)\n", ranger.detailed ? "detailed" : "Quake's", face, metal, metalTinted, metalRow);
+        verdict(face > 0, "his face tinted");
+        verdict(metal > 0 && metalTinted == 0, "his helmet's metal not tinted");
+    }
+    Hunk_FreeToLowMark(mark);
+    tally.verdict("skinmask_test");
 }
 
 /*
@@ -1448,10 +1622,11 @@ extern "C" void VR_RangerHeadImage(const char* name, unsigned char* data, int wi
                 px[3] = 255;
                 continue;
             }
-            const int index = fromBody((static_cast<float>(x) + 0.5f) / static_cast<float>(width), v);
-            if(kind == Kind::Mask) // R the skin; no glove (G, B); A the glove's relief, flat
+            const za::SizeT at = texelFromBody((static_cast<float>(x) + 0.5f) / static_cast<float>(width), v);
+            const int index = ranger.skin[at];
+            if(kind == Kind::Mask) // R the skin (his face's, not his helmet's metal: faceSkin); no glove (G, B); A the glove's relief, flat
             {
-                px[0] = index >= skinFirst && index <= skinLast ? 255 : 0;
+                px[0] = at < ranger.faceMask.size() && ranger.faceMask[at] ? 255 : 0;
                 px[1] = 0;
                 px[2] = 0;
                 px[3] = 128;

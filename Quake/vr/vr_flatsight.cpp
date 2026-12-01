@@ -2766,6 +2766,11 @@ bool adsHelper(int h)
     return h == st().helping && st().gripWanted;
 }
 
+bool adsWanted()
+{
+    return st().ads;
+}
+
 float adsShare()
 {
     // How far this frame's travel has gone, whatever the toggle says about the next one: what the weapon's shift onto the
