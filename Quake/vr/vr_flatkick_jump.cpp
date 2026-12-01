@@ -6,7 +6,8 @@
 // a few frames into a jump (+jump straight up): the kicking leg as posed each frame (its knee and ankle off its hip,
 // flatkick::posed) sampled by the kick's frame; then 1) the jumping kick pressed in the air and the game told so, the ground
 // one not; 2) the leg's pose the same in both (the chamber's whole share: within poseFull units; the frames easing in and
-// out of it: within poseBlend); 3) the jumping kick's stamina (a miss's), push and damage its vr_flat_kick_jump_* (1.2)
+// out of it: within poseBlend), the jumping kick's own Jumping Target/Foot rows at 0 for these two kicks (his tuned ones
+// move it on purpose); 3) the jumping kick's stamina (a miss's), push and damage its vr_flat_kick_jump_* (1.2)
 // times the ground one's. `vr_flat_kick_jump_test shots`: two more jumping kicks, six screenshots through the first from
 // his side (vr_flat_orbit) and six through the second in his own eyes (Misc/quakevr/flat_kick_strip.py makes the strip).
 // Each wait is a condition (on the ground, in the air, the kick running, the game's blow counted, the kick over); a wait
@@ -85,6 +86,48 @@ struct JumpTest
 
 JumpTest jt; // seat-shared: a test's own (one at a time)
 
+// kickmelee2: the jumping kick's own target and foot rows (Front Kick: Jumping Target / Foot) move its leg off the ground
+// kick's on purpose (his promoted vr_flat_kick_jump_target_up -10, _foot_roll -50): the pose comparison (kicks 0 and 1) runs
+// with them at 0, the jump's legs' own motion the only difference; his values back for the shots and at the end.
+const Tunable* const jumpRows[] = {&vr_flat_kick_jump_target_fwd, &vr_flat_kick_jump_target_out, &vr_flat_kick_jump_target_up,
+    &vr_flat_kick_jump_target_yaw, &vr_flat_kick_jump_target_pitch, &vr_flat_kick_jump_foot_fwd, &vr_flat_kick_jump_foot_out,
+    &vr_flat_kick_jump_foot_up, &vr_flat_kick_jump_foot_yaw, &vr_flat_kick_jump_foot_pitch, &vr_flat_kick_jump_foot_roll};
+constexpr int jumpRowCount = static_cast<int>(sizeof(jumpRows) / sizeof(jumpRows[0]));
+
+struct JumpRowsWas
+{
+    bool saved{false};
+    float value[jumpRowCount]{};
+};
+
+JumpRowsWas jumpRowsWas; // seat-shared: the test's own
+
+void neutralJumpRows()
+{
+    for(int i = 0; i < jumpRowCount; i++)
+    {
+        if(!jumpRowsWas.saved) // (a test cut short before keeps his values from then)
+        {
+            jumpRowsWas.value[i] = jumpRows[i]->value;
+        }
+        Cbuf_AddText(va("%s 0\n", jumpRows[i]->name));
+    }
+    jumpRowsWas.saved = true;
+}
+
+void restoreJumpRows()
+{
+    if(!jumpRowsWas.saved)
+    {
+        return;
+    }
+    for(int i = 0; i < jumpRowCount; i++)
+    {
+        Cbuf_AddText(va("%s %g\n", jumpRows[i]->name, jumpRowsWas.value[i]));
+    }
+    jumpRowsWas.saved = false;
+}
+
 [[nodiscard]] int kicksWanted(const JumpTest& t)
 {
     return t.shots ? 4 : 2;
@@ -157,6 +200,7 @@ void finish()
     check(g.stamina > 0.f && za::abs(ratio(j.stamina, g.stamina) - za::max(0.f, vr_flat_kick_jump_stamina.value)) < ratioSlack,
         "the jumping kick's stamina is vr_flat_kick_jump_stamina times the ground kick's");
     Cbuf_AddText("-jump\nvr_flat_orbit\n");
+    restoreJumpRows();
     t.tally.verdict("flat_kick_jump_test");
     t.on = false;
 }
@@ -271,6 +315,10 @@ void takeShots(JumpTest& t, float since)
                 {
                     return true;
                 }
+                if(t.kick == 2)
+                {
+                    restoreJumpRows(); // (the shots: his jumping kick as he tuned it)
+                }
                 t.stage = Stage::Settle;
                 t.frames = 0;
             }
@@ -292,6 +340,7 @@ void jumpTest_f()
     jt = JumpTest{};
     jt.on = true;
     jt.shots = Cmd_Argc() >= 2 && !q_strcasecmp(Cmd_Argv(1), "shots");
+    neutralJumpRows();
     Con_Printf("flat_kick_jump_test: started\n");
 }
 
