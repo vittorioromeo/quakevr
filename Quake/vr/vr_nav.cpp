@@ -3460,6 +3460,7 @@ void teletest_f();  // (below, by the steering)
 
 void init()
 {
+    navshaft::testInit();
     Cmd_AddCommand("vr_nav_info", info_f);
     Cmd_AddCommand("vr_nav_hash", hash_f);
     Cmd_AddCommand("vr_nav_pathbench", pathbench_f);
@@ -5618,6 +5619,7 @@ void countFrame()
 
 void serverFrame()
 {
+    navshaft::testFrame(); // (vr_shaft_crushtest under way: with vr_nav 0 too)
     if(vr_nav.value != 0.f && sv.active && state.ready)
     {
         tickWorld();
