@@ -22,6 +22,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 //gl_texmgr.c -- fitzquake's texture manager. manages opengl texture images
 
+// QVR BEGIN: includes (includes rounds: explicit lists, quakedef.h split)
 #include "q_stdinc.h" /* (the C library its included pieces call) */
 #include <stdio.h>
 #include <stdlib.h>
@@ -53,12 +54,15 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "SDL_assert.h"
 #include "q_gl.h"
 #include "vr/vr_tracy.h"
+// QVR END
 #include "glquake.h"
+// QVR BEGIN: includes (the VR modules' C API)
 #include "vr/vr_api_runtime.h"
 #include "vr/vr_api_fs.h"
 #include "vr/vr_api_proto.h"
 #include "cvar_type.h"
 #include "vr/vr_api_render.h"
+// QVR END
 
 typedef struct {
 	GLenum		id;
@@ -94,14 +98,16 @@ softemu_t		softemu;
 // each world texture and skin (vr_limits: the count)
 #define	MAX_GLTEXTURES	16384
 static int numgltextures;
+// QVR BEGIN: the texture count's limits (vr_limits) and the frees counted (vr_render.cpp's skin mask cache)
 int TexMgr_Count (void) { return numgltextures; } // QVR (vr_limits)
 int TexMgr_Max (void) { return MAX_GLTEXTURES; }
 static unsigned int texmgr_frees; // QVR: textures freed so far (vr_render.cpp's skin mask cache)
 unsigned int TexMgr_FreeCount (void) { return texmgr_frees; }
+// QVR END
 static gltexture_t	*active_gltextures, *free_gltextures;
 gltexture_t		*notexture, *nulltexture, *whitetexture, *greytexture, *blacktexture;
 
-// QVR: normal maps (TexMgr_LoadNormalMap), by the index of a texture in the array of them: a texture's normal map,
+// QVR BEGIN: normal maps (TexMgr_LoadNormalMap), by the index of a texture in the array of them: a texture's normal map,
 // and for a normal map what it is made from (and NORMALMAP_HEIGHTS) and the width of its texture in the world (for its depth).
 static gltexture_t	*gltextures_base;
 static gltexture_t	*normalmap_of[MAX_GLTEXTURES];
@@ -109,6 +115,7 @@ static byte			normalmap_kind[MAX_GLTEXTURES];
 static unsigned short	normalmap_worldwidth[MAX_GLTEXTURES];
 static byte			normalmap_generated[MAX_GLTEXTURES]; // QVR: its verified generated components (VR_PBRGeneratedFlags), for the draw's strengths
 static gltexture_t	*flatnormaltexture;
+// QVR END
 
 unsigned int d_8to24table_opaque[256];			//standard palette with alpha 255 for all colors
 unsigned int d_8to24table[256];					//standard palette, 255 is transparent
@@ -145,6 +152,7 @@ static int glmode_idx = 2; /* nearest with linear mips */
 static GLuint gl_samplers[NUM_GLMODES * 2]; // x2: nomip + mip
 
 texfilter_t gl_texfilter;
+// QVR BEGIN: the texture smoothing as applied (VR_TextureSmoothing)
 static int gl_texfilter_smooth; // QVR: VR_TextureSmoothing () as applied
 
 #define GLMODE_SMOOTH 5 // QVR: GL_LINEAR_MIPMAP_LINEAR
@@ -168,6 +176,7 @@ static int TexMgr_FilterMode (gltexture_t *glt)
 		return GLMODE_SMOOTH;
 	return gl_texfilter.mode;
 }
+// QVR END
 
 
 /*
@@ -401,6 +410,7 @@ qboolean TexMgr_UsesFilterOverride (void)
 	return softemu >= SOFTEMU_COARSE || r_softemu_lightmap_banding.value > 0.f;
 }
 
+// QVR BEGIN: the mipmapped textures drawn nearest (TexMgr_NearestKind)
 /*
 ===============
 TexMgr_NearestKind -- QVR: the mipmapped textures drawn nearest (gl_texturemode GL_NEAREST*, as TexMgr_FilterMode
@@ -415,6 +425,7 @@ int TexMgr_NearestKind (void)
 	return gl_texfilter_smooth <= 0 ? 2 : 1;
 }
 
+// QVR END
 /*
 ===============
 TexMgr_ApplySettings -- called at the beginning of each frame
@@ -547,6 +558,7 @@ static void TexMgr_Imagedump_f (void)
 
 	q_snprintf(dirname, sizeof(dirname), "%s/%s", com_gamedir, reldirname);
 
+// QVR: was glPixelStorei (GL_PACK_ALIGNMENT, 1); (VR_GLGetTexImage reads with its own pack alignment: vr_glutil.cpp)
 
 	//loop through textures
 	for (glt = active_gltextures; glt; glt = glt->next)
@@ -563,7 +575,7 @@ static void TexMgr_Imagedump_f (void)
 				*c = '_';
 
 		GL_Bind (GL_TEXTURE0, glt);
-		buffer = (byte *) VR_HeapMalloc(glt->width * glt->height * glt->depth * channels);
+		buffer = (byte *) VR_HeapMalloc(glt->width * glt->height * glt->depth * channels); // QVR: the counted heap (vr_alloccount.h)
 		if (!buffer)
 			Sys_Error ("TexMgr_Imagedump_f: out of memory (%dx%dx%d %d bpp)", glt->width, glt->height, glt->depth, channels * 8);
 
@@ -574,18 +586,18 @@ static void TexMgr_Imagedump_f (void)
 			for (i = 0; i < 6; i++)
 			{
 				q_snprintf(tganame, sizeof(tganame), "imagedump/%s%s.tga", tempname, suf[i]);
-				VR_GLGetTexImage(GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, format, GL_UNSIGNED_BYTE, buffer);
+				VR_GLGetTexImage(GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, format, GL_UNSIGNED_BYTE, buffer); // QVR: the ES profile's read-back (VR_GLGetTexImage)
 				Image_WriteTGA (tganame, buffer, glt->width, glt->height*glt->depth, channels*8, true);
 			}
 		}
 		else
 		{
 			q_snprintf(tganame, sizeof(tganame), "imagedump/%s.tga", tempname);
-			VR_GLGetTexImage(glt->target, 0, format, GL_UNSIGNED_BYTE, buffer);
+			VR_GLGetTexImage(glt->target, 0, format, GL_UNSIGNED_BYTE, buffer); // QVR: the ES profile's read-back (VR_GLGetTexImage)
 			Image_WriteTGA (tganame, buffer, glt->width, glt->height*glt->depth, channels*8, true);
 		}
 
-		VR_HeapFree (buffer);
+		VR_HeapFree (buffer); // QVR: the counted heap (vr_alloccount.h)
 		count++;
 	}
 
@@ -715,10 +727,11 @@ gltexture_t *TexMgr_NewTexture (void)
 //ericw -- workaround for preventing TexMgr_FreeTexture during TexMgr_ReloadImages
 static qboolean in_reload_images;
 
-// QVR: a skin's normal map made on a job (vr_load_jobs; vr/vr_normalmaps.cpp "VR_SkinNormalsPost"): TexMgr_LoadNormalMap
+// QVR BEGIN: a skin's normal map made on a job (vr_load_jobs; vr/vr_normalmaps.cpp "VR_SkinNormalsPost"): TexMgr_LoadNormalMap
 // lets TexMgr_LoadImage32 post it (texmgr_normalasync), which then returns without uploading (texmgr_normalposted);
 // TexMgr_CommitNormalMap uploads it at the join (main thread, all of it)
 static qboolean texmgr_normalasync, texmgr_normalposted;
+// QVR END
 
 /*
 ================
@@ -738,6 +751,7 @@ void TexMgr_FreeTexture (gltexture_t *kill)
 		return;
 	}
 
+	// QVR BEGIN: normal maps: a job's waited for and dropped with its texture
 	VR_SkinNormalsForget (kill); // QVR: a normal map on a job for it, or it: waited for and dropped
 
 	texmgr_frees++; // QVR
@@ -747,6 +761,7 @@ void TexMgr_FreeTexture (gltexture_t *kill)
 	normalmap_kind[kill - gltextures_base] = NORMALMAP_NONE;
 	normalmap_generated[kill - gltextures_base] = 0;
 
+	// QVR END
 	if (active_gltextures == kill)
 	{
 		active_gltextures = kill->next;
@@ -859,7 +874,7 @@ void TexMgr_LoadPalette (void)
 		Sys_Error ("Couldn't load gfx/palette.lmp");
 
 	mark = Hunk_LowMark ();
-	pal = (byte *) Hunk_Alloc (768);
+	pal = (byte *) Hunk_Alloc (768); // QVR: was Hunk_AllocNoFill (zone.c's NoFill forms, the same, were removed)
 	if (fread (pal, 768, 1, f) != 1)
 		Sys_Error ("Failed reading gfx/palette.lmp");
 	fclose(f);
@@ -867,7 +882,7 @@ void TexMgr_LoadPalette (void)
 	COM_FOpenFile ("gfx/colormap.lmp", &f, NULL);
 	if (!f)
 		Sys_Error ("Couldn't load gfx/colormap.lmp");
-	colormap = (byte *) Hunk_Alloc (256 * 64);
+	colormap = (byte *) Hunk_Alloc (256 * 64); // QVR: was Hunk_AllocNoFill (zone.c's NoFill forms, the same, were removed)
 	if (fread (colormap, 256 * 64, 1, f) != 1)
 		Sys_Error ("TexMgr_LoadPalette: colormap read error");
 	fclose(f);
@@ -938,6 +953,7 @@ TexMgr_NewGame
 */
 void TexMgr_NewGame (void)
 {
+	// QVR BEGIN: a campaign switch keeps its kept alias models' textures (vr_modelkeep.cpp)
 	gltexture_t *glt, *next;
 
 	//deletes all textures where TEXPREF_PERSIST is unset (QVR: but a campaign switch's kept alias models', vr_modelkeep.cpp)
@@ -947,6 +963,7 @@ void TexMgr_NewGame (void)
 		if (!(glt->flags & TEXPREF_PERSIST) && !VR_ModelKept (glt->owner))
 			TexMgr_FreeTexture (glt);
 	}
+	// QVR END
 	TexMgr_LoadPalette ();
 }
 
@@ -1076,52 +1093,7 @@ int TexMgr_PadConditional (int s)
 	return s;
 }
 
-/*
-================
-TexMgr_MipMapOdd -- QVR: halve an odd number of texels (width or height: n) to n >> 1, as GL's mip levels are sized,
-each new texel the exact average of the n / (n >> 1) old ones it covers (a box filter with fractional ends). The
-pair averaging below takes an odd width's rows as one stream of pairs, so each row of the next level starts half a
-texel further on: the image shears (a 321 wide image's left edge moves a fifth of its width from top to bottom, and
-what passes the right edge comes in on the left); an odd height's last row would just be dropped. In place: `count`
-lines of n texels, `step` bytes apart along a line (4: a row; a row's bytes: a column), lines `pitch` bytes apart and
-written `outpitch` apart; `lanes` byte lanes side by side per line (4: one texel; a row's bytes: a whole row's
-columns at once). Every line reads only texels at or past the ones it writes, so nothing is overwritten unread.
-================
-*/
-static void TexMgr_MipMapOdd (byte *data, int n, int count, int step, int pitch, int outpitch, int lanes)
-{
-	const int	m = n >> 1;
-	const float	scale = (float) m / (float) n; // one old texel's share of a new one
-	int		line, j, lane;
-
-	for (line = 0; line < count; line++)
-	{
-		const byte	*in = data + (size_t) line * pitch;
-		byte		*out = data + (size_t) line * outpitch;
-
-		for (j = 0; j < m; j++)
-		{
-			// new texel j covers old texels [j n / m, (j + 1) n / m): whole ones, and a part at either end
-			const float	a = (float) j * n / m;
-			const float	b = (float) (j + 1) * n / m;
-			const int	i0 = (int) a;
-			const int	i1 = q_min ((int) ceilf (b - 1e-4f), n); // past the last
-			for (lane = 0; lane < lanes; lane++)
-			{
-				float	sum = 0.f;
-				int		i;
-				for (i = i0; i < i1; i++)
-				{
-					const float	w = q_min (b, (float) (i + 1)) - q_max (a, (float) i);
-					sum += w * in[(size_t) i * step + lane];
-				}
-				sum = sum * scale + 0.5f;
-				out[(size_t) j * step + lane] = (byte) q_min (sum, 255.f);
-			}
-		}
-	}
-}
-
+#include "vr/iw/gl_texmgr_mipmapodd.c" // QVR: odd-sized mip levels halved exactly, as GL sizes them (NPOT image files) (moved out as it was)
 /*
 ================
 TexMgr_MipMapW
@@ -1135,12 +1107,14 @@ static unsigned *TexMgr_MipMapW (unsigned *data, int width, int height, int dept
 	if (!data)
 		return NULL;
 
+	// QVR BEGIN: an odd width (an NPOT image file's): row by row (TexMgr_MipMapOdd)
 	if (width & 1) // QVR: an odd width (an NPOT image file's): row by row, not as one stream of pairs (TexMgr_MipMapOdd)
 	{
 		TexMgr_MipMapOdd ((byte *) data, width, height * depth, 4, width * 4, (width >> 1) * 4, 4);
 		return data;
 	}
 
+	// QVR END
 	out = in = (byte *)data;
 	size = ((width*height)>>1)*depth;
 
@@ -1188,12 +1162,14 @@ static unsigned *TexMgr_MipMapH (unsigned *data, int width, int height, int dept
 	if (!data)
 		return NULL;
 
+	// QVR BEGIN: an odd height: the exact box (TexMgr_MipMapOdd), not its last row dropped
 	if (height & 1) // QVR: an odd height: the exact box (TexMgr_MipMapOdd), not its last row dropped; layer by layer
 	{
 		TexMgr_MipMapOdd ((byte *) data, height, depth, width * 4, width * height * 4, width * (height >> 1) * 4, width * 4);
 		return data;
 	}
 
+	// QVR END
 	out = in = (byte *)data;
 	height>>=1;
 	height*=depth;
@@ -1372,7 +1348,7 @@ static unsigned *TexMgr_8to32 (byte *in, int pixels, unsigned int *usepal)
 	int i;
 	unsigned *out, *data;
 
-	out = data = (unsigned *) Hunk_Alloc (pixels*4);
+	out = data = (unsigned *) Hunk_Alloc (pixels*4); // QVR: was Hunk_AllocNoFill (zone.c's NoFill forms, the same, were removed)
 
 	for (i = 0; i < pixels; i++)
 		*out++ = usepal[*in++];
@@ -1395,7 +1371,7 @@ static byte *TexMgr_PadImageW (byte *in, int width, int height, byte padbyte)
 
 	outwidth = TexMgr_Pad(width);
 
-	out = data = (byte *) Hunk_Alloc(outwidth*height);
+	out = data = (byte *) Hunk_Alloc(outwidth*height); // QVR: was Hunk_AllocNoFill (zone.c's NoFill forms, the same, were removed)
 
 	for (i = 0; i < height; i++)
 	{
@@ -1424,7 +1400,7 @@ static byte *TexMgr_PadImageH (byte *in, int width, int height, byte padbyte)
 	srcpix = width * height;
 	dstpix = width * TexMgr_Pad(height);
 
-	out = data = (byte *) Hunk_Alloc(dstpix);
+	out = data = (byte *) Hunk_Alloc(dstpix); // QVR: was Hunk_AllocNoFill (zone.c's NoFill forms, the same, were removed)
 
 	for (i = 0; i < srcpix; i++)
 		*out++ = *in++;
@@ -1441,7 +1417,7 @@ GL_TexImage -- calls glTexImage2D/3D based on texture type
 */
 static void GL_TexImage (gltexture_t *glt, GLint level, GLint internalformat, GLsizei width, GLsizei height, GLenum format, GLenum type, const GLvoid *pixels)
 {
-	VR_TRACY_SCOPE("Texture upload");
+	VR_TRACY_SCOPE("Texture upload"); // QVR: the upload's profiler zone (Tracy)
 	const GLvoid **images = (const GLvoid **)pixels; // for arrays/cubemaps "pixels" is actually an array of pointers
 	unsigned int i;
 
@@ -1468,6 +1444,7 @@ static void GL_TexImage (gltexture_t *glt, GLint level, GLint internalformat, GL
 	}
 }
 
+// QVR BEGIN: whether a texture is drawn alpha-tested (TexMgr_AlphaTested)
 /*
 ================
 TexMgr_AlphaTested -- QVR: whether a texture is drawn alpha-tested: the world's cutout ("{") textures and holey
@@ -1482,15 +1459,17 @@ static qboolean TexMgr_AlphaTested (gltexture_t *glt)
 }
 
 
+// QVR END
 /*
 ================
 TexMgr_LoadImage32 -- handles 32bit source data
 ================
 */
-static void TexMgr_Upload32 (gltexture_t *glt, unsigned *data, double t0);
+static void TexMgr_Upload32 (gltexture_t *glt, unsigned *data, double t0); // QVR: load timing passed on (vr_startup_times)
 
 static void TexMgr_LoadImage32 (gltexture_t *glt, unsigned *data)
 {
+	// QVR BEGIN: load timing (vr_startup_times)
 	int	mipwidth, mipheight, picmip;
 	int normalmap = NORMALMAP_TYPE (normalmap_kind[glt - gltextures_base]); // QVR
 	double t0 = Sys_DoubleTime (); // QVR: load timing (vr_startup_times)
@@ -1501,6 +1480,7 @@ static void TexMgr_LoadImage32 (gltexture_t *glt, unsigned *data)
 		data = (unsigned *) VR_CleanSkin (glt->name, (byte *) data, glt->width, glt->height, 4);
 		data = (unsigned *) VR_SkinEdgeFill (glt->name, (byte *) data, glt->width, glt->height, 4); // QVR: its triangles' edge texels filled (vr_skin_edge_fill)
 	}
+	// QVR END
 
 	// HASALPHA detection
 	if (glt->source_format == SRC_RGBA && !(glt->flags & TEXPREF_ALPHAPIXELS) && !normalmap) // QVR: normal maps are opaque
@@ -1543,7 +1523,7 @@ static void TexMgr_LoadImage32 (gltexture_t *glt, unsigned *data)
 			TexMgr_AlphaEdgeFix ((byte *)data, glt->width, glt->height);
 	}
 
-	// QVR: a skin's normal map made on a job, uploaded at its join (TexMgr_CommitNormalMap)
+	// QVR BEGIN: a skin's normal map made on a job, uploaded at its join (TexMgr_CommitNormalMap)
 	if (normalmap && texmgr_normalasync &&
 		VR_SkinNormalsPost (glt, (byte *) data, normalmap_kind[glt - gltextures_base], normalmap_worldwidth[glt - gltextures_base]))
 	{
@@ -1571,10 +1551,12 @@ static void TexMgr_Upload32 (gltexture_t *glt, unsigned *data, double t0)
 	byte *coveragemip = NULL; // QVR: an alpha-tested texture's mip with its coverage kept (vr_alpha_coverage)
 	float coverage = 0.f;
 	int mark = 0;
+	// QVR END
 
 	// upload
 	compress = gl_compress_textures.value && TexMgr_CanCompress (glt);
 	internalformat = (glt->flags & TEXPREF_HASALPHA) ? glformats[compress].alpha : glformats[compress].solid;
+	// QVR BEGIN: normal maps: x and y only, half the memory (the shaders make z); heights for parallax
 	if (normalmap) // QVR: x and y only, half the memory (the shaders make z); and the height, for the world's
 	{
 		internalformat.id = heights ? GL_RGBA8 : GL_RG8;
@@ -1606,6 +1588,7 @@ static void TexMgr_Upload32 (gltexture_t *glt, unsigned *data, double t0)
 		internalformat.id = GL_RGBA8;
 		internalformat.ratio = 1;
 	}
+	// QVR END
 	glt->compression = internalformat.ratio;
 	GL_Bind (GL_TEXTURE0, glt);
 	GL_TexImage (glt, 0, internalformat.id, glt->width, glt->height, GL_RGBA, GL_UNSIGNED_BYTE, data);
@@ -1622,6 +1605,7 @@ static void TexMgr_Upload32 (gltexture_t *glt, unsigned *data, double t0)
 			mipwidth = glt->width;
 			mipheight = glt->height;
 
+			// QVR BEGIN: Tracy builds only (the CPU's mips)
 			if (TexMgr_AlphaTested (glt) && VR_AlphaMipCoverage () && glt->width * glt->height > 1) // QVR
 			{
 				coverage = VR_AlphaCoverage ((const byte *) data, glt->width * glt->height);
@@ -1630,6 +1614,7 @@ static void TexMgr_Upload32 (gltexture_t *glt, unsigned *data, double t0)
 			}
 
 			VR_TRACY_SCOPE ("texture mips made and uploaded"); // QVR: Tracy builds only (self time: the CPU's mips)
+			// QVR END
 			for (miplevel=1; mipwidth > 1 || mipheight > 1; miplevel++)
 			{
 				if (mipheight > 1)
@@ -1642,6 +1627,7 @@ static void TexMgr_Upload32 (gltexture_t *glt, unsigned *data, double t0)
 					TexMgr_MipMapW (data, mipwidth, mipheight, glt->depth);
 					mipwidth >>= 1;
 				}
+				// QVR BEGIN: mips: the next level made from this one as it was
 				if (coveragemip) // QVR: the next level is made from this one as it was
 				{
 					VR_AlphaCoverageMip ((const byte *) data, coveragemip, mipwidth * mipheight, coverage);
@@ -1651,6 +1637,7 @@ static void TexMgr_Upload32 (gltexture_t *glt, unsigned *data, double t0)
 				{
 					GL_TexImage (glt, miplevel, internalformat.id, mipwidth, mipheight, GL_RGBA, GL_UNSIGNED_BYTE, data);
 				}
+				// QVR END
 			}
 			if (coveragemip) // QVR
 				Hunk_FreeToLowMark (mark);
@@ -1753,11 +1740,13 @@ static void TexMgr_LoadImage8 (gltexture_t *glt, byte *data)
 	}
 
 	// convert to 32bit
+	// QVR BEGIN: the sight's front post in its own colour (vr_sight_front_hue_shift)
 	{
 		byte *data8 = data; // (8to32 copies into the hunk: the indices stay readable)
 		data = (byte *)TexMgr_8to32(data, glt->width * glt->height * glt->depth, usepal);
 		VR_SightFront (glt->name, data8, (unsigned *)data, glt->width, glt->height, glt->source_width, glt->source_height); // QVR: its front post in its own colour (vr_sight_front_hue_shift)
 	}
+	// QVR END
 
 	// fix edges
 	if (glt->flags & TEXPREF_ALPHA)
@@ -1895,7 +1884,7 @@ TexMgr_LoadImage
 gltexture_t *TexMgr_LoadImage (qmodel_t *owner, const char *name, int width, int height, enum srcformat format,
 			       byte *data, const char *source_file, src_offset_t source_offset, unsigned flags)
 {
-	VR_TRACY_SCOPE("Texture preparation");
+	VR_TRACY_SCOPE("Texture preparation"); // QVR: the preparation's profiler zone (Tracy)
 	return TexMgr_LoadImageEx (owner, name, width, height, 1, format, data, source_file, source_offset, flags);
 }
 
@@ -1940,7 +1929,7 @@ void TexMgr_ReloadImage (gltexture_t *glt, int shirt, int pants)
 		else if (glt->source_format == SRC_LIGHTMAP) {
 			size *= lightmap_bytes;
 		}
-		data = (byte *) Hunk_Alloc (size);
+		data = (byte *) Hunk_Alloc (size); // QVR: was Hunk_AllocNoFill (zone.c's NoFill forms, the same, were removed)
 		sz = (int) fread (data, 1, size, f);
 		fclose (f);
 		if (sz != size) {
@@ -2012,7 +2001,7 @@ invalid:	Con_Printf ("TexMgr_ReloadImage: invalid source for %s\n", glt->name);
 
 		//translate texture
 		size = glt->width * glt->height;
-		dst = translated = (byte *) Hunk_Alloc (size);
+		dst = translated = (byte *) Hunk_Alloc (size); // QVR: was Hunk_AllocNoFill (zone.c's NoFill forms, the same, were removed)
 		src = data;
 
 		for (i = 0; i < size; i++)
@@ -2080,6 +2069,7 @@ void TexMgr_ReloadImages (void)
 	in_reload_images = false;
 }
 
+// QVR BEGIN: the sights' textures reloaded by name (vr_sights.cpp)
 /*
 ================
 TexMgr_ReloadImagesNamed -- QVR: reloads the textures whose names start with `prefix` (vr_sights.cpp: a sighted
@@ -2099,6 +2089,7 @@ void TexMgr_ReloadImagesNamed (const char *prefix)
 	in_reload_images = false;
 }
 
+// QVR END
 /*
 ================
 TexMgr_ReloadNobrightImages -- reloads all texture that were loaded with the nobright palette.  called when gl_fullbrights changes
@@ -2113,60 +2104,7 @@ void TexMgr_ReloadNobrightImages (void)
 			TexMgr_ReloadImage(glt, -1, -1);
 }
 
-/*
-================
-TexMgr_ReloadAlphaTested -- QVR: reloads the alpha-tested textures, their mips made again (vr_alpha_coverage changed)
-================
-*/
-void TexMgr_ReloadAlphaTested (void)
-{
-	gltexture_t *glt;
-
-	in_reload_images = true; // no texture freed under the walk (see TexMgr_ReloadImages)
-	for (glt = active_gltextures; glt; glt = glt->next)
-		if (TexMgr_AlphaTested (glt))
-			TexMgr_ReloadImage (glt, -1, -1);
-	in_reload_images = false;
-}
-
-/*
-================
-TexMgr_FileTextureHashes -- QVR: each 2D texture read from a file or a lump (what a reload makes again from its
-source), its name and its first level's texels (as RGBA) hashed (FNV-1a), passed to `fn`; returns how many
-(vr_classic_roundtrip_test: a settings round trip's reloads must leave them as they were)
-================
-*/
-int TexMgr_FileTextureHashes (void (*fn) (void *ctx, const char *name, unsigned hash), void *ctx)
-{
-	gltexture_t	*glt;
-	int			n = 0;
-
-	for (glt = active_gltextures; glt; glt = glt->next)
-	{
-		GLint w = 0, h = 0;
-		int mark, i, size;
-		unsigned hash = 2166136261u;
-		byte *texels;
-		if (!glt->texnum || !glt->source_file[0] || glt->source_format == SRC_LIGHTMAP || glt->target != GL_TEXTURE_2D)
-			continue;
-		GL_Bind (GL_TEXTURE0, glt);
-		glGetTexLevelParameteriv (GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH, &w);
-		glGetTexLevelParameteriv (GL_TEXTURE_2D, 0, GL_TEXTURE_HEIGHT, &h);
-		if (w <= 0 || h <= 0)
-			continue;
-		size = w * h * 4;
-		mark = Hunk_LowMark ();
-		texels = (byte *) Hunk_Alloc (size);
-		VR_GLGetTexImage (GL_TEXTURE_2D, 0, GL_RGBA, GL_UNSIGNED_BYTE, texels); // QVR: its ES form under -glescompat (Android: no glGetTexImage)
-		for (i = 0; i < size; i++)
-			hash = (hash ^ texels[i]) * 16777619u;
-		Hunk_FreeToLowMark (mark);
-		fn (ctx, glt->name, hash);
-		n++;
-	}
-	return n;
-}
-
+#include "vr/iw/gl_texmgr_reloadalpha.c" // QVR: the alpha-tested textures reloaded, their mips made again (vr_alpha_coverage) (moved out as it was)
 /*
 ================================================================================
 
@@ -2246,81 +2184,7 @@ void GL_BindTextures (GLuint first, GLsizei count, gltexture_t **textures)
 GL_BindNative
 ================
 */
-/*
-================
-GL_CheckSkippedBind
-
-Quake VR, vr_debug_glstate 1: a bind skipped because the cache above holds the same name, checked against GL's own
-binding. A texture deleted with a raw glDeleteTextures stays in the cache; glGenTextures hands its name back for the
-next texture made, and binding that one is skipped while GL has 0 there (a target made blank, a pass sampling black).
-================
-*/
-static int gl_staleskips;
-
-static const GLenum gl_cachedtypes[4] = {GL_TEXTURE_2D, GL_TEXTURE_3D, GL_TEXTURE_2D_ARRAY, GL_TEXTURE_CUBE_MAP};
-static const GLenum gl_cachedbindings[4] = {
-	0x8069, // GL_TEXTURE_BINDING_2D
-	0x806A, // GL_TEXTURE_BINDING_3D
-	0x8C1D, // GL_TEXTURE_BINDING_2D_ARRAY
-	0x8514, // GL_TEXTURE_BINDING_CUBE_MAP
-};
-static int gl_stalelatent;
-
-static void GL_CheckSkippedBind (GLenum texunit, GLenum type, GLuint handle)
-{
-	GLint bound = 0;
-	int i;
-
-	for (i = 0; i < countof (gl_cachedtypes) && gl_cachedtypes[i] != type; i++)
-		;
-	if (i == countof (gl_cachedtypes))
-		return;
-	GL_SelectTexture (texunit);
-	glGetIntegerv (gl_cachedbindings[i], &bound);
-	if ((GLuint) bound == handle)
-		return;
-	gl_staleskips++;
-	if (gl_staleskips <= 20 || gl_staleskips % 100 == 0)
-		Con_Printf ("texcache: stale bind #%d skipped: unit %d, texture %u (GL has %d)\n",
-			gl_staleskips, (int) (texunit - GL_TEXTURE0), handle, bound);
-}
-
-/*
-================
-GL_CheckBindCache
-
-Quake VR, vr_debug_glstate 1, once a frame (SCR_UpdateScreen): each unit whose cached texture GL no longer has bound
-there (deleted around GL_DeleteNativeTexture: harmless until its name comes back and is bound on that unit).
-================
-*/
-void GL_CheckBindCache (void)
-{
-	GLuint unit;
-	int i;
-	GLenum saved = currenttexunit;
-
-	for (unit = 0; unit < countof (currenttexture); unit++)
-	{
-		GLint bound = 0;
-		if (!currenttexture[unit])
-			continue;
-		GL_SelectTexture (GL_TEXTURE0 + unit);
-		for (i = 0; i < countof (gl_cachedbindings); i++)
-		{
-			glGetIntegerv (gl_cachedbindings[i], &bound);
-			if ((GLuint) bound == currenttexture[unit])
-				break;
-		}
-		if (i < countof (gl_cachedbindings))
-			continue;
-		gl_stalelatent++;
-		if (gl_stalelatent <= 20 || gl_stalelatent % 100 == 0)
-			Con_Printf ("texcache: stale entry #%d: unit %u holds texture %u, which GL has not bound there\n", gl_stalelatent, unit,
-				currenttexture[unit]);
-	}
-	GL_SelectTexture (saved);
-}
-
+#include "vr/iw/gl_texmgr_skippedbind.c" // QVR: vr_debug_glstate: a skipped bind checked against GL's binding (moved out as it was)
 qboolean GL_BindNative (GLenum texunit, GLenum type, GLuint handle)
 {
 	GLuint index = texunit - GL_TEXTURE0;
@@ -2329,11 +2193,13 @@ qboolean GL_BindNative (GLenum texunit, GLenum type, GLuint handle)
 	if (index < countof (currenttexture))
 	{
 		if (currenttexture[index] == handle)
+		// QVR BEGIN: vr_debug_glstate: a skipped bind checked (GL_CheckSkippedBind)
 		{
 			if (handle && VR_DebugGLState ())
 				GL_CheckSkippedBind (texunit, type, handle);
 			return false;
 		}
+		// QVR END
 		currenttexture[index] = handle;
 	}
 
@@ -2461,10 +2327,12 @@ void GLPalette_CreateResources (void)
 	glGenTextures (1, &gl_palette_lut);
 	GL_BindNative (GL_TEXTURE0, GL_TEXTURE_3D, gl_palette_lut);
 	GL_ObjectLabelFunc (GL_TEXTURE, gl_palette_lut, -1, "palette lut");
+	// QVR BEGIN: -glescompat: r32ui, immutable (OpenGL ES binds only those as images)
 	if (VR_GLESForm (VR_GLES_FORM_GLSL)) // QVR: -glescompat: r32ui, immutable (OpenGL ES binds only those as images)
 		GL_TexStorage3DFunc (GL_TEXTURE_3D, 1, VR_GLESImageFormat (GL_R8UI), 128, 128, 128);
 	else
 		GL_TexImage3DFunc (GL_TEXTURE_3D, 0, GL_R8UI, 128, 128, 128, 0, GL_RED_INTEGER, GL_UNSIGNED_BYTE, NULL);
+	// QVR END
 	glTexParameteri (GL_TEXTURE_3D, GL_TEXTURE_BASE_LEVEL, 0);
 	glTexParameteri (GL_TEXTURE_3D, GL_TEXTURE_MAX_LEVEL, 0);
 	glTexParameteri (GL_TEXTURE_3D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
@@ -2520,7 +2388,7 @@ void GLPalette_UpdateLookupTable (void)
 
 	GL_BeginGroup ("cs: palette lut"); // QVR: (vr_gl_markers)
 	GL_UseProgramFunc (glprogs.palette_init[metric]);
-	GL_BindImageTextureFunc (0, gl_palette_lut, 0, GL_TRUE, 0, GL_WRITE_ONLY, VR_GLESImageFormat (GL_R8UI));
+	GL_BindImageTextureFunc (0, gl_palette_lut, 0, GL_TRUE, 0, GL_WRITE_ONLY, VR_GLESImageFormat (GL_R8UI)); // QVR: -glescompat: the image format OpenGL ES binds (VR_GLESImageFormat)
 	GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 0, gl_palette_buffer[0], 0, 256 * sizeof (GLuint));
 	GL_BufferSubDataFunc (GL_SHADER_STORAGE_BUFFER, 0, 256 * sizeof (GLuint), d_8to24table);
 
@@ -2552,7 +2420,7 @@ int GLPalette_Postprocess (void)
 	if (!softemu)
 		return 0;
 
-	blend = (V_SeatView ()->blend[3] && gl_polyblend.value) ? V_SeatView ()->blend : vec4_origin;
+	blend = (V_SeatView ()->blend[3] && gl_polyblend.value) ? V_SeatView ()->blend : vec4_origin; // QVR: splitscreen: the seat's view blend (was v_blend)
 
 	/* can we use the original palette? */
 	if (vid_gamma.value == 1.f &&
@@ -2585,6 +2453,7 @@ int GLPalette_Postprocess (void)
 	return 1;
 }
 
+// QVR BEGIN: Tracy builds only: the textures' memory (TexMgr_TracyBytes)
 #ifdef QVR_TRACY
 double TexMgr_TracyBytes(void)
 {
@@ -2596,3 +2465,4 @@ double TexMgr_TracyBytes(void)
     return bytes;
 }
 #endif
+// QVR END

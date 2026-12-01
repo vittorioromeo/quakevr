@@ -24,7 +24,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef __VID_DEFS_H
 #define __VID_DEFS_H
 
-#include "q_defs.h"
+#include "q_defs.h" // QVR: includes (quakedef.h split)
 
 // vid.h -- video driver defs
 
@@ -33,9 +33,11 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #define GAMMA_MAX	3.0
 
+// QVR BEGIN: C linkage for the C++ files
 #ifdef __cplusplus
 extern "C" {
 #endif
+// QVR END
 
 // moved here for global use -- kristian
 typedef enum { MS_UNINIT, MS_WINDOWED, MS_FULLSCREEN } modestate_t;
@@ -45,7 +47,7 @@ extern modestate_t	modestate;
 // a pixel can be one, two, or four bytes
 typedef byte pixel_t;
 
-#include "vid_rect.h"
+#include "vid_rect.h" // QVR: was typedef struct vrect_s {...} vrect_t (moved to vid_rect.h: the split headers)
 
 typedef struct
 {
@@ -55,6 +57,7 @@ typedef struct
 	int			width;
 	int			height;
 	qboolean	resized;
+	// QVR: was int maxscale; (flatscale: vr_flat_render_scale replaced r_scale)
 	int			refreshrate;
 	int			numpages;
 	int			recalc_refdef;	// if true, recalc vid-based stuff
@@ -105,8 +108,10 @@ void		VID_SetMouseCursor (mousecursor_t cursor);
 void		VID_RecalcConsoleSize (void);
 void		VID_RecalcInterfaceSize (void);
 
+// QVR BEGIN: C linkage for the C++ files
 #ifdef __cplusplus
 }
 #endif
+// QVR END
 #endif	/* __VID_DEFS_H */
 

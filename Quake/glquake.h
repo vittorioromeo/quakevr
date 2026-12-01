@@ -24,6 +24,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef GLQUAKE_H
 #define GLQUAKE_H
 
+// QVR BEGIN: includes (includes rounds) and C linkage for the C++ files
 #include "q_defs.h"
 #include "cvar.h"
 #include "render.h"
@@ -34,6 +35,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifdef __cplusplus
 extern "C" {
 #endif
+// QVR END
 
 void GL_BeginRendering (int *x, int *y, int *width, int *height);
 void GL_EndRendering (void);
@@ -144,11 +146,11 @@ extern	const char	*gl_version;
 #define QGL_CORE_FUNCTIONS(x)\
 	x(void,			DrawArraysInstanced, (GLenum mode, GLint first, GLsizei count, GLsizei primcount))\
 	x(void,			DrawElementsInstanced, (GLenum mode, GLsizei count, GLenum type, const void *indices, GLsizei instancecount))\
-	x(void,			DrawElementsInstancedBaseVertex, (GLenum mode, GLsizei count, GLenum type, const void *indices, GLsizei instancecount, GLint basevertex))\
+	x(void,			DrawElementsInstancedBaseVertex, (GLenum mode, GLsizei count, GLenum type, const void *indices, GLsizei instancecount, GLint basevertex)) /* QVR: the alias mesh pools' batches (r_alias.c, questopt5-12) */ \
 	x(void,			VertexAttribDivisor, (GLuint index, GLuint divisor))\
 	x(void,			DrawElementsIndirect, (GLenum mode, GLenum type, const void *indirect))\
 	x(void,			MultiDrawElementsIndirect, (GLenum mode, GLenum type, const void *indirect, GLsizei drawcount, GLsizei stride))\
-	x(void,			ViewportIndexedf, (GLuint index, GLfloat x, GLfloat y, GLfloat w, GLfloat h))\
+	x(void,			ViewportIndexedf, (GLuint index, GLfloat x, GLfloat y, GLfloat w, GLfloat h)) /* QVR: the shadow atlas's faces drawn at once (vr/vr_lighting.cpp) */ \
 	x(void,			GenBuffers, (GLsizei n, GLuint *buffers))\
 	x(void,			DeleteBuffers, (GLsizei n, const GLuint *buffers))\
 	x(void,			BindBuffer, (GLenum target, GLuint buffer))\
@@ -215,7 +217,7 @@ extern	const char	*gl_version;
 	x(void,			ClearBufferfv, (GLenum buffer, GLint drawbuffer, const GLfloat *value))\
 	x(void,			BlendFunci, (GLuint buf, GLenum sfactor, GLenum dfactor))\
 	x(void,			DebugMessageCallback, (GLDEBUGPROC callback, const void *userParam))\
-	x(void,			DebugMessageInsert, (GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar *buf))\
+	x(void,			DebugMessageInsert, (GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar *buf)) /* QVR: diagnostics mode's marker message (gl_vidsdl.c) */ \
 	x(void,			ObjectLabel, (GLenum identifier, GLuint name, GLsizei length, const GLchar *label))\
 	x(void,			PushDebugGroup, (GLenum source, GLuint id, GLsizei length, const char * message))\
 	x(void,			PopDebugGroup, (void))\
@@ -265,6 +267,7 @@ extern	const char	*gl_version;
 
 #define GL_ZERO_TO_ONE		0x935F
 
+// QVR BEGIN: GL constants the program cache needs (gl_shaders.c; GL 4.1, GL ES 3.0)
 #ifndef GL_PROGRAM_BINARY_LENGTH // QVR: the program cache (gl_shaders.c; GL 4.1, GL ES 3.0)
 #define GL_PROGRAM_BINARY_LENGTH			0x8741
 #endif
@@ -272,6 +275,7 @@ extern	const char	*gl_version;
 #define GL_PROGRAM_BINARY_RETRIEVABLE_HINT	0x8257
 #endif
 
+// QVR END
 #define QGL_ALL_FUNCTIONS(x)\
 	QGL_CORE_FUNCTIONS(x)\
 	QGL_ARB_buffer_storage_FUNCTIONS(x)\
@@ -283,10 +287,11 @@ extern	const char	*gl_version;
 QGL_ALL_FUNCTIONS(QGL_DECLARE_FUNC)
 #undef QGL_DECLARE_FUNC
 
-// QVR: the framebuffer bindings as the engine set them (GL_BindFramebufferFunc, wrapped at GL_Init): read back with a
+// QVR BEGIN: the framebuffer bindings as the engine set them (GL_BindFramebufferFunc, wrapped at GL_Init): read back with a
 // glGet, NVIDIA's threaded driver waits for its thread (0.2-0.3 ms an eye, VR_RenderView's late acquire).
 GLuint GL_BoundDrawFramebuffer (void);
 void GL_CheckBoundFramebuffers (const char *where); // vr_debug_glstate: the shadow against GL, a mismatch printed
+// QVR END
 
 void GL_BeginGroup (const char *name);
 void GL_EndGroup (void);
@@ -454,10 +459,12 @@ typedef struct gpulight_s {
 	float	radius;
 	float	color[3];
 	float	minlight;
+	// QVR BEGIN: the VR lights' shadow, spot and portal gate fields (vr/vr_lighting.cpp)
 	float	shadow[4];	// QVR: xy its faces' origin in the shadow atlas (texels), z face size (0: no shadow), w kind (vr/vr_lighting.cpp)
 	float	shadow2[4];	// QVR: map lights: xy faces' origin in the static atlas, z "light", w "wait"; spot lights with a shadow: x the tan of its tile's half angle
 	float	spot[4];	// QVR: spot lights: xyz the direction / (cos inner - cos outer), w cos inner / (cos inner - cos outer); zero: a point light
 	float gateplane[4], gatelo[4], gatehi[4], gateinverse[3][4], gateshadow[4]; // QVR: a single portal traversal
+	// QVR END
 } gpulight_t;
 
 #define QVR_WORLD_LIT_SPHERES 16 // QVR: the lights the world's cull splits the lit surfaces by, at most (C4v; more: no split)
@@ -482,6 +489,7 @@ typedef struct gpuframedata_s {
 	float	zlogscale;
 	float	zlogbias;
 	int		numlights;
+	// QVR BEGIN: the VR shading's frame data: light contrast, parallax, liquids, blood (vr/vr_water.cpp)
 	int		shadowflags;	// QVR
 	float	lighttweak[4];	// QVR: lightmap contrast, its pivot (vr_light_contrast), specular intensity, normal map strength
 	float	parallax[4];	// QVR: parallax mapping (vr_parallax): depth in units (0 off), distance it ends at, steps; specular anti-aliasing (vr_specular_aa)
@@ -516,8 +524,10 @@ typedef struct gpuframedata_s {
 	float	bloodat[16][4];	// QVR: ... each's centre (xy), surface height (z), radius now (w)
 	float	bloodamp[4][4];	// QVR: ... each's strength now
 	float	sceneviewport[4];	// QVR: the scene's viewport in its targets' pixels (R_SceneViewport; vr/vr_water.cpp VR_WaterView): the refraction's and the scene distances' reads kept in it
+	// QVR END
 } gpuframedata_t;
 
+// QVR BEGIN: normal maps for the VR lighting (gl_texmgr.c, vr/vr_extmaps.cpp)
 struct gltexture_s *TexMgr_ShareNormalMap (struct gltexture_s *base, const char *name, int kind); // QVR: an authored file's texture already made for another skin
 struct gltexture_s *TexMgr_NormalMap (struct gltexture_s *glt); // its normal map, or a flat one
 struct gltexture_s *TexMgr_LoadExtNormalMap (struct gltexture_s *base, const char *name, int width, int height, byte *data,
@@ -525,18 +535,22 @@ struct gltexture_s *TexMgr_LoadExtNormalMap (struct gltexture_s *base, const cha
 qboolean TexMgr_IndexedSmooth (void); // Quake's own textures filtered smoothly (only then do they get heights)
 int TexMgr_NormalMapGenerated (const struct gltexture_s *nm); // QVR: a normal map's verified generated components (vr/vr_pbr.cpp: 1 normal, 2 height), resolved when it was made
 
+// QVR END
 extern gpulightbuffer_t r_lightbuffer;
 extern gpuframedata_t r_framedata;
 
 void R_AnimateLight (void);
 void R_MarkSurfaces (void);
+// QVR BEGIN: the world's cull and lit splits for the VR lights and the ES profile
 const byte *R_ViewVis (void); // QVR: the PVS R_MarkSurfaces chose for the view (VR_WorldLightsCheck)
 void R_MarkSurfacesLate (void); // QVR: the world's cull under the ES profile, after R_PushDlights (C4v: the split by surface)
 void R_PreMergeBModelCalls (void); // QVR: the arrays' merges of the scene dispatched before its clear (qfov3, vr_gl_one_pass)
 void R_WorldLitLeavesBuild (void); // QVR: the world leaves' boxes for the split's lit commands (C4w, r_world.c)
+// QVR END
 qboolean R_CullBox (vec3_t emins, vec3_t emaxs);
 qboolean R_CullModelForEntity (entity_t *e);
 void R_EntityMatrix (float matrix[16], vec3_t origin, vec3_t angles, unsigned char scale);
+// QVR BEGIN: drawn-move debugging and continuous move lerps (vr_stealth.cpp)
 int VR_DebugDrawnOn (void); // QVR: vr_debug_drawn_moves set: some models' drawn moves are logged (vr_stealth.cpp)
 void VR_DebugDrawnRestart (const entity_t *e, int moved); // QVR: a new move lerp starts (moved: its origin changed, not only its angles)
 void VR_DebugDrawnMove (const entity_t *e, const float *drawn); // QVR: where it is drawn this frame
@@ -548,6 +562,7 @@ void R_MoveLerpStart (const entity_t *e, vec3_t origin, vec3_t angles); // QVR: 
 int VR_MoveLerpContinuous (void); // QVR: vr_monster_lerp_continue (vr_stealth.cpp) // QVR: how far along its move from previousorigin to currentorigin a stepping entity is drawn now
 float R_FrameLerpFinish (const entity_t *e); // QVR: when its frame lerp (from lerpstart) ends, with LERP_FINISH
 void VR_DrawnLerpSample (const entity_t *e, int pose1, int pose2, float blend, const float *origin, const float *angles); // QVR: vr_drawnlerp_watch's frame (vr_hitmodel_diag.cpp)
+// QVR END
 
 void R_InitParticles (void);
 void R_DrawParticles (qboolean alpha);
@@ -630,7 +645,7 @@ void GLMesh_PoolInit (void); // QVR (questopt5-12): the alias mesh pools' cvar a
 GLsizeiptr GLMesh_PoolBindSize (const qmodel_t *m); // QVR (questopt5-12): its pool's size to bind whole (0: not)
 
 int R_LightPoint (vec3_t p, float ofs, lightcache_t *cache);
-qboolean R_SurfaceHoldsPoint (const msurface_t *surf, const float *p);
+qboolean R_SurfaceHoldsPoint (const msurface_t *surf, const float *p); // QVR: light sampled only on a face that holds the point (gl_rlight.c)
 
 #define WORLDSHADER_SOLID		0
 #define WORLDSHADER_ALPHATEST	1
@@ -650,11 +665,13 @@ typedef struct glprogs_s {
 
 	/* 3d */
 	GLuint		world[2][3][3];		// [OIT][standard/dithered/banded][solid/alpha test/water]
+	// QVR BEGIN: the world's VR program forms (parallax depth, unlit, the decals' retro textures)
 	GLuint		world_pdo[3];		// QVR: [standard/dithered/banded] solid, not OIT, writing the parallax hits' depth (vr_parallax_depth_write)
 	GLuint		world_unlit[3][2];	// QVR: [dither][alphatest] world[0][dither][alphatest] without the lights' loop (vr_gl_world_unlit; the ES profile only, else 0)
 	GLuint		world_decal_retro[2][3];	// QVR: [OIT][standard/dithered/banded] solid, with the decals' retro textures' code (world[][][solid] and world_pdo go without it, NO_DECAL_RETRO): made when first needed (GL_WorldDecalRetroProgram)
 	GLuint		world_unlit_decal_retro[3];	// QVR: qworld, [dither] world_unlit[][solid] with the decals' retro textures' code (GL_WorldUnlitDecalRetroProgram; the unlit forms only)
 	GLuint		world_pdo_decal_retro[3];	// QVR: [standard/dithered/banded] world_pdo's, the same
+	// QVR END
 	GLuint		water[2][2];		// [OIT][dither]
 	GLuint		skystencil;
 	GLuint		world_depth;		// QVR: the opaque world's depth pre-pass (r_world.c)
@@ -663,6 +680,7 @@ typedef struct glprogs_s {
 	GLuint		skycubemap[2][2];	// [anim][dither]
 	GLuint		skyboxside[2];		// [dither]
 	GLuint		alias[2][3][2][3];	// [OIT][mode:standard/dithered/noperspective][alpha test][poseverttype]
+	// QVR BEGIN: the models' VR program forms (opaque, plain, gore, skin, body, shadow depth, wounds)
 	GLuint		alias_opaque[3][3];	// QVR: [mode][poseverttype] alias[0][mode][0][poseverttype] without discard (vr_gl_alias_opaque; the ES profile only, else 0)
 	GLuint		alias_plain[4][3][3];	// QVR: [variant: ALIASVAR_*][mode][poseverttype] alias_opaque without the per-model features no instance of a batch has (vr_gl_alias_plain; the ES profile only, else 0)
 	GLuint		alias_gore[4][3][3];	// QVR: [variant][mode][poseverttype] alias_plain keeping the wounds and dents (vr_gl_alias_gore, C4x; the ES profile only, else 0)
@@ -674,6 +692,7 @@ typedef struct glprogs_s {
 	GLuint		alias_depth_layered[3];	// QVR: [poseverttype] the same, drawn into all their faces at once (gl_viewport_layer_able; 0 without)
 	GLuint		woundpaint[3];		// QVR: [poseverttype] a model drawn into its wound mask (vr/vr_wounds.cpp)
 	GLuint		woundpaintbox;		// QVR: a held brush model's box drawn into its wound mask (vr/vr_wounds.cpp)
+	// QVR END
 	GLuint		sprites[2];			// [dither]
 	GLuint		particles[2][2];	// [OIT][dither]
 	GLuint		debug3d;
@@ -694,6 +713,7 @@ void GL_UseProgram (GLuint program);
 GLuint GL_CurrentProgram (void); // QVR (questopt5-8)
 void GL_ClearCachedProgram (void);
 void GL_CreateShaders (void);
+// QVR BEGIN: the shaders made over the loading panel's frames (gl_shaders.c; QUEST_OPTIMISATIONS.md 6zi)
 qboolean GL_ShadersAsyncOn (void); // QVR: the set queued, made over the loading panel's frames (gl_shaders.c; QUEST_OPTIMISATIONS.md 6zi)
 void GL_CreateShadersAsync (qboolean vrprograms); // QVR
 qboolean GL_ShadersPending (void); // QVR: a queued set not done yet: nothing draws, the frames show the loading panel
@@ -704,7 +724,9 @@ void VID_LoadingSize (int *w, int *h); // QVR: the loading panel's frames in the
 void VID_LoadingSwap (void); // QVR
 unsigned VID_LoadingLastFrame (int *buffer); // QVR: the last frame drawn (0: none yet) and the buffer that holds it (the panel's backdrop)
 void GL_WorldLiteCheck (void); // QVR: the shaders made again when the ES lite world no longer fits the settings
+// QVR END
 void GL_DeleteShaders (void);
+// QVR BEGIN: the program forms made on first use under the ES profile, the multiview check, reloads
 GLuint GL_WorldDecalRetroProgram (int oit, int dither, qboolean pdo); // QVR
 GLuint GL_WorldUnlitDecalRetroProgram (int dither); // QVR: qworld, world_unlit with the decals' retro code (0 without the unlit forms)
 // QVR: these groups' variants, made when first asked for under the ES profile (the PC makes them all at the start):
@@ -747,6 +769,7 @@ int GL_MultiviewPending (void); // QVR: ... how many are still compiling (async)
 int GL_MultiviewCheck (void (*report) (const char *name, int ported, int ok, const char *log, void *ctx), void *ctx); // QVR: vr_multiview_check
 void GL_ReloadShaders_f (void); // QVR: tests (vr_shader_reload)
 void GL_ReloadShadersQueued_f (void); // QVR: vr_shader_reload_queued (the loading panel; Debug > Startup)
+// QVR END
 
 typedef struct glframebufs_s {
 	GLint			max_color_tex_samples;
@@ -782,11 +805,13 @@ typedef struct glframebufs_s {
 		GLuint		fbo_scene;
 		GLuint		fbo_composite;
 	}				oit;
+// QVR BEGIN: flatscale: the scene, OIT and resolved targets' size and the factor over vid's
 
 	// QVR (flatscale): the scene, OIT and resolved targets' size (the composite's is vid's) and the factor over vid's
 	// they were made at: the window's are larger with vr_flat_render_scale above 1 (VR_SceneTargetFactor)
 	int				scene_width, scene_height;
 	float			scene_factor;
+// QVR END
 } glframebufs_t;
 
 extern glframebufs_t framebufs;
@@ -852,6 +877,7 @@ qboolean GL_NeedsPostprocess (void);
 void GL_PostProcess (void);
 
 float GL_WaterAlphaForTextureType (textype_t type);
+// QVR BEGIN: liquid alphas; the profiler's and the GL sync counters' wrappers (vr_profile_report, vr_gl_sync_report); C linkage
 void R_UpdateLiquidAlpha (void); // QVR: the liquids' alphas from the settings, the map's vis and keys (gl_rmisc.c)
 
 // QVR: every draw call counted for the profiler (vr_profcounts.drawcalls, vr_profile_report): a plain increment.
@@ -895,4 +921,5 @@ int VR_GLQueryWaits (GLuint id); // counting: its result not available yet (read
 #ifdef __cplusplus
 }
 #endif
+// QVR END
 #endif	/* GLQUAKE_H */
