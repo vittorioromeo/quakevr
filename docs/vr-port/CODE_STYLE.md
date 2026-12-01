@@ -10,10 +10,10 @@ Our first-party C/C++ is clang-formatted and clang-tidy-checked (his ask, 2026-1
 clang-tidy checks to our first-party code", from Zancle's configurations). The tools are Visual Studio's own LLVM
 (`VC/Tools/Llvm/x64/bin`, found as the toolchain finds clang-cl: `qvr_paths.find_llvm`, `QVR_LLVM_DIR` to override).
 
-- **Scope**: `Misc/quakevr/clang_scope.txt`, one list both checks read: `Quake/vr/vr_*`, `Quake/game/**` (not its
-  generated `gview/`, `decls/`, `game_bi.h`, `game_consts.h`, `game_frames.*`, `game_gview_check.cpp`, nor the big
-  tables `game_defs.cpp`, `game_table.cpp`), the 24 split headers (`Quake/q_*.h`, `client_seat.h`, ...; not the
-  generated `q_glapi.h`), `Tools/qvr_checks`. Out: Ironwail's own files and every hook in them, `Quake/vr/iw/*.c`,
+- **Scope**: `Misc/quakevr/clang_scope.txt`, one list both checks read: `Quake/vr/vr_*`, the 24 split headers
+  (`Quake/q_*.h`, `client_seat.h`, ...; not the generated `q_glapi.h`), `Tools/qvr_checks`. Not yet `Quake/game`: tools
+  read its text with whitespace-exact regexes (the list says which and what to do first). Out: Ironwail's own files
+  and every hook in them, `Quake/vr/iw/*.c`,
   `Quake/vr/external`, `Quake/thirdparty`, generated files (`Quake/vr/cvars`, `Quake/vr/tunables`, the generated
   `vr_*.inc` data: their generator's output is the truth). A new generated file goes into the list as a `-` line.
 - **Configs**: `.clang-format` and `.clang-tidy` at the root, Zancle's with our changes marked `QVR:` (the first

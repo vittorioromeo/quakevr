@@ -1,8 +1,27 @@
 ---
 # Quake VR's clang-tidy checks: Zancle's .clang-tidy (Vittorio's SFML/Zancle checkout) minus the checks that flood on
-# code we can't reasonably change, each marked "QVR" below with its finding count on the whole scope when it was dropped
-# (2026-12-01). The files: Misc/quakevr/clang_scope.txt (clang_checks.py passes the header filters from it); the run and
-# the baseline: docs/vr-port/CODE_STYLE.md, "Formatting and clang-tidy".
+# code we can't reasonably change (the last 14 lines of the list). The files: Misc/quakevr/clang_scope.txt
+# (clang_checks.py passes the header filters from it); the run and the baseline: docs/vr-port/CODE_STYLE.md,
+# "Formatting and clang-tidy".
+#
+# QVR changes to Zancle's (2026-12-01; counts: Zancle's set over the 541 .cpp files in scope, 26,381 findings in all):
+#   no objc-* (no Objective-C); no readability-identifier-naming options and no HeaderFilterRegex (ours: snake_case
+#   engine API and camelCase VR code side by side; the header filter comes from the scope); UseColor false (logs).
+#   Dropped, finding count first:
+#   12960 cppcoreguidelines-pro-bounds-avoid-unchecked-container-access  (every operator[] on a za:: container)
+#    5090 readability-isolate-declaration         (Quake's `float a, b;` everywhere)
+#    1122 misc-const-correctness                  (local const-ness: a rewrite of every function)
+#     901 misc-use-internal-linkage               (unity groups and the engine's extern hooks)
+#     737 modernize-use-integer-sign-comparison   (std::cmp_less: std, not Zancle)
+#     712 cppcoreguidelines-init-variables        (C-style out-parameters filled by the engine)
+#     645 modernize-use-auto                      (style churn)
+#     546 cppcoreguidelines-pro-type-cstyle-cast, 312 modernize-avoid-c-style-cast  (the engine's C structs and APIs)
+#     347 bugprone-unchecked-string-to-number-conversion  (atof/atoi on cvar and console text, Quake's way)
+#     342 modernize-deprecated-headers            (<math.h>, <string.h> shared with the C engine)
+#     206 modernize-use-std-print, 13 readability-use-std-min-max  (std, not Zancle: docs/vr-port/ZANCLE.md)
+#     203 bugprone-incorrect-roundings            (the engine's (int)(x + 0.5f), kept for identical results)
+#   The other 2,245 findings (1,105 file/check pairs) are the baseline (Misc/quakevr/clang_tidy_baseline.txt): fix or NOLINT as
+#   files are touched; a new one fails `qvr tidy`.
 Checks: >
   bugprone-*,
   clang-analyzer-*,
@@ -84,6 +103,20 @@ Checks: >
   -readability-redundant-inline-specifier,
   -readability-uppercase-literal-suffix,
   -readability-use-anyofallof,
+  -cppcoreguidelines-pro-bounds-avoid-unchecked-container-access,
+  -readability-isolate-declaration,
+  -misc-const-correctness,
+  -misc-use-internal-linkage,
+  -modernize-use-integer-sign-comparison,
+  -cppcoreguidelines-init-variables,
+  -modernize-use-auto,
+  -cppcoreguidelines-pro-type-cstyle-cast,
+  -modernize-avoid-c-style-cast,
+  -bugprone-unchecked-string-to-number-conversion,
+  -modernize-deprecated-headers,
+  -modernize-use-std-print,
+  -bugprone-incorrect-roundings,
+  -readability-use-std-min-max,
 WarningsAsErrors: '*'
 UseColor: false
 ...

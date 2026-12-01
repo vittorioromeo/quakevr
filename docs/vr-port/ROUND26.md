@@ -14900,3 +14900,33 @@ vr_rope_braid_relief default 0.8 -> 1.2 (tunables.inc + rope hpp); shader unchan
 
 ## iwmove9 (B9 platform/build/rest + the plan's last step)
 B9 is 100% marked (50% before): include rewrites got `QVR BEGIN/END: includes` pairs, hooks `// QVR: ...`, 30 blocks of 4+ lines bracketed (`--check --strict` is silent for B9); `Makefile.w64`'s cosmetic win32 -> win64 comment edit reverted. `iw_diff.py` counts a deleted file as marked. Added `iw_markers` to qvr_checks (`iw_diff.py --check --strict`): REPORTING-ONLY (non-fatal in `main.cpp`'s allEntries) because B8 (host + audio, 66%) is not shipped: flip its `fatal` to true when iwmove8 is in. IRONWAIL_ISOLATION.md / IRONWAIL_DIFF.md totals regenerated (97% marked, +21098/-7272). `seat_state --tighten` dropped 40 stale allowlist entries (not ~53).
+
+## clangfmt (2026-12-01): clang-format + clang-tidy on our first-party code
+His ask (words_1201tools item 4). `.clang-format` / `.clang-tidy` at the root from Zancle's (SFML checkout), changes
+marked `QVR:` in them; scope in `Misc/quakevr/clang_scope.txt` (1,139 files: `Quake/vr/vr_*`, the 24 non-generated
+split headers, `Tools/qvr_checks`); `Misc/quakevr/clang_checks.py format|tidy|scope`, `qvr_checks format|tidy`
+(`format` in `all`: the kit build and the ship check the changed files), `qvr format|tidy [-All] [-Fix]`,
+`qvr_paths.find_llvm`. CODE_STYLE.md "Formatting and clang-tidy" has the how-to.
+- clang-format: Zancle's, minus everything that changes tokens (SortIncludes Never: our include order matters;
+  QualifierAlignment Leave; RemoveSemicolon false; no IntegerLiteralSeparator: C files and grep-able id numbers;
+  BreakStringLiterals false), Standard Latest. The reformat is whitespace/comments only: `format_all.py
+  --check-tokens` 0 of 1,139 files differ (comments and whitespace dropped, using-declaration runs sorted).
+- Gates: 8 whole `.inc` tables (vr_cvars.inc, vr_tunables.inc, vr_tunables_rows.inc, vr_ad_rigs.inc, vr_fields.inc,
+  vr_toolgun_packs.inc, vr_weapons_before79.inc, vr_weaponvalues.inc) + 171 blocks (struct-of-rows tables in
+  vr_ragdoll.cpp, vr_mgroups.cpp, vr_weapons.cpp, menu rows, X-macro lists, OpenXR binding tables, ...), found by
+  a script (scratch/clangfmt_gates.py: hand-aligned lines or one-row-a-line tables clang-format would flatten) and 3
+  by hand where clang-format does not settle (agpose/agthink X-macro lists, vr_playersteps' aligned ternary).
+- The game code (`Quake/game`) is OUT for now: the tools that read it as text (test_numbers' dispatchers, game_frames.py,
+  game_types.py, fgdgen.py, the fnum constants) use whitespace-exact regexes; a trial reformat (tabs kept,
+  `SpaceBeforeParens: Always`) still broke game_frames (QCPP_ENTERF( -> QCPP_ENTERF ( ) and test_numbers. Next step:
+  make those regexes whitespace-tolerant, then turn its `+` line on (clang_scope.txt says how).
+- Checks fixed for the new layout: seat_state reads `seat-shared:` on a wrapped declaration's last line;
+  weaponOffsetsHeldSlot got its own mark (it borrowed the line above's); vr_stats.hpp's quantileSorted (canonical) is
+  allowlisted (its template head on its own line made the check see it).
+- clang-tidy: Zancle's checks found 26,381 findings in the 541 .cpp files; 14 flooding checks dropped (counts in
+  .clang-tidy), the other 2,245 are the baseline `Misc/quakevr/clang_tidy_baseline.txt` (file, check, count: may only
+  shrink). Full run ~10 min at -j 14; not in the build (on demand). Tools/qvr_checks' own .cpp are not in the root
+  compile_commands.json (its own CMake project), so tidy skips them.
+- The reformat commit is LAST and re-runnable: `python Misc/quakevr/format_all.py --redo` (drops the reformat and its
+  .git-blame-ignore-revs commit, merges origin/next, reformats, commits both again). Branches from before it: merge it,
+  then `qvr format -Fix` their changed files.
