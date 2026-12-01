@@ -13798,3 +13798,20 @@ default."
   the turn's): 13 passed, 0 failed. `exec default.cfg; bind F10` prints vr_flat_tp_toggle.
 - Open: the dead camera's arm is the live one (56 behind at the look's pitch); a lying body can fill the view until the
   mouse looks down; a death-specific distance or pitch could follow if he wants one.
+
+## dlssgpl: qvr_dlss.dll without NVIDIA's NGX library (branch agent/dlssgpl, 2026-12-01)
+
+- His "Try 2 if possible": done. `qvr_dlss.dll` no longer links `nvsdk_ngx_d.lib` nor needs the SDK's headers: it
+  reads the driver's NGX core folder from `HKLM\SOFTWARE\NVIDIA Corporation\Global\NGXCore` (`FullPath`, must be inside
+  Windows' folder), loads `_nvngx.dll`, resolves its seven `NVSDK_NGX_D3D12_*` exports and sets the named parameters
+  the SDK's helpers would (`Quake/vr/dlss/qvr_ngx_abi.h`: our MIT declarations). TEMPORAL.md 3.3b has the reasoning.
+- Build: every x64 build now makes the module (ironwail.vcxproj's QvrDlssModule target no longer waits for
+  `C:\OHWorkspace\tools\DLSS`); the SDK is only needed for the test DLLs (`nvngx_dlss.dll`, `nvngx_dlssg.dll` copied
+  next to the exe, never shipped).
+- Packaging: `licenses/nvidia-dlss.txt` stays as a notice (no NVIDIA code in the module; where the runtime comes from;
+  trademarks). `package-quakevr.ps1` refuses a `qvr_dlss.dll` carrying the NGX library's strings (an old build);
+  `Misc/quakevr/dlss_module_check.py` (in package_dlss_test, check 4) reads the module's PE imports.
+- Tests: dlss_test 4/0 (DLAA, Quality 640x360, Ultra Performance), dlssfg_test 4/0 (2x, 119 of 120 generated, real-clock
+  pacing), reflex_test 3/0, package_dlss_test 16/0. Imports: ADVAPI32, KERNEL32, VCRUNTIME140, api-ms-win-crt-*.
+- Open: no Authenticode check of `_nvngx.dll` (catalog-signed: WinVerifyTrust on the file alone can't); the Installer's
+  C# comments still say the module "is built against" SDK 310.9.16 (now: the runtime it is tested with).

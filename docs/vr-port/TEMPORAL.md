@@ -327,6 +327,34 @@ Ironwail contributor, so it is not realistic.
 - Obligations that stay with whoever distributes the helper: NVIDIA marks in the credits/about screen, the DLSS
   DLL's third-party notices, and notification before any *commercial* release (not our case).
 
+### 3.3b No NVIDIA code in qvr_dlss.dll (dlssgpl, 2026-12-01; his "Try 2 if possible")
+
+- **What `nvsdk_ngx_d.lib` was.** A loader and thin forwarder (NVIDIA's object code, proprietary, statically linked):
+  it reads the NGX core's folder from `HKLM\SOFTWARE\NVIDIA Corporation\Global\NGXCore` (`FullPath`, written by the
+  driver; Proton sets the same key), loads the driver's `_nvngx.dll`, checks its signature, and forwards each
+  `NVSDK_NGX_D3D12_*` call to the core's export of the same name. The core (part of the driver, which the player has)
+  exports the whole D3D12 API by name (`dumpbin -exports _nvngx.dll`: `NVSDK_NGX_D3D12_Init_ProjectID`,
+  `GetCapabilityParameters`, `CreateFeature`, `EvaluateFeature`, `ReleaseFeature`, `DestroyParameters`, `Shutdown1`).
+  The SDK's helpers (`NGX_D3D12_CREATE_DLSS_EXT`, `..._DLSSG`) are only named-parameter `Set` calls on the core's
+  parameter object, a C++ interface.
+- **So the module now does it itself** (`Quake/vr/dlss/qvr_dlss_module.cpp` + `qvr_ngx_abi.h`, our MIT declarations:
+  the parameter interface, the export signatures, the parameter names and enum values, written for interoperability as
+  we did for Reflex). No NVIDIA header, library or object at build time; the module builds on every x64 build;
+  `dumpbin -imports qvr_dlss.dll`: ADVAPI32, KERNEL32, VCRUNTIME140 and the CRT only (`Misc/quakevr/dlss_module_check.py`,
+  in package_dlss_test, fails on an NVIDIA import or the NGX library's strings; `package-quakevr.ps1` refuses such a
+  build). DLSS-SR, DLAA and FG pass dlss_test / dlssfg_test on the RTX 4090 (driver 32.0.16.2101).
+- **The licence reasoning.** The zip now holds only GPL engine code and our MIT module; NVIDIA's code is only ever the
+  player's driver (a system component) and the `nvngx_dlss*.dll` Setup fetches from NVIDIA on request, all loaded at run
+  time. That is the "separate optional helper" row above without its weak point (no NVIDIA object code inside anything
+  we ship), and the SDK licence's terms bind only users of the SDK, which the build no longer is.
+- **Differences from NVIDIA's loader:** no signature check of `_nvngx.dll` (it is catalog-signed in the driver store,
+  so a plain WinVerifyTrust can't check it); instead the registered folder must be inside Windows' folder (driver
+  store, or System32 under Wine/Proton), both writable only by administrators. No fallback to an `nvngx.dll` beside
+  the exe. Risk: a future driver could change `Init_ProjectID`'s signature (NVIDIA keeps the exports stable for old
+  games, which link old copies of the same library), and dlss_test would show it.
+- **Streamline** (MIT, github.com/NVIDIAGameWorks/Streamline) was not needed: its DLSS plugins are NVIDIA-signed
+  binaries we would ship or download, and its source builds them against the same NGX library.
+
 ## 4. How the eyes are rendered today (the parts that matter)
 
 Read from `Quake/vr/vr_stereo.cpp`, `Quake/gl_rmain.c`, `Quake/r_world.c`, `Quake/r_alias.c`,

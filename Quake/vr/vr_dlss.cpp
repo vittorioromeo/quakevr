@@ -49,7 +49,7 @@ namespace
 
 constexpr int kUpscaleDlss = 4; // vr_flat_upscale's DLSS
 constexpr float kScales[] = {1.f, 0.667f, 0.58f, 0.5f, 0.333f}; // DLAA, Quality, Balanced, Performance, Ultra Performance
-constexpr const char* kNoModule = "The DLSS module (qvr_dlss.dll) isn't installed: this build was made without NVIDIA's DLSS SDK.";
+constexpr const char* kNoModule = "The DLSS module (qvr_dlss.dll) isn't installed next to the game's exe (reinstall Quake VR).";
 constexpr const char* kNoDll =
     "NVIDIA's nvngx_dlss.dll isn't next to the game's exe (Quake VR doesn't ship it): run Setup again and tick "
     "NVIDIA DLSS, which downloads it from NVIDIA.";
