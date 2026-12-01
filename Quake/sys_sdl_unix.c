@@ -22,6 +22,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 
 #include "arch_def.h"
+// QVR BEGIN: includes (the includes rounds: quakedef.h split; the VR API)
 #include "q_version.h"
 #include "q_stdinc.h"
 #include "q_items.h"
@@ -38,9 +39,12 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "host.h"
 #include "filelist.h"
 #include "vr/vr_alloccount.h"
+// QVR END: includes
 #include "steam.h"
+// QVR BEGIN: includes (the includes rounds: quakedef.h split; the VR API)
 #include "vr/vr_api_runtime.h"
 #include "vr/vr_api_fs.h"
+// QVR END: includes
 
 #include <sys/types.h>
 #include <errno.h>
@@ -91,7 +95,7 @@ static int findhandle (void)
 
 FILE *Sys_fopen (const char *path, const char *mode)
 {
-	FILE *f;
+	FILE *f; // QVR: Sys_fopen's result, to forget the file
 	if (strchr (mode, 'w'))
 	{
 		char dir[MAX_OSPATH];
@@ -115,10 +119,12 @@ FILE *Sys_fopen (const char *path, const char *mode)
 		}
 	}
 
+	// QVR BEGIN: file cache, crash report, Android, key filter hooks
 	f = fopen (path, mode);
 	if (strpbrk (mode, "wa+"))
 		VR_FileCacheForgetFile (path); // QVR: the loading's listing of its directory, once it is there (vr_fscache.cpp)
 	return f;
+	// QVR END
 }
 
 COMPILE_TIME_ASSERT (CHECK_LARGE_FILE_SUPPORT, sizeof (off_t) >= sizeof (qfileofs_t));
@@ -142,6 +148,7 @@ int Sys_remove (const char *path)
 
 int Sys_rename (const char *oldname, const char *newname)
 {
+	// QVR BEGIN: file cache, crash report, Android, key filter hooks
 	int result = rename (oldname, newname);
 	VR_FileCacheForgetMoved (oldname, newname); // QVR: the loading's listings of both directories, once moved (vr_fscache.cpp)
 	return result;
@@ -153,6 +160,7 @@ int Sys_ReplaceFile (const char *oldname, const char *newname)
 	int result = rename (oldname, newname);
 	VR_FileCacheForgetMoved (oldname, newname); // QVR: the loading's listings of both directories, once moved (vr_fscache.cpp)
 	return result;
+	// QVR END
 }
 
 qfileofs_t Sys_filelength (FILE *f)
@@ -250,6 +258,7 @@ int Sys_FileType (const char *path)
 	return FS_ENT_NONE;
 }
 
+// QVR BEGIN: file cache, crash report, Android, key filter hooks
 qboolean Sys_MatchFileCase (char *path) // QVR (sys.h)
 {
 	char *name;
@@ -280,6 +289,7 @@ qboolean Sys_MatchFileCase (char *path) // QVR (sys.h)
 	return found;
 }
 
+// QVR END
 qboolean Sys_GetFileTime (const char *path, time_t *out)
 {
 	struct stat st;
@@ -432,7 +442,7 @@ qboolean Sys_GetSteamAPILibraryPath (char *path, size_t pathsize, const steamgam
 		if ((bytes_read = getline (&line, &line_size, config_info)) == -1)
 		{
 			fclose (config_info);
-			free (line); // (getline's, from libc: not counted)
+			free (line); // QVR: (getline's, from libc: not counted)
 			return false;
 		}
 	}
@@ -450,7 +460,7 @@ qboolean Sys_GetSteamAPILibraryPath (char *path, size_t pathsize, const steamgam
 
 	result = (size_t) q_snprintf (path, pathsize, "%s/libsteam_api.so", line) < pathsize;
 
-	free (line); // (getline's, from libc: not counted)
+	free (line); // QVR: (getline's, from libc: not counted)
 
 	return result;
 }
@@ -665,7 +675,7 @@ static void Sys_GetBasedir (char *argv0, char *dst, size_t dstsize)
 		/* strip off the binary name */
 		if (! (tmp = VR_HeapStrdup (dst))) goto _fail; // QVR: counted
 		q_strlcpy (dst, dirname(tmp), dstsize);
-		VR_HeapFree (tmp);
+		VR_HeapFree (tmp); // QVR: counted
 	}
 
 	tmp = OSX_StripAppBundle(dst);
@@ -689,7 +699,7 @@ static void Sys_GetBasedir (char *argv0, char *dst, size_t dstsize)
 		/* strip off the binary name */
 		if (! (tmp = VR_HeapStrdup (dst))) goto _fail; // QVR: counted
 		q_strlcpy (dst, dirname(tmp), dstsize);
-		VR_HeapFree (tmp);
+		VR_HeapFree (tmp); // QVR: counted
 	}
 	#else
 	if (getcwd(dst, dstsize - 1) == NULL)
@@ -774,7 +784,7 @@ findfile_t *Sys_FindFirst (const char *dir, const char *ext)
 		return NULL;
 	}
 
-	ret = (unixfindfile_t *) VR_HeapCalloc (1, sizeof (unixfindfile_t));
+	ret = (unixfindfile_t *) VR_HeapCalloc (1, sizeof (unixfindfile_t)); // QVR: counted
 	if (!ret)
 		Sys_Error ("Sys_FindFirst: out of memory");
 	ret->handle = handle;
@@ -804,7 +814,7 @@ void Sys_FindClose (findfile_t *find)
 	{
 		unixfindfile_t *ufind = (unixfindfile_t *) find;
 		closedir (ufind->handle);
-		VR_HeapFree (ufind);
+		VR_HeapFree (ufind); // QVR: counted
 	}
 }
 
@@ -861,11 +871,13 @@ void Sys_Init (void)
 		Sys_Printf("Terminal input not available.\n");
 
 	memset (cwd, 0, sizeof(cwd));
+// QVR BEGIN: file cache, crash report, Android, key filter hooks
 #ifdef __ANDROID__ // QVR: the base folder main_sdl.c took from VR_AndroidStart (the external files folder), not the cwd ("/")
 	if (host_parms->basedir && strcmp (host_parms->basedir, "."))
 		q_strlcpy (cwd, host_parms->basedir, sizeof (cwd));
 	else
 #endif
+// QVR END
 	Sys_GetBasedir(host_parms->argv[0], cwd, sizeof(cwd));
 	host_parms->basedir = cwd;
 	host_parms->exedir = Sys_GetExeDir ();
@@ -906,11 +918,13 @@ qboolean Sys_IsDebuggerPresent (void)
 	return false;
 }
 
+// QVR BEGIN: file cache, crash report, Android, key filter hooks
 qboolean Sys_GraphicsDebuggerPresent (void) // QVR: (vr_gl_markers 2: not detected here)
 {
 	return false;
 }
 
+// QVR END
 static const char errortxt1[] = "\nERROR-OUT BEGIN\n\n";
 static const char errortxt2[] = "\nQUAKE ERROR: ";
 
@@ -925,22 +939,26 @@ void Sys_ReportError (const char *error, ...)
 	q_vsnprintf (text, sizeof(text), error, argptr);
 	va_end (argptr);
 
+	// QVR BEGIN: file cache, crash report, Android, key filter hooks
 	// QVR: the crash report, with the stack from Sys_Error's caller (quakevr/crash; the dialog names it). Off the main
 	// thread (a job, the save thread): reported and ended there, without the engine's shutdown (the main thread's).
 	if (!VR_OnMainThread ())
 		VR_FatalError (text);
 	VR_ErrorReport (text);
 
+	// QVR END
 	fputs (errortxt1, stderr);
 	Host_Shutdown ();
 	fputs (errortxt2, stderr);
 	fputs (text, stderr);
 	fputs ("\n\n", stderr);
+// QVR BEGIN: file cache, crash report, Android, key filter hooks
 #ifdef __ANDROID__
 	VR_AndroidLog (errortxt2); // QVR: logcat (stderr goes nowhere on Android)
 	VR_AndroidLog (text);
 	VR_AndroidLog ("\n");
 #endif
+// QVR END
 	if (!isDedicated)
 		PL_ErrorDialog(text);
 
@@ -962,7 +980,7 @@ void Sys_Printf (const char *fmt, ...)
 	VR_AndroidLog (u8text); // QVR: the console in logcat ("adb logcat -s QuakeVR"; stdout goes nowhere on Android)
 #else
 	printf ("%s", u8text);
-#endif
+#endif // QVR: __ANDROID__
 
 	// log all messages to file as well if -condebug was specified
 	Con_DebugLog (u8text);
@@ -1054,12 +1072,14 @@ void Sys_ActivateKeyFilter (qboolean active)
 {
 }
 
+// QVR BEGIN: file cache, crash report, Android, key filter hooks
 void Sys_KeyFilterStats (qboolean *active, double *maxgap, qboolean reset) // QVR
 {
 	*active = false;
 	*maxgap = 0.0;
 }
 
+// QVR END
 void *Sys_LoadLibrary (const char *path)
 {
 	return dlopen (path, RTLD_LAZY);

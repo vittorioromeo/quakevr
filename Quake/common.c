@@ -21,6 +21,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 
 // common.c -- misc functions used in client and server
+// QVR BEGIN: includes (the includes rounds: quakedef.h's split into the q_*.h headers)
 
 #include "q_version.h"
 #include "q_stdinc.h"
@@ -67,6 +68,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_api_proto.h"
 #include "vr/vr_api_content.h"
 #include "cvar_type.h"
+// QVR END
 
 static const char	*largv[MAX_NUM_ARGVS + 1];
 static char	argvdummy[] = " ";
@@ -211,9 +213,9 @@ void Vec_Grow (void **pvec, size_t element_size, size_t count)
 		total_size = sizeof(vec_header_t) + header.capacity * element_size;
 
 		if (*pvec)
-			new_buffer = VR_HeapRealloc (((vec_header_t*)*pvec) - 1, total_size);
+			new_buffer = VR_HeapRealloc (((vec_header_t*)*pvec) - 1, total_size); // QVR: the counted heap (vr_alloc_sites)
 		else
-			new_buffer = VR_HeapMalloc (total_size);
+			new_buffer = VR_HeapMalloc (total_size); // QVR: the counted heap (vr_alloc_sites)
 		if (!new_buffer)
 			Sys_Error ("Vec_Grow: failed to allocate %" SDL_PRIu64 " bytes\n", (uint64_t) total_size);
 
@@ -241,7 +243,7 @@ void Vec_Free (void **pvec)
 {
 	if (*pvec)
 	{
-		VR_HeapFree(&VEC_HEADER(*pvec));
+		VR_HeapFree(&VEC_HEADER(*pvec)); // QVR: the counted heap (vr_alloc_sites)
 		*pvec = NULL;
 	}
 }
@@ -1049,13 +1051,13 @@ void *SZ_GetSpace (sizebuf_t *buf, int length)
 		// the client's own commands 4096 B: docs/vr-port/ROUND26.md, "mpoverflow")
 		if (!buf->allowoverflow)
 			Host_Error ("SZ_GetSpace: overflow without allowoverflow set (%d bytes held, %d more, a buffer of %d)",
-				buf->cursize, length, buf->maxsize); // ericw -- made Host_Error to be less annoying
+				buf->cursize, length, buf->maxsize); // ericw -- made Host_Error to be less annoying // QVR: the sizes in the message
 
 		if (length > buf->maxsize)
 			Sys_Error ("SZ_GetSpace: %i is > full buffer size", length);
 
 		buf->overflowed = true;
-		Con_Printf ("SZ_GetSpace: overflow (%d bytes held, %d more, a buffer of %d)\n", buf->cursize, length, buf->maxsize);
+		Con_Printf ("SZ_GetSpace: overflow (%d bytes held, %d more, a buffer of %d)\n", buf->cursize, length, buf->maxsize); // QVR: the sizes in the message
 		SZ_Clear (buf);
 	}
 
@@ -1633,62 +1635,7 @@ int COM_CheckParm (const char *parm)
 	return COM_CheckParmNext(0, parm);
 }
 
-/*
-================
-COM_CheckParmImplied
-
-QVR: a command-line flag that another flag implies, so that the implication is honored where the
-flag is read and not only where it is written out:
-  -evalcopy implies -noconfigwrite and -noautoexec (the motion review's copy of the game),
-  -preparerelight implies -prepare (the relight is a step of the preparation run).
-Returns whether the flag is in effect: given, or implied by a flag that was given. The first time an
-implied flag is used, the game says so in the console: a run always says which flags it is honoring
-and which flag set them. `why` is that one line.
-================
-*/
-typedef struct
-{
-	const char	*flag;
-	const char	*impliedBy;
-} impliedparm_t;
-
-impliedparm_t implied_parms[8]; // QVR: the implications already announced (one console line each)
-int implied_parm_count;         // QVR: how many there are
-
-qboolean COM_CheckParmImplied (const char *flag, const char *impliedBy, const char *why)
-{
-	int		i;
-
-	if (COM_CheckParm (flag))
-		return true;
-	if (!COM_CheckParm (impliedBy))
-		return false;
-	for (i = 0; i < implied_parm_count; i++)
-		if (!Q_strcmp (implied_parms[i].flag, flag) && !Q_strcmp (implied_parms[i].impliedBy, impliedBy))
-			return true; // already said
-	if (implied_parm_count < (int)countof (implied_parms))
-	{
-		implied_parms[implied_parm_count].flag = flag;
-		implied_parms[implied_parm_count].impliedBy = impliedBy;
-		implied_parm_count++;
-	}
-	Con_Printf ("Command line: %s implies %s: %s\n", impliedBy, flag, why);
-	return true;
-}
-
-/*
-================
-COM_PrepareRun
-
-QVR: whether this is the installer's preparation run (vr_prepare.cpp): -prepare, or -preparerelight alone (the relight
-is a step of the preparation run, so it implies -prepare). Every reader of the flag asks here.
-================
-*/
-qboolean COM_PrepareRun (void)
-{
-	return COM_CheckParmImplied ("-prepare", "-preparerelight",
-		"the relight is a step of the preparation run, so -preparerelight runs the preparation too");
-}
+#include "vr/iw/common_parmimplied.c" // QVR: the flags other flags imply (COM_CheckParmImplied) (moved out as it was)
 
 /*
 ================
@@ -1713,7 +1660,7 @@ static void COM_CheckRegistered (void)
 		Cvar_SetROM ("registered", "0");
 		Con_Printf ("Playing shareware version.\n");
 
-		// QVR: remove shareware limitations for easier cloud-based development
+		// QVR BEGIN: remove shareware limitations for easier cloud-based development
 		/*
 		if (com_modified)
 			Sys_Error ("You must have the registered version to use modified games.\n\n"
@@ -1722,6 +1669,7 @@ static void COM_CheckRegistered (void)
 				   "or use the -basedir command-line option to specify another directory.",
 				   com_basedirs[0]);
 		*/
+		// QVR END
 
 		return;
 	}
@@ -1878,7 +1826,7 @@ QUAKE FILESYSTEM
 */
 
 THREAD_LOCAL qfileofs_t com_filesize;
-THREAD_LOCAL char com_filesource[MAX_OSPATH];
+THREAD_LOCAL char com_filesource[MAX_OSPATH]; // QVR: where the last file found came from (the language files' source)
 
 
 //
@@ -2101,147 +2049,11 @@ If neither of file or handle is set, this
 can be used for detecting a file's presence.
 ===========
 */
-static int COM_FindFileRun (const char *filename, int *handle, FILE **file, unsigned int *path_id, qboolean *nowhere);
-
-/*
-QVR: a pak's directory by name. Every lookup used to strcmp each entry of every pak in the search path, and most of a
-map load's are misses (the external textures, materials and normal maps probed): Arcane Dimensions' paks hold
-thousands of entries, 170+ ms of a warm ad_tfuma load (profile 2026-10-16). Each name's first entry, as the scan found.
-*/
-static unsigned int COM_PackHash (const char *name)
-{
-	unsigned int h = 2166136261u; // FNV-1a
-	for (; *name; name++)
-		h = (h ^ (unsigned char) *name) * 16777619u;
-	return h;
-}
-
-// QVR: the length of `name` without its extension (up to its last '.' after its last '/'), -1 if it has none
-static int COM_StemLength (const char *name)
-{
-	const char *dot = strrchr (name, '.');
-	if (!dot || strchr (dot, '/'))
-		return -1;
-	return (int) (dot - name);
-}
-
-static unsigned int COM_PackStemHash (const char *name, int length)
-{
-	unsigned int h = 2166136261u; // FNV-1a
-	for (; length > 0; name++, length--)
-		h = (h ^ (unsigned char) *name) * 16777619u;
-	return h;
-}
-
-static void COM_PackIndex (pack_t *pack)
-{
-	unsigned int size = 16, slot;
-	int i, j;
-	while (size < 2u * (unsigned int) pack->numfiles)
-		size <<= 1;
-	pack->hash = (int *) calloc (size, sizeof (int));
-	if (!pack->hash)
-		Sys_Error ("COM_PackIndex: out of memory (%s)", pack->filename);
-	pack->hashmask = size - 1;
-	for (i = 0; i < pack->numfiles; i++)
-	{
-		for (slot = COM_PackHash (pack->files[i].name) & pack->hashmask; (j = pack->hash[slot]) != 0; slot = (slot + 1) & pack->hashmask)
-			if (!strcmp (pack->files[j - 1].name, pack->files[i].name))
-				break; // a later duplicate: the first one stays found
-		if (!j)
-			pack->hash[slot] = i + 1;
-	}
-	// QVR: the names without their extensions, for COM_StemNowhere (an image's five lookups, png to lmp, answered at once)
-	pack->stemhash = (int *) calloc (size, sizeof (int));
-	if (!pack->stemhash)
-		Sys_Error ("COM_PackIndex: out of memory (%s)", pack->filename);
-	for (i = 0; i < pack->numfiles; i++)
-	{
-		const char *name = pack->files[i].name;
-		int length = COM_StemLength (name);
-		if (length < 0)
-			continue;
-		for (slot = COM_PackStemHash (name, length) & pack->hashmask; (j = pack->stemhash[slot]) != 0; slot = (slot + 1) & pack->hashmask)
-			if (COM_StemLength (pack->files[j - 1].name) == length && !strncmp (pack->files[j - 1].name, name, length))
-				break; // (the stem's there already)
-		if (!j)
-			pack->stemhash[slot] = i + 1;
-	}
-}
-
-// QVR: whether the pak has a file named `stem` + "." + an extension (exactly, as COM_PackFind's names)
-static qboolean COM_PackHasStem (const pack_t *pack, const char *stem, int length)
-{
-	unsigned int slot;
-	int j;
-	for (slot = COM_PackStemHash (stem, length) & pack->hashmask; (j = pack->stemhash[slot]) != 0; slot = (slot + 1) & pack->hashmask)
-		if (COM_StemLength (pack->files[j - 1].name) == length && !strncmp (pack->files[j - 1].name, stem, length))
-			return true;
-	return false;
-}
-
-/*
-QVR: COM_StemNowhere -- true when no search path has a file named `stem` + "." + any extension: Image_LoadImage's lookups
-of `stem`.png, .tga, .jpg, .pcx and .lmp would all miss, so it makes none (most of a load's lookups: 12900 misses of
-2300 images on vrtesthall, 2026-10-30). False when it can't tell: outside the file system cache's windows (the loose
-folders not listed: VR_FileCacheHas), an owned pack's name (VR_OwnedFile), or a name the paths can't be built for.
-Every search path is asked, also those a lookup skips (VR_SkipSearchPath): a superset, so "nowhere" holds for each.
-*/
-qboolean COM_StemNowhere (const char *stem)
-{
-	searchpath_t *search;
-	char netpath[MAX_OSPATH];
-	int length = (int) strlen (stem);
-	// (a file `stem`.png is a name whose part before its last '.' is `stem`, a '.' in the stem or not: progs/ogre.mdl_0)
-	if (!VR_FileCacheWindow () || !q_strncasecmp (stem, "owned/", 6) || !q_strncasecmp (stem, "sound/owned/", 12) ||
-		length + 5 >= MAX_QPATH)
-		return false;
-	for (search = com_searchpaths; search; search = search->next)
-	{
-		if (search->pack)
-		{
-			if (COM_PackHasStem (search->pack, stem, length))
-				return false;
-		}
-		else
-		{
-			if ((size_t) q_snprintf (netpath, sizeof (netpath), "%s/%s", search->filename, stem) >= sizeof (netpath))
-				return false;
-			if (VR_FileCacheHasStem (netpath) != 0)
-				return false;
-		}
-	}
-	return true;
-}
-
-// The index of the pak's first entry named `name` (exactly, as strcmp), -1 if it has none.
-static int COM_PackFind (const pack_t *pack, const char *name)
-{
-	unsigned int slot;
-	int j;
-	for (slot = COM_PackHash (name) & pack->hashmask; (j = pack->hash[slot]) != 0; slot = (slot + 1) & pack->hashmask)
-		if (!strcmp (pack->files[j - 1].name, name))
-			return j - 1;
-	return -1;
-}
-
-// QVR (vr_modelwatch.cpp): the pak has a file named `name`.
-qboolean COM_PackHasFile (const pack_t *pack, const char *name)
-{
-	return COM_PackFind (pack, name) >= 0;
-}
-
-// QVR: a loose folder asked for a file (outside the file system cache's windows): a zone of its own, so that a capture
-// shows any lookup that reaches the disk during play (TRACY.md)
-static int COM_ProbeFileType (const char *netpath)
-{
-	VR_TRACY_SCOPE("File system probe");
-	VR_TracyText(netpath);
-	return Sys_FileType (netpath);
-}
+#include "vr/iw/common_packhash.c" // QVR: a pak's directory by name (COM_PackHash) and the file system probes (moved out as it was)
 
 static int COM_FindFile (const char *filename, int *handle, FILE **file,
 							unsigned int *path_id)
+// QVR BEGIN: a name found nowhere while loading is not looked for again (vr_fscache.cpp); the search in COM_FindFileRun
 {
 	int ret;
 	// QVR: while loading, a name found nowhere is not looked for again (vr_fscache.cpp, VR_FileCacheMissKnown: most of a
@@ -2272,6 +2084,7 @@ static int COM_FindFile (const char *filename, int *handle, FILE **file,
 
 static int COM_FindFileRun (const char *filename, int *handle, FILE **file,
 							unsigned int *path_id, qboolean *nowhere)
+// QVR END
 {
 	searchpath_t	*search;
 	char		netpath[MAX_OSPATH];
@@ -2282,6 +2095,7 @@ static int COM_FindFileRun (const char *filename, int *handle, FILE **file,
 		Sys_Error ("COM_FindFile: both handle and file set");
 
 	file_from_pak = 0;
+	// QVR BEGIN: an owned expansion's file read in place, not mounted (vr_gamedir.cpp)
 	com_filesource[0] = 0;
 	com_fileoffset = 0; // QVR
 
@@ -2324,6 +2138,7 @@ static int COM_FindFileRun (const char *filename, int *handle, FILE **file,
 			return com_filesize;
 		}
 	}
+	// QVR END
 
 //
 // search through the path, one element at a time
@@ -2337,10 +2152,10 @@ static int COM_FindFileRun (const char *filename, int *handle, FILE **file,
 		{
 			pak = search->pack;
 			i = COM_PackFind (pak, filename); // QVR: by its name's hash, not a strcmp of every entry
-			if (i >= 0)
+			if (i >= 0) // QVR: was a strcmp of every entry in a loop
 			{
 				// found it!
-				q_strlcpy(com_filesource, pak->filename, sizeof(com_filesource));
+				q_strlcpy(com_filesource, pak->filename, sizeof(com_filesource)); // QVR: the file's source (the language fallback)
 				com_filesize = pak->files[i].filelen;
 				com_fileoffset = pak->files[i].filepos; // QVR
 				file_from_pak = 1;
@@ -2378,7 +2193,7 @@ static int COM_FindFileRun (const char *filename, int *handle, FILE **file,
 			if (i == 0 || (i < 0 && ! (COM_ProbeFileType (netpath) & FS_ENT_FILE)))
 				continue;
 
-			q_strlcpy(com_filesource, search->filename, sizeof(com_filesource));
+			q_strlcpy(com_filesource, search->filename, sizeof(com_filesource)); // QVR: the file's source (the language fallback)
 			if (path_id)
 				*path_id = search->path_id;
 			if (handle)
@@ -2479,7 +2294,7 @@ into the file.
 */
 int COM_FOpenFile (const char *filename, FILE **file, unsigned int *path_id)
 {
-	VR_TRACY_SCOPE("File open");
+	VR_TRACY_SCOPE("File open"); // QVR: Tracy zone
 	VR_TracyText(filename);
 	return COM_FindFile (filename, NULL, file, path_id);
 }
@@ -2516,7 +2331,7 @@ Allways appends a 0 byte.
 
 byte *COM_LoadFile (const char *path, int usehunk, unsigned int *path_id)
 {
-	VR_TRACY_SCOPE("File load");
+	VR_TRACY_SCOPE("File load"); // QVR: Tracy zone
 	VR_TracyText(path);
 	int		h;
 	byte	*buf;
@@ -2536,10 +2351,10 @@ byte *COM_LoadFile (const char *path, int usehunk, unsigned int *path_id)
 	switch (usehunk)
 	{
 	case LOADFILE_HUNK:
-		buf = (byte *) Hunk_AllocName (len+1, base);
+		buf = (byte *) Hunk_AllocName (len+1, base); // QVR: was Hunk_AllocNameNoFill (gone: zone.c)
 		break;
 	case LOADFILE_MALLOC:
-		buf = (byte *) VR_HeapMalloc (len+1);
+		buf = (byte *) VR_HeapMalloc (len+1); // QVR: the counted heap (vr_alloc_sites)
 		break;
 	default:
 		Sys_Error ("COM_LoadFile: bad usehunk");
@@ -2590,7 +2405,7 @@ byte *COM_LoadMallocFile_TextMode_OSPath (const char *path, long *len_out)
 		return NULL;
 	}
 
-	data = (byte *) VR_HeapMalloc (len + 1);
+	data = (byte *) VR_HeapMalloc (len + 1); // QVR: the counted heap (vr_alloc_sites)
 	if (data == NULL)
 	{
 		fclose (f);
@@ -2602,7 +2417,7 @@ byte *COM_LoadMallocFile_TextMode_OSPath (const char *path, long *len_out)
 	if (ferror(f))
 	{
 		fclose (f);
-		VR_HeapFree (data);
+		VR_HeapFree (data); // QVR: the counted heap (vr_alloc_sites)
 		return NULL;
 	}
 	data[actuallen] = '\0';
@@ -2687,6 +2502,7 @@ Loads the header and directory, adding the files at the beginning
 of the list so they override previous pack files.
 =================
 */
+// QVR BEGIN: a corrupt pak is skipped, not fatal (COM_InvalidPackFile); the start-up trace (vr_startlog.cpp)
 // Invalid optional/mod archives must not terminate discovery or hide a valid base game.
 static pack_t *COM_InvalidPackFile (const char *packfile, int handle)
 {
@@ -2789,6 +2605,7 @@ static pack_t *COM_LoadPackFile (const char *packfile)
 	return pack;
 }
 
+// QVR END
 const char *COM_GetGameNames(qboolean full)
 {
 	if (full)
@@ -2864,10 +2681,12 @@ void COM_AddGameDirectory (const char *dir)
 	pack_t *pak;
 	char pakfile[MAX_OSPATH];
 
+	// QVR BEGIN: the campaign folders (vr_gamedir.cpp)
 	if (!VR_ShouldMountCampaignDirectory(dir))
 		return;
 	VR_BeforeAddGameDirectory (dir); // QVR
 
+	// QVR END
 	if (*com_gamenames)
 		q_strlcat(com_gamenames, ";", sizeof(com_gamenames));
 	q_strlcat(com_gamenames, dir, sizeof(com_gamenames));
@@ -2895,7 +2714,7 @@ void COM_AddGameDirectory (const char *dir)
 	else
 		path_id = 1U;
 
-	for (j = 0; (base = VR_GameDirectoryRoot(dir, j)) != NULL; j++)
+	for (j = 0; (base = VR_GameDirectoryRoot(dir, j)) != NULL; j++) // QVR: the folder's roots (VR_GameDirectoryRoot: a campaign's own); was com_basedirs[j]
 	{
 		q_snprintf (com_gamedir, sizeof (com_gamedir), "%s/%s", base, dir);
 
@@ -2928,6 +2747,7 @@ void COM_AddGameDirectory (const char *dir)
 				COM_AddEnginePak ();
 		}
 	}
+// QVR BEGIN: the hooks after a game dir; COM_AddAddonPath (a map package's folder)
 
 	VR_AfterAddGameDirectory (dir); // QVR
 }
@@ -2943,6 +2763,7 @@ void COM_AddAddonPath (const char *path)
 	search->next = com_searchpaths;
 	com_searchpaths = search;
 	VR_FileCacheSearchChanged (); // QVR
+// QVR END
 }
 
 void COM_ResetGameDirectories(const char *newgamedirs)
@@ -3037,7 +2858,7 @@ static qboolean COM_ValidateGameDirs (const char *newgamedirs)
 		if (p)
 			*p++ = 0;
 
-		if (!COM_GameDirExists (newpath) &&
+		if (!COM_GameDirExists (newpath) && // QVR: a native campaign's data, not its folder
             !(VR_HasNativeCampaignDirectory(newgamedirs) && VR_CampaignDataAvailable(newpath)))
 		{
 			Con_Printf ("No such game directory \"%s\"\n", newpath);
@@ -3056,6 +2877,7 @@ COM_SwitchGame
 =================
 */
 static qboolean COM_WithVRGame (const char *paths, char *out, size_t size); // QVR (below)
+// QVR BEGIN: a campaign switch keeps the settings and controls (COM_ReloadVRGame); Quake VR's folder under a mod
 
 static void COM_SwitchGameInternal (const char *paths, qboolean vrCampaign)
 {
@@ -3143,6 +2965,7 @@ static void COM_SwitchGameInternal (const char *paths, qboolean vrCampaign)
 void COM_SwitchGame (const char *paths) { COM_SwitchGameInternal(paths, false); }
 void COM_ReloadVRGame (const char *paths) { COM_SwitchGameInternal(paths, true); }
 
+// QVR END
 /*
 =================
 COM_Game_f
@@ -3155,7 +2978,7 @@ static void COM_Game_f (void)
 		int i, pri;
 		char paths[1024];
 
-		// QVR: remove shareware limitations for easier cloud-based development
+		// QVR BEGIN: remove shareware limitations for easier cloud-based development
 		/*
 		if (!registered.value) //disable shareware quake
 		{
@@ -3163,6 +2986,7 @@ static void COM_Game_f (void)
 			return;
 		}
 		*/
+		// QVR END
 
 		*paths = 0;
 		q_strlcat(paths, GAMENAME, sizeof(paths));
@@ -3181,7 +3005,7 @@ static void COM_Game_f (void)
 				}
 				else if (*p == '-')
 					continue;
-
+				
 				if (!*p || !strcmp(p, ".") || strstr(p, "..") || strstr(p, "/") || strstr(p, "\\") || strstr(p, ":"))
 				{
 					Con_Printf ("gamedir should be a single directory name, not a path\n");
@@ -3307,7 +3131,7 @@ static void COM_MigrateNightdiveUserFiles (void)
 
 		// write config (and create directory structure as needed)
 		COM_WriteFile_OSPath (dst, cfg, strlen (cfg));
-		VR_HeapFree (cfg);
+		VR_HeapFree (cfg); // QVR: the counted heap (vr_alloc_sites)
 		Sys_remove (src);
 
 		// move all recognized files
@@ -3714,7 +3538,7 @@ storesetup:
 			{
 				com_nightdivedir[0] = '\0';
 			}
-
+			
 			host_parms->userdir = com_userprefdir;
 
 			return;
@@ -3860,7 +3684,7 @@ void COM_InitFilesystem (void) //johnfitz -- modified based on topaz's tutorial
 		p = com_argv[i + 1];
 		if (!*p || !strcmp(p, ".") || strstr(p, "..") || strstr(p, "/") || strstr(p, "\\") || strstr(p, ":"))
 			Sys_Error ("gamedir should be a single directory name, not a path\n");
-        if (VR_IsNativeCampaignLaunch() && VR_IsNewCampaignDirectory(p))
+        if (VR_IsNativeCampaignLaunch() && VR_IsNewCampaignDirectory(p)) // QVR: a native campaign launch's new folder is not a -game mod
             continue;
 		if (!COM_GameDirExists (p))
 			Sys_Error ("No such game directory \"%s\"", p);
@@ -4051,7 +3875,7 @@ typedef struct
 {
 	char *key;
 	char *value;
-	const char *source;
+	const char *source; // QVR: the file it came from (loc_probe)
 } locentry_t;
 
 typedef struct
@@ -4113,6 +3937,7 @@ static size_t mz_zip_file_read_func(void *opaque, mz_uint64 ofs, void *buf, size
 LOC_LoadFile
 ================
 */
+// QVR BEGIN: the language fallback: each file read whole, its source kept, untranslated placeholders skipped
 static char *LOC_ReadFile (const char *file)
 {
 	char path[1024] = {0};
@@ -4399,6 +4224,7 @@ qboolean LOC_LoadFile (const char *file)
 				entry->value = value;
 				entry->source = source;
 			}
+// QVR END
 		}
 
 		if (*cursor)
@@ -4417,7 +4243,7 @@ qboolean LOC_LoadFile (const char *file)
 		return false;
 	}
 
-	localization.indices = (unsigned*) VR_HeapRealloc(localization.indices, localization.numindices * sizeof(*localization.indices));
+	localization.indices = (unsigned*) VR_HeapRealloc(localization.indices, localization.numindices * sizeof(*localization.indices)); // QVR: the counted heap (vr_alloc_sites)
 	memset(localization.indices, 0, localization.numindices * sizeof(*localization.indices));
 
 	for (i = 0; i < localization.numentries; i++)
@@ -4533,6 +4359,7 @@ void LOC_LanguageCompletion_f (cvar_t *cvar, const char *partial)
 		Con_AddToTabList (knownlangs[i][1], partial, NULL);
 }
 
+// QVR BEGIN: loc_probe (Debug > Reports > Campaign Status)
 // Read-only diagnostic uses the same formatting path as QuakeC prints. It is
 // reachable through Debug > Reports > Campaign Status as well as the console.
 static locentry_t *LOC_FindEntry(const char *key);
@@ -4555,6 +4382,7 @@ static void LOC_Probe_f(void)
 	Con_Printf("LOC probe source: %s\n", entry ? entry->source : "missing (literal input)");
 }
 
+// QVR END
 /*
 ================
 LOC_Init
@@ -4564,7 +4392,7 @@ void LOC_Init(void)
 {
 	Con_Printf("\nLanguage initialization\n");
 
-	Cmd_AddCommand("loc_probe", LOC_Probe_f);
+	Cmd_AddCommand("loc_probe", LOC_Probe_f); // QVR: loc_probe
 	Cvar_RegisterVariable (&language);
 	Cvar_SetCallback (&language, LOC_Language_f);
 	Cvar_SetCompletion (&language, LOC_LanguageCompletion_f);
@@ -4578,9 +4406,11 @@ LOC_Shutdown
 */
 void LOC_Shutdown(void)
 {
+	// QVR BEGIN: the counted heap (vr_alloc_sites)
 	VR_HeapFree(localization.indices);
 	VR_HeapFree(localization.entries);
 	VR_HeapFree(localization.text);
+	// QVR END
 }
 
 /*
@@ -4590,6 +4420,7 @@ LOC_GetRawString
 Returns localized string if available, or NULL otherwise
 ================
 */
+// QVR BEGIN: LOC_FindEntry: the entry with its source (loc_probe)
 static locentry_t *LOC_FindEntry (const char *key)
 {
 	unsigned pos, end;
@@ -4626,6 +4457,7 @@ const char* LOC_GetRawString (const char *key)
 	return entry ? entry->value : NULL;
 }
 
+// QVR END
 /*
 ================
 LOC_GetString
@@ -4676,6 +4508,7 @@ LOC_HasPlaceholders
 ================
 */
 qboolean LOC_HasPlaceholders (const char *str)
+// QVR: was if (!localization.numindices) return false;
 {
 	while (*str)
 	{
@@ -4870,7 +4703,7 @@ uint32_t UTF8_ReadCodePoint (const char **src)
 	const char	*text = *src;
 	uint32_t	code, mask, i;
 	uint8_t		first, cont;
-
+	
 	first = text[0];
 	if (!first)
 		return 0;

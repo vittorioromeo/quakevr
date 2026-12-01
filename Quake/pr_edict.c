@@ -21,6 +21,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 // sv_edict.c -- entity dictionary
 
+// QVR BEGIN: includes (the quakedef.h split: this file's own)
 #include "q_stdinc.h" /* (the C library its included pieces call) */
 #include <stdio.h>
 #include <stdlib.h>
@@ -55,6 +56,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_api_client.h"
 #include "vr/vr_api_content.h"
 #include "cvar_type.h"
+// QVR END
 
 extern edict_t **bbox_linked;
 
@@ -362,7 +364,7 @@ static ddef_t *ED_FindField (const char *name)
 	return NULL;
 }
 
-// QVR: the field an imported ruleset's QuakeC has for a map key Quake VR has no field of that type for: <prefix><key>
+// QVR BEGIN: the field an imported ruleset's QuakeC has for a map key Quake VR has no field of that type for: <prefix><key>
 // (ad_<key>: QC/ad/AD_IMPORT.txt; cu_<key>: QC/copper/COPPER_IMPORT.txt; vr_rules.cpp VR_Rules_KeyPrefix). In a map
 // played by that ruleset; elsewhere AD's only, for a key no field of Quake VR's has (AD's artifacts, pickups and
 // ladders spawn in any map).
@@ -380,6 +382,7 @@ static ddef_t *ED_FindRulesetKeyField (const char *keyname, ddef_t *ours)
 // QVR: a map key naming a function the progs lacks (Dwell's d2end: "think" "bmodel_vanish", a function of Dwell's own
 // progs) is skipped with a warning, once a name, not a Host_Error that ends the map (DWELL.md 6).
 static char ed_missingfunction[64];
+// QVR END
 
 /*
 ============
@@ -422,44 +425,7 @@ static ddef_t *ED_FindGlobal (const char *name)
 	return NULL;
 }
 
-// QVR: the server's QC float global `name` (0 without a server or such a global): the death menu reads
-// vr_restart_queued (a respawn under way: menu.c M_CheckDeathMenu)
-float PR_ServerGlobalFloat (const char *name)
-{
-	qcvm_t	*oldvm;
-	ddef_t	*def;
-	float	value = 0.f;
-
-	if (!sv.active || !sv.qcvm.progs)
-		return 0.f;
-	PR_PushQCVM (&sv.qcvm, &oldvm);
-	def = ED_FindGlobal (name);
-	if (def && (def->type & ~DEF_SAVEGLOBAL) == ev_float && def->ofs < qcvm->progs->numglobals)
-		value = G_FLOAT (def->ofs);
-	PR_PopQCVM (oldvm);
-	return value;
-}
-
-// QVR: sets the server's QC float global `name` (nothing without a server or such a global): the death menu's
-// vr_death_menu_hold, vr_death_menu_asked and vr_death_menu_respawn (menu.c M_CheckDeathMenu, client.qc PlayerDeathThink)
-qboolean PR_SetServerGlobalFloat (const char *name, float value)
-{
-	qcvm_t	*oldvm;
-	ddef_t	*def;
-	qboolean found = false;
-
-	if (!sv.active || !sv.qcvm.progs)
-		return false;
-	PR_PushQCVM (&sv.qcvm, &oldvm);
-	def = ED_FindGlobal (name);
-	if (def && (def->type & ~DEF_SAVEGLOBAL) == ev_float && def->ofs < qcvm->progs->numglobals)
-	{
-		G_FLOAT (def->ofs) = value;
-		found = true;
-	}
-	PR_PopQCVM (oldvm);
-	return found;
-}
+#include "vr/iw/pr_edict_svglobals.c" // QVR: the server's QC float globals by name for the engine (PR_ServerGlobalFloat, PR_SetServerGlobalFloat) (moved out as it was)
 
 
 /*
@@ -489,11 +455,12 @@ static dfunction_t *ED_FindFunction (const char *fn_name)
 	return NULL;
 }
 
-// QVR: ED_FindFunction for the VR module (vr_ad.cpp: AD support, which classnames only AD's QuakeC spawns)
+// QVR BEGIN: ED_FindFunction for the VR module (vr_ad.cpp: AD support, which classnames only AD's QuakeC spawns)
 dfunction_t *VR_ED_FindFunction (const char *fn_name)
 {
 	return ED_FindFunction (fn_name);
 }
+// QVR END
 
 /*
 ============
@@ -656,7 +623,7 @@ static const char *PR_GetSaveString (savedata_t *save, int num)
 	{
 		if (!save->knownstrings[-1 - num])
 		{
-			if (SDL_AtomicCAS (&save->abort, 0, -1))
+			if (SDL_AtomicCAS (&save->abort, 0, -1)) // QVR: the first reason kept (pr_save_error)
 				q_snprintf (pr_save_error, sizeof (pr_save_error), "string %d: a freed engine string", num);
 			return "";
 		}
@@ -664,7 +631,7 @@ static const char *PR_GetSaveString (savedata_t *save, int num)
 	}
 	else
 	{
-		if (SDL_AtomicCAS (&save->abort, 0, -1))
+		if (SDL_AtomicCAS (&save->abort, 0, -1)) // QVR: the first reason kept (pr_save_error)
 			q_snprintf (pr_save_error, sizeof (pr_save_error), "string %d out of range (%d strings, %d engine strings)",
 				num, qcvm->stringssize, save->numknownstrings);
 		return "";
@@ -795,12 +762,13 @@ Returns true if the field should be printed by the edict command:
 */
 qboolean ED_IsRelevantField (edict_t *ed, ddef_t *d)
 {
+	// QVR: was const char *name; size_t l; and the name's '_' test (below)
 	int			*v;
 	int			type;
 	int			i;
 
 	if (!(d->type & DEF_SAVEGLOBAL))
-		return false;	// skip _x, _y, _z vars (VR: only a vector's; PR_FindSavegameFields)
+		return false;	// skip _x, _y, _z vars (QVR: only a vector's; PR_FindSavegameFields)
 
 	type = d->type & ~DEF_SAVEGLOBAL;
 	if (type >= NUM_TYPE_SIZES)
@@ -1325,6 +1293,7 @@ static void ED_RezoneString (string_t *ref, const char *str)
 	memcpy(buf, str, len);
 	id = -1-(*ref = PR_SetEngineString(buf));
 	//make sure its flagged as zoned so we can clean up properly after.
+	// QVR BEGIN: flags known string id as zoned (PR_UnzoneAll frees it). The bitmap grows with realloc()...
 	PR_MarkZonedString(id);
 }
 
@@ -1347,6 +1316,7 @@ void PR_MarkZonedString (size_t id)
 	}
 	qcvm->knownzone[id>>3] |= 1u<<(id&7);
 }
+// QVR END
 
 /*
 =============
@@ -1407,7 +1377,7 @@ static qboolean ED_ParseEpair (void *base, ddef_t *key, const char *s, qboolean 
 		break;
 
 	case ev_entity:
-		// QVR: a reference outside the edicts (a damaged or foreign save) is the world, not a Host_Error
+		// QVR BEGIN: a reference outside the edicts (a damaged or foreign save) is the world, not a Host_Error
 		i = atoi (s);
 		if (i < 0 || i >= qcvm->max_edicts)
 		{
@@ -1415,6 +1385,7 @@ static qboolean ED_ParseEpair (void *base, ddef_t *key, const char *s, qboolean 
 			i = 0;
 		}
 		*(int *)d = EDICT_TO_PROG(EDICT_NUM(i));
+		// QVR END
 		break;
 
 	case ev_field:
@@ -1445,36 +1416,7 @@ static qboolean ED_ParseEpair (void *base, ddef_t *key, const char *s, qboolean 
 	return true;
 }
 
-/*
-====================
-ED_PromoteSecondName
-
-QVR: Quoth's second and third names (targetname2, targetname3: docs/vr-port/QUOTH.md). An entity known only by one
-of them (kellbase1's count2 and count3: AD's trigger_counter removes itself without a targetname; a door would open
-by touch) takes it as its targetname, the field cleared; a name it keeps beside its targetname stays an alias
-(vr_quoth.qc). No official or AD map has either key.
-====================
-*/
-static const char *const ed_secondnames[] = {"targetname2", "targetname3"};
-
-static void ED_PromoteSecondName (edict_t *ent)
-{
-	ddef_t *name = ED_FindField ("targetname");
-	int	   *v = (int *)&ent->v;
-	size_t	i;
-	if (!name || (name->type & ~DEF_SAVEGLOBAL) != ev_string || *PR_GetString (v[name->ofs]))
-		return;
-	for (i = 0; i < countof (ed_secondnames); i++)
-	{
-		ddef_t *second = ED_FindField (ed_secondnames[i]);
-		if (second && (second->type & ~DEF_SAVEGLOBAL) == ev_string && *PR_GetString (v[second->ofs]))
-		{
-			v[name->ofs] = v[second->ofs];
-			v[second->ofs] = 0;
-			return;
-		}
-	}
-}
+#include "vr/iw/pr_edict_secondname.c" // QVR: ED_PromoteSecondName: Quoth's second and third names (targetname2, targetname3) (moved out as it was)
 
 /*
 ====================
@@ -1556,12 +1498,14 @@ const char *ED_ParseEdict (const char *data, edict_t *ent)
 		//johnfitz
 
 		key = ED_FindField (keyname);
+		// QVR BEGIN: in an AD or Copper map, its field takes a key Quake VR has none (of that type) for
 		if (qcvm == &sv.qcvm) // QVR: in an AD or Copper map, its field takes a key Quake VR has none (of that type) for
 		{
 			ddef_t *rkey = ED_FindRulesetKeyField (keyname, key);
 			if (rkey)
 				key = rkey;
 		}
+		// QVR END
 		if (!key)
 		{
 			//johnfitz -- HACK -- suppress error becuase fog/sky/alpha fields might not be mentioned in defs.qc
@@ -1577,6 +1521,7 @@ const char *ED_ParseEdict (const char *data, edict_t *ent)
 			q_snprintf (com_token, sizeof (com_token), "0 %s 0", temp);
 		}
 
+		// QVR BEGIN: a map's function key names its mod's function by the mod's own name (an info_notnull's...
 		if ((key->type & ~DEF_SAVEGLOBAL) == ev_function && !ED_FindFunction (com_token) && VR_Rules_KeyPrefix () &&
 			ED_FindFunction (va ("%s%s", VR_Rules_KeyPrefix (), com_token)))
 		{
@@ -1595,8 +1540,10 @@ const char *ED_ParseEdict (const char *data, edict_t *ent)
 			}
 			continue;
 		}
+		// QVR END
 		if (!ED_ParseEpair ((void *)&ent->v, key, com_token, qcvm != &sv.qcvm))
 			Host_Error ("ED_ParseEdict: parse error");
+		// QVR BEGIN: a spawner's monster by name too (Hipnotic's func_spawn asks for both, "spawnclassname"...
 		if (!strcmp (keyname, "spawnfunction") && (key->type & ~DEF_SAVEGLOBAL) == ev_function)
 		{
 			// QVR: a spawner's monster by name too (Hipnotic's func_spawn asks for both, "spawnclassname" the same
@@ -1611,6 +1558,7 @@ const char *ED_ParseEdict (const char *data, edict_t *ent)
 				ED_ParseEpair ((void *)&ent->v, named, plain, qcvm != &sv.qcvm);
 			}
 		}
+		// QVR END
 	}
 
 	if (qcvm == &sv.qcvm && init)
@@ -1656,7 +1604,7 @@ Used for both fresh maps and savegame loads.  A fresh map would also need
 to call ED_CallSpawnFunctions () to let the objects initialize themselves.
 ================
 */
-// QVR: the spawn function for a classname by the map's ruleset (vr_rules.cpp VR_Rules_SpawnName): Quake VR's, or an
+// QVR BEGIN: the spawn function for a classname by the map's ruleset (vr_rules.cpp VR_Rules_SpawnName): Quake VR's, or an
 // imported ruleset's version (AD's ad_<classname>) where that ruleset plays it, or outside it for the classnames it
 // spawns anywhere (AD's artifacts, pickups, ladders and monsters); NULL: none.
 static dfunction_t *ED_SpawnFunction (const char *classname)
@@ -1682,14 +1630,16 @@ static void ED_CallSpawn (edict_t *ent, dfunction_t *func)
 	PR_ExecuteProgram (func - qcvm->functions);
 	VR_OnEntitySpawned (ent); // QVR
 }
+// QVR END
 
 void ED_LoadFromFile (const char *data)
 {
 	const char	*classname;
-	const char	*entkeys;
+	const char	*entkeys; // QVR: the entity's keys' text (Enemy Count's copies)
 	dfunction_t	*func;
 	edict_t		*ent = NULL;
 	int		inhibit = 0;
+	// QVR BEGIN: Enemy Count's copies to spawn after the map
 	int		copies, k;
 	string_t	mapclass;
 	edcopy_t	*pending = NULL; // QVR: Enemy Count's copies to spawn after the map
@@ -1698,9 +1648,11 @@ void ED_LoadFromFile (const char *data)
 	int		entcount = 0, entdone = 0; // QVR: the loading panel's count (flatloadbar)
 	qboolean	quoted = false;
 	const char	*scan;
+	// QVR END
 
 	pr_global_struct->time = qcvm->time;
 
+	// QVR BEGIN: the entities, their braces outside quotes (a few hundred KB: well under a ms)
 	for (scan = data; *scan; scan++) // QVR: the entities, their braces outside quotes (a few hundred KB: well under a ms)
 	{
 		if (*scan == '"')
@@ -1708,6 +1660,7 @@ void ED_LoadFromFile (const char *data)
 		else if (*scan == '{' && !quoted)
 			entcount++;
 	}
+	// QVR END
 
 	// parse ents
 	while (1)
@@ -1801,17 +1754,19 @@ void ED_LoadFromFile (const char *data)
 		}
 
 
-		// QVR: the run's enemy mutators (QC vr_run_enemyrandom.qc, vr_run_enemycount.qc; MUTATORS.md): a map's monster
+		// QVR BEGIN: the run's enemy mutators (QC vr_run_enemyrandom.qc, vr_run_enemycount.qc; MUTATORS.md): a map's monster
 		// swapped for another kind before it spawns (Randomized Enemies), the number of copies of it to spawn after it
 		// (Enemy Count). A kind with no spawn function here: the map's own.
 		mapclass = ent->v.classname;
 		copies = VR_Run_MonsterSpawning (ent);
 		classname = PR_GetString (ent->v.classname);
+		// QVR END
 
 //
 // immediately call spawn function
 //
 	// look for the spawn function
+		// QVR BEGIN: read by the client from the map (vr_worldui.cpp)
 		func = ED_SpawnFunction (classname);
 		if (!func && ent->v.classname != mapclass)
 		{
@@ -1826,6 +1781,7 @@ void ED_LoadFromFile (const char *data)
 			ED_Free (ent);
 			continue;
 		}
+		// QVR END
 
 		if (!func)
 		{
@@ -1835,9 +1791,9 @@ void ED_LoadFromFile (const char *data)
 			continue;
 		}
 
-		ED_CallSpawn (ent, func);
+		ED_CallSpawn (ent, func); // QVR: was SV_ReserveSignonSpace and the spawn function's run (ED_CallSpawn: its hooks)
 
-		// QVR: a swapped-in kind whose spawn function removed it (its data short of what its probe said: AD's kinds set
+		// QVR BEGIN: a swapped-in kind whose spawn function removed it (its data short of what its probe said: AD's kinds set
 		// their model later, so a missing model is no sign) is refused on this map (QC VR_Run_KindRefused: the monster count as before it) and the
 		// monster's keys spawn again, swapped without that kind (or as the map's own): a counted monster never goes
 		for (k = 0; k < 4 && ent->v.classname != mapclass && ent->free; k++)
@@ -1882,9 +1838,10 @@ void ED_LoadFromFile (const char *data)
 			pending[npending].func = func;
 			npending++;
 		}
+		// QVR END
 	}
 
-	// QVR: Enemy Count's copies: each its monster's own keys parsed again, placed beside it by QC with the whole map
+	// QVR BEGIN: Enemy Count's copies: each its monster's own keys parsed again, placed beside it by QC with the whole map
 	// spawned (none: no room, or its monster gone)
 	for (k = 0; k < npending; k++)
 	{
@@ -1904,6 +1861,7 @@ void ED_LoadFromFile (const char *data)
 			VR_Run_MonsterCopied (copy, orig);
 	}
 	free (pending);
+	// QVR END
 
 	Con_DPrintf ("%i entities inhibited\n", inhibit);
 }
@@ -1981,7 +1939,7 @@ void PR_ClearProgs(qcvm_t *vm)
 	free ((void *)qcvm->knownstrings); // QVR: realloc'd (PR_AllocStringSlot)
 	VR_HeapFree(qcvm->edicts); // ericw -- sv.edicts switched to use malloc()
 	if (qcvm->fielddefs != (ddef_t *)((byte *)qcvm->progs + qcvm->progs->ofs_fielddefs))
-		VR_HeapFree(qcvm->fielddefs);
+		VR_HeapFree(qcvm->fielddefs); // QVR: the counted heap (was free/malloc/realloc)
 	memset(qcvm, 0, sizeof(*qcvm));
 
 	qcvm = NULL;
@@ -2147,12 +2105,12 @@ static void PR_MergeEngineFieldDefs (void)
 	if (maxdefs != qcvm->progs->numfielddefs)
 	{	//we now know how many entries we need to add...
 		ddef_t *olddefs = qcvm->fielddefs;
-		qcvm->fielddefs = VR_HeapMalloc(maxdefs * sizeof(*qcvm->fielddefs));
+		qcvm->fielddefs = VR_HeapMalloc(maxdefs * sizeof(*qcvm->fielddefs)); // QVR: the counted heap (was free/malloc/realloc)
 		if (!qcvm->fielddefs)
 			Sys_Error ("PR_MergeEngineFieldDefs: out of memory (%d defs)", maxdefs);
 		memcpy(qcvm->fielddefs, olddefs, qcvm->progs->numfielddefs*sizeof(*qcvm->fielddefs));
 		if (olddefs != (ddef_t *)((byte *)qcvm->progs + qcvm->progs->ofs_fielddefs))
-			VR_HeapFree(olddefs);
+			VR_HeapFree(olddefs); // QVR: the counted heap (was free/malloc/realloc)
 
 		//allocate the extra defs
 		for (j = 0; j < countof(extrafields); j++)
@@ -2231,6 +2189,7 @@ static void PR_InitBuiltins (void)
 	}
 }
 
+// QVR BEGIN: a `= #0` builtin neither the engine's table nor the VR builtins (VR_OnProgsLoaded) bound...
 /*
 ===============
 PR_WarnUnboundBuiltins
@@ -2252,6 +2211,7 @@ static void PR_WarnUnboundBuiltins (void)
 			Con_DWarning ("builtin \"%s\" (#0) not implemented: calls to it return 0\n", name);
 	}
 }
+// QVR END
 
 /*
 ===============
@@ -2311,7 +2271,7 @@ PR_FindSavegameFields
 Determines which fields should be stored in savefiles
 ===============
 */
-// VR: whether the field is a vector field's _x, _y or _z (a float named so, at that vector's offset plus 0, 1 or 2):
+// QVR BEGIN: whether the field is a vector field's _x, _y or _z (a float named so, at that vector's offset plus 0, 1 or 2):
 // saved as part of the vector. The stock test (any name whose next-to-last character is '_') also dropped plain fields
 // such as vr_kd_chance_h from every save, so a loaded game's monsters had no knockdown chance and no shove, leg grab or
 // lift made an active ragdoll (archive/ROUND22.md, "No active ragdolls after a load").
@@ -2337,6 +2297,7 @@ static qboolean PR_IsVectorComponentField (const ddef_t *field)
 	}
 	return false;
 }
+// QVR END
 
 static void PR_FindSavegameFields (void)
 {
@@ -2344,7 +2305,7 @@ static void PR_FindSavegameFields (void)
 	for (i = 1; i < qcvm->progs->numfielddefs; i++)
 	{
 		ddef_t *field = &qcvm->fielddefs[i];
-		if (!PR_IsVectorComponentField (field)) // skip _x, _y, _z vars
+		if (!PR_IsVectorComponentField (field)) // skip _x, _y, _z vars (QVR: was the name's '_' test, above)
 			field->type |= DEF_SAVEGLOBAL;
 	}
 }
@@ -2410,7 +2371,7 @@ static void PR_FindFunctionRanges (void)
 	qcvm->functionsizes = (int *) Hunk_AllocName (qcvm->progs->numfunctions * sizeof (*order), "func_sizes");
 	mark = Hunk_LowMark ();
 
-	order = (int *) Hunk_Alloc (qcvm->progs->numfunctions * sizeof (*order));
+	order = (int *) Hunk_Alloc (qcvm->progs->numfunctions * sizeof (*order)); // QVR: was Hunk_AllocNoFill (zone.c has none now)
 	for (i = 0; i < qcvm->progs->numfunctions; i++)
 		order[i] = i;
 	qsort (order, qcvm->progs->numfunctions, sizeof (*order), &PR_CompareFunction);
@@ -2459,7 +2420,7 @@ static void PR_FillOffsetTables (void)
 		*passes[pass].maxofs = maxofs;
 
 		// alloc table and fill it with -1
-		data = *passes[pass].offsets = (int *) Hunk_AllocName ((maxofs + 1) * sizeof (int), passes[pass].allocname);
+		data = *passes[pass].offsets = (int *) Hunk_AllocName ((maxofs + 1) * sizeof (int), passes[pass].allocname); // QVR: was Hunk_AllocNameNoFill
 		for (i = 0; i <= maxofs; i++)
 			data[i] = -1;
 
@@ -2477,16 +2438,17 @@ PR_LoadProgs
 */
 qboolean PR_LoadProgs (const char *filename, qboolean fatal)
 {
-	int			i, builtincrc;
-	qboolean	known, is32;
+	int			i, builtincrc; // QVR: was int i (the built-in image's CRC)
+	qboolean	known, is32; // QVR: FTE's extended kinds (below)
 
 	PR_ClearProgs(qcvm);	//just in case.
 
-	// QVR (vmremove): no QuakeC interpreter. The server's progs is the game code's built-in image (vr_qccpp.cpp: its
+	// QVR BEGIN (vmremove): no QuakeC interpreter. The server's progs is the game code's built-in image (vr_qccpp.cpp: its
 	// tables, CRC progs.dat's at the switch); no progs file is read: CSQC's csprogs.dat is never loaded, and a mod's own
 	// progs.dat is refused (fatal: the server's spawn ends with the reason, VR_QCCpp_BuiltinProgs)
 	builtincrc = -1;
 	qcvm->progs = (dprograms_t *)VR_QCCpp_BuiltinProgs (filename, &com_filesize, &builtincrc, fatal);
+	// QVR END
 	if (!qcvm->progs)
 		return false;
 	Con_DPrintf ("Programs occupy %" SDL_PRIs64 "K.\n", com_filesize/1024);
@@ -2498,7 +2460,7 @@ qboolean PR_LoadProgs (const char *filename, qboolean fatal)
 	for (i = 0; i < (int) sizeof(*qcvm->progs) / 4; i++)
 		((int *)qcvm->progs)[i] = LittleLong ( ((int *)qcvm->progs)[i] );
 
-	// QVR: id's version 6 (16-bit statements and defs), or FTE's extended version 7 in its 16- or 32-bit kind (our
+	// QVR BEGIN: id's version 6 (16-bit statements and defs), or FTE's extended version 7 in its 16- or 32-bit kind (our
 	// own progs: FTEQCC -Ffte32). A compressed one, or another kind, is refused like a wrong version.
 	known = qcvm->progs->version == PROG_VERSION;
 	is32 = false;
@@ -2528,6 +2490,7 @@ qboolean PR_LoadProgs (const char *filename, qboolean fatal)
 			return false;
 		}
 	}
+	// QVR END
 
 	if (qcvm->progs->crc != PROGHEADER_CRC) // QVR: (the built-in image's: progdefs.h out of date)
 		Host_Error ("%s system vars have been modified, progdefs.h is out of date", filename);
@@ -2545,11 +2508,12 @@ qboolean PR_LoadProgs (const char *filename, qboolean fatal)
 	qcvm->knownstrings = NULL;
 	qcvm->firstfreeknownstring = NULL;
 	PR_SetEngineString("");
+	// QVR: was the defs' and statements' pointers set here (below, by the kind)
 
 	qcvm->globals = (float *)((byte *)qcvm->progs + qcvm->progs->ofs_globals);
 	pr_global_struct = (globalvars_t*)qcvm->globals;
 
-	// byte swap the lumps; a 16-bit progs' statements and defs are widened into the 32-bit in-memory form (its field
+	// QVR BEGIN: byte swap the lumps; a 16-bit progs' statements and defs are widened into the 32-bit in-memory form (its field
 	// defs on the heap, as PR_MergeEngineFieldDefs and PR_ClearProgs expect of defs not in the file)
 	if (is32)
 	{
@@ -2583,7 +2547,7 @@ qboolean PR_LoadProgs (const char *filename, qboolean fatal)
 		const ddef16_t *fd16 = (const ddef16_t *)((byte *)qcvm->progs + qcvm->progs->ofs_fielddefs);
 		qcvm->statements = (dstatement_t *) Hunk_AllocName (qcvm->progs->numstatements * sizeof(dstatement_t), "progsst");
 		qcvm->globaldefs = (ddef_t *) Hunk_AllocName (qcvm->progs->numglobaldefs * sizeof(ddef_t), "progsdef");
-		qcvm->fielddefs = (ddef_t *) VR_HeapMalloc (q_max(qcvm->progs->numfielddefs, 1) * sizeof(ddef_t));
+		qcvm->fielddefs = (ddef_t *) VR_HeapMalloc (q_max(qcvm->progs->numfielddefs, 1) * sizeof(ddef_t)); // QVR: the counted heap (was free/malloc/realloc)
 		if (!qcvm->fielddefs)
 			Sys_Error ("PR_LoadProgs: out of memory (%d field defs)", qcvm->progs->numfielddefs);
 		for (i = 0; i < qcvm->progs->numstatements; i++)
@@ -2628,6 +2592,7 @@ qboolean PR_LoadProgs (const char *filename, qboolean fatal)
 		if (qcvm->fielddefs[i].type & DEF_SAVEGLOBAL)
 			Host_Error ("PR_LoadProgs: pr_fielddefs[i].type & DEF_SAVEGLOBAL");
 	}
+	// QVR END
 
 	for (i = 0; i < qcvm->progs->numglobals; i++)
 		((int *)qcvm->globals)[i] = LittleLong (((int *)qcvm->globals)[i]);
@@ -2658,10 +2623,12 @@ qboolean PR_LoadProgs (const char *filename, qboolean fatal)
 
 	qcvm->effects_mask = PR_FindSupportedEffects ();
 
+	// QVR BEGIN: the VR builtins bound, the game code's image checked, unbound builtins told, Tracy's names
 	VR_OnProgsLoaded (); // QVR
 	VR_QCCpp_ProgsLoaded (); // QVR: the game code checks this progs is its image at the next call
 	PR_WarnUnboundBuiltins (); // QVR: after the VR builtins are bound
 	VR_TracyQCProgs (); // QVR: Tracy builds only; after VR_OnProgsLoaded bound the VR builtins
+	// QVR END
 
 	return true;
 }
@@ -2677,7 +2644,7 @@ static void ED_Nomonsters_f (cvar_t *cvar)
 		Con_Warning ("\"%s\" can break gameplay.\n", cvar->name);
 }
 
-static void PR_KnownStringsCheck_f (void);
+static void PR_KnownStringsCheck_f (void); // QVR: (vr/iw/pr_edict_kscheck.c)
 
 /*
 ===============
@@ -2728,6 +2695,7 @@ int NUM_FOR_EDICT(edict_t *e)
 	return b;
 }
 
+// QVR BEGIN: NUM_FOR_EDICT without the Host_Error, for code that may be handed an edict outside the...
 /*
 QVR: NUM_FOR_EDICT without the Host_Error, for code that may be handed an edict outside the live ones (hooks run while
 a saved game's edicts are parsed, state kept across a load): the number of an edict of the current VM's array below
@@ -2745,6 +2713,7 @@ int NUM_FOR_EDICT_CHECKED (const edict_t *e)
 	b /= qcvm->edict_size;
 	return b < qcvm->num_edicts ? (int)b : -1;
 }
+// QVR END
 
 int SAVE_NUM_FOR_EDICT (savedata_t *save, edict_t *e)
 {
@@ -2783,6 +2752,7 @@ static int PR_AllocStringSlot (void)
 	{
 		i = qcvm->numknownstrings++;
 		if (i >= qcvm->maxknownstrings)
+		// QVR BEGIN: realloc() (freed with free()), no longer Z_Realloc (archive/ROUND25.md, "Save crash:...
 		{	// QVR: realloc() (freed with free()), no longer Z_Realloc (archive/ROUND25.md, "Save crash: Z_Realloc"; "norealloc")
 			int newmax = qcvm->maxknownstrings + PR_STRING_ALLOCSLOTS;
 			const char **knownstrings;
@@ -2793,6 +2763,7 @@ static int PR_AllocStringSlot (void)
 			memset ((void *)(knownstrings + qcvm->maxknownstrings), 0, PR_STRING_ALLOCSLOTS * sizeof(char *));
 			qcvm->knownstrings = knownstrings;
 			qcvm->maxknownstrings = newmax;
+		// QVR END
 		}
 	}
 
@@ -2890,7 +2861,7 @@ void SaveData_Init (savedata_t *save)
 {
 	memset (save, 0, sizeof (*save));
 	save->buffersize = 48 * 1024 * 1024; // ad_sepulcher needs ~32 MB
-	save->buffer = (byte *) VR_HeapMalloc (save->buffersize);
+	save->buffer = (byte *) VR_HeapMalloc (save->buffersize); // QVR: the counted heap (was free/malloc/realloc)
 	if (!save->buffer)
 		Sys_Error ("SaveData_Init: couldn't allocate %d bytes", save->buffersize);
 }
@@ -2899,11 +2870,11 @@ void SaveData_Clear (savedata_t *save)
 {
 	if (save->file)
 		fclose (save->file);
-	VR_HeapFree (save->buffer);
+	VR_HeapFree (save->buffer); // QVR: the counted heap (was free/malloc/realloc)
 	memset (save, 0, sizeof (*save));
 }
 
-// QVR: a known string's pointer a save can read: valid (PR_IsValidString) and plausible (never the never-mapped first
+// QVR BEGIN: a known string's pointer a save can read: valid (PR_IsValidString) and plausible (never the never-mapped first
 // 64 KB, never above user space's 48 bits). A pointer that isn't (a corrupted slot: the old Z_Realloc's trailer once wrote
 // ZONEID over one, archive/ROUND25.md "Save crash: Z_Realloc") is saved as no string, told with Con_DPrintf (warn), and a
 // Debug build stops on its assertion.
@@ -2930,6 +2901,7 @@ static const char *SaveData_KnownString (int i, qboolean warn)
 	}
 	return str;
 }
+// QVR END
 
 void SaveData_Fill (savedata_t *save)
 {
@@ -2942,12 +2914,14 @@ void SaveData_Fill (savedata_t *save)
 		save->spawn_parms[i] = svs.clients->spawn_parms[i];
 	save->skill = current_skill;
 	save->time = qcvm->time;
+	// QVR BEGIN: the campaign, the map package, the titles
 	VR_SaveContext (save->vrcontext, sizeof (save->vrcontext)); // QVR: the campaign, the map package, the titles
 	save->vrbrushes = VR_SaveBrushLines (); // QVR: the runtime brushes (vr/vr_brushes.cpp)
 	save->vrdecals = VR_SaveDecalLines (); // QVR: the permanent decals (vr/vr_permdecals.cpp)
 	save->vrcoop = VR_SaveCoopLines (); // QVR: a coop game's per-player blocks (vr/vr_coopsave.cpp)
 	save->vrwet = VR_SaveWetLines (); // QVR: what is wet (vr/vr_drips.cpp)
 	save->vrpermanent = VR_SavePermanentLines (); // QVR: the map's permanent entities (vr/vr_permanent.cpp)
+	// QVR END
 
 	/* determine buffer size */
 	size = sizeof (*save->knownstrings) * qcvm->numknownstrings;
@@ -2958,15 +2932,16 @@ void SaveData_Fill (savedata_t *save)
 		if (sv.lightstyles[i])
 			size += strlen (sv.lightstyles[i]) + 1;
 
-	// QVR: the model precache list
+	// QVR BEGIN: the model precache list
 	for (i = 1; i < MAX_MODELS && sv.model_precache[i]; i++)
 		size += strlen (sv.model_precache[i]) + 1;
 	for (i = 1; i < MAX_SOUNDS && sv.sound_precache[i]; i++) // QVR: and the sound precache list
 		size += strlen (sv.sound_precache[i]) + 1;
+	// QVR END
 
 	for (i = 0; i < qcvm->numknownstrings; i++)
 	{
-		const char *str = SaveData_KnownString (i, true);
+		const char *str = SaveData_KnownString (i, true); // QVR: was the slot read as it was (SaveData_KnownString checks it)
 		if (str)
 			size += strlen (str) + 1;
 	}
@@ -2975,7 +2950,7 @@ void SaveData_Fill (savedata_t *save)
 	if (size > save->buffersize)
 	{
 		save->buffersize = size + size/2;
-		save->buffer = (byte *) VR_HeapRealloc (save->buffer, save->buffersize);
+		save->buffer = (byte *) VR_HeapRealloc (save->buffer, save->buffersize); // QVR: the counted heap (was free/malloc/realloc)
 		if (!save->buffer)
 			Sys_Error ("SaveData_Fill: failed to allocate %d bytes", save->buffersize);
 	}
@@ -3012,6 +2987,7 @@ void SaveData_Fill (savedata_t *save)
 			save->lightstyles[i] = "m";
 	}
 
+	// QVR BEGIN: the model precache list (the saved .modelindex values index it)
 	/* QVR: the model precache list (the saved .modelindex values index it) */
 	save->nummodels = 0;
 	for (i = 1; i < MAX_MODELS && sv.model_precache[i]; i++)
@@ -3033,11 +3009,12 @@ void SaveData_Fill (savedata_t *save)
 		save->numsounds = i;
 	}
 	save->progscrc = qcvm->crc;
+	// QVR END
 
 	/* known strings (contents) */
 	for (i = 0; i < qcvm->numknownstrings; i++)
 	{
-		const char *str = SaveData_KnownString (i, false);
+		const char *str = SaveData_KnownString (i, false); // QVR: (above)
 		if (str)
 		{
 			int len = strlen (str) + 1;
@@ -3067,7 +3044,7 @@ void SaveData_WriteHeader (savedata_t *save)
 	for (i = 0; i < MAX_LIGHTSTYLES; i++)
 		fprintf (save->file, "%s\n", save->lightstyles[i]);
 
-	// QVR: the build, the format and the model list (comments: COM_Parse skips them; VR_ReadSaveInfo reads them)
+	// QVR BEGIN: the build, the format and the model list (comments: COM_Parse skips them; VR_ReadSaveInfo reads them)
 	fprintf (save->file, "// qvr_save %d progs %04x build %s\n", save->vrcoop && *save->vrcoop ? VR_SAVE_FORMAT : VR_SAVE_FORMAT_SINGLE,
 		save->progscrc, VR_BuildVersion ());
 	for (i = 1; i <= save->nummodels; i++)
@@ -3086,6 +3063,7 @@ void SaveData_WriteHeader (savedata_t *save)
 		fputs (save->vrwet, save->file); // QVR: // qvrwet lines: what is wet
 	if (save->vrpermanent)
 		fputs (save->vrpermanent, save->file); // QVR: // qvrperm and qvrperme lines: the map's permanent entities
+	// QVR END
 
 	ED_WriteGlobals (save);
 }

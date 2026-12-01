@@ -14722,6 +14722,40 @@ Checklist tidy: no ticked line to retire; [New] (25 lines) sorted into sections 
 - `Misc/quakevr/iw_diff.py` (0.4 s): per Ironwail file lines, hunks, marked hunks, hunk classes a/b/c/d; `--batches`, `--md N`, `--check [--strict]` (off by default). Plan, one marker convention (`// QVR: why`, `// QVR BEGIN: why` / `// QVR END`) and the 9 batches: `IRONWAIL_ISOLATION.md`.
 - Totals vs base `1eabd0df`: 151 of 179 files touched, +28277/-7107, 4235 hunks, 58% marked (70% of lines), 1757 unmarked (123 include-only); the includes rounds split quakedef.h into 25 new headers and rewrote 54 files' include lists. No source edits.
 
+## iwmove7: batch B7 (server/QuakeC) isolated and marked (2026-12-01)
+
+- Files: world.c/h, sv_main/phys/user/move.c, server.h, pr_cmds/edict/exec.c, pr_comp.h, progs.h, progdefs.h. `iw_diff.py`:
+  B7 61% -> 100% marked, +3111/-1018 -> +2727/-1034; `--check --strict` has no line for them. No behaviour change.
+- Moved as they were (verbatim, one translation unit: `Quake/vr/iw/`): `pr_exec_run.c` (PR_ExecuteProgram's C++ run, its
+  calls and returns), `world_areaarray.c`, `world_areaedicts.c`, `world_ftehull.c`, `world_clipqvr.c`,
+  `pr_edict_svglobals.c`, `pr_edict_secondname.c`. The seat_state allowlist key of `sv_areaarrays` follows its move.
+- Marked: include lists get one `QVR BEGIN: includes` pair (the split headers' extern "C" opening inside it); each builtin
+  split into a `PFC_` value core plus its `PF_` wrapper is one `QVR BEGIN (qcidiom8/9)` block; restructured stretches
+  (SV_WriteSound/SV_StartSoundPitch, the pusher's candidate loop, SV_Physics' edict loop, SV_ReadClientMove, PR_LoadProgs'
+  FTE kinds and widening) one block each; replaced upstream lines carry `// QVR: was ...`.
+- Reverted: progdefs.h's empty extern "C" block, a stray blank line in world.c and progs.h, the braces added round
+  sv_main.c's U_LERPFINISH write.
+- Helpers used (scratch, not committed): auto-bracketing a weak hunk from its leading `// QVR:` comment; a PFC-split
+  bracketer. Worth folding into iw_diff.py if the other batches want them.
+## iwmove6: batch B6 (core + includes) isolated and marked (branch agent/iwmove6, 2026-12-01)
+
+- Batch B6 of `iw_diff.py --batches` (zone, common, cmd, cvar, quakedef.h, q_stdinc.h, q_sound.h, sys.h, mathlib, crc, wad,
+  bspfile.h, cfgfile.c, json, default_cfg.h, quakedef.c; 24 files): 43% marked -> 100%, `--check --strict` silent for them;
+  +2176/-1566 -> +1531/-1642 vs upstream. No behaviour change: whole definitions moved as they were, the rest is comments.
+- zone.c (+629/-682 -> +245/-758): its -682 is not reordered upstream text. The kept upstream functions are in upstream order
+  (checked definition by definition); the removed lines are Ironwail's allocators themselves (Z_TagMalloc, Z_Realloc, the
+  hunk's segments, the cache's LRU, Cache_TryAlloc, Memory_InitZone), replaced by ours over the heap ("nozone", "nohunk").
+  Our new definitions moved to `Quake/vr/iw/zone_{heap,hunk,usage,temp,cache,tracy}.c`; the upstream functions we rewrote in
+  place (Z_Free, Z_Malloc, Hunk_Check/Print/AllocInternal/FreeToLowMark, Cache_Flush/Print/Free/Check/Alloc, Memory_Init)
+  stay bracketed `QVR BEGIN/END`; removed ones get `// QVR: was ...`. Upstream-identical functions stay where they were.
+- Other moves: `vr/iw/common_parmimplied.c` (COM_CheckParmImplied), `common_packhash.c` (COM_PackHash, the probes),
+  `cmd_cbuf.c` (Cbuf_Reserve, the seat markers), `cmd_pending.c` (Cbuf_Pending, Cbuf_TailToFront), `cvar_reserve.c`
+  (Cvar_Reserve, Cvar_EnsureSorted), `mathlib_anglemod.c` (AngleMod360). seat_state_allowlist.txt / seat_local_reviewed.txt
+  follow the zone statics to their iw files.
+- Includes ("Keep the split", his decision 2026-12-01): the split q_*.h headers stay, quakedef.h is the umbrella over them;
+  each rewritten include list carries one `// QVR BEGIN: includes ...` / `// QVR END` pair. quakedef.h's empty
+  `extern "C" {}` pair (nothing inside) removed; whitespace-only edits reverted (common.c x3, q_stdinc.h).
+- Tools used (scratch only, not committed): a line-op applier (tag / was / block / move) driven by iw_diff's hunks.
 ## Zancle vendored from upstream master (branch agent/zanclemaster, 2026-12-01)
 
 - Upstream branch is now `master` (his word, 2026-12-01). Vendored `826841b2` (the merge of vittorioromeo/zancle#28, which
@@ -14789,6 +14823,48 @@ Checklist tidy: no ticked line to retire; [New] (25 lines) sorted into sections 
   vr_seat_test 68/2 ("seat 3 has none of flat play's / the hands' parts made"): the code is identical to origin/next,
   so not this branch's; ROUND26 last recorded 70/0.
 
+## Flat kick and shove throw 60% as hard (branch agent/kickpush3, 2026-12-01)
+
+His words 2026-12-01: kicked dogs fly 7-8 m; "I remember you added a cvar for this (that also includes the shove) ... tweak it
+so that pushes are 60% strong as what they are now."
+- The setting: `vr_flat_shove_push` (Advanced Settings > Movement > Locomotion > Shove Strength), 1 -> 0.6. A flat blow's
+  push is VR_Shove_HandsPush x vr_flat_shove_push, the kick's times `vr_flat_kick_push` (1.5, Debug > Tunables > Front Kick:
+  Game: Push) on top (VR_FlatShove, vr_melee_bash.cpp), so this one scales both. `vr_flat_kick_ragdoll_speed` (1.25) is
+  only the kick's extra speed on an active ragdoll's stagger; the headset's shoves (vr_shove_push_onehand/twohand) untouched.
+- Props kept: `vr_flat_blow_prop_speed` 160 -> 267 (it multiplies the same push): crate kicked/shoved 83.9/68.7 u/s,
+  barrel 95.8/71.4, as before.
+- Measured (vr_flat_kick_hit_test's new launch series, vrtesthall, a standing dog/grunt 44 units ahead, the game's
+  knockdown chance, seeded; farthest level travel over 3 s, game metres): at 1 -> 0.6: dog kicked 17.97 -> 7.96 m, dog
+  shoved 7.83 -> 4.00, grunt kicked 2.24 -> 2.47, grunt shoved 2.53 -> 3.13 (grunts topple from a stagger whose carry is
+  held at its limit: no real change; the dog is light and slides). The travel goes about by the push's square. With
+  vr_flat_kick_push 1 as well the dog kicked goes 3.55 m (not shipped: his ask was the 60%).
+- The exhausted grunt check (series 1) was "as far as rested": at 0.6 its stagger's carry is 69.4 against the rested one's
+  197.5 (held at the limit; 193 vs 197.5 at 1), so it is now "no farther than rested" (the bug it guarded was the whole
+  Quake slide out of stamina).
+- Test `vr_flat_kick_hit_test` 21/0 (4 new launch checks: under 9 m each, the farthest and a path every 0.25 s printed);
+  vr_flat_kick_test 14/0, flatmelee_test 12/0, tunables_test 13/0. Scene flatkick_launch (two dogs, a grunt).
+- His config (quakevr/ironwail.cfg, flat.cfg, *_my_settings.cfg) saves none of these, so the new default reaches him.
+## iwmove5: batch B5 (GL glue) isolated and marked (branch agent/iwmove5, 2026-12-01)
+
+- IRONWAIL_ISOLATION.md's five steps on B5 (gl_shaders.h/c, glquake.h, gl_rmain/rmisc/screen/draw/vidsdl/texmgr.c,
+  gl_texmgr.h, image.c/h, draw.h, screen.h, vid.h): every hunk vs base `1eabd0df` marked (76% before, 100% now),
+  `iw_diff.py --check --strict` has no line for them; the batch's diff +5445/-447 became +4091/-450.
+- Moved verbatim to `Quake/vr/iw/` (included at the same place): gl_shaders_strings, _multiview, _deferred, _async,
+  _reload; gl_draw_menurecolor, _texrect, _fillquad, _canvaspixels; gl_rmain_sceneviewport, _stereosingle;
+  gl_screen_seattiles, _nethud, _relight, _drawsbar; gl_texmgr_mipmapodd, _reloadalpha, _skippedbind;
+  gl_vidsdl_fbshadow, _loading; image_decodememory. Draw_KeepMenuGlyphSize's block stays in gl_draw.c (bracketed): it
+  has a function-local `static const` table the statics check rejects under Quake/vr. Hot render paths stay inline
+  (only whole definitions moved). The seat_state allowlist keys of the moved state now name the iw files.
+- gl_shaders.h's GLSL blocks are bracketed; inside a C macro the marker lines are `/* QVR BEGIN: why */ \` and
+  `/* QVR END */ \` (a `//` would end the macro), and one-line markers go before the continuation backslash.
+  gl_screen.c's and gl_vidsdl.c's `// seat-shared:` notes became `// QVR: seat-shared:`.
+- No code change: the 15 files with their iw blocks expanded equal the branch base once comments, whitespace and line
+  splices are stripped. Class d: gl_vidsdl.c's 3 whitespace hunks reverted; the rest is needed (includes rounds, C
+  linkage, splitscreen renames, GLSL ES's uint literals, the counted heap, zone.c's removed NoFill allocs): marked.
+- Tests: targeted baseline (selfchecks, animsmooth, vrtrailer, reload_magcollide, reload_gunshape, xr_runtime) green;
+  xr_runtime failed once ("vr_xr_unfocused_pause 0: the game runs on": a console line not seen) and passed on the rerun
+  (106/0): a flake, not GL glue. Smoke e1m1 with vr_shader_reload (the moved reload and queue code): shaders compiled
+  again, no errors.
 ## vrstartonly (round25)
 - vrstart's four world menu panels showed in Dimension of the Past's start (and any map loaded after vrstart): vr_worldui.cpp readMap() skipped re-reading when cl.worldmodel's pointer matched, but the next map's model reuses the slot. Now keyed on the model pointer, entity text pointer and file name. Checked headless (-game dopa): vrstart 4, e5start 0, start 0, vrstart 4, vrtutorial 5 (its own tutorial panels).
 
@@ -14820,3 +14896,56 @@ His flat note 2026-12-01 item 8 (both hands level, wrists ~90 degrees, "start ov
 - Build note: a tunable added or removed renumbers Quake/vr/tunables/*.hpp, but vr_tunables.cpp (which includes the .inc)
   was not rebuilt: the exe's table kept the old order and every renumbered tunable read its neighbour's value
   ("tune: no tuning constant"). Touch vr_tunables.cpp after gen_tunable_areas.py.
+## iwmove4: batch B4 (model/world drawing) isolated and marked (branch agent/iwmove4, 2026-12-01)
+
+- Batch B4 of `iw_diff.py --batches` (14 files: r_alias, r_world, r_brush, r_sprite, r_part, gl_mesh, gl_model.c/h,
+  gl_rlight, gl_refrag, gl_sky, gl_fog, gl_warp, render.h): 69% -> 100% hunks marked, `--check --strict` silent for them;
+  +5177/-381 -> +3375/-388 vs upstream (r_alias +1930 -> +1172, r_world +1454 -> +844, gl_mesh +386 -> +165). No behaviour change.
+- Moved as they were into `Quake/vr/iw/` (whole new definitions only, included at the same place, so the hot render paths
+  stay in their translation unit): r_alias_meshpool, r_alias_posedbox (posed boxes, cull stats: 531 lines), r_alias_wounds,
+  r_alias_sortdepth; r_world_bmodelwounds, r_world_arrays (merges, pre-merges, the arrays' draws, qfov3's one pass: 364
+  lines), r_world_calltextures, r_world_fragments, r_world_solidsplit, r_world_liquidmesh; r_brush_runtime; r_sprite_copies,
+  r_sprite_soft; gl_mesh_pools; gl_model_surfhash, gl_model_reload, gl_model_entsubmodels, gl_model_aliassortkey;
+  gl_rlight_holdspoint; gl_fog_check. Each block a verbatim run of origin/next's lines; the 14 files with their blocks
+  expanded equal origin/next once comments and whitespace are stripped. 13 seat_state allowlist keys renamed to the blocks.
+- Upstream code that the VR refactors split (R_DrawAliasModel_Real's transform, R_ChooseBModelProgram's dither,
+  R_AddBModelCall's texture choice) stays in place, bracketed. Class d: 3 cosmetic edits reverted (gl_fog.c `;}`,
+  r_world.c `=ent`, `=zfix`); the Hunk_*NoFill calls stay `Hunk_Alloc*` (zone.c has none), marked.
+- Tests: build 0 warnings; smoke e1m1 with the moved commands (vr_fog_check 1002/0, mod_surfhash, r_alias_pool_info);
+  permdecal_test, stereo_single_es_test, animsmooth_test.
+## Sharpening on top of DLSS (branch agent/dlsssharpen, 2026-12-01)
+- His ask (words_1201flat2 item 4): flat Sharpening (vr_flat_upscale_sharpness, default 0.5) now works under Upscaling DLSS: RCAS alone (the FSR pass's sharpening, same strength mapping) runs on DLSS's full-size output, after the warp (blood, flashes) and before the HUD/menus, exactly where FSR's RCAS runs. DLSS's own sharpness is deprecated in current SDKs, so it is never set. The Scaling page's flat Sharpening row is no longer dimmed under DLSS; its help names DLSS.
+- How: vr_upscale.cpp: VR_FlatUpscaling returns 1 at the same size when VR_DlssDrawn() and the sharpness is above 0, so R_WarpScaleView warps into the upscaler's source and VR_FlatUpscaleResolve runs resampleWith's native path (sharpenAtNative, as vr_upscale_sharpen_native does for the eyes). No gl_* file touched. Splitscreen: per seat tile (VR_DlssDrawn is per view). FlatResolveStats.sharpens counts these passes.
+- VR: DLSS is flat-only (vr_dlss.hpp), so nothing changes for the eyes (vr_upscale_sharpness keeps sharpening FSR/NIS, and RCAS at scale 1 with vr_upscale_sharpen_native). A VR mock run with Upscaling DLSS chosen and FSR sharpening on the eyes ran clean.
+- Tests: vr_dlss_test checks the sharpen passes (every frame above 0, none at 0); dlss_test.sh's DLAA case now runs at Sharpening 0 (4/0 runs, real DLSS). split_upscale_test.sh 94/0, flatscale_test.sh 18/0, settings_page_test 23/0. Flat pair (DLSS Quality, e1m1 start, sharpness 0 vs 0.5, same frame): mean abs diff 0.23/255, 0.4% pixels > 2, Laplacian energy 6.65 -> 7.42 (+12%).
+- Open: the 0.5 default now sharpens DLSS players' view too (it was ignored before); 0 turns it off.
+
+## compdbmsvc: compile_commands.json works with MSYS2 clangd
+
+Misc/quakevr/compile_db.py now inserts -imsvc entries (MSVC STL + atlmfc, Windows SDK ucrt/um/shared/winrt, found from the clang-cl path inside VS) into every entry, so a clangd that cannot locate VS (MSYS2 22.1.8) resolves <initializer_list>, <sys/types.h>. Before: MSYS2 clangd --check errors 3/1/0/5/0 (InitializerList.hpp, vr_hands.cpp, combat.cpp, sv_phys.c, vr_hands.hpp); after 0/0/0/0/0 on both MSYS2 and VS clangd. Rerun Misc/quakevr/compile_db.py to refresh the root database. No .clangd needed.
+## braidrelief (2026-12-01)
+vr_rope_braid_relief default 0.8 -> 1.2 (tunables.inc + rope hpp); shader unchanged, colour untouched. Shots: scratch/braid_0.8.png, braid_1.2.png (vr_rope_test in vrropes, not a close up).
+
+## Ironwail isolation, batch B8 host + audio (branch agent/iwmove8, 2026-12-01)
+- IRONWAIL_ISOLATION.md's five steps on host.c, every snd_* and bgmusic* (27 files): all 100% marked, `iw_diff.py
+  --check --strict` has no line for them. Batch: +2771/-347, 66% marked -> +1804/-342, 100%.
+- Per file (+/- vs upstream, marked before -> 100%): host.c +680/-131 87% -> +635/-131; snd_dma.c +820/-46 77% ->
+  +313/-46; snd_mix.c +583/-61 66% -> +349/-61; snd_vorbis.c +206/-28 17% -> +129/-18; bgmusic.c +169/-48 29% ->
+  +65/-53; snd_mem.c 57% (+138/-11), snd_sdl.c 17% (+61/-4), snd_codec.c +52/-3 33% -> +11/-3; the 19 small codec
+  files and headers (includes rounds, the counted heap) 0-50% -> 100% at the same size or +1-2 lines.
+- Moved as they were to `Quake/vr/iw/` (25 files, included at the same place): host_clearseats, host_keepmapmodels,
+  host_autosavenow, host_nextseat, host_fixedclock (its include above _Host_Frame's comment); snd_dma_seats, _sfxlist,
+  _mixstate, _mixstats, _forget, _cutoffs, _defer, _seatambient, _mixpool, _soundtime, _mixjob; snd_mix_transfertest,
+  _seatlevels, _seatwater, _desk, _paintrate; snd_vorbis_state, snd_vorbis_stb; snd_codec_openat; bgmusic_streamexts,
+  bgmusic_decode. Kept inline, bracketed: Host_SendPrespawn (upstream's prespawn lines as a function), snd_mix.c's
+  tests' lowpass and shadow filters (their function-local statics would fail the statics check under vr/), the paint
+  loop's S_PaintChannel (upstream's loop body).
+- One reorder, no behaviour change: snd_vorbis.c's S_VORBIS_CodecInitialize/Shutdown back at upstream's place (the
+  `#if VORBIS_HAVE_LIB` split around them); the trailing blank line upstream has restored. Everything else is token for
+  token origin/next's once the iw blocks are inlined (scratch/iwmove8_same.py).
+- seat_state_allowlist.txt: the 9 moved snd_dma.c variables listed under their iw files (renamed, nothing added).
+## iwmove9 (B9 platform/build/rest + the plan's last step)
+B9 is 100% marked (50% before): include rewrites got `QVR BEGIN/END: includes` pairs, hooks `// QVR: ...`, 30 blocks of 4+ lines bracketed (`--check --strict` is silent for B9); `Makefile.w64`'s cosmetic win32 -> win64 comment edit reverted. `iw_diff.py` counts a deleted file as marked. Added `iw_markers` to qvr_checks (`iw_diff.py --check --strict`): REPORTING-ONLY (non-fatal in `main.cpp`'s allEntries) because B8 (host + audio, 66%) is not shipped: flip its `fatal` to true when iwmove8 is in. IRONWAIL_ISOLATION.md / IRONWAIL_DIFF.md totals regenerated (97% marked, +21098/-7272). `seat_state --tighten` dropped 40 stale allowlist entries (not ~53).
+- iw_markers (qvr_checks: iw_diff.py --check --strict) made fatal: every batch reads 100% marked; `qvr_checks all` green.
+- Tests: smoke e1m1; vr_snd_wrap_test 5/0, vr_snd_mixcheck_test 4/0, vr_voice_test 38/0 (with -Sound); questogg 12/0;
+  music_test 5/2 and vr_snd_test 45/1 ("distance: in sight") are the known pre-existing failures. 0 build warnings.

@@ -22,12 +22,15 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef __CDAUDIO_H
 #define __CDAUDIO_H
 
+// QVR BEGIN: C linkage for the VR module
+// QVR: q_defs.h, and C linkage for the VR module's C++
 #include "q_defs.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
+// QVR END
 int	CDAudio_Init (void);
 int	CDAudio_Play (byte track, qboolean looping);
 	/* returns 0 for success, -1 for failure. */
@@ -37,8 +40,11 @@ void	CDAudio_Resume (void);
 void	CDAudio_Shutdown (void);
 void	CDAudio_Update (void);
 
+// QVR BEGIN: C linkage for the VR module
+// QVR: end of the C linkage
 #ifdef __cplusplus
 }
 #endif
+// QVR END
 #endif	/* __CDAUDIO_H */
 

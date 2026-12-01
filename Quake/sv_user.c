@@ -21,6 +21,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 // sv_user.c -- server code for moving users
 
+// QVR BEGIN: includes (the quakedef.h split: this file's own)
 #include "q_defs.h"
 #include <string.h>
 #include <math.h>
@@ -46,6 +47,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_api_phys.h"
 #include "vr/vr_api_client.h"
 #include "cvar_type.h"
+// QVR END
 
 edict_t	*sv_player;
 
@@ -146,6 +148,7 @@ void SV_UserFriction (void)
 {
 	float	*vel;
 	float	speed, newspeed, control;
+	// QVR: was vec3_t start, stop; trace_t trace (the edge test: VR_HullOverDropoff)
 	float	friction;
 
 	vel = velocity;
@@ -260,8 +263,8 @@ void SV_WaterMove (void)
 	float carrymax = sv_maxspeed.value * VR_CarryMoveScale (sv_player); // QVR: cap sprint/diagonal carry speed too
 	if (wishspeed > carrymax)
 	{
-		VectorScale (wishvel, carrymax/wishspeed, wishvel);
-		wishspeed = carrymax;
+		VectorScale (wishvel, carrymax/wishspeed, wishvel); // QVR: was sv_maxspeed.value (carrymax, above)
+		wishspeed = carrymax; // QVR
 	}
 	wishspeed *= 0.7;
 
@@ -319,12 +322,14 @@ new, alternate noclip. old noclip is still handled in SV_AirMove
 */
 void SV_NoclipMove (void)
 {
-	vec3_t	level; // QVR
+	// QVR BEGIN: a headset's flies as its stick walks
+	vec3_t	level;
 
 	if (VR_NoclipAngles (sv_player, level)) // QVR: a headset's flies as its stick walks (the head's yaw), up by upmove
 		AngleVectors (level, forward, right, up);
 	else
 		AngleVectors (sv_player->v.v_angle, forward, right, up);
+	// QVR END
 
 	velocity[0] = forward[0]*cmd.forwardmove + right[0]*cmd.sidemove;
 	velocity[1] = forward[1]*cmd.forwardmove + right[1]*cmd.sidemove;
@@ -351,7 +356,7 @@ void SV_AirMove (void)
 	float		fmove, smove;
 	float		maxspeed; // QVR
 
-	// QVR: the head steers. Walking takes its yaw alone: pitched, forward's level part shrank (320 asked at 320 the most:
+	// QVR BEGIN: the head steers. Walking takes its yaw alone: pitched, forward's level part shrank (320 asked at 320 the most:
 	// looking 30 degrees down ran 277) and a diagonal turned towards the side; rolled, the side tilted. Flying, it all counts.
 	{
 		const float *steer = VR_MoveAngles (sv_player, sv_player->v.angles);
@@ -361,6 +366,7 @@ void SV_AirMove (void)
 			steerangles[PITCH] = steerangles[ROLL] = 0.f;
 		AngleVectors (steerangles, forward, right, up);
 	}
+	// QVR END
 
 	fmove = cmd.forwardmove;
 	smove = cmd.sidemove;
@@ -379,7 +385,8 @@ void SV_AirMove (void)
 
 	VectorCopy (wishvel, wishdir);
 	wishspeed = VectorNormalize(wishdir);
-	maxspeed = sv_maxspeed.value; // QVR: tired, slower (vr_stamina_speed)
+	// QVR BEGIN: tired, carrying, heavy or crouched, slower (vr_stamina_speed); straight at a live enemy near, slower
+	maxspeed = sv_maxspeed.value;
 	if (sv_player->v.movetype != MOVETYPE_NOCLIP)
 	{
 		maxspeed *= VR_StaminaSpeedScale (sv_player) * VR_CarryMoveScale (sv_player) * VR_HeavyMoveScale (sv_player);
@@ -387,15 +394,16 @@ void SV_AirMove (void)
 	}
 	if (wishspeed > maxspeed)
 	{
-		VectorScale (wishvel, maxspeed/wishspeed, wishvel); // QVR: maxspeed: stamina
+		VectorScale (wishvel, maxspeed/wishspeed, wishvel);
 		wishspeed = maxspeed;
 	}
-	if (sv_player->v.movetype == MOVETYPE_WALK) // QVR: straight at a live enemy near it, slower (vr_closequarters)
+	if (sv_player->v.movetype == MOVETYPE_WALK) // straight at a live enemy near it, slower (vr_closequarters)
 	{
 		VR_CloseQuartersMove (sv_player, wishvel);
 		VectorCopy (wishvel, wishdir);
 		wishspeed = VectorNormalize (wishdir);
 	}
+	// QVR END
 
 	if ( sv_player->v.movetype == MOVETYPE_NOCLIP)
 	{	// noclip
@@ -496,6 +504,8 @@ SV_ReadClientMove
 */
 void SV_ReadClientMove (usercmd_t *move)
 {
+	// QVR BEGIN: the move read into locals and run by VR_ApplyClientMove (below: pings, angles, buttons, impulse;
+	// a remote client's QVR_CLC_MOVES run each through it too)
 	int		i;
 	vec3_t	angle;
 	float	time;
@@ -523,7 +533,7 @@ void SV_ReadClientMove (usercmd_t *move)
 	i = MSG_ReadByte ();
 
 	(void) move; // (host_client->cmd: VR_ApplyClientMove's)
-	VR_ApplyClientMove (host_client, time, angle, forward, side, up, bits, i); // QVR: (a remote client's QVR_CLC_MOVES run each through it too)
+	VR_ApplyClientMove (host_client, time, angle, forward, side, up, bits, i);
 	VR_ReadMoveExtras (host_client); // QVR
 }
 
@@ -555,6 +565,7 @@ void VR_ApplyClientMove (client_t *client, float time, const float *angle, int f
 
 	if (impulse)
 		client->edict->v.impulse = impulse;
+	// QVR END
 }
 
 /*
@@ -587,6 +598,7 @@ nextmsg:
 
 		MSG_BeginReading ();
 
+		// QVR BEGIN: (B20) only its QVR_CLC_MOVES (idempotent by their numbers: the moves a newer one's...
 		if (net_stalemessage)
 		{
 			// QVR: (B20) only its QVR_CLC_MOVES (idempotent by their numbers: the moves a newer one's repeats no longer
@@ -595,6 +607,7 @@ nextmsg:
 				VR_ReadStaleQvrMoves (host_client);
 			goto nextmsg;
 		}
+		// QVR END
 
 		while (1)
 		{
@@ -685,6 +698,7 @@ nextmsg:
 					ret = 1;
 				else if (q_strncasecmp(s, "ban", 3) == 0)
 					ret = 1;
+				// QVR BEGIN: Debug > Cheats and Recording's (vr_cheats.cpp: not in deathmatch)
 				else if (q_strncasecmp(s, "vr_scene_clean", 14) == 0 || q_strncasecmp(s, "vr_scene_count", 14) == 0)
 					ret = 1; // QVR: Debug > Cheats and Recording's (vr_cheats.cpp: not in deathmatch)
 				else if (q_strncasecmp(s, "vr_nav_follow_ask ", 18) == 0)
@@ -722,9 +736,10 @@ nextmsg:
 
 				if (ret == 1 && !VR_ClientCommandBudget (s))
 					ret = 2; // QVR: over his commands' budget (vr_server.cpp): dropped, the message read on
+				// QVR END
 				if (ret == 1)
 					Cmd_ExecuteString (s, src_client);
-				else if (ret == 0)
+				else if (ret == 0) // QVR: was else (ret 2: dropped quietly, above)
 					Con_DPrintf("%s tried to %s\n", host_client->name, s);
 				break;
 
@@ -736,6 +751,7 @@ nextmsg:
 				SV_ReadClientMove (&host_client->cmd);
 				break;
 
+			// QVR BEGIN: a client's voice frames (vr/vr_voicerelay.cpp, B10v)
 			case QVR_CLC_VOICE: // QVR: a client's voice frames (vr/vr_voicerelay.cpp, B10v)
 				if (!VR_ReadVoice (host_client))
 				{
@@ -751,6 +767,7 @@ nextmsg:
 					return false;
 				}
 				break;
+			// QVR END
 			}
 		}
 	} while (ret == 1);

@@ -23,12 +23,14 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef _QUAKE_CMD_H
 #define _QUAKE_CMD_H
 
+// QVR BEGIN: includes (the includes rounds); C++ linkage (the whole header)
 #include "q_defs.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
+// QVR END
 // cmd.h -- Command buffer and command execution
 
 //===========================================================================
@@ -55,11 +57,13 @@ void Cbuf_AddText (const char *text);
 // the text is added to the end of the command buffer.
 
 void Cbuf_InsertText (const char *text);
+// QVR BEGIN: the length of the text still to run
 int Cbuf_Pending (void);			// QVR: the length of the text still to run
 const char *Cbuf_PendingText (void);	// QVR: that text (Cbuf_Pending bytes, not NUL-terminated)
 void Cbuf_DropPending (void);		// QVR: dropped (vr_waitquiton holds it aside)
 extern const char *cmd_before_stuffcmds; // QVR: run once just before the command line's +commands (stuffcmds; host.c)
 void Cbuf_TailToFront (int bytes);	// QVR: its last `bytes` moved to run next (vr_mock_key: a key's bind)
+// QVR END
 // when a command wants to issue other commands immediately, the text is
 // inserted at the beginning of the buffer, before any remaining unexecuted
 // commands.
@@ -162,7 +166,7 @@ qboolean Cmd_IsReservedName (const char *name);
 qboolean Cmd_IsGamepadAltModifier (const char *name);
 
 #ifdef __cplusplus
-}
+} // QVR: C++ linkage (the whole header)
 #endif
 #endif	/* _QUAKE_CMD_H */
 

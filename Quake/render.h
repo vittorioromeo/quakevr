@@ -23,9 +23,11 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef _QUAKE_RENDER_H
 #define _QUAKE_RENDER_H
 
+// QVR BEGIN: includes (includes rounds: quakedef.h split)
 #include "q_defs.h"
 #include "protocol.h"
 #include "vid.h"
+// QVR END
 
 // refresh.h -- public interface to refresh functions
 
@@ -34,9 +36,11 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #define	TOP_RANGE		16			// soldier uniform colors
 #define	BOTTOM_RANGE	96
 
+// QVR BEGIN: C linkage for the C++ files
 #ifdef __cplusplus
 extern "C" {
 #endif
+// QVR END
 
 //=============================================================================
 
@@ -106,7 +110,7 @@ typedef struct entity_s
 	vec3_t					trailorg;		// previous particle trail point
 } entity_t;
 
-#include "refdef.h"
+#include "refdef.h" // QVR: was the refdef_t struct here (now refdef.h: includes split)
 
 
 //
@@ -139,7 +143,7 @@ void R_TeleportSplash (vec3_t org);
 
 void R_PushDlights (void);
 
-#ifdef __cplusplus
+#ifdef __cplusplus // QVR: C linkage for the C++ files
 }
 #endif
 #endif	/* _QUAKE_RENDER_H */

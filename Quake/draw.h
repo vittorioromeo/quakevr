@@ -23,12 +23,14 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef _QUAKE_DRAW_H
 #define _QUAKE_DRAW_H
 
+// QVR BEGIN: includes (includes rounds) and C linkage for the C++ files
 #include "wad.h"
 #include "screen.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
+// QVR END
 
 // draw.h -- these are the only functions outside the refresh allowed
 // to touch the vid buffer
@@ -80,8 +82,10 @@ void GL_SetCanvasColor (float r, float g, float b, float a);
 void GL_PushCanvasColor (float r, float g, float b, float a);
 void GL_PopCanvasColor (void);
 
+// QVR BEGIN: C linkage for the C++ files
 #ifdef __cplusplus
 }
 #endif
+// QVR END
 #endif	/* _QUAKE_DRAW_H */
 

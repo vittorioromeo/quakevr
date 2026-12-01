@@ -21,6 +21,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 // sv_move.c -- monster movement
 
+// QVR BEGIN: includes (the quakedef.h split: this file's own)
 #include "q_defs.h"
 #include <stdlib.h>
 #include <math.h>
@@ -34,6 +35,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "world.h"
 #include "vr/vr_api_progs.h"
 #include "vr/vr_api_phys.h"
+// QVR END
 
 #define	STEPSIZE	18
 
@@ -156,10 +158,12 @@ qboolean SV_movestep (edict_t *ent, vec3_t move, qboolean relink)
 			{
 				if ( ((int)ent->v.flags & FL_SWIM) && SV_PointContents(trace.endpos) == CONTENTS_EMPTY )
 					return false;	// swim monster left water
+				// QVR BEGIN: never nearer a hurting field (vr/vr_hull.cpp)
 				if (VR_MonsterAvoidsField (ent, oldorg, trace.endpos))
 					return false;	// QVR: never nearer a hurting field (vr/vr_hull.cpp)
 				if (VR_MonsterShaftStep (ent, oldorg, trace.endpos))
 					return false;	// QVR: not into a raised lift's shaft (vr/vr_navshaft.cpp)
+				// QVR END
 
 				VectorCopy (trace.endpos, ent->v.origin);
 				if (relink)
@@ -181,12 +185,13 @@ qboolean SV_movestep (edict_t *ent, vec3_t move, qboolean relink)
 
 	trace = SV_Move (neworg, ent->v.mins, ent->v.maxs, end, false, ent);
 
-	// Quake VR: an "all solid" from the raised start is tried from the wished height too, as a start in solid is. A hull
+	// QVR BEGIN: an "all solid" from the raised start is tried from the wished height too, as a start in solid is. A hull
 	// trace that starts in solid stops as "all solid" at the first plane with solid past it (SV_QuakeHullCheck), though
 	// it would come out lower down: under a low lintel the raised box is in it, and a split plane through the lintel (the
 	// gap blockers', vr_hull_holes, split e1m1's doorway lintels so) ended the step there: grunts stood stuck at doorways.
 	// Where the whole way down is solid the lower start is too, so that still fails.
-	if (trace.startsolid || trace.allsolid)
+	// QVR END
+	if (trace.startsolid || trace.allsolid) // QVR: was if (trace.allsolid) return false; if (trace.startsolid)
 	{
 		neworg[2] -= STEPSIZE;
 		trace = SV_Move (neworg, ent->v.mins, ent->v.maxs, end, false, ent);
@@ -209,10 +214,12 @@ qboolean SV_movestep (edict_t *ent, vec3_t move, qboolean relink)
 		return false;		// walked off an edge
 	}
 
+	// QVR BEGIN: never nearer a hurting field (a togglewall that hurts: vr/vr_hull.cpp)
 	if (VR_MonsterAvoidsField (ent, oldorg, trace.endpos))
 		return false;	// QVR: never nearer a hurting field (a togglewall that hurts: vr/vr_hull.cpp)
 	if (VR_MonsterShaftStep (ent, oldorg, trace.endpos))
 		return false;	// QVR: not into a raised lift's shaft where it has no reason to be (vr/vr_navshaft.cpp)
+	// QVR END
 
 // check point traces down for dangling corners
 	VectorCopy (trace.endpos, ent->v.origin);
@@ -415,16 +422,20 @@ SV_MoveToGoal
 
 ======================
 */
+// QVR BEGIN (qcidiom9): the builtin's core, PFC_movetogoal, for the C++ game code (its OFS_RETURN write kept: its value)
 void SV_MoveToGoal (void)
 {
 	PFC_movetogoal (G_FLOAT(OFS_PARM0));
 }
-void PFC_movetogoal (float dist) /* QVR (qcidiom9): the core (the builtin's OFS_RETURN write kept: its value) */
+void PFC_movetogoal (float dist)
+// QVR END
 {
 	edict_t		*ent, *goal;
+	// QVR: was float dist (the parameter now)
 
 	ent = PROG_TO_EDICT(pr_global_struct->self);
 	goal = PROG_TO_EDICT(ent->v.goalentity);
+	// QVR: was dist = G_FLOAT(OFS_PARM0)
 
 	if ( !( (int)ent->v.flags & (FL_ONGROUND|FL_FLY|FL_SWIM) ) )
 	{
@@ -436,7 +447,7 @@ void PFC_movetogoal (float dist) /* QVR (qcidiom9): the core (the builtin's OFS_
 	if ( PROG_TO_EDICT(ent->v.enemy) != qcvm->edicts &&  SV_CloseEnough (ent, goal, dist) )
 		return;
 
-// QVR: out of a raised lift's shaft first, when it has no reason there (vr/vr_navshaft.cpp; NAVMESH.md 24)
+// QVR BEGIN: out of a raised lift's shaft first, when it has no reason there (vr/vr_navshaft.cpp; NAVMESH.md 24)
 	{
 		const float out = VR_MonsterShaftOut (ent);
 		if (out >= 0.f)
@@ -446,9 +457,10 @@ void PFC_movetogoal (float dist) /* QVR (qcidiom9): the core (the builtin's OFS_
 			return;
 		}
 	}
+// QVR END
 
 // bump around...
-	if ( (VR_ServerRandom()&3)==1 ||
+	if ( (VR_ServerRandom()&3)==1 || // QVR: was rand() (the server's own stream: demos and tests repeat)
 	!SV_StepDirection (ent, ent->v.ideal_yaw, dist))
 	{
 		SV_NewChaseDir (ent, goal, dist);

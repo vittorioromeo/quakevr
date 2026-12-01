@@ -23,8 +23,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef __BSPFILE_H
 #define __BSPFILE_H
 
+// QVR BEGIN: includes (the includes rounds: explicit headers for quakedef.h's split)
 #include "q_defs.h"
 
+// QVR END
 // upper design bounds
 
 #define	MAX_MAP_HULLS		4
@@ -73,10 +75,12 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #define	TOOLVERSION	2
 
+// QVR BEGIN: C++ linkage (the whole header)
 #ifdef __cplusplus
 extern "C" {
 #endif
 
+// QVR END
 typedef struct
 {
 	int		fileofs, filelen;
@@ -326,7 +330,7 @@ typedef struct
 
 
 #ifdef __cplusplus
-}
+} // QVR: C++ linkage (the whole header)
 #endif
 #endif	/* __BSPFILE_H */
 
