@@ -14083,6 +14083,15 @@ past them at 250 u/s left them hanging down at full stretch.
 - Open: the frame strip (`vr_flatmantle_test 1 4` with -Out) gave "no screenshots" in the headless run: not looked into;
   an armed hand's wrist leaves its arm by up to 2.3 units for a few frames as it goes back to its weapon pose after the
   push off with the body still leant in; VR's body is unchanged (its hands are the controllers; not checked).
+- (mantleholster, his flat note 2026-12-01: holsters and pouches "move backwards significantly and detach from the body")
+  The gear's carrier, `avatar::Follower` (vr_avatar.cpp: every holster, both pouches, chestAnchor), now poses its trunk
+  from the same leant-in state as pose() (`drawnLean`: `climb::mantleLeanPosed()`, the lean as last posed, your own flat
+  body only); its upright reference unchanged. VR has no lean (mantleLean is flat third person only), so nothing to fix
+  there. The frame strip's "no screenshots": its `screenshot` was added after the script's waits and quit (now
+  `Cbuf_InsertText`). Test: vr_flatmantle_test in third person checks the hips' holsters and both pouches in the drawn
+  pelvis's frame against where they sat standing: 18.7 units off before, 1.7 at most after (limit 3); flatslide_test runs
+  it (31/0). Review strip: qvr-kit/review/1201flat/mantleholster_midmantle.png. flatslidepose's 3 vrtesthall failures
+  (15:15 p-20 "drawn off pose") are on next already (the same with the change off).
 ## DLSS, flat TAA and FSR in each splitscreen tile (branch agent/splitdlss, 2026-12-01)
 
 His words (2026-12-01, item 20): "DLSS and upscaling do not seem to be correctly applied in splitscreen mode."
