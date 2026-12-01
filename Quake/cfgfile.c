@@ -19,6 +19,7 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
  */
 
+// QVR BEGIN: includes (the includes rounds: explicit headers for quakedef.h's split)
 #include "q_defs.h"
 #include <stdio.h>
 #include <string.h>
@@ -27,6 +28,7 @@
 #include "common.h"
 #include "zone.h"
 #include "cvar.h"
+// QVR END
 
 
 static fshandle_t		*cfg_file;

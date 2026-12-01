@@ -26,6 +26,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 // quakedef.h -- primary header for client
 
+// QVR BEGIN: includes (the includes rounds: quakedef.h split into the q_*.h headers; the umbrella over them)
 #include "q_version.h"
 
 #ifndef RC_INVOKED // skip the rest of the file when compiling resources
@@ -99,13 +100,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_alloccount.h"
 
 #endif /* RC_INVOKED */
+// QVR END
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
-#ifdef __cplusplus
-}
-#endif
 #endif	/* QUAKEDEFS_H */
 

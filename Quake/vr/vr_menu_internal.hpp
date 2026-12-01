@@ -766,8 +766,9 @@ void allowTwoHands(int slot);
 extern int handCalPageOwn;
 extern int itemCollectionPageMode;
 // (dlssopts, his words 2026-12-01 item 1) The antialiasing rows another one leaves without effect, dimmed with why:
-// Antialiasing (MSAA) under TAA or DLSS (msaaRowsOff: the reason or null); TAA, TAA Sharpening, Render Scale and the
-// upscaler's Sharpening under flat DLSS (flatDlssOn). aaRowsState: both as bits, a page built for others built again.
+// Antialiasing (MSAA) under TAA or DLSS (msaaRowsOff: the reason or null); TAA, TAA Sharpening and Render Scale under
+// flat DLSS (flatDlssOn; the upscaler's Sharpening stays: dlsssharpen sharpens DLSS's output). aaRowsState: both as
+// bits, a page built for others built again.
 [[nodiscard]] const char* msaaRowsOff();
 [[nodiscard]] bool flatDlssOn();
 [[nodiscard]] int aaRowsState();

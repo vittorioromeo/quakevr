@@ -7,6 +7,8 @@
 #     the exe; the build only copies the module): every frame's view through DLSS, the output at the view's size, the
 #     render size the mode's, no failure; no MSAA under it and no TAA resolve on top (Quality with Antialiasing 4x, Full
 #     shading and flat TAA on: DLSS does the antialiasing in their place, TEMPORAL.md 9a.8).
+#  Sharpening (vr_flat_upscale_sharpness, dlsssharpen): RCAS on DLSS's output every frame above 0 (Quality, Ultra
+#  Performance at the default 0.5), never at 0 (DLAA).
 # Each run ends on "dlss_test: N passed, M failed".
 AGENT=${1:?agent}
 KIT=${KIT:-C:/OHWorkspace/qvr-kit}
@@ -17,7 +19,7 @@ one() { # <settings>
         | grep -q "^dlss_test: [1-9][0-9]* passed, 0 failed" || fails=$((fails + 1))
 }
 one "vr_nvidia_force_unavailable 5; vid_fsaa 4"
-one "vr_flat_dlss_mode 0"
+one "vr_flat_dlss_mode 0; vr_flat_upscale_sharpness 0"
 one "vr_flat_dlss_mode 1; vid_fsaa 4; vid_fsaamode 1; vr_flat_taa 1"
 one "vr_flat_dlss_mode 4"
 echo "dlss_test.sh: $((4 - fails)) passed, $fails failed"

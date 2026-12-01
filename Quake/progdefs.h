@@ -22,16 +22,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef __PROGDEFS_H
 #define __PROGDEFS_H
 
-#include "pr_comp.h"
-
+#include "pr_comp.h" // QVR: func_t, string_t (the quakedef.h split: included on its own)
 #include "progdefs.q1"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
-#ifdef __cplusplus
-}
-#endif
 #endif	/* __PROGDEFS_H */
 

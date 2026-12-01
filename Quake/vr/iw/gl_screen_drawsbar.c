@@ -1,0 +1,158 @@
+// QVR: the HUD drawn apart from the headset and per seat (SCR_DrawSbar).
+// Moved as it was out of gl_screen.c, which includes this file at the same place (one translation unit: the
+// same statics, no behaviour change). Not compiled on its own (Quake/vr/iw/README.md; IRONWAIL_DIFF.md).
+
+/*
+==================
+SCR_DrawSbar
+
+QVR: the HUD (Sbar_Draw). With VR it is never in the headset, whatever hudstyle is (the wrist
+gadget is the HUD there): it goes to the window only, under the 2D layer (SCR_DrawWindowHud,
+from VR_End2D). With vr_hud_mode 0 the canvas gets a classic status bar, for a hand.
+==================
+*/
+static void SCR_DrawSbar (void)
+{
+	int where = VR_SbarInCanvas ();
+	if (where == 2)
+	{
+		hudstyle_t style = hudstyle;
+		hudstyle = HUD_CLASSIC;
+		Sbar_Draw ();
+		hudstyle = style;
+	}
+	else if (where == 1)
+		Sbar_Draw ();
+}
+
+static void SCR_DrawWindowHud (void)
+{
+	GL_Set2D ();
+	Sbar_Draw ();
+	Draw_Flush ();
+}
+
+/*
+==================
+SCR_DrawSeats -- QVR
+
+Splitscreen phase 7: each seat in play drawn in its tile, as that seat (its client world, view, hands, HUD): its view
+(the flat render, the refdef laid out in the tile), then its HUD (the crosshair, the hit marks, its centre print, its
+status bar, its intermission's). The shared 2D (console, menus, notices) is drawn after, over the whole window. A seat
+joining (not signed on yet) shows its tile dark with a line.
+==================
+*/
+static void SCR_DrawSeatHud (seathud_t *hud)
+{
+	if (cl.intermission == 1 && Key_SeatDest () == key_game) // (phase 9: the seat's own menu or the game)
+		Sbar_IntermissionOverlay ();
+	else if (cl.intermission == 2 && Key_SeatDest () == key_game)
+	{
+		Sbar_FinaleOverlay ();
+		SCR_CheckDrawCenterString (hud);
+	}
+	else
+	{
+		VR_FlatHitDraw ();
+		VR_CoopMarkersDraw (); // the other players' markers over its view (vr/vr_coopmarkers.cpp)
+		VR_PermanentLabelsDraw (); // the toolgun's permanent entities' labels (vr/vr_permanent.cpp)
+		SCR_DrawCrosshair ();
+		SCR_CheckDrawCenterString (hud);
+		SCR_DrawSbar ();
+		VR_FlatSeatPanels (); // the seat's toolgun panel and holster menu, in its tile (one seat: VR_End2D's)
+	}
+}
+
+// One seat's pass in `tile` (SCR_DrawSeats' tiles; mixedseats' desk seat in the whole window), that seat current;
+// `was`: the seat current before (its blend is already done).
+static void SCR_DrawSeatPass (int s, int was, const vrect_t *tile_in)
+{
+	{
+		vrect_t tile = *tile_in;
+		scrwindow_t saved;
+		seatview_t *sv;
+		CL_SeatSet (s);
+		sv = V_SeatView ();
+		SCR_SeatPassBegin (&tile, &saved);
+		SCR_CalcRefdef ();
+		r_refdef.scale = VR_FlatViewDivisor (); // QVR (flatscale): 1 / vr_flat_render_scale (vr/vr_upscale.cpp)
+		if (cls.state == ca_connected && cls.signon == SIGNONS && cl.worldmodel)
+		{
+			if (s != was)
+				V_UpdateBlend (); // (the caller's seat's is done)
+			VR_VisorSeatPanels (); // its visor's panels (drawn over its view; rendered at its last HUD's)
+			VR_SightsApply (); // (splitopts: its iron sights' colour)
+			VR_WindowViewBegin ();
+			VR_FlatRenderView ();
+			VR_WindowViewEnd ();
+			VR_FlatFeetSeatDrawn (s); // (flatfeet: its bodies as just posed, for vr_flat_feet_test)
+			VectorCopy (r_refdef.vieworg, sv->drawnorg);
+			VectorCopy (vright, sv->drawnright); // (its sound listener's)
+			GL_Set2D ();
+			SCR_DrawSeatHud (SCR_SeatHud ());
+			if (s == CL_SeatDesk () && VR_SeatOwnKeyDest () && scr_conseat == s && scr_con_current) // (mixedseats phase 3: the desk player's console, in his view)
+			{
+				SCR_DrawConsole ();
+				scr_deskconsoledraws++;
+			}
+			VR_SeatMenuDraw (); // (phase 9, splitopts: the menu in its seat's tile, or the pause's note)
+		}
+		else
+		{
+			const char *line = va ("seat %d: joining", s + 1);
+			GL_Set2D ();
+			GL_SetCanvas (CANVAS_MENU);
+			Draw_String (160 - 4 * (int) strlen (line), 96, line);
+		}
+		if (scr_seatmarkers.value)
+			SCR_DrawSeatMarker (s);
+		Draw_Flush ();
+		if (scr_seatmarkers.value >= 2 || VR_SeatHueProbeOn ())
+			SCR_SeatProbe (sv);
+		sv->drawnrect = tile;
+		sv->drawnframes++;
+		SCR_SeatPassEnd (&saved);
+	}
+}
+
+static void SCR_DrawSeats (void)
+{
+	int was = CL_SeatIndex (), s;
+	for (s = 0; s < MAX_SPLITSEATS; s++)
+	{
+		vrect_t tile;
+		if (!CL_SeatPlays (s))
+			continue;
+		SCR_SeatRect (s, &tile);
+		SCR_DrawSeatPass (s, was, &tile);
+	}
+	CL_SeatSet (was);
+}
+
+/*
+==================
+SCR_DrawDeskSeat -- QVR (mixedseats; docs/vr-port/SPLITSCREEN.md section 44)
+
+With a headset up and the desk seat in play: its own flat view and HUD in the whole window, as a splitscreen seat's
+pass, after the eyes (VR_RenderView has given the headset its images: the window's view never delays them). The window
+shows it in place of the mirror or the spectator camera (vr_window.cpp's View::Desk).
+==================
+*/
+static void SCR_DrawDeskSeat (void)
+{
+	int was = CL_SeatIndex ();
+	vrect_t win;
+	SCR_SeatWindow (&win);
+	VR_ProfileBeginGPU ("desk view");
+	SCR_DrawSeatPass (CL_SeatDesk (), was, &win);
+	VR_ProfileEnd ();
+	CL_SeatSet (was);
+	V_UpdateBlend (); // (the headset seat's again, for its 2D)
+}
+
+int SCR_ViewsDrawn (void)
+{
+	return SCR_SeatsDrawn () + (CL_SeatDesk () > 0 ? 1 : 0);
+}
+
+

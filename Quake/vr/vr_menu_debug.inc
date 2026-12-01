@@ -1273,7 +1273,8 @@ za::Vector<Item> pageDebugReports()
         command("Front Kick Hit Test", "map vrtesthall; god; notarget; vr_flat_kick_hit_test")
             .help("vr_flat_kick_hit_test [shots]: flat-screen, a grunt kicked rested and out of stamina (alike far), a crate and "
                   "a barrel kicked and shoved (they move), a kick and a shove at nothing (a fifth of their stamina), the low "
-                  "stamina's slower kick, a kick into a wall and a crate (the foot stops there, a melee hit). \"shots\": the crate's "
+                  "stamina's slower kick, a kick into a wall and a crate (the foot stops there, a melee hit), a dog and a grunt "
+                  "kicked and shoved (each thrown under 9 m; the farthest printed). \"shots\": the crate's "
                   "and the wall's kicks. Ends \"flat_kick_hit_test: N passed, M failed\"."),
         command("Front Kick Jump Test", "map vrtesthall; god; notarget; vr_flat_kick_jump_test")
             .help("vr_flat_kick_jump_test [shots]: flat-screen, a kick on the ground, then one in a jump: the kicking leg's pose "

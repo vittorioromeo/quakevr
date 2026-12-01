@@ -12,6 +12,7 @@ static const char default_cfg[] =
 "bind DEL +lookdown\n"
 "bind PGDN +lookup\n"
 "bind END centerview\n"
+// QVR: was "bind e +moveup\n" (E is VR's)
 
 "bind c +movedown\n"
 "bind SHIFT +speed\n"
@@ -53,7 +54,7 @@ static const char default_cfg[] =
 "bind F5 \"menu_multiplayer\"\n"
 "bind F6 \"echo Quicksaving...; wait; save quick\"\n"
 "bind F9 \"echo Quickloading...; wait; load quick\"\n"
-"bind F10 \"vr_flat_tp_toggle\"\n"
+"bind F10 \"vr_flat_tp_toggle\"\n" // QVR: was "quit": the flat-screen third-person toggle
 "bind F12 \"screenshot\"\n"
 
 "bind PRINTSCREEN \"screenshot\"\n"

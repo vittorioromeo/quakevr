@@ -22,6 +22,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 // cmd.c -- Quake script command processing module
 
+// QVR BEGIN: includes (the includes rounds: explicit headers for quakedef.h's split)
 #include "q_version.h"
 #include "q_defs.h"
 #include <string.h>
@@ -41,6 +42,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_api_proto.h"
 #include "vr/vr_api_client.h"
 #include "cvar_type.h"
+// QVR END
 
 void Cmd_ForwardToServer (void);
 
@@ -57,6 +59,7 @@ typedef struct cmdalias_s
 
 cmdalias_t	*cmd_alias;
 
+// QVR BEGIN: the aliases and commands defined (vr_limits)
 // QVR: the aliases and commands defined (vr_limits)
 int Cmd_AliasCount (void)
 {
@@ -67,6 +70,7 @@ int Cmd_AliasCount (void)
 	return n;
 }
 
+// QVR END
 qboolean	cmd_wait;
 
 //=============================================================================
@@ -91,10 +95,12 @@ Cmd_CfgMarker_f
 ===============
 */
 static qboolean in_cfg_exec = false;
+// QVR BEGIN: the saved config was too large to run (Cmd_Exec_f)
 qboolean config_not_loaded = false; // QVR: the saved config was too large to run (Cmd_Exec_f)
 // QVR: text run once ahead of the command line's +commands, after the configs quake.rc runs (Cmd_StuffCmds_f): the
 // Quest's vr_quest_check or first run's vr_standalone_preset 0 (host.c), which else ran after them all, after a +exec'd file's waits too (QUEST_OPTIMISATIONS.md 6zk)
 const char *cmd_before_stuffcmds = NULL;
+// QVR END
 static void Cmd_CfgMarker_f (void)
 {
 	in_cfg_exec = false;
@@ -110,6 +116,7 @@ static void Cmd_CfgMarker_f (void)
 
 sizebuf_t	cmd_text;
 
+// QVR BEGIN: the command buffer grows as needed (Cbuf_Reserve). It was a fixed 256 KiB, then 4 MiB:...
 // QVR: the command buffer grows as needed (Cbuf_Reserve). It was a fixed 256 KiB, then 4 MiB: Quake VR's saved config
 // passed 256 KiB (the per-weapon settings), and a config larger than the buffer was not run at all ("Cbuf_AddText:
 // overflow"), every setting at its default, then saved so at quit. Cbuf_Execute reads from cbuf_start instead of moving
@@ -131,6 +138,7 @@ static void Cbuf_Seat_f (void)
 	CL_SeatSet (cbuf_headseat);
 }
 
+// QVR END
 /*
 ============
 Cbuf_Init
@@ -138,103 +146,16 @@ Cbuf_Init
 */
 void Cbuf_Init (void)
 {
+	// QVR BEGIN: a buffer Cbuf_Reserve grows (was SZ_Alloc of 1<<18 bytes, a fixed size)
 	cmd_text.maxsize = 1<<20; // QVR: a buffer Cbuf_Reserve grows (was SZ_Alloc of 1<<18 bytes, a fixed size)
 	cmd_text.cursize = 0;
 	cmd_text.data = (byte *) VR_HeapMalloc (cmd_text.maxsize);
 	if (!cmd_text.data)
 		Sys_Error ("Cbuf_Init: out of memory");
+	// QVR END
 }
 
-/*
-============
-Cbuf_Compact -- QVR
-
-The text Cbuf_Execute already ran removed from the front.
-============
-*/
-static void Cbuf_Compact (void)
-{
-	if (!cbuf_start)
-		return;
-	cmd_text.cursize -= cbuf_start;
-	memmove (cmd_text.data, cmd_text.data + cbuf_start, cmd_text.cursize);
-	cbuf_start = 0;
-}
-
-/*
-============
-Cbuf_Reserve -- QVR
-
-Room for l more bytes (and a terminator); false (and a message) only when the memory can't be had.
-============
-*/
-static qboolean Cbuf_Reserve (int l)
-{
-	int newsize;
-	byte *newdata;
-
-	Cbuf_Compact ();
-	if (l < 0 || cmd_text.cursize + l >= cmd_text.maxsize)
-	{
-		if (l < 0 || l > (1 << 30) - cmd_text.cursize)
-		{
-			Con_Printf ("\x02" "Cbuf_AddText: overflow: %d more bytes of commands can't be held\n", l);
-			return false;
-		}
-		newsize = cmd_text.maxsize;
-		while (cmd_text.cursize + l >= newsize)
-			newsize *= 2;
-		newdata = (byte *) VR_HeapRealloc (cmd_text.data, newsize);
-		if (!newdata)
-		{
-			Con_Printf ("\x02" "Cbuf_AddText: overflow: out of memory for %d bytes of commands\n", newsize);
-			return false;
-		}
-		cmd_text.data = newdata;
-		cmd_text.maxsize = newsize;
-	}
-	if (cmd_text.cursize + l > cmd_limits.cbuf_peak)
-		cmd_limits.cbuf_peak = cmd_text.cursize + l;
-	return true;
-}
-
-/*
-============
-Cbuf_WriteSeat, Cbuf_MarkSeat, Cbuf_SeatAtEnd -- QVR (splitscreen: see cbuf_headseat)
-
-A marker line at the end (its own line: text before it may lack its newline); one only where the queueing seat is
-not the one the buffer's end already runs as; the seat the buffer's end runs as, read from its markers.
-============
-*/
-static qboolean Cbuf_WriteSeat (int seat)
-{
-	char	m[16];
-	int		l = q_snprintf (m, sizeof (m), "\n_seat %d\n", seat);
-
-	if (!Cbuf_Reserve (l))
-		return false;
-	SZ_Write (&cmd_text, m, l);
-	return true;
-}
-
-static void Cbuf_MarkSeat (void)
-{
-	int seat = CL_SeatIndex ();
-
-	if (seat != cbuf_tailseat && Cbuf_WriteSeat (seat))
-		cbuf_tailseat = seat;
-}
-
-static int Cbuf_SeatAtEnd (void)
-{
-	const char	*t = (const char *) cmd_text.data;
-	int			i, seat = cbuf_headseat;
-
-	for (i = cbuf_start; i + 6 < cmd_text.cursize; i++)
-		if ((i == cbuf_start || t[i - 1] == '\n') && !strncmp (t + i, "_seat ", 6))
-			seat = Q_atoi (t + i + 6);
-	return seat;
-}
+#include "vr/iw/cmd_cbuf.c" // QVR: the command buffer that grows (Cbuf_Reserve) and its seat markers (splitscreen) (moved out as it was)
 
 
 /*
@@ -273,50 +194,7 @@ void Cbuf_AddTextLen (const char *text, int l)
 }
 
 
-/*
-============
-Cbuf_Pending, Cbuf_TailToFront -- QVR
-
-The text still to run (its length), and the last `bytes` of it moved to run next: vr_mock_key's key press (Key_Event adds
-a bound command at the end) runs its bind before the rest of a script already queued, as a real key's runs between two
-frames.
-============
-*/
-int Cbuf_Pending (void)
-{
-	return cmd_text.cursize - cbuf_start;
-}
-
-// QVR: the text still to run (Cbuf_Pending bytes, not NUL-terminated), and dropping it: vr_waitquiton holds a batch's
-// rest aside while the game's own commands (QC's localcmd) run, as after the script of a run alone (vr/vr_testbatch.cpp)
-const char *Cbuf_PendingText (void)
-{
-	return (const char *) cmd_text.data + cbuf_start;
-}
-
-void Cbuf_DropPending (void)
-{
-	cmd_text.cursize = cbuf_start = 0;
-}
-
-void Cbuf_TailToFront (int bytes)
-{
-	char *tail;
-
-	if (bytes <= 0 || bytes > cmd_text.cursize - cbuf_start)
-		return;
-	tail = (char *) VR_HeapMalloc (bytes + 1);
-	if (!tail)
-		return;
-	memcpy (tail, cmd_text.data + cmd_text.cursize - bytes, bytes);
-	tail[bytes] = 0;
-	cmd_text.cursize -= bytes;
-	cbuf_tailseat = Cbuf_SeatAtEnd (); // QVR: splitscreen: a marker may have left with the tail
-	if (tail[bytes - 1] == '\n')
-		tail[bytes - 1] = 0; // (InsertText adds its own)
-	Cbuf_InsertText (tail);
-	VR_HeapFree (tail);
-}
+#include "vr/iw/cmd_pending.c" // QVR: the text still to run (Cbuf_Pending, Cbuf_TailToFront: vr_mock_key, vr_waitquiton) (moved out as it was)
 
 /*
 ============
@@ -338,12 +216,14 @@ void Cbuf_InsertText (const char *text)
 	templen = cmd_text.cursize;
 	if (templen)
 	{
+		// QVR BEGIN: was Z_Malloc: a large remainder (a config) could exhaust the zone
 		temp = (char *) VR_HeapMalloc (templen); // QVR: was Z_Malloc: a large remainder (a config) could exhaust the zone
 		if (!temp)
 		{
 			Con_Printf ("\x02" "Cbuf_InsertText: out of memory\n");
 			return;
 		}
+		// QVR END
 		Q_memcpy (temp, cmd_text.data, templen);
 		SZ_Clear (&cmd_text);
 	}
@@ -355,11 +235,13 @@ void Cbuf_InsertText (const char *text)
 	// it), and the rest as before (a marker back)
 	cbuf_tailseat = head;
 	Cbuf_AddText (text);
+	// QVR BEGIN: room for the rest (the buffer grows; out of memory, the rest is lost)
 	if (!Cbuf_Reserve (1 + templen)) // QVR: room for the rest (the buffer grows; out of memory, the rest is lost)
 	{
 		VR_HeapFree (temp);
 		return;
 	}
+	// QVR END
 	SZ_Write (&cmd_text, "\n", 1);
 	if (Cbuf_SeatAtEnd () != head) // QVR: (the text may hold markers of its own: Cbuf_TailToFront's)
 		Cbuf_WriteSeat (head);
@@ -419,6 +301,7 @@ void Cbuf_Execute (void)
 				break;
 		}
 
+		// QVR BEGIN: any length (was cut at 1023 characters, silently: a long cvar value lost its end)
 		// QVR: any length (was cut at 1023 characters, silently: a long cvar value lost its end)
 		line = i < (int) sizeof (stackline) ? stackline : (char *) VR_HeapMalloc (i + 1);
 		if (!line)
@@ -427,6 +310,7 @@ void Cbuf_Execute (void)
 		line[i] = 0;
 		if (i > cmd_limits.longest_line)
 			cmd_limits.longest_line = i;
+		// QVR END
 
 // delete the text from the command buffer (QVR: by moving the read position; Cbuf_Compact before any insertion)
 // this is necessary because commands (exec, alias) can insert data at the
@@ -443,6 +327,7 @@ void Cbuf_Execute (void)
 		if (line != stackline) // QVR
 			VR_HeapFree (line);
 	}
+	// QVR BEGIN: the buffer read from cbuf_start, emptied once all of it ran
 	cbuf_executing--; // QVR
 	if (cbuf_start >= cmd_text.cursize) // QVR: all of it run
 	{
@@ -450,6 +335,7 @@ void Cbuf_Execute (void)
 		cbuf_headseat = cbuf_tailseat = 0; // QVR: splitscreen: empty, nothing marked
 	}
 	CL_SeatSet (caller); // QVR
+	// QVR END
 }
 
 /*
@@ -498,6 +384,7 @@ void Cmd_StuffCmds_f (void)
 	cmds[j] = 0;
 
 	Cbuf_InsertText (cmds);
+	// QVR BEGIN: ahead of them (inserted after: runs first), once
 	if (cmd_before_stuffcmds) // QVR: ahead of them (inserted after: runs first), once
 	{
 		Cbuf_InsertText (cmd_before_stuffcmds);
@@ -565,6 +452,7 @@ static qboolean Cmd_ForeignStartupConfig (const char *name, int which)
 			"(vr_foreign_configs 1 runs it)\n", found, com_gamedir);
 	}
 	return true;
+	// QVR END
 }
 
 /* id1/pak0.pak from 2021 re-release doesn't have a default.cfg
@@ -592,6 +480,7 @@ void Cmd_Exec_f (void)
 	mark = Hunk_LowMark ();
 	path = Cmd_Argv (1);
 
+	// QVR BEGIN: -noautoexec: a second copy of the game (the motion review's re-evaluation) runs its own...
 	// QVR: -noautoexec: a second copy of the game (the motion review's re-evaluation) runs its own script, not the
 	// player's (which could start anything, a re-evaluation among them). -evalcopy implies -noautoexec, so a copy asked
 	// for with -evalcopy alone skips it too (said once: COM_CheckParmImplied).
@@ -600,11 +489,13 @@ void Cmd_Exec_f (void)
 	if (!q_strcasecmp (path, "autoexec.cfg") && Cmd_ForeignStartupConfig ("autoexec.cfg", 0))
 		return;
 
+	// QVR END
 	// HACK:
 	// "exec config.cfg" will execute ironwail.cfg
 	// "exec config.cfg pls" will execute config.cfg
 	if (Cmd_Argc () == 2 && !strcmp (path, "config.cfg"))
 	{
+		// QVR BEGIN: the saved config is the game folder's own (com_gamedir's, where it is written), not one...
 		// QVR: the saved config is the game folder's own (com_gamedir's, where it is written), not one found elsewhere on
 		// the search path: Ironwail's in id1, or another base dir's quakevr (an older install, a link to a checkout) made
 		// a new install start with that config's settings and without its first start (VR Calibration, the tutorial).
@@ -612,17 +503,20 @@ void Cmd_Exec_f (void)
 			f = (const char *)COM_LoadHunkFile (CONFIG_NAME, NULL);
 		else
 			f = NULL, new_config = true;
+		// QVR END
 		if (f)
 		{
 			path = CONFIG_NAME;
 			goto exec;
 		}
+		// QVR BEGIN: no saved config: Quake's own config.cfg (its binds) only from Quake VR's folder...
 		// QVR: no saved config: Quake's own config.cfg (its binds) only from Quake VR's folder (vr_foreign_configs)
 		if (Cmd_ForeignStartupConfig ("config.cfg", 1))
 		{
 			Cbuf_InsertText ("\nvr_migrate_config new\n");
 			return;
 		}
+		// QVR END
 	}
 
 	f = (const char *)COM_LoadHunkFile (path, NULL);
@@ -646,6 +540,7 @@ exec:
 		// Note: this will be executed *after* the config
 		Cbuf_InsertText ("__cfgmarker");
 	}
+	// QVR BEGIN: a saved config the command buffer could not hold (it grows: only out of memory) is not...
 	if (!strcmp (path, CONFIG_NAME))
 	{
 		// QVR: a saved config the command buffer could not hold (it grows: only out of memory) is not run: then it is not
@@ -660,6 +555,7 @@ exec:
 	}
 	else if (new_config)
 		Cbuf_InsertText ("\nvr_migrate_config new\n"); // QVR: Quake's own config.cfg (its binds) at a first start
+	// QVR END
 	Cbuf_InsertText (f);
 	if (f != default_cfg) {
 		Hunk_FreeToLowMark (mark);
@@ -848,6 +744,7 @@ cmd_source_t	cmd_source;
 cmd_function_t	*cmd_functions;		// possible commands to execute
 //johnfitz
 
+// QVR BEGIN: the commands defined (vr_limits)
 int Cmd_CommandCount (void) // QVR (vr_limits)
 {
 	int n = 0;
@@ -857,6 +754,7 @@ int Cmd_CommandCount (void) // QVR (vr_limits)
 	return n;
 }
 
+// QVR END
 /*
 ============
 Cmd_IsReservedName
@@ -1049,6 +947,7 @@ void Cmd_AddArg (const char *arg)
 	{
 		cmd_argv[cmd_argc] = Z_Strdup (arg);
 		cmd_argc++;
+		// QVR BEGIN: loud (the extra arguments were dropped silently)
 		if (cmd_argc > cmd_limits.max_argc)
 			cmd_limits.max_argc = cmd_argc;
 	}
@@ -1056,6 +955,7 @@ void Cmd_AddArg (const char *arg)
 	{
 		Con_Printf ("\x02" "%s: more than %d arguments; the rest are ignored\n", cmd_argv[0], MAX_ARGS);
 		cmd_args_warned = true; // once per command (Cmd_TokenizeString)
+		// QVR END
 	}
 }
 
@@ -1141,7 +1041,7 @@ cmd_function_t *Cmd_AddCommand2 (const char *cmd_name, xcommand_t function, cmd_
 
 	if (host_initialized)
 	{
-		cmd = (cmd_function_t *) VR_HeapMalloc(sizeof(*cmd) + strlen(cmd_name)+1);
+		cmd = (cmd_function_t *) VR_HeapMalloc(sizeof(*cmd) + strlen(cmd_name)+1); // QVR: the counted heap (vr_alloc_sites)
 		if (!cmd)
 			Sys_Error ("Cmd_AddCommand2: out of memory (%s)", cmd_name);
 		cmd->name = strcpy((char*)(cmd + 1), cmd_name);
@@ -1187,7 +1087,7 @@ void Cmd_RemoveCommand (cmd_function_t *cmd)
 		if (*link == cmd)
 		{
 			*link = cmd->next;
-			VR_HeapFree(cmd);
+			VR_HeapFree(cmd); // QVR: the counted heap (vr_alloc_sites)
 			return;
 		}
 	}
@@ -1249,7 +1149,7 @@ qboolean Cmd_ExecuteString (const char *text, cmd_source_t src)
 		if (!q_strcasecmp (cmd_argv[0],cmd->name))
 		{
 			if (src == src_client && cmd->srctype != src_client)
-			{
+			{ // QVR: the client told it was refused
 				Con_DPrintf("%s tried to %s\n", host_client->name, text);	//src_client only allows client commands
 				SV_ClientPrintf ("%s: refused, only the server's console may\n", cmd->name); // QVR: (B28) told (a guest's ban)
 			}
@@ -1286,11 +1186,13 @@ qboolean Cmd_ExecuteString (const char *text, cmd_source_t src)
 // check cvars
 	if (!Cvar_Command ())
 	{
+		// QVR BEGIN: a stale config line (vr_cvars.cpp retiredCvars)
 		if (VR_TunableCommand ())
 			;
 		else if (VR_RetiredCvar (Cmd_Argv(0)))
 			Con_DPrintf ("\"%s\": a removed Quake VR setting, ignored\n", Cmd_Argv(0)); // QVR: a stale config line (vr_cvars.cpp retiredCvars)
 		else if (in_cfg_exec)
+		// QVR END
 			Con_Printf ("Unknown command \"%s\"\n", Cmd_Argv(0));
 		else
 			Cmd_ListAllContaining (Cmd_Argv(0));
@@ -1322,6 +1224,7 @@ void Cmd_ForwardToServer (void)
 	// many forwarded ones while the server had not acknowledged the last message, had filled it: a Host_Error, the game
 	// gone. Now one whole command, held for a later frame while it does not fit (vr/vr_client.cpp).
 	{
+		// QVR BEGIN: forwarded as one message, one too long refused (VR_ForwardToServer); was SZ_Print of the name, then the args
 		const qboolean named = q_strcasecmp (Cmd_Argv(0), "cmd") != 0;
 		const char *args = Cmd_Argc() > 1 ? Cmd_Args() : "\n";
 		char text[4000];
@@ -1332,6 +1235,7 @@ void Cmd_ForwardToServer (void)
 			return;
 		}
 		VR_ForwardToServer (text);
+		// QVR END
 	}
 }
 
