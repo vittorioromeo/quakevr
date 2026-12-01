@@ -627,6 +627,7 @@
       ..\..\Quake\vr\vr_sndlayer.cpp;
       ..\..\Quake\vr\vr_spacewarp.cpp;
       ..\..\Quake\vr\vr_splitjoin.cpp;
+      ..\..\Quake\vr\vr_splitupscale_test.cpp;
       ..\..\Quake\vr\vr_srvrandom.cpp;
       ..\..\Quake\vr\vr_startlog.cpp;
       ..\..\Quake\vr\vr_startup.cpp;

@@ -13898,3 +13898,22 @@ default."
   the turn's): 13 passed, 0 failed. `exec default.cfg; bind F10` prints vr_flat_tp_toggle.
 - Open: the dead camera's arm is the live one (56 behind at the look's pitch); a lying body can fill the view until the
   mouse looks down; a death-specific distance or pitch could follow if he wants one.
+
+## DLSS, flat TAA and FSR in each splitscreen tile (branch agent/splitdlss, 2026-12-01)
+
+His words (2026-12-01, item 20): "DLSS and upscaling do not seem to be correctly applied in splitscreen mode."
+
+- Cause: flat TAA and DLSS ran only with one view drawn (one history), but choosing them still took MSAA away, so
+  splitscreen tiles had no antialiasing at all and DLSS's render size was never used.
+- Now each seat's tile is its own view: its own TAA history at its tile's render size, its own DLSS feature (the
+  module's ABI 3: `QvrDlssEval.view`) and shared D3D12 textures; the frame counter moves once a screen frame (the tiles
+  share the jitter), the models' motion slots are keyed by (entity, seat). FSR/NIS already resampled per tile; now
+  counted per seat. Frame Generation is off in splitscreen, with the reason on its row. Mixedseats' desk view beside
+  the headset's eyes still has none (as before). Details: TEMPORAL.md 9a.9.
+- Files: `vr_temporal.cpp/.hpp`, `vr_dlss.cpp/.hpp`, `dlss/qvr_dlss_abi.h`, `dlss/qvr_dlss_module.cpp`,
+  `vr_dlssfg.cpp`, `vr_upscale.cpp/.hpp`, new `vr_splitupscale_test.cpp`, `quakevr/scenarios/split_dlss.txt`.
+- Tests: `Misc/quakevr/split_upscale_test.sh` 94 passed, 0 failed (2 and 4 seats, DLSS Quality and FSR 0.75 + TAA: each
+  tile 60/60 frames through its own history/feature, 0 restarts though the seats look 90 degrees apart, DLSS 320x180 ->
+  480x270 per tile at 4 seats, 640x180 -> 960x270 at 2; FSR 360x202 -> 480x270). Shots for review:
+  `scratch/split_upscale_{dlss,fsr}_{2,4}seats.png`.
+- Open: the module DLL must ship with the exe (ABI 3: an old qvr_dlss.dll reads as "not installed").
