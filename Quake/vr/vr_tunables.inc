@@ -2178,6 +2178,8 @@ QVR_TUNABLE(vr_flat_kick_stamina, "1.5") // The kick's stamina, times the two-ha
 QVR_TUNABLE(vr_flat_kick_push, "1.5") // How hard the kick throws what it reaches back, times the two-handed shove's.
 QVR_TUNABLE(vr_flat_kick_knockdown, "1.75") // The kicked monster's chance to fall down, times the two-handed shove's.
 QVR_TUNABLE(vr_flat_kick_damage, "2") // The kick's damage, times the two-handed shove's.
+QVR_TUNABLE(vr_flat_kick_quad_damage, "1.5") // With Quad Damage on: the kick's (and the stomp's) damage times this on top of quad's own (his words: 1.5x).
+QVR_TUNABLE(vr_flat_kick_quad_push, "1.5") // With Quad Damage on: how hard the kick throws what it reaches back, times this (his words: 1.5x).
 QVR_TUNABLE(vr_flat_kick_sweep_reach, "1.3") // How far the kick reaches, times the headset shove's (the flat shove's is Shove Reach).
 QVR_TUNABLE(vr_flat_kick_sweep_width, "1.15") // How wide the kick's sweep is round its line, times the headset shove's.
 QVR_TUNABLE(vr_flat_kick_aim_cone, "25") // The torso aim's cone: what is within this many degrees of the look (level) is aimed at.
@@ -2407,7 +2409,7 @@ QVR_TUNABLE(vr_flat_arm_swing, "12") // tpbody: a relaxed empty hand's arm swing
 QVR_TUNABLE(vr_flat_arm_swing_run, "24") // and at a full run (degrees, -45..45)
 QVR_TUNABLE(vr_flat_arm_swing_phase, "0") // and its timing: degrees of the gait's cycle after exactly opposite the legs (-180..180)
 QVR_TUNABLE(vr_flat_arm_swing_bend, "0.08") // and the elbow's bend at the front of the swing: the hand this share of its distance nearer the shoulder (0..0.3)
-QVR_TUNABLE(vr_flat_crawl, "1") // tpbody: lying down and moving, the legs crawl (each drawn up in turn) and the relaxed hands with them: 0 never, 1 flat-screen players' bodies, 2 every body (a headset's too)
+QVR_TUNABLE(vr_flat_crawl, "2") // tpbody: lying down and moving, the legs crawl (each drawn up in turn) and the relaxed hands with them: 0 never, 1 flat-screen players' bodies, 2 every body (a headset's too: its legs only, its arms stay the controllers'; crawlvrlegs: the default, his words 2026-12-01 "while crawling in VR the legs also use the same animation as the flatscreen")
 QVR_TUNABLE(vr_flat_crawl_stride, "3") // the crawl: metres of ground a full stroke (both sides) covers: its pace (0.1..6; crawl2: he was at the old cap 2)
 QVR_TUNABLE(vr_flat_crawl_reach, "1") // lying down, a relaxed hand crawls while he moves: how far ahead of its shoulder it reaches, a share of the arm (-0.5..1)
 QVR_TUNABLE(vr_flat_crawl_pull, "0.35") // and how far ahead it pulls back to along the floor (-0.5..1; lying still, both hands midway)

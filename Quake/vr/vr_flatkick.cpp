@@ -326,7 +326,9 @@ void report_f()
 // torso height, at it); 3) the knockdowns: vr_knockdown 1, the server's random numbers seeded alike, KT_ROLLS of each
 // (the kick's more); 4) a kick with nothing in front (its aim at his own torso height); 5) the first kick as drawn
 // (flatkick2): the knee high at the chamber's peak, bending the right way, no bone past the stretch limit, the foot near
-// the middle of his view at full extension. `vr_flat_kick_test shots`: six screenshots through the second kick seen from
+// the middle of his view at full extension; 6) the blow states (gateStep); 7) quadkick: a kick with Quad Damage on (series
+// 5): its damage and push asked vr_flat_kick_quad_damage / _push times the first plain kick's, the health lost quad's x4 on
+// top. `vr_flat_kick_test shots`: six screenshots through the second kick seen from
 // his side (vr_flat_orbit) and six through the third in his own eyes (testShots; his review). Each wait is a condition
 // (the monster there, the game's blow counted, its frames watched); a blow that never lands in testGiveUp frames is a
 // FAIL "timed out". Ends "flat_kick_test: N passed, M failed".
@@ -367,6 +369,10 @@ struct KickTest
     float speedSum[2]{0.f, 0.f};
     int downs[2]{0, 0};
     float chanceSum[2]{0.f, 0.f}; // the knockdown rolls' chances (VR_Knockdown_Try's), summed
+    int rolls[2]{0, 0};           // ... the blows that rolled (a grunt the blow's own stagger toppled first never rolls)
+    // quadkick: the first plain kick's (series 0) and the quad kick's (series 5): damage and push asked, health lost.
+    float healthWas{0.f};
+    float damage[2]{0.f, 0.f}, quadPush{0.f}, lost[2]{0.f, 0.f}, quadSpeed{0.f};
     float stamina[2]{0.f, 0.f};
     float push[2]{0.f, 0.f};
     float aimZ{0.f}, torsoZ{0.f}, wantZ{0.f};
@@ -391,7 +397,39 @@ KickTest kt; // seat-shared: a test's own (one at a time)
 
 [[nodiscard]] bool kickSeries(int s)
 {
-    return s == 0 || s == 2 || s == 4;
+    return s == 0 || s == 2 || s == 4 || s == 5;
+}
+
+// quadkick: his Quad Damage on (30 s, quad's own field: no item, no sound) or off, on the server's player.
+void setQuad(bool on)
+{
+    if(!sv.active)
+    {
+        return;
+    }
+    // (On the server's VM, whichever is active here: the test's end may come with none.)
+    qcvm_t* const was = qcvm;
+    if(was != &sv.qcvm)
+    {
+        if(was)
+        {
+            PR_SwitchQCVM(nullptr);
+        }
+        PR_SwitchQCVM(&sv.qcvm);
+    }
+    const edict_t* p = progs::localPlayer();
+    if(eval_t* q = p ? GetEdictFieldValueByName(const_cast<edict_t*>(p), "super_damage_finished") : nullptr)
+    {
+        q->_float = on ? static_cast<float>(qcvm->time) + 30.f : 0.f;
+    }
+    if(was != &sv.qcvm)
+    {
+        PR_SwitchQCVM(nullptr);
+        if(was)
+        {
+            PR_SwitchQCVM(was);
+        }
+    }
 }
 
 [[nodiscard]] int trialsOf(int s)
@@ -453,12 +491,31 @@ void testEnd()
     testCheck(t.stamina[1] > 0.f && za::abs(t.stamina[0] - want) < 0.01f, "the kick costs vr_flat_kick_stamina (1.5) times the two-handed shove's stamina");
     // (The chance itself, not the falls counted: the seeded draws are not the same ones for both series once anything else
     // on the server draws in between: 8/16 against 9/16 was seen at 0.70 against 0.40, flatkick2.)
-    const float kickChance = t.chanceSum[0] / rollTrials;
-    const float shoveChance = t.chanceSum[1] / rollTrials;
+    // (Over the blows that rolled: a grunt the kick's own stagger toppled before the roll has none, the chance not asked.
+    // Seen since vr_flat_shove_push 0.6, kickpush3: the first seeded kick, 15 of 16 rolled; the average over all 16 was
+    // 0.388 against 0.413.)
+    const float kickChance = t.rolls[0] > 0 ? t.chanceSum[0] / static_cast<float>(t.rolls[0]) : 0.f;
+    const float shoveChance = t.rolls[1] > 0 ? t.chanceSum[1] / static_cast<float>(t.rolls[1]) : 0.f;
     const float wantChance = za::min(1.f, shoveChance * za::clamp(vr_flat_kick_knockdown.value, 0.f, 20.f));
-    Con_Printf("flat_kick_test: knockdown chance kick %.3f shove %.3f (want %.3f)\n", kickChance, shoveChance, wantChance);
-    testCheck(shoveChance > 0.f && kickChance > shoveChance && za::abs(kickChance - wantChance) < 0.01f,
+    Con_Printf("flat_kick_test: knockdown chance kick %.3f (%d rolled) shove %.3f (%d rolled) (want %.3f)\n", kickChance, t.rolls[0],
+        shoveChance, t.rolls[1], wantChance);
+    testCheck(t.rolls[0] >= rollTrials / 2 && t.rolls[1] >= rollTrials / 2 && shoveChance > 0.f && kickChance > shoveChance &&
+                  za::abs(kickChance - wantChance) < 0.01f,
         "the kick's knockdown chance is vr_flat_kick_knockdown (1.75) times the shove's");
+    // quadkick (his words 2026-12-01): with Quad Damage on, the kick's damage vr_flat_kick_quad_damage (1.5) times more on
+    // top of quad's own x4 (T_Damage), its push vr_flat_kick_quad_push (1.5) times more.
+    const float quadDmg = za::max(0.f, vr_flat_kick_quad_damage.value);
+    const float quadPush = za::max(0.f, vr_flat_kick_quad_push.value);
+    Con_Printf("flat_kick_test: quad kick: damage asked %.2f (plain %.2f, want %.2f), push asked %.2f (plain %.2f, want %.2f), "
+               "health lost %.1f (plain %.1f), speed %.1f (plain %.1f)\n",
+        t.damage[1], t.damage[0], t.damage[0] * quadDmg, t.quadPush, t.push[0], t.push[0] * quadPush, t.lost[1], t.lost[0], t.quadSpeed, sp[0]);
+    testCheck(t.damage[0] > 0.f && za::abs(t.damage[1] - t.damage[0] * quadDmg) < 0.01f,
+        "with quad the kick's damage is vr_flat_kick_quad_damage (1.5) times the plain kick's");
+    testCheck(t.push[0] > 0.f && za::abs(t.quadPush - t.push[0] * quadPush) < 0.01f,
+        "with quad the kick's push is vr_flat_kick_quad_push (1.5) times the plain kick's");
+    testCheck(t.lost[0] > 0.f && t.lost[1] >= za::min(t.healthWas, t.lost[0] * 4.f * quadDmg) - 1.f,
+        "with quad the grunt loses quad's x4 times the kick's 1.5 (or all its health)");
+    setQuad(false);
     Con_Printf("flat_kick_test: aim z %.1f, the grunt's torso %.1f (want %.1f), target %d\n", t.aimZ, t.torsoZ, t.wantZ, t.aimTarget);
     testCheck(t.aimTarget > 0 && za::abs(t.aimZ - t.wantZ) < 0.5f && za::abs(t.torsoZ - t.wantZ) < 0.5f,
         "the kick aims at the grunt's torso height");
@@ -578,7 +635,11 @@ void gateStep(KickTest& t)
         case 6:
             if(flatplay::proneRatio() < 0.01f)
             {
-                t.stage = Stage::Done;
+                // (quadkick: on to the quad kick, series 5.)
+                t.series = 5;
+                t.trial = 0;
+                t.stage = Stage::Spawn;
+                t.frames = 0;
                 return;
             }
             break;
@@ -653,6 +714,10 @@ void gateStep(KickTest& t)
                 }
                 t.countWas = kickSeries(t.series) ? report.kicks : report.shoves;
                 t.downsWas = report.downs;
+                report.chance = -1.f; // (a blow that never rolls shows it: kept out of the chance's average)
+                const edict_t* g = liveMonster(t.grunt);
+                t.healthWas = g ? g->v.health : 0.f;
+                setQuad(t.series == 5);
                 // (`shots`: the second kick seen from his side, the third in his eyes; testShots.)
                 if(t.shots && t.series == 0 && t.trial >= 1)
                 {
@@ -677,6 +742,16 @@ void gateStep(KickTest& t)
                 {
                     t.stamina[i] = report.stamina;
                     t.push[i] = report.push;
+                }
+                if((t.series == 0 && t.trial == 0) || t.series == 5) // (quadkick: the blow lands this frame)
+                {
+                    const int q = t.series == 5 ? 1 : 0;
+                    t.damage[q] = report.damage;
+                    t.lost[q] = t.healthWas - (t.grunt > 0 && t.grunt < qcvm->num_edicts ? EDICT_NUM(t.grunt)->v.health : t.healthWas);
+                    if(q)
+                    {
+                        t.quadPush = report.push;
+                    }
                 }
                 if(t.series == 0 && t.trial == 0)
                 {
@@ -735,12 +810,18 @@ void gateStep(KickTest& t)
                 {
                     t.downs[i]++;
                 }
-                if(t.series == 2 || t.series == 3)
+                if((t.series == 2 || t.series == 3) && report.chance >= 0.f)
                 {
                     t.chanceSum[i] += report.chance;
+                    t.rolls[i]++;
                 }
-                Con_Printf("flat_kick_test: %s %d: speed %.1f, chance %.3f, roll %s, %s\n", kickSeries(t.series) ? "kick" : "shove",
-                    t.trial, t.speed, report.chance, rolled ? "down" : "stagger", t.down ? "knocked down" : "standing");
+                Con_Printf("flat_kick_test: %s %d: speed %.1f, chance %s, roll %s, %s\n", t.series == 5 ? "quad kick" : kickSeries(t.series) ? "kick" : "shove",
+                    t.trial, t.speed, report.chance >= 0.f ? va("%.3f", report.chance) : "none (no roll)", rolled ? "down" : "stagger",
+                    t.down ? "knocked down" : "standing");
+                if(t.series == 5)
+                {
+                    t.quadSpeed = t.speed;
+                }
                 if(++t.trial >= trialsOf(t.series))
                 {
                     t.trial = 0;
@@ -757,6 +838,12 @@ void gateStep(KickTest& t)
                     if(t.series == 4)
                     {
                         Cbuf_AddText("vr_knockdown 0\n");
+                    }
+                    if(t.series > 5)
+                    {
+                        setQuad(false);
+                        t.stage = Stage::Done;
+                        break;
                     }
                 }
                 t.stage = Stage::Spawn;
