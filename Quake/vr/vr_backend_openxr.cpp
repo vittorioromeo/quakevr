@@ -31,6 +31,9 @@
     #include "q_windows.h"
     #include <unknwn.h> // IUnknown, which openxr_platform.h needs and lean Windows headers omit
     #define XR_USE_PLATFORM_WIN32
+#else
+    #include <pthread.h> // pthread_self (the GL-context log line)
+    #include <time.h>    // clock_gettime, localtime_r, tm (wallClock)
 #endif
 #include "vr_backend_openxr_internal.hpp"
 #include "cvars/vr_cvars_debug.hpp"
