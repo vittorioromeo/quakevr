@@ -1791,7 +1791,12 @@ void ED_LoadFromFile (const char *data)
 			continue;
 		}
 
-		ED_CallSpawn (ent, func); // QVR: was SV_ReserveSignonSpace and the spawn function's run (ED_CallSpawn: its hooks)
+		{
+			double spawnstart = Sys_DoubleTime (); // QVR: the start-up trace notes a slow spawn function (startupfast)
+			ED_CallSpawn (ent, func); // QVR: was SV_ReserveSignonSpace and the spawn function's run (ED_CallSpawn: its hooks)
+			if (Sys_DoubleTime () - spawnstart >= 0.02) // QVR
+				VR_StepSlowCommand (va ("spawn %s", PR_GetString (func->s_name)), Sys_DoubleTime () - spawnstart); // QVR
+		}
 
 		// QVR BEGIN: a swapped-in kind whose spawn function removed it (its data short of what its probe said: AD's kinds set
 		// their model later, so a missing model is no sign) is refused on this map (QC VR_Run_KindRefused: the monster count as before it) and the

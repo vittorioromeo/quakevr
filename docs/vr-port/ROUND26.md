@@ -15445,6 +15445,34 @@ cvar/tunable for the momentum transfer to ragdolls when I kick/shove them, and m
   flat_kick_test 17/0, flat_kick_jump_test 8/0, flat_kick_tilt_test 12/0, flat_kick_spot_test 13/0. Strip:
   qvr-kit/review/stomp2/stomp_strip.png.
 - **Open:** the sole is flat on the traced floor's normal; on a body it lies level (the body's surface isn't traced).
+
+## Faster start-up: DLSS starts in the background, Continue's save scan says one line (branch agent/startupfast, 2026-12-01)
+
+His start-up log (12.7 s to vrstart, flat, DLSS chosen) traced with his saves copied into a scratch tree:
+- **DLSS's NGX start (~1.9 s) was on the first redraw** after the config set `vr_flat_upscale 4` (his "configs" phase:
+  the redraw of the "2 tuning constants" line). `vr_dlss.cpp start()` now makes the D3D12 device on the main thread
+  (210 ms) and runs NGX's init on a job thread (za::Thread); while the start-up trace runs DLSS reads as "starting"
+  (`kStarting`; loading frames drawn without it), after it the first ask joins the thread. `evaluate` refuses while
+  pending. The configs+campaign step: 2.1 s -> 0.05 s in every run.
+- **Continue's "passed over" lines**: 45 autosaves of map packages not installed were said one line each, twice (the
+  said-once list held 16), and on a flat screen each console line during the load redraws the window. Now one line per
+  refresh ("Continue: 44 saves passed over: made in map packages not installed (Kadath, ...; vr_continue_info names
+  them)"); vr_continue_info still names each. The autosave inspection cache is a growable vector (was a 128-entry ring:
+  257 autosaves were all read again at the second refresh as the hub spawned); the save walk takes 1024 files (was 256:
+  his 269 saves had the last ones by name never offered).
+- **Console redraws on print are rate-limited** to one per 0.1 s (console.c Con_Printf): a burst of lines while loading
+  costs one redraw, not one each.
+- **Diagnostics in the trace**: `slow (N ms): <command>` for a console command (a config line) taking 20 ms or more
+  (cmd.c Cbuf_Execute -> VR_StepSlowCommand), and `slow (N ms): spawn <function>` for a slow spawn function
+  (pr_edict.c). `VR_StartupTracing()` says whether the trace runs.
+- **Measured** (hidden mock, -flatscreenmode, his config exec'd, his 257 autosaves; the machine shared, spawn times
+  vary 2.6-12 s run to run): best before 6.76 s total (configs+campaign 2157 ms, spawn 2617 ms), best after 5.28 s
+  (48 ms, 2977 ms). His flat window also loses the ~72 per-line redraws (~4 s in his log), not visible in the hidden run.
+- **Open:** worldspawn's spawn function on vrstart takes 1.5-4.5 s (the hub's precaches; `slow (...): spawn worldspawn`);
+  func_worldtext_banner ~0.9 s (the launch rows' first refresh reads every autosave head, ~190 ms, plus its own work);
+  limbs/hulls 350-1000 ms; item boxes 200-600 ms. Not yet cached. A disk index of the save heads was not needed (190 ms
+  cold for 257 saves).
+- Tests: dlss_test.sh 4/0 (8/0 each), vr_continue_rows_test 19/0 (with his saves in the folder).
 ## Rope test leftovers, ropeleft (branch agent/ropeleft, 2026-12-01)
 - pole elbows: stale limit, not a pose fault: the approved ropeclimb3c pose reads 1.6 cm out of the shoulders on average (one frame 1.9 inside the line); limit now average >= 1 cm and least > -3 (was 3 and > 0). Look untouched.
 - chain clinks: the grip sound pushed the next clink 0.15 s off, and a climbed chain is knocked by the very regrabs (every 0.16 s), so none ever played. The push is gone; a ridden chain counts its hands-taking-holds knock as its speed (vr_physsound_chain_speed 60 kept). Held still stays quiet.

@@ -1570,6 +1570,10 @@ Handles cursor positioning, line wrapping, etc
 ================
 */
 #define	MAXPRINTMSG	4096
+// QVR BEGIN: a print's redraw while loading, rate-limited (Con_Printf)
+static const double con_printredraw_gap = 0.1;	// QVR: seconds between two prints' redraws
+static double con_lastprintredraw = -1.0;		// QVR: the last one's Sys_DoubleTime; seat-shared: the one window
+// QVR END
 void Con_Printf (const char *fmt, ...)
 {
 	va_list		argptr;
@@ -1606,9 +1610,14 @@ void Con_Printf (const char *fmt, ...)
 	{
 	// protect against infinite loop if something in SCR_UpdateScreen calls
 	// Con_Printd
-		if (!inupdate)
+		// QVR BEGIN: at most every con_printredraw_gap s (startupfast: a redraw for each line of a burst, 72 lines
+		// while the hub spawned, was seconds of the start-up on a flat screen); the frame after the burst draws its end
+		double now = Sys_DoubleTime ();
+		if (!inupdate && now - con_lastprintredraw >= con_printredraw_gap)
 		{
 			inupdate = true;
+			con_lastprintredraw = now;
+		// QVR END
 			SCR_UpdateScreen ();
 			inupdate = false;
 		}

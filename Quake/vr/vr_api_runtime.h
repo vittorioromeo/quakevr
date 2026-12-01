@@ -108,7 +108,10 @@ extern "C"
     void VR_StepProgress(const char* fmt, ...)
         FUNC_PRINTF(1, 2); // where the innermost step is ("models 12/40: progs/ogre.mdl"): the heartbeat says it
     void VR_StepNote(const char* fmt, ...)
-        FUNC_PRINTF(1, 2); // a line in the trace (a pak's files, progs.dat's size and CRC)
+        FUNC_PRINTF(1, 2);        // a line in the trace (a pak's files, progs.dat's size and CRC)
+    int  VR_StartupTracing(void); // 1 while the start-up trace runs (the start-up and its first map's load)
+    void VR_StepSlowCommand(const char* line, double seconds); // Cbuf_Execute: a command that took 20 ms or more,
+                                                               // noted with its time (a slow config line found)
     void VR_StartupLogOpen(
         void); // Host_Init after the file system: <game folder>/startup.log made anew, the trace so far written to it
 
