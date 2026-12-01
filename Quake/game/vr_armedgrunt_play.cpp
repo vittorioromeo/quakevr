@@ -1033,10 +1033,13 @@ float VR_AG_TugPull (Ent g_, Ent pl, float h)
 	G->vr_ag_tug_fjoint = fj;
 	// vr_ag_tug_fstretch = fs;
 	G->vr_ag_tug_fstretch = fs;
-	// float m = g.vr_ag_tug_down > 0 ? (st > 0.05 ? 2 : 1) : cvar_hget(cvarh_vr_agrunt_tug_measure);
+	// A downed one's: the stretch until your hand has drawn its arm 5 cm out, or has gone 5 cm out from where it took hold
+	// (its body dragged along by its weapon: no stretch, yet your pull, its drag in the hold's force); then the larger.
+	// (The hold's force alone, the hand still, carries its own fall: a falling sword grunt tore it out of a still hand.)
+	// float m = g.vr_ag_tug_down > 0 ? (st > 0.05 || ragdolltug(g, pl, h, 18) > 0.05 ? 2 : 1) : cvar_hget(cvarh_vr_agrunt_tug_measure);
 	if (E(g_)->vr_ag_tug_down > 0.0f)
 	{
-		if (st > 0.0500000007f)
+		if (st > 0.0500000007f || qc::ragdolltug(g_, pl, h, 18.0f, QV(OFS_PARM4), F(OFS_PARM5), F(OFS_PARM6)) > 0.0500000007f)
 		{
 			ternary_77507 = 2.0f;
 		}
