@@ -73,7 +73,9 @@
 #include "vr_progs.hpp"
 #include "vr_protocol.hpp"
 #include "vr_testkit.hpp"
+#include "vr_units.hpp"
 #include "vr_window.hpp"
+#include "cvars/vr_cvars_flat.hpp"
 #include "vr_avatar.hpp"
 #include "vr_move.hpp"
 #include "vr_server.hpp"
@@ -934,6 +936,20 @@ void testFrame()
                 const float     d  = glm::distance(glm::vec3{v1->drawnorg[0], v1->drawnorg[1], v1->drawnorg[2]},
                                                    glm::vec3{me.origin[0], me.origin[1], me.origin[2]});
                 check(d < 64.f, va("seat 2's view is from its own player (%.1f units from it)", d));
+                // deskcam (vr_flat_eye_from_body 1): the desk seat sees from its flat body's own eye height over its
+                // box's feet (vr_flat_body_height at the world scale's units), its posed head there too.
+                const edict_t* p2      = playerOf(1);
+                const float    feet    = p2->v.origin[2] + p2->v.mins[2];
+                const float    bodyEye = units::eyeHeight() * units::metresToUnits();
+                const float    viewEye = v1->drawnorg[2] - feet, headEye = hands::current().head.z - feet;
+                check(vr_flat_eye_from_body.value == 0.f ||
+                          (za::abs(viewEye - bodyEye) < 0.5f && za::abs(headEye - bodyEye) < 0.5f),
+                      va("seat 2's eyes at its body's eye height (view %.2f, head %.2f, body %.2f units over its feet; "
+                         "flatplay::eyeLift %.2f)",
+                         viewEye,
+                         headEye,
+                         bodyEye,
+                         flatplay::eyeLift()));
                 Key_SetBinding(testKey, "+forward"); // (seat 2's own copy of the keyboard's binds)
                 Key_SetBinding(K_MOUSE1, "+attack");
             }

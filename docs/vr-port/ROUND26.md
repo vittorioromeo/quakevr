@@ -15770,3 +15770,34 @@ Entity counts the same (vrstart: num_edicts 141, active 119).
   the driver caches). The first frame is ~3.4 s warm (target 3 s not reached).
 - Tests: plates_model_test 9/0, vr_agarmor_split_check 90/0, vr_menu_path_check vrstart 3/0 and vrcalibration 6/0, e1m1
   smoke.
+
+## Flat camera at the flat body's eye height, legs full length (branch agent/deskcam, 2026-12-01)
+
+His words (mixed-seat test): "the VR player seems tall, or maybe the flatscreen player is too short", then "Let's try
+lifting the camera and un-shortening the legs" (review/seatheight.md: the flat camera sat at Quake's 46 units over the
+box's feet while the flat body is built for its own eye height, 48.8 at vr_flat_body_height 1.55 and vr_world_scale 1.2;
+flatfeet raised its floor and shortened its legs 2.8 units to hide it).
+- `vr_flat_eye_from_body` (1, archived; Flatscreen settings page, "Eyes At Body Height", under Body Height): 1 the flat
+  view, the posed head and the head the moves send stand at the body's own eye height (`flatplay::bodyEyeLift`: body
+  height times the units a metre, less 46, within 24 either way; `flatplay::eyeLift` the current seat's, 2.82 at the
+  defaults, so the eye is 48.82 over the feet); 0 the old 46 with flatfeet's raised floor and shortened legs.
+- One path for single player, the splitscreen seats and the mixed desk seat: vr_hands.cpp placeFlat (the head),
+  VR_FlatViewDrop (the view), `flatplay::eyeOverOrigin` (flatmove's lean/slide eye traces). The crouch measures from the
+  lifted eyes: `crouchDrop` is ratio x (vr_flat_crouch_drop + lift), lying down drops to vr_flat_prone_eye as before, the
+  low-ceiling cap (hull::localEyeCap) from the lifted standing eye: a full crouch's and a lying eye are where they were,
+  inside Quake's unchanged boxes (hull 56). Mantle (climb::mantleViewShift) shifts the drawn eye it is given: unchanged.
+- avatar.cpp solveTorso: the flat floor lift is the old one less `bodyEyeLift` (0 when on): the feet stand on the box's
+  floor with full-length legs. Another player's flat copy: his client sends the lifted head, so his copy is drawn at
+  full height; its lift is taken from this client's setting (the same in one process; across machines both default 1).
+- Server: the sent head is the real eye. flatDrop/vr_stand reads standing as upright (the head over view_ofs), a full
+  crouch exactly as before, mid-ease a little less. The flat stomp's crosshair distance (flatkick stompAhead) now reads
+  the eye from .headpos (the head the moves send; Quake's view height without one): 49.8 over absmin standing (was 47),
+  and the crouched eye when crouched (was the standing view height).
+- Not changed: the headset's slide floor emulation (vr_hands.cpp: "Quake's standing eyes, 46" for a headset body's
+  slide floor; headset play only).
+- Tests: `vr_flat_eye_test` (Misc/quakevr/flat_eye_test.sh; Debug > Avatar "Flatscreen: Eye Height Test"; vr_feet_floor
+  prints the eye heights too) 3/0 single flat; flat_feet_test 16/0 (new: both seats' view and head at the body's eye
+  height standing); seat_mixed_test 78/0 (new: the desk seat's view and head, 48.88/48.85 against 48.82); flatslide_test
+  30/0 (slide, lean, prone, mantle), flat_kick_test 17/0, flat_kick_stomp_test 30/0, flat_kick_spot_test 13/0,
+  weaponwheel_test 26/0, flatmove_test 10/0, mp_flatbody 7/0. Before/after: qvr-kit/review/deskcam/before_after_e1m1.png
+  (left 0, right 1).

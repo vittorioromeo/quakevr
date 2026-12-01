@@ -23,6 +23,7 @@ Flat-screen: the same mantle in first person (F10, Mantle Animation in First Per
 Flat-screen or VR: in a co-op game with a second player (a pad seat, the desk seat or online), his floating name has a small icon of how he plays: a headset, a keyboard and mouse, or a gamepad; it changes within a second when he picks up a pad or touches the keyboard, and Options > HUD, Haptics and Sound > Control Scheme Icons hides them. {tags:vr,flatscreen,multiplayer,splitscreen} {test:mp_coop_markers}
 Flat-screen: two-player splitscreen runs near single-player fps (sights keep each player's colour) {tags:flatscreen,splitscreen} {test:split_perf}
 Local co-op with the flat-screen player (Debug > Reports, Local Co-op: Flat-Screen Player): walk and turn with the thumbsticks, jump, crouch and wave your hands; the flat-screen player must not move, crouch or change his arms; then he walks with W and you stay put. {tags:vr,flatscreen,splitscreen} {test:mp_coop_flatseat}
+Flat-screen: The flat camera now sits at your body's own eye height (about 3 units higher than Quake's) and the body's legs are full length; in a VR + desk seat game, do the two players now look the same height? Settings > Flatscreen "Eyes At Body Height" off brings back the old view to compare {tags:flatscreen,splitscreen} {test:flat_eye}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
