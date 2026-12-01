@@ -625,139 +625,7 @@ static const char *const knownmods[][2] =
 	{"ad",			"Arcane Dimensions"},
 };
 
-// QVR BEGIN: download_t in a header (the VR map index downloads too); local and off-machine hosts refused (B24)
-// download_t and Download are declared in quakedef.h: the VR map index (Quake/vr/vr_mapindex.cpp) downloads with them.
-
-// QVR: the local addresses the map library never connects to (Download_LocalHost).
-static qboolean Download_LocalIPv4 (const unsigned char *a)
-{
-	return a[0] == 0 || a[0] == 127 || a[0] == 10 || (a[0] == 172 && (a[1] & 0xf0) == 16) ||
-		(a[0] == 192 && a[1] == 168) || (a[0] == 169 && a[1] == 254);
-}
-
-static qboolean Download_LocalIPv6 (const unsigned char *a)
-{
-	static const unsigned char mapped[12] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff};
-	int i, zero = 1;
-	for (i = 0; i < 15; i++)
-		zero &= a[i] == 0;
-	if (zero && (a[15] == 0 || a[15] == 1)) // :: and ::1
-		return true;
-	if (!memcmp (a, mapped, sizeof (mapped)))
-		return Download_LocalIPv4 (a + 12);
-	return (a[0] & 0xfe) == 0xfc || (a[0] == 0xfe && (a[1] & 0xc0) == 0x80); // fc00::/7, fe80::/10
-}
-
-#if !defined (WITHOUT_CURL) && defined (__GLIBC__) && defined (_FORTIFY_SOURCE)
-// QVR: inet_pton through a pointer when glibc fortifies it: its fortified inline calls __inet_pton_chk with clang (the
-// size check isn't folded), a glibc 2.42 symbol that alone would make the Linux build (the Flatpak's binary, also the
-// tarball's) need glibc 2.42 instead of 2.38 (docs/vr-port/LINUX.md, "Linux tarball"). volatile: never inlined back.
-static int (*volatile download_inet_pton) (int, const char *, void *) = inet_pton;
-#define inet_pton download_inet_pton
-#endif
-
-qboolean Download_LocalHost (const char *host)
-{
-	size_t n = strlen (host);
-	if (n && host[n - 1] == '.') // ("localhost." is localhost)
-		n--;
-	if ((n == 9 && !q_strncasecmp (host, "localhost", 9)) || (n > 10 && !q_strncasecmp (host + n - 10, ".localhost", 10)))
-		return true;
-#ifndef WITHOUT_CURL
-	{
-		unsigned char a[16];
-		if (inet_pton (AF_INET, host, a) == 1)
-			return Download_LocalIPv4 (a);
-		if (inet_pton (AF_INET6, host, a) == 1)
-			return Download_LocalIPv6 (a);
-	}
-#endif
-	return false;
-}
-
-#ifndef WITHOUT_CURL
-// QVR: CURLOPT_OPENSOCKETFUNCTION when refuse_local is set: each address the name resolved to, checked before it is
-// connected to (a redirect's too).
-static curl_socket_t Download_OpenSocket (void *clientp, curlsocktype purpose, struct curl_sockaddr *address)
-{
-	download_t *download = (download_t *) clientp;
-	if (purpose == CURLSOCKTYPE_IPCXN && download->refuse_local)
-	{
-		qboolean local = false;
-		if (address->family == AF_INET)
-			local = Download_LocalIPv4 ((const unsigned char *) &((const struct sockaddr_in *) &address->addr)->sin_addr);
-		else if (address->family == AF_INET6)
-			local = Download_LocalIPv6 ((const unsigned char *) &((const struct sockaddr_in6 *) &address->addr)->sin6_addr);
-		if (local)
-		{
-			download->refused_local = true;
-			return CURL_SOCKET_BAD;
-		}
-	}
-	return socket (address->family, address->socktype, address->protocol);
-}
-
-// QVR: (B24, tests) -loopbackonly (net_main.c): a download's URL host only a literal loopback one (127.x.y.z, localhost,
-// [::1]: no name looked up), and each address it connects to 127.0.0.0/8 or ::1 (Download_OpenSocketLoopback: a
-// redirect's too)
-static const unsigned char download_ipv6loopback[16] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1};
-
-static qboolean Download_LoopbackURL (const char *url)
-{
-	const char	*p = strstr (url, "://");
-	char		host[64];
-	size_t		n;
-	p = p ? p + 3 : url;
-	n = strcspn (p, "/?#");
-	if (memchr (p, '@', n)) // (user info: not ours)
-		return false;
-	if (p[0] == '[')
-		return !q_strncasecmp (p, "[::1]", 5);
-	n = q_min (strcspn (p, ":/?#"), sizeof (host) - 1);
-	memcpy (host, p, n);
-	host[n] = 0;
-	if (!q_strcasecmp (host, "localhost"))
-		return true;
-	{
-		unsigned char a[4];
-		return inet_pton (AF_INET, host, a) == 1 && a[0] == 127;
-	}
-}
-
-static curl_socket_t Download_OpenSocketLoopback (void *clientp, curlsocktype purpose, struct curl_sockaddr *address)
-{
-	download_t *download = (download_t *) clientp;
-	if (purpose == CURLSOCKTYPE_IPCXN)
-	{
-		qboolean loopback = false;
-		if (address->family == AF_INET)
-			loopback = ((const unsigned char *) &((const struct sockaddr_in *) &address->addr)->sin_addr)[0] == 127;
-		else if (address->family == AF_INET6)
-			loopback = !memcmp (&((const struct sockaddr_in6 *) &address->addr)->sin6_addr, download_ipv6loopback, 16);
-		if (!loopback)
-		{
-			download->refused_offhost = true;
-			return CURL_SOCKET_BAD;
-		}
-	}
-	return Download_OpenSocket (clientp, purpose, address);
-}
-#endif
-
-// QVR: (syncfix2, tests) -loopbackonly's fence before an HTTP fetch is started (the map index, Slipseer, the update
-// check, the add-on list): qtrue when `url` is off this machine and would be refused. Callers on the main thread print
-// the refusal (NET_LoopbackRefused) for a fetch asked for, and quietly skip their own start-up fetch; Download refuses
-// again on any thread.
-qboolean Download_OffhostRefused (const char *url)
-{
-#ifdef WITHOUT_CURL
-	(void) url;
-	return false;
-#else
-	return COM_CheckParm ("-loopbackonly") && !Download_LoopbackURL (url);
-#endif
-}
-// QVR END
+#include "vr/iw/host_cmd_downloadfence.c" // QVR: download_t is in a header now (the VR map index downloads too); local and off-machine hosts refused (Download_LocalHost, -loopbackonly, B24) (moved out as it was)
 
 qboolean Download (const char *url, download_t *download) // QVR: was static (the VR map index's downloads)
 {
@@ -1910,27 +1778,7 @@ Host_God_f
 Sets client to godmode
 ==================
 */
-// QVR BEGIN: (test scripts) a player cheat sent before the spawn is held until then
-/*
-==================
-SV_HeldUntilSpawned
-
-QVR: a player cheat (god, notarget, noclip, fly, give, setpos) the client sent before it spawned: Host_Spawn_f clears its
-edict and PutClientInServer sets it up afresh, so the command would be lost (a test script's "map x; god" reaches the server
-with the signon). Kept and run once the client has spawned (Host_Begin_f). True: held.
-==================
-*/
-static qboolean SV_HeldUntilSpawned (void)
-{
-	if (host_client->spawned)
-		return false;
-	q_strlcat (host_client->heldcmds, Cmd_Argv (0), sizeof (host_client->heldcmds));
-	q_strlcat (host_client->heldcmds, " ", sizeof (host_client->heldcmds));
-	q_strlcat (host_client->heldcmds, Cmd_Args () ? Cmd_Args () : "", sizeof (host_client->heldcmds));
-	q_strlcat (host_client->heldcmds, "\n", sizeof (host_client->heldcmds));
-	return true;
-}
-// QVR END
+#include "vr/iw/host_cmd_heldcmds.c" // QVR: SV_HeldUntilSpawned: (test scripts) a player cheat sent before the spawn is held until then (moved out as it was)
 
 static void Host_God_f (void)
 {
@@ -3547,26 +3395,7 @@ static void Host_Pause_f (void)
 
 //===========================================================================
 
-// QVR BEGIN: a signon reply that answers the level before is ignored (SV_SignonReplyStale)
-/*
-==================
-SV_SignonReplyStale -- QVR
-
-A signon reply (prespawn, spawn, begin) read while this level's svc_serverinfo is still in the client's .message (not
-sent yet: SV_SendServerinfo, SV_SendClientMessages) answers the level before. A changelevel in the frames of the
-client's signon (`map e1m1; wait3; changelevel e1m2`) found its "begin" queued, the new level took it, the client was
-sent datagrams before it had the new serverinfo, and its cleared state read them as "Illegible server message 39"
-(svc_quakevr; archive/ROUND24.md, "The changelevel error"). Ignored: the new serverinfo starts the client's signon again.
-==================
-*/
-static qboolean SV_SignonReplyStale (const char *cmd)
-{
-	if (!host_client->serverinfo_unsent)
-		return false;
-	Con_DPrintf ("%s from %s ignored: sent before the level's serverinfo\n", cmd, host_client->name);
-	return true;
-}
-// QVR END
+#include "vr/iw/host_cmd_signonstale.c" // QVR: SV_SignonReplyStale: a signon reply that answers the level before is ignored (moved out as it was)
 
 /*
 ==================

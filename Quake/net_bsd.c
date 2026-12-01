@@ -19,10 +19,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 */
 
-#include "q_defs.h"
+#include "q_defs.h" // QVR: (includes rounds) was q_stdinc.h
 #include "arch_def.h"
 #include "net_sys.h"
-#include "cvar.h"
+#include "cvar.h" // QVR: (includes rounds) was quakedef.h
 #include "net_defs.h"
 
 #include "net_dgrm.h"
