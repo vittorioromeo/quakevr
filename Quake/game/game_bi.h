@@ -471,7 +471,7 @@ inline float cvar_hmake (Str a0)
 }
 inline void cvar_set (Str a0, Str a1)
 {
-	qcpp_builtin (qcvm, 49, a0, a1);
+	core::cvar_set (a0, a1);
 }
 inline glm::vec3 dazzletweak (float a0, float a1, float a2)
 {
@@ -707,8 +707,9 @@ inline void frik_WriteString (float a0, int a1)
 }
 inline Str ftos (float a0)
 {
-	qcpp_builtin (qcvm, 23, a0);
-	return Str (detail::retI ());
+	const Str r = core::ftos (a0);
+	detail::setRet (r.id ());
+	return r;
 }
 inline Str functionname (float a0)
 {
@@ -831,8 +832,9 @@ inline float isarenamap (Str a0)
 }
 inline float isragdoll (Ent a0)
 {
-	qcpp_builtin (qcvm, 149, a0);
-	return detail::retF ();
+	const float r = core::isragdoll (a0);
+	detail::setRet (r);
+	return r;
 }
 inline float lagcompbegin (Ent a0)
 {
@@ -892,7 +894,7 @@ inline float magholsterpoll (Ent a0)
 }
 inline void makeforward (const glm::vec3 &a0)
 {
-	qcpp_builtin (qcvm, 200, a0);
+	core::makeforward (a0);
 }
 inline void makestatic (Ent a0)
 {
@@ -1538,7 +1540,7 @@ inline float selfhit_segment (Ent a0, const glm::vec3 &a1, const glm::vec3 &a2, 
 }
 inline void setmodel (Ent e, Str m)
 {
-	qcpp_builtin (qcvm, 4, e, m);
+	core::setmodel (e, m);
 }
 inline void setorigin (Ent e, const glm::vec3 &o)
 {
@@ -1722,7 +1724,7 @@ inline float torchflametouch (Ent a0)
 }
 inline void tracebox (const glm::vec3 &a0, const glm::vec3 &a1, const glm::vec3 &a2, const glm::vec3 &a3, float a4, Ent a5)
 {
-	qcpp_builtin (qcvm, 208, a0, a1, a2, a3, a4, a5);
+	core::tracebox (a0, a1, a2, a3, a4, a5);
 }
 inline void traceline (const glm::vec3 &v1, const glm::vec3 &v2, float nomonsters, Ent ignore)
 {
@@ -1815,8 +1817,9 @@ inline void vr_tip_settext (float a0, Str a1)
 }
 inline Str vtos (const glm::vec3 &a0)
 {
-	qcpp_builtin (qcvm, 24, a0);
-	return Str (detail::retI ());
+	const Str r = core::vtos (a0);
+	detail::setRet (r.id ());
+	return r;
 }
 inline float walkmove (float yaw, float dist)
 {

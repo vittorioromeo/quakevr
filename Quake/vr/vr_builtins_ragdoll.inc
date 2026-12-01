@@ -34,7 +34,7 @@ void PF_physicsshot()
 // Ragdolls (vr_box3d.cpp, "Ragdolls"; vr_carry.qc, vr_wpnforcegrab.qc, vr_burning.qc). float isragdoll(entity e).
 void PF_isragdoll()
 {
-    G_FLOAT(OFS_RETURN) = box3d::isRagdoll(NUM_FOR_EDICT(G_EDICT(OFS_PARM0))) ? 1.f : 0.f;
+    G_FLOAT(OFS_RETURN) = PFC_isragdoll(G_INT(OFS_PARM0));
 }
 
 // Knockdowns (vr_box3d.cpp "Knockdowns"; QC vr_knockdown.qc). float canragdoll(entity e): e can be knocked down as a
