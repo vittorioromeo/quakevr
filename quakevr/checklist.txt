@@ -26,6 +26,7 @@ Local co-op with the flat-screen player (Debug > Reports, Local Co-op: Flat-Scre
 Flat-screen: The flat camera now sits at your body's own eye height (about 3 units higher than Quake's) and the body's legs are full length; in a VR + desk seat game, do the two players now look the same height? Settings > Flatscreen "Eyes At Body Height" off brings back the old view to compare {tags:flatscreen,splitscreen} {test:flat_eye}
 Flat-screen: in third person (F10) with a one-handed weapon (the axe), lie down (X) and crawl forward: the weapon hand moves with the crawl, reaching and pulling with its side, less than the free hand, its aim staying on the crosshair; lying still it stays put (Crawl: Held Weapon Motion tunes it). {tags:flatscreen,weapons} {test:flat_tp_body}
 Flat-screen or VR: shove or kick a grunt, then shove or kick it again while it is still backpedalling: it should mostly topple at once, and when it keeps its feet it is carried farther back instead of the second blow doing nothing. {tags:vr,flatscreen,enemies} {test:shove_again}
+Flat-screen or VR: Knock down an armed grunt (shotgun, nailgun, rocket launcher): as it falls and lies, its gun no longer passes through its torso or legs; Combat > Knockdowns > Gun Collides With Owner off brings the old look back {tags:vr,flatscreen,enemies,weapons} {test:agrunt_ragfire}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
