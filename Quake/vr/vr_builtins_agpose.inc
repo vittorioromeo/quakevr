@@ -79,6 +79,7 @@ constexpr float agc_VR_AG_LIFT_TIME = 0.3f;
 constexpr float agc_VR_AGK_TUG_EASE = 0.25f;
 
 // QC's names this port reads and writes, found by name at each progs load (any missing: agpose leaves it to QuakeC).
+// clang-format off
 #define AGP_FIELDS(X) \
     X(vr_ag_kind) X(vr_ag_act) X(vr_ag_act_tick) X(vr_ag_act_hit) X(vr_ag_act_at) X(vr_ag_act_cast) X(vr_ag_act_kind) \
     X(vr_ag_act_speed) X(vr_ag_act_hand) X(vr_ag_act_var) X(vr_ag_act_hitl) X(vr_ag_prop) X(vr_ag_prop2) \
@@ -112,6 +113,7 @@ constexpr float agc_VR_AGK_TUG_EASE = 0.25f;
     X(vr_agrunt_take_bend) X(vr_agrunt_take_bend_kneel) X(vr_aglegs) X(vr_agarms_shoulder) X(vr_agrunt_second_reach) \
     X(vr_agrunt_strike_torso) X(vr_agrunt_strike_shoulder) X(vr_agrunt_strike_demo) X(vr_agrunt_reload_time) \
     X(vr_agrunt_reload_ssg) X(vr_heavy_recoil_time) X(vr_grunt_burst)
+// clang-format on
 
 struct AgpCvar // (as cvar_hget reads it: a tuning constant's stand-in, a per-player preference)
 {

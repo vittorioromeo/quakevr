@@ -13,6 +13,7 @@
 // QC's constants this port reads (FTEQCC keeps no names for them: vr_armedgrunt_defs.qc).
 constexpr float agtc_VR_AG_LINE_REACH = 192.f;
 
+// clang-format off
 #define AGT_FIELDS(X) \
     X(vr_ags_pend) X(vr_ag_tug_pl) X(vr_ag_prop) X(vr_ag) X(vr_agpar_w) X(vr_agpar_since) X(vr_agpar_seen) X(vr_agpar_ready) \
     X(vr_agg_state) X(vr_agg_until) X(vr_agg_next) X(vr_agg_wup0) X(vr_agg_wread0) X(vr_agg_wup1) X(vr_agg_wread1)
@@ -22,6 +23,7 @@ constexpr float agtc_VR_AG_LINE_REACH = 192.f;
     X(vr_agrunt_shotdisarm) X(vr_agrunt_shotdisarm_block) X(vr_agrunt_shotdisarm_debug) X(vr_agrunt_disarm) X(vr_qc_scan_share) \
     X(vr_agrunt_parry) X(vr_agrunt_preparry) X(vr_agrunt_windup_parry)
 
+// clang-format on
 struct AgtBind
 {
     const dprograms_t* progs{nullptr}; // the progs bound for

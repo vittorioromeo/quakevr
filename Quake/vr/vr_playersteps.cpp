@@ -301,6 +301,7 @@ void report_f()
     {
         const char* expect = Cmd_Argv(2);
         const bool heard = walked >= 4 && r.sounds + r.merged == steps && r.oldPlayed == 0 && r.errCount > 0 && r.errMost < 0.03;
+        // clang-format off
         const bool ok = !ZA_STRCMP(expect, "legs")     ? heard
                         : !ZA_STRCMP(expect, "louder") ? heard && volume > 2.0 * state.lastVolume
                         : !ZA_STRCMP(expect, "quiet")  ? r.standing >= 1 && r.sounds == 0 && r.oldPlayed == 0
@@ -312,6 +313,7 @@ void report_f()
                                                             za::abs(slides - r.crawlTurns) <= 1.0 && r.slideLate < 15.f
                         : !ZA_STRCMP(expect, "spaced") ? r.sounds >= 1 && r.sounds * vr_footstep_player_adjust_gap.value <= r.time + vr_footstep_player_adjust_gap.value && r.oldPlayed == 0
                                                     : r.sounds == 0 && r.oldPlayed > 0;
+        // clang-format on
         state.tally.check(ok, "playersteps_test", label);
         state.lastVolume = volume;
     }
