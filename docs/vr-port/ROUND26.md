@@ -14950,3 +14950,7 @@ B9 is 100% marked (50% before): include rewrites got `QVR BEGIN/END: includes` p
 - iw_markers (qvr_checks: iw_diff.py --check --strict) made fatal: every batch reads 100% marked; `qvr_checks all` green.
 - Tests: smoke e1m1; vr_snd_wrap_test 5/0, vr_snd_mixcheck_test 4/0, vr_voice_test 38/0 (with -Sound); questogg 12/0;
   music_test 5/2 and vr_snd_test 45/1 ("distance: in sight") are the known pre-existing failures. 0 build warnings.
+
+## tunablesdep (menuvis tree)
+
+Root cause of "renumbered tunables / edited headers or unity members do not rebuild": the ccache build (CMake default for clang-cl: a .d file via -clang:-MD -clang:-MF) got no .d on a cache hit, so Ninja recorded 0 header deps for every cached object (927 of 1043). CMakeLists.txt (QVR_CCACHE) now uses /showIncludes (deps=msvc), which ccache replays on a hit: ninja -t deps lists headers for all but 2 objects; editing a unity member (gu_ad_breakable) or tunables/vr_tunables_misc_2.hpp rebuilds its dependents (vr_tunables.cpp: its static_asserts then catch a stale table). First build after this change recompiles everything (new cache keys).
