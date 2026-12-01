@@ -32,6 +32,18 @@ constexpr int W_FireLavaSpikes = 7396;
 constexpr int lavaspike_touch = 7397;
 constexpr int superlavaspike_touch = 7398;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm knightspike {55222}; // "knightspike"
+constexpr game::StrImm lava_spike {55219}; // "lava_spike"
+constexpr game::StrImm monster_lava_man {53859}; // "monster_lava_man"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm progs_lspike_mdl {53426}; // "progs/lspike.mdl"
+constexpr game::StrImm weapons_rocket1i_wav {56741}; // "weapons/rocket1i.wav"
+constexpr game::StrImm weapons_spike2_wav {56731}; // "weapons/spike2.wav"
+constexpr game::StrImm wizspike {55223}; // "wizspike"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -60,7 +72,7 @@ Ent launch_lava_spike (Ent self, glm::vec3 org, glm::vec3 dir)
 	// newmis.touch = lavaspike_touch;
 	Ent (newmis).set (&qfields::touch, G->lavaspike_touch);
 	// newmis.classname = "lava_spike";
-	Ent (newmis).set (&qfields::classname, QSTRS(55219, "lava_spike"));
+	Ent (newmis).set (&qfields::classname, qstr::lava_spike);
 	// newmis.think = SUB_Remove;
 	Ent (newmis).set (&qfields::think, G->SUB_Remove);
 	// newmis.nextthink = time + 6;
@@ -70,7 +82,7 @@ Ent launch_lava_spike (Ent self, glm::vec3 org, glm::vec3 dir)
 	// newmis.effects = newmis.effects | EF_LAVATRAIL;
 	Ent (newmis).set (&qfields::effects, (float)((int)E(newmis)->effects | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 	// setmodel(newmis, "progs/lspike.mdl");
-	bi::setmodel (Ent (newmis), QSTRS(53426, "progs/lspike.mdl"));
+	bi::setmodel (Ent (newmis), qstr::progs_lspike_mdl);
 	// setsize(newmis, VEC_ORIGIN, VEC_ORIGIN);
 	bi::setsize (Ent (newmis), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// setorigin(newmis, org);
@@ -92,7 +104,7 @@ void W_FireSuperLavaSpikes (Ent self, float xHand)
 	int newmis;
 	glm::vec3 dir;
 	// sound(self, VRGetGunChannel(xHand), "weapons/spike2.wav", 1, ATTN_NORM);
-	qc::sound(self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTRS(56731, "weapons/spike2.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), qstr::weapons_spike2_wav, 1.0f, G->TRUE_);
 	// VRSetAttackFinished(xHand, time + 0.2);
 	qc::VRSetAttackFinished(self, xHand, G->time + 0.200000003f);
 	// delAmmoOrClipAndUpdateCounter(xHand, AID_LAVA_NAILS, 2);
@@ -113,7 +125,7 @@ void W_FireSuperLavaSpikes (Ent self, float xHand)
 	// newmis.vr_shot_push_kind = QVR_SHOTPUSH_SUPERNAIL;
 	Ent (newmis).set (&qfields::vr_shot_push_kind, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// setmodel(newmis, "progs/lspike.mdl");
-	bi::setmodel (Ent (newmis), QSTRS(53426, "progs/lspike.mdl"));
+	bi::setmodel (Ent (newmis), qstr::progs_lspike_mdl);
 	// setsize(newmis, VEC_ORIGIN, VEC_ORIGIN);
 	bi::setsize (Ent (newmis), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// self.punchangle_x = -2;
@@ -153,7 +165,7 @@ void W_FireLavaSpikes (Ent self, float xHand, float ox)
 		return;
 	}
 	// sound(self, VRGetGunChannel(xHand), "weapons/rocket1i.wav", 1, ATTN_NORM);
-	qc::sound(self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTRS(56741, "weapons/rocket1i.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), qstr::weapons_rocket1i_wav, 1.0f, G->TRUE_);
 	// VRSetAttackFinished(xHand, time + 0.2);
 	qc::VRSetAttackFinished(self, xHand, G->time + 0.200000003f);
 	// delAmmoOrClipAndUpdateCounter(xHand, AID_LAVA_NAILS, 1);
@@ -218,7 +230,7 @@ void lavaspike_touch ()
 		// VR_Burn_LavaNail(); // VR: yours set it on fire (vr_burning.qc)
 		qc::VR_Burn_LavaNail(game::self ());
 		// if(other.classname == "player")
-		if (QCPP_SEQ(E(G->other)->classname, QSTR(53483, "player")))
+		if (QCPP_SEQ(E(G->other)->classname, qstr::player))
 		{
 			// T_Damage(other, self, self.owner, 9 * VR_WpnDmgScale(self.owner, cvarh_vr_dmg_lava_nail, 15)); // (Weapon Damage)
 			t0 = QI(9.0f * qc::VR_WpnDmgScale(Ent (QI(E(G->self)->owner.bits ())), G->cvarh_vr_dmg_lava_nail, 15.0f));
@@ -226,7 +238,7 @@ void lavaspike_touch ()
 			// else // is a monster
 			// if(other.classname != "monster_lava_man")
 		}
-		else if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53859, "monster_lava_man"))))
+		else if (QI(QCPP_SNE(E(G->other)->classname, qstr::monster_lava_man)))
 		{
 			// T_Damage(other, self, self.owner, VR_WpnDmg(self.owner, cvarh_vr_dmg_lava_nail, 15));
 			F(OFS_RETURN) = qc::VR_WpnDmg(Ent (QI(E(G->self)->owner.bits ())), G->cvarh_vr_dmg_lava_nail, 15.0f);
@@ -239,13 +251,13 @@ void lavaspike_touch ()
 	{
 		qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 		// if(self.classname == "wizspike")
-		if (QCPP_SEQ(E(G->self)->classname, QSTR(55223, "wizspike")))
+		if (QCPP_SEQ(E(G->self)->classname, qstr::wizspike))
 		{
 			// WriteByte(MSG_BROADCAST, TE_WIZSPIKE);
 			qc::WriteByte(G->cVR_OffHand, G->AID_PLASMA_);
 			// else if(self.classname == "knightspike")
 		}
-		else if (QCPP_SEQ(E(G->self)->classname, QSTR(55222, "knightspike")))
+		else if (QCPP_SEQ(E(G->self)->classname, qstr::knightspike))
 		{
 			// WriteByte(MSG_BROADCAST, TE_KNIGHTSPIKE);
 			qc::WriteByte(G->cVR_OffHand, G->FL_CLIENT_);
@@ -307,7 +319,7 @@ void superlavaspike_touch ()
 		// VR_Burn_LavaNail(); // VR: yours set it on fire (vr_burning.qc)
 		qc::VR_Burn_LavaNail(game::self ());
 		// if(other.classname == "player")
-		if (QCPP_SEQ(E(G->other)->classname, QSTR(53483, "player")))
+		if (QCPP_SEQ(E(G->other)->classname, qstr::player))
 		{
 			// old_armortype = other.armortype;
 			old_armortype = E(G->other)->armortype;
@@ -325,7 +337,7 @@ void superlavaspike_touch ()
 			// else        // is a monster, do 50% more damage
 			// if(other.classname != "monster_lava_man")
 		}
-		else if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53859, "monster_lava_man"))))
+		else if (QI(QCPP_SNE(E(G->other)->classname, qstr::monster_lava_man)))
 		{
 			// T_Damage(other, self, self.owner, VR_WpnDmg(self.owner, cvarh_vr_dmg_super_lava_nail, 30));
 			F(OFS_RETURN) = qc::VR_WpnDmg(Ent (QI(E(G->self)->owner.bits ())), G->cvarh_vr_dmg_super_lava_nail, 30.0f);

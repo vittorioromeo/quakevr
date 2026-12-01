@@ -37,6 +37,52 @@ constexpr int VR_Pack_ItemAvailable = 351;
 constexpr int VR_Pack_KeepBit = 352;
 constexpr int VR_Pack_RequireSpawn = 353;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm owned_mg3_progs_v_hammer_glow {53465}; // "owned/mg3/progs/v_hammer_glow.mdl"
+constexpr game::StrImm owned_mg3_progs_v_hammer_mdl {53464}; // "owned/mg3/progs/v_hammer.mdl"
+constexpr game::StrImm progs_beltup_mdl {53444}; // "progs/beltup.mdl"
+constexpr game::StrImm progs_ctfbase_mdl {53459}; // "progs/ctfbase.mdl"
+constexpr game::StrImm progs_ctfmodel_mdl {53460}; // "progs/ctfmodel.mdl"
+constexpr game::StrImm progs_empathy_mdl {53434}; // "progs/empathy.mdl"
+constexpr game::StrImm progs_fireball_mdl {53450}; // "progs/fireball.mdl"
+constexpr game::StrImm progs_horn_mdl {53437}; // "progs/horn.mdl"
+constexpr game::StrImm progs_lavarock_mdl {53451}; // "progs/lavarock.mdl"
+constexpr game::StrImm progs_lspike_mdl {53426}; // "progs/lspike.mdl"
+constexpr game::StrImm progs_p_shield_mdl {53440}; // "progs/p_shield.mdl"
+constexpr game::StrImm progs_plasma_mdl {53429}; // "progs/plasma.mdl"
+constexpr game::StrImm progs_rockup_d_mdl {53428}; // "progs/rockup_d.mdl"
+constexpr game::StrImm progs_rockup_mdl {53427}; // "progs/rockup.mdl"
+constexpr game::StrImm progs_shield_mdl {53439}; // "progs/shield.mdl"
+constexpr game::StrImm progs_sphere_mdl {53448}; // "progs/sphere.mdl"
+constexpr game::StrImm progs_statgib1_mdl {53452}; // "progs/statgib1.mdl"
+constexpr game::StrImm progs_statgib2_mdl {53453}; // "progs/statgib2.mdl"
+constexpr game::StrImm progs_statgib3_mdl {53454}; // "progs/statgib3.mdl"
+constexpr game::StrImm progs_wetsuit_mdl {53433}; // "progs/wetsuit.mdl"
+constexpr game::StrImm sound_belt_fadeout_wav {53447}; // "sound/belt/fadeout.wav"
+constexpr game::StrImm sound_belt_pickup_wav {53446}; // "sound/belt/pickup.wav"
+constexpr game::StrImm sound_belt_use_wav {53445}; // "sound/belt/use.wav"
+constexpr game::StrImm sound_hipitems_empathy2_wav {53436}; // "sound/hipitems/empathy2.wav"
+constexpr game::StrImm sound_hipitems_empathy_wav {53435}; // "sound/hipitems/empathy.wav"
+constexpr game::StrImm sound_hipitems_horn_wav {53438}; // "sound/hipitems/horn.wav"
+constexpr game::StrImm sound_misc_flagcap_wav {53461}; // "sound/misc/flagcap.wav"
+constexpr game::StrImm sound_misc_flagret_wav {53462}; // "sound/misc/flagret.wav"
+constexpr game::StrImm sound_misc_flagtk_wav {53463}; // "sound/misc/flagtk.wav"
+constexpr game::StrImm sound_plasma_explode_wav {53432}; // "sound/plasma/explode.wav"
+constexpr game::StrImm sound_plasma_fire_wav {53430}; // "sound/plasma/fire.wav"
+constexpr game::StrImm sound_plasma_flight_wav {53431}; // "sound/plasma/flight.wav"
+constexpr game::StrImm sound_shield_fadeout_wav {53443}; // "sound/shield/fadeout.wav"
+constexpr game::StrImm sound_shield_hit_wav {53441}; // "sound/shield/hit.wav"
+constexpr game::StrImm sound_shield_pickup_wav {53442}; // "sound/shield/pickup.wav"
+constexpr game::StrImm sound_sphere_sphere_wav {53449}; // "sound/sphere/sphere.wav"
+constexpr game::StrImm sound_statue_death_wav {53458}; // "sound/statue/death.wav"
+constexpr game::StrImm sound_statue_idle_wav {53456}; // "sound/statue/idle.wav"
+constexpr game::StrImm sound_statue_pain_wav {53457}; // "sound/statue/pain.wav"
+constexpr game::StrImm sound_statue_see_wav {53455}; // "sound/statue/see.wav"
+constexpr game::StrImm vr_unavailable_s_entity_s_skipped {53466}; // "VR: unavailable %s entity %s skipped\n"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -86,7 +132,7 @@ float VR_Has (Str xPath)
 	const FnFrame frame (fnum::VR_Has);
 	float t0;
 	// float(string xPath) VR_Has = { return xPath == "" || fileexists(xPath); };
-	t0 = QCPP_SEQ(xPath, QSTR(53425, ""));
+	t0 = QCPP_SEQ(xPath, qstr::empty);
 	if (!QI(t0))
 	{
 		bi::fileexists (xPath);
@@ -168,53 +214,53 @@ void VR_Pack_Refresh ()
 	const FnFrame frame (fnum::VR_Pack_Refresh);
 	float t0;
 	// vr_have_lava = VR_Has("progs/lspike.mdl");
-	G->vr_have_lava = qc::VR_Has(QSTRS(53426, "progs/lspike.mdl"));
+	G->vr_have_lava = qc::VR_Has(qstr::progs_lspike_mdl);
 	// vr_have_multirockets = VR_Has4("progs/rockup.mdl", "progs/rockup_d.mdl", "", "");
-	G->vr_have_multirockets = qc::VR_Has4(QSTRS(53427, "progs/rockup.mdl"), QSTRS(53428, "progs/rockup_d.mdl"), QSTRS(53425, ""), QSTRS(53425, ""));
+	G->vr_have_multirockets = qc::VR_Has4(qstr::progs_rockup_mdl, qstr::progs_rockup_d_mdl, qstr::empty, qstr::empty);
 	// vr_have_plasma = VR_Has4("progs/plasma.mdl", "sound/plasma/fire.wav", "sound/plasma/flight.wav", "sound/plasma/explode.wav");
-	G->vr_have_plasma = qc::VR_Has4(QSTRS(53429, "progs/plasma.mdl"), QSTRS(53430, "sound/plasma/fire.wav"), QSTRS(53431, "sound/plasma/flight.wav"), QSTRS(53432, "sound/plasma/explode.wav"));
+	G->vr_have_plasma = qc::VR_Has4(qstr::progs_plasma_mdl, qstr::sound_plasma_fire_wav, qstr::sound_plasma_flight_wav, qstr::sound_plasma_explode_wav);
 	// vr_have_wetsuit = VR_Has("progs/wetsuit.mdl");
-	G->vr_have_wetsuit = qc::VR_Has(QSTRS(53433, "progs/wetsuit.mdl"));
+	G->vr_have_wetsuit = qc::VR_Has(qstr::progs_wetsuit_mdl);
 	// vr_have_empathy = VR_Has4("progs/empathy.mdl", "sound/hipitems/empathy.wav", "sound/hipitems/empathy2.wav", "");
-	G->vr_have_empathy = qc::VR_Has4(QSTRS(53434, "progs/empathy.mdl"), QSTRS(53435, "sound/hipitems/empathy.wav"), QSTRS(53436, "sound/hipitems/empathy2.wav"), QSTRS(53425, ""));
+	G->vr_have_empathy = qc::VR_Has4(qstr::progs_empathy_mdl, qstr::sound_hipitems_empathy_wav, qstr::sound_hipitems_empathy2_wav, qstr::empty);
 	// vr_have_horn = VR_Has4("progs/horn.mdl", "sound/hipitems/horn.wav", "", "");
-	G->vr_have_horn = qc::VR_Has4(QSTRS(53437, "progs/horn.mdl"), QSTRS(53438, "sound/hipitems/horn.wav"), QSTRS(53425, ""), QSTRS(53425, ""));
+	G->vr_have_horn = qc::VR_Has4(qstr::progs_horn_mdl, qstr::sound_hipitems_horn_wav, qstr::empty, qstr::empty);
 	// vr_have_shield = (VR_Has4("progs/shield.mdl", "progs/p_shield.mdl", "sound/shield/hit.wav", "sound/shield/pickup.wav") &&
-	t0 = qc::VR_Has4(QSTRS(53439, "progs/shield.mdl"), QSTRS(53440, "progs/p_shield.mdl"), QSTRS(53441, "sound/shield/hit.wav"), QSTRS(53442, "sound/shield/pickup.wav"));
+	t0 = qc::VR_Has4(qstr::progs_shield_mdl, qstr::progs_p_shield_mdl, qstr::sound_shield_hit_wav, qstr::sound_shield_pickup_wav);
 	if (t0 != 0.0f)
 	{
 		// VR_Has("sound/shield/fadeout.wav"));
-		F(OFS_RETURN) = qc::VR_Has(QSTRS(53443, "sound/shield/fadeout.wav"));
+		F(OFS_RETURN) = qc::VR_Has(qstr::sound_shield_fadeout_wav);
 	}
 	G->vr_have_shield = t0 && F(OFS_RETURN);
 	// vr_have_belt = VR_Has4("progs/beltup.mdl", "sound/belt/use.wav", "sound/belt/pickup.wav", "sound/belt/fadeout.wav");
-	G->vr_have_belt = qc::VR_Has4(QSTRS(53444, "progs/beltup.mdl"), QSTRS(53445, "sound/belt/use.wav"), QSTRS(53446, "sound/belt/pickup.wav"), QSTRS(53447, "sound/belt/fadeout.wav"));
+	G->vr_have_belt = qc::VR_Has4(qstr::progs_beltup_mdl, qstr::sound_belt_use_wav, qstr::sound_belt_pickup_wav, qstr::sound_belt_fadeout_wav);
 	// vr_have_equake = TRUE; // (Rogue's rumble, else Quake's own misc/quake.wav: rogue_earthq.qc)
 	G->vr_have_equake = G->TRUE_;
 	// vr_have_sphere = VR_Has4("progs/sphere.mdl", "sound/sphere/sphere.wav", "", "");
-	G->vr_have_sphere = qc::VR_Has4(QSTRS(53448, "progs/sphere.mdl"), QSTRS(53449, "sound/sphere/sphere.wav"), QSTRS(53425, ""), QSTRS(53425, ""));
+	G->vr_have_sphere = qc::VR_Has4(qstr::progs_sphere_mdl, qstr::sound_sphere_sphere_wav, qstr::empty, qstr::empty);
 	// vr_have_fireball = VR_Has("progs/fireball.mdl");
-	G->vr_have_fireball = qc::VR_Has(QSTRS(53450, "progs/fireball.mdl"));
+	G->vr_have_fireball = qc::VR_Has(qstr::progs_fireball_mdl);
 	// vr_have_lavarock = VR_Has("progs/lavarock.mdl");
-	G->vr_have_lavarock = qc::VR_Has(QSTRS(53451, "progs/lavarock.mdl"));
+	G->vr_have_lavarock = qc::VR_Has(qstr::progs_lavarock_mdl);
 	// vr_have_statue = (VR_Has4("progs/statgib1.mdl", "progs/statgib2.mdl", "progs/statgib3.mdl", "sound/statue/see.wav") &&
-	t0 = qc::VR_Has4(QSTRS(53452, "progs/statgib1.mdl"), QSTRS(53453, "progs/statgib2.mdl"), QSTRS(53454, "progs/statgib3.mdl"), QSTRS(53455, "sound/statue/see.wav"));
+	t0 = qc::VR_Has4(qstr::progs_statgib1_mdl, qstr::progs_statgib2_mdl, qstr::progs_statgib3_mdl, qstr::sound_statue_see_wav);
 	if (t0 != 0.0f)
 	{
 		// VR_Has4("sound/statue/idle.wav", "sound/statue/pain.wav", "sound/statue/death.wav", ""));
-		F(OFS_RETURN) = qc::VR_Has4(QSTRS(53456, "sound/statue/idle.wav"), QSTRS(53457, "sound/statue/pain.wav"), QSTRS(53458, "sound/statue/death.wav"), QSTRS(53425, ""));
+		F(OFS_RETURN) = qc::VR_Has4(qstr::sound_statue_idle_wav, qstr::sound_statue_pain_wav, qstr::sound_statue_death_wav, qstr::empty);
 	}
 	G->vr_have_statue = t0 && F(OFS_RETURN);
 	// vr_have_ctf = (VR_Has4("progs/ctfbase.mdl", "progs/ctfmodel.mdl", "sound/misc/flagcap.wav", "sound/misc/flagret.wav") &&
-	t0 = qc::VR_Has4(QSTRS(53459, "progs/ctfbase.mdl"), QSTRS(53460, "progs/ctfmodel.mdl"), QSTRS(53461, "sound/misc/flagcap.wav"), QSTRS(53462, "sound/misc/flagret.wav"));
+	t0 = qc::VR_Has4(qstr::progs_ctfbase_mdl, qstr::progs_ctfmodel_mdl, qstr::sound_misc_flagcap_wav, qstr::sound_misc_flagret_wav);
 	if (t0 != 0.0f)
 	{
 		// VR_Has("sound/misc/flagtk.wav"));
-		F(OFS_RETURN) = qc::VR_Has(QSTRS(53463, "sound/misc/flagtk.wav"));
+		F(OFS_RETURN) = qc::VR_Has(qstr::sound_misc_flagtk_wav);
 	}
 	G->vr_have_ctf = t0 && F(OFS_RETURN);
 	// vr_have_superaxe = VR_Has4("owned/mg3/progs/v_hammer.mdl", "owned/mg3/progs/v_hammer_glow.mdl", "", "");
-	G->vr_have_superaxe = qc::VR_Has4(QSTRS(53464, "owned/mg3/progs/v_hammer.mdl"), QSTRS(53465, "owned/mg3/progs/v_hammer_glow.mdl"), QSTRS(53425, ""), QSTRS(53425, ""));
+	G->vr_have_superaxe = qc::VR_Has4(qstr::owned_mg3_progs_v_hammer_mdl, qstr::owned_mg3_progs_v_hammer_glow, qstr::empty, qstr::empty);
 	// vr_pack_refreshed = TRUE;
 	G->vr_pack_refreshed = G->TRUE_;
 	// };
@@ -393,7 +439,7 @@ float VR_Pack_RequireSpawn (Ent self, float available, Str pack)
 		return G->TRUE_;
 	}
 	// dprint(sprintf("VR: unavailable %s entity %s skipped\n", pack, self.classname));
-	bi::dprint (bi::sprintf (QSTRS(53466, "VR: unavailable %s entity %s skipped\n"), pack, self->classname.bits ()));
+	bi::dprint (bi::sprintf (qstr::vr_unavailable_s_entity_s_skipped, pack, self->classname.bits ()));
 	// remove(self);
 	bi::remove (self);
 	// return FALSE;

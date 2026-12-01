@@ -47,6 +47,15 @@ constexpr int VR_DazzleStudio_WeaponName = 20175;
 constexpr int VR_DazzleStudio_Bayonet = 20176;
 constexpr int VR_DazzleStudio_Held = 20177;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm plasma_gun {68118}; // "Plasma Gun"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm shadow_axe {68115}; // "Shadow Axe"
+constexpr game::StrImm widowmaker {70372}; // "Widowmaker"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -230,7 +239,7 @@ void VR_AG_DazzleTick (Ent g_)
 	// vector keepU = v_up;
 	keepU = G->v_up;
 	// for(entity pl = VR_Player(); pl; pl = VR_NextPlayer(pl))
-	pl = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	pl = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -242,7 +251,7 @@ void VR_AG_DazzleTick (Ent g_)
 			lit = qbi::max_(lit, qc::VR_AG_DazzleFrom(g_, Ent (pl)));
 		}
 		// }
-		pl = bi::find (Ent (pl), fld::classname, QSTRS(53483, "player")).ofs ();
+		pl = bi::find (Ent (pl), fld::classname, qstr::player).ofs ();
 	}
 	// v_forward = keepF;
 	G->v_forward = keepF;
@@ -852,7 +861,7 @@ game::Str VR_DazzleStudio_WeaponName (float kind, float code, float with)
 	if (t0 || t1)
 	{
 		// return "";
-		return game::Str (QSTR(53425, ""));
+		return qstr::empty;
 	}
 	// float wid = vr_ag_dec_wid;
 	wid = G->vr_ag_dec_wid;
@@ -866,34 +875,34 @@ game::Str VR_DazzleStudio_WeaponName (float kind, float code, float with)
 	if (!QI((float)((int)G->vr_am_classes & (int)F(OFS_RETURN))))
 	{
 		// return "";
-		return game::Str (QSTR(53425, ""));
+		return qstr::empty;
 	}
 	// if(with == 0 && !VR_AG_Pairable(wid, fl))
 	if (with == 0.0f && !qc::VR_AG_Pairable(wid, fl))
 	{
 		// return "";
-		return game::Str (QSTR(53425, ""));
+		return qstr::empty;
 	}
 	// if(with > 0 && (!VR_AG_Decode(with) || !VR_AG_Pairs(vr_ag_dec_wid, vr_ag_dec_flags, wid, fl)))
 	if (with > 0.0f && (!qc::VR_AG_Decode(with) || !qc::VR_AG_Pairs(G->vr_ag_dec_wid, G->vr_ag_dec_flags, wid, fl)))
 	{
 		// return "";
-		return game::Str (QSTR(53425, ""));
+		return qstr::empty;
 	}
 	// if(code == VR_AG_CODE_SHADOWAXE) { return "Shadow Axe"; }
 	if (code == qk::VR_AG_CODE_SHADOWAXE)
 	{
-		return game::Str (QSTR(68115, "Shadow Axe"));
+		return qstr::shadow_axe;
 	}
 	// if(code == VR_AG_CODE_WIDOWMAKER) { return "Widowmaker"; }
 	if (code == qk::VR_AG_CODE_WIDOWMAKER)
 	{
-		return game::Str (QSTR(70372, "Widowmaker"));
+		return qstr::widowmaker;
 	}
 	// if(code == VR_AG_CODE_PLASMAGUN) { return "Plasma Gun"; }
 	if (code == qk::VR_AG_CODE_PLASMAGUN)
 	{
-		return game::Str (QSTR(68118, "Plasma Gun"));
+		return qstr::plasma_gun;
 	}
 	// return VR_AG_NameOf(wid, fl, world);
 	return qc::VR_AG_NameOf(wid, fl, G->world);

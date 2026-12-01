@@ -43,6 +43,51 @@ constexpr int VR_AGST_End = 21014;
 constexpr int VR_AGST_Strike = 21015;
 constexpr int VR_AGST_Frame = 21016;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm a_2_m_s_push_on {73040}; // "a 2 m/s push on its barrel, unaware"
+constexpr game::StrImm a_carried_crate_swung_into_its {73042}; // "a carried crate swung into its barrel, caught out"
+constexpr game::StrImm a_gun_thrown_across_its_barrel {73043}; // "a gun thrown across its barrel"
+constexpr game::StrImm a_gun_thrown_at_its_gun {73044}; // "a gun thrown at its gun hand, bounced off its body"
+constexpr game::StrImm a_held_shotgun_bashed_through_its {73041}; // "a held shotgun bashed through its barrel, caught out"
+constexpr game::StrImm armed {57471}; // "armed"
+constexpr game::StrImm disarmed {72801}; // "disarmed"
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm fist_into_its_raised_parry_beat {73036}; // "fist into its raised parry, beat 0"
+constexpr game::StrImm fist_into_its_raised_parry_beat_2 {73037}; // "fist into its raised parry, beat 1"
+constexpr game::StrImm fist_on_its_barrel_caught_out {73035}; // "fist on its barrel, caught out"
+constexpr game::StrImm fist_on_its_barrel_caught_out_2 {73048}; // "fist on its barrel, caught out, slow motion (vr_timescale..."
+constexpr game::StrImm fist_on_its_barrel_unaware {73034}; // "fist on its barrel, unaware"
+constexpr game::StrImm fist_on_its_forearm_caught_out {73038}; // "fist on its forearm, caught out"
+constexpr game::StrImm g_damage_1f_kg_aimed_2f {73054}; // ", %g damage, %.1f kg, aimed %.2f off its hand, struck %.2..."
+constexpr game::StrImm g_damage_unparried_g_parried_g {73055}; // ", %g damage (unparried %g, parried %g)"
+constexpr game::StrImm n0 {53525}; // "0"
+constexpr game::StrImm n0_3 {73060}; // "0.3"
+constexpr game::StrImm n1 {54853}; // "1"
+constexpr game::StrImm n1f_kg {73053}; // ", %.1f kg"
+constexpr game::StrImm n1f_units_off_its_weapon_s {73050}; // ", %.1f units off its weapon's line"
+constexpr game::StrImm neither {73057}; // "neither"
+constexpr game::StrImm no {58129}; // "no"
+constexpr game::StrImm open_hand_reaching_for_its_barrel {73039}; // "open hand reaching for its barrel, caught out"
+constexpr game::StrImm parried {61263}; // "parried"
+constexpr game::StrImm s_g_g_g {73056}; // "%s [%g%g%g]"
+constexpr game::StrImm s_parried_g_strikes_disarmed_g {73058}; // "%s, parried %g, strikes disarmed %g, %g clatter"
+constexpr game::StrImm strike_s_s_s_expected_s {73059}; // "strike %s: %s%s; expected %s (%s)"
+constexpr game::StrImm strike_s_timed_out_takedamage_g {73061}; // "strike %s: timed out (takedamage %g, weapon %g, hand time..."
+constexpr game::StrImm test {54850}; // "test"
+constexpr game::StrImm the_fist_alone_met_it_s {73052}; // ", the fist alone met it: %s"
+constexpr game::StrImm the_melee_s_punch_on_its {73045}; // "the melee's punch on its legs, caught out"
+constexpr game::StrImm the_melee_s_punch_through_its {73046}; // "the melee's punch through its barrel into its chest, caug..."
+constexpr game::StrImm the_melee_s_punch_through_its_2 {73047}; // "the melee's punch through its barrel into its raised parr..."
+constexpr game::StrImm tune_vr_agrunt_strike_beat_g {73049}; // "tune vr_agrunt_strike_beat %g\n"
+constexpr game::StrImm vr_agarmor_rule {51196}; // "vr_agarmor_rule"
+constexpr game::StrImm vr_agrunt_parry {51302}; // "vr_agrunt_parry"
+constexpr game::StrImm vr_agrunt_test {51441}; // "vr_agrunt_test"
+constexpr game::StrImm vr_agst_crate {73051}; // "vr_agst_crate"
+constexpr game::StrImm vr_timescale {53366}; // "vr_timescale"
+constexpr game::StrImm yes {58128}; // "yes"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 using game::SelfScope;
@@ -61,75 +106,75 @@ Str VR_AGST_Name (float c)
 	// if(c == 0) { return "fist on its barrel, unaware"; }
 	if (c == 0.0f)
 	{
-		return Str (QSTR(73034, "fist on its barrel, unaware"));
+		return qstr::fist_on_its_barrel_unaware;
 	}
 	// if(c == 1) { return "fist on its barrel, caught out"; }
 	if (c == 1.0f)
 	{
-		return Str (QSTR(73035, "fist on its barrel, caught out"));
+		return qstr::fist_on_its_barrel_caught_out;
 	}
 	// if(c == 2) { return "fist into its raised parry, beat 0"; }
 	if (c == 2.0f)
 	{
-		return Str (QSTR(73036, "fist into its raised parry, beat 0"));
+		return qstr::fist_into_its_raised_parry_beat;
 	}
 	// if(c == 3) { return "fist into its raised parry, beat 1"; }
 	if (c == 3.0f)
 	{
-		return Str (QSTR(73037, "fist into its raised parry, beat 1"));
+		return qstr::fist_into_its_raised_parry_beat_2;
 	}
 	// if(c == 4) { return "fist on its forearm, caught out"; }
 	if (c == 4.0f)
 	{
-		return Str (QSTR(73038, "fist on its forearm, caught out"));
+		return qstr::fist_on_its_forearm_caught_out;
 	}
 	// if(c == 5) { return "open hand reaching for its barrel, caught out"; }
 	if (c == 5.0f)
 	{
-		return Str (QSTR(73039, "open hand reaching for its barrel, caught out"));
+		return qstr::open_hand_reaching_for_its_barrel;
 	}
 	// if(c == 6) { return "a 2 m/s push on its barrel, unaware"; }
 	if (c == 6.0f)
 	{
-		return Str (QSTR(73040, "a 2 m/s push on its barrel, unaware"));
+		return qstr::a_2_m_s_push_on;
 	}
 	// if(c == 7) { return "a held shotgun bashed through its barrel, caught out"; }
 	if (c == 7.0f)
 	{
-		return Str (QSTR(73041, "a held shotgun bashed through its barrel, caught out"));
+		return qstr::a_held_shotgun_bashed_through_its;
 	}
 	// if(c == 8) { return "a carried crate swung into its barrel, caught out"; }
 	if (c == 8.0f)
 	{
-		return Str (QSTR(73042, "a carried crate swung into its barrel, caught out"));
+		return qstr::a_carried_crate_swung_into_its;
 	}
 	// if(c == 9) { return "a gun thrown across its barrel"; }
 	if (c == 9.0f)
 	{
-		return Str (QSTR(73043, "a gun thrown across its barrel"));
+		return qstr::a_gun_thrown_across_its_barrel;
 	}
 	// if(c == 10) { return "a gun thrown at its gun hand, bounced off its body"; }
 	if (c == 10.0f)
 	{
-		return Str (QSTR(73044, "a gun thrown at its gun hand, bounced off its body"));
+		return qstr::a_gun_thrown_at_its_gun;
 	}
 	// if(c == 11) { return "the melee's punch on its legs, caught out"; }
 	if (c == 11.0f)
 	{
-		return Str (QSTR(73045, "the melee's punch on its legs, caught out"));
+		return qstr::the_melee_s_punch_on_its;
 	}
 	// if(c == 12) { return "the melee's punch through its barrel into its chest, caught out"; }
 	if (c == 12.0f)
 	{
-		return Str (QSTR(73046, "the melee's punch through its barrel into its chest, caught ..."));
+		return qstr::the_melee_s_punch_through_its;
 	}
 	// if(c == 13) { return "the melee's punch through its barrel into its raised parry, beat 0"; }
 	if (c == 13.0f)
 	{
-		return Str (QSTR(73047, "the melee's punch through its barrel into its raised parry, ..."));
+		return qstr::the_melee_s_punch_through_its_2;
 	}
 	// return "fist on its barrel, caught out, slow motion (vr_timescale 0.3)";
-	return Str (QSTR(73048, "fist on its barrel, caught out, slow motion (vr_timescale 0...."));
+	return qstr::fist_on_its_barrel_caught_out_2;
 }
 
 // vr_armedgrunt_strike_test.qc:54
@@ -314,13 +359,13 @@ void VR_AGST_End ()
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player.ofs ();
 	// localcmd(sprintf("tune vr_agrunt_strike_beat %g\n", vr_agst_keep_beat)); // (a tunable: set by `tune`)
-	bi::localcmd (bi::sprintf (QSTRS(73049, "tune vr_agrunt_strike_beat %g\n"), G->vr_agst_keep_beat));
+	bi::localcmd (bi::sprintf (qstr::tune_vr_agrunt_strike_beat_g, G->vr_agst_keep_beat));
 	// cvar_set("vr_agrunt_parry", ftos(vr_agst_keep_parry));
-	bi::cvar_set (QSTRS(51302, "vr_agrunt_parry"), Str (QI (bi::ftos (G->vr_agst_keep_parry).bits ())));
+	bi::cvar_set (qstr::vr_agrunt_parry, Str (QI (bi::ftos (G->vr_agst_keep_parry).bits ())));
 	// cvar_set("vr_timescale", ftos(vr_agst_keep_scale));
-	bi::cvar_set (QSTRS(53366, "vr_timescale"), Str (QI (bi::ftos (G->vr_agst_keep_scale).bits ())));
+	bi::cvar_set (qstr::vr_timescale, Str (QI (bi::ftos (G->vr_agst_keep_scale).bits ())));
 	// cvar_set("vr_agarmor_rule", ftos(vr_agst_keep_armor));
-	bi::cvar_set (QSTRS(51196, "vr_agarmor_rule"), Str (QI (bi::ftos (G->vr_agst_keep_armor).bits ())));
+	bi::cvar_set (qstr::vr_agarmor_rule, Str (QI (bi::ftos (G->vr_agst_keep_armor).bits ())));
 	// VR_AGPT_Clear();
 	qc::VR_AGPT_Clear();
 	// p.flags = p.flags - (p.flags & FL_NOTARGET);
@@ -332,7 +377,7 @@ void VR_AGST_End ()
 	// vr_agst_case = 0;
 	G->vr_agst_case = 0.0f;
 	// cvar_set("vr_agrunt_test", "0");
-	bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
+	bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
 	// };
 }
 
@@ -397,7 +442,7 @@ void VR_AGST_Strike (Ent g_, float c)
 	// float dmg = -1;
 	dmg = -1.0f;
 	// string extra = "";
-	extra = QSTR(53425, "");
+	extra = qstr::empty.id ();
 	// float okExtra = TRUE;
 	okExtra = G->TRUE_;
 	// vr_ag_strike_where = 0;
@@ -418,7 +463,7 @@ void VR_AGST_Strike (Ent g_, float c)
 			at = G->vr_ags_hb;
 			// extra = sprintf(", %.1f units off its weapon's line", VR_AG_SegDist(at, at, wa, wb));
 			F(OFS_RETURN) = qc::VR_AG_SegDist(at, at, wa, wb);
-			extra = bi::sprintf (QSTRS(73050, ", %.1f units off its weapon's line"), F(OFS_RETURN)).id ();
+			extra = bi::sprintf (qstr::n1f_units_off_its_weapon_s, F(OFS_RETURN)).id ();
 		}
 		// if(c == 6) { sp = 2; step = 2 * VRMetersToUnits() / 72; }
 		if (c == 6.0f)
@@ -469,7 +514,7 @@ void VR_AGST_Strike (Ent g_, float c)
 		// vr_agst_crate = spawn();
 		G->vr_agst_crate = Ent (bi::spawn ().ofs ());
 		// vr_agst_crate.classname = "vr_agst_crate";
-		G->vr_agst_crate.set (&qfields::classname, QSTRS(73051, "vr_agst_crate"));
+		G->vr_agst_crate.set (&qfields::classname, qstr::vr_agst_crate);
 		// vr_agst_crate.flags = FL_FORCEGRABBABLE;
 		G->vr_agst_crate.set (&qfields::flags, G->FL_FORCEGRABBABLE_);
 		// setsize(vr_agst_crate, '-12 -12 -12', '12 12 12');
@@ -481,17 +526,17 @@ void VR_AGST_Strike (Ent g_, float c)
 		// extra = sprintf(", the fist alone met it: %s", alone >= 0 ? "yes" : "no");
 		if (alone >= 0.0f)
 		{
-			ternary = QSTR(58128, "yes");
+			ternary = qstr::yes.id ();
 		}
 		else
 		{
-			ternary = QSTR(58129, "no");
+			ternary = qstr::no.id ();
 		}
-		extra = bi::sprintf (QSTRS(73052, ", the fist alone met it: %s"), ternary).id ();
+		extra = bi::sprintf (qstr::the_fist_alone_met_it_s, ternary).id ();
 		// VR_AG_WeaponStruck(g, w);
 		qc::VR_AG_WeaponStruck(g_, Ent (w));
 		// VR_Hand_Release(p, cVR_MainHand, "test");
-		qc::VR_Hand_Release(Ent (p), G->TRUE_, QSTRS(54850, "test"));
+		qc::VR_Hand_Release(Ent (p), G->TRUE_, qstr::test);
 		// remove(vr_agst_crate);
 		bi::remove (G->vr_agst_crate);
 		// vr_agst_crate = world;
@@ -516,7 +561,7 @@ void VR_AGST_Strike (Ent g_, float c)
 		qc::VR_AG_WeaponStruck(g_, Ent (w));
 		// extra = sprintf(", %.1f kg", VR_Thrown_Mass(t));
 		F(OFS_RETURN) = qc::VR_Thrown_Mass(Ent (t));
-		extra = bi::sprintf (QSTRS(73053, ", %.1f kg"), F(OFS_RETURN)).id ();
+		extra = bi::sprintf (qstr::n1f_kg, F(OFS_RETURN)).id ();
 		// else if(c == 10)
 	}
 	else if (c == 10.0f)
@@ -580,7 +625,7 @@ void VR_AGST_Strike (Ent g_, float c)
 		t1 = qc::VR_Thrown_Mass(Ent (t2));
 		t2_77585 = qc::VR_AG_BlowGap(g_, Ent (w), c11);
 		F(OFS_RETURN) = qc::VR_AG_BlowGap(g_, Ent (w), G->vr_hr_at);
-		extra = bi::sprintf (QSTRS(73054, ", %g damage, %.1f kg, aimed %.2f off its hand, struck %.2f o..."), t0, t1, t2_77585, F(OFS_RETURN), hq.z).id ();
+		extra = bi::sprintf (qstr::g_damage_1f_kg_aimed_2f, t0, t1, t2_77585, F(OFS_RETURN), hq.z).id ();
 		// else
 		// if(c == 11)
 	}
@@ -620,7 +665,7 @@ void VR_AGST_Strike (Ent g_, float c)
 		// float kept = 20 * cvar_hget(cvarh_vr_agrunt_parry_damage);
 		kept = 20.0f * qbi::cvar_hget(G->cvarh_vr_agrunt_parry_damage);
 		// extra = sprintf(", %g damage (unparried %g, parried %g)", dmg, vr_agpt2_expect, kept);
-		extra = bi::sprintf (QSTRS(73055, ", %g damage (unparried %g, parried %g)"), dmg, G->vr_agpt2_expect, kept).id ();
+		extra = bi::sprintf (qstr::g_damage_unparried_g_parried_g, dmg, G->vr_agpt2_expect, kept).id ();
 		// if(expectParry)
 		if (expectParry != 0.0f)
 		{
@@ -658,37 +703,37 @@ void VR_AGST_Strike (Ent g_, float c)
 	// float ok = okDis && okParry && okExtra;
 	ok = (okDis && okParry) && okExtra;
 	// extra = sprintf("%s [%g%g%g]", extra, okDis, okParry, okExtra);
-	extra = bi::sprintf (QSTRS(73056, "%s [%g%g%g]"), extra, okDis, okParry, okExtra).id ();
+	extra = bi::sprintf (qstr::s_g_g_g, extra, okDis, okParry, okExtra).id ();
 	// string want = expectParry ? "parried" : "neither";
 	if (expectParry != 0.0f)
 	{
-		ternary_77577 = QSTR(61263, "parried");
+		ternary_77577 = qstr::parried.id ();
 	}
 	else
 	{
-		ternary_77577 = QSTR(73057, "neither");
+		ternary_77577 = qstr::neither.id ();
 	}
 	want = ternary_77577;
 	// if(expectDis)
 	if (expectDis != 0.0f)
 	{
 		// want = "disarmed";
-		want = QSTR(72801, "disarmed");
+		want = qstr::disarmed.id ();
 	}
 	// string got = sprintf("%s, parried %g, strikes disarmed %g, %g clatter", disarmed ? "disarmed" : "armed", parried,
 	if (disarmed != 0.0f)
 	{
-		ternary_77579 = QSTR(72801, "disarmed");
+		ternary_77579 = qstr::disarmed.id ();
 	}
 	else
 	{
-		ternary_77579 = QSTR(57471, "armed");
+		ternary_77579 = qstr::armed.id ();
 		// vr_ag_strike_dis - d0, vr_ag_feedbacks - fb);
 	}
-	got = bi::sprintf (QSTRS(73058, "%s, parried %g, strikes disarmed %g, %g clatter"), ternary_77579, parried, G->vr_ag_strike_dis - d0, G->vr_ag_feedbacks - fb).id ();
+	got = bi::sprintf (qstr::s_parried_g_strikes_disarmed_g, ternary_77579, parried, G->vr_ag_strike_dis - d0, G->vr_ag_feedbacks - fb).id ();
 	// VR_AGT_Check(sprintf("strike %s: %s%s; expected %s (%s)", VR_AGST_Name(c), got, extra, want, vr_ag_strike_why), ok);
 	I(OFS_RETURN) = qc::VR_AGST_Name(c).id ();
-	qc::VR_AGT_Check(Str (QI(bi::sprintf (QSTRS(73059, "strike %s: %s%s; expected %s (%s)"), F(OFS_RETURN), got, extra, want, G->vr_ag_strike_why).bits ())), ok);
+	qc::VR_AGT_Check(Str (QI(bi::sprintf (qstr::strike_s_s_s_expected_s, F(OFS_RETURN), got, extra, want, G->vr_ag_strike_why).bits ())), ok);
 	// };
 }
 
@@ -718,9 +763,9 @@ void VR_AGST_Frame ()
 			// vr_agst_keep_armor = cvar_hget(cvarh_vr_agarmor_rule);
 			G->vr_agst_keep_armor = qbi::cvar_hget(G->cvarh_vr_agarmor_rule);
 			// cvar_set("vr_agrunt_parry", "1");
-			bi::cvar_set (QSTRS(51302, "vr_agrunt_parry"), QSTRS(54853, "1"));
+			bi::cvar_set (qstr::vr_agrunt_parry, qstr::n1);
 			// cvar_set("vr_agarmor_rule", "0");
-			bi::cvar_set (QSTRS(51196, "vr_agarmor_rule"), QSTRS(53525, "0"));
+			bi::cvar_set (qstr::vr_agarmor_rule, qstr::n0);
 			// p.flags = p.flags | FL_NOTARGET;
 			Ent (p).set (&qfields::flags, (float)((int)E(p)->flags | (int)G->VR_HANDGUARD_MAIN_));
 		}
@@ -739,13 +784,13 @@ void VR_AGST_Frame ()
 		// cvar_set("vr_timescale", vr_agst_case == 14 ? "0.3" : "1");
 		if (G->vr_agst_case == 14.0f)
 		{
-			ternary = QSTR(73060, "0.3");
+			ternary = qstr::n0_3.id ();
 		}
 		else
 		{
-			ternary = QSTR(54853, "1");
+			ternary = qstr::n1.id ();
 		}
-		bi::cvar_set (QSTRS(53366, "vr_timescale"), Str (ternary));
+		bi::cvar_set (qstr::vr_timescale, Str (ternary));
 		// float beat = vr_agst_keep_beat;
 		beat = G->vr_agst_keep_beat;
 		// if(vr_agst_case == 3)
@@ -761,7 +806,7 @@ void VR_AGST_Frame ()
 			beat = 0.0f;
 		}
 		// localcmd(sprintf("tune vr_agrunt_strike_beat %g\n", beat));
-		bi::localcmd (bi::sprintf (QSTRS(73049, "tune vr_agrunt_strike_beat %g\n"), beat));
+		bi::localcmd (bi::sprintf (qstr::tune_vr_agrunt_strike_beat_g, beat));
 		// vr_agt_grunt = VR_AGT_Spawn(WID_SHOTGUN, 60);
 		G->vr_agt_grunt = qc::VR_AGT_Spawn(4.0f, 60.0f);
 		// vr_agst_until = time + 5;
@@ -800,7 +845,7 @@ void VR_AGST_Frame ()
 				// VR_AGT_Check(sprintf("strike %s: timed out (takedamage %g, weapon %g, hand time scale %g)", VR_AGST_Name(vr_agst_case),
 				I(OFS_RETURN) = qc::VR_AGST_Name(G->vr_agst_case).id ();
 				// g.takedamage, g.vr_ag_prop != world, vr_hand_time_scale), FALSE);
-				F(OFS_PARM0) = bi::sprintf (QSTRS(73061, "strike %s: timed out (takedamage %g, weapon %g, hand time sc..."), F(OFS_RETURN), E(g_)->takedamage, float(E(g_)->vr_ag_prop != G->world), G->vr_hand_time_scale).bits ();
+				F(OFS_PARM0) = bi::sprintf (qstr::strike_s_timed_out_takedamage_g, F(OFS_RETURN), E(g_)->takedamage, float(E(g_)->vr_ag_prop != G->world), G->vr_hand_time_scale).bits ();
 				F(OFS_PARM1) = G->cVR_OffHand;
 				QCPP_CALL(720286, 2, qct::VR_AGT_Check);
 				// vr_agt_step = 2;

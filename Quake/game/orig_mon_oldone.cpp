@@ -100,6 +100,36 @@ constexpr int finale_4 = 5823;
 constexpr int nopain = 5824;
 constexpr int monster_oldone = 5825;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm a {55407}; // "a"
+constexpr game::StrImm abcdefghijklmlkjihgfedcb {62009}; // "abcdefghijklmlkjihgfedcb"
+constexpr game::StrImm b {55408}; // "b"
+constexpr game::StrImm boss2_death_wav {62008}; // "boss2/death.wav"
+constexpr game::StrImm boss2_idle_wav {62021}; // "boss2/idle.wav"
+constexpr game::StrImm boss2_pop2_wav {62010}; // "boss2/pop2.wav"
+constexpr game::StrImm boss2_sight_wav {53662}; // "boss2/sight.wav"
+constexpr game::StrImm c {55409}; // "c"
+constexpr game::StrImm congratulations_and_well_done_you_have {62012}; // "Congratulations and well done! You have\nbeaten the hideo..."
+constexpr game::StrImm e {55411}; // "e"
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm g {55413}; // "g"
+constexpr game::StrImm i {55415}; // "i"
+constexpr game::StrImm info_intermission {56502}; // "info_intermission"
+constexpr game::StrImm k {55417}; // "k"
+constexpr game::StrImm m {55419}; // "m"
+constexpr game::StrImm misc_r_tele1_wav {56854}; // "misc/r_tele1.wav"
+constexpr game::StrImm misc_teleporttrain {62003}; // "misc_teleporttrain"
+constexpr game::StrImm no_info_intermission {62002}; // "no info_intermission"
+constexpr game::StrImm no_teleporttrain {62004}; // "no teleporttrain"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm progs_gib1_mdl {53702}; // "progs/gib1.mdl"
+constexpr game::StrImm progs_gib2_mdl {53703}; // "progs/gib2.mdl"
+constexpr game::StrImm progs_gib3_mdl {53704}; // "progs/gib3.mdl"
+constexpr game::StrImm progs_oldone_mdl {62020}; // "progs/oldone.mdl"
+constexpr game::StrImm progs_player_mdl {55482}; // "progs/player.mdl"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -529,7 +559,7 @@ void old_thrash1 ()
 	const FnFrame frame (fnum::old_thrash1);
 	// void() old_thrash1        =[ $shake1,  old_thrash2       ] {lightstyle(0, "m");};
 	QCPP_STATE(46.0f, G->old_thrash2);
-	bi::lightstyle (0.0f, QSTRS(55419, "m"));
+	bi::lightstyle (0.0f, qstr::m);
 }
 
 // orig_mon_oldone.qc:77
@@ -539,7 +569,7 @@ void old_thrash2 ()
 	const FnFrame frame (fnum::old_thrash2);
 	// void() old_thrash2        =[      $shake2,  old_thrash3       ] {lightstyle(0, "k");};
 	QCPP_STATE(47.0f, G->old_thrash3);
-	bi::lightstyle (0.0f, QSTRS(55417, "k"));
+	bi::lightstyle (0.0f, qstr::k);
 }
 
 // orig_mon_oldone.qc:78
@@ -549,7 +579,7 @@ void old_thrash3 ()
 	const FnFrame frame (fnum::old_thrash3);
 	// void() old_thrash3        =[      $shake3,  old_thrash4       ] {lightstyle(0, "k");};
 	QCPP_STATE(48.0f, G->old_thrash4);
-	bi::lightstyle (0.0f, QSTRS(55417, "k"));
+	bi::lightstyle (0.0f, qstr::k);
 }
 
 // orig_mon_oldone.qc:79
@@ -559,7 +589,7 @@ void old_thrash4 ()
 	const FnFrame frame (fnum::old_thrash4);
 	// void() old_thrash4        =[      $shake4,  old_thrash5       ] {lightstyle(0, "i");};
 	QCPP_STATE(49.0f, G->old_thrash5);
-	bi::lightstyle (0.0f, QSTRS(55415, "i"));
+	bi::lightstyle (0.0f, qstr::i);
 }
 
 // orig_mon_oldone.qc:80
@@ -569,7 +599,7 @@ void old_thrash5 ()
 	const FnFrame frame (fnum::old_thrash5);
 	// void() old_thrash5        =[      $shake5,  old_thrash6       ] {lightstyle(0, "g");};
 	QCPP_STATE(50.0f, G->old_thrash6);
-	bi::lightstyle (0.0f, QSTRS(55413, "g"));
+	bi::lightstyle (0.0f, qstr::g);
 }
 
 // orig_mon_oldone.qc:81
@@ -579,7 +609,7 @@ void old_thrash6 ()
 	const FnFrame frame (fnum::old_thrash6);
 	// void() old_thrash6        =[      $shake6,  old_thrash7       ] {lightstyle(0, "e");};
 	QCPP_STATE(51.0f, G->old_thrash7);
-	bi::lightstyle (0.0f, QSTRS(55411, "e"));
+	bi::lightstyle (0.0f, qstr::e);
 }
 
 // orig_mon_oldone.qc:82
@@ -589,7 +619,7 @@ void old_thrash7 ()
 	const FnFrame frame (fnum::old_thrash7);
 	// void() old_thrash7        =[      $shake7,  old_thrash8       ] {lightstyle(0, "c");};
 	QCPP_STATE(52.0f, G->old_thrash8);
-	bi::lightstyle (0.0f, QSTRS(55409, "c"));
+	bi::lightstyle (0.0f, qstr::c);
 }
 
 // orig_mon_oldone.qc:83
@@ -599,7 +629,7 @@ void old_thrash8 ()
 	const FnFrame frame (fnum::old_thrash8);
 	// void() old_thrash8        =[      $shake8,  old_thrash9       ] {lightstyle(0, "a");};
 	QCPP_STATE(53.0f, G->old_thrash9);
-	bi::lightstyle (0.0f, QSTRS(55407, "a"));
+	bi::lightstyle (0.0f, qstr::a);
 }
 
 // orig_mon_oldone.qc:84
@@ -609,7 +639,7 @@ void old_thrash9 ()
 	const FnFrame frame (fnum::old_thrash9);
 	// void() old_thrash9        =[      $shake9,  old_thrash10      ] {lightstyle(0, "c");};
 	QCPP_STATE(54.0f, G->old_thrash10);
-	bi::lightstyle (0.0f, QSTRS(55409, "c"));
+	bi::lightstyle (0.0f, qstr::c);
 }
 
 // orig_mon_oldone.qc:85
@@ -619,7 +649,7 @@ void old_thrash10 ()
 	const FnFrame frame (fnum::old_thrash10);
 	// void() old_thrash10       =[      $shake10, old_thrash11      ] {lightstyle(0, "e");};
 	QCPP_STATE(55.0f, G->old_thrash11);
-	bi::lightstyle (0.0f, QSTRS(55411, "e"));
+	bi::lightstyle (0.0f, qstr::e);
 }
 
 // orig_mon_oldone.qc:86
@@ -629,7 +659,7 @@ void old_thrash11 ()
 	const FnFrame frame (fnum::old_thrash11);
 	// void() old_thrash11       =[      $shake11, old_thrash12      ] {lightstyle(0, "g");};
 	QCPP_STATE(56.0f, G->old_thrash12);
-	bi::lightstyle (0.0f, QSTRS(55413, "g"));
+	bi::lightstyle (0.0f, qstr::g);
 }
 
 // orig_mon_oldone.qc:87
@@ -639,7 +669,7 @@ void old_thrash12 ()
 	const FnFrame frame (fnum::old_thrash12);
 	// void() old_thrash12       =[      $shake12, old_thrash13      ] {lightstyle(0, "i");};
 	QCPP_STATE(57.0f, G->old_thrash13);
-	bi::lightstyle (0.0f, QSTRS(55415, "i"));
+	bi::lightstyle (0.0f, qstr::i);
 }
 
 // orig_mon_oldone.qc:88
@@ -649,7 +679,7 @@ void old_thrash13 ()
 	const FnFrame frame (fnum::old_thrash13);
 	// void() old_thrash13       =[      $shake13, old_thrash14      ] {lightstyle(0, "k");};
 	QCPP_STATE(58.0f, G->old_thrash14);
-	bi::lightstyle (0.0f, QSTRS(55417, "k"));
+	bi::lightstyle (0.0f, qstr::k);
 }
 
 // orig_mon_oldone.qc:89
@@ -659,7 +689,7 @@ void old_thrash14 ()
 	const FnFrame frame (fnum::old_thrash14);
 	// void() old_thrash14       =[      $shake14, old_thrash15      ] {lightstyle(0, "m");};
 	QCPP_STATE(59.0f, G->old_thrash15);
-	bi::lightstyle (0.0f, QSTRS(55419, "m"));
+	bi::lightstyle (0.0f, qstr::m);
 }
 
 // orig_mon_oldone.qc:90
@@ -669,7 +699,7 @@ void old_thrash15 (Ent self)
 	const FnFrame frame (fnum::old_thrash15);
 	// void() old_thrash15       =[      $shake15, old_thrash16      ] {lightstyle(0, "m");
 	QCPP_STATE(60.0f, G->old_thrash16);
-	bi::lightstyle (0.0f, QSTRS(55419, "m"));
+	bi::lightstyle (0.0f, qstr::m);
 	// self.cnt = self.cnt + 1;
 	self.set (&qfields::cnt, self->cnt + 1.0f);
 	// if(self.cnt != 3)
@@ -688,7 +718,7 @@ void old_thrash16 ()
 	const FnFrame frame (fnum::old_thrash16);
 	// void() old_thrash16       =[      $shake16, old_thrash17      ] {lightstyle(0, "g");};
 	QCPP_STATE(61.0f, G->old_thrash17);
-	bi::lightstyle (0.0f, QSTRS(55413, "g"));
+	bi::lightstyle (0.0f, qstr::g);
 }
 
 // orig_mon_oldone.qc:96
@@ -698,7 +728,7 @@ void old_thrash17 ()
 	const FnFrame frame (fnum::old_thrash17);
 	// void() old_thrash17       =[      $shake17, old_thrash18      ] {lightstyle(0, "c");};
 	QCPP_STATE(62.0f, G->old_thrash18);
-	bi::lightstyle (0.0f, QSTRS(55409, "c"));
+	bi::lightstyle (0.0f, qstr::c);
 }
 
 // orig_mon_oldone.qc:97
@@ -708,7 +738,7 @@ void old_thrash18 ()
 	const FnFrame frame (fnum::old_thrash18);
 	// void() old_thrash18       =[      $shake18, old_thrash19      ] {lightstyle(0, "b");};
 	QCPP_STATE(63.0f, G->old_thrash19);
-	bi::lightstyle (0.0f, QSTRS(55408, "b"));
+	bi::lightstyle (0.0f, qstr::b);
 }
 
 // orig_mon_oldone.qc:98
@@ -718,7 +748,7 @@ void old_thrash19 ()
 	const FnFrame frame (fnum::old_thrash19);
 	// void() old_thrash19       =[      $shake19, old_thrash20      ] {lightstyle(0, "a");};
 	QCPP_STATE(64.0f, G->old_thrash20);
-	bi::lightstyle (0.0f, QSTRS(55407, "a"));
+	bi::lightstyle (0.0f, qstr::a);
 }
 
 // orig_mon_oldone.qc:99
@@ -747,29 +777,29 @@ void finale_1 (Ent self)
 	// intermission_running = 1;
 	G->intermission_running = 1.0f;
 	// pos = find(world, classname, "info_intermission");
-	pos = bi::find (G->world, fld::classname, QSTRS(56502, "info_intermission")).ofs ();
+	pos = bi::find (G->world, fld::classname, qstr::info_intermission).ofs ();
 	// if(!pos)
 	if (!pos)
 	{
 		// error ("no info_intermission");
-		bi::error (QSTRS(62002, "no info_intermission"));
+		bi::error (qstr::no_info_intermission);
 	}
 	// pl = find(world, classname, "misc_teleporttrain");
-	pl = bi::find (G->world, fld::classname, QSTRS(62003, "misc_teleporttrain")).ofs ();
+	pl = bi::find (G->world, fld::classname, qstr::misc_teleporttrain).ofs ();
 	// if(!pl)
 	if (!pl)
 	{
 		// error ("no teleporttrain");
-		bi::error (QSTRS(62004, "no teleporttrain"));
+		bi::error (qstr::no_teleporttrain);
 	}
 	// remove(pl);
 	bi::remove (Ent (pl));
 	// WriteByte(MSG_ALL, SVC_FINALE);
 	qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 	// WriteString (MSG_ALL, "");
-	qc::WriteString(G->VR_ATT_DAGGER_, QSTRS(53425, ""));
+	qc::WriteString(G->VR_ATT_DAGGER_, qstr::empty);
 	// pl = VR_Player();
-	pl = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	pl = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// while(pl != world)
 	for (;;)
 	{
@@ -798,7 +828,7 @@ void finale_1 (Ent self)
 		// setorigin(pl, pos.origin);
 		bi::setorigin (Ent (pl), E(pos)->origin);
 		// pl = VR_NextPlayer(pl);
-		pl = bi::find (Ent (pl), fld::classname, QSTRS(53483, "player")).ofs ();
+		pl = bi::find (Ent (pl), fld::classname, qstr::player).ofs ();
 	}
 	// }
 	// timer = spawn();
@@ -825,7 +855,7 @@ void finale_2 (Ent self)
 	// WriteVec3(MSG_BROADCAST, o);
 	bi::WriteVec3 (G->cVR_OffHand, o);
 	// sound(shub, CHAN_VOICE, "misc/r_tele1.wav", 1, ATTN_NORM);
-	qc::sound(G->shub, G->VR_ATT_DAGGER_, QSTRS(56854, "misc/r_tele1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->shub, G->VR_ATT_DAGGER_, qstr::misc_r_tele1_wav, 1.0f, G->TRUE_);
 	// self.nextthink = time + 2;
 	self.set (&qfields::nextthink, G->time + 2.0f);
 	// self.think = finale_3;
@@ -841,9 +871,9 @@ void finale_3 ()
 	// shub.think = old_thrash1;
 	G->shub.set (&qfields::think, G->old_thrash1);
 	// sound(shub, CHAN_VOICE, "boss2/death.wav", 1, ATTN_NORM);
-	qc::sound(G->shub, G->VR_ATT_DAGGER_, QSTRS(62008, "boss2/death.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->shub, G->VR_ATT_DAGGER_, qstr::boss2_death_wav, 1.0f, G->TRUE_);
 	// lightstyle(0, "abcdefghijklmlkjihgfedcb");
-	bi::lightstyle (0.0f, QSTRS(62009, "abcdefghijklmlkjihgfedcb"));
+	bi::lightstyle (0.0f, qstr::abcdefghijklmlkjihgfedcb);
 	// };
 }
 
@@ -856,7 +886,7 @@ void finale_4 (Ent self)
 	int n;
 	glm::vec3 oldo;
 	// sound(self, CHAN_VOICE, "boss2/pop2.wav", 1, ATTN_NORM);
-	qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(62010, "boss2/pop2.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, qstr::boss2_pop2_wav, 1.0f, G->TRUE_);
 	// oldo = self.origin;
 	oldo = self->origin;
 	// z = 16;
@@ -892,19 +922,19 @@ void finale_4 (Ent self)
 				if (r < 0.300000012f)
 				{
 					// ThrowGib("progs/gib1.mdl", -999);
-					qc::ThrowGib(self, QSTRS(53702, "progs/gib1.mdl"), -999.0f);
+					qc::ThrowGib(self, qstr::progs_gib1_mdl, -999.0f);
 					// else if(r < 0.6)
 				}
 				else if (r < 0.600000024f)
 				{
 					// ThrowGib("progs/gib2.mdl", -999);
-					qc::ThrowGib(self, QSTRS(53703, "progs/gib2.mdl"), -999.0f);
+					qc::ThrowGib(self, qstr::progs_gib2_mdl, -999.0f);
 					// else
 					// ThrowGib("progs/gib3.mdl", -999);
 				}
 				else
 				{
-					qc::ThrowGib(self, QSTRS(53704, "progs/gib3.mdl"), -999.0f);
+					qc::ThrowGib(self, qstr::progs_gib3_mdl, -999.0f);
 					// y = y + 32;
 				}
 				y = y + 32.0f;
@@ -921,11 +951,11 @@ void finale_4 (Ent self)
 	// WriteByte(MSG_ALL, SVC_FINALE);
 	qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 	// WriteString (MSG_ALL, "Congratulations and well done! You have\nbeaten the hideous Shub-Niggurath, and\nher hundreds of ugly changelings and\nmonsters. You have
-	qc::WriteString(G->VR_ATT_DAGGER_, QSTRS(62012, "Congratulations and well done! You have\nbeaten the hideous S..."));
+	qc::WriteString(G->VR_ATT_DAGGER_, qstr::congratulations_and_well_done_you_have);
 	// n = spawn();
 	n = bi::spawn ().ofs ();
 	// setmodel(n, "progs/player.mdl");
-	bi::setmodel (Ent (n), QSTRS(55482, "progs/player.mdl"));
+	bi::setmodel (Ent (n), qstr::progs_player_mdl);
 	// oldo = oldo - '32 264 0';
 	oldo = oldo - glm::vec3(32.0f, 264.0f, 0.0f);
 	// setorigin(n, oldo);
@@ -943,7 +973,7 @@ void finale_4 (Ent self)
 	// WriteByte(MSG_ALL, 3);
 	qc::WriteByte(G->VR_ATT_DAGGER_, 3.0f);
 	// lightstyle(0, "m");
-	bi::lightstyle (0.0f, QSTRS(55419, "m"));
+	bi::lightstyle (0.0f, qstr::m);
 	// };
 }
 
@@ -979,21 +1009,21 @@ void monster_oldone (Ent self)
 		return;
 	}
 	// precache_model2("progs/oldone.mdl");
-	bi::precache_model2 (QSTRS(62020, "progs/oldone.mdl"));
+	bi::precache_model2 (qstr::progs_oldone_mdl);
 	// precache_sound2("boss2/death.wav");
-	bi::precache_sound2 (QSTRS(62008, "boss2/death.wav"));
+	bi::precache_sound2 (qstr::boss2_death_wav);
 	// precache_sound2("boss2/idle.wav");
-	bi::precache_sound2 (QSTRS(62021, "boss2/idle.wav"));
+	bi::precache_sound2 (qstr::boss2_idle_wav);
 	// precache_sound2("boss2/sight.wav");
-	bi::precache_sound2 (QSTRS(53662, "boss2/sight.wav"));
+	bi::precache_sound2 (qstr::boss2_sight_wav);
 	// precache_sound2("boss2/pop2.wav");
-	bi::precache_sound2 (QSTRS(62010, "boss2/pop2.wav"));
+	bi::precache_sound2 (qstr::boss2_pop2_wav);
 	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/oldone.mdl");
-	bi::setmodel (self, QSTRS(62020, "progs/oldone.mdl"));
+	bi::setmodel (self, qstr::progs_oldone_mdl);
 	// setsize(self, '-160 -128 -24', '160 128 256');
 	bi::setsize (self, glm::vec3(-160.0f, -128.0f, -24.0f), glm::vec3(160.0f, 128.0f, 256.0f));
 	// self.health = 40000;        // kill by telefrag

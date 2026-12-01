@@ -100,6 +100,17 @@ constexpr int tbaby_checknew = 6178;
 constexpr int tbaby_mitosis = 6179;
 constexpr int monster_tarbaby = 6180;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm blob_death1_wav {62050}; // "blob/death1.wav"
+constexpr game::StrImm blob_hit1_wav {62045}; // "blob/hit1.wav"
+constexpr game::StrImm blob_land1_wav {62046}; // "blob/land1.wav"
+constexpr game::StrImm blob_mytosis_wav {62051}; // "blob/mytosis.wav"
+constexpr game::StrImm blob_sight1_wav {53641}; // "blob/sight1.wav"
+constexpr game::StrImm progs_tarbaby_mdl {56450}; // "progs/tarbaby.mdl"
+constexpr game::StrImm sound_blob_mytosis_wav {62052}; // "sound/blob/mytosis.wav"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -663,14 +674,14 @@ void Tar_JumpTouch ()
 				return;
 			}
 			// sound(self, CHAN_WEAPON, "blob/hit1.wav", 1, ATTN_NORM);
-			qc::sound(G->self, G->TRUE_, QSTRS(62045, "blob/hit1.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->TRUE_, qstr::blob_hit1_wav, 1.0f, G->TRUE_);
 		}
 		// else
 		// sound(self, CHAN_WEAPON, "blob/land1.wav", 1, ATTN_NORM);
 	}
 	else
 	{
-		qc::sound(G->self, G->TRUE_, QSTRS(62046, "blob/land1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, qstr::blob_land1_wav, 1.0f, G->TRUE_);
 		// if(!checkbottom(self))
 	}
 	t0 = bi::checkbottom (G->self);
@@ -890,7 +901,7 @@ void tbaby_die2 ()
 	// T_RadiusDamage(self, self, 120, world);
 	qc::T_RadiusDamage(G->self, G->self, 120.0f, G->world);
 	// sound(self, CHAN_VOICE, "blob/death1.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(62050, "blob/death1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::blob_death1_wav, 1.0f, G->TRUE_);
 	// self.origin = self.origin - 8*normalize(self.velocity);
 	v0 = E(G->self)->origin;
 	v1 = 8.0f * qbi::normalize(E(G->self)->velocity);
@@ -1027,7 +1038,7 @@ void tbaby_mitosis (Ent self, Ent, float)
 		// self.th_pain = SUB_NullPain;
 		self.set (&qfields::th_pain, G->SUB_NullPain);
 		// setmodel(newSpawn, "progs/tarbaby.mdl");
-		bi::setmodel (Ent (newSpawn), QSTRS(56450, "progs/tarbaby.mdl"));
+		bi::setmodel (Ent (newSpawn), qstr::progs_tarbaby_mdl);
 		// newSpawn.solid = SOLID_SLIDEBOX;
 		Ent (newSpawn).set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// newSpawn.skin = self.skin;
@@ -1039,7 +1050,7 @@ void tbaby_mitosis (Ent self, Ent, float)
 		// newSpawn.nextthink = time + 0.5;
 		Ent (newSpawn).set (&qfields::nextthink, G->time + 0.5f);
 		// sound(newSpawn, CHAN_VOICE, VR_SoundOr("blob/mytosis.wav", "blob/sight1.wav", "sound/blob/mytosis.wav"), 1, ATTN_NORM);
-		I(OFS_RETURN) = qc::VR_SoundOr(QSTRS(62051, "blob/mytosis.wav"), QSTRS(53641, "blob/sight1.wav"), QSTRS(62052, "sound/blob/mytosis.wav")).id ();
+		I(OFS_RETURN) = qc::VR_SoundOr(qstr::blob_mytosis_wav, qstr::blob_sight1_wav, qstr::sound_blob_mytosis_wav).id ();
 		qc::sound(Ent (newSpawn), G->VR_ATT_DAGGER_, Str (QI(F(OFS_RETURN))), 1.0f, G->TRUE_);
 	}
 	// };
@@ -1073,17 +1084,17 @@ void monster_tarbaby (Ent self)
 		return;
 	}
 	// precache_model2("progs/tarbaby.mdl");
-	bi::precache_model2 (QSTRS(56450, "progs/tarbaby.mdl"));
+	bi::precache_model2 (qstr::progs_tarbaby_mdl);
 	// precache_sound2("blob/death1.wav");
-	bi::precache_sound2 (QSTRS(62050, "blob/death1.wav"));
+	bi::precache_sound2 (qstr::blob_death1_wav);
 	// precache_sound2("blob/hit1.wav");
-	bi::precache_sound2 (QSTRS(62045, "blob/hit1.wav"));
+	bi::precache_sound2 (qstr::blob_hit1_wav);
 	// precache_sound2("blob/land1.wav");
-	bi::precache_sound2 (QSTRS(62046, "blob/land1.wav"));
+	bi::precache_sound2 (qstr::blob_land1_wav);
 	// precache_sound2("blob/sight1.wav");
-	bi::precache_sound2 (QSTRS(53641, "blob/sight1.wav"));
+	bi::precache_sound2 (qstr::blob_sight1_wav);
 	// precache_sound2(VR_SoundOr("blob/mytosis.wav", "blob/sight1.wav", "sound/blob/mytosis.wav")); // (Rogue's, else the spawn's own)
-	bi::precache_sound2 (Str (QI (qc::VR_SoundOr(QSTRS(62051, "blob/mytosis.wav"), QSTRS(53641, "blob/sight1.wav"), QSTRS(62052, "sound/blob/mytosis.wav")).bits ())));
+	bi::precache_sound2 (Str (QI (qc::VR_SoundOr(qstr::blob_mytosis_wav, qstr::blob_sight1_wav, qstr::sound_blob_mytosis_wav).bits ())));
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE)) && !self.cnt){
 	t0 = !qc::VR_OtherFlags();
 	if (QI(t0))
@@ -1236,7 +1247,7 @@ void monster_tarbaby (Ent self)
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/tarbaby.mdl");
-	bi::setmodel (self, QSTRS(56450, "progs/tarbaby.mdl"));
+	bi::setmodel (self, qstr::progs_tarbaby_mdl);
 	// setsize(self, '-12 -12 -24', '12 12 24');
 	bi::setsize (self, glm::vec3(-12.0f, -12.0f, -24.0f), glm::vec3(12.0f, 12.0f, 24.0f));
 	// walkmonster_start();

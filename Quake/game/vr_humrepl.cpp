@@ -31,6 +31,19 @@ constexpr int VR_HUM_Replace = 20522;
 constexpr int VR_HUM_Category = 20523;
 constexpr int VR_HUM_Look = 20524;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm monster_army_grenade {57085}; // "monster_army_grenade"
+constexpr game::StrImm monster_army_plasma {57090}; // "monster_army_plasma"
+constexpr game::StrImm monster_army_rocket {57089}; // "monster_army_rocket"
+constexpr game::StrImm monster_dcrossbow {57078}; // "monster_dcrossbow"
+constexpr game::StrImm monster_defender {57086}; // "monster_defender"
+constexpr game::StrImm monster_dguard {57079}; // "monster_dguard"
+constexpr game::StrImm monster_eliminator {57091}; // "monster_eliminator"
+constexpr game::StrImm monster_fumigator {57115}; // "monster_fumigator"
+constexpr game::StrImm monster_pyro {57092}; // "monster_pyro"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -161,45 +174,45 @@ game::Str VR_HUM_ClassName (float v)
 	// if(v == VR_HUM_V_ROCKET)     { return "monster_army_rocket"; }
 	if (v == G->TRUE_)
 	{
-		return game::Str (QSTR(57089, "monster_army_rocket"));
+		return qstr::monster_army_rocket;
 	}
 	// if(v == VR_HUM_V_GRENADE)    { return "monster_army_grenade"; }
 	if (v == G->VR_ATT_DAGGER_)
 	{
-		return game::Str (QSTR(57085, "monster_army_grenade"));
+		return qstr::monster_army_grenade;
 	}
 	// if(v == VR_HUM_V_PLASMA)     { return "monster_army_plasma"; }
 	if (v == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
-		return game::Str (QSTR(57090, "monster_army_plasma"));
+		return qstr::monster_army_plasma;
 	}
 	// if(v == VR_HUM_V_DEFENDER)   { return "monster_defender"; }
 	if (v == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
-		return game::Str (QSTR(57086, "monster_defender"));
+		return qstr::monster_defender;
 	}
 	// if(v == VR_HUM_V_ELIMINATOR) { return "monster_eliminator"; }
 	if (v == G->AID_LAVA_NAILS_)
 	{
-		return game::Str (QSTR(57091, "monster_eliminator"));
+		return qstr::monster_eliminator;
 	}
 	// if(v == VR_HUM_V_PYRO)       { return "monster_pyro"; }
 	if (v == G->QVR_HS_RIGHT_HIP_HOLSTER_)
 	{
-		return game::Str (QSTR(57092, "monster_pyro"));
+		return qstr::monster_pyro;
 	}
 	// if(v == VR_HUM_V_FUMIGATOR)  { return "monster_fumigator"; }
 	if (v == G->AID_PLASMA_)
 	{
-		return game::Str (QSTR(57115, "monster_fumigator"));
+		return qstr::monster_fumigator;
 	}
 	// if(v == VR_HUM_V_DGUARD)     { return "monster_dguard"; }
 	if (v == G->QVR_HS_RIGHT_UPPER_HOLSTER_)
 	{
-		return game::Str (QSTR(57079, "monster_dguard"));
+		return qstr::monster_dguard;
 	}
 	// return "monster_dcrossbow";
-	return game::Str (QSTR(57078, "monster_dcrossbow"));
+	return qstr::monster_dcrossbow;
 }
 
 // vr_humrepl.qc:90

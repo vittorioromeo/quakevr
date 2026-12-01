@@ -24,6 +24,12 @@ namespace fnum
 {
 constexpr int shambler_start = 8397;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm monster_shambler {53630}; // "monster_shambler"
+constexpr game::StrImm progs_shambler_mdl {55478}; // "progs/shambler.mdl"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -57,7 +63,7 @@ void shambler_start ()
 		// n.angles = self.angles;
 		Ent (n).set (&qfields::angles, E(G->self)->angles);
 		// n.classname = "monster_shambler";
-		Ent (n).set (&qfields::classname, QSTRS(53630, "monster_shambler"));
+		Ent (n).set (&qfields::classname, qstr::monster_shambler);
 		// n.spawnflags = self.spawnflags;
 		Ent (n).set (&qfields::spawnflags, E(G->self)->spawnflags);
 		// n.target = self.target;
@@ -104,7 +110,7 @@ void shambler_start ()
 	// n.movetype = MOVETYPE_STEP;
 	Ent (n).set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(n, "progs/shambler.mdl");
-	bi::setmodel (Ent (n), QSTRS(55478, "progs/shambler.mdl"));
+	bi::setmodel (Ent (n), qstr::progs_shambler_mdl);
 	// setsize(n, VEC_HULL2_MIN, VEC_HULL2_MAX);
 	bi::setsize (Ent (n), G->VEC_HULL2_MIN_, G->VEC_HULL2_MAX_);
 	// self = n;

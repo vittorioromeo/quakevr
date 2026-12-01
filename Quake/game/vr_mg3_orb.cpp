@@ -63,6 +63,23 @@ constexpr int T_OrbTouch = 8705;
 constexpr int monster_orb_precache = 8706;
 constexpr int monster_orb = 8707;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm boss2_sight_wav {53662}; // "boss2/sight.wav"
+constexpr game::StrImm dawn_of_the_machine {56928}; // "Dawn of the Machine"
+constexpr game::StrImm misc_power_wav {55499}; // "misc/power.wav"
+constexpr game::StrImm monster_lava_man {53859}; // "monster_lava_man"
+constexpr game::StrImm monster_orb {53627}; // "monster_orb"
+constexpr game::StrImm monster_super_shambler {53773}; // "monster_super_shambler"
+constexpr game::StrImm orb_sphere {63072}; // "orb_sphere"
+constexpr game::StrImm owned_mg3_orb_orb_death_wav {63067}; // "owned/mg3/orb/orb_death.wav"
+constexpr game::StrImm owned_mg3_orb_orb_pain_wav {63068}; // "owned/mg3/orb/orb_pain.wav"
+constexpr game::StrImm owned_mg3_progs_rogue_sphere_mdl {63066}; // "owned/mg3/progs/rogue/sphere.mdl"
+constexpr game::StrImm owned_mg3_progs_teleporter_eye_blink {56461}; // "owned/mg3/progs/teleporter_eye_blink.mdl"
+constexpr game::StrImm wizard_hit_wav {55610}; // "wizard/hit.wav"
+constexpr game::StrImm wizard_wattack_wav {53532}; // "wizard/wattack.wav"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -78,10 +95,10 @@ float MG3_Orb_Available ()
 	const FnFrame frame (fnum::MG3_Orb_Available);
 	float t0;
 	// return fileexists("owned/mg3/progs/teleporter_eye_blink.mdl") && fileexists("owned/mg3/progs/rogue/sphere.mdl");
-	t0 = bi::fileexists (QSTRS(56461, "owned/mg3/progs/teleporter_eye_blink.mdl"));
+	t0 = bi::fileexists (qstr::owned_mg3_progs_teleporter_eye_blink);
 	if (t0 != 0.0f)
 	{
-		bi::fileexists (QSTRS(63066, "owned/mg3/progs/rogue/sphere.mdl"));
+		bi::fileexists (qstr::owned_mg3_progs_rogue_sphere_mdl);
 	}
 	return t0 && F(OFS_RETURN);
 }
@@ -107,7 +124,7 @@ void MG3_PainLightning (Ent self, glm::vec3 p)
 	// traceline(org, org + v_forward * 1000, TRUE, self);
 	bi::traceline (org, org + (G->v_forward * 1000.0f), G->TRUE_, self);
 	// sound(self, CHAN_BODY, "misc/power.wav", 1, ATTN_NORM);
-	qc::sound(self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(55499, "misc/power.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::misc_power_wav, 1.0f, G->TRUE_);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_LIGHTNING3);
@@ -283,7 +300,7 @@ void Orb_idlesound (Ent self)
 		t0 = t0 + t1;
 		self.set (&qfields::waitmin, t0);
 		// sound(self, CHAN_VOICE, "boss2/sight.wav", 1, ATTN_IDLE);
-		qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(53662, "boss2/sight.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(self, G->VR_ATT_DAGGER_, qstr::boss2_sight_wav, 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// };
 }
@@ -486,7 +503,7 @@ void orb_death1 (Ent self)
 	// setsize(self, '0 0 0', '0 0 0');
 	bi::setsize (self, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// sound(self, CHAN_VOICE, "owned/mg3/orb/orb_death.wav", 1, ATTN_NORM);
-	qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(63067, "owned/mg3/orb/orb_death.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, qstr::owned_mg3_orb_orb_death_wav, 1.0f, G->TRUE_);
 	// };
 }
 
@@ -606,7 +623,7 @@ void Orb_Pain (Ent self, Ent, float damage)
 		return;
 	}
 	// sound(self, CHAN_VOICE, "owned/mg3/orb/orb_pain.wav", 1, ATTN_NORM);
-	qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(63068, "owned/mg3/orb/orb_pain.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, qstr::owned_mg3_orb_orb_pain_wav, 1.0f, G->TRUE_);
 	// self.pain_finished = time + 8;
 	self.set (&qfields::pain_finished, G->time + 8.0f);
 	// orb_pain1();
@@ -695,11 +712,11 @@ void orb_blast ()
 		// entity mis = launch_spike(org + newVec * 8, newVec);
 		mis = qc::launch_spike(org + (newVec * 8.0f), newVec).ofs ();
 		// mis.classname = "orb_sphere";
-		Ent (mis).set (&qfields::classname, QSTRS(63072, "orb_sphere"));
+		Ent (mis).set (&qfields::classname, qstr::orb_sphere);
 		// mis.owner = self;
 		Ent (mis).set (&qfields::owner, G->self);
 		// setmodel(mis, "owned/mg3/progs/rogue/sphere.mdl");
-		bi::setmodel (Ent (mis), QSTRS(63066, "owned/mg3/progs/rogue/sphere.mdl"));
+		bi::setmodel (Ent (mis), qstr::owned_mg3_progs_rogue_sphere_mdl);
 		// setsize(mis, '0 0 0', '0 0 0');
 		bi::setsize (Ent (mis), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 		// mis.velocity = newVec * (baseSpeed + crandom() * 100);
@@ -755,16 +772,16 @@ void T_OrbTouch ()
 		return;
 	}
 	// if(other.classname == "monster_orb" || other.classname == "monster_lava_man" ||
-	t0 = QI(QCPP_SEQ(E(G->other)->classname, QSTR(53627, "monster_orb")));
+	t0 = QI(QCPP_SEQ(E(G->other)->classname, qstr::monster_orb));
 	if (!t0)
 	{
-		t1 = QI(QCPP_SEQ(E(G->other)->classname, QSTR(53859, "monster_lava_man")));
+		t1 = QI(QCPP_SEQ(E(G->other)->classname, qstr::monster_lava_man));
 	}
 	t0 = QI(QF(t0) || QF(t1));
 	if (!t0)
 	{
 		// other.classname == "monster_super_shambler")
-		t1 = QI(QCPP_SEQ(E(G->other)->classname, QSTR(53773, "monster_super_shambler")));
+		t1 = QI(QCPP_SEQ(E(G->other)->classname, qstr::monster_super_shambler));
 	}
 	if (QF(t0) || QF(t1))
 	{
@@ -828,21 +845,21 @@ void monster_orb_precache ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_orb_precache);
 	// precache_model("owned/mg3/progs/teleporter_eye_blink.mdl");
-	bi::precache_model (QSTRS(56461, "owned/mg3/progs/teleporter_eye_blink.mdl"));
+	bi::precache_model (qstr::owned_mg3_progs_teleporter_eye_blink);
 	// precache_model("owned/mg3/progs/rogue/sphere.mdl");
-	bi::precache_model (QSTRS(63066, "owned/mg3/progs/rogue/sphere.mdl"));
+	bi::precache_model (qstr::owned_mg3_progs_rogue_sphere_mdl);
 	// precache_sound("wizard/hit.wav"); // (the engine's)
-	bi::precache_sound (QSTRS(55610, "wizard/hit.wav"));
+	bi::precache_sound (qstr::wizard_hit_wav);
 	// precache_sound("wizard/wattack.wav");
-	bi::precache_sound (QSTRS(53532, "wizard/wattack.wav"));
+	bi::precache_sound (qstr::wizard_wattack_wav);
 	// precache_sound("owned/mg3/orb/orb_death.wav");
-	bi::precache_sound (QSTRS(63067, "owned/mg3/orb/orb_death.wav"));
+	bi::precache_sound (qstr::owned_mg3_orb_orb_death_wav);
 	// precache_sound("owned/mg3/orb/orb_pain.wav");
-	bi::precache_sound (QSTRS(63068, "owned/mg3/orb/orb_pain.wav"));
+	bi::precache_sound (qstr::owned_mg3_orb_orb_pain_wav);
 	// precache_sound("boss2/sight.wav");
-	bi::precache_sound (QSTRS(53662, "boss2/sight.wav"));
+	bi::precache_sound (qstr::boss2_sight_wav);
 	// precache_sound("misc/power.wav");
-	bi::precache_sound (QSTRS(55499, "misc/power.wav"));
+	bi::precache_sound (qstr::misc_power_wav);
 	// };
 }
 
@@ -870,7 +887,7 @@ void monster_orb (Ent self)
 		return;
 	}
 	// if(!VR_Pack_RequireSpawn(MG3_Orb_Available(), "Dawn of the Machine")) return;
-	t0 = qc::VR_Pack_RequireSpawn(self, qc::MG3_Orb_Available(), QSTRS(56928, "Dawn of the Machine"));
+	t0 = qc::VR_Pack_RequireSpawn(self, qc::MG3_Orb_Available(), qstr::dawn_of_the_machine);
 	if (!QI(t0))
 	{
 		return;
@@ -898,7 +915,7 @@ void monster_orb (Ent self)
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "owned/mg3/progs/teleporter_eye_blink.mdl");
-	bi::setmodel (self, QSTRS(56461, "owned/mg3/progs/teleporter_eye_blink.mdl"));
+	bi::setmodel (self, qstr::owned_mg3_progs_teleporter_eye_blink);
 	// setsize(self, VEC_HULL2_MIN, VEC_HULL2_MAX); // (upstream: MONSTER_SIZE_LARGE)
 	bi::setsize (self, G->VEC_HULL2_MIN_, G->VEC_HULL2_MAX_);
 	// flymonster_start();

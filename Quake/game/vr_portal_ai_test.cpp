@@ -35,6 +35,23 @@ namespace fnum
 {
 constexpr int VR_AI_TestFrame = 575;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm n0 {53525}; // "0"
+constexpr game::StrImm portal_ai_blocker {53536}; // "portal_ai_blocker"
+constexpr game::StrImm portalaitest_blocker_g_at_v_nl {53543}; // "portalaitest: blocker=%g at=%v\n"
+constexpr game::StrImm portalaitest_found_g_enemy_player_g {53534}; // "portalaitest: found=%g enemy_player=%g physical=%g pvs=%g..."
+constexpr game::StrImm portalaitest_health_g_projectiles_g {53535}; // "portalaitest: health=%g projectiles=%g pending=%g moved=%..."
+constexpr game::StrImm portalaitest_monster_s_origin_v_eye {53530}; // "portalaitest: monster=%s origin=%v eye=%v eligible_weapon..."
+constexpr game::StrImm portalaitest_muzzle_clear_g_edge_clear {53544}; // "portalaitest: muzzle_clear=%g edge_clear=%g\n"
+constexpr game::StrImm portalaitest_no_monster_nl {53529}; // "portalaitest: no monster\n"
+constexpr game::StrImm portalaitest_rotated_destination_nl {53557}; // "portalaitest: rotated destination\n"
+constexpr game::StrImm progs_w_spike_mdl {53531}; // "progs/w_spike.mdl"
+constexpr game::StrImm trigger_teleport {53551}; // "trigger_teleport"
+constexpr game::StrImm vr_portals_ai_test {52797}; // "vr_portals_ai_test"
+constexpr game::StrImm wizard_wattack_wav {53532}; // "wizard/wattack.wav"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -60,7 +77,7 @@ void VR_AI_TestFrame ()
 		return;
 	}
 	// cvar_set("vr_portals_ai_test", "0");
-	bi::cvar_set (QSTRS(52797, "vr_portals_ai_test"), QSTRS(53525, "0"));
+	bi::cvar_set (qstr::vr_portals_ai_test, qstr::n0);
 	// entity player = self;
 	player = G->self.ofs ();
 	// if(ask == 1)
@@ -104,7 +121,7 @@ void VR_AI_TestFrame ()
 		// if(vr_ai_test_monster == world) { bprint("portalaitest: no monster\n"); return; }
 		if (G->vr_ai_test_monster == G->world)
 		{
-			bi::bprint (QSTRS(53529, "portalaitest: no monster\n"));
+			bi::bprint (qstr::portalaitest_no_monster_nl);
 			return;
 		}
 		// vr_ai_test_origin = vr_ai_test_monster.origin;
@@ -120,13 +137,13 @@ void VR_AI_TestFrame ()
 		}
 		G->vr_ai_test_yaw = ternary;
 		// bprint(sprintf("portalaitest: monster=%s origin=%v eye=%v eligible_weapon=%g\n", vr_ai_test_monster.classname, vr_ai_test_monster.origin, vr_ai_test_monster.vie
-		bi::bprint (bi::sprintf (QSTRS(53530, "portalaitest: monster=%s origin=%v eye=%v eligible_weapon=%g..."), E(G->vr_ai_test_monster)->classname.bits (), E(G->vr_ai_test_monster)->origin, E(G->vr_ai_test_monster)->view_ofs, float(E(G->vr_ai_test_monster)->th_missile != G->SUB_Null)));
+		bi::bprint (bi::sprintf (qstr::portalaitest_monster_s_origin_v_eye, E(G->vr_ai_test_monster)->classname.bits (), E(G->vr_ai_test_monster)->origin, E(G->vr_ai_test_monster)->view_ofs, float(E(G->vr_ai_test_monster)->th_missile != G->SUB_Null)));
 		// player.health = 1000;
 		Ent (player).set (&qfields::health, 1000.0f);
 		// precache_model("progs/w_spike.mdl");
-		bi::precache_model (QSTRS(53531, "progs/w_spike.mdl"));
+		bi::precache_model (qstr::progs_w_spike_mdl);
 		// precache_sound("wizard/wattack.wav");
-		bi::precache_sound (QSTRS(53532, "wizard/wattack.wav"));
+		bi::precache_sound (qstr::wizard_wattack_wav);
 	}
 	// if(vr_ai_test_monster == world) { return; }
 	if (G->vr_ai_test_monster == G->world)
@@ -170,7 +187,7 @@ void VR_AI_TestFrame ()
 		t0 = E(G->self)->enemy.ofs () == player;
 		t1 = qc::range(game::self (), Ent (player));
 		QSETV(OFS_RETURN, qc::VR_AI_Origin(game::self (), Ent (player)));
-		bi::bprint (bi::sprintf (QSTRS(53534, "portalaitest: found=%g enemy_player=%g physical=%g pvs=%g ga..."), found, t0, physical, pvs, E(G->self)->vr_ai_gate, t1, QV(OFS_RETURN)));
+		bi::bprint (bi::sprintf (qstr::portalaitest_found_g_enemy_player_g, found, t0, physical, pvs, E(G->self)->vr_ai_gate, t1, QV(OFS_RETURN)));
 		// self.think = SUB_Null; self.nextthink = -1;
 		game::self ().set (&qfields::think, G->SUB_Null);
 		game::self ().set (&qfields::nextthink, -1.0f);
@@ -234,7 +251,7 @@ void VR_AI_TestFrame ()
 			e = bi::nextent (Ent (e)).ofs ();
 		}
 		// player.health, projectiles, pending, vlen(self.origin - vr_ai_test_origin), self.enemy == player, self.vr_ai_gate));
-		bi::bprint (bi::sprintf (QSTRS(53535, "portalaitest: health=%g projectiles=%g pending=%g moved=%.2f..."), E(player)->health, projectiles, pending, qbi::vlen(E(G->self)->origin - G->vr_ai_test_origin), float(E(G->self)->enemy.ofs () == player), E(G->self)->vr_ai_gate));
+		bi::bprint (bi::sprintf (qstr::portalaitest_health_g_projectiles_g, E(player)->health, projectiles, pending, qbi::vlen(E(G->self)->origin - G->vr_ai_test_origin), float(E(G->self)->enemy.ofs () == player), E(G->self)->vr_ai_gate));
 		// else if(ask == 8 || ask == 9)
 	}
 	else
@@ -244,7 +261,7 @@ void VR_AI_TestFrame ()
 		{
 			// entity blocker = spawn(); blocker.classname = "portal_ai_blocker";
 			blocker = bi::spawn ().ofs ();
-			Ent (blocker).set (&qfields::classname, QSTRS(53536, "portal_ai_blocker"));
+			Ent (blocker).set (&qfields::classname, qstr::portal_ai_blocker);
 			// blocker.solid = SOLID_BBOX; blocker.movetype = MOVETYPE_NONE;
 			Ent (blocker).set (&qfields::solid, G->VR_ATT_DAGGER_);
 			Ent (blocker).set (&qfields::movetype, 0.0f);
@@ -271,7 +288,7 @@ void VR_AI_TestFrame ()
 			}
 			bi::setorigin (Ent (blocker), point);
 			// bprint(sprintf("portalaitest: blocker=%g at=%v\n", ask, point));
-			bi::bprint (bi::sprintf (QSTRS(53543, "portalaitest: blocker=%g at=%v\n"), ask, point));
+			bi::bprint (bi::sprintf (qstr::portalaitest_blocker_g_at_v_nl, ask, point));
 			// else if(ask == 10)
 		}
 		else
@@ -279,14 +296,14 @@ void VR_AI_TestFrame ()
 			if (ask == 10.0f)
 			{
 				// for(entity block = find(world, classname, "portal_ai_blocker"); block != world;
-				block = bi::find (G->world, fld::classname, QSTRS(53536, "portal_ai_blocker")).ofs ();
+				block = bi::find (G->world, fld::classname, qstr::portal_ai_blocker).ofs ();
 				for (;;)
 				{
 					frame.loop ();
 					if (!(block != G->world.ofs ())) goto s86347;
 					// block = find(world, classname, "portal_ai_blocker")) { remove(block); }
 					bi::remove (Ent (block));
-					block = bi::find (G->world, fld::classname, QSTRS(53536, "portal_ai_blocker")).ofs ();
+					block = bi::find (G->world, fld::classname, qstr::portal_ai_blocker).ofs ();
 				}
 			}
 			// else if(ask == 11)
@@ -295,7 +312,7 @@ void VR_AI_TestFrame ()
 				// bprint(sprintf("portalaitest: muzzle_clear=%g edge_clear=%g\n", VR_AI_ShotReady(self.origin + '0 0 16'),
 				// VR_AI_ShotReady(self.origin + '128 0 16')));
 				t0 = qc::VR_AI_ShotReady(game::self (), E(G->self)->origin + glm::vec3(0.0f, 0.0f, 16.0f));
-				bi::bprint (bi::sprintf (QSTRS(53544, "portalaitest: muzzle_clear=%g edge_clear=%g\n"), t0, qc::VR_AI_ShotReady(game::self (), E(G->self)->origin + glm::vec3(128.0f, 0.0f, 16.0f))));
+				bi::bprint (bi::sprintf (qstr::portalaitest_muzzle_clear_g_edge_clear, t0, qc::VR_AI_ShotReady(game::self (), E(G->self)->origin + glm::vec3(128.0f, 0.0f, 16.0f))));
 				// else if(ask == 12)
 			}
 			else if (ask == 12.0f)
@@ -310,7 +327,7 @@ void VR_AI_TestFrame ()
 				if (ask == 18.0f)
 				{
 					// for(entity trigger = find(world, classname, "trigger_teleport"); trigger != world;
-					trigger = bi::find (G->world, fld::classname, QSTRS(53551, "trigger_teleport")).ofs ();
+					trigger = bi::find (G->world, fld::classname, qstr::trigger_teleport).ofs ();
 					for (;;)
 					{
 						frame.loop ();
@@ -343,11 +360,11 @@ void VR_AI_TestFrame ()
 							bi::setorigin (Ent (destination), glm::vec3(400.0f, 400.0f, 28.0f));
 							QSETF(destination, fld::mangle_y, 86329, 180.0f);
 							// bprint("portalaitest: rotated destination\n"); break;
-							bi::bprint (QSTRS(53557, "portalaitest: rotated destination\n"));
+							bi::bprint (qstr::portalaitest_rotated_destination_nl);
 							goto s86347;
 							// }
 						}
-						trigger = bi::find (Ent (trigger), fld::classname, QSTRS(53551, "trigger_teleport")).ofs ();
+						trigger = bi::find (Ent (trigger), fld::classname, qstr::trigger_teleport).ofs ();
 					}
 				}
 				// else if(ask == 13) { self.think = SUB_Null; self.nextthink = -1; }

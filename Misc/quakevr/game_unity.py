@@ -9,9 +9,10 @@ compile weight (functions and statements; at most 2N files a group: balanced_gro
 <outdir>/gu_<name>.cpp for each group, named after one member (<reps.txt> gets that member's item, so the project can
 give the unity item its metadata), and <solo.txt> the files left out (compiled on their own as before).
 
-Each game file defines file-local constants in `namespace { namespace g / fld / qb / fnum { ... } }` (the same names
-in every file, the values its own; fnum: a file rewritten on game_ent.h, its functions' numbers; its other file-local
-names are its own): in a group they would collide, so each member is included with g, fld, qb and fnum
+Each game file defines file-local constants in `namespace { namespace g / fld / qb / fnum / qstr { ... } }` (the same
+names in every file, the values its own; fnum: a file rewritten on game_ent.h, its functions' numbers; qstr: its named
+string immediates; its other file-local names are its own): in a group they would collide, so each member is included
+with g, fld, qb, fnum and qstr
 #defined to names of its own (they appear nowhere else in the game code, not even in the game headers, which
 the unity file includes first so they're parsed without the macros: game_rt.h, the decls/*.h its members include,
 game_globals.h, game_fields.h). A member's other includes are hoisted to the top too (unity_ok); its other file-local
@@ -111,7 +112,7 @@ def weight(path):
 
 
 NS_OPEN = re.compile(r"^namespace(?:\s+(\w+(?:::\w+)*))?\s*(\{)?\s*(?://.*)?$")
-RENAMED = {"g", "fld", "qb", "fnum"}  # renamed per member by the unity file's macros: never a clash
+RENAMED = {"g", "fld", "qb", "fnum", "qstr"}  # renamed per member by the unity file's macros: never a clash
 KEYWORDS = {"if", "for", "while", "switch", "return", "sizeof", "decltype", "static_assert", "alignof", "operator"}
 VAR_DEF = re.compile(r"^(?:static\s+|inline\s+|thread_local\s+)*(?:constexpr|const|static)\b")
 TYPE_DEF = re.compile(r"^(?:template\s*<[^>]*>\s*)?(?:struct|class|union|enum(?:\s+class|\s+struct)?)\s+(\w+)\s*(?!;)")
@@ -267,8 +268,8 @@ def main():
             out.append("#pragma clang optimize off")
         for k, m in enumerate(grp):
             out += ["#define g qvr_gu%d_g" % k, "#define fld qvr_gu%d_fld" % k, "#define qb qvr_gu%d_qb" % k,
-                    "#define fnum qvr_gu%d_fnum" % k, '#include "%s"' % rel(m), "#undef g", "#undef fld", "#undef qb",
-                    "#undef fnum"]
+                    "#define fnum qvr_gu%d_fnum" % k, "#define qstr qvr_gu%d_qstr" % k, '#include "%s"' % rel(m),
+                    "#undef g", "#undef fld", "#undef qb", "#undef fnum", "#undef qstr"]
         fname = "gu_%s.cpp" % name
         wanted.add(fname.lower())
         write_if_changed(os.path.join(outdir, fname), "\n".join(out) + "\n")

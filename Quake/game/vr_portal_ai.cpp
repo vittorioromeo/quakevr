@@ -34,6 +34,19 @@ constexpr int VR_AI_Lightning = 572;
 constexpr int VR_AI_HomePoint = 573;
 constexpr int VR_AI_Tag = 574;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm monster_boss {53517}; // "monster_boss"
+constexpr game::StrImm monster_demon1 {53520}; // "monster_demon1"
+constexpr game::StrImm monster_dog {53519}; // "monster_dog"
+constexpr game::StrImm monster_eel {53522}; // "monster_eel"
+constexpr game::StrImm monster_fish {53523}; // "monster_fish"
+constexpr game::StrImm monster_gremlin {53518}; // "monster_gremlin"
+constexpr game::StrImm monster_knight {53524}; // "monster_knight"
+constexpr game::StrImm monster_tarbaby {53521}; // "monster_tarbaby"
+constexpr game::StrImm player {53483}; // "player"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -63,45 +76,45 @@ float VR_AI_PortalEligible (Ent self)
 	t0 = !(self->th_missile);
 	if (QI(t0))
 	{
-		t1 = QCPP_SNE(self->classname, QSTR(53517, "monster_boss"));
+		t1 = QCPP_SNE(self->classname, qstr::monster_boss);
 	}
 	t0 = t0 && t1;
 	if (!QI(t0))
 	{
 		// (self.classname == "monster_gremlin" && (!self.stoleweapon || self.weapon == WID_AXE))) { return FALSE; }
-		t1 = QCPP_SEQ(self->classname, QSTR(53518, "monster_gremlin")) && (!self->stoleweapon || self->weapon == 2.0f);
+		t1 = QCPP_SEQ(self->classname, qstr::monster_gremlin) && (!self->stoleweapon || self->weapon == 2.0f);
 	}
 	if (t0 || t1)
 	{
 		return 0.0f;
 	}
 	// return self.classname != "monster_dog" && self.classname != "monster_demon1" &&
-	t0 = QCPP_SNE(self->classname, QSTR(53519, "monster_dog"));
+	t0 = QCPP_SNE(self->classname, qstr::monster_dog);
 	if (QI(t0))
 	{
-		t1 = QCPP_SNE(self->classname, QSTR(53520, "monster_demon1"));
+		t1 = QCPP_SNE(self->classname, qstr::monster_demon1);
 	}
 	t0 = t0 && t1;
 	if (QI(t0))
 	{
 		// self.classname != "monster_tarbaby" && self.classname != "monster_eel" &&
-		t1 = QCPP_SNE(self->classname, QSTR(53521, "monster_tarbaby"));
+		t1 = QCPP_SNE(self->classname, qstr::monster_tarbaby);
 	}
 	t0 = t0 && t1;
 	if (QI(t0))
 	{
-		t1 = QCPP_SNE(self->classname, QSTR(53522, "monster_eel"));
+		t1 = QCPP_SNE(self->classname, qstr::monster_eel);
 	}
 	t0 = t0 && t1;
 	if (QI(t0))
 	{
 		// self.classname != "monster_fish" && self.classname != "monster_knight";
-		t1 = QCPP_SNE(self->classname, QSTR(53523, "monster_fish"));
+		t1 = QCPP_SNE(self->classname, qstr::monster_fish);
 	}
 	t0 = t0 && t1;
 	if (QI(t0))
 	{
-		t1 = QCPP_SNE(self->classname, QSTR(53524, "monster_knight"));
+		t1 = QCPP_SNE(self->classname, qstr::monster_knight);
 	}
 	return t0 && t1;
 }
@@ -120,7 +133,7 @@ glm::vec3 VR_AI_AimOrigin (Ent targ)
 	t2 = t0 != 0.0f;
 	if (QI(t2))
 	{
-		t2 = QCPP_SEQ(E(targ)->classname, QSTR(53483, "player"));
+		t2 = QCPP_SEQ(E(targ)->classname, qstr::player);
 	}
 	if (t0 && t2)
 	{

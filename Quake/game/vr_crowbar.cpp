@@ -36,6 +36,26 @@ constexpr int VR_Crowbar_TakeNearest = 3561;
 constexpr int VR_Crowbar_Report = 3562;
 constexpr int VR_Crowbar_SpawnAhead = 3563;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm crowbar_dropped_at_v_nl {58130}; // "crowbar: dropped at %v\n"
+constexpr game::StrImm crowbar_in_the_main_hand_s {58127}; // "crowbar: in the main hand %s, in the off hand %s\n"
+constexpr game::StrImm crowbar_lying_at_v_g_units {58126}; // "crowbar: lying at %v, %g units away\n"
+constexpr game::StrImm crowbar_none_lying_within_1000_units {58124}; // "crowbar: none lying within 1000 units, or no empty hand\n"
+constexpr game::StrImm crowbar_taking_the_one_g_units {58125}; // "crowbar: taking the one %g units away into the %s hand\n"
+constexpr game::StrImm main {53500}; // "main"
+constexpr game::StrImm no {58129}; // "no"
+constexpr game::StrImm off {53501}; // "off"
+constexpr game::StrImm progs_v_crowbar_mdl {54135}; // "progs/v_crowbar.mdl"
+constexpr game::StrImm thrown_weapon {53762}; // "thrown_weapon"
+constexpr game::StrImm vr_crowbar_hit1_wav {58119}; // "vr/crowbar_hit1.wav"
+constexpr game::StrImm vr_crowbar_hit2_wav {58120}; // "vr/crowbar_hit2.wav"
+constexpr game::StrImm vr_crowbar_hit3_wav {58121}; // "vr/crowbar_hit3.wav"
+constexpr game::StrImm vr_crowbar_wall1_wav {58122}; // "vr/crowbar_wall1.wav"
+constexpr game::StrImm vr_crowbar_wall2_wav {58123}; // "vr/crowbar_wall2.wav"
+constexpr game::StrImm yes {58128}; // "yes"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -50,17 +70,17 @@ void VR_Crowbar_Precache ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Crowbar_Precache);
 	// precache_model("progs/v_crowbar.mdl");
-	bi::precache_model (QSTRS(54135, "progs/v_crowbar.mdl"));
+	bi::precache_model (qstr::progs_v_crowbar_mdl);
 	// precache_sound("vr/crowbar_hit1.wav"); // a blow landing on something that bleeds (Misc/quakevr/make_sounds.py)
-	bi::precache_sound (QSTRS(58119, "vr/crowbar_hit1.wav"));
+	bi::precache_sound (qstr::vr_crowbar_hit1_wav);
 	// precache_sound("vr/crowbar_hit2.wav");
-	bi::precache_sound (QSTRS(58120, "vr/crowbar_hit2.wav"));
+	bi::precache_sound (qstr::vr_crowbar_hit2_wav);
 	// precache_sound("vr/crowbar_hit3.wav");
-	bi::precache_sound (QSTRS(58121, "vr/crowbar_hit3.wav"));
+	bi::precache_sound (qstr::vr_crowbar_hit3_wav);
 	// precache_sound("vr/crowbar_wall1.wav"); // on a wall: steel ringing on stone
-	bi::precache_sound (QSTRS(58122, "vr/crowbar_wall1.wav"));
+	bi::precache_sound (qstr::vr_crowbar_wall1_wav);
 	// precache_sound("vr/crowbar_wall2.wav");
-	bi::precache_sound (QSTRS(58123, "vr/crowbar_wall2.wav"));
+	bi::precache_sound (qstr::vr_crowbar_wall2_wav);
 	// };
 }
 
@@ -189,17 +209,17 @@ void W_CrowbarMelee (float xHand)
 			// string s = k == 1 ? "vr/crowbar_hit1.wav" : (k == 2 ? "vr/crowbar_hit2.wav" : "vr/crowbar_hit3.wav");
 			if (k == 1.0f)
 			{
-				ternary = QSTR(58119, "vr/crowbar_hit1.wav");
+				ternary = qstr::vr_crowbar_hit1_wav.id ();
 			}
 			else
 			{
 				if (k == 2.0f)
 				{
-					ternary_77508 = QSTR(58120, "vr/crowbar_hit2.wav");
+					ternary_77508 = qstr::vr_crowbar_hit2_wav.id ();
 				}
 				else
 				{
-					ternary_77508 = QSTR(58121, "vr/crowbar_hit3.wav");
+					ternary_77508 = qstr::vr_crowbar_hit3_wav.id ();
 				}
 				ternary = ternary_77508;
 			}
@@ -226,11 +246,11 @@ void W_CrowbarMelee (float xHand)
 		t12 = qbi::random() < 0.5f;
 		if (QI(t12))
 		{
-			ternary_77509 = QSTR(58122, "vr/crowbar_wall1.wav");
+			ternary_77509 = qstr::vr_crowbar_wall1_wav.id ();
 		}
 		else
 		{
-			ternary_77509 = QSTR(58123, "vr/crowbar_wall2.wav");
+			ternary_77509 = qstr::vr_crowbar_wall2_wav.id ();
 		}
 		qc::sound(G->self, t13, game::Str (ternary_77509), 1.0f, G->TRUE_);
 		// VRSetMeleeHitSoundPlayed(xHand, TRUE);
@@ -254,7 +274,7 @@ void VR_Crowbar_TakeNearest ()
 	// float bestDist = 1000;
 	bestDist = 1000.0f;
 	// entity e = find(world, classname, "thrown_weapon");
-	e = bi::find (G->world, fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
+	e = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
 	// while(e)
 	for (;;)
 	{
@@ -274,7 +294,7 @@ void VR_Crowbar_TakeNearest ()
 			bestDist = qbi::vlen(E(e)->origin - E(G->self)->origin);
 		}
 		// e = find(e, classname, "thrown_weapon");
-		e = bi::find (Ent (e), fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
+		e = bi::find (Ent (e), fld::classname, qstr::thrown_weapon).ofs ();
 	}
 	// }
 	// float hand = VRIsHandEmpty(self, cVR_MainHand) ? cVR_MainHand : VRIsHandEmpty(self, cVR_OffHand) ? cVR_OffHand : -1;
@@ -302,20 +322,20 @@ void VR_Crowbar_TakeNearest ()
 	if (((best == G->world.ofs ()) || t1) || !(E(best)->handtouch))
 	{
 		// bprint("crowbar: none lying within 1000 units, or no empty hand\n");
-		bi::bprint (QSTRS(58124, "crowbar: none lying within 1000 units, or no empty hand\n"));
+		bi::bprint (qstr::crowbar_none_lying_within_1000_units);
 		// return;
 		return;
 	}
 	// hand == cVR_MainHand ? "main" : "off"));
 	if (hand == G->TRUE_)
 	{
-		ternary_77505 = QSTR(53500, "main");
+		ternary_77505 = qstr::main.id ();
 	}
 	else
 	{
-		ternary_77505 = QSTR(53501, "off");
+		ternary_77505 = qstr::off.id ();
 	}
-	bi::bprint (bi::sprintf (QSTRS(58125, "crowbar: taking the one %g units away into the %s hand\n"), bestDist, ternary_77505));
+	bi::bprint (bi::sprintf (qstr::crowbar_taking_the_one_g_units, bestDist, ternary_77505));
 	// entity oldSelf = self;
 	oldSelf = G->self.ofs ();
 	// entity oldOther = other;
@@ -353,7 +373,7 @@ void VR_Crowbar_Report (Ent self)
 	float t0, t4;
 	int e, ternary, ternary_77501;
 	// entity e = find(world, classname, "thrown_weapon");
-	e = bi::find (G->world, fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
+	e = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
 	// while(e)
 	for (;;)
 	{
@@ -363,33 +383,33 @@ void VR_Crowbar_Report (Ent self)
 		if (E(e)->weapon == 17.0f)
 		{
 			// bprint(sprintf("crowbar: lying at %v, %g units away\n", e.origin, vlen(e.origin - self.origin)));
-			bi::bprint (bi::sprintf (QSTRS(58126, "crowbar: lying at %v, %g units away\n"), E(e)->origin, qbi::vlen(E(e)->origin - self->origin)));
+			bi::bprint (bi::sprintf (qstr::crowbar_lying_at_v_g_units, E(e)->origin, qbi::vlen(E(e)->origin - self->origin)));
 		}
 		// e = find(e, classname, "thrown_weapon");
-		e = bi::find (Ent (e), fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
+		e = bi::find (Ent (e), fld::classname, qstr::thrown_weapon).ofs ();
 	}
 	// }
 	// VRGetEntWeapon(self, cVR_MainHand) == WID_CROWBAR ? "yes" : "no",
 	t0 = self->weapon;
 	if ((t0 + (self->weapon2 * 0.0f)) == 17.0f)
 	{
-		ternary = QSTR(58128, "yes");
+		ternary = qstr::yes.id ();
 	}
 	else
 	{
-		ternary = QSTR(58129, "no");
+		ternary = qstr::no.id ();
 		// VRGetEntWeapon(self, cVR_OffHand) == WID_CROWBAR ? "yes" : "no"));
 	}
 	t4 = self->weapon2;
 	if (((self->weapon * 0.0f) + t4) == 17.0f)
 	{
-		ternary_77501 = QSTR(58128, "yes");
+		ternary_77501 = qstr::yes.id ();
 	}
 	else
 	{
-		ternary_77501 = QSTR(58129, "no");
+		ternary_77501 = qstr::no.id ();
 	}
-	bi::bprint (bi::sprintf (QSTRS(58127, "crowbar: in the main hand %s, in the off hand %s\n"), ternary, ternary_77501));
+	bi::bprint (bi::sprintf (qstr::crowbar_in_the_main_hand_s, ternary, ternary_77501));
 	// };
 }
 
@@ -404,7 +424,7 @@ void VR_Crowbar_SpawnAhead (Ent self)
 	// entity c = VR_Crowbar_Spawn(world, self.origin + v_forward * 48 + '0 0 16', '0 0 0', '0 0 0');
 	c = qc::VR_Crowbar_Spawn(G->world, (self->origin + (G->v_forward * 48.0f)) + glm::vec3(0.0f, 0.0f, 16.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f)).ofs ();
 	// bprint(sprintf("crowbar: dropped at %v\n", c.origin));
-	bi::bprint (bi::sprintf (QSTRS(58130, "crowbar: dropped at %v\n"), E(c)->origin));
+	bi::bprint (bi::sprintf (qstr::crowbar_dropped_at_v_nl, E(c)->origin));
 	// VR_Crowbar_Report();
 	qc::VR_Crowbar_Report(self);
 	// };

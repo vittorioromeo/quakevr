@@ -26,6 +26,34 @@ namespace fnum
 constexpr int misc_corpse = 1774;
 constexpr int VR_MG_PlacedBody = 1775;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm misc_corpse_with_invalid_style {55484}; // "misc_corpse with invalid style."
+constexpr game::StrImm monster_army {53651}; // "monster_army"
+constexpr game::StrImm monster_demon1 {53520}; // "monster_demon1"
+constexpr game::StrImm monster_dog {53519}; // "monster_dog"
+constexpr game::StrImm monster_enforcer {53646}; // "monster_enforcer"
+constexpr game::StrImm monster_hell_knight {53638}; // "monster_hell_knight"
+constexpr game::StrImm monster_knight {53524}; // "monster_knight"
+constexpr game::StrImm monster_ogre {53624}; // "monster_ogre"
+constexpr game::StrImm monster_shalrath {53653}; // "monster_shalrath"
+constexpr game::StrImm monster_shambler {53630}; // "monster_shambler"
+constexpr game::StrImm monster_wizard {53633}; // "monster_wizard"
+constexpr game::StrImm progs_demon_mdl {55468}; // "progs/demon.mdl"
+constexpr game::StrImm progs_dog_mdl {55469}; // "progs/dog.mdl"
+constexpr game::StrImm progs_enforcer_mdl {55470}; // "progs/enforcer.mdl"
+constexpr game::StrImm progs_hknight_mdl {55472}; // "progs/hknight.mdl"
+constexpr game::StrImm progs_knight_mdl {55473}; // "progs/knight.mdl"
+constexpr game::StrImm progs_ogre_mdl {55360}; // "progs/ogre.mdl"
+constexpr game::StrImm progs_player_mdl {55482}; // "progs/player.mdl"
+constexpr game::StrImm progs_shalrath_mdl {55477}; // "progs/shalrath.mdl"
+constexpr game::StrImm progs_shambler_mdl {55478}; // "progs/shambler.mdl"
+constexpr game::StrImm progs_soldier_mdl {55480}; // "progs/soldier.mdl"
+constexpr game::StrImm progs_wizard_mdl {55481}; // "progs/wizard.mdl"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -428,7 +456,7 @@ void ArrayGet_MG_poses (float __indexg)
 			QCPP_RETURNG(g::MG_poses + 75); return;
 		}
 	}
-	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 76.0f));
+	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 76.0f));
 	QCPP_RETURNG(g::MG_poses + 75); return;
 }
 
@@ -455,7 +483,7 @@ void misc_corpse (Ent self)
 	if (self->style < 0.0f || self->style >= 38.0f)
 	{
 		// objerror("misc_corpse with invalid style.");
-		bi::objerror (QSTRS(55484, "misc_corpse with invalid style."));
+		bi::objerror (qstr::misc_corpse_with_invalid_style);
 		// return;
 		return;
 	}
@@ -497,67 +525,67 @@ void VR_MG_PlacedBody (Ent self)
 	// string m = self.model;
 	m = self->model.id ();
 	// if(m == "progs/soldier.mdl")       { self.classname = "monster_army";        self.th_die = army_die; }
-	if (QCPP_SEQ(m, QSTR(55480, "progs/soldier.mdl")))
+	if (QCPP_SEQ(m, qstr::progs_soldier_mdl))
 	{
-		self.set (&qfields::classname, QSTRS(53651, "monster_army"));
+		self.set (&qfields::classname, qstr::monster_army);
 		self.set (&qfields::th_die, G->army_die);
 		// else if(m == "progs/ogre.mdl")     { self.classname = "monster_ogre";        self.th_die = ogre_die; }
 	}
-	else if (QCPP_SEQ(m, QSTR(55360, "progs/ogre.mdl")))
+	else if (QCPP_SEQ(m, qstr::progs_ogre_mdl))
 	{
-		self.set (&qfields::classname, QSTRS(53624, "monster_ogre"));
+		self.set (&qfields::classname, qstr::monster_ogre);
 		self.set (&qfields::th_die, G->ogre_die);
 		// else if(m == "progs/knight.mdl")   { self.classname = "monster_knight";      self.th_die = knight_die; }
 	}
-	else if (QCPP_SEQ(m, QSTR(55473, "progs/knight.mdl")))
+	else if (QCPP_SEQ(m, qstr::progs_knight_mdl))
 	{
-		self.set (&qfields::classname, QSTRS(53524, "monster_knight"));
+		self.set (&qfields::classname, qstr::monster_knight);
 		self.set (&qfields::th_die, G->knight_die);
 		// else if(m == "progs/hknight.mdl")  { self.classname = "monster_hell_knight"; self.th_die = hknight_die; }
 	}
-	else if (QCPP_SEQ(m, QSTR(55472, "progs/hknight.mdl")))
+	else if (QCPP_SEQ(m, qstr::progs_hknight_mdl))
 	{
-		self.set (&qfields::classname, QSTRS(53638, "monster_hell_knight"));
+		self.set (&qfields::classname, qstr::monster_hell_knight);
 		self.set (&qfields::th_die, G->hknight_die);
 		// else if(m == "progs/enforcer.mdl") { self.classname = "monster_enforcer";    self.th_die = enf_die; }
 	}
-	else if (QCPP_SEQ(m, QSTR(55470, "progs/enforcer.mdl")))
+	else if (QCPP_SEQ(m, qstr::progs_enforcer_mdl))
 	{
-		self.set (&qfields::classname, QSTRS(53646, "monster_enforcer"));
+		self.set (&qfields::classname, qstr::monster_enforcer);
 		self.set (&qfields::th_die, G->enf_die);
 		// else if(m == "progs/dog.mdl")      { self.classname = "monster_dog";         self.th_die = dog_die; }
 	}
-	else if (QCPP_SEQ(m, QSTR(55469, "progs/dog.mdl")))
+	else if (QCPP_SEQ(m, qstr::progs_dog_mdl))
 	{
-		self.set (&qfields::classname, QSTRS(53519, "monster_dog"));
+		self.set (&qfields::classname, qstr::monster_dog);
 		self.set (&qfields::th_die, G->dog_die);
 		// else if(m == "progs/demon.mdl")    { self.classname = "monster_demon1";      self.th_die = demon_die; }
 	}
-	else if (QCPP_SEQ(m, QSTR(55468, "progs/demon.mdl")))
+	else if (QCPP_SEQ(m, qstr::progs_demon_mdl))
 	{
-		self.set (&qfields::classname, QSTRS(53520, "monster_demon1"));
+		self.set (&qfields::classname, qstr::monster_demon1);
 		self.set (&qfields::th_die, G->demon_die);
 		// else if(m == "progs/shambler.mdl") { self.classname = "monster_shambler";    self.th_die = sham_die; }
 	}
-	else if (QCPP_SEQ(m, QSTR(55478, "progs/shambler.mdl")))
+	else if (QCPP_SEQ(m, qstr::progs_shambler_mdl))
 	{
-		self.set (&qfields::classname, QSTRS(53630, "monster_shambler"));
+		self.set (&qfields::classname, qstr::monster_shambler);
 		self.set (&qfields::th_die, G->sham_die);
 		// else if(m == "progs/shalrath.mdl") { self.classname = "monster_shalrath";    self.th_die = shalrath_die; }
 	}
-	else if (QCPP_SEQ(m, QSTR(55477, "progs/shalrath.mdl")))
+	else if (QCPP_SEQ(m, qstr::progs_shalrath_mdl))
 	{
-		self.set (&qfields::classname, QSTRS(53653, "monster_shalrath"));
+		self.set (&qfields::classname, qstr::monster_shalrath);
 		self.set (&qfields::th_die, G->shalrath_die);
 		// else if(m == "progs/wizard.mdl")   { self.classname = "monster_wizard";      self.th_die = wiz_die; }
 	}
-	else if (QCPP_SEQ(m, QSTR(55481, "progs/wizard.mdl")))
+	else if (QCPP_SEQ(m, qstr::progs_wizard_mdl))
 	{
-		self.set (&qfields::classname, QSTRS(53633, "monster_wizard"));
+		self.set (&qfields::classname, qstr::monster_wizard);
 		self.set (&qfields::th_die, G->wiz_die);
 		// else if(m != "progs/player.mdl")   { return; } // (a player's body keeps misc_corpse: the global ragdoll settings)
 	}
-	else if (QI(QCPP_SNE(m, QSTR(55482, "progs/player.mdl"))))
+	else if (QI(QCPP_SNE(m, qstr::progs_player_mdl)))
 	{
 		return;
 	}
@@ -572,7 +600,7 @@ void VR_MG_PlacedBody (Ent self)
 	// VR_Corpse_Arm(self); // (lying still: its low box, its corpse health, not solid but touchable, takes damage)
 	qc::VR_Corpse_Arm(self);
 	// if(vr_corpse_head != "")
-	if (QI(QCPP_SNE(G->vr_corpse_head, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(G->vr_corpse_head, qstr::empty)))
 	{
 		// precache_model(vr_corpse_head);
 		bi::precache_model (G->vr_corpse_head);

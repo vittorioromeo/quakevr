@@ -38,6 +38,65 @@ constexpr int VR_ADMelee_Holsterable = 593;
 constexpr int VR_ADMelee_Model = 594;
 constexpr int VR_ADMelee_Name = 595;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm ammo {53584}; // "ammo"
+constexpr game::StrImm centurion {53562}; // "centurion"
+constexpr game::StrImm centurion_s_plasma_gun {53571}; // "Centurion's Plasma Gun"
+constexpr game::StrImm crossbow {53564}; // "crossbow"
+constexpr game::StrImm crossbow_knight_s_crossbow {53573}; // "Crossbow Knight's Crossbow"
+constexpr game::StrImm dagger {53600}; // "Dagger"
+constexpr game::StrImm dark_prince_s_sword {53608}; // "Dark Prince's Sword"
+constexpr game::StrImm death_fury_s_sword {53602}; // "Death Fury's Sword"
+constexpr game::StrImm death_guard_s_sword {53605}; // "Death Guard's Sword"
+constexpr game::StrImm death_knight_s_sword {53603}; // "Death Knight's Sword"
+constexpr game::StrImm death_sergeant_s_flail {53611}; // "Death Sergeant's Flail"
+constexpr game::StrImm defender {53561}; // "defender"
+constexpr game::StrImm defender_s_shotgun {53570}; // "Defender's Shotgun"
+constexpr game::StrImm fuel {53583}; // "fuel"
+constexpr game::StrImm fumigator {53565}; // "fumigator"
+constexpr game::StrImm fumigator_s_poison_sprayer {53574}; // "Fumigator's Poison Sprayer"
+constexpr game::StrImm grenade {53559}; // "grenade"
+constexpr game::StrImm grenade_soldier_s_launcher {53568}; // "Grenade Soldier's Launcher"
+constexpr game::StrImm hunter_ogre_s_hammer {53606}; // "Hunter Ogre's Hammer"
+constexpr game::StrImm hunter_ogre_s_mace {53612}; // "Hunter Ogre's Mace"
+constexpr game::StrImm judicator_s_sword {53610}; // "Judicator's Sword"
+constexpr game::StrImm justice_knight_s_sword {53609}; // "Justice Knight's Sword"
+constexpr game::StrImm phantom_sword {53607}; // "Phantom Sword"
+constexpr game::StrImm plasma {53560}; // "plasma"
+constexpr game::StrImm plasma_soldier_s_rifle {53569}; // "Plasma Soldier's Rifle"
+constexpr game::StrImm progs_sword_mdl {53587}; // "progs/sword.mdl"
+constexpr game::StrImm progs_sword_mdl_melee {53588}; // "progs/sword.mdl#melee"
+constexpr game::StrImm progs_v_dagger_mdl {53585}; // "progs/v_dagger.mdl"
+constexpr game::StrImm progs_v_gruntgun_mdl_adv0 {53575}; // "progs/v_gruntgun.mdl#adv0"
+constexpr game::StrImm progs_v_gruntgun_mdl_adv1 {53576}; // "progs/v_gruntgun.mdl#adv1"
+constexpr game::StrImm progs_v_gruntgun_mdl_adv2 {53577}; // "progs/v_gruntgun.mdl#adv2"
+constexpr game::StrImm progs_v_gruntgun_mdl_adv3 {53578}; // "progs/v_gruntgun.mdl#adv3"
+constexpr game::StrImm progs_v_gruntgun_mdl_adv5 {53579}; // "progs/v_gruntgun.mdl#adv5"
+constexpr game::StrImm progs_v_gruntgun_mdl_adv6 {53580}; // "progs/v_gruntgun.mdl#adv6"
+constexpr game::StrImm progs_v_gruntgun_mdl_adv7 {53582}; // "progs/v_gruntgun.mdl#adv7"
+constexpr game::StrImm progs_v_ksword_mdl {53589}; // "progs/v_ksword.mdl"
+constexpr game::StrImm progs_v_spear_mdl {53586}; // "progs/v_spear.mdl"
+constexpr game::StrImm progs_w_blueflail_mdl_melee {53598}; // "progs/w_blueflail.mdl#melee"
+constexpr game::StrImm progs_w_dcrossbow_mdl_gun0 {53581}; // "progs/w_dcrossbow.mdl#gun0"
+constexpr game::StrImm progs_w_dfurysword1_mdl_melee {53590}; // "progs/w_dfurysword1.mdl#melee"
+constexpr game::StrImm progs_w_dguardsword_mdl_melee {53593}; // "progs/w_dguardsword.mdl#melee"
+constexpr game::StrImm progs_w_dknightsword_mdl_melee {53591}; // "progs/w_dknightsword.mdl#melee"
+constexpr game::StrImm progs_w_dprincesword_mdl_melee {53595}; // "progs/w_dprincesword.mdl#melee"
+constexpr game::StrImm progs_w_judgesword_mdl_melee {53597}; // "progs/w_judgesword.mdl#melee"
+constexpr game::StrImm progs_w_justicesword_mdl_melee {53596}; // "progs/w_justicesword.mdl#melee"
+constexpr game::StrImm progs_w_ogreham_mdl_melee {53594}; // "progs/w_ogreham.mdl#melee"
+constexpr game::StrImm progs_w_ogremac_mdl_melee {53599}; // "progs/w_ogremac.mdl#melee"
+constexpr game::StrImm progs_w_zombiesword_mdl_melee {53592}; // "progs/w_zombiesword.mdl#melee"
+constexpr game::StrImm pyro {53563}; // "pyro"
+constexpr game::StrImm pyro_s_flamethrower {53572}; // "Pyro's Flamethrower"
+constexpr game::StrImm rocket {53558}; // "rocket"
+constexpr game::StrImm rocket_soldier_s_launcher {53567}; // "Rocket Soldier's Launcher"
+constexpr game::StrImm spear {53601}; // "Spear"
+constexpr game::StrImm vr_adgun_s_s {53566}; // "vr_adgun_%s_%s"
+constexpr game::StrImm zombie_knight_s_sword {53604}; // "Zombie Knight's Sword"
+} // namespace qstr
 using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
@@ -72,40 +131,40 @@ game::Str VR_ADGun_Key (float wid)
 	// if(wid == WID_ADROCKET)     { return "rocket"; }
 	if (wid == 20.0f)
 	{
-		return game::Str (QSTR(53558, "rocket"));
+		return qstr::rocket;
 	}
 	// if(wid == WID_ADGRENADE)    { return "grenade"; }
 	if (wid == 21.0f)
 	{
-		return game::Str (QSTR(53559, "grenade"));
+		return qstr::grenade;
 	}
 	// if(wid == WID_ADPLASMA)     { return "plasma"; }
 	if (wid == 22.0f)
 	{
-		return game::Str (QSTR(53560, "plasma"));
+		return qstr::plasma;
 	}
 	// if(wid == WID_ADDEFENDER)   { return "defender"; }
 	if (wid == 23.0f)
 	{
-		return game::Str (QSTR(53561, "defender"));
+		return qstr::defender;
 	}
 	// if(wid == WID_ADCENTURION || wid == WID_ADELIMINATOR) { return "centurion"; } // (the eliminator's: VR_ADGun_LegacyIds)
 	if ((wid == 25.0f) || (wid == 24.0f))
 	{
-		return game::Str (QSTR(53562, "centurion"));
+		return qstr::centurion;
 	}
 	// if(wid == WID_ADPYRO)       { return "pyro"; }
 	if (wid == 26.0f)
 	{
-		return game::Str (QSTR(53563, "pyro"));
+		return qstr::pyro;
 	}
 	// if(wid == WID_ADCROSSBOW)   { return "crossbow"; }
 	if (wid == 28.0f)
 	{
-		return game::Str (QSTR(53564, "crossbow"));
+		return qstr::crossbow;
 	}
 	// return "fumigator";
-	return game::Str (QSTR(53565, "fumigator"));
+	return qstr::fumigator;
 }
 
 // vr_ad_guns_defs.qc:41
@@ -114,7 +173,7 @@ float VR_ADGun_Value (float wid, game::Str what)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADGun_Value);
 	// return cvar(sprintf("vr_adgun_%s_%s", VR_ADGun_Key(wid), what));
-	return bi::cvar (bi::sprintf (QSTRS(53566, "vr_adgun_%s_%s"), qc::VR_ADGun_Key(wid).bits (), what));
+	return bi::cvar (bi::sprintf (qstr::vr_adgun_s_s, qc::VR_ADGun_Key(wid).bits (), what));
 }
 
 // vr_ad_guns_defs.qc:46
@@ -125,40 +184,40 @@ game::Str VR_ADGun_Name (float wid)
 	// if(wid == WID_ADROCKET)     { return "Rocket Soldier's Launcher"; }
 	if (wid == 20.0f)
 	{
-		return game::Str (QSTR(53567, "Rocket Soldier's Launcher"));
+		return qstr::rocket_soldier_s_launcher;
 	}
 	// if(wid == WID_ADGRENADE)    { return "Grenade Soldier's Launcher"; }
 	if (wid == 21.0f)
 	{
-		return game::Str (QSTR(53568, "Grenade Soldier's Launcher"));
+		return qstr::grenade_soldier_s_launcher;
 	}
 	// if(wid == WID_ADPLASMA)     { return "Plasma Soldier's Rifle"; }
 	if (wid == 22.0f)
 	{
-		return game::Str (QSTR(53569, "Plasma Soldier's Rifle"));
+		return qstr::plasma_soldier_s_rifle;
 	}
 	// if(wid == WID_ADDEFENDER)   { return "Defender's Shotgun"; }
 	if (wid == 23.0f)
 	{
-		return game::Str (QSTR(53570, "Defender's Shotgun"));
+		return qstr::defender_s_shotgun;
 	}
 	// if(wid == WID_ADCENTURION || wid == WID_ADELIMINATOR) { return "Centurion's Plasma Gun"; }
 	if ((wid == 25.0f) || (wid == 24.0f))
 	{
-		return game::Str (QSTR(53571, "Centurion's Plasma Gun"));
+		return qstr::centurion_s_plasma_gun;
 	}
 	// if(wid == WID_ADPYRO)       { return "Pyro's Flamethrower"; }
 	if (wid == 26.0f)
 	{
-		return game::Str (QSTR(53572, "Pyro's Flamethrower"));
+		return qstr::pyro_s_flamethrower;
 	}
 	// if(wid == WID_ADCROSSBOW)   { return "Crossbow Knight's Crossbow"; }
 	if (wid == 28.0f)
 	{
-		return game::Str (QSTR(53573, "Crossbow Knight's Crossbow"));
+		return qstr::crossbow_knight_s_crossbow;
 	}
 	// return "Fumigator's Poison Sprayer";
-	return game::Str (QSTR(53574, "Fumigator's Poison Sprayer"));
+	return qstr::fumigator_s_poison_sprayer;
 }
 
 // vr_ad_guns_defs.qc:62
@@ -169,40 +228,40 @@ game::Str VR_ADGun_Model (float wid)
 	// if(wid == WID_ADROCKET)     { return "progs/v_gruntgun.mdl#adv0"; }
 	if (wid == 20.0f)
 	{
-		return game::Str (QSTR(53575, "progs/v_gruntgun.mdl#adv0"));
+		return qstr::progs_v_gruntgun_mdl_adv0;
 	}
 	// if(wid == WID_ADGRENADE)    { return "progs/v_gruntgun.mdl#adv1"; }
 	if (wid == 21.0f)
 	{
-		return game::Str (QSTR(53576, "progs/v_gruntgun.mdl#adv1"));
+		return qstr::progs_v_gruntgun_mdl_adv1;
 	}
 	// if(wid == WID_ADPLASMA)     { return "progs/v_gruntgun.mdl#adv2"; }
 	if (wid == 22.0f)
 	{
-		return game::Str (QSTR(53577, "progs/v_gruntgun.mdl#adv2"));
+		return qstr::progs_v_gruntgun_mdl_adv2;
 	}
 	// if(wid == WID_ADDEFENDER)   { return "progs/v_gruntgun.mdl#adv3"; }
 	if (wid == 23.0f)
 	{
-		return game::Str (QSTR(53578, "progs/v_gruntgun.mdl#adv3"));
+		return qstr::progs_v_gruntgun_mdl_adv3;
 	}
 	// if(wid == WID_ADCENTURION || wid == WID_ADELIMINATOR) { return "progs/v_gruntgun.mdl#adv5"; }
 	if ((wid == 25.0f) || (wid == 24.0f))
 	{
-		return game::Str (QSTR(53579, "progs/v_gruntgun.mdl#adv5"));
+		return qstr::progs_v_gruntgun_mdl_adv5;
 	}
 	// if(wid == WID_ADPYRO)       { return "progs/v_gruntgun.mdl#adv6"; }
 	if (wid == 26.0f)
 	{
-		return game::Str (QSTR(53580, "progs/v_gruntgun.mdl#adv6"));
+		return qstr::progs_v_gruntgun_mdl_adv6;
 	}
 	// if(wid == WID_ADCROSSBOW)   { return "progs/w_dcrossbow.mdl#gun0"; } // (AD's own, its gibs': turned to face +x, vr_adguns.cpp)
 	if (wid == 28.0f)
 	{
-		return game::Str (QSTR(53581, "progs/w_dcrossbow.mdl#gun0"));
+		return qstr::progs_w_dcrossbow_mdl_gun0;
 	}
 	// return "progs/v_gruntgun.mdl#adv7";
-	return game::Str (QSTR(53582, "progs/v_gruntgun.mdl#adv7"));
+	return qstr::progs_v_gruntgun_mdl_adv7;
 }
 
 // vr_ad_guns_defs.qc:76
@@ -214,10 +273,10 @@ float VR_ADGun_ClipSize (float wid)
 	if ((wid == 26.0f) || (wid == 27.0f))
 	{
 		// return max(1, rint(VR_ADGun_Value(wid, "fuel")));
-		return qbi::max_(1.0f, qbi::rint(qc::VR_ADGun_Value(wid, QSTRS(53583, "fuel"))));
+		return qbi::max_(1.0f, qbi::rint(qc::VR_ADGun_Value(wid, qstr::fuel)));
 	}
 	// return max(1, rint(VR_ADGun_Value(wid, "ammo")));
-	return qbi::max_(1.0f, qbi::rint(qc::VR_ADGun_Value(wid, QSTRS(53584, "ammo"))));
+	return qbi::max_(1.0f, qbi::rint(qc::VR_ADGun_Value(wid, qstr::ammo)));
 }
 
 // vr_ad_guns_defs.qc:120
@@ -310,25 +369,25 @@ game::Str VR_ADMelee_Model (float xKind)
 	if (xKind == G->IID_EMPATHY_SHIELDS_)
 	{
 		// return "progs/v_dagger.mdl"; // (Quake VR's own: every campaign)
-		return game::Str (QSTR(53585, "progs/v_dagger.mdl"));
+		return qstr::progs_v_dagger_mdl;
 	}
 	// if(xKind == VR_SWORDKIND_SPEAR)
 	if (xKind == G->IID_HORN_OF_CONJURING_)
 	{
 		// return "progs/v_spear.mdl"; // (Quake VR's own: every campaign)
-		return game::Str (QSTR(53586, "progs/v_spear.mdl"));
+		return qstr::progs_v_spear_mdl;
 	}
 	// if(xKind == VR_ADMELEE_PHANTOM)
 	if (xKind == G->AID_PLASMA_)
 	{
 		// return VR_Has("progs/sword.mdl") ? "progs/sword.mdl#melee" : "progs/v_ksword.mdl";
-		t0 = qc::VR_Has(QSTRS(53587, "progs/sword.mdl")) != 0.0f;
+		t0 = qc::VR_Has(qstr::progs_sword_mdl) != 0.0f;
 		if (QI(t0))
 		{
-			ternary = QSTR(53588, "progs/sword.mdl#melee");
+			ternary = qstr::progs_sword_mdl_melee.id ();
 			return game::Str (ternary);
 		}
-		ternary = QSTR(53589, "progs/v_ksword.mdl");
+		ternary = qstr::progs_v_ksword_mdl.id ();
 		return game::Str (ternary);
 	}
 	// if(!cvar_hget(cvarh_vr_ad_mounted))
@@ -336,55 +395,55 @@ game::Str VR_ADMelee_Model (float xKind)
 	if (!QI(t0))
 	{
 		// return "progs/v_ksword.mdl";
-		return game::Str (QSTR(53589, "progs/v_ksword.mdl"));
+		return qstr::progs_v_ksword_mdl;
 	}
 	// if(xKind == VR_ADMELEE_FURY)     { return "progs/w_dfurysword1.mdl#melee"; }
 	if (xKind == G->TRUE_)
 	{
-		return game::Str (QSTR(53590, "progs/w_dfurysword1.mdl#melee"));
+		return qstr::progs_w_dfurysword1_mdl_melee;
 	}
 	// if(xKind == VR_ADMELEE_DKNIGHT)  { return "progs/w_dknightsword.mdl#melee"; }
 	if (xKind == G->VR_ATT_DAGGER_)
 	{
-		return game::Str (QSTR(53591, "progs/w_dknightsword.mdl#melee"));
+		return qstr::progs_w_dknightsword_mdl_melee;
 	}
 	// if(xKind == VR_ADMELEE_ZKNIGHT)  { return "progs/w_zombiesword.mdl#melee"; }
 	if (xKind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
-		return game::Str (QSTR(53592, "progs/w_zombiesword.mdl#melee"));
+		return qstr::progs_w_zombiesword_mdl_melee;
 	}
 	// if(xKind == VR_ADMELEE_DGUARD)   { return "progs/w_dguardsword.mdl#melee"; }
 	if (xKind == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
-		return game::Str (QSTR(53593, "progs/w_dguardsword.mdl#melee"));
+		return qstr::progs_w_dguardsword_mdl_melee;
 	}
 	// if(xKind == VR_ADMELEE_HAMMER)   { return "progs/w_ogreham.mdl#melee"; }
 	if (xKind == G->AID_LAVA_NAILS_)
 	{
-		return game::Str (QSTR(53594, "progs/w_ogreham.mdl#melee"));
+		return qstr::progs_w_ogreham_mdl_melee;
 	}
 	// if(xKind == VR_ADMELEE_DPRINCE)  { return "progs/w_dprincesword.mdl#melee"; }
 	if (xKind == G->FL_CLIENT_)
 	{
-		return game::Str (QSTR(53595, "progs/w_dprincesword.mdl#melee"));
+		return qstr::progs_w_dprincesword_mdl_melee;
 	}
 	// if(xKind == VR_ADMELEE_JUSTICE)  { return "progs/w_justicesword.mdl#melee"; }
 	if (xKind == G->QVR_HS_RIGHT_UPPER_HOLSTER_)
 	{
-		return game::Str (QSTR(53596, "progs/w_justicesword.mdl#melee"));
+		return qstr::progs_w_justicesword_mdl_melee;
 	}
 	// if(xKind == VR_ADMELEE_JUDGE)    { return "progs/w_judgesword.mdl#melee"; }
 	if (xKind == G->MOVETYPE_BOUNCE_)
 	{
-		return game::Str (QSTR(53597, "progs/w_judgesword.mdl#melee"));
+		return qstr::progs_w_judgesword_mdl_melee;
 	}
 	// if(xKind == VR_ADMELEE_FLAIL)    { return "progs/w_blueflail.mdl#melee"; }
 	if (xKind == G->IID_WETSUIT_)
 	{
-		return game::Str (QSTR(53598, "progs/w_blueflail.mdl#melee"));
+		return qstr::progs_w_blueflail_mdl_melee;
 	}
 	// return "progs/w_ogremac.mdl#melee";
-	return game::Str (QSTR(53599, "progs/w_ogremac.mdl#melee"));
+	return qstr::progs_w_ogremac_mdl_melee;
 }
 
 // vr_ad_guns_defs.qc:199
@@ -395,65 +454,65 @@ game::Str VR_ADMelee_Name (float xKind)
 	// if(xKind == VR_SWORDKIND_DAGGER) { return "Dagger"; }
 	if (xKind == G->IID_EMPATHY_SHIELDS_)
 	{
-		return game::Str (QSTR(53600, "Dagger"));
+		return qstr::dagger;
 	}
 	// if(xKind == VR_SWORDKIND_SPEAR)  { return "Spear"; }
 	if (xKind == G->IID_HORN_OF_CONJURING_)
 	{
-		return game::Str (QSTR(53601, "Spear"));
+		return qstr::spear;
 	}
 	// if(xKind == VR_ADMELEE_FURY)     { return "Death Fury's Sword"; }
 	if (xKind == G->TRUE_)
 	{
-		return game::Str (QSTR(53602, "Death Fury's Sword"));
+		return qstr::death_fury_s_sword;
 	}
 	// if(xKind == VR_ADMELEE_DKNIGHT)  { return "Death Knight's Sword"; }
 	if (xKind == G->VR_ATT_DAGGER_)
 	{
-		return game::Str (QSTR(53603, "Death Knight's Sword"));
+		return qstr::death_knight_s_sword;
 	}
 	// if(xKind == VR_ADMELEE_ZKNIGHT)  { return "Zombie Knight's Sword"; }
 	if (xKind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
-		return game::Str (QSTR(53604, "Zombie Knight's Sword"));
+		return qstr::zombie_knight_s_sword;
 	}
 	// if(xKind == VR_ADMELEE_DGUARD)   { return "Death Guard's Sword"; }
 	if (xKind == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
-		return game::Str (QSTR(53605, "Death Guard's Sword"));
+		return qstr::death_guard_s_sword;
 	}
 	// if(xKind == VR_ADMELEE_HAMMER)   { return "Hunter Ogre's Hammer"; }
 	if (xKind == G->AID_LAVA_NAILS_)
 	{
-		return game::Str (QSTR(53606, "Hunter Ogre's Hammer"));
+		return qstr::hunter_ogre_s_hammer;
 	}
 	// if(xKind == VR_ADMELEE_PHANTOM)  { return "Phantom Sword"; }
 	if (xKind == G->AID_PLASMA_)
 	{
-		return game::Str (QSTR(53607, "Phantom Sword"));
+		return qstr::phantom_sword;
 	}
 	// if(xKind == VR_ADMELEE_DPRINCE)  { return "Dark Prince's Sword"; }
 	if (xKind == G->FL_CLIENT_)
 	{
-		return game::Str (QSTR(53608, "Dark Prince's Sword"));
+		return qstr::dark_prince_s_sword;
 	}
 	// if(xKind == VR_ADMELEE_JUSTICE)  { return "Justice Knight's Sword"; }
 	if (xKind == G->QVR_HS_RIGHT_UPPER_HOLSTER_)
 	{
-		return game::Str (QSTR(53609, "Justice Knight's Sword"));
+		return qstr::justice_knight_s_sword;
 	}
 	// if(xKind == VR_ADMELEE_JUDGE)    { return "Judicator's Sword"; }
 	if (xKind == G->MOVETYPE_BOUNCE_)
 	{
-		return game::Str (QSTR(53610, "Judicator's Sword"));
+		return qstr::judicator_s_sword;
 	}
 	// if(xKind == VR_ADMELEE_FLAIL)    { return "Death Sergeant's Flail"; }
 	if (xKind == G->IID_WETSUIT_)
 	{
-		return game::Str (QSTR(53611, "Death Sergeant's Flail"));
+		return qstr::death_sergeant_s_flail;
 	}
 	// return "Hunter Ogre's Mace";
-	return game::Str (QSTR(53612, "Hunter Ogre's Mace"));
+	return qstr::hunter_ogre_s_mace;
 }
 } // namespace qc
 

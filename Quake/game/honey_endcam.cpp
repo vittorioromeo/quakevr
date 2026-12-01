@@ -42,6 +42,19 @@ constexpr int func_slide_repeating_think = 8315;
 constexpr int func_slide_repeating_done = 8316;
 constexpr int func_slide_repeating = 8317;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm honey_muzak4_wav {62813}; // "honey/muzak4.wav"
+constexpr game::StrImm nl {53510}; // "\n"
+constexpr game::StrImm nl_v_ipitch_level {62812}; // "\nv_ipitch_level "
+constexpr game::StrImm nl_v_iroll_level {62811}; // "\nv_iroll_level "
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm start {54065}; // "start"
+constexpr game::StrImm v_iyaw_level {62810}; // "v_iyaw_level "
+constexpr game::StrImm v_iyaw_level_0_nl_v {62809}; // "v_iyaw_level 0\nv_iroll_level 0\nv_ipitch_level 0\n"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -85,16 +98,16 @@ void clear_idlescale ()
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_v_ipitch_level);
 	QSETF(G->endcam, fld::pos1_z, 394838, F(OFS_RETURN));
 	// p = VR_Player();
-	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// while (p != world)
 	for (;;)
 	{
 		frame.loop ();
 		if (!(p != G->world.ofs ())) break;
 		// stuffcmd(p, "v_iyaw_level 0\nv_iroll_level 0\nv_ipitch_level 0\n");
-		qc::stuffcmd(Ent (p), QSTRS(62809, "v_iyaw_level 0\nv_iroll_level 0\nv_ipitch_level 0\n"));
+		qc::stuffcmd(Ent (p), qstr::v_iyaw_level_0_nl_v);
 		// p = VR_NextPlayer(p);
-		p = bi::find (Ent (p), fld::classname, QSTRS(53483, "player")).ofs ();
+		p = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
 	}
 	// }
 	// }
@@ -107,28 +120,28 @@ void reset_idlescale ()
 	const FnFrame frame (fnum::reset_idlescale);
 	int p;
 	// p = VR_Player();
-	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// while (p != world)
 	for (;;)
 	{
 		frame.loop ();
 		if (!(p != G->world.ofs ())) break;
 		// stuffcmd(p, "v_iyaw_level ");
-		qc::stuffcmd(Ent (p), QSTRS(62810, "v_iyaw_level "));
+		qc::stuffcmd(Ent (p), qstr::v_iyaw_level);
 		// stuffcmd_float(p, endcam.pos1_x);
 		qc::stuffcmd_float(Ent (p), E(G->endcam)->pos1.x);
 		// stuffcmd(p, "\nv_iroll_level ");
-		qc::stuffcmd(Ent (p), QSTRS(62811, "\nv_iroll_level "));
+		qc::stuffcmd(Ent (p), qstr::nl_v_iroll_level);
 		// stuffcmd_float(p, endcam.pos1_y);
 		qc::stuffcmd_float(Ent (p), E(G->endcam)->pos1.y);
 		// stuffcmd(p, "\nv_ipitch_level ");
-		qc::stuffcmd(Ent (p), QSTRS(62812, "\nv_ipitch_level "));
+		qc::stuffcmd(Ent (p), qstr::nl_v_ipitch_level);
 		// stuffcmd_float(p, endcam.pos1_z);
 		qc::stuffcmd_float(Ent (p), E(G->endcam)->pos1.z);
 		// stuffcmd(p, "\n");
-		qc::stuffcmd(Ent (p), QSTRS(53510, "\n"));
+		qc::stuffcmd(Ent (p), qstr::nl);
 		// p = VR_NextPlayer(p);
-		p = bi::find (Ent (p), fld::classname, QSTRS(53483, "player")).ofs ();
+		p = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
 	}
 	// }
 	// }
@@ -153,7 +166,7 @@ void endcam_done ()
 		}
 		else
 		{
-			G->nextmap = QSTRS(54065, "start");
+			G->nextmap = qstr::start;
 			// GotoNextMap();
 		}
 	}
@@ -168,7 +181,7 @@ void endcam_cutscene ()
 	const FnFrame frame (fnum::endcam_cutscene);
 	glm::vec3 v0;
 	// other = VR_Player();
-	G->other = Ent (bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ());
+	G->other = Ent (bi::find (G->world, fld::classname, qstr::player).ofs ());
 	// while (other != world)
 	for (;;)
 	{
@@ -191,19 +204,19 @@ void endcam_cutscene ()
 		// other.movetype = MOVETYPE_NONE;
 		G->other.set (&qfields::movetype, 0.0f);
 		// other.weaponmodel = "";
-		G->other.set (&qfields::weaponmodel, QSTRS(53425, ""));
+		G->other.set (&qfields::weaponmodel, qstr::empty);
 		// other.modelindex = 0;
 		G->other.set (&qfields::modelindex, 0.0f);
 		// setorigin(other, endcam.origin);
 		bi::setorigin (G->other, E(G->endcam)->origin);
 		// other = VR_NextPlayer(other);
-		G->other = Ent (bi::find (G->other, fld::classname, QSTRS(53483, "player")).ofs ());
+		G->other = Ent (bi::find (G->other, fld::classname, qstr::player).ofs ());
 	}
 	// }
 	// WriteByte(MSG_ALL, SVC_CUTSCENE);
 	qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_PLASMA_GUN_);
 	// WriteString (MSG_ALL, "");
-	qc::WriteString(G->VR_ATT_DAGGER_, QSTRS(53425, ""));
+	qc::WriteString(G->VR_ATT_DAGGER_, qstr::empty);
 	// }
 }
 
@@ -221,7 +234,7 @@ void execute_endcam ()
 	// WriteByte(MSG_ALL, 0);
 	qc::WriteByte(G->VR_ATT_DAGGER_, 0.0f);
 	// other = VR_Player();
-	G->other = Ent (bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ());
+	G->other = Ent (bi::find (G->world, fld::classname, qstr::player).ofs ());
 	// while (other != world)
 	for (;;)
 	{
@@ -230,7 +243,7 @@ void execute_endcam ()
 		// other.movetype = MOVETYPE_NOCLIP;
 		G->other.set (&qfields::movetype, G->FL_CLIENT_);
 		// other = VR_NextPlayer(other);
-		G->other = Ent (bi::find (G->other, fld::classname, QSTRS(53483, "player")).ofs ());
+		G->other = Ent (bi::find (G->other, fld::classname, qstr::player).ofs ());
 	}
 	// }
 	// SUB_DoLater(endcam_cutscene, 0);
@@ -250,7 +263,7 @@ void endcam_muzak_start (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::endcam_muzak_start);
 	// sound(self, CHAN_VOICE, "honey/muzak4.wav", 1, ATTN_NONE);
-	qc::sound (self, G->VR_ATT_DAGGER_, QSTRS(62813, "honey/muzak4.wav"), 1.0f, G->cVR_OffHand);
+	qc::sound (self, G->VR_ATT_DAGGER_, qstr::honey_muzak4_wav, 1.0f, G->cVR_OffHand);
 	// }
 }
 
@@ -262,7 +275,7 @@ void endcam_muzak (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::endcam_muzak);
 	// precache_sound("honey/muzak4.wav");
-	bi::precache_sound (QSTRS(62813, "honey/muzak4.wav"));
+	bi::precache_sound (qstr::honey_muzak4_wav);
 	// if(self.targetname != NULLSTR){
 	if (QI(QCPP_SNE(self->targetname, I(616))))
 	{

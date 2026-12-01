@@ -35,6 +35,16 @@ constexpr int VR_FuelTank_Wear = 20762;
 constexpr int VR_FuelTank_TestWearer = 20763;
 constexpr int VR_FuelTank_TestWorn = 20764;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm adgun_s_s_worn_tank_goes {72403}; // "adgun: %s's worn tank goes (its gun gone or spent, or it ..."
+constexpr game::StrImm adgun_s_wears_s_s_tank {72404}; // "adgun: %s wears %s's tank\n"
+constexpr game::StrImm fuel_tank {70616}; // "fuel tank"
+constexpr game::StrImm progs_vr_fueltank_mdl_6 {70617}; // "progs/vr_fueltank.mdl#6"
+constexpr game::StrImm progs_vr_fueltank_mdl_7 {70618}; // "progs/vr_fueltank.mdl#7"
+constexpr game::StrImm vr_fueltank_worn {55117}; // "vr_fueltank_worn"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -118,7 +128,7 @@ void VR_FuelTank_WornThink ()
 		if (QI(t0))
 		{
 			// dprint(sprintf("adgun: %s's worn tank goes (its gun gone or spent, or it died)\n", m.classname));
-			bi::dprint (bi::sprintf (QSTRS(72403, "adgun: %s's worn tank goes (its gun gone or spent, or it die..."), E(m)->classname.bits ()));
+			bi::dprint (bi::sprintf (qstr::adgun_s_s_worn_tank_goes, E(m)->classname.bits ()));
 		}
 		// VR_FuelTank_Hush(self);
 		qc::VR_FuelTank_Hush(G->self);
@@ -221,9 +231,9 @@ Ent VR_FuelTank_WornMake (Ent p, Ent m)
 	// entity t = spawn();
 	t = bi::spawn ().ofs ();
 	// t.classname = "vr_fueltank_worn";
-	Ent (t).set (&qfields::classname, QSTRS(55117, "vr_fueltank_worn"));
+	Ent (t).set (&qfields::classname, qstr::vr_fueltank_worn);
 	// t.netname = "fuel tank";
-	Ent (t).set (&qfields::netname, QSTRS(70616, "fuel tank"));
+	Ent (t).set (&qfields::netname, qstr::fuel_tank);
 	// t.movetype = MOVETYPE_NOCLIP; // (placed each frame; not NONE: Killed then skips .enemy, who burst it)
 	Ent (t).set (&qfields::movetype, G->FL_CLIENT_);
 	// t.solid = SOLID_NOT_BUT_TOUCHABLE;
@@ -231,11 +241,11 @@ Ent VR_FuelTank_WornMake (Ent p, Ent m)
 	// setmodel(t, p.weapon == WID_ADPYRO ? "progs/vr_fueltank.mdl#6" : "progs/vr_fueltank.mdl#7");
 	if (E(p)->weapon == 26.0f)
 	{
-		ternary = QSTR(70617, "progs/vr_fueltank.mdl#6");
+		ternary = qstr::progs_vr_fueltank_mdl_6.id ();
 	}
 	else
 	{
-		ternary = QSTR(70618, "progs/vr_fueltank.mdl#7");
+		ternary = qstr::progs_vr_fueltank_mdl_7.id ();
 	}
 	bi::setmodel (Ent (t), Str (ternary));
 	// setsize(t, modelbounds(t, 0), modelbounds(t, 1));
@@ -282,7 +292,7 @@ Ent VR_FuelTank_WornMake (Ent p, Ent m)
 	if (t0)
 	{
 		// dprint(sprintf("adgun: %s wears %s's tank\n", m.classname, p.netname));
-		bi::dprint (bi::sprintf (QSTRS(72404, "adgun: %s wears %s's tank\n"), E(m)->classname.bits (), E(p)->netname.bits ()));
+		bi::dprint (bi::sprintf (qstr::adgun_s_wears_s_s_tank, E(m)->classname.bits (), E(p)->netname.bits ()));
 	}
 	// return t;
 	return Ent (t);
@@ -331,7 +341,7 @@ void VR_FuelTank_Wear (Ent xProp)
 	t0 = QCPP_ENOT(t);
 	if (!t0)
 	{
-		t1 = QCPP_SNE(E(t)->classname, QSTR(55117, "vr_fueltank_worn"));
+		t1 = QCPP_SNE(E(t)->classname, qstr::vr_fueltank_worn);
 	}
 	t0 = t0 || t1;
 	if (!t0)
@@ -392,7 +402,7 @@ Ent VR_FuelTank_TestWorn (Ent p)
 	// entity best = world;
 	best = G->world.ofs ();
 	// for(entity t = find(world, classname, "vr_fueltank_worn"); t; t = find(t, classname, "vr_fueltank_worn"))
-	t = bi::find (G->world, fld::classname, QSTRS(55117, "vr_fueltank_worn")).ofs ();
+	t = bi::find (G->world, fld::classname, qstr::vr_fueltank_worn).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -410,7 +420,7 @@ Ent VR_FuelTank_TestWorn (Ent p)
 			best = t;
 		}
 		// }
-		t = bi::find (Ent (t), fld::classname, QSTRS(55117, "vr_fueltank_worn")).ofs ();
+		t = bi::find (Ent (t), fld::classname, qstr::vr_fueltank_worn).ofs ();
 	}
 	// return best;
 	return Ent (best);

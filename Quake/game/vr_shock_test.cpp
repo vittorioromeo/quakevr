@@ -29,6 +29,18 @@ namespace fnum
 {
 constexpr int VR_Shock_TestFrame = 4020;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm n0 {53525}; // "0"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm shockhittest_no_monster_near_nl {58688}; // "shockhittest: no monster near\n"
+constexpr game::StrImm shockhittest_plain_kill_of_s_alive {58689}; // "shockhittest: plain kill of %s: alive_before=%g health=%g..."
+constexpr game::StrImm shockhittest_shock_left_g_lasting_sent {58692}; // "shockhittest: shock_left=%g lasting_sent=%g burns=%g hit_..."
+constexpr game::StrImm shockhittest_target_s_at_v_alive {58691}; // "shockhittest: target=%s at=%v alive_before=%g health=%g c..."
+constexpr game::StrImm vr_shock_hit_test {53084}; // "vr_shock_hit_test"
+constexpr game::StrImm whole_from_the_last_bolt_g {58690}; // " (whole from the last bolt %g, %g s ago) carried=%g\n"
+} // namespace qstr
 using game::FnFrame;
 namespace bi = game::bi;
 using game::Ent;
@@ -54,9 +66,9 @@ void VR_Shock_TestFrame ()
 		return;
 	}
 	// cvar_set("vr_shock_hit_test", "0");
-	bi::cvar_set (QSTRS(53084, "vr_shock_hit_test"), QSTRS(53525, "0"));
+	bi::cvar_set (qstr::vr_shock_hit_test, qstr::n0);
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// if(p == world)
 	if (p == G->world.ofs ())
 	{
@@ -98,7 +110,7 @@ void VR_Shock_TestFrame ()
 	if (best == G->world.ofs ())
 	{
 		// bprint("shockhittest: no monster near\n");
-		bi::bprint (QSTRS(58688, "shockhittest: no monster near\n"));
+		bi::bprint (qstr::shockhittest_no_monster_near_nl);
 		// return;
 		return;
 	}
@@ -120,10 +132,10 @@ void VR_Shock_TestFrame ()
 		// T_Damage(best, p, p, max(1, best.health + 1));
 		qc::T_Damage(Ent (best), Ent (p), Ent (p), qbi::max_(1.0f, E(best)->health + 1.0f));
 		// best.health, before, max(0, best.vr_shock_until - time)));
-		bi::bprint (bi::sprintf (QSTRS(58689, "shockhittest: plain kill of %s: alive_before=%g health=%g sh..."), E(best)->classname.bits (), alive, E(best)->health, before, qbi::max_(0.0f, E(best)->vr_shock_until - G->time)));
+		bi::bprint (bi::sprintf (qstr::shockhittest_plain_kill_of_s_alive, E(best)->classname.bits (), alive, E(best)->health, before, qbi::max_(0.0f, E(best)->vr_shock_until - G->time)));
 		// bprint(sprintf(" (whole from the last bolt %g, %g s ago) carried=%g\n", cvar_hget(cvarh_vr_shock_death_time),
 		// time - best.vr_shock_bolt, vr_shock_carried - carried));
-		bi::bprint (bi::sprintf (QSTRS(58690, " (whole from the last bolt %g, %g s ago) carried=%g\n"), qbi::cvar_hget(G->cvarh_vr_shock_death_time), G->time - E(best)->vr_shock_bolt, G->vr_shock_carried - carried));
+		bi::bprint (bi::sprintf (qstr::whole_from_the_last_bolt_g, qbi::cvar_hget(G->cvarh_vr_shock_death_time), G->time - E(best)->vr_shock_bolt, G->vr_shock_carried - carried));
 		// return;
 		return;
 	}
@@ -166,9 +178,9 @@ void VR_Shock_TestFrame ()
 	// self = oself;
 	G->self = game::Ent (oself);
 	// alive, best.health, best.vr_corpse));
-	bi::bprint (bi::sprintf (QSTRS(58691, "shockhittest: target=%s at=%v alive_before=%g health=%g corp..."), E(best)->classname.bits (), E(best)->origin, alive, E(best)->health, E(best)->vr_corpse));
+	bi::bprint (bi::sprintf (qstr::shockhittest_target_s_at_v_alive, E(best)->classname.bits (), E(best)->origin, alive, E(best)->health, E(best)->vr_corpse));
 	// max(0, best.vr_shock_until - time), vr_shock_sent - sent, vr_shock_burnt - burnt, vr_wound_sent - wounds, time));
-	bi::bprint (bi::sprintf (QSTRS(58692, "shockhittest: shock_left=%g lasting_sent=%g burns=%g hit_wou..."), qbi::max_(0.0f, E(best)->vr_shock_until - G->time), G->vr_shock_sent - sent, G->vr_shock_burnt - burnt, G->vr_wound_sent - wounds, G->time));
+	bi::bprint (bi::sprintf (qstr::shockhittest_shock_left_g_lasting_sent, qbi::max_(0.0f, E(best)->vr_shock_until - G->time), G->vr_shock_sent - sent, G->vr_shock_burnt - burnt, G->vr_wound_sent - wounds, G->time));
 	// };
 }
 } // namespace qc

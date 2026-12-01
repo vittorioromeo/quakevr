@@ -38,6 +38,30 @@ constexpr int VR_Teeth_CorpseBlow = 3510;
 constexpr int VR_Teeth_Test = 3511;
 constexpr int VR_Tooth_Touch = 3512;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm headless {58031}; // " (headless)"
+constexpr game::StrImm progs_h_dknight_mdl {58022}; // "progs/h_dknight.mdl"
+constexpr game::StrImm progs_h_guard_mdl {53705}; // "progs/h_guard.mdl"
+constexpr game::StrImm progs_h_hellkn_mdl {53710}; // "progs/h_hellkn.mdl"
+constexpr game::StrImm progs_h_judge_mdl {58025}; // "progs/h_judge.mdl"
+constexpr game::StrImm progs_h_justice_mdl {58024}; // "progs/h_justice.mdl"
+constexpr game::StrImm progs_h_knight_mdl {53711}; // "progs/h_knight.mdl"
+constexpr game::StrImm progs_h_mega_mdl {53706}; // "progs/h_mega.mdl"
+constexpr game::StrImm progs_h_soldier_mdl {58023}; // "progs/h_soldier.mdl"
+constexpr game::StrImm progs_h_zombie_mdl {53720}; // "progs/h_zombie.mdl"
+constexpr game::StrImm progs_h_zombiek_mdl {58021}; // "progs/h_zombiek.mdl"
+constexpr game::StrImm progs_xmas_h_elf_mdl {58027}; // "progs/xmas/h_elf.mdl"
+constexpr game::StrImm progs_xmas_h_santa_mdl {58026}; // "progs/xmas/h_santa.mdl"
+constexpr game::StrImm teeth_g_out_of_s_g {58028}; // "teeth: %g out of %s (%g lost)\n"
+constexpr game::StrImm teeth_g_out_of_s_nl {58033}; // "teeth: %g out of %s\n"
+constexpr game::StrImm teeth_g_out_of_s_s {58032}; // "teeth: %g out of %s's ragdoll (%g lost; thing %g)\n"
+constexpr game::StrImm teeth_no_humanoid_monster_nl {58029}; // "teeth: no humanoid monster\n"
+constexpr game::StrImm teeth_s_has_no_face_s {58030}; // "teeth: %s has no face%s\n"
+constexpr game::StrImm weapons_tink1_wav {54603}; // "weapons/tink1.wav"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -56,19 +80,19 @@ float VR_Teeth_Humanoid (Ent e)
 	// string h = VR_Decap_HeadModel(e);
 	h = qc::VR_Decap_HeadModel(e).id ();
 	// return h == "progs/h_guard.mdl" || h == "progs/h_mega.mdl" || h == "progs/h_knight.mdl" || h == "progs/h_hellkn.mdl" ||
-	t0 = QCPP_SEQ(h, QSTR(53705, "progs/h_guard.mdl")) || QCPP_SEQ(h, QSTR(53706, "progs/h_mega.mdl"));
-	t0 = t0 || QCPP_SEQ(h, QSTR(53711, "progs/h_knight.mdl"));
-	t0 = t0 || QCPP_SEQ(h, QSTR(53710, "progs/h_hellkn.mdl"));
+	t0 = QCPP_SEQ(h, qstr::progs_h_guard_mdl) || QCPP_SEQ(h, qstr::progs_h_mega_mdl);
+	t0 = t0 || QCPP_SEQ(h, qstr::progs_h_knight_mdl);
+	t0 = t0 || QCPP_SEQ(h, qstr::progs_h_hellkn_mdl);
 	// h == "progs/h_zombie.mdl" || h == "progs/h_zombiek.mdl" || h == "progs/h_dknight.mdl" || h == "progs/h_soldier.mdl" ||
-	t0 = t0 || QCPP_SEQ(h, QSTR(53720, "progs/h_zombie.mdl"));
-	t0 = t0 || QCPP_SEQ(h, QSTR(58021, "progs/h_zombiek.mdl"));
-	t0 = t0 || QCPP_SEQ(h, QSTR(58022, "progs/h_dknight.mdl"));
-	t0 = t0 || QCPP_SEQ(h, QSTR(58023, "progs/h_soldier.mdl"));
+	t0 = t0 || QCPP_SEQ(h, qstr::progs_h_zombie_mdl);
+	t0 = t0 || QCPP_SEQ(h, qstr::progs_h_zombiek_mdl);
+	t0 = t0 || QCPP_SEQ(h, qstr::progs_h_dknight_mdl);
+	t0 = t0 || QCPP_SEQ(h, qstr::progs_h_soldier_mdl);
 	// h == "progs/h_justice.mdl" || h == "progs/h_judge.mdl" || h == "progs/xmas/h_santa.mdl" || h == "progs/xmas/h_elf.mdl";
-	t0 = t0 || QCPP_SEQ(h, QSTR(58024, "progs/h_justice.mdl"));
-	t0 = t0 || QCPP_SEQ(h, QSTR(58025, "progs/h_judge.mdl"));
-	t0 = t0 || QCPP_SEQ(h, QSTR(58026, "progs/xmas/h_santa.mdl"));
-	return t0 || QCPP_SEQ(h, QSTR(58027, "progs/xmas/h_elf.mdl"));
+	t0 = t0 || QCPP_SEQ(h, qstr::progs_h_justice_mdl);
+	t0 = t0 || QCPP_SEQ(h, qstr::progs_h_judge_mdl);
+	t0 = t0 || QCPP_SEQ(h, qstr::progs_xmas_h_santa_mdl);
+	return t0 || QCPP_SEQ(h, qstr::progs_xmas_h_elf_mdl);
 }
 
 // vr_teeth.qc:34
@@ -253,7 +277,7 @@ void VR_Teeth_Knock (Ent e, glm::vec3 xDir, float n)
 	if (n > 0.0f)
 	{
 		// dprint(sprintf("teeth: %g out of %s (%g lost)\n", n, e.classname, e.vr_teeth_lost));
-		bi::dprint (bi::sprintf (QSTRS(58028, "teeth: %g out of %s (%g lost)\n"), n, E(e)->classname.bits (), E(e)->vr_teeth_lost));
+		bi::dprint (bi::sprintf (qstr::teeth_g_out_of_s_g, n, E(e)->classname.bits (), E(e)->vr_teeth_lost));
 	}
 	// };
 }
@@ -550,7 +574,7 @@ void VR_Teeth_Test ()
 	if (t == G->world.ofs () || !qc::VR_Teeth_Humanoid(Ent (t)))
 	{
 		// bprint("teeth: no humanoid monster\n");
-		bi::bprint (QSTRS(58029, "teeth: no humanoid monster\n"));
+		bi::bprint (qstr::teeth_no_humanoid_monster_nl);
 		// return;
 		return;
 	}
@@ -561,13 +585,13 @@ void VR_Teeth_Test ()
 		// bprint(sprintf("teeth: %s has no face%s\n", t.classname, t.vr_headless ? " (headless)" : ""));
 		if (E(t)->vr_headless != 0.0f)
 		{
-			ternary = QSTR(58031, " (headless)");
+			ternary = qstr::headless.id ();
 		}
 		else
 		{
-			ternary = QSTR(53425, "");
+			ternary = qstr::empty.id ();
 		}
-		bi::bprint (bi::sprintf (QSTRS(58030, "teeth: %s has no face%s\n"), E(t)->classname.bits (), ternary));
+		bi::bprint (bi::sprintf (qstr::teeth_s_has_no_face_s, E(t)->classname.bits (), ternary));
 		// return;
 		return;
 	}
@@ -589,7 +613,7 @@ void VR_Teeth_Test ()
 		t0 = E(t)->vr_teeth_lost - before;
 		// t.vr_teeth_lost, VR_Melee_Thing(self, cVR_MainHand)));
 		F(OFS_RETURN) = qc::VR_Melee_Thing(G->self, G->TRUE_);
-		bi::bprint (bi::sprintf (QSTRS(58032, "teeth: %g out of %s's ragdoll (%g lost; thing %g)\n"), t0, E(t)->classname.bits (), E(t)->vr_teeth_lost, F(OFS_RETURN)));
+		bi::bprint (bi::sprintf (qstr::teeth_g_out_of_s_s, t0, E(t)->classname.bits (), E(t)->vr_teeth_lost, F(OFS_RETURN)));
 		// return;
 		return;
 	}
@@ -599,7 +623,7 @@ void VR_Teeth_Test ()
 	F(OFS_RETURN) = qbi::max_(1.0f, F(OFS_RETURN));
 	qc::VR_Teeth_Knock(Ent (t), v0, F(OFS_RETURN));
 	// bprint(sprintf("teeth: %g out of %s\n", t.vr_teeth_lost - before, t.classname));
-	bi::bprint (bi::sprintf (QSTRS(58033, "teeth: %g out of %s\n"), E(t)->vr_teeth_lost - before, E(t)->classname.bits ()));
+	bi::bprint (bi::sprintf (qstr::teeth_g_out_of_s_nl, E(t)->vr_teeth_lost - before, E(t)->classname.bits ()));
 	// };
 }
 
@@ -646,7 +670,7 @@ void VR_Tooth_Touch ()
 		if (QI(t0))
 		{
 			// sound(self, CHAN_AUTO, "weapons/tink1.wav", 0.25, ATTN_STATIC);
-			qc::sound(G->self, G->cVR_OffHand, QSTRS(54603, "weapons/tink1.wav"), 0.25f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::sound(G->self, G->cVR_OffHand, qstr::weapons_tink1_wav, 0.25f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		}
 		// return;
 		return;

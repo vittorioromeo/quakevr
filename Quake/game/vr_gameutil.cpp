@@ -26,6 +26,18 @@ constexpr int VR_GameUtil_InStartMap = 908;
 constexpr int VR_GameUtil_InHoneyMap = 909;
 constexpr int VR_GameUtil_EnableHoneyExtensions = 910;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm credits {54071}; // "credits"
+constexpr game::StrImm h_end {54070}; // "h_end"
+constexpr game::StrImm h_hub1 {54068}; // "h_hub1"
+constexpr game::StrImm h_hub2 {54069}; // "h_hub2"
+constexpr game::StrImm honey {54067}; // "honey"
+constexpr game::StrImm saint {54066}; // "saint"
+constexpr game::StrImm start {54065}; // "start"
+constexpr game::StrImm vrtutorial {54064}; // "vrtutorial"
+} // namespace qstr
 using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
@@ -39,7 +51,7 @@ float VR_GameUtil_InTutorialMap ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_GameUtil_InTutorialMap);
 	// return mapname == "vrtutorial";
-	return QCPP_SEQ(G->mapname, QSTR(54064, "vrtutorial"));
+	return QCPP_SEQ(G->mapname, qstr::vrtutorial);
 }
 
 // vr_gameutil.qc:14
@@ -48,7 +60,7 @@ float VR_GameUtil_InStartMap ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_GameUtil_InStartMap);
 	// return (mapname == "start");
-	return QCPP_SEQ(G->mapname, QSTR(54065, "start"));
+	return QCPP_SEQ(G->mapname, qstr::start);
 }
 
 // vr_gameutil.qc:19
@@ -59,15 +71,15 @@ float VR_GameUtil_InHoneyMap ()
 	float t0;
 	// return (mapname == "saint") ||
 	// (mapname == "honey") ||
-	t0 = QCPP_SEQ(G->mapname, QSTR(54066, "saint")) || QCPP_SEQ(G->mapname, QSTR(54067, "honey"));
+	t0 = QCPP_SEQ(G->mapname, qstr::saint) || QCPP_SEQ(G->mapname, qstr::honey);
 	// (mapname == "h_hub1") ||
-	t0 = t0 || QCPP_SEQ(G->mapname, QSTR(54068, "h_hub1"));
+	t0 = t0 || QCPP_SEQ(G->mapname, qstr::h_hub1);
 	// (mapname == "h_hub2") ||
-	t0 = t0 || QCPP_SEQ(G->mapname, QSTR(54069, "h_hub2"));
+	t0 = t0 || QCPP_SEQ(G->mapname, qstr::h_hub2);
 	// (mapname == "h_end") ||
-	t0 = t0 || QCPP_SEQ(G->mapname, QSTR(54070, "h_end"));
+	t0 = t0 || QCPP_SEQ(G->mapname, qstr::h_end);
 	// (mapname == "credits");
-	return t0 || QCPP_SEQ(G->mapname, QSTR(54071, "credits"));
+	return t0 || QCPP_SEQ(G->mapname, qstr::credits);
 }
 
 // vr_gameutil.qc:29

@@ -70,6 +70,19 @@ constexpr int sword_pause = 7391;
 constexpr int sword_pain = 7392;
 constexpr int monster_sword = 7393;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm knight_ksight_wav {53629}; // "knight/ksight.wav"
+constexpr game::StrImm knight_sword1_wav {54513}; // "knight/sword1.wav"
+constexpr game::StrImm player_axhit2_wav {53747}; // "player/axhit2.wav"
+constexpr game::StrImm progs_sword_mdl {53587}; // "progs/sword.mdl"
+constexpr game::StrImm rogue {62305}; // "Rogue"
+constexpr game::StrImm sound_knight_ksight_wav {62393}; // "sound/knight/ksight.wav"
+constexpr game::StrImm sound_knight_sword1_wav {62394}; // "sound/knight/sword1.wav"
+constexpr game::StrImm sound_player_axhit2_wav {62395}; // "sound/player/axhit2.wav"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -178,7 +191,7 @@ void sword_atk1 (Ent self)
 	// void()    sword_atk1    =[    $attackb1,        sword_atk2    ]
 	QCPP_STATE(9.0f, G->sword_atk2);
 	// {sound(self,0,"knight/sword1.wav", 1, 1);ai_charge(14);};
-	qc::sound (self, 0.0f, QSTRS(54513, "knight/sword1.wav"), 1.0f, 1.0f);
+	qc::sound (self, 0.0f, qstr::knight_sword1_wav, 1.0f, 1.0f);
 	qc::ai_charge (self, 14.0f);
 }
 
@@ -336,7 +349,7 @@ void sword_die7 (Ent self)
 	// void()    sword_die7    =[    $death7,    sword_die8    ]
 	QCPP_STATE(25.0f, G->sword_die8);
 	// { sound(self, 1, "player/axhit2.wav", 0.5, ATTN_NORM);};
-	qc::sound (self, 1.0f, QSTRS(53747, "player/axhit2.wav"), 0.5f, G->TRUE_);
+	qc::sound (self, 1.0f, qstr::player_axhit2_wav, 0.5f, G->TRUE_);
 }
 
 // rogue_invis_sw.qc:100
@@ -430,7 +443,7 @@ void sword_dieb7 (Ent self)
 	// void()    sword_dieb7    =[    $deathb7,    sword_dieb8    ]
 	QCPP_STATE(35.0f, G->sword_dieb8);
 	// { sound(self, 1, "player/axhit2.wav", 0.5, ATTN_NORM); };
-	qc::sound (self, 1.0f, QSTRS(53747, "player/axhit2.wav"), 0.5f, G->TRUE_);
+	qc::sound (self, 1.0f, qstr::player_axhit2_wav, 0.5f, G->TRUE_);
 }
 
 // rogue_invis_sw.qc:113
@@ -484,7 +497,7 @@ void sword_die (Ent self)
 		// self.solid = SOLID_NOT;
 		self.set (&qfields::solid, 0.0f);
 		// setmodel(self, "");
-		bi::setmodel (self, QSTRS(53425, ""));
+		bi::setmodel (self, qstr::empty);
 		// self.think = SUB_Remove;
 		self.set (&qfields::think, G->SUB_Remove);
 		// self.nextthink = time + 0.1;
@@ -552,7 +565,7 @@ void monster_sword (Ent self)
 	const FnFrame frame (fnum::monster_sword);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/sword.mdl", "sound/knight/ksight.wav", "sound/knight/sword1.wav", "sound/player/axhit2.wav"), "Rogue")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(self, qc::VR_Has4(QSTRS(53587, "progs/sword.mdl"), QSTRS(62393, "sound/knight/ksight.wav"), QSTRS(62394, "sound/knight/sword1.wav"), QSTRS(62395, "sound/player/axhit2.wav")), QSTRS(62305, "Rogue"));
+	t0 = qc::VR_Pack_RequireSpawn(self, qc::VR_Has4(qstr::progs_sword_mdl, qstr::sound_knight_ksight_wav, qstr::sound_knight_sword1_wav, qstr::sound_player_axhit2_wav), qstr::rogue);
 	if (!QI(t0))
 	{
 		return;
@@ -566,13 +579,13 @@ void monster_sword (Ent self)
 		return;
 	}
 	// precache_model("progs/sword.mdl");
-	bi::precache_model (QSTRS(53587, "progs/sword.mdl"));
+	bi::precache_model (qstr::progs_sword_mdl);
 	// precache_sound("knight/sword1.wav");
-	bi::precache_sound (QSTRS(54513, "knight/sword1.wav"));
+	bi::precache_sound (qstr::knight_sword1_wav);
 	// precache_sound("knight/ksight.wav");
-	bi::precache_sound (QSTRS(53629, "knight/ksight.wav"));
+	bi::precache_sound (qstr::knight_ksight_wav);
 	// precache_sound("player/axhit2.wav");
-	bi::precache_sound (QSTRS(53747, "player/axhit2.wav"));
+	bi::precache_sound (qstr::player_axhit2_wav);
 	// if(cvar_hget(cvarh_vr_admelee_drops))
 	t0 = qbi::cvar_hget(G->cvarh_vr_admelee_drops) != 0.0f;
 	if (QI(t0))
@@ -587,7 +600,7 @@ void monster_sword (Ent self)
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/sword.mdl");
-	bi::setmodel (self, QSTRS(53587, "progs/sword.mdl"));
+	bi::setmodel (self, qstr::progs_sword_mdl);
 	// setsize(self, '-16 -16 -24', '16 16 40');
 	bi::setsize (self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
 	// self.health = 150;  // 75;

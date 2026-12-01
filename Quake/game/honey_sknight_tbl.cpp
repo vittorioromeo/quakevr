@@ -22,6 +22,12 @@ namespace fnum
 {
 constexpr int sknight_spearpos_init = 8406;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm nl {62959}; // ".\n"
+constexpr game::StrImm warning_unaccounted_for_spear {62958}; // "WARNING: Unaccounted for spear: #"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -216,11 +222,11 @@ void sknight_spearpos_init (Ent self)
 		return;
 	}
 	// dprint("WARNING: Unaccounted for spear: #");
-	bi::dprint (QSTRS(62958, "WARNING: Unaccounted for spear: #"));
+	bi::dprint (qstr::warning_unaccounted_for_spear);
 	// dprint(ftos(self.cnt));
 	bi::dprint (bi::ftos (self->cnt));
 	// dprint(".\n");
-	bi::dprint (QSTRS(62959, ".\n"));
+	bi::dprint (qstr::nl);
 	// self.pos1 = '0 0 0';
 	self.set (&qfields::pos1, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.pos2 = '0 0 0';

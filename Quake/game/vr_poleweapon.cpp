@@ -32,6 +32,20 @@ constexpr int VR_PoleHeld = 24508;
 constexpr int VR_PoleHeadFrom = 24509;
 constexpr int VR_PoleMelee = 24510;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm anygrip_mode {76149}; // "anygrip_mode"
+constexpr game::StrImm bl_from {76150}; // "bl_from"
+constexpr game::StrImm dwlance {76152}; // "dwlance"
+constexpr game::StrImm fisthit_wav {53746}; // "fisthit.wav"
+constexpr game::StrImm player_axhit2_wav {53747}; // "player/axhit2.wav"
+constexpr game::StrImm s_a_thrust_s_2f_of {76153}; // "%s: a thrust, %s (%.2f of the line, %.1f m/s): %.0f damage\n"
+constexpr game::StrImm s_s_a_blunt_blow_2f {76151}; // "%s: %s, a blunt blow (%.2f of the line, %.1f m/s): %.0f d..."
+constexpr game::StrImm spear {59881}; // "spear"
+constexpr game::StrImm the_head {54383}; // "the head"
+constexpr game::StrImm the_shaft_a_poke {76154}; // "the shaft, a poke"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -65,7 +79,7 @@ float VR_PoleWeapon (float xWid, float xFlags)
 	const FnFrame frame (fnum::VR_PoleWeapon);
 	float t0;
 	// return weaponvalue(WeaponIdToModel(xWid, xFlags), "anygrip_mode") == 3;
-	t0 = bi::weaponvalue (Str (QI (qc::WeaponIdToModel(xWid, xFlags).bits ())), QSTRS(76149, "anygrip_mode")) == 3.0f;
+	t0 = bi::weaponvalue (Str (QI (qc::WeaponIdToModel(xWid, xFlags).bits ())), qstr::anygrip_mode) == 3.0f;
 	return t0;
 }
 
@@ -95,7 +109,7 @@ float VR_PoleHeadFrom (Ent self, float xHand)
 	if (QI(t0))
 	{
 		// float from = weaponvalue(WeaponIdToModel(WID_SWORD, VRGetEntWeaponFlags(self, xHand)), "bl_from");
-		from = bi::weaponvalue (Str (QI (qc::WeaponIdToModel(13.0f, (self->weaponflags * (xHand != G->cVR_OffHand)) + (self->weaponflags2 * (xHand == G->cVR_OffHand))).bits ())), QSTRS(76150, "bl_from"));
+		from = bi::weaponvalue (Str (QI (qc::WeaponIdToModel(13.0f, (self->weaponflags * (xHand != G->cVR_OffHand)) + (self->weaponflags2 * (xHand == G->cVR_OffHand))).bits ())), qstr::bl_from);
 		// if(from > 0) { return from; }
 		if (from > 0.0f)
 		{
@@ -135,14 +149,14 @@ void VR_PoleMelee (float xHand)
 		t0 = qc::VR_SpearHeld(game::self (), xHand) != 0.0f;
 		if (QI(t0))
 		{
-			ternary_77504 = QSTR(59881, "spear");
+			ternary_77504 = qstr::spear.id ();
 		}
 		else
 		{
-			ternary_77504 = QSTR(76152, "dwlance");
+			ternary_77504 = qstr::dwlance.id ();
 			// b.mh_part, b.mh_c_f, b.mh_speed, xdmg));
 		}
-		bi::dprint (bi::sprintf (QSTRS(76151, "%s: %s, a blunt blow (%.2f of the line, %.1f m/s): %.0f dama..."), ternary_77504, E(b)->mh_part.bits (), E(b)->mh_c_f, E(b)->mh_speed, xdmg));
+		bi::dprint (bi::sprintf (qstr::s_s_a_blunt_blow_2f, ternary_77504, E(b)->mh_part.bits (), E(b)->mh_c_f, E(b)->mh_speed, xdmg));
 	}
 	// if(b.mh_kind == VR_MKIND_STAB)
 	if (E(b)->mh_kind == G->TRUE_)
@@ -165,22 +179,22 @@ void VR_PoleMelee (float xHand)
 		t0 = qc::VR_SpearHeld(game::self (), xHand) != 0.0f;
 		if (QI(t0))
 		{
-			ternary_77507 = QSTR(59881, "spear");
+			ternary_77507 = qstr::spear.id ();
 		}
 		else
 		{
-			ternary_77507 = QSTR(76152, "dwlance");
+			ternary_77507 = qstr::dwlance.id ();
 			// head ? "the head" : "the shaft, a poke", b.mh_c_f, b.mh_speed, xdmg));
 		}
 		if (head != 0.0f)
 		{
-			ternary_77508 = QSTR(54383, "the head");
+			ternary_77508 = qstr::the_head.id ();
 		}
 		else
 		{
-			ternary_77508 = QSTR(76154, "the shaft, a poke");
+			ternary_77508 = qstr::the_shaft_a_poke.id ();
 		}
-		bi::dprint (bi::sprintf (QSTRS(76153, "%s: a thrust, %s (%.2f of the line, %.1f m/s): %.0f damage\n"), ternary_77507, ternary_77508, E(b)->mh_c_f, E(b)->mh_speed, xdmg));
+		bi::dprint (bi::sprintf (qstr::s_a_thrust_s_2f_of, ternary_77507, ternary_77508, E(b)->mh_c_f, E(b)->mh_speed, xdmg));
 	}
 	// if(!VRDoMeleeAttackTracelineFor(xHand, 22, 13)) { return; }
 	t0 = qc::VRDoMeleeAttackTracelineFor(game::self (), xHand, 22.0f, 13.0f);
@@ -210,7 +224,7 @@ void VR_PoleMelee (float xHand)
 			qc::VRMeleeHapticByHand(game::self (), xHand);
 			// VR_SoundVaried(self, VRGetHandChannel(xHand), VR_Melee_HitSoundOn(victim, "fisthit.wav", !shaft), 1.0, ATTN_NORM);
 			t8 = (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand));
-			I(OFS_RETURN) = qc::VR_Melee_HitSoundOn(game::self (), Ent (victim), QSTRS(53746, "fisthit.wav"), float(!shaft)).id ();
+			I(OFS_RETURN) = qc::VR_Melee_HitSoundOn(game::self (), Ent (victim), qstr::fisthit_wav, float(!shaft)).id ();
 			qc::VR_SoundVaried(G->self, t8, Str (QI(F(OFS_RETURN))), 1.0f, G->TRUE_);
 			// if(shaft)
 			if (shaft != 0.0f)
@@ -232,7 +246,7 @@ void VR_PoleMelee (float xHand)
 		// VRMeleeHapticByHand(xHand);
 		qc::VRMeleeHapticByHand(game::self (), xHand);
 		// VR_SoundVaried(self, VRGetHandChannel(xHand), "player/axhit2.wav", 1, ATTN_NORM);
-		qc::VR_SoundVaried(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTRS(53747, "player/axhit2.wav"), 1.0f, G->TRUE_);
+		qc::VR_SoundVaried(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), qstr::player_axhit2_wav, 1.0f, G->TRUE_);
 		// VRSetMeleeHitSoundPlayed(xHand, TRUE);
 		qc::VRSetMeleeHitSoundPlayed(game::self (), xHand, G->TRUE_);
 	}

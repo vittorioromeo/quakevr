@@ -59,6 +59,28 @@ constexpr int VR_ClipSizeOf = 952;
 constexpr int VR_ClipSizeIn = 953;
 constexpr int WeaponIdToHolsterable = 954;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm assertion_failure_nl {54153}; // "Assertion failure!\n'WeaponIdToThrowStabilizeDim' at 291\..."
+constexpr game::StrImm assertion_failure_nl_2 {54154}; // "Assertion failure!\n'WeaponIdToThrowDamage' at 297\nExpre..."
+constexpr game::StrImm assertion_failure_nl_3 {54155}; // "Assertion failure!\n'WeaponIdToThrowBounds' at 303\nExpre..."
+constexpr game::StrImm assertion_failure_nl_4 {54156}; // "Assertion failure!\n'WeaponClassNameToWeaponId' at 317\nE..."
+constexpr game::StrImm assertion_failure_nl_5 {54157}; // "Assertion failure!\n'WeaponIdToInitialAmmoCount' at 323\n..."
+constexpr game::StrImm assertion_failure_nl_6 {54159}; // "Assertion failure!\n'WeaponIdToWeaponName' at 346\nExpres..."
+constexpr game::StrImm assertion_failure_nl_7 {54160}; // "Assertion failure!\n'WeaponIdToSupportsReload' at 358\nEx..."
+constexpr game::StrImm assertion_failure_nl_8 {54161}; // "Assertion failure!\n'WeaponIdToSupportsReloadFlicking' at..."
+constexpr game::StrImm assertion_failure_nl_9 {54162}; // "Assertion failure!\n'WeaponIdToBaseClipSize' at 420\nExpr..."
+constexpr game::StrImm assertion_failure_nl_vr_weaponutil {54082}; // "Assertion failure!\n'VR_WeaponUtil_EntHasWeapon' at 52\nE..."
+constexpr game::StrImm assertion_failure_nl_weaponidtoammoid_at {54151}; // "Assertion failure!\n'WeaponIdToAmmoId' at 264\nExpression..."
+constexpr game::StrImm assertion_failure_nl_weaponidtoitemid_at {54148}; // "Assertion failure!\n'WeaponIdToItemId' at 248\nExpression..."
+constexpr game::StrImm assertion_failure_nl_weaponidtomodel_at {54150}; // "Assertion failure!\n'WeaponIdToModel' at 254\nExpression ..."
+constexpr game::StrImm assertion_failure_nl_weaponidtothrowmult {54152}; // "Assertion failure!\n'WeaponIdToThrowMult' at 285\nExpress..."
+constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm hell_knight_s_sword {54158}; // "Hell Knight's Sword"
+constexpr game::StrImm player {53483}; // "player"
+} // namespace qstr
 using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
@@ -2119,7 +2141,7 @@ void ArrayGet_VR_WEAPONS (float __indexg)
 			QCPP_RETURNG(g::VR_WEAPONS_ + 415); return;
 		}
 	}
-	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 416.0f));
+	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 416.0f));
 	QCPP_RETURNG(g::VR_WEAPONS_ + 415); return;
 }
 
@@ -2165,7 +2187,7 @@ float VR_WeaponUtil_EntHasWeapon (game::Ent xEnt, float xWeaponId)
 	t0 = qc::VR_WeaponUtil_IsValidWeaponId(xWeaponId);
 	if (!QI(t0))
 	{
-		bi::bprint (QSTRS(54082, "Assertion failure!\n'VR_WeaponUtil_EntHasWeapon' at 52\nExpres..."));
+		bi::bprint (qstr::assertion_failure_nl_vr_weaponutil);
 	}
 	// if(!VR_Pack_WeaponAvailable(xWeaponId)) { return FALSE; }
 	t0 = qc::VR_Pack_WeaponAvailable(xWeaponId);
@@ -2247,7 +2269,7 @@ game::Ent FindEntPlayerForDrop ()
 		return G->world;
 	}
 	// return VR_Player();
-	return bi::find (G->world, fld::classname, QSTRS(53483, "player"));
+	return bi::find (G->world, fld::classname, qstr::player);
 }
 
 // vr_weaponutil.qc:108
@@ -2373,7 +2395,7 @@ float WeaponIdToItemId (float wid)
 	// if(!VR_WROW_OK(wid)) { ASSERT(FALSE); return -1; }
 	if (!((wid >= 0.0f) && (wid <= 31.0f)))
 	{
-		bi::bprint (QSTRS(54148, "Assertion failure!\n'WeaponIdToItemId' at 248\nExpression is f..."));
+		bi::bprint (qstr::assertion_failure_nl_weaponidtoitemid_at);
 		return -1.0f;
 	}
 	// return VR_WEAPONS[wid].item;
@@ -2390,8 +2412,8 @@ game::Str WeaponIdToModel (float wid, float xWeaponFlags)
 	// if(!VR_WROW_OK(wid)) { ASSERT(FALSE); return ""; }
 	if (!((wid >= 0.0f) && (wid <= 31.0f)))
 	{
-		bi::bprint (QSTRS(54150, "Assertion failure!\n'WeaponIdToModel' at 254\nExpression is fa..."));
-		return game::Str (QSTR(53425, ""));
+		bi::bprint (qstr::assertion_failure_nl_weaponidtomodel_at);
+		return qstr::empty;
 	}
 	// xWeaponFlags = VR_Pack_WeaponFlags(wid, xWeaponFlags);
 	xWeaponFlags = qc::VR_Pack_WeaponFlags(wid, xWeaponFlags);
@@ -2424,7 +2446,7 @@ float WeaponIdToAmmoId (float wid, float xWeaponFlags)
 	// if(!VR_WROW_OK(wid)) { ASSERT(FALSE); return AID_NONE; }
 	if (!((wid >= 0.0f) && (wid <= 31.0f)))
 	{
-		bi::bprint (QSTRS(54151, "Assertion failure!\n'WeaponIdToAmmoId' at 264\nExpression is f..."));
+		bi::bprint (qstr::assertion_failure_nl_weaponidtoammoid_at);
 		return 0.0f;
 	}
 	// xWeaponFlags = VR_Pack_WeaponFlags(wid, xWeaponFlags);
@@ -2466,7 +2488,7 @@ float WeaponIdToThrowMult (float wid)
 	// if(!VR_WROW_OK(wid)) { ASSERT(FALSE); return 1; }
 	if (!((wid >= 0.0f) && (wid <= 31.0f)))
 	{
-		bi::bprint (QSTRS(54152, "Assertion failure!\n'WeaponIdToThrowMult' at 285\nExpression i..."));
+		bi::bprint (qstr::assertion_failure_nl_weaponidtothrowmult);
 		return 1.0f;
 	}
 	// return VR_WEAPONS[wid].throwMult;
@@ -2483,7 +2505,7 @@ float WeaponIdToThrowStabilizeDim (float wid)
 	// if(!VR_WROW_OK(wid)) { ASSERT(FALSE); return 0; }
 	if (!((wid >= 0.0f) && (wid <= 31.0f)))
 	{
-		bi::bprint (QSTRS(54153, "Assertion failure!\n'WeaponIdToThrowStabilizeDim' at 291\nExpr..."));
+		bi::bprint (qstr::assertion_failure_nl);
 		return 0.0f;
 	}
 	// return (VR_WEAPONS[wid].flags & VR_WROW_STABILIZE) ? 2 : 0;
@@ -2506,7 +2528,7 @@ float WeaponIdToThrowDamage (float wid)
 	// if(!VR_WROW_OK(wid)) { ASSERT(FALSE); return 0; }
 	if (!((wid >= 0.0f) && (wid <= 31.0f)))
 	{
-		bi::bprint (QSTRS(54154, "Assertion failure!\n'WeaponIdToThrowDamage' at 297\nExpression..."));
+		bi::bprint (qstr::assertion_failure_nl_2);
 		return 0.0f;
 	}
 	// return VR_WEAPONS[wid].throwDamage;
@@ -2522,7 +2544,7 @@ float WeaponIdToThrowBounds (float wid)
 	// if(!VR_WROW_OK(wid)) { ASSERT(FALSE); return 0; }
 	if (!((wid >= 0.0f) && (wid <= 31.0f)))
 	{
-		bi::bprint (QSTRS(54155, "Assertion failure!\n'WeaponIdToThrowBounds' at 303\nExpression..."));
+		bi::bprint (qstr::assertion_failure_nl_3);
 		return 0.0f;
 	}
 	// return VR_WEAPONS[wid].throwBounds;
@@ -2536,7 +2558,7 @@ float WeaponClassNameToWeaponId (game::Str wpnClassname)
 	const FnFrame frame (fnum::WeaponClassNameToWeaponId);
 	float wid, t0;
 	// if(wpnClassname != "")
-	if (QI(QCPP_SNE(wpnClassname, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(wpnClassname, qstr::empty)))
 	{
 		// for(float wid = WID_FIST; wid <= WID_LAST; wid++)
 		wid = 0.0f;
@@ -2555,7 +2577,7 @@ float WeaponClassNameToWeaponId (game::Str wpnClassname)
 		}
 	}
 	// ASSERT(FALSE);
-	bi::bprint (QSTRS(54156, "Assertion failure!\n'WeaponClassNameToWeaponId' at 317\nExpres..."));
+	bi::bprint (qstr::assertion_failure_nl_4);
 	// return WID_FIST;
 	return 0.0f;
 }
@@ -2569,7 +2591,7 @@ float WeaponIdToInitialAmmoCount (float wid)
 	// if(!VR_WROW_OK(wid)) { ASSERT(FALSE); return -1; }
 	if (!((wid >= 0.0f) && (wid <= 31.0f)))
 	{
-		bi::bprint (QSTRS(54157, "Assertion failure!\n'WeaponIdToInitialAmmoCount' at 323\nExpre..."));
+		bi::bprint (qstr::assertion_failure_nl_5);
 		return -1.0f;
 	}
 	// return VR_WEAPONS[wid].initialAmmo;
@@ -2591,7 +2613,7 @@ game::Str WeaponNameOf (float wid, float xWeaponFlags)
 	if ((wid == 13.0f) && (float)((int)xWeaponFlags & (int)G->TRUE_))
 	{
 		// return "Hell Knight's Sword";
-		return game::Str (QSTR(54158, "Hell Knight's Sword"));
+		return qstr::hell_knight_s_sword;
 	}
 	// return WeaponIdToWeaponName(wid);
 	return qc::WeaponIdToWeaponName(wid);
@@ -2607,8 +2629,8 @@ game::Str WeaponIdToWeaponName (float wid)
 	// if(!VR_WROW_OK(wid)) { ASSERT(FALSE); return ""; }
 	if (!((wid >= 0.0f) && (wid <= 31.0f)))
 	{
-		bi::bprint (QSTRS(54159, "Assertion failure!\n'WeaponIdToWeaponName' at 346\nExpression ..."));
-		return game::Str (QSTR(53425, ""));
+		bi::bprint (qstr::assertion_failure_nl_6);
+		return qstr::empty;
 	}
 	// if(VR_IsADGun(wid)) { return VR_ADGun_Name(wid); } // AD support (vr_ad_guns_defs.qc)
 	t0 = qc::VR_IsADGun(wid) != 0.0f;
@@ -2647,7 +2669,7 @@ float WeaponIdToSupportsReload (float wid)
 	// if(!VR_WROW_OK(wid)) { ASSERT(FALSE); return -1; }
 	if (!((wid >= 0.0f) && (wid <= 31.0f)))
 	{
-		bi::bprint (QSTRS(54160, "Assertion failure!\n'WeaponIdToSupportsReload' at 358\nExpress..."));
+		bi::bprint (qstr::assertion_failure_nl_7);
 		return -1.0f;
 	}
 	// return (VR_WEAPONS[wid].flags & VR_WROW_RELOAD) ? TRUE : FALSE;
@@ -2804,7 +2826,7 @@ float WeaponIdToSupportsReloadFlicking (float wid)
 	// if(!VR_WROW_OK(wid)) { ASSERT(FALSE); return -1; }
 	if (!((wid >= 0.0f) && (wid <= 31.0f)))
 	{
-		bi::bprint (QSTRS(54161, "Assertion failure!\n'WeaponIdToSupportsReloadFlicking' at 414..."));
+		bi::bprint (qstr::assertion_failure_nl_8);
 		return -1.0f;
 	}
 	// return (VR_WEAPONS[wid].flags & VR_WROW_FLICK) ? TRUE : FALSE;
@@ -2828,7 +2850,7 @@ float WeaponIdToBaseClipSize (float wid)
 	// if(!VR_WROW_OK(wid)) { ASSERT(FALSE); return -1; }
 	if (!((wid >= 0.0f) && (wid <= 31.0f)))
 	{
-		bi::bprint (QSTRS(54162, "Assertion failure!\n'WeaponIdToBaseClipSize' at 420\nExpressio..."));
+		bi::bprint (qstr::assertion_failure_nl_9);
 		return -1.0f;
 	}
 	// if(wid == WID_GRUNTGUN)   { return VR_GruntGun_ClipSize(); } // a multiple of 3 (vr_enemyguns.qc)

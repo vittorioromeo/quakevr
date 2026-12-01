@@ -27,6 +27,28 @@ namespace fnum
 {
 constexpr int VR_BurnMark_TestFrame = 4029;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm attack_nl {58719}; // "+attack\n"
+constexpr game::StrImm attack_nl_2 {58720}; // "-attack\n"
+constexpr game::StrImm burnmark_g_cells_g_nl {58734}; // "burnmark: %g: cells %g\n"
+constexpr game::StrImm burnmark_loaded_nl {58738}; // "burnmark: loaded\n"
+constexpr game::StrImm impulse_161_nl {58716}; // "impulse 161\n"
+constexpr game::StrImm impulse_9_nl {58714}; // "impulse 9\n"
+constexpr game::StrImm load_bm_test_nl {58736}; // "load bm_test\n"
+constexpr game::StrImm monster_shambler {53630}; // "monster_shambler"
+constexpr game::StrImm n0 {53525}; // "0"
+constexpr game::StrImm n1 {54853}; // "1"
+constexpr game::StrImm n1_2 {54936}; // "-1"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm screenshot_nl {58264}; // "screenshot\n"
+constexpr game::StrImm vr_burnmark_test {51684}; // "vr_burnmark_test"
+constexpr game::StrImm vr_mock_look_0_0_nl {58730}; // "vr_mock_look 0 0\nvr_mock_hand main 0.2 1.2 -0.4 70 0 0\n"
+constexpr game::StrImm vr_permdecal_info_nl_save_bm {58735}; // "vr_permdecal_info\nsave bm_test\n"
+constexpr game::StrImm vr_permdecal_info_nl_screenshot_nl {58737}; // "vr_permdecal_info\nscreenshot\n"
+constexpr game::StrImm vr_weapon_grip_mode {53387}; // "vr_weapon_grip_mode"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 using game::SelfScope;
@@ -49,15 +71,15 @@ void VR_BurnMark_TestFrame ()
 	if (ask > 0.0f)
 	{
 		// cvar_set("vr_burnmark_test", "0");
-		bi::cvar_set (QSTRS(51684, "vr_burnmark_test"), QSTRS(53525, "0"));
+		bi::cvar_set (qstr::vr_burnmark_test, qstr::n0);
 		// vr_bmt_case = ask;
 		G->vr_bmt_case = ask;
 		// vr_bmt_frame = 0;
 		G->vr_bmt_frame = 0.0f;
 		// cvar_set("vr_weapon_grip_mode", "1"); // (a weapon stays in the mock's hand, not gripping)
-		bi::cvar_set (QSTRS(53387, "vr_weapon_grip_mode"), QSTRS(54853, "1"));
+		bi::cvar_set (qstr::vr_weapon_grip_mode, qstr::n1);
 		// localcmd("vr_mock_look 0 0\nvr_mock_hand main 0.2 1.2 -0.4 70 0 0\n");
-		bi::localcmd (QSTRS(58730, "vr_mock_look 0 0\nvr_mock_hand main 0.2 1.2 -0.4 70 0 0\n"));
+		bi::localcmd (qstr::vr_mock_look_0_0_nl);
 	}
 	// if(!vr_bmt_case)
 	if (!QI(G->vr_bmt_case))
@@ -66,7 +88,7 @@ void VR_BurnMark_TestFrame ()
 		return;
 	}
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// if(p == world)
 	if (p == G->world.ofs ())
 	{
@@ -93,61 +115,61 @@ void VR_BurnMark_TestFrame ()
 	if (G->vr_bmt_frame == G->VR_ATT_DAGGER_)
 	{
 		// localcmd("impulse 9\n");
-		bi::localcmd (QSTRS(58714, "impulse 9\n"));
+		bi::localcmd (qstr::impulse_9_nl);
 		// else if(vr_bmt_frame == VR_BMT_FRAME_HAND)
 	}
 	else if (G->vr_bmt_frame == G->FL_CLIENT_)
 	{
 		// localcmd("impulse 161\n");
-		bi::localcmd (QSTRS(58716, "impulse 161\n"));
+		bi::localcmd (qstr::impulse_161_nl);
 		// else if(vr_bmt_frame == VR_BMT_FRAME_BEFORE || vr_bmt_frame == VR_BMT_FRAME_AFTER)
 	}
 	else if ((G->vr_bmt_frame == G->IID_ANTIGRAV_) || (G->vr_bmt_frame == G->GH_HOLD_SPEED_))
 	{
 		// localcmd("screenshot\n");
-		bi::localcmd (QSTRS(58264, "screenshot\n"));
+		bi::localcmd (qstr::screenshot_nl);
 		// else if(vr_bmt_frame == VR_BMT_FRAME_FIRE && vr_bmt_case == 1)
 	}
 	else if ((G->vr_bmt_frame == G->VR_BMT_FRAME_FIRE_) && (G->vr_bmt_case == 1.0f))
 	{
 		// localcmd("+attack\n");
-		bi::localcmd (QSTRS(58719, "+attack\n"));
+		bi::localcmd (qstr::attack_nl);
 		// else if(vr_bmt_frame == VR_BMT_FRAME_STOP && vr_bmt_case == 1)
 	}
 	else if ((G->vr_bmt_frame == G->VR_BMT_FRAME_STOP_) && (G->vr_bmt_case == 1.0f))
 	{
 		// localcmd("-attack\n");
-		bi::localcmd (QSTRS(58720, "-attack\n"));
+		bi::localcmd (qstr::attack_nl_2);
 		// else if(vr_bmt_frame == VR_BMT_FRAME_SAVE && ask == 0)
 	}
 	else if ((G->vr_bmt_frame == G->VR_BMT_FRAME_SAVE_) && (ask == 0.0f))
 	{
 		// bprint(sprintf("burnmark: %g: cells %g\n", vr_bmt_case, p.ammo_cells));
-		bi::bprint (bi::sprintf (QSTRS(58734, "burnmark: %g: cells %g\n"), G->vr_bmt_case, E(p)->ammo_cells));
+		bi::bprint (bi::sprintf (qstr::burnmark_g_cells_g_nl, G->vr_bmt_case, E(p)->ammo_cells));
 		// localcmd("vr_permdecal_info\nsave bm_test\n");
-		bi::localcmd (QSTRS(58735, "vr_permdecal_info\nsave bm_test\n"));
+		bi::localcmd (qstr::vr_permdecal_info_nl_save_bm);
 		// else if(vr_bmt_frame == VR_BMT_FRAME_LOAD && ask == 0)
 	}
 	else if ((G->vr_bmt_frame == G->VR_BMT_FRAME_LOAD_) && (ask == 0.0f))
 	{
 		// cvar_set("vr_burnmark_test", "-1");
-		bi::cvar_set (QSTRS(51684, "vr_burnmark_test"), QSTRS(54936, "-1"));
+		bi::cvar_set (qstr::vr_burnmark_test, qstr::n1_2);
 		// localcmd("load bm_test\n");
-		bi::localcmd (QSTRS(58736, "load bm_test\n"));
+		bi::localcmd (qstr::load_bm_test_nl);
 		// else if(vr_bmt_frame == VR_BMT_FRAME_LOADED && ask == -1)
 	}
 	else if ((G->vr_bmt_frame == G->VR_BMT_FRAME_LOADED_) && (ask == -1.0f))
 	{
 		// localcmd("vr_permdecal_info\nscreenshot\n");
-		bi::localcmd (QSTRS(58737, "vr_permdecal_info\nscreenshot\n"));
+		bi::localcmd (qstr::vr_permdecal_info_nl_screenshot_nl);
 		// else if(vr_bmt_frame == VR_BMT_FRAME_END && ask == -1)
 	}
 	else if ((G->vr_bmt_frame == G->VR_BMT_FRAME_END_) && (ask == -1.0f))
 	{
 		// cvar_set("vr_burnmark_test", "0");
-		bi::cvar_set (QSTRS(51684, "vr_burnmark_test"), QSTRS(53525, "0"));
+		bi::cvar_set (qstr::vr_burnmark_test, qstr::n0);
 		// bprint("burnmark: loaded\n");
-		bi::bprint (QSTRS(58738, "burnmark: loaded\n"));
+		bi::bprint (qstr::burnmark_loaded_nl);
 		// vr_bmt_case = 0;
 		G->vr_bmt_case = 0.0f;
 	}
@@ -165,7 +187,7 @@ void VR_BurnMark_TestFrame ()
 			// vr_bmt_caster = spawn();
 			G->vr_bmt_caster = Ent (bi::spawn ().ofs ());
 			// vr_bmt_caster.classname = "monster_shambler";
-			G->vr_bmt_caster.set (&qfields::classname, QSTRS(53630, "monster_shambler"));
+			G->vr_bmt_caster.set (&qfields::classname, qstr::monster_shambler);
 			// vr_bmt_caster.flags = FL_MONSTER;
 			G->vr_bmt_caster.set (&qfields::flags, G->FL_MONSTER_);
 			// setorigin(vr_bmt_caster, VR_BMT_EYE - '0 0 40');

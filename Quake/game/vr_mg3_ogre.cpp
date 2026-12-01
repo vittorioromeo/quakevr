@@ -36,6 +36,24 @@ constexpr int MG3_RocketOgre_Shoot = 8524;
 constexpr int MG3_PositionalHead = 8525;
 constexpr int monster_ogre_rocket = 8526;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm dawn_of_the_machine {56928}; // "Dawn of the Machine"
+constexpr game::StrImm monster_ogre {53624}; // "monster_ogre"
+constexpr game::StrImm monster_shambler {53630}; // "monster_shambler"
+constexpr game::StrImm monster_zombie {53635}; // "monster_zombie"
+constexpr game::StrImm ogre_missile {63000}; // "ogre_missile"
+constexpr game::StrImm owned_mg3_armagon_idle1_wav {62993}; // "owned/mg3/armagon/idle1.wav"
+constexpr game::StrImm owned_mg3_armagon_idle2_wav {62994}; // "owned/mg3/armagon/idle2.wav"
+constexpr game::StrImm owned_mg3_armagon_idle3_wav {62995}; // "owned/mg3/armagon/idle3.wav"
+constexpr game::StrImm owned_mg3_armagon_idle4_wav {62996}; // "owned/mg3/armagon/idle4.wav"
+constexpr game::StrImm owned_mg3_armagon_pain_wav {62997}; // "owned/mg3/armagon/pain.wav"
+constexpr game::StrImm owned_mg3_armagon_sight2_wav {62999}; // "owned/mg3/armagon/sight2.wav"
+constexpr game::StrImm owned_mg3_armagon_sight_wav {62998}; // "owned/mg3/armagon/sight.wav"
+constexpr game::StrImm progs_missile_mdl {56739}; // "progs/missile.mdl"
+constexpr game::StrImm weapons_sgun1_wav {56737}; // "weapons/sgun1.wav"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -61,23 +79,23 @@ void MG3_RocketOgre_Precache ()
 	// precache_model(MG3_OGRE_ROCKET_MDL);
 	bi::precache_model (game::Str (G->MG3_OGRE_ROCKET_MDL_));
 	// precache_model("progs/missile.mdl");
-	bi::precache_model (QSTRS(56739, "progs/missile.mdl"));
+	bi::precache_model (qstr::progs_missile_mdl);
 	// precache_sound("weapons/sgun1.wav");
-	bi::precache_sound (QSTRS(56737, "weapons/sgun1.wav"));
+	bi::precache_sound (qstr::weapons_sgun1_wav);
 	// precache_sound("owned/mg3/armagon/idle1.wav");
-	bi::precache_sound (QSTRS(62993, "owned/mg3/armagon/idle1.wav"));
+	bi::precache_sound (qstr::owned_mg3_armagon_idle1_wav);
 	// precache_sound("owned/mg3/armagon/idle2.wav");
-	bi::precache_sound (QSTRS(62994, "owned/mg3/armagon/idle2.wav"));
+	bi::precache_sound (qstr::owned_mg3_armagon_idle2_wav);
 	// precache_sound("owned/mg3/armagon/idle3.wav");
-	bi::precache_sound (QSTRS(62995, "owned/mg3/armagon/idle3.wav"));
+	bi::precache_sound (qstr::owned_mg3_armagon_idle3_wav);
 	// precache_sound("owned/mg3/armagon/idle4.wav");
-	bi::precache_sound (QSTRS(62996, "owned/mg3/armagon/idle4.wav"));
+	bi::precache_sound (qstr::owned_mg3_armagon_idle4_wav);
 	// precache_sound("owned/mg3/armagon/pain.wav");
-	bi::precache_sound (QSTRS(62997, "owned/mg3/armagon/pain.wav"));
+	bi::precache_sound (qstr::owned_mg3_armagon_pain_wav);
 	// precache_sound("owned/mg3/armagon/sight.wav");
-	bi::precache_sound (QSTRS(62998, "owned/mg3/armagon/sight.wav"));
+	bi::precache_sound (qstr::owned_mg3_armagon_sight_wav);
 	// precache_sound("owned/mg3/armagon/sight2.wav");
-	bi::precache_sound (QSTRS(62999, "owned/mg3/armagon/sight2.wav"));
+	bi::precache_sound (qstr::owned_mg3_armagon_sight2_wav);
 	// };
 }
 
@@ -102,10 +120,10 @@ game::Str MG3_RocketOgre_Sound (Ent self, float xWhich, game::Str xOwn)
 		// return r ? "owned/mg3/armagon/idle1.wav" : "owned/mg3/armagon/idle2.wav";
 		if (r != 0.0f)
 		{
-			ternary = QSTR(62993, "owned/mg3/armagon/idle1.wav");
+			ternary = qstr::owned_mg3_armagon_idle1_wav.id ();
 			return game::Str (ternary);
 		}
-		ternary = QSTR(62994, "owned/mg3/armagon/idle2.wav");
+		ternary = qstr::owned_mg3_armagon_idle2_wav.id ();
 		return game::Str (ternary);
 	}
 	// if(xWhich == MG3_RO_IDLE_WALK)
@@ -114,26 +132,26 @@ game::Str MG3_RocketOgre_Sound (Ent self, float xWhich, game::Str xOwn)
 		// return r ? "owned/mg3/armagon/idle3.wav" : "owned/mg3/armagon/idle4.wav";
 		if (r != 0.0f)
 		{
-			ternary_77503 = QSTR(62995, "owned/mg3/armagon/idle3.wav");
+			ternary_77503 = qstr::owned_mg3_armagon_idle3_wav.id ();
 			return game::Str (ternary_77503);
 		}
-		ternary_77503 = QSTR(62996, "owned/mg3/armagon/idle4.wav");
+		ternary_77503 = qstr::owned_mg3_armagon_idle4_wav.id ();
 		return game::Str (ternary_77503);
 	}
 	// if(xWhich == MG3_RO_PAIN) { return "owned/mg3/armagon/pain.wav"; }
 	if (xWhich == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
-		return game::Str (QSTR(62997, "owned/mg3/armagon/pain.wav"));
+		return qstr::owned_mg3_armagon_pain_wav;
 	}
 	// if(xWhich == MG3_RO_DEATH) { return "owned/mg3/armagon/sight2.wav"; }
 	if (xWhich == G->AID_LAVA_NAILS_)
 	{
-		return game::Str (QSTR(62999, "owned/mg3/armagon/sight2.wav"));
+		return qstr::owned_mg3_armagon_sight2_wav;
 	}
 	// if(xWhich == MG3_RO_SIGHT) { return "owned/mg3/armagon/sight.wav"; }
 	if (xWhich == G->QVR_HS_RIGHT_HIP_HOLSTER_)
 	{
-		return game::Str (QSTR(62998, "owned/mg3/armagon/sight.wav"));
+		return qstr::owned_mg3_armagon_sight_wav;
 	}
 	// return xOwn;
 	return xOwn;
@@ -203,13 +221,13 @@ void MG3_OgreMissileTouch ()
 	if (E(G->other)->health != 0.0f)
 	{
 		// if(other.classname == "monster_shambler")
-		if (QCPP_SEQ(E(G->other)->classname, QSTR(53630, "monster_shambler")))
+		if (QCPP_SEQ(E(G->other)->classname, qstr::monster_shambler))
 		{
 			// T_Damage(other, self, self.owner, damg * 0.5);
 			qc::T_Damage(G->other, G->self, Ent (QI(E(G->self)->owner.bits ())), damg * 0.5f);
 			// else if(other.classname == "monster_zombie")
 		}
-		else if (QCPP_SEQ(E(G->other)->classname, QSTR(53635, "monster_zombie")))
+		else if (QCPP_SEQ(E(G->other)->classname, qstr::monster_zombie))
 		{
 			// T_Damage(other, self, self.owner, damg + 20);
 			qc::T_Damage(G->other, G->self, Ent (QI(E(G->self)->owner.bits ())), damg + 20.0f);
@@ -270,7 +288,7 @@ void MG3_OgreFireRocket (Ent self)
 	// self.effects = self.effects | EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// sound(self, CHAN_WEAPON, "weapons/sgun1.wav", 1, ATTN_NORM);
-	qc::sound(self, G->TRUE_, QSTRS(56737, "weapons/sgun1.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->TRUE_, qstr::weapons_sgun1_wav, 1.0f, G->TRUE_);
 	// entity missile = spawn();
 	missile = bi::spawn ().ofs ();
 	// missile.owner = self;
@@ -280,7 +298,7 @@ void MG3_OgreFireRocket (Ent self)
 	// missile.solid = SOLID_BBOX;
 	Ent (missile).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// missile.classname = "ogre_missile";
-	Ent (missile).set (&qfields::classname, QSTRS(63000, "ogre_missile"));
+	Ent (missile).set (&qfields::classname, qstr::ogre_missile);
 	// missile.velocity = VR_AimCone_Bend(v, VR_AIM_NARROW); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
 	Ent (missile).set (&qfields::velocity, qc::VR_AimCone_Bend(self, v, G->TRUE_));
 	// missile.angles = vectoangles(missile.velocity);
@@ -294,7 +312,7 @@ void MG3_OgreFireRocket (Ent self)
 	// missile.think = SUB_Remove;
 	Ent (missile).set (&qfields::think, G->SUB_Remove);
 	// setmodel(missile, "progs/missile.mdl");
-	bi::setmodel (Ent (missile), QSTRS(56739, "progs/missile.mdl"));
+	bi::setmodel (Ent (missile), qstr::progs_missile_mdl);
 	// setsize(missile, '0 0 0', '0 0 0');
 	bi::setsize (Ent (missile), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// setorigin(missile, self.origin + v_forward * 8 + '0 0 16');
@@ -371,7 +389,7 @@ void monster_ogre_rocket (Ent self)
 	const FnFrame frame (fnum::monster_ogre_rocket);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(MG3_RocketOgre_Available(), "Dawn of the Machine"))
-	t0 = qc::VR_Pack_RequireSpawn(self, qc::MG3_RocketOgre_Available(), QSTRS(56928, "Dawn of the Machine"));
+	t0 = qc::VR_Pack_RequireSpawn(self, qc::MG3_RocketOgre_Available(), qstr::dawn_of_the_machine);
 	if (!QI(t0))
 	{
 		// return;
@@ -382,7 +400,7 @@ void monster_ogre_rocket (Ent self)
 	// self.vr_mg3_mon = MG3_MON_ROCKET_OGRE;
 	self.set (&qfields::vr_mg3_mon, G->TRUE_);
 	// self.classname = "monster_ogre";
-	self.set (&qfields::classname, QSTRS(53624, "monster_ogre"));
+	self.set (&qfields::classname, qstr::monster_ogre);
 	// if(!MG_WorldCampaign() && self.spawnflags <= 1)
 	if (!qc::MG_WorldCampaign() && self->spawnflags <= 1.0f)
 	{

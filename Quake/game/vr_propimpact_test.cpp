@@ -79,6 +79,155 @@ constexpr int VR_PropImp_HpXyz = 19843;
 constexpr int VR_PropImp_HpStep = 19844;
 constexpr int VR_PropImp_TestFrame = 19845;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm a_counter_hardest_at_the_head {71179}; // "a counter, hardest at the head"
+constexpr game::StrImm a_fist_s_axe_s_or {71187}; // "a fist's, axe's or crowbar's blow to the body never gibs ..."
+constexpr game::StrImm a_grunt {71165}; // "a grunt"
+constexpr game::StrImm ad_s {71142}; // "AD's"
+constexpr game::StrImm ad_s_plasma_20 {71143}; // "AD's plasma (20)"
+constexpr game::StrImm alive {56219}; // "alive"
+constexpr game::StrImm an_ordinary_throw_fall_or_fling {71186}; // "an ordinary throw, fall or fling of a barrel or a crate n..."
+constexpr game::StrImm axe {59883}; // "axe"
+constexpr game::StrImm barrel {61311}; // "barrel"
+constexpr game::StrImm blastpush_done_nl {71147}; // "blastpush: done\n"
+constexpr game::StrImm blastpush_s_blast_the_crate_s {71141}; // "blastpush: %s blast: the crate %s, its speed %.0f u/s, mo..."
+constexpr game::StrImm breakablewallwithrubble {54300}; // "breakablewallwithrubble"
+constexpr game::StrImm broken {54309}; // "broken"
+constexpr game::StrImm broken_2 {71139}; // ", broken"
+constexpr game::StrImm cell {54737}; // "cell"
+constexpr game::StrImm control {71203}; // "control"
+constexpr game::StrImm crate_piece {61252}; // "crate piece"
+constexpr game::StrImm crowbar {57739}; // "crowbar"
+constexpr game::StrImm damaged {71120}; // "damaged"
+constexpr game::StrImm dead_a_limb_popped {71193}; // "dead, a limb popped"
+constexpr game::StrImm dead_head_popped {71192}; // "dead, head popped"
+constexpr game::StrImm dead_whole {71194}; // "dead, whole"
+constexpr game::StrImm dropped {57357}; // "dropped"
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm explo_box {55113}; // "explo_box"
+constexpr game::StrImm explosive_box {71117}; // "explosive box"
+constexpr game::StrImm failed {71160}; // "FAILED"
+constexpr game::StrImm firm {71176}; // "firm"
+constexpr game::StrImm fist {57738}; // "fist"
+constexpr game::StrImm flail_head {70820}; // "flail head"
+constexpr game::StrImm flailhead_hit {71212}; // "flailhead_hit"
+constexpr game::StrImm flailhead_hit_case_g_from_v {71163}; // "flailhead_hit: case %g from %v at %v, the target's middle..."
+constexpr game::StrImm flailhead_hit_case_g_no_flail {71161}; // "flailhead_hit: case %g: no flail or head made (AD mounted..."
+constexpr game::StrImm flailhead_hit_case_g_no_head {71162}; // "flailhead_hit: case %g: no head made again\n"
+constexpr game::StrImm flailhead_hit_case_g_s_nl {71171}; // "flailhead_hit: case %g: %s\n"
+constexpr game::StrImm flailhead_hit_flung_at_g_m {71170}; // "flailhead_hit: flung at %g m/s: head %.1f (%g hits), crat..."
+constexpr game::StrImm flailhead_hit_s_1f_kg_s {71168}; // "flailhead_hit: %s (%.1f kg) %s at %g m/s into %s"
+constexpr game::StrImm flung {71164}; // "flung"
+constexpr game::StrImm fuel_tank {70616}; // "fuel tank"
+constexpr game::StrImm fueltankhit {71210}; // "fueltankhit"
+constexpr game::StrImm fueltankhit_no_tank_made_with_the {71148}; // "fueltankhit: no tank made with the flamethrower\n"
+constexpr game::StrImm fueltankhit_s_1f_kg_at_g {71150}; // "fueltankhit: %s (%.1f kg) at %g m/s into the %s: "
+constexpr game::StrImm fueltankhit_s_at_g_m_s {71157}; // "fueltankhit: %s at %g m/s: tank %.1f, crate %.1f (x%.2f%s..."
+constexpr game::StrImm fueltankhit_thrown_from_v_box_v {71149}; // "fueltankhit: thrown from %v (box %v %v), the monster's mi..."
+constexpr game::StrImm g_g_g {71196}; // "%g %g %g"
+constexpr game::StrImm gibbed {71191}; // "GIBBED"
+constexpr game::StrImm gibtable {71209}; // "gibtable"
+constexpr game::StrImm gibtable_hp_g_s_1f_damage {71195}; // "gibtable: hp %g | %s | %.1f damage | health %.0f | %s | %..."
+constexpr game::StrImm grunt {55662}; // "grunt"
+constexpr game::StrImm hardest {71177}; // "hardest"
+constexpr game::StrImm hardest_at_the_head {71178}; // "hardest at the head"
+constexpr game::StrImm hugging {71201}; // "hugging"
+constexpr game::StrImm hugging_from_in_it {71202}; // "hugging, from in it,"
+constexpr game::StrImm hugging_it_each_punch_from_3 {71206}; // "hugging it, each punch from 3 units in: %g of 4 land"
+constexpr game::StrImm hugging_the_crate_g_of_4 {71205}; // "hugging the crate: %g of 4 punches land"
+constexpr game::StrImm hugpunch {71214}; // "hugpunch"
+constexpr game::StrImm hugpunch_case_g_the_crate_at {71198}; // "hugpunch: case %g, the crate at %v (box %v %v), his %v, t..."
+constexpr game::StrImm hugpunch_s_punch_g_damage_g {71200}; // "hugpunch: %s punch %g: damage %g\n"
+constexpr game::StrImm it_at_v_the_monster_s {71156}; // " (it at %v, the monster's middle %v)\n"
+constexpr game::StrImm its_own_dropped_flail_head {71167}; // "its own dropped flail head"
+constexpr game::StrImm its_throw_damage_1f_crate_health {71138}; // "its throw damage %.1f; crate health %.1f -> %.1f%s\n"
+constexpr game::StrImm knight_s_sword {59826}; // "knight's sword"
+constexpr game::StrImm large_crate {71174}; // "large crate"
+constexpr game::StrImm light {56715}; // "light"
+constexpr game::StrImm lightthrow_done_nl {71140}; // "lightthrow: done\n"
+constexpr game::StrImm lightthrow_s_2f_kg_throw_g {71137}; // "lightthrow: %s (%.2f kg) throw %g at %g m/s: "
+constexpr game::StrImm magthrow {71215}; // "magthrow"
+constexpr game::StrImm magthrow_s_2f_kg_throw_damage {71172}; // "magthrow: %s (%.2f kg, Throw Damage x%.2f) at %g m/s into..."
+constexpr game::StrImm mass {54238}; // "mass"
+constexpr game::StrImm metal {54306}; // "metal"
+constexpr game::StrImm monster_army {53651}; // "monster_army"
+constexpr game::StrImm monster_ogre {53624}; // "monster_ogre"
+constexpr game::StrImm n0 {53525}; // "0"
+constexpr game::StrImm n0_75x_1f_1_2x_1f {71126}; // "0.75x %.1f, 1.2x %.1f\n"
+constexpr game::StrImm n1f_damage {71153}; // "%.1f damage"
+constexpr game::StrImm n1f_damage_after_g_frames_flinch {71173}; // "%.1f damage after %g frames; flinch %g, pain for %.2f s: ..."
+constexpr game::StrImm n1f_damage_g_hits_g_spared {71169}; // ": %.1f damage, %g hits, %g spared\n"
+constexpr game::StrImm n2 {54925}; // "2"
+constexpr game::StrImm n3 {54890}; // "3"
+constexpr game::StrImm nail_magazine {71134}; // "nail magazine"
+constexpr game::StrImm no_hit {71152}; // "no hit"
+constexpr game::StrImm ogre {55674}; // "ogre"
+constexpr game::StrImm passed {71159}; // "passed"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm progs_hand_mdl {54083}; // "progs/hand.mdl"
+constexpr game::StrImm progs_v_axe_mdl {54087}; // "progs/v_axe.mdl"
+constexpr game::StrImm progs_v_crowbar_mdl {54135}; // "progs/v_crowbar.mdl"
+constexpr game::StrImm progs_v_hammer_mdl {54090}; // "progs/v_hammer.mdl"
+constexpr game::StrImm progs_v_ksword_mdl {53589}; // "progs/v_ksword.mdl"
+constexpr game::StrImm progs_vr_plank1_mdl {55093}; // "progs/vr_plank1.mdl"
+constexpr game::StrImm propimpact_crate_piece_the_hand_s {71121}; // "propimpact: crate piece: the hand's touch at %.2fx (%.2f ..."
+constexpr game::StrImm propimpact_done_nl {71133}; // "propimpact: done\n"
+constexpr game::StrImm propimpact_no_wall_within_400_units {71129}; // "propimpact: no wall within 400 units, or the off hand is ..."
+constexpr game::StrImm propimpact_s_a_blow_at_2fx {71119}; // "propimpact: %s: a blow at %.2fx (%.2f m/s, heft %.2f): he..."
+constexpr game::StrImm propimpact_s_ad_style_g_health {71125}; // "propimpact: %s (AD, style %g, health %g): kind %s, break ..."
+constexpr game::StrImm propimpact_s_held_d_smashed_into {71123}; // "propimpact: %s: held %d, smashed into the wall at %.2fx (..."
+constexpr game::StrImm propimpact_s_kind_s_health_g {71127}; // "propimpact: %s: kind %s, health %g, break speed %.2f m/s\n"
+constexpr game::StrImm propimpact_s_s_hit_the_wall {71124}; // "propimpact: %s: %s, hit the wall at %.1f m/s: health %.1f..."
+constexpr game::StrImm quad_still_gibs_g_of_g {71188}; // "Quad still gibs (%g of %g)"
+constexpr game::StrImm quake_s {71145}; // "Quake's"
+constexpr game::StrImm quake_s_20_plasma_s_before {71144}; // "Quake's 20 (plasma's before)"
+constexpr game::StrImm rubble_wall {71118}; // "rubble wall"
+constexpr game::StrImm s {54571}; // "s"
+constexpr game::StrImm s_after_g_frames_s {71151}; // "%s after %g frames%s"
+constexpr game::StrImm s_falling_or_flung_g_m {71183}; // "%s falling or flung, %g m/s"
+constexpr game::StrImm s_s_x_2f {71180}; // "%s, %s (x%.2f)"
+constexpr game::StrImm s_slammed_down_speed_x_g {71185}; // "%s slammed down (speed x%g)"
+constexpr game::StrImm s_thrown_g_hand_s_g {71182}; // "%s thrown, %g hand%s, %g m/s"
+constexpr game::StrImm s_thrown_onto_a_body_just {71184}; // "%s thrown onto a body just killed, 2 hands, 7 m/s"
+constexpr game::StrImm s_under_quad_x_2f {71181}; // "%s under Quad (x%.2f)"
+constexpr game::StrImm shell {71136}; // "shell"
+constexpr game::StrImm small_crate {71116}; // "small crate"
+constexpr game::StrImm super_nail_magazine {71135}; // "super nail magazine"
+constexpr game::StrImm test {54850}; // "test"
+constexpr game::StrImm the_crate_6_units_off_g {71207}; // "the crate 6 units off: %g of 4 punches land"
+constexpr game::StrImm the_crate_missed {71158}; // ", the crate missed"
+constexpr game::StrImm the_tank_hurt_or_burst {71155}; // ", the tank hurt or burst"
+constexpr game::StrImm the_tank_whole {71154}; // ", the tank whole"
+constexpr game::StrImm the_very_strongest_blows_still_gib {71189}; // "the very strongest blows still gib (%g of %g)"
+constexpr game::StrImm throw_dmg {54241}; // "throw_dmg"
+constexpr game::StrImm thrown {55241}; // "thrown"
+constexpr game::StrImm thrown_weapon {53762}; // "thrown_weapon"
+constexpr game::StrImm timed_out_waiting_for_a_grunt {71190}; // "timed out waiting for a grunt, row %g"
+constexpr game::StrImm unhurt {54299}; // "unhurt"
+constexpr game::StrImm unhurt_pushed {71122}; // "unhurt (pushed)"
+constexpr game::StrImm vase {71130}; // "vase"
+constexpr game::StrImm vr_adgun_tank_rope {51174}; // "vr_adgun_tank_rope"
+constexpr game::StrImm vr_crate_broken {55118}; // "vr_crate_broken"
+constexpr game::StrImm vr_flail_chain {52163}; // "vr_flail_chain"
+constexpr game::StrImm vr_mock_hand_glide_0_1 {71199}; // "vr_mock_hand_glide 0.1\nvr_mock_hand_to main %s\n"
+constexpr game::StrImm vr_mock_hand_glide_0_4 {71204}; // "vr_mock_hand_glide 0.4\nvr_mock_hand_to main %s\n"
+constexpr game::StrImm vr_mock_hand_glide_0_nl {71197}; // "vr_mock_hand_glide 0\nvr_mock_hand_to main %s\nvr_mock_bu..."
+constexpr game::StrImm vr_mock_hand_glide_0_nl_2 {71208}; // "vr_mock_hand_glide 0\nvr_mock_button main grip 0\n"
+constexpr game::StrImm vr_prop_impact_test {52832}; // "vr_prop_impact_test"
+constexpr game::StrImm vr_propimp_fh_at {71213}; // "vr_propimp_fh_at"
+constexpr game::StrImm vr_propimp_ft_at {71211}; // "vr_propimp_ft_at"
+constexpr game::StrImm vr_propimp_mt_at {71216}; // "vr_propimp_mt_at"
+constexpr game::StrImm w_mass {54222}; // "w_mass"
+constexpr game::StrImm w_meleedmg {54356}; // "w_meleedmg"
+constexpr game::StrImm war_hammer {71175}; // "war hammer"
+constexpr game::StrImm whole {71146}; // "whole"
+constexpr game::StrImm window {71131}; // "window"
+constexpr game::StrImm wooden {71132}; // "wooden"
+constexpr game::StrImm you {55862}; // "you"
+constexpr game::StrImm your_hand_s_flail_head {71166}; // "your hand's flail head"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 using game::SelfScope;
@@ -122,13 +271,13 @@ float VR_PropImp_Broken (Ent e)
 	t0 = t0 || t1;
 	if (!QI(t0))
 	{
-		t1 = QCPP_SEQ(E(e)->classname, QSTR(55113, "explo_box"));
+		t1 = QCPP_SEQ(E(e)->classname, qstr::explo_box);
 	}
 	t0 = t0 || t1;
 	if (!QI(t0))
 	{
 		// e.classname == "vr_crate_broken";
-		t1 = QCPP_SEQ(E(e)->classname, QSTR(55118, "vr_crate_broken"));
+		t1 = QCPP_SEQ(E(e)->classname, qstr::vr_crate_broken);
 	}
 	return t0 || t1;
 }
@@ -177,7 +326,7 @@ Ent VR_PropImp_Spawn (float xWhat, glm::vec3 xAt)
 	if (xWhat == 2.0f)
 	{
 		// setmodel(e, "progs/vr_plank1.mdl");
-		bi::setmodel (Ent (e), QSTRS(55093, "progs/vr_plank1.mdl"));
+		bi::setmodel (Ent (e), qstr::progs_vr_plank1_mdl);
 		// setorigin(e, xAt + '0 0 16');
 		bi::setorigin (Ent (e), xAt + glm::vec3(0.0f, 0.0f, 16.0f));
 		// VR_CratePiece_Setup(e);
@@ -188,7 +337,7 @@ Ent VR_PropImp_Spawn (float xWhat, glm::vec3 xAt)
 		return Ent (e);
 	}
 	// e.classname = "breakablewallwithrubble";
-	Ent (e).set (&qfields::classname, QSTRS(54300, "breakablewallwithrubble"));
+	Ent (e).set (&qfields::classname, qstr::breakablewallwithrubble);
 	// e.solid = SOLID_BBOX;
 	Ent (e).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// setsize(e, '-16 -16 0', '16 16 32');
@@ -214,22 +363,22 @@ Str VR_PropImp_Name (float xWhat)
 	// return xWhat == 0 ? "small crate" : (xWhat == 1 ? "explosive box" : (xWhat == 2 ? "crate piece" : "rubble wall"));
 	if (xWhat == 0.0f)
 	{
-		ternary = QSTR(71116, "small crate");
+		ternary = qstr::small_crate.id ();
 		return Str (ternary);
 	}
 	if (xWhat == 1.0f)
 	{
-		ternary_77501 = QSTR(71117, "explosive box");
+		ternary_77501 = qstr::explosive_box.id ();
 	}
 	else
 	{
 		if (xWhat == 2.0f)
 		{
-			ternary_77502 = QSTR(61252, "crate piece");
+			ternary_77502 = qstr::crate_piece.id ();
 		}
 		else
 		{
-			ternary_77502 = QSTR(71118, "rubble wall");
+			ternary_77502 = qstr::rubble_wall.id ();
 		}
 		ternary_77501 = ternary_77502;
 	}
@@ -315,21 +464,21 @@ void VR_PropImp_Blow (Ent e, Str xName, float xMult, float xHeft)
 	t1 = QI(qc::VR_PropImp_Broken(e) != 0.0f);
 	if (t1)
 	{
-		ternary = QSTR(54309, "broken");
+		ternary = qstr::broken.id ();
 	}
 	else
 	{
 		if (E(e)->health < h0)
 		{
-			ternary_77515 = QSTR(71120, "damaged");
+			ternary_77515 = qstr::damaged.id ();
 		}
 		else
 		{
-			ternary_77515 = QSTR(54299, "unhurt");
+			ternary_77515 = qstr::unhurt.id ();
 		}
 		ternary = ternary_77515;
 	}
-	bi::bprint (bi::sprintf (QSTRS(71119, "propimpact: %s: a blow at %.2fx (%.2f m/s, heft %.2f): healt..."), xName, xMult, t0, xHeft, h0, E(e)->health, ternary));
+	bi::bprint (bi::sprintf (qstr::propimpact_s_a_blow_at_2fx, xName, xMult, t0, xHeft, h0, E(e)->health, ternary));
 	// };
 }
 
@@ -359,21 +508,21 @@ void VR_PropImp_Touch (Ent e, float xMult)
 	t1 = qc::VR_PropImp_Broken(e) != 0.0f;
 	if (QI(t1))
 	{
-		ternary = QSTR(54309, "broken");
+		ternary = qstr::broken.id ();
 	}
 	else
 	{
 		if (E(e)->health < h0)
 		{
-			ternary_77507 = QSTR(71120, "damaged");
+			ternary_77507 = qstr::damaged.id ();
 		}
 		else
 		{
-			ternary_77507 = QSTR(71122, "unhurt (pushed)");
+			ternary_77507 = qstr::unhurt_pushed.id ();
 		}
 		ternary = ternary_77507;
 	}
-	bi::bprint (bi::sprintf (QSTRS(71121, "propimpact: crate piece: the hand's touch at %.2fx (%.2f m/s..."), xMult, t0, h0, E(e)->health, ternary));
+	bi::bprint (bi::sprintf (qstr::propimpact_crate_piece_the_hand_s, xMult, t0, h0, E(e)->health, ternary));
 	// };
 }
 
@@ -471,21 +620,21 @@ void VR_PropImp_Smash (Ent e, Str xName, float xMult)
 	}
 	if (broken != 0.0f)
 	{
-		ternary_77522 = QSTR(54309, "broken");
+		ternary_77522 = qstr::broken.id ();
 	}
 	else
 	{
 		if (E(e)->health < h0)
 		{
-			ternary_77523 = QSTR(71120, "damaged");
+			ternary_77523 = qstr::damaged.id ();
 		}
 		else
 		{
-			ternary_77523 = QSTR(54299, "unhurt");
+			ternary_77523 = qstr::unhurt.id ();
 		}
 		ternary_77522 = ternary_77523;
 	}
-	bi::bprint (bi::sprintf (QSTRS(71123, "propimpact: %s: held %d, smashed into the wall at %.2fx (%.2..."), xName, held, xMult, spd, h0, ternary, ternary_77522));
+	bi::bprint (bi::sprintf (qstr::propimpact_s_held_d_smashed_into, xName, held, xMult, spd, h0, ternary, ternary_77522));
 	// if(!broken && e.carry_player == self)
 	t3 = QI(!broken);
 	if (t3)
@@ -532,11 +681,11 @@ void VR_PropImp_Thrown (Ent e, Str xName, float xSpeed, float xThrown)
 	// xThrown ? "thrown" : "dropped", xSpeed, h0, broken ? 0 : e.health, broken ? "broken" : (e.health < h0 ? "damaged" : "unhurt")));
 	if (xThrown != 0.0f)
 	{
-		ternary = QSTR(55241, "thrown");
+		ternary = qstr::thrown.id ();
 	}
 	else
 	{
-		ternary = QSTR(57357, "dropped");
+		ternary = qstr::dropped.id ();
 	}
 	if (broken != 0.0f)
 	{
@@ -548,21 +697,21 @@ void VR_PropImp_Thrown (Ent e, Str xName, float xSpeed, float xThrown)
 	}
 	if (broken != 0.0f)
 	{
-		ternary_77508 = QSTR(54309, "broken");
+		ternary_77508 = qstr::broken.id ();
 	}
 	else
 	{
 		if (E(e)->health < h0)
 		{
-			ternary_77509 = QSTR(71120, "damaged");
+			ternary_77509 = qstr::damaged.id ();
 		}
 		else
 		{
-			ternary_77509 = QSTR(54299, "unhurt");
+			ternary_77509 = qstr::unhurt.id ();
 		}
 		ternary_77508 = ternary_77509;
 	}
-	bi::bprint (bi::sprintf (QSTRS(71124, "propimpact: %s: %s, hit the wall at %.1f m/s: health %.1f ->..."), xName, ternary, xSpeed, h0, ternary_77507, ternary_77508));
+	bi::bprint (bi::sprintf (qstr::propimpact_s_s_hit_the_wall, xName, ternary, xSpeed, h0, ternary_77507, ternary_77508));
 	// };
 }
 
@@ -592,11 +741,11 @@ void VR_PropImp_ADStandIn (glm::vec3 xAt, float xStyle, float xHealth, Str xName
 	// xStyle, xHealth, VR_Prop_KindName(kind), VR_Prop_BreakSpeed(e, kind), VR_Prop_Wear(e, kind, 0.4, "test")));
 	t0 = QI(qc::VR_Prop_KindName(kind).bits ());
 	t1 = qc::VR_Prop_BreakSpeed(Ent (e), kind);
-	F(OFS_RETURN) = qc::VR_Prop_Wear(Ent (e), kind, 0.400000006f, QSTRS(54850, "test"));
-	bi::bprint (bi::sprintf (QSTRS(71125, "propimpact: %s (AD, style %g, health %g): kind %s, break spe..."), xName, xStyle, xHealth, t0, t1, F(OFS_RETURN)));
+	F(OFS_RETURN) = qc::VR_Prop_Wear(Ent (e), kind, 0.400000006f, qstr::test);
+	bi::bprint (bi::sprintf (qstr::propimpact_s_ad_style_g_health, xName, xStyle, xHealth, t0, t1, F(OFS_RETURN)));
 	// bprint(sprintf("0.75x %.1f, 1.2x %.1f\n", VR_Prop_Wear(e, kind, 0.75, "test"), VR_Prop_Wear(e, kind, 1.2, "test")));
-	t0 = QI(qc::VR_Prop_Wear(Ent (e), kind, 0.75f, QSTRS(54850, "test")));
-	bi::bprint (bi::sprintf (QSTRS(71126, "0.75x %.1f, 1.2x %.1f\n"), t0, qc::VR_Prop_Wear(Ent (e), kind, 1.20000005f, QSTRS(54850, "test"))));
+	t0 = QI(qc::VR_Prop_Wear(Ent (e), kind, 0.75f, qstr::test));
+	bi::bprint (bi::sprintf (qstr::n0_75x_1f_1_2x_1f, t0, qc::VR_Prop_Wear(Ent (e), kind, 1.20000005f, qstr::test)));
 	// remove(e);
 	bi::remove (Ent (e));
 	// };
@@ -675,7 +824,7 @@ void VR_PropImp_Run ()
 		t0 = qc::VR_Prop_KindName(qc::VR_Prop_Kind(Ent (e))).bits ();
 		F(OFS_RETURN) = qc::VR_Prop_Kind(Ent (e));
 		F(OFS_RETURN) = qc::VR_Prop_BreakSpeed(Ent (e), F(OFS_RETURN));
-		bi::bprint (bi::sprintf (QSTRS(71127, "propimpact: %s: kind %s, health %g, break speed %.2f m/s\n"), name, t0, E(e)->health, F(OFS_RETURN)));
+		bi::bprint (bi::sprintf (qstr::propimpact_s_kind_s_health_g, name, t0, E(e)->health, F(OFS_RETURN)));
 		// VR_PropImp_Done(e);
 		qc::VR_PropImp_Done(Ent (e));
 		// for(float j = 0; j < 4; j++)
@@ -760,7 +909,7 @@ void VR_PropImp_Run ()
 	if (t0 || t1)
 	{
 		// bprint("propimpact: no wall within 400 units, or the off hand is full\n");
-		bi::bprint (QSTRS(71129, "propimpact: no wall within 400 units, or the off hand is ful..."));
+		bi::bprint (qstr::propimpact_no_wall_within_400_units);
 		// else
 		// for(float s = 0; s < 4; s++)
 	}
@@ -868,15 +1017,15 @@ void VR_PropImp_Run ()
 		r = r + 1.0f;
 	}
 	// VR_PropImp_ADStandIn(at, ad_BTYPE_CERAMIC, 1, "vase");
-	qc::VR_PropImp_ADStandIn(at, G->QVR_HS_RIGHT_UPPER_HOLSTER_, 1.0f, QSTRS(71130, "vase"));
+	qc::VR_PropImp_ADStandIn(at, G->QVR_HS_RIGHT_UPPER_HOLSTER_, 1.0f, qstr::vase);
 	// VR_PropImp_ADStandIn(at, ad_BTYPE_GLASS, 20, "window");
-	qc::VR_PropImp_ADStandIn(at, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 20.0f, QSTRS(71131, "window"));
+	qc::VR_PropImp_ADStandIn(at, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 20.0f, qstr::window);
 	// VR_PropImp_ADStandIn(at, ad_BTYPE_WOOD, 75, "wooden");
-	qc::VR_PropImp_ADStandIn(at, G->VR_ATT_DAGGER_, 75.0f, QSTRS(71132, "wooden"));
+	qc::VR_PropImp_ADStandIn(at, G->VR_ATT_DAGGER_, 75.0f, qstr::wooden);
 	// VR_PropImp_ADStandIn(at, ad_BTYPE_METAL, 200, "metal");
-	qc::VR_PropImp_ADStandIn(at, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, 200.0f, QSTRS(54306, "metal"));
+	qc::VR_PropImp_ADStandIn(at, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, 200.0f, qstr::metal);
 	// bprint("propimpact: done\n");
-	bi::bprint (QSTRS(71133, "propimpact: done\n"));
+	bi::bprint (qstr::propimpact_done_nl);
 	// };
 }
 
@@ -889,28 +1038,28 @@ Str VR_PropImp_LightName (float k)
 	// return k == 0 ? "nail magazine" : (k == 1 ? "super nail magazine" : (k == 2 ? "cell" : (k == 3 ? "shell" : "small crate")));
 	if (k == 0.0f)
 	{
-		ternary = QSTR(71134, "nail magazine");
+		ternary = qstr::nail_magazine.id ();
 		return Str (ternary);
 	}
 	if (k == 1.0f)
 	{
-		ternary_77501 = QSTR(71135, "super nail magazine");
+		ternary_77501 = qstr::super_nail_magazine.id ();
 	}
 	else
 	{
 		if (k == 2.0f)
 		{
-			ternary_77502 = QSTR(54737, "cell");
+			ternary_77502 = qstr::cell.id ();
 		}
 		else
 		{
 			if (k == 3.0f)
 			{
-				ternary_77503 = QSTR(71136, "shell");
+				ternary_77503 = qstr::shell.id ();
 			}
 			else
 			{
-				ternary_77503 = QSTR(71116, "small crate");
+				ternary_77503 = qstr::small_crate.id ();
 			}
 			ternary_77502 = ternary_77503;
 		}
@@ -1028,18 +1177,18 @@ void VR_PropImp_LightStep (Ent self)
 		// mod(vr_propimp_lt_step - 1, 3) + 1, vr_propimp_lt_speed),
 		t0 = F(OFS_RETURN);
 		t1 = qc::mod(G->vr_propimp_lt_step - 1.0f, 3.0f) + 1.0f;
-		bi::sprintf (QSTRS(71137, "lightthrow: %s (%.2f kg) throw %g at %g m/s: "), t0, G->vr_propimp_lt_mass, t1, G->VR_GRAB_GRENADE_POUCH_);
+		bi::sprintf (qstr::lightthrow_s_2f_kg_throw_g, t0, G->vr_propimp_lt_mass, t1, G->VR_GRAB_GRENADE_POUCH_);
 		// gone ? ", broken" : "")));
 		t1 = F(OFS_RETURN);
 		if (gone != 0.0f)
 		{
-			ternary_77506 = QSTR(71139, ", broken");
+			ternary_77506 = qstr::broken_2.id ();
 		}
 		else
 		{
-			ternary_77506 = QSTR(53425, "");
+			ternary_77506 = qstr::empty.id ();
 		}
-		bi::sprintf (QSTRS(71138, "its throw damage %.1f; crate health %.1f -> %.1f%s\n"), G->vr_propimp_lt_dmg, G->vr_propimp_lt_h0, h, ternary_77506);
+		bi::sprintf (qstr::its_throw_damage_1f_crate_health, G->vr_propimp_lt_dmg, G->vr_propimp_lt_h0, h, ternary_77506);
 		bi::bprint (bi::strcat (Str (QI (t1)), Str (QI (F(OFS_RETURN)))));
 		// if(vr_propimp_lt_step > 12)
 		if (G->vr_propimp_lt_step > 12.0f)
@@ -1062,7 +1211,7 @@ void VR_PropImp_LightStep (Ent self)
 	if (G->vr_propimp_lt_step >= 15.0f)
 	{
 		// bprint("lightthrow: done\n");
-		bi::bprint (QSTRS(71140, "lightthrow: done\n"));
+		bi::bprint (qstr::lightthrow_done_nl);
 		// vr_propimp_lt_next = 0;
 		G->vr_propimp_lt_next = 0.0f;
 		// return;
@@ -1107,7 +1256,7 @@ void VR_PropImp_LightStep (Ent self)
 	v0 = v0 * qc::VRMetersToUnits();
 	qc::VR_Carry_Throw(self, Ent (t), v0);
 	// vr_propimp_lt_mass = propvalue(t, "mass");
-	G->vr_propimp_lt_mass = bi::propvalue (Ent (t), QSTRS(54238, "mass"));
+	G->vr_propimp_lt_mass = bi::propvalue (Ent (t), qstr::mass);
 	// vr_propimp_lt_dmg = VR_Thrown_Damage(t, vr_propimp_lt_speed * VRMetersToUnits()); // (what it deals what it hits)
 	F(OFS_RETURN) = qc::VRMetersToUnits();
 	G->vr_propimp_lt_dmg = qc::VR_Thrown_Damage(Ent (t), G->VR_GRAB_GRENADE_POUCH_ * F(OFS_RETURN));
@@ -1140,24 +1289,24 @@ void VR_PropImp_BlastStep ()
 		// vr_propimp_bl_step == 1 ? "AD's" : (vr_propimp_bl_step == 3 ? "AD's plasma (20)" :
 		if (G->vr_propimp_bl_step == 1.0f)
 		{
-			ternary = QSTR(71142, "AD's");
+			ternary = qstr::ad_s.id ();
 		}
 		else
 		{
 			if (G->vr_propimp_bl_step == 3.0f)
 			{
-				ternary_77504 = QSTR(71143, "AD's plasma (20)");
+				ternary_77504 = qstr::ad_s_plasma_20.id ();
 				// (vr_propimp_bl_step == 4 ? "Quake's 20 (plasma's before)" : "Quake's")),
 			}
 			else
 			{
 				if (G->vr_propimp_bl_step == 4.0f)
 				{
-					ternary_77505 = QSTR(71144, "Quake's 20 (plasma's before)");
+					ternary_77505 = qstr::quake_s_20_plasma_s_before.id ();
 				}
 				else
 				{
-					ternary_77505 = QSTR(71145, "Quake's");
+					ternary_77505 = qstr::quake_s.id ();
 				}
 				ternary_77504 = ternary_77505;
 			}
@@ -1166,11 +1315,11 @@ void VR_PropImp_BlastStep ()
 		}
 		if (gone != 0.0f)
 		{
-			ternary_77506 = QSTR(54309, "broken");
+			ternary_77506 = qstr::broken.id ();
 		}
 		else
 		{
-			ternary_77506 = QSTR(71146, "whole");
+			ternary_77506 = qstr::whole.id ();
 		}
 		if (gone != 0.0f)
 		{
@@ -1188,7 +1337,7 @@ void VR_PropImp_BlastStep ()
 		{
 			ternary_77508 = qbi::vlen(E(G->vr_propimp_bl_crate)->origin - G->vr_propimp_bl_org);
 		}
-		bi::bprint (bi::sprintf (QSTRS(71141, "blastpush: %s blast: the crate %s, its speed %.0f u/s, moved..."), ternary, ternary_77506, ternary_77507, ternary_77508));
+		bi::bprint (bi::sprintf (qstr::blastpush_s_blast_the_crate_s, ternary, ternary_77506, ternary_77507, ternary_77508));
 		// VR_PropImp_Done(vr_propimp_bl_crate);
 		qc::VR_PropImp_Done(G->vr_propimp_bl_crate);
 		// vr_propimp_bl_crate = world;
@@ -1198,7 +1347,7 @@ void VR_PropImp_BlastStep ()
 	if (G->vr_propimp_bl_step >= 4.0f)
 	{
 		// bprint("blastpush: done\n");
-		bi::bprint (QSTRS(71147, "blastpush: done\n"));
+		bi::bprint (qstr::blastpush_done_nl);
 		// vr_propimp_bl_next = 0;
 		G->vr_propimp_bl_next = 0.0f;
 		// return;
@@ -1342,11 +1491,11 @@ void VR_PropImp_FtStep ()
 		// self.classname = ogre ? "monster_ogre" : "monster_army";
 		if (ogre != 0.0f)
 		{
-			ternary = QSTR(53624, "monster_ogre");
+			ternary = qstr::monster_ogre.id ();
 		}
 		else
 		{
-			ternary = QSTR(53651, "monster_army");
+			ternary = qstr::monster_army.id ();
 		}
 		game::self ().set (&qfields::classname, game::Str (ternary));
 		// setorigin(self, at.origin + fwd * 200);
@@ -1409,7 +1558,7 @@ void VR_PropImp_FtStep ()
 			if (t == G->world.ofs ())
 			{
 				// bprint("fueltankhit: no tank made with the flamethrower\n");
-				bi::bprint (QSTRS(71148, "fueltankhit: no tank made with the flamethrower\n"));
+				bi::bprint (qstr::fueltankhit_no_tank_made_with_the);
 				// vr_propimp_ft_tankdmg = -1;
 				G->vr_propimp_ft_tankdmg = -1.0f;
 				// vr_propimp_ft_tankok = FALSE;
@@ -1466,7 +1615,7 @@ void VR_PropImp_FtStep ()
 		v0 = v0 * qc::VRMetersToUnits();
 		qc::VR_Carry_Throw(game::self (), Ent (t), v0);
 		// dprint(sprintf("fueltankhit: thrown from %v (box %v %v), the monster's middle %v\n", t.origin, t.mins, t.maxs, mid));
-		bi::dprint (bi::sprintf (QSTRS(71149, "fueltankhit: thrown from %v (box %v %v), the monster's middl..."), E(t)->origin, E(t)->mins, E(t)->maxs, mid));
+		bi::dprint (bi::sprintf (qstr::fueltankhit_thrown_from_v_box_v, E(t)->origin, E(t)->mins, E(t)->maxs, mid));
 		// vr_propimp_ft_phase = 2;
 		G->vr_propimp_ft_phase = 2.0f;
 		// vr_propimp_ft_frames = 0;
@@ -1528,54 +1677,54 @@ void VR_PropImp_FtStep ()
 		// bprint(strcat(sprintf("fueltankhit: %s (%.1f kg) at %g m/s into the %s: ", tank ? "fuel tank" : "small crate",
 		if (tank != 0.0f)
 		{
-			ternary_77522 = QSTR(70616, "fuel tank");
+			ternary_77522 = qstr::fuel_tank.id ();
 		}
 		else
 		{
-			ternary_77522 = QSTR(71116, "small crate");
+			ternary_77522 = qstr::small_crate.id ();
 			// propvalue(t, "mass"), speed, ogre ? "ogre" : "grunt"),
 		}
-		t1 = QI(bi::propvalue (Ent (t), QSTRS(54238, "mass")));
+		t1 = QI(bi::propvalue (Ent (t), qstr::mass));
 		if (ogre != 0.0f)
 		{
-			ternary_77523 = QSTR(55674, "ogre");
+			ternary_77523 = qstr::ogre.id ();
 		}
 		else
 		{
-			ternary_77523 = QSTR(55662, "grunt");
+			ternary_77523 = qstr::grunt.id ();
 		}
-		bi::sprintf (QSTRS(71150, "fueltankhit: %s (%.1f kg) at %g m/s into the %s: "), ternary_77522, t1, speed, ternary_77523);
+		bi::sprintf (qstr::fueltankhit_s_1f_kg_at_g, ternary_77522, t1, speed, ternary_77523);
 		// strcat(sprintf("%s after %g frames%s", dmg < 0 ? "no hit" : sprintf("%.1f damage", dmg), vr_propimp_ft_frames,
 		t1 = QI(F(OFS_RETURN));
 		if (dmg < 0.0f)
 		{
-			ternary_77524 = QSTR(71152, "no hit");
+			ternary_77524 = qstr::no_hit.id ();
 		}
 		else
 		{
-			ternary_77524 = bi::sprintf (QSTRS(71153, "%.1f damage"), dmg).id ();
+			ternary_77524 = bi::sprintf (qstr::n1f_damage, dmg).id ();
 			// tank ? (whole ? ", the tank whole" : ", the tank hurt or burst") : ""),
 		}
 		if (tank != 0.0f)
 		{
 			if (whole != 0.0f)
 			{
-				ternary_77525 = QSTR(71154, ", the tank whole");
+				ternary_77525 = qstr::the_tank_whole.id ();
 			}
 			else
 			{
-				ternary_77525 = QSTR(71155, ", the tank hurt or burst");
+				ternary_77525 = qstr::the_tank_hurt_or_burst.id ();
 			}
 			ternary_77526 = ternary_77525;
 		}
 		else
 		{
-			ternary_77526 = QSTR(53425, "");
+			ternary_77526 = qstr::empty.id ();
 		}
-		bi::sprintf (QSTRS(71151, "%s after %g frames%s"), ternary_77524, G->vr_propimp_ft_frames, ternary_77526);
+		bi::sprintf (qstr::s_after_g_frames_s, ternary_77524, G->vr_propimp_ft_frames, ternary_77526);
 		// sprintf(" (it at %v, the monster's middle %v)\n", t.origin, (m.absmin + m.absmax) * 0.5))));
 		t0 = F(OFS_RETURN);
-		bi::sprintf (QSTRS(71156, " (it at %v, the monster's middle %v)\n"), E(t)->origin, (E(m)->absmin + E(m)->absmax) * 0.5f);
+		bi::sprintf (qstr::it_at_v_the_monster_s, E(t)->origin, (E(m)->absmin + E(m)->absmax) * 0.5f);
 		bi::bprint (bi::strcat (Str (t1), Str (QI (bi::strcat (Str (QI (t0)), Str (QI (F(OFS_RETURN)))).bits ()))));
 		// if(tank)
 		if (tank != 0.0f)
@@ -1613,30 +1762,30 @@ void VR_PropImp_FtStep ()
 			// bprint(sprintf("fueltankhit: %s at %g m/s: tank %.1f, crate %.1f (x%.2f%s): %s\n", ogre ? "ogre" : "grunt", speed,
 			if (ogre != 0.0f)
 			{
-				ternary_77530 = QSTR(55674, "ogre");
+				ternary_77530 = qstr::ogre.id ();
 			}
 			else
 			{
-				ternary_77530 = QSTR(55662, "grunt");
+				ternary_77530 = qstr::grunt.id ();
 				// vr_propimp_ft_tankdmg, dmg, ratio, dmg > 0 ? "" : ", the crate missed", ok ? "passed" : "FAILED"));
 			}
 			if (dmg > 0.0f)
 			{
-				ternary_77531 = QSTR(53425, "");
+				ternary_77531 = qstr::empty.id ();
 			}
 			else
 			{
-				ternary_77531 = QSTR(71158, ", the crate missed");
+				ternary_77531 = qstr::the_crate_missed.id ();
 			}
 			if (ok != 0.0f)
 			{
-				ternary_77532 = QSTR(71159, "passed");
+				ternary_77532 = qstr::passed.id ();
 			}
 			else
 			{
-				ternary_77532 = QSTR(71160, "FAILED");
+				ternary_77532 = qstr::failed.id ();
 			}
-			bi::bprint (bi::sprintf (QSTRS(71157, "fueltankhit: %s at %g m/s: tank %.1f, crate %.1f (x%.2f%s): ..."), ternary_77530, speed, G->vr_propimp_ft_tankdmg, dmg, ratio, ternary_77531, ternary_77532));
+			bi::bprint (bi::sprintf (qstr::fueltankhit_s_at_g_m_s, ternary_77530, speed, G->vr_propimp_ft_tankdmg, dmg, ratio, ternary_77531, ternary_77532));
 			// VR_Test_Count(ok);
 			qc::VR_Test_Count(ok);
 			// vr_propimp_ft_phase = 3;
@@ -1655,7 +1804,7 @@ void VR_PropImp_FtStep ()
 		// vr_propimp_ft_on = FALSE;
 		G->vr_propimp_ft_on = G->cVR_OffHand;
 		// cvar_set("vr_adgun_tank_rope", ftos(vr_propimp_ft_rope));
-		bi::cvar_set (QSTRS(51174, "vr_adgun_tank_rope"), Str (QI (bi::ftos (G->vr_propimp_ft_rope).bits ())));
+		bi::cvar_set (qstr::vr_adgun_tank_rope, Str (QI (bi::ftos (G->vr_propimp_ft_rope).bits ())));
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
 	}
@@ -1686,7 +1835,7 @@ Ent VR_PropImp_FhFlail ()
 	float t0, t1;
 	int w;
 	// for(entity w = find(world, classname, "thrown_weapon"); w; w = find(w, classname, "thrown_weapon"))
-	w = bi::find (G->world, fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
+	w = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -1704,7 +1853,7 @@ Ent VR_PropImp_FhFlail ()
 			return Ent (w);
 		}
 		// }
-		w = bi::find (Ent (w), fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
+		w = bi::find (Ent (w), fld::classname, qstr::thrown_weapon).ofs ();
 	}
 	// return world;
 	return G->world;
@@ -1808,7 +1957,7 @@ void VR_PropImp_FhStep ()
 			// self = spawn();
 			G->self = Ent (bi::spawn ().ofs ());
 			// self.classname = "monster_army";
-			game::self ().set (&qfields::classname, QSTRS(53651, "monster_army"));
+			game::self ().set (&qfields::classname, qstr::monster_army);
 			// setorigin(self, at.origin + fwd * 200);
 			bi::setorigin (G->self, E(at)->origin + (fwd * 200.0f));
 			// self.angles_y = at.angles_y + 180;
@@ -1907,7 +2056,7 @@ void VR_PropImp_FhStep ()
 		if (t0 && t2)
 		{
 			// bprint(sprintf("flailhead_hit: case %g: no flail or head made (AD mounted?)\n", c));
-			bi::bprint (bi::sprintf (QSTRS(71161, "flailhead_hit: case %g: no flail or head made (AD mounted?)\n"), c));
+			bi::bprint (bi::sprintf (qstr::flailhead_hit_case_g_no_flail, c));
 			// vr_test_fail++;
 			G->vr_test_fail = G->vr_test_fail + 1.0f;
 			// vr_propimp_fh_phase = 3;
@@ -1982,7 +2131,7 @@ void VR_PropImp_FhStep ()
 		if (t == G->world.ofs ())
 		{
 			// bprint(sprintf("flailhead_hit: case %g: no head made again\n", c));
-			bi::bprint (bi::sprintf (QSTRS(71162, "flailhead_hit: case %g: no head made again\n"), c));
+			bi::bprint (bi::sprintf (qstr::flailhead_hit_case_g_no_head, c));
 			// vr_test_fail++;
 			G->vr_test_fail = G->vr_test_fail + 1.0f;
 			// vr_propimp_fh_phase = 3;
@@ -2023,7 +2172,7 @@ void VR_PropImp_FhStep ()
 		}
 		else
 		{
-			ternary_77534 = bi::propvalue (Ent (t), QSTRS(54238, "mass"));
+			ternary_77534 = bi::propvalue (Ent (t), qstr::mass);
 		}
 		G->vr_propimp_fh_mass = ternary_77534;
 		// vr_propimp_fh_last = target.health;
@@ -2035,7 +2184,7 @@ void VR_PropImp_FhStep ()
 		// vr_propimp_fh_spared0 = vr_flailhead_spared;
 		G->vr_propimp_fh_spared0 = G->vr_flailhead_spared;
 		// dprint(sprintf("flailhead_hit: case %g from %v at %v, the target's middle %v\n", c, t.origin, vel, mid));
-		bi::dprint (bi::sprintf (QSTRS(71163, "flailhead_hit: case %g from %v at %v, the target's middle %v..."), c, E(t)->origin, vel, mid));
+		bi::dprint (bi::sprintf (qstr::flailhead_hit_case_g_from_v, c, E(t)->origin, vel, mid));
 		// vr_propimp_fh_phase = 2;
 		G->vr_propimp_fh_phase = 2.0f;
 		// vr_propimp_fh_frames = 0;
@@ -2082,47 +2231,47 @@ void VR_PropImp_FhStep ()
 		// string what = crate ? "small crate" : "flail head";
 		if (crate != 0.0f)
 		{
-			ternary_77539 = QSTR(71116, "small crate");
+			ternary_77539 = qstr::small_crate.id ();
 		}
 		else
 		{
-			ternary_77539 = QSTR(70820, "flail head");
+			ternary_77539 = qstr::flail_head.id ();
 		}
 		what = ternary_77539;
 		// string how = c == 6 ? "thrown" : "flung";
 		if (c == 6.0f)
 		{
-			ternary_77541 = QSTR(55241, "thrown");
+			ternary_77541 = qstr::thrown.id ();
 		}
 		else
 		{
-			ternary_77541 = QSTR(71164, "flung");
+			ternary_77541 = qstr::flung.id ();
 		}
 		how = ternary_77541;
 		// string into = onYou ? "you" : "a grunt";
 		if (onYou != 0.0f)
 		{
-			ternary_77543 = QSTR(55862, "you");
+			ternary_77543 = qstr::you.id ();
 		}
 		else
 		{
-			ternary_77543 = QSTR(71165, "a grunt");
+			ternary_77543 = qstr::a_grunt.id ();
 		}
 		into = ternary_77543;
 		// if(c == 7) { what = "your hand's flail head"; }
 		if (c == 7.0f)
 		{
-			what = QSTR(71166, "your hand's flail head");
+			what = qstr::your_hand_s_flail_head.id ();
 		}
 		// if(c == 9) { what = "its own dropped flail head"; }
 		if (c == 9.0f)
 		{
-			what = QSTR(71167, "its own dropped flail head");
+			what = qstr::its_own_dropped_flail_head.id ();
 		}
 		// bprint(sprintf("flailhead_hit: %s (%.1f kg) %s at %g m/s into %s", what, vr_propimp_fh_mass, how, speed, into));
-		bi::bprint (bi::sprintf (QSTRS(71168, "flailhead_hit: %s (%.1f kg) %s at %g m/s into %s"), what, G->vr_propimp_fh_mass, how, speed, into));
+		bi::bprint (bi::sprintf (qstr::flailhead_hit_s_1f_kg_s, what, G->vr_propimp_fh_mass, how, speed, into));
 		// bprint(sprintf(": %.1f damage, %g hits, %g spared\n", dmg, vr_propimp_fh_hits, spared));
-		bi::bprint (bi::sprintf (QSTRS(71169, ": %.1f damage, %g hits, %g spared\n"), dmg, G->vr_propimp_fh_hits, spared));
+		bi::bprint (bi::sprintf (qstr::n1f_damage_g_hits_g_spared, dmg, G->vr_propimp_fh_hits, spared));
 		// float ok = -1;
 		ok = -1.0f;
 		// if(c < 6 && !crate)
@@ -2152,22 +2301,22 @@ void VR_PropImp_FhStep ()
 			// vr_propimp_fh_headdmg, vr_propimp_fh_headhits, dmg, ratio, dmg > 0 ? "" : ", the crate missed",
 			if (dmg > 0.0f)
 			{
-				ternary_77547 = QSTR(53425, "");
+				ternary_77547 = qstr::empty.id ();
 			}
 			else
 			{
-				ternary_77547 = QSTR(71158, ", the crate missed");
+				ternary_77547 = qstr::the_crate_missed.id ();
 				// ok ? "passed" : "FAILED"));
 			}
 			if (ok != 0.0f)
 			{
-				ternary_77548 = QSTR(71159, "passed");
+				ternary_77548 = qstr::passed.id ();
 			}
 			else
 			{
-				ternary_77548 = QSTR(71160, "FAILED");
+				ternary_77548 = qstr::failed.id ();
 			}
-			bi::bprint (bi::sprintf (QSTRS(71170, "flailhead_hit: flung at %g m/s: head %.1f (%g hits), crate %..."), speed, G->vr_propimp_fh_headdmg, G->vr_propimp_fh_headhits, dmg, ratio, ternary_77547, ternary_77548));
+			bi::bprint (bi::sprintf (qstr::flailhead_hit_flung_at_g_m, speed, G->vr_propimp_fh_headdmg, G->vr_propimp_fh_headhits, dmg, ratio, ternary_77547, ternary_77548));
 			// else if(c == 6 || c == 8)
 		}
 		else if ((c == 6.0f) || (c == 8.0f))
@@ -2190,13 +2339,13 @@ void VR_PropImp_FhStep ()
 				// bprint(sprintf("flailhead_hit: case %g: %s\n", c, ok ? "passed" : "FAILED"));
 				if (ok != 0.0f)
 				{
-					ternary_77549 = QSTR(71159, "passed");
+					ternary_77549 = qstr::passed.id ();
 				}
 				else
 				{
-					ternary_77549 = QSTR(71160, "FAILED");
+					ternary_77549 = qstr::failed.id ();
 				}
-				bi::bprint (bi::sprintf (QSTRS(71171, "flailhead_hit: case %g: %s\n"), c, ternary_77549));
+				bi::bprint (bi::sprintf (qstr::flailhead_hit_case_g_s_nl, c, ternary_77549));
 			}
 			// VR_Test_Count(ok);
 			qc::VR_Test_Count(ok);
@@ -2222,7 +2371,7 @@ void VR_PropImp_FhStep ()
 		// vr_propimp_fh_on = FALSE;
 		G->vr_propimp_fh_on = G->cVR_OffHand;
 		// cvar_set("vr_flail_chain", ftos(vr_propimp_fh_chain));
-		bi::cvar_set (QSTRS(52163, "vr_flail_chain"), Str (QI (bi::ftos (G->vr_propimp_fh_chain).bits ())));
+		bi::cvar_set (qstr::vr_flail_chain, Str (QI (bi::ftos (G->vr_propimp_fh_chain).bits ())));
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
 	}
@@ -2278,7 +2427,7 @@ void VR_PropImp_MtStep ()
 		// self = spawn();
 		G->self = Ent (bi::spawn ().ofs ());
 		// self.classname = "monster_army";
-		game::self ().set (&qfields::classname, QSTRS(53651, "monster_army"));
+		game::self ().set (&qfields::classname, qstr::monster_army);
 		// setorigin(self, vr_propimp_mt_at.origin + fwd * 200);
 		bi::setorigin (G->self, E(G->vr_propimp_mt_at)->origin + (fwd * 200.0f));
 		// self.angles_y = vr_propimp_mt_at.angles_y + 180;
@@ -2393,20 +2542,20 @@ void VR_PropImp_MtStep ()
 	ok = t0 && QF(t1);
 	// bprint(strcat(sprintf("magthrow: %s (%.2f kg, Throw Damage x%.2f) at %g m/s into a grunt: ", t.model, propvalue(t, "mass"),
 	// propvalue(t, "throw_dmg"), VR_PROPIMP_MT_SPEED),
-	t0 = bi::propvalue (Ent (t), QSTRS(54238, "mass"));
-	bi::propvalue (Ent (t), QSTRS(54241, "throw_dmg"));
-	bi::sprintf (QSTRS(71172, "magthrow: %s (%.2f kg, Throw Damage x%.2f) at %g m/s into a ..."), E(t)->model.bits (), t0, F(OFS_RETURN), G->VR_GRAB_GRENADE_POUCH_);
+	t0 = bi::propvalue (Ent (t), qstr::mass);
+	bi::propvalue (Ent (t), qstr::throw_dmg);
+	bi::sprintf (qstr::magthrow_s_2f_kg_throw_damage, E(t)->model.bits (), t0, F(OFS_RETURN), G->VR_GRAB_GRENADE_POUCH_);
 	// ok ? "passed" : "FAILED")));
 	t1 = QI(F(OFS_RETURN));
 	if (ok != 0.0f)
 	{
-		ternary_77520 = QSTR(71159, "passed");
+		ternary_77520 = qstr::passed.id ();
 	}
 	else
 	{
-		ternary_77520 = QSTR(71160, "FAILED");
+		ternary_77520 = qstr::failed.id ();
 	}
-	bi::sprintf (QSTRS(71173, "%.1f damage after %g frames; flinch %g, pain for %.2f s: %s\n"), dmg, G->vr_propimp_mt_frames, flinch, pain, ternary_77520);
+	bi::sprintf (qstr::n1f_damage_after_g_frames_flinch, dmg, G->vr_propimp_mt_frames, flinch, pain, ternary_77520);
 	bi::bprint (bi::strcat (Str (t1), Str (QI (F(OFS_RETURN)))));
 	// VR_Test_Count(ok);
 	qc::VR_Test_Count(ok);
@@ -2436,16 +2585,16 @@ Str VR_GT_PropName (float xPk)
 	// return xPk == 0 ? "barrel" : (xPk == 1 ? "small crate" : "large crate");
 	if (xPk == 0.0f)
 	{
-		ternary = QSTR(61311, "barrel");
+		ternary = qstr::barrel.id ();
 		return Str (ternary);
 	}
 	if (xPk == 1.0f)
 	{
-		ternary_77501 = QSTR(71116, "small crate");
+		ternary_77501 = qstr::small_crate.id ();
 	}
 	else
 	{
-		ternary_77501 = QSTR(71174, "large crate");
+		ternary_77501 = qstr::large_crate.id ();
 	}
 	ternary = ternary_77501;
 	return Str (ternary);
@@ -2483,28 +2632,28 @@ Str VR_GT_WeaponName (float xW)
 	// return xW == 0 ? "fist" : (xW == 1 ? "axe" : (xW == 2 ? "crowbar" : (xW == 3 ? "knight's sword" : "war hammer")));
 	if (xW == 0.0f)
 	{
-		ternary = QSTR(57738, "fist");
+		ternary = qstr::fist.id ();
 		return Str (ternary);
 	}
 	if (xW == 1.0f)
 	{
-		ternary_77501 = QSTR(59883, "axe");
+		ternary_77501 = qstr::axe.id ();
 	}
 	else
 	{
 		if (xW == 2.0f)
 		{
-			ternary_77502 = QSTR(57739, "crowbar");
+			ternary_77502 = qstr::crowbar.id ();
 		}
 		else
 		{
 			if (xW == 3.0f)
 			{
-				ternary_77503 = QSTR(59826, "knight's sword");
+				ternary_77503 = qstr::knight_s_sword.id ();
 			}
 			else
 			{
-				ternary_77503 = QSTR(71175, "war hammer");
+				ternary_77503 = qstr::war_hammer.id ();
 			}
 			ternary_77502 = ternary_77503;
 		}
@@ -2524,30 +2673,30 @@ float VR_GT_WeaponDamage (float xW)
 	// string model = xW == 0 ? "progs/hand.mdl" : (xW == 1 ? "progs/v_axe.mdl" : (xW == 2 ? "progs/v_crowbar.mdl" :
 	if (xW == 0.0f)
 	{
-		ternary = QSTR(54083, "progs/hand.mdl");
+		ternary = qstr::progs_hand_mdl.id ();
 	}
 	else
 	{
 		if (xW == 1.0f)
 		{
-			ternary_77502 = QSTR(54087, "progs/v_axe.mdl");
+			ternary_77502 = qstr::progs_v_axe_mdl.id ();
 		}
 		else
 		{
 			if (xW == 2.0f)
 			{
-				ternary_77503 = QSTR(54135, "progs/v_crowbar.mdl");
+				ternary_77503 = qstr::progs_v_crowbar_mdl.id ();
 				// (xW == 3 ? "progs/v_ksword.mdl" : "progs/v_hammer.mdl")));
 			}
 			else
 			{
 				if (xW == 3.0f)
 				{
-					ternary_77504 = QSTR(53589, "progs/v_ksword.mdl");
+					ternary_77504 = qstr::progs_v_ksword_mdl.id ();
 				}
 				else
 				{
-					ternary_77504 = QSTR(54090, "progs/v_hammer.mdl");
+					ternary_77504 = qstr::progs_v_hammer_mdl.id ();
 				}
 				ternary_77503 = ternary_77504;
 			}
@@ -2598,8 +2747,8 @@ float VR_GT_WeaponDamage (float xW)
 	}
 	base = ternary_77506;
 	// return base * weaponvalue(model, "w_meleedmg") * weightdamage(weaponvalue(model, "w_mass")) *
-	t0 = base * bi::weaponvalue (Str (model), QSTRS(54356, "w_meleedmg"));
-	t0 = t0 * bi::weightdamage (bi::weaponvalue (Str (model), QSTRS(54222, "w_mass")));
+	t0 = base * bi::weaponvalue (Str (model), qstr::w_meleedmg);
+	t0 = t0 * bi::weightdamage (bi::weaponvalue (Str (model), qstr::w_mass));
 	// cvar_hget(cvarh_vr_melee_dmg_multiplier);
 	t0 = t0 * qbi::cvar_hget(G->cvarh_vr_melee_dmg_multiplier);
 	return t0;
@@ -2664,29 +2813,29 @@ float VR_GT_Row (float n)
 		// string how = s == 0 ? "light" : (s == 1 ? "firm" : (s == 2 ? "hardest" : (s == 3 ? "hardest at the head" : "a counter, hardest at the head")));
 		if (s == 0.0f)
 		{
-			ternary_77508 = QSTR(56715, "light");
+			ternary_77508 = qstr::light.id ();
 		}
 		else
 		{
 			if (s == 1.0f)
 			{
-				ternary_77509 = QSTR(71176, "firm");
+				ternary_77509 = qstr::firm.id ();
 			}
 			else
 			{
 				if (s == 2.0f)
 				{
-					ternary_77510 = QSTR(71177, "hardest");
+					ternary_77510 = qstr::hardest.id ();
 				}
 				else
 				{
 					if (s == 3.0f)
 					{
-						ternary_77511 = QSTR(71178, "hardest at the head");
+						ternary_77511 = qstr::hardest_at_the_head.id ();
 					}
 					else
 					{
-						ternary_77511 = QSTR(71179, "a counter, hardest at the head");
+						ternary_77511 = qstr::a_counter_hardest_at_the_head.id ();
 					}
 					ternary_77510 = ternary_77511;
 				}
@@ -2701,7 +2850,7 @@ float VR_GT_Row (float n)
 		G->vr_gt_dmg = qc::VR_GT_WeaponDamage(w) * strength;
 		// vr_gt_name = sprintf("%s, %s (x%.2f)", VR_GT_WeaponName(w), how, strength);
 		I(OFS_RETURN) = qc::VR_GT_WeaponName(w).id ();
-		G->vr_gt_name = game::Str (bi::sprintf (QSTRS(71180, "%s, %s (x%.2f)"), F(OFS_RETURN), how, strength).id ());
+		G->vr_gt_name = game::Str (bi::sprintf (qstr::s_s_x_2f, F(OFS_RETURN), how, strength).id ());
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -2732,7 +2881,7 @@ float VR_GT_Row (float n)
 		G->vr_gt_dmg = t0 * qbi::cvar_hget(G->cvarh_vr_quad_melee_damage);
 		// vr_gt_name = sprintf("%s under Quad (x%.2f)", VR_GT_WeaponName(qw), qs);
 		I(OFS_RETURN) = qc::VR_GT_WeaponName(qw).id ();
-		G->vr_gt_name = game::Str (bi::sprintf (QSTRS(71181, "%s under Quad (x%.2f)"), F(OFS_RETURN), qs).id ());
+		G->vr_gt_name = game::Str (bi::sprintf (qstr::s_under_quad_x_2f, F(OFS_RETURN), qs).id ());
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -2797,13 +2946,13 @@ float VR_GT_Row (float n)
 		t1 = qc::VR_GT_PropName(G->vr_gt_pk).bits ();
 		if (G->vr_gt_hands > 1.0f)
 		{
-			ternary_77522 = QSTR(54571, "s");
+			ternary_77522 = qstr::s.id ();
 		}
 		else
 		{
-			ternary_77522 = QSTR(53425, "");
+			ternary_77522 = qstr::empty.id ();
 		}
-		G->vr_gt_name = game::Str (bi::sprintf (QSTRS(71182, "%s thrown, %g hand%s, %g m/s"), t1, G->vr_gt_hands, ternary_77522, G->vr_gt_speed).id ());
+		G->vr_gt_name = game::Str (bi::sprintf (qstr::s_thrown_g_hand_s_g, t1, G->vr_gt_hands, ternary_77522, G->vr_gt_speed).id ());
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -2838,7 +2987,7 @@ float VR_GT_Row (float n)
 		G->vr_gt_speed = ternary_77524;
 		// vr_gt_name = sprintf("%s falling or flung, %g m/s", VR_GT_PropName(vr_gt_pk), vr_gt_speed);
 		I(OFS_RETURN) = qc::VR_GT_PropName(G->vr_gt_pk).id ();
-		G->vr_gt_name = game::Str (bi::sprintf (QSTRS(71183, "%s falling or flung, %g m/s"), F(OFS_RETURN), G->vr_gt_speed).id ());
+		G->vr_gt_name = game::Str (bi::sprintf (qstr::s_falling_or_flung_g_m, F(OFS_RETURN), G->vr_gt_speed).id ());
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -2857,7 +3006,7 @@ float VR_GT_Row (float n)
 		G->vr_gt_speed = 7.0f;
 		// vr_gt_name = sprintf("%s thrown onto a body just killed, 2 hands, 7 m/s", VR_GT_PropName(n));
 		I(OFS_RETURN) = qc::VR_GT_PropName(n).id ();
-		G->vr_gt_name = game::Str (bi::sprintf (QSTRS(71184, "%s thrown onto a body just killed, 2 hands, 7 m/s"), F(OFS_RETURN)).id ());
+		G->vr_gt_name = game::Str (bi::sprintf (qstr::s_thrown_onto_a_body_just, F(OFS_RETURN)).id ());
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -2891,7 +3040,7 @@ float VR_GT_Row (float n)
 		G->vr_gt_dmg = t0 * qbi::cvar_hget(G->cvarh_vr_carry_slam_damage);
 		// vr_gt_name = sprintf("%s slammed down (speed x%g)", VR_GT_PropName(vr_gt_pk), by);
 		I(OFS_RETURN) = qc::VR_GT_PropName(G->vr_gt_pk).id ();
-		G->vr_gt_name = game::Str (bi::sprintf (QSTRS(71185, "%s slammed down (speed x%g)"), F(OFS_RETURN), by).id ());
+		G->vr_gt_name = game::Str (bi::sprintf (qstr::s_slammed_down_speed_x_g, F(OFS_RETURN), by).id ());
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -3050,7 +3199,7 @@ float VR_GT_Deliver (Ent m)
 		least = qbi::max_(1.0f, t0);
 		// mean = cvar_hget(cvarh_vr_carry_throw_damage) * propvalue(pr, "throw_dmg") * cvar_hget(cvarh_vr_prop_impact_mult) *
 		t0 = qbi::cvar_hget(G->cvarh_vr_carry_throw_damage);
-		t0 = t0 * bi::propvalue (Ent (pr), QSTRS(54241, "throw_dmg"));
+		t0 = t0 * bi::propvalue (Ent (pr), qstr::throw_dmg);
 		t0 = t0 * qbi::cvar_hget(G->cvarh_vr_prop_impact_mult);
 		// min(vr_gt_speed * m2u / least, cvar_hget(cvarh_vr_prop_impact_speed_max)) * VR_Prop_ImpactWeight(VR_Thrown_Mass(pr));
 		t1 = QI((G->vr_gt_speed * m2u) / least);
@@ -3120,19 +3269,19 @@ void VR_GT_Step ()
 			G->vr_gt_on = G->cVR_OffHand;
 			// VR_Test_Check(vr_gt_gibbed_throw == 0, sprintf("an ordinary throw, fall or fling of a barrel or a crate never gibs (%g of %g did)", vr_gt_gibbed_throw, vr_gt_ro
 			t0 = G->vr_gt_gibbed_throw == 0.0f;
-			bi::sprintf (QSTRS(71186, "an ordinary throw, fall or fling of a barrel or a crate neve..."), G->vr_gt_gibbed_throw, G->vr_gt_rows_throw);
+			bi::sprintf (qstr::an_ordinary_throw_fall_or_fling, G->vr_gt_gibbed_throw, G->vr_gt_rows_throw);
 			qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 			// VR_Test_Check(vr_gt_gibbed_light == 0, sprintf("a fist's, axe's or crowbar's blow to the body never gibs at full health or wounded (%g of %g did)", vr_gt_gibbed
 			t0 = G->vr_gt_gibbed_light == 0.0f;
-			bi::sprintf (QSTRS(71187, "a fist's, axe's or crowbar's blow to the body never gibs at ..."), G->vr_gt_gibbed_light, G->vr_gt_rows_light);
+			bi::sprintf (qstr::a_fist_s_axe_s_or, G->vr_gt_gibbed_light, G->vr_gt_rows_light);
 			qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 			// VR_Test_Check(vr_gt_gibbed_quad > 0, sprintf("Quad still gibs (%g of %g)", vr_gt_gibbed_quad, vr_gt_rows_quad));
 			t0 = G->vr_gt_gibbed_quad > 0.0f;
-			bi::sprintf (QSTRS(71188, "Quad still gibs (%g of %g)"), G->vr_gt_gibbed_quad, G->vr_gt_rows_quad);
+			bi::sprintf (qstr::quad_still_gibs_g_of_g, G->vr_gt_gibbed_quad, G->vr_gt_rows_quad);
 			qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 			// VR_Test_Check(vr_gt_gibbed_top > 0, sprintf("the very strongest blows still gib (%g of %g)", vr_gt_gibbed_top, vr_gt_rows_top));
 			t0 = G->vr_gt_gibbed_top > 0.0f;
-			bi::sprintf (QSTRS(71189, "the very strongest blows still gib (%g of %g)"), G->vr_gt_gibbed_top, G->vr_gt_rows_top);
+			bi::sprintf (qstr::the_very_strongest_blows_still_gib, G->vr_gt_gibbed_top, G->vr_gt_rows_top);
 			qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 			// VR_Test_Verdict();
 			qc::VR_Test_Verdict();
@@ -3144,7 +3293,7 @@ void VR_GT_Step ()
 		// self = spawn();
 		G->self = Ent (bi::spawn ().ofs ());
 		// self.classname = "monster_army";
-		game::self ().set (&qfields::classname, QSTRS(53651, "monster_army"));
+		game::self ().set (&qfields::classname, qstr::monster_army);
 		// setorigin(self, vr_gt_at);
 		bi::setorigin (G->self, G->vr_gt_at);
 		// self.angles_y = oself.angles_y + 180;
@@ -3172,7 +3321,7 @@ void VR_GT_Step ()
 			if (G->vr_gt_frames > 120.0f)
 			{
 				// VR_Test_Check(FALSE, sprintf("timed out waiting for a grunt, row %g", vr_gt_row));
-				bi::sprintf (QSTRS(71190, "timed out waiting for a grunt, row %g"), G->vr_gt_row);
+				bi::sprintf (qstr::timed_out_waiting_for_a_grunt, G->vr_gt_row);
 				qc::VR_Test_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
 				// vr_gt_phase = 0;
 				G->vr_gt_phase = 0.0f;
@@ -3280,30 +3429,30 @@ void VR_GT_Step ()
 	// string fate = gibbed ? "GIBBED" : (m.vr_headless ? "dead, head popped" : (limbs ? "dead, a limb popped" :
 	if (gibbed != 0.0f)
 	{
-		ternary_77506 = QSTR(71191, "GIBBED");
+		ternary_77506 = qstr::gibbed.id ();
 	}
 	else
 	{
 		if (E(m)->vr_headless != 0.0f)
 		{
-			ternary_77507 = QSTR(71192, "dead, head popped");
+			ternary_77507 = qstr::dead_head_popped.id ();
 		}
 		else
 		{
 			if (limbs != 0.0f)
 			{
-				ternary_77508 = QSTR(71193, "dead, a limb popped");
+				ternary_77508 = qstr::dead_a_limb_popped.id ();
 				// (m.health <= 0 ? "dead, whole" : "alive")));
 			}
 			else
 			{
 				if (E(m)->health <= 0.0f)
 				{
-					ternary_77509 = QSTR(71194, "dead, whole");
+					ternary_77509 = qstr::dead_whole.id ();
 				}
 				else
 				{
-					ternary_77509 = QSTR(56219, "alive");
+					ternary_77509 = qstr::alive.id ();
 				}
 				ternary_77508 = ternary_77509;
 			}
@@ -3313,7 +3462,7 @@ void VR_GT_Step ()
 	}
 	fate = ternary_77506;
 	// m.model, m.vr_gib));
-	qc::VR_Test_Print(Str (QI(bi::sprintf (QSTRS(71195, "gibtable: hp %g | %s | %.1f damage | health %.0f | %s | %s %..."), G->vr_gt_was, G->vr_gt_name, G->vr_gt_mean, E(m)->health, fate, E(m)->model.bits (), E(m)->vr_gib).bits ())));
+	qc::VR_Test_Print(Str (QI(bi::sprintf (qstr::gibtable_hp_g_s_1f_damage, G->vr_gt_was, G->vr_gt_name, G->vr_gt_mean, E(m)->health, fate, E(m)->model.bits (), E(m)->vr_gib).bits ())));
 	// if(gibbed)
 	if (gibbed != 0.0f)
 	{
@@ -3431,7 +3580,7 @@ Str VR_PropImp_HpXyz (glm::vec3 v)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PropImp_HpXyz);
 	// string(vector v) VR_PropImp_HpXyz = { return sprintf("%g %g %g", v_x, v_y, v_z); };
-	return bi::sprintf (QSTRS(71196, "%g %g %g"), v.x, v.y, v.z);
+	return bi::sprintf (qstr::g_g_g, v.x, v.y, v.z);
 }
 
 // vr_propimpact_test.qc:1368
@@ -3521,9 +3670,9 @@ void VR_PropImp_HpStep (Ent self)
 		G->vr_propimp_hp_to = G->vr_propimp_hp_from + (fwd * 26.0f);
 		// VR_PropImp_HpXyz(vr_propimp_hp_from)));
 		I(OFS_RETURN) = qc::VR_PropImp_HpXyz(G->vr_propimp_hp_from).id ();
-		bi::localcmd (bi::sprintf (QSTRS(71197, "vr_mock_hand_glide 0\nvr_mock_hand_to main %s\nvr_mock_button ..."), F(OFS_RETURN)));
+		bi::localcmd (bi::sprintf (qstr::vr_mock_hand_glide_0_nl, F(OFS_RETURN)));
 		// t.maxs, self.origin, vr_propimp_hp_from, vr_propimp_hp_to));
-		bi::dprint (bi::sprintf (QSTRS(71198, "hugpunch: case %g, the crate at %v (box %v %v), his %v, the ..."), c, E(t)->origin, E(t)->mins, E(t)->maxs, self->origin, G->vr_propimp_hp_from, G->vr_propimp_hp_to));
+		bi::dprint (bi::sprintf (qstr::hugpunch_case_g_the_crate_at, c, E(t)->origin, E(t)->mins, E(t)->maxs, self->origin, G->vr_propimp_hp_from, G->vr_propimp_hp_to));
 		// vr_propimp_hp_phase = 1;
 		G->vr_propimp_hp_phase = 1.0f;
 		// vr_propimp_hp_frames = 0;
@@ -3546,7 +3695,7 @@ void VR_PropImp_HpStep (Ent self)
 		G->vr_propimp_hp_h0 = E(t)->health;
 		// localcmd(sprintf("vr_mock_hand_glide 0.1\nvr_mock_hand_to main %s\n", VR_PropImp_HpXyz(vr_propimp_hp_to)));
 		I(OFS_RETURN) = qc::VR_PropImp_HpXyz(G->vr_propimp_hp_to).id ();
-		bi::localcmd (bi::sprintf (QSTRS(71199, "vr_mock_hand_glide 0.1\nvr_mock_hand_to main %s\n"), F(OFS_RETURN)));
+		bi::localcmd (bi::sprintf (qstr::vr_mock_hand_glide_0_1, F(OFS_RETURN)));
 		// vr_propimp_hp_phase = 2;
 		G->vr_propimp_hp_phase = 2.0f;
 		// vr_propimp_hp_frames = 0;
@@ -3576,23 +3725,23 @@ void VR_PropImp_HpStep (Ent self)
 		// bprint(sprintf("hugpunch: %s punch %g: damage %g\n", group == 0 ? "hugging" : (group == 1 ? "hugging, from in it," : "control"),
 		if (group == 0.0f)
 		{
-			ternary_77519 = QSTR(71201, "hugging");
+			ternary_77519 = qstr::hugging.id ();
 		}
 		else
 		{
 			if (group == 1.0f)
 			{
-				ternary_77520 = QSTR(71202, "hugging, from in it,");
+				ternary_77520 = qstr::hugging_from_in_it.id ();
 			}
 			else
 			{
-				ternary_77520 = QSTR(71203, "control");
+				ternary_77520 = qstr::control.id ();
 			}
 			ternary_77519 = ternary_77520;
 			// mod(c, 4) + 1, dmg));
 		}
 		t0 = qc::mod(c, 4.0f) + 1.0f;
-		bi::bprint (bi::sprintf (QSTRS(71200, "hugpunch: %s punch %g: damage %g\n"), ternary_77519, t0, dmg));
+		bi::bprint (bi::sprintf (qstr::hugpunch_s_punch_g_damage_g, ternary_77519, t0, dmg));
 		// if(dmg > 0)
 		if (dmg > 0.0f)
 		{
@@ -3601,7 +3750,7 @@ void VR_PropImp_HpStep (Ent self)
 		}
 		// localcmd(sprintf("vr_mock_hand_glide 0.4\nvr_mock_hand_to main %s\n", VR_PropImp_HpXyz(vr_propimp_hp_from)));
 		I(OFS_RETURN) = qc::VR_PropImp_HpXyz(G->vr_propimp_hp_from).id ();
-		bi::localcmd (bi::sprintf (QSTRS(71204, "vr_mock_hand_glide 0.4\nvr_mock_hand_to main %s\n"), F(OFS_RETURN)));
+		bi::localcmd (bi::sprintf (qstr::vr_mock_hand_glide_0_4, F(OFS_RETURN)));
 		// vr_propimp_hp_phase = 3;
 		G->vr_propimp_hp_phase = 3.0f;
 		// vr_propimp_hp_frames = 0;
@@ -3633,20 +3782,20 @@ void VR_PropImp_HpStep (Ent self)
 	control = qbi::floor(G->vr_propimp_hp_hits / 256.0f);
 	// VR_Test_Check(hugged == 4, sprintf("hugging the crate: %g of 4 punches land", hugged));
 	t0 = hugged == 4.0f;
-	bi::sprintf (QSTRS(71205, "hugging the crate: %g of 4 punches land"), hugged);
+	bi::sprintf (qstr::hugging_the_crate_g_of_4, hugged);
 	qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 	// VR_Test_Check(inside == 4, sprintf("hugging it, each punch from 3 units in: %g of 4 land", inside));
 	t0 = inside == 4.0f;
-	bi::sprintf (QSTRS(71206, "hugging it, each punch from 3 units in: %g of 4 land"), inside);
+	bi::sprintf (qstr::hugging_it_each_punch_from_3, inside);
 	qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 	// VR_Test_Check(control == 4, sprintf("the crate 6 units off: %g of 4 punches land", control));
 	t0 = control == 4.0f;
-	bi::sprintf (QSTRS(71207, "the crate 6 units off: %g of 4 punches land"), control);
+	bi::sprintf (qstr::the_crate_6_units_off_g, control);
 	qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 	// VR_PropImp_HpClear();
 	qc::VR_PropImp_HpClear();
 	// localcmd("vr_mock_hand_glide 0\nvr_mock_button main grip 0\n");
-	bi::localcmd (QSTRS(71208, "vr_mock_hand_glide 0\nvr_mock_button main grip 0\n"));
+	bi::localcmd (qstr::vr_mock_hand_glide_0_nl_2);
 	// vr_propimp_hp_on = FALSE;
 	G->vr_propimp_hp_on = G->cVR_OffHand;
 	// VR_Test_Verdict();
@@ -3666,7 +3815,7 @@ void VR_PropImp_TestFrame ()
 	if (G->vr_gt_on != 0.0f)
 	{
 		// p = VR_Player();
-		p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+		p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 		// if(p != world)
 		if (p != G->world.ofs ())
 		{
@@ -3684,7 +3833,7 @@ void VR_PropImp_TestFrame ()
 	if (G->vr_propimp_ft_on != 0.0f)
 	{
 		// p = VR_Player();
-		p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+		p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 		// if(p != world)
 		if (p != G->world.ofs ())
 		{
@@ -3702,7 +3851,7 @@ void VR_PropImp_TestFrame ()
 	if (G->vr_propimp_fh_on != 0.0f)
 	{
 		// p = VR_Player();
-		p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+		p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 		// if(p != world)
 		if (p != G->world.ofs ())
 		{
@@ -3720,7 +3869,7 @@ void VR_PropImp_TestFrame ()
 	if (G->vr_propimp_mt_on != 0.0f)
 	{
 		// p = VR_Player();
-		p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+		p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 		// if(p != world)
 		if (p != G->world.ofs ())
 		{
@@ -3738,7 +3887,7 @@ void VR_PropImp_TestFrame ()
 	if (G->vr_propimp_hp_on != 0.0f)
 	{
 		// p = VR_Player();
-		p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+		p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 		// if(p != world)
 		if (p != G->world.ofs ())
 		{
@@ -3756,7 +3905,7 @@ void VR_PropImp_TestFrame ()
 	if (G->vr_propimp_bl_next && (G->time >= G->vr_propimp_bl_next))
 	{
 		// p = VR_Player();
-		p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+		p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 		// if(p != world)
 		if (p != G->world.ofs ())
 		{
@@ -3774,7 +3923,7 @@ void VR_PropImp_TestFrame ()
 	if (G->vr_propimp_lt_next && (G->time >= G->vr_propimp_lt_next))
 	{
 		// p = VR_Player();
-		p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+		p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 		// if(p != world)
 		if (p != G->world.ofs ())
 		{
@@ -3797,9 +3946,9 @@ void VR_PropImp_TestFrame ()
 		return;
 	}
 	// cvar_set("vr_prop_impact_test", "0");
-	bi::cvar_set (QSTRS(52832, "vr_prop_impact_test"), QSTRS(53525, "0"));
+	bi::cvar_set (qstr::vr_prop_impact_test, qstr::n0);
 	// p = VR_Player();
-	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// if(p == world)
 	if (p == G->world.ofs ())
 	{
@@ -3826,7 +3975,7 @@ void VR_PropImp_TestFrame ()
 		break;
 	case 7:
 		// VR_Test_BeginFlags("gibtable", VR_TEST_LOUD);
-		qc::VR_Test_BeginFlags(QSTRS(71209, "gibtable"), G->TRUE_);
+		qc::VR_Test_BeginFlags(qstr::gibtable, G->TRUE_);
 		// vr_gt_on = TRUE;
 		G->vr_gt_on = G->TRUE_;
 		// vr_gt_row = 0;
@@ -3863,14 +4012,14 @@ void VR_PropImp_TestFrame ()
 		// vr_propimp_ft_phase = 0;
 		G->vr_propimp_ft_phase = 0.0f;
 		// VR_Test_BeginFlags("fueltankhit", VR_TEST_LOUD);
-		qc::VR_Test_BeginFlags(QSTRS(71210, "fueltankhit"), G->TRUE_);
+		qc::VR_Test_BeginFlags(qstr::fueltankhit, G->TRUE_);
 		// if(!vr_propimp_ft_at)
 		if (!G->vr_propimp_ft_at)
 		{
 			// vr_propimp_ft_at = spawn();
 			G->vr_propimp_ft_at = Ent (bi::spawn ().ofs ());
 			// vr_propimp_ft_at.classname = "vr_propimp_ft_at";
-			G->vr_propimp_ft_at.set (&qfields::classname, QSTRS(71211, "vr_propimp_ft_at"));
+			G->vr_propimp_ft_at.set (&qfields::classname, qstr::vr_propimp_ft_at);
 		}
 		// setorigin(vr_propimp_ft_at, self.origin);
 		bi::setorigin (G->vr_propimp_ft_at, E(G->self)->origin);
@@ -3880,7 +4029,7 @@ void VR_PropImp_TestFrame ()
 		// vr_propimp_ft_rope = cvar_hget(cvarh_vr_adgun_tank_rope);
 		G->vr_propimp_ft_rope = qbi::cvar_hget(G->cvarh_vr_adgun_tank_rope);
 		// cvar_set("vr_adgun_tank_rope", "3");
-		bi::cvar_set (QSTRS(51174, "vr_adgun_tank_rope"), QSTRS(54890, "3"));
+		bi::cvar_set (qstr::vr_adgun_tank_rope, qstr::n3);
 		// else if(ask == 5)
 		break;
 	case 5:
@@ -3893,14 +4042,14 @@ void VR_PropImp_TestFrame ()
 		// vr_propimp_fh_phase = 0;
 		G->vr_propimp_fh_phase = 0.0f;
 		// VR_Test_BeginFlags("flailhead_hit", VR_TEST_LOUD);
-		qc::VR_Test_BeginFlags(QSTRS(71212, "flailhead_hit"), G->TRUE_);
+		qc::VR_Test_BeginFlags(qstr::flailhead_hit, G->TRUE_);
 		// if(!vr_propimp_fh_at)
 		if (!G->vr_propimp_fh_at)
 		{
 			// vr_propimp_fh_at = spawn();
 			G->vr_propimp_fh_at = Ent (bi::spawn ().ofs ());
 			// vr_propimp_fh_at.classname = "vr_propimp_fh_at";
-			G->vr_propimp_fh_at.set (&qfields::classname, QSTRS(71213, "vr_propimp_fh_at"));
+			G->vr_propimp_fh_at.set (&qfields::classname, qstr::vr_propimp_fh_at);
 		}
 		// setorigin(vr_propimp_fh_at, self.origin);
 		bi::setorigin (G->vr_propimp_fh_at, E(G->self)->origin);
@@ -3912,7 +4061,7 @@ void VR_PropImp_TestFrame ()
 		// vr_propimp_fh_health = self.health;
 		G->vr_propimp_fh_health = E(G->self)->health;
 		// cvar_set("vr_flail_chain", "2");
-		bi::cvar_set (QSTRS(52163, "vr_flail_chain"), QSTRS(54925, "2"));
+		bi::cvar_set (qstr::vr_flail_chain, qstr::n2);
 		// else if(ask == 8)
 		break;
 	case 8:
@@ -3938,7 +4087,7 @@ void VR_PropImp_TestFrame ()
 		v0.z = 0.0f;
 		G->vr_propimp_hp_fwd = v0;
 		// VR_Test_BeginFlags("hugpunch", VR_TEST_LOUD);
-		qc::VR_Test_BeginFlags(QSTRS(71214, "hugpunch"), G->TRUE_);
+		qc::VR_Test_BeginFlags(qstr::hugpunch, G->TRUE_);
 		// else if(ask == 6)
 		break;
 	case 6:
@@ -3951,14 +4100,14 @@ void VR_PropImp_TestFrame ()
 		// vr_propimp_mt_phase = 0;
 		G->vr_propimp_mt_phase = 0.0f;
 		// VR_Test_BeginFlags("magthrow", VR_TEST_LOUD);
-		qc::VR_Test_BeginFlags(QSTRS(71215, "magthrow"), G->TRUE_);
+		qc::VR_Test_BeginFlags(qstr::magthrow, G->TRUE_);
 		// if(!vr_propimp_mt_at)
 		if (!G->vr_propimp_mt_at)
 		{
 			// vr_propimp_mt_at = spawn();
 			G->vr_propimp_mt_at = Ent (bi::spawn ().ofs ());
 			// vr_propimp_mt_at.classname = "vr_propimp_mt_at";
-			G->vr_propimp_mt_at.set (&qfields::classname, QSTRS(71216, "vr_propimp_mt_at"));
+			G->vr_propimp_mt_at.set (&qfields::classname, qstr::vr_propimp_mt_at);
 		}
 		// setorigin(vr_propimp_mt_at, self.origin);
 		bi::setorigin (G->vr_propimp_mt_at, E(G->self)->origin);

@@ -153,6 +153,152 @@ constexpr int T_Damage_VRMelee = 731;
 constexpr int VR_ExplosionRumble = 732;
 constexpr int T_RadiusDamage = 733;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm a_blast_of_g_s {53768}; // "a blast of %g (%s)"
+constexpr game::StrImm a_blow_landed {53836}; // "a blow landed"
+constexpr game::StrImm ahead {53784}; // ", ahead "
+constexpr game::StrImm along_ahead_left_up {53789}; // ", along (ahead left up) "
+constexpr game::StrImm arms {53816}; // "arms"
+constexpr game::StrImm at {53810}; // " at "
+constexpr game::StrImm blade_first {53764}; // "blade first"
+constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
+constexpr game::StrImm bounds_check_failed_nl {76599}; // "bounds check failed\n"
+constexpr game::StrImm buzzsaw {53699}; // "buzzsaw"
+constexpr game::StrImm climb_knocked_off_the_hold_by {53766}; // "climb: knocked off the hold by %s\n"
+constexpr game::StrImm cooldown {53817}; // "cooldown"
+constexpr game::StrImm corpse {53725}; // "corpse: "
+constexpr game::StrImm corpse_s_dies_whole_vr_corpse {53724}; // "corpse: %s dies whole (vr_corpse_nogib 2; health %.0f)\n"
+constexpr game::StrImm corpse_s_hit_by_s_s {53740}; // "corpse: %s hit by %s (%s x%.2f) for %.1f, never gibbed (v..."
+constexpr game::StrImm corpse_s_hit_by_s_s_2 {53741}; // "corpse: %s hit by %s (%s x%.2f) for %.1f, %.1f left%s\n"
+constexpr game::StrImm damage_nl {53754}; // " damage\n"
+constexpr game::StrImm damage_s_g_by_a_melee {53837}; // "damage: %s %g by a melee blow (part %g x%.2f at %v), heal..."
+constexpr game::StrImm damage_s_g_by_s_part {53832}; // "damage: %s %g by %s (part %g at %v), health %g\n"
+constexpr game::StrImm degrees {53811}; // " degrees, "
+constexpr game::StrImm demon_dland2_wav {53818}; // "demon/dland2.wav"
+constexpr game::StrImm dirparry_s_s_swing_already_stopped {53808}; // "dirparry: %s's swing already stopped: nothing lands\n"
+constexpr game::StrImm dying {53726}; // " dying, "
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm exhausted_the_blow_knocks_the_weapon {53830}; // "Exhausted: the blow knocks the weapon out of your hand!\n"
+constexpr game::StrImm fall_s_landed_at_g_u {53748}; // "fall: %s landed at %g u/s (a %g unit drop): %g damage%s\n"
+constexpr game::StrImm fisthit_wav {53746}; // "fisthit.wav"
+constexpr game::StrImm flatfists_parry_g_s_damage_g {53824}; // "flatfists: parry %g (%s), damage %g -> %g\n"
+constexpr game::StrImm flatguard_parry_g_s_nl {53829}; // "flatguard: parry %g (%s)\n"
+constexpr game::StrImm flinch {53796}; // "flinch"
+constexpr game::StrImm func_axe_button {53772}; // "func_axe_button"
+constexpr game::StrImm func_explode {53698}; // "func_explode"
+constexpr game::StrImm gib_speed_x_2f_nl {53744}; // ", gib speed x%.2f)\n"
+constexpr game::StrImm gibbed_kills {53743}; // " gibbed (kills: "
+constexpr game::StrImm health {53788}; // ", health "
+constexpr game::StrImm heavy_stagger {53798}; // "heavy stagger"
+constexpr game::StrImm hipitems_empathy2_wav {53770}; // "hipitems/empathy2.wav"
+constexpr game::StrImm hit {53771}; // "hit"
+constexpr game::StrImm items_damage3_wav {53834}; // "items/damage3.wav"
+constexpr game::StrImm items_protect3_wav {53769}; // "items/protect3.wav"
+constexpr game::StrImm kill_push_s_by_s_g {53833}; // "kill push: %s by %s (%g damage): x%.2f\n"
+constexpr game::StrImm knocked_down {53749}; // " (knocked down)"
+constexpr game::StrImm landed_from {53752}; // " landed from "
+constexpr game::StrImm lies_still {53737}; // " lies still, "
+constexpr game::StrImm melee_debug_strength_x_zone_2f {53676}; // "melee debug: strength x zone %.2f capped to %.2f (vr_mele..."
+constexpr game::StrImm monster_armagon {53658}; // "monster_armagon"
+constexpr game::StrImm monster_army {53651}; // "monster_army"
+constexpr game::StrImm monster_demon1 {53520}; // "monster_demon1"
+constexpr game::StrImm monster_dog {53519}; // "monster_dog"
+constexpr game::StrImm monster_dragon {53660}; // "monster_dragon"
+constexpr game::StrImm monster_fish {53523}; // "monster_fish"
+constexpr game::StrImm monster_gremlin {53518}; // "monster_gremlin"
+constexpr game::StrImm monster_hell_knight {53638}; // "monster_hell_knight"
+constexpr game::StrImm monster_knight {53524}; // "monster_knight"
+constexpr game::StrImm monster_morph {53776}; // "monster_morph"
+constexpr game::StrImm monster_mummy {53721}; // "monster_mummy"
+constexpr game::StrImm monster_ogre {53624}; // "monster_ogre"
+constexpr game::StrImm monster_ogre_marksman {53665}; // "monster_ogre_marksman"
+constexpr game::StrImm monster_scourge {53656}; // "monster_scourge"
+constexpr game::StrImm monster_shambler {53630}; // "monster_shambler"
+constexpr game::StrImm monster_super_shambler {53773}; // "monster_super_shambler"
+constexpr game::StrImm monster_super_wrath {53774}; // "monster_super_wrath"
+constexpr game::StrImm monster_sword {53775}; // "monster_sword"
+constexpr game::StrImm monster_tarbaby {53521}; // "monster_tarbaby"
+constexpr game::StrImm monster_zombie {53635}; // "monster_zombie"
+constexpr game::StrImm nl {53510}; // "\n"
+constexpr game::StrImm no_parry {53786}; // ": no parry"
+constexpr game::StrImm no_ragdoll {53801}; // " (no ragdoll)"
+constexpr game::StrImm not_blade_first {53765}; // "not blade first"
+constexpr game::StrImm off {53501}; // "off"
+constexpr game::StrImm off_level {53782}; // ": off level "
+constexpr game::StrImm off_the_attacker_s_line {53783}; // ", off the attacker's line "
+constexpr game::StrImm parries {53785}; // ": PARRIES"
+constexpr game::StrImm parry {53815}; // "parry"
+constexpr game::StrImm parry_2 {53822}; // "parry: "
+constexpr game::StrImm parry_flat_fists_crossed_arms_the {53805}; // "parry: flat fists: crossed arms, the blow from %g degrees..."
+constexpr game::StrImm parry_flat_fists_the_blow_from {53804}; // "parry: flat fists: the blow from %g degrees off the view ..."
+constexpr game::StrImm parry_flat_guard_hand_g_the {53803}; // "parry: flat guard: hand %g, the blow from %g degrees off ..."
+constexpr game::StrImm parry_flat_guard_the_blow_from {53802}; // "parry: flat guard: the blow from %g degrees off the view ..."
+constexpr game::StrImm parry_interrupt_s_recovered_its_pose {53791}; // "parry interrupt: %s recovered (its pose's stagger, %.2f s)\n"
+constexpr game::StrImm parry_interrupt_s_remaining_melee_hit {53806}; // "parry interrupt: %s remaining melee hit cancelled\n"
+constexpr game::StrImm parry_interrupt_s_staggered_2f_s {53792}; // "parry interrupt: %s staggered %.2f s (an active ragdoll)\n"
+constexpr game::StrImm parry_interrupt_s_staggered_2f_s_2 {53793}; // "parry interrupt: %s staggered %.2f s (pain frames %g from..."
+constexpr game::StrImm parry_none {53809}; // "parry: none: "
+constexpr game::StrImm parry_outcome_s_strength_2f_s {53794}; // "parry outcome: %s strength %.2f%s poise %s ratio %.2f: bl..."
+constexpr game::StrImm parry_outcome_s_strength_2f_s_2 {53799}; // "parry outcome: %s strength %.2f%s poise %g ratio %.2f: "
+constexpr game::StrImm parry_probe_hand {53780}; // "parry probe: hand "
+constexpr game::StrImm parry_s_again_2f_s_after {53813}; // "parry: %s again %.2f s after its last parried blow%s: coo..."
+constexpr game::StrImm pendulum {53701}; // "pendulum"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm player_axhit2_wav {53747}; // "player/axhit2.wav"
+constexpr game::StrImm player_udeath_wav {53745}; // "player/udeath.wav"
+constexpr game::StrImm progs_eelgib_mdl {53723}; // "progs/eelgib.mdl"
+constexpr game::StrImm progs_gib1_mdl {53702}; // "progs/gib1.mdl"
+constexpr game::StrImm progs_gib2_mdl {53703}; // "progs/gib2.mdl"
+constexpr game::StrImm progs_gib3_mdl {53704}; // "progs/gib3.mdl"
+constexpr game::StrImm progs_h_demon_mdl {53708}; // "progs/h_demon.mdl"
+constexpr game::StrImm progs_h_dog_mdl {53707}; // "progs/h_dog.mdl"
+constexpr game::StrImm progs_h_grem_mdl {53718}; // "progs/h_grem.mdl"
+constexpr game::StrImm progs_h_guard_mdl {53705}; // "progs/h_guard.mdl"
+constexpr game::StrImm progs_h_hellkn_mdl {53710}; // "progs/h_hellkn.mdl"
+constexpr game::StrImm progs_h_knight_mdl {53711}; // "progs/h_knight.mdl"
+constexpr game::StrImm progs_h_mega_mdl {53706}; // "progs/h_mega.mdl"
+constexpr game::StrImm progs_h_ogre_mdl {53709}; // "progs/h_ogre.mdl"
+constexpr game::StrImm progs_h_player_mdl {53722}; // "progs/h_player.mdl"
+constexpr game::StrImm progs_h_scourg_mdl {53719}; // "progs/h_scourg.mdl"
+constexpr game::StrImm progs_h_shal_mdl {53715}; // "progs/h_shal.mdl"
+constexpr game::StrImm progs_h_shams_mdl {53716}; // "progs/h_shams.mdl"
+constexpr game::StrImm progs_h_wizard_mdl {53717}; // "progs/h_wizard.mdl"
+constexpr game::StrImm progs_h_zombie_mdl {53720}; // "progs/h_zombie.mdl"
+constexpr game::StrImm progs_statgib1_mdl {53452}; // "progs/statgib1.mdl"
+constexpr game::StrImm progs_statgib2_mdl {53453}; // "progs/statgib2.mdl"
+constexpr game::StrImm progs_statgib3_mdl {53454}; // "progs/statgib3.mdl"
+constexpr game::StrImm progs_vr_rock1_mdl {53712}; // "progs/vr_rock1.mdl"
+constexpr game::StrImm progs_vr_rock2_mdl {53713}; // "progs/vr_rock2.mdl"
+constexpr game::StrImm progs_vr_rock3_mdl {53714}; // "progs/vr_rock3.mdl"
+constexpr game::StrImm quad_sound_s_nl {53835}; // "quad sound: %s\n"
+constexpr game::StrImm s_2f_s_s_repeat_g {53800}; // "%s %.2f s%s (repeat %g, x%.2f, timing x%.2f)\n"
+constexpr game::StrImm same_attack {53814}; // ", same attack"
+constexpr game::StrImm shove {53751}; // "shove: "
+constexpr game::StrImm shove_slide_s_went_1f_units {53755}; // "shove slide: %s went %.1f units standing\n"
+constexpr game::StrImm space {53739}; // " "
+constexpr game::StrImm stagger {53797}; // "stagger"
+constexpr game::StrImm the_blow_knocks_the_weapon_out {53831}; // "The blow knocks the weapon out of your hand!\n"
+constexpr game::StrImm throw_gib_s_struck_by_a {53763}; // "throw gib: %s struck by a thrown blade (%s): %.0f health,..."
+constexpr game::StrImm thrown_weapon {53762}; // "thrown_weapon"
+constexpr game::StrImm to_gib_box {53738}; // " to gib, box "
+constexpr game::StrImm to_gib_nl {53727}; // " to gib\n"
+constexpr game::StrImm trigger_explosion {53767}; // "trigger_explosion"
+constexpr game::StrImm two_hands {53787}; // ", two hands"
+constexpr game::StrImm two_hands_2 {53828}; // "two hands"
+constexpr game::StrImm two_hands_nl {53827}; // " (two hands)\n"
+constexpr game::StrImm units {53753}; // " units, "
+constexpr game::StrImm units_nl {53812}; // " units\n"
+constexpr game::StrImm vengeance {53700}; // "Vengeance"
+constexpr game::StrImm vr_parry_wav {53825}; // "vr/parry.wav"
+constexpr game::StrImm vr_shove {53750}; // "vr_shove"
+constexpr game::StrImm weapon {53781}; // " weapon "
+constexpr game::StrImm well_timed {53795}; // " (well timed)"
+constexpr game::StrImm with_crossed_arms_nl {53823}; // " with crossed arms\n"
+constexpr game::StrImm with_hand {53826}; // " with hand "
+constexpr game::StrImm worn_out_but_too_small_a {53742}; // " (worn out, but too small a hit to gib it)"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 using game::SelfScope;
@@ -217,7 +363,7 @@ void ArraySet_hit_s_kind (float indexs___, float value___)
 			}
 		}
 	}
-	bi::error (QSTRS(76599, "bounds check failed\n"));
+	bi::error (qstr::bounds_check_failed_nl);
 	QCPP_LEAVE(); return;
 }
 
@@ -275,7 +421,7 @@ void ArraySet_hit_s_hand (float indexs___, float value___)
 			}
 		}
 	}
-	bi::error (QSTRS(76599, "bounds check failed\n"));
+	bi::error (qstr::bounds_check_failed_nl);
 	QCPP_LEAVE(); return;
 }
 
@@ -333,7 +479,7 @@ void ArraySet_hit_s_weapon (float indexs___, int value___)
 			}
 		}
 	}
-	bi::error (QSTRS(76599, "bounds check failed\n"));
+	bi::error (qstr::bounds_check_failed_nl);
 	QCPP_LEAVE(); return;
 }
 
@@ -391,7 +537,7 @@ void ArraySet_hit_s_proj (float indexs___, float value___)
 			}
 		}
 	}
-	bi::error (QSTRS(76599, "bounds check failed\n"));
+	bi::error (qstr::bounds_check_failed_nl);
 	QCPP_LEAVE(); return;
 }
 
@@ -449,7 +595,7 @@ void ArraySet_hit_s_pos (float indexs___, glm::vec3 value___)
 			}
 		}
 	}
-	bi::error (QSTRS(76599, "bounds check failed\n"));
+	bi::error (qstr::bounds_check_failed_nl);
 	QCPP_LEAVE(); return;
 }
 
@@ -507,7 +653,7 @@ void ArraySet_hit_s_dir (float indexs___, glm::vec3 value___)
 			}
 		}
 	}
-	bi::error (QSTRS(76599, "bounds check failed\n"));
+	bi::error (qstr::bounds_check_failed_nl);
 	QCPP_LEAVE(); return;
 }
 
@@ -565,7 +711,7 @@ void ArraySet_hit_s_nobleed (float indexs___, float value___)
 			}
 		}
 	}
-	bi::error (QSTRS(76599, "bounds check failed\n"));
+	bi::error (qstr::bounds_check_failed_nl);
 	QCPP_LEAVE(); return;
 }
 
@@ -623,7 +769,7 @@ void ArraySet_hit_s_core (float indexs___, float value___)
 			}
 		}
 	}
-	bi::error (QSTRS(76599, "bounds check failed\n"));
+	bi::error (qstr::bounds_check_failed_nl);
 	QCPP_LEAVE(); return;
 }
 
@@ -670,7 +816,7 @@ void ArrayGet_hit_s_kind (float __indexg)
 			QCPP_RETURNG(g::hit_s_kind + 7); return;
 		}
 	}
-	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 8.0f));
+	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 8.0f));
 	QCPP_RETURNG(g::hit_s_kind + 7); return;
 }
 
@@ -717,7 +863,7 @@ void ArrayGet_hit_s_hand (float __indexg)
 			QCPP_RETURNG(g::hit_s_hand + 7); return;
 		}
 	}
-	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 8.0f));
+	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 8.0f));
 	QCPP_RETURNG(g::hit_s_hand + 7); return;
 }
 
@@ -764,7 +910,7 @@ void ArrayGet_hit_s_weapon (float __indexg)
 			QCPP_RETURNG(g::hit_s_weapon + 7); return;
 		}
 	}
-	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 8.0f));
+	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 8.0f));
 	QCPP_RETURNG(g::hit_s_weapon + 7); return;
 }
 
@@ -811,7 +957,7 @@ void ArrayGet_hit_s_proj (float __indexg)
 			QCPP_RETURNG(g::hit_s_proj + 7); return;
 		}
 	}
-	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 8.0f));
+	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 8.0f));
 	QCPP_RETURNG(g::hit_s_proj + 7); return;
 }
 
@@ -858,7 +1004,7 @@ void ArrayGet_hit_s_pos (float __indexg)
 			QCPP_RETURNG(g::hit_s_pos + 21); return;
 		}
 	}
-	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 8.0f));
+	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 8.0f));
 	QCPP_RETURNG(g::hit_s_pos + 21); return;
 }
 
@@ -905,7 +1051,7 @@ void ArrayGet_hit_s_dir (float __indexg)
 			QCPP_RETURNG(g::hit_s_dir + 21); return;
 		}
 	}
-	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 8.0f));
+	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 8.0f));
 	QCPP_RETURNG(g::hit_s_dir + 21); return;
 }
 
@@ -952,7 +1098,7 @@ void ArrayGet_hit_s_nobleed (float __indexg)
 			QCPP_RETURNG(g::hit_s_nobleed + 7); return;
 		}
 	}
-	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 8.0f));
+	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 8.0f));
 	QCPP_RETURNG(g::hit_s_nobleed + 7); return;
 }
 
@@ -999,7 +1145,7 @@ void ArrayGet_hit_s_core (float __indexg)
 			QCPP_RETURNG(g::hit_s_core + 7); return;
 		}
 	}
-	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 8.0f));
+	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 8.0f));
 	QCPP_RETURNG(g::hit_s_core + 7); return;
 }
 
@@ -1420,7 +1566,7 @@ float VR_Melee_CapDamage (float xDamage, float xZone)
 	if (capped != c && qbi::cvar_hget(G->cvarh_developer) >= 2.0f)
 	{
 		// dprint(sprintf("melee debug: strength x zone %.2f capped to %.2f (vr_melee_dmg_min/max)\n", c, capped));
-		bi::dprint (bi::sprintf (QSTRS(53676, "melee debug: strength x zone %.2f capped to %.2f (vr_melee_d..."), c, capped));
+		bi::dprint (bi::sprintf (qstr::melee_debug_strength_x_zone_2f, c, capped));
 	}
 	// return xDamage * capped / c;
 	return (xDamage * capped) / c;
@@ -1471,7 +1617,7 @@ void VR_Hit_End ()
 	// hit_hand = -1;
 	G->hit_hand = -1.0f;
 	// hit_weapon = "";
-	G->hit_weapon = QSTRS(53425, "");
+	G->hit_weapon = qstr::empty;
 	// hit_proj = FALSE;
 	G->hit_proj = G->cVR_OffHand;
 	// hit_pos = '0 0 0';
@@ -1632,7 +1778,7 @@ void Killed (Ent targ, Ent attacker)
 		t1 = QF(t0) != 0.0f;
 		if (QI(t1))
 		{
-			t1 = QCPP_SEQ(E(G->self)->classname, QSTR(53698, "func_explode"));
+			t1 = QCPP_SEQ(E(G->self)->classname, qstr::func_explode);
 		}
 		if (QF(t0) && t1)
 		{
@@ -1676,7 +1822,7 @@ void Killed (Ent targ, Ent attacker)
 		t1 = !qc::MGH_Active();
 		if (!QI(t1))
 		{
-			t2 = QI(QCPP_SNE(E(G->self)->classname, QSTR(53635, "monster_zombie")));
+			t2 = QI(QCPP_SNE(E(G->self)->classname, qstr::monster_zombie));
 		}
 		t1 = t1 || QF(t2);
 	}
@@ -1688,17 +1834,17 @@ void Killed (Ent targ, Ent attacker)
 		qc::WriteByte(G->VR_ATT_DAGGER_, G->SVC_KILLEDMONSTER_);
 	}
 	// if(attacker.classname == "buzzsaw" ||
-	t0 = QI(QCPP_SEQ(E(attacker)->classname, QSTR(53699, "buzzsaw")));
+	t0 = QI(QCPP_SEQ(E(attacker)->classname, qstr::buzzsaw));
 	if (!t0)
 	{
 		// attacker.classname == "Vengeance" ||
-		t1 = QCPP_SEQ(E(attacker)->classname, QSTR(53700, "Vengeance"));
+		t1 = QCPP_SEQ(E(attacker)->classname, qstr::vengeance);
 	}
 	t0 = QI(QF(t0) || t1);
 	if (!t0)
 	{
 		// attacker.classname == "pendulum")
-		t1 = QCPP_SEQ(E(attacker)->classname, QSTR(53701, "pendulum"));
+		t1 = QCPP_SEQ(E(attacker)->classname, qstr::pendulum);
 	}
 	if (QF(t0) || t1)
 	{
@@ -1777,13 +1923,13 @@ float VR_Corpse_Parts (Ent e)
 	// vr_corpse_healthh = cvarh_vr_corpse_health_grunt;
 	G->vr_corpse_healthh = G->cvarh_vr_corpse_health_grunt;
 	// vr_corpse_head = "";
-	G->vr_corpse_head = QSTRS(53425, "");
+	G->vr_corpse_head = qstr::empty;
 	// vr_corpse_gib1 = "progs/gib1.mdl";
-	G->vr_corpse_gib1 = QSTRS(53702, "progs/gib1.mdl");
+	G->vr_corpse_gib1 = qstr::progs_gib1_mdl;
 	// vr_corpse_gib2 = "progs/gib2.mdl";
-	G->vr_corpse_gib2 = QSTRS(53703, "progs/gib2.mdl");
+	G->vr_corpse_gib2 = qstr::progs_gib2_mdl;
 	// vr_corpse_gib3 = "progs/gib3.mdl";
-	G->vr_corpse_gib3 = QSTRS(53704, "progs/gib3.mdl");
+	G->vr_corpse_gib3 = qstr::progs_gib3_mdl;
 	// if(e.vr_ad_mon)
 	if (E(e)->vr_ad_mon != 0.0f)
 	{
@@ -1794,7 +1940,7 @@ float VR_Corpse_Parts (Ent e)
 	if (E(e)->th_die == G->army_die)
 	{
 		// vr_corpse_head = "progs/h_guard.mdl";
-		G->vr_corpse_head = QSTRS(53705, "progs/h_guard.mdl");
+		G->vr_corpse_head = qstr::progs_h_guard_mdl;
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -1802,7 +1948,7 @@ float VR_Corpse_Parts (Ent e)
 	if (E(e)->th_die == G->enf_die)
 	{
 		// vr_corpse_head = "progs/h_mega.mdl";
-		G->vr_corpse_head = QSTRS(53706, "progs/h_mega.mdl");
+		G->vr_corpse_head = qstr::progs_h_mega_mdl;
 		// vr_corpse_healthh = cvarh_vr_corpse_health_enforcer;
 		G->vr_corpse_healthh = G->cvarh_vr_corpse_health_enforcer;
 		// return TRUE;
@@ -1812,13 +1958,13 @@ float VR_Corpse_Parts (Ent e)
 	if (E(e)->th_die == G->dog_die)
 	{
 		// vr_corpse_head = "progs/h_dog.mdl";
-		G->vr_corpse_head = QSTRS(53707, "progs/h_dog.mdl");
+		G->vr_corpse_head = qstr::progs_h_dog_mdl;
 		// vr_corpse_healthh = cvarh_vr_corpse_health_dog;
 		G->vr_corpse_healthh = G->cvarh_vr_corpse_health_dog;
 		// vr_corpse_gib1 = "progs/gib3.mdl";
-		G->vr_corpse_gib1 = QSTRS(53704, "progs/gib3.mdl");
+		G->vr_corpse_gib1 = qstr::progs_gib3_mdl;
 		// vr_corpse_gib2 = "progs/gib3.mdl";
-		G->vr_corpse_gib2 = QSTRS(53704, "progs/gib3.mdl");
+		G->vr_corpse_gib2 = qstr::progs_gib3_mdl;
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -1826,13 +1972,13 @@ float VR_Corpse_Parts (Ent e)
 	if (E(e)->th_die == G->demon_die)
 	{
 		// vr_corpse_head = "progs/h_demon.mdl";
-		G->vr_corpse_head = QSTRS(53708, "progs/h_demon.mdl");
+		G->vr_corpse_head = qstr::progs_h_demon_mdl;
 		// vr_corpse_healthh = cvarh_vr_corpse_health_fiend;
 		G->vr_corpse_healthh = G->cvarh_vr_corpse_health_fiend;
 		// vr_corpse_gib2 = "progs/gib1.mdl";
-		G->vr_corpse_gib2 = QSTRS(53702, "progs/gib1.mdl");
+		G->vr_corpse_gib2 = qstr::progs_gib1_mdl;
 		// vr_corpse_gib3 = "progs/gib1.mdl";
-		G->vr_corpse_gib3 = QSTRS(53702, "progs/gib1.mdl");
+		G->vr_corpse_gib3 = qstr::progs_gib1_mdl;
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -1840,13 +1986,13 @@ float VR_Corpse_Parts (Ent e)
 	if (E(e)->th_die == G->ogre_die)
 	{
 		// vr_corpse_head = "progs/h_ogre.mdl";
-		G->vr_corpse_head = QSTRS(53709, "progs/h_ogre.mdl");
+		G->vr_corpse_head = qstr::progs_h_ogre_mdl;
 		// vr_corpse_healthh = cvarh_vr_corpse_health_ogre;
 		G->vr_corpse_healthh = G->cvarh_vr_corpse_health_ogre;
 		// vr_corpse_gib1 = "progs/gib3.mdl";
-		G->vr_corpse_gib1 = QSTRS(53704, "progs/gib3.mdl");
+		G->vr_corpse_gib1 = qstr::progs_gib3_mdl;
 		// vr_corpse_gib2 = "progs/gib3.mdl";
-		G->vr_corpse_gib2 = QSTRS(53704, "progs/gib3.mdl");
+		G->vr_corpse_gib2 = qstr::progs_gib3_mdl;
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -1854,7 +2000,7 @@ float VR_Corpse_Parts (Ent e)
 	if (E(e)->th_die == G->rknight_die)
 	{
 		// vr_corpse_head = "progs/h_hellkn.mdl";
-		G->vr_corpse_head = QSTRS(53710, "progs/h_hellkn.mdl");
+		G->vr_corpse_head = qstr::progs_h_hellkn_mdl;
 		// vr_corpse_healthh = cvarh_vr_corpse_health_hellknight;
 		G->vr_corpse_healthh = G->cvarh_vr_corpse_health_hellknight;
 		// return TRUE;
@@ -1871,11 +2017,11 @@ float VR_Corpse_Parts (Ent e)
 		// vr_corpse_head = e.th_die == knight_die ? "progs/h_knight.mdl" : "progs/h_hellkn.mdl";
 		if (E(e)->th_die == G->knight_die)
 		{
-			ternary = QSTR(53711, "progs/h_knight.mdl");
+			ternary = qstr::progs_h_knight_mdl.id ();
 		}
 		else
 		{
-			ternary = QSTR(53710, "progs/h_hellkn.mdl");
+			ternary = qstr::progs_h_hellkn_mdl.id ();
 		}
 		G->vr_corpse_head = game::Str (ternary);
 		// vr_corpse_healthh = e.th_die == knight_die ? cvarh_vr_corpse_health_knight : cvarh_vr_corpse_health_hellknight;
@@ -1891,11 +2037,11 @@ float VR_Corpse_Parts (Ent e)
 		// if(e.spawnflags & 2) // a statue
 		if (!((float)((int)E(e)->spawnflags & (int)2.0f) != 0.0f)) goto s89416;
 		// vr_corpse_gib1 = VR_StatueFile("progs/statgib1.mdl", "progs/vr_rock1.mdl");
-		G->vr_corpse_gib1 = qc::VR_StatueFile(QSTRS(53452, "progs/statgib1.mdl"), QSTRS(53712, "progs/vr_rock1.mdl"));
+		G->vr_corpse_gib1 = qc::VR_StatueFile(qstr::progs_statgib1_mdl, qstr::progs_vr_rock1_mdl);
 		// vr_corpse_gib2 = VR_StatueFile("progs/statgib2.mdl", "progs/vr_rock2.mdl");
-		G->vr_corpse_gib2 = qc::VR_StatueFile(QSTRS(53453, "progs/statgib2.mdl"), QSTRS(53713, "progs/vr_rock2.mdl"));
+		G->vr_corpse_gib2 = qc::VR_StatueFile(qstr::progs_statgib2_mdl, qstr::progs_vr_rock2_mdl);
 		// vr_corpse_gib3 = VR_StatueFile("progs/statgib3.mdl", "progs/vr_rock3.mdl");
-		G->vr_corpse_gib3 = qc::VR_StatueFile(QSTRS(53454, "progs/statgib3.mdl"), QSTRS(53714, "progs/vr_rock3.mdl"));
+		G->vr_corpse_gib3 = qc::VR_StatueFile(qstr::progs_statgib3_mdl, qstr::progs_vr_rock3_mdl);
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -1903,7 +2049,7 @@ float VR_Corpse_Parts (Ent e)
 	if (E(e)->th_die == G->shalrath_die)
 	{
 		// vr_corpse_head = "progs/h_shal.mdl";
-		G->vr_corpse_head = QSTRS(53715, "progs/h_shal.mdl");
+		G->vr_corpse_head = qstr::progs_h_shal_mdl;
 		// vr_corpse_healthh = cvarh_vr_corpse_health_vore;
 		G->vr_corpse_healthh = G->cvarh_vr_corpse_health_vore;
 		// return TRUE;
@@ -1913,7 +2059,7 @@ float VR_Corpse_Parts (Ent e)
 	if (E(e)->th_die == G->sham_die)
 	{
 		// vr_corpse_head = "progs/h_shams.mdl";
-		G->vr_corpse_head = QSTRS(53716, "progs/h_shams.mdl");
+		G->vr_corpse_head = qstr::progs_h_shams_mdl;
 		// vr_corpse_healthh = cvarh_vr_corpse_health_shambler;
 		G->vr_corpse_healthh = G->cvarh_vr_corpse_health_shambler;
 		// return TRUE;
@@ -1923,13 +2069,13 @@ float VR_Corpse_Parts (Ent e)
 	if (E(e)->th_die == G->wiz_die)
 	{
 		// vr_corpse_head = "progs/h_wizard.mdl";
-		G->vr_corpse_head = QSTRS(53717, "progs/h_wizard.mdl");
+		G->vr_corpse_head = qstr::progs_h_wizard_mdl;
 		// vr_corpse_healthh = cvarh_vr_corpse_health_scrag;
 		G->vr_corpse_healthh = G->cvarh_vr_corpse_health_scrag;
 		// vr_corpse_gib1 = "progs/gib2.mdl";
-		G->vr_corpse_gib1 = QSTRS(53703, "progs/gib2.mdl");
+		G->vr_corpse_gib1 = qstr::progs_gib2_mdl;
 		// vr_corpse_gib3 = "progs/gib2.mdl";
-		G->vr_corpse_gib3 = QSTRS(53703, "progs/gib2.mdl");
+		G->vr_corpse_gib3 = qstr::progs_gib2_mdl;
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -1942,7 +2088,7 @@ float VR_Corpse_Parts (Ent e)
 	if (t0 || QF(t1))
 	{
 		// vr_corpse_head = "";
-		G->vr_corpse_head = QSTRS(53425, "");
+		G->vr_corpse_head = qstr::empty;
 		// vr_corpse_healthh = cvarh_vr_corpse_health_fish;
 		G->vr_corpse_healthh = G->cvarh_vr_corpse_health_fish;
 		// return TRUE;
@@ -1952,13 +2098,13 @@ float VR_Corpse_Parts (Ent e)
 	if (E(e)->th_die == G->gremlin_die)
 	{
 		// vr_corpse_head = "progs/h_grem.mdl";
-		G->vr_corpse_head = QSTRS(53718, "progs/h_grem.mdl");
+		G->vr_corpse_head = qstr::progs_h_grem_mdl;
 		// vr_corpse_healthh = cvarh_vr_corpse_health_gremlin;
 		G->vr_corpse_healthh = G->cvarh_vr_corpse_health_gremlin;
 		// vr_corpse_gib2 = "progs/gib1.mdl";
-		G->vr_corpse_gib2 = QSTRS(53702, "progs/gib1.mdl");
+		G->vr_corpse_gib2 = qstr::progs_gib1_mdl;
 		// vr_corpse_gib3 = "progs/gib1.mdl";
-		G->vr_corpse_gib3 = QSTRS(53702, "progs/gib1.mdl");
+		G->vr_corpse_gib3 = qstr::progs_gib1_mdl;
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -1966,7 +2112,7 @@ float VR_Corpse_Parts (Ent e)
 	if (E(e)->th_die == G->scourge_die)
 	{
 		// vr_corpse_head = "progs/h_scourg.mdl";
-		G->vr_corpse_head = QSTRS(53719, "progs/h_scourg.mdl");
+		G->vr_corpse_head = qstr::progs_h_scourg_mdl;
 		// vr_corpse_healthh = cvarh_vr_corpse_health_scourge;
 		G->vr_corpse_healthh = G->cvarh_vr_corpse_health_scourge;
 		// return TRUE;
@@ -1976,7 +2122,7 @@ float VR_Corpse_Parts (Ent e)
 	if (E(e)->th_die == G->supsham_die)
 	{
 		// vr_corpse_head = "progs/h_shams.mdl"; // (Dawn of the Machine's super shambler: as the shambler)
-		G->vr_corpse_head = QSTRS(53716, "progs/h_shams.mdl");
+		G->vr_corpse_head = qstr::progs_h_shams_mdl;
 		// vr_corpse_healthh = cvarh_vr_corpse_health_shambler;
 		G->vr_corpse_healthh = G->cvarh_vr_corpse_health_shambler;
 		// return TRUE;
@@ -1986,9 +2132,9 @@ float VR_Corpse_Parts (Ent e)
 	if (E(e)->th_die == G->VR_Decap_ZombieDie)
 	{
 		// vr_corpse_head = "progs/h_zombie.mdl";
-		G->vr_corpse_head = QSTRS(53720, "progs/h_zombie.mdl");
+		G->vr_corpse_head = qstr::progs_h_zombie_mdl;
 		// vr_corpse_healthh = e.classname == "monster_mummy" ? cvarh_vr_corpse_health_mummy : cvarh_vr_corpse_health_zombie;
-		if (QCPP_SEQ(E(e)->classname, QSTR(53721, "monster_mummy")))
+		if (QCPP_SEQ(E(e)->classname, qstr::monster_mummy))
 		{
 			ternary_77502 = G->cvarh_vr_corpse_health_mummy;
 		}
@@ -2004,7 +2150,7 @@ float VR_Corpse_Parts (Ent e)
 	if (E(e)->vr_deathdoll)
 	{
 		// vr_corpse_head = "progs/h_player.mdl"; // (a player's ragdoll body, vr_deathdoll.qc: a grunt's corpse health)
-		G->vr_corpse_head = QSTRS(53722, "progs/h_player.mdl");
+		G->vr_corpse_head = qstr::progs_h_player_mdl;
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -2012,13 +2158,13 @@ float VR_Corpse_Parts (Ent e)
 	if (E(e)->th_die == G->eel_death)
 	{
 		// vr_corpse_head = "progs/eelgib.mdl";
-		G->vr_corpse_head = QSTRS(53723, "progs/eelgib.mdl");
+		G->vr_corpse_head = qstr::progs_eelgib_mdl;
 		// vr_corpse_healthh = cvarh_vr_corpse_health_eel;
 		G->vr_corpse_healthh = G->cvarh_vr_corpse_health_eel;
 		// vr_corpse_gib2 = "progs/gib1.mdl";
-		G->vr_corpse_gib2 = QSTRS(53702, "progs/gib1.mdl");
+		G->vr_corpse_gib2 = qstr::progs_gib1_mdl;
 		// vr_corpse_gib3 = "progs/gib1.mdl";
-		G->vr_corpse_gib3 = QSTRS(53702, "progs/gib1.mdl");
+		G->vr_corpse_gib3 = qstr::progs_gib1_mdl;
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -2068,7 +2214,7 @@ void VR_Corpse_DieWhole (Ent e)
 	if (((t0 && t1) && E(e)->health < -1.0f) && qc::VR_Corpse_Parts(e))
 	{
 		// dprint(sprintf("corpse: %s dies whole (vr_corpse_nogib 2; health %.0f)\n", e.classname, e.health));
-		bi::dprint (bi::sprintf (QSTRS(53724, "corpse: %s dies whole (vr_corpse_nogib 2; health %.0f)\n"), E(e)->classname.bits (), E(e)->health));
+		bi::dprint (bi::sprintf (qstr::corpse_s_dies_whole_vr_corpse, E(e)->classname.bits (), E(e)->health));
 		// e.health = -1;
 		e.set (&qfields::health, -1.0f);
 	}
@@ -2178,11 +2324,11 @@ void VR_Corpse_ArmDying (Ent e)
 		// e.takedamage = DAMAGE_YES; // not DAMAGE_AIM: no autoaim at it
 		e.set (&qfields::takedamage, G->TRUE_);
 		// dprint("corpse: "); dprint(e.classname); dprint(" dying, "); dprint(ftos(e.vr_corpse_hp)); dprint(" to gib\n");
-		bi::dprint (QSTRS(53725, "corpse: "));
+		bi::dprint (qstr::corpse);
 		bi::dprint (E(e)->classname);
-		bi::dprint (QSTRS(53726, " dying, "));
+		bi::dprint (qstr::dying);
 		bi::dprint (bi::ftos (E(e)->vr_corpse_hp));
-		bi::dprint (QSTRS(53727, " to gib\n"));
+		bi::dprint (qstr::to_gib_nl);
 	}
 	// e.solid = SOLID_NOT_BUT_TOUCHABLE;
 	e.set (&qfields::solid, G->AID_LAVA_NAILS_);
@@ -2375,16 +2521,16 @@ void VR_Corpse_Arm (Ent e)
 		e.set (&qfields::nextthink, 0.0f);
 	}
 	// dprint("corpse: "); dprint(e.classname); dprint(" lies still, "); dprint(ftos(e.vr_corpse_hp));
-	bi::dprint (QSTRS(53725, "corpse: "));
+	bi::dprint (qstr::corpse);
 	bi::dprint (E(e)->classname);
-	bi::dprint (QSTRS(53737, " lies still, "));
+	bi::dprint (qstr::lies_still);
 	bi::dprint (bi::ftos (E(e)->vr_corpse_hp));
 	// dprint(" to gib, box "); dprint(vtos(lo)); dprint(" "); dprint(vtos(hi)); dprint("\n");
-	bi::dprint (QSTRS(53738, " to gib, box "));
+	bi::dprint (qstr::to_gib_box);
 	bi::dprint (bi::vtos (lo));
-	bi::dprint (QSTRS(53739, " "));
+	bi::dprint (qstr::space);
 	bi::dprint (bi::vtos (hi));
-	bi::dprint (QSTRS(53510, "\n"));
+	bi::dprint (qstr::nl);
 	// };
 }
 
@@ -2738,7 +2884,7 @@ s90050:
 	if (QI(t0))
 	{
 		// inflictor.classname, kindName, kindMult, damage));
-		bi::dprint (bi::sprintf (QSTRS(53740, "corpse: %s hit by %s (%s x%.2f) for %.1f, never gibbed (vr_c..."), E(targ)->classname.bits (), E(inflictor)->classname.bits (), kindName, kindMult, damage));
+		bi::dprint (bi::sprintf (qstr::corpse_s_hit_by_s_s, E(targ)->classname.bits (), E(inflictor)->classname.bits (), kindName, kindMult, damage));
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -2764,7 +2910,7 @@ s90050:
 	// vr_corpse_last_gibbed = gibs;
 	G->vr_corpse_last_gibbed = gibs;
 	// inflictor.classname != "" ? inflictor.classname : inflictor.model, kindName, kindMult, damage,
-	if (QI(QCPP_SNE(E(inflictor)->classname, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(E(inflictor)->classname, qstr::empty)))
 	{
 		ternary = E(inflictor)->classname.id ();
 	}
@@ -2776,13 +2922,13 @@ s90050:
 	t1 = qbi::max_(0.0f, E(targ)->vr_corpse_hp);
 	if ((E(targ)->vr_corpse_hp <= 0.0f) && (!gibs))
 	{
-		ternary_77511 = QSTR(53742, " (worn out, but too small a hit to gib it)");
+		ternary_77511 = qstr::worn_out_but_too_small_a.id ();
 	}
 	else
 	{
-		ternary_77511 = QSTR(53425, "");
+		ternary_77511 = qstr::empty.id ();
 	}
-	bi::dprint (bi::sprintf (QSTRS(53741, "corpse: %s hit by %s (%s x%.2f) for %.1f, %.1f left%s\n"), E(targ)->classname.bits (), ternary, kindName, kindMult, damage, t1, ternary_77511));
+	bi::dprint (bi::sprintf (qstr::corpse_s_hit_by_s_s_2, E(targ)->classname.bits (), ternary, kindName, kindMult, damage, t1, ternary_77511));
 	// if(gibs)
 	if (gibs != 0.0f)
 	{
@@ -2815,9 +2961,9 @@ void VR_Corpse_Gib (Ent c, Ent inflictor, Ent attacker, float damage)
 		dir = qbi::normalize(v0 - ((E(inflictor)->absmin + E(inflictor)->absmax) * 0.5f));
 	}
 	// dprint("corpse: "); dprint(c.classname); dprint(" gibbed (kills: "); dprint(ftos(killed_monsters));
-	bi::dprint (QSTRS(53725, "corpse: "));
+	bi::dprint (qstr::corpse);
 	bi::dprint (E(c)->classname);
-	bi::dprint (QSTRS(53743, " gibbed (kills: "));
+	bi::dprint (qstr::gibbed_kills);
 	bi::dprint (bi::ftos (G->killed_monsters));
 	// dprint(sprintf(", gib speed x%.2f)\n", vr_gib_speed > 0 ? vr_gib_speed : 1));
 	if (G->vr_gib_speed > 0.0f)
@@ -2828,7 +2974,7 @@ void VR_Corpse_Gib (Ent c, Ent inflictor, Ent attacker, float damage)
 	{
 		ternary = 1.0f;
 	}
-	bi::dprint (bi::sprintf (QSTRS(53744, ", gib speed x%.2f)\n"), ternary));
+	bi::dprint (bi::sprintf (qstr::gib_speed_x_2f_nl, ternary));
 	// entity oldSelf = self;
 	// self = c;
 	const SelfScope selfScope (c);
@@ -2861,7 +3007,7 @@ void VR_Corpse_Gib (Ent c, Ent inflictor, Ent attacker, float damage)
 	// VR_BloodMist((self.absmin + self.absmax) * 0.5, dir, 1.5);
 	qc::VR_BloodMist((E(G->self)->absmin + E(G->self)->absmax) * 0.5f, dir, 1.5f);
 	// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::player_udeath_wav, 1.0f, G->TRUE_);
 	// ThrowGib(vr_corpse_gib1, dm);
 	qc::ThrowGib(game::self (), G->vr_corpse_gib1, dm);
 	// ThrowGib(vr_corpse_gib2, dm);
@@ -2869,7 +3015,7 @@ void VR_Corpse_Gib (Ent c, Ent inflictor, Ent attacker, float damage)
 	// ThrowGib(vr_corpse_gib3, dm);
 	qc::ThrowGib(game::self (), G->vr_corpse_gib3, dm);
 	// if(vr_corpse_head != "" && !self.vr_headless) // (beheaded: its head is gone already, vr_decap.qc)
-	t0 = QCPP_SNE(G->vr_corpse_head, QSTR(53425, ""));
+	t0 = QCPP_SNE(G->vr_corpse_head, qstr::empty);
 	if (QI(t0))
 	{
 		t1 = !E(G->self)->vr_headless;
@@ -2977,11 +3123,11 @@ void VR_Corpse_Struck (float xHand, Ent c, glm::vec3 at, glm::vec3 dir, float sp
 	t9 = (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand));
 	if ((((E(G->self)->weapon * (xHand != G->cVR_OffHand)) + (E(G->self)->weapon2 * (xHand == G->cVR_OffHand))) == 0.0f) != 0.0f)
 	{
-		ternary = QSTR(53746, "fisthit.wav");
+		ternary = qstr::fisthit_wav.id ();
 	}
 	else
 	{
-		ternary = QSTR(53747, "player/axhit2.wav");
+		ternary = qstr::player_axhit2_wav.id ();
 	}
 	qc::VR_SoundVaried(G->self, t9, Str (ternary), 0.800000012f, G->TRUE_);
 	// VR_Blunt_HitLayer(self, VRGetHandChannel(xHand), c);
@@ -3182,13 +3328,13 @@ void VR_Monster_Fall (Ent m, float xSpeed)
 	// m.vr_knockdown ? " (knocked down)" : ""));
 	if (E(m)->vr_knockdown != 0.0f)
 	{
-		ternary = QSTR(53749, " (knocked down)");
+		ternary = qstr::knocked_down.id ();
 	}
 	else
 	{
-		ternary = QSTR(53425, "");
+		ternary = qstr::empty.id ();
 	}
-	bi::dprint (bi::sprintf (QSTRS(53748, "fall: %s landed at %g u/s (a %g unit drop): %g damage%s\n"), E(m)->classname.bits (), xSpeed, drop, dmg, ternary));
+	bi::dprint (bi::sprintf (qstr::fall_s_landed_at_g_u, E(m)->classname.bits (), xSpeed, drop, dmg, ternary));
 	// T_Damage(m, world, world, dmg);
 	qc::T_Damage(m, G->world, G->world, dmg);
 	// VR_AG_FallLanded(m, xSpeed);
@@ -3221,14 +3367,14 @@ void VR_Shove_Start (Ent e, glm::vec3 xDir, float xSpeed)
 	t0 = s == G->world.ofs ();
 	if (!QI(t0))
 	{
-		t1 = QCPP_SNE(E(s)->classname, QSTR(53750, "vr_shove"));
+		t1 = QCPP_SNE(E(s)->classname, qstr::vr_shove);
 	}
 	if ((t0 || t1) || E(s)->owner != e)
 	{
 		// s = spawn();
 		s = bi::spawn ().ofs ();
 		// s.classname = "vr_shove";
-		Ent (s).set (&qfields::classname, QSTRS(53750, "vr_shove"));
+		Ent (s).set (&qfields::classname, qstr::vr_shove);
 		// s.owner = e;
 		Ent (s).set (&qfields::owner, e);
 		// s.pos1 = e.origin; // the highest it has been since it was last on the ground
@@ -3263,14 +3409,14 @@ void VR_Shove_Landed (Ent m, float xDrop)
 	if ((xDrop > 24.0f) || (dmg > 0.0f))
 	{
 		// dprint("shove: "); dprint(m.classname); dprint(" landed from "); dprint(ftos(xDrop)); dprint(" units, ");
-		bi::dprint (QSTRS(53751, "shove: "));
+		bi::dprint (qstr::shove);
 		bi::dprint (E(m)->classname);
-		bi::dprint (QSTRS(53752, " landed from "));
+		bi::dprint (qstr::landed_from);
 		bi::dprint (bi::ftos (xDrop));
-		bi::dprint (QSTRS(53753, " units, "));
+		bi::dprint (qstr::units);
 		// dprint(ftos(dmg)); dprint(" damage\n");
 		bi::dprint (bi::ftos (dmg));
-		bi::dprint (QSTRS(53754, " damage\n"));
+		bi::dprint (qstr::damage_nl);
 	}
 	// if(dmg > 0)
 	if (dmg > 0.0f)
@@ -3308,7 +3454,7 @@ void VR_Shove_End (Ent self)
 		went.z = 0.0f;
 		// dprint(sprintf("shove slide: %s went %.1f units standing\n", self.owner.classname, vlen(went)));
 		t0 = self->owner.bits ();
-		bi::dprint (bi::sprintf (QSTRS(53755, "shove slide: %s went %.1f units standing\n"), E(QI(t0))->classname.bits (), qbi::vlen(went)));
+		bi::dprint (bi::sprintf (qstr::shove_slide_s_went_1f_units, E(QI(t0))->classname.bits (), qbi::vlen(went)));
 	}
 	// if(self.owner.vr_shove == self)
 	if (E(self->owner)->vr_shove == self)
@@ -3667,7 +3813,7 @@ float VR_KillPush_Mult (Ent inflictor)
 	float t1 = F(78030); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(inflictor.classname == "thrown_weapon" && VR_Attach_Embed(inflictor.model, inflictor.weaponinst) > 0)
-	t0 = QI(QCPP_SEQ(E(inflictor)->classname, QSTR(53762, "thrown_weapon")));
+	t0 = QI(QCPP_SEQ(E(inflictor)->classname, qstr::thrown_weapon));
 	if (t0)
 	{
 		t1 = qc::VR_Attach_Embed(E(inflictor)->model, E(inflictor)->weaponinst) > 0.0f;
@@ -3718,7 +3864,7 @@ void VR_Gib_Overkill (Ent targ, Ent inflictor, Ent attacker, float isVRMelee)
 			return;
 		}
 		// else if(inflictor.classname == "thrown_weapon" && (vr_throw_bladein || VR_Attach_Embed(inflictor.model, inflictor.weaponinst) == 1))
-		t0 = QCPP_SEQ(E(inflictor)->classname, QSTR(53762, "thrown_weapon"));
+		t0 = QCPP_SEQ(E(inflictor)->classname, qstr::thrown_weapon);
 		if (QI(t0))
 		{
 			t1 = G->vr_throw_bladein != 0.0f;
@@ -3737,13 +3883,13 @@ void VR_Gib_Overkill (Ent targ, Ent inflictor, Ent attacker, float isVRMelee)
 			// targ.classname, vr_throw_bladein ? "blade first" : "not blade first", targ.health, share));
 			if (G->vr_throw_bladein != 0.0f)
 			{
-				ternary = QSTR(53764, "blade first");
+				ternary = qstr::blade_first.id ();
 			}
 			else
 			{
-				ternary = QSTR(53765, "not blade first");
+				ternary = qstr::not_blade_first.id ();
 			}
-			bi::dprint (bi::sprintf (QSTRS(53763, "throw gib: %s struck by a thrown blade (%s): %.0f health, %...."), E(targ)->classname.bits (), ternary, E(targ)->health, share));
+			bi::dprint (bi::sprintf (qstr::throw_gib_s_struck_by_a, E(targ)->classname.bits (), ternary, E(targ)->health, share));
 			// else if(VR_GibKind(inflictor, attacker, isVRMelee) == QVR_GIBKIND_MELEE || (inflictor.carry_player != world && inflictor.carry_player == attacker))
 		}
 		else
@@ -3819,7 +3965,7 @@ void VR_Climb_KnockOff (Ent p, Str xWhy)
 	float t6 = F(78041); // (read before written on a path: the VM's slot)
 	float t5;
 	// if(p.classname != "player")
-	if (QI(QCPP_SNE(E(p)->classname, QSTR(53483, "player"))))
+	if (QI(QCPP_SNE(E(p)->classname, qstr::player)))
 	{
 		// return;
 		return;
@@ -3835,7 +3981,7 @@ void VR_Climb_KnockOff (Ent p, Str xWhy)
 	if (t5 || t6)
 	{
 		// dprint(sprintf("climb: knocked off the hold by %s\n", xWhy));
-		bi::dprint (bi::sprintf (QSTRS(53766, "climb: knocked off the hold by %s\n"), xWhy));
+		bi::dprint (bi::sprintf (qstr::climb_knocked_off_the_hold_by, xWhy));
 	}
 	// };
 }
@@ -3961,15 +4107,15 @@ void VR_Provoke (Ent m, Ent by)
 	t0 = QCPP_SEQ(E(m)->classname, QI(t1));
 	if (QI(t0))
 	{
-		t1 = QCPP_SNE(E(m)->classname, QSTR(53651, "monster_army"));
+		t1 = QCPP_SNE(E(m)->classname, qstr::monster_army);
 	}
-	if ((t0 && t1) && QCPP_SNE(E(m)->classname, QSTR(53658, "monster_armagon")))
+	if ((t0 && t1) && QCPP_SNE(E(m)->classname, qstr::monster_armagon))
 	{
 		// return;
 		return;
 	}
 	// if(m.classname == "monster_dragon")
-	if (QCPP_SEQ(E(m)->classname, QSTR(53660, "monster_dragon")))
+	if (QCPP_SEQ(E(m)->classname, qstr::monster_dragon))
 	{
 		// return;
 		return;
@@ -3979,7 +4125,7 @@ void VR_Provoke (Ent m, Ent by)
 	{
 		const SelfScope selfScope (m);
 		// if(self.enemy.classname == "player")
-		if (QCPP_SEQ(E(E(G->self)->enemy)->classname, QSTR(53483, "player")))
+		if (QCPP_SEQ(E(E(G->self)->enemy)->classname, qstr::player))
 		{
 			// self.oldenemy = self.enemy;
 			game::self ().set (&qfields::oldenemy, E(G->self)->enemy);
@@ -4022,7 +4168,7 @@ float T_DamageDeal (Ent targ, Ent inflictor, Ent attacker, float damage, float i
 	// damage = VR_AG_DamageScale(targ, inflictor, attacker, damage); // VR: an armed grunt's weapon on a player (vr_armedgrunt.qc)
 	damage = qc::VR_AG_DamageScale(targ, inflictor, attacker, damage);
 	// if(targ.classname == "trigger_explosion")
-	if (QCPP_SEQ(E(targ)->classname, QSTR(53767, "trigger_explosion")))
+	if (QCPP_SEQ(E(targ)->classname, qstr::trigger_explosion))
 	{
 		// if(IsExplosionDamage != 1)
 		if (G->IsExplosionDamage != 1.0f)
@@ -4293,7 +4439,7 @@ float T_DamageDeal (Ent targ, Ent inflictor, Ent attacker, float damage, float i
 		if (t0 && (damage >= blastLetGo))
 		{
 			// VR_Climb_KnockOff(targ, sprintf("a blast of %g (%s)", damage, inflictor.classname));
-			bi::sprintf (QSTRS(53768, "a blast of %g (%s)"), damage, E(inflictor)->classname.bits ());
+			bi::sprintf (qstr::a_blast_of_g_s, damage, E(inflictor)->classname.bits ());
 			qc::VR_Climb_KnockOff(targ, Str (QI(F(OFS_RETURN))));
 		}
 		// if(targ.flags & FL_GODMODE)
@@ -4310,7 +4456,7 @@ float T_DamageDeal (Ent targ, Ent inflictor, Ent attacker, float damage, float i
 		if (E(targ)->invincible_sound < G->time)
 		{
 			// sound(targ, CHAN_ITEM, "items/protect3.wav", 1, ATTN_NORM);
-			qc::sound(targ, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTRS(53769, "items/protect3.wav"), 1.0f, G->TRUE_);
+			qc::sound(targ, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::items_protect3_wav, 1.0f, G->TRUE_);
 			// targ.invincible_sound = time + 2;
 			targ.set (&qfields::invincible_sound, G->time + 2.0f);
 		}
@@ -4325,7 +4471,7 @@ float T_DamageDeal (Ent targ, Ent inflictor, Ent attacker, float damage, float i
 		if (E(targ)->empathy_sound < G->time)
 		{
 			// sound(targ, CHAN_ITEM, "hipitems/empathy2.wav", 1, ATTN_NORM);
-			qc::sound(targ, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTRS(53770, "hipitems/empathy2.wav"), 1.0f, G->TRUE_);
+			qc::sound(targ, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::hipitems_empathy2_wav, 1.0f, G->TRUE_);
 			// targ.empathy_sound = time + 0.5;
 			targ.set (&qfields::empathy_sound, G->time + 0.5f);
 		}
@@ -4338,7 +4484,7 @@ float T_DamageDeal (Ent targ, Ent inflictor, Ent attacker, float damage, float i
 		return G->TRUE_;
 	}
 	// if(targ.classname == "player")
-	if (QCPP_SEQ(E(targ)->classname, QSTR(53483, "player")))
+	if (QCPP_SEQ(E(targ)->classname, qstr::player))
 	{
 		// SpawnBloodSplash(targ.origin, take / 2.0);
 		qc::SpawnBloodSplash(E(targ)->origin, take / 2.0f);
@@ -4506,7 +4652,7 @@ float T_DamageDeal (Ent targ, Ent inflictor, Ent attacker, float damage, float i
 			if (kdState == 1.0f)
 			{
 				// VR_Knockdown_Keep(self, cvar_hget(cvarh_vr_knockdown_hit_time), "hit");
-				qc::VR_Knockdown_Keep(G->self, qbi::cvar_hget(G->cvarh_vr_knockdown_hit_time), QSTRS(53771, "hit"));
+				qc::VR_Knockdown_Keep(G->self, qbi::cvar_hget(G->cvarh_vr_knockdown_hit_time), qstr::hit);
 			}
 			// self = oldself;
 		}
@@ -4526,7 +4672,7 @@ float T_DamageImpl (Ent targ, Ent inflictor, Ent attacker, float damage, float i
 	// damage = VR_Run_Damage(targ, attacker, damage);
 	damage = qc::VR_Run_Damage(targ, attacker, damage);
 	// if(targ.classname == "func_axe_button" && !MG3_AxeButton_Struck(targ, inflictor, attacker, isVRMelee))
-	t0 = QI(QCPP_SEQ(E(targ)->classname, QSTR(53772, "func_axe_button")));
+	t0 = QI(QCPP_SEQ(E(targ)->classname, qstr::func_axe_button));
 	if (t0)
 	{
 		t1 = !qc::MG3_AxeButton_Struck(targ, inflictor, attacker, isVRMelee);
@@ -4602,25 +4748,25 @@ float VR_Parry_MeleeMonster (Ent e)
 	// string c = e.classname;
 	c = E(e)->classname.id ();
 	// return c == "monster_knight" || c == "monster_hell_knight" || c == "monster_ogre" || c == "monster_demon1" ||
-	t0 = QCPP_SEQ(c, QSTR(53524, "monster_knight")) || QCPP_SEQ(c, QSTR(53638, "monster_hell_knight"));
-	t0 = t0 || QCPP_SEQ(c, QSTR(53624, "monster_ogre"));
-	t0 = t0 || QCPP_SEQ(c, QSTR(53520, "monster_demon1"));
+	t0 = QCPP_SEQ(c, qstr::monster_knight) || QCPP_SEQ(c, qstr::monster_hell_knight);
+	t0 = t0 || QCPP_SEQ(c, qstr::monster_ogre);
+	t0 = t0 || QCPP_SEQ(c, qstr::monster_demon1);
 	// c == "monster_dog" || c == "monster_shambler" || c == "monster_super_shambler" || c == "monster_fish" || c == "monster_gremlin" ||
-	t0 = t0 || QCPP_SEQ(c, QSTR(53519, "monster_dog"));
-	t0 = t0 || QCPP_SEQ(c, QSTR(53630, "monster_shambler"));
-	t0 = t0 || QCPP_SEQ(c, QSTR(53773, "monster_super_shambler"));
-	t0 = t0 || QCPP_SEQ(c, QSTR(53523, "monster_fish"));
-	t0 = t0 || QCPP_SEQ(c, QSTR(53518, "monster_gremlin"));
+	t0 = t0 || QCPP_SEQ(c, qstr::monster_dog);
+	t0 = t0 || QCPP_SEQ(c, qstr::monster_shambler);
+	t0 = t0 || QCPP_SEQ(c, qstr::monster_super_shambler);
+	t0 = t0 || QCPP_SEQ(c, qstr::monster_fish);
+	t0 = t0 || QCPP_SEQ(c, qstr::monster_gremlin);
 	// c == "monster_mummy" || c == "monster_super_wrath" || c == "monster_sword" || c == "monster_morph" ||
-	t0 = t0 || QCPP_SEQ(c, QSTR(53721, "monster_mummy"));
-	t0 = t0 || QCPP_SEQ(c, QSTR(53774, "monster_super_wrath"));
-	t0 = t0 || QCPP_SEQ(c, QSTR(53775, "monster_sword"));
-	t0 = t0 || QCPP_SEQ(c, QSTR(53776, "monster_morph"));
+	t0 = t0 || QCPP_SEQ(c, qstr::monster_mummy);
+	t0 = t0 || QCPP_SEQ(c, qstr::monster_super_wrath);
+	t0 = t0 || QCPP_SEQ(c, qstr::monster_sword);
+	t0 = t0 || QCPP_SEQ(c, qstr::monster_morph);
 	// c == "monster_dragon" || c == "monster_scourge" || c == "monster_ogre_marksman" || c == "monster_tarbaby" ||
-	t0 = t0 || QCPP_SEQ(c, QSTR(53660, "monster_dragon"));
-	t0 = t0 || QCPP_SEQ(c, QSTR(53656, "monster_scourge"));
-	t0 = t0 || QCPP_SEQ(c, QSTR(53665, "monster_ogre_marksman"));
-	t0 = t0 || QCPP_SEQ(c, QSTR(53521, "monster_tarbaby"));
+	t0 = t0 || QCPP_SEQ(c, qstr::monster_dragon);
+	t0 = t0 || QCPP_SEQ(c, qstr::monster_scourge);
+	t0 = t0 || QCPP_SEQ(c, qstr::monster_ogre_marksman);
+	t0 = t0 || QCPP_SEQ(c, qstr::monster_tarbaby);
 	// e.vr_dummy_striking || e.vr_eshove_striking ||
 	t0 = t0 || E(e)->vr_dummy_striking;
 	t1 = E(e)->vr_eshove_striking;
@@ -4905,52 +5051,52 @@ void VR_Parry_Probe (Ent self)
 			// float blocks = VR_Parry_Blocks(self, hand, to);
 			blocks = qc::VR_Parry_Blocks(self, hand, to);
 			// dprint("parry probe: hand "); dprint(ftos(hand)); dprint(" weapon "); dprint(ftos(VRGetEntWeapon(self, hand)));
-			bi::dprint (QSTRS(53780, "parry probe: hand "));
+			bi::dprint (qstr::parry_probe_hand);
 			bi::dprint (bi::ftos (hand));
-			bi::dprint (QSTRS(53781, " weapon "));
+			bi::dprint (qstr::weapon);
 			bi::dprint (bi::ftos ((self->weapon * (hand != G->cVR_OffHand)) + (self->weapon2 * (hand == G->cVR_OffHand))));
 			// dprint(": off level "); dprint(ftos(lvl)); dprint(", off the attacker's line "); dprint(ftos(off));
-			bi::dprint (QSTRS(53782, ": off level "));
+			bi::dprint (qstr::off_level);
 			bi::dprint (bi::ftos (lvl));
-			bi::dprint (QSTRS(53783, ", off the attacker's line "));
+			bi::dprint (qstr::off_the_attacker_s_line);
 			bi::dprint (bi::ftos (off));
 			// dprint(", ahead "); dprint(ftos((vr_parry_end - self.origin) * to));
-			bi::dprint (QSTRS(53784, ", ahead "));
+			bi::dprint (qstr::ahead);
 			bi::dprint (bi::ftos (qdot(G->vr_parry_end - self->origin, to)));
 			// dprint(blocks ? ": PARRIES" : ": no parry");
 			if (blocks != 0.0f)
 			{
-				ternary = QSTR(53785, ": PARRIES");
+				ternary = qstr::parries.id ();
 			}
 			else
 			{
-				ternary = QSTR(53786, ": no parry");
+				ternary = qstr::no_parry.id ();
 			}
 			bi::dprint (Str (ternary));
 			// dprint(VRGet2HAiming(self) ? ", two hands" : ""); dprint(", health "); dprint(ftos(self.health));
 			if (!((!(float)((int)self->vrbits0 & (int)G->FL_MONSTER_)) != 0.0f))
 			{
-				ternary_77516 = QSTR(53787, ", two hands");
+				ternary_77516 = qstr::two_hands.id ();
 			}
 			else
 			{
-				ternary_77516 = QSTR(53425, "");
+				ternary_77516 = qstr::empty.id ();
 			}
 			bi::dprint (Str (ternary_77516));
-			bi::dprint (QSTRS(53788, ", health "));
+			bi::dprint (qstr::health);
 			bi::dprint (bi::ftos (self->health));
 			// vector u = normalize(a);
 			u = qbi::normalize(a);
 			// dprint(", along (ahead left up) "); dprint(ftos(u * to)); dprint(" "); dprint(ftos(u * side * -1)); dprint(" ");
-			bi::dprint (QSTRS(53789, ", along (ahead left up) "));
+			bi::dprint (qstr::along_ahead_left_up);
 			bi::dprint (bi::ftos (qdot(u, to)));
-			bi::dprint (QSTRS(53739, " "));
+			bi::dprint (qstr::space);
 			bi::dprint (bi::ftos (qdot(u, side) * -1.0f));
-			bi::dprint (QSTRS(53739, " "));
+			bi::dprint (qstr::space);
 			// dprint(ftos(u_z));
 			bi::dprint (bi::ftos (u.z));
 			// dprint("\n");
-			bi::dprint (QSTRS(53510, "\n"));
+			bi::dprint (qstr::nl);
 			// }
 		}
 		hand = hand + 1.0f;
@@ -5183,7 +5329,7 @@ void VR_Parry_Recover ()
 	// self.attack_state = AS_STRAIGHT;
 	game::self ().set (&qfields::attack_state, G->TRUE_);
 	// time - self.vr_parry_stagger_start));
-	bi::dprint (bi::sprintf (QSTRS(53791, "parry interrupt: %s recovered (its pose's stagger, %.2f s)\n"), E(G->self)->classname.bits (), G->time - E(G->self)->vr_parry_stagger_start));
+	bi::dprint (bi::sprintf (qstr::parry_interrupt_s_recovered_its_pose, E(G->self)->classname.bits (), G->time - E(G->self)->vr_parry_stagger_start));
 	// self.th_run();
 	QCALLD(E(G->self)->th_run);
 	// };
@@ -5502,15 +5648,15 @@ void VR_Parry_InterruptFor (Ent m, Ent p, float xStagger)
 	// self = m;
 	G->self = m;
 	// if(m.classname == "monster_demon1" || m.classname == "monster_dog" || m.classname == "monster_tarbaby")
-	t0 = QCPP_SEQ(E(m)->classname, QSTR(53520, "monster_demon1"));
+	t0 = QCPP_SEQ(E(m)->classname, qstr::monster_demon1);
 	if (!QI(t0))
 	{
-		t1 = QCPP_SEQ(E(m)->classname, QSTR(53519, "monster_dog"));
+		t1 = QCPP_SEQ(E(m)->classname, qstr::monster_dog);
 	}
 	t0 = t0 || t1;
 	if (!QI(t0))
 	{
-		t1 = QCPP_SEQ(E(m)->classname, QSTR(53521, "monster_tarbaby"));
+		t1 = QCPP_SEQ(E(m)->classname, qstr::monster_tarbaby);
 	}
 	if (t0 || t1)
 	{
@@ -5525,7 +5671,7 @@ void VR_Parry_InterruptFor (Ent m, Ent p, float xStagger)
 	t0 = ragdollOk != 0.0f;
 	if (QI(t0))
 	{
-		t0 = QCPP_SNE(E(m)->classname, QSTR(53660, "monster_dragon"));
+		t0 = QCPP_SNE(E(m)->classname, qstr::monster_dragon);
 	}
 	if (ragdollOk && t0)
 	{
@@ -5540,7 +5686,7 @@ void VR_Parry_InterruptFor (Ent m, Ent p, float xStagger)
 		// self = oldSelf;
 		G->self = Ent (oldSelf);
 		// dprint(sprintf("parry interrupt: %s staggered %.2f s (an active ragdoll)\n", m.classname, stagger));
-		bi::dprint (bi::sprintf (QSTRS(53792, "parry interrupt: %s staggered %.2f s (an active ragdoll)\n"), E(m)->classname.bits (), stagger));
+		bi::dprint (bi::sprintf (qstr::parry_interrupt_s_staggered_2f_s, E(m)->classname.bits (), stagger));
 		// return;
 		return;
 	}
@@ -5553,7 +5699,7 @@ void VR_Parry_InterruptFor (Ent m, Ent p, float xStagger)
 	// float frameBefore = m.frame;
 	frameBefore = E(m)->frame;
 	// if(m.classname == "monster_dragon")
-	if (QCPP_SEQ(E(m)->classname, QSTR(53660, "monster_dragon")))
+	if (QCPP_SEQ(E(m)->classname, qstr::monster_dragon))
 	{
 		// VR_Dragon_ParryInterrupt();
 		qc::VR_Dragon_ParryInterrupt(game::self ());
@@ -5565,12 +5711,12 @@ void VR_Parry_InterruptFor (Ent m, Ent p, float xStagger)
 		t0 = E(m)->th_pain.bits () || t1;
 		if (QI(t0))
 		{
-			t1 = QCPP_SNE(E(m)->classname, QSTR(53521, "monster_tarbaby"));
+			t1 = QCPP_SNE(E(m)->classname, qstr::monster_tarbaby);
 		}
 		t0 = t0 && t1;
 		if (QI(t0))
 		{
-			t1 = QCPP_SNE(E(m)->classname, QSTR(53776, "monster_morph"));
+			t1 = QCPP_SNE(E(m)->classname, qstr::monster_morph);
 		}
 		if (t0 && t1)
 		{
@@ -5605,7 +5751,7 @@ void VR_Parry_InterruptFor (Ent m, Ent p, float xStagger)
 	}
 	qc::VR_Parry_Unsway(m);
 	// if(m.classname != "monster_dragon")
-	if (QI(QCPP_SNE(E(m)->classname, QSTR(53660, "monster_dragon"))))
+	if (QI(QCPP_SNE(E(m)->classname, qstr::monster_dragon)))
 	{
 		// m.vr_parry_sway = min(15, max(0, cvar_hget(cvarh_vr_parry_stagger_sway)));
 		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_parry_stagger_sway);
@@ -5626,7 +5772,7 @@ void VR_Parry_InterruptFor (Ent m, Ent p, float xStagger)
 	{
 		ternary = E(m)->frame;
 	}
-	bi::dprint (bi::sprintf (QSTRS(53793, "parry interrupt: %s staggered %.2f s (pain frames %g from %g..."), E(m)->classname.bits (), stagger, E(m)->vr_parry_frames, ternary, frameBefore, E(m)->vr_parry_sway));
+	bi::dprint (bi::sprintf (qstr::parry_interrupt_s_staggered_2f_s_2, E(m)->classname.bits (), stagger, E(m)->vr_parry_frames, ternary, frameBefore, E(m)->vr_parry_sway));
 	// };
 }
 
@@ -5673,7 +5819,7 @@ void VR_Parry_Interrupt (Ent m, Ent p)
 		}
 		ratio = ternary;
 		// string how = "";
-		how = QSTR(53425, "");
+		how = qstr::empty.id ();
 		// if(poise < 0 || ratio < max(0, cvar_hget(cvarh_vr_parry_block_below)))
 		t0 = poise < 0.0f;
 		if (!QI(t0))
@@ -5685,21 +5831,21 @@ void VR_Parry_Interrupt (Ent m, Ent p)
 			// vr_parry_strength, vr_parry_welltimed ? " (well timed)" : "", poise < 0 ? "off" : ftos(poise), ratio));
 			if (G->vr_parry_welltimed != 0.0f)
 			{
-				ternary_77507 = QSTR(53795, " (well timed)");
+				ternary_77507 = qstr::well_timed.id ();
 			}
 			else
 			{
-				ternary_77507 = QSTR(53425, "");
+				ternary_77507 = qstr::empty.id ();
 			}
 			if (poise < 0.0f)
 			{
-				ternary_77508 = QSTR(53501, "off");
+				ternary_77508 = qstr::off.id ();
 			}
 			else
 			{
 				ternary_77508 = bi::ftos (poise).id ();
 			}
-			bi::dprint (bi::sprintf (QSTRS(53794, "parry outcome: %s strength %.2f%s poise %s ratio %.2f: block..."), E(m)->classname.bits (), G->vr_parry_strength, ternary_77507, ternary_77508, ratio));
+			bi::dprint (bi::sprintf (qstr::parry_outcome_s_strength_2f_s, E(m)->classname.bits (), G->vr_parry_strength, ternary_77507, ternary_77508, ratio));
 			// return;
 			return;
 		}
@@ -5717,7 +5863,7 @@ void VR_Parry_Interrupt (Ent m, Ent p)
 			// ragdollOk = FALSE;
 			ragdollOk = G->cVR_OffHand;
 			// how = "flinch";
-			how = QSTR(53796, "flinch");
+			how = qstr::flinch.id ();
 			// else if(ratio <= 2)
 		}
 		else if (ratio <= 2.0f)
@@ -5728,7 +5874,7 @@ void VR_Parry_Interrupt (Ent m, Ent p)
 			// vr_parry_rag_nofall = TRUE;
 			G->vr_parry_rag_nofall = G->TRUE_;
 			// how = "stagger";
-			how = QSTR(53797, "stagger");
+			how = qstr::stagger.id ();
 			// else
 			// stagger = hi + (max(hi, cvar_hget(cvarh_vr_parry_stagger_heavy)) - hi) * min(1, ratio - 2);
 		}
@@ -5739,7 +5885,7 @@ void VR_Parry_Interrupt (Ent m, Ent p)
 			t0 = t0 * qbi::min_(1.0f, t1);
 			stagger = hi + t0;
 			// how = "heavy stagger";
-			how = QSTR(53798, "heavy stagger");
+			how = qstr::heavy_stagger.id ();
 			// float window = max(0, cvar_hget(cvarh_vr_parry_repeat_window));
 		}
 		window = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_parry_repeat_window));
@@ -5776,25 +5922,25 @@ void VR_Parry_Interrupt (Ent m, Ent p)
 		// vr_parry_welltimed ? " (well timed)" : "", poise, ratio)); // (sprintf: 8 arguments at most)
 		if (G->vr_parry_welltimed != 0.0f)
 		{
-			ternary_77515 = QSTR(53795, " (well timed)");
+			ternary_77515 = qstr::well_timed.id ();
 		}
 		else
 		{
-			ternary_77515 = QSTR(53425, "");
+			ternary_77515 = qstr::empty.id ();
 		}
-		bi::dprint (bi::sprintf (QSTRS(53799, "parry outcome: %s strength %.2f%s poise %g ratio %.2f: "), E(m)->classname.bits (), G->vr_parry_strength, ternary_77515, poise, ratio));
+		bi::dprint (bi::sprintf (qstr::parry_outcome_s_strength_2f_s_2, E(m)->classname.bits (), G->vr_parry_strength, ternary_77515, poise, ratio));
 		// dprint(sprintf("%s %.2f s%s (repeat %g, x%.2f, timing x%.2f)\n", how, stagger, ragdollOk ? "" : " (no ragdoll)",
 		if (ragdollOk != 0.0f)
 		{
-			ternary_77516 = QSTR(53425, "");
+			ternary_77516 = qstr::empty.id ();
 		}
 		else
 		{
-			ternary_77516 = QSTR(53801, " (no ragdoll)");
+			ternary_77516 = qstr::no_ragdoll.id ();
 			// m.vr_parry_rep_n, shorter, VR_Parry_TimingShare()));
 		}
 		F(OFS_RETURN) = qc::VR_Parry_TimingShare();
-		bi::dprint (bi::sprintf (QSTRS(53800, "%s %.2f s%s (repeat %g, x%.2f, timing x%.2f)\n"), how, stagger, ternary_77516, E(m)->vr_parry_rep_n, shorter, F(OFS_RETURN)));
+		bi::dprint (bi::sprintf (qstr::s_2f_s_s_repeat_g, how, stagger, ternary_77516, E(m)->vr_parry_rep_n, shorter, F(OFS_RETURN)));
 		// else
 		// stagger = max(0.1, stagger * VR_Parry_TimingShare());
 	}
@@ -5874,7 +6020,7 @@ float VR_Parry_FlatGuard (Ent p, glm::vec3 to)
 	{
 		// dprint(sprintf("parry: flat guard: the blow from %g degrees off the view (the cone %g): not in front\n", rint(off), cone));
 		F(OFS_RETURN) = qbi::rint(off);
-		bi::dprint (bi::sprintf (QSTRS(53802, "parry: flat guard: the blow from %g degrees off the view (th..."), F(OFS_RETURN), cone));
+		bi::dprint (bi::sprintf (qstr::parry_flat_guard_the_blow_from, F(OFS_RETURN), cone));
 		// return -1;
 		return -1.0f;
 	}
@@ -5896,7 +6042,7 @@ float VR_Parry_FlatGuard (Ent p, glm::vec3 to)
 		// self = was;
 	}
 	// dprint(sprintf("parry: flat guard: hand %g, the blow from %g degrees off the view\n", h, rint(off)));
-	bi::dprint (bi::sprintf (QSTRS(53803, "parry: flat guard: hand %g, the blow from %g degrees off the..."), h, qbi::rint(off)));
+	bi::dprint (bi::sprintf (qstr::parry_flat_guard_hand_g_the, h, qbi::rint(off)));
 	// return h;
 	return h;
 }
@@ -5924,12 +6070,12 @@ float VR_Parry_FlatFists (Ent p, glm::vec3 to)
 	{
 		// dprint(sprintf("parry: flat fists: the blow from %g degrees off the view (the cone %g): not in front\n", rint(off), cone));
 		F(OFS_RETURN) = qbi::rint(off);
-		bi::dprint (bi::sprintf (QSTRS(53804, "parry: flat fists: the blow from %g degrees off the view (th..."), F(OFS_RETURN), cone));
+		bi::dprint (bi::sprintf (qstr::parry_flat_fists_the_blow_from, F(OFS_RETURN), cone));
 		// return FALSE;
 		return 0.0f;
 	}
 	// dprint(sprintf("parry: flat fists: crossed arms, the blow from %g degrees off the view\n", rint(off)));
-	bi::dprint (bi::sprintf (QSTRS(53805, "parry: flat fists: crossed arms, the blow from %g degrees of..."), qbi::rint(off)));
+	bi::dprint (bi::sprintf (qstr::parry_flat_fists_crossed_arms_the, qbi::rint(off)));
 	// return TRUE;
 	return G->TRUE_;
 }
@@ -5956,7 +6102,7 @@ float VR_Parry (Ent targ, Ent inflictor, Ent attacker, float damage)
 	if ((t0 && t1) && E(attacker)->vr_parry_stagger_until > G->time)
 	{
 		// dprint(sprintf("parry interrupt: %s remaining melee hit cancelled\n", attacker.classname));
-		bi::dprint (bi::sprintf (QSTRS(53806, "parry interrupt: %s remaining melee hit cancelled\n"), E(attacker)->classname.bits ()));
+		bi::dprint (bi::sprintf (qstr::parry_interrupt_s_remaining_melee_hit, E(attacker)->classname.bits ()));
 		// return 0;
 		return 0.0f;
 	}
@@ -6005,7 +6151,7 @@ float VR_Parry (Ent targ, Ent inflictor, Ent attacker, float damage)
 	t0 = t0 || t1;
 	if (!QI(t0))
 	{
-		t1 = QCPP_SNE(E(targ)->classname, QSTR(53483, "player"));
+		t1 = QCPP_SNE(E(targ)->classname, qstr::player);
 	}
 	if ((t0 || t1) || !qc::VR_HandLinesKept(targ))
 	{
@@ -6083,7 +6229,7 @@ float VR_Parry (Ent targ, Ent inflictor, Ent attacker, float damage)
 		if (!QI(baked))
 		{
 			// dprint(sprintf("dirparry: %s's swing already stopped: nothing lands\n", attacker.classname));
-			bi::dprint (bi::sprintf (QSTRS(53808, "dirparry: %s's swing already stopped: nothing lands\n"), E(attacker)->classname.bits ()));
+			bi::dprint (bi::sprintf (qstr::dirparry_s_s_swing_already_stopped, E(attacker)->classname.bits ()));
 			// return 0;
 			return 0.0f;
 		}
@@ -6174,14 +6320,14 @@ s93663:
 		bi::vectoyaw (to);
 		fromYaw = bi::anglemod ((F(OFS_RETURN) - E(targ)->v_viewangle.y) + 180.0f) - 180.0f;
 		// dprint("parry: none: "); dprint(attacker.classname); dprint(" at "); dprint(ftos(rint(fromYaw)));
-		bi::dprint (QSTRS(53809, "parry: none: "));
+		bi::dprint (qstr::parry_none);
 		bi::dprint (E(attacker)->classname);
-		bi::dprint (QSTRS(53810, " at "));
+		bi::dprint (qstr::at);
 		bi::dprint (bi::ftos (qbi::rint(fromYaw)));
 		// dprint(" degrees, "); dprint(ftos(rint(vlen(attacker.origin - targ.origin)))); dprint(" units\n");
-		bi::dprint (QSTRS(53811, " degrees, "));
+		bi::dprint (qstr::degrees);
 		bi::dprint (bi::ftos (qbi::rint(qbi::vlen(E(attacker)->origin - E(targ)->origin))));
-		bi::dprint (QSTRS(53812, " units\n"));
+		bi::dprint (qstr::units_nl);
 	}
 	// vr_parry_from = '0 0 0';
 	G->vr_parry_from = glm::vec3(0.0f, 0.0f, 0.0f);
@@ -6333,13 +6479,13 @@ s93663:
 			t1 = G->time - E(attacker)->vr_parry_last;
 			if (sameAttack != 0.0f)
 			{
-				ternary_77542 = QSTR(53814, ", same attack");
+				ternary_77542 = qstr::same_attack.id ();
 			}
 			else
 			{
-				ternary_77542 = QSTR(53425, "");
+				ternary_77542 = qstr::empty.id ();
 			}
-			bi::dprint (bi::sprintf (QSTRS(53813, "parry: %s again %.2f s after its last parried blow%s: cooldo..."), E(attacker)->classname.bits (), t1, ternary_77542));
+			bi::dprint (bi::sprintf (qstr::parry_s_again_2f_s_after, E(attacker)->classname.bits (), t1, ternary_77542));
 		}
 		// attacker.vr_parry_last = time;
 		attacker.set (&qfields::vr_parry_last, G->time);
@@ -6438,7 +6584,7 @@ s93663:
 		// VR_Motion_Event("parry", armsCrossed ? "arms" : VR_Motion_HandSub(hand), armsCrossed ? -1 : hand, damage,
 		if (armsCrossed != 0.0f)
 		{
-			ternary_77552 = QSTR(53816, "arms");
+			ternary_77552 = qstr::arms.id ();
 		}
 		else
 		{
@@ -6461,7 +6607,7 @@ s93663:
 		{
 			ternary_77554 = G->vr_parry_at;
 		}
-		qc::VR_Motion_Event(QSTRS(53815, "parry"), Str (ternary_77552), ternary_77553, damage, ternary_77554, attacker, QSTRS(53817, "cooldown"));
+		qc::VR_Motion_Event(qstr::parry, Str (ternary_77552), ternary_77553, damage, ternary_77554, attacker, qstr::cooldown);
 		// VR_Parry_Interrupt(attacker, targ);
 		qc::VR_Parry_Interrupt(attacker, targ);
 		// v_forward = oldForward;
@@ -6514,9 +6660,9 @@ s93663:
 		{
 			const SelfScope selfScope2 (targ);
 			// VR_SoundVaried(self, CHAN_AUTO, "fisthit.wav", 1, ATTN_NORM);
-			qc::VR_SoundVaried(G->self, G->cVR_OffHand, QSTRS(53746, "fisthit.wav"), 1.0f, G->TRUE_);
+			qc::VR_SoundVaried(G->self, G->cVR_OffHand, qstr::fisthit_wav, 1.0f, G->TRUE_);
 			// sound(self, CHAN_AUTO, "demon/dland2.wav", 0.5, ATTN_NORM);
-			qc::sound(G->self, G->cVR_OffHand, QSTRS(53818, "demon/dland2.wav"), 0.5f, G->TRUE_);
+			qc::sound(G->self, G->cVR_OffHand, qstr::demon_dland2_wav, 0.5f, G->TRUE_);
 			// haptic(cVR_MainHand, 0.0, 0.3, 60, 1.0);
 			bi::haptic (G->TRUE_, 0.0f, 0.300000012f, 60.0f, 1.0f);
 			// haptic(cVR_OffHand, 0.0, 0.3, 60, 1.0);
@@ -6548,11 +6694,11 @@ s93663:
 			qc::VR_Push(targ, v12, t8, t9);
 		}
 		// dprint("parry: "); dprint(attacker.classname); dprint(" with crossed arms\n");
-		bi::dprint (QSTRS(53822, "parry: "));
+		bi::dprint (qstr::parry_2);
 		bi::dprint (E(attacker)->classname);
-		bi::dprint (QSTRS(53823, " with crossed arms\n"));
+		bi::dprint (qstr::with_crossed_arms_nl);
 		// VR_Motion_Event("parry", "arms", -1, damage, VRGetHandPos(cVR_MainHand), attacker, "");
-		qc::VR_Motion_Event(QSTRS(53815, "parry"), QSTRS(53816, "arms"), -1.0f, damage, (E(G->self)->handpos * 1.0f) + (E(G->self)->offhandpos * 0.0f), attacker, QSTRS(53425, ""));
+		qc::VR_Motion_Event(qstr::parry, qstr::arms, -1.0f, damage, (E(G->self)->handpos * 1.0f) + (E(G->self)->offhandpos * 0.0f), attacker, qstr::empty);
 		// vr_parried = 2;
 		G->vr_parried = 2.0f;
 		// VR_Highlight_Parry(targ, attacker, -1);
@@ -6570,7 +6716,7 @@ s93663:
 			// vr_flatfists_parries = vr_flatfists_parries + 1;
 			G->vr_flatfists_parries = G->vr_flatfists_parries + 1.0f;
 			// damage)); // (flatfists_test.sh)
-			bi::dprint (bi::sprintf (QSTRS(53824, "flatfists: parry %g (%s), damage %g -> %g\n"), G->vr_flatfists_parries, E(attacker)->classname.bits (), armsIn, damage));
+			bi::dprint (bi::sprintf (qstr::flatfists_parry_g_s_damage_g, G->vr_flatfists_parries, E(attacker)->classname.bits (), armsIn, damage));
 		}
 		// if(hand >= 0)
 	}
@@ -6590,11 +6736,11 @@ s93663:
 			// sound(self, VRGetHandChannel(hand), "vr/parry.wav", min(1, parrySound), ATTN_NORM);
 			t12 = (G->FL_CLIENT_ * (hand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (hand == G->cVR_OffHand));
 			F(OFS_RETURN) = qbi::min_(1.0f, parrySound);
-			qc::sound(G->self, t12, QSTRS(53825, "vr/parry.wav"), F(OFS_RETURN), G->TRUE_);
+			qc::sound(G->self, t12, qstr::vr_parry_wav, F(OFS_RETURN), G->TRUE_);
 			// VR_SoundVaried(self, VRGetHandChannel(hand), "player/axhit2.wav", 0.35 * min(1, parrySound), ATTN_NORM);
 			t15 = (G->FL_CLIENT_ * (hand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (hand == G->cVR_OffHand));
 			t14 = 0.349999994f * qbi::min_(1.0f, parrySound);
-			qc::VR_SoundVaried(G->self, t15, QSTRS(53747, "player/axhit2.wav"), t14, G->TRUE_);
+			qc::VR_SoundVaried(G->self, t15, qstr::player_axhit2_wav, t14, G->TRUE_);
 		}
 		// if(drp && !flatGuard)
 		if (drp && (!flatGuard))
@@ -6641,18 +6787,18 @@ s93663:
 			qc::VR_Push(targ, v15, t19, t20);
 		}
 		// dprint("parry: "); dprint(attacker.classname); dprint(" with hand "); dprint(ftos(hand));
-		bi::dprint (QSTRS(53822, "parry: "));
+		bi::dprint (qstr::parry_2);
 		bi::dprint (E(attacker)->classname);
-		bi::dprint (QSTRS(53826, " with hand "));
+		bi::dprint (qstr::with_hand);
 		bi::dprint (bi::ftos (hand));
 		// dprint(twoHanded ? " (two hands)\n" : "\n");
 		if (twoHanded != 0.0f)
 		{
-			ternary_77570 = QSTR(53827, " (two hands)\n");
+			ternary_77570 = qstr::two_hands_nl.id ();
 		}
 		else
 		{
-			ternary_77570 = QSTR(53510, "\n");
+			ternary_77570 = qstr::nl.id ();
 		}
 		bi::dprint (Str (ternary_77570));
 		// VR_Motion_Event("parry", VR_Motion_HandSub(hand), hand, damage, vr_parry_at, attacker, twoHanded ? "two hands" : "");
@@ -6660,13 +6806,13 @@ s93663:
 		t20 = F(OFS_RETURN);
 		if (twoHanded != 0.0f)
 		{
-			ternary_77571 = QSTR(53828, "two hands");
+			ternary_77571 = qstr::two_hands_2.id ();
 		}
 		else
 		{
-			ternary_77571 = QSTR(53425, "");
+			ternary_77571 = qstr::empty.id ();
 		}
-		qc::VR_Motion_Event(QSTRS(53815, "parry"), Str (QI(t20)), hand, damage, G->vr_parry_at, attacker, Str (ternary_77571));
+		qc::VR_Motion_Event(qstr::parry, Str (QI(t20)), hand, damage, G->vr_parry_at, attacker, Str (ternary_77571));
 		// vr_parried = 1;
 		G->vr_parried = 1.0f;
 		// if(flatGuard)
@@ -6675,7 +6821,7 @@ s93663:
 			// vr_flatguard_parries = vr_flatguard_parries + 1;
 			G->vr_flatguard_parries = G->vr_flatguard_parries + 1.0f;
 			// dprint(sprintf("flatguard: parry %g (%s)\n", vr_flatguard_parries, attacker.classname)); // (flatparry_test.sh)
-			bi::dprint (bi::sprintf (QSTRS(53829, "flatguard: parry %g (%s)\n"), G->vr_flatguard_parries, E(attacker)->classname.bits ()));
+			bi::dprint (bi::sprintf (qstr::flatguard_parry_g_s_nl, G->vr_flatguard_parries, E(attacker)->classname.bits ()));
 		}
 		// VR_AG_Parried(attacker, targ); // VR: an armed grunt's weapon may be knocked out of its hand (vr_armedgrunt_play.qc)
 		qc::VR_AG_Parried(attacker, targ);
@@ -6708,12 +6854,12 @@ s93663:
 			t25 = qbi::cvar_hget(G->cvarh_vr_parry_stamina) != 0.0f;
 			if (QI(t25))
 			{
-				ternary_77573 = QSTR(53830, "Exhausted: the blow knocks the weapon out of your hand!\n");
+				ternary_77573 = qstr::exhausted_the_blow_knocks_the_weapon.id ();
 				// "The blow knocks the weapon out of your hand!\n");
 			}
 			else
 			{
-				ternary_77573 = QSTR(53831, "The blow knocks the weapon out of your hand!\n");
+				ternary_77573 = qstr::the_blow_knocks_the_weapon_out.id ();
 			}
 			qc::sprint(G->self, Str (ternary_77573));
 			// self = oldSelf;
@@ -6893,7 +7039,7 @@ float T_Damage (Ent targ, Ent inflictor, Ent attacker, float damage)
 		{
 			ternary = -1.0f;
 		}
-		bi::dprint (bi::sprintf (QSTRS(53832, "damage: %s %g by %s (part %g at %v), health %g\n"), E(targ)->classname.bits (), parried, E(inflictor)->classname.bits (), ternary, G->hit_at, E(targ)->health));
+		bi::dprint (bi::sprintf (qstr::damage_s_g_by_s_part, E(targ)->classname.bits (), parried, E(inflictor)->classname.bits (), ternary, G->hit_at, E(targ)->health));
 	}
 	// if(r && !corpse && (targ.flags & FL_MONSTER) && (attacker.flags & FL_CLIENT))
 	t0 = r && (!corpse);
@@ -6948,7 +7094,7 @@ float T_Damage (Ent targ, Ent inflictor, Ent attacker, float damage)
 			if (QI(t0))
 			{
 				// dprint(sprintf("kill push: %s by %s (%g damage): x%.2f\n", targ.classname, inflictor.classname, damage, killPush));
-				bi::dprint (bi::sprintf (QSTRS(53833, "kill push: %s by %s (%g damage): x%.2f\n"), E(targ)->classname.bits (), E(inflictor)->classname.bits (), damage, killPush));
+				bi::dprint (bi::sprintf (qstr::kill_push_s_by_s_g, E(targ)->classname.bits (), E(inflictor)->classname.bits (), damage, killPush));
 			}
 			// VR_Push(targ, targ.origin - from, min(700, damage * 14) * killPush, min(260, damage * 5) * killPush);
 			v0 = E(targ)->origin - from;
@@ -6977,7 +7123,7 @@ float T_Damage (Ent targ, Ent inflictor, Ent attacker, float damage)
 	if (QI(t0))
 	{
 		// targ.classname == "player" && VR_Parry_MeleeMonster(attacker) && !attacker.vr_eshove_striking &&
-		t1 = QCPP_SEQ(E(targ)->classname, QSTR(53483, "player"));
+		t1 = QCPP_SEQ(E(targ)->classname, qstr::player);
 	}
 	t0 = (t0 && t1) && qc::VR_Parry_MeleeMonster(attacker);
 	if (QI(t0))
@@ -7021,13 +7167,13 @@ void VR_QuadSound (Ent xPlayer, Str xWhy)
 	// xPlayer.super_sound = time + 1;
 	xPlayer.set (&qfields::super_sound, G->time + 1.0f);
 	// sound(xPlayer, CHAN_BODY, "items/damage3.wav", 1, ATTN_NORM);
-	qc::sound(xPlayer, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(53834, "items/damage3.wav"), 1.0f, G->TRUE_);
+	qc::sound(xPlayer, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::items_damage3_wav, 1.0f, G->TRUE_);
 	// if(cvar_hget(cvarh_vr_debug_shots))
 	t0 = qbi::cvar_hget(G->cvarh_vr_debug_shots) != 0.0f;
 	if (QI(t0))
 	{
 		// dprint(sprintf("quad sound: %s\n", xWhy));
-		bi::dprint (bi::sprintf (QSTRS(53835, "quad sound: %s\n"), xWhy));
+		bi::dprint (bi::sprintf (qstr::quad_sound_s_nl, xWhy));
 	}
 	// };
 }
@@ -7278,7 +7424,7 @@ s94894:
 	if (((r && (damage > 0.0f)) && t1) && (float)((int)E(attacker)->flags & (int)G->FL_CLIENT_))
 	{
 		// VR_QuadSound(attacker, "a blow landed");
-		qc::VR_QuadSound(attacker, QSTRS(53836, "a blow landed"));
+		qc::VR_QuadSound(attacker, qstr::a_blow_landed);
 	}
 	// if((attacker.flags & FL_CLIENT) && targ != attacker)
 	t0 = (float)((int)E(attacker)->flags & (int)G->FL_CLIENT_);
@@ -7314,7 +7460,7 @@ s94894:
 		{
 			ternary_77522 = -1.0f;
 		}
-		bi::dprint (bi::sprintf (QSTRS(53837, "damage: %s %g by a melee blow (part %g x%.2f at %v), health ..."), E(targ)->classname.bits (), damage, ternary_77522, mult, G->hit_pos, E(targ)->health));
+		bi::dprint (bi::sprintf (qstr::damage_s_g_by_a_melee, E(targ)->classname.bits (), damage, ternary_77522, mult, G->hit_pos, E(targ)->health));
 	}
 	// if(targ != attacker && targ.takedamage && !VR_Melee_RagdollPush(targ, attacker))
 	t1 = E(targ)->takedamage;
@@ -7365,7 +7511,7 @@ void VR_ExplosionRumble (glm::vec3 xOrigin, float xPower)
 	// entity oldSelf = self;
 	oldSelf = G->self.ofs ();
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// while(p)
 	for (;;)
 	{
@@ -7387,7 +7533,7 @@ void VR_ExplosionRumble (glm::vec3 xOrigin, float xPower)
 			bi::haptic (G->cVR_OffHand, 0.0f, 0.200000003f + (0.300000012f * a), 45.0f, a);
 		}
 		// p = VR_NextPlayer(p);
-		p = bi::find (Ent (p), fld::classname, QSTRS(53483, "player")).ofs ();
+		p = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
 	}
 	// }
 	// self = oldSelf;

@@ -25,6 +25,12 @@ constexpr int VR_ScanShare_Check = 603;
 constexpr int VR_AG_Still = 604;
 constexpr int VR_AG_Freed = 605;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
+constexpr game::StrImm scanshare_g_compared_g_differed_nl {53613}; // "scanshare: %g compared, %g differed\n"
+} // namespace qstr
 using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
@@ -109,7 +115,7 @@ void ArrayGet_vr_ar_hp (float __indexg)
 			QCPP_RETURNG(g::vr_ar_hp + 14); return;
 		}
 	}
-	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 15.0f));
+	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 15.0f));
 	QCPP_RETURNG(g::vr_ar_hp + 14); return;
 }
 
@@ -137,7 +143,7 @@ void VR_ScanShare_Check (float differs)
 	if (G->vr_scan_share_checks == t0)
 	{
 		// bprint(sprintf("scanshare: %g compared, %g differed\n", vr_scan_share_checks, vr_scan_share_diffs));
-		bi::bprint (bi::sprintf (QSTRS(53613, "scanshare: %g compared, %g differed\n"), G->vr_scan_share_checks, G->vr_scan_share_diffs));
+		bi::bprint (bi::sprintf (qstr::scanshare_g_compared_g_differed_nl, G->vr_scan_share_checks, G->vr_scan_share_diffs));
 	}
 	// };
 }

@@ -33,6 +33,33 @@ namespace fnum
 {
 constexpr int VR_Knockdown_Test = 9366;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm a_grenade_fired_near_it {63791}; // "a grenade fired near it"
+constexpr game::StrImm bodycheck_s_health_g_ragdoll_g {63780}; // "bodycheck: %s health=%g ragdoll=%g headless=%g knocked=%g..."
+constexpr game::StrImm breathcheck_s_breath_g_at_v {63781}; // "breathcheck: %s breath=%g at=%v\n"
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm hit_for_30 {63790}; // "hit for 30"
+constexpr game::StrImm knockdown_s_state_g_health_g {63782}; // "knockdown: %s: state %g, health %g, ragdoll %g, at %v\n"
+constexpr game::StrImm knockdown_test_g_monsters_removed_nl {63776}; // "knockdown test: %g monsters removed\n"
+constexpr game::StrImm knockdown_test_no_monster_nl {63784}; // "knockdown test: no monster\n"
+constexpr game::StrImm knockdown_test_s_cannot_be_knocked {63792}; // "knockdown test: %s cannot be knocked down\n"
+constexpr game::StrImm knockdown_test_s_down_g_nl {63793}; // "knockdown test: %s down: %g\n"
+constexpr game::StrImm knockdown_test_s_hit_for_g {63794}; // "knockdown test: %s hit for %g\n"
+constexpr game::StrImm knockdown_test_s_s_state_g {63789}; // "knockdown test: %s %s: state %g, ragdoll %g, health %g, s..."
+constexpr game::StrImm knockdown_test_s_shove_of_s {63785}; // "knockdown test: %s shove of %s%s\n"
+constexpr game::StrImm monster_army {53651}; // "monster_army"
+constexpr game::StrImm monster_enforcer {53646}; // "monster_enforcer"
+constexpr game::StrImm one_handed {63787}; // "one-handed"
+constexpr game::StrImm running_at_g_u_s {63788}; // ", running at %g u/s"
+constexpr game::StrImm shield_no_shooter_nl {63779}; // "shield: no shooter\n"
+constexpr game::StrImm shield_off_s_g_ragdoll_g {63778}; // "shield: off %s %g (ragdoll %g corpse %g) held %g at %v\n"
+constexpr game::StrImm shield_player_health_g_at_v {63777}; // "shield: player health %g at %v; main %s %g (ragdoll %g co..."
+constexpr game::StrImm two_handed {63786}; // "two-handed"
+constexpr game::StrImm vr_shove {53750}; // "vr_shove"
+constexpr game::StrImm whynot_no_living_monster_nl {63783}; // "whynot: no living monster\n"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 using game::SelfScope;
@@ -99,7 +126,7 @@ void VR_Knockdown_Test (float xMode)
 				t0 = E(mon)->vr_shove != G->world;
 				if (QI(t0))
 				{
-					t4 = QCPP_SEQ(E(E(mon)->vr_shove)->classname, QSTR(53750, "vr_shove"));
+					t4 = QCPP_SEQ(E(E(mon)->vr_shove)->classname, qstr::vr_shove);
 				}
 				t0 = t0 && t4;
 				if (QI(t0))
@@ -120,7 +147,7 @@ void VR_Knockdown_Test (float xMode)
 			mon = next;
 		}
 		// dprint(sprintf("knockdown test: %g monsters removed\n", removed));
-		bi::dprint (bi::sprintf (QSTRS(63776, "knockdown test: %g monsters removed\n"), removed));
+		bi::dprint (bi::sprintf (qstr::knockdown_test_g_monsters_removed_nl, removed));
 		// return;
 		return;
 	}
@@ -133,11 +160,11 @@ void VR_Knockdown_Test (float xMode)
 		ho = qc::VR_Carry_Held(G->self, G->cVR_OffHand).ofs ();
 		// hm.classname, hm.health, isragdoll(hm), hm.vr_corpse, hm.origin));
 		bi::isragdoll (Ent (hm));
-		bi::dprint (bi::sprintf (QSTRS(63777, "shield: player health %g at %v; main %s %g (ragdoll %g corps..."), E(G->self)->health, E(G->self)->origin, E(hm)->classname.bits (), E(hm)->health, F(OFS_RETURN), E(hm)->vr_corpse, E(hm)->origin));
+		bi::dprint (bi::sprintf (qstr::shield_player_health_g_at_v, E(G->self)->health, E(G->self)->origin, E(hm)->classname.bits (), E(hm)->health, F(OFS_RETURN), E(hm)->vr_corpse, E(hm)->origin));
 		// dprint(sprintf("shield: off %s %g (ragdoll %g corpse %g) held %g at %v\n", ho.classname, ho.health, isragdoll(ho),
 		bi::isragdoll (Ent (ho));
 		// ho.vr_corpse, ho != world, ho.origin));
-		bi::dprint (bi::sprintf (QSTRS(63778, "shield: off %s %g (ragdoll %g corpse %g) held %g at %v\n"), E(ho)->classname.bits (), E(ho)->health, F(OFS_RETURN), E(ho)->vr_corpse, float(ho != G->world.ofs ()), E(ho)->origin));
+		bi::dprint (bi::sprintf (qstr::shield_off_s_g_ragdoll_g, E(ho)->classname.bits (), E(ho)->health, F(OFS_RETURN), E(ho)->vr_corpse, float(ho != G->world.ofs ()), E(ho)->origin));
 		// return;
 		return;
 	}
@@ -156,10 +183,10 @@ void VR_Knockdown_Test (float xMode)
 			frame.loop ();
 			if (!s) break;
 			// if((s.classname == "monster_army" || s.classname == "monster_enforcer") && s.health > 0 &&
-			t0 = QCPP_SEQ(E(s)->classname, QSTR(53651, "monster_army"));
+			t0 = QCPP_SEQ(E(s)->classname, qstr::monster_army);
 			if (!QI(t0))
 			{
-				t4 = QCPP_SEQ(E(s)->classname, QSTR(53646, "monster_enforcer"));
+				t4 = QCPP_SEQ(E(s)->classname, qstr::monster_enforcer);
 			}
 			t0 = t0 || t4;
 			if (QI(t0))
@@ -196,7 +223,7 @@ void VR_Knockdown_Test (float xMode)
 		if (sh == G->world.ofs ())
 		{
 			// dprint("shield: no shooter\n");
-			bi::dprint (QSTRS(63779, "shield: no shooter\n"));
+			bi::dprint (qstr::shield_no_shooter_nl);
 			// return;
 			return;
 		}
@@ -235,7 +262,7 @@ void VR_Knockdown_Test (float xMode)
 			// makevectors(sh.angles);
 			bi::makevectors (E(sh)->angles);
 			// if(sh.classname == "monster_army")
-			if (QCPP_SEQ(E(sh)->classname, QSTR(53651, "monster_army")))
+			if (QCPP_SEQ(E(sh)->classname, qstr::monster_army))
 			{
 				// sh.enemy = aimAt;
 				Ent (sh).set (&qfields::enemy, Ent (aimAt));
@@ -263,7 +290,7 @@ void VR_Knockdown_Test (float xMode)
 			// self = sh;
 			const SelfScope selfScope{Ent (sh)};
 			// if(sh.classname == "monster_army") { army_fire(); }
-			if (QCPP_SEQ(E(sh)->classname, QSTR(53651, "monster_army")))
+			if (QCPP_SEQ(E(sh)->classname, qstr::monster_army))
 			{
 				qc::army_fire();
 				// else
@@ -357,9 +384,9 @@ void VR_Knockdown_Test (float xMode)
 				// body.classname, body.health, isragdoll(body), body.vr_headless, body.vr_knockdown,
 				bi::isragdoll (Ent (body));
 				// level, vr_liquid_type));
-				bi::dprint (bi::sprintf (QSTRS(63780, "bodycheck: %s health=%g ragdoll=%g headless=%g knocked=%g wa..."), E(body)->classname.bits (), E(body)->health, F(OFS_RETURN), E(body)->vr_headless, E(body)->vr_knockdown, level, G->vr_liquid_type));
+				bi::dprint (bi::sprintf (qstr::bodycheck_s_health_g_ragdoll_g, E(body)->classname.bits (), E(body)->health, F(OFS_RETURN), E(body)->vr_headless, E(body)->vr_knockdown, level, G->vr_liquid_type));
 				// dprint(sprintf("breathcheck: %s breath=%g at=%v\n", body.classname, body.vr_liquid_air - time, body.origin));
-				bi::dprint (bi::sprintf (QSTRS(63781, "breathcheck: %s breath=%g at=%v\n"), E(body)->classname.bits (), E(body)->vr_liquid_air - G->time, E(body)->origin));
+				bi::dprint (bi::sprintf (qstr::breathcheck_s_breath_g_at_v, E(body)->classname.bits (), E(body)->vr_liquid_air - G->time, E(body)->origin));
 			}
 			// }
 			body = bi::nextent (Ent (body)).ofs ();
@@ -394,7 +421,7 @@ void VR_Knockdown_Test (float xMode)
 			{
 				// x.vr_knockdown, x.health, isragdoll(x), x.origin));
 				bi::isragdoll (Ent (x));
-				bi::dprint (bi::sprintf (QSTRS(63782, "knockdown: %s: state %g, health %g, ragdoll %g, at %v\n"), E(x)->classname.bits (), E(x)->vr_knockdown, E(x)->health, F(OFS_RETURN), E(x)->origin));
+				bi::dprint (bi::sprintf (qstr::knockdown_s_state_g_health_g, E(x)->classname.bits (), E(x)->vr_knockdown, E(x)->health, F(OFS_RETURN), E(x)->origin));
 				// else if(xMode == 1)
 			}
 			else if (xMode == 1.0f)
@@ -502,7 +529,7 @@ void VR_Knockdown_Test (float xMode)
 		if (near_ == G->world.ofs ())
 		{
 			// dprint("whynot: no living monster\n");
-			bi::dprint (QSTRS(63783, "whynot: no living monster\n"));
+			bi::dprint (qstr::whynot_no_living_monster_nl);
 			// return;
 			return;
 		}
@@ -515,7 +542,7 @@ void VR_Knockdown_Test (float xMode)
 	if (best == G->world.ofs ())
 	{
 		// dprint("knockdown test: no monster\n");
-		bi::dprint (QSTRS(63784, "knockdown test: no monster\n"));
+		bi::dprint (qstr::knockdown_test_no_monster_nl);
 		// return;
 		return;
 	}
@@ -543,23 +570,23 @@ void VR_Knockdown_Test (float xMode)
 		// dprint(sprintf("knockdown test: %s shove of %s%s\n", two ? "two-handed" : "one-handed", best.classname,
 		if (two != 0.0f)
 		{
-			ternary_77535 = QSTR(63786, "two-handed");
+			ternary_77535 = qstr::two_handed.id ();
 		}
 		else
 		{
-			ternary_77535 = QSTR(63787, "one-handed");
+			ternary_77535 = qstr::one_handed.id ();
 			// vr_test_shove_run > 0 ? sprintf(", running at %g u/s", vr_test_shove_run) : ""));
 		}
 		if (G->vr_test_shove_run > 0.0f)
 		{
-			t0 = bi::sprintf (QSTRS(63788, ", running at %g u/s"), G->vr_test_shove_run).bits ();
+			t0 = bi::sprintf (qstr::running_at_g_u_s, G->vr_test_shove_run).bits ();
 			ternary_77536 = QI(t0);
 		}
 		else
 		{
-			ternary_77536 = QSTR(53425, "");
+			ternary_77536 = qstr::empty.id ();
 		}
-		bi::dprint (bi::sprintf (QSTRS(63785, "knockdown test: %s shove of %s%s\n"), ternary_77535, E(best)->classname.bits (), ternary_77536));
+		bi::dprint (bi::sprintf (qstr::knockdown_test_s_shove_of_s, ternary_77535, E(best)->classname.bits (), ternary_77536));
 		// VR_Bash_Hit(best, best.origin, normalize(away), QVR_HITKIND_SHOVE, two ? -1 : cVR_MainHand,
 		v0 = qbi::normalize(away);
 		if (two != 0.0f)
@@ -611,15 +638,15 @@ void VR_Knockdown_Test (float xMode)
 		}
 		if (xMode == 23.0f)
 		{
-			ternary_77542 = QSTR(63790, "hit for 30");
+			ternary_77542 = qstr::hit_for_30.id ();
 		}
 		else
 		{
-			ternary_77542 = QSTR(63791, "a grenade fired near it");
+			ternary_77542 = qstr::a_grenade_fired_near_it.id ();
 		}
 		bi::isragdoll (Ent (best));
 		// best.solid));
-		bi::dprint (bi::sprintf (QSTRS(63789, "knockdown test: %s %s: state %g, ragdoll %g, health %g, soli..."), E(best)->classname.bits (), ternary_77542, E(best)->vr_knockdown, F(OFS_RETURN), E(best)->health, E(best)->solid));
+		bi::dprint (bi::sprintf (qstr::knockdown_test_s_s_state_g, E(best)->classname.bits (), ternary_77542, E(best)->vr_knockdown, F(OFS_RETURN), E(best)->health, E(best)->solid));
 		// return;
 		return;
 	}
@@ -630,7 +657,7 @@ void VR_Knockdown_Test (float xMode)
 		if (!bi::canragdoll (Ent (best)) || !qc::VR_Knockdown_MakeRoom(Ent (best)))
 		{
 			// dprint(sprintf("knockdown test: %s cannot be knocked down\n", best.classname));
-			bi::dprint (bi::sprintf (QSTRS(63792, "knockdown test: %s cannot be knocked down\n"), E(best)->classname.bits ()));
+			bi::dprint (bi::sprintf (qstr::knockdown_test_s_cannot_be_knocked, E(best)->classname.bits ()));
 			// return;
 			return;
 		}
@@ -643,7 +670,7 @@ void VR_Knockdown_Test (float xMode)
 		Ent (best).set (&qfields::velocity, v0 + glm::vec3(0.0f, 0.0f, 120.0f));
 		// dprint(sprintf("knockdown test: %s down: %g\n", best.classname, VR_Knockdown_Start(best)));
 		F(OFS_RETURN) = qc::VR_Knockdown_Start(Ent (best));
-		bi::dprint (bi::sprintf (QSTRS(63793, "knockdown test: %s down: %g\n"), E(best)->classname.bits (), F(OFS_RETURN)));
+		bi::dprint (bi::sprintf (qstr::knockdown_test_s_down_g_nl, E(best)->classname.bits (), F(OFS_RETURN)));
 		// return;
 		return;
 	}
@@ -666,7 +693,7 @@ void VR_Knockdown_Test (float xMode)
 	}
 	dmg = ternary_77547;
 	// dprint(sprintf("knockdown test: %s hit for %g\n", best.classname, dmg));
-	bi::dprint (bi::sprintf (QSTRS(63794, "knockdown test: %s hit for %g\n"), E(best)->classname.bits (), dmg));
+	bi::dprint (bi::sprintf (qstr::knockdown_test_s_hit_for_g, E(best)->classname.bits (), dmg));
 	// T_Damage(best, self, self, dmg);
 	qc::T_Damage(Ent (best), G->self, G->self, dmg);
 	// };

@@ -32,6 +32,18 @@ constexpr int VR_MonstersTest_Run = 4787;
 constexpr int VR_MonstersTest_HitProbe = 4788;
 constexpr int VR_MonstersTest_Frame = 4789;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm hitprobe_hit_from_g_to_g {61825}; // "hitprobe:   hit from %g to %g\n"
+constexpr game::StrImm hitprobe_no_monster_near_nl {61824}; // "hitprobe: no monster near\n"
+constexpr game::StrImm hitprobe_s_at_v_solid_g {61826}; // "hitprobe: %s at %v (solid %g, %.0f away) box z %g..%g: %g..."
+constexpr game::StrImm monsterstest_request_g_map_s_live {61823}; // "monsterstest: request %g map %s live %g awake %g dead %g ..."
+constexpr game::StrImm monsterstest_s_at_v_enemy_s {61822}; // "monsterstest: %s at %v enemy %s sees the player %g\n"
+constexpr game::StrImm n0 {53525}; // "0"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm vr_test_monsters {53324}; // "vr_test_monsters"
+} // namespace qstr
 using game::FnFrame;
 namespace bi = game::bi;
 using game::Ent;
@@ -49,7 +61,7 @@ void VR_MonstersTest_Run (float xRequest)
 	int p, oself, oother, oact, e;
 	glm::vec3 v0;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// float live = 0, dead = 0, awake = 0, waiting = 0, acted = 0;
 	live = 0.0f;
 	dead = 0.0f;
@@ -186,7 +198,7 @@ void VR_MonstersTest_Run (float xRequest)
 						sees = G->trace_fraction == 1.0f;
 					}
 					// e.enemy.classname, sees));
-					bi::dprint (bi::sprintf (QSTRS(61822, "monsterstest: %s at %v enemy %s sees the player %g\n"), E(e)->classname.bits (), E(e)->origin, E(E(e)->enemy)->classname.bits (), sees));
+					bi::dprint (bi::sprintf (qstr::monsterstest_s_at_v_enemy_s, E(e)->classname.bits (), E(e)->origin, E(E(e)->enemy)->classname.bits (), sees));
 				}
 				// if(e.enemy)
 				if (E(e)->enemy)
@@ -206,7 +218,7 @@ void VR_MonstersTest_Run (float xRequest)
 	// activator = oact;
 	G->activator = game::Ent (oact);
 	// awake, dead, waiting, acted));
-	bi::bprint (bi::sprintf (QSTRS(61823, "monsterstest: request %g map %s live %g awake %g dead %g wai..."), xRequest, G->mapname, live, awake, dead, waiting, acted));
+	bi::bprint (bi::sprintf (qstr::monsterstest_request_g_map_s_live, xRequest, G->mapname, live, awake, dead, waiting, acted));
 	// };
 }
 
@@ -220,7 +232,7 @@ void VR_MonstersTest_HitProbe ()
 	int p, m, e;
 	glm::vec3 dir, a, b, v0;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// entity m = world;
 	m = G->world.ofs ();
 	// float best = 3000;
@@ -251,7 +263,7 @@ void VR_MonstersTest_HitProbe ()
 	if (m == G->world.ofs ())
 	{
 		// bprint("hitprobe: no monster near\n");
-		bi::bprint (QSTRS(61824, "hitprobe: no monster near\n"));
+		bi::bprint (qstr::hitprobe_no_monster_near_nl);
 		// return;
 		return;
 	}
@@ -312,7 +324,7 @@ void VR_MonstersTest_HitProbe ()
 		else if (open != 0.0f)
 		{
 			// bprint(sprintf("hitprobe:   hit from %g to %g\n", from, last));
-			bi::bprint (bi::sprintf (QSTRS(61825, "hitprobe:   hit from %g to %g\n"), from, last));
+			bi::bprint (bi::sprintf (qstr::hitprobe_hit_from_g_to_g, from, last));
 			// open = FALSE;
 			open = G->cVR_OffHand;
 		}
@@ -323,10 +335,10 @@ void VR_MonstersTest_HitProbe ()
 	if (open != 0.0f)
 	{
 		// bprint(sprintf("hitprobe:   hit from %g to %g\n", from, last));
-		bi::bprint (bi::sprintf (QSTRS(61825, "hitprobe:   hit from %g to %g\n"), from, last));
+		bi::bprint (bi::sprintf (qstr::hitprobe_hit_from_g_to_g, from, last));
 	}
 	// m.origin, m.solid, best, m.mins_z, m.maxs_z, hits));
-	bi::bprint (bi::sprintf (QSTRS(61826, "hitprobe: %s at %v (solid %g, %.0f away) box z %g..%g: %g hi..."), E(m)->classname.bits (), E(m)->origin, E(m)->solid, best, E(m)->mins.z, E(m)->maxs.z, hits));
+	bi::bprint (bi::sprintf (qstr::hitprobe_s_at_v_solid_g, E(m)->classname.bits (), E(m)->origin, E(m)->solid, best, E(m)->mins.z, E(m)->maxs.z, hits));
 	// };
 }
 
@@ -345,7 +357,7 @@ void VR_MonstersTest_Frame ()
 		return;
 	}
 	// cvar_set("vr_test_monsters", "0");
-	bi::cvar_set (QSTRS(53324, "vr_test_monsters"), QSTRS(53525, "0"));
+	bi::cvar_set (qstr::vr_test_monsters, qstr::n0);
 	// if(request == 5)
 	if (request == 5.0f)
 	{

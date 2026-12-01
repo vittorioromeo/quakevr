@@ -29,6 +29,17 @@ constexpr int VR_AG_RagFireGun = 20312;
 constexpr int VR_AG_RagFireInterval = 20313;
 constexpr int VR_AG_RagFire = 20314;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm down {54440}; // "down"
+constexpr game::StrImm held {54759}; // "held"
+constexpr game::StrImm not_driven {71964}; // "not driven"
+constexpr game::StrImm on {58909}; // "on"
+constexpr game::StrImm ragfire_s_fired_as_a_ragdoll {71965}; // "ragfire: %s fired as a ragdoll (%s), its gun %.1f deg off..."
+constexpr game::StrImm ragfire_s_pointing_0f_deg_off {71963}; // "ragfire: %s pointing %.0f deg off its target (arm reach %..."
+constexpr game::StrImm staggering {59348}; // "staggering"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 using game::SelfScope;
@@ -280,13 +291,13 @@ void VR_AG_RagFire (Ent g_, Ent p)
 			// p.netname, ang, aimed ? "on" : "not driven", p.origin, m, fw));
 			if (aimed != 0.0f)
 			{
-				ternary_77531 = QSTR(58909, "on");
+				ternary_77531 = qstr::on.id ();
 			}
 			else
 			{
-				ternary_77531 = QSTR(71964, "not driven");
+				ternary_77531 = qstr::not_driven.id ();
 			}
-			qc::VR_AG_Log(game::Str (QI(bi::sprintf (QSTRS(71963, "ragfire: %s pointing %.0f deg off its target (arm reach %s),..."), E(p)->netname.bits (), ang, ternary_77531, E(p)->origin, m, fw).bits ())));
+			qc::VR_AG_Log(game::Str (QI(bi::sprintf (qstr::ragfire_s_pointing_0f_deg_off, E(p)->netname.bits (), ang, ternary_77531, E(p)->origin, m, fw).bits ())));
 		}
 		// g.vr_ag_rf_next = time + 0.25; // (looked at again soon: its arm swinging round)
 		g_.set (&qfields::vr_ag_rf_next, G->time + 0.25f);
@@ -390,23 +401,23 @@ void VR_AG_RagFire (Ent g_, Ent p)
 		// g.vr_kd_stagger ? "staggering" : VR_Knockdown_Held(g) ? "held" : "down", ang, t.classname, min(ang, steer)));
 		if (E(g_)->vr_kd_stagger != 0.0f)
 		{
-			ternary_77548 = QSTR(59348, "staggering");
+			ternary_77548 = qstr::staggering.id ();
 		}
 		else
 		{
 			t0 = QI(qc::VR_Knockdown_Held(g_) != 0.0f);
 			if (t0)
 			{
-				ternary_77549 = QSTR(54759, "held");
+				ternary_77549 = qstr::held.id ();
 			}
 			else
 			{
-				ternary_77549 = QSTR(54440, "down");
+				ternary_77549 = qstr::down.id ();
 			}
 			ternary_77548 = ternary_77549;
 		}
 		F(OFS_RETURN) = qbi::min_(ang, steer);
-		qc::VR_AG_Log(game::Str (QI(bi::sprintf (QSTRS(71965, "ragfire: %s fired as a ragdoll (%s), its gun %.1f deg off %s..."), E(p)->netname.bits (), ternary_77548, ang, E(t)->classname.bits (), F(OFS_RETURN)).bits ())));
+		qc::VR_AG_Log(game::Str (QI(bi::sprintf (qstr::ragfire_s_fired_as_a_ragdoll, E(p)->netname.bits (), ternary_77548, ang, E(t)->classname.bits (), F(OFS_RETURN)).bits ())));
 	}
 	// };
 }

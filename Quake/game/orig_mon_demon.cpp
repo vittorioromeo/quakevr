@@ -107,6 +107,20 @@ constexpr int DemonCheckAttack = 5013;
 constexpr int Demon_Melee = 5014;
 constexpr int Demon_JumpTouch = 5015;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm demon_ddeath_wav {55572}; // "demon/ddeath.wav"
+constexpr game::StrImm demon_dhit2_wav {55573}; // "demon/dhit2.wav"
+constexpr game::StrImm demon_djump_wav {55574}; // "demon/djump.wav"
+constexpr game::StrImm demon_dpain1_wav {55575}; // "demon/dpain1.wav"
+constexpr game::StrImm demon_idle1_wav {55576}; // "demon/idle1.wav"
+constexpr game::StrImm demon_sight2_wav {53632}; // "demon/sight2.wav"
+constexpr game::StrImm player_udeath_wav {53745}; // "player/udeath.wav"
+constexpr game::StrImm progs_demon_mdl {55468}; // "progs/demon.mdl"
+constexpr game::StrImm progs_gib1_mdl {53702}; // "progs/gib1.mdl"
+constexpr game::StrImm progs_h_demon_mdl {53708}; // "progs/h_demon.mdl"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -258,7 +272,7 @@ void demon1_walk1 ()
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "demon/idle1.wav", 1, ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55576, "demon/idle1.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::demon_idle1_wav, 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// ai_walk(8);
 	qc::ai_walk(8.0f);
@@ -348,7 +362,7 @@ void demon1_run1 ()
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "demon/idle1.wav", 1, ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55576, "demon/idle1.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::demon_idle1_wav, 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// ai_run(20);};
 	qc::ai_run(20.0f);
@@ -761,7 +775,7 @@ void demon1_pain (Ent self, Ent, float damage)
 	// self.pain_finished = time + 1;
 	self.set (&qfields::pain_finished, G->time + 1.0f);
 	// sound(self, CHAN_VOICE, "demon/dpain1.wav", 1, ATTN_NORM);
-	qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(55575, "demon/dpain1.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, qstr::demon_dpain1_wav, 1.0f, G->TRUE_);
 	// if(random()*200 > damage)
 	t0 = QI(qbi::random() * 200.0f);
 	if (QF(t0) > damage)
@@ -782,7 +796,7 @@ void demon1_die1 (Ent self)
 	// void()    demon1_die1        =[    $death1,        demon1_die2    ] {
 	QCPP_STATE(45.0f, G->demon1_die2);
 	// sound(self, CHAN_VOICE, "demon/ddeath.wav", 1, ATTN_NORM);};
-	qc::sound (self, G->VR_ATT_DAGGER_, QSTRS(55572, "demon/ddeath.wav"), 1.0f, G->TRUE_);
+	qc::sound (self, G->VR_ATT_DAGGER_, qstr::demon_ddeath_wav, 1.0f, G->TRUE_);
 }
 
 // orig_mon_demon.qc:141
@@ -869,15 +883,15 @@ void demon_die (Ent self)
 	if (self->health < -80.0f)
 	{
 		// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-		qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, qstr::player_udeath_wav, 1.0f, G->TRUE_);
 		// ThrowHead ("progs/h_demon.mdl", self.health);
-		qc::ThrowHead(self, QSTRS(53708, "progs/h_demon.mdl"), self->health);
+		qc::ThrowHead(self, qstr::progs_h_demon_mdl, self->health);
 		// ThrowGib("progs/gib1.mdl", self.health);
-		qc::ThrowGib(self, QSTRS(53702, "progs/gib1.mdl"), self->health);
+		qc::ThrowGib(self, qstr::progs_gib1_mdl, self->health);
 		// ThrowGib("progs/gib1.mdl", self.health);
-		qc::ThrowGib(self, QSTRS(53702, "progs/gib1.mdl"), self->health);
+		qc::ThrowGib(self, qstr::progs_gib1_mdl, self->health);
 		// ThrowGib("progs/gib1.mdl", self.health);
-		qc::ThrowGib(self, QSTRS(53702, "progs/gib1.mdl"), self->health);
+		qc::ThrowGib(self, qstr::progs_gib1_mdl, self->health);
 		// return;
 		return;
 	}
@@ -923,21 +937,21 @@ void monster_demon1 (Ent self)
 		return;
 	}
 	// precache_model("progs/demon.mdl");
-	bi::precache_model (QSTRS(55468, "progs/demon.mdl"));
+	bi::precache_model (qstr::progs_demon_mdl);
 	// precache_model("progs/h_demon.mdl");
-	bi::precache_model (QSTRS(53708, "progs/h_demon.mdl"));
+	bi::precache_model (qstr::progs_h_demon_mdl);
 	// precache_sound("demon/ddeath.wav");
-	bi::precache_sound (QSTRS(55572, "demon/ddeath.wav"));
+	bi::precache_sound (qstr::demon_ddeath_wav);
 	// precache_sound("demon/dhit2.wav");
-	bi::precache_sound (QSTRS(55573, "demon/dhit2.wav"));
+	bi::precache_sound (qstr::demon_dhit2_wav);
 	// precache_sound("demon/djump.wav");
-	bi::precache_sound (QSTRS(55574, "demon/djump.wav"));
+	bi::precache_sound (qstr::demon_djump_wav);
 	// precache_sound("demon/dpain1.wav");
-	bi::precache_sound (QSTRS(55575, "demon/dpain1.wav"));
+	bi::precache_sound (qstr::demon_dpain1_wav);
 	// precache_sound("demon/idle1.wav");
-	bi::precache_sound (QSTRS(55576, "demon/idle1.wav"));
+	bi::precache_sound (qstr::demon_idle1_wav);
 	// precache_sound("demon/sight2.wav");
-	bi::precache_sound (QSTRS(53632, "demon/sight2.wav"));
+	bi::precache_sound (qstr::demon_sight2_wav);
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE)) && !self.cnt) {
 	t0 = !qc::VR_OtherFlags();
 	if (QI(t0))
@@ -980,7 +994,7 @@ void monster_demon1 (Ent self)
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/demon.mdl");
-	bi::setmodel (self, QSTRS(55468, "progs/demon.mdl"));
+	bi::setmodel (self, qstr::progs_demon_mdl);
 	// setsize(self, '-16 -16 -24', '16 16 24');
 	bi::setsize (self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 24.0f));
 	// walkmonster_start();
@@ -1079,7 +1093,7 @@ float DemonCheckAttack (Ent self)
 		// self.attack_state = AS_MISSILE;
 		self.set (&qfields::attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// sound(self, CHAN_VOICE, "demon/djump.wav", 1, ATTN_NORM);
-		qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(55574, "demon/djump.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, qstr::demon_djump_wav, 1.0f, G->TRUE_);
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -1110,7 +1124,7 @@ void Demon_Melee (float side)
 		return;
 	}
 	// sound(self, CHAN_WEAPON, "demon/dhit2.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, QSTRS(55573, "demon/dhit2.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, qstr::demon_dhit2_wav, 1.0f, G->TRUE_);
 	// ldmg = 10 + 5*random();
 	t0 = QI(5.0f * qbi::random());
 	ldmg = 10.0f + QF(t0);

@@ -27,6 +27,15 @@ constexpr int InitBulletHoles = 6517;
 constexpr int remove_bullethole = 6518;
 constexpr int placebullethole = 6519;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm bullethole {62105}; // "bullethole"
+constexpr game::StrImm progs_s_blood1_spr {62099}; // "progs/s_blood1.spr"
+constexpr game::StrImm progs_s_bullet_spr {62103}; // "progs/s_bullet.spr"
+constexpr game::StrImm remove_bullethole_bulletholes_nullentity {62104}; // "remove_bullethole: bulletholes == nullentity! "
+constexpr game::StrImm remove_bullethole_tried_to_remove_non {62106}; // "remove_bullethole: Tried to remove non-bullethole!"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -49,7 +58,7 @@ void wallsprite (Ent self)
 	if (QCPP_SNOT(self->model))
 	{
 		// self.model = "progs/s_blood1.spr";
-		self.set (&qfields::model, QSTRS(62099, "progs/s_blood1.spr"));
+		self.set (&qfields::model, qstr::progs_s_blood1_spr);
 	}
 	// precache_model(self.model);
 	bi::precache_model (self->model);
@@ -82,7 +91,7 @@ void InitBulletHoles ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::InitBulletHoles);
 	// precache_model("progs/s_bullet.spr");
-	bi::precache_model (QSTRS(62103, "progs/s_bullet.spr"));
+	bi::precache_model (qstr::progs_s_bullet_spr);
 	// bulletholes = nullentity;
 	G->bulletholes = G->nullentity;
 	// lastbullet = nullentity;
@@ -104,15 +113,15 @@ void remove_bullethole ()
 	if (G->bulletholes == G->nullentity)
 	{
 		// objerror("remove_bullethole: bulletholes == nullentity! ");
-		bi::objerror (QSTRS(62104, "remove_bullethole: bulletholes == nullentity! "));
+		bi::objerror (qstr::remove_bullethole_bulletholes_nullentity);
 	}
 	// ent = bulletholes;
 	ent = G->bulletholes.ofs ();
 	// if(ent.classname != "bullethole")
-	if (QI(QCPP_SNE(E(ent)->classname, QSTR(62105, "bullethole"))))
+	if (QI(QCPP_SNE(E(ent)->classname, qstr::bullethole)))
 	{
 		// objerror("remove_bullethole: Tried to remove non-bullethole!");
-		bi::objerror (QSTRS(62106, "remove_bullethole: Tried to remove non-bullethole!"));
+		bi::objerror (qstr::remove_bullethole_tried_to_remove_non);
 	}
 	// bulletholes = bulletholes.lastvictim;
 	G->bulletholes = E(G->bulletholes)->lastvictim;
@@ -146,9 +155,9 @@ void placebullethole (Ent self, glm::vec3 pos)
 	// new.solid = SOLID_NOT;
 	Ent (new_).set (&qfields::solid, 0.0f);
 	// new.classname = "bullethole";
-	Ent (new_).set (&qfields::classname, QSTRS(62105, "bullethole"));
+	Ent (new_).set (&qfields::classname, qstr::bullethole);
 	// setmodel(new, "progs/s_bullet.spr");
-	bi::setmodel (Ent (new_), QSTRS(62103, "progs/s_bullet.spr"));
+	bi::setmodel (Ent (new_), qstr::progs_s_bullet_spr);
 	// setsize(new, '0 0 0', '0 0 0');
 	bi::setsize (Ent (new_), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// norm = trace_plane_normal;

@@ -44,6 +44,106 @@ constexpr int VR_AGPP_Frame = 21104;
 constexpr int VR_AGPP_Case95 = 21105;
 constexpr int VR_AGPP_Case96 = 21106;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm a_punch_in_it_g_damage {73363}; // "a punch in it: %g damage (parried %g), %s"
+constexpr game::StrImm a_punch_in_the_recovery_g {73366}; // "a punch in the recovery: %g damage, %s"
+constexpr game::StrImm a_strike_in_it_parried_g {73362}; // "a strike in it: parried %g, %s (%s)"
+constexpr game::StrImm a_strike_in_the_recovery_s {73365}; // "a strike in the recovery: %s (%s)"
+constexpr game::StrImm armed {57471}; // "armed"
+constexpr game::StrImm axe_delays_3f_3f_in_3f {73371}; // "axe delays %.3f-%.3f in %.3f-%.3f"
+constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
+constexpr game::StrImm bounds_check_failed_nl {76599}; // "bounds check failed\n"
+constexpr game::StrImm can_t_parry_s {73367}; // "can't parry: %s"
+constexpr game::StrImm delay_3f {73356}; // "delay %.3f"
+constexpr game::StrImm delays_3f_3f_not_all_one {73359}; // "delays %.3f-%.3f (not all one)"
+constexpr game::StrImm disarmed {72801}; // "disarmed"
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm guard_3f {73357}; // "guard %.3f"
+constexpr game::StrImm guard_3f_s {73364}; // "guard %.3f s"
+constexpr game::StrImm guard_g_g_s_s {73347}; // "  guard %g.%g: %s%s"
+constexpr game::StrImm guard_s {73351}; // "guard %s"
+constexpr game::StrImm guard_s_timed_out_takedamage_g {73349}; // "guard %s: timed out (takedamage %g, weapon %g, tuned %g)"
+constexpr game::StrImm guards_g {73352}; // "guards %g"
+constexpr game::StrImm held_2_s_guards_g_rolls {73381}; // "held 2 s: guards %g, rolls %g"
+constexpr game::StrImm label_s {73361}; // "label '%s'"
+constexpr game::StrImm mean_delay_axe_3f_s_shotgun {73374}; // "mean delay: axe %.3f s, shotgun %.3f s"
+constexpr game::StrImm n0 {53525}; // "0"
+constexpr game::StrImm n96_0_shove_ready_no_guard {73332}; // "96.0 shove ready: no guard"
+constexpr game::StrImm n96_1_shove_cooling_guard_0 {73333}; // "96.1 shove cooling: guard 0.2 s after the roll, 0.8 s; st..."
+constexpr game::StrImm n96_2_recovery_0_6_s {73334}; // "96.2 recovery 0.6 s, then the guard again"
+constexpr game::StrImm n96_3_punch_through_its_barrel {73335}; // "96.3 punch through its barrel: in the guard parried, in t..."
+constexpr game::StrImm n96_4_176_units_off_no {73336}; // "96.4 176 units off: no guard"
+constexpr game::StrImm n96_5_chance_0_never {73337}; // "96.5 chance 0: never"
+constexpr game::StrImm n96_6_a_sword_grunt_shove {73338}; // "96.6 a sword grunt, shove ready: guards"
+constexpr game::StrImm n96_7_random_times_within_their {73339}; // "96.7 random times within their ranges"
+constexpr game::StrImm n98_0_hand_at_rest_no {73340}; // "98.0 hand at rest: no guard"
+constexpr game::StrImm n98_1_raised_overhead_guard_after {73341}; // "98.1 raised overhead: guard after read + delay, 0.5 s; ba..."
+constexpr game::StrImm n98_2_held_overhead_one_guard {73342}; // "98.2 held overhead: one guard; lowered and raised again: ..."
+constexpr game::StrImm n98_3_cocked_to_the_side {73343}; // "98.3 cocked to the side: guards"
+constexpr game::StrImm n98_4_chance_0_one_roll {73344}; // "98.4 chance 0: one roll, no guard"
+constexpr game::StrImm n98_5_an_axe_raised_parried {73345}; // "98.5 an axe raised: parried more often and sooner than a ..."
+constexpr game::StrImm no_guard_in_1_s {73355}; // "no guard in 1 s"
+constexpr game::StrImm no_guard_in_1_s_rolls {73377}; // "no guard in 1 s (rolls %g)"
+constexpr game::StrImm not_raised_again_in_1_s {73383}; // "not raised again in 1 s"
+constexpr game::StrImm preparry {71959}; // "preparry"
+constexpr game::StrImm preventive_axe_2f_shotgun_2f {73375}; // "preventive: axe %.2f, shotgun %.2f"
+constexpr game::StrImm raised_2f_s_in {73354}; // "raised %.2f s in"
+constexpr game::StrImm raised_3f_s_after_the_raise {73376}; // "raised %.3f s after the raise"
+constexpr game::StrImm raised_3f_s_after_the_roll {73360}; // "raised %.3f s after the roll"
+constexpr game::StrImm raised_again_3f_s_after {73370}; // "raised again %.3f s after"
+constexpr game::StrImm raised_again_3f_s_after_2 {73382}; // "raised again: %.3f s after"
+constexpr game::StrImm recovering {73380}; // "recovering"
+constexpr game::StrImm recovery_3f {73358}; // "recovery %.3f"
+constexpr game::StrImm recovery_3f_s {73368}; // "recovery %.3f s"
+constexpr game::StrImm rolls_g_in_1_s {73353}; // "rolls %g in 1 s"
+constexpr game::StrImm s_s_g_nl {73320}; // "%s%s %g\n"
+constexpr game::StrImm shotgun_delays_3f_3f_in_3f {73372}; // "shotgun delays %.3f-%.3f in %.3f-%.3f"
+constexpr game::StrImm timed_out_at_its_step_g {73350}; // "timed out at its step %g (state %g)"
+constexpr game::StrImm tune {73321}; // "tune "
+constexpr game::StrImm tune_vr_agrunt_pcat_fist_chance {73323}; // "tune vr_agrunt_pcat_fist_chance 1; tune vr_agrunt_pcat_fi..."
+constexpr game::StrImm tune_vr_agrunt_preparry_chance_g {73325}; // "tune vr_agrunt_preparry_chance %g\n"
+constexpr game::StrImm tune_vr_agrunt_preparry_delay_min {73326}; // "tune vr_agrunt_preparry_delay_min 0.1; tune vr_agrunt_pre..."
+constexpr game::StrImm tune_vr_agrunt_preparry_delay_min_2 {73327}; // "tune vr_agrunt_preparry_delay_min 0.2; tune vr_agrunt_pre..."
+constexpr game::StrImm tune_vr_agrunt_windup_chance_0 {73329}; // "tune vr_agrunt_windup_chance 0.5; tune vr_agrunt_preparry..."
+constexpr game::StrImm tune_vr_agrunt_windup_chance_g {73330}; // "tune vr_agrunt_windup_chance %g\n"
+constexpr game::StrImm tune_vr_agrunt_windup_delay_min {73331}; // "tune vr_agrunt_windup_delay_min 0.15; tune vr_agrunt_wind..."
+constexpr game::StrImm vr_agrunt_parry {51302}; // "vr_agrunt_parry"
+constexpr game::StrImm vr_agrunt_pcat_fist_chance {51312}; // "vr_agrunt_pcat_fist_chance"
+constexpr game::StrImm vr_agrunt_pcat_fist_delay {51313}; // "vr_agrunt_pcat_fist_delay"
+constexpr game::StrImm vr_agrunt_pcat_fist_guard {51314}; // "vr_agrunt_pcat_fist_guard"
+constexpr game::StrImm vr_agrunt_pcat_fist_pre {51315}; // "vr_agrunt_pcat_fist_pre"
+constexpr game::StrImm vr_agrunt_pcat_fist_range {51316}; // "vr_agrunt_pcat_fist_range"
+constexpr game::StrImm vr_agrunt_pcat_fist_windup {51317}; // "vr_agrunt_pcat_fist_windup"
+constexpr game::StrImm vr_agrunt_preparry {51339}; // "vr_agrunt_preparry"
+constexpr game::StrImm vr_agrunt_preparry_0_vr_agrunt {73328}; // "vr_agrunt_preparry 0; vr_agrunt_windup_parry 1; tune vr_a..."
+constexpr game::StrImm vr_agrunt_preparry_1_vr_agrunt {73324}; // "vr_agrunt_preparry 1; vr_agrunt_windup_parry 0; tune vr_a..."
+constexpr game::StrImm vr_agrunt_preparry_chance {51340}; // "vr_agrunt_preparry_chance"
+constexpr game::StrImm vr_agrunt_preparry_delay_max {51341}; // "vr_agrunt_preparry_delay_max"
+constexpr game::StrImm vr_agrunt_preparry_delay_min {51342}; // "vr_agrunt_preparry_delay_min"
+constexpr game::StrImm vr_agrunt_preparry_guard_max {51343}; // "vr_agrunt_preparry_guard_max"
+constexpr game::StrImm vr_agrunt_preparry_guard_min {51344}; // "vr_agrunt_preparry_guard_min"
+constexpr game::StrImm vr_agrunt_preparry_interval {51345}; // "vr_agrunt_preparry_interval"
+constexpr game::StrImm vr_agrunt_preparry_recover_max {51348}; // "vr_agrunt_preparry_recover_max"
+constexpr game::StrImm vr_agrunt_preparry_recover_min {51349}; // "vr_agrunt_preparry_recover_min"
+constexpr game::StrImm vr_agrunt_react_parry {51365}; // "vr_agrunt_react_parry"
+constexpr game::StrImm vr_agrunt_strike_beat {51430}; // "vr_agrunt_strike_beat"
+constexpr game::StrImm vr_agrunt_test {51441}; // "vr_agrunt_test"
+constexpr game::StrImm vr_agrunt_windup_chance {51525}; // "vr_agrunt_windup_chance"
+constexpr game::StrImm vr_agrunt_windup_delay_max {51526}; // "vr_agrunt_windup_delay_max"
+constexpr game::StrImm vr_agrunt_windup_delay_min {51527}; // "vr_agrunt_windup_delay_min"
+constexpr game::StrImm vr_agrunt_windup_guard_max {51528}; // "vr_agrunt_windup_guard_max"
+constexpr game::StrImm vr_agrunt_windup_guard_min {51529}; // "vr_agrunt_windup_guard_min"
+constexpr game::StrImm vr_agrunt_windup_parry {51532}; // "vr_agrunt_windup_parry"
+constexpr game::StrImm vr_agrunt_windup_read {51534}; // "vr_agrunt_windup_read"
+constexpr game::StrImm vr_agrunt_windup_rearm {51535}; // "vr_agrunt_windup_rearm"
+constexpr game::StrImm vr_agrunt_windup_recover_max {51536}; // "vr_agrunt_windup_recover_max"
+constexpr game::StrImm vr_agrunt_windup_recover_min {51537}; // "vr_agrunt_windup_recover_min"
+constexpr game::StrImm wind_up_parried_axe_2f_shotgun {73373}; // "wind-up parried: axe %.2f, shotgun %.2f"
+constexpr game::StrImm windup {61257}; // "windup"
+constexpr game::StrImm x {73348}; // "[x] "
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -225,7 +325,7 @@ void ArraySet_vr_agpp_keep (float indexs___, float value___)
 			}
 		}
 	}
-	bi::error (QSTRS(76599, "bounds check failed\n"));
+	bi::error (qstr::bounds_check_failed_nl);
 	QCPP_LEAVE(); return;
 }
 
@@ -370,7 +470,7 @@ void ArrayGet_vr_agpp_keep (float __indexg)
 			QCPP_RETURNG(g::vr_agpp_keep + 27); return;
 		}
 	}
-	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 28.0f));
+	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 28.0f));
 	QCPP_RETURNG(g::vr_agpp_keep + 27); return;
 }
 
@@ -383,145 +483,145 @@ Str VR_AGPP_KeepName (float i)
 	// if(i == 0) { return "vr_agrunt_preparry_chance"; }
 	if (i == 0.0f)
 	{
-		return Str (QSTR(51340, "vr_agrunt_preparry_chance"));
+		return qstr::vr_agrunt_preparry_chance;
 	}
 	// if(i == 1) { return "vr_agrunt_preparry_interval"; }
 	if (i == 1.0f)
 	{
-		return Str (QSTR(51345, "vr_agrunt_preparry_interval"));
+		return qstr::vr_agrunt_preparry_interval;
 	}
 	// if(i == 2) { return "vr_agrunt_preparry_delay_min"; }
 	if (i == 2.0f)
 	{
-		return Str (QSTR(51342, "vr_agrunt_preparry_delay_min"));
+		return qstr::vr_agrunt_preparry_delay_min;
 	}
 	// if(i == 3) { return "vr_agrunt_preparry_delay_max"; }
 	if (i == 3.0f)
 	{
-		return Str (QSTR(51341, "vr_agrunt_preparry_delay_max"));
+		return qstr::vr_agrunt_preparry_delay_max;
 	}
 	// if(i == 4) { return "vr_agrunt_preparry_guard_min"; }
 	if (i == 4.0f)
 	{
-		return Str (QSTR(51344, "vr_agrunt_preparry_guard_min"));
+		return qstr::vr_agrunt_preparry_guard_min;
 	}
 	// if(i == 5) { return "vr_agrunt_preparry_guard_max"; }
 	if (i == 5.0f)
 	{
-		return Str (QSTR(51343, "vr_agrunt_preparry_guard_max"));
+		return qstr::vr_agrunt_preparry_guard_max;
 	}
 	// if(i == 6) { return "vr_agrunt_preparry_recover_min"; }
 	if (i == 6.0f)
 	{
-		return Str (QSTR(51349, "vr_agrunt_preparry_recover_min"));
+		return qstr::vr_agrunt_preparry_recover_min;
 	}
 	// if(i == 7) { return "vr_agrunt_preparry_recover_max"; }
 	if (i == 7.0f)
 	{
-		return Str (QSTR(51348, "vr_agrunt_preparry_recover_max"));
+		return qstr::vr_agrunt_preparry_recover_max;
 	}
 	// if(i == 8) { return "vr_agrunt_windup_chance"; }
 	if (i == 8.0f)
 	{
-		return Str (QSTR(51525, "vr_agrunt_windup_chance"));
+		return qstr::vr_agrunt_windup_chance;
 	}
 	// if(i == 9) { return "vr_agrunt_windup_read"; }
 	if (i == 9.0f)
 	{
-		return Str (QSTR(51534, "vr_agrunt_windup_read"));
+		return qstr::vr_agrunt_windup_read;
 	}
 	// if(i == 10) { return "vr_agrunt_windup_delay_min"; }
 	if (i == 10.0f)
 	{
-		return Str (QSTR(51527, "vr_agrunt_windup_delay_min"));
+		return qstr::vr_agrunt_windup_delay_min;
 	}
 	// if(i == 11) { return "vr_agrunt_windup_delay_max"; }
 	if (i == 11.0f)
 	{
-		return Str (QSTR(51526, "vr_agrunt_windup_delay_max"));
+		return qstr::vr_agrunt_windup_delay_max;
 	}
 	// if(i == 12) { return "vr_agrunt_windup_guard_min"; }
 	if (i == 12.0f)
 	{
-		return Str (QSTR(51529, "vr_agrunt_windup_guard_min"));
+		return qstr::vr_agrunt_windup_guard_min;
 	}
 	// if(i == 13) { return "vr_agrunt_windup_guard_max"; }
 	if (i == 13.0f)
 	{
-		return Str (QSTR(51528, "vr_agrunt_windup_guard_max"));
+		return qstr::vr_agrunt_windup_guard_max;
 	}
 	// if(i == 14) { return "vr_agrunt_windup_recover_min"; }
 	if (i == 14.0f)
 	{
-		return Str (QSTR(51537, "vr_agrunt_windup_recover_min"));
+		return qstr::vr_agrunt_windup_recover_min;
 	}
 	// if(i == 15) { return "vr_agrunt_windup_recover_max"; }
 	if (i == 15.0f)
 	{
-		return Str (QSTR(51536, "vr_agrunt_windup_recover_max"));
+		return qstr::vr_agrunt_windup_recover_max;
 	}
 	// if(i == 16) { return "vr_agrunt_windup_rearm"; }
 	if (i == 16.0f)
 	{
-		return Str (QSTR(51535, "vr_agrunt_windup_rearm"));
+		return qstr::vr_agrunt_windup_rearm;
 	}
 	// if(i == 17) { return "vr_agrunt_pcat_fist_chance"; }
 	if (i == 17.0f)
 	{
-		return Str (QSTR(51312, "vr_agrunt_pcat_fist_chance"));
+		return qstr::vr_agrunt_pcat_fist_chance;
 	}
 	// if(i == 18) { return "vr_agrunt_pcat_fist_delay"; }
 	if (i == 18.0f)
 	{
-		return Str (QSTR(51313, "vr_agrunt_pcat_fist_delay"));
+		return qstr::vr_agrunt_pcat_fist_delay;
 	}
 	// if(i == 19) { return "vr_agrunt_pcat_fist_guard"; }
 	if (i == 19.0f)
 	{
-		return Str (QSTR(51314, "vr_agrunt_pcat_fist_guard"));
+		return qstr::vr_agrunt_pcat_fist_guard;
 	}
 	// if(i == 20) { return "vr_agrunt_pcat_fist_range"; }
 	if (i == 20.0f)
 	{
-		return Str (QSTR(51316, "vr_agrunt_pcat_fist_range"));
+		return qstr::vr_agrunt_pcat_fist_range;
 	}
 	// if(i == 21) { return "vr_agrunt_pcat_fist_windup"; }
 	if (i == 21.0f)
 	{
-		return Str (QSTR(51317, "vr_agrunt_pcat_fist_windup"));
+		return qstr::vr_agrunt_pcat_fist_windup;
 	}
 	// if(i == 22) { return "vr_agrunt_pcat_fist_pre"; }
 	if (i == 22.0f)
 	{
-		return Str (QSTR(51315, "vr_agrunt_pcat_fist_pre"));
+		return qstr::vr_agrunt_pcat_fist_pre;
 	}
 	// if(i == 23) { return "vr_agrunt_strike_beat"; }
 	if (i == 23.0f)
 	{
-		return Str (QSTR(51430, "vr_agrunt_strike_beat"));
+		return qstr::vr_agrunt_strike_beat;
 	}
 	// if(i == 24) { return "vr_agrunt_preparry"; }
 	if (i == 24.0f)
 	{
-		return Str (QSTR(51339, "vr_agrunt_preparry"));
+		return qstr::vr_agrunt_preparry;
 	}
 	// if(i == 25) { return "vr_agrunt_windup_parry"; }
 	if (i == 25.0f)
 	{
-		return Str (QSTR(51532, "vr_agrunt_windup_parry"));
+		return qstr::vr_agrunt_windup_parry;
 	}
 	// if(i == 26) { return "vr_agrunt_react_parry"; }
 	if (i == 26.0f)
 	{
-		return Str (QSTR(51365, "vr_agrunt_react_parry"));
+		return qstr::vr_agrunt_react_parry;
 	}
 	// if(i == 27) { return "vr_agrunt_parry"; }
 	if (i == 27.0f)
 	{
-		return Str (QSTR(51302, "vr_agrunt_parry"));
+		return qstr::vr_agrunt_parry;
 	}
 	// return "";
-	return Str (QSTR(53425, ""));
+	return qstr::empty;
 }
 
 // vr_armedgrunt_preparry_test.qc:91
@@ -551,14 +651,14 @@ void VR_AGPP_KeepAll (float restore)
 		{
 			if (i < G->IID_NAILS_)
 			{
-				ternary = QSTR(73321, "tune ");
+				ternary = qstr::tune.id ();
 			}
 			else
 			{
-				ternary = QSTR(53425, "");
+				ternary = qstr::empty.id ();
 			}
 			qc::ArrayGet_vr_agpp_keep(i);
-			bi::localcmd (bi::sprintf (QSTRS(73320, "%s%s %g\n"), ternary, n, F(OFS_RETURN)));
+			bi::localcmd (bi::sprintf (qstr::s_s_g_nl, ternary, n, F(OFS_RETURN)));
 			// }
 		}
 		i = i + 1.0f;
@@ -639,12 +739,12 @@ Str VR_AGPP_Setup (float t, float c)
 	float ternary, ternary_77503;
 	int s;
 	// string s = "tune vr_agrunt_pcat_fist_chance 1; tune vr_agrunt_pcat_fist_delay 1; tune vr_agrunt_pcat_fist_guard 1; "
-	s = QSTR(73323, "tune vr_agrunt_pcat_fist_chance 1; tune vr_agrunt_pcat_fist_...");
+	s = qstr::tune_vr_agrunt_pcat_fist_chance.id ();
 	// if(t == 96)
 	if (t == 96.0f)
 	{
 		// s = strcat(s, "vr_agrunt_preparry 1; vr_agrunt_windup_parry 0; tune vr_agrunt_preparry_interval 0.1\n");
-		s = bi::strcat (Str (s), QSTRS(73324, "vr_agrunt_preparry 1; vr_agrunt_windup_parry 0; tune vr_agru...")).id ();
+		s = bi::strcat (Str (s), qstr::vr_agrunt_preparry_1_vr_agrunt).id ();
 		// s = strcat(s, sprintf("tune vr_agrunt_preparry_chance %g\n", c == 5 ? 0 : 1));
 		if (c == 5.0f)
 		{
@@ -654,28 +754,28 @@ Str VR_AGPP_Setup (float t, float c)
 		{
 			ternary = 1.0f;
 		}
-		bi::sprintf (QSTRS(73325, "tune vr_agrunt_preparry_chance %g\n"), ternary);
+		bi::sprintf (qstr::tune_vr_agrunt_preparry_chance_g, ternary);
 		s = bi::strcat (Str (s), Str (QI (F(OFS_RETURN)))).id ();
 		// if(c == 7)
 		if (c == 7.0f)
 		{
 			// "tune vr_agrunt_preparry_recover_min 0.2; tune vr_agrunt_preparry_recover_max 0.5\n");
-			s = bi::strcat (Str (s), QSTRS(73326, "tune vr_agrunt_preparry_delay_min 0.1; tune vr_agrunt_prepar...")).id ();
+			s = bi::strcat (Str (s), qstr::tune_vr_agrunt_preparry_delay_min).id ();
 			// return s;
 			return Str (s);
 		}
 		// "tune vr_agrunt_preparry_recover_min 0.6; tune vr_agrunt_preparry_recover_max 0.6\n");
-		s = bi::strcat (Str (s), QSTRS(73327, "tune vr_agrunt_preparry_delay_min 0.2; tune vr_agrunt_prepar...")).id ();
+		s = bi::strcat (Str (s), qstr::tune_vr_agrunt_preparry_delay_min_2).id ();
 		// return s;
 		return Str (s);
 	}
 	// s = strcat(s, "vr_agrunt_preparry 0; vr_agrunt_windup_parry 1; tune vr_agrunt_windup_read 0.08; tune vr_agrunt_windup_rearm 1\n");
-	s = bi::strcat (Str (s), QSTRS(73328, "vr_agrunt_preparry 0; vr_agrunt_windup_parry 1; tune vr_agru...")).id ();
+	s = bi::strcat (Str (s), qstr::vr_agrunt_preparry_0_vr_agrunt).id ();
 	// if(c == 5)
 	if (c == 5.0f)
 	{
 		// "tune vr_agrunt_preparry_delay_min 0.1; tune vr_agrunt_preparry_delay_max 0.3\n");
-		return bi::strcat (Str (s), QSTRS(73329, "tune vr_agrunt_windup_chance 0.5; tune vr_agrunt_preparry_ch..."));
+		return bi::strcat (Str (s), qstr::tune_vr_agrunt_windup_chance_0);
 	}
 	// s = strcat(s, sprintf("tune vr_agrunt_windup_chance %g\n", c == 4 ? 0 : 1));
 	if (c == 4.0f)
@@ -686,10 +786,10 @@ Str VR_AGPP_Setup (float t, float c)
 	{
 		ternary_77503 = 1.0f;
 	}
-	bi::sprintf (QSTRS(73330, "tune vr_agrunt_windup_chance %g\n"), ternary_77503);
+	bi::sprintf (qstr::tune_vr_agrunt_windup_chance_g, ternary_77503);
 	s = bi::strcat (Str (s), Str (QI (F(OFS_RETURN)))).id ();
 	// "tune vr_agrunt_windup_recover_min 0.6; tune vr_agrunt_windup_recover_max 0.6\n");
-	return bi::strcat (Str (s), QSTRS(73331, "tune vr_agrunt_windup_delay_min 0.15; tune vr_agrunt_windup_..."));
+	return bi::strcat (Str (s), qstr::tune_vr_agrunt_windup_delay_min);
 }
 
 // vr_armedgrunt_preparry_test.qc:177
@@ -718,68 +818,68 @@ Str VR_AGPP_Name (float t, float c)
 		// if(c == 0) { return "96.0 shove ready: no guard"; }
 		if (c == 0.0f)
 		{
-			return Str (QSTR(73332, "96.0 shove ready: no guard"));
+			return qstr::n96_0_shove_ready_no_guard;
 		}
 		// if(c == 1) { return "96.1 shove cooling: guard 0.2 s after the roll, 0.8 s; strike in it parried, in the recovery disarms"; }
 		if (c == 1.0f)
 		{
-			return Str (QSTR(73333, "96.1 shove cooling: guard 0.2 s after the roll, 0.8 s; strik..."));
+			return qstr::n96_1_shove_cooling_guard_0;
 		}
 		// if(c == 2) { return "96.2 recovery 0.6 s, then the guard again"; }
 		if (c == 2.0f)
 		{
-			return Str (QSTR(73334, "96.2 recovery 0.6 s, then the guard again"));
+			return qstr::n96_2_recovery_0_6_s;
 		}
 		// if(c == 3) { return "96.3 punch through its barrel: in the guard parried, in the recovery disarmed in full"; }
 		if (c == 3.0f)
 		{
-			return Str (QSTR(73335, "96.3 punch through its barrel: in the guard parried, in the ..."));
+			return qstr::n96_3_punch_through_its_barrel;
 		}
 		// if(c == 4) { return "96.4 176 units off: no guard"; }
 		if (c == 4.0f)
 		{
-			return Str (QSTR(73336, "96.4 176 units off: no guard"));
+			return qstr::n96_4_176_units_off_no;
 		}
 		// if(c == 5) { return "96.5 chance 0: never"; }
 		if (c == 5.0f)
 		{
-			return Str (QSTR(73337, "96.5 chance 0: never"));
+			return qstr::n96_5_chance_0_never;
 		}
 		// if(c == 6) { return "96.6 a sword grunt, shove ready: guards"; }
 		if (c == 6.0f)
 		{
-			return Str (QSTR(73338, "96.6 a sword grunt, shove ready: guards"));
+			return qstr::n96_6_a_sword_grunt_shove;
 		}
 		// return "96.7 random times within their ranges";
-		return Str (QSTR(73339, "96.7 random times within their ranges"));
+		return qstr::n96_7_random_times_within_their;
 	}
 	// if(c == 0) { return "98.0 hand at rest: no guard"; }
 	if (c == 0.0f)
 	{
-		return Str (QSTR(73340, "98.0 hand at rest: no guard"));
+		return qstr::n98_0_hand_at_rest_no;
 	}
 	// if(c == 1) { return "98.1 raised overhead: guard after read + delay, 0.5 s; bait, strike in the recovery disarms"; }
 	if (c == 1.0f)
 	{
-		return Str (QSTR(73341, "98.1 raised overhead: guard after read + delay, 0.5 s; bait,..."));
+		return qstr::n98_1_raised_overhead_guard_after;
 	}
 	// if(c == 2) { return "98.2 held overhead: one guard; lowered and raised again: a second"; }
 	if (c == 2.0f)
 	{
-		return Str (QSTR(73342, "98.2 held overhead: one guard; lowered and raised again: a s..."));
+		return qstr::n98_2_held_overhead_one_guard;
 	}
 	// if(c == 3) { return "98.3 cocked to the side: guards"; }
 	if (c == 3.0f)
 	{
-		return Str (QSTR(73343, "98.3 cocked to the side: guards"));
+		return qstr::n98_3_cocked_to_the_side;
 	}
 	// if(c == 4) { return "98.4 chance 0: one roll, no guard"; }
 	if (c == 4.0f)
 	{
-		return Str (QSTR(73344, "98.4 chance 0: one roll, no guard"));
+		return qstr::n98_4_chance_0_one_roll;
 	}
 	// return "98.5 an axe raised: parried more often and sooner than a shotgun";
-	return Str (QSTR(73345, "98.5 an axe raised: parried more often and sooner than a sho..."));
+	return qstr::n98_5_an_axe_raised_parried;
 }
 
 // vr_armedgrunt_preparry_test.qc:202
@@ -851,13 +951,13 @@ void VR_AGPP_Note (float ok, Str what)
 	t1 = qbi::cvar_hget(G->cvarh_vr_agrunt_test);
 	if (ok != 0.0f)
 	{
-		ternary = QSTR(53425, "");
+		ternary = qstr::empty.id ();
 	}
 	else
 	{
-		ternary = QSTR(73348, "[x] ");
+		ternary = qstr::x.id ();
 	}
-	qc::VR_AGT_Print(Str (QI(bi::sprintf (QSTRS(73347, "  guard %g.%g: %s%s"), t1, G->vr_agpp_case, ternary, what).bits ())));
+	qc::VR_AGT_Print(Str (QI(bi::sprintf (qstr::guard_g_g_s_s, t1, G->vr_agpp_case, ternary, what).bits ())));
 	// };
 }
 
@@ -1030,7 +1130,7 @@ void VR_AGPP_Frame (float t)
 			// vr_agpp_case = 0;
 			G->vr_agpp_case = 0.0f;
 			// cvar_set("vr_agrunt_test", "0");
-			bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
+			bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
 			// return;
 			return;
 		}
@@ -1112,7 +1212,7 @@ void VR_AGPP_Frame (float t)
 				// VR_AGT_Check(sprintf("guard %s: timed out (takedamage %g, weapon %g, tuned %g)", VR_AGPP_Name(t, vr_agpp_case),
 				I(OFS_RETURN) = qc::VR_AGPP_Name(t, G->vr_agpp_case).id ();
 				// g.takedamage, g.vr_ag_prop != world, tuned), FALSE);
-				F(OFS_PARM0) = bi::sprintf (QSTRS(73349, "guard %s: timed out (takedamage %g, weapon %g, tuned %g)"), F(OFS_RETURN), E(g_)->takedamage, float(E(g_)->vr_ag_prop != G->world), tuned).bits ();
+				F(OFS_PARM0) = bi::sprintf (qstr::guard_s_timed_out_takedamage_g, F(OFS_RETURN), E(g_)->takedamage, float(E(g_)->vr_ag_prop != G->world), tuned).bits ();
 				F(OFS_PARM1) = G->cVR_OffHand;
 				QCPP_CALL(727952, 2, qct::VR_AGT_Check);
 				// vr_agt_step = 3;
@@ -1204,7 +1304,7 @@ void VR_AGPP_Frame (float t)
 		if (G->time > G->vr_agpp_until)
 		{
 			// VR_AGPP_Note(FALSE, sprintf("timed out at its step %g (state %g)", vr_agpp_sub, g.vr_agg_state));
-			bi::sprintf (QSTRS(73350, "timed out at its step %g (state %g)"), G->vr_agpp_sub, E(g_)->vr_agg_state);
+			bi::sprintf (qstr::timed_out_at_its_step_g, G->vr_agpp_sub, E(g_)->vr_agg_state);
 			qc::VR_AGPP_Note(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
 			// vr_agt_step = 3;
 			G->vr_agt_step = 3.0f;
@@ -1226,7 +1326,7 @@ void VR_AGPP_Frame (float t)
 		{
 			// VR_AGT_Check(sprintf("guard %s", VR_AGPP_Name(t, vr_agpp_case)), vr_agpp_ok);
 			I(OFS_RETURN) = qc::VR_AGPP_Name(t, G->vr_agpp_case).id ();
-			F(OFS_PARM0) = bi::sprintf (QSTRS(73351, "guard %s"), F(OFS_RETURN)).bits ();
+			F(OFS_PARM0) = bi::sprintf (qstr::guard_s, F(OFS_RETURN)).bits ();
 			F(OFS_PARM1) = G->vr_agpp_ok;
 			QCPP_CALL(728043, 2, qct::VR_AGT_Check);
 		}
@@ -1268,7 +1368,7 @@ void VR_AGPP_Case95 (Ent g_, float c)
 		}
 		// VR_AGPP_Note(vr_agpp_raises == 0 && vr_agpp_t1 == 0, sprintf("guards %g", vr_agpp_raises));
 		t0 = (G->vr_agpp_raises == 0.0f) && (G->vr_agpp_t1 == 0.0f);
-		bi::sprintf (QSTRS(73352, "guards %g"), G->vr_agpp_raises);
+		bi::sprintf (qstr::guards_g, G->vr_agpp_raises);
 		qc::VR_AGPP_Note(t0, Str (QI(F(OFS_RETURN))));
 		// VR_AGPP_Note(c == 5 ? rolls >= 8 : rolls == 0, sprintf("rolls %g in 1 s", rolls));
 		if (c == 5.0f)
@@ -1279,7 +1379,7 @@ void VR_AGPP_Case95 (Ent g_, float c)
 		{
 			ternary = QI(rolls == 0.0f);
 		}
-		bi::sprintf (QSTRS(73353, "rolls %g in 1 s"), rolls);
+		bi::sprintf (qstr::rolls_g_in_1_s, rolls);
 		qc::VR_AGPP_Note(QF(ternary), Str (QI(F(OFS_RETURN))));
 		// vr_agt_step = 3;
 		G->vr_agt_step = 3.0f;
@@ -1293,7 +1393,7 @@ void VR_AGPP_Case95 (Ent g_, float c)
 		if (G->vr_agpp_raises > 0.0f)
 		{
 			// VR_AGPP_Note(TRUE, sprintf("raised %.2f s in", vr_agpp_tR - vr_agpp_t0));
-			bi::sprintf (QSTRS(73354, "raised %.2f s in"), G->vr_agpp_tR - G->vr_agpp_t0);
+			bi::sprintf (qstr::raised_2f_s_in, G->vr_agpp_tR - G->vr_agpp_t0);
 			qc::VR_AGPP_Note(G->TRUE_, Str (QI(F(OFS_RETURN))));
 			// vr_agt_step = 3;
 			G->vr_agt_step = 3.0f;
@@ -1304,7 +1404,7 @@ void VR_AGPP_Case95 (Ent g_, float c)
 		if (el > 1.0f)
 		{
 			// VR_AGPP_Note(FALSE, "no guard in 1 s");
-			qc::VR_AGPP_Note(G->cVR_OffHand, QSTRS(73355, "no guard in 1 s"));
+			qc::VR_AGPP_Note(G->cVR_OffHand, qstr::no_guard_in_1_s);
 			// vr_agt_step = 3;
 			G->vr_agt_step = 3.0f;
 		}
@@ -1335,7 +1435,7 @@ void VR_AGPP_Case95 (Ent g_, float c)
 				// VR_AGPP_Note(VR_AGPP_In(d, 0.1, 0.4), sprintf("delay %.3f", d));
 				F(OFS_RETURN) = qc::VR_AGPP_In(d, 0.100000001f, 0.400000006f);
 				t0 = F(OFS_RETURN);
-				bi::sprintf (QSTRS(73356, "delay %.3f"), d);
+				bi::sprintf (qstr::delay_3f, d);
 				qc::VR_AGPP_Note(t0, Str (QI(F(OFS_RETURN))));
 			}
 			// if(g.vr_agg_state == 3 && vr_agpp_tD == time)
@@ -1346,7 +1446,7 @@ void VR_AGPP_Case95 (Ent g_, float c)
 				// VR_AGPP_Note(VR_AGPP_In(gd, 0.3, 0.6), sprintf("guard %.3f", gd));
 				F(OFS_RETURN) = qc::VR_AGPP_In(gd, 0.300000012f, 0.600000024f);
 				t0 = F(OFS_RETURN);
-				bi::sprintf (QSTRS(73357, "guard %.3f"), gd);
+				bi::sprintf (qstr::guard_3f, gd);
 				qc::VR_AGPP_Note(t0, Str (QI(F(OFS_RETURN))));
 			}
 			// if(g.vr_agg_state <= 1 && vr_agpp_tE == time && vr_agpp_tD > 0)
@@ -1358,7 +1458,7 @@ void VR_AGPP_Case95 (Ent g_, float c)
 				// VR_AGPP_Note(VR_AGPP_In(rd, 0.2, 0.5), sprintf("recovery %.3f", rd));
 				F(OFS_RETURN) = qc::VR_AGPP_In(rd, 0.200000003f, 0.5f);
 				t0 = F(OFS_RETURN);
-				bi::sprintf (QSTRS(73358, "recovery %.3f"), rd);
+				bi::sprintf (qstr::recovery_3f, rd);
 				qc::VR_AGPP_Note(t0, Str (QI(F(OFS_RETURN))));
 				// vr_agpp_sub = vr_agpp_sub + 1;
 				G->vr_agpp_sub = G->vr_agpp_sub + 1.0f;
@@ -1369,7 +1469,7 @@ void VR_AGPP_Case95 (Ent g_, float c)
 		// VR_AGPP_Note(vr_agpp_d_hi - vr_agpp_d_lo > VR_AGPP_FRAME * 1.5, sprintf("delays %.3f-%.3f (not all one)",
 		t0 = (G->vr_agpp_d_hi - G->vr_agpp_d_lo) > 0.020849999f;
 		// vr_agpp_d_lo, vr_agpp_d_hi));
-		bi::sprintf (QSTRS(73359, "delays %.3f-%.3f (not all one)"), G->vr_agpp_d_lo, G->vr_agpp_d_hi);
+		bi::sprintf (qstr::delays_3f_3f_not_all_one, G->vr_agpp_d_lo, G->vr_agpp_d_hi);
 		qc::VR_AGPP_Note(t0, Str (QI(F(OFS_RETURN))));
 		// vr_agt_step = 3;
 		G->vr_agt_step = 3.0f;
@@ -1392,7 +1492,7 @@ void VR_AGPP_Case95 (Ent g_, float c)
 			// VR_AGPP_Note(VR_AGPP_In(dl, 0.2, 0.2), sprintf("raised %.3f s after the roll", dl));
 			F(OFS_RETURN) = qc::VR_AGPP_In(dl, 0.200000003f, 0.200000003f);
 			t0 = F(OFS_RETURN);
-			bi::sprintf (QSTRS(73360, "raised %.3f s after the roll"), dl);
+			bi::sprintf (qstr::raised_3f_s_after_the_roll, dl);
 			qc::VR_AGPP_Note(t0, Str (QI(F(OFS_RETURN))));
 			// if(c == 1)
 			if (c == 1.0f)
@@ -1400,8 +1500,8 @@ void VR_AGPP_Case95 (Ent g_, float c)
 				// string lab = VR_AGG_Label(g);
 				lab = qc::VR_AGG_Label(g_).id ();
 				// VR_AGPP_Note(substring(lab, 0, 8) == "preparry", sprintf("label '%s'", lab));
-				t0 = QCPP_SEQ(bi::substring (Str (lab), 0.0f, 8.0f).id (), QSTR(71959, "preparry"));
-				bi::sprintf (QSTRS(73361, "label '%s'"), lab);
+				t0 = QCPP_SEQ(bi::substring (Str (lab), 0.0f, 8.0f).id (), qstr::preparry);
+				bi::sprintf (qstr::label_s, lab);
 				qc::VR_AGPP_Note(t0, Str (QI(F(OFS_RETURN))));
 				// float n0 = vr_agpar_n;
 				n0 = G->vr_agpar_n;
@@ -1413,13 +1513,13 @@ void VR_AGPP_Case95 (Ent g_, float c)
 				t1 = G->vr_agpar_n - n0;
 				if (E(g_)->vr_ag_prop)
 				{
-					ternary_77510 = QSTR(57471, "armed");
+					ternary_77510 = qstr::armed.id ();
 				}
 				else
 				{
-					ternary_77510 = QSTR(72801, "disarmed");
+					ternary_77510 = qstr::disarmed.id ();
 				}
-				bi::sprintf (QSTRS(73362, "a strike in it: parried %g, %s (%s)"), t1, ternary_77510, G->vr_ag_strike_why);
+				bi::sprintf (qstr::a_strike_in_it_parried_g, t1, ternary_77510, G->vr_ag_strike_why);
 				qc::VR_AGPP_Note(t0, Str (QI(F(OFS_RETURN))));
 			}
 			// if(c == 3)
@@ -1439,13 +1539,13 @@ void VR_AGPP_Case95 (Ent g_, float c)
 				// dmg, kept, g.vr_ag_prop ? "armed" : "disarmed"));
 				if (E(g_)->vr_ag_prop)
 				{
-					ternary_77513 = QSTR(57471, "armed");
+					ternary_77513 = qstr::armed.id ();
 				}
 				else
 				{
-					ternary_77513 = QSTR(72801, "disarmed");
+					ternary_77513 = qstr::disarmed.id ();
 				}
-				bi::sprintf (QSTRS(73363, "a punch in it: %g damage (parried %g), %s"), dmg, kept, ternary_77513);
+				bi::sprintf (qstr::a_punch_in_it_g_damage, dmg, kept, ternary_77513);
 				qc::VR_AGPP_Note(t0, Str (QI(F(OFS_RETURN))));
 			}
 			// vr_agpp_sub = 1;
@@ -1466,7 +1566,7 @@ void VR_AGPP_Case95 (Ent g_, float c)
 			// VR_AGPP_Note(VR_AGPP_In(gt, 0.8, 0.8), sprintf("guard %.3f s", gt));
 			F(OFS_RETURN) = qc::VR_AGPP_In(gt, 0.800000012f, 0.800000012f);
 			t0 = F(OFS_RETURN);
-			bi::sprintf (QSTRS(73364, "guard %.3f s"), gt);
+			bi::sprintf (qstr::guard_3f_s, gt);
 			qc::VR_AGPP_Note(t0, Str (QI(F(OFS_RETURN))));
 			// if(c == 1)
 			if (c == 1.0f)
@@ -1477,14 +1577,14 @@ void VR_AGPP_Case95 (Ent g_, float c)
 				t0 = QCPP_ENOT(E(g_)->vr_ag_prop);
 				if (E(g_)->vr_ag_prop)
 				{
-					ternary_77515 = QSTR(57471, "armed");
+					ternary_77515 = qstr::armed.id ();
 				}
 				else
 				{
-					ternary_77515 = QSTR(72801, "disarmed");
+					ternary_77515 = qstr::disarmed.id ();
 					// vr_ag_strike_why));
 				}
-				bi::sprintf (QSTRS(73365, "a strike in the recovery: %s (%s)"), ternary_77515, G->vr_ag_strike_why);
+				bi::sprintf (qstr::a_strike_in_the_recovery_s, ternary_77515, G->vr_ag_strike_why);
 				qc::VR_AGPP_Note(t0, Str (QI(F(OFS_RETURN))));
 				// vr_agt_step = 3;
 				G->vr_agt_step = 3.0f;
@@ -1503,13 +1603,13 @@ void VR_AGPP_Case95 (Ent g_, float c)
 				// dmg2, g.vr_ag_prop ? "armed" : "disarmed"));
 				if (E(g_)->vr_ag_prop)
 				{
-					ternary_77518 = QSTR(57471, "armed");
+					ternary_77518 = qstr::armed.id ();
 				}
 				else
 				{
-					ternary_77518 = QSTR(72801, "disarmed");
+					ternary_77518 = qstr::disarmed.id ();
 				}
-				bi::sprintf (QSTRS(73366, "a punch in the recovery: %g damage, %s"), dmg2, ternary_77518);
+				bi::sprintf (qstr::a_punch_in_the_recovery_g, dmg2, ternary_77518);
 				qc::VR_AGPP_Note(t0, Str (QI(F(OFS_RETURN))));
 				// vr_agt_step = 3;
 				G->vr_agt_step = 3.0f;
@@ -1518,7 +1618,7 @@ void VR_AGPP_Case95 (Ent g_, float c)
 			}
 			// VR_AGPP_Note(!VR_AGPar_Able(g, vr_agt_player), sprintf("can't parry: %s", vr_agpar_why));
 			t0 = !qc::VR_AGPar_Able(g_, G->vr_agt_player);
-			bi::sprintf (QSTRS(73367, "can't parry: %s"), G->vr_agpar_why);
+			bi::sprintf (qstr::can_t_parry_s, G->vr_agpar_why);
 			qc::VR_AGPP_Note(t0, Str (QI(F(OFS_RETURN))));
 			// vr_agpp_sub = 2;
 			G->vr_agpp_sub = 2.0f;
@@ -1534,13 +1634,13 @@ void VR_AGPP_Case95 (Ent g_, float c)
 		// VR_AGPP_Note(VR_AGPP_In(rt, 0.6, 0.6), sprintf("recovery %.3f s", rt));
 		F(OFS_RETURN) = qc::VR_AGPP_In(rt, 0.600000024f, 0.600000024f);
 		t0 = F(OFS_RETURN);
-		bi::sprintf (QSTRS(73368, "recovery %.3f s"), rt);
+		bi::sprintf (qstr::recovery_3f_s, rt);
 		qc::VR_AGPP_Note(t0, Str (QI(F(OFS_RETURN))));
 		// float again = vr_agpp_tR - vr_agpp_tE;
 		again = G->vr_agpp_tR - G->vr_agpp_tE;
 		// VR_AGPP_Note(again <= 0.1 + 0.2 + VR_AGPP_FRAME * 3, sprintf("raised again %.3f s after", again));
 		t0 = again <= 0.341700017f;
-		bi::sprintf (QSTRS(73370, "raised again %.3f s after"), again);
+		bi::sprintf (qstr::raised_again_3f_s_after, again);
 		qc::VR_AGPP_Note(t0, Str (QI(F(OFS_RETURN))));
 		// vr_agt_step = 3;
 		G->vr_agt_step = 3.0f;
@@ -1583,7 +1683,7 @@ void VR_AGPP_Case96 (Ent g_, float c)
 		mx = t0 * sk;
 		// VR_AGPP_Note(lo >= mr - 0.0001 && hi <= mx + 0.0001, sprintf("axe delays %.3f-%.3f in %.3f-%.3f", lo, hi, mr, mx));
 		t0 = lo >= (mr - 9.99999975e-05f) && hi <= (mx + 9.99999975e-05f);
-		bi::sprintf (QSTRS(73371, "axe delays %.3f-%.3f in %.3f-%.3f"), lo, hi, mr, mx);
+		bi::sprintf (qstr::axe_delays_3f_3f_in_3f, lo, hi, mr, mx);
 		qc::VR_AGPP_Note(t0, Str (QI(F(OFS_RETURN))));
 		// float gw = VR_AGPP_Rolls(g, WID_SHOTGUN, 2, 400);
 		gw = qc::VR_AGPP_Rolls(g_, 4.0f, 2.0f, 400.0f);
@@ -1598,15 +1698,15 @@ void VR_AGPP_Case96 (Ent g_, float c)
 		// VR_AGPP_Note(vr_agpp_d_lo >= mr - 0.0001 && vr_agpp_d_hi <= mx + 0.0001, sprintf("shotgun delays %.3f-%.3f in %.3f-%.3f",
 		t0 = G->vr_agpp_d_lo >= (mr - 9.99999975e-05f) && G->vr_agpp_d_hi <= (mx + 9.99999975e-05f);
 		// vr_agpp_d_lo, vr_agpp_d_hi, mr, mx));
-		bi::sprintf (QSTRS(73372, "shotgun delays %.3f-%.3f in %.3f-%.3f"), G->vr_agpp_d_lo, G->vr_agpp_d_hi, mr, mx);
+		bi::sprintf (qstr::shotgun_delays_3f_3f_in_3f, G->vr_agpp_d_lo, G->vr_agpp_d_hi, mr, mx);
 		qc::VR_AGPP_Note(t0, Str (QI(F(OFS_RETURN))));
 		// VR_AGPP_Note(mw > gw + 0.1, sprintf("wind-up parried: axe %.2f, shotgun %.2f", mw, gw));
 		t0 = mw > (gw + 0.100000001f);
-		bi::sprintf (QSTRS(73373, "wind-up parried: axe %.2f, shotgun %.2f"), mw, gw);
+		bi::sprintf (qstr::wind_up_parried_axe_2f_shotgun, mw, gw);
 		qc::VR_AGPP_Note(t0, Str (QI(F(OFS_RETURN))));
 		// VR_AGPP_Note(md < gdl, sprintf("mean delay: axe %.3f s, shotgun %.3f s", md, gdl));
 		t0 = md < gdl;
-		bi::sprintf (QSTRS(73374, "mean delay: axe %.3f s, shotgun %.3f s"), md, gdl);
+		bi::sprintf (qstr::mean_delay_axe_3f_s_shotgun, md, gdl);
 		qc::VR_AGPP_Note(t0, Str (QI(F(OFS_RETURN))));
 		// float pm = VR_AGPP_Rolls(g, WID_AXE, 1, 400);
 		pm = qc::VR_AGPP_Rolls(g_, 2.0f, 1.0f, 400.0f);
@@ -1614,7 +1714,7 @@ void VR_AGPP_Case96 (Ent g_, float c)
 		pg = qc::VR_AGPP_Rolls(g_, 4.0f, 1.0f, 400.0f);
 		// VR_AGPP_Note(pm > pg + 0.1, sprintf("preventive: axe %.2f, shotgun %.2f", pm, pg));
 		t0 = pm > (pg + 0.100000001f);
-		bi::sprintf (QSTRS(73375, "preventive: axe %.2f, shotgun %.2f"), pm, pg);
+		bi::sprintf (qstr::preventive_axe_2f_shotgun_2f, pm, pg);
 		qc::VR_AGPP_Note(t0, Str (QI(F(OFS_RETURN))));
 		// vr_agt_step = 3;
 		G->vr_agt_step = 3.0f;
@@ -1666,7 +1766,7 @@ void VR_AGPP_Case96 (Ent g_, float c)
 		}
 		// VR_AGPP_Note(vr_agpp_raises == 0, sprintf("guards %g", vr_agpp_raises));
 		t0 = G->vr_agpp_raises == 0.0f;
-		bi::sprintf (QSTRS(73352, "guards %g"), G->vr_agpp_raises);
+		bi::sprintf (qstr::guards_g, G->vr_agpp_raises);
 		qc::VR_AGPP_Note(t0, Str (QI(F(OFS_RETURN))));
 		// VR_AGPP_Note(c == 4 ? rolls == 1 : rolls == 0, sprintf("rolls %g in 1 s", rolls));
 		if (c == 4.0f)
@@ -1677,7 +1777,7 @@ void VR_AGPP_Case96 (Ent g_, float c)
 		{
 			ternary = QI(rolls == 0.0f);
 		}
-		bi::sprintf (QSTRS(73353, "rolls %g in 1 s"), rolls);
+		bi::sprintf (qstr::rolls_g_in_1_s, rolls);
 		qc::VR_AGPP_Note(QF(ternary), Str (QI(F(OFS_RETURN))));
 		// vr_agt_step = 3;
 		G->vr_agt_step = 3.0f;
@@ -1691,7 +1791,7 @@ void VR_AGPP_Case96 (Ent g_, float c)
 		if (G->vr_agpp_raises > 0.0f)
 		{
 			// VR_AGPP_Note(TRUE, sprintf("raised %.3f s after the raise", vr_agpp_tR - vr_agpp_tRaise));
-			bi::sprintf (QSTRS(73376, "raised %.3f s after the raise"), G->vr_agpp_tR - G->vr_agpp_tRaise);
+			bi::sprintf (qstr::raised_3f_s_after_the_raise, G->vr_agpp_tR - G->vr_agpp_tRaise);
 			qc::VR_AGPP_Note(G->TRUE_, Str (QI(F(OFS_RETURN))));
 			// vr_agt_step = 3;
 			G->vr_agt_step = 3.0f;
@@ -1702,7 +1802,7 @@ void VR_AGPP_Case96 (Ent g_, float c)
 		if (el > 1.0f)
 		{
 			// VR_AGPP_Note(FALSE, sprintf("no guard in 1 s (rolls %g)", rolls));
-			bi::sprintf (QSTRS(73377, "no guard in 1 s (rolls %g)"), rolls);
+			bi::sprintf (qstr::no_guard_in_1_s_rolls, rolls);
 			qc::VR_AGPP_Note(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
 			// vr_agt_step = 3;
 			G->vr_agt_step = 3.0f;
@@ -1723,13 +1823,13 @@ void VR_AGPP_Case96 (Ent g_, float c)
 			// VR_AGPP_Note(VR_AGPP_In(dl, 0.08 + 0.15, 0.08 + 0.15 + VR_AGPP_FRAME), sprintf("raised %.3f s after the raise", dl));
 			F(OFS_RETURN) = qc::VR_AGPP_In(dl, 0.230000004f, 0.243900001f);
 			t0 = F(OFS_RETURN);
-			bi::sprintf (QSTRS(73376, "raised %.3f s after the raise"), dl);
+			bi::sprintf (qstr::raised_3f_s_after_the_raise, dl);
 			qc::VR_AGPP_Note(t0, Str (QI(F(OFS_RETURN))));
 			// string lab = VR_AGG_Label(g);
 			lab = qc::VR_AGG_Label(g_).id ();
 			// VR_AGPP_Note(substring(lab, 0, 6) == "windup", sprintf("label '%s'", lab));
-			t0 = QCPP_SEQ(bi::substring (Str (lab), 0.0f, 6.0f).id (), QSTR(61257, "windup"));
-			bi::sprintf (QSTRS(73361, "label '%s'"), lab);
+			t0 = QCPP_SEQ(bi::substring (Str (lab), 0.0f, 6.0f).id (), qstr::windup);
+			bi::sprintf (qstr::label_s, lab);
 			qc::VR_AGPP_Note(t0, Str (QI(F(OFS_RETURN))));
 		}
 		// if(vr_agpp_sub == 0 && g.vr_agg_state == 3 && vr_agpp_tD > 0)
@@ -1742,13 +1842,13 @@ void VR_AGPP_Case96 (Ent g_, float c)
 			// VR_AGPP_Note(VR_AGPP_In(gt, 0.5, 0.5), sprintf("guard %.3f s", gt));
 			F(OFS_RETURN) = qc::VR_AGPP_In(gt, 0.5f, 0.5f);
 			t0 = F(OFS_RETURN);
-			bi::sprintf (QSTRS(73364, "guard %.3f s"), gt);
+			bi::sprintf (qstr::guard_3f_s, gt);
 			qc::VR_AGPP_Note(t0, Str (QI(F(OFS_RETURN))));
 			// string lab2 = VR_AGG_Label(g);
 			lab2 = qc::VR_AGG_Label(g_).id ();
 			// VR_AGPP_Note(substring(lab2, 0, 10) == "recovering", sprintf("label '%s'", lab2));
-			t0 = QCPP_SEQ(bi::substring (Str (lab2), 0.0f, 10.0f).id (), QSTR(73380, "recovering"));
-			bi::sprintf (QSTRS(73361, "label '%s'"), lab2);
+			t0 = QCPP_SEQ(bi::substring (Str (lab2), 0.0f, 10.0f).id (), qstr::recovering);
+			bi::sprintf (qstr::label_s, lab2);
 			qc::VR_AGPP_Note(t0, Str (QI(F(OFS_RETURN))));
 			// vr_agpp_sub = 1; // (lowered from the next frame)
 			G->vr_agpp_sub = 1.0f;
@@ -1771,14 +1871,14 @@ void VR_AGPP_Case96 (Ent g_, float c)
 			t0 = QCPP_ENOT(E(g_)->vr_ag_prop);
 			if (E(g_)->vr_ag_prop)
 			{
-				ternary_77521 = QSTR(57471, "armed");
+				ternary_77521 = qstr::armed.id ();
 			}
 			else
 			{
-				ternary_77521 = QSTR(72801, "disarmed");
+				ternary_77521 = qstr::disarmed.id ();
 				// vr_ag_strike_why));
 			}
-			bi::sprintf (QSTRS(73365, "a strike in the recovery: %s (%s)"), ternary_77521, G->vr_ag_strike_why);
+			bi::sprintf (qstr::a_strike_in_the_recovery_s, ternary_77521, G->vr_ag_strike_why);
 			qc::VR_AGPP_Note(t0, Str (QI(F(OFS_RETURN))));
 			// vr_agt_step = 3;
 			G->vr_agt_step = 3.0f;
@@ -1792,7 +1892,7 @@ void VR_AGPP_Case96 (Ent g_, float c)
 	{
 		// VR_AGPP_Note(vr_agpp_raises == 1 && rolls == 1, sprintf("held 2 s: guards %g, rolls %g", vr_agpp_raises, rolls));
 		t0 = (G->vr_agpp_raises == 1.0f) && (rolls == 1.0f);
-		bi::sprintf (QSTRS(73381, "held 2 s: guards %g, rolls %g"), G->vr_agpp_raises, rolls);
+		bi::sprintf (qstr::held_2_s_guards_g_rolls, G->vr_agpp_raises, rolls);
 		qc::VR_AGPP_Note(t0, Str (QI(F(OFS_RETURN))));
 		// vr_agpp_sub = 1;
 		G->vr_agpp_sub = 1.0f;
@@ -1818,7 +1918,7 @@ void VR_AGPP_Case96 (Ent g_, float c)
 		if (G->vr_agpp_raises >= 2.0f)
 		{
 			// VR_AGPP_Note(TRUE, sprintf("raised again: %.3f s after", time - vr_agpp_tD));
-			bi::sprintf (QSTRS(73382, "raised again: %.3f s after"), G->time - G->vr_agpp_tD);
+			bi::sprintf (qstr::raised_again_3f_s_after_2, G->time - G->vr_agpp_tD);
 			qc::VR_AGPP_Note(G->TRUE_, Str (QI(F(OFS_RETURN))));
 			// vr_agt_step = 3;
 			G->vr_agt_step = 3.0f;
@@ -1829,7 +1929,7 @@ void VR_AGPP_Case96 (Ent g_, float c)
 		if ((G->time - G->vr_agpp_tD) > 1.0f)
 		{
 			// VR_AGPP_Note(FALSE, "not raised again in 1 s");
-			qc::VR_AGPP_Note(G->cVR_OffHand, QSTRS(73383, "not raised again in 1 s"));
+			qc::VR_AGPP_Note(G->cVR_OffHand, qstr::not_raised_again_in_1_s);
 			// vr_agt_step = 3;
 			G->vr_agt_step = 3.0f;
 		}

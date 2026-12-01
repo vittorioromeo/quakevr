@@ -36,6 +36,19 @@ constexpr int VR_RunEnemyRandom_Become = 2996;
 constexpr int VR_RunEnemyRandom_Check = 2997;
 constexpr int VR_Run_KindRefused = 2998;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
+constexpr game::StrImm bounds_check_failed_nl {76599}; // "bounds check failed\n"
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm monster_spider {57080}; // "monster_spider"
+constexpr game::StrImm monster_zombie {53635}; // "monster_zombie"
+constexpr game::StrImm randomized_enemies_s_refused_on_this {57211}; // "Randomized enemies: %s refused on this map (its spawn fun..."
+constexpr game::StrImm vr_run_enemies_check_g_monsters {57210}; // "vr_run_enemies_check: %g monsters looked at, %g swapped (..."
+constexpr game::StrImm vr_run_enemies_check_none_of {57209}; // "vr_run_enemies_check: none of %g monsters swapped (mode %..."
+constexpr game::StrImm vr_run_enemies_check_s_at {57208}; // "vr_run_enemies_check: %s at %v swapped for %s (mode %g)\n"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -881,7 +894,7 @@ void ArrayGet_vr_run_er_bad (float __indexg)
 			QCPP_RETURNG(g::vr_run_er_bad + 159); return;
 		}
 	}
-	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 160.0f));
+	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 160.0f));
 	QCPP_RETURNG(g::vr_run_er_bad + 159); return;
 }
 
@@ -1885,7 +1898,7 @@ void ArraySet_vr_run_er_bad (float indexs___, float value___)
 			}
 		}
 	}
-	bi::error (QSTRS(76599, "bounds check failed\n"));
+	bi::error (qstr::bounds_check_failed_nl);
 	QCPP_LEAVE(); return;
 }
 
@@ -1955,7 +1968,7 @@ float VR_RunEnemyRandom_Crucified (Ent e)
 	float t1 = F(77501); // (read before written on a path: the VM's slot)
 	int t0;
 	// return (e.classname == "monster_zombie" && (e.spawnflags & 1)) ||
-	t0 = QI(QCPP_SEQ(E(e)->classname, QSTR(53635, "monster_zombie")));
+	t0 = QI(QCPP_SEQ(E(e)->classname, qstr::monster_zombie));
 	if (t0)
 	{
 		t1 = (float)((int)E(e)->spawnflags & (int)1.0f);
@@ -1964,7 +1977,7 @@ float VR_RunEnemyRandom_Crucified (Ent e)
 	if (!t0)
 	{
 		// (e.classname == "monster_spider" && AD_Rules() && (e.spawnflags & 4));
-		t1 = (QCPP_SEQ(E(e)->classname, QSTR(57080, "monster_spider")) && qc::AD_Rules()) && (float)((int)E(e)->spawnflags & (int)4.0f);
+		t1 = (QCPP_SEQ(E(e)->classname, qstr::monster_spider) && qc::AD_Rules()) && (float)((int)E(e)->spawnflags & (int)4.0f);
 	}
 	return QF(t0) || t1;
 }
@@ -2148,7 +2161,7 @@ float VR_RunEnemyRandom_Allowed (Ent e, float from, float to, float mode)
 	}
 	// if(VR_MONSTER_KINDS[to].cls == "monster_zombie" && (e.spawnflags & 1)) return FALSE; // (1: a zombie's crucifixion)
 s204546:
-	if (QCPP_SEQ((qc::ArrayGet_VR_MONSTER_KINDS(to * 7.0f), I(OFS_RETURN)), QSTR(53635, "monster_zombie")) && (float)((int)E(e)->spawnflags & (int)1.0f))
+	if (QCPP_SEQ((qc::ArrayGet_VR_MONSTER_KINDS(to * 7.0f), I(OFS_RETURN)), qstr::monster_zombie) && (float)((int)E(e)->spawnflags & (int)1.0f))
 	{
 		return 0.0f;
 	}
@@ -2278,7 +2291,7 @@ void VR_RunEnemyRandom_Swap (Ent self)
 			t1 = t0 != 0.0f;
 			if (!QI(t1))
 			{
-				t1 = QCPP_SEQ(self->classname, QSTR(53635, "monster_zombie")) && (float)((int)self->spawnflags & (int)2.0f);
+				t1 = QCPP_SEQ(self->classname, qstr::monster_zombie) && (float)((int)self->spawnflags & (int)2.0f);
 			}
 			ambush = t0 || t1;
 			// float flags = self.spawnflags - (self.spawnflags & (AD_Rules() ? 7 : 3));
@@ -2298,7 +2311,7 @@ void VR_RunEnemyRandom_Swap (Ent self)
 			if (ambush != 0.0f)
 			{
 				// flags = flags | (VR_MONSTER_KINDS[i].cls == "monster_zombie" ? 2 : 1);
-				t0 = QCPP_SEQ((qc::ArrayGet_VR_MONSTER_KINDS(i * 7.0f), I(OFS_RETURN)), QSTR(53635, "monster_zombie"));
+				t0 = QCPP_SEQ((qc::ArrayGet_VR_MONSTER_KINDS(i * 7.0f), I(OFS_RETURN)), qstr::monster_zombie);
 				if (QI(t0))
 				{
 					ternary_77508 = 2.0f;
@@ -2369,7 +2382,7 @@ float VR_RunEnemyRandom_Check (float mode)
 		frame.loop ();
 		if (!e) break;
 		// if(e.vr_run_mapclass != "" && !e.vr_run_copy)
-		t0 = QI(QCPP_SNE(E(e)->vr_run_mapclass, QSTR(53425, "")));
+		t0 = QI(QCPP_SNE(E(e)->vr_run_mapclass, qstr::empty));
 		if (t0)
 		{
 			t1 = !E(e)->vr_run_copy;
@@ -2484,7 +2497,7 @@ float VR_RunEnemyRandom_Check (float mode)
 					// ok = FALSE;
 					ok = G->cVR_OffHand;
 					// e.origin, e.vr_run_kind, mode));
-					bi::dprint (bi::sprintf (QSTRS(57208, "vr_run_enemies_check: %s at %v swapped for %s (mode %g)\n"), E(e)->vr_run_mapclass.bits (), E(e)->origin, E(e)->vr_run_kind.bits (), mode));
+					bi::dprint (bi::sprintf (qstr::vr_run_enemies_check_s_at, E(e)->vr_run_mapclass.bits (), E(e)->origin, E(e)->vr_run_kind.bits (), mode));
 				}
 				// e = nextent(e);
 			}
@@ -2499,10 +2512,10 @@ float VR_RunEnemyRandom_Check (float mode)
 		// ok = FALSE;
 		ok = G->cVR_OffHand;
 		// dprint(sprintf("vr_run_enemies_check: none of %g monsters swapped (mode %g)\n", looked, mode));
-		bi::dprint (bi::sprintf (QSTRS(57209, "vr_run_enemies_check: none of %g monsters swapped (mode %g)\n"), looked, mode));
+		bi::dprint (bi::sprintf (qstr::vr_run_enemies_check_none_of, looked, mode));
 	}
 	// looked, swapped, adin, expin, VR_MONSTER_KINDS_N, hash));
-	bi::dprint (bi::sprintf (QSTRS(57210, "vr_run_enemies_check: %g monsters looked at, %g swapped (%g ..."), looked, swapped, adin, expin, 129.0f, hash));
+	bi::dprint (bi::sprintf (qstr::vr_run_enemies_check_g_monsters, looked, swapped, adin, expin, 129.0f, hash));
 	// return ok;
 	return ok;
 }
@@ -2523,7 +2536,7 @@ void VR_Run_KindRefused ()
 	G->total_monsters = G->vr_run_er_tm;
 	// VR_MONSTER_KINDS[vr_run_er_lastrow].cls));
 	qc::ArrayGet_VR_MONSTER_KINDS(G->vr_run_er_lastrow * 7.0f);
-	bi::dprint (bi::sprintf (QSTRS(57211, "Randomized enemies: %s refused on this map (its spawn functi..."), F(OFS_RETURN)));
+	bi::dprint (bi::sprintf (qstr::randomized_enemies_s_refused_on_this, F(OFS_RETURN)));
 	// };
 }
 } // namespace qc

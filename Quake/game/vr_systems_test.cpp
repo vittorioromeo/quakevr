@@ -42,6 +42,63 @@ constexpr int VR_ST_Next = 3958;
 constexpr int VR_ST_Run = 3959;
 constexpr int VR_SysTest_Frame = 3960;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm a_monster_on_it_s_a {58605}; // "a monster on it: %s; a weapon flung by none: %s; thrown b..."
+constexpr game::StrImm burncan_g_burnwood_g_hitmetal_g {58587}; // " burncan %g burnwood %g hitmetal %g cratewood %g\n"
+constexpr game::StrImm burning {58599}; // "burning"
+constexpr game::StrImm disarmed_by_a_box_thrown_by {58610}; // "disarmed by a box thrown by %s"
+constexpr game::StrImm echo_systems_test_the_command_button {58604}; // "echo systems_test: the command button ran\n"
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm func_button {54047}; // "func_button"
+constexpr game::StrImm g_lit_by_the_blast_s {58595}; // "%g lit by the blast: %s; the grunt %s"
+constexpr game::StrImm g_s {58589}; // "%g: %s"
+constexpr game::StrImm item_rockets {51083}; // "item_rockets"
+constexpr game::StrImm light_torch_small_walltorch {55270}; // "light_torch_small_walltorch"
+constexpr game::StrImm lit_doused_soaked_dried_after_0 {58617}; // "lit, doused, soaked; dried after 0.5 s of 0.4: wetness le..."
+constexpr game::StrImm lit_g_doused_g_dry_at {58615}; // "lit %g, doused %g, dry at first %g, soaked %g"
+constexpr game::StrImm matdump_s_s_at_v_mat {58586}; // "matdump: %s %s at %v: mat %g fleshy %g"
+constexpr game::StrImm n0 {53525}; // "0"
+constexpr game::StrImm n0_4 {58616}; // "0.4"
+constexpr game::StrImm n1 {54853}; // "1"
+constexpr game::StrImm no_command_button_resting_in_this {58603}; // "no command button resting in this map (vrtesthall has them)"
+constexpr game::StrImm no_touch_button_resting_in_this {58600}; // "no touch button resting in this map"
+constexpr game::StrImm nobody_credited {58612}; // "nobody credited"
+constexpr game::StrImm not_ {58598}; // "not"
+constexpr game::StrImm not_pressed {58602}; // "not pressed"
+constexpr game::StrImm not_pressed_2 {58607}; // "NOT pressed"
+constexpr game::StrImm not_the_near_crate {58597}; // "not the near crate"
+constexpr game::StrImm off_s_on_s {58601}; // "off: %s, on: %s"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm pressed {53513}; // "pressed"
+constexpr game::StrImm pressed_2 {58606}; // "PRESSED"
+constexpr game::StrImm systems_test {58632}; // "systems_test"
+constexpr game::StrImm systems_test_10_the_burning_grunt {58590}; // "systems_test: 10: the burning grunt lit the crate after %..."
+constexpr game::StrImm systems_test_15_at_2f_s {58624}; // "systems_test: 15: at %.2f s the body at %v (ragdoll %g), ..."
+constexpr game::StrImm systems_test_15_the_corpse_s {58627}; // "systems_test: 15: the corpse %s, the torch %s\n"
+constexpr game::StrImm systems_test_15_the_flung_corpse {58628}; // "systems_test: 15: the flung corpse knocked the torch off ..."
+constexpr game::StrImm systems_test_matdump_g_entities_nl {58588}; // "systems_test: matdump %g entities\n"
+constexpr game::StrImm the_blast {58626}; // "the blast"
+constexpr game::StrImm the_blast_s_body_never_knocked {58629}; // "the blast's body never knocked the torch off (corpse at %..."
+constexpr game::StrImm the_burning_crate_lit_the_grunt {58592}; // "the burning crate lit the grunt after %.1f s"
+constexpr game::StrImm the_crate_by_the_burning_grunt {58591}; // "the crate by the burning grunt never caught (grunt burnin..."
+constexpr game::StrImm the_dropped_crate_s_stagger_chance {58621}; // "the dropped crate's stagger chance %.3f, the one let go o..."
+constexpr game::StrImm the_fallen_torch_lit_a_crate {58630}; // "the fallen torch lit a crate after %.1f s"
+constexpr game::StrImm the_grunt_by_the_burning_crate {58593}; // "the grunt by the burning crate never caught"
+constexpr game::StrImm the_near_crate {58596}; // "the near crate"
+constexpr game::StrImm the_other_grunt_credited {58611}; // "the other grunt (credited)"
+constexpr game::StrImm the_second_grunt_holds_no_weapon {58609}; // "the second grunt holds no weapon"
+constexpr game::StrImm the_status_test {58614}; // "the status test"
+constexpr game::StrImm the_thrown_crate_never_knocked_its {58613}; // "the thrown crate never knocked its weapon away"
+constexpr game::StrImm the_torch_lit_g_at_v {58631}; // "the torch (lit %g, at %v) lit no crate"
+constexpr game::StrImm the_torch_was_knocked_off_by {58625}; // "the torch was knocked off by %s, not the flung corpse"
+constexpr game::StrImm thrown_weapon {53762}; // "thrown_weapon"
+constexpr game::StrImm vr_crate {55168}; // "vr_crate"
+constexpr game::StrImm vr_monsters_press_buttons {52692}; // "vr_monsters_press_buttons"
+constexpr game::StrImm vr_systems_test {53264}; // "vr_systems_test"
+constexpr game::StrImm vr_wounds_wet_time {53424}; // "vr_wounds_wet_time"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 using game::SelfScope;
@@ -62,13 +119,13 @@ void VR_SysTest_MatLine (Ent e)
 	m = qc::VR_MaterialOf(e);
 	// dprint(sprintf("matdump: %s %s at %v: mat %g fleshy %g", e.classname, e.model, e.origin, m, VR_Material_Fleshy(m)));
 	F(OFS_RETURN) = qc::VR_Material_Fleshy(m);
-	bi::dprint (bi::sprintf (QSTRS(58586, "matdump: %s %s at %v: mat %g fleshy %g"), E(e)->classname.bits (), E(e)->model.bits (), E(e)->origin, m, F(OFS_RETURN)));
+	bi::dprint (bi::sprintf (qstr::matdump_s_s_at_v_mat, E(e)->classname.bits (), E(e)->model.bits (), E(e)->origin, m, F(OFS_RETURN)));
 	// dprint(sprintf(" burncan %g burnwood %g hitmetal %g cratewood %g\n", VR_Burn_Can(e), VR_Burn_Wood(e), VR_Hit_Metal(e),
 	t0 = qc::VR_Burn_Can(e);
 	t1 = qc::VR_Burn_Wood(e);
 	// VR_Crate_Wooden(e)));
 	t2 = qc::VR_Hit_Metal(e);
-	bi::dprint (bi::sprintf (QSTRS(58587, " burncan %g burnwood %g hitmetal %g cratewood %g\n"), t0, t1, t2, qc::VR_Crate_Wooden(e)));
+	bi::dprint (bi::sprintf (qstr::burncan_g_burnwood_g_hitmetal_g, t0, t1, t2, qc::VR_Crate_Wooden(e)));
 	// };
 }
 
@@ -89,7 +146,7 @@ void VR_SysTest_MatDump ()
 		frame.loop ();
 		if (!e) break;
 		// if(e.classname != "")
-		if (QI(QCPP_SNE(E(e)->classname, QSTR(53425, ""))))
+		if (QI(QCPP_SNE(E(e)->classname, qstr::empty)))
 		{
 			// VR_SysTest_MatLine(e);
 			qc::VR_SysTest_MatLine(Ent (e));
@@ -101,7 +158,7 @@ void VR_SysTest_MatDump ()
 	}
 	// }
 	// dprint(sprintf("systems_test: matdump %g entities\n", n));
-	bi::dprint (bi::sprintf (QSTRS(58588, "systems_test: matdump %g entities\n"), n));
+	bi::dprint (bi::sprintf (qstr::systems_test_matdump_g_entities_nl, n));
 	// };
 }
 
@@ -113,7 +170,7 @@ glm::vec3 VR_ST_At (float xAhead, float xLeft, float xUp)
 	int p;
 	glm::vec3 v0;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// makevectors('0 1 0' * p.angles_y);
 	bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->angles.y);
 	// return p.origin + v_forward * xAhead - v_right * xLeft + '0 0 1' * xUp;
@@ -155,7 +212,7 @@ Ent VR_ST_Grunt (glm::vec3 xAt, float xFreeze)
 	const FnFrame frame (fnum::VR_ST_Grunt);
 	int p, oself, g_;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// entity oself = self;
 	oself = G->self.ofs ();
 	// self = spawn();
@@ -198,7 +255,7 @@ void VR_ST_End (float xOk, Str xWhy)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ST_End);
 	// VR_Test_Check(xOk, sprintf("%g: %s", vr_st_case, xWhy));
-	bi::sprintf (QSTRS(58589, "%g: %s"), G->vr_st_case, xWhy);
+	bi::sprintf (qstr::g_s, G->vr_st_case, xWhy);
 	qc::VR_Test_Check(xOk, Str (QI(F(OFS_RETURN))));
 	// vr_st_case = 0;
 	G->vr_st_case = 0.0f;
@@ -229,7 +286,7 @@ void VR_ST_Run ()
 	[[maybe_unused]] glm::vec3 mid;
 	glm::vec3 md, cbDir, mid2, dir, v0;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// float t = time - vr_st_t0;
 	t = G->time - G->vr_st_t0;
 	// if(vr_st_case == 10)
@@ -245,7 +302,7 @@ void VR_ST_Run ()
 			G->vr_st_a = Ent (I(OFS_RETURN));
 			// vr_st_b = VR_ST_Make(vr_crate, "vr_crate", VR_ST_At(160, 31, 0), 0);
 			QSETV(OFS_RETURN, qc::VR_ST_At(160.0f, 31.0f, 0.0f));
-			G->vr_st_b = qc::VR_ST_Make(G->vr_crate, QSTRS(55168, "vr_crate"), QV(OFS_RETURN), 0.0f);
+			G->vr_st_b = qc::VR_ST_Make(G->vr_crate, qstr::vr_crate, QV(OFS_RETURN), 0.0f);
 			// VR_Burn_Ignite(vr_st_a, p, vr_st_a.origin, '0 0 1', VR_BURN_TOUCH);
 			qc::VR_Burn_Ignite(G->vr_st_a, Ent (p), E(G->vr_st_a)->origin, glm::vec3(0.0f, 0.0f, 1.0f), G->TRUE_);
 			// VR_ST_Next(1);
@@ -260,10 +317,10 @@ void VR_ST_Run ()
 			if (E(G->vr_st_b)->burn_fire != G->world)
 			{
 				// dprint(sprintf("systems_test: 10: the burning grunt lit the crate after %.1f s\n", t));
-				bi::dprint (bi::sprintf (QSTRS(58590, "systems_test: 10: the burning grunt lit the crate after %.1f..."), t));
+				bi::dprint (bi::sprintf (qstr::systems_test_10_the_burning_grunt, t));
 				// vr_st_c = VR_ST_Make(vr_crate, "vr_crate", VR_ST_At(320, 0, 0), 0);
 				QSETV(OFS_RETURN, qc::VR_ST_At(320.0f, 0.0f, 0.0f));
-				G->vr_st_c = qc::VR_ST_Make(G->vr_crate, QSTRS(55168, "vr_crate"), QV(OFS_RETURN), 0.0f);
+				G->vr_st_c = qc::VR_ST_Make(G->vr_crate, qstr::vr_crate, QV(OFS_RETURN), 0.0f);
 				// vr_st_d = VR_ST_Grunt(VR_ST_At(320, 31, 0), TRUE);
 				QSETV(OFS_PARM0, qc::VR_ST_At(320.0f, 31.0f, 0.0f));
 				F(OFS_PARM1) = G->TRUE_;
@@ -278,7 +335,7 @@ void VR_ST_Run ()
 			}
 			if (!(t > 8.0f)) goto s268305;
 			// vr_st_a.burn_fire != world, vr_st_a.health, vr_st_a.absmin, vr_st_a.absmax, vr_st_b.absmin, vr_st_b.absmax));
-			bi::sprintf (QSTRS(58591, "the crate by the burning grunt never caught (grunt burning %..."), float(E(G->vr_st_a)->burn_fire != G->world), E(G->vr_st_a)->health, E(G->vr_st_a)->absmin, E(G->vr_st_a)->absmax, E(G->vr_st_b)->absmin, E(G->vr_st_b)->absmax);
+			bi::sprintf (qstr::the_crate_by_the_burning_grunt, float(E(G->vr_st_a)->burn_fire != G->world), E(G->vr_st_a)->health, E(G->vr_st_a)->absmin, E(G->vr_st_a)->absmax, E(G->vr_st_b)->absmin, E(G->vr_st_b)->absmax);
 			qc::VR_ST_End(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
 			// return;
 			return;
@@ -287,7 +344,7 @@ void VR_ST_Run ()
 		if (E(G->vr_st_d)->burn_fire != G->world)
 		{
 			// VR_ST_End(TRUE, sprintf("the burning crate lit the grunt after %.1f s", t));
-			bi::sprintf (QSTRS(58592, "the burning crate lit the grunt after %.1f s"), t);
+			bi::sprintf (qstr::the_burning_crate_lit_the_grunt, t);
 			qc::VR_ST_End(G->TRUE_, Str (QI(F(OFS_RETURN))));
 			// return;
 			return;
@@ -301,7 +358,7 @@ void VR_ST_Run ()
 		if (t0 || QF(t1))
 		{
 			// VR_ST_End(FALSE, "the grunt by the burning crate never caught");
-			qc::VR_ST_End(G->cVR_OffHand, QSTRS(58593, "the grunt by the burning crate never caught"));
+			qc::VR_ST_End(G->cVR_OffHand, qstr::the_grunt_by_the_burning_crate);
 		}
 		// return;
 s268305:
@@ -315,10 +372,10 @@ s268305:
 		{
 			// vr_st_a = VR_ST_Make(vr_crate, "vr_crate", VR_ST_At(220, 40, 0), 0);  // 40 from the blast: inside half its radius (70)
 			QSETV(OFS_RETURN, qc::VR_ST_At(220.0f, 40.0f, 0.0f));
-			G->vr_st_a = qc::VR_ST_Make(G->vr_crate, QSTRS(55168, "vr_crate"), QV(OFS_RETURN), 0.0f);
+			G->vr_st_a = qc::VR_ST_Make(G->vr_crate, qstr::vr_crate, QV(OFS_RETURN), 0.0f);
 			// vr_st_b = VR_ST_Make(vr_crate, "vr_crate", VR_ST_At(220, -110, 0), 0); // 110: past half, inside the radius (140)
 			QSETV(OFS_RETURN, qc::VR_ST_At(220.0f, -110.0f, 0.0f));
-			G->vr_st_b = qc::VR_ST_Make(G->vr_crate, QSTRS(55168, "vr_crate"), QV(OFS_RETURN), 0.0f);
+			G->vr_st_b = qc::VR_ST_Make(G->vr_crate, qstr::vr_crate, QV(OFS_RETURN), 0.0f);
 			// vr_st_c = VR_ST_Grunt(VR_ST_At(260, 0, 0), TRUE);
 			QSETV(OFS_PARM0, qc::VR_ST_At(260.0f, 0.0f, 0.0f));
 			F(OFS_PARM1) = G->TRUE_;
@@ -356,22 +413,22 @@ s268305:
 			// sprintf("%g lit by the blast: %s; the grunt %s", lit, vr_burn_blast_last == vr_st_a ? "the near crate" : "not the near crate",
 			if (G->vr_burn_blast_last == G->vr_st_a)
 			{
-				ternary = QSTR(58596, "the near crate");
+				ternary = qstr::the_near_crate.id ();
 			}
 			else
 			{
-				ternary = QSTR(58597, "not the near crate");
+				ternary = qstr::not_the_near_crate.id ();
 				// vr_st_c.burn_fire == world ? "not" : "burning"));
 			}
 			if (E(G->vr_st_c)->burn_fire == G->world)
 			{
-				ternary_77504 = QSTR(58598, "not");
+				ternary_77504 = qstr::not_.id ();
 			}
 			else
 			{
-				ternary_77504 = QSTR(58599, "burning");
+				ternary_77504 = qstr::burning.id ();
 			}
-			bi::sprintf (QSTRS(58595, "%g lit by the blast: %s; the grunt %s"), lit, ternary, ternary_77504);
+			bi::sprintf (qstr::g_lit_by_the_blast_s, lit, ternary, ternary_77504);
 			qc::VR_ST_End(t0, Str (QI(F(OFS_RETURN))));
 		}
 		// return;
@@ -381,7 +438,7 @@ s268305:
 	if (G->vr_st_case == 12.0f)
 	{
 		// entity b = find(world, classname, "func_button");
-		b = bi::find (G->world, fld::classname, QSTRS(54047, "func_button")).ofs ();
+		b = bi::find (G->world, fld::classname, qstr::func_button).ofs ();
 		// while(b != world && (b.state != STATE_BOTTOM || b.touch != button_touch_any))
 		for (;;)
 		{
@@ -398,14 +455,14 @@ s268305:
 			}
 			if (!(t0 && QF(t1))) break;
 			// b = find(b, classname, "func_button");
-			b = bi::find (Ent (b), fld::classname, QSTRS(54047, "func_button")).ofs ();
+			b = bi::find (Ent (b), fld::classname, qstr::func_button).ofs ();
 		}
 		// }
 		// if(b == world)
 		if (b == G->world.ofs ())
 		{
 			// VR_ST_End(FALSE, "no touch button resting in this map");
-			qc::VR_ST_End(G->cVR_OffHand, QSTRS(58600, "no touch button resting in this map"));
+			qc::VR_ST_End(G->cVR_OffHand, qstr::no_touch_button_resting_in_this);
 			// return;
 			return;
 		}
@@ -423,7 +480,7 @@ s268305:
 		// entity oother = other;
 		oother = G->other.ofs ();
 		// cvar_set("vr_monsters_press_buttons", "0");
-		bi::cvar_set (QSTRS(52692, "vr_monsters_press_buttons"), QSTRS(53525, "0"));
+		bi::cvar_set (qstr::vr_monsters_press_buttons, qstr::n0);
 		// self = b;
 		G->self = Ent (b);
 		// other = g;
@@ -433,13 +490,13 @@ s268305:
 		// float off = b.state;
 		off = E(b)->state;
 		// cvar_set("vr_monsters_press_buttons", "1");
-		bi::cvar_set (QSTRS(52692, "vr_monsters_press_buttons"), QSTRS(54853, "1"));
+		bi::cvar_set (qstr::vr_monsters_press_buttons, qstr::n1);
 		// button_touch_any();
 		qc::button_touch_any();
 		// float on = b.state;
 		on = E(b)->state;
 		// cvar_set("vr_monsters_press_buttons", "0");
-		bi::cvar_set (QSTRS(52692, "vr_monsters_press_buttons"), QSTRS(53525, "0"));
+		bi::cvar_set (qstr::vr_monsters_press_buttons, qstr::n0);
 		// self = oself;
 		G->self = Ent (oself);
 		// other = oother;
@@ -450,22 +507,22 @@ s268305:
 		t0 = (off == G->TRUE_) && (on != G->TRUE_);
 		if (off == G->TRUE_)
 		{
-			ternary_77514 = QSTR(58602, "not pressed");
+			ternary_77514 = qstr::not_pressed.id ();
 		}
 		else
 		{
-			ternary_77514 = QSTR(53513, "pressed");
+			ternary_77514 = qstr::pressed.id ();
 			// on != STATE_BOTTOM ? "pressed" : "not pressed"));
 		}
 		if (on != G->TRUE_)
 		{
-			ternary_77515 = QSTR(53513, "pressed");
+			ternary_77515 = qstr::pressed.id ();
 		}
 		else
 		{
-			ternary_77515 = QSTR(58602, "not pressed");
+			ternary_77515 = qstr::not_pressed.id ();
 		}
-		bi::sprintf (QSTRS(58601, "off: %s, on: %s"), ternary_77514, ternary_77515);
+		bi::sprintf (qstr::off_s_on_s, ternary_77514, ternary_77515);
 		qc::VR_ST_End(t0, Str (QI(F(OFS_RETURN))));
 		// return;
 		return;
@@ -474,7 +531,7 @@ s268305:
 	if (G->vr_st_case == 17.0f)
 	{
 		// entity cb = find(world, classname, "func_button");
-		cb = bi::find (G->world, fld::classname, QSTRS(54047, "func_button")).ofs ();
+		cb = bi::find (G->world, fld::classname, qstr::func_button).ofs ();
 		// while(cb != world && (cb.buttonEffect != 3 || cb.state != STATE_BOTTOM || cb.touch != button_touch_any))
 		for (;;)
 		{
@@ -496,21 +553,21 @@ s268305:
 			}
 			if (!(t0 && QF(t1))) break;
 			// cb = find(cb, classname, "func_button");
-			cb = bi::find (Ent (cb), fld::classname, QSTRS(54047, "func_button")).ofs ();
+			cb = bi::find (Ent (cb), fld::classname, qstr::func_button).ofs ();
 		}
 		// }
 		// if(cb == world)
 		if (cb == G->world.ofs ())
 		{
 			// VR_ST_End(FALSE, "no command button resting in this map (vrtesthall has them)");
-			qc::VR_ST_End(G->cVR_OffHand, QSTRS(58603, "no command button resting in this map (vrtesthall has them)"));
+			qc::VR_ST_End(G->cVR_OffHand, qstr::no_command_button_resting_in_this);
 			// return;
 			return;
 		}
 		// string was = cb.targetname;
 		was = E(cb)->targetname.id ();
 		// cb.targetname = "echo systems_test: the command button ran\n";
-		Ent (cb).set (&qfields::targetname, QSTRS(58604, "echo systems_test: the command button ran\n"));
+		Ent (cb).set (&qfields::targetname, qstr::echo_systems_test_the_command_button);
 		// entity cg = VR_ST_Grunt(VR_ST_At(160, 0, 0), TRUE);
 		QSETV(OFS_PARM0, qc::VR_ST_At(160.0f, 0.0f, 0.0f));
 		F(OFS_PARM1) = G->TRUE_;
@@ -519,7 +576,7 @@ s268305:
 		// entity cw = spawn();
 		cw = bi::spawn ().ofs ();
 		// cw.classname = "thrown_weapon"; // (VR_Button_Thrown's: a thing flung at it, fast enough)
-		Ent (cw).set (&qfields::classname, QSTRS(53762, "thrown_weapon"));
+		Ent (cw).set (&qfields::classname, qstr::thrown_weapon);
 		// cw.velocity = '0 0 -1' * (cvar_hget(cvarh_vr_button_throw_speed) + 100);
 		t0 = qbi::cvar_hget(G->cvarh_vr_button_throw_speed) + 100.0f;
 		v0 = glm::vec3(0.0f, 0.0f, -1.0f) * t0;
@@ -538,13 +595,13 @@ s268305:
 		// cb.movedir = '0 0 -8';
 		Ent (cb).set (&qfields::movedir, glm::vec3(0.0f, 0.0f, -8.0f));
 		// cvar_set("vr_monsters_press_buttons", "1");
-		bi::cvar_set (QSTRS(52692, "vr_monsters_press_buttons"), QSTRS(54853, "1"));
+		bi::cvar_set (qstr::vr_monsters_press_buttons, qstr::n1);
 		// other = cg;
 		G->other = Ent (cg);
 		// button_touch_any();
 		qc::button_touch_any();
 		// cvar_set("vr_monsters_press_buttons", "0");
-		bi::cvar_set (QSTRS(52692, "vr_monsters_press_buttons"), QSTRS(53525, "0"));
+		bi::cvar_set (qstr::vr_monsters_press_buttons, qstr::n0);
 		// cb.movedir = cbDir;
 		Ent (cb).set (&qfields::movedir, cbDir);
 		// float byMonster = cb.state;
@@ -577,30 +634,30 @@ s268305:
 		// byMonster == STATE_BOTTOM ? "not pressed" : "PRESSED", byFlung == STATE_BOTTOM ? "not pressed" : "PRESSED",
 		if (byMonster == G->TRUE_)
 		{
-			ternary_77528 = QSTR(58602, "not pressed");
+			ternary_77528 = qstr::not_pressed.id ();
 		}
 		else
 		{
-			ternary_77528 = QSTR(58606, "PRESSED");
+			ternary_77528 = qstr::pressed_2.id ();
 		}
 		if (byFlung == G->TRUE_)
 		{
-			ternary_77529 = QSTR(58602, "not pressed");
+			ternary_77529 = qstr::not_pressed.id ();
 		}
 		else
 		{
-			ternary_77529 = QSTR(58606, "PRESSED");
+			ternary_77529 = qstr::pressed_2.id ();
 			// byPlayer != STATE_BOTTOM ? "pressed" : "NOT pressed"));
 		}
 		if (byPlayer != G->TRUE_)
 		{
-			ternary_77530 = QSTR(53513, "pressed");
+			ternary_77530 = qstr::pressed.id ();
 		}
 		else
 		{
-			ternary_77530 = QSTR(58607, "NOT pressed");
+			ternary_77530 = qstr::not_pressed_2.id ();
 		}
-		bi::sprintf (QSTRS(58605, "a monster on it: %s; a weapon flung by none: %s; thrown by t..."), ternary_77528, ternary_77529, ternary_77530);
+		bi::sprintf (qstr::a_monster_on_it_s_a, ternary_77528, ternary_77529, ternary_77530);
 		qc::VR_ST_End(t0, Str (QI(F(OFS_RETURN))));
 		// return;
 		return;
@@ -633,7 +690,7 @@ s268305:
 			if (!E(G->vr_st_b)->vr_ag_prop)
 			{
 				// VR_ST_End(FALSE, "the second grunt holds no weapon");
-				qc::VR_ST_End(G->cVR_OffHand, QSTRS(58609, "the second grunt holds no weapon"));
+				qc::VR_ST_End(G->cVR_OffHand, qstr::the_second_grunt_holds_no_weapon);
 				// return;
 				return;
 			}
@@ -642,7 +699,7 @@ s268305:
 			// vector mid = (vr_ag_wa + vr_ag_wb) * 0.5;
 			mid = (G->vr_ag_wa + G->vr_ag_wb) * 0.5f;
 			// vr_st_c = VR_ST_Make(item_rockets, "item_rockets", vr_st_a.origin + '0 0 200', 0);
-			G->vr_st_c = qc::VR_ST_Make(G->item_rockets, QSTRS(51083, "item_rockets"), E(G->vr_st_a)->origin + glm::vec3(0.0f, 0.0f, 200.0f), 0.0f);
+			G->vr_st_c = qc::VR_ST_Make(G->item_rockets, qstr::item_rockets, E(G->vr_st_a)->origin + glm::vec3(0.0f, 0.0f, 200.0f), 0.0f);
 			// vr_st_n = 0;
 			G->vr_st_n = 0.0f;
 			// VR_ST_Next(3);
@@ -684,13 +741,13 @@ s268305:
 				// vr_ag_last_try_by == vr_st_a ? "the other grunt (credited)" : "nobody credited"));
 				if (G->vr_ag_last_try_by == G->vr_st_a)
 				{
-					ternary_77540 = QSTR(58611, "the other grunt (credited)");
+					ternary_77540 = qstr::the_other_grunt_credited.id ();
 				}
 				else
 				{
-					ternary_77540 = QSTR(58612, "nobody credited");
+					ternary_77540 = qstr::nobody_credited.id ();
 				}
-				bi::sprintf (QSTRS(58610, "disarmed by a box thrown by %s"), ternary_77540);
+				bi::sprintf (qstr::disarmed_by_a_box_thrown_by, ternary_77540);
 				qc::VR_ST_End(t0, Str (QI(F(OFS_RETURN))));
 				// return;
 				return;
@@ -699,7 +756,7 @@ s268305:
 			if (t > 2.0f)
 			{
 				// VR_ST_End(FALSE, "the thrown crate never knocked its weapon away");
-				qc::VR_ST_End(G->cVR_OffHand, QSTRS(58613, "the thrown crate never knocked its weapon away"));
+				qc::VR_ST_End(G->cVR_OffHand, qstr::the_thrown_crate_never_knocked_its);
 			}
 			// return;
 		}
@@ -728,7 +785,7 @@ s268305:
 			}
 			lit_77541 = t0 && QF(t1);
 			// VR_Status_Douse(vr_st_a, "the status test");
-			qc::VR_Status_Douse(G->vr_st_a, QSTRS(58614, "the status test"));
+			qc::VR_Status_Douse(G->vr_st_a, qstr::the_status_test);
 			// float out = !(VR_Status(vr_st_a) & VR_STATUS_BURNING) && vr_st_a.burn_fire == world;
 			F(OFS_RETURN) = qc::VR_Status(G->vr_st_a);
 			t0 = !(float)((int)F(OFS_RETURN) & (int)G->TRUE_);
@@ -762,7 +819,7 @@ s268305:
 			if (!(((lit_77541 && out) && dry0) && wet))
 			{
 				// VR_ST_End(FALSE, sprintf("lit %g, doused %g, dry at first %g, soaked %g", lit, out, dry0, wet));
-				bi::sprintf (QSTRS(58615, "lit %g, doused %g, dry at first %g, soaked %g"), lit_77541, out, dry0, wet);
+				bi::sprintf (qstr::lit_g_doused_g_dry_at, lit_77541, out, dry0, wet);
 				qc::VR_ST_End(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
 				// return;
 				return;
@@ -770,7 +827,7 @@ s268305:
 			// vr_st_n = cvar_hget(cvarh_vr_wounds_wet_time);
 			G->vr_st_n = qbi::cvar_hget(G->cvarh_vr_wounds_wet_time);
 			// cvar_set("vr_wounds_wet_time", "0.4");
-			bi::cvar_set (QSTRS(53424, "vr_wounds_wet_time"), QSTRS(58616, "0.4"));
+			bi::cvar_set (qstr::vr_wounds_wet_time, qstr::n0_4);
 			// VR_ST_Next(1);
 			qc::VR_ST_Next(1.0f);
 			// return;
@@ -784,10 +841,10 @@ s268305:
 			t0 = F(OFS_RETURN);
 			left = t0 + qc::VR_Status_Wet(Ent (p));
 			// cvar_set("vr_wounds_wet_time", ftos(vr_st_n));
-			bi::cvar_set (QSTRS(53424, "vr_wounds_wet_time"), Str (QI (bi::ftos (G->vr_st_n).bits ())));
+			bi::cvar_set (qstr::vr_wounds_wet_time, Str (QI (bi::ftos (G->vr_st_n).bits ())));
 			// VR_ST_End(left == 0, sprintf("lit, doused, soaked; dried after 0.5 s of 0.4: wetness left %g", left));
 			t0 = left == 0.0f;
-			bi::sprintf (QSTRS(58617, "lit, doused, soaked; dried after 0.5 s of 0.4: wetness left ..."), left);
+			bi::sprintf (qstr::lit_doused_soaked_dried_after_0, left);
 			qc::VR_ST_End(t0, Str (QI(F(OFS_RETURN))));
 		}
 		// return;
@@ -818,9 +875,9 @@ s268305:
 			G->vr_st_b.set (&qfields::vr_hst_last_chance, -1.0f);
 			G->vr_st_a.set (&qfields::vr_hst_last_chance, -1.0f);
 			// vr_st_c = VR_ST_Make(vr_crate, "vr_crate", vr_st_a.origin + '0 0 120', 0); // dropped: no hand, no owner
-			G->vr_st_c = qc::VR_ST_Make(G->vr_crate, QSTRS(55168, "vr_crate"), E(G->vr_st_a)->origin + glm::vec3(0.0f, 0.0f, 120.0f), 0.0f);
+			G->vr_st_c = qc::VR_ST_Make(G->vr_crate, qstr::vr_crate, E(G->vr_st_a)->origin + glm::vec3(0.0f, 0.0f, 120.0f), 0.0f);
 			// vr_st_d = VR_ST_Make(vr_crate, "vr_crate", vr_st_b.origin + '0 0 120', 0); // let go of by your hand
-			G->vr_st_d = qc::VR_ST_Make(G->vr_crate, QSTRS(55168, "vr_crate"), E(G->vr_st_b)->origin + glm::vec3(0.0f, 0.0f, 120.0f), 0.0f);
+			G->vr_st_d = qc::VR_ST_Make(G->vr_crate, qstr::vr_crate, E(G->vr_st_b)->origin + glm::vec3(0.0f, 0.0f, 120.0f), 0.0f);
 			// vr_st_d.carry_letgo = p;
 			G->vr_st_d.set (&qfields::carry_letgo, Ent (p));
 			// vr_st_d.carry_letgo_time = time;
@@ -872,7 +929,7 @@ s268305:
 			}
 			t0 = t0 && QF(t1);
 			// ca, cb));
-			bi::sprintf (QSTRS(58621, "the dropped crate's stagger chance %.3f, the one let go of b..."), ca, cb_77547);
+			bi::sprintf (qstr::the_dropped_crate_s_stagger_chance, ca, cb_77547);
 			qc::VR_ST_End(t0, Str (QI(F(OFS_RETURN))));
 		}
 		// return;
@@ -892,13 +949,13 @@ s268911:
 			G->vr_st_a = Ent (I(OFS_RETURN));
 			// vr_st_b = VR_ST_Make(light_torch_small_walltorch, "light_torch_small_walltorch", VR_ST_At(300, 0, 6), 0);
 			QSETV(OFS_RETURN, qc::VR_ST_At(300.0f, 0.0f, 6.0f));
-			G->vr_st_b = qc::VR_ST_Make(G->light_torch_small_walltorch, QSTRS(55270, "light_torch_small_walltorch"), QV(OFS_RETURN), 0.0f);
+			G->vr_st_b = qc::VR_ST_Make(G->light_torch_small_walltorch, qstr::light_torch_small_walltorch, QV(OFS_RETURN), 0.0f);
 			// vr_st_c = VR_ST_Make(vr_crate, "vr_crate", VR_ST_At(350, 0, 0), 1);
 			QSETV(OFS_RETURN, qc::VR_ST_At(350.0f, 0.0f, 0.0f));
-			G->vr_st_c = qc::VR_ST_Make(G->vr_crate, QSTRS(55168, "vr_crate"), QV(OFS_RETURN), 1.0f);
+			G->vr_st_c = qc::VR_ST_Make(G->vr_crate, qstr::vr_crate, QV(OFS_RETURN), 1.0f);
 			// vr_st_d = VR_ST_Make(vr_crate, "vr_crate", VR_ST_At(392, 0, 0), 1);
 			QSETV(OFS_RETURN, qc::VR_ST_At(392.0f, 0.0f, 0.0f));
-			G->vr_st_d = qc::VR_ST_Make(G->vr_crate, QSTRS(55168, "vr_crate"), QV(OFS_RETURN), 1.0f);
+			G->vr_st_d = qc::VR_ST_Make(G->vr_crate, qstr::vr_crate, QV(OFS_RETURN), 1.0f);
 			// VR_ST_Next(1);
 			qc::VR_ST_Next(1.0f);
 			// return;
@@ -940,7 +997,7 @@ s268911:
 				G->vr_st_n = G->time + 0.100000001f;
 				// isragdoll(vr_st_a), vr_st_b.origin));
 				bi::isragdoll (G->vr_st_a);
-				bi::dprint (bi::sprintf (QSTRS(58624, "systems_test: 15: at %.2f s the body at %v (ragdoll %g), the..."), t, E(G->vr_st_a)->origin, F(OFS_RETURN), E(G->vr_st_b)->origin));
+				bi::dprint (bi::sprintf (qstr::systems_test_15_at_2f_s, t, E(G->vr_st_a)->origin, F(OFS_RETURN), E(G->vr_st_b)->origin));
 			}
 			// if(vr_st_b.wt_state != 0)
 			if (E(G->vr_st_b)->wt_state != 0.0f)
@@ -956,22 +1013,22 @@ s268911:
 					// vr_mount_last_by == world ? "the blast" : vtos(vr_mount_last_by.origin)));
 					if (G->vr_mount_last_by == G->world)
 					{
-						ternary_77550 = QSTR(58626, "the blast");
+						ternary_77550 = qstr::the_blast.id ();
 					}
 					else
 					{
 						ternary_77550 = bi::vtos (E(G->vr_mount_last_by)->origin).id ();
 					}
-					bi::sprintf (QSTRS(58625, "the torch was knocked off by %s, not the flung corpse"), ternary_77550);
+					bi::sprintf (qstr::the_torch_was_knocked_off_by, ternary_77550);
 					qc::VR_ST_End(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
 					// dprint(sprintf("systems_test: 15: the corpse %s, the torch %s\n", vtos(vr_st_a.origin), vtos(vr_st_b.origin)));
 					t0 = bi::vtos (E(G->vr_st_a)->origin).bits ();
-					bi::dprint (bi::sprintf (QSTRS(58627, "systems_test: 15: the corpse %s, the torch %s\n"), t0, bi::vtos (E(G->vr_st_b)->origin).bits ()));
+					bi::dprint (bi::sprintf (qstr::systems_test_15_the_corpse_s, t0, bi::vtos (E(G->vr_st_b)->origin).bits ()));
 					// return;
 					return;
 				}
 				// dprint(sprintf("systems_test: 15: the flung corpse knocked the torch off after %.2f s\n", t));
-				bi::dprint (bi::sprintf (QSTRS(58628, "systems_test: 15: the flung corpse knocked the torch off aft..."), t));
+				bi::dprint (bi::sprintf (qstr::systems_test_15_the_flung_corpse, t));
 				// VR_ST_Next(4);
 				qc::VR_ST_Next(4.0f);
 				// else if(t > 4)
@@ -979,7 +1036,7 @@ s268911:
 			}
 			if (!(t > 4.0f)) goto s269077;
 			// VR_ST_End(FALSE, sprintf("the blast's body never knocked the torch off (corpse at %v, torch at %v)", vr_st_a.origin, vr_st_b.origin));
-			bi::sprintf (QSTRS(58629, "the blast's body never knocked the torch off (corpse at %v, ..."), E(G->vr_st_a)->origin, E(G->vr_st_b)->origin);
+			bi::sprintf (qstr::the_blast_s_body_never_knocked, E(G->vr_st_a)->origin, E(G->vr_st_b)->origin);
 			qc::VR_ST_End(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
 			// return;
 			return;
@@ -993,7 +1050,7 @@ s268911:
 		if (t0 || QF(t1))
 		{
 			// VR_ST_End(TRUE, sprintf("the fallen torch lit a crate after %.1f s", t));
-			bi::sprintf (QSTRS(58630, "the fallen torch lit a crate after %.1f s"), t);
+			bi::sprintf (qstr::the_fallen_torch_lit_a_crate, t);
 			qc::VR_ST_End(G->TRUE_, Str (QI(F(OFS_RETURN))));
 			// return;
 			return;
@@ -1002,7 +1059,7 @@ s268911:
 		if (t > 8.0f)
 		{
 			// VR_ST_End(FALSE, sprintf("the torch (lit %g, at %v) lit no crate", vr_st_b.wt_fire, vr_st_b.origin));
-			bi::sprintf (QSTRS(58631, "the torch (lit %g, at %v) lit no crate"), E(G->vr_st_b)->wt_fire, E(G->vr_st_b)->origin);
+			bi::sprintf (qstr::the_torch_lit_g_at_v, E(G->vr_st_b)->wt_fire, E(G->vr_st_b)->origin);
 			qc::VR_ST_End(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
 		}
 		// return;
@@ -1038,7 +1095,7 @@ void VR_SysTest_Frame ()
 		return;
 	}
 	// cvar_set("vr_systems_test", "0");
-	bi::cvar_set (QSTRS(53264, "vr_systems_test"), QSTRS(53525, "0"));
+	bi::cvar_set (qstr::vr_systems_test, qstr::n0);
 	// if(ask == 1)
 	if (ask == 1.0f)
 	{
@@ -1089,7 +1146,7 @@ void VR_SysTest_Frame ()
 	if ((ask >= 10.0f) && (ask <= 17.0f))
 	{
 		// VR_Test_Begin("systems_test");
-		qc::VR_Test_Begin(QSTRS(58632, "systems_test"));
+		qc::VR_Test_Begin(qstr::systems_test);
 		// vr_st_case = ask;
 		G->vr_st_case = ask;
 		// VR_ST_Next(0);

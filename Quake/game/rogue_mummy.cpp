@@ -231,6 +231,38 @@ constexpr int mummy_sleep = 7921;
 constexpr int mummy_wake = 7922;
 constexpr int monster_mummy = 7923;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm progs_gib1_mdl {53702}; // "progs/gib1.mdl"
+constexpr game::StrImm progs_gib2_mdl {53703}; // "progs/gib2.mdl"
+constexpr game::StrImm progs_gib3_mdl {53704}; // "progs/gib3.mdl"
+constexpr game::StrImm progs_h_zombie_mdl {53720}; // "progs/h_zombie.mdl"
+constexpr game::StrImm progs_mummy_mdl {56453}; // "progs/mummy.mdl"
+constexpr game::StrImm progs_zom_gib_mdl {55616}; // "progs/zom_gib.mdl"
+constexpr game::StrImm rogue {62305}; // "Rogue"
+constexpr game::StrImm sound_zombie_idle_w2_wav {62426}; // "sound/zombie/idle_w2.wav"
+constexpr game::StrImm sound_zombie_z_fall_wav {62427}; // "sound/zombie/z_fall.wav"
+constexpr game::StrImm sound_zombie_z_gib_wav {62428}; // "sound/zombie/z_gib.wav"
+constexpr game::StrImm sound_zombie_z_hit_wav {62429}; // "sound/zombie/z_hit.wav"
+constexpr game::StrImm sound_zombie_z_idle1_wav {62431}; // "sound/zombie/z_idle1.wav"
+constexpr game::StrImm sound_zombie_z_idle_wav {62430}; // "sound/zombie/z_idle.wav"
+constexpr game::StrImm sound_zombie_z_miss_wav {62432}; // "sound/zombie/z_miss.wav"
+constexpr game::StrImm sound_zombie_z_pain1_wav {62434}; // "sound/zombie/z_pain1.wav"
+constexpr game::StrImm sound_zombie_z_pain_wav {62433}; // "sound/zombie/z_pain.wav"
+constexpr game::StrImm sound_zombie_z_shot1_wav {62435}; // "sound/zombie/z_shot1.wav"
+constexpr game::StrImm zombie_idle_w2_wav {55624}; // "zombie/idle_w2.wav"
+constexpr game::StrImm zombie_z_fall_wav {55622}; // "zombie/z_fall.wav"
+constexpr game::StrImm zombie_z_gib_wav {55619}; // "zombie/z_gib.wav"
+constexpr game::StrImm zombie_z_hit_wav {55623}; // "zombie/z_hit.wav"
+constexpr game::StrImm zombie_z_idle1_wav {55617}; // "zombie/z_idle1.wav"
+constexpr game::StrImm zombie_z_idle_wav {53636}; // "zombie/z_idle.wav"
+constexpr game::StrImm zombie_z_miss_wav {55197}; // "zombie/z_miss.wav"
+constexpr game::StrImm zombie_z_pain1_wav {55621}; // "zombie/z_pain1.wav"
+constexpr game::StrImm zombie_z_pain_wav {55620}; // "zombie/z_pain.wav"
+constexpr game::StrImm zombie_z_shot1_wav {55618}; // "zombie/z_shot1.wav"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -584,7 +616,7 @@ void mummy_walk19 ()
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "zombie/z_idle.wav", 1, ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(53636, "zombie/z_idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::zombie_z_idle_wav, 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// };
 }
@@ -775,14 +807,14 @@ void mummy_run18 ()
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "zombie/z_idle.wav", 1, ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(53636, "zombie/z_idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::zombie_z_idle_wav, 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// if(random() > 0.8)
 	t0 = qbi::random() > 0.800000012f;
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "zombie/z_idle1.wav", 1, ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55617, "zombie/z_idle1.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::zombie_z_idle1_wav, 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// };
 }
@@ -811,7 +843,7 @@ void mummyGrenadeTouch ()
 		// T_Damage(other, self, self.owner, mummyDamage);
 		qc::T_Damage(G->other, G->self, Ent (QI(E(G->self)->owner.bits ())), mummyDamage);
 		// sound(self, CHAN_WEAPON, "zombie/z_hit.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->TRUE_, QSTRS(55623, "zombie/z_hit.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, qstr::zombie_z_hit_wav, 1.0f, G->TRUE_);
 		// VR_Proj_End();
 		qc::VR_Proj_End();
 		// remove(self);
@@ -820,7 +852,7 @@ void mummyGrenadeTouch ()
 		return;
 	}
 	// sound(self, CHAN_WEAPON, "zombie/z_miss.wav", 1, ATTN_NORM);   // bounce sound
-	qc::sound(G->self, G->TRUE_, QSTRS(55197, "zombie/z_miss.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, qstr::zombie_z_miss_wav, 1.0f, G->TRUE_);
 	// self.velocity = '0 0 0';
 	game::self ().set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.avelocity = '0 0 0';
@@ -838,7 +870,7 @@ void mummyFireGrenade (Ent self, glm::vec3 st)
 	int missile, t0;
 	glm::vec3 org, v0;
 	// sound(self, CHAN_WEAPON, "zombie/z_shot1.wav", 1, ATTN_NORM);
-	qc::sound(self, G->TRUE_, QSTRS(55618, "zombie/z_shot1.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->TRUE_, qstr::zombie_z_shot1_wav, 1.0f, G->TRUE_);
 	// missile = spawn();
 	missile = bi::spawn ().ofs ();
 	// missile.owner = self;
@@ -879,7 +911,7 @@ void mummyFireGrenade (Ent self, glm::vec3 st)
 	// missile.think = SUB_Remove;
 	Ent (missile).set (&qfields::think, G->SUB_Remove);
 	// setmodel(missile, "progs/zom_gib.mdl");
-	bi::setmodel (Ent (missile), QSTRS(55616, "progs/zom_gib.mdl"));
+	bi::setmodel (Ent (missile), qstr::progs_zom_gib_mdl);
 	// setsize(missile, '0 0 0', '0 0 0');
 	bi::setsize (Ent (missile), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// setorigin(missile, org);
@@ -1319,7 +1351,7 @@ void mummy_paina1 (Ent self)
 	// void() mummy_paina1    =[  $paina1,    mummy_paina2   ]
 	QCPP_STATE(91.0f, G->mummy_paina2);
 	// {sound(self, CHAN_VOICE, "zombie/z_pain.wav", 1, ATTN_NORM);};
-	qc::sound (self, G->VR_ATT_DAGGER_, QSTRS(55620, "zombie/z_pain.wav"), 1.0f, G->TRUE_);
+	qc::sound (self, G->VR_ATT_DAGGER_, qstr::zombie_z_pain_wav, 1.0f, G->TRUE_);
 }
 
 // rogue_mummy.qc:269
@@ -1434,7 +1466,7 @@ void mummy_painb1 (Ent self)
 	// void() mummy_painb1    =[  $painb1,    mummy_painb2   ]
 	QCPP_STATE(103.0f, G->mummy_painb2);
 	// {sound(self, CHAN_VOICE, "zombie/z_pain1.wav", 1, ATTN_NORM);};
-	qc::sound (self, G->VR_ATT_DAGGER_, QSTRS(55621, "zombie/z_pain1.wav"), 1.0f, G->TRUE_);
+	qc::sound (self, G->VR_ATT_DAGGER_, qstr::zombie_z_pain1_wav, 1.0f, G->TRUE_);
 }
 
 // rogue_mummy.qc:283
@@ -1512,7 +1544,7 @@ void mummy_painb9 (Ent self)
 	// void() mummy_painb9    =[  $painb9,    mummy_painb10  ]
 	QCPP_STATE(111.0f, G->mummy_painb10);
 	// {sound(self, CHAN_BODY, "zombie/z_fall.wav", 1, ATTN_NORM);};
-	qc::sound (self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(55622, "zombie/z_fall.wav"), 1.0f, G->TRUE_);
+	qc::sound (self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::zombie_z_fall_wav, 1.0f, G->TRUE_);
 }
 
 // rogue_mummy.qc:292
@@ -1695,7 +1727,7 @@ void mummy_painc1 (Ent self)
 	// void() mummy_painc1    =[  $painc1,    mummy_painc2   ]
 	QCPP_STATE(131.0f, G->mummy_painc2);
 	// {sound(self, CHAN_VOICE, "zombie/z_pain1.wav", 1, ATTN_NORM);};
-	qc::sound (self, G->VR_ATT_DAGGER_, QSTRS(55621, "zombie/z_pain1.wav"), 1.0f, G->TRUE_);
+	qc::sound (self, G->VR_ATT_DAGGER_, qstr::zombie_z_pain1_wav, 1.0f, G->TRUE_);
 }
 
 // rogue_mummy.qc:314
@@ -1863,7 +1895,7 @@ void mummy_paind1 (Ent self)
 	// void() mummy_paind1    =[  $paind1,    mummy_paind2   ]
 	QCPP_STATE(149.0f, G->mummy_paind2);
 	// {sound(self, CHAN_VOICE, "zombie/z_pain.wav", 1, ATTN_NORM);};
-	qc::sound (self, G->VR_ATT_DAGGER_, QSTRS(55620, "zombie/z_pain.wav"), 1.0f, G->TRUE_);
+	qc::sound (self, G->VR_ATT_DAGGER_, qstr::zombie_z_pain_wav, 1.0f, G->TRUE_);
 }
 
 // rogue_mummy.qc:334
@@ -1983,7 +2015,7 @@ void mummy_paine1 (Ent self)
 	// void() mummy_paine1    =[  $paine1,    mummy_paine2   ]
 	QCPP_STATE(162.0f, G->mummy_paine2);
 	// { sound(self, CHAN_VOICE, "zombie/z_pain.wav", 1, ATTN_NORM); };
-	qc::sound (self, G->VR_ATT_DAGGER_, QSTRS(55620, "zombie/z_pain.wav"), 1.0f, G->TRUE_);
+	qc::sound (self, G->VR_ATT_DAGGER_, qstr::zombie_z_pain_wav, 1.0f, G->TRUE_);
 }
 
 // rogue_mummy.qc:349
@@ -2074,7 +2106,7 @@ void mummy_paine10 (Ent self)
 	// void() mummy_paine10   =[  $paine10,   mummy_paine11  ]
 	QCPP_STATE(171.0f, G->mummy_paine11);
 	// sound(self, CHAN_BODY, "zombie/z_fall.wav", 1, ATTN_NORM);
-	qc::sound (self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(55622, "zombie/z_fall.wav"), 1.0f, G->TRUE_);
+	qc::sound (self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::zombie_z_fall_wav, 1.0f, G->TRUE_);
 	// zombie_lie(); // QVR: lying in reach of shots (orig_mon_zombie.qc; stock: not solid)
 	qc::zombie_lie (self);
 	// };
@@ -2100,7 +2132,7 @@ void mummy_paine12 (Ent self)
 	// void() mummy_paine12   =[  $paine12,   mummy_paine13  ]
 	QCPP_STATE(173.0f, G->mummy_paine13);
 	// sound(self, CHAN_VOICE, "zombie/z_idle.wav", 1, ATTN_IDLE);
-	qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(53636, "zombie/z_idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
+	qc::sound(self, G->VR_ATT_DAGGER_, qstr::zombie_z_idle_wav, 1.0f, G->VR_ATT_DAGGER_);
 	// setsize(self, VEC_HULL_MIN, VEC_HULL_MAX);
 	bi::setsize (self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
 	// self.solid = SOLID_SLIDEBOX;
@@ -2294,15 +2326,15 @@ void mummy_die (Ent self)
 	// self.health = -35;
 	self.set (&qfields::health, -35.0f);
 	// sound(self, CHAN_VOICE, "zombie/z_gib.wav", 1, ATTN_NORM);
-	qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(55619, "zombie/z_gib.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, qstr::zombie_z_gib_wav, 1.0f, G->TRUE_);
 	// ThrowHead ("progs/h_zombie.mdl", self.health);
-	qc::ThrowHead(self, QSTRS(53720, "progs/h_zombie.mdl"), self->health);
+	qc::ThrowHead(self, qstr::progs_h_zombie_mdl, self->health);
 	// ThrowGib("progs/gib1.mdl", self.health);
-	qc::ThrowGib(self, QSTRS(53702, "progs/gib1.mdl"), self->health);
+	qc::ThrowGib(self, qstr::progs_gib1_mdl, self->health);
 	// ThrowGib("progs/gib2.mdl", self.health);
-	qc::ThrowGib(self, QSTRS(53703, "progs/gib2.mdl"), self->health);
+	qc::ThrowGib(self, qstr::progs_gib2_mdl, self->health);
 	// ThrowGib("progs/gib3.mdl", self.health);
-	qc::ThrowGib(self, QSTRS(53704, "progs/gib3.mdl"), self->health);
+	qc::ThrowGib(self, qstr::progs_gib3_mdl, self->health);
 	// };
 }
 
@@ -2399,17 +2431,17 @@ void monster_mummy (Ent self)
 	const FnFrame frame (fnum::monster_mummy);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/mummy.mdl", "sound/zombie/idle_w2.wav", "sound/zombie/z_fall.wav", "sound/zombie/z_gib.wav") && VR_Has4("sound/zombie/z_
-	t0 = qc::VR_Has4(QSTRS(56453, "progs/mummy.mdl"), QSTRS(62426, "sound/zombie/idle_w2.wav"), QSTRS(62427, "sound/zombie/z_fall.wav"), QSTRS(62428, "sound/zombie/z_gib.wav"));
+	t0 = qc::VR_Has4(qstr::progs_mummy_mdl, qstr::sound_zombie_idle_w2_wav, qstr::sound_zombie_z_fall_wav, qstr::sound_zombie_z_gib_wav);
 	if (t0 != 0.0f)
 	{
-		F(OFS_RETURN) = qc::VR_Has4(QSTRS(62429, "sound/zombie/z_hit.wav"), QSTRS(62430, "sound/zombie/z_idle.wav"), QSTRS(62431, "sound/zombie/z_idle1.wav"), QSTRS(62432, "sound/zombie/z_miss.wav"));
+		F(OFS_RETURN) = qc::VR_Has4(qstr::sound_zombie_z_hit_wav, qstr::sound_zombie_z_idle_wav, qstr::sound_zombie_z_idle1_wav, qstr::sound_zombie_z_miss_wav);
 	}
 	t0 = t0 && F(OFS_RETURN);
 	if (QI(t0))
 	{
-		F(OFS_RETURN) = qc::VR_Has4(QSTRS(62433, "sound/zombie/z_pain.wav"), QSTRS(62434, "sound/zombie/z_pain1.wav"), QSTRS(62435, "sound/zombie/z_shot1.wav"), QSTRS(53425, ""));
+		F(OFS_RETURN) = qc::VR_Has4(qstr::sound_zombie_z_pain_wav, qstr::sound_zombie_z_pain1_wav, qstr::sound_zombie_z_shot1_wav, qstr::empty);
 	}
-	t0 = qc::VR_Pack_RequireSpawn(self, float(t0 && F(OFS_RETURN)), QSTRS(62305, "Rogue"));
+	t0 = qc::VR_Pack_RequireSpawn(self, float(t0 && F(OFS_RETURN)), qstr::rogue);
 	if (!QI(t0))
 	{
 		return;
@@ -2425,31 +2457,31 @@ void monster_mummy (Ent self)
 		return;
 	}
 	// precache_model("progs/mummy.mdl");
-	bi::precache_model (QSTRS(56453, "progs/mummy.mdl"));
+	bi::precache_model (qstr::progs_mummy_mdl);
 	// precache_model("progs/h_zombie.mdl");
-	bi::precache_model (QSTRS(53720, "progs/h_zombie.mdl"));
+	bi::precache_model (qstr::progs_h_zombie_mdl);
 	// precache_model("progs/zom_gib.mdl");
-	bi::precache_model (QSTRS(55616, "progs/zom_gib.mdl"));
+	bi::precache_model (qstr::progs_zom_gib_mdl);
 	// precache_sound("zombie/z_idle.wav");
-	bi::precache_sound (QSTRS(53636, "zombie/z_idle.wav"));
+	bi::precache_sound (qstr::zombie_z_idle_wav);
 	// precache_sound("zombie/z_idle1.wav");
-	bi::precache_sound (QSTRS(55617, "zombie/z_idle1.wav"));
+	bi::precache_sound (qstr::zombie_z_idle1_wav);
 	// precache_sound("zombie/z_shot1.wav");
-	bi::precache_sound (QSTRS(55618, "zombie/z_shot1.wav"));
+	bi::precache_sound (qstr::zombie_z_shot1_wav);
 	// precache_sound("zombie/z_gib.wav");
-	bi::precache_sound (QSTRS(55619, "zombie/z_gib.wav"));
+	bi::precache_sound (qstr::zombie_z_gib_wav);
 	// precache_sound("zombie/z_pain.wav");
-	bi::precache_sound (QSTRS(55620, "zombie/z_pain.wav"));
+	bi::precache_sound (qstr::zombie_z_pain_wav);
 	// precache_sound("zombie/z_pain1.wav");
-	bi::precache_sound (QSTRS(55621, "zombie/z_pain1.wav"));
+	bi::precache_sound (qstr::zombie_z_pain1_wav);
 	// precache_sound("zombie/z_fall.wav");
-	bi::precache_sound (QSTRS(55622, "zombie/z_fall.wav"));
+	bi::precache_sound (qstr::zombie_z_fall_wav);
 	// precache_sound("zombie/z_miss.wav");
-	bi::precache_sound (QSTRS(55197, "zombie/z_miss.wav"));
+	bi::precache_sound (qstr::zombie_z_miss_wav);
 	// precache_sound("zombie/z_hit.wav");
-	bi::precache_sound (QSTRS(55623, "zombie/z_hit.wav"));
+	bi::precache_sound (qstr::zombie_z_hit_wav);
 	// precache_sound("zombie/idle_w2.wav");
-	bi::precache_sound (QSTRS(55624, "zombie/idle_w2.wav"));
+	bi::precache_sound (qstr::zombie_idle_w2_wav);
 	// monster_add_to_counter();
 	qc::monster_add_to_counter(self);
 	// self.solid = SOLID_SLIDEBOX;
@@ -2457,7 +2489,7 @@ void monster_mummy (Ent self)
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/mummy.mdl");
-	bi::setmodel (self, QSTRS(56453, "progs/mummy.mdl"));
+	bi::setmodel (self, qstr::progs_mummy_mdl);
 	// setsize(self, VEC_HULL_MIN, VEC_HULL_MAX);
 	bi::setsize (self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
 	// if(self.spawnflags & MUMMY_STRONG)

@@ -29,6 +29,14 @@ constexpr int VR_HandGrabUtil_UpdateState = 554;
 constexpr int VR_HandGrabUtil_StartedHandGrabbing = 557;
 constexpr int VR_FoeGrab_HandHolds = 559;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm grip_s_s_main_hand_s {53512}; // "grip: %s's main hand %s at %.3f\n"
+constexpr game::StrImm grip_s_s_off_hand_s {53515}; // "grip: %s's off hand %s at %.3f\n"
+constexpr game::StrImm let_go {53514}; // "let go"
+constexpr game::StrImm pressed {53513}; // "pressed"
+} // namespace qstr
 using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
@@ -90,13 +98,13 @@ void VR_HandGrabUtil_UpdateState (game::Ent xEntPlayer)
 		// VRGetMainHandGrabbingBit(xEntPlayer) ? "pressed" : "let go", time));
 		if (!((!(float)((int)E(xEntPlayer)->vrbits0 & (int)G->FL_CLIENT_)) != 0.0f))
 		{
-			ternary = QSTR(53513, "pressed");
+			ternary = qstr::pressed.id ();
 		}
 		else
 		{
-			ternary = QSTR(53514, "let go");
+			ternary = qstr::let_go.id ();
 		}
-		bi::dprint (bi::sprintf (QSTRS(53512, "grip: %s's main hand %s at %.3f\n"), E(xEntPlayer)->netname.bits (), ternary, G->time));
+		bi::dprint (bi::sprintf (qstr::grip_s_s_main_hand_s, E(xEntPlayer)->netname.bits (), ternary, G->time));
 	}
 	// if(cvar_hget(cvarh_vr_debug_carry) >= 2 && VRGetOffHandGrabbingBit(xEntPlayer) != VRGetOffHandPrevGrabbingBit(xEntPlayer))
 	if (qbi::cvar_hget(G->cvarh_vr_debug_carry) >= 2.0f && (!(!(float)((int)E(xEntPlayer)->vrbits0 & (int)G->VR_ATT_DAGGER_))) != (!(!(float)((int)E(xEntPlayer)->vrbits0 & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_))))
@@ -104,13 +112,13 @@ void VR_HandGrabUtil_UpdateState (game::Ent xEntPlayer)
 		// VRGetOffHandGrabbingBit(xEntPlayer) ? "pressed" : "let go", time));
 		if (!((!(float)((int)E(xEntPlayer)->vrbits0 & (int)G->VR_ATT_DAGGER_)) != 0.0f))
 		{
-			ternary_77501 = QSTR(53513, "pressed");
+			ternary_77501 = qstr::pressed.id ();
 		}
 		else
 		{
-			ternary_77501 = QSTR(53514, "let go");
+			ternary_77501 = qstr::let_go.id ();
 		}
-		bi::dprint (bi::sprintf (QSTRS(53515, "grip: %s's off hand %s at %.3f\n"), E(xEntPlayer)->netname.bits (), ternary_77501, G->time));
+		bi::dprint (bi::sprintf (qstr::grip_s_s_off_hand_s, E(xEntPlayer)->netname.bits (), ternary_77501, G->time));
 	}
 	// }
 }

@@ -39,6 +39,27 @@ constexpr int VR_AGMR_PlaceYou = 21617;
 constexpr int VR_AGMR_Watch = 21618;
 constexpr int VR_AGMR_Frame = 21619;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm axe {59883}; // "axe"
+constexpr game::StrImm backed_off_it_attacked_again_after {75257}; // "backed off: it attacked again after %.2f s from %.1f; %s:..."
+constexpr game::StrImm chainsaw {55232}; // "chainsaw"
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm fists {55237}; // "fists"
+constexpr game::StrImm long_sword {75249}; // "long sword"
+constexpr game::StrImm melee_reach_an_attack_missed_phase {75251}; // "melee reach: an attack missed (phase %g, began %.0f, %.0f..."
+constexpr game::StrImm melee_reach_phase_g_timed_out {75253}; // "melee reach: phase %g timed out (%g attacks, %.0f apart)"
+constexpr game::StrImm melee_reach_s_s_standoff_0f {75256}; // "melee reach: %s %s: standoff %.0f, stood %.1f as its blow..."
+constexpr game::StrImm melee_reach_trial_g_s_with {75252}; // "melee reach: trial %g: %s with %s: its weapon %.1f long f..."
+constexpr game::StrImm mjolnir {57741}; // "mjolnir"
+constexpr game::StrImm n0 {53525}; // "0"
+constexpr game::StrImm no_standoff {75255}; // "no standoff"
+constexpr game::StrImm stepped_in_to_0f_it_struck {75254}; // "stepped in to %.0f, it struck from %.1f"
+constexpr game::StrImm sword {59838}; // "sword"
+constexpr game::StrImm the_line_met_s_at_2f {75250}; // "the line met %s at %.2f; parries %g"
+constexpr game::StrImm vr_agrunt_test {51441}; // "vr_agrunt_test"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -112,34 +133,34 @@ Str VR_AGMR_Name (float w)
 	// return w == 0 ? "fists" : w == 1 ? "axe" : w == 2 ? "sword" : w == 3 ? "long sword" : w == 4 ? "mjolnir" : "chainsaw";
 	if (w == 0.0f)
 	{
-		ternary = QSTR(55237, "fists");
+		ternary = qstr::fists.id ();
 		return Str (ternary);
 	}
 	if (w == 1.0f)
 	{
-		ternary_77501 = QSTR(59883, "axe");
+		ternary_77501 = qstr::axe.id ();
 	}
 	else
 	{
 		if (w == 2.0f)
 		{
-			ternary_77502 = QSTR(59838, "sword");
+			ternary_77502 = qstr::sword.id ();
 		}
 		else
 		{
 			if (w == 3.0f)
 			{
-				ternary_77503 = QSTR(75249, "long sword");
+				ternary_77503 = qstr::long_sword.id ();
 			}
 			else
 			{
 				if (w == 4.0f)
 				{
-					ternary_77504 = QSTR(57741, "mjolnir");
+					ternary_77504 = qstr::mjolnir.id ();
 				}
 				else
 				{
-					ternary_77504 = QSTR(55232, "chainsaw");
+					ternary_77504 = qstr::chainsaw.id ();
 				}
 				ternary_77503 = ternary_77504;
 			}
@@ -317,11 +338,11 @@ void VR_AGMR_Watch (Ent pl, Ent g_)
 			v0 = E(g_)->handpos - (dir * 6.0f);
 			bi::traceline (v0, E(g_)->handpos + (dir * 85.0f), G->MOVE_HITMODEL_MELEE_, g_);
 			// vr_drp_parries);
-			met = bi::sprintf (QSTRS(75250, "the line met %s at %.2f; parries %g"), E(G->trace_ent)->classname.bits (), G->trace_fraction, G->vr_drp_parries).id ();
+			met = bi::sprintf (qstr::the_line_met_s_at_2f, E(G->trace_ent)->classname.bits (), G->trace_fraction, G->vr_drp_parries).id ();
 			// "its tip %v, its way %v: %s)", vr_agmr_phase, vr_agmr_d0, d, g.handpos - pl.origin,
 			v0 = E(g_)->handpos - E(pl)->origin;
 			// g.muzzlepos - pl.origin, dir, met));
-			qc::VR_AGT_Print(Str (QI(bi::sprintf (QSTRS(75251, "melee reach: an attack missed (phase %g, began %.0f, %.0f ap..."), G->vr_agmr_phase, G->vr_agmr_d0, d, v0, E(g_)->muzzlepos - E(pl)->origin, dir, met).bits ())));
+			qc::VR_AGT_Print(Str (QI(bi::sprintf (qstr::melee_reach_an_attack_missed_phase, G->vr_agmr_phase, G->vr_agmr_d0, d, v0, E(g_)->muzzlepos - E(pl)->origin, dir, met).bits ())));
 		}
 		// vr_agmr_actat = 0;
 		G->vr_agmr_actat = 0.0f;
@@ -377,7 +398,7 @@ void VR_AGMR_Frame ()
 		// if(g && g.classname != "") { VR_AGT_Remove(g); }
 		if (g_)
 		{
-			t0 = QCPP_SNE(E(g_)->classname, QSTR(53425, ""));
+			t0 = QCPP_SNE(E(g_)->classname, qstr::empty);
 		}
 		if (QF(g_) && t0)
 		{
@@ -390,7 +411,7 @@ void VR_AGMR_Frame ()
 		// vr_agmr_yaw = 0;
 		G->vr_agmr_yaw = 0.0f;
 		// cvar_set("vr_agrunt_test", "0");
-		bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
+		bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
 		// return;
 		return;
 	}
@@ -405,7 +426,7 @@ void VR_AGMR_Frame ()
 		// if(g && g.classname != "" && g.health > 0) { VR_AGT_Remove(g); }
 		if (g_)
 		{
-			t0 = QCPP_SNE(E(g_)->classname, QSTR(53425, ""));
+			t0 = QCPP_SNE(E(g_)->classname, qstr::empty);
 		}
 		t0 = QF(g_) && t0;
 		if (QI(t0))
@@ -443,7 +464,7 @@ void VR_AGMR_Frame ()
 		t0 = qc::VR_AGMR_Kind(k).bits ();
 		I(OFS_RETURN) = qc::VR_AGMR_Name(w).id ();
 		// vr_ag_msp_arm, vr_agmr_s, vr_ag_msp_raw));
-		qc::VR_AGT_Print(Str (QI(bi::sprintf (QSTRS(75252, "melee reach: trial %g: %s with %s: its weapon %.1f long from..."), G->vr_agmr_trial, t0, F(OFS_RETURN), G->vr_ag_msp_len, G->vr_ag_msp_arm, G->vr_agmr_s, G->vr_ag_msp_raw).bits ())));
+		qc::VR_AGT_Print(Str (QI(bi::sprintf (qstr::melee_reach_trial_g_s_with, G->vr_agmr_trial, t0, F(OFS_RETURN), G->vr_ag_msp_len, G->vr_ag_msp_arm, G->vr_agmr_s, G->vr_ag_msp_raw).bits ())));
 		// vr_agmr_phase = 1;
 		G->vr_agmr_phase = 1.0f;
 		// vr_agmr_at = time;
@@ -481,7 +502,7 @@ void VR_AGMR_Frame ()
 	t0 = QCPP_ENOT(g_);
 	if (!QI(t0))
 	{
-		t1 = QCPP_SEQ(E(g_)->classname, QSTR(53425, ""));
+		t1 = QCPP_SEQ(E(g_)->classname, qstr::empty);
 	}
 	t0 = t0 || t1;
 	if (!QI(t0))
@@ -525,7 +546,7 @@ void VR_AGMR_Frame ()
 		{
 			// VR_AGMR_Dist(g, pl)));
 			F(OFS_RETURN) = qc::VR_AGMR_Dist(Ent (g_), Ent (pl));
-			qc::VR_AGT_Print(Str (QI(bi::sprintf (QSTRS(75253, "melee reach: phase %g timed out (%g attacks, %.0f apart)"), G->vr_agmr_phase, G->vr_agmr_n, F(OFS_RETURN)).bits ())));
+			qc::VR_AGT_Print(Str (QI(bi::sprintf (qstr::melee_reach_phase_g_timed_out, G->vr_agmr_phase, G->vr_agmr_n, F(OFS_RETURN)).bits ())));
 			// vr_agmr_stuck = 1;
 			G->vr_agmr_stuck = 1.0f;
 			// done = TRUE;
@@ -624,27 +645,27 @@ void VR_AGMR_Frame ()
 	// string inC = vr_agmr_s > 0 ? sprintf("stepped in to %.0f, it struck from %.1f", vr_agmr_dC0, vr_agmr_dC) :
 	if (G->vr_agmr_s > 0.0f)
 	{
-		t0 = bi::sprintf (QSTRS(75254, "stepped in to %.0f, it struck from %.1f"), G->vr_agmr_dC0, G->vr_agmr_dC).bits ();
+		t0 = bi::sprintf (qstr::stepped_in_to_0f_it_struck, G->vr_agmr_dC0, G->vr_agmr_dC).bits ();
 		ternary_77512 = QI(t0);
 		// "no standoff";
 	}
 	else
 	{
-		ternary_77512 = QSTR(75255, "no standoff");
+		ternary_77512 = qstr::no_standoff.id ();
 	}
 	inC = ternary_77512;
 	// string what = sprintf("melee reach: %s %s: standoff %.0f, stood %.1f as its blows landed; ", VR_AGMR_Kind(k),
 	// VR_AGMR_Name(w), vr_agmr_s, dA);
 	t0 = qc::VR_AGMR_Kind(k).bits ();
 	I(OFS_RETURN) = qc::VR_AGMR_Name(w).id ();
-	what = bi::sprintf (QSTRS(75256, "melee reach: %s %s: standoff %.0f, stood %.1f as its blows l..."), t0, F(OFS_RETURN), G->vr_agmr_s, dA).id ();
+	what = bi::sprintf (qstr::melee_reach_s_s_standoff_0f, t0, F(OFS_RETURN), G->vr_agmr_s, dA).id ();
 	// "you:", vr_agmr_tB, vr_agmr_dB, inC, vr_agmr_hits, vr_agmr_all)), ok);
-	bi::sprintf (QSTRS(75257, "backed off: it attacked again after %.2f s from %.1f; %s: %g..."), G->vr_agmr_tB, G->vr_agmr_dB, inC, G->vr_agmr_hits, G->vr_agmr_all);
+	bi::sprintf (qstr::backed_off_it_attacked_again_after, G->vr_agmr_tB, G->vr_agmr_dB, inC, G->vr_agmr_hits, G->vr_agmr_all);
 	qc::VR_AGT_Check(Str (QI(bi::strcat (Str (what), Str (QI (F(OFS_RETURN)))).bits ())), ok);
 	// if(g && g.classname != "") { VR_AGT_Remove(g); }
 	if (g_)
 	{
-		t0 = QCPP_SNE(E(g_)->classname, QSTR(53425, ""));
+		t0 = QCPP_SNE(E(g_)->classname, qstr::empty);
 	}
 	if (QF(g_) && t0)
 	{

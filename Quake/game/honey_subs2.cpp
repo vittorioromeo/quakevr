@@ -58,6 +58,28 @@ constexpr int SUB_DoLaterSelf = 8471;
 constexpr int sin_tbl = 8472;
 constexpr int sin_interpolate = 8473;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm comma_space {54021}; // ", "
+constexpr game::StrImm dash {58150}; // "-"
+constexpr game::StrImm dot {58847}; // "."
+constexpr game::StrImm illegal_op_mod_x_0 {62969}; // "Illegal op: mod(x, 0)!"
+constexpr game::StrImm lb {62971}; // "["
+constexpr game::StrImm n0 {53525}; // "0"
+constexpr game::StrImm n1 {54853}; // "1"
+constexpr game::StrImm n2 {54925}; // "2"
+constexpr game::StrImm n3 {54890}; // "3"
+constexpr game::StrImm n4 {54990}; // "4"
+constexpr game::StrImm n5 {60847}; // "5"
+constexpr game::StrImm n6 {56385}; // "6"
+constexpr game::StrImm n7 {58852}; // "7"
+constexpr game::StrImm n8 {56223}; // "8"
+constexpr game::StrImm n9 {62970}; // "9"
+constexpr game::StrImm no_speed_is_defined {54046}; // "No speed is defined!"
+constexpr game::StrImm no_time_is_defined {62968}; // "No time is defined!"
+constexpr game::StrImm rb {62972}; // "]"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -76,7 +98,7 @@ float mod (float v, float m)
 	// if(m == 0) objerror("Illegal op: mod(x, 0)!");
 	if (m == 0.0f)
 	{
-		bi::objerror (QSTRS(62969, "Illegal op: mod(x, 0)!"));
+		bi::objerror (qstr::illegal_op_mod_x_0);
 	}
 	// if(fabs(v) < m) return v;
 	t0 = qbi::fabs(v) < m;
@@ -175,7 +197,7 @@ void stuffcmd_digit (Ent client, float f)
 	if (d == 0.0f)
 	{
 		// stuffcmd(client, "0");
-		qc::stuffcmd(client, QSTRS(53525, "0"));
+		qc::stuffcmd(client, qstr::n0);
 		// }
 		return;
 	}
@@ -183,7 +205,7 @@ void stuffcmd_digit (Ent client, float f)
 	if (d == 1.0f)
 	{
 		// stuffcmd(client, "1");
-		qc::stuffcmd(client, QSTRS(54853, "1"));
+		qc::stuffcmd(client, qstr::n1);
 		// }
 		return;
 	}
@@ -191,7 +213,7 @@ void stuffcmd_digit (Ent client, float f)
 	if (d == 2.0f)
 	{
 		// stuffcmd(client, "2");
-		qc::stuffcmd(client, QSTRS(54925, "2"));
+		qc::stuffcmd(client, qstr::n2);
 		// }
 		return;
 	}
@@ -199,7 +221,7 @@ void stuffcmd_digit (Ent client, float f)
 	if (d == 3.0f)
 	{
 		// stuffcmd(client, "3");
-		qc::stuffcmd(client, QSTRS(54890, "3"));
+		qc::stuffcmd(client, qstr::n3);
 		// }
 		return;
 	}
@@ -207,7 +229,7 @@ void stuffcmd_digit (Ent client, float f)
 	if (d == 4.0f)
 	{
 		// stuffcmd(client, "4");
-		qc::stuffcmd(client, QSTRS(54990, "4"));
+		qc::stuffcmd(client, qstr::n4);
 		// }
 		return;
 	}
@@ -215,7 +237,7 @@ void stuffcmd_digit (Ent client, float f)
 	if (d == 5.0f)
 	{
 		// stuffcmd(client, "5");
-		qc::stuffcmd(client, QSTRS(60847, "5"));
+		qc::stuffcmd(client, qstr::n5);
 		// }
 		return;
 	}
@@ -223,7 +245,7 @@ void stuffcmd_digit (Ent client, float f)
 	if (d == 6.0f)
 	{
 		// stuffcmd(client, "6");
-		qc::stuffcmd(client, QSTRS(56385, "6"));
+		qc::stuffcmd(client, qstr::n6);
 		// }
 		return;
 	}
@@ -231,7 +253,7 @@ void stuffcmd_digit (Ent client, float f)
 	if (d == 7.0f)
 	{
 		// stuffcmd(client, "7");
-		qc::stuffcmd(client, QSTRS(58852, "7"));
+		qc::stuffcmd(client, qstr::n7);
 		// }
 		return;
 	}
@@ -239,7 +261,7 @@ void stuffcmd_digit (Ent client, float f)
 	if (d == 8.0f)
 	{
 		// stuffcmd(client, "8");
-		qc::stuffcmd(client, QSTRS(56223, "8"));
+		qc::stuffcmd(client, qstr::n8);
 		// }
 		return;
 	}
@@ -247,7 +269,7 @@ void stuffcmd_digit (Ent client, float f)
 	if (d == 9.0f)
 	{
 		// stuffcmd(client, "9");
-		qc::stuffcmd(client, QSTRS(62970, "9"));
+		qc::stuffcmd(client, qstr::n9);
 	}
 	// }
 }
@@ -262,7 +284,7 @@ void stuffcmd_int (Ent client, float f, float numdigits)
 	if (f == 0.0f)
 	{
 		// stuffcmd(client, "0");
-		qc::stuffcmd(client, QSTRS(53525, "0"));
+		qc::stuffcmd(client, qstr::n0);
 		// return;
 		return;
 	}
@@ -270,7 +292,7 @@ void stuffcmd_int (Ent client, float f, float numdigits)
 	if (f < 0.0f)
 	{
 		// stuffcmd(client, "-");
-		qc::stuffcmd(client, QSTRS(58150, "-"));
+		qc::stuffcmd(client, qstr::dash);
 		// f = fabs(f);
 		f = qbi::fabs(f);
 	}
@@ -320,7 +342,7 @@ void stuffcmd_float (Ent client, float f)
 	if (f == 0.0f)
 	{
 		// stuffcmd(client, "0");
-		qc::stuffcmd(client, QSTRS(53525, "0"));
+		qc::stuffcmd(client, qstr::n0);
 		// return;
 		return;
 	}
@@ -338,12 +360,12 @@ void stuffcmd_float (Ent client, float f)
 	if (isNegative != 0.0f)
 	{
 		// stuffcmd(client, "-");
-		qc::stuffcmd(client, QSTRS(58150, "-"));
+		qc::stuffcmd(client, qstr::dash);
 	}
 	// stuffcmd_int(client, intpart, 0);
 	qc::stuffcmd_int(client, intpart, 0.0f);
 	// stuffcmd(client, ".");
-	qc::stuffcmd(client, QSTRS(58847, "."));
+	qc::stuffcmd(client, qstr::dot);
 	// decpart = mod(f, 1);
 	decpart = qc::mod(f, 1.0f);
 	// decpart = decpart * 10000;
@@ -367,7 +389,7 @@ void dprint_digit (float f)
 	if (d == 0.0f)
 	{
 		// dprint("0");
-		bi::dprint (QSTRS(53525, "0"));
+		bi::dprint (qstr::n0);
 		// }
 		return;
 	}
@@ -375,7 +397,7 @@ void dprint_digit (float f)
 	if (d == 1.0f)
 	{
 		// dprint("1");
-		bi::dprint (QSTRS(54853, "1"));
+		bi::dprint (qstr::n1);
 		// }
 		return;
 	}
@@ -383,7 +405,7 @@ void dprint_digit (float f)
 	if (d == 2.0f)
 	{
 		// dprint("2");
-		bi::dprint (QSTRS(54925, "2"));
+		bi::dprint (qstr::n2);
 		// }
 		return;
 	}
@@ -391,7 +413,7 @@ void dprint_digit (float f)
 	if (d == 3.0f)
 	{
 		// dprint("3");
-		bi::dprint (QSTRS(54890, "3"));
+		bi::dprint (qstr::n3);
 		// }
 		return;
 	}
@@ -399,7 +421,7 @@ void dprint_digit (float f)
 	if (d == 4.0f)
 	{
 		// dprint("4");
-		bi::dprint (QSTRS(54990, "4"));
+		bi::dprint (qstr::n4);
 		// }
 		return;
 	}
@@ -407,7 +429,7 @@ void dprint_digit (float f)
 	if (d == 5.0f)
 	{
 		// dprint("5");
-		bi::dprint (QSTRS(60847, "5"));
+		bi::dprint (qstr::n5);
 		// }
 		return;
 	}
@@ -415,7 +437,7 @@ void dprint_digit (float f)
 	if (d == 6.0f)
 	{
 		// dprint("6");
-		bi::dprint (QSTRS(56385, "6"));
+		bi::dprint (qstr::n6);
 		// }
 		return;
 	}
@@ -423,7 +445,7 @@ void dprint_digit (float f)
 	if (d == 7.0f)
 	{
 		// dprint("7");
-		bi::dprint (QSTRS(58852, "7"));
+		bi::dprint (qstr::n7);
 		// }
 		return;
 	}
@@ -431,7 +453,7 @@ void dprint_digit (float f)
 	if (d == 8.0f)
 	{
 		// dprint("8");
-		bi::dprint (QSTRS(56223, "8"));
+		bi::dprint (qstr::n8);
 		// }
 		return;
 	}
@@ -439,7 +461,7 @@ void dprint_digit (float f)
 	if (d == 9.0f)
 	{
 		// dprint("9");
-		bi::dprint (QSTRS(62970, "9"));
+		bi::dprint (qstr::n9);
 	}
 	// }
 }
@@ -454,7 +476,7 @@ void dprint_int (float f, float numdigits)
 	if (f == 0.0f)
 	{
 		// dprint("0");
-		bi::dprint (QSTRS(53525, "0"));
+		bi::dprint (qstr::n0);
 		// return;
 		return;
 	}
@@ -462,7 +484,7 @@ void dprint_int (float f, float numdigits)
 	if (f < 0.0f)
 	{
 		// dprint("-");
-		bi::dprint (QSTRS(58150, "-"));
+		bi::dprint (qstr::dash);
 		// f = fabs(f);
 		f = qbi::fabs(f);
 	}
@@ -512,7 +534,7 @@ void dprint_float (float f)
 	if (f == 0.0f)
 	{
 		// dprint("0");
-		bi::dprint (QSTRS(53525, "0"));
+		bi::dprint (qstr::n0);
 		// return;
 		return;
 	}
@@ -530,12 +552,12 @@ void dprint_float (float f)
 	if (isNegative != 0.0f)
 	{
 		// dprint("-");
-		bi::dprint (QSTRS(58150, "-"));
+		bi::dprint (qstr::dash);
 	}
 	// dprint_int(intpart, 0);
 	qc::dprint_int(intpart, 0.0f);
 	// dprint(".");
-	bi::dprint (QSTRS(58847, "."));
+	bi::dprint (qstr::dot);
 	// decpart = mod(f, 1);
 	decpart = qc::mod(f, 1.0f);
 	// decpart = decpart * 10000;
@@ -567,19 +589,19 @@ void dprint_str_v_str (Str s1, glm::vec3 v, Str s2)
 	// dprint(s1);
 	bi::dprint (s1);
 	// dprint("[");
-	bi::dprint (QSTRS(62971, "["));
+	bi::dprint (qstr::lb);
 	// dprint_float(v_x);
 	qc::dprint_float(v.x);
 	// dprint(", ");
-	bi::dprint (QSTRS(54021, ", "));
+	bi::dprint (qstr::comma_space);
 	// dprint_float(v_y);
 	qc::dprint_float(v.y);
 	// dprint(", ");
-	bi::dprint (QSTRS(54021, ", "));
+	bi::dprint (qstr::comma_space);
 	// dprint_float(v_z);
 	qc::dprint_float(v.z);
 	// dprint("]");
-	bi::dprint (QSTRS(62972, "]"));
+	bi::dprint (qstr::rb);
 	// dprint(s2);
 	bi::dprint (s2);
 	// }
@@ -596,7 +618,7 @@ void SUB_CalcMoveRotate (Ent self, glm::vec3 tdest, float tspeed, glm::vec3 tang
 	if (!QI(tspeed))
 	{
 		// objerror("No speed is defined!");
-		bi::objerror (QSTRS(54046, "No speed is defined!"));
+		bi::objerror (qstr::no_speed_is_defined);
 	}
 	// self.think1 = func;
 	self.set (&qfields::think1, func);
@@ -691,7 +713,7 @@ void SUB_CalcMoveRotateTime (Ent self, glm::vec3 tdest, float ttime, glm::vec3 t
 	if (!QI(ttime))
 	{
 		// objerror("No time is defined!");
-		bi::objerror (QSTRS(62968, "No time is defined!"));
+		bi::objerror (qstr::no_time_is_defined);
 	}
 	// self.think1 = func;
 	self.set (&qfields::think1, func);
@@ -803,7 +825,7 @@ void SUB_CalcMoveSpline (Ent self, glm::vec3 tdest, glm::vec3 tangle, float ttim
 	if (!QI(ttime))
 	{
 		// objerror("No time is defined!");
-		bi::objerror (QSTRS(62968, "No time is defined!"));
+		bi::objerror (qstr::no_time_is_defined);
 	}
 	// self.think2 = func; //What to do when done
 	self.set (&qfields::think2, func);
@@ -859,7 +881,7 @@ void SUB_CalcMoveSpline_norotate (Ent self, glm::vec3 tdest, glm::vec3 tangle, f
 	if (!QI(ttime))
 	{
 		// objerror("No time is defined!");
-		bi::objerror (QSTRS(62968, "No time is defined!"));
+		bi::objerror (qstr::no_time_is_defined);
 	}
 	// self.think2 = func; //What to do when done
 	self.set (&qfields::think2, func);

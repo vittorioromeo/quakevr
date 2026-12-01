@@ -34,6 +34,13 @@ constexpr int blocker_touch = 7043;
 constexpr int blocker_use = 7044;
 constexpr int func_togglewall = 7045;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm misc_null_wav {54326}; // "misc/null.wav"
+constexpr game::StrImm particlefield {62250}; // "particlefield"
+constexpr game::StrImm togglewall {62257}; // "togglewall"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -318,7 +325,7 @@ void func_particlefield (Ent self)
 		self.set (&qfields::count, 2.0f);
 	}
 	// self.classname = "particlefield";
-	self.set (&qfields::classname, QSTRS(62250, "particlefield"));
+	self.set (&qfields::classname, qstr::particlefield);
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = MOVETYPE_NONE;
@@ -458,7 +465,7 @@ void func_togglewall (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_togglewall);
 	// self.classname = "togglewall";
-	self.set (&qfields::classname, QSTRS(62257, "togglewall"));
+	self.set (&qfields::classname, qstr::togglewall);
 	// self.movetype = MOVETYPE_PUSH;
 	self.set (&qfields::movetype, G->AID_PLASMA_);
 	// self.mdl = self.model;
@@ -479,13 +486,13 @@ void func_togglewall (Ent self)
 	if (QCPP_SNOT(self->noise))
 	{
 		// self.noise = ("misc/null.wav");
-		self.set (&qfields::noise, QSTRS(54326, "misc/null.wav"));
+		self.set (&qfields::noise, qstr::misc_null_wav);
 	}
 	// if(!self.noise1)
 	if (QCPP_SNOT(self->noise1))
 	{
 		// self.noise1 = ("misc/null.wav");
-		self.set (&qfields::noise1, QSTRS(54326, "misc/null.wav"));
+		self.set (&qfields::noise1, qstr::misc_null_wav);
 	}
 	// precache_sound(self.noise);
 	bi::precache_sound (self->noise);

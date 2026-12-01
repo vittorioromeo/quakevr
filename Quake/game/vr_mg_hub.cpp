@@ -45,6 +45,37 @@ constexpr int mge2m2_rune_pickup_fixer = 1834;
 constexpr int misc_rune_indicator_use = 1835;
 constexpr int misc_rune_indicator = 1836;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm bf_nl {53897}; // "bf\n"
+constexpr game::StrImm door {55536}; // "door"
+constexpr game::StrImm doors_doormv1_wav {55538}; // "doors/doormv1.wav"
+constexpr game::StrImm doors_drclos4_wav {55537}; // "doors/drclos4.wav"
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm info_player_start_hub {55522}; // "info_player_start_hub"
+constexpr game::StrImm item_sigil {53882}; // "item_sigil"
+constexpr game::StrImm mge2m2_electrode_target {55535}; // "mge2m2_electrode_target"
+constexpr game::StrImm misc_runekey_wav {53968}; // "misc/runekey.wav"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm progs_mg1_rune1_mdl {55523}; // "progs/mg1_rune1.mdl"
+constexpr game::StrImm progs_mg1_rune2_mdl {55524}; // "progs/mg1_rune2.mdl"
+constexpr game::StrImm progs_mg1_rune3_mdl {55525}; // "progs/mg1_rune3.mdl"
+constexpr game::StrImm progs_mg1_rune4_mdl {55526}; // "progs/mg1_rune4.mdl"
+constexpr game::StrImm progs_mg1_rune5_mdl {55527}; // "progs/mg1_rune5.mdl"
+constexpr game::StrImm progs_mg1_rune6_mdl {55528}; // "progs/mg1_rune6.mdl"
+constexpr game::StrImm qc_mg1_pickup_rune1 {55529}; // "$qc_mg1_pickup_rune1"
+constexpr game::StrImm qc_mg1_pickup_rune2 {55530}; // "$qc_mg1_pickup_rune2"
+constexpr game::StrImm qc_mg1_pickup_rune3 {55531}; // "$qc_mg1_pickup_rune3"
+constexpr game::StrImm qc_mg1_pickup_rune4 {55532}; // "$qc_mg1_pickup_rune4"
+constexpr game::StrImm qc_mg1_pickup_rune5 {55533}; // "$qc_mg1_pickup_rune5"
+constexpr game::StrImm qc_mg1_pickup_rune6 {55534}; // "$qc_mg1_pickup_rune6"
+constexpr game::StrImm start_1 {55517}; // "start_1"
+constexpr game::StrImm start_2 {55518}; // "start_2"
+constexpr game::StrImm start_3 {55519}; // "start_3"
+constexpr game::StrImm start_4 {55520}; // "start_4"
+constexpr game::StrImm start_5 {55521}; // "start_5"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -115,28 +146,28 @@ Ent MG1_ReturnSpawn ()
 		return G->world;
 	}
 	// string name = "";
-	name = QSTR(53425, "");
+	name = qstr::empty.id ();
 	// if(rune & 1) name = "start_1"; else if(rune & 2) name = "start_2";
 	if ((float)((int)rune & (int)1.0f) != 0.0f)
 	{
-		name = QSTR(55517, "start_1");
+		name = qstr::start_1.id ();
 	}
 	else if ((float)((int)rune & (int)2.0f) != 0.0f)
 	{
-		name = QSTR(55518, "start_2");
+		name = qstr::start_2.id ();
 		// else if(rune & 4) name = "start_3"; else if(rune & 8) name = "start_4"; else if(rune & 16) name = "start_5";
 	}
 	else if ((float)((int)rune & (int)4.0f) != 0.0f)
 	{
-		name = QSTR(55519, "start_3");
+		name = qstr::start_3.id ();
 	}
 	else if ((float)((int)rune & (int)8.0f) != 0.0f)
 	{
-		name = QSTR(55520, "start_4");
+		name = qstr::start_4.id ();
 	}
 	else if ((float)((int)rune & (int)16.0f) != 0.0f)
 	{
-		name = QSTR(55521, "start_5");
+		name = qstr::start_5.id ();
 	}
 	// entity spot = find(world, netname, name);
 	spot = bi::find (G->world, fld::netname, Str (name)).ofs ();
@@ -146,7 +177,7 @@ Ent MG1_ReturnSpawn ()
 		frame.loop ();
 		if (!spot) break;
 		// if(spot.classname == "info_player_start_hub") { MG1_ClearLastRune(); return spot; }
-		if (QCPP_SEQ(E(spot)->classname, QSTR(55522, "info_player_start_hub")))
+		if (QCPP_SEQ(E(spot)->classname, qstr::info_player_start_hub))
 		{
 			qc::MG1_ClearLastRune();
 			return Ent (spot);
@@ -201,7 +232,7 @@ void MG1_sigil_touch ()
 	float rune;
 	int t0;
 	// if(other.classname != "player" || other.health <= 0 || self.MG1_rune_locked || self.model == string_null) return;
-	t0 = QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player")));
+	t0 = QI(QCPP_SNE(E(G->other)->classname, qstr::player));
 	if (!t0)
 	{
 		t1 = E(G->other)->health <= 0.0f;
@@ -224,7 +255,7 @@ void MG1_sigil_touch ()
 	// sound(other, CHAN_ITEM, self.noise, 1, ATTN_NORM);
 	qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI(E(G->self)->noise.bits ())), 1.0f, G->TRUE_);
 	// stuffcmd(other, "bf\n");
-	qc::stuffcmd(G->other, QSTRS(53897, "bf\n"));
+	qc::stuffcmd(G->other, qstr::bf_nl);
 	// self.solid = SOLID_NOT; self.model = string_null;
 	game::self ().set (&qfields::solid, 0.0f);
 	game::self ().set (&qfields::model, G->string_null);
@@ -272,40 +303,40 @@ void MG1_item_sigil (Ent self)
 	// self.spawnflags = bit;
 	self.set (&qfields::spawnflags, bit);
 	// precache_sound("misc/runekey.wav"); self.noise = "misc/runekey.wav";
-	bi::precache_sound (QSTRS(53968, "misc/runekey.wav"));
-	self.set (&qfields::noise, QSTRS(53968, "misc/runekey.wav"));
+	bi::precache_sound (qstr::misc_runekey_wav);
+	self.set (&qfields::noise, qstr::misc_runekey_wav);
 	// string mdl = i == 1 ? "progs/mg1_rune1.mdl" : i == 2 ? "progs/mg1_rune2.mdl" : i == 3 ? "progs/mg1_rune3.mdl" : i == 4 ? "progs/mg1_rune4.mdl" : i == 5 ? "progs
 	if (i == 1.0f)
 	{
-		ternary = QSTR(55523, "progs/mg1_rune1.mdl");
+		ternary = qstr::progs_mg1_rune1_mdl.id ();
 	}
 	else
 	{
 		if (i == 2.0f)
 		{
-			ternary_77503 = QSTR(55524, "progs/mg1_rune2.mdl");
+			ternary_77503 = qstr::progs_mg1_rune2_mdl.id ();
 		}
 		else
 		{
 			if (i == 3.0f)
 			{
-				ternary_77504 = QSTR(55525, "progs/mg1_rune3.mdl");
+				ternary_77504 = qstr::progs_mg1_rune3_mdl.id ();
 			}
 			else
 			{
 				if (i == 4.0f)
 				{
-					ternary_77505 = QSTR(55526, "progs/mg1_rune4.mdl");
+					ternary_77505 = qstr::progs_mg1_rune4_mdl.id ();
 				}
 				else
 				{
 					if (i == 5.0f)
 					{
-						ternary_77506 = QSTR(55527, "progs/mg1_rune5.mdl");
+						ternary_77506 = qstr::progs_mg1_rune5_mdl.id ();
 					}
 					else
 					{
-						ternary_77506 = QSTR(55528, "progs/mg1_rune6.mdl");
+						ternary_77506 = qstr::progs_mg1_rune6_mdl.id ();
 					}
 					ternary_77505 = ternary_77506;
 				}
@@ -322,35 +353,35 @@ void MG1_item_sigil (Ent self)
 	// self.netname = i == 1 ? "$qc_mg1_pickup_rune1" : i == 2 ? "$qc_mg1_pickup_rune2" : i == 3 ? "$qc_mg1_pickup_rune3" : i == 4 ? "$qc_mg1_pickup_rune4" : i == 5 ? 
 	if (i == 1.0f)
 	{
-		ternary_77507 = QSTR(55529, "$qc_mg1_pickup_rune1");
+		ternary_77507 = qstr::qc_mg1_pickup_rune1.id ();
 	}
 	else
 	{
 		if (i == 2.0f)
 		{
-			ternary_77508 = QSTR(55530, "$qc_mg1_pickup_rune2");
+			ternary_77508 = qstr::qc_mg1_pickup_rune2.id ();
 		}
 		else
 		{
 			if (i == 3.0f)
 			{
-				ternary_77509 = QSTR(55531, "$qc_mg1_pickup_rune3");
+				ternary_77509 = qstr::qc_mg1_pickup_rune3.id ();
 			}
 			else
 			{
 				if (i == 4.0f)
 				{
-					ternary_77510 = QSTR(55532, "$qc_mg1_pickup_rune4");
+					ternary_77510 = qstr::qc_mg1_pickup_rune4.id ();
 				}
 				else
 				{
 					if (i == 5.0f)
 					{
-						ternary_77511 = QSTR(55533, "$qc_mg1_pickup_rune5");
+						ternary_77511 = qstr::qc_mg1_pickup_rune5.id ();
 					}
 					else
 					{
-						ternary_77511 = QSTR(55534, "$qc_mg1_pickup_rune6");
+						ternary_77511 = qstr::qc_mg1_pickup_rune6.id ();
 					}
 					ternary_77510 = ternary_77511;
 				}
@@ -384,7 +415,7 @@ void MG1_ElectrodePressed (Ent self)
 	self.set (&qfields::handtouch, G->SUB_Null);
 	self.set (&qfields::vr_wpntouch, G->SUB_Null);
 	// entity t = find(world, classname, "mge2m2_electrode_target");
-	t = bi::find (G->world, fld::classname, QSTRS(55535, "mge2m2_electrode_target")).ofs ();
+	t = bi::find (G->world, fld::classname, qstr::mge2m2_electrode_target).ofs ();
 	// while(t) {
 	for (;;)
 	{
@@ -397,7 +428,7 @@ void MG1_ElectrodePressed (Ent self)
 			Ent (t).set (&qfields::nextthink, G->time + 0.100000001f);
 		}
 		// t = find(t, classname, "mge2m2_electrode_target");
-		t = bi::find (Ent (t), fld::classname, QSTRS(55535, "mge2m2_electrode_target")).ofs ();
+		t = bi::find (Ent (t), fld::classname, qstr::mge2m2_electrode_target).ofs ();
 	}
 	// }
 	// };
@@ -456,7 +487,7 @@ void mge2m2_rune_egg_opener_use ()
 		frame.loop ();
 		if (!t) break;
 		// if(t.classname == "door" && t.use == door_use) {
-		t0 = QI(QCPP_SEQ(E(t)->classname, QSTR(55536, "door")));
+		t0 = QI(QCPP_SEQ(E(t)->classname, qstr::door));
 		if (t0)
 		{
 			t1 = QI(E(t)->use == G->door_use);
@@ -472,8 +503,8 @@ void mge2m2_rune_egg_opener_use ()
 			game::self ().set (&qfields::state, G->TRUE_);
 			game::self ().set (&qfields::speed, 500.0f);
 			// self.noise1 = "doors/drclos4.wav"; self.noise2 = "doors/doormv1.wav";
-			game::self ().set (&qfields::noise1, QSTRS(55537, "doors/drclos4.wav"));
-			game::self ().set (&qfields::noise2, QSTRS(55538, "doors/doormv1.wav"));
+			game::self ().set (&qfields::noise1, qstr::doors_drclos4_wav);
+			game::self ().set (&qfields::noise2, qstr::doors_doormv1_wav);
 			// door_go_up();
 			qc::door_go_up();
 		}
@@ -517,7 +548,7 @@ void mge2m2_rune_pickup_fixer_use (Ent self)
 	// self.state = 1;
 	self.set (&qfields::state, 1.0f);
 	// entity rune = find(world, classname, "item_sigil");
-	rune = bi::find (G->world, fld::classname, QSTRS(53882, "item_sigil")).ofs ();
+	rune = bi::find (G->world, fld::classname, qstr::item_sigil).ofs ();
 	// while(rune) {
 	for (;;)
 	{
@@ -528,7 +559,7 @@ void mge2m2_rune_pickup_fixer_use (Ent self)
 		// rune.carry_use = MG1_sigil_touch;
 		Ent (rune).set (&qfields::carry_use, G->MG1_sigil_touch);
 		// rune = find(rune, classname, "item_sigil");
-		rune = bi::find (Ent (rune), fld::classname, QSTRS(53882, "item_sigil")).ofs ();
+		rune = bi::find (Ent (rune), fld::classname, qstr::item_sigil).ofs ();
 	}
 	// }
 	// };
@@ -612,7 +643,7 @@ void misc_rune_indicator (Ent self)
 		// self.spawnflags = 1;
 		self.set (&qfields::spawnflags, 1.0f);
 		// mdl = "progs/mg1_rune1.mdl";
-		mdl = QSTR(55523, "progs/mg1_rune1.mdl");
+		mdl = qstr::progs_mg1_rune1_mdl.id ();
 		// else if (self.spawnflags & 2)
 	}
 	else if ((float)((int)self->spawnflags & (int)2.0f) != 0.0f)
@@ -620,7 +651,7 @@ void misc_rune_indicator (Ent self)
 		// self.spawnflags = 2;
 		self.set (&qfields::spawnflags, 2.0f);
 		// mdl = "progs/mg1_rune2.mdl";
-		mdl = QSTR(55524, "progs/mg1_rune2.mdl");
+		mdl = qstr::progs_mg1_rune2_mdl.id ();
 		// else if (self.spawnflags & 4)
 	}
 	else if ((float)((int)self->spawnflags & (int)4.0f) != 0.0f)
@@ -628,7 +659,7 @@ void misc_rune_indicator (Ent self)
 		// self.spawnflags = 4;
 		self.set (&qfields::spawnflags, 4.0f);
 		// mdl = "progs/mg1_rune3.mdl";
-		mdl = QSTR(55525, "progs/mg1_rune3.mdl");
+		mdl = qstr::progs_mg1_rune3_mdl.id ();
 		// else if (self.spawnflags & 8)
 	}
 	else if ((float)((int)self->spawnflags & (int)8.0f) != 0.0f)
@@ -636,7 +667,7 @@ void misc_rune_indicator (Ent self)
 		// self.spawnflags = 8;
 		self.set (&qfields::spawnflags, 8.0f);
 		// mdl = "progs/mg1_rune4.mdl";
-		mdl = QSTR(55526, "progs/mg1_rune4.mdl");
+		mdl = qstr::progs_mg1_rune4_mdl.id ();
 		// else if (self.spawnflags & 16)
 	}
 	else if ((float)((int)self->spawnflags & (int)16.0f) != 0.0f)
@@ -644,7 +675,7 @@ void misc_rune_indicator (Ent self)
 		// self.spawnflags = 16;
 		self.set (&qfields::spawnflags, 16.0f);
 		// mdl = "progs/mg1_rune5.mdl";
-		mdl = QSTR(55527, "progs/mg1_rune5.mdl");
+		mdl = qstr::progs_mg1_rune5_mdl.id ();
 		// else if (self.spawnflags & 32)
 	}
 	else if ((float)((int)self->spawnflags & (int)32.0f) != 0.0f)
@@ -652,7 +683,7 @@ void misc_rune_indicator (Ent self)
 		// self.spawnflags = 32;
 		self.set (&qfields::spawnflags, 32.0f);
 		// mdl = "progs/mg1_rune6.mdl";
-		mdl = QSTR(55528, "progs/mg1_rune6.mdl");
+		mdl = qstr::progs_mg1_rune6_mdl.id ();
 	}
 	// precache_model (mdl);
 	bi::precache_model (Str (mdl));

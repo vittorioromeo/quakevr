@@ -52,6 +52,24 @@ constexpr int VR_DRP_Blow = 20336;
 constexpr int VR_DRP_Effects = 20337;
 constexpr int VR_DRP_ShowLines = 20338;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm ago {71975}; // "ago"
+constexpr game::StrImm ahead {71974}; // "ahead"
+constexpr game::StrImm dirparry_2f {71977}; // "dirparry %.2f"
+constexpr game::StrImm dirparry_2f_s_0f_deg_off {71966}; // "dirparry %.2f%s: %.0f deg off square, gap %.1f"
+constexpr game::StrImm dirparry_s_s_blow_held_back {71971}; // "dirparry: %s's blow held back %.2f s: your weapon %.1f un..."
+constexpr game::StrImm dirparry_s_s_blow_lands_score {71972}; // "dirparry: %s's blow lands: score %.2f (%.0f deg off squar..."
+constexpr game::StrImm dirparry_s_s_blow_parried_by {71973}; // "dirparry: %s's blow parried by hand %g: score %.2f (%.0f ..."
+constexpr game::StrImm dirparry_s_s_held_blow_dropped {71968}; // "dirparry: %s's held blow dropped: %s\n"
+constexpr game::StrImm dirparry_timing_in_place_2f_s {71976}; // "dirparry: timing: in place %.2f s before, %.2f s late: x%..."
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm its_swing_cut_short {71969}; // "its swing cut short"
+constexpr game::StrImm parried {71967}; // " PARRIED"
+constexpr game::StrImm vr_drp_held {71970}; // "vr_drp_held"
+constexpr game::StrImm well_timed {53795}; // " (well timed)"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 using game::SelfScope;
@@ -979,13 +997,13 @@ void VR_DRP_Show (Ent, Ent w, float parried)
 	// parried ? " PARRIED" : "", vr_drp_off, vr_drp_gap));
 	if (parried != 0.0f)
 	{
-		ternary_77503 = QSTR(71967, " PARRIED");
+		ternary_77503 = qstr::parried.id ();
 	}
 	else
 	{
-		ternary_77503 = QSTR(53425, "");
+		ternary_77503 = qstr::empty.id ();
 	}
-	bi::sprintf (QSTRS(71966, "dirparry %.2f%s: %.0f deg off square, gap %.1f"), G->vr_drp_score, ternary_77503, G->vr_drp_off, G->vr_drp_gap);
+	bi::sprintf (qstr::dirparry_2f_s_0f_deg_off, G->vr_drp_score, ternary_77503, G->vr_drp_off, G->vr_drp_gap);
 	bi::debugdisarmnote (w, 0.0f, v0, Str (QI (F(OFS_RETURN))));
 	// };
 }
@@ -1125,7 +1143,7 @@ void VR_DRP_DropHeld (Ent g_, Str why)
 		// vr_drp_held_done = vr_drp_held_done + 1; // (dropped: an end too)
 		G->vr_drp_held_done = G->vr_drp_held_done + 1.0f;
 		// dprint(sprintf("dirparry: %s's held blow dropped: %s\n", g.classname, why));
-		bi::dprint (bi::sprintf (QSTRS(71968, "dirparry: %s's held blow dropped: %s\n"), E(g_)->classname.bits (), why));
+		bi::dprint (bi::sprintf (qstr::dirparry_s_s_held_blow_dropped, E(g_)->classname.bits (), why));
 	}
 	// g.vr_drp_pend = 0;
 	g_.set (&qfields::vr_drp_pend, 0.0f);
@@ -1180,7 +1198,7 @@ void VR_DRP_Frame (Ent g_, Ent w)
 		// w.vr_drp_t0 = 0;
 		w.set (&qfields::vr_drp_t0, 0.0f);
 		// VR_DRP_DropHeld(g, "its swing cut short");
-		qc::VR_DRP_DropHeld(g_, QSTRS(71969, "its swing cut short"));
+		qc::VR_DRP_DropHeld(g_, qstr::its_swing_cut_short);
 		// return;
 		return;
 	}
@@ -1826,7 +1844,7 @@ float VR_DRP_Blow (Ent pl, Ent g_, float damage)
 				// entity f = spawn();
 				f = bi::spawn ().ofs ();
 				// f.classname = "vr_drp_held";
-				Ent (f).set (&qfields::classname, QSTRS(71970, "vr_drp_held"));
+				Ent (f).set (&qfields::classname, qstr::vr_drp_held);
 				// f.owner = g;
 				Ent (f).set (&qfields::owner, g_);
 				// f.enemy = pl;
@@ -1837,7 +1855,7 @@ float VR_DRP_Blow (Ent pl, Ent g_, float damage)
 				Ent (f).set (&qfields::nextthink, G->time + 0.00100000005f);
 			}
 			// window, vr_drp_gap));
-			bi::dprint (bi::sprintf (QSTRS(71971, "dirparry: %s's blow held back %.2f s: your weapon %.1f units..."), E(g_)->classname.bits (), window, G->vr_drp_gap));
+			bi::dprint (bi::sprintf (qstr::dirparry_s_s_blow_held_back, E(g_)->classname.bits (), window, G->vr_drp_gap));
 			// VR_DRP_Debug(g, VR_DRP_SHOW_HELD);
 			qc::VR_DRP_Debug(g_, G->IID_HORN_OF_CONJURING_);
 			// return -1;
@@ -1861,7 +1879,7 @@ float VR_DRP_Blow (Ent pl, Ent g_, float damage)
 			G->vr_drp_cut = t0 * F(OFS_RETURN);
 		}
 		// g.classname, vr_drp_score, vr_drp_off, vr_drp_gap, vr_drp_cut));
-		bi::dprint (bi::sprintf (QSTRS(71972, "dirparry: %s's blow lands: score %.2f (%.0f deg off square, ..."), E(g_)->classname.bits (), G->vr_drp_score, G->vr_drp_off, G->vr_drp_gap, G->vr_drp_cut));
+		bi::dprint (bi::sprintf (qstr::dirparry_s_s_blow_lands_score, E(g_)->classname.bits (), G->vr_drp_score, G->vr_drp_off, G->vr_drp_gap, G->vr_drp_cut));
 		// VR_DRP_Debug(g, vr_drp_score > 0 ? VR_DRP_SHOW_PARTIAL : VR_DRP_SHOW_MISS);
 		if (G->vr_drp_score > 0.0f)
 		{
@@ -1916,23 +1934,23 @@ float VR_DRP_Blow (Ent pl, Ent g_, float damage)
 	t1 = F(OFS_RETURN);
 	if (G->vr_drp_tau > 0.0f)
 	{
-		ternary_77518 = QSTR(71974, "ahead");
+		ternary_77518 = qstr::ahead.id ();
 	}
 	else
 	{
-		ternary_77518 = QSTR(71975, "ago");
+		ternary_77518 = qstr::ago.id ();
 	}
-	bi::dprint (bi::sprintf (QSTRS(71973, "dirparry: %s's blow parried by hand %g: score %.2f (%.0f deg..."), E(g_)->classname.bits (), G->vr_drp_hand, G->vr_drp_score, G->vr_drp_off, G->vr_drp_gap, t1, ternary_77518));
+	bi::dprint (bi::sprintf (qstr::dirparry_s_s_blow_parried_by, E(g_)->classname.bits (), G->vr_drp_hand, G->vr_drp_score, G->vr_drp_off, G->vr_drp_gap, t1, ternary_77518));
 	// vr_drp_share, g.vr_drp_timed ? " (well timed)" : ""));
 	if (E(g_)->vr_drp_timed != 0.0f)
 	{
-		ternary_77519 = QSTR(53795, " (well timed)");
+		ternary_77519 = qstr::well_timed.id ();
 	}
 	else
 	{
-		ternary_77519 = QSTR(53425, "");
+		ternary_77519 = qstr::empty.id ();
 	}
-	bi::dprint (bi::sprintf (QSTRS(71976, "dirparry: timing: in place %.2f s before, %.2f s late: x%.2f..."), G->vr_drp_lead, G->vr_drp_late, G->vr_drp_share, ternary_77519));
+	bi::dprint (bi::sprintf (qstr::dirparry_timing_in_place_2f_s, G->vr_drp_lead, G->vr_drp_late, G->vr_drp_share, ternary_77519));
 	// if(vr_dv_on)
 	if (G->vr_dv_on != 0.0f)
 	{
@@ -1953,7 +1971,7 @@ float VR_DRP_Blow (Ent pl, Ent g_, float damage)
 			}
 			ternary_77520 = ternary_77521;
 		}
-		bi::sprintf (QSTRS(71977, "dirparry %.2f"), G->vr_drp_score);
+		bi::sprintf (qstr::dirparry_2f, G->vr_drp_score);
 		qc::VR_DV_Mark(Ent (ternary_77520), G->vr_drp_at, G->TRUE_, Str (QI(F(OFS_RETURN))));
 	}
 	// VR_DRP_Debug(g, VR_DRP_SHOW_PARRIED);

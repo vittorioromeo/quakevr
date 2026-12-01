@@ -28,6 +28,31 @@ constexpr int VR_AGSN_Dist = 21182;
 constexpr int VR_AGSN_Combat = 21183;
 constexpr int VR_AGSN_Frame = 21184;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm cleared {58773}; // "cleared"
+constexpr game::StrImm empty {57035}; // "empty"
+constexpr game::StrImm full {57036}; // "full"
+constexpr game::StrImm idle {56055}; // "idle"
+constexpr game::StrImm idle_far {73696}; // "idle, far"
+constexpr game::StrImm in_a_fight {73699}; // "in a fight"
+constexpr game::StrImm in_a_fight_past_the_combat {73697}; // "in a fight, past the combat range"
+constexpr game::StrImm n0 {53525}; // "0"
+constexpr game::StrImm n1 {54853}; // "1"
+constexpr game::StrImm no {58129}; // "no"
+constexpr game::StrImm second_4_never_set_out {73694}; // "second 4: never set out"
+constexpr game::StrImm second_4_weapon_taken_away_on {73701}; // "second 4: weapon taken away on the way: gave up (pickups ..."
+constexpr game::StrImm second_g_0f_away_not_taken {73700}; // "second %g: %.0f away: not taken in time"
+constexpr game::StrImm second_g_s_0f_away_took {73698}; // "second %g: %s, %.0f away: took it up, the trip (downtime,..."
+constexpr game::StrImm second_g_s_weapon_0f_away {73695}; // "second %g: %s weapon %.0f away left: set out %s, pickups ..."
+constexpr game::StrImm still_set {73702}; // "still set"
+constexpr game::StrImm taken {57365}; // "taken"
+constexpr game::StrImm test_211_over {73693}; // "test 211 over:"
+constexpr game::StrImm vr_agrunt_dual_pickup {51271}; // "vr_agrunt_dual_pickup"
+constexpr game::StrImm vr_agrunt_test {51441}; // "vr_agrunt_test"
+constexpr game::StrImm yes {58128}; // "yes"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -106,16 +131,16 @@ void VR_AGSN_Frame ()
 		if (c >= 5.0f)
 		{
 			// cvar_set("vr_agrunt_dual_pickup", ftos(vr_agsn_keep_pickup));
-			bi::cvar_set (QSTRS(51271, "vr_agrunt_dual_pickup"), Str (QI (bi::ftos (G->vr_agsn_keep_pickup).bits ())));
+			bi::cvar_set (qstr::vr_agrunt_dual_pickup, Str (QI (bi::ftos (G->vr_agsn_keep_pickup).bits ())));
 			// p.flags = p.flags - (p.flags & (FL_GODMODE | FL_NOTARGET));
 			t0 = E(p)->flags - (float)((int)E(p)->flags & (int)192.0f);
 			Ent (p).set (&qfields::flags, t0);
 			// VR_Test_VerdictPart("test 211 over:");
-			qc::VR_Test_VerdictPart(QSTRS(73693, "test 211 over:"));
+			qc::VR_Test_VerdictPart(qstr::test_211_over);
 			// vr_agsn_case = 0;
 			G->vr_agsn_case = 0.0f;
 			// cvar_set("vr_agrunt_test", "0");
-			bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
+			bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
 			// return;
 			return;
 		}
@@ -125,7 +150,7 @@ void VR_AGSN_Frame ()
 			// vr_agsn_keep_pickup = cvar_hget(cvarh_vr_agrunt_dual_pickup);
 			G->vr_agsn_keep_pickup = qbi::cvar_hget(G->cvarh_vr_agrunt_dual_pickup);
 			// cvar_set("vr_agrunt_dual_pickup", "1");
-			bi::cvar_set (QSTRS(51271, "vr_agrunt_dual_pickup"), QSTRS(54853, "1"));
+			bi::cvar_set (qstr::vr_agrunt_dual_pickup, qstr::n1);
 		}
 		// VR_AGT_ClearWeapons();
 		qc::VR_AGT_ClearWeapons();
@@ -206,7 +231,7 @@ void VR_AGSN_Frame ()
 				// vr_agsn_w.weaponinst = world;
 				G->vr_agsn_w.set (&qfields::weaponinst, G->world);
 				// vr_agsn_w.classname = "taken"; // (a freed entity keeps its classname: what a pick-up by another does)
-				G->vr_agsn_w.set (&qfields::classname, QSTRS(57365, "taken"));
+				G->vr_agsn_w.set (&qfields::classname, qstr::taken);
 				// remove(vr_agsn_w); // (taken away by someone else)
 				bi::remove (G->vr_agsn_w);
 			}
@@ -238,7 +263,7 @@ void VR_AGSN_Frame ()
 			if (G->time >= G->vr_agt_until)
 			{
 				// VR_AGT_Check("second 4: never set out", FALSE);
-				qc::VR_AGT_Check(QSTRS(73694, "second 4: never set out"), G->cVR_OffHand);
+				qc::VR_AGT_Check(qstr::second_4_never_set_out, G->cVR_OffHand);
 				// vr_agsn_case = c + 1;
 				G->vr_agsn_case = c + 1.0f;
 				// vr_agt_step = 0;
@@ -265,32 +290,32 @@ void VR_AGSN_Frame ()
 				// c == 1 ? "idle, far" : "in a fight, past the combat range", VR_AGSN_Dist(c), vr_agsn_t0 ? "yes" : "no",
 				if (c == 1.0f)
 				{
-					ternary = QSTR(73696, "idle, far");
+					ternary = qstr::idle_far.id ();
 				}
 				else
 				{
-					ternary = QSTR(73697, "in a fight, past the combat range");
+					ternary = qstr::in_a_fight_past_the_combat.id ();
 				}
 				F(OFS_RETURN) = qc::VR_AGSN_Dist(c);
 				t1 = QI(F(OFS_RETURN));
 				if (G->vr_agsn_t0 != 0.0f)
 				{
-					ternary_77510 = QSTR(58128, "yes");
+					ternary_77510 = qstr::yes.id ();
 				}
 				else
 				{
-					ternary_77510 = QSTR(58129, "no");
+					ternary_77510 = qstr::no.id ();
 					// g.vr_ag_pickups, g.vr_ag_prop2 ? "full" : "empty"), !vr_agsn_t0 && g.vr_ag_pickups == 0 && !g.vr_ag_prop2);
 				}
 				if (E(g_)->vr_ag_prop2)
 				{
-					ternary_77511 = QSTR(57036, "full");
+					ternary_77511 = qstr::full.id ();
 				}
 				else
 				{
-					ternary_77511 = QSTR(57035, "empty");
+					ternary_77511 = qstr::empty.id ();
 				}
-				bi::sprintf (QSTRS(73695, "second %g: %s weapon %.0f away left: set out %s, pickups %g,..."), c, ternary, t1, ternary_77510, E(g_)->vr_ag_pickups, ternary_77511);
+				bi::sprintf (qstr::second_g_s_weapon_0f_away, c, ternary, t1, ternary_77510, E(g_)->vr_ag_pickups, ternary_77511);
 				t0 = !G->vr_agsn_t0;
 				t1 = QI(F(OFS_RETURN));
 				if (QI(t0))
@@ -328,14 +353,14 @@ void VR_AGSN_Frame ()
 			// c, c == 0 ? "idle" : "in a fight", VR_AGSN_Dist(c), trip, g.vr_ag_prop2.netname),
 			if (c == 0.0f)
 			{
-				ternary_77513 = QSTR(56055, "idle");
+				ternary_77513 = qstr::idle.id ();
 			}
 			else
 			{
-				ternary_77513 = QSTR(73699, "in a fight");
+				ternary_77513 = qstr::in_a_fight.id ();
 			}
 			F(OFS_RETURN) = qc::VR_AGSN_Dist(c);
-			bi::sprintf (QSTRS(73698, "second %g: %s, %.0f away: took it up, the trip (downtime, no..."), c, ternary_77513, F(OFS_RETURN), trip, E(E(g_)->vr_ag_prop2)->netname.bits ());
+			bi::sprintf (qstr::second_g_s_0f_away_took, c, ternary_77513, F(OFS_RETURN), trip, E(E(g_)->vr_ag_prop2)->netname.bits ());
 			// g.vr_ag_pickups == 1 && (c == 0 || trip < cvar_hget(cvarh_vr_agrunt_second_combat_time) + VR_AG_SECOND_TAKE + 0.5));
 			t0 = E(g_)->vr_ag_pickups == 1.0f;
 			t1 = QI(F(OFS_RETURN));
@@ -358,7 +383,7 @@ void VR_AGSN_Frame ()
 		{
 			// VR_AGT_Check(sprintf("second %g: %.0f away: not taken in time", c, VR_AGSN_Dist(c)), FALSE);
 			F(OFS_RETURN) = qc::VR_AGSN_Dist(c);
-			F(OFS_PARM0) = bi::sprintf (QSTRS(73700, "second %g: %.0f away: not taken in time"), c, F(OFS_RETURN)).bits ();
+			F(OFS_PARM0) = bi::sprintf (qstr::second_g_0f_away_not_taken, c, F(OFS_RETURN)).bits ();
 			F(OFS_PARM1) = G->cVR_OffHand;
 			QCPP_CALL(737178, 2, qct::VR_AGT_Check);
 			// VR_AGT_Remove(g);
@@ -382,21 +407,21 @@ void VR_AGSN_Frame ()
 		// g.vr_ag_prop2 ? "full" : "empty", g.vr_ag_seek ? "still set" : "cleared"),
 		if (E(g_)->vr_ag_prop2)
 		{
-			ternary_77514 = QSTR(57036, "full");
+			ternary_77514 = qstr::full.id ();
 		}
 		else
 		{
-			ternary_77514 = QSTR(57035, "empty");
+			ternary_77514 = qstr::empty.id ();
 		}
 		if (E(g_)->vr_ag_seek)
 		{
-			ternary_77515 = QSTR(73702, "still set");
+			ternary_77515 = qstr::still_set.id ();
 		}
 		else
 		{
-			ternary_77515 = QSTR(58773, "cleared");
+			ternary_77515 = qstr::cleared.id ();
 		}
-		bi::sprintf (QSTRS(73701, "second 4: weapon taken away on the way: gave up (pickups %g,..."), E(g_)->vr_ag_pickups, ternary_77514, ternary_77515);
+		bi::sprintf (qstr::second_4_weapon_taken_away_on, E(g_)->vr_ag_pickups, ternary_77514, ternary_77515);
 		// g.vr_ag_pickups == 0 && !g.vr_ag_prop2 && !g.vr_ag_seek);
 		t0 = E(g_)->vr_ag_pickups == 0.0f;
 		t1 = QI(F(OFS_RETURN));

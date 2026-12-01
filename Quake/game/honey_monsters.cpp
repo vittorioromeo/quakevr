@@ -30,6 +30,12 @@ constexpr int monster_add_to_counter = 8403;
 constexpr int monster_SPAWNFLAG_REMOVE_CORPSE = 8404;
 constexpr int monster_check_remove_corpse = 8405;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm monster_zombie {53635}; // "monster_zombie"
+constexpr game::StrImm player {53483}; // "player"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -65,7 +71,7 @@ void monster_add_to_counter (Ent self)
 	t1 = t0 != 0.0f;
 	if (QI(t1))
 	{
-		t1 = QCPP_SEQ(self->classname, QSTR(53635, "monster_zombie"));
+		t1 = QCPP_SEQ(self->classname, qstr::monster_zombie);
 	}
 	t0 = t0 && t1;
 	if (QI(t0))
@@ -133,7 +139,7 @@ void monster_check_remove_corpse ()
 		return;
 	}
 	// player = VR_Player();
-	player = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	player = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// while (player)
 	for (;;)
 	{
@@ -151,7 +157,7 @@ void monster_check_remove_corpse ()
 			return;
 		}
 		// player = VR_NextPlayer(player);
-		player = bi::find (Ent (player), fld::classname, QSTRS(53483, "player")).ofs ();
+		player = bi::find (Ent (player), fld::classname, qstr::player).ofs ();
 	}
 	// }
 	// monster_SPAWNFLAG_REMOVE_CORPSE();

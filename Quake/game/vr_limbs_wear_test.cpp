@@ -36,6 +36,26 @@ constexpr int VR_Limb_WearTestHit = 19789;
 constexpr int VR_Limb_WearTestEvery = 19790;
 constexpr int VR_Limb_WearTest = 19791;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm fail {53507}; // "FAIL"
+constexpr game::StrImm hp_1f_1f_gib_g_nl {71096}; // ", hp %.1f -> %.1f, gib %g\n"
+constexpr game::StrImm limbtest_wear_45_joint_g_no {71089}; // "limbtest: wear 45 joint %g: no clear way in (skipped)\n"
+constexpr game::StrImm limbtest_wear_45_joint_g_s {71090}; // "limbtest: wear 45 joint %g: %s after %g punches, gib %g\n"
+constexpr game::StrImm limbtest_wear_45_s_on_s {71092}; // "limbtest: wear 45 %s on %s: %g pieces punched off in %g p..."
+constexpr game::StrImm limbtest_wear_46_no_clear_way {71094}; // "limbtest: wear 46: no clear way into the torso FAIL\n"
+constexpr game::StrImm limbtest_wear_46_s_on_s {71095}; // "limbtest: wear 46 %s on %s: %g gun swings at the torso, a..."
+constexpr game::StrImm limbtest_wear_g_no_clear_way {71097}; // "limbtest: wear %g: no clear way into %s's piece %g FAIL\n"
+constexpr game::StrImm limbtest_wear_g_no_ragdolled_corpse {71093}; // "limbtest: wear %g: no ragdolled corpse with limbs near FA..."
+constexpr game::StrImm limbtest_wear_g_s_on_s {71098}; // "limbtest: wear %g %s on %s joint %g: %g hits, cut %g popp..."
+constexpr game::StrImm not_off {71091}; // "NOT off"
+constexpr game::StrImm off {53501}; // "off"
+constexpr game::StrImm pass {53506}; // "PASS"
+constexpr game::StrImm proj_bullet {67631}; // "proj_bullet"
+constexpr game::StrImm rifle_laser {58107}; // "rifle_laser"
+constexpr game::StrImm worn_1f_hp_1f_1f_gib {71099}; // ", worn %.1f, hp %.1f -> %.1f, gib %g, the hit's piece %g,..."
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -332,7 +352,7 @@ void VR_Limb_WearTestHit (float xTest, Ent m)
 				if (xTest == 34.0f)
 				{
 					// s.classname = "rifle_laser";
-					Ent (s).set (&qfields::classname, QSTRS(58107, "rifle_laser"));
+					Ent (s).set (&qfields::classname, qstr::rifle_laser);
 					// s.vr_laser_damage = 18;
 					Ent (s).set (&qfields::vr_laser_damage, 18.0f);
 					// else
@@ -340,7 +360,7 @@ void VR_Limb_WearTestHit (float xTest, Ent m)
 				}
 				else
 				{
-					Ent (s).set (&qfields::classname, QSTRS(67631, "proj_bullet"));
+					Ent (s).set (&qfields::classname, qstr::proj_bullet);
 					// s.vr_ad_impactdir = dir;
 					Ent (s).set (&qfields::vr_ad_impactdir, dir);
 					// s.vr_ad_launchfrom = from;
@@ -522,7 +542,7 @@ void VR_Limb_WearTestEvery (Ent m)
 			if (!QI(t0))
 			{
 				// bprint(sprintf("limbtest: wear 45 joint %g: no clear way in (skipped)\n", piece));
-				bi::bprint (bi::sprintf (QSTRS(71089, "limbtest: wear 45 joint %g: no clear way in (skipped)\n"), piece));
+				bi::bprint (bi::sprintf (qstr::limbtest_wear_45_joint_g_no, piece));
 				// continue;
 				// float cuts = vr_limb_cuts;
 			}
@@ -602,13 +622,13 @@ void VR_Limb_WearTestEvery (Ent m)
 				// bprint(sprintf("limbtest: wear 45 joint %g: %s after %g punches, gib %g\n", piece, came ? "off" : "NOT off", hits, m.vr_gib));
 				if (came != 0.0f)
 				{
-					ternary_77522 = QSTR(53501, "off");
+					ternary_77522 = qstr::off.id ();
 				}
 				else
 				{
-					ternary_77522 = QSTR(71091, "NOT off");
+					ternary_77522 = qstr::not_off.id ();
 				}
-				bi::bprint (bi::sprintf (QSTRS(71090, "limbtest: wear 45 joint %g: %s after %g punches, gib %g\n"), piece, ternary_77522, hits, E(m)->vr_gib));
+				bi::bprint (bi::sprintf (qstr::limbtest_wear_45_joint_g_s, piece, ternary_77522, hits, E(m)->vr_gib));
 				// }
 			}
 		}
@@ -624,14 +644,14 @@ void VR_Limb_WearTestEvery (Ent m)
 	// bprint(sprintf("limbtest: wear 45 %s on %s: %g pieces punched off in %g punches, hp %.1f -> %.1f, gib %g\n", ok ? "PASS" : "FAIL",
 	if (ok != 0.0f)
 	{
-		ternary_77523 = QSTR(53506, "PASS");
+		ternary_77523 = qstr::pass.id ();
 	}
 	else
 	{
-		ternary_77523 = QSTR(53507, "FAIL");
+		ternary_77523 = qstr::fail.id ();
 		// m.classname, pieces, hitsAll, hpBefore, m.vr_corpse_hp, m.vr_gib));
 	}
-	bi::bprint (bi::sprintf (QSTRS(71092, "limbtest: wear 45 %s on %s: %g pieces punched off in %g punc..."), ternary_77523, E(m)->classname.bits (), pieces, hitsAll, hpBefore, E(m)->vr_corpse_hp, E(m)->vr_gib));
+	bi::bprint (bi::sprintf (qstr::limbtest_wear_45_s_on_s, ternary_77523, E(m)->classname.bits (), pieces, hitsAll, hpBefore, E(m)->vr_corpse_hp, E(m)->vr_gib));
 	// };
 }
 
@@ -656,7 +676,7 @@ void VR_Limb_WearTest (float xTest)
 	if (t0 || t1)
 	{
 		// bprint(sprintf("limbtest: wear %g: no ragdolled corpse with limbs near FAIL\n", xTest));
-		bi::bprint (bi::sprintf (QSTRS(71093, "limbtest: wear %g: no ragdolled corpse with limbs near FAIL\n"), xTest));
+		bi::bprint (bi::sprintf (qstr::limbtest_wear_g_no_ragdolled_corpse, xTest));
 		// return;
 		return;
 	}
@@ -676,7 +696,7 @@ void VR_Limb_WearTest (float xTest)
 		if (!QI(t0))
 		{
 			// bprint("limbtest: wear 46: no clear way into the torso FAIL\n");
-			bi::bprint (QSTRS(71094, "limbtest: wear 46: no clear way into the torso FAIL\n"));
+			bi::bprint (qstr::limbtest_wear_46_no_clear_way);
 			// return;
 			return;
 		}
@@ -722,16 +742,16 @@ void VR_Limb_WearTest (float xTest)
 		// (!m.vr_gib && (n == 12)) ? "PASS" : "FAIL", m.classname, n, most, cvar_hget(cvarh_vr_corpse_gib_overkill)));
 		if ((!E(m)->vr_gib) && (n == 12.0f))
 		{
-			ternary = QSTR(53506, "PASS");
+			ternary = qstr::pass.id ();
 		}
 		else
 		{
-			ternary = QSTR(53507, "FAIL");
+			ternary = qstr::fail.id ();
 		}
 		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_corpse_gib_overkill);
-		bi::bprint (bi::sprintf (QSTRS(71095, "limbtest: wear 46 %s on %s: %g gun swings at the torso, at m..."), ternary, E(m)->classname.bits (), n, most, F(OFS_RETURN)));
+		bi::bprint (bi::sprintf (qstr::limbtest_wear_46_s_on_s, ternary, E(m)->classname.bits (), n, most, F(OFS_RETURN)));
 		// bprint(sprintf(", hp %.1f -> %.1f, gib %g\n", hp0, m.vr_corpse_hp, m.vr_gib));
-		bi::bprint (bi::sprintf (QSTRS(71096, ", hp %.1f -> %.1f, gib %g\n"), hp0, E(m)->vr_corpse_hp, E(m)->vr_gib));
+		bi::bprint (bi::sprintf (qstr::hp_1f_1f_gib_g_nl, hp0, E(m)->vr_corpse_hp, E(m)->vr_gib));
 		// return;
 		return;
 	}
@@ -803,7 +823,7 @@ void VR_Limb_WearTest (float xTest)
 	if (ternary_77522)
 	{
 		// bprint(sprintf("limbtest: wear %g: no clear way into %s's piece %g FAIL\n", xTest, m.classname, piece));
-		bi::bprint (bi::sprintf (QSTRS(71097, "limbtest: wear %g: no clear way into %s's piece %g FAIL\n"), xTest, E(m)->classname.bits (), piece));
+		bi::bprint (bi::sprintf (qstr::limbtest_wear_g_no_clear_way, xTest, E(m)->classname.bits (), piece));
 		// return;
 		return;
 	}
@@ -932,17 +952,17 @@ void VR_Limb_WearTest (float xTest)
 	}
 	if (ok != 0.0f)
 	{
-		ternary_77536 = QSTR(53506, "PASS");
+		ternary_77536 = qstr::pass.id ();
 	}
 	else
 	{
-		ternary_77536 = QSTR(53507, "FAIL");
+		ternary_77536 = qstr::fail.id ();
 		// m.classname, piece, hits, vr_limb_cuts - cuts, vr_limb_pops - pops));
 	}
-	bi::bprint (bi::sprintf (QSTRS(71098, "limbtest: wear %g %s on %s joint %g: %g hits, cut %g popped ..."), xTest, ternary_77536, E(m)->classname.bits (), piece, hits, G->vr_limb_cuts - cuts, G->vr_limb_pops - pops));
+	bi::bprint (bi::sprintf (qstr::limbtest_wear_g_s_on_s, xTest, ternary_77536, E(m)->classname.bits (), piece, hits, G->vr_limb_cuts - cuts, G->vr_limb_pops - pops));
 	// m.vr_gib, VR_Limb_WearPiece(m, vr_wtest_at), m.vr_ar_mask));
 	F(OFS_RETURN) = qc::VR_Limb_WearPiece(Ent (m), G->vr_wtest_at);
-	bi::bprint (bi::sprintf (QSTRS(71099, ", worn %.1f, hp %.1f -> %.1f, gib %g, the hit's piece %g, pl..."), worn, hpBefore, E(m)->vr_corpse_hp, E(m)->vr_gib, F(OFS_RETURN), E(m)->vr_ar_mask));
+	bi::bprint (bi::sprintf (qstr::worn_1f_hp_1f_1f_gib, worn, hpBefore, E(m)->vr_corpse_hp, E(m)->vr_gib, F(OFS_RETURN), E(m)->vr_ar_mask));
 	// };
 }
 } // namespace qc

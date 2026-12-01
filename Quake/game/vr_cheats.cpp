@@ -37,6 +37,32 @@ constexpr int VR_Scene_Kind = 4039;
 constexpr int VR_Scene_Remove = 4040;
 constexpr int VR_Scene_Clean = 4041;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm before {58775}; // " before"
+constexpr game::StrImm bodyque {57280}; // "bodyque"
+constexpr game::StrImm cleared {58773}; // "cleared"
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm fountains_g_corpses_g_props_made {58776}; // "fountains %g, corpses %g, props made since the map loaded..."
+constexpr game::StrImm full_health_and_red_armour_nl {58771}; // "Full health and red armour\n"
+constexpr game::StrImm g_held_in_a_hand_kept {58778}; // ", %g held in a hand kept"
+constexpr game::StrImm off_nl {58768}; // " OFF\n"
+constexpr game::StrImm on_nl {58770}; // " ON\n"
+constexpr game::StrImm progs_backpack_mdl {54033}; // "progs/backpack.mdl"
+constexpr game::StrImm scene_g_removed_s_nl {58777}; // "scene: %g removed%s\n"
+constexpr game::StrImm scene_s_gibs_g_heads_g {58774}; // "scene%s: gibs %g (heads %g), limbs %g, small gibs %g (bra..."
+constexpr game::StrImm thrown_weapon {53762}; // "thrown_weapon"
+constexpr game::StrImm vr_burn {55234}; // "vr_burn"
+constexpr game::StrImm vr_chain {53485}; // "vr_chain"
+constexpr game::StrImm vr_crate_piece {55119}; // "vr_crate_piece"
+constexpr game::StrImm vr_decap_fountain {51828}; // "vr_decap_fountain"
+constexpr game::StrImm vr_limb {57281}; // "vr_limb"
+constexpr game::StrImm vr_limb_fountain {57848}; // "vr_limb_fountain"
+constexpr game::StrImm vr_rope {53486}; // "vr_rope"
+constexpr game::StrImm vr_smallgib {55205}; // "vr_smallgib"
+constexpr game::StrImm vr_wornpack {58772}; // "vr_wornpack"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -66,7 +92,7 @@ void VR_Cheat_TogglePowerup (Ent self, int xFinished, int xTime, float xIid, gam
 		// sprint(self, xName);
 		qc::sprint(self, xName);
 		// sprint(self, " OFF\n");
-		qc::sprint(self, QSTRS(58768, " OFF\n"));
+		qc::sprint(self, qstr::off_nl);
 		// return;
 		return;
 	}
@@ -79,7 +105,7 @@ void VR_Cheat_TogglePowerup (Ent self, int xFinished, int xTime, float xIid, gam
 	// sprint(self, xName);
 	qc::sprint(self, xName);
 	// sprint(self, " ON\n");
-	qc::sprint(self, QSTRS(58770, " ON\n"));
+	qc::sprint(self, qstr::on_nl);
 	// };
 }
 
@@ -107,7 +133,7 @@ void VR_Cheat_HealthArmor (Ent self)
 	// VR_ItemUtil_EntAddItem(self, IID_ARMOR3);
 	qc::VR_ItemUtil_EntAddItem(self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// sprint(self, "Full health and red armour\n");
-	qc::sprint(self, QSTRS(58771, "Full health and red armour\n"));
+	qc::sprint(self, qstr::full_health_and_red_armour_nl);
 	// };
 }
 
@@ -257,10 +283,10 @@ float VR_Scene_IsRuntimeProp (Ent e)
 	int t1 = I(83987); // (read before written on a path: the VM's slot)
 	int t0;
 	// if((e.classname == "vr_rope" || e.classname == "vr_chain") && e.vr_born > VR_SCENE_LOADED)
-	t0 = QI(QCPP_SEQ(E(e)->classname, QSTR(53486, "vr_rope")));
+	t0 = QI(QCPP_SEQ(E(e)->classname, qstr::vr_rope));
 	if (!t0)
 	{
-		t1 = QI(QCPP_SEQ(E(e)->classname, QSTR(53485, "vr_chain")));
+		t1 = QI(QCPP_SEQ(E(e)->classname, qstr::vr_chain));
 	}
 	t0 = QI(QF(t0) || QF(t1));
 	if (t0)
@@ -312,7 +338,7 @@ float VR_Scene_IsRuntimeProp (Ent e)
 		return 0.0f;
 	}
 	// if(e.classname == "vr_wornpack" && e.vr_wp_state != VR_WP_STATE_OFF)
-	t0 = QI(QCPP_SEQ(E(e)->classname, QSTR(58772, "vr_wornpack")));
+	t0 = QI(QCPP_SEQ(E(e)->classname, qstr::vr_wornpack));
 	if (t0)
 	{
 		t1 = QI(E(e)->vr_wp_state != 3.0f);
@@ -327,17 +353,17 @@ float VR_Scene_IsRuntimeProp (Ent e)
 	t1 = QI(QF(t0) != 0.0f);
 	if (!t1)
 	{
-		t1 = QI(QCPP_SEQ(E(e)->classname, QSTR(53762, "thrown_weapon")));
+		t1 = QI(QCPP_SEQ(E(e)->classname, qstr::thrown_weapon));
 	}
 	t0 = QI(QF(t0) || QF(t1));
 	if (!t0)
 	{
-		t1 = QI(QCPP_SEQ(E(e)->classname, QSTR(55119, "vr_crate_piece")));
+		t1 = QI(QCPP_SEQ(E(e)->classname, qstr::vr_crate_piece));
 	}
 	t0 = QI(QF(t0) || QF(t1));
 	if (!t0)
 	{
-		t1 = QI(QCPP_SEQ(E(e)->model, QSTR(54033, "progs/backpack.mdl")));
+		t1 = QI(QCPP_SEQ(E(e)->model, qstr::progs_backpack_mdl));
 	}
 	if (QF(t0) || QF(t1))
 	{
@@ -367,16 +393,16 @@ float VR_Scene_Kind (Ent e)
 		return 0.0f;
 	}
 	// if(e.classname == "vr_burn")
-	if (QCPP_SEQ(E(e)->classname, QSTR(55234, "vr_burn")))
+	if (QCPP_SEQ(E(e)->classname, qstr::vr_burn))
 	{
 		// return VR_SCENE_FIRES;
 		return G->FL_CLIENT_;
 	}
 	// if(e.classname == "vr_limb_fountain" || e.classname == "vr_decap_fountain")
-	t0 = QCPP_SEQ(E(e)->classname, QSTR(57848, "vr_limb_fountain"));
+	t0 = QCPP_SEQ(E(e)->classname, qstr::vr_limb_fountain);
 	if (!QI(t0))
 	{
-		t1 = QI(QCPP_SEQ(E(e)->classname, QSTR(51828, "vr_decap_fountain")));
+		t1 = QI(QCPP_SEQ(E(e)->classname, qstr::vr_decap_fountain));
 	}
 	if (t0 || QF(t1))
 	{
@@ -400,12 +426,12 @@ float VR_Scene_Kind (Ent e)
 	t1 = QI(t0 != 0.0f);
 	if (!t1)
 	{
-		t1 = QI(QCPP_SEQ(E(e)->classname, QSTR(55205, "vr_smallgib")));
+		t1 = QI(QCPP_SEQ(E(e)->classname, qstr::vr_smallgib));
 	}
 	t0 = t0 || QF(t1);
 	if (!QI(t0))
 	{
-		t1 = QI(QCPP_SEQ(E(e)->classname, QSTR(57281, "vr_limb")));
+		t1 = QI(QCPP_SEQ(E(e)->classname, qstr::vr_limb));
 	}
 	if (t0 || QF(t1))
 	{
@@ -425,7 +451,7 @@ float VR_Scene_Kind (Ent e)
 		return G->VR_ATT_DAGGER_;
 	}
 	// if(e.classname == "bodyque" && e.modelindex)
-	if (QCPP_SEQ(E(e)->classname, QSTR(57280, "bodyque")) && E(e)->modelindex)
+	if (QCPP_SEQ(E(e)->classname, qstr::bodyque) && E(e)->modelindex)
 	{
 		// return VR_SCENE_CORPSES;
 		return G->VR_ATT_DAGGER_;
@@ -447,10 +473,10 @@ void VR_Scene_Remove (Ent e)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Scene_Remove);
 	// if(e.classname == "vr_burn")
-	if (QCPP_SEQ(E(e)->classname, QSTR(55234, "vr_burn")))
+	if (QCPP_SEQ(E(e)->classname, qstr::vr_burn))
 	{
 		// VR_Burn_Out(e, "cleared");
-		qc::VR_Burn_Out(e, QSTRS(58773, "cleared"));
+		qc::VR_Burn_Out(e, qstr::cleared);
 		// return;
 		return;
 	}
@@ -458,12 +484,12 @@ void VR_Scene_Remove (Ent e)
 	if (E(e)->burn_fire)
 	{
 		// VR_Burn_Out(e.burn_fire, "cleared");
-		qc::VR_Burn_Out(E(e)->burn_fire, QSTRS(58773, "cleared"));
+		qc::VR_Burn_Out(E(e)->burn_fire, qstr::cleared);
 	}
 	// VR_Head_StopFlies(e);
 	qc::VR_Head_StopFlies(e);
 	// if(e.classname == "vr_smallgib")
-	if (QCPP_SEQ(E(e)->classname, QSTR(55205, "vr_smallgib")))
+	if (QCPP_SEQ(E(e)->classname, qstr::vr_smallgib))
 	{
 		// VR_SmallGib_Remove(e);
 		qc::VR_SmallGib_Remove(e);
@@ -471,7 +497,7 @@ void VR_Scene_Remove (Ent e)
 		return;
 	}
 	// if(e.classname == "bodyque")
-	if (QCPP_SEQ(E(e)->classname, QSTR(57280, "bodyque")))
+	if (QCPP_SEQ(E(e)->classname, qstr::bodyque))
 	{
 		// e.model = string_null;
 		e.set (&qfields::model, G->string_null);
@@ -544,7 +570,7 @@ void VR_Scene_Clean (Ent self, float xWhat, float xCountOnly)
 					corpses = corpses + 1.0f;
 					// else if(e.classname == "vr_smallgib") { sgibs++; if(e.vr_sgib_brain) { brains++; } }
 				}
-				else if (QCPP_SEQ(E(e)->classname, QSTR(55205, "vr_smallgib")))
+				else if (QCPP_SEQ(E(e)->classname, qstr::vr_smallgib))
 				{
 					sgibs = sgibs + 1.0f;
 					if (E(e)->vr_sgib_brain != 0.0f)
@@ -553,7 +579,7 @@ void VR_Scene_Clean (Ent self, float xWhat, float xCountOnly)
 					}
 					// else if(e.classname == "vr_limb") { limbs++; }
 				}
-				else if (QCPP_SEQ(E(e)->classname, QSTR(57281, "vr_limb")))
+				else if (QCPP_SEQ(E(e)->classname, qstr::vr_limb))
 				{
 					limbs = limbs + 1.0f;
 					// else if((kind & VR_SCENE_GIBS) && e.classname != "vr_limb_fountain" && e.classname != "vr_decap_fountain")
@@ -564,12 +590,12 @@ void VR_Scene_Clean (Ent self, float xWhat, float xCountOnly)
 					t1 = t0 != 0.0f;
 					if (QI(t1))
 					{
-						t1 = QCPP_SNE(E(e)->classname, QSTR(57848, "vr_limb_fountain"));
+						t1 = QCPP_SNE(E(e)->classname, qstr::vr_limb_fountain);
 					}
 					t0 = t0 && t1;
 					if (QI(t0))
 					{
-						t1 = QCPP_SNE(E(e)->classname, QSTR(51828, "vr_decap_fountain"));
+						t1 = QCPP_SNE(E(e)->classname, qstr::vr_decap_fountain);
 					}
 					if (t0 && t1)
 					{
@@ -620,17 +646,17 @@ void VR_Scene_Clean (Ent self, float xWhat, float xCountOnly)
 	// sprint(self, sprintf("scene%s: gibs %g (heads %g), limbs %g, small gibs %g (brains %g), ", xCountOnly ? "" : " before",
 	if (xCountOnly != 0.0f)
 	{
-		ternary = QSTR(53425, "");
+		ternary = qstr::empty.id ();
 	}
 	else
 	{
-		ternary = QSTR(58775, " before");
+		ternary = qstr::before.id ();
 		// gibs, heads, limbs, sgibs, brains));
 	}
-	bi::sprintf (QSTRS(58774, "scene%s: gibs %g (heads %g), limbs %g, small gibs %g (brains..."), ternary, gibs, heads, limbs, sgibs, brains);
+	bi::sprintf (qstr::scene_s_gibs_g_heads_g, ternary, gibs, heads, limbs, sgibs, brains);
 	qc::sprint(self, game::Str (QI(F(OFS_RETURN))));
 	// props, fires));
-	bi::sprintf (QSTRS(58776, "fountains %g, corpses %g, props made since the map loaded %g..."), fountains, corpses, props, fires);
+	bi::sprintf (qstr::fountains_g_corpses_g_props_made, fountains, corpses, props, fires);
 	qc::sprint(self, game::Str (QI(F(OFS_RETURN))));
 	// if(!xCountOnly)
 	if (!QI(xCountOnly))
@@ -638,14 +664,14 @@ void VR_Scene_Clean (Ent self, float xWhat, float xCountOnly)
 		// sprint(self, sprintf("scene: %g removed%s\n", removed, held ? sprintf(", %g held in a hand kept", held) : ""));
 		if (held != 0.0f)
 		{
-			t0 = bi::sprintf (QSTRS(58778, ", %g held in a hand kept"), held).bits ();
+			t0 = bi::sprintf (qstr::g_held_in_a_hand_kept, held).bits ();
 			ternary_77515 = QI(t0);
 		}
 		else
 		{
-			ternary_77515 = QSTR(53425, "");
+			ternary_77515 = qstr::empty.id ();
 		}
-		bi::sprintf (QSTRS(58777, "scene: %g removed%s\n"), removed, ternary_77515);
+		bi::sprintf (qstr::scene_g_removed_s_nl, removed, ternary_77515);
 		qc::sprint(self, game::Str (QI(F(OFS_RETURN))));
 	}
 	// };

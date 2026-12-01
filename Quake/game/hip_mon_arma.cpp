@@ -192,6 +192,43 @@ constexpr int armagon_stand_attack = 6730;
 constexpr int ArmagonCheckAttack = 6731;
 constexpr int monster_armagon = 6732;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm armagon_death_wav {62161}; // "armagon/death.wav"
+constexpr game::StrImm armagon_footfall_wav {62160}; // "armagon/footfall.wav"
+constexpr game::StrImm armagon_idle1_wav {62155}; // "armagon/idle1.wav"
+constexpr game::StrImm armagon_idle2_wav {62156}; // "armagon/idle2.wav"
+constexpr game::StrImm armagon_idle3_wav {62157}; // "armagon/idle3.wav"
+constexpr game::StrImm armagon_idle4_wav {62158}; // "armagon/idle4.wav"
+constexpr game::StrImm armagon_pain_wav {62162}; // "armagon/pain.wav"
+constexpr game::StrImm armagon_repel_wav {62163}; // "armagon/repel.wav"
+constexpr game::StrImm armagon_servo_wav {62159}; // "armagon/servo.wav"
+constexpr game::StrImm armagon_sight_wav {53659}; // "armagon/sight.wav"
+constexpr game::StrImm hipnotic {62108}; // "Hipnotic"
+constexpr game::StrImm misc_longexpl_wav {61175}; // "misc/longexpl.wav"
+constexpr game::StrImm missile {55215}; // "missile"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm progs_armabody_mdl {62164}; // "progs/armabody.mdl"
+constexpr game::StrImm progs_armalegs_mdl {62165}; // "progs/armalegs.mdl"
+constexpr game::StrImm progs_gib1_mdl {53702}; // "progs/gib1.mdl"
+constexpr game::StrImm progs_gib2_mdl {53703}; // "progs/gib2.mdl"
+constexpr game::StrImm progs_gib3_mdl {53704}; // "progs/gib3.mdl"
+constexpr game::StrImm progs_missile_mdl {56739}; // "progs/missile.mdl"
+constexpr game::StrImm progs_s_explod_spr {57005}; // "progs/s_explod.spr"
+constexpr game::StrImm sound_armagon_death_wav {62167}; // "sound/armagon/death.wav"
+constexpr game::StrImm sound_armagon_footfall_wav {62168}; // "sound/armagon/footfall.wav"
+constexpr game::StrImm sound_armagon_idle1_wav {62173}; // "sound/armagon/idle1.wav"
+constexpr game::StrImm sound_armagon_idle2_wav {62174}; // "sound/armagon/idle2.wav"
+constexpr game::StrImm sound_armagon_idle3_wav {62175}; // "sound/armagon/idle3.wav"
+constexpr game::StrImm sound_armagon_idle4_wav {62176}; // "sound/armagon/idle4.wav"
+constexpr game::StrImm sound_armagon_idle_wav {62172}; // "sound/armagon/idle.wav"
+constexpr game::StrImm sound_armagon_pain_wav {62169}; // "sound/armagon/pain.wav"
+constexpr game::StrImm sound_armagon_repel_wav {62170}; // "sound/armagon/repel.wav"
+constexpr game::StrImm sound_armagon_servo_wav {62171}; // "sound/armagon/servo.wav"
+constexpr game::StrImm sound_armagon_sight_wav {62166}; // "sound/armagon/sight.wav"
+constexpr game::StrImm weapons_sgun1_wav {56737}; // "weapons/sgun1.wav"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -261,7 +298,7 @@ void armagon_launch_missile (Ent self, float ofs, float turn)
 	// self.effects = self.effects | EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// sound(self, CHAN_WEAPON, "weapons/sgun1.wav", 1, ATTN_NORM);
-	qc::sound(self, G->TRUE_, QSTRS(56737, "weapons/sgun1.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->TRUE_, qstr::weapons_sgun1_wav, 1.0f, G->TRUE_);
 	// self.punchangle_x = -2;
 	QSETF(self, fld::punchangle_x, 368992, -2.0f);
 	// missile = spawn();
@@ -275,7 +312,7 @@ void armagon_launch_missile (Ent self, float ofs, float turn)
 	// missile.solid = SOLID_BBOX;
 	Ent (missile).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// missile.classname = "missile";
-	Ent (missile).set (&qfields::classname, QSTRS(55215, "missile"));
+	Ent (missile).set (&qfields::classname, qstr::missile);
 	// missile.velocity = vec * 1000;
 	Ent (missile).set (&qfields::velocity, vec * 1000.0f);
 	// missile.angles = vectoangles(vec);
@@ -287,7 +324,7 @@ void armagon_launch_missile (Ent self, float ofs, float turn)
 	// missile.think = SUB_Remove;
 	Ent (missile).set (&qfields::think, G->SUB_Remove);
 	// setmodel(missile, "progs/missile.mdl");
-	bi::setmodel (Ent (missile), QSTRS(56739, "progs/missile.mdl"));
+	bi::setmodel (Ent (missile), qstr::progs_missile_mdl);
 	// setsize(missile, '0 0 0', '0 0 0');
 	bi::setsize (Ent (missile), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// setorigin(missile, src);
@@ -452,7 +489,7 @@ void armagon_think (Ent self)
 			if (r < 0.25f)
 			{
 				// sound(self, CHAN_VOICE, "armagon/idle1.wav", 1, ATTN_ARMAGON);
-				qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(62155, "armagon/idle1.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
+				qc::sound(self, G->VR_ATT_DAGGER_, qstr::armagon_idle1_wav, 1.0f, G->cVR_Forcegrab_AfterFoe);
 				// };
 				return;
 			}
@@ -460,7 +497,7 @@ void armagon_think (Ent self)
 			if (r < 0.5f)
 			{
 				// sound(self, CHAN_VOICE, "armagon/idle2.wav", 1, ATTN_ARMAGON);
-				qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(62156, "armagon/idle2.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
+				qc::sound(self, G->VR_ATT_DAGGER_, qstr::armagon_idle2_wav, 1.0f, G->cVR_Forcegrab_AfterFoe);
 				// };
 				return;
 			}
@@ -468,12 +505,12 @@ void armagon_think (Ent self)
 			if (r < 0.75f)
 			{
 				// sound(self, CHAN_VOICE, "armagon/idle3.wav", 1, ATTN_ARMAGON);
-				qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(62157, "armagon/idle3.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
+				qc::sound(self, G->VR_ATT_DAGGER_, qstr::armagon_idle3_wav, 1.0f, G->cVR_Forcegrab_AfterFoe);
 				// };
 				return;
 			}
 			// sound(self, CHAN_VOICE, "armagon/idle4.wav", 1, ATTN_ARMAGON);
-			qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(62158, "armagon/idle4.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
+			qc::sound(self, G->VR_ATT_DAGGER_, qstr::armagon_idle4_wav, 1.0f, G->cVR_Forcegrab_AfterFoe);
 		}
 		// };
 	}
@@ -545,25 +582,25 @@ void armagon_walkthink (Ent self)
 			if (r < 0.25f)
 			{
 				// sound(self, CHAN_VOICE, "armagon/idle1.wav", 1, ATTN_ARMAGON);
-				qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(62155, "armagon/idle1.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
+				qc::sound(self, G->VR_ATT_DAGGER_, qstr::armagon_idle1_wav, 1.0f, G->cVR_Forcegrab_AfterFoe);
 				// else if(r < 0.5)
 			}
 			else if (r < 0.5f)
 			{
 				// sound(self, CHAN_VOICE, "armagon/idle2.wav", 1, ATTN_ARMAGON);
-				qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(62156, "armagon/idle2.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
+				qc::sound(self, G->VR_ATT_DAGGER_, qstr::armagon_idle2_wav, 1.0f, G->cVR_Forcegrab_AfterFoe);
 				// else if(r < 0.75)
 			}
 			else if (r < 0.75f)
 			{
 				// sound(self, CHAN_VOICE, "armagon/idle3.wav", 1, ATTN_ARMAGON);
-				qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(62157, "armagon/idle3.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
+				qc::sound(self, G->VR_ATT_DAGGER_, qstr::armagon_idle3_wav, 1.0f, G->cVR_Forcegrab_AfterFoe);
 				// else
 				// sound(self, CHAN_VOICE, "armagon/idle4.wav", 1, ATTN_ARMAGON);
 			}
 			else
 			{
-				qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(62158, "armagon/idle4.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
+				qc::sound(self, G->VR_ATT_DAGGER_, qstr::armagon_idle4_wav, 1.0f, G->cVR_Forcegrab_AfterFoe);
 				// client = checkclient();
 			}
 		}
@@ -972,7 +1009,7 @@ void armagon_walk3 (Ent self)
 	// void()   armagon_walk3    =[ $lwalk3.asc  , armagon_walk4    ]
 	QCPP_STATE(2.0f, G->armagon_walk4);
 	// sound(self, 7, "armagon/servo.wav", SERVO_VOLUME, ATTN_ARMAGON);
-	qc::sound (self, 7.0f, QSTRS(62159, "armagon/servo.wav"), G->cVR_Forcegrab_AfterFoe, G->cVR_Forcegrab_AfterFoe);
+	qc::sound (self, 7.0f, qstr::armagon_servo_wav, G->cVR_Forcegrab_AfterFoe, G->cVR_Forcegrab_AfterFoe);
 	// movetogoal(14);
 	bi::movetogoal (14.0f);
 	// armagon_walkthink();
@@ -1002,7 +1039,7 @@ void armagon_walk5 (Ent self)
 	// void()   armagon_walk5    =[ $lwalk5.asc  , armagon_walk6    ]
 	QCPP_STATE(4.0f, G->armagon_walk6);
 	// sound(self, 6, "armagon/footfall.wav", 1, ATTN_ARMAGON);
-	qc::sound (self, 6.0f, QSTRS(62160, "armagon/footfall.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
+	qc::sound (self, 6.0f, qstr::armagon_footfall_wav, 1.0f, G->cVR_Forcegrab_AfterFoe);
 	// movetogoal(14);
 	bi::movetogoal (14.0f);
 	// armagon_walkthink();
@@ -1060,7 +1097,7 @@ void armagon_walk9 (Ent self)
 	// void()   armagon_walk9    =[ $lwalk9.asc  , armagon_walk10    ]
 	QCPP_STATE(8.0f, G->armagon_walk10);
 	// sound(self, 7, "armagon/servo.wav", SERVO_VOLUME, ATTN_ARMAGON);
-	qc::sound (self, 7.0f, QSTRS(62159, "armagon/servo.wav"), G->cVR_Forcegrab_AfterFoe, G->cVR_Forcegrab_AfterFoe);
+	qc::sound (self, 7.0f, qstr::armagon_servo_wav, G->cVR_Forcegrab_AfterFoe, G->cVR_Forcegrab_AfterFoe);
 	// movetogoal(14);
 	bi::movetogoal (14.0f);
 	// armagon_walkthink();
@@ -1090,7 +1127,7 @@ void armagon_walk11 (Ent self)
 	// void()   armagon_walk11    =[ $lwalk11.asc  , armagon_walk12    ]
 	QCPP_STATE(10.0f, G->armagon_walk12);
 	// sound(self, 6, "armagon/footfall.wav", 1, ATTN_ARMAGON);
-	qc::sound (self, 6.0f, QSTRS(62160, "armagon/footfall.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
+	qc::sound (self, 6.0f, qstr::armagon_footfall_wav, 1.0f, G->cVR_Forcegrab_AfterFoe);
 	// movetogoal(14);
 	bi::movetogoal (14.0f);
 	// armagon_walkthink();
@@ -1156,7 +1193,7 @@ void armagon_run3 ()
 	// void()   armagon_run3    =[ $lwalk3.asc  , armagon_run4    ]
 	QCPP_STATE(2.0f, G->armagon_run4);
 	// sound(self, 7, "armagon/servo.wav", SERVO_VOLUME, ATTN_ARMAGON);
-	qc::sound (G->self, 7.0f, QSTRS(62159, "armagon/servo.wav"), G->cVR_Forcegrab_AfterFoe, G->cVR_Forcegrab_AfterFoe);
+	qc::sound (G->self, 7.0f, qstr::armagon_servo_wav, G->cVR_Forcegrab_AfterFoe, G->cVR_Forcegrab_AfterFoe);
 	// ChangeYaw();
 	bi::ChangeYaw ();
 	// RUN_STRAIGHT = 1;
@@ -1194,7 +1231,7 @@ void armagon_run5 ()
 	// void()   armagon_run5    =[ $lwalk5.asc  , armagon_run6    ]
 	QCPP_STATE(4.0f, G->armagon_run6);
 	// sound(self, 6, "armagon/footfall.wav", 1, ATTN_ARMAGON);
-	qc::sound (G->self, 6.0f, QSTRS(62160, "armagon/footfall.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
+	qc::sound (G->self, 6.0f, qstr::armagon_footfall_wav, 1.0f, G->cVR_Forcegrab_AfterFoe);
 	// ChangeYaw();
 	bi::ChangeYaw ();
 	// RUN_STRAIGHT = 1;
@@ -1268,7 +1305,7 @@ void armagon_run9 ()
 	// void()   armagon_run9    =[ $lwalk9.asc  , armagon_run10    ]
 	QCPP_STATE(8.0f, G->armagon_run10);
 	// sound(self, 7, "armagon/servo.wav", SERVO_VOLUME, ATTN_ARMAGON);
-	qc::sound (G->self, 7.0f, QSTRS(62159, "armagon/servo.wav"), G->cVR_Forcegrab_AfterFoe, G->cVR_Forcegrab_AfterFoe);
+	qc::sound (G->self, 7.0f, qstr::armagon_servo_wav, G->cVR_Forcegrab_AfterFoe, G->cVR_Forcegrab_AfterFoe);
 	// ChangeYaw();
 	bi::ChangeYaw ();
 	// RUN_STRAIGHT = 1;
@@ -1306,7 +1343,7 @@ void armagon_run11 ()
 	// void()   armagon_run11    =[ $lwalk11.asc  , armagon_run12    ]
 	QCPP_STATE(10.0f, G->armagon_run12);
 	// sound(self, 6, "armagon/footfall.wav", 1, ATTN_ARMAGON);
-	qc::sound (G->self, 6.0f, QSTRS(62160, "armagon/footfall.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
+	qc::sound (G->self, 6.0f, qstr::armagon_footfall_wav, 1.0f, G->cVR_Forcegrab_AfterFoe);
 	// ChangeYaw();
 	bi::ChangeYaw ();
 	// RUN_STRAIGHT = 1;
@@ -1392,7 +1429,7 @@ void armagon_watk2 (Ent self)
 	const FnFrame frame (fnum::armagon_watk2);
 	// void()   armagon_watk2    =[ $lw0fir2.asc, armagon_watk3  ] {sound(self, 7, "armagon/servo.wav", SERVO_VOLUME, ATTN_ARMAGON);ChangeYaw();walkmove(self.angles_y,
 	QCPP_STATE(13.0f, G->armagon_watk3);
-	qc::sound (self, 7.0f, QSTRS(62159, "armagon/servo.wav"), G->cVR_Forcegrab_AfterFoe, G->cVR_Forcegrab_AfterFoe);
+	qc::sound (self, 7.0f, qstr::armagon_servo_wav, G->cVR_Forcegrab_AfterFoe, G->cVR_Forcegrab_AfterFoe);
 	bi::ChangeYaw ();
 	bi::walkmove (self->angles.y, 14.0f);
 	qc::armagon_think (self);
@@ -1417,7 +1454,7 @@ void armagon_watk4 (Ent self)
 	const FnFrame frame (fnum::armagon_watk4);
 	// void()   armagon_watk4    =[ $lw0fir4.asc, armagon_watk5  ] {sound(self, 6, "armagon/footfall.wav", 1, ATTN_ARMAGON);ChangeYaw();walkmove(self.angles_y, 14);arm
 	QCPP_STATE(15.0f, G->armagon_watk5);
-	qc::sound (self, 6.0f, QSTRS(62160, "armagon/footfall.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
+	qc::sound (self, 6.0f, qstr::armagon_footfall_wav, 1.0f, G->cVR_Forcegrab_AfterFoe);
 	bi::ChangeYaw ();
 	bi::walkmove (self->angles.y, 14.0f);
 	qc::armagon_think (self);
@@ -1467,7 +1504,7 @@ void armagon_watk8 (Ent self)
 	const FnFrame frame (fnum::armagon_watk8);
 	// void()   armagon_watk8    =[ $lw0fir8.asc, armagon_watk9  ] {sound(self, 7, "armagon/servo.wav", SERVO_VOLUME, ATTN_ARMAGON);ChangeYaw();walkmove(self.angles_y,
 	QCPP_STATE(19.0f, G->armagon_watk9);
-	qc::sound (self, 7.0f, QSTRS(62159, "armagon/servo.wav"), G->cVR_Forcegrab_AfterFoe, G->cVR_Forcegrab_AfterFoe);
+	qc::sound (self, 7.0f, qstr::armagon_servo_wav, G->cVR_Forcegrab_AfterFoe, G->cVR_Forcegrab_AfterFoe);
 	bi::ChangeYaw ();
 	bi::walkmove (self->angles.y, 14.0f);
 	qc::armagon_think (self);
@@ -1492,7 +1529,7 @@ void armagon_watk10 (Ent self)
 	const FnFrame frame (fnum::armagon_watk10);
 	// void()   armagon_watk10    =[ $lw0fir10.asc, armagon_watk11  ] {sound(self, 6, "armagon/footfall.wav", 1, ATTN_ARMAGON);ChangeYaw();walkmove(self.angles_y, 14);
 	QCPP_STATE(21.0f, G->armagon_watk11);
-	qc::sound (self, 6.0f, QSTRS(62160, "armagon/footfall.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
+	qc::sound (self, 6.0f, qstr::armagon_footfall_wav, 1.0f, G->cVR_Forcegrab_AfterFoe);
 	bi::ChangeYaw ();
 	bi::walkmove (self->angles.y, 14.0f);
 	qc::armagon_think (self);
@@ -1543,7 +1580,7 @@ void armagon_wlaseratk2 (Ent self)
 	const FnFrame frame (fnum::armagon_wlaseratk2);
 	// void()   armagon_wlaseratk2    =[ $lw0fir2.asc, armagon_wlaseratk3  ] {sound(self, 7, "armagon/servo.wav", SERVO_VOLUME, ATTN_ARMAGON);ChangeYaw();walkmove(self
 	QCPP_STATE(13.0f, G->armagon_wlaseratk3);
-	qc::sound (self, 7.0f, QSTRS(62159, "armagon/servo.wav"), G->cVR_Forcegrab_AfterFoe, G->cVR_Forcegrab_AfterFoe);
+	qc::sound (self, 7.0f, qstr::armagon_servo_wav, G->cVR_Forcegrab_AfterFoe, G->cVR_Forcegrab_AfterFoe);
 	bi::ChangeYaw ();
 	bi::walkmove (self->angles.y, 14.0f);
 	qc::armagon_think (self);
@@ -1568,7 +1605,7 @@ void armagon_wlaseratk4 (Ent self)
 	const FnFrame frame (fnum::armagon_wlaseratk4);
 	// void()   armagon_wlaseratk4    =[ $lw0fir4.asc, armagon_wlaseratk5  ] {sound(self, 6, "armagon/footfall.wav", 1, ATTN_ARMAGON);ChangeYaw();walkmove(self.angles_
 	QCPP_STATE(15.0f, G->armagon_wlaseratk5);
-	qc::sound (self, 6.0f, QSTRS(62160, "armagon/footfall.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
+	qc::sound (self, 6.0f, qstr::armagon_footfall_wav, 1.0f, G->cVR_Forcegrab_AfterFoe);
 	bi::ChangeYaw ();
 	bi::walkmove (self->angles.y, 14.0f);
 	qc::armagon_think (self);
@@ -1618,7 +1655,7 @@ void armagon_wlaseratk8 (Ent self)
 	const FnFrame frame (fnum::armagon_wlaseratk8);
 	// void()   armagon_wlaseratk8    =[ $lw0fir8.asc, armagon_wlaseratk9  ] {sound(self, 7, "armagon/servo.wav", SERVO_VOLUME, ATTN_ARMAGON);ChangeYaw();walkmove(self
 	QCPP_STATE(19.0f, G->armagon_wlaseratk9);
-	qc::sound (self, 7.0f, QSTRS(62159, "armagon/servo.wav"), G->cVR_Forcegrab_AfterFoe, G->cVR_Forcegrab_AfterFoe);
+	qc::sound (self, 7.0f, qstr::armagon_servo_wav, G->cVR_Forcegrab_AfterFoe, G->cVR_Forcegrab_AfterFoe);
 	bi::ChangeYaw ();
 	bi::walkmove (self->angles.y, 14.0f);
 	qc::armagon_think (self);
@@ -1643,7 +1680,7 @@ void armagon_wlaseratk10 (Ent self)
 	const FnFrame frame (fnum::armagon_wlaseratk10);
 	// void()   armagon_wlaseratk10    =[ $lw0fir10.asc, armagon_wlaseratk11  ] {sound(self, 6, "armagon/footfall.wav", 1, ATTN_ARMAGON);ChangeYaw();walkmove(self.angl
 	QCPP_STATE(21.0f, G->armagon_wlaseratk11);
-	qc::sound (self, 6.0f, QSTRS(62160, "armagon/footfall.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
+	qc::sound (self, 6.0f, qstr::armagon_footfall_wav, 1.0f, G->cVR_Forcegrab_AfterFoe);
 	bi::ChangeYaw ();
 	bi::walkmove (self->angles.y, 14.0f);
 	qc::armagon_think (self);
@@ -1703,7 +1740,7 @@ void armagon_overleft3 (Ent self)
 	const FnFrame frame (fnum::armagon_overleft3);
 	// void()   armagon_overleft3    =[ $lw1fir3.asc, armagon_overleft4  ] {sound(self, 7, "armagon/servo.wav", SERVO_VOLUME, ATTN_ARMAGON);armagon_overleft_think();};
 	QCPP_STATE(27.0f, G->armagon_overleft4);
-	qc::sound (self, 7.0f, QSTRS(62159, "armagon/servo.wav"), G->cVR_Forcegrab_AfterFoe, G->cVR_Forcegrab_AfterFoe);
+	qc::sound (self, 7.0f, qstr::armagon_servo_wav, G->cVR_Forcegrab_AfterFoe, G->cVR_Forcegrab_AfterFoe);
 	qc::armagon_overleft_think (self);
 }
 
@@ -1724,7 +1761,7 @@ void armagon_overleft5 (Ent self)
 	const FnFrame frame (fnum::armagon_overleft5);
 	// void()   armagon_overleft5    =[ $lw1fir5.asc, armagon_overleft6  ] {sound(self, 6, "armagon/footfall.wav", 1, ATTN_ARMAGON);armagon_overleft_think();};
 	QCPP_STATE(29.0f, G->armagon_overleft6);
-	qc::sound (self, 6.0f, QSTRS(62160, "armagon/footfall.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
+	qc::sound (self, 6.0f, qstr::armagon_footfall_wav, 1.0f, G->cVR_Forcegrab_AfterFoe);
 	qc::armagon_overleft_think (self);
 }
 
@@ -1755,7 +1792,7 @@ void armagon_overleft8 (Ent self)
 	const FnFrame frame (fnum::armagon_overleft8);
 	// void()   armagon_overleft8    =[ $lw1fir8.asc, armagon_overleft9  ] {sound(self, 7, "armagon/servo.wav", SERVO_VOLUME, ATTN_ARMAGON);armagon_overleft_think();};
 	QCPP_STATE(32.0f, G->armagon_overleft9);
-	qc::sound (self, 7.0f, QSTRS(62159, "armagon/servo.wav"), G->cVR_Forcegrab_AfterFoe, G->cVR_Forcegrab_AfterFoe);
+	qc::sound (self, 7.0f, qstr::armagon_servo_wav, G->cVR_Forcegrab_AfterFoe, G->cVR_Forcegrab_AfterFoe);
 	qc::armagon_overleft_think (self);
 }
 
@@ -1776,7 +1813,7 @@ void armagon_overleft10 (Ent self)
 	const FnFrame frame (fnum::armagon_overleft10);
 	// void()   armagon_overleft10    =[ $lw1fir10.asc, armagon_overleft11  ] {sound(self, 6, "armagon/footfall.wav", 1, ATTN_ARMAGON);armagon_overleft_think();};
 	QCPP_STATE(34.0f, G->armagon_overleft11);
-	qc::sound (self, 6.0f, QSTRS(62160, "armagon/footfall.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
+	qc::sound (self, 6.0f, qstr::armagon_footfall_wav, 1.0f, G->cVR_Forcegrab_AfterFoe);
 	qc::armagon_overleft_think (self);
 }
 
@@ -1861,7 +1898,7 @@ void armagon_overright3 (Ent self)
 	const FnFrame frame (fnum::armagon_overright3);
 	// void()   armagon_overright3    =[ $lw2fir3.asc, armagon_overright4  ] {sound(self, 7, "armagon/servo.wav", SERVO_VOLUME, ATTN_ARMAGON);armagon_overright_think()
 	QCPP_STATE(42.0f, G->armagon_overright4);
-	qc::sound (self, 7.0f, QSTRS(62159, "armagon/servo.wav"), G->cVR_Forcegrab_AfterFoe, G->cVR_Forcegrab_AfterFoe);
+	qc::sound (self, 7.0f, qstr::armagon_servo_wav, G->cVR_Forcegrab_AfterFoe, G->cVR_Forcegrab_AfterFoe);
 	qc::armagon_overright_think (self);
 }
 
@@ -1882,7 +1919,7 @@ void armagon_overright5 (Ent self)
 	const FnFrame frame (fnum::armagon_overright5);
 	// void()   armagon_overright5    =[ $lw2fir5.asc, armagon_overright6  ] {sound(self, 6, "armagon/footfall.wav", 1, ATTN_ARMAGON);self.count=1;armagon_overright_th
 	QCPP_STATE(44.0f, G->armagon_overright6);
-	qc::sound(self, 6.0f, QSTRS(62160, "armagon/footfall.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
+	qc::sound(self, 6.0f, qstr::armagon_footfall_wav, 1.0f, G->cVR_Forcegrab_AfterFoe);
 	self.set (&qfields::count, 1.0f);
 	qc::armagon_overright_think(self);
 }
@@ -1915,7 +1952,7 @@ void armagon_overright8 (Ent self)
 	const FnFrame frame (fnum::armagon_overright8);
 	// void()   armagon_overright8    =[ $lw2fir8.asc, armagon_overright9  ] {sound(self, 7, "armagon/servo.wav", SERVO_VOLUME, ATTN_ARMAGON);armagon_overright_think()
 	QCPP_STATE(47.0f, G->armagon_overright9);
-	qc::sound (self, 7.0f, QSTRS(62159, "armagon/servo.wav"), G->cVR_Forcegrab_AfterFoe, G->cVR_Forcegrab_AfterFoe);
+	qc::sound (self, 7.0f, qstr::armagon_servo_wav, G->cVR_Forcegrab_AfterFoe, G->cVR_Forcegrab_AfterFoe);
 	qc::armagon_overright_think (self);
 }
 
@@ -1936,7 +1973,7 @@ void armagon_overright10 (Ent self)
 	const FnFrame frame (fnum::armagon_overright10);
 	// void()   armagon_overright10    =[ $lw2fir10.asc, armagon_overright11  ] {sound(self, 6, "armagon/footfall.wav", 1, ATTN_ARMAGON);armagon_overright_think();};
 	QCPP_STATE(49.0f, G->armagon_overright11);
-	qc::sound (self, 6.0f, QSTRS(62160, "armagon/footfall.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
+	qc::sound (self, 6.0f, qstr::armagon_footfall_wav, 1.0f, G->cVR_Forcegrab_AfterFoe);
 	qc::armagon_overright_think (self);
 }
 
@@ -1989,7 +2026,7 @@ void armagon_stop2 (Ent self)
 	const FnFrame frame (fnum::armagon_stop2);
 	// void()   armagon_stop2  =[ $tranl2.asc, armagon_plant1  ] {sound(self, 6, "armagon/footfall.wav",1,ATTN_ARMAGON);armagon_think();};
 	QCPP_STATE(85.0f, G->armagon_plant1);
-	qc::sound (self, 6.0f, QSTRS(62160, "armagon/footfall.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
+	qc::sound (self, 6.0f, qstr::armagon_footfall_wav, 1.0f, G->cVR_Forcegrab_AfterFoe);
 	qc::armagon_think (self);
 }
 
@@ -2050,7 +2087,7 @@ void armagon_satk6 (Ent self)
 	const FnFrame frame (fnum::armagon_satk6);
 	// void()   armagon_satk6    =[ $lsfire6.asc, armagon_satk7  ] {sound(self, 6, "armagon/footfall.wav", 1, ATTN_ARMAGON);armagon_think();};
 	QCPP_STATE(57.0f, G->armagon_satk7);
-	qc::sound (self, 6.0f, QSTRS(62160, "armagon/footfall.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
+	qc::sound (self, 6.0f, qstr::armagon_footfall_wav, 1.0f, G->cVR_Forcegrab_AfterFoe);
 	qc::armagon_think (self);
 }
 
@@ -2218,7 +2255,7 @@ void armagon_slaser6 (Ent self)
 	const FnFrame frame (fnum::armagon_slaser6);
 	// void()   armagon_slaser6    =[ $lsfire6.asc, armagon_slaser7  ] {sound(self, 6, "armagon/footfall.wav", 1, ATTN_ARMAGON);armagon_think();};
 	QCPP_STATE(57.0f, G->armagon_slaser7);
-	qc::sound (self, 6.0f, QSTRS(62160, "armagon/footfall.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
+	qc::sound (self, 6.0f, qstr::armagon_footfall_wav, 1.0f, G->cVR_Forcegrab_AfterFoe);
 	qc::armagon_think (self);
 }
 
@@ -2419,7 +2456,7 @@ void armagon_die4 ()
 	// multi_explosion(self.origin + '0 0 48', 48, 10, 6, 0.3, 0.3);
 	qc::multi_explosion(self->origin + glm::vec3(0.0f, 0.0f, 48.0f), 48.0f, 10.0f, 6.0f, 0.300000012f, 0.300000012f);
 	// sound(self, CHAN_AUTO, "armagon/death.wav", 1, ATTN_NONE);
-	qc::sound(G->self, G->cVR_OffHand, QSTRS(62161, "armagon/death.wav"), 1.0f, G->cVR_OffHand);
+	qc::sound(G->self, G->cVR_OffHand, qstr::armagon_death_wav, 1.0f, G->cVR_OffHand);
 	// self.nextthink = time + 0.2;
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 	// };
@@ -2581,31 +2618,31 @@ void armagon_body_explode2 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_body_explode2);
 	// sound(self , CHAN_AUTO, "misc/longexpl.wav", 1, ATTN_ARMAGON);
-	qc::sound(self, G->cVR_OffHand, QSTRS(61175, "misc/longexpl.wav"), 1.0f, G->cVR_Forcegrab_AfterFoe);
+	qc::sound(self, G->cVR_OffHand, qstr::misc_longexpl_wav, 1.0f, G->cVR_Forcegrab_AfterFoe);
 	// self.think = armagon_body_explode2;
 	self.set (&qfields::think, G->armagon_body_explode2);
 	// ThrowGib("progs/gib1.mdl", -200);
-	qc::ThrowGib(self, QSTRS(53702, "progs/gib1.mdl"), -200.0f);
+	qc::ThrowGib(self, qstr::progs_gib1_mdl, -200.0f);
 	// ThrowGib("progs/gib2.mdl", -200);
-	qc::ThrowGib(self, QSTRS(53703, "progs/gib2.mdl"), -200.0f);
+	qc::ThrowGib(self, qstr::progs_gib2_mdl, -200.0f);
 	// ThrowGib("progs/gib3.mdl", -200);
-	qc::ThrowGib(self, QSTRS(53704, "progs/gib3.mdl"), -200.0f);
+	qc::ThrowGib(self, qstr::progs_gib3_mdl, -200.0f);
 	// ThrowGib("progs/gib1.mdl", -200);
-	qc::ThrowGib(self, QSTRS(53702, "progs/gib1.mdl"), -200.0f);
+	qc::ThrowGib(self, qstr::progs_gib1_mdl, -200.0f);
 	// ThrowGib("progs/gib2.mdl", -200);
-	qc::ThrowGib(self, QSTRS(53703, "progs/gib2.mdl"), -200.0f);
+	qc::ThrowGib(self, qstr::progs_gib2_mdl, -200.0f);
 	// ThrowGib("progs/gib3.mdl", -200);
-	qc::ThrowGib(self, QSTRS(53704, "progs/gib3.mdl"), -200.0f);
+	qc::ThrowGib(self, qstr::progs_gib3_mdl, -200.0f);
 	// ThrowGib("progs/gib1.mdl", -200);
-	qc::ThrowGib(self, QSTRS(53702, "progs/gib1.mdl"), -200.0f);
+	qc::ThrowGib(self, qstr::progs_gib1_mdl, -200.0f);
 	// ThrowGib("progs/gib2.mdl", -200);
-	qc::ThrowGib(self, QSTRS(53703, "progs/gib2.mdl"), -200.0f);
+	qc::ThrowGib(self, qstr::progs_gib2_mdl, -200.0f);
 	// ThrowGib("progs/gib3.mdl", -200);
-	qc::ThrowGib(self, QSTRS(53704, "progs/gib3.mdl"), -200.0f);
+	qc::ThrowGib(self, qstr::progs_gib3_mdl, -200.0f);
 	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// setmodel(self, "progs/s_explod.spr");
-	bi::setmodel (self, QSTRS(57005, "progs/s_explod.spr"));
+	bi::setmodel (self, qstr::progs_s_explod_spr);
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.nextthink = time + 0.1;
@@ -2637,11 +2674,11 @@ void armagon_body_explode1 (Ent self)
 		if (self->cnt > self->count)
 		{
 			// ThrowGib("progs/gib1.mdl", -100);
-			qc::ThrowGib(self, QSTRS(53702, "progs/gib1.mdl"), -100.0f);
+			qc::ThrowGib(self, qstr::progs_gib1_mdl, -100.0f);
 			// ThrowGib("progs/gib2.mdl", -100);
-			qc::ThrowGib(self, QSTRS(53703, "progs/gib2.mdl"), -100.0f);
+			qc::ThrowGib(self, qstr::progs_gib2_mdl, -100.0f);
 			// ThrowGib("progs/gib3.mdl", -100);
-			qc::ThrowGib(self, QSTRS(53704, "progs/gib3.mdl"), -100.0f);
+			qc::ThrowGib(self, qstr::progs_gib3_mdl, -100.0f);
 			// self.count = self.cnt + 1;
 			self.set (&qfields::count, self->cnt + 1.0f);
 		}
@@ -2683,7 +2720,7 @@ void armagon_pain (Ent self, Ent, float damage)
 	// self.pain_finished = time + 2;
 	self.set (&qfields::pain_finished, G->time + 2.0f);
 	// sound(self, CHAN_VOICE, "armagon/pain.wav", 1, ATTN_NORM);
-	qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(62162, "armagon/pain.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, qstr::armagon_pain_wav, 1.0f, G->TRUE_);
 	// };
 }
 
@@ -2723,7 +2760,7 @@ void armagon_repulse_attack ()
 		// SUB_AttackFinished (0.5);
 		qc::SUB_AttackFinished(game::self (), 0.5f);
 		// sound(self, CHAN_BODY, "armagon/repel.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(62163, "armagon/repel.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::armagon_repel_wav, 1.0f, G->TRUE_);
 		// self.state = 1;
 		game::self ().set (&qfields::state, 1.0f);
 		// return;
@@ -2838,7 +2875,7 @@ void armagon_stand_attack ()
 	t0 = QI(QF(t0) && t1);
 	if (t0)
 	{
-		t1 = QCPP_SEQ(E(E(G->self)->enemy)->classname, QSTR(53483, "player"));
+		t1 = QCPP_SEQ(E(E(G->self)->enemy)->classname, qstr::player);
 	}
 	if (QF(t0) && t1)
 	{
@@ -2950,7 +2987,7 @@ float ArmagonCheckAttack ()
 	t0 = QI(QF(t0) && t1);
 	if (!t0)
 	{
-		t1 = QCPP_SNE(E(E(G->self)->enemy)->classname, QSTR(53483, "player"));
+		t1 = QCPP_SNE(E(E(G->self)->enemy)->classname, qstr::player);
 	}
 	if (QF(t0) || t1)
 	{
@@ -2992,25 +3029,25 @@ void monster_armagon (Ent self)
 	float sk, t0;
 	int body;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/armabody.mdl", "progs/armalegs.mdl", "sound/armagon/sight.wav", "sound/armagon/death.wav") &&
-	t0 = qc::VR_Has4(QSTRS(62164, "progs/armabody.mdl"), QSTRS(62165, "progs/armalegs.mdl"), QSTRS(62166, "sound/armagon/sight.wav"), QSTRS(62167, "sound/armagon/death.wav"));
+	t0 = qc::VR_Has4(qstr::progs_armabody_mdl, qstr::progs_armalegs_mdl, qstr::sound_armagon_sight_wav, qstr::sound_armagon_death_wav);
 	if (t0 != 0.0f)
 	{
 		// VR_Has4("sound/armagon/footfall.wav", "sound/armagon/pain.wav", "sound/armagon/repel.wav", "sound/armagon/servo.wav") &&
-		F(OFS_RETURN) = qc::VR_Has4(QSTRS(62168, "sound/armagon/footfall.wav"), QSTRS(62169, "sound/armagon/pain.wav"), QSTRS(62170, "sound/armagon/repel.wav"), QSTRS(62171, "sound/armagon/servo.wav"));
+		F(OFS_RETURN) = qc::VR_Has4(qstr::sound_armagon_footfall_wav, qstr::sound_armagon_pain_wav, qstr::sound_armagon_repel_wav, qstr::sound_armagon_servo_wav);
 	}
 	t0 = t0 && F(OFS_RETURN);
 	if (QI(t0))
 	{
 		// VR_Has4("sound/armagon/idle.wav", "sound/armagon/idle1.wav", "sound/armagon/idle2.wav", "sound/armagon/idle3.wav") &&
-		F(OFS_RETURN) = qc::VR_Has4(QSTRS(62172, "sound/armagon/idle.wav"), QSTRS(62173, "sound/armagon/idle1.wav"), QSTRS(62174, "sound/armagon/idle2.wav"), QSTRS(62175, "sound/armagon/idle3.wav"));
+		F(OFS_RETURN) = qc::VR_Has4(qstr::sound_armagon_idle_wav, qstr::sound_armagon_idle1_wav, qstr::sound_armagon_idle2_wav, qstr::sound_armagon_idle3_wav);
 	}
 	t0 = t0 && F(OFS_RETURN);
 	if (QI(t0))
 	{
 		// VR_Has("sound/armagon/idle4.wav"), "Hipnotic")) { return; }
-		F(OFS_RETURN) = qc::VR_Has(QSTRS(62176, "sound/armagon/idle4.wav"));
+		F(OFS_RETURN) = qc::VR_Has(qstr::sound_armagon_idle4_wav);
 	}
-	t0 = qc::VR_Pack_RequireSpawn(self, float(t0 && F(OFS_RETURN)), QSTRS(62108, "Hipnotic"));
+	t0 = qc::VR_Pack_RequireSpawn(self, float(t0 && F(OFS_RETURN)), qstr::hipnotic);
 	if (!QI(t0))
 	{
 		return;
@@ -3028,29 +3065,29 @@ void monster_armagon (Ent self)
 	// sk = cvar_hget(cvarh_skill);
 	sk = qbi::cvar_hget(G->cvarh_skill);
 	// precache_model("progs/armabody.mdl");
-	bi::precache_model (QSTRS(62164, "progs/armabody.mdl"));
+	bi::precache_model (qstr::progs_armabody_mdl);
 	// precache_model("progs/armalegs.mdl");
-	bi::precache_model (QSTRS(62165, "progs/armalegs.mdl"));
+	bi::precache_model (qstr::progs_armalegs_mdl);
 	// precache_sound("armagon/footfall.wav");
-	bi::precache_sound (QSTRS(62160, "armagon/footfall.wav"));
+	bi::precache_sound (qstr::armagon_footfall_wav);
 	// precache_sound("armagon/servo.wav");
-	bi::precache_sound (QSTRS(62159, "armagon/servo.wav"));
+	bi::precache_sound (qstr::armagon_servo_wav);
 	// precache_sound("armagon/death.wav");
-	bi::precache_sound (QSTRS(62161, "armagon/death.wav"));
+	bi::precache_sound (qstr::armagon_death_wav);
 	// precache_sound("armagon/pain.wav");
-	bi::precache_sound (QSTRS(62162, "armagon/pain.wav"));
+	bi::precache_sound (qstr::armagon_pain_wav);
 	// precache_sound("armagon/repel.wav");
-	bi::precache_sound (QSTRS(62163, "armagon/repel.wav"));
+	bi::precache_sound (qstr::armagon_repel_wav);
 	// precache_sound("armagon/sight.wav");
-	bi::precache_sound (QSTRS(53659, "armagon/sight.wav"));
+	bi::precache_sound (qstr::armagon_sight_wav);
 	// precache_sound("armagon/idle1.wav");
-	bi::precache_sound (QSTRS(62155, "armagon/idle1.wav"));
+	bi::precache_sound (qstr::armagon_idle1_wav);
 	// precache_sound("armagon/idle2.wav");
-	bi::precache_sound (QSTRS(62156, "armagon/idle2.wav"));
+	bi::precache_sound (qstr::armagon_idle2_wav);
 	// precache_sound("armagon/idle3.wav");
-	bi::precache_sound (QSTRS(62157, "armagon/idle3.wav"));
+	bi::precache_sound (qstr::armagon_idle3_wav);
 	// precache_sound("armagon/idle4.wav");
-	bi::precache_sound (QSTRS(62158, "armagon/idle4.wav"));
+	bi::precache_sound (qstr::armagon_idle4_wav);
 	// body = spawn();
 	body = bi::spawn ().ofs ();
 	// body.origin = self.origin;
@@ -3074,9 +3111,9 @@ void monster_armagon (Ent self)
 	// self.vr_hit_extra = body; // QVR: precise hits meet its torso (drawn by the body, not solid) as its (vr_hitmodel.cpp)
 	self.set (&qfields::vr_hit_extra, Ent (body));
 	// setmodel(body, "progs/armabody.mdl");
-	bi::setmodel (Ent (body), QSTRS(62164, "progs/armabody.mdl"));
+	bi::setmodel (Ent (body), qstr::progs_armabody_mdl);
 	// setmodel(self, "progs/armalegs.mdl");
-	bi::setmodel (self, QSTRS(62165, "progs/armalegs.mdl"));
+	bi::setmodel (self, qstr::progs_armalegs_mdl);
 	// setsize(self, '-48 -48 -24', '48 48 84');
 	bi::setsize (self, glm::vec3(-48.0f, -48.0f, -24.0f), glm::vec3(48.0f, 48.0f, 84.0f));
 	// setorigin(self, self.origin);

@@ -148,6 +148,192 @@ constexpr int VR_Headbutt_Hit = 2373;
 constexpr int PlayerVRMeleeHeadbutt = 2374;
 constexpr int PlayerVRMelee = 2375;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm a_wall {54592}; // "a wall"
+constexpr game::StrImm after_destroying_the_power_generator_nl {56519}; // "After destroying the power generator,\nyou pass beyond th..."
+constexpr game::StrImm after_the_last_echoes_of_armagon {56521}; // "After the last echoes of Armagon's\ndeath yell fade away,..."
+constexpr game::StrImm after_what_seems_like_an_eternity {56527}; // "After what seems like an eternity,\nyou feel the presence..."
+constexpr game::StrImm air_supply_in_biosuit_expiring_nl {56580}; // "Air supply in Biosuit expiring\n"
+constexpr game::StrImm air_supply_in_wetsuit_is_running {56582}; // "Air supply in Wetsuit is running out\n"
+constexpr game::StrImm antigrav_failing_nl {56587}; // "Antigrav failing...\n"
+constexpr game::StrImm antigrav_lost_nl {56589}; // "Antigrav Lost.\n"
+constexpr game::StrImm as_the_corpse_of_the_monstrous {56508}; // "As the corpse of the monstrous entity\nChthon sinks back ..."
+constexpr game::StrImm as_the_corpse_of_the_monstrous_2 {56509}; // "As the corpse of the monstrous entity\nChthon sinks back ..."
+constexpr game::StrImm became_one_with_shub_niggurath_nl {56661}; // " became one with Shub-Niggurath\n"
+constexpr game::StrImm becomes_bored_with_life_nl {56637}; // " becomes bored with life\n"
+constexpr game::StrImm belt_fadeout_wav {56588}; // "belt/fadeout.wav"
+constexpr game::StrImm belt_use_wav {56576}; // "belt/use.wav"
+constexpr game::StrImm bf_nl {53897}; // "bf\n"
+constexpr game::StrImm blew_up_nl {56668}; // " blew up\n"
+constexpr game::StrImm boss2 {55734}; // "boss2"
+constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
+constexpr game::StrImm burst_into_flames_nl {56682}; // " burst into flames\n"
+constexpr game::StrImm can_t_exist_on_slime_alone {56680}; // " can't exist on slime alone\n"
+constexpr game::StrImm changed_teams_nl {56635}; // " changed teams\n"
+constexpr game::StrImm changelevel_trigger_doesn_t_have_map {56536}; // "changelevel trigger doesn't have map"
+constexpr game::StrImm checks_his_glasses_nl {56640}; // " checks his glasses\n"
+constexpr game::StrImm checks_if_his_weapon_is_loaded {56638}; // " checks if his weapon is loaded\n"
+constexpr game::StrImm congratulations_you_are_victorious_nl {56528}; // "Congratulations!  You are victorious!\nThe minions of Qua..."
+constexpr game::StrImm coop_spawn_every_start_taken_beside {56546}; // "coop spawn: every start taken; beside one at %s\n"
+constexpr game::StrImm deep_within_the_bowels_of_the {56517}; // "Deep within the bowels of the\nResearch Facility, you dis..."
+constexpr game::StrImm despite_the_awful_might_of_the {56515}; // "Despite the awful might of the Elder\nWorld, you have ach..."
+constexpr game::StrImm did_the_rhumba_with {56647}; // " did the rhumba with "
+constexpr game::StrImm died_nl {56685}; // " died\n"
+constexpr game::StrImm discharges_into_the_water_nl {56633}; // " discharges into the water.\n"
+constexpr game::StrImm disconnect_nl_menu_credits_nl {56506}; // "disconnect\nmenu_credits\n"
+constexpr game::StrImm dm_spawn_every_start_taken_beside {56545}; // "dm spawn: every start taken; beside one at %s (%.0f units..."
+constexpr game::StrImm doxhandmelee_invalid_hand {56688}; // "'DoXHandMelee': Invalid hand '"
+constexpr game::StrImm doxhandmeleeimpl_invalid_hand {56686}; // "'DoXHandMeleeImpl': Invalid hand '"
+constexpr game::StrImm e1m1 {56156}; // "e1m1"
+constexpr game::StrImm e2m1 {56556}; // "e2m1"
+constexpr game::StrImm e3m1 {56557}; // "e3m1"
+constexpr game::StrImm e4m1 {56558}; // "e4m1"
+constexpr game::StrImm empathy_shields_are_running_out_nl {56583}; // "Empathy Shields are running out\n"
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm entered_the_game_nl {56592}; // " entered the game\n"
+constexpr game::StrImm exited_the_level_nl {56531}; // " exited the level\n"
+constexpr game::StrImm explo_box {55113}; // "explo_box"
+constexpr game::StrImm falling {56575}; // "falling"
+constexpr game::StrImm feels {56644}; // " feels "
+constexpr game::StrImm fell_into_a_deep_and_dark {56673}; // " fell into a deep and dark crevasse"
+constexpr game::StrImm fell_to_his_death_nl {56670}; // " fell to his death\n"
+constexpr game::StrImm findintermission_no_spot {56505}; // "FindIntermission: no spot"
+constexpr game::StrImm fisthit_wav {53746}; // "fisthit.wav"
+constexpr game::StrImm frags_nl {56594}; // " frags\n"
+constexpr game::StrImm fries_in_hephaestus_fury_nl {56667}; // " fries in Hephaestus' fury\n"
+constexpr game::StrImm gets_a_frag_for_the_other {56641}; // " gets a frag for the other team\n"
+constexpr game::StrImm got_too_friendly_with {56646}; // " got too friendly with "
+constexpr game::StrImm gulped_a_load_of_slime_nl {56679}; // " gulped a load of slime\n"
+constexpr game::StrImm headbutt_s_2f_m_s {56689}; // "headbutt %s, %.2f m/s"
+constexpr game::StrImm hub {56534}; // "hub"
+constexpr game::StrImm if_you_can_find_the_source {56526}; // "If you can find the source of the\nportal's power, you ca..."
+constexpr game::StrImm info_intermission {56502}; // "info_intermission"
+constexpr game::StrImm info_player_coop {55342}; // "info_player_coop"
+constexpr game::StrImm info_player_deathmatch {56544}; // "info_player_deathmatch"
+constexpr game::StrImm info_player_start {56503}; // "info_player_start"
+constexpr game::StrImm info_player_start2 {56550}; // "info_player_start2"
+constexpr game::StrImm info_player_team1 {56547}; // "info_player_team1"
+constexpr game::StrImm info_player_team2 {56548}; // "info_player_team2"
+constexpr game::StrImm items_damage2_wav {54017}; // "items/damage2.wav"
+constexpr game::StrImm items_inv2_wav {54012}; // "items/inv2.wav"
+constexpr game::StrImm items_inv3_wav {54013}; // "items/inv3.wav"
+constexpr game::StrImm items_protect2_wav {54004}; // "items/protect2.wav"
+constexpr game::StrImm items_suit2_wav {54008}; // "items/suit2.wav"
+constexpr game::StrImm knight_sword1_wav {54513}; // "knight/sword1.wav"
+constexpr game::StrImm left_the_game_with {56593}; // " left the game with "
+constexpr game::StrImm loses_another_friend_nl {56642}; // " loses another friend\n"
+constexpr game::StrImm maps_e1m7_bsp {56507}; // "maps/e1m7.bsp"
+constexpr game::StrImm maps_e2m6_bsp {56510}; // "maps/e2m6.bsp"
+constexpr game::StrImm maps_e3m6_bsp {56512}; // "maps/e3m6.bsp"
+constexpr game::StrImm maps_e4m7_bsp {56514}; // "maps/e4m7.bsp"
+constexpr game::StrImm maps_hip1m1_bsp {56498}; // "maps/hip1m1.bsp"
+constexpr game::StrImm maps_hip1m4_bsp {56516}; // "maps/hip1m4.bsp"
+constexpr game::StrImm maps_hip2m1_bsp {56499}; // "maps/hip2m1.bsp"
+constexpr game::StrImm maps_hip2m5_bsp {56518}; // "maps/hip2m5.bsp"
+constexpr game::StrImm maps_hip3m1_bsp {56500}; // "maps/hip3m1.bsp"
+constexpr game::StrImm maps_hipdm1_bsp {56574}; // "maps/hipdm1.bsp"
+constexpr game::StrImm maps_hipend_bsp {56520}; // "maps/hipend.bsp"
+constexpr game::StrImm maps_mgend_bsp {56535}; // "maps/mgend.bsp"
+constexpr game::StrImm maps_r1m7_bsp {56522}; // "maps/r1m7.bsp"
+constexpr game::StrImm maps_r2m1_bsp {56501}; // "maps/r2m1.bsp"
+constexpr game::StrImm maps_start_bsp {53881}; // "maps/start.bsp"
+constexpr game::StrImm mg3_qc_lavasuit_wearing_out {56581}; // "$mg3_qc_lavasuit_wearing_out"
+constexpr game::StrImm misc_outwater_wav {56564}; // "misc/outwater.wav"
+constexpr game::StrImm misc_water1_wav {56559}; // "misc/water1.wav"
+constexpr game::StrImm misc_water2_wav {56560}; // "misc/water2.wav"
+constexpr game::StrImm misc_wetsuit_wav {56571}; // "misc/wetsuit.wav"
+constexpr game::StrImm monster_dog {53519}; // "monster_dog"
+constexpr game::StrImm monster_lava_man {53859}; // "monster_lava_man"
+constexpr game::StrImm monster_ogre {53624}; // "monster_ogre"
+constexpr game::StrImm monster_oldone {53858}; // "monster_oldone"
+constexpr game::StrImm monster_shalrath {53653}; // "monster_shalrath"
+constexpr game::StrImm monster_tarbaby {53521}; // "monster_tarbaby"
+constexpr game::StrImm mows_down_a_teammate_nl {56639}; // " mows down a teammate\n"
+constexpr game::StrImm n0 {53525}; // "0"
+constexpr game::StrImm nl {53510}; // "\n"
+constexpr game::StrImm now_you_have_all_four_runes {56525}; // "Now, you have all four Runes. You sense\ntremendous invis..."
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm player_gasp1_wav {54521}; // "player/gasp1.wav"
+constexpr game::StrImm player_gasp2_wav {54522}; // "player/gasp2.wav"
+constexpr game::StrImm player_h2ojump_wav {56590}; // "player/h2ojump.wav"
+constexpr game::StrImm player_inh2o_wav {56566}; // "player/inh2o.wav"
+constexpr game::StrImm player_inlava_wav {56565}; // "player/inlava.wav"
+constexpr game::StrImm player_land2_wav {56591}; // "player/land2.wav"
+constexpr game::StrImm player_land_wav {53912}; // "player/land.wav"
+constexpr game::StrImm player_plyrjmp8_wav {56561}; // "player/plyrjmp8.wav"
+constexpr game::StrImm player_slimbrn2_wav {56567}; // "player/slimbrn2.wav"
+constexpr game::StrImm player_tornoff2_wav {55763}; // "player/tornoff2.wav"
+constexpr game::StrImm power_shield {56675}; // "power_shield"
+constexpr game::StrImm progs_eyes_mdl {56552}; // "progs/eyes.mdl"
+constexpr game::StrImm progs_player_mdl {55482}; // "progs/player.mdl"
+constexpr game::StrImm protection_is_almost_burned_out_nl {56578}; // "Protection is almost burned out\n"
+constexpr game::StrImm proximity_grenade {54665}; // "proximity_grenade"
+constexpr game::StrImm qc_mg1_endtext_all_runes {56524}; // "$qc_mg1_endtext_all_runes"
+constexpr game::StrImm quad_damage_is_wearing_off_nl {56579}; // "Quad Damage is wearing off\n"
+constexpr game::StrImm quote {56687}; // "'"
+constexpr game::StrImm restart_nl {56537}; // "restart\n"
+constexpr game::StrImm ring_of_shadows_magic_is_fading {56577}; // "Ring of Shadows magic is fading\n"
+constexpr game::StrImm rode_a_rocket_to_hell_nl {56659}; // " rode a rocket to hell\n"
+constexpr game::StrImm s {56655}; // "'s "
+constexpr game::StrImm s_bomb_nl {56648}; // "'s bomb\n"
+constexpr game::StrImm s_discharge_nl {56652}; // "'s discharge\n"
+constexpr game::StrImm s_grenade_nl {56651}; // "'s grenade\n"
+constexpr game::StrImm s_pain_nl {56645}; // "'s pain\n"
+constexpr game::StrImm s_rocket_nl {56625}; // "'s rocket\n"
+constexpr game::StrImm s_telefrag_nl {56632}; // "'s telefrag\n"
+constexpr game::StrImm satan_s_power_deflects {56631}; // "Satan's power deflects "
+constexpr game::StrImm secret2 {55746}; // "secret2"
+constexpr game::StrImm selectspawnpoint_deathmatch_no_info {56549}; // "SelectSpawnPoint: deathmatch, no info_player_deathmatch: ..."
+constexpr game::StrImm shares {56643}; // " shares "
+constexpr game::StrImm shield_fadeout_wav {56585}; // "shield/fadeout.wav"
+constexpr game::StrImm shield_failing_nl {56584}; // "Shield failing...\n"
+constexpr game::StrImm shield_lost_nl {56586}; // "Shield Lost.\n"
+constexpr game::StrImm skill {51107}; // "skill"
+constexpr game::StrImm sleeps_with_the_fishes_nl {56677}; // " sleeps with the fishes\n"
+constexpr game::StrImm space {53739}; // " "
+constexpr game::StrImm start {54065}; // "start"
+constexpr game::StrImm sucks_it_down_nl {56678}; // " sucks it down\n"
+constexpr game::StrImm suicides_nl {56539}; // " suicides\n"
+constexpr game::StrImm teledeath {56628}; // "teledeath"
+constexpr game::StrImm teledeath2 {56630}; // "teledeath2"
+constexpr game::StrImm testplayerstart {56504}; // "testplayerstart"
+constexpr game::StrImm the_charred_viscera_of_diabolic_horrors {56513}; // "The charred viscera of diabolic horrors\nbubble viscously..."
+constexpr game::StrImm the_rune_of_black_magic_throbs {56511}; // "The Rune of Black Magic throbs evilly in\nyour hand and w..."
+constexpr game::StrImm tried_to_change_teams_nl {56636}; // " tried to change teams\n"
+constexpr game::StrImm tries_to_put_the_pin_back {56634}; // " tries to put the pin back in\n"
+constexpr game::StrImm trigger_changelevel {55380}; // "trigger_changelevel"
+constexpr game::StrImm trigger_deathpit {56672}; // "trigger_deathpit"
+constexpr game::StrImm trigger_fogcontroller {56530}; // "trigger_fogcontroller"
+constexpr game::StrImm turned_into_hot_slag_nl {56683}; // " turned into hot slag\n"
+constexpr game::StrImm vengeance {53700}; // "Vengeance"
+constexpr game::StrImm victory_the_overlord_s_mangled_nl {56523}; // "Victory! The Overlord's mangled\nremains are the evidence..."
+constexpr game::StrImm visits_the_volcano_god_nl {56684}; // " visits the Volcano God\n"
+constexpr game::StrImm vr_dm_beside {56543}; // "vr_dm_beside"
+constexpr game::StrImm vrcalibration {56532}; // "vrcalibration"
+constexpr game::StrImm vrstart {56533}; // "vrstart"
+constexpr game::StrImm vrtutorial {54064}; // "vrtutorial"
+constexpr game::StrImm warning_putclientinserver_no_info_player {56551}; // "WARNING: PutClientInServer: no info_player_start on level"
+constexpr game::StrImm was_blown_up_by_a_demo {56657}; // " was blown up by a demo dog\n"
+constexpr game::StrImm was_burned_to_a_crisp_nl {56666}; // " was burned to a crisp\n"
+constexpr game::StrImm was_destroyed_by_an_ogre_nl {56660}; // " was destroyed by an Ogre\n"
+constexpr game::StrImm was_exploded_by_a_vore_nl {56663}; // " was exploded by a Vore\n"
+constexpr game::StrImm was_gibbed_by {56650}; // " was gibbed by "
+constexpr game::StrImm was_killed_by {56654}; // " was killed by "
+constexpr game::StrImm was_mauled_by_a_rottweiler_nl {56658}; // " was mauled by a Rottweiler\n"
+constexpr game::StrImm was_purged_by_the_vengeance_sphere {56674}; // " was purged by the Vengeance Sphere\n"
+constexpr game::StrImm was_radiated_by {56653}; // " was radiated by "
+constexpr game::StrImm was_slimed_by_a_spawn_nl {56665}; // " was slimed by a Spawn\n"
+constexpr game::StrImm was_slimed_nl {56664}; // " was slimed\n"
+constexpr game::StrImm was_smashed_by {56676}; // " was smashed by "
+constexpr game::StrImm was_squished_nl {56669}; // " was squished\n"
+constexpr game::StrImm was_swatted_by_a_vore_nl {56662}; // " was swatted by a Vore\n"
+constexpr game::StrImm was_telefragged_by {56629}; // " was telefragged by "
+constexpr game::StrImm waterjump_climbed_out_by_hand_g {56570}; // "waterjump: climbed out by hand %g, the top %.1f above the..."
+constexpr game::StrImm waterjump_out_of_the_water_at {56569}; // "waterjump: out of the water at %v\n"
+constexpr game::StrImm you_have_suicided_too_much_already {56538}; // "You have suicided too much already.\n"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -450,7 +636,7 @@ void ArrayGet_VR_OBIT_WEAPONS (float __indexg)
 			QCPP_RETURNG(g::VR_OBIT_WEAPONS_ + 59); return;
 		}
 	}
-	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 60.0f));
+	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 60.0f));
 	QCPP_RETURNG(g::VR_OBIT_WEAPONS_ + 59); return;
 }
 
@@ -699,7 +885,7 @@ void ArrayGet_VR_OBIT_MONSTERS (float __indexg)
 			QCPP_RETURNG(g::VR_OBIT_MONSTERS_ + 47); return;
 		}
 	}
-	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 48.0f));
+	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 48.0f));
 	QCPP_RETURNG(g::VR_OBIT_MONSTERS_ + 47); return;
 }
 
@@ -798,7 +984,7 @@ void ArrayGet_VR_OBIT_TRAPS (float __indexg)
 			QCPP_RETURNG(g::VR_OBIT_TRAPS_ + 17); return;
 		}
 	}
-	bi::error (bi::sprintf (QSTRS(76598, "bounds check failed (0 <= %g < %g is false)\n"), __indexg, 18.0f));
+	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 18.0f));
 	QCPP_RETURNG(g::VR_OBIT_TRAPS_ + 17); return;
 }
 
@@ -1079,7 +1265,7 @@ void OnLoadGame ()
 	// WeaponInst_RepairAll(); // weapon references that are no records made records again (embedbay: vr_weaponinst.qc)
 	qc::WeaponInst_RepairAll();
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// while(p)
 	for (;;)
 	{
@@ -1100,7 +1286,7 @@ void OnLoadGame ()
 		// WeaponInst_OwnedSync(p, FALSE); // the variants his weapons are his (an older save's: owned from them)
 		qc::WeaponInst_OwnedSync(Ent (p), G->cVR_OffHand);
 		// p = VR_NextPlayer(p);
-		p = bi::find (Ent (p), fld::classname, QSTRS(53483, "player")).ofs ();
+		p = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
 	}
 	// }
 	// }
@@ -1138,7 +1324,7 @@ void SetNewParms ()
 	// parm3 = 0;
 	G->parm3 = 0.0f;
 	// parm4 = mapname == "vrtutorial" ? 0 : 25; // (the tutorial: no shells until its range)
-	if (QCPP_SEQ(G->mapname, QSTR(54064, "vrtutorial")))
+	if (QCPP_SEQ(G->mapname, qstr::vrtutorial))
 	{
 		ternary = 0.0f;
 	}
@@ -1335,38 +1521,38 @@ void DecodeLevelParms ()
 	if (!G->deathmatch && !qc::AD_Rules())
 	{
 		// if(world.model == "maps/start.bsp")
-		if (QCPP_SEQ(E(G->world)->model, QSTR(53881, "maps/start.bsp")))
+		if (QCPP_SEQ(E(G->world)->model, qstr::maps_start_bsp))
 		{
 			// SetNewParms();        // take away all stuff on starting new episode
 			qc::SetNewParms();
 		}
 		// if(world.model == "maps/start.bsp" && !AD_Rules()) // (AD support, as above)
 	}
-	if (QCPP_SEQ(E(G->world)->model, QSTR(53881, "maps/start.bsp")) && !qc::AD_Rules())
+	if (QCPP_SEQ(E(G->world)->model, qstr::maps_start_bsp) && !qc::AD_Rules())
 	{
 		// SetNewParms();      // take away all stuff on starting new episode
 		qc::SetNewParms();
 	}
 	// if(world.model == "maps/hip1m1.bsp")
-	if (QCPP_SEQ(E(G->world)->model, QSTR(56498, "maps/hip1m1.bsp")))
+	if (QCPP_SEQ(E(G->world)->model, qstr::maps_hip1m1_bsp))
 	{
 		// SetNewParms();      // take away all stuff on starting new episode
 		qc::SetNewParms();
 	}
 	// if(world.model == "maps/hip2m1.bsp")
-	if (QCPP_SEQ(E(G->world)->model, QSTR(56499, "maps/hip2m1.bsp")))
+	if (QCPP_SEQ(E(G->world)->model, qstr::maps_hip2m1_bsp))
 	{
 		// SetNewParms();      // take away all stuff on starting new episode
 		qc::SetNewParms();
 	}
 	// if(world.model == "maps/hip3m1.bsp")
-	if (QCPP_SEQ(E(G->world)->model, QSTR(56500, "maps/hip3m1.bsp")))
+	if (QCPP_SEQ(E(G->world)->model, qstr::maps_hip3m1_bsp))
 	{
 		// SetNewParms();      // take away all stuff on starting new episode
 		qc::SetNewParms();
 	}
 	// if(world.model == "maps/r2m1.bsp" && !deathmatch)
-	if (QCPP_SEQ(E(G->world)->model, QSTR(56501, "maps/r2m1.bsp")) && (!G->deathmatch))
+	if (QCPP_SEQ(E(G->world)->model, qstr::maps_r2m1_bsp) && (!G->deathmatch))
 	{
 		// SetNewParms(); // PGM - 01/29 change to have level 8 reset all your stuff.
 		qc::SetNewParms();
@@ -1659,7 +1845,7 @@ Ent FindIntermission ()
 	float cyc;
 	int spot;
 	// spot = find(world, classname, "info_intermission");
-	spot = bi::find (G->world, fld::classname, QSTRS(56502, "info_intermission")).ofs ();
+	spot = bi::find (G->world, fld::classname, qstr::info_intermission).ofs ();
 	// if(spot)
 	if (spot)
 	{
@@ -1671,12 +1857,12 @@ Ent FindIntermission ()
 			frame.loop ();
 			if (!(cyc > 1.0f)) break;
 			// spot = find(spot, classname, "info_intermission");
-			spot = bi::find (Ent (spot), fld::classname, QSTRS(56502, "info_intermission")).ofs ();
+			spot = bi::find (Ent (spot), fld::classname, qstr::info_intermission).ofs ();
 			// if(!spot)
 			if (!spot)
 			{
 				// spot = find(spot, classname, "info_intermission");
-				spot = bi::find (Ent (spot), fld::classname, QSTRS(56502, "info_intermission")).ofs ();
+				spot = bi::find (Ent (spot), fld::classname, qstr::info_intermission).ofs ();
 			}
 			// cyc = cyc - 1;
 			cyc = cyc - 1.0f;
@@ -1686,7 +1872,7 @@ Ent FindIntermission ()
 		return Ent (spot);
 	}
 	// spot = find(world, classname, "info_player_start");
-	spot = bi::find (G->world, fld::classname, QSTRS(56503, "info_player_start")).ofs ();
+	spot = bi::find (G->world, fld::classname, qstr::info_player_start).ofs ();
 	// if(spot)
 	if (spot)
 	{
@@ -1694,7 +1880,7 @@ Ent FindIntermission ()
 		return Ent (spot);
 	}
 	// spot = find(world, classname, "testplayerstart");
-	spot = bi::find (G->world, fld::classname, QSTRS(56504, "testplayerstart")).ofs ();
+	spot = bi::find (G->world, fld::classname, qstr::testplayerstart).ofs ();
 	// if(spot)
 	if (spot)
 	{
@@ -1702,7 +1888,7 @@ Ent FindIntermission ()
 		return Ent (spot);
 	}
 	// objerror ("FindIntermission: no spot");
-	bi::objerror (QSTRS(56505, "FindIntermission: no spot"));
+	bi::objerror (qstr::findintermission_no_spot);
 	// return world;
 	return G->world;
 }
@@ -1800,20 +1986,20 @@ void ExitIntermission ()
 			}
 			qc::WriteString(G->VR_ATT_DAGGER_, Str (ternary));
 			// MG_intermissiontext = "";
-			G->MG_intermissiontext = QSTRS(53425, "");
+			G->MG_intermissiontext = qstr::empty;
 			// return;
 			return;
 		}
 		// if(MG_WorldCampaign() && nextmap == "start" && !coop) { localcmd("disconnect\nmenu_credits\n"); return; }
 		t0 = qc::MG_WorldCampaign();
-		t0 = t0 && QCPP_SEQ(G->nextmap, QSTR(54065, "start"));
+		t0 = t0 && QCPP_SEQ(G->nextmap, qstr::start);
 		if (t0 && (!G->coop))
 		{
-			bi::localcmd (QSTRS(56506, "disconnect\nmenu_credits\n"));
+			bi::localcmd (qstr::disconnect_nl_menu_credits_nl);
 			return;
 		}
 		// if(world.model == "maps/e1m7.bsp")
-		if (QCPP_SEQ(E(G->world)->model, QSTR(56507, "maps/e1m7.bsp")))
+		if (QCPP_SEQ(E(G->world)->model, qstr::maps_e1m7_bsp))
 		{
 			// WriteByte(MSG_ALL, SVC_CDTRACK);
 			qc::WriteByte(G->VR_ATT_DAGGER_, G->FL_MONSTER_);
@@ -1828,19 +2014,19 @@ void ExitIntermission ()
 				// WriteByte(MSG_ALL, SVC_FINALE);
 				qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 				// WriteString(MSG_ALL, "As the corpse of the monstrous entity\nChthon sinks back into the lava whence\nit rose, you grip the Rune of Earth\nMagic tightly. Now tha
-				qc::WriteString(G->VR_ATT_DAGGER_, QSTRS(56508, "As the corpse of the monstrous entity\nChthon sinks back into..."));
+				qc::WriteString(G->VR_ATT_DAGGER_, qstr::as_the_corpse_of_the_monstrous);
 				// return;
 				return;
 			}
 			// WriteByte(MSG_ALL, SVC_FINALE);
 			qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 			// WriteString(MSG_ALL, "As the corpse of the monstrous entity\nChthon sinks back into the lava whence\nit rose, you grip the Rune of Earth\nMagic tightly. Now tha
-			qc::WriteString(G->VR_ATT_DAGGER_, QSTRS(56509, "As the corpse of the monstrous entity\nChthon sinks back into..."));
+			qc::WriteString(G->VR_ATT_DAGGER_, qstr::as_the_corpse_of_the_monstrous_2);
 			// return;
 			return;
 		}
 		// else if(world.model == "maps/e2m6.bsp")
-		if (QCPP_SEQ(E(G->world)->model, QSTR(56510, "maps/e2m6.bsp")))
+		if (QCPP_SEQ(E(G->world)->model, qstr::maps_e2m6_bsp))
 		{
 			// WriteByte(MSG_ALL, SVC_CDTRACK);
 			qc::WriteByte(G->VR_ATT_DAGGER_, G->FL_MONSTER_);
@@ -1851,12 +2037,12 @@ void ExitIntermission ()
 			// WriteByte(MSG_ALL, SVC_FINALE);
 			qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 			// WriteString(MSG_ALL, "The Rune of Black Magic throbs evilly in\nyour hand and whispers dark thoughts\ninto your brain. You learn the inmost\nlore of the Hell-Mo
-			qc::WriteString(G->VR_ATT_DAGGER_, QSTRS(56511, "The Rune of Black Magic throbs evilly in\nyour hand and whisp..."));
+			qc::WriteString(G->VR_ATT_DAGGER_, qstr::the_rune_of_black_magic_throbs);
 			// return;
 			return;
 		}
 		// else if(world.model == "maps/e3m6.bsp")
-		if (QCPP_SEQ(E(G->world)->model, QSTR(56512, "maps/e3m6.bsp")))
+		if (QCPP_SEQ(E(G->world)->model, qstr::maps_e3m6_bsp))
 		{
 			// WriteByte(MSG_ALL, SVC_CDTRACK);
 			qc::WriteByte(G->VR_ATT_DAGGER_, G->FL_MONSTER_);
@@ -1867,12 +2053,12 @@ void ExitIntermission ()
 			// WriteByte(MSG_ALL, SVC_FINALE);
 			qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 			// WriteString(MSG_ALL, "The charred viscera of diabolic horrors\nbubble viscously as you seize the Rune\nof Hell Magic. Its heat scorches your\nhand, and its terr
-			qc::WriteString(G->VR_ATT_DAGGER_, QSTRS(56513, "The charred viscera of diabolic horrors\nbubble viscously as ..."));
+			qc::WriteString(G->VR_ATT_DAGGER_, qstr::the_charred_viscera_of_diabolic_horrors);
 			// return;
 			return;
 		}
 		// else if(world.model == "maps/e4m7.bsp")
-		if (QCPP_SEQ(E(G->world)->model, QSTR(56514, "maps/e4m7.bsp")))
+		if (QCPP_SEQ(E(G->world)->model, qstr::maps_e4m7_bsp))
 		{
 			// WriteByte(MSG_ALL, SVC_CDTRACK);
 			qc::WriteByte(G->VR_ATT_DAGGER_, G->FL_MONSTER_);
@@ -1883,12 +2069,12 @@ void ExitIntermission ()
 			// WriteByte(MSG_ALL, SVC_FINALE);
 			qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 			// WriteString(MSG_ALL, "Despite the awful might of the Elder\nWorld, you have achieved the Rune of\nElder Magic, capstone of all types of\narcane wisdom. Beyond g
-			qc::WriteString(G->VR_ATT_DAGGER_, QSTRS(56515, "Despite the awful might of the Elder\nWorld, you have achieve..."));
+			qc::WriteString(G->VR_ATT_DAGGER_, qstr::despite_the_awful_might_of_the);
 			// return;
 			return;
 		}
 		// if(world.model == "maps/hip1m4.bsp")
-		if (QCPP_SEQ(E(G->world)->model, QSTR(56516, "maps/hip1m4.bsp")))
+		if (QCPP_SEQ(E(G->world)->model, qstr::maps_hip1m4_bsp))
 		{
 			// WriteByte(MSG_ALL, SVC_CDTRACK);
 			qc::WriteByte(G->VR_ATT_DAGGER_, G->FL_MONSTER_);
@@ -1899,12 +2085,12 @@ void ExitIntermission ()
 			// WriteByte(MSG_ALL, SVC_FINALE);
 			qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 			// WriteString(MSG_ALL, "Deep within the bowels of the\nResearch Facility, you discover the\npassage that the followers of Quake\nhave used to enter our world.\nTh
-			qc::WriteString(G->VR_ATT_DAGGER_, QSTRS(56517, "Deep within the bowels of the\nResearch Facility, you discove..."));
+			qc::WriteString(G->VR_ATT_DAGGER_, qstr::deep_within_the_bowels_of_the);
 			// return;
 			return;
 		}
 		// else if(world.model == "maps/hip2m5.bsp")
-		if (QCPP_SEQ(E(G->world)->model, QSTR(56518, "maps/hip2m5.bsp")))
+		if (QCPP_SEQ(E(G->world)->model, qstr::maps_hip2m5_bsp))
 		{
 			// WriteByte(MSG_ALL, SVC_CDTRACK);
 			qc::WriteByte(G->VR_ATT_DAGGER_, G->FL_MONSTER_);
@@ -1915,12 +2101,12 @@ void ExitIntermission ()
 			// WriteByte(MSG_ALL, SVC_FINALE);
 			qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 			// WriteString(MSG_ALL, "After destroying the power generator,\nyou pass beyond the gate of Mortum's\nKeep.  A wave of nausea suddenly flows\nover you and you find
-			qc::WriteString(G->VR_ATT_DAGGER_, QSTRS(56519, "After destroying the power generator,\nyou pass beyond the ga..."));
+			qc::WriteString(G->VR_ATT_DAGGER_, qstr::after_destroying_the_power_generator_nl);
 			// return;
 			return;
 		}
 		// else if(world.model == "maps/hipend.bsp")
-		if (QCPP_SEQ(E(G->world)->model, QSTR(56520, "maps/hipend.bsp")))
+		if (QCPP_SEQ(E(G->world)->model, qstr::maps_hipend_bsp))
 		{
 			// WriteByte(MSG_ALL, SVC_CDTRACK);
 			qc::WriteByte(G->VR_ATT_DAGGER_, G->FL_MONSTER_);
@@ -1931,17 +2117,17 @@ void ExitIntermission ()
 			// WriteByte(MSG_ALL, SVC_FINALE);
 			qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 			// WriteString(MSG_ALL, "After the last echoes of Armagon's\ndeath yell fade away, you breathe a\nheavy sigh of relief.  With the loss\nof his magic, Armagon's for
-			qc::WriteString(G->VR_ATT_DAGGER_, QSTRS(56521, "After the last echoes of Armagon's\ndeath yell fade away, you..."));
+			qc::WriteString(G->VR_ATT_DAGGER_, qstr::after_the_last_echoes_of_armagon);
 			// return;
 			return;
 		}
 		// else if(world.model == "maps/r1m7.bsp")
-		if (QCPP_SEQ(E(G->world)->model, QSTR(56522, "maps/r1m7.bsp")))
+		if (QCPP_SEQ(E(G->world)->model, qstr::maps_r1m7_bsp))
 		{
 			// WriteByte(MSG_ALL, SVC_FINALE);
 			qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 			// WriteString(MSG_ALL, "Victory! The Overlord's mangled\nremains are the evidence.  His evil\nWrath army?  Cast out to wander\naimlessly throughout time.\n\nAs th
-			qc::WriteString(G->VR_ATT_DAGGER_, QSTRS(56523, "Victory! The Overlord's mangled\nremains are the evidence.  H..."));
+			qc::WriteString(G->VR_ATT_DAGGER_, qstr::victory_the_overlord_s_mangled_nl);
 			// return;
 			return;
 		}
@@ -1953,11 +2139,11 @@ void ExitIntermission ()
 	{
 		// if(MG_WorldCampaign() && nextmap == "start" && !coop) { localcmd("disconnect\nmenu_credits\n"); return; }
 		t0 = qc::MG_WorldCampaign();
-		t0 = t0 && QCPP_SEQ(G->nextmap, QSTR(54065, "start"));
+		t0 = t0 && QCPP_SEQ(G->nextmap, qstr::start);
 		t1 = !G->coop;
 		if (t0 && t1)
 		{
-			bi::localcmd (QSTRS(56506, "disconnect\nmenu_credits\n"));
+			bi::localcmd (qstr::disconnect_nl_menu_credits_nl);
 			return;
 		}
 		// if(!cvar_hget(cvarh_registered))
@@ -2002,43 +2188,43 @@ void ExitIntermission ()
 			t0 = qc::MG1_Campaign() != 0.0f;
 			if (QI(t0))
 			{
-				ternary_77502 = QSTR(56524, "$qc_mg1_endtext_all_runes");
+				ternary_77502 = qstr::qc_mg1_endtext_all_runes.id ();
 			}
 			else
 			{
-				ternary_77502 = QSTR(56525, "Now, you have all four Runes. You sense\ntremendous invisible...");
+				ternary_77502 = qstr::now_you_have_all_four_runes.id ();
 			}
 			qc::WriteString(G->VR_ATT_DAGGER_, Str (ternary_77502));
 			// return;
 			return;
 		}
 		// if(world.model == "maps/hip1m4.bsp")
-		if (QCPP_SEQ(E(G->world)->model, QSTR(56516, "maps/hip1m4.bsp")))
+		if (QCPP_SEQ(E(G->world)->model, qstr::maps_hip1m4_bsp))
 		{
 			// WriteByte(MSG_ALL, SVC_FINALE);
 			qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 			// WriteString(MSG_ALL, "If you can find the source of the\nportal's power, you can shut it\ndown--possibly forever!  With only a\nmoment's consideration for your 
-			qc::WriteString(G->VR_ATT_DAGGER_, QSTRS(56526, "If you can find the source of the\nportal's power, you can sh..."));
+			qc::WriteString(G->VR_ATT_DAGGER_, qstr::if_you_can_find_the_source);
 			// return;
 			return;
 		}
 		// else if(world.model == "maps/hip2m5.bsp")
-		if (QCPP_SEQ(E(G->world)->model, QSTR(56518, "maps/hip2m5.bsp")))
+		if (QCPP_SEQ(E(G->world)->model, qstr::maps_hip2m5_bsp))
 		{
 			// WriteByte(MSG_ALL, SVC_FINALE);
 			qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 			// WriteString(MSG_ALL, "After what seems like an eternity,\nyou feel the presence of a diabolical\nintelligence.  You are held helpless\nfor a moment as your mind
-			qc::WriteString(G->VR_ATT_DAGGER_, QSTRS(56527, "After what seems like an eternity,\nyou feel the presence of ..."));
+			qc::WriteString(G->VR_ATT_DAGGER_, qstr::after_what_seems_like_an_eternity);
 			// return;
 			return;
 		}
 		// else if(world.model == "maps/hipend.bsp")
-		if (QCPP_SEQ(E(G->world)->model, QSTR(56520, "maps/hipend.bsp")))
+		if (QCPP_SEQ(E(G->world)->model, qstr::maps_hipend_bsp))
 		{
 			// WriteByte(MSG_ALL, SVC_FINALE);
 			qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 			// WriteString(MSG_ALL, "Congratulations!  You are victorious!\nThe minions of Quake have once again\nfallen before your mighty hand.\nIs this the last you will se
-			qc::WriteString(G->VR_ATT_DAGGER_, QSTRS(56528, "Congratulations!  You are victorious!\nThe minions of Quake h..."));
+			qc::WriteString(G->VR_ATT_DAGGER_, qstr::congratulations_you_are_victorious_nl);
 			// intermission_exittime = time + 10000000;  // never allow exit
 			G->intermission_exittime = G->time + 10000000.0f;
 			// return;
@@ -2114,12 +2300,12 @@ void execute_changelevel (Ent self)
 	// entity pos = FindIntermission();
 	pos = qc::FindIntermission().ofs ();
 	// if(pos.target != "") {
-	if (QI(QCPP_SNE(E(pos)->target, QSTR(53425, ""))))
+	if (QI(QCPP_SNE(E(pos)->target, qstr::empty)))
 	{
 		// fogsettings = find(world, targetname, pos.target);
 		fogsettings = bi::find (G->world, fld::targetname, E(pos)->target).ofs ();
 		// if(fogsettings.classname == "trigger_fogcontroller") {
-		if (QCPP_SEQ(E(fogsettings)->classname, QSTR(56530, "trigger_fogcontroller")))
+		if (QCPP_SEQ(E(fogsettings)->classname, qstr::trigger_fogcontroller))
 		{
 			// foundHoneyFogSettings = TRUE;
 			G->foundHoneyFogSettings = G->TRUE_;
@@ -2128,7 +2314,7 @@ void execute_changelevel (Ent self)
 		}
 		// other = VR_Player();
 	}
-	G->other = Ent (bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ());
+	G->other = Ent (bi::find (G->world, fld::classname, qstr::player).ofs ());
 	// while(other != world)
 	for (;;)
 	{
@@ -2165,7 +2351,7 @@ void execute_changelevel (Ent self)
 		t0 = fogsettings != G->world.ofs ();
 		if (QI(t0))
 		{
-			t1 = QI(QCPP_SEQ(E(fogsettings)->classname, QSTR(56530, "trigger_fogcontroller")));
+			t1 = QI(QCPP_SEQ(E(fogsettings)->classname, qstr::trigger_fogcontroller));
 		}
 		if (t0 && QF(t1))
 		{
@@ -2173,7 +2359,7 @@ void execute_changelevel (Ent self)
 			qc::fog_setOverrideConditional(self, G->other, E(fogsettings)->view_ofs, E(fogsettings)->ideal_yaw, 1.0f);
 		}
 		// other = VR_NextPlayer(other);
-		G->other = Ent (bi::find (G->other, fld::classname, QSTRS(53483, "player")).ofs ());
+		G->other = Ent (bi::find (G->other, fld::classname, qstr::player).ofs ());
 	}
 	// }
 	// WriteByte(MSG_ALL, SVC_INTERMISSION);
@@ -2191,7 +2377,7 @@ void changelevel_touch ()
 	float noexit;
 	int t0;
 	// if(other.classname != "player")
-	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player"))))
+	if (QI(QCPP_SNE(E(G->other)->classname, qstr::player)))
 	{
 		// return;
 		return;
@@ -2214,7 +2400,7 @@ void changelevel_touch ()
 	t0 = QI(noexit == 1.0f);
 	if (!t0)
 	{
-		t2 = QCPP_SNE(G->mapname, QSTR(54065, "start"));
+		t2 = QCPP_SNE(G->mapname, qstr::start);
 		t1 = (noexit == 2.0f) && t2;
 	}
 	if (QF(t0) || t1)
@@ -2230,12 +2416,12 @@ void changelevel_touch ()
 		// bprint(other.netname);
 		bi::bprint (E(G->other)->netname);
 		// bprint(" exited the level\n");
-		bi::bprint (QSTRS(56531, " exited the level\n"));
+		bi::bprint (qstr::exited_the_level_nl);
 	}
 	// nextmap = self.map;
 	G->nextmap = E(G->self)->map;
 	// if(mapname == "vrcalibration" && nextmap == "vrstart" && !deathmatch && !coop && !cvar_hget(cvarh_vr_tutorial_started))
-	t0 = QI(QCPP_SEQ(G->mapname, QSTR(56532, "vrcalibration")) && QCPP_SEQ(G->nextmap, QSTR(56533, "vrstart")));
+	t0 = QI(QCPP_SEQ(G->mapname, qstr::vrcalibration) && QCPP_SEQ(G->nextmap, qstr::vrstart));
 	t0 = QI(QF(t0) && (!G->deathmatch));
 	t1 = !G->coop;
 	t0 = QI(QF(t0) && t1);
@@ -2246,20 +2432,20 @@ void changelevel_touch ()
 	if (QF(t0) && t1)
 	{
 		// nextmap = "vrtutorial";
-		G->nextmap = QSTRS(54064, "vrtutorial");
+		G->nextmap = qstr::vrtutorial;
 		// cvar_set("skill", "0");
-		bi::cvar_set (QSTRS(51107, "skill"), QSTRS(53525, "0"));
+		bi::cvar_set (qstr::skill, qstr::n0);
 	}
 	// if(MG3_Campaign() && mapname == "hub" && nextmap == "secret2"
 	t0 = QI(qc::MG3_Campaign());
-	t0 = QI(QF(t0) && QCPP_SEQ(G->mapname, QSTR(56534, "hub")));
-	t0 = QI(QF(t0) && QCPP_SEQ(G->nextmap, QSTR(55746, "secret2")));
+	t0 = QI(QF(t0) && QCPP_SEQ(G->mapname, qstr::hub));
+	t0 = QI(QF(t0) && QCPP_SEQ(G->nextmap, qstr::secret2));
 	// && (serverflags & MG3_SF_BN_NEWGAME) && (serverflags & MG3_SF_BN_ACTIVE))
 	t0 = QI(QF(t0) && (float)((int)G->serverflags & (int)G->QVR_VRBITS0_MAINHAND_RELOADING_));
 	if (QF(t0) && (float)((int)G->serverflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_))
 	{
 		// nextmap = "boss2";
-		G->nextmap = QSTRS(55734, "boss2");
+		G->nextmap = qstr::boss2;
 	}
 	// if(MG_WorldCampaign()) MG_intermissiontext = self.endtext;
 	t0 = QI(qc::MG_WorldCampaign() != 0.0f);
@@ -2272,7 +2458,7 @@ void changelevel_touch ()
 	t1 = QF(t0) != 0.0f;
 	if (QI(t1))
 	{
-		t1 = QCPP_SEQ(E(G->world)->model, QSTR(56535, "maps/mgend.bsp"));
+		t1 = QCPP_SEQ(E(G->world)->model, qstr::maps_mgend_bsp);
 	}
 	if (QF(t0) && t1)
 	{
@@ -2319,7 +2505,7 @@ void trigger_changelevel (Ent self)
 	if (QCPP_SNOT(self->map))
 	{
 		// objerror ("changelevel trigger doesn't have map");
-		bi::objerror (QSTRS(56536, "changelevel trigger doesn't have map"));
+		bi::objerror (qstr::changelevel_trigger_doesn_t_have_map);
 	}
 	// InitTrigger();
 	qc::InitTrigger(self);
@@ -2391,7 +2577,7 @@ void respawn ()
 	// vr_restart_queued = TRUE;
 	G->vr_restart_queued = G->TRUE_;
 	// localcmd ("restart\n");
-	bi::localcmd (QSTRS(56537, "restart\n"));
+	bi::localcmd (qstr::restart_nl);
 	// };
 }
 
@@ -2427,7 +2613,7 @@ void ClientKill ()
 	if (E(G->self)->suicide_count > 3.0f)
 	{
 		// sprint(self, "You have suicided too much already.\n");
-		qc::sprint(G->self, QSTRS(56538, "You have suicided too much already.\n"));
+		qc::sprint(G->self, qstr::you_have_suicided_too_much_already);
 		// return;
 		return;
 	}
@@ -2450,7 +2636,7 @@ void ClientKill ()
 	if (QI(t0))
 	{
 		// vSphere = find(world, classname, "Vengeance");
-		vSphere = bi::find (G->world, fld::classname, QSTRS(53700, "Vengeance")).ofs ();
+		vSphere = bi::find (G->world, fld::classname, qstr::vengeance).ofs ();
 		// while(vSphere)
 		for (;;)
 		{
@@ -2463,14 +2649,14 @@ void ClientKill ()
 				bi::remove (Ent (vSphere));
 			}
 			// vSphere = find(vSphere, classname, "Vengeance");
-			vSphere = bi::find (Ent (vSphere), fld::classname, QSTRS(53700, "Vengeance")).ofs ();
+			vSphere = bi::find (Ent (vSphere), fld::classname, qstr::vengeance).ofs ();
 		}
 		// }
 	}
 	// bprint(self.netname);
 	bi::bprint (E(G->self)->netname);
 	// bprint(" suicides\n");
-	bi::bprint (QSTRS(56539, " suicides\n"));
+	bi::bprint (qstr::suicides_nl);
 	// set_suicide_frame();
 	qc::set_suicide_frame(game::self ());
 	// self.modelindex = modelindex_player;
@@ -2498,7 +2684,7 @@ float VR_DMPlaceBlocked (Ent self, glm::vec3 org)
 		if (!thing) break;
 		// if(thing.classname == "player" && thing != self && thing.health > 0 && thing.deadflag == DEAD_NO)
 		t1 = thing != self.ofs ();
-		t0 = QI(QCPP_SEQ(E(thing)->classname, QSTR(53483, "player")) && t1);
+		t0 = QI(QCPP_SEQ(E(thing)->classname, qstr::player) && t1);
 		if (t0)
 		{
 			t1 = E(thing)->health > 0.0f;
@@ -2644,14 +2830,14 @@ Ent VR_BesideSpotTake (Ent spot)
 	t0 = QCPP_ENOT(G->vr_dm_beside);
 	if (!QI(t0))
 	{
-		t1 = QI(QCPP_SNE(E(G->vr_dm_beside)->classname, QSTR(56543, "vr_dm_beside")));
+		t1 = QI(QCPP_SNE(E(G->vr_dm_beside)->classname, qstr::vr_dm_beside));
 	}
 	if (t0 || QF(t1))
 	{
 		// vr_dm_beside = spawn();
 		G->vr_dm_beside = Ent (bi::spawn ().ofs ());
 		// vr_dm_beside.classname = "vr_dm_beside";
-		G->vr_dm_beside.set (&qfields::classname, QSTRS(56543, "vr_dm_beside"));
+		G->vr_dm_beside.set (&qfields::classname, qstr::vr_dm_beside);
 	}
 	// vr_dm_beside.origin = vr_dm_beside_at;
 	G->vr_dm_beside.set (&qfields::origin, G->vr_dm_beside_at);
@@ -2669,7 +2855,7 @@ Ent VR_DMBesideSpot (Ent self, Ent from)
 	float k;
 	int spot, t0;
 	// if(from.classname != "info_player_deathmatch")
-	if (QI(QCPP_SNE(E(from)->classname, QSTR(56544, "info_player_deathmatch"))))
+	if (QI(QCPP_SNE(E(from)->classname, qstr::info_player_deathmatch)))
 	{
 		// from = world;
 		from = G->world;
@@ -2683,12 +2869,12 @@ Ent VR_DMBesideSpot (Ent self, Ent from)
 		frame.loop ();
 		if (!(k < 64.0f)) break;
 		// spot = find(spot, classname, "info_player_deathmatch");
-		spot = bi::find (Ent (spot), fld::classname, QSTRS(56544, "info_player_deathmatch")).ofs ();
+		spot = bi::find (Ent (spot), fld::classname, qstr::info_player_deathmatch).ofs ();
 		// if(!spot)
 		if (!spot)
 		{
 			// spot = find(world, classname, "info_player_deathmatch");
-			spot = bi::find (G->world, fld::classname, QSTRS(56544, "info_player_deathmatch")).ofs ();
+			spot = bi::find (G->world, fld::classname, qstr::info_player_deathmatch).ofs ();
 			// if(!spot)
 			if (!spot)
 			{
@@ -2704,7 +2890,7 @@ Ent VR_DMBesideSpot (Ent self, Ent from)
 			// vlen(vr_dm_beside_at - spot.origin)));
 			t0 = QI(bi::vtos (G->vr_dm_beside_at).bits ());
 			F(OFS_RETURN) = qbi::vlen(G->vr_dm_beside_at - E(spot)->origin);
-			bi::dprint (bi::sprintf (QSTRS(56545, "dm spawn: every start taken; beside one at %s (%.0f units fr..."), t0, F(OFS_RETURN)));
+			bi::dprint (bi::sprintf (qstr::dm_spawn_every_start_taken_beside, t0, F(OFS_RETURN)));
 			// return VR_BesideSpotTake(spot);
 			return qc::VR_BesideSpotTake(Ent (spot));
 		}
@@ -2741,7 +2927,7 @@ float VR_DMSpotClear ()
 		return G->TRUE_;
 	}
 	// entity spot = find(world, classname, "info_player_deathmatch");
-	spot = bi::find (G->world, fld::classname, QSTRS(56544, "info_player_deathmatch")).ofs ();
+	spot = bi::find (G->world, fld::classname, qstr::info_player_deathmatch).ofs ();
 	// if(!spot)
 	if (!spot)
 	{
@@ -2761,7 +2947,7 @@ float VR_DMSpotClear ()
 			return G->TRUE_;
 		}
 		// spot = find(spot, classname, "info_player_deathmatch");
-		spot = bi::find (Ent (spot), fld::classname, QSTRS(56544, "info_player_deathmatch")).ofs ();
+		spot = bi::find (Ent (spot), fld::classname, qstr::info_player_deathmatch).ofs ();
 	}
 	// }
 	// return VR_DMBesideSpot(lastspawn) != world;
@@ -2776,12 +2962,12 @@ Ent VR_CoopSpotNext (Ent from)
 	const FnFrame frame (fnum::VR_CoopSpotNext);
 	int s;
 	// entity s = find(from, classname, "info_player_coop");
-	s = bi::find (from, fld::classname, QSTRS(55342, "info_player_coop")).ofs ();
+	s = bi::find (from, fld::classname, qstr::info_player_coop).ofs ();
 	// if(!s)
 	if (!s)
 	{
 		// s = find(world, classname, "info_player_start");
-		s = bi::find (G->world, fld::classname, QSTRS(56503, "info_player_start")).ofs ();
+		s = bi::find (G->world, fld::classname, qstr::info_player_start).ofs ();
 	}
 	// return s;
 	return Ent (s);
@@ -2797,39 +2983,39 @@ Ent VR_CoopSpotRound (Ent from)
 	// entity s = world;
 	s = G->world.ofs ();
 	// if(from.classname == "info_player_coop")
-	if (QCPP_SEQ(E(from)->classname, QSTR(55342, "info_player_coop")))
+	if (QCPP_SEQ(E(from)->classname, qstr::info_player_coop))
 	{
 		// s = find(from, classname, "info_player_coop");
-		s = bi::find (from, fld::classname, QSTRS(55342, "info_player_coop")).ofs ();
+		s = bi::find (from, fld::classname, qstr::info_player_coop).ofs ();
 		// else if(from.classname != "info_player_start")
 	}
-	else if (QI(QCPP_SNE(E(from)->classname, QSTR(56503, "info_player_start"))))
+	else if (QI(QCPP_SNE(E(from)->classname, qstr::info_player_start)))
 	{
 		// s = find(world, classname, "info_player_coop");
-		s = bi::find (G->world, fld::classname, QSTRS(55342, "info_player_coop")).ofs ();
+		s = bi::find (G->world, fld::classname, qstr::info_player_coop).ofs ();
 	}
 	// if(!s && from.classname == "info_player_coop")
 	t0 = QI(QCPP_ENOT(s));
 	if (t0)
 	{
-		t1 = QI(QCPP_SEQ(E(from)->classname, QSTR(55342, "info_player_coop")));
+		t1 = QI(QCPP_SEQ(E(from)->classname, qstr::info_player_coop));
 	}
 	if (QF(t0) && QF(t1))
 	{
 		// s = find(world, classname, "info_player_start");
-		s = bi::find (G->world, fld::classname, QSTRS(56503, "info_player_start")).ofs ();
+		s = bi::find (G->world, fld::classname, qstr::info_player_start).ofs ();
 	}
 	// if(!s)
 	if (!s)
 	{
 		// s = find(world, classname, "info_player_coop");
-		s = bi::find (G->world, fld::classname, QSTRS(55342, "info_player_coop")).ofs ();
+		s = bi::find (G->world, fld::classname, qstr::info_player_coop).ofs ();
 	}
 	// if(!s)
 	if (!s)
 	{
 		// s = find(world, classname, "info_player_start");
-		s = bi::find (G->world, fld::classname, QSTRS(56503, "info_player_start")).ofs ();
+		s = bi::find (G->world, fld::classname, qstr::info_player_start).ofs ();
 	}
 	// return s;
 	return Ent (s);
@@ -2893,7 +3079,7 @@ Ent VR_CoopSpawnPoint (Ent self)
 		if (QI(t0))
 		{
 			// dprint(sprintf("coop spawn: every start taken; beside one at %s\n", vtos(vr_dm_beside_at)));
-			bi::dprint (bi::sprintf (QSTRS(56546, "coop spawn: every start taken; beside one at %s\n"), bi::vtos (G->vr_dm_beside_at).bits ()));
+			bi::dprint (bi::sprintf (qstr::coop_spawn_every_start_taken_beside, bi::vtos (G->vr_dm_beside_at).bits ()));
 			// return VR_BesideSpotTake(s);
 			return qc::VR_BesideSpotTake(Ent (s));
 		}
@@ -2936,7 +3122,7 @@ Ent SelectSpawnPoint (Ent self)
 		return Ent (spot);
 	}
 	// spot = find(world, classname, "testplayerstart");
-	spot = bi::find (G->world, fld::classname, QSTRS(56504, "testplayerstart")).ofs ();
+	spot = bi::find (G->world, fld::classname, qstr::testplayerstart).ofs ();
 	// if(spot)
 	if (spot)
 	{
@@ -2963,11 +3149,11 @@ Ent SelectSpawnPoint (Ent self)
 		if (QI(t0))
 		{
 			// entity first = find(lastspawn, classname, "info_player_coop");
-			first = bi::find (G->lastspawn, fld::classname, QSTRS(55342, "info_player_coop")).ofs ();
+			first = bi::find (G->lastspawn, fld::classname, qstr::info_player_coop).ofs ();
 			// if(!first) first = find(world, classname, "info_player_coop");
 			if (!first)
 			{
-				first = bi::find (G->world, fld::classname, QSTRS(55342, "info_player_coop")).ofs ();
+				first = bi::find (G->world, fld::classname, qstr::info_player_coop).ofs ();
 			}
 			// entity c = first;
 			c = first;
@@ -2983,17 +3169,17 @@ s180948:
 					return Ent (c);
 				}
 				// c = find(c, classname, "info_player_coop");
-				c = bi::find (Ent (c), fld::classname, QSTRS(55342, "info_player_coop")).ofs ();
+				c = bi::find (Ent (c), fld::classname, qstr::info_player_coop).ofs ();
 				// if(!c) c = find(world, classname, "info_player_coop");
 				if (!c)
 				{
-					c = bi::find (G->world, fld::classname, QSTRS(55342, "info_player_coop")).ofs ();
+					c = bi::find (G->world, fld::classname, qstr::info_player_coop).ofs ();
 				}
 				// } while(c && c != first);
 				if (QF(c) && (c != first)) goto s180948;
 			}
 			// return find(world, classname, "info_player_start");
-			return bi::find (G->world, fld::classname, QSTRS(56503, "info_player_start"));
+			return bi::find (G->world, fld::classname, qstr::info_player_start);
 		}
 		// spot = VR_CoopSpawnPoint();
 		spot = qc::VR_CoopSpawnPoint(self).ofs ();
@@ -3045,19 +3231,19 @@ s180948:
 			if (t == G->AID_LAVA_NAILS_)
 			{
 				// spot = find(spot, classname, "info_player_team1");
-				spot = bi::find (Ent (spot), fld::classname, QSTRS(56547, "info_player_team1")).ofs ();
+				spot = bi::find (Ent (spot), fld::classname, qstr::info_player_team1).ofs ();
 				// else if(t == TEAM2)
 			}
 			else if (t == G->VR_GRAB_GRENADE_POUCH_)
 			{
 				// spot = find(spot, classname, "info_player_team2");
-				spot = bi::find (Ent (spot), fld::classname, QSTRS(56548, "info_player_team2")).ofs ();
+				spot = bi::find (Ent (spot), fld::classname, qstr::info_player_team2).ofs ();
 				// else
 				// spot = find(spot, classname, "info_player_deathmatch");
 			}
 			else
 			{
-				spot = bi::find (Ent (spot), fld::classname, QSTRS(56544, "info_player_deathmatch")).ofs ();
+				spot = bi::find (Ent (spot), fld::classname, qstr::info_player_deathmatch).ofs ();
 				// if(spot != world)
 			}
 			if (spot != G->world.ofs ())
@@ -3115,12 +3301,12 @@ s180948:
 			if (wraps >= 2.0f)
 			{
 				// spot = find(world, classname, "info_player_deathmatch");
-				spot = bi::find (G->world, fld::classname, QSTRS(56544, "info_player_deathmatch")).ofs ();
+				spot = bi::find (G->world, fld::classname, qstr::info_player_deathmatch).ofs ();
 				// if(!spot)
 				if (!spot)
 				{
 					// dprint("SelectSpawnPoint: deathmatch, no info_player_deathmatch: coop's starts\n");
-					bi::dprint (QSTRS(56549, "SelectSpawnPoint: deathmatch, no info_player_deathmatch: coo..."));
+					bi::dprint (qstr::selectspawnpoint_deathmatch_no_info);
 					// spot = VR_CoopSpawnPoint();
 					spot = qc::VR_CoopSpawnPoint(self).ofs ();
 					// if(spot)
@@ -3167,7 +3353,7 @@ s180948:
 	if (G->serverflags && t0)
 	{
 		// spot = find(world, classname, "info_player_start2");
-		spot = bi::find (G->world, fld::classname, QSTRS(56550, "info_player_start2")).ofs ();
+		spot = bi::find (G->world, fld::classname, qstr::info_player_start2).ofs ();
 		// if(spot)
 		if (spot)
 		{
@@ -3176,12 +3362,12 @@ s180948:
 		}
 		// spot = find(world, classname, "info_player_start");
 	}
-	spot = bi::find (G->world, fld::classname, QSTRS(56503, "info_player_start")).ofs ();
+	spot = bi::find (G->world, fld::classname, qstr::info_player_start).ofs ();
 	// if(!spot)
 	if (!spot)
 	{
 		// dprint("WARNING: PutClientInServer: no info_player_start on level");
-		bi::dprint (QSTRS(56551, "WARNING: PutClientInServer: no info_player_start on level"));
+		bi::dprint (qstr::warning_putclientinserver_no_info_player);
 		// spot = spawn();
 		spot = bi::spawn ().ofs ();
 		// setorigin(spot, '0 0 0');
@@ -3207,7 +3393,7 @@ void PutClientInServer ()
 	// VR_FlatDual_Clear(); // QVR: a dual reload cut short by death dropped (vr_flatdualreload.qc)
 	qc::VR_FlatDual_Clear(game::self ());
 	// self.classname = "player";
-	game::self ().set (&qfields::classname, QSTRS(53483, "player"));
+	game::self ().set (&qfields::classname, qstr::player);
 	// self.health = 100;
 	game::self ().set (&qfields::health, 100.0f);
 	// self.takedamage = DAMAGE_AIM;
@@ -3318,11 +3504,11 @@ void PutClientInServer ()
 	// self.touch = player_touch;
 	game::self ().set (&qfields::touch, G->player_touch);
 	// setmodel(self, "progs/eyes.mdl");
-	bi::setmodel (G->self, QSTRS(56552, "progs/eyes.mdl"));
+	bi::setmodel (G->self, qstr::progs_eyes_mdl);
 	// modelindex_eyes = self.modelindex;
 	G->modelindex_eyes = E(G->self)->modelindex;
 	// setmodel(self, "progs/player.mdl");
-	bi::setmodel (G->self, QSTRS(55482, "progs/player.mdl"));
+	bi::setmodel (G->self, qstr::progs_player_mdl);
 	// modelindex_player = self.modelindex;
 	G->modelindex_player = E(G->self)->modelindex;
 	// setsize(self, '-16 -16 -24', '16 16 26');
@@ -3568,7 +3754,7 @@ void NextLevel ()
 	float t0;
 	int o;
 	// if(mapname == "start" && !MG3_Campaign()) // (id1's episode cycle by rune bits; MG3's start has its own exit)
-	t0 = QCPP_SEQ(G->mapname, QSTR(54065, "start"));
+	t0 = QCPP_SEQ(G->mapname, qstr::start);
 	if (QI(t0))
 	{
 		t1 = !qc::MG3_Campaign();
@@ -3580,13 +3766,13 @@ void NextLevel ()
 		if (!QI(t0))
 		{
 			// mapname = "e1m1";
-			G->mapname = QSTRS(56156, "e1m1");
+			G->mapname = qstr::e1m1;
 			// else if(!(serverflags & 1))
 		}
 		else if (!QI((float)((int)G->serverflags & (int)1.0f)))
 		{
 			// mapname = "e1m1";
-			G->mapname = QSTRS(56156, "e1m1");
+			G->mapname = qstr::e1m1;
 			// serverflags = serverflags | 1;
 			G->serverflags = (float)((int)G->serverflags | (int)1.0f);
 			// else if(!(serverflags & 2))
@@ -3594,7 +3780,7 @@ void NextLevel ()
 		else if (!QI((float)((int)G->serverflags & (int)2.0f)))
 		{
 			// mapname = "e2m1";
-			G->mapname = QSTRS(56556, "e2m1");
+			G->mapname = qstr::e2m1;
 			// serverflags = serverflags | 2;
 			G->serverflags = (float)((int)G->serverflags | (int)2.0f);
 			// else if(!(serverflags & 4))
@@ -3602,7 +3788,7 @@ void NextLevel ()
 		else if (!QI((float)((int)G->serverflags & (int)4.0f)))
 		{
 			// mapname = "e3m1";
-			G->mapname = QSTRS(56557, "e3m1");
+			G->mapname = qstr::e3m1;
 			// serverflags = serverflags | 4;
 			G->serverflags = (float)((int)G->serverflags | (int)4.0f);
 			// else if(!(serverflags & 8))
@@ -3610,7 +3796,7 @@ void NextLevel ()
 		else if (!QI((float)((int)G->serverflags & (int)8.0f)))
 		{
 			// mapname = "e4m1";
-			G->mapname = QSTRS(56558, "e4m1");
+			G->mapname = qstr::e4m1;
 			// serverflags = serverflags - 7;
 			G->serverflags = G->serverflags - 7.0f;
 		}
@@ -3623,12 +3809,12 @@ void NextLevel ()
 	}
 	else
 	{
-		o = bi::find (G->world, fld::classname, QSTRS(55380, "trigger_changelevel")).ofs ();
+		o = bi::find (G->world, fld::classname, qstr::trigger_changelevel).ofs ();
 		// if(!o)
 		if (!o)
 		{
 			// mapname = "start";
-			G->mapname = QSTRS(54065, "start");
+			G->mapname = qstr::start;
 			// o = spawn();
 			o = bi::spawn ().ofs ();
 			// o.map = mapname;
@@ -3870,12 +4056,12 @@ void PlayerJump (Ent self)
 			if (QI(t0))
 			{
 				// sound(self, CHAN_BODY, "misc/water1.wav", 1, ATTN_NORM);
-				qc::sound(self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(56559, "misc/water1.wav"), 1.0f, G->TRUE_);
+				qc::sound(self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::misc_water1_wav, 1.0f, G->TRUE_);
 				// return;
 				return;
 			}
 			// sound(self, CHAN_BODY, "misc/water2.wav", 1, ATTN_NORM);
-			qc::sound(self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(56560, "misc/water2.wav"), 1.0f, G->TRUE_);
+			qc::sound(self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::misc_water2_wav, 1.0f, G->TRUE_);
 		}
 		// return;
 		return;
@@ -3911,7 +4097,7 @@ void PlayerJump (Ent self)
 	// self.button2 = 0;
 	self.set (&qfields::button2, 0.0f);
 	// sound(self, CHAN_BODY, "player/plyrjmp8.wav", 1, ATTN_NORM);
-	qc::sound(self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(56561, "player/plyrjmp8.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::player_plyrjmp8_wav, 1.0f, G->TRUE_);
 	// self.velocity_z = self.velocity_z + 270;
 	QSETF(self, fld::velocity_z, 181701, self->velocity.z + 270.0f);
 	// };
@@ -3993,7 +4179,7 @@ void WaterMove ()
 		if (E(G->self)->air_finished < G->time)
 		{
 			// sound(self, CHAN_VOICE, "player/gasp2.wav", 1, ATTN_NORM);
-			qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(54522, "player/gasp2.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::player_gasp2_wav, 1.0f, G->TRUE_);
 			// else if(self.air_finished < time + VR_AirSupply() * 0.75) // (a quarter of the breath used: id's 3 of 12 s)
 		}
 		else
@@ -4003,7 +4189,7 @@ void WaterMove ()
 			if (t0 < (G->time + t1))
 			{
 				// sound(self, CHAN_VOICE, "player/gasp1.wav", 1, ATTN_NORM);
-				qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(54521, "player/gasp1.wav"), 1.0f, G->TRUE_);
+				qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::player_gasp1_wav, 1.0f, G->TRUE_);
 			}
 			// self.air_finished = time + VR_AirSupply();
 		}
@@ -4041,7 +4227,7 @@ void WaterMove ()
 		if ((float)((int)E(G->self)->flags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
 		{
 			// sound(self, CHAN_BODY, "misc/outwater.wav", 1, ATTN_NORM);
-			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(56564, "misc/outwater.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::misc_outwater_wav, 1.0f, G->TRUE_);
 			// self.flags = self.flags - FL_INWATER;
 			game::self ().set (&qfields::flags, E(G->self)->flags - G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
 		}
@@ -4117,19 +4303,19 @@ void WaterMove ()
 		if (E(G->self)->watertype == G->CONTENT_LAVA_)
 		{
 			// sound(self, CHAN_BODY, "player/inlava.wav", 1, ATTN_NORM);
-			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(56565, "player/inlava.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::player_inlava_wav, 1.0f, G->TRUE_);
 		}
 		// if(self.watertype == CONTENT_WATER)
 		if (E(G->self)->watertype == G->CONTENT_WATER_)
 		{
 			// sound(self, CHAN_BODY, "player/inh2o.wav", 1, ATTN_NORM);
-			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(56566, "player/inh2o.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::player_inh2o_wav, 1.0f, G->TRUE_);
 		}
 		// if(self.watertype == CONTENT_SLIME)
 		if (E(G->self)->watertype == G->CONTENT_SLIME_)
 		{
 			// sound(self, CHAN_BODY, "player/slimbrn2.wav", 1, ATTN_NORM);
-			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(56567, "player/slimbrn2.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::player_slimbrn2_wav, 1.0f, G->TRUE_);
 		}
 		// VR_PlayerWaterSplash();
 		qc::VR_PlayerWaterSplash(game::self ());
@@ -4193,7 +4379,7 @@ float WaterJumpTry (Ent self, glm::vec3 xDir)
 			// self.teleport_time = time + 2;    // safety net
 			self.set (&qfields::teleport_time, G->time + 2.0f);
 			// dprint(sprintf("waterjump: out of the water at %v\n", self.origin));
-			bi::dprint (bi::sprintf (QSTRS(56569, "waterjump: out of the water at %v\n"), self->origin));
+			bi::dprint (bi::sprintf (qstr::waterjump_out_of_the_water_at, self->origin));
 			// return TRUE;
 			return G->TRUE_;
 		}
@@ -4237,7 +4423,7 @@ void VR_WaterClimb_Climbed (float xHand, float xTop, float xRise)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WaterClimb_Climbed);
 	// dprint(sprintf("waterjump: climbed out by hand %g, the top %.1f above the feet, rising at %.0f\n", xHand, xTop, xRise));
-	bi::dprint (bi::sprintf (QSTRS(56570, "waterjump: climbed out by hand %g, the top %.1f above the fe..."), xHand, xTop, xRise));
+	bi::dprint (bi::sprintf (qstr::waterjump_climbed_out_by_hand_g, xHand, xTop, xRise));
 	// VRItemPickupHaptic(self);
 	qc::VRItemPickupHaptic(G->self);
 	// };
@@ -4346,7 +4532,7 @@ void doWetsuit (Ent self)
 				// self.swim_flag = time + 7;
 				self.set (&qfields::swim_flag, G->time + 7.0f);
 				// sound(self, CHAN_BODY, "misc/wetsuit.wav", 1, ATTN_NORM);
-				qc::sound(self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(56571, "misc/wetsuit.wav"), 1.0f, G->TRUE_);
+				qc::sound(self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::misc_wetsuit_wav, 1.0f, G->TRUE_);
 				// }
 				return;
 			}
@@ -4451,7 +4637,7 @@ void PlayerPreThink ()
 	t0 = E(G->self)->origin.z < -1300.0f;
 	if (QI(t0))
 	{
-		t1 = QCPP_SEQ(E(G->world)->model, QSTR(56574, "maps/hipdm1.bsp"));
+		t1 = QCPP_SEQ(E(G->world)->model, qstr::maps_hipdm1_bsp);
 	}
 	t0 = t0 && t1;
 	if (QI(t0))
@@ -4462,7 +4648,7 @@ void PlayerPreThink ()
 	if (t0 && t1)
 	{
 		// self.deathtype = "falling";
-		game::self ().set (&qfields::deathtype, QSTRS(56575, "falling"));
+		game::self ().set (&qfields::deathtype, qstr::falling);
 		// if(self.invincible_finished >= time)
 		if (E(G->self)->invincible_finished >= G->time)
 		{
@@ -4597,7 +4783,7 @@ void PlayerPreThink ()
 		if (G->time > E(G->self)->AGping)
 		{
 			// sound(self, CHAN_AUTO, "belt/use.wav", 0.4, ATTN_NORM);
-			qc::sound(G->self, G->cVR_OffHand, QSTRS(56576, "belt/use.wav"), 0.400000006f, G->TRUE_);
+			qc::sound(G->self, G->cVR_OffHand, qstr::belt_use_wav, 0.400000006f, G->TRUE_);
 			// self.AGping = time + 3;
 			game::self ().set (&qfields::AGping, G->time + 3.0f);
 			// if(self.AGping >= (self.antigrav_finished - 3))
@@ -4637,7 +4823,7 @@ void VR_Powerup_Warn (Ent self, int xFinished, int xTime, Str xMsg, Str xSound)
 			// sprint(self, xMsg);
 			qc::sprint(self, xMsg);
 			// stuffcmd(self, "bf\n");
-			qc::stuffcmd(self, QSTRS(53897, "bf\n"));
+			qc::stuffcmd(self, qstr::bf_nl);
 			// sound(self, CHAN_AUTO, xSound, 1, ATTN_NORM);
 			qc::sound(self, G->cVR_OffHand, xSound, 1.0f, G->TRUE_);
 			// self.xTime = time + 1;
@@ -4649,7 +4835,7 @@ void VR_Powerup_Warn (Ent self, int xFinished, int xTime, Str xMsg, Str xSound)
 			// self.xTime = time + 1;
 			QSETF(self, xTime, 182380, G->time + 1.0f);
 			// stuffcmd(self, "bf\n");
-			qc::stuffcmd(self, QSTRS(53897, "bf\n"));
+			qc::stuffcmd(self, qstr::bf_nl);
 		}
 		// };
 	}
@@ -4714,13 +4900,13 @@ void CheckPowerups (Ent self)
 		if (self->invisible_sound < G->time)
 		{
 			// sound(self, CHAN_AUTO, "items/inv3.wav", 0.5, ATTN_IDLE);
-			qc::sound(self, G->cVR_OffHand, QSTRS(54013, "items/inv3.wav"), 0.5f, G->VR_ATT_DAGGER_);
+			qc::sound(self, G->cVR_OffHand, qstr::items_inv3_wav, 0.5f, G->VR_ATT_DAGGER_);
 			// self.invisible_sound = time + ((random() * 3) + 1);
 			t0 = qbi::random() * 3.0f;
 			self.set (&qfields::invisible_sound, G->time + (t0 + 1.0f));
 		}
 		// VR_Powerup_Warn(invisible_finished, invisible_time, "Ring of Shadows magic is fading\n", "items/inv2.wav");
-		qc::VR_Powerup_Warn(self, fld::invisible_finished, fld::invisible_time, QSTRS(56577, "Ring of Shadows magic is fading\n"), QSTRS(54012, "items/inv2.wav"));
+		qc::VR_Powerup_Warn(self, fld::invisible_finished, fld::invisible_time, qstr::ring_of_shadows_magic_is_fading, qstr::items_inv2_wav);
 		// VR_Powerup_Expire(invisible_finished, invisible_time, IID_INVISIBILITY);
 		qc::VR_Powerup_Expire(self, fld::invisible_finished, fld::invisible_time, G->AID_PLASMA_);
 		// self.frame = 0;
@@ -4738,7 +4924,7 @@ void CheckPowerups (Ent self)
 	if (self->invincible_finished != 0.0f)
 	{
 		// VR_Powerup_Warn(invincible_finished, invincible_time, "Protection is almost burned out\n", "items/protect2.wav");
-		qc::VR_Powerup_Warn(self, fld::invincible_finished, fld::invincible_time, QSTRS(56578, "Protection is almost burned out\n"), QSTRS(54004, "items/protect2.wav"));
+		qc::VR_Powerup_Warn(self, fld::invincible_finished, fld::invincible_time, qstr::protection_is_almost_burned_out_nl, qstr::items_protect2_wav);
 		// VR_Powerup_Expire(invincible_finished, invincible_time, IID_INVULNERABILITY);
 		qc::VR_Powerup_Expire(self, fld::invincible_finished, fld::invincible_time, G->FL_CLIENT_);
 		// VR_Powerup_Glow(invincible_finished);
@@ -4748,7 +4934,7 @@ void CheckPowerups (Ent self)
 	if (self->super_damage_finished != 0.0f)
 	{
 		// VR_Powerup_Warn(super_damage_finished, super_time, "Quad Damage is wearing off\n", "items/damage2.wav");
-		qc::VR_Powerup_Warn(self, fld::super_damage_finished, fld::super_time, QSTRS(56579, "Quad Damage is wearing off\n"), QSTRS(54017, "items/damage2.wav"));
+		qc::VR_Powerup_Warn(self, fld::super_damage_finished, fld::super_time, qstr::quad_damage_is_wearing_off_nl, qstr::items_damage2_wav);
 		// VR_Powerup_Expire(super_damage_finished, super_time, IID_QUAD);
 		qc::VR_Powerup_Expire(self, fld::super_damage_finished, fld::super_time, G->MOVETYPE_BOUNCE_);
 		// VR_Powerup_Glow(super_damage_finished);
@@ -4761,7 +4947,7 @@ void CheckPowerups (Ent self)
 		F(OFS_RETURN) = qc::VR_AirSupply();
 		self.set (&qfields::air_finished, G->time + F(OFS_RETURN));
 		// VR_Powerup_Warn(radsuit_finished, rad_time, "Air supply in Biosuit expiring\n", "items/suit2.wav");
-		qc::VR_Powerup_Warn(self, fld::radsuit_finished, fld::rad_time, QSTRS(56580, "Air supply in Biosuit expiring\n"), QSTRS(54008, "items/suit2.wav"));
+		qc::VR_Powerup_Warn(self, fld::radsuit_finished, fld::rad_time, qstr::air_supply_in_biosuit_expiring_nl, qstr::items_suit2_wav);
 		// VR_Powerup_Expire(radsuit_finished, rad_time, IID_SUIT);
 		qc::VR_Powerup_Expire(self, fld::radsuit_finished, fld::rad_time, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 	}
@@ -4772,7 +4958,7 @@ void CheckPowerups (Ent self)
 		F(OFS_RETURN) = qc::VR_AirSupply();
 		self.set (&qfields::air_finished, G->time + F(OFS_RETURN));
 		// VR_Powerup_Warn(lavasuit_finished, lavasuit_time, "$mg3_qc_lavasuit_wearing_out", "items/suit2.wav");
-		qc::VR_Powerup_Warn(self, fld::lavasuit_finished, fld::lavasuit_time, QSTRS(56581, "$mg3_qc_lavasuit_wearing_out"), QSTRS(54008, "items/suit2.wav"));
+		qc::VR_Powerup_Warn(self, fld::lavasuit_finished, fld::lavasuit_time, qstr::mg3_qc_lavasuit_wearing_out, qstr::items_suit2_wav);
 		// if(self.lavasuit_finished < time)
 		if (self->lavasuit_finished < G->time)
 		{
@@ -4794,7 +4980,7 @@ void CheckPowerups (Ent self)
 		F(OFS_RETURN) = qc::VR_AirSupply();
 		self.set (&qfields::air_finished, G->time + F(OFS_RETURN));
 		// VR_Powerup_Warn(wetsuit_finished, wetsuit_time, "Air supply in Wetsuit is running out\n", "items/suit2.wav");
-		qc::VR_Powerup_Warn(self, fld::wetsuit_finished, fld::wetsuit_time, QSTRS(56582, "Air supply in Wetsuit is running out\n"), QSTRS(54008, "items/suit2.wav"));
+		qc::VR_Powerup_Warn(self, fld::wetsuit_finished, fld::wetsuit_time, qstr::air_supply_in_wetsuit_is_running, qstr::items_suit2_wav);
 		// VR_Powerup_Expire(wetsuit_finished, wetsuit_time, IID_WETSUIT);
 		qc::VR_Powerup_Expire(self, fld::wetsuit_finished, fld::wetsuit_time, G->IID_WETSUIT_);
 	}
@@ -4802,7 +4988,7 @@ void CheckPowerups (Ent self)
 	if (self->empathy_finished != 0.0f)
 	{
 		// VR_Powerup_Warn(empathy_finished, empathy_time, "Empathy Shields are running out\n", "items/suit2.wav");
-		qc::VR_Powerup_Warn(self, fld::empathy_finished, fld::empathy_time, QSTRS(56583, "Empathy Shields are running out\n"), QSTRS(54008, "items/suit2.wav"));
+		qc::VR_Powerup_Warn(self, fld::empathy_finished, fld::empathy_time, qstr::empathy_shields_are_running_out_nl, qstr::items_suit2_wav);
 		// VR_Powerup_Expire(empathy_finished, empathy_time, IID_EMPATHY_SHIELDS);
 		qc::VR_Powerup_Expire(self, fld::empathy_finished, fld::empathy_time, G->IID_EMPATHY_SHIELDS_);
 		// VR_Powerup_Glow(empathy_finished);
@@ -4818,9 +5004,9 @@ void CheckPowerups (Ent self)
 			if (self->shield_time == 1.0f)
 			{
 				// sprint(self, "Shield failing...\n");
-				qc::sprint(self, QSTRS(56584, "Shield failing...\n"));
+				qc::sprint(self, qstr::shield_failing_nl);
 				// sound(self, CHAN_AUTO, "shield/fadeout.wav", 1, ATTN_NORM);
-				qc::sound(self, G->cVR_OffHand, QSTRS(56585, "shield/fadeout.wav"), 1.0f, G->TRUE_);
+				qc::sound(self, G->cVR_OffHand, qstr::shield_fadeout_wav, 1.0f, G->TRUE_);
 				// self.shield_time = 0;
 				self.set (&qfields::shield_time, 0.0f);
 			}
@@ -4830,14 +5016,14 @@ void CheckPowerups (Ent self)
 				// self.shield_time = time + 1;
 				self.set (&qfields::shield_time, G->time + 1.0f);
 				// stuffcmd (self, "bf\n");
-				qc::stuffcmd(self, QSTRS(53897, "bf\n"));
+				qc::stuffcmd(self, qstr::bf_nl);
 			}
 			// if(self.shield_finished < time)
 		}
 		if (self->shield_finished < G->time)
 		{
 			// sprint(self, "Shield Lost.\n");
-			qc::sprint(self, QSTRS(56586, "Shield Lost.\n"));
+			qc::sprint(self, qstr::shield_lost_nl);
 			// self.shield_finished = 0;
 			self.set (&qfields::shield_finished, 0.0f);
 			// VR_ItemUtil_EntDelItem(self, IID_SHIELD);
@@ -4854,11 +5040,11 @@ void CheckPowerups (Ent self)
 			if (self->antigrav_time == 1.0f)
 			{
 				// sprint(self, "Antigrav failing...\n");
-				qc::sprint(self, QSTRS(56587, "Antigrav failing...\n"));
+				qc::sprint(self, qstr::antigrav_failing_nl);
 				// self.antigrav_time = 0;
 				self.set (&qfields::antigrav_time, 0.0f);
 				// sound(self, CHAN_AUTO, "belt/fadeout.wav", 1, ATTN_NORM);
-				qc::sound(self, G->cVR_OffHand, QSTRS(56588, "belt/fadeout.wav"), 1.0f, G->TRUE_);
+				qc::sound(self, G->cVR_OffHand, qstr::belt_fadeout_wav, 1.0f, G->TRUE_);
 			}
 			// if(self.antigrav_time < time)
 			if (self->antigrav_time < G->time)
@@ -4866,14 +5052,14 @@ void CheckPowerups (Ent self)
 				// self.antigrav_time = time + 1;
 				self.set (&qfields::antigrav_time, G->time + 1.0f);
 				// stuffcmd (self, "bf\n");
-				qc::stuffcmd(self, QSTRS(53897, "bf\n"));
+				qc::stuffcmd(self, qstr::bf_nl);
 			}
 			// if(self.antigrav_finished < time)
 		}
 		if (self->antigrav_finished < G->time)
 		{
 			// sprint(self, "Antigrav Lost.\n");
-			qc::sprint(self, QSTRS(56589, "Antigrav Lost.\n"));
+			qc::sprint(self, qstr::antigrav_lost_nl);
 			// self.antigrav_finished = 0;
 			self.set (&qfields::antigrav_finished, 0.0f);
 			// VR_ItemUtil_EntDelItem(self, IID_ANTIGRAV);
@@ -5059,7 +5245,7 @@ void PlayerPostThink ()
 			if (E(G->self)->watertype == G->CONTENT_WATER_)
 			{
 				// sound(self, CHAN_BODY, "player/h2ojump.wav", 1, ATTN_NORM);
-				qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(56590, "player/h2ojump.wav"), 1.0f, G->TRUE_);
+				qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::player_h2ojump_wav, 1.0f, G->TRUE_);
 				// else if(self.jump_flag < -650 && !crushCushion)
 			}
 			else
@@ -5070,15 +5256,15 @@ void PlayerPostThink ()
 					// T_Damage(self, world, world, 5);
 					qc::T_Damage(G->self, G->world, G->world, 5.0f);
 					// sound(self, CHAN_VOICE, "player/land2.wav", 1, ATTN_NORM);
-					qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(56591, "player/land2.wav"), 1.0f, G->TRUE_);
+					qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::player_land2_wav, 1.0f, G->TRUE_);
 					// self.deathtype = "falling";
-					game::self ().set (&qfields::deathtype, QSTRS(56575, "falling"));
+					game::self ().set (&qfields::deathtype, qstr::falling);
 					// else
 					// sound(self, CHAN_VOICE, "player/land.wav", 1, ATTN_NORM);
 				}
 				else
 				{
-					qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(53912, "player/land.wav"), 1.0f, G->TRUE_);
+					qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::player_land_wav, 1.0f, G->TRUE_);
 					// if(self.watertype != CONTENT_WATER && time - self.stl_climb_time > 0.5) // QVR: a hard landing's thud is heard (vr_stealth.qc)
 				}
 			}
@@ -5136,7 +5322,7 @@ void ClientConnect ()
 	// bprint(self.netname);
 	bi::bprint (E(G->self)->netname);
 	// bprint(" entered the game\n");
-	bi::bprint (QSTRS(56592, " entered the game\n"));
+	bi::bprint (qstr::entered_the_game_nl);
 	// self.suicide_count = 0;
 	game::self ().set (&qfields::suicide_count, 0.0f);
 	// self.ctf_killed = 0;
@@ -5195,13 +5381,13 @@ void ClientDisconnect (Ent self)
 	// bprint(self.netname);
 	bi::bprint (self->netname);
 	// bprint(" left the game with ");
-	bi::bprint (QSTRS(56593, " left the game with "));
+	bi::bprint (qstr::left_the_game_with);
 	// bprint(ftos(self.frags));
 	bi::bprint (bi::ftos (self->frags));
 	// bprint(" frags\n");
-	bi::bprint (QSTRS(56594, " frags\n"));
+	bi::bprint (qstr::frags_nl);
 	// sound(self, CHAN_BODY, "player/tornoff2.wav", 1, ATTN_NONE);
-	qc::sound(self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(55763, "player/tornoff2.wav"), 1.0f, G->cVR_OffHand);
+	qc::sound(self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::player_tornoff2_wav, 1.0f, G->cVR_OffHand);
 	// set_suicide_frame();
 	qc::set_suicide_frame(self);
 	// };
@@ -5217,48 +5403,48 @@ void ClientObituary (Ent self, Ent targ, Ent attacker)
 	int deathstring, deathstring2, ow_a2, ow_b2, ternary, ternary_77512, ternary_77513, wname, ternary_77515, ternary_77517, ternary_77518, ternary_77519, t0;
 	glm::vec3 v0, v1;
 	// string deathstring = "";
-	deathstring = QSTR(53425, "");
+	deathstring = qstr::empty.id ();
 	// string deathstring2 = "";
-	deathstring2 = QSTR(53425, "");
+	deathstring2 = qstr::empty.id ();
 	// rnum = random();
 	rnum = qbi::random();
 	// if(targ.classname == "player")
-	if (QCPP_SEQ(E(targ)->classname, QSTR(53483, "player")))
+	if (QCPP_SEQ(E(targ)->classname, qstr::player))
 	{
 		// TeamResetCarrier(targ);
 		qc::TeamResetCarrier(targ);
 		// if(attacker.classname == "teledeath")
-		if (QCPP_SEQ(E(attacker)->classname, QSTR(56628, "teledeath")))
+		if (QCPP_SEQ(E(attacker)->classname, qstr::teledeath))
 		{
 			// bprint(targ.netname);
 			bi::bprint (E(targ)->netname);
 			// bprint(" was telefragged by ");
-			bi::bprint (QSTRS(56629, " was telefragged by "));
+			bi::bprint (qstr::was_telefragged_by);
 			// bprint(attacker.owner.netname);
 			bi::bprint (E(E(attacker)->owner)->netname);
 			// bprint("\n");
-			bi::bprint (QSTRS(53510, "\n"));
+			bi::bprint (qstr::nl);
 			// attacker.owner.frags = attacker.owner.frags + 1;
 			E(attacker)->owner.set (&qfields::frags, E(E(attacker)->owner)->frags + 1.0f);
 			// return;
 			return;
 		}
 		// if(attacker.classname == "teledeath2")
-		if (QCPP_SEQ(E(attacker)->classname, QSTR(56630, "teledeath2")))
+		if (QCPP_SEQ(E(attacker)->classname, qstr::teledeath2))
 		{
 			// bprint("Satan's power deflects ");
-			bi::bprint (QSTRS(56631, "Satan's power deflects "));
+			bi::bprint (qstr::satan_s_power_deflects);
 			// bprint(targ.netname);
 			bi::bprint (E(targ)->netname);
 			// bprint("'s telefrag\n");
-			bi::bprint (QSTRS(56632, "'s telefrag\n"));
+			bi::bprint (qstr::s_telefrag_nl);
 			// targ.frags = targ.frags - 1;
 			targ.set (&qfields::frags, E(targ)->frags - 1.0f);
 			// return;
 			return;
 		}
 		// if(attacker.classname == "player")
-		if (QCPP_SEQ(E(attacker)->classname, QSTR(53483, "player")))
+		if (QCPP_SEQ(E(attacker)->classname, qstr::player))
 		{
 			// if(targ == attacker)
 			if (targ == attacker)
@@ -5277,7 +5463,7 @@ void ClientObituary (Ent self, Ent targ, Ent attacker)
 				if (QF(t0) && QF(t3))
 				{
 					// bprint(" discharges into the water.\n");
-					bi::bprint (QSTRS(56633, " discharges into the water.\n"));
+					bi::bprint (qstr::discharges_into_the_water_nl);
 					// return;
 					return;
 				}
@@ -5285,7 +5471,7 @@ void ClientObituary (Ent self, Ent targ, Ent attacker)
 				if (E(targ)->weapon == 8.0f)
 				{
 					// bprint(" tries to put the pin back in\n");
-					bi::bprint (QSTRS(56634, " tries to put the pin back in\n"));
+					bi::bprint (qstr::tries_to_put_the_pin_back);
 					// return;
 					return;
 				}
@@ -5301,12 +5487,12 @@ void ClientObituary (Ent self, Ent targ, Ent attacker)
 					if ((float)((int)qbi::cvar_hget(G->cvarh_gamecfg) & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
 					{
 						// bprint(" changed teams\n");
-						bi::bprint (QSTRS(56635, " changed teams\n"));
+						bi::bprint (qstr::changed_teams_nl);
 						// else
 						goto s183018;
 					}
 					// bprint(" tried to change teams\n");
-					bi::bprint (QSTRS(56636, " tried to change teams\n"));
+					bi::bprint (qstr::tried_to_change_teams_nl);
 					// return;
 					return;
 				}
@@ -5314,12 +5500,12 @@ void ClientObituary (Ent self, Ent targ, Ent attacker)
 				if (rnum > 0.400000006f)
 				{
 					// bprint(" becomes bored with life\n");
-					bi::bprint (QSTRS(56637, " becomes bored with life\n"));
+					bi::bprint (qstr::becomes_bored_with_life_nl);
 					// return;
 					return;
 				}
 				// bprint(" checks if his weapon is loaded\n");
-				bi::bprint (QSTRS(56638, " checks if his weapon is loaded\n"));
+				bi::bprint (qstr::checks_if_his_weapon_is_loaded);
 				// return;
 s183018:
 				return;
@@ -5341,25 +5527,25 @@ s183018:
 				if (rnum < 0.25f)
 				{
 					// deathstring = " mows down a teammate\n";
-					deathstring = QSTR(56639, " mows down a teammate\n");
+					deathstring = qstr::mows_down_a_teammate_nl.id ();
 					// else if(rnum < 0.50)
 				}
 				else if (rnum < 0.5f)
 				{
 					// deathstring = " checks his glasses\n";
-					deathstring = QSTR(56640, " checks his glasses\n");
+					deathstring = qstr::checks_his_glasses_nl.id ();
 					// else if(rnum < 0.75)
 				}
 				else if (rnum < 0.75f)
 				{
 					// deathstring = " gets a frag for the other team\n";
-					deathstring = QSTR(56641, " gets a frag for the other team\n");
+					deathstring = qstr::gets_a_frag_for_the_other.id ();
 					// else
 					// deathstring = " loses another friend\n";
 				}
 				else
 				{
-					deathstring = QSTR(56642, " loses another friend\n");
+					deathstring = qstr::loses_another_friend_nl.id ();
 					// bprint(attacker.netname);
 				}
 				bi::bprint (E(attacker)->netname);
@@ -5394,23 +5580,23 @@ s183018:
 				if (t0)
 				{
 					// bprint(" shares ");
-					bi::bprint (QSTRS(56643, " shares "));
+					bi::bprint (qstr::shares);
 					// else
 					// bprint(" feels ");
 				}
 				else
 				{
-					bi::bprint (QSTRS(56644, " feels "));
+					bi::bprint (qstr::feels);
 					// bprint(attacker.netname);
 				}
 				bi::bprint (E(attacker)->netname);
 				// bprint("'s pain\n");
-				bi::bprint (QSTRS(56645, "'s pain\n"));
+				bi::bprint (qstr::s_pain_nl);
 				// return;
 				return;
 			}
 			// if(targ.dmg_inflictor.classname == "proximity_grenade")
-			if (QCPP_SEQ(E(E(targ)->dmg_inflictor)->classname, QSTR(54665, "proximity_grenade")))
+			if (QCPP_SEQ(E(E(targ)->dmg_inflictor)->classname, qstr::proximity_grenade))
 			{
 				// bprint(targ.netname);
 				bi::bprint (E(targ)->netname);
@@ -5419,18 +5605,18 @@ s183018:
 				if (t0)
 				{
 					// bprint(" got too friendly with ");
-					bi::bprint (QSTRS(56646, " got too friendly with "));
+					bi::bprint (qstr::got_too_friendly_with);
 					// else
 					// bprint(" did the rhumba with ");
 				}
 				else
 				{
-					bi::bprint (QSTRS(56647, " did the rhumba with "));
+					bi::bprint (qstr::did_the_rhumba_with);
 					// bprint(attacker.netname);
 				}
 				bi::bprint (E(attacker)->netname);
 				// bprint("'s bomb\n");
-				bi::bprint (QSTRS(56648, "'s bomb\n"));
+				bi::bprint (qstr::s_bomb_nl);
 				// return;
 				return;
 			}
@@ -5458,7 +5644,7 @@ s183018:
 				if (v0.x == rnum)
 				{
 					// deathstring = (sec && ow.a2 != "") ? ow.a2 : ow.a;
-					if (sec && QCPP_SNE(ow_a2, QSTR(53425, "")))
+					if (sec && QCPP_SNE(ow_a2, qstr::empty))
 					{
 						ternary = ow_a2;
 					}
@@ -5468,7 +5654,7 @@ s183018:
 					}
 					deathstring = ternary;
 					// deathstring2 = (sec && ow.a2 != "") ? ow.b2 : ow.b;
-					if (sec && QCPP_SNE(ow_a2, QSTR(53425, "")))
+					if (sec && QCPP_SNE(ow_a2, qstr::empty))
 					{
 						ternary_77512 = ow_b2;
 					}
@@ -5493,15 +5679,15 @@ s183018:
 			if (QF(t0) && QF(t3))
 			{
 				// deathstring = " was gibbed by ";
-				deathstring = QSTR(56650, " was gibbed by ");
+				deathstring = qstr::was_gibbed_by.id ();
 				// deathstring2 = rnum == WID_GRENADE_LAUNCHER ? "'s grenade\n" : "'s rocket\n";
 				if (rnum == 8.0f)
 				{
-					ternary_77513 = QSTR(56651, "'s grenade\n");
+					ternary_77513 = qstr::s_grenade_nl.id ();
 				}
 				else
 				{
-					ternary_77513 = QSTR(56625, "'s rocket\n");
+					ternary_77513 = qstr::s_rocket_nl.id ();
 				}
 				deathstring2 = ternary_77513;
 				// else if(rnum == WID_LIGHTNING && !sec && attacker.waterlevel > 1)
@@ -5517,7 +5703,7 @@ s183018:
 				if (QF(t0) && QF(t3))
 				{
 					// deathstring2 = "'s discharge\n";
-					deathstring2 = QSTR(56652, "'s discharge\n");
+					deathstring2 = qstr::s_discharge_nl.id ();
 					// else if(rnum == WID_LASER_CANNON && random() >= 0.5) //MED
 				}
 				else
@@ -5530,17 +5716,17 @@ s183018:
 					if (QF(t0) && QF(t3))
 					{
 						// deathstring = " was radiated by ";
-						deathstring = QSTR(56653, " was radiated by ");
+						deathstring = qstr::was_radiated_by.id ();
 					}
 					// if(deathstring == "") // QVR: a weapon not in VR_OBIT_WEAPONS
 				}
 			}
-			if (QCPP_SEQ(deathstring, QSTR(53425, "")))
+			if (QCPP_SEQ(deathstring, qstr::empty))
 			{
 				// bprint(targ.netname);
 				bi::bprint (E(targ)->netname);
 				// bprint(" was killed by ");
-				bi::bprint (QSTRS(56654, " was killed by "));
+				bi::bprint (qstr::was_killed_by);
 				// bprint(attacker.netname);
 				bi::bprint (E(attacker)->netname);
 				// float modelindex_eyes, modelindex_player;
@@ -5552,19 +5738,19 @@ s183018:
 				}
 				else
 				{
-					ternary_77515 = QSTR(53425, "");
+					ternary_77515 = qstr::empty.id ();
 				}
 				wname = ternary_77515;
 				// if(wname != "")
-				if (QI(QCPP_SNE(wname, QSTR(53425, ""))))
+				if (QI(QCPP_SNE(wname, qstr::empty)))
 				{
 					// bprint("'s ");
-					bi::bprint (QSTRS(56655, "'s "));
+					bi::bprint (qstr::s);
 					// bprint(wname);
 					bi::bprint (Str (wname));
 				}
 				// bprint("\n");
-				bi::bprint (QSTRS(53510, "\n"));
+				bi::bprint (qstr::nl);
 				// return;
 				return;
 			}
@@ -5589,11 +5775,11 @@ s183018:
 		if (QI(QCPP_SNE(E(attacker)->deathtype, I(616))))
 		{
 			// bprint(" ");
-			bi::bprint (QSTRS(53739, " "));
+			bi::bprint (qstr::space);
 			// bprint(attacker.deathtype);
 			bi::bprint (E(attacker)->deathtype);
 			// bprint("\n");
-			bi::bprint (QSTRS(53510, "\n"));
+			bi::bprint (qstr::nl);
 			// return;
 			return;
 		}
@@ -5618,35 +5804,35 @@ s183018:
 				m = m + 2.0f;
 			}
 			// if(attacker.classname == "monster_dog")
-			if (QCPP_SEQ(E(attacker)->classname, QSTR(53519, "monster_dog")))
+			if (QCPP_SEQ(E(attacker)->classname, qstr::monster_dog))
 			{
 				// bprint(attacker.vr_mg3_mon ? " was blown up by a demo dog\n" : " was mauled by a Rottweiler\n"); // (QVR: MG3's demo dog)
 				if (E(attacker)->vr_mg3_mon != 0.0f)
 				{
-					ternary_77517 = QSTR(56657, " was blown up by a demo dog\n");
+					ternary_77517 = qstr::was_blown_up_by_a_demo.id ();
 				}
 				else
 				{
-					ternary_77517 = QSTR(56658, " was mauled by a Rottweiler\n");
+					ternary_77517 = qstr::was_mauled_by_a_rottweiler_nl.id ();
 				}
 				bi::bprint (Str (ternary_77517));
 			}
 			// if(attacker.classname == "monster_ogre")
-			if (QCPP_SEQ(E(attacker)->classname, QSTR(53624, "monster_ogre")))
+			if (QCPP_SEQ(E(attacker)->classname, qstr::monster_ogre))
 			{
 				// bprint(attacker.vr_mg3_mon ? " rode a rocket to hell\n" : " was destroyed by an Ogre\n"); // (QVR: MG3's rocket ogre)
 				if (E(attacker)->vr_mg3_mon != 0.0f)
 				{
-					ternary_77518 = QSTR(56659, " rode a rocket to hell\n");
+					ternary_77518 = qstr::rode_a_rocket_to_hell_nl.id ();
 				}
 				else
 				{
-					ternary_77518 = QSTR(56660, " was destroyed by an Ogre\n");
+					ternary_77518 = qstr::was_destroyed_by_an_ogre_nl.id ();
 				}
 				bi::bprint (Str (ternary_77518));
 			}
 			// if(attacker.classname == "monster_oldone" || MG3_Shub_Is(attacker) || MG3_Shub_IsChild(attacker)) // (QVR: MG3's and her eyes)
-			t0 = QI(QCPP_SEQ(E(attacker)->classname, QSTR(53858, "monster_oldone")));
+			t0 = QI(QCPP_SEQ(E(attacker)->classname, qstr::monster_oldone));
 			if (!t0)
 			{
 				F(OFS_RETURN) = qc::MG3_Shub_Is(attacker);
@@ -5659,60 +5845,60 @@ s183018:
 			if (QF(t0) || F(OFS_RETURN))
 			{
 				// bprint(" became one with Shub-Niggurath\n");
-				bi::bprint (QSTRS(56661, " became one with Shub-Niggurath\n"));
+				bi::bprint (qstr::became_one_with_shub_niggurath_nl);
 			}
 			// if(attacker.classname == "monster_shalrath")
-			if (QCPP_SEQ(E(attacker)->classname, QSTR(53653, "monster_shalrath")))
+			if (QCPP_SEQ(E(attacker)->classname, qstr::monster_shalrath))
 			{
 				// bprint(attacker.vr_eshove_striking ? " was swatted by a Vore\n" : " was exploded by a Vore\n"); // (QVR: its shove)
 				if (E(attacker)->vr_eshove_striking != 0.0f)
 				{
-					ternary_77519 = QSTR(56662, " was swatted by a Vore\n");
+					ternary_77519 = qstr::was_swatted_by_a_vore_nl.id ();
 				}
 				else
 				{
-					ternary_77519 = QSTR(56663, " was exploded by a Vore\n");
+					ternary_77519 = qstr::was_exploded_by_a_vore_nl.id ();
 				}
 				bi::bprint (Str (ternary_77519));
 			}
 			// if(attacker.classname == "monster_tarbaby")
-			if (QCPP_SEQ(E(attacker)->classname, QSTR(53521, "monster_tarbaby")))
+			if (QCPP_SEQ(E(attacker)->classname, qstr::monster_tarbaby))
 			{
 				// if(attacker.mg3_slimekin)
 				if (E(attacker)->mg3_slimekin != 0.0f)
 				{
 					// bprint(" was slimed\n"); // (Dawn of the Machine's slime: $mg3_qc_obit_slime)
-					bi::bprint (QSTRS(56664, " was slimed\n"));
+					bi::bprint (qstr::was_slimed_nl);
 					// else
 					// bprint(" was slimed by a Spawn\n");
 				}
 				else
 				{
-					bi::bprint (QSTRS(56665, " was slimed by a Spawn\n"));
+					bi::bprint (qstr::was_slimed_by_a_spawn_nl);
 					// if(attacker.classname == "monster_lava_man") // ROGUE
 				}
 			}
-			if (QCPP_SEQ(E(attacker)->classname, QSTR(53859, "monster_lava_man")))
+			if (QCPP_SEQ(E(attacker)->classname, qstr::monster_lava_man))
 			{
 				// if(attacker.mg3_lavaman)
 				if (E(attacker)->mg3_lavaman != 0.0f)
 				{
 					// bprint(" was burned to a crisp\n"); // (Dawn of the Machine's: $mg3_qc_obit_lavaman)
-					bi::bprint (QSTRS(56666, " was burned to a crisp\n"));
+					bi::bprint (qstr::was_burned_to_a_crisp_nl);
 					// return;
 					return;
 				}
 				// bprint(" fries in Hephaestus' fury\n");
-				bi::bprint (QSTRS(56667, " fries in Hephaestus' fury\n"));
+				bi::bprint (qstr::fries_in_hephaestus_fury_nl);
 			}
 			// return;
 			return;
 		}
 		// if(attacker.classname == "explo_box")
-		if (QCPP_SEQ(E(attacker)->classname, QSTR(55113, "explo_box")))
+		if (QCPP_SEQ(E(attacker)->classname, qstr::explo_box))
 		{
 			// bprint(" blew up\n");
-			bi::bprint (QSTRS(56668, " blew up\n"));
+			bi::bprint (qstr::blew_up_nl);
 			// return;
 			return;
 		}
@@ -5720,17 +5906,17 @@ s183018:
 		if ((E(attacker)->solid == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) && (attacker != G->world))
 		{
 			// bprint(" was squished\n");
-			bi::bprint (QSTRS(56669, " was squished\n"));
+			bi::bprint (qstr::was_squished_nl);
 			// return;
 			return;
 		}
 		// if(targ.deathtype == "falling")
-		if (QCPP_SEQ(E(targ)->deathtype, QSTR(56575, "falling")))
+		if (QCPP_SEQ(E(targ)->deathtype, qstr::falling))
 		{
 			// targ.deathtype = "";
-			targ.set (&qfields::deathtype, QSTRS(53425, ""));
+			targ.set (&qfields::deathtype, qstr::empty);
 			// bprint(" fell to his death\n");
-			bi::bprint (QSTRS(56670, " fell to his death\n"));
+			bi::bprint (qstr::fell_to_his_death_nl);
 			// return;
 			return;
 		}
@@ -5754,7 +5940,7 @@ s183018:
 			t = t + 2.0f;
 		}
 		// if(attacker.classname == "trigger_deathpit") // HONEY
-		if (QCPP_SEQ(E(attacker)->classname, QSTR(56672, "trigger_deathpit")))
+		if (QCPP_SEQ(E(attacker)->classname, qstr::trigger_deathpit))
 		{
 			// if(attacker.message != NULLSTR) {
 			if (QI(QCPP_SNE(E(attacker)->message, I(616))))
@@ -5766,25 +5952,25 @@ s183018:
 			}
 			else
 			{
-				bi::bprint (QSTRS(56673, " fell into a deep and dark crevasse"));
+				bi::bprint (qstr::fell_into_a_deep_and_dark);
 				// bprint("\n");
 			}
-			bi::bprint (QSTRS(53510, "\n"));
+			bi::bprint (qstr::nl);
 			// return;
 			return;
 		}
 		// if(attacker.classname == "Vengeance")
-		if (QCPP_SEQ(E(attacker)->classname, QSTR(53700, "Vengeance")))
+		if (QCPP_SEQ(E(attacker)->classname, qstr::vengeance))
 		{
 			// targ.frags = targ.frags + 1;
 			targ.set (&qfields::frags, E(targ)->frags + 1.0f);
 			// bprint(" was purged by the Vengeance Sphere\n");
-			bi::bprint (QSTRS(56674, " was purged by the Vengeance Sphere\n"));
+			bi::bprint (qstr::was_purged_by_the_vengeance_sphere);
 			// return;
 			return;
 		}
 		// if(attacker.classname == "power_shield")
-		if (QCPP_SEQ(E(attacker)->classname, QSTR(56675, "power_shield")))
+		if (QCPP_SEQ(E(attacker)->classname, qstr::power_shield))
 		{
 			// targ.frags = targ.frags + 1;
 			targ.set (&qfields::frags, E(targ)->frags + 1.0f);
@@ -5793,9 +5979,9 @@ s183018:
 			// TeamAssists(targ, attacker.owner);            //PGM
 			qc::TeamAssists(targ, E(attacker)->owner);
 			// deathstring = " was smashed by ";
-			deathstring = QSTR(56676, " was smashed by ");
+			deathstring = qstr::was_smashed_by.id ();
 			// deathstring2 = "\n";
-			deathstring2 = QSTR(53510, "\n");
+			deathstring2 = qstr::nl.id ();
 			// bprint(deathstring);
 			bi::bprint (Str (deathstring));
 			// bprint(attacker.owner.netname);
@@ -5815,12 +6001,12 @@ s183018:
 			if (t0)
 			{
 				// bprint(" sleeps with the fishes\n");
-				bi::bprint (QSTRS(56677, " sleeps with the fishes\n"));
+				bi::bprint (qstr::sleeps_with_the_fishes_nl);
 				// return;
 				return;
 			}
 			// bprint(" sucks it down\n");
-			bi::bprint (QSTRS(56678, " sucks it down\n"));
+			bi::bprint (qstr::sucks_it_down_nl);
 			// return;
 			return;
 		}
@@ -5832,12 +6018,12 @@ s183018:
 			if (t0)
 			{
 				// bprint(" gulped a load of slime\n");
-				bi::bprint (QSTRS(56679, " gulped a load of slime\n"));
+				bi::bprint (qstr::gulped_a_load_of_slime_nl);
 				// return;
 				return;
 			}
 			// bprint(" can't exist on slime alone\n");
-			bi::bprint (QSTRS(56680, " can't exist on slime alone\n"));
+			bi::bprint (qstr::can_t_exist_on_slime_alone);
 			// return;
 			return;
 		}
@@ -5848,7 +6034,7 @@ s183018:
 			if (E(targ)->health < -15.0f)
 			{
 				// bprint(" burst into flames\n");
-				bi::bprint (QSTRS(56682, " burst into flames\n"));
+				bi::bprint (qstr::burst_into_flames_nl);
 				// return;
 				return;
 			}
@@ -5857,27 +6043,27 @@ s183018:
 			if (t0)
 			{
 				// bprint(" turned into hot slag\n");
-				bi::bprint (QSTRS(56683, " turned into hot slag\n"));
+				bi::bprint (qstr::turned_into_hot_slag_nl);
 				// return;
 				return;
 			}
 			// bprint(" visits the Volcano God\n");
-			bi::bprint (QSTRS(56684, " visits the Volcano God\n"));
+			bi::bprint (qstr::visits_the_volcano_god_nl);
 			// return;
 			return;
 		}
 		// if(targ.deathtype == "falling")
-		if (QCPP_SEQ(E(targ)->deathtype, QSTR(56575, "falling")))
+		if (QCPP_SEQ(E(targ)->deathtype, qstr::falling))
 		{
 			// targ.deathtype = "";
-			targ.set (&qfields::deathtype, QSTRS(53425, ""));
+			targ.set (&qfields::deathtype, qstr::empty);
 			// bprint(" fell to his death\n");
-			bi::bprint (QSTRS(56670, " fell to his death\n"));
+			bi::bprint (qstr::fell_to_his_death_nl);
 			// return;
 			return;
 		}
 		// bprint(" died\n");
-		bi::bprint (QSTRS(56685, " died\n"));
+		bi::bprint (qstr::died_nl);
 	}
 	// };
 }
@@ -5890,7 +6076,7 @@ void DoMainHandMeleeImpl (Str xSound, game::Fn xWpnFn)
 	float t1 = F(80717); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(xSound != "" && time >= self.mainhand_melee_attack_finished)
-	t0 = QCPP_SNE(xSound, QSTR(53425, ""));
+	t0 = QCPP_SNE(xSound, qstr::empty);
 	if (QI(t0))
 	{
 		t1 = G->time >= E(G->self)->mainhand_melee_attack_finished;
@@ -5930,7 +6116,7 @@ void DoOffHandMeleeImpl (Str xSound, game::Fn xWpnFn)
 	float t1 = F(80717); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(xSound != "" && time >= self.offhand_melee_attack_finished)
-	t0 = QCPP_SNE(xSound, QSTR(53425, ""));
+	t0 = QCPP_SNE(xSound, qstr::empty);
 	if (QI(t0))
 	{
 		t1 = G->time >= E(G->self)->offhand_melee_attack_finished;
@@ -5980,11 +6166,11 @@ void DoXHandMeleeImpl (float xHand, Str xSound, game::Fn xWpnFn)
 		return;
 	}
 	// bprint("'DoXHandMeleeImpl': Invalid hand '");
-	bi::bprint (QSTRS(56686, "'DoXHandMeleeImpl': Invalid hand '"));
+	bi::bprint (qstr::doxhandmeleeimpl_invalid_hand);
 	// bprint(ftos(xHand));
 	bi::bprint (bi::ftos (xHand));
 	// bprint("'");
-	bi::bprint (QSTRS(56687, "'"));
+	bi::bprint (qstr::quote);
 	// }
 }
 
@@ -6004,11 +6190,11 @@ float DoXHandMelee (float xHand, float xWpnId, Str xSound, game::Fn xWpnFn)
 		return qc::DoOffHandMelee(xWpnId, xSound, xWpnFn);
 	}
 	// bprint("'DoXHandMelee': Invalid hand '");
-	bi::bprint (QSTRS(56688, "'DoXHandMelee': Invalid hand '"));
+	bi::bprint (qstr::doxhandmelee_invalid_hand);
 	// bprint(ftos(xHand));
 	bi::bprint (bi::ftos (xHand));
 	// bprint("'");
-	bi::bprint (QSTRS(56687, "'"));
+	bi::bprint (qstr::quote);
 	// return FALSE;
 	return 0.0f;
 }
@@ -6124,40 +6310,40 @@ void VR_Melee_Deal (float xHand)
 			if (QI(t4))
 			{
 				// DoXHandMeleeImpl(xHand, "", VR_PoleMelee);
-				qc::DoXHandMeleeImpl(xHand, QSTRS(53425, ""), G->VR_PoleMelee);
+				qc::DoXHandMeleeImpl(xHand, qstr::empty, G->VR_PoleMelee);
 				// else if(!DoXHandMelee(xHand, WID_FIST, "", W_FistMelee))
 			}
 			else
 			{
-				t4 = qc::DoXHandMelee(xHand, 0.0f, QSTRS(53425, ""), G->W_FistMelee);
+				t4 = qc::DoXHandMelee(xHand, 0.0f, qstr::empty, G->W_FistMelee);
 				if (!QI(t4))
 				{
 					// if(!DoXHandMelee(xHand, WID_AXE, "", W_FireAxe))
-					t4 = qc::DoXHandMelee(xHand, 2.0f, QSTRS(53425, ""), G->W_FireAxe);
+					t4 = qc::DoXHandMelee(xHand, 2.0f, qstr::empty, G->W_FireAxe);
 					if (!QI(t4))
 					{
 						// if(!DoXHandMelee(xHand, WID_MJOLNIR, "", HIP_FireMjolnir))
-						t4 = qc::DoXHandMelee(xHand, 3.0f, QSTRS(53425, ""), G->HIP_FireMjolnir);
+						t4 = qc::DoXHandMelee(xHand, 3.0f, qstr::empty, G->HIP_FireMjolnir);
 						if (!QI(t4))
 						{
 							// if(!DoXHandMelee(xHand, WID_SWORD, "", W_SwordMelee))
-							t4 = qc::DoXHandMelee(xHand, 13.0f, QSTRS(53425, ""), G->W_SwordMelee);
+							t4 = qc::DoXHandMelee(xHand, 13.0f, qstr::empty, G->W_SwordMelee);
 							if (!QI(t4))
 							{
 								// if(!DoXHandMelee(xHand, WID_CHAINSAW, "", W_ChainsawMelee))
-								t4 = qc::DoXHandMelee(xHand, 14.0f, QSTRS(53425, ""), G->W_ChainsawMelee);
+								t4 = qc::DoXHandMelee(xHand, 14.0f, qstr::empty, G->W_ChainsawMelee);
 								if (!QI(t4))
 								{
 									// if(!DoXHandMelee(xHand, WID_CROWBAR, "", W_CrowbarMelee))
-									t4 = qc::DoXHandMelee(xHand, 17.0f, QSTRS(53425, ""), G->W_CrowbarMelee);
+									t4 = qc::DoXHandMelee(xHand, 17.0f, qstr::empty, G->W_CrowbarMelee);
 									if (!QI(t4))
 									{
 										// if(!DoXHandMelee(xHand, WID_SUPERAXE, "", W_SuperAxeMelee)) // vr_mg3_weapons.qc
-										t4 = qc::DoXHandMelee(xHand, 18.0f, QSTRS(53425, ""), G->W_SuperAxeMelee);
+										t4 = qc::DoXHandMelee(xHand, 18.0f, qstr::empty, G->W_SuperAxeMelee);
 										if (!QI(t4))
 										{
 											// DoXHandMeleeImpl(xHand, "", W_GunMelee);
-											qc::DoXHandMeleeImpl(xHand, QSTRS(53425, ""), G->W_GunMelee);
+											qc::DoXHandMeleeImpl(xHand, qstr::empty, G->W_GunMelee);
 										}
 										// vr_melee_blowhand = 0;
 									}
@@ -6414,12 +6600,12 @@ s183950:
 	}
 	else
 	{
-		ternary = QSTR(54592, "a wall");
+		ternary = qstr::a_wall.id ();
 	}
 	F(OFS_RETURN) = qbi::vlen(E(G->self)->headbutt_max_vec);
-	qc::VR_Melee_Event(Str (QI(bi::sprintf (QSTRS(56689, "headbutt %s, %.2f m/s"), ternary, F(OFS_RETURN)).bits ())));
+	qc::VR_Melee_Event(Str (QI(bi::sprintf (qstr::headbutt_s_2f_m_s, ternary, F(OFS_RETURN)).bits ())));
 	// VR_SoundVaried(self, CHAN_OTHER, "fisthit.wav", 1.0, ATTN_NORM);
-	qc::VR_SoundVaried(G->self, G->QVR_HS_RIGHT_HIP_HOLSTER_, QSTRS(53746, "fisthit.wav"), 1.0f, G->TRUE_);
+	qc::VR_SoundVaried(G->self, G->QVR_HS_RIGHT_HIP_HOLSTER_, qstr::fisthit_wav, 1.0f, G->TRUE_);
 	// VR_Blunt_HitLayer(self, CHAN_AUTO, victim);
 	qc::VR_Blunt_HitLayer(G->self, G->cVR_OffHand, Ent (victim));
 	// VRGunHaptic(cVR_OffHand, 0.15, 100, 1.0);
@@ -6504,7 +6690,7 @@ void PlayerVRMeleeHeadbutt ()
 			// self.headbutt_max_vec = self.headvel;
 			game::self ().set (&qfields::headbutt_max_vec, E(G->self)->headvel);
 			// VR_SoundVaried(self, CHAN_OTHER, "knight/sword1.wav", 1.0, ATTN_NORM); // (the swing's swish, hit or miss)
-			qc::VR_SoundVaried(G->self, G->QVR_HS_RIGHT_HIP_HOLSTER_, QSTRS(54513, "knight/sword1.wav"), 1.0f, G->TRUE_);
+			qc::VR_SoundVaried(G->self, G->QVR_HS_RIGHT_HIP_HOLSTER_, qstr::knight_sword1_wav, 1.0f, G->TRUE_);
 			// else if(vlen(self.headbutt_max_vec) < speed)
 		}
 		else

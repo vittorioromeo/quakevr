@@ -26,6 +26,16 @@ namespace fnum
 constexpr int VR_Crate_TestSpawn = 1607;
 constexpr int VR_Crate_ClimbTestSpawn = 1608;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm progs_vr_crate1_mdl {55090}; // "progs/vr_crate1.mdl"
+constexpr game::StrImm progs_vr_crate2_mdl {55091}; // "progs/vr_crate2.mdl"
+constexpr game::StrImm test_spawn_a_crate_on_it {55179}; // "test spawn: a crate on it at %v\n"
+constexpr game::StrImm test_spawn_a_crate_on_it_2 {55184}; // "test spawn: a crate on it at %v, box %v .. %v\n"
+constexpr game::StrImm test_spawn_climb_crate_at_v {55183}; // "test spawn: climb crate at %v, angles %v, box %v .. %v\n"
+constexpr game::StrImm test_spawn_crate_at_v_box {55175}; // "test spawn: crate at %v, box %v .. %v, health %.0f\n"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -48,11 +58,11 @@ Ent VR_Crate_TestSpawn (glm::vec3 at, float kind, float yaw, float stacked)
 	// setmodel(e, kind == 2 ? "progs/vr_crate2.mdl" : "progs/vr_crate1.mdl");
 	if (kind == 2.0f)
 	{
-		ternary = QSTR(55091, "progs/vr_crate2.mdl");
+		ternary = qstr::progs_vr_crate2_mdl.id ();
 	}
 	else
 	{
-		ternary = QSTR(55090, "progs/vr_crate1.mdl");
+		ternary = qstr::progs_vr_crate1_mdl.id ();
 	}
 	bi::setmodel (Ent (e), Str (ternary));
 	// e.angles = '0 1 0' * yaw;
@@ -64,14 +74,14 @@ Ent VR_Crate_TestSpawn (glm::vec3 at, float kind, float yaw, float stacked)
 	// VR_Crate_Setup(e, kind);
 	qc::VR_Crate_Setup(Ent (e), kind);
 	// dprint(sprintf("test spawn: crate at %v, box %v .. %v, health %.0f\n", e.origin, e.mins, e.maxs, e.health));
-	bi::dprint (bi::sprintf (QSTRS(55175, "test spawn: crate at %v, box %v .. %v, health %.0f\n"), E(e)->origin, E(e)->mins, E(e)->maxs, E(e)->health));
+	bi::dprint (bi::sprintf (qstr::test_spawn_crate_at_v_box, E(e)->origin, E(e)->mins, E(e)->maxs, E(e)->health));
 	// if(stacked)
 	if (stacked != 0.0f)
 	{
 		// entity top = spawn();
 		top = bi::spawn ().ofs ();
 		// setmodel(top, "progs/vr_crate1.mdl");
-		bi::setmodel (Ent (top), QSTRS(55090, "progs/vr_crate1.mdl"));
+		bi::setmodel (Ent (top), qstr::progs_vr_crate1_mdl);
 		// top.angles = '0 1 0' * (yaw + 20);
 		v0 = glm::vec3(0.0f, 1.0f, 0.0f) * (yaw + 20.0f);
 		Ent (top).set (&qfields::angles, v0);
@@ -88,7 +98,7 @@ Ent VR_Crate_TestSpawn (glm::vec3 at, float kind, float yaw, float stacked)
 		// VR_Crate_Setup(top, 1);
 		qc::VR_Crate_Setup(Ent (top), 1.0f);
 		// dprint(sprintf("test spawn: a crate on it at %v\n", top.origin));
-		bi::dprint (bi::sprintf (QSTRS(55179, "test spawn: a crate on it at %v\n"), E(top)->origin));
+		bi::dprint (bi::sprintf (qstr::test_spawn_a_crate_on_it, E(top)->origin));
 	}
 	// return e;
 	return Ent (e);
@@ -107,11 +117,11 @@ Ent VR_Crate_ClimbTestSpawn (glm::vec3 at, float yaw, float what)
 	// setmodel(e, what == 5 ? "progs/vr_crate1.mdl" : "progs/vr_crate2.mdl");
 	if (what == 5.0f)
 	{
-		ternary = QSTR(55090, "progs/vr_crate1.mdl");
+		ternary = qstr::progs_vr_crate1_mdl.id ();
 	}
 	else
 	{
-		ternary = QSTR(55091, "progs/vr_crate2.mdl");
+		ternary = qstr::progs_vr_crate2_mdl.id ();
 	}
 	bi::setmodel (Ent (e), Str (ternary));
 	// e.angles = '0 1 0' * yaw;
@@ -139,7 +149,7 @@ Ent VR_Crate_ClimbTestSpawn (glm::vec3 at, float yaw, float what)
 	}
 	qc::VR_Crate_Setup(Ent (e), ternary_77506);
 	// dprint(sprintf("test spawn: climb crate at %v, angles %v, box %v .. %v\n", e.origin, e.angles, e.mins, e.maxs));
-	bi::dprint (bi::sprintf (QSTRS(55183, "test spawn: climb crate at %v, angles %v, box %v .. %v\n"), E(e)->origin, E(e)->angles, E(e)->mins, E(e)->maxs));
+	bi::dprint (bi::sprintf (qstr::test_spawn_climb_crate_at_v, E(e)->origin, E(e)->angles, E(e)->mins, E(e)->maxs));
 	// if(what == 2 || what == 4)
 	if ((what == 2.0f) || (what == 4.0f))
 	{
@@ -148,11 +158,11 @@ Ent VR_Crate_ClimbTestSpawn (glm::vec3 at, float yaw, float what)
 		// setmodel(top, what == 2 ? "progs/vr_crate2.mdl" : "progs/vr_crate1.mdl");
 		if (what == 2.0f)
 		{
-			ternary_77508 = QSTR(55091, "progs/vr_crate2.mdl");
+			ternary_77508 = qstr::progs_vr_crate2_mdl.id ();
 		}
 		else
 		{
-			ternary_77508 = QSTR(55090, "progs/vr_crate1.mdl");
+			ternary_77508 = qstr::progs_vr_crate1_mdl.id ();
 		}
 		bi::setmodel (Ent (top), Str (ternary_77508));
 		// top.angles = e.angles;
@@ -178,7 +188,7 @@ Ent VR_Crate_ClimbTestSpawn (glm::vec3 at, float yaw, float what)
 		}
 		qc::VR_Crate_Setup(Ent (top), ternary_77509);
 		// dprint(sprintf("test spawn: a crate on it at %v, box %v .. %v\n", top.origin, top.mins, top.maxs));
-		bi::dprint (bi::sprintf (QSTRS(55184, "test spawn: a crate on it at %v, box %v .. %v\n"), E(top)->origin, E(top)->mins, E(top)->maxs));
+		bi::dprint (bi::sprintf (qstr::test_spawn_a_crate_on_it_2, E(top)->origin, E(top)->mins, E(top)->maxs));
 	}
 	// return e;
 	return Ent (e);

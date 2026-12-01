@@ -25,6 +25,13 @@ namespace fnum
 constexpr int VR_Bayonet_Precache = 1539;
 constexpr int vr_bayonet = 1540;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm progs_bayonet_mdl {55076}; // "progs/bayonet.mdl"
+constexpr game::StrImm progs_bayonet_mount_mdl {55077}; // "progs/bayonet_mount.mdl"
+constexpr game::StrImm vr_bayonet {55084}; // "vr_bayonet"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -39,9 +46,9 @@ void VR_Bayonet_Precache ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Bayonet_Precache);
 	// precache_model("progs/bayonet.mdl");
-	bi::precache_model (QSTRS(55076, "progs/bayonet.mdl"));
+	bi::precache_model (qstr::progs_bayonet_mdl);
 	// precache_model("progs/bayonet_mount.mdl"); // (bayomounts: drawn by the client on every gun a bayonet fits)
-	bi::precache_model (QSTRS(55077, "progs/bayonet_mount.mdl"));
+	bi::precache_model (qstr::progs_bayonet_mount_mdl);
 	// };
 }
 
@@ -56,7 +63,7 @@ void vr_bayonet (Ent self)
 	const FnFrame frame (fnum::vr_bayonet);
 	glm::vec3 v0;
 	// setmodel(self, "progs/bayonet.mdl");
-	bi::setmodel (self, QSTRS(55076, "progs/bayonet.mdl"));
+	bi::setmodel (self, qstr::progs_bayonet_mdl);
 	// traceline(self.origin + '0 0 1', self.origin - '0 0 128', TRUE, self);
 	bi::traceline (self->origin + glm::vec3(0.0f, 0.0f, 1.0f), self->origin - glm::vec3(0.0f, 0.0f, 128.0f), G->TRUE_, self);
 	// setorigin(self, trace_endpos + '0 0 0.5');
@@ -67,7 +74,7 @@ void vr_bayonet (Ent self)
 	// setsize(self, '-1 -1 -0.5', '6.5 1 0.5');
 	bi::setsize (self, glm::vec3(-1.0f, -1.0f, -0.5f), glm::vec3(6.5f, 1.0f, 0.5f));
 	// self.classname = "vr_bayonet";
-	self.set (&qfields::classname, QSTRS(55084, "vr_bayonet"));
+	self.set (&qfields::classname, qstr::vr_bayonet);
 	// self.movetype = MOVETYPE_TOSS;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// self.solid = SOLID_NOT_BUT_TOUCHABLE;

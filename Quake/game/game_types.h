@@ -46,6 +46,25 @@ private:
 	int id_; // (no initialiser: a trivial default constructor; `T x{}` is 0)
 };
 
+// A named string immediate (a file's `namespace qstr` constants, Misc/quakevr/game_strs.py: GAME_CPP_IDIOMS.md step 8):
+// the global slot that holds the string_t, read each time it is used, as QSTR (ofs, "text") read it. A Str where one is
+// wanted; id () where the translation wants the int.
+class StrImm
+{
+public:
+	constexpr explicit StrImm (int ofs) : ofs_ (ofs) {}
+	constexpr int ofs () const { return ofs_; }
+	Str str () const { return Str::imm (ofs_); }
+	operator Str () const { return str (); }
+	int id () const { return str ().id (); }
+	float bits () const { return str ().bits (); }
+	const char *c_str () const { return str ().c_str (); }
+	bool empty () const { return str ().empty (); }
+
+private:
+	int ofs_;
+};
+
 // A function reference (a think, touch, use or th_* field; a function global): its progs function number, the index
 // of its game_table.cpp line. Saves keep it by name; 0 is no function.
 class Fn
@@ -119,6 +138,10 @@ constexpr int qcpp_i (Ent e)
 constexpr int qcpp_i (Fn f)
 {
 	return f.num ();
+}
+inline int qcpp_i (StrImm s)
+{
+	return s.id ();
 }
 inline void qcpp_parm (float *qg, int o, Str v)
 {

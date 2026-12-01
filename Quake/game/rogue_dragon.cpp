@@ -137,6 +137,41 @@ constexpr int trigger_dragon = 7237;
 constexpr int dragon_corner_touch = 7238;
 constexpr int dragon_corner = 7239;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm at {53810}; // " at "
+constexpr game::StrImm dragon_active_wav {62331}; // "dragon/active.wav"
+constexpr game::StrImm dragon_attack_wav {62332}; // "dragon/attack.wav"
+constexpr game::StrImm dragon_corner_no_target_found {62344}; // "dragon_corner: no target found"
+constexpr game::StrImm dragon_corner_no_targetname {62345}; // "dragon_corner: no targetname"
+constexpr game::StrImm dragon_death_wav {62338}; // "dragon/death.wav"
+constexpr game::StrImm dragon_pain_wav {62333}; // "dragon/pain.wav"
+constexpr game::StrImm dragon_see_wav {53661}; // "dragon/see.wav"
+constexpr game::StrImm dragondoor {62334}; // "dragondoor"
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm error_dragon_cannot_get_to_next {62330}; // "Error: Dragon cannot get to next target!\n"
+constexpr game::StrImm fireball {55310}; // "fireball"
+constexpr game::StrImm flymonster_in_wall_nl {56752}; // "flymonster in wall!\n"
+constexpr game::StrImm monster_can_t_find_target_at {56751}; // "Monster can't find target at "
+constexpr game::StrImm monster_dragon {53660}; // "monster_dragon"
+constexpr game::StrImm monster_dragon_dead {56597}; // "monster_dragon_dead"
+constexpr game::StrImm nl {53510}; // "\n"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm player_tornoff2_wav {55763}; // "player/tornoff2.wav"
+constexpr game::StrImm progs_dragon_mdl {56457}; // "progs/dragon.mdl"
+constexpr game::StrImm progs_drggib01_mdl {62335}; // "progs/drggib01.mdl"
+constexpr game::StrImm progs_drggib02_mdl {62336}; // "progs/drggib02.mdl"
+constexpr game::StrImm progs_drggib03_mdl {62337}; // "progs/drggib03.mdl"
+constexpr game::StrImm progs_fireball_mdl {53450}; // "progs/fireball.mdl"
+constexpr game::StrImm rogue {62305}; // "Rogue"
+constexpr game::StrImm sound_dragon_active_wav {62339}; // "sound/dragon/active.wav"
+constexpr game::StrImm sound_dragon_attack_wav {62340}; // "sound/dragon/attack.wav"
+constexpr game::StrImm sound_dragon_death_wav {62341}; // "sound/dragon/death.wav"
+constexpr game::StrImm sound_dragon_pain_wav {62342}; // "sound/dragon/pain.wav"
+constexpr game::StrImm sound_dragon_see_wav {62343}; // "sound/dragon/see.wav"
+constexpr game::StrImm weapons_r_exp3_wav {55486}; // "weapons/r_exp3.wav"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -173,7 +208,7 @@ void dragon_stop_attack (Ent self)
 		return;
 	}
 	// bprint("Error: Dragon cannot get to next target!\n");
-	bi::bprint (QSTRS(62330, "Error: Dragon cannot get to next target!\n"));
+	bi::bprint (qstr::error_dragon_cannot_get_to_next);
 	// };
 }
 
@@ -734,7 +769,7 @@ void dragon_walk1 ()
 	if (QI(t0))
 	{
 		// sound(self, CHAN_VOICE, "dragon/active.wav", 0.6, ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(62331, "dragon/active.wav"), 0.600000024f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, qstr::dragon_active_wav, 0.600000024f, G->VR_ATT_DAGGER_);
 	}
 	// };
 }
@@ -925,7 +960,7 @@ void FireballTouch ()
 	// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
 	qc::VR_Proj_Begin(game::self (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
 	// if(self.owner.classname == "monster_dragon")
-	if (QCPP_SEQ(E(E(G->self)->owner)->classname, QSTR(53660, "monster_dragon")))
+	if (QCPP_SEQ(E(E(G->self)->owner)->classname, qstr::monster_dragon))
 	{
 		// T_RadiusDamage(self, self.owner, 90, self.owner);
 		qc::T_RadiusDamage(G->self, Ent (QI(E(G->self)->owner.bits ())), 90.0f, Ent (QI(E(G->self)->owner.bits ())));
@@ -937,7 +972,7 @@ void FireballTouch ()
 		qc::T_RadiusDamage(G->self, Ent (QI(E(G->self)->owner.bits ())), 30.0f, G->world);
 		// sound(self, CHAN_WEAPON, "weapons/r_exp3.wav", 1, ATTN_NORM);
 	}
-	qc::sound(G->self, G->TRUE_, QSTRS(55486, "weapons/r_exp3.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, qstr::weapons_r_exp3_wav, 1.0f, G->TRUE_);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION2);
@@ -973,9 +1008,9 @@ Ent launch_fireball (Ent self, glm::vec3 org, glm::vec3 dir)
 	// fireball.solid = SOLID_BBOX;
 	Ent (fireball).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// fireball.classname = "fireball";
-	Ent (fireball).set (&qfields::classname, QSTRS(55310, "fireball"));
+	Ent (fireball).set (&qfields::classname, qstr::fireball);
 	// setmodel(fireball, "progs/fireball.mdl");
-	bi::setmodel (Ent (fireball), QSTRS(53450, "progs/fireball.mdl"));
+	bi::setmodel (Ent (fireball), qstr::progs_fireball_mdl);
 	// setorigin(fireball, org);
 	bi::setorigin (Ent (fireball), org);
 	// setsize(fireball, '0 0 0', '0 0 0');
@@ -1009,7 +1044,7 @@ void dragon_fireball (Ent self)
 	float fireCount, distortion, fireType, t0;
 	glm::vec3 org, dir, v0;
 	// sound(self, CHAN_VOICE, "dragon/attack.wav", 1, ATTN_NORM);
-	qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(62332, "dragon/attack.wav"), 1.0f, G->TRUE_);
+	qc::sound(self, G->VR_ATT_DAGGER_, qstr::dragon_attack_wav, 1.0f, G->TRUE_);
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// org = self.origin + v_forward*112 + v_up*32;
@@ -1514,7 +1549,7 @@ void dragon_pain (Ent self, Ent, float)
 		// dragon_stop_attack();
 		qc::dragon_stop_attack(self);
 		// sound(self, CHAN_VOICE, "dragon/pain.wav", 1, ATTN_NORM);
-		qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(62333, "dragon/pain.wav"), 1.0f, G->TRUE_);
+		qc::sound(self, G->VR_ATT_DAGGER_, qstr::dragon_pain_wav, 1.0f, G->TRUE_);
 		// self.pain_finished = time + 2;
 		self.set (&qfields::pain_finished, G->time + 2.0f);
 		// if(self.dragonPainSequence == 1)
@@ -1578,7 +1613,7 @@ void dragon_boom2 ()
 	// ViolentDeath(15);
 	qc::ViolentDeath(self, 15.0f);
 	// self.target = "dragondoor";
-	self.set (&qfields::target, QSTRS(62334, "dragondoor"));
+	self.set (&qfields::target, qstr::dragondoor);
 	// SUB_UseTargets();
 	qc::SUB_UseTargets();
 	// remove(self);
@@ -1600,13 +1635,13 @@ void dragon_boom1 (Ent self)
 	// self.dragonDeathState = DDIE_EXPLODED;
 	self.set (&qfields::dragonDeathState, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// ThrowGib("progs/drggib01.mdl", -100);
-	qc::ThrowGib(self, QSTRS(62335, "progs/drggib01.mdl"), -100.0f);
+	qc::ThrowGib(self, qstr::progs_drggib01_mdl, -100.0f);
 	// ThrowGib("progs/drggib02.mdl", -100);
-	qc::ThrowGib(self, QSTRS(62336, "progs/drggib02.mdl"), -100.0f);
+	qc::ThrowGib(self, qstr::progs_drggib02_mdl, -100.0f);
 	// ThrowGib("progs/drggib03.mdl", -100);
-	qc::ThrowGib(self, QSTRS(62337, "progs/drggib03.mdl"), -100.0f);
+	qc::ThrowGib(self, qstr::progs_drggib03_mdl, -100.0f);
 	// sound(self, CHAN_BODY, "player/tornoff2.wav", 1, ATTN_NONE);
-	qc::sound(self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(55763, "player/tornoff2.wav"), 1.0f, G->cVR_OffHand);
+	qc::sound(self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::player_tornoff2_wav, 1.0f, G->cVR_OffHand);
 	// self.think = dragon_boom2;
 	self.set (&qfields::think, G->dragon_boom2);
 	// self.nextthink = time + 0.1;
@@ -1650,10 +1685,10 @@ void dragon_squish ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::dragon_squish);
 	// if(other.classname == "player")
-	if (QCPP_SEQ(E(G->other)->classname, QSTR(53483, "player")))
+	if (QCPP_SEQ(E(G->other)->classname, qstr::player))
 	{
 		// self.classname = "monster_dragon_dead";
-		game::self ().set (&qfields::classname, QSTRS(56597, "monster_dragon_dead"));
+		game::self ().set (&qfields::classname, qstr::monster_dragon_dead);
 		// T_Damage(other, self, self, 200);
 		qc::T_Damage(G->other, G->self, G->self, 200.0f);
 	}
@@ -1698,7 +1733,7 @@ void dragon_death1 (Ent self)
 	// self.touch = dragon_squish;
 	self.set (&qfields::touch, G->dragon_squish);
 	// sound(self, CHAN_VOICE, "dragon/death.wav", 1, ATTN_NONE);
-	qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(62338, "dragon/death.wav"), 1.0f, G->cVR_OffHand);
+	qc::sound(self, G->VR_ATT_DAGGER_, qstr::dragon_death_wav, 1.0f, G->cVR_OffHand);
 	// self.dragonAttacking = FALSE;
 	self.set (&qfields::dragonAttacking, 0.0f);
 	// };
@@ -1905,7 +1940,7 @@ void dragon_death21 ()
 	// ViolentDeath(39);
 	qc::ViolentDeath(self, 39.0f);
 	// self.target = "dragondoor";
-	self.set (&qfields::target, QSTRS(62334, "dragondoor"));
+	self.set (&qfields::target, qstr::dragondoor);
 	// SUB_UseTargets();
 	qc::SUB_UseTargets();
 	// remove(self);
@@ -1964,15 +1999,15 @@ void dragon_activate (Ent self)
 	if (!t0)
 	{
 		// dprint("flymonster in wall!\n");
-		bi::dprint (QSTRS(56752, "flymonster in wall!\n"));
+		bi::dprint (qstr::flymonster_in_wall_nl);
 		// dprint(self.classname);
 		bi::dprint (self->classname);
 		// dprint(" at ");
-		bi::dprint (QSTRS(53810, " at "));
+		bi::dprint (qstr::at);
 		// dprint(vtos(self.origin));
 		bi::dprint (bi::vtos (self->origin));
 		// dprint("\n");
-		bi::dprint (QSTRS(53510, "\n"));
+		bi::dprint (qstr::nl);
 	}
 	// if(self.target != NULLSTR)
 	if (QI(QCPP_SNE(self->target, I(616))))
@@ -1985,11 +2020,11 @@ void dragon_activate (Ent self)
 		if (!self->movetarget)
 		{
 			// dprint("Monster can't find target at ");
-			bi::dprint (QSTRS(56751, "Monster can't find target at "));
+			bi::dprint (qstr::monster_can_t_find_target_at);
 			// dprint(vtos(self.origin));
 			bi::dprint (bi::vtos (self->origin));
 			// dprint("\n");
-			bi::dprint (QSTRS(53510, "\n"));
+			bi::dprint (qstr::nl);
 		}
 		// if(self.targetname != NULLSTR)
 	}
@@ -2014,17 +2049,17 @@ void monster_dragon (Ent self)
 	const FnFrame frame (fnum::monster_dragon);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/dragon.mdl", "progs/drggib01.mdl", "progs/drggib02.mdl", "progs/drggib03.mdl") && VR_Has4("progs/fireball.mdl", "sound/d
-	t0 = qc::VR_Has4(QSTRS(56457, "progs/dragon.mdl"), QSTRS(62335, "progs/drggib01.mdl"), QSTRS(62336, "progs/drggib02.mdl"), QSTRS(62337, "progs/drggib03.mdl"));
+	t0 = qc::VR_Has4(qstr::progs_dragon_mdl, qstr::progs_drggib01_mdl, qstr::progs_drggib02_mdl, qstr::progs_drggib03_mdl);
 	if (t0 != 0.0f)
 	{
-		F(OFS_RETURN) = qc::VR_Has4(QSTRS(53450, "progs/fireball.mdl"), QSTRS(62339, "sound/dragon/active.wav"), QSTRS(62340, "sound/dragon/attack.wav"), QSTRS(62341, "sound/dragon/death.wav"));
+		F(OFS_RETURN) = qc::VR_Has4(qstr::progs_fireball_mdl, qstr::sound_dragon_active_wav, qstr::sound_dragon_attack_wav, qstr::sound_dragon_death_wav);
 	}
 	t0 = t0 && F(OFS_RETURN);
 	if (QI(t0))
 	{
-		F(OFS_RETURN) = qc::VR_Has4(QSTRS(62342, "sound/dragon/pain.wav"), QSTRS(62343, "sound/dragon/see.wav"), QSTRS(53425, ""), QSTRS(53425, ""));
+		F(OFS_RETURN) = qc::VR_Has4(qstr::sound_dragon_pain_wav, qstr::sound_dragon_see_wav, qstr::empty, qstr::empty);
 	}
-	t0 = qc::VR_Pack_RequireSpawn(self, float(t0 && F(OFS_RETURN)), QSTRS(62305, "Rogue"));
+	t0 = qc::VR_Pack_RequireSpawn(self, float(t0 && F(OFS_RETURN)), qstr::rogue);
 	if (!QI(t0))
 	{
 		return;
@@ -2038,25 +2073,25 @@ void monster_dragon (Ent self)
 		return;
 	}
 	// precache_model("progs/dragon.mdl");
-	bi::precache_model (QSTRS(56457, "progs/dragon.mdl"));
+	bi::precache_model (qstr::progs_dragon_mdl);
 	// precache_model("progs/fireball.mdl");
-	bi::precache_model (QSTRS(53450, "progs/fireball.mdl"));
+	bi::precache_model (qstr::progs_fireball_mdl);
 	// precache_model("progs/drggib01.mdl");
-	bi::precache_model (QSTRS(62335, "progs/drggib01.mdl"));
+	bi::precache_model (qstr::progs_drggib01_mdl);
 	// precache_model("progs/drggib02.mdl");
-	bi::precache_model (QSTRS(62336, "progs/drggib02.mdl"));
+	bi::precache_model (qstr::progs_drggib02_mdl);
 	// precache_model("progs/drggib03.mdl");
-	bi::precache_model (QSTRS(62337, "progs/drggib03.mdl"));
+	bi::precache_model (qstr::progs_drggib03_mdl);
 	// precache_sound("dragon/see.wav");
-	bi::precache_sound (QSTRS(53661, "dragon/see.wav"));
+	bi::precache_sound (qstr::dragon_see_wav);
 	// precache_sound("dragon/active.wav");
-	bi::precache_sound (QSTRS(62331, "dragon/active.wav"));
+	bi::precache_sound (qstr::dragon_active_wav);
 	// precache_sound("dragon/attack.wav");
-	bi::precache_sound (QSTRS(62332, "dragon/attack.wav"));
+	bi::precache_sound (qstr::dragon_attack_wav);
 	// precache_sound("dragon/pain.wav");
-	bi::precache_sound (QSTRS(62333, "dragon/pain.wav"));
+	bi::precache_sound (qstr::dragon_pain_wav);
 	// precache_sound("dragon/death.wav");
-	bi::precache_sound (QSTRS(62338, "dragon/death.wav"));
+	bi::precache_sound (qstr::dragon_death_wav);
 	// self.dragonInRoom = DT_ROOM_A;
 	self.set (&qfields::dragonInRoom, G->TRUE_);
 	// self.dragonInTransit = 0;
@@ -2072,7 +2107,7 @@ void monster_dragon (Ent self)
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// setmodel(self, "progs/dragon.mdl");
-	bi::setmodel (self, QSTRS(56457, "progs/dragon.mdl"));
+	bi::setmodel (self, qstr::progs_dragon_mdl);
 	// setsize(self, VEC_HULL2_MIN, VEC_HULL2_MAX);
 	bi::setsize (self, G->VEC_HULL2_MIN_, G->VEC_HULL2_MAX_);
 	// self.health = 3000 + (1000 * cvar_hget(cvarh_skill));
@@ -2126,7 +2161,7 @@ void dragon_corner_touch (Ent self)
 		return;
 	}
 	// if(other.classname != "monster_dragon")
-	if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53660, "monster_dragon"))))
+	if (QI(QCPP_SNE(E(G->other)->classname, qstr::monster_dragon)))
 	{
 		// return;
 		return;
@@ -2142,7 +2177,7 @@ void dragon_corner_touch (Ent self)
 	if (!E(G->other)->movetarget)
 	{
 		// objerror ("dragon_corner: no target found");
-		bi::objerror (QSTRS(62344, "dragon_corner: no target found"));
+		bi::objerror (qstr::dragon_corner_no_target_found);
 	}
 	// };
 }
@@ -2160,7 +2195,7 @@ void dragon_corner (Ent self)
 	if (QCPP_SNOT(self->targetname))
 	{
 		// objerror ("dragon_corner: no targetname");
-		bi::objerror (QSTRS(62345, "dragon_corner: no targetname"));
+		bi::objerror (qstr::dragon_corner_no_targetname);
 	}
 	// self.solid = SOLID_TRIGGER;
 	self.set (&qfields::solid, G->TRUE_);
@@ -2171,7 +2206,7 @@ void dragon_corner (Ent self)
 	// self.modelindex = 0;
 	self.set (&qfields::modelindex, 0.0f);
 	// self.model = "";
-	self.set (&qfields::model, QSTRS(53425, ""));
+	self.set (&qfields::model, qstr::empty);
 	// setsize(self, '-16 -16 -16', '16 16 16');
 	bi::setsize (self, glm::vec3(-16.0f, -16.0f, -16.0f), glm::vec3(16.0f, 16.0f, 16.0f));
 	// };

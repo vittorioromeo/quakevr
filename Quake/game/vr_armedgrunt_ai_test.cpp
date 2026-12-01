@@ -37,6 +37,70 @@ constexpr int VR_AGAIT_Begin = 21291;
 constexpr int VR_AGAIT_Frame = 21292;
 constexpr int VR_AGLT_Frame = 21293;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm accuracy_0_5 {73975}; // "accuracy 0.5"
+constexpr game::StrImm accuracy_0_5_its_own_gun {73978}; // "accuracy 0.5, its own gun"
+constexpr game::StrImm accuracy_1 {73973}; // "accuracy 1"
+constexpr game::StrImm accuracy_1_its_own_gun {73977}; // "accuracy 1, its own gun"
+constexpr game::StrImm accuracy_2 {73974}; // "accuracy 2"
+constexpr game::StrImm accuracy_nightmare {73976}; // "accuracy, Nightmare"
+constexpr game::StrImm aggressiveness_0_5 {73981}; // "aggressiveness 0.5"
+constexpr game::StrImm aggressiveness_1 {73979}; // "aggressiveness 1"
+constexpr game::StrImm aggressiveness_2 {73980}; // "aggressiveness 2"
+constexpr game::StrImm ai {73996}; // "ai: "
+constexpr game::StrImm ai_table_impact_g_skill_g {73992}; // "ai: table, impact %g, skill %g: aggressiveness %.2f accur..."
+constexpr game::StrImm ai_table_normal_and_impact_0 {73994}; // "ai: table: Normal and impact 0 every knob 1:"
+constexpr game::StrImm ai_the_shotgun_lies_0f_from {73995}; // "ai: the shotgun lies %.0f from you"
+constexpr game::StrImm bounds_check_failed_nl {76599}; // "bounds check failed\n"
+constexpr game::StrImm colon {72407}; // ":"
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm fire_rate_2 {73982}; // "fire rate 2"
+constexpr game::StrImm g_shots_in_1f_s_s {73999}; // ": %g shots in %.1f s%s, aim off %.2f deg, pellets off it ..."
+constexpr game::StrImm it_died {74000}; // " (it died)"
+constexpr game::StrImm lean_g_phases_moved_vr_agrunt {74007}; // "lean: %g phases moved, vr_agrunt_strafe_lean %g, vr_agrun..."
+constexpr game::StrImm lean_phase_g_g_u_s {74008}; // "lean: phase %g: %g u/s sideways done"
+constexpr game::StrImm left_it {74005}; // "left it"
+constexpr game::StrImm mean_distance_0f_g_shots_in {74001}; // ": mean distance %.0f, %g shots in 8 s"
+constexpr game::StrImm mean_distance_0f_g_steps_backing {74002}; // ": mean distance %.0f, %g steps backing off"
+constexpr game::StrImm n0 {53525}; // "0"
+constexpr game::StrImm n1 {54853}; // "1"
+constexpr game::StrImm n384 {73991}; // "384"
+constexpr game::StrImm reaction_0_3 {73967}; // "reaction 0.3"
+constexpr game::StrImm reaction_1_normal {73966}; // "reaction 1 (Normal)"
+constexpr game::StrImm reaction_2 {73968}; // "reaction 2"
+constexpr game::StrImm reaction_easy {73969}; // "reaction, Easy"
+constexpr game::StrImm reaction_hard {73970}; // "reaction, Hard"
+constexpr game::StrImm reaction_hard_impact_0 {73972}; // "reaction, Hard, impact 0"
+constexpr game::StrImm reaction_nightmare {73971}; // "reaction, Nightmare"
+constexpr game::StrImm retreat_0 {73984}; // "retreat 0"
+constexpr game::StrImm retreat_1 {73983}; // "retreat 1"
+constexpr game::StrImm retreat_2 {73985}; // "retreat 2"
+constexpr game::StrImm retreat_2f_fire_rate_2f_parry {73993}; // " retreat %.2f fire rate %.2f parry chance %.2f reaction %.2f"
+constexpr game::StrImm s_after_1f_s {74003}; // ": %s (after %.1f s)"
+constexpr game::StrImm screenshot_nl {58264}; // "screenshot\n"
+constexpr game::StrImm skill {51107}; // "skill"
+constexpr game::StrImm vr_agrunt_ai_accuracy {51218}; // "vr_agrunt_ai_accuracy"
+constexpr game::StrImm vr_agrunt_ai_aggression {51219}; // "vr_agrunt_ai_aggression"
+constexpr game::StrImm vr_agrunt_ai_firerate {51220}; // "vr_agrunt_ai_firerate"
+constexpr game::StrImm vr_agrunt_ai_reaction {51221}; // "vr_agrunt_ai_reaction"
+constexpr game::StrImm vr_agrunt_ai_retreat {51222}; // "vr_agrunt_ai_retreat"
+constexpr game::StrImm vr_agrunt_ai_skill {51223}; // "vr_agrunt_ai_skill"
+constexpr game::StrImm vr_agrunt_lean_info_clear_nl {74006}; // "vr_agrunt_lean_info clear\n"
+constexpr game::StrImm vr_agrunt_lean_info_nl {74009}; // "vr_agrunt_lean_info\n"
+constexpr game::StrImm vr_agrunt_range {51362}; // "vr_agrunt_range"
+constexpr game::StrImm vr_agrunt_rearm_punch {51368}; // "vr_agrunt_rearm_punch"
+constexpr game::StrImm vr_agrunt_rearm_range {51369}; // "vr_agrunt_rearm_range"
+constexpr game::StrImm vr_agrunt_test {51441}; // "vr_agrunt_test"
+constexpr game::StrImm waits_2f_s_first_shot_after {73998}; // ": waits %.2f s, first shot after %.2f s (reaction %.2f s)"
+constexpr game::StrImm weapon_search_100 {73987}; // "weapon search 100"
+constexpr game::StrImm weapon_search_384 {73986}; // "weapon search 384"
+constexpr game::StrImm weapon_search_384_nightmare {73990}; // "weapon search 384, Nightmare"
+constexpr game::StrImm weapon_search_384_punches_within_100 {73989}; // "weapon search 384, punches within 100"
+constexpr game::StrImm weapon_search_384_punches_within_200 {73988}; // "weapon search 384, punches within 200"
+constexpr game::StrImm went_for_the_weapon {74004}; // "went for the weapon"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -203,7 +267,7 @@ void ArraySet_vr_agait_val (float indexs___, float value___)
 			}
 		}
 	}
-	bi::error (QSTRS(76599, "bounds check failed\n"));
+	bi::error (qstr::bounds_check_failed_nl);
 	QCPP_LEAVE(); return;
 }
 
@@ -238,42 +302,42 @@ void VR_AGAIT_Setup (float c)
 		// if(c == 0) { vr_agait_name = "reaction 1 (Normal)"; }
 		if (c == 0.0f)
 		{
-			G->vr_agait_name = QSTRS(73966, "reaction 1 (Normal)");
+			G->vr_agait_name = qstr::reaction_1_normal;
 		}
 		// if(c == 1) { vr_agait_name = "reaction 0.3"; react = 0.3; }
 		if (c == 1.0f)
 		{
-			G->vr_agait_name = QSTRS(73967, "reaction 0.3");
+			G->vr_agait_name = qstr::reaction_0_3;
 			react = 0.300000012f;
 		}
 		// if(c == 2) { vr_agait_name = "reaction 2"; react = 2; }
 		if (c == 2.0f)
 		{
-			G->vr_agait_name = QSTRS(73968, "reaction 2");
+			G->vr_agait_name = qstr::reaction_2;
 			react = 2.0f;
 		}
 		// if(c == 3) { vr_agait_name = "reaction, Easy"; sk = 0; }
 		if (c == 3.0f)
 		{
-			G->vr_agait_name = QSTRS(73969, "reaction, Easy");
+			G->vr_agait_name = qstr::reaction_easy;
 			sk = 0.0f;
 		}
 		// if(c == 4) { vr_agait_name = "reaction, Hard"; sk = 2; }
 		if (c == 4.0f)
 		{
-			G->vr_agait_name = QSTRS(73970, "reaction, Hard");
+			G->vr_agait_name = qstr::reaction_hard;
 			sk = 2.0f;
 		}
 		// if(c == 5) { vr_agait_name = "reaction, Nightmare"; sk = 3; }
 		if (c == 5.0f)
 		{
-			G->vr_agait_name = QSTRS(73971, "reaction, Nightmare");
+			G->vr_agait_name = qstr::reaction_nightmare;
 			sk = 3.0f;
 		}
 		// if(c == 6) { vr_agait_name = "reaction, Hard, impact 0"; sk = 2; imp = 0; }
 		if (c == 6.0f)
 		{
-			G->vr_agait_name = QSTRS(73972, "reaction, Hard, impact 0");
+			G->vr_agait_name = qstr::reaction_hard_impact_0;
 			sk = 2.0f;
 			imp = 0.0f;
 		}
@@ -286,37 +350,37 @@ void VR_AGAIT_Setup (float c)
 		// if(c == 7) { vr_agait_name = "accuracy 1"; }
 		if (c == 7.0f)
 		{
-			G->vr_agait_name = QSTRS(73973, "accuracy 1");
+			G->vr_agait_name = qstr::accuracy_1;
 		}
 		// if(c == 8) { vr_agait_name = "accuracy 2"; acc = 2; }
 		if (c == 8.0f)
 		{
-			G->vr_agait_name = QSTRS(73974, "accuracy 2");
+			G->vr_agait_name = qstr::accuracy_2;
 			acc = 2.0f;
 		}
 		// if(c == 9) { vr_agait_name = "accuracy 0.5"; acc = 0.5; }
 		if (c == 9.0f)
 		{
-			G->vr_agait_name = QSTRS(73975, "accuracy 0.5");
+			G->vr_agait_name = qstr::accuracy_0_5;
 			acc = 0.5f;
 		}
 		// if(c == 10) { vr_agait_name = "accuracy, Nightmare"; sk = 3; }
 		if (c == 10.0f)
 		{
-			G->vr_agait_name = QSTRS(73976, "accuracy, Nightmare");
+			G->vr_agait_name = qstr::accuracy_nightmare;
 			sk = 3.0f;
 		}
 		// if(c == 11) { vr_agait_name = "accuracy 1, its own gun"; vr_agait_wid = WID_GRUNTGUN; vr_agait_native = 1; }
 		if (c == 11.0f)
 		{
-			G->vr_agait_name = QSTRS(73977, "accuracy 1, its own gun");
+			G->vr_agait_name = qstr::accuracy_1_its_own_gun;
 			G->vr_agait_wid = 15.0f;
 			G->vr_agait_native = 1.0f;
 		}
 		// if(c == 12) { vr_agait_name = "accuracy 0.5, its own gun"; vr_agait_wid = WID_GRUNTGUN; vr_agait_native = 1; acc = 0.5; }
 		if (c == 12.0f)
 		{
-			G->vr_agait_name = QSTRS(73978, "accuracy 0.5, its own gun");
+			G->vr_agait_name = qstr::accuracy_0_5_its_own_gun;
 			G->vr_agait_wid = 15.0f;
 			G->vr_agait_native = 1.0f;
 			acc = 0.5f;
@@ -330,24 +394,24 @@ void VR_AGAIT_Setup (float c)
 		// if(c == 13) { vr_agait_name = "aggressiveness 1"; }
 		if (c == 13.0f)
 		{
-			G->vr_agait_name = QSTRS(73979, "aggressiveness 1");
+			G->vr_agait_name = qstr::aggressiveness_1;
 		}
 		// if(c == 14) { vr_agait_name = "aggressiveness 2"; agg = 2; }
 		if (c == 14.0f)
 		{
-			G->vr_agait_name = QSTRS(73980, "aggressiveness 2");
+			G->vr_agait_name = qstr::aggressiveness_2;
 			agg = 2.0f;
 		}
 		// if(c == 15) { vr_agait_name = "aggressiveness 0.5"; agg = 0.5; }
 		if (c == 15.0f)
 		{
-			G->vr_agait_name = QSTRS(73981, "aggressiveness 0.5");
+			G->vr_agait_name = qstr::aggressiveness_0_5;
 			agg = 0.5f;
 		}
 		// if(c == 16) { vr_agait_name = "fire rate 2"; fr = 2; }
 		if (c == 16.0f)
 		{
-			G->vr_agait_name = QSTRS(73982, "fire rate 2");
+			G->vr_agait_name = qstr::fire_rate_2;
 			fr = 2.0f;
 		}
 		// else if(c <= 19)
@@ -361,18 +425,18 @@ void VR_AGAIT_Setup (float c)
 		// if(c == 17) { vr_agait_name = "retreat 1"; }
 		if (c == 17.0f)
 		{
-			G->vr_agait_name = QSTRS(73983, "retreat 1");
+			G->vr_agait_name = qstr::retreat_1;
 		}
 		// if(c == 18) { vr_agait_name = "retreat 0"; ret = 0; }
 		if (c == 18.0f)
 		{
-			G->vr_agait_name = QSTRS(73984, "retreat 0");
+			G->vr_agait_name = qstr::retreat_0;
 			ret = 0.0f;
 		}
 		// if(c == 19) { vr_agait_name = "retreat 2"; ret = 2; }
 		if (c == 19.0f)
 		{
-			G->vr_agait_name = QSTRS(73985, "retreat 2");
+			G->vr_agait_name = qstr::retreat_2;
 			ret = 2.0f;
 		}
 		// else
@@ -386,63 +450,63 @@ void VR_AGAIT_Setup (float c)
 		// if(c == 20) { vr_agait_name = "weapon search 384"; }
 		if (c == 20.0f)
 		{
-			G->vr_agait_name = QSTRS(73986, "weapon search 384");
+			G->vr_agait_name = qstr::weapon_search_384;
 		}
 		// if(c == 21) { vr_agait_name = "weapon search 100"; rng = 100; }
 		if (c == 21.0f)
 		{
-			G->vr_agait_name = QSTRS(73987, "weapon search 100");
+			G->vr_agait_name = qstr::weapon_search_100;
 			rng = 100.0f;
 		}
 		// if(c == 22) { vr_agait_name = "weapon search 384, punches within 200"; punch = 200; }
 		if (c == 22.0f)
 		{
-			G->vr_agait_name = QSTRS(73988, "weapon search 384, punches within 200");
+			G->vr_agait_name = qstr::weapon_search_384_punches_within_200;
 			punch = 200.0f;
 		}
 		// if(c == 23) { vr_agait_name = "weapon search 384, punches within 100"; punch = 100; }
 		if (c == 23.0f)
 		{
-			G->vr_agait_name = QSTRS(73989, "weapon search 384, punches within 100");
+			G->vr_agait_name = qstr::weapon_search_384_punches_within_100;
 			punch = 100.0f;
 		}
 		// if(c == 24) { vr_agait_name = "weapon search 384, Nightmare"; sk = 3; }
 		if (c == 24.0f)
 		{
-			G->vr_agait_name = QSTRS(73990, "weapon search 384, Nightmare");
+			G->vr_agait_name = qstr::weapon_search_384_nightmare;
 			sk = 3.0f;
 		}
 		// skill = sk;
 	}
 	G->skill = sk;
 	// cvar_set("skill", ftos(sk)); // (StartFrame takes it each frame)
-	bi::cvar_set (QSTRS(51107, "skill"), Str (QI (bi::ftos (sk).bits ())));
+	bi::cvar_set (qstr::skill, Str (QI (bi::ftos (sk).bits ())));
 	// cvar_set("vr_agrunt_ai_aggression", ftos(agg));
-	bi::cvar_set (QSTRS(51219, "vr_agrunt_ai_aggression"), Str (QI (bi::ftos (agg).bits ())));
+	bi::cvar_set (qstr::vr_agrunt_ai_aggression, Str (QI (bi::ftos (agg).bits ())));
 	// cvar_set("vr_agrunt_ai_accuracy", ftos(acc));
-	bi::cvar_set (QSTRS(51218, "vr_agrunt_ai_accuracy"), Str (QI (bi::ftos (acc).bits ())));
+	bi::cvar_set (qstr::vr_agrunt_ai_accuracy, Str (QI (bi::ftos (acc).bits ())));
 	// cvar_set("vr_agrunt_ai_reaction", ftos(react));
-	bi::cvar_set (QSTRS(51221, "vr_agrunt_ai_reaction"), Str (QI (bi::ftos (react).bits ())));
+	bi::cvar_set (qstr::vr_agrunt_ai_reaction, Str (QI (bi::ftos (react).bits ())));
 	// cvar_set("vr_agrunt_ai_retreat", ftos(ret));
-	bi::cvar_set (QSTRS(51222, "vr_agrunt_ai_retreat"), Str (QI (bi::ftos (ret).bits ())));
+	bi::cvar_set (qstr::vr_agrunt_ai_retreat, Str (QI (bi::ftos (ret).bits ())));
 	// cvar_set("vr_agrunt_ai_firerate", ftos(fr));
-	bi::cvar_set (QSTRS(51220, "vr_agrunt_ai_firerate"), Str (QI (bi::ftos (fr).bits ())));
+	bi::cvar_set (qstr::vr_agrunt_ai_firerate, Str (QI (bi::ftos (fr).bits ())));
 	// cvar_set("vr_agrunt_ai_skill", ftos(imp));
-	bi::cvar_set (QSTRS(51223, "vr_agrunt_ai_skill"), Str (QI (bi::ftos (imp).bits ())));
+	bi::cvar_set (qstr::vr_agrunt_ai_skill, Str (QI (bi::ftos (imp).bits ())));
 	// cvar_set("vr_agrunt_rearm_range", ftos(rng));
-	bi::cvar_set (QSTRS(51369, "vr_agrunt_rearm_range"), Str (QI (bi::ftos (rng).bits ())));
+	bi::cvar_set (qstr::vr_agrunt_rearm_range, Str (QI (bi::ftos (rng).bits ())));
 	// cvar_set("vr_agrunt_rearm_punch", ftos(punch));
-	bi::cvar_set (QSTRS(51368, "vr_agrunt_rearm_punch"), Str (QI (bi::ftos (punch).bits ())));
+	bi::cvar_set (qstr::vr_agrunt_rearm_punch, Str (QI (bi::ftos (punch).bits ())));
 	// cvar_set("vr_agrunt_range", vr_agait_kind == VR_AGAIT_AIM ? "0" : "1"); // (the aim: it comes straight on, in sight)
 	if (G->vr_agait_kind == G->TRUE_)
 	{
-		ternary = QSTR(53525, "0");
+		ternary = qstr::n0.id ();
 	}
 	else
 	{
-		ternary = QSTR(54853, "1");
+		ternary = qstr::n1.id ();
 	}
-	bi::cvar_set (QSTRS(51362, "vr_agrunt_range"), Str (ternary));
+	bi::cvar_set (qstr::vr_agrunt_range, Str (ternary));
 	// };
 }
 
@@ -452,23 +516,23 @@ void VR_AGAIT_Defaults ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGAIT_Defaults);
 	// cvar_set("vr_agrunt_ai_aggression", "1");
-	bi::cvar_set (QSTRS(51219, "vr_agrunt_ai_aggression"), QSTRS(54853, "1"));
+	bi::cvar_set (qstr::vr_agrunt_ai_aggression, qstr::n1);
 	// cvar_set("vr_agrunt_ai_accuracy", "1");
-	bi::cvar_set (QSTRS(51218, "vr_agrunt_ai_accuracy"), QSTRS(54853, "1"));
+	bi::cvar_set (qstr::vr_agrunt_ai_accuracy, qstr::n1);
 	// cvar_set("vr_agrunt_ai_reaction", "1");
-	bi::cvar_set (QSTRS(51221, "vr_agrunt_ai_reaction"), QSTRS(54853, "1"));
+	bi::cvar_set (qstr::vr_agrunt_ai_reaction, qstr::n1);
 	// cvar_set("vr_agrunt_ai_retreat", "1");
-	bi::cvar_set (QSTRS(51222, "vr_agrunt_ai_retreat"), QSTRS(54853, "1"));
+	bi::cvar_set (qstr::vr_agrunt_ai_retreat, qstr::n1);
 	// cvar_set("vr_agrunt_ai_firerate", "1");
-	bi::cvar_set (QSTRS(51220, "vr_agrunt_ai_firerate"), QSTRS(54853, "1"));
+	bi::cvar_set (qstr::vr_agrunt_ai_firerate, qstr::n1);
 	// cvar_set("vr_agrunt_ai_skill", "1");
-	bi::cvar_set (QSTRS(51223, "vr_agrunt_ai_skill"), QSTRS(54853, "1"));
+	bi::cvar_set (qstr::vr_agrunt_ai_skill, qstr::n1);
 	// cvar_set("vr_agrunt_rearm_range", "384");
-	bi::cvar_set (QSTRS(51369, "vr_agrunt_rearm_range"), QSTRS(73991, "384"));
+	bi::cvar_set (qstr::vr_agrunt_rearm_range, qstr::n384);
 	// cvar_set("vr_agrunt_rearm_punch", "0");
-	bi::cvar_set (QSTRS(51368, "vr_agrunt_rearm_punch"), QSTRS(53525, "0"));
+	bi::cvar_set (qstr::vr_agrunt_rearm_punch, qstr::n0);
 	// cvar_set("vr_agrunt_range", "1");
-	bi::cvar_set (QSTRS(51362, "vr_agrunt_range"), QSTRS(54853, "1"));
+	bi::cvar_set (qstr::vr_agrunt_range, qstr::n1);
 	// };
 }
 
@@ -488,7 +552,7 @@ void VR_AGAIT_Table (Ent self)
 		frame.loop ();
 		if (!(imp >= 0.0f)) break;
 		// cvar_set("vr_agrunt_ai_skill", ftos(imp));
-		bi::cvar_set (QSTRS(51223, "vr_agrunt_ai_skill"), Str (QI (bi::ftos (imp).bits ())));
+		bi::cvar_set (qstr::vr_agrunt_ai_skill, Str (QI (bi::ftos (imp).bits ())));
 		// for(sk = 0; sk <= 3; sk++)
 		sk = 0.0f;
 		for (;;)
@@ -501,14 +565,14 @@ void VR_AGAIT_Table (Ent self)
 			t0 = qc::VR_AGAI_Aggression(self);
 			t1 = qc::VR_AGAI_Accuracy(self);
 			F(OFS_RETURN) = qc::VR_AGAI_Reaction(self);
-			row = bi::sprintf (QSTRS(73992, "ai: table, impact %g, skill %g: aggressiveness %.2f accuracy..."), imp, sk, t0, t1, F(OFS_RETURN)).id ();
+			row = bi::sprintf (qstr::ai_table_impact_g_skill_g, imp, sk, t0, t1, F(OFS_RETURN)).id ();
 			// VR_AGT_Print(strcat(row, sprintf(" retreat %.2f fire rate %.2f parry chance %.2f reaction %.2f", VR_AGAI_Retreat(),
 			// VR_AGAI_FireRate(), VR_AGPar_SkillChance(), VR_AGPar_SkillReact())));
 			t0 = qc::VR_AGAI_Retreat();
 			t1 = qc::VR_AGAI_FireRate(self);
 			t2 = qc::VR_AGPar_SkillChance();
 			F(OFS_RETURN) = qc::VR_AGPar_SkillReact();
-			bi::sprintf (QSTRS(73993, " retreat %.2f fire rate %.2f parry chance %.2f reaction %.2f"), t0, t1, t2, F(OFS_RETURN));
+			bi::sprintf (qstr::retreat_2f_fire_rate_2f_parry, t0, t1, t2, F(OFS_RETURN));
 			qc::VR_AGT_Print(Str (QI(bi::strcat (Str (row), Str (QI (F(OFS_RETURN)))).bits ())));
 			// if((sk == 1 || imp == 0) && (VR_AGAI_Aggression() != 1 || VR_AGAI_Accuracy() != 1 || VR_AGAI_Reaction() != 1 ||
 			t1 = imp == 0.0f;
@@ -560,9 +624,9 @@ void VR_AGAIT_Table (Ent self)
 		imp = imp - 1.0f;
 	}
 	// cvar_set("vr_agrunt_ai_skill", "1");
-	bi::cvar_set (QSTRS(51223, "vr_agrunt_ai_skill"), QSTRS(54853, "1"));
+	bi::cvar_set (qstr::vr_agrunt_ai_skill, qstr::n1);
 	// VR_AGT_Check("ai: table: Normal and impact 0 every knob 1:", ok);
-	qc::VR_AGT_Check(QSTRS(73994, "ai: table: Normal and impact 0 every knob 1:"), ok);
+	qc::VR_AGT_Check(qstr::ai_table_normal_and_impact_0, ok);
 	// };
 }
 
@@ -765,7 +829,7 @@ void VR_AGAIT_Frame ()
 		}
 		// VR_AGT_Print(sprintf("ai: the shotgun lies %.0f from you", vlen(vr_agait_lying.origin - p.origin)));
 		F(OFS_RETURN) = qbi::vlen(E(G->vr_agait_lying)->origin - E(p)->origin);
-		qc::VR_AGT_Print(Str (QI(bi::sprintf (QSTRS(73995, "ai: the shotgun lies %.0f from you"), F(OFS_RETURN)).bits ())));
+		qc::VR_AGT_Print(Str (QI(bi::sprintf (qstr::ai_the_shotgun_lies_0f_from, F(OFS_RETURN)).bits ())));
 		// VR_AGAIT_Begin();
 		qc::VR_AGAIT_Begin();
 		// vr_agt_step = 2;
@@ -880,7 +944,7 @@ void VR_AGAIT_Frame ()
 	// float mean = vr_agait_dsum / max(1, vr_agait_dn);
 	mean = G->vr_agait_dsum / qbi::max_(1.0f, G->vr_agait_dn);
 	// string s = strcat("ai: ", vr_agait_name);
-	s = bi::strcat (QSTRS(73996, "ai: "), G->vr_agait_name).id ();
+	s = bi::strcat (qstr::ai, G->vr_agait_name).id ();
 	// float ok = TRUE;
 	ok = G->TRUE_;
 	// if(vr_agait_kind == VR_AGAIT_REACT)
@@ -891,7 +955,7 @@ void VR_AGAIT_Frame ()
 		// float want = VR_AGAI_Reaction(); // (the case's skill still set)
 		want = qc::VR_AGAI_Reaction(game::self ());
 		// s = strcat(s, sprintf(": waits %.2f s, first shot after %.2f s (reaction %.2f s)", vr_agait_gate, vr_agait_first, want));
-		bi::sprintf (QSTRS(73998, ": waits %.2f s, first shot after %.2f s (reaction %.2f s)"), G->vr_agait_gate, G->vr_agait_first, want);
+		bi::sprintf (qstr::waits_2f_s_first_shot_after, G->vr_agait_gate, G->vr_agait_first, want);
 		s = bi::strcat (Str (s), Str (QI (F(OFS_RETURN)))).id ();
 		// ok = (fabs(vr_agait_gate - want) < 0.02 && vr_agait_first >= want - 0.05 && vr_agait_first <= want + 2.5);
 		t0 = qbi::fabs(G->vr_agait_gate - want) < 0.0199999996f;
@@ -926,13 +990,13 @@ void VR_AGAIT_Frame ()
 		// alive ? "" : " (it died)", aim, dev, vr_agait_hits));
 		if (alive != 0.0f)
 		{
-			ternary_77516 = QSTR(53425, "");
+			ternary_77516 = qstr::empty.id ();
 		}
 		else
 		{
-			ternary_77516 = QSTR(74000, " (it died)");
+			ternary_77516 = qstr::it_died.id ();
 		}
-		bi::sprintf (QSTRS(73999, ": %g shots in %.1f s%s, aim off %.2f deg, pellets off it %.2..."), shots, t, ternary_77516, aim, dev, G->vr_agait_hits);
+		bi::sprintf (qstr::g_shots_in_1f_s_s, shots, t, ternary_77516, aim, dev, G->vr_agait_hits);
 		s = bi::strcat (Str (s), Str (QI (F(OFS_RETURN)))).id ();
 		// ok = (shots >= VR_AGAIT_AIM_SHOTS || vr_agait_native);
 		ok = (shots >= G->IID_NAILS_) || G->vr_agait_native;
@@ -984,7 +1048,7 @@ void VR_AGAIT_Frame ()
 			G->vr_agait_press_shots = shots;
 		}
 		// s = strcat(s, sprintf(": mean distance %.0f, %g shots in 8 s", mean, shots));
-		bi::sprintf (QSTRS(74001, ": mean distance %.0f, %g shots in 8 s"), mean, shots);
+		bi::sprintf (qstr::mean_distance_0f_g_shots_in, mean, shots);
 		s = bi::strcat (Str (s), Str (QI (F(OFS_RETURN)))).id ();
 		// if(c == 14) { ok = (mean < vr_agait_val[13] - 20); }
 		if (c == 14.0f)
@@ -1010,7 +1074,7 @@ void VR_AGAIT_Frame ()
 		// vr_agait_val[c] = mean;
 		qc::ArraySet_vr_agait_val(c, mean);
 		// s = strcat(s, sprintf(": mean distance %.0f, %g steps backing off", mean, backs));
-		bi::sprintf (QSTRS(74002, ": mean distance %.0f, %g steps backing off"), mean, backs);
+		bi::sprintf (qstr::mean_distance_0f_g_steps_backing, mean, backs);
 		s = bi::strcat (Str (s), Str (QI (F(OFS_RETURN)))).id ();
 		// if(c == 17) { ok = (backs > 0 && mean > 170); }
 		if (c == 17.0f)
@@ -1035,13 +1099,13 @@ void VR_AGAIT_Frame ()
 	{
 		if (G->vr_agait_went != 0.0f)
 		{
-			ternary_77518 = QSTR(74004, "went for the weapon");
+			ternary_77518 = qstr::went_for_the_weapon.id ();
 		}
 		else
 		{
-			ternary_77518 = QSTR(74005, "left it");
+			ternary_77518 = qstr::left_it.id ();
 		}
-		bi::sprintf (QSTRS(74003, ": %s (after %.1f s)"), ternary_77518, t);
+		bi::sprintf (qstr::s_after_1f_s, ternary_77518, t);
 		s = bi::strcat (Str (s), Str (QI (F(OFS_RETURN)))).id ();
 		// ok = ((c == 21 || c == 22) ? !vr_agait_went : vr_agait_went);
 		t1 = c == 22.0f;
@@ -1056,7 +1120,7 @@ void VR_AGAIT_Frame ()
 		ok = QF(ternary_77519);
 		// VR_AGT_Check(strcat(s, ":"), ok);
 	}
-	qc::VR_AGT_Check(Str (QI(bi::strcat (Str (s), QSTRS(72407, ":")).bits ())), ok);
+	qc::VR_AGT_Check(Str (QI(bi::strcat (Str (s), qstr::colon).bits ())), ok);
 	// vr_agait_case = vr_agait_case + 1;
 	G->vr_agait_case = G->vr_agait_case + 1.0f;
 	// vr_agt_step = 1;
@@ -1073,11 +1137,11 @@ void VR_AGAIT_Frame ()
 		// skill = vr_agait_skill0;
 		G->skill = G->vr_agait_skill0;
 		// cvar_set("skill", ftos(vr_agait_skill0));
-		bi::cvar_set (QSTRS(51107, "skill"), Str (QI (bi::ftos (G->vr_agait_skill0).bits ())));
+		bi::cvar_set (qstr::skill, Str (QI (bi::ftos (G->vr_agait_skill0).bits ())));
 		// setorigin(p, vr_agait_start);
 		bi::setorigin (Ent (p), G->vr_agait_start);
 		// cvar_set("vr_agrunt_test", "0");
-		bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
+		bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
 	}
 	// };
 }
@@ -1113,7 +1177,7 @@ void VR_AGLT_Frame ()
 		// vr_aglt_home = '0 0 0';
 		G->vr_aglt_home = glm::vec3(0.0f, 0.0f, 0.0f);
 		// localcmd("vr_agrunt_lean_info clear\n");
-		bi::localcmd (QSTRS(74006, "vr_agrunt_lean_info clear\n"));
+		bi::localcmd (qstr::vr_agrunt_lean_info_clear_nl);
 		// vr_agt_step = 1;
 		G->vr_agt_step = 1.0f;
 		// return;
@@ -1168,12 +1232,12 @@ void VR_AGLT_Frame ()
 		// cvar_hget(cvarh_vr_agrunt_strafe_turn)), g != world);
 		t0 = qbi::cvar_hget(G->cvarh_vr_agrunt_strafe_lean);
 		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_strafe_turn);
-		bi::sprintf (QSTRS(74007, "lean: %g phases moved, vr_agrunt_strafe_lean %g, vr_agrunt_s..."), G->vr_aglt_phase, t0, F(OFS_RETURN));
+		bi::sprintf (qstr::lean_g_phases_moved_vr_agrunt, G->vr_aglt_phase, t0, F(OFS_RETURN));
 		qc::VR_AGT_Check(Str (QI(F(OFS_RETURN))), float(g_ != G->world.ofs ()));
 		// VR_AGPT_Clear();
 		qc::VR_AGPT_Clear();
 		// cvar_set("vr_agrunt_test", "0");
-		bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
+		bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
 		// return;
 		return;
 	}
@@ -1229,7 +1293,7 @@ void VR_AGLT_Frame ()
 	if (t0 && QF(t1))
 	{
 		// localcmd("screenshot\n");
-		bi::localcmd (QSTRS(58264, "screenshot\n"));
+		bi::localcmd (qstr::screenshot_nl);
 	}
 	// if(t < VR_AGLT_SECS)
 	if (t < G->VR_MELEE_GUN_LAND_)
@@ -1238,7 +1302,7 @@ void VR_AGLT_Frame ()
 		return;
 	}
 	// VR_AGT_Print(sprintf("lean: phase %g: %g u/s sideways done", vr_aglt_phase, speed));
-	qc::VR_AGT_Print(Str (QI(bi::sprintf (QSTRS(74008, "lean: phase %g: %g u/s sideways done"), G->vr_aglt_phase, speed).bits ())));
+	qc::VR_AGT_Print(Str (QI(bi::sprintf (qstr::lean_phase_g_g_u_s, G->vr_aglt_phase, speed).bits ())));
 	// vr_aglt_phase = vr_aglt_phase + 1;
 	G->vr_aglt_phase = G->vr_aglt_phase + 1.0f;
 	// vr_aglt_t0 = time;
@@ -1250,7 +1314,7 @@ void VR_AGLT_Frame ()
 		return;
 	}
 	// localcmd("vr_agrunt_lean_info\n");
-	bi::localcmd (QSTRS(74009, "vr_agrunt_lean_info\n"));
+	bi::localcmd (qstr::vr_agrunt_lean_info_nl);
 	// vr_agt_step = 3;
 	G->vr_agt_step = 3.0f;
 	// };

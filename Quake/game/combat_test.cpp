@@ -30,6 +30,18 @@ constexpr int VR_TestSkips = 736;
 constexpr int VR_TestKill_Frame = 737;
 constexpr int VR_TestHurt_Frame = 738;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm n0 {53525}; // "0"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm test_hurt_no_live_monster_nl {53843}; // "test hurt: no live monster\n"
+constexpr game::StrImm test_hurt_s_g_damage_health {53844}; // "test hurt: %s %g damage, health %g -> %g, %.1f u away\n"
+constexpr game::StrImm test_kill_no_live_monster_nl {53839}; // "test kill: no live monster\n"
+constexpr game::StrImm test_kill_s_at_v_struck {53842}; // "test kill: %s at %v struck %g at %v\n"
+constexpr game::StrImm vr_test_hurt {53311}; // "vr_test_hurt"
+constexpr game::StrImm vr_test_kill {53312}; // "vr_test_kill"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -74,9 +86,9 @@ void VR_TestKill_Frame ()
 		return;
 	}
 	// cvar_set("vr_test_kill", "0");
-	bi::cvar_set (QSTRS(53312, "vr_test_kill"), QSTRS(53525, "0"));
+	bi::cvar_set (qstr::vr_test_kill, qstr::n0);
 	// entity pl = VR_Player();
-	pl = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	pl = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// entity best = world;
 	best = G->world.ofs ();
 	// float bestD = 100000;
@@ -128,7 +140,7 @@ void VR_TestKill_Frame ()
 	if (best == G->world.ofs ())
 	{
 		// dprint("test kill: no live monster\n");
-		bi::dprint (QSTRS(53839, "test kill: no live monster\n"));
+		bi::dprint (qstr::test_kill_no_live_monster_nl);
 		// return;
 		return;
 	}
@@ -188,7 +200,7 @@ void VR_TestKill_Frame ()
 		qc::VR_Hit_SetZone(Ent (best), part, at);
 	}
 	// dprint(sprintf("test kill: %s at %v struck %g at %v\n", best.classname, best.origin, part, at));
-	bi::dprint (bi::sprintf (QSTRS(53842, "test kill: %s at %v struck %g at %v\n"), E(best)->classname.bits (), E(best)->origin, part, at));
+	bi::dprint (bi::sprintf (qstr::test_kill_s_at_v_struck, E(best)->classname.bits (), E(best)->origin, part, at));
 	// best.health = 1;
 	Ent (best).set (&qfields::health, 1.0f);
 	// best.vr_ar_type = 0;
@@ -221,9 +233,9 @@ void VR_TestHurt_Frame ()
 		return;
 	}
 	// cvar_set("vr_test_hurt", "0");
-	bi::cvar_set (QSTRS(53311, "vr_test_hurt"), QSTRS(53525, "0"));
+	bi::cvar_set (qstr::vr_test_hurt, qstr::n0);
 	// entity pl = VR_Player();
-	pl = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	pl = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// entity best = world;
 	best = G->world.ofs ();
 	// float bestD = 100000;
@@ -275,7 +287,7 @@ void VR_TestHurt_Frame ()
 	if (best == G->world.ofs ())
 	{
 		// dprint("test hurt: no live monster\n");
-		bi::dprint (QSTRS(53843, "test hurt: no live monster\n"));
+		bi::dprint (qstr::test_hurt_no_live_monster_nl);
 		// return;
 		return;
 	}
@@ -294,7 +306,7 @@ void VR_TestHurt_Frame ()
 	// away_z = 0;
 	away.z = 0.0f;
 	// vlen(away)));
-	bi::dprint (bi::sprintf (QSTRS(53844, "test hurt: %s %g damage, health %g -> %g, %.1f u away\n"), E(best)->classname.bits (), dmg, before, E(best)->health, qbi::vlen(away)));
+	bi::dprint (bi::sprintf (qstr::test_hurt_s_g_damage_health, E(best)->classname.bits (), dmg, before, E(best)->health, qbi::vlen(away)));
 	// };
 }
 } // namespace qc

@@ -31,6 +31,19 @@ constexpr int VR_MeleeArcTest_Off = 4790;
 constexpr int VR_MeleeArcTest_Start = 4791;
 constexpr int VR_MeleeArcTest_Frame = 4792;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm blows_g_landed_g_after_step {61831}; // " blows %g landed %g after-step %g\n"
+constexpr game::StrImm meleearc_no_monster_fail_nl {61827}; // "meleearc: no monster: FAIL\n"
+constexpr game::StrImm meleearc_result_s_mode_g_arc {61830}; // "meleearc: result %s mode %g arc %g: hits %g dmg %.0f firs..."
+constexpr game::StrImm meleearc_start_s_mode_g_dist {61828}; // "meleearc: start %s mode %g dist %g arc %g (%g deg, turn %..."
+constexpr game::StrImm meleearc_stepped_aside_at_2f_0f {61829}; // "meleearc: stepped aside at %.2f (%.0f deg off)\n"
+constexpr game::StrImm monster_sword {53775}; // "monster_sword"
+constexpr game::StrImm n0 {53525}; // "0"
+constexpr game::StrImm player {53483}; // "player"
+constexpr game::StrImm vr_test_meleearc {53323}; // "vr_test_meleearc"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 using game::SelfScope;
@@ -127,7 +140,7 @@ void VR_MeleeArcTest_Start (Ent p, float request)
 	if (!best)
 	{
 		// bprint("meleearc: no monster: FAIL\n");
-		bi::bprint (QSTRS(61827, "meleearc: no monster: FAIL\n"));
+		bi::bprint (qstr::meleearc_no_monster_fail_nl);
 		// return;
 		return;
 	}
@@ -174,7 +187,7 @@ void VR_MeleeArcTest_Start (Ent p, float request)
 	// p.armortype = 0;
 	p.set (&qfields::armortype, 0.0f);
 	// if(best.classname == "monster_sword")
-	if (QCPP_SEQ(E(best)->classname, QSTR(53775, "monster_sword")))
+	if (QCPP_SEQ(E(best)->classname, qstr::monster_sword))
 	{
 		// best.delay = 0; // (the phantom swordsman waits its delay, 10 s, once woken: sword_pause)
 		Ent (best).set (&qfields::delay, 0.0f);
@@ -220,7 +233,7 @@ void VR_MeleeArcTest_Start (Ent p, float request)
 	t0 = qbi::cvar_hget(G->cvarh_vr_enemy_melee_arc);
 	t1 = qbi::cvar_hget(G->cvarh_vr_enemy_melee_arc_angle);
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_enemy_melee_turn);
-	bi::bprint (bi::sprintf (QSTRS(61828, "meleearc: start %s mode %g dist %g arc %g (%g deg, turn %g)\n"), E(best)->classname.bits (), mode, dist, t0, t1, F(OFS_RETURN)));
+	bi::bprint (bi::sprintf (qstr::meleearc_start_s_mode_g_dist, E(best)->classname.bits (), mode, dist, t0, t1, F(OFS_RETURN)));
 	// };
 }
 
@@ -235,12 +248,12 @@ void VR_MeleeArcTest_Frame ()
 	// float request = cvar_hget(cvarh_vr_test_meleearc);
 	request = qbi::cvar_hget(G->cvarh_vr_test_meleearc);
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
+	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// if(request)
 	if (request != 0.0f)
 	{
 		// cvar_set("vr_test_meleearc", "0");
-		bi::cvar_set (QSTRS(53323, "vr_test_meleearc"), QSTRS(53525, "0"));
+		bi::cvar_set (qstr::vr_test_meleearc, qstr::n0);
 		// if(p)
 		if (p)
 		{
@@ -327,15 +340,15 @@ void VR_MeleeArcTest_Frame ()
 		// bprint(sprintf("meleearc: stepped aside at %.2f (%.0f deg off)\n", time - vr_mat_start, VR_MeleeArcTest_Off(m, p)));
 		t0 = G->time - G->vr_mat_start;
 		F(OFS_RETURN) = qc::VR_MeleeArcTest_Off(Ent (m), Ent (p));
-		bi::bprint (bi::sprintf (QSTRS(61829, "meleearc: stepped aside at %.2f (%.0f deg off)\n"), t0, F(OFS_RETURN)));
+		bi::bprint (bi::sprintf (qstr::meleearc_stepped_aside_at_2f_0f, t0, F(OFS_RETURN)));
 	}
 	// if(time - vr_mat_start >= 4 || m.health <= 0)
 	if ((G->time - G->vr_mat_start) >= 4.0f || E(m)->health <= 0.0f)
 	{
 		// cvar_hget(cvarh_vr_enemy_melee_arc), vr_mat_hits, vr_mat_dmg, vr_mat_first, vr_mat_first_off));
-		bi::bprint (bi::sprintf (QSTRS(61830, "meleearc: result %s mode %g arc %g: hits %g dmg %.0f first %..."), E(m)->classname.bits (), G->vr_mat_mode, qbi::cvar_hget(G->cvarh_vr_enemy_melee_arc), G->vr_mat_hits, G->vr_mat_dmg, G->vr_mat_first, G->vr_mat_first_off));
+		bi::bprint (bi::sprintf (qstr::meleearc_result_s_mode_g_arc, E(m)->classname.bits (), G->vr_mat_mode, qbi::cvar_hget(G->cvarh_vr_enemy_melee_arc), G->vr_mat_hits, G->vr_mat_dmg, G->vr_mat_first, G->vr_mat_first_off));
 		// bprint(sprintf(" blows %g landed %g after-step %g\n", vr_mat_blows, vr_mat_landed, vr_mat_after));
-		bi::bprint (bi::sprintf (QSTRS(61831, " blows %g landed %g after-step %g\n"), G->vr_mat_blows, G->vr_mat_landed, G->vr_mat_after));
+		bi::bprint (bi::sprintf (qstr::blows_g_landed_g_after_step, G->vr_mat_blows, G->vr_mat_landed, G->vr_mat_after));
 		// vr_mat_mode = 0;
 		G->vr_mat_mode = 0.0f;
 	}

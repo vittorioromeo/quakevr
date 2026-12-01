@@ -35,6 +35,12 @@ constexpr int MG_MonsterKillDeferred = 1712;
 constexpr int MG_CoopActivate = 1713;
 constexpr int trigger_activate_coop_spawns = 1714;
 } // namespace fnum
+// the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
+namespace qstr
+{
+constexpr game::StrImm empty {53425}; // ""
+constexpr game::StrImm info_player_coop {55342}; // "info_player_coop"
+} // namespace qstr
 using game::FnFrame;
 using game::Ent;
 namespace bi = game::bi;
@@ -209,7 +215,7 @@ float MG_MonsterPrepare (Ent self, game::Fn start)
 	t0 = self->flags - (float)((int)self->flags & (int)G->FL_MONSTER_);
 	self.set (&qfields::flags, t0);
 	// setmodel(self, "");
-	bi::setmodel (self, QSTRS(53425, ""));
+	bi::setmodel (self, qstr::empty);
 	// return TRUE;
 	return G->TRUE_;
 }
@@ -274,7 +280,7 @@ void MG_CoopActivate (Ent self)
 	float ternary;
 	int s;
 	// entity s = find(world, classname, "info_player_coop");
-	s = bi::find (G->world, fld::classname, QSTRS(55342, "info_player_coop")).ofs ();
+	s = bi::find (G->world, fld::classname, qstr::info_player_coop).ofs ();
 	// while(s) { s.state = s.targetname == self.target ? 73 : 0; s = find(s, classname, "info_player_coop"); }
 	for (;;)
 	{
@@ -289,7 +295,7 @@ void MG_CoopActivate (Ent self)
 			ternary = 0.0f;
 		}
 		Ent (s).set (&qfields::state, ternary);
-		s = bi::find (Ent (s), fld::classname, QSTRS(55342, "info_player_coop")).ofs ();
+		s = bi::find (Ent (s), fld::classname, qstr::info_player_coop).ofs ();
 	}
 	// };
 }
