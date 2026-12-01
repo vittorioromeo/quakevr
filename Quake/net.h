@@ -31,7 +31,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef _QUAKE_NET_H
 #define _QUAKE_NET_H
 
-#include "common.h"
+#include "common.h" // QVR: (includes rounds) the header self-contained
 #include "cvar.h"
 
 
@@ -39,10 +39,9 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #define NET_MAXMESSAGE		65535	/* ericw -- was 32000 */
 
-#ifdef __cplusplus
+#ifdef __cplusplus // QVR: C++ callers
 extern "C" {
 #endif
-
 extern int		DEFAULTnet_hostport;
 extern int		net_hostport;
 
@@ -50,24 +49,26 @@ extern cvar_t		hostname;
 
 extern	double		net_time;
 extern	sizebuf_t	net_message;
-extern	qboolean	net_loopbackonly; // QVR: (B24, tests) -loopbackonly: 127.0.0.0/8 only (net_main.c)
+extern	qboolean	net_loopbackonly; // QVR BEGIN: (B24, tests) -loopbackonly: 127.0.0.0/8 only (net_main.c)
 void NET_LoopbackRefused (const char *what); // QVR: (B24) prints "NET SAFETY: refused <what>" (the first 16)
 qboolean NET_LoopbackAddr (unsigned int netorder_ipv4); // QVR: (B24) in 127.0.0.0/8
 extern	qboolean	net_stalemessage; // QVR: (B20) the message just read was overtaken on the way (only a remote client's moves are read so)
 void NET_RestoreMessage (void); // QVR: net_message back on its own buffer, emptied (Host_Error: a parse that pointed it elsewhere, MP_PLAN B19)
+// QVR END
 extern	int		net_activeconnections;
 
 
 void	NET_Init (void);
 void	NET_Shutdown (void);
 
-const char	*NET_RoomCode (void); // QVR: (B23) this host's room code ("": none; net_dgrm.c)
+const char	*NET_RoomCode (void); // QVR BEGIN: (B23) this host's room code ("": none; net_dgrm.c)
 // QVR: (2026-11-21) the port check: whether this host's game port is reachable from the internet (the room service's
 // probe; net_dgrm.c). OFF: no room service (vr_mp_room 0 or no vr_mp_rendezvous); OLDSERVICE: a version 2 service.
 enum { NET_PORTCHECK_OFF, NET_PORTCHECK_WAITING, NET_PORTCHECK_REACHABLE, NET_PORTCHECK_CLOSED, NET_PORTCHECK_OLDSERVICE,
 	NET_PORTCHECK_NOANSWER };
 int		NET_PortCheck (void);
 const char	*NET_PortCheckText (qboolean brief); // "Port 26000: reachable"; brief: "port 26000 reachable" (the net HUD's)
+// QVR END
 
 struct qsocket_s	*NET_CheckNewConnections (void);
 // returns a new connection number if there is one pending, else -1
@@ -78,10 +79,12 @@ struct qsocket_s	*NET_Connect (const char *host);
 double NET_QSocketGetTime (const struct qsocket_s *sock);
 void NET_AcceptStale (struct qsocket_s *sock, int on); // QVR: (B20) its overtaken unreliable datagrams read all the same (net_stalemessage)
 const char *NET_QSocketGetAddressString (const struct qsocket_s *sock);
+// QVR BEGIN: splitscreen and Quake VR's connect requests: a socket's seat, name and key
 int NET_QSocketLocalSeat (const struct qsocket_s *sock); // QVR: splitscreen: the seat a loopback server side is (0: the host's own; 1-3; -1: not the loopback's)
 qboolean NET_QSocketIsLocal (const struct qsocket_s *sock); // QVR: the loopback's server side, the listen host's own client (net_loop.c names it "LOCAL"); NULL: no
 const char *NET_QSocketGetQvrName (const struct qsocket_s *sock); // QVR: the name in its connect request
 const char *NET_QSocketGetQvrKey (const struct qsocket_s *sock); // QVR: the vr_mp_clientkey in its connect request ("": none)
+// QVR END
 
 qboolean NET_CanSendMessage (struct qsocket_s *sock);
 // Returns true or false if the given qsocket can currently accept a
@@ -127,7 +130,7 @@ void	NET_Slist_f (void);
 void	NET_SlistSort (void);
 const char *NET_SlistPrintServer (int n);
 const char *NET_SlistPrintServerName (int n);
-// QVR: (B13) a search's reply (the server browser's, vr_serverbrowser.cpp): 0 out of range
+// QVR BEGIN: (B13) a search's reply (the server browser's, vr_serverbrowser.cpp): 0 out of range
 int NET_SlistEntry (int n, const char **name, const char **map, const char **address, int *users, int *maxusers,
 					int *ping, int *version);
 // QVR: (netmismatch) a search reply's Quake VR part: the network version the server takes and its release (0 / "": not
@@ -148,6 +151,7 @@ const char *NET_QvrRelease (void);
 void NET_QvrLinkCounts (struct qsocket_s *sock, unsigned int counts[5], double *reliableRtt);
 // QVR: (B16) the wall-clock seconds since the connection last read a message (0: a loopback one, never silent)
 double NET_QvrSilence (struct qsocket_s *sock);
+// QVR END
 
 
 /* FIXME: driver related, but public:
@@ -157,7 +161,7 @@ extern	qboolean	tcpipAvailable;
 extern	char		my_ipx_address[NET_NAMELEN];
 extern	char		my_tcpip_address[NET_NAMELEN];
 
-#ifdef __cplusplus
+#ifdef __cplusplus // QVR: C++ callers
 }
 #endif
 #endif	/* _QUAKE_NET_H */

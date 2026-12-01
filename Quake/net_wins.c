@@ -18,6 +18,7 @@ along with this program; if not, write to the Free Software
 Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 
+// QVR BEGIN: includes (the includes rounds: quakedef.h split)
 #include "sys.h"
 #include "common.h"
 #include "net.h"
@@ -27,6 +28,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include <string.h>
 #include "net_sys.h"
 #include "net_defs.h"
+// QVR END
 
 static sys_socket_t net_acceptsocket = INVALID_SOCKET;	// socket for fielding new connections
 static sys_socket_t net_controlsocket;
@@ -35,10 +37,9 @@ static struct sockaddr_in broadcastaddr;
 
 static in_addr_t	myAddr;
 
-#ifndef SIO_UDP_CONNRESET
+#ifndef SIO_UDP_CONNRESET // QVR: the UDP reset reports turned off (below) where the headers lack it
 #define SIO_UDP_CONNRESET	_WSAIOW(IOC_VENDOR, 12)
 #endif
-
 #include "net_wins.h"
 
 int winsock_initialized = 0;
@@ -212,7 +213,7 @@ void WINS_Listen (qboolean state)
 		WINS_GetLocalAddress();
 		if ((net_acceptsocket = WINS_OpenSocket (net_hostport)) == INVALID_SOCKET)
 			Sys_Error ("WINS_Listen: Unable to open accept socket");
-		// QVR: (B23) every client's datagrams come to this socket now (net_dgrm.c): a client gone makes Windows report
+		// QVR BEGIN: (B23) every client's datagrams come to this socket now (net_dgrm.c): a client gone makes Windows report
 		// the ICMP "port unreachable" of the server's next datagram to him as an error of this socket's next read, which
 		// would cut the read of everyone else's datagrams short -- off; and room for a few frames of 16 clients' moves
 		{
@@ -222,6 +223,7 @@ void WINS_Listen (qboolean state)
 			WSAIoctl (net_acceptsocket, SIO_UDP_CONNRESET, &report, sizeof (report), NULL, 0, &unused, NULL, NULL);
 			setsockopt (net_acceptsocket, SOL_SOCKET, SO_RCVBUF, (const char *) &size, sizeof (size));
 		}
+		// QVR END
 		return;
 	}
 
@@ -360,6 +362,7 @@ sys_socket_t WINS_CheckNewConnections (void)
 
 int WINS_Read (sys_socket_t socketid, byte *buf, int len, struct qsockaddr *addr)
 {
+	// QVR BEGIN: (MP review finding 5) an empty datagram skipped, not returned; was addrlen = sizeof(struct qsockaddr) here
 	socklen_t addrlen;
 	int ret;
 	int empty = 0;
@@ -372,6 +375,7 @@ int WINS_Read (sys_socket_t socketid, byte *buf, int len, struct qsockaddr *addr
 		ret = recvfrom (socketid, (char *)buf, len, 0, (struct sockaddr *)addr, &addrlen);
 	}
 	while (ret == 0 && ++empty < NET_EMPTY_READS);
+	// QVR END
 	if (ret == SOCKET_ERROR)
 	{
 		int err = SOCKETERRNO;
@@ -515,6 +519,7 @@ int WINS_GetAddrFromName (const char *name, struct qsockaddr *addr)
 	struct hostent *hostentry;
 
 	if (name[0] >= '0' && name[0] <= '9')
+	// QVR BEGIN: (B24, tests) -loopbackonly
 	{
 		if (PartialIPAddress (name, addr) == -1)
 			return -1;
@@ -523,6 +528,7 @@ int WINS_GetAddrFromName (const char *name, struct qsockaddr *addr)
 
 	if (NET_LoopbackRefusesName (name, NULL)) // QVR: (B24, tests) never looked up
 		return -1;
+	// QVR END
 
 	hostentry = gethostbyname (name);
 	if (!hostentry)

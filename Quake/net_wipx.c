@@ -21,6 +21,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 // net_wipx.c
 
+// QVR BEGIN: includes (the includes rounds: quakedef.h split)
 #include "sys.h"
 #include "common.h"
 #include "net.h"
@@ -28,6 +29,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "q_defs.h"
 #include <stdio.h>
 #include <string.h>
+// QVR END
 #include "net_sys.h"
 #include <wsipx.h>
 #include "net_defs.h"
