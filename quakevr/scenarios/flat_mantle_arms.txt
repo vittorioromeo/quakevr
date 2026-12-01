@@ -1,0 +1,8 @@
+# flat_mantle_arms: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Flat-screen (-flatscreenmode):
+# the mantle's arms in third person (mantleanim, his flat note 2026-12-01: vr_climb.cpp mantlePlant, mantleLean; the
+# vr_flat_mantle_* tunables; vr_flatmantle_test). vrmantle's blocks, the camera on.
+title Flat-screen: the mantle's arms in third person
+map vrmantle
+notarget
+cvar vr_flat_tp 1
+hint Play with -flatscreenmode. Third person is on (F10 toggles it). Jump at a block looking up, the jump held: the body leans in, the forearms go down on the ledge, the elbows on its top, then a push up on the palms and over (no arm stretched). Try it with a gun in one hand and with two guns: the forearms go on the ledge too, the guns in them. Tunables: Mantle Duration, Push Up Share, Body Lean In, Trunk Forward, Arms On Ledge, Armed Hands.

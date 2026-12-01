@@ -32,11 +32,13 @@
 #include "Zancle/Container/Array.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Atan2.hpp"
+#include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Copysign.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Exp.hpp"
 #include "Zancle/Math/Fmod.hpp"
 #include "Zancle/Math/MinMax.hpp"
+#include "Zancle/Math/Round.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 
@@ -261,10 +263,20 @@ void updateGait(const Body& b, float dt)
     const float ease = 1.f - za::exp(-8.f * dt);
     gait.amount += ((walking ? 1.f : 0.f) - gait.amount) * ease;
     gait.air += ((ground ? 0.f : 1.f) - gait.air) * ease;
+    // tpbody: lying down and moving, the crawl's cycle: vr_flat_crawl_stride metres of ground a stroke of both sides.
+    const bool crawling = ground && bodyPitch.lying > 0.5f && speed > 0.05f;
+    gait.crawl += ((crawling ? 1.f : 0.f) - gait.crawl) * ease;
+    if(crawling)
+    {
+        const float stroke = za::clamp(vr_flat_crawl_stride.value, 0.1f, 2.f);
+        gait.crawlPhase = za::fmod(gait.crawlPhase + speed / stroke * dt * glm::two_pi<float>(), glm::two_pi<float>());
+    }
     if(walking)
     {
         gait.dir = glm::normalize(vel);
         const float run = za::min(1.f, speed / RUN_SPEED);
+        gait.run = run;
+        gait.forward = glm::dot(gait.dir, b.fwd);
         const float sideways = za::abs(glm::dot(gait.dir, b.left));
         const float backwards = za::max(0.f, -glm::dot(gait.dir, b.fwd));
         // Wading: shorter, higher steps, fewer of them.
@@ -297,6 +309,61 @@ void updateGait(const Body& b, float dt)
             }
         }
     }
+}
+
+// Which bodies a vr_flat_gait_trunk / vr_flat_crawl mode moves: 0 none, 1 flat-screen players' (yours, others'), 2 all.
+[[nodiscard]] static bool gaitModeOn(float mode, bool flatBody)
+{
+    const int m = static_cast<int>(za::round(mode));
+    return m >= 2 || (m == 1 && flatBody);
+}
+
+[[nodiscard]] static bool posedFlat()
+{
+    return posingOther() ? subject->flat : localFlat();
+}
+
+void gaitTrunk(Body& b, const glm::vec3& top, float share, bool flatBody)
+{
+    share *= gait.amount;
+    if(share < 1e-3f || !gaitModeOn(vr_flat_gait_trunk.value, flatBody))
+    {
+        return;
+    }
+    // (a full run: the walk's numbers times vr_flat_gait_run)
+    const float k = share * (1.f + (za::clamp(vr_flat_gait_run.value, 0.f, 3.f) - 1.f) * gait.run);
+    const float c1 = za::cos(gait.phase), s1 = za::sin(gait.phase), c2 = za::cos(2.f * gait.phase);
+    // The left foot is ahead at the phase's 0 (gaitOffset, along the walk's way: `forward` turns it to the body's), its
+    // hip forward: the hips turned right, the chest left (the right shoulder forward, the arms' swing: flatplay armSwing).
+    const float hipYaw = -glm::radians(za::clamp(vr_flat_gait_hip_yaw.value, 0.f, 30.f)) * c1 * gait.forward * k;
+    const float chestYaw = glm::radians(za::clamp(vr_flat_gait_chest_yaw.value, 0.f, 30.f)) * c1 * gait.forward * k;
+    // Over the standing foot (the left on the ground for the phase's first half): to its side, about the neck's top.
+    const float sway = glm::radians(za::clamp(vr_flat_gait_sway.value, 0.f, 15.f)) * s1 * k;
+    // Lowest as a foot lands (both feet down: the phase's 0 and pi), highest as they pass.
+    const float bob = -za::clamp(vr_flat_gait_bob.value, 0.f, 0.1f) * c2 * k * b.m2w;
+
+    Bone& p = b.bones[Pelvis];
+    Bone& sp = b.bones[Spine];
+    Bone& c = b.bones[Chest];
+    const glm::vec3 axis = safeNormalize(c.pos - p.pos, UP);
+    p.rot = glm::mat3_cast(glm::angleAxis(hipYaw, axis)) * p.rot;
+    // (the spine half way between the two turns, the chest about the spine's top with all of its own)
+    const glm::mat3 mid = glm::mat3_cast(glm::angleAxis(0.5f * (hipYaw + chestYaw), axis));
+    const glm::vec3 chestFromSpine = c.pos - sp.pos;
+    sp.rot = mid * sp.rot;
+    c.pos = sp.pos + mid * chestFromSpine;
+    c.rot = glm::mat3_cast(glm::angleAxis(chestYaw, axis)) * c.rot;
+    const glm::mat3 swayTurn = glm::mat3_cast(glm::angleAxis(sway, b.fwd));
+    for(Bone* bone : {&p, &sp, &c})
+    {
+        bone->pos = top + swayTurn * (bone->pos - top) + UP * bob;
+        bone->rot = swayTurn * bone->rot;
+    }
+}
+
+float crawlShare()
+{
+    return gaitModeOn(vr_flat_crawl.value, posedFlat()) ? gait.crawl * bodyPitch.lying : 0.f;
 }
 
 } // namespace detail
@@ -600,8 +667,21 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
         const float along = za::sqrt(za::max(0.f, reach * reach - dz * dz - acrossLen * acrossLen));
         glm::vec3 lie = t.pos - b.fwd * along + glm::vec3{apart.x, apart.y, 0.f}; // (out across the body: the foot's own yaw lengthened one leg, shortened the other)
         lie.z = t.pos.z - dz;
+        glm::vec3 lieKnee = safeNormalize(b.lieRoll * (pitch * b.fwd), -UP);
+        // tpbody (his words 2026-12-01: "While lying down, legs and arms should crawl while the player is moving"): crawling
+        // (crawlShare), each leg in turn drawn up along the floor, its foot towards the hip by vr_flat_crawl_knee of the
+        // leg and out to its side by vr_flat_crawl_knee_out, the knee bent out to that side; the other pushed straight. The
+        // left leg drawn at the crawl's 0 (the right hand reaching then: vr_flatplay.cpp crawlPose).
+        if(const float crawl = crawlShare(); crawl > 1e-3f)
+        {
+            const float drawn = crawl * (0.5f + 0.5f * za::cos(gait.crawlPhase + (side == 0 ? 0.f : glm::pi<float>())));
+            const glm::vec3 side3 = side == 0 ? b.left : -b.left;
+            lie += (b.fwd * za::clamp(vr_flat_crawl_knee.value, 0.f, 0.7f) + side3 * za::clamp(vr_flat_crawl_knee_out.value, 0.f, 0.5f)) *
+                   (drawn * reach);
+            lieKnee = safeNormalize(glm::mix(lieKnee, side3 + b.fwd * 0.3f, drawn), lieKnee);
+        }
         target = glm::mix(target, lie, lying);
-        kneeDir = safeNormalize(glm::mix(kneeDir, safeNormalize(b.lieRoll * (pitch * b.fwd), -UP), lying), b.fwd);
+        kneeDir = safeNormalize(glm::mix(kneeDir, lieKnee, lying), b.fwd);
     }
     // Climbing: to its foothold or hanging (updateClimbing), the knee towards the face and a little out (hanging, a
     // little forward).

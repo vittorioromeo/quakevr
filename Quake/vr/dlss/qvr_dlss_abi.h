@@ -1,17 +1,19 @@
 /* qvr_dlss_abi.h -- the engine's interface to the optional DLSS module, qvr_dlss.dll (docs/vr-port/TEMPORAL.md 9a.3, 9a.7,
  * 9b).
  *
- * The module is our own source (Quake/vr/dlss/qvr_dlss_module.cpp, MIT) built against NVIDIA's DLSS SDK only when the
- * SDK is on the build machine (DLSS_SDK_DIR; Windows/VisualStudio/qvr_dlss.vcxproj): the engine never links NVIDIA's
- * code, and runs without the module. The module finds NVIDIA's nvngx_dlss.dll (and nvngx_dlssg.dll for frame
+ * The module is only our own source (Quake/vr/dlss/qvr_dlss_module.cpp, MIT; since dlssgpl no NVIDIA SDK at build time:
+ * it loads the driver's NGX core at run time, TEMPORAL.md 3.3b; Windows/VisualStudio/qvr_dlss.vcxproj): the engine
+ * never links NVIDIA's code, and runs without the module. The module finds NVIDIA's nvngx_dlss.dll (and nvngx_dlssg.dll for frame
  * generation) next to the exe (never shipped by us: the RTX SDK licence, TEMPORAL.md section 12 question 9). The engine
  * loads the module with LoadLibrary and asks it for this table (QvrDlssGetApi). A plain C interface: the two sides may
- * be built apart. Version 2 (dlssfg, 2026-12-01): Direct3D 12 (the D3D12 bridge), and frame generation. */
+ * be built apart. Version 2 (dlssfg, 2026-12-01): Direct3D 12 (the D3D12 bridge), and frame generation. Version 3
+ * (splitdlss, 2026-12-01): QvrDlssEval.view, a feature (and its history) per splitscreen seat's view. */
 
 #ifndef QVR_DLSS_ABI_H
 #define QVR_DLSS_ABI_H
 
-#define QVR_DLSS_ABI_VERSION 2
+#define QVR_DLSS_ABI_VERSION 3
+#define QVR_DLSS_MAX_VIEWS 4 /* QvrDlssEval.view's range: splitscreen's seats (MAX_SPLITSEATS) */
 
 #ifdef __cplusplus
 extern "C" {
@@ -45,6 +47,7 @@ typedef struct QvrDlssEval
     int mode;           /* QVR_DLSS_* */
     int hdr;            /* the colour is linear HDR (floats), else LDR */
     int depthInverted;  /* reversed Z: 1 near, 0 far */
+    int view;           /* 0 .. QVR_DLSS_MAX_VIEWS - 1: the view's own feature and history (a splitscreen seat's tile) */
 } QvrDlssEval;
 
 /* One generated frame (DLSS Frame Generation, NGX's DLSS-G). The images are the window's, in the rows' memory order
@@ -79,7 +82,7 @@ typedef struct QvrDlssApi
     int (*init)(void *device, const wchar_t *dllDir, char *why, int whyLen);
     /* The render size DLSS wants for an output size and mode (NGX's optimal settings); 0 ok. */
     int (*renderSize)(int outputWidth, int outputHeight, int mode, int *renderWidth, int *renderHeight);
-    /* One frame: the feature made (again) for these sizes, mode and flags, then evaluated; 0 ok, else `why`. */
+    /* One frame of a view: its feature made (again) for these sizes, mode and flags, then evaluated; 0 ok, else `why`. */
     int (*evaluate)(const QvrDlssEval *eval, char *why, int whyLen);
     /* The features released and NGX shut down (the device is the engine's). */
     void (*shutdown)(void);

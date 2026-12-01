@@ -69,6 +69,7 @@ struct Reflex
     unsigned markersOk = 0;
     unsigned markersFailed = 0;
     unsigned sleeps = 0;
+    double sleepSeconds = 0.0;   // the sleeps' total wall time (vr_dlssfg_bench)
     double statsTime = -1.0;
     char status[160] = {};
     Test test;
@@ -158,8 +159,12 @@ void load()
 void applySleepMode()
 {
     const int mode = wantedMode();
-    // (with frame generation the cap is the presents': the real frames at a multiplier's fraction of it)
-    const unsigned interval = rx.interval > 0.0 ? static_cast<unsigned>(1e6 * rx.interval * dlssfg::multiplier()) : 0u;
+    // (with frame generation no limit here: the main loop's own wait caps the real frames (VR_ReflexPaces). The
+    // driver's limit counts the present thread's presents, generated ones included, and held them unevenly: the cap x
+    // the multiplier gave 25 real frames a second at 120, the cap / the multiplier 180 at 120 and 99 at 200; fgperf
+    // 2026-12-01, TEMPORAL.md 9b.5.)
+    const unsigned interval =
+        rx.interval > 0.0 && dlssfg::multiplier() == 1 ? static_cast<unsigned>(1e6 * rx.interval) : 0u;
     if(mode == rx.appliedMode && (mode == 0 || interval == rx.appliedInterval))
     {
         return;
@@ -364,6 +369,16 @@ const char* statusLine()
     return rx.status;
 }
 
+double gpuRenderMs()
+{
+    return active() ? latency(0).gpuRender : 0.0;
+}
+
+double sleepSeconds()
+{
+    return rx.sleepSeconds;
+}
+
 void registerCommands()
 {
     Cmd_AddCommand("vr_reflex_stats", [] { Con_Printf("%s\n", statusLine()); });
@@ -390,7 +405,7 @@ using namespace qvr;
 extern "C" int VR_ReflexPaces(double interval)
 {
     reflex::rx.interval = interval;
-    return reflex::active() ? 1 : 0;
+    return reflex::active() && qvr::dlssfg::multiplier() == 1 ? 1 : 0; // (frame generation: the loop's wait, applySleepMode)
 }
 
 // _Host_Frame's top, before the input: Reflex's sleep (it waits so that the frame's input is read as late as the GPU
@@ -410,10 +425,12 @@ extern "C" void VR_ReflexFrameBegin(void)
         return;
     }
     reflex::rx.frameId++;
+    const double sleepStart = Sys_DoubleTime();
     if(reflex::rx.sleep(d3dbridge::device()) == nvapi::kOk)
     {
         reflex::rx.sleeps++;
     }
+    reflex::rx.sleepSeconds += Sys_DoubleTime() - sleepStart;
     reflex::rx.frameOpen = true;
     reflex::mark(nvapi::kSimulationStart);
 #endif
@@ -428,7 +445,9 @@ extern "C" void VR_ReflexMark(int marker)
 
 // GL_EndRendering, VID_LoadingSwap: the window's present through the D3D12 bridge (started the first time Reflex is
 // wanted; once started it presents to the session's end). 0: not presented (GL's own present then).
-extern "C" int VR_ReflexPresent(int interval)
+namespace
+{
+[[nodiscard]] int reflexPresent(int interval)
 {
     if(!d3dbridge::running())
     {
@@ -448,4 +467,13 @@ extern "C" int VR_ReflexPresent(int interval)
 #endif
     reflex::rx.frameOpen = false;
     return ok ? 1 : 0;
+}
+} // namespace
+
+extern "C" int VR_ReflexPresent(int interval)
+{
+    const double start = Sys_DoubleTime();
+    const int presented = reflexPresent(interval);
+    dlssfg::benchPresent(Sys_DoubleTime() - start);
+    return presented;
 }

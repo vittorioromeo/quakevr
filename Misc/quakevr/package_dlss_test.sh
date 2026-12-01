@@ -5,7 +5,8 @@
 #     build machine with the SDK has): qvr_dlss.dll and licenses/nvidia-dlss.txt listed; nvngx_*.dll, qvr_dlss.lib,
 #     .pdb and .exp never;
 #  2. -NoDlssModule: no qvr_dlss.dll, no notice;
-#  3. a build folder without the module: no notice either.
+#  3. a build folder without the module: no notice either;
+#  4. the module this tree built imports nothing of NVIDIA's and carries no NGX SDK library (when it is built).
 # The build folders are made-up stand-ins under scratch/ (files of a few bytes). Ends on "package_dlss_test: N passed, M failed".
 ROOT="${1:-$(cd "$(dirname "$0")/../.." && pwd)}"
 S="$ROOT/scratch/package_dlss_test"
@@ -37,5 +38,15 @@ check "$(lacks nomodule.txt licenses/nvidia-dlss.txt)" "-NoDlssModule: no notice
 check "$(nonvngx nomodule.txt)" "-NoDlssModule: still no nvngx"
 check "$(lacks without.txt licenses/nvidia-dlss.txt)" "no module built: no notice"
 check "$(has without.txt ironwail.exe)" "no module built: the engine still listed"
+# 4. the real module this tree built (every x64 build makes it): our code only, no NVIDIA import or NGX SDK object
+#    (dlssgpl, TEMPORAL.md 3.3b; Misc/quakevr/dlss_module_check.py reads its PE imports)
+MOD="$ROOT/Windows/VisualStudio/Build-ironwail/bin/x64/Release/qvr_dlss.dll"
+if [ -f "$MOD" ]; then
+    python "$ROOT/Misc/quakevr/dlss_module_check.py" "$MOD" > "$S/module.txt"
+    cat "$S/module.txt"
+    check "$(grep -q '^dlss_module_check: OK' "$S/module.txt" && echo 1 || echo 0)" "the built qvr_dlss.dll is only our code"
+else
+    echo "package_dlss_test: no Release qvr_dlss.dll built here (check 4 skipped)"
+fi
 verdict
 exit $fail
