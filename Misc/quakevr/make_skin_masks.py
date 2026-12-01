@@ -145,16 +145,27 @@ def main():
         save(PROGS / f'hand_rig_{n:02d}_00_skinmask.tga', mask * 1.0, fingerless * kept, full * kept, leather)
         print(f'hand {n}: {mask.sum()} skin texels; nails excluded {nails.sum()}; fingerless glove '
               f'{(fingerless * kept > 0.3).sum()}, full {(full * kept > 0.3).sum()}; seam texels {(relief < -0.1).sum()}')
+    # The body's skin: its arms' block (make_vrbody.py BLOCKS["skin"], u < 0.5, v < 0.4) and, in its head block (u < 0.5,
+    # v 0.4 .. 0.5), the texels painted in the skin's colours (make_vrbody.py SKIN and the row's lighter rest, 116-127;
+    # its darker ones are BROWN's leather): the neck (modellight, his note 2026-12-01: the skin colour missed it) and the
+    # placeholder head's face, not its hair. (With the ranger's head the engine paints his part of the block,
+    # v >= 0.444, from his skin: vr_rangerhead.cpp VR_RangerHeadImage.)
+    skin_rgb = pal[list(range(116, 128))] * 255.0
     for n in range(16):
         img = np.array(Image.open(PROGS / f'vrbody_{n:02d}_00.tga').convert('RGB'))
         base = np.array(Image.open(PROGS / f'vrbody_{n // 4 * 4:02d}_00.tga').convert('RGB'))
         h, w = img.shape[:2]
         yy, xx = np.mgrid[:h, :w]
-        mask = (xx < w * .5) & (yy < h * .4) & ~grow(np.any(img != base, axis=2))
+        ramp = np.zeros((h, w), bool)
+        for c in skin_rgb:
+            ramp |= np.all(np.abs(img.astype(float) - c) < 1.5, axis=2)
+        head = (yy >= h * .4) & (yy < h * .5) & ramp
+        mask = (xx < w * .5) & ((yy < h * .4) | head) & ~grow(np.any(img != base, axis=2))
         zero = np.zeros(mask.shape)
         save(PROGS / f'vrbody_{n:02d}_00_skinmask.tga', mask * 1.0, zero, zero, zero + 0.5)  # A flat: the cuff's plain leather
-        assert not mask[yy >= h * .4].any()
-        print(f'body {n}: {mask.sum()} skin texels, clothing/static blood excluded')
+        assert not mask[yy >= h * .5].any()
+        print(f'body {n}: {mask.sum()} skin texels ({(mask & head).sum()} the neck\'s and the face\'s), clothing/static '
+              f'blood excluded')
 
 
 if __name__ == '__main__':
