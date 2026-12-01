@@ -15478,6 +15478,50 @@ His start-up log (12.7 s to vrstart, flat, DLSS chosen) traced with his saves co
 - chain clinks: the grip sound pushed the next clink 0.15 s off, and a climbed chain is knocked by the very regrabs (every 0.16 s), so none ever played. The push is gone; a ridden chain counts its hands-taking-holds knock as its speed (vr_physsound_chain_speed 60 kept). Held still stays quiet.
 - thumbs 59 vs 60: a limit question: flatThumbLeast 60 -> 45 (chain reads 59, ropejump 1.5 rope 50). Modes green: rope 12/0, pole 11/0, chain 7/0, climb3, strung, strungpole, wall, ropejump, polejump. slantjump fails 6/1 (jumped off the pole: -200 away from the pole, needs 170), not touched here, unexplained.
 
+## stomp3: material sound, swooshes, smooth recovery, twist, push-through, corpse limbs, aim (branch agent/stomp3, 2026-12-01)
+
+- **His words** (words_1201flat5 item 1): the stomp's "thud" wooden sound should depend on the material; the recovery is
+  abrupt, "especially for the hands"; "a slight torsion of the torso towards the left"; the foot should "push the ragdoll
+  downwards and move it a bit instead of stopping early as if it hit a rock"; 2.5x damage (customizable) to dead ragdoll
+  poppable limbs; the target "influenced by the crosshair aim a little bit"; a swoosh on both phases, the knee up's much
+  quieter. His tweaked values were promoted at c06fabe68 (used as they are).
+- **Sound:** the wooden thud was the fist's hit sound (VR_Melee_HitSound: vr/pommel*.wav) plus the blunt layer. A stomp
+  now skips both (VR_FlatKick_Melee under `flatStompHit`) and plays `physsound::stomp`: a body's heavy flesh set, a loose
+  prop's heavy set of its own material (physsound::materialOf), on a miss wallKick's boot knock of the floor's texture
+  (wood, metal, stone; the brush he stands on or the world), `vr_flat_kick_stomp_sound_volume` (1).
+- **Swooshes:** the client plays vr/shove.wav (the leg sweep's) from his body as the knee starts up
+  (`_stomp_swoosh_up` 0.2) and as the foot starts down (`_stomp_swoosh_down` 0.8). His own client's: other players in a
+  multiplayer game don't hear them (the game is told only at the contact).
+- **Recovery:** the body's stomp share (`be`: hands, lean, view roll) was held at 1 to the end and dropped to 0 on the
+  last frame (the snap). It now eases back with the recovery (be = e x c); the recovery's curve is the stomp's own
+  `_stomp_recover_ease` (2; the kick's Recover Ease was shared).
+- **Twist:** `flatkick::torsoTwist()`, `_stomp_twist` 8 deg to the left about the up axis, on the body's curves (up with
+  the raise, held, back with the recovery); vr_avatar.cpp turns the trunk about the neck's top with the lean.
+- **Push-through:** on a body (or prop) the drawn foot follows it down `_stomp_push_depth` (6 u) past its top over the
+  settle's first half and stays there into the recovery (the floor keeps the Overshoot's bounce). The game pushes the
+  struck point (box3d::push: a ragdoll's nearest part, a prop) at `_stomp_push_down` (180 u/s) down plus
+  `_stomp_push_along` (60 u/s) along his level facing; `box3d::pointVelocity` (new) reads it back for the report.
+- **Props:** stompAim now also takes loose Box3D props lying on his floor (pushed, their material's sound; the melee hit
+  only if they take damage).
+- **Corpse limbs:** a dead ragdoll stomped where VR_Limb_WearPiece finds a limb or the head (the piece its wear counts)
+  takes `_stomp_limb_damage` (2.5) times the damage; the torso and living bodies don't.
+- **Aim:** `stompAhead(player, pitch)`: Ahead (8) moved `_stomp_aim_share` (0.3) of the way to where the line from his
+  eyes along the view pitch meets his floor (75 deg down: 9.4 u; 55 deg: 15.5; 85 deg: 6.8). stompAim, the drawn foot
+  (StompFoot.ahead0 at the press) and the spot marker use it.
+- **Tunables:** 10 new "Front Kick: Stomp: ..." rows (Recover Ease, Torso Twist, Swoosh Volume (Knee Up / Stomp),
+  Impact Volume, Push Depth, Push Down/Along Speed, Corpse Limb Damage, Aim Share). menu_paths.txt regenerated (also
+  picked up five rope rows missing from it).
+- **Test** `vr_flat_kick_stomp_test` 30/0 (was 18): flesh on the downed grunt and the corpse, stone on the miss; the
+  downed grunt and the corpse pushed (point then 108 86 -171 u/s); a 5th case, a corpse stomped on a limb (limbSpot:
+  box3d::limbAt under the spot), piece 18, x2.50; the multiplier not on a living body or a torso; stompAhead against
+  its formula, the game's spot = the drawn foot's (9.4); the swooshes on the raise's and stomp's first frames (0.20 <
+  0.80); the hands' largest step from the recovery on 1.29 u of a 9.55 u peak (bound: peak x ease / recovery frames),
+  0 at the end; the ankle's largest step from the contact 3.05 u; the twist 8.0 deg at most, 0 at the end. One run of
+  three timed out waiting for the first grunt to be knocked down (the old flake, kickstomp's Open). flat_kick_test
+  17/0, flat_kick_spot_test 13/0, tunables_test 13/0.
+- **Files:** vr_flatkick.cpp (phase, swoosh, handsShift, torsoTwist, leg's push depth and ahead0), vr_flatkick.hpp,
+  vr_flatkick_stomp.cpp (stompAhead, stompAim's props, the test), vr_flatkick_spot.cpp, vr_avatar.cpp, vr_physsound
+  (stomp), vr_box3d (pointVelocity), vr_melee_bash.cpp (VR_FlatStomp, VR_FlatKick_Melee), scenario flatkick_stomp.
 
 ## walljump2: wall jumps on a flat screen (branch agent/walljump2, 2026-12-01)
 

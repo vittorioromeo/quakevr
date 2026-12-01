@@ -2254,6 +2254,16 @@ QVR_TUNABLE(vr_flat_kick_stomp_top_roll, "0") // Stomp (stomp2): Degrees the foo
 QVR_TUNABLE(vr_flat_kick_stomp_land_pitch, "5") // Stomp (stomp2): Degrees the foot's toes point down at the contact (0: the sole flat on the ground; negative: heel first).
 QVR_TUNABLE(vr_flat_kick_stomp_land_yaw, "-25") // Stomp (stomp2): Degrees the foot's toes turn out (away from the body) at the contact.
 QVR_TUNABLE(vr_flat_kick_stomp_land_roll, "0") // Stomp (stomp2): Degrees the foot rolls its outer edge up at the contact (0: the sole flat).
+QVR_TUNABLE(vr_flat_kick_stomp_recover_ease, "2") // Stomp (stomp3): The recovery's curve back to standing, the leg, the hands, the lean and the view together: eased in and out by this power (1 linear).
+QVR_TUNABLE(vr_flat_kick_stomp_twist, "8") // Stomp (stomp3): Degrees the torso twists to the left through the stomp (with the raise, held, eased back with the recovery).
+QVR_TUNABLE(vr_flat_kick_stomp_swoosh_up, "0.2") // Stomp (stomp3): The swoosh's volume as the knee comes up (0: none).
+QVR_TUNABLE(vr_flat_kick_stomp_swoosh_down, "0.8") // Stomp (stomp3): The swoosh's volume as the foot comes down (0: none).
+QVR_TUNABLE(vr_flat_kick_stomp_sound_volume, "1") // Stomp (stomp3): The stomp's impact sound's volume: what it lands on (flesh on a body, a prop's material, the floor's texture: wood, metal, stone).
+QVR_TUNABLE(vr_flat_kick_stomp_push_depth, "6") // Stomp (stomp3): Units the foot follows a body down past its top after the contact (pushing it in, held to the recovery); on the floor the Overshoot's bounce.
+QVR_TUNABLE(vr_flat_kick_stomp_push_down, "180") // Stomp (stomp3): Units a second the stomped ragdoll or prop is pushed down where the foot lands.
+QVR_TUNABLE(vr_flat_kick_stomp_push_along, "60") // Stomp (stomp3): Units a second the stomped ragdoll or prop is pushed along the stomp (forward, level).
+QVR_TUNABLE(vr_flat_kick_stomp_limb_damage, "2.5") // Stomp (stomp3): Times the stomp's damage on a dead ragdoll's poppable limb or head (pops them sooner).
+QVR_TUNABLE(vr_flat_kick_stomp_aim_share, "0.3") // Stomp (stomp3): The share of the way from Ahead to where the crosshair meets the floor the stomp's target moves (0: always Ahead).
 
 // Flatscreen > Hand Swap (vr_flatswap.cpp; vr_flat_swap_anim)
 QVR_TUNABLE(vr_flat_swap_in, "0.15") // seconds the hands take to meet (the swap is sent as they do)
