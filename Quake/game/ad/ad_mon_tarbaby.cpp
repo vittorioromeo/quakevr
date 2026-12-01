@@ -268,27 +268,27 @@ void ad_Tar_JumpTouch ()
 				// if (other.ad_poisoned) ad_T_Damage (other, self, self, ad_ldmg * 0.25, ad_DAMARMOR);
 				if (E(G->other)->ad_poisoned != 0.0f)
 				{
-					qc::ad_T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), ad_ldmg * 0.25f, G->TRUE_);
+					qc::ad_T_Damage(G->other, G->self, G->self, ad_ldmg * 0.25f, G->TRUE_);
 					// else ad_PoisonDeBuff(other);
 				}
 				else
 				{
-					qc::ad_PoisonDeBuff(G->other.ofs ());
+					qc::ad_PoisonDeBuff(G->other);
 					// else ad_T_Damage (other, self, self, ad_ldmg, ad_DAMARMOR);
 				}
 			}
 			else
 			{
-				qc::ad_T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), ad_ldmg, G->TRUE_);
+				qc::ad_T_Damage(G->other, G->self, G->self, ad_ldmg, G->TRUE_);
 				// sound (self, ad_CHAN_WEAPON, "blob/hit1.wav", 1, ad_ATTN_NORM);
 			}
-			qc::sound(G->self.ofs (), G->TRUE_, QSTR(62045, "blob/hit1.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->TRUE_, game::Str (QSTR(62045, "blob/hit1.wav")), 1.0f, G->TRUE_);
 		}
 		// else sound (self, ad_CHAN_WEAPON, "blob/land1.wav", 1, ad_ATTN_NORM);
 	}
 	else
 	{
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(62046, "blob/land1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, game::Str (QSTR(62046, "blob/land1.wav")), 1.0f, G->TRUE_);
 		// if (self.health < 1) return; // QVR: dead of its own blow (a barrel's blast): its death's frames stand (VR_Leap_BlowEnded)
 	}
 	if (E(G->self)->health < 1.0f)
@@ -467,7 +467,7 @@ void ad_tbaby_jump6 ()
 }
 
 // ad/ad_mon_tarbaby.qc:185
-void ad_tbaby_pain (int, int ad_attacker, float ad_damage)
+void ad_tbaby_pain (Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_tbaby_pain);
@@ -483,7 +483,7 @@ void ad_tbaby_pain (int, int ad_attacker, float ad_damage)
 	if (E(G->self)->ad_pain_check > 0.0f)
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->ad_pain_sound.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QI(E(G->self)->ad_pain_sound.bits ())), 1.0f, G->TRUE_);
 	}
 	// };
 }
@@ -500,7 +500,7 @@ void ad_tbaby_finished ()
 		qc::ad_DropHealthpack();
 	}
 	// ad_entity_hide(self);
-	qc::ad_entity_hide(G->self.ofs ());
+	qc::ad_entity_hide(G->self);
 	// };
 }
 
@@ -513,9 +513,9 @@ void ad_tbaby_explode ()
 	// self.deadflag = ad_DEAD_FINISHED;
 	game::self ().set (&qfields::deadflag, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// ad_T_RadiusDamage (self, self, self.ad_death_dmg, world, ad_DAMAGEALL);
-	qc::ad_T_RadiusDamage(G->self.ofs (), G->self.ofs (), E(G->self)->ad_death_dmg, G->world.ofs (), G->FL_CLIENT_);
+	qc::ad_T_RadiusDamage(G->self, G->self, E(G->self)->ad_death_dmg, G->world, G->FL_CLIENT_);
 	// sound (self, ad_CHAN_BODY, self.ad_death_sound, 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QI(E(G->self)->ad_death_sound.bits ()), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, game::Str (QI(E(G->self)->ad_death_sound.bits ())), 1.0f, G->TRUE_);
 	// self.origin = self.origin - 8*normalize(self.velocity);
 	v0 = E(G->self)->origin;
 	v1 = 8.0f * qbi::normalize(E(G->self)->velocity);
@@ -533,12 +533,12 @@ void ad_tbaby_explode ()
 	// if (!ad_ext_dppart) ad_SpawnExplosion(ad_EXPLODE_SMALL, self.origin, ad_SOUND_REXP3);
 	if (!QI(G->ad_ext_dppart))
 	{
-		qc::ad_SpawnExplosion(G->TRUE_, E(G->self)->origin, G->ad_SOUND_REXP3);
+		qc::ad_SpawnExplosion(G->TRUE_, E(G->self)->origin, game::Str (G->ad_SOUND_REXP3));
 		// else sound(self, ad_CHAN_WEAPON, ad_SOUND_REXP3, 1, ad_ATTN_NORM);
 	}
 	else
 	{
-		qc::sound(G->self.ofs (), G->TRUE_, G->ad_SOUND_REXP3, 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, game::Str (G->ad_SOUND_REXP3), 1.0f, G->TRUE_);
 		// ad_tbaby_finished();
 	}
 	qc::ad_tbaby_finished();
@@ -847,7 +847,7 @@ void ad_tbaby_jump6 ()
 void ad_tbaby_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_tbaby_pain (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	qc::ad_tbaby_pain (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void ad_tbaby_finished ()

@@ -108,13 +108,13 @@ void MG3_PainLightning (glm::vec3 p)
 	// traceline(org, org + v_forward * 1000, TRUE, self);
 	bi::traceline (org, org + (G->v_forward * 1000.0f), G->TRUE_, G->self);
 	// sound(self, CHAN_BODY, "misc/power.wav", 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(55499, "misc/power.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, game::Str (QSTR(55499, "misc/power.wav")), 1.0f, G->TRUE_);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_LIGHTNING3);
 	qc::WriteByte(G->cVR_OffHand, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 	// WriteEntity(MSG_BROADCAST, self);
-	qc::WriteEntity(G->cVR_OffHand, G->self.ofs ());
+	qc::WriteEntity(G->cVR_OffHand, G->self);
 	// WriteByte(MSG_BROADCAST, 0); // (Quake VR's beam id: VR_ParseBeamEntity)
 	qc::WriteByte(G->cVR_OffHand, 0.0f);
 	// WriteVec3(MSG_BROADCAST, org);
@@ -163,7 +163,7 @@ float OrbCheckAttack ()
 	// vector spot1 = self.origin + self.view_ofs;
 	spot1 = E(G->self)->origin + E(G->self)->view_ofs;
 	// vector spot2 = VR_AI_Origin(targ) + targ.view_ofs;
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(targ));
+	QSETV(OFS_RETURN, qc::VR_AI_Origin(Ent (targ)));
 	spot2 = QV(OFS_RETURN) + E(targ)->view_ofs;
 	// traceline(spot1, spot2, self.vr_ai_gate > 0 ? MOVE_PORTALS : FALSE, self);
 	if (E(G->self)->vr_ai_gate > 0.0f)
@@ -176,7 +176,7 @@ float OrbCheckAttack ()
 	}
 	bi::traceline (spot1, spot2, ternary, G->self);
 	// if(trace_ent != targ && !VR_Lean_Clear(targ)) // (QVR: or seen leaning from cover: vr_leanaim.qc)
-	if (G->trace_ent.ofs () != targ && !qc::VR_Lean_Clear(targ))
+	if (G->trace_ent.ofs () != targ && !qc::VR_Lean_Clear(Ent (targ)))
 	{
 		// if(self.attack_state != AS_STRAIGHT)
 		if (E(G->self)->attack_state != G->TRUE_)
@@ -286,7 +286,7 @@ void Orb_idlesound ()
 		t0 = t0 + t1;
 		self.set (&qfields::waitmin, t0);
 		// sound(self, CHAN_VOICE, "boss2/sight.wav", 1, ATTN_IDLE);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53662, "boss2/sight.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(53662, "boss2/sight.wav")), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// };
 }
@@ -381,7 +381,7 @@ void orb_fast4 ()
 	// void() orb_fast4 = [$hover1, orb_fast5]
 	QCPP_STATE(0.0f, G->orb_fast5);
 	// if(VR_AimCone_Wait(orb_fast4, VR_AIM_NARROW)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(G->orb_fast4.num (), G->TRUE_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait(G->orb_fast4, G->TRUE_) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -494,7 +494,7 @@ void orb_death1 ()
 	// setsize(self, '0 0 0', '0 0 0');
 	bi::setsize (G->self, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// sound(self, CHAN_VOICE, "owned/mg3/orb/orb_death.wav", 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(63067, "owned/mg3/orb/orb_death.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(63067, "owned/mg3/orb/orb_death.wav")), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -579,7 +579,7 @@ void orb_death_touch ()
 	// mg3_orb_blowups = mg3_orb_blowups + 1; // (the tests' count)
 	G->mg3_orb_blowups = G->mg3_orb_blowups + 1.0f;
 	// T_RadiusDamage(self, self, 100, world);
-	qc::T_RadiusDamage(G->self.ofs (), G->self.ofs (), 100.0f, G->world.ofs ());
+	qc::T_RadiusDamage(G->self, G->self, 100.0f, G->world);
 	// remove(self);
 	bi::remove (G->self);
 	// };
@@ -596,7 +596,7 @@ void orb_die ()
 }
 
 // vr_mg3_orb.qc:254
-void Orb_Pain (int, float damage)
+void Orb_Pain (Ent, float damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::Orb_Pain);
@@ -616,7 +616,7 @@ void Orb_Pain (int, float damage)
 		return;
 	}
 	// sound(self, CHAN_VOICE, "owned/mg3/orb/orb_pain.wav", 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(63068, "owned/mg3/orb/orb_pain.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(63068, "owned/mg3/orb/orb_pain.wav")), 1.0f, G->TRUE_);
 	// self.pain_finished = time + 8;
 	self.set (&qfields::pain_finished, G->time + 8.0f);
 	// orb_pain1();
@@ -669,7 +669,7 @@ void orb_blast ()
 	t0 = qbi::random() * 2.0f;
 	orbs = 4.0f + qbi::floor(t0 + 0.5f);
 	// vector target = VR_AI_Origin(self.enemy);
-	target = qc::VR_AI_Origin(QI(self->enemy.bits ()));
+	target = qc::VR_AI_Origin(self->enemy);
 	// makevectors(vectoangles(target - self.origin));
 	bi::makevectors (bi::vectoangles (target - self->origin));
 	// vector org = self.origin + 15 * v_forward;
@@ -811,7 +811,7 @@ void T_OrbTouch ()
 		// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
 		qc::VR_Proj_Begin(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
 		// T_Damage(other, self, self.owner, 18);
-		qc::T_Damage(G->other.ofs (), G->self.ofs (), QI(E(G->self)->owner.bits ()), 18.0f);
+		qc::T_Damage(G->other, G->self, Ent (QI(E(G->self)->owner.bits ())), 18.0f);
 		// else if(self.frags)
 	}
 	else if (E(G->self)->frags != 0.0f)
@@ -889,7 +889,7 @@ void monster_orb ()
 		return;
 	}
 	// if(!VR_Pack_RequireSpawn(MG3_Orb_Available(), "Dawn of the Machine")) return;
-	t0 = qc::VR_Pack_RequireSpawn(qc::MG3_Orb_Available(), QSTR(56928, "Dawn of the Machine"));
+	t0 = qc::VR_Pack_RequireSpawn(qc::MG3_Orb_Available(), game::Str (QSTR(56928, "Dawn of the Machine")));
 	if (!QI(t0))
 	{
 		return;
@@ -1074,7 +1074,7 @@ void orb_die ()
 void Orb_Pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::Orb_Pain (I(OFS_PARM0), F(OFS_PARM1));
+	qc::Orb_Pain (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void Orb_Missile ()

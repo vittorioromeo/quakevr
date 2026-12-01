@@ -2242,7 +2242,7 @@ void ad_dguard_painD11 ()
 }
 
 // ad/ad_mon_dguard.qc:351
-void ad_dguard_pain (int, int ad_attacker, float ad_damage)
+void ad_dguard_pain (Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dguard_pain);
@@ -2255,7 +2255,7 @@ void ad_dguard_pain (int, int ad_attacker, float ad_damage)
 	if (self->ad_pain_check > 0.0f)
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_pain_sound.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
 		// if (self.ad_pain_check == 1 || self.ad_pain_check == 2) {
 		t0 = self->ad_pain_check == 1.0f;
 		if (!QI(t0))
@@ -2341,7 +2341,7 @@ void ad_dguard_dieA6 ()
 	// void() ad_dguard_dieA6 =[ $deathA6, ad_dguard_dieA7 ] {
 	QCPP_STATE(200.0f, G->ad_dguard_dieA7);
 	// sound (self, ad_CHAN_WEAPON, ad_GIB_SOUND_METALA, 1, ad_ATTN_NORM);};
-	qc::sound (G->self.ofs (), G->TRUE_, G->ad_GIB_SOUND_METALA, 1.0f, G->TRUE_);
+	qc::sound (G->self, G->TRUE_, game::Str (G->ad_GIB_SOUND_METALA), 1.0f, G->TRUE_);
 }
 
 // ad/ad_mon_dguard.qc:378
@@ -2486,7 +2486,7 @@ void ad_dguard_dieB9 ()
 	// void() ad_dguard_dieB9 =[ $deathB9, ad_dguard_dieB10 ] {
 	QCPP_STATE(215.0f, G->ad_dguard_dieB10);
 	// sound (self, ad_CHAN_WEAPON, ad_GIB_SOUND_METALB, 1, ad_ATTN_NORM);};
-	qc::sound (G->self.ofs (), G->TRUE_, G->ad_GIB_SOUND_METALB, 1.0f, G->TRUE_);
+	qc::sound (G->self, G->TRUE_, game::Str (G->ad_GIB_SOUND_METALB), 1.0f, G->TRUE_);
 }
 
 // ad/ad_mon_dguard.qc:396
@@ -2641,7 +2641,7 @@ void ad_dguard_dieC5 ()
 	// void() ad_dguard_dieC5 =[ $deathC5, ad_dguard_dieC6 ] {
 	QCPP_STATE(231.0f, G->ad_dguard_dieC6);
 	// sound (self, ad_CHAN_WEAPON, ad_GIB_SOUND_METALA, 1, ad_ATTN_NORM);};
-	qc::sound (G->self.ofs (), G->TRUE_, G->ad_GIB_SOUND_METALA, 1.0f, G->TRUE_);
+	qc::sound (G->self, G->TRUE_, game::Str (G->ad_GIB_SOUND_METALA), 1.0f, G->TRUE_);
 }
 
 // ad/ad_mon_dguard.qc:415
@@ -2804,7 +2804,7 @@ void ad_dguard_dieD8 ()
 	// void() ad_dguard_dieD8 =[ $deathD8, ad_dguard_dieD9 ] {
 	QCPP_STATE(248.0f, G->ad_dguard_dieD9);
 	// sound (self, ad_CHAN_WEAPON, ad_GIB_SOUND_METALB, 1, ad_ATTN_NORM);};
-	qc::sound (G->self.ofs (), G->TRUE_, G->ad_GIB_SOUND_METALB, 1.0f, G->TRUE_);
+	qc::sound (G->self, G->TRUE_, game::Str (G->ad_GIB_SOUND_METALB), 1.0f, G->TRUE_);
 }
 
 // ad/ad_mon_dguard.qc:437
@@ -2884,7 +2884,7 @@ void ad_dguard_die ()
 	if (!QI(E(G->self)->ad_gibbed))
 	{
 		// sound (self, ad_CHAN_VOICE, "knight/kdeath.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55557, "knight/kdeath.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55557, "knight/kdeath.wav")), 1.0f, G->TRUE_);
 		// if (random() > 0.75) ad_dguard_dieC1 ();    // Forward - platoon like
 		t0 = qbi::random() > 0.75f;
 		if (QI(t0))
@@ -2918,26 +2918,26 @@ void ad_dguard_sword_sound ()
 	// if (self.lip < 0.25) sound (self, ad_CHAN_WEAPON, "weapons/sword1a.wav", 1, ad_ATTN_NORM);
 	if (self->lip < 0.25f)
 	{
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(68693, "weapons/sword1a.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, game::Str (QSTR(68693, "weapons/sword1a.wav")), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// else if (self.lip < 0.5) sound (self, ad_CHAN_WEAPON, "weapons/sword2a.wav", 1, ad_ATTN_NORM);
 	if (self->lip < 0.5f)
 	{
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(68716, "weapons/sword2a.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, game::Str (QSTR(68716, "weapons/sword2a.wav")), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// else if (self.lip < 0.75) sound (self, ad_CHAN_WEAPON, "weapons/sword1b.wav", 1, ad_ATTN_NORM);
 	if (self->lip < 0.75f)
 	{
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(68694, "weapons/sword1b.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, game::Str (QSTR(68694, "weapons/sword1b.wav")), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// else sound (self, ad_CHAN_WEAPON, "weapons/sword2b.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(68717, "weapons/sword2b.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, game::Str (QSTR(68717, "weapons/sword2b.wav")), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -4199,7 +4199,7 @@ void ad_dguard_painD11 ()
 void ad_dguard_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_dguard_pain (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	qc::ad_dguard_pain (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void ad_dguard_dieA1 ()

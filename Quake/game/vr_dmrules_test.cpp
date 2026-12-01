@@ -315,7 +315,7 @@ void VR_DMT_End ()
 	if (G->vr_dmt_bot.bits () && t0)
 	{
 		// vr_dmt_bot.takedamage = DAMAGE_AIM;
-		Ent (G->vr_dmt_bot).set (&qfields::takedamage, G->VR_ATT_DAGGER_);
+		G->vr_dmt_bot.set (&qfields::takedamage, G->VR_ATT_DAGGER_);
 	}
 	// if(vr_dmt_foe)
 	if (G->vr_dmt_foe)
@@ -337,7 +337,7 @@ void VR_DMT_End ()
 }
 
 // vr_dmrules_test.qc:86
-void VR_DMT_Touch (int toucher)
+void VR_DMT_Touch (Ent toucher)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DMT_Touch);
@@ -348,15 +348,15 @@ void VR_DMT_Touch (int toucher)
 	// self = vr_dmt_item;
 	G->self = G->vr_dmt_item;
 	// other = toucher;
-	G->other = Ent (toucher);
+	G->other = toucher;
 	// vr_wpn_dropped = world;
 	G->vr_wpn_dropped = G->world;
 	// toucher.touchinghand = cVR_FakeHand;
-	Ent (toucher).set (&qfields::touchinghand, G->VR_ATT_DAGGER_);
+	toucher.set (&qfields::touchinghand, G->VR_ATT_DAGGER_);
 	// vr_dmt_item.handtouch_hand = cVR_FakeHand;
-	Ent (G->vr_dmt_item).set (&qfields::handtouch_hand, G->VR_ATT_DAGGER_);
+	G->vr_dmt_item.set (&qfields::handtouch_hand, G->VR_ATT_DAGGER_);
 	// vr_dmt_item.handtouch_ent = toucher;
-	Ent (G->vr_dmt_item).set (&qfields::handtouch_ent, Ent (toucher));
+	G->vr_dmt_item.set (&qfields::handtouch_ent, toucher);
 	// vr_dmt_item.handtouch == itemTouch ? "itemTouch" : "other", vr_dmt_item.th_die == weapon_touch ? "weapon_touch" :
 	if (E(G->vr_dmt_item)->handtouch == G->itemTouch)
 	{
@@ -375,7 +375,7 @@ void VR_DMT_Touch (int toucher)
 	{
 		ternary_77503 = QSTR(55226, "other");
 	}
-	qc::VR_Test_Print(QI(bi::sprintf (QSTRS(72050, "dmtest: %s touches %s (handtouch %s, th_die %s)\n"), E(toucher)->netname.bits (), E(G->vr_dmt_item)->classname.bits (), ternary, ternary_77503).bits ()));
+	qc::VR_Test_Print(Str (QI(bi::sprintf (QSTRS(72050, "dmtest: %s touches %s (handtouch %s, th_die %s)\n"), E(toucher)->netname.bits (), E(G->vr_dmt_item)->classname.bits (), ternary, ternary_77503).bits ())));
 	// vr_dmt_item.handtouch();
 	QCALLD(E(G->vr_dmt_item)->handtouch);
 	// vr_dmt_drop = vr_wpn_dropped;
@@ -388,7 +388,7 @@ void VR_DMT_Touch (int toucher)
 }
 
 // vr_dmrules_test.qc:106
-float VR_DMT_ShotAcross (int from, int pl)
+float VR_DMT_ShotAcross (Ent from, Ent pl)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DMT_ShotAcross);
@@ -419,7 +419,7 @@ float VR_DMT_ShotAcross (int from, int pl)
 }
 
 // vr_dmrules_test.qc:122
-void VR_DMT_Arm (int pl)
+void VR_DMT_Arm (Ent pl)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DMT_Arm);
@@ -435,7 +435,7 @@ void VR_DMT_Arm (int pl)
 	// entity os = self;
 	os = G->self.ofs ();
 	// self = pl;
-	G->self = Ent (pl);
+	G->self = pl;
 	// VR_WeaponUtil_EntAddWeapon(pl, WID_SHOTGUN);
 	qc::VR_WeaponUtil_EntAddWeapon(pl, 4.0f);
 	// VRGiveEntWeapon(pl, cVR_MainHand, WID_SHOTGUN, 0, 5);
@@ -464,7 +464,7 @@ void VR_DMT_Run (float ask)
 	if (G->vr_dmt_on != ask)
 	{
 		// VR_Test_BeginFlags("dmtest", VR_TEST_LOUD | VR_TEST_ECHO);
-		qc::VR_Test_BeginFlags(QSTR(72053, "dmtest"), 5.0f);
+		qc::VR_Test_BeginFlags(Str (QSTR(72053, "dmtest")), 5.0f);
 		// vr_dmt_on = ask;
 		G->vr_dmt_on = ask;
 		// vr_dmt_chance = cvar_hget(cvarh_vr_player_disarm_chance);
@@ -549,7 +549,7 @@ void VR_DMT_Run (float ask)
 		}
 		// }
 		// if((!vr_dmt_bot || !VR_Parry_WeaponLine(vr_dmt_bot, cVR_MainHand)) && vr_dmt_n < VR_DMT_GIVEUP)
-		t0 = QCPP_ENOT(G->vr_dmt_bot) || !qc::VR_Parry_WeaponLine(G->vr_dmt_bot.ofs (), G->TRUE_);
+		t0 = QCPP_ENOT(G->vr_dmt_bot) || !qc::VR_Parry_WeaponLine(G->vr_dmt_bot, G->TRUE_);
 		if (t0 && (G->vr_dmt_n < G->VR_DMT_GIVEUP_))
 		{
 			// return; // (a bot with a weapon in hand)
@@ -559,7 +559,7 @@ void VR_DMT_Run (float ask)
 		t0 = (((G->deathmatch != 0.0f) && G->vr_dmt_human.bits ()) && G->vr_dmt_bot.bits ()) && G->vr_dmt_item.bits ();
 		// vr_dmt_bot.netname, vr_dmt_item.classname));
 		bi::sprintf (QSTRS(72054, "a deathmatch (%g) with a human (%s), a bot (%s) and a weapon..."), G->deathmatch, E(G->vr_dmt_human)->netname.bits (), E(G->vr_dmt_bot)->netname.bits (), E(G->vr_dmt_item)->classname.bits ());
-		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// if(deathmatch == 0 || !vr_dmt_human || !vr_dmt_bot || !vr_dmt_item)
 		t0 = (G->deathmatch == 0.0f) || QCPP_ENOT(G->vr_dmt_human);
 		t0 = t0 || QCPP_ENOT(G->vr_dmt_bot);
@@ -572,9 +572,9 @@ void VR_DMT_Run (float ask)
 			return;
 		}
 		// vr_dmt_human.takedamage = DAMAGE_NO;
-		Ent (G->vr_dmt_human).set (&qfields::takedamage, 0.0f);
+		G->vr_dmt_human.set (&qfields::takedamage, 0.0f);
 		// vr_dmt_bot.takedamage = DAMAGE_NO;
-		Ent (G->vr_dmt_bot).set (&qfields::takedamage, 0.0f);
+		G->vr_dmt_bot.set (&qfields::takedamage, 0.0f);
 		// vr_dmt_wid = vr_dmt_item.weapon;
 		G->vr_dmt_wid = E(G->vr_dmt_item)->weapon;
 		// vr_dmt_solid = vr_dmt_item.solid;
@@ -609,19 +609,19 @@ void VR_DMT_Run (float ask)
 		// deathmatch = 1;
 		G->deathmatch = 1.0f;
 		// VR_DMT_Touch(bot);
-		qc::VR_DMT_Touch(bot);
+		qc::VR_DMT_Touch(Ent (bot));
 		// VR_Test_Check(VR_WeaponUtil_EntHasWeapon(bot, vr_dmt_wid), sprintf("dm 1: the bot touching %s has it", it.classname));
-		F(OFS_RETURN) = qc::VR_WeaponUtil_EntHasWeapon(bot, G->vr_dmt_wid);
+		F(OFS_RETURN) = qc::VR_WeaponUtil_EntHasWeapon(Ent (bot), G->vr_dmt_wid);
 		t0 = F(OFS_RETURN);
 		bi::sprintf (QSTRS(72055, "dm 1: the bot touching %s has it"), E(it)->classname.bits ());
-		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// VR_Test_Check(it.model == string_null && it.solid == SOLID_NOT, "dm 1: the pickup is gone (no model, not solid)");
 		t0 = QCPP_SEQ(E(it)->model, G->string_null);
 		if (QI(t0))
 		{
 			t1 = E(it)->solid == G->cVR_OffHand;
 		}
-		qc::VR_Test_Check(float(t0 && t1), QSTR(72056, "dm 1: the pickup is gone (no model, not solid)"));
+		qc::VR_Test_Check(float(t0 && t1), Str (QSTR(72056, "dm 1: the pickup is gone (no model, not solid)")));
 		// VR_Test_Check((it.think2 == SUB_regen || it.think2 == VR_PickupObj_Regen) && fabs(it.nextthink2 - (time + it.wait)) < 0.1 && it.wait == 30,
 		t0 = E(it)->think2 == G->SUB_regen;
 		if (!QI(t0))
@@ -638,7 +638,7 @@ void VR_DMT_Run (float ask)
 		// sprintf("dm 1: it comes back in its wait (%g s; in %.1f s)", it.wait, it.nextthink2 - time));
 		t1 = E(it)->nextthink2 - G->time;
 		bi::sprintf (QSTRS(72057, "dm 1: it comes back in its wait (%g s; in %.1f s)"), E(it)->wait, t1);
-		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// VR_Test_Check(vr_dmt_drop == world || (vr_dmt_drop.classname == "thrown_weapon" &&
 		t0 = G->vr_dmt_drop == G->world;
 		if (!QI(t0))
@@ -647,7 +647,7 @@ void VR_DMT_Run (float ask)
 			if (QI(t1))
 			{
 				// fabs(GetThrownWeaponTimeout(vr_dmt_drop) - (time + VR_WPN_DM_LIFETIME)) < 0.1),
-				F(OFS_RETURN) = qc::GetThrownWeaponTimeout(G->vr_dmt_drop.ofs ());
+				F(OFS_RETURN) = qc::GetThrownWeaponTimeout(G->vr_dmt_drop);
 				t2 = qbi::fabs(F(OFS_RETURN) - (G->time + G->VR_MELEE_JUMP_)) < 0.100000001f;
 			}
 			t1 = t1 && t2;
@@ -655,14 +655,14 @@ void VR_DMT_Run (float ask)
 		t0 = t0 || t1;
 		// sprintf("dm 1: the weapon the bot let go of for it (%s) is removed in %g s", vr_dmt_drop.classname, VR_WPN_DM_LIFETIME));
 		bi::sprintf (QSTRS(72058, "dm 1: the weapon the bot let go of for it (%s) is removed in..."), E(G->vr_dmt_drop)->classname.bits (), G->VR_MELEE_JUMP_);
-		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// it.nextthink2 = time + 0.05; // (its wait pulled forward)
 		Ent (it).set (&qfields::nextthink2, G->time + 0.0500000007f);
 		// if(vr_dmt_drop)
 		if (G->vr_dmt_drop)
 		{
 			// SetThrownWeaponTimeout(vr_dmt_drop, time);
-			qc::SetThrownWeaponTimeout(G->vr_dmt_drop.ofs (), G->time);
+			qc::SetThrownWeaponTimeout(G->vr_dmt_drop, G->time);
 		}
 		// VR_DMT_To(1, 0);
 		qc::VR_DMT_To(1.0f, 0.0f);
@@ -680,7 +680,7 @@ void VR_DMT_Run (float ask)
 			{
 				// it.model, vr_dmt_drop.classname));
 				bi::sprintf (QSTRS(72059, "timed out: the pickup back (%s), the dropped weapon removed ..."), E(it)->model.bits (), E(G->vr_dmt_drop)->classname.bits ());
-				qc::VR_Test_Check(G->cVR_OffHand, QI(F(OFS_RETURN)));
+				qc::VR_Test_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
 				// VR_DMT_End();
 				qc::VR_DMT_End();
 			}
@@ -697,9 +697,9 @@ void VR_DMT_Run (float ask)
 		t0 = t0 && t1;
 		// vr_dmt_n));
 		bi::sprintf (QSTRS(72060, "dm 1: the pickup back as it was (%s, solid %g, was %g) after..."), E(it)->model.bits (), E(it)->solid, G->vr_dmt_solid, G->vr_dmt_n);
-		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// VR_Test_Check(TRUE, "dm 1: the dropped weapon removed at its time");
-		qc::VR_Test_Check(G->TRUE_, QSTR(72061, "dm 1: the dropped weapon removed at its time"));
+		qc::VR_Test_Check(G->TRUE_, Str (QSTR(72061, "dm 1: the dropped weapon removed at its time")));
 		// VR_DMT_To(2, 2);
 		qc::VR_DMT_To(2.0f, 2.0f);
 		// return;
@@ -711,15 +711,15 @@ void VR_DMT_Run (float ask)
 		// deathmatch = 2;
 		G->deathmatch = 2.0f;
 		// VR_WeaponUtil_EntDelWeapon(bot, vr_dmt_wid);
-		qc::VR_WeaponUtil_EntDelWeapon(bot, G->vr_dmt_wid);
+		qc::VR_WeaponUtil_EntDelWeapon(Ent (bot), G->vr_dmt_wid);
 		// float aid = WeaponIdToAmmoId(vr_dmt_wid, 0);
 		aid = qc::WeaponIdToAmmoId(G->vr_dmt_wid, 0.0f);
 		// VR_DMT_Touch(bot);
-		qc::VR_DMT_Touch(bot);
+		qc::VR_DMT_Touch(Ent (bot));
 		// float ammo = VR_AmmoUtil_GetAmmoCountByAmmoId(bot, aid);
-		ammo = qc::VR_AmmoUtil_GetAmmoCountByAmmoId(bot, aid);
+		ammo = qc::VR_AmmoUtil_GetAmmoCountByAmmoId(Ent (bot), aid);
 		// VR_Test_Check(VR_WeaponUtil_EntHasWeapon(bot, vr_dmt_wid) && it.model != string_null && it.solid == vr_dmt_solid,
-		t0 = qc::VR_WeaponUtil_EntHasWeapon(bot, G->vr_dmt_wid);
+		t0 = qc::VR_WeaponUtil_EntHasWeapon(Ent (bot), G->vr_dmt_wid);
 		t1 = t0 != 0.0f;
 		if (QI(t1))
 		{
@@ -731,20 +731,20 @@ void VR_DMT_Run (float ask)
 			t1 = E(it)->solid == G->vr_dmt_solid;
 		}
 		// "dm 2: the bot without it takes it, the pickup stays");
-		qc::VR_Test_Check(float(t0 && t1), QSTR(72062, "dm 2: the bot without it takes it, the pickup stays"));
+		qc::VR_Test_Check(float(t0 && t1), Str (QSTR(72062, "dm 2: the bot without it takes it, the pickup stays")));
 		// VR_DMT_Touch(bot);
-		qc::VR_DMT_Touch(bot);
+		qc::VR_DMT_Touch(Ent (bot));
 		// VR_Test_Check(VR_AmmoUtil_GetAmmoCountByAmmoId(bot, aid) == ammo && it.model != string_null,
-		t0 = qc::VR_AmmoUtil_GetAmmoCountByAmmoId(bot, aid) == ammo;
+		t0 = qc::VR_AmmoUtil_GetAmmoCountByAmmoId(Ent (bot), aid) == ammo;
 		if (QI(t0))
 		{
 			t1 = QCPP_SNE(E(it)->model, G->string_null);
 		}
 		t0 = t0 && t1;
 		// sprintf("dm 2: having it, not taken again (ammo %g, %g)", ammo, VR_AmmoUtil_GetAmmoCountByAmmoId(bot, aid)));
-		F(OFS_RETURN) = qc::VR_AmmoUtil_GetAmmoCountByAmmoId(bot, aid);
+		F(OFS_RETURN) = qc::VR_AmmoUtil_GetAmmoCountByAmmoId(Ent (bot), aid);
 		bi::sprintf (QSTRS(72063, "dm 2: having it, not taken again (ammo %g, %g)"), ammo, F(OFS_RETURN));
-		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// deathmatch = vr_dmt_dm;
 		G->deathmatch = G->vr_dmt_dm;
 		// VR_DMT_To(3, 2);
@@ -756,7 +756,7 @@ void VR_DMT_Run (float ask)
 	if (G->vr_dmt_s == 3.0f)
 	{
 		// VR_DMT_Arm(bot);
-		qc::VR_DMT_Arm(bot);
+		qc::VR_DMT_Arm(Ent (bot));
 		// vr_dmt_dis0 = vr_pd_disarms;
 		G->vr_dmt_dis0 = G->vr_pd_disarms;
 		// vr_dmt_snd0 = vr_pd_sounds;
@@ -764,14 +764,14 @@ void VR_DMT_Run (float ask)
 		// vr_dmt_hits0 = vr_pd_hits;
 		G->vr_dmt_hits0 = G->vr_pd_hits;
 		// float across = VR_DMT_ShotAcross(vr_dmt_human, bot);
-		across = qc::VR_DMT_ShotAcross(G->vr_dmt_human.ofs (), bot);
+		across = qc::VR_DMT_ShotAcross(G->vr_dmt_human, Ent (bot));
 		// VR_Test_Check(across && vr_pd_hits > vr_dmt_hits0, sprintf("PvP: the human's shot across the bot's %s counts (%g hits)",
 		t0 = across && (G->vr_pd_hits > G->vr_dmt_hits0);
 		// WeaponIdToWeaponName(VRGetEntWeapon(bot, cVR_MainHand)), vr_pd_hits - vr_dmt_hits0));
 		t1 = E(bot)->weapon;
 		I(OFS_RETURN) = qc::WeaponIdToWeaponName(t1 + (E(bot)->weapon2 * 0.0f));
 		bi::sprintf (QSTRS(72064, "PvP: the human's shot across the bot's %s counts (%g hits)"), F(OFS_RETURN), G->vr_pd_hits - G->vr_dmt_hits0);
-		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// VR_DMT_To(4, 0);
 		qc::VR_DMT_To(4.0f, 0.0f);
 		// return;
@@ -787,7 +787,7 @@ void VR_DMT_Run (float ask)
 			if (G->vr_dmt_n > G->VR_DMT_GIVEUP_)
 			{
 				// VR_Test_Check(FALSE, "timed out: the bot's weapon knocked out");
-				qc::VR_Test_Check(G->cVR_OffHand, QSTR(72065, "timed out: the bot's weapon knocked out"));
+				qc::VR_Test_Check(G->cVR_OffHand, Str (QSTR(72065, "timed out: the bot's weapon knocked out")));
 				// VR_DMT_End();
 				qc::VR_DMT_End();
 			}
@@ -796,9 +796,9 @@ void VR_DMT_Run (float ask)
 		}
 		// VR_Test_Check(TRUE, sprintf("PvP: the bot's weapon knocked out (%g frames)", vr_dmt_n));
 		bi::sprintf (QSTRS(72066, "PvP: the bot's weapon knocked out (%g frames)"), G->vr_dmt_n);
-		qc::VR_Test_Check(G->TRUE_, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(G->TRUE_, Str (QI(F(OFS_RETURN))));
 		// VR_Test_Check(vr_pd_sounds > vr_dmt_snd0, "PvP: the disarm sounds (the clang, the sting)");
-		qc::VR_Test_Check(float(G->vr_pd_sounds > G->vr_dmt_snd0), QSTR(72067, "PvP: the disarm sounds (the clang, the sting)"));
+		qc::VR_Test_Check(float(G->vr_pd_sounds > G->vr_dmt_snd0), Str (QSTR(72067, "PvP: the disarm sounds (the clang, the sting)")));
 		// VR_DMT_To(5, 2);
 		qc::VR_DMT_To(5.0f, 2.0f);
 		// return;
@@ -808,15 +808,15 @@ void VR_DMT_Run (float ask)
 	if (G->vr_dmt_s == 5.0f)
 	{
 		// VR_DMT_Arm(bot);
-		qc::VR_DMT_Arm(bot);
+		qc::VR_DMT_Arm(Ent (bot));
 		// cvar_set("vr_player_disarm_pvp", "0");
 		bi::cvar_set (QSTRS(52787, "vr_player_disarm_pvp"), QSTRS(53525, "0"));
 		// vr_dmt_hits0 = vr_pd_hits;
 		G->vr_dmt_hits0 = G->vr_pd_hits;
 		// VR_DMT_ShotAcross(vr_dmt_human, bot);
-		qc::VR_DMT_ShotAcross(G->vr_dmt_human.ofs (), bot);
+		qc::VR_DMT_ShotAcross(G->vr_dmt_human, Ent (bot));
 		// VR_Test_Check(vr_pd_hits == vr_dmt_hits0, "PvP off: the human's shot across the bot's weapon does nothing");
-		qc::VR_Test_Check(float(G->vr_pd_hits == G->vr_dmt_hits0), QSTR(72068, "PvP off: the human's shot across the bot's weapon does nothi..."));
+		qc::VR_Test_Check(float(G->vr_pd_hits == G->vr_dmt_hits0), Str (QSTR(72068, "PvP off: the human's shot across the bot's weapon does nothi...")));
 		// cvar_set("vr_player_disarm_pvp", ftos(vr_dmt_pvp));
 		bi::cvar_set (QSTRS(52787, "vr_player_disarm_pvp"), Str (QI (bi::ftos (G->vr_dmt_pvp).bits ())));
 		// if(!vr_dmt_foe)
@@ -825,20 +825,20 @@ void VR_DMT_Run (float ask)
 			// vr_dmt_foe = spawn();
 			G->vr_dmt_foe = Ent (bi::spawn ().ofs ());
 			// vr_dmt_foe.classname = "vr_dmt_foe";
-			Ent (G->vr_dmt_foe).set (&qfields::classname, game::Str (QSTR(72069, "vr_dmt_foe")));
+			G->vr_dmt_foe.set (&qfields::classname, game::Str (QSTR(72069, "vr_dmt_foe")));
 		}
 		// cvar_set("vr_player_disarm", "0");
 		bi::cvar_set (QSTRS(52781, "vr_player_disarm"), QSTRS(53525, "0"));
 		// VR_DMT_ShotAcross(vr_dmt_foe, bot);
-		qc::VR_DMT_ShotAcross(G->vr_dmt_foe.ofs (), bot);
+		qc::VR_DMT_ShotAcross(G->vr_dmt_foe, Ent (bot));
 		// VR_Test_Check(vr_pd_hits == vr_dmt_hits0, "PvE off (the default): a monster's shot across the bot's weapon does nothing");
-		qc::VR_Test_Check(float(G->vr_pd_hits == G->vr_dmt_hits0), QSTR(72070, "PvE off (the default): a monster's shot across the bot's wea..."));
+		qc::VR_Test_Check(float(G->vr_pd_hits == G->vr_dmt_hits0), Str (QSTR(72070, "PvE off (the default): a monster's shot across the bot's wea...")));
 		// cvar_set("vr_player_disarm", "1");
 		bi::cvar_set (QSTRS(52781, "vr_player_disarm"), QSTRS(54853, "1"));
 		// VR_DMT_ShotAcross(vr_dmt_foe, bot);
-		qc::VR_DMT_ShotAcross(G->vr_dmt_foe.ofs (), bot);
+		qc::VR_DMT_ShotAcross(G->vr_dmt_foe, Ent (bot));
 		// VR_Test_Check(vr_pd_hits > vr_dmt_hits0, "PvE on: a monster's shot across it counts");
-		qc::VR_Test_Check(float(G->vr_pd_hits > G->vr_dmt_hits0), QSTR(72071, "PvE on: a monster's shot across it counts"));
+		qc::VR_Test_Check(float(G->vr_pd_hits > G->vr_dmt_hits0), Str (QSTR(72071, "PvE on: a monster's shot across it counts")));
 		// cvar_set("vr_player_disarm", ftos(vr_dmt_pve));
 		bi::cvar_set (QSTRS(52781, "vr_player_disarm"), Str (QI (bi::ftos (G->vr_dmt_pve).bits ())));
 		// VR_DMT_To(6, 2);
@@ -850,20 +850,20 @@ void VR_DMT_Run (float ask)
 	if (G->vr_dmt_s == 6.0f)
 	{
 		// VR_DMT_Arm(vr_dmt_human);
-		qc::VR_DMT_Arm(G->vr_dmt_human.ofs ());
+		qc::VR_DMT_Arm(G->vr_dmt_human);
 		// vr_dmt_dis0 = vr_pd_disarms;
 		G->vr_dmt_dis0 = G->vr_pd_disarms;
 		// vr_dmt_hits0 = vr_pd_hits;
 		G->vr_dmt_hits0 = G->vr_pd_hits;
 		// float acrossHim = VR_DMT_ShotAcross(bot, vr_dmt_human);
-		acrossHim = qc::VR_DMT_ShotAcross(bot, G->vr_dmt_human.ofs ());
+		acrossHim = qc::VR_DMT_ShotAcross(Ent (bot), G->vr_dmt_human);
 		// VR_Test_Check(acrossHim && vr_pd_hits > vr_dmt_hits0, sprintf("PvP: the bot's shot across the human's %s counts",
 		t0 = acrossHim && (G->vr_pd_hits > G->vr_dmt_hits0);
 		// WeaponIdToWeaponName(VRGetEntWeapon(vr_dmt_human, cVR_MainHand))));
 		t3 = E(G->vr_dmt_human)->weapon;
 		I(OFS_RETURN) = qc::WeaponIdToWeaponName(t3 + (E(G->vr_dmt_human)->weapon2 * 0.0f));
 		bi::sprintf (QSTRS(72072, "PvP: the bot's shot across the human's %s counts"), F(OFS_RETURN));
-		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// VR_DMT_To(7, 0);
 		qc::VR_DMT_To(7.0f, 0.0f);
 		// return;
@@ -885,7 +885,7 @@ void VR_DMT_Run (float ask)
 			if (G->vr_dmt_n > G->VR_DMT_GIVEUP_)
 			{
 				// VR_Test_Check(FALSE, "timed out: the human's weapon knocked out");
-				qc::VR_Test_Check(G->cVR_OffHand, QSTR(72073, "timed out: the human's weapon knocked out"));
+				qc::VR_Test_Check(G->cVR_OffHand, Str (QSTR(72073, "timed out: the human's weapon knocked out")));
 				// VR_DMT_End();
 				qc::VR_DMT_End();
 			}
@@ -898,7 +898,7 @@ void VR_DMT_Run (float ask)
 		t9 = t11 || (G->vr_pd_last_hand == G->TRUE_);
 		// sprintf("PvP: the human's weapon knocked out by the bot (%g frames)", vr_dmt_n));
 		bi::sprintf (QSTRS(72074, "PvP: the human's weapon knocked out by the bot (%g frames)"), G->vr_dmt_n);
-		qc::VR_Test_Check(t9, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t9, Str (QI(F(OFS_RETURN))));
 		// makevectors(vr_dmt_human.angles_y * '0 1 0');
 		bi::makevectors (E(G->vr_dmt_human)->angles.y * glm::vec3(0.0f, 1.0f, 0.0f));
 		// vr_dmt_spot = vr_dmt_human.origin + v_forward * 40;
@@ -912,7 +912,7 @@ void VR_DMT_Run (float ask)
 	if (G->vr_dmt_s == 8.0f)
 	{
 		// VR_DMT_Arm(bot);
-		qc::VR_DMT_Arm(bot);
+		qc::VR_DMT_Arm(Ent (bot));
 		// setorigin(bot, vr_dmt_spot);
 		bi::setorigin (Ent (bot), G->vr_dmt_spot);
 		// bot.velocity = '0 0 0';
@@ -951,16 +951,16 @@ void VR_DMT_Run (float ask)
 		F(OFS_RETURN) = qbi::vlen(side);
 		// side * v_right));
 		bi::sprintf (QSTRS(72075, "the bot's hands apart, the main on its right (%.1f units apa..."), F(OFS_RETURN), qdot(side, G->v_right));
-		qc::VR_Test_Check(t9, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t9, Str (QI(F(OFS_RETURN))));
 		// VR_Test_Check(VRIsHandEmpty(vr_dmt_human, cVR_MainHand) && !VRIsHandWeaponless(bot, cVR_MainHand),
-		t9 = qc::VRIsHandEmpty(G->vr_dmt_human.ofs (), G->TRUE_);
+		t9 = qc::VRIsHandEmpty(G->vr_dmt_human, G->TRUE_);
 		if (t9 != 0.0f)
 		{
 			t11 = E(bot)->weapon;
 			t13 = !((t11 + (E(bot)->weapon2 * 0.0f)) == 0.0f);
 		}
 		// "the human's main hand empty, the bot's holding its gun");
-		qc::VR_Test_Check(float(t9 && t13), QSTR(72076, "the human's main hand empty, the bot's holding its gun"));
+		qc::VR_Test_Check(float(t9 && t13), Str (QSTR(72076, "the human's main hand empty, the bot's holding its gun")));
 		// entity os = self, him = vr_dmt_human;
 		os = G->self.ofs ();
 		him = G->vr_dmt_human.ofs ();
@@ -969,7 +969,7 @@ void VR_DMT_Run (float ask)
 		// self = bot;
 		G->self = Ent (bot);
 		// float onLine = VR_Parry_WeaponLine(bot, cVR_MainHand);
-		onLine = qc::VR_Parry_WeaponLine(bot, G->TRUE_);
+		onLine = qc::VR_Parry_WeaponLine(Ent (bot), G->TRUE_);
 		// self = os;
 		G->self = Ent (os);
 		// vector mid = (vr_parry_butt + vr_parry_end) * 0.5, chest = bot.origin + bot.view_ofs * 0.6;
@@ -993,7 +993,7 @@ void VR_DMT_Run (float ask)
 		// float fast = onLine && VR_PDG_Try(him, cVR_MainHand);
 		if (onLine != 0.0f)
 		{
-			F(OFS_RETURN) = qc::VR_PDG_Try(him, G->TRUE_);
+			F(OFS_RETURN) = qc::VR_PDG_Try(Ent (him), G->TRUE_);
 		}
 		fast = onLine && F(OFS_RETURN);
 		// VR_Test_Check(onLine && !fast && him.vr_pdg_of == world, "a running bot's gun: too fast to take hold of");
@@ -1002,7 +1002,7 @@ void VR_DMT_Run (float ask)
 		{
 			t13 = E(him)->vr_pdg_of == G->world;
 		}
-		qc::VR_Test_Check(float(t9 && t13), QSTR(72077, "a running bot's gun: too fast to take hold of"));
+		qc::VR_Test_Check(float(t9 && t13), Str (QSTR(72077, "a running bot's gun: too fast to take hold of")));
 		// him.vr_pdg_of = world;
 		Ent (him).set (&qfields::vr_pdg_of, G->world);
 		// bot.velocity = '0 0 0';
@@ -1010,7 +1010,7 @@ void VR_DMT_Run (float ask)
 		// float held = onLine && VR_PDG_Try(him, cVR_MainHand);
 		if (onLine != 0.0f)
 		{
-			F(OFS_RETURN) = qc::VR_PDG_Try(him, G->TRUE_);
+			F(OFS_RETURN) = qc::VR_PDG_Try(Ent (him), G->TRUE_);
 		}
 		held = onLine && F(OFS_RETURN);
 		// VR_Test_Check(held && him.vr_pdg_of == bot, sprintf("the human's hand takes hold of the still bot's gun (%s)",
@@ -1022,7 +1022,7 @@ void VR_DMT_Run (float ask)
 		t9 = held && t9;
 		// him.vr_pdg_of.netname));
 		bi::sprintf (QSTRS(72078, "the human's hand takes hold of the still bot's gun (%s)"), E(E(him)->vr_pdg_of)->netname.bits ());
-		qc::VR_Test_Check(t9, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t9, Str (QI(F(OFS_RETURN))));
 		// vector wasBody = him.velocity;
 		wasBody = E(him)->velocity;
 		// float slips = vr_pdg_slips;
@@ -1048,7 +1048,7 @@ void VR_DMT_Run (float ask)
 			// him.velocity = '0 0 0';
 			Ent (him).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 			// VR_PDG_Hold(him);
-			qc::VR_PDG_Hold(him);
+			qc::VR_PDG_Hold(Ent (him));
 			// him.health, vr_pdg_takes - takes, vr_pdg_slips - slips, him.vr_pdg_peak, vlen(wasBody),
 			t15 = G->vr_pdg_takes - takes;
 			t16 = QI(G->vr_pdg_slips - slips);
@@ -1084,7 +1084,7 @@ void VR_DMT_Run (float ask)
 		t24 = E(him)->weapon;
 		I(OFS_RETURN) = qc::WeaponIdToWeaponName(t24 + (E(him)->weapon2 * 0.0f));
 		bi::sprintf (QSTRS(72080, "pulled away: the bot's %s in the human's hand (%s; %s)"), t22, F(OFS_RETURN), endedBy);
-		qc::VR_Test_Check(t15, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t15, Str (QI(F(OFS_RETURN))));
 		// VR_DMT_End();
 		qc::VR_DMT_End();
 	}
@@ -1155,9 +1155,9 @@ void VR_DMT_HoldBot ()
 	if ((QF(t0) + (E(bot)->weapon2 * 0.0f)) != 13.0f)
 	{
 		// VR_WeaponUtil_EntAddWeapon(bot, WID_SWORD);
-		qc::VR_WeaponUtil_EntAddWeapon(bot, 13.0f);
+		qc::VR_WeaponUtil_EntAddWeapon(Ent (bot), 13.0f);
 		// VRGiveEntWeapon(bot, cVR_MainHand, WID_SWORD, 0, 0);
-		qc::VRGiveEntWeapon(bot, G->TRUE_, 13.0f, 0.0f, 0.0f);
+		qc::VRGiveEntWeapon(Ent (bot), G->TRUE_, 13.0f, 0.0f, 0.0f);
 	}
 	// };
 }
@@ -1218,7 +1218,7 @@ void VR_DMT_HoldGuards ()
 }
 
 // vr_dmrules_test.qc:482
-void VR_DMT_ArmWith (int pl, float xWid)
+void VR_DMT_ArmWith (Ent pl, float xWid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DMT_ArmWith);
@@ -1236,7 +1236,7 @@ void VR_DMT_ArmWith (int pl, float xWid)
 	// entity os = self;
 	os = G->self.ofs ();
 	// self = pl;
-	G->self = Ent (pl);
+	G->self = pl;
 	// if(!VRIsHandWeaponless(pl, cVR_MainHand))
 	t2 = E(pl)->weapon;
 	if (!((t2 + (E(pl)->weapon2 * 0.0f)) == 0.0f))
@@ -1261,7 +1261,7 @@ void VR_DMT_ArmWith (int pl, float xWid)
 }
 
 // vr_dmrules_test.qc:502
-void VR_DMT_ArmCrowbar (int pl)
+void VR_DMT_ArmCrowbar (Ent pl)
 {
 	const FnFrame frame (fnum::VR_DMT_ArmCrowbar);
 	// void(entity pl) VR_DMT_ArmCrowbar = { VR_DMT_ArmWith(pl, WID_CROWBAR); };
@@ -1281,7 +1281,7 @@ void VR_DMT_Parry (float ask)
 	if (G->vr_dmt_on != ask)
 	{
 		// VR_Test_BeginFlags("dmtest", VR_TEST_LOUD | VR_TEST_ECHO);
-		qc::VR_Test_BeginFlags(QSTR(72053, "dmtest"), 5.0f);
+		qc::VR_Test_BeginFlags(Str (QSTR(72053, "dmtest")), 5.0f);
 		// vr_dmt_on = ask;
 		G->vr_dmt_on = ask;
 		// vr_dmt_chance = cvar_hget(cvarh_vr_player_disarm_chance);
@@ -1354,7 +1354,7 @@ void VR_DMT_Parry (float ask)
 		t0 = ((G->deathmatch != 0.0f) && G->vr_dmt_human.bits ()) && G->vr_dmt_bot.bits ();
 		// "and bot (%s)", deathmatch, vr_dmt_human.netname, vr_dmt_bot.netname));
 		bi::sprintf (QSTRS(72082, "a deathmatch (%g) with a living human (%s) and bot (%s)"), G->deathmatch, E(G->vr_dmt_human)->netname.bits (), E(G->vr_dmt_bot)->netname.bits ());
-		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// if(deathmatch == 0 || !vr_dmt_human || !vr_dmt_bot)
 		t0 = (G->deathmatch == 0.0f) || QCPP_ENOT(G->vr_dmt_human);
 		if (t0 || QCPP_ENOT(G->vr_dmt_bot))
@@ -1365,9 +1365,9 @@ void VR_DMT_Parry (float ask)
 			return;
 		}
 		// vr_dmt_human.health = 999; // (alive through the blow and the bots' own fight)
-		Ent (G->vr_dmt_human).set (&qfields::health, 999.0f);
+		G->vr_dmt_human.set (&qfields::health, 999.0f);
 		// vr_dmt_bot.takedamage = DAMAGE_NO;
-		Ent (G->vr_dmt_bot).set (&qfields::takedamage, 0.0f);
+		G->vr_dmt_bot.set (&qfields::takedamage, 0.0f);
 		// makevectors(vr_dmt_human.v_viewangle_y * '0 1 0'); // (his head's: his aim turns with his hand's yaw, a level guard's)
 		bi::makevectors (E(G->vr_dmt_human)->v_viewangle.y * glm::vec3(0.0f, 1.0f, 0.0f));
 		// vr_dmt_spot = vr_dmt_human.origin + v_forward * 40;
@@ -1390,7 +1390,7 @@ void VR_DMT_Parry (float ask)
 	{
 		// vr_dmt_human.health = max(vr_dmt_human.health, 999);
 		F(OFS_RETURN) = qbi::max_(E(G->vr_dmt_human)->health, 999.0f);
-		Ent (G->vr_dmt_human).set (&qfields::health, F(OFS_RETURN));
+		G->vr_dmt_human.set (&qfields::health, F(OFS_RETURN));
 		// makevectors(vr_dmt_human.v_viewangle_y * '0 1 0');
 		bi::makevectors (E(G->vr_dmt_human)->v_viewangle.y * glm::vec3(0.0f, 1.0f, 0.0f));
 		// vector spot = vr_dmt_human.origin + v_forward * 40;
@@ -1413,7 +1413,7 @@ void VR_DMT_Parry (float ask)
 		// VR_DMT_HoldGuards();
 		qc::VR_DMT_HoldGuards();
 		// VR_DMT_ArmCrowbar(vr_dmt_human);
-		qc::VR_DMT_ArmCrowbar(G->vr_dmt_human.ofs ());
+		qc::VR_DMT_ArmCrowbar(G->vr_dmt_human);
 		// if(vr_dmt_n < VR_DMT_HOLD || VRGetEntWeapon(vr_dmt_human, cVR_MainHand) != WID_CROWBAR)
 		t0 = G->vr_dmt_n < G->VR_ARC_SETTLE_;
 		if (!QI(t0))
@@ -1444,7 +1444,7 @@ void VR_DMT_Parry (float ask)
 		// vr_dmt_swung = time;
 		G->vr_dmt_swung = G->time;
 		// VR_Test_Check(vr_dmt_bot.vr_botswing == time, "the bot's sword swing begun (its hand swings it)");
-		qc::VR_Test_Check(float(E(G->vr_dmt_bot)->vr_botswing == G->time), QSTR(72083, "the bot's sword swing begun (its hand swings it)"));
+		qc::VR_Test_Check(float(E(G->vr_dmt_bot)->vr_botswing == G->time), Str (QSTR(72083, "the bot's sword swing begun (its hand swings it)")));
 		// VR_Test_Check(vr_dmt_bot.vr_movejump == (cvar_hget(cvarh_vr_pmove_bots) != 0), sprintf(
 		t0 = E(G->vr_dmt_bot)->vr_movejump;
 		t3 = qbi::cvar_hget(G->cvarh_vr_pmove_bots) != 0.0f;
@@ -1452,7 +1452,7 @@ void VR_DMT_Parry (float ask)
 		// "the bot walks through the players' moves as vr_pmove_bots says (%g)", cvar_hget(cvarh_vr_pmove_bots)));
 		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_pmove_bots);
 		bi::sprintf (QSTRS(72084, "the bot walks through the players' moves as vr_pmove_bots sa..."), F(OFS_RETURN));
-		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// VR_DMT_To(22, 0);
 		qc::VR_DMT_To(22.0f, 0.0f);
 		// return;
@@ -1494,7 +1494,7 @@ void VR_DMT_Parry (float ask)
 			I(OFS_RETURN) = qc::VR_DMT_Rel(ha);
 			t8 = F(OFS_RETURN);
 			I(OFS_RETURN) = qc::VR_DMT_Rel(hb);
-			qc::VR_Test_Print(QI(bi::sprintf (QSTRS(72085, "dmtest: at its strike (%.3f s) its blade %s .. %s, his %s %s..."), t0, t3, t4, t7, t8, F(OFS_RETURN)).bits ()));
+			qc::VR_Test_Print(Str (QI(bi::sprintf (QSTRS(72085, "dmtest: at its strike (%.3f s) its blade %s .. %s, his %s %s..."), t0, t3, t4, t7, t8, F(OFS_RETURN)).bits ())));
 		}
 		// vr_dmt_ph = vr_dmt_bot.vr_botswing_ph;
 		G->vr_dmt_ph = E(G->vr_dmt_bot)->vr_botswing_ph;
@@ -1525,14 +1525,14 @@ void VR_DMT_Parry (float ask)
 		got = bi::sprintf (QSTRS(72086, "damage %g, read by its line %g, parried %g"), lost, G->vr_drp_pvp_n - G->vr_dmt_read0, parried).id ();
 		// VR_Test_Check(read, sprintf("its blow read by its blade's line as a player's swing (%s)", got));
 		bi::sprintf (QSTRS(72087, "its blow read by its blade's line as a player's swing (%s)"), got);
-		qc::VR_Test_Check(read, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(read, Str (QI(F(OFS_RETURN))));
 		// if(ask == 2)
 		if (ask == 2.0f)
 		{
 			// VR_Test_Check(landed && lost > 0 && !parried, sprintf("his crowbar held at his side: the blow lands (%s)", got));
 			t0 = (landed && (lost > 0.0f)) && (!parried);
 			bi::sprintf (QSTRS(72088, "his crowbar held at his side: the blow lands (%s)"), got);
-			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+			qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 			// else
 			// VR_Test_Check(parried && !landed, sprintf("his crowbar held level across its way: parried, no damage (%s)",
 		}
@@ -1541,10 +1541,10 @@ void VR_DMT_Parry (float ask)
 			t0 = parried && (!landed);
 			// got));
 			bi::sprintf (QSTRS(72089, "his crowbar held level across its way: parried, no damage (%..."), got);
-			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+			qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 			// vr_dmt_human.health = 100;
 		}
-		Ent (G->vr_dmt_human).set (&qfields::health, 100.0f);
+		G->vr_dmt_human.set (&qfields::health, 100.0f);
 		// VR_DMT_End();
 		qc::VR_DMT_End();
 	}
@@ -1568,10 +1568,10 @@ void VR_DMT_HandsHold ()
 	{
 		ternary = G->vr_dmt_human.ofs ();
 	}
-	Ent (G->vr_dmt_bot).set (&qfields::enemy, Ent (ternary));
+	G->vr_dmt_bot.set (&qfields::enemy, Ent (ternary));
 	// vr_dmt_human.health = max(vr_dmt_human.health, 999);
 	F(OFS_RETURN) = qbi::max_(E(G->vr_dmt_human)->health, 999.0f);
-	Ent (G->vr_dmt_human).set (&qfields::health, F(OFS_RETURN));
+	G->vr_dmt_human.set (&qfields::health, F(OFS_RETURN));
 	// };
 }
 
@@ -1592,7 +1592,7 @@ void VR_DMT_Hands (float ask)
 	if (G->vr_dmt_on != ask)
 	{
 		// VR_Test_BeginFlags("dmtest", VR_TEST_LOUD | VR_TEST_ECHO);
-		qc::VR_Test_BeginFlags(QSTR(72053, "dmtest"), 5.0f);
+		qc::VR_Test_BeginFlags(Str (QSTR(72053, "dmtest")), 5.0f);
 		// vr_dmt_on = ask;
 		G->vr_dmt_on = ask;
 		// vr_dmt_chance = cvar_hget(cvarh_vr_player_disarm_chance);
@@ -1683,7 +1683,7 @@ void VR_DMT_Hands (float ask)
 		t0 = ((G->deathmatch != 0.0f) && G->vr_dmt_human.bits ()) && G->vr_dmt_bot.bits ();
 		// "and bot (%s)", deathmatch, vr_dmt_human.netname, vr_dmt_bot.netname));
 		bi::sprintf (QSTRS(72082, "a deathmatch (%g) with a living human (%s) and bot (%s)"), G->deathmatch, E(G->vr_dmt_human)->netname.bits (), E(G->vr_dmt_bot)->netname.bits ());
-		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// if(deathmatch == 0 || !vr_dmt_human || !vr_dmt_bot)
 		t0 = (G->deathmatch == 0.0f) || QCPP_ENOT(G->vr_dmt_human);
 		if (t0 || QCPP_ENOT(G->vr_dmt_bot))
@@ -1694,7 +1694,7 @@ void VR_DMT_Hands (float ask)
 			return;
 		}
 		// vr_dmt_bot.takedamage = DAMAGE_NO;
-		Ent (G->vr_dmt_bot).set (&qfields::takedamage, 0.0f);
+		G->vr_dmt_bot.set (&qfields::takedamage, 0.0f);
 		// vr_dmt_held = 0;
 		G->vr_dmt_held = 0.0f;
 		// VR_DMT_To(31, 0);
@@ -1749,11 +1749,11 @@ void VR_DMT_Hands (float ask)
 		{
 			// if(VR_WeaponUtil_EntHasWeapon(bot, VRGetEntWeapon(bot, cVR_OffHand)))
 			t6 = E(bot)->weapon2;
-			t7 = QI(qc::VR_WeaponUtil_EntHasWeapon(bot, (E(bot)->weapon * 0.0f) + t6) != 0.0f);
+			t7 = QI(qc::VR_WeaponUtil_EntHasWeapon(Ent (bot), (E(bot)->weapon * 0.0f) + t6) != 0.0f);
 			if (t7)
 			{
 				// VRGiveEntWeapon(bot, cVR_OffHand, WID_FIST, 0, 0);
-				qc::VRGiveEntWeapon(bot, G->cVR_OffHand, 0.0f, 0.0f, 0.0f);
+				qc::VRGiveEntWeapon(Ent (bot), G->cVR_OffHand, 0.0f, 0.0f, 0.0f);
 				// else
 				// DropWeaponInHand(bot, cVR_OffHand, VRGetEntWeapon(bot, cVR_OffHand), VRGetEntWeaponFlags(bot, cVR_OffHand));
 			}
@@ -1761,7 +1761,7 @@ void VR_DMT_Hands (float ask)
 			{
 				t9 = E(bot)->weapon2;
 				t13 = E(bot)->weaponflags2;
-				qc::DropWeaponInHand(bot, G->cVR_OffHand, (E(bot)->weapon * 0.0f) + t9, (E(bot)->weaponflags * 0.0f) + t13);
+				qc::DropWeaponInHand(Ent (bot), G->cVR_OffHand, (E(bot)->weapon * 0.0f) + t9, (E(bot)->weaponflags * 0.0f) + t13);
 				// self = os;
 			}
 		}
@@ -1774,7 +1774,7 @@ void VR_DMT_Hands (float ask)
 		if (ask == 6.0f)
 		{
 			// VR_DMT_ArmWith(vr_dmt_human, WID_SHOTGUN);
-			qc::VR_DMT_ArmWith(G->vr_dmt_human.ofs (), 4.0f);
+			qc::VR_DMT_ArmWith(G->vr_dmt_human, 4.0f);
 		}
 		// if(vr_dmt_n < VR_DMT_HOLD || bot.vr_botreach || bot.vr_botpunch > 0 ||
 		t14 = E(bot)->vr_botreach.ofs ();
@@ -1808,12 +1808,12 @@ void VR_DMT_Hands (float ask)
 			// self = vr_dmt_human;
 			G->self = G->vr_dmt_human;
 			// VR_WeaponUtil_EntAddWeapon(vr_dmt_human, WID_NAILGUN);
-			qc::VR_WeaponUtil_EntAddWeapon(G->vr_dmt_human.ofs (), 6.0f);
+			qc::VR_WeaponUtil_EntAddWeapon(G->vr_dmt_human, 6.0f);
 			// VRGiveEntWeapon(vr_dmt_human, cVR_OffHand, WID_NAILGUN, 0, 0);
-			qc::VRGiveEntWeapon(G->vr_dmt_human.ofs (), G->cVR_OffHand, 6.0f, 0.0f, 0.0f);
+			qc::VRGiveEntWeapon(G->vr_dmt_human, G->cVR_OffHand, 6.0f, 0.0f, 0.0f);
 			// DropWeaponInHand(vr_dmt_human, cVR_OffHand, WID_NAILGUN, VRGetEntWeaponFlags(vr_dmt_human, cVR_OffHand));
 			t17 = E(G->vr_dmt_human)->weaponflags2;
-			qc::DropWeaponInHand(G->vr_dmt_human.ofs (), G->cVR_OffHand, 6.0f, (E(G->vr_dmt_human)->weaponflags * 0.0f) + t17);
+			qc::DropWeaponInHand(G->vr_dmt_human, G->cVR_OffHand, 6.0f, (E(G->vr_dmt_human)->weaponflags * 0.0f) + t17);
 			// self = os;
 			G->self = Ent (os);
 			// vr_dmt_gun = world;
@@ -1839,7 +1839,7 @@ void VR_DMT_Hands (float ask)
 				g_ = bi::nextent (Ent (g_)).ofs ();
 			}
 			// VR_Test_Check(vr_dmt_gun != world, "a nailgun let go of, to lie in front of the bot");
-			qc::VR_Test_Check(float(G->vr_dmt_gun != G->world), QSTR(72090, "a nailgun let go of, to lie in front of the bot"));
+			qc::VR_Test_Check(float(G->vr_dmt_gun != G->world), Str (QSTR(72090, "a nailgun let go of, to lie in front of the bot")));
 			// if(!vr_dmt_gun)
 			if (!G->vr_dmt_gun)
 			{
@@ -1853,7 +1853,7 @@ void VR_DMT_Hands (float ask)
 			// setorigin(vr_dmt_gun, bot.origin + v_forward * 20);
 			bi::setorigin (G->vr_dmt_gun, E(bot)->origin + (G->v_forward * 20.0f));
 			// vr_dmt_gun.velocity = '0 0 0';
-			Ent (G->vr_dmt_gun).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
+			G->vr_dmt_gun.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 			// float cleared = 0;
 			cleared = 0.0f;
 			// entity c = findradius(bot.origin, VR_DMT_REACH_CLEAR);
@@ -1891,7 +1891,7 @@ void VR_DMT_Hands (float ask)
 			if (cleared > 0.0f)
 			{
 				// VR_Test_Print(sprintf("dmtest: %g other things lying near the bot taken away\n", cleared));
-				qc::VR_Test_Print(QI(bi::sprintf (QSTRS(72091, "dmtest: %g other things lying near the bot taken away\n"), cleared).bits ()));
+				qc::VR_Test_Print(Str (QI(bi::sprintf (QSTRS(72091, "dmtest: %g other things lying near the bot taken away\n"), cleared).bits ())));
 			}
 			// vr_dmt_blows0 = vr_melee_blows;
 		}
@@ -1931,7 +1931,7 @@ void VR_DMT_Hands (float ask)
 			{
 				ternary_77513 = hw;
 			}
-			qc::VR_DMT_ArmWith(G->vr_dmt_human.ofs (), ternary_77513);
+			qc::VR_DMT_ArmWith(G->vr_dmt_human, ternary_77513);
 		}
 		// if(bot.vr_botpunch > 0 && !vr_dmt_began)
 		if ((E(bot)->vr_botpunch > 0.0f) && (!G->vr_dmt_began))
@@ -1939,7 +1939,7 @@ void VR_DMT_Hands (float ask)
 			// vr_dmt_began = time;
 			G->vr_dmt_began = G->time;
 			// VR_Test_Print(sprintf("dmtest: the bot punches %s (%.3f s in)\n", bot.vr_botpunch_of.netname, time - vr_dmt_swung));
-			qc::VR_Test_Print(QI(bi::sprintf (QSTRS(72092, "dmtest: the bot punches %s (%.3f s in)\n"), E(E(bot)->vr_botpunch_of)->netname.bits (), G->time - G->vr_dmt_swung).bits ()));
+			qc::VR_Test_Print(Str (QI(bi::sprintf (QSTRS(72092, "dmtest: the bot punches %s (%.3f s in)\n"), E(E(bot)->vr_botpunch_of)->netname.bits (), G->time - G->vr_dmt_swung).bits ())));
 		}
 		// if(bot.vr_botreach && !vr_dmt_began)
 		t21 = !G->vr_dmt_began;
@@ -1950,7 +1950,7 @@ void VR_DMT_Hands (float ask)
 			// VR_Test_Print(sprintf("dmtest: the bot's off hand reaches for %s (%.3f s in)\n", bot.vr_botreach.classname,
 			// time - vr_dmt_swung));
 			t21 = G->time - G->vr_dmt_swung;
-			qc::VR_Test_Print(QI(bi::sprintf (QSTRS(72093, "dmtest: the bot's off hand reaches for %s (%.3f s in)\n"), E(E(bot)->vr_botreach)->classname.bits (), t21).bits ()));
+			qc::VR_Test_Print(Str (QI(bi::sprintf (QSTRS(72093, "dmtest: the bot's off hand reaches for %s (%.3f s in)\n"), E(E(bot)->vr_botreach)->classname.bits (), t21).bits ())));
 		}
 		// float done = FALSE;
 		done = 0.0f;
@@ -2012,7 +2012,7 @@ void VR_DMT_Hands (float ask)
 			ternary_77515 = ternary_77516;
 		}
 		bi::sprintf (QSTRS(72094, "its off hand %s"), ternary_77515);
-		qc::VR_Test_Check(QF(t23), QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(QF(t23), Str (QI(F(OFS_RETURN))));
 		// if(ask == 4)
 		if (ask == 4.0f)
 		{
@@ -2032,7 +2032,7 @@ void VR_DMT_Hands (float ask)
 				ternary_77518 = 0.0f;
 			}
 			bi::sprintf (QSTRS(72098, "its fist's blow lands on him through the melee's sweep (blow..."), t27, ternary_77518, G->vr_melee_blow_hand - 1.0f);
-			qc::VR_Test_Check(QF(t23), QI(F(OFS_RETURN)));
+			qc::VR_Test_Check(QF(t23), Str (QI(F(OFS_RETURN))));
 		}
 		// if(ask == 5)
 		if (ask == 5.0f)
@@ -2048,7 +2048,7 @@ void VR_DMT_Hands (float ask)
 			t29 = E(bot)->weapon2;
 			I(OFS_RETURN) = qc::WeaponIdToWeaponName((E(bot)->weapon * 0.0f) + t29);
 			bi::sprintf (QSTRS(72099, "its hand takes it, the gun gone from the floor (off hand: %s..."), F(OFS_RETURN));
-			qc::VR_Test_Check(QF(t23), QI(F(OFS_RETURN)));
+			qc::VR_Test_Check(QF(t23), Str (QI(F(OFS_RETURN))));
 			// if(vr_dmt_gun.modelindex)
 			if (E(G->vr_dmt_gun)->modelindex != 0.0f)
 			{
@@ -2074,10 +2074,10 @@ void VR_DMT_Hands (float ask)
 			t38 = E(G->vr_dmt_human)->weapon;
 			I(OFS_RETURN) = qc::WeaponIdToWeaponName(t38 + (E(G->vr_dmt_human)->weapon2 * 0.0f));
 			bi::sprintf (QSTRS(72100, "its hand closes on his shotgun and pulls it away (taken %g; ..."), t33, t37, F(OFS_RETURN));
-			qc::VR_Test_Check(t31, QI(F(OFS_RETURN)));
+			qc::VR_Test_Check(t31, Str (QI(F(OFS_RETURN))));
 		}
 		// vr_dmt_human.health = 100;
-		Ent (G->vr_dmt_human).set (&qfields::health, 100.0f);
+		G->vr_dmt_human.set (&qfields::health, 100.0f);
 		// VR_DMT_End();
 		qc::VR_DMT_End();
 	}
@@ -2115,7 +2115,7 @@ void VR_DMT_LayLoose ()
 		// g.nextthink = time + 30;
 		Ent (g_).set (&qfields::nextthink, G->time + 30.0f);
 		// VR_MakeGibGrabbable(g);
-		qc::VR_MakeGibGrabbable(g_);
+		qc::VR_MakeGibGrabbable(Ent (g_));
 		// g.vr_gib_made = time; // (6 the oldest of all, 2 the youngest)
 		Ent (g_).set (&qfields::vr_gib_made, G->time);
 		// if(i < 6)
@@ -2145,12 +2145,12 @@ void VR_DMT_LayLoose ()
 		F(54608) = 0.0f;
 		QCALL(qc::MakeThrown, w, G->vr_dmt_human, 4.0f, 0.0f, G->world, (at + (G->v_forward * 24.0f)) + (G->v_right * ((k * 12.0f) - 24.0f)), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 		// SetThrownWeaponTimeout(w, time + 100);
-		qc::SetThrownWeaponTimeout(w, G->time + 100.0f);
+		qc::SetThrownWeaponTimeout(Ent (w), G->time + 100.0f);
 		// if(k < 3)
 		if (k < 3.0f)
 		{
 			// SetThrownWeaponTimeout(w, time + 0.5 + k * 0.01);
-			qc::SetThrownWeaponTimeout(w, (G->time + 0.5f) + (k * 0.00999999978f));
+			qc::SetThrownWeaponTimeout(Ent (w), (G->time + 0.5f) + (k * 0.00999999978f));
 		}
 		// vr_dmt_wpns[k] = w;
 		qc::ArraySet_vr_dmt_wpns(k, w);
@@ -2242,7 +2242,7 @@ void VR_DMT_Loose (float ask)
 	if (G->vr_dmt_on != ask)
 	{
 		// VR_Test_BeginFlags("dmtest", VR_TEST_LOUD | VR_TEST_ECHO);
-		qc::VR_Test_BeginFlags(QSTR(72053, "dmtest"), 5.0f);
+		qc::VR_Test_BeginFlags(Str (QSTR(72053, "dmtest")), 5.0f);
 		// vr_dmt_on = ask;
 		G->vr_dmt_on = ask;
 		// vr_dmt_chance = cvar_hget(cvarh_vr_player_disarm_chance);
@@ -2319,7 +2319,7 @@ void VR_DMT_Loose (float ask)
 		t0 = ((G->vr_dmt_dm != 0.0f) && G->vr_dmt_human.bits ()) && G->vr_dmt_bot.bits ();
 		// "and bot (%s)", vr_dmt_dm, vr_dmt_human.netname, vr_dmt_bot.netname));
 		bi::sprintf (QSTRS(72082, "a deathmatch (%g) with a living human (%s) and bot (%s)"), G->vr_dmt_dm, E(G->vr_dmt_human)->netname.bits (), E(G->vr_dmt_bot)->netname.bits ());
-		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// if(vr_dmt_dm == 0 || !vr_dmt_human || !vr_dmt_bot)
 		t0 = (G->vr_dmt_dm == 0.0f) || QCPP_ENOT(G->vr_dmt_human);
 		if (t0 || QCPP_ENOT(G->vr_dmt_bot))
@@ -2376,7 +2376,7 @@ void VR_DMT_Loose (float ask)
 		t1 = F(OFS_RETURN);
 		F(OFS_RETURN) = qc::VR_DMT_WeaponsLeft(0.0f, 5.0f);
 		bi::sprintf (QSTRS(72105, "out of deathmatch the caps take nothing: %g of 8 gibs and %g..."), t1, F(OFS_RETURN));
-		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// vr_dml_test_off = FALSE;
 		G->vr_dml_test_off = G->cVR_OffHand;
 		// vr_dmt_wgone = vr_dml_weapons_gone;
@@ -2399,7 +2399,7 @@ void VR_DMT_Loose (float ask)
 		// VR_DMT_GibsLeft(0, 6)));
 		F(OFS_RETURN) = qc::VR_DMT_GibsLeft(0.0f, 6.0f);
 		bi::sprintf (QSTRS(72106, "in deathmatch the 4 oldest gibs go, the 2 youngest stay, %g ..."), gibs, F(OFS_RETURN));
-		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// VR_DMLoose_Chain(1);
 		qc::VR_DMLoose_Chain(1.0f);
 		// float weapons = vr_dml_count;
@@ -2415,7 +2415,7 @@ void VR_DMT_Loose (float ask)
 		t0 = t0 && t1;
 		// vr_dml_weapons_gone - vr_dmt_wgone, weapons));
 		bi::sprintf (QSTRS(72107, "... the weapons going soonest go first (%g gone), the 2 youn..."), G->vr_dml_weapons_gone - G->vr_dmt_wgone, weapons);
-		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// cvar_set("vr_dm_gibs_max", ftos(vr_dmt_gmax));
 		bi::cvar_set (QSTRS(51902, "vr_dm_gibs_max"), Str (QI (bi::ftos (G->vr_dmt_gmax).bits ())));
 		// cvar_set("vr_dm_weapons_max", ftos(vr_dmt_wmax));
@@ -2444,7 +2444,7 @@ void VR_DMT_Loose (float ask)
 		// setorigin(vr_dmt_human, vr_dmt_start.origin + '0 0 1');
 		bi::setorigin (G->vr_dmt_human, E(G->vr_dmt_start)->origin + glm::vec3(0.0f, 0.0f, 1.0f));
 		// vr_dmt_human.velocity = '0 0 0';
-		Ent (G->vr_dmt_human).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
+		G->vr_dmt_human.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// vr_dmt_human.health = max(vr_dmt_human.health, 999); // (the other bots' shots meanwhile; a telefrag's 50000 kills)
 		F(OFS_RETURN) = qbi::max_(E(G->vr_dmt_human)->health, 999.0f);
 		t0 = QF(QCPP_ADDRESS(G->vr_dmt_human, fld::health, 682771));
@@ -2478,7 +2478,7 @@ void VR_DMT_Loose (float ask)
 		// vr_dmt_human.origin), vtos(at)));
 		t1 = qbi::vlen(at - E(G->vr_dmt_human)->origin);
 		bi::sprintf (QSTRS(72109, "every start taken: the bot respawned beside it, %.0f units f..."), far_, t1, bi::vtos (at).bits ());
-		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// VR_DMT_To(51, 36); // (0.5 s: the spawn's teledeath lasts 0.2 s)
 		qc::VR_DMT_To(51.0f, 36.0f);
 		// return;
@@ -2501,7 +2501,7 @@ void VR_DMT_Loose (float ask)
 		t0 = t0 && t1;
 		// vr_dmt_hp, vr_dmt_bot.health));
 		bi::sprintf (QSTRS(72110, "... nobody telefragged (the human's health %g, was %g; the b..."), E(G->vr_dmt_human)->health, G->vr_dmt_hp, E(G->vr_dmt_bot)->health);
-		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// for(entity e = find(world, classname, "info_player_deathmatch_vrtest"); e;
 		e_77509 = bi::find (G->world, fld::classname, QSTRS(72108, "info_player_deathmatch_vrtest")).ofs ();
 		for (;;)
@@ -2514,7 +2514,7 @@ void VR_DMT_Loose (float ask)
 			e_77509 = bi::find (G->world, fld::classname, QSTRS(72108, "info_player_deathmatch_vrtest")).ofs ();
 		}
 		// vr_dmt_human.health = 100;
-		Ent (G->vr_dmt_human).set (&qfields::health, 100.0f);
+		G->vr_dmt_human.set (&qfields::health, 100.0f);
 		// VR_DMT_End();
 		qc::VR_DMT_End();
 	}
@@ -2644,9 +2644,9 @@ void VR_DMT_HoldPair ()
 		if ((t0 + (E(b)->weapon2 * 0.0f)) != 13.0f)
 		{
 			// VR_WeaponUtil_EntAddWeapon(b, WID_SWORD);
-			qc::VR_WeaponUtil_EntAddWeapon(b, 13.0f);
+			qc::VR_WeaponUtil_EntAddWeapon(Ent (b), 13.0f);
 			// VRGiveEntWeapon(b, cVR_MainHand, WID_SWORD, 0, 0);
-			qc::VRGiveEntWeapon(b, G->TRUE_, 13.0f, 0.0f, 0.0f);
+			qc::VRGiveEntWeapon(Ent (b), G->TRUE_, 13.0f, 0.0f, 0.0f);
 		}
 		// }
 		i = i + 1.0f;
@@ -2668,7 +2668,7 @@ void VR_DMT_Bots (float ask)
 	if (G->vr_dmt_on != ask)
 	{
 		// VR_Test_BeginFlags("dmtest", VR_TEST_LOUD | VR_TEST_ECHO);
-		qc::VR_Test_BeginFlags(QSTR(72053, "dmtest"), 5.0f);
+		qc::VR_Test_BeginFlags(Str (QSTR(72053, "dmtest")), 5.0f);
 		// vr_dmt_on = ask;
 		G->vr_dmt_on = ask;
 		// vr_dmt_chance = cvar_hget(cvarh_vr_player_disarm_chance);
@@ -2773,7 +2773,7 @@ void VR_DMT_Bots (float ask)
 		}
 		// vr_dmt_human.netname));
 		bi::sprintf (QSTRS(72111, "living bots (%s, %s) and a human (%s)"), E(G->vr_dmt_bot)->netname.bits (), E(G->vr_dmt_bot2)->netname.bits (), E(G->vr_dmt_human)->netname.bits ());
-		qc::VR_Test_Check(ok, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(ok, Str (QI(F(OFS_RETURN))));
 		// if(!ok)
 		if (!QI(ok))
 		{
@@ -2785,27 +2785,27 @@ void VR_DMT_Bots (float ask)
 			return;
 		}
 		// vr_dmt_human.health = 999;
-		Ent (G->vr_dmt_human).set (&qfields::health, 999.0f);
+		G->vr_dmt_human.set (&qfields::health, 999.0f);
 		// if(ask == 9)
 		if (ask == 9.0f)
 		{
 			// vr_dmt_bot.b_skill = 3;
-			Ent (G->vr_dmt_bot).set (&qfields::b_skill, 3.0f);
+			G->vr_dmt_bot.set (&qfields::b_skill, 3.0f);
 			// VR_DMT_To(41, 0);
 			qc::VR_DMT_To(41.0f, 0.0f);
 			// return;
 			return;
 		}
 		// VR_WeaponUtil_EntAddWeapon(vr_dmt_bot, WID_NAILGUN);
-		qc::VR_WeaponUtil_EntAddWeapon(G->vr_dmt_bot.ofs (), 6.0f);
+		qc::VR_WeaponUtil_EntAddWeapon(G->vr_dmt_bot, 6.0f);
 		// VR_WeaponUtil_EntAddWeapon(vr_dmt_bot, WID_SUPER_NAILGUN);
-		qc::VR_WeaponUtil_EntAddWeapon(G->vr_dmt_bot.ofs (), 7.0f);
+		qc::VR_WeaponUtil_EntAddWeapon(G->vr_dmt_bot, 7.0f);
 		// VR_AmmoUtil_SetAmmoCountByAmmoId(vr_dmt_bot, AID_NAILS, 200);
-		qc::VR_AmmoUtil_SetAmmoCountByAmmoId(G->vr_dmt_bot.ofs (), G->VR_ATT_DAGGER_, 200.0f);
+		qc::VR_AmmoUtil_SetAmmoCountByAmmoId(G->vr_dmt_bot, G->VR_ATT_DAGGER_, 200.0f);
 		// VRGiveEntWeapon(vr_dmt_bot, cVR_OffHand, WID_FIST, 0, 0);
-		qc::VRGiveEntWeapon(G->vr_dmt_bot.ofs (), G->cVR_OffHand, 0.0f, 0.0f, 0.0f);
+		qc::VRGiveEntWeapon(G->vr_dmt_bot, G->cVR_OffHand, 0.0f, 0.0f, 0.0f);
 		// VRGiveEntWeapon(vr_dmt_bot, cVR_MainHand, WID_NAILGUN, 0, 0);
-		qc::VRGiveEntWeapon(G->vr_dmt_bot.ofs (), G->TRUE_, 6.0f, 0.0f, 0.0f);
+		qc::VRGiveEntWeapon(G->vr_dmt_bot, G->TRUE_, 6.0f, 0.0f, 0.0f);
 		// makevectors(vr_dmt_human.angles_y * '0 1 0');
 		bi::makevectors (E(G->vr_dmt_human)->angles.y * glm::vec3(0.0f, 1.0f, 0.0f));
 		// vr_dmt_spot = vr_dmt_human.origin + v_forward * 120;
@@ -2834,7 +2834,7 @@ void VR_DMT_Bots (float ask)
 		{
 			// vr_dmt_bot2.netname, vr_dmt_bot.netname));
 			bi::sprintf (QSTRS(72112, "case %g: a free place for %s 36 units from %s (8 ways tried)"), G->vr_dmt_case, E(G->vr_dmt_bot2)->netname.bits (), E(G->vr_dmt_bot)->netname.bits ());
-			qc::VR_Test_Check(G->cVR_OffHand, QI(F(OFS_RETURN)));
+			qc::VR_Test_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
 		}
 		// VR_DMT_HoldPair();
 		qc::VR_DMT_HoldPair();
@@ -2851,9 +2851,9 @@ void VR_DMT_Bots (float ask)
 		// vr_dmt_parries0 = vr_dmt_bot.vr_botparries;
 		G->vr_dmt_parries0 = E(G->vr_dmt_bot)->vr_botparries;
 		// vr_dmt_bot2.attack_finished = 0;
-		Ent (G->vr_dmt_bot2).set (&qfields::attack_finished, 0.0f);
+		G->vr_dmt_bot2.set (&qfields::attack_finished, 0.0f);
 		// vr_dmt_bot2.vr_botswing = 0;
-		Ent (G->vr_dmt_bot2).set (&qfields::vr_botswing, 0.0f);
+		G->vr_dmt_bot2.set (&qfields::vr_botswing, 0.0f);
 		// entity os = self;
 		os = G->self.ofs ();
 		// self = vr_dmt_bot2;
@@ -2869,7 +2869,7 @@ void VR_DMT_Bots (float ask)
 		t0 = E(G->vr_dmt_bot2)->vr_botswing == G->time;
 		// vr_dmt_case, vr_dmt_bot2.netname));
 		bi::sprintf (QSTRS(72113, "case %g: %s's sword swing begun (a flat player's overhead sw..."), G->vr_dmt_case, E(G->vr_dmt_bot2)->netname.bits ());
-		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// VR_DMT_To(42, 0);
 		qc::VR_DMT_To(42.0f, 0.0f);
 		// return;
@@ -2910,7 +2910,7 @@ void VR_DMT_Bots (float ask)
 			t0 = (raised && parried) && (!landed);
 			// "blow parried (%s)", got));
 			bi::sprintf (QSTRS(72116, "skill 3, its parry chance 100: its guard up in time, the blo..."), got);
-			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+			qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 			// vr_dmt_case = 1;
 			G->vr_dmt_case = 1.0f;
 			// VR_DMT_To(41, 0);
@@ -2921,11 +2921,11 @@ void VR_DMT_Bots (float ask)
 		// VR_Test_Check(!raised && landed && !parried, sprintf("its parry chance 0: no guard, the blow lands (%s)", got));
 		t0 = ((!raised) && landed) && (!parried);
 		bi::sprintf (QSTRS(72117, "its parry chance 0: no guard, the blow lands (%s)"), got);
-		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// cvar_set("vr_bot_parry_chance", ftos(vr_dmt_pchance));
 		bi::cvar_set (QSTRS(51627, "vr_bot_parry_chance"), Str (QI (bi::ftos (G->vr_dmt_pchance).bits ())));
 		// vr_dmt_human.health = 100;
-		Ent (G->vr_dmt_human).set (&qfields::health, 100.0f);
+		G->vr_dmt_human.set (&qfields::health, 100.0f);
 		// VR_DMT_End();
 		qc::VR_DMT_End();
 		// return;
@@ -2946,7 +2946,7 @@ void VR_DMT_Bots (float ask)
 	Ent (bot).set (&qfields::enemy, G->vr_dmt_human);
 	// vr_dmt_human.health = max(vr_dmt_human.health, 999);
 	F(OFS_RETURN) = qbi::max_(E(G->vr_dmt_human)->health, 999.0f);
-	Ent (G->vr_dmt_human).set (&qfields::health, F(OFS_RETURN));
+	G->vr_dmt_human.set (&qfields::health, F(OFS_RETURN));
 	// float mw = VRGetEntWeapon(bot, cVR_MainHand), ow = VRGetEntWeapon(bot, cVR_OffHand);
 	t0 = E(bot)->weapon;
 	mw = t0 + (E(bot)->weapon2 * 0.0f);
@@ -2977,7 +2977,7 @@ void VR_DMT_Bots (float ask)
 		t5 = QI(F(OFS_RETURN));
 		I(OFS_RETURN) = qc::WeaponIdToWeaponName(ow);
 		bi::sprintf (QSTRS(72118, "its off hand holds a second gun that pairs: %s and %s"), t5, F(OFS_RETURN));
-		qc::VR_Test_Check(two, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(two, Str (QI(F(OFS_RETURN))));
 		// vr_dmt_t0 = time;
 		G->vr_dmt_t0 = G->time;
 		// VR_DMT_To(two ? 52 : 53, 0);
@@ -3012,15 +3012,15 @@ void VR_DMT_Bots (float ask)
 		// "after both were held; %g frames)", bot.attack_finished - vr_dmt_t0, bot.offhand_attack_finished - vr_dmt_t0,
 		// vr_dmt_n));
 		bi::sprintf (QSTRS(72119, "its AI fires both guns at the human (main hand's next shot %..."), E(bot)->attack_finished - G->vr_dmt_t0, E(bot)->offhand_attack_finished - G->vr_dmt_t0, G->vr_dmt_n);
-		qc::VR_Test_Check(both, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(both, Str (QI(F(OFS_RETURN))));
 		// VR_Test_Check(two, sprintf("still a pair in its hands (%s, %s)", WeaponIdToWeaponName(mw), WeaponIdToWeaponName(ow)));
 		t5 = QI(QF (qc::WeaponIdToWeaponName(mw)));
 		I(OFS_RETURN) = qc::WeaponIdToWeaponName(ow);
 		bi::sprintf (QSTRS(72120, "still a pair in its hands (%s, %s)"), t5, F(OFS_RETURN));
-		qc::VR_Test_Check(two, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(two, Str (QI(F(OFS_RETURN))));
 	}
 	// vr_dmt_human.health = 100;
-	Ent (G->vr_dmt_human).set (&qfields::health, 100.0f);
+	G->vr_dmt_human.set (&qfields::health, 100.0f);
 	// VR_DMT_End();
 	qc::VR_DMT_End();
 	// };
@@ -3038,7 +3038,7 @@ void VR_DMT_Coop (float ask)
 	if (G->vr_dmt_on != ask)
 	{
 		// VR_Test_BeginFlags("dmtest", VR_TEST_LOUD | VR_TEST_ECHO);
-		qc::VR_Test_BeginFlags(QSTR(72053, "dmtest"), 5.0f);
+		qc::VR_Test_BeginFlags(Str (QSTR(72053, "dmtest")), 5.0f);
 		// vr_dmt_on = ask;
 		G->vr_dmt_on = ask;
 		// vr_dmt_chance = cvar_hget(cvarh_vr_player_disarm_chance);
@@ -3134,7 +3134,7 @@ void VR_DMT_Coop (float ask)
 		}
 		// vr_dmt_bot.netname, vr_dmt_human.netname));
 		bi::sprintf (QSTRS(72121, "a coop game (%g) with a living bot (%s), a human (%s) and a ..."), G->coop, E(G->vr_dmt_bot)->netname.bits (), E(G->vr_dmt_human)->netname.bits ());
-		qc::VR_Test_Check(ok, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(ok, Str (QI(F(OFS_RETURN))));
 		// if(!ok)
 		if (!QI(ok))
 		{
@@ -3144,9 +3144,9 @@ void VR_DMT_Coop (float ask)
 			return;
 		}
 		// VR_WeaponUtil_EntAddWeapon(vr_dmt_bot, WID_SUPER_NAILGUN);
-		qc::VR_WeaponUtil_EntAddWeapon(G->vr_dmt_bot.ofs (), 7.0f);
+		qc::VR_WeaponUtil_EntAddWeapon(G->vr_dmt_bot, 7.0f);
 		// VR_AmmoUtil_SetAmmoCountByAmmoId(vr_dmt_bot, AID_NAILS, 150);
-		qc::VR_AmmoUtil_SetAmmoCountByAmmoId(G->vr_dmt_bot.ofs (), G->VR_ATT_DAGGER_, 150.0f);
+		qc::VR_AmmoUtil_SetAmmoCountByAmmoId(G->vr_dmt_bot, G->VR_ATT_DAGGER_, 150.0f);
 		// vector spot = '0 0 0';
 		spot = glm::vec3(0.0f, 0.0f, 0.0f);
 		// for(float y = 0; y < 360 && spot == '0 0 0'; y += 45)
@@ -3177,7 +3177,7 @@ void VR_DMT_Coop (float ask)
 			y = y + 45.0f;
 		}
 		// VR_Test_Check(spot != '0 0 0', "a place clear of walls 120 units from the bot");
-		qc::VR_Test_Check(float(qvne(spot, glm::vec3(0.0f, 0.0f, 0.0f))), QSTR(72122, "a place clear of walls 120 units from the bot"));
+		qc::VR_Test_Check(float(qvne(spot, glm::vec3(0.0f, 0.0f, 0.0f))), Str (QSTR(72122, "a place clear of walls 120 units from the bot")));
 		// if(spot == '0 0 0')
 		if (qveq(spot, glm::vec3(0.0f, 0.0f, 0.0f)))
 		{
@@ -3189,7 +3189,7 @@ void VR_DMT_Coop (float ask)
 		// setorigin(vr_dmt_grunt, spot);
 		bi::setorigin (G->vr_dmt_grunt, spot);
 		// vr_dmt_grunt.enemy = vr_dmt_bot;
-		Ent (G->vr_dmt_grunt).set (&qfields::enemy, G->vr_dmt_bot);
+		G->vr_dmt_grunt.set (&qfields::enemy, G->vr_dmt_bot);
 		// vr_dmt_bad = 0;
 		G->vr_dmt_bad = 0.0f;
 		// VR_DMT_To(61, 0);
@@ -3199,10 +3199,10 @@ void VR_DMT_Coop (float ask)
 	}
 	// vr_dmt_bot.health = max(vr_dmt_bot.health, 100);
 	F(OFS_RETURN) = qbi::max_(E(G->vr_dmt_bot)->health, 100.0f);
-	Ent (G->vr_dmt_bot).set (&qfields::health, F(OFS_RETURN));
+	G->vr_dmt_bot.set (&qfields::health, F(OFS_RETURN));
 	// vr_dmt_human.health = max(vr_dmt_human.health, 100);
 	F(OFS_RETURN) = qbi::max_(E(G->vr_dmt_human)->health, 100.0f);
-	Ent (G->vr_dmt_human).set (&qfields::health, F(OFS_RETURN));
+	G->vr_dmt_human.set (&qfields::health, F(OFS_RETURN));
 	// if(vr_dmt_bot.enemy.flags & FL_CLIENT)
 	if ((float)((int)E(E(G->vr_dmt_bot)->enemy)->flags & (int)G->FL_CLIENT_) != 0.0f)
 	{
@@ -3219,13 +3219,13 @@ void VR_DMT_Coop (float ask)
 	t0 = E(G->vr_dmt_grunt)->health <= 0.0f;
 	// vr_dmt_grunt.health, vr_dmt_n));
 	bi::sprintf (QSTRS(72124, "the bot kills the grunt (its health %g, %g frames)"), E(G->vr_dmt_grunt)->health, G->vr_dmt_n);
-	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+	qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 	// VR_Test_Check(vr_dmt_bad == 0, sprintf("the bot never took a player for its enemy (%g frames did)", vr_dmt_bad));
 	t0 = G->vr_dmt_bad == 0.0f;
 	bi::sprintf (QSTRS(72125, "the bot never took a player for its enemy (%g frames did)"), G->vr_dmt_bad);
-	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+	qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 	// VR_Test_Print(sprintf("dmtest: the bot %s's items %g\n", vr_dmt_bot.netname, vr_dmt_bot.items));
-	qc::VR_Test_Print(QI(bi::sprintf (QSTRS(72126, "dmtest: the bot %s's items %g\n"), E(G->vr_dmt_bot)->netname.bits (), E(G->vr_dmt_bot)->items).bits ()));
+	qc::VR_Test_Print(Str (QI(bi::sprintf (QSTRS(72126, "dmtest: the bot %s's items %g\n"), E(G->vr_dmt_bot)->netname.bits (), E(G->vr_dmt_bot)->items).bits ())));
 	// VR_DMT_End();
 	qc::VR_DMT_End();
 	// };
@@ -3241,7 +3241,7 @@ void VR_DMT_Rewind (float ask)
 	int p, os;
 	glm::vec3 eye;
 	// VR_Test_BeginFlags("dmtest", VR_TEST_LOUD | VR_TEST_ECHO);
-	qc::VR_Test_BeginFlags(QSTR(72053, "dmtest"), 5.0f);
+	qc::VR_Test_BeginFlags(Str (QSTR(72053, "dmtest")), 5.0f);
 	// vr_dmt_on = ask;
 	G->vr_dmt_on = ask;
 	// vr_dmt_chance = cvar_hget(cvarh_vr_player_disarm_chance);
@@ -3286,7 +3286,7 @@ void VR_DMT_Rewind (float ask)
 		p = bi::find (Ent (p), fld::classname, QSTRS(53483, "player")).ofs ();
 	}
 	// VR_Test_Check(vr_dmt_human != world, "a remote human the lag compensation rewinds for");
-	qc::VR_Test_Check(float(G->vr_dmt_human != G->world), QSTR(72127, "a remote human the lag compensation rewinds for"));
+	qc::VR_Test_Check(float(G->vr_dmt_human != G->world), Str (QSTR(72127, "a remote human the lag compensation rewinds for")));
 	// if(vr_dmt_human)
 	if (G->vr_dmt_human)
 	{
@@ -3305,7 +3305,7 @@ void VR_DMT_Rewind (float ask)
 		b1 = bi::lagcompcount (0.0f);
 		n1 = bi::lagcompcount (1.0f);
 		// LightningDamage(eye, eye + '0 0 256', self, 0);
-		qc::LightningDamage(eye, eye + glm::vec3(0.0f, 0.0f, 256.0f), G->self.ofs (), 0.0f);
+		qc::LightningDamage(eye, eye + glm::vec3(0.0f, 0.0f, 256.0f), G->self, 0.0f);
 		// float b2 = lagcompcount(0), n2 = lagcompcount(1);
 		b2 = bi::lagcompcount (0.0f);
 		n2 = bi::lagcompcount (1.0f);
@@ -3316,12 +3316,12 @@ void VR_DMT_Rewind (float ask)
 		// "his 14-pellet blast: one rewind (%g), its pellets inside it (%g)", b1 - b0, n1 - n0));
 		t1 = b1 - b0;
 		bi::sprintf (QSTRS(72128, "his 14-pellet blast: one rewind (%g), its pellets inside it ..."), t1, n1 - n0);
-		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// VR_Test_Check(b2 - b1 == 1 && n2 - n1 >= 3, sprintf(
 		t0 = (b2 - b1) == 1.0f && (n2 - n1) >= 3.0f;
 		// "his bolt: one rewind (%g), its three lines inside it (%g)", b2 - b1, n2 - n1));
 		bi::sprintf (QSTRS(72129, "his bolt: one rewind (%g), its three lines inside it (%g)"), b2 - b1, n2 - n1);
-		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 	}
 	// VR_DMT_End();
 	qc::VR_DMT_End();
@@ -3415,18 +3415,18 @@ void VR_DMT_End ()
 void VR_DMT_Touch ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_DMT_Touch (I(OFS_PARM0));
+	qc::VR_DMT_Touch (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_DMT_ShotAcross ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_DMT_ShotAcross (I(OFS_PARM0), I(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_DMT_ShotAcross (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
 }
 void VR_DMT_Arm ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_DMT_Arm (I(OFS_PARM0));
+	qc::VR_DMT_Arm (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_DMT_Run ()
@@ -3461,13 +3461,13 @@ void VR_DMT_HoldGuards ()
 void VR_DMT_ArmWith ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_DMT_ArmWith (I(OFS_PARM0), F(OFS_PARM1));
+	qc::VR_DMT_ArmWith (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void VR_DMT_ArmCrowbar ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_DMT_ArmCrowbar (I(OFS_PARM0));
+	qc::VR_DMT_ArmCrowbar (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_DMT_Parry ()

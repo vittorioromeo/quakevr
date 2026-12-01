@@ -171,7 +171,7 @@ float cu_enforcer_clear_attack ()
 	float t0;
 	glm::vec3 cu_spot1, cu_spot2;
 	// if (cu_has_invis(self.enemy)) return cu_TRUE; // blast away
-	t0 = qc::cu_has_invis(QI(self->enemy.bits ())) != 0.0f;
+	t0 = qc::cu_has_invis(self->enemy) != 0.0f;
 	if (QI(t0))
 	{
 		return G->TRUE_;
@@ -182,7 +182,7 @@ float cu_enforcer_clear_attack ()
 	QSETV(OFS_RETURN, qc::cu_enemy_vispos());
 	cu_spot2 = QV(OFS_RETURN) + E(self->enemy)->view_ofs;
 	// cu_traceline2(cu_spot1, cu_spot2, self, cu_TRACE_WATER);
-	qc::cu_traceline2(cu_spot1, cu_spot2, G->self.ofs (), G->VR_ATT_DAGGER_);
+	qc::cu_traceline2(cu_spot1, cu_spot2, G->self, G->VR_ATT_DAGGER_);
 	// if (trace_inopen && trace_inwater) return cu_FALSE; // sight line crossed contents
 	if (G->trace_inopen && G->trace_inwater)
 	{
@@ -272,7 +272,7 @@ void cu_enforcer_fire ()
 	// self.effects = self.effects | cu_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// sound (self, cu_CHAN_WEAPON, "enforcer/enfire.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(55589, "enforcer/enfire.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, game::Str (QSTR(55589, "enforcer/enfire.wav")), 1.0f, G->TRUE_);
 	// cu_org = cu_enforcer_muzzle_org();
 	cu_org = qc::cu_enforcer_muzzle_org();
 	// cu_vec = normalize(cu_enemy_vispos() - cu_org + cu_enemy_aim_vertical());
@@ -379,7 +379,7 @@ void cu_enf_walk1 ()
 	if (t0)
 	{
 		// sound (self, cu_CHAN_VOICE, "enforcer/idle1.wav", 1, cu_ATTN_IDLE);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55591, "enforcer/idle1.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55591, "enforcer/idle1.wav")), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// cu_ai_walk(2);}
 	qc::cu_ai_walk(2.0f);
@@ -546,7 +546,7 @@ void cu_enf_run1 ()
 	if (qbi::random() < 0.200000003f && G->time > E(G->self)->cu_show_hostile)
 	{
 		// sound (self, cu_CHAN_VOICE, "enforcer/idle1.wav", 1, cu_ATTN_IDLE);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55591, "enforcer/idle1.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55591, "enforcer/idle1.wav")), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// self.yaw_speed = 20;
 	game::self ().set (&qfields::yaw_speed, 20.0f);
@@ -634,7 +634,7 @@ float cu_enf_shouldbreak ()
 	float t0;
 	int t1 = I(87872); // (read before written on a path: the VM's slot)
 	// if (!cu_alive(self.enemy) || self.enemy.cu_customflags & cu_CFL_LIMBO )
-	t0 = !qc::cu_alive(QI(self->enemy.bits ()));
+	t0 = !qc::cu_alive(self->enemy);
 	if (!QI(t0))
 	{
 		t1 = QI((float)((int)E(self->enemy)->cu_customflags & (int)G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_));
@@ -645,7 +645,7 @@ float cu_enf_shouldbreak ()
 		return G->TRUE_;
 	}
 	// cu_enemy_range = cu_range(self.enemy);
-	G->cu_enemy_range = qc::cu_range(QI(self->enemy.bits ()));
+	G->cu_enemy_range = qc::cu_range(self->enemy);
 	// if (cu_enemy_range >= cu_RANGE_TOOFAR)
 	if (G->cu_enemy_range >= G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
@@ -660,7 +660,7 @@ float cu_enf_shouldbreak ()
 		return G->TRUE_;
 	}
 	// if ((cu_has_invis(self.enemy) || cu_enemy_range >= cu_RANGE_FAR) && random() > 0.80)
-	t0 = qc::cu_has_invis(QI(self->enemy.bits ()));
+	t0 = qc::cu_has_invis(self->enemy);
 	t1 = QI(G->cu_enemy_range >= G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	t0 = t0 || QF(t1);
 	if (QI(t0))
@@ -1164,7 +1164,7 @@ void cu_enf_paind19 ()
 }
 
 // copper/cu_m_enforcer.qc:246
-void cu_enf_pain (int, float)
+void cu_enf_pain (Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_enf_pain);
@@ -1189,13 +1189,13 @@ void cu_enf_pain (int, float)
 	if (cu_r < 0.5f)
 	{
 		// sound (self, cu_CHAN_VOICE, "enforcer/pain1.wav", 1, cu_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55592, "enforcer/pain1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55592, "enforcer/pain1.wav")), 1.0f, G->TRUE_);
 		// else
 		// sound (self, cu_CHAN_VOICE, "enforcer/pain2.wav", 1, cu_ATTN_NORM);
 	}
 	else
 	{
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55593, "enforcer/pain2.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55593, "enforcer/pain2.wav")), 1.0f, G->TRUE_);
 		// if (cu_r < 0.2)
 	}
 	if (cu_r < 0.200000003f)
@@ -1476,12 +1476,12 @@ void cu_enf_die ()
 	if (self->health < -35.0f)
 	{
 		// cu_Gib ("progs/h_mega.mdl", self.health);
-		qc::cu_Gib(QSTR(53706, "progs/h_mega.mdl"), self->health);
+		qc::cu_Gib(game::Str (QSTR(53706, "progs/h_mega.mdl")), self->health);
 		// return;
 		return;
 	}
 	// sound (self, cu_CHAN_VOICE, "enforcer/death1.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55588, "enforcer/death1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55588, "enforcer/death1.wav")), 1.0f, G->TRUE_);
 	// if (random() > 0.5)
 	t0 = qbi::random() > 0.5f;
 	if (QI(t0))
@@ -1542,7 +1542,7 @@ void cu_monster_enforcer_spawner ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_enforcer_spawner);
 	// void() cu_monster_enforcer_spawner = {cu_mon_spawner_use(cu_monster_enforcer_spawn);}
-	qc::cu_mon_spawner_use (G->cu_monster_enforcer_spawn.num ());
+	qc::cu_mon_spawner_use (G->cu_monster_enforcer_spawn);
 }
 
 /*cu:QUAKED monster_enforcer (1 0 0) (-16 -16 -24) (16 16 40) AMBUSH ? ? ? TRIGGERED NOTFOG NOTELEFRAG INSTAWAKE
@@ -1617,7 +1617,7 @@ void cu_monster_enforcer ()
 	// setsize (self, '-16 -16 -24', '16 16 40');
 	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
 	// if ( cu_monster_spawnsetup( cu_monster_enforcer_spawner ) ) return;
-	t0 = qc::cu_monster_spawnsetup(G->cu_monster_enforcer_spawner.num ()) != 0.0f;
+	t0 = qc::cu_monster_spawnsetup(G->cu_monster_enforcer_spawner) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -2137,7 +2137,7 @@ void cu_enf_paind19 ()
 void cu_enf_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_enf_pain (I(OFS_PARM0), F(OFS_PARM1));
+	qc::cu_enf_pain (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void cu_enf_die1 ()

@@ -802,7 +802,7 @@ void ad_finale_1 ()
 	}
 	qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 	// WriteString (ad_MSG_ALL, "");
-	qc::WriteString(G->VR_ATT_DAGGER_, QSTR(53425, ""));
+	qc::WriteString(G->VR_ATT_DAGGER_, Str (QSTR(53425, "")));
 	// self.enemy = find (world, classname, "player");
 	self.set (&qfields::enemy, bi::find (G->world, fld::classname, QSTRS(53483, "player")));
 	// while (self.enemy != world) {
@@ -811,26 +811,26 @@ void ad_finale_1 ()
 		frame.loop ();
 		if (!(self->enemy != G->world)) break;
 		// self.enemy.view_ofs = '0 0 0';
-		Ent (self->enemy).set (&qfields::view_ofs, glm::vec3(0.0f, 0.0f, 0.0f));
+		self->enemy.set (&qfields::view_ofs, glm::vec3(0.0f, 0.0f, 0.0f));
 		// self.enemy.angles = self.enemy.v_angle = self.owner.mangle;
 		t0 = self->enemy.ofs ();
 		v0 = E(self->owner)->mangle;
-		Ent (self->enemy).set (&qfields::v_angle, v0);
+		self->enemy.set (&qfields::v_angle, v0);
 		Ent (t0).set (&qfields::angles, v0);
 		// self.enemy.fixangle = ad_TRUE;  // turn this way immediately
-		Ent (self->enemy).set (&qfields::fixangle, G->TRUE_);
+		self->enemy.set (&qfields::fixangle, G->TRUE_);
 		// self.enemy.map = self.map;
-		Ent (self->enemy).set (&qfields::map, self->map);
+		self->enemy.set (&qfields::map, self->map);
 		// self.enemy.nextthink = time + 0.5;
-		Ent (self->enemy).set (&qfields::nextthink, G->time + 0.5f);
+		self->enemy.set (&qfields::nextthink, G->time + 0.5f);
 		// self.enemy.takedamage = ad_DAMAGE_NO;
-		Ent (self->enemy).set (&qfields::takedamage, 0.0f);
+		self->enemy.set (&qfields::takedamage, 0.0f);
 		// self.enemy.solid = ad_SOLID_NOT;
-		Ent (self->enemy).set (&qfields::solid, 0.0f);
+		self->enemy.set (&qfields::solid, 0.0f);
 		// self.enemy.movetype = ad_MOVETYPE_NONE;
-		Ent (self->enemy).set (&qfields::movetype, 0.0f);
+		self->enemy.set (&qfields::movetype, 0.0f);
 		// self.enemy.modelindex = 0;
-		Ent (self->enemy).set (&qfields::modelindex, 0.0f);
+		self->enemy.set (&qfields::modelindex, 0.0f);
 		// setorigin (self.enemy, self.owner.origin);
 		bi::setorigin (self->enemy, E(self->owner)->origin);
 		// self.enemy = find (self.enemy, classname, "player");
@@ -861,7 +861,7 @@ void ad_finale_2 ()
 		return;
 	}
 	// sound (self, ad_CHAN_VOICE, "misc/r_tele1.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(56854, "misc/r_tele1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(56854, "misc/r_tele1.wav")), 1.0f, G->TRUE_);
 	// self.view_ofs_x = ad_crandom()*50;
 	t0 = qc::ad_crandom() * 50.0f;
 	QSETF(G->self, fld::view_ofs, 601591, t0);
@@ -923,7 +923,7 @@ void ad_finale_4 ()
 	int ad_entlist, t0;
 	glm::vec3 v0;
 	// sound (self, ad_CHAN_VOICE, self.ad_death_sound2, 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->ad_death_sound2.bits ()), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QI(E(G->self)->ad_death_sound2.bits ())), 1.0f, G->TRUE_);
 	// self.oldorigin = self.origin;
 	game::self ().set (&qfields::oldorigin, E(G->self)->origin);
 	// ad_entlist = nextent(world);
@@ -954,7 +954,7 @@ void ad_finale_4 ()
 			// ad_entlist.max_health = ad_MON_GIBFOUNTAIN;
 			Ent (ad_entlist).set (&qfields::max_health, G->CONTENT_WATER_);
 			// ad_monster_remove_kill(ad_entlist, ad_TRUE, ad_TRUE);
-			qc::ad_monster_remove_kill(ad_entlist, G->TRUE_, G->TRUE_);
+			qc::ad_monster_remove_kill(Ent (ad_entlist), G->TRUE_, G->TRUE_);
 		}
 		// ad_entlist = nextent(ad_entlist);
 		ad_entlist = bi::nextent (Ent (ad_entlist)).ofs ();
@@ -1024,7 +1024,7 @@ void ad_finale_4 ()
 		// WriteByte (ad_MSG_ALL, ad_SVC_FINALE);
 		qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 		// WriteString (ad_MSG_ALL, "Congratulations and well done! You have\nbeaten the hideous Shub-Niggurath, and\nher hundreds of ugly changelings and\nmonsters. You h
-		qc::WriteString(G->VR_ATT_DAGGER_, QSTR(70005, "Congratulations and well done! You have\nbeaten the hideous S..."));
+		qc::WriteString(G->VR_ATT_DAGGER_, Str (QSTR(70005, "Congratulations and well done! You have\nbeaten the hideous S...")));
 		// self.oldorigin = self.oldorigin - '32 235 0';
 		game::self ().set (&qfields::oldorigin, E(G->self)->oldorigin - glm::vec3(32.0f, 235.0f, 0.0f));
 		// setorigin (self.ad_movelast, self.oldorigin);
@@ -1050,7 +1050,7 @@ void ad_finale_4 ()
 	{
 		qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 		// WriteString (ad_MSG_ALL, "Congratulations and well done! You have\nbeaten the hideous Shub-Niggurath, and\nher hundreds of ugly changelings and\nmonsters. You h
-		qc::WriteString(G->VR_ATT_DAGGER_, QSTR(70012, "Congratulations and well done! You have\nbeaten the hideous S..."));
+		qc::WriteString(G->VR_ATT_DAGGER_, Str (QSTR(70012, "Congratulations and well done! You have\nbeaten the hideous S...")));
 		// self.oldorigin = self.oldorigin - '32 264 0';
 		game::self ().set (&qfields::oldorigin, E(G->self)->oldorigin - glm::vec3(32.0f, 264.0f, 0.0f));
 		// setorigin (self.ad_movelast, self.oldorigin);
@@ -1071,12 +1071,12 @@ void ad_finale_4 ()
 		bi::lightstyle (0.0f, QSTRS(55419, "m"));
 		// ad_entity_hide(self);
 	}
-	qc::ad_entity_hide(G->self.ofs ());
+	qc::ad_entity_hide(G->self);
 	// };
 }
 
 // ad/ad_mon_bossidshub.qc:269
-void ad_idshub_pain (int, int, float)
+void ad_idshub_pain (Ent, Ent, float)
 {
 	const FnFrame frame (fnum::ad_idshub_pain);
 	const Ent self = game::self ();
@@ -1176,7 +1176,7 @@ void ad_monster_oldone ()
 	// self.ad_deathstring = " became one with Shub-Niggurath\n";
 	self.set (&qfields::ad_deathstring, game::Str (QSTR(56661, " became one with Shub-Niggurath\n")));
 	// ad_setup_passivestate_boss(self);
-	qc::ad_setup_passivestate_boss(G->self.ofs ());
+	qc::ad_setup_passivestate_boss(G->self);
 	// self.ad_resist_shells = self.ad_resist_nails = 1;
 	self.set (&qfields::ad_resist_nails, 1.0f);
 	self.set (&qfields::ad_resist_shells, 1.0f);
@@ -1649,7 +1649,7 @@ void ad_finale_4 ()
 void ad_idshub_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_idshub_pain (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	qc::ad_idshub_pain (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void ad_idshub_die ()

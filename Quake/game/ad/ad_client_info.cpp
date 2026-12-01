@@ -193,7 +193,7 @@ void ad_info_teleport_angle ()
 		// if (self.ad_bsporigin) self.dest1 = ad_bmodel_origin(self);
 		if (self->ad_bsporigin != 0.0f)
 		{
-			self.set (&qfields::dest1, qc::ad_bmodel_origin(G->self.ofs ()));
+			self.set (&qfields::dest1, qc::ad_bmodel_origin(G->self));
 			// else self.dest1 = self.origin;
 		}
 		else
@@ -203,7 +203,7 @@ void ad_info_teleport_angle ()
 		}
 		if (E(self->ad_movetarget)->ad_bsporigin != 0.0f)
 		{
-			self.set (&qfields::dest2, qc::ad_bmodel_origin(QI(self->ad_movetarget.bits ())));
+			self.set (&qfields::dest2, qc::ad_bmodel_origin(self->ad_movetarget));
 			// else self.dest2 = self.ad_movetarget.origin;
 		}
 		else
@@ -292,7 +292,7 @@ void ad_info_teleport_destination ()
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// ad_entity_hide(self);
-		qc::ad_entity_hide(G->self.ofs ());
+		qc::ad_entity_hide(G->self);
 		// else if (self.ad_teledest < 0) {
 	}
 	else if (self->ad_teledest < 0.0f)
@@ -357,7 +357,7 @@ void ad_info_teleportinstant_dest ()
 	// self.ad_bsporigin = ad_TRUE;
 	self.set (&qfields::ad_bsporigin, G->TRUE_);
 	// self.oldorigin = ad_bmodel_origin(self);
-	self.set (&qfields::oldorigin, qc::ad_bmodel_origin(G->self.ofs ()));
+	self.set (&qfields::oldorigin, qc::ad_bmodel_origin(G->self));
 	// setmodel(self, "");
 	bi::setmodel (G->self, QSTRS(53425, ""));
 	// setsize(self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
@@ -370,7 +370,7 @@ void ad_info_teleportinstant_dest ()
 		// ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->oldorigin, G->cVR_OffHand);
 		// ad_entity_hide(self);
-		qc::ad_entity_hide(G->self.ofs ());
+		qc::ad_entity_hide(G->self);
 		// else if (self.ad_teledest < 0) {
 	}
 	else if (self->ad_teledest < 0.0f)
@@ -481,7 +481,7 @@ void ad_info_command_use ()
 	}
 	self.set (&qfields::ad_attack_finished, G->time + G->ad_LARGE_TIMER);
 	// stuffcmd(self.enemy, self.message);
-	qc::stuffcmd(QI(self->enemy.bits ()), QI(self->message.bits ()));
+	qc::stuffcmd(self->enemy, self->message);
 	// };
 }
 
@@ -499,7 +499,7 @@ void ad_info_command ()
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// ad_entity_hide(self);
-		qc::ad_entity_hide(G->self.ofs ());
+		qc::ad_entity_hide(G->self);
 		// return;
 		return;
 	}

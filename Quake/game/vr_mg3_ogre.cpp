@@ -94,7 +94,7 @@ void MG3_RocketOgre_Precache ()
 }
 
 // vr_mg3_ogre.qc:70
-int MG3_RocketOgre_Sound (float xWhich, int xOwn)
+int MG3_RocketOgre_Sound (float xWhich, game::Str xOwn)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_RocketOgre_Sound);
@@ -105,7 +105,7 @@ int MG3_RocketOgre_Sound (float xWhich, int xOwn)
 	if (self->vr_mg3_mon != G->TRUE_)
 	{
 		// return xOwn;
-		return xOwn;
+		return xOwn.id ();
 	}
 	// float r = random() < 0.5;
 	r = qbi::random() < 0.5f;
@@ -149,7 +149,7 @@ int MG3_RocketOgre_Sound (float xWhich, int xOwn)
 		return QSTR(62998, "owned/mg3/armagon/sight.wav");
 	}
 	// return xOwn;
-	return xOwn;
+	return xOwn.id ();
 }
 
 // vr_mg3_ogre.qc:92
@@ -199,7 +199,7 @@ void MG3_OgreMissileTouch ()
 		// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
 		qc::VR_Proj_Begin(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
 		// T_Damage(other, self, self.owner, 20);
-		qc::T_Damage(G->other.ofs (), G->self.ofs (), QI(E(G->self)->owner.bits ()), 20.0f);
+		qc::T_Damage(G->other, G->self, Ent (QI(E(G->self)->owner.bits ())), 20.0f);
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 		qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 		// WriteByte(MSG_BROADCAST, TE_KNIGHTSPIKE);
@@ -220,23 +220,23 @@ void MG3_OgreMissileTouch ()
 		if (QCPP_SEQ(E(G->other)->classname, QSTR(53630, "monster_shambler")))
 		{
 			// T_Damage(other, self, self.owner, damg * 0.5);
-			qc::T_Damage(G->other.ofs (), G->self.ofs (), QI(E(G->self)->owner.bits ()), damg * 0.5f);
+			qc::T_Damage(G->other, G->self, Ent (QI(E(G->self)->owner.bits ())), damg * 0.5f);
 			// else if(other.classname == "monster_zombie")
 		}
 		else if (QCPP_SEQ(E(G->other)->classname, QSTR(53635, "monster_zombie")))
 		{
 			// T_Damage(other, self, self.owner, damg + 20);
-			qc::T_Damage(G->other.ofs (), G->self.ofs (), QI(E(G->self)->owner.bits ()), damg + 20.0f);
+			qc::T_Damage(G->other, G->self, Ent (QI(E(G->self)->owner.bits ())), damg + 20.0f);
 			// else
 			// T_Damage(other, self, self.owner, damg);
 		}
 		else
 		{
-			qc::T_Damage(G->other.ofs (), G->self.ofs (), QI(E(G->self)->owner.bits ()), damg);
+			qc::T_Damage(G->other, G->self, Ent (QI(E(G->self)->owner.bits ())), damg);
 			// T_RadiusDamage(self, self.owner, damg, other);
 		}
 	}
-	qc::T_RadiusDamage(G->self.ofs (), QI(E(G->self)->owner.bits ()), damg, G->other.ofs ());
+	qc::T_RadiusDamage(G->self, Ent (QI(E(G->self)->owner.bits ())), damg, G->other);
 	// self.origin = self.origin - 8 * normalize(self.velocity);
 	v0 = E(G->self)->origin;
 	v1 = 8.0f * qbi::normalize(E(G->self)->velocity);
@@ -285,7 +285,7 @@ void MG3_OgreFireRocket ()
 	// self.effects = self.effects | EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// sound(self, CHAN_WEAPON, "weapons/sgun1.wav", 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(56737, "weapons/sgun1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, game::Str (QSTR(56737, "weapons/sgun1.wav")), 1.0f, G->TRUE_);
 	// entity missile = spawn();
 	missile = bi::spawn ().ofs ();
 	// missile.owner = self;
@@ -348,7 +348,7 @@ float MG3_RocketOgre_Shoot ()
 }
 
 // vr_mg3_ogre.qc:199
-float MG3_PositionalHead (int e)
+float MG3_PositionalHead (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_PositionalHead);
@@ -388,7 +388,7 @@ void monster_ogre_rocket ()
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(MG3_RocketOgre_Available(), "Dawn of the Machine"))
-	t0 = qc::VR_Pack_RequireSpawn(qc::MG3_RocketOgre_Available(), QSTR(56928, "Dawn of the Machine"));
+	t0 = qc::VR_Pack_RequireSpawn(qc::MG3_RocketOgre_Available(), game::Str (QSTR(56928, "Dawn of the Machine")));
 	if (!QI(t0))
 	{
 		// return;
@@ -431,7 +431,7 @@ void MG3_RocketOgre_Precache ()
 void MG3_RocketOgre_Sound ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::MG3_RocketOgre_Sound (F(OFS_PARM0), I(OFS_PARM1));
+	I(OFS_RETURN) = qc::MG3_RocketOgre_Sound (F(OFS_PARM0), game::Str (I(OFS_PARM1)));
 }
 void MG3_RocketOgre_Flinches ()
 {
@@ -458,7 +458,7 @@ void MG3_RocketOgre_Shoot ()
 void MG3_PositionalHead ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::MG3_PositionalHead (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::MG3_PositionalHead (Ent (I(OFS_PARM0)));
 }
 void monster_ogre_rocket ()
 {

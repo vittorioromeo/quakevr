@@ -126,7 +126,7 @@ void cu_W_Precache ()
 	I(OFS_PARM0) = QSTR(55623, "zombie/z_hit.wav");
 	QCPP_BUILTIN(792239, 1, 18); // precache_sound
 	// precache_model (VR_ModelOr("progs/v_axe2.mdl", "progs/v_axe.mdl"));
-	F(OFS_PARM0) = QF (qc::VR_ModelOr (QSTR(75795, "progs/v_axe2.mdl"), QSTR(54087, "progs/v_axe.mdl")));
+	F(OFS_PARM0) = QF (qc::VR_ModelOr (game::Str (QSTR(75795, "progs/v_axe2.mdl")), game::Str (QSTR(54087, "progs/v_axe.mdl"))));
 	QCPP_BUILTIN(792244, 1, 19); // precache_model
 	// precache_model ("progs/v_shot.mdl");
 	I(OFS_PARM0) = QSTR(54094, "progs/v_shot.mdl");
@@ -160,7 +160,7 @@ void cu_SuperDamageSound ()
 	const Ent self = game::self ();
 	float t0;
 	// if (!cu_has_quad(self)) return;
-	t0 = qc::cu_has_quad(G->self.ofs ());
+	t0 = qc::cu_has_quad(G->self);
 	if (!QI(t0))
 	{
 		return;
@@ -176,7 +176,7 @@ void cu_SuperDamageSound ()
 		// self.cu_super_sound = time + 0.9;
 		self.set (&qfields::cu_super_sound, G->time + 0.899999976f);
 		// sound (self, cu_CHAN_POWERUP, "items/damage3.wav", 1, cu_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->AID_LAVA_NAILS_, QSTR(53834, "items/damage3.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->AID_LAVA_NAILS_, game::Str (QSTR(53834, "items/damage3.wav")), 1.0f, G->TRUE_);
 	}
 	// }
 }
@@ -233,7 +233,7 @@ float cu_W_RankForWeapon (float cu_w)
 }
 
 // copper/cu_weapons.qc:106
-void cu_W_BetterWeapon (int cu_e, float cu_new)
+void cu_W_BetterWeapon (Ent cu_e, float cu_new)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_W_BetterWeapon);
@@ -272,7 +272,7 @@ void cu_W_BetterWeapon (int cu_e, float cu_new)
 		}
 		// self = cu_e;
 	}
-	G->self = Ent (cu_e);
+	G->self = cu_e;
 	// if (!deathmatch || cu_W_RankForWeapon (cu_new) < cu_W_RankForWeapon (self.weapon) )
 	t0 = !G->deathmatch;
 	if (!QI(t0))
@@ -460,12 +460,12 @@ void cu_W_SelectBestShotgun ()
 		}
 		if (!(t0 && t1)) goto s792477;
 		// sprint (self, "not enough ammo.\n");
-		qc::sprint(G->self.ofs (), QSTR(57024, "not enough ammo.\n"));
+		qc::sprint(G->self, game::Str (QSTR(57024, "not enough ammo.\n")));
 		// }
 		return;
 	}
 	// sprint(self, "no weapon.\n");
-	qc::sprint(G->self.ofs (), QSTR(57023, "no weapon.\n"));
+	qc::sprint(G->self, game::Str (QSTR(57023, "no weapon.\n")));
 	// }
 s792477:
 }
@@ -489,12 +489,12 @@ void cu_W_SelectBestNailgun ()
 		}
 		if (!(t0 && t1)) goto s792498;
 		// sprint (self, "not enough ammo.\n");
-		qc::sprint(G->self.ofs (), QSTR(57024, "not enough ammo.\n"));
+		qc::sprint(G->self, game::Str (QSTR(57024, "not enough ammo.\n")));
 		// }
 		return;
 	}
 	// sprint(self, "no weapon.\n");
-	qc::sprint(G->self.ofs (), QSTR(57023, "no weapon.\n"));
+	qc::sprint(G->self, game::Str (QSTR(57023, "no weapon.\n")));
 	// }
 s792498:
 }
@@ -609,7 +609,7 @@ void cu_W_ChangeWeapon ()
 	if (!QI((float)((int)self->items & (int)cu_fl)))
 	{
 		// sprint (self, "no weapon.\n");
-		qc::sprint(G->self.ofs (), QSTR(57023, "no weapon.\n"));
+		qc::sprint(G->self, game::Str (QSTR(57023, "no weapon.\n")));
 		// return;
 		return;
 	}
@@ -617,7 +617,7 @@ void cu_W_ChangeWeapon ()
 	if (cu_am != 0.0f)
 	{
 		// sprint (self, "not enough ammo.\n");
-		qc::sprint(G->self.ofs (), QSTR(57024, "not enough ammo.\n"));
+		qc::sprint(G->self, game::Str (QSTR(57024, "not enough ammo.\n")));
 		// return;
 		return;
 	}
@@ -836,7 +836,7 @@ void cu_W_ResetWeaponState ()
 	if (self->weapon == G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_)
 	{
 		// self.weaponmodel = VR_ModelOr("progs/v_axe2.mdl", "progs/v_axe.mdl");
-		self.set (&qfields::weaponmodel, game::Str (qc::VR_ModelOr(QSTR(75795, "progs/v_axe2.mdl"), QSTR(54087, "progs/v_axe.mdl"))));
+		self.set (&qfields::weaponmodel, game::Str (qc::VR_ModelOr(game::Str (QSTR(75795, "progs/v_axe2.mdl")), game::Str (QSTR(54087, "progs/v_axe.mdl")))));
 		// else if (self.weapon == cu_IT_SHOTGUN)
 	}
 	else if (self->weapon == G->TRUE_)
@@ -963,7 +963,7 @@ void cu_W_Attack ()
 		if (!E(G->self)->weapon || E(G->self)->weapon == G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_)
 		{
 			// sprint (self, "not enough ammo.\n");
-			qc::sprint(G->self.ofs (), QSTR(57024, "not enough ammo.\n"));
+			qc::sprint(G->self, game::Str (QSTR(57024, "not enough ammo.\n")));
 			// return;
 			return;
 		}
@@ -1047,7 +1047,7 @@ void cu_W_Attack ()
 		// self.cu_attack_finished = time + 0.1;
 		game::self ().set (&qfields::cu_attack_finished, G->time + 0.100000001f);
 		// sound (self, cu_CHAN_AUTO, "weapons/lstart.wav", 1, cu_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->cVR_OffHand, QSTR(57019, "weapons/lstart.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->cVR_OffHand, game::Str (QSTR(57019, "weapons/lstart.wav")), 1.0f, G->TRUE_);
 	}
 	// }
 }
@@ -1077,7 +1077,7 @@ void cu_W_RankForWeapon ()
 void cu_W_BetterWeapon ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_W_BetterWeapon (I(OFS_PARM0), F(OFS_PARM1));
+	qc::cu_W_BetterWeapon (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void cu_W_HasAmmo ()

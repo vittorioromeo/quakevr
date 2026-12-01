@@ -2,44 +2,45 @@
 // (Split from game_funcs.h, includes-4: a game file includes the decls headers of the functions it calls, its own
 // group's first; a new function's declaration goes in its file's group: docs/vr-port/CODE_STYLE.md.)
 #pragma once
+#include "../game_types_fwd.h"
 #include <glm/vec3.hpp>
 
 namespace qc
 {
-void VRItemPickupHaptic (int);
+void VRItemPickupHaptic (game::Ent);
 void SUB_regen ();
 void noclass ();
-float IsAmmoBox (int);
+float IsAmmoBox (game::Ent);
 float ShouldDropImpl (float, float);
 float ShouldDropEnemyWpn (float);
 float ShouldDropAmmoBox (float);
-void SpawnAmmoBoxWeaponsImpl (int, int);
-void VR_AmmoBox_Roll (int, int);
-void SpawnAmmoBoxWeapons (int);
+void SpawnAmmoBoxWeaponsImpl (game::Ent, game::Ent);
+void VR_AmmoBox_Roll (game::Ent, game::Ent);
+void SpawnAmmoBoxWeapons (game::Ent);
 void VRScalePickup ();
 void VRFloatPickup ();
 void PlaceItem ();
 void VRBoxObjectNow ();
 float VRPlaceItemNow ();
 void StartItem ();
-float T_Heal (int, float, float);
+float T_Heal (game::Ent, float, float);
 void item_health ();
 void health_touch ();
 void item_megahealth_rot ();
-float VR_Armor_Tier (int);
+float VR_Armor_Tier (game::Ent);
 void armor_touch ();
-void impl_equipment_item (int, float);
-float VR_PickupObj_Enabled (int);
-float VR_Armor_IsShard (int);
-float VR_Armor_IsBetter (int, int);
-float VR_Armor_PointAtTorso (int, glm::vec3);
-float VR_Armor_AtTorso (int, float, int);
-void VR_PickupObj_Return (int);
+void impl_equipment_item (game::Str, float);
+float VR_PickupObj_Enabled (game::Ent);
+float VR_Armor_IsShard (game::Ent);
+float VR_Armor_IsBetter (game::Ent, game::Ent);
+float VR_Armor_PointAtTorso (game::Ent, glm::vec3);
+float VR_Armor_AtTorso (game::Ent, float, game::Ent);
+void VR_PickupObj_Return (game::Ent);
 void VR_PickupObj_Regen ();
-void VR_PickupObj_Taken (int);
-float VR_Armor_LetGo (float, int);
-void VR_PickupObj_Holster (float, int);
-void VR_Armor_HeldFrame (float, int);
+void VR_PickupObj_Taken (game::Ent);
+float VR_Armor_LetGo (float, game::Ent);
+void VR_PickupObj_Holster (float, game::Ent);
+void VR_Armor_HeldFrame (float, game::Ent);
 void VR_PickupObj_WeaponTouch ();
 void VR_PickupObj_Handtouch ();
 void VR_PickupObj_Mark (float);
@@ -53,8 +54,8 @@ void bound_other_ammo ();
 void weapon_touch ();
 void VR_WeaponPickup_Centre ();
 void weapon_item_think ();
-void VR_WeaponPickup_SetModel (int, float);
-void impl_weapon_item (int, float);
+void VR_WeaponPickup_SetModel (game::Str, float);
+void impl_weapon_item (game::Str, float);
 void weapon_shotgun ();
 void weapon_supershotgun ();
 void weapon_nailgun ();
@@ -69,7 +70,7 @@ void forcegrabbable_item_think ();
 void MakeItemGrabbable ();
 void AfterPlacementAmmoBox ();
 void AfterPlacementHealthBox ();
-void impl_item_ammo_pickup (int, int, float, float, float, glm::vec3);
+void impl_item_ammo_pickup (game::Str, game::Str, float, float, float, glm::vec3);
 void item_shells ();
 void item_spikes ();
 void item_lava_spikes ();
@@ -89,11 +90,11 @@ void item_artifact_invulnerability ();
 void item_artifact_envirosuit ();
 void item_artifact_invisibility ();
 void item_artifact_super_damage ();
-float Backpack_HasAmmo (int);
+float Backpack_HasAmmo (game::Ent);
 void BackpackTouch ();
 void backpack_think ();
 void DropBackpack ();
-void Backpack_Setup (int, float);
+void Backpack_Setup (game::Ent, float);
 } // namespace qc
 namespace qct
 {

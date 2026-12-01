@@ -780,7 +780,7 @@ void VR_GunPrep_Wid (float wid)
 }
 
 // vr_gunprep.qc:32
-float VR_GunPrep_ClassWid (int c)
+float VR_GunPrep_ClassWid (Str c)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_GunPrep_ClassWid);
@@ -917,7 +917,7 @@ float VR_GunPrep_ClassWid (int c)
 }
 
 // vr_gunprep.qc:63
-float VR_GunPrep_MonsterWid (int c, float t)
+float VR_GunPrep_MonsterWid (Str c, float t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_GunPrep_MonsterWid);
@@ -993,7 +993,7 @@ float VR_GunPrep_Collect ()
 		if (QI(t0))
 		{
 			// VR_GunPrep_Wid(VR_GunPrep_ClassWid(c));
-			qc::VR_GunPrep_Wid(qc::VR_GunPrep_ClassWid(c));
+			qc::VR_GunPrep_Wid(qc::VR_GunPrep_ClassWid(Str (c)));
 			// else if(c == "func_weapon_grabbable" || c == "thrown_weapon")
 		}
 		else if (QCPP_SEQ(c, QSTR(58193, "func_weapon_grabbable")) || QCPP_SEQ(c, QSTR(53762, "thrown_weapon")))
@@ -1008,7 +1008,7 @@ float VR_GunPrep_Collect ()
 			if (QI(t0))
 			{
 				// VR_GunPrep_Wid(VR_GunPrep_MonsterWid(c, e.ad_classtype));
-				qc::VR_GunPrep_Wid(qc::VR_GunPrep_MonsterWid(c, E(e)->ad_classtype));
+				qc::VR_GunPrep_Wid(qc::VR_GunPrep_MonsterWid(Str (c), E(e)->ad_classtype));
 				// else if(c == "backpack")
 			}
 			else if (QCPP_SEQ(c, QSTR(60523, "backpack")))
@@ -1141,12 +1141,12 @@ void VR_GunPrep_Wid ()
 void VR_GunPrep_ClassWid ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_GunPrep_ClassWid (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_GunPrep_ClassWid (Str (I(OFS_PARM0)));
 }
 void VR_GunPrep_MonsterWid ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_GunPrep_MonsterWid (I(OFS_PARM0), F(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_GunPrep_MonsterWid (Str (I(OFS_PARM0)), F(OFS_PARM1));
 }
 void VR_GunPrep_Collect ()
 {

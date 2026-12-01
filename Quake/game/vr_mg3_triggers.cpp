@@ -362,11 +362,11 @@ void MG3_teleport_silent_touch ()
 		org.z = org.z + 1.0f;
 	}
 	// spawn_tdeath(org, other);
-	qc::spawn_tdeath(org, G->other.ofs ());
+	qc::spawn_tdeath(org, G->other);
 	// setorigin(other, org);
 	bi::setorigin (G->other, org);
 	// VR_Carry_Teleported(other, from);
-	qc::VR_Carry_Teleported(G->other.ofs (), from);
+	qc::VR_Carry_Teleported(G->other, from);
 	// };
 }
 
@@ -484,7 +484,7 @@ void MG3_explosion_child_activate ()
 	// self.delay = 0;
 	game::self ().set (&qfields::delay, 0.0f);
 	// T_RadiusDamage(self, self.owner, 120, self);
-	qc::T_RadiusDamage(G->self.ofs (), QI(E(G->self)->owner.bits ()), 120.0f, G->self.ofs ());
+	qc::T_RadiusDamage(G->self, Ent (QI(E(G->self)->owner.bits ())), 120.0f, G->self);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
@@ -670,7 +670,7 @@ void MG3_heal_touch ()
 		return;
 	}
 	// T_Heal(other, self.dmg, FALSE);
-	qc::T_Heal(G->other.ofs (), self->dmg, G->cVR_OffHand);
+	qc::T_Heal(G->other, self->dmg, G->cVR_OffHand);
 	// self.attack_finished = time + self.wait;
 	self.set (&qfields::attack_finished, G->time + self->wait);
 	// };
@@ -715,18 +715,18 @@ void MG3_quad_touch ()
 		return;
 	}
 	// if(!VR_ItemUtil_EntHasItem(other, IID_QUAD)) {
-	t0 = QI(qc::VR_ItemUtil_EntHasItem(G->other.ofs (), G->MOVETYPE_BOUNCE_));
+	t0 = QI(qc::VR_ItemUtil_EntHasItem(G->other, G->MOVETYPE_BOUNCE_));
 	if (!t0)
 	{
 		// VR_ItemUtil_EntAddItem(other, IID_QUAD);
-		qc::VR_ItemUtil_EntAddItem(G->other.ofs (), G->MOVETYPE_BOUNCE_);
+		qc::VR_ItemUtil_EntAddItem(G->other, G->MOVETYPE_BOUNCE_);
 		// sound(other, CHAN_ITEM, "items/damage.wav", 1, ATTN_NORM);
-		qc::sound(G->other.ofs (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTR(54016, "items/damage.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QSTR(54016, "items/damage.wav")), 1.0f, G->TRUE_);
 	}
 	// other.super_damage_finished = time + 0.1;
-	Ent (G->other).set (&qfields::super_damage_finished, G->time + 0.100000001f);
+	G->other.set (&qfields::super_damage_finished, G->time + 0.100000001f);
 	// other.super_time = 2;
-	Ent (G->other).set (&qfields::super_time, 2.0f);
+	G->other.set (&qfields::super_time, 2.0f);
 	// };
 }
 
@@ -771,7 +771,7 @@ void MG3_killmonster_use ()
 		}
 		if (t0 && t1)
 		{
-			qc::T_Damage(f, G->activator.ofs (), G->activator.ofs (), E(f)->health * 2.0f);
+			qc::T_Damage(Ent (f), G->activator, G->activator, E(f)->health * 2.0f);
 		}
 		// f = find(f, targetname, self.target);
 		f = bi::find (Ent (f), fld::targetname, E(G->self)->target).ofs ();
@@ -809,7 +809,7 @@ void trigger_relay_killmonster ()
 }
 
 // vr_mg3_triggers.qc:280
-void MG3_HealthTarget (int targ, int attacker)
+void MG3_HealthTarget (Ent targ, Ent attacker)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_HealthTarget);
@@ -844,7 +844,7 @@ void MG3_HealthTarget (int targ, int attacker)
 		{
 			// self = t; activator = attacker;
 			G->self = Ent (t);
-			G->activator = Ent (attacker);
+			G->activator = attacker;
 			// SUB_UseTargets();
 			qc::SUB_UseTargets();
 			// remove(t);
@@ -983,12 +983,12 @@ void MG3_lore_touch ()
 	if (G->time > E(G->other)->MG3_lore_next)
 	{
 		// other.MG3_lore_next = time + 0.5;
-		Ent (G->other).set (&qfields::MG3_lore_next, G->time + 0.5f);
+		G->other.set (&qfields::MG3_lore_next, G->time + 0.5f);
 		// centerprint(other, self.message);
-		qc::centerprint(G->other.ofs (), QI(self->message.bits ()));
+		qc::centerprint(G->other, self->message);
 	}
 	// other.MG3_lore_clear = time + MG3_LORE_DWELL;
-	Ent (G->other).set (&qfields::MG3_lore_clear, G->time + G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	G->other.set (&qfields::MG3_lore_clear, G->time + G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// };
 }
 
@@ -1013,7 +1013,7 @@ void MG3_LorePostThink ()
 		// self.MG3_lore_next = 0;
 		self.set (&qfields::MG3_lore_next, 0.0f);
 		// centerprint(self, "");
-		qc::centerprint(G->self.ofs (), QSTR(53425, ""));
+		qc::centerprint(G->self, Str (QSTR(53425, "")));
 	}
 	// };
 }
@@ -1358,9 +1358,9 @@ void MG3_BossEnding ()
 		Ent (p).set (&qfields::armortype, 0.0f);
 		Ent (p).set (&qfields::armorvalue, 0.0f);
 		// VR_ItemUtil_EntDelItem(p, IID_ARMOR1); VR_ItemUtil_EntDelItem(p, IID_ARMOR2); VR_ItemUtil_EntDelItem(p, IID_ARMOR3);
-		qc::VR_ItemUtil_EntDelItem(p, G->TRUE_);
-		qc::VR_ItemUtil_EntDelItem(p, G->VR_ATT_DAGGER_);
-		qc::VR_ItemUtil_EntDelItem(p, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::VR_ItemUtil_EntDelItem(Ent (p), G->TRUE_);
+		qc::VR_ItemUtil_EntDelItem(Ent (p), G->VR_ATT_DAGGER_);
+		qc::VR_ItemUtil_EntDelItem(Ent (p), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// p = VR_NextPlayer(p);
 		p = bi::find (Ent (p), fld::classname, QSTRS(53483, "player")).ofs ();
 	}
@@ -1393,7 +1393,7 @@ void MG3_BossEnding ()
 			frame.loop ();
 			if (!p) goto s193012;
 			// p.max_health = VR_MaxHealth(p);
-			Ent (p).set (&qfields::max_health, qc::VR_MaxHealth(p));
+			Ent (p).set (&qfields::max_health, qc::VR_MaxHealth(Ent (p)));
 			// p.health = p.max_health;
 			Ent (p).set (&qfields::health, E(p)->max_health);
 			// p = VR_NextPlayer(p);
@@ -1563,7 +1563,7 @@ void trigger_relay_killmonster ()
 void MG3_HealthTarget ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG3_HealthTarget (I(OFS_PARM0), I(OFS_PARM1));
+	qc::MG3_HealthTarget (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
 	QCPP_DONEG();
 }
 void trigger_health_relay ()

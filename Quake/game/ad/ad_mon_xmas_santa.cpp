@@ -252,7 +252,7 @@ void ad_santa_trigger ()
 	// self.use = ad_SUB_Null;
 	self.set (&qfields::use, G->ad_SUB_Null);
 	// sound(self, ad_CHAN_WEAPON, self.noise2, 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QI(self->noise2.bits ()), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, self->noise2, 1.0f, G->TRUE_);
 	// ad_SUB_UseTargets();
 	qc::ad_SUB_UseTargets();
 	// self.think = ad_model_fade;
@@ -513,7 +513,7 @@ void ad_SantaMelee ()
 		return;
 	}
 	// sound(self, ad_CHAN_WEAPON, "xmas/santa/sack_hit.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(69753, "xmas/santa/sack_hit.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, Str (QSTR(69753, "xmas/santa/sack_hit.wav")), 1.0f, G->TRUE_);
 	// ad_ldmg = (random() + random() + random()) * 20;
 	t0 = QI(qbi::random());
 	t0 = QI(QF(t0) + qbi::random());
@@ -525,15 +525,15 @@ void ad_SantaMelee ()
 		ad_ldmg = 1.0f;
 	}
 	// ad_T_Damage (self.enemy, self, self, ad_ldmg, ad_DAMARMOR);
-	qc::ad_T_Damage(QI(E(G->self)->enemy.bits ()), G->self.ofs (), G->self.ofs (), ad_ldmg, G->TRUE_);
+	qc::ad_T_Damage(Ent (QI(E(G->self)->enemy.bits ())), G->self, G->self, ad_ldmg, G->TRUE_);
 	// ad_spawn_touchblood (self, self.enemy, ad_ldmg*3);
-	qc::ad_spawn_touchblood(G->self.ofs (), QI(E(G->self)->enemy.bits ()), ad_ldmg * 3.0f);
+	qc::ad_spawn_touchblood(G->self, Ent (QI(E(G->self)->enemy.bits ())), ad_ldmg * 3.0f);
 	// ad_SpawnMeatSpray (self, self.enemy, ad_crandom() * 100);
 	t0 = QI(qc::ad_crandom() * 100.0f);
-	qc::ad_SpawnMeatSpray(G->self.ofs (), QI(E(G->self)->enemy.bits ()), QF(t0));
+	qc::ad_SpawnMeatSpray(G->self, Ent (QI(E(G->self)->enemy.bits ())), QF(t0));
 	// ad_SpawnMeatSpray (self, self.enemy, ad_crandom() * 100);
 	t0 = QI(qc::ad_crandom() * 100.0f);
-	qc::ad_SpawnMeatSpray(G->self.ofs (), QI(E(G->self)->enemy.bits ()), QF(t0));
+	qc::ad_SpawnMeatSpray(G->self, Ent (QI(E(G->self)->enemy.bits ())), QF(t0));
 	// };
 }
 
@@ -575,7 +575,7 @@ void ad_santa_sack4 ()
 	QCPP_STATE(35.0f, G->ad_santa_sack5);
 	qc::ad_ai_face ();
 	// sound(self, ad_CHAN_WEAPON, "xmas/santa/sack_swing.wav", 1, ad_ATTN_NORM);
-	qc::sound (G->self.ofs (), G->TRUE_, QSTR(69754, "xmas/santa/sack_swing.wav"), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->TRUE_, Str (QSTR(69754, "xmas/santa/sack_swing.wav")), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -670,7 +670,7 @@ void ad_Santa_FireSnow ()
 	// self.ad_attack_speed = ad_SPEED_SANTAPROJ + (ad_skill * ad_SPEED_SANTASKILL);
 	self.set (&qfields::ad_attack_speed, G->VR_TRAILER_CLEAN_RADIUS_ + (G->ad_skill * G->MAX_CHARMER_DISTANCE_));
 	// sound (self, ad_CHAN_WEAPON, "xmas/santa/fire.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(69755, "xmas/santa/fire.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, Str (QSTR(69755, "xmas/santa/fire.wav")), 1.0f, G->TRUE_);
 	// ad_ai_trackenemy();
 	qc::ad_ai_trackenemy();
 	// makevectors (self.angles);
@@ -704,7 +704,7 @@ void ad_santa_snow1 ()
 	QCPP_STATE(28.0f, G->ad_santa_snow2);
 	qc::ad_ai_trackenemy ();
 	// sound(self, ad_CHAN_WEAPON, "xmas/santa/fire.wav", 1, ad_ATTN_NORM);
-	qc::sound (G->self.ofs (), G->TRUE_, QSTR(69755, "xmas/santa/fire.wav"), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->TRUE_, Str (QSTR(69755, "xmas/santa/fire.wav")), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -742,7 +742,7 @@ void ad_santa_snow4 ()
 	if (self->ad_attack_chance < G->IID_LAVA_NAILGUN_)
 	{
 		// if ( ad_visxray(self.enemy, self.ad_attack_offset, '0 0 0', ad_FALSE) ) {
-		t0 = qc::ad_visxray(QI(self->enemy.bits ()), self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f), G->cVR_OffHand) != 0.0f;
+		t0 = qc::ad_visxray(self->enemy, self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f), G->cVR_OffHand) != 0.0f;
 		if (QI(t0))
 		{
 			// self.ad_attack_timer = time + 0.8;
@@ -865,7 +865,7 @@ void ad_santa_painB5 ()
 }
 
 // ad/ad_mon_xmas_santa.qc:267
-void ad_santa_pain (int, int ad_attacker, float ad_damage)
+void ad_santa_pain (Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_santa_pain);
@@ -886,12 +886,12 @@ void ad_santa_pain (int, int ad_attacker, float ad_damage)
 		t0 = qbi::random() < 0.5f;
 		if (QI(t0))
 		{
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_pain_sound.bits ()), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
 			// else sound (self, ad_CHAN_VOICE, self.ad_pain_sound2, 1, ad_ATTN_NORM);
 		}
 		else
 		{
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_pain_sound2.bits ()), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, self->ad_pain_sound2, 1.0f, G->TRUE_);
 			// if (self.ad_pain_check == 1 || self.ad_pain_check == 2) {
 		}
 		t0 = self->ad_pain_check == 1.0f;
@@ -1119,7 +1119,7 @@ void ad_santa_die ()
 	if (!QI(E(G->self)->ad_gibbed))
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_death_sound, 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->ad_death_sound.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QI(E(G->self)->ad_death_sound.bits ())), 1.0f, G->TRUE_);
 		// if (random() > 0.5) ad_santa_die1 ();
 		t0 = qbi::random() > 0.5f;
 		if (QI(t0))
@@ -1725,7 +1725,7 @@ void ad_santa_painB5 ()
 void ad_santa_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_santa_pain (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	qc::ad_santa_pain (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void ad_santa_die1 ()

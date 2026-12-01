@@ -80,7 +80,7 @@ void ad_func_train_stop ()
 	if (t0 && QF(t1))
 	{
 		// sound (self, ad_CHAN_VOICE, self.noise, self.volume, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), self->volume, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, self->volume, G->TRUE_);
 	}
 	// self.velocity = self.avelocity = '0 0 0';
 	self.set (&qfields::avelocity, glm::vec3(0.0f, 0.0f, 0.0f));
@@ -91,7 +91,7 @@ void ad_func_train_stop ()
 }
 
 // ad/ad_func_trains.qc:56
-glm::vec3 ad_func_train_origin (int ad_targ)
+glm::vec3 ad_func_train_origin (Ent ad_targ)
 {
 	const FnFrame frame (fnum::ad_func_train_origin);
 	const Ent self = game::self ();
@@ -136,7 +136,7 @@ void ad_func_train_pause ()
 	if (E(E(G->self)->ad_movetarget)->ad_corner_event.id ())
 	{
 		// ad_trigger_strs(self.ad_movetarget.ad_corner_event, self);
-		qc::ad_trigger_strs(QI(E(E(G->self)->ad_movetarget)->ad_corner_event.bits ()), G->self.ofs ());
+		qc::ad_trigger_strs(game::Str (QI(E(E(G->self)->ad_movetarget)->ad_corner_event.bits ())), G->self);
 	}
 	// if (self.ad_movetarget.spawnflags & ad_PATHC_DEADEND ||
 	t0 = (float)((int)E(E(G->self)->ad_movetarget)->spawnflags & (int)G->VR_HANDGUARD_MAIN_);
@@ -188,7 +188,7 @@ void ad_func_train_pause ()
 		// if ( self.sounds > 0 ) sound (self, ad_CHAN_VOICE, self.noise, self.volume, ad_ATTN_NORM);
 		if (E(G->self)->sounds > 0.0f)
 		{
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->noise.bits ()), E(G->self)->volume, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QI(E(G->self)->noise.bits ())), E(G->self)->volume, G->TRUE_);
 		}
 		// self.velocity = self.avelocity = '0 0 0';
 		game::self ().set (&qfields::avelocity, glm::vec3(0.0f, 0.0f, 0.0f));
@@ -398,10 +398,10 @@ s524758:
 	}
 	if (t0 && QF(t1))
 	{
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->noise1.bits ()), E(G->self)->volume, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QI(E(G->self)->noise1.bits ())), E(G->self)->volume, G->TRUE_);
 	}
 	// self.ad_finaldest = ad_func_train_origin(self.goalentity);
-	QSETV(OFS_RETURN, qc::ad_func_train_origin(QI(E(G->self)->goalentity.bits ())));
+	QSETV(OFS_RETURN, qc::ad_func_train_origin(Ent (QI(E(G->self)->goalentity.bits ()))));
 	QSETV3(G->self, fld::ad_finaldest, 524777, QV(OFS_RETURN));
 	// if (self.ad_movetarget.speed > 0) self.distance = self.ad_movetarget.speed;
 	if (E(E(G->self)->ad_movetarget)->speed > 0.0f)
@@ -562,7 +562,7 @@ s524926:
 		return;
 	}
 	// ad_SUB_CalcMove (self.ad_finaldest, self.distance, ad_func_train_pause);
-	qc::ad_SUB_CalcMove(E(G->self)->ad_finaldest, E(G->self)->distance, G->ad_func_train_pause.num ());
+	qc::ad_SUB_CalcMove(E(G->self)->ad_finaldest, E(G->self)->distance, G->ad_func_train_pause);
 	// };
 }
 
@@ -587,7 +587,7 @@ void ad_func_train_resume ()
 		// if ( self.sounds > 0) sound (self, ad_CHAN_VOICE, self.noise1, self.volume, ad_ATTN_NORM);
 		if (E(G->self)->sounds > 0.0f)
 		{
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->noise1.bits ()), E(G->self)->volume, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QI(E(G->self)->noise1.bits ())), E(G->self)->volume, G->TRUE_);
 		}
 		// if (self.ad_classtype == ad_CT_SAWBLADE) {
 		if (E(G->self)->ad_classtype == G->ad_CT_SAWBLADE)
@@ -625,7 +625,7 @@ void ad_func_train_resume ()
 			game::self ().set (&qfields::ltime, G->time);
 		}
 		// ad_SUB_CalcMove (self.ad_finaldest, self.distance, ad_func_train_pause);
-		qc::ad_SUB_CalcMove(E(G->self)->ad_finaldest, E(G->self)->distance, G->ad_func_train_pause.num ());
+		qc::ad_SUB_CalcMove(E(G->self)->ad_finaldest, E(G->self)->distance, G->ad_func_train_pause);
 		// };
 		return;
 	}
@@ -686,16 +686,16 @@ void ad_func_train_touch ()
 	if ((float)((int)E(G->other)->flags & (int)G->FL_MONSTER_) != 0.0f)
 	{
 		// ad_T_Damage (other, self, self, other.max_health + 100, ad_DAMARMOR);
-		qc::ad_T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), E(G->other)->max_health + 100.0f, G->TRUE_);
+		qc::ad_T_Damage(G->other, G->self, G->self, E(G->other)->max_health + 100.0f, G->TRUE_);
 		// else
 		// ad_T_Damage (other, self, self, self.dmg, ad_DAMARMOR);
 	}
 	else
 	{
-		qc::ad_T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), E(G->self)->dmg, G->TRUE_);
+		qc::ad_T_Damage(G->other, G->self, G->self, E(G->self)->dmg, G->TRUE_);
 		// ad_SpawnMeatSpray ( other, other, 250);
 	}
-	qc::ad_SpawnMeatSpray(G->other.ofs (), G->other.ofs (), 250.0f);
+	qc::ad_SpawnMeatSpray(G->other, G->other, 250.0f);
 	// };
 }
 
@@ -714,7 +714,7 @@ void ad_func_train_startcorner ()
 	if (self->ad_movestart)
 	{
 		// self.ad_finaldest = ad_func_train_origin(self.ad_movestart);
-		self.set (&qfields::ad_finaldest, qc::ad_func_train_origin(QI(self->ad_movestart.bits ())));
+		self.set (&qfields::ad_finaldest, qc::ad_func_train_origin(self->ad_movestart));
 		// setorigin (self, self.ad_finaldest);
 		bi::setorigin (G->self, self->ad_finaldest);
 		// self.ad_movetarget = self.ad_movestart;
@@ -737,7 +737,7 @@ void ad_func_train_startcorner ()
 		// if (self.ad_movetarget.ad_corner_event)
 		if (!E(self->ad_movetarget)->ad_corner_event.id ()) goto s525141;
 		// ad_trigger_strs(self.ad_movetarget.ad_corner_event, self);
-		qc::ad_trigger_strs(QI(E(self->ad_movetarget)->ad_corner_event.bits ()), G->self.ofs ());
+		qc::ad_trigger_strs(game::Str (QI(E(self->ad_movetarget)->ad_corner_event.bits ())), G->self);
 		// };
 		return;
 	}
@@ -803,7 +803,7 @@ void ad_func_train_bmodel_on ()
 	// setsize (self, self.mins , self.maxs);  // Use defined size above
 	bi::setsize (G->self, self->mins, self->maxs);
 	// sound (self, ad_CHAN_VOICE, ad_SOUND_EMPTY, 1, ad_ATTN_NORM); // Stop any sound
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, G->ad_SOUND_EMPTY, 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (G->ad_SOUND_EMPTY), 1.0f, G->TRUE_);
 	// self.velocity = self.avelocity = '0 0 0'; // reset velocity/rotation
 	self.set (&qfields::avelocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
@@ -844,7 +844,7 @@ void ad_func_train_off ()
 	// setmodel (self, "");    // Remove any bmodel/model
 	bi::setmodel (G->self, QSTRS(53425, ""));
 	// sound (self, ad_CHAN_VOICE, ad_SOUND_EMPTY, 1, ad_ATTN_NORM); // Stop any sound
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, G->ad_SOUND_EMPTY, 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (G->ad_SOUND_EMPTY), 1.0f, G->TRUE_);
 	// setorigin(self, self.ad_finaldest); // Instantly move to final destionation
 	bi::setorigin (G->self, self->ad_finaldest);
 	// self.velocity = self.avelocity = '0 0 0'; // reset velocity/rotation
@@ -895,7 +895,7 @@ void ad_func_train_blocked ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_train_blocked);
 	// VR_AD_ShaftBlocked(other);
-	qc::VR_AD_ShaftBlocked(G->other.ofs ());
+	qc::VR_AD_ShaftBlocked(G->other);
 	// if (time < self.ad_attack_finished) return;
 	if (G->time < E(G->self)->ad_attack_finished)
 	{
@@ -904,7 +904,7 @@ void ad_func_train_blocked ()
 	// self.ad_attack_finished = time + 0.5;
 	game::self ().set (&qfields::ad_attack_finished, G->time + 0.5f);
 	// ad_T_Damage (other, self, self, self.dmg, ad_DAMARMOR);
-	qc::ad_T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), E(G->self)->dmg, G->TRUE_);
+	qc::ad_T_Damage(G->other, G->self, G->self, E(G->self)->dmg, G->TRUE_);
 	// };
 }
 
@@ -1049,7 +1049,7 @@ void ad_func_train ()
 		// setmodel (self, self.model);   // Setup bmodel for origin
 		bi::setmodel (G->self, E(G->self)->model);
 		// self.ad_dest0 = ad_bmodel_origin(self);  // Calculate reset location
-		QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
+		QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self));
 		QSETV3(G->self, fld::ad_dest0, 525400, QV(OFS_RETURN));
 		// self.ad_finaldest = self.ad_dest0;   // Save reset location
 		game::self ().set (&qfields::ad_finaldest, E(G->self)->ad_dest0);
@@ -1192,7 +1192,7 @@ void ad_func_train_stop ()
 void ad_func_train_origin ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::ad_func_train_origin (I(OFS_PARM0));
+	const glm::vec3 r = qc::ad_func_train_origin (Ent (I(OFS_PARM0)));
 	QSETV(OFS_RETURN, r);
 }
 void ad_func_train_pause ()

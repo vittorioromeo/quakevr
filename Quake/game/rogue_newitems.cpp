@@ -58,7 +58,7 @@ void newitems_touch ()
 	if (QCPP_SEQ(self->classname, QSTR(62437, "item_sphere")))
 	{
 		// if(VR_ItemUtil_EntHasItem(other, IID_V_SPHERE))
-		t0 = QI(qc::VR_ItemUtil_EntHasItem(G->other.ofs (), G->IID_V_SPHERE_) != 0.0f);
+		t0 = QI(qc::VR_ItemUtil_EntHasItem(G->other, G->IID_V_SPHERE_) != 0.0f);
 		if (t0)
 		{
 			// return;
@@ -68,11 +68,11 @@ void newitems_touch ()
 	}
 	G->item_taken = G->TRUE_;
 	// sprint(other, "You got the ");
-	qc::sprint(G->other.ofs (), QSTR(53930, "You got the "));
+	qc::sprint(G->other, game::Str (QSTR(53930, "You got the ")));
 	// sprint(other, self.netname);
-	qc::sprint(G->other.ofs (), QI(self->netname.bits ()));
+	qc::sprint(G->other, self->netname);
 	// sprint(other,"\n");
-	qc::sprint(G->other.ofs (), QSTR(53510, "\n"));
+	qc::sprint(G->other, game::Str (QSTR(53510, "\n")));
 	// if(deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
@@ -106,16 +106,16 @@ void newitems_touch ()
 			// sound(other, CHAN_VOICE, self.noise, 1, ATTN_NORM);
 		}
 	}
-	qc::sound(G->other.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
+	qc::sound(G->other, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 	// stuffcmd(other, "bf\n");
-	qc::stuffcmd(G->other.ofs (), QSTR(53897, "bf\n"));
+	qc::stuffcmd(G->other, game::Str (QSTR(53897, "bf\n")));
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// if(self.classname != "item_sphere")
 	if (QI(QCPP_SNE(self->classname, QSTR(62437, "item_sphere"))))
 	{
 		// VR_ItemUtil_EntAddItem(other, self.vr_itemId);
-		qc::VR_ItemUtil_EntAddItem(G->other.ofs (), self->vr_itemId);
+		qc::VR_ItemUtil_EntAddItem(G->other, self->vr_itemId);
 	}
 	// self.model = string_null;
 	self.set (&qfields::model, G->string_null);
@@ -123,9 +123,9 @@ void newitems_touch ()
 	if (QCPP_SEQ(self->netname, QSTR(62438, "Power Shield")))
 	{
 		// other.shield_time = 1;
-		Ent (G->other).set (&qfields::shield_time, 1.0f);
+		G->other.set (&qfields::shield_time, 1.0f);
 		// other.shield_finished = time + 30;
-		Ent (G->other).set (&qfields::shield_finished, G->time + 30.0f);
+		G->other.set (&qfields::shield_finished, G->time + 30.0f);
 		// };
 		return;
 	}
@@ -133,11 +133,11 @@ void newitems_touch ()
 	if (QCPP_SEQ(self->netname, QSTR(62439, "Anti-Grav Belt")))
 	{
 		// other.antigrav_time = 1;
-		Ent (G->other).set (&qfields::antigrav_time, 1.0f);
+		G->other.set (&qfields::antigrav_time, 1.0f);
 		// other.antigrav_finished = time + 45;
-		Ent (G->other).set (&qfields::antigrav_finished, G->time + 45.0f);
+		G->other.set (&qfields::antigrav_finished, G->time + 45.0f);
 		// other.gravity = 0.25;
-		Ent (G->other).set (&qfields::gravity, 0.25f);
+		G->other.set (&qfields::gravity, 0.25f);
 		// };
 		return;
 	}
@@ -145,7 +145,7 @@ void newitems_touch ()
 	if (QCPP_SEQ(self->classname, QSTR(62437, "item_sphere")))
 	{
 		// VR_ItemUtil_EntAddItem(other, IID_V_SPHERE);
-		qc::VR_ItemUtil_EntAddItem(G->other.ofs (), G->IID_V_SPHERE_);
+		qc::VR_ItemUtil_EntAddItem(G->other, G->IID_V_SPHERE_);
 		// sphere_spawn();
 		qc::sphere_spawn();
 	}
@@ -163,12 +163,12 @@ void item_powerup_shield ()
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/p_shield.mdl", "progs/shield.mdl", "sound/shield/fadeout.wav", "sound/shield/hit.wav") && VR_Has4("sound/shield/pickup.w
-	t0 = qc::VR_Has4(QSTR(53440, "progs/p_shield.mdl"), QSTR(53439, "progs/shield.mdl"), QSTR(53443, "sound/shield/fadeout.wav"), QSTR(53441, "sound/shield/hit.wav"));
+	t0 = qc::VR_Has4(game::Str (QSTR(53440, "progs/p_shield.mdl")), game::Str (QSTR(53439, "progs/shield.mdl")), game::Str (QSTR(53443, "sound/shield/fadeout.wav")), game::Str (QSTR(53441, "sound/shield/hit.wav")));
 	if (t0 != 0.0f)
 	{
-		F(OFS_RETURN) = qc::VR_Has4(QSTR(53442, "sound/shield/pickup.wav"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+		F(OFS_RETURN) = qc::VR_Has4(game::Str (QSTR(53442, "sound/shield/pickup.wav")), game::Str (QSTR(53425, "")), game::Str (QSTR(53425, "")), game::Str (QSTR(53425, "")));
 	}
-	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), QSTR(62305, "Rogue"));
+	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), game::Str (QSTR(62305, "Rogue")));
 	if (!QI(t0))
 	{
 		return;
@@ -211,7 +211,7 @@ void item_powerup_belt ()
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/beltup.mdl", "sound/belt/fadeout.wav", "sound/belt/pickup.wav", "sound/belt/use.wav"), "Rogue")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(53444, "progs/beltup.mdl"), QSTR(53447, "sound/belt/fadeout.wav"), QSTR(53446, "sound/belt/pickup.wav"), QSTR(53445, "sound/belt/use.wav")), QSTR(62305, "Rogue"));
+	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(game::Str (QSTR(53444, "progs/beltup.mdl")), game::Str (QSTR(53447, "sound/belt/fadeout.wav")), game::Str (QSTR(53446, "sound/belt/pickup.wav")), game::Str (QSTR(53445, "sound/belt/use.wav"))), game::Str (QSTR(62305, "Rogue")));
 	if (!QI(t0))
 	{
 		return;

@@ -470,7 +470,7 @@ void morph_stab2 ()
 		return;
 	}
 	// if(!CanDamage(self.enemy, self))
-	t0 = QI(qc::CanDamage(QI(E(G->self)->enemy.bits ()), G->self.ofs ()));
+	t0 = QI(qc::CanDamage(Ent (QI(E(G->self)->enemy.bits ())), G->self));
 	if (!t0)
 	{
 		// return;
@@ -499,12 +499,12 @@ void morph_stab2 ()
 			return;
 		}
 		// sound(self, CHAN_WEAPON, "enforcer/enfstop.wav", 1, ATTN_STATIC);
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(55590, "enforcer/enfstop.wav"), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::sound(G->self, G->TRUE_, game::Str (QSTR(55590, "enforcer/enfstop.wav")), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// attackDamage = (random() * 10) + 20;
 		t0 = QI(qbi::random() * 10.0f);
 		attackDamage = QF(t0) + 20.0f;
 		// T_Damage(self.enemy, self, self, attackDamage);
-		qc::T_Damage(QI(E(G->self)->enemy.bits ()), G->self.ofs (), G->self.ofs (), attackDamage);
+		qc::T_Damage(Ent (QI(E(G->self)->enemy.bits ())), G->self, G->self, attackDamage);
 		// SpawnBlood (self.enemy.origin, v_forward * 150, 14);
 		qc::SpawnBlood(E(E(G->self)->enemy)->origin, G->v_forward * 150.0f, 14.0f);
 		// };
@@ -839,7 +839,7 @@ void morph_smack ()
 		return;
 	}
 	// if(!CanDamage(self.enemy, self))
-	t0 = QI(qc::CanDamage(QI(E(G->self)->enemy.bits ()), G->self.ofs ()));
+	t0 = QI(qc::CanDamage(Ent (QI(E(G->self)->enemy.bits ())), G->self));
 	if (!t0)
 	{
 		// return;
@@ -860,7 +860,7 @@ void morph_smack ()
 	t0 = QI(qbi::random() * 10.0f);
 	ldmg = QF(t0) + 10.0f;
 	// T_Damage(self.enemy, self, self, ldmg);
-	qc::T_Damage(QI(E(G->self)->enemy.bits ()), G->self.ofs (), G->self.ofs (), ldmg);
+	qc::T_Damage(Ent (QI(E(G->self)->enemy.bits ())), G->self, G->self, ldmg);
 	// makevectors(self.angles);
 	bi::makevectors (E(G->self)->angles);
 	// self.enemy.velocity = v_forward * 100 + '0 0 100';
@@ -1025,7 +1025,7 @@ void morph_fire ()
 	float t0;
 	glm::vec3 org, dir, v0;
 	// if(VR_AimCone_Wait(morph_fire, VR_AIM_NARROW)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(G->morph_fire.num (), G->TRUE_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait(G->morph_fire, G->TRUE_) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -1046,12 +1046,12 @@ void morph_fire ()
 		return;
 	}
 	// dir = normalize(VR_AI_Origin(self.enemy) - self.origin) ;
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
+	QSETV(OFS_RETURN, qc::VR_AI_Origin(self->enemy));
 	dir = qbi::normalize(QV(OFS_RETURN) - self->origin);
 	// LaunchLaser(org, dir);
 	qc::LaunchLaser(org, dir);
 	// if(vlen(VR_AI_Origin(self.enemy) - self.origin) > 400)
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
+	QSETV(OFS_RETURN, qc::VR_AI_Origin(self->enemy));
 	t0 = qbi::vlen(QV(OFS_RETURN) - self->origin) > 400.0f;
 	if (QI(t0))
 	{
@@ -1315,7 +1315,7 @@ void morph_painB7 ()
 }
 
 // rogue_morph.qc:307
-void morph_pain (int, float)
+void morph_pain (Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::morph_pain);
@@ -1352,7 +1352,7 @@ void morph_pain (int, float)
 	// self.pain_finished = time + 2;
 	self.set (&qfields::pain_finished, G->time + 2.0f);
 	// sound(self, CHAN_VOICE, "guard/pain1.wav", 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(62408, "guard/pain1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(62408, "guard/pain1.wav")), 1.0f, G->TRUE_);
 	// if(painChoice > 0.6)
 	if (painChoice > 0.600000024f)
 	{
@@ -1572,7 +1572,7 @@ void morph_die ()
 	const FnFrame frame (fnum::morph_die);
 	const Ent self = game::self ();
 	// sound(self, CHAN_VOICE, "guard/death.wav", 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(62409, "guard/death.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(62409, "guard/death.wav")), 1.0f, G->TRUE_);
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.think = morph_die1;
@@ -1591,14 +1591,14 @@ void morph_wake1 ()
 	// void() morph_wake1 = [ $start01, morph_wake2 ]
 	QCPP_STATE(1.0f, G->morph_wake2);
 	// sound(self, CHAN_VOICE, "guard/see1.wav", 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(62410, "guard/see1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(62410, "guard/see1.wav")), 1.0f, G->TRUE_);
 	// if(self.owner)
 	if (self->owner)
 	{
 		// total_monsters = total_monsters + 1;
 		G->total_monsters = G->total_monsters + 1.0f;
 		// self.owner.childrenSpawned = self.owner.childrenSpawned + 1;
-		Ent (self->owner).set (&qfields::childrenSpawned, E(self->owner)->childrenSpawned + 1.0f);
+		self->owner.set (&qfields::childrenSpawned, E(self->owner)->childrenSpawned + 1.0f);
 		// WriteByte(MSG_BROADCAST, SVC_UPDATESTAT);
 		qc::WriteByte(G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// WriteByte(MSG_BROADCAST, STAT_TOTALMONSTERS);
@@ -1890,68 +1890,68 @@ void morph_wake31 ()
 }
 
 // rogue_morph.qc:435
-void morph_setup (int theMorph)
+void morph_setup (Ent theMorph)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::morph_setup);
 	// theMorph.solid = SOLID_SLIDEBOX;
-	Ent (theMorph).set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	theMorph.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// theMorph.movetype = MOVETYPE_STEP;
-	Ent (theMorph).set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	theMorph.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// theMorph.takedamage = DAMAGE_NO;
-	Ent (theMorph).set (&qfields::takedamage, 0.0f);
+	theMorph.set (&qfields::takedamage, 0.0f);
 	// theMorph.flags = theMorph.flags | FL_MONSTER;
-	Ent (theMorph).set (&qfields::flags, (float)((int)E(theMorph)->flags | (int)G->FL_MONSTER_));
+	theMorph.set (&qfields::flags, (float)((int)E(theMorph)->flags | (int)G->FL_MONSTER_));
 	// theMorph.ideal_yaw = theMorph.angles * '0 1 0';
-	Ent (theMorph).set (&qfields::ideal_yaw, qdot(E(theMorph)->angles, glm::vec3(0.0f, 1.0f, 0.0f)));
+	theMorph.set (&qfields::ideal_yaw, qdot(E(theMorph)->angles, glm::vec3(0.0f, 1.0f, 0.0f)));
 	// if(!theMorph.yaw_speed)
 	if (!QI(E(theMorph)->yaw_speed))
 	{
 		// theMorph.yaw_speed = 20;
-		Ent (theMorph).set (&qfields::yaw_speed, 20.0f);
+		theMorph.set (&qfields::yaw_speed, 20.0f);
 	}
 	// theMorph.view_ofs = '0 0 25';
-	Ent (theMorph).set (&qfields::view_ofs, glm::vec3(0.0f, 0.0f, 25.0f));
+	theMorph.set (&qfields::view_ofs, glm::vec3(0.0f, 0.0f, 25.0f));
 	// theMorph.frame = $start01;
-	Ent (theMorph).set (&qfields::frame, 1.0f);
+	theMorph.set (&qfields::frame, 1.0f);
 	// setmodel(theMorph, theMorph.model);
-	bi::setmodel (Ent (theMorph), E(theMorph)->model);
+	bi::setmodel (theMorph, E(theMorph)->model);
 	// setsize(theMorph, VEC_HULL_MIN, VEC_HULL_MAX);
-	bi::setsize (Ent (theMorph), G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
+	bi::setsize (theMorph, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
 	// theMorph.th_stand = morph_stand1;
-	Ent (theMorph).set (&qfields::th_stand, G->morph_stand1);
+	theMorph.set (&qfields::th_stand, G->morph_stand1);
 	// theMorph.th_walk = morph_walk1;
-	Ent (theMorph).set (&qfields::th_walk, G->morph_walk1);
+	theMorph.set (&qfields::th_walk, G->morph_walk1);
 	// theMorph.th_run = morph_run1;
-	Ent (theMorph).set (&qfields::th_run, G->morph_run1);
+	theMorph.set (&qfields::th_run, G->morph_run1);
 	// theMorph.th_missile = morph_fire1;
-	Ent (theMorph).set (&qfields::th_missile, G->morph_fire1);
+	theMorph.set (&qfields::th_missile, G->morph_fire1);
 	// theMorph.th_melee = morph_attack;
-	Ent (theMorph).set (&qfields::th_melee, G->morph_attack);
+	theMorph.set (&qfields::th_melee, G->morph_attack);
 	// theMorph.th_pain = morph_pain;
-	Ent (theMorph).set (&qfields::th_pain, G->morph_pain);
+	theMorph.set (&qfields::th_pain, G->morph_pain);
 	// theMorph.th_die = morph_die;
-	Ent (theMorph).set (&qfields::th_die, G->morph_die);
+	theMorph.set (&qfields::th_die, G->morph_die);
 	// if(theMorph.owner)
 	if (E(theMorph)->owner)
 	{
 		// theMorph.effects = 0;
-		Ent (theMorph).set (&qfields::effects, 0.0f);
+		theMorph.set (&qfields::effects, 0.0f);
 		// theMorph.health = 200;
-		Ent (theMorph).set (&qfields::health, 200.0f);
+		theMorph.set (&qfields::health, 200.0f);
 		// theMorph.spawnflags = theMorph.owner.spawnflags;
-		Ent (theMorph).set (&qfields::spawnflags, E(E(theMorph)->owner)->spawnflags);
+		theMorph.set (&qfields::spawnflags, E(E(theMorph)->owner)->spawnflags);
 		// else
 		// theMorph.effects = theMorph.effects | EF_DIMLIGHT;
 	}
 	else
 	{
-		Ent (theMorph).set (&qfields::effects, (float)((int)E(theMorph)->effects | (int)G->FL_CLIENT_));
+		theMorph.set (&qfields::effects, (float)((int)E(theMorph)->effects | (int)G->FL_CLIENT_));
 		// theMorph.health = 2000;
-		Ent (theMorph).set (&qfields::health, 2000.0f);
+		theMorph.set (&qfields::health, 2000.0f);
 		// theMorph.skin = 2;
 	}
-	Ent (theMorph).set (&qfields::skin, 2.0f);
+	theMorph.set (&qfields::skin, 2.0f);
 	// };
 }
 
@@ -1963,11 +1963,11 @@ void morph_wake ()
 	const Ent self = game::self ();
 	float t0;
 	// if(isSpawnPointEmpty(self))
-	t0 = qc::isSpawnPointEmpty(G->self.ofs ()) != 0.0f;
+	t0 = qc::isSpawnPointEmpty(G->self) != 0.0f;
 	if (QI(t0))
 	{
 		// morph_setup(self);
-		qc::morph_setup(G->self.ofs ());
+		qc::morph_setup(G->self);
 		// self.think = morph_wake1;
 		self.set (&qfields::think, G->morph_wake1);
 		// else
@@ -2051,7 +2051,7 @@ void morph_teleport ()
 	// theChild.classname = "monster_morph";
 	Ent (theChild).set (&qfields::classname, game::Str (QSTR(53776, "monster_morph")));
 	// morph_setup (theChild);
-	qc::morph_setup(theChild);
+	qc::morph_setup(Ent (theChild));
 	// setorigin(theChild, theDest.origin);
 	bi::setorigin (Ent (theChild), E(theDest)->origin);
 	// droptofloor();
@@ -2077,12 +2077,12 @@ void monster_morph ()
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/laser.mdl", "progs/morph_az.mdl", "progs/morph_eg.mdl", "progs/morph_gr.mdl") && VR_Has4("sound/enforcer/enfire.wav", "s
-	t0 = qc::VR_Has4(QSTR(55587, "progs/laser.mdl"), QSTR(62411, "progs/morph_az.mdl"), QSTR(56456, "progs/morph_eg.mdl"), QSTR(62412, "progs/morph_gr.mdl"));
+	t0 = qc::VR_Has4(game::Str (QSTR(55587, "progs/laser.mdl")), game::Str (QSTR(62411, "progs/morph_az.mdl")), game::Str (QSTR(56456, "progs/morph_eg.mdl")), game::Str (QSTR(62412, "progs/morph_gr.mdl")));
 	if (t0 != 0.0f)
 	{
-		F(OFS_RETURN) = qc::VR_Has4(QSTR(62413, "sound/enforcer/enfire.wav"), QSTR(62414, "sound/guard/death.wav"), QSTR(62415, "sound/guard/pain1.wav"), QSTR(62416, "sound/guard/see1.wav"));
+		F(OFS_RETURN) = qc::VR_Has4(game::Str (QSTR(62413, "sound/enforcer/enfire.wav")), game::Str (QSTR(62414, "sound/guard/death.wav")), game::Str (QSTR(62415, "sound/guard/pain1.wav")), game::Str (QSTR(62416, "sound/guard/see1.wav")));
 	}
-	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), QSTR(62305, "Rogue"));
+	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), game::Str (QSTR(62305, "Rogue")));
 	if (!QI(t0))
 	{
 		return;
@@ -2739,7 +2739,7 @@ void morph_painB7 ()
 void morph_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::morph_pain (I(OFS_PARM0), F(OFS_PARM1));
+	qc::morph_pain (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void morph_die1 ()
@@ -3057,7 +3057,7 @@ void morph_wake31 ()
 void morph_setup ()
 {
 	float *const qg = qcvm->globals;
-	qc::morph_setup (I(OFS_PARM0));
+	qc::morph_setup (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void morph_wake ()

@@ -458,12 +458,12 @@ void ad_fred_fireweapon (glm::vec3 ad_weapofs)
 		if (self->cnt == 1.0f)
 		{
 			// self.ad_attack_track = ad_SUB_Tracking(self.enemy.origin, ad_weapofs, self.enemy, self.ad_attack_speed);
-			self.set (&qfields::ad_attack_track, qc::ad_SUB_Tracking(E(self->enemy)->origin, ad_weapofs, QI(self->enemy.bits ()), self->ad_attack_speed));
+			self.set (&qfields::ad_attack_track, qc::ad_SUB_Tracking(E(self->enemy)->origin, ad_weapofs, self->enemy, self->ad_attack_speed));
 			// else self.ad_attack_track = ad_SUB_Tracking(self.ad_attack_track, ad_weapofs, self.enemy, self.ad_attack_speed);
 		}
 		else
 		{
-			self.set (&qfields::ad_attack_track, qc::ad_SUB_Tracking(self->ad_attack_track, ad_weapofs, QI(self->enemy.bits ()), self->ad_attack_speed));
+			self.set (&qfields::ad_attack_track, qc::ad_SUB_Tracking(self->ad_attack_track, ad_weapofs, self->enemy, self->ad_attack_speed));
 			// ad_dir = normalize(self.ad_attack_track - ad_org);
 		}
 		ad_dir = qbi::normalize(self->ad_attack_track - ad_org);
@@ -482,14 +482,14 @@ void ad_fred_fireweapon (glm::vec3 ad_weapofs)
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// sound (self, ad_CHAN_WEAPON, ad_SOUND_LASER_FIRE, 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->TRUE_, G->ad_SOUND_LASER_FIRE, 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, Str (G->ad_SOUND_LASER_FIRE), 1.0f, G->TRUE_);
 		// ad_launch_projectile(ad_org, ad_dir, ad_CT_PROJ_LASER, self.ad_attack_speed);
 		qc::ad_launch_projectile(ad_org, ad_dir, G->ad_CT_PROJ_LASER, self->ad_attack_speed);
 		// };
 		return;
 	}
 	// sound (self, ad_CHAN_WEAPON, "weapons/rocket1i.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(56741, "weapons/rocket1i.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, Str (QSTR(56741, "weapons/rocket1i.wav")), 1.0f, G->TRUE_);
 	// ad_launch_projectile(ad_org, ad_dir, ad_CT_PROJ_MONNG, self.ad_attack_speed);
 	qc::ad_launch_projectile(ad_org, ad_dir, G->ad_CT_PROJ_MONNG, self->ad_attack_speed);
 	// };
@@ -509,7 +509,7 @@ void ad_fred_sfire1 ()
 	t0 = (G->time + 0.5f) + (G->ad_skill * 0.5f);
 	self.set (&qfields::ad_pain_finished, t0);
 	// sound (self, ad_CHAN_WEAPON, "freddie/stfire.wav", 1, ad_ATTN_NORM);};
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(69048, "freddie/stfire.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, Str (QSTR(69048, "freddie/stfire.wav")), 1.0f, G->TRUE_);
 }
 
 // ad/ad_mon_freddie.qc:131
@@ -617,7 +617,7 @@ void ad_fred_standfire (glm::vec3 ad_weapofs)
 	}
 	else
 	{
-		t0 = qc::ad_visxray(QI(self->enemy.bits ()), ad_weapofs, glm::vec3(0.0f, 0.0f, 0.0f), G->cVR_OffHand) != 0.0f;
+		t0 = qc::ad_visxray(self->enemy, ad_weapofs, glm::vec3(0.0f, 0.0f, 0.0f), G->cVR_OffHand) != 0.0f;
 		if (QI(t0))
 		{
 			// self.cnt = self.cnt + 1;
@@ -1039,7 +1039,7 @@ void ad_fred_blade (float ad_side)
 		return;
 	}
 	// if (!ad_CanDamage (self.enemy, self)) return;
-	t0 = QI(qc::ad_CanDamage(QI(E(G->self)->enemy.bits ()), G->self.ofs ()));
+	t0 = QI(qc::ad_CanDamage(Ent (QI(E(G->self)->enemy.bits ())), G->self));
 	if (!t0)
 	{
 		return;
@@ -1047,10 +1047,10 @@ void ad_fred_blade (float ad_side)
 	// if (self.ad_poisonous) ad_PoisonDeBuff(self.enemy);
 	if (E(G->self)->ad_poisonous != 0.0f)
 	{
-		qc::ad_PoisonDeBuff(QI(E(G->self)->enemy.bits ()));
+		qc::ad_PoisonDeBuff(Ent (QI(E(G->self)->enemy.bits ())));
 	}
 	// sound (self, ad_CHAN_WEAPON, "freddie/mangle.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(69133, "freddie/mangle.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, Str (QSTR(69133, "freddie/mangle.wav")), 1.0f, G->TRUE_);
 	// ad_ldmg = (random() + random() + random()) * 15;
 	t0 = QI(qbi::random());
 	t0 = QI(QF(t0) + qbi::random());
@@ -1062,11 +1062,11 @@ void ad_fred_blade (float ad_side)
 		ad_ldmg = 1.0f;
 	}
 	// ad_T_Damage (self.enemy, self, self, ad_ldmg, ad_DAMARMOR);
-	qc::ad_T_Damage(QI(E(G->self)->enemy.bits ()), G->self.ofs (), G->self.ofs (), ad_ldmg, G->TRUE_);
+	qc::ad_T_Damage(Ent (QI(E(G->self)->enemy.bits ())), G->self, G->self, ad_ldmg, G->TRUE_);
 	// ad_SpawnMeatSpray (self, self.enemy, ad_side);
-	qc::ad_SpawnMeatSpray(G->self.ofs (), QI(E(G->self)->enemy.bits ()), ad_side);
+	qc::ad_SpawnMeatSpray(G->self, Ent (QI(E(G->self)->enemy.bits ())), ad_side);
 	// ad_SpawnMeatSpray (self, self.enemy, ad_side);
-	qc::ad_SpawnMeatSpray(G->self.ofs (), QI(E(G->self)->enemy.bits ()), ad_side);
+	qc::ad_SpawnMeatSpray(G->self, Ent (QI(E(G->self)->enemy.bits ())), ad_side);
 	// };
 }
 
@@ -1079,7 +1079,7 @@ void ad_fred_bswing1 ()
 	QCPP_STATE(98.0f, G->ad_fred_bswing2);
 	qc::ad_ai_faceforward (20.0f);
 	// sound (self, ad_CHAN_WEAPON, "freddie/sawstart.wav", 1, ad_ATTN_NORM);};
-	qc::sound (G->self.ofs (), G->TRUE_, QSTR(69134, "freddie/sawstart.wav"), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->TRUE_, Str (QSTR(69134, "freddie/sawstart.wav")), 1.0f, G->TRUE_);
 }
 
 // ad/ad_mon_freddie.qc:285
@@ -1224,7 +1224,7 @@ void ad_fred_fswing1 ()
 	QCPP_STATE(77.0f, G->ad_fred_fswing2);
 	qc::ad_ai_faceforward (8.0f);
 	// sound (self, ad_CHAN_WEAPON, "freddie/sawstart.wav", 1, ad_ATTN_NORM);};
-	qc::sound (G->self.ofs (), G->TRUE_, QSTR(69134, "freddie/sawstart.wav"), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->TRUE_, Str (QSTR(69134, "freddie/sawstart.wav")), 1.0f, G->TRUE_);
 }
 
 // ad/ad_mon_freddie.qc:303
@@ -1629,7 +1629,7 @@ void ad_fred_painb5 ()
 }
 
 // ad/ad_mon_freddie.qc:363
-void ad_fred_pain (int, int ad_attacker, float ad_damage)
+void ad_fred_pain (Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_fred_pain);
@@ -1644,12 +1644,12 @@ void ad_fred_pain (int, int ad_attacker, float ad_damage)
 		t0 = qbi::random() < 0.5f;
 		if (QI(t0))
 		{
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_pain_sound.bits ()), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
 			// else sound (self, ad_CHAN_VOICE, self.ad_pain_sound2, 1, ad_ATTN_NORM);
 		}
 		else
 		{
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_pain_sound2.bits ()), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, self->ad_pain_sound2, 1.0f, G->TRUE_);
 			// if (self.ad_pain_check == 1) {
 		}
 		if (self->ad_pain_check == 1.0f)
@@ -2009,7 +2009,7 @@ void ad_fred_explode ()
 	const FnFrame frame (fnum::ad_fred_explode);
 	int t0;
 	// ad_entity_hide (self);
-	qc::ad_entity_hide(G->self.ofs ());
+	qc::ad_entity_hide(G->self);
 	// self.max_health = ad_MON_GIBFOUNTAIN;
 	game::self ().set (&qfields::max_health, G->CONTENT_WATER_);
 	// self.health = -100;
@@ -2025,9 +2025,9 @@ void ad_fred_explode ()
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_z);
 	qc::WriteCoord(G->cVR_OffHand, E(G->self)->origin.z);
 	// ad_T_RadiusDamage (self, self, self.ad_death_dmg, world, ad_DAMAGEALL);
-	qc::ad_T_RadiusDamage(G->self.ofs (), G->self.ofs (), E(G->self)->ad_death_dmg, G->world.ofs (), G->FL_CLIENT_);
+	qc::ad_T_RadiusDamage(G->self, G->self, E(G->self)->ad_death_dmg, G->world, G->FL_CLIENT_);
 	// ad_SpawnExplosion(ad_EXPLODE_BIG, self.origin, self.ad_death_sound2);
-	qc::ad_SpawnExplosion(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, E(G->self)->origin, QI(E(G->self)->ad_death_sound2.bits ()));
+	qc::ad_SpawnExplosion(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, E(G->self)->origin, Str (QI(E(G->self)->ad_death_sound2.bits ())));
 	// ad_SpawnProjectileSmoke(self.origin, 200, 250, 100);
 	qc::ad_SpawnProjectileSmoke(E(G->self)->origin, 200.0f, 250.0f, 100.0f);
 	// ad_SpawnProjectileSmoke(self.origin, 200, 250, 100);
@@ -2065,7 +2065,7 @@ void ad_fred_die ()
 	if (!QI(E(G->self)->ad_gibbed))
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_death_sound, 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->ad_death_sound.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QI(E(G->self)->ad_death_sound.bits ())), 1.0f, G->TRUE_);
 		// ad_fred_death1 ();
 		qc::ad_fred_death1();
 	}
@@ -2911,7 +2911,7 @@ void ad_fred_painb5 ()
 void ad_fred_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_fred_pain (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	qc::ad_fred_pain (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void ad_fred_death1 ()

@@ -39,7 +39,7 @@ namespace qc
 {
 
 // vr_hitstagger.qc:27
-float VR_HitStagger_Head (int e, glm::vec3 xAt)
+float VR_HitStagger_Head (Ent e, glm::vec3 xAt)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HitStagger_Head);
@@ -62,7 +62,7 @@ float VR_HitStagger_Head (int e, glm::vec3 xAt)
 }
 
 // vr_hitstagger.qc:41
-float VR_HitStagger_Chance (int e, float xImpact, float xDamage)
+float VR_HitStagger_Chance (Ent e, float xImpact, float xDamage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HitStagger_Chance);
@@ -106,13 +106,13 @@ float VR_HitStagger_Chance (int e, float xImpact, float xDamage)
 	}
 	// return p * max(0, cvar_hget(cvarh_vr_hit_stagger_chance)) * max(0, monstergroupget(e, MGP_STAGGER)) * VR_Poise_Factor(e);
 	t0 = p * qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_hit_stagger_chance));
-	t0 = t0 * qbi::max_(0.0f, bi::monstergroupget (Ent (e), G->IID_HORN_OF_CONJURING_));
+	t0 = t0 * qbi::max_(0.0f, bi::monstergroupget (e, G->IID_HORN_OF_CONJURING_));
 	t0 = t0 * qc::VR_Poise_Factor(e);
 	return t0;
 }
 
 // vr_hitstagger.qc:61
-float VR_HitStagger_Can (int e, int xBy)
+float VR_HitStagger_Can (Ent e, Ent xBy)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HitStagger_Can);
@@ -180,7 +180,7 @@ float VR_HitStagger_Can (int e, int xBy)
 }
 
 // vr_hitstagger.qc:76
-float VR_HitStagger_Try (int e, int xBy, glm::vec3 xDir, float xImpact, float xDamage, int xWhat)
+float VR_HitStagger_Try (Ent e, Ent xBy, glm::vec3 xDir, float xImpact, float xDamage, game::Str xWhat)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HitStagger_Try);
@@ -196,7 +196,7 @@ float VR_HitStagger_Try (int e, int xBy, glm::vec3 xDir, float xImpact, float xD
 	// float chance = VR_HitStagger_Chance(e, xImpact, xDamage);
 	chance = qc::VR_HitStagger_Chance(e, xImpact, xDamage);
 	// e.vr_hst_last_chance = chance; // (the tests compare them: vr_systems_test 16)
-	Ent (e).set (&qfields::vr_hst_last_chance, chance);
+	e.set (&qfields::vr_hst_last_chance, chance);
 	// float roll = random();
 	roll = qbi::random();
 	// float loud = vr_hst_test || cvar_hget(cvarh_vr_knockdown_debug);
@@ -234,7 +234,7 @@ float VR_HitStagger_Try (int e, int xBy, glm::vec3 xDir, float xImpact, float xD
 	// e.vr_hst_next = time + max(0, cvar_hget(cvarh_vr_hit_stagger_cooldown));
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_hit_stagger_cooldown);
 	F(OFS_RETURN) = qbi::max_(0.0f, F(OFS_RETURN));
-	Ent (e).set (&qfields::vr_hst_next, G->time + F(OFS_RETURN));
+	e.set (&qfields::vr_hst_next, G->time + F(OFS_RETURN));
 	// VR_Manhandle_Shaken(e); // (a hand's hold may knock it down a moment: vr_foegrab_manhandle_stagger)
 	qc::VR_Manhandle_Shaken(e);
 	// float push = min(1.25, max(0.5, xImpact)) * max(0, cvar_hget(cvarh_vr_hit_stagger_push));
@@ -242,7 +242,7 @@ float VR_HitStagger_Try (int e, int xBy, glm::vec3 xDir, float xImpact, float xD
 	push = t0 * qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_hit_stagger_push));
 	// float bashPush = cvar_hget(cvarh_vr_bash_push) * push * max(0, monstergroupget(e, MGP_PUSH)); // (its group's push)
 	t0 = qbi::cvar_hget(G->cvarh_vr_bash_push) * push;
-	bashPush = t0 * qbi::max_(0.0f, bi::monstergroupget (Ent (e), G->IID_EMPATHY_SHIELDS_));
+	bashPush = t0 * qbi::max_(0.0f, bi::monstergroupget (e, G->IID_EMPATHY_SHIELDS_));
 	// VR_Push(e, xDir, 520 * bashPush, 140 * bashPush);
 	qc::VR_Push(e, xDir, 520.0f * bashPush, 140.0f * bashPush);
 	// if(cvar_hget(cvarh_vr_knockdown) && e.vr_kd_chance_h && !(e.flags & (FL_FLY | FL_SWIM)) && canragdoll(e) &&
@@ -256,18 +256,18 @@ float VR_HitStagger_Try (int e, int xBy, glm::vec3 xDir, float xImpact, float xD
 	t0 = t0 && QF(t1);
 	if (QI(t0))
 	{
-		bi::canragdoll (Ent (e));
+		bi::canragdoll (e);
 	}
 	t0 = t0 && F(OFS_RETURN);
 	if (QI(t0))
 	{
 		// ragdollcanstagger(e))
-		bi::ragdollcanstagger (Ent (e));
+		bi::ragdollcanstagger (e);
 	}
 	if (t0 && F(OFS_RETURN))
 	{
 		// float kd = monstergroupget(e, MGP_SHOVE) * VR_Poise_Factor(e) * max(0, cvar_hget(cvarh_vr_knockdown_chance)) *
-		t0 = bi::monstergroupget (Ent (e), G->IID_WETSUIT_);
+		t0 = bi::monstergroupget (e, G->IID_WETSUIT_);
 		t0 = t0 * qc::VR_Poise_Factor(e);
 		t0 = t0 * qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_knockdown_chance));
 		// min(1.5, xImpact) * VR_KD_Scale(e);
@@ -304,15 +304,15 @@ float VR_HitStagger_Try (int e, int xBy, glm::vec3 xDir, float xImpact, float xD
 	if (t0 && QF(t1))
 	{
 		// self = e;
-		G->self = Ent (e);
+		G->self = e;
 		// e.pain_finished = 0;
-		Ent (e).set (&qfields::pain_finished, 0.0f);
+		e.set (&qfields::pain_finished, 0.0f);
 		// e.th_pain(xBy, xDamage);
 		QCALLD(E(e)->th_pain, xBy, xDamage);
 		// e.attack_finished = max(e.attack_finished, time + VR_HST_PAIN_TIME * push / VR_Attr_Mult(e, VR_ATTR_ST_RECOVER)); // (an elite sooner: vr_elite_recover)
 		t0 = G->VR_BLADE_FROM_AXE_ * push;
 		t0 = t0 / qc::VR_Attr_Mult(e, G->MOVETYPE_BOUNCE_);
-		Ent (e).set (&qfields::attack_finished, qbi::max_(E(e)->attack_finished, G->time + t0));
+		e.set (&qfields::attack_finished, qbi::max_(E(e)->attack_finished, G->time + t0));
 		// self = oldSelf;
 		G->self = Ent (oldSelf);
 		// else if(VR_AD_Code(e) && !e.vr_knockdown)
@@ -344,7 +344,7 @@ float VR_HitStagger_Try (int e, int xBy, glm::vec3 xDir, float xImpact, float xD
 }
 
 // vr_hitstagger.qc:151
-float VR_HitStagger_Melee (int e, int xBy, glm::vec3 xDir, float xDamage, float xHead)
+float VR_HitStagger_Melee (Ent e, Ent xBy, glm::vec3 xDir, float xDamage, float xHead)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HitStagger_Melee);
@@ -367,11 +367,11 @@ float VR_HitStagger_Melee (int e, int xBy, glm::vec3 xDir, float xDamage, float 
 	{
 		ternary = QSTR(54339, "a blow");
 	}
-	return qc::VR_HitStagger_Try(e, xBy, xDir, impact, xDamage, ternary);
+	return qc::VR_HitStagger_Try(e, xBy, xDir, impact, xDamage, game::Str (ternary));
 }
 
 // vr_hitstagger.qc:163
-float VR_HitStagger_Throw (int e, int xBy, glm::vec3 xDir, float xMass, float xSpeed, float xDamage)
+float VR_HitStagger_Throw (Ent e, Ent xBy, glm::vec3 xDir, float xMass, float xSpeed, float xDamage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HitStagger_Throw);
@@ -387,7 +387,7 @@ float VR_HitStagger_Throw (int e, int xBy, glm::vec3 xDir, float xMass, float xS
 	G->vr_hst_impact = G->TRUE_;
 	// float r = VR_HitStagger_Try(e, xBy, xDir, impact, xDamage, sprintf("a throw (%.1f kg, %.0f kg m/s)", xMass, momentum));
 	bi::sprintf (QSTRS(63800, "a throw (%.1f kg, %.0f kg m/s)"), xMass, momentum);
-	r = qc::VR_HitStagger_Try(e, xBy, xDir, impact, xDamage, QI(F(OFS_RETURN)));
+	r = qc::VR_HitStagger_Try(e, xBy, xDir, impact, xDamage, game::Str (QI(F(OFS_RETURN))));
 	// vr_hst_impact = FALSE;
 	G->vr_hst_impact = G->cVR_OffHand;
 	// return r;
@@ -401,31 +401,31 @@ namespace qct
 void VR_HitStagger_Head ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_HitStagger_Head (I(OFS_PARM0), QV(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_HitStagger_Head (Ent (I(OFS_PARM0)), QV(OFS_PARM1));
 }
 void VR_HitStagger_Chance ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_HitStagger_Chance (I(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2));
+	F(OFS_RETURN) = qc::VR_HitStagger_Chance (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2));
 }
 void VR_HitStagger_Can ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_HitStagger_Can (I(OFS_PARM0), I(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_HitStagger_Can (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
 }
 void VR_HitStagger_Try ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_HitStagger_Try (I(OFS_PARM0), I(OFS_PARM1), QV(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4), I(OFS_PARM5));
+	F(OFS_RETURN) = qc::VR_HitStagger_Try (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), QV(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4), game::Str (I(OFS_PARM5)));
 }
 void VR_HitStagger_Melee ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_HitStagger_Melee (I(OFS_PARM0), I(OFS_PARM1), QV(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4));
+	F(OFS_RETURN) = qc::VR_HitStagger_Melee (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), QV(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4));
 }
 void VR_HitStagger_Throw ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_HitStagger_Throw (I(OFS_PARM0), I(OFS_PARM1), QV(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4), F(OFS_PARM5));
+	F(OFS_RETURN) = qc::VR_HitStagger_Throw (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), QV(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4), F(OFS_PARM5));
 }
 } // namespace qct

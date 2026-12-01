@@ -114,7 +114,7 @@ void ad_breakable_checkfloor ()
 	if (self->ad_pain_finished > G->time)
 	{
 		// ad_ent_floorcheck(self, ad_FLOOR_TRACE_BREAK);
-		qc::ad_ent_floorcheck(G->self.ofs (), G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
+		qc::ad_ent_floorcheck(G->self, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
 		// self.think = ad_breakable_checkfloor;
 		self.set (&qfields::think, G->ad_breakable_checkfloor);
 		// self.nextthink = time + 0.1;
@@ -186,14 +186,14 @@ void ad_breakable_touch ()
 	// if (self.ad_touchedvoid) { ad_entity_remove(self,0.1); return; }
 	if (E(G->self)->ad_touchedvoid != 0.0f)
 	{
-		qc::ad_entity_remove(G->self.ofs (), 0.100000001f);
+		qc::ad_entity_remove(G->self, 0.100000001f);
 		return;
 	}
 	// if (ad_check_skycontent(self.origin)) {ad_entity_remove(self, 0.1); return;}
 	t0 = qc::ad_check_skycontent(E(G->self)->origin) != 0.0f;
 	if (QI(t0))
 	{
-		qc::ad_entity_remove(G->self.ofs (), 0.100000001f);
+		qc::ad_entity_remove(G->self, 0.100000001f);
 		return;
 	}
 	// if (other.ad_classtype == ad_CT_FUNCBREAKOBJ) return; // Ignore other breakables
@@ -239,7 +239,7 @@ void ad_breakable_touch ()
 			}
 			else
 			{
-				qc::ad_T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), E(E(G->self)->owner)->dmg, G->TRUE_);
+				qc::ad_T_Damage(G->other, G->self, G->self, E(E(G->self)->owner)->dmg, G->TRUE_);
 				// self.count = self.count - 1;
 			}
 		}
@@ -254,26 +254,26 @@ void ad_breakable_touch ()
 		// if (self.lip < 1) sound(self, ad_CHAN_VOICE, self.owner.noise1, 1, ad_ATTN_BREAK);
 		if (E(G->self)->lip < 1.0f)
 		{
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(E(G->self)->owner)->noise1.bits ()), 1.0f, G->VR_ATT_DAGGER_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QI(E(E(G->self)->owner)->noise1.bits ())), 1.0f, G->VR_ATT_DAGGER_);
 			// };
 			return;
 		}
 		// else if (self.lip < 2) sound(self, ad_CHAN_VOICE, self.owner.noise2, 1, ad_ATTN_BREAK);
 		if (E(G->self)->lip < 2.0f)
 		{
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(E(G->self)->owner)->noise2.bits ()), 1.0f, G->VR_ATT_DAGGER_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QI(E(E(G->self)->owner)->noise2.bits ())), 1.0f, G->VR_ATT_DAGGER_);
 			// };
 			return;
 		}
 		// else if (self.lip < 3) sound(self, ad_CHAN_VOICE, self.owner.noise3, 1, ad_ATTN_BREAK);
 		if (E(G->self)->lip < 3.0f)
 		{
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(E(G->self)->owner)->noise3.bits ()), 1.0f, G->VR_ATT_DAGGER_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QI(E(E(G->self)->owner)->noise3.bits ())), 1.0f, G->VR_ATT_DAGGER_);
 			// };
 			return;
 		}
 		// else sound(self, ad_CHAN_VOICE, self.owner.noise4, 1, ad_ATTN_BREAK);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(E(G->self)->owner)->noise4.bits ()), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QI(E(E(G->self)->owner)->noise4.bits ())), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// };
 }
@@ -284,7 +284,7 @@ void ad_funcbreakable_delayexplode ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_funcbreakable_delayexplode);
 	// ad_T_RadiusDamage (self.ad_attachment, self.ad_attachment, self.dmg, self.ad_attachment, ad_DAMAGEALL);
-	qc::ad_T_RadiusDamage (QI (E(G->self)->ad_attachment.bits ()), QI (E(G->self)->ad_attachment.bits ()), E(G->self)->dmg, QI (E(G->self)->ad_attachment.bits ()), G->FL_CLIENT_);
+	qc::ad_T_RadiusDamage (Ent (QI (E(G->self)->ad_attachment.bits ())), Ent (QI (E(G->self)->ad_attachment.bits ())), E(G->self)->dmg, Ent (QI (E(G->self)->ad_attachment.bits ())), G->FL_CLIENT_);
 	// };
 }
 
@@ -312,7 +312,7 @@ void ad_funcbreakable_use ()
 	if (!QI((float)((int)self->spawnflags & (int)G->FL_CLIENT_)))
 	{
 		// sound (self.ad_attachment, ad_CHAN_BODY, self.noise, 1, ad_ATTN_NORM);
-		qc::sound(QI(self->ad_attachment.bits ()), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
+		qc::sound(self->ad_attachment, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, self->noise, 1.0f, G->TRUE_);
 	}
 	// if (self.ad_classtype == ad_CT_FUNCBREAK) {
 	if (self->ad_classtype == G->ad_CT_FUNCBREAK)
@@ -342,7 +342,7 @@ void ad_funcbreakable_use ()
 		if (self->ad_brkpuff != 0.0f)
 		{
 			// ad_SpawnExplosion(ad_EXPLODE_BURST_SMOKE, self.origin, "");
-			qc::ad_SpawnExplosion(G->IID_EARTHQUAKE_, self->origin, QSTR(53425, ""));
+			qc::ad_SpawnExplosion(G->IID_EARTHQUAKE_, self->origin, game::Str (QSTR(53425, "")));
 			// if (random() > 0.5) ad_SpawnProjectileSmoke(self.origin, 200, 50, 250);
 			t0 = qbi::random() > 0.5f;
 			if (QI(t0))
@@ -457,7 +457,7 @@ void ad_funcbreakable_use ()
 		qc::ad_SUB_UseTargets();
 	}
 	// ad_clear_trigstrs(self);
-	qc::ad_clear_trigstrs(G->self.ofs ());
+	qc::ad_clear_trigstrs(G->self);
 	// if (self.spawnflags & ad_BREAK_MOVEDIR) { ad_dirvec = self.movedir; }
 	if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_) != 0.0f)
 	{
@@ -474,7 +474,7 @@ void ad_funcbreakable_use ()
 	{
 		if (E(self->ad_activate)->ad_bsporigin != 0.0f)
 		{
-			ad_dirorg = qc::ad_bmodel_origin(QI(self->ad_activate.bits ()));
+			ad_dirorg = qc::ad_bmodel_origin(self->ad_activate);
 			// else ad_dirorg = self.ad_activate.origin;
 		}
 		else
@@ -490,7 +490,7 @@ void ad_funcbreakable_use ()
 		// if (self.ad_bsporigin) ad_spawn_arrow(ad_bmodel_origin(self), ad_dirvec, 0);
 		if (self->ad_bsporigin != 0.0f)
 		{
-			qc::ad_spawn_arrow(qc::ad_bmodel_origin(G->self.ofs ()), ad_dirvec, 0.0f);
+			qc::ad_spawn_arrow(qc::ad_bmodel_origin(G->self), ad_dirvec, 0.0f);
 			// else ad_spawn_arrow(self.origin, ad_dirvec, 0);
 		}
 		else
@@ -565,13 +565,13 @@ void ad_funcbreakable_use ()
 			// ad_newmis = spawn();
 			G->ad_newmis = Ent (bi::spawn ().ofs ());
 			// ad_newmis.classname = "rubble";
-			Ent (G->ad_newmis).set (&qfields::classname, game::Str (QSTR(62283, "rubble")));
+			G->ad_newmis.set (&qfields::classname, game::Str (QSTR(62283, "rubble")));
 			// ad_newmis.ad_classtype = ad_CT_FUNCBREAKOBJ;
-			Ent (G->ad_newmis).set (&qfields::ad_classtype, G->ad_CT_FUNCBREAKOBJ);
+			G->ad_newmis.set (&qfields::ad_classtype, G->ad_CT_FUNCBREAKOBJ);
 			// ad_newmis.ad_classgroup = ad_CG_TEMPENT;
-			Ent (G->ad_newmis).set (&qfields::ad_classgroup, G->ad_CG_TEMPENT);
+			G->ad_newmis.set (&qfields::ad_classgroup, G->ad_CG_TEMPENT);
 			// ad_newmis.owner = self;
-			Ent (G->ad_newmis).set (&qfields::owner, G->self);
+			G->ad_newmis.set (&qfields::owner, G->self);
 			// self.lip = random()*self.ad_brkobjqty;
 			F(OFS_RETURN) = qbi::random();
 			self.set (&qfields::lip, F(OFS_RETURN) * self->ad_brkobjqty);
@@ -602,12 +602,12 @@ void ad_funcbreakable_use ()
 			// if (self.ad_classtype == ad_CT_FUNCBREAKMDL) ad_newmis.skin = self.ad_exactskin;
 			if (self->ad_classtype == G->ad_CT_FUNCBREAKMDL)
 			{
-				Ent (G->ad_newmis).set (&qfields::skin, self->ad_exactskin);
+				G->ad_newmis.set (&qfields::skin, self->ad_exactskin);
 			}
 			// ad_newmis.movetype = ad_MOVETYPE_BOUNCE;
-			Ent (G->ad_newmis).set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
+			G->ad_newmis.set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
 			// ad_newmis.solid = ad_SOLID_BBOX;
-			Ent (G->ad_newmis).set (&qfields::solid, G->VR_ATT_DAGGER_);
+			G->ad_newmis.set (&qfields::solid, G->VR_ATT_DAGGER_);
 			// if (!(self.spawnflags & ad_BREAK_NOROTATE)) ad_newmis.angles_y = random() * 360;
 			if (!QI((float)((int)self->spawnflags & (int)G->VR_HANDGUARD_MAIN_)))
 			{
@@ -670,36 +670,36 @@ void ad_funcbreakable_use ()
 			t0 = qbi::random() < 0.200000003f;
 			if (QI(t0))
 			{
-				Ent (G->ad_newmis).set (&qfields::count, 2.0f);
+				G->ad_newmis.set (&qfields::count, 2.0f);
 				// else ad_newmis.count = 1;
 			}
 			else
 			{
-				Ent (G->ad_newmis).set (&qfields::count, 1.0f);
+				G->ad_newmis.set (&qfields::count, 1.0f);
 				// ad_newmis.touch = ad_breakable_touch;
 			}
-			Ent (G->ad_newmis).set (&qfields::touch, G->ad_breakable_touch);
+			G->ad_newmis.set (&qfields::touch, G->ad_breakable_touch);
 			// ad_newmis.ad_pain_finished = time + self.ad_brkfade + random()*self.ad_brkfade;
 			t0 = G->time + self->ad_brkfade;
 			F(OFS_RETURN) = qbi::random();
 			t0 = t0 + (F(OFS_RETURN) * self->ad_brkfade);
-			Ent (G->ad_newmis).set (&qfields::ad_pain_finished, t0);
+			G->ad_newmis.set (&qfields::ad_pain_finished, t0);
 			// ad_newmis.nextthink = time + 0.01;
-			Ent (G->ad_newmis).set (&qfields::nextthink, G->time + 0.00999999978f);
+			G->ad_newmis.set (&qfields::nextthink, G->time + 0.00999999978f);
 			// ad_newmis.think = ad_breakable_particle;
-			Ent (G->ad_newmis).set (&qfields::think, G->ad_breakable_particle);
+			G->ad_newmis.set (&qfields::think, G->ad_breakable_particle);
 			// ad_newmis.pos1 = self.pos1;
-			Ent (G->ad_newmis).set (&qfields::pos1, self->pos1);
+			G->ad_newmis.set (&qfields::pos1, self->pos1);
 			// ad_gvel = vectoangles(ad_newmis.velocity);
 			ad_gvel = bi::vectoangles (E(G->ad_newmis)->velocity);
 			// makevectors(ad_gvel);
 			bi::makevectors (ad_gvel);
 			// ad_newmis.oldorigin = v_forward;
-			Ent (G->ad_newmis).set (&qfields::oldorigin, G->v_forward);
+			G->ad_newmis.set (&qfields::oldorigin, G->v_forward);
 			// if (self.ad_brkgravity) ad_newmis.gravity = self.ad_brkgravity;
 			if (self->ad_brkgravity != 0.0f)
 			{
-				Ent (G->ad_newmis).set (&qfields::gravity, self->ad_brkgravity);
+				G->ad_newmis.set (&qfields::gravity, self->ad_brkgravity);
 			}
 			// self.count = self.count - 1;
 		}
@@ -731,9 +731,9 @@ void ad_funcbreakable_use ()
 		// WriteCoord (ad_MSG_BROADCAST, self.ad_attachment.origin_z);
 		qc::WriteCoord(G->cVR_OffHand, E(self->ad_attachment)->origin.z);
 		// ad_SpawnExplosion(ad_EXPLODE_SMALL, self.ad_attachment.origin, ad_SOUND_REXP3);
-		qc::ad_SpawnExplosion(G->TRUE_, E(self->ad_attachment)->origin, G->ad_SOUND_REXP3);
+		qc::ad_SpawnExplosion(G->TRUE_, E(self->ad_attachment)->origin, game::Str (G->ad_SOUND_REXP3));
 		// ad_entity_hide(self);
-		qc::ad_entity_hide(G->self.ofs ());
+		qc::ad_entity_hide(G->self);
 	}
 	// if (self.dmg) {
 	if (self->dmg != 0.0f)
@@ -774,7 +774,7 @@ void ad_funcbreakable_touch ()
 }
 
 // ad/ad_breakable.qc:726
-void ad_funcbreakable_pain (int ad_inflictor, int ad_attacker, float ad_damage)
+void ad_funcbreakable_pain (Ent ad_inflictor, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_funcbreakable_pain);
@@ -2448,22 +2448,22 @@ void ad_breakable_trigger_touch ()
 }
 
 // ad/ad_breakable.qc:1232
-void ad_breakable_trigger_field (int ad_targ)
+void ad_breakable_trigger_field (Ent ad_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_breakable_trigger_field);
 	// ad_targ.ad_trigger_field = spawn();
-	Ent (ad_targ).set (&qfields::ad_trigger_field, bi::spawn ());
+	ad_targ.set (&qfields::ad_trigger_field, bi::spawn ());
 	// ad_targ.ad_trigger_field.ad_classtype = ad_CT_TEMPTRIG;
-	Ent (E(ad_targ)->ad_trigger_field).set (&qfields::ad_classtype, G->ad_CT_TEMPTRIG);
+	E(ad_targ)->ad_trigger_field.set (&qfields::ad_classtype, G->ad_CT_TEMPTRIG);
 	// ad_targ.ad_trigger_field.movetype = ad_MOVETYPE_NONE;
-	Ent (E(ad_targ)->ad_trigger_field).set (&qfields::movetype, 0.0f);
+	E(ad_targ)->ad_trigger_field.set (&qfields::movetype, 0.0f);
 	// ad_targ.ad_trigger_field.solid = ad_SOLID_TRIGGER;
-	Ent (E(ad_targ)->ad_trigger_field).set (&qfields::solid, G->TRUE_);
+	E(ad_targ)->ad_trigger_field.set (&qfields::solid, G->TRUE_);
 	// ad_targ.ad_trigger_field.owner = ad_targ;
-	Ent (E(ad_targ)->ad_trigger_field).set (&qfields::owner, Ent (ad_targ));
+	E(ad_targ)->ad_trigger_field.set (&qfields::owner, ad_targ);
 	// ad_targ.ad_trigger_field.touch = ad_breakable_trigger_touch;
-	Ent (E(ad_targ)->ad_trigger_field).set (&qfields::touch, G->ad_breakable_trigger_touch);
+	E(ad_targ)->ad_trigger_field.set (&qfields::touch, G->ad_breakable_trigger_touch);
 	// setsize(ad_targ.ad_trigger_field, ad_targ.ad_bbmins, ad_targ.ad_bbmaxs);
 	bi::setsize (E(ad_targ)->ad_trigger_field, E(ad_targ)->ad_bbmins, E(ad_targ)->ad_bbmaxs);
 	// setorigin(ad_targ.ad_trigger_field, ad_targ.origin);
@@ -2497,7 +2497,7 @@ void ad_breakable_on ()
 		self.set (&qfields::ad_attachment, bi::spawn ());
 		// self.ad_attachment.origin = ad_bmodel_origin(self);
 		t0 = self->ad_attachment.ofs ();
-		Ent (t0).set (&qfields::origin, qc::ad_bmodel_origin(G->self.ofs ()));
+		Ent (t0).set (&qfields::origin, qc::ad_bmodel_origin(G->self));
 		// setorigin(self.ad_attachment, self.ad_attachment.origin);
 		bi::setorigin (self->ad_attachment, E(self->ad_attachment)->origin);
 		// else {
@@ -2575,7 +2575,7 @@ void ad_breakable_on ()
 		// if (self.ad_bsporigin) self.oldorigin = ad_bmodel_origin(self);
 		if (self->ad_bsporigin != 0.0f)
 		{
-			self.set (&qfields::oldorigin, qc::ad_bmodel_origin(G->self.ofs ()));
+			self.set (&qfields::oldorigin, qc::ad_bmodel_origin(G->self));
 			// else self.oldorigin = self.origin;
 		}
 		else
@@ -2636,7 +2636,7 @@ void ad_func_breakable ()
 			// setsize (self, self.mins , self.maxs);
 			bi::setsize (G->self, self->mins, self->maxs);
 			// self.oldorigin = ad_bmodel_origin(self);
-			self.set (&qfields::oldorigin, qc::ad_bmodel_origin(G->self.ofs ()));
+			self.set (&qfields::oldorigin, qc::ad_bmodel_origin(G->self));
 			// ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
 			qc::ad_spawn_marker(self->oldorigin, G->cVR_OffHand);
 			// dprint("\b[BRKMDL]\b Origin - ");
@@ -2961,7 +2961,7 @@ void ad_trig_monbreak_use ()
 				Ent (E(G->self)->enemy).set (&qfields::ad_wakeuptrigger, G->TRUE_);
 			}
 			// ad_trigger_ent(self.enemy, other);
-			qc::ad_trigger_ent(QI(E(G->self)->enemy.bits ()), G->other.ofs ());
+			qc::ad_trigger_ent(Ent (QI(E(G->self)->enemy.bits ())), G->other);
 		}
 		// if (self.spawnflags & ad_MONTRIG_NODELAY) ad_trig_monbreak_delay();
 	}
@@ -3674,7 +3674,7 @@ void ad_funcbreakable_touch ()
 void ad_funcbreakable_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_funcbreakable_pain (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	qc::ad_funcbreakable_pain (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void ad_funcbreakable_death ()
@@ -3710,7 +3710,7 @@ void ad_breakable_trigger_touch ()
 void ad_breakable_trigger_field ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_breakable_trigger_field (I(OFS_PARM0));
+	qc::ad_breakable_trigger_field (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void ad_breakable_on ()

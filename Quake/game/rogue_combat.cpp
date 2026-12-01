@@ -31,7 +31,7 @@ namespace qc
 {
 
 // rogue_combat.qc:7
-void T_EELZap (int inflictor, int attacker, float damage)
+void T_EELZap (game::Ent inflictor, game::Ent attacker, float damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::T_EELZap);
@@ -62,7 +62,7 @@ void T_EELZap (int inflictor, int attacker, float damage)
 			// points = damage - points;
 			points = damage - points;
 			// if(head == attacker)
-			if (head == attacker)
+			if (head == attacker.ofs ())
 			{
 				// points = points * 0.5;
 				points = points * 0.5f;
@@ -71,7 +71,7 @@ void T_EELZap (int inflictor, int attacker, float damage)
 			if (points > 0.0f)
 			{
 				// if(CanDamage(head, inflictor))
-				t0 = qc::CanDamage(head, inflictor) != 0.0f;
+				t0 = qc::CanDamage(game::Ent (head), inflictor) != 0.0f;
 				if (QI(t0))
 				{
 					// if(head.classname != "monster_eel" &&
@@ -84,7 +84,7 @@ void T_EELZap (int inflictor, int attacker, float damage)
 					if (t0 && t1)
 					{
 						// T_Damage(head, inflictor, attacker, points);
-						qc::T_Damage(head, inflictor, attacker, points);
+						qc::T_Damage(game::Ent (head), inflictor, attacker, points);
 					}
 					// head = head.chain;
 				}
@@ -103,7 +103,7 @@ namespace qct
 void T_EELZap ()
 {
 	float *const qg = qcvm->globals;
-	qc::T_EELZap (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	qc::T_EELZap (game::Ent (I(OFS_PARM0)), game::Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 } // namespace qct

@@ -83,7 +83,7 @@ void earthquake_postthink ()
 		if (G->quakeactive == 0.0f)
 		{
 			// sound(self, CHAN_VOICE, "misc/quake.wav", 1, ATTN_NONE);
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55496, "misc/quake.wav"), 1.0f, G->cVR_OffHand);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55496, "misc/quake.wav")), 1.0f, G->cVR_OffHand);
 			// quakeactive = 1;
 			G->quakeactive = 1.0f;
 		}
@@ -100,7 +100,7 @@ void earthquake_postthink ()
 	if (G->quakeactive == 1.0f)
 	{
 		// sound(self, CHAN_VOICE, "misc/quakeend.wav", 1, ATTN_NONE);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55497, "misc/quakeend.wav"), 1.0f, G->cVR_OffHand);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55497, "misc/quakeend.wav")), 1.0f, G->cVR_OffHand);
 		// quakeactive = 0;
 		G->quakeactive = 0.0f;
 	}

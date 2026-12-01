@@ -40,7 +40,7 @@ namespace qc
 {
 
 // vr_tips.qc:22
-int VR_Tip_FollowTarget (int tip)
+int VR_Tip_FollowTarget (Ent tip)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Tip_FollowTarget);
@@ -65,7 +65,7 @@ void VR_Tip_Retry ()
 	if (QI(QCPP_SNE(self->target, I(616))))
 	{
 		// e = VR_Tip_FollowTarget(self);
-		e = qc::VR_Tip_FollowTarget(G->self.ofs ());
+		e = qc::VR_Tip_FollowTarget(G->self);
 		// if(e != world)
 		if (e != G->world.ofs ())
 		{
@@ -87,7 +87,7 @@ void VR_Tip_Retry ()
 }
 
 // vr_tips.qc:53
-float VR_Tip_Flags (int xTip)
+float VR_Tip_Flags (Ent xTip)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Tip_Flags);
@@ -143,13 +143,13 @@ void VR_Tip_Use ()
 	// self.tip_on = TRUE;
 	self.set (&qfields::tip_on, G->TRUE_);
 	// vr_tip_setflags(self.tiphandle, VR_Tip_Flags(self));
-	F(OFS_RETURN) = qc::VR_Tip_Flags(G->self.ofs ());
+	F(OFS_RETURN) = qc::VR_Tip_Flags(G->self);
 	bi::vr_tip_setflags (self->tiphandle, F(OFS_RETURN));
 	// };
 }
 
 // vr_tips.qc:80
-void VR_Tips_Grabbed (int xThing)
+void VR_Tips_Grabbed (Ent xThing)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Tips_Grabbed);
@@ -168,7 +168,7 @@ void VR_Tips_Grabbed (int xThing)
 		return;
 	}
 	// xThing.tip_grabbed = TRUE;
-	Ent (xThing).set (&qfields::tip_grabbed, G->TRUE_);
+	xThing.set (&qfields::tip_grabbed, G->TRUE_);
 	// entity oself = self;
 	oself = G->self.ofs ();
 	// for(entity e = find(world, classname, "func_vr_tip"); e; e = find(e, classname, "func_vr_tip"))
@@ -194,7 +194,7 @@ void VR_Tips_Grabbed (int xThing)
 			// dprint(sprintf("tips: %s taken in a hand: tip \"%s\" on it\n", xThing.classname, e.tipname));
 			bi::dprint (bi::sprintf (QSTRS(56488, "tips: %s taken in a hand: tip \"%s\" on it\n"), E(xThing)->classname.bits (), E(e)->tipname.bits ()));
 			// vr_tip_setentity(e.tiphandle, xThing); // (before its flags: on it as it shows)
-			bi::vr_tip_setentity (E(e)->tiphandle, Ent (xThing));
+			bi::vr_tip_setentity (E(e)->tiphandle, xThing);
 			// self = e;
 			G->self = Ent (e);
 			// VR_Tip_Use();
@@ -231,7 +231,7 @@ void VR_Tips_Reapply ()
 			if ((float)((int)E(e)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
 			{
 				// entity t = VR_Tip_FollowTarget(e);
-				t = qc::VR_Tip_FollowTarget(e);
+				t = qc::VR_Tip_FollowTarget(Ent (e));
 				// if(t == world)
 				if (t == G->world.ofs ())
 				{
@@ -242,7 +242,7 @@ void VR_Tips_Reapply ()
 				bi::vr_tip_setentity (E(e)->tiphandle, Ent (t));
 			}
 			// vr_tip_setflags(e.tiphandle, VR_Tip_Flags(e));
-			F(OFS_RETURN) = qc::VR_Tip_Flags(e);
+			F(OFS_RETURN) = qc::VR_Tip_Flags(Ent (e));
 			bi::vr_tip_setflags (E(e)->tiphandle, F(OFS_RETURN));
 			// }
 		}
@@ -292,7 +292,7 @@ void func_vr_tip ()
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// float flags = VR_Tip_Flags(self);
-	flags = qc::VR_Tip_Flags(G->self.ofs ());
+	flags = qc::VR_Tip_Flags(G->self);
 	// float h = vr_tip_make();
 	h = bi::vr_tip_make ();
 	// self.tiphandle = h;
@@ -349,7 +349,7 @@ void func_vr_tip ()
 			bi::vr_tip_setdelay (h, F(OFS_RETURN));
 		}
 		// entity t = VR_Tip_FollowTarget(self);
-		t = qc::VR_Tip_FollowTarget(G->self.ofs ());
+		t = qc::VR_Tip_FollowTarget(G->self);
 		// if(t != world)
 		if (t != G->world.ofs ())
 		{
@@ -399,7 +399,7 @@ void func_vr_tip ()
 		bi::vr_tip_setdelay (h, F(OFS_RETURN));
 	}
 	// entity e = VR_Tip_FollowTarget(self);
-	e = qc::VR_Tip_FollowTarget(G->self.ofs ());
+	e = qc::VR_Tip_FollowTarget(G->self);
 	// if(e != world)
 	if (e != G->world.ofs ())
 	{
@@ -431,7 +431,7 @@ namespace qct
 void VR_Tip_FollowTarget ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_Tip_FollowTarget (I(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_Tip_FollowTarget (Ent (I(OFS_PARM0)));
 }
 void VR_Tip_Retry ()
 {
@@ -442,7 +442,7 @@ void VR_Tip_Retry ()
 void VR_Tip_Flags ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Tip_Flags (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_Tip_Flags (Ent (I(OFS_PARM0)));
 }
 void VR_Tip_Use ()
 {
@@ -453,7 +453,7 @@ void VR_Tip_Use ()
 void VR_Tips_Grabbed ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Tips_Grabbed (I(OFS_PARM0));
+	qc::VR_Tips_Grabbed (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_Tips_Reapply ()

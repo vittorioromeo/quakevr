@@ -118,7 +118,7 @@ void cu_tbaby_idle ()
 	if (t0)
 	{
 		// sound (self, cu_CHAN_BODY, "blob/idle.wav", 1, cu_ATTN_IDLE);
-		qc::sound(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(76081, "blob/idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, game::Str (QSTR(76081, "blob/idle.wav")), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// }
 }
@@ -652,7 +652,7 @@ void cu_tbaby_run25 ()
 }
 
 // copper/cu_m_tarbaby.qc:103
-float cu_tar_visible (int cu_e)
+float cu_tar_visible (Ent cu_e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_tar_visible);
@@ -713,11 +713,11 @@ void cu_Tar_Forget ()
 		return;
 	}
 	// if (!cu_tar_visible(self.enemy))
-	t0 = qc::cu_tar_visible(QI(E(G->self)->enemy.bits ()));
+	t0 = qc::cu_tar_visible(Ent (QI(E(G->self)->enemy.bits ())));
 	if (!QI(t0))
 	{
 		// if (cu_tar_visible(self.cu_oldenemy))
-		t0 = qc::cu_tar_visible(QI(E(G->self)->cu_oldenemy.bits ())) != 0.0f;
+		t0 = qc::cu_tar_visible(Ent (QI(E(G->self)->cu_oldenemy.bits ()))) != 0.0f;
 		if (QI(t0))
 		{
 			// self.enemy = self.cu_oldenemy;
@@ -773,7 +773,7 @@ void cu_Tar_JumpTouchGround ()
 	t0 = t0 > qc::cu_Tar_Max();
 	if (QI(t0))
 	{
-		t1 = QI(!qc::cu_tar_visible(QI(self->enemy.bits ())));
+		t1 = QI(!qc::cu_tar_visible(self->enemy));
 	}
 	if (t0 && QF(t1))
 	{
@@ -841,9 +841,9 @@ void cu_Tar_JumpTouch ()
 				t0 = 10.0f * qbi::random();
 				cu_ldmg = 10.0f + t0;
 				// cu_T_Damage (other, self, self, cu_ldmg);
-				qc::cu_T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), cu_ldmg, 0.0f);
+				qc::cu_T_Damage(G->other, G->self, G->self, cu_ldmg, 0.0f);
 				// sound (self, cu_CHAN_WEAPON, "blob/hit1.wav", 1, cu_ATTN_NORM);
-				qc::sound(G->self.ofs (), G->TRUE_, QSTR(62045, "blob/hit1.wav"), 1.0f, G->TRUE_);
+				qc::sound(G->self, G->TRUE_, game::Str (QSTR(62045, "blob/hit1.wav")), 1.0f, G->TRUE_);
 			}
 			// else
 			// sound (self, cu_CHAN_WEAPON, "blob/land1.wav", 1, cu_ATTN_NORM);
@@ -851,7 +851,7 @@ void cu_Tar_JumpTouch ()
 	}
 	else
 	{
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(62046, "blob/land1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, game::Str (QSTR(62046, "blob/land1.wav")), 1.0f, G->TRUE_);
 		// cu_Tar_JumpTouchGround();
 	}
 	qc::cu_Tar_JumpTouchGround();
@@ -978,7 +978,7 @@ void cu_tbaby_jump5 ()
 		self.set (&qfields::flags, self->flags - G->FL_ONGROUND_);
 	}
 	// if (!cu_tar_visible(self.enemy))
-	t0 = QI(qc::cu_tar_visible(QI(self->enemy.bits ())));
+	t0 = QI(qc::cu_tar_visible(self->enemy));
 	if (!t0)
 	{
 		// self.cu_cnt = self.cu_cnt + 1;
@@ -1001,7 +1001,7 @@ void cu_tbaby_jump6 ()
 }
 
 // copper/cu_m_tarbaby.qc:247
-void cu_tbaby_pain (int cu_attacker, float)
+void cu_tbaby_pain (Ent cu_attacker, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_tbaby_pain);
@@ -1054,9 +1054,9 @@ void cu_tbaby_die2 ()
 	// void() cu_tbaby_die2 =[ $exp,  cu_tbaby_run1 ]
 	QCPP_STATE(60.0f, G->cu_tbaby_run1);
 	// cu_T_RadiusDamage (self, self, 120, world, cu_DMGTYPE_EXPLOSION );
-	qc::cu_T_RadiusDamage (G->self.ofs (), G->self.ofs (), 120.0f, G->world.ofs (), G->TRUE_);
+	qc::cu_T_RadiusDamage (G->self, G->self, 120.0f, G->world, G->TRUE_);
 	// sound (self, cu_CHAN_VOICE, "blob/death1.wav", 1, cu_ATTN_NORM);
-	qc::sound (G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(62050, "blob/death1.wav"), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(62050, "blob/death1.wav")), 1.0f, G->TRUE_);
 	// cu_BecomeTarExplosion ();
 	qc::cu_BecomeTarExplosion ();
 	// }
@@ -1070,7 +1070,7 @@ float cu_tbaby_check_attack ()
 	const Ent self = game::self ();
 	float cu_chance, t0;
 	// if (cu_has_invis(self.enemy)) return cu_FALSE;
-	t0 = qc::cu_has_invis(QI(self->enemy.bits ())) != 0.0f;
+	t0 = qc::cu_has_invis(self->enemy) != 0.0f;
 	if (QI(t0))
 	{
 		return 0.0f;
@@ -1184,7 +1184,7 @@ void cu_monster_tarbaby_spawner ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_tarbaby_spawner);
 	// void() cu_monster_tarbaby_spawner = {cu_mon_spawner_use(cu_monster_tarbaby_spawn);}
-	qc::cu_mon_spawner_use (G->cu_monster_tarbaby_spawn.num ());
+	qc::cu_mon_spawner_use (G->cu_monster_tarbaby_spawn);
 }
 
 /*cu:QUAKED monster_tarbaby (1 0 0) (-16 -16 -24) (16 16 24) AMBUSH ? ? ? TRIGGERED NOTFOG NOTELEFRAG INSTAWAKE
@@ -1246,7 +1246,7 @@ void cu_monster_tarbaby ()
 	// self.health = 80;
 	game::self ().set (&qfields::health, 80.0f);
 	// if ( cu_monster_spawnsetup( cu_monster_tarbaby_spawner ) ) return;
-	t0 = qc::cu_monster_spawnsetup(G->cu_monster_tarbaby_spawner.num ()) != 0.0f;
+	t0 = qc::cu_monster_spawnsetup(G->cu_monster_tarbaby_spawner) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -1583,7 +1583,7 @@ void cu_tbaby_run25 ()
 void cu_tar_visible ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::cu_tar_visible (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::cu_tar_visible (Ent (I(OFS_PARM0)));
 }
 void cu_Tar_Max ()
 {
@@ -1671,7 +1671,7 @@ void cu_tbaby_jump6 ()
 void cu_tbaby_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_tbaby_pain (I(OFS_PARM0), F(OFS_PARM1));
+	qc::cu_tbaby_pain (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void cu_tbaby_die1 ()

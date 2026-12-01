@@ -131,7 +131,7 @@ void cu_gunshot (glm::vec3 cu_org)
 }
 
 // copper/cu_fx.qc:23
-void cu_fx_beam (glm::vec3 cu_a, glm::vec3 cu_b, int cu_who)
+void cu_fx_beam (glm::vec3 cu_a, glm::vec3 cu_b, Ent cu_who)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_fx_beam);
@@ -241,7 +241,7 @@ void cu_BecomeBlast (float cu_blasttype)
 	if (cu_blasttype == 2.0f)
 	{
 		// setmodel (self, VR_ModelOr("progs/s_explo2.spr", "progs/s_explod.spr"));
-		I(OFS_RETURN) = qc::VR_ModelOr(QSTR(75870, "progs/s_explo2.spr"), QSTR(57005, "progs/s_explod.spr"));
+		I(OFS_RETURN) = qc::VR_ModelOr(Str (QSTR(75870, "progs/s_explo2.spr")), Str (QSTR(57005, "progs/s_explod.spr")));
 		bi::setmodel (G->self, Str (QI (F(OFS_RETURN))));
 		// else
 		// setmodel (self, "progs/s_explod.spr");
@@ -296,12 +296,12 @@ void cu_fx_explode ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_fx_explode);
 	// cu_kaboom(self.origin, 0, self, 0);
-	qc::cu_kaboom (E(G->self)->origin, 0.0f, G->self.ofs (), 0.0f);
+	qc::cu_kaboom (E(G->self)->origin, 0.0f, G->self, 0.0f);
 	// }
 }
 
 // copper/cu_fx.qc:86
-int cu_kaboom (glm::vec3 cu_org, float cu_damg, int cu_parent, float)
+int cu_kaboom (glm::vec3 cu_org, float cu_damg, Ent cu_parent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_kaboom);
@@ -317,7 +317,7 @@ int cu_kaboom (glm::vec3 cu_org, float cu_damg, int cu_parent, float)
 	// if (cu_damg > 0) cu_T_RadiusDamage (cu_boom, cu_parent, cu_damg, cu_boom, cu_DMGTYPE_EXPLOSION);
 	if (cu_damg > 0.0f)
 	{
-		qc::cu_T_RadiusDamage(cu_boom, cu_parent, cu_damg, cu_boom, G->TRUE_);
+		qc::cu_T_RadiusDamage(Ent (cu_boom), cu_parent, cu_damg, Ent (cu_boom), G->TRUE_);
 	}
 	// return cu_boom;
 	return cu_boom;
@@ -407,7 +407,7 @@ float cu_particlefield_should_sleep ()
 		frame.loop ();
 		if (!QCPP_SEQ(E(cu_client)->classname, QSTR(53483, "player"))) break;
 		// if (vlen(cu_BoundsCenter(self.cu_buddy) - cu_client.origin) < self.distance)
-		QSETV(OFS_RETURN, qc::cu_BoundsCenter(QI(self->cu_buddy.bits ())));
+		QSETV(OFS_RETURN, qc::cu_BoundsCenter(self->cu_buddy));
 		if (qbi::vlen(QV(OFS_RETURN) - E(cu_client)->origin) < self->distance)
 		{
 			// return cu_FALSE;
@@ -528,7 +528,7 @@ void cu_particlefield_sweep (float cu_num)
 			cu_porg = qc::cu_Vector(cu_porg.x, cu_porg.z, cu_porg.y);
 		}
 		// particle (cu_porg + cu_BoundsCenter(self.cu_buddy), cu_particlefield_dir(cu_porg), self.health, self.speed2);
-		v0 = cu_porg + qc::cu_BoundsCenter(QI(self->cu_buddy.bits ()));
+		v0 = cu_porg + qc::cu_BoundsCenter(self->cu_buddy);
 		QSETV(OFS_RETURN, qc::cu_particlefield_dir(cu_porg));
 		bi::particle (v0, QV(OFS_RETURN), self->health, self->speed2);
 	}
@@ -564,7 +564,7 @@ void cu_particlefield_burst (float cu_num)
 		// cu_org2 = cu_vec_scale(cu_org, self.size);
 		cu_org2 = qc::cu_vec_scale(cu_org, self->size);
 		// particle (cu_org2 + cu_BoundsCenter(self.cu_buddy), cu_particlefield_dir(cu_org), self.health, self.speed2);
-		v0 = cu_org2 + qc::cu_BoundsCenter(QI(self->cu_buddy.bits ()));
+		v0 = cu_org2 + qc::cu_BoundsCenter(self->cu_buddy);
 		QSETV(OFS_RETURN, qc::cu_particlefield_dir(cu_org));
 		bi::particle (v0, QV(OFS_RETURN), self->health, self->speed2);
 	}
@@ -908,7 +908,7 @@ void cu_misc_particlefield ()
 }
 
 // copper/cu_fx.qc:533
-void cu_screenshake_go (int cu_targ, float cu_mag)
+void cu_screenshake_go (Ent cu_targ, float cu_mag)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_screenshake_go);
@@ -924,7 +924,7 @@ void cu_screenshake_go (int cu_targ, float cu_mag)
 		// cu_kick *= cu_clamp(cu_mag,1,4); // don't let vp wander too far, it might clip
 		cu_kick = cu_kick * qc::cu_clamp(cu_mag, 1.0f, 4.0f);
 		// setorigin(cu_targ, cu_targ.goalentity.origin + cu_kick); // goalentity = current info_intermission
-		bi::setorigin (Ent (cu_targ), E(E(cu_targ)->goalentity)->origin + cu_kick);
+		bi::setorigin (cu_targ, E(E(cu_targ)->goalentity)->origin + cu_kick);
 		// if (cu_mag >= 1)
 		if (cu_mag >= 1.0f)
 		{
@@ -937,9 +937,9 @@ void cu_screenshake_go (int cu_targ, float cu_mag)
 			// cu_kick_y = cu_crandom() * cu_mag;
 			cu_kick.y = qc::cu_crandom() * cu_mag;
 			// cu_targ.angles = cu_targ.mangle + cu_kick;
-			Ent (cu_targ).set (&qfields::angles, E(cu_targ)->mangle + cu_kick);
+			cu_targ.set (&qfields::angles, E(cu_targ)->mangle + cu_kick);
 			// cu_targ.fixangle = 1;
-			Ent (cu_targ).set (&qfields::fixangle, 1.0f);
+			cu_targ.set (&qfields::fixangle, 1.0f);
 		}
 		// return;
 		return;
@@ -1075,7 +1075,7 @@ void cu_screenshake_think ()
 		if (cu_dmag > 0.0f)
 		{
 			// cu_screenshake_go(cu_t, self.cu_strength * cu_mag * cu_dmag * cu_dmag);
-			qc::cu_screenshake_go(cu_t, ((self->cu_strength * cu_mag) * cu_dmag) * cu_dmag);
+			qc::cu_screenshake_go(Ent (cu_t), ((self->cu_strength * cu_mag) * cu_dmag) * cu_dmag);
 		}
 		// cu_t = nextent(cu_t);
 		cu_t = bi::nextent (Ent (cu_t)).ofs ();
@@ -1202,13 +1202,13 @@ void cu_target_explosion_go ()
 	// if (self.dmg) cu_T_RadiusDamage (self, self.enemy, self.dmg, self, cu_DMGTYPE_EXPLOSION);
 	if (E(G->self)->dmg != 0.0f)
 	{
-		qc::cu_T_RadiusDamage(G->self.ofs (), QI(E(G->self)->enemy.bits ()), E(G->self)->dmg, G->self.ofs (), G->TRUE_);
+		qc::cu_T_RadiusDamage(G->self, Ent (QI(E(G->self)->enemy.bits ())), E(G->self)->dmg, G->self, G->TRUE_);
 	}
 	// if (self.spawnflags & 1)
 	if ((float)((int)E(G->self)->spawnflags & (int)1.0f) != 0.0f)
 	{
 		// sound (self, cu_CHAN_VOICE, "blob/death1.wav", 1, cu_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(62050, "blob/death1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(62050, "blob/death1.wav")), 1.0f, G->TRUE_);
 		// cu_BecomeBlast(1);
 		qc::cu_BecomeBlast(1.0f);
 		// }
@@ -1367,7 +1367,7 @@ void cu_target_explosion ()
 	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 	{
 		// cu_precache_sound_safe("blob/death1.wav");
-		qc::cu_precache_sound_safe(QSTR(62050, "blob/death1.wav"));
+		qc::cu_precache_sound_safe(Str (QSTR(62050, "blob/death1.wav")));
 	}
 	// if (!self.wait)
 	if (!QI(self->wait))
@@ -1872,7 +1872,7 @@ void cu_air_bubbles ()
 	if (t0 && t1)
 	{
 		// cu_dprint3("\bwarning:\b air_bubbles at ", vtos(self.origin), " with start_off and no targetname\n");
-		qc::cu_dprint3(QSTR(76036, "........ air_bubbles at "), QI(bi::vtos (self->origin).bits ()), QSTR(76037, " with start_off and no targetname\n"));
+		qc::cu_dprint3(Str (QSTR(76036, "........ air_bubbles at ")), Str (QI(bi::vtos (self->origin).bits ())), Str (QSTR(76037, " with start_off and no targetname\n")));
 	}
 	// if (self.targetname != cu_string_null)
 	if (QI(QCPP_SNE(self->targetname, G->cu_string_null)))
@@ -1915,7 +1915,7 @@ void cu_target_debris_use ()
 	if (QI(QCPP_SNE(self->noise, G->cu_string_null)))
 	{
 		// sound (self, cu_CHAN_VOICE, self.noise, self.volume, self.distance);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), self->volume, self->distance);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, self->volume, self->distance);
 	}
 	// for (cu_i = 0; cu_i < self.count; cu_i++)
 	cu_i = 0.0f;
@@ -1966,7 +1966,7 @@ s814331:
 		cu_spd = QF(t0) * t7;
 		// cu_chunk = cu_toss_projectile(cu_org, normalize(cu_dir) * cu_spd, "debris");
 		v0 = qbi::normalize(cu_dir) * cu_spd;
-		cu_chunk = qc::cu_toss_projectile(cu_org, v0, QSTR(76038, "debris"));
+		cu_chunk = qc::cu_toss_projectile(cu_org, v0, Str (QSTR(76038, "debris")));
 		// cu_chunk.cu_type = "debris";
 		Ent (cu_chunk).set (&qfields::cu_type, game::Str (QSTR(76038, "debris")));
 		// cu_chunk.solid = cu_SOLID_NOT;
@@ -2129,25 +2129,25 @@ void cu_target_debris ()
 	// self.cu_cnt = 3;
 	self.set (&qfields::cu_cnt, 3.0f);
 	// self.model = VR_ModelOr("progs/debris1.mdl", "progs/vr_rock1.mdl");
-	self.set (&qfields::model, game::Str (qc::VR_ModelOr(QSTR(76039, "progs/debris1.mdl"), QSTR(53712, "progs/vr_rock1.mdl"))));
+	self.set (&qfields::model, game::Str (qc::VR_ModelOr(Str (QSTR(76039, "progs/debris1.mdl")), Str (QSTR(53712, "progs/vr_rock1.mdl")))));
 	// self.cu_model2 = VR_ModelOr("progs/debris2.mdl", "progs/vr_rock1.mdl");
-	I(OFS_RETURN) = qc::VR_ModelOr(QSTR(76040, "progs/debris2.mdl"), QSTR(53712, "progs/vr_rock1.mdl"));
+	I(OFS_RETURN) = qc::VR_ModelOr(Str (QSTR(76040, "progs/debris2.mdl")), Str (QSTR(53712, "progs/vr_rock1.mdl")));
 	QSETI(G->self, fld::cu_model2, 814552, I(OFS_RETURN));
 	// self.cu_model3 = VR_ModelOr("progs/debris3.mdl", "progs/vr_rock1.mdl");
-	I(OFS_RETURN) = qc::VR_ModelOr(QSTR(76041, "progs/debris3.mdl"), QSTR(53712, "progs/vr_rock1.mdl"));
+	I(OFS_RETURN) = qc::VR_ModelOr(Str (QSTR(76041, "progs/debris3.mdl")), Str (QSTR(53712, "progs/vr_rock1.mdl")));
 	QSETI(G->self, fld::cu_model3, 814557, I(OFS_RETURN));
 	// precache_model(VR_ModelOr("progs/debris1.mdl", "progs/vr_rock1.mdl"));
-	bi::precache_model (Str (QI (QF(qc::VR_ModelOr(QSTR(76039, "progs/debris1.mdl"), QSTR(53712, "progs/vr_rock1.mdl"))))));
+	bi::precache_model (Str (QI (QF(qc::VR_ModelOr(Str (QSTR(76039, "progs/debris1.mdl")), Str (QSTR(53712, "progs/vr_rock1.mdl")))))));
 	// precache_model(VR_ModelOr("progs/debris2.mdl", "progs/vr_rock1.mdl"));
-	bi::precache_model (Str (QI (QF(qc::VR_ModelOr(QSTR(76040, "progs/debris2.mdl"), QSTR(53712, "progs/vr_rock1.mdl"))))));
+	bi::precache_model (Str (QI (QF(qc::VR_ModelOr(Str (QSTR(76040, "progs/debris2.mdl")), Str (QSTR(53712, "progs/vr_rock1.mdl")))))));
 	// precache_model(VR_ModelOr("progs/debris3.mdl", "progs/vr_rock1.mdl"));
-	bi::precache_model (Str (QI (QF(qc::VR_ModelOr(QSTR(76041, "progs/debris3.mdl"), QSTR(53712, "progs/vr_rock1.mdl"))))));
+	bi::precache_model (Str (QI (QF(qc::VR_ModelOr(Str (QSTR(76041, "progs/debris3.mdl")), Str (QSTR(53712, "progs/vr_rock1.mdl")))))));
 	// }
 s814574:
 }
 
 // copper/cu_fx.qc:1263
-void cu_target_fade_add (int cu_e)
+void cu_target_fade_add (Ent cu_e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_fade_add);
@@ -2161,7 +2161,7 @@ void cu_target_fade_add (int cu_e)
 		// cu_fader.classname = "fader";
 		Ent (cu_fader).set (&qfields::classname, game::Str (QSTR(76042, "fader")));
 		// cu_fader.enemy = cu_e;
-		Ent (cu_fader).set (&qfields::enemy, Ent (cu_e));
+		Ent (cu_fader).set (&qfields::enemy, cu_e);
 		// cu_fader.chain = self.chain;
 		Ent (cu_fader).set (&qfields::chain, self->chain);
 		// self.chain = cu_fader;
@@ -2170,7 +2170,7 @@ void cu_target_fade_add (int cu_e)
 		return;
 	}
 	// self.enemy = cu_e;
-	self.set (&qfields::enemy, Ent (cu_e));
+	self.set (&qfields::enemy, cu_e);
 	// }
 }
 
@@ -2202,7 +2202,7 @@ void cu_target_fade_find ()
 				break;
 			}
 			// cu_target_fade_add(cu_tf);
-			qc::cu_target_fade_add(cu_tf);
+			qc::cu_target_fade_add(Ent (cu_tf));
 		}
 		// } while (1);
 	}
@@ -2223,7 +2223,7 @@ void cu_target_fade_find ()
 					break;
 				}
 				// cu_target_fade_add(cu_tf);
-				qc::cu_target_fade_add(cu_tf);
+				qc::cu_target_fade_add(Ent (cu_tf));
 			}
 			// } while (1);
 		}
@@ -2241,7 +2241,7 @@ void cu_target_fade_find ()
 					break;
 				}
 				// cu_target_fade_add(cu_tf);
-				qc::cu_target_fade_add(cu_tf);
+				qc::cu_target_fade_add(Ent (cu_tf));
 			}
 			// } while (1);
 		}
@@ -2260,7 +2260,7 @@ void cu_target_fade_find ()
 					return;
 				}
 				// cu_target_fade_add(cu_tf);
-				qc::cu_target_fade_add(cu_tf);
+				qc::cu_target_fade_add(Ent (cu_tf));
 			}
 			// } while (1);
 		}
@@ -2335,7 +2335,7 @@ void cu_target_fade_set (float cu_f)
 			if (E(cu_e)->cu_alpha2 != 0.0f)
 			{
 				// cu_bmodel_lightstyle(cu_e, cu_zeroconvert(cu_e.cu_alpha2));
-				qc::cu_bmodel_lightstyle(cu_e, qc::cu_zeroconvert(E(cu_e)->cu_alpha2));
+				qc::cu_bmodel_lightstyle(Ent (cu_e), qc::cu_zeroconvert(E(cu_e)->cu_alpha2));
 				// else if (cu_e.style)
 			}
 			else if (E(cu_e)->style != 0.0f)
@@ -2425,7 +2425,7 @@ void cu_target_fade_think ()
 }
 
 // copper/cu_fx.qc:1387
-void cu_target_fade_to (float cu_a, float cu_tlen, int cu_endfn)
+void cu_target_fade_to (float cu_a, float cu_tlen, game::Fn cu_endfn)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_fade_to);
@@ -2443,7 +2443,7 @@ void cu_target_fade_to (float cu_a, float cu_tlen, int cu_endfn)
 	// self.nextthink = time;
 	self.set (&qfields::nextthink, G->time);
 	// self.cu_think1 = cu_endfn;
-	self.set (&qfields::cu_think1, game::Fn (cu_endfn));
+	self.set (&qfields::cu_think1, cu_endfn);
 	// }
 }
 
@@ -2460,7 +2460,7 @@ void cu_target_fade_time_done ()
 		if (QI(QCPP_SNE(self->noise2, G->cu_string_null)))
 		{
 			// sound (self, cu_CHAN_VOICE, self.noise2, self.volume, cu_ATTN_NORM);
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise2.bits ()), self->volume, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise2, self->volume, G->TRUE_);
 		}
 		// else
 		// if (self.noise4 != cu_string_null)
@@ -2468,7 +2468,7 @@ void cu_target_fade_time_done ()
 	else if (QI(QCPP_SNE(self->noise4, G->cu_string_null)))
 	{
 		// sound (self, cu_CHAN_VOICE, self.noise4, self.volume, cu_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise4.bits ()), self->volume, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise4, self->volume, G->TRUE_);
 	}
 	// self.nextthink = time + 1;
 	self.set (&qfields::nextthink, G->time + 1.0f);
@@ -2512,10 +2512,10 @@ void cu_target_fade_time ()
 		if (QI(QCPP_SNE(self->noise, G->cu_string_null)))
 		{
 			// sound(self, cu_CHAN_VOICE, self.noise, self.volume, cu_ATTN_NORM);
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), self->volume, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, self->volume, G->TRUE_);
 		}
 		// cu_target_fade_to(self.cu_alpha2, self.delay + self.speed, cu_target_fade_time_done);
-		qc::cu_target_fade_to(self->cu_alpha2, self->delay + self->speed, G->cu_target_fade_time_done.num ());
+		qc::cu_target_fade_to(self->cu_alpha2, self->delay + self->speed, G->cu_target_fade_time_done);
 		// self.cu_attack_finished = time + self.delay + self.speed;
 		t0 = (G->time + self->delay) + self->speed;
 		self.set (&qfields::cu_attack_finished, t0);
@@ -2527,10 +2527,10 @@ void cu_target_fade_time ()
 		if (QI(QCPP_SNE(self->noise3, G->cu_string_null)))
 		{
 			// sound(self, cu_CHAN_VOICE, self.noise3, self.volume, cu_ATTN_NORM);
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise3.bits ()), self->volume, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise3, self->volume, G->TRUE_);
 		}
 		// cu_target_fade_to(self.alpha, self.delay + self.speed2, cu_target_fade_time_done);
-		qc::cu_target_fade_to(self->alpha, self->delay + self->speed2, G->cu_target_fade_time_done.num ());
+		qc::cu_target_fade_to(self->alpha, self->delay + self->speed2, G->cu_target_fade_time_done);
 		// self.cu_attack_finished = time + self.delay + self.speed2;
 		t0 = (G->time + self->delay) + self->speed2;
 		self.set (&qfields::cu_attack_finished, t0);
@@ -2626,7 +2626,7 @@ void cu_target_fade_dist ()
 			// if (self.noise4 != cu_string_null) sound (self, cu_CHAN_VOICE, self.noise4, self.volume, cu_ATTN_NORM);
 			if (QI(QCPP_SNE(self->noise4, G->cu_string_null)))
 			{
-				qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise4.bits ()), self->volume, G->TRUE_);
+				qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise4, self->volume, G->TRUE_);
 			}
 			// cu_SUB_UseTargetsAlt(cu_target4);
 			qc::cu_SUB_UseTargetsAlt(fld::cu_target4);
@@ -2645,7 +2645,7 @@ void cu_target_fade_dist ()
 			// if (self.noise2 != cu_string_null) sound (self, cu_CHAN_VOICE, self.noise2, self.volume, cu_ATTN_NORM);
 			if (QI(QCPP_SNE(self->noise2, G->cu_string_null)))
 			{
-				qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise2.bits ()), self->volume, G->TRUE_);
+				qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise2, self->volume, G->TRUE_);
 			}
 			// cu_SUB_UseTargetsAlt(cu_target3);
 			qc::cu_SUB_UseTargetsAlt(fld::cu_target3);
@@ -2660,7 +2660,7 @@ void cu_target_fade_dist ()
 		// if (self.noise != cu_string_null) sound (self, cu_CHAN_VOICE, self.noise, self.volume, cu_ATTN_NORM);
 		if (QI(QCPP_SNE(self->noise, G->cu_string_null)))
 		{
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), self->volume, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, self->volume, G->TRUE_);
 		}
 		// cu_SUB_UseTargetsAlt(cu_target2);
 		qc::cu_SUB_UseTargetsAlt(fld::cu_target2);
@@ -2673,13 +2673,13 @@ void cu_target_fade_dist ()
 		// if (self.noise3 != cu_string_null) sound (self, cu_CHAN_VOICE, self.noise3, self.volume, cu_ATTN_NORM);
 		if (QI(QCPP_SNE(self->noise3, G->cu_string_null)))
 		{
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise3.bits ()), self->volume, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise3, self->volume, G->TRUE_);
 		}
 		// cu_f = cu_lerp(self.alpha, self.cu_alpha2, 1 - cu_f);
 	}
 	cu_f = qc::cu_lerp(self->alpha, self->cu_alpha2, 1.0f - cu_f);
 	// cu_target_fade_to(cu_f, self.speed, cu_target_fade_dist_done);
-	qc::cu_target_fade_to(cu_f, self->speed, G->cu_target_fade_dist_done.num ());
+	qc::cu_target_fade_to(cu_f, self->speed, G->cu_target_fade_dist_done);
 	// }
 }
 
@@ -2694,7 +2694,7 @@ void cu_target_fade_hold_bottom ()
 	// if (self.noise4 != cu_string_null) sound (self, cu_CHAN_VOICE, self.noise4, self.volume, cu_ATTN_NORM);
 	if (QI(QCPP_SNE(self->noise4, G->cu_string_null)))
 	{
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise4.bits ()), self->volume, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise4, self->volume, G->TRUE_);
 	}
 	// cu_SUB_UseTargetsAlt(cu_target4);
 	qc::cu_SUB_UseTargetsAlt(fld::cu_target4);
@@ -2714,7 +2714,7 @@ void cu_target_fade_down ()
 	// self.state = cu_STATE_DOWN;
 	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// cu_target_fade_to(self.alpha, self.speed2, cu_target_fade_hold_bottom);
-	qc::cu_target_fade_to(self->alpha, self->speed2, G->cu_target_fade_hold_bottom.num ());
+	qc::cu_target_fade_to(self->alpha, self->speed2, G->cu_target_fade_hold_bottom);
 	// }
 }
 
@@ -2729,7 +2729,7 @@ void cu_target_fade_hold_top ()
 	// if (self.noise2 != cu_string_null) sound (self, cu_CHAN_VOICE, self.noise2, self.volume, cu_ATTN_NORM);
 	if (QI(QCPP_SNE(self->noise2, G->cu_string_null)))
 	{
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise2.bits ()), self->volume, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise2, self->volume, G->TRUE_);
 	}
 	// cu_SUB_UseTargetsAlt(cu_target3);
 	qc::cu_SUB_UseTargetsAlt(fld::cu_target3);
@@ -2757,10 +2757,10 @@ void cu_target_fade_hold ()
 		// if (self.noise != cu_string_null) sound (self, cu_CHAN_VOICE, self.noise, self.volume, cu_ATTN_NORM);
 		if (QI(QCPP_SNE(self->noise, G->cu_string_null)))
 		{
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), self->volume, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, self->volume, G->TRUE_);
 		}
 		// cu_target_fade_to(self.cu_alpha2, self.speed, cu_target_fade_hold_top);
-		qc::cu_target_fade_to(self->cu_alpha2, self->speed, G->cu_target_fade_hold_top.num ());
+		qc::cu_target_fade_to(self->cu_alpha2, self->speed, G->cu_target_fade_hold_top);
 		// cu_SUB_UseTargetsAlt(cu_target2);
 		qc::cu_SUB_UseTargetsAlt(fld::cu_target2);
 		// }
@@ -2782,7 +2782,7 @@ void cu_target_fade_hold ()
 		// cu_t = (self.cu_TIME_END - time) / self.speed2;
 		cu_t = (self->cu_pain_finished - G->time) / self->speed2;
 		// cu_target_fade_to(self.cu_alpha2, cu_t * self.speed, cu_target_fade_hold_top);
-		qc::cu_target_fade_to(self->cu_alpha2, cu_t * self->speed, G->cu_target_fade_hold_top.num ());
+		qc::cu_target_fade_to(self->cu_alpha2, cu_t * self->speed, G->cu_target_fade_hold_top);
 		// }
 		return;
 	}
@@ -2975,7 +2975,7 @@ void cu_gunshot ()
 void cu_fx_beam ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_fx_beam (QV(OFS_PARM0), QV(OFS_PARM1), I(OFS_PARM2));
+	qc::cu_fx_beam (QV(OFS_PARM0), QV(OFS_PARM1), Ent (I(OFS_PARM2)));
 	QCPP_DONEG();
 }
 void cu_s_explode1 ()
@@ -3047,7 +3047,7 @@ void cu_fx_explode ()
 void cu_kaboom ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::cu_kaboom (QV(OFS_PARM0), F(OFS_PARM1), I(OFS_PARM2), F(OFS_PARM3));
+	I(OFS_RETURN) = qc::cu_kaboom (QV(OFS_PARM0), F(OFS_PARM1), Ent (I(OFS_PARM2)), F(OFS_PARM3));
 }
 void cu_fx_trail ()
 {
@@ -3117,7 +3117,7 @@ void cu_misc_particlefield ()
 void cu_screenshake_go ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_screenshake_go (I(OFS_PARM0), F(OFS_PARM1));
+	qc::cu_screenshake_go (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void cu_screenshake_think ()
@@ -3242,7 +3242,7 @@ void cu_target_debris ()
 void cu_target_fade_add ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_target_fade_add (I(OFS_PARM0));
+	qc::cu_target_fade_add (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void cu_target_fade_find ()
@@ -3278,7 +3278,7 @@ void cu_target_fade_think ()
 void cu_target_fade_to ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_target_fade_to (F(OFS_PARM0), F(OFS_PARM1), I(OFS_PARM2));
+	qc::cu_target_fade_to (F(OFS_PARM0), F(OFS_PARM1), game::Fn (I(OFS_PARM2)));
 	QCPP_DONEG();
 }
 void cu_target_fade_time_done ()

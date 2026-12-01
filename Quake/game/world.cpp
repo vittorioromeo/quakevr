@@ -840,10 +840,10 @@ void InitBodyQue ()
 	// bodyque_head = spawn();
 	G->bodyque_head = Ent (bi::spawn ().ofs ());
 	// bodyque_head.classname = "bodyque";
-	Ent (G->bodyque_head).set (&qfields::classname, game::Str (QSTR(57280, "bodyque")));
+	G->bodyque_head.set (&qfields::classname, game::Str (QSTR(57280, "bodyque")));
 	// bodyque_head.owner = spawn();
 	bi::spawn ();
-	Ent (G->bodyque_head).set (&qfields::owner, Ent (I(OFS_RETURN)));
+	G->bodyque_head.set (&qfields::owner, Ent (I(OFS_RETURN)));
 	// bodyque_head.owner.classname = "bodyque";
 	Ent (E(G->bodyque_head)->owner).set (&qfields::classname, game::Str (QSTR(57280, "bodyque")));
 	// bodyque_head.owner.owner = spawn();
@@ -862,32 +862,32 @@ void InitBodyQue ()
 }
 
 // world.qc:684
-void CopyToBodyQue (int ent)
+void CopyToBodyQue (Ent ent)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::CopyToBodyQue);
 	// bodyque_head.skin = ent.skin;
-	Ent (G->bodyque_head).set (&qfields::skin, E(ent)->skin);
+	G->bodyque_head.set (&qfields::skin, E(ent)->skin);
 	// bodyque_head.angles = ent.angles;
-	Ent (G->bodyque_head).set (&qfields::angles, E(ent)->angles);
+	G->bodyque_head.set (&qfields::angles, E(ent)->angles);
 	// bodyque_head.model = ent.model;
-	Ent (G->bodyque_head).set (&qfields::model, E(ent)->model);
+	G->bodyque_head.set (&qfields::model, E(ent)->model);
 	// bodyque_head.modelindex = ent.modelindex;
-	Ent (G->bodyque_head).set (&qfields::modelindex, E(ent)->modelindex);
+	G->bodyque_head.set (&qfields::modelindex, E(ent)->modelindex);
 	// bodyque_head.frame = ent.frame;
-	Ent (G->bodyque_head).set (&qfields::frame, E(ent)->frame);
+	G->bodyque_head.set (&qfields::frame, E(ent)->frame);
 	// bodyque_head.colormap = ent.colormap;
-	Ent (G->bodyque_head).set (&qfields::colormap, E(ent)->colormap);
+	G->bodyque_head.set (&qfields::colormap, E(ent)->colormap);
 	// bodyque_head.movetype = ent.movetype;
-	Ent (G->bodyque_head).set (&qfields::movetype, E(ent)->movetype);
+	G->bodyque_head.set (&qfields::movetype, E(ent)->movetype);
 	// bodyque_head.velocity = ent.velocity;
-	Ent (G->bodyque_head).set (&qfields::velocity, E(ent)->velocity);
+	G->bodyque_head.set (&qfields::velocity, E(ent)->velocity);
 	// bodyque_head.flags = 0;
-	Ent (G->bodyque_head).set (&qfields::flags, 0.0f);
+	G->bodyque_head.set (&qfields::flags, 0.0f);
 	// bodyque_head.vr_pp_type = ent.vr_pp_type; // VR: his plates as he lay dead, the body's own (vr_deathdoll.qc's too)
-	Ent (G->bodyque_head).set (&qfields::vr_pp_type, E(ent)->vr_pp_type);
+	G->bodyque_head.set (&qfields::vr_pp_type, E(ent)->vr_pp_type);
 	// bodyque_head.vr_pp_mask = ent.vr_pp_mask;
-	Ent (G->bodyque_head).set (&qfields::vr_pp_mask, E(ent)->vr_pp_mask);
+	G->bodyque_head.set (&qfields::vr_pp_mask, E(ent)->vr_pp_mask);
 	// setorigin(bodyque_head, ent.origin);
 	bi::setorigin (G->bodyque_head, E(ent)->origin);
 	// setsize(bodyque_head, ent.mins, ent.maxs);
@@ -940,7 +940,7 @@ void InitBodyQue ()
 void CopyToBodyQue ()
 {
 	float *const qg = qcvm->globals;
-	qc::CopyToBodyQue (I(OFS_PARM0));
+	qc::CopyToBodyQue (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 } // namespace qct

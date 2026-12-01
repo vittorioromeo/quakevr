@@ -76,7 +76,7 @@ void MG3_SZombie_Setup (glm::vec3 org)
 	// self.mg3_szombie = TRUE;
 	self.set (&qfields::mg3_szombie, G->TRUE_);
 	// VR_Knockdown_SetupOwn(cvarh_vr_knockdown_chance_zombie, MG3_ZOMBIE_PAINE12, zombie_paine13);
-	qc::VR_Knockdown_SetupOwn(G->cvarh_vr_knockdown_chance_zombie, G->MG3_ZOMBIE_PAINE12_, G->zombie_paine13.num ());
+	qc::VR_Knockdown_SetupOwn(G->cvarh_vr_knockdown_chance_zombie, G->MG3_ZOMBIE_PAINE12_, G->zombie_paine13);
 	// self.health = 60;
 	self.set (&qfields::health, 60.0f);
 	// self.max_health = 60;
@@ -153,7 +153,7 @@ void MG3_SZombie_Raise ()
 		frame.loop ();
 		if (!e) break;
 		// if(MG3_SZombie_Is(e)) count++;
-		t0 = qc::MG3_SZombie_Is(e) != 0.0f;
+		t0 = qc::MG3_SZombie_Is(Ent (e)) != 0.0f;
 		if (QI(t0))
 		{
 			count = count + 1.0f;
@@ -284,7 +284,7 @@ void breakable_stop ()
 }
 
 // vr_mg3_shub_zombie.qc:158
-void breakable_pain (int, float)
+void breakable_pain (Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::breakable_pain);
@@ -373,7 +373,7 @@ void breakable_stop ()
 void breakable_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::breakable_pain (I(OFS_PARM0), F(OFS_PARM1));
+	qc::breakable_pain (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void func_breakable ()

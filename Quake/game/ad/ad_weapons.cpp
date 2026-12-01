@@ -76,14 +76,14 @@ void ad_forceweaponswitch (float)
 	const Ent self = game::self ();
 	float ad_nextweap;
 	// ad_nextweap = ad_W_BestWeapon (self);
-	ad_nextweap = qc::ad_W_BestWeapon(G->self.ofs ());
+	ad_nextweap = qc::ad_W_BestWeapon(G->self);
 	// if (self.weapon != ad_nextweap) {
 	if (self->weapon != ad_nextweap)
 	{
 		// self.weapon = ad_nextweap;
 		self.set (&qfields::weapon, ad_nextweap);
 		// ad_W_SetCurrentAmmo (self);
-		qc::ad_W_SetCurrentAmmo(G->self.ofs ());
+		qc::ad_W_SetCurrentAmmo(G->self);
 	}
 	// };
 }
@@ -127,7 +127,7 @@ void ad_W_FireAxe ()
 				// dprint("\n\b[DEBUG]\b system active, changing monster\n");
 				bi::dprint (QSTRS(68234, "\n....... system active, changing monster\n"));
 				// trace_ent.ad_debuglvl = 1 - trace_ent.ad_debuglvl;
-				Ent (G->trace_ent).set (&qfields::ad_debuglvl, 1.0f - E(G->trace_ent)->ad_debuglvl);
+				G->trace_ent.set (&qfields::ad_debuglvl, 1.0f - E(G->trace_ent)->ad_debuglvl);
 			}
 			// return;
 		}
@@ -162,7 +162,7 @@ void ad_W_FireAxe ()
 					// ad_onflr.origin = ad_org;    // Move gib closer to floor
 					Ent (ad_onflr).set (&qfields::origin, ad_org);
 					// ad_monster_flrbody_gib(ad_onflr, ad_axedmg*4);
-					qc::ad_monster_flrbody_gib(ad_onflr, ad_axedmg * 4.0f);
+					qc::ad_monster_flrbody_gib(Ent (ad_onflr), ad_axedmg * 4.0f);
 					// return;
 					return;
 				}
@@ -184,7 +184,7 @@ void ad_W_FireAxe ()
 	// if (trace_ent.ad_reflectaxe) ad_Resist_Axe(self, ad_org);
 	if (E(G->trace_ent)->ad_reflectaxe != 0.0f)
 	{
-		qc::ad_Resist_Axe(G->self.ofs (), ad_org);
+		qc::ad_Resist_Axe(G->self, ad_org);
 		// };
 		return;
 	}
@@ -196,19 +196,19 @@ void ad_W_FireAxe ()
 		{
 			// ad_axedmg = ad_DAMAGE_PLAYAXE2; trace_ent.ad_axhitme = 2; }
 			ad_axedmg = G->ad_RND_OFFSET;
-			Ent (G->trace_ent).set (&qfields::ad_axhitme, 2.0f);
+			G->trace_ent.set (&qfields::ad_axhitme, 2.0f);
 			// else {
 			// ad_axedmg = ad_DAMAGE_PLAYAXE1; trace_ent.ad_axhitme = 1; }
 		}
 		else
 		{
 			ad_axedmg = G->VR_MELEE_JUMP_;
-			Ent (G->trace_ent).set (&qfields::ad_axhitme, 1.0f);
+			G->trace_ent.set (&qfields::ad_axhitme, 1.0f);
 			// ad_SpawnBlood (trace_ent, ad_org, '0 0 1', ad_axedmg);
 		}
-		qc::ad_SpawnBlood(G->trace_ent.ofs (), ad_org, glm::vec3(0.0f, 0.0f, 1.0f), ad_axedmg);
+		qc::ad_SpawnBlood(G->trace_ent, ad_org, glm::vec3(0.0f, 0.0f, 1.0f), ad_axedmg);
 		// ad_T_Damage (trace_ent, self, self, ad_axedmg, ad_DAMARMOR);
-		qc::ad_T_Damage(G->trace_ent.ofs (), G->self.ofs (), G->self.ofs (), ad_axedmg, G->TRUE_);
+		qc::ad_T_Damage(G->trace_ent, G->self, G->self, ad_axedmg, G->TRUE_);
 		// if (trace_ent.flags & ad_FL_MONSTER) {
 		if ((float)((int)E(G->trace_ent)->flags & (int)G->FL_MONSTER_) != 0.0f)
 		{
@@ -216,11 +216,11 @@ void ad_W_FireAxe ()
 			t3 = qbi::random() < 0.5f;
 			if (QI(t3))
 			{
-				qc::sound(G->self.ofs (), G->TRUE_, G->ad_GIB_SOUND_HEAVY, 1.0f, G->TRUE_);
+				qc::sound(G->self, G->TRUE_, Str (G->ad_GIB_SOUND_HEAVY), 1.0f, G->TRUE_);
 				// else sound (self, ad_CHAN_WEAPON, ad_GIB_SOUND_HEAVY2, 1, ad_ATTN_NORM);
 				goto s505307;
 			}
-			qc::sound(G->self.ofs (), G->TRUE_, G->ad_GIB_SOUND_HEAVY2, 1.0f, G->TRUE_);
+			qc::sound(G->self, G->TRUE_, Str (G->ad_GIB_SOUND_HEAVY2), 1.0f, G->TRUE_);
 			// else if (trace_ent.ad_classtype == ad_CT_FUNCBREAK) {
 			goto s505307;
 		}
@@ -230,33 +230,33 @@ void ad_W_FireAxe ()
 			if (E(G->trace_ent)->style == G->VR_ATT_DAGGER_)
 			{
 				// sound (self, ad_CHAN_WEAPON, ad_SOUND_AXE_WOOD, 1, ad_ATTN_NORM);
-				qc::sound(G->self.ofs (), G->TRUE_, G->ad_SOUND_AXE_WOOD, 1.0f, G->TRUE_);
+				qc::sound(G->self, G->TRUE_, Str (G->ad_SOUND_AXE_WOOD), 1.0f, G->TRUE_);
 				// else if (trace_ent.style == ad_BTYPE_GLASS)
 				goto s505307;
 			}
 			if (E(G->trace_ent)->style == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 			{
 				// sound (self, ad_CHAN_WEAPON, ad_SOUND_AXE_GLASS, 1, ad_ATTN_NORM);
-				qc::sound(G->self.ofs (), G->TRUE_, G->ad_SOUND_AXE_GLASS, 1.0f, G->TRUE_);
+				qc::sound(G->self, G->TRUE_, Str (G->ad_SOUND_AXE_GLASS), 1.0f, G->TRUE_);
 				// else if (trace_ent.style == ad_BTYPE_METAL)
 				goto s505307;
 			}
 			if (E(G->trace_ent)->style == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 			{
 				// sound (self, ad_CHAN_WEAPON, ad_SOUND_AXE_METAL, 1, ad_ATTN_NORM);
-				qc::sound(G->self.ofs (), G->TRUE_, G->ad_SOUND_AXE_METAL, 1.0f, G->TRUE_);
+				qc::sound(G->self, G->TRUE_, Str (G->ad_SOUND_AXE_METAL), 1.0f, G->TRUE_);
 				// else if (trace_ent.style == ad_BTYPE_FLESH)
 				goto s505307;
 			}
 			if (E(G->trace_ent)->style == G->QVR_HS_RIGHT_HIP_HOLSTER_)
 			{
 				// sound (self, ad_CHAN_WEAPON, ad_SOUND_AXE_FLESH, 1, ad_ATTN_NORM);
-				qc::sound(G->self.ofs (), G->TRUE_, G->ad_SOUND_AXE_FLESH, 1.0f, G->TRUE_);
+				qc::sound(G->self, G->TRUE_, Str (G->ad_SOUND_AXE_FLESH), 1.0f, G->TRUE_);
 				// else
 				goto s505307;
 			}
 			// sound (self, ad_CHAN_WEAPON, ad_SOUND_AXE_STONE, 1, ad_ATTN_NORM);
-			qc::sound(G->self.ofs (), G->TRUE_, G->ad_SOUND_AXE_STONE, 1.0f, G->TRUE_);
+			qc::sound(G->self, G->TRUE_, Str (G->ad_SOUND_AXE_STONE), 1.0f, G->TRUE_);
 			// else if (trace_ent.ad_classtype == ad_CT_FUNCPUSHABLE) {
 			goto s505307;
 		}
@@ -265,31 +265,31 @@ void ad_W_FireAxe ()
 		if (E(G->trace_ent)->style == G->VR_ATT_DAGGER_)
 		{
 			// sound (self, ad_CHAN_WEAPON, ad_SOUND_AXE_WOOD, 1, ad_ATTN_NORM);
-			qc::sound(G->self.ofs (), G->TRUE_, G->ad_SOUND_AXE_WOOD, 1.0f, G->TRUE_);
+			qc::sound(G->self, G->TRUE_, Str (G->ad_SOUND_AXE_WOOD), 1.0f, G->TRUE_);
 			// else if (trace_ent.style == ad_PTYPE_GLASS)
 			goto s505307;
 		}
 		if (E(G->trace_ent)->style == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 		{
 			// sound (self, ad_CHAN_WEAPON, ad_SOUND_AXE_GLASS, 1, ad_ATTN_NORM);
-			qc::sound(G->self.ofs (), G->TRUE_, G->ad_SOUND_AXE_GLASS, 1.0f, G->TRUE_);
+			qc::sound(G->self, G->TRUE_, Str (G->ad_SOUND_AXE_GLASS), 1.0f, G->TRUE_);
 			// else if (trace_ent.style == ad_PTYPE_METAL)
 			goto s505307;
 		}
 		if (E(G->trace_ent)->style == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 		{
 			// sound (self, ad_CHAN_WEAPON, ad_SOUND_AXE_METAL, 1, ad_ATTN_NORM);
-			qc::sound(G->self.ofs (), G->TRUE_, G->ad_SOUND_AXE_METAL, 1.0f, G->TRUE_);
+			qc::sound(G->self, G->TRUE_, Str (G->ad_SOUND_AXE_METAL), 1.0f, G->TRUE_);
 			// else
 			goto s505307;
 		}
 		// sound (self, ad_CHAN_WEAPON, ad_SOUND_AXE_STONE, 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->TRUE_, G->ad_SOUND_AXE_STONE, 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, Str (G->ad_SOUND_AXE_STONE), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// sound (self, ad_CHAN_WEAPON, ad_SOUND_AXE_STONE, 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, G->ad_SOUND_AXE_STONE, 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, Str (G->ad_SOUND_AXE_STONE), 1.0f, G->TRUE_);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_GUNSHOT);
@@ -331,21 +331,21 @@ void ad_ApplyMultiDamage ()
 	if (E(G->ad_multi_ent)->ad_resist_shells > 0.0f)
 	{
 		// ad_multi_damage = ad_Resist_Damage(ad_multi_ent, ad_IT_SHELLS, ad_multi_damage);
-		G->ad_multi_damage = qc::ad_Resist_Damage(G->ad_multi_ent.ofs (), G->QVR_VRBITS0_MAINHAND_RELOADING_, G->ad_multi_damage);
+		G->ad_multi_damage = qc::ad_Resist_Damage(G->ad_multi_ent, G->QVR_VRBITS0_MAINHAND_RELOADING_, G->ad_multi_damage);
 	}
 	// ad_temp_classgroup = self.ad_classgroup;
 	ad_temp_classgroup = E(G->self)->ad_classgroup;
 	// self.ad_classgroup = ad_CG_PROJSHELLS;
 	game::self ().set (&qfields::ad_classgroup, G->ad_PARTICLE_STYLE_PENT);
 	// ad_T_Damage (ad_multi_ent, self, self, ad_multi_damage, ad_DAMARMOR);
-	qc::ad_T_Damage(G->ad_multi_ent.ofs (), G->self.ofs (), G->self.ofs (), G->ad_multi_damage, G->TRUE_);
+	qc::ad_T_Damage(G->ad_multi_ent, G->self, G->self, G->ad_multi_damage, G->TRUE_);
 	// self.ad_classgroup = ad_temp_classgroup;
 	game::self ().set (&qfields::ad_classgroup, ad_temp_classgroup);
 	// };
 }
 
 // ad/ad_weapons.qc:204
-void ad_AddMultiDamage (int ad_hit, float ad_damage)
+void ad_AddMultiDamage (Ent ad_hit, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_AddMultiDamage);
@@ -355,14 +355,14 @@ void ad_AddMultiDamage (int ad_hit, float ad_damage)
 		return;
 	}
 	// if (ad_hit != ad_multi_ent) {
-	if (ad_hit != G->ad_multi_ent.ofs ())
+	if (ad_hit != G->ad_multi_ent)
 	{
 		// ad_ApplyMultiDamage ();
 		qc::ad_ApplyMultiDamage();
 		// ad_multi_damage = ad_damage;
 		G->ad_multi_damage = ad_damage;
 		// ad_multi_ent = ad_hit;
-		G->ad_multi_ent = Ent (ad_hit);
+		G->ad_multi_ent = ad_hit;
 		// };
 		return;
 	}
@@ -379,24 +379,24 @@ void ad_MarkAttack (glm::vec3 ad_org, float ad_marker_time)
 	// ad_newmis = spawn();
 	G->ad_newmis = Ent (bi::spawn ().ofs ());
 	// ad_newmis.ad_classtype = ad_CT_DEVMARKER;
-	Ent (G->ad_newmis).set (&qfields::ad_classtype, G->VR_WALLTORCH_KNOCK_SPEED_);
+	G->ad_newmis.set (&qfields::ad_classtype, G->VR_WALLTORCH_KNOCK_SPEED_);
 	// ad_newmis.movetype = ad_MOVETYPE_NONE;
-	Ent (G->ad_newmis).set (&qfields::movetype, 0.0f);
+	G->ad_newmis.set (&qfields::movetype, 0.0f);
 	// ad_newmis.solid = ad_SOLID_NOT;
-	Ent (G->ad_newmis).set (&qfields::solid, 0.0f);
+	G->ad_newmis.set (&qfields::solid, 0.0f);
 	// setmodel(ad_newmis, ad_MODEL_IMPACT);
 	bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_IMPACT));
 	// ad_newmis.skin = rint(random()*7);
 	F(OFS_RETURN) = qbi::rint(qbi::random() * 7.0f);
-	Ent (G->ad_newmis).set (&qfields::skin, F(OFS_RETURN));
+	G->ad_newmis.set (&qfields::skin, F(OFS_RETURN));
 	// setorigin(ad_newmis, ad_org);
 	bi::setorigin (G->ad_newmis, ad_org);
 	// setsize (ad_newmis, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 	bi::setsize (G->ad_newmis, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// ad_newmis.think = ad_SUB_Remove;
-	Ent (G->ad_newmis).set (&qfields::think, G->ad_SUB_Remove);
+	G->ad_newmis.set (&qfields::think, G->ad_SUB_Remove);
 	// ad_newmis.nextthink = time + ad_marker_time;
-	Ent (G->ad_newmis).set (&qfields::nextthink, G->time + ad_marker_time);
+	G->ad_newmis.set (&qfields::nextthink, G->time + ad_marker_time);
 	// };
 }
 
@@ -429,21 +429,21 @@ void ad_TraceAttack (float ad_damage, glm::vec3 ad_dir)
 			if (E(G->trace_ent)->ad_resist_shells > 0.0f)
 			{
 				// ad_Resist_Shells(trace_ent, ad_org, ad_vel, ad_damage);
-				qc::ad_Resist_Shells(G->trace_ent.ofs (), ad_org, ad_vel, ad_damage);
+				qc::ad_Resist_Shells(G->trace_ent, ad_org, ad_vel, ad_damage);
 				// else {
 				// if (trace_ent.flags & ad_FL_MONSTER) ad_SpawnBlood (trace_ent, ad_org, ad_vel*0.2, ad_damage*2);
 			}
 			else if ((float)((int)E(G->trace_ent)->flags & (int)G->FL_MONSTER_) != 0.0f)
 			{
-				qc::ad_SpawnBlood(G->trace_ent.ofs (), ad_org, ad_vel * 0.200000003f, ad_damage * 2.0f);
+				qc::ad_SpawnBlood(G->trace_ent, ad_org, ad_vel * 0.200000003f, ad_damage * 2.0f);
 				// else ad_SpawnBlood (trace_ent, ad_org, ad_vel*0.2, ad_damage);
 			}
 			else
 			{
-				qc::ad_SpawnBlood(G->trace_ent.ofs (), ad_org, ad_vel * 0.200000003f, ad_damage);
+				qc::ad_SpawnBlood(G->trace_ent, ad_org, ad_vel * 0.200000003f, ad_damage);
 				// ad_AddMultiDamage (trace_ent, ad_damage);
 			}
-			qc::ad_AddMultiDamage(G->trace_ent.ofs (), ad_damage);
+			qc::ad_AddMultiDamage(G->trace_ent, ad_damage);
 			// if (trace_ent.ad_classtype == ad_CT_TARGETDUMMY)
 			if (!(E(G->trace_ent)->ad_classtype == G->VR_SLT_GIVEUP_)) goto s505444;
 			// ad_MarkAttack(ad_org, trace_ent.wait);
@@ -485,7 +485,7 @@ void ad_FireBullets (float ad_shotcount, glm::vec3 ad_spread)
 		// if (ad_autoaim_cvar < 1) ad_dir = aim(self, ad_SPEED_PLAYAIM);
 		if (G->ad_autoaim_cvar < 1.0f)
 		{
-			ad_dir = qc::aim(G->self.ofs (), G->ad_SPEED_PLAYAIM);
+			ad_dir = qc::aim(G->self, G->ad_SPEED_PLAYAIM);
 			// else ad_dir = normalize(v_forward * ad_SPEED_PLAYAIM);
 		}
 		else
@@ -570,13 +570,13 @@ void ad_W_FireShotgun ()
 	if (!QI(t0))
 	{
 		// sound (self ,ad_CHAN_WEAPON, "weapons/sg2.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(67736, "weapons/sg2.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, Str (QSTR(67736, "weapons/sg2.wav")), 1.0f, G->TRUE_);
 		// else
 		// sound (self ,ad_CHAN_WEAPON, "weapons/sg1.wav", 1, ad_ATTN_NORM);
 	}
 	else
 	{
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(67735, "weapons/sg1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, Str (QSTR(67735, "weapons/sg1.wav")), 1.0f, G->TRUE_);
 		// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	}
 	game::self ().set (&qfields::effects, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
@@ -654,13 +654,13 @@ void ad_W_FireSuperShotgun ()
 	if (t0 || t1)
 	{
 		// sound (self ,ad_CHAN_WEAPON, "weapons/ssg2.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(67738, "weapons/ssg2.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, Str (QSTR(67738, "weapons/ssg2.wav")), 1.0f, G->TRUE_);
 		// else
 		// sound (self ,ad_CHAN_WEAPON, "weapons/ssg1.wav", 1, ad_ATTN_NORM);
 	}
 	else
 	{
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(67737, "weapons/ssg1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, Str (QSTR(67737, "weapons/ssg1.wav")), 1.0f, G->TRUE_);
 		// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	}
 	game::self ().set (&qfields::effects, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
@@ -759,7 +759,7 @@ void ad_W_FireSpikes (float, float ad_ox)
 	// if (ad_autoaim_cvar < 1) ad_dir = aim(self, ad_SPEED_PLAYSPIKE);
 	if (G->ad_autoaim_cvar < 1.0f)
 	{
-		ad_dir = qc::aim(G->self.ofs (), G->VR_DUMMY_HEALTH_);
+		ad_dir = qc::aim(G->self, G->VR_DUMMY_HEALTH_);
 		// else ad_dir = normalize(v_forward * ad_SPEED_PLAYSPIKE);
 	}
 	else
@@ -775,7 +775,7 @@ void ad_W_FireSpikes (float, float ad_ox)
 	if (t0 && QF(t1))
 	{
 		// sound (self, ad_CHAN_WEAPON, "weapons/spike2.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(56731, "weapons/spike2.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, Str (QSTR(56731, "weapons/spike2.wav")), 1.0f, G->TRUE_);
 		// self.currentammo = self.ammo_nails = self.ammo_nails - 2;
 		t0 = self->ammo_nails - 2.0f;
 		self.set (&qfields::ammo_nails, t0);
@@ -788,7 +788,7 @@ void ad_W_FireSpikes (float, float ad_ox)
 		return;
 	}
 	// sound (self, ad_CHAN_WEAPON, "weapons/rocket1i.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(56741, "weapons/rocket1i.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, Str (QSTR(56741, "weapons/rocket1i.wav")), 1.0f, G->TRUE_);
 	// self.currentammo = self.ammo_nails = self.ammo_nails - 1;
 	t0 = self->ammo_nails - 1.0f;
 	self.set (&qfields::ammo_nails, t0);
@@ -824,7 +824,7 @@ void ad_W_FireGrenade ()
 	self.set (&qfields::ammo_rockets, t1);
 	self.set (&qfields::currentammo, t1);
 	// sound (self, ad_CHAN_WEAPON, "weapons/grenade.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(56878, "weapons/grenade.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, Str (QSTR(56878, "weapons/grenade.wav")), 1.0f, G->TRUE_);
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// self.ad_attack_finished = time + 0.6;
@@ -851,7 +851,7 @@ void ad_W_FireGrenade ()
 	{
 		if (G->ad_autoaim_cvar < 1.0f)
 		{
-			ad_dir = qc::aim(G->self.ofs (), G->ad_SPEED_PLAYAIM);
+			ad_dir = qc::aim(G->self, G->ad_SPEED_PLAYAIM);
 			// else ad_dir = normalize(v_forward * ad_SPEED_PLAYGRENADE);
 		}
 		else
@@ -894,7 +894,7 @@ void ad_W_FireRocket ()
 	self.set (&qfields::ammo_rockets, t0);
 	self.set (&qfields::currentammo, t0);
 	// sound (self, ad_CHAN_WEAPON, "weapons/sgun1.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(56737, "weapons/sgun1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, Str (QSTR(56737, "weapons/sgun1.wav")), 1.0f, G->TRUE_);
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// self.ad_attack_finished = time + 0.8;
@@ -910,7 +910,7 @@ void ad_W_FireRocket ()
 	// if (ad_autoaim_cvar < 1) ad_dir = aim(self, ad_SPEED_RLPLAYER);
 	if (G->ad_autoaim_cvar < 1.0f)
 	{
-		ad_dir = qc::aim(G->self.ofs (), G->VR_DUMMY_HEALTH_);
+		ad_dir = qc::aim(G->self, G->VR_DUMMY_HEALTH_);
 		// else ad_dir = normalize(v_forward * ad_SPEED_RLPLAYER);
 	}
 	else
@@ -951,20 +951,20 @@ void ad_W_FirePlasma ()
 			// self.ammo_cells = 0;
 			game::self ().set (&qfields::ammo_cells, 0.0f);
 			// ad_W_SetCurrentAmmo (self);
-			qc::ad_W_SetCurrentAmmo(G->self.ofs ());
+			qc::ad_W_SetCurrentAmmo(G->self);
 			// ad_PlayBlastBeltSound(self);
-			qc::ad_PlayBlastBeltSound(G->self.ofs ());
+			qc::ad_PlayBlastBeltSound(G->self);
 			// ad_T_RadiusDamage (self, self, 35*ad_cells, self, ad_IGNORECLASS);
-			qc::ad_T_RadiusDamage(G->self.ofs (), G->self.ofs (), 35.0f * ad_cells, G->self.ofs (), G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
+			qc::ad_T_RadiusDamage(G->self, G->self, 35.0f * ad_cells, G->self, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
 			// ad_T_Damage(self, world, world, self.health*0.5, ad_NOARMOR);
-			qc::ad_T_Damage(G->self.ofs (), G->world.ofs (), G->world.ofs (), E(G->self)->health * 0.5f, G->VR_ATT_DAGGER_);
+			qc::ad_T_Damage(G->self, G->world, G->world, E(G->self)->health * 0.5f, G->VR_ATT_DAGGER_);
 			// return;
 			return;
 		}
 		// self.ad_attack_finished = time + 0.2;
 		game::self ().set (&qfields::ad_attack_finished, G->time + 0.200000003f);
 		// sound (self, ad_CHAN_WEAPON, ad_SOUND_MISFIRE, 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->TRUE_, G->ad_SOUND_MISFIRE, 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, Str (G->ad_SOUND_MISFIRE), 1.0f, G->TRUE_);
 		// return;
 		return;
 	}
@@ -979,7 +979,7 @@ void ad_W_FirePlasma ()
 	// if (ad_autoaim_cvar < 1) ad_dir = aim(self, ad_SPEED_PLAYPLASMA);
 	if (G->ad_autoaim_cvar < 1.0f)
 	{
-		ad_dir = qc::aim(G->self.ofs (), G->VR_SLT_GIVEUP_);
+		ad_dir = qc::aim(G->self, G->VR_SLT_GIVEUP_);
 		// else ad_dir = normalize(v_forward * ad_SPEED_PLAYPLASMA);
 	}
 	else
@@ -987,7 +987,7 @@ void ad_W_FirePlasma ()
 		ad_dir = qbi::normalize(G->v_forward * G->VR_SLT_GIVEUP_);
 		// sound (self, ad_CHAN_WEAPON, "weapons/plasma_fire.wav", 1, ad_ATTN_NORM);
 	}
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(66913, "weapons/plasma_fire.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, Str (QSTR(66913, "weapons/plasma_fire.wav")), 1.0f, G->TRUE_);
 	// self.currentammo = self.ammo_cells = self.ammo_cells - 1;
 	t0 = E(G->self)->ammo_cells - 1.0f;
 	game::self ().set (&qfields::ammo_cells, t0);
@@ -1000,7 +1000,7 @@ void ad_W_FirePlasma ()
 }
 
 // ad/ad_weapons.qc:592
-void ad_LightningDamage (glm::vec3 ad_lstart, glm::vec3 ad_lfinish, int ad_lsource, float ad_ldamage)
+void ad_LightningDamage (glm::vec3 ad_lstart, glm::vec3 ad_lfinish, Ent ad_lsource, float ad_ldamage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_LightningDamage);
@@ -1015,7 +1015,7 @@ void ad_LightningDamage (glm::vec3 ad_lstart, glm::vec3 ad_lfinish, int ad_lsour
 	// VR_Lightning_Burn(ad_lstart, ad_lfinish); // QVR: and on a surface leaves a lasting burn
 	qc::VR_Lightning_Burn(ad_lstart, ad_lfinish);
 	// traceline (ad_lstart, ad_lfinish, ad_FALSE, ad_lsource);
-	bi::traceline (ad_lstart, ad_lfinish, G->cVR_OffHand, Ent (ad_lsource));
+	bi::traceline (ad_lstart, ad_lfinish, G->cVR_OffHand, ad_lsource);
 	// if (trace_ent.takedamage > ad_DAMAGE_NO) ad_lighthit = ad_TRUE;
 	if (E(G->trace_ent)->takedamage > G->cVR_OffHand)
 	{
@@ -1033,7 +1033,7 @@ void ad_LightningDamage (glm::vec3 ad_lstart, glm::vec3 ad_lfinish, int ad_lsour
 		// ad_spot2 = ad_lfinish + v_right * ad_loffset;
 		ad_spot2 = ad_lfinish + (G->v_right * ad_loffset);
 		// traceline (ad_spot1, ad_spot2, ad_FALSE, ad_lsource);
-		bi::traceline (ad_spot1, ad_spot2, G->cVR_OffHand, Ent (ad_lsource));
+		bi::traceline (ad_spot1, ad_spot2, G->cVR_OffHand, ad_lsource);
 		// if (trace_ent.takedamage > ad_DAMAGE_NO) ad_lighthit = ad_TRUE;
 		if (E(G->trace_ent)->takedamage > G->cVR_OffHand)
 		{
@@ -1047,7 +1047,7 @@ void ad_LightningDamage (glm::vec3 ad_lstart, glm::vec3 ad_lfinish, int ad_lsour
 			// ad_spot2 = ad_lfinish - v_right * ad_loffset;
 			ad_spot2 = ad_lfinish - (G->v_right * ad_loffset);
 			// traceline (ad_spot1, ad_spot2, ad_FALSE, ad_lsource);
-			bi::traceline (ad_spot1, ad_spot2, G->cVR_OffHand, Ent (ad_lsource));
+			bi::traceline (ad_spot1, ad_spot2, G->cVR_OffHand, ad_lsource);
 			// if (trace_ent.takedamage > ad_DAMAGE_NO) ad_lighthit = ad_TRUE;
 			if (E(G->trace_ent)->takedamage > G->cVR_OffHand)
 			{
@@ -1061,7 +1061,7 @@ void ad_LightningDamage (glm::vec3 ad_lstart, glm::vec3 ad_lfinish, int ad_lsour
 				// ad_spot2 = ad_lfinish + v_up * ad_loffset;
 				ad_spot2 = ad_lfinish + (G->v_up * ad_loffset);
 				// traceline (ad_spot1, ad_spot2, ad_FALSE, ad_lsource);
-				bi::traceline (ad_spot1, ad_spot2, G->cVR_OffHand, Ent (ad_lsource));
+				bi::traceline (ad_spot1, ad_spot2, G->cVR_OffHand, ad_lsource);
 				// if (trace_ent.takedamage > ad_DAMAGE_NO) ad_lighthit = ad_TRUE;
 				if (E(G->trace_ent)->takedamage > G->cVR_OffHand)
 				{
@@ -1075,7 +1075,7 @@ void ad_LightningDamage (glm::vec3 ad_lstart, glm::vec3 ad_lfinish, int ad_lsour
 					// ad_spot2 = ad_lfinish - v_up * ad_loffset;
 					ad_spot2 = ad_lfinish - (G->v_up * ad_loffset);
 					// traceline (ad_spot1, ad_spot2, ad_FALSE, ad_lsource);
-					bi::traceline (ad_spot1, ad_spot2, G->cVR_OffHand, Ent (ad_lsource));
+					bi::traceline (ad_spot1, ad_spot2, G->cVR_OffHand, ad_lsource);
 					// if (trace_ent.takedamage > ad_DAMAGE_NO) ad_lighthit = ad_TRUE;
 					if (E(G->trace_ent)->takedamage > G->cVR_OffHand)
 					{
@@ -1089,7 +1089,7 @@ void ad_LightningDamage (glm::vec3 ad_lstart, glm::vec3 ad_lfinish, int ad_lsour
 	if (ad_lighthit != 0.0f)
 	{
 		// if (ad_ai_immunebreakable(self, trace_ent)) {
-		t0 = qc::ad_ai_immunebreakable(G->self.ofs (), G->trace_ent.ofs ()) != 0.0f;
+		t0 = qc::ad_ai_immunebreakable(G->self, G->trace_ent) != 0.0f;
 		if (QI(t0))
 		{
 			// if (self.ad_lightning_timer < time) {
@@ -1098,7 +1098,7 @@ void ad_LightningDamage (glm::vec3 ad_lstart, glm::vec3 ad_lfinish, int ad_lsour
 				// self.ad_lightning_timer = time + 0.3;
 				game::self ().set (&qfields::ad_lightning_timer, G->time + 0.300000012f);
 				// ad_SpawnExplosion(ad_EXPLODE_BURST_SMOKE, trace_endpos, "");
-				qc::ad_SpawnExplosion(G->IID_EARTHQUAKE_, G->trace_endpos, QSTR(53425, ""));
+				qc::ad_SpawnExplosion(G->IID_EARTHQUAKE_, G->trace_endpos, Str (QSTR(53425, "")));
 			}
 			// ad_SpawnProjectileSmoke(trace_endpos, 200, 50, 150);
 			qc::ad_SpawnProjectileSmoke(G->trace_endpos, 200.0f, 50.0f, 150.0f);
@@ -1107,36 +1107,36 @@ void ad_LightningDamage (glm::vec3 ad_lstart, glm::vec3 ad_lfinish, int ad_lsour
 		else if (E(G->trace_ent)->ad_resist_cells > 0.0f)
 		{
 			// ad_ldamage = ad_Resist_Damage(trace_ent, ad_IT_CELLS, ad_ldamage);
-			ad_ldamage = qc::ad_Resist_Damage(G->trace_ent.ofs (), G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_, ad_ldamage);
+			ad_ldamage = qc::ad_Resist_Damage(G->trace_ent, G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_, ad_ldamage);
 			// ad_Resist_Lightning(trace_ent, trace_endpos);
-			qc::ad_Resist_Lightning(G->trace_ent.ofs (), G->trace_endpos);
+			qc::ad_Resist_Lightning(G->trace_ent, G->trace_endpos);
 			// if (ad_ldamage > 0)
 			if (ad_ldamage > 0.0f)
 			{
 				// ad_T_Damage (trace_ent, ad_lsource, ad_lsource, ad_ldamage, ad_DAMARMOR);
-				qc::ad_T_Damage(G->trace_ent.ofs (), ad_lsource, ad_lsource, ad_ldamage, G->TRUE_);
+				qc::ad_T_Damage(G->trace_ent, ad_lsource, ad_lsource, ad_ldamage, G->TRUE_);
 			}
 			// else {
 			// ad_SpawnBlood(trace_ent, trace_endpos, '0 0 100', ad_ldamage*4);
 		}
 		else
 		{
-			qc::ad_SpawnBlood(G->trace_ent.ofs (), G->trace_endpos, glm::vec3(0.0f, 0.0f, 100.0f), ad_ldamage * 4.0f);
+			qc::ad_SpawnBlood(G->trace_ent, G->trace_endpos, glm::vec3(0.0f, 0.0f, 100.0f), ad_ldamage * 4.0f);
 			// ad_T_Damage (trace_ent, ad_lsource, ad_lsource, ad_ldamage, ad_DAMARMOR);
-			qc::ad_T_Damage(G->trace_ent.ofs (), ad_lsource, ad_lsource, ad_ldamage, G->TRUE_);
+			qc::ad_T_Damage(G->trace_ent, ad_lsource, ad_lsource, ad_ldamage, G->TRUE_);
 			// if (trace_ent.ad_reflectlightning) {
 		}
 		if (E(G->trace_ent)->ad_reflectlightning != 0.0f)
 		{
 			// ad_LightningReflection(trace_endpos, trace_ent, ad_ldamage*0.5);
-			qc::ad_LightningReflection(G->trace_endpos, G->trace_ent.ofs (), ad_ldamage * 0.5f);
+			qc::ad_LightningReflection(G->trace_endpos, G->trace_ent, ad_ldamage * 0.5f);
 		}
 		// };
 	}
 }
 
 // ad/ad_weapons.qc:675
-void ad_LightningReflection (glm::vec3 ad_lstart, int ad_lsource, float ad_ldamage)
+void ad_LightningReflection (glm::vec3 ad_lstart, Ent ad_lsource, float ad_ldamage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_LightningReflection);
@@ -1145,7 +1145,7 @@ void ad_LightningReflection (glm::vec3 ad_lstart, int ad_lsource, float ad_ldama
 	// ad_lfinish = ad_lstart + ad_vecrand(0,1000,1);
 	ad_lfinish = ad_lstart + qc::ad_vecrand(0.0f, 1000.0f, 1.0f);
 	// traceline(ad_lstart, ad_lfinish, ad_FALSE, ad_lsource);
-	bi::traceline (ad_lstart, ad_lfinish, G->cVR_OffHand, Ent (ad_lsource));
+	bi::traceline (ad_lstart, ad_lfinish, G->cVR_OffHand, ad_lsource);
 	// if (random() < 0.5) {
 	t0 = qbi::random() < 0.5f;
 	if (t0)
@@ -1177,12 +1177,12 @@ void ad_LightningReflection (glm::vec3 ad_lstart, int ad_lsource, float ad_ldama
 	// WriteCoord (ad_MSG_BROADCAST, trace_endpos_z);
 	qc::WriteCoord(G->cVR_OffHand, G->trace_endpos.z);
 	// ad_LightningDamage(ad_lstart, trace_endpos, world, ad_ldamage);
-	qc::ad_LightningDamage(ad_lstart, G->trace_endpos, G->world.ofs (), ad_ldamage);
+	qc::ad_LightningDamage(ad_lstart, G->trace_endpos, G->world, ad_ldamage);
 	// };
 }
 
 // ad/ad_weapons.qc:711
-void ad_PlayerLightningDamage (glm::vec3 ad_p1, glm::vec3 ad_p2, int ad_from, float ad_damage)
+void ad_PlayerLightningDamage (glm::vec3 ad_p1, glm::vec3 ad_p2, Ent ad_from, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_PlayerLightningDamage);
@@ -1259,35 +1259,35 @@ void ad_PlayerLightningDamage (glm::vec3 ad_p1, glm::vec3 ad_p2, int ad_from, fl
 		if (E(G->trace_ent)->ad_resist_cells > 0.0f)
 		{
 			// ad_damage = ad_Resist_Damage(trace_ent, ad_IT_CELLS, ad_damage);
-			ad_damage = qc::ad_Resist_Damage(G->trace_ent.ofs (), G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_, ad_damage);
+			ad_damage = qc::ad_Resist_Damage(G->trace_ent, G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_, ad_damage);
 			// ad_Resist_Lightning(trace_ent, trace_endpos);
-			qc::ad_Resist_Lightning(G->trace_ent.ofs (), G->trace_endpos);
+			qc::ad_Resist_Lightning(G->trace_ent, G->trace_endpos);
 			// if (ad_damage > 0) {
 			if (ad_damage > 0.0f)
 			{
 				// ad_temp_classgroup = ad_from.ad_classgroup;
 				ad_temp_classgroup = E(ad_from)->ad_classgroup;
 				// ad_from.ad_classgroup = ad_CG_PROJCELLS;
-				Ent (ad_from).set (&qfields::ad_classgroup, G->ad_PARTICLE_STYLE_QUAD);
+				ad_from.set (&qfields::ad_classgroup, G->ad_PARTICLE_STYLE_QUAD);
 				// ad_T_Damage (trace_ent, ad_from, ad_from, ad_damage, ad_DAMARMOR);
-				qc::ad_T_Damage(G->trace_ent.ofs (), ad_from, ad_from, ad_damage, G->TRUE_);
+				qc::ad_T_Damage(G->trace_ent, ad_from, ad_from, ad_damage, G->TRUE_);
 				// ad_from.ad_classgroup = ad_temp_classgroup;
-				Ent (ad_from).set (&qfields::ad_classgroup, ad_temp_classgroup);
+				ad_from.set (&qfields::ad_classgroup, ad_temp_classgroup);
 			}
 			// else {
 			// ad_SpawnBlood(trace_ent, trace_endpos, '0 0 100', ad_damage*4);
 		}
 		else
 		{
-			qc::ad_SpawnBlood(G->trace_ent.ofs (), G->trace_endpos, glm::vec3(0.0f, 0.0f, 100.0f), ad_damage * 4.0f);
+			qc::ad_SpawnBlood(G->trace_ent, G->trace_endpos, glm::vec3(0.0f, 0.0f, 100.0f), ad_damage * 4.0f);
 			// ad_T_Damage (trace_ent, ad_from, ad_from, ad_damage, ad_DAMARMOR);
-			qc::ad_T_Damage(G->trace_ent.ofs (), ad_from, ad_from, ad_damage, G->TRUE_);
+			qc::ad_T_Damage(G->trace_ent, ad_from, ad_from, ad_damage, G->TRUE_);
 			// if (trace_ent.ad_reflectlightning) {
 		}
 		if (E(G->trace_ent)->ad_reflectlightning != 0.0f)
 		{
 			// ad_LightningReflection(trace_endpos, trace_ent, ad_damage*0.5);
-			qc::ad_LightningReflection(G->trace_endpos, G->trace_ent.ofs (), ad_damage * 0.5f);
+			qc::ad_LightningReflection(G->trace_endpos, G->trace_ent, ad_damage * 0.5f);
 		}
 		// };
 	}
@@ -1314,21 +1314,21 @@ void ad_W_FireLightning ()
 		// self.ammo_cells = 0;
 		game::self ().set (&qfields::ammo_cells, 0.0f);
 		// ad_W_SetCurrentAmmo (self);
-		qc::ad_W_SetCurrentAmmo(G->self.ofs ());
+		qc::ad_W_SetCurrentAmmo(G->self);
 		// if (self.ad_moditems & ad_IT_ARTAIRTANK) {
 		if ((float)((int)E(G->self)->ad_moditems & (int)G->QVR_VRBITS0_MAINHAND_BUSY_) != 0.0f)
 		{
 			// ad_PlayBlastBeltSound(self);
-			qc::ad_PlayBlastBeltSound(G->self.ofs ());
+			qc::ad_PlayBlastBeltSound(G->self);
 			// ad_T_RadiusDamage (self, self, 35*ad_cells, self, ad_IGNORECLASS);
-			qc::ad_T_RadiusDamage(G->self.ofs (), G->self.ofs (), 35.0f * ad_cells, G->self.ofs (), G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
+			qc::ad_T_RadiusDamage(G->self, G->self, 35.0f * ad_cells, G->self, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
 			// ad_T_Damage(self, world, world, self.health*0.5, ad_NOARMOR);
-			qc::ad_T_Damage(G->self.ofs (), G->world.ofs (), G->world.ofs (), E(G->self)->health * 0.5f, G->VR_ATT_DAGGER_);
+			qc::ad_T_Damage(G->self, G->world, G->world, E(G->self)->health * 0.5f, G->VR_ATT_DAGGER_);
 			// return;
 			return;
 		}
 		// else ad_T_RadiusDamage (self, self, 35*ad_cells, world, ad_DAMAGEALL);
-		qc::ad_T_RadiusDamage(G->self.ofs (), G->self.ofs (), 35.0f * ad_cells, G->world.ofs (), G->FL_CLIENT_);
+		qc::ad_T_RadiusDamage(G->self, G->self, 35.0f * ad_cells, G->world, G->FL_CLIENT_);
 		// return;
 		return;
 	}
@@ -1336,7 +1336,7 @@ void ad_W_FireLightning ()
 	if (E(G->self)->t_width < G->time)
 	{
 		// sound (self, ad_CHAN_WEAPON, "weapons/lhit.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(57012, "weapons/lhit.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, Str (QSTR(57012, "weapons/lhit.wav")), 1.0f, G->TRUE_);
 		// self.t_width = time + 0.6;
 		game::self ().set (&qfields::t_width, G->time + 0.600000024f);
 	}
@@ -1359,7 +1359,7 @@ void ad_W_FireLightning ()
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_LIGHTNING2);
 	qc::WriteByte(G->cVR_OffHand, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// WriteEntity (ad_MSG_BROADCAST, self); WriteByte (ad_MSG_BROADCAST, 0);
-	qc::WriteEntity(G->cVR_OffHand, G->self.ofs ());
+	qc::WriteEntity(G->cVR_OffHand, G->self);
 	qc::WriteByte(G->cVR_OffHand, 0.0f);
 	// WriteCoord (ad_MSG_BROADCAST, ad_dir_x);
 	qc::WriteCoord(G->cVR_OffHand, ad_dir.x);
@@ -1374,12 +1374,12 @@ void ad_W_FireLightning ()
 	// WriteCoord (ad_MSG_BROADCAST, trace_endpos_z);
 	qc::WriteCoord(G->cVR_OffHand, G->trace_endpos.z);
 	// ad_PlayerLightningDamage (self.origin, trace_endpos + v_forward*4, self, ad_DAMAGE_LGPLAYER);
-	qc::ad_PlayerLightningDamage(E(G->self)->origin, G->trace_endpos + (G->v_forward * 4.0f), G->self.ofs (), G->IID_LAVA_NAILGUN_);
+	qc::ad_PlayerLightningDamage(E(G->self)->origin, G->trace_endpos + (G->v_forward * 4.0f), G->self, G->IID_LAVA_NAILGUN_);
 	// };
 }
 
 // ad/ad_weapons.qc:872
-void ad_W_SetCurrentAmmo (int ad_targ)
+void ad_W_SetCurrentAmmo (Ent ad_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_W_SetCurrentAmmo);
@@ -1404,30 +1404,30 @@ void ad_W_SetCurrentAmmo (int ad_targ)
 	qc::ad_remoteplayer_run(ad_targ);
 	// ad_targ.items = ad_targ.items - ( ad_targ.items & (ad_IT_SHELLS | ad_IT_NAILS | ad_IT_ROCKETS | ad_IT_CELLS) );
 	t0 = E(ad_targ)->items - (float)((int)E(ad_targ)->items & (int)3840.0f);
-	Ent (ad_targ).set (&qfields::items, t0);
+	ad_targ.set (&qfields::items, t0);
 	// if (ad_targ.weapon == ad_IT_AXE) {
 	if (E(ad_targ)->weapon == G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_)
 	{
 		// ad_targ.currentammo = 0;
-		Ent (ad_targ).set (&qfields::currentammo, 0.0f);
+		ad_targ.set (&qfields::currentammo, 0.0f);
 		// ad_targ.weaponframe = 0; // reset before setting model
-		Ent (ad_targ).set (&qfields::weaponframe, 0.0f);
+		ad_targ.set (&qfields::weaponframe, 0.0f);
 		// if (ad_targ.ad_moditems & ad_IT_UPGRADE_GHOOK)
 		if ((float)((int)E(ad_targ)->ad_moditems & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
 		{
 			// ad_targ.weaponmodel = ad_MODEL_VWEAP_GHOOK;
-			Ent (ad_targ).set (&qfields::weaponmodel, game::Str (G->ad_MODEL_VWEAP_GHOOK));
+			ad_targ.set (&qfields::weaponmodel, game::Str (G->ad_MODEL_VWEAP_GHOOK));
 			// else if (ad_targ.ad_moditems & ad_IT_UPGRADE_AXE)
 			goto s506585;
 		}
 		if ((float)((int)E(ad_targ)->ad_moditems & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_) != 0.0f)
 		{
 			// ad_targ.weaponmodel = ad_MODEL_VWEAP_UPAXE;
-			Ent (ad_targ).set (&qfields::weaponmodel, game::Str (G->ad_MODEL_VWEAP_UPAXE));
+			ad_targ.set (&qfields::weaponmodel, game::Str (G->ad_MODEL_VWEAP_UPAXE));
 			// else ad_targ.weaponmodel = ad_MODEL_VWEAP_AXE;
 			goto s506585;
 		}
-		Ent (ad_targ).set (&qfields::weaponmodel, game::Str (G->ad_MODEL_VWEAP_AXE));
+		ad_targ.set (&qfields::weaponmodel, game::Str (G->ad_MODEL_VWEAP_AXE));
 		// };
 		return;
 	}
@@ -1435,13 +1435,13 @@ void ad_W_SetCurrentAmmo (int ad_targ)
 	if (E(ad_targ)->weapon == G->TRUE_)
 	{
 		// ad_targ.currentammo = ad_targ.ammo_shells;
-		Ent (ad_targ).set (&qfields::currentammo, E(ad_targ)->ammo_shells);
+		ad_targ.set (&qfields::currentammo, E(ad_targ)->ammo_shells);
 		// ad_targ.weaponframe = 0; // reset before setting model
-		Ent (ad_targ).set (&qfields::weaponframe, 0.0f);
+		ad_targ.set (&qfields::weaponframe, 0.0f);
 		// ad_targ.weaponmodel = ad_MODEL_VWEAP_SG;
-		Ent (ad_targ).set (&qfields::weaponmodel, game::Str (G->ad_MODEL_VWEAP_SG));
+		ad_targ.set (&qfields::weaponmodel, game::Str (G->ad_MODEL_VWEAP_SG));
 		// ad_targ.items = ad_targ.items | ad_IT_SHELLS;
-		Ent (ad_targ).set (&qfields::items, (float)((int)E(ad_targ)->items | (int)G->QVR_VRBITS0_MAINHAND_RELOADING_));
+		ad_targ.set (&qfields::items, (float)((int)E(ad_targ)->items | (int)G->QVR_VRBITS0_MAINHAND_RELOADING_));
 		// };
 		return;
 	}
@@ -1449,22 +1449,22 @@ void ad_W_SetCurrentAmmo (int ad_targ)
 	if (E(ad_targ)->weapon == G->VR_ATT_DAGGER_)
 	{
 		// ad_targ.currentammo = ad_targ.ammo_shells;
-		Ent (ad_targ).set (&qfields::currentammo, E(ad_targ)->ammo_shells);
+		ad_targ.set (&qfields::currentammo, E(ad_targ)->ammo_shells);
 		// ad_targ.weaponframe = 0; // reset before setting model
-		Ent (ad_targ).set (&qfields::weaponframe, 0.0f);
+		ad_targ.set (&qfields::weaponframe, 0.0f);
 		// if (ad_targ.ad_moditems & ad_IT_UPGRADE_SSG)
 		if ((float)((int)E(ad_targ)->ad_moditems & (int)G->VR_ATT_DAGGER_) != 0.0f)
 		{
 			// ad_targ.weaponmodel = ad_MODEL_VWEAP_UPSSG;
-			Ent (ad_targ).set (&qfields::weaponmodel, game::Str (G->ad_MODEL_VWEAP_UPSSG));
+			ad_targ.set (&qfields::weaponmodel, game::Str (G->ad_MODEL_VWEAP_UPSSG));
 			// else ad_targ.weaponmodel = ad_MODEL_VWEAP_SSG;
 		}
 		else
 		{
-			Ent (ad_targ).set (&qfields::weaponmodel, game::Str (G->ad_MODEL_VWEAP_SSG));
+			ad_targ.set (&qfields::weaponmodel, game::Str (G->ad_MODEL_VWEAP_SSG));
 			// ad_targ.items = ad_targ.items | ad_IT_SHELLS;
 		}
-		Ent (ad_targ).set (&qfields::items, (float)((int)E(ad_targ)->items | (int)G->QVR_VRBITS0_MAINHAND_RELOADING_));
+		ad_targ.set (&qfields::items, (float)((int)E(ad_targ)->items | (int)G->QVR_VRBITS0_MAINHAND_RELOADING_));
 		// };
 		return;
 	}
@@ -1472,13 +1472,13 @@ void ad_W_SetCurrentAmmo (int ad_targ)
 	if (E(ad_targ)->weapon == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
 		// ad_targ.currentammo = ad_targ.ammo_nails;
-		Ent (ad_targ).set (&qfields::currentammo, E(ad_targ)->ammo_nails);
+		ad_targ.set (&qfields::currentammo, E(ad_targ)->ammo_nails);
 		// ad_targ.weaponframe = 0; // reset before setting model
-		Ent (ad_targ).set (&qfields::weaponframe, 0.0f);
+		ad_targ.set (&qfields::weaponframe, 0.0f);
 		// ad_targ.weaponmodel = ad_MODEL_VWEAP_NG;
-		Ent (ad_targ).set (&qfields::weaponmodel, game::Str (G->ad_MODEL_VWEAP_NG));
+		ad_targ.set (&qfields::weaponmodel, game::Str (G->ad_MODEL_VWEAP_NG));
 		// ad_targ.items = ad_targ.items | ad_IT_NAILS;
-		Ent (ad_targ).set (&qfields::items, (float)((int)E(ad_targ)->items | (int)G->FL_ONGROUND_));
+		ad_targ.set (&qfields::items, (float)((int)E(ad_targ)->items | (int)G->FL_ONGROUND_));
 		// };
 		return;
 	}
@@ -1486,13 +1486,13 @@ void ad_W_SetCurrentAmmo (int ad_targ)
 	if (E(ad_targ)->weapon == G->FL_CLIENT_)
 	{
 		// ad_targ.currentammo = ad_targ.ammo_nails;
-		Ent (ad_targ).set (&qfields::currentammo, E(ad_targ)->ammo_nails);
+		ad_targ.set (&qfields::currentammo, E(ad_targ)->ammo_nails);
 		// ad_targ.weaponframe = 0; // reset before setting model
-		Ent (ad_targ).set (&qfields::weaponframe, 0.0f);
+		ad_targ.set (&qfields::weaponframe, 0.0f);
 		// ad_targ.weaponmodel = ad_MODEL_VWEAP_SNG;
-		Ent (ad_targ).set (&qfields::weaponmodel, game::Str (G->ad_MODEL_VWEAP_SNG));
+		ad_targ.set (&qfields::weaponmodel, game::Str (G->ad_MODEL_VWEAP_SNG));
 		// ad_targ.items = ad_targ.items | ad_IT_NAILS;
-		Ent (ad_targ).set (&qfields::items, (float)((int)E(ad_targ)->items | (int)G->FL_ONGROUND_));
+		ad_targ.set (&qfields::items, (float)((int)E(ad_targ)->items | (int)G->FL_ONGROUND_));
 		// };
 		return;
 	}
@@ -1500,13 +1500,13 @@ void ad_W_SetCurrentAmmo (int ad_targ)
 	if (E(ad_targ)->weapon == G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)
 	{
 		// ad_targ.currentammo = ad_targ.ammo_rockets;
-		Ent (ad_targ).set (&qfields::currentammo, E(ad_targ)->ammo_rockets);
+		ad_targ.set (&qfields::currentammo, E(ad_targ)->ammo_rockets);
 		// ad_targ.weaponframe = 0; // reset before setting model
-		Ent (ad_targ).set (&qfields::weaponframe, 0.0f);
+		ad_targ.set (&qfields::weaponframe, 0.0f);
 		// ad_targ.weaponmodel = ad_MODEL_VWEAP_GL;
-		Ent (ad_targ).set (&qfields::weaponmodel, game::Str (G->ad_MODEL_VWEAP_GL));
+		ad_targ.set (&qfields::weaponmodel, game::Str (G->ad_MODEL_VWEAP_GL));
 		// ad_targ.items = ad_targ.items | ad_IT_ROCKETS;
-		Ent (ad_targ).set (&qfields::items, (float)((int)E(ad_targ)->items | (int)G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_));
+		ad_targ.set (&qfields::items, (float)((int)E(ad_targ)->items | (int)G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_));
 		// };
 		return;
 	}
@@ -1514,13 +1514,13 @@ void ad_W_SetCurrentAmmo (int ad_targ)
 	if (E(ad_targ)->weapon == G->FL_MONSTER_)
 	{
 		// ad_targ.currentammo = ad_targ.ammo_rockets;
-		Ent (ad_targ).set (&qfields::currentammo, E(ad_targ)->ammo_rockets);
+		ad_targ.set (&qfields::currentammo, E(ad_targ)->ammo_rockets);
 		// ad_targ.weaponframe = 0; // reset before setting model
-		Ent (ad_targ).set (&qfields::weaponframe, 0.0f);
+		ad_targ.set (&qfields::weaponframe, 0.0f);
 		// ad_targ.weaponmodel = ad_MODEL_VWEAP_RL;
-		Ent (ad_targ).set (&qfields::weaponmodel, game::Str (G->ad_MODEL_VWEAP_RL));
+		ad_targ.set (&qfields::weaponmodel, game::Str (G->ad_MODEL_VWEAP_RL));
 		// ad_targ.items = ad_targ.items | ad_IT_ROCKETS;
-		Ent (ad_targ).set (&qfields::items, (float)((int)E(ad_targ)->items | (int)G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_));
+		ad_targ.set (&qfields::items, (float)((int)E(ad_targ)->items | (int)G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_));
 		// };
 		return;
 	}
@@ -1528,37 +1528,37 @@ void ad_W_SetCurrentAmmo (int ad_targ)
 	if (E(ad_targ)->weapon == G->QVR_VRBITS0_OFFHAND_RELOADING_)
 	{
 		// ad_targ.currentammo = ad_targ.ammo_cells;
-		Ent (ad_targ).set (&qfields::currentammo, E(ad_targ)->ammo_cells);
+		ad_targ.set (&qfields::currentammo, E(ad_targ)->ammo_cells);
 		// ad_targ.weaponframe = 0; // reset before setting model
-		Ent (ad_targ).set (&qfields::weaponframe, 0.0f);
+		ad_targ.set (&qfields::weaponframe, 0.0f);
 		// if (ad_targ.ad_moditems & ad_IT_UPGRADE_LG)
 		if ((float)((int)E(ad_targ)->ad_moditems & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 		{
 			// ad_targ.weaponmodel = ad_MODEL_VWEAP_UPLG;
-			Ent (ad_targ).set (&qfields::weaponmodel, game::Str (G->ad_MODEL_VWEAP_UPLG));
+			ad_targ.set (&qfields::weaponmodel, game::Str (G->ad_MODEL_VWEAP_UPLG));
 			// else ad_targ.weaponmodel = ad_MODEL_VWEAP_LG;
 		}
 		else
 		{
-			Ent (ad_targ).set (&qfields::weaponmodel, game::Str (G->ad_MODEL_VWEAP_LG));
+			ad_targ.set (&qfields::weaponmodel, game::Str (G->ad_MODEL_VWEAP_LG));
 			// ad_targ.items = ad_targ.items | ad_IT_CELLS;
 		}
-		Ent (ad_targ).set (&qfields::items, (float)((int)E(ad_targ)->items | (int)G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_));
+		ad_targ.set (&qfields::items, (float)((int)E(ad_targ)->items | (int)G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_));
 		// };
 		return;
 	}
 	// ad_targ.currentammo = 0; // Used on hud as well
-	Ent (ad_targ).set (&qfields::currentammo, 0.0f);
+	ad_targ.set (&qfields::currentammo, 0.0f);
 	// ad_targ.weaponframe = 0; // reset before setting model
-	Ent (ad_targ).set (&qfields::weaponframe, 0.0f);
+	ad_targ.set (&qfields::weaponframe, 0.0f);
 	// ad_targ.weaponmodel = ""; // no viewmodel
-	Ent (ad_targ).set (&qfields::weaponmodel, game::Str (QSTR(53425, "")));
+	ad_targ.set (&qfields::weaponmodel, game::Str (QSTR(53425, "")));
 	// };
 s506585:
 }
 
 // ad/ad_weapons.qc:950
-float ad_W_BestWeapon (int ad_targ)
+float ad_W_BestWeapon (Ent ad_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_W_BestWeapon);
@@ -1609,7 +1609,7 @@ float ad_W_BestWeapon (int ad_targ)
 }
 
 // ad/ad_weapons.qc:969
-float ad_W_CheckNoAmmo (int ad_targ)
+float ad_W_CheckNoAmmo (Ent ad_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_W_CheckNoAmmo);
@@ -1624,7 +1624,7 @@ float ad_W_CheckNoAmmo (int ad_targ)
 		return G->TRUE_;
 	}
 	// ad_targ.weapon = ad_W_BestWeapon (ad_targ);
-	Ent (ad_targ).set (&qfields::weapon, qc::ad_W_BestWeapon(ad_targ));
+	ad_targ.set (&qfields::weapon, qc::ad_W_BestWeapon(ad_targ));
 	// ad_W_SetCurrentAmmo (ad_targ);
 	qc::ad_W_SetCurrentAmmo(ad_targ);
 	// return ad_FALSE;
@@ -1653,7 +1653,7 @@ void ad_W_Attack ()
 		return;
 	}
 	// if ( !ad_W_CheckNoAmmo(self) ) return;  // Out of ammo?
-	t0 = qc::ad_W_CheckNoAmmo(G->self.ofs ());
+	t0 = qc::ad_W_CheckNoAmmo(G->self);
 	if (!QI(t0))
 	{
 		return;
@@ -1676,12 +1676,12 @@ void ad_W_Attack ()
 		t0 = qbi::random() < 0.5f;
 		if (QI(t0))
 		{
-			qc::sound(G->self.ofs (), G->TRUE_, G->ad_SOUND_AXE_SWIPE1, 1.0f, G->TRUE_);
+			qc::sound(G->self, G->TRUE_, Str (G->ad_SOUND_AXE_SWIPE1), 1.0f, G->TRUE_);
 			// else sound (self, ad_CHAN_WEAPON, ad_SOUND_AXE_SWIPE2, 1, ad_ATTN_NORM);
 		}
 		else
 		{
-			qc::sound(G->self.ofs (), G->TRUE_, G->ad_SOUND_AXE_SWIPE2, 1.0f, G->TRUE_);
+			qc::sound(G->self, G->TRUE_, Str (G->ad_SOUND_AXE_SWIPE2), 1.0f, G->TRUE_);
 			// self.lip = self.ad_meleeattack;
 		}
 		game::self ().set (&qfields::lip, E(G->self)->ad_meleeattack);
@@ -1780,14 +1780,14 @@ void ad_W_Attack ()
 		// ad_player_light1();
 		qc::ad_player_light1();
 		// sound (self, ad_CHAN_AUTO, "weapons/lstart.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->cVR_OffHand, QSTR(57019, "weapons/lstart.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->cVR_OffHand, Str (QSTR(57019, "weapons/lstart.wav")), 1.0f, G->TRUE_);
 	}
 	// };
 s506782:
 }
 
 // ad/ad_weapons.qc:1038
-void ad_W_ChangeWeapon (int ad_targ)
+void ad_W_ChangeWeapon (Ent ad_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_W_ChangeWeapon);
@@ -1886,67 +1886,67 @@ void ad_W_ChangeWeapon (int ad_targ)
 		// ad_targ.impulse = 0;  // Clear impulse
 		break;
 	}
-	Ent (ad_targ).set (&qfields::impulse, 0.0f);
+	ad_targ.set (&qfields::impulse, 0.0f);
 	// if (!(ad_targ.items & ad_fl)) {
 	if (!QI((float)((int)E(ad_targ)->items & (int)ad_fl)))
 	{
 		// if (ad_fl & ad_IT_AXE) sprint(ad_targ, "No Axe available\n");
 		if ((float)((int)ad_fl & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_) != 0.0f)
 		{
-			qc::sprint(ad_targ, QSTR(68235, "No Axe available\n"));
+			qc::sprint(ad_targ, Str (QSTR(68235, "No Axe available\n")));
 			// else if (ad_fl & ad_IT_SHOTGUN) sprint(ad_targ, "No Shotgun available\n");
 			goto s506929;
 		}
 		if ((float)((int)ad_fl & (int)G->TRUE_) != 0.0f)
 		{
-			qc::sprint(ad_targ, QSTR(68236, "No Shotgun available\n"));
+			qc::sprint(ad_targ, Str (QSTR(68236, "No Shotgun available\n")));
 			// else if (ad_fl & ad_IT_SUPER_SHOTGUN) sprint(ad_targ, "No Super Shotgun available\n");
 			goto s506929;
 		}
 		if ((float)((int)ad_fl & (int)G->VR_ATT_DAGGER_) != 0.0f)
 		{
-			qc::sprint(ad_targ, QSTR(68237, "No Super Shotgun available\n"));
+			qc::sprint(ad_targ, Str (QSTR(68237, "No Super Shotgun available\n")));
 			// else if (ad_fl & ad_IT_NAILGUN) sprint(ad_targ, "No Nailgun available\n");
 			goto s506929;
 		}
 		if ((float)((int)ad_fl & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 		{
-			qc::sprint(ad_targ, QSTR(68238, "No Nailgun available\n"));
+			qc::sprint(ad_targ, Str (QSTR(68238, "No Nailgun available\n")));
 			// else if (ad_fl & ad_IT_SUPER_NAILGUN) sprint(ad_targ, "No Super Nailgun available\n");
 			goto s506929;
 		}
 		if ((float)((int)ad_fl & (int)G->FL_CLIENT_) != 0.0f)
 		{
-			qc::sprint(ad_targ, QSTR(68239, "No Super Nailgun available\n"));
+			qc::sprint(ad_targ, Str (QSTR(68239, "No Super Nailgun available\n")));
 			// else if (ad_fl & ad_IT_GRENADE_LAUNCHER) sprint(ad_targ, "No Grenade Launcher available\n");
 			goto s506929;
 		}
 		if ((float)((int)ad_fl & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
 		{
-			qc::sprint(ad_targ, QSTR(68240, "No Grenade Launcher available\n"));
+			qc::sprint(ad_targ, Str (QSTR(68240, "No Grenade Launcher available\n")));
 			// else if (ad_fl & ad_IT_ROCKET_LAUNCHER) sprint(ad_targ, "No Rocket Launcher available\n");
 			goto s506929;
 		}
 		if ((float)((int)ad_fl & (int)G->FL_MONSTER_) != 0.0f)
 		{
-			qc::sprint(ad_targ, QSTR(68241, "No Rocket Launcher available\n"));
+			qc::sprint(ad_targ, Str (QSTR(68241, "No Rocket Launcher available\n")));
 			// else if (ad_fl & ad_IT_LIGHTNING) sprint(ad_targ, "No Lightning Gun available\n");
 			goto s506929;
 		}
 		if (!((float)((int)ad_fl & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)) goto s506929;
-		qc::sprint(ad_targ, QSTR(68242, "No Lightning Gun available\n"));
+		qc::sprint(ad_targ, Str (QSTR(68242, "No Lightning Gun available\n")));
 		// };
 		return;
 	}
 	// else if (ad_am) sprint (ad_targ, "Not enough ammo\n");
 	if (ad_am != 0.0f)
 	{
-		qc::sprint(ad_targ, QSTR(68243, "Not enough ammo\n"));
+		qc::sprint(ad_targ, Str (QSTR(68243, "Not enough ammo\n")));
 		// };
 		return;
 	}
 	// ad_targ.weapon = ad_fl;  // Switch to weapon (internal number)
-	Ent (ad_targ).set (&qfields::weapon, ad_fl);
+	ad_targ.set (&qfields::weapon, ad_fl);
 	// ad_W_SetCurrentAmmo (ad_targ);
 	qc::ad_W_SetCurrentAmmo(ad_targ);
 	// };
@@ -2106,7 +2106,7 @@ s506942:
 	t0 = QI((float)((int)self->items & (int)self->weapon));
 	if (!(QF(t0) && (!ad_am))) goto s506942;
 	// ad_W_SetCurrentAmmo (self);
-	qc::ad_W_SetCurrentAmmo(G->self.ofs ());
+	qc::ad_W_SetCurrentAmmo(G->self);
 	// return;
 }
 
@@ -2263,7 +2263,7 @@ s507068:
 	t0 = QI((float)((int)self->items & (int)self->weapon));
 	if (!(QF(t0) && (!ad_am))) goto s507068;
 	// ad_W_SetCurrentAmmo (self);
-	qc::ad_W_SetCurrentAmmo(G->self.ofs ());
+	qc::ad_W_SetCurrentAmmo(G->self);
 	// return;
 }
 
@@ -2301,7 +2301,7 @@ void ad_W_WeaponFrame ()
 				t1 = QF(QCPP_ADDRESS(G->self, fld::ad_powerup_sound, 507204));
 				QCPP_STOREP(QI(t1), QI(G->time + 1.0f));
 				// sound (self, ad_CHAN_BODY, ad_SOUND_ARTQUAD3, 1, ad_ATTN_NORM);
-				qc::sound(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, G->ad_SOUND_ARTQUAD3, 1.0f, G->TRUE_);
+				qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (G->ad_SOUND_ARTQUAD3), 1.0f, G->TRUE_);
 			}
 			// if (self.ad_sharpshoot_finished > 0 && self.ad_powerup_sound < time) {
 		}
@@ -2329,7 +2329,7 @@ void ad_W_WeaponFrame ()
 					t1 = QF(QCPP_ADDRESS(G->self, fld::ad_powerup_sound, 507233));
 					QCPP_STOREP(QI(t1), QI(G->time + 1.0f));
 					// sound (self, ad_CHAN_BODY, ad_SOUND_ARTSHARP3, 1, ad_ATTN_NORM);
-					qc::sound(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, G->ad_SOUND_ARTSHARP3, 1.0f, G->TRUE_);
+					qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (G->ad_SOUND_ARTSHARP3), 1.0f, G->TRUE_);
 				}
 				// if (self.ad_nailpiercer_finished > 0 && self.ad_powerup_sound < time) {
 			}
@@ -2347,7 +2347,7 @@ void ad_W_WeaponFrame ()
 					// self.ad_powerup_sound = time + 1;
 					game::self ().set (&qfields::ad_powerup_sound, G->time + 1.0f);
 					// sound (self, ad_CHAN_BODY, ad_SOUND_ARTNAILP3, 1, ad_ATTN_NORM);
-					qc::sound(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, G->ad_SOUND_ARTNAILP3, 1.0f, G->TRUE_);
+					qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (G->ad_SOUND_ARTNAILP3), 1.0f, G->TRUE_);
 				}
 				// ad_W_Attack ();
 			}
@@ -2388,7 +2388,7 @@ void ad_ApplyMultiDamage ()
 void ad_AddMultiDamage ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_AddMultiDamage (I(OFS_PARM0), F(OFS_PARM1));
+	qc::ad_AddMultiDamage (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void ad_MarkAttack ()
@@ -2448,19 +2448,19 @@ void ad_W_FirePlasma ()
 void ad_LightningDamage ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_LightningDamage (QV(OFS_PARM0), QV(OFS_PARM1), I(OFS_PARM2), F(OFS_PARM3));
+	qc::ad_LightningDamage (QV(OFS_PARM0), QV(OFS_PARM1), Ent (I(OFS_PARM2)), F(OFS_PARM3));
 	QCPP_DONEG();
 }
 void ad_LightningReflection ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_LightningReflection (QV(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	qc::ad_LightningReflection (QV(OFS_PARM0), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void ad_PlayerLightningDamage ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_PlayerLightningDamage (QV(OFS_PARM0), QV(OFS_PARM1), I(OFS_PARM2), F(OFS_PARM3));
+	qc::ad_PlayerLightningDamage (QV(OFS_PARM0), QV(OFS_PARM1), Ent (I(OFS_PARM2)), F(OFS_PARM3));
 	QCPP_DONEG();
 }
 void ad_W_FireLightning ()
@@ -2472,18 +2472,18 @@ void ad_W_FireLightning ()
 void ad_W_SetCurrentAmmo ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_W_SetCurrentAmmo (I(OFS_PARM0));
+	qc::ad_W_SetCurrentAmmo (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void ad_W_BestWeapon ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::ad_W_BestWeapon (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::ad_W_BestWeapon (Ent (I(OFS_PARM0)));
 }
 void ad_W_CheckNoAmmo ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::ad_W_CheckNoAmmo (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::ad_W_CheckNoAmmo (Ent (I(OFS_PARM0)));
 }
 void ad_W_Attack ()
 {
@@ -2494,7 +2494,7 @@ void ad_W_Attack ()
 void ad_W_ChangeWeapon ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_W_ChangeWeapon (I(OFS_PARM0));
+	qc::ad_W_ChangeWeapon (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void ad_CycleWeaponCommand ()

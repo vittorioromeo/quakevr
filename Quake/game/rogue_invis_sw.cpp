@@ -178,7 +178,7 @@ void sword_atk1 ()
 	// void()    sword_atk1    =[    $attackb1,        sword_atk2    ]
 	QCPP_STATE(9.0f, G->sword_atk2);
 	// {sound(self,0,"knight/sword1.wav", 1, 1);ai_charge(14);};
-	qc::sound (G->self.ofs (), 0.0f, QSTR(54513, "knight/sword1.wav"), 1.0f, 1.0f);
+	qc::sound (G->self, 0.0f, game::Str (QSTR(54513, "knight/sword1.wav")), 1.0f, 1.0f);
 	qc::ai_charge (14.0f);
 }
 
@@ -337,7 +337,7 @@ void sword_die7 ()
 	// void()    sword_die7    =[    $death7,    sword_die8    ]
 	QCPP_STATE(25.0f, G->sword_die8);
 	// { sound(self, 1, "player/axhit2.wav", 0.5, ATTN_NORM);};
-	qc::sound (G->self.ofs (), 1.0f, QSTR(53747, "player/axhit2.wav"), 0.5f, G->TRUE_);
+	qc::sound (G->self, 1.0f, game::Str (QSTR(53747, "player/axhit2.wav")), 0.5f, G->TRUE_);
 }
 
 // rogue_invis_sw.qc:100
@@ -432,7 +432,7 @@ void sword_dieb7 ()
 	// void()    sword_dieb7    =[    $deathb7,    sword_dieb8    ]
 	QCPP_STATE(35.0f, G->sword_dieb8);
 	// { sound(self, 1, "player/axhit2.wav", 0.5, ATTN_NORM); };
-	qc::sound (G->self.ofs (), 1.0f, QSTR(53747, "player/axhit2.wav"), 0.5f, G->TRUE_);
+	qc::sound (G->self, 1.0f, game::Str (QSTR(53747, "player/axhit2.wav")), 0.5f, G->TRUE_);
 }
 
 // rogue_invis_sw.qc:113
@@ -527,7 +527,7 @@ void sword_pause ()
 }
 
 // rogue_invis_sw.qc:146
-void sword_pain (int, float)
+void sword_pain (Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_pain);
@@ -558,7 +558,7 @@ void monster_sword ()
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/sword.mdl", "sound/knight/ksight.wav", "sound/knight/sword1.wav", "sound/player/axhit2.wav"), "Rogue")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(53587, "progs/sword.mdl"), QSTR(62393, "sound/knight/ksight.wav"), QSTR(62394, "sound/knight/sword1.wav"), QSTR(62395, "sound/player/axhit2.wav")), QSTR(62305, "Rogue"));
+	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(game::Str (QSTR(53587, "progs/sword.mdl")), game::Str (QSTR(62393, "sound/knight/ksight.wav")), game::Str (QSTR(62394, "sound/knight/sword1.wav")), game::Str (QSTR(62395, "sound/player/axhit2.wav"))), game::Str (QSTR(62305, "Rogue")));
 	if (!QI(t0))
 	{
 		return;
@@ -880,7 +880,7 @@ void sword_pause ()
 void sword_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::sword_pain (I(OFS_PARM0), F(OFS_PARM1));
+	qc::sword_pain (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void monster_sword ()

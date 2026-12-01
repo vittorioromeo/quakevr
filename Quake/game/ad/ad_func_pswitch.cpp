@@ -78,14 +78,14 @@ void ad_func_pswitch_return ()
 			// self.ad_presstimersound = time + 1;
 			self.set (&qfields::ad_presstimersound, G->time + 1.0f);
 			// sound (self, ad_CHAN_VOICE, self.noise1, self.volume, ad_ATTN_NORM);
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise1.bits ()), self->volume, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise1, self->volume, G->TRUE_);
 		}
 		// self.ltime = time;
 		self.set (&qfields::ltime, G->time);
 		// self.state = ad_STATE_MOVING;
 		self.set (&qfields::state, G->AID_PLASMA_);
 		// ad_SUB_CalcMove (self.pos1, self.speed, ad_func_pswitch_ready);
-		qc::ad_SUB_CalcMove(self->pos1, self->speed, G->ad_func_pswitch_ready.num ());
+		qc::ad_SUB_CalcMove(self->pos1, self->speed, G->ad_func_pswitch_ready);
 	}
 	// };
 }
@@ -104,7 +104,7 @@ void ad_func_pswitch_finished ()
 		// WriteByte (ad_MSG_ALL, ad_SVC_CENTERPRINT);
 		qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_CELLS_);
 		// WriteString (ad_MSG_ALL, self.message);
-		qc::WriteString(G->VR_ATT_DAGGER_, QI(self->message.bits ()));
+		qc::WriteString(G->VR_ATT_DAGGER_, self->message);
 		// if (self.wait < 0) self.message = "";
 		if (self->wait < 0.0f)
 		{
@@ -115,7 +115,7 @@ void ad_func_pswitch_finished ()
 	if (QI(QCPP_SNE(self->target, QSTR(53425, ""))))
 	{
 		// ad_trigger_strs(self.target, world);
-		qc::ad_trigger_strs(QI(self->target.bits ()), G->world.ofs ());
+		qc::ad_trigger_strs(self->target, G->world);
 		// if (self.wait < 0) self.target = "";
 		if (self->wait < 0.0f)
 		{
@@ -163,14 +163,14 @@ void ad_func_pswitch_use ()
 			// self.ad_presstimersound = time + 1;
 			self.set (&qfields::ad_presstimersound, G->time + 1.0f);
 			// sound (self, ad_CHAN_VOICE, self.noise, self.volume, ad_ATTN_NORM);
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), self->volume, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, self->volume, G->TRUE_);
 		}
 		// self.ltime = time;
 		self.set (&qfields::ltime, G->time);
 		// self.state = ad_STATE_MOVING;
 		self.set (&qfields::state, G->AID_PLASMA_);
 		// ad_SUB_CalcMove (self.pos2, self.speed, ad_func_pswitch_finished);
-		qc::ad_SUB_CalcMove(self->pos2, self->speed, G->ad_func_pswitch_finished.num ());
+		qc::ad_SUB_CalcMove(self->pos2, self->speed, G->ad_func_pswitch_finished);
 		// };
 		return;
 	}
@@ -239,7 +239,7 @@ void ad_func_pswitch_off ()
 	// setmodel (self, "");
 	bi::setmodel (G->self, QSTRS(53425, ""));
 	// sound (self, ad_CHAN_VOICE, ad_SOUND_EMPTY, 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, G->ad_SOUND_EMPTY, 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (G->ad_SOUND_EMPTY), 1.0f, G->TRUE_);
 	// setorigin(self, self.pos1);
 	bi::setorigin (G->self, self->pos1);
 	// self.state = ad_STATE_UP;
@@ -363,12 +363,12 @@ void ad_func_pressureswitch ()
 		// dprint("\b[PSWITCH]\b Starting DISABLED with no targetname!\n");
 		bi::dprint (QSTRS(68419, "......... Starting DISABLED with no targetname!\n"));
 		// self.oldorigin = ad_bmodel_origin(self);
-		QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
+		QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self));
 		QSETV3(G->self, fld::oldorigin, 523321, QV(OFS_RETURN));
 		// ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(E(G->self)->oldorigin, G->cVR_OffHand);
 		// ad_entity_hide(self);
-		qc::ad_entity_hide(G->self.ofs ());
+		qc::ad_entity_hide(G->self);
 		// return;
 		return;
 	}
@@ -384,12 +384,12 @@ void ad_func_pressureswitch ()
 		// dprint("\b[PSWITCH]\b Starting OFF with no targetname!\n");
 		bi::dprint (QSTRS(68420, "......... Starting OFF with no targetname!\n"));
 		// self.oldorigin = ad_bmodel_origin(self);
-		QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
+		QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self));
 		QSETV3(G->self, fld::oldorigin, 523341, QV(OFS_RETURN));
 		// ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(E(G->self)->oldorigin, G->cVR_OffHand);
 		// ad_entity_hide(self);
-		qc::ad_entity_hide(G->self.ofs ());
+		qc::ad_entity_hide(G->self);
 		// return;
 		return;
 	}

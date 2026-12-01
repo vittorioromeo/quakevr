@@ -143,7 +143,7 @@ void ad_gargoylewings ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_gargoylewings);
 	// { sound(self, ad_CHAN_ITEM, "gargoyle/wings1.wav", 1, ad_ATTN_IDLE); };
-	qc::sound (G->self.ofs (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTR(69147, "gargoyle/wings1.wav"), 1.0f, G->VR_ATT_DAGGER_);
+	qc::sound (G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QSTR(69147, "gargoyle/wings1.wav")), 1.0f, G->VR_ATT_DAGGER_);
 }
 
 // ad/ad_mon_gargoyle.qc:57
@@ -489,7 +489,7 @@ void ad_garg_fbthrow ()
 	float t0;
 	glm::vec3 ad_org, ad_dir, v0;
 	// if (VR_AimCone_Wait(ad_garg_fbthrow, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(G->ad_garg_fbthrow.num (), G->TRUE_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait(G->ad_garg_fbthrow, G->TRUE_) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -517,7 +517,7 @@ void ad_garg_fbfinish ()
 	// setmodel(self.ad_attachment, "");
 	bi::setmodel (self->ad_attachment, QSTRS(53425, ""));
 	// self.ad_attachment.state = ad_STATE_OFF;
-	Ent (self->ad_attachment).set (&qfields::state, G->VR_ATT_DAGGER_);
+	self->ad_attachment.set (&qfields::state, G->VR_ATT_DAGGER_);
 	// };
 }
 
@@ -539,27 +539,27 @@ void ad_garg_fbupdate (float ad_fbframe, glm::vec3 ad_fbofs)
 		// self.ad_attachment = spawn();
 		self.set (&qfields::ad_attachment, bi::spawn ());
 		// self.ad_attachment.owner = self;
-		Ent (self->ad_attachment).set (&qfields::owner, G->self);
+		self->ad_attachment.set (&qfields::owner, G->self);
 		// self.ad_attachment.ad_classtype = ad_CT_ATTACHMENT;
-		Ent (self->ad_attachment).set (&qfields::ad_classtype, G->VR_WZ_REACH_);
+		self->ad_attachment.set (&qfields::ad_classtype, G->VR_WZ_REACH_);
 		// if (self.ad_poisonous) self.ad_attachment.mdl = ad_MODEL_PROJ_GARGBALLGRN;
 		if (self->ad_poisonous != 0.0f)
 		{
-			Ent (self->ad_attachment).set (&qfields::mdl, game::Str (G->ad_MODEL_PROJ_GARGBALLGRN));
+			self->ad_attachment.set (&qfields::mdl, game::Str (G->ad_MODEL_PROJ_GARGBALLGRN));
 			// else self.ad_attachment.mdl = ad_MODEL_PROJ_GARGBALL;
 		}
 		else
 		{
-			Ent (self->ad_attachment).set (&qfields::mdl, game::Str (G->ad_MODEL_PROJ_GARGBALL));
+			self->ad_attachment.set (&qfields::mdl, game::Str (G->ad_MODEL_PROJ_GARGBALL));
 			// self.ad_attachment.alpha = 0.85;
 		}
-		Ent (self->ad_attachment).set (&qfields::alpha, 0.850000024f);
+		self->ad_attachment.set (&qfields::alpha, 0.850000024f);
 	}
 	// if (ad_fbframe == 0) {
 	if (ad_fbframe == 0.0f)
 	{
 		// self.ad_attachment.state = ad_STATE_ON;
-		Ent (self->ad_attachment).set (&qfields::state, G->TRUE_);
+		self->ad_attachment.set (&qfields::state, G->TRUE_);
 		// self.ad_pain_finished = time + 1.5;  //don't go into pain whilst firing
 		self.set (&qfields::ad_pain_finished, G->time + 1.5f);
 		// setorigin(self.ad_attachment, self.origin);
@@ -569,11 +569,11 @@ void ad_garg_fbupdate (float ad_fbframe, glm::vec3 ad_fbofs)
 		// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 		bi::setsize (self->ad_attachment, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
-		Ent (self->ad_attachment).set (&qfields::movetype, 0.0f);
+		self->ad_attachment.set (&qfields::movetype, 0.0f);
 		// self.ad_attachment.solid = ad_SOLID_NOT;
-		Ent (self->ad_attachment).set (&qfields::solid, 0.0f);
+		self->ad_attachment.set (&qfields::solid, 0.0f);
 		// sound (self, ad_CHAN_WEAPON, "gargoyle/attack1.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(68597, "gargoyle/attack1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, Str (QSTR(68597, "gargoyle/attack1.wav")), 1.0f, G->TRUE_);
 	}
 	// ad_ai_face();     // Turn towards enemy
 	qc::ad_ai_face();
@@ -581,15 +581,15 @@ void ad_garg_fbupdate (float ad_fbframe, glm::vec3 ad_fbofs)
 	bi::makevectors (self->angles);
 	// self.ad_attachment.origin = self.origin + v_forward*ad_fbofs_x + v_right*ad_fbofs_y;
 	v0 = self->origin + (G->v_forward * ad_fbofs.x);
-	Ent (self->ad_attachment).set (&qfields::origin, v0 + (G->v_right * ad_fbofs.y));
+	self->ad_attachment.set (&qfields::origin, v0 + (G->v_right * ad_fbofs.y));
 	// self.ad_attachment.origin_z = self.ad_attachment.origin_z + ad_fbofs_z;
 	QSETF(self->ad_attachment, fld::origin_z, 567392, E(self->ad_attachment)->origin.z + ad_fbofs.z);
 	// setorigin(self.ad_attachment, self.ad_attachment.origin);
 	bi::setorigin (self->ad_attachment, E(self->ad_attachment)->origin);
 	// self.ad_attachment.angles = self.angles;
-	Ent (self->ad_attachment).set (&qfields::angles, self->angles);
+	self->ad_attachment.set (&qfields::angles, self->angles);
 	// self.ad_attachment.frame = ad_fbframe;
-	Ent (self->ad_attachment).set (&qfields::frame, ad_fbframe);
+	self->ad_attachment.set (&qfields::frame, ad_fbframe);
 	// };
 }
 
@@ -963,7 +963,7 @@ void ad_gargoyle_statue ()
 	F(OFS_RETURN) = qbi::random();
 	if (F(OFS_RETURN) < G->VR_CARRY_GRIP_WINDOW_)
 	{
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_idle_sound.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, self->ad_idle_sound, 1.0f, G->TRUE_);
 	}
 	// self.think = ad_gargoyle_statue;
 	self.set (&qfields::think, G->ad_gargoyle_statue);
@@ -1091,7 +1091,7 @@ void ad_gargoyle_grow10 ()
 		// self.health = self.ad_gibhealth;
 		self.set (&qfields::health, self->ad_gibhealth);
 		// ad_Killed(self, self);
-		qc::ad_Killed(G->self.ofs (), G->self.ofs ());
+		qc::ad_Killed(G->self, G->self);
 		// };
 		return;
 	}
@@ -1186,7 +1186,7 @@ void ad_garg_pain5 ()
 }
 
 // ad/ad_mon_gargoyle.qc:299
-void ad_garg_pain (int, int ad_attacker, float ad_damage)
+void ad_garg_pain (Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_garg_pain);
@@ -1218,12 +1218,12 @@ void ad_garg_pain (int, int ad_attacker, float ad_damage)
 		t0 = qbi::random() < 0.5f;
 		if (QI(t0))
 		{
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_pain_sound.bits ()), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
 			// else sound (self, ad_CHAN_VOICE, self.ad_pain_sound2, 1, ad_ATTN_NORM);
 		}
 		else
 		{
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_pain_sound2.bits ()), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, self->ad_pain_sound2, 1.0f, G->TRUE_);
 			// if (self.ad_pain_check == 1 || self.ad_pain_check == 2) {
 		}
 		if (self->ad_pain_check == 1.0f || self->ad_pain_check == 2.0f)
@@ -1326,7 +1326,7 @@ void ad_garg_die ()
 		return;
 	}
 	// sound (self, ad_CHAN_ITEM, ad_SOUND_EMPTY, 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, G->ad_SOUND_EMPTY, 1.0f, G->TRUE_);
+	qc::sound(G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (G->ad_SOUND_EMPTY), 1.0f, G->TRUE_);
 	// if (self.spawnflags & ad_MON_GARGOYLE_PERCH) self.ad_gibondeath = ad_TRUE;
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
@@ -1373,7 +1373,7 @@ void ad_garg_die ()
 				game::self ().set (&qfields::lip, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 				// ad_SpawnExplosion(self.lip, self.oldorigin, ad_SOUND_REXP3);
 			}
-			qc::ad_SpawnExplosion(E(G->self)->lip, E(G->self)->oldorigin, G->ad_SOUND_REXP3);
+			qc::ad_SpawnExplosion(E(G->self)->lip, E(G->self)->oldorigin, Str (G->ad_SOUND_REXP3));
 		}
 		// ad_garg_fbfinish();
 		qc::ad_garg_fbfinish();
@@ -1384,7 +1384,7 @@ void ad_garg_die ()
 	if (!QI(E(G->self)->ad_gibbed))
 	{
 		// sound (self, ad_CHAN_VOICE, "gargoyle/death1.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(69169, "gargoyle/death1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(69169, "gargoyle/death1.wav")), 1.0f, G->TRUE_);
 		// self.flags = ad_FL_MONSTER;    // reset all flag conditions
 		game::self ().set (&qfields::flags, G->FL_MONSTER_);
 		// self.movetype = ad_MOVETYPE_TOSS;   // Affected by gravity
@@ -1675,7 +1675,7 @@ void ad_setup_gargoyle ()
 }
 
 // ad/ad_mon_gargoyle.qc:540
-void ad_minion_gargoyle (glm::vec3 ad_minion_org, int ad_minion_targ)
+void ad_minion_gargoyle (glm::vec3 ad_minion_org, Ent ad_minion_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_minion_gargoyle);
@@ -1689,7 +1689,7 @@ void ad_minion_gargoyle (glm::vec3 ad_minion_org, int ad_minion_targ)
 		return;
 	}
 	// ad_update_minioncount(self, 1);   // Update spawn counters
-	qc::ad_update_minioncount(G->self.ofs (), 1.0f);
+	qc::ad_update_minioncount(G->self, 1.0f);
 	// ad_minion = spawn();
 	ad_minion = bi::spawn ().ofs ();
 	// ad_minion.classname = "monster_gargoyle"; // For function searching
@@ -1706,7 +1706,7 @@ void ad_minion_gargoyle (glm::vec3 ad_minion_org, int ad_minion_targ)
 	// ad_minion.ad_classtype = ad_CT_MINIONGARGOYLE; // Special minion class
 	Ent (ad_minion).set (&qfields::ad_classtype, G->ad_CT_MINIONGARGOYLE);
 	// ad_minion.enemy = ad_minion_targ;    // Target to attack
-	Ent (ad_minion).set (&qfields::enemy, Ent (ad_minion_targ));
+	Ent (ad_minion).set (&qfields::enemy, ad_minion_targ);
 	// ad_minion.spawnflags = 0;
 	Ent (ad_minion).set (&qfields::spawnflags, 0.0f);
 	// ad_minion.ad_classgroup = ad_CG_DEMON;   // Don't turn on master
@@ -2250,7 +2250,7 @@ void ad_garg_pain5 ()
 void ad_garg_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_garg_pain (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	qc::ad_garg_pain (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void ad_garg_death1 ()
@@ -2328,7 +2328,7 @@ void ad_setup_gargoyle ()
 void ad_minion_gargoyle ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_minion_gargoyle (QV(OFS_PARM0), I(OFS_PARM1));
+	qc::ad_minion_gargoyle (QV(OFS_PARM0), Ent (I(OFS_PARM1)));
 	QCPP_DONEG();
 }
 } // namespace qct

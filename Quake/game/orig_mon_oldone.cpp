@@ -805,7 +805,7 @@ void finale_1 ()
 	// WriteByte(MSG_ALL, SVC_FINALE);
 	qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 	// WriteString (MSG_ALL, "");
-	qc::WriteString(G->VR_ATT_DAGGER_, QSTR(53425, ""));
+	qc::WriteString(G->VR_ATT_DAGGER_, game::Str (QSTR(53425, "")));
 	// pl = VR_Player();
 	pl = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// while(pl != world)
@@ -817,7 +817,7 @@ void finale_1 ()
 		Ent (pl).set (&qfields::view_ofs, glm::vec3(0.0f, 0.0f, 0.0f));
 		// pl.angles = other.v_angle = pos.mangle;
 		v0 = E(pos)->mangle;
-		Ent (G->other).set (&qfields::v_angle, v0);
+		G->other.set (&qfields::v_angle, v0);
 		Ent (pl).set (&qfields::angles, v0);
 		// pl.fixangle = TRUE;        // turn this way immediately
 		Ent (pl).set (&qfields::fixangle, G->TRUE_);
@@ -864,7 +864,7 @@ void finale_2 ()
 	// WriteVec3(MSG_BROADCAST, o);
 	bi::WriteVec3 (G->cVR_OffHand, o);
 	// sound(shub, CHAN_VOICE, "misc/r_tele1.wav", 1, ATTN_NORM);
-	qc::sound(G->shub.ofs (), G->VR_ATT_DAGGER_, QSTR(56854, "misc/r_tele1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->shub, G->VR_ATT_DAGGER_, game::Str (QSTR(56854, "misc/r_tele1.wav")), 1.0f, G->TRUE_);
 	// self.nextthink = time + 2;
 	self.set (&qfields::nextthink, G->time + 2.0f);
 	// self.think = finale_3;
@@ -878,9 +878,9 @@ void finale_3 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::finale_3);
 	// shub.think = old_thrash1;
-	Ent (G->shub).set (&qfields::think, G->old_thrash1);
+	G->shub.set (&qfields::think, G->old_thrash1);
 	// sound(shub, CHAN_VOICE, "boss2/death.wav", 1, ATTN_NORM);
-	qc::sound(G->shub.ofs (), G->VR_ATT_DAGGER_, QSTR(62008, "boss2/death.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->shub, G->VR_ATT_DAGGER_, game::Str (QSTR(62008, "boss2/death.wav")), 1.0f, G->TRUE_);
 	// lightstyle(0, "abcdefghijklmlkjihgfedcb");
 	bi::lightstyle (0.0f, QSTRS(62009, "abcdefghijklmlkjihgfedcb"));
 	// };
@@ -896,7 +896,7 @@ void finale_4 ()
 	int n;
 	glm::vec3 oldo;
 	// sound(self, CHAN_VOICE, "boss2/pop2.wav", 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(62010, "boss2/pop2.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(62010, "boss2/pop2.wav")), 1.0f, G->TRUE_);
 	// oldo = self.origin;
 	oldo = self->origin;
 	// z = 16;
@@ -932,19 +932,19 @@ void finale_4 ()
 				if (r < 0.300000012f)
 				{
 					// ThrowGib("progs/gib1.mdl", -999);
-					qc::ThrowGib(QSTR(53702, "progs/gib1.mdl"), -999.0f);
+					qc::ThrowGib(game::Str (QSTR(53702, "progs/gib1.mdl")), -999.0f);
 					// else if(r < 0.6)
 				}
 				else if (r < 0.600000024f)
 				{
 					// ThrowGib("progs/gib2.mdl", -999);
-					qc::ThrowGib(QSTR(53703, "progs/gib2.mdl"), -999.0f);
+					qc::ThrowGib(game::Str (QSTR(53703, "progs/gib2.mdl")), -999.0f);
 					// else
 					// ThrowGib("progs/gib3.mdl", -999);
 				}
 				else
 				{
-					qc::ThrowGib(QSTR(53704, "progs/gib3.mdl"), -999.0f);
+					qc::ThrowGib(game::Str (QSTR(53704, "progs/gib3.mdl")), -999.0f);
 					// y = y + 32;
 				}
 				y = y + 32.0f;
@@ -961,7 +961,7 @@ void finale_4 ()
 	// WriteByte(MSG_ALL, SVC_FINALE);
 	qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 	// WriteString (MSG_ALL, "Congratulations and well done! You have\nbeaten the hideous Shub-Niggurath, and\nher hundreds of ugly changelings and\nmonsters. You have
-	qc::WriteString(G->VR_ATT_DAGGER_, QSTR(62012, "Congratulations and well done! You have\nbeaten the hideous S..."));
+	qc::WriteString(G->VR_ATT_DAGGER_, game::Str (QSTR(62012, "Congratulations and well done! You have\nbeaten the hideous S...")));
 	// n = spawn();
 	n = bi::spawn ().ofs ();
 	// setmodel(n, "progs/player.mdl");
@@ -988,7 +988,7 @@ void finale_4 ()
 }
 
 // orig_mon_oldone.qc:238
-void nopain (int, float)
+void nopain (Ent, float)
 {
 	const FnFrame frame (fnum::nopain);
 	const Ent self = game::self ();
@@ -1484,7 +1484,7 @@ void finale_4 ()
 void nopain ()
 {
 	float *const qg = qcvm->globals;
-	qc::nopain (I(OFS_PARM0), F(OFS_PARM1));
+	qc::nopain (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void monster_oldone ()

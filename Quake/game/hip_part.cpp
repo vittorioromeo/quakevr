@@ -58,7 +58,7 @@ void particlefield_XZ ()
 	if (QI(t9))
 	{
 		// (counter_GetCount(other) != self.cnt))
-		F(OFS_RETURN) = qc::counter_GetCount(G->other.ofs ());
+		F(OFS_RETURN) = qc::counter_GetCount(G->other);
 		t9 = F(OFS_RETURN) != self->cnt;
 	}
 	if (t0 && t9)
@@ -72,7 +72,7 @@ void particlefield_XZ ()
 	if (QI(QCPP_SNE(self->noise, I(616))))
 	{
 		// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 	}
 	// if(!checkclient())
 	t0 = bi::checkclient ().bits ();
@@ -130,7 +130,7 @@ void particlefield_YZ ()
 	if (QI(t9))
 	{
 		// (counter_GetCount(other) != self.cnt))
-		F(OFS_RETURN) = qc::counter_GetCount(G->other.ofs ());
+		F(OFS_RETURN) = qc::counter_GetCount(G->other);
 		t9 = F(OFS_RETURN) != self->cnt;
 	}
 	if (t0 && t9)
@@ -144,7 +144,7 @@ void particlefield_YZ ()
 	if (QI(QCPP_SNE(self->noise, I(616))))
 	{
 		// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 	}
 	// if(!checkclient())
 	t0 = bi::checkclient ().bits ();
@@ -202,7 +202,7 @@ void particlefield_XY ()
 	if (QI(t9))
 	{
 		// (counter_GetCount(other) != self.cnt))
-		F(OFS_RETURN) = qc::counter_GetCount(G->other.ofs ());
+		F(OFS_RETURN) = qc::counter_GetCount(G->other);
 		t9 = F(OFS_RETURN) != self->cnt;
 	}
 	if (t0 && t9)
@@ -216,7 +216,7 @@ void particlefield_XY ()
 	if (QI(QCPP_SNE(self->noise, I(616))))
 	{
 		// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 	}
 	// if(!checkclient())
 	t0 = bi::checkclient ().bits ();
@@ -284,7 +284,7 @@ void particlefield_touch ()
 	// self.attack_finished = time + 0.5;
 	game::self ().set (&qfields::attack_finished, G->time + 0.5f);
 	// T_Damage(other, self, self, self.dmg);
-	qc::T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), E(G->self)->dmg);
+	qc::T_Damage(G->other, G->self, G->self, E(G->self)->dmg);
 	// };
 }
 
@@ -417,7 +417,7 @@ void blocker_touch ()
 	// self.attack_finished = time + 0.5;
 	game::self ().set (&qfields::attack_finished, G->time + 0.5f);
 	// T_Damage(other, self, self, self.dmg);
-	qc::T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), E(G->self)->dmg);
+	qc::T_Damage(G->other, G->self, G->self, E(G->self)->dmg);
 	// };
 }
 
@@ -435,7 +435,7 @@ void blocker_use ()
 		// setorigin(self, self.origin - '8000 8000 8000');
 		bi::setorigin (G->self, self->origin - glm::vec3(8000.0f, 8000.0f, 8000.0f));
 		// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise1.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise1, 1.0f, G->TRUE_);
 		// };
 		return;
 	}
@@ -444,7 +444,7 @@ void blocker_use ()
 	// setorigin(self, self.origin + '8000 8000 8000');
 	bi::setorigin (G->self, self->origin + glm::vec3(8000.0f, 8000.0f, 8000.0f));
 	// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 	// };
 }
 
@@ -514,7 +514,7 @@ void func_togglewall ()
 	// self.state = 1;
 	self.set (&qfields::state, 1.0f);
 	// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise1.bits ()), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise1, 1.0f, G->TRUE_);
 	// };
 }
 } // namespace qc

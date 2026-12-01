@@ -197,7 +197,7 @@ void placebullethole (glm::vec3 pos)
 	if (G->lastbullet != G->nullentity)
 	{
 		// lastbullet.lastvictim = new;
-		Ent (G->lastbullet).set (&qfields::lastvictim, Ent (new_));
+		G->lastbullet.set (&qfields::lastvictim, Ent (new_));
 		// else
 		// bulletholes = new;
 	}

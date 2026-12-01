@@ -224,7 +224,7 @@ void VR_PickupTest_SpawnFunc (float wid)
 }
 
 // vr_pickup_test.qc:51
-void VR_PickupTest_Print (int e)
+void VR_PickupTest_Print (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PickupTest_Print);
@@ -234,8 +234,8 @@ void VR_PickupTest_Print (int e)
 	// bprint(sprintf(" scale %v box %v .. %v mid %g", e.model_scale, e.mins, e.maxs, e.vr_pickup_mid));
 	bi::bprint (bi::sprintf (QSTRS(58198, " scale %v box %v .. %v mid %g"), E(e)->model_scale, E(e)->mins, E(e)->maxs, E(e)->vr_pickup_mid));
 	// bprint(sprintf(" offset %v drawn %v .. %v\n", e.model_offset, drawnbounds(e, 0), drawnbounds(e, 1)));
-	v0 = bi::drawnbounds (Ent (e), 0.0f);
-	bi::drawnbounds (Ent (e), 1.0f);
+	v0 = bi::drawnbounds (e, 0.0f);
+	bi::drawnbounds (e, 1.0f);
 	bi::bprint (bi::sprintf (QSTRS(58199, " offset %v drawn %v .. %v\n"), E(e)->model_offset, v0, QV(OFS_RETURN)));
 	// };
 }
@@ -257,7 +257,7 @@ void VR_PickupTest_Report ()
 		if (E(e)->vr_pickuptest != 0.0f)
 		{
 			// VR_PickupTest_Print(e);
-			qc::VR_PickupTest_Print(e);
+			qc::VR_PickupTest_Print(Ent (e));
 		}
 		// e = nextent(e);
 		e = bi::nextent (Ent (e)).ofs ();
@@ -587,14 +587,14 @@ void VR_PickupTest_Take ()
 	}
 	// }
 	// float hand = VRIsHandEmpty(self, cVR_MainHand) ? cVR_MainHand : VRIsHandEmpty(self, cVR_OffHand) ? cVR_OffHand : -1;
-	t0 = QI(qc::VRIsHandEmpty(G->self.ofs (), G->TRUE_) != 0.0f);
+	t0 = QI(qc::VRIsHandEmpty(G->self, G->TRUE_) != 0.0f);
 	if (t0)
 	{
 		ternary = G->TRUE_;
 	}
 	else
 	{
-		t0 = QI(qc::VRIsHandEmpty(G->self.ofs (), G->cVR_OffHand) != 0.0f);
+		t0 = QI(qc::VRIsHandEmpty(G->self, G->cVR_OffHand) != 0.0f);
 		if (t0)
 		{
 			ternary_77504 = G->cVR_OffHand;
@@ -625,7 +625,7 @@ void VR_PickupTest_Take ()
 	}
 	bi::bprint (bi::sprintf (QSTRS(58203, "pickuptest: 2 taking %s (%s) %g units away into the %s hand\n"), E(best)->classname.bits (), E(best)->model.bits (), bestDist, ternary_77505));
 	// VR_PickupTest_Print(best);
-	qc::VR_PickupTest_Print(best);
+	qc::VR_PickupTest_Print(Ent (best));
 	// entity oldSelf = self;
 	oldSelf = G->self.ofs ();
 	// entity oldOther = other;
@@ -657,9 +657,9 @@ void VR_PickupTest_Take ()
 	// WeaponIdToWeaponName(wid), VRGetEntWeaponClip(self, hand),
 	t4 = QF (qc::WeaponIdToWeaponName(wid));
 	// VR_AmmoUtil_GetAmmoCountByAmmoId(self, WeaponIdToAmmoId(wid, 0)),
-	t5 = qc::VRGetEntWeaponClip(G->self.ofs (), hand);
+	t5 = qc::VRGetEntWeaponClip(G->self, hand);
 	F(OFS_RETURN) = qc::WeaponIdToAmmoId(wid, 0.0f);
-	F(OFS_RETURN) = qc::VR_AmmoUtil_GetAmmoCountByAmmoId(G->self.ofs (), F(OFS_RETURN));
+	F(OFS_RETURN) = qc::VR_AmmoUtil_GetAmmoCountByAmmoId(G->self, F(OFS_RETURN));
 	// best.model == string_null ? "taken" : "still there"));
 	t7 = F(OFS_RETURN);
 	if (QCPP_SEQ(E(best)->model, G->string_null))
@@ -729,7 +729,7 @@ void VR_PickupTest_View ()
 }
 
 // vr_pickup_test.qc:257
-void VR_PickupTest_Lying (int p)
+void VR_PickupTest_Lying (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PickupTest_Lying);
@@ -754,7 +754,7 @@ void VR_PickupTest_Lying (int p)
 			n = n + 1.0f;
 			// float lo = e.origin_z + VR_WeaponGrabbable_Lowest(e); // (its drawn box turned as it lies: buttons.qc)
 			t0 = QI(E(e)->origin.z);
-			lo = QF(t0) + qc::VR_WeaponGrabbable_Lowest(e);
+			lo = QF(t0) + qc::VR_WeaponGrabbable_Lowest(Ent (e));
 			// traceline(e.origin, e.origin - '0 0 128', TRUE, e);
 			bi::traceline (E(e)->origin, E(e)->origin - glm::vec3(0.0f, 0.0f, 128.0f), G->TRUE_, Ent (e));
 			// trace_endpos_z, trace_startsolid ? " (its origin in the level)" : ""));
@@ -798,7 +798,7 @@ void VR_PickupTest_Watch ()
 	if (QF(t0) && QF(t1))
 	{
 		// st = VR_Carry_Hanging(e) ? 1 : 2;
-		t0 = QI(qc::VR_Carry_Hanging(e) != 0.0f);
+		t0 = QI(qc::VR_Carry_Hanging(Ent (e)) != 0.0f);
 		if (t0)
 		{
 			ternary = 1.0f;
@@ -893,7 +893,7 @@ void VR_PickupTest_Float ()
 }
 
 // vr_pickup_test.qc:328
-void VR_FgBusyTest_Busy (int xThing, float xKind, int xWhat)
+void VR_FgBusyTest_Busy (Ent xThing, float xKind, Str xWhat)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FgBusyTest_Busy);
@@ -903,22 +903,22 @@ void VR_FgBusyTest_Busy (int xThing, float xKind, int xWhat)
 	// float h = cVR_OffHand;
 	h = 0.0f;
 	// VR_Forcegrab_Set(h, world, FALSE);
-	qc::VR_Forcegrab_Set(h, G->world.ofs (), G->cVR_OffHand);
+	qc::VR_Forcegrab_Set(h, G->world, G->cVR_OffHand);
 	// VR_Hand_Busy(self, h, xKind, world, "test");
-	qc::VR_Hand_Busy(G->self.ofs (), h, xKind, G->world.ofs (), QSTR(54850, "test"));
+	qc::VR_Hand_Busy(G->self, h, xKind, G->world, Str (QSTR(54850, "test")));
 	// VR_Forcegrab_HandFrame(h);
 	qc::VR_Forcegrab_HandFrame(h);
 	// VR_Test_Check(!self.offhand_fglocked && self.offhand_fgtarget != xThing, sprintf("busy with %s: no lock-on", xWhat));
 	t0 = !self->offhand_fglocked;
 	if (QI(t0))
 	{
-		t1 = QI(self->offhand_fgtarget.ofs () != xThing);
+		t1 = QI(self->offhand_fgtarget != xThing);
 	}
 	t0 = t0 && QF(t1);
 	bi::sprintf (QSTRS(58215, "busy with %s: no lock-on"), xWhat);
-	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+	qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 	// VR_Hand_Unbusy(self, h, xKind, "test");
-	qc::VR_Hand_Unbusy(G->self.ofs (), h, xKind, QSTR(54850, "test"));
+	qc::VR_Hand_Unbusy(G->self, h, xKind, Str (QSTR(54850, "test")));
 	// };
 }
 
@@ -1039,19 +1039,19 @@ float VR_FgBusyTest_Offer (float xHow, float xBusy)
 	if (xBusy != 0.0f)
 	{
 		// VR_Hand_Busy(pl, h, VR_HOLD_FLASHLIGHT, world, "test");
-		qc::VR_Hand_Busy(pl, h, G->AID_PLASMA_, G->world.ofs (), QSTR(54850, "test"));
+		qc::VR_Hand_Busy(Ent (pl), h, G->AID_PLASMA_, G->world, Str (QSTR(54850, "test")));
 	}
 	// if(xHow == 3)
 	if (xHow == 3.0f)
 	{
 		// VR_AG_HandGrab(w, pl, h);
-		qc::VR_AG_HandGrab(w, pl, h);
+		qc::VR_AG_HandGrab(Ent (w), Ent (pl), h);
 		// else if(xHow == 2)
 	}
 	else if (xHow == 2.0f)
 	{
 		// wpnthrow_handtouch_ent_hand(w, h);
-		qc::wpnthrow_handtouch_ent_hand(w, h);
+		qc::wpnthrow_handtouch_ent_hand(Ent (w), h);
 		// else
 		// self = w;
 	}
@@ -1071,7 +1071,7 @@ float VR_FgBusyTest_Offer (float xHow, float xBusy)
 	if (xBusy != 0.0f)
 	{
 		// VR_Hand_Unbusy(pl, h, VR_HOLD_FLASHLIGHT, "test");
-		qc::VR_Hand_Unbusy(pl, h, G->AID_PLASMA_, QSTR(54850, "test"));
+		qc::VR_Hand_Unbusy(Ent (pl), h, G->AID_PLASMA_, Str (QSTR(54850, "test")));
 	}
 	// float took = !VRIsHandWeaponless(pl, h) || (g != world && g.vr_ag_tug_pl == pl);
 	t5 = E(pl)->weapon2 * (h == G->cVR_OffHand);
@@ -1081,14 +1081,14 @@ float VR_FgBusyTest_Offer (float xHow, float xBusy)
 	if (g_ != G->world.ofs () && E(g_)->vr_ag_tug_pl.ofs () == pl)
 	{
 		// VR_AG_TugEnd(g, FALSE, "test");
-		qc::VR_AG_TugEnd(g_, G->cVR_OffHand, QSTR(54850, "test"));
+		qc::VR_AG_TugEnd(Ent (g_), G->cVR_OffHand, Str (QSTR(54850, "test")));
 	}
 	// if(!VRIsHandWeaponless(pl, h))
 	t11 = E(pl)->weapon2 * (h == G->cVR_OffHand);
 	if (!(((E(pl)->weapon * (h != G->cVR_OffHand)) + t11) == 0.0f))
 	{
 		// VRSetHandEmpty(pl, h);
-		qc::VRSetHandEmpty(pl, h);
+		qc::VRSetHandEmpty(Ent (pl), h);
 		// W_SetCurrentAmmo();
 		qc::W_SetCurrentAmmo();
 		// else if(xHow == 1 && w.model != string_null)
@@ -1155,12 +1155,12 @@ void VR_FgBusyTest_Weapons ()
 		// VR_Test_Check(!VR_FgBusyTest_Offer(i, TRUE), sprintf("the flashlight hand refuses %s", s));
 		t0 = !qc::VR_FgBusyTest_Offer(i, G->TRUE_);
 		bi::sprintf (QSTRS(58219, "the flashlight hand refuses %s"), s);
-		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// VR_Test_Check(VR_FgBusyTest_Offer(i, FALSE), sprintf("the free hand takes %s", s));
 		F(OFS_RETURN) = qc::VR_FgBusyTest_Offer(i, G->cVR_OffHand);
 		t0 = F(OFS_RETURN);
 		bi::sprintf (QSTRS(58220, "the free hand takes %s"), s);
-		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// }
 		i = i + 1.0f;
 	}
@@ -1181,56 +1181,56 @@ void VR_FgBusyTest_Run ()
 	// float h = cVR_OffHand;
 	h = 0.0f;
 	// VR_Test_BeginFlags("fgbusy test", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(QSTR(58221, "fgbusy test"), G->TRUE_);
+	qc::VR_Test_BeginFlags(Str (QSTR(58221, "fgbusy test")), G->TRUE_);
 	// VR_Test_Check(VR_Hand_Free(self, h, 0), "the off hand is free to start");
-	qc::VR_Test_Check(qc::VR_Hand_Free(G->self.ofs (), h, 0.0f), QSTR(58222, "the off hand is free to start"));
+	qc::VR_Test_Check(qc::VR_Hand_Free(G->self, h, 0.0f), Str (QSTR(58222, "the off hand is free to start")));
 	// VR_Hand_Busy(self, h, VR_HOLD_SSGGRIP, world, "test");
-	qc::VR_Hand_Busy(G->self.ofs (), h, G->FL_CLIENT_, G->world.ofs (), QSTR(54850, "test"));
+	qc::VR_Hand_Busy(G->self, h, G->FL_CLIENT_, G->world, Str (QSTR(54850, "test")));
 	// VR_Test_Check(!VR_Hand_Free(self, h, 0) && !VR_Hand_Free(self, h, VR_HANDFREE_LOCKED | VR_HANDFREE_FOE) &&
-	t0 = !qc::VR_Hand_Free(G->self.ofs (), h, 0.0f);
+	t0 = !qc::VR_Hand_Free(G->self, h, 0.0f);
 	if (QI(t0))
 	{
-		t1 = !qc::VR_Hand_Free(G->self.ofs (), h, 6.0f);
+		t1 = !qc::VR_Hand_Free(G->self, h, 6.0f);
 	}
 	t0 = t0 && t1;
 	if (QI(t0))
 	{
 		// VR_Hand_Free(self, h, VR_HANDFREE_BUSY), "busy: refused, but where a busy hand may (the water climb)");
-		F(OFS_RETURN) = qc::VR_Hand_Free(G->self.ofs (), h, G->TRUE_);
+		F(OFS_RETURN) = qc::VR_Hand_Free(G->self, h, G->TRUE_);
 	}
-	qc::VR_Test_Check(float(t0 && F(OFS_RETURN)), QSTR(58223, "busy: refused, but where a busy hand may (the water climb)"));
+	qc::VR_Test_Check(float(t0 && F(OFS_RETURN)), Str (QSTR(58223, "busy: refused, but where a busy hand may (the water climb)")));
 	// VR_Test_Check(VR_Hand_Free(self, h, VR_HANDFREE_GUNGRIP), "on a gun's fore-end: the hand-off takes it");
-	qc::VR_Test_Check(qc::VR_Hand_Free(G->self.ofs (), h, G->FL_CLIENT_), QSTR(58224, "on a gun's fore-end: the hand-off takes it"));
+	qc::VR_Test_Check(qc::VR_Hand_Free(G->self, h, G->FL_CLIENT_), Str (QSTR(58224, "on a gun's fore-end: the hand-off takes it")));
 	// VR_Hand_Unbusy(self, h, VR_HOLD_SSGGRIP, "test");
-	qc::VR_Hand_Unbusy(G->self.ofs (), h, G->FL_CLIENT_, QSTR(54850, "test"));
+	qc::VR_Hand_Unbusy(G->self, h, G->FL_CLIENT_, Str (QSTR(54850, "test")));
 	// VR_Hand_Busy(self, h, VR_HOLD_FLASHLIGHT, world, "test");
-	qc::VR_Hand_Busy(G->self.ofs (), h, G->AID_PLASMA_, G->world.ofs (), QSTR(54850, "test"));
+	qc::VR_Hand_Busy(G->self, h, G->AID_PLASMA_, G->world, Str (QSTR(54850, "test")));
 	// VR_Test_Check(!VR_Hand_Free(self, h, VR_HANDFREE_GUNGRIP | VR_HANDFREE_LOCKED), "the flashlight: no hand-off");
-	qc::VR_Test_Check(float(!qc::VR_Hand_Free(G->self.ofs (), h, 12.0f)), QSTR(58225, "the flashlight: no hand-off"));
+	qc::VR_Test_Check(float(!qc::VR_Hand_Free(G->self, h, 12.0f)), Str (QSTR(58225, "the flashlight: no hand-off")));
 	// VR_Hand_Unbusy(self, h, VR_HOLD_FLASHLIGHT, "test");
-	qc::VR_Hand_Unbusy(G->self.ofs (), h, G->AID_PLASMA_, QSTR(54850, "test"));
+	qc::VR_Hand_Unbusy(G->self, h, G->AID_PLASMA_, Str (QSTR(54850, "test")));
 	// VR_FgBusyTest_Weapons();
 	qc::VR_FgBusyTest_Weapons();
 	// VR_Hand_Busy(self, h, VR_HOLD_FOE, world, "test");
-	qc::VR_Hand_Busy(G->self.ofs (), h, G->QVR_HS_RIGHT_HIP_HOLSTER_, G->world.ofs (), QSTR(54850, "test"));
+	qc::VR_Hand_Busy(G->self, h, G->QVR_HS_RIGHT_HIP_HOLSTER_, G->world, Str (QSTR(54850, "test")));
 	// VR_Test_Check(!VR_Hand_Free(self, h, 0) && VR_Hand_Free(self, h, VR_HANDFREE_FOE), "holding an enemy: the hand-over only");
-	t0 = !qc::VR_Hand_Free(G->self.ofs (), h, 0.0f);
+	t0 = !qc::VR_Hand_Free(G->self, h, 0.0f);
 	if (QI(t0))
 	{
-		F(OFS_RETURN) = qc::VR_Hand_Free(G->self.ofs (), h, G->VR_ATT_DAGGER_);
+		F(OFS_RETURN) = qc::VR_Hand_Free(G->self, h, G->VR_ATT_DAGGER_);
 	}
-	qc::VR_Test_Check(float(t0 && F(OFS_RETURN)), QSTR(58226, "holding an enemy: the hand-over only"));
+	qc::VR_Test_Check(float(t0 && F(OFS_RETURN)), Str (QSTR(58226, "holding an enemy: the hand-over only")));
 	// VR_Hand_Unbusy(self, h, VR_HOLD_FOE, "test");
-	qc::VR_Hand_Unbusy(G->self.ofs (), h, G->QVR_HS_RIGHT_HIP_HOLSTER_, QSTR(54850, "test"));
+	qc::VR_Hand_Unbusy(G->self, h, G->QVR_HS_RIGHT_HIP_HOLSTER_, Str (QSTR(54850, "test")));
 	// self.offhand_fglocked = TRUE;
 	game::self ().set (&qfields::offhand_fglocked, G->TRUE_);
 	// VR_Test_Check(!VR_Hand_Free(self, h, 0) && VR_Hand_Free(self, h, VR_HANDFREE_LOCKED), "locked on: the force grab's own");
-	t0 = !qc::VR_Hand_Free(G->self.ofs (), h, 0.0f);
+	t0 = !qc::VR_Hand_Free(G->self, h, 0.0f);
 	if (QI(t0))
 	{
-		F(OFS_RETURN) = qc::VR_Hand_Free(G->self.ofs (), h, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		F(OFS_RETURN) = qc::VR_Hand_Free(G->self, h, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	}
-	qc::VR_Test_Check(float(t0 && F(OFS_RETURN)), QSTR(58227, "locked on: the force grab's own"));
+	qc::VR_Test_Check(float(t0 && F(OFS_RETURN)), Str (QSTR(58227, "locked on: the force grab's own")));
 	// self.offhand_fglocked = FALSE;
 	game::self ().set (&qfields::offhand_fglocked, 0.0f);
 	// entity e = nextent(world);
@@ -1242,7 +1242,7 @@ void VR_FgBusyTest_Run ()
 		t0 = e != G->world.ofs ();
 		if (QI(t0))
 		{
-			t1 = !qc::VR_Forcegrab_IsEligible(e);
+			t1 = !qc::VR_Forcegrab_IsEligible(Ent (e));
 		}
 		if (!(t0 && t1)) break;
 		// e = nextent(e);
@@ -1253,7 +1253,7 @@ void VR_FgBusyTest_Run ()
 	if (e == G->world.ofs () || !qbi::cvar_hget(G->cvarh_vr_forcegrab_mode))
 	{
 		// VR_Test_Check(FALSE, "a thing to force grab on the level (and vr_forcegrab_mode 1)");
-		qc::VR_Test_Check(G->cVR_OffHand, QSTR(58228, "a thing to force grab on the level (and vr_forcegrab_mode 1)"));
+		qc::VR_Test_Check(G->cVR_OffHand, Str (QSTR(58228, "a thing to force grab on the level (and vr_forcegrab_mode 1)")));
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
 		// return;
@@ -1266,14 +1266,14 @@ void VR_FgBusyTest_Run ()
 	// setorigin(e, VRGetHandPos(h) + v_forward * 64 - (VR_Forcegrab_Centre(e) - e.origin)); // (its middle on the aim)
 	v7 = (E(G->self)->handpos * float(h != G->cVR_OffHand)) + (E(G->self)->offhandpos * float(h == G->cVR_OffHand));
 	v6 = v7 + (G->v_forward * 64.0f);
-	QSETV(OFS_RETURN, qc::VR_Forcegrab_Centre(e));
+	QSETV(OFS_RETURN, qc::VR_Forcegrab_Centre(Ent (e)));
 	bi::setorigin (Ent (e), v6 - (QV(OFS_RETURN) - E(e)->origin));
 	// float trig = self.button3;
 	trig = E(G->self)->button3;
 	// self.button3 = 1; // (the off hand's trigger held)
 	game::self ().set (&qfields::button3, 1.0f);
 	// VR_Forcegrab_Set(h, world, FALSE);
-	qc::VR_Forcegrab_Set(h, G->world.ofs (), G->cVR_OffHand);
+	qc::VR_Forcegrab_Set(h, G->world, G->cVR_OffHand);
 	// VR_Forcegrab_HandFrame(h);
 	qc::VR_Forcegrab_HandFrame(h);
 	// VR_Test_Check(self.offhand_fglocked && self.offhand_fgtarget == e, sprintf("free: locks on to the %s", e.classname));
@@ -1285,25 +1285,25 @@ void VR_FgBusyTest_Run ()
 	}
 	t2 = t2 && t3;
 	bi::sprintf (QSTRS(58229, "free: locks on to the %s"), E(e)->classname.bits ());
-	qc::VR_Test_Check(t2, QI(F(OFS_RETURN)));
+	qc::VR_Test_Check(t2, Str (QI(F(OFS_RETURN))));
 	// VR_Hand_Busy(self, h, VR_HOLD_SSGGRIP, world, "test");
-	qc::VR_Hand_Busy(G->self.ofs (), h, G->FL_CLIENT_, G->world.ofs (), QSTR(54850, "test"));
+	qc::VR_Hand_Busy(G->self, h, G->FL_CLIENT_, G->world, Str (QSTR(54850, "test")));
 	// VR_Forcegrab_HandFrame(h);
 	qc::VR_Forcegrab_HandFrame(h);
 	// VR_Test_Check(!self.offhand_fglocked, "locked on, then busy: lets go");
-	qc::VR_Test_Check(float(!E(G->self)->offhand_fglocked), QSTR(58230, "locked on, then busy: lets go"));
+	qc::VR_Test_Check(float(!E(G->self)->offhand_fglocked), Str (QSTR(58230, "locked on, then busy: lets go")));
 	// VR_Hand_Unbusy(self, h, VR_HOLD_SSGGRIP, "test");
-	qc::VR_Hand_Unbusy(G->self.ofs (), h, G->FL_CLIENT_, QSTR(54850, "test"));
+	qc::VR_Hand_Unbusy(G->self, h, G->FL_CLIENT_, Str (QSTR(54850, "test")));
 	// VR_FgBusyTest_Busy(e, VR_HOLD_FLASHLIGHT, "the flashlight");
-	qc::VR_FgBusyTest_Busy(e, G->AID_PLASMA_, QSTR(58231, "the flashlight"));
+	qc::VR_FgBusyTest_Busy(Ent (e), G->AID_PLASMA_, Str (QSTR(58231, "the flashlight")));
 	// VR_FgBusyTest_Busy(e, VR_HOLD_SSGGRIP, "a gun's fore-end");
-	qc::VR_FgBusyTest_Busy(e, G->FL_CLIENT_, QSTR(58232, "a gun's fore-end"));
+	qc::VR_FgBusyTest_Busy(Ent (e), G->FL_CLIENT_, Str (QSTR(58232, "a gun's fore-end")));
 	// VR_FgBusyTest_Busy(e, VR_HOLD_MAGREHOLD, "a seated magazine");
-	qc::VR_FgBusyTest_Busy(e, G->QVR_HS_RIGHT_UPPER_HOLSTER_, QSTR(58233, "a seated magazine"));
+	qc::VR_FgBusyTest_Busy(Ent (e), G->QVR_HS_RIGHT_UPPER_HOLSTER_, Str (QSTR(58233, "a seated magazine")));
 	// VR_FgBusyTest_Busy(e, VR_HOLD_TUG, "a tug");
-	qc::VR_FgBusyTest_Busy(e, G->MOVETYPE_BOUNCE_, QSTR(58234, "a tug"));
+	qc::VR_FgBusyTest_Busy(Ent (e), G->MOVETYPE_BOUNCE_, Str (QSTR(58234, "a tug")));
 	// VR_Forcegrab_Set(h, world, FALSE);
-	qc::VR_Forcegrab_Set(h, G->world.ofs (), G->cVR_OffHand);
+	qc::VR_Forcegrab_Set(h, G->world, G->cVR_OffHand);
 	// VR_Forcegrab_HandFrame(h);
 	qc::VR_Forcegrab_HandFrame(h);
 	// VR_Test_Check(self.offhand_fglocked && self.offhand_fgtarget == e, "free again: locks on again");
@@ -1313,9 +1313,9 @@ void VR_FgBusyTest_Run ()
 	{
 		t3 = E(G->self)->offhand_fgtarget.ofs () == e;
 	}
-	qc::VR_Test_Check(float(t2 && t3), QSTR(58235, "free again: locks on again"));
+	qc::VR_Test_Check(float(t2 && t3), Str (QSTR(58235, "free again: locks on again")));
 	// VR_Forcegrab_Set(h, world, FALSE);
-	qc::VR_Forcegrab_Set(h, G->world.ofs (), G->cVR_OffHand);
+	qc::VR_Forcegrab_Set(h, G->world, G->cVR_OffHand);
 	// self.button3 = trig;
 	game::self ().set (&qfields::button3, trig);
 	// setorigin(e, was);
@@ -1388,7 +1388,7 @@ float VR_ClassTest_Wid (float i)
 }
 
 // vr_pickup_test.qc:533
-int VR_ClassTest_Spawn (int c, glm::vec3 at, float wid)
+int VR_ClassTest_Spawn (Str c, glm::vec3 at, float wid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ClassTest_Spawn);
@@ -1397,7 +1397,7 @@ int VR_ClassTest_Spawn (int c, glm::vec3 at, float wid)
 	// entity e = spawn();
 	e = bi::spawn ().ofs ();
 	// e.classname = c;
-	Ent (e).set (&qfields::classname, game::Str (c));
+	Ent (e).set (&qfields::classname, c);
 	// setorigin(e, at);
 	bi::setorigin (Ent (e), at);
 	// entity oself = self;
@@ -1472,14 +1472,14 @@ int VR_ClassTest_Spawn (int c, glm::vec3 at, float wid)
 }
 
 // vr_pickup_test.qc:561
-void VR_ClassTest_Take (int w)
+void VR_ClassTest_Take (Ent w)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ClassTest_Take);
 	float oldCatching;
 	int oldSelf, oldOther;
 	// VRSetEntWeapon(self, cVR_MainHand, WID_FIST);
-	qc::VRSetEntWeapon(G->self.ofs (), G->TRUE_, 0.0f);
+	qc::VRSetEntWeapon(G->self, G->TRUE_, 0.0f);
 	// entity oldSelf = self;
 	oldSelf = G->self.ofs ();
 	// entity oldOther = other;
@@ -1487,13 +1487,13 @@ void VR_ClassTest_Take (int w)
 	// self.touchinghand = cVR_MainHand;
 	game::self ().set (&qfields::touchinghand, G->TRUE_);
 	// w.handtouch_hand = cVR_MainHand;
-	Ent (w).set (&qfields::handtouch_hand, G->TRUE_);
+	w.set (&qfields::handtouch_hand, G->TRUE_);
 	// w.handtouch_ent = self;
-	Ent (w).set (&qfields::handtouch_ent, G->self);
+	w.set (&qfields::handtouch_ent, G->self);
 	// other = self;
 	G->other = G->self;
 	// self = w;
-	G->self = Ent (w);
+	G->self = w;
 	// float oldCatching = forcegrabCatching;
 	oldCatching = G->forcegrabCatching;
 	// forcegrabCatching = TRUE;
@@ -1510,24 +1510,24 @@ void VR_ClassTest_Take (int w)
 }
 
 // vr_pickup_test.qc:581
-float VR_ClassTest_Fire (int what)
+float VR_ClassTest_Fire (Str what)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ClassTest_Fire);
 	float clip, clipAfter, fired;
 	// float clip = VRGetEntWeaponClip(self, cVR_MainHand);
-	clip = qc::VRGetEntWeaponClip(G->self.ofs (), G->TRUE_);
+	clip = qc::VRGetEntWeaponClip(G->self, G->TRUE_);
 	// self.attack_finished = 0;
 	game::self ().set (&qfields::attack_finished, 0.0f);
 	// W_Attack();
 	qc::W_Attack();
 	// float clipAfter = VRGetEntWeaponClip(self, cVR_MainHand);
-	clipAfter = qc::VRGetEntWeaponClip(G->self.ofs (), G->TRUE_);
+	clipAfter = qc::VRGetEntWeaponClip(G->self, G->TRUE_);
 	// float fired = self.attack_finished > time || clipAfter < clip;
 	fired = (E(G->self)->attack_finished > G->time) || (clipAfter < clip);
 	// self.attack_finished - time));
 	bi::sprintf (QSTRS(58237, "%s fires: magazine %g -> %g, attack_finished %g ahead"), what, clip, clipAfter, E(G->self)->attack_finished - G->time);
-	qc::VR_Test_Check(fired, QI(F(OFS_RETURN)));
+	qc::VR_Test_Check(fired, Str (QI(F(OFS_RETURN))));
 	// self.attack_finished = 0;
 	game::self ().set (&qfields::attack_finished, 0.0f);
 	// return fired;
@@ -1542,7 +1542,7 @@ void VR_ClassTest_Run ()
 	float i, wid, flags, held, t0, t2;
 	int c, w;
 	// VR_Test_BeginFlags("classtest", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(QSTR(58238, "classtest"), G->TRUE_);
+	qc::VR_Test_BeginFlags(Str (QSTR(58238, "classtest")), G->TRUE_);
 	// makevectors(self.v_angle);
 	bi::makevectors (E(G->self)->v_angle);
 	// for(float i = 0; i < VR_CLASSTEST_COUNT; i++)
@@ -1556,16 +1556,16 @@ void VR_ClassTest_Run ()
 		// float wid = VR_ClassTest_Wid(i);
 		wid = qc::VR_ClassTest_Wid(i);
 		// entity w = VR_ClassTest_Spawn(c, self.origin + v_forward * 40 + '0 0 8', wid);
-		w = qc::VR_ClassTest_Spawn(c, (E(G->self)->origin + (G->v_forward * 40.0f)) + glm::vec3(0.0f, 0.0f, 8.0f), wid);
+		w = qc::VR_ClassTest_Spawn(Str (c), (E(G->self)->origin + (G->v_forward * 40.0f)) + glm::vec3(0.0f, 0.0f, 8.0f), wid);
 		// VR_Test_Check(w != world, sprintf("%s spawns a weapon %g lying ahead", c, wid));
 		t0 = w != G->world.ofs ();
 		bi::sprintf (QSTRS(58239, "%s spawns a weapon %g lying ahead"), c, wid);
-		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// VR_Test_Check(vr_classtest_spawner.modelindex == 0, sprintf("%s: its spawner draws nothing (modelindex %g)", c,
 		t0 = E(G->vr_classtest_spawner)->modelindex == 0.0f;
 		// vr_classtest_spawner.modelindex));
 		bi::sprintf (QSTRS(58240, "%s: its spawner draws nothing (modelindex %g)"), c, E(G->vr_classtest_spawner)->modelindex);
-		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// if(w == world)
 		if (w == G->world.ofs ())
 		{
@@ -1576,7 +1576,7 @@ void VR_ClassTest_Run ()
 		{
 			flags = E(w)->weaponflags;
 			// VR_ClassTest_Take(w);
-			qc::VR_ClassTest_Take(w);
+			qc::VR_ClassTest_Take(Ent (w));
 			// float held = VRGetEntWeapon(self, cVR_MainHand);
 			t0 = E(G->self)->weapon;
 			held = t0 + (E(G->self)->weapon2 * 0.0f);
@@ -1584,23 +1584,23 @@ void VR_ClassTest_Run ()
 			t2 = held == wid;
 			I(OFS_RETURN) = qc::WeaponIdToWeaponName(held);
 			bi::sprintf (QSTRS(58241, "%s picked up: the main hand holds %g (%s)"), c, held, F(OFS_RETURN));
-			qc::VR_Test_Check(t2, QI(F(OFS_RETURN)));
+			qc::VR_Test_Check(t2, Str (QI(F(OFS_RETURN))));
 			// if(i == 2)
 			if (i == 2.0f)
 			{
 				// VR_Test_Check(flags & QVR_WPNFLAG_USE_SECONDARY_AMMO, sprintf("%s: the hell knight's sword (flags %g)", c, flags));
 				t2 = (float)((int)flags & (int)G->TRUE_);
 				bi::sprintf (QSTRS(58242, "%s: the hell knight's sword (flags %g)"), c, flags);
-				qc::VR_Test_Check(t2, QI(F(OFS_RETURN)));
+				qc::VR_Test_Check(t2, Str (QI(F(OFS_RETURN))));
 			}
 			// if(wid == WID_GRUNTGUN || wid == WID_ENFRIFLE)
 			if ((wid == 15.0f) || (wid == 16.0f))
 			{
 				// VR_ClassTest_Fire(c); // (the melee weapons strike by their swing, not the trigger: nothing to fire)
-				qc::VR_ClassTest_Fire(c);
+				qc::VR_ClassTest_Fire(Str (c));
 			}
 			// VRSetEntWeapon(self, cVR_MainHand, WID_FIST);
-			qc::VRSetEntWeapon(G->self.ofs (), G->TRUE_, 0.0f);
+			qc::VRSetEntWeapon(G->self, G->TRUE_, 0.0f);
 			// }
 		}
 		i = i + 1.0f;
@@ -1620,7 +1620,7 @@ void VR_ClassTest_SaveSpawn ()
 	// makevectors(self.v_angle);
 	bi::makevectors (self->v_angle);
 	// entity w = VR_ClassTest_Spawn("weapon_gruntgun", self.origin + v_forward * 40 + '0 0 8', WID_GRUNTGUN);
-	w = qc::VR_ClassTest_Spawn(QSTR(54130, "weapon_gruntgun"), (self->origin + (G->v_forward * 40.0f)) + glm::vec3(0.0f, 0.0f, 8.0f), 15.0f);
+	w = qc::VR_ClassTest_Spawn(Str (QSTR(54130, "weapon_gruntgun")), (self->origin + (G->v_forward * 40.0f)) + glm::vec3(0.0f, 0.0f, 8.0f), 15.0f);
 	// bprint(sprintf("classsave: weapon_gruntgun %s\n", w != world ? "lying ahead" : "missing"));
 	if (w != G->world.ofs ())
 	{
@@ -1644,7 +1644,7 @@ void VR_ClassTest_SaveTake ()
 	float t0;
 	int best, w;
 	// VR_Test_BeginFlags("classsave", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(QSTR(58246, "classsave"), G->TRUE_);
+	qc::VR_Test_BeginFlags(Str (QSTR(58246, "classsave")), G->TRUE_);
 	// entity best = world;
 	best = G->world.ofs ();
 	// entity w = nextent(world);
@@ -1679,17 +1679,17 @@ void VR_ClassTest_SaveTake ()
 	}
 	// }
 	// VR_Test_Check(best != world, "the grunt's gun is still lying there after the load");
-	qc::VR_Test_Check(float(best != G->world.ofs ()), QSTR(58247, "the grunt's gun is still lying there after the load"));
+	qc::VR_Test_Check(float(best != G->world.ofs ()), Str (QSTR(58247, "the grunt's gun is still lying there after the load")));
 	// if(best != world)
 	if (best != G->world.ofs ())
 	{
 		// VR_ClassTest_Take(best);
-		qc::VR_ClassTest_Take(best);
+		qc::VR_ClassTest_Take(Ent (best));
 		// VR_Test_Check(VRGetEntWeapon(self, cVR_MainHand) == WID_GRUNTGUN, "and is picked up into the main hand");
 		t0 = E(G->self)->weapon;
-		qc::VR_Test_Check(float((t0 + (E(G->self)->weapon2 * 0.0f)) == 15.0f), QSTR(58248, "and is picked up into the main hand"));
+		qc::VR_Test_Check(float((t0 + (E(G->self)->weapon2 * 0.0f)) == 15.0f), Str (QSTR(58248, "and is picked up into the main hand")));
 		// VR_ClassTest_Fire("weapon_gruntgun");
-		qc::VR_ClassTest_Fire(QSTR(54130, "weapon_gruntgun"));
+		qc::VR_ClassTest_Fire(Str (QSTR(54130, "weapon_gruntgun")));
 	}
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
@@ -1704,7 +1704,7 @@ void VR_KeyTipTest_Start ()
 	int crate;
 	glm::vec3 at;
 	// VR_Test_BeginFlags("keytip test", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(QSTR(58249, "keytip test"), G->TRUE_);
+	qc::VR_Test_BeginFlags(Str (QSTR(58249, "keytip test")), G->TRUE_);
 	// keytip_tip = find(world, tipname, "t2_key_held");
 	G->keytip_tip = Ent (bi::find (G->world, fld::tipname, QSTRS(58250, "t2_key_held")).ofs ());
 	// entity crate = find(world, contents_name, "r6_key");
@@ -1713,14 +1713,14 @@ void VR_KeyTipTest_Start ()
 	if ((G->keytip_tip == G->world) || (crate == G->world.ofs ()))
 	{
 		// VR_Test_Check(FALSE, "the tutorial's keycard crate and its tip t2_key_held (map vrtutorial)");
-		qc::VR_Test_Check(G->cVR_OffHand, QSTR(58252, "the tutorial's keycard crate and its tip t2_key_held (map vr..."));
+		qc::VR_Test_Check(G->cVR_OffHand, Str (QSTR(58252, "the tutorial's keycard crate and its tip t2_key_held (map vr...")));
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
 		// return;
 		return;
 	}
 	// VR_Test_Check(!keytip_tip.tip_on, "its tip waits before the card is out");
-	qc::VR_Test_Check(float(!E(G->keytip_tip)->tip_on), QSTR(58253, "its tip waits before the card is out"));
+	qc::VR_Test_Check(float(!E(G->keytip_tip)->tip_on), Str (QSTR(58253, "its tip waits before the card is out")));
 	// viewmessage(self, "", 0); // (the welcome off the view: no tip shows while it is up)
 	bi::viewmessage (G->self, QSTRS(53425, ""), 0.0f);
 	// vector at = crate.origin;
@@ -1736,7 +1736,7 @@ void VR_KeyTipTest_Start ()
 	// self.fixangle = TRUE;
 	game::self ().set (&qfields::fixangle, G->TRUE_);
 	// T_Damage(crate, self, self, crate.health + 100);
-	qc::T_Damage(crate, G->self.ofs (), G->self.ofs (), E(crate)->health + 100.0f);
+	qc::T_Damage(Ent (crate), G->self, G->self, E(crate)->health + 100.0f);
 	// keytip_step = 1;
 	G->keytip_step = 1.0f;
 	// keytip_frames = 0;
@@ -1765,7 +1765,7 @@ void VR_KeyTipTest_Frame ()
 	{
 		// VR_Test_Check(FALSE, sprintf("timed out in step %g", keytip_step));
 		bi::sprintf (QSTRS(58257, "timed out in step %g"), G->keytip_step);
-		qc::VR_Test_Check(G->cVR_OffHand, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
 		// keytip_step = 0;
@@ -1774,7 +1774,7 @@ void VR_KeyTipTest_Frame ()
 		return;
 	}
 	// float flat = VR_FlatPlay(self);
-	flat = qc::VR_FlatPlay(G->self.ofs ());
+	flat = qc::VR_FlatPlay(G->self);
 	// if(keytip_step == 1)
 	if (G->keytip_step == 1.0f)
 	{
@@ -1787,9 +1787,9 @@ void VR_KeyTipTest_Frame ()
 			return;
 		}
 		// VR_Test_Check(keytip_key.classname == "item_key1", "the crate's card has its contents_name (r6_key)");
-		qc::VR_Test_Check(float(QCPP_SEQ(E(G->keytip_key)->classname, QSTR(56869, "item_key1"))), QSTR(58258, "the crate's card has its contents_name (r6_key)"));
+		qc::VR_Test_Check(float(QCPP_SEQ(E(G->keytip_key)->classname, QSTR(56869, "item_key1"))), Str (QSTR(58258, "the crate's card has its contents_name (r6_key)")));
 		// VR_Test_Check(!keytip_tip.tip_on, "the card lying out: its tip still waits");
-		qc::VR_Test_Check(float(!E(G->keytip_tip)->tip_on), QSTR(58259, "the card lying out: its tip still waits"));
+		qc::VR_Test_Check(float(!E(G->keytip_tip)->tip_on), Str (QSTR(58259, "the card lying out: its tip still waits")));
 		// if(flat && keytip_key.handtouch != VR_Carry_Handtouch)
 		t0 = flat != 0.0f;
 		if (QI(t0))
@@ -1821,7 +1821,7 @@ void VR_KeyTipTest_Frame ()
 		v4 = (E(G->self)->handpos * 1.0f) + (E(G->self)->offhandpos * 0.0f);
 		bi::setorigin (G->keytip_key, v4 - ((E(G->keytip_key)->mins + E(G->keytip_key)->maxs) * 0.5f));
 		// VR_Carry_Start(self, cVR_MainHand, keytip_key);
-		qc::VR_Carry_Start(G->self.ofs (), G->TRUE_, G->keytip_key.ofs ());
+		qc::VR_Carry_Start(G->self, G->TRUE_, G->keytip_key);
 		// keytip_step = 2;
 		G->keytip_step = 2.0f;
 		// keytip_frames = 0;
@@ -1839,9 +1839,9 @@ void VR_KeyTipTest_Frame ()
 			return;
 		}
 		// VR_Test_Check(self.items & IT_KEY1, "flat play: the card taken at once (E or a touch)");
-		qc::VR_Test_Check((float)((int)E(G->self)->items & (int)G->SPAWNFLAG_SF_AI_BBOX_CHECK_), QSTR(58261, "flat play: the card taken at once (E or a touch)"));
+		qc::VR_Test_Check((float)((int)E(G->self)->items & (int)G->SPAWNFLAG_SF_AI_BBOX_CHECK_), Str (QSTR(58261, "flat play: the card taken at once (E or a touch)")));
 		// VR_Test_Check(!keytip_tip.tip_on, "flat play: its tip never let out");
-		qc::VR_Test_Check(float(!E(G->keytip_tip)->tip_on), QSTR(58262, "flat play: its tip never let out"));
+		qc::VR_Test_Check(float(!E(G->keytip_tip)->tip_on), Str (QSTR(58262, "flat play: its tip never let out")));
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
 		// keytip_step = 0;
@@ -1867,7 +1867,7 @@ void VR_KeyTipTest_Frame ()
 		}
 		t0 = t0 && t1;
 		// "held in the main hand: its tip let out at once");
-		qc::VR_Test_Check(float(t0 && float(G->keytip_frames <= 2.0f)), QSTR(58263, "held in the main hand: its tip let out at once"));
+		qc::VR_Test_Check(float(t0 && float(G->keytip_frames <= 2.0f)), Str (QSTR(58263, "held in the main hand: its tip let out at once")));
 		// keytip_step = 3;
 		G->keytip_step = 3.0f;
 		// keytip_frames = 0;
@@ -1891,13 +1891,13 @@ void VR_KeyTipTest_Frame ()
 			return;
 		}
 		// VR_Test_Check(keytip_key.carry_player == self, "still held");
-		qc::VR_Test_Check(float(E(G->keytip_key)->carry_player == G->self), QSTR(58265, "still held"));
+		qc::VR_Test_Check(float(E(G->keytip_key)->carry_player == G->self), Str (QSTR(58265, "still held")));
 		// VR_PickupObj_Holster(cVR_MainHand, keytip_key);
-		qc::VR_PickupObj_Holster(G->TRUE_, G->keytip_key.ofs ());
+		qc::VR_PickupObj_Holster(G->TRUE_, G->keytip_key);
 		// VR_Test_Check(self.items & IT_KEY1, "let go of at a holster: kept");
-		qc::VR_Test_Check((float)((int)E(G->self)->items & (int)G->SPAWNFLAG_SF_AI_BBOX_CHECK_), QSTR(58266, "let go of at a holster: kept"));
+		qc::VR_Test_Check((float)((int)E(G->self)->items & (int)G->SPAWNFLAG_SF_AI_BBOX_CHECK_), Str (QSTR(58266, "let go of at a holster: kept")));
 		// VR_Test_Check(keytip_key.model == string_null, "the card gone (its tip with it)");
-		qc::VR_Test_Check(float(QCPP_SEQ(E(G->keytip_key)->model, G->string_null)), QSTR(58267, "the card gone (its tip with it)"));
+		qc::VR_Test_Check(float(QCPP_SEQ(E(G->keytip_key)->model, G->string_null)), Str (QSTR(58267, "the card gone (its tip with it)")));
 		// keytip_step = 4;
 		G->keytip_step = 4.0f;
 		// keytip_frames = 0;
@@ -1921,7 +1921,7 @@ void VR_KeyTipTest_Frame ()
 			return;
 		}
 		// VR_Test_Check(keytip_tip.tip_on, "its tip stays let out (shown once: tips_seen)");
-		qc::VR_Test_Check(E(G->keytip_tip)->tip_on, QSTR(58268, "its tip stays let out (shown once: tips_seen)"));
+		qc::VR_Test_Check(E(G->keytip_tip)->tip_on, Str (QSTR(58268, "its tip stays let out (shown once: tips_seen)")));
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
 		// keytip_step = 0;
@@ -1938,14 +1938,14 @@ void VR_TutPitTest_Start ()
 	float t0, t1;
 	int spiker, lobber, oself, spike, nade, e;
 	// VR_Test_BeginFlags("tutpit test", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(QSTR(58269, "tutpit test"), G->TRUE_);
+	qc::VR_Test_BeginFlags(Str (QSTR(58269, "tutpit test")), G->TRUE_);
 	// VR_Test_Check(!deathmatch && !coop && !cvar_hget(cvarh_teamplay), sprintf("a single-player game (deathmatch %g, "
 	t1 = !G->coop;
 	t0 = ((!G->deathmatch) && t1) && !qbi::cvar_hget(G->cvarh_teamplay);
 	// "coop %g, teamplay %g)", deathmatch, coop, cvar_hget(cvarh_teamplay)));
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_teamplay);
 	bi::sprintf (QSTRS(58270, "a single-player game (deathmatch %g, coop %g, teamplay %g)"), G->deathmatch, G->coop, F(OFS_RETURN));
-	qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+	qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 	// entity spiker = find(world, targetname, "r13_spike");
 	spiker = bi::find (G->world, fld::targetname, QSTRS(58271, "r13_spike")).ofs ();
 	// entity lobber = find(world, targetname, "r13_grenade");
@@ -1956,7 +1956,7 @@ void VR_TutPitTest_Start ()
 	if (t0 || t1)
 	{
 		// VR_Test_Check(FALSE, "lesson 13's shooters r13_spike and r13_grenade (map vrtutorial)");
-		qc::VR_Test_Check(G->cVR_OffHand, QSTR(58273, "lesson 13's shooters r13_spike and r13_grenade (map vrtutori..."));
+		qc::VR_Test_Check(G->cVR_OffHand, Str (QSTR(58273, "lesson 13's shooters r13_spike and r13_grenade (map vrtutori...")));
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
 		// return;
@@ -2019,12 +2019,12 @@ void VR_TutPitTest_Start ()
 	t0 = spike != G->world.ofs ();
 	if (QI(t0))
 	{
-		F(OFS_RETURN) = qc::VR_Deflect_IsProjectile(spike);
+		F(OFS_RETURN) = qc::VR_Deflect_IsProjectile(Ent (spike));
 	}
 	// "(an enemy's shot: VR_Deflect_IsProjectile)");
-	qc::VR_Test_Check(float(t0 && F(OFS_RETURN)), QSTR(58277, "the SPIKE shooter's spike can be batted back (an enemy's sho..."));
+	qc::VR_Test_Check(float(t0 && F(OFS_RETURN)), Str (QSTR(58277, "the SPIKE shooter's spike can be batted back (an enemy's sho...")));
 	// VR_Test_Check(nade != world && nade.vr_grenade, "the GRENADE shooter's grenade can be caught or batted (a VR grenade)");
-	qc::VR_Test_Check(float(float(nade != G->world.ofs ()) && E(nade)->vr_grenade), QSTR(58278, "the GRENADE shooter's grenade can be caught or batted (a VR ..."));
+	qc::VR_Test_Check(float(float(nade != G->world.ofs ()) && E(nade)->vr_grenade), Str (QSTR(58278, "the GRENADE shooter's grenade can be caught or batted (a VR ...")));
 	// if(spike != world)
 	if (spike != G->world.ofs ())
 	{
@@ -2070,7 +2070,7 @@ void VR_TutPitTest_Frame ()
 		t0 = G->tutpit_frames <= 72.0f;
 		// tutpit_frames, tutpit_frames / 72));
 		bi::sprintf (QSTRS(58282, "dead %g frames (%.2f s) after the drop into the pit (at most..."), G->tutpit_frames, G->tutpit_frames / 72.0f);
-		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
 		// tutpit_step = 0;
@@ -2083,7 +2083,7 @@ void VR_TutPitTest_Frame ()
 	{
 		// VR_Test_Check(FALSE, sprintf("timed out: alive 20 s in the pit (health %g, at %v)", self.health, self.origin));
 		bi::sprintf (QSTRS(58284, "timed out: alive 20 s in the pit (health %g, at %v)"), self->health, self->origin);
-		qc::VR_Test_Check(G->cVR_OffHand, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
 		// tutpit_step = 0;
@@ -2098,7 +2098,7 @@ void VR_PalmRestTest_Start ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PalmRestTest_Start);
 	// VR_Test_BeginFlags("palmrest test", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags (QSTR(58285, "palmrest test"), G->TRUE_);
+	qc::VR_Test_BeginFlags (Str (QSTR(58285, "palmrest test")), G->TRUE_);
 	// localcmd("vr_mock_hand main 0.1 1.0 -0.35 0 0 -90; vr_mock_button main grip 1\n");
 	I(OFS_PARM0) = QSTR(58286, "vr_mock_hand main 0.1 1.0 -0.35 0 0 -90; vr_mock_button main...");
 	QCPP_BUILTIN(248845, 1, 39); // localcmd
@@ -2146,7 +2146,7 @@ void VR_PalmRestTest_Frame ()
 	{
 		// VR_Test_Check(FALSE, sprintf("timed out in step %g", palmrest_step));
 		bi::sprintf (QSTRS(58257, "timed out in step %g"), G->palmrest_step);
-		qc::VR_Test_Check(G->cVR_OffHand, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
 		// localcmd("vr_mock_button main grip 0\n");
@@ -2196,7 +2196,7 @@ void VR_PalmRestTest_Frame ()
 			return;
 		}
 		// VR_Test_Check(self.weapon == WID_SHOTGUN, "the given shotgun in the gripping main hand");
-		qc::VR_Test_Check(float(self->weapon == 4.0f), QSTR(58289, "the given shotgun in the gripping main hand"));
+		qc::VR_Test_Check(float(self->weapon == 4.0f), Str (QSTR(58289, "the given shotgun in the gripping main hand")));
 		// localcmd("vr_mock_button main grip 0\n");
 		bi::localcmd (QSTRS(58287, "vr_mock_button main grip 0\n"));
 		// VR_PalmRestTest_To(3);
@@ -2237,7 +2237,7 @@ void VR_PalmRestTest_Frame ()
 		// }
 		// VR_Test_Check(self.weapon != WID_SHOTGUN && palmrest_gun != world, "let go of: out of the hand");
 		t1 = G->palmrest_gun != G->world;
-		qc::VR_Test_Check(float(float(self->weapon != 4.0f) && t1), QSTR(58290, "let go of: out of the hand"));
+		qc::VR_Test_Check(float(float(self->weapon != 4.0f) && t1), Str (QSTR(58290, "let go of: out of the hand")));
 		// VR_Test_Check(palmrest_gun != world && palmrest_gun.origin_z < self.absmin_z + 12,
 		t0 = G->palmrest_gun != G->world && E(G->palmrest_gun)->origin.z < (self->absmin.z + 12.0f);
 		// palmrest_gun != world ? self.handpos_z - palmrest_gun.origin_z : 0,
@@ -2259,7 +2259,7 @@ void VR_PalmRestTest_Frame ()
 			ternary_77502 = 0.0f;
 		}
 		bi::sprintf (QSTRS(58291, "it passes through the open hand to the floor (%.1f units bel..."), ternary, ternary_77502);
-		qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
 		// palmrest_step = 0;
@@ -2357,7 +2357,7 @@ void VR_PalmGrabTest_Start ()
 	const Ent self = game::self ();
 	int e, next;
 	// VR_Test_BeginFlags("palmgrab test", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(QSTR(58293, "palmgrab test"), G->TRUE_);
+	qc::VR_Test_BeginFlags(Str (QSTR(58293, "palmgrab test")), G->TRUE_);
 	// entity e = find(world, classname, "thrown_weapon");
 	e = bi::find (G->world, fld::classname, QSTRS(53762, "thrown_weapon")).ofs ();
 	// while(e != world) // (none other lying about: the one let go of is the one taken)
@@ -2376,7 +2376,7 @@ void VR_PalmGrabTest_Start ()
 	// self.items = self.items | IT_SHOTGUN;
 	self.set (&qfields::items, (float)((int)self->items | (int)G->TRUE_));
 	// VRSetEntWeapon(self, cVR_OffHand, WID_FIST);
-	qc::VRSetEntWeapon(G->self.ofs (), G->cVR_OffHand, 0.0f);
+	qc::VRSetEntWeapon(G->self, G->cVR_OffHand, 0.0f);
 	// W_SetCurrentAmmoFor(cVR_OffHand);
 	qc::W_SetCurrentAmmoFor(G->cVR_OffHand);
 	// palmgrab_gun = world;
@@ -2425,7 +2425,7 @@ void VR_PalmGrabTest_Frame ()
 	{
 		// VR_Test_Check(FALSE, sprintf("timed out in step %g", palmgrab_step));
 		bi::sprintf (QSTRS(58257, "timed out in step %g"), G->palmgrab_step);
-		qc::VR_Test_Check(G->cVR_OffHand, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
 		// VR_PalmGrabTest_End();
 		qc::VR_PalmGrabTest_End();
 		// return;
@@ -2450,7 +2450,7 @@ void VR_PalmGrabTest_Frame ()
 		if (QF(t6) && t16)
 		{
 			// VRSetEntWeapon(self, cVR_MainHand, WID_SHOTGUN);
-			qc::VRSetEntWeapon(G->self.ofs (), G->TRUE_, 4.0f);
+			qc::VRSetEntWeapon(G->self, G->TRUE_, 4.0f);
 			// W_SetCurrentAmmoFor(cVR_MainHand);
 			qc::W_SetCurrentAmmoFor(G->TRUE_);
 		}
@@ -2505,7 +2505,7 @@ void VR_PalmGrabTest_Frame ()
 			ternary = -1.0f;
 		}
 		bi::sprintf (QSTRS(58300, "the shotgun let go of lies on the floor (%.1f over it)"), ternary);
-		qc::VR_Test_Check(lies, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(lies, Str (QI(F(OFS_RETURN))));
 		// if(!lies)
 		if (!QI(lies))
 		{
@@ -2558,7 +2558,7 @@ void VR_PalmGrabTest_Frame ()
 			t6 = QI((offWeapon == 4.0f) && (!carried));
 			// "the handle, in gun mode (off hand %g, carried %g)", offWeapon, carried));
 			bi::sprintf (QSTRS(58304, "(A) the hand closing on its handle takes it by the handle, i..."), offWeapon, carried);
-			qc::VR_Test_Check(QF(t6), QI(F(OFS_RETURN)));
+			qc::VR_Test_Check(QF(t6), Str (QI(F(OFS_RETURN))));
 			// VR_PalmGrabTest_Off(0); // (let go of: it passes through the open hand to the floor)
 			qc::VR_PalmGrabTest_Off(0.0f);
 			// VR_PalmGrabTest_To(4);
@@ -2576,7 +2576,7 @@ void VR_PalmGrabTest_Frame ()
 			// palmgrab_gun = VR_PalmGrabTest_Gun(self.offhandpos);
 			G->palmgrab_gun = Ent (qc::VR_PalmGrabTest_Gun(self->offhandpos));
 			// VR_Test_Check(palmgrab_gun != world && offWeapon != WID_SHOTGUN, "(A) let go of, it lies about again");
-			qc::VR_Test_Check(float(float(G->palmgrab_gun != G->world) && float(offWeapon != 4.0f)), QSTR(58305, "(A) let go of, it lies about again"));
+			qc::VR_Test_Check(float(float(G->palmgrab_gun != G->world) && float(offWeapon != 4.0f)), Str (QSTR(58305, "(A) let go of, it lies about again")));
 			// if(palmgrab_gun == world)
 			if (G->palmgrab_gun == G->world)
 			{
@@ -2643,7 +2643,7 @@ void VR_PalmGrabTest_Frame ()
 				t6 = QI(QF(t6) && t7);
 				// "its mark)", off));
 				bi::sprintf (QSTRS(58307, "(C) closing 12 units over its barrel, touching nothing, take..."), off);
-				qc::VR_Test_Check(QF(t6), QI(F(OFS_RETURN)));
+				qc::VR_Test_Check(QF(t6), Str (QI(F(OFS_RETURN))));
 				// VR_PalmGrabTest_Off(0);
 				qc::VR_PalmGrabTest_Off(0.0f);
 				// VR_PalmGrabTest_To(6);
@@ -2655,7 +2655,7 @@ void VR_PalmGrabTest_Frame ()
 			t6 = QI((offWeapon == 4.0f) && carried);
 			// offWeapon, carried, off));
 			bi::sprintf (QSTRS(58308, "(B) the same, the gun against the hand: taken as a prop wher..."), offWeapon, carried, off);
-			qc::VR_Test_Check(QF(t6), QI(F(OFS_RETURN)));
+			qc::VR_Test_Check(QF(t6), Str (QI(F(OFS_RETURN))));
 			// VR_PalmGrabTest_End();
 			qc::VR_PalmGrabTest_End();
 		}
@@ -2835,7 +2835,7 @@ void VR_PickupTest_Frame ()
 		break;
 	case 5:
 		// VR_PickupTest_Lying(p);
-		qc::VR_PickupTest_Lying(p);
+		qc::VR_PickupTest_Lying(Ent (p));
 		// else if(ask == 6)
 		break;
 	case 6:
@@ -2956,7 +2956,7 @@ void VR_PickupTest_SpawnFunc ()
 void VR_PickupTest_Print ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_PickupTest_Print (I(OFS_PARM0));
+	qc::VR_PickupTest_Print (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_PickupTest_Report ()
@@ -2997,7 +2997,7 @@ void VR_PickupTest_View ()
 void VR_PickupTest_Lying ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_PickupTest_Lying (I(OFS_PARM0));
+	qc::VR_PickupTest_Lying (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_PickupTest_Watch ()
@@ -3015,7 +3015,7 @@ void VR_PickupTest_Float ()
 void VR_FgBusyTest_Busy ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_FgBusyTest_Busy (I(OFS_PARM0), F(OFS_PARM1), I(OFS_PARM2));
+	qc::VR_FgBusyTest_Busy (Ent (I(OFS_PARM0)), F(OFS_PARM1), Str (I(OFS_PARM2)));
 	QCPP_DONEG();
 }
 void VR_FgBusyTest_Offer ()
@@ -3048,18 +3048,18 @@ void VR_ClassTest_Wid ()
 void VR_ClassTest_Spawn ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_ClassTest_Spawn (I(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2));
+	I(OFS_RETURN) = qc::VR_ClassTest_Spawn (Str (I(OFS_PARM0)), QV(OFS_PARM1), F(OFS_PARM2));
 }
 void VR_ClassTest_Take ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_ClassTest_Take (I(OFS_PARM0));
+	qc::VR_ClassTest_Take (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_ClassTest_Fire ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_ClassTest_Fire (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_ClassTest_Fire (Str (I(OFS_PARM0)));
 }
 void VR_ClassTest_Run ()
 {

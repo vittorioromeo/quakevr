@@ -65,7 +65,7 @@ void AD_DebuffsTick ()
 }
 
 // vr_ad_player.qc:39
-float VR_AD_Tint (int targ, glm::vec3 colour, float density, float fade)
+float VR_AD_Tint (Ent targ, glm::vec3 colour, float density, float fade)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_Tint);
@@ -82,7 +82,7 @@ float VR_AD_Tint (int targ, glm::vec3 colour, float density, float fade)
 	b = qbi::rint(qbi::min_(255.0f, qbi::max_(0.0f, colour.z)));
 	// targ.vr_ad_tint = r * 65536 + g * 256 + b;
 	t0 = ((r * 65536.0f) + (g_ * 256.0f)) + b;
-	Ent (targ).set (&qfields::vr_ad_tint, t0);
+	targ.set (&qfields::vr_ad_tint, t0);
 	// targ.vr_ad_tintden = rint(min(255, max(0, density))) + (fade ? 256 : 0);
 	t1 = qbi::rint(qbi::min_(255.0f, qbi::max_(0.0f, density)));
 	if (fade != 0.0f)
@@ -94,13 +94,13 @@ float VR_AD_Tint (int targ, glm::vec3 colour, float density, float fade)
 		ternary = 0.0f;
 	}
 	t0 = t1 + ternary;
-	Ent (targ).set (&qfields::vr_ad_tintden, t0);
+	targ.set (&qfields::vr_ad_tintden, t0);
 	// return TRUE;
 	return G->TRUE_;
 }
 
 // vr_ad_player.qc:55
-float VR_AD_BurnDebuff (int targ)
+float VR_AD_BurnDebuff (Ent targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_BurnDebuff);
@@ -168,7 +168,7 @@ float VR_AD_BurnDebuff (int targ)
 	// vr_burn_len = len;
 	G->vr_burn_len = len;
 	// VR_Burn_Ignite(targ, self, at, out * -1, VR_BURN_TOUCH);
-	qc::VR_Burn_Ignite(targ, G->self.ofs (), at, out * -1.0f, G->TRUE_);
+	qc::VR_Burn_Ignite(targ, G->self, at, out * -1.0f, G->TRUE_);
 	// vr_burn_len = 0;
 	G->vr_burn_len = 0.0f;
 	// vr_burn_part = 0;
@@ -186,9 +186,9 @@ float VR_AD_BurnDebuff (int targ)
 	if (!QI(E(E(targ)->burn_fire)->vr_ad_burn))
 	{
 		// targ.burn_fire.vr_ad_burn = TRUE;
-		Ent (E(targ)->burn_fire).set (&qfields::vr_ad_burn, G->TRUE_);
+		E(targ)->burn_fire.set (&qfields::vr_ad_burn, G->TRUE_);
 		// targ.burn_fire.vr_ad_burnnext = time;
-		Ent (E(targ)->burn_fire).set (&qfields::vr_ad_burnnext, G->time);
+		E(targ)->burn_fire.set (&qfields::vr_ad_burnnext, G->time);
 	}
 	// dprint(sprintf("burning: AD's burning on %s: our fire for %g s (AD's damage)\n", targ.classname, len));
 	bi::dprint (bi::sprintf (QSTRS(70414, "burning: AD's burning on %s: our fire for %g s (AD's damage)..."), E(targ)->classname.bits (), len));
@@ -197,7 +197,7 @@ float VR_AD_BurnDebuff (int targ)
 }
 
 // vr_ad_player.qc:99
-float AD_BurnHurt (int xFire, int xVictim)
+float AD_BurnHurt (Ent xFire, Ent xVictim)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_BurnHurt);
@@ -213,22 +213,22 @@ float AD_BurnHurt (int xFire, int xVictim)
 	if (((G->time >= E(xFire)->vr_ad_burnnext) && t1) && E(xVictim)->health > 0.0f)
 	{
 		// xFire.vr_ad_burnnext = time + 1;
-		Ent (xFire).set (&qfields::vr_ad_burnnext, G->time + 1.0f);
+		xFire.set (&qfields::vr_ad_burnnext, G->time + 1.0f);
 		// float type = xVictim.armortype;
 		type = E(xVictim)->armortype;
 		// xVictim.armortype = 0;
-		Ent (xVictim).set (&qfields::armortype, 0.0f);
+		xVictim.set (&qfields::armortype, 0.0f);
 		// VR_Hit_BeginBloodless(xFire.burn_flames.origin, '0 0 -1'); // (fire: no blood)
 		qc::VR_Hit_BeginBloodless(E(E(xFire)->burn_flames)->origin, glm::vec3(0.0f, 0.0f, -1.0f));
 		// T_Damage(xVictim, xFire, xFire.owner, ad_DEBUFF_BURN_DMG);
-		qc::T_Damage(xVictim, xFire, QI(E(xFire)->owner.bits ()), G->TRUE_);
+		qc::T_Damage(xVictim, xFire, E(xFire)->owner, G->TRUE_);
 		// VR_Hit_End();
 		qc::VR_Hit_End();
 		// if(xVictim.armortype == 0)
 		if (E(xVictim)->armortype == 0.0f)
 		{
 			// xVictim.armortype = type;
-			Ent (xVictim).set (&qfields::armortype, type);
+			xVictim.set (&qfields::armortype, type);
 		}
 		// return TRUE;
 	}
@@ -236,7 +236,7 @@ float AD_BurnHurt (int xFire, int xVictim)
 }
 
 // vr_ad_player.qc:132
-float AD_AmmoOf (int inflictor, int, float isVRMelee)
+float AD_AmmoOf (Ent inflictor, Ent, float isVRMelee)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_AmmoOf);
@@ -313,7 +313,7 @@ float AD_AmmoOf (int inflictor, int, float isVRMelee)
 }
 
 // vr_ad_player.qc:173
-float AD_Resists (int targ)
+float AD_Resists (Ent targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_Resists);
@@ -374,7 +374,7 @@ void AD_ResistTellsPrecache ()
 }
 
 // vr_ad_player.qc:198
-float AD_Resist (int targ, int inflictor, int attacker, float damage, float isVRMelee)
+float AD_Resist (Ent targ, Ent inflictor, Ent attacker, float damage, float isVRMelee)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_Resist);
@@ -468,7 +468,7 @@ float AD_Resist (int targ, int inflictor, int attacker, float damage, float isVR
 		// entity oself = self;
 		oself = G->self.ofs ();
 		// self = attacker;
-		G->self = Ent (attacker);
+		G->self = attacker;
 		// if(ammo == AD_AMMO_SHELLS) ad_Resist_Shells(targ, at, hit_dir * 300, left);
 		if (ammo == G->TRUE_)
 		{
@@ -514,7 +514,7 @@ void VR_AD_LadderSpawned ()
 }
 
 // vr_ad_player.qc:258
-glm::vec3 VR_AD_ViewOfs (int e)
+glm::vec3 VR_AD_ViewOfs (Ent e)
 {
 	const FnFrame frame (fnum::VR_AD_ViewOfs);
 	// return VR_SightOfs(e);
@@ -566,7 +566,7 @@ void AD_EvilHealth ()
 		frame.loop ();
 		if (!p) break;
 		// p.max_health = VR_MaxHealth(p);
-		Ent (p).set (&qfields::max_health, qc::VR_MaxHealth(p));
+		Ent (p).set (&qfields::max_health, qc::VR_MaxHealth(Ent (p)));
 		// if(p.health > p.max_health)
 		if (E(p)->health > E(p)->max_health)
 		{
@@ -612,7 +612,7 @@ void AD_LoadedGame ()
 		frame.loop ();
 		if (!lp) break;
 		// AD_UpgradesToWeapons(lp);
-		qc::AD_UpgradesToWeapons(lp);
+		qc::AD_UpgradesToWeapons(Ent (lp));
 		// }
 		lp = bi::find (Ent (lp), fld::classname, QSTRS(53483, "player")).ofs ();
 	}
@@ -702,7 +702,7 @@ void VR_AD_SetSkill (float s)
 }
 
 // vr_ad_player.qc:340
-float VR_AD_LadderManual (int p)
+float VR_AD_LadderManual (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_LadderManual);
@@ -741,27 +741,27 @@ void AD_DebuffsTick ()
 void VR_AD_Tint ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_AD_Tint (I(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3));
+	F(OFS_RETURN) = qc::VR_AD_Tint (Ent (I(OFS_PARM0)), QV(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3));
 }
 void VR_AD_BurnDebuff ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_AD_BurnDebuff (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_AD_BurnDebuff (Ent (I(OFS_PARM0)));
 }
 void AD_BurnHurt ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::AD_BurnHurt (I(OFS_PARM0), I(OFS_PARM1));
+	F(OFS_RETURN) = qc::AD_BurnHurt (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
 }
 void AD_AmmoOf ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::AD_AmmoOf (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	F(OFS_RETURN) = qc::AD_AmmoOf (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 }
 void AD_Resists ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::AD_Resists (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::AD_Resists (Ent (I(OFS_PARM0)));
 }
 void AD_ResistTellsPrecache ()
 {
@@ -772,7 +772,7 @@ void AD_ResistTellsPrecache ()
 void AD_Resist ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::AD_Resist (I(OFS_PARM0), I(OFS_PARM1), I(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4));
+	F(OFS_RETURN) = qc::AD_Resist (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), Ent (I(OFS_PARM2)), F(OFS_PARM3), F(OFS_PARM4));
 }
 void VR_AD_LadderSpawned ()
 {
@@ -783,7 +783,7 @@ void VR_AD_LadderSpawned ()
 void VR_AD_ViewOfs ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_AD_ViewOfs (I(OFS_PARM0));
+	const glm::vec3 r = qc::VR_AD_ViewOfs (Ent (I(OFS_PARM0)));
 	QSETV(OFS_RETURN, r);
 }
 void AD_Evil ()
@@ -824,6 +824,6 @@ void VR_AD_SetSkill ()
 void VR_AD_LadderManual ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_AD_LadderManual (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_AD_LadderManual (Ent (I(OFS_PARM0)));
 }
 } // namespace qct

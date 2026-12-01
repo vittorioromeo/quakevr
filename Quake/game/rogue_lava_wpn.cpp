@@ -79,7 +79,7 @@ int launch_lava_spike (glm::vec3 org, glm::vec3 dir)
 	v0 = dir * qc::VR_NailSpeed();
 	Ent (newmis).set (&qfields::velocity, v0);
 	// VR_ShotPush_Launch(newmis, QVR_SHOTPUSH_NAIL); // VR: pushes the prop it hits or flies through
-	qc::VR_ShotPush_Launch(newmis, G->VR_ATT_DAGGER_);
+	qc::VR_ShotPush_Launch(Ent (newmis), G->VR_ATT_DAGGER_);
 	// return newmis;
 	return newmis;
 }
@@ -93,7 +93,7 @@ void W_FireSuperLavaSpikes (float xHand)
 	int newmis;
 	glm::vec3 dir;
 	// sound(self, VRGetGunChannel(xHand), "weapons/spike2.wav", 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTR(56731, "weapons/spike2.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), game::Str (QSTR(56731, "weapons/spike2.wav")), 1.0f, G->TRUE_);
 	// VRSetAttackFinished(xHand, time + 0.2);
 	qc::VRSetAttackFinished(xHand, G->time + 0.200000003f);
 	// delAmmoOrClipAndUpdateCounter(xHand, AID_LAVA_NAILS, 2);
@@ -105,7 +105,7 @@ void W_FireSuperLavaSpikes (float xHand)
 	// newmis = launch_lava_spike(VRGetMuzzlePos(xHand), dir);
 	newmis = qc::launch_lava_spike((self->muzzlepos * float(xHand != G->cVR_OffHand)) + (self->offmuzzlepos * float(xHand == G->cVR_OffHand)), dir);
 	// VR_ShotLaunched(newmis, xHand); // behind what the muzzle is inside (VR_ShotPlace)
-	qc::VR_ShotLaunched(newmis, xHand);
+	qc::VR_ShotLaunched(Ent (newmis), xHand);
 	// newmis.velocity += vrProjectileVelocity(xHand, VR_PROJK_FAST);
 	QSETV(OFS_RETURN, qc::vrProjectileVelocity(xHand, G->cVR_OffHand));
 	Ent (newmis).set (&qfields::velocity, E(newmis)->velocity + QV(OFS_RETURN));
@@ -155,7 +155,7 @@ void W_FireLavaSpikes (float xHand, float ox)
 		return;
 	}
 	// sound(self, VRGetGunChannel(xHand), "weapons/rocket1i.wav", 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTR(56741, "weapons/rocket1i.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), game::Str (QSTR(56741, "weapons/rocket1i.wav")), 1.0f, G->TRUE_);
 	// VRSetAttackFinished(xHand, time + 0.2);
 	qc::VRSetAttackFinished(xHand, G->time + 0.200000003f);
 	// delAmmoOrClipAndUpdateCounter(xHand, AID_LAVA_NAILS, 1);
@@ -166,7 +166,7 @@ void W_FireLavaSpikes (float xHand, float ox)
 	v4 = (self->muzzlepos * float(xHand != G->cVR_OffHand)) + (self->offmuzzlepos * float(xHand == G->cVR_OffHand));
 	newmis = qc::launch_lava_spike(v4 + (G->v_right * ox), dir);
 	// VR_ShotLaunched(newmis, xHand); // behind what the muzzle is inside (VR_ShotPlace)
-	qc::VR_ShotLaunched(newmis, xHand);
+	qc::VR_ShotLaunched(Ent (newmis), xHand);
 	// newmis.velocity += vrProjectileVelocity(xHand, VR_PROJK_FAST);
 	QSETV(OFS_RETURN, qc::vrProjectileVelocity(xHand, G->cVR_OffHand));
 	Ent (newmis).set (&qfields::velocity, E(newmis)->velocity + QV(OFS_RETURN));
@@ -223,16 +223,16 @@ void lavaspike_touch ()
 		if (QCPP_SEQ(E(G->other)->classname, QSTR(53483, "player")))
 		{
 			// T_Damage(other, self, self.owner, 9 * VR_WpnDmgScale(self.owner, cvarh_vr_dmg_lava_nail, 15)); // (Weapon Damage)
-			t0 = QI(9.0f * qc::VR_WpnDmgScale(QI(E(G->self)->owner.bits ()), G->cvarh_vr_dmg_lava_nail, 15.0f));
-			qc::T_Damage(G->other.ofs (), G->self.ofs (), QI(E(G->self)->owner.bits ()), QF(t0));
+			t0 = QI(9.0f * qc::VR_WpnDmgScale(Ent (QI(E(G->self)->owner.bits ())), G->cvarh_vr_dmg_lava_nail, 15.0f));
+			qc::T_Damage(G->other, G->self, Ent (QI(E(G->self)->owner.bits ())), QF(t0));
 			// else // is a monster
 			// if(other.classname != "monster_lava_man")
 		}
 		else if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53859, "monster_lava_man"))))
 		{
 			// T_Damage(other, self, self.owner, VR_WpnDmg(self.owner, cvarh_vr_dmg_lava_nail, 15));
-			F(OFS_RETURN) = qc::VR_WpnDmg(QI(E(G->self)->owner.bits ()), G->cvarh_vr_dmg_lava_nail, 15.0f);
-			qc::T_Damage(G->other.ofs (), G->self.ofs (), QI(E(G->self)->owner.bits ()), F(OFS_RETURN));
+			F(OFS_RETURN) = qc::VR_WpnDmg(Ent (QI(E(G->self)->owner.bits ())), G->cvarh_vr_dmg_lava_nail, 15.0f);
+			qc::T_Damage(G->other, G->self, Ent (QI(E(G->self)->owner.bits ())), F(OFS_RETURN));
 		}
 		// else
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
@@ -314,15 +314,15 @@ void superlavaspike_touch ()
 			// old_armortype = other.armortype;
 			old_armortype = E(G->other)->armortype;
 			// other.armortype = other.armortype * 0.5;
-			Ent (G->other).set (&qfields::armortype, E(G->other)->armortype * 0.5f);
+			G->other.set (&qfields::armortype, E(G->other)->armortype * 0.5f);
 			// T_Damage(other, self, self.owner, 18 * VR_WpnDmgScale(self.owner, cvarh_vr_dmg_super_lava_nail, 30)); // (Weapon Damage)
-			t0 = QI(18.0f * qc::VR_WpnDmgScale(QI(E(G->self)->owner.bits ()), G->cvarh_vr_dmg_super_lava_nail, 30.0f));
-			qc::T_Damage(G->other.ofs (), G->self.ofs (), QI(E(G->self)->owner.bits ()), QF(t0));
+			t0 = QI(18.0f * qc::VR_WpnDmgScale(Ent (QI(E(G->self)->owner.bits ())), G->cvarh_vr_dmg_super_lava_nail, 30.0f));
+			qc::T_Damage(G->other, G->self, Ent (QI(E(G->self)->owner.bits ())), QF(t0));
 			// if(other.armortype != 0)
 			if (E(G->other)->armortype != 0.0f)
 			{
 				// other.armortype = old_armortype;
-				Ent (G->other).set (&qfields::armortype, old_armortype);
+				G->other.set (&qfields::armortype, old_armortype);
 			}
 			// else        // is a monster, do 50% more damage
 			// if(other.classname != "monster_lava_man")
@@ -330,8 +330,8 @@ void superlavaspike_touch ()
 		else if (QI(QCPP_SNE(E(G->other)->classname, QSTR(53859, "monster_lava_man"))))
 		{
 			// T_Damage(other, self, self.owner, VR_WpnDmg(self.owner, cvarh_vr_dmg_super_lava_nail, 30));
-			F(OFS_RETURN) = qc::VR_WpnDmg(QI(E(G->self)->owner.bits ()), G->cvarh_vr_dmg_super_lava_nail, 30.0f);
-			qc::T_Damage(G->other.ofs (), G->self.ofs (), QI(E(G->self)->owner.bits ()), F(OFS_RETURN));
+			F(OFS_RETURN) = qc::VR_WpnDmg(Ent (QI(E(G->self)->owner.bits ())), G->cvarh_vr_dmg_super_lava_nail, 30.0f);
+			qc::T_Damage(G->other, G->self, Ent (QI(E(G->self)->owner.bits ())), F(OFS_RETURN));
 		}
 		// else
 		// spike_bullethole();

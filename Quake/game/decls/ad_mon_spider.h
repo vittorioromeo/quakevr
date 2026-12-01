@@ -2,6 +2,7 @@
 // (Split from game_funcs.h, includes-4: a game file includes the decls headers of the functions it calls, its own
 // group's first; a new function's declaration goes in its file's group: docs/vr-port/CODE_STYLE.md.)
 #pragma once
+#include "../game_types_fwd.h"
 #include <glm/vec3.hpp>
 
 namespace qc
@@ -137,7 +138,7 @@ void ad_spider_painu1 ();
 void ad_spider_painu2 ();
 void ad_spider_painu3 ();
 void ad_spider_painu4 ();
-void ad_spider_pain (int, int, float);
+void ad_spider_pain (game::Ent, game::Ent, float);
 void ad_spider_die1 ();
 void ad_spider_die2 ();
 void ad_spider_die3 ();
@@ -152,7 +153,7 @@ void ad_spider_die ();
 void ad_monster_spider ();
 void ad_monster_wraithminion ();
 void ad_setup_spider ();
-void ad_minion_spider (glm::vec3, int);
+void ad_minion_spider (glm::vec3, game::Ent);
 } // namespace qc
 namespace qct
 {

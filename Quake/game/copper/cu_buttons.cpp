@@ -124,7 +124,7 @@ void cu_button_return ()
 	// self.state = cu_STATE_DOWN;
 	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// cu_SUB_CalcMove (self.pos1, self.speed, cu_button_done);
-	qc::cu_SUB_CalcMove(self->pos1, self->speed, G->cu_button_done.num ());
+	qc::cu_SUB_CalcMove(self->pos1, self->speed, G->cu_button_done);
 	// self.frame = 0;   // use normal textures
 	self.set (&qfields::frame, 0.0f);
 	// if (self.health)
@@ -166,14 +166,14 @@ void cu_button_fire ()
 	if (QI(QCPP_SNE(self->noise, G->cu_string_null)))
 	{
 		// sound (self, cu_CHAN_VOICE, self.noise, 1, cu_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 	}
 	// self.state = cu_STATE_UP;
 	self.set (&qfields::state, G->VR_ATT_DAGGER_);
 	// cu_SUB_UseTargetsAlt(target);
 	qc::cu_SUB_UseTargetsAlt(fld::target);
 	// cu_SUB_CalcMove (self.pos2, self.speed, cu_button_wait);
-	qc::cu_SUB_CalcMove(self->pos2, self->speed, G->cu_button_wait.num ());
+	qc::cu_SUB_CalcMove(self->pos2, self->speed, G->cu_button_wait);
 	// }
 }
 
@@ -267,7 +267,7 @@ void cu_button_lock (float cu_unlock)
 		// self.state = cu_STATE_DOWN;
 		self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// cu_SUB_CalcMove (self.pos1, self.speed, cu_button_done_unlock);
-		qc::cu_SUB_CalcMove(self->pos1, self->speed, G->cu_button_done_unlock.num ());
+		qc::cu_SUB_CalcMove(self->pos1, self->speed, G->cu_button_done_unlock);
 		// }
 		return;
 	}
@@ -282,7 +282,7 @@ void cu_button_lock (float cu_unlock)
 	// self.state = cu_STATE_UP;
 	self.set (&qfields::state, G->VR_ATT_DAGGER_);
 	// cu_SUB_CalcMove (self.pos2, self.speed, cu_button_wait);
-	qc::cu_SUB_CalcMove(self->pos2, self->speed, G->cu_button_wait.num ());
+	qc::cu_SUB_CalcMove(self->pos2, self->speed, G->cu_button_wait);
 	// }
 }
 
@@ -309,14 +309,14 @@ void cu_button_killed ()
 }
 
 // copper/cu_buttons.qc:158
-void cu_button_force (int cu_b)
+void cu_button_force (Ent cu_b)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_button_force);
 	// cu_b.enemy = self;
-	Ent (cu_b).set (&qfields::enemy, G->self);
+	cu_b.set (&qfields::enemy, G->self);
 	// cu_SUB_CallAsSelf(cu_button_fire, cu_b);
-	qc::cu_SUB_CallAsSelf(G->cu_button_fire.num (), cu_b);
+	qc::cu_SUB_CallAsSelf(G->cu_button_fire, cu_b);
 	// }
 }
 
@@ -355,7 +355,7 @@ void cu_button_sounds ()
 		break;
 	}
 	// cu_precache_sound_safe (self.noise);
-	qc::cu_precache_sound_safe(QI(self->noise.bits ()));
+	qc::cu_precache_sound_safe(self->noise);
 	// }
 }
 
@@ -516,13 +516,13 @@ void cu_skillbutton_go_up ()
 		if (QI(QCPP_SNE(self->noise, G->cu_string_null)))
 		{
 			// sound (self, cu_CHAN_VOICE, self.noise, 1, cu_ATTN_NORM);
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 		}
 		// cu_spd = self.speed;
 		cu_spd = self->speed;
 		// cu_SUB_CalcMoveLight(self.pos1, self.pos2, cu_spd, cu_skillbutton_hit_top, cu_FALSE);
 	}
-	qc::cu_SUB_CalcMoveLight(self->pos1, self->pos2, cu_spd, G->cu_skillbutton_hit_top.num (), G->cVR_OffHand);
+	qc::cu_SUB_CalcMoveLight(self->pos1, self->pos2, cu_spd, G->cu_skillbutton_hit_top, G->cVR_OffHand);
 	// cu_SUB_UseTargetsAlt(target);
 	qc::cu_SUB_UseTargetsAlt(fld::target);
 	// }
@@ -546,7 +546,7 @@ void cu_skillbutton_hit_top ()
 		qc::cu_SUB_UseTargetsSilent();
 	}
 	// cu_bmodel_lightstyle(self, 0);
-	qc::cu_bmodel_lightstyle(G->self.ofs (), 0.0f);
+	qc::cu_bmodel_lightstyle(G->self, 0.0f);
 	// if (self.enemy && self.enemy.classname == "player")
 	t0 = self->enemy.ofs ();
 	if (t0)
@@ -556,7 +556,7 @@ void cu_skillbutton_hit_top ()
 	if (QF(t0) && QF(t1))
 	{
 		// cu_centerprintall(self.message);
-		qc::cu_centerprintall(QI(self->message.bits ()));
+		qc::cu_centerprintall(self->message);
 		// self.enemy = world;
 		self.set (&qfields::enemy, G->world);
 	}
@@ -592,7 +592,7 @@ void cu_skillbutton_go_down ()
 		cu_spd = self->speed2;
 		// cu_SUB_CalcMoveLight(self.pos2, self.pos1, cu_spd, cu_skillbutton_hit_bottom, cu_TRUE);
 	}
-	qc::cu_SUB_CalcMoveLight(self->pos2, self->pos1, cu_spd, G->cu_skillbutton_hit_bottom.num (), G->TRUE_);
+	qc::cu_SUB_CalcMoveLight(self->pos2, self->pos1, cu_spd, G->cu_skillbutton_hit_bottom, G->TRUE_);
 	// cu_SUB_UseTargetsAlt(cu_target3);
 	qc::cu_SUB_UseTargetsAlt(fld::cu_target3);
 	// }
@@ -609,7 +609,7 @@ void cu_skillbutton_hit_bottom ()
 	// self.frame = 0;
 	self.set (&qfields::frame, 0.0f);
 	// cu_bmodel_lightstyle(self, 1);
-	qc::cu_bmodel_lightstyle(G->self.ofs (), 1.0f);
+	qc::cu_bmodel_lightstyle(G->self, 1.0f);
 	// if (self.max_health)
 	if (self->max_health != 0.0f)
 	{
@@ -685,7 +685,7 @@ void cu_skillbutton_touch ()
 	// self.enemy = other;
 	self.set (&qfields::enemy, G->other);
 	// cu_skill_set(self.netname);
-	qc::cu_skill_set(QI(self->netname.bits ()));
+	qc::cu_skill_set(self->netname);
 	// }
 }
 
@@ -698,7 +698,7 @@ void cu_skillbutton_use ()
 	// self.enemy = cu_activator;
 	self.set (&qfields::enemy, G->cu_activator);
 	// cu_skill_set(self.netname);
-	qc::cu_skill_set(QI(self->netname.bits ()));
+	qc::cu_skill_set(self->netname);
 	// }
 }
 
@@ -711,7 +711,7 @@ void cu_skillbutton_die ()
 	// self.enemy = cu_damage_attacker;
 	self.set (&qfields::enemy, G->cu_damage_attacker);
 	// cu_skill_set(self.netname);
-	qc::cu_skill_set(QI(self->netname.bits ()));
+	qc::cu_skill_set(self->netname);
 	// }
 }
 
@@ -791,7 +791,7 @@ void cu_func_button_skill ()
 			self.set (&qfields::cu_customflags, (float)((int)self->cu_customflags | (int)G->TRUE_));
 		}
 		// cu_bmodel_lightstyle(self, 1);
-		qc::cu_bmodel_lightstyle(G->self.ofs (), 1.0f);
+		qc::cu_bmodel_lightstyle(G->self, 1.0f);
 	}
 	// self.state = cu_STATE_BOTTOM;
 	self.set (&qfields::state, G->TRUE_);
@@ -970,7 +970,7 @@ void cu_button_killed ()
 void cu_button_force ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_button_force (I(OFS_PARM0));
+	qc::cu_button_force (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void cu_button_sounds ()

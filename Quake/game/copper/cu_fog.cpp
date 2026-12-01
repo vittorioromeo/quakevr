@@ -112,7 +112,7 @@ void cu_fog_fixKeys ()
 }
 
 // copper/cu_fog.qc:77
-float cu_fog_sigdif (int cu_e, float cu_dens, glm::vec3 cu_col, float cu_sky)
+float cu_fog_sigdif (Ent cu_e, float cu_dens, glm::vec3 cu_col, float cu_sky)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_fog_sigdif);
@@ -238,7 +238,7 @@ float cu_fog_lerpHermite (float cu_a, float cu_b, float cu_f)
 }
 
 // copper/cu_fog.qc:124
-void cu_fog_save (int cu_client, float cu_density, glm::vec3 cu_color, float cu_sky)
+void cu_fog_save (Ent cu_client, float cu_density, glm::vec3 cu_color, float cu_sky)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_fog_save);
@@ -248,16 +248,16 @@ void cu_fog_save (int cu_client, float cu_density, glm::vec3 cu_color, float cu_
 		return;
 	}
 	// cu_client.fog_density = cu_density;
-	Ent (cu_client).set (&qfields::fog_density, cu_density);
+	cu_client.set (&qfields::fog_density, cu_density);
 	// cu_client.fog_color = cu_color;
-	Ent (cu_client).set (&qfields::fog_color, cu_color);
+	cu_client.set (&qfields::fog_color, cu_color);
 	// cu_client.cu_fog_sky = cu_sky;
-	Ent (cu_client).set (&qfields::cu_fog_sky, cu_sky);
+	cu_client.set (&qfields::cu_fog_sky, cu_sky);
 	// }
 }
 
 // copper/cu_fog.qc:139
-void cu_fog_setFromEnt (int cu_client, int cu_fogger)
+void cu_fog_setFromEnt (Ent cu_client, Ent cu_fogger)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_fog_setFromEnt);
@@ -275,7 +275,7 @@ void cu_fog_setFromEnt (int cu_client, int cu_fogger)
 }
 
 // copper/cu_fog.qc:155
-void cu_fog_set (int cu_client, float cu_density, glm::vec3 cu_color, float cu_sky)
+void cu_fog_set (Ent cu_client, float cu_density, glm::vec3 cu_color, float cu_sky)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_fog_set);
@@ -316,13 +316,13 @@ void cu_fog_set (int cu_client, float cu_density, glm::vec3 cu_color, float cu_s
 	if (G->cu_noTint && QF(t0))
 	{
 		// cu_client.cu_fog_density2 = cu_density;
-		Ent (cu_client).set (&qfields::cu_fog_density2, cu_density);
+		cu_client.set (&qfields::cu_fog_density2, cu_density);
 		// cu_client.cu_fog_color2 = cu_color;
-		Ent (cu_client).set (&qfields::cu_fog_color2, cu_color);
+		cu_client.set (&qfields::cu_fog_color2, cu_color);
 		// if (cu_sky) cu_client.cu_fog_sky2 = cu_sky;
 		if (cu_sky != 0.0f)
 		{
-			Ent (cu_client).set (&qfields::cu_fog_sky2, cu_sky);
+			cu_client.set (&qfields::cu_fog_sky2, cu_sky);
 		}
 		// return;
 		QCPP_DONE(); return;
@@ -339,11 +339,11 @@ void cu_fog_set (int cu_client, float cu_density, glm::vec3 cu_color, float cu_s
 		// float cu_skyz = cu_zeroconvert(cu_sky);
 		cu_skyz = qc::cu_zeroconvert(cu_sky);
 		// stuffcmd(cu_client, "r_skyfog ");
-		qc::stuffcmd(cu_client, QSTR(76022, "r_skyfog "));
+		qc::stuffcmd(cu_client, game::Str (QSTR(76022, "r_skyfog ")));
 		// cu_stuffcmd_float(cu_client, cu_skyz);
 		qc::cu_stuffcmd_float(cu_client, cu_skyz);
 		// stuffcmd(cu_client, "\n");
-		qc::stuffcmd(cu_client, QSTR(53510, "\n"));
+		qc::stuffcmd(cu_client, game::Str (QSTR(53510, "\n")));
 	}
 	// cu_fog_save(cu_client, cu_density, cu_color, cu_sky);
 	qc::cu_fog_save(cu_client, cu_density, cu_color, cu_sky);
@@ -461,14 +461,14 @@ void cu_fog_blendTouch ()
 	}
 	if (!(cu_force != 0.0f))
 	{
-		F(OFS_RETURN) = qc::cu_fog_sigdif(G->other.ofs (), cu_ldensity, cu_lcolor, cu_lsky);
+		F(OFS_RETURN) = qc::cu_fog_sigdif(G->other, cu_ldensity, cu_lcolor, cu_lsky);
 	}
 	if (cu_force || F(OFS_RETURN))
 	{
 		// self.cu_invisible_time = time;
 		self.set (&qfields::cu_invisible_time, G->time);
 		// cu_fog_set(other, cu_ldensity, cu_lcolor, cu_lsky);
-		qc::cu_fog_set(G->other.ofs (), cu_ldensity, cu_lcolor, cu_lsky);
+		qc::cu_fog_set(G->other, cu_ldensity, cu_lcolor, cu_lsky);
 	}
 	// self.cu_rad_time = time;
 	self.set (&qfields::cu_rad_time, G->time);
@@ -654,7 +654,7 @@ void cu_fog_blendTimeThink ()
 	}
 	if (!(cu_force != 0.0f))
 	{
-		F(OFS_RETURN) = qc::cu_fog_sigdif(cu_pl, cu_ldensity, cu_lcolor, cu_lsky);
+		F(OFS_RETURN) = qc::cu_fog_sigdif(Ent (cu_pl), cu_ldensity, cu_lcolor, cu_lsky);
 	}
 	if (cu_force || F(OFS_RETURN))
 	{
@@ -669,14 +669,14 @@ void cu_fog_blendTimeThink ()
 				frame.loop ();
 				if (!((float)((int)E(cu_pl)->flags & (int)G->FL_CLIENT_) != 0.0f)) goto s811999;
 				// cu_fog_set(cu_pl, cu_ldensity, cu_lcolor, cu_lsky);
-				qc::cu_fog_set(cu_pl, cu_ldensity, cu_lcolor, cu_lsky);
+				qc::cu_fog_set(Ent (cu_pl), cu_ldensity, cu_lcolor, cu_lsky);
 				// cu_pl = nextent(cu_pl);
 				cu_pl = bi::nextent (Ent (cu_pl)).ofs ();
 			}
 			// }
 		}
 		// cu_fog_set(self.enemy, cu_ldensity, cu_lcolor, cu_lsky);
-		qc::cu_fog_set(QI(self->enemy.bits ()), cu_ldensity, cu_lcolor, cu_lsky);
+		qc::cu_fog_set(self->enemy, cu_ldensity, cu_lcolor, cu_lsky);
 	}
 	// }
 s811999:
@@ -770,7 +770,7 @@ void cu_fog_fixKeys ()
 void cu_fog_sigdif ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::cu_fog_sigdif (I(OFS_PARM0), F(OFS_PARM1), QV(OFS_PARM2), F(OFS_PARM3));
+	F(OFS_RETURN) = qc::cu_fog_sigdif (Ent (I(OFS_PARM0)), F(OFS_PARM1), QV(OFS_PARM2), F(OFS_PARM3));
 }
 void cu_fog_lerpf ()
 {
@@ -785,19 +785,19 @@ void cu_fog_lerpHermite ()
 void cu_fog_save ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_fog_save (I(OFS_PARM0), F(OFS_PARM1), QV(OFS_PARM2), F(OFS_PARM3));
+	qc::cu_fog_save (Ent (I(OFS_PARM0)), F(OFS_PARM1), QV(OFS_PARM2), F(OFS_PARM3));
 	QCPP_DONEG();
 }
 void cu_fog_setFromEnt ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_fog_setFromEnt (I(OFS_PARM0), I(OFS_PARM1));
+	qc::cu_fog_setFromEnt (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
 	QCPP_DONEG();
 }
 void cu_fog_set ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_fog_set (I(OFS_PARM0), F(OFS_PARM1), QV(OFS_PARM2), F(OFS_PARM3));
+	qc::cu_fog_set (Ent (I(OFS_PARM0)), F(OFS_PARM1), QV(OFS_PARM2), F(OFS_PARM3));
 }
 void cu_fog_blendTouch ()
 {

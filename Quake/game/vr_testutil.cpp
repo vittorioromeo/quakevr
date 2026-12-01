@@ -60,12 +60,12 @@ namespace qc
 {
 
 // vr_testutil.qc:18
-void VR_Test_Begin (int tag)
+void VR_Test_Begin (Str tag)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Test_Begin);
 	// vr_test_tag = tag;
-	G->vr_test_tag = game::Str (tag);
+	G->vr_test_tag = tag;
 	// vr_test_pass = 0;
 	G->vr_test_pass = 0.0f;
 	// vr_test_fail = 0;
@@ -86,7 +86,7 @@ void VR_Test_Begin (int tag)
 }
 
 // vr_testutil.qc:36
-void VR_Test_BeginFlags (int tag, float flags)
+void VR_Test_BeginFlags (Str tag, float flags)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Test_BeginFlags);
@@ -98,24 +98,24 @@ void VR_Test_BeginFlags (int tag, float flags)
 }
 
 // vr_testutil.qc:43
-void VR_Test_Print (int s)
+void VR_Test_Print (Str s)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Test_Print);
 	// if(vr_test_flags & VR_TEST_LOUD) bprint(s); else dprint(s);
 	if ((float)((int)G->vr_test_flags & (int)G->TRUE_) != 0.0f)
 	{
-		bi::bprint (Str (s));
+		bi::bprint (s);
 		// };
 		return;
 	}
 	// if(vr_test_flags & VR_TEST_LOUD) bprint(s); else dprint(s);
-	bi::dprint (Str (s));
+	bi::dprint (s);
 	// };
 }
 
 // vr_testutil.qc:49
-void VR_Test_Check (float ok, int what)
+void VR_Test_Check (float ok, Str what)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Test_Check);
@@ -141,7 +141,7 @@ void VR_Test_Check (float ok, int what)
 		{
 			ternary = QSTR(53507, "FAIL");
 		}
-		qc::VR_Test_Print(QI(bi::sprintf (QSTRS(53505, "%s: %s %s\n"), G->vr_test_tag, ternary, what).bits ()));
+		qc::VR_Test_Print(Str (QI(bi::sprintf (QSTRS(53505, "%s: %s %s\n"), G->vr_test_tag, ternary, what).bits ())));
 	}
 	// };
 }
@@ -179,22 +179,22 @@ void VR_Test_Verdict ()
 		return;
 	}
 	// else VR_Test_Print(strcat(line, "\n"));
-	qc::VR_Test_Print(QI(bi::strcat (Str (line), QSTRS(53510, "\n")).bits ()));
+	qc::VR_Test_Print(Str (QI(bi::strcat (Str (line), QSTRS(53510, "\n")).bits ())));
 	// };
 }
 
 // vr_testutil.qc:73
-void VR_Test_VerdictPart (int part)
+void VR_Test_VerdictPart (Str part)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Test_VerdictPart);
 	// VR_Test_Print(sprintf("%s: %s %g passed, %g failed\n", vr_test_tag, part, vr_test_pass, vr_test_fail));
-	qc::VR_Test_Print(QI(bi::sprintf (QSTRS(53511, "%s: %s %g passed, %g failed\n"), G->vr_test_tag, part, G->vr_test_pass, G->vr_test_fail).bits ()));
+	qc::VR_Test_Print(Str (QI(bi::sprintf (QSTRS(53511, "%s: %s %g passed, %g failed\n"), G->vr_test_tag, part, G->vr_test_pass, G->vr_test_fail).bits ())));
 	// };
 }
 
 // vr_testutil.qc:82
-void VR_Test_Nest (int tag, float flags)
+void VR_Test_Nest (Str tag, float flags)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Test_Nest);
@@ -238,7 +238,7 @@ void VR_Test_Unnest ()
 }
 
 // vr_testutil.qc:110
-int VR_Test_Spawn (int player, float kind, glm::vec3 at, float yaw)
+int VR_Test_Spawn (Ent player, float kind, glm::vec3 at, float yaw)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Test_Spawn);
@@ -260,7 +260,7 @@ int VR_Test_Spawn (int player, float kind, glm::vec3 at, float yaw)
 	// self = dispenser;
 	G->self = Ent (dispenser);
 	// activator = player;
-	G->activator = Ent (player);
+	G->activator = player;
 	// vr_agr_hold = vr_agr_hold + 1; // (a tool's spawn: the plain monster, never its armed replacement: vr_armedrepl.qc)
 	G->vr_agr_hold = G->vr_agr_hold + 1.0f;
 	// func_enemy_dispenser_use();
@@ -450,25 +450,25 @@ namespace qct
 void VR_Test_Begin ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Test_Begin (I(OFS_PARM0));
+	qc::VR_Test_Begin (Str (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_Test_BeginFlags ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Test_BeginFlags (I(OFS_PARM0), F(OFS_PARM1));
+	qc::VR_Test_BeginFlags (Str (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void VR_Test_Print ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Test_Print (I(OFS_PARM0));
+	qc::VR_Test_Print (Str (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_Test_Check ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Test_Check (F(OFS_PARM0), I(OFS_PARM1));
+	qc::VR_Test_Check (F(OFS_PARM0), Str (I(OFS_PARM1)));
 	QCPP_DONEG();
 }
 void VR_Test_Count ()
@@ -486,13 +486,13 @@ void VR_Test_Verdict ()
 void VR_Test_VerdictPart ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Test_VerdictPart (I(OFS_PARM0));
+	qc::VR_Test_VerdictPart (Str (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_Test_Nest ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Test_Nest (I(OFS_PARM0), F(OFS_PARM1));
+	qc::VR_Test_Nest (Str (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void VR_Test_Unnest ()
@@ -504,7 +504,7 @@ void VR_Test_Unnest ()
 void VR_Test_Spawn ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_Test_Spawn (I(OFS_PARM0), F(OFS_PARM1), QV(OFS_PARM2), F(OFS_PARM3));
+	I(OFS_RETURN) = qc::VR_Test_Spawn (Ent (I(OFS_PARM0)), F(OFS_PARM1), QV(OFS_PARM2), F(OFS_PARM3));
 }
 void VR_TestsFrame ()
 {

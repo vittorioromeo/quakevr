@@ -86,11 +86,11 @@ void vr_bayonet ()
 	// self.owner = world;
 	self.set (&qfields::owner, G->world);
 	// SetThrownWeaponDealDamage(self, FALSE);
-	qc::SetThrownWeaponDealDamage(G->self.ofs (), G->cVR_OffHand);
+	qc::SetThrownWeaponDealDamage(G->self, G->cVR_OffHand);
 	// SetThrownWeaponDisappearOnHit(self, FALSE);
-	qc::SetThrownWeaponDisappearOnHit(G->self.ofs (), G->cVR_OffHand);
+	qc::SetThrownWeaponDisappearOnHit(G->self, G->cVR_OffHand);
 	// VR_Carry_Setup(self); // carried, nudged, thrown; a rigid body (vr_rigid 1)
-	qc::VR_Carry_Setup(G->self.ofs ());
+	qc::VR_Carry_Setup(G->self);
 	// };
 }
 } // namespace qc

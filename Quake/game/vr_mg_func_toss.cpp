@@ -121,7 +121,7 @@ void MG_func_toss_toss ()
 	if (QI(QCPP_SNE(self->noise, QSTR(53425, ""))))
 	{
 		// sound (self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 	}
 	// self.think = MG_func_toss_think;
 	self.set (&qfields::think, G->MG_func_toss_think);

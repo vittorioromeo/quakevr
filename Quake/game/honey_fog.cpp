@@ -50,28 +50,28 @@ namespace qc
 {
 
 // honey_fog.qc:6
-void setFog (int client, float density, glm::vec3 color)
+void setFog (Ent client, float density, glm::vec3 color)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::setFog);
 	// stuffcmd(client, "\nfog ");
-	qc::stuffcmd(client, QSTR(62820, "\nfog "));
+	qc::stuffcmd(client, game::Str (QSTR(62820, "\nfog ")));
 	// stuffcmd_float(client, density);
 	qc::stuffcmd_float(client, density);
 	// stuffcmd(client, " ");
-	qc::stuffcmd(client, QSTR(53739, " "));
+	qc::stuffcmd(client, game::Str (QSTR(53739, " ")));
 	// stuffcmd_float(client, color_x);
 	qc::stuffcmd_float(client, color.x);
 	// stuffcmd(client, " ");
-	qc::stuffcmd(client, QSTR(53739, " "));
+	qc::stuffcmd(client, game::Str (QSTR(53739, " ")));
 	// stuffcmd_float(client, color_y);
 	qc::stuffcmd_float(client, color.y);
 	// stuffcmd(client, " ");
-	qc::stuffcmd(client, QSTR(53739, " "));
+	qc::stuffcmd(client, game::Str (QSTR(53739, " ")));
 	// stuffcmd_float(client, color_z);
 	qc::stuffcmd_float(client, color.z);
 	// stuffcmd(client, "\n");
-	qc::stuffcmd(client, QSTR(53510, "\n"));
+	qc::stuffcmd(client, game::Str (QSTR(53510, "\n")));
 	// }
 }
 
@@ -174,12 +174,12 @@ void fog_updateAll ()
 		Ent (c).set (&qfields::fog_current_density, qc::tween_f(E(c)->fog_override_densityBase, E(c)->fog_override_density, E(c)->fog_override_fractionControl));
 		// setFog(c, c.fog_current_density, c.fog_current_color);
 	}
-	qc::setFog(c, E(c)->fog_current_density, E(c)->fog_current_color);
+	qc::setFog(Ent (c), E(c)->fog_current_density, E(c)->fog_current_color);
 	// }
 }
 
 // honey_fog.qc:123
-void fog_setLocal (int c, glm::vec3 color, float density, float duration)
+void fog_setLocal (Ent c, glm::vec3 color, float density, float duration)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::fog_setLocal);
@@ -191,7 +191,7 @@ void fog_setLocal (int c, glm::vec3 color, float density, float duration)
 		return;
 	}
 	// c.fog_local_owner = self;
-	Ent (c).set (&qfields::fog_local_owner, G->self);
+	c.set (&qfields::fog_local_owner, G->self);
 	// if(!(c.fog_local_color == color && c.fog_local_density == density)){
 	t0 = QI(qveq(E(c)->fog_local_color, color));
 	if (t0)
@@ -201,28 +201,28 @@ void fog_setLocal (int c, glm::vec3 color, float density, float duration)
 	if (!(QF(t0) && t1))
 	{
 		// c.fog_local_color = color;
-		Ent (c).set (&qfields::fog_local_color, color);
+		c.set (&qfields::fog_local_color, color);
 		// c.fog_local_density = density;
-		Ent (c).set (&qfields::fog_local_density, density);
+		c.set (&qfields::fog_local_density, density);
 		// c.fog_local_colorBase = c.fog_local_colorCurrent;
-		Ent (c).set (&qfields::fog_local_colorBase, E(c)->fog_local_colorCurrent);
+		c.set (&qfields::fog_local_colorBase, E(c)->fog_local_colorCurrent);
 		// c.fog_local_densityBase = c.fog_local_densityCurrent;
-		Ent (c).set (&qfields::fog_local_densityBase, E(c)->fog_local_densityCurrent);
+		c.set (&qfields::fog_local_densityBase, E(c)->fog_local_densityCurrent);
 		// c.fog_local_fraction = 0;
-		Ent (c).set (&qfields::fog_local_fraction, 0.0f);
+		c.set (&qfields::fog_local_fraction, 0.0f);
 	}
 	// c.fog_local_fractionStep = 0.05 / duration; //FIXME: This magic number should actually be tied to the framerate somehow
-	Ent (c).set (&qfields::fog_local_fractionStep, 0.0500000007f / duration);
+	c.set (&qfields::fog_local_fractionStep, 0.0500000007f / duration);
 	// if(c.fog_local_fractionStep <= 0) c.fog_local_fractionStep = 0.05;
 	if (E(c)->fog_local_fractionStep <= 0.0f)
 	{
-		Ent (c).set (&qfields::fog_local_fractionStep, 0.0500000007f);
+		c.set (&qfields::fog_local_fractionStep, 0.0500000007f);
 	}
 	// }
 }
 
 // honey_fog.qc:144
-void fog_releaseLocal (int c)
+void fog_releaseLocal (Ent c)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::fog_releaseLocal);
@@ -232,61 +232,61 @@ void fog_releaseLocal (int c)
 		return;
 	}
 	// c.fog_local_owner = world;
-	Ent (c).set (&qfields::fog_local_owner, G->world);
+	c.set (&qfields::fog_local_owner, G->world);
 	// if(c.fog_local_fractionStep > 0) c.fog_local_fractionStep = c.fog_local_fractionStep * -1;
 	if (E(c)->fog_local_fractionStep > 0.0f)
 	{
-		Ent (c).set (&qfields::fog_local_fractionStep, E(c)->fog_local_fractionStep * -1.0f);
+		c.set (&qfields::fog_local_fractionStep, E(c)->fog_local_fractionStep * -1.0f);
 	}
 	// }
 }
 
 // honey_fog.qc:152
-void fog_setOverride (int c, glm::vec3 color, float density, float startAt, float duration)
+void fog_setOverride (Ent c, glm::vec3 color, float density, float startAt, float duration)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::fog_setOverride);
 	// c.fog_override_owner = self;
-	Ent (c).set (&qfields::fog_override_owner, G->self);
+	c.set (&qfields::fog_override_owner, G->self);
 	// c.fog_override_color = color;
-	Ent (c).set (&qfields::fog_override_color, color);
+	c.set (&qfields::fog_override_color, color);
 	// c.fog_override_density = density;
-	Ent (c).set (&qfields::fog_override_density, density);
+	c.set (&qfields::fog_override_density, density);
 	// c.fog_override_colorBase = c.fog_current_color;
-	Ent (c).set (&qfields::fog_override_colorBase, E(c)->fog_current_color);
+	c.set (&qfields::fog_override_colorBase, E(c)->fog_current_color);
 	// c.fog_override_densityBase = c.fog_current_density;
-	Ent (c).set (&qfields::fog_override_densityBase, E(c)->fog_current_density);
+	c.set (&qfields::fog_override_densityBase, E(c)->fog_current_density);
 	// if(startAt != -1)
 	if (startAt != -1.0f)
 	{
 		// c.fog_override_fraction = startAt;
-		Ent (c).set (&qfields::fog_override_fraction, startAt);
+		c.set (&qfields::fog_override_fraction, startAt);
 		// else
 		// c.fog_override_fraction = 0;
 	}
 	else
 	{
-		Ent (c).set (&qfields::fog_override_fraction, 0.0f);
+		c.set (&qfields::fog_override_fraction, 0.0f);
 		// if(duration){
 	}
 	if (duration != 0.0f)
 	{
 		// c.fog_override_fractionStep = 0.05 / duration; //FIXME: This magic number should actually be tied to the framerate somehow
-		Ent (c).set (&qfields::fog_override_fractionStep, 0.0500000007f / duration);
+		c.set (&qfields::fog_override_fractionStep, 0.0500000007f / duration);
 		// if(c.fog_override_fractionStep <= 0) c.fog_override_fractionStep = 0.05;
 		if (!(E(c)->fog_override_fractionStep <= 0.0f)) goto s395445;
-		Ent (c).set (&qfields::fog_override_fractionStep, 0.0500000007f);
+		c.set (&qfields::fog_override_fractionStep, 0.0500000007f);
 		// }
 		return;
 	}
 	// c.fog_override_fractionStep = 0.05;
-	Ent (c).set (&qfields::fog_override_fractionStep, 0.0500000007f);
+	c.set (&qfields::fog_override_fractionStep, 0.0500000007f);
 	// }
 s395445:
 }
 
 // honey_fog.qc:177
-void fog_releaseOverride (int c)
+void fog_releaseOverride (Ent c)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::fog_releaseOverride);
@@ -297,24 +297,24 @@ void fog_releaseOverride (int c)
 		return;
 	}
 	// c.fog_override_owner = world;
-	Ent (c).set (&qfields::fog_override_owner, G->world);
+	c.set (&qfields::fog_override_owner, G->world);
 	// if(c.fog_override_fractionStep == FOG_OVERRIDE_DIRECT_CONTROL) c.fog_override_fractionStep = -0.05;
 	if (E(c)->fog_override_fractionStep == G->FOG_OVERRIDE_DIRECT_CONTROL_)
 	{
-		Ent (c).set (&qfields::fog_override_fractionStep, -0.0500000007f);
+		c.set (&qfields::fog_override_fractionStep, -0.0500000007f);
 		// }
 		return;
 	}
 	// else if(c.fog_override_fractionStep > 0) c.fog_override_fractionStep = c.fog_override_fractionStep * -1;
 	if (E(c)->fog_override_fractionStep > 0.0f)
 	{
-		Ent (c).set (&qfields::fog_override_fractionStep, E(c)->fog_override_fractionStep * -1.0f);
+		c.set (&qfields::fog_override_fractionStep, E(c)->fog_override_fractionStep * -1.0f);
 	}
 	// }
 }
 
 // honey_fog.qc:188
-void fog_setOverrideConditional (int c, glm::vec3 color, float density, float currentFraction)
+void fog_setOverrideConditional (Ent c, glm::vec3 color, float density, float currentFraction)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::fog_setOverrideConditional);
@@ -324,26 +324,26 @@ void fog_setOverrideConditional (int c, glm::vec3 color, float density, float cu
 		return;
 	}
 	// c.fog_override_owner = self;
-	Ent (c).set (&qfields::fog_override_owner, G->self);
+	c.set (&qfields::fog_override_owner, G->self);
 	// c.fog_override_color = color;
-	Ent (c).set (&qfields::fog_override_color, color);
+	c.set (&qfields::fog_override_color, color);
 	// c.fog_override_density = density;
-	Ent (c).set (&qfields::fog_override_density, density);
+	c.set (&qfields::fog_override_density, density);
 	// c.fog_override_colorBase = c.fog_current_color;
-	Ent (c).set (&qfields::fog_override_colorBase, E(c)->fog_current_color);
+	c.set (&qfields::fog_override_colorBase, E(c)->fog_current_color);
 	// c.fog_override_densityBase = c.fog_current_density;
-	Ent (c).set (&qfields::fog_override_densityBase, E(c)->fog_current_density);
+	c.set (&qfields::fog_override_densityBase, E(c)->fog_current_density);
 	// c.fog_override_fraction = currentFraction;
-	Ent (c).set (&qfields::fog_override_fraction, currentFraction);
+	c.set (&qfields::fog_override_fraction, currentFraction);
 	// c.fog_override_fractionStep = FOG_OVERRIDE_DIRECT_CONTROL;
-	Ent (c).set (&qfields::fog_override_fractionStep, G->FOG_OVERRIDE_DIRECT_CONTROL_);
+	c.set (&qfields::fog_override_fractionStep, G->FOG_OVERRIDE_DIRECT_CONTROL_);
 	// c.fog_override_fractionControl = currentFraction;
-	Ent (c).set (&qfields::fog_override_fractionControl, currentFraction);
+	c.set (&qfields::fog_override_fractionControl, currentFraction);
 	// }
 }
 
 // honey_fog.qc:207
-void fog_setOverrideFraction (int c, float fraction)
+void fog_setOverrideFraction (Ent c, float fraction)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::fog_setOverrideFraction);
@@ -353,7 +353,7 @@ void fog_setOverrideFraction (int c, float fraction)
 		return;
 	}
 	// c.fog_override_fractionControl = clamp(fraction, 0, 1);
-	Ent (c).set (&qfields::fog_override_fractionControl, qc::clamp(fraction, 0.0f, 1.0f));
+	c.set (&qfields::fog_override_fractionControl, qc::clamp(fraction, 0.0f, 1.0f));
 	// }
 }
 
@@ -434,7 +434,7 @@ void fogcontroller_linkgroups ()
 }
 
 // honey_fog.qc:267
-float trigger_touching (int o)
+float trigger_touching (Ent o)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_touching);
@@ -485,7 +485,7 @@ float trigger_touching (int o)
 }
 
 // honey_fog.qc:288
-float trigger_touching_group (int o)
+float trigger_touching_group (Ent o)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_touching_group);
@@ -532,7 +532,7 @@ void fogcontroller_think ()
 	const FnFrame frame (fnum::fogcontroller_think);
 	float t0;
 	// if(trigger_touching_group(self.enemy)){
-	t0 = qc::trigger_touching_group(QI(E(G->self)->enemy.bits ())) != 0.0f;
+	t0 = qc::trigger_touching_group(Ent (QI(E(G->self)->enemy.bits ()))) != 0.0f;
 	if (QI(t0))
 	{
 		// self.nextthink = time + 0.1;
@@ -541,7 +541,7 @@ void fogcontroller_think ()
 		return;
 	}
 	// fog_releaseLocal(self.enemy);
-	qc::fog_releaseLocal(QI(E(G->self)->enemy.bits ()));
+	qc::fog_releaseLocal(Ent (QI(E(G->self)->enemy.bits ())));
 	// self.state = 0;
 	game::self ().set (&qfields::state, 0.0f);
 	// foggroup_current = 0;
@@ -558,7 +558,7 @@ void fogcontroller_enable ()
 	// self.state = 1;
 	self.set (&qfields::state, 1.0f);
 	// fog_setLocal(self.enemy, self.view_ofs, self.ideal_yaw, self.attack_finished);
-	qc::fog_setLocal(QI(self->enemy.bits ()), self->view_ofs, self->ideal_yaw, self->attack_finished);
+	qc::fog_setLocal(self->enemy, self->view_ofs, self->ideal_yaw, self->attack_finished);
 	// self.think = fogcontroller_think;
 	self.set (&qfields::think, G->fogcontroller_think);
 	// self.nextthink = time + 0.1;
@@ -649,7 +649,7 @@ namespace qct
 void setFog ()
 {
 	float *const qg = qcvm->globals;
-	qc::setFog (I(OFS_PARM0), F(OFS_PARM1), QV(OFS_PARM2));
+	qc::setFog (Ent (I(OFS_PARM0)), F(OFS_PARM1), QV(OFS_PARM2));
 	QCPP_DONEG();
 }
 void fog_updateAll ()
@@ -661,37 +661,37 @@ void fog_updateAll ()
 void fog_setLocal ()
 {
 	float *const qg = qcvm->globals;
-	qc::fog_setLocal (I(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3));
+	qc::fog_setLocal (Ent (I(OFS_PARM0)), QV(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3));
 	QCPP_DONEG();
 }
 void fog_releaseLocal ()
 {
 	float *const qg = qcvm->globals;
-	qc::fog_releaseLocal (I(OFS_PARM0));
+	qc::fog_releaseLocal (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void fog_setOverride ()
 {
 	float *const qg = qcvm->globals;
-	qc::fog_setOverride (I(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4));
+	qc::fog_setOverride (Ent (I(OFS_PARM0)), QV(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4));
 	QCPP_DONEG();
 }
 void fog_releaseOverride ()
 {
 	float *const qg = qcvm->globals;
-	qc::fog_releaseOverride (I(OFS_PARM0));
+	qc::fog_releaseOverride (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void fog_setOverrideConditional ()
 {
 	float *const qg = qcvm->globals;
-	qc::fog_setOverrideConditional (I(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3));
+	qc::fog_setOverrideConditional (Ent (I(OFS_PARM0)), QV(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3));
 	QCPP_DONEG();
 }
 void fog_setOverrideFraction ()
 {
 	float *const qg = qcvm->globals;
-	qc::fog_setOverrideFraction (I(OFS_PARM0), F(OFS_PARM1));
+	qc::fog_setOverrideFraction (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void fogcontroller_linkgroups ()
@@ -703,12 +703,12 @@ void fogcontroller_linkgroups ()
 void trigger_touching ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::trigger_touching (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::trigger_touching (Ent (I(OFS_PARM0)));
 }
 void trigger_touching_group ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::trigger_touching_group (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::trigger_touching_group (Ent (I(OFS_PARM0)));
 }
 void fogcontroller_think ()
 {

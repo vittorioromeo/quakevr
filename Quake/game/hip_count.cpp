@@ -171,7 +171,7 @@ void counter_off_use ()
 }
 
 // hip_count.qc:97
-float counter_GetCount (int counter)
+float counter_GetCount (Ent counter)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::counter_GetCount);
@@ -260,7 +260,7 @@ void oncount_use ()
 	const FnFrame frame (fnum::oncount_use);
 	const Ent self = game::self ();
 	// if(counter_GetCount(other) == self.count)
-	F(OFS_RETURN) = qc::counter_GetCount(G->other.ofs ());
+	F(OFS_RETURN) = qc::counter_GetCount(G->other);
 	if (F(OFS_RETURN) == self->count)
 	{
 		// activator = other;
@@ -327,7 +327,7 @@ void counter_off_use ()
 void counter_GetCount ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::counter_GetCount (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::counter_GetCount (Ent (I(OFS_PARM0)));
 }
 void func_counter ()
 {

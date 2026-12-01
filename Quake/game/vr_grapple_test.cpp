@@ -47,13 +47,13 @@ void VR_Grapple_TestTake ()
 	// float hand = cVR_MainHand;
 	hand = G->TRUE_;
 	// if(!VRIsHandEmpty(self, cVR_MainHand))
-	t0 = qc::VRIsHandEmpty(G->self.ofs (), G->TRUE_);
+	t0 = qc::VRIsHandEmpty(G->self, G->TRUE_);
 	if (!QI(t0))
 	{
 		// hand = cVR_OffHand;
 		hand = G->cVR_OffHand;
 		// if(!VRIsHandEmpty(self, cVR_OffHand))
-		t0 = qc::VRIsHandEmpty(G->self.ofs (), G->cVR_OffHand);
+		t0 = qc::VRIsHandEmpty(G->self, G->cVR_OffHand);
 		if (!QI(t0))
 		{
 			// dprint("grapple test: no empty hand to take a gun with\n");
@@ -182,7 +182,7 @@ void VR_Grapple_TestTouch ()
 			if (QCPP_SEQ(E(t)->classname, QSTR(53762, "thrown_weapon")))
 			{
 				// if(VRIsHandEmpty(self, cVR_MainHand))     { hand = cVR_MainHand; }
-				t0 = qc::VRIsHandEmpty(G->self.ofs (), G->TRUE_) != 0.0f;
+				t0 = qc::VRIsHandEmpty(G->self, G->TRUE_) != 0.0f;
 				if (QI(t0))
 				{
 					hand = G->TRUE_;
@@ -190,7 +190,7 @@ void VR_Grapple_TestTouch ()
 				}
 				else
 				{
-					t0 = qc::VRIsHandEmpty(G->self.ofs (), G->cVR_OffHand) != 0.0f;
+					t0 = qc::VRIsHandEmpty(G->self, G->cVR_OffHand) != 0.0f;
 					if (QI(t0))
 					{
 						hand = G->cVR_OffHand;

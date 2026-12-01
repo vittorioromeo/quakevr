@@ -53,7 +53,7 @@ namespace qc
 {
 
 // vr_agarmor_shot_test.qc:44
-void VR_ARS_NoPain (int, float)
+void VR_ARS_NoPain (Ent, float)
 {
 	const FnFrame frame (fnum::VR_ARS_NoPain);
 	// void(entity attacker, float damage) VR_ARS_NoPain = {};
@@ -92,27 +92,27 @@ int VR_ARS_Body (float i)
 }
 
 // vr_agarmor_shot_test.qc:53
-void VR_ARS_Still (int e)
+void VR_ARS_Still (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARS_Still);
 	// e.think = SUB_Null;
-	Ent (e).set (&qfields::think, G->SUB_Null);
+	e.set (&qfields::think, G->SUB_Null);
 	// e.nextthink = 0;
-	Ent (e).set (&qfields::nextthink, 0.0f);
+	e.set (&qfields::nextthink, 0.0f);
 	// e.th_pain = VR_ARS_NoPain;
-	Ent (e).set (&qfields::th_pain, G->VR_ARS_NoPain);
+	e.set (&qfields::th_pain, G->VR_ARS_NoPain);
 	// e.health = 1000;
-	Ent (e).set (&qfields::health, 1000.0f);
+	e.set (&qfields::health, 1000.0f);
 	// e.takedamage = DAMAGE_AIM;
-	Ent (e).set (&qfields::takedamage, G->VR_ATT_DAGGER_);
+	e.set (&qfields::takedamage, G->VR_ATT_DAGGER_);
 	// e.flags = e.flags | FL_MONSTER;
-	Ent (e).set (&qfields::flags, (float)((int)E(e)->flags | (int)G->FL_MONSTER_));
+	e.set (&qfields::flags, (float)((int)E(e)->flags | (int)G->FL_MONSTER_));
 	// };
 }
 
 // vr_agarmor_shot_test.qc:65
-float VR_ARS_Pool (int e)
+float VR_ARS_Pool (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARS_Pool);
@@ -136,7 +136,7 @@ float VR_ARS_Pool (int e)
 }
 
 // vr_agarmor_shot_test.qc:84
-float VR_ARS_Meets (int e, float i, glm::vec3 at, glm::vec3 dir)
+float VR_ARS_Meets (Ent e, float i, glm::vec3 at, glm::vec3 dir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARS_Meets);
@@ -208,7 +208,7 @@ float VR_ARS_Meets (int e, float i, glm::vec3 at, glm::vec3 dir)
 		}
 		off = ternary_77520;
 		// if(ragdollbone(e, at + off, QVR_ARMOR_SHOT, dir) != i)
-		t3 = bi::ragdollbone (Ent (e), at + off, G->QVR_ARMOR_SHOT_, dir) != i;
+		t3 = bi::ragdollbone (e, at + off, G->QVR_ARMOR_SHOT_, dir) != i;
 		if (QI(t3))
 		{
 			// return FALSE;
@@ -222,7 +222,7 @@ float VR_ARS_Meets (int e, float i, glm::vec3 at, glm::vec3 dir)
 }
 
 // vr_agarmor_shot_test.qc:105
-glm::vec3 VR_ARS_Line (int e, float i)
+glm::vec3 VR_ARS_Line (Ent e, float i)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARS_Line);
@@ -230,7 +230,7 @@ glm::vec3 VR_ARS_Line (int e, float i)
 	int pl;
 	glm::vec3 nrm, tu, ternary, tw, mid, lo, hi, at, ternary_77528, ternary_77531, ternary_77534, ternary_77537, radial, out, ternary_77552, ternary_77555, ternary_77558, ternary_77561, ternary_77564, ternary_77567, v0, v1, v2;
 	// vector nrm = limbpiece(e, i, 15);
-	nrm = bi::limbpiece (Ent (e), i, 15.0f);
+	nrm = bi::limbpiece (e, i, 15.0f);
 	// makevectors([0, e.angles_y, 0]);
 	bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(e)->angles.y);
 	// entity pl = VR_Player();
@@ -261,9 +261,9 @@ glm::vec3 VR_ARS_Line (int e, float i)
 	v0.z = (nrm.x * tu.y) - (nrm.y * tu.x);
 	tw = v0;
 	// vector mid = limbpiece(e, i, 14), lo = limbpiece(e, i, 12), hi = limbpiece(e, i, 13);
-	mid = bi::limbpiece (Ent (e), i, 14.0f);
-	lo = bi::limbpiece (Ent (e), i, 12.0f);
-	hi = bi::limbpiece (Ent (e), i, 13.0f);
+	mid = bi::limbpiece (e, i, 14.0f);
+	lo = bi::limbpiece (e, i, 12.0f);
+	hi = bi::limbpiece (e, i, 13.0f);
 	// for(k = 0; k < 115; k++)
 	k = 0.0f;
 	for (;;)
@@ -418,7 +418,7 @@ glm::vec3 VR_ARS_Line (int e, float i)
 			// traceline(at + out * 56, at - out * 8, MOVE_HITMODEL, pl);
 			bi::traceline (at + (out * 56.0f), at - (out * 8.0f), G->FL_ONGROUND_, Ent (pl));
 			// if(wayClear && (trace_ent == e) && (vlen(trace_endpos - at) < 3.5) && VR_ARS_Meets(e, i, at, -out))
-			t0 = wayClear && (G->trace_ent.ofs () == e);
+			t0 = wayClear && (G->trace_ent == e);
 			if (QI(t0))
 			{
 				t8 = qbi::vlen(G->trace_endpos - at) < 3.5f;
@@ -445,7 +445,7 @@ glm::vec3 VR_ARS_Line (int e, float i)
 		k = k + 1.0f;
 	}
 	// vr_ars_lineat = limbpiece(e, i, 14);
-	G->vr_ars_lineat = bi::limbpiece (Ent (e), i, 14.0f);
+	G->vr_ars_lineat = bi::limbpiece (e, i, 14.0f);
 	// return '0 0 0';
 	return glm::vec3(0.0f, 0.0f, 0.0f);
 }
@@ -507,7 +507,7 @@ void VR_ARS_Judge ()
 	// float took = vr_ars_h0 - e.health;
 	took = G->vr_ars_h0 - E(e)->health;
 	// float plates = vr_ars_hp0 - VR_ARS_Pool(e);
-	F(OFS_RETURN) = qc::VR_ARS_Pool(e);
+	F(OFS_RETURN) = qc::VR_ARS_Pool(Ent (e));
 	plates = G->vr_ars_hp0 - F(OFS_RETURN);
 	// float ok = (took <= 0) && ((plates > 0) || (e.vr_ar_mask != vr_ars_m0));
 	ok = took <= 0.0f && (plates > 0.0f || E(e)->vr_ar_mask != G->vr_ars_m0);
@@ -519,7 +519,7 @@ void VR_ARS_Judge ()
 		G->vr_ars_missed = G->vr_ars_missed + 1.0f;
 		// b, i, VR_ARS_WeaponName(w), vr_proj_target.classname, took, plates));
 		I(OFS_RETURN) = qc::VR_ARS_WeaponName(w);
-		qc::VR_Test_Print(QI(bi::sprintf (QSTRS(60453, "agarmor shot test: kind %g piece %g %s: missed the body (met..."), b, i, F(OFS_RETURN), E(G->vr_proj_target)->classname.bits (), took, plates).bits ()));
+		qc::VR_Test_Print(Str (QI(bi::sprintf (QSTRS(60453, "agarmor shot test: kind %g piece %g %s: missed the body (met..."), b, i, F(OFS_RETURN), E(G->vr_proj_target)->classname.bits (), took, plates).bits ())));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -547,17 +547,17 @@ void VR_ARS_Judge ()
 		head = bi::sprintf (QSTRS(60455, "%s shot asked %g, its piece %g, %s at %v;"), head, t0, G->vr_ar_shot_piece, ternary, G->vr_ar_shot_at - G->vr_ars_at).id ();
 		// vr_proj_target.classname, vr_proj_at - vr_ars_at, (vr_proj_at - vr_ars_at) * vr_ars_dir, vr_ar_fly_from - vr_ars_at));
 		t0 = qdot(G->vr_proj_at - G->vr_ars_at, G->vr_ars_dir);
-		qc::VR_Test_Print(QI(bi::sprintf (QSTRS(60457, "%s projectile met %s at %v, %.1f along the line, its flight ..."), head, E(G->vr_proj_target)->classname.bits (), G->vr_proj_at - G->vr_ars_at, t0, G->vr_ar_fly_from - G->vr_ars_at).bits ()));
+		qc::VR_Test_Print(Str (QI(bi::sprintf (QSTRS(60457, "%s projectile met %s at %v, %.1f along the line, its flight ..."), head, E(G->vr_proj_target)->classname.bits (), G->vr_proj_at - G->vr_ars_at, t0, G->vr_ar_fly_from - G->vr_ars_at).bits ())));
 		// ragdollbone(e, vr_proj_at, QVR_ARMOR_SHOT, vr_proj_dir),
 		// ragdollbone(e, vr_ars_at, QVR_ARMOR_SHOT, vr_ars_dir), e.origin - vr_ars_org, vr_ars_pre - vr_ars_org,
 		t0 = bi::ragdollbone (Ent (e), G->vr_proj_at, G->QVR_ARMOR_SHOT_, G->vr_proj_dir);
 		bi::ragdollbone (Ent (e), G->vr_ars_at, G->QVR_ARMOR_SHOT_, G->vr_ars_dir);
 		// e.velocity, e.movetype, e.flags));
-		qc::VR_Test_Print(QI(bi::sprintf (QSTRS(60458, "agarmor shot test:   asked now %g, from the face %g; the bod..."), t0, F(OFS_RETURN), E(e)->origin - G->vr_ars_org, G->vr_ars_pre - G->vr_ars_org, E(e)->velocity, E(e)->movetype, E(e)->flags).bits ()));
+		qc::VR_Test_Print(Str (QI(bi::sprintf (QSTRS(60458, "agarmor shot test:   asked now %g, from the face %g; the bod..."), t0, F(OFS_RETURN), E(e)->origin - G->vr_ars_org, G->vr_ars_pre - G->vr_ars_org, E(e)->velocity, E(e)->movetype, E(e)->flags).bits ())));
 		// vr_ars_fc - vr_ars_fc0, limbpiece(e, i, 14) - vr_ars_fc0, e.frame));
 		v0 = G->vr_ars_fc - G->vr_ars_fc0;
 		bi::limbpiece (Ent (e), i, 14.0f);
-		qc::VR_Test_Print(QI(bi::sprintf (QSTRS(60459, "agarmor shot test:   its face moved %v by its hit's frame, %..."), v0, QV(OFS_RETURN) - G->vr_ars_fc0, E(e)->frame).bits ()));
+		qc::VR_Test_Print(Str (QI(bi::sprintf (QSTRS(60459, "agarmor shot test:   its face moved %v by its hit's frame, %..."), v0, QV(OFS_RETURN) - G->vr_ars_fc0, E(e)->frame).bits ())));
 		// };
 		QCPP_LEAVE(); return;
 	}
@@ -611,15 +611,15 @@ float VR_ARS_Fire ()
 			{
 				ternary = 160.0f;
 			}
-			G->vr_ars_e0 = Ent (qc::VR_ART_SpawnKind(p, 0.0f, b, ternary));
+			G->vr_ars_e0 = Ent (qc::VR_ART_SpawnKind(Ent (p), 0.0f, b, ternary));
 			// VR_ARS_Still(vr_ars_e0);
-			qc::VR_ARS_Still(G->vr_ars_e0.ofs ());
+			qc::VR_ARS_Still(G->vr_ars_e0);
 			// vr_ars_org = vr_ars_e0.origin;
 			G->vr_ars_org = E(G->vr_ars_e0)->origin;
 			// vr_ars_kind = b;
 			G->vr_ars_kind = b;
 			// VR_Test_Print(sprintf("agarmor shot test: kind %g (%s) at %.1f s\n", b, vr_ars_e0.classname, time - vr_ars_t0));
-			qc::VR_Test_Print(QI(bi::sprintf (QSTRS(60460, "agarmor shot test: kind %g (%s) at %.1f s\n"), b, E(G->vr_ars_e0)->classname.bits (), G->time - G->vr_ars_t0).bits ()));
+			qc::VR_Test_Print(Str (QI(bi::sprintf (QSTRS(60460, "agarmor shot test: kind %g (%s) at %.1f s\n"), b, E(G->vr_ars_e0)->classname.bits (), G->time - G->vr_ars_t0).bits ())));
 			// vr_ars_proj = world; // (the last kind's last projectile, gone, is not this shot's)
 			G->vr_ars_proj = G->world;
 			// return TRUE; // (no projectile: the next frame fires)
@@ -658,9 +658,9 @@ float VR_ARS_Fire ()
 		}
 		// }
 		// VR_AgArmor_Give(e, 3, 1023);
-		qc::VR_AgArmor_Give(e, 3.0f, 1023.0f);
+		qc::VR_AgArmor_Give(Ent (e), 3.0f, 1023.0f);
 		// VR_ARS_Still(e);
-		qc::VR_ARS_Still(e);
+		qc::VR_ARS_Still(Ent (e));
 		// vector fc = limbpiece(e, i, 14);
 		fc = bi::limbpiece (Ent (e), i, 14.0f);
 		// if(vr_ars_settle_n != vr_ars_n)
@@ -686,7 +686,7 @@ float VR_ARS_Fire ()
 			return G->TRUE_;
 		}
 		// vector out = VR_ARS_Line(e, i);
-		out = qc::VR_ARS_Line(e, i);
+		out = qc::VR_ARS_Line(Ent (e), i);
 		// if(out == '0 0 0')
 		if (qveq(out, glm::vec3(0.0f, 0.0f, 0.0f)))
 		{
@@ -696,7 +696,7 @@ float VR_ARS_Fire ()
 				// vr_ars_noline = vr_ars_noline + 1;
 				G->vr_ars_noline = G->vr_ars_noline + 1.0f;
 				// vr_ars_why));
-				qc::VR_Test_Print(QI(bi::sprintf (QSTRS(60461, "agarmor shot test: kind %g piece %g: no clear line to its fa..."), b, i, G->vr_ars_why).bits ()));
+				qc::VR_Test_Print(Str (QI(bi::sprintf (QSTRS(60461, "agarmor shot test: kind %g piece %g: no clear line to its fa..."), b, i, G->vr_ars_why).bits ())));
 			}
 			// vr_ars_n = vr_ars_n + 1;
 			G->vr_ars_n = G->vr_ars_n + 1.0f;
@@ -717,7 +717,7 @@ float VR_ARS_Fire ()
 		// vr_ars_h0 = e.health;
 		G->vr_ars_h0 = E(e)->health;
 		// vr_ars_hp0 = VR_ARS_Pool(e);
-		G->vr_ars_hp0 = qc::VR_ARS_Pool(e);
+		G->vr_ars_hp0 = qc::VR_ARS_Pool(Ent (e));
 		// vr_ars_m0 = e.vr_ar_mask;
 		G->vr_ars_m0 = E(e)->vr_ar_mask;
 		// vr_ars_shots0 = vr_ar_shots;
@@ -774,7 +774,7 @@ float VR_ARS_Fire ()
 		}
 		else
 		{
-			G->vr_ars_proj = Ent (qc::VR_LaunchRocket(p, at + (out * 44.0f), glm::vec3(0.0f, 0.0f, 0.0f) - out));
+			G->vr_ars_proj = Ent (qc::VR_LaunchRocket(Ent (p), at + (out * 44.0f), glm::vec3(0.0f, 0.0f, 0.0f) - out));
 			// self = oldself;
 		}
 		G->self = Ent (oldself);
@@ -866,7 +866,7 @@ void VR_ARS_End ()
 }
 
 // vr_agarmor_shot_test.qc:366
-glm::vec3 VR_ARS_PartsVel (int e)
+glm::vec3 VR_ARS_PartsVel (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARS_PartsVel);
@@ -881,7 +881,7 @@ glm::vec3 VR_ARS_PartsVel (int e)
 		frame.loop ();
 		if (!(bone < 32.0f)) break;
 		// v = v + limbplace(e, bone, 2);
-		v = v + bi::limbplace (Ent (e), bone, 2.0f);
+		v = v + bi::limbplace (e, bone, 2.0f);
 		// }
 		bone = bone + 1.0f;
 	}
@@ -904,7 +904,7 @@ void VR_ARS_Frame (float request)
 	if (request != 0.0f)
 	{
 		// VR_Test_BeginFlags("agarmor shot test", VR_TEST_LOUD);
-		qc::VR_Test_BeginFlags(QSTR(60462, "agarmor shot test"), G->TRUE_);
+		qc::VR_Test_BeginFlags(Str (QSTR(60462, "agarmor shot test")), G->TRUE_);
 		// vr_ars_rule = cvar_hget(cvarh_vr_agarmor_rule);
 		G->vr_ars_rule = qbi::cvar_hget(G->cvarh_vr_agarmor_rule);
 		// vr_ars_dtime = cvar_hget(cvarh_vr_agarmor_debris_time);
@@ -953,9 +953,9 @@ void VR_ARS_Frame (float request)
 		if (request == 11.0f)
 		{
 			// vr_ars_e1 = VR_ART_SpawnKind(p, 60, 0, 120);
-			G->vr_ars_e1 = Ent (qc::VR_ART_SpawnKind(p, 60.0f, 0.0f, 120.0f));
+			G->vr_ars_e1 = Ent (qc::VR_ART_SpawnKind(Ent (p), 60.0f, 0.0f, 120.0f));
 			// VR_AgArmor_Give(vr_ars_e1, 3, 1023); // (worn as it spawns, as a map's; off for its death: step 0)
-			qc::VR_AgArmor_Give(G->vr_ars_e1.ofs (), 3.0f, 1023.0f);
+			qc::VR_AgArmor_Give(G->vr_ars_e1, 3.0f, 1023.0f);
 			// vr_ars_ragact = cvar_hget(cvarh_vr_ragdoll_active);
 			G->vr_ars_ragact = qbi::cvar_hget(G->cvarh_vr_ragdoll_active);
 			// cvar_set("vr_ragdoll_active", "0");
@@ -974,11 +974,11 @@ void VR_ARS_Frame (float request)
 			return;
 		}
 		// vr_ars_e0 = VR_ART_SpawnKind(p, 0, 0, 96);
-		G->vr_ars_e0 = Ent (qc::VR_ART_SpawnKind(p, 0.0f, 0.0f, 96.0f));
+		G->vr_ars_e0 = Ent (qc::VR_ART_SpawnKind(Ent (p), 0.0f, 0.0f, 96.0f));
 		// VR_ARS_Still(vr_ars_e0);
-		qc::VR_ARS_Still(G->vr_ars_e0.ofs ());
+		qc::VR_ARS_Still(G->vr_ars_e0);
 		// vr_ars_e0.health = 100;
-		Ent (G->vr_ars_e0).set (&qfields::health, 100.0f);
+		G->vr_ars_e0.set (&qfields::health, 100.0f);
 		// return; // (their poses first drawn)
 		return;
 	}
@@ -1023,7 +1023,7 @@ void VR_ARS_Frame (float request)
 				// gb, gi, VR_ARS_WeaponName(vr_ars_n - floor(vr_ars_n / 5) * 5), vr_ars_proj.origin - vr_ars_at));
 				t0 = qbi::floor(G->vr_ars_n / 5.0f) * 5.0f;
 				I(OFS_RETURN) = qc::VR_ARS_WeaponName(G->vr_ars_n - t0);
-				qc::VR_Test_Print(QI(bi::sprintf (QSTRS(60463, "agarmor shot test: kind %g piece %g %s: never landed (given ..."), gb, gi, F(OFS_RETURN), E(G->vr_ars_proj)->origin - G->vr_ars_at).bits ()));
+				qc::VR_Test_Print(Str (QI(bi::sprintf (QSTRS(60463, "agarmor shot test: kind %g piece %g %s: never landed (given ..."), gb, gi, F(OFS_RETURN), E(G->vr_ars_proj)->origin - G->vr_ars_at).bits ())));
 				// remove(vr_ars_proj);
 				bi::remove (G->vr_ars_proj);
 				// else
@@ -1046,17 +1046,17 @@ void VR_ARS_Frame (float request)
 			return;
 		}
 		// vr_ars_n, vr_ars_fails, vr_ars_noline));
-		qc::VR_Test_Print(QI(bi::sprintf (QSTRS(60464, "agarmor shot test: %g shots, %g let damage through; %g plate..."), G->vr_ars_n, G->vr_ars_fails, G->vr_ars_noline).bits ()));
+		qc::VR_Test_Print(Str (QI(bi::sprintf (QSTRS(60464, "agarmor shot test: %g shots, %g let damage through; %g plate..."), G->vr_ars_n, G->vr_ars_fails, G->vr_ars_noline).bits ())));
 		// time - vr_ars_t0));
-		qc::VR_Test_Print(QI(bi::sprintf (QSTRS(60465, "agarmor shot test: %g projectiles missed the body; %.1f s of..."), G->vr_ars_missed, G->time - G->vr_ars_t0).bits ()));
+		qc::VR_Test_Print(Str (QI(bi::sprintf (QSTRS(60465, "agarmor shot test: %g projectiles missed the body; %.1f s of..."), G->vr_ars_missed, G->time - G->vr_ars_t0).bits ())));
 		// VR_ART_Check(vr_ars_noline <= 4, sprintf("a clear line to most plates' faces (%g of 40 without)", vr_ars_noline));
 		t0 = G->vr_ars_noline <= 4.0f;
 		bi::sprintf (QSTRS(60466, "a clear line to most plates' faces (%g of 40 without)"), G->vr_ars_noline);
-		qc::VR_ART_Check(t0, QI(F(OFS_RETURN)));
+		qc::VR_ART_Check(t0, Str (QI(F(OFS_RETURN))));
 		// VR_ART_Check(vr_ars_missed <= 12, sprintf("most projectiles met the body (%g missed)", vr_ars_missed));
 		t0 = G->vr_ars_missed <= 12.0f;
 		bi::sprintf (QSTRS(60467, "most projectiles met the body (%g missed)"), G->vr_ars_missed);
-		qc::VR_ART_Check(t0, QI(F(OFS_RETURN)));
+		qc::VR_ART_Check(t0, Str (QI(F(OFS_RETURN))));
 		// VR_ARS_End();
 		qc::VR_ARS_End();
 		// return;
@@ -1071,15 +1071,15 @@ void VR_ARS_Frame (float request)
 		if (G->vr_ars_step == 0.0f)
 		{
 			// VR_AgArmor_Give(b, 0, 0);
-			qc::VR_AgArmor_Give(b, 0.0f, 0.0f);
+			qc::VR_AgArmor_Give(Ent (b), 0.0f, 0.0f);
 			// b.health = 1;
 			Ent (b).set (&qfields::health, 1.0f);
 			// T_Damage(b, p, p, 5);
-			qc::T_Damage(b, p, p, 5.0f);
+			qc::T_Damage(Ent (b), Ent (p), Ent (p), 5.0f);
 			// VR_ART_Check(b.health <= 0, sprintf("killed (health %g)", b.health));
 			t0 = E(b)->health <= 0.0f;
 			bi::sprintf (QSTRS(60468, "killed (health %g)"), E(b)->health);
-			qc::VR_ART_Check(t0, QI(F(OFS_RETURN)));
+			qc::VR_ART_Check(t0, Str (QI(F(OFS_RETURN))));
 			// vr_ars_step = 1;
 			G->vr_ars_step = 1.0f;
 			// return;
@@ -1116,7 +1116,7 @@ void VR_ARS_Frame (float request)
 			{
 				// VR_ART_Check(FALSE, sprintf("timed out: the ragdoll at rest (shot %g)", vr_ars_n));
 				bi::sprintf (QSTRS(60469, "timed out: the ragdoll at rest (shot %g)"), G->vr_ars_n);
-				qc::VR_ART_Check(G->cVR_OffHand, QI(F(OFS_RETURN)));
+				qc::VR_ART_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
 				// VR_ARS_End();
 				qc::VR_ARS_End();
 				// return;
@@ -1126,7 +1126,7 @@ void VR_ARS_Frame (float request)
 			if (G->vr_ars_n == 1.0f)
 			{
 				// VR_AgArmor_Give(b, 3, 1023); // (the second shot: its plates on, on its ragdoll)
-				qc::VR_AgArmor_Give(b, 3.0f, 1023.0f);
+				qc::VR_AgArmor_Give(Ent (b), 3.0f, 1023.0f);
 				// if(cvar_hget(cvarh_vr_agarmor_debug))
 				t0 = qbi::cvar_hget(G->cvarh_vr_agarmor_debug) != 0.0f;
 				if (QI(t0))
@@ -1136,7 +1136,7 @@ void VR_ARS_Frame (float request)
 				}
 				// vr_ars_dir = -VR_ARS_Line(b, 6);
 			}
-			G->vr_ars_dir = glm::vec3(0.0f, 0.0f, 0.0f) - qc::VR_ARS_Line(b, 6.0f);
+			G->vr_ars_dir = glm::vec3(0.0f, 0.0f, 0.0f) - qc::VR_ARS_Line(Ent (b), 6.0f);
 			// pb = vr_ars_lineat;
 			pb = G->vr_ars_lineat;
 			// vr_ars_dir = vr_ars_dir == '0 0 0' ? normalize([pb_x - p.origin_x, pb_y - p.origin_y, 0]) : vr_ars_dir;
@@ -1154,11 +1154,11 @@ void VR_ARS_Frame (float request)
 			}
 			G->vr_ars_dir = ternary;
 			// vr_ars_v1 = VR_ARS_PartsVel(b);
-			G->vr_ars_v1 = qc::VR_ARS_PartsVel(b);
+			G->vr_ars_v1 = qc::VR_ARS_PartsVel(Ent (b));
 			// vr_ars_hp0 = VR_ARS_Pool(b);
-			G->vr_ars_hp0 = qc::VR_ARS_Pool(b);
+			G->vr_ars_hp0 = qc::VR_ARS_Pool(Ent (b));
 			// float sb = VR_AgArmor_PushScale(b, pb, vr_ars_dir);
-			sb = qc::VR_AgArmor_PushScale(b, pb, G->vr_ars_dir);
+			sb = qc::VR_AgArmor_PushScale(Ent (b), pb, G->vr_ars_dir);
 			// float want = vr_ars_n == 1 ? cvar_hget(cvarh_vr_agarmor_impulse) : 1;
 			if (G->vr_ars_n == 1.0f)
 			{
@@ -1173,7 +1173,7 @@ void VR_ARS_Frame (float request)
 			// VR_ART_Check(sb == want, sprintf("shot %g: the push's scale %g (%g)", vr_ars_n, sb, want));
 			t0 = sb == want;
 			bi::sprintf (QSTRS(60470, "shot %g: the push's scale %g (%g)"), G->vr_ars_n, sb, want);
-			qc::VR_ART_Check(t0, QI(F(OFS_RETURN)));
+			qc::VR_ART_Check(t0, Str (QI(F(OFS_RETURN))));
 			// entity oldself = self;
 			oldself = G->self.ofs ();
 			// self = p;
@@ -1192,7 +1192,7 @@ void VR_ARS_Frame (float request)
 			return;
 		}
 		// float g = (VR_ARS_PartsVel(b) - vr_ars_v1) * vr_ars_dir;
-		QSETV(OFS_RETURN, qc::VR_ARS_PartsVel(b));
+		QSETV(OFS_RETURN, qc::VR_ARS_PartsVel(Ent (b)));
 		g_ = qdot(QV(OFS_RETURN) - G->vr_ars_v1, G->vr_ars_dir);
 		// if(vr_ars_n == 0)
 		if (G->vr_ars_n == 0.0f)
@@ -1212,11 +1212,11 @@ void VR_ARS_Frame (float request)
 		k = qbi::cvar_hget(G->cvarh_vr_agarmor_impulse);
 		// vr_ars_h0, g, g / max(0.01, vr_ars_h0), k, vr_ars_hp0 - VR_ARS_Pool(b)));
 		t0 = g_ / qbi::max_(0.00999999978f, G->vr_ars_h0);
-		F(OFS_RETURN) = qc::VR_ARS_Pool(b);
-		qc::VR_Test_Print(QI(bi::sprintf (QSTRS(60471, "agarmor shot test: the parts' gain: bare %.1f u/s, armoured ..."), G->vr_ars_h0, g_, t0, k, G->vr_ars_hp0 - F(OFS_RETURN)).bits ()));
+		F(OFS_RETURN) = qc::VR_ARS_Pool(Ent (b));
+		qc::VR_Test_Print(Str (QI(bi::sprintf (QSTRS(60471, "agarmor shot test: the parts' gain: bare %.1f u/s, armoured ..."), G->vr_ars_h0, g_, t0, k, G->vr_ars_hp0 - F(OFS_RETURN)).bits ())));
 		// VR_ART_Check(vr_ars_hp0 - VR_ARS_Pool(b) > 0, "the armoured thigh's plate took the slug");
-		F(OFS_RETURN) = qc::VR_ARS_Pool(b);
-		qc::VR_ART_Check(float((G->vr_ars_hp0 - F(OFS_RETURN)) > 0.0f), QSTR(60472, "the armoured thigh's plate took the slug"));
+		F(OFS_RETURN) = qc::VR_ARS_Pool(Ent (b));
+		qc::VR_ART_Check(float((G->vr_ars_hp0 - F(OFS_RETURN)) > 0.0f), Str (QSTR(60472, "the armoured thigh's plate took the slug")));
 		// VR_ARS_End();
 		qc::VR_ARS_End();
 		// return;
@@ -1235,12 +1235,12 @@ void VR_ARS_Frame (float request)
 		to = (E(g__77517)->absmin + E(g__77517)->absmax) * 0.5f;
 		// vr_ars_proj = VR_AgArmor_DebrisAt(g, 0, from + normalize(to - from) * 32, '0 0 0', '0 0 0');
 		v0 = qbi::normalize(to - from) * 32.0f;
-		G->vr_ars_proj = Ent (qc::VR_AgArmor_DebrisAt(g__77517, 0.0f, from + v0, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f)));
+		G->vr_ars_proj = Ent (qc::VR_AgArmor_DebrisAt(Ent (g__77517), 0.0f, from + v0, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f)));
 		// if(vr_ars_proj == world)
 		if (G->vr_ars_proj == G->world)
 		{
 			// VR_ART_Check(FALSE, "a plate's debris made");
-			qc::VR_ART_Check(G->cVR_OffHand, QSTR(60473, "a plate's debris made"));
+			qc::VR_ART_Check(G->cVR_OffHand, Str (QSTR(60473, "a plate's debris made")));
 			// VR_ARS_End();
 			qc::VR_ARS_End();
 			// return;
@@ -1252,14 +1252,14 @@ void VR_ARS_Frame (float request)
 		t1 = QI(bi::propvalue (G->vr_ars_proj, QSTRS(54355, "melee_dmg")));
 		bi::propvalue (G->vr_ars_proj, QSTRS(54238, "mass"));
 		bi::sprintf (QSTRS(60474, "a plate in the fist has a prop's blow (Melee Damage x %g, %g..."), t1, F(OFS_RETURN));
-		qc::VR_ART_Check(t0, QI(F(OFS_RETURN)));
+		qc::VR_ART_Check(t0, Str (QI(F(OFS_RETURN))));
 		// entity oldself2 = self;
 		oldself2 = G->self.ofs ();
 		// self = p;
 		G->self = Ent (p);
 		// VR_Carry_Throw(vr_ars_proj, normalize(to - from) * 700);
 		v0 = qbi::normalize(to - from) * 700.0f;
-		qc::VR_Carry_Throw(G->vr_ars_proj.ofs (), v0);
+		qc::VR_Carry_Throw(G->vr_ars_proj, v0);
 		// self = oldself2;
 		G->self = Ent (oldself2);
 		// vr_ars_h0 = g.health;
@@ -1280,7 +1280,7 @@ void VR_ARS_Frame (float request)
 	// VR_ART_Check(g.health < vr_ars_h0, sprintf("the thrown plate hurt the grunt (%g, else timed out)", vr_ars_h0 - g.health));
 	t0 = E(g__77517)->health < G->vr_ars_h0;
 	bi::sprintf (QSTRS(60475, "the thrown plate hurt the grunt (%g, else timed out)"), G->vr_ars_h0 - E(g__77517)->health);
-	qc::VR_ART_Check(t0, QI(F(OFS_RETURN)));
+	qc::VR_ART_Check(t0, Str (QI(F(OFS_RETURN))));
 	// VR_ARS_End();
 	qc::VR_ARS_End();
 	// };
@@ -1293,7 +1293,7 @@ namespace qct
 void VR_ARS_NoPain ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_ARS_NoPain (I(OFS_PARM0), F(OFS_PARM1));
+	qc::VR_ARS_NoPain (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void VR_ARS_Body ()
@@ -1304,23 +1304,23 @@ void VR_ARS_Body ()
 void VR_ARS_Still ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_ARS_Still (I(OFS_PARM0));
+	qc::VR_ARS_Still (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_ARS_Pool ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_ARS_Pool (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_ARS_Pool (Ent (I(OFS_PARM0)));
 }
 void VR_ARS_Meets ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_ARS_Meets (I(OFS_PARM0), F(OFS_PARM1), QV(OFS_PARM2), QV(OFS_PARM3));
+	F(OFS_RETURN) = qc::VR_ARS_Meets (Ent (I(OFS_PARM0)), F(OFS_PARM1), QV(OFS_PARM2), QV(OFS_PARM3));
 }
 void VR_ARS_Line ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_ARS_Line (I(OFS_PARM0), F(OFS_PARM1));
+	const glm::vec3 r = qc::VR_ARS_Line (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QSETV(OFS_RETURN, r);
 }
 void VR_ARS_WeaponName ()
@@ -1348,7 +1348,7 @@ void VR_ARS_End ()
 void VR_ARS_PartsVel ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_ARS_PartsVel (I(OFS_PARM0));
+	const glm::vec3 r = qc::VR_ARS_PartsVel (Ent (I(OFS_PARM0)));
 	QSETV(OFS_RETURN, r);
 }
 void VR_ARS_Frame ()

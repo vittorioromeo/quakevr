@@ -277,16 +277,16 @@ void ad_fish_melee ()
 		ad_ldmg = 1.0f;
 	}
 	// sound (self, ad_CHAN_VOICE, "fish/bite.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(61966, "fish/bite.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(61966, "fish/bite.wav")), 1.0f, G->TRUE_);
 	// ad_T_Damage (self.enemy, self, self, ad_ldmg, ad_DAMARMOR);
-	qc::ad_T_Damage(QI(E(G->self)->enemy.bits ()), G->self.ofs (), G->self.ofs (), ad_ldmg, G->TRUE_);
+	qc::ad_T_Damage(Ent (QI(E(G->self)->enemy.bits ())), G->self, G->self, ad_ldmg, G->TRUE_);
 	// if (self.ad_poisonous) ad_PoisonDeBuff(self.enemy);
 	if (E(G->self)->ad_poisonous != 0.0f)
 	{
-		qc::ad_PoisonDeBuff(QI(E(G->self)->enemy.bits ()));
+		qc::ad_PoisonDeBuff(Ent (QI(E(G->self)->enemy.bits ())));
 	}
 	// ad_spawn_touchblood (self, self.enemy, ad_ldmg*3);
-	qc::ad_spawn_touchblood(G->self.ofs (), QI(E(G->self)->enemy.bits ()), ad_ldmg * 3.0f);
+	qc::ad_spawn_touchblood(G->self, Ent (QI(E(G->self)->enemy.bits ())), ad_ldmg * 3.0f);
 	// };
 }
 
@@ -441,7 +441,7 @@ void ad_f_painS1 ()
 }
 
 // ad/ad_mon_fish.qc:166
-void ad_fish_pain (int, int, float)
+void ad_fish_pain (Ent, Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_fish_pain);
@@ -553,7 +553,7 @@ void ad_fish_die ()
 		// self.ad_walkframe = 0;
 		game::self ().set (&qfields::ad_walkframe, 0.0f);
 		// sound (self, ad_CHAN_VOICE, "fish/death.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(61967, "fish/death.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(61967, "fish/death.wav")), 1.0f, G->TRUE_);
 		// if (self.spawnflags & ad_MON_FISH_SMALL) ad_f_deathS1();
 		if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 		{
@@ -814,7 +814,7 @@ void ad_f_painS1 ()
 void ad_fish_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_fish_pain (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	qc::ad_fish_pain (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void ad_f_deathend ()

@@ -62,7 +62,7 @@ void AD_Test (float request)
 	if (request >= 10.0f)
 	{
 		// AD_RulesTest(request, p); // (the follow-ups' tests, any map: vr_ad_player.qc)
-		qc::AD_RulesTest(request, p);
+		qc::AD_RulesTest(request, Ent (p));
 		// return;
 		return;
 	}
@@ -141,13 +141,13 @@ void AD_Test (float request)
 		t0 = E(p)->weapon;
 		// AD_UpgradeCode(p.weaponinst), WeaponIdToWeaponName(VRGetEntWeapon(p, cVR_OffHand)), AD_UpgradeCode(p.weaponinst2)));
 		t2 = QF (qc::WeaponIdToWeaponName(t0 + (E(p)->weapon2 * 0.0f)));
-		t3 = qc::AD_UpgradeCode(QI(E(p)->weaponinst.bits ()));
+		t3 = qc::AD_UpgradeCode(E(p)->weaponinst);
 		t6 = E(p)->weapon2;
 		t7 = QI(QF (qc::WeaponIdToWeaponName((E(p)->weapon * 0.0f) + t6)));
-		F(OFS_RETURN) = qc::AD_UpgradeCode(QI(E(p)->weaponinst2.bits ()));
+		F(OFS_RETURN) = qc::AD_UpgradeCode(E(p)->weaponinst2);
 		bi::bprint (bi::sprintf (QSTRS(70400, "adtest: upgrades: main hand %s (%g), off hand %s (%g), "), t2, t3, t7, F(OFS_RETURN)));
 		// bprint(sprintf("packed with the holsters' %g; player's own %g\n", AD_PackWeaponUpgrades(p),
-		F(OFS_RETURN) = qc::AD_PackWeaponUpgrades(p);
+		F(OFS_RETURN) = qc::AD_PackWeaponUpgrades(Ent (p));
 		// p.ad_moditems & (ad_IT_UPGRADE_AXE | ad_IT_UPGRADE_SSG | ad_IT_UPGRADE_LG)));
 		bi::bprint (bi::sprintf (QSTRS(70401, "packed with the holsters' %g; player's own %g\n"), F(OFS_RETURN), (float)((int)E(p)->ad_moditems & (int)4162.0f)));
 		// return;
@@ -194,7 +194,7 @@ void AD_Test (float request)
 		// p.ad_moditems = p.ad_moditems | ad_IT_UPGRADE_AXE | ad_IT_UPGRADE_SSG | ad_IT_UPGRADE_LG;
 		Ent (p).set (&qfields::ad_moditems, (float)((int)(float)((int)(float)((int)E(p)->ad_moditems | (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_) | (int)G->VR_ATT_DAGGER_) | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 		// AD_UpgradesToWeapons(p);
-		qc::AD_UpgradesToWeapons(p);
+		qc::AD_UpgradesToWeapons(Ent (p));
 		// AD_Test(6);
 		qc::AD_Test(6.0f);
 		// return;
@@ -223,7 +223,7 @@ void AD_Test (float request)
 		Ent (p).set (&qfields::ammo_cells, 50.0f);
 		// VRGiveEntWeapon(p, cVR_MainHand, wid, 0, WeaponIdToBaseClipSize(wid));
 		F(OFS_RETURN) = qc::WeaponIdToBaseClipSize(wid);
-		qc::VRGiveEntWeapon(p, G->TRUE_, wid, 0.0f, F(OFS_RETURN));
+		qc::VRGiveEntWeapon(Ent (p), G->TRUE_, wid, 0.0f, F(OFS_RETURN));
 		// p.weaponinst.wi_adup = AD_UpgradeFor(wid); // (that weapon upgraded)
 		t2 = E(p)->weaponinst.bits ();
 		F(OFS_RETURN) = qc::AD_UpgradeFor(wid);
@@ -292,10 +292,10 @@ void AD_Test (float request)
 		}
 		t2 = after - before;
 		// VRGetEntWeaponClip(p, cVR_MainHand)));
-		F(OFS_RETURN) = qc::VRGetEntWeaponClip(p, G->TRUE_);
+		F(OFS_RETURN) = qc::VRGetEntWeaponClip(Ent (p), G->TRUE_);
 		bi::bprint (bi::sprintf (QSTRS(70406, "adtest: %s fired %g projectiles; reserve shells %g -> %g, ce..."), ternary_77514, t2, shells, E(p)->ammo_shells, cells, E(p)->ammo_cells, F(OFS_RETURN)));
 		// bprint(sprintf("adtest: AD's pellets %g, Shadow Axe x%g\n", AD_Pellets(p), AD_AxeScale(cVR_MainHand)));
-		t2 = qc::AD_Pellets(p);
+		t2 = qc::AD_Pellets(Ent (p));
 		bi::bprint (bi::sprintf (QSTRS(70407, "adtest: AD's pellets %g, Shadow Axe x%g\n"), t2, qc::AD_AxeScale(G->TRUE_)));
 		// if(request == 4)
 		if (request == 4.0f)
@@ -319,7 +319,7 @@ void AD_Test (float request)
 
 #ifdef QVR_TESTS
 // vr_ad_bridge_test.qc:119
-float AD_TestWaiting (int e)
+float AD_TestWaiting (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_TestWaiting);
@@ -347,7 +347,7 @@ float AD_TestWaiting (int e)
 #endif
 
 // vr_ad_bridge_test.qc:127
-float AD_HasMelee (int e)
+float AD_HasMelee (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_HasMelee);
@@ -358,7 +358,7 @@ float AD_HasMelee (int e)
 }
 
 // vr_ad_bridge_test.qc:133
-float AD_HasMissile (int e)
+float AD_HasMissile (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_HasMissile);
@@ -369,7 +369,7 @@ float AD_HasMissile (int e)
 }
 
 // vr_ad_bridge_test.qc:139
-float AD_IsBoss (int e)
+float AD_IsBoss (Ent e)
 {
 	const FnFrame frame (fnum::AD_IsBoss);
 	float t0;
@@ -380,7 +380,7 @@ float AD_IsBoss (int e)
 
 #ifdef QVR_TESTS
 // vr_ad_bridge_test.qc:146
-float AD_TestWake (int p)
+float AD_TestWake (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_TestWake);
@@ -388,7 +388,7 @@ float AD_TestWake (int p)
 	float t0;
 	int t1 = I(86613); // (read before written on a path: the VM's slot)
 	// if(!AD_Run(self) || !self.ad_th_run)
-	t0 = !qc::AD_Run(G->self.ofs ());
+	t0 = !qc::AD_Run(G->self);
 	if (!QI(t0))
 	{
 		t1 = QI(!(self->ad_th_run));
@@ -399,7 +399,7 @@ float AD_TestWake (int p)
 		return 0.0f;
 	}
 	// self.enemy = p;
-	self.set (&qfields::enemy, Ent (p));
+	self.set (&qfields::enemy, p);
 	// ad_FoundTarget();
 	qc::ad_FoundTarget();
 	// return TRUE;
@@ -421,29 +421,29 @@ void AD_Test ()
 void AD_TestWaiting ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::AD_TestWaiting (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::AD_TestWaiting (Ent (I(OFS_PARM0)));
 }
 #endif
 void AD_HasMelee ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::AD_HasMelee (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::AD_HasMelee (Ent (I(OFS_PARM0)));
 }
 void AD_HasMissile ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::AD_HasMissile (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::AD_HasMissile (Ent (I(OFS_PARM0)));
 }
 void AD_IsBoss ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::AD_IsBoss (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::AD_IsBoss (Ent (I(OFS_PARM0)));
 }
 #ifdef QVR_TESTS
 void AD_TestWake ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::AD_TestWake (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::AD_TestWake (Ent (I(OFS_PARM0)));
 }
 #endif
 } // namespace qct

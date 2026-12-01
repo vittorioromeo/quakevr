@@ -36,7 +36,7 @@ namespace qc
 {
 
 // vr_foegrab.qc:15
-float VR_FoeGrab_Size (int m)
+float VR_FoeGrab_Size (Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FoeGrab_Size);
@@ -69,13 +69,13 @@ float VR_FoeGrab_Size (int m)
 }
 
 // vr_foegrab.qc:34
-float VR_FoeGrab_Strength (int m, float, float)
+float VR_FoeGrab_Strength (Ent m, float, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FoeGrab_Strength);
 	float s, own, light, heavy, size, ternary, ternary_77508, t0;
 	// float own = monstergroupget(m, MGP_HOLD); // (its monster group's, Combat > Monster Groups; below 0: as below)
-	own = bi::monstergroupget (Ent (m), G->VR_MELEE_JUMP_);
+	own = bi::monstergroupget (m, G->VR_MELEE_JUMP_);
 	// if(own >= 0)
 	if (own >= 0.0f)
 	{
@@ -130,7 +130,7 @@ float VR_FoeGrab_Strength (int m, float, float)
 }
 
 // vr_foegrab.qc:59
-float VR_FoeGrab_Taken (int m, float xHand, float)
+float VR_FoeGrab_Taken (Ent m, float xHand, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FoeGrab_Taken);
@@ -161,17 +161,17 @@ float VR_FoeGrab_Taken (int m, float xHand, float)
 		if (t0)
 		{
 			// VR_Stealth_Log(m, "touched (held)");
-			qc::VR_Stealth_Log(m, QSTR(56401, "touched (held)"));
+			qc::VR_Stealth_Log(m, game::Str (QSTR(56401, "touched (held)")));
 		}
 		// VR_Stealth_Spot(m, self);
-		qc::VR_Stealth_Spot(m, G->self.ofs ());
+		qc::VR_Stealth_Spot(m, G->self);
 	}
 	// return 0;
 	return 0.0f;
 }
 
 // vr_foegrab.qc:75
-float VR_FoeGrab_Released (int, float xHand, float xWhy)
+float VR_FoeGrab_Released (Ent, float xHand, float xWhy)
 {
 	const FnFrame frame (fnum::VR_FoeGrab_Released);
 	// if(xWhy == 1 || xWhy == 2)
@@ -199,21 +199,21 @@ namespace qct
 void VR_FoeGrab_Size ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_FoeGrab_Size (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_FoeGrab_Size (Ent (I(OFS_PARM0)));
 }
 void VR_FoeGrab_Strength ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_FoeGrab_Strength (I(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2));
+	F(OFS_RETURN) = qc::VR_FoeGrab_Strength (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2));
 }
 void VR_FoeGrab_Taken ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_FoeGrab_Taken (I(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2));
+	F(OFS_RETURN) = qc::VR_FoeGrab_Taken (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2));
 }
 void VR_FoeGrab_Released ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_FoeGrab_Released (I(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2));
+	F(OFS_RETURN) = qc::VR_FoeGrab_Released (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2));
 }
 } // namespace qct

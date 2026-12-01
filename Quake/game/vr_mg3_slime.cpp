@@ -49,7 +49,7 @@ void MG3_Slime_Explode ()
 	const Ent self = game::self ();
 	glm::vec3 v0, v1;
 	// sound(self, CHAN_VOICE, "blob/death1.wav", 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(62050, "blob/death1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(62050, "blob/death1.wav")), 1.0f, G->TRUE_);
 	// self.origin = self.origin - 8 * normalize(self.velocity);
 	v0 = self->origin;
 	v1 = 8.0f * qbi::normalize(self->velocity);
@@ -122,7 +122,7 @@ void MG3_Slime_BlobTouch ()
 		// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
 		qc::VR_Proj_Begin(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
 		// T_RadiusDamage(self, self, 120, world);
-		qc::T_RadiusDamage(G->self.ofs (), G->self.ofs (), 120.0f, G->world.ofs ());
+		qc::T_RadiusDamage(G->self, G->self, 120.0f, G->world);
 		// MG3_Slime_Explode();
 		qc::MG3_Slime_Explode();
 		// return;

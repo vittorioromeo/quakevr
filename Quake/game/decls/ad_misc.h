@@ -2,6 +2,7 @@
 // (Split from game_funcs.h, includes-4: a game file includes the decls headers of the functions it calls, its own
 // group's first; a new function's declaration goes in its file's group: docs/vr-port/CODE_STYLE.md.)
 #pragma once
+#include "../game_types_fwd.h"
 #include <glm/vec3.hpp>
 
 namespace qc
@@ -80,7 +81,7 @@ void ad_misc_builtineffects_reset ();
 void ad_misc_builtineffects_setup ();
 void ad_misc_builtineffects ();
 void ad_misc_corpse_die ();
-void ad_misc_corpse_pain (int, int, float);
+void ad_misc_corpse_pain (game::Ent, game::Ent, float);
 void ad_misc_corpse_on ();
 void ad_misc_corpse_off ();
 void ad_misc_corpse_setup ();
@@ -120,11 +121,11 @@ float ad_misc_model_RandomRange (float, float);
 void ad_misc_model ();
 void ad_misc_gtkmodel ();
 void ad_mapobject_custom ();
-void ad_camera_controller_cshift (int, glm::vec3, float);
+void ad_camera_controller_cshift (game::Ent, glm::vec3, float);
 void ad_camera_tracking_finish ();
-void ad_camera_reset_buttons (int);
-float ad_camera_check_buttons (int);
-void ad_camera_check_skip (int);
+void ad_camera_reset_buttons (game::Ent);
+float ad_camera_check_buttons (game::Ent);
+void ad_camera_check_skip (game::Ent);
 float ad_camera_check_anglezero (float, float);
 float ad_bezier_axis (float, float, float, float);
 glm::vec3 ad_bezier_curve (glm::vec3, glm::vec3, glm::vec3, float, float);
@@ -136,9 +137,9 @@ void ad_misc_camera_use ();
 float ad_misc_camera_colrange (float);
 void ad_misc_camera_colcheck (glm::vec3);
 void ad_misc_camera ();
-void ad_misc_camera_str (float, int, int);
-void ad_misc_camera_float (float, int, float);
-void ad_misc_camera_vec (float, int, glm::vec3);
+void ad_misc_camera_str (float, game::Str, game::Str);
+void ad_misc_camera_float (float, game::Str, float);
+void ad_misc_camera_vec (float, game::Str, glm::vec3);
 void ad_misc_camera_filewrite ();
 void ad_book_idleb1 ();
 void ad_book_idleb2 ();
@@ -242,9 +243,9 @@ void ad_misc_textbook ();
 void ad_info_bookcont_setup ();
 void ad_misc_textstoryctrl ();
 void ad_misc_textstory ();
-void ad_misc_targetdummy_trigger (float, int);
+void ad_misc_targetdummy_trigger (float, game::Str);
 void ad_misc_targetdummy_stand ();
-void ad_misc_targetdummy_pain (int, int, float);
+void ad_misc_targetdummy_pain (game::Ent, game::Ent, float);
 void ad_misc_targetdummy ();
 void ad_misc_targetnumber_dispno ();
 void ad_misc_targetnumber_use ();

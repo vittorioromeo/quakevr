@@ -453,7 +453,7 @@ void ad_raind_melee ()
 		return;
 	}
 	// sound(self, ad_CHAN_WEAPON, self.ad_pain_sound, ad_TRUE, ad_TRUE);
-	qc::sound(G->self.ofs (), G->TRUE_, QI(E(G->self)->ad_pain_sound.bits ()), G->TRUE_, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, Str (QI(E(G->self)->ad_pain_sound.bits ())), G->TRUE_, G->TRUE_);
 	// ad_ldmg = (random() + random() + random()) * 3;
 	t0 = QI(qbi::random());
 	t0 = QI(QF(t0) + qbi::random());
@@ -465,9 +465,9 @@ void ad_raind_melee ()
 		ad_ldmg = 1.0f;
 	}
 	// ad_T_Damage (self.enemy, self, self, ad_ldmg, ad_DAMARMOR);
-	qc::ad_T_Damage(QI(E(G->self)->enemy.bits ()), G->self.ofs (), G->self.ofs (), ad_ldmg, G->TRUE_);
+	qc::ad_T_Damage(Ent (QI(E(G->self)->enemy.bits ())), G->self, G->self, ad_ldmg, G->TRUE_);
 	// ad_spawn_touchblood (self, self.enemy, ad_ldmg*3);
-	qc::ad_spawn_touchblood(G->self.ofs (), QI(E(G->self)->enemy.bits ()), ad_ldmg * 3.0f);
+	qc::ad_spawn_touchblood(G->self, Ent (QI(E(G->self)->enemy.bits ())), ad_ldmg * 3.0f);
 	// };
 }
 
@@ -554,13 +554,13 @@ void ad_raind_attack (glm::vec3 ad_sideofs)
 	if (self->lefty == 0.0f)
 	{
 		// sound (self, ad_CHAN_WEAPON, "xmas/raindeer/attack1.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(69722, "xmas/raindeer/attack1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, Str (QSTR(69722, "xmas/raindeer/attack1.wav")), 1.0f, G->TRUE_);
 		// else
 		// sound (self, ad_CHAN_WEAPON, "xmas/raindeer/attack2.wav", 1, ad_ATTN_NORM);
 	}
 	else
 	{
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(69723, "xmas/raindeer/attack2.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, Str (QSTR(69723, "xmas/raindeer/attack2.wav")), 1.0f, G->TRUE_);
 		// self.lefty = 1 - self.lefty;
 	}
 	self.set (&qfields::lefty, 1.0f - self->lefty);
@@ -721,7 +721,7 @@ void ad_raind_pain4 ()
 }
 
 // ad/ad_mon_xmas_raindeer.qc:170
-void ad_raind_pain (int, int ad_attacker, float ad_damage)
+void ad_raind_pain (Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_raind_pain);
@@ -732,7 +732,7 @@ void ad_raind_pain (int, int ad_attacker, float ad_damage)
 	if (self->ad_pain_check > 0.0f)
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_pain_sound.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
 		// if (self.ad_pain_check == 1) ad_raind_pain1 ();
 		if (self->ad_pain_check == 1.0f)
 		{
@@ -761,7 +761,7 @@ void ad_raind_explode ()
 	const FnFrame frame (fnum::ad_raind_explode);
 	int t0;
 	// ad_entity_hide (self);
-	qc::ad_entity_hide(G->self.ofs ());
+	qc::ad_entity_hide(G->self);
 	// self.max_health = ad_MON_GIBFOUNTAIN;
 	game::self ().set (&qfields::max_health, G->CONTENT_WATER_);
 	// self.health = -100;
@@ -780,10 +780,10 @@ void ad_raind_explode ()
 	if (E(G->self)->ad_death_dmg > 0.0f)
 	{
 		// ad_T_RadiusDamage (self, self, self.ad_death_dmg, world, ad_DAMAGEALL);
-		qc::ad_T_RadiusDamage(G->self.ofs (), G->self.ofs (), E(G->self)->ad_death_dmg, G->world.ofs (), G->FL_CLIENT_);
+		qc::ad_T_RadiusDamage(G->self, G->self, E(G->self)->ad_death_dmg, G->world, G->FL_CLIENT_);
 	}
 	// ad_SpawnExplosion(ad_EXPLODE_BIG, self.origin, self.ad_death_sound);
-	qc::ad_SpawnExplosion(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, E(G->self)->origin, QI(E(G->self)->ad_death_sound.bits ()));
+	qc::ad_SpawnExplosion(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, E(G->self)->origin, Str (QI(E(G->self)->ad_death_sound.bits ())));
 	// ad_SpawnProjectileSmoke(self.origin, 200, 250, 100);
 	qc::ad_SpawnProjectileSmoke(E(G->self)->origin, 200.0f, 250.0f, 100.0f);
 	// ad_SpawnProjectileSmoke(self.origin, 200, 250, 100);
@@ -1293,7 +1293,7 @@ void ad_raind_pain4 ()
 void ad_raind_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_raind_pain (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	qc::ad_raind_pain (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void ad_raind_explode ()

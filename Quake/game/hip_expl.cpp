@@ -63,16 +63,16 @@ void exploder_fire ()
 	if (E(G->self)->dmg < 120.0f)
 	{
 		// sound(self , CHAN_AUTO, "misc/shortexp.wav", self.volume, self.speed);
-		qc::sound(G->self.ofs (), G->cVR_OffHand, QSTR(61174, "misc/shortexp.wav"), E(G->self)->volume, E(G->self)->speed);
+		qc::sound(G->self, G->cVR_OffHand, game::Str (QSTR(61174, "misc/shortexp.wav")), E(G->self)->volume, E(G->self)->speed);
 		// else
 		// sound(self , CHAN_AUTO, "misc/longexpl.wav", self.volume, self.speed);
 	}
 	else
 	{
-		qc::sound(G->self.ofs (), G->cVR_OffHand, QSTR(61175, "misc/longexpl.wav"), E(G->self)->volume, E(G->self)->speed);
+		qc::sound(G->self, G->cVR_OffHand, game::Str (QSTR(61175, "misc/longexpl.wav")), E(G->self)->volume, E(G->self)->speed);
 		// T_RadiusDamage(self, self.owner, self.dmg, other);
 	}
-	qc::T_RadiusDamage(G->self.ofs (), QI(E(G->self)->owner.bits ()), E(G->self)->dmg, G->other.ofs ());
+	qc::T_RadiusDamage(G->self, Ent (QI(E(G->self)->owner.bits ())), E(G->self)->dmg, G->other);
 	// if(self.spawnflags & USE_PARTICLES)
 	if ((float)((int)E(G->self)->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
@@ -216,9 +216,9 @@ void multi_exploder_fire ()
 	t1 = t1 + (F(OFS_RETURN) * (E(G->self)->absmax.z - E(G->self)->absmin.z));
 	QSETF(expl, fld::origin_z, 366968, t1);
 	// sound(expl , CHAN_VOICE, "misc/shortexp.wav", self.volume, self.speed);
-	qc::sound(expl, G->VR_ATT_DAGGER_, QSTR(61174, "misc/shortexp.wav"), E(G->self)->volume, E(G->self)->speed);
+	qc::sound(Ent (expl), G->VR_ATT_DAGGER_, game::Str (QSTR(61174, "misc/shortexp.wav")), E(G->self)->volume, E(G->self)->speed);
 	// T_RadiusDamage(expl, self.owner, self.dmg, other);
-	qc::T_RadiusDamage(expl, QI(E(G->self)->owner.bits ()), E(G->self)->dmg, G->other.ofs ());
+	qc::T_RadiusDamage(Ent (expl), Ent (QI(E(G->self)->owner.bits ())), E(G->self)->dmg, G->other);
 	// if(self.spawnflags & USE_PARTICLES)
 	if ((float)((int)E(G->self)->spawnflags & (int)G->TRUE_) != 0.0f)
 	{

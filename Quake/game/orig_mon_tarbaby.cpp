@@ -654,7 +654,7 @@ void Tar_JumpTouch ()
 			// VR_MeleeBlow_Leap(); // QVR: (printed: vr_enemy_melee_arc_debug)
 			qc::VR_MeleeBlow_Leap();
 			// T_Damage(other, self, self, ldmg);
-			qc::T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), ldmg);
+			qc::T_Damage(G->other, G->self, G->self, ldmg);
 			// if(VR_Leap_BlowEnded())
 			t0 = qc::VR_Leap_BlowEnded() != 0.0f;
 			if (QI(t0))
@@ -663,14 +663,14 @@ void Tar_JumpTouch ()
 				return;
 			}
 			// sound(self, CHAN_WEAPON, "blob/hit1.wav", 1, ATTN_NORM);
-			qc::sound(G->self.ofs (), G->TRUE_, QSTR(62045, "blob/hit1.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->TRUE_, Str (QSTR(62045, "blob/hit1.wav")), 1.0f, G->TRUE_);
 		}
 		// else
 		// sound(self, CHAN_WEAPON, "blob/land1.wav", 1, ATTN_NORM);
 	}
 	else
 	{
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(62046, "blob/land1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, Str (QSTR(62046, "blob/land1.wav")), 1.0f, G->TRUE_);
 		// if(!checkbottom(self))
 	}
 	t0 = bi::checkbottom (G->self);
@@ -891,9 +891,9 @@ void tbaby_die2 ()
 	// void()    tbaby_die2    =[    $exp,        tbaby_run1    ]
 	QCPP_STATE(60.0f, G->tbaby_run1);
 	// T_RadiusDamage(self, self, 120, world);
-	qc::T_RadiusDamage(G->self.ofs (), G->self.ofs (), 120.0f, G->world.ofs ());
+	qc::T_RadiusDamage(G->self, G->self, 120.0f, G->world);
 	// sound(self, CHAN_VOICE, "blob/death1.wav", 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(62050, "blob/death1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(62050, "blob/death1.wav")), 1.0f, G->TRUE_);
 	// self.origin = self.origin - 8*normalize(self.velocity);
 	v0 = E(G->self)->origin;
 	v1 = 8.0f * qbi::normalize(E(G->self)->velocity);
@@ -993,7 +993,7 @@ void tbaby_checknew ()
 }
 
 // orig_mon_tarbaby.qc:254
-void tbaby_mitosis (int, float)
+void tbaby_mitosis (Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::tbaby_mitosis);
@@ -1043,8 +1043,8 @@ void tbaby_mitosis (int, float)
 		// newSpawn.nextthink = time + 0.5;
 		Ent (newSpawn).set (&qfields::nextthink, G->time + 0.5f);
 		// sound(newSpawn, CHAN_VOICE, VR_SoundOr("blob/mytosis.wav", "blob/sight1.wav", "sound/blob/mytosis.wav"), 1, ATTN_NORM);
-		I(OFS_RETURN) = qc::VR_SoundOr(QSTR(62051, "blob/mytosis.wav"), QSTR(53641, "blob/sight1.wav"), QSTR(62052, "sound/blob/mytosis.wav"));
-		qc::sound(newSpawn, G->VR_ATT_DAGGER_, QI(F(OFS_RETURN)), 1.0f, G->TRUE_);
+		I(OFS_RETURN) = qc::VR_SoundOr(Str (QSTR(62051, "blob/mytosis.wav")), Str (QSTR(53641, "blob/sight1.wav")), Str (QSTR(62052, "sound/blob/mytosis.wav")));
+		qc::sound(Ent (newSpawn), G->VR_ATT_DAGGER_, Str (QI(F(OFS_RETURN))), 1.0f, G->TRUE_);
 	}
 	// };
 }
@@ -1088,7 +1088,7 @@ void monster_tarbaby ()
 	// precache_sound2("blob/sight1.wav");
 	bi::precache_sound2 (QSTRS(53641, "blob/sight1.wav"));
 	// precache_sound2(VR_SoundOr("blob/mytosis.wav", "blob/sight1.wav", "sound/blob/mytosis.wav")); // (Rogue's, else the spawn's own)
-	bi::precache_sound2 (Str (QI (QF(qc::VR_SoundOr(QSTR(62051, "blob/mytosis.wav"), QSTR(53641, "blob/sight1.wav"), QSTR(62052, "sound/blob/mytosis.wav"))))));
+	bi::precache_sound2 (Str (QI (QF(qc::VR_SoundOr(Str (QSTR(62051, "blob/mytosis.wav")), Str (QSTR(53641, "blob/sight1.wav")), Str (QSTR(62052, "sound/blob/mytosis.wav")))))));
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE)) && !self.cnt){
 	t0 = !qc::VR_OtherFlags();
 	if (QI(t0))
@@ -1652,7 +1652,7 @@ void tbaby_checknew ()
 void tbaby_mitosis ()
 {
 	float *const qg = qcvm->globals;
-	qc::tbaby_mitosis (I(OFS_PARM0), F(OFS_PARM1));
+	qc::tbaby_mitosis (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void monster_tarbaby ()

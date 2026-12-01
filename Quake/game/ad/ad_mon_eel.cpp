@@ -172,13 +172,13 @@ void ad_eel_plasma ()
 	float t0;
 	glm::vec3 ad_org, ad_dir, v0;
 	// if (VR_AimCone_Wait(ad_eel_plasma, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(G->ad_eel_plasma.num (), G->TRUE_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait(G->ad_eel_plasma, G->TRUE_) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_visblocked_wide(self.enemy, self.ad_attack_offset, '0 0 0')) return;
-	t0 = qc::ad_visblocked_wide(QI(self->enemy.bits ()), self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f)) != 0.0f;
+	t0 = qc::ad_visblocked_wide(self->enemy, self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f)) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -210,7 +210,7 @@ void ad_eel_attack1 ()
 	self.set (&qfields::skin, 1.0f);
 	qc::ad_ai_face();
 	// sound (self, ad_CHAN_VOICE, "eel/attack1.wav", 1, ad_ATTN_NORM);};
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(69015, "eel/attack1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(69015, "eel/attack1.wav")), 1.0f, G->TRUE_);
 }
 
 // ad/ad_mon_eel.qc:69
@@ -411,7 +411,7 @@ void ad_eel_pain7 ()
 }
 
 // ad/ad_mon_eel.qc:97
-void ad_eel_pain (int, int ad_attacker, float ad_damage)
+void ad_eel_pain (Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eel_pain);
@@ -426,7 +426,7 @@ void ad_eel_pain (int, int ad_attacker, float ad_damage)
 	if (self->ad_pain_check > 0.0f)
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_pain_sound.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
 		// if (self.ad_pain_check == 1 || self.ad_pain_check == 2) ad_eel_pain1();
 		t0 = QI(self->ad_pain_check == 1.0f);
 		if (!t0)
@@ -610,7 +610,7 @@ void ad_eel_die ()
 			game::self ().set (&qfields::gravity, 0.25f);
 		}
 		// sound (self, ad_CHAN_BODY, "eel/death1.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(69016, "eel/death1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (QSTR(69016, "eel/death1.wav")), 1.0f, G->TRUE_);
 		// self.ad_bbmins = '-12 -12 -1';
 		game::self ().set (&qfields::ad_bbmins, glm::vec3(-12.0f, -12.0f, -1.0f));
 		// self.ad_bbmaxs = '12 12 12';
@@ -890,7 +890,7 @@ void ad_eel_pain7 ()
 void ad_eel_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_eel_pain (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	qc::ad_eel_pain (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void ad_eel_die1 ()

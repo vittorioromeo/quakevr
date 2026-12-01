@@ -475,7 +475,7 @@ float VR_ARENA_SupplyRoom (glm::vec3 f)
 		return 0.0f;
 	}
 	// return VR_ARENA_BoxBlocker(f + '-24 -24 0', f + '24 24 64', world) == world;
-	I(OFS_RETURN) = qc::VR_ARENA_BoxBlocker(f + glm::vec3(-24.0f, -24.0f, 0.0f), f + glm::vec3(24.0f, 24.0f, 64.0f), G->world.ofs ());
+	I(OFS_RETURN) = qc::VR_ARENA_BoxBlocker(f + glm::vec3(-24.0f, -24.0f, 0.0f), f + glm::vec3(24.0f, 24.0f, 64.0f), G->world);
 	return I(OFS_RETURN) == G->world.ofs ();
 }
 
@@ -590,14 +590,14 @@ glm::vec3 VR_ARENA_ScatterPlace ()
 }
 
 // vr_arena_supply.qc:190
-int VR_ARENA_ListAdd (int xSoFar, int xMore)
+int VR_ARENA_ListAdd (game::Str xSoFar, game::Str xMore)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARENA_ListAdd);
 	// if(xSoFar == "") { return xMore; }
 	if (QCPP_SEQ(xSoFar, QSTR(53425, "")))
 	{
-		return xMore;
+		return xMore.id ();
 	}
 	// return sprintf("%s, %s", xSoFar, xMore);
 	return bi::sprintf (QSTRS(60272, "%s, %s"), xSoFar, xMore).id ();
@@ -642,23 +642,23 @@ int VR_ARENA_SupplyLine ()
 			}
 			ternary = ternary_77501;
 		}
-		s = qc::VR_ARENA_ListAdd(s, ternary);
+		s = qc::VR_ARENA_ListAdd(game::Str (s), game::Str (ternary));
 	}
 	// if(ar_drop_shards == 1) { s = VR_ARENA_ListAdd(s, "an armour shard"); }
 	if (G->ar_drop_shards == 1.0f)
 	{
-		s = qc::VR_ARENA_ListAdd(s, QSTR(72391, "an armour shard"));
+		s = qc::VR_ARENA_ListAdd(game::Str (s), game::Str (QSTR(72391, "an armour shard")));
 		// else if(ar_drop_shards > 1) { s = VR_ARENA_ListAdd(s, sprintf("%g armour shards", ar_drop_shards)); }
 	}
 	else if (G->ar_drop_shards > 1.0f)
 	{
 		bi::sprintf (QSTRS(72392, "%g armour shards"), G->ar_drop_shards);
-		s = qc::VR_ARENA_ListAdd(s, QI(F(OFS_RETURN)));
+		s = qc::VR_ARENA_ListAdd(game::Str (s), game::Str (QI(F(OFS_RETURN))));
 	}
 	// if(ar_dir_drop_mega > 0) { s = VR_ARENA_ListAdd(s, "a megahealth"); }
 	if (G->ar_dir_drop_mega > 0.0f)
 	{
-		s = qc::VR_ARENA_ListAdd(s, QSTR(72393, "a megahealth"));
+		s = qc::VR_ARENA_ListAdd(game::Str (s), game::Str (QSTR(72393, "a megahealth")));
 	}
 	// if(ar_dir_drop_ammo > 0) { s = VR_ARENA_ListAdd(s, ar_dir_drop_ammo > 1 ? sprintf("%g boxes of shells", ar_dir_drop_ammo) : "a box of shells"); }
 	if (G->ar_dir_drop_ammo > 0.0f)
@@ -672,21 +672,21 @@ int VR_ARENA_SupplyLine ()
 		{
 			ternary_77502 = QSTR(60955, "a box of shells");
 		}
-		s = qc::VR_ARENA_ListAdd(s, ternary_77502);
+		s = qc::VR_ARENA_ListAdd(game::Str (s), game::Str (ternary_77502));
 	}
 	// if(ar_dir_drop_power == 9) { s = VR_ARENA_ListAdd(s, "a QUAD DAMAGE"); }
 	switch (qcpp_case(G->ar_dir_drop_power))
 	{
 	case 9:
-		s = qc::VR_ARENA_ListAdd(s, QSTR(72395, "a QUAD DAMAGE"));
+		s = qc::VR_ARENA_ListAdd(game::Str (s), game::Str (QSTR(72395, "a QUAD DAMAGE")));
 		// else if(ar_dir_drop_power == 10) { s = VR_ARENA_ListAdd(s, "a RING OF SHADOWS"); }
 		break;
 	case 10:
-		s = qc::VR_ARENA_ListAdd(s, QSTR(72396, "a RING OF SHADOWS"));
+		s = qc::VR_ARENA_ListAdd(game::Str (s), game::Str (QSTR(72396, "a RING OF SHADOWS")));
 		// else if(ar_dir_drop_power == 11) { s = VR_ARENA_ListAdd(s, "a PENTAGRAM"); }
 		break;
 	case 11:
-		s = qc::VR_ARENA_ListAdd(s, QSTR(72397, "a PENTAGRAM"));
+		s = qc::VR_ARENA_ListAdd(game::Str (s), game::Str (QSTR(72397, "a PENTAGRAM")));
 		break;
 	}
 	// if(s == "") { return ""; }
@@ -846,7 +846,7 @@ void VR_ARENA_ScatterPlace ()
 void VR_ARENA_ListAdd ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_ARENA_ListAdd (I(OFS_PARM0), I(OFS_PARM1));
+	I(OFS_RETURN) = qc::VR_ARENA_ListAdd (game::Str (I(OFS_PARM0)), game::Str (I(OFS_PARM1)));
 }
 void VR_ARENA_SupplyLine ()
 {

@@ -827,9 +827,9 @@ void ad_book_finish ()
 	if ((float)((int)E(self->enemy)->flags & (int)G->FL_CLIENT_) != 0.0f)
 	{
 		// self.enemy.ad_suppressCenterPrint = ad_FALSE;
-		Ent (self->enemy).set (&qfields::ad_suppressCenterPrint, 0.0f);
+		self->enemy.set (&qfields::ad_suppressCenterPrint, 0.0f);
 		// ad_centerprint(self.enemy, "");
-		qc::ad_centerprint(QI(self->enemy.bits ()), QSTR(53425, ""));
+		qc::ad_centerprint(self->enemy, game::Str (QSTR(53425, "")));
 	}
 	// if (self.ad_pain_finished > 0) ad_book_stayopen1();
 	if (self->ad_pain_finished > 0.0f)
@@ -1093,17 +1093,17 @@ void ad_info_book_fade ()
 	if (t0 && t1)
 	{
 		// if (VR_AD_Tint(self.enemy, '0 0 0', self.lip, 0)) return;
-		t0 = qc::VR_AD_Tint(QI(self->enemy.bits ()), glm::vec3(0.0f, 0.0f, 0.0f), self->lip, 0.0f) != 0.0f;
+		t0 = qc::VR_AD_Tint(self->enemy, glm::vec3(0.0f, 0.0f, 0.0f), self->lip, 0.0f) != 0.0f;
 		if (QI(t0))
 		{
 			return;
 		}
 		// stuffcmd(self.enemy, "v_cshift 0 0 0 ");
-		qc::stuffcmd(QI(self->enemy.bits ()), QSTR(68539, "v_cshift 0 0 0 "));
+		qc::stuffcmd(self->enemy, game::Str (QSTR(68539, "v_cshift 0 0 0 ")));
 		// stuffcmd(self.enemy, ftos(self.lip));
-		qc::stuffcmd(QI(self->enemy.bits ()), QI(bi::ftos (self->lip).bits ()));
+		qc::stuffcmd(self->enemy, game::Str (QI(bi::ftos (self->lip).bits ())));
 		// stuffcmd(self.enemy, "\n");
-		qc::stuffcmd(QI(self->enemy.bits ()), QSTR(53510, "\n"));
+		qc::stuffcmd(self->enemy, game::Str (QSTR(53510, "\n")));
 	}
 	// };
 }
@@ -1145,15 +1145,15 @@ void ad_info_book_fadesetup (float ad_fadedir)
 			return;
 		}
 		// self.ad_attachment.enemy = self.enemy;
-		Ent (self->ad_attachment).set (&qfields::enemy, self->enemy);
+		self->ad_attachment.set (&qfields::enemy, self->enemy);
 		// self.ad_attachment.height = ad_fadedir;
-		Ent (self->ad_attachment).set (&qfields::height, ad_fadedir);
+		self->ad_attachment.set (&qfields::height, ad_fadedir);
 		// self.ad_attachment.think = ad_info_book_fade;
-		Ent (self->ad_attachment).set (&qfields::think, G->ad_info_book_fade);
+		self->ad_attachment.set (&qfields::think, G->ad_info_book_fade);
 		// self.ad_attachment.nextthink = time + ad_MISCBOOK_LOOPADVANCE;
-		Ent (self->ad_attachment).set (&qfields::nextthink, G->time + G->ad_FADEMODEL_TIME);
+		self->ad_attachment.set (&qfields::nextthink, G->time + G->ad_FADEMODEL_TIME);
 		// self.ad_attachment.ltime = self.ad_attachment.nextthink;
-		Ent (self->ad_attachment).set (&qfields::ltime, E(self->ad_attachment)->nextthink);
+		self->ad_attachment.set (&qfields::ltime, E(self->ad_attachment)->nextthink);
 	}
 	// };
 }
@@ -1215,13 +1215,13 @@ void ad_info_book_displaystory ()
 		if (E(self->ad_attachment)->height < E(self->ad_attachment)->count)
 		{
 			// self.ad_attachment.count = self.ad_attachment.count + 1;
-			Ent (self->ad_attachment).set (&qfields::count, E(self->ad_attachment)->count + 1.0f);
+			self->ad_attachment.set (&qfields::count, E(self->ad_attachment)->count + 1.0f);
 			// self.ad_attachment.ad_oldenemy = self.ad_attachment.ad_oldenemy.ad_oldenemy;
-			Ent (self->ad_attachment).set (&qfields::ad_oldenemy, E(E(self->ad_attachment)->ad_oldenemy)->ad_oldenemy);
+			self->ad_attachment.set (&qfields::ad_oldenemy, E(E(self->ad_attachment)->ad_oldenemy)->ad_oldenemy);
 		}
 		// self.enemy.ad_suppressCenterPrint = ad_TRUE;
 	}
-	Ent (self->enemy).set (&qfields::ad_suppressCenterPrint, G->TRUE_);
+	self->enemy.set (&qfields::ad_suppressCenterPrint, G->TRUE_);
 	// if (self.cnt == 1) ad_centerprint_msg3(self.enemy, self.message, self.ad_message2, self.ad_message3);
 	if (self->cnt == 1.0f)
 	{
@@ -1241,7 +1241,7 @@ void ad_info_book_displaystory ()
 	if (QI(QCPP_SNE(self->target, QSTR(53425, ""))))
 	{
 		// ad_trigger_strs(self.target, self.enemy);
-		qc::ad_trigger_strs(QI(self->target.bits ()), QI(self->enemy.bits ()));
+		qc::ad_trigger_strs(self->target, self->enemy);
 		// self.target = "";
 		self.set (&qfields::target, game::Str (QSTR(53425, "")));
 	}
@@ -1351,7 +1351,7 @@ void ad_info_book_touch ()
 			// if (self.ad_part_emitter) ad_misc_particle_update(self.ad_part_emitter, ad_PARTICLE_STYLE_OPENBOOK);
 			if (self->ad_part_emitter)
 			{
-				qc::ad_misc_particle_update(QI(self->ad_part_emitter.bits ()), G->ad_BMODTYPE_BRICK6);
+				qc::ad_misc_particle_update(self->ad_part_emitter, G->ad_BMODTYPE_BRICK6);
 			}
 			// ad_info_book_displaystory();
 			qc::ad_info_book_displaystory();
@@ -1402,7 +1402,7 @@ void ad_info_book_on ()
 	// if (self.ad_part_emitter) ad_misc_particle_on(self.ad_part_emitter);
 	if (self->ad_part_emitter)
 	{
-		qc::ad_misc_particle_on(QI(self->ad_part_emitter.bits ()));
+		qc::ad_misc_particle_on(self->ad_part_emitter);
 	}
 	// self.touch = ad_info_book_touch;
 	self.set (&qfields::touch, G->ad_info_book_touch);
@@ -1417,12 +1417,12 @@ void ad_info_book_on ()
 			// if (self.spawnflags & ad_MISCBOOK_COLLISION) self.ad_attachment2.solid = ad_SOLID_BBOX;
 			if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
 			{
-				Ent (self->ad_attachment2).set (&qfields::solid, G->VR_ATT_DAGGER_);
+				self->ad_attachment2.set (&qfields::solid, G->VR_ATT_DAGGER_);
 				// else self.ad_attachment2.solid = ad_SOLID_NOT;
 			}
 			else
 			{
-				Ent (self->ad_attachment2).set (&qfields::solid, 0.0f);
+				self->ad_attachment2.set (&qfields::solid, 0.0f);
 				// setmodel (self.ad_attachment2, self.noise1);
 			}
 			bi::setmodel (self->ad_attachment2, self->noise1);
@@ -1479,7 +1479,7 @@ void ad_info_book_off ()
 			if (QF(t0) && QF(t1))
 			{
 				// VR_AD_Tint(self.enemy, '0 0 0', 0, 0);
-				qc::VR_AD_Tint(QI(self->enemy.bits ()), glm::vec3(0.0f, 0.0f, 0.0f), 0.0f, 0.0f);
+				qc::VR_AD_Tint(self->enemy, glm::vec3(0.0f, 0.0f, 0.0f), 0.0f, 0.0f);
 			}
 			// if (self.ad_attachment2) {
 		}
@@ -1489,7 +1489,7 @@ void ad_info_book_off ()
 		// setmodel(self.ad_attachment2, "");
 		bi::setmodel (self->ad_attachment2, QSTRS(53425, ""));
 		// self.ad_attachment2.solid = ad_SOLID_NOT;
-		Ent (self->ad_attachment2).set (&qfields::solid, 0.0f);
+		self->ad_attachment2.set (&qfields::solid, 0.0f);
 	}
 	// };
 }
@@ -1609,7 +1609,7 @@ void ad_info_book_setup ()
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(E(G->self)->origin, G->cVR_OffHand);
 		// ad_entity_hide(self);
-		qc::ad_entity_hide(G->self.ofs ());
+		qc::ad_entity_hide(G->self);
 		// return;
 		return;
 	}
@@ -1672,7 +1672,7 @@ s533294:
 			if (QF(t0) && QF(t1))
 			{
 				// self.ad_part_emitter = ad_spawn_pemitter(self, self, self.ad_part_active, self.count);
-				I(OFS_RETURN) = qc::ad_spawn_pemitter(G->self.ofs (), G->self.ofs (), E(G->self)->ad_part_active, E(G->self)->count);
+				I(OFS_RETURN) = qc::ad_spawn_pemitter(G->self, G->self, E(G->self)->ad_part_active, E(G->self)->count);
 				game::self ().set (&qfields::ad_part_emitter, Ent (I(OFS_RETURN)));
 			}
 			// if (self.targetname != "") self.use = ad_entity_state_use;

@@ -99,7 +99,7 @@ float ad_xxshub_FindTarget ()
 		return 0.0f;
 	}
 	// ad_enemy_vis = ad_visible(ad_client);
-	G->ad_enemy_vis = qc::ad_visible(ad_client);
+	G->ad_enemy_vis = qc::ad_visible(Ent (ad_client));
 	// if (!ad_enemy_vis) return ad_FALSE;
 	if (!QI(G->ad_enemy_vis))
 	{
@@ -189,7 +189,7 @@ float ad_xxshub_WaveCheck ()
 		// if (self.noise != "") ad_trigger_strs(self.noise, self);
 		if (QI(QCPP_SNE(self->noise, QSTR(53425, ""))))
 		{
-			qc::ad_trigger_strs(QI(self->noise.bits ()), G->self.ofs ());
+			qc::ad_trigger_strs(self->noise, G->self);
 		}
 		// self.ad_bosswave = self.ad_bosswave + 1;
 		self.set (&qfields::ad_bosswave, self->ad_bosswave + 1.0f);
@@ -311,7 +311,7 @@ void ad_xxshub_attack1 ()
 	const Ent self = game::self ();
 	float t0;
 	// if (ad_visblocked(self.enemy)) return;
-	t0 = qc::ad_visblocked(QI(self->enemy.bits ())) != 0.0f;
+	t0 = qc::ad_visblocked(self->enemy) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -327,7 +327,7 @@ void ad_xxshub_attack1 ()
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// sound (self, ad_CHAN_WEAPON, "shub/attack1.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(70033, "shub/attack1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, Str (QSTR(70033, "shub/attack1.wav")), 1.0f, G->TRUE_);
 	// self.ad_attack_speed = self.pos1_x + (ad_skill*self.pos1_y);
 	t0 = self->pos1.x + (G->ad_skill * self->pos1.y);
 	self.set (&qfields::ad_attack_speed, t0);
@@ -385,7 +385,7 @@ void ad_xxshub_shakeframe ()
 	if (self->ad_walkframe == 0.0f)
 	{
 		// sound (self, ad_CHAN_WEAPON, "shub/attack2.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(70034, "shub/attack2.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, Str (QSTR(70034, "shub/attack2.wav")), 1.0f, G->TRUE_);
 		// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 		self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	}
@@ -410,7 +410,7 @@ void ad_xxshub_shakeframe ()
 		t0 = t0 + QF(t1);
 		self.set (&qfields::ad_attack_finished, t0);
 		// ad_Resist_ChangeType(self, ad_FALSE);
-		qc::ad_Resist_ChangeType(G->self.ofs (), G->cVR_OffHand);
+		qc::ad_Resist_ChangeType(G->self, G->cVR_OffHand);
 		// self.style = ad_SHUB_PHASE2;
 		self.set (&qfields::style, G->VR_ATT_DAGGER_);
 		// self.think = self.ad_th_stand;
@@ -431,7 +431,7 @@ void ad_xxshub_attack2 ()
 	const FnFrame frame (fnum::ad_xxshub_attack2);
 	const Ent self = game::self ();
 	// ad_Resist_ChangeType(self, ad_TRUE);
-	qc::ad_Resist_ChangeType(G->self.ofs (), G->TRUE_);
+	qc::ad_Resist_ChangeType(G->self, G->TRUE_);
 	// self.ad_walkframe = self.count = 0;
 	self.set (&qfields::count, 0.0f);
 	self.set (&qfields::ad_walkframe, 0.0f);
@@ -441,7 +441,7 @@ void ad_xxshub_attack2 ()
 }
 
 // ad/ad_mon_bossxxshub.qc:248
-void ad_xxshub_pain (int ad_inflictor, int ad_attacker, float ad_damage)
+void ad_xxshub_pain (Ent ad_inflictor, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_xxshub_pain);
@@ -481,12 +481,12 @@ void ad_xxshub_pain (int ad_inflictor, int ad_attacker, float ad_damage)
 		if (QI(t0))
 		{
 			// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->ad_pain_sound.bits ()), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QI(E(G->self)->ad_pain_sound.bits ())), 1.0f, G->TRUE_);
 			// };
 			return;
 		}
 		// else sound (self, ad_CHAN_VOICE, self.ad_pain_sound2, 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->ad_pain_sound2.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QI(E(G->self)->ad_pain_sound2.bits ())), 1.0f, G->TRUE_);
 	}
 	// };
 }
@@ -499,7 +499,7 @@ void ad_xxshub_explode ()
 	const Ent self = game::self ();
 	float t0;
 	// ad_entity_hide(self);
-	qc::ad_entity_hide(G->self.ofs ());
+	qc::ad_entity_hide(G->self);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_EXPLOSION2);
@@ -515,7 +515,7 @@ void ad_xxshub_explode ()
 	// WriteByte (ad_MSG_BROADCAST, 8);
 	qc::WriteByte(G->cVR_OffHand, 8.0f);
 	// ad_SpawnExplosion(ad_EXPLODE_BIG, self.origin, "shub/explode_death.wav");
-	qc::ad_SpawnExplosion(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, self->origin, QSTR(70035, "shub/explode_death.wav"));
+	qc::ad_SpawnExplosion(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, self->origin, Str (QSTR(70035, "shub/explode_death.wav")));
 	// ad_ThrowGib(11, 10 + rint(random()*10)); // large blobs
 	t0 = 10.0f + qbi::rint(qbi::random() * 10.0f);
 	qc::ad_ThrowGib(11.0f, t0);
@@ -547,7 +547,7 @@ void ad_xxshub_deathframe ()
 	if (t0)
 	{
 		// ad_SpawnExplosion(ad_EXPLODE_MED, self.origin+self.ad_pos3, ad_SOUND_REXP3);
-		qc::ad_SpawnExplosion(G->VR_ATT_DAGGER_, self->origin + self->ad_pos3, G->ad_SOUND_REXP3);
+		qc::ad_SpawnExplosion(G->VR_ATT_DAGGER_, self->origin + self->ad_pos3, Str (G->ad_SOUND_REXP3));
 	}
 	// self.ad_walkframe = self.ad_walkframe + 1;
 	t1 = QCPP_ADDRESS(G->self, fld::ad_walkframe, 603473);
@@ -598,7 +598,7 @@ void ad_xxshub_die ()
 	// self.max_health = ad_MON_GIBEXPLOSION;
 	self.set (&qfields::max_health, G->CONTENT_SLIME_);
 	// sound (self, ad_CHAN_VOICE, "shub/death1.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(70036, "shub/death1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(70036, "shub/death1.wav")), 1.0f, G->TRUE_);
 	// self.ad_walkframe = self.count = 0;
 	self.set (&qfields::count, 0.0f);
 	self.set (&qfields::ad_walkframe, 0.0f);
@@ -620,9 +620,9 @@ void ad_xxshub_wakeup ()
 	// self.style = ad_SHUB_PHASE2;  // Start fighting
 	self.set (&qfields::style, G->VR_ATT_DAGGER_);
 	// ad_Resist_ChangeType(self, ad_FALSE); // Default resistance
-	qc::ad_Resist_ChangeType(G->self.ofs (), G->cVR_OffHand);
+	qc::ad_Resist_ChangeType(G->self, G->cVR_OffHand);
 	// sound (self, ad_CHAN_VOICE, self.ad_sight_sound, 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_sight_sound.bits ()), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, self->ad_sight_sound, 1.0f, G->TRUE_);
 	// self.ad_pain_flinch = 400;   // Shambler level
 	self.set (&qfields::ad_pain_flinch, 400.0f);
 	// self.ad_pain_timeout = 2;   // Stop constant pain
@@ -700,14 +700,14 @@ void ad_xxshub_start ()
 	game::self ().set (&qfields::ad_attack_finished, 0.0f);
 	game::self ().set (&qfields::ad_pain_finished, 0.0f);
 	// ad_Resist_CheckRange(self);  // Double check values
-	qc::ad_Resist_CheckRange(G->self.ofs ());
+	qc::ad_Resist_CheckRange(G->self);
 	// ad_Resist_Save(self);    // Save for Later
-	qc::ad_Resist_Save(G->self.ofs ());
+	qc::ad_Resist_Save(G->self);
 	// if (!(self.spawnflags & ad_MON_SHUB_DMGTRIG))
 	if (!QI((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_)))
 	{
 		// ad_Resist_ChangeType(self, ad_TRUE);
-		qc::ad_Resist_ChangeType(G->self.ofs (), G->TRUE_);
+		qc::ad_Resist_ChangeType(G->self, G->TRUE_);
 	}
 	// if (self.ad_bosswave < 1) self.ad_bosswavetotal = 5;
 	if (E(G->self)->ad_bosswave < 1.0f)
@@ -839,7 +839,7 @@ void ad_monster_shub ()
 	// self.ad_lastorigin = self.origin; // Origin for camera interpolation
 	self.set (&qfields::ad_lastorigin, self->origin);
 	// ad_setup_passivestate_boss(self);
-	qc::ad_setup_passivestate_boss(G->self.ofs ());
+	qc::ad_setup_passivestate_boss(G->self);
 	// self.deadflag = ad_DEAD_NO;     // used to stop death re-triggering
 	self.set (&qfields::deadflag, 0.0f);
 	// self.ad_liquidbase = self.ad_liquidcheck = 0;  // Used for liquid content damage
@@ -1014,7 +1014,7 @@ void ad_xxshub_attack2 ()
 void ad_xxshub_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_xxshub_pain (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	qc::ad_xxshub_pain (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void ad_xxshub_explode ()

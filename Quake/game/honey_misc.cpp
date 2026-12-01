@@ -261,7 +261,7 @@ void ambient_use ()
 	const FnFrame frame (fnum::ambient_use);
 	const Ent self = game::self ();
 	// sound(self, CHAN_VOICE, self.noise, self.volume, self.delay);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), self->volume, self->delay);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, self->volume, self->delay);
 	// self.use = SUB_Null;
 	self.set (&qfields::use, G->SUB_Null);
 	// }
@@ -332,25 +332,25 @@ void ambient_secret_think ()
 		if (rnd < 0.25f)
 		{
 			// sound(self, CHAN_AUTO, "honey/ting1.wav",rnd2 , 1.2);
-			qc::sound(G->self.ofs (), G->cVR_OffHand, QSTR(61169, "honey/ting1.wav"), rnd2, 1.20000005f);
+			qc::sound(G->self, G->cVR_OffHand, game::Str (QSTR(61169, "honey/ting1.wav")), rnd2, 1.20000005f);
 			// else if(rnd < 0.5)
 		}
 		else if (rnd < 0.5f)
 		{
 			// sound(self, CHAN_AUTO, "honey/ting2.wav",rnd2 , 1.2);
-			qc::sound(G->self.ofs (), G->cVR_OffHand, QSTR(61170, "honey/ting2.wav"), rnd2, 1.20000005f);
+			qc::sound(G->self, G->cVR_OffHand, game::Str (QSTR(61170, "honey/ting2.wav")), rnd2, 1.20000005f);
 			// else if(rnd < 0.75)
 		}
 		else if (rnd < 0.75f)
 		{
 			// sound(self, CHAN_AUTO, "honey/ting3.wav",rnd2 , 1.2);
-			qc::sound(G->self.ofs (), G->cVR_OffHand, QSTR(61171, "honey/ting3.wav"), rnd2, 1.20000005f);
+			qc::sound(G->self, G->cVR_OffHand, game::Str (QSTR(61171, "honey/ting3.wav")), rnd2, 1.20000005f);
 			// else
 			// sound(self, CHAN_AUTO, "honey/ting4.wav",rnd2 , 1.2);
 		}
 		else
 		{
-			qc::sound(G->self.ofs (), G->cVR_OffHand, QSTR(61172, "honey/ting4.wav"), rnd2, 1.20000005f);
+			qc::sound(G->self, G->cVR_OffHand, game::Str (QSTR(61172, "honey/ting4.wav")), rnd2, 1.20000005f);
 			// rnd = 0.2 + 3 * random();
 		}
 	}

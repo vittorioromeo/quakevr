@@ -196,9 +196,9 @@ float LavaManCheckAttack ()
 	// spot1 = self.origin + '0 0 64';
 	spot1 = E(G->self)->origin + glm::vec3(0.0f, 0.0f, 64.0f);
 	// visible(targ);
-	qc::visible(targ);
+	qc::visible(Ent (targ));
 	// traceline(spot1, VR_AI_Origin(targ), self.vr_ai_gate > 0 ? MOVE_PORTALS : FALSE, self);
-	v0 = qc::VR_AI_Origin(targ);
+	v0 = qc::VR_AI_Origin(Ent (targ));
 	if (E(G->self)->vr_ai_gate > 0.0f)
 	{
 		ternary = G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_;
@@ -279,7 +279,7 @@ void lavaman_rise1 ()
 	// void() lavaman_rise1    =[    $rise1, lavaman_rise2 ]
 	QCPP_STATE(0.0f, G->lavaman_rise2);
 	// { sound(self, CHAN_WEAPON, "boss1/out1.wav", 1, ATTN_NORM);
-	qc::sound (G->self.ofs (), G->TRUE_, QSTR(61922, "boss1/out1.wav"), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->TRUE_, Str (QSTR(61922, "boss1/out1.wav")), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -291,7 +291,7 @@ void lavaman_rise2 ()
 	// void() lavaman_rise2    =[    $rise2, lavaman_rise3 ]
 	QCPP_STATE(1.0f, G->lavaman_rise3);
 	// sound(self, CHAN_VOICE, "boss1/sight1.wav", 1, ATTN_NORM); };
-	qc::sound (G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(61923, "boss1/sight1.wav"), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->VR_ATT_DAGGER_, Str (QSTR(61923, "boss1/sight1.wav")), 1.0f, G->TRUE_);
 }
 
 // rogue_lavaman.qc:108
@@ -464,7 +464,7 @@ void lavaman_idle1 ()
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "boss1/sight1.wav", 1, ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(61923, "boss1/sight1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(61923, "boss1/sight1.wav")), 1.0f, G->TRUE_);
 	}
 	// };
 }
@@ -1463,7 +1463,7 @@ void lavaman_shocka1 ()
 	QCPP_STATE(80.0f, G->lavaman_shocka2);
 	if (self->mg3_lavaman != 0.0f)
 	{
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(61941, "boss1/pain.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(61941, "boss1/pain.wav")), 1.0f, G->TRUE_);
 	}
 }
 
@@ -1549,7 +1549,7 @@ void lavaman_shocka10 ()
 }
 
 // rogue_lavaman.qc:273
-void lavaman_pain (int, float)
+void lavaman_pain (Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_pain);
@@ -1599,7 +1599,7 @@ void lavaman_death1 ()
 	// void() lavaman_death1 = [$death1, lavaman_death2]
 	QCPP_STATE(48.0f, G->lavaman_death2);
 	// sound(self, CHAN_VOICE, "boss1/death.wav", 1, ATTN_NORM);
-	qc::sound (G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(61930, "boss1/death.wav"), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->VR_ATT_DAGGER_, Str (QSTR(61930, "boss1/death.wav")), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -1676,7 +1676,7 @@ void lavaman_death9 ()
 	// void() lavaman_death9 = [$death9, lavaman_death10]
 	QCPP_STATE(56.0f, G->lavaman_death10);
 	// sound(self, CHAN_BODY, "boss1/out1.wav", 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(61922, "boss1/out1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (QSTR(61922, "boss1/out1.wav")), 1.0f, G->TRUE_);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_LAVASPLASH);
@@ -1750,10 +1750,10 @@ void lavaman_touch ()
 		// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
 		qc::VR_Proj_Begin(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
 		// T_Damage(other, self, self.owner, damg);
-		qc::T_Damage(G->other.ofs (), G->self.ofs (), QI(E(G->self)->owner.bits ()), damg);
+		qc::T_Damage(G->other, G->self, Ent (QI(E(G->self)->owner.bits ())), damg);
 	}
 	// T_RadiusDamage(self, self.owner, 40, other);
-	qc::T_RadiusDamage(G->self.ofs (), QI(E(G->self)->owner.bits ()), 40.0f, G->other.ofs ());
+	qc::T_RadiusDamage(G->self, Ent (QI(E(G->self)->owner.bits ())), 40.0f, G->other);
 	// self.origin = self.origin - 8*normalize(self.velocity);
 	v0 = E(G->self)->origin;
 	v1 = 8.0f * qbi::normalize(E(G->self)->velocity);
@@ -1825,7 +1825,7 @@ void lavaman_missile (float AttackNumber)
 		return;
 	}
 	// d = VR_AI_Origin(self.enemy);
-	d = qc::VR_AI_Origin(QI(self->enemy.bits ()));
+	d = qc::VR_AI_Origin(self->enemy);
 	// t = vlen(d - org);
 	t = qbi::vlen(d - org);
 	// t = t / 380;
@@ -1849,7 +1849,7 @@ void lavaman_missile (float AttackNumber)
 	// fireball.owner = self;
 	Ent (fireball).set (&qfields::owner, G->self);
 	// VR_AI_Tag(fireball);
-	qc::VR_AI_Tag(fireball);
+	qc::VR_AI_Tag(Ent (fireball));
 	// fireball.movetype = MOVETYPE_BOUNCE;
 	Ent (fireball).set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
 	// fireball.solid = SOLID_BBOX;
@@ -1878,7 +1878,7 @@ void lavaman_missile (float AttackNumber)
 	// fireball.nextthink = time + 6;
 	Ent (fireball).set (&qfields::nextthink, G->time + 6.0f);
 	// sound(self, CHAN_WEAPON, "boss1/throw.wav", 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(61934, "boss1/throw.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, Str (QSTR(61934, "boss1/throw.wav")), 1.0f, G->TRUE_);
 	// if(self.enemy.health <= 0)
 	if (E(self->enemy)->health <= 0.0f)
 	{
@@ -1973,7 +1973,7 @@ void lavaman_awake ()
 	}
 	bi::WriteVec3 (G->cVR_OffHand, ternary_77501);
 	// if(!VR_ItemUtil_EntHasItem(activator, IID_INVISIBILITY))
-	t0 = QI(qc::VR_ItemUtil_EntHasItem(G->activator.ofs (), G->AID_PLASMA_));
+	t0 = QI(qc::VR_ItemUtil_EntHasItem(G->activator, G->AID_PLASMA_));
 	if (!t0)
 	{
 		// if(!(activator.flags & FL_NOTARGET))
@@ -2023,17 +2023,17 @@ void monster_lava_man ()
 		return;
 	}
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/lavaball.mdl", "progs/lavaman.mdl", "sound/boss1/death.wav", "sound/boss1/out1.wav") && VR_Has4("sound/boss1/pain.wav", 
-	t0 = qc::VR_Has4(QSTR(56721, "progs/lavaball.mdl"), QSTR(62399, "progs/lavaman.mdl"), QSTR(62401, "sound/boss1/death.wav"), QSTR(62402, "sound/boss1/out1.wav"));
+	t0 = qc::VR_Has4(Str (QSTR(56721, "progs/lavaball.mdl")), Str (QSTR(62399, "progs/lavaman.mdl")), Str (QSTR(62401, "sound/boss1/death.wav")), Str (QSTR(62402, "sound/boss1/out1.wav")));
 	if (t0 != 0.0f)
 	{
-		F(OFS_RETURN) = qc::VR_Has4(QSTR(62403, "sound/boss1/pain.wav"), QSTR(62404, "sound/boss1/sight1.wav"), QSTR(62405, "sound/boss1/throw.wav"), QSTR(62406, "sound/misc/power.wav"));
+		F(OFS_RETURN) = qc::VR_Has4(Str (QSTR(62403, "sound/boss1/pain.wav")), Str (QSTR(62404, "sound/boss1/sight1.wav")), Str (QSTR(62405, "sound/boss1/throw.wav")), Str (QSTR(62406, "sound/misc/power.wav")));
 	}
 	t0 = t0 && F(OFS_RETURN);
 	if (QI(t0))
 	{
-		F(OFS_RETURN) = qc::VR_Has4(QSTR(62242, "sound/weapons/rocket1i.wav"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+		F(OFS_RETURN) = qc::VR_Has4(Str (QSTR(62242, "sound/weapons/rocket1i.wav")), Str (QSTR(53425, "")), Str (QSTR(53425, "")), Str (QSTR(53425, "")));
 	}
-	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), QSTR(62305, "Rogue"));
+	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), Str (QSTR(62305, "Rogue")));
 	if (!QI(t0))
 	{
 		return;
@@ -2847,7 +2847,7 @@ void lavaman_shocka10 ()
 void lavaman_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::lavaman_pain (I(OFS_PARM0), F(OFS_PARM1));
+	qc::lavaman_pain (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void lavaman_death1 ()

@@ -2,6 +2,7 @@
 // (Split from game_funcs.h, includes-4: a game file includes the decls headers of the functions it calls, its own
 // group's first; a new function's declaration goes in its file's group: docs/vr-port/CODE_STYLE.md.)
 #pragma once
+#include "../game_types_fwd.h"
 #include <glm/vec3.hpp>
 
 namespace qc
@@ -178,7 +179,7 @@ void cu_hknight_watk21 ();
 void cu_hknight_watk22 ();
 void cu_hk_idle_sound ();
 void cu_hknight_pain_go ();
-void cu_hknight_pain (int, float);
+void cu_hknight_pain (game::Ent, float);
 void cu_hknight_melee ();
 void cu_hknight_ranged ();
 void cu_monster_hell_knight_spawn ();

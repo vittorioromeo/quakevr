@@ -1133,31 +1133,31 @@ void ad_InitBodyQue ()
 	}
 	// }
 	// ad_bodyque_head.owner = ad_prev;
-	Ent (G->ad_bodyque_head).set (&qfields::owner, Ent (ad_prev));
+	G->ad_bodyque_head.set (&qfields::owner, Ent (ad_prev));
 	// };
 }
 
 // ad/ad_world.qc:864
-void ad_CopyToBodyQue (int ad_ent)
+void ad_CopyToBodyQue (Ent ad_ent)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_CopyToBodyQue);
 	// ad_bodyque_head.angles = ad_ent.angles;
-	Ent (G->ad_bodyque_head).set (&qfields::angles, E(ad_ent)->angles);
+	G->ad_bodyque_head.set (&qfields::angles, E(ad_ent)->angles);
 	// ad_bodyque_head.model = ad_ent.model;
-	Ent (G->ad_bodyque_head).set (&qfields::model, E(ad_ent)->model);
+	G->ad_bodyque_head.set (&qfields::model, E(ad_ent)->model);
 	// ad_bodyque_head.modelindex = ad_ent.modelindex;
-	Ent (G->ad_bodyque_head).set (&qfields::modelindex, E(ad_ent)->modelindex);
+	G->ad_bodyque_head.set (&qfields::modelindex, E(ad_ent)->modelindex);
 	// ad_bodyque_head.frame = ad_ent.frame;
-	Ent (G->ad_bodyque_head).set (&qfields::frame, E(ad_ent)->frame);
+	G->ad_bodyque_head.set (&qfields::frame, E(ad_ent)->frame);
 	// ad_bodyque_head.colormap = ad_ent.colormap;
-	Ent (G->ad_bodyque_head).set (&qfields::colormap, E(ad_ent)->colormap);
+	G->ad_bodyque_head.set (&qfields::colormap, E(ad_ent)->colormap);
 	// ad_bodyque_head.movetype = ad_ent.movetype;
-	Ent (G->ad_bodyque_head).set (&qfields::movetype, E(ad_ent)->movetype);
+	G->ad_bodyque_head.set (&qfields::movetype, E(ad_ent)->movetype);
 	// ad_bodyque_head.velocity = ad_ent.velocity;
-	Ent (G->ad_bodyque_head).set (&qfields::velocity, E(ad_ent)->velocity);
+	G->ad_bodyque_head.set (&qfields::velocity, E(ad_ent)->velocity);
 	// ad_bodyque_head.flags = 0;
-	Ent (G->ad_bodyque_head).set (&qfields::flags, 0.0f);
+	G->ad_bodyque_head.set (&qfields::flags, 0.0f);
 	// setorigin (ad_bodyque_head, ad_ent.origin);
 	bi::setorigin (G->ad_bodyque_head, E(ad_ent)->origin);
 	// setsize (ad_bodyque_head, ad_ent.mins, ad_ent.maxs);
@@ -1293,9 +1293,9 @@ void ad_trigger_onlyregistered_touch ()
 	if (QI(QCPP_SNE(self->message, QSTR(53425, ""))))
 	{
 		// ad_centerprint (other, self.message);
-		qc::ad_centerprint(G->other.ofs (), QI(self->message.bits ()));
+		qc::ad_centerprint(G->other, self->message);
 		// sound (other, ad_CHAN_BODY, ad_SOUND_TALK, 1, ad_ATTN_NORM);
-		qc::sound(G->other.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, G->ad_SOUND_TALK, 1.0f, G->TRUE_);
+		qc::sound(G->other, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (G->ad_SOUND_TALK), 1.0f, G->TRUE_);
 	}
 	// };
 }
@@ -1380,7 +1380,7 @@ void ad_InitBodyQue ()
 void ad_CopyToBodyQue ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_CopyToBodyQue (I(OFS_PARM0));
+	qc::ad_CopyToBodyQue (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void ad_item_weapon ()

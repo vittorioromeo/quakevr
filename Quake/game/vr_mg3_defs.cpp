@@ -323,7 +323,7 @@ float MG3_BloodyNightmare ()
 }
 
 // vr_mg3_defs.qc:145
-float MG3_BloodyNightmareDamage (int targ, int attacker, float damage)
+float MG3_BloodyNightmareDamage (Ent targ, Ent attacker, float damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_BloodyNightmareDamage);
@@ -354,7 +354,7 @@ float MG3_BloodyNightmareDamage (int targ, int attacker, float damage)
 }
 
 // vr_mg3_defs.qc:155
-float MG3_DamageFilter (int targ, int inflictor, int attacker, float damage)
+float MG3_DamageFilter (Ent targ, Ent inflictor, Ent attacker, float damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_DamageFilter);
@@ -717,7 +717,7 @@ void MG3_Frame ()
 	// skill = 3;
 	G->skill = 3.0f;
 	// MG_PrintAll("$mg3_selected_bloody_nightmare"); // (centre printed: a broadcast this early may come before the client)
-	qc::MG_PrintAll(QSTR(55735, "$mg3_selected_bloody_nightmare"));
+	qc::MG_PrintAll(game::Str (QSTR(55735, "$mg3_selected_bloody_nightmare")));
 	// };
 }
 } // namespace qc
@@ -792,12 +792,12 @@ void MG3_BloodyNightmare ()
 void MG3_BloodyNightmareDamage ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::MG3_BloodyNightmareDamage (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	F(OFS_RETURN) = qc::MG3_BloodyNightmareDamage (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 }
 void MG3_DamageFilter ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::MG3_DamageFilter (I(OFS_PARM0), I(OFS_PARM1), I(OFS_PARM2), F(OFS_PARM3));
+	F(OFS_RETURN) = qc::MG3_DamageFilter (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), Ent (I(OFS_PARM2)), F(OFS_PARM3));
 }
 void MG3_BNKeeps ()
 {

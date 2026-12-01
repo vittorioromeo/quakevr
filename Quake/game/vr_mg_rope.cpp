@@ -196,7 +196,7 @@ void misc_rope ()
 	// self.MG_tick = MG_misc_rope_tick;
 	self.set (&qfields::MG_tick, G->MG_misc_rope_tick);
 	// MG_RegisterFrameTickEntity(self);
-	qc::MG_RegisterFrameTickEntity(G->self.ofs ());
+	qc::MG_RegisterFrameTickEntity(G->self);
 	// }
 }
 } // namespace qc

@@ -72,7 +72,7 @@ glm::vec3 cu_BulletImpact (float cu_damage, glm::vec3 cu_dir)
 		// cu_SpawnBlood (cu_org, cu_vel*40, cu_damage);
 		qc::cu_SpawnBlood(cu_org, cu_vel * 40.0f, cu_damage);
 		// cu_AddMultiDamage (trace_ent, cu_damage);
-		qc::cu_AddMultiDamage(G->trace_ent.ofs (), cu_damage);
+		qc::cu_AddMultiDamage(G->trace_ent, cu_damage);
 		// return cu_org;
 		return cu_org;
 	}
@@ -83,7 +83,7 @@ glm::vec3 cu_BulletImpact (float cu_damage, glm::vec3 cu_dir)
 }
 
 // copper/cu_w_shotguns.qc:51
-float cu_HasBeenShotToDeath (int cu_t)
+float cu_HasBeenShotToDeath (Ent cu_t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_HasBeenShotToDeath);
@@ -122,7 +122,7 @@ void cu_FireBullets (float cu_shotcount, glm::vec3 cu_dir, glm::vec3 cu_spread)
 	// if (cu_trace_debug) cu_dprint3("*** firing ", ftos(cu_shotcount), " bullets *\n\n");
 	if (G->cu_trace_debug != 0.0f)
 	{
-		qc::cu_dprint3(QSTR(75799, "*** firing "), QI(bi::ftos (cu_shotcount).bits ()), QSTR(75800, " bullets *\n\n"));
+		qc::cu_dprint3(game::Str (QSTR(75799, "*** firing ")), game::Str (QI(bi::ftos (cu_shotcount).bits ())), game::Str (QSTR(75800, " bullets *\n\n")));
 	}
 	// for (cu_s = 0; cu_s < cu_shotcount; cu_s++)
 	cu_s = 0.0f;
@@ -150,7 +150,7 @@ void cu_FireBullets (float cu_shotcount, glm::vec3 cu_dir, glm::vec3 cu_spread)
 			frame.loop ();
 			if (!(cu_ig != G->world.ofs ())) break;
 			// cu_traceline2(cu_src, cu_src + cu_direction*2048, cu_ig, 0);
-			qc::cu_traceline2(cu_src, cu_src + (cu_direction * 2048.0f), cu_ig, 0.0f);
+			qc::cu_traceline2(cu_src, cu_src + (cu_direction * 2048.0f), Ent (cu_ig), 0.0f);
 			// if (trace_ent == self)
 			if (G->trace_ent == G->self)
 			{
@@ -175,7 +175,7 @@ void cu_FireBullets (float cu_shotcount, glm::vec3 cu_dir, glm::vec3 cu_spread)
 			if (QI(t0))
 			{
 				// cu_HasBeenShotToDeath(trace_ent) )
-				F(OFS_RETURN) = qc::cu_HasBeenShotToDeath(G->trace_ent.ofs ());
+				F(OFS_RETURN) = qc::cu_HasBeenShotToDeath(G->trace_ent);
 			}
 			if (t0 && F(OFS_RETURN))
 			{
@@ -189,7 +189,7 @@ void cu_FireBullets (float cu_shotcount, glm::vec3 cu_dir, glm::vec3 cu_spread)
 				// if (cu_trace_debug) cu_dprint3("bullet hit ", cu_ig.classname, ", continuing thru\n");
 				if (G->cu_trace_debug != 0.0f)
 				{
-					qc::cu_dprint3(QSTR(75802, "bullet hit "), QI(E(cu_ig)->classname.bits ()), QSTR(75803, ", continuing thru\n"));
+					qc::cu_dprint3(game::Str (QSTR(75802, "bullet hit ")), E(cu_ig)->classname, game::Str (QSTR(75803, ", continuing thru\n")));
 				}
 				// else
 				// if (cu_trace_debug) dprint("bullet reached world\n");
@@ -239,7 +239,7 @@ void cu_W_FireShotgun ()
 	int t0;
 	glm::vec3 cu_dir;
 	// sound (self, cu_CHAN_WEAPON, "weapons/guncock.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(56970, "weapons/guncock.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, game::Str (QSTR(56970, "weapons/guncock.wav")), 1.0f, G->TRUE_);
 	// self.punchangle_x = -2;
 	QSETF(G->self, fld::punchangle_x, 793590, -2.0f);
 	// makevectors(self.v_angle);
@@ -249,7 +249,7 @@ void cu_W_FireShotgun ()
 	game::self ().set (&qfields::ammo_shells, QF(t0));
 	game::self ().set (&qfields::currentammo, QF(t0));
 	// cu_dir = aim (self, cu_AUTOAIM_DIST);
-	cu_dir = qc::aim(G->self.ofs (), G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_);
+	cu_dir = qc::aim(G->self, G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_);
 	// cu_ClearMultiDamage ();
 	qc::cu_ClearMultiDamage();
 	// cu_FireBullets (6, cu_dir, '0.04 0.04 0');
@@ -281,7 +281,7 @@ void cu_W_FireSuperShotgun ()
 		return;
 	}
 	// sound (self ,cu_CHAN_WEAPON, "weapons/shotgn2.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(56974, "weapons/shotgn2.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, game::Str (QSTR(56974, "weapons/shotgn2.wav")), 1.0f, G->TRUE_);
 	// self.punchangle_x = -4;
 	QSETF(G->self, fld::punchangle_x, 793630, -4.0f);
 	// self.currentammo = self.ammo_shells = self.ammo_shells - 2;
@@ -289,7 +289,7 @@ void cu_W_FireSuperShotgun ()
 	game::self ().set (&qfields::ammo_shells, t0);
 	game::self ().set (&qfields::currentammo, t0);
 	// cu_dir = aim (self, cu_AUTOAIM_DIST);
-	cu_dir = qc::aim(G->self.ofs (), G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_);
+	cu_dir = qc::aim(G->self, G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_);
 	// cu_ClearMultiDamage ();
 	qc::cu_ClearMultiDamage();
 	// cu_FireBullets (14, cu_dir, '0.14 0.08 0');
@@ -320,7 +320,7 @@ void cu_BulletImpact ()
 void cu_HasBeenShotToDeath ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::cu_HasBeenShotToDeath (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::cu_HasBeenShotToDeath (Ent (I(OFS_PARM0)));
 }
 void cu_FireBullets ()
 {

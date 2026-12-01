@@ -47,7 +47,7 @@ namespace qc
 {
 
 // vr_enemyshove.qc:44
-float VR_EnemyShove_Ready (int m)
+float VR_EnemyShove_Ready (Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EnemyShove_Ready);
@@ -90,7 +90,7 @@ float VR_EnemyShove_Ready (int m)
 }
 
 // vr_enemyshove.qc:52
-float VR_EnemyShove_Reach (int m)
+float VR_EnemyShove_Reach (Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EnemyShove_Reach);
@@ -106,9 +106,9 @@ float VR_EnemyShove_Reach (int m)
 	if (QCPP_SEQ(E(m)->classname, QSTR(53653, "monster_shalrath")))
 	{
 		// vector lo = drawnbounds(m, 0);
-		lo = bi::drawnbounds (Ent (m), 0.0f);
+		lo = bi::drawnbounds (m, 0.0f);
 		// vector hi = drawnbounds(m, 1);
-		hi = bi::drawnbounds (Ent (m), 1.0f);
+		hi = bi::drawnbounds (m, 1.0f);
 		// radius = max(radius, max(max(fabs(lo_x), fabs(hi_x)), max(fabs(lo_y), fabs(hi_y))));
 		t0 = qbi::fabs(lo.x);
 		t0 = qbi::max_(t0, qbi::fabs(hi.x));
@@ -127,7 +127,7 @@ float VR_EnemyShove_Reach (int m)
 }
 
 // vr_enemyshove.qc:67
-int VR_EnemyShove_Target (int m)
+int VR_EnemyShove_Target (Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EnemyShove_Target);
@@ -172,7 +172,7 @@ int VR_EnemyShove_Target (int m)
 		if (t0)
 		{
 			// visible(p))
-			F(OFS_RETURN) = qc::visible(p);
+			F(OFS_RETURN) = qc::visible(Ent (p));
 		}
 		if (t0 && F(OFS_RETURN))
 		{
@@ -263,7 +263,7 @@ float VR_EnemyShove_Check ()
 		return 0.0f;
 	}
 	// entity p = VR_EnemyShove_Target(self);
-	p = qc::VR_EnemyShove_Target(G->self.ofs ());
+	p = qc::VR_EnemyShove_Target(G->self);
 	// if(p == world || (self.enemy != world && self.enemy != p))
 	t0 = p == G->world.ofs ();
 	if (!QI(t0))
@@ -309,7 +309,7 @@ float VR_EnemyShove_Check ()
 		return 0.0f;
 	}
 	// if(!VR_EnemyShove_Ready(self))
-	t0 = qc::VR_EnemyShove_Ready(G->self.ofs ());
+	t0 = qc::VR_EnemyShove_Ready(G->self);
 	if (!QI(t0))
 	{
 		// if(time >= self.vr_eshove_logged) // (developer 1, at most twice a second)
@@ -399,7 +399,7 @@ float VR_EnemyShove_Check ()
 		// self.classname, time, self.frame, vlen(toP), VR_EnemyShove_Reach(self)));
 	}
 	t0 = qbi::vlen(toP);
-	F(OFS_RETURN) = qc::VR_EnemyShove_Reach(G->self.ofs ());
+	F(OFS_RETURN) = qc::VR_EnemyShove_Reach(G->self);
 	bi::dprint (bi::sprintf (QSTRS(55920, "enemy shove: %s starts its shove at %.2f (from frame %g), th..."), E(G->self)->classname.bits (), G->time, E(G->self)->frame, t0, F(OFS_RETURN)));
 	// VR_EnemyShove_Play();
 	qc::VR_EnemyShove_Play();
@@ -408,7 +408,7 @@ float VR_EnemyShove_Check ()
 }
 
 // vr_enemyshove.qc:192
-void VR_EnemyShove_Push (int p, glm::vec3 xDir, float xDist)
+void VR_EnemyShove_Push (Ent p, glm::vec3 xDir, float xDist)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EnemyShove_Push);
@@ -424,14 +424,14 @@ void VR_EnemyShove_Push (int p, glm::vec3 xDir, float xDist)
 		return;
 	}
 	// p.vr_eshove_dir = xDir;
-	Ent (p).set (&qfields::vr_eshove_dir, xDir);
+	p.set (&qfields::vr_eshove_dir, xDir);
 	// float half = VR_ESHOVE_DECEL * frametime * 0.5;
 	half = (G->VR_ESHOVE_DECEL_ * G->frametime) * 0.5f;
 	// p.vr_eshove_speed = sqrt(half * half + 2 * VR_ESHOVE_DECEL * xDist) - half;
 	t0 = qbi::sqrt((half * half) + (2400.0f * xDist)) - half;
-	Ent (p).set (&qfields::vr_eshove_speed, t0);
+	p.set (&qfields::vr_eshove_speed, t0);
 	// p.vr_eshove_from = p.origin;
-	Ent (p).set (&qfields::vr_eshove_from, E(p)->origin);
+	p.set (&qfields::vr_eshove_from, E(p)->origin);
 	// };
 }
 
@@ -528,7 +528,7 @@ void VR_EnemyShove_Hit ()
 	// float cone = VR_MeleeArc_ShoveAngle();
 	cone = qc::VR_MeleeArc_ShoveAngle();
 	// float reach = VR_EnemyShove_Reach(self) + 16;
-	reach = qc::VR_EnemyShove_Reach(G->self.ofs ()) + 16.0f;
+	reach = qc::VR_EnemyShove_Reach(G->self) + 16.0f;
 	// self.vr_melee_blow_reach = reach;
 	game::self ().set (&qfields::vr_melee_blow_reach, reach);
 	// self.vr_melee_blow_time = time;
@@ -604,7 +604,7 @@ void VR_EnemyShove_Hit ()
 	if (dmg > 0.0f)
 	{
 		// T_Damage(p, self, self, dmg);
-		qc::T_Damage(p, G->self.ofs (), G->self.ofs (), dmg);
+		qc::T_Damage(Ent (p), G->self, G->self, dmg);
 	}
 	// self.vr_eshove_striking = FALSE;
 	game::self ().set (&qfields::vr_eshove_striking, 0.0f);
@@ -677,15 +677,15 @@ void VR_EnemyShove_Hit ()
 	{
 		ternary_77521 = 1.0f;
 	}
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(54567, "vr/shove.wav"), ternary_77521, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, game::Str (QSTR(54567, "vr/shove.wav")), ternary_77521, G->TRUE_);
 	// VR_EnemyShove_Push(p, to, dist);
-	qc::VR_EnemyShove_Push(p, to, dist);
+	qc::VR_EnemyShove_Push(Ent (p), to, dist);
 	// if(dist > 0)
 	if (dist > 0.0f)
 	{
 		// VR_Climb_KnockOff(p, sprintf("%s's shove", self.classname)); // (hanging from a hold: you let go, and slide)
 		bi::sprintf (QSTRS(55926, "%s's shove"), E(G->self)->classname.bits ());
-		qc::VR_Climb_KnockOff(p, QI(F(OFS_RETURN)));
+		qc::VR_Climb_KnockOff(Ent (p), game::Str (QI(F(OFS_RETURN))));
 	}
 	// if(!parried)
 	if (!QI(parried))
@@ -730,17 +730,17 @@ namespace qct
 void VR_EnemyShove_Ready ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_EnemyShove_Ready (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_EnemyShove_Ready (Ent (I(OFS_PARM0)));
 }
 void VR_EnemyShove_Reach ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_EnemyShove_Reach (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_EnemyShove_Reach (Ent (I(OFS_PARM0)));
 }
 void VR_EnemyShove_Target ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_EnemyShove_Target (I(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_EnemyShove_Target (Ent (I(OFS_PARM0)));
 }
 void VR_EnemyShove_Play ()
 {
@@ -756,7 +756,7 @@ void VR_EnemyShove_Check ()
 void VR_EnemyShove_Push ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_EnemyShove_Push (I(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2));
+	qc::VR_EnemyShove_Push (Ent (I(OFS_PARM0)), QV(OFS_PARM1), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void VR_EnemyShove_PlayerFrame ()

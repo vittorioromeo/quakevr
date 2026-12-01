@@ -365,7 +365,7 @@ void ad_voreling_runpause ()
 		QCALLD(E(G->self)->ad_th_run);
 	}
 	// self.ad_enemydist = ad_range_distance(self.enemy, ad_FALSE);
-	F(OFS_RETURN) = qc::ad_range_distance(QI(E(G->self)->enemy.bits ()), G->cVR_OffHand);
+	F(OFS_RETURN) = qc::ad_range_distance(Ent (QI(E(G->self)->enemy.bits ())), G->cVR_OffHand);
 	game::self ().set (&qfields::ad_enemydist, F(OFS_RETURN));
 	// if (self.ad_enemydist < ad_MONAI_RUNPAUSE) self.ad_th_run();
 	if (E(G->self)->ad_enemydist < G->VR_HANDGUARD_MAIN_)
@@ -710,7 +710,7 @@ void ad_voreling_spitacid (float ad_sideang)
 	// if (ad_sideang < 0) sound (self, ad_CHAN_WEAPON, "voreling/hiss2.wav", 1, ad_ATTN_NORM);
 	if (ad_sideang < 0.0f)
 	{
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(69603, "voreling/hiss2.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, Str (QSTR(69603, "voreling/hiss2.wav")), 1.0f, G->TRUE_);
 	}
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
@@ -780,7 +780,7 @@ void ad_voreling_spit4 ()
 	// void() ad_voreling_spit4 = [ $bite2, ad_voreling_spit5 ] {
 	QCPP_STATE(50.0f, G->ad_voreling_spit5);
 	// if (VR_AimCone_Wait(ad_voreling_spit4, VR_AIM_WIDE)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(G->ad_voreling_spit4.num (), G->VR_ATT_DAGGER_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait(G->ad_voreling_spit4, G->VR_ATT_DAGGER_) != 0.0f;
 	if (t0)
 	{
 		return;
@@ -875,12 +875,12 @@ void ad_voreling_melee ()
 	t0 = QI(qbi::random() < 0.5f);
 	if (t0)
 	{
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(69604, "voreling/attackmunch.wav"), G->TRUE_, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(69604, "voreling/attackmunch.wav")), G->TRUE_, G->TRUE_);
 		// else sound(self, ad_CHAN_VOICE, "voreling/attacktear.wav", ad_TRUE, ad_TRUE);
 	}
 	else
 	{
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(69605, "voreling/attacktear.wav"), G->TRUE_, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(69605, "voreling/attacktear.wav")), G->TRUE_, G->TRUE_);
 		// ad_ldmg = (random() + random() + random()) * 3;
 	}
 	t0 = QI(qbi::random());
@@ -893,9 +893,9 @@ void ad_voreling_melee ()
 		ad_ldmg = 1.0f;
 	}
 	// ad_T_Damage (self.enemy, self, self, ad_ldmg, ad_DAMARMOR);
-	qc::ad_T_Damage(QI(E(G->self)->enemy.bits ()), G->self.ofs (), G->self.ofs (), ad_ldmg, G->TRUE_);
+	qc::ad_T_Damage(Ent (QI(E(G->self)->enemy.bits ())), G->self, G->self, ad_ldmg, G->TRUE_);
 	// ad_spawn_touchblood (self, self.enemy, ad_ldmg*3);
-	qc::ad_spawn_touchblood(G->self.ofs (), QI(E(G->self)->enemy.bits ()), ad_ldmg * 3.0f);
+	qc::ad_spawn_touchblood(G->self, Ent (QI(E(G->self)->enemy.bits ())), ad_ldmg * 3.0f);
 	// };
 }
 
@@ -1012,9 +1012,9 @@ void ad_Voreling_JumpTouch ()
 			t0 = 5.0f * qbi::random();
 			ad_ldmg = 5.0f + t0;
 			// ad_T_Damage (other, self, self, ad_ldmg, ad_DAMARMOR);
-			qc::ad_T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), ad_ldmg, G->TRUE_);
+			qc::ad_T_Damage(G->other, G->self, G->self, ad_ldmg, G->TRUE_);
 			// ad_spawn_touchblood (self, self.enemy, ad_ldmg*3);
-			qc::ad_spawn_touchblood(G->self.ofs (), QI(E(G->self)->enemy.bits ()), ad_ldmg * 3.0f);
+			qc::ad_spawn_touchblood(G->self, Ent (QI(E(G->self)->enemy.bits ())), ad_ldmg * 3.0f);
 		}
 		// if (self.health < 1) return; // QVR: dead of its own blow (a barrel's blast): its death's frames stand (VR_Leap_BlowEnded)
 	}
@@ -1554,7 +1554,7 @@ void ad_voreling_grow10 ()
 		// self.health = self.ad_gibhealth;
 		self.set (&qfields::health, self->ad_gibhealth);
 		// ad_Killed(self, self);
-		qc::ad_Killed(G->self.ofs (), G->self.ofs ());
+		qc::ad_Killed(G->self, G->self);
 		// };
 		return;
 	}
@@ -1635,7 +1635,7 @@ void ad_voreling_pain2 ()
 }
 
 // ad/ad_mon_voreling.qc:448
-void ad_voreling_pain (int, int ad_attacker, float ad_damage)
+void ad_voreling_pain (Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_voreling_pain);
@@ -1656,7 +1656,7 @@ void ad_voreling_pain (int, int ad_attacker, float ad_damage)
 	if (self->ad_pain_check > 0.0f)
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_pain_sound.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
 		// self.ad_pain_finished = time + 1;
 		self.set (&qfields::ad_pain_finished, G->time + 1.0f);
 		// if (self.ad_pain_check == 1) ad_voreling_pain1();
@@ -1829,7 +1829,7 @@ void ad_voreling_die ()
 	if (!QI(E(G->self)->ad_gibbed))
 	{
 		// sound (self, ad_CHAN_VOICE, "voreling/death.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(69606, "voreling/death.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(69606, "voreling/death.wav")), 1.0f, G->TRUE_);
 		// if (random() < 0.6) ad_voreling_die1();
 		t0 = QI(qbi::random() < 0.600000024f);
 		if (t0)
@@ -2092,7 +2092,7 @@ void ad_setup_voreling ()
 }
 
 // ad/ad_mon_voreling.qc:655
-void ad_minion_voreling (glm::vec3 ad_minion_org, int ad_minion_targ)
+void ad_minion_voreling (glm::vec3 ad_minion_org, Ent ad_minion_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_minion_voreling);
@@ -2106,7 +2106,7 @@ void ad_minion_voreling (glm::vec3 ad_minion_org, int ad_minion_targ)
 		return;
 	}
 	// ad_update_minioncount(self.owner, 1);  // Update spawn counters
-	qc::ad_update_minioncount(QI(self->owner.bits ()), 1.0f);
+	qc::ad_update_minioncount(self->owner, 1.0f);
 	// ad_minion = spawn();
 	ad_minion = bi::spawn ().ofs ();
 	// ad_minion.classname = "monster_voreling"; // For function searching
@@ -2125,7 +2125,7 @@ void ad_minion_voreling (glm::vec3 ad_minion_org, int ad_minion_targ)
 	// ad_minion.ad_classtype = ad_CT_MINIONVORELING; // Special minion class
 	Ent (ad_minion).set (&qfields::ad_classtype, G->ad_CT_MINIONVORELING);
 	// ad_minion.enemy = ad_minion_targ;    // Target to attack
-	Ent (ad_minion).set (&qfields::enemy, Ent (ad_minion_targ));
+	Ent (ad_minion).set (&qfields::enemy, ad_minion_targ);
 	// ad_minion.spawnflags = 0;
 	Ent (ad_minion).set (&qfields::spawnflags, 0.0f);
 	// ad_minion.ad_minion_active = ad_TRUE;   // Minion flag
@@ -2785,7 +2785,7 @@ void ad_voreling_pain2 ()
 void ad_voreling_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_voreling_pain (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	qc::ad_voreling_pain (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void ad_voreling_die1 ()
@@ -2893,7 +2893,7 @@ void ad_setup_voreling ()
 void ad_minion_voreling ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_minion_voreling (QV(OFS_PARM0), I(OFS_PARM1));
+	qc::ad_minion_voreling (QV(OFS_PARM0), Ent (I(OFS_PARM1)));
 	QCPP_DONEG();
 }
 } // namespace qct

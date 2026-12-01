@@ -2,6 +2,7 @@
 // (Split from game_funcs.h, includes-4: a game file includes the decls headers of the functions it calls, its own
 // group's first; a new function's declaration goes in its file's group: docs/vr-port/CODE_STYLE.md.)
 #pragma once
+#include "../game_types_fwd.h"
 #include <glm/vec3.hpp>
 
 namespace qc
@@ -95,7 +96,7 @@ void cu_wiz_death6 ();
 void cu_wiz_death7 ();
 void cu_wiz_death8 ();
 void cu_wiz_die ();
-void cu_Wiz_Pain (int, float);
+void cu_Wiz_Pain (game::Ent, float);
 void cu_monster_wizard_spawn ();
 void cu_monster_wizard_spawner ();
 void cu_monster_wizard ();

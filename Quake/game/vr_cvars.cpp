@@ -33,13 +33,13 @@ namespace qc
 {
 
 // vr_cvars.qc:13
-float VR_CVar_Make (int name)
+float VR_CVar_Make (Str name)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_CVar_Make);
 	float h;
 	// float h = cvar_hmake(name);
-	h = bi::cvar_hmake (Str (name));
+	h = bi::cvar_hmake (name);
 	// if(h < 0)
 	if (h < 0.0f)
 	{
@@ -97,7 +97,7 @@ namespace qct
 void VR_CVar_Make ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_CVar_Make (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_CVar_Make (Str (I(OFS_PARM0)));
 }
 void VR_CVars_InitAllHandles ()
 {

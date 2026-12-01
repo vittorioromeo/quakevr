@@ -114,7 +114,7 @@ void plat_hit_top ()
 	const FnFrame frame (fnum::plat_hit_top);
 	const Ent self = game::self ();
 	// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise1.bits ()), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise1, 1.0f, G->TRUE_);
 	// self.state = STATE_TOP;
 	self.set (&qfields::state, 0.0f);
 	// self.think = plat_go_down;
@@ -131,7 +131,7 @@ void plat_hit_bottom ()
 	const FnFrame frame (fnum::plat_hit_bottom);
 	const Ent self = game::self ();
 	// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise1.bits ()), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise1, 1.0f, G->TRUE_);
 	// self.state = STATE_BOTTOM;
 	self.set (&qfields::state, G->TRUE_);
 	// QVR: resting below till then (vr_nav_lift_rest): a monster on it (plat_center_touch) sends it up no sooner, so one
@@ -148,11 +148,11 @@ void plat_go_down ()
 	const FnFrame frame (fnum::plat_go_down);
 	const Ent self = game::self ();
 	// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 	// self.state = STATE_DOWN;
 	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// SUB_CalcMove (self.pos2, self.speed, plat_hit_bottom);
-	qc::SUB_CalcMove(self->pos2, self->speed, G->plat_hit_bottom.num ());
+	qc::SUB_CalcMove(self->pos2, self->speed, G->plat_hit_bottom);
 	// };
 }
 
@@ -163,11 +163,11 @@ void plat_go_up ()
 	const FnFrame frame (fnum::plat_go_up);
 	const Ent self = game::self ();
 	// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 	// self.state = STATE_UP;
 	self.set (&qfields::state, G->VR_ATT_DAGGER_);
 	// SUB_CalcMove (self.pos1, self.speed, plat_hit_top);
-	qc::SUB_CalcMove(self->pos1, self->speed, G->plat_hit_top.num ());
+	qc::SUB_CalcMove(self->pos1, self->speed, G->plat_hit_top);
 	// };
 }
 
@@ -308,9 +308,9 @@ void plat_crush ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::plat_crush);
 	// VR_Shaft_Blocked(other); // QVR: a monster in the way walks out of the shaft (vr_ai_props.qc); the bounce is Quake's
-	qc::VR_Shaft_Blocked(G->other.ofs ());
+	qc::VR_Shaft_Blocked(G->other);
 	// T_Damage(other, self, self, 1);
-	qc::T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), 1.0f);
+	qc::T_Damage(G->other, G->self, G->self, 1.0f);
 	// if(self.state == STATE_UP)
 	if (E(G->self)->state == G->VR_ATT_DAGGER_)
 	{
@@ -496,9 +496,9 @@ void train_blocked ()
 	// self.attack_finished = time + 0.5;
 	game::self ().set (&qfields::attack_finished, G->time + 0.5f);
 	// VR_Shaft_Blocked(other); // QVR: a monster in the way walks out of the shaft (vr_ai_props.qc)
-	qc::VR_Shaft_Blocked(G->other.ofs ());
+	qc::VR_Shaft_Blocked(G->other);
 	// T_Damage(other, self, self, self.dmg);
-	qc::T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), E(G->self)->dmg);
+	qc::T_Damage(G->other, G->self, G->self, E(G->self)->dmg);
 	// };
 }
 
@@ -533,7 +533,7 @@ void train_wait ()
 		t0 = self->ltime + self->wait;
 		self.set (&qfields::nextthink, t0);
 		// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 		// else
 		// self.nextthink = self.ltime + 0.1;
 	}
@@ -576,9 +576,9 @@ void train_next ()
 		self.set (&qfields::wait, 0.0f);
 		// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
 	}
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise1.bits ()), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise1, 1.0f, G->TRUE_);
 	// SUB_CalcMove (targ.origin - self.mins, self.speed, train_wait);
-	qc::SUB_CalcMove(E(targ)->origin - self->mins, self->speed, G->train_wait.num ());
+	qc::SUB_CalcMove(E(targ)->origin - self->mins, self->speed, G->train_wait);
 	// };
 }
 

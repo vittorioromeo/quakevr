@@ -106,7 +106,7 @@ float CheckAttack ()
 	// spot1 = self.origin + self.view_ofs;
 	spot1 = E(G->self)->origin + E(G->self)->view_ofs;
 	// spot2 = VR_AI_Origin(targ) + targ.view_ofs;
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(targ));
+	QSETV(OFS_RETURN, qc::VR_AI_Origin(Ent (targ)));
 	spot2 = QV(OFS_RETURN) + E(targ)->view_ofs;
 	// traceline(spot1, spot2, self.vr_ai_gate > 0 ? MOVE_PORTALS : FALSE, self);
 	if (E(G->self)->vr_ai_gate > 0.0f)
@@ -127,7 +127,7 @@ float CheckAttack ()
 	t0 = t0 && t1;
 	if (QI(t0))
 	{
-		t1 = !qc::VR_Lean_Clear(targ);
+		t1 = !qc::VR_Lean_Clear(Ent (targ));
 	}
 	if (t0 && t1)
 	{
@@ -264,7 +264,7 @@ void ai_face ()
 	const FnFrame frame (fnum::ai_face);
 	const Ent self = game::self ();
 	// self.ideal_yaw = vectoyaw(VR_AI_Origin(self.enemy) - self.origin);
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
+	QSETV(OFS_RETURN, qc::VR_AI_Origin(self->enemy));
 	self.set (&qfields::ideal_yaw, bi::vectoyaw (QV(OFS_RETURN) - self->origin));
 	// ChangeYaw();
 	bi::ChangeYaw ();
@@ -630,7 +630,7 @@ float VR_MeleeArc_Off ()
 	float a, ternary;
 	glm::vec3 d;
 	// vector d = VR_AI_Origin(self.enemy) - self.origin;
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
+	QSETV(OFS_RETURN, qc::VR_AI_Origin(self->enemy));
 	d = QV(OFS_RETURN) - self->origin;
 	// d_z = 0;
 	d.z = 0.0f;
@@ -798,7 +798,7 @@ float VR_MeleeBlow (float inreach, float wide, float los)
 	t0 = QI(!los);
 	if (!t0)
 	{
-		F(OFS_RETURN) = qc::CanDamage(QI(self->enemy.bits ()), G->self.ofs ());
+		F(OFS_RETURN) = qc::CanDamage(self->enemy, G->self);
 	}
 	return QF(t0) || F(OFS_RETURN);
 }
@@ -978,7 +978,7 @@ void VR_MeleeArc_ShowFrame ()
 			if (t0 && t1)
 			{
 				// rule = VR_MeleeRule_Of(m);
-				rule = qc::VR_MeleeRule_Of(m);
+				rule = qc::VR_MeleeRule_Of(Ent (m));
 			}
 			// if(rule >= 0)
 			if (rule >= 0.0f)
@@ -1056,7 +1056,7 @@ void VR_MeleeArc_ShowFrame ()
 					// self.vr_melee_arc_wide = 0;
 					game::self ().set (&qfields::vr_melee_arc_wide, 0.0f);
 					// self.vr_melee_reach = VR_MeleeRule_Reach(self);
-					F(OFS_RETURN) = qc::VR_MeleeRule_Reach(G->self.ofs ());
+					F(OFS_RETURN) = qc::VR_MeleeRule_Reach(G->self);
 					game::self ().set (&qfields::vr_melee_reach, F(OFS_RETURN));
 					// else if(rule == VR_MELEE_RULE_SHOVE)
 				}
@@ -1068,14 +1068,14 @@ void VR_MeleeArc_ShowFrame ()
 					// self.vr_melee_arc_wide = 0;
 					game::self ().set (&qfields::vr_melee_arc_wide, 0.0f);
 					// self.vr_melee_reach = VR_MeleeRule_Reach(self);
-					F(OFS_RETURN) = qc::VR_MeleeRule_Reach(G->self.ofs ());
+					F(OFS_RETURN) = qc::VR_MeleeRule_Reach(G->self);
 					game::self ().set (&qfields::vr_melee_reach, F(OFS_RETURN));
 					// else if(self.vr_ag)
 				}
 				else if (E(G->self)->vr_ag != 0.0f)
 				{
 					// self.vr_melee_reach = VR_MeleeRule_Reach(self); // (its weapon's: VR_AG_BlowReach)
-					F(OFS_RETURN) = qc::VR_MeleeRule_Reach(G->self.ofs ());
+					F(OFS_RETURN) = qc::VR_MeleeRule_Reach(G->self);
 					game::self ().set (&qfields::vr_melee_reach, F(OFS_RETURN));
 				}
 				// self.vr_melee_shown = time;
@@ -1241,7 +1241,7 @@ void ai_charge_side ()
 	// self.vr_melee_time = time; // QVR: (as ai_charge)
 	self.set (&qfields::vr_melee_time, G->time);
 	// self.ideal_yaw = vectoyaw(VR_AI_Origin(self.enemy) - self.origin);
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
+	QSETV(OFS_RETURN, qc::VR_AI_Origin(self->enemy));
 	self.set (&qfields::ideal_yaw, bi::vectoyaw (QV(OFS_RETURN) - self->origin));
 	// VR_MeleeArc_TurnBegin(); // QVR: (melee arc)
 	qc::VR_MeleeArc_TurnBegin();
@@ -1292,7 +1292,7 @@ void ai_melee ()
 	t0 = QI(QF(t0) + qbi::random());
 	ldmg = QF(t0) * 3.0f;
 	// T_Damage(self.enemy, self, self, ldmg);
-	qc::T_Damage(QI(E(G->self)->enemy.bits ()), G->self.ofs (), G->self.ofs (), ldmg);
+	qc::T_Damage(Ent (QI(E(G->self)->enemy.bits ())), G->self, G->self, ldmg);
 	// };
 }
 
@@ -1324,7 +1324,7 @@ void ai_melee_side ()
 	t0 = QI(QF(t0) + qbi::random());
 	ldmg = QF(t0) * 3.0f;
 	// T_Damage(self.enemy, self, self, ldmg);
-	qc::T_Damage(QI(E(G->self)->enemy.bits ()), G->self.ofs (), G->self.ofs (), ldmg);
+	qc::T_Damage(Ent (QI(E(G->self)->enemy.bits ())), G->self, G->self, ldmg);
 	// };
 }
 
@@ -1341,7 +1341,7 @@ float SoldierCheckAttack ()
 	// spot1 = self.origin + self.view_ofs;
 	spot1 = E(G->self)->origin + E(G->self)->view_ofs;
 	// spot2 = VR_AI_Origin(targ) + targ.view_ofs;
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(targ));
+	QSETV(OFS_RETURN, qc::VR_AI_Origin(Ent (targ)));
 	spot2 = QV(OFS_RETURN) + E(targ)->view_ofs;
 	// traceline(spot1, spot2, self.vr_ai_gate > 0 ? MOVE_PORTALS : FALSE, self);
 	if (E(G->self)->vr_ai_gate > 0.0f)
@@ -1360,7 +1360,7 @@ float SoldierCheckAttack ()
 		return 0.0f;
 	}
 	// if(trace_ent != targ && !VR_Lean_Clear(targ)) // (QVR: or seen leaning from cover: vr_leanaim.qc)
-	if (G->trace_ent.ofs () != targ && !qc::VR_Lean_Clear(targ))
+	if (G->trace_ent.ofs () != targ && !qc::VR_Lean_Clear(Ent (targ)))
 	{
 		// return FALSE;    // don't have a clear shot
 		return 0.0f;
@@ -1442,7 +1442,7 @@ float ShamCheckAttack ()
 	if (t0 && t1)
 	{
 		// if(CanDamage(self.enemy, self))
-		t0 = qc::CanDamage(QI(self->enemy.bits ()), G->self.ofs ()) != 0.0f;
+		t0 = qc::CanDamage(self->enemy, G->self) != 0.0f;
 		if (QI(t0))
 		{
 			// self.attack_state = AS_MELEE;
@@ -1468,7 +1468,7 @@ float ShamCheckAttack ()
 	// spot1 = self.origin + self.view_ofs;
 	spot1 = self->origin + self->view_ofs;
 	// spot2 = VR_AI_Origin(targ) + targ.view_ofs;
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(targ));
+	QSETV(OFS_RETURN, qc::VR_AI_Origin(Ent (targ)));
 	spot2 = QV(OFS_RETURN) + E(targ)->view_ofs;
 	// if(vlen(spot1 - spot2) > 600)
 	t0 = qbi::vlen(spot1 - spot2) > 600.0f;
@@ -1494,7 +1494,7 @@ float ShamCheckAttack ()
 		return 0.0f;
 	}
 	// if(trace_ent != targ && !VR_Lean_Clear(targ)) // (QVR: or seen leaning from cover: vr_leanaim.qc)
-	if (G->trace_ent.ofs () != targ && !qc::VR_Lean_Clear(targ))
+	if (G->trace_ent.ofs () != targ && !qc::VR_Lean_Clear(Ent (targ)))
 	{
 		// return FALSE;    // don't have a clear shot
 		return 0.0f;
@@ -1534,7 +1534,7 @@ float OgreCheckAttack ()
 	if (t0 && t1)
 	{
 		// if(CanDamage(self.enemy, self))
-		t0 = qc::CanDamage(QI(self->enemy.bits ()), G->self.ofs ()) != 0.0f;
+		t0 = qc::CanDamage(self->enemy, G->self) != 0.0f;
 		if (QI(t0))
 		{
 			// self.attack_state = AS_MELEE;
@@ -1560,7 +1560,7 @@ float OgreCheckAttack ()
 	// spot1 = self.origin + self.view_ofs;
 	spot1 = self->origin + self->view_ofs;
 	// spot2 = VR_AI_Origin(targ) + targ.view_ofs;
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(targ));
+	QSETV(OFS_RETURN, qc::VR_AI_Origin(Ent (targ)));
 	spot2 = QV(OFS_RETURN) + E(targ)->view_ofs;
 	// traceline(spot1, spot2, self.vr_ai_gate > 0 ? MOVE_PORTALS : FALSE, self);
 	if (self->vr_ai_gate > 0.0f)
@@ -1579,7 +1579,7 @@ float OgreCheckAttack ()
 		return 0.0f;
 	}
 	// if(trace_ent != targ && !VR_Lean_Clear(targ)) // (QVR: or seen leaning from cover: vr_leanaim.qc)
-	if (G->trace_ent.ofs () != targ && !qc::VR_Lean_Clear(targ))
+	if (G->trace_ent.ofs () != targ && !qc::VR_Lean_Clear(Ent (targ)))
 	{
 		// return FALSE;    // don't have a clear shot
 		return 0.0f;

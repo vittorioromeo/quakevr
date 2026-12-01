@@ -155,17 +155,17 @@ void item_random_powerup ()
 	const FnFrame frame (fnum::item_random_powerup);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/beltup.mdl", "progs/p_shield.mdl", "progs/shield.mdl", "sound/belt/fadeout.wav") && VR_Has4("sound/belt/pickup.wav", "so
-	t0 = qc::VR_Has4(QSTR(53444, "progs/beltup.mdl"), QSTR(53440, "progs/p_shield.mdl"), QSTR(53439, "progs/shield.mdl"), QSTR(53447, "sound/belt/fadeout.wav"));
+	t0 = qc::VR_Has4(game::Str (QSTR(53444, "progs/beltup.mdl")), game::Str (QSTR(53440, "progs/p_shield.mdl")), game::Str (QSTR(53439, "progs/shield.mdl")), game::Str (QSTR(53447, "sound/belt/fadeout.wav")));
 	if (t0 != 0.0f)
 	{
-		F(OFS_RETURN) = qc::VR_Has4(QSTR(53446, "sound/belt/pickup.wav"), QSTR(53445, "sound/belt/use.wav"), QSTR(62635, "sound/items/damage.wav"), QSTR(62636, "sound/items/damage2.wav"));
+		F(OFS_RETURN) = qc::VR_Has4(game::Str (QSTR(53446, "sound/belt/pickup.wav")), game::Str (QSTR(53445, "sound/belt/use.wav")), game::Str (QSTR(62635, "sound/items/damage.wav")), game::Str (QSTR(62636, "sound/items/damage2.wav")));
 	}
-	t0 = ((t0 && F(OFS_RETURN)) && qc::VR_Has4(QSTR(62637, "sound/items/damage3.wav"), QSTR(62638, "sound/items/inv1.wav"), QSTR(62639, "sound/items/inv2.wav"), QSTR(62640, "sound/items/inv3.wav"))) && qc::VR_Has4(QSTR(62641, "sound/items/protect.wav"), QSTR(62642, "sound/items/protect2.wav"), QSTR(62643, "sound/items/protect3.wav"), QSTR(53443, "sound/shield/fadeout.wav"));
+	t0 = ((t0 && F(OFS_RETURN)) && qc::VR_Has4(game::Str (QSTR(62637, "sound/items/damage3.wav")), game::Str (QSTR(62638, "sound/items/inv1.wav")), game::Str (QSTR(62639, "sound/items/inv2.wav")), game::Str (QSTR(62640, "sound/items/inv3.wav")))) && qc::VR_Has4(game::Str (QSTR(62641, "sound/items/protect.wav")), game::Str (QSTR(62642, "sound/items/protect2.wav")), game::Str (QSTR(62643, "sound/items/protect3.wav")), game::Str (QSTR(53443, "sound/shield/fadeout.wav")));
 	if (QI(t0))
 	{
-		F(OFS_RETURN) = qc::VR_Has4(QSTR(53441, "sound/shield/hit.wav"), QSTR(53442, "sound/shield/pickup.wav"), QSTR(53425, ""), QSTR(53425, ""));
+		F(OFS_RETURN) = qc::VR_Has4(game::Str (QSTR(53441, "sound/shield/hit.wav")), game::Str (QSTR(53442, "sound/shield/pickup.wav")), game::Str (QSTR(53425, "")), game::Str (QSTR(53425, "")));
 	}
-	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), QSTR(62305, "Rogue"));
+	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), game::Str (QSTR(62305, "Rogue")));
 	if (!QI(t0))
 	{
 		return;

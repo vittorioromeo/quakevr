@@ -150,7 +150,7 @@ void MG_MonsterActivate ()
 	// self.MG_monster_activator = activator;
 	self.set (&qfields::MG_monster_activator, G->activator);
 	// spawn_tdeath(self.origin, self);
-	qc::spawn_tdeath(self->origin, G->self.ofs ());
+	qc::spawn_tdeath(self->origin, G->self);
 	// if(self.spawnflags & 16) spawn_tfog(self.origin);
 	if ((float)((int)self->spawnflags & (int)16.0f) != 0.0f)
 	{
@@ -164,7 +164,7 @@ void MG_MonsterActivate ()
 }
 
 // vr_mg_activation.qc:67
-float MG_MonsterPrepare (int start)
+float MG_MonsterPrepare (game::Fn start)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_MonsterPrepare);
@@ -182,7 +182,7 @@ float MG_MonsterPrepare (int start)
 		return 0.0f;
 	}
 	// self.MG_monster_start = start;
-	self.set (&qfields::MG_monster_start, game::Fn (start));
+	self.set (&qfields::MG_monster_start, start);
 	// self.MG_monster_model = self.model;
 	self.set (&qfields::MG_monster_model, self->model);
 	// self.MG_monster_mins = self.mins;
@@ -217,7 +217,7 @@ float MG_MonsterPrepare (int start)
 }
 
 // vr_mg_activation.qc:89
-void MG_KillTarget (int t)
+void MG_KillTarget (Ent t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_KillTarget);
@@ -225,7 +225,7 @@ void MG_KillTarget (int t)
 	// if(t.MG_deferred) MG_MonsterKillDeferred(t, activator);
 	if (E(t)->MG_deferred != 0.0f)
 	{
-		qc::MG_MonsterKillDeferred(t, G->activator.ofs ());
+		qc::MG_MonsterKillDeferred(t, G->activator);
 		// };
 		return;
 	}
@@ -238,17 +238,17 @@ void MG_KillTarget (int t)
 	}
 	if (t0 && t1)
 	{
-		qc::Killed(t, G->activator.ofs ());
+		qc::Killed(t, G->activator);
 		// };
 		return;
 	}
 	// else remove(t);
-	bi::remove (Ent (t));
+	bi::remove (t);
 	// };
 }
 
 // vr_mg_activation.qc:94
-void MG_MonsterKillDeferred (int m, int)
+void MG_MonsterKillDeferred (Ent m, Ent)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_MonsterKillDeferred);
@@ -258,13 +258,13 @@ void MG_MonsterKillDeferred (int m, int)
 		return;
 	}
 	// m.MG_deferred = FALSE;
-	Ent (m).set (&qfields::MG_deferred, 0.0f);
+	m.set (&qfields::MG_deferred, 0.0f);
 	// killed_monsters++;
 	G->killed_monsters = G->killed_monsters + 1.0f;
 	// WriteByte(MSG_ALL, SVC_KILLEDMONSTER);
 	qc::WriteByte(G->VR_ATT_DAGGER_, G->SVC_KILLEDMONSTER_);
 	// remove(m);
-	bi::remove (Ent (m));
+	bi::remove (m);
 	// };
 }
 
@@ -354,18 +354,18 @@ void MG_MonsterActivate ()
 void MG_MonsterPrepare ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::MG_MonsterPrepare (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::MG_MonsterPrepare (game::Fn (I(OFS_PARM0)));
 }
 void MG_KillTarget ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG_KillTarget (I(OFS_PARM0));
+	qc::MG_KillTarget (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void MG_MonsterKillDeferred ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG_MonsterKillDeferred (I(OFS_PARM0), I(OFS_PARM1));
+	qc::MG_MonsterKillDeferred (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
 	QCPP_DONEG();
 }
 void MG_CoopActivate ()

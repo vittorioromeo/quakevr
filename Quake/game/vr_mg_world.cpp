@@ -64,7 +64,7 @@ void MG_func_explode_detonate ()
 	// self.solid = SOLID_NOT;
 	game::self ().set (&qfields::solid, 0.0f);
 	// T_RadiusDamage(self, self, 160, world);
-	qc::T_RadiusDamage(G->self.ofs (), G->self.ofs (), 160.0f, G->world.ofs ());
+	qc::T_RadiusDamage(G->self, G->self, 160.0f, G->world);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
@@ -163,7 +163,7 @@ void MG_func_hurt_touch ()
 		return;
 	}
 	// T_Damage(other, self, world, self.dmg);
-	qc::T_Damage(G->other.ofs (), G->self.ofs (), G->world.ofs (), E(G->self)->dmg);
+	qc::T_Damage(G->other, G->self, G->world, E(G->self)->dmg);
 	// self.attack_finished = time + self.wait;
 	game::self ().set (&qfields::attack_finished, G->time + E(G->self)->wait);
 	// }
@@ -292,7 +292,7 @@ void func_hurt ()
 	// self.MG_tick = MG_func_hurt_tick;
 	self.set (&qfields::MG_tick, G->MG_func_hurt_tick);
 	// MG_RegisterFrameTickEntity(self);
-	qc::MG_RegisterFrameTickEntity(G->self.ofs ());
+	qc::MG_RegisterFrameTickEntity(G->self);
 	// if(!self.dmg) self.dmg = 10;
 	if (!QI(self->dmg))
 	{

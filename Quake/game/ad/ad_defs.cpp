@@ -90,7 +90,7 @@ void ad_movetogoal (float ad_step)
 }
 
 // ad/ad_defs.qc:241
-void ad_centerprint (int ad_client, int ad_s1)
+void ad_centerprint (Ent ad_client, Str ad_s1)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_centerprint);
@@ -98,21 +98,21 @@ void ad_centerprint (int ad_client, int ad_s1)
 	if (!QI(E(ad_client)->ad_suppressCenterPrint))
 	{
 		// ad_centerprint_builtin(ad_client, ad_s1);
-		bi::ad_centerprint_builtin (ad_client, ad_s1);
+		bi::ad_centerprint_builtin (ad_client.ofs (), ad_s1.id ());
 		// }
 		return;
 	}
 	// sprint(ad_client, "(centerprint) ");
-	qc::sprint(ad_client, QSTR(66911, "(centerprint) "));
+	qc::sprint(ad_client, Str (QSTR(66911, "(centerprint) ")));
 	// sprint(ad_client, ad_s1);
 	qc::sprint(ad_client, ad_s1);
 	// sprint(ad_client, "\n");
-	qc::sprint(ad_client, QSTR(53510, "\n"));
+	qc::sprint(ad_client, Str (QSTR(53510, "\n")));
 	// }
 }
 
 // ad/ad_defs.qc:252
-void ad_centerprint3 (int ad_client, int ad_s1, int ad_s2, int ad_s3)
+void ad_centerprint3 (Ent ad_client, Str ad_s1, Str ad_s2, Str ad_s3)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_centerprint3);
@@ -120,12 +120,12 @@ void ad_centerprint3 (int ad_client, int ad_s1, int ad_s2, int ad_s3)
 	if (!QI(E(ad_client)->ad_suppressCenterPrint))
 	{
 		// ad_centerprint_msg3(ad_client, ad_s1, ad_s2, ad_s3);
-		bi::ad_centerprint_msg3 (Ent (ad_client), Str (ad_s1), Str (ad_s2), Str (ad_s3));
+		bi::ad_centerprint_msg3 (ad_client, ad_s1, ad_s2, ad_s3);
 		// }
 		return;
 	}
 	// sprint(ad_client, "(centerprint) ");
-	qc::sprint(ad_client, QSTR(66911, "(centerprint) "));
+	qc::sprint(ad_client, Str (QSTR(66911, "(centerprint) ")));
 	// sprint(ad_client, ad_s1);
 	qc::sprint(ad_client, ad_s1);
 	// sprint(ad_client, ad_s2);
@@ -133,12 +133,12 @@ void ad_centerprint3 (int ad_client, int ad_s1, int ad_s2, int ad_s3)
 	// sprint(ad_client, ad_s3);
 	qc::sprint(ad_client, ad_s3);
 	// sprint(ad_client, "\n");
-	qc::sprint(ad_client, QSTR(53510, "\n"));
+	qc::sprint(ad_client, Str (QSTR(53510, "\n")));
 	// }
 }
 
 // ad/ad_defs.qc:265
-void ad_centerprint7 (int ad_client, int ad_s1, int ad_s2, int ad_s3, int ad_s4, int ad_s5, int ad_s6, int ad_s7)
+void ad_centerprint7 (Ent ad_client, Str ad_s1, Str ad_s2, Str ad_s3, Str ad_s4, Str ad_s5, Str ad_s6, Str ad_s7)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_centerprint7);
@@ -146,12 +146,12 @@ void ad_centerprint7 (int ad_client, int ad_s1, int ad_s2, int ad_s3, int ad_s4,
 	if (!QI(E(ad_client)->ad_suppressCenterPrint))
 	{
 		// ad_centerprint_msg7(ad_client, ad_s1, ad_s2, ad_s3, ad_s4, ad_s5, ad_s6, ad_s7);
-		bi::ad_centerprint_msg7 (ad_client, ad_s1, ad_s2, ad_s3, ad_s4, ad_s5, ad_s6, ad_s7);
+		bi::ad_centerprint_msg7 (ad_client.ofs (), ad_s1.id (), ad_s2.id (), ad_s3.id (), ad_s4.id (), ad_s5.id (), ad_s6.id (), ad_s7.id ());
 		// }
 		return;
 	}
 	// sprint(ad_client, "(centerprint) ");
-	qc::sprint(ad_client, QSTR(66911, "(centerprint) "));
+	qc::sprint(ad_client, Str (QSTR(66911, "(centerprint) ")));
 	// sprint(ad_client, ad_s1);
 	qc::sprint(ad_client, ad_s1);
 	// sprint(ad_client, ad_s2);
@@ -167,7 +167,7 @@ void ad_centerprint7 (int ad_client, int ad_s1, int ad_s2, int ad_s3, int ad_s4,
 	// sprint(ad_client, ad_s7);
 	qc::sprint(ad_client, ad_s7);
 	// sprint(ad_client, "\n");
-	qc::sprint(ad_client, QSTR(53510, "\n"));
+	qc::sprint(ad_client, Str (QSTR(53510, "\n")));
 	// }
 }
 } // namespace qc
@@ -189,19 +189,19 @@ void ad_movetogoal ()
 void ad_centerprint ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_centerprint (I(OFS_PARM0), I(OFS_PARM1));
+	qc::ad_centerprint (Ent (I(OFS_PARM0)), Str (I(OFS_PARM1)));
 	QCPP_DONEG();
 }
 void ad_centerprint3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_centerprint3 (I(OFS_PARM0), I(OFS_PARM1), I(OFS_PARM2), I(OFS_PARM3));
+	qc::ad_centerprint3 (Ent (I(OFS_PARM0)), Str (I(OFS_PARM1)), Str (I(OFS_PARM2)), Str (I(OFS_PARM3)));
 	QCPP_DONEG();
 }
 void ad_centerprint7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_centerprint7 (I(OFS_PARM0), I(OFS_PARM1), I(OFS_PARM2), I(OFS_PARM3), I(OFS_PARM4), I(OFS_PARM5), I(OFS_PARM6), I(OFS_PARM7));
+	qc::ad_centerprint7 (Ent (I(OFS_PARM0)), Str (I(OFS_PARM1)), Str (I(OFS_PARM2)), Str (I(OFS_PARM3)), Str (I(OFS_PARM4)), Str (I(OFS_PARM5)), Str (I(OFS_PARM6)), Str (I(OFS_PARM7)));
 	QCPP_DONEG();
 }
 } // namespace qct

@@ -2,6 +2,7 @@
 // (Split from game_funcs.h, includes-4: a game file includes the decls headers of the functions it calls, its own
 // group's first; a new function's declaration goes in its file's group: docs/vr-port/CODE_STYLE.md.)
 #pragma once
+#include "../game_types_fwd.h"
 
 namespace qc
 {
@@ -58,7 +59,7 @@ void cu_tbaby_run22 ();
 void cu_tbaby_run23 ();
 void cu_tbaby_run24 ();
 void cu_tbaby_run25 ();
-float cu_tar_visible (int);
+float cu_tar_visible (game::Ent);
 float cu_Tar_Max ();
 void cu_Tar_Forget ();
 void cu_Tar_JumpTouchGround ();
@@ -73,7 +74,7 @@ void cu_tbaby_jump3 ();
 void cu_tbaby_jump4 ();
 void cu_tbaby_jump5 ();
 void cu_tbaby_jump6 ();
-void cu_tbaby_pain (int, float);
+void cu_tbaby_pain (game::Ent, float);
 void cu_tbaby_die1 ();
 void cu_tbaby_die2 ();
 float cu_tbaby_check_attack ();

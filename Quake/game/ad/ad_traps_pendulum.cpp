@@ -1378,7 +1378,7 @@ void ad_trap_pendulum_touch ()
 		return;
 	}
 	// if (ad_trigger_check_body(other,ad_DEAD_EXPLODE)) return;
-	t0 = qc::ad_trigger_check_body(G->other.ofs (), G->AID_LAVA_NAILS_) != 0.0f;
+	t0 = qc::ad_trigger_check_body(G->other, G->AID_LAVA_NAILS_) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -1402,7 +1402,7 @@ void ad_trap_pendulum_touch ()
 	if (E(G->self)->ad_pain_finished < G->time)
 	{
 		// sound ( self, ad_CHAN_VOICE, self.noise2, 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->noise2.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QI(E(G->self)->noise2.bits ())), 1.0f, G->TRUE_);
 		// self.ad_pain_finished = time + 1;
 		game::self ().set (&qfields::ad_pain_finished, G->time + 1.0f);
 	}
@@ -1410,13 +1410,13 @@ void ad_trap_pendulum_touch ()
 	if ((float)((int)E(G->other)->flags & (int)G->FL_MONSTER_) != 0.0f)
 	{
 		// ad_T_Damage (other, self, self, other.max_health + 100, ad_DAMARMOR);
-		qc::ad_T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), E(G->other)->max_health + 100.0f, G->TRUE_);
+		qc::ad_T_Damage(G->other, G->self, G->self, E(G->other)->max_health + 100.0f, G->TRUE_);
 		// else
 		// ad_T_Damage (other, self, self, self.dmg, ad_DAMARMOR);
 	}
 	else
 	{
-		qc::ad_T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), E(G->self)->dmg, G->TRUE_);
+		qc::ad_T_Damage(G->other, G->self, G->self, E(G->self)->dmg, G->TRUE_);
 		// if (self.spawnflags & ad_PEND_XSWING) other.velocity_x = self.aflag * 250;
 	}
 	if ((float)((int)E(G->self)->spawnflags & (int)G->FL_MONSTER_) != 0.0f)
@@ -1432,7 +1432,7 @@ void ad_trap_pendulum_touch ()
 	QSETF(G->other, fld::velocity_z, 535901, 200.0f);
 	// ad_SpawnMeatSpray (other, other, ad_crandom() * 200);
 	t0 = qc::ad_crandom() * 200.0f;
-	qc::ad_SpawnMeatSpray(G->other.ofs (), G->other.ofs (), t0);
+	qc::ad_SpawnMeatSpray(G->other, G->other, t0);
 	// };
 }
 

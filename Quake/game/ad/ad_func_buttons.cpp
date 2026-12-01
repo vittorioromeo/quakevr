@@ -58,7 +58,7 @@ void ad_func_button_angletarget ()
 	const Ent self = game::self ();
 	glm::vec3 v0;
 	// ad_TargetMovedir(self, ad_TRUE);
-	qc::ad_TargetMovedir(G->self.ofs (), G->TRUE_);
+	qc::ad_TargetMovedir(G->self, G->TRUE_);
 	// self.dest2 = self.oldorigin;
 	self.set (&qfields::dest2, self->oldorigin);
 	// if (self.height) {
@@ -169,10 +169,10 @@ void ad_func_button_return ()
 	// if (self.noise1) sound (self, ad_CHAN_VOICE, self.noise1, self.volume, ad_ATTN_NORM);
 	if (self->noise1.id ())
 	{
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise1.bits ()), self->volume, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise1, self->volume, G->TRUE_);
 	}
 	// ad_SUB_CalcMove (self.pos1, self.yaw_speed, ad_func_button_done);
-	qc::ad_SUB_CalcMove(self->pos1, self->yaw_speed, G->ad_func_button_done.num ());
+	qc::ad_SUB_CalcMove(self->pos1, self->yaw_speed, G->ad_func_button_done);
 	// };
 }
 
@@ -227,11 +227,11 @@ void ad_func_button_fire ()
 		// self.ad_movetarget = find(world, targetname, self.ad_angletarget);
 		self.set (&qfields::ad_movetarget, bi::find (G->world, fld::targetname, self->ad_angletarget));
 		// self.dest1 = ad_bmodel_origin(self);
-		self.set (&qfields::dest1, qc::ad_bmodel_origin(G->self.ofs ()));
+		self.set (&qfields::dest1, qc::ad_bmodel_origin(G->self));
 		// if (self.ad_movetarget.ad_bsporigin) self.dest2 = ad_bmodel_origin(self.ad_movetarget);
 		if (E(self->ad_movetarget)->ad_bsporigin != 0.0f)
 		{
-			self.set (&qfields::dest2, qc::ad_bmodel_origin(QI(self->ad_movetarget.bits ())));
+			self.set (&qfields::dest2, qc::ad_bmodel_origin(self->ad_movetarget));
 			// else self.dest2 = self.ad_movetarget.origin;
 		}
 		else
@@ -246,9 +246,9 @@ void ad_func_button_fire ()
 	// self.state = ad_STATE_UP;
 	self.set (&qfields::state, G->VR_ATT_DAGGER_);
 	// sound (self, ad_CHAN_VOICE, self.noise, self.volume, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), self->volume, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, self->volume, G->TRUE_);
 	// ad_SUB_CalcMove (self.pos2, self.speed, ad_func_button_wait);
-	qc::ad_SUB_CalcMove(self->pos2, self->speed, G->ad_func_button_wait.num ());
+	qc::ad_SUB_CalcMove(self->pos2, self->speed, G->ad_func_button_wait);
 	// };
 }
 
@@ -382,7 +382,7 @@ void ad_func_button_off ()
 	// setmodel (self, "");
 	bi::setmodel (G->self, QSTRS(53425, ""));
 	// sound (self, ad_CHAN_VOICE, ad_SOUND_EMPTY, self.volume, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, G->ad_SOUND_EMPTY, self->volume, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (G->ad_SOUND_EMPTY), self->volume, G->TRUE_);
 	// self.takedamage = ad_DAMAGE_NO;
 	self.set (&qfields::takedamage, 0.0f);
 	// setorigin(self, self.pos1);
@@ -409,7 +409,7 @@ void ad_func_button_disable ()
 	// self.frame = 1;
 	self.set (&qfields::frame, 1.0f);
 	// ad_SUB_CalcMove (self.pos2, self.speed, ad_func_button_wait);
-	qc::ad_SUB_CalcMove(self->pos2, self->speed, G->ad_func_button_wait.num ());
+	qc::ad_SUB_CalcMove(self->pos2, self->speed, G->ad_func_button_wait);
 	// };
 }
 
@@ -514,20 +514,20 @@ void ad_func_button ()
 	// self.pos1 = self.origin;
 	game::self ().set (&qfields::pos1, E(G->self)->origin);
 	// self.oldorigin = ad_bmodel_origin(self);
-	QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
+	QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self));
 	QSETV3(G->self, fld::oldorigin, 522913, QV(OFS_RETURN));
 	// if (ad_check_nightmare() == ad_TRUE) { ad_entity_hide(self); return; }
 	F(OFS_RETURN) = qc::ad_check_nightmare();
 	if (F(OFS_RETURN) == G->TRUE_)
 	{
-		qc::ad_entity_hide(G->self.ofs ());
+		qc::ad_entity_hide(G->self);
 		return;
 	}
 	// if (ad_check_coop() == ad_TRUE) { ad_entity_hide(self); return; }
 	F(OFS_RETURN) = qc::ad_check_coop();
 	if (F(OFS_RETURN) == G->TRUE_)
 	{
-		qc::ad_entity_hide(G->self.ofs ());
+		qc::ad_entity_hide(G->self);
 		return;
 	}
 	// if (self.height > 0) self.pos2 = self.pos1 + (self.movedir*self.height);
@@ -559,7 +559,7 @@ void ad_func_button ()
 		// ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(E(G->self)->oldorigin, G->cVR_OffHand);
 		// ad_entity_hide(self);
-		qc::ad_entity_hide(G->self.ofs ());
+		qc::ad_entity_hide(G->self);
 		// return;
 		return;
 	}
@@ -577,7 +577,7 @@ void ad_func_button ()
 		// ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(E(G->self)->oldorigin, G->cVR_OffHand);
 		// ad_entity_hide(self);
-		qc::ad_entity_hide(G->self.ofs ());
+		qc::ad_entity_hide(G->self);
 		// return;
 		return;
 	}

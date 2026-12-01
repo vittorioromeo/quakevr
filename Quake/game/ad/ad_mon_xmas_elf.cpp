@@ -528,7 +528,7 @@ void ad_elf_shot (float ad_sideang)
 	// if (ad_sideang < 0) sound (self, ad_CHAN_WEAPON, "xmas/elf/attack1.wav", 1, ad_ATTN_NORM);
 	if (ad_sideang < 0.0f)
 	{
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(69700, "xmas/elf/attack1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, Str (QSTR(69700, "xmas/elf/attack1.wav")), 1.0f, G->TRUE_);
 	}
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
@@ -558,7 +558,7 @@ void ad_elf_magic1 ()
 	// void() ad_elf_magic1 = [ $magic12, ad_elf_magic2 ] {
 	QCPP_STATE(48.0f, G->ad_elf_magic2);
 	// sound(self, ad_CHAN_WEAPON, "xmas/elf/magic.wav", 1, ad_ATTN_NORM);};
-	qc::sound (G->self.ofs (), G->TRUE_, QSTR(69701, "xmas/elf/magic.wav"), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->TRUE_, Str (QSTR(69701, "xmas/elf/magic.wav")), 1.0f, G->TRUE_);
 }
 
 // ad/ad_mon_xmas_elf.qc:129
@@ -717,12 +717,12 @@ void ad_elf_melee ()
 	t0 = QI(qbi::random() < 0.5f);
 	if (t0)
 	{
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(69702, "xmas/elf/cane_hit1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(69702, "xmas/elf/cane_hit1.wav")), 1.0f, G->TRUE_);
 		// else sound(self, ad_CHAN_VOICE, "xmas/elf/cane_hit2.wav", 1, ad_ATTN_NORM);
 	}
 	else
 	{
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(69703, "xmas/elf/cane_hit2.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(69703, "xmas/elf/cane_hit2.wav")), 1.0f, G->TRUE_);
 		// ad_ldmg = (random() + random() + random()) * 3;
 	}
 	t0 = QI(qbi::random());
@@ -735,9 +735,9 @@ void ad_elf_melee ()
 		ad_ldmg = 1.0f;
 	}
 	// ad_T_Damage (self.enemy, self, self, ad_ldmg, ad_DAMARMOR);
-	qc::ad_T_Damage(QI(E(G->self)->enemy.bits ()), G->self.ofs (), G->self.ofs (), ad_ldmg, G->TRUE_);
+	qc::ad_T_Damage(Ent (QI(E(G->self)->enemy.bits ())), G->self, G->self, ad_ldmg, G->TRUE_);
 	// ad_spawn_touchblood (self, self.enemy, ad_ldmg*3);
-	qc::ad_spawn_touchblood(G->self.ofs (), QI(E(G->self)->enemy.bits ()), ad_ldmg * 3.0f);
+	qc::ad_spawn_touchblood(G->self, Ent (QI(E(G->self)->enemy.bits ())), ad_ldmg * 3.0f);
 	// }
 }
 
@@ -754,12 +754,12 @@ void ad_elf_cane1 ()
 	t0 = qbi::random() < 0.5f;
 	if (t0)
 	{
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(69704, "xmas/elf/cane_swipe1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, Str (QSTR(69704, "xmas/elf/cane_swipe1.wav")), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// else sound(self, ad_CHAN_WEAPON, "xmas/elf/cane_swipe2.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(69705, "xmas/elf/cane_swipe2.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, Str (QSTR(69705, "xmas/elf/cane_swipe2.wav")), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -852,9 +852,9 @@ void ad_Elf_JumpTouch ()
 			t0 = 5.0f * qbi::random();
 			ad_ldmg = 5.0f + t0;
 			// ad_T_Damage (other, self, self, ad_ldmg, ad_DAMARMOR);
-			qc::ad_T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), ad_ldmg, G->TRUE_);
+			qc::ad_T_Damage(G->other, G->self, G->self, ad_ldmg, G->TRUE_);
 			// ad_spawn_touchblood (self.enemy, self.enemy, ad_ldmg*3);
-			qc::ad_spawn_touchblood(QI(E(G->self)->enemy.bits ()), QI(E(G->self)->enemy.bits ()), ad_ldmg * 3.0f);
+			qc::ad_spawn_touchblood(Ent (QI(E(G->self)->enemy.bits ())), Ent (QI(E(G->self)->enemy.bits ())), ad_ldmg * 3.0f);
 		}
 		// if (self.health < 1) return; // QVR: dead of its own blow (a barrel's blast): its death's frames stand (VR_Leap_BlowEnded)
 	}
@@ -897,12 +897,12 @@ void ad_elf_leap1 ()
 	t0 = qbi::random() < 0.5f;
 	if (QI(t0))
 	{
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(69706, "xmas/elf/jump1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, Str (QSTR(69706, "xmas/elf/jump1.wav")), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// else sound(self, ad_CHAN_WEAPON, "xmas/elf/jump2.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(69707, "xmas/elf/jump2.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, Str (QSTR(69707, "xmas/elf/jump2.wav")), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -1061,7 +1061,7 @@ void ad_elf_pain5 ()
 }
 
 // ad/ad_mon_xmas_elf.qc:269
-void ad_elf_pain (int, int ad_attacker, float ad_damage)
+void ad_elf_pain (Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_elf_pain);
@@ -1072,7 +1072,7 @@ void ad_elf_pain (int, int ad_attacker, float ad_damage)
 	if (self->ad_pain_check > 0.0f)
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_pain_sound.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
 		// if (self.ad_pain_check == 1) ad_elf_pain1 ();
 		if (self->ad_pain_check == 1.0f)
 		{
@@ -1151,7 +1151,7 @@ void ad_elf_die6 ()
 	// void() ad_elf_die6 =[ $death6, ad_elf_die7] {
 	QCPP_STATE(99.0f, G->ad_elf_die7);
 	// sound (self, ad_CHAN_WEAPON, ad_GIB_SOUND_METALA, 1, ad_ATTN_NORM);
-	qc::sound (G->self.ofs (), G->TRUE_, G->ad_GIB_SOUND_METALA, 1.0f, G->TRUE_);
+	qc::sound (G->self, G->TRUE_, Str (G->ad_GIB_SOUND_METALA), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -1290,13 +1290,13 @@ void ad_elf_die ()
 		if (QI(t0))
 		{
 			// sound (self, ad_CHAN_VOICE, self.ad_death_sound, 1, ad_ATTN_NORM);
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->ad_death_sound.bits ()), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QI(E(G->self)->ad_death_sound.bits ())), 1.0f, G->TRUE_);
 			// else
 			// sound (self, ad_CHAN_VOICE, self.ad_death_sound2, 1, ad_ATTN_NORM);
 		}
 		else
 		{
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->ad_death_sound2.bits ()), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QI(E(G->self)->ad_death_sound2.bits ())), 1.0f, G->TRUE_);
 			// if (random() > 0.5) ad_elf_die1 ();
 		}
 		t0 = qbi::random() > 0.5f;
@@ -1934,7 +1934,7 @@ void ad_elf_pain5 ()
 void ad_elf_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_elf_pain (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	qc::ad_elf_pain (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void ad_elf_die1 ()

@@ -868,7 +868,7 @@ void ad_play_light_sound ()
 	// self.nextthink = time + self.owner.waitmin;
 	self.set (&qfields::nextthink, G->time + E(self->owner)->waitmin);
 	// sound (self, ad_CHAN_VOICE, self.owner.noise, self.owner.volume, ad_ATTN_STATIC);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(self->owner)->noise.bits ()), E(self->owner)->volume, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QI(E(self->owner)->noise.bits ())), E(self->owner)->volume, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// };
 }
 
@@ -907,13 +907,13 @@ void ad_setup_light_sound ()
 			// self.ad_attachment = spawn();
 			self.set (&qfields::ad_attachment, bi::spawn ());
 			// self.ad_attachment.owner = self;
-			Ent (self->ad_attachment).set (&qfields::owner, G->self);
+			self->ad_attachment.set (&qfields::owner, G->self);
 			// setorigin(self.ad_attachment, self.origin);
 			bi::setorigin (self->ad_attachment, self->origin);
 			// self.ad_attachment.nextthink = time + 1;
-			Ent (self->ad_attachment).set (&qfields::nextthink, G->time + 1.0f);
+			self->ad_attachment.set (&qfields::nextthink, G->time + 1.0f);
 			// self.ad_attachment.think = ad_play_light_sound;
-			Ent (self->ad_attachment).set (&qfields::think, G->ad_play_light_sound);
+			self->ad_attachment.set (&qfields::think, G->ad_play_light_sound);
 			// };
 			return;
 		}
@@ -1033,7 +1033,7 @@ void ad_setup_light_particle (float ad_pe_style)
 			self.set (&qfields::lip, G->VR_ATT_DAGGER_);
 			// self.ad_part_emitter = ad_spawn_pemitter(self, self, self.ad_part_active, self.lip);
 		}
-		self.set (&qfields::ad_part_emitter, game::Ent (qc::ad_spawn_pemitter(G->self.ofs (), G->self.ofs (), self->ad_part_active, self->lip)));
+		self.set (&qfields::ad_part_emitter, game::Ent (qc::ad_spawn_pemitter(G->self, G->self, self->ad_part_active, self->lip)));
 	}
 	// };
 }
@@ -1061,15 +1061,15 @@ void ad_light_part_emitter_on ()
 			bi::pointparticles (F(OFS_RETURN), self->origin, glm::vec3(0.0f, 0.0f, 0.0f), 1.0f);
 		}
 		// ad_misc_particle_on(self.ad_part_emitter);
-		qc::ad_misc_particle_on(QI(self->ad_part_emitter.bits ()));
+		qc::ad_misc_particle_on(self->ad_part_emitter);
 	}
 	// if (self.ad_attachment) {
 	if (self->ad_attachment)
 	{
 		// self.ad_attachment.think = ad_play_light_sound;
-		Ent (self->ad_attachment).set (&qfields::think, G->ad_play_light_sound);
+		self->ad_attachment.set (&qfields::think, G->ad_play_light_sound);
 		// self.ad_attachment.nextthink = time + 0.1;
-		Ent (self->ad_attachment).set (&qfields::nextthink, G->time + 0.100000001f);
+		self->ad_attachment.set (&qfields::nextthink, G->time + 0.100000001f);
 	}
 	// };
 }
@@ -1121,7 +1121,7 @@ void ad_light_off ()
 	if (self->ad_attachment)
 	{
 		// sound (self.ad_attachment, ad_CHAN_VOICE, ad_SOUND_EMPTY, 1, ad_ATTN_STATIC);
-		qc::sound(QI(self->ad_attachment.bits ()), G->VR_ATT_DAGGER_, G->ad_SOUND_EMPTY, 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::sound(self->ad_attachment, G->VR_ATT_DAGGER_, Str (G->ad_SOUND_EMPTY), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	}
 	// };
 }
@@ -1466,7 +1466,7 @@ void ad_light_torch_off ()
 	if (self->ad_attachment)
 	{
 		// sound (self.ad_attachment, ad_CHAN_VOICE, ad_SOUND_EMPTY, 1, ad_ATTN_STATIC);
-		qc::sound(QI(self->ad_attachment.bits ()), G->VR_ATT_DAGGER_, G->ad_SOUND_EMPTY, 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::sound(self->ad_attachment, G->VR_ATT_DAGGER_, Str (G->ad_SOUND_EMPTY), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	}
 	// };
 }

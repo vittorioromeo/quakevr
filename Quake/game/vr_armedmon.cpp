@@ -690,7 +690,7 @@ float VR_AM_KnightBody (float k)
 }
 
 // vr_armedmon.qc:424
-float VR_AM_HasSpell (int m)
+float VR_AM_HasSpell (Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_HasSpell);
@@ -701,7 +701,7 @@ float VR_AM_HasSpell (int m)
 }
 
 // vr_armedmon.qc:431
-glm::vec3 VR_AM_Hand (int g_)
+glm::vec3 VR_AM_Hand (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_Hand);
@@ -717,7 +717,7 @@ glm::vec3 VR_AM_Hand (int g_)
 }
 
 // vr_armedmon.qc:437
-glm::vec3 VR_AM_GunRear (int g_)
+glm::vec3 VR_AM_GunRear (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_GunRear);
@@ -731,7 +731,7 @@ glm::vec3 VR_AM_GunRear (int g_)
 }
 
 // vr_armedmon.qc:442
-glm::vec3 VR_AM_GunMuzzle (int g_)
+glm::vec3 VR_AM_GunMuzzle (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_GunMuzzle);
@@ -745,7 +745,7 @@ glm::vec3 VR_AM_GunMuzzle (int g_)
 }
 
 // vr_armedmon.qc:447
-glm::vec3 VR_AM_GunUp (int g_)
+glm::vec3 VR_AM_GunUp (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_GunUp);
@@ -759,7 +759,7 @@ glm::vec3 VR_AM_GunUp (int g_)
 }
 
 // vr_armedmon.qc:454
-glm::vec3 VR_AM_Fit (int g_, glm::vec3 l)
+glm::vec3 VR_AM_Fit (Ent g_, glm::vec3 l)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_Fit);
@@ -777,7 +777,7 @@ glm::vec3 VR_AM_Fit (int g_, glm::vec3 l)
 }
 
 // vr_armedmon.qc:474
-void VR_AM_Anim (float a, float i, int next)
+void VR_AM_Anim (float a, float i, game::Fn next)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_Anim);
@@ -805,7 +805,7 @@ void VR_AM_Anim (float a, float i, int next)
 		if (G->vr_am_atk_stand && F(OFS_RETURN))
 		{
 			// f = VR_AM_StandFrame(self, i); // (vr_agrunt_atk_stand: its legs and hips stand, its posed arms aim and fire)
-			f = qc::VR_AM_StandFrame(G->self.ofs (), i);
+			f = qc::VR_AM_StandFrame(G->self, i);
 		}
 		// else if(a == VR_AM_A_SHOVE)  { f = vr_am_f_shove + i; }
 	}
@@ -824,7 +824,7 @@ void VR_AM_Anim (float a, float i, int next)
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = next;
-	self.set (&qfields::think, game::Fn (next));
+	self.set (&qfields::think, next);
 	// };
 }
 
@@ -840,7 +840,7 @@ float VR_AM_RunStep (float i)
 }
 
 // vr_armedmon.qc:498
-float VR_AM_StandFrame (int g_, float n)
+float VR_AM_StandFrame (Ent g_, float n)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_StandFrame);
@@ -853,7 +853,7 @@ float VR_AM_StandFrame (int g_, float n)
 }
 
 // vr_armedmon.qc:505
-float VR_AM_Holds (int g_, float c)
+float VR_AM_Holds (Ent g_, float c)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_Holds);
@@ -865,7 +865,7 @@ float VR_AM_Holds (int g_, float c)
 }
 
 // vr_armedmon.qc:512
-float VR_AM_Takes (int g_, float wid)
+float VR_AM_Takes (Ent g_, float wid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_Takes);
@@ -901,7 +901,7 @@ float VR_AM_Takes (int g_, float wid)
 }
 
 // vr_armedmon.qc:526
-int VR_AM_Pain (int g_)
+int VR_AM_Pain (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_Pain);
@@ -959,42 +959,42 @@ void VR_AM_KnightBody ()
 void VR_AM_HasSpell ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_AM_HasSpell (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_AM_HasSpell (Ent (I(OFS_PARM0)));
 }
 void VR_AM_Hand ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_AM_Hand (I(OFS_PARM0));
+	const glm::vec3 r = qc::VR_AM_Hand (Ent (I(OFS_PARM0)));
 	QSETV(OFS_RETURN, r);
 }
 void VR_AM_GunRear ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_AM_GunRear (I(OFS_PARM0));
+	const glm::vec3 r = qc::VR_AM_GunRear (Ent (I(OFS_PARM0)));
 	QSETV(OFS_RETURN, r);
 }
 void VR_AM_GunMuzzle ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_AM_GunMuzzle (I(OFS_PARM0));
+	const glm::vec3 r = qc::VR_AM_GunMuzzle (Ent (I(OFS_PARM0)));
 	QSETV(OFS_RETURN, r);
 }
 void VR_AM_GunUp ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_AM_GunUp (I(OFS_PARM0));
+	const glm::vec3 r = qc::VR_AM_GunUp (Ent (I(OFS_PARM0)));
 	QSETV(OFS_RETURN, r);
 }
 void VR_AM_Fit ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_AM_Fit (I(OFS_PARM0), QV(OFS_PARM1));
+	const glm::vec3 r = qc::VR_AM_Fit (Ent (I(OFS_PARM0)), QV(OFS_PARM1));
 	QSETV(OFS_RETURN, r);
 }
 void VR_AM_Anim ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_AM_Anim (F(OFS_PARM0), F(OFS_PARM1), I(OFS_PARM2));
+	qc::VR_AM_Anim (F(OFS_PARM0), F(OFS_PARM1), game::Fn (I(OFS_PARM2)));
 	QCPP_DONEG();
 }
 void VR_AM_RunStep ()
@@ -1005,21 +1005,21 @@ void VR_AM_RunStep ()
 void VR_AM_StandFrame ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_AM_StandFrame (I(OFS_PARM0), F(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_AM_StandFrame (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 }
 void VR_AM_Holds ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_AM_Holds (I(OFS_PARM0), F(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_AM_Holds (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 }
 void VR_AM_Takes ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_AM_Takes (I(OFS_PARM0), F(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_AM_Takes (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 }
 void VR_AM_Pain ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AM_Pain (I(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_AM_Pain (Ent (I(OFS_PARM0)));
 }
 } // namespace qct

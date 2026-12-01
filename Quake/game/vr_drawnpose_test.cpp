@@ -57,7 +57,7 @@ float VR_DPT_Wid (float k)
 }
 
 // vr_drawnpose_test.qc:26
-void VR_DPT_Measure (int g_, int what)
+void VR_DPT_Measure (Ent g_, game::Str what)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DPT_Measure);
@@ -103,9 +103,9 @@ void VR_DPT_Measure (int g_, int what)
 	dat = bi::weapondrawnpose (Ent (p), 0.0f, 30.0f);
 	// VR_AGT_Check(sprintf("%s: its weapon drawn lately", wn), dfw != '0 0 0');
 	bi::sprintf (QSTRS(73889, "%s: its weapon drawn lately"), wn);
-	qc::VR_AGT_Check(QI(F(OFS_RETURN)), float(qvne(dfw, glm::vec3(0.0f, 0.0f, 0.0f))));
+	qc::VR_AGT_Check(game::Str (QI(F(OFS_RETURN))), float(qvne(dfw, glm::vec3(0.0f, 0.0f, 0.0f))));
 	// VR_AG_WeaponLine(p);
-	qc::VR_AG_WeaponLine(p);
+	qc::VR_AG_WeaponLine(Ent (p));
 	// vector ax = normalize(vr_ag_wb - vr_ag_wa);
 	ax = qbi::normalize(G->vr_ag_wb - G->vr_ag_wa);
 	// float ang = vlen(ax - normalize(dfw)) * 57.29578; // (degrees: the chord, the angle's to a hundredth below 10)
@@ -115,14 +115,14 @@ void VR_DPT_Measure (int g_, int what)
 	// float len = vlen(vr_ag_wb - vr_ag_wa);
 	len = qbi::vlen(G->vr_ag_wb - G->vr_ag_wa);
 	// VR_AGS_HandLine(g, p);
-	qc::VR_AGS_HandLine(g_, p);
+	qc::VR_AGS_HandLine(g_, Ent (p));
 	// float grip = vlen(vr_ags_ha - dat);
 	grip = qbi::vlen(G->vr_ags_ha - dat);
 	// wn, grip, ang, vlen(p.origin - dat)), grip < 2 && ang < 3);
 	F(OFS_RETURN) = qbi::vlen(E(p)->origin - dat);
 	bi::sprintf (QSTRS(73890, "%s: volume grip %.2f units off the drawn weapon, axis %.2f d..."), wn, grip, ang, F(OFS_RETURN));
 	t6 = ang < 3.0f;
-	qc::VR_AGT_Check(QI(F(OFS_RETURN)), float((grip < 2.0f) && t6));
+	qc::VR_AGT_Check(game::Str (QI(F(OFS_RETURN))), float((grip < 2.0f) && t6));
 	// VR_AGT_Check(sprintf("%s: volume %.1f long x %.1f radius, the model %.1f long", wn, len, vr_ag_wr, size_y),
 	bi::sprintf (QSTRS(73891, "%s: volume %.1f long x %.1f radius, the model %.1f long"), wn, len, G->vr_ag_wr, size.y);
 	// size_y > 1 && fabs(len - size_y) <= 0.1 * size_y);
@@ -132,9 +132,9 @@ void VR_DPT_Measure (int g_, int what)
 	{
 		t6 = qbi::fabs(len - size.y) <= (0.100000001f * size.y);
 	}
-	qc::VR_AGT_Check(QI(t1), float(t0 && t6));
+	qc::VR_AGT_Check(game::Str (QI(t1)), float(t0 && t6));
 	// if(isragdoll(g))
-	t0 = bi::isragdoll (Ent (g_)) != 0.0f;
+	t0 = bi::isragdoll (g_) != 0.0f;
 	if (QI(t0))
 	{
 		// vector hv = weapondrawnpose(g, p.vr_ag_left ? 1 : 0, 36);
@@ -146,7 +146,7 @@ void VR_DPT_Measure (int g_, int what)
 		{
 			ternary_77523 = 0.0f;
 		}
-		hv = bi::weapondrawnpose (Ent (g_), ternary_77523, 36.0f);
+		hv = bi::weapondrawnpose (g_, ternary_77523, 36.0f);
 		// VR_AGT_Check(sprintf("%s: its weapon rides limb %g, the hand holding it %g", wn, p.vr_ag_rb - 1, hv_x),
 		bi::sprintf (QSTRS(73892, "%s: its weapon rides limb %g, the hand holding it %g"), wn, E(p)->vr_ag_rb - 1.0f, hv.x);
 		// hv_x >= 0 && p.vr_ag_rb - 1 == hv_x);
@@ -156,7 +156,7 @@ void VR_DPT_Measure (int g_, int what)
 		{
 			t6 = (E(p)->vr_ag_rb - 1.0f) == hv.x;
 		}
-		qc::VR_AGT_Check(QI(t1), float(t0 && t6));
+		qc::VR_AGT_Check(game::Str (QI(t1)), float(t0 && t6));
 	}
 	// entity pk = g.vr_wp_pack;
 	pk = E(g_)->vr_wp_pack.ofs ();
@@ -164,9 +164,9 @@ void VR_DPT_Measure (int g_, int what)
 	if (pk)
 	{
 		// vector src = limbpiece(g, 0, 26);
-		src = bi::limbpiece (Ent (g_), 0.0f, 26.0f);
+		src = bi::limbpiece (g_, 0.0f, 26.0f);
 		// float want = isragdoll(g) ? 1 : 2;
-		t0 = bi::isragdoll (Ent (g_)) != 0.0f;
+		t0 = bi::isragdoll (g_) != 0.0f;
 		if (QI(t0))
 		{
 			ternary_77529 = 1.0f;
@@ -177,11 +177,11 @@ void VR_DPT_Measure (int g_, int what)
 		}
 		want = ternary_77529;
 		// vector at = limbpiece(g, 0, 20);
-		at = bi::limbpiece (Ent (g_), 0.0f, 20.0f);
+		at = bi::limbpiece (g_, 0.0f, 20.0f);
 		// wn, src_y, src_x, want, vlen(pk.origin - at), vlen(limbpiece(g, 0, 22) - limbpiece(g, 0, 25))),
 		t0 = qbi::vlen(E(pk)->origin - at);
-		v0 = bi::limbpiece (Ent (g_), 0.0f, 22.0f);
-		F(OFS_RETURN) = qbi::vlen(v0 - bi::limbpiece (Ent (g_), 0.0f, 25.0f));
+		v0 = bi::limbpiece (g_, 0.0f, 22.0f);
+		F(OFS_RETURN) = qbi::vlen(v0 - bi::limbpiece (g_, 0.0f, 25.0f));
 		bi::sprintf (QSTRS(73893, "%s: pack on chest bone %g as drawn (%g, want %g), its entity..."), wn, src.y, src.x, want, t0, F(OFS_RETURN));
 		// src_x == want && vlen(pk.origin - at) < 3);
 		t0 = src.x == want;
@@ -190,13 +190,13 @@ void VR_DPT_Measure (int g_, int what)
 		{
 			t6 = qbi::vlen(E(pk)->origin - at) < 3.0f;
 		}
-		qc::VR_AGT_Check(QI(t1), float(t0 && t6));
+		qc::VR_AGT_Check(game::Str (QI(t1)), float(t0 && t6));
 	}
 	// };
 }
 
 // vr_drawnpose_test.qc:69
-float VR_DPT_Pellet (int g_, float along)
+float VR_DPT_Pellet (Ent g_, float along)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DPT_Pellet);
@@ -206,7 +206,7 @@ float VR_DPT_Pellet (int g_, float along)
 	// entity p = g.vr_ag_prop;
 	p = E(g_)->vr_ag_prop.ofs ();
 	// VR_AG_WeaponLine(p);
-	qc::VR_AG_WeaponLine(p);
+	qc::VR_AG_WeaponLine(Ent (p));
 	// vector ax = normalize(vr_ag_wb - vr_ag_wa);
 	ax = qbi::normalize(G->vr_ag_wb - G->vr_ag_wa);
 	// vector q = vr_ag_wa + (vr_ag_wb - vr_ag_wa) * along;
@@ -231,7 +231,7 @@ float VR_DPT_Pellet (int g_, float along)
 	// float n = vr_ags_hits_w + vr_ags_hits_h;
 	n = G->vr_ags_hits_w + G->vr_ags_hits_h;
 	// VR_AGS_Shot(vr_agt_player, q - side * 40, q + side * 40, side, 1, QVR_AGS_PELLET);
-	qc::VR_AGS_Shot(G->vr_agt_player.ofs (), q - (side * 40.0f), q + (side * 40.0f), side, 1.0f, G->cVR_OffHand);
+	qc::VR_AGS_Shot(G->vr_agt_player, q - (side * 40.0f), q + (side * 40.0f), side, 1.0f, G->cVR_OffHand);
 	// return vr_ags_hits_w + vr_ags_hits_h > n;
 	return (G->vr_ags_hits_w + G->vr_ags_hits_h) > n;
 }
@@ -288,22 +288,22 @@ void VR_DPT_Frame ()
 			return;
 		}
 		// VR_DPT_Measure(g, "standing");
-		qc::VR_DPT_Measure(g_, QSTR(58499, "standing"));
+		qc::VR_DPT_Measure(Ent (g_), game::Str (QSTR(58499, "standing")));
 		// if(VR_DPT_Wid(vr_dpt_k) == WID_NAILPISTOL && g.vr_ag_prop)
 		t0 = qc::VR_DPT_Wid(G->vr_dpt_k) == 29.0f;
 		if (t0 && E(g_)->vr_ag_prop.bits ())
 		{
 			// VR_AGT_Check("drawnpose nail pistol: a pellet 3 units past its front end not counted", !VR_DPT_Pellet(g, 1 + 3 / max(1, vlen(vr_ag_wb - vr_ag_wa))));
 			t0 = 3.0f / qbi::max_(1.0f, qbi::vlen(G->vr_ag_wb - G->vr_ag_wa));
-			t0 = !qc::VR_DPT_Pellet(g_, 1.0f + t0);
-			qc::VR_AGT_Check(QSTR(73894, "drawnpose nail pistol: a pellet 3 units past its front end n..."), t0);
+			t0 = !qc::VR_DPT_Pellet(Ent (g_), 1.0f + t0);
+			qc::VR_AGT_Check(game::Str (QSTR(73894, "drawnpose nail pistol: a pellet 3 units past its front end n...")), t0);
 			// VR_AGT_Check("drawnpose nail pistol: a pellet across its middle counted", VR_DPT_Pellet(g, 0.5));
-			qc::VR_AGT_Check(QSTR(73895, "drawnpose nail pistol: a pellet across its middle counted"), qc::VR_DPT_Pellet(g_, 0.5f));
+			qc::VR_AGT_Check(game::Str (QSTR(73895, "drawnpose nail pistol: a pellet across its middle counted")), qc::VR_DPT_Pellet(Ent (g_), 0.5f));
 		}
 		// makevectors('0 1 0' * g.angles_y);
 		bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(g_)->angles.y);
 		// VR_Knockdown_Start(g);
-		qc::VR_Knockdown_Start(g_);
+		qc::VR_Knockdown_Start(Ent (g_));
 		// ragdollshovetopple(g, v_forward * -1, 1, FALSE, 40);
 		bi::ragdollshovetopple (Ent (g_), G->v_forward * -1.0f, 1.0f, G->cVR_OffHand, 40.0f);
 		// vr_dpt_t0 = time;
@@ -331,9 +331,9 @@ void VR_DPT_Frame ()
 		}
 		// VR_AGT_Check("drawnpose: toppled (a ragdoll)", isragdoll(g));
 		bi::isragdoll (Ent (g_));
-		qc::VR_AGT_Check(QSTR(73896, "drawnpose: toppled (a ragdoll)"), F(OFS_RETURN));
+		qc::VR_AGT_Check(game::Str (QSTR(73896, "drawnpose: toppled (a ragdoll)")), F(OFS_RETURN));
 		// VR_DPT_Measure(g, "falling");
-		qc::VR_DPT_Measure(g_, QSTR(56575, "falling"));
+		qc::VR_DPT_Measure(Ent (g_), game::Str (QSTR(56575, "falling")));
 		// vr_dpt_t0 = time;
 		G->vr_dpt_t0 = G->time;
 		// vr_agt_step = 4;
@@ -362,9 +362,9 @@ void VR_DPT_Frame ()
 			return;
 		}
 		// VR_DPT_Measure(g, "lying");
-		qc::VR_DPT_Measure(g_, QSTR(58570, "lying"));
+		qc::VR_DPT_Measure(Ent (g_), game::Str (QSTR(58570, "lying")));
 		// VR_AGT_Remove(g);
-		qc::VR_AGT_Remove(g_);
+		qc::VR_AGT_Remove(Ent (g_));
 		// vr_agt_grunt = world;
 		G->vr_agt_grunt = G->world;
 		// vr_dpt_k = vr_dpt_k + 1;
@@ -404,13 +404,13 @@ void VR_DPT_Wid ()
 void VR_DPT_Measure ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_DPT_Measure (I(OFS_PARM0), I(OFS_PARM1));
+	qc::VR_DPT_Measure (Ent (I(OFS_PARM0)), game::Str (I(OFS_PARM1)));
 	QCPP_DONEG();
 }
 void VR_DPT_Pellet ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_DPT_Pellet (I(OFS_PARM0), F(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_DPT_Pellet (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 }
 void VR_DPT_Frame ()
 {

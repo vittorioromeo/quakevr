@@ -525,7 +525,7 @@ void ad_CheckForCharge ()
 	const FnFrame frame (fnum::ad_CheckForCharge);
 	float t0;
 	// ad_enemy_vis = ad_visible(self.enemy);
-	G->ad_enemy_vis = qc::ad_visible(QI(E(G->self)->enemy.bits ()));
+	G->ad_enemy_vis = qc::ad_visible(Ent (QI(E(G->self)->enemy.bits ())));
 	// if (!ad_enemy_vis) return;
 	if (!QI(G->ad_enemy_vis))
 	{
@@ -1417,7 +1417,7 @@ void ad_hknight_shot (float ad_offset)
 		return;
 	}
 	// sound (self, ad_CHAN_WEAPON, "hknight/attack1.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(55561, "hknight/attack1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, Str (QSTR(55561, "hknight/attack1.wav")), 1.0f, G->TRUE_);
 	// self.ad_attack_speed = ad_SPEED_HKSPIKE + ( ad_skill * ad_SPEED_HKSKILL);
 	self.set (&qfields::ad_attack_speed, G->MAX_CHARMER_DISTANCE_ + (G->ad_skill * G->MG3_BASE_HEALTH_));
 	// ad_offang = vectoangles (self.enemy.origin - self.origin);
@@ -1510,7 +1510,7 @@ void ad_hknight_magica7 ()
 	// void() ad_hknight_magica7 =[ $magica7, ad_hknight_magica8 ] {
 	QCPP_STATE(85.0f, G->ad_hknight_magica8);
 	// if (VR_AimCone_Wait(ad_hknight_magica7, VR_AIM_WIDE)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(G->ad_hknight_magica7.num (), G->VR_ATT_DAGGER_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait(G->ad_hknight_magica7, G->VR_ATT_DAGGER_) != 0.0f;
 	if (t0)
 	{
 		return;
@@ -1658,7 +1658,7 @@ void ad_hknight_magicb7 ()
 	// void() ad_hknight_magicb7 =[ $magicb7, ad_hknight_magicb8 ] {
 	QCPP_STATE(99.0f, G->ad_hknight_magicb8);
 	// if (VR_AimCone_Wait(ad_hknight_magicb7, VR_AIM_WIDE)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(G->ad_hknight_magicb7.num (), G->VR_ATT_DAGGER_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait(G->ad_hknight_magicb7, G->VR_ATT_DAGGER_) != 0.0f;
 	if (t0)
 	{
 		return;
@@ -1786,7 +1786,7 @@ void ad_hknight_magicc6 ()
 	// void() ad_hknight_magicc6 =[ $magicc6, ad_hknight_magicc7 ] {
 	QCPP_STATE(160.0f, G->ad_hknight_magicc7);
 	// if (VR_AimCone_Wait(ad_hknight_magicc6, VR_AIM_WIDE)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(G->ad_hknight_magicc6.num (), G->VR_ATT_DAGGER_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait(G->ad_hknight_magicc6, G->VR_ATT_DAGGER_) != 0.0f;
 	if (t0)
 	{
 		return;
@@ -1857,19 +1857,19 @@ void ad_hknight_create_attachment ()
 		// self.ad_attachment = spawn();
 		self.set (&qfields::ad_attachment, bi::spawn ());
 		// self.ad_attachment.owner = self;
-		Ent (self->ad_attachment).set (&qfields::owner, G->self);
+		self->ad_attachment.set (&qfields::owner, G->self);
 		// self.ad_attachment.ad_classtype = ad_CT_ATTACHMENT;
-		Ent (self->ad_attachment).set (&qfields::ad_classtype, G->VR_WZ_REACH_);
+		self->ad_attachment.set (&qfields::ad_classtype, G->VR_WZ_REACH_);
 		// self.ad_attachment.mdl = self.ad_weaponglow;
-		Ent (self->ad_attachment).set (&qfields::mdl, self->ad_weaponglow);
+		self->ad_attachment.set (&qfields::mdl, self->ad_weaponglow);
 		// setmodel(self.ad_attachment, self.ad_attachment.mdl);
 		bi::setmodel (self->ad_attachment, E(self->ad_attachment)->mdl);
 		// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 		bi::setsize (self->ad_attachment, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
-		Ent (self->ad_attachment).set (&qfields::movetype, 0.0f);
+		self->ad_attachment.set (&qfields::movetype, 0.0f);
 		// self.ad_attachment.solid = ad_SOLID_NOT;
-		Ent (self->ad_attachment).set (&qfields::solid, 0.0f);
+		self->ad_attachment.set (&qfields::solid, 0.0f);
 	}
 	// };
 }
@@ -1884,9 +1884,9 @@ void ad_hknight_remove_attachment ()
 	if (self->ad_attachment)
 	{
 		// self.ad_attachment.think = ad_SUB_Remove;
-		Ent (self->ad_attachment).set (&qfields::think, G->ad_SUB_Remove);
+		self->ad_attachment.set (&qfields::think, G->ad_SUB_Remove);
 		// self.ad_attachment.nextthink = time + 0.1;
-		Ent (self->ad_attachment).set (&qfields::nextthink, G->time + 0.100000001f);
+		self->ad_attachment.set (&qfields::nextthink, G->time + 0.100000001f);
 	}
 	// }
 }
@@ -1908,7 +1908,7 @@ void ad_hknight_pointfire ()
 	if (E(G->self)->t_width < G->time)
 	{
 		// sound (self, ad_CHAN_WEAPON, "weapons/lhit.wav", 0.75, ad_ATTN_IDLE);
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(57012, "weapons/lhit.wav"), 0.75f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->TRUE_, Str (QSTR(57012, "weapons/lhit.wav")), 0.75f, G->VR_ATT_DAGGER_);
 		// self.t_width = time + 0.6;
 		game::self ().set (&qfields::t_width, G->time + 0.600000024f);
 	}
@@ -1998,7 +1998,7 @@ void ad_hknight_pointfire ()
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_LIGHTNING2);
 	qc::WriteByte(G->cVR_OffHand, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// WriteEntity (ad_MSG_BROADCAST, self); WriteByte (ad_MSG_BROADCAST, 0);
-	qc::WriteEntity(G->cVR_OffHand, G->self.ofs ());
+	qc::WriteEntity(G->cVR_OffHand, G->self);
 	qc::WriteByte(G->cVR_OffHand, 0.0f);
 	// WriteCoord (ad_MSG_BROADCAST, ad_hkp_start_x);
 	qc::WriteCoord(G->cVR_OffHand, ad_hkp_start.x);
@@ -2016,7 +2016,7 @@ void ad_hknight_pointfire ()
 	if (E(G->self)->dmg > 0.0f)
 	{
 		// ad_LightningDamage (ad_hkp_start, ad_hkp_end, self, self.dmg);
-		qc::ad_LightningDamage(ad_hkp_start, ad_hkp_end, G->self.ofs (), E(G->self)->dmg);
+		qc::ad_LightningDamage(ad_hkp_start, ad_hkp_end, G->self, E(G->self)->dmg);
 	}
 	// self.think = self.ad_th_run;
 	game::self ().set (&qfields::think, E(G->self)->ad_th_run);
@@ -2116,7 +2116,7 @@ void ad_hknight_pain5 ()
 }
 
 // ad/ad_mon_hknight.qc:461
-void ad_hknight_pain (int, int ad_attacker, float ad_damage)
+void ad_hknight_pain (Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hknight_pain);
@@ -2127,7 +2127,7 @@ void ad_hknight_pain (int, int ad_attacker, float ad_damage)
 	if (self->ad_pain_check > 0.0f)
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_pain_sound.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
 		// if (self.ad_pain_check == 1) ad_hknight_pain1 ();
 		if (self->ad_pain_check == 1.0f)
 		{
@@ -2369,7 +2369,7 @@ void ad_hknight_die ()
 	if (!QI(E(G->self)->ad_gibbed))
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_death_sound, 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->ad_death_sound.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QI(E(G->self)->ad_death_sound.bits ())), 1.0f, G->TRUE_);
 		// if (random() > 0.5) ad_hknight_die1 (); // Forward - standard
 		t0 = qbi::random() > 0.5f;
 		if (QI(t0))
@@ -2395,26 +2395,26 @@ void ad_hknight_sword_sound ()
 	// if (self.lip < 0.25) sound (self, ad_CHAN_WEAPON, "weapons/sword1a.wav", 1, ad_ATTN_NORM);
 	if (self->lip < 0.25f)
 	{
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(68693, "weapons/sword1a.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, Str (QSTR(68693, "weapons/sword1a.wav")), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// else if (self.lip < 0.5) sound (self, ad_CHAN_WEAPON, "weapons/sword2a.wav", 1, ad_ATTN_NORM);
 	if (self->lip < 0.5f)
 	{
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(68716, "weapons/sword2a.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, Str (QSTR(68716, "weapons/sword2a.wav")), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// else if (self.lip < 0.75) sound (self, ad_CHAN_WEAPON, "weapons/sword1b.wav", 1, ad_ATTN_NORM);
 	if (self->lip < 0.75f)
 	{
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(68694, "weapons/sword1b.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, Str (QSTR(68694, "weapons/sword1b.wav")), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// else sound (self, ad_CHAN_WEAPON, "weapons/sword2b.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(68717, "weapons/sword2b.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, Str (QSTR(68717, "weapons/sword2b.wav")), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -2487,7 +2487,7 @@ void ad_hknight_pointwakeup ()
 	if (QI(QCPP_SNE(self->ad_target2, QSTR(53425, ""))))
 	{
 		// ad_trigger_strs(self.ad_target2, self.enemy);
-		qc::ad_trigger_strs(QI(self->ad_target2.bits ()), QI(self->enemy.bits ()));
+		qc::ad_trigger_strs(self->ad_target2, self->enemy);
 		// self.ad_target2 = "";  // Trigger once
 		self.set (&qfields::ad_target2, game::Str (QSTR(53425, "")));
 	}
@@ -2529,7 +2529,7 @@ void ad_hknight_pointwakeup ()
 }
 
 // ad/ad_mon_hknight.qc:599
-void ad_hknight_pointpain (int, int ad_attacker, float)
+void ad_hknight_pointpain (Ent, Ent ad_attacker, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hknight_pointpain);
@@ -2542,7 +2542,7 @@ void ad_hknight_pointpain (int, int ad_attacker, float)
 		return;
 	}
 	// self.enemy = ad_attacker;
-	self.set (&qfields::enemy, Ent (ad_attacker));
+	self.set (&qfields::enemy, ad_attacker);
 	// ad_hknight_pointwakeup();
 	qc::ad_hknight_pointwakeup();
 	// };
@@ -3861,7 +3861,7 @@ void ad_hknight_pain5 ()
 void ad_hknight_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hknight_pain (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	qc::ad_hknight_pain (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void ad_hknight_die1 ()
@@ -4023,7 +4023,7 @@ void ad_hknight_pointwakeup ()
 void ad_hknight_pointpain ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hknight_pointpain (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	qc::ad_hknight_pointpain (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void ad_hknight_pointuse ()

@@ -540,7 +540,7 @@ void ad_dlord_run (float ad_movespd)
 			t0 = t0 + qbi::random();
 			game::self ().set (&qfields::ad_attack_timer, t0);
 			// ad_enemy_vis = ad_visible(self.enemy);
-			G->ad_enemy_vis = qc::ad_visible(QI(E(G->self)->enemy.bits ()));
+			G->ad_enemy_vis = qc::ad_visible(Ent (QI(E(G->self)->enemy.bits ())));
 			// if (!ad_enemy_vis) self.think = ad_dlord_fast1;
 			if (!QI(G->ad_enemy_vis))
 			{
@@ -882,7 +882,7 @@ void ad_dlord_lightning (float ad_zoffset)
 	// ad_dir = normalize (ad_dir);
 	ad_dir = qbi::normalize(ad_dir);
 	// self.ad_enemydist = ad_range_distance(self.enemy, ad_FALSE);
-	F(OFS_RETURN) = qc::ad_range_distance(QI(E(G->self)->enemy.bits ()), G->cVR_OffHand);
+	F(OFS_RETURN) = qc::ad_range_distance(Ent (QI(E(G->self)->enemy.bits ())), G->cVR_OffHand);
 	game::self ().set (&qfields::ad_enemydist, F(OFS_RETURN));
 	// traceline (ad_org, self.origin + ad_dir*self.ad_enemydist, ad_TRUE, self);
 	bi::traceline (ad_org, E(G->self)->origin + (ad_dir * E(G->self)->ad_enemydist), G->TRUE_, G->self);
@@ -891,7 +891,7 @@ void ad_dlord_lightning (float ad_zoffset)
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_LIGHTNING1);
 	qc::WriteByte(G->cVR_OffHand, G->AID_LAVA_NAILS_);
 	// WriteEntity (ad_MSG_BROADCAST, self); WriteByte (ad_MSG_BROADCAST, 0);
-	qc::WriteEntity(G->cVR_OffHand, G->self.ofs ());
+	qc::WriteEntity(G->cVR_OffHand, G->self);
 	qc::WriteByte(G->cVR_OffHand, 0.0f);
 	// WriteCoord (ad_MSG_BROADCAST, ad_org_x);
 	qc::WriteCoord(G->cVR_OffHand, ad_org.x);
@@ -906,16 +906,16 @@ void ad_dlord_lightning (float ad_zoffset)
 	// WriteCoord (ad_MSG_BROADCAST, trace_endpos_z);
 	qc::WriteCoord(G->cVR_OffHand, G->trace_endpos.z);
 	// if (ad_ai_foundbreakable(self, trace_ent, ad_FALSE)) {
-	t4 = qc::ad_ai_foundbreakable(G->self.ofs (), G->trace_ent.ofs (), G->cVR_OffHand) != 0.0f;
+	t4 = qc::ad_ai_foundbreakable(G->self, G->trace_ent, G->cVR_OffHand) != 0.0f;
 	if (QI(t4))
 	{
 		// ad_T_Damage (trace_ent, self, self, 80, ad_DAMARMOR);
-		qc::ad_T_Damage(G->trace_ent.ofs (), G->self.ofs (), G->self.ofs (), 80.0f, G->TRUE_);
+		qc::ad_T_Damage(G->trace_ent, G->self, G->self, 80.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// else ad_LightningDamage (ad_org, trace_endpos, self, 5);
-	qc::ad_LightningDamage(ad_org, G->trace_endpos, G->self.ofs (), 5.0f);
+	qc::ad_LightningDamage(ad_org, G->trace_endpos, G->self, 5.0f);
 	// };
 }
 
@@ -989,13 +989,13 @@ void ad_dlord_magica7 ()
 	// void() ad_dlord_magica7 =[ $magica7, ad_dlord_magica8 ] {
 	QCPP_STATE(85.0f, G->ad_dlord_magica8);
 	// if (VR_AimCone_Wait(ad_dlord_magica7, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(G->ad_dlord_magica7.num (), G->TRUE_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait(G->ad_dlord_magica7, G->TRUE_) != 0.0f;
 	if (t0)
 	{
 		return;
 	}
 	// sound(self, ad_CHAN_AUTO, "weapons/lstart.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->cVR_OffHand, QSTR(57019, "weapons/lstart.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->cVR_OffHand, Str (QSTR(57019, "weapons/lstart.wav")), 1.0f, G->TRUE_);
 	// ad_dlord_lightning(40);};
 	qc::ad_dlord_lightning(40.0f);
 }
@@ -1126,7 +1126,7 @@ void ad_dlord_attackb ()
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// sound (self, ad_CHAN_WEAPON, "hknight/attack1.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(55561, "hknight/attack1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, Str (QSTR(55561, "hknight/attack1.wav")), 1.0f, G->TRUE_);
 	// if (random() < 0.4) self.ad_weaponstate = 0;
 	t2 = qbi::random() < 0.400000006f;
 	if (QI(t2))
@@ -1273,7 +1273,7 @@ void ad_dlord_magicb9 ()
 	// void() ad_dlord_magicb9 = [ $magicb9, ad_dlord_magicb10] {
 	QCPP_STATE(101.0f, G->ad_dlord_magicb10);
 	// if (VR_AimCone_Wait(ad_dlord_magicb9, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(G->ad_dlord_magicb9.num (), G->TRUE_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait(G->ad_dlord_magicb9, G->TRUE_) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -1292,7 +1292,7 @@ void ad_dlord_magicb9 ()
 		if (self->ad_attack_chance < G->IID_LAVA_NAILGUN_)
 		{
 			// if ( ad_visxray(self.enemy, self.ad_attack_offset, '0 0 0', ad_FALSE) ) {
-			t0 = qc::ad_visxray(QI(self->enemy.bits ()), self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f), G->cVR_OffHand) != 0.0f;
+			t0 = qc::ad_visxray(self->enemy, self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f), G->cVR_OffHand) != 0.0f;
 			if (QI(t0))
 			{
 				// self.ad_attack_timer = time + 0.8;
@@ -1391,7 +1391,7 @@ void ad_dlord_pain5 ()
 }
 
 // ad/ad_mon_dlord.qc:386
-void ad_dlord_pain (int, int ad_attacker, float ad_damage)
+void ad_dlord_pain (Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dlord_pain);
@@ -1402,7 +1402,7 @@ void ad_dlord_pain (int, int ad_attacker, float ad_damage)
 	if (self->ad_pain_check > 0.0f)
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_pain_sound.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
 		// if (self.ad_pain_check == 1) ad_dlord_pain1 ();
 		if (self->ad_pain_check == 1.0f)
 		{
@@ -1642,7 +1642,7 @@ void ad_dlord_die ()
 	if (!QI(E(G->self)->ad_gibbed))
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_death_sound, 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->ad_death_sound.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QI(E(G->self)->ad_death_sound.bits ())), 1.0f, G->TRUE_);
 		// if (random() > 0.5) ad_dlord_die1 (); // Forward - standard
 		t0 = qbi::random() > 0.5f;
 		if (QI(t0))
@@ -1668,26 +1668,26 @@ void ad_dlord_sword_sound ()
 	// if (self.lip < 0.25) sound (self, ad_CHAN_WEAPON, "weapons/sword1a.wav", 1, ad_ATTN_NORM);
 	if (self->lip < 0.25f)
 	{
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(68693, "weapons/sword1a.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, Str (QSTR(68693, "weapons/sword1a.wav")), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// else if (self.lip < 0.5) sound (self, ad_CHAN_WEAPON, "weapons/sword2a.wav", 1, ad_ATTN_NORM);
 	if (self->lip < 0.5f)
 	{
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(68716, "weapons/sword2a.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, Str (QSTR(68716, "weapons/sword2a.wav")), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// else if (self.lip < 0.75) sound (self, ad_CHAN_WEAPON, "weapons/sword1b.wav", 1, ad_ATTN_NORM);
 	if (self->lip < 0.75f)
 	{
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(68694, "weapons/sword1b.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, Str (QSTR(68694, "weapons/sword1b.wav")), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// else sound (self, ad_CHAN_WEAPON, "weapons/sword2b.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(68717, "weapons/sword2b.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, Str (QSTR(68717, "weapons/sword2b.wav")), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -2410,7 +2410,7 @@ void ad_dlord_pain5 ()
 void ad_dlord_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_dlord_pain (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	qc::ad_dlord_pain (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void ad_dlord_die1 ()

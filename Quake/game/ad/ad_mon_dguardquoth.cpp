@@ -544,7 +544,7 @@ void ad_dguardq_meleesmash ()
 	t0 = F(OFS_RETURN);
 	if (t0 != 0.0f)
 	{
-		F(OFS_RETURN) = qc::ad_CanDamage(QI(E(G->self)->enemy.bits ()), G->self.ofs ());
+		F(OFS_RETURN) = qc::ad_CanDamage(Ent (QI(E(G->self)->enemy.bits ())), G->self);
 	}
 	if (t0 && F(OFS_RETURN))
 	{
@@ -554,20 +554,20 @@ void ad_dguardq_meleesmash ()
 			ad_melee_dmg = ad_melee_dmg * 3.0f;
 		}
 		// ad_T_Damage (self.enemy, self, self, ad_melee_dmg, ad_DAMARMOR);
-		qc::ad_T_Damage(QI(E(G->self)->enemy.bits ()), G->self.ofs (), G->self.ofs (), ad_melee_dmg, G->TRUE_);
+		qc::ad_T_Damage(Ent (QI(E(G->self)->enemy.bits ())), G->self, G->self, ad_melee_dmg, G->TRUE_);
 		// ad_SpawnMeatSpray (self, self.enemy, ad_crandom() * 100);
 		t0 = qc::ad_crandom() * 100.0f;
-		qc::ad_SpawnMeatSpray(G->self.ofs (), QI(E(G->self)->enemy.bits ()), t0);
+		qc::ad_SpawnMeatSpray(G->self, Ent (QI(E(G->self)->enemy.bits ())), t0);
 		// ad_SpawnMeatSpray (self, self.enemy, ad_crandom() * 100);
 		t0 = qc::ad_crandom() * 100.0f;
-		qc::ad_SpawnMeatSpray(G->self.ofs (), QI(E(G->self)->enemy.bits ()), t0);
+		qc::ad_SpawnMeatSpray(G->self, Ent (QI(E(G->self)->enemy.bits ())), t0);
 		// if (self.ad_poisonous) ad_PoisonDeBuff(self.enemy);
 		if (E(G->self)->ad_poisonous != 0.0f)
 		{
-			qc::ad_PoisonDeBuff(QI(E(G->self)->enemy.bits ()));
+			qc::ad_PoisonDeBuff(Ent (QI(E(G->self)->enemy.bits ())));
 		}
 		// sound(self, ad_CHAN_WEAPON, "dguard/slhit.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(68955, "dguard/slhit.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, Str (QSTR(68955, "dguard/slhit.wav")), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
@@ -576,12 +576,12 @@ void ad_dguardq_meleesmash ()
 	if (QI(t0))
 	{
 		// sound(self, ad_CHAN_WEAPON, "dguard/slmiss1.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(68956, "dguard/slmiss1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, Str (QSTR(68956, "dguard/slmiss1.wav")), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// else sound(self, ad_CHAN_WEAPON, "dguard/slmiss2.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(68957, "dguard/slmiss2.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, Str (QSTR(68957, "dguard/slmiss2.wav")), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -596,7 +596,7 @@ void ad_dguardq_smash1 ()
 	// self.ad_attack_state = ad_AS_STRAIGHT;
 	self.set (&qfields::ad_attack_state, G->TRUE_);
 	// sound(self, ad_CHAN_VOICE, "dguard/slash.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(68958, "dguard/slash.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(68958, "dguard/slash.wav")), 1.0f, G->TRUE_);
 	// ad_dguardq_smashforward();
 	qc::ad_dguardq_smashforward();
 	// };
@@ -810,7 +810,7 @@ void ad_dguardq_fireball ()
 	float t0;
 	glm::vec3 ad_org, ad_dir, ad_vec, v0;
 	// if (VR_AimCone_Wait(ad_dguardq_fireball, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(G->ad_dguardq_fireball.num (), G->TRUE_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait(G->ad_dguardq_fireball, G->TRUE_) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -827,7 +827,7 @@ void ad_dguardq_fireball ()
 	}
 	// if ( !ad_visxray(ad_SUB_entEnemyTarget(), self.ad_attack_offset, '0 0 -16', ad_FALSE) ) {
 	I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget();
-	t0 = qc::ad_visxray(QI(F(OFS_RETURN)), self->ad_attack_offset, glm::vec3(0.0f, 0.0f, -16.0f), G->cVR_OffHand);
+	t0 = qc::ad_visxray(Ent (QI(F(OFS_RETURN))), self->ad_attack_offset, glm::vec3(0.0f, 0.0f, -16.0f), G->cVR_OffHand);
 	if (!QI(t0))
 	{
 		// self.think = self.ad_th_run;
@@ -864,7 +864,7 @@ void ad_dguardq_magicb1 ()
 	v0 = E(self->enemy)->origin;
 	self.set (&qfields::ad_attack_track, v0);
 	// sound(self, ad_CHAN_WEAPON, "dguard/fire.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(68959, "dguard/fire.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, Str (QSTR(68959, "dguard/fire.wav")), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -1033,7 +1033,7 @@ void ad_dguardq_pain5 ()
 }
 
 // ad/ad_mon_dguardquoth.qc:258
-void ad_dguardq_pain (int, int ad_attacker, float ad_damage)
+void ad_dguardq_pain (Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dguardq_pain);
@@ -1049,12 +1049,12 @@ void ad_dguardq_pain (int, int ad_attacker, float ad_damage)
 		if (QI(t0))
 		{
 			// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_pain_sound.bits ()), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
 			// else sound (self, ad_CHAN_VOICE, self.ad_pain_sound2, 1, ad_ATTN_NORM);
 		}
 		else
 		{
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_pain_sound2.bits ()), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, self->ad_pain_sound2, 1.0f, G->TRUE_);
 			// if (self.ad_pain_check == 1) ad_dguardq_pain1 ();
 		}
 		if (self->ad_pain_check == 1.0f)
@@ -1295,7 +1295,7 @@ void ad_dguardq_die ()
 	if (!QI(E(G->self)->ad_gibbed))
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_death_sound, 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->ad_death_sound.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QI(E(G->self)->ad_death_sound.bits ())), 1.0f, G->TRUE_);
 		// if (random() > 0.5) ad_dguardq_die1 (); // Forward - standard
 		t0 = qbi::random() > 0.5f;
 		if (QI(t0))
@@ -1321,26 +1321,26 @@ void ad_dguardq_sword_sound ()
 	// if (self.lip < 0.25) sound (self, ad_CHAN_WEAPON, "weapons/sword1a.wav", 1, ad_ATTN_NORM);
 	if (self->lip < 0.25f)
 	{
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(68693, "weapons/sword1a.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, Str (QSTR(68693, "weapons/sword1a.wav")), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// else if (self.lip < 0.5) sound (self, ad_CHAN_WEAPON, "weapons/sword2a.wav", 1, ad_ATTN_NORM);
 	if (self->lip < 0.5f)
 	{
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(68716, "weapons/sword2a.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, Str (QSTR(68716, "weapons/sword2a.wav")), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// else if (self.lip < 0.75) sound (self, ad_CHAN_WEAPON, "weapons/sword1b.wav", 1, ad_ATTN_NORM);
 	if (self->lip < 0.75f)
 	{
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(68694, "weapons/sword1b.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, Str (QSTR(68694, "weapons/sword1b.wav")), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// else sound (self, ad_CHAN_WEAPON, "weapons/sword2b.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(68717, "weapons/sword2b.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, Str (QSTR(68717, "weapons/sword2b.wav")), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -1995,7 +1995,7 @@ void ad_dguardq_pain5 ()
 void ad_dguardq_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_dguardq_pain (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	qc::ad_dguardq_pain (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void ad_dguardq_die1 ()

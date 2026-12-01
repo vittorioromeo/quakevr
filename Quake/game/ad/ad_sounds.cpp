@@ -422,14 +422,14 @@ void ad_ambient_custom_stop ()
 	if (QI(QCPP_SNE(self->noise1, QSTR(53425, ""))))
 	{
 		// sound (self, self.impulse, self.noise1, self.volume, self.speed);
-		qc::sound(G->self.ofs (), self->impulse, QI(self->noise1.bits ()), self->volume, self->speed);
+		qc::sound(G->self, self->impulse, self->noise1, self->volume, self->speed);
 		// };
 		return;
 	}
 	// if (!self.ad_waitmin2) sound (self, self.impulse, ad_SOUND_EMPTY, self.volume, self.speed);
 	if (!QI(self->ad_waitmin2))
 	{
-		qc::sound(G->self.ofs (), self->impulse, G->ad_SOUND_EMPTY, self->volume, self->speed);
+		qc::sound(G->self, self->impulse, game::Str (G->ad_SOUND_EMPTY), self->volume, self->speed);
 	}
 	// };
 }
@@ -472,7 +472,7 @@ void ad_ambient_custom_play ()
 		if (F(OFS_RETURN) == G->TRUE_)
 		{
 			// sound (self, self.impulse, self.noise, self.volume, self.speed);
-			qc::sound(G->self.ofs (), self->impulse, QI(self->noise.bits ()), self->volume, self->speed);
+			qc::sound(G->self, self->impulse, self->noise, self->volume, self->speed);
 		}
 		// else {
 		// if (self.noise2 != "" && random() < 0.5)
@@ -487,17 +487,17 @@ void ad_ambient_custom_play ()
 		if (t0 && t1)
 		{
 			// sound (self, self.impulse, self.noise2, self.volume, self.speed);
-			qc::sound(G->self.ofs (), self->impulse, QI(self->noise2.bits ()), self->volume, self->speed);
+			qc::sound(G->self, self->impulse, self->noise2, self->volume, self->speed);
 			// else sound (self, self.impulse, self.noise, self.volume, self.speed);
 		}
 		else
 		{
-			qc::sound(G->self.ofs (), self->impulse, QI(self->noise.bits ()), self->volume, self->speed);
+			qc::sound(G->self, self->impulse, self->noise, self->volume, self->speed);
 			// if (self.target != "") ad_trigger_strs(self.target, self);
 		}
 		if (QI(QCPP_SNE(self->target, QSTR(53425, ""))))
 		{
-			qc::ad_trigger_strs(QI(self->target.bits ()), G->self.ofs ());
+			qc::ad_trigger_strs(self->target, G->self);
 		}
 		// if (self.spawnflags & ad_SOUND_PLAYONCE) self.ad_estate = ad_ESTATE_DISABLE;
 	}
@@ -606,7 +606,7 @@ void ad_ambient_custom_disable ()
 	// self.state = ad_STATE_OFF;
 	self.set (&qfields::state, G->VR_ATT_DAGGER_);
 	// sound (self, self.impulse, ad_SOUND_EMPTY, self.volume, self.speed);
-	qc::sound(G->self.ofs (), self->impulse, G->ad_SOUND_EMPTY, self->volume, self->speed);
+	qc::sound(G->self, self->impulse, game::Str (G->ad_SOUND_EMPTY), self->volume, self->speed);
 	// };
 }
 

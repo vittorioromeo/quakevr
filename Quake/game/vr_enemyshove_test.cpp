@@ -98,7 +98,7 @@ void VR_EnemyShove_TestShoveNearest ()
 	// dprint(sprintf("enemy shove: test: shoving %s %.0f units away (frame %g)\n", best.classname, bestDist, best.frame));
 	bi::dprint (bi::sprintf (QSTRS(55931, "enemy shove: test: shoving %s %.0f units away (frame %g)\n"), E(best)->classname.bits (), bestDist, E(best)->frame));
 	// VR_Bash_Hit(best, best.origin, normalize(dir), QVR_HITKIND_SHOVE, -1, 1, 1);
-	qc::VR_Bash_Hit(best, E(best)->origin, qbi::normalize(dir), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, -1.0f, 1.0f, 1.0f);
+	qc::VR_Bash_Hit(Ent (best), E(best)->origin, qbi::normalize(dir), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, -1.0f, 1.0f, 1.0f);
 	// };
 	QCPP_LEAVE(); return;
 }
@@ -118,7 +118,7 @@ void VR_Climb_TestBlastGo ()
 	// dprint(sprintf("climb test: a blast of 60 at %v, the player at %v\n", self.origin, p.origin));
 	bi::dprint (bi::sprintf (QSTRS(55932, "climb test: a blast of 60 at %v, the player at %v\n"), E(G->self)->origin, E(p)->origin));
 	// T_RadiusDamage(self, world, 60, world);
-	qc::T_RadiusDamage(G->self.ofs (), G->world.ofs (), 60.0f, G->world.ofs ());
+	qc::T_RadiusDamage(G->self, G->world, 60.0f, G->world);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);

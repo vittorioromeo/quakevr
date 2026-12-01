@@ -61,7 +61,7 @@ void spawn_use ()
 		// spawnentity = spawn();
 		spawnentity = bi::spawn ().ofs ();
 		// SUB_CopyEntity(self.spawnmaster,spawnentity);
-		qc::SUB_CopyEntity(QI(self->spawnmaster.bits ()), spawnentity);
+		qc::SUB_CopyEntity(self->spawnmaster, Ent (spawnentity));
 		// else
 		// spawnentity = self.spawnmaster;
 	}
@@ -165,7 +165,7 @@ void func_spawn ()
 		// self = spawn();
 		G->self = Ent (bi::spawn ().ofs ());
 		// SUB_CopyEntity(tempself,self);
-		qc::SUB_CopyEntity(t0, G->self.ofs ());
+		qc::SUB_CopyEntity(Ent (t0), G->self);
 		// self.spawnfunction = monster_dog;
 		game::self ().set (&qfields::spawnfunction, G->monster_dog);
 		// self.spawnclassname = "monster_dog";
@@ -203,7 +203,7 @@ void func_spawn ()
 		// self = spawn();
 		G->self = Ent (bi::spawn ().ofs ());
 		// SUB_CopyEntity(tempself,self);
-		qc::SUB_CopyEntity(t0, G->self.ofs ());
+		qc::SUB_CopyEntity(Ent (t0), G->self);
 		// self.spawnfunction = monster_ogre;
 		game::self ().set (&qfields::spawnfunction, G->monster_ogre);
 		// self.spawnclassname = "monster_ogre";
@@ -241,7 +241,7 @@ void func_spawn ()
 		// self = spawn();
 		G->self = Ent (bi::spawn ().ofs ());
 		// SUB_CopyEntity(tempself,self);
-		qc::SUB_CopyEntity(t0, G->self.ofs ());
+		qc::SUB_CopyEntity(Ent (t0), G->self);
 		// self.spawnfunction = monster_demon1;
 		game::self ().set (&qfields::spawnfunction, G->monster_demon1);
 		// self.spawnclassname = "monster_demon1";
@@ -279,7 +279,7 @@ void func_spawn ()
 		// self = spawn();
 		G->self = Ent (bi::spawn ().ofs ());
 		// SUB_CopyEntity(tempself,self);
-		qc::SUB_CopyEntity(t0, G->self.ofs ());
+		qc::SUB_CopyEntity(Ent (t0), G->self);
 		// self.spawnfunction = monster_zombie;
 		game::self ().set (&qfields::spawnfunction, G->monster_zombie);
 		// self.spawnclassname = "monster_zombie";
@@ -317,7 +317,7 @@ void func_spawn ()
 		// self = spawn();
 		G->self = Ent (bi::spawn ().ofs ());
 		// SUB_CopyEntity(tempself,self);
-		qc::SUB_CopyEntity(t0, G->self.ofs ());
+		qc::SUB_CopyEntity(Ent (t0), G->self);
 		// self.spawnfunction = monster_shambler;
 		game::self ().set (&qfields::spawnfunction, G->monster_shambler);
 		// self.spawnclassname = "monster_shambler";
@@ -361,7 +361,7 @@ void func_spawn ()
 	{
 		G->self = Ent (bi::spawn ().ofs ());
 		// SUB_CopyEntity(tempself,self);
-		qc::SUB_CopyEntity(t0, G->self.ofs ());
+		qc::SUB_CopyEntity(Ent (t0), G->self);
 		// temptotal_monsters = total_monsters;
 		t2 = G->total_monsters;
 		// if(self.spawnclassname == string_null)

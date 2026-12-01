@@ -182,12 +182,12 @@ float VR_ACT_Give (float xHand, float g_, float xFill)
 	Ent (p).set (&qfields::ammo_nails, 100.0f);
 	Ent (p).set (&qfields::ammo_shells, 100.0f);
 	// VRGiveEntWeapon(p, xHand, VR_ACT_Wid(g), 0, 0);
-	qc::VRGiveEntWeapon(p, xHand, qc::VR_ACT_Wid(g_), 0.0f, 0.0f);
+	qc::VRGiveEntWeapon(Ent (p), xHand, qc::VR_ACT_Wid(g_), 0.0f, 0.0f);
 	// if(g == 4)
 	if (g_ == 4.0f)
 	{
 		// entity inst = VRGetEntWeaponInst(p, xHand);
-		inst = qc::VRGetEntWeaponInst(p, xHand);
+		inst = qc::VRGetEntWeaponInst(Ent (p), xHand);
 		// if(inst != world)
 		if (inst != G->world.ofs ())
 		{
@@ -196,7 +196,7 @@ float VR_ACT_Give (float xHand, float g_, float xFill)
 		}
 		// float size = VR_ClipSizeIn(p, xHand);
 	}
-	size = qc::VR_ClipSizeIn(p, xHand);
+	size = qc::VR_ClipSizeIn(Ent (p), xHand);
 	// float clip = size;
 	clip = size;
 	// if(xFill == 1) { clip = max(1, floor(size * 0.2)); }
@@ -210,7 +210,7 @@ float VR_ACT_Give (float xHand, float g_, float xFill)
 		clip = 0.0f;
 	}
 	// VRSetEntWeaponClip(p, xHand, clip);
-	qc::VRSetEntWeaponClip(p, xHand, clip);
+	qc::VRSetEntWeaponClip(Ent (p), xHand, clip);
 	// W_SetCurrentAmmoFor(xHand);
 	qc::W_SetCurrentAmmoFor(xHand);
 	// updateAmmoCounters();
@@ -379,13 +379,13 @@ void VR_ACT_Start ()
 		qc::setHolsterWeapon(G->AID_LAVA_NAILS_, 0.0f);
 		// setHolsterWeaponModel(QVR_HS_LEFT_HIP_HOLSTER, WeaponIdToModel(WID_FIST, 0));
 		I(OFS_RETURN) = qc::WeaponIdToModel(0.0f, 0.0f);
-		qc::setHolsterWeaponModel(G->AID_LAVA_NAILS_, QI(F(OFS_RETURN)));
+		qc::setHolsterWeaponModel(G->AID_LAVA_NAILS_, Str (QI(F(OFS_RETURN))));
 		// setHolsterWeaponFlags(QVR_HS_LEFT_HIP_HOLSTER, 0);
 		qc::setHolsterWeaponFlags(G->AID_LAVA_NAILS_, 0.0f);
 		// VRSetEntHolsterWeaponInst(p, QVR_HS_LEFT_HIP_HOLSTER, world);
-		qc::VRSetEntHolsterWeaponInst(p, G->AID_LAVA_NAILS_, G->world.ofs ());
+		qc::VRSetEntHolsterWeaponInst(Ent (p), G->AID_LAVA_NAILS_, G->world);
 		// VRHolsterHandWeapon(p, vr_act_hand, QVR_HS_LEFT_HIP_HOLSTER); // (files the record under self)
-		qc::VRHolsterHandWeapon(p, G->vr_act_hand, G->AID_LAVA_NAILS_);
+		qc::VRHolsterHandWeapon(Ent (p), G->vr_act_hand, G->AID_LAVA_NAILS_);
 		// self = os;
 		G->self = Ent (os);
 		// cvar_set("vr_ammo_color_probe", "2"); // (the left hip's stat: body::LeftHip)
@@ -395,7 +395,7 @@ void VR_ACT_Start ()
 	if ((g_ == 4.0f) && (G->vr_act_size <= 2.0f))
 	{
 		// VR_Test_Print("ammocolor: SKIP the Widowmaker (AD's upgrades are not on here)\n");
-		qc::VR_Test_Print(QSTR(75640, "ammocolor: SKIP the Widowmaker (AD's upgrades are not on her..."));
+		qc::VR_Test_Print(Str (QSTR(75640, "ammocolor: SKIP the Widowmaker (AD's upgrades are not on her...")));
 		// vr_act_case = vr_act_case + 3;
 		G->vr_act_case = G->vr_act_case + 3.0f;
 		// if(vr_act_case >= VR_ACT_CASES) { VR_ACT_End(); return; }
@@ -475,7 +475,7 @@ void VR_AmmoColor_TestFrame ()
 			return;
 		}
 		// VR_Test_BeginFlags("ammocolor", VR_TEST_LOUD); // (broadcast: its verdict ends a run without developer 1)
-		qc::VR_Test_BeginFlags(QSTR(75644, "ammocolor"), G->TRUE_);
+		qc::VR_Test_BeginFlags(Str (QSTR(75644, "ammocolor")), G->TRUE_);
 		// vr_act_warn = cvar_hget(cvarh_vr_ammo_color_warn);
 		G->vr_act_warn = qbi::cvar_hget(G->cvarh_vr_ammo_color_warn);
 		// vr_act_debug = cvar_hget(cvarh_vr_ammo_color_debug);
@@ -562,7 +562,7 @@ void VR_AmmoColor_TestFrame ()
 		{
 			// VR_ACT_Name(VR_ACT_Gun(vr_act_case)), seen));
 			I(OFS_RETURN) = qc::VR_ACT_Name(qc::VR_ACT_Gun(G->vr_act_case));
-			qc::VR_Test_Print(QI(bi::sprintf (QSTRS(75645, "ammocolor: FAIL case %g (%s): timed out, the readout at %g\n"), G->vr_act_case, F(OFS_RETURN), seen).bits ()));
+			qc::VR_Test_Print(Str (QI(bi::sprintf (QSTRS(75645, "ammocolor: FAIL case %g (%s): timed out, the readout at %g\n"), G->vr_act_case, F(OFS_RETURN), seen).bits ())));
 			// vr_test_fail = vr_test_fail + 1;
 			G->vr_test_fail = G->vr_test_fail + 1.0f;
 			// else
@@ -620,7 +620,7 @@ void VR_AmmoColor_TestFrame ()
 	{
 		ternary_77515 = QSTR(75649, ", the option off");
 	}
-	qc::VR_Test_Print(QI(bi::sprintf (QSTRS(75648, "ammocolor: %s %s%s: state %g (want %g)\n"), ternary_77514, what, ternary_77515, state, G->vr_act_expect).bits ()));
+	qc::VR_Test_Print(Str (QI(bi::sprintf (QSTRS(75648, "ammocolor: %s %s%s: state %g (want %g)\n"), ternary_77514, what, ternary_77515, state, G->vr_act_expect).bits ())));
 	// VR_Test_Count(ok);
 	qc::VR_Test_Count(ok);
 	// vr_act_case = vr_act_case + 1;

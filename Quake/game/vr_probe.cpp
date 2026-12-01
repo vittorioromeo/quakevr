@@ -149,7 +149,7 @@ float VR_Probe_DispenserKind (float choice)
 }
 
 // vr_probe.qc:55
-float VR_Probe_ClassKind (int c)
+float VR_Probe_ClassKind (Str c)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Probe_ClassKind);
@@ -411,7 +411,7 @@ void VR_Probe_Kinds (float pass)
 			if ((float)((int)E(e)->flags & (int)G->FL_MONSTER_) != 0.0f)
 			{
 				// kind = VR_Probe_ClassKind(e.classname);
-				kind = qc::VR_Probe_ClassKind(QI(E(e)->classname.bits ()));
+				kind = qc::VR_Probe_ClassKind(E(e)->classname);
 				// if(kind >= 0)
 				if (kind >= 0.0f)
 				{
@@ -467,7 +467,7 @@ void VR_Probe_Kinds (float pass)
 			t0 = pass == 2.0f;
 			if (QI(t0))
 			{
-				F(OFS_RETURN) = qc::VR_IsDummy(e);
+				F(OFS_RETURN) = qc::VR_IsDummy(Ent (e));
 			}
 			if (t0 && F(OFS_RETURN))
 			{
@@ -490,7 +490,7 @@ void VR_Probe_Kinds (float pass)
 				if (t0 && QF(t1))
 				{
 					// VR_Probe_Make(VR_Probe_ClassKind(e.classname), e.origin); // (waiting for a trigger)
-					F(OFS_RETURN) = qc::VR_Probe_ClassKind(QI(E(e)->classname.bits ()));
+					F(OFS_RETURN) = qc::VR_Probe_ClassKind(E(e)->classname);
 					qc::VR_Probe_Make(F(OFS_RETURN), E(e)->origin);
 				}
 				// if(e == last)
@@ -566,7 +566,7 @@ void VR_Probe_DispenserKind ()
 void VR_Probe_ClassKind ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Probe_ClassKind (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_Probe_ClassKind (Str (I(OFS_PARM0)));
 }
 void VR_Probe_Make ()
 {

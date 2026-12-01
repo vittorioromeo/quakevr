@@ -147,7 +147,7 @@ void multi_trigger ()
 	if (QI(QCPP_SNE(self->noise, I(616))))
 	{
 		// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 	}
 	// self.takedamage = DAMAGE_NO;
 	self.set (&qfields::takedamage, 0.0f);
@@ -538,7 +538,7 @@ void counter_use ()
 			if (self->count >= 4.0f)
 			{
 				// centerprint(activator, "There are more to go...");
-				qc::centerprint(G->activator.ofs (), QSTR(56849, "There are more to go..."));
+				qc::centerprint(G->activator, game::Str (QSTR(56849, "There are more to go...")));
 				// return;
 				return;
 			}
@@ -546,7 +546,7 @@ void counter_use ()
 			if (self->count == 3.0f)
 			{
 				// centerprint(activator, "Only 3 more to go...");
-				qc::centerprint(G->activator.ofs (), QSTR(56850, "Only 3 more to go..."));
+				qc::centerprint(G->activator, game::Str (QSTR(56850, "Only 3 more to go...")));
 				// return;
 				return;
 			}
@@ -554,12 +554,12 @@ void counter_use ()
 			if (self->count == 2.0f)
 			{
 				// centerprint(activator, "Only 2 more to go...");
-				qc::centerprint(G->activator.ofs (), QSTR(56851, "Only 2 more to go..."));
+				qc::centerprint(G->activator, game::Str (QSTR(56851, "Only 2 more to go...")));
 				// return;
 				return;
 			}
 			// centerprint(activator, "Only 1 more to go...");
-			qc::centerprint(G->activator.ofs (), QSTR(56852, "Only 1 more to go..."));
+			qc::centerprint(G->activator, game::Str (QSTR(56852, "Only 1 more to go...")));
 		}
 		// return;
 		return;
@@ -574,7 +574,7 @@ void counter_use ()
 	if (t0 && QF(t1))
 	{
 		// centerprint(activator, "Sequence completed!");
-		qc::centerprint(G->activator.ofs (), QSTR(56853, "Sequence completed!"));
+		qc::centerprint(G->activator, game::Str (QSTR(56853, "Sequence completed!")));
 	}
 	// self.enemy = activator;
 	self.set (&qfields::enemy, G->activator);
@@ -675,7 +675,7 @@ void play_teleport ()
 		t0 = QSTR(56857, "misc/r_tele5.wav");
 		// sound(self, CHAN_VOICE, tmpstr, 1, ATTN_NORM);
 	}
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, t0, 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (t0), 1.0f, G->TRUE_);
 	// remove(self);
 	bi::remove (G->self);
 	// };
@@ -728,7 +728,7 @@ void tdeath_touch ()
 		if (QI(QCPP_SNE(E(E(G->self)->owner)->classname, QSTR(53483, "player"))))
 		{
 			// T_Damage(self.owner, self, self, 50000);
-			qc::T_Damage(QI(E(G->self)->owner.bits ()), G->self.ofs (), G->self.ofs (), 50000.0f);
+			qc::T_Damage(Ent (QI(E(G->self)->owner.bits ())), G->self, G->self, 50000.0f);
 			// return;
 			return;
 		}
@@ -737,13 +737,13 @@ void tdeath_touch ()
 	if (E(G->other)->health > 0.0f)
 	{
 		// T_Damage(other, self, self, 50000);
-		qc::T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), 50000.0f);
+		qc::T_Damage(G->other, G->self, G->self, 50000.0f);
 	}
 	// };
 }
 
 // triggers.qc:421
-void spawn_tdeath (glm::vec3 org, int death_owner)
+void spawn_tdeath (glm::vec3 org, Ent death_owner)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::spawn_tdeath);
@@ -769,14 +769,14 @@ void spawn_tdeath (glm::vec3 org, int death_owner)
 	// death.think = SUB_Remove;
 	Ent (death).set (&qfields::think, G->SUB_Remove);
 	// death.owner = death_owner;
-	Ent (death).set (&qfields::owner, Ent (death_owner));
+	Ent (death).set (&qfields::owner, death_owner);
 	// force_retouch = 2;        // make sure even still objects get hit
 	G->force_retouch = 2.0f;
 	// };
 }
 
 // triggers.qc:442
-float VR_TeleportTakes (int t, int who)
+float VR_TeleportTakes (Ent t, Ent who)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_TeleportTakes);
@@ -829,7 +829,7 @@ void teleport_touch ()
 	int t;
 	glm::vec3 org, teleportedFrom, v0;
 	// if(!VR_TeleportTakes(self, other))
-	t0 = qc::VR_TeleportTakes(G->self.ofs (), G->other.ofs ());
+	t0 = qc::VR_TeleportTakes(G->self, G->other);
 	if (!QI(t0))
 	{
 		// return;
@@ -867,16 +867,16 @@ void teleport_touch ()
 	// spawn_tfog (org);
 	qc::spawn_tfog(org);
 	// spawn_tdeath(t.origin, other);
-	qc::spawn_tdeath(E(t)->origin, G->other.ofs ());
+	qc::spawn_tdeath(E(t)->origin, G->other);
 	// if(!other.health)
 	if (!QI(E(G->other)->health))
 	{
 		// other.origin = t.origin;
-		Ent (G->other).set (&qfields::origin, E(t)->origin);
+		G->other.set (&qfields::origin, E(t)->origin);
 		// other.velocity = (v_forward * other.velocity_x) + (v_forward * other.velocity_y);
 		v0 = G->v_forward * E(G->other)->velocity.x;
 		v0 = v0 + (G->v_forward * E(G->other)->velocity.y);
-		Ent (G->other).set (&qfields::velocity, v0);
+		G->other.set (&qfields::velocity, v0);
 		// return;
 		return;
 	}
@@ -892,37 +892,37 @@ void teleport_touch ()
 	if (t0 && t1)
 	{
 		// other.fog_active_fog_trigger = world;
-		Ent (G->other).set (&qfields::fog_active_fog_trigger, G->world);
+		G->other.set (&qfields::fog_active_fog_trigger, G->world);
 		// VR_Fog_PushFrom(other, t, 0);
-		qc::VR_Fog_PushFrom(G->other.ofs (), t, 0.0f);
+		qc::VR_Fog_PushFrom(G->other, Ent (t), 0.0f);
 	}
 	// setorigin(other, t.origin);
 	bi::setorigin (G->other, E(t)->origin);
 	// other.angles = t.mangle;
-	Ent (G->other).set (&qfields::angles, E(t)->mangle);
+	G->other.set (&qfields::angles, E(t)->mangle);
 	// if(other.classname == "player")
 	if (QCPP_SEQ(E(G->other)->classname, QSTR(53483, "player")))
 	{
 		// VR_Carry_Teleported(other, teleportedFrom); // QVR: what the hands carry comes along (vr_carry.qc)
-		qc::VR_Carry_Teleported(G->other.ofs (), teleportedFrom);
+		qc::VR_Carry_Teleported(G->other, teleportedFrom);
 		// VR_Stealth_Teleported(other, self); // QVR: his trail goes through it (a hunter follows, vr_stealth.qc)
-		qc::VR_Stealth_Teleported(G->other.ofs (), G->self.ofs ());
+		qc::VR_Stealth_Teleported(G->other, G->self);
 		// other.fixangle = 1;        // turn this way immediately
-		Ent (G->other).set (&qfields::fixangle, 1.0f);
+		G->other.set (&qfields::fixangle, 1.0f);
 		// other.teleport_time = time + 0.7;
-		Ent (G->other).set (&qfields::teleport_time, G->time + 0.699999988f);
+		G->other.set (&qfields::teleport_time, G->time + 0.699999988f);
 		// if(other.flags & FL_ONGROUND)
 		if ((float)((int)E(G->other)->flags & (int)G->FL_ONGROUND_) != 0.0f)
 		{
 			// other.flags = other.flags - FL_ONGROUND;
-			Ent (G->other).set (&qfields::flags, E(G->other)->flags - G->FL_ONGROUND_);
+			G->other.set (&qfields::flags, E(G->other)->flags - G->FL_ONGROUND_);
 		}
 		// other.velocity = v_forward * 300;
-		Ent (G->other).set (&qfields::velocity, G->v_forward * 300.0f);
+		G->other.set (&qfields::velocity, G->v_forward * 300.0f);
 	}
 	// other.flags = other.flags - (other.flags & FL_ONGROUND);
 	t0 = E(G->other)->flags - (float)((int)E(G->other)->flags & (int)G->FL_ONGROUND_);
-	Ent (G->other).set (&qfields::flags, t0);
+	G->other.set (&qfields::flags, t0);
 	// };
 }
 
@@ -942,15 +942,15 @@ void VR_Portal_Crossed (glm::vec3 xFrom, float xReturning, float xYaw, float xFa
 		qc::SUB_UseTargets();
 	}
 	// VR_Carry_Teleported(who, xFrom);
-	qc::VR_Carry_Teleported(who, xFrom);
+	qc::VR_Carry_Teleported(Ent (who), xFrom);
 	// if(who.classname == "player" && !xReturning)
 	if (QCPP_SEQ(E(who)->classname, QSTR(53483, "player")) && (!xReturning))
 	{
 		// VR_Stealth_Teleported(who, self);
-		qc::VR_Stealth_Teleported(who, G->self.ofs ());
+		qc::VR_Stealth_Teleported(Ent (who), G->self);
 	}
 	// VR_Stealth_Crossed(who, xFrom, xYaw, xFace, xBack);
-	qc::VR_Stealth_Crossed(who, xFrom, xYaw, xFace, xBack);
+	qc::VR_Stealth_Crossed(Ent (who), xFrom, xYaw, xFace, xBack);
 	// };
 }
 
@@ -1161,9 +1161,9 @@ void trigger_onlyregistered_touch ()
 	if (QI(QCPP_SNE(self->message, QSTR(53425, ""))))
 	{
 		// centerprint(other, self.message);
-		qc::centerprint(G->other.ofs (), QI(self->message.bits ()));
+		qc::centerprint(G->other, self->message);
 		// sound(other, CHAN_BODY, "misc/talk.wav", 1, ATTN_NORM);
-		qc::sound(G->other.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(54050, "misc/talk.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->other, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, game::Str (QSTR(54050, "misc/talk.wav")), 1.0f, G->TRUE_);
 	}
 	// };
 }
@@ -1187,26 +1187,26 @@ void trigger_onlyregistered ()
 }
 
 // triggers.qc:687
-void hurt_setdamage (int ent, float amount)
+void hurt_setdamage (Ent ent, float amount)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::hurt_setdamage);
 	// ent.dmg = amount;
-	Ent (ent).set (&qfields::dmg, amount);
+	ent.set (&qfields::dmg, amount);
 	// if(!amount)
 	if (!QI(amount))
 	{
 		// ent.solid = SOLID_NOT;
-		Ent (ent).set (&qfields::solid, 0.0f);
+		ent.set (&qfields::solid, 0.0f);
 		// else
 		// ent.solid = SOLID_TRIGGER;
 	}
 	else
 	{
-		Ent (ent).set (&qfields::solid, G->TRUE_);
+		ent.set (&qfields::solid, G->TRUE_);
 		// ent.nextthink = -1;
 	}
-	Ent (ent).set (&qfields::nextthink, -1.0f);
+	ent.set (&qfields::nextthink, -1.0f);
 	// };
 }
 
@@ -1236,7 +1236,7 @@ void hurt_touch ()
 		// self.solid = SOLID_NOT;
 		game::self ().set (&qfields::solid, 0.0f);
 		// T_Damage(other, self, self, self.dmg);
-		qc::T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), E(G->self)->dmg);
+		qc::T_Damage(G->other, G->self, G->self, E(G->self)->dmg);
 		// self.think = hurt_on;
 		game::self ().set (&qfields::think, G->hurt_on);
 		// self.nextthink = time + 1;
@@ -1310,28 +1310,28 @@ void trigger_push_touch ()
 	{
 		// other.velocity = self.speed * self.movedir * 10;
 		v0 = (self->speed * self->movedir) * 10.0f;
-		Ent (G->other).set (&qfields::velocity, v0);
+		G->other.set (&qfields::velocity, v0);
 		// else if(other.classname == "MiniGrenade")
 	}
 	else if (QCPP_SEQ(E(G->other)->classname, QSTR(55217, "MiniGrenade")))
 	{
 		// other.velocity = self.speed * self.movedir * 10;
 		v0 = (self->speed * self->movedir) * 10.0f;
-		Ent (G->other).set (&qfields::velocity, v0);
+		G->other.set (&qfields::velocity, v0);
 		// else if(other.classname == "MultiGrenade")
 	}
 	else if (QCPP_SEQ(E(G->other)->classname, QSTR(54666, "MultiGrenade")))
 	{
 		// other.velocity = self.speed * self.movedir * 10;
 		v0 = (self->speed * self->movedir) * 10.0f;
-		Ent (G->other).set (&qfields::velocity, v0);
+		G->other.set (&qfields::velocity, v0);
 		// else if(other.health > 0)
 	}
 	else if (E(G->other)->health > 0.0f)
 	{
 		// other.velocity = self.speed * self.movedir * 10;
 		v0 = (self->speed * self->movedir) * 10.0f;
-		Ent (G->other).set (&qfields::velocity, v0);
+		G->other.set (&qfields::velocity, v0);
 		// if(other.classname == "player")
 		if (QCPP_SEQ(E(G->other)->classname, QSTR(53483, "player")))
 		{
@@ -1339,9 +1339,9 @@ void trigger_push_touch ()
 			if (E(G->other)->fly_sound < G->time)
 			{
 				// other.fly_sound = time + 1.5;
-				Ent (G->other).set (&qfields::fly_sound, G->time + 1.5f);
+				G->other.set (&qfields::fly_sound, G->time + 1.5f);
 				// sound(other, CHAN_AUTO, "ambience/windfly.wav", 1, ATTN_NORM);
-				qc::sound(G->other.ofs (), G->cVR_OffHand, QSTR(56865, "ambience/windfly.wav"), 1.0f, G->TRUE_);
+				qc::sound(G->other, G->cVR_OffHand, game::Str (QSTR(56865, "ambience/windfly.wav")), 1.0f, G->TRUE_);
 			}
 			// if(self.spawnflags & PUSH_ONCE)
 		}
@@ -1448,7 +1448,7 @@ void trigger_monsterjump_touch ()
 		return;
 	}
 	// other.flags = other.flags - FL_ONGROUND;
-	Ent (G->other).set (&qfields::flags, E(G->other)->flags - G->FL_ONGROUND_);
+	G->other.set (&qfields::flags, E(G->other)->flags - G->FL_ONGROUND_);
 	// other.velocity_z = self.height;
 	QSETF(G->other, fld::velocity_z, 190671, E(G->self)->height);
 	// if(self.spawnflags & PUSH_ONCE){
@@ -1458,7 +1458,7 @@ void trigger_monsterjump_touch ()
 		if (E(G->self)->delay != 0.0f)
 		{
 			// SUB_DoLater(SUB_Remove, self.delay);
-			qc::SUB_DoLater(G->SUB_Remove.num (), E(G->self)->delay);
+			qc::SUB_DoLater(G->SUB_Remove, E(G->self)->delay);
 			// }else{
 			// SUB_Remove();
 		}
@@ -1626,13 +1626,13 @@ void tdeath_touch ()
 void spawn_tdeath ()
 {
 	float *const qg = qcvm->globals;
-	qc::spawn_tdeath (QV(OFS_PARM0), I(OFS_PARM1));
+	qc::spawn_tdeath (QV(OFS_PARM0), Ent (I(OFS_PARM1)));
 	QCPP_DONEG();
 }
 void VR_TeleportTakes ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_TeleportTakes (I(OFS_PARM0), I(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_TeleportTakes (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
 }
 void teleport_touch ()
 {
@@ -1697,7 +1697,7 @@ void trigger_onlyregistered ()
 void hurt_setdamage ()
 {
 	float *const qg = qcvm->globals;
-	qc::hurt_setdamage (I(OFS_PARM0), F(OFS_PARM1));
+	qc::hurt_setdamage (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void hurt_on ()

@@ -525,7 +525,7 @@ void ad_Wiz_FastFire ()
 	int ad_twizard, ad_tmissile;
 	glm::vec3 ad_vec, ad_dst;
 	// if (VR_AimCone_Wait(ad_Wiz_FastFire, VR_AIM_WIDE)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(G->ad_Wiz_FastFire.num (), G->VR_ATT_DAGGER_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait(G->ad_Wiz_FastFire, G->VR_ATT_DAGGER_) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -551,7 +551,7 @@ void ad_Wiz_FastFire ()
 		// self.ad_attack_speed = ad_SPEED_WIZSPIKE + (ad_skill * ad_SPEED_WIZSKILL);
 		game::self ().set (&qfields::ad_attack_speed, G->VR_SHOVE_FRICTION_ + (G->ad_skill * G->MG3_BASE_HEALTH_));
 		// sound (self, ad_CHAN_WEAPON, "wizard/wattack.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(53532, "wizard/wattack.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, Str (QSTR(53532, "wizard/wattack.wav")), 1.0f, G->TRUE_);
 		// ad_launch_projectile (ad_tmissile.origin, ad_vec, ad_CT_PROJ_WIZ, self.ad_attack_speed);
 		qc::ad_launch_projectile(E(ad_tmissile)->origin, ad_vec, G->ad_CT_PROJ_WIZ, E(G->self)->ad_attack_speed);
 		// self = ad_tmissile;
@@ -571,7 +571,7 @@ void ad_Wiz_StartFast ()
 	int ad_missile;
 	glm::vec3 v0;
 	// sound (self, ad_CHAN_WEAPON, "wizard/wattack.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(53532, "wizard/wattack.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, Str (QSTR(53532, "wizard/wattack.wav")), 1.0f, G->TRUE_);
 	// self.v_angle = self.angles;
 	self.set (&qfields::v_angle, self->angles);
 	// makevectors (self.angles);
@@ -735,7 +735,7 @@ void ad_wiz_wakeup ()
 		// self.health = self.ad_gibhealth;
 		self.set (&qfields::health, self->ad_gibhealth);
 		// ad_Killed(self, self);
-		qc::ad_Killed(G->self.ofs (), G->self.ofs ());
+		qc::ad_Killed(G->self, G->self);
 		// };
 		return;
 	}
@@ -793,7 +793,7 @@ void ad_wiz_pain4 ()
 }
 
 // ad/ad_mon_wizard.qc:203
-void ad_wiz_pain (int, int ad_attacker, float ad_damage)
+void ad_wiz_pain (Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wiz_pain);
@@ -804,7 +804,7 @@ void ad_wiz_pain (int, int ad_attacker, float ad_damage)
 	if (self->ad_pain_check > 0.0f)
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_pain_sound.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
 		// if (self.ad_pain_check == 1) ad_wiz_pain1 ();
 		if (self->ad_pain_check == 1.0f)
 		{
@@ -916,7 +916,7 @@ void ad_wiz_die ()
 	if (!QI(E(G->self)->ad_gibbed))
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_death_sound, 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->ad_death_sound.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QI(E(G->self)->ad_death_sound.bits ())), 1.0f, G->TRUE_);
 		// self.velocity_x = -200 + 400*random();
 		t0 = 400.0f * qbi::random();
 		QSETF(G->self, fld::velocity_x, 548454, -200.0f + t0);
@@ -1132,7 +1132,7 @@ void ad_setup_wizard ()
 }
 
 // ad/ad_mon_wizard.qc:359
-void ad_minion_wizard (glm::vec3 ad_minion_org, int ad_minion_targ, float ad_minion_sflag)
+void ad_minion_wizard (glm::vec3 ad_minion_org, Ent ad_minion_targ, float ad_minion_sflag)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_minion_wizard);
@@ -1146,7 +1146,7 @@ void ad_minion_wizard (glm::vec3 ad_minion_org, int ad_minion_targ, float ad_min
 		return;
 	}
 	// ad_update_minioncount(self, 1);   // Update spawn counters
-	qc::ad_update_minioncount(G->self.ofs (), 1.0f);
+	qc::ad_update_minioncount(G->self, 1.0f);
 	// ad_minion = spawn();
 	ad_minion = bi::spawn ().ofs ();
 	// ad_minion.classname = "monster_wizard"; // For function searching
@@ -1163,7 +1163,7 @@ void ad_minion_wizard (glm::vec3 ad_minion_org, int ad_minion_targ, float ad_min
 	// ad_minion.ad_classtype = ad_CT_MINIONWIZARD;  // Special minion class
 	Ent (ad_minion).set (&qfields::ad_classtype, G->ad_CT_MINIONWIZARD);
 	// ad_minion.enemy = ad_minion_targ;    // Target to attack
-	Ent (ad_minion).set (&qfields::enemy, Ent (ad_minion_targ));
+	Ent (ad_minion).set (&qfields::enemy, ad_minion_targ);
 	// ad_minion.spawnflags = ad_minion_sflag;  // Spawnflags
 	Ent (ad_minion).set (&qfields::spawnflags, ad_minion_sflag);
 	// ad_minion.ad_classgroup = ad_CG_WIZARD;   // Don't turn on master
@@ -1555,7 +1555,7 @@ void ad_wiz_pain4 ()
 void ad_wiz_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_wiz_pain (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	qc::ad_wiz_pain (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void ad_wiz_death1 ()
@@ -1633,7 +1633,7 @@ void ad_setup_wizard ()
 void ad_minion_wizard ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_minion_wizard (QV(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	qc::ad_minion_wizard (QV(OFS_PARM0), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 } // namespace qct

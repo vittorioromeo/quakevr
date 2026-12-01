@@ -237,7 +237,7 @@ void cu_knight_walk1 ()
 	if (t0)
 	{
 		// sound (self, cu_CHAN_VOICE, "knight/idle.wav", 1,  cu_ATTN_IDLE);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55559, "knight/idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55559, "knight/idle.wav")), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// cu_ai_walk(3);}
 	qc::cu_ai_walk(3.0f);
@@ -384,7 +384,7 @@ void cu_knight_run1 ()
 	if (qbi::random() < 0.200000003f && G->time > E(G->self)->cu_show_hostile)
 	{
 		// sound (self, cu_CHAN_VOICE, "knight/idle.wav", 1,  cu_ATTN_IDLE);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55559, "knight/idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55559, "knight/idle.wav")), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// cu_nmfast();
 	qc::cu_nmfast();
@@ -483,13 +483,13 @@ void cu_knight_runatk1 ()
 	if (t0)
 	{
 		// sound (self, cu_CHAN_WEAPON, "knight/sword2.wav", 1, cu_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(54237, "knight/sword2.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, game::Str (QSTR(54237, "knight/sword2.wav")), 1.0f, G->TRUE_);
 		// else
 		// sound (self, cu_CHAN_WEAPON, "knight/sword1.wav", 1, cu_ATTN_NORM);
 	}
 	else
 	{
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(54513, "knight/sword1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, game::Str (QSTR(54513, "knight/sword1.wav")), 1.0f, G->TRUE_);
 		// cu_nmfast();
 	}
 	qc::cu_nmfast();
@@ -616,7 +616,7 @@ void cu_knight_atk1 ()
 	// void() cu_knight_atk1 =[ $attackb1,  cu_knight_atk2 ]
 	QCPP_STATE(43.0f, G->cu_knight_atk2);
 	// sound (self, cu_CHAN_WEAPON, "knight/sword1.wav", 1, cu_ATTN_NORM);
-	qc::sound (G->self.ofs (), G->TRUE_, QSTR(54513, "knight/sword1.wav"), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->TRUE_, game::Str (QSTR(54513, "knight/sword1.wav")), 1.0f, G->TRUE_);
 	// cu_nmfast();
 	qc::cu_nmfast ();
 	// cu_ai_charge(0);
@@ -744,7 +744,7 @@ void cu_knight_attack ()
 	t0 = QI(cu_len < 80.0f);
 	if (!t0)
 	{
-		t1 = qc::cu_has_invis(QI(E(G->self)->enemy.bits ()));
+		t1 = qc::cu_has_invis(Ent (QI(E(G->self)->enemy.bits ())));
 		t2 = t1 != 0.0f;
 		if (t2)
 		{
@@ -919,7 +919,7 @@ void cu_knight_painb11 ()
 }
 
 // copper/cu_m_knight.qc:170
-void cu_knight_pain (int, float)
+void cu_knight_pain (Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_knight_pain);
@@ -932,7 +932,7 @@ void cu_knight_pain (int, float)
 		return;
 	}
 	// sound (self, cu_CHAN_VOICE, "knight/khurt.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55558, "knight/khurt.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55558, "knight/khurt.wav")), 1.0f, G->TRUE_);
 	// cu_r = random();
 	cu_r = qbi::random();
 	// if (cu_r < 0.85)
@@ -1256,12 +1256,12 @@ void cu_knight_die ()
 	if (self->health < -40.0f)
 	{
 		// cu_Gib ("progs/h_knight.mdl", self.health);
-		qc::cu_Gib(QSTR(53711, "progs/h_knight.mdl"), self->health);
+		qc::cu_Gib(game::Str (QSTR(53711, "progs/h_knight.mdl")), self->health);
 		// return;
 		return;
 	}
 	// sound (self, cu_CHAN_VOICE, "knight/kdeath.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55557, "knight/kdeath.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55557, "knight/kdeath.wav")), 1.0f, G->TRUE_);
 	// if (random() < 0.5)
 	t0 = qbi::random() < 0.5f;
 	if (QI(t0))
@@ -1326,7 +1326,7 @@ void cu_monster_knight_spawner ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_knight_spawner);
 	// void() cu_monster_knight_spawner = {cu_mon_spawner_use(cu_monster_knight_spawn);}
-	qc::cu_mon_spawner_use (G->cu_monster_knight_spawn.num ());
+	qc::cu_mon_spawner_use (G->cu_monster_knight_spawn);
 }
 
 /*cu:QUAKED monster_knight (1 0 0) (-16 -16 -24) (16 16 40) AMBUSH ? ? ? TRIGGERED NOTFOG NOTELEFRAG INSTAWAKE
@@ -1391,7 +1391,7 @@ void cu_monster_knight ()
 	// setsize (self, '-16 -16 -24', '16 16 40');
 	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 40.0f));
 	// if ( cu_monster_spawnsetup( cu_monster_knight_spawner ) ) return;
-	t0 = qc::cu_monster_spawnsetup(G->cu_monster_knight_spawner.num ()) != 0.0f;
+	t0 = qc::cu_monster_spawnsetup(G->cu_monster_knight_spawner) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -1812,7 +1812,7 @@ void cu_knight_painb11 ()
 void cu_knight_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_knight_pain (I(OFS_PARM0), F(OFS_PARM1));
+	qc::cu_knight_pain (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void cu_knight_bow1 ()

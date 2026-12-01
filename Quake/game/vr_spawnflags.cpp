@@ -37,7 +37,7 @@ namespace qc
 {
 
 // vr_spawnflags.qc:36
-float VR_SF_Ruleset (int e)
+float VR_SF_Ruleset (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SF_Ruleset);
@@ -188,7 +188,7 @@ float VR_SF_SpawnInhibited ()
 }
 
 // vr_spawnflags.qc:90
-float VR_SF_Has (int e, float m)
+float VR_SF_Has (Ent e, float m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SF_Has);
@@ -222,7 +222,7 @@ namespace qct
 void VR_SF_Ruleset ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_SF_Ruleset (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_SF_Ruleset (Ent (I(OFS_PARM0)));
 }
 void VR_SF_Bit ()
 {
@@ -237,7 +237,7 @@ void VR_SF_SpawnInhibited ()
 void VR_SF_Has ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_SF_Has (I(OFS_PARM0), F(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_SF_Has (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 }
 void VR_OtherFlags ()
 {

@@ -123,7 +123,7 @@ void cu_ExitIntermission ()
 			// WriteByte (cu_MSG_ALL, cu_SVC_FINALE);
 			qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 			// WriteString (cu_MSG_ALL, cu_inter_text);
-			qc::WriteString(G->VR_ATT_DAGGER_, G->cu_inter_text.id ());
+			qc::WriteString(G->VR_ATT_DAGGER_, G->cu_inter_text);
 			// return;
 			return;
 		}
@@ -137,14 +137,14 @@ void cu_ExitIntermission ()
 				// WriteByte (cu_MSG_ALL, cu_SVC_FINALE);
 				qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 				// WriteString (cu_MSG_ALL, "As the corpse of the monstrous entity\nChthon sinks back into the lava whence\nit rose, you grip the Rune of Earth\nMagic tightly. Now
-				qc::WriteString(G->VR_ATT_DAGGER_, QSTR(56508, "As the corpse of the monstrous entity\nChthon sinks back into..."));
+				qc::WriteString(G->VR_ATT_DAGGER_, game::Str (QSTR(56508, "As the corpse of the monstrous entity\nChthon sinks back into...")));
 				// return;
 				return;
 			}
 			// WriteByte (cu_MSG_ALL, cu_SVC_FINALE);
 			qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 			// WriteString (cu_MSG_ALL, "As the corpse of the monstrous entity\nChthon sinks back into the lava whence\nit rose, you grip the Rune of Earth\nMagic tightly. Now
-			qc::WriteString(G->VR_ATT_DAGGER_, QSTR(56509, "As the corpse of the monstrous entity\nChthon sinks back into..."));
+			qc::WriteString(G->VR_ATT_DAGGER_, game::Str (QSTR(56509, "As the corpse of the monstrous entity\nChthon sinks back into...")));
 			// return;
 			return;
 		}
@@ -154,7 +154,7 @@ void cu_ExitIntermission ()
 			// WriteByte (cu_MSG_ALL, cu_SVC_FINALE);
 			qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 			// WriteString (cu_MSG_ALL, "The Rune of Black Magic throbs evilly in\nyour hand and whispers dark thoughts\ninto your brain. You learn the inmost\nlore of the Hel
-			qc::WriteString(G->VR_ATT_DAGGER_, QSTR(56511, "The Rune of Black Magic throbs evilly in\nyour hand and whisp..."));
+			qc::WriteString(G->VR_ATT_DAGGER_, game::Str (QSTR(56511, "The Rune of Black Magic throbs evilly in\nyour hand and whisp...")));
 			// return;
 			return;
 		}
@@ -164,7 +164,7 @@ void cu_ExitIntermission ()
 			// WriteByte (cu_MSG_ALL, cu_SVC_FINALE);
 			qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 			// WriteString (cu_MSG_ALL, "The charred viscera of diabolic horrors\nbubble viscously as you seize the Rune\nof Hell Magic. Its heat scorches your\nhand, and its 
-			qc::WriteString(G->VR_ATT_DAGGER_, QSTR(56513, "The charred viscera of diabolic horrors\nbubble viscously as ..."));
+			qc::WriteString(G->VR_ATT_DAGGER_, game::Str (QSTR(56513, "The charred viscera of diabolic horrors\nbubble viscously as ...")));
 			// return;
 			return;
 		}
@@ -174,7 +174,7 @@ void cu_ExitIntermission ()
 			// WriteByte (cu_MSG_ALL, cu_SVC_FINALE);
 			qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 			// WriteString (cu_MSG_ALL, "Despite the awful might of the Elder\nWorld, you have achieved the Rune of\nElder Magic, capstone of all types of\narcane wisdom. Beyo
-			qc::WriteString(G->VR_ATT_DAGGER_, QSTR(56515, "Despite the awful might of the Elder\nWorld, you have achieve..."));
+			qc::WriteString(G->VR_ATT_DAGGER_, game::Str (QSTR(56515, "Despite the awful might of the Elder\nWorld, you have achieve...")));
 			// return;
 			return;
 		}
@@ -199,7 +199,7 @@ void cu_ExitIntermission ()
 			// WriteByte (cu_MSG_ALL, cu_SVC_FINALE);
 			qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 			// WriteString (cu_MSG_ALL, "Now, you have all four Runes. You sense\ntremendous invisible forces moving to\nunseal ancient barriers. Shub-Niggurath\nhad hoped to 
-			qc::WriteString(G->VR_ATT_DAGGER_, QSTR(56525, "Now, you have all four Runes. You sense\ntremendous invisible..."));
+			qc::WriteString(G->VR_ATT_DAGGER_, game::Str (QSTR(56525, "Now, you have all four Runes. You sense\ntremendous invisible...")));
 			// return;
 			return;
 		}
@@ -226,43 +226,43 @@ void cu_ExitIntermission ()
 }
 
 // copper/cu_t_level.qc:135
-void cu_ClearItemEffects (int cu_who)
+void cu_ClearItemEffects (Ent cu_who)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ClearItemEffects);
 	// cu_who.items = cu_not(cu_who.items, cu_IT_INVISIBILITY | cu_IT_INVULNERABILITY | cu_IT_SUIT | cu_IT_QUAD);
-	Ent (cu_who).set (&qfields::items, qc::cu_not(E(cu_who)->items, 7864320.0f));
+	cu_who.set (&qfields::items, qc::cu_not(E(cu_who)->items, 7864320.0f));
 	// cu_who.effects = 0;
-	Ent (cu_who).set (&qfields::effects, 0.0f);
+	cu_who.set (&qfields::effects, 0.0f);
 	// if (cu_who.cu_radsuit_finished > time)
 	if (E(cu_who)->cu_radsuit_finished > G->time)
 	{
 		// cu_who.cu_radsuit_finished -= time;
-		Ent (cu_who).set (&qfields::cu_radsuit_finished, E(cu_who)->cu_radsuit_finished - G->time);
+		cu_who.set (&qfields::cu_radsuit_finished, E(cu_who)->cu_radsuit_finished - G->time);
 	}
 	// if (cu_who.cu_invincible_finished > time)
 	if (E(cu_who)->cu_invincible_finished > G->time)
 	{
 		// cu_who.cu_invincible_finished -= time;
-		Ent (cu_who).set (&qfields::cu_invincible_finished, E(cu_who)->cu_invincible_finished - G->time);
+		cu_who.set (&qfields::cu_invincible_finished, E(cu_who)->cu_invincible_finished - G->time);
 	}
 	// if (cu_who.cu_invisible_finished > time)
 	if (E(cu_who)->cu_invisible_finished > G->time)
 	{
 		// cu_who.cu_invisible_finished -= time;
-		Ent (cu_who).set (&qfields::cu_invisible_finished, E(cu_who)->cu_invisible_finished - G->time);
+		cu_who.set (&qfields::cu_invisible_finished, E(cu_who)->cu_invisible_finished - G->time);
 	}
 	// if (cu_who.cu_super_damage_finished > time)
 	if (E(cu_who)->cu_super_damage_finished > G->time)
 	{
 		// cu_who.cu_super_damage_finished -= time;
-		Ent (cu_who).set (&qfields::cu_super_damage_finished, E(cu_who)->cu_super_damage_finished - G->time);
+		cu_who.set (&qfields::cu_super_damage_finished, E(cu_who)->cu_super_damage_finished - G->time);
 	}
 	// }
 }
 
 // copper/cu_t_level.qc:163
-void cu_RestoreItemEffects (int cu_who)
+void cu_RestoreItemEffects (Ent cu_who)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_RestoreItemEffects);
@@ -270,33 +270,33 @@ void cu_RestoreItemEffects (int cu_who)
 	if (E(cu_who)->cu_radsuit_finished > 0.0f)
 	{
 		// cu_who.cu_radsuit_finished += time;
-		Ent (cu_who).set (&qfields::cu_radsuit_finished, E(cu_who)->cu_radsuit_finished + G->time);
+		cu_who.set (&qfields::cu_radsuit_finished, E(cu_who)->cu_radsuit_finished + G->time);
 		// cu_who.items += cu_IT_SUIT;
-		Ent (cu_who).set (&qfields::items, E(cu_who)->items + G->QVR_VRBITS0_OFFHAND_PRIMARY_);
+		cu_who.set (&qfields::items, E(cu_who)->items + G->QVR_VRBITS0_OFFHAND_PRIMARY_);
 	}
 	// if ( cu_who.cu_invincible_finished > 0 )
 	if (E(cu_who)->cu_invincible_finished > 0.0f)
 	{
 		// cu_who.cu_invincible_finished += time;
-		Ent (cu_who).set (&qfields::cu_invincible_finished, E(cu_who)->cu_invincible_finished + G->time);
+		cu_who.set (&qfields::cu_invincible_finished, E(cu_who)->cu_invincible_finished + G->time);
 		// cu_who.items += cu_IT_INVULNERABILITY;
-		Ent (cu_who).set (&qfields::items, E(cu_who)->items + G->QVR_VRBITS0_MAINHAND_SECONDARY_);
+		cu_who.set (&qfields::items, E(cu_who)->items + G->QVR_VRBITS0_MAINHAND_SECONDARY_);
 	}
 	// if ( cu_who.cu_invisible_finished > 0 )
 	if (E(cu_who)->cu_invisible_finished > 0.0f)
 	{
 		// cu_who.cu_invisible_finished += time;
-		Ent (cu_who).set (&qfields::cu_invisible_finished, E(cu_who)->cu_invisible_finished + G->time);
+		cu_who.set (&qfields::cu_invisible_finished, E(cu_who)->cu_invisible_finished + G->time);
 		// cu_who.items += cu_IT_INVISIBILITY;
-		Ent (cu_who).set (&qfields::items, E(cu_who)->items + G->QVR_VRBITS0_OFFHAND_SECONDARY_);
+		cu_who.set (&qfields::items, E(cu_who)->items + G->QVR_VRBITS0_OFFHAND_SECONDARY_);
 	}
 	// if ( cu_who.cu_super_damage_finished > 0 )
 	if (E(cu_who)->cu_super_damage_finished > 0.0f)
 	{
 		// cu_who.cu_super_damage_finished += time;
-		Ent (cu_who).set (&qfields::cu_super_damage_finished, E(cu_who)->cu_super_damage_finished + G->time);
+		cu_who.set (&qfields::cu_super_damage_finished, E(cu_who)->cu_super_damage_finished + G->time);
 		// cu_who.items += cu_IT_QUAD;
-		Ent (cu_who).set (&qfields::items, E(cu_who)->items + G->QVR_VRBITS0_MAINHAND_PRIMARY_);
+		cu_who.set (&qfields::items, E(cu_who)->items + G->QVR_VRBITS0_MAINHAND_PRIMARY_);
 	}
 	// }
 }
@@ -422,7 +422,7 @@ s804609:
 }
 
 // copper/cu_t_level.qc:256
-int cu_FindNextIntermission (int cu_start)
+int cu_FindNextIntermission (Ent cu_start)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_FindNextIntermission);
@@ -434,14 +434,14 @@ int cu_FindNextIntermission (int cu_start)
 	// if (cu_start.classname != "info_intermission") return cu_start;
 	if (QI(QCPP_SNE(E(cu_start)->classname, QSTR(56502, "info_intermission"))))
 	{
-		return cu_start;
+		return cu_start.ofs ();
 	}
 	// return cu_start.enemy;
 	return E(cu_start)->enemy.ofs ();
 }
 
 // copper/cu_t_level.qc:264
-int cu_FindPreviousIntermission (int cu_start)
+int cu_FindPreviousIntermission (Ent cu_start)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_FindPreviousIntermission);
@@ -453,14 +453,14 @@ int cu_FindPreviousIntermission (int cu_start)
 	// if (cu_start.classname != "info_intermission") return cu_start;
 	if (QI(QCPP_SNE(E(cu_start)->classname, QSTR(56502, "info_intermission"))))
 	{
-		return cu_start;
+		return cu_start.ofs ();
 	}
 	// return cu_start.cu_oldenemy;
 	return E(cu_start)->cu_oldenemy.ofs ();
 }
 
 // copper/cu_t_level.qc:274
-void cu_move_player_to_intermission (int cu_client, int cu_spot)
+void cu_move_player_to_intermission (Ent cu_client, Ent cu_spot)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_move_player_to_intermission);
@@ -468,36 +468,36 @@ void cu_move_player_to_intermission (int cu_client, int cu_spot)
 	// cu_ClearItemEffects(cu_client); // remove powerups to clear glows/tints
 	qc::cu_ClearItemEffects(cu_client);
 	// cu_client.flags |= cu_FL_NOTARGET;
-	Ent (cu_client).set (&qfields::flags, (float)((int)E(cu_client)->flags | (int)G->VR_HANDGUARD_MAIN_));
+	cu_client.set (&qfields::flags, (float)((int)E(cu_client)->flags | (int)G->VR_HANDGUARD_MAIN_));
 	// cu_client.flags = cu_not(cu_client.flags, cu_FL_ONGROUND);
-	Ent (cu_client).set (&qfields::flags, qc::cu_not(E(cu_client)->flags, G->FL_ONGROUND_));
+	cu_client.set (&qfields::flags, qc::cu_not(E(cu_client)->flags, G->FL_ONGROUND_));
 	// cu_client.view_ofs = cu_VEC_ORIGIN;
-	Ent (cu_client).set (&qfields::view_ofs, G->VEC_ORIGIN_);
+	cu_client.set (&qfields::view_ofs, G->VEC_ORIGIN_);
 	// cu_client.velocity = cu_VEC_ORIGIN;
-	Ent (cu_client).set (&qfields::velocity, G->VEC_ORIGIN_);
+	cu_client.set (&qfields::velocity, G->VEC_ORIGIN_);
 	// cu_client.angles = cu_client.v_angle = cu_client.mangle = cu_spot.mangle;
 	v0 = E(cu_spot)->mangle;
-	Ent (cu_client).set (&qfields::mangle, v0);
-	Ent (cu_client).set (&qfields::v_angle, v0);
-	Ent (cu_client).set (&qfields::angles, v0);
+	cu_client.set (&qfields::mangle, v0);
+	cu_client.set (&qfields::v_angle, v0);
+	cu_client.set (&qfields::angles, v0);
 	// cu_client.fixangle = cu_TRUE;  // turn this way immediately
-	Ent (cu_client).set (&qfields::fixangle, G->TRUE_);
+	cu_client.set (&qfields::fixangle, G->TRUE_);
 	// cu_client.nextthink = time + 0.5;
-	Ent (cu_client).set (&qfields::nextthink, G->time + 0.5f);
+	cu_client.set (&qfields::nextthink, G->time + 0.5f);
 	// cu_client.takedamage = cu_DAMAGE_NO;
-	Ent (cu_client).set (&qfields::takedamage, 0.0f);
+	cu_client.set (&qfields::takedamage, 0.0f);
 	// cu_client.solid = cu_SOLID_NOT;
-	Ent (cu_client).set (&qfields::solid, 0.0f);
+	cu_client.set (&qfields::solid, 0.0f);
 	// cu_client.movetype = cu_MOVETYPE_NONE;
-	Ent (cu_client).set (&qfields::movetype, 0.0f);
+	cu_client.set (&qfields::movetype, 0.0f);
 	// cu_client.goalentity = cu_spot;
-	Ent (cu_client).set (&qfields::goalentity, Ent (cu_spot));
+	cu_client.set (&qfields::goalentity, cu_spot);
 	// setorigin (cu_client, cu_spot.origin);
-	bi::setorigin (Ent (cu_client), E(cu_spot)->origin);
+	bi::setorigin (cu_client, E(cu_spot)->origin);
 	// cu_client.model = cu_string_null;
-	Ent (cu_client).set (&qfields::model, G->cu_string_null);
+	cu_client.set (&qfields::model, G->cu_string_null);
 	// cu_client.weaponmodel = cu_string_null;
-	Ent (cu_client).set (&qfields::weaponmodel, G->cu_string_null);
+	cu_client.set (&qfields::weaponmodel, G->cu_string_null);
 	// cu_fog_setFromEnt(cu_client, cu_spot); // need to get fog from any camera we jump to
 	qc::cu_fog_setFromEnt(cu_client, cu_spot);
 	// }
@@ -511,9 +511,9 @@ void cu_move_player_to_next_intermission ()
 	const Ent self = game::self ();
 	int cu_spot;
 	// cu_spot = cu_FindNextIntermission(self.goalentity);
-	cu_spot = qc::cu_FindNextIntermission(QI(self->goalentity.bits ()));
+	cu_spot = qc::cu_FindNextIntermission(self->goalentity);
 	// cu_move_player_to_intermission(self,cu_spot);
-	qc::cu_move_player_to_intermission(G->self.ofs (), cu_spot);
+	qc::cu_move_player_to_intermission(G->self, Ent (cu_spot));
 	// }
 }
 
@@ -525,9 +525,9 @@ void cu_move_player_to_previous_intermission ()
 	const Ent self = game::self ();
 	int cu_spot;
 	// cu_spot = cu_FindPreviousIntermission(self.goalentity);
-	cu_spot = qc::cu_FindPreviousIntermission(QI(self->goalentity.bits ()));
+	cu_spot = qc::cu_FindPreviousIntermission(self->goalentity);
 	// cu_move_player_to_intermission(self,cu_spot);
-	qc::cu_move_player_to_intermission(G->self.ofs (), cu_spot);
+	qc::cu_move_player_to_intermission(G->self, Ent (cu_spot));
 	// }
 }
 
@@ -547,13 +547,13 @@ void cu_move_players_to_intermission ()
 		frame.loop ();
 		if (!(G->other != G->world)) break;
 		// other.think = cu_player_run; // properly end all weapon firing states
-		Ent (G->other).set (&qfields::think, G->cu_player_run);
+		G->other.set (&qfields::think, G->cu_player_run);
 		// other.nextthink = time;
-		Ent (G->other).set (&qfields::nextthink, G->time);
+		G->other.set (&qfields::nextthink, G->time);
 		// cu_move_player_to_intermission(other,cu_spot);
-		qc::cu_move_player_to_intermission(G->other.ofs (), cu_spot);
+		qc::cu_move_player_to_intermission(G->other, Ent (cu_spot));
 		// other.cu_lifetime_finished = time + 6;
-		Ent (G->other).set (&qfields::cu_lifetime_finished, G->time + 6.0f);
+		G->other.set (&qfields::cu_lifetime_finished, G->time + 6.0f);
 		// other = find (other, classname, "player");
 		G->other = Ent (bi::find (G->other, fld::classname, QSTRS(53483, "player")).ofs ());
 	}
@@ -652,10 +652,10 @@ float cu_changelevel_check_coop ()
 		return G->TRUE_;
 	}
 	// cu_activator.deadflag = cu_DEAD_SPECTATING; // never coming back
-	Ent (G->cu_activator).set (&qfields::deadflag, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	G->cu_activator.set (&qfields::deadflag, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// cu_move_player_to_intermission(cu_activator, cu_FindIntermission());
 	I(OFS_RETURN) = qc::cu_FindIntermission();
-	qc::cu_move_player_to_intermission(G->cu_activator.ofs (), QI(F(OFS_RETURN)));
+	qc::cu_move_player_to_intermission(G->cu_activator, Ent (QI(F(OFS_RETURN))));
 	// return cu_FALSE;
 	return 0.0f;
 }
@@ -737,7 +737,7 @@ void cu_changelevel_touch ()
 		if (t0 || t1)
 		{
 			// cu_T_Damage (other, self, self, 50000);
-			qc::cu_T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), 50000.0f, 0.0f);
+			qc::cu_T_Damage(G->other, G->self, G->self, 50000.0f, 0.0f);
 			// return;
 			return;
 		}
@@ -873,13 +873,13 @@ void cu_ExitIntermission ()
 void cu_ClearItemEffects ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_ClearItemEffects (I(OFS_PARM0));
+	qc::cu_ClearItemEffects (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void cu_RestoreItemEffects ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_RestoreItemEffects (I(OFS_PARM0));
+	qc::cu_RestoreItemEffects (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void cu_LoopIntermissions ()
@@ -895,17 +895,17 @@ void cu_FindIntermission ()
 void cu_FindNextIntermission ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::cu_FindNextIntermission (I(OFS_PARM0));
+	I(OFS_RETURN) = qc::cu_FindNextIntermission (Ent (I(OFS_PARM0)));
 }
 void cu_FindPreviousIntermission ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::cu_FindPreviousIntermission (I(OFS_PARM0));
+	I(OFS_RETURN) = qc::cu_FindPreviousIntermission (Ent (I(OFS_PARM0)));
 }
 void cu_move_player_to_intermission ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_move_player_to_intermission (I(OFS_PARM0), I(OFS_PARM1));
+	qc::cu_move_player_to_intermission (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
 	QCPP_DONEG();
 }
 void cu_move_player_to_next_intermission ()

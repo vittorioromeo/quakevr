@@ -68,7 +68,7 @@ namespace qc
 {
 
 // ad/ad_func_doors.qc:66
-float ad_EntitiesTouching (int ad_e1, int ad_e2)
+float ad_EntitiesTouching (Ent ad_e1, Ent ad_e2)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_EntitiesTouching);
@@ -192,7 +192,7 @@ void ad_func_door_angletarget ()
 	const Ent self = game::self ();
 	glm::vec3 v0;
 	// ad_TargetMovedir(self, ad_TRUE);
-	qc::ad_TargetMovedir(G->self.ofs (), G->TRUE_);
+	qc::ad_TargetMovedir(G->self, G->TRUE_);
 	// self.dest2 = self.oldorigin;
 	self.set (&qfields::dest2, self->oldorigin);
 	// if (self.height) {
@@ -330,7 +330,7 @@ void ad_func_door_link ()
 			continue;
 		}
 		// if (ad_EntitiesTouching(self,ad_linkdoor)) {
-		t0 = QI(qc::ad_EntitiesTouching(G->self.ofs (), ad_linkdoor) != 0.0f);
+		t0 = QI(qc::ad_EntitiesTouching(G->self, Ent (ad_linkdoor)) != 0.0f);
 		if (!t0) continue;
 		// if (ad_linkdoor.enemy) {
 		if (E(ad_linkdoor)->enemy)
@@ -402,7 +402,7 @@ void ad_func_door_hit_bottom ()
 		return;
 	}
 	// sound (self, ad_CHAN_VOICE, self.noise1, self.volume, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise1.bits ()), self->volume, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise1, self->volume, G->TRUE_);
 	// self.state = ad_STATE_BOTTOM;
 	self.set (&qfields::state, G->TRUE_);
 	// self.frame = 1 - self.frame; //switch textures
@@ -432,9 +432,9 @@ void ad_func_door_go_down ()
 	// self.state = ad_STATE_DOWN;
 	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// sound (self, ad_CHAN_VOICE, self.noise2, self.volume, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise2.bits ()), self->volume, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise2, self->volume, G->TRUE_);
 	// ad_SUB_CalcMove (self.pos1, self.yaw_speed, ad_func_door_hit_bottom);
-	qc::ad_SUB_CalcMove(self->pos1, self->yaw_speed, G->ad_func_door_hit_bottom.num ());
+	qc::ad_SUB_CalcMove(self->pos1, self->yaw_speed, G->ad_func_door_hit_bottom);
 	// };
 }
 
@@ -451,7 +451,7 @@ void ad_func_door_hit_top ()
 		return;
 	}
 	// sound (self, ad_CHAN_VOICE, self.noise1, self.volume, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise1.bits ()), self->volume, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise1, self->volume, G->TRUE_);
 	// self.state = ad_STATE_TOP;
 	self.set (&qfields::state, 0.0f);
 	// if (self.spawnflags & ad_DOOR_TOGGLE) return;
@@ -499,11 +499,11 @@ void ad_func_door_go_up ()
 		qc::ad_func_door_angletarget();
 	}
 	// sound (self, ad_CHAN_VOICE, self.noise2, self.volume, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise2.bits ()), self->volume, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise2, self->volume, G->TRUE_);
 	// self.state = ad_STATE_UP;
 	self.set (&qfields::state, G->VR_ATT_DAGGER_);
 	// ad_SUB_CalcMove (self.pos2, self.speed, ad_func_door_hit_top);
-	qc::ad_SUB_CalcMove(self->pos2, self->speed, G->ad_func_door_hit_top.num ());
+	qc::ad_SUB_CalcMove(self->pos2, self->speed, G->ad_func_door_hit_top);
 	// ad_SUB_UseTargets();
 	qc::ad_SUB_UseTargets();
 	// self.frame = 1 - self.frame; //switch textures
@@ -586,7 +586,7 @@ s520703:
 s520738:
 	if (E(G->self)->items != 0.0f)
 	{
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->noise4.bits ()), E(G->self)->volume, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QI(E(G->self)->noise4.bits ())), E(G->self)->volume, G->TRUE_);
 	}
 	// self.message = ad_string_null;  // no more message
 	game::self ().set (&qfields::message, G->ad_string_null);
@@ -732,9 +732,9 @@ void ad_func_door_touch ()
 		// if (self.owner.message != "") {
 		if (!QI(QCPP_SNE(E(E(G->self)->owner)->message, QSTR(53425, "")))) goto s521061;
 		// ad_centerprint (other, self.owner.message);
-		qc::ad_centerprint(G->other.ofs (), QI(E(E(G->self)->owner)->message.bits ()));
+		qc::ad_centerprint(G->other, game::Str (QI(E(E(G->self)->owner)->message.bits ())));
 		// sound (other, ad_CHAN_VOICE, self.noise, self.volume, ad_ATTN_NORM);
-		qc::sound(G->other.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->noise.bits ()), E(G->self)->volume, G->TRUE_);
+		qc::sound(G->other, G->VR_ATT_DAGGER_, game::Str (QI(E(G->self)->noise.bits ())), E(G->self)->volume, G->TRUE_);
 		// };
 		return;
 	}
@@ -746,17 +746,17 @@ void ad_func_door_touch ()
 		if (t0 != E(G->self)->ad_moditems)
 		{
 			// ad_centerprint (other, self.ad_message2);
-			qc::ad_centerprint(G->other.ofs (), QI(E(G->self)->ad_message2.bits ()));
+			qc::ad_centerprint(G->other, game::Str (QI(E(G->self)->ad_message2.bits ())));
 			// if (self.ad_locksounds > 0)
 			if (E(G->self)->ad_locksounds > 0.0f)
 			{
 				// sound (self, ad_CHAN_VOICE, self.noise, self.volume, ad_ATTN_NORM);
-				qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->noise.bits ()), E(G->self)->volume, G->TRUE_);
+				qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QI(E(G->self)->noise.bits ())), E(G->self)->volume, G->TRUE_);
 				// return;
 				return;
 			}
 			// else sound (self, ad_CHAN_VOICE, self.noise3, self.volume, ad_ATTN_NORM);
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->noise3.bits ()), E(G->self)->volume, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QI(E(G->self)->noise3.bits ())), E(G->self)->volume, G->TRUE_);
 			// return;
 			return;
 		}
@@ -764,16 +764,16 @@ void ad_func_door_touch ()
 		if (E(G->self)->ad_persistentkey == G->TRUE_)
 		{
 			// sprint(other, "You keep the key after use!\n");
-			qc::sprint(G->other.ofs (), QSTR(68392, "You keep the key after use!\n"));
+			qc::sprint(G->other, game::Str (QSTR(68392, "You keep the key after use!\n")));
 			// else {
 			// other.ad_moditems = other.ad_moditems - self.ad_moditems;
 		}
 		else
 		{
 			t0 = E(G->other)->ad_moditems - E(G->self)->ad_moditems;
-			Ent (G->other).set (&qfields::ad_moditems, t0);
+			G->other.set (&qfields::ad_moditems, t0);
 			// sprint(other, "You used the ");
-			qc::sprint(G->other.ofs (), QSTR(68393, "You used the "));
+			qc::sprint(G->other, game::Str (QSTR(68393, "You used the ")));
 			// if (self.ad_moditems & ad_IT_CKEY1 && other.ad_ckeyname1 != "") sprint(other, other.ad_ckeyname1);
 			t0 = (float)((int)E(G->self)->ad_moditems & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
 			t1 = t0 != 0.0f;
@@ -783,7 +783,7 @@ void ad_func_door_touch ()
 			}
 			if (t0 && t1)
 			{
-				qc::sprint(G->other.ofs (), QI(E(G->other)->ad_ckeyname1.bits ()));
+				qc::sprint(G->other, game::Str (QI(E(G->other)->ad_ckeyname1.bits ())));
 				// else if (self.ad_moditems & ad_IT_CKEY2 && other.ad_ckeyname2 != "") sprint(other, other.ad_ckeyname2);
 			}
 			else
@@ -796,7 +796,7 @@ void ad_func_door_touch ()
 				}
 				if (t0 && t1)
 				{
-					qc::sprint(G->other.ofs (), QI(E(G->other)->ad_ckeyname2.bits ()));
+					qc::sprint(G->other, game::Str (QI(E(G->other)->ad_ckeyname2.bits ())));
 					// else if (self.ad_moditems & ad_IT_CKEY3 && other.ad_ckeyname3 != "") sprint(other, other.ad_ckeyname3);
 				}
 				else
@@ -809,7 +809,7 @@ void ad_func_door_touch ()
 					}
 					if (t0 && t1)
 					{
-						qc::sprint(G->other.ofs (), QI(E(G->other)->ad_ckeyname3.bits ()));
+						qc::sprint(G->other, game::Str (QI(E(G->other)->ad_ckeyname3.bits ())));
 						// else if (self.ad_moditems & ad_IT_CKEY4 && other.ad_ckeyname4 != "") sprint(other, other.ad_ckeyname4);
 					}
 					else
@@ -822,13 +822,13 @@ void ad_func_door_touch ()
 						}
 						if (t0 && t1)
 						{
-							qc::sprint(G->other.ofs (), QI(E(G->other)->ad_ckeyname4.bits ()));
+							qc::sprint(G->other, game::Str (QI(E(G->other)->ad_ckeyname4.bits ())));
 						}
 						// sprint(other, "\n");
 					}
 				}
 			}
-			qc::sprint(G->other.ofs (), QSTR(53510, "\n"));
+			qc::sprint(G->other, game::Str (QSTR(53510, "\n")));
 			// else {
 			// if ( (self.items & other.items) != self.items ) {
 		}
@@ -844,55 +844,55 @@ void ad_func_door_touch ()
 				// if (self.ad_message2 != "") ad_centerprint (other, self.ad_message2);
 				if (QI(QCPP_SNE(E(G->self)->ad_message2, QSTR(53425, ""))))
 				{
-					qc::ad_centerprint(G->other.ofs (), QI(E(G->self)->ad_message2.bits ()));
+					qc::ad_centerprint(G->other, game::Str (QI(E(G->self)->ad_message2.bits ())));
 					// else if (self.worldtype == 1) ad_centerprint (other, "You need the silver runekey");
 				}
 				else if (E(G->self)->worldtype == 1.0f)
 				{
-					qc::ad_centerprint(G->other.ofs (), QSTR(56692, "You need the silver runekey"));
+					qc::ad_centerprint(G->other, game::Str (QSTR(56692, "You need the silver runekey")));
 					// else if (self.worldtype == 2) ad_centerprint (other, "You need the silver keycard");
 				}
 				else if (E(G->self)->worldtype == 2.0f)
 				{
-					qc::ad_centerprint(G->other.ofs (), QSTR(56691, "You need the silver keycard"));
+					qc::ad_centerprint(G->other, game::Str (QSTR(56691, "You need the silver keycard")));
 					// else ad_centerprint (other, "You need the silver key");
 				}
 				else
 				{
-					qc::ad_centerprint(G->other.ofs (), QSTR(56693, "You need the silver key"));
+					qc::ad_centerprint(G->other, game::Str (QSTR(56693, "You need the silver key")));
 					// else {
 					// if (self.ad_message2 != "") ad_centerprint (other, self.ad_message2);
 				}
 			}
 			else if (QI(QCPP_SNE(E(G->self)->ad_message2, QSTR(53425, ""))))
 			{
-				qc::ad_centerprint(G->other.ofs (), QI(E(G->self)->ad_message2.bits ()));
+				qc::ad_centerprint(G->other, game::Str (QI(E(G->self)->ad_message2.bits ())));
 				// else if (self.worldtype == 1) ad_centerprint (other, "You need the gold runekey");
 			}
 			else if (E(G->self)->worldtype == 1.0f)
 			{
-				qc::ad_centerprint(G->other.ofs (), QSTR(56695, "You need the gold runekey"));
+				qc::ad_centerprint(G->other, game::Str (QSTR(56695, "You need the gold runekey")));
 				// else if (self.worldtype == 2) ad_centerprint (other, "You need the gold keycard");
 			}
 			else if (E(G->self)->worldtype == 2.0f)
 			{
-				qc::ad_centerprint(G->other.ofs (), QSTR(56694, "You need the gold keycard"));
+				qc::ad_centerprint(G->other, game::Str (QSTR(56694, "You need the gold keycard")));
 				// else ad_centerprint (other, "You need the gold key");
 			}
 			else
 			{
-				qc::ad_centerprint(G->other.ofs (), QSTR(56696, "You need the gold key"));
+				qc::ad_centerprint(G->other, game::Str (QSTR(56696, "You need the gold key")));
 				// if (self.ad_locksounds > 0)
 			}
 			if (E(G->self)->ad_locksounds > 0.0f)
 			{
 				// sound (self, ad_CHAN_VOICE, self.noise, self.volume, ad_ATTN_NORM);
-				qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->noise.bits ()), E(G->self)->volume, G->TRUE_);
+				qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QI(E(G->self)->noise.bits ())), E(G->self)->volume, G->TRUE_);
 				// return;
 				return;
 			}
 			// else sound (self, ad_CHAN_VOICE, self.noise3, self.volume, ad_ATTN_NORM);
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->noise3.bits ()), E(G->self)->volume, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QI(E(G->self)->noise3.bits ())), E(G->self)->volume, G->TRUE_);
 			// return;
 			return;
 		}
@@ -900,26 +900,26 @@ void ad_func_door_touch ()
 		if (E(G->self)->ad_persistentkey == G->TRUE_)
 		{
 			// sprint(other, "You keep the key after use!\n");
-			qc::sprint(G->other.ofs (), QSTR(68392, "You keep the key after use!\n"));
+			qc::sprint(G->other, game::Str (QSTR(68392, "You keep the key after use!\n")));
 			// else {
 			// sprint(other, "You used the ");
 		}
 		else
 		{
-			qc::sprint(G->other.ofs (), QSTR(68393, "You used the "));
+			qc::sprint(G->other, game::Str (QSTR(68393, "You used the ")));
 			// if (other.items & ad_IT_KEY1) sprint(other, "Silver key\n");
 			if ((float)((int)E(G->other)->items & (int)G->SPAWNFLAG_SF_AI_BBOX_CHECK_) != 0.0f)
 			{
-				qc::sprint(G->other.ofs (), QSTR(68394, "Silver key\n"));
+				qc::sprint(G->other, game::Str (QSTR(68394, "Silver key\n")));
 				// else sprint(other, "Gold key\n");
 			}
 			else
 			{
-				qc::sprint(G->other.ofs (), QSTR(68395, "Gold key\n"));
+				qc::sprint(G->other, game::Str (QSTR(68395, "Gold key\n")));
 				// other.items = other.items - self.items;
 			}
 			t0 = E(G->other)->items - E(G->self)->items;
-			Ent (G->other).set (&qfields::items, t0);
+			G->other.set (&qfields::items, t0);
 			// self.touch = ad_SUB_Null;
 		}
 	}
@@ -1010,7 +1010,7 @@ void ad_func_door_off ()
 	// self.think = ad_SUB_Null;
 	self.set (&qfields::think, G->ad_SUB_Null);
 	// sound (self, ad_CHAN_VOICE, ad_SOUND_EMPTY, self.volume, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, G->ad_SOUND_EMPTY, self->volume, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (G->ad_SOUND_EMPTY), self->volume, G->TRUE_);
 	// if (self.items == 0 && self.wait != -1) {
 	if (self->items == 0.0f && self->wait != -1.0f)
 	{
@@ -1083,14 +1083,14 @@ void ad_func_door_blocked ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_door_blocked);
 	// VR_AD_ShaftBlocked(other);
-	qc::VR_AD_ShaftBlocked(G->other.ofs ());
+	qc::VR_AD_ShaftBlocked(G->other);
 	// if (self.ad_midstart) self.ad_midstart = ad_FALSE;
 	if (E(G->self)->ad_midstart != 0.0f)
 	{
 		game::self ().set (&qfields::ad_midstart, 0.0f);
 	}
 	// ad_T_Damage (other, self, self, self.dmg, ad_DAMARMOR);
-	qc::ad_T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), E(G->self)->dmg, G->TRUE_);
+	qc::ad_T_Damage(G->other, G->self, G->self, E(G->self)->dmg, G->TRUE_);
 	// if (self.wait != -1) {
 	if (E(G->self)->wait != -1.0f)
 	{
@@ -1399,19 +1399,19 @@ void ad_func_door ()
 	// self.pos1 = self.origin;
 	self.set (&qfields::pos1, self->origin);
 	// self.oldorigin = ad_bmodel_origin(self);
-	self.set (&qfields::oldorigin, qc::ad_bmodel_origin(G->self.ofs ()));
+	self.set (&qfields::oldorigin, qc::ad_bmodel_origin(G->self));
 	// if (ad_check_nightmare() == ad_TRUE) { ad_entity_hide(self); return; }
 	F(OFS_RETURN) = qc::ad_check_nightmare();
 	if (F(OFS_RETURN) == G->TRUE_)
 	{
-		qc::ad_entity_hide(G->self.ofs ());
+		qc::ad_entity_hide(G->self);
 		return;
 	}
 	// if (ad_check_coop() == ad_TRUE) { ad_entity_hide(self); return; }
 	F(OFS_RETURN) = qc::ad_check_coop();
 	if (F(OFS_RETURN) == G->TRUE_)
 	{
-		qc::ad_entity_hide(G->self.ofs ());
+		qc::ad_entity_hide(G->self);
 		return;
 	}
 	// if (self.items > 0 || self.message != "") self.touch = ad_func_door_touch;
@@ -1604,7 +1604,7 @@ void ad_trigger_doorstate_use ()
 		return;
 	}
 	// ad_trigger_strs(self.target, self);
-	qc::ad_trigger_strs(QI(self->target.bits ()), G->self.ofs ());
+	qc::ad_trigger_strs(self->target, G->self);
 	// if (self.wait < 0) self.ad_attack_finished = ad_LARGE_TIMER;
 	if (self->wait < 0.0f)
 	{
@@ -1780,7 +1780,7 @@ namespace qct
 void ad_EntitiesTouching ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::ad_EntitiesTouching (I(OFS_PARM0), I(OFS_PARM1));
+	F(OFS_RETURN) = qc::ad_EntitiesTouching (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
 }
 void ad_func_door_trigger_touch ()
 {

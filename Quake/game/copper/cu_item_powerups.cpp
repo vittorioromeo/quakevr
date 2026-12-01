@@ -44,68 +44,68 @@ namespace qc
 {
 
 // copper/cu_item_powerups.qc:19
-void cu_powerup_envirosuit (int cu_h, float cu_t)
+void cu_powerup_envirosuit (Ent cu_h, float cu_t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_powerup_envirosuit);
 	// sprint (cu_h, "It's stuffy in this thing ...\n");
-	qc::sprint(cu_h, QSTR(75744, "It's stuffy in this thing ...\n"));
+	qc::sprint(cu_h, game::Str (QSTR(75744, "It's stuffy in this thing ...\n")));
 	// cu_h.items |= cu_IT_SUIT;
-	Ent (cu_h).set (&qfields::items, (float)((int)E(cu_h)->items | (int)G->QVR_VRBITS0_OFFHAND_PRIMARY_));
+	cu_h.set (&qfields::items, (float)((int)E(cu_h)->items | (int)G->QVR_VRBITS0_OFFHAND_PRIMARY_));
 	// cu_h.cu_rad_time = 1;
-	Ent (cu_h).set (&qfields::cu_rad_time, 1.0f);
+	cu_h.set (&qfields::cu_rad_time, 1.0f);
 	// cu_h.cu_radsuit_finished = time + cu_t;
-	Ent (cu_h).set (&qfields::cu_radsuit_finished, G->time + cu_t);
+	cu_h.set (&qfields::cu_radsuit_finished, G->time + cu_t);
 	// }
 }
 
 // copper/cu_item_powerups.qc:32
-void cu_powerup_invulnerability (int cu_h, float cu_t)
+void cu_powerup_invulnerability (Ent cu_h, float cu_t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_powerup_invulnerability);
 	// sprint (cu_h, "An unholy ward surrounds you ...\n");
-	qc::sprint(cu_h, QSTR(75745, "An unholy ward surrounds you ...\n"));
+	qc::sprint(cu_h, game::Str (QSTR(75745, "An unholy ward surrounds you ...\n")));
 	// cu_h.items |= cu_IT_INVULNERABILITY;
-	Ent (cu_h).set (&qfields::items, (float)((int)E(cu_h)->items | (int)G->QVR_VRBITS0_MAINHAND_SECONDARY_));
+	cu_h.set (&qfields::items, (float)((int)E(cu_h)->items | (int)G->QVR_VRBITS0_MAINHAND_SECONDARY_));
 	// cu_h.cu_invincible_time = 1;
-	Ent (cu_h).set (&qfields::cu_invincible_time, 1.0f);
+	cu_h.set (&qfields::cu_invincible_time, 1.0f);
 	// cu_h.cu_invincible_finished = time + cu_t;
-	Ent (cu_h).set (&qfields::cu_invincible_finished, G->time + cu_t);
+	cu_h.set (&qfields::cu_invincible_finished, G->time + cu_t);
 	// }
 }
 
 // copper/cu_item_powerups.qc:45
-void cu_powerup_invisibility (int cu_h, float cu_t)
+void cu_powerup_invisibility (Ent cu_h, float cu_t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_powerup_invisibility);
 	// sprint (cu_h, "Others' eyes deceive them, but yours give you away ...\n");
-	qc::sprint(cu_h, QSTR(75746, "Others' eyes deceive them, but yours give you away ...\n"));
+	qc::sprint(cu_h, game::Str (QSTR(75746, "Others' eyes deceive them, but yours give you away ...\n")));
 	// cu_h.items |= cu_IT_INVISIBILITY;
-	Ent (cu_h).set (&qfields::items, (float)((int)E(cu_h)->items | (int)G->QVR_VRBITS0_OFFHAND_SECONDARY_));
+	cu_h.set (&qfields::items, (float)((int)E(cu_h)->items | (int)G->QVR_VRBITS0_OFFHAND_SECONDARY_));
 	// cu_h.cu_invisible_time = 1;
-	Ent (cu_h).set (&qfields::cu_invisible_time, 1.0f);
+	cu_h.set (&qfields::cu_invisible_time, 1.0f);
 	// cu_h.cu_invisible_finished = time + cu_t;
-	Ent (cu_h).set (&qfields::cu_invisible_finished, G->time + cu_t);
+	cu_h.set (&qfields::cu_invisible_finished, G->time + cu_t);
 	// cu_h.cu_invisible_sound = time + 1.5;
-	Ent (cu_h).set (&qfields::cu_invisible_sound, G->time + 1.5f);
+	cu_h.set (&qfields::cu_invisible_sound, G->time + 1.5f);
 	// }
 }
 
 // copper/cu_item_powerups.qc:60
-void cu_powerup_super_damage (int cu_h, float cu_t)
+void cu_powerup_super_damage (Ent cu_h, float cu_t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_powerup_super_damage);
 	// sprint (cu_h, "You begin to channel unstoppable power ...\n");
-	qc::sprint(cu_h, QSTR(75747, "You begin to channel unstoppable power ...\n"));
+	qc::sprint(cu_h, game::Str (QSTR(75747, "You begin to channel unstoppable power ...\n")));
 	// cu_h.items |= cu_IT_QUAD;
-	Ent (cu_h).set (&qfields::items, (float)((int)E(cu_h)->items | (int)G->QVR_VRBITS0_MAINHAND_PRIMARY_));
+	cu_h.set (&qfields::items, (float)((int)E(cu_h)->items | (int)G->QVR_VRBITS0_MAINHAND_PRIMARY_));
 	// cu_h.cu_super_damage_finished = time + cu_t;
-	Ent (cu_h).set (&qfields::cu_super_damage_finished, G->time + cu_t);
+	cu_h.set (&qfields::cu_super_damage_finished, G->time + cu_t);
 	// cu_h.cu_super_time = 1;
-	Ent (cu_h).set (&qfields::cu_super_time, 1.0f);
+	cu_h.set (&qfields::cu_super_time, 1.0f);
 	// }
 }
 
@@ -123,35 +123,35 @@ void cu_powerup_touch ()
 		return;
 	}
 	// sound (other, cu_CHAN_POWERUP, self.noise, 1, cu_ATTN_NORM);
-	qc::sound(G->other.ofs (), G->AID_LAVA_NAILS_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
+	qc::sound(G->other, G->AID_LAVA_NAILS_, self->noise, 1.0f, G->TRUE_);
 	// stuffcmd (other, "bf\n");
-	qc::stuffcmd(G->other.ofs (), QSTR(53897, "bf\n"));
+	qc::stuffcmd(G->other, game::Str (QSTR(53897, "bf\n")));
 	// other.items = other.items | self.items;
 	t0 = (float)((int)E(G->other)->items | (int)self->items);
-	Ent (G->other).set (&qfields::items, t0);
+	G->other.set (&qfields::items, t0);
 	// if (self.classname == "item_artifact_envirosuit")
 	if (QCPP_SEQ(self->classname, QSTR(53999, "item_artifact_envirosuit")))
 	{
 		// cu_powerup_envirosuit(other, 30);
-		qc::cu_powerup_envirosuit(G->other.ofs (), 30.0f);
+		qc::cu_powerup_envirosuit(G->other, 30.0f);
 	}
 	// if (self.classname == "item_artifact_invulnerability")
 	if (QCPP_SEQ(self->classname, QSTR(53997, "item_artifact_invulnerability")))
 	{
 		// cu_powerup_invulnerability(other, 30);
-		qc::cu_powerup_invulnerability(G->other.ofs (), 30.0f);
+		qc::cu_powerup_invulnerability(G->other, 30.0f);
 	}
 	// if (self.classname == "item_artifact_invisibility")
 	if (QCPP_SEQ(self->classname, QSTR(53998, "item_artifact_invisibility")))
 	{
 		// cu_powerup_invisibility(other, 30);
-		qc::cu_powerup_invisibility(G->other.ofs (), 30.0f);
+		qc::cu_powerup_invisibility(G->other, 30.0f);
 	}
 	// if (self.classname == "item_artifact_super_damage")
 	if (QCPP_SEQ(self->classname, QSTR(54001, "item_artifact_super_damage")))
 	{
 		// cu_powerup_super_damage(other, 30);
-		qc::cu_powerup_super_damage(G->other.ofs (), 30.0f);
+		qc::cu_powerup_super_damage(G->other, 30.0f);
 	}
 	// cu_ItemTouched();
 	qc::cu_ItemTouched();
@@ -164,13 +164,13 @@ void cu_precache_invulnerability ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_precache_invulnerability);
 	// cu_precache_model_safe ("progs/invul.mdl");
-	qc::cu_precache_model_safe (QSTR(75748, "progs/invul.mdl"));
+	qc::cu_precache_model_safe (game::Str (QSTR(75748, "progs/invul.mdl")));
 	// cu_precache_sound_safe ("items/protect.wav");
-	qc::cu_precache_sound_safe (QSTR(54003, "items/protect.wav"));
+	qc::cu_precache_sound_safe (game::Str (QSTR(54003, "items/protect.wav")));
 	// cu_precache_sound_safe ("items/protect2.wav");
-	qc::cu_precache_sound_safe (QSTR(54004, "items/protect2.wav"));
+	qc::cu_precache_sound_safe (game::Str (QSTR(54004, "items/protect2.wav")));
 	// cu_precache_sound_safe ("items/protect3.wav");
-	qc::cu_precache_sound_safe (QSTR(53769, "items/protect3.wav"));
+	qc::cu_precache_sound_safe (game::Str (QSTR(53769, "items/protect3.wav")));
 	// }
 }
 
@@ -227,11 +227,11 @@ void cu_precache_envirosuit ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_precache_envirosuit);
 	// cu_precache_model_safe ("progs/suit.mdl");
-	qc::cu_precache_model_safe (QSTR(54006, "progs/suit.mdl"));
+	qc::cu_precache_model_safe (game::Str (QSTR(54006, "progs/suit.mdl")));
 	// cu_precache_sound_safe ("items/suit.wav");
-	qc::cu_precache_sound_safe (QSTR(54007, "items/suit.wav"));
+	qc::cu_precache_sound_safe (game::Str (QSTR(54007, "items/suit.wav")));
 	// cu_precache_sound_safe ("items/suit2.wav");
-	qc::cu_precache_sound_safe (QSTR(54008, "items/suit2.wav"));
+	qc::cu_precache_sound_safe (game::Str (QSTR(54008, "items/suit2.wav")));
 	// }
 }
 
@@ -288,13 +288,13 @@ void cu_precache_invisibility ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_precache_invisibility);
 	// cu_precache_model_safe ("progs/invis.mdl");
-	qc::cu_precache_model_safe (QSTR(75749, "progs/invis.mdl"));
+	qc::cu_precache_model_safe (game::Str (QSTR(75749, "progs/invis.mdl")));
 	// cu_precache_sound_safe ("items/inv1.wav");
-	qc::cu_precache_sound_safe (QSTR(54011, "items/inv1.wav"));
+	qc::cu_precache_sound_safe (game::Str (QSTR(54011, "items/inv1.wav")));
 	// cu_precache_sound_safe ("items/inv2.wav");
-	qc::cu_precache_sound_safe (QSTR(54012, "items/inv2.wav"));
+	qc::cu_precache_sound_safe (game::Str (QSTR(54012, "items/inv2.wav")));
 	// cu_precache_sound_safe ("items/inv3.wav");
-	qc::cu_precache_sound_safe (QSTR(54013, "items/inv3.wav"));
+	qc::cu_precache_sound_safe (game::Str (QSTR(54013, "items/inv3.wav")));
 	// }
 }
 
@@ -352,13 +352,13 @@ void cu_precache_super_damage ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_precache_super_damage);
 	// cu_precache_model_safe ("progs/quaddama.mdl");
-	qc::cu_precache_model_safe (QSTR(54015, "progs/quaddama.mdl"));
+	qc::cu_precache_model_safe (game::Str (QSTR(54015, "progs/quaddama.mdl")));
 	// cu_precache_sound_safe ("items/damage.wav");
-	qc::cu_precache_sound_safe (QSTR(54016, "items/damage.wav"));
+	qc::cu_precache_sound_safe (game::Str (QSTR(54016, "items/damage.wav")));
 	// cu_precache_sound_safe ("items/damage2.wav");
-	qc::cu_precache_sound_safe (QSTR(54017, "items/damage2.wav"));
+	qc::cu_precache_sound_safe (game::Str (QSTR(54017, "items/damage2.wav")));
 	// cu_precache_sound_safe ("items/damage3.wav");
-	qc::cu_precache_sound_safe (QSTR(53834, "items/damage3.wav"));
+	qc::cu_precache_sound_safe (game::Str (QSTR(53834, "items/damage3.wav")));
 	// }
 }
 
@@ -416,25 +416,25 @@ namespace qct
 void cu_powerup_envirosuit ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_powerup_envirosuit (I(OFS_PARM0), F(OFS_PARM1));
+	qc::cu_powerup_envirosuit (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void cu_powerup_invulnerability ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_powerup_invulnerability (I(OFS_PARM0), F(OFS_PARM1));
+	qc::cu_powerup_invulnerability (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void cu_powerup_invisibility ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_powerup_invisibility (I(OFS_PARM0), F(OFS_PARM1));
+	qc::cu_powerup_invisibility (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void cu_powerup_super_damage ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_powerup_super_damage (I(OFS_PARM0), F(OFS_PARM1));
+	qc::cu_powerup_super_damage (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void cu_powerup_touch ()

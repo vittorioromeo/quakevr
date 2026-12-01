@@ -78,9 +78,9 @@ void ad_func_door_secret_touch ()
 	if (self->message.id ())
 	{
 		// ad_centerprint (other, self.message);
-		qc::ad_centerprint(G->other.ofs (), QI(self->message.bits ()));
+		qc::ad_centerprint(G->other, self->message);
 		// sound (other, ad_CHAN_BODY, self.noise, self.volume, ad_ATTN_NORM);
-		qc::sound(G->other.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QI(self->noise.bits ()), self->volume, G->TRUE_);
+		qc::sound(G->other, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, self->noise, self->volume, G->TRUE_);
 	}
 	// };
 }
@@ -104,7 +104,7 @@ void ad_func_door_secret_done ()
 		self.set (&qfields::takedamage, G->TRUE_);
 	}
 	// sound(self, ad_CHAN_VOICE, self.noise3, self.volume, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise3.bits ()), self->volume, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise3, self->volume, G->TRUE_);
 	// };
 }
 
@@ -120,9 +120,9 @@ void ad_func_door_secret_move6 ()
 		return;
 	}
 	// sound(self, ad_CHAN_VOICE, self.noise2, self.volume, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise2.bits ()), self->volume, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise2, self->volume, G->TRUE_);
 	// ad_SUB_CalcMove(self.ad_dest0, self.speed, ad_func_door_secret_done);
-	qc::ad_SUB_CalcMove(self->ad_dest0, self->speed, G->ad_func_door_secret_done.num ());
+	qc::ad_SUB_CalcMove(self->ad_dest0, self->speed, G->ad_func_door_secret_done);
 	// };
 }
 
@@ -142,7 +142,7 @@ void ad_func_door_secret_move5 ()
 	// self.think = ad_func_door_secret_move6;
 	self.set (&qfields::think, G->ad_func_door_secret_move6);
 	// sound(self, ad_CHAN_VOICE, self.noise3, self.volume, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise3.bits ()), self->volume, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise3, self->volume, G->TRUE_);
 	// };
 }
 
@@ -158,9 +158,9 @@ void ad_func_door_secret_move4 ()
 		return;
 	}
 	// sound(self, ad_CHAN_VOICE, self.noise2, self.volume, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise2.bits ()), self->volume, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise2, self->volume, G->TRUE_);
 	// ad_SUB_CalcMove(self.dest1, self.yaw_speed, ad_func_door_secret_move5);
-	qc::ad_SUB_CalcMove(self->dest1, self->yaw_speed, G->ad_func_door_secret_move5.num ());
+	qc::ad_SUB_CalcMove(self->dest1, self->yaw_speed, G->ad_func_door_secret_move5);
 	// };
 }
 
@@ -177,7 +177,7 @@ void ad_func_door_secret_move3 ()
 		return;
 	}
 	// sound(self, ad_CHAN_VOICE, self.noise3, self.volume, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise3.bits ()), self->volume, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise3, self->volume, G->TRUE_);
 	// if (!(self.spawnflags & ad_SECRET_OPEN_ONCE)) {
 	if (!QI((float)((int)self->spawnflags & (int)G->TRUE_)))
 	{
@@ -202,9 +202,9 @@ void ad_func_door_secret_move2 ()
 		return;
 	}
 	// sound(self, ad_CHAN_VOICE, self.noise2, self.volume, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise2.bits ()), self->volume, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise2, self->volume, G->TRUE_);
 	// ad_SUB_CalcMove(self.dest2, self.yaw_speed, ad_func_door_secret_move3);
-	qc::ad_SUB_CalcMove(self->dest2, self->yaw_speed, G->ad_func_door_secret_move3.num ());
+	qc::ad_SUB_CalcMove(self->dest2, self->yaw_speed, G->ad_func_door_secret_move3);
 	// };
 }
 
@@ -224,7 +224,7 @@ void ad_func_door_secret_move1 ()
 	// self.think = ad_func_door_secret_move2;
 	self.set (&qfields::think, G->ad_func_door_secret_move2);
 	// sound(self, ad_CHAN_VOICE, self.noise3, self.volume, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise3.bits ()), self->volume, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise3, self->volume, G->TRUE_);
 	// };
 }
 
@@ -261,13 +261,13 @@ void ad_func_door_secret_use ()
 	// ad_SUB_UseTargets();
 	qc::ad_SUB_UseTargets();
 	// sound(self, ad_CHAN_VOICE, self.noise1, self.volume, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->noise1.bits ()), E(G->self)->volume, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QI(E(G->self)->noise1.bits ())), E(G->self)->volume, G->TRUE_);
 	// self.nextthink = self.ltime + 0.1;
 	game::self ().set (&qfields::nextthink, E(G->self)->ltime + 0.100000001f);
 	// ad_SUB_CalcMove(self.dest1, self.speed, ad_func_door_secret_move1);
-	qc::ad_SUB_CalcMove(E(G->self)->dest1, E(G->self)->speed, G->ad_func_door_secret_move1.num ());
+	qc::ad_SUB_CalcMove(E(G->self)->dest1, E(G->self)->speed, G->ad_func_door_secret_move1);
 	// sound(self, ad_CHAN_VOICE, self.noise2, self.volume, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->noise2.bits ()), E(G->self)->volume, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QI(E(G->self)->noise2.bits ())), E(G->self)->volume, G->TRUE_);
 	// };
 }
 
@@ -360,7 +360,7 @@ void ad_func_door_secret_off ()
 	// self.velocity = '0 0 0';
 	self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// sound (self, ad_CHAN_VOICE, ad_SOUND_EMPTY, self.volume, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, G->ad_SOUND_EMPTY, self->volume, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (G->ad_SOUND_EMPTY), self->volume, G->TRUE_);
 	// self.takedamage = ad_DAMAGE_NO;
 	self.set (&qfields::takedamage, 0.0f);
 	// self.think = ad_SUB_Null;
@@ -435,7 +435,7 @@ void ad_func_door_secret_blocked ()
 	// self.ad_attack_finished = time + 0.5;
 	game::self ().set (&qfields::ad_attack_finished, G->time + 0.5f);
 	// ad_T_Damage (other, self, self, self.dmg, ad_DAMARMOR);
-	qc::ad_T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), E(G->self)->dmg, G->TRUE_);
+	qc::ad_T_Damage(G->other, G->self, G->self, E(G->self)->dmg, G->TRUE_);
 	// };
 }
 

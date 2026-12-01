@@ -69,14 +69,14 @@ void keytrigger_use ()
 	// self.attack_finished = time + 2;
 	self.set (&qfields::attack_finished, G->time + 2.0f);
 	// if(!VR_ItemUtil_EntHasItem(activator, self.vr_itemId))
-	t0 = QI(qc::VR_ItemUtil_EntHasItem(G->activator.ofs (), self->vr_itemId));
+	t0 = QI(qc::VR_ItemUtil_EntHasItem(G->activator, self->vr_itemId));
 	if (!t0)
 	{
 		// if(self.message != "")
 		if (QI(QCPP_SNE(self->message, QSTR(53425, ""))))
 		{
 			// centerprint(activator, self.message);
-			qc::centerprint(G->activator.ofs (), QI(self->message.bits ()));
+			qc::centerprint(G->activator, self->message);
 			// else
 			// if(self.owner.vr_itemId == IID_KEY1)
 		}
@@ -87,17 +87,17 @@ void keytrigger_use ()
 			{
 			case 2:
 				// centerprint(activator, "You need the silver keycard");
-				qc::centerprint(G->activator.ofs (), QSTR(56691, "You need the silver keycard"));
+				qc::centerprint(G->activator, game::Str (QSTR(56691, "You need the silver keycard")));
 				// else if(world.worldtype == 1)
 				break;
 			case 1:
 				// centerprint(activator, "You need the silver runekey");
-				qc::centerprint(G->activator.ofs (), QSTR(56692, "You need the silver runekey"));
+				qc::centerprint(G->activator, game::Str (QSTR(56692, "You need the silver runekey")));
 				// else if(world.worldtype == 0)
 				break;
 			case 0:
 				// centerprint(activator, "You need the silver key");
-				qc::centerprint(G->activator.ofs (), QSTR(56693, "You need the silver key"));
+				qc::centerprint(G->activator, game::Str (QSTR(56693, "You need the silver key")));
 				break;
 			}
 			// else
@@ -106,27 +106,27 @@ void keytrigger_use ()
 		else if (E(G->world)->worldtype == 2.0f)
 		{
 			// centerprint(activator, "You need the gold keycard");
-			qc::centerprint(G->activator.ofs (), QSTR(56694, "You need the gold keycard"));
+			qc::centerprint(G->activator, game::Str (QSTR(56694, "You need the gold keycard")));
 			// else if(world.worldtype == 1)
 		}
 		else if (E(G->world)->worldtype == 1.0f)
 		{
 			// centerprint(activator, "You need the gold runekey");
-			qc::centerprint(G->activator.ofs (), QSTR(56695, "You need the gold runekey"));
+			qc::centerprint(G->activator, game::Str (QSTR(56695, "You need the gold runekey")));
 			// else if(world.worldtype == 0)
 		}
 		else if (E(G->world)->worldtype == 0.0f)
 		{
 			// centerprint(activator, "You need the gold key");
-			qc::centerprint(G->activator.ofs (), QSTR(56696, "You need the gold key"));
+			qc::centerprint(G->activator, game::Str (QSTR(56696, "You need the gold key")));
 		}
 		// sound(self, CHAN_VOICE, self.noise3, 1, ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise3.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise3, 1.0f, G->TRUE_);
 		// return;
 		return;
 	}
 	// VR_ItemUtil_EntDelItem(activator, self.vr_itemId);
-	qc::VR_ItemUtil_EntDelItem(G->activator.ofs (), self->vr_itemId);
+	qc::VR_ItemUtil_EntDelItem(G->activator, self->vr_itemId);
 	// self.touch = SUB_Null;
 	self.set (&qfields::touch, G->SUB_Null);
 	// self.use = SUB_Null;
@@ -138,7 +138,7 @@ void keytrigger_use ()
 	// self.message = "";
 	self.set (&qfields::message, game::Str (QSTR(53425, "")));
 	// sound(self, CHAN_VOICE, self.noise4, 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise4.bits ()), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise4, 1.0f, G->TRUE_);
 	// SUB_UseTargets();
 	qc::SUB_UseTargets();
 	// };
@@ -169,12 +169,12 @@ void trigger_usekey ()
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/doors/basetry.wav", "sound/doors/baseuse.wav", "sound/doors/medtry.wav", "sound/doors/meduse.wav") && VR_Has4("sound/doo
-	t0 = qc::VR_Has4(QSTR(62290, "sound/doors/basetry.wav"), QSTR(62291, "sound/doors/baseuse.wav"), QSTR(62292, "sound/doors/medtry.wav"), QSTR(62293, "sound/doors/meduse.wav"));
+	t0 = qc::VR_Has4(game::Str (QSTR(62290, "sound/doors/basetry.wav")), game::Str (QSTR(62291, "sound/doors/baseuse.wav")), game::Str (QSTR(62292, "sound/doors/medtry.wav")), game::Str (QSTR(62293, "sound/doors/meduse.wav")));
 	if (t0 != 0.0f)
 	{
-		F(OFS_RETURN) = qc::VR_Has4(QSTR(62294, "sound/doors/runetry.wav"), QSTR(62295, "sound/doors/runeuse.wav"), QSTR(53425, ""), QSTR(53425, ""));
+		F(OFS_RETURN) = qc::VR_Has4(game::Str (QSTR(62294, "sound/doors/runetry.wav")), game::Str (QSTR(62295, "sound/doors/runeuse.wav")), game::Str (QSTR(53425, "")), game::Str (QSTR(53425, "")));
 	}
-	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), QSTR(62108, "Hipnotic"));
+	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), game::Str (QSTR(62108, "Hipnotic")));
 	if (!QI(t0))
 	{
 		return;
@@ -254,9 +254,9 @@ void remove_touch ()
 		return;
 	}
 	// other.touch = SUB_Null;
-	Ent (G->other).set (&qfields::touch, G->SUB_Null);
+	G->other.set (&qfields::touch, G->SUB_Null);
 	// other.model = "";
-	Ent (G->other).set (&qfields::model, game::Str (QSTR(53425, "")));
+	G->other.set (&qfields::model, game::Str (QSTR(53425, "")));
 	// remove(self);
 	bi::remove (G->self);
 	// };
@@ -310,12 +310,12 @@ void trigger_gravity_touch ()
 	if (self->gravity == -1.0f)
 	{
 		// other.gravity = 1.0;
-		Ent (G->other).set (&qfields::gravity, 1.0f);
+		G->other.set (&qfields::gravity, 1.0f);
 		// };
 		return;
 	}
 	// other.gravity = self.gravity;
-	Ent (G->other).set (&qfields::gravity, self->gravity);
+	G->other.set (&qfields::gravity, self->gravity);
 	// };
 }
 
@@ -450,7 +450,7 @@ void trigger_waterfall_touch ()
 		return;
 	}
 	// other.velocity = other.velocity + self.movedir;
-	Ent (G->other).set (&qfields::velocity, E(G->other)->velocity + self->movedir);
+	G->other.set (&qfields::velocity, E(G->other)->velocity + self->movedir);
 	// other.velocity_x = other.velocity_x + self.count * (random() - 0.5);
 	t0 = E(G->other)->velocity.x;
 	t1 = self->count;

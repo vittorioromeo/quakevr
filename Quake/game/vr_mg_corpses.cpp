@@ -572,7 +572,7 @@ void VR_MG_PlacedBody ()
 	// self.vr_corpse_since = time;
 	self.set (&qfields::vr_corpse_since, G->time);
 	// VR_Corpse_Arm(self); // (lying still: its low box, its corpse health, not solid but touchable, takes damage)
-	qc::VR_Corpse_Arm(G->self.ofs ());
+	qc::VR_Corpse_Arm(G->self);
 	// if(vr_corpse_head != "")
 	if (QI(QCPP_SNE(G->vr_corpse_head, QSTR(53425, ""))))
 	{

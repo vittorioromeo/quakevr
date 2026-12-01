@@ -581,7 +581,7 @@ void fire_touch ()
 	// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
 	qc::VR_Proj_Begin (G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
 	// T_Damage(other, self, self, 20);
-	qc::T_Damage (G->other.ofs (), G->self.ofs (), G->self.ofs (), 20.0f);
+	qc::T_Damage (G->other, G->self, G->self, 20.0f);
 	// remove(self);
 	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(185649, 1, 14); // remove
@@ -598,7 +598,7 @@ void barrel_explode ()
 	// self.classname = "explo_box";
 	game::self ().set (&qfields::classname, game::Str (QSTR(55113, "explo_box")));
 	// VR_Carry_Forget(self); // (blown up in a hand)
-	qc::VR_Carry_Forget(G->self.ofs ());
+	qc::VR_Carry_Forget(G->self);
 	// self.origin = (self.absmin + self.absmax) * 0.5;
 	game::self ().set (&qfields::origin, (E(G->self)->absmin + E(G->self)->absmax) * 0.5f);
 	// dprint("explobox: blows up at "); dprint(vtos(self.origin)); dprint("\n");
@@ -606,7 +606,7 @@ void barrel_explode ()
 	bi::dprint (bi::vtos (E(G->self)->origin));
 	bi::dprint (QSTRS(53510, "\n"));
 	// T_RadiusDamage(self, self, 160, world);
-	qc::T_RadiusDamage(G->self.ofs (), G->self.ofs (), 160.0f, G->world.ofs ());
+	qc::T_RadiusDamage(G->self, G->self, 160.0f, G->world);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
@@ -653,7 +653,7 @@ void VR_Explobox_Impact (float xSpeed)
 		ternary = E(G->other)->classname.id ();
 	}
 	bi::sprintf (QSTRS(55140, "hit %s at %.1f m/s"), ternary, xSpeed);
-	qc::VR_Prop_Impact(G->self.ofs (), t0, E(G->self)->velocity, QI(F(OFS_RETURN)), G->world.ofs ());
+	qc::VR_Prop_Impact(G->self, t0, E(G->self)->velocity, Str (QI(F(OFS_RETURN))), G->world);
 	// };
 }
 
@@ -674,7 +674,7 @@ void VR_Explobox_Setup ()
 	// self.handtouch = SUB_Null; // nothing to take (VR_Carry_Setup keeps it as carry_use)
 	self.set (&qfields::handtouch, G->SUB_Null);
 	// VR_Carry_Setup(self);
-	qc::VR_Carry_Setup(G->self.ofs ());
+	qc::VR_Carry_Setup(G->self);
 	// self.movetype = MOVETYPE_TOSS;
 	self.set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// self.vr_rigid = 2;
@@ -805,7 +805,7 @@ void spikeshooter_use ()
 	float kind, t0, t1;
 	int newmis, lavaball;
 	// float kind = spikeshooter_kind(self); // (the same choice its spawn precached for: misc.qc's fallbacks)
-	kind = qc::spikeshooter_kind(G->self.ofs ());
+	kind = qc::spikeshooter_kind(G->self);
 	// if(mapname == "e2m3" || // VR: There is a bug in e2m3 where spikeshooters
 	// mapname == "r1m7" || // VR: There is a bug in r1m7 where spikeshooters
 	t1 = QCPP_SEQ(G->mapname, QSTR(56730, "r1m7"));
@@ -824,7 +824,7 @@ void spikeshooter_use ()
 	if (t0 || t1)
 	{
 		// sound(self, CHAN_VOICE, "weapons/spike2.wav", 1, ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(56731, "weapons/spike2.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(56731, "weapons/spike2.wav")), 1.0f, G->TRUE_);
 		// newmis = launch_spike (self.origin, self.movedir);
 		newmis = qc::launch_spike(self->origin, self->movedir);
 		// newmis.velocity = self.movedir * 500;
@@ -843,7 +843,7 @@ void spikeshooter_use ()
 		if (!QI((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)))
 		{
 			// sound(self, CHAN_VOICE, "enforcer/enfire.wav", 1, ATTN_NORM);
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55589, "enforcer/enfire.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(55589, "enforcer/enfire.wav")), 1.0f, G->TRUE_);
 		}
 		// newmis = LaunchLaser (self.origin, self.movedir);
 		newmis = qc::LaunchLaser(self->origin, self->movedir);
@@ -867,7 +867,7 @@ void spikeshooter_use ()
 		if (!QI((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)))
 		{
 			// sound(self, CHAN_VOICE, "misc/spike.wav", 1, ATTN_NORM);
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(56732, "misc/spike.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(56732, "misc/spike.wav")), 1.0f, G->TRUE_);
 		}
 		// lavaball = spawn();
 		lavaball = bi::spawn ().ofs ();
@@ -886,7 +886,7 @@ void spikeshooter_use ()
 		// lavaball.touch = T_MissileTouch;
 		Ent (lavaball).set (&qfields::touch, G->T_MissileTouch);
 		// setmodel(lavaball, VR_ModelOr("progs/lavarock.mdl", "progs/lavaball.mdl"));
-		bi::setmodel (Ent (lavaball), Str (QI (QF (qc::VR_ModelOr(QSTR(53451, "progs/lavarock.mdl"), QSTR(56721, "progs/lavaball.mdl"))))));
+		bi::setmodel (Ent (lavaball), Str (QI (QF (qc::VR_ModelOr(Str (QSTR(53451, "progs/lavarock.mdl")), Str (QSTR(56721, "progs/lavaball.mdl")))))));
 		// setsize(lavaball, '-4 -4 -4', '4 4 4');
 		bi::setsize (Ent (lavaball), glm::vec3(-4.0f, -4.0f, -4.0f), glm::vec3(4.0f, 4.0f, 4.0f));
 		// setorigin(lavaball, self.origin);
@@ -907,10 +907,10 @@ void spikeshooter_use ()
 		if (!QI((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)))
 		{
 			// sound(self, CHAN_VOICE, "weapons/sgun1.wav", 1, ATTN_NORM);
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(56737, "weapons/sgun1.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(56737, "weapons/sgun1.wav")), 1.0f, G->TRUE_);
 		}
 		// newmis = VR_LaunchRocket(self, self.origin + self.movedir*8, self.movedir);
-		newmis = qc::VR_LaunchRocket(G->self.ofs (), self->origin + (self->movedir * 8.0f), self->movedir);
+		newmis = qc::VR_LaunchRocket(G->self, self->origin + (self->movedir * 8.0f), self->movedir);
 		// };
 		return;
 	}
@@ -918,7 +918,7 @@ void spikeshooter_use ()
 	if (kind == 5.0f)
 	{
 		// sound(self, CHAN_VOICE, "weapons/spike2.wav", 1, ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(56731, "weapons/spike2.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(56731, "weapons/spike2.wav")), 1.0f, G->TRUE_);
 		// newmis = launch_lava_spike (self.origin, self.movedir);
 		newmis = qc::launch_lava_spike(self->origin, self->movedir);
 		// newmis.velocity = self.movedir * 500;
@@ -942,7 +942,7 @@ void spikeshooter_use ()
 	if (!QI((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)))
 	{
 		// sound(self, CHAN_VOICE, "weapons/spike2.wav", 1, ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(56731, "weapons/spike2.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(56731, "weapons/spike2.wav")), 1.0f, G->TRUE_);
 	}
 	// newmis = launch_spike (self.origin, self.movedir);
 	newmis = qc::launch_spike(self->origin, self->movedir);
@@ -976,7 +976,7 @@ void shooter_think ()
 }
 
 // misc.qc:535
-float spikeshooter_kind (int e)
+float spikeshooter_kind (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::spikeshooter_kind);
@@ -1046,7 +1046,7 @@ void trap_spikeshooter ()
 	const Ent self = game::self ();
 	float kind;
 	// kind = spikeshooter_kind(self);
-	kind = qc::spikeshooter_kind(G->self.ofs ());
+	kind = qc::spikeshooter_kind(G->self);
 	// SetMovedir();
 	qc::SetMovedir();
 	// self.use = spikeshooter_use;
@@ -1075,7 +1075,7 @@ void trap_spikeshooter ()
 	if (kind == 3.0f)
 	{
 		// precache_model(VR_ModelOr("progs/lavarock.mdl", "progs/lavaball.mdl"));
-		bi::precache_model (Str (QI (QF(qc::VR_ModelOr(QSTR(53451, "progs/lavarock.mdl"), QSTR(56721, "progs/lavaball.mdl"))))));
+		bi::precache_model (Str (QI (QF(qc::VR_ModelOr(Str (QSTR(53451, "progs/lavarock.mdl")), Str (QSTR(56721, "progs/lavaball.mdl")))))));
 		// precache_sound2("misc/spike.wav");
 		bi::precache_sound2 (QSTRS(56732, "misc/spike.wav"));
 		// }
@@ -1810,19 +1810,19 @@ void noise_think ()
 	// self.nextthink = time + 0.5;
 	self.set (&qfields::nextthink, G->time + 0.5f);
 	// sound(self, 1, "enforcer/enfire.wav", 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), 1.0f, QSTR(55589, "enforcer/enfire.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, 1.0f, Str (QSTR(55589, "enforcer/enfire.wav")), 1.0f, G->TRUE_);
 	// sound(self, 2, "enforcer/enfstop.wav", 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), 2.0f, QSTR(55590, "enforcer/enfstop.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, 2.0f, Str (QSTR(55590, "enforcer/enfstop.wav")), 1.0f, G->TRUE_);
 	// sound(self, 3, "enforcer/sight1.wav", 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), 3.0f, QSTR(53647, "enforcer/sight1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, 3.0f, Str (QSTR(53647, "enforcer/sight1.wav")), 1.0f, G->TRUE_);
 	// sound(self, 4, "enforcer/sight2.wav", 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), 4.0f, QSTR(53648, "enforcer/sight2.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, 4.0f, Str (QSTR(53648, "enforcer/sight2.wav")), 1.0f, G->TRUE_);
 	// sound(self, 5, "enforcer/sight3.wav", 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), 5.0f, QSTR(53649, "enforcer/sight3.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, 5.0f, Str (QSTR(53649, "enforcer/sight3.wav")), 1.0f, G->TRUE_);
 	// sound(self, 6, "enforcer/sight4.wav", 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), 6.0f, QSTR(53650, "enforcer/sight4.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, 6.0f, Str (QSTR(53650, "enforcer/sight4.wav")), 1.0f, G->TRUE_);
 	// sound(self, 7, "enforcer/pain1.wav", 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), 7.0f, QSTR(55592, "enforcer/pain1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, 7.0f, Str (QSTR(55592, "enforcer/pain1.wav")), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -2005,7 +2005,7 @@ void shooter_think ()
 void spikeshooter_kind ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::spikeshooter_kind (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::spikeshooter_kind (Ent (I(OFS_PARM0)));
 }
 void trap_spikeshooter ()
 {

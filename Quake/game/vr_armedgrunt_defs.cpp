@@ -143,7 +143,7 @@ void VR_ScanShare_Check (float differs)
 }
 
 // vr_armedgrunt_defs.qc:270
-float VR_AG_Still (int g_)
+float VR_AG_Still (game::Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AG_Still);
@@ -164,14 +164,14 @@ float VR_AG_Still (int g_)
 }
 
 // vr_armedgrunt_defs.qc:320
-float VR_AG_Freed (int e)
+float VR_AG_Freed (game::Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AG_Freed);
 	float t1 = F(77998); // (read before written on a path: the VM's slot)
 	float t0;
 	// return e != world && !e.modelindex && e.nextthink == -1 && e.solid == SOLID_NOT && e.takedamage == DAMAGE_NO;
-	t0 = e != G->world.ofs ();
+	t0 = e != G->world;
 	if (QI(t0))
 	{
 		t1 = !E(e)->modelindex;
@@ -212,11 +212,11 @@ void VR_ScanShare_Check ()
 void VR_AG_Still ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_AG_Still (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_AG_Still (game::Ent (I(OFS_PARM0)));
 }
 void VR_AG_Freed ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_AG_Freed (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_AG_Freed (game::Ent (I(OFS_PARM0)));
 }
 } // namespace qct

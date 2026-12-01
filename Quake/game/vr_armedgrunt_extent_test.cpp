@@ -37,14 +37,14 @@ namespace qc
 {
 
 // vr_armedgrunt_extent_test.qc:16
-float VR_AGXT_Front (int w)
+float VR_AGXT_Front (Ent w)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGXT_Front);
 	float ternary;
 	glm::vec3 size;
 	// vector size = agweaponextent(w);
-	size = bi::agweaponextent (Ent (w));
+	size = bi::agweaponextent (w);
 	// return size_y > 1 ? vr_ag_wx_front_x : 0;
 	if (size.y > 1.0f)
 	{
@@ -106,7 +106,7 @@ void VR_AGXT_Frame ()
 			if (G->time > G->vr_agxt_until)
 			{
 				// VR_AGT_Check("extent: timed out (no sword drawn)", FALSE);
-				qc::VR_AGT_Check(QSTR(73105, "extent: timed out (no sword drawn)"), G->cVR_OffHand);
+				qc::VR_AGT_Check(Str (QSTR(73105, "extent: timed out (no sword drawn)")), G->cVR_OffHand);
 				// vr_agt_step = 4;
 				G->vr_agt_step = 4.0f;
 			}
@@ -114,10 +114,10 @@ void VR_AGXT_Frame ()
 			return;
 		}
 		// vr_agxt_front = VR_AGXT_Front(g.vr_ag_prop);
-		G->vr_agxt_front = qc::VR_AGXT_Front(QI(E(g_)->vr_ag_prop.bits ()));
+		G->vr_agxt_front = qc::VR_AGXT_Front(E(g_)->vr_ag_prop);
 		// VR_AGT_Check(sprintf("extent: the sword's front end %g units along it", vr_agxt_front), vr_agxt_front > 4);
 		bi::sprintf (QSTRS(73106, "extent: the sword's front end %g units along it"), G->vr_agxt_front);
-		qc::VR_AGT_Check(QI(F(OFS_RETURN)), float(G->vr_agxt_front > 4.0f));
+		qc::VR_AGT_Check(Str (QI(F(OFS_RETURN))), float(G->vr_agxt_front > 4.0f));
 		// cvar_set("vr_gunmodelscale", ftos(vr_agxt_keep * 1.5));
 		bi::cvar_set (QSTRS(52413, "vr_gunmodelscale"), Str (QI (bi::ftos (G->vr_agxt_keep * 1.5f).bits ())));
 		// vr_agt_step = 2;
@@ -129,13 +129,13 @@ void VR_AGXT_Frame ()
 	if (G->vr_agt_step == 2.0f)
 	{
 		// float f = VR_AGXT_Front(g.vr_ag_prop);
-		f = qc::VR_AGXT_Front(QI(E(g_)->vr_ag_prop.bits ()));
+		f = qc::VR_AGXT_Front(E(g_)->vr_ag_prop);
 		// vr_agxt_front, vr_agxt_front * 1.5), fabs(f - vr_agxt_front * 1.5) < vr_agxt_front * 0.1);
 		bi::sprintf (QSTRS(73107, "extent: vr_gunmodelscale x1.5 mid-map, its front end %g (was..."), f, G->vr_agxt_front, G->vr_agxt_front * 1.5f);
 		F(OFS_PARM0) = f - (G->vr_agxt_front * 1.5f);
 		t0 = F(OFS_RETURN);
 		QCPP_BUILTIN(721801, 1, 37); // fabs
-		qc::VR_AGT_Check(QI(t0), float(F(OFS_RETURN) < (G->vr_agxt_front * 0.100000001f)));
+		qc::VR_AGT_Check(Str (QI(t0)), float(F(OFS_RETURN) < (G->vr_agxt_front * 0.100000001f)));
 		// cvar_set("vr_gunmodelscale", ftos(vr_agxt_keep));
 		bi::cvar_set (QSTRS(52413, "vr_gunmodelscale"), Str (QI (bi::ftos (G->vr_agxt_keep).bits ())));
 		// vr_agt_step = 3;
@@ -147,13 +147,13 @@ void VR_AGXT_Frame ()
 	if (G->vr_agt_step == 3.0f)
 	{
 		// float b = VR_AGXT_Front(g.vr_ag_prop);
-		b = qc::VR_AGXT_Front(QI(E(g_)->vr_ag_prop.bits ()));
+		b = qc::VR_AGXT_Front(E(g_)->vr_ag_prop);
 		// VR_AGT_Check(sprintf("extent: vr_gunmodelscale put back, its front end %g (expected %g)", b, vr_agxt_front),
 		bi::sprintf (QSTRS(73108, "extent: vr_gunmodelscale put back, its front end %g (expecte..."), b, G->vr_agxt_front);
 		// fabs(b - vr_agxt_front) < 0.01);
 		t0 = F(OFS_RETURN);
 		t1 = QI(qbi::fabs(b - G->vr_agxt_front) < 0.00999999978f);
-		qc::VR_AGT_Check(QI(t0), QF(t1));
+		qc::VR_AGT_Check(Str (QI(t0)), QF(t1));
 		// vr_agt_step = 4;
 		G->vr_agt_step = 4.0f;
 		// return;
@@ -165,7 +165,7 @@ void VR_AGXT_Frame ()
 	if (g_)
 	{
 		// VR_AGT_Remove(g);
-		qc::VR_AGT_Remove(g_);
+		qc::VR_AGT_Remove(Ent (g_));
 	}
 	// vr_agt_grunt = world;
 	G->vr_agt_grunt = G->world;
@@ -184,7 +184,7 @@ namespace qct
 void VR_AGXT_Front ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_AGXT_Front (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_AGXT_Front (Ent (I(OFS_PARM0)));
 }
 void VR_AGXT_Frame ()
 {

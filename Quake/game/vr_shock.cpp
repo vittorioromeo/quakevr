@@ -35,7 +35,7 @@ namespace qc
 {
 
 // vr_shock.qc:20
-void VR_Shock_Burns (int t, float n)
+void VR_Shock_Burns (Ent t, float n)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Shock_Burns);
@@ -110,7 +110,7 @@ void VR_Shock_Burns (int t, float n)
 			// woundevent(t, at, dir, QVR_WOUND_ZAP, 30 + 30 * random(), 0);
 		}
 		t0 = 30.0f * qbi::random();
-		bi::woundevent (Ent (t), at, dir, G->QVR_HS_RIGHT_HIP_HOLSTER_, 30.0f + t0, 0.0f);
+		bi::woundevent (t, at, dir, G->QVR_HS_RIGHT_HIP_HOLSTER_, 30.0f + t0, 0.0f);
 		// vr_shock_burnt++;
 		G->vr_shock_burnt = G->vr_shock_burnt + 1.0f;
 		// i++;
@@ -121,7 +121,7 @@ void VR_Shock_Burns (int t, float n)
 }
 
 // vr_shock.qc:62
-void VR_Shock_Crackle (int t)
+void VR_Shock_Crackle (Ent t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Shock_Crackle);
@@ -135,9 +135,9 @@ void VR_Shock_Crackle (int t)
 		return;
 	}
 	// t.vr_shock_crackle = time;
-	Ent (t).set (&qfields::vr_shock_crackle, G->time);
+	t.set (&qfields::vr_shock_crackle, G->time);
 	// sound(t, CHAN_AUTO, "misc/power.wav", min(1, vol), ATTN_NORM);
-	qc::sound(t, G->cVR_OffHand, QSTR(55499, "misc/power.wav"), qbi::min_(1.0f, vol), G->TRUE_);
+	qc::sound(t, G->cVR_OffHand, game::Str (QSTR(55499, "misc/power.wav")), qbi::min_(1.0f, vol), G->TRUE_);
 	// dprint("shock: "); dprint(t.classname); dprint(" crackles, volume "); dprint(ftos(min(1, vol))); dprint("\n");
 	bi::dprint (QSTRS(58686, "shock: "));
 	bi::dprint (E(t)->classname);
@@ -148,7 +148,7 @@ void VR_Shock_Crackle (int t)
 }
 
 // vr_shock.qc:74
-void VR_Shock_Hit (int t, float xAlive, glm::vec3 xAt, glm::vec3 xDir)
+void VR_Shock_Hit (Ent t, float xAlive, glm::vec3 xAt, glm::vec3 xDir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Shock_Hit);
@@ -198,13 +198,13 @@ void VR_Shock_Hit (int t, float xAlive, glm::vec3 xAt, glm::vec3 xDir)
 			// xDir = normalize(xDir);
 			xDir = qbi::normalize(xDir);
 			// woundevent(t, xAt - xDir * 8, xDir, QVR_WOUND_ZAP, 30, 0);
-			bi::woundevent (Ent (t), xAt - (xDir * 8.0f), xDir, G->QVR_HS_RIGHT_HIP_HOLSTER_, 30.0f, 0.0f);
+			bi::woundevent (t, xAt - (xDir * 8.0f), xDir, G->QVR_HS_RIGHT_HIP_HOLSTER_, 30.0f, 0.0f);
 			// vr_shock_burnt++;
 			G->vr_shock_burnt = G->vr_shock_burnt + 1.0f;
 		}
 		// t.vr_shock_bolt = time;
 	}
-	Ent (t).set (&qfields::vr_shock_bolt, G->time);
+	t.set (&qfields::vr_shock_bolt, G->time);
 	// if(t.health > 0)
 	if (E(t)->health > 0.0f)
 	{
@@ -218,13 +218,13 @@ void VR_Shock_Hit (int t, float xAlive, glm::vec3 xAt, glm::vec3 xDir)
 		}
 		// bodyshockdeath(t, len);
 	}
-	bi::bodyshockdeath (Ent (t), len);
+	bi::bodyshockdeath (t, len);
 	// vr_shock_sent++;
 	G->vr_shock_sent = G->vr_shock_sent + 1.0f;
 	// t.vr_shock_until = time + len;
-	Ent (t).set (&qfields::vr_shock_until, G->time + len);
+	t.set (&qfields::vr_shock_until, G->time + len);
 	// t.vr_shock_len = len;
-	Ent (t).set (&qfields::vr_shock_len, len);
+	t.set (&qfields::vr_shock_len, len);
 	// if(t.health <= 0)
 	if (E(t)->health <= 0.0f)
 	{
@@ -235,7 +235,7 @@ void VR_Shock_Hit (int t, float xAlive, glm::vec3 xAt, glm::vec3 xDir)
 }
 
 // vr_shock.qc:120
-void VR_Shock_Killed (int t)
+void VR_Shock_Killed (Ent t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Shock_Killed);
@@ -263,13 +263,13 @@ void VR_Shock_Killed (int t)
 		return;
 	}
 	// bodyshockdeath(t, left);
-	bi::bodyshockdeath (Ent (t), left);
+	bi::bodyshockdeath (t, left);
 	// vr_shock_carried++;
 	G->vr_shock_carried = G->vr_shock_carried + 1.0f;
 	// t.vr_shock_until = time + left;
-	Ent (t).set (&qfields::vr_shock_until, G->time + left);
+	t.set (&qfields::vr_shock_until, G->time + left);
 	// t.vr_shock_len = cvar_hget(cvarh_vr_shock_death_time); // (= time + left - bolt)
-	Ent (t).set (&qfields::vr_shock_len, qbi::cvar_hget(G->cvarh_vr_shock_death_time));
+	t.set (&qfields::vr_shock_len, qbi::cvar_hget(G->cvarh_vr_shock_death_time));
 	// VR_Shock_Crackle(t);
 	qc::VR_Shock_Crackle(t);
 	// };
@@ -282,25 +282,25 @@ namespace qct
 void VR_Shock_Burns ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Shock_Burns (I(OFS_PARM0), F(OFS_PARM1));
+	qc::VR_Shock_Burns (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void VR_Shock_Crackle ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Shock_Crackle (I(OFS_PARM0));
+	qc::VR_Shock_Crackle (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_Shock_Hit ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Shock_Hit (I(OFS_PARM0), F(OFS_PARM1), QV(OFS_PARM2), QV(OFS_PARM3));
+	qc::VR_Shock_Hit (Ent (I(OFS_PARM0)), F(OFS_PARM1), QV(OFS_PARM2), QV(OFS_PARM3));
 	QCPP_DONEG();
 }
 void VR_Shock_Killed ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Shock_Killed (I(OFS_PARM0));
+	qc::VR_Shock_Killed (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 } // namespace qct

@@ -4426,7 +4426,7 @@ void ArrayGet_VR_MONSTER_KINDS (float __indexg)
 
 
 // vr_monster_kinds.qc:153
-float VR_MonsterKind_Row (int xCls)
+float VR_MonsterKind_Row (Str xCls)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MonsterKind_Row);
@@ -4463,19 +4463,19 @@ float VR_MonsterKind_DataHere (float xRow)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MonsterKind_DataHere);
 	// return VR_Has(VR_MONSTER_KINDS[xRow].probe);
-	return qc::VR_Has(QI((qc::ArrayGet_VR_MONSTER_KINDS((xRow * 7.0f) + 6.0f), F(OFS_RETURN))));
+	return qc::VR_Has(Str (QI((qc::ArrayGet_VR_MONSTER_KINDS((xRow * 7.0f) + 6.0f), F(OFS_RETURN)))));
 }
 
 // vr_monster_kinds.qc:170
-float VR_MonsterKinds_Helper (int xName)
+float VR_MonsterKinds_Helper (Str xName)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MonsterKinds_Helper);
 	float n, t0;
 	// float n = strlen(xName);
-	n = bi::strlen (Str (xName));
+	n = bi::strlen (xName);
 	// if(n > 9 && substring(xName, n - 9, 9) == "_precache") return TRUE;
-	if (n > 9.0f && QCPP_SEQ(bi::substring (Str (xName), n - 9.0f, 9.0f).id (), QSTR(57134, "_precache")))
+	if (n > 9.0f && QCPP_SEQ(bi::substring (xName, n - 9.0f, 9.0f).id (), QSTR(57134, "_precache")))
 	{
 		return G->TRUE_;
 	}
@@ -4544,7 +4544,7 @@ float VR_MonsterKinds_Unclassified ()
 		t0 = QCPP_SNE(bi::substring (Str (name), 0.0f, 8.0f).id (), QSTR(57159, "monster_"));
 		if (!QI(t0))
 		{
-			F(OFS_RETURN) = qc::VR_MonsterKinds_Helper(name);
+			F(OFS_RETURN) = qc::VR_MonsterKinds_Helper(Str (name));
 		}
 		if (t0 || F(OFS_RETURN))
 		{
@@ -4600,7 +4600,7 @@ void ArrayGet_VR_MONSTER_KINDS ()
 void VR_MonsterKind_Row ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_MonsterKind_Row (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_MonsterKind_Row (Str (I(OFS_PARM0)));
 }
 void VR_MonsterKind_DataHere ()
 {
@@ -4610,7 +4610,7 @@ void VR_MonsterKind_DataHere ()
 void VR_MonsterKinds_Helper ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_MonsterKinds_Helper (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_MonsterKinds_Helper (Str (I(OFS_PARM0)));
 }
 void VR_MonsterKinds_Unclassified ()
 {

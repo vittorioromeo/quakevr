@@ -214,11 +214,11 @@ void AD_MT_Nearest ()
 		QCPP_LEAVE(); return;
 	}
 	// float head = VR_AD_PositionalHead(m);
-	head = qc::VR_AD_PositionalHead(m);
+	head = qc::VR_AD_PositionalHead(Ent (m));
 	// dprint(sprintf("admtest: near %s model %s mon %g head %g", m.classname, m.model, m.vr_ad_mon, head));
 	bi::dprint (bi::sprintf (QSTRS(70893, "admtest: near %s model %s mon %g head %g"), E(m)->classname.bits (), E(m)->model.bits (), E(m)->vr_ad_mon, head));
 	// dprint(sprintf(" (%g %g %g left %g) headmdl %s", m.vr_ad_headf, m.vr_ad_headu, m.vr_ad_headr, m.vr_ad_headl, VR_Decap_HeadModel(m)));
-	I(OFS_RETURN) = qc::VR_Decap_HeadModel(m);
+	I(OFS_RETURN) = qc::VR_Decap_HeadModel(Ent (m));
 	bi::dprint (bi::sprintf (QSTRS(70894, " (%g %g %g left %g) headmdl %s"), E(m)->vr_ad_headf, E(m)->vr_ad_headu, E(m)->vr_ad_headr, E(m)->vr_ad_headl, F(OFS_RETURN)));
 	// dprint(sprintf(" corpse %g kd %g rig %g\n", m.vr_ad_corpseh != 0, m.vr_kd_chance_h != 0, canragdoll(m)));
 	t0 = E(m)->vr_ad_corpseh != 0.0f;
@@ -296,7 +296,7 @@ void AD_MonstersTestFrame ()
 		{
 			ternary = 1000.0f;
 		}
-		qc::T_Damage(m, p, p, ternary);
+		qc::T_Damage(Ent (m), Ent (p), Ent (p), ternary);
 		// self = oldSelf;
 		G->self = Ent (oldSelf);
 		// m.ad_gibbed, m.modelindex != 0));
@@ -358,7 +358,7 @@ void AD_MonstersTestFrame ()
 			// self = p5;
 			G->self = Ent (p5);
 			// float r = VR_FoeGrab_NeckSnap(m5, 1, 0);
-			r = qc::VR_FoeGrab_NeckSnap(m5, 1.0f, 0.0f);
+			r = qc::VR_FoeGrab_NeckSnap(Ent (m5), 1.0f, 0.0f);
 			// self = oldSelf5;
 			G->self = Ent (oldSelf5);
 			// m5.health, m5.deadflag, killed_monsters - before));

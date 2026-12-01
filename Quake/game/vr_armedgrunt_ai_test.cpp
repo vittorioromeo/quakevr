@@ -527,7 +527,7 @@ void VR_AGAIT_Table ()
 			t2 = qc::VR_AGPar_SkillChance();
 			F(OFS_RETURN) = qc::VR_AGPar_SkillReact();
 			bi::sprintf (QSTRS(73993, " retreat %.2f fire rate %.2f parry chance %.2f reaction %.2f"), t0, t1, t2, F(OFS_RETURN));
-			qc::VR_AGT_Print(QI(bi::strcat (Str (row), Str (QI (F(OFS_RETURN)))).bits ()));
+			qc::VR_AGT_Print(Str (QI(bi::strcat (Str (row), Str (QI (F(OFS_RETURN)))).bits ())));
 			// if((sk == 1 || imp == 0) && (VR_AGAI_Aggression() != 1 || VR_AGAI_Accuracy() != 1 || VR_AGAI_Reaction() != 1 ||
 			t1 = imp == 0.0f;
 			t0 = (sk == 1.0f) || t1;
@@ -580,7 +580,7 @@ void VR_AGAIT_Table ()
 	// cvar_set("vr_agrunt_ai_skill", "1");
 	bi::cvar_set (QSTRS(51223, "vr_agrunt_ai_skill"), QSTRS(54853, "1"));
 	// VR_AGT_Check("ai: table: Normal and impact 0 every knob 1:", ok);
-	qc::VR_AGT_Check(QSTR(73994, "ai: table: Normal and impact 0 every knob 1:"), ok);
+	qc::VR_AGT_Check(Str (QSTR(73994, "ai: table: Normal and impact 0 every knob 1:")), ok);
 	// };
 }
 
@@ -654,9 +654,9 @@ void VR_AGAIT_Begin ()
 		// entity src = VR_AGT_Spawn(WID_SHOTGUN, 300);
 		src = qc::VR_AGT_Spawn(4.0f, 300.0f);
 		// vr_agait_lying = VR_AG_DropHeld(src, '0 0 0');
-		G->vr_agait_lying = Ent (qc::VR_AG_DropHeld(src, glm::vec3(0.0f, 0.0f, 0.0f)));
+		G->vr_agait_lying = Ent (qc::VR_AG_DropHeld(Ent (src), glm::vec3(0.0f, 0.0f, 0.0f)));
 		// VR_AGT_Remove(src);
-		qc::VR_AGT_Remove(src);
+		qc::VR_AGT_Remove(Ent (src));
 		// vr_agait_t0 = time;
 		G->vr_agait_t0 = G->time;
 		// return;
@@ -670,10 +670,10 @@ void VR_AGAIT_Begin ()
 	if (G->vr_agait_native != 0.0f)
 	{
 		// VR_AGR_MarkNative(g); // (a replacement's own gun: its monster's own shots)
-		qc::VR_AGR_MarkNative(g_);
+		qc::VR_AGR_MarkNative(Ent (g_));
 	}
 	// VR_AGT_Hunt(g);
-	qc::VR_AGT_Hunt(g_);
+	qc::VR_AGT_Hunt(Ent (g_));
 	// vr_agait_gate = max(0, g.attack_finished - time);
 	G->vr_agait_gate = qbi::max_(0.0f, E(g_)->attack_finished - G->time);
 	// vr_agait_t0 = time;
@@ -783,7 +783,7 @@ void VR_AGAIT_Frame ()
 		}
 		// VR_AGT_Print(sprintf("ai: the shotgun lies %.0f from you", vlen(vr_agait_lying.origin - p.origin)));
 		F(OFS_RETURN) = qbi::vlen(E(G->vr_agait_lying)->origin - E(p)->origin);
-		qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(73995, "ai: the shotgun lies %.0f from you"), F(OFS_RETURN)).bits ()));
+		qc::VR_AGT_Print(Str (QI(bi::sprintf (QSTRS(73995, "ai: the shotgun lies %.0f from you"), F(OFS_RETURN)).bits ())));
 		// VR_AGAIT_Begin();
 		qc::VR_AGAIT_Begin();
 		// vr_agt_step = 2;
@@ -1074,7 +1074,7 @@ void VR_AGAIT_Frame ()
 		ok = QF(ternary_77519);
 		// VR_AGT_Check(strcat(s, ":"), ok);
 	}
-	qc::VR_AGT_Check(QI(bi::strcat (Str (s), QSTRS(72407, ":")).bits ()), ok);
+	qc::VR_AGT_Check(Str (QI(bi::strcat (Str (s), QSTRS(72407, ":")).bits ())), ok);
 	// vr_agait_case = vr_agait_case + 1;
 	G->vr_agait_case = G->vr_agait_case + 1.0f;
 	// vr_agt_step = 1;
@@ -1187,7 +1187,7 @@ void VR_AGLT_Frame ()
 		t0 = qbi::cvar_hget(G->cvarh_vr_agrunt_strafe_lean);
 		F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_agrunt_strafe_turn);
 		bi::sprintf (QSTRS(74007, "lean: %g phases moved, vr_agrunt_strafe_lean %g, vr_agrunt_s..."), G->vr_aglt_phase, t0, F(OFS_RETURN));
-		qc::VR_AGT_Check(QI(F(OFS_RETURN)), float(g_ != G->world.ofs ()));
+		qc::VR_AGT_Check(Str (QI(F(OFS_RETURN))), float(g_ != G->world.ofs ()));
 		// VR_AGPT_Clear();
 		qc::VR_AGPT_Clear();
 		// cvar_set("vr_agrunt_test", "0");
@@ -1256,7 +1256,7 @@ void VR_AGLT_Frame ()
 		return;
 	}
 	// VR_AGT_Print(sprintf("lean: phase %g: %g u/s sideways done", vr_aglt_phase, speed));
-	qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(74008, "lean: phase %g: %g u/s sideways done"), G->vr_aglt_phase, speed).bits ()));
+	qc::VR_AGT_Print(Str (QI(bi::sprintf (QSTRS(74008, "lean: phase %g: %g u/s sideways done"), G->vr_aglt_phase, speed).bits ())));
 	// vr_aglt_phase = vr_aglt_phase + 1;
 	G->vr_aglt_phase = G->vr_aglt_phase + 1.0f;
 	// vr_aglt_t0 = time;

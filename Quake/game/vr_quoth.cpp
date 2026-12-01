@@ -95,7 +95,7 @@ void VR_Quoth_AliasUse ()
 }
 
 // vr_quoth.qc:30
-void VR_Quoth_Alias (int e, int name)
+void VR_Quoth_Alias (Ent e, Str name)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Quoth_Alias);
@@ -111,9 +111,9 @@ void VR_Quoth_Alias (int e, int name)
 	// a.classname = "vr_quoth_alias";
 	Ent (a).set (&qfields::classname, game::Str (QSTR(76465, "vr_quoth_alias")));
 	// a.targetname = name;
-	Ent (a).set (&qfields::targetname, game::Str (name));
+	Ent (a).set (&qfields::targetname, name);
 	// a.owner = e;
-	Ent (a).set (&qfields::owner, Ent (e));
+	Ent (a).set (&qfields::owner, e);
 	// a.use = VR_Quoth_AliasUse;
 	Ent (a).set (&qfields::use, G->VR_Quoth_AliasUse);
 	// };
@@ -129,7 +129,7 @@ void VR_Quoth_RelayUse ()
 }
 
 // vr_quoth.qc:51
-int VR_Quoth_Relay (int first, int second)
+int VR_Quoth_Relay (Str first, Str second)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Quoth_Relay);
@@ -144,9 +144,9 @@ int VR_Quoth_Relay (int first, int second)
 	bi::strzone (bi::sprintf (QSTRS(76467, "vr_quoth_relay%g"), G->vr_quoth_relays));
 	Ent (r).set (&qfields::targetname, game::Str (I(OFS_RETURN)));
 	// r.target = first;
-	Ent (r).set (&qfields::target, game::Str (first));
+	Ent (r).set (&qfields::target, first);
 	// r.ad_target2 = second;
-	Ent (r).set (&qfields::ad_target2, game::Str (second));
+	Ent (r).set (&qfields::ad_target2, second);
 	// r.use = VR_Quoth_RelayUse;
 	Ent (r).set (&qfields::use, G->VR_Quoth_RelayUse);
 	// return r.targetname;
@@ -154,7 +154,7 @@ int VR_Quoth_Relay (int first, int second)
 }
 
 // vr_quoth.qc:64
-void VR_Quoth_MoreTargets (int e)
+void VR_Quoth_MoreTargets (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Quoth_MoreTargets);
@@ -165,22 +165,22 @@ void VR_Quoth_MoreTargets (int e)
 	if (QI(QCPP_SNE(E(e)->ad_target4, QSTR(53425, ""))))
 	{
 		// last = VR_Quoth_Relay(e.ad_target3, e.ad_target4);
-		last = qc::VR_Quoth_Relay(QI(E(e)->ad_target3.bits ()), QI(E(e)->ad_target4.bits ()));
+		last = qc::VR_Quoth_Relay(E(e)->ad_target3, E(e)->ad_target4);
 	}
 	// e.ad_target2 = VR_Quoth_Relay(e.ad_target2, last);
-	Ent (e).set (&qfields::ad_target2, game::Str (qc::VR_Quoth_Relay(QI(E(e)->ad_target2.bits ()), last)));
+	e.set (&qfields::ad_target2, game::Str (qc::VR_Quoth_Relay(E(e)->ad_target2, Str (last))));
 	// find(world, targetname, e.ad_target2).killtarget = e.ad_killtarget2;
 	bi::find (G->world, fld::targetname, E(e)->ad_target2);
 	Ent (I(OFS_RETURN)).set (&qfields::killtarget, E(e)->ad_killtarget2);
 	// e.ad_target3 = e.ad_target4 = e.ad_killtarget2 = "";
-	Ent (e).set (&qfields::ad_killtarget2, game::Str (QSTR(53425, "")));
-	Ent (e).set (&qfields::ad_target4, game::Str (QSTR(53425, "")));
-	Ent (e).set (&qfields::ad_target3, game::Str (QSTR(53425, "")));
+	e.set (&qfields::ad_killtarget2, game::Str (QSTR(53425, "")));
+	e.set (&qfields::ad_target4, game::Str (QSTR(53425, "")));
+	e.set (&qfields::ad_target3, game::Str (QSTR(53425, "")));
 	// };
 }
 
 // vr_quoth.qc:82
-float VR_Quoth_KellInCorridor (int e)
+float VR_Quoth_KellInCorridor (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Quoth_KellInCorridor);
@@ -217,7 +217,7 @@ float VR_Quoth_KellInCorridor (int e)
 }
 
 // vr_quoth.qc:88
-float VR_Quoth_KellDoorsShut (int name, float southOnly)
+float VR_Quoth_KellDoorsShut (Str name, float southOnly)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Quoth_KellDoorsShut);
@@ -225,7 +225,7 @@ float VR_Quoth_KellDoorsShut (int name, float southOnly)
 	float t2 = F(88025); // (read before written on a path: the VM's slot)
 	int d, t0;
 	// for (d = find(world, targetname, name); d; d = find(d, targetname, name))
-	d = bi::find (G->world, fld::targetname, Str (name)).ofs ();
+	d = bi::find (G->world, fld::targetname, name).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -256,7 +256,7 @@ float VR_Quoth_KellDoorsShut (int name, float southOnly)
 			// return FALSE;
 			return 0.0f;
 		}
-		d = bi::find (Ent (d), fld::targetname, Str (name)).ofs ();
+		d = bi::find (Ent (d), fld::targetname, name).ofs ();
 	}
 	// return TRUE;
 	return G->TRUE_;
@@ -285,7 +285,7 @@ void VR_Quoth_KellThink ()
 		t0 = E(e)->health > 0.0f;
 		if (QI(t0))
 		{
-			F(OFS_RETURN) = qc::VR_Quoth_KellInCorridor(e);
+			F(OFS_RETURN) = qc::VR_Quoth_KellInCorridor(Ent (e));
 		}
 		if (t0 && F(OFS_RETURN))
 		{
@@ -310,7 +310,7 @@ void VR_Quoth_KellThink ()
 		t0 = t0 && QF(t1);
 		if (QI(t0))
 		{
-			F(OFS_RETURN) = qc::VR_Quoth_KellInCorridor(e);
+			F(OFS_RETURN) = qc::VR_Quoth_KellInCorridor(Ent (e));
 		}
 		if (t0 && F(OFS_RETURN))
 		{
@@ -323,12 +323,12 @@ void VR_Quoth_KellThink ()
 	t0 = QCPP_ENOT(p);
 	if (!QI(t0))
 	{
-		t1 = QI(!qc::VR_Quoth_KellDoorsShut(QSTR(76471, "topdoors"), G->cVR_OffHand));
+		t1 = QI(!qc::VR_Quoth_KellDoorsShut(Str (QSTR(76471, "topdoors")), G->cVR_OffHand));
 	}
 	t0 = t0 || QF(t1);
 	if (!QI(t0))
 	{
-		t1 = QI(!qc::VR_Quoth_KellDoorsShut(QSTR(76472, "exitlock"), G->TRUE_));
+		t1 = QI(!qc::VR_Quoth_KellDoorsShut(Str (QSTR(76472, "exitlock")), G->TRUE_));
 	}
 	if (t0 || QF(t1))
 	{
@@ -412,9 +412,9 @@ void VR_Quoth_Frame ()
 		if (t0 && QF(t1))
 		{
 			// VR_Quoth_Alias(e, e.targetname2);
-			qc::VR_Quoth_Alias(e, QI(E(e)->targetname2.bits ()));
+			qc::VR_Quoth_Alias(Ent (e), E(e)->targetname2);
 			// VR_Quoth_Alias(e, e.targetname3);
-			qc::VR_Quoth_Alias(e, QI(E(e)->targetname3.bits ()));
+			qc::VR_Quoth_Alias(Ent (e), E(e)->targetname3);
 			// if (e.ad_target3 != "" || e.ad_target4 != "" || e.ad_killtarget2 != "")
 			t0 = QCPP_SNE(E(e)->ad_target3, QSTR(53425, ""));
 			if (!QI(t0))
@@ -429,7 +429,7 @@ void VR_Quoth_Frame ()
 			if (t0 || QF(t1))
 			{
 				// VR_Quoth_MoreTargets(e);
-				qc::VR_Quoth_MoreTargets(e);
+				qc::VR_Quoth_MoreTargets(Ent (e));
 			}
 			// }
 		}
@@ -439,7 +439,7 @@ void VR_Quoth_Frame ()
 }
 
 // vr_quoth.qc:151
-void VR_Quoth_PointTrigger (int spawnfn)
+void VR_Quoth_PointTrigger (game::Fn spawnfn)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Quoth_PointTrigger);
@@ -477,7 +477,7 @@ void ad_trigger_once_point ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_once_point);
 	// void() ad_trigger_once_point = { VR_Quoth_PointTrigger(ad_trigger_once); };
-	qc::VR_Quoth_PointTrigger (G->ad_trigger_once.num ());
+	qc::VR_Quoth_PointTrigger (G->ad_trigger_once);
 }
 
 // vr_quoth.qc:171
@@ -486,7 +486,7 @@ void ad_trigger_secret_point ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_secret_point);
 	// void() ad_trigger_secret_point = { VR_Quoth_PointTrigger(ad_trigger_secret); };
-	qc::VR_Quoth_PointTrigger (G->ad_trigger_secret.num ());
+	qc::VR_Quoth_PointTrigger (G->ad_trigger_secret);
 }
 
 // vr_quoth.qc:172
@@ -495,7 +495,7 @@ void ad_trigger_monsterjump_point ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_monsterjump_point);
 	// void() ad_trigger_monsterjump_point = { VR_Quoth_PointTrigger(ad_trigger_monsterjump); };
-	qc::VR_Quoth_PointTrigger (G->ad_trigger_monsterjump.num ());
+	qc::VR_Quoth_PointTrigger (G->ad_trigger_monsterjump);
 }
 
 // vr_quoth.qc:173
@@ -504,7 +504,7 @@ void ad_trigger_drolejump_point ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_drolejump_point);
 	// void() ad_trigger_drolejump_point = { VR_Quoth_PointTrigger(ad_trigger_drolejump); };
-	qc::VR_Quoth_PointTrigger (G->ad_trigger_drolejump.num ());
+	qc::VR_Quoth_PointTrigger (G->ad_trigger_drolejump);
 }
 
 // vr_quoth.qc:180
@@ -805,7 +805,7 @@ void VR_Quoth_AliasUse ()
 void VR_Quoth_Alias ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Quoth_Alias (I(OFS_PARM0), I(OFS_PARM1));
+	qc::VR_Quoth_Alias (Ent (I(OFS_PARM0)), Str (I(OFS_PARM1)));
 	QCPP_DONEG();
 }
 void VR_Quoth_RelayUse ()
@@ -817,23 +817,23 @@ void VR_Quoth_RelayUse ()
 void VR_Quoth_Relay ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_Quoth_Relay (I(OFS_PARM0), I(OFS_PARM1));
+	I(OFS_RETURN) = qc::VR_Quoth_Relay (Str (I(OFS_PARM0)), Str (I(OFS_PARM1)));
 }
 void VR_Quoth_MoreTargets ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Quoth_MoreTargets (I(OFS_PARM0));
+	qc::VR_Quoth_MoreTargets (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_Quoth_KellInCorridor ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Quoth_KellInCorridor (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_Quoth_KellInCorridor (Ent (I(OFS_PARM0)));
 }
 void VR_Quoth_KellDoorsShut ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Quoth_KellDoorsShut (I(OFS_PARM0), F(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_Quoth_KellDoorsShut (Str (I(OFS_PARM0)), F(OFS_PARM1));
 }
 void VR_Quoth_KellThink ()
 {
@@ -850,7 +850,7 @@ void VR_Quoth_Frame ()
 void VR_Quoth_PointTrigger ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Quoth_PointTrigger (I(OFS_PARM0));
+	qc::VR_Quoth_PointTrigger (game::Fn (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void ad_trigger_once_point ()

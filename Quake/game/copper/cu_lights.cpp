@@ -228,7 +228,7 @@ void cu_light_use ()
 }
 
 // copper/cu_lights.qc:172
-void cu_bmodel_lightstyle (int cu_b, float cu_opacity)
+void cu_bmodel_lightstyle (Ent cu_b, float cu_opacity)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_bmodel_lightstyle);
@@ -249,12 +249,12 @@ void cu_bmodel_lightstyle (int cu_b, float cu_opacity)
 	// if (cu_opacity == 0) cu_b.cu_alpha2 = -1;
 	if (cu_opacity == 0.0f)
 	{
-		Ent (cu_b).set (&qfields::cu_alpha2, -1.0f);
+		cu_b.set (&qfields::cu_alpha2, -1.0f);
 		// else cu_b.cu_alpha2 = cu_opacity;
 	}
 	else
 	{
-		Ent (cu_b).set (&qfields::cu_alpha2, cu_opacity);
+		cu_b.set (&qfields::cu_alpha2, cu_opacity);
 		// if (cu_b.cu_customflags & cu_CFL_INVLIGHT)
 	}
 	if ((float)((int)E(cu_b)->cu_customflags & (int)G->TRUE_) != 0.0f)
@@ -418,7 +418,7 @@ void cu_light_message ()
 			return;
 		}
 		// cu_dprint5("\bwarning:\b light at ", vtos(self.origin), " with message ", self.message, " but no style # set\n");
-		qc::cu_dprint5(QSTR(75990, "........ light at "), QI(bi::vtos (self->origin).bits ()), QSTR(75991, " with message "), QI(self->message.bits ()), QSTR(75992, " but no style # set\n"));
+		qc::cu_dprint5(Str (QSTR(75990, "........ light at ")), Str (QI(bi::vtos (self->origin).bits ())), Str (QSTR(75991, " with message ")), self->message, Str (QSTR(75992, " but no style # set\n")));
 	}
 	// }
 }
@@ -1362,7 +1362,7 @@ int cu_target_lightstyle_next ()
 }
 
 // copper/cu_lights.qc:898
-void cu_lightstyle_switch (int cu_l, int cu_st)
+void cu_lightstyle_switch (Ent cu_l, Str cu_st)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_lightstyle_switch);
@@ -1370,13 +1370,13 @@ void cu_lightstyle_switch (int cu_l, int cu_st)
 	if (E(cu_l)->style != 0.0f)
 	{
 		// lightstyle(cu_l.style, cu_st);
-		bi::lightstyle (E(cu_l)->style, Str (cu_st));
+		bi::lightstyle (E(cu_l)->style, cu_st);
 	}
 	// if (cu_l.cu_switchshadstyle)
 	if (E(cu_l)->cu_switchshadstyle != 0.0f)
 	{
 		// lightstyle(cu_l.cu_switchshadstyle, cu_st);
-		bi::lightstyle (E(cu_l)->cu_switchshadstyle, Str (cu_st));
+		bi::lightstyle (E(cu_l)->cu_switchshadstyle, cu_st);
 	}
 	// }
 }
@@ -1423,14 +1423,14 @@ s808316:
 			// if (cu_l == world)
 			if (!(cu_l == G->world.ofs ())) goto s808316;
 			// cu_dprint3("target_lightstyle couldn't find target ", self.target, "\n");
-			qc::cu_dprint3(QSTR(75997, "target_lightstyle couldn't find target "), QI(self->target.bits ()), QSTR(53510, "\n"));
+			qc::cu_dprint3(Str (QSTR(75997, "target_lightstyle couldn't find target ")), self->target, Str (QSTR(53510, "\n")));
 		}
 		// break;
 		// if (cu_l) cu_lightstyle_switch(cu_l, cu_newstyle);
 	}
 	if (cu_l)
 	{
-		qc::cu_lightstyle_switch(cu_l, cu_newstyle);
+		qc::cu_lightstyle_switch(Ent (cu_l), Str (cu_newstyle));
 	}
 	// if (self.cu_target2 != cu_string_null)
 	if (QI(QCPP_SNE(self->cu_target2, G->cu_string_null)))
@@ -1452,14 +1452,14 @@ s808344:
 			// if (cu_l == world)
 			if (!(cu_l == G->world.ofs ())) goto s808344;
 			// cu_dprint3("target_lightstyle couldn't find target2 ", self.target, "\n");
-			qc::cu_dprint3(QSTR(75998, "target_lightstyle couldn't find target2 "), QI(self->target.bits ()), QSTR(53510, "\n"));
+			qc::cu_dprint3(Str (QSTR(75998, "target_lightstyle couldn't find target2 ")), self->target, Str (QSTR(53510, "\n")));
 		}
 		// break;
 		// if (cu_l) cu_lightstyle_switch(cu_l, cu_newstyle);
 	}
 	if (cu_l)
 	{
-		qc::cu_lightstyle_switch(cu_l, cu_newstyle);
+		qc::cu_lightstyle_switch(Ent (cu_l), Str (cu_newstyle));
 	}
 	// if (self.cu_target3 != cu_string_null)
 	if (QI(QCPP_SNE(self->cu_target3, G->cu_string_null)))
@@ -1481,14 +1481,14 @@ s808372:
 			// if (cu_l == world)
 			if (!(cu_l == G->world.ofs ())) goto s808372;
 			// cu_dprint3("target_lightstyle couldn't find target3 ", self.target, "\n");
-			qc::cu_dprint3(QSTR(75999, "target_lightstyle couldn't find target3 "), QI(self->target.bits ()), QSTR(53510, "\n"));
+			qc::cu_dprint3(Str (QSTR(75999, "target_lightstyle couldn't find target3 ")), self->target, Str (QSTR(53510, "\n")));
 		}
 		// break;
 		// if (cu_l) cu_lightstyle_switch(cu_l, cu_newstyle);
 	}
 	if (cu_l)
 	{
-		qc::cu_lightstyle_switch(cu_l, cu_newstyle);
+		qc::cu_lightstyle_switch(Ent (cu_l), Str (cu_newstyle));
 	}
 	// if (self.cu_target4 != cu_string_null)
 	if (QI(QCPP_SNE(self->cu_target4, G->cu_string_null)))
@@ -1510,14 +1510,14 @@ s808400:
 			// if (cu_l == world)
 			if (!(cu_l == G->world.ofs ())) goto s808400;
 			// cu_dprint3("target_lightstyle couldn't find target4 ", self.target, "\n");
-			qc::cu_dprint3(QSTR(76000, "target_lightstyle couldn't find target4 "), QI(self->target.bits ()), QSTR(53510, "\n"));
+			qc::cu_dprint3(Str (QSTR(76000, "target_lightstyle couldn't find target4 ")), self->target, Str (QSTR(53510, "\n")));
 		}
 		// break;
 		// if (cu_l) cu_lightstyle_switch(cu_l, cu_newstyle);
 	}
 	if (cu_l)
 	{
-		qc::cu_lightstyle_switch(cu_l, cu_newstyle);
+		qc::cu_lightstyle_switch(Ent (cu_l), Str (cu_newstyle));
 	}
 	// }
 }
@@ -1539,7 +1539,7 @@ void cu_target_lightstyle_use ()
 		// cu_tls.nextthink = time + self.delay;
 		Ent (cu_tls).set (&qfields::nextthink, G->time + self->delay);
 		// cu_SUB_CopyTargets(cu_tls);
-		qc::cu_SUB_CopyTargets(cu_tls);
+		qc::cu_SUB_CopyTargets(Ent (cu_tls));
 		// cu_tls.style = self.style;
 		Ent (cu_tls).set (&qfields::style, self->style);
 		// cu_tls.owner = self;
@@ -1643,7 +1643,7 @@ void cu_light_use ()
 void cu_bmodel_lightstyle ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_bmodel_lightstyle (I(OFS_PARM0), F(OFS_PARM1));
+	qc::cu_bmodel_lightstyle (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void cu_light_str ()
@@ -1772,7 +1772,7 @@ void cu_target_lightstyle_next ()
 void cu_lightstyle_switch ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_lightstyle_switch (I(OFS_PARM0), I(OFS_PARM1));
+	qc::cu_lightstyle_switch (Ent (I(OFS_PARM0)), Str (I(OFS_PARM1)));
 	QCPP_DONEG();
 }
 void cu_target_lightstyle_go ()

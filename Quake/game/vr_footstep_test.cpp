@@ -302,17 +302,17 @@ void VR_Footstep_TestFrame ()
 		// vr_fst_goal = spawn();
 		G->vr_fst_goal = Ent (bi::spawn ().ofs ());
 		// vr_fst_goal.classname = "vr_fst_goal";
-		Ent (G->vr_fst_goal).set (&qfields::classname, game::Str (QSTR(73845, "vr_fst_goal")));
+		G->vr_fst_goal.set (&qfields::classname, game::Str (QSTR(73845, "vr_fst_goal")));
 		// vr_fst_prey = spawn();
 		G->vr_fst_prey = Ent (bi::spawn ().ofs ());
 		// vr_fst_prey.classname = "vr_fst_prey";
-		Ent (G->vr_fst_prey).set (&qfields::classname, game::Str (QSTR(73846, "vr_fst_prey")));
+		G->vr_fst_prey.set (&qfields::classname, game::Str (QSTR(73846, "vr_fst_prey")));
 		// vr_fst_prey.health = 100;
-		Ent (G->vr_fst_prey).set (&qfields::health, 100.0f);
+		G->vr_fst_prey.set (&qfields::health, 100.0f);
 		// vr_fst_prey.takedamage = DAMAGE_NO;
-		Ent (G->vr_fst_prey).set (&qfields::takedamage, 0.0f);
+		G->vr_fst_prey.set (&qfields::takedamage, 0.0f);
 		// vr_fst_prey.flags = FL_NOTARGET;
-		Ent (G->vr_fst_prey).set (&qfields::flags, G->VR_HANDGUARD_MAIN_);
+		G->vr_fst_prey.set (&qfields::flags, G->VR_HANDGUARD_MAIN_);
 		// vr_fst_case = 0;
 		G->vr_fst_case = 0.0f;
 		// if(req == 2)
@@ -426,7 +426,7 @@ void VR_Footstep_TestFrame ()
 		QSETV(OFS_RETURN, qc::VR_FST_At(2000.0f));
 		bi::setorigin (G->vr_fst_goal, QV(OFS_RETURN));
 		// vr_fst_goal.solid = SOLID_NOT;
-		Ent (G->vr_fst_goal).set (&qfields::solid, 0.0f);
+		G->vr_fst_goal.set (&qfields::solid, 0.0f);
 		// self = vr_fst_mon;
 		G->self = G->vr_fst_mon;
 		// self.goalentity = vr_fst_goal;

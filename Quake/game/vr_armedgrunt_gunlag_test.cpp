@@ -113,7 +113,7 @@ void VR_AGL_Step ()
 	const Ent self = game::self ();
 	glm::vec3 v0, v1;
 	// VR_AM_Anim(VR_AM_A_RUN, vr_agl_i, VR_AGL_Step);
-	qc::VR_AM_Anim(G->cVR_OffHand, G->vr_agl_i, G->VR_AGL_Step.num ());
+	qc::VR_AM_Anim(G->cVR_OffHand, G->vr_agl_i, G->VR_AGL_Step);
 	// vr_agl_i = (vr_agl_i + 1) % 8;
 	G->vr_agl_i = qc::mod(G->vr_agl_i + 1.0f, 8.0f);
 	// setorigin(self, self.origin + VR_AGL_Way(vr_agl_phase) * (VR_AGL_SPEED * 0.1));
@@ -339,14 +339,14 @@ void VR_AGL_Frame ()
 	// VR_AGL_PhaseName(vr_agl_phase), numbers, vr_agl_jump, vr_agl_n));
 	t0 = QF (qc::VR_AM_UiKindName(G->vr_agl_kind));
 	I(OFS_RETURN) = qc::VR_AGL_PhaseName(G->vr_agl_phase);
-	qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(73884, "gunlag: %s %s: %s, biggest frame step %.2f (%g frames)"), t0, F(OFS_RETURN), numbers, G->vr_agl_jump, G->vr_agl_n).bits ()));
+	qc::VR_AGT_Print(game::Str (QI(bi::sprintf (QSTRS(73884, "gunlag: %s %s: %s, biggest frame step %.2f (%g frames)"), t0, F(OFS_RETURN), numbers, G->vr_agl_jump, G->vr_agl_n).bits ())));
 	// if(vr_agl_phase == 0)
 	if (G->vr_agl_phase == 0.0f)
 	{
 		// VR_AGT_Check(sprintf("gunlag: %s: its hand drawn on the spot", VR_AM_UiKindName(vr_agl_kind)), vr_agl_n > 40);
 		I(OFS_RETURN) = qc::VR_AM_UiKindName(G->vr_agl_kind);
 		bi::sprintf (QSTRS(73885, "gunlag: %s: its hand drawn on the spot"), F(OFS_RETURN));
-		qc::VR_AGT_Check(QI(F(OFS_RETURN)), float(G->vr_agl_n > 40.0f));
+		qc::VR_AGT_Check(game::Str (QI(F(OFS_RETURN))), float(G->vr_agl_n > 40.0f));
 		// else
 		// VR_AGT_Check(sprintf("gunlag: %s %s: its gun stays with it (%.1f off, most %g)", VR_AM_UiKindName(vr_agl_kind),
 	}
@@ -363,7 +363,7 @@ void VR_AGL_Frame ()
 		{
 			t9 = qbi::vlen(off) <= G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 		}
-		qc::VR_AGT_Check(t1, float(t0 && t9));
+		qc::VR_AGT_Check(game::Str (t1), float(t0 && t9));
 		// vr_agl_phase = vr_agl_phase + 1;
 	}
 	G->vr_agl_phase = G->vr_agl_phase + 1.0f;
@@ -387,7 +387,7 @@ void VR_AGL_Frame ()
 		QCPP_LEAVE(); return;
 	}
 	// VR_AGT_Remove(g);
-	qc::VR_AGT_Remove(g_);
+	qc::VR_AGT_Remove(Ent (g_));
 	// vr_agl_kind = vr_agl_kind + 1;
 	G->vr_agl_kind = G->vr_agl_kind + 1.0f;
 	// if(vr_agl_kind < VR_AM_COUNT)

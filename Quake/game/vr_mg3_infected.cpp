@@ -381,7 +381,7 @@ int MG3_Infected_RiseSound ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Infected_RiseSound);
 	// return VR_SoundOr("owned/mg3/infected/death1_rev.wav", "hknight/sight1.wav", "sound/owned/mg3/infected/death1_rev.wav");
-	return qc::VR_SoundOr (QSTR(62984, "owned/mg3/infected/death1_rev.wav"), QSTR(53639, "hknight/sight1.wav"), QSTR(62985, "sound/owned/mg3/infected/death1_rev.wav"));
+	return qc::VR_SoundOr (Str (QSTR(62984, "owned/mg3/infected/death1_rev.wav")), Str (QSTR(53639, "hknight/sight1.wav")), Str (QSTR(62985, "sound/owned/mg3/infected/death1_rev.wav")));
 }
 
 // vr_mg3_infected.qc:71
@@ -613,7 +613,7 @@ void VR_Infect_PrecacheShalrath ()
 }
 
 // vr_mg3_infected.qc:157
-void MG3_Infected_SetEnemy (int xClass)
+void MG3_Infected_SetEnemy (Str xClass)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Infected_SetEnemy);
@@ -654,7 +654,7 @@ void MG3_Infected_SetEnemy (int xClass)
 		if (E(self->enemy)->enemy == G->self)
 		{
 			// self.enemy.enemy = f;
-			Ent (self->enemy).set (&qfields::enemy, Ent (f));
+			self->enemy.set (&qfields::enemy, Ent (f));
 		}
 		// self.enemy = f;
 		self.set (&qfields::enemy, Ent (f));
@@ -753,7 +753,7 @@ void MG3_Infected_DropWeapon ()
 			qc::VR_AG_SoldierDrop();
 		}
 		// VR_AgArmor_Shed(self, self.health);
-		qc::VR_AgArmor_Shed(G->self.ofs (), self->health);
+		qc::VR_AgArmor_Shed(G->self, self->health);
 		// self.vr_ag = 0;
 		self.set (&qfields::vr_ag, 0.0f);
 		// self.vr_agr = 0;
@@ -884,12 +884,12 @@ void MG3_Infected_BecomeZombie ()
 	// self.th_pain = zombie_pain;
 	self.set (&qfields::th_pain, G->zombie_pain);
 	// VR_Knockdown_SetupOwn(cvarh_vr_knockdown_chance_zombie, MG3_ZOMBIE_PAINE12, zombie_paine13);
-	qc::VR_Knockdown_SetupOwn(G->cvarh_vr_knockdown_chance_zombie, G->MG3_ZOMBIE_PAINE12_, G->zombie_paine13.num ());
+	qc::VR_Knockdown_SetupOwn(G->cvarh_vr_knockdown_chance_zombie, G->MG3_ZOMBIE_PAINE12_, G->zombie_paine13);
 	// };
 }
 
 // vr_mg3_infected.qc:317
-float VR_Infect_ByName (int xName)
+float VR_Infect_ByName (Str xName)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Infect_ByName);
@@ -960,7 +960,7 @@ int VR_Infect_UiName (float xRow)
 }
 
 // vr_mg3_infected.qc:342
-void VR_Infect_Toolgun (int e, float xRow)
+void VR_Infect_Toolgun (Ent e, float xRow)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Infect_Toolgun);
@@ -968,7 +968,7 @@ void VR_Infect_Toolgun (int e, float xRow)
 	F(OFS_RETURN) = qbi::floor(xRow);
 	xRow = qbi::max_(0.0f, qbi::min_(9.0f, F(OFS_RETURN)));
 	// e.vr_mg3_infected = xRow;
-	Ent (e).set (&qfields::vr_mg3_infected, xRow);
+	e.set (&qfields::vr_mg3_infected, xRow);
 	// VR_Infect_Precache(xRow);
 	qc::VR_Infect_Precache(xRow);
 	// if(xRow) { dprint(sprintf("infect: toolgun: %s infected with %s\n", e.classname, VR_INFECT_ROWS[xRow].name)); }
@@ -1039,7 +1039,7 @@ void VR_Infect_Become (float xRow)
 }
 
 // vr_mg3_infected.qc:383
-void MG3_Infected_Turn (int attacker)
+void MG3_Infected_Turn (Ent attacker)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Infected_Turn);
@@ -1073,25 +1073,25 @@ void MG3_Infected_Turn (int attacker)
 	// self.vr_mg3_infected = 0;
 	game::self ().set (&qfields::vr_mg3_infected, 0.0f);
 	// self.enemy = attacker;
-	game::self ().set (&qfields::enemy, Ent (attacker));
+	game::self ().set (&qfields::enemy, attacker);
 	// vr_mg3_infected_turned = vr_mg3_infected_turned + 1;
 	G->vr_mg3_infected_turned = G->vr_mg3_infected_turned + 1.0f;
 	// MG3_Infected_DropWeapon(); // (before the new body: his class and spawnflags still the old monster's)
 	qc::MG3_Infected_DropWeapon();
 	// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(53745, "player/udeath.wav")), 1.0f, G->TRUE_);
 	// if(self.classname == "monster_army")
 	if (QCPP_SEQ(E(G->self)->classname, QSTR(53651, "monster_army")))
 	{
 		// ThrowGib("progs/h_guard.mdl", self.health);
-		qc::ThrowGib(QSTR(53705, "progs/h_guard.mdl"), E(G->self)->health);
+		qc::ThrowGib(Str (QSTR(53705, "progs/h_guard.mdl")), E(G->self)->health);
 	}
 	// ThrowGib("progs/gib1.mdl", self.health);
-	qc::ThrowGib(QSTR(53702, "progs/gib1.mdl"), E(G->self)->health);
+	qc::ThrowGib(Str (QSTR(53702, "progs/gib1.mdl")), E(G->self)->health);
 	// ThrowGib("progs/gib2.mdl", self.health);
-	qc::ThrowGib(QSTR(53703, "progs/gib2.mdl"), E(G->self)->health);
+	qc::ThrowGib(Str (QSTR(53703, "progs/gib2.mdl")), E(G->self)->health);
 	// ThrowGib("progs/gib3.mdl", self.health);
-	qc::ThrowGib(QSTR(53704, "progs/gib3.mdl"), E(G->self)->health);
+	qc::ThrowGib(Str (QSTR(53704, "progs/gib3.mdl")), E(G->self)->health);
 	// if(vr_decap_ent == self)
 	if (G->vr_decap_ent == G->self)
 	{
@@ -1152,7 +1152,7 @@ void MG3_Infected_Turn (int attacker)
 		// setorigin(self, at);
 		bi::setorigin (G->self, at);
 		// MG3_Infected_SetEnemy(self.classname);
-		qc::MG3_Infected_SetEnemy(QI(E(G->self)->classname.bits ()));
+		qc::MG3_Infected_SetEnemy(Str (QI(E(G->self)->classname.bits ())));
 		// if(wasDown)
 		if (wasDown != 0.0f)
 		{
@@ -1211,7 +1211,7 @@ void MG3_Infected_Turn (int attacker)
 		// self.health = -100;
 		game::self ().set (&qfields::health, -100.0f);
 		// Killed(self, attacker);
-		qc::Killed(G->self.ofs (), attacker);
+		qc::Killed(G->self, attacker);
 		// return;
 		return;
 	}
@@ -1235,7 +1235,7 @@ void MG3_Infected_Turn (int attacker)
 		if (QI(t1))
 		{
 			qc::ArrayGet_VR_INFECT_ROWS((row * 6.0f) + 4.0f);
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(F(OFS_RETURN)), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QI(F(OFS_RETURN))), 1.0f, G->TRUE_);
 		}
 		// self.th_run();
 		QCALLD(E(G->self)->th_run);
@@ -1351,7 +1351,7 @@ float MG3_HKnight_TestRise ()
 	}
 	// sound(self, CHAN_VOICE, MG3_Infected_RiseSound(), 1, ATTN_NORM);
 	I(OFS_RETURN) = qc::MG3_Infected_RiseSound();
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(F(OFS_RETURN)), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QI(F(OFS_RETURN))), 1.0f, G->TRUE_);
 	// return TRUE;
 	return G->TRUE_;
 }
@@ -1589,7 +1589,7 @@ void VR_Infect_PrecacheShalrath ()
 void MG3_Infected_SetEnemy ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG3_Infected_SetEnemy (I(OFS_PARM0));
+	qc::MG3_Infected_SetEnemy (Str (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void MG3_Infected_Room ()
@@ -1618,7 +1618,7 @@ void MG3_Infected_BecomeZombie ()
 void VR_Infect_ByName ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Infect_ByName (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_Infect_ByName (Str (I(OFS_PARM0)));
 }
 void VR_Infect_Precache ()
 {
@@ -1639,7 +1639,7 @@ void VR_Infect_UiName ()
 void VR_Infect_Toolgun ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Infect_Toolgun (I(OFS_PARM0), F(OFS_PARM1));
+	qc::VR_Infect_Toolgun (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void VR_Infect_Become ()
@@ -1651,7 +1651,7 @@ void VR_Infect_Become ()
 void MG3_Infected_Turn ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG3_Infected_Turn (I(OFS_PARM0));
+	qc::MG3_Infected_Turn (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void MG3_Infected_Mark ()

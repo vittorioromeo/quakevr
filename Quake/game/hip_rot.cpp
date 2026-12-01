@@ -312,7 +312,7 @@ void SetDamageOnTargets (float amount)
 		if (QCPP_SEQ(E(ent)->classname, QSTR(62268, "trigger_hurt")))
 		{
 			// hurt_setdamage(ent, amount);
-			qc::hurt_setdamage(ent, amount);
+			qc::hurt_setdamage(Ent (ent), amount);
 			// else if(ent.classname == "func_movewall")
 		}
 		else if (QCPP_SEQ(E(ent)->classname, QSTR(62267, "func_movewall")))
@@ -672,13 +672,13 @@ void rotate_train_wait ()
 	if (QI(QCPP_SNE(E(self->goalentity)->noise, I(616))))
 	{
 		// sound(self, CHAN_VOICE, self.goalentity.noise, 1, ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(self->goalentity)->noise.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QI(E(self->goalentity)->noise.bits ())), 1.0f, G->TRUE_);
 		// else
 		// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
 	}
 	else
 	{
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 		// if(self.goalentity.spawnflags & ANGLES)
 	}
 	if ((float)((int)E(self->goalentity)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
@@ -714,13 +714,13 @@ void rotate_train_stop ()
 	if (QI(QCPP_SNE(E(self->goalentity)->noise, I(616))))
 	{
 		// sound(self, CHAN_VOICE, self.goalentity.noise, 1, ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(self->goalentity)->noise.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QI(E(self->goalentity)->noise.bits ())), 1.0f, G->TRUE_);
 		// else
 		// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
 	}
 	else
 	{
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 		// if(self.goalentity.spawnflags & ANGLES)
 	}
 	if ((float)((int)E(self->goalentity)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
@@ -771,7 +771,7 @@ void rotate_train_next ()
 		self.set (&qfields::noise1, E(self->goalentity)->noise1);
 	}
 	// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise1.bits ()), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise1, 1.0f, G->TRUE_);
 	// self.goalentity = targ;
 	self.set (&qfields::goalentity, Ent (targ));
 	// self.path = targ.target;
@@ -1171,7 +1171,7 @@ void movewall_touch ()
 	if (E(G->self)->dmg != 0.0f)
 	{
 		// T_Damage(other, self, self.owner, self.dmg);
-		qc::T_Damage(G->other.ofs (), G->self.ofs (), QI(E(G->self)->owner.bits ()), E(G->self)->dmg);
+		qc::T_Damage(G->other, G->self, Ent (QI(E(G->self)->owner.bits ())), E(G->self)->dmg);
 		// self.owner.attack_finished = time + 0.5;
 		Ent (E(G->self)->owner).set (&qfields::attack_finished, G->time + 0.5f);
 		// };
@@ -1181,7 +1181,7 @@ void movewall_touch ()
 	if (E(E(G->self)->owner)->dmg != 0.0f)
 	{
 		// T_Damage(other, self, self.owner, self.owner.dmg);
-		qc::T_Damage(G->other.ofs (), G->self.ofs (), QI(E(G->self)->owner.bits ()), E(E(G->self)->owner)->dmg);
+		qc::T_Damage(G->other, G->self, Ent (QI(E(G->self)->owner.bits ())), E(E(G->self)->owner)->dmg);
 		// self.owner.attack_finished = time + 0.5;
 		Ent (E(G->self)->owner).set (&qfields::attack_finished, G->time + 0.5f);
 	}
@@ -1218,7 +1218,7 @@ void movewall_blocked ()
 	if (E(G->self)->dmg != 0.0f)
 	{
 		// T_Damage(other, self, self.owner, self.dmg);
-		qc::T_Damage(G->other.ofs (), G->self.ofs (), QI(E(G->self)->owner.bits ()), E(G->self)->dmg);
+		qc::T_Damage(G->other, G->self, Ent (QI(E(G->self)->owner.bits ())), E(G->self)->dmg);
 		// self.owner.attack_finished = time + 0.5;
 		Ent (E(G->self)->owner).set (&qfields::attack_finished, G->time + 0.5f);
 		// };
@@ -1228,7 +1228,7 @@ void movewall_blocked ()
 	if (E(E(G->self)->owner)->dmg != 0.0f)
 	{
 		// T_Damage(other, self, self.owner, self.owner.dmg);
-		qc::T_Damage(G->other.ofs (), G->self.ofs (), QI(E(G->self)->owner.bits ()), E(E(G->self)->owner)->dmg);
+		qc::T_Damage(G->other, G->self, Ent (QI(E(G->self)->owner.bits ())), E(E(G->self)->owner)->dmg);
 		// self.owner.attack_finished = time + 0.5;
 		Ent (E(G->self)->owner).set (&qfields::attack_finished, G->time + 0.5f);
 	}
@@ -1365,7 +1365,7 @@ void rotate_door_think2 ()
 		game::self ().set (&qfields::state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// sound(self, CHAN_VOICE, self.noise3, 1, ATTN_NORM);
 	}
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->noise3.bits ()), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QI(E(G->self)->noise3.bits ())), 1.0f, G->TRUE_);
 	// self.think = SUB_Null;
 	game::self ().set (&qfields::think, G->SUB_Null);
 	// RotateTargetsFinal();
@@ -1438,7 +1438,7 @@ void rotate_door_reversedirection ()
 		self.set (&qfields::state, G->AID_PLASMA_);
 		// sound(self, CHAN_VOICE, self.noise2, 1, ATTN_NORM);
 	}
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise2.bits ()), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise2, 1.0f, G->TRUE_);
 	// self.rotate = (self.dest - start) * (1 / self.speed);
 	v0 = (self->dest - start) * (1.0f / self->speed);
 	self.set (&qfields::rotate, v0);
@@ -1529,7 +1529,7 @@ void rotate_door_use ()
 		self.set (&qfields::state, G->AID_PLASMA_);
 		// sound(self, CHAN_VOICE, self.noise2, 1, ATTN_NORM);
 	}
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise2.bits ()), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise2, 1.0f, G->TRUE_);
 	// self.rotate = (self.dest - start) * (1 / self.speed);
 	v0 = (self->dest - start) * (1.0f / self->speed);
 	self.set (&qfields::rotate, v0);
@@ -1567,12 +1567,12 @@ void func_rotate_door ()
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/doors/airdoor1.wav", "sound/doors/airdoor2.wav", "sound/doors/basesec1.wav", "sound/doors/basesec2.wav") && VR_Has4("sou
-	t0 = qc::VR_Has4(QSTR(62275, "sound/doors/airdoor1.wav"), QSTR(62276, "sound/doors/airdoor2.wav"), QSTR(62277, "sound/doors/basesec1.wav"), QSTR(62278, "sound/doors/basesec2.wav"));
+	t0 = qc::VR_Has4(Str (QSTR(62275, "sound/doors/airdoor1.wav")), Str (QSTR(62276, "sound/doors/airdoor2.wav")), Str (QSTR(62277, "sound/doors/basesec1.wav")), Str (QSTR(62278, "sound/doors/basesec2.wav")));
 	if (t0 != 0.0f)
 	{
-		F(OFS_RETURN) = qc::VR_Has4(QSTR(62279, "sound/doors/drclos4.wav"), QSTR(62280, "sound/doors/latch2.wav"), QSTR(62281, "sound/doors/winch2.wav"), QSTR(53425, ""));
+		F(OFS_RETURN) = qc::VR_Has4(Str (QSTR(62279, "sound/doors/drclos4.wav")), Str (QSTR(62280, "sound/doors/latch2.wav")), Str (QSTR(62281, "sound/doors/winch2.wav")), Str (QSTR(53425, "")));
 	}
-	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), QSTR(62108, "Hipnotic"));
+	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), Str (QSTR(62108, "Hipnotic")));
 	if (!QI(t0))
 	{
 		return;

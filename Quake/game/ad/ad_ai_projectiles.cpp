@@ -90,7 +90,7 @@ void ad_Particle_Bullet ()
 	// if (self.delay < time) ad_entity_remove(self, 1);
 	if (self->delay < G->time)
 	{
-		qc::ad_entity_remove(G->self.ofs (), 1.0f);
+		qc::ad_entity_remove(G->self, 1.0f);
 		// };
 		return;
 	}
@@ -139,7 +139,7 @@ void ad_Touch_Bullet ()
 	t0 = qc::ad_check_skycontent(E(G->self)->origin) != 0.0f;
 	if (QI(t0))
 	{
-		qc::ad_entity_remove(G->self.ofs (), 0.100000001f);
+		qc::ad_entity_remove(G->self, 0.100000001f);
 		return;
 	}
 	// if (other == self.owner) return;   // Touching self, do nothing
@@ -158,9 +158,9 @@ void ad_Touch_Bullet ()
 		return;
 	}
 	// VR_AD_PelletPrepare(self);
-	qc::VR_AD_PelletPrepare(G->self.ofs ());
+	qc::VR_AD_PelletPrepare(G->self);
 	// ad_entity_remove(self, 1);      // Setup bullet for removal
-	qc::ad_entity_remove(G->self.ofs (), 1.0f);
+	qc::ad_entity_remove(G->self, 1.0f);
 	// if (other.takedamage) {
 	if (E(G->other)->takedamage != 0.0f)
 	{
@@ -177,11 +177,11 @@ void ad_Touch_Bullet ()
 		}
 		else
 		{
-			F(OFS_RETURN) = qc::VR_AD_PelletDamage(G->self.ofs ());
+			F(OFS_RETURN) = qc::VR_AD_PelletDamage(G->self);
 			game::self ().set (&qfields::dmg, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_ * F(OFS_RETURN));
 			// if (ad_ai_immunebreakable(self.owner, other)) {
 		}
-		t0 = qc::ad_ai_immunebreakable(QI(E(G->self)->owner.bits ()), G->other.ofs ()) != 0.0f;
+		t0 = qc::ad_ai_immunebreakable(Ent (QI(E(G->self)->owner.bits ())), G->other) != 0.0f;
 		if (QI(t0))
 		{
 			// self.dmg = 0;
@@ -201,25 +201,25 @@ void ad_Touch_Bullet ()
 		else if (E(G->other)->ad_resist_shells != 0.0f)
 		{
 			// self.dmg = ad_Resist_Damage(other, ad_IT_SHELLS, self.dmg);
-			F(OFS_RETURN) = qc::ad_Resist_Damage(G->other.ofs (), G->QVR_VRBITS0_MAINHAND_RELOADING_, E(G->self)->dmg);
+			F(OFS_RETURN) = qc::ad_Resist_Damage(G->other, G->QVR_VRBITS0_MAINHAND_RELOADING_, E(G->self)->dmg);
 			game::self ().set (&qfields::dmg, F(OFS_RETURN));
 			// ad_Resist_Shells(other, self.origin, self.velocity, self.dmg);
-			qc::ad_Resist_Shells(G->other.ofs (), E(G->self)->origin, E(G->self)->velocity, E(G->self)->dmg);
+			qc::ad_Resist_Shells(G->other, E(G->self)->origin, E(G->self)->velocity, E(G->self)->dmg);
 			// else {
 			// if (other.flags & ad_FL_MONSTER) ad_spawn_touchblood (self, other, self.dmg*2);
 		}
 		else if ((float)((int)E(G->other)->flags & (int)G->FL_MONSTER_) != 0.0f)
 		{
-			qc::ad_spawn_touchblood(G->self.ofs (), G->other.ofs (), E(G->self)->dmg * 2.0f);
+			qc::ad_spawn_touchblood(G->self, G->other, E(G->self)->dmg * 2.0f);
 			// else ad_spawn_touchblood (self, other, self.dmg);
 		}
 		else
 		{
-			qc::ad_spawn_touchblood(G->self.ofs (), G->other.ofs (), E(G->self)->dmg);
+			qc::ad_spawn_touchblood(G->self, G->other, E(G->self)->dmg);
 			// if (self.dmg > 0) VR_AD_PelletHit(other, self, self.dmg);
 		}
 		if (!(E(G->self)->dmg > 0.0f)) goto s474735;
-		qc::VR_AD_PelletHit(G->other.ofs (), G->self.ofs (), E(G->self)->dmg);
+		qc::VR_AD_PelletHit(G->other, G->self, E(G->self)->dmg);
 		// };
 		return;
 	}
@@ -233,19 +233,19 @@ void ad_Touch_Bullet ()
 		if (E(G->self)->lip < 0.5f)
 		{
 			t0 = qbi::random() * 0.5f;
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(54603, "weapons/tink1.wav"), t0, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(54603, "weapons/tink1.wav")), t0, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 			// else if (self.lip < 0.7) sound(self, ad_CHAN_VOICE, "weapons/ric2.wav", random()*0.5, ad_ATTN_LOW);
 			goto s474735;
 		}
 		if (E(G->self)->lip < 0.699999988f)
 		{
 			t0 = qbi::random() * 0.5f;
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(56972, "weapons/ric2.wav"), t0, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(56972, "weapons/ric2.wav")), t0, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 			// else sound(self, ad_CHAN_VOICE, "weapons/ric3.wav", random()*0.5, ad_ATTN_LOW);
 			goto s474735;
 		}
 		t0 = qbi::random() * 0.5f;
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(56973, "weapons/ric3.wav"), t0, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(56973, "weapons/ric3.wav")), t0, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// };
 		return;
 	}
@@ -272,17 +272,17 @@ void ad_Launch_Bullet (glm::vec3 ad_org, glm::vec3 ad_dir, float ad_proj_type, f
 	float t1;
 	int t0;
 	// ad_proj_speed = VR_AD_PelletSpeed(self, ad_proj_speed);
-	ad_proj_speed = qc::VR_AD_PelletSpeed(G->self.ofs (), ad_proj_speed);
+	ad_proj_speed = qc::VR_AD_PelletSpeed(G->self, ad_proj_speed);
 	// ad_newmis = spawn();
 	G->ad_newmis = Ent (bi::spawn ().ofs ());
 	// ad_newmis.owner = self;
-	Ent (G->ad_newmis).set (&qfields::owner, G->self);
+	G->ad_newmis.set (&qfields::owner, G->self);
 	// ad_newmis.classname = "proj_bullet"; // obj name, not really used anymore
-	Ent (G->ad_newmis).set (&qfields::classname, game::Str (QSTR(67631, "proj_bullet")));
+	G->ad_newmis.set (&qfields::classname, game::Str (QSTR(67631, "proj_bullet")));
 	// ad_newmis.ad_classtype = ad_proj_type;  // Class type number, quick identity
-	Ent (G->ad_newmis).set (&qfields::ad_classtype, ad_proj_type);
+	G->ad_newmis.set (&qfields::ad_classtype, ad_proj_type);
 	// ad_newmis.ad_classgroup = ad_CG_PROJSHELLS; // Ammo type
-	Ent (G->ad_newmis).set (&qfields::ad_classgroup, G->ad_PARTICLE_STYLE_PENT);
+	G->ad_newmis.set (&qfields::ad_classgroup, G->ad_PARTICLE_STYLE_PENT);
 	// if (self.ad_moditems & ad_IT_UPGRADE_SSG || self.super_damage_finished > 0)
 	t0 = QI((float)((int)self->ad_moditems & (int)G->VR_ATT_DAGGER_));
 	t1 = QF(t0) != 0.0f;
@@ -293,7 +293,7 @@ void ad_Launch_Bullet (glm::vec3 ad_org, glm::vec3 ad_dir, float ad_proj_type, f
 	if (QF(t0) || t1)
 	{
 		// ad_newmis.weapon = ad_TRUE;
-		Ent (G->ad_newmis).set (&qfields::weapon, G->TRUE_);
+		G->ad_newmis.set (&qfields::weapon, G->TRUE_);
 	}
 	// if (self.ad_classtype == ad_CT_PLAYER) {
 	if (self->ad_classtype == G->AID_PLASMA_)
@@ -302,68 +302,68 @@ void ad_Launch_Bullet (glm::vec3 ad_org, glm::vec3 ad_dir, float ad_proj_type, f
 		if (G->ad_playerprojsize == 0.0f)
 		{
 			// ad_newmis.movetype = ad_MOVETYPE_FLYMISSILE; // Large collision
-			Ent (G->ad_newmis).set (&qfields::movetype, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+			G->ad_newmis.set (&qfields::movetype, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 			// else ad_newmis.movetype = ad_MOVETYPE_FLY;  // Small collision
 		}
 		else
 		{
-			Ent (G->ad_newmis).set (&qfields::movetype, G->AID_LAVA_NAILS_);
+			G->ad_newmis.set (&qfields::movetype, G->AID_LAVA_NAILS_);
 			// else ad_newmis.movetype = ad_MOVETYPE_FLYMISSILE; // Default = large collision
 		}
 	}
 	else
 	{
-		Ent (G->ad_newmis).set (&qfields::movetype, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+		G->ad_newmis.set (&qfields::movetype, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 		// ad_newmis.solid = ad_SOLID_BBOX;
 	}
-	Ent (G->ad_newmis).set (&qfields::solid, G->VR_ATT_DAGGER_);
+	G->ad_newmis.set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// ad_newmis.touch = ad_Touch_Bullet;     // touch function
-	Ent (G->ad_newmis).set (&qfields::touch, G->ad_Touch_Bullet);
+	G->ad_newmis.set (&qfields::touch, G->ad_Touch_Bullet);
 	// ad_newmis.waitmin = 0;        // Touch function active
-	Ent (G->ad_newmis).set (&qfields::waitmin, 0.0f);
+	G->ad_newmis.set (&qfields::waitmin, 0.0f);
 	// if (ad_proj_type == ad_CT_PROJ_TRACE || ad_proj_type == ad_CT_PROJ_TRACEPART) {
 	if ((ad_proj_type == G->ad_CT_PROJ_TRACE) || (ad_proj_type == G->ad_CT_PROJ_TRACEPART))
 	{
 		// ad_newmis.delay = time + ad_LIFE_SHELLS;   // Maximum life time
-		Ent (G->ad_newmis).set (&qfields::delay, G->time + G->QVR_HS_RIGHT_HIP_HOLSTER_);
+		G->ad_newmis.set (&qfields::delay, G->time + G->QVR_HS_RIGHT_HIP_HOLSTER_);
 		// if (self.weapon & ad_IT_SUPER_SHOTGUN) ad_newmis.count = 1;
 		if ((float)((int)self->weapon & (int)G->VR_ATT_DAGGER_) != 0.0f)
 		{
-			Ent (G->ad_newmis).set (&qfields::count, 1.0f);
+			G->ad_newmis.set (&qfields::count, 1.0f);
 			// else ad_newmis.count = 1 + rint(random()*2); // Default particles for SG
 		}
 		else
 		{
 			t0 = QI(1.0f + qbi::rint(qbi::random() * 2.0f));
-			Ent (G->ad_newmis).set (&qfields::count, QF(t0));
+			G->ad_newmis.set (&qfields::count, QF(t0));
 			// ad_newmis.speed = 0.02;      // Next function interval (very high tick)
 		}
-		Ent (G->ad_newmis).set (&qfields::speed, 0.0199999996f);
+		G->ad_newmis.set (&qfields::speed, 0.0199999996f);
 		// ad_newmis.think = ad_Particle_Bullet;    // Particle trail
-		Ent (G->ad_newmis).set (&qfields::think, G->ad_Particle_Bullet);
+		G->ad_newmis.set (&qfields::think, G->ad_Particle_Bullet);
 		// ad_newmis.nextthink = time + ad_newmis.speed;
-		Ent (G->ad_newmis).set (&qfields::nextthink, G->time + E(G->ad_newmis)->speed);
+		G->ad_newmis.set (&qfields::nextthink, G->time + E(G->ad_newmis)->speed);
 		// else {
 		// ad_newmis.think = ad_SUB_Remove;
 	}
 	else
 	{
-		Ent (G->ad_newmis).set (&qfields::think, G->ad_SUB_Remove);
+		G->ad_newmis.set (&qfields::think, G->ad_SUB_Remove);
 		// ad_newmis.nextthink = time + ad_LIFE_SHELLS; // Stop projectile going forever
-		Ent (G->ad_newmis).set (&qfields::nextthink, G->time + G->QVR_HS_RIGHT_HIP_HOLSTER_);
+		G->ad_newmis.set (&qfields::nextthink, G->time + G->QVR_HS_RIGHT_HIP_HOLSTER_);
 		// ad_newmis.mdl = ad_MODEL_PROJ_DIAM2;
 	}
-	Ent (G->ad_newmis).set (&qfields::mdl, game::Str (G->ad_MODEL_PROJ_DIAM2));
+	G->ad_newmis.set (&qfields::mdl, game::Str (G->ad_MODEL_PROJ_DIAM2));
 	// setmodel(ad_newmis, ad_newmis.mdl);    // Diamond model
 	bi::setmodel (G->ad_newmis, E(G->ad_newmis)->mdl);
 	// ad_newmis.frame = random()*15;     // Full range of sizes
 	t0 = QI(qbi::random() * 15.0f);
-	Ent (G->ad_newmis).set (&qfields::frame, QF(t0));
+	G->ad_newmis.set (&qfields::frame, QF(t0));
 	// ad_newmis.skin = 16 + random()*7;    // Bright colours
 	t0 = QI(qbi::random() * 7.0f);
-	Ent (G->ad_newmis).set (&qfields::skin, 16.0f + QF(t0));
+	G->ad_newmis.set (&qfields::skin, 16.0f + QF(t0));
 	// ad_newmis.velocity = ad_dir * ad_proj_speed;   // Constant speed multiplier
-	Ent (G->ad_newmis).set (&qfields::velocity, ad_dir * ad_proj_speed);
+	G->ad_newmis.set (&qfields::velocity, ad_dir * ad_proj_speed);
 	// ad_newmis.angles = vectoangles(ad_dir);   // Create direction angle
 	bi::vectoangles (ad_dir);
 	QSETV3(G->ad_newmis, fld::angles, 474832, QV(OFS_RETURN));
@@ -375,7 +375,7 @@ void ad_Launch_Bullet (glm::vec3 ad_org, glm::vec3 ad_dir, float ad_proj_type, f
 	QSETV(OFS_RETURN, qc::ad_vecrand(100.0f, 200.0f, G->cVR_OffHand));
 	QSETV3(G->ad_newmis, fld::avelocity, 474845, QV(OFS_RETURN));
 	// VR_AD_PelletLaunch(ad_newmis);
-	qc::VR_AD_PelletLaunch(G->ad_newmis.ofs ());
+	qc::VR_AD_PelletLaunch(G->ad_newmis);
 	// };
 }
 
@@ -408,7 +408,7 @@ void ad_Launch_Shells (float ad_bullet_count, glm::vec3 ad_bullet_spread, float 
 		}
 		if (G->ad_autoaim_cvar < 1.0f)
 		{
-			ad_bullet_dir = qc::aim(G->self.ofs (), G->ad_SPEED_PLAYAIM);
+			ad_bullet_dir = qc::aim(G->self, G->ad_SPEED_PLAYAIM);
 			// else ad_bullet_dir = normalize(v_forward * ad_bullet_speed);
 		}
 		else
@@ -474,7 +474,7 @@ void ad_Particle_Plasma ()
 	// if (self.ad_attack_finished < time) {ad_entity_remove(self, 0.1); return;}
 	if (self->ad_attack_finished < G->time)
 	{
-		qc::ad_entity_remove(G->self.ofs (), 0.100000001f);
+		qc::ad_entity_remove(G->self, 0.100000001f);
 		return;
 	}
 	// if (random() < 0.5 && !ad_ext_dppart) {
@@ -559,7 +559,7 @@ void ad_Touch_PlasmaProjectile ()
 	t1 = qc::ad_check_skycontent(E(G->self)->origin) != 0.0f;
 	if (QI(t1))
 	{
-		qc::ad_entity_remove(G->self.ofs (), 0.100000001f);
+		qc::ad_entity_remove(G->self, 0.100000001f);
 		return;
 	}
 	// if (other == self.owner) return;   // Touching self, do nothing
@@ -580,7 +580,7 @@ void ad_Touch_PlasmaProjectile ()
 	// VR_Proj_Begin(QVR_PROJ_LASER, 0); // Quake VR: every projectile's hit (weapons.qc)
 	qc::VR_Proj_Begin(G->VR_ATT_DAGGER_, 0.0f);
 	// if (VR_ADGun_IsElectric(self)) VR_ADGun_BoltFx(self.origin, self.velocity, ad_TRUE);
-	t1 = qc::VR_ADGun_IsElectric(G->self.ofs ()) != 0.0f;
+	t1 = qc::VR_ADGun_IsElectric(G->self) != 0.0f;
 	if (QI(t1))
 	{
 		qc::VR_ADGun_BoltFx(E(G->self)->origin, E(G->self)->velocity, G->TRUE_);
@@ -636,7 +636,7 @@ void ad_Touch_PlasmaProjectile ()
 		game::self ().set (&qfields::pos1, G->ad_DAMAGE_PLASMA);
 		// if (ad_ai_immunebreakable(self.owner, other)) self.pos1 = '0 0 0';
 	}
-	t1 = qc::ad_ai_immunebreakable(QI(E(G->self)->owner.bits ()), G->other.ofs ()) != 0.0f;
+	t1 = qc::ad_ai_immunebreakable(Ent (QI(E(G->self)->owner.bits ())), G->other) != 0.0f;
 	if (QI(t1))
 	{
 		game::self ().set (&qfields::pos1, glm::vec3(0.0f, 0.0f, 0.0f));
@@ -650,17 +650,17 @@ void ad_Touch_PlasmaProjectile ()
 	if (E(G->self)->pos1.z > 0.0f)
 	{
 		// ad_T_RadiusDamage (self, self.owner, self.pos1_z, world, ad_DAMAGEALL);
-		qc::ad_T_RadiusDamage(G->self.ofs (), QI(E(G->self)->owner.bits ()), E(G->self)->pos1.z, G->world.ofs (), G->FL_CLIENT_);
+		qc::ad_T_RadiusDamage(G->self, Ent (QI(E(G->self)->owner.bits ())), E(G->self)->pos1.z, G->world, G->FL_CLIENT_);
 	}
 	// if (other.takedamage) {
 	if (E(G->other)->takedamage != 0.0f)
 	{
 		// if (ad_ai_immunebreakable(self.owner, other)) {
-		t1 = qc::ad_ai_immunebreakable(QI(E(G->self)->owner.bits ()), G->other.ofs ()) != 0.0f;
+		t1 = qc::ad_ai_immunebreakable(Ent (QI(E(G->self)->owner.bits ())), G->other) != 0.0f;
 		if (QI(t1))
 		{
 			// ad_SpawnExplosion(ad_EXPLODE_BURST_SMOKE, self.origin, ad_SOUND_PLASMA_HIT);
-			qc::ad_SpawnExplosion(G->IID_EARTHQUAKE_, E(G->self)->origin, G->ad_SOUND_PLASMA_HIT);
+			qc::ad_SpawnExplosion(G->IID_EARTHQUAKE_, E(G->self)->origin, Str (G->ad_SOUND_PLASMA_HIT));
 			// ad_SpawnProjectileSmoke(self.origin, 200, 50, 150);
 			qc::ad_SpawnProjectileSmoke(E(G->self)->origin, 200.0f, 50.0f, 150.0f);
 			// if (random() < 0.5) ad_SpawnProjectileSmoke(self.origin, 200, 50, 250);
@@ -680,10 +680,10 @@ void ad_Touch_PlasmaProjectile ()
 		else if (E(G->other)->ad_resist_cells != 0.0f)
 		{
 			// self.dmg = ad_Resist_Damage(other, ad_IT_CELLS, self.dmg);
-			F(OFS_RETURN) = qc::ad_Resist_Damage(G->other.ofs (), G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_, E(G->self)->dmg);
+			F(OFS_RETURN) = qc::ad_Resist_Damage(G->other, G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_, E(G->self)->dmg);
 			game::self ().set (&qfields::dmg, F(OFS_RETURN));
 			// ad_Resist_Plasma(other, self.origin);
-			qc::ad_Resist_Plasma(G->other.ofs (), E(G->self)->origin);
+			qc::ad_Resist_Plasma(G->other, E(G->self)->origin);
 			// else {
 			// if (other.flags & ad_FL_MONSTER) ad_spawn_touchblood (self, other, self.dmg*2);
 		}
@@ -691,12 +691,12 @@ void ad_Touch_PlasmaProjectile ()
 		{
 			if ((float)((int)E(G->other)->flags & (int)G->FL_MONSTER_) != 0.0f)
 			{
-				qc::ad_spawn_touchblood(G->self.ofs (), G->other.ofs (), E(G->self)->dmg * 2.0f);
+				qc::ad_spawn_touchblood(G->self, G->other, E(G->self)->dmg * 2.0f);
 				// else ad_spawn_touchblood (self, other, self.dmg);
 			}
 			else
 			{
-				qc::ad_spawn_touchblood(G->self.ofs (), G->other.ofs (), E(G->self)->dmg);
+				qc::ad_spawn_touchblood(G->self, G->other, E(G->self)->dmg);
 				// if (self.ad_poisonous) self.lip = ad_EXPLODE_POISON_SMALL;
 			}
 			if (E(G->self)->ad_poisonous != 0.0f)
@@ -719,7 +719,7 @@ void ad_Touch_PlasmaProjectile ()
 					// ad_SpawnExplosion(self.lip, self.origin, ad_SOUND_PLASMA_HIT);
 				}
 			}
-			qc::ad_SpawnExplosion(E(G->self)->lip, E(G->self)->origin, G->ad_SOUND_PLASMA_HIT);
+			qc::ad_SpawnExplosion(E(G->self)->lip, E(G->self)->origin, Str (G->ad_SOUND_PLASMA_HIT));
 			// if (other.ad_classgroup == ad_CG_ZOMBIE) self.dmg = ad_DAMAGE_ZOMBIECLASS;
 		}
 		if (E(G->other)->ad_classgroup == G->ad_CG_ZOMBIE)
@@ -734,13 +734,13 @@ void ad_Touch_PlasmaProjectile ()
 		// if (self.dmg > 0) ad_T_Damage (other, self, self.owner, self.dmg, ad_DAMARMOR);
 		if (E(G->self)->dmg > 0.0f)
 		{
-			qc::ad_T_Damage(G->other.ofs (), G->self.ofs (), QI(E(G->self)->owner.bits ()), E(G->self)->dmg, G->TRUE_);
+			qc::ad_T_Damage(G->other, G->self, Ent (QI(E(G->self)->owner.bits ())), E(G->self)->dmg, G->TRUE_);
 		}
 		// if (VR_ADGun_IsElectric(self)) VR_ADGun_BoltShock(ad_tself, ad_vec_x, ad_org, ad_dir);
-		t1 = qc::VR_ADGun_IsElectric(G->self.ofs ()) != 0.0f;
+		t1 = qc::VR_ADGun_IsElectric(G->self) != 0.0f;
 		if (QI(t1))
 		{
-			qc::VR_ADGun_BoltShock(ad_tself, ad_vec.x, ad_org, ad_dir);
+			qc::VR_ADGun_BoltShock(Ent (ad_tself), ad_vec.x, ad_org, ad_dir);
 		}
 		// else {
 		// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
@@ -779,7 +779,7 @@ void ad_Touch_PlasmaProjectile ()
 			game::self ().set (&qfields::lip, G->IID_LAVA_SUPER_NAILGUN_);
 			// ad_SpawnExplosion(self.lip, self.origin, ad_SOUND_PLASMA_HIT);
 		}
-		qc::ad_SpawnExplosion(E(G->self)->lip, E(G->self)->origin, G->ad_SOUND_PLASMA_HIT);
+		qc::ad_SpawnExplosion(E(G->self)->lip, E(G->self)->origin, Str (G->ad_SOUND_PLASMA_HIT));
 		// if (self.ad_classproj == ad_CT_PLAYER && other.ad_reflectplasma) {
 	}
 	if ((E(G->self)->ad_classproj == G->AID_PLASMA_) && E(G->other)->ad_reflectplasma)
@@ -810,7 +810,7 @@ void ad_Touch_PlasmaProjectile ()
 		G->self = Ent (ad_tself);
 	}
 	// ad_entity_remove(self, 1);
-	qc::ad_entity_remove(G->self.ofs (), 1.0f);
+	qc::ad_entity_remove(G->self, 1.0f);
 	// VR_Proj_End();
 	qc::VR_Proj_End();
 	// };
@@ -828,17 +828,17 @@ void ad_launch_plasma (glm::vec3 ad_org, glm::vec3 ad_dir, float ad_proj_type, f
 	// ad_newmis = spawn ();
 	G->ad_newmis = Ent (bi::spawn ().ofs ());
 	// ad_newmis.owner = self;
-	Ent (G->ad_newmis).set (&qfields::owner, G->self);
+	G->ad_newmis.set (&qfields::owner, G->self);
 	// ad_newmis.classname = "proj_plasma"; // obj name, not really used anymore
-	Ent (G->ad_newmis).set (&qfields::classname, game::Str (QSTR(67635, "proj_plasma")));
+	G->ad_newmis.set (&qfields::classname, game::Str (QSTR(67635, "proj_plasma")));
 	// ad_newmis.ad_classtype = ad_CT_PROJ_PLASMA; // Class type number, quick identity
-	Ent (G->ad_newmis).set (&qfields::ad_classtype, G->ad_CT_PROJ_PLASMA);
+	G->ad_newmis.set (&qfields::ad_classtype, G->ad_CT_PROJ_PLASMA);
 	// ad_newmis.ad_classgroup = ad_CG_PROJCELLS; // Ammo type
-	Ent (G->ad_newmis).set (&qfields::ad_classgroup, G->ad_PARTICLE_STYLE_QUAD);
+	G->ad_newmis.set (&qfields::ad_classgroup, G->ad_PARTICLE_STYLE_QUAD);
 	// ad_newmis.ad_classproj = ad_proj_type;  // Monster type number
-	Ent (G->ad_newmis).set (&qfields::ad_classproj, ad_proj_type);
+	G->ad_newmis.set (&qfields::ad_classproj, ad_proj_type);
 	// ad_newmis.ad_attack_speed = ad_proj_speed; // Save for later
-	Ent (G->ad_newmis).set (&qfields::ad_attack_speed, ad_proj_speed);
+	G->ad_newmis.set (&qfields::ad_attack_speed, ad_proj_speed);
 	// if (ad_proj_type == ad_CT_PLAYER) {
 	if (ad_proj_type == G->AID_PLASMA_)
 	{
@@ -846,36 +846,36 @@ void ad_launch_plasma (glm::vec3 ad_org, glm::vec3 ad_dir, float ad_proj_type, f
 		if (G->ad_playerprojsize == 0.0f)
 		{
 			// ad_newmis.movetype = ad_MOVETYPE_FLYMISSILE; // Large collision
-			Ent (G->ad_newmis).set (&qfields::movetype, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+			G->ad_newmis.set (&qfields::movetype, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 			// else ad_newmis.movetype = ad_MOVETYPE_FLY;  // Small collision
 		}
 		else
 		{
-			Ent (G->ad_newmis).set (&qfields::movetype, G->AID_LAVA_NAILS_);
+			G->ad_newmis.set (&qfields::movetype, G->AID_LAVA_NAILS_);
 			// else {
 			// ad_newmis.movetype = ad_MOVETYPE_FLY;
 		}
 	}
 	else
 	{
-		Ent (G->ad_newmis).set (&qfields::movetype, G->AID_LAVA_NAILS_);
+		G->ad_newmis.set (&qfields::movetype, G->AID_LAVA_NAILS_);
 		// if (ad_proj_type != ad_CT_MONGAUNT && ad_proj_type != ad_CT_MONMINOTAUR && ad_proj_type != ad_CT_MONDPRINCE)
 		t0 = QI((ad_proj_type != G->ad_CT_MONGAUNT) && (ad_proj_type != G->ad_CT_MONMINOTAUR));
 		if (QF(t0) && (ad_proj_type != G->ad_CT_MONDPRINCE))
 		{
 			// ad_newmis.effects = ad_EF_DIMLIGHT;
-			Ent (G->ad_newmis).set (&qfields::effects, G->FL_CLIENT_);
+			G->ad_newmis.set (&qfields::effects, G->FL_CLIENT_);
 		}
 		// ad_newmis.solid = ad_SOLID_BBOX; VR_Proj_Mark(ad_newmis); // Quake VR: it meets corpses, gibs, knocked-down bodies (weapons.qc)
 	}
-	Ent (G->ad_newmis).set (&qfields::solid, G->VR_ATT_DAGGER_);
-	qc::VR_Proj_Mark(G->ad_newmis.ofs ());
+	G->ad_newmis.set (&qfields::solid, G->VR_ATT_DAGGER_);
+	qc::VR_Proj_Mark(G->ad_newmis);
 	// ad_newmis.touch = ad_Touch_PlasmaProjectile;
-	Ent (G->ad_newmis).set (&qfields::touch, G->ad_Touch_PlasmaProjectile);
+	G->ad_newmis.set (&qfields::touch, G->ad_Touch_PlasmaProjectile);
 	// ad_newmis.ad_attack_finished = time + ad_LIFE_PROJECTILE;
-	Ent (G->ad_newmis).set (&qfields::ad_attack_finished, G->time + G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	G->ad_newmis.set (&qfields::ad_attack_finished, G->time + G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// ad_newmis.ad_poisonous = ad_newmis.owner.ad_poisonous;
-	Ent (G->ad_newmis).set (&qfields::ad_poisonous, E(E(G->ad_newmis)->owner)->ad_poisonous);
+	G->ad_newmis.set (&qfields::ad_poisonous, E(E(G->ad_newmis)->owner)->ad_poisonous);
 	// if (ad_proj_type == ad_CT_MONARMYPLASMA) {
 	if (ad_proj_type == G->ad_CT_MONARMYPLASMA)
 	{
@@ -1007,7 +1007,7 @@ void ad_launch_plasma (glm::vec3 ad_org, glm::vec3 ad_dir, float ad_proj_type, f
 		F(OFS_RETURN) = qbi::rint(qbi::random() * 360.0f);
 		QSETF(G->ad_newmis, fld::angles_y, 475508, F(OFS_RETURN));
 		// ad_newmis.frame = 3;      // Medium size
-		Ent (G->ad_newmis).set (&qfields::frame, 3.0f);
+		G->ad_newmis.set (&qfields::frame, 3.0f);
 		// else {
 		// setmodel (ad_newmis, ad_MODEL_PROJ_PGPLASMA);
 	}
@@ -1015,7 +1015,7 @@ void ad_launch_plasma (glm::vec3 ad_org, glm::vec3 ad_dir, float ad_proj_type, f
 	{
 		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_PGPLASMA));
 		// ad_newmis.ad_pain_finished = time + 0.1;  // Update model frame every 0.1s
-		Ent (G->ad_newmis).set (&qfields::ad_pain_finished, G->time + 0.100000001f);
+		G->ad_newmis.set (&qfields::ad_pain_finished, G->time + 0.100000001f);
 		// ad_newmis.avelocity = ad_vecrand(0,300,ad_TRUE); // randomize avel
 		QSETV(OFS_RETURN, qc::ad_vecrand(0.0f, 300.0f, G->TRUE_));
 		QSETV3(G->ad_newmis, fld::avelocity, 475523, QV(OFS_RETURN));
@@ -1023,16 +1023,16 @@ void ad_launch_plasma (glm::vec3 ad_org, glm::vec3 ad_dir, float ad_proj_type, f
 		F(OFS_RETURN) = qbi::rint(qbi::random() * 360.0f);
 		QSETF(G->ad_newmis, fld::angles_y, 475528, F(OFS_RETURN));
 		// ad_newmis.frame = 0;      // Start really small
-		Ent (G->ad_newmis).set (&qfields::frame, 0.0f);
+		G->ad_newmis.set (&qfields::frame, 0.0f);
 		// if (VR_ADGun_IsElectric(ad_newmis)) {
 	}
-	t0 = QI(qc::VR_ADGun_IsElectric(G->ad_newmis.ofs ()) != 0.0f);
+	t0 = QI(qc::VR_ADGun_IsElectric(G->ad_newmis) != 0.0f);
 	if (t0)
 	{
 		// VR_ADGun_BoltFx(ad_org, ad_dir, ad_FALSE);
 		qc::VR_ADGun_BoltFx(ad_org, ad_dir, G->cVR_OffHand);
 		// ad_newmis.movetype = ad_MOVETYPE_FLYMISSILE;
-		Ent (G->ad_newmis).set (&qfields::movetype, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+		G->ad_newmis.set (&qfields::movetype, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 	}
 	// if (ad_ext_dppart) {
 	if (G->ad_ext_dppart != 0.0f)
@@ -1041,29 +1041,29 @@ void ad_launch_plasma (glm::vec3 ad_org, glm::vec3 ad_dir, float ad_proj_type, f
 		if (E(G->ad_newmis)->ad_poisonous != 0.0f)
 		{
 			bi::particleeffectnum (Str (G->ad_DPP_TRPOISON));
-			Ent (G->ad_newmis).set (&qfields::ad_traileffectnum, F(OFS_RETURN));
+			G->ad_newmis.set (&qfields::ad_traileffectnum, F(OFS_RETURN));
 			// else ad_newmis.ad_traileffectnum = particleeffectnum(ad_DPP_TRPLASMA);
 		}
 		else
 		{
 			bi::particleeffectnum (Str (G->ad_DPP_TRPLASMA));
-			Ent (G->ad_newmis).set (&qfields::ad_traileffectnum, F(OFS_RETURN));
+			G->ad_newmis.set (&qfields::ad_traileffectnum, F(OFS_RETURN));
 			// ad_newmis.effects = 0;
 		}
-		Ent (G->ad_newmis).set (&qfields::effects, 0.0f);
+		G->ad_newmis.set (&qfields::effects, 0.0f);
 	}
 	// ad_newmis.count = 1 + rint(random()*2); // Default particles
 	t0 = QI(1.0f + qbi::rint(qbi::random() * 2.0f));
-	Ent (G->ad_newmis).set (&qfields::count, QF(t0));
+	G->ad_newmis.set (&qfields::count, QF(t0));
 	// ad_newmis.speed = 0.02;     // Next function interval (very high tick)
-	Ent (G->ad_newmis).set (&qfields::speed, 0.0199999996f);
+	G->ad_newmis.set (&qfields::speed, 0.0199999996f);
 	// ad_newmis.think = ad_Particle_Plasma;   // Particle trail
-	Ent (G->ad_newmis).set (&qfields::think, G->ad_Particle_Plasma);
+	G->ad_newmis.set (&qfields::think, G->ad_Particle_Plasma);
 	// ad_newmis.nextthink = time + ad_newmis.speed;
-	Ent (G->ad_newmis).set (&qfields::nextthink, G->time + E(G->ad_newmis)->speed);
+	G->ad_newmis.set (&qfields::nextthink, G->time + E(G->ad_newmis)->speed);
 	// ad_newmis.velocity = ad_dir * ad_newmis.ad_attack_speed;
 	v0 = ad_dir * E(G->ad_newmis)->ad_attack_speed;
-	Ent (G->ad_newmis).set (&qfields::velocity, v0);
+	G->ad_newmis.set (&qfields::velocity, v0);
 	// if (ad_proj_type != ad_CT_PLAYER) ad_newmis.angles = vectoangles(ad_dir);
 	if (ad_proj_type != G->AID_PLASMA_)
 	{
@@ -1088,7 +1088,7 @@ void ad_Think_Projectile ()
 	// if (self.ad_attack_lifetime < time) {ad_entity_remove(self, 0.1); return;}
 	if (self->ad_attack_lifetime < G->time)
 	{
-		qc::ad_entity_remove(G->self.ofs (), 0.100000001f);
+		qc::ad_entity_remove(G->self, 0.100000001f);
 		return;
 	}
 	// self.flags = self.flags - (self.flags & ad_FL_ONGROUND);
@@ -1124,7 +1124,7 @@ void ad_Touch_Projectile ()
 	t1 = qc::ad_check_skycontent(E(G->self)->origin) != 0.0f;
 	if (QI(t1))
 	{
-		qc::ad_entity_remove(G->self.ofs (), 0.100000001f);
+		qc::ad_entity_remove(G->self, 0.100000001f);
 		return;
 	}
 	// if (other == self.owner) return;   // no touching self
@@ -1165,12 +1165,12 @@ void ad_Touch_Projectile ()
 		if (E(G->self)->ad_attack_ricochet > 0.0f)
 		{
 			// sound (self, ad_CHAN_WEAPON, ad_SOUND_LASER_RIC, 1, ad_ATTN_STATIC);
-			qc::sound(G->self.ofs (), G->TRUE_, G->ad_SOUND_LASER_RIC, 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::sound(G->self, G->TRUE_, Str (G->ad_SOUND_LASER_RIC), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 			// else sound (self, ad_CHAN_WEAPON, ad_SOUND_LASER_HIT, 1, ad_ATTN_STATIC);
 		}
 		else
 		{
-			qc::sound(G->self.ofs (), G->TRUE_, G->ad_SOUND_LASER_HIT, 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::sound(G->self, G->TRUE_, Str (G->ad_SOUND_LASER_HIT), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 			// else if (self.ad_classtype == ad_CT_PROJ_GROCK) {
 		}
 	}
@@ -1186,22 +1186,22 @@ void ad_Touch_Projectile ()
 		// if (self.lip < 0.25) sound (self, ad_CHAN_WEAPON, ad_SOUND_IMP_ROCK1, self.volume, ad_ATTN_BREAK);
 		if (E(G->self)->lip < 0.25f)
 		{
-			qc::sound(G->self.ofs (), G->TRUE_, G->ad_SOUND_IMP_ROCK1, E(G->self)->volume, G->VR_ATT_DAGGER_);
+			qc::sound(G->self, G->TRUE_, Str (G->ad_SOUND_IMP_ROCK1), E(G->self)->volume, G->VR_ATT_DAGGER_);
 			// else if (self.lip < 0.5) sound (self, ad_CHAN_WEAPON, ad_SOUND_IMP_ROCK2, self.volume, ad_ATTN_BREAK);
 		}
 		else if (E(G->self)->lip < 0.5f)
 		{
-			qc::sound(G->self.ofs (), G->TRUE_, G->ad_SOUND_IMP_ROCK2, E(G->self)->volume, G->VR_ATT_DAGGER_);
+			qc::sound(G->self, G->TRUE_, Str (G->ad_SOUND_IMP_ROCK2), E(G->self)->volume, G->VR_ATT_DAGGER_);
 			// else if (self.lip < 0.75) sound (self, ad_CHAN_WEAPON, ad_SOUND_IMP_ROCK3, self.volume, ad_ATTN_BREAK);
 		}
 		else if (E(G->self)->lip < 0.75f)
 		{
-			qc::sound(G->self.ofs (), G->TRUE_, G->ad_SOUND_IMP_ROCK3, E(G->self)->volume, G->VR_ATT_DAGGER_);
+			qc::sound(G->self, G->TRUE_, Str (G->ad_SOUND_IMP_ROCK3), E(G->self)->volume, G->VR_ATT_DAGGER_);
 			// else sound (self, ad_CHAN_WEAPON, ad_SOUND_IMP_ROCK4, self.volume, ad_ATTN_BREAK);
 		}
 		else
 		{
-			qc::sound(G->self.ofs (), G->TRUE_, G->ad_SOUND_IMP_ROCK4, E(G->self)->volume, G->VR_ATT_DAGGER_);
+			qc::sound(G->self, G->TRUE_, Str (G->ad_SOUND_IMP_ROCK4), E(G->self)->volume, G->VR_ATT_DAGGER_);
 			// if (other.takedamage) {
 		}
 	}
@@ -1246,12 +1246,12 @@ void ad_Touch_Projectile ()
 			t1 = qbi::random() < 0.300000012f;
 			if (QI(t1))
 			{
-				qc::sound(G->self.ofs (), G->TRUE_, QSTR(67636, "weapons/bolt_hit1.wav"), 1.0f, G->TRUE_);
+				qc::sound(G->self, G->TRUE_, Str (QSTR(67636, "weapons/bolt_hit1.wav")), 1.0f, G->TRUE_);
 				// else sound (self, ad_CHAN_WEAPON, "weapons/bolt_hit4.wav", 1, ad_ATTN_NORM);
 			}
 			else
 			{
-				qc::sound(G->self.ofs (), G->TRUE_, QSTR(67637, "weapons/bolt_hit4.wav"), 1.0f, G->TRUE_);
+				qc::sound(G->self, G->TRUE_, Str (QSTR(67637, "weapons/bolt_hit4.wav")), 1.0f, G->TRUE_);
 				// if (other.ad_classtype == self.owner.ad_classtype) self.dmg = ad_DAMAGE_BOLT0;
 			}
 			t2 = E(E(G->self)->owner)->ad_classtype;
@@ -1282,7 +1282,7 @@ void ad_Touch_Projectile ()
 			else if (E(G->self)->ad_classtype == G->ad_CT_PROJ_FLESH)
 			{
 				// sound (self, ad_CHAN_WEAPON, "zombie/z_hit.wav", 1, ad_ATTN_NORM);
-				qc::sound(G->self.ofs (), G->TRUE_, QSTR(55623, "zombie/z_hit.wav"), 1.0f, G->TRUE_);
+				qc::sound(G->self, G->TRUE_, Str (QSTR(55623, "zombie/z_hit.wav")), 1.0f, G->TRUE_);
 				// self.dmg = ad_DAMAGE_FLESH;
 				game::self ().set (&qfields::dmg, G->MOVETYPE_BOUNCE_);
 				// else if (self.ad_classtype == ad_CT_PROJ_SCORP) {
@@ -1323,7 +1323,7 @@ void ad_Touch_Projectile ()
 				// if (ad_ai_immunebreakable(self.owner, other)) {
 			}
 		}
-		t1 = qc::ad_ai_immunebreakable(QI(E(G->self)->owner.bits ()), G->other.ofs ()) != 0.0f;
+		t1 = qc::ad_ai_immunebreakable(Ent (QI(E(G->self)->owner.bits ())), G->other) != 0.0f;
 		if (QI(t1))
 		{
 			// self.dmg = self.ad_classgroup = 0;
@@ -1351,7 +1351,7 @@ void ad_Touch_Projectile ()
 		}
 		if (E(G->self)->ad_poisonous == G->TRUE_)
 		{
-			qc::ad_PoisonDeBuff(G->other.ofs ());
+			qc::ad_PoisonDeBuff(G->other);
 		}
 		// if (self.ad_classgroup == ad_CG_PROJNAILS && other.ad_resist_nails != 0) {
 		t1 = E(G->self)->ad_classgroup == G->ad_CG_PROJNAILS;
@@ -1362,10 +1362,10 @@ void ad_Touch_Projectile ()
 		if (t1 && t2)
 		{
 			// self.dmg = ad_Resist_Damage(other, ad_IT_NAILS, self.dmg);
-			F(OFS_RETURN) = qc::ad_Resist_Damage(G->other.ofs (), G->FL_ONGROUND_, E(G->self)->dmg);
+			F(OFS_RETURN) = qc::ad_Resist_Damage(G->other, G->FL_ONGROUND_, E(G->self)->dmg);
 			game::self ().set (&qfields::dmg, F(OFS_RETURN));
 			// ad_Resist_Nails(other, self.origin);
-			qc::ad_Resist_Nails(G->other.ofs (), E(G->self)->origin);
+			qc::ad_Resist_Nails(G->other, E(G->self)->origin);
 			// self.ad_projeffect = 0;
 			game::self ().set (&qfields::ad_projeffect, 0.0f);
 			// if (other.ad_reflectnails && random() < other.ad_resist_nails) {
@@ -1412,9 +1412,9 @@ void ad_Touch_Projectile ()
 		if (E(G->self)->dmg > 0.0f)
 		{
 			// ad_spawn_touchblood (self, other, self.dmg);
-			qc::ad_spawn_touchblood(G->self.ofs (), G->other.ofs (), E(G->self)->dmg);
+			qc::ad_spawn_touchblood(G->self, G->other, E(G->self)->dmg);
 			// ad_T_Damage (other, self, self.owner, self.dmg, ad_DAMARMOR);
-			qc::ad_T_Damage(G->other.ofs (), G->self.ofs (), QI(E(G->self)->owner.bits ()), E(G->self)->dmg, G->TRUE_);
+			qc::ad_T_Damage(G->other, G->self, Ent (QI(E(G->self)->owner.bits ())), E(G->self)->dmg, G->TRUE_);
 		}
 		// if (self.ad_projeffect & ad_IT_ARTPIERCE) {
 		if ((float)((int)E(G->self)->ad_projeffect & (int)G->QVR_VRBITS0_MAINHAND_PRIMARY_) != 0.0f)
@@ -1424,7 +1424,7 @@ void ad_Touch_Projectile ()
 			if (QI(t1))
 			{
 				t1 = qc::ad_crandom() * 100.0f;
-				qc::ad_SpawnMeatSpray(G->self.ofs (), G->other.ofs (), t1);
+				qc::ad_SpawnMeatSpray(G->self, G->other, t1);
 			}
 			// self.movetype = ad_MOVETYPE_FLY;
 			game::self ().set (&qfields::movetype, G->AID_LAVA_NAILS_);
@@ -1558,31 +1558,31 @@ void ad_Touch_Projectile ()
 			if (E(G->self)->ad_classtype == G->ad_CT_PROJ_FLESH)
 			{
 				// sound (self, ad_CHAN_WEAPON, "zombie/z_miss.wav", 1, ad_ATTN_NORM);
-				qc::sound(G->self.ofs (), G->TRUE_, QSTR(55197, "zombie/z_miss.wav"), 1.0f, G->TRUE_);
+				qc::sound(G->self, G->TRUE_, Str (QSTR(55197, "zombie/z_miss.wav")), 1.0f, G->TRUE_);
 				// else if (self.ad_classtype == ad_CT_PROJ_SPID)
 			}
 			else if (E(G->self)->ad_classtype == G->ad_CT_PROJ_SPID)
 			{
 				// sound (self, ad_CHAN_WEAPON, "spider/miss.wav", 1, ad_ATTN_NORM);
-				qc::sound(G->self.ofs (), G->TRUE_, QSTR(67638, "spider/miss.wav"), 1.0f, G->TRUE_);
+				qc::sound(G->self, G->TRUE_, Str (QSTR(67638, "spider/miss.wav")), 1.0f, G->TRUE_);
 				// else if (self.ad_classtype == ad_CT_PROJ_SWAMP)
 			}
 			else if (E(G->self)->ad_classtype == G->ad_CT_PROJ_SWAMP)
 			{
 				// sound (self, ad_CHAN_WEAPON, "swampling/miss.wav", 1, ad_ATTN_NORM);
-				qc::sound(G->self.ofs (), G->TRUE_, QSTR(67639, "swampling/miss.wav"), 1.0f, G->TRUE_);
+				qc::sound(G->self, G->TRUE_, Str (QSTR(67639, "swampling/miss.wav")), 1.0f, G->TRUE_);
 				// else if (self.ad_classtype == ad_CT_PROJ_VORE)
 			}
 			else if (E(G->self)->ad_classtype == G->ad_CT_PROJ_VORE)
 			{
 				// sound (self, ad_CHAN_WEAPON, "voreling/miss.wav", 1, ad_ATTN_NORM);
-				qc::sound(G->self.ofs (), G->TRUE_, QSTR(67640, "voreling/miss.wav"), 1.0f, G->TRUE_);
+				qc::sound(G->self, G->TRUE_, Str (QSTR(67640, "voreling/miss.wav")), 1.0f, G->TRUE_);
 				// else if (self.ad_classtype == ad_CT_PROJ_ELF)
 			}
 			else if (E(G->self)->ad_classtype == G->ad_CT_PROJ_ELF)
 			{
 				// sound (self, ad_CHAN_WEAPON, "xmas/elf/miss.wav", 1, ad_ATTN_NORM);
-				qc::sound(G->self.ofs (), G->TRUE_, QSTR(67641, "xmas/elf/miss.wav"), 1.0f, G->TRUE_);
+				qc::sound(G->self, G->TRUE_, Str (QSTR(67641, "xmas/elf/miss.wav")), 1.0f, G->TRUE_);
 				// else if (self.ad_classtype == ad_CT_PROJ_BOLT1) {
 			}
 			else if (E(G->self)->ad_classtype == G->ad_CT_PROJ_BOLT1)
@@ -1591,12 +1591,12 @@ void ad_Touch_Projectile ()
 				t1 = qbi::random() < 0.5f;
 				if (QI(t1))
 				{
-					qc::sound(G->self.ofs (), G->TRUE_, QSTR(67642, "weapons/bolt_hit2.wav"), 1.0f, G->TRUE_);
+					qc::sound(G->self, G->TRUE_, Str (QSTR(67642, "weapons/bolt_hit2.wav")), 1.0f, G->TRUE_);
 					// else sound (self, ad_CHAN_WEAPON, "weapons/bolt_hit3.wav", 1, ad_ATTN_NORM);
 				}
 				else
 				{
-					qc::sound(G->self.ofs (), G->TRUE_, QSTR(67643, "weapons/bolt_hit3.wav"), 1.0f, G->TRUE_);
+					qc::sound(G->self, G->TRUE_, Str (QSTR(67643, "weapons/bolt_hit3.wav")), 1.0f, G->TRUE_);
 					// self.velocity = self.avelocity = '0 0 0';
 				}
 			}
@@ -1693,7 +1693,7 @@ void ad_Touch_Projectile ()
 		qc::WriteCoord(G->cVR_OffHand, E(G->self)->origin.z);
 		// ad_entity_remove(self,2);
 	}
-	qc::ad_entity_remove(G->self.ofs (), 2.0f);
+	qc::ad_entity_remove(G->self, 2.0f);
 	// VR_Proj_End();
 	qc::VR_Proj_End();
 	// };
@@ -1713,11 +1713,11 @@ void ad_launch_projectile (glm::vec3 ad_org, glm::vec3 ad_dir, float ad_proj_typ
 	// ad_newmis = spawn ();
 	G->ad_newmis = Ent (bi::spawn ().ofs ());
 	// ad_newmis.owner = self;
-	Ent (G->ad_newmis).set (&qfields::owner, G->self);
+	G->ad_newmis.set (&qfields::owner, G->self);
 	// ad_newmis.classname = "proj_nail";  // obj name, not really used anymore
-	Ent (G->ad_newmis).set (&qfields::classname, game::Str (QSTR(67644, "proj_nail")));
+	G->ad_newmis.set (&qfields::classname, game::Str (QSTR(67644, "proj_nail")));
 	// ad_newmis.ad_classtype = ad_proj_type;  // Class type number, quick identity
-	Ent (G->ad_newmis).set (&qfields::ad_classtype, ad_proj_type);
+	G->ad_newmis.set (&qfields::ad_classtype, ad_proj_type);
 	// if (ad_newmis.ad_classtype == ad_CT_PROJ_NG || ad_newmis.ad_classtype == ad_CT_PROJ_SNG)
 	t0 = QI(E(G->ad_newmis)->ad_classtype == G->ad_CT_PROJ_NG);
 	if (!t0)
@@ -1727,12 +1727,12 @@ void ad_launch_projectile (glm::vec3 ad_org, glm::vec3 ad_dir, float ad_proj_typ
 	if (QF(t0) || t1)
 	{
 		// ad_newmis.ad_classgroup = ad_CG_PROJNAILS; // Ammo type
-		Ent (G->ad_newmis).set (&qfields::ad_classgroup, G->ad_CG_PROJNAILS);
+		G->ad_newmis.set (&qfields::ad_classgroup, G->ad_CG_PROJNAILS);
 		// else ad_newmis.ad_classgroup = ad_CG_PROJALL; // Ammo type (default)
 	}
 	else
 	{
-		Ent (G->ad_newmis).set (&qfields::ad_classgroup, G->ad_CG_PROJALL);
+		G->ad_newmis.set (&qfields::ad_classgroup, G->ad_CG_PROJALL);
 		// if (self.ad_classtype == ad_CT_PLAYER) {
 	}
 	if (self->ad_classtype == G->AID_PLASMA_)
@@ -1741,12 +1741,12 @@ void ad_launch_projectile (glm::vec3 ad_org, glm::vec3 ad_dir, float ad_proj_typ
 		if (G->ad_playerprojsize == 0.0f)
 		{
 			// ad_newmis.movetype = ad_MOVETYPE_FLYMISSILE; // Large collision
-			Ent (G->ad_newmis).set (&qfields::movetype, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+			G->ad_newmis.set (&qfields::movetype, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 			// else ad_newmis.movetype = ad_MOVETYPE_FLY;  // Small collision
 		}
 		else
 		{
-			Ent (G->ad_newmis).set (&qfields::movetype, G->AID_LAVA_NAILS_);
+			G->ad_newmis.set (&qfields::movetype, G->AID_LAVA_NAILS_);
 			// if (self.ad_moditems & ad_IT_ARTPIERCE && ad_newmis.ad_classgroup == ad_CG_PROJNAILS) {
 		}
 		t0 = QI((float)((int)self->ad_moditems & (int)G->QVR_VRBITS0_MAINHAND_PRIMARY_));
@@ -1758,41 +1758,41 @@ void ad_launch_projectile (glm::vec3 ad_org, glm::vec3 ad_dir, float ad_proj_typ
 		if (QF(t0) && t1)
 		{
 			// ad_newmis.ad_projeffect = ad_IT_ARTPIERCE;
-			Ent (G->ad_newmis).set (&qfields::ad_projeffect, G->QVR_VRBITS0_MAINHAND_PRIMARY_);
+			G->ad_newmis.set (&qfields::ad_projeffect, G->QVR_VRBITS0_MAINHAND_PRIMARY_);
 		}
 		// else if (ad_proj_type == ad_CT_PROJ_LASER) {
 	}
 	else if (ad_proj_type == G->ad_CT_PROJ_LASER)
 	{
 		// ad_newmis.movetype = ad_MOVETYPE_FLY;
-		Ent (G->ad_newmis).set (&qfields::movetype, G->AID_LAVA_NAILS_);
+		G->ad_newmis.set (&qfields::movetype, G->AID_LAVA_NAILS_);
 		// ad_newmis.effects = ad_EF_DIMLIGHT;
-		Ent (G->ad_newmis).set (&qfields::effects, G->FL_CLIENT_);
+		G->ad_newmis.set (&qfields::effects, G->FL_CLIENT_);
 		// else if (ad_proj_type == ad_CT_PROJ_BOLT1) {
 	}
 	else if (ad_proj_type == G->ad_CT_PROJ_BOLT1)
 	{
 		// ad_newmis.movetype = ad_MOVETYPE_FLY;
-		Ent (G->ad_newmis).set (&qfields::movetype, G->AID_LAVA_NAILS_);
+		G->ad_newmis.set (&qfields::movetype, G->AID_LAVA_NAILS_);
 		// ad_newmis.ad_bodyfadeaway = ad_TRUE;
-		Ent (G->ad_newmis).set (&qfields::ad_bodyfadeaway, G->TRUE_);
+		G->ad_newmis.set (&qfields::ad_bodyfadeaway, G->TRUE_);
 		// else ad_newmis.movetype = ad_MOVETYPE_FLYMISSILE;
 	}
 	else
 	{
-		Ent (G->ad_newmis).set (&qfields::movetype, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+		G->ad_newmis.set (&qfields::movetype, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 		// ad_newmis.solid = ad_SOLID_BBOX; VR_Proj_Mark(ad_newmis); // Quake VR: it meets corpses, gibs, knocked-down bodies (weapons.qc)
 	}
-	Ent (G->ad_newmis).set (&qfields::solid, G->VR_ATT_DAGGER_);
-	qc::VR_Proj_Mark(G->ad_newmis.ofs ());
+	G->ad_newmis.set (&qfields::solid, G->VR_ATT_DAGGER_);
+	qc::VR_Proj_Mark(G->ad_newmis);
 	// ad_newmis.touch = ad_Touch_Projectile;
-	Ent (G->ad_newmis).set (&qfields::touch, G->ad_Touch_Projectile);
+	G->ad_newmis.set (&qfields::touch, G->ad_Touch_Projectile);
 	// ad_newmis.nextthink = time + ad_LIFE_PROJECTILE;
-	Ent (G->ad_newmis).set (&qfields::nextthink, G->time + G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	G->ad_newmis.set (&qfields::nextthink, G->time + G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// ad_newmis.think = ad_SUB_Remove;
-	Ent (G->ad_newmis).set (&qfields::think, G->ad_SUB_Remove);
+	G->ad_newmis.set (&qfields::think, G->ad_SUB_Remove);
 	// ad_newmis.ad_poisonous = ad_newmis.owner.ad_poisonous;
-	Ent (G->ad_newmis).set (&qfields::ad_poisonous, E(E(G->ad_newmis)->owner)->ad_poisonous);
+	G->ad_newmis.set (&qfields::ad_poisonous, E(E(G->ad_newmis)->owner)->ad_poisonous);
 	// if (ad_proj_type == ad_CT_PROJ_NG) setmodel (ad_newmis, ad_MODEL_PROJ_NG);
 	if (ad_proj_type == G->ad_CT_PROJ_NG)
 	{
@@ -1847,15 +1847,15 @@ void ad_launch_projectile (glm::vec3 ad_org, glm::vec3 ad_dir, float ad_proj_typ
 		// setmodel (ad_newmis, ad_MODEL_PROJ_DLORD1);
 		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_DLORD1));
 		// if (ad_visible(self.enemy)) {
-		t0 = QI(qc::ad_visible(QI(self->enemy.bits ())) != 0.0f);
+		t0 = QI(qc::ad_visible(self->enemy) != 0.0f);
 		if (t0)
 		{
 			// ad_newmis.enemy = self.enemy;
-			Ent (G->ad_newmis).set (&qfields::enemy, self->enemy);
+			G->ad_newmis.set (&qfields::enemy, self->enemy);
 			// ad_newmis.nextthink = time + 0.1;
-			Ent (G->ad_newmis).set (&qfields::nextthink, G->time + 0.100000001f);
+			G->ad_newmis.set (&qfields::nextthink, G->time + 0.100000001f);
 			// ad_newmis.think = self.ad_th_updmissile;
-			Ent (G->ad_newmis).set (&qfields::think, self->ad_th_updmissile);
+			G->ad_newmis.set (&qfields::think, self->ad_th_updmissile);
 		}
 		// else if (ad_proj_type == ad_CT_PROJ_LASER || ad_proj_type == ad_CT_PROJ_RICLASER) {
 	}
@@ -1865,15 +1865,15 @@ void ad_launch_projectile (glm::vec3 ad_org, glm::vec3 ad_dir, float ad_proj_typ
 		if (ad_proj_type == G->ad_CT_PROJ_RICLASER)
 		{
 			// ad_newmis.ad_attack_ricochet = 3;
-			Ent (G->ad_newmis).set (&qfields::ad_attack_ricochet, 3.0f);
+			G->ad_newmis.set (&qfields::ad_attack_ricochet, 3.0f);
 			// ad_newmis.dmg = ad_DAMAGE_LASER;
-			Ent (G->ad_newmis).set (&qfields::dmg, G->VR_GRAB_AMMO_POUCH_);
+			G->ad_newmis.set (&qfields::dmg, G->VR_GRAB_AMMO_POUCH_);
 			// ad_newmis.ad_attack_lifetime = time + ad_LIFE_PROJECTILE;
-			Ent (G->ad_newmis).set (&qfields::ad_attack_lifetime, G->time + G->QVR_HS_RIGHT_HIP_HOLSTER_);
+			G->ad_newmis.set (&qfields::ad_attack_lifetime, G->time + G->QVR_HS_RIGHT_HIP_HOLSTER_);
 			// ad_newmis.nextthink = time + 0.1;
-			Ent (G->ad_newmis).set (&qfields::nextthink, G->time + 0.100000001f);
+			G->ad_newmis.set (&qfields::nextthink, G->time + 0.100000001f);
 			// ad_newmis.think = ad_Think_Projectile;
-			Ent (G->ad_newmis).set (&qfields::think, G->ad_Think_Projectile);
+			G->ad_newmis.set (&qfields::think, G->ad_Think_Projectile);
 		}
 		// if (ad_newmis.ad_poisonous) setmodel (ad_newmis, ad_MODEL_PROJ_LASERGRN);
 		if (E(G->ad_newmis)->ad_poisonous != 0.0f)
@@ -1892,16 +1892,16 @@ void ad_launch_projectile (glm::vec3 ad_org, glm::vec3 ad_dir, float ad_proj_typ
 			if (E(G->ad_newmis)->ad_poisonous != 0.0f)
 			{
 				bi::particleeffectnum (Str (G->ad_DPP_TRPOISON));
-				Ent (G->ad_newmis).set (&qfields::ad_traileffectnum, F(OFS_RETURN));
+				G->ad_newmis.set (&qfields::ad_traileffectnum, F(OFS_RETURN));
 				// else ad_newmis.ad_traileffectnum = particleeffectnum(ad_DPP_TRLASER);
 			}
 			else
 			{
 				bi::particleeffectnum (Str (G->ad_DPP_TRLASER));
-				Ent (G->ad_newmis).set (&qfields::ad_traileffectnum, F(OFS_RETURN));
+				G->ad_newmis.set (&qfields::ad_traileffectnum, F(OFS_RETURN));
 				// ad_newmis.effects = 0; // Remove any glows
 			}
-			Ent (G->ad_newmis).set (&qfields::effects, 0.0f);
+			G->ad_newmis.set (&qfields::effects, 0.0f);
 		}
 		// else if (ad_proj_type == ad_CT_PROJ_WBONE) {
 	}
@@ -1960,7 +1960,7 @@ void ad_launch_projectile (glm::vec3 ad_org, glm::vec3 ad_dir, float ad_proj_typ
 		if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 		{
 			// ad_newmis.ad_classtype = ad_CT_PROJ_BLBOLT2;
-			Ent (G->ad_newmis).set (&qfields::ad_classtype, G->ad_CT_PROJ_BLBOLT2);
+			G->ad_newmis.set (&qfields::ad_classtype, G->ad_CT_PROJ_BLBOLT2);
 			// setmodel (ad_newmis, ad_MODEL_PROJ_BLORDBOLT2);
 			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_BLORDBOLT2));
 			// else setmodel (ad_newmis, ad_MODEL_PROJ_BLORDBOLT1);
@@ -1986,18 +1986,18 @@ void ad_launch_projectile (glm::vec3 ad_org, glm::vec3 ad_dir, float ad_proj_typ
 			// ad_newmis.frame = rint(random()*9);
 		}
 		F(OFS_RETURN) = qbi::rint(qbi::random() * 9.0f);
-		Ent (G->ad_newmis).set (&qfields::frame, F(OFS_RETURN));
+		G->ad_newmis.set (&qfields::frame, F(OFS_RETURN));
 		// ad_newmis.avelocity = ad_vecrand(0,200,ad_TRUE);
 		QSETV(OFS_RETURN, qc::ad_vecrand(0.0f, 200.0f, G->TRUE_));
 		QSETV3(G->ad_newmis, fld::avelocity, 476607, QV(OFS_RETURN));
 	}
 	// ad_newmis.ad_attack_speed = ad_proj_speed;
-	Ent (G->ad_newmis).set (&qfields::ad_attack_speed, ad_proj_speed);
+	G->ad_newmis.set (&qfields::ad_attack_speed, ad_proj_speed);
 	// ad_newmis.finalangle = ad_dir;
-	Ent (G->ad_newmis).set (&qfields::finalangle, ad_dir);
+	G->ad_newmis.set (&qfields::finalangle, ad_dir);
 	// ad_newmis.velocity = ad_newmis.finalangle * ad_newmis.ad_attack_speed;
 	v0 = E(G->ad_newmis)->finalangle * E(G->ad_newmis)->ad_attack_speed;
-	Ent (G->ad_newmis).set (&qfields::velocity, v0);
+	G->ad_newmis.set (&qfields::velocity, v0);
 	// ad_newmis.angles = vectoangles(ad_newmis.finalangle);
 	bi::vectoangles (E(G->ad_newmis)->finalangle);
 	QSETV3(G->ad_newmis, fld::angles, 476620, QV(OFS_RETURN));
@@ -2024,7 +2024,7 @@ void ad_Touch_HomingMissile ()
 	t0 = qc::ad_check_skycontent(E(G->self)->origin) != 0.0f;
 	if (QI(t0))
 	{
-		qc::ad_entity_remove(G->self.ofs (), 0.100000001f);
+		qc::ad_entity_remove(G->self, 0.100000001f);
 		return;
 	}
 	// if (other.solid == ad_SOLID_TRIGGER) return; // trigger field, do nothing
@@ -2035,11 +2035,11 @@ void ad_Touch_HomingMissile ()
 	// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // Quake VR: every projectile's hit (weapons.qc)
 	qc::VR_Proj_Begin(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
 	// if (ad_ai_immunebreakable(self.ad_oldenemy, other)) {
-	t0 = qc::ad_ai_immunebreakable(QI(E(G->self)->ad_oldenemy.bits ()), G->other.ofs ()) != 0.0f;
+	t0 = qc::ad_ai_immunebreakable(Ent (QI(E(G->self)->ad_oldenemy.bits ())), G->other) != 0.0f;
 	if (QI(t0))
 	{
 		// ad_SpawnExplosion(ad_EXPLODE_BURST_SMOKE,self.origin,ad_SOUND_RESIST_ROCKET);
-		qc::ad_SpawnExplosion(G->IID_EARTHQUAKE_, E(G->self)->origin, G->ad_SOUND_RESIST_ROCKET);
+		qc::ad_SpawnExplosion(G->IID_EARTHQUAKE_, E(G->self)->origin, Str (G->ad_SOUND_RESIST_ROCKET));
 		// ad_SpawnProjectileSmoke(self.origin, 200, 50, 150);
 		qc::ad_SpawnProjectileSmoke(E(G->self)->origin, 200.0f, 50.0f, 150.0f);
 		// ad_SpawnProjectileSmoke(self.origin, 200, 50, 250);
@@ -2051,7 +2051,7 @@ void ad_Touch_HomingMissile ()
 	}
 	else
 	{
-		t0 = qc::ad_ai_foundbreakable(QI(E(G->self)->ad_oldenemy.bits ()), G->other.ofs (), G->TRUE_);
+		t0 = qc::ad_ai_foundbreakable(Ent (QI(E(G->self)->ad_oldenemy.bits ())), G->other, G->TRUE_);
 		t1 = t0 != 0.0f;
 		if (QI(t1))
 		{
@@ -2060,14 +2060,14 @@ void ad_Touch_HomingMissile ()
 		if (t0 && t1)
 		{
 			// ad_trigger_ent(other, self.ad_oldenemy);
-			qc::ad_trigger_ent(G->other.ofs (), QI(E(G->self)->ad_oldenemy.bits ()));
+			qc::ad_trigger_ent(G->other, Ent (QI(E(G->self)->ad_oldenemy.bits ())));
 			// else {
 			// if (other.ad_classgroup == ad_CG_ZOMBIE)
 		}
 		else if (E(G->other)->ad_classgroup == G->ad_CG_ZOMBIE)
 		{
 			// ad_T_Damage (other, world, world, ad_DAMAGE_ZOMBIECLASS, ad_NOARMOR);
-			qc::ad_T_Damage(G->other.ofs (), G->world.ofs (), G->world.ofs (), G->TOOCLOSE_CHARMER_DISTANCE_, G->VR_ATT_DAGGER_);
+			qc::ad_T_Damage(G->other, G->world, G->world, G->TOOCLOSE_CHARMER_DISTANCE_, G->VR_ATT_DAGGER_);
 			// else {
 			// self.pos1 = '0 0 0';
 		}
@@ -2104,7 +2104,7 @@ void ad_Touch_HomingMissile ()
 			if (E(G->other)->ad_resist_rockets != 0.0f)
 			{
 				// self.dmg = ad_Resist_Damage(other, ad_IT_ROCKETS, self.dmg);
-				F(OFS_RETURN) = qc::ad_Resist_Damage(G->other.ofs (), G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_, E(G->self)->dmg);
+				F(OFS_RETURN) = qc::ad_Resist_Damage(G->other, G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_, E(G->self)->dmg);
 				game::self ().set (&qfields::dmg, F(OFS_RETURN));
 			}
 			// if (other.flags & ad_FL_CLIENT && other.ad_moditems & ad_IT_ARTBLASTBELT) {
@@ -2117,7 +2117,7 @@ void ad_Touch_HomingMissile ()
 			if (t0 && t1)
 			{
 				// ad_PlayBlastBeltSound(other); // Play impact sound
-				qc::ad_PlayBlastBeltSound(G->other.ofs ());
+				qc::ad_PlayBlastBeltSound(G->other);
 				// if (other.health > 0) {
 				if (E(G->other)->health > 0.0f)
 				{
@@ -2125,20 +2125,20 @@ void ad_Touch_HomingMissile ()
 					if (E(G->self)->dmg <= 0.0f && E(G->self)->pos1.z > 0.0f)
 					{
 						// ad_T_Damage (other, self, self.ad_oldenemy, self.pos1_z*ad_ART_BLASTBELT_DD, ad_DAMARMOR);
-						qc::ad_T_Damage(G->other.ofs (), G->self.ofs (), QI(E(G->self)->ad_oldenemy.bits ()), E(G->self)->pos1.z * G->cVR_Forcegrab_AfterFoe, G->TRUE_);
+						qc::ad_T_Damage(G->other, G->self, Ent (QI(E(G->self)->ad_oldenemy.bits ())), E(G->self)->pos1.z * G->cVR_Forcegrab_AfterFoe, G->TRUE_);
 						// else if (self.dmg > 0)
 					}
 					else if (E(G->self)->dmg > 0.0f)
 					{
 						// ad_T_Damage (other, self, self.ad_oldenemy, self.dmg*ad_ART_BLASTBELT_DD, ad_DAMARMOR);
-						qc::ad_T_Damage(G->other.ofs (), G->self.ofs (), QI(E(G->self)->ad_oldenemy.bits ()), E(G->self)->dmg * G->cVR_Forcegrab_AfterFoe, G->TRUE_);
+						qc::ad_T_Damage(G->other, G->self, Ent (QI(E(G->self)->ad_oldenemy.bits ())), E(G->self)->dmg * G->cVR_Forcegrab_AfterFoe, G->TRUE_);
 					}
 					// if (self.pos1_z > 0)
 				}
 				if (E(G->self)->pos1.z > 0.0f)
 				{
 					// ad_T_RadiusDamage (self, self.ad_oldenemy, self.pos1_z, self.ad_oldenemy, ad_IGNORECLASS);
-					qc::ad_T_RadiusDamage(G->self.ofs (), QI(E(G->self)->ad_oldenemy.bits ()), E(G->self)->pos1.z, QI(E(G->self)->ad_oldenemy.bits ()), G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
+					qc::ad_T_RadiusDamage(G->self, Ent (QI(E(G->self)->ad_oldenemy.bits ())), E(G->self)->pos1.z, Ent (QI(E(G->self)->ad_oldenemy.bits ())), G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
 				}
 				// else {
 				// if (self.dmg > 0 && other.health > 0)
@@ -2148,26 +2148,26 @@ void ad_Touch_HomingMissile ()
 				if (E(G->self)->dmg > 0.0f && E(G->other)->health > 0.0f)
 				{
 					// ad_T_Damage (other, self, self.ad_oldenemy, self.dmg, ad_DAMARMOR);
-					qc::ad_T_Damage(G->other.ofs (), G->self.ofs (), QI(E(G->self)->ad_oldenemy.bits ()), E(G->self)->dmg, G->TRUE_);
+					qc::ad_T_Damage(G->other, G->self, Ent (QI(E(G->self)->ad_oldenemy.bits ())), E(G->self)->dmg, G->TRUE_);
 				}
 				// if (self.pos1_z > 0) {
 				if (E(G->self)->pos1.z > 0.0f)
 				{
 					// ad_T_RadiusDamage (self, self.ad_oldenemy, self.pos1_z, self.ad_oldenemy, ad_IGNORECLASS);
-					qc::ad_T_RadiusDamage(G->self.ofs (), QI(E(G->self)->ad_oldenemy.bits ()), E(G->self)->pos1.z, QI(E(G->self)->ad_oldenemy.bits ()), G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
+					qc::ad_T_RadiusDamage(G->self, Ent (QI(E(G->self)->ad_oldenemy.bits ())), E(G->self)->pos1.z, Ent (QI(E(G->self)->ad_oldenemy.bits ())), G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
 					// else {
 					// if (self.ad_poisonous == ad_TRUE) ad_PoisonDeBuff(other);
 				}
 				else if (E(G->self)->ad_poisonous == G->TRUE_)
 				{
-					qc::ad_PoisonDeBuff(G->other.ofs ());
+					qc::ad_PoisonDeBuff(G->other);
 				}
 				// if (other.ad_resist_rockets > 0) ad_Resist_Rockets(other, self.origin);
 			}
 		}
 		if (E(G->other)->ad_resist_rockets > 0.0f)
 		{
-			qc::ad_Resist_Rockets(G->other.ofs (), E(G->self)->origin);
+			qc::ad_Resist_Rockets(G->other, E(G->self)->origin);
 			// else {
 			// if (ad_ext_dppart) {
 		}
@@ -2182,7 +2182,7 @@ void ad_Touch_HomingMissile ()
 			bi::particleeffectnum (E(G->self)->ad_dpp_name);
 			bi::pointparticles (F(OFS_RETURN), E(G->self)->origin, glm::vec3(0.0f, 0.0f, 0.0f), 1.0f);
 			// sound(self, ad_CHAN_WEAPON, ad_SOUND_REXP3, 1, ad_ATTN_NORM);
-			qc::sound(G->self.ofs (), G->TRUE_, G->ad_SOUND_REXP3, 1.0f, G->TRUE_);
+			qc::sound(G->self, G->TRUE_, Str (G->ad_SOUND_REXP3), 1.0f, G->TRUE_);
 			// else {
 			// if (self.ad_poisonous) {
 		}
@@ -2203,7 +2203,7 @@ void ad_Touch_HomingMissile ()
 			// WriteByte (ad_MSG_BROADCAST, 8);
 			qc::WriteByte(G->cVR_OffHand, 8.0f);
 			// ad_SpawnExplosion(ad_EXPLODE_POISON_SMALL, self.origin, ad_SOUND_REXP3);
-			qc::ad_SpawnExplosion(G->MGP_POISE_, E(G->self)->origin, G->ad_SOUND_REXP3);
+			qc::ad_SpawnExplosion(G->MGP_POISE_, E(G->self)->origin, Str (G->ad_SOUND_REXP3));
 			// else {
 			// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
 		}
@@ -2219,11 +2219,11 @@ void ad_Touch_HomingMissile ()
 			// WriteCoord (ad_MSG_BROADCAST, self.origin_z);
 			qc::WriteCoord(G->cVR_OffHand, E(G->self)->origin.z);
 			// ad_SpawnExplosion(ad_EXPLODE_SMALL, self.origin, ad_SOUND_REXP3);
-			qc::ad_SpawnExplosion(G->TRUE_, E(G->self)->origin, G->ad_SOUND_REXP3);
+			qc::ad_SpawnExplosion(G->TRUE_, E(G->self)->origin, Str (G->ad_SOUND_REXP3));
 			// ad_entity_remove(self, 4);
 		}
 	}
-	qc::ad_entity_remove(G->self.ofs (), 4.0f);
+	qc::ad_entity_remove(G->self, 4.0f);
 	// VR_Proj_End();
 	qc::VR_Proj_End();
 	// };
@@ -2325,20 +2325,20 @@ void ad_Launch_HomingMissile (glm::vec3 ad_orgofs, glm::vec3 ad_targofs, float a
 	// ad_newmis = spawn ();
 	G->ad_newmis = Ent (bi::spawn ().ofs ());
 	// ad_newmis.owner = ad_newmis.ad_oldenemy = self;
-	Ent (G->ad_newmis).set (&qfields::ad_oldenemy, G->self);
-	Ent (G->ad_newmis).set (&qfields::owner, G->self);
+	G->ad_newmis.set (&qfields::ad_oldenemy, G->self);
+	G->ad_newmis.set (&qfields::owner, G->self);
 	// ad_newmis.classname = "proj_rocket";  // obj name, not really used anymore
-	Ent (G->ad_newmis).set (&qfields::classname, game::Str (QSTR(67645, "proj_rocket")));
+	G->ad_newmis.set (&qfields::classname, game::Str (QSTR(67645, "proj_rocket")));
 	// ad_newmis.ad_classtype = ad_proj_type;   // Class type number, quick identity
-	Ent (G->ad_newmis).set (&qfields::ad_classtype, ad_proj_type);
+	G->ad_newmis.set (&qfields::ad_classtype, ad_proj_type);
 	// ad_newmis.ad_classgroup = ad_CG_PROJROCKETS;  // Ammo type
-	Ent (G->ad_newmis).set (&qfields::ad_classgroup, G->ad_PARTICLE_STYLE_SRING);
+	G->ad_newmis.set (&qfields::ad_classgroup, G->ad_PARTICLE_STYLE_SRING);
 	// ad_newmis.movetype = ad_MOVETYPE_FLYMISSILE; // Default = large collision
-	Ent (G->ad_newmis).set (&qfields::movetype, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+	G->ad_newmis.set (&qfields::movetype, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 	// ad_newmis.enemy = self.enemy;    // Used for homing target
-	Ent (G->ad_newmis).set (&qfields::enemy, self->enemy);
+	G->ad_newmis.set (&qfields::enemy, self->enemy);
 	// ad_newmis.v_angle = ad_targofs;    // Store for later
-	Ent (G->ad_newmis).set (&qfields::v_angle, ad_targofs);
+	G->ad_newmis.set (&qfields::v_angle, ad_targofs);
 	// ad_dir = normalize((self.enemy.origin + ad_newmis.v_angle) - ad_org);
 	ad_dir = qbi::normalize((E(self->enemy)->origin + E(G->ad_newmis)->v_angle) - ad_org);
 	// ad_dist = vlen (self.enemy.origin - ad_org);
@@ -2351,39 +2351,39 @@ void ad_Launch_HomingMissile (glm::vec3 ad_orgofs, glm::vec3 ad_targofs, float a
 		ad_flytime = 0.100000001f;
 	}
 	// ad_newmis.solid = ad_SOLID_BBOX;
-	Ent (G->ad_newmis).set (&qfields::solid, G->VR_ATT_DAGGER_);
+	G->ad_newmis.set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// ad_newmis.touch = ad_Touch_HomingMissile;
-	Ent (G->ad_newmis).set (&qfields::touch, G->ad_Touch_HomingMissile);
+	G->ad_newmis.set (&qfields::touch, G->ad_Touch_HomingMissile);
 	// ad_newmis.nextthink = ad_flytime + time;
-	Ent (G->ad_newmis).set (&qfields::nextthink, ad_flytime + G->time);
+	G->ad_newmis.set (&qfields::nextthink, ad_flytime + G->time);
 	// ad_newmis.think = ad_Steer_HomingMissile;
-	Ent (G->ad_newmis).set (&qfields::think, G->ad_Steer_HomingMissile);
+	G->ad_newmis.set (&qfields::think, G->ad_Steer_HomingMissile);
 	// ad_newmis.ad_attack_speed = ad_proj_speed;
-	Ent (G->ad_newmis).set (&qfields::ad_attack_speed, ad_proj_speed);
+	G->ad_newmis.set (&qfields::ad_attack_speed, ad_proj_speed);
 	// if (self.ad_no_trackondeath == ad_NEGATIVE) ad_newmis.ad_no_trackondeath = ad_FALSE;
 	if (self->ad_no_trackondeath == G->MGH_HORDE_SQUAD_CAT_ERROR_)
 	{
-		Ent (G->ad_newmis).set (&qfields::ad_no_trackondeath, 0.0f);
+		G->ad_newmis.set (&qfields::ad_no_trackondeath, 0.0f);
 		// else if (self.ad_no_trackondeath == ad_TRUE) ad_newmis.ad_no_trackondeath = ad_TRUE;
 	}
 	else if (self->ad_no_trackondeath == G->TRUE_)
 	{
-		Ent (G->ad_newmis).set (&qfields::ad_no_trackondeath, G->TRUE_);
+		G->ad_newmis.set (&qfields::ad_no_trackondeath, G->TRUE_);
 		// else if (ad_map_notrackondeath == ad_TRUE) ad_newmis.ad_no_trackondeath = ad_TRUE;
 	}
 	else if (G->ad_map_notrackondeath == G->TRUE_)
 	{
-		Ent (G->ad_newmis).set (&qfields::ad_no_trackondeath, G->TRUE_);
+		G->ad_newmis.set (&qfields::ad_no_trackondeath, G->TRUE_);
 		// else ad_newmis.ad_no_trackondeath = ad_FALSE;
 	}
 	else
 	{
-		Ent (G->ad_newmis).set (&qfields::ad_no_trackondeath, 0.0f);
+		G->ad_newmis.set (&qfields::ad_no_trackondeath, 0.0f);
 		// ad_newmis.waitmin = time + 3;
 	}
-	Ent (G->ad_newmis).set (&qfields::waitmin, G->time + 3.0f);
+	G->ad_newmis.set (&qfields::waitmin, G->time + 3.0f);
 	// ad_newmis.ad_poisonous = ad_newmis.owner.ad_poisonous;
-	Ent (G->ad_newmis).set (&qfields::ad_poisonous, E(E(G->ad_newmis)->owner)->ad_poisonous);
+	G->ad_newmis.set (&qfields::ad_poisonous, E(E(G->ad_newmis)->owner)->ad_poisonous);
 	// if (ad_proj_type == ad_CT_PROJ_SHAL) {
 	if (ad_proj_type == G->ad_CT_PROJ_SHAL)
 	{
@@ -2398,7 +2398,7 @@ void ad_Launch_HomingMissile (glm::vec3 ad_orgofs, glm::vec3 ad_targofs, float a
 			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_SHAL));
 			// ad_newmis.ad_dpp_name = ad_DPP_TEVORESPIKE;
 		}
-		Ent (G->ad_newmis).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_TEVORESPIKE));
+		G->ad_newmis.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_TEVORESPIKE));
 		// else if (ad_proj_type == ad_CT_PROJ_SERG) {
 	}
 	else if (ad_proj_type == G->ad_CT_PROJ_SERG)
@@ -2414,7 +2414,7 @@ void ad_Launch_HomingMissile (glm::vec3 ad_orgofs, glm::vec3 ad_targofs, float a
 			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_SERG));
 			// ad_newmis.ad_dpp_name = ad_DPP_TEEXPLODE;
 		}
-		Ent (G->ad_newmis).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_TEEXPLODE));
+		G->ad_newmis.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_TEEXPLODE));
 		// else if (ad_proj_type == ad_CT_PROJ_SHUB1) {
 	}
 	else if (ad_proj_type == G->ad_CT_PROJ_SHUB1)
@@ -2422,17 +2422,17 @@ void ad_Launch_HomingMissile (glm::vec3 ad_orgofs, glm::vec3 ad_targofs, float a
 		// setmodel(ad_newmis, ad_MODEL_PROJ_SHUB1);
 		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_SHUB1));
 		// ad_newmis.ad_dpp_name = ad_DPP_TEEXPLODE;
-		Ent (G->ad_newmis).set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_TEEXPLODE));
+		G->ad_newmis.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_TEEXPLODE));
 		// makevectors(self.angles);
 		bi::makevectors (self->angles);
 		// ad_dir = v_up*0.5;
 		ad_dir = G->v_up * 0.5f;
 	}
 	// ad_newmis.ad_attack_track = ad_dir;
-	Ent (G->ad_newmis).set (&qfields::ad_attack_track, ad_dir);
+	G->ad_newmis.set (&qfields::ad_attack_track, ad_dir);
 	// ad_newmis.velocity = ad_newmis.ad_attack_track * ad_newmis.ad_attack_speed;
 	v0 = E(G->ad_newmis)->ad_attack_track * E(G->ad_newmis)->ad_attack_speed;
-	Ent (G->ad_newmis).set (&qfields::velocity, v0);
+	G->ad_newmis.set (&qfields::velocity, v0);
 	// ad_newmis.angles = vectoangles(self.velocity);
 	bi::vectoangles (self->velocity);
 	QSETV3(G->ad_newmis, fld::angles, 477095, QV(OFS_RETURN));
@@ -2464,7 +2464,7 @@ void ad_Touch_Missile ()
 	t0 = qc::ad_check_skycontent(E(G->self)->origin) != 0.0f;
 	if (QI(t0))
 	{
-		qc::ad_entity_remove(G->self.ofs (), 0.100000001f);
+		qc::ad_entity_remove(G->self, 0.100000001f);
 		return;
 	}
 	// if (other == self.owner) return;   // Touching self, do nothing
@@ -2502,11 +2502,11 @@ void ad_Touch_Missile ()
 	// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // Quake VR: every projectile's hit (weapons.qc)
 	qc::VR_Proj_Begin(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
 	// if (ad_ai_immunebreakable(self.owner, other)) {
-	t0 = qc::ad_ai_immunebreakable(QI(E(G->self)->owner.bits ()), G->other.ofs ()) != 0.0f;
+	t0 = qc::ad_ai_immunebreakable(Ent (QI(E(G->self)->owner.bits ())), G->other) != 0.0f;
 	if (QI(t0))
 	{
 		// ad_SpawnExplosion(ad_EXPLODE_BURST_SMOKE,self.origin,ad_SOUND_RESIST_ROCKET);
-		qc::ad_SpawnExplosion(G->IID_EARTHQUAKE_, E(G->self)->origin, G->ad_SOUND_RESIST_ROCKET);
+		qc::ad_SpawnExplosion(G->IID_EARTHQUAKE_, E(G->self)->origin, Str (G->ad_SOUND_RESIST_ROCKET));
 		// ad_SpawnProjectileSmoke(self.origin, 200, 50, 150);
 		qc::ad_SpawnProjectileSmoke(E(G->self)->origin, 200.0f, 50.0f, 150.0f);
 		// if (random() < 0.5) ad_SpawnProjectileSmoke(self.origin, 200, 50, 250);
@@ -2526,7 +2526,7 @@ void ad_Touch_Missile ()
 	}
 	else
 	{
-		t0 = qc::ad_ai_foundbreakable(QI(E(G->self)->owner.bits ()), G->other.ofs (), G->TRUE_);
+		t0 = qc::ad_ai_foundbreakable(Ent (QI(E(G->self)->owner.bits ())), G->other, G->TRUE_);
 		t1 = QI(t0 != 0.0f);
 		if (t1)
 		{
@@ -2535,7 +2535,7 @@ void ad_Touch_Missile ()
 		if (t0 && QF(t1))
 		{
 			// ad_trigger_ent(other, self.owner);
-			qc::ad_trigger_ent(G->other.ofs (), QI(E(G->self)->owner.bits ()));
+			qc::ad_trigger_ent(G->other, Ent (QI(E(G->self)->owner.bits ())));
 			// else {
 			// if (self.ad_classtype == ad_CT_PROJ_ROCKET) self.pos1 = ad_DAMAGE_RLPLAYER;
 		}
@@ -2696,7 +2696,7 @@ void ad_Touch_Missile ()
 			if (E(G->other)->ad_resist_rockets != 0.0f)
 			{
 				// self.dmg = ad_Resist_Damage(other, ad_IT_ROCKETS, self.dmg);
-				F(OFS_RETURN) = qc::ad_Resist_Damage(G->other.ofs (), G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_, E(G->self)->dmg);
+				F(OFS_RETURN) = qc::ad_Resist_Damage(G->other, G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_, E(G->self)->dmg);
 				game::self ().set (&qfields::dmg, F(OFS_RETURN));
 			}
 			// if (other.flags & ad_FL_CLIENT && other.ad_moditems & ad_IT_ARTLAVASHIELD && ad_lavadmg == ad_TRUE) {
@@ -2710,7 +2710,7 @@ void ad_Touch_Missile ()
 			if (t0 && (ad_lavadmg == G->TRUE_))
 			{
 				// ad_PlayLavaShieldSound(other);
-				qc::ad_PlayLavaShieldSound(G->other.ofs ());
+				qc::ad_PlayLavaShieldSound(G->other);
 				// self.dmg = floor(self.dmg * 0.5);
 				game::self ().set (&qfields::dmg, qbi::floor(E(G->self)->dmg * 0.5f));
 				// if (self.dmg <= 0) self.dmg = 0;
@@ -2729,7 +2729,7 @@ void ad_Touch_Missile ()
 			if (t0 && QF(t1))
 			{
 				// ad_PlayBlastBeltSound(other); // Play impact sound
-				qc::ad_PlayBlastBeltSound(G->other.ofs ());
+				qc::ad_PlayBlastBeltSound(G->other);
 				// if (other.health > 0) {
 				if (E(G->other)->health > 0.0f)
 				{
@@ -2742,20 +2742,20 @@ void ad_Touch_Missile ()
 					if (t0 && QF(t1))
 					{
 						// ad_T_Damage (other, self, self.owner, self.pos1_z*ad_ART_BLASTBELT_DD, ad_DAMARMOR);
-						qc::ad_T_Damage(G->other.ofs (), G->self.ofs (), QI(E(G->self)->owner.bits ()), E(G->self)->pos1.z * G->cVR_Forcegrab_AfterFoe, G->TRUE_);
+						qc::ad_T_Damage(G->other, G->self, Ent (QI(E(G->self)->owner.bits ())), E(G->self)->pos1.z * G->cVR_Forcegrab_AfterFoe, G->TRUE_);
 						// else if (self.dmg > 0)
 					}
 					else if (E(G->self)->dmg > 0.0f)
 					{
 						// ad_T_Damage (other, self, self.owner, self.dmg*ad_ART_BLASTBELT_DD, ad_DAMARMOR);
-						qc::ad_T_Damage(G->other.ofs (), G->self.ofs (), QI(E(G->self)->owner.bits ()), E(G->self)->dmg * G->cVR_Forcegrab_AfterFoe, G->TRUE_);
+						qc::ad_T_Damage(G->other, G->self, Ent (QI(E(G->self)->owner.bits ())), E(G->self)->dmg * G->cVR_Forcegrab_AfterFoe, G->TRUE_);
 					}
 					// if (self.pos1_z > 0)
 				}
 				if (E(G->self)->pos1.z > 0.0f)
 				{
 					// ad_T_RadiusDamage (self, self.owner, self.pos1_z, other, ad_DAMAGEALL);
-					qc::ad_T_RadiusDamage(G->self.ofs (), QI(E(G->self)->owner.bits ()), E(G->self)->pos1.z, G->other.ofs (), G->FL_CLIENT_);
+					qc::ad_T_RadiusDamage(G->self, Ent (QI(E(G->self)->owner.bits ())), E(G->self)->pos1.z, G->other, G->FL_CLIENT_);
 				}
 				// else {
 				// if (self.dmg > 0 && other.health > 0)
@@ -2770,20 +2770,20 @@ void ad_Touch_Missile ()
 				if (t0 && QF(t1))
 				{
 					// ad_T_Damage (other, self, self.owner, self.dmg, ad_DAMARMOR);
-					qc::ad_T_Damage(G->other.ofs (), G->self.ofs (), QI(E(G->self)->owner.bits ()), E(G->self)->dmg, G->TRUE_);
+					qc::ad_T_Damage(G->other, G->self, Ent (QI(E(G->self)->owner.bits ())), E(G->self)->dmg, G->TRUE_);
 				}
 				// if (self.pos1_z > 0)
 				if (E(G->self)->pos1.z > 0.0f)
 				{
 					// ad_T_RadiusDamage (self, self.owner, self.pos1_z, other, ad_DAMAGEALL);
-					qc::ad_T_RadiusDamage(G->self.ofs (), QI(E(G->self)->owner.bits ()), E(G->self)->pos1.z, G->other.ofs (), G->FL_CLIENT_);
+					qc::ad_T_RadiusDamage(G->self, Ent (QI(E(G->self)->owner.bits ())), E(G->self)->pos1.z, G->other, G->FL_CLIENT_);
 				}
 				// if (other.ad_resist_rockets > 0) ad_Resist_Rockets(other, self.origin);
 			}
 		}
 		if (E(G->other)->ad_resist_rockets > 0.0f)
 		{
-			qc::ad_Resist_Rockets(G->other.ofs (), E(G->self)->origin);
+			qc::ad_Resist_Rockets(G->other, E(G->self)->origin);
 			// else {
 			// if (self.ad_poisonous == ad_TRUE) {
 		}
@@ -2794,7 +2794,7 @@ void ad_Touch_Missile ()
 				// self.height = ad_EXPLODE_POISON_MED;
 				game::self ().set (&qfields::height, G->VR_GUARD_NEAR_);
 				// ad_PoisonDeBuff(other);
-				qc::ad_PoisonDeBuff(G->other.ofs ());
+				qc::ad_PoisonDeBuff(G->other);
 			}
 			// self.origin = self.origin - 8*normalize(self.velocity);
 			v0 = E(G->self)->origin;
@@ -2820,11 +2820,11 @@ void ad_Touch_Missile ()
 				game::self ().set (&qfields::noise, game::Str (G->ad_SOUND_REXP3));
 			}
 			// ad_SpawnExplosion(self.height, self.origin, self.noise);
-			qc::ad_SpawnExplosion(E(G->self)->height, E(G->self)->origin, QI(E(G->self)->noise.bits ()));
+			qc::ad_SpawnExplosion(E(G->self)->height, E(G->self)->origin, Str (QI(E(G->self)->noise.bits ())));
 			// ad_entity_remove(self, 1);
 		}
 	}
-	qc::ad_entity_remove(G->self.ofs (), 1.0f);
+	qc::ad_entity_remove(G->self, 1.0f);
 	// VR_Proj_End();
 	qc::VR_Proj_End();
 	// };
@@ -2842,7 +2842,7 @@ void ad_Puff_Missile ()
 	I(OFS_PARM2) = QSTR(53425, "");
 	QCPP_CALL(477541, 3, qct::ad_SpawnExplosion);
 	// ad_entity_remove(self, 0.1);
-	qc::ad_entity_remove (G->self.ofs (), 0.100000001f);
+	qc::ad_entity_remove (G->self, 0.100000001f);
 	// };
 }
 
@@ -2896,7 +2896,7 @@ void ad_Steer_LimitedMissile ()
 	if (t0 && QF(t1))
 	{
 		// sound (self, ad_CHAN_WEAPON, self.noise1, 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->TRUE_, QI(self->noise1.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, self->noise1, 1.0f, G->TRUE_);
 	}
 	// self.ad_attack_instant = ad_FALSE;
 	self.set (&qfields::ad_attack_instant, 0.0f);
@@ -3007,13 +3007,13 @@ void ad_Launch_Missile (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 	// ad_newmis = spawn ();
 	G->ad_newmis = Ent (bi::spawn ().ofs ());
 	// ad_newmis.owner = self;
-	Ent (G->ad_newmis).set (&qfields::owner, G->self);
+	G->ad_newmis.set (&qfields::owner, G->self);
 	// ad_newmis.classname = "proj_rocket"; // obj name, not really used anymore
-	Ent (G->ad_newmis).set (&qfields::classname, game::Str (QSTR(67645, "proj_rocket")));
+	G->ad_newmis.set (&qfields::classname, game::Str (QSTR(67645, "proj_rocket")));
 	// ad_newmis.ad_classtype = ad_proj_type;  // Class type number, quick identity
-	Ent (G->ad_newmis).set (&qfields::ad_classtype, ad_proj_type);
+	G->ad_newmis.set (&qfields::ad_classtype, ad_proj_type);
 	// ad_newmis.ad_classgroup = ad_CG_PROJROCKETS; // Ammo type
-	Ent (G->ad_newmis).set (&qfields::ad_classgroup, G->ad_PARTICLE_STYLE_SRING);
+	G->ad_newmis.set (&qfields::ad_classgroup, G->ad_PARTICLE_STYLE_SRING);
 	// if (self.ad_classtype == ad_CT_PLAYER) {
 	if (self->ad_classtype == G->AID_PLASMA_)
 	{
@@ -3021,43 +3021,43 @@ void ad_Launch_Missile (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 		if (G->ad_playerprojsize == 0.0f)
 		{
 			// ad_newmis.movetype = ad_MOVETYPE_FLYMISSILE; // Large collision
-			Ent (G->ad_newmis).set (&qfields::movetype, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+			G->ad_newmis.set (&qfields::movetype, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 			// else ad_newmis.movetype = ad_MOVETYPE_FLY;  // Small collision
 		}
 		else
 		{
-			Ent (G->ad_newmis).set (&qfields::movetype, G->AID_LAVA_NAILS_);
+			G->ad_newmis.set (&qfields::movetype, G->AID_LAVA_NAILS_);
 			// else {
 			// ad_newmis.movetype = ad_MOVETYPE_FLY;
 		}
 	}
 	else
 	{
-		Ent (G->ad_newmis).set (&qfields::movetype, G->AID_LAVA_NAILS_);
+		G->ad_newmis.set (&qfields::movetype, G->AID_LAVA_NAILS_);
 		// if (self.ad_classtype == ad_CT_MONGARGOYLE) ad_newmis.ad_oldenemy = self;
 		if (self->ad_classtype == G->ad_CT_MONGARGOYLE)
 		{
-			Ent (G->ad_newmis).set (&qfields::ad_oldenemy, G->self);
+			G->ad_newmis.set (&qfields::ad_oldenemy, G->self);
 		}
 		// ad_newmis.solid = ad_SOLID_BBOX; VR_Proj_Mark(ad_newmis); // Quake VR: it meets corpses, gibs, knocked-down bodies (weapons.qc)
 	}
-	Ent (G->ad_newmis).set (&qfields::solid, G->VR_ATT_DAGGER_);
-	qc::VR_Proj_Mark(G->ad_newmis.ofs ());
+	G->ad_newmis.set (&qfields::solid, G->VR_ATT_DAGGER_);
+	qc::VR_Proj_Mark(G->ad_newmis);
 	// ad_newmis.touch = ad_Touch_Missile;    // Default touch/impact
-	Ent (G->ad_newmis).set (&qfields::touch, G->ad_Touch_Missile);
+	G->ad_newmis.set (&qfields::touch, G->ad_Touch_Missile);
 	// ad_newmis.height = ad_EXPLODE_SMALL;    // Default impact sound
-	Ent (G->ad_newmis).set (&qfields::height, G->TRUE_);
+	G->ad_newmis.set (&qfields::height, G->TRUE_);
 	// ad_newmis.ad_attack_speed = ad_newmis.ad_attack_maxspeed = ad_proj_speed; // current/max speed
-	Ent (G->ad_newmis).set (&qfields::ad_attack_maxspeed, ad_proj_speed);
-	Ent (G->ad_newmis).set (&qfields::ad_attack_speed, ad_proj_speed);
+	G->ad_newmis.set (&qfields::ad_attack_maxspeed, ad_proj_speed);
+	G->ad_newmis.set (&qfields::ad_attack_speed, ad_proj_speed);
 	// ad_newmis.ad_poisonous = ad_newmis.owner.ad_poisonous; // Take poison from owner (firing)
-	Ent (G->ad_newmis).set (&qfields::ad_poisonous, E(E(G->ad_newmis)->owner)->ad_poisonous);
+	G->ad_newmis.set (&qfields::ad_poisonous, E(E(G->ad_newmis)->owner)->ad_poisonous);
 	// ad_newmis.ad_attack_finished = time + ad_LIFE_ROCKET;// Used later for steering
-	Ent (G->ad_newmis).set (&qfields::ad_attack_finished, G->time + G->AID_LAVA_NAILS_);
+	G->ad_newmis.set (&qfields::ad_attack_finished, G->time + G->AID_LAVA_NAILS_);
 	// ad_newmis.nextthink = ad_newmis.ad_attack_finished; // End of projectile life
-	Ent (G->ad_newmis).set (&qfields::nextthink, E(G->ad_newmis)->ad_attack_finished);
+	G->ad_newmis.set (&qfields::nextthink, E(G->ad_newmis)->ad_attack_finished);
 	// ad_newmis.think = ad_SUB_Remove;
-	Ent (G->ad_newmis).set (&qfields::think, G->ad_SUB_Remove);
+	G->ad_newmis.set (&qfields::think, G->ad_SUB_Remove);
 	// if (ad_proj_type == ad_CT_PROJ_ROCKET) setmodel(ad_newmis, ad_MODEL_PROJ_ROCKET);
 	if (ad_proj_type == G->ad_CT_PROJ_ROCKET)
 	{
@@ -3100,7 +3100,7 @@ void ad_Launch_Missile (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 			// setmodel (ad_newmis, ad_MODEL_PROJ_SWSKULLP);
 			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_SWSKULLP));
 			// ad_newmis.ad_th_updmissile = self.ad_th_updmissile;
-			Ent (G->ad_newmis).set (&qfields::ad_th_updmissile, self->ad_th_updmissile);
+			G->ad_newmis.set (&qfields::ad_th_updmissile, self->ad_th_updmissile);
 			// else {
 			// setmodel(ad_newmis, ad_MODEL_PROJ_SWSKULL);
 		}
@@ -3108,7 +3108,7 @@ void ad_Launch_Missile (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 		{
 			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_SWSKULL));
 			// ad_newmis.ad_th_updmissile = ad_SUB_Null;
-			Ent (G->ad_newmis).set (&qfields::ad_th_updmissile, G->ad_SUB_Null);
+			G->ad_newmis.set (&qfields::ad_th_updmissile, G->ad_SUB_Null);
 			// else if (ad_proj_type == ad_CT_PROJ_DGUARDQ) {
 		}
 	}
@@ -3117,7 +3117,7 @@ void ad_Launch_Missile (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 		// setmodel (ad_newmis, ad_MODEL_PROJ_DGUARDQ);
 		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_DGUARDQ));
 		// ad_newmis.noise = "dguard/hit.wav";
-		Ent (G->ad_newmis).set (&qfields::noise, game::Str (QSTR(67646, "dguard/hit.wav")));
+		G->ad_newmis.set (&qfields::noise, game::Str (QSTR(67646, "dguard/hit.wav")));
 		// else if (ad_proj_type == ad_CT_PROJ_DROLE) {
 	}
 	else if (ad_proj_type == G->ad_CT_PROJ_DROLE)
@@ -3133,11 +3133,11 @@ void ad_Launch_Missile (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_DROLE));
 			// ad_newmis.noise = "drole/r_explode.wav";
 		}
-		Ent (G->ad_newmis).set (&qfields::noise, game::Str (QSTR(67647, "drole/r_explode.wav")));
+		G->ad_newmis.set (&qfields::noise, game::Str (QSTR(67647, "drole/r_explode.wav")));
 		// ad_newmis.nextthink = time + 0.025;
-		Ent (G->ad_newmis).set (&qfields::nextthink, G->time + 0.0250000004f);
+		G->ad_newmis.set (&qfields::nextthink, G->time + 0.0250000004f);
 		// ad_newmis.think = self.ad_th_updmissile;
-		Ent (G->ad_newmis).set (&qfields::think, self->ad_th_updmissile);
+		G->ad_newmis.set (&qfields::think, self->ad_th_updmissile);
 		// else if (ad_proj_type == ad_CT_PROJ_RAINDEER) {
 	}
 	else if (ad_proj_type == G->ad_CT_PROJ_RAINDEER)
@@ -3145,7 +3145,7 @@ void ad_Launch_Missile (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 		// setmodel(ad_newmis, ad_MODEL_PROJ_RAIND);
 		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_RAIND));
 		// ad_newmis.noise = "xmas/raindeer/hit.wav";
-		Ent (G->ad_newmis).set (&qfields::noise, game::Str (QSTR(67648, "xmas/raindeer/hit.wav")));
+		G->ad_newmis.set (&qfields::noise, game::Str (QSTR(67648, "xmas/raindeer/hit.wav")));
 		// else if (ad_proj_type == ad_CT_PROJ_BLORD) {
 	}
 	else if (ad_proj_type == G->ad_CT_PROJ_BLORD)
@@ -3154,7 +3154,7 @@ void ad_Launch_Missile (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 		if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 		{
 			// ad_newmis.ad_classtype = ad_CT_PROJ_BLORD2;
-			Ent (G->ad_newmis).set (&qfields::ad_classtype, G->ad_CT_PROJ_BLORD2);
+			G->ad_newmis.set (&qfields::ad_classtype, G->ad_CT_PROJ_BLORD2);
 			// setmodel (ad_newmis, ad_MODEL_PROJ_BLORD2B);
 			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_BLORD2B));
 			// else setmodel (ad_newmis, ad_MODEL_PROJ_BLORD1B);
@@ -3164,9 +3164,9 @@ void ad_Launch_Missile (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_BLORD1B));
 			// ad_newmis.frame = 7; // Large size
 		}
-		Ent (G->ad_newmis).set (&qfields::frame, 7.0f);
+		G->ad_newmis.set (&qfields::frame, 7.0f);
 		// ad_newmis.noise = "boglord/slime_explode.wav";
-		Ent (G->ad_newmis).set (&qfields::noise, game::Str (QSTR(67649, "boglord/slime_explode.wav")));
+		G->ad_newmis.set (&qfields::noise, game::Str (QSTR(67649, "boglord/slime_explode.wav")));
 		// else if (ad_proj_type == ad_CT_PROJ_JIM2) {
 	}
 	else if (ad_proj_type == G->ad_CT_PROJ_JIM2)
@@ -3174,7 +3174,7 @@ void ad_Launch_Missile (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 		// setmodel(ad_newmis, ad_MODEL_PROJ_ROCKET);
 		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_ROCKET));
 		// ad_newmis.noise = "jim/rocket_hit.wav";
-		Ent (G->ad_newmis).set (&qfields::noise, game::Str (QSTR(67650, "jim/rocket_hit.wav")));
+		G->ad_newmis.set (&qfields::noise, game::Str (QSTR(67650, "jim/rocket_hit.wav")));
 		// else if (ad_proj_type == ad_CT_PROJ_SEEKER) {
 	}
 	else if (ad_proj_type == G->ad_CT_PROJ_SEEKER)
@@ -3182,7 +3182,7 @@ void ad_Launch_Missile (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 		// setmodel(ad_newmis, ad_MODEL_PROJ_ROCKET);
 		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_ROCKET));
 		// ad_newmis.noise = "seeker/rocket_hit.wav";
-		Ent (G->ad_newmis).set (&qfields::noise, game::Str (QSTR(67651, "seeker/rocket_hit.wav")));
+		G->ad_newmis.set (&qfields::noise, game::Str (QSTR(67651, "seeker/rocket_hit.wav")));
 		// else if (ad_proj_type == ad_CT_PROJ_LAVA) setmodel (ad_newmis, ad_MODEL_PROJ_LAVA);
 	}
 	else if (ad_proj_type == G->ad_CT_PROJ_LAVA)
@@ -3214,23 +3214,23 @@ void ad_Launch_Missile (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 		// setmodel(ad_newmis, ad_MODEL_PROJ_EIDO1);
 		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_EIDO1));
 		// ad_newmis.frame = 7;
-		Ent (G->ad_newmis).set (&qfields::frame, 7.0f);
+		G->ad_newmis.set (&qfields::frame, 7.0f);
 		// if (random() < 0.5) ad_newmis.noise = "eidolon/rock_hit1.wav";
 		t0 = qbi::random() < 0.5f;
 		if (QI(t0))
 		{
-			Ent (G->ad_newmis).set (&qfields::noise, game::Str (QSTR(67652, "eidolon/rock_hit1.wav")));
+			G->ad_newmis.set (&qfields::noise, game::Str (QSTR(67652, "eidolon/rock_hit1.wav")));
 			// else ad_newmis.noise = "eidolon/rock_hit2.wav";
 		}
 		else
 		{
-			Ent (G->ad_newmis).set (&qfields::noise, game::Str (QSTR(67653, "eidolon/rock_hit2.wav")));
+			G->ad_newmis.set (&qfields::noise, game::Str (QSTR(67653, "eidolon/rock_hit2.wav")));
 			// if (random() < 0.5) ad_newmis.height = ad_EXPLODE_MED;
 		}
 		t0 = qbi::random() < 0.5f;
 		if (QI(t0))
 		{
-			Ent (G->ad_newmis).set (&qfields::height, G->VR_ATT_DAGGER_);
+			G->ad_newmis.set (&qfields::height, G->VR_ATT_DAGGER_);
 		}
 		// else if (ad_proj_type == ad_CT_PROJ_ICEG1) {
 	}
@@ -3239,16 +3239,16 @@ void ad_Launch_Missile (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 		// setmodel (ad_newmis, ad_MODEL_PROJ_GSHARD);
 		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_GSHARD));
 		// ad_newmis.noise = "golem/iceshard_impact.wav";
-		Ent (G->ad_newmis).set (&qfields::noise, game::Str (QSTR(67654, "golem/iceshard_impact.wav")));
+		G->ad_newmis.set (&qfields::noise, game::Str (QSTR(67654, "golem/iceshard_impact.wav")));
 		// ad_newmis.height = ad_EXPLODE_ICE_BIG;
-		Ent (G->ad_newmis).set (&qfields::height, G->IID_MULTI_ROCKETS_);
+		G->ad_newmis.set (&qfields::height, G->IID_MULTI_ROCKETS_);
 		// ad_newmis.nextthink = time + 0.1;
-		Ent (G->ad_newmis).set (&qfields::nextthink, G->time + 0.100000001f);
+		G->ad_newmis.set (&qfields::nextthink, G->time + 0.100000001f);
 		// ad_newmis.think = self.ad_th_updmissile;
-		Ent (G->ad_newmis).set (&qfields::think, self->ad_th_updmissile);
+		G->ad_newmis.set (&qfields::think, self->ad_th_updmissile);
 		// ad_newmis.pos1 = self.enemy.origin;
 		v0 = E(self->enemy)->origin;
-		Ent (G->ad_newmis).set (&qfields::pos1, v0);
+		G->ad_newmis.set (&qfields::pos1, v0);
 		// else if (ad_proj_type == ad_CT_PROJ_ARMY) {
 	}
 	else if (ad_proj_type == G->ad_CT_PROJ_ARMY)
@@ -3264,13 +3264,13 @@ void ad_Launch_Missile (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_ROCKET));
 			// ad_newmis.noise = "soldier/rocket_hit.wav";
 		}
-		Ent (G->ad_newmis).set (&qfields::noise, game::Str (QSTR(67655, "soldier/rocket_hit.wav")));
+		G->ad_newmis.set (&qfields::noise, game::Str (QSTR(67655, "soldier/rocket_hit.wav")));
 		// ad_newmis.ad_attack_speed = 200;
-		Ent (G->ad_newmis).set (&qfields::ad_attack_speed, 200.0f);
+		G->ad_newmis.set (&qfields::ad_attack_speed, 200.0f);
 		// ad_newmis.ad_attack_rage = ad_TRUE;
-		Ent (G->ad_newmis).set (&qfields::ad_attack_rage, G->TRUE_);
+		G->ad_newmis.set (&qfields::ad_attack_rage, G->TRUE_);
 		// ad_newmis.ad_attack_angle = ad_TRUE;
-		Ent (G->ad_newmis).set (&qfields::ad_attack_angle, G->TRUE_);
+		G->ad_newmis.set (&qfields::ad_attack_angle, G->TRUE_);
 		// else if (ad_proj_type == ad_CT_PROJ_DEFLECT1) {
 	}
 	else if (ad_proj_type == G->ad_CT_PROJ_DEFLECT1)
@@ -3286,13 +3286,13 @@ void ad_Launch_Missile (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_ROCKET));
 			// ad_newmis.noise = "deflector/rocket_hit.wav";
 		}
-		Ent (G->ad_newmis).set (&qfields::noise, game::Str (QSTR(67656, "deflector/rocket_hit.wav")));
+		G->ad_newmis.set (&qfields::noise, game::Str (QSTR(67656, "deflector/rocket_hit.wav")));
 		// ad_newmis.ad_attack_speed = 200;
-		Ent (G->ad_newmis).set (&qfields::ad_attack_speed, 200.0f);
+		G->ad_newmis.set (&qfields::ad_attack_speed, 200.0f);
 		// ad_newmis.ad_attack_rage = ad_TRUE; // Steering missile
-		Ent (G->ad_newmis).set (&qfields::ad_attack_rage, G->TRUE_);
+		G->ad_newmis.set (&qfields::ad_attack_rage, G->TRUE_);
 		// ad_newmis.ad_attack_angle = ad_TRUE; // Rotate towards direction
-		Ent (G->ad_newmis).set (&qfields::ad_attack_angle, G->TRUE_);
+		G->ad_newmis.set (&qfields::ad_attack_angle, G->TRUE_);
 		// else if (ad_proj_type == ad_CT_PROJ_DPRINCE1) {
 	}
 	else if (ad_proj_type == G->ad_CT_PROJ_DPRINCE1)
@@ -3300,17 +3300,17 @@ void ad_Launch_Missile (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 		// setmodel(ad_newmis, self.ad_attack_proj1);
 		bi::setmodel (G->ad_newmis, self->ad_attack_proj1);
 		// ad_newmis.ad_part_qctrail = ad_TRUE; // Custom trail
-		Ent (G->ad_newmis).set (&qfields::ad_part_qctrail, G->TRUE_);
+		G->ad_newmis.set (&qfields::ad_part_qctrail, G->TRUE_);
 		// ad_newmis.ad_part_style = self.ad_part_style;
-		Ent (G->ad_newmis).set (&qfields::ad_part_style, self->ad_part_style);
+		G->ad_newmis.set (&qfields::ad_part_style, self->ad_part_style);
 		// ad_newmis.ad_part_trstyle = self.ad_part_trstyle;
-		Ent (G->ad_newmis).set (&qfields::ad_part_trstyle, self->ad_part_trstyle);
+		G->ad_newmis.set (&qfields::ad_part_trstyle, self->ad_part_trstyle);
 		// ad_newmis.ad_dpp_name = self.ad_dpp_name;
-		Ent (G->ad_newmis).set (&qfields::ad_dpp_name, self->ad_dpp_name);
+		G->ad_newmis.set (&qfields::ad_dpp_name, self->ad_dpp_name);
 		// ad_newmis.ad_attack_speed = 100;
-		Ent (G->ad_newmis).set (&qfields::ad_attack_speed, 100.0f);
+		G->ad_newmis.set (&qfields::ad_attack_speed, 100.0f);
 		// ad_newmis.ad_attack_rage = ad_TRUE; // Steering missile
-		Ent (G->ad_newmis).set (&qfields::ad_attack_rage, G->TRUE_);
+		G->ad_newmis.set (&qfields::ad_attack_rage, G->TRUE_);
 		// else if (ad_proj_type == ad_CT_PROJ_JUDGER) {
 	}
 	else if (ad_proj_type == G->ad_CT_PROJ_JUDGER)
@@ -3318,17 +3318,17 @@ void ad_Launch_Missile (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 		// setmodel(ad_newmis, ad_MODEL_PROJ_JUDGER);
 		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_JUDGER));
 		// ad_newmis.noise = "judge/magic_hit.wav";
-		Ent (G->ad_newmis).set (&qfields::noise, game::Str (QSTR(67657, "judge/magic_hit.wav")));
+		G->ad_newmis.set (&qfields::noise, game::Str (QSTR(67657, "judge/magic_hit.wav")));
 		// ad_newmis.ad_attack_speed = 100;
-		Ent (G->ad_newmis).set (&qfields::ad_attack_speed, 100.0f);
+		G->ad_newmis.set (&qfields::ad_attack_speed, 100.0f);
 		// ad_newmis.ad_attack_rage = ad_TRUE; // Steering missile
-		Ent (G->ad_newmis).set (&qfields::ad_attack_rage, G->TRUE_);
+		G->ad_newmis.set (&qfields::ad_attack_rage, G->TRUE_);
 		// ad_newmis.ad_attack_angle = ad_TRUE; // Rotate towards direction
-		Ent (G->ad_newmis).set (&qfields::ad_attack_angle, G->TRUE_);
+		G->ad_newmis.set (&qfields::ad_attack_angle, G->TRUE_);
 		// ad_newmis.ad_attack_offset = '0 0 32'; // Really tall
-		Ent (G->ad_newmis).set (&qfields::ad_attack_offset, glm::vec3(0.0f, 0.0f, 32.0f));
+		G->ad_newmis.set (&qfields::ad_attack_offset, glm::vec3(0.0f, 0.0f, 32.0f));
 		// ad_newmis.ad_attack_steering = 0.5;
-		Ent (G->ad_newmis).set (&qfields::ad_attack_steering, 0.5f);
+		G->ad_newmis.set (&qfields::ad_attack_steering, 0.5f);
 		// else if (ad_proj_type == ad_CT_PROJ_JUSTICER) {
 	}
 	else if (ad_proj_type == G->ad_CT_PROJ_JUSTICER)
@@ -3342,13 +3342,13 @@ void ad_Launch_Missile (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 		// setmodel(ad_newmis, ad_MODEL_PROJ_ROCKET);
 		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_ROCKET));
 		// ad_newmis.noise = "mammoth/rocket_hit.wav";
-		Ent (G->ad_newmis).set (&qfields::noise, game::Str (QSTR(67658, "mammoth/rocket_hit.wav")));
+		G->ad_newmis.set (&qfields::noise, game::Str (QSTR(67658, "mammoth/rocket_hit.wav")));
 		// ad_newmis.ad_attack_speed = 200;
-		Ent (G->ad_newmis).set (&qfields::ad_attack_speed, 200.0f);
+		G->ad_newmis.set (&qfields::ad_attack_speed, 200.0f);
 		// ad_newmis.ad_attack_rage = ad_TRUE; // Steering missile
-		Ent (G->ad_newmis).set (&qfields::ad_attack_rage, G->TRUE_);
+		G->ad_newmis.set (&qfields::ad_attack_rage, G->TRUE_);
 		// ad_newmis.ad_attack_angle = ad_TRUE; // Rotate towards direction
-		Ent (G->ad_newmis).set (&qfields::ad_attack_angle, G->TRUE_);
+		G->ad_newmis.set (&qfields::ad_attack_angle, G->TRUE_);
 		// else if (ad_proj_type == ad_CT_PROJ_SWEEP1) {
 	}
 	else if (ad_proj_type == G->ad_CT_PROJ_SWEEP1)
@@ -3356,67 +3356,67 @@ void ad_Launch_Missile (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 		// setmodel(ad_newmis, ad_MODEL_PROJ_SWEEPER1);
 		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_SWEEPER1));
 		// ad_newmis.noise = "sweeper/mine_hit.wav";
-		Ent (G->ad_newmis).set (&qfields::noise, game::Str (QSTR(67659, "sweeper/mine_hit.wav")));
+		G->ad_newmis.set (&qfields::noise, game::Str (QSTR(67659, "sweeper/mine_hit.wav")));
 		// ad_newmis.ad_attack_instant = ad_TRUE;
-		Ent (G->ad_newmis).set (&qfields::ad_attack_instant, G->TRUE_);
+		G->ad_newmis.set (&qfields::ad_attack_instant, G->TRUE_);
 		// ad_newmis.noise1 = "sweeper/mine_fire.wav";
-		Ent (G->ad_newmis).set (&qfields::noise1, game::Str (QSTR(67660, "sweeper/mine_fire.wav")));
+		G->ad_newmis.set (&qfields::noise1, game::Str (QSTR(67660, "sweeper/mine_fire.wav")));
 		// ad_newmis.ad_attack_speed = 200;
-		Ent (G->ad_newmis).set (&qfields::ad_attack_speed, 200.0f);
+		G->ad_newmis.set (&qfields::ad_attack_speed, 200.0f);
 		// ad_newmis.ad_attack_rage = ad_TRUE; // Steering missile
-		Ent (G->ad_newmis).set (&qfields::ad_attack_rage, G->TRUE_);
+		G->ad_newmis.set (&qfields::ad_attack_rage, G->TRUE_);
 		// ad_newmis.ad_attack_angle = ad_TRUE; // Rotate towards direction
-		Ent (G->ad_newmis).set (&qfields::ad_attack_angle, G->TRUE_);
+		G->ad_newmis.set (&qfields::ad_attack_angle, G->TRUE_);
 	}
 	// if (ad_newmis.ad_attack_rage == ad_TRUE) {
 	if (E(G->ad_newmis)->ad_attack_rage == G->TRUE_)
 	{
 		// ad_newmis.ad_attack_track = ad_dir;
-		Ent (G->ad_newmis).set (&qfields::ad_attack_track, ad_dir);
+		G->ad_newmis.set (&qfields::ad_attack_track, ad_dir);
 		// if (ad_newmis.ad_attack_steering == 0)
 		if (E(G->ad_newmis)->ad_attack_steering == 0.0f)
 		{
 			// ad_newmis.ad_attack_steering = ad_SPEED_ROCSTEERBASE;
-			Ent (G->ad_newmis).set (&qfields::ad_attack_steering, G->VR_SLAP_RADIAL_);
+			G->ad_newmis.set (&qfields::ad_attack_steering, G->VR_SLAP_RADIAL_);
 		}
 		// ad_newmis.enemy = ad_SUB_entEnemyTarget();
 		I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget();
-		Ent (G->ad_newmis).set (&qfields::enemy, Ent (I(OFS_RETURN)));
+		G->ad_newmis.set (&qfields::enemy, Ent (I(OFS_RETURN)));
 		// ad_newmis.ad_attack_origin = ad_newmis.enemy.origin;
 		v0 = E(E(G->ad_newmis)->enemy)->origin;
-		Ent (G->ad_newmis).set (&qfields::ad_attack_origin, v0);
+		G->ad_newmis.set (&qfields::ad_attack_origin, v0);
 		// ad_newmis.ad_attack_disabled = ad_FALSE;
-		Ent (G->ad_newmis).set (&qfields::ad_attack_disabled, 0.0f);
+		G->ad_newmis.set (&qfields::ad_attack_disabled, 0.0f);
 		// ad_newmis.ad_part_exitpuff = ad_TRUE;
-		Ent (G->ad_newmis).set (&qfields::ad_part_exitpuff, G->TRUE_);
+		G->ad_newmis.set (&qfields::ad_part_exitpuff, G->TRUE_);
 		// if (ad_newmis.ad_part_qctrail == ad_TRUE ) {
 		if (E(G->ad_newmis)->ad_part_qctrail == G->TRUE_)
 		{
 			// ad_newmis.ad_part_secfunc = ad_Steer_LimitedMissile;
-			Ent (G->ad_newmis).set (&qfields::ad_part_secfunc, G->ad_Steer_LimitedMissile);
+			G->ad_newmis.set (&qfields::ad_part_secfunc, G->ad_Steer_LimitedMissile);
 			// ad_newmis.ad_part_sectimer = time + 0.1;
-			Ent (G->ad_newmis).set (&qfields::ad_part_sectimer, G->time + 0.100000001f);
+			G->ad_newmis.set (&qfields::ad_part_sectimer, G->time + 0.100000001f);
 			// else {
 			// ad_newmis.think = ad_Steer_LimitedMissile;
 		}
 		else
 		{
-			Ent (G->ad_newmis).set (&qfields::think, G->ad_Steer_LimitedMissile);
+			G->ad_newmis.set (&qfields::think, G->ad_Steer_LimitedMissile);
 			// ad_newmis.nextthink = time + 0.1;
-			Ent (G->ad_newmis).set (&qfields::nextthink, G->time + 0.100000001f);
+			G->ad_newmis.set (&qfields::nextthink, G->time + 0.100000001f);
 			// ad_newmis.velocity = ad_dir * ad_newmis.ad_attack_maxspeed;
 		}
 	}
 	v0 = ad_dir * E(G->ad_newmis)->ad_attack_maxspeed;
-	Ent (G->ad_newmis).set (&qfields::velocity, v0);
+	G->ad_newmis.set (&qfields::velocity, v0);
 	// ad_newmis.avelocity = ad_avel;
-	Ent (G->ad_newmis).set (&qfields::avelocity, ad_avel);
+	G->ad_newmis.set (&qfields::avelocity, ad_avel);
 	// ad_newmis.angles = vectoangles(ad_newmis.velocity);
 	bi::vectoangles (E(G->ad_newmis)->velocity);
 	QSETV3(G->ad_newmis, fld::angles, 478104, QV(OFS_RETURN));
 	// ad_newmis.oldorigin = ad_newmis.origin = ad_org; // Save starting origin
-	Ent (G->ad_newmis).set (&qfields::origin, ad_org);
-	Ent (G->ad_newmis).set (&qfields::oldorigin, ad_org);
+	G->ad_newmis.set (&qfields::origin, ad_org);
+	G->ad_newmis.set (&qfields::oldorigin, ad_org);
 	// setorigin (ad_newmis, ad_newmis.origin);  // Move to start point
 	bi::setorigin (G->ad_newmis, E(G->ad_newmis)->origin);
 	// setsize (ad_newmis, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
@@ -3434,19 +3434,19 @@ void ad_Launch_Missile (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 		{
 			// ad_newmis.ad_traileffectnum = particleeffectnum(ad_newmis.ad_dpp_name);
 			bi::particleeffectnum (E(G->ad_newmis)->ad_dpp_name);
-			Ent (G->ad_newmis).set (&qfields::ad_traileffectnum, F(OFS_RETURN));
+			G->ad_newmis.set (&qfields::ad_traileffectnum, F(OFS_RETURN));
 			// ad_newmis.effects = 0;
-			Ent (G->ad_newmis).set (&qfields::effects, 0.0f);
+			G->ad_newmis.set (&qfields::effects, 0.0f);
 		}
 		// ad_Default_ParticleTrail(ad_newmis);
-		qc::ad_Default_ParticleTrail(G->ad_newmis.ofs ());
+		qc::ad_Default_ParticleTrail(G->ad_newmis);
 		// ad_newmis.think = ad_Custom_ParticleTrail;
-		Ent (G->ad_newmis).set (&qfields::think, G->ad_Custom_ParticleTrail);
+		G->ad_newmis.set (&qfields::think, G->ad_Custom_ParticleTrail);
 		// ad_newmis.nextthink = time + 0.02;
-		Ent (G->ad_newmis).set (&qfields::nextthink, G->time + 0.0199999996f);
+		G->ad_newmis.set (&qfields::nextthink, G->time + 0.0199999996f);
 	}
 	// VR_AD_Ordnance(ad_newmis);
-	qc::VR_AD_Ordnance(G->ad_newmis.ofs ());
+	qc::VR_AD_Ordnance(G->ad_newmis);
 	// };
 }
 
@@ -3523,7 +3523,7 @@ void ad_Explode_Grenade ()
 	if (E(G->self)->dmg > 0.0f)
 	{
 		// ad_T_RadiusDamage (self, self.owner, self.dmg, world, ad_DAMAGEALL);
-		qc::ad_T_RadiusDamage(G->self.ofs (), QI(E(G->self)->owner.bits ()), E(G->self)->dmg, G->world.ofs (), G->FL_CLIENT_);
+		qc::ad_T_RadiusDamage(G->self, Ent (QI(E(G->self)->owner.bits ())), E(G->self)->dmg, G->world, G->FL_CLIENT_);
 	}
 	// if (self.ad_activate.flags & ad_FL_CLIENT && self.ad_activate.takedamage == ad_DAMAGE_AIM
 	t0 = (float)((int)E(E(G->self)->ad_activate)->flags & (int)G->FL_CLIENT_);
@@ -3541,19 +3541,19 @@ void ad_Explode_Grenade ()
 	if (t0 && t1)
 	{
 		// ad_PlayBlastBeltSound(other); // Play impact sound
-		qc::ad_PlayBlastBeltSound(G->other.ofs ());
+		qc::ad_PlayBlastBeltSound(G->other);
 		// if (self.dmg > 0 && self.ad_activate.health > 0)
 		if (E(G->self)->dmg > 0.0f && E(E(G->self)->ad_activate)->health > 0.0f)
 		{
 			// ad_T_Damage (self.ad_activate, self, self.owner, self.dmg*ad_ART_BLASTBELT_DD, ad_DAMARMOR);
-			qc::ad_T_Damage(QI(E(G->self)->ad_activate.bits ()), G->self.ofs (), QI(E(G->self)->owner.bits ()), E(G->self)->dmg * G->cVR_Forcegrab_AfterFoe, G->TRUE_);
+			qc::ad_T_Damage(Ent (QI(E(G->self)->ad_activate.bits ())), G->self, Ent (QI(E(G->self)->owner.bits ())), E(G->self)->dmg * G->cVR_Forcegrab_AfterFoe, G->TRUE_);
 		}
 		// if (self.ad_activate.ad_resist_rockets > 0)
 	}
 	if (E(E(G->self)->ad_activate)->ad_resist_rockets > 0.0f)
 	{
 		// ad_Resist_Rockets(self.ad_activate, self.origin);
-		qc::ad_Resist_Rockets(QI(E(G->self)->ad_activate.bits ()), E(G->self)->origin);
+		qc::ad_Resist_Rockets(Ent (QI(E(G->self)->ad_activate.bits ())), E(G->self)->origin);
 		// else {
 		// if (self.ad_poisonous == ad_TRUE) {
 	}
@@ -3564,7 +3564,7 @@ void ad_Explode_Grenade ()
 			// self.height = ad_EXPLODE_POISON_MED;
 			game::self ().set (&qfields::height, G->VR_GUARD_NEAR_);
 			// ad_PoisonDeBuff(other);
-			qc::ad_PoisonDeBuff(G->other.ofs ());
+			qc::ad_PoisonDeBuff(G->other);
 		}
 		// if (self.height < ad_EXPLODE_PLASMA_SMALL) {
 		if (E(G->self)->height < G->IID_WETSUIT_)
@@ -3581,10 +3581,10 @@ void ad_Explode_Grenade ()
 			qc::WriteCoord(G->cVR_OffHand, E(G->self)->origin.z);
 		}
 		// ad_SpawnExplosion(self.height, self.origin, ad_SOUND_REXP3);
-		qc::ad_SpawnExplosion(E(G->self)->height, E(G->self)->origin, G->ad_SOUND_REXP3);
+		qc::ad_SpawnExplosion(E(G->self)->height, E(G->self)->origin, Str (G->ad_SOUND_REXP3));
 		// ad_entity_remove(self, 1);
 	}
-	qc::ad_entity_remove(G->self.ofs (), 1.0f);
+	qc::ad_entity_remove(G->self, 1.0f);
 	// };
 }
 
@@ -3644,7 +3644,7 @@ void ad_Touch_Grenade ()
 			// self.mangle = self.velocity; // Update new direction
 			game::self ().set (&qfields::mangle, E(G->self)->velocity);
 			// sound (self, ad_CHAN_WEAPON, self.noise, 1, ad_ATTN_NORM);
-			qc::sound(G->self.ofs (), G->TRUE_, QI(E(G->self)->noise.bits ()), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->TRUE_, Str (QI(E(G->self)->noise.bits ())), 1.0f, G->TRUE_);
 			// if ( vlen(self.velocity) > 100 ) self.nextthink = time + ad_LIFE_EGG;
 			t0 = qbi::vlen(E(G->self)->velocity) > 100.0f;
 			if (QI(t0))
@@ -3658,7 +3658,7 @@ void ad_Touch_Grenade ()
 	else
 	{
 		// && (self.owner.flags & ad_FL_MONSTER)) {
-		t0 = qc::ad_ai_foundbreakable(QI(E(G->self)->owner.bits ()), QI(E(G->self)->ad_activate.bits ()), G->TRUE_);
+		t0 = qc::ad_ai_foundbreakable(Ent (QI(E(G->self)->owner.bits ())), Ent (QI(E(G->self)->ad_activate.bits ())), G->TRUE_);
 		t1 = t0 != 0.0f;
 		if (QI(t1))
 		{
@@ -3667,7 +3667,7 @@ void ad_Touch_Grenade ()
 		if (t0 && t1)
 		{
 			// ad_trigger_ent(self.ad_activate, self.owner);
-			qc::ad_trigger_ent(QI(E(G->self)->ad_activate.bits ()), QI(E(G->self)->owner.bits ()));
+			qc::ad_trigger_ent(Ent (QI(E(G->self)->ad_activate.bits ())), Ent (QI(E(G->self)->owner.bits ())));
 			// ad_Explode_Grenade();
 			qc::ad_Explode_Grenade();
 			// else if (self.ad_activate.takedamage == ad_DAMAGE_AIM) {
@@ -3681,7 +3681,7 @@ void ad_Touch_Grenade ()
 		}
 		else
 		{
-			qc::sound(G->self.ofs (), G->TRUE_, QI(E(G->self)->noise.bits ()), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->TRUE_, Str (QI(E(G->self)->noise.bits ())), 1.0f, G->TRUE_);
 			// if (ad_CheckZeroVector(self.velocity)) self.avelocity = '0 0 0';
 			t0 = qc::ad_CheckZeroVector(E(G->self)->velocity) != 0.0f;
 			if (QI(t0))
@@ -3741,33 +3741,33 @@ void ad_Launch_Grenade (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 	// ad_newmis = spawn ();
 	G->ad_newmis = Ent (bi::spawn ().ofs ());
 	// ad_newmis.owner = self;
-	Ent (G->ad_newmis).set (&qfields::owner, G->self);
+	G->ad_newmis.set (&qfields::owner, G->self);
 	// ad_newmis.classname = "proj_grenade"; // obj name, not really used anymore
-	Ent (G->ad_newmis).set (&qfields::classname, game::Str (QSTR(67662, "proj_grenade")));
+	G->ad_newmis.set (&qfields::classname, game::Str (QSTR(67662, "proj_grenade")));
 	// ad_newmis.ad_classtype = ad_proj_type;  // Class type number, quick identity
-	Ent (G->ad_newmis).set (&qfields::ad_classtype, ad_proj_type);
+	G->ad_newmis.set (&qfields::ad_classtype, ad_proj_type);
 	// ad_newmis.ad_classgroup = ad_CG_PROJGRENADES;// Ammo type
-	Ent (G->ad_newmis).set (&qfields::ad_classgroup, G->ad_CG_PROJGRENADES);
+	G->ad_newmis.set (&qfields::ad_classgroup, G->ad_CG_PROJGRENADES);
 	// ad_newmis.movetype = ad_MOVETYPE_BOUNCE;
-	Ent (G->ad_newmis).set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
+	G->ad_newmis.set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
 	// ad_newmis.solid = ad_SOLID_BBOX; VR_Proj_Mark(ad_newmis); // Quake VR: it meets corpses, gibs, knocked-down bodies (weapons.qc)
-	Ent (G->ad_newmis).set (&qfields::solid, G->VR_ATT_DAGGER_);
-	qc::VR_Proj_Mark(G->ad_newmis.ofs ());
+	G->ad_newmis.set (&qfields::solid, G->VR_ATT_DAGGER_);
+	qc::VR_Proj_Mark(G->ad_newmis);
 	// ad_newmis.touch = ad_Touch_Grenade;
-	Ent (G->ad_newmis).set (&qfields::touch, G->ad_Touch_Grenade);
+	G->ad_newmis.set (&qfields::touch, G->ad_Touch_Grenade);
 	// ad_newmis.nextthink = time + ad_LIFE_GRENADE;
-	Ent (G->ad_newmis).set (&qfields::nextthink, G->time + G->VR_MELEE_WRIST_POMMEL_);
+	G->ad_newmis.set (&qfields::nextthink, G->time + G->VR_MELEE_WRIST_POMMEL_);
 	// ad_newmis.think = ad_Explode_Grenade;
-	Ent (G->ad_newmis).set (&qfields::think, G->ad_Explode_Grenade);
+	G->ad_newmis.set (&qfields::think, G->ad_Explode_Grenade);
 	// ad_newmis.noise = "weapons/bounce.wav";
-	Ent (G->ad_newmis).set (&qfields::noise, game::Str (QSTR(54643, "weapons/bounce.wav")));
+	G->ad_newmis.set (&qfields::noise, game::Str (QSTR(54643, "weapons/bounce.wav")));
 	// ad_newmis.ad_bbmins = ad_newmis.ad_bbmaxs = ad_VEC_ORIGIN;
-	Ent (G->ad_newmis).set (&qfields::ad_bbmaxs, G->VEC_ORIGIN_);
-	Ent (G->ad_newmis).set (&qfields::ad_bbmins, G->VEC_ORIGIN_);
+	G->ad_newmis.set (&qfields::ad_bbmaxs, G->VEC_ORIGIN_);
+	G->ad_newmis.set (&qfields::ad_bbmins, G->VEC_ORIGIN_);
 	// ad_newmis.height = ad_EXPLODE_SMALL;
-	Ent (G->ad_newmis).set (&qfields::height, G->TRUE_);
+	G->ad_newmis.set (&qfields::height, G->TRUE_);
 	// ad_newmis.ad_poisonous = ad_newmis.owner.ad_poisonous;
-	Ent (G->ad_newmis).set (&qfields::ad_poisonous, E(E(G->ad_newmis)->owner)->ad_poisonous);
+	G->ad_newmis.set (&qfields::ad_poisonous, E(E(G->ad_newmis)->owner)->ad_poisonous);
 	// if (ad_proj_type == ad_CT_PROJ_GL) setmodel(ad_newmis, ad_MODEL_PROJ_GRENADE);
 	if (ad_proj_type == G->VR_EF_HEALTH_)
 	{
@@ -3810,7 +3810,7 @@ void ad_Launch_Grenade (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 			// setmodel( ad_newmis, ad_MODEL_PROJ_WEGG);
 			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_WEGG));
 			// ad_newmis.noise = "wraith/bounce.wav";
-			Ent (G->ad_newmis).set (&qfields::noise, game::Str (QSTR(67663, "wraith/bounce.wav")));
+			G->ad_newmis.set (&qfields::noise, game::Str (QSTR(67663, "wraith/bounce.wav")));
 			// else if (self.ad_classtype == ad_CT_MONSHAL) {
 		}
 		else if (self->ad_classtype == G->ad_CT_MONSHAL)
@@ -3818,23 +3818,23 @@ void ad_Launch_Grenade (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 			// setmodel( ad_newmis, ad_MODEL_PROJ_SEGG);
 			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_SEGG));
 			// ad_newmis.noise = "shalrath/bounce.wav";
-			Ent (G->ad_newmis).set (&qfields::noise, game::Str (QSTR(67664, "shalrath/bounce.wav")));
+			G->ad_newmis.set (&qfields::noise, game::Str (QSTR(67664, "shalrath/bounce.wav")));
 		}
 		// ad_newmis.ad_classgroup = ad_CG_MINIONEGG;  // Proper group type
-		Ent (G->ad_newmis).set (&qfields::ad_classgroup, G->ad_CG_MINIONEGG);
+		G->ad_newmis.set (&qfields::ad_classgroup, G->ad_CG_MINIONEGG);
 		// ad_newmis.enemy = ad_SUB_entEnemyTarget(); // Make sure got right enemy
 		I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget();
-		Ent (G->ad_newmis).set (&qfields::enemy, Ent (I(OFS_RETURN)));
+		G->ad_newmis.set (&qfields::enemy, Ent (I(OFS_RETURN)));
 		// ad_newmis.ad_bbmins = ad_VEC_HULLE_MIN;   // Small egg size
-		Ent (G->ad_newmis).set (&qfields::ad_bbmins, G->ad_VEC_HULLE_MIN);
+		G->ad_newmis.set (&qfields::ad_bbmins, G->ad_VEC_HULLE_MIN);
 		// ad_newmis.ad_bbmaxs = ad_VEC_HULLE_MAX;
-		Ent (G->ad_newmis).set (&qfields::ad_bbmaxs, G->ad_VEC_HULLE_MAX);
+		G->ad_newmis.set (&qfields::ad_bbmaxs, G->ad_VEC_HULLE_MAX);
 		// ad_newmis.frame = self.ad_attachment.frame; // Current ball size (frame)
-		Ent (G->ad_newmis).set (&qfields::frame, E(self->ad_attachment)->frame);
+		G->ad_newmis.set (&qfields::frame, E(self->ad_attachment)->frame);
 		// ad_newmis.think = ad_Hatch_Egg;    // Eventually hatch
-		Ent (G->ad_newmis).set (&qfields::think, G->ad_Hatch_Egg);
+		G->ad_newmis.set (&qfields::think, G->ad_Hatch_Egg);
 		// ad_newmis.nextthink = time + ad_LIFE_EGG;  // Short timer
-		Ent (G->ad_newmis).set (&qfields::nextthink, G->time + G->VR_MELEE_GUN_LAND_);
+		G->ad_newmis.set (&qfields::nextthink, G->time + G->VR_MELEE_GUN_LAND_);
 		// else if (ad_proj_type == ad_CT_PROJ_SPID) {
 	}
 	else if (ad_proj_type == G->ad_CT_PROJ_SPID)
@@ -3843,7 +3843,7 @@ void ad_Launch_Grenade (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_SPID));
 		// ad_newmis.frame = rint((random() * 9));
 		F(OFS_RETURN) = qbi::rint(qbi::random() * 9.0f);
-		Ent (G->ad_newmis).set (&qfields::frame, F(OFS_RETURN));
+		G->ad_newmis.set (&qfields::frame, F(OFS_RETURN));
 		// else if (ad_proj_type == ad_CT_PROJ_ELF) {
 	}
 	else if (ad_proj_type == G->ad_CT_PROJ_ELF)
@@ -3852,7 +3852,7 @@ void ad_Launch_Grenade (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_ELF));
 		// ad_newmis.frame = rint((random() * 9));
 		F(OFS_RETURN) = qbi::rint(qbi::random() * 9.0f);
-		Ent (G->ad_newmis).set (&qfields::frame, F(OFS_RETURN));
+		G->ad_newmis.set (&qfields::frame, F(OFS_RETURN));
 		// else if (ad_proj_type == ad_CT_PROJ_SWAMP) {
 	}
 	else if (ad_proj_type == G->ad_CT_PROJ_SWAMP)
@@ -3861,7 +3861,7 @@ void ad_Launch_Grenade (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_SWAMP));
 		// ad_newmis.frame = rint((random() * 9));
 		F(OFS_RETURN) = qbi::rint(qbi::random() * 9.0f);
-		Ent (G->ad_newmis).set (&qfields::frame, F(OFS_RETURN));
+		G->ad_newmis.set (&qfields::frame, F(OFS_RETURN));
 		// else if (ad_proj_type == ad_CT_PROJ_VORE) {
 	}
 	else if (ad_proj_type == G->ad_CT_PROJ_VORE)
@@ -3871,7 +3871,7 @@ void ad_Launch_Grenade (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 		// ad_newmis.frame = rint((4 + random() * 4));
 		t0 = qbi::random() * 4.0f;
 		F(OFS_RETURN) = qbi::rint(4.0f + t0);
-		Ent (G->ad_newmis).set (&qfields::frame, F(OFS_RETURN));
+		G->ad_newmis.set (&qfields::frame, F(OFS_RETURN));
 		// else if (ad_proj_type == ad_CT_PROJ_NOUR2) {
 	}
 	else if (ad_proj_type == G->ad_CT_PROJ_NOUR2)
@@ -3879,11 +3879,11 @@ void ad_Launch_Grenade (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 		// setmodel (ad_newmis, ad_MODEL_PROJ_NOUR2B);
 		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_NOUR2B));
 		// ad_newmis.skin = self.skin;
-		Ent (G->ad_newmis).set (&qfields::skin, self->skin);
+		G->ad_newmis.set (&qfields::skin, self->skin);
 		// ad_newmis.frame = 7; // Large size
-		Ent (G->ad_newmis).set (&qfields::frame, 7.0f);
+		G->ad_newmis.set (&qfields::frame, 7.0f);
 		// ad_newmis.noise = "nour/bounce.wav";
-		Ent (G->ad_newmis).set (&qfields::noise, game::Str (QSTR(67665, "nour/bounce.wav")));
+		G->ad_newmis.set (&qfields::noise, game::Str (QSTR(67665, "nour/bounce.wav")));
 		// else if (ad_proj_type == ad_CT_PROJ_CHTHON2) {
 	}
 	else if (ad_proj_type == G->ad_CT_PROJ_CHTHON2)
@@ -3891,14 +3891,14 @@ void ad_Launch_Grenade (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 		// setmodel (ad_newmis, ad_MODEL_PROJ_CHTHON1);
 		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_CHTHON1));
 		// ad_newmis.skin = self.skin;
-		Ent (G->ad_newmis).set (&qfields::skin, self->skin);
+		G->ad_newmis.set (&qfields::skin, self->skin);
 		// ad_newmis.frame = rint((random() * 9));
 		F(OFS_RETURN) = qbi::rint(qbi::random() * 9.0f);
-		Ent (G->ad_newmis).set (&qfields::frame, F(OFS_RETURN));
+		G->ad_newmis.set (&qfields::frame, F(OFS_RETURN));
 		// ad_newmis.noise = "chthon/bounce.wav";
-		Ent (G->ad_newmis).set (&qfields::noise, game::Str (QSTR(67666, "chthon/bounce.wav")));
+		G->ad_newmis.set (&qfields::noise, game::Str (QSTR(67666, "chthon/bounce.wav")));
 		// ad_newmis.dmg = self.ad_pos3_z;
-		Ent (G->ad_newmis).set (&qfields::dmg, self->ad_pos3.z);
+		G->ad_newmis.set (&qfields::dmg, self->ad_pos3.z);
 		// else if (ad_proj_type == ad_CT_PROJ_SHUB2) {
 	}
 	else if (ad_proj_type == G->ad_CT_PROJ_SHUB2)
@@ -3907,11 +3907,11 @@ void ad_Launch_Grenade (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_SHUB2));
 		// ad_newmis.frame = rint((random() * 9));
 		F(OFS_RETURN) = qbi::rint(qbi::random() * 9.0f);
-		Ent (G->ad_newmis).set (&qfields::frame, F(OFS_RETURN));
+		G->ad_newmis.set (&qfields::frame, F(OFS_RETURN));
 		// ad_newmis.noise = "shub/bounce.wav";
-		Ent (G->ad_newmis).set (&qfields::noise, game::Str (QSTR(67667, "shub/bounce.wav")));
+		G->ad_newmis.set (&qfields::noise, game::Str (QSTR(67667, "shub/bounce.wav")));
 		// ad_newmis.dmg = self.ad_pos3_z;
-		Ent (G->ad_newmis).set (&qfields::dmg, self->ad_pos3.z);
+		G->ad_newmis.set (&qfields::dmg, self->ad_pos3.z);
 		// else if (ad_proj_type == ad_CT_PROJ_SHELLC) {
 	}
 	else if (ad_proj_type == G->ad_CT_PROJ_SHELLC)
@@ -3919,14 +3919,14 @@ void ad_Launch_Grenade (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 		// setmodel(ad_newmis, ad_MODEL_PROJ_SHELLC);
 		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_SHELLC));
 		// ad_newmis.touch = ad_Touch_ShellCasing;
-		Ent (G->ad_newmis).set (&qfields::touch, G->ad_Touch_ShellCasing);
+		G->ad_newmis.set (&qfields::touch, G->ad_Touch_ShellCasing);
 		// ad_newmis.think = ad_model_fade;
-		Ent (G->ad_newmis).set (&qfields::think, G->ad_model_fade);
+		G->ad_newmis.set (&qfields::think, G->ad_model_fade);
 		// ad_newmis.nextthink = time + random() + ad_LIFE_SHELLS;
 		F(OFS_RETURN) = qbi::random();
-		Ent (G->ad_newmis).set (&qfields::nextthink, (G->time + F(OFS_RETURN)) + G->QVR_HS_RIGHT_HIP_HOLSTER_);
+		G->ad_newmis.set (&qfields::nextthink, (G->time + F(OFS_RETURN)) + G->QVR_HS_RIGHT_HIP_HOLSTER_);
 		// ad_newmis.ltime = ad_newmis.nextthink;
-		Ent (G->ad_newmis).set (&qfields::ltime, E(G->ad_newmis)->nextthink);
+		G->ad_newmis.set (&qfields::ltime, E(G->ad_newmis)->nextthink);
 	}
 	// if (ad_proj_type == ad_CT_PROJ_SPID || ad_proj_type == ad_CT_PROJ_VORE ||
 	t0 = (ad_proj_type == G->ad_CT_PROJ_SPID) || (ad_proj_type == G->ad_CT_PROJ_VORE);
@@ -3937,20 +3937,20 @@ void ad_Launch_Grenade (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 	if (t0 || (ad_proj_type == G->ad_CT_PROJ_FLESH))
 	{
 		// ad_newmis.touch = ad_Touch_Projectile;
-		Ent (G->ad_newmis).set (&qfields::touch, G->ad_Touch_Projectile);
+		G->ad_newmis.set (&qfields::touch, G->ad_Touch_Projectile);
 		// ad_newmis.nextthink = time + ad_LIFE_PROJECTILE;
-		Ent (G->ad_newmis).set (&qfields::nextthink, G->time + G->QVR_HS_RIGHT_HIP_HOLSTER_);
+		G->ad_newmis.set (&qfields::nextthink, G->time + G->QVR_HS_RIGHT_HIP_HOLSTER_);
 		// ad_newmis.think = ad_SUB_Remove;
-		Ent (G->ad_newmis).set (&qfields::think, G->ad_SUB_Remove);
+		G->ad_newmis.set (&qfields::think, G->ad_SUB_Remove);
 		// ad_newmis.ad_bodyfadeaway = ad_TRUE;
-		Ent (G->ad_newmis).set (&qfields::ad_bodyfadeaway, G->TRUE_);
+		G->ad_newmis.set (&qfields::ad_bodyfadeaway, G->TRUE_);
 	}
 	// ad_newmis.mangle = ad_dir; // Save for later
-	Ent (G->ad_newmis).set (&qfields::mangle, ad_dir);
+	G->ad_newmis.set (&qfields::mangle, ad_dir);
 	// ad_newmis.velocity = ad_newmis.mangle;
-	Ent (G->ad_newmis).set (&qfields::velocity, E(G->ad_newmis)->mangle);
+	G->ad_newmis.set (&qfields::velocity, E(G->ad_newmis)->mangle);
 	// ad_newmis.avelocity = ad_avel;
-	Ent (G->ad_newmis).set (&qfields::avelocity, ad_avel);
+	G->ad_newmis.set (&qfields::avelocity, ad_avel);
 	// ad_newmis.angles = vectoangles(ad_newmis.velocity);
 	bi::vectoangles (E(G->ad_newmis)->velocity);
 	QSETV3(G->ad_newmis, fld::angles, 478668, QV(OFS_RETURN));
@@ -3959,7 +3959,7 @@ void ad_Launch_Grenade (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 	// setorigin (ad_newmis, ad_org);
 	bi::setorigin (G->ad_newmis, ad_org);
 	// VR_AD_Ordnance(ad_newmis);
-	qc::VR_AD_Ordnance(G->ad_newmis.ofs ());
+	qc::VR_AD_Ordnance(G->ad_newmis);
 	// };
 }
 
@@ -3971,7 +3971,7 @@ void ad_MonsterGrenadeSound ()
 	float t0;
 	// { sound (self, ad_CHAN_WEAPON, "weapons/gl_loadshort.wav", 0.1+random()*0.5, ad_ATTN_LOW); };
 	t0 = qbi::random() * 0.5f;
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(67668, "weapons/gl_loadshort.wav"), 0.100000001f + t0, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::sound(G->self, G->TRUE_, Str (QSTR(67668, "weapons/gl_loadshort.wav")), 0.100000001f + t0, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 }
 
 // ad/ad_ai_projectiles.qc:2032
@@ -3994,7 +3994,7 @@ void ad_MonsterFireGrenade (glm::vec3 ad_grenade_org, glm::vec3 ad_grenade_enemy
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// sound (self, ad_CHAN_WEAPON, "weapons/grenade.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(56878, "weapons/grenade.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, Str (QSTR(56878, "weapons/grenade.wav")), 1.0f, G->TRUE_);
 	// if ( ad_query_configflag(ad_SVR_ZAWARE) || self.ad_no_zaware ) {
 	t2 = qc::ad_query_configflag(G->QVR_VRBITS0_OFFHAND_SECONDARY_);
 	if (t2 || self->ad_no_zaware)
@@ -4047,7 +4047,7 @@ void ad_Touch_ShellCasing ()
 	t0 = qc::ad_check_skycontent(self->origin) != 0.0f;
 	if (QI(t0))
 	{
-		qc::ad_entity_remove(G->self.ofs (), 0.100000001f);
+		qc::ad_entity_remove(G->self, 0.100000001f);
 		return;
 	}
 	// if (other == self.owner) return;   // Touching self, do nothing
@@ -4068,7 +4068,7 @@ void ad_Touch_ShellCasing ()
 	{
 		// sound(self, ad_CHAN_VOICE, "weapons/shellc.wav", random()*0.25, ad_ATTN_LOW);
 		t0 = qbi::random() * 0.25f;
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(67669, "weapons/shellc.wav"), t0, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(67669, "weapons/shellc.wav")), t0, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	}
 	// };
 }

@@ -244,12 +244,17 @@ def typed_arg(text, e, typ):
     return lead + '%s (%s)' % (short(text, typ), x) + trail
 
 
-def rewrite_calls(text, typed):
-    """every qc::name ( call of a typed function: its typed arguments named; innermost calls rewritten first"""
+def rewrite_calls(text, typed, lines=None):
+    """every qc::name ( call of a typed function: its typed arguments named; innermost calls rewritten first
+    (lines: also the unqualified calls on those lines, a hand-written file inside namespace qc)"""
     calls = []
     for m in re.finditer(r'\bqc::(\w+)\s*\(', text):
         if m.group(1) in typed:
             calls.append((m.end() - 1, m.group(1)))
+    if lines:
+        for m in re.finditer(r'(?<![\w:.>])(\w+)\s*\(', text):
+            if m.group(1) in typed and text.count('\n', 0, m.start()) + 1 in lines:
+                calls.append((m.end() - 1, m.group(1)))
     n = 0
     # outermost last: rewrite from the end so earlier offsets stay valid; nested calls inside an argument are
     # rewritten first because they start later
@@ -306,7 +311,7 @@ def rewrite_defs(text, typed, names):
         ps = [p.strip() for p in m.group('params').split(',')] if m.group('params').strip() else []
         changed = False
         for i, typ in typed[name]:
-            if i < len(ps) and re.match(r'int \w+$', ps[i]):
+            if i < len(ps) and re.match(r'int(?: \w+)?$', ps[i]):
                 ps[i] = short(text, typ) + ps[i][3:]
                 n += 1
                 changed = True
@@ -363,6 +368,11 @@ def tidy(text):
                 return r.group(2)
             return r.group(0)
         new = re.sub(r'\b(?:game::)?(Ent|Str|Fn) \(QI\(((?:E\(\w+\)|G|\w+)->\w+)\.bits \(\)\)\)', rep_bits, new)
+        # `Ent (G->self)`, `Ent (E(x)->enemy)`: a typed member is its own type already
+        new = re.sub(r'\b(?:game::)?(Ent|Str|Fn) \(((?:E\s?\(\w+\)|G|\w+)->\w+)\)', rep_bits, new)
+        # `Ent (Ent (x))`
+        new = re.sub(r'\b((?:game::)?(?:Ent|Str|Fn)) \(\1 \(((?:[^()]|\([^()]*\))*)\)\)', r'\1 (\2)', new)
+        # `Str (QSTR(...))` / `Str (QSTRS(...))`: QSTR is a Str already? (only when game_rt says so: left)
         out.append(text[pos:m.start()])
         out.append(new)
         pos = b + 1
@@ -478,6 +488,41 @@ def main():
     if '--files' in argv:
         files = [os.path.normcase(os.path.abspath(os.path.join(TREE, f)))
                  for f in argv[argv.index('--files') + 1].split(',')]
+    if '--unqualified' in argv:
+        # the calls the compiler refused in hand-written files (`VR_AGMZ_Fire (g.ofs (), pr.ofs ())` inside namespace
+        # qc): the typed functions' declarations, read from decls/*.h as they are now
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import game_types_explicit as gte
+        now = {}
+        for h in decl_headers():
+            text = open(h, encoding='latin-1').read()
+            for a, b in qc_namespace_spans(text):
+                for m in DECL.finditer(text, a, b):
+                    ps = [p.strip() for p in m.group('params').split(',')]
+                    ty = [(i, p) for i, p in enumerate(ps) if p in ACC]
+                    if ty:
+                        now[m.group('name')] = ty
+        if '--defs' in argv:
+            # the definitions whose parameter list still says int where the declaration is typed (an unnamed one)
+            tot = 0
+            for f in game_files():
+                t = open(f, encoding='latin-1', newline='').read()
+                t2, k, _ = rewrite_defs(t, now, None)
+                if k:
+                    open(f, 'w', encoding='latin-1', newline='').write(t2)
+                    tot += k
+            print('game_params: %d definitions\' parameters typed' % tot)
+            return
+        for f in [a for a in argv if not a.startswith('--')]:
+            p = os.path.join(TREE, f)
+            errs = gte.compile_errors(p)
+            lines = {l for _, l, _, _, msg in errs if msg.startswith('no matching function for call to')}
+            t = open(p, encoding='latin-1', newline='').read()
+            t2, n = rewrite_calls(t, now, lines)
+            t2 = re.sub(r'\b(?:qc::)?(\w+)\s*\(', lambda m: m.group(0), t2)
+            open(p, 'w', encoding='latin-1', newline='').write(t2)
+            print(f, n, 'arguments')
+        return
     sigs = qc_signatures()
     typed, stats = plan(sigs, only)
     print('game_params: %d QuakeC signatures; %s; %d functions to type' % (len(sigs), stats, len(typed)))

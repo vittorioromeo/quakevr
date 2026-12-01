@@ -2,6 +2,7 @@
 // (Split from game_funcs.h, includes-4: a game file includes the decls headers of the functions it calls, its own
 // group's first; a new function's declaration goes in its file's group: docs/vr-port/CODE_STYLE.md.)
 #pragma once
+#include "../game_types_fwd.h"
 #include <glm/vec3.hpp>
 
 namespace qc
@@ -211,10 +212,10 @@ void zombie_paine28 ();
 void zombie_paine29 ();
 void zombie_paine30 ();
 void zombie_die ();
-void zombie_fall (int);
-void zombie_pain (int, float);
-float VR_Zombie_SawDown (int);
-float VR_Zombie_SawHurt (int, float);
+void zombie_fall (game::Ent);
+void zombie_pain (game::Ent, float);
+float VR_Zombie_SawDown (game::Ent);
+float VR_Zombie_SawHurt (game::Ent, float);
 void zombie_sleep ();
 void zombie_wake ();
 void zombie_escape1 ();
@@ -235,7 +236,7 @@ void zombie_escape15 ();
 void zombie_escape16 ();
 void zombie_escape ();
 void zombie_lay12 ();
-void zombie_lay12_pain (int, float);
+void zombie_lay12_pain (game::Ent, float);
 void zombie_lay ();
 void monster_zombie_precache ();
 void monster_zombie ();

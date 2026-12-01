@@ -152,7 +152,7 @@ void DW_Tick ()
 }
 
 // dwell/dw_common.qc:73
-void DW_Seq (float f0, float f1, float kind, float dist, int ev, int after)
+void DW_Seq (float f0, float f1, float kind, float dist, game::Fn ev, game::Fn after)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::DW_Seq);
@@ -167,9 +167,9 @@ void DW_Seq (float f0, float f1, float kind, float dist, int ev, int after)
 	// self.dw_dist = dist;
 	game::self ().set (&qfields::dw_dist, dist);
 	// self.dw_ev = ev;
-	game::self ().set (&qfields::dw_ev, game::Fn (ev));
+	game::self ().set (&qfields::dw_ev, ev);
 	// self.dw_after = after;
-	game::self ().set (&qfields::dw_after, game::Fn (after));
+	game::self ().set (&qfields::dw_after, after);
 	// self.frame = f0 - 1;
 	game::self ().set (&qfields::frame, f0 - 1.0f);
 	// DW_Tick();
@@ -198,7 +198,7 @@ void DW_Run ()
 }
 
 // dwell/dw_common.qc:99
-void DW_UseNamed (int t)
+void DW_UseNamed (Str t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::DW_UseNamed);
@@ -217,7 +217,7 @@ void DW_UseNamed (int t)
 	// float keepDelay = self.delay;
 	keepDelay = self->delay;
 	// self.target = t;
-	self.set (&qfields::target, game::Str (t));
+	self.set (&qfields::target, t);
 	// self.killtarget = string_null;
 	self.set (&qfields::killtarget, G->string_null);
 	// self.delay = 0;
@@ -303,15 +303,15 @@ void DW_MissileTouch ()
 	}
 	if (QF(t0) && QF(t1))
 	{
-		qc::T_Damage(G->other.ofs (), G->self.ofs (), QI(E(G->self)->owner.bits ()), E(G->self)->dmg);
+		qc::T_Damage(G->other, G->self, Ent (QI(E(G->self)->owner.bits ())), E(G->self)->dmg);
 	}
 	// if(self.cnt > 0) { T_RadiusDamage(self, self.owner, self.cnt, other); }
 	if (E(G->self)->cnt > 0.0f)
 	{
-		qc::T_RadiusDamage(G->self.ofs (), QI(E(G->self)->owner.bits ()), E(G->self)->cnt, G->other.ofs ());
+		qc::T_RadiusDamage(G->self, Ent (QI(E(G->self)->owner.bits ())), E(G->self)->cnt, G->other);
 	}
 	// sound(self, CHAN_WEAPON, "weapons/r_exp3.wav", 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(55486, "weapons/r_exp3.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, Str (QSTR(55486, "weapons/r_exp3.wav")), 1.0f, G->TRUE_);
 	// DW_Boom(self.origin);
 	qc::DW_Boom(E(G->self)->origin);
 	// remove(self);
@@ -332,7 +332,7 @@ void DW_MissileBurst ()
 }
 
 // dwell/dw_common.qc:151
-int DW_Missile (glm::vec3 org, glm::vec3 vel, int mdl, float direct, float splash, float life)
+int DW_Missile (glm::vec3 org, glm::vec3 vel, Str mdl, float direct, float splash, float life)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::DW_Missile);
@@ -351,7 +351,7 @@ int DW_Missile (glm::vec3 org, glm::vec3 vel, int mdl, float direct, float splas
 	// m.solid = SOLID_BBOX;
 	Ent (m).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// setmodel(m, mdl);
-	bi::setmodel (Ent (m), Str (mdl));
+	bi::setmodel (Ent (m), mdl);
 	// setsize(m, '0 0 0', '0 0 0');
 	bi::setsize (Ent (m), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// setorigin(m, org);
@@ -373,7 +373,7 @@ int DW_Missile (glm::vec3 org, glm::vec3 vel, int mdl, float direct, float splas
 	// m.attack_finished = time + life;
 	Ent (m).set (&qfields::attack_finished, G->time + life);
 	// VR_AI_Tag(m);
-	qc::VR_AI_Tag(m);
+	qc::VR_AI_Tag(Ent (m));
 	// return m;
 	return m;
 }
@@ -415,7 +415,7 @@ void DW_MissileHome ()
 		return;
 	}
 	// vector want = normalize(VR_AI_Origin(self.enemy) + '0 0 10' - self.origin);
-	v0 = qc::VR_AI_Origin(QI(E(G->self)->enemy.bits ())) + glm::vec3(0.0f, 0.0f, 10.0f);
+	v0 = qc::VR_AI_Origin(Ent (QI(E(G->self)->enemy.bits ()))) + glm::vec3(0.0f, 0.0f, 10.0f);
 	want = qbi::normalize(v0 - E(G->self)->origin);
 	// vector have = normalize(self.velocity);
 	have = qbi::normalize(E(G->self)->velocity);
@@ -431,7 +431,7 @@ void DW_MissileHome ()
 }
 
 // dwell/dw_common.qc:194
-void DW_Blast (int inflictor, int attacker, float dmg, float radius)
+void DW_Blast (Ent inflictor, Ent attacker, float dmg, float radius)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::DW_Blast);
@@ -446,10 +446,10 @@ void DW_Blast (int inflictor, int attacker, float dmg, float radius)
 		if (!e) break;
 		// if(e.takedamage && e != inflictor && CanDamage(e, inflictor))
 		t0 = E(e)->takedamage;
-		t0 = t0 && (e != inflictor);
+		t0 = t0 && (e != inflictor.ofs ());
 		if (QI(t0))
 		{
-			F(OFS_RETURN) = qc::CanDamage(e, inflictor);
+			F(OFS_RETURN) = qc::CanDamage(Ent (e), inflictor);
 		}
 		if (t0 && F(OFS_RETURN))
 		{
@@ -468,7 +468,7 @@ void DW_Blast (int inflictor, int attacker, float dmg, float radius)
 			// if(take > 0) { T_Damage(e, inflictor, attacker, take); }
 			if (take > 0.0f)
 			{
-				qc::T_Damage(e, inflictor, attacker, take);
+				qc::T_Damage(Ent (e), inflictor, attacker, take);
 			}
 			// e = e.chain;
 		}
@@ -486,7 +486,7 @@ float DW_BruteCheckAttack ()
 	const Ent self = game::self ();
 	float t0;
 	// if(enemy_range == RANGE_MELEE && CanDamage(self.enemy, self))
-	if (G->enemy_range == G->cVR_OffHand && qc::CanDamage(QI(self->enemy.bits ()), G->self.ofs ()))
+	if (G->enemy_range == G->cVR_OffHand && qc::CanDamage(self->enemy, G->self))
 	{
 		// self.attack_state = AS_MELEE;
 		self.set (&qfields::attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
@@ -548,7 +548,7 @@ float DW_ConstructCheckAttack ()
 }
 
 // dwell/dw_common.qc:243
-float DW_DamageScale (int targ, int attacker, float damage, float isVRMelee)
+float DW_DamageScale (Ent targ, Ent attacker, float damage, float isVRMelee)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::DW_DamageScale);
@@ -641,7 +641,7 @@ void DW_Tick ()
 void DW_Seq ()
 {
 	float *const qg = qcvm->globals;
-	qc::DW_Seq (F(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), I(OFS_PARM4), I(OFS_PARM5));
+	qc::DW_Seq (F(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), game::Fn (I(OFS_PARM4)), game::Fn (I(OFS_PARM5)));
 	QCPP_DONEG();
 }
 void DW_Lie ()
@@ -659,7 +659,7 @@ void DW_Run ()
 void DW_UseNamed ()
 {
 	float *const qg = qcvm->globals;
-	qc::DW_UseNamed (I(OFS_PARM0));
+	qc::DW_UseNamed (Str (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void DW_Boom ()
@@ -683,7 +683,7 @@ void DW_MissileBurst ()
 void DW_Missile ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::DW_Missile (QV(OFS_PARM0), QV(OFS_PARM1), I(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4), F(OFS_PARM5));
+	I(OFS_RETURN) = qc::DW_Missile (QV(OFS_PARM0), QV(OFS_PARM1), Str (I(OFS_PARM2)), F(OFS_PARM3), F(OFS_PARM4), F(OFS_PARM5));
 }
 void DW_MissileHome ()
 {
@@ -694,7 +694,7 @@ void DW_MissileHome ()
 void DW_Blast ()
 {
 	float *const qg = qcvm->globals;
-	qc::DW_Blast (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3));
+	qc::DW_Blast (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2), F(OFS_PARM3));
 	QCPP_DONEG();
 }
 void DW_BruteCheckAttack ()
@@ -710,7 +710,7 @@ void DW_ConstructCheckAttack ()
 void DW_DamageScale ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::DW_DamageScale (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3));
+	F(OFS_RETURN) = qc::DW_DamageScale (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2), F(OFS_PARM3));
 }
 void DW_MonsterRow ()
 {

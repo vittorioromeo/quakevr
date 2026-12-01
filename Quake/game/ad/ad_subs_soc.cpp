@@ -63,7 +63,7 @@ namespace qc
 {
 
 // ad/ad_subs_soc.qc:10
-void ad_gen_unique_no (int ad_targ)
+void ad_gen_unique_no (Ent ad_targ)
 {
 	const FnFrame frame (fnum::ad_gen_unique_no);
 	float t0;
@@ -73,7 +73,7 @@ void ad_gen_unique_no (int ad_targ)
 		// ad_targ.ad_entno_unique = rint(random()*1000) * rint(random()*1000);
 		t0 = qbi::rint(qbi::random() * 1000.0f);
 		t0 = t0 * qbi::rint(qbi::random() * 1000.0f);
-		Ent (ad_targ).set (&qfields::ad_entno_unique, t0);
+		ad_targ.set (&qfields::ad_entno_unique, t0);
 	}
 	// };
 }
@@ -127,7 +127,7 @@ glm::vec3 ad_CheckRangeVector (glm::vec3 ad_mrange)
 }
 
 // ad/ad_subs_soc.qc:57
-glm::vec3 ad_bbox_volume (int ad_targ)
+glm::vec3 ad_bbox_volume (Ent ad_targ)
 {
 	const FnFrame frame (fnum::ad_bbox_volume);
 	float t0;
@@ -146,7 +146,7 @@ glm::vec3 ad_bbox_volume (int ad_targ)
 }
 
 // ad/ad_subs_soc.qc:70
-glm::vec3 ad_bmodel_origin (int ad_bmodel_ent)
+glm::vec3 ad_bmodel_origin (Ent ad_bmodel_ent)
 {
 	const FnFrame frame (fnum::ad_bmodel_origin);
 	glm::vec3 ad_vdiff, ad_vorigin;
@@ -163,7 +163,7 @@ glm::vec3 ad_bmodel_origin (int ad_bmodel_ent)
 }
 
 // ad/ad_subs_soc.qc:94
-glm::vec3 ad_bmodel_bborigin (int ad_bmodel_ent)
+glm::vec3 ad_bmodel_bborigin (Ent ad_bmodel_ent)
 {
 	const FnFrame frame (fnum::ad_bmodel_bborigin);
 	glm::vec3 ad_vdiff, ad_vorigin;
@@ -214,7 +214,7 @@ glm::vec3 ad_vecrand (float ad_base, float ad_rndmix, float ad_plusminus)
 }
 
 // ad/ad_subs_soc.qc:130
-void ad_trigger_strs (int ad_target_strs, int ad_activator_ent)
+void ad_trigger_strs (Str ad_target_strs, Ent ad_activator_ent)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_strs);
@@ -224,7 +224,7 @@ void ad_trigger_strs (int ad_target_strs, int ad_activator_ent)
 	{
 		// dprint("\b[STR_TRIG]\b Str ("); dprint(ad_target_strs);
 		bi::dprint (QSTRS(66934, ".......... Str ("));
-		bi::dprint (Str (ad_target_strs));
+		bi::dprint (ad_target_strs);
 		// dprint(") Activator ("); dprint(ad_activator_ent.classname);
 		bi::dprint (QSTRS(66935, ") Activator ("));
 		bi::dprint (E(ad_activator_ent)->classname);
@@ -251,10 +251,10 @@ void ad_trigger_strs (int ad_target_strs, int ad_activator_ent)
 		// if (ad_activator_ent.flags & ad_FL_CLIENT) ad_activator = ad_activator_ent;
 		if ((float)((int)E(ad_activator_ent)->flags & (int)G->FL_CLIENT_) != 0.0f)
 		{
-			G->ad_activator = Ent (ad_activator_ent);
+			G->ad_activator = ad_activator_ent;
 		}
 		// ad_ent_list = find(world, targetname, ad_target_strs);
-		ad_ent_list = bi::find (G->world, fld::targetname, Str (ad_target_strs)).ofs ();
+		ad_ent_list = bi::find (G->world, fld::targetname, ad_target_strs).ofs ();
 		// while(ad_ent_list) {
 		for (;;)
 		{
@@ -268,12 +268,12 @@ void ad_trigger_strs (int ad_target_strs, int ad_activator_ent)
 			if (E(G->self)->use)
 			{
 				// self.ad_activate = ad_activator_ent;  // Link activator
-				game::self ().set (&qfields::ad_activate, Ent (ad_activator_ent));
+				game::self ().set (&qfields::ad_activate, ad_activator_ent);
 				// self.use();       // Fire use function
 				QCALLD(E(G->self)->use);
 			}
 			// ad_ent_list = find(ad_ent_list, targetname, ad_target_strs);
-			ad_ent_list = bi::find (Ent (ad_ent_list), fld::targetname, Str (ad_target_strs)).ofs ();
+			ad_ent_list = bi::find (Ent (ad_ent_list), fld::targetname, ad_target_strs).ofs ();
 		}
 		// }
 		// self = ad_tself;
@@ -290,7 +290,7 @@ void ad_trigger_strs (int ad_target_strs, int ad_activator_ent)
 }
 
 // ad/ad_subs_soc.qc:178
-void ad_trigger_ent (int ad_target_ent, int ad_activator_ent)
+void ad_trigger_ent (Ent ad_target_ent, Ent ad_activator_ent)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_ent);
@@ -316,7 +316,7 @@ void ad_trigger_ent (int ad_target_ent, int ad_activator_ent)
 			// if (ad_target_ent && ad_target_ent.use) {
 		}
 	}
-	if (QF(ad_target_ent) && E(ad_target_ent)->use.bits ())
+	if (ad_target_ent.bits () && E(ad_target_ent)->use.bits ())
 	{
 		// ad_tself = self;
 		ad_tself = G->self.ofs ();
@@ -327,17 +327,17 @@ void ad_trigger_ent (int ad_target_ent, int ad_activator_ent)
 		// if (ad_activator_ent.flags & ad_FL_CLIENT) ad_activator = ad_activator_ent;
 		if ((float)((int)E(ad_activator_ent)->flags & (int)G->FL_CLIENT_) != 0.0f)
 		{
-			G->ad_activator = Ent (ad_activator_ent);
+			G->ad_activator = ad_activator_ent;
 		}
 		// self = ad_target_ent;
-		G->self = Ent (ad_target_ent);
+		G->self = ad_target_ent;
 		// other = ad_tself;
 		G->other = Ent (ad_tself);
 		// if (self.use) {
 		if (E(G->self)->use)
 		{
 			// self.ad_activate = ad_activator_ent;  // Link activator
-			game::self ().set (&qfields::ad_activate, Ent (ad_activator_ent));
+			game::self ().set (&qfields::ad_activate, ad_activator_ent);
 			// self.use();       // Fire use function
 			QCALLD(E(G->self)->use);
 		}
@@ -355,7 +355,7 @@ void ad_trigger_ent (int ad_target_ent, int ad_activator_ent)
 }
 
 // ad/ad_subs_soc.qc:229
-void ad_ent_floorcheck (int ad_source, float ad_floor_dist)
+void ad_ent_floorcheck (Ent ad_source, float ad_floor_dist)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ent_floorcheck);
@@ -367,7 +367,7 @@ void ad_ent_floorcheck (int ad_source, float ad_floor_dist)
 	// ad_trace_pos1_z = ad_trace_pos1_z - ad_FLOOR_TRACE_DIST;
 	ad_trace_pos1.z = ad_trace_pos1.z - G->QVR_VRBITS0_MAINHAND_RELOADING_;
 	// traceline (ad_source.origin, ad_trace_pos1, ad_TRUE, ad_source);
-	bi::traceline (E(ad_source)->origin, ad_trace_pos1, G->TRUE_, Ent (ad_source));
+	bi::traceline (E(ad_source)->origin, ad_trace_pos1, G->TRUE_, ad_source);
 	// ad_trace_dist = ad_source.origin_z - trace_endpos_z;
 	ad_trace_dist = E(ad_source)->origin.z - G->trace_endpos.z;
 	// if (ad_trace_dist > ad_floor_dist && ad_source.flags & ad_FL_ONGROUND) {
@@ -379,7 +379,7 @@ void ad_ent_floorcheck (int ad_source, float ad_floor_dist)
 	if (t1 && t2)
 	{
 		// ad_source.oldorigin = ad_source.origin;
-		Ent (ad_source).set (&qfields::oldorigin, E(ad_source)->origin);
+		ad_source.set (&qfields::oldorigin, E(ad_source)->origin);
 		// ad_source.origin_z = ad_source.origin_z + 1;
 		QSETF(ad_source, fld::origin_z, 445463, E(ad_source)->origin.z + 1.0f);
 		// droptofloor();
@@ -389,7 +389,7 @@ void ad_ent_floorcheck (int ad_source, float ad_floor_dist)
 		{
 			// ad_source.flags = ad_source.flags - (ad_source.flags & ad_FL_ONGROUND);
 			t1 = E(ad_source)->flags - (float)((int)E(ad_source)->flags & (int)G->FL_ONGROUND_);
-			Ent (ad_source).set (&qfields::flags, t1);
+			ad_source.set (&qfields::flags, t1);
 			// ad_source.velocity_z = 10 + 10*random();
 			t1 = 10.0f * qbi::random();
 			QSETF(ad_source, fld::velocity_z, 445479, 10.0f + t1);
@@ -398,13 +398,13 @@ void ad_ent_floorcheck (int ad_source, float ad_floor_dist)
 			{
 				// ad_source.ad_attachment.flags = ad_source.ad_attachment.flags - (ad_source.ad_attachment.flags & ad_FL_ONGROUND);
 				t2 = E(E(ad_source)->ad_attachment)->flags - (float)((int)E(E(ad_source)->ad_attachment)->flags & (int)G->FL_ONGROUND_);
-				Ent (E(ad_source)->ad_attachment).set (&qfields::flags, t2);
+				E(ad_source)->ad_attachment.set (&qfields::flags, t2);
 				// ad_source.ad_attachment.velocity = ad_source.velocity;
-				Ent (E(ad_source)->ad_attachment).set (&qfields::velocity, E(ad_source)->velocity);
+				E(ad_source)->ad_attachment.set (&qfields::velocity, E(ad_source)->velocity);
 			}
 			// setorigin(ad_source, ad_source.oldorigin);
 		}
-		bi::setorigin (Ent (ad_source), E(ad_source)->oldorigin);
+		bi::setorigin (ad_source, E(ad_source)->oldorigin);
 	}
 	// };
 }
@@ -534,82 +534,82 @@ void ad_update_hud_totals (float ad_hud_item)
 }
 
 // ad/ad_subs_soc.qc:378
-void ad_entity_stop (int ad_targ)
+void ad_entity_stop (Ent ad_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_entity_stop);
 	// if (ad_targ == world) return;   // Targ is wrong
-	if (ad_targ == G->world.ofs ())
+	if (ad_targ == G->world)
 	{
 		return;
 	}
 	// ad_targ.use = ad_targ.touch = ad_SUB_Null; // No more touchy
-	Ent (ad_targ).set (&qfields::touch, G->ad_SUB_Null);
-	Ent (ad_targ).set (&qfields::use, G->ad_SUB_Null);
+	ad_targ.set (&qfields::touch, G->ad_SUB_Null);
+	ad_targ.set (&qfields::use, G->ad_SUB_Null);
 	// ad_targ.think = ad_SUB_Null;    // No more thinking/animation
-	Ent (ad_targ).set (&qfields::think, G->ad_SUB_Null);
+	ad_targ.set (&qfields::think, G->ad_SUB_Null);
 	// ad_targ.nextthink = -1;    // Never fire think
-	Ent (ad_targ).set (&qfields::nextthink, -1.0f);
+	ad_targ.set (&qfields::nextthink, -1.0f);
 	// ad_targ.ad_estate = ad_ESTATE_OFF;   // Entity state off
-	Ent (ad_targ).set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
+	ad_targ.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
 	// ad_targ.takedamage = ad_DAMAGE_NO;  // No pain/death triggers
-	Ent (ad_targ).set (&qfields::takedamage, 0.0f);
+	ad_targ.set (&qfields::takedamage, 0.0f);
 	// ad_targ.height = 0;     // Model fade functionality
-	Ent (ad_targ).set (&qfields::height, 0.0f);
+	ad_targ.set (&qfields::height, 0.0f);
 	// ad_targ.movetype = ad_MOVETYPE_NONE;  // Stationary
-	Ent (ad_targ).set (&qfields::movetype, 0.0f);
+	ad_targ.set (&qfields::movetype, 0.0f);
 	// ad_targ.solid = ad_SOLID_NOT;    // no world interaction
-	Ent (ad_targ).set (&qfields::solid, 0.0f);
+	ad_targ.set (&qfields::solid, 0.0f);
 	// setsize (ad_targ, ad_VEC_ORIGIN, ad_VEC_ORIGIN);  // No size, no impact
-	bi::setsize (Ent (ad_targ), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (ad_targ, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// ad_targ.velocity = ad_targ.avelocity = '0 0 0'; // Frozen velocity
-	Ent (ad_targ).set (&qfields::avelocity, glm::vec3(0.0f, 0.0f, 0.0f));
-	Ent (ad_targ).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
+	ad_targ.set (&qfields::avelocity, glm::vec3(0.0f, 0.0f, 0.0f));
+	ad_targ.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// ad_targ.spawnflags = ad_targ.effects = 0;   // reset flags
-	Ent (ad_targ).set (&qfields::effects, 0.0f);
-	Ent (ad_targ).set (&qfields::spawnflags, 0.0f);
+	ad_targ.set (&qfields::effects, 0.0f);
+	ad_targ.set (&qfields::spawnflags, 0.0f);
 	// ad_targ.waitmin = time + ad_LARGE_TIMER;   // Block touch function
-	Ent (ad_targ).set (&qfields::waitmin, G->time + G->ad_LARGE_TIMER);
+	ad_targ.set (&qfields::waitmin, G->time + G->ad_LARGE_TIMER);
 	// ad_targ.ad_attack_finished = time + ad_LARGE_TIMER; // Block all functions
-	Ent (ad_targ).set (&qfields::ad_attack_finished, G->time + G->ad_LARGE_TIMER);
+	ad_targ.set (&qfields::ad_attack_finished, G->time + G->ad_LARGE_TIMER);
 	// };
 }
 
 // ad/ad_subs_soc.qc:397
-void ad_entity_hide (int ad_targ)
+void ad_entity_hide (Ent ad_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_entity_hide);
 	// if (ad_targ == world) return;   // Targ is wrong
-	if (ad_targ == G->world.ofs ())
+	if (ad_targ == G->world)
 	{
 		return;
 	}
 	// ad_entity_stop(ad_targ);     // No world interaction
 	qc::ad_entity_stop(ad_targ);
 	// ad_targ.modelindex = 0;    // Make sure no model
-	Ent (ad_targ).set (&qfields::modelindex, 0.0f);
+	ad_targ.set (&qfields::modelindex, 0.0f);
 	// setmodel (ad_targ, "");    // invisible
-	bi::setmodel (Ent (ad_targ), QSTRS(53425, ""));
+	bi::setmodel (ad_targ, QSTRS(53425, ""));
 	// };
 }
 
 // ad/ad_subs_soc.qc:406
-void ad_entity_remove (int ad_targ, float ad_removetime)
+void ad_entity_remove (Ent ad_targ, float ad_removetime)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_entity_remove);
 	// if (ad_targ == world) return;   // Targ is wrong
-	if (ad_targ == G->world.ofs ())
+	if (ad_targ == G->world)
 	{
 		return;
 	}
 	// ad_entity_hide(ad_targ);     // Prepare entity for removal
 	qc::ad_entity_hide(ad_targ);
 	// ad_targ.think = ad_SUB_Remove;   // Remove entity gradually
-	Ent (ad_targ).set (&qfields::think, G->ad_SUB_Remove);
+	ad_targ.set (&qfields::think, G->ad_SUB_Remove);
 	// ad_targ.nextthink = time + ad_removetime;
-	Ent (ad_targ).set (&qfields::nextthink, G->time + ad_removetime);
+	ad_targ.set (&qfields::nextthink, G->time + ad_removetime);
 	// };
 }
 
@@ -731,7 +731,7 @@ int ad_spawn_devmarker (glm::vec3 ad_spawn_org)
 }
 
 // ad/ad_subs_soc.qc:489
-void ad_monster_devmarker (int ad_targ)
+void ad_monster_devmarker (Ent ad_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_devmarker);
@@ -748,28 +748,28 @@ void ad_monster_devmarker (int ad_targ)
 		return;
 	}
 	// ad_targ.movetype = ad_MOVETYPE_NONE;
-	Ent (ad_targ).set (&qfields::movetype, 0.0f);
+	ad_targ.set (&qfields::movetype, 0.0f);
 	// ad_targ.solid = ad_SOLID_NOT;
-	Ent (ad_targ).set (&qfields::solid, 0.0f);
+	ad_targ.set (&qfields::solid, 0.0f);
 	// setmodel(ad_targ, ad_MODEL_BROKEN);
-	bi::setmodel (Ent (ad_targ), Str (G->ad_MODEL_BROKEN));
+	bi::setmodel (ad_targ, Str (G->ad_MODEL_BROKEN));
 	// if (ad_targ.ad_nomonstercount == 1) ad_targ.skin = ad_SPNMARK_GREEN;
 	if (E(ad_targ)->ad_nomonstercount == 1.0f)
 	{
-		Ent (ad_targ).set (&qfields::skin, G->VR_ATT_DAGGER_);
+		ad_targ.set (&qfields::skin, G->VR_ATT_DAGGER_);
 		// else if (ad_targ.ad_delaymonstercount == 1) ad_targ.skin = ad_SPNMARK_GREEN;
 	}
 	else if (E(ad_targ)->ad_delaymonstercount == 1.0f)
 	{
-		Ent (ad_targ).set (&qfields::skin, G->VR_ATT_DAGGER_);
+		ad_targ.set (&qfields::skin, G->VR_ATT_DAGGER_);
 		// else ad_targ.skin = ad_SPNMARK_BLUE;
 	}
 	else
 	{
-		Ent (ad_targ).set (&qfields::skin, G->TRUE_);
+		ad_targ.set (&qfields::skin, G->TRUE_);
 		// ad_targ.frame = 0;
 	}
-	Ent (ad_targ).set (&qfields::frame, 0.0f);
+	ad_targ.set (&qfields::frame, 0.0f);
 	// };
 }
 
@@ -796,7 +796,7 @@ float ad_check_nightmare ()
 		// if (self.ad_bsporigin) ad_spawn_marker(ad_bmodel_origin(self), ad_SPNMARK_RED);
 		if (self->ad_bsporigin != 0.0f)
 		{
-			QSETV(OFS_PARM0, qc::ad_bmodel_origin(G->self.ofs ()));
+			QSETV(OFS_PARM0, qc::ad_bmodel_origin(G->self));
 			F(OFS_PARM1) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 			QCPP_CALL(445800, 2, qct::ad_spawn_marker);
 			// else ad_spawn_marker(self.origin, ad_SPNMARK_RED);
@@ -806,7 +806,7 @@ float ad_check_nightmare ()
 			qc::ad_spawn_marker(self->origin, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 			// ad_entity_hide(self);
 		}
-		qc::ad_entity_hide(G->self.ofs ());
+		qc::ad_entity_hide(G->self);
 		// return ad_TRUE;
 		return G->TRUE_;
 	}
@@ -842,7 +842,7 @@ float ad_check_coop ()
 		// if (self.ad_bsporigin) ad_spawn_marker(ad_bmodel_origin(self), ad_SPNMARK_PURPLE);
 		if (self->ad_bsporigin != 0.0f)
 		{
-			QSETV(OFS_PARM0, qc::ad_bmodel_origin(G->self.ofs ()));
+			QSETV(OFS_PARM0, qc::ad_bmodel_origin(G->self));
 			F(OFS_PARM1) = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 			QCPP_CALL(445841, 2, qct::ad_spawn_marker);
 			// else ad_spawn_marker(self.origin, ad_SPNMARK_PURPLE);
@@ -852,7 +852,7 @@ float ad_check_coop ()
 			qc::ad_spawn_marker(self->origin, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 			// ad_entity_hide(self);
 		}
-		qc::ad_entity_hide(G->self.ofs ());
+		qc::ad_entity_hide(G->self);
 		// return ad_TRUE;
 		return G->TRUE_;
 	}
@@ -861,24 +861,24 @@ float ad_check_coop ()
 }
 
 // ad/ad_subs_soc.qc:566
-void ad_clear_trigstrs (int ad_targ)
+void ad_clear_trigstrs (Ent ad_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_clear_trigstrs);
 	// if (ad_targ.target != "") ad_targ.target = ad_string_null;
 	if (QI(QCPP_SNE(E(ad_targ)->target, QSTR(53425, ""))))
 	{
-		Ent (ad_targ).set (&qfields::target, G->ad_string_null);
+		ad_targ.set (&qfields::target, G->ad_string_null);
 	}
 	// if (ad_targ.ad_target2 != "") ad_targ.ad_target2 = ad_string_null;
 	if (QI(QCPP_SNE(E(ad_targ)->ad_target2, QSTR(53425, ""))))
 	{
-		Ent (ad_targ).set (&qfields::ad_target2, G->ad_string_null);
+		ad_targ.set (&qfields::ad_target2, G->ad_string_null);
 	}
 	// if (ad_targ.killtarget != "") ad_targ.killtarget = ad_string_null;
 	if (QI(QCPP_SNE(E(ad_targ)->killtarget, QSTR(53425, ""))))
 	{
-		Ent (ad_targ).set (&qfields::killtarget, G->ad_string_null);
+		ad_targ.set (&qfields::killtarget, G->ad_string_null);
 	}
 	// };
 }
@@ -922,7 +922,7 @@ void ad_model_fade ()
 }
 
 // ad/ad_subs_soc.qc:659
-glm::vec3 ad_SUB_Tracking (glm::vec3 ad_iorg, glm::vec3 ad_org_offset, int ad_targ, float ad_zspeed)
+glm::vec3 ad_SUB_Tracking (glm::vec3 ad_iorg, glm::vec3 ad_org_offset, Ent ad_targ, float ad_zspeed)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_SUB_Tracking);
@@ -1044,7 +1044,7 @@ namespace qct
 void ad_gen_unique_no ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_gen_unique_no (I(OFS_PARM0));
+	qc::ad_gen_unique_no (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void ad_attack_vector ()
@@ -1067,19 +1067,19 @@ void ad_CheckRangeVector ()
 void ad_bbox_volume ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::ad_bbox_volume (I(OFS_PARM0));
+	const glm::vec3 r = qc::ad_bbox_volume (Ent (I(OFS_PARM0)));
 	QSETV(OFS_RETURN, r);
 }
 void ad_bmodel_origin ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::ad_bmodel_origin (I(OFS_PARM0));
+	const glm::vec3 r = qc::ad_bmodel_origin (Ent (I(OFS_PARM0)));
 	QSETV(OFS_RETURN, r);
 }
 void ad_bmodel_bborigin ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::ad_bmodel_bborigin (I(OFS_PARM0));
+	const glm::vec3 r = qc::ad_bmodel_bborigin (Ent (I(OFS_PARM0)));
 	QSETV(OFS_RETURN, r);
 }
 void ad_vecrand ()
@@ -1091,19 +1091,19 @@ void ad_vecrand ()
 void ad_trigger_strs ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_trigger_strs (I(OFS_PARM0), I(OFS_PARM1));
+	qc::ad_trigger_strs (Str (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
 	QCPP_DONEG();
 }
 void ad_trigger_ent ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_trigger_ent (I(OFS_PARM0), I(OFS_PARM1));
+	qc::ad_trigger_ent (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
 	QCPP_DONEG();
 }
 void ad_ent_floorcheck ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_ent_floorcheck (I(OFS_PARM0), F(OFS_PARM1));
+	qc::ad_ent_floorcheck (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void ad_check_skycontent ()
@@ -1130,19 +1130,19 @@ void ad_update_hud_totals ()
 void ad_entity_stop ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_entity_stop (I(OFS_PARM0));
+	qc::ad_entity_stop (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void ad_entity_hide ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_entity_hide (I(OFS_PARM0));
+	qc::ad_entity_hide (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void ad_entity_remove ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_entity_remove (I(OFS_PARM0), F(OFS_PARM1));
+	qc::ad_entity_remove (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void ad_spawn_marker ()
@@ -1165,7 +1165,7 @@ void ad_spawn_devmarker ()
 void ad_monster_devmarker ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_monster_devmarker (I(OFS_PARM0));
+	qc::ad_monster_devmarker (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void ad_check_nightmare ()
@@ -1181,7 +1181,7 @@ void ad_check_coop ()
 void ad_clear_trigstrs ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_clear_trigstrs (I(OFS_PARM0));
+	qc::ad_clear_trigstrs (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void ad_model_fade ()
@@ -1193,7 +1193,7 @@ void ad_model_fade ()
 void ad_SUB_Tracking ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::ad_SUB_Tracking (QV(OFS_PARM0), QV(OFS_PARM1), I(OFS_PARM2), F(OFS_PARM3));
+	const glm::vec3 r = qc::ad_SUB_Tracking (QV(OFS_PARM0), QV(OFS_PARM1), Ent (I(OFS_PARM2)), F(OFS_PARM3));
 	QSETV(OFS_RETURN, r);
 }
 void ad_SUB_Elevation ()

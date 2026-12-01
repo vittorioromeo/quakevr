@@ -5502,7 +5502,7 @@ void ArrayGet_vr_fire_spot_large (float __indexg)
 
 
 // vr_walltorch.qc:47
-float VR_WallTorch_IsTorch (int t)
+float VR_WallTorch_IsTorch (Ent t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WallTorch_IsTorch);
@@ -5511,7 +5511,7 @@ float VR_WallTorch_IsTorch (int t)
 }
 
 // vr_walltorch.qc:52
-float VR_WallTorch_OnWall (int t)
+float VR_WallTorch_OnWall (Ent t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WallTorch_OnWall);
@@ -5527,7 +5527,7 @@ float VR_WallTorch_OnWall (int t)
 }
 
 // vr_walltorch.qc:70
-void VR_WallTorch_SetShootable (int t, float xOn)
+void VR_WallTorch_SetShootable (Ent t, float xOn)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WallTorch_SetShootable);
@@ -5535,25 +5535,25 @@ void VR_WallTorch_SetShootable (int t, float xOn)
 	if (!QI(xOn))
 	{
 		// t.takedamage = DAMAGE_NO;
-		Ent (t).set (&qfields::takedamage, 0.0f);
+		t.set (&qfields::takedamage, 0.0f);
 		// t.health = 0;
-		Ent (t).set (&qfields::health, 0.0f);
+		t.set (&qfields::health, 0.0f);
 		// t.vr_shot_radius = 0;
-		Ent (t).set (&qfields::vr_shot_radius, 0.0f);
+		t.set (&qfields::vr_shot_radius, 0.0f);
 		// return;
 		return;
 	}
 	// t.takedamage = DAMAGE_YES; // (not DAMAGE_AIM: no monster aims its shots at a torch)
-	Ent (t).set (&qfields::takedamage, G->TRUE_);
+	t.set (&qfields::takedamage, G->TRUE_);
 	// t.health = -1;             // (dead meat: it is never dealt any)
-	Ent (t).set (&qfields::health, -1.0f);
+	t.set (&qfields::health, -1.0f);
 	// t.vr_shot_radius = VR_WALLTORCH_SHOT_RADIUS;
-	Ent (t).set (&qfields::vr_shot_radius, G->IID_EMPATHY_SHIELDS_);
+	t.set (&qfields::vr_shot_radius, G->IID_EMPATHY_SHIELDS_);
 	// };
 }
 
 // vr_walltorch.qc:89
-glm::vec3 VR_WallTorch_Head (int t)
+glm::vec3 VR_WallTorch_Head (Ent t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WallTorch_Head);
@@ -5566,12 +5566,12 @@ glm::vec3 VR_WallTorch_Head (int t)
 	}
 	// return t.origin + modelpoint(t, t.angles, WT_HEAD);
 	v0 = E(t)->origin;
-	v0 = v0 + bi::modelpoint (Ent (t), E(t)->angles, G->WT_HEAD_);
+	v0 = v0 + bi::modelpoint (t, E(t)->angles, G->WT_HEAD_);
 	return v0;
 }
 
 // vr_walltorch.qc:99
-void VR_WallTorch_Show (int t)
+void VR_WallTorch_Show (Ent t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WallTorch_Show);
@@ -5579,9 +5579,9 @@ void VR_WallTorch_Show (int t)
 	if (E(t)->wt_state == 0.0f)
 	{
 		// t.frame = WT_WALL_FRAME;
-		Ent (t).set (&qfields::frame, G->QVR_PARTICLE_PRESET_CONTACTSPARKS_);
+		t.set (&qfields::frame, G->QVR_PARTICLE_PRESET_CONTACTSPARKS_);
 		// t.skin = 0;
-		Ent (t).set (&qfields::skin, 0.0f);
+		t.set (&qfields::skin, 0.0f);
 		// };
 		return;
 	}
@@ -5592,21 +5592,21 @@ void VR_WallTorch_Show (int t)
 		F(OFS_RETURN) = qbi::ceil(E(t)->wt_fire * G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
 		F(OFS_RETURN) = qbi::min_(G->QVR_VRBITS0_MAINHAND_PREVGRABBING_, F(OFS_RETURN));
 		F(OFS_RETURN) = qbi::max_(1.0f, F(OFS_RETURN));
-		Ent (t).set (&qfields::frame, F(OFS_RETURN));
+		t.set (&qfields::frame, F(OFS_RETURN));
 		// t.skin = 0;
-		Ent (t).set (&qfields::skin, 0.0f);
+		t.set (&qfields::skin, 0.0f);
 		// };
 		return;
 	}
 	// t.frame = 0;
-	Ent (t).set (&qfields::frame, 0.0f);
+	t.set (&qfields::frame, 0.0f);
 	// t.skin = 1;
-	Ent (t).set (&qfields::skin, 1.0f);
+	t.set (&qfields::skin, 1.0f);
 	// };
 }
 
 // vr_walltorch.qc:119
-void VR_WallTorch_Crackle (int t, float xOn)
+void VR_WallTorch_Crackle (Ent t, float xOn)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WallTorch_Crackle);
@@ -5617,31 +5617,31 @@ void VR_WallTorch_Crackle (int t, float xOn)
 		return;
 	}
 	// t.wt_crackle = xOn;
-	Ent (t).set (&qfields::wt_crackle, xOn);
+	t.set (&qfields::wt_crackle, xOn);
 	// if(xOn)
 	if (xOn != 0.0f)
 	{
 		// sound(t, CHAN_BODY, "ambience/fire1.wav", 0.5, ATTN_STATIC);
-		qc::sound(t, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(55271, "ambience/fire1.wav"), 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::sound(t, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, game::Str (QSTR(55271, "ambience/fire1.wav")), 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// };
 		return;
 	}
 	// sound(t, CHAN_BODY, "misc/null.wav", 0.5, ATTN_STATIC);
-	qc::sound(t, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(54326, "misc/null.wav"), 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::sound(t, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, game::Str (QSTR(54326, "misc/null.wav")), 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// };
 }
 
 // vr_walltorch.qc:141
-void VR_WallTorch_Box (int t)
+void VR_WallTorch_Box (Ent t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WallTorch_Box);
 	float i, ternary, ternary_77520, ternary_77521;
 	glm::vec3 lo, hi, mn, mx, c, p;
 	// vector lo = modelbounds(t, 0);
-	lo = bi::modelbounds (Ent (t), 0.0f);
+	lo = bi::modelbounds (t, 0.0f);
 	// vector hi = modelbounds(t, 1);
-	hi = bi::modelbounds (Ent (t), 1.0f);
+	hi = bi::modelbounds (t, 1.0f);
 	// vector mn = '0 0 0';
 	mn = glm::vec3(0.0f, 0.0f, 0.0f);
 	// vector mx = '0 0 0';
@@ -5683,7 +5683,7 @@ void VR_WallTorch_Box (int t)
 		}
 		c.z = ternary_77521;
 		// p = modelpoint(t, t.angles, c);
-		p = bi::modelpoint (Ent (t), E(t)->angles, c);
+		p = bi::modelpoint (t, E(t)->angles, c);
 		// if(i == 0)
 		if (i == 0.0f)
 		{
@@ -5712,29 +5712,29 @@ void VR_WallTorch_Box (int t)
 		i = i + 1.0f;
 	}
 	// setsize(t, mn, mx);
-	bi::setsize (Ent (t), mn, mx);
+	bi::setsize (t, mn, mx);
 	// };
 }
 
 // vr_walltorch.qc:175
-void VR_WallTorch_Take (int t)
+void VR_WallTorch_Take (Ent t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WallTorch_Take);
 	// t.wt_state = 1;
-	Ent (t).set (&qfields::wt_state, 1.0f);
+	t.set (&qfields::wt_state, 1.0f);
 	// t.vr_mount = 0; // (off its wall, however: a hand, a hit, an impact)
-	Ent (t).set (&qfields::vr_mount, 0.0f);
+	t.set (&qfields::vr_mount, 0.0f);
 	// t.wt_hits = 0;
-	Ent (t).set (&qfields::wt_hits, 0.0f);
+	t.set (&qfields::wt_hits, 0.0f);
 	// t.wt_dying = 0;
-	Ent (t).set (&qfields::wt_dying, 0.0f);
+	t.set (&qfields::wt_dying, 0.0f);
 	// t.wt_fire = 1;
-	Ent (t).set (&qfields::wt_fire, 1.0f);
+	t.set (&qfields::wt_fire, 1.0f);
 	// t.wt_last = time;
-	Ent (t).set (&qfields::wt_last, G->time);
+	t.set (&qfields::wt_last, G->time);
 	// setmodel(t, "progs/vrtorch.mdl");
-	bi::setmodel (Ent (t), QSTRS(55272, "progs/vrtorch.mdl"));
+	bi::setmodel (t, QSTRS(55272, "progs/vrtorch.mdl"));
 	// t.angles_x = 90; // upright as it hung (its +x up: an alias model's pitch is inverted)
 	QSETF(t, fld::angles_x, 145795, 90.0f);
 	// t.angles_z = 0;
@@ -5742,21 +5742,21 @@ void VR_WallTorch_Take (int t)
 	// VR_WallTorch_Box(t);
 	qc::VR_WallTorch_Box(t);
 	// t.solid = SOLID_NOT_BUT_TOUCHABLE;
-	Ent (t).set (&qfields::solid, G->AID_LAVA_NAILS_);
+	t.set (&qfields::solid, G->AID_LAVA_NAILS_);
 	// t.movetype = MOVETYPE_TOSS;
-	Ent (t).set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	t.set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// t.velocity = '0 0 0';
-	Ent (t).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
+	t.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// t.touch = VR_WallTorch_Touch;
-	Ent (t).set (&qfields::touch, G->VR_WallTorch_Touch);
+	t.set (&qfields::touch, G->VR_WallTorch_Touch);
 	// t.handtouch = SUB_Null; // nothing to take (VR_Carry_Setup keeps it as carry_use)
-	Ent (t).set (&qfields::handtouch, G->SUB_Null);
+	t.set (&qfields::handtouch, G->SUB_Null);
 	// t.flags = t.flags | FL_FORCEGRABBABLE;
-	Ent (t).set (&qfields::flags, (float)((int)E(t)->flags | (int)G->FL_FORCEGRABBABLE_));
+	t.set (&qfields::flags, (float)((int)E(t)->flags | (int)G->FL_FORCEGRABBABLE_));
 	// t.throwhit = QVR_THROWHIT_HIT;
-	Ent (t).set (&qfields::throwhit, G->TRUE_);
+	t.set (&qfields::throwhit, G->TRUE_);
 	// t.owner = world;
-	Ent (t).set (&qfields::owner, G->world);
+	t.set (&qfields::owner, G->world);
 	// SetThrownWeaponDealDamage(t, FALSE);
 	qc::SetThrownWeaponDealDamage(t, G->cVR_OffHand);
 	// SetThrownWeaponDisappearOnHit(t, FALSE);
@@ -5766,28 +5766,28 @@ void VR_WallTorch_Take (int t)
 	// VR_WallTorch_SetShootable(t, FALSE); // (a taken torch is a prop: shots and missiles go past it as before)
 	qc::VR_WallTorch_SetShootable(t, G->cVR_OffHand);
 	// t.think = VR_WallTorch_Think;
-	Ent (t).set (&qfields::think, G->VR_WallTorch_Think);
+	t.set (&qfields::think, G->VR_WallTorch_Think);
 	// t.nextthink = time + 0.1;
-	Ent (t).set (&qfields::nextthink, G->time + 0.100000001f);
+	t.set (&qfields::nextthink, G->time + 0.100000001f);
 	// VR_WallTorch_Show(t);
 	qc::VR_WallTorch_Show(t);
 	// sound(t, CHAN_AUTO, "vr/torch_pull.wav", 0.9, ATTN_NORM);
-	qc::sound(t, G->cVR_OffHand, QSTR(55273, "vr/torch_pull.wav"), 0.899999976f, G->TRUE_);
+	qc::sound(t, G->cVR_OffHand, game::Str (QSTR(55273, "vr/torch_pull.wav")), 0.899999976f, G->TRUE_);
 	// VR_WallTorch_Crackle(t, TRUE);
 	qc::VR_WallTorch_Crackle(t, G->TRUE_);
 	// setorigin(t, t.origin);
-	bi::setorigin (Ent (t), E(t)->origin);
+	bi::setorigin (t, E(t)->origin);
 	// };
 }
 
 // vr_walltorch.qc:219
-glm::vec3 VR_WallTorch_HitDir (int t, int by)
+glm::vec3 VR_WallTorch_HitDir (Ent t, Ent by)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WallTorch_HitDir);
 	glm::vec3 vel, ternary, from, ternary_77510;
 	// vector vel = by == world ? '0 0 0' : by.velocity;
-	if (by == G->world.ofs ())
+	if (by == G->world)
 	{
 		ternary = glm::vec3(0.0f, 0.0f, 0.0f);
 	}
@@ -5817,7 +5817,7 @@ glm::vec3 VR_WallTorch_HitDir (int t, int by)
 }
 
 // vr_walltorch.qc:233
-void VR_WallTorch_MountOff (int xBy, glm::vec3 xDir)
+void VR_WallTorch_MountOff (Ent xBy, glm::vec3 xDir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WallTorch_MountOff);
@@ -5831,14 +5831,14 @@ void VR_WallTorch_MountOff (int xBy, glm::vec3 xDir)
 	}
 	else
 	{
-		ternary = qc::VR_WallTorch_HitDir(G->self.ofs (), xBy);
+		ternary = qc::VR_WallTorch_HitDir(G->self, xBy);
 	}
-	qc::VR_WallTorch_KnockOff(G->self.ofs (), xBy, ternary);
+	qc::VR_WallTorch_KnockOff(G->self, xBy, ternary);
 	// };
 }
 
 // vr_walltorch.qc:238
-void VR_WallTorch_KnockOff (int t, int by, glm::vec3 dir)
+void VR_WallTorch_KnockOff (Ent t, Ent by, glm::vec3 dir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WallTorch_KnockOff);
@@ -5860,7 +5860,7 @@ void VR_WallTorch_KnockOff (int t, int by, glm::vec3 dir)
 		away = glm::vec3(0.0f, 0.0f, 1.0f);
 	}
 	// by == world ? "a hit" : (by.classname != "" ? by.classname : by.model), away));
-	if (by == G->world.ofs ())
+	if (by == G->world)
 	{
 		ternary = QSTR(54632, "a hit");
 	}
@@ -5880,7 +5880,7 @@ void VR_WallTorch_KnockOff (int t, int by, glm::vec3 dir)
 	// VR_WallTorch_Take(t); // (still lit: wt_fire 1; its wall light goes with its frame: vr_emissive.cpp walltorch::onWall)
 	qc::VR_WallTorch_Take(t);
 	// float bySpeed = by == world ? 0 : vlen(by.velocity);
-	if (by == G->world.ofs ())
+	if (by == G->world)
 	{
 		ternary_77516 = 0.0f;
 	}
@@ -5901,17 +5901,17 @@ void VR_WallTorch_KnockOff (int t, int by, glm::vec3 dir)
 	{
 		ternary_77517 = glm::vec3(0.0f, 0.0f, 0.0f);
 	}
-	Ent (t).set (&qfields::velocity, v0 + ternary_77517);
+	t.set (&qfields::velocity, v0 + ternary_77517);
 	// t.avelocity = '0 0 0';
-	Ent (t).set (&qfields::avelocity, glm::vec3(0.0f, 0.0f, 0.0f));
+	t.set (&qfields::avelocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// t.vr_spin = normalize(away + '0 0 1' * 0.5 + '1 1 0' * crandom()) * VR_WALLTORCH_KNOCK_SPIN;
 	v0 = away + glm::vec3(0.0f, 0.0f, 0.5f);
 	v1 = glm::vec3(1.0f, 1.0f, 0.0f) * qc::crandom();
-	Ent (t).set (&qfields::vr_spin, qbi::normalize(v0 + v1) * G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	t.set (&qfields::vr_spin, qbi::normalize(v0 + v1) * G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// setorigin(t, t.origin);
-	bi::setorigin (Ent (t), E(t)->origin);
+	bi::setorigin (t, E(t)->origin);
 	// sound(t, CHAN_AUTO, "vr/torch_hit.wav", 1.0, ATTN_NORM);
-	qc::sound(t, G->cVR_OffHand, QSTR(55278, "vr/torch_hit.wav"), 1.0f, G->TRUE_);
+	qc::sound(t, G->cVR_OffHand, game::Str (QSTR(55278, "vr/torch_hit.wav")), 1.0f, G->TRUE_);
 	// particle2(head, away * 90, QVR_PARTICLE_PRESET_LAVASPIKE, 12); // embers off the hit
 	bi::particle2 (head, away * 90.0f, G->MOVETYPE_BOUNCE_, 12.0f);
 	// particle2(head, away * 60, QVR_PARTICLE_PRESET_SPARKS, 6);
@@ -5920,7 +5920,7 @@ void VR_WallTorch_KnockOff (int t, int by, glm::vec3 dir)
 }
 
 // vr_walltorch.qc:270
-float VR_WallTorch_Shot (int targ, int inflictor, int attacker, float damage, float xMelee)
+float VR_WallTorch_Shot (Ent targ, Ent inflictor, Ent attacker, float damage, float xMelee)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WallTorch_Shot);
@@ -5950,26 +5950,26 @@ float VR_WallTorch_Shot (int targ, int inflictor, int attacker, float damage, fl
 	if (t0 && F(OFS_RETURN))
 	{
 		// VR_WallTorch_Grip(targ, attacker, hit_hand, "a blow with the grip closed");
-		qc::VR_WallTorch_Grip(targ, attacker, G->hit_hand, QSTR(55279, "a blow with the grip closed"));
+		qc::VR_WallTorch_Grip(targ, attacker, G->hit_hand, game::Str (QSTR(55279, "a blow with the grip closed")));
 		// return TRUE;
 		return G->TRUE_;
 	}
 	// entity by = inflictor;
-	by = inflictor;
+	by = inflictor.ofs ();
 	// if(by == world || by == attacker)
-	if ((by == G->world.ofs ()) || (by == attacker))
+	if ((by == G->world.ofs ()) || (by == attacker.ofs ()))
 	{
 		// by = attacker; // (a hitscan shot's damage comes from the player himself)
-		by = attacker;
+		by = attacker.ofs ();
 	}
 	// VR_WallTorch_KnockOff(targ, by, VR_WallTorch_HitDir(targ, by));
-	qc::VR_WallTorch_KnockOff(targ, by, qc::VR_WallTorch_HitDir(targ, by));
+	qc::VR_WallTorch_KnockOff(targ, Ent (by), qc::VR_WallTorch_HitDir(targ, Ent (by)));
 	// return TRUE;
 	return G->TRUE_;
 }
 
 // vr_walltorch.qc:295
-float VR_WallTorch_GripFresh (int xPlayer, float xHand)
+float VR_WallTorch_GripFresh (Ent xPlayer, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WallTorch_GripFresh);
@@ -6027,7 +6027,7 @@ float VR_WallTorch_GripFresh (int xPlayer, float xHand)
 }
 
 // vr_walltorch.qc:312
-float VR_WallTorch_CanGrip (int t, int xPlayer, float xHand)
+float VR_WallTorch_CanGrip (Ent t, Ent xPlayer, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WallTorch_CanGrip);
@@ -6048,7 +6048,7 @@ float VR_WallTorch_CanGrip (int t, int xPlayer, float xHand)
 }
 
 // vr_walltorch.qc:320
-void VR_WallTorch_Grip (int t, int xPlayer, float xHand, int xHow)
+void VR_WallTorch_Grip (Ent t, Ent xPlayer, float xHand, game::Str xHow)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WallTorch_Grip);
@@ -6076,7 +6076,7 @@ void VR_WallTorch_Handtouch ()
 	t0 = QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player")));
 	if (!t0)
 	{
-		F(OFS_RETURN) = qc::VRIsTouchingHandFake(G->other.ofs ());
+		F(OFS_RETURN) = qc::VRIsTouchingHandFake(G->other);
 	}
 	if (QF(t0) || F(OFS_RETURN))
 	{
@@ -6084,19 +6084,19 @@ void VR_WallTorch_Handtouch ()
 		return;
 	}
 	// float hand = VRGetTouchingHand(other);
-	hand = qc::VRGetTouchingHand(G->other.ofs ());
+	hand = qc::VRGetTouchingHand(G->other);
 	// if(VR_WallTorch_CanGrip(self, other, hand))
-	t0 = QI(qc::VR_WallTorch_CanGrip(G->self.ofs (), G->other.ofs (), hand) != 0.0f);
+	t0 = QI(qc::VR_WallTorch_CanGrip(G->self, G->other, hand) != 0.0f);
 	if (t0)
 	{
 		// VR_WallTorch_Grip(self, other, hand, "touched");
-		qc::VR_WallTorch_Grip(G->self.ofs (), G->other.ofs (), hand, QSTR(54656, "touched"));
+		qc::VR_WallTorch_Grip(G->self, G->other, hand, game::Str (QSTR(54656, "touched")));
 	}
 	// };
 }
 
 // vr_walltorch.qc:351
-float VR_WallTorch_StickDist (int t, glm::vec3 xAt)
+float VR_WallTorch_StickDist (Ent t, glm::vec3 xAt)
 {
 	const FnFrame frame (fnum::VR_WallTorch_StickDist);
 	float t0;
@@ -6167,8 +6167,8 @@ int VR_WallTorch_NearHand (float xHand)
 		if (t2 && t3)
 		{
 			// float d = min(VR_WallTorch_StickDist(t, hand), VR_WallTorch_StickDist(t, fist));
-			t2 = qc::VR_WallTorch_StickDist(t, hand);
-			d = qbi::min_(t2, qc::VR_WallTorch_StickDist(t, fist));
+			t2 = qc::VR_WallTorch_StickDist(Ent (t), hand);
+			d = qbi::min_(t2, qc::VR_WallTorch_StickDist(Ent (t), fist));
 			// if(d <= bestD)
 			if (d <= bestD)
 			{
@@ -6202,13 +6202,13 @@ float VR_WallTorch_GrabCandidate (float xHand)
 	t0 = self->health <= 0.0f;
 	if (!QI(t0))
 	{
-		t1 = !qc::VR_WallTorch_GripFresh(G->self.ofs (), xHand);
+		t1 = !qc::VR_WallTorch_GripFresh(G->self, xHand);
 	}
 	t0 = t0 || t1;
 	if (!QI(t0))
 	{
 		// !VR_Hand_Free(self, xHand, 0))
-		t1 = !qc::VR_Hand_Free(G->self.ofs (), xHand, 0.0f);
+		t1 = !qc::VR_Hand_Free(G->self, xHand, 0.0f);
 	}
 	if (t0 || t1)
 	{
@@ -6218,7 +6218,7 @@ float VR_WallTorch_GrabCandidate (float xHand)
 	// entity t = VR_WallTorch_NearHand(xHand);
 	t = qc::VR_WallTorch_NearHand(xHand);
 	// if(t == world || !VR_WallTorch_CanGrip(t, self, xHand))
-	if (t == G->world.ofs () || !qc::VR_WallTorch_CanGrip(t, G->self.ofs (), xHand))
+	if (t == G->world.ofs () || !qc::VR_WallTorch_CanGrip(Ent (t), G->self, xHand))
 	{
 		// return FALSE;
 		return 0.0f;
@@ -6256,13 +6256,13 @@ void VR_WallTorch_HandFrame (float xHand)
 		}
 		F(OFS_RETURN) = qbi::vlen(ternary);
 		bi::sprintf (QSTRS(55281, "near, %.1f cm; %.2f s after the press, the hand at %.1f m/s"), G->vr_wt_near_dist, t4, F(OFS_RETURN));
-		qc::VR_WallTorch_Grip(G->vr_grab_ent.ofs (), G->self.ofs (), xHand, QI(F(OFS_RETURN)));
+		qc::VR_WallTorch_Grip(G->vr_grab_ent, G->self, xHand, game::Str (QI(F(OFS_RETURN))));
 	}
 	// };
 }
 
 // vr_walltorch.qc:422
-float VR_WallTorch_ForceGrabbable (int e)
+float VR_WallTorch_ForceGrabbable (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WallTorch_ForceGrabbable);
@@ -6273,7 +6273,7 @@ float VR_WallTorch_ForceGrabbable (int e)
 	t0 = !qbi::cvar_hget(G->cvarh_vr_walltorch_forcegrab);
 	if (!QI(t0))
 	{
-		t1 = !bi::propvalue (Ent (e), QSTRS(54164, "forcegrab"));
+		t1 = !bi::propvalue (e, QSTRS(54164, "forcegrab"));
 	}
 	if (t0 || t1)
 	{
@@ -6308,7 +6308,7 @@ float VR_WallTorch_ForceGrabbable (int e)
 }
 
 // vr_walltorch.qc:439
-void VR_WallTorch_StartDying (int t, float xWhy)
+void VR_WallTorch_StartDying (Ent t, float xWhy)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WallTorch_StartDying);
@@ -6321,7 +6321,7 @@ void VR_WallTorch_StartDying (int t, float xWhy)
 		return;
 	}
 	// t.wt_dying = xWhy;
-	Ent (t).set (&qfields::wt_dying, xWhy);
+	t.set (&qfields::wt_dying, xWhy);
 	// dprint(sprintf("walltorch: dying (%s) at %.2f s, fire %.2f, gone in %.1f s\n", xWhy == 2 ? "its blows spent" : "let go of", time,
 	if (xWhy == 2.0f)
 	{
@@ -6339,20 +6339,20 @@ void VR_WallTorch_StartDying (int t, float xWhy)
 }
 
 // vr_walltorch.qc:450
-void VR_WallTorch_GoOut (int t)
+void VR_WallTorch_GoOut (Ent t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WallTorch_GoOut);
 	// t.wt_fire = 0;
-	Ent (t).set (&qfields::wt_fire, 0.0f);
+	t.set (&qfields::wt_fire, 0.0f);
 	// t.wt_dying = 0;
-	Ent (t).set (&qfields::wt_dying, 0.0f);
+	t.set (&qfields::wt_dying, 0.0f);
 	// t.wt_out_time = time;
-	Ent (t).set (&qfields::wt_out_time, G->time);
+	t.set (&qfields::wt_out_time, G->time);
 	// VR_WallTorch_Crackle(t, FALSE);
 	qc::VR_WallTorch_Crackle(t, G->cVR_OffHand);
 	// sound(t, CHAN_AUTO, "vr/torch_out.wav", 0.8, ATTN_NORM);
-	qc::sound(t, G->cVR_OffHand, QSTR(55285, "vr/torch_out.wav"), 0.800000012f, G->TRUE_);
+	qc::sound(t, G->cVR_OffHand, game::Str (QSTR(55285, "vr/torch_out.wav")), 0.800000012f, G->TRUE_);
 	// particle2(VR_WallTorch_Head(t), '0 0 20', QVR_PARTICLE_PRESET_SMOKE, 4);
 	QSETV(OFS_PARM0, qc::VR_WallTorch_Head(t));
 	QSETV(OFS_PARM1, glm::vec3(0.0f, 0.0f, 20.0f));
@@ -6367,20 +6367,20 @@ void VR_WallTorch_GoOut (int t)
 }
 
 // vr_walltorch.qc:462
-void VR_WallTorch_Relight (int t, int xFrom)
+void VR_WallTorch_Relight (Ent t, game::Str xFrom)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WallTorch_Relight);
 	// t.wt_fire = max(t.wt_fire, 1 / WT_LEVELS);
-	Ent (t).set (&qfields::wt_fire, qbi::max_(E(t)->wt_fire, 0.0625f));
+	t.set (&qfields::wt_fire, qbi::max_(E(t)->wt_fire, 0.0625f));
 	// t.wt_hits = 0;
-	Ent (t).set (&qfields::wt_hits, 0.0f);
+	t.set (&qfields::wt_hits, 0.0f);
 	// t.wt_dying = 0;
-	Ent (t).set (&qfields::wt_dying, 0.0f);
+	t.set (&qfields::wt_dying, 0.0f);
 	// t.wt_last = time;
-	Ent (t).set (&qfields::wt_last, G->time);
+	t.set (&qfields::wt_last, G->time);
 	// sound(t, CHAN_AUTO, "vr/torch_light.wav", 0.8, ATTN_NORM);
-	qc::sound(t, G->cVR_OffHand, QSTR(55291, "vr/torch_light.wav"), 0.800000012f, G->TRUE_);
+	qc::sound(t, G->cVR_OffHand, game::Str (QSTR(55291, "vr/torch_light.wav")), 0.800000012f, G->TRUE_);
 	// VR_WallTorch_Crackle(t, TRUE);
 	qc::VR_WallTorch_Crackle(t, G->TRUE_);
 	// VR_WallTorch_Show(t);
@@ -6434,7 +6434,7 @@ void VR_AD_FireSpot (float xLarge)
 }
 
 // vr_walltorch.qc:506
-float VR_FlameProp_Hot (int f, glm::vec3 p)
+float VR_FlameProp_Hot (Ent f, glm::vec3 p)
 {
 	const FnFrame frame (fnum::VR_FlameProp_Hot);
 	float t0;
@@ -6461,7 +6461,7 @@ float VR_FlameProp_Hot (int f, glm::vec3 p)
 }
 
 // vr_walltorch.qc:522
-int VR_WallTorch_FireAt (int t, glm::vec3 xHead)
+int VR_WallTorch_FireAt (Ent t, glm::vec3 xHead)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WallTorch_FireAt);
@@ -6550,10 +6550,10 @@ s146511:
 		frame.loop ();
 		if (!f) break;
 		// if(f != t && VR_FlameProp_Hot(f, xHead))
-		t0 = f != t;
+		t0 = f != t.ofs ();
 		if (QI(t0))
 		{
-			F(OFS_RETURN) = qc::VR_FlameProp_Hot(f, xHead);
+			F(OFS_RETURN) = qc::VR_FlameProp_Hot(Ent (f), xHead);
 		}
 		if (t0 && F(OFS_RETURN))
 		{
@@ -6576,7 +6576,7 @@ s146511:
 		frame.loop ();
 		if (!e) break;
 		// if(e == t || vlen(e.origin - xHead) > 64) // (a torch's head is well within it of its origin)
-		t0 = e == t;
+		t0 = e == t.ofs ();
 		if (!QI(t0))
 		{
 			t1 = qbi::vlen(E(e)->origin - xHead) > 64.0f;
@@ -6600,7 +6600,7 @@ s146511:
 			if (E(e)->wt_fire >= 0.25f)
 			{
 				// vector h = VR_WallTorch_Head(e);
-				h = qc::VR_WallTorch_Head(e);
+				h = qc::VR_WallTorch_Head(Ent (e));
 				// if(VR_PointSegmentDistance(xHead, h, h + '0 0 1' * (16 * e.wt_fire)) < 5)
 				t0 = qc::VR_PointSegmentDistance(xHead, h, h + (glm::vec3(0.0f, 0.0f, 1.0f) * (16.0f * E(e)->wt_fire))) < 5.0f;
 				if (QI(t0))
@@ -6643,7 +6643,7 @@ void VR_WallTorch_Think ()
 	// t.wt_last = time;
 	Ent (t).set (&qfields::wt_last, G->time);
 	// vector head = VR_WallTorch_Head(t);
-	head = qc::VR_WallTorch_Head(t);
+	head = qc::VR_WallTorch_Head(Ent (t));
 	// float held = t.carry_player != world || t.fg_state == 1;
 	t0 = E(t)->carry_player != G->world;
 	if (!QI(t0))
@@ -6666,7 +6666,7 @@ void VR_WallTorch_Think ()
 	if (t0 && QF(t1))
 	{
 		// VR_WallTorch_Box(t); // (where it lies, as it lies)
-		qc::VR_WallTorch_Box(t);
+		qc::VR_WallTorch_Box(Ent (t));
 	}
 	// if(t.wt_fire > 0)
 	if (E(t)->wt_fire > 0.0f)
@@ -6679,7 +6679,7 @@ void VR_WallTorch_Think ()
 			// dprint("walltorch: into the water\n");
 			bi::dprint (QSTRS(55313, "walltorch: into the water\n"));
 			// VR_WallTorch_GoOut(t);
-			qc::VR_WallTorch_GoOut(t);
+			qc::VR_WallTorch_GoOut(Ent (t));
 			// particle2(head, '0 0 30', QVR_PARTICLE_PRESET_BIGSMOKE, 6);
 			bi::particle2 (head, glm::vec3(0.0f, 0.0f, 30.0f), G->IID_WETSUIT_, 6.0f);
 			// return;
@@ -6697,7 +6697,7 @@ void VR_WallTorch_Think ()
 		else if ((!E(t)->wt_dying) && (!held))
 		{
 			// VR_WallTorch_StartDying(t, 1);
-			qc::VR_WallTorch_StartDying(t, 1.0f);
+			qc::VR_WallTorch_StartDying(Ent (t), 1.0f);
 		}
 		// if(t.wt_dying)
 		if (E(t)->wt_dying != 0.0f)
@@ -6710,7 +6710,7 @@ void VR_WallTorch_Think ()
 			// if(t.wt_fire <= 0)
 			if (!(E(t)->wt_fire <= 0.0f)) goto s146740;
 			// VR_WallTorch_GoOut(t);
-			qc::VR_WallTorch_GoOut(t);
+			qc::VR_WallTorch_GoOut(Ent (t));
 			// return;
 			return;
 		}
@@ -6746,12 +6746,12 @@ s146740:
 		}
 		else
 		{
-			ternary = qc::VR_Throw_Thrower(t);
+			ternary = qc::VR_Throw_Thrower(Ent (t));
 		}
-		qc::VR_Burn_TorchTouch(t, head, ternary);
+		qc::VR_Burn_TorchTouch(Ent (t), head, Ent (ternary));
 	}
 	// VR_Burn_OnYou(t, dt);
-	qc::VR_Burn_OnYou(t, dt);
+	qc::VR_Burn_OnYou(Ent (t), dt);
 	// if(cvar_hget(cvarh_vr_walltorch_relight) && (t.wt_fire <= 0 || t.wt_dying == 2))
 	t0 = qbi::cvar_hget(G->cvarh_vr_walltorch_relight);
 	t1 = QI(t0 != 0.0f);
@@ -6767,21 +6767,21 @@ s146740:
 	if (t0 && QF(t1))
 	{
 		// string from = VR_WallTorch_FireAt(t, head);
-		from = qc::VR_WallTorch_FireAt(t, head);
+		from = qc::VR_WallTorch_FireAt(Ent (t), head);
 		// if(from != "")
 		if (QI(QCPP_SNE(from, QSTR(53425, ""))))
 		{
 			// VR_WallTorch_Relight(t, from);
-			qc::VR_WallTorch_Relight(t, from);
+			qc::VR_WallTorch_Relight(Ent (t), game::Str (from));
 		}
 		// VR_WallTorch_Show(t);
 	}
-	qc::VR_WallTorch_Show(t);
+	qc::VR_WallTorch_Show(Ent (t));
 	// };
 }
 
 // vr_walltorch.qc:683
-void VR_WallTorch_Used (int t)
+void VR_WallTorch_Used (Ent t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WallTorch_Used);
@@ -6848,7 +6848,7 @@ void VR_WallTorch_Touch ()
 			return;
 		}
 		// if(VR_Grenade_Is(other))
-		t0 = qc::VR_Grenade_Is(G->other.ofs ()) != 0.0f;
+		t0 = qc::VR_Grenade_Is(G->other) != 0.0f;
 		if (QI(t0))
 		{
 			// VR_Mount_Detach(self, other, normalize(other.velocity));
@@ -6857,7 +6857,7 @@ void VR_WallTorch_Touch ()
 			return;
 		}
 		// VR_Mount_Touch(self, other);
-		qc::VR_Mount_Touch(G->self.ofs (), G->other.ofs ());
+		qc::VR_Mount_Touch(G->self, G->other);
 		// return;
 		return;
 	}
@@ -6871,8 +6871,8 @@ void VR_WallTorch_Touch ()
 	if (t0 && QF(t1))
 	{
 		// VR_Burn_FromThing(other, self, VR_Throw_Thrower(self), self.origin, self.velocity); // (yours, past the grace too)
-		I(OFS_RETURN) = qc::VR_Throw_Thrower(G->self.ofs ());
-		qc::VR_Burn_FromThing(G->other.ofs (), G->self.ofs (), QI(F(OFS_RETURN)), E(G->self)->origin, E(G->self)->velocity);
+		I(OFS_RETURN) = qc::VR_Throw_Thrower(G->self);
+		qc::VR_Burn_FromThing(G->other, G->self, Ent (QI(F(OFS_RETURN))), E(G->self)->origin, E(G->self)->velocity);
 	}
 	// forcegrabbable_touch();
 	qc::forcegrabbable_touch();
@@ -6880,7 +6880,7 @@ void VR_WallTorch_Touch ()
 }
 
 // vr_walltorch.qc:750
-glm::vec3 VR_FlameProp_Centre (int f)
+glm::vec3 VR_FlameProp_Centre (Ent f)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FlameProp_Centre);
@@ -6901,7 +6901,7 @@ glm::vec3 VR_FlameProp_Centre (int f)
 	}
 	// return f.origin + modelpoint(f, f.angles, c);
 	v0 = E(f)->origin;
-	v0 = v0 + bi::modelpoint (Ent (f), E(f)->angles, c);
+	v0 = v0 + bi::modelpoint (f, E(f)->angles, c);
 	return v0;
 }
 
@@ -6918,10 +6918,10 @@ void VR_FlameProp_Think ()
 	if (self->wt_crackle == -1.0f)
 	{
 		// VR_WallTorch_Crackle(self, TRUE);
-		qc::VR_WallTorch_Crackle(G->self.ofs (), G->TRUE_);
+		qc::VR_WallTorch_Crackle(G->self, G->TRUE_);
 	}
 	// if(pointcontents(VR_FlameProp_Centre(self)) == CONTENT_WATER)
-	if (bi::pointcontents (qc::VR_FlameProp_Centre(G->self.ofs ())) == G->CONTENT_WATER_)
+	if (bi::pointcontents (qc::VR_FlameProp_Centre(G->self)) == G->CONTENT_WATER_)
 	{
 		// return; // (under water it burns nothing; out again, it does)
 		return;
@@ -6933,15 +6933,15 @@ void VR_FlameProp_Think ()
 	}
 	else
 	{
-		ternary = qc::VR_Throw_Thrower(G->self.ofs ());
+		ternary = qc::VR_Throw_Thrower(G->self);
 	}
 	by = ternary;
 	// if(by != world)
 	if (by != G->world.ofs ())
 	{
 		// VR_Burn_TorchTouch(self, VR_FlameProp_Centre(self), by);
-		QSETV(OFS_RETURN, qc::VR_FlameProp_Centre(G->self.ofs ()));
-		qc::VR_Burn_TorchTouch(G->self.ofs (), QV(OFS_RETURN), by);
+		QSETV(OFS_RETURN, qc::VR_FlameProp_Centre(G->self));
+		qc::VR_Burn_TorchTouch(G->self, QV(OFS_RETURN), Ent (by));
 	}
 	// };
 }
@@ -6957,8 +6957,8 @@ void VR_FlameProp_Touch ()
 	if (((E(G->self)->throwhit == G->cVR_OffHand) && t1) && G->other != E(G->self)->owner)
 	{
 		// VR_Burn_Ignite(other, VR_Throw_Thrower(self), self.origin, self.velocity, VR_BURN_BLOW);
-		I(OFS_RETURN) = qc::VR_Throw_Thrower(G->self.ofs ());
-		qc::VR_Burn_Ignite(G->other.ofs (), QI(F(OFS_RETURN)), E(G->self)->origin, E(G->self)->velocity, G->cVR_OffHand);
+		I(OFS_RETURN) = qc::VR_Throw_Thrower(G->self);
+		qc::VR_Burn_Ignite(G->other, Ent (QI(F(OFS_RETURN))), E(G->self)->origin, E(G->self)->velocity, G->cVR_OffHand);
 	}
 	// forcegrabbable_touch();
 	qc::forcegrabbable_touch();
@@ -6972,7 +6972,7 @@ void VR_WallTorch_LiveCrackle ()
 	const FnFrame frame (fnum::VR_WallTorch_LiveCrackle);
 	const Ent self = game::self ();
 	// VR_WallTorch_Crackle(self, TRUE);
-	qc::VR_WallTorch_Crackle(G->self.ofs (), G->TRUE_);
+	qc::VR_WallTorch_Crackle(G->self, G->TRUE_);
 	// self.think = SUB_Null;
 	self.set (&qfields::think, G->SUB_Null);
 	// };
@@ -6992,7 +6992,7 @@ void VR_FlameProp_Setup (float xKind, float xCrackle)
 	// self.angles_z = 0;
 	QSETF(G->self, fld::angles_z, 146943, 0.0f);
 	// VR_WallTorch_Box(self); // (its Quake box round its model: the hand and a force grab find it by its drawn shape)
-	qc::VR_WallTorch_Box(G->self.ofs ());
+	qc::VR_WallTorch_Box(G->self);
 	// self.solid = SOLID_NOT_BUT_TOUCHABLE;
 	self.set (&qfields::solid, G->AID_LAVA_NAILS_);
 	// self.movetype = MOVETYPE_NONE; // (hangs where placed: VR_Carry_Loose makes it a falling prop once let go of)
@@ -7010,11 +7010,11 @@ void VR_FlameProp_Setup (float xKind, float xCrackle)
 	// self.owner = world;
 	self.set (&qfields::owner, G->world);
 	// SetThrownWeaponDealDamage(self, FALSE);
-	qc::SetThrownWeaponDealDamage(G->self.ofs (), G->cVR_OffHand);
+	qc::SetThrownWeaponDealDamage(G->self, G->cVR_OffHand);
 	// SetThrownWeaponDisappearOnHit(self, FALSE);
-	qc::SetThrownWeaponDisappearOnHit(G->self.ofs (), G->cVR_OffHand);
+	qc::SetThrownWeaponDisappearOnHit(G->self, G->cVR_OffHand);
 	// VR_Carry_Setup(self);
-	qc::VR_Carry_Setup(G->self.ofs ());
+	qc::VR_Carry_Setup(G->self);
 	// if(xKind)
 	if (xKind != 0.0f)
 	{
@@ -7050,12 +7050,12 @@ float VR_WallTorch_Melee (float xHand)
 	int t, victim;
 	glm::vec3 org;
 	// entity t = VR_Carry_Held(self, xHand);
-	t = qc::VR_Carry_Held(G->self.ofs (), xHand);
+	t = qc::VR_Carry_Held(G->self, xHand);
 	// if(t == world || !VR_WallTorch_IsTorch(t) || t.wt_state != 1)
 	t0 = t == G->world.ofs ();
 	if (!QI(t0))
 	{
-		t1 = !qc::VR_WallTorch_IsTorch(t);
+		t1 = !qc::VR_WallTorch_IsTorch(Ent (t));
 	}
 	if ((t0 || t1) || E(t)->wt_state != 1.0f)
 	{
@@ -7075,7 +7075,7 @@ float VR_WallTorch_Melee (float xHand)
 	// vector org = trace_endpos - v_forward * 4;
 	org = G->trace_endpos - (G->v_forward * 4.0f);
 	// float lit = VR_Burn_IsSource(t);
-	lit = qc::VR_Burn_IsSource(t);
+	lit = qc::VR_Burn_IsSource(Ent (t));
 	// VR_Melee_WallMark(xHand, xdmg, TRUE); // a club's dent on a wall (none on what bleeds; vr_decal_melee)
 	qc::VR_Melee_WallMark(xHand, xdmg, G->TRUE_);
 	// float first = VRGetMeleeHitSoundPlayed(xHand) == FALSE;
@@ -7089,50 +7089,50 @@ float VR_WallTorch_Melee (float xHand)
 		G->vr_melee_blunt = G->TRUE_;
 		// VR_SoundVaried(self, VRGetGunChannel(xHand), VR_Melee_HitSoundOn(trace_ent, "fisthit.wav", FALSE), 1.0, ATTN_NORM);
 		t6 = (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand));
-		I(OFS_RETURN) = qc::VR_Melee_HitSoundOn(G->trace_ent.ofs (), QSTR(53746, "fisthit.wav"), G->cVR_OffHand);
-		qc::VR_SoundVaried(G->self.ofs (), t6, QI(F(OFS_RETURN)), 1.0f, G->TRUE_);
+		I(OFS_RETURN) = qc::VR_Melee_HitSoundOn(G->trace_ent, game::Str (QSTR(53746, "fisthit.wav")), G->cVR_OffHand);
+		qc::VR_SoundVaried(G->self, t6, game::Str (QI(F(OFS_RETURN))), 1.0f, G->TRUE_);
 		// vr_melee_blunt = FALSE;
 		G->vr_melee_blunt = G->cVR_OffHand;
 		// if(lit)
 		if (lit != 0.0f)
 		{
 			// sound(t, CHAN_AUTO, "vr/torch_hit.wav", 0.9, ATTN_NORM);
-			qc::sound(t, G->cVR_OffHand, QSTR(55278, "vr/torch_hit.wav"), 0.899999976f, G->TRUE_);
+			qc::sound(Ent (t), G->cVR_OffHand, game::Str (QSTR(55278, "vr/torch_hit.wav")), 0.899999976f, G->TRUE_);
 		}
 		// VRSetMeleeHitSoundPlayed(xHand, TRUE);
 		qc::VRSetMeleeHitSoundPlayed(xHand, G->TRUE_);
 		// VR_WallTorch_Used(t);
-		qc::VR_WallTorch_Used(t);
+		qc::VR_WallTorch_Used(Ent (t));
 	}
 	// if(trace_ent.takedamage)
 	if (E(G->trace_ent)->takedamage != 0.0f)
 	{
 		// trace_ent.axhitme = 1;
-		Ent (G->trace_ent).set (&qfields::axhitme, 1.0f);
+		G->trace_ent.set (&qfields::axhitme, 1.0f);
 		// if(lit && VR_CratePiece_Is(trace_ent))
 		if (lit != 0.0f)
 		{
-			F(OFS_RETURN) = qc::VR_CratePiece_Is(G->trace_ent.ofs ());
+			F(OFS_RETURN) = qc::VR_CratePiece_Is(G->trace_ent);
 		}
 		if (lit && F(OFS_RETURN))
 		{
 			// VR_Burn_Ignite(trace_ent, self, org, v_forward, VR_BURN_BLOW); // (first: a piece set on fire isn't burst by the blow)
-			qc::VR_Burn_Ignite(G->trace_ent.ofs (), G->self.ofs (), org, G->v_forward, G->cVR_OffHand);
+			qc::VR_Burn_Ignite(G->trace_ent, G->self, org, G->v_forward, G->cVR_OffHand);
 		}
 		// entity victim = trace_ent; // (T_Damage may trace: an explosive box blowing up)
 		victim = G->trace_ent.ofs ();
 		// if(T_Damage_VRMelee(trace_ent, self, self, xdmg))
-		t7 = qc::T_Damage_VRMelee(G->trace_ent.ofs (), G->self.ofs (), G->self.ofs (), xdmg) != 0.0f;
+		t7 = qc::T_Damage_VRMelee(G->trace_ent, G->self, G->self, xdmg) != 0.0f;
 		if (QI(t7))
 		{
 			// VR_HitBloodSplash(victim, org, xdmg);
-			qc::VR_HitBloodSplash(victim, org, xdmg);
+			qc::VR_HitBloodSplash(Ent (victim), org, xdmg);
 		}
 		// if(lit)
 		if (lit != 0.0f)
 		{
 			// VR_Burn_Ignite(victim, self, org, v_forward, VR_BURN_BLOW);
-			qc::VR_Burn_Ignite(victim, G->self.ofs (), org, G->v_forward, G->cVR_OffHand);
+			qc::VR_Burn_Ignite(Ent (victim), G->self, org, G->v_forward, G->cVR_OffHand);
 			// particle2(org, v_forward * -40, QVR_PARTICLE_PRESET_LAVASPIKE, 8);
 			bi::particle2 (org, G->v_forward * -40.0f, G->MOVETYPE_BOUNCE_, 8.0f);
 		}
@@ -7189,7 +7189,7 @@ void VR_WallTorch_Setup ()
 	// self.wt_state = 0;
 	self.set (&qfields::wt_state, 0.0f);
 	// VR_Mount_Attach(self, VR_WallTorch_MountOff); // (on its wall: vr_mount.qc's detach rule knocks it off)
-	qc::VR_Mount_Attach(G->self.ofs (), G->VR_WallTorch_MountOff.num ());
+	qc::VR_Mount_Attach(G->self, G->VR_WallTorch_MountOff);
 	// self.wt_home = self.origin;
 	self.set (&qfields::wt_home, self->origin);
 	// self.wt_fire = 1;
@@ -7210,9 +7210,9 @@ void VR_WallTorch_Setup ()
 	bi::setorigin (G->self, self->origin);
 	// VR_WallTorch_SetShootable(self, cvar_hget(cvarh_vr_walltorch_shot) != 0);
 	t0 = QI(qbi::cvar_hget(G->cvarh_vr_walltorch_shot) != 0.0f);
-	qc::VR_WallTorch_SetShootable(G->self.ofs (), QF(t0));
+	qc::VR_WallTorch_SetShootable(G->self, QF(t0));
 	// VR_WallTorch_Show(self);
-	qc::VR_WallTorch_Show(G->self.ofs ());
+	qc::VR_WallTorch_Show(G->self);
 	// };
 }
 } // namespace qc
@@ -7245,86 +7245,86 @@ void ArrayGet_vr_fire_spot_large ()
 void VR_WallTorch_IsTorch ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_WallTorch_IsTorch (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_WallTorch_IsTorch (Ent (I(OFS_PARM0)));
 }
 void VR_WallTorch_OnWall ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_WallTorch_OnWall (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_WallTorch_OnWall (Ent (I(OFS_PARM0)));
 }
 void VR_WallTorch_SetShootable ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_WallTorch_SetShootable (I(OFS_PARM0), F(OFS_PARM1));
+	qc::VR_WallTorch_SetShootable (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void VR_WallTorch_Head ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_WallTorch_Head (I(OFS_PARM0));
+	const glm::vec3 r = qc::VR_WallTorch_Head (Ent (I(OFS_PARM0)));
 	QSETV(OFS_RETURN, r);
 }
 void VR_WallTorch_Show ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_WallTorch_Show (I(OFS_PARM0));
+	qc::VR_WallTorch_Show (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_WallTorch_Crackle ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_WallTorch_Crackle (I(OFS_PARM0), F(OFS_PARM1));
+	qc::VR_WallTorch_Crackle (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void VR_WallTorch_Box ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_WallTorch_Box (I(OFS_PARM0));
+	qc::VR_WallTorch_Box (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_WallTorch_Take ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_WallTorch_Take (I(OFS_PARM0));
+	qc::VR_WallTorch_Take (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_WallTorch_HitDir ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_WallTorch_HitDir (I(OFS_PARM0), I(OFS_PARM1));
+	const glm::vec3 r = qc::VR_WallTorch_HitDir (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
 	QSETV(OFS_RETURN, r);
 }
 void VR_WallTorch_MountOff ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_WallTorch_MountOff (I(OFS_PARM0), QV(OFS_PARM1));
+	qc::VR_WallTorch_MountOff (Ent (I(OFS_PARM0)), QV(OFS_PARM1));
 	QCPP_DONEG();
 }
 void VR_WallTorch_KnockOff ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_WallTorch_KnockOff (I(OFS_PARM0), I(OFS_PARM1), QV(OFS_PARM2));
+	qc::VR_WallTorch_KnockOff (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), QV(OFS_PARM2));
 	QCPP_DONEG();
 }
 void VR_WallTorch_Shot ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_WallTorch_Shot (I(OFS_PARM0), I(OFS_PARM1), I(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4));
+	F(OFS_RETURN) = qc::VR_WallTorch_Shot (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), Ent (I(OFS_PARM2)), F(OFS_PARM3), F(OFS_PARM4));
 }
 void VR_WallTorch_GripFresh ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_WallTorch_GripFresh (I(OFS_PARM0), F(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_WallTorch_GripFresh (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 }
 void VR_WallTorch_CanGrip ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_WallTorch_CanGrip (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	F(OFS_RETURN) = qc::VR_WallTorch_CanGrip (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 }
 void VR_WallTorch_Grip ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_WallTorch_Grip (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2), I(OFS_PARM3));
+	qc::VR_WallTorch_Grip (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2), game::Str (I(OFS_PARM3)));
 	QCPP_DONEG();
 }
 void VR_WallTorch_Handtouch ()
@@ -7336,7 +7336,7 @@ void VR_WallTorch_Handtouch ()
 void VR_WallTorch_StickDist ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_WallTorch_StickDist (I(OFS_PARM0), QV(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_WallTorch_StickDist (Ent (I(OFS_PARM0)), QV(OFS_PARM1));
 }
 void VR_WallTorch_NearHand ()
 {
@@ -7357,24 +7357,24 @@ void VR_WallTorch_HandFrame ()
 void VR_WallTorch_ForceGrabbable ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_WallTorch_ForceGrabbable (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_WallTorch_ForceGrabbable (Ent (I(OFS_PARM0)));
 }
 void VR_WallTorch_StartDying ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_WallTorch_StartDying (I(OFS_PARM0), F(OFS_PARM1));
+	qc::VR_WallTorch_StartDying (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void VR_WallTorch_GoOut ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_WallTorch_GoOut (I(OFS_PARM0));
+	qc::VR_WallTorch_GoOut (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_WallTorch_Relight ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_WallTorch_Relight (I(OFS_PARM0), I(OFS_PARM1));
+	qc::VR_WallTorch_Relight (Ent (I(OFS_PARM0)), game::Str (I(OFS_PARM1)));
 	QCPP_DONEG();
 }
 void VR_FireSpot ()
@@ -7392,12 +7392,12 @@ void VR_AD_FireSpot ()
 void VR_FlameProp_Hot ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_FlameProp_Hot (I(OFS_PARM0), QV(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_FlameProp_Hot (Ent (I(OFS_PARM0)), QV(OFS_PARM1));
 }
 void VR_WallTorch_FireAt ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_WallTorch_FireAt (I(OFS_PARM0), QV(OFS_PARM1));
+	I(OFS_RETURN) = qc::VR_WallTorch_FireAt (Ent (I(OFS_PARM0)), QV(OFS_PARM1));
 }
 void VR_WallTorch_Think ()
 {
@@ -7408,7 +7408,7 @@ void VR_WallTorch_Think ()
 void VR_WallTorch_Used ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_WallTorch_Used (I(OFS_PARM0));
+	qc::VR_WallTorch_Used (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_WallTorch_Touch ()
@@ -7420,7 +7420,7 @@ void VR_WallTorch_Touch ()
 void VR_FlameProp_Centre ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_FlameProp_Centre (I(OFS_PARM0));
+	const glm::vec3 r = qc::VR_FlameProp_Centre (Ent (I(OFS_PARM0)));
 	QSETV(OFS_RETURN, r);
 }
 void VR_FlameProp_Think ()

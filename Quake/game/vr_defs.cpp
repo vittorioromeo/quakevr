@@ -29,7 +29,7 @@ namespace qc
 {
 
 // vr_defs.qc:150
-float VR_PelletHeavy (int targ, float xDamage, float xMult, float xHealth)
+float VR_PelletHeavy (game::Ent targ, float xDamage, float xMult, float xHealth)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PelletHeavy);
@@ -54,6 +54,6 @@ namespace qct
 void VR_PelletHeavy ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_PelletHeavy (I(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3));
+	F(OFS_RETURN) = qc::VR_PelletHeavy (game::Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3));
 }
 } // namespace qct

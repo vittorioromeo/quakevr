@@ -55,7 +55,7 @@ void ad_trap_sawblade_touch ()
 		return;
 	}
 	// if (ad_trigger_check_body(other,ad_DEAD_EXPLODE)) return;
-	t0 = qc::ad_trigger_check_body(G->other.ofs (), G->AID_LAVA_NAILS_) != 0.0f;
+	t0 = qc::ad_trigger_check_body(G->other, G->AID_LAVA_NAILS_) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -81,7 +81,7 @@ void ad_trap_sawblade_touch ()
 		// if (self.noise2 !="") sound (self, ad_CHAN_AUTO, self.noise2, 1, 1);
 		if (QI(QCPP_SNE(E(G->self)->noise2, QSTR(53425, ""))))
 		{
-			qc::sound(G->self.ofs (), G->cVR_OffHand, QI(E(G->self)->noise2.bits ()), 1.0f, 1.0f);
+			qc::sound(G->self, G->cVR_OffHand, game::Str (QI(E(G->self)->noise2.bits ())), 1.0f, 1.0f);
 		}
 		// else {
 		// if (self.height > 0) self.ad_attack_finished = time + self.height;
@@ -94,17 +94,17 @@ void ad_trap_sawblade_touch ()
 	if ((float)((int)E(G->other)->flags & (int)G->FL_MONSTER_) != 0.0f)
 	{
 		// ad_T_Damage (other, self, self, other.max_health + 100, ad_DAMARMOR);
-		qc::ad_T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), E(G->other)->max_health + 100.0f, G->TRUE_);
+		qc::ad_T_Damage(G->other, G->self, G->self, E(G->other)->max_health + 100.0f, G->TRUE_);
 		// else
 		// ad_T_Damage (other, self, self, self.dmg, ad_DAMARMOR);
 	}
 	else
 	{
-		qc::ad_T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), E(G->self)->dmg, G->TRUE_);
+		qc::ad_T_Damage(G->other, G->self, G->self, E(G->self)->dmg, G->TRUE_);
 		// ad_SpawnMeatSpray ( other, other, ad_crandom() * 200);
 	}
 	t0 = qc::ad_crandom() * 200.0f;
-	qc::ad_SpawnMeatSpray(G->other.ofs (), G->other.ofs (), t0);
+	qc::ad_SpawnMeatSpray(G->other, G->other, t0);
 	// };
 }
 
@@ -166,7 +166,7 @@ void ad_trap_sawblade_stop ()
 	const FnFrame frame (fnum::ad_trap_sawblade_stop);
 	float ad_d, ad_timeToPathCorner;
 	// sound (self, ad_CHAN_VOICE, self.noise, 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->noise.bits ()), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QI(E(G->self)->noise.bits ())), 1.0f, G->TRUE_);
 	// self.ad_pain_finished = time + self.lip;
 	game::self ().set (&qfields::ad_pain_finished, G->time + E(G->self)->lip);
 	// ad_timeToPathCorner = vlen(self.origin-self.ad_finaldest) / self.speed;
@@ -279,7 +279,7 @@ void ad_trap_sawblade_on ()
 	// setsize (self, self.ad_bbmins , self.ad_bbmaxs); // Use pre-defined size
 	bi::setsize (G->self, self->ad_bbmins, self->ad_bbmaxs);
 	// sound (self, ad_CHAN_VOICE, ad_SOUND_EMPTY, 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, G->ad_SOUND_EMPTY, 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (G->ad_SOUND_EMPTY), 1.0f, G->TRUE_);
 	// self.velocity = self.avelocity = '0 0 0'; // reset velocity/rotation
 	self.set (&qfields::avelocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	self.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));

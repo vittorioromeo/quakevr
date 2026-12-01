@@ -48,7 +48,7 @@ namespace qc
 {
 
 // copper/cu_item_keys_runes.qc:19
-float cu_key_count_silver (int cu_cl)
+float cu_key_count_silver (Ent cu_cl)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_key_count_silver);
@@ -63,7 +63,7 @@ float cu_key_count_silver (int cu_cl)
 }
 
 // copper/cu_item_keys_runes.qc:26
-float cu_key_count_gold (int cu_cl)
+float cu_key_count_gold (Ent cu_cl)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_key_count_gold);
@@ -78,27 +78,27 @@ float cu_key_count_gold (int cu_cl)
 }
 
 // copper/cu_item_keys_runes.qc:33
-void cu_key_sprint_name (int cu_cl, float cu_gold)
+void cu_key_sprint_name (Ent cu_cl, float cu_gold)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_key_sprint_name);
 	// if (cu_gold) sprint(cu_cl, " Gold ");
 	if (cu_gold != 0.0f)
 	{
-		qc::sprint(cu_cl, QSTR(75750, " Gold "));
+		qc::sprint(cu_cl, game::Str (QSTR(75750, " Gold ")));
 		// else sprint(cu_cl, " Silver ");
 	}
 	else
 	{
-		qc::sprint(cu_cl, QSTR(75751, " Silver "));
+		qc::sprint(cu_cl, game::Str (QSTR(75751, " Silver ")));
 		// sprint(cu_cl, cu_keyType);
 	}
-	qc::sprint(cu_cl, G->cu_keyType.id ());
+	qc::sprint(cu_cl, G->cu_keyType);
 	// }
 }
 
 // copper/cu_item_keys_runes.qc:40
-float cu_key_give_silver (int cu_cl)
+float cu_key_give_silver (Ent cu_cl)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_key_give_silver);
@@ -106,13 +106,13 @@ float cu_key_give_silver (int cu_cl)
 	if (!QI((float)((int)E(cu_cl)->items & (int)G->SPAWNFLAG_SF_AI_BBOX_CHECK_)))
 	{
 		// sprint (cu_cl, "You got the");
-		qc::sprint(cu_cl, QSTR(75752, "You got the"));
+		qc::sprint(cu_cl, game::Str (QSTR(75752, "You got the")));
 		// cu_key_sprint_name(cu_cl, cu_FALSE);
 		qc::cu_key_sprint_name(cu_cl, G->cVR_OffHand);
 		// sprint (cu_cl, "\n");
-		qc::sprint(cu_cl, QSTR(53510, "\n"));
+		qc::sprint(cu_cl, game::Str (QSTR(53510, "\n")));
 		// cu_cl.items |= cu_IT_KEY1;
-		Ent (cu_cl).set (&qfields::items, (float)((int)E(cu_cl)->items | (int)G->SPAWNFLAG_SF_AI_BBOX_CHECK_));
+		cu_cl.set (&qfields::items, (float)((int)E(cu_cl)->items | (int)G->SPAWNFLAG_SF_AI_BBOX_CHECK_));
 		// return cu_TRUE;
 		return G->TRUE_;
 	}
@@ -123,21 +123,21 @@ float cu_key_give_silver (int cu_cl)
 		return 0.0f;
 	}
 	// cu_cl.worldtype += 1;
-	Ent (cu_cl).set (&qfields::worldtype, E(cu_cl)->worldtype + 1.0f);
+	cu_cl.set (&qfields::worldtype, E(cu_cl)->worldtype + 1.0f);
 	// sprint (cu_cl, "You have ");
-	qc::sprint(cu_cl, QSTR(75753, "You have "));
+	qc::sprint(cu_cl, game::Str (QSTR(75753, "You have ")));
 	// sprint (cu_cl, ftos(cu_key_count_silver(cu_cl)));
-	qc::sprint(cu_cl, QI(bi::ftos (qc::cu_key_count_silver(cu_cl)).bits ()));
+	qc::sprint(cu_cl, game::Str (QI(bi::ftos (qc::cu_key_count_silver(cu_cl)).bits ())));
 	// cu_key_sprint_name(cu_cl, cu_FALSE);
 	qc::cu_key_sprint_name(cu_cl, G->cVR_OffHand);
 	// sprint (cu_cl, "s\n");
-	qc::sprint(cu_cl, QSTR(75754, "s\n"));
+	qc::sprint(cu_cl, game::Str (QSTR(75754, "s\n")));
 	// return cu_TRUE;
 	return G->TRUE_;
 }
 
 // copper/cu_item_keys_runes.qc:64
-float cu_key_take_silver (int cu_cl)
+float cu_key_take_silver (Ent cu_cl)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_key_take_silver);
@@ -152,36 +152,36 @@ float cu_key_take_silver (int cu_cl)
 	if ((float)((int)E(cu_cl)->worldtype & (int)15.0f) == 0.0f)
 	{
 		// cu_cl.items = cu_not(cu_cl.items, cu_IT_KEY1);
-		Ent (cu_cl).set (&qfields::items, qc::cu_not(E(cu_cl)->items, G->SPAWNFLAG_SF_AI_BBOX_CHECK_));
+		cu_cl.set (&qfields::items, qc::cu_not(E(cu_cl)->items, G->SPAWNFLAG_SF_AI_BBOX_CHECK_));
 		// return cu_TRUE;
 		return G->TRUE_;
 	}
 	// cu_cl.worldtype -= 1;
-	Ent (cu_cl).set (&qfields::worldtype, E(cu_cl)->worldtype - 1.0f);
+	cu_cl.set (&qfields::worldtype, E(cu_cl)->worldtype - 1.0f);
 	// float cu_keys = cu_key_count_silver(cu_cl);
 	cu_keys = qc::cu_key_count_silver(cu_cl);
 	// sprint (cu_cl, "You have ");
-	qc::sprint(cu_cl, QSTR(75753, "You have "));
+	qc::sprint(cu_cl, game::Str (QSTR(75753, "You have ")));
 	// sprint (cu_cl, ftos(cu_keys));
-	qc::sprint(cu_cl, QI(bi::ftos (cu_keys).bits ()));
+	qc::sprint(cu_cl, game::Str (QI(bi::ftos (cu_keys).bits ())));
 	// cu_key_sprint_name(cu_cl, cu_FALSE);
 	qc::cu_key_sprint_name(cu_cl, G->cVR_OffHand);
 	// if (cu_keys > 1)
 	if (cu_keys > 1.0f)
 	{
 		// sprint (cu_cl, "s left\n");
-		qc::sprint(cu_cl, QSTR(75755, "s left\n"));
+		qc::sprint(cu_cl, game::Str (QSTR(75755, "s left\n")));
 		// return cu_TRUE;
 		return G->TRUE_;
 	}
 	// sprint (cu_cl, " left\n");
-	qc::sprint(cu_cl, QSTR(54325, " left\n"));
+	qc::sprint(cu_cl, game::Str (QSTR(54325, " left\n")));
 	// return cu_TRUE;
 	return G->TRUE_;
 }
 
 // copper/cu_item_keys_runes.qc:91
-float cu_key_take_silvers (int cu_cl, float cu_num)
+float cu_key_take_silvers (Ent cu_cl, float cu_num)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_key_take_silvers);
@@ -199,38 +199,38 @@ float cu_key_take_silvers (int cu_cl, float cu_num)
 	{
 		// cu_cl.worldtype -= cu_num - 1;
 		t0 = E(cu_cl)->worldtype - (cu_num - 1.0f);
-		Ent (cu_cl).set (&qfields::worldtype, t0);
+		cu_cl.set (&qfields::worldtype, t0);
 		// cu_cl.items = cu_not(cu_cl.items, cu_IT_KEY1);
-		Ent (cu_cl).set (&qfields::items, qc::cu_not(E(cu_cl)->items, G->SPAWNFLAG_SF_AI_BBOX_CHECK_));
+		cu_cl.set (&qfields::items, qc::cu_not(E(cu_cl)->items, G->SPAWNFLAG_SF_AI_BBOX_CHECK_));
 		// return cu_TRUE;
 		return G->TRUE_;
 	}
 	// cu_cl.worldtype -= cu_num;
-	Ent (cu_cl).set (&qfields::worldtype, E(cu_cl)->worldtype - cu_num);
+	cu_cl.set (&qfields::worldtype, E(cu_cl)->worldtype - cu_num);
 	// cu_keys = cu_key_count_silver(cu_cl);
 	cu_keys = qc::cu_key_count_silver(cu_cl);
 	// sprint (cu_cl, "You have ");
-	qc::sprint(cu_cl, QSTR(75753, "You have "));
+	qc::sprint(cu_cl, game::Str (QSTR(75753, "You have ")));
 	// sprint (cu_cl, ftos(cu_keys));
-	qc::sprint(cu_cl, QI(bi::ftos (cu_keys).bits ()));
+	qc::sprint(cu_cl, game::Str (QI(bi::ftos (cu_keys).bits ())));
 	// cu_key_sprint_name(cu_cl, cu_FALSE);
 	qc::cu_key_sprint_name(cu_cl, G->cVR_OffHand);
 	// if (cu_keys > 1)
 	if (cu_keys > 1.0f)
 	{
 		// sprint (cu_cl, "s left\n");
-		qc::sprint(cu_cl, QSTR(75755, "s left\n"));
+		qc::sprint(cu_cl, game::Str (QSTR(75755, "s left\n")));
 		// return cu_TRUE;
 		return G->TRUE_;
 	}
 	// sprint (cu_cl, " left\n");
-	qc::sprint(cu_cl, QSTR(54325, " left\n"));
+	qc::sprint(cu_cl, game::Str (QSTR(54325, " left\n")));
 	// return cu_TRUE;
 	return G->TRUE_;
 }
 
 // copper/cu_item_keys_runes.qc:118
-float cu_key_give_gold (int cu_cl)
+float cu_key_give_gold (Ent cu_cl)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_key_give_gold);
@@ -238,13 +238,13 @@ float cu_key_give_gold (int cu_cl)
 	if (!QI((float)((int)E(cu_cl)->items & (int)G->QVR_VRBITS0_MAINHAND_BUSY_)))
 	{
 		// sprint (cu_cl, "You got the");
-		qc::sprint(cu_cl, QSTR(75752, "You got the"));
+		qc::sprint(cu_cl, game::Str (QSTR(75752, "You got the")));
 		// cu_key_sprint_name(cu_cl, cu_TRUE);
 		qc::cu_key_sprint_name(cu_cl, G->TRUE_);
 		// sprint (cu_cl, "\n");
-		qc::sprint(cu_cl, QSTR(53510, "\n"));
+		qc::sprint(cu_cl, game::Str (QSTR(53510, "\n")));
 		// cu_cl.items |= cu_IT_KEY2;
-		Ent (cu_cl).set (&qfields::items, (float)((int)E(cu_cl)->items | (int)G->QVR_VRBITS0_MAINHAND_BUSY_));
+		cu_cl.set (&qfields::items, (float)((int)E(cu_cl)->items | (int)G->QVR_VRBITS0_MAINHAND_BUSY_));
 		// return cu_TRUE;
 		return G->TRUE_;
 	}
@@ -255,21 +255,21 @@ float cu_key_give_gold (int cu_cl)
 		return 0.0f;
 	}
 	// cu_cl.worldtype += 16;
-	Ent (cu_cl).set (&qfields::worldtype, E(cu_cl)->worldtype + 16.0f);
+	cu_cl.set (&qfields::worldtype, E(cu_cl)->worldtype + 16.0f);
 	// sprint (cu_cl, "You have ");
-	qc::sprint(cu_cl, QSTR(75753, "You have "));
+	qc::sprint(cu_cl, game::Str (QSTR(75753, "You have ")));
 	// sprint (cu_cl, ftos(cu_key_count_gold(cu_cl)));
-	qc::sprint(cu_cl, QI(bi::ftos (qc::cu_key_count_gold(cu_cl)).bits ()));
+	qc::sprint(cu_cl, game::Str (QI(bi::ftos (qc::cu_key_count_gold(cu_cl)).bits ())));
 	// cu_key_sprint_name(cu_cl, cu_TRUE);
 	qc::cu_key_sprint_name(cu_cl, G->TRUE_);
 	// sprint (cu_cl, "s\n");
-	qc::sprint(cu_cl, QSTR(75754, "s\n"));
+	qc::sprint(cu_cl, game::Str (QSTR(75754, "s\n")));
 	// return cu_TRUE;
 	return G->TRUE_;
 }
 
 // copper/cu_item_keys_runes.qc:142
-float cu_key_take_gold (int cu_cl)
+float cu_key_take_gold (Ent cu_cl)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_key_take_gold);
@@ -284,36 +284,36 @@ float cu_key_take_gold (int cu_cl)
 	if ((float)((int)E(cu_cl)->worldtype & (int)240.0f) == 0.0f)
 	{
 		// cu_cl.items = cu_not(cu_cl.items, cu_IT_KEY2);
-		Ent (cu_cl).set (&qfields::items, qc::cu_not(E(cu_cl)->items, G->QVR_VRBITS0_MAINHAND_BUSY_));
+		cu_cl.set (&qfields::items, qc::cu_not(E(cu_cl)->items, G->QVR_VRBITS0_MAINHAND_BUSY_));
 		// return cu_TRUE;
 		return G->TRUE_;
 	}
 	// cu_cl.worldtype -= 16;
-	Ent (cu_cl).set (&qfields::worldtype, E(cu_cl)->worldtype - 16.0f);
+	cu_cl.set (&qfields::worldtype, E(cu_cl)->worldtype - 16.0f);
 	// float cu_keys = cu_key_count_gold(cu_cl);
 	cu_keys = qc::cu_key_count_gold(cu_cl);
 	// sprint (cu_cl, "You have ");
-	qc::sprint(cu_cl, QSTR(75753, "You have "));
+	qc::sprint(cu_cl, game::Str (QSTR(75753, "You have ")));
 	// sprint (cu_cl, ftos(cu_keys));
-	qc::sprint(cu_cl, QI(bi::ftos (cu_keys).bits ()));
+	qc::sprint(cu_cl, game::Str (QI(bi::ftos (cu_keys).bits ())));
 	// cu_key_sprint_name(cu_cl, cu_TRUE);
 	qc::cu_key_sprint_name(cu_cl, G->TRUE_);
 	// if (cu_keys > 1)
 	if (cu_keys > 1.0f)
 	{
 		// sprint (cu_cl, "s left\n");
-		qc::sprint(cu_cl, QSTR(75755, "s left\n"));
+		qc::sprint(cu_cl, game::Str (QSTR(75755, "s left\n")));
 		// return cu_TRUE;
 		return G->TRUE_;
 	}
 	// sprint (cu_cl, " left\n");
-	qc::sprint(cu_cl, QSTR(54325, " left\n"));
+	qc::sprint(cu_cl, game::Str (QSTR(54325, " left\n")));
 	// return cu_TRUE;
 	return G->TRUE_;
 }
 
 // copper/cu_item_keys_runes.qc:168
-float cu_key_take_golds (int cu_cl, float cu_num)
+float cu_key_take_golds (Ent cu_cl, float cu_num)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_key_take_golds);
@@ -331,33 +331,33 @@ float cu_key_take_golds (int cu_cl, float cu_num)
 	{
 		// cu_cl.worldtype -= 16 * (cu_num - 1);
 		t0 = E(cu_cl)->worldtype - (16.0f * (cu_num - 1.0f));
-		Ent (cu_cl).set (&qfields::worldtype, t0);
+		cu_cl.set (&qfields::worldtype, t0);
 		// cu_cl.items = cu_not(cu_cl.items, cu_IT_KEY2);
-		Ent (cu_cl).set (&qfields::items, qc::cu_not(E(cu_cl)->items, G->QVR_VRBITS0_MAINHAND_BUSY_));
+		cu_cl.set (&qfields::items, qc::cu_not(E(cu_cl)->items, G->QVR_VRBITS0_MAINHAND_BUSY_));
 		// return cu_TRUE;
 		return G->TRUE_;
 	}
 	// cu_cl.worldtype -= 16 * cu_num;
 	t0 = E(cu_cl)->worldtype - (16.0f * cu_num);
-	Ent (cu_cl).set (&qfields::worldtype, t0);
+	cu_cl.set (&qfields::worldtype, t0);
 	// cu_keys = cu_key_count_gold(cu_cl);
 	cu_keys = qc::cu_key_count_gold(cu_cl);
 	// sprint (cu_cl, "You have ");
-	qc::sprint(cu_cl, QSTR(75753, "You have "));
+	qc::sprint(cu_cl, game::Str (QSTR(75753, "You have ")));
 	// sprint (cu_cl, ftos(cu_keys));
-	qc::sprint(cu_cl, QI(bi::ftos (cu_keys).bits ()));
+	qc::sprint(cu_cl, game::Str (QI(bi::ftos (cu_keys).bits ())));
 	// cu_key_sprint_name(cu_cl, cu_TRUE);
 	qc::cu_key_sprint_name(cu_cl, G->TRUE_);
 	// if (cu_keys > 1)
 	if (cu_keys > 1.0f)
 	{
 		// sprint (cu_cl, "s left\n");
-		qc::sprint(cu_cl, QSTR(75755, "s left\n"));
+		qc::sprint(cu_cl, game::Str (QSTR(75755, "s left\n")));
 		// return cu_TRUE;
 		return G->TRUE_;
 	}
 	// sprint (cu_cl, " left\n");
-	qc::sprint(cu_cl, QSTR(54325, " left\n"));
+	qc::sprint(cu_cl, game::Str (QSTR(54325, " left\n")));
 	// return cu_TRUE;
 	return G->TRUE_;
 }
@@ -381,13 +381,13 @@ void cu_key_touch ()
 	if (self->items == G->SPAWNFLAG_SF_AI_BBOX_CHECK_)
 	{
 		// cu_gave = cu_key_give_silver(other);
-		cu_gave = qc::cu_key_give_silver(G->other.ofs ());
+		cu_gave = qc::cu_key_give_silver(G->other);
 		// else if (self.items == cu_IT_KEY2)
 	}
 	else if (self->items == G->QVR_VRBITS0_MAINHAND_BUSY_)
 	{
 		// cu_gave = cu_key_give_gold(other);
-		cu_gave = qc::cu_key_give_gold(G->other.ofs ());
+		cu_gave = qc::cu_key_give_gold(G->other);
 	}
 	// if (!cu_gave) return;
 	if (!QI(cu_gave))
@@ -395,9 +395,9 @@ void cu_key_touch ()
 		return;
 	}
 	// sound (other, cu_CHAN_ITEM, self.noise, 1, cu_ATTN_NORM);
-	qc::sound(G->other.ofs (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
+	qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, self->noise, 1.0f, G->TRUE_);
 	// stuffcmd (other, "bf\n");
-	qc::stuffcmd(G->other.ofs (), QSTR(53897, "bf\n"));
+	qc::stuffcmd(G->other, game::Str (QSTR(53897, "bf\n")));
 	// self.solid = cu_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.model = cu_string_null;
@@ -439,7 +439,7 @@ void cu_key_setsounds ()
 	// string cu_key = cu_key_sound();
 	cu_key = qc::cu_key_sound();
 	// cu_precache_sound_safe (cu_key);
-	qc::cu_precache_sound_safe(cu_key);
+	qc::cu_precache_sound_safe(game::Str (cu_key));
 	// self.noise = cu_key;
 	self.set (&qfields::noise, game::Str (cu_key));
 	// }
@@ -469,7 +469,7 @@ void cu_item_key1 ()
 	{
 	case 0:
 		// cu_precache_model_safe ("progs/m_key.mdl");
-		qc::cu_precache_model_safe(QSTR(75756, "progs/m_key.mdl"));
+		qc::cu_precache_model_safe(game::Str (QSTR(75756, "progs/m_key.mdl")));
 		// setmodel (self, "progs/m_key.mdl");
 		bi::setmodel (G->self, QSTRS(75756, "progs/m_key.mdl"));
 		// cu_keyType = "Key";
@@ -480,7 +480,7 @@ void cu_item_key1 ()
 		break;
 	case 1:
 		// cu_precache_model_safe ("progs/r_key.mdl");
-		qc::cu_precache_model_safe(QSTR(75758, "progs/r_key.mdl"));
+		qc::cu_precache_model_safe(game::Str (QSTR(75758, "progs/r_key.mdl")));
 		// setmodel (self, "progs/r_key.mdl");
 		bi::setmodel (G->self, QSTRS(75758, "progs/r_key.mdl"));
 		// cu_keyType = "Runekey";
@@ -491,7 +491,7 @@ void cu_item_key1 ()
 		break;
 	case 2:
 		// cu_precache_model2_safe ("progs/b_s_key.mdl");
-		qc::cu_precache_model2_safe(QSTR(53974, "progs/b_s_key.mdl"));
+		qc::cu_precache_model2_safe(game::Str (QSTR(53974, "progs/b_s_key.mdl")));
 		// setmodel (self, "progs/b_s_key.mdl");
 		bi::setmodel (G->self, QSTRS(53974, "progs/b_s_key.mdl"));
 		// cu_keyType = "Keycard";
@@ -535,7 +535,7 @@ void cu_item_key2 ()
 	{
 	case 0:
 		// cu_precache_model_safe ("progs/m_key.mdl");
-		qc::cu_precache_model_safe(QSTR(75756, "progs/m_key.mdl"));
+		qc::cu_precache_model_safe(game::Str (QSTR(75756, "progs/m_key.mdl")));
 		// setmodel (self, "progs/m_key.mdl");
 		bi::setmodel (G->self, QSTRS(75756, "progs/m_key.mdl"));
 		// cu_keyType = "Key";
@@ -546,7 +546,7 @@ void cu_item_key2 ()
 		break;
 	case 1:
 		// cu_precache_model_safe ("progs/r_key.mdl");
-		qc::cu_precache_model_safe(QSTR(75758, "progs/r_key.mdl"));
+		qc::cu_precache_model_safe(game::Str (QSTR(75758, "progs/r_key.mdl")));
 		// setmodel (self, "progs/r_key.mdl");
 		bi::setmodel (G->self, QSTRS(75758, "progs/r_key.mdl"));
 		// cu_keyType = "Runekey";
@@ -557,7 +557,7 @@ void cu_item_key2 ()
 		break;
 	case 2:
 		// cu_precache_model2_safe ("progs/b_g_key.mdl");
-		qc::cu_precache_model2_safe(QSTR(53986, "progs/b_g_key.mdl"));
+		qc::cu_precache_model2_safe(game::Str (QSTR(53986, "progs/b_g_key.mdl")));
 		// setmodel (self, "progs/b_g_key.mdl");
 		bi::setmodel (G->self, QSTRS(53986, "progs/b_g_key.mdl"));
 		// cu_keyType = "Keycard";
@@ -603,11 +603,11 @@ void cu_sigil_touch ()
 	// cu_SUB_UseTargets();    // fire all targets / killtargets
 	qc::cu_SUB_UseTargets();
 	// centerprint (other, self.message);
-	qc::centerprint(G->other.ofs (), QI(self->message.bits ()));
+	qc::centerprint(G->other, self->message);
 	// sound (other, cu_CHAN_ITEM, self.noise, 1, cu_ATTN_NORM);
-	qc::sound(G->other.ofs (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
+	qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, self->noise, 1.0f, G->TRUE_);
 	// stuffcmd (other, "bf\n");
-	qc::stuffcmd(G->other.ofs (), QSTR(53897, "bf\n"));
+	qc::stuffcmd(G->other, game::Str (QSTR(53897, "bf\n")));
 	// }
 }
 
@@ -647,14 +647,14 @@ void cu_item_sigil ()
 		self.set (&qfields::noise, game::Str (QSTR(53968, "misc/runekey.wav")));
 	}
 	// cu_precache_sound_safe (self.noise);
-	qc::cu_precache_sound_safe(QI(self->noise.bits ()));
+	qc::cu_precache_sound_safe(self->noise);
 	// cu_msg = "You got the rune!";
 	cu_msg = QSTR(53988, "You got the rune!");
 	// if (self.spawnflags & 8)
 	if ((float)((int)self->spawnflags & (int)8.0f) != 0.0f)
 	{
 		// cu_precache_model2_safe ("progs/end4.mdl");
-		qc::cu_precache_model2_safe(QSTR(53993, "progs/end4.mdl"));
+		qc::cu_precache_model2_safe(game::Str (QSTR(53993, "progs/end4.mdl")));
 		// setmodel (self, "progs/end4.mdl");
 		bi::setmodel (G->self, QSTRS(53993, "progs/end4.mdl"));
 		// cu_msg = "You got the rune\n of Elder Magic!";
@@ -666,7 +666,7 @@ void cu_item_sigil ()
 	else if ((float)((int)self->spawnflags & (int)4.0f) != 0.0f)
 	{
 		// cu_precache_model2_safe ("progs/end3.mdl");
-		qc::cu_precache_model2_safe(QSTR(53992, "progs/end3.mdl"));
+		qc::cu_precache_model2_safe(game::Str (QSTR(53992, "progs/end3.mdl")));
 		// setmodel (self, "progs/end3.mdl");
 		bi::setmodel (G->self, QSTRS(53992, "progs/end3.mdl"));
 		// cu_msg = "You got the rune\n of Hell Magic!";
@@ -678,7 +678,7 @@ void cu_item_sigil ()
 	else if ((float)((int)self->spawnflags & (int)2.0f) != 0.0f)
 	{
 		// cu_precache_model2_safe ("progs/end2.mdl");
-		qc::cu_precache_model2_safe(QSTR(53991, "progs/end2.mdl"));
+		qc::cu_precache_model2_safe(game::Str (QSTR(53991, "progs/end2.mdl")));
 		// setmodel (self, "progs/end2.mdl");
 		bi::setmodel (G->self, QSTRS(53991, "progs/end2.mdl"));
 		// cu_msg = "You got the rune\n of Black Magic!";
@@ -690,7 +690,7 @@ void cu_item_sigil ()
 	else if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 	{
 		// cu_precache_model_safe ("progs/end1.mdl");
-		qc::cu_precache_model_safe(QSTR(53990, "progs/end1.mdl"));
+		qc::cu_precache_model_safe(game::Str (QSTR(53990, "progs/end1.mdl")));
 		// setmodel (self, "progs/end1.mdl");
 		bi::setmodel (G->self, QSTRS(53990, "progs/end1.mdl"));
 		// cu_msg = "You got the rune\n of Earth Magic!";
@@ -708,7 +708,7 @@ void cu_item_sigil ()
 			self.set (&qfields::model, game::Str (QSTR(53990, "progs/end1.mdl")));
 		}
 		// cu_precache_model2_safe(self.model);
-		qc::cu_precache_model2_safe(QI(self->model.bits ()));
+		qc::cu_precache_model2_safe(self->model);
 		// setmodel(self, self.model);
 		bi::setmodel (G->self, self->model);
 		// if (!self.cu_svflags)
@@ -750,48 +750,48 @@ namespace qct
 void cu_key_count_silver ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::cu_key_count_silver (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::cu_key_count_silver (Ent (I(OFS_PARM0)));
 }
 void cu_key_count_gold ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::cu_key_count_gold (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::cu_key_count_gold (Ent (I(OFS_PARM0)));
 }
 void cu_key_sprint_name ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_key_sprint_name (I(OFS_PARM0), F(OFS_PARM1));
+	qc::cu_key_sprint_name (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void cu_key_give_silver ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::cu_key_give_silver (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::cu_key_give_silver (Ent (I(OFS_PARM0)));
 }
 void cu_key_take_silver ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::cu_key_take_silver (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::cu_key_take_silver (Ent (I(OFS_PARM0)));
 }
 void cu_key_take_silvers ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::cu_key_take_silvers (I(OFS_PARM0), F(OFS_PARM1));
+	F(OFS_RETURN) = qc::cu_key_take_silvers (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 }
 void cu_key_give_gold ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::cu_key_give_gold (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::cu_key_give_gold (Ent (I(OFS_PARM0)));
 }
 void cu_key_take_gold ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::cu_key_take_gold (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::cu_key_take_gold (Ent (I(OFS_PARM0)));
 }
 void cu_key_take_golds ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::cu_key_take_golds (I(OFS_PARM0), F(OFS_PARM1));
+	F(OFS_RETURN) = qc::cu_key_take_golds (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 }
 void cu_key_touch ()
 {

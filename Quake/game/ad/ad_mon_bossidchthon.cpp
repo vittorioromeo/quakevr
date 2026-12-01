@@ -517,7 +517,7 @@ void ad_idchthon_missile (glm::vec3 ad_orgofs)
 		return;
 	}
 	// sound (self, ad_CHAN_WEAPON, "chthon/attack1.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(69985, "chthon/attack1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, Str (QSTR(69985, "chthon/attack1.wav")), 1.0f, G->TRUE_);
 	// ad_offang = vectoangles (self.enemy.origin - self.origin);
 	ad_offang = bi::vectoangles (E(E(G->self)->enemy)->origin - E(G->self)->origin);
 	// makevectors (ad_offang);
@@ -1048,7 +1048,7 @@ void ad_idchthon_awake ()
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_z);
 	qc::WriteCoord(G->cVR_OffHand, self->origin.z);
 	// sound (self, ad_CHAN_WEAPON, "chthon/lavasplash.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(69986, "chthon/lavasplash.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, Str (QSTR(69986, "chthon/lavasplash.wav")), 1.0f, G->TRUE_);
 	// ad_idchthon_rise1 ();
 	qc::ad_idchthon_rise1();
 	// };
@@ -1364,7 +1364,7 @@ void ad_lightning_fire ()
 	// WriteByte (ad_MSG_ALL, ad_TE_LIGHTNING3);
 	qc::WriteByte(G->VR_ATT_DAGGER_, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 	// WriteEntity (ad_MSG_ALL, world); WriteByte (ad_MSG_ALL, 0);
-	qc::WriteEntity(G->VR_ATT_DAGGER_, G->world.ofs ());
+	qc::WriteEntity(G->VR_ATT_DAGGER_, G->world);
 	qc::WriteByte(G->VR_ATT_DAGGER_, 0.0f);
 	// WriteCoord (ad_MSG_ALL, ad_p1_x);
 	qc::WriteCoord(G->VR_ATT_DAGGER_, ad_p1.x);
@@ -1429,13 +1429,13 @@ void ad_lightning_use ()
 		return;
 	}
 	// ad_le1.nextthink = -1;
-	Ent (G->ad_le1).set (&qfields::nextthink, -1.0f);
+	G->ad_le1.set (&qfields::nextthink, -1.0f);
 	// ad_le2.nextthink = -1;
-	Ent (G->ad_le2).set (&qfields::nextthink, -1.0f);
+	G->ad_le2.set (&qfields::nextthink, -1.0f);
 	// ad_lightning_end = time + 1;
 	G->ad_lightning_end = G->time + 1.0f;
 	// sound (self, ad_CHAN_VOICE, "misc/power.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55499, "misc/power.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(55499, "misc/power.wav")), 1.0f, G->TRUE_);
 	// ad_lightning_fire ();
 	qc::ad_lightning_fire();
 	// self = find (world, classname, "monster_boss");
@@ -1451,7 +1451,7 @@ void ad_lightning_use ()
 	if (E(G->ad_le1)->state == G->cVR_OffHand && E(G->self)->health > 0.0f)
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->ad_pain_sound.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QI(E(G->self)->ad_pain_sound.bits ())), 1.0f, G->TRUE_);
 		// self.health = self.health - 1;
 		game::self ().set (&qfields::health, E(G->self)->health - 1.0f);
 		// if (self.health >= 2) ad_idchthon_shocka1();
@@ -1566,7 +1566,7 @@ void ad_idchthon_death9 ()
 	// void() ad_idchthon_death9 = [$death9, ad_idchthon_death10] {
 	QCPP_STATE(56.0f, G->ad_idchthon_death10);
 	// sound (self, ad_CHAN_BODY, "chthon/lavasplash.wav", 1, ad_ATTN_NORM);
-	qc::sound (G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(69986, "chthon/lavasplash.wav"), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (QSTR(69986, "chthon/lavasplash.wav")), 1.0f, G->TRUE_);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
 	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_LAVASPLASH);
@@ -1600,7 +1600,7 @@ void ad_idchthon_death10 ()
 	// ad_SUB_UseTargets ();
 	qc::ad_SUB_UseTargets ();
 	// ad_entity_hide(self);
-	qc::ad_entity_hide (G->self.ofs ());
+	qc::ad_entity_hide (G->self);
 	// };
 }
 
@@ -1673,7 +1673,7 @@ void ad_monster_boss ()
 	// self.ad_lastorigin = self.origin; // Origin for camera interpolation
 	self.set (&qfields::ad_lastorigin, self->origin);
 	// ad_setup_passivestate_boss(self);
-	qc::ad_setup_passivestate_boss(G->self.ofs ());
+	qc::ad_setup_passivestate_boss(G->self);
 	// self.ad_resist_shells = self.ad_resist_nails = 1;
 	self.set (&qfields::ad_resist_nails, 1.0f);
 	self.set (&qfields::ad_resist_shells, 1.0f);

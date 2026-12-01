@@ -50,7 +50,7 @@ void MG_ActivationTestFinish ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_ActivationTestFinish);
 	// MG_TestCheck(MG_telefrag_victim.health <= 0, "activation telefrag kills overlapping monster through VR damage");
-	qc::MG_TestCheck(float(E(G->MG_telefrag_victim)->health <= 0.0f), QSTR(55343, "activation telefrag kills overlapping monster through VR dam..."));
+	qc::MG_TestCheck(float(E(G->MG_telefrag_victim)->health <= 0.0f), game::Str (QSTR(55343, "activation telefrag kills overlapping monster through VR dam...")));
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// remove(MG_telefrag_victim); remove(MG_telefrag_monster); remove(self);
@@ -74,7 +74,7 @@ void MG_ActivationTest ()
 	// entity p = VR_Player();
 	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// VR_Test_Begin("mgactivationtest");
-	qc::VR_Test_Begin(QSTR(55344, "mgactivationtest"));
+	qc::VR_Test_Begin(game::Str (QSTR(55344, "mgactivationtest")));
 	// float total = total_monsters;
 	total = G->total_monsters;
 	// entity e = spawn();
@@ -109,7 +109,7 @@ void MG_ActivationTest ()
 	{
 		t1 = !E(e)->nextthink;
 	}
-	qc::MG_TestCheck(float(QF(t0) && t1), QSTR(55348, "deferred monster invisible non-solid idle invulnerable"));
+	qc::MG_TestCheck(float(QF(t0) && t1), game::Str (QSTR(55348, "deferred monster invisible non-solid idle invulnerable")));
 	// MG_TestCheck(total_monsters == total + 1 && !(e.flags & FL_MONSTER) && e.MG_deferred, "deferred counted exactly once as future monster");
 	t0 = QI(G->total_monsters == (total + 1.0f));
 	if (t0)
@@ -117,7 +117,7 @@ void MG_ActivationTest ()
 		t1 = !(float)((int)E(e)->flags & (int)G->FL_MONSTER_);
 	}
 	t0 = QI(QF(t0) && t1);
-	qc::MG_TestCheck(float(QF(t0) && E(e)->MG_deferred), QSTR(55349, "deferred counted exactly once as future monster"));
+	qc::MG_TestCheck(float(QF(t0) && E(e)->MG_deferred), game::Str (QSTR(55349, "deferred counted exactly once as future monster")));
 	// activator = p; MG_MonsterActivate();
 	G->activator = Ent (p);
 	qc::MG_MonsterActivate();
@@ -133,7 +133,7 @@ void MG_ActivationTest ()
 	{
 		t1 = (float)((int)E(e)->flags & (int)G->FL_MONSTER_);
 	}
-	qc::MG_TestCheck(float(QF(t0) && t1), QSTR(55350, "activation restores native VR monster model bounds"));
+	qc::MG_TestCheck(float(QF(t0) && t1), game::Str (QSTR(55350, "activation restores native VR monster model bounds")));
 	// MG_MonsterRunStart();
 	qc::MG_MonsterRunStart();
 	// MG_TestCheck(e.enemy == p && e.think == FoundTarget, "angry activation attacks triggering player");
@@ -142,9 +142,9 @@ void MG_ActivationTest ()
 	{
 		t1 = E(e)->think == G->FoundTarget;
 	}
-	qc::MG_TestCheck(float(QF(t0) && t1), QSTR(55351, "angry activation attacks triggering player"));
+	qc::MG_TestCheck(float(QF(t0) && t1), game::Str (QSTR(55351, "angry activation attacks triggering player")));
 	// MG_TestCheck(total_monsters == total + 1, "activation does not count monster twice");
-	qc::MG_TestCheck(float(G->total_monsters == (total + 1.0f)), QSTR(55352, "activation does not count monster twice"));
+	qc::MG_TestCheck(float(G->total_monsters == (total + 1.0f)), game::Str (QSTR(55352, "activation does not count monster twice")));
 	// void() thought = e.think; MG_MonsterActivate();
 	thought = E(e)->think.num ();
 	qc::MG_MonsterActivate();
@@ -154,16 +154,16 @@ void MG_ActivationTest ()
 	{
 		t1 = E(e)->think.num () == thought;
 	}
-	qc::MG_TestCheck(float(QF(t0) && t1), QSTR(55353, "repeated target use cannot corrupt active attack"));
+	qc::MG_TestCheck(float(QF(t0) && t1), game::Str (QSTR(55353, "repeated target use cannot corrupt active attack")));
 	// e.MG_deferred = FALSE;
 	Ent (e).set (&qfields::MG_deferred, 0.0f);
 	// float kills = killed_monsters; e.health = 1;
 	kills = G->killed_monsters;
 	Ent (e).set (&qfields::health, 1.0f);
 	// Killed(e, p);
-	qc::Killed(e, p);
+	qc::Killed(Ent (e), Ent (p));
 	// MG_TestCheck(killed_monsters == kills + 1, "activated monster death counts once");
-	qc::MG_TestCheck(float(G->killed_monsters == (kills + 1.0f)), QSTR(55354, "activated monster death counts once"));
+	qc::MG_TestCheck(float(G->killed_monsters == (kills + 1.0f)), game::Str (QSTR(55354, "activated monster death counts once")));
 	// remove(e);
 	bi::remove (Ent (e));
 	// e = spawn(); self = e; e.classname = "monster_army"; e.spawnflags = 4;
@@ -175,9 +175,9 @@ void MG_ActivationTest ()
 	bi::setorigin (Ent (e), E(p)->origin + glm::vec3(128.0f, 0.0f, 32.0f));
 	qc::monster_army();
 	// MG_MonsterKillDeferred(e, p);
-	qc::MG_MonsterKillDeferred(e, p);
+	qc::MG_MonsterKillDeferred(Ent (e), Ent (p));
 	// MG_TestCheck(killed_monsters == kills + 2, "deferred killtarget counts once");
-	qc::MG_TestCheck(float(G->killed_monsters == (kills + 2.0f)), QSTR(55355, "deferred killtarget counts once"));
+	qc::MG_TestCheck(float(G->killed_monsters == (kills + 2.0f)), game::Str (QSTR(55355, "deferred killtarget counts once")));
 	// e = spawn(); self = e; e.spawnflags = 32768;
 	e = bi::spawn ().ofs ();
 	G->self = Ent (e);
@@ -186,7 +186,7 @@ void MG_ActivationTest ()
 	before = G->total_monsters;
 	qc::monster_army();
 	// MG_TestCheck(total_monsters == before, "solo coop-only monster inhibited without affecting count");
-	qc::MG_TestCheck(float(G->total_monsters == before), QSTR(55356, "solo coop-only monster inhibited without affecting count"));
+	qc::MG_TestCheck(float(G->total_monsters == before), game::Str (QSTR(55356, "solo coop-only monster inhibited without affecting count")));
 	// e = spawn(); self = e; e.classname = "monster_ogre_marksman";
 	e = bi::spawn ().ofs ();
 	G->self = Ent (e);
@@ -195,7 +195,7 @@ void MG_ActivationTest ()
 	bi::setorigin (Ent (e), E(p)->origin + glm::vec3(256.0f, 0.0f, 32.0f));
 	qc::monster_ogre_marksman();
 	// MG_TestCheck(e.wad == "progs/ogre.mdl", "official marksman uses authored ogre without Honey crown"); remove(e);
-	qc::MG_TestCheck(float(QCPP_SEQ(E(e)->wad, QSTR(55360, "progs/ogre.mdl"))), QSTR(55361, "official marksman uses authored ogre without Honey crown"));
+	qc::MG_TestCheck(float(QCPP_SEQ(E(e)->wad, QSTR(55360, "progs/ogre.mdl"))), game::Str (QSTR(55361, "official marksman uses authored ogre without Honey crown")));
 	bi::remove (Ent (e));
 	// e = spawn(); self = e; e.classname = "monster_knight"; e.spawnflags = 2;
 	e = bi::spawn ().ofs ();
@@ -213,7 +213,7 @@ void MG_ActivationTest ()
 	{
 		t1 = E(e)->skin == 0.0f;
 	}
-	qc::MG_TestCheck(float(QF(t0) && t1), QSTR(55362, "official monster flags do not enable Rogue statue"));
+	qc::MG_TestCheck(float(QF(t0) && t1), game::Str (QSTR(55362, "official monster flags do not enable Rogue statue")));
 	bi::remove (Ent (e));
 	// e = spawn(); self = e; e.classname = "monster_army"; e.spawnflags = 4096;
 	e = bi::spawn ().ofs ();
@@ -238,7 +238,7 @@ void MG_ActivationTest ()
 	{
 		t1 = E(e)->movetarget.ofs () == path;
 	}
-	qc::MG_TestCheck(float(QF(t0) && t1), QSTR(55365, "waitwalk retains authored path and waits for use"));
+	qc::MG_TestCheck(float(QF(t0) && t1), game::Str (QSTR(55365, "waitwalk retains authored path and waits for use")));
 	// MG_MonsterBeginWalking();
 	qc::MG_MonsterBeginWalking();
 	// MG_TestCheck(e.use == monster_use && !e.pausetime, "waitwalk use resumes authored walking"); remove(e); remove(path);
@@ -247,7 +247,7 @@ void MG_ActivationTest ()
 	{
 		t1 = !E(e)->pausetime;
 	}
-	qc::MG_TestCheck(float(QF(t0) && t1), QSTR(55366, "waitwalk use resumes authored walking"));
+	qc::MG_TestCheck(float(QF(t0) && t1), game::Str (QSTR(55366, "waitwalk use resumes authored walking")));
 	bi::remove (Ent (e));
 	bi::remove (Ent (path));
 	// float oldcoop = coop; coop = 1;
@@ -261,7 +261,7 @@ void MG_ActivationTest ()
 	Ent (e).set (&qfields::spawnflags, 131072.0f);
 	qc::monster_army();
 	// MG_TestCheck(total_monsters == prior, "coop inhibition rejects not-in-coop monsters without counting");
-	qc::MG_TestCheck(float(G->total_monsters == prior), QSTR(55367, "coop inhibition rejects not-in-coop monsters without countin..."));
+	qc::MG_TestCheck(float(G->total_monsters == prior), game::Str (QSTR(55367, "coop inhibition rejects not-in-coop monsters without countin...")));
 	// entity a = spawn(); self = a; a.classname = "info_player_coop"; a.targetname = "mg_checkpoint_a"; info_player_coop();
 	a = bi::spawn ().ofs ();
 	G->self = Ent (a);
@@ -285,12 +285,12 @@ void MG_ActivationTest ()
 	{
 		t1 = E(b)->state == 73.0f;
 	}
-	qc::MG_TestCheck(float(QF(t0) && t1), QSTR(55370, "checkpoint activation switches named spawn set"));
+	qc::MG_TestCheck(float(QF(t0) && t1), game::Str (QSTR(55370, "checkpoint activation switches named spawn set")));
 	// entity previous = lastspawn; self = p;
 	previous = G->lastspawn.ofs ();
 	G->self = Ent (p);
 	// MG_TestCheck(SelectSpawnPoint() == b, "coop respawn selects activated checkpoint");
-	qc::MG_TestCheck(float(qc::SelectSpawnPoint() == b), QSTR(55371, "coop respawn selects activated checkpoint"));
+	qc::MG_TestCheck(float(qc::SelectSpawnPoint() == b), game::Str (QSTR(55371, "coop respawn selects activated checkpoint")));
 	// lastspawn = previous; coop = oldcoop; remove(a); remove(b); remove(e);
 	G->lastspawn = Ent (previous);
 	G->coop = oldcoop;
@@ -336,7 +336,7 @@ void MG_ActivationTest ()
 		fog = bi::nextent (Ent (fog)).ofs ();
 	}
 	// MG_TestCheck(found, "tfog flag emits authored teleport effect and sound helper");
-	qc::MG_TestCheck(found, QSTR(55372, "tfog flag emits authored teleport effect and sound helper"));
+	qc::MG_TestCheck(found, game::Str (QSTR(55372, "tfog flag emits authored teleport effect and sound helper")));
 	// entity finish = spawn(); finish.think = MG_ActivationTestFinish; finish.nextthink = time + 0.4;
 	finish = bi::spawn ().ofs ();
 	Ent (finish).set (&qfields::think, G->MG_ActivationTestFinish);

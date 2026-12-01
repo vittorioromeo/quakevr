@@ -182,9 +182,9 @@ void cu_worldspawn ()
 	// precache_sound ("items/armor1.wav");  // armor up
 	bi::precache_sound (QSTRS(53900, "items/armor1.wav"));
 	// cu_precache_sound3("items/pack.wav"); // backpacks can play either of these
-	qc::cu_precache_sound3(QSTR(75769, "items/pack.wav"));
+	qc::cu_precache_sound3(Str (QSTR(75769, "items/pack.wav")));
 	// cu_precache_sound3("items/patch.wav");
-	qc::cu_precache_sound3(QSTR(75770, "items/patch.wav"));
+	qc::cu_precache_sound3(Str (QSTR(75770, "items/patch.wav")));
 	// precache_sound ("player/gib.wav");   // player gib sound
 	bi::precache_sound (QSTRS(56829, "player/gib.wav"));
 	// precache_sound ("player/udeath.wav");  // player gib sound
@@ -252,7 +252,7 @@ void cu_worldspawn ()
 	// precache_model ("progs/s_explod.spr"); // sprite explosion
 	bi::precache_model (QSTRS(57005, "progs/s_explod.spr"));
 	// precache_model (VR_ModelOr("progs/s_explo2.spr", "progs/s_explod.spr")); // sprite weak explosion
-	bi::precache_model (Str (QI (QF(qc::VR_ModelOr(QSTR(75870, "progs/s_explo2.spr"), QSTR(57005, "progs/s_explod.spr"))))));
+	bi::precache_model (Str (QI (QF(qc::VR_ModelOr(Str (QSTR(75870, "progs/s_explo2.spr")), Str (QSTR(57005, "progs/s_explod.spr")))))));
 	// precache_model ("progs/bolt.mdl");  // for lightning gun
 	bi::precache_model (QSTRS(55595, "progs/bolt.mdl"));
 	// precache_model ("progs/bolt2.mdl");  // for lightning gun
@@ -310,7 +310,7 @@ void cu_InitBodyQueue ()
 		// cu_bq.owner = cu_bodyqueue_head.owner;
 		Ent (cu_bq).set (&qfields::owner, E(G->cu_bodyqueue_head)->owner);
 		// cu_bodyqueue_head.owner = cu_bq;
-		Ent (G->cu_bodyqueue_head).set (&qfields::owner, Ent (cu_bq));
+		G->cu_bodyqueue_head.set (&qfields::owner, Ent (cu_bq));
 		// cu_i++;
 		cu_i = cu_i + 1.0f;
 	}
@@ -319,26 +319,26 @@ void cu_InitBodyQueue ()
 }
 
 // copper/cu_world.qc:264
-void cu_CopyToBodyQueue (int cu_ent)
+void cu_CopyToBodyQueue (Ent cu_ent)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_CopyToBodyQueue);
 	// cu_bodyqueue_head.angles = cu_ent.angles;
-	Ent (G->cu_bodyqueue_head).set (&qfields::angles, E(cu_ent)->angles);
+	G->cu_bodyqueue_head.set (&qfields::angles, E(cu_ent)->angles);
 	// cu_bodyqueue_head.model = cu_ent.model;
-	Ent (G->cu_bodyqueue_head).set (&qfields::model, E(cu_ent)->model);
+	G->cu_bodyqueue_head.set (&qfields::model, E(cu_ent)->model);
 	// cu_bodyqueue_head.modelindex = cu_ent.modelindex;
-	Ent (G->cu_bodyqueue_head).set (&qfields::modelindex, E(cu_ent)->modelindex);
+	G->cu_bodyqueue_head.set (&qfields::modelindex, E(cu_ent)->modelindex);
 	// cu_bodyqueue_head.frame = cu_ent.frame;
-	Ent (G->cu_bodyqueue_head).set (&qfields::frame, E(cu_ent)->frame);
+	G->cu_bodyqueue_head.set (&qfields::frame, E(cu_ent)->frame);
 	// cu_bodyqueue_head.colormap = cu_ent.colormap;
-	Ent (G->cu_bodyqueue_head).set (&qfields::colormap, E(cu_ent)->colormap);
+	G->cu_bodyqueue_head.set (&qfields::colormap, E(cu_ent)->colormap);
 	// cu_bodyqueue_head.movetype = cu_ent.movetype;
-	Ent (G->cu_bodyqueue_head).set (&qfields::movetype, E(cu_ent)->movetype);
+	G->cu_bodyqueue_head.set (&qfields::movetype, E(cu_ent)->movetype);
 	// cu_bodyqueue_head.velocity = cu_ent.velocity;
-	Ent (G->cu_bodyqueue_head).set (&qfields::velocity, E(cu_ent)->velocity);
+	G->cu_bodyqueue_head.set (&qfields::velocity, E(cu_ent)->velocity);
 	// cu_bodyqueue_head.flags = 0;
-	Ent (G->cu_bodyqueue_head).set (&qfields::flags, 0.0f);
+	G->cu_bodyqueue_head.set (&qfields::flags, 0.0f);
 	// setorigin (cu_bodyqueue_head, cu_ent.origin);
 	bi::setorigin (G->cu_bodyqueue_head, E(cu_ent)->origin);
 	// setsize (cu_bodyqueue_head, cu_ent.mins, cu_ent.maxs);
@@ -373,7 +373,7 @@ void cu_InitBodyQueue ()
 void cu_CopyToBodyQueue ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_CopyToBodyQueue (I(OFS_PARM0));
+	qc::cu_CopyToBodyQueue (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 } // namespace qct

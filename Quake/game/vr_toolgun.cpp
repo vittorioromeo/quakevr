@@ -53,13 +53,13 @@ void VR_Toolgun_Precache ()
 	// precache_model("progs/vrtorch.mdl");
 	bi::precache_model (QSTRS(55272, "progs/vrtorch.mdl"));
 	// if(VR_Has("progs/candle.mdl")) { precache_model("progs/candle.mdl"); }
-	t0 = qc::VR_Has(QSTR(58131, "progs/candle.mdl")) != 0.0f;
+	t0 = qc::VR_Has(game::Str (QSTR(58131, "progs/candle.mdl"))) != 0.0f;
 	if (t0)
 	{
 		bi::precache_model (QSTRS(58131, "progs/candle.mdl"));
 	}
 	// if(VR_Has("progs/lantern.mdl")) { precache_model("progs/lantern.mdl"); }
-	t0 = qc::VR_Has(QSTR(58132, "progs/lantern.mdl")) != 0.0f;
+	t0 = qc::VR_Has(game::Str (QSTR(58132, "progs/lantern.mdl"))) != 0.0f;
 	if (t0)
 	{
 		bi::precache_model (QSTRS(58132, "progs/lantern.mdl"));
@@ -105,49 +105,49 @@ void VR_Toolgun_Precache ()
 	// precache_model("maps/b_exbox2.bsp");
 	bi::precache_model (QSTRS(56728, "maps/b_exbox2.bsp"));
 	// if(VR_Has("maps/b_lnail0.bsp")) { precache_model("maps/b_lnail0.bsp"); }
-	t0 = qc::VR_Has(QSTR(53956, "maps/b_lnail0.bsp")) != 0.0f;
+	t0 = qc::VR_Has(game::Str (QSTR(53956, "maps/b_lnail0.bsp"))) != 0.0f;
 	if (t0)
 	{
 		bi::precache_model (QSTRS(53956, "maps/b_lnail0.bsp"));
 	}
 	// if(VR_Has("maps/b_lnail1.bsp")) { precache_model("maps/b_lnail1.bsp"); }
-	t0 = qc::VR_Has(QSTR(53957, "maps/b_lnail1.bsp")) != 0.0f;
+	t0 = qc::VR_Has(game::Str (QSTR(53957, "maps/b_lnail1.bsp"))) != 0.0f;
 	if (t0)
 	{
 		bi::precache_model (QSTRS(53957, "maps/b_lnail1.bsp"));
 	}
 	// if(VR_Has("maps/b_mrock0.bsp")) { precache_model("maps/b_mrock0.bsp"); }
-	t0 = qc::VR_Has(QSTR(53961, "maps/b_mrock0.bsp")) != 0.0f;
+	t0 = qc::VR_Has(game::Str (QSTR(53961, "maps/b_mrock0.bsp"))) != 0.0f;
 	if (t0)
 	{
 		bi::precache_model (QSTRS(53961, "maps/b_mrock0.bsp"));
 	}
 	// if(VR_Has("maps/b_mrock1.bsp")) { precache_model("maps/b_mrock1.bsp"); }
-	t0 = qc::VR_Has(QSTR(53960, "maps/b_mrock1.bsp")) != 0.0f;
+	t0 = qc::VR_Has(game::Str (QSTR(53960, "maps/b_mrock1.bsp"))) != 0.0f;
 	if (t0)
 	{
 		bi::precache_model (QSTRS(53960, "maps/b_mrock1.bsp"));
 	}
 	// if(VR_Has("maps/b_plas0.bsp")) { precache_model("maps/b_plas0.bsp"); }
-	t0 = qc::VR_Has(QSTR(53965, "maps/b_plas0.bsp")) != 0.0f;
+	t0 = qc::VR_Has(game::Str (QSTR(53965, "maps/b_plas0.bsp"))) != 0.0f;
 	if (t0)
 	{
 		bi::precache_model (QSTRS(53965, "maps/b_plas0.bsp"));
 	}
 	// if(VR_Has("maps/b_plas1.bsp")) { precache_model("maps/b_plas1.bsp"); }
-	t0 = qc::VR_Has(QSTR(53964, "maps/b_plas1.bsp")) != 0.0f;
+	t0 = qc::VR_Has(game::Str (QSTR(53964, "maps/b_plas1.bsp"))) != 0.0f;
 	if (t0)
 	{
 		bi::precache_model (QSTRS(53964, "maps/b_plas1.bsp"));
 	}
 	// if(VR_Has("maps/ad_brk/rock01.bsp")) { precache_model("maps/ad_brk/rock01.bsp"); }
-	t0 = qc::VR_Has(QSTR(58133, "maps/ad_brk/rock01.bsp")) != 0.0f;
+	t0 = qc::VR_Has(game::Str (QSTR(58133, "maps/ad_brk/rock01.bsp"))) != 0.0f;
 	if (t0)
 	{
 		bi::precache_model (QSTRS(58133, "maps/ad_brk/rock01.bsp"));
 	}
 	// if(VR_Has("maps/ad_brk/rock02.bsp")) { precache_model("maps/ad_brk/rock02.bsp"); }
-	t0 = qc::VR_Has(QSTR(58134, "maps/ad_brk/rock02.bsp")) != 0.0f;
+	t0 = qc::VR_Has(game::Str (QSTR(58134, "maps/ad_brk/rock02.bsp"))) != 0.0f;
 	if (t0)
 	{
 		bi::precache_model (QSTRS(58134, "maps/ad_brk/rock02.bsp"));
@@ -349,24 +349,24 @@ void VR_Toolgun_SpawnInHolster ()
 	// setHolsterWeapon(empty, WID_TOOLGUN);
 	qc::setHolsterWeapon(empty, 19.0f);
 	// setHolsterWeaponModel(empty, WeaponIdToModel(WID_TOOLGUN, 0));
-	qc::setHolsterWeaponModel(empty, QI(QF (qc::WeaponIdToModel(19.0f, 0.0f))));
+	qc::setHolsterWeaponModel(empty, game::Str (QI(QF (qc::WeaponIdToModel(19.0f, 0.0f)))));
 	// setHolsterWeaponFlags(empty, 0);
 	qc::setHolsterWeaponFlags(empty, 0.0f);
 	// VRSetEntHolsterWeaponInst(self, empty, WeaponInst_New(0));
 	I(OFS_RETURN) = qc::WeaponInst_New(0.0f);
-	qc::VRSetEntHolsterWeaponInst(G->self.ofs (), empty, QI(F(OFS_RETURN)));
+	qc::VRSetEntHolsterWeaponInst(G->self, empty, Ent (QI(F(OFS_RETURN))));
 	// dprint(sprintf("toolgun: put in holster %g (vr_debug_spawn_toolgun)\n", empty));
 	bi::dprint (bi::sprintf (QSTRS(58136, "toolgun: put in holster %g (vr_debug_spawn_toolgun)\n"), empty));
 	// };
 }
 
 // vr_toolgun.qc:156
-void VR_Toolgun_Remove (int e)
+void VR_Toolgun_Remove (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Toolgun_Remove);
 	// if(e == world || (e.flags & FL_CLIENT))
-	if (e == G->world.ofs () || (float)((int)E(e)->flags & (int)G->FL_CLIENT_))
+	if (e == G->world || (float)((int)E(e)->flags & (int)G->FL_CLIENT_))
 	{
 		// return;
 		return;
@@ -407,7 +407,7 @@ void VR_Toolgun_SpawnInHolster ()
 void VR_Toolgun_Remove ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Toolgun_Remove (I(OFS_PARM0));
+	qc::VR_Toolgun_Remove (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 } // namespace qct

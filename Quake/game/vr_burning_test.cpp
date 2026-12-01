@@ -69,7 +69,7 @@ void VR_Burn_TestPieces ()
 		frame.loop ();
 		if (!e) break;
 		// if(VR_CratePiece_Is(e))
-		t0 = qc::VR_CratePiece_Is(e) != 0.0f;
+		t0 = qc::VR_CratePiece_Is(Ent (e)) != 0.0f;
 		if (QI(t0))
 		{
 			// n = n + 1;
@@ -102,7 +102,7 @@ void VR_Burn_TestPieces ()
 				frame.loop ();
 				if (!o) break;
 				// if(o != e && VR_Burn_Wood(o) && o.absmin_x <= e.absmax_x + gap && o.absmax_x >= e.absmin_x - gap &&
-				t0 = o != e && qc::VR_Burn_Wood(o);
+				t0 = o != e && qc::VR_Burn_Wood(Ent (o));
 				if (QI(t0))
 				{
 					t1 = E(o)->absmin.x <= (E(e)->absmax.x + gap);
@@ -156,7 +156,7 @@ void VR_Burn_TestPieces ()
 }
 
 // vr_burning_test.qc:42
-void VR_Burn_TestCrate (int p, float xAsk)
+void VR_Burn_TestCrate (Ent p, float xAsk)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Burn_TestCrate);
@@ -175,7 +175,7 @@ void VR_Burn_TestCrate (int p, float xAsk)
 		frame.loop ();
 		if (!e) break;
 		// if(VR_Crate_Is(e) && e.takedamage && vlen(e.origin - p.origin) < bestd)
-		t0 = qc::VR_Crate_Is(e);
+		t0 = qc::VR_Crate_Is(Ent (e));
 		t1 = E(e)->takedamage;
 		t0 = t0 && t1;
 		if (QI(t0))
@@ -207,7 +207,7 @@ void VR_Burn_TestCrate (int p, float xAsk)
 		// dprint(sprintf("burning: test 17: %s knocked\n", best.classname));
 		bi::dprint (bi::sprintf (QSTRS(58553, "burning: test 17: %s knocked\n"), E(best)->classname.bits ()));
 		// T_Damage(best, p, p, 5); // (a blow it holds out against: VR_Crate_Pain's sound)
-		qc::T_Damage(best, p, p, 5.0f);
+		qc::T_Damage(Ent (best), p, p, 5.0f);
 		// return;
 		return;
 	}
@@ -217,7 +217,7 @@ void VR_Burn_TestCrate (int p, float xAsk)
 		// dprint(sprintf("burning: test 8: %s smashed\n", best.classname));
 		bi::dprint (bi::sprintf (QSTRS(58554, "burning: test 8: %s smashed\n"), E(best)->classname.bits ()));
 		// T_Damage(best, p, p, best.health + 1000);
-		qc::T_Damage(best, p, p, E(best)->health + 1000.0f);
+		qc::T_Damage(Ent (best), p, p, E(best)->health + 1000.0f);
 		// return;
 		return;
 	}
@@ -228,14 +228,14 @@ void VR_Burn_TestCrate (int p, float xAsk)
 		mid = (E(best)->absmin + E(best)->absmax) * 0.5f;
 		// VR_Burn_Ignite(best, p, VR_Burn_OnBody(best, mid + normalize(p.origin - mid) * 64), mid - p.origin, VR_BURN_BLOW);
 		v0 = qbi::normalize(E(p)->origin - mid) * 64.0f;
-		QSETV(OFS_RETURN, qc::VR_Burn_OnBody(best, mid + v0));
-		qc::VR_Burn_Ignite(best, p, QV(OFS_RETURN), mid - E(p)->origin, G->cVR_OffHand);
+		QSETV(OFS_RETURN, qc::VR_Burn_OnBody(Ent (best), mid + v0));
+		qc::VR_Burn_Ignite(Ent (best), p, QV(OFS_RETURN), mid - E(p)->origin, G->cVR_OffHand);
 	}
 	// if(best.burn_fire != world)
 	if (E(best)->burn_fire != G->world)
 	{
 		// best.burn_fire.burn_end = time; // (burnt through at its next think: VR_Burn_Think)
-		Ent (E(best)->burn_fire).set (&qfields::burn_end, G->time);
+		E(best)->burn_fire.set (&qfields::burn_end, G->time);
 		// dprint(sprintf("burning: test 9: %s burns through now\n", best.classname));
 		bi::dprint (bi::sprintf (QSTRS(58555, "burning: test 9: %s burns through now\n"), E(best)->classname.bits ()));
 	}
@@ -243,7 +243,7 @@ void VR_Burn_TestCrate (int p, float xAsk)
 }
 
 // vr_burning_test.qc:87
-void VR_Burn_TestFlamesOff (int v)
+void VR_Burn_TestFlamesOff (Ent v)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Burn_TestFlamesOff);
@@ -289,7 +289,7 @@ void VR_Burn_TestFlamesOff (int v)
 		}
 		else
 		{
-			an = bi::modelanchor (Ent (v), E(fl)->origin);
+			an = bi::modelanchor (v, E(fl)->origin);
 			// d = an_x < 0 ? -1 : trace_plane_dist;
 			if (an.x < 0.0f)
 			{
@@ -354,7 +354,7 @@ void VR_Burn_TestFrame ()
 		// dprint(sprintf("burning: test 13: you set on fire at %v\n", hit));
 		bi::dprint (bi::sprintf (QSTRS(58559, "burning: test 13: you set on fire at %v\n"), hit));
 		// VR_Burn_Ignite(p, world, hit, v_forward * -1, VR_BURN_NAIL); // (not by you: your own fire never lights you)
-		qc::VR_Burn_Ignite(p, G->world.ofs (), hit, G->v_forward * -1.0f, G->VR_ATT_DAGGER_);
+		qc::VR_Burn_Ignite(Ent (p), G->world, hit, G->v_forward * -1.0f, G->VR_ATT_DAGGER_);
 		// return;
 		return;
 	}
@@ -437,7 +437,7 @@ void VR_Burn_TestFrame ()
 		// dprint(sprintf("burning: test 14: your flames %g\n", yourFlames));
 		bi::dprint (bi::sprintf (QSTRS(58563, "burning: test 14: your flames %g\n"), yourFlames));
 		// VR_Burn_TestFlamesOff(p);
-		qc::VR_Burn_TestFlamesOff(p);
+		qc::VR_Burn_TestFlamesOff(Ent (p));
 		// return;
 		return;
 	}
@@ -466,10 +466,10 @@ void VR_Burn_TestFrame ()
 		Ent (p).set (&qfields::ammo_lava_nails, F(OFS_RETURN));
 		// VRSetEntWeaponFlags(p, cVR_MainHand, VRGetEntWeaponFlags(p, cVR_MainHand) | QVR_WPNFLAG_USE_SECONDARY_AMMO);
 		t2 = E(p)->weaponflags;
-		qc::VRSetEntWeaponFlags(p, G->TRUE_, (float)((int)(t2 + (E(p)->weaponflags2 * 0.0f)) | (int)G->TRUE_));
+		qc::VRSetEntWeaponFlags(Ent (p), G->TRUE_, (float)((int)(t2 + (E(p)->weaponflags2 * 0.0f)) | (int)G->TRUE_));
 		// VRSetEntWeaponClip(p, cVR_MainHand, WeaponIdToBaseClipSize(wid));
 		F(OFS_RETURN) = qc::WeaponIdToBaseClipSize(wid);
-		qc::VRSetEntWeaponClip(p, G->TRUE_, F(OFS_RETURN));
+		qc::VRSetEntWeaponClip(Ent (p), G->TRUE_, F(OFS_RETURN));
 		// entity oself = self;
 		oself = G->self.ofs ();
 		// self = p;
@@ -508,7 +508,7 @@ void VR_Burn_TestFrame ()
 			t4 = t4 && t11;
 			if (QI(t4))
 			{
-				QSETV(OFS_RETURN, qc::VR_WallTorch_Head(tt));
+				QSETV(OFS_RETURN, qc::VR_WallTorch_Head(Ent (tt)));
 				t11 = qbi::vlen(QV(OFS_RETURN) - E(p)->origin) < btd;
 			}
 			if (t4 && t11)
@@ -516,7 +516,7 @@ void VR_Burn_TestFrame ()
 				// bt = tt;
 				bt = tt;
 				// btd = vlen(VR_WallTorch_Head(tt) - p.origin);
-				QSETV(OFS_RETURN, qc::VR_WallTorch_Head(tt));
+				QSETV(OFS_RETURN, qc::VR_WallTorch_Head(Ent (tt)));
 				btd = qbi::vlen(QV(OFS_RETURN) - E(p)->origin);
 			}
 			// tt = find(tt, classname, "light_torch_small_walltorch");
@@ -532,7 +532,7 @@ void VR_Burn_TestFrame ()
 			return;
 		}
 		// vector flame = VR_WallTorch_Head(bt) + '0 0 8';
-		flame = qc::VR_WallTorch_Head(bt) + glm::vec3(0.0f, 0.0f, 8.0f);
+		flame = qc::VR_WallTorch_Head(Ent (bt)) + glm::vec3(0.0f, 0.0f, 8.0f);
 		// if(ask == 7)
 		if (ask == 7.0f)
 		{
@@ -782,7 +782,7 @@ void VR_Burn_TestFrame ()
 	if (t4 || (ask == 17.0f))
 	{
 		// VR_Burn_TestCrate(p, ask);
-		qc::VR_Burn_TestCrate(p, ask);
+		qc::VR_Burn_TestCrate(Ent (p), ask);
 		// return;
 		return;
 	}
@@ -815,7 +815,7 @@ void VR_Burn_TestFrame ()
 			frame.loop ();
 			if (!q) break;
 			// if(VR_CratePiece_Is(q) && vlen(q.origin - p.origin) < npd)
-			t4 = qc::VR_CratePiece_Is(q);
+			t4 = qc::VR_CratePiece_Is(Ent (q));
 			t11 = t4 != 0.0f;
 			if (QI(t11))
 			{
@@ -883,9 +883,9 @@ void VR_Burn_TestFrame ()
 		t4 = (float)((int)E(e)->flags & (int)G->FL_MONSTER_);
 		if (!(t4 != 0.0f))
 		{
-			F(OFS_RETURN) = qc::VR_Burn_Wood(e);
+			F(OFS_RETURN) = qc::VR_Burn_Wood(Ent (e));
 		}
-		cand = (t4 || F(OFS_RETURN)) || qc::VR_Prop_Metal(e);
+		cand = (t4 || F(OFS_RETURN)) || qc::VR_Prop_Metal(Ent (e));
 		// vector emid = (e.absmin + e.absmax) * 0.5; // (an explosive box's origin is its corner)
 		emid = (E(e)->absmin + E(e)->absmax) * 0.5f;
 		// if(e != p && cand && e.modelindex && vlen(emid - p.origin) < bestd)
@@ -930,16 +930,16 @@ void VR_Burn_TestFrame ()
 		// best.health, best.vr_corpse, best.skin, best.vr_charred, how));
 		bi::dprint (bi::sprintf (QSTRS(58582, "burning: %s at %v, health %g, corpse %g, skin %g, charred %g..."), E(best)->classname.bits (), E(best)->origin, E(best)->health, E(best)->vr_corpse, E(best)->skin, E(best)->vr_charred, how));
 		// VR_Burn_TestFlamesOff(best);
-		qc::VR_Burn_TestFlamesOff(best);
+		qc::VR_Burn_TestFlamesOff(Ent (best));
 		// return;
 		return;
 	}
 	// if(!VR_Burn_Can(best))
-	t4 = qc::VR_Burn_Can(best);
+	t4 = qc::VR_Burn_Can(Ent (best));
 	if (!QI(t4))
 	{
 		// VR_Prop_Metal(best) ? "an explosive box (metal)" : best.classname, best.health));
-		t4 = qc::VR_Prop_Metal(best) != 0.0f;
+		t4 = qc::VR_Prop_Metal(Ent (best)) != 0.0f;
 		if (QI(t4))
 		{
 			ternary_77590 = QSTR(58584, "an explosive box (metal)");
@@ -968,7 +968,7 @@ void VR_Burn_TestFrame ()
 	}
 	at.z = mid.z + ternary_77597;
 	// at = VR_Burn_OnBody(best, at);
-	at = qc::VR_Burn_OnBody(best, at);
+	at = qc::VR_Burn_OnBody(Ent (best), at);
 	// dprint(sprintf("burning: test %g on %s (health %g, corpse %g)\n", ask, best.classname, best.health, best.vr_corpse));
 	bi::dprint (bi::sprintf (QSTRS(58585, "burning: test %g on %s (health %g, corpse %g)\n"), ask, E(best)->classname.bits (), E(best)->health, E(best)->vr_corpse));
 	// VR_Burn_Ignite(best, p, at, mid - p.origin, ask == 2 ? VR_BURN_NAIL : (ask == 3 ? VR_BURN_TOUCH : VR_BURN_BLOW));
@@ -989,7 +989,7 @@ void VR_Burn_TestFrame ()
 		}
 		ternary_77598 = ternary_77599;
 	}
-	qc::VR_Burn_Ignite(best, p, at, v0, ternary_77598);
+	qc::VR_Burn_Ignite(Ent (best), Ent (p), at, v0, ternary_77598);
 	// };
 }
 } // namespace qc
@@ -1006,13 +1006,13 @@ void VR_Burn_TestPieces ()
 void VR_Burn_TestCrate ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Burn_TestCrate (I(OFS_PARM0), F(OFS_PARM1));
+	qc::VR_Burn_TestCrate (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void VR_Burn_TestFlamesOff ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Burn_TestFlamesOff (I(OFS_PARM0));
+	qc::VR_Burn_TestFlamesOff (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_Burn_TestFrame ()

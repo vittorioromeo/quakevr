@@ -245,7 +245,7 @@ float ad_nour_WaveCheck ()
 		// if (self.noise != "") ad_trigger_strs(self.noise, self);
 		if (QI(QCPP_SNE(self->noise, QSTR(53425, ""))))
 		{
-			qc::ad_trigger_strs(QI(self->noise.bits ()), G->self.ofs ());
+			qc::ad_trigger_strs(self->noise, G->self);
 		}
 		// self.ad_bosswave = self.ad_bosswave + 1;
 		self.set (&qfields::ad_bosswave, self->ad_bosswave + 1.0f);
@@ -280,10 +280,10 @@ float ad_nour_CheckTether ()
 		return 0.0f;
 	}
 	// if (ad_infront(self.ad_movelast) && ad_infront(ad_SUB_entEnemyTarget()) )
-	t0 = qc::ad_infront(QI(self->ad_movelast.bits ()));
+	t0 = qc::ad_infront(self->ad_movelast);
 	if (t0 != 0.0f)
 	{
-		F(OFS_RETURN) = qc::ad_infront(QI(QF(qc::ad_SUB_entEnemyTarget())));
+		F(OFS_RETURN) = qc::ad_infront(Ent (QI(QF(qc::ad_SUB_entEnemyTarget()))));
 	}
 	if (t0 && F(OFS_RETURN))
 	{
@@ -306,7 +306,7 @@ void ad_NourCheckAttack ()
 	if (E(self->enemy)->ad_classtype != G->VR_GRENSHOT_KNOCK_MIN_)
 	{
 		// if (ad_SUB_setupEnemyTarget(self.enemy, self.height, ad_MONAI_ABOVETIMER)) {
-		t0 = QI(qc::ad_SUB_setupEnemyTarget(QI(self->enemy.bits ()), self->height, G->VR_ATT_DAGGER_) != 0.0f);
+		t0 = QI(qc::ad_SUB_setupEnemyTarget(self->enemy, self->height, G->VR_ATT_DAGGER_) != 0.0f);
 		if (t0)
 		{
 			// self.enemy = self.ad_enemytarget;
@@ -745,13 +745,13 @@ void ad_nour_create_attachment ()
 		// self.ad_attachment = spawn();
 		self.set (&qfields::ad_attachment, bi::spawn ());
 		// self.ad_attachment.owner = self;
-		Ent (self->ad_attachment).set (&qfields::owner, G->self);
+		self->ad_attachment.set (&qfields::owner, G->self);
 		// self.ad_attachment.ad_classtype = ad_CT_ATTACHMENT;
-		Ent (self->ad_attachment).set (&qfields::ad_classtype, G->VR_WZ_REACH_);
+		self->ad_attachment.set (&qfields::ad_classtype, G->VR_WZ_REACH_);
 		// self.ad_attachment.mdl = ad_MODEL_PROJ_NOUR2B;
-		Ent (self->ad_attachment).set (&qfields::mdl, game::Str (G->ad_MODEL_PROJ_NOUR2B));
+		self->ad_attachment.set (&qfields::mdl, game::Str (G->ad_MODEL_PROJ_NOUR2B));
 		// self.ad_attachment.alpha = 0.85;
-		Ent (self->ad_attachment).set (&qfields::alpha, 0.850000024f);
+		self->ad_attachment.set (&qfields::alpha, 0.850000024f);
 	}
 	// };
 }
@@ -768,7 +768,7 @@ void ad_nour_finish_attachment ()
 		// setmodel(self.ad_attachment, "");
 		bi::setmodel (self->ad_attachment, QSTRS(53425, ""));
 		// self.ad_attachment.state = ad_STATE_OFF;
-		Ent (self->ad_attachment).set (&qfields::state, G->VR_ATT_DAGGER_);
+		self->ad_attachment.set (&qfields::state, G->VR_ATT_DAGGER_);
 	}
 	// };
 }
@@ -783,9 +783,9 @@ void ad_nour_remove_attachment ()
 	if (self->ad_attachment)
 	{
 		// self.ad_attachment.think = ad_SUB_Remove;
-		Ent (self->ad_attachment).set (&qfields::think, G->ad_SUB_Remove);
+		self->ad_attachment.set (&qfields::think, G->ad_SUB_Remove);
 		// self.ad_attachment.nextthink = time + 0.1;
-		Ent (self->ad_attachment).set (&qfields::nextthink, G->time + 0.100000001f);
+		self->ad_attachment.set (&qfields::nextthink, G->time + 0.100000001f);
 	}
 	// }
 }
@@ -856,7 +856,7 @@ void ad_nour_atta1 ()
 	// self.ad_pain_finished = time + 1;
 	self.set (&qfields::ad_pain_finished, G->time + 1.0f);
 	// sound (self, ad_CHAN_WEAPON, "nour/attack1.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(70310, "nour/attack1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, Str (QSTR(70310, "nour/attack1.wav")), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -979,7 +979,7 @@ void ad_Fire_NourBomb (glm::vec3 ad_bombofs)
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// sound (self, ad_CHAN_WEAPON, "nour/attack1.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(70310, "nour/attack1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, Str (QSTR(70310, "nour/attack1.wav")), 1.0f, G->TRUE_);
 	// ad_ai_face();
 	qc::ad_ai_face();
 	// makevectors(self.angles);
@@ -1031,7 +1031,7 @@ void ad_Setup_NourBomb (glm::vec3 ad_bombofs, float ad_bombframe)
 	if (ad_bombframe == 0.0f)
 	{
 		// self.ad_attachment.state = ad_STATE_ON;
-		Ent (self->ad_attachment).set (&qfields::state, G->TRUE_);
+		self->ad_attachment.set (&qfields::state, G->TRUE_);
 		// setorigin(self.ad_attachment, self.origin);
 		bi::setorigin (self->ad_attachment, self->origin);
 		// setmodel(self.ad_attachment, self.ad_attachment.mdl);
@@ -1039,13 +1039,13 @@ void ad_Setup_NourBomb (glm::vec3 ad_bombofs, float ad_bombframe)
 		// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 		bi::setsize (self->ad_attachment, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
-		Ent (self->ad_attachment).set (&qfields::movetype, 0.0f);
+		self->ad_attachment.set (&qfields::movetype, 0.0f);
 		// self.ad_attachment.solid = ad_SOLID_NOT;
-		Ent (self->ad_attachment).set (&qfields::solid, 0.0f);
+		self->ad_attachment.set (&qfields::solid, 0.0f);
 		// self.ad_attachment.skin = 0;
-		Ent (self->ad_attachment).set (&qfields::skin, 0.0f);
+		self->ad_attachment.set (&qfields::skin, 0.0f);
 		// sound (self, ad_CHAN_WEAPON, "nour/attack2.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(70317, "nour/attack2.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, Str (QSTR(70317, "nour/attack2.wav")), 1.0f, G->TRUE_);
 	}
 	// ad_ai_face();
 	qc::ad_ai_face();
@@ -1057,13 +1057,13 @@ void ad_Setup_NourBomb (glm::vec3 ad_bombofs, float ad_bombframe)
 	// setorigin(self.ad_attachment, ad_org);
 	bi::setorigin (self->ad_attachment, ad_org);
 	// self.ad_attachment.angles = self.angles;
-	Ent (self->ad_attachment).set (&qfields::angles, self->angles);
+	self->ad_attachment.set (&qfields::angles, self->angles);
 	// self.ad_attachment.angles_x = random()*360;
 	t0 = self->ad_attachment.bits ();
 	t1 = QI(qbi::random() * 360.0f);
 	QSETF(QI(t0), fld::angles, 614285, QF(t1));
 	// self.ad_attachment.frame = ad_bombframe;
-	Ent (self->ad_attachment).set (&qfields::frame, ad_bombframe);
+	self->ad_attachment.set (&qfields::frame, ad_bombframe);
 	// ad_particle_explode(self.ad_attachment.origin, 10+random()*10, 0.5+random(), ad_PARTICLE_BURST_YELLOW, 0);
 	t0 = self->ad_attachment.bits ();
 	t1 = QI(qbi::random() * 10.0f);
@@ -1280,7 +1280,7 @@ void ad_Spawn_NourFog ()
 		self.set (&qfields::noise, game::Str (QSTR(56857, "misc/r_tele5.wav")));
 		// sound (self, ad_CHAN_VOICE, self.noise, 1, ad_ATTN_NORM);
 	}
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_TELEPORT);
@@ -1336,7 +1336,7 @@ void ad_Spawn_NourMin (glm::vec3 ad_minofs)
 		frame.loop ();
 		if (!(self->lip > 0.0f)) break;
 		// self.ad_bossminchain.think = ad_Spawn_NourFog;
-		Ent (self->ad_bossminchain).set (&qfields::think, G->ad_Spawn_NourFog);
+		self->ad_bossminchain.set (&qfields::think, G->ad_Spawn_NourFog);
 		// self.ad_bossminchain.nextthink = time + 0.01 + random()*0.3;
 		t0 = self->ad_bossminchain.bits ();
 		t1 = QI(G->time + 0.00999999978f);
@@ -1356,12 +1356,12 @@ void ad_Spawn_NourMin (glm::vec3 ad_minofs)
 			if (QI(t0))
 			{
 				// ad_minion_wizard(self.pos1, self.enemy, ad_MON_WIZARD_ABOVE);
-				qc::ad_minion_wizard(self->pos1, QI(self->enemy.bits ()), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+				qc::ad_minion_wizard(self->pos1, self->enemy, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 				// else ad_minion_wizard(self.pos1, self.enemy, 0);
 			}
 			else
 			{
-				qc::ad_minion_wizard(self->pos1, QI(self->enemy.bits ()), 0.0f);
+				qc::ad_minion_wizard(self->pos1, self->enemy, 0.0f);
 				// self.ad_bossminchain = self.ad_bossminchain.ad_entchain;
 			}
 		}
@@ -1390,7 +1390,7 @@ void ad_Setup_NourMin (glm::vec3 ad_minofs, float ad_minframe)
 	if (ad_minframe == 0.0f)
 	{
 		// self.ad_attachment.state = ad_STATE_ON;
-		Ent (self->ad_attachment).set (&qfields::state, G->TRUE_);
+		self->ad_attachment.set (&qfields::state, G->TRUE_);
 		// setorigin(self.ad_attachment, self.origin);
 		bi::setorigin (self->ad_attachment, self->origin);
 		// setmodel(self.ad_attachment, self.ad_attachment.mdl);
@@ -1398,13 +1398,13 @@ void ad_Setup_NourMin (glm::vec3 ad_minofs, float ad_minframe)
 		// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 		bi::setsize (self->ad_attachment, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
-		Ent (self->ad_attachment).set (&qfields::movetype, 0.0f);
+		self->ad_attachment.set (&qfields::movetype, 0.0f);
 		// self.ad_attachment.solid = ad_SOLID_NOT;
-		Ent (self->ad_attachment).set (&qfields::solid, 0.0f);
+		self->ad_attachment.set (&qfields::solid, 0.0f);
 		// self.ad_attachment.skin = 1;
-		Ent (self->ad_attachment).set (&qfields::skin, 1.0f);
+		self->ad_attachment.set (&qfields::skin, 1.0f);
 		// sound (self, ad_CHAN_WEAPON, "nour/attack2.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(70317, "nour/attack2.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, Str (QSTR(70317, "nour/attack2.wav")), 1.0f, G->TRUE_);
 	}
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
@@ -1414,13 +1414,13 @@ void ad_Setup_NourMin (glm::vec3 ad_minofs, float ad_minframe)
 	// setorigin(self.ad_attachment, ad_org);
 	bi::setorigin (self->ad_attachment, ad_org);
 	// self.ad_attachment.angles = self.angles;
-	Ent (self->ad_attachment).set (&qfields::angles, self->angles);
+	self->ad_attachment.set (&qfields::angles, self->angles);
 	// self.ad_attachment.angles_x = random()*360;
 	t3 = self->ad_attachment.ofs ();
 	t4 = QI(qbi::random() * 360.0f);
 	QSETF(t3, fld::angles, 614545, QF(t4));
 	// self.ad_attachment.frame = ad_minframe;
-	Ent (self->ad_attachment).set (&qfields::frame, ad_minframe);
+	self->ad_attachment.set (&qfields::frame, ad_minframe);
 	// ad_particle_implode(ad_org, 20+random()*20, 75, 75, ad_PARTICLE_BURST_BLUE);
 	t3 = QI(qbi::random() * 20.0f);
 	qc::ad_particle_implode(ad_org, 20.0f + QF(t3), 75.0f, 75.0f, G->FL_CLIENT_);
@@ -1445,7 +1445,7 @@ void ad_Setup_NourMin (glm::vec3 ad_minofs, float ad_minframe)
 		// WriteByte (ad_MSG_BROADCAST, ad_TE_LIGHTNING2);
 		qc::WriteByte(G->cVR_OffHand, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 		// WriteEntity (ad_MSG_BROADCAST, self.ad_bossminchain); WriteByte (ad_MSG_BROADCAST, 0);
-		qc::WriteEntity(G->cVR_OffHand, QI(self->ad_bossminchain.bits ()));
+		qc::WriteEntity(G->cVR_OffHand, self->ad_bossminchain);
 		qc::WriteByte(G->cVR_OffHand, 0.0f);
 		// WriteCoord (ad_MSG_BROADCAST, ad_org_x);
 		qc::WriteCoord(G->cVR_OffHand, ad_org.x);
@@ -1467,12 +1467,12 @@ void ad_Setup_NourMin (glm::vec3 ad_minofs, float ad_minframe)
 			t3 = QI(qbi::random() < 0.5f);
 			if (t3)
 			{
-				qc::sound(QI(self->ad_bossminchain.bits ()), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(70330, "nour/elec_arch1.wav"), 1.0f, G->TRUE_);
+				qc::sound(self->ad_bossminchain, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (QSTR(70330, "nour/elec_arch1.wav")), 1.0f, G->TRUE_);
 				// else sound (self.ad_bossminchain, ad_CHAN_BODY, "nour/elec_arch2.wav", 1, ad_ATTN_NORM);
 			}
 			else
 			{
-				qc::sound(QI(self->ad_bossminchain.bits ()), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(70331, "nour/elec_arch2.wav"), 1.0f, G->TRUE_);
+				qc::sound(self->ad_bossminchain, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (QSTR(70331, "nour/elec_arch2.wav")), 1.0f, G->TRUE_);
 				// self.ad_bossminchain = self.ad_bossminchain.ad_entchain;
 			}
 		}
@@ -1502,7 +1502,7 @@ void ad_nour_attc1 ()
 		return;
 	}
 	// ad_Resist_ChangeType(self, ad_TRUE);
-	qc::ad_Resist_ChangeType(G->self.ofs (), G->TRUE_);
+	qc::ad_Resist_ChangeType(G->self, G->TRUE_);
 	// self.ad_attack_state = ad_AS_STRAIGHT;
 	self.set (&qfields::ad_attack_state, G->TRUE_);
 	// self.lip = self.ad_attack_summon;
@@ -1540,12 +1540,12 @@ void ad_nour_attc1 ()
 		// if (self.cnt == -10) self.ad_bossminchain.origin = self.pos1;
 		if (self->cnt == -10.0f)
 		{
-			Ent (self->ad_bossminchain).set (&qfields::origin, self->pos1);
+			self->ad_bossminchain.set (&qfields::origin, self->pos1);
 			// else self.ad_bossminchain.origin = self.origin;
 		}
 		else
 		{
-			Ent (self->ad_bossminchain).set (&qfields::origin, self->origin);
+			self->ad_bossminchain.set (&qfields::origin, self->origin);
 			// self.ad_bossminchain = self.ad_bossminchain.ad_entchain;
 		}
 		self.set (&qfields::ad_bossminchain, E(self->ad_bossminchain)->ad_entchain);
@@ -1770,7 +1770,7 @@ void ad_nour_attc23 ()
 	QCPP_STATE(98.0f, G->ad_nour_run1);
 	qc::ad_ai_face();
 	// ad_Resist_ChangeType(self, ad_FALSE);
-	qc::ad_Resist_ChangeType(G->self.ofs (), G->cVR_OffHand);
+	qc::ad_Resist_ChangeType(G->self, G->cVR_OffHand);
 	// self.style = ad_NOUR_PHASE2; // Fight mode
 	self.set (&qfields::style, G->VR_ATT_DAGGER_);
 	// };
@@ -1912,7 +1912,7 @@ void ad_nour_painb9 ()
 }
 
 // ad/ad_mon_bossnour.qc:707
-void ad_nour_pain (int, int ad_attacker, float ad_damage)
+void ad_nour_pain (Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_nour_pain);
@@ -1937,7 +1937,7 @@ void ad_nour_pain (int, int ad_attacker, float ad_damage)
 	if (E(G->self)->ad_pain_check > 0.0f)
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->ad_pain_sound.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QI(E(G->self)->ad_pain_sound.bits ())), 1.0f, G->TRUE_);
 		// if (self.ad_pain_check == 1 || self.ad_pain_check == 2) {
 		t0 = E(G->self)->ad_pain_check == 1.0f;
 		if (!QI(t0))
@@ -1972,10 +1972,10 @@ void ad_nour_explode ()
 	// if (self.ad_message2 != "") ad_trigger_strs(self.ad_message2,self);
 	if (QI(QCPP_SNE(E(G->self)->ad_message2, QSTR(53425, ""))))
 	{
-		qc::ad_trigger_strs(QI(E(G->self)->ad_message2.bits ()), G->self.ofs ());
+		qc::ad_trigger_strs(Str (QI(E(G->self)->ad_message2.bits ())), G->self);
 	}
 	// ad_entity_hide(self);
-	qc::ad_entity_hide(G->self.ofs ());
+	qc::ad_entity_hide(G->self);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_EXPLOSION2);
@@ -1994,10 +1994,10 @@ void ad_nour_explode ()
 	if (E(G->self)->ad_death_dmg > 0.0f)
 	{
 		// ad_T_RadiusDamage (self, self, self.ad_death_dmg, world, ad_DAMAGEALL);
-		qc::ad_T_RadiusDamage(G->self.ofs (), G->self.ofs (), E(G->self)->ad_death_dmg, G->world.ofs (), G->FL_CLIENT_);
+		qc::ad_T_RadiusDamage(G->self, G->self, E(G->self)->ad_death_dmg, G->world, G->FL_CLIENT_);
 	}
 	// ad_SpawnExplosion(ad_EXPLODE_PLASMA_BIG, self.origin, "nour/explode_death.wav");
-	qc::ad_SpawnExplosion(G->IID_HORN_OF_CONJURING_, E(G->self)->origin, QSTR(70341, "nour/explode_death.wav"));
+	qc::ad_SpawnExplosion(G->IID_HORN_OF_CONJURING_, E(G->self)->origin, Str (QSTR(70341, "nour/explode_death.wav")));
 	// self.max_health = ad_MON_GIBEXPLOSION;
 	game::self ().set (&qfields::max_health, G->CONTENT_SLIME_);
 	// ad_ThrowGib(11, 2); // Left Arm
@@ -2138,7 +2138,7 @@ void ad_nour_die9 ()
 		// WriteByte (ad_MSG_BROADCAST, ad_TE_LIGHTNING2);
 		qc::WriteByte(G->cVR_OffHand, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 		// WriteEntity (ad_MSG_BROADCAST, self); WriteByte (ad_MSG_BROADCAST, 0);
-		qc::WriteEntity(G->cVR_OffHand, G->self.ofs ());
+		qc::WriteEntity(G->cVR_OffHand, G->self);
 		qc::WriteByte(G->cVR_OffHand, 0.0f);
 		// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
 		qc::WriteCoord(G->cVR_OffHand, E(G->self)->origin.x);
@@ -2160,12 +2160,12 @@ void ad_nour_die9 ()
 			t0 = qbi::random() < 0.5f;
 			if (QI(t0))
 			{
-				qc::sound(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(70330, "nour/elec_arch1.wav"), 1.0f, G->TRUE_);
+				qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (QSTR(70330, "nour/elec_arch1.wav")), 1.0f, G->TRUE_);
 				// else sound (self, ad_CHAN_BODY, "nour/elec_arch2.wav", 1, ad_ATTN_NORM);
 			}
 			else
 			{
-				qc::sound(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(70331, "nour/elec_arch2.wav"), 1.0f, G->TRUE_);
+				qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (QSTR(70331, "nour/elec_arch2.wav")), 1.0f, G->TRUE_);
 				// if (random() < 0.2) ad_Fire_NourPlasma('0 0 -16');
 			}
 		}
@@ -2180,7 +2180,7 @@ void ad_nour_die9 ()
 	// if (self.lip == 26) sound (self, ad_CHAN_AUTO, "nour/implode_death.wav", 1, ad_ATTN_NONE);
 	if (E(G->self)->lip == 26.0f)
 	{
-		qc::sound(G->self.ofs (), G->cVR_OffHand, QSTR(70342, "nour/implode_death.wav"), 1.0f, G->cVR_OffHand);
+		qc::sound(G->self, G->cVR_OffHand, Str (QSTR(70342, "nour/implode_death.wav")), 1.0f, G->cVR_OffHand);
 	}
 	// if (self.lip == 40) ad_nour_explode();
 	if (E(G->self)->lip == 40.0f)
@@ -2214,7 +2214,7 @@ void ad_nour_die ()
 	// ad_nour_remove_attachment();
 	qc::ad_nour_remove_attachment();
 	// sound (self, ad_CHAN_VOICE, "nour/death.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(70344, "nour/death.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(70344, "nour/death.wav")), 1.0f, G->TRUE_);
 	// self.velocity_x = -200 + 400*random();
 	t0 = QI(400.0f * qbi::random());
 	QSETF(G->self, fld::velocity_x, 615134, -200.0f + QF(t0));
@@ -2252,9 +2252,9 @@ float ad_nour_minionsetup ()
 		// ad_newmis = spawn();
 		G->ad_newmis = Ent (bi::spawn ().ofs ());
 		// ad_newmis.origin = self.origin;
-		Ent (G->ad_newmis).set (&qfields::origin, self->origin);
+		G->ad_newmis.set (&qfields::origin, self->origin);
 		// ad_newmis.owner = self;
-		Ent (G->ad_newmis).set (&qfields::owner, G->self);
+		G->ad_newmis.set (&qfields::owner, G->self);
 		// if (!ad_min_first) ad_min_first = ad_newmis;
 		if (!ad_min_first)
 		{
@@ -2281,7 +2281,7 @@ float ad_nour_minionsetup ()
 	if (ad_min_first)
 	{
 		// ad_newmis.ad_entchain = ad_min_first;
-		Ent (G->ad_newmis).set (&qfields::ad_entchain, Ent (ad_min_first));
+		G->ad_newmis.set (&qfields::ad_entchain, Ent (ad_min_first));
 		// self.ad_bossminchain = ad_min_first;
 		self.set (&qfields::ad_bossminchain, Ent (ad_min_first));
 		// return ad_FALSE;
@@ -2300,15 +2300,15 @@ void ad_nour_spawntether ()
 	// self.ad_movelast = spawn();
 	self.set (&qfields::ad_movelast, bi::spawn ());
 	// self.ad_movelast.owner = self;
-	Ent (self->ad_movelast).set (&qfields::owner, G->self);
+	self->ad_movelast.set (&qfields::owner, G->self);
 	// self.ad_movelast.ad_classtype = ad_CT_TETHERENT;
-	Ent (self->ad_movelast).set (&qfields::ad_classtype, G->ad_CT_TETHERENT);
+	self->ad_movelast.set (&qfields::ad_classtype, G->ad_CT_TETHERENT);
 	// self.ad_movelast.movetype = ad_MOVETYPE_NONE;
-	Ent (self->ad_movelast).set (&qfields::movetype, 0.0f);
+	self->ad_movelast.set (&qfields::movetype, 0.0f);
 	// self.ad_movelast.solid = ad_SOLID_NOT;
-	Ent (self->ad_movelast).set (&qfields::solid, 0.0f);
+	self->ad_movelast.set (&qfields::solid, 0.0f);
 	// self.ad_movelast.origin = self.origin;
-	Ent (self->ad_movelast).set (&qfields::origin, self->origin);
+	self->ad_movelast.set (&qfields::origin, self->origin);
 	// setsize (self.ad_movelast, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 	bi::setsize (self->ad_movelast, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// };
@@ -2330,7 +2330,7 @@ void ad_nour_readyframe ()
 	// self.style = ad_NOUR_PHASE2;  // Time to fight!
 	game::self ().set (&qfields::style, G->VR_ATT_DAGGER_);
 	// ad_Resist_ChangeType(self,ad_FALSE); // restore resistance
-	qc::ad_Resist_ChangeType(G->self.ofs (), G->cVR_OffHand);
+	qc::ad_Resist_ChangeType(G->self, G->cVR_OffHand);
 	// if (self.enemy) self.ad_th_run(); // Hunt the player
 	if (E(G->self)->enemy)
 	{
@@ -2355,13 +2355,13 @@ void ad_nour_revealframe ()
 	if (E(G->self)->ad_walkframe == 3.0f)
 	{
 		// sound (self, ad_CHAN_BODY, "nour/reveal.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(70345, "nour/reveal.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (QSTR(70345, "nour/reveal.wav")), 1.0f, G->TRUE_);
 		// else if (self.ad_walkframe == 23)
 	}
 	else if (E(G->self)->ad_walkframe == 23.0f)
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_idle_sound, 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->ad_idle_sound.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QI(E(G->self)->ad_idle_sound.bits ())), 1.0f, G->TRUE_);
 	}
 	// if (self.ad_movetarget2 != world) {
 	if (E(G->self)->ad_movetarget2 != G->world)
@@ -2480,7 +2480,7 @@ void ad_nour_awake ()
 		// ad_spawn_marker(self.origin+'0 0 32', ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(E(G->self)->origin + glm::vec3(0.0f, 0.0f, 32.0f), G->cVR_OffHand);
 		// ad_entity_hide(self);
-		qc::ad_entity_hide(G->self.ofs ());
+		qc::ad_entity_hide(G->self);
 		// return;
 		return;
 	}
@@ -2505,7 +2505,7 @@ void ad_nour_awake ()
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker(E(G->self)->origin, G->cVR_OffHand);
 		// ad_entity_hide(self);
-		qc::ad_entity_hide(G->self.ofs ());
+		qc::ad_entity_hide(G->self);
 		// return;
 		return;
 	}
@@ -2526,7 +2526,7 @@ void ad_nour_awake ()
 		if (E(G->self)->ad_nospawndamage == 0.0f)
 		{
 			// ad_spawn_tdeath(self.origin, self);
-			qc::ad_spawn_tdeath(E(G->self)->origin, G->self.ofs ());
+			qc::ad_spawn_tdeath(E(G->self)->origin, G->self);
 		}
 		// if (!(self.spawnflags & ad_MON_SPAWN_NOGFX))
 		if (!QI((float)((int)E(G->self)->spawnflags & (int)G->FL_MONSTER_)))
@@ -2548,7 +2548,7 @@ void ad_nour_awake ()
 			// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 			qc::ad_spawn_marker(E(G->self)->origin, G->cVR_OffHand);
 			// ad_entity_hide(self);
-			qc::ad_entity_hide(G->self.ofs ());
+			qc::ad_entity_hide(G->self);
 			// return;
 			return;
 		}
@@ -2585,9 +2585,9 @@ void ad_nour_awake ()
 		qc::ad_update_hud_totals(G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	}
 	// ad_Resist_Save(self);    // Save for Later
-	qc::ad_Resist_Save(G->self.ofs ());
+	qc::ad_Resist_Save(G->self);
 	// ad_Resist_ChangeType(self,ad_TRUE); // resist everything
-	qc::ad_Resist_ChangeType(G->self.ofs (), G->TRUE_);
+	qc::ad_Resist_ChangeType(G->self, G->TRUE_);
 	// self.deadflag = ad_DEAD_NO;
 	game::self ().set (&qfields::deadflag, 0.0f);
 	// self.ad_liquidbase = self.ad_liquidcheck = 0;
@@ -2626,7 +2626,7 @@ void ad_nour_awake ()
 	if (QI(QCPP_SNE(E(G->self)->message, QSTR(53425, ""))))
 	{
 		// ad_trigger_strs(self.message, self);
-		qc::ad_trigger_strs(QI(E(G->self)->message.bits ()), G->self.ofs ());
+		qc::ad_trigger_strs(Str (QI(E(G->self)->message.bits ())), G->self);
 		// self.message = "";
 		game::self ().set (&qfields::message, game::Str (QSTR(53425, "")));
 	}
@@ -2853,7 +2853,7 @@ void ad_monster_nour ()
 		// self.ad_reflectaxe = ad_TRUE;   // Prevent axe damage
 		self.set (&qfields::ad_reflectaxe, G->TRUE_);
 		// ad_setup_passivestate_boss(self);
-		qc::ad_setup_passivestate_boss(G->self.ofs ());
+		qc::ad_setup_passivestate_boss(G->self);
 		// if (self.targetname == "") {
 		if (QCPP_SEQ(self->targetname, QSTR(53425, "")))
 		{
@@ -2892,7 +2892,7 @@ void ad_monster_nour ()
 		self.set (&qfields::frame, 0.0f);
 		self.set (&qfields::ad_exactskin, self->skin);
 		// ad_monster_devmarker(self);
-		qc::ad_monster_devmarker(G->self.ofs ());
+		qc::ad_monster_devmarker(G->self);
 		// self.use = ad_nour_awake;
 		self.set (&qfields::use, G->ad_nour_awake);
 		// };
@@ -3566,7 +3566,7 @@ void ad_nour_painb9 ()
 void ad_nour_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_nour_pain (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	qc::ad_nour_pain (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void ad_nour_explode ()

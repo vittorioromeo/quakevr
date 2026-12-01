@@ -305,7 +305,7 @@ glm::vec3 ad_turretb_ai_face (float ad_halfspeed)
 		return ad_retangles;
 	}
 	// if ( !ad_visxray(self.enemy, '0 0 0', '0 0 12', ad_FALSE) )
-	t1 = QI(qc::ad_visxray(QI(self->enemy.bits ()), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 12.0f), G->cVR_OffHand));
+	t1 = QI(qc::ad_visxray(self->enemy, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 12.0f), G->cVR_OffHand));
 	if (!t1)
 	{
 		// self.movedir = normalize((self.ad_move_state + '0 0 12') - self.origin);
@@ -354,7 +354,7 @@ void ad_turretb_idleA1 ()
 	QCPP_STATE(12.0f, G->ad_turretb_idleA2);
 	qc::ad_ai_stand ();
 	// sound (self, ad_CHAN_VOICE, "turretb/barrel_idle1.wav", 1, ad_ATTN_NORM);};
-	qc::sound (G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(69793, "turretb/barrel_idle1.wav"), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->VR_ATT_DAGGER_, Str (QSTR(69793, "turretb/barrel_idle1.wav")), 1.0f, G->TRUE_);
 }
 
 // ad/ad_mon_turretbal.qc:253
@@ -456,7 +456,7 @@ void ad_turretb_idleB1 ()
 	QCPP_STATE(59.0f, G->ad_turretb_idleB2);
 	qc::ad_ai_stand ();
 	// sound (self, ad_CHAN_VOICE, "turretb/barrel_idle1.wav", 1, ad_ATTN_NORM);};
-	qc::sound (G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(69793, "turretb/barrel_idle1.wav"), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->VR_ATT_DAGGER_, Str (QSTR(69793, "turretb/barrel_idle1.wav")), 1.0f, G->TRUE_);
 }
 
 // ad/ad_mon_turretbal.qc:268
@@ -558,7 +558,7 @@ void ad_turretb_idleC1 ()
 	QCPP_STATE(69.0f, G->ad_turretb_idleC2);
 	qc::ad_ai_stand ();
 	// sound (self, ad_CHAN_VOICE, "turretb/barrel_idle2.wav", 1, ad_ATTN_NORM);};
-	qc::sound (G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(69794, "turretb/barrel_idle2.wav"), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->VR_ATT_DAGGER_, Str (QSTR(69794, "turretb/barrel_idle2.wav")), 1.0f, G->TRUE_);
 }
 
 // ad/ad_mon_turretbal.qc:283
@@ -630,7 +630,7 @@ void ad_turretb_idleD1 ()
 	QCPP_STATE(76.0f, G->ad_turretb_idleD2);
 	qc::ad_ai_stand ();
 	// sound (self, ad_CHAN_VOICE, "turretb/barrel_idle2.wav", 1, ad_ATTN_NORM);};
-	qc::sound (G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(69794, "turretb/barrel_idle2.wav"), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->VR_ATT_DAGGER_, Str (QSTR(69794, "turretb/barrel_idle2.wav")), 1.0f, G->TRUE_);
 }
 
 // ad/ad_mon_turretbal.qc:295
@@ -895,11 +895,11 @@ void ad_turretb_opening1 ()
 	// self.state = ad_TURRETB_OPENING;
 	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// sound (self, ad_CHAN_VOICE, "turretb/barrel_idle2.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(69794, "turretb/barrel_idle2.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(69794, "turretb/barrel_idle2.wav")), 1.0f, G->TRUE_);
 	// if (self.ad_turretopening != "") ad_trigger_strs(self.ad_turretopening, self.enemy);
 	if (QI(QCPP_SNE(self->ad_turretopening, QSTR(53425, ""))))
 	{
-		qc::ad_trigger_strs(QI(self->ad_turretopening.bits ()), QI(self->enemy.bits ()));
+		qc::ad_trigger_strs(self->ad_turretopening, self->enemy);
 	}
 	// };
 }
@@ -997,7 +997,7 @@ void ad_turretb_wakeup ()
 	// self.angles = ad_turretb_ai_face(ad_TRUE);
 	self.set (&qfields::angles, qc::ad_turretb_ai_face(G->TRUE_));
 	// sound (self, ad_CHAN_VOICE, "turretb/barrel_idle1.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(69793, "turretb/barrel_idle1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(69793, "turretb/barrel_idle1.wav")), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -1078,11 +1078,11 @@ void ad_turretb_closed ()
 			// self.ad_finaldest_x = -self.ad_finaldest_x;
 			QSETF(G->self, fld::ad_finaldest, 595767, 0.0f - self->ad_finaldest.x);
 			// if ( ad_visang(self.enemy, '0 0 0', self.ad_finaldest, ad_FALSE) ) {
-			t0 = QI(qc::ad_visang(QI(self->enemy.bits ()), glm::vec3(0.0f, 0.0f, 0.0f), self->ad_finaldest, G->cVR_OffHand) != 0.0f);
+			t0 = QI(qc::ad_visang(self->enemy, glm::vec3(0.0f, 0.0f, 0.0f), self->ad_finaldest, G->cVR_OffHand) != 0.0f);
 			if (t0)
 			{
 				// self.lip = ad_range_distance(self.enemy, ad_FALSE);
-				self.set (&qfields::lip, qc::ad_range_distance(QI(self->enemy.bits ()), G->cVR_OffHand));
+				self.set (&qfields::lip, qc::ad_range_distance(self->enemy, G->cVR_OffHand));
 				// if (self.lip >= self.distance) {
 				if (self->lip >= self->distance)
 				{
@@ -1124,7 +1124,7 @@ void ad_turretb_return ()
 	// ad_turretb_ai_return();
 	qc::ad_turretb_ai_return();
 	// sound (self, ad_CHAN_VOICE, "turretb/barrel_idle1.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(69793, "turretb/barrel_idle1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(69793, "turretb/barrel_idle1.wav")), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -1178,7 +1178,7 @@ void ad_turretb_closing1 ()
 	// self.solid = ad_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// sound (self, ad_CHAN_VOICE, "turretb/barrel_idle2.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(69794, "turretb/barrel_idle2.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(69794, "turretb/barrel_idle2.wav")), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -1229,7 +1229,7 @@ void ad_turretb_closing6 ()
 	// if (self.ad_turretclosing != "") ad_trigger_strs(self.ad_turretclosing, self.ad_oldenemy);
 	if (QI(QCPP_SNE(self->ad_turretclosing, QSTR(53425, ""))))
 	{
-		qc::ad_trigger_strs(QI(self->ad_turretclosing.bits ()), QI(self->ad_oldenemy.bits ()));
+		qc::ad_trigger_strs(self->ad_turretclosing, self->ad_oldenemy);
 	}
 	// self.ad_oldenemy = world;
 	self.set (&qfields::ad_oldenemy, G->world);
@@ -1400,14 +1400,14 @@ void ad_turretb_laser (glm::vec3 ad_att_offset)
 	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
 		// sound (self, ad_CHAN_WEAPON, ad_SOUND_PLASMA_FIRE, 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->TRUE_, G->ad_SOUND_PLASMA_FIRE, 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, Str (G->ad_SOUND_PLASMA_FIRE), 1.0f, G->TRUE_);
 		// ad_launch_plasma(ad_org, ad_vec, ad_CT_MONTURRETB, self.ad_attack_speed);
 		qc::ad_launch_plasma(ad_org, ad_vec, G->GH_BRAKE_, self->ad_attack_speed);
 		// };
 		return;
 	}
 	// sound (self, ad_CHAN_WEAPON, ad_SOUND_LASER_FIRE, 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, G->ad_SOUND_LASER_FIRE, 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, Str (G->ad_SOUND_LASER_FIRE), 1.0f, G->TRUE_);
 	// ad_launch_projectile(ad_org, ad_vec, ad_CT_PROJ_LASER, self.ad_attack_speed);
 	qc::ad_launch_projectile(ad_org, ad_vec, G->ad_CT_PROJ_LASER, self->ad_attack_speed);
 	// };
@@ -1457,7 +1457,7 @@ void ad_turretb_fireframe ()
 		if (self->ad_walkframe == 2.0f)
 		{
 			// sound (self, ad_CHAN_BODY, "turretb/attack1.wav", 1, ad_ATTN_NORM);
-			qc::sound(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(69804, "turretb/attack1.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (QSTR(69804, "turretb/attack1.wav")), 1.0f, G->TRUE_);
 		}
 		// else {
 		// self.frame = $fire1 + self.ad_walkframe;
@@ -1484,19 +1484,19 @@ void ad_turretb_fireframe ()
 		if (self->ad_walkframe == 2.0f)
 		{
 			// sound (self, ad_CHAN_BODY, "turretb/attack1.wav", 1, ad_ATTN_NORM);
-			qc::sound(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(69804, "turretb/attack1.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (QSTR(69804, "turretb/attack1.wav")), 1.0f, G->TRUE_);
 		}
 		// if (self.ad_walkframe == 11)
 		if (self->ad_walkframe == 11.0f)
 		{
 			// sound (self, ad_CHAN_BODY, "turretb/attack1.wav", 1, ad_ATTN_NORM);
-			qc::sound(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(69804, "turretb/attack1.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (QSTR(69804, "turretb/attack1.wav")), 1.0f, G->TRUE_);
 		}
 		// if (self.ad_walkframe == 19)
 		if (self->ad_walkframe == 19.0f)
 		{
 			// sound (self, ad_CHAN_BODY, "turretb/attack1.wav", 1, ad_ATTN_NORM);
-			qc::sound(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(69804, "turretb/attack1.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (QSTR(69804, "turretb/attack1.wav")), 1.0f, G->TRUE_);
 		}
 		// self.ad_walkframe = self.ad_walkframe + 1;
 	}
@@ -1507,7 +1507,7 @@ void ad_turretb_fireframe ()
 		// self.ad_walkframe = 1;
 		self.set (&qfields::ad_walkframe, 1.0f);
 		// self.lip = ad_range_distance(self.enemy, ad_FALSE);
-		self.set (&qfields::lip, qc::ad_range_distance(QI(self->enemy.bits ()), G->cVR_OffHand));
+		self.set (&qfields::lip, qc::ad_range_distance(self->enemy, G->cVR_OffHand));
 		// if (self.lip >= self.distance) {
 		if (self->lip >= self->distance)
 		{
@@ -1523,15 +1523,15 @@ void ad_turretb_fireframe ()
 		// self.ad_finaldest_x = -self.ad_finaldest_x;
 		QSETF(G->self, fld::ad_finaldest, 596126, 0.0f - self->ad_finaldest.x);
 		// if ( !ad_visang(self.enemy, '0 0 0', self.ad_finaldest, ad_FALSE) ) {
-		t0 = qc::ad_visang(QI(self->enemy.bits ()), glm::vec3(0.0f, 0.0f, 0.0f), self->ad_finaldest, G->cVR_OffHand);
+		t0 = qc::ad_visang(self->enemy, glm::vec3(0.0f, 0.0f, 0.0f), self->ad_finaldest, G->cVR_OffHand);
 		if (!QI(t0))
 		{
 			// sound (self, ad_CHAN_BODY, "turretb/spin_down.wav", 1, ad_ATTN_NORM);
-			qc::sound(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(69805, "turretb/spin_down.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (QSTR(69805, "turretb/spin_down.wav")), 1.0f, G->TRUE_);
 			// self.think = ad_turretb_combat;
 			self.set (&qfields::think, G->ad_turretb_combat);
 			// if ( ad_visxray(self.enemy, '0 0 0',  '0 0 0', ad_FALSE) ) {
-			t0 = qc::ad_visxray(QI(self->enemy.bits ()), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), G->cVR_OffHand) != 0.0f;
+			t0 = qc::ad_visxray(self->enemy, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), G->cVR_OffHand) != 0.0f;
 			if (QI(t0))
 			{
 				// self.ad_attack_timer = 0;
@@ -1591,7 +1591,7 @@ glm::vec3 ad_turretb_spawnvec ()
 }
 
 // ad/ad_mon_turretbal.qc:667
-void ad_turretb_pain (int, int ad_attacker, float ad_damage)
+void ad_turretb_pain (Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_turretb_pain);
@@ -1621,7 +1621,7 @@ void ad_turretb_pain (int, int ad_attacker, float ad_damage)
 	if (self->ad_pain_check > 0.0f)
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_pain_sound.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
 		// self.ad_pain_finished = time + 1;
 		self.set (&qfields::ad_pain_finished, G->time + 1.0f);
 	}
@@ -1656,9 +1656,9 @@ void ad_turretb_die ()
 	t0 = QI(qbi::random() * 10.0f);
 	qc::ad_particle_dust(E(G->self)->origin, 10.0f + QF(t0), 16.0f, G->TRUE_);
 	// ad_SpawnExplosion(ad_EXPLODE_BIG, self.origin, self.ad_death_sound);
-	qc::ad_SpawnExplosion(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, E(G->self)->origin, QI(E(G->self)->ad_death_sound.bits ()));
+	qc::ad_SpawnExplosion(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, E(G->self)->origin, Str (QI(E(G->self)->ad_death_sound.bits ())));
 	// ad_entity_hide (self);
-	qc::ad_entity_hide(G->self.ofs ());
+	qc::ad_entity_hide(G->self);
 	// self.max_health = ad_MON_GIBFOUNTAIN;
 	game::self ().set (&qfields::max_health, G->CONTENT_WATER_);
 	// self.health = -100;
@@ -2519,7 +2519,7 @@ void ad_turretb_spawnvec ()
 void ad_turretb_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_turretb_pain (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	qc::ad_turretb_pain (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void ad_turretb_die ()

@@ -314,7 +314,7 @@ void ad_floyd_fire (float ad_muzzle)
 	// self.ad_attack_speed = ad_SPEED_FLOYDBOLT + (ad_skill * ad_SPEED_FLOYDSKILL);
 	self.set (&qfields::ad_attack_speed, G->VR_SHOVE_FRICTION_ + (G->ad_skill * G->MIN_CHARMER_DISTANCE_));
 	// sound (self, ad_CHAN_WEAPON, "floyd/fire.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(69030, "floyd/fire.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, Str (QSTR(69030, "floyd/fire.wav")), 1.0f, G->TRUE_);
 	// ad_muzoff = '0 0 0'; ad_muzoff_y = ad_muzzle;
 	ad_muzoff = glm::vec3(0.0f, 0.0f, 0.0f);
 	ad_muzoff.y = ad_muzzle;
@@ -383,7 +383,7 @@ void ad_floyd_ready4 ()
 	// ad_ai_face();
 	qc::ad_ai_face();
 	// if (ad_visblocked_wide(self.enemy, self.ad_attack_offset, '0 0 0'))
-	t0 = qc::ad_visblocked_wide(QI(self->enemy.bits ()), self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f)) != 0.0f;
+	t0 = qc::ad_visblocked_wide(self->enemy, self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 0.0f)) != 0.0f;
 	if (QI(t0))
 	{
 		// self.think = ad_floyd_run5;
@@ -481,7 +481,7 @@ void ad_floyd_attack9 ()
 	QCPP_STATE(34.0f, G->ad_floyd_run1);
 	qc::ad_ai_face ();
 	// ad_SUB_CheckRefire (ad_floyd_attack1);
-	qc::ad_SUB_CheckRefire (G->ad_floyd_attack1.num ());
+	qc::ad_SUB_CheckRefire (G->ad_floyd_attack1);
 	// };
 }
 
@@ -764,7 +764,7 @@ void ad_floyd_painc14 ()
 }
 
 // ad/ad_mon_floyd.qc:217
-void ad_floyd_pain (int, int ad_attacker, float ad_damage)
+void ad_floyd_pain (Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_floyd_pain);
@@ -777,7 +777,7 @@ void ad_floyd_pain (int, int ad_attacker, float ad_damage)
 	if (self->ad_pain_check > 0.0f)
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_pain_sound.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
 		// if (self.spawnflags & ad_MON_FLOYDROLL) return;
 		if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 		{
@@ -846,7 +846,7 @@ void ad_floyd_explode ()
 	const FnFrame frame (fnum::ad_floyd_explode);
 	int t0;
 	// ad_entity_hide (self);
-	qc::ad_entity_hide(G->self.ofs ());
+	qc::ad_entity_hide(G->self);
 	// self.max_health = ad_MON_GIBFOUNTAIN;
 	game::self ().set (&qfields::max_health, G->CONTENT_WATER_);
 	// self.health = -100;
@@ -862,9 +862,9 @@ void ad_floyd_explode ()
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_z);
 	qc::WriteCoord(G->cVR_OffHand, E(G->self)->origin.z);
 	// ad_T_RadiusDamage (self, self, self.ad_death_dmg, world, ad_DAMAGEALL);
-	qc::ad_T_RadiusDamage(G->self.ofs (), G->self.ofs (), E(G->self)->ad_death_dmg, G->world.ofs (), G->FL_CLIENT_);
+	qc::ad_T_RadiusDamage(G->self, G->self, E(G->self)->ad_death_dmg, G->world, G->FL_CLIENT_);
 	// ad_SpawnExplosion(ad_EXPLODE_BIG, self.origin, self.ad_death_sound2);
-	qc::ad_SpawnExplosion(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, E(G->self)->origin, QI(E(G->self)->ad_death_sound2.bits ()));
+	qc::ad_SpawnExplosion(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, E(G->self)->origin, Str (QI(E(G->self)->ad_death_sound2.bits ())));
 	// ad_SpawnProjectileSmoke(self.origin, 200, 250, 100);
 	qc::ad_SpawnProjectileSmoke(E(G->self)->origin, 200.0f, 250.0f, 100.0f);
 	// ad_SpawnProjectileSmoke(self.origin, 200, 250, 100);
@@ -1046,7 +1046,7 @@ void ad_floyd_die ()
 	if (!QI(E(G->self)->ad_gibbed))
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_death_sound, 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->ad_death_sound.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QI(E(G->self)->ad_death_sound.bits ())), 1.0f, G->TRUE_);
 		// ad_floyd_death2 ();
 		qc::ad_floyd_death2();
 		// };
@@ -1105,7 +1105,7 @@ void ad_floyd_awake ()
 }
 
 // ad/ad_mon_floyd.qc:359
-void ad_floyd_painawake (int, int ad_attacker, float)
+void ad_floyd_painawake (Ent, Ent ad_attacker, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_floyd_painawake);
@@ -1125,7 +1125,7 @@ void ad_floyd_painawake (int, int ad_attacker, float)
 	// self.skin = 0;   // Default (light on) skin
 	self.set (&qfields::skin, 0.0f);
 	// self.enemy = ad_attacker; // Attack the inflictor of pain
-	self.set (&qfields::enemy, Ent (ad_attacker));
+	self.set (&qfields::enemy, ad_attacker);
 	// self.think = ad_FoundTarget;  // Find the pain attacker
 	self.set (&qfields::think, G->ad_FoundTarget);
 	// self.nextthink = time + 0.1; // Next frame
@@ -1214,7 +1214,7 @@ s565605:
 }
 
 // ad/ad_mon_floyd.qc:414
-glm::vec3 ad_get_floyd_mins (int ad_floyd)
+glm::vec3 ad_get_floyd_mins (Ent ad_floyd)
 {
 	const FnFrame frame (fnum::ad_get_floyd_mins);
 	float ad_feetyaw;
@@ -1238,7 +1238,7 @@ glm::vec3 ad_get_floyd_mins (int ad_floyd)
 }
 
 // ad/ad_mon_floyd.qc:433
-glm::vec3 ad_get_floyd_maxs (int ad_floyd)
+glm::vec3 ad_get_floyd_maxs (Ent ad_floyd)
 {
 	const FnFrame frame (fnum::ad_get_floyd_maxs);
 	float ad_feetyaw;
@@ -1413,8 +1413,8 @@ void ad_monster_floyd ()
 			QSETF(G->self, fld::angles_y, 565835, F(OFS_RETURN));
 		}
 		// setsize(self, ad_get_floyd_mins(self), ad_get_floyd_maxs(self));
-		v0 = qc::ad_get_floyd_mins(G->self.ofs ());
-		QSETV(OFS_RETURN, qc::ad_get_floyd_maxs(G->self.ofs ()));
+		v0 = qc::ad_get_floyd_mins(G->self);
+		QSETV(OFS_RETURN, qc::ad_get_floyd_maxs(G->self));
 		bi::setsize (G->self, v0, QV(OFS_RETURN));
 		// self.ad_bbmins = self.mins; self.ad_bbmaxs = self.maxs;
 		self.set (&qfields::ad_bbmins, self->mins);
@@ -1787,7 +1787,7 @@ void ad_floyd_painc14 ()
 void ad_floyd_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_floyd_pain (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	qc::ad_floyd_pain (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void ad_floyd_explode ()
@@ -1901,7 +1901,7 @@ void ad_floyd_awake ()
 void ad_floyd_painawake ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_floyd_painawake (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	qc::ad_floyd_painawake (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void ad_floyd_roll ()
@@ -1919,13 +1919,13 @@ void ad_test_moos_angle ()
 void ad_get_floyd_mins ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::ad_get_floyd_mins (I(OFS_PARM0));
+	const glm::vec3 r = qc::ad_get_floyd_mins (Ent (I(OFS_PARM0)));
 	QSETV(OFS_RETURN, r);
 }
 void ad_get_floyd_maxs ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::ad_get_floyd_maxs (I(OFS_PARM0));
+	const glm::vec3 r = qc::ad_get_floyd_maxs (Ent (I(OFS_PARM0)));
 	QSETV(OFS_RETURN, r);
 }
 void ad_monster_floyd ()

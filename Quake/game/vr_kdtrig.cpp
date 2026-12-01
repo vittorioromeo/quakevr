@@ -1048,11 +1048,11 @@ void ArraySet_vr_kdt_took (float indexs___, float value___)
 
 
 // vr_kdtrig.qc:68
-void VR_KdTrig_Def (float i, int xName, float xOnH, float xChanceH, float xMinH, float xPushH, float xEdge, float xThrow)
+void VR_KdTrig_Def (float i, game::Str xName, float xOnH, float xChanceH, float xMinH, float xPushH, float xEdge, float xThrow)
 {
 	const FnFrame frame (fnum::VR_KdTrig_Def);
 	// vr_kdt_name[i] = xName;
-	qc::ArraySet_vr_kdt_name(i, xName);
+	qc::ArraySet_vr_kdt_name(i, xName.id ());
 	// vr_kdt_on_h[i] = xOnH;
 	qc::ArraySet_vr_kdt_on_h(i, xOnH);
 	// vr_kdt_chance_h[i] = xChanceH;
@@ -1084,30 +1084,30 @@ void VR_KdTrig_Init ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_KdTrig_Init);
 	// cvarh_vr_kdtrig_ledge_push, TRUE, 16);
-	qc::VR_KdTrig_Def (0.0f, QSTR(63819, "ledge"), G->cvarh_vr_kdtrig_ledge_on, G->cvarh_vr_kdtrig_ledge, G->cvarh_vr_kdtrig_ledge_min, G->cvarh_vr_kdtrig_ledge_push, G->TRUE_, 16.0f);
+	qc::VR_KdTrig_Def (0.0f, game::Str (QSTR(63819, "ledge")), G->cvarh_vr_kdtrig_ledge_on, G->cvarh_vr_kdtrig_ledge, G->cvarh_vr_kdtrig_ledge_min, G->cvarh_vr_kdtrig_ledge_push, G->TRUE_, 16.0f);
 	// cvarh_vr_kdtrig_stairs_push, TRUE, 16);
-	qc::VR_KdTrig_Def (1.0f, QSTR(63820, "stairs"), G->cvarh_vr_kdtrig_stairs_on, G->cvarh_vr_kdtrig_stairs, G->cvarh_vr_kdtrig_stairs_min, G->cvarh_vr_kdtrig_stairs_push, G->TRUE_, 16.0f);
+	qc::VR_KdTrig_Def (1.0f, game::Str (QSTR(63820, "stairs")), G->cvarh_vr_kdtrig_stairs_on, G->cvarh_vr_kdtrig_stairs, G->cvarh_vr_kdtrig_stairs_min, G->cvarh_vr_kdtrig_stairs_push, G->TRUE_, 16.0f);
 	// cvarh_vr_kdtrig_slope_push, FALSE, 16);
-	qc::VR_KdTrig_Def (2.0f, QSTR(63821, "slope"), G->cvarh_vr_kdtrig_slope_on, G->cvarh_vr_kdtrig_slope, G->cvarh_vr_kdtrig_slope_min, G->cvarh_vr_kdtrig_slope_push, G->cVR_OffHand, 16.0f);
+	qc::VR_KdTrig_Def (2.0f, game::Str (QSTR(63821, "slope")), G->cvarh_vr_kdtrig_slope_on, G->cvarh_vr_kdtrig_slope, G->cvarh_vr_kdtrig_slope_min, G->cvarh_vr_kdtrig_slope_push, G->cVR_OffHand, 16.0f);
 	// FALSE, 16);
-	qc::VR_KdTrig_Def (3.0f, QSTR(58864, "shotgun"), G->cvarh_vr_kdtrig_shotgun_on, G->cvarh_vr_kdtrig_shotgun, 0.0f, G->cvarh_vr_kdtrig_shotgun_push, G->cVR_OffHand, 16.0f);
+	qc::VR_KdTrig_Def (3.0f, game::Str (QSTR(58864, "shotgun")), G->cvarh_vr_kdtrig_shotgun_on, G->cvarh_vr_kdtrig_shotgun, 0.0f, G->cvarh_vr_kdtrig_shotgun_push, G->cVR_OffHand, 16.0f);
 	// cvarh_vr_kdtrig_wounded_push, FALSE, 16);
-	qc::VR_KdTrig_Def (4.0f, QSTR(63822, "wounded"), G->cvarh_vr_kdtrig_wounded_on, G->cvarh_vr_kdtrig_wounded, G->cvarh_vr_kdtrig_wounded_min, G->cvarh_vr_kdtrig_wounded_push, G->cVR_OffHand, 16.0f);
+	qc::VR_KdTrig_Def (4.0f, game::Str (QSTR(63822, "wounded")), G->cvarh_vr_kdtrig_wounded_on, G->cvarh_vr_kdtrig_wounded, G->cvarh_vr_kdtrig_wounded_min, G->cvarh_vr_kdtrig_wounded_push, G->cVR_OffHand, 16.0f);
 	// cvarh_vr_kdtrig_blow_push, FALSE, 16);
-	qc::VR_KdTrig_Def (5.0f, QSTR(54630, "blow"), G->cvarh_vr_kdtrig_blow_on, G->cvarh_vr_kdtrig_blow, G->cvarh_vr_kdtrig_blow_min, G->cvarh_vr_kdtrig_blow_push, G->cVR_OffHand, 16.0f);
+	qc::VR_KdTrig_Def (5.0f, game::Str (QSTR(54630, "blow")), G->cvarh_vr_kdtrig_blow_on, G->cvarh_vr_kdtrig_blow, G->cvarh_vr_kdtrig_blow_min, G->cvarh_vr_kdtrig_blow_push, G->cVR_OffHand, 16.0f);
 	// cvarh_vr_kdtrig_blast_push, FALSE, 48);
-	qc::VR_KdTrig_Def (6.0f, QSTR(63823, "blast"), G->cvarh_vr_kdtrig_blast_on, G->cvarh_vr_kdtrig_blast, G->cvarh_vr_kdtrig_blast_min, G->cvarh_vr_kdtrig_blast_push, G->cVR_OffHand, 48.0f);
+	qc::VR_KdTrig_Def (6.0f, game::Str (QSTR(63823, "blast")), G->cvarh_vr_kdtrig_blast_on, G->cvarh_vr_kdtrig_blast, G->cvarh_vr_kdtrig_blast_min, G->cvarh_vr_kdtrig_blast_push, G->cVR_OffHand, 48.0f);
 	// FALSE, 32);
-	qc::VR_KdTrig_Def (G->AID_PLASMA_, QSTR(55241, "thrown"), G->cvarh_vr_kdtrig_thrown_on, G->cvarh_vr_kdtrig_thrown, 0.0f, G->cvarh_vr_kdtrig_thrown_push, G->cVR_OffHand, 32.0f);
+	qc::VR_KdTrig_Def (G->AID_PLASMA_, game::Str (QSTR(55241, "thrown")), G->cvarh_vr_kdtrig_thrown_on, G->cvarh_vr_kdtrig_thrown, 0.0f, G->cvarh_vr_kdtrig_thrown_push, G->cVR_OffHand, 32.0f);
 	// FALSE, 32);
-	qc::VR_KdTrig_Def (G->FL_CLIENT_, QSTR(63824, "tackle"), G->cvarh_vr_kdtrig_tackle, G->cvarh_vr_kdtrig_tackle, 0.0f, G->cvarh_vr_kdtrig_tackle_push, G->cVR_OffHand, 32.0f);
+	qc::VR_KdTrig_Def (G->FL_CLIENT_, game::Str (QSTR(63824, "tackle")), G->cvarh_vr_kdtrig_tackle, G->cvarh_vr_kdtrig_tackle, 0.0f, G->cvarh_vr_kdtrig_tackle_push, G->cVR_OffHand, 32.0f);
 	// vr_kdt_ready = TRUE;
 	G->vr_kdt_ready = G->TRUE_;
 	// };
 }
 
 // vr_kdtrig.qc:112
-void VR_KdTrig_Behind (int e, glm::vec3 dir)
+void VR_KdTrig_Behind (Ent e, glm::vec3 dir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_KdTrig_Behind);
@@ -1132,7 +1132,7 @@ void VR_KdTrig_Behind (int e, glm::vec3 dir)
 	// vector start = e.origin + '0 0 1';
 	start = E(e)->origin + glm::vec3(0.0f, 0.0f, 1.0f);
 	// tracebox(start, e.mins, e.maxs, start + dir * reach, TRUE, e);
-	bi::tracebox (start, E(e)->mins, E(e)->maxs, start + (dir * reach), G->TRUE_, Ent (e));
+	bi::tracebox (start, E(e)->mins, E(e)->maxs, start + (dir * reach), G->TRUE_, e);
 	// if(trace_startsolid)
 	if (G->trace_startsolid != 0.0f)
 	{
@@ -1167,7 +1167,7 @@ void VR_KdTrig_Behind (int e, glm::vec3 dir)
 		// p_z = ground + 18; // (a step's height over the last ground: no step up past it)
 		p.z = ground + 18.0f;
 		// traceline(p, p - '0 0 1' * (18 + height), TRUE, e);
-		bi::traceline (p, p - (glm::vec3(0.0f, 0.0f, 1.0f) * (18.0f + height)), G->TRUE_, Ent (e));
+		bi::traceline (p, p - (glm::vec3(0.0f, 0.0f, 1.0f) * (18.0f + height)), G->TRUE_, e);
 		// if(trace_startsolid)
 		if (G->trace_startsolid != 0.0f)
 		{
@@ -1182,7 +1182,7 @@ void VR_KdTrig_Behind (int e, glm::vec3 dir)
 			// q_z = ground - e.mins_z + 1;
 			q.z = (ground - E(e)->mins.z) + 1.0f;
 			// tracebox(q, e.mins, e.maxs, q - '0 0 1' * height, TRUE, e);
-			bi::tracebox (q, E(e)->mins, E(e)->maxs, q - (glm::vec3(0.0f, 0.0f, 1.0f) * height), G->TRUE_, Ent (e));
+			bi::tracebox (q, E(e)->mins, E(e)->maxs, q - (glm::vec3(0.0f, 0.0f, 1.0f) * height), G->TRUE_, e);
 			// if(!trace_startsolid && trace_fraction == 1)
 			if ((!G->trace_startsolid) && (G->trace_fraction == 1.0f))
 			{
@@ -1224,7 +1224,7 @@ void VR_KdTrig_Behind (int e, glm::vec3 dir)
 }
 
 // vr_kdtrig.qc:182
-float VR_KdTrig_Blunt (int inflictor, int attacker)
+float VR_KdTrig_Blunt (Ent inflictor, Ent attacker)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_KdTrig_Blunt);
@@ -1274,7 +1274,7 @@ float VR_KdTrig_Blunt (int inflictor, int attacker)
 }
 
 // vr_kdtrig.qc:203
-float VR_KdTrig_Match (float i, int e, int inflictor, int attacker, float xDamage, glm::vec3 dir)
+float VR_KdTrig_Match (float i, Ent e, Ent inflictor, Ent attacker, float xDamage, glm::vec3 dir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_KdTrig_Match);
@@ -1333,7 +1333,7 @@ float VR_KdTrig_Match (float i, int e, int inflictor, int attacker, float xDamag
 	if (i == 2.0f)
 	{
 		// traceline(e.origin, e.origin + '0 0 1' * (e.mins_z - 16), TRUE, e);
-		bi::traceline (E(e)->origin, E(e)->origin + (glm::vec3(0.0f, 0.0f, 1.0f) * (E(e)->mins.z - 16.0f)), G->TRUE_, Ent (e));
+		bi::traceline (E(e)->origin, E(e)->origin + (glm::vec3(0.0f, 0.0f, 1.0f) * (E(e)->mins.z - 16.0f)), G->TRUE_, e);
 		// if(trace_fraction == 1 || trace_plane_normal_z >= cos(max(1, cvar_hget(cvarh_vr_kdtrig_slope_angle)) * 0.0174533))
 		t0 = G->trace_fraction == 1.0f;
 		if (!QI(t0))
@@ -1563,13 +1563,13 @@ float VR_KdTrig_Match (float i, int e, int inflictor, int attacker, float xDamag
 }
 
 // vr_kdtrig.qc:311
-float VR_KdTrig_Resist (int e)
+float VR_KdTrig_Resist (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_KdTrig_Resist);
 	float own, volume, t0;
 	// float own = monstergroupget(e, MGP_RESIST);
-	own = bi::monstergroupget (Ent (e), G->TRUE_);
+	own = bi::monstergroupget (e, G->TRUE_);
 	// if(own > 0)
 	if (own > 0.0f)
 	{
@@ -1587,7 +1587,7 @@ float VR_KdTrig_Resist (int e)
 }
 
 // vr_kdtrig.qc:323
-float VR_KdTrig_Can (int e)
+float VR_KdTrig_Can (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_KdTrig_Can);
@@ -1665,18 +1665,18 @@ float VR_KdTrig_Can (int e)
 	t0 = full < G->VR_DUMMY_HEALTH_;
 	if (QI(t0))
 	{
-		bi::monstergroupget (Ent (e), G->cVR_OffHand);
+		bi::monstergroupget (e, G->cVR_OffHand);
 	}
 	t0 = t0 && F(OFS_RETURN);
 	if (QI(t0))
 	{
-		bi::canragdoll (Ent (e));
+		bi::canragdoll (e);
 	}
 	return t0 && F(OFS_RETURN);
 }
 
 // vr_kdtrig.qc:338
-float VR_KdTrig_Down (int e, float i, float xPush)
+float VR_KdTrig_Down (Ent e, float i, float xPush)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_KdTrig_Down);
@@ -1702,14 +1702,14 @@ float VR_KdTrig_Down (int e, float i, float xPush)
 		// e.velocity = vr_kdt_way * vr_kdt_launch + '0 0 1' * max(e.velocity_z, 60);
 		v0 = G->vr_kdt_way * G->vr_kdt_launch;
 		v1 = glm::vec3(0.0f, 0.0f, 1.0f) * qbi::max_(E(e)->velocity.z, 60.0f);
-		Ent (e).set (&qfields::velocity, v0 + v1);
+		e.set (&qfields::velocity, v0 + v1);
 	}
 	// if(!VR_Knockdown_Start(e))
 	t0 = qc::VR_Knockdown_Start(e);
 	if (!QI(t0))
 	{
 		// e.velocity = wasVel;
-		Ent (e).set (&qfields::velocity, wasVel);
+		e.set (&qfields::velocity, wasVel);
 		// return FALSE;
 		return 0.0f;
 	}
@@ -1736,21 +1736,21 @@ float VR_KdTrig_Down (int e, float i, float xPush)
 	}
 	reach = ternary;
 	// ragdollshovetopple(e, vr_kdt_way, xPush, edge, reach);
-	bi::ragdollshovetopple (Ent (e), G->vr_kdt_way, xPush, edge, reach);
+	bi::ragdollshovetopple (e, G->vr_kdt_way, xPush, edge, reach);
 	// e.vr_kdt_next = e.vr_kd_until + max(0, cvar_hget(cvarh_vr_kdtrig_cooldown));
 	t0 = E(e)->vr_kd_until;
 	t0 = t0 + qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_kdtrig_cooldown));
-	Ent (e).set (&qfields::vr_kdt_next, t0);
+	e.set (&qfields::vr_kdt_next, t0);
 	// e.vr_kdt_fired = i + 1;
-	Ent (e).set (&qfields::vr_kdt_fired, i + 1.0f);
+	e.set (&qfields::vr_kdt_fired, i + 1.0f);
 	// e.vr_kdt_fired_time = time;
-	Ent (e).set (&qfields::vr_kdt_fired_time, G->time);
+	e.set (&qfields::vr_kdt_fired_time, G->time);
 	// return TRUE;
 	return G->TRUE_;
 }
 
 // vr_kdtrig.qc:385
-float VR_Parry_Ragdoll (int m, int p, float xHold)
+float VR_Parry_Ragdoll (Ent m, Ent p, float xHold)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Parry_Ragdoll);
@@ -1797,17 +1797,17 @@ float VR_Parry_Ragdoll (int m, int p, float xHold)
 	t0 = t0 || F(OFS_RETURN);
 	if (!QI(t0))
 	{
-		t2 = !bi::monstergroupget (Ent (m), G->cVR_OffHand);
+		t2 = !bi::monstergroupget (m, G->cVR_OffHand);
 	}
 	t0 = t0 || t2;
 	if (!QI(t0))
 	{
-		t2 = !bi::canragdoll (Ent (m));
+		t2 = !bi::canragdoll (m);
 	}
 	t0 = t0 || t2;
 	if (!QI(t0))
 	{
-		t2 = !bi::ragdollcanstagger (Ent (m));
+		t2 = !bi::ragdollcanstagger (m);
 	}
 	if (t0 || t2)
 	{
@@ -1818,7 +1818,7 @@ float VR_Parry_Ragdoll (int m, int p, float xHold)
 	if (!QI((float)((int)E(m)->flags & (int)G->FL_ONGROUND_)))
 	{
 		// tracebox(m.origin, m.mins, m.maxs, m.origin - '0 0 6', FALSE, m);
-		bi::tracebox (E(m)->origin, E(m)->mins, E(m)->maxs, E(m)->origin - glm::vec3(0.0f, 0.0f, 6.0f), G->cVR_OffHand, Ent (m));
+		bi::tracebox (E(m)->origin, E(m)->mins, E(m)->maxs, E(m)->origin - glm::vec3(0.0f, 0.0f, 6.0f), G->cVR_OffHand, m);
 		// if(trace_fraction >= 1 || trace_startsolid || trace_plane_normal_z < 0.7)
 		if (((G->trace_fraction >= 1.0f) || G->trace_startsolid) || (G->trace_plane_normal.z < 0.699999988f))
 		{
@@ -1934,17 +1934,17 @@ float VR_Parry_Ragdoll (int m, int p, float xHold)
 	// float wasFlags = m.flags;
 	wasFlags = E(m)->flags;
 	// m.velocity = '0 0 0';
-	Ent (m).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
+	m.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// m.flags = m.flags | FL_ONGROUND;
-	Ent (m).set (&qfields::flags, (float)((int)E(m)->flags | (int)G->FL_ONGROUND_));
+	m.set (&qfields::flags, (float)((int)E(m)->flags | (int)G->FL_ONGROUND_));
 	// if(!VR_Knockdown_Start(m))
 	t0 = qc::VR_Knockdown_Start(m);
 	if (!QI(t0))
 	{
 		// m.velocity = wasVel;
-		Ent (m).set (&qfields::velocity, wasVel);
+		m.set (&qfields::velocity, wasVel);
 		// m.flags = wasFlags;
-		Ent (m).set (&qfields::flags, wasFlags);
+		m.set (&qfields::flags, wasFlags);
 		// return FALSE;
 		return 0.0f;
 	}
@@ -1996,24 +1996,24 @@ float VR_Parry_Ragdoll (int m, int p, float xHold)
 	{
 		ternary_77526 = 0.0f;
 	}
-	t0 = bi::ragdollstagger (Ent (m), way, push, balance, reach, ternary_77526, level);
+	t0 = bi::ragdollstagger (m, way, push, balance, reach, ternary_77526, level);
 	if (!QI(t0))
 	{
 		// ragdollshovetopple(m, way, push, FALSE, reach); // (its ragdoll made, no stagger: down, as a shove's)
-		bi::ragdollshovetopple (Ent (m), way, push, G->cVR_OffHand, reach);
+		bi::ragdollshovetopple (m, way, push, G->cVR_OffHand, reach);
 		// return TRUE;
 		return G->TRUE_;
 	}
 	// m.vr_kd_stagger = 1;
-	Ent (m).set (&qfields::vr_kd_stagger, 1.0f);
+	m.set (&qfields::vr_kd_stagger, 1.0f);
 	// m.vr_kd_balance = balance;
-	Ent (m).set (&qfields::vr_kd_balance, balance);
+	m.set (&qfields::vr_kd_balance, balance);
 	// m.vr_kd_dir = way;
-	Ent (m).set (&qfields::vr_kd_dir, way);
+	m.set (&qfields::vr_kd_dir, way);
 	// m.vr_kd_parry = 1;
-	Ent (m).set (&qfields::vr_kd_parry, 1.0f);
+	m.set (&qfields::vr_kd_parry, 1.0f);
 	// m.nextthink = time + 0.05;
-	Ent (m).set (&qfields::nextthink, G->time + 0.0500000007f);
+	m.set (&qfields::nextthink, G->time + 0.0500000007f);
 	// level ? "level ground: it stays up" : what, push, balance, level ? sprintf(", up again in %.2f s", xHold) : ""));
 	if (level != 0.0f)
 	{
@@ -2038,15 +2038,15 @@ float VR_Parry_Ragdoll (int m, int p, float xHold)
 }
 
 // vr_kdtrig.qc:489
-float VR_KdTrig_Hit (int targ, int inflictor, int attacker, float take)
+float VR_KdTrig_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_KdTrig_Hit);
 	float dmg, ternary, ternary_77505, loud, poiseF, flung, looked, i, base, ternary_77515, chance, ternary_77517, roll, push, t0, t2;
 	glm::vec3 dir;
 	// if(take <= 0 || inflictor == world || attacker == world || hit_kind == QVR_HITKIND_BLEED ||
-	t0 = (take <= 0.0f) || (inflictor == G->world.ofs ());
-	t0 = t0 || (attacker == G->world.ofs ());
+	t0 = (take <= 0.0f) || (inflictor == G->world);
+	t0 = t0 || (attacker == G->world);
 	t2 = G->hit_kind == G->AID_PLASMA_;
 	t0 = t0 || t2;
 	if (!QI(t0))
@@ -2150,7 +2150,7 @@ float VR_KdTrig_Hit (int targ, int inflictor, int attacker, float take)
 		}
 		base = ternary_77515;
 		// base = base * max(0, monstergroupget(targ, MGP_LEDGE + i)) * VR_KD_Scale(targ); // (its monster group's share of
-		t0 = base * qbi::max_(0.0f, bi::monstergroupget (Ent (targ), G->VR_ATT_DAGGER_ + i));
+		t0 = base * qbi::max_(0.0f, bi::monstergroupget (targ, G->VR_ATT_DAGGER_ + i));
 		base = t0 * qc::VR_KD_Scale(targ);
 		// if(base <= 0)
 		if (base <= 0.0f)
@@ -2248,7 +2248,7 @@ float VR_KdTrig_Hit (int targ, int inflictor, int attacker, float take)
 }
 
 // vr_kdtrig.qc:588
-float VR_KdTrig_Class (int e, float xMass)
+float VR_KdTrig_Class (Ent e, float xMass)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_KdTrig_Class);
@@ -2277,7 +2277,7 @@ float VR_KdTrig_Class (int e, float xMass)
 }
 
 // vr_kdtrig.qc:605
-void VR_KdTrig_Stagger (int m, int by, glm::vec3 dir)
+void VR_KdTrig_Stagger (Ent m, Ent by, glm::vec3 dir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_KdTrig_Stagger);
@@ -2291,12 +2291,12 @@ void VR_KdTrig_Stagger (int m, int by, glm::vec3 dir)
 	// vr_parry_way = '0 0 0';
 	G->vr_parry_way = glm::vec3(0.0f, 0.0f, 0.0f);
 	// m.vr_kdt_next = time + hold + 0.5;
-	Ent (m).set (&qfields::vr_kdt_next, (G->time + hold) + 0.5f);
+	m.set (&qfields::vr_kdt_next, (G->time + hold) + 0.5f);
 	// };
 }
 
 // vr_kdtrig.qc:616
-void VR_KdTrig_Stands (float i, int m, int xWhy)
+void VR_KdTrig_Stands (float i, Ent m, game::Str xWhy)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_KdTrig_Stands);
@@ -2311,7 +2311,7 @@ void VR_KdTrig_Stands (float i, int m, int xWhy)
 	if (t0 && t1)
 	{
 		// m.vr_kdt_said = time + 0.5;
-		Ent (m).set (&qfields::vr_kdt_said, G->time + 0.5f);
+		m.set (&qfields::vr_kdt_said, G->time + 0.5f);
 		// dprint(sprintf("kdtrig: %s on %s: stands (%s)\n", vr_kdt_name[i], m.classname, xWhy));
 		qc::ArrayGet_vr_kdt_name(i);
 		bi::dprint (bi::sprintf (QSTRS(63841, "kdtrig: %s on %s: stands (%s)\n"), F(OFS_RETURN), E(m)->classname.bits (), xWhy));
@@ -2320,13 +2320,13 @@ void VR_KdTrig_Stands (float i, int m, int xWhy)
 }
 
 // vr_kdtrig.qc:626
-int VR_KdTrig_WhyNot (int m)
+int VR_KdTrig_WhyNot (Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_KdTrig_WhyNot);
 	float full, ternary, t0;
 	// if(!monstergroupget(m, MGP_KDTRIG))
-	t0 = bi::monstergroupget (Ent (m), G->cVR_OffHand);
+	t0 = bi::monstergroupget (m, G->cVR_OffHand);
 	if (!QI(t0))
 	{
 		// return "its monster group takes no triggers";
@@ -2353,7 +2353,7 @@ int VR_KdTrig_WhyNot (int m)
 }
 
 // vr_kdtrig.qc:643
-float VR_KdTrig_Bump (float i, int m, int by, float xMass, glm::vec3 dir, float xStrike, int xHow)
+float VR_KdTrig_Bump (float i, Ent m, Ent by, float xMass, glm::vec3 dir, float xStrike, game::Str xHow)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_KdTrig_Bump);
@@ -2378,14 +2378,14 @@ float VR_KdTrig_Bump (float i, int m, int by, float xMass, glm::vec3 dir, float 
 	{
 		// VR_KdTrig_Stands(i, m, VR_KdTrig_WhyNot(m));
 		I(OFS_RETURN) = qc::VR_KdTrig_WhyNot(m);
-		qc::VR_KdTrig_Stands(i, m, QI(F(OFS_RETURN)));
+		qc::VR_KdTrig_Stands(i, m, game::Str (QI(F(OFS_RETURN))));
 		// return 0;
 		return 0.0f;
 	}
 	// float base = max(0, cvar_hget(vr_kdt_chance_h[i])) * max(0, monstergroupget(m, MGP_LEDGE + i)) * VR_KD_Scale(m);
 	F(OFS_RETURN) = qbi::cvar_hget((qc::ArrayGet_vr_kdt_chance_h(i), F(OFS_RETURN)));
 	F(OFS_RETURN) = qbi::max_(0.0f, F(OFS_RETURN));
-	I(OFS_PARM0) = m;
+	I(OFS_PARM0) = m.ofs ();
 	F(OFS_PARM1) = G->VR_ATT_DAGGER_ + i;
 	t0 = F(OFS_RETURN);
 	QCPP_BUILTIN(422423, 2, 165); // monstergroupget
@@ -2395,7 +2395,7 @@ float VR_KdTrig_Bump (float i, int m, int by, float xMass, glm::vec3 dir, float 
 	if (base <= 0.0f)
 	{
 		// VR_KdTrig_Stands(i, m, "its group's share 0");
-		qc::VR_KdTrig_Stands(i, m, QSTR(63845, "its group's share 0"));
+		qc::VR_KdTrig_Stands(i, m, game::Str (QSTR(63845, "its group's share 0")));
 		// return 0;
 		return 0.0f;
 	}
@@ -2410,7 +2410,7 @@ float VR_KdTrig_Bump (float i, int m, int by, float xMass, glm::vec3 dir, float 
 	{
 		// VR_KdTrig_Stands(i, m, sprintf("too heavy: %s", about));
 		bi::sprintf (QSTRS(63847, "too heavy: %s"), about);
-		qc::VR_KdTrig_Stands(i, m, QI(F(OFS_RETURN)));
+		qc::VR_KdTrig_Stands(i, m, game::Str (QI(F(OFS_RETURN))));
 		// return 0;
 		return 0.0f;
 	}
@@ -2434,7 +2434,7 @@ float VR_KdTrig_Bump (float i, int m, int by, float xMass, glm::vec3 dir, float 
 	{
 		// VR_KdTrig_Stands(i, m, sprintf("too weak: %s", about));
 		bi::sprintf (QSTRS(63848, "too weak: %s"), about);
-		qc::VR_KdTrig_Stands(i, m, QI(F(OFS_RETURN)));
+		qc::VR_KdTrig_Stands(i, m, game::Str (QI(F(OFS_RETURN))));
 		// return 0;
 		return 0.0f;
 	}
@@ -2548,7 +2548,7 @@ float VR_KdTrig_Bump (float i, int m, int by, float xMass, glm::vec3 dir, float 
 			if (down != 0.0f)
 			{
 				// m.vr_kdt_bump = 2;
-				Ent (m).set (&qfields::vr_kdt_bump, 2.0f);
+				m.set (&qfields::vr_kdt_bump, 2.0f);
 				// return 2;
 				return 2.0f;
 			}
@@ -2620,13 +2620,13 @@ float VR_KdTrig_Bump (float i, int m, int by, float xMass, glm::vec3 dir, float 
 		bi::dprint (bi::sprintf (QSTRS(63851, "kdtrig: %s on %s: staggers (%s%s; back %.0f units)\n"), t1, E(m)->classname.bits (), about, ternary_77530, back));
 	}
 	// m.vr_kdt_bump = 1;
-	Ent (m).set (&qfields::vr_kdt_bump, 1.0f);
+	m.set (&qfields::vr_kdt_bump, 1.0f);
 	// return 1;
 	return 1.0f;
 }
 
 // vr_kdtrig.qc:763
-void VR_KdTrig_BodyHit (int m, int body, float xMass, glm::vec3 xVel)
+void VR_KdTrig_BodyHit (Ent m, Ent body, float xMass, glm::vec3 xVel)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_KdTrig_BodyHit);
@@ -2705,12 +2705,12 @@ void VR_KdTrig_BodyHit (int m, int body, float xMass, glm::vec3 xVel)
 		ternary_77512 = QSTR(53425, "");
 	}
 	bi::sprintf (QSTRS(63853, "a %s at %.0f u/s%s"), E(body)->classname.bits (), speed, ternary_77512);
-	qc::VR_KdTrig_Bump(G->AID_PLASMA_, m, body, xMass, dir, strike, QI(F(OFS_RETURN)));
+	qc::VR_KdTrig_Bump(G->AID_PLASMA_, m, body, xMass, dir, strike, game::Str (QI(F(OFS_RETURN))));
 	// };
 }
 
 // vr_kdtrig.qc:799
-float VR_RagKnock_Stance (int m)
+float VR_RagKnock_Stance (Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RagKnock_Stance);
@@ -2749,7 +2749,7 @@ float VR_KdTrig_ChargeStrict ()
 }
 
 // vr_kdtrig.qc:858
-float VR_KdTrig_ChargeStand (int p)
+float VR_KdTrig_ChargeStand (Ent p)
 {
 	const FnFrame frame (fnum::VR_KdTrig_ChargeStand);
 	float ternary;
@@ -2810,7 +2810,7 @@ float VR_KdTrig_ChargePose (glm::vec3 run)
 	// right_z = 0;
 	right.z = 0.0f;
 	// vector head = VRGetHeadPos(self);
-	head = qc::VRGetHeadPos(G->self.ofs ());
+	head = qc::VRGetHeadPos(G->self);
 	// vector m = VRGetEntHandPos(self, cVR_MainHand) - head;
 	m = ((self->handpos * 1.0f) + (self->offhandpos * 0.0f)) - head;
 	// vector o = VRGetEntHandPos(self, cVR_OffHand) - head;
@@ -2977,13 +2977,13 @@ void VR_KdTrig_ChargeSample ()
 	}
 	v0 = glm::vec3(1.0f, 0.0f, 0.0f) * ternary_77506;
 	// '0 1 0' * VR_KdTrig_ChargeStand(self));
-	v1 = glm::vec3(0.0f, 1.0f, 0.0f) * qc::VR_KdTrig_ChargeStand(G->self.ofs ());
+	v1 = glm::vec3(0.0f, 1.0f, 0.0f) * qc::VR_KdTrig_ChargeStand(G->self);
 	bi::motionvalue (QSTRS(63864, "charge_rs"), v0 + v1);
 	// };
 }
 
 // vr_kdtrig.qc:964
-float VR_KdTrig_BoxGap (int a, int b)
+float VR_KdTrig_BoxGap (Ent a, Ent b)
 {
 	const FnFrame frame (fnum::VR_KdTrig_BoxGap);
 	float gx, gy, t0;
@@ -3151,7 +3151,7 @@ float VR_KdTrig_SlideCharge ()
 		return 0.0f;
 	}
 	// float dummy = VR_IsDummy(best);
-	dummy = qc::VR_IsDummy(best);
+	dummy = qc::VR_IsDummy(Ent (best));
 	// if(!dummy && (cvar_hget(cvarh_vr_kdtrig_tackle) <= 0 || !cvar_hget(cvarh_vr_kdtrig)))
 	if (!dummy && (qbi::cvar_hget(G->cvarh_vr_kdtrig_tackle) <= 0.0f || !qbi::cvar_hget(G->cvarh_vr_kdtrig)))
 	{
@@ -3161,7 +3161,7 @@ float VR_KdTrig_SlideCharge ()
 	// string how = sprintf("sliding %.0f u/s (%.0f the least)", speed, least);
 	how = bi::sprintf (QSTRS(63865, "sliding %.0f u/s (%.0f the least)"), speed, least).id ();
 	// VR_Motion_Event("slidecharge", "", -1, speed, (best.absmin + best.absmax) * 0.5, best, how);
-	qc::VR_Motion_Event(QSTR(63866, "slidecharge"), QSTR(53425, ""), -1.0f, speed, (E(best)->absmin + E(best)->absmax) * 0.5f, best, how);
+	qc::VR_Motion_Event(game::Str (QSTR(63866, "slidecharge")), game::Str (QSTR(53425, "")), -1.0f, speed, (E(best)->absmin + E(best)->absmax) * 0.5f, Ent (best), game::Str (how));
 	// self.vr_kdt_tackle_next = time + max(0, cvar_hget(cvarh_vr_kdtrig_tackle_cooldown));
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_kdtrig_tackle_cooldown);
 	F(OFS_RETURN) = qbi::max_(0.0f, F(OFS_RETURN));
@@ -3180,7 +3180,7 @@ float VR_KdTrig_SlideCharge ()
 	// vr_kdt_charge_slide = TRUE;
 	G->vr_kdt_charge_slide = G->TRUE_;
 	// VR_KdTrig_ChargeHit(best, run, speed, least, how, dummy);
-	qc::VR_KdTrig_ChargeHit(best, run, speed, least, how, dummy);
+	qc::VR_KdTrig_ChargeHit(Ent (best), run, speed, least, game::Str (how), dummy);
 	// vr_kdt_charge_slide = FALSE;
 	G->vr_kdt_charge_slide = G->cVR_OffHand;
 	// return TRUE;
@@ -3347,7 +3347,7 @@ void VR_KdTrig_Tackle ()
 		return;
 	}
 	// float dummy = VR_IsDummy(best);
-	dummy = qc::VR_IsDummy(best);
+	dummy = qc::VR_IsDummy(Ent (best));
 	// if(!dummy && (cvar_hget(cvarh_vr_kdtrig_tackle) <= 0 || !cvar_hget(cvarh_vr_kdtrig)))
 	t0 = !dummy;
 	if (QI(t0))
@@ -3386,7 +3386,7 @@ void VR_KdTrig_Tackle ()
 	}
 	runup = ternary_77518;
 	// float stand = VR_KdTrig_ChargeStand(self);
-	stand = qc::VR_KdTrig_ChargeStand(G->self.ofs ());
+	stand = qc::VR_KdTrig_ChargeStand(G->self);
 	// float needRun = max(0, cvar_hget(cvarh_vr_kdtrig_tackle_runup));
 	needRun = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_kdtrig_tackle_runup));
 	// float needStand = clamp(cvar_hget(cvarh_vr_kdtrig_tackle_stand), 0, 1);
@@ -3448,7 +3448,7 @@ void VR_KdTrig_Tackle ()
 	// "head at %.2f of your height", speed, runup, side, vr_kdt_charge_m_x, vr_kdt_charge_m_y, vr_kdt_charge_m_z, stand);
 	how = bi::sprintf (QSTRS(63876, "running %.0f u/s for %.1f s, %s shoulder, turn %.0f deg, han..."), speed, runup, side, G->vr_kdt_charge_m.x, G->vr_kdt_charge_m.y, G->vr_kdt_charge_m.z, stand).id ();
 	// VR_Motion_Event("shouldercharge", side, -1, speed, (best.absmin + best.absmax) * 0.5, best, how);
-	qc::VR_Motion_Event(QSTR(63877, "shouldercharge"), side, -1.0f, speed, (E(best)->absmin + E(best)->absmax) * 0.5f, best, how);
+	qc::VR_Motion_Event(game::Str (QSTR(63877, "shouldercharge")), game::Str (side), -1.0f, speed, (E(best)->absmin + E(best)->absmax) * 0.5f, Ent (best), game::Str (how));
 	// self.vr_kdt_tackle_next = time + max(0, cvar_hget(cvarh_vr_kdtrig_tackle_cooldown));
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_kdtrig_tackle_cooldown);
 	F(OFS_RETURN) = qbi::max_(0.0f, F(OFS_RETURN));
@@ -3456,7 +3456,7 @@ void VR_KdTrig_Tackle ()
 	// self.vr_kdt_charge_since = 0;
 	self.set (&qfields::vr_kdt_charge_since, 0.0f);
 	// VR_KdTrig_ChargeHit(best, run, speed, least, how, dummy);
-	qc::VR_KdTrig_ChargeHit(best, run, speed, least, how, dummy);
+	qc::VR_KdTrig_ChargeHit(Ent (best), run, speed, least, game::Str (how), dummy);
 	// };
 }
 
@@ -3497,15 +3497,15 @@ void VR_KdTrig_ChargeStamina ()
 		{
 			ternary_77501 = QSTR(63879, "a shoulder charge");
 		}
-		qc::VR_Stamina_Effort(cost, ternary_77501);
+		qc::VR_Stamina_Effort(cost, game::Str (ternary_77501));
 		// dprint(sprintf("kdtrig: the charge cost %g stamina, %g left\n", cost, rint(VR_Stamina_Left(self))));
-		bi::dprint (bi::sprintf (QSTRS(63880, "kdtrig: the charge cost %g stamina, %g left\n"), cost, qbi::rint(qc::VR_Stamina_Left(G->self.ofs ()))));
+		bi::dprint (bi::sprintf (QSTRS(63880, "kdtrig: the charge cost %g stamina, %g left\n"), cost, qbi::rint(qc::VR_Stamina_Left(G->self))));
 	}
 	// };
 }
 
 // vr_kdtrig.qc:1229
-void VR_KdTrig_ChargeHit (int best, glm::vec3 run, float speed, float least, int how, float dummy)
+void VR_KdTrig_ChargeHit (Ent best, glm::vec3 run, float speed, float least, game::Str how, float dummy)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_KdTrig_ChargeHit);
@@ -3527,7 +3527,7 @@ void VR_KdTrig_ChargeHit (int best, glm::vec3 run, float speed, float least, int
 	if (feel != 0.0f)
 	{
 		// sound(best, CHAN_AUTO, "vr/shove.wav", 1, ATTN_NORM);
-		qc::sound(best, G->cVR_OffHand, QSTR(54567, "vr/shove.wav"), 1.0f, G->TRUE_);
+		qc::sound(best, G->cVR_OffHand, game::Str (QSTR(54567, "vr/shove.wav")), 1.0f, G->TRUE_);
 		// haptic(cVR_MainHand, 0.0, 0.25, 50, 1.0);
 		bi::haptic (G->TRUE_, 0.0f, 0.25f, 50.0f, 1.0f);
 		// haptic(cVR_OffHand, 0.0, 0.25, 50, 1.0);
@@ -3537,7 +3537,7 @@ void VR_KdTrig_ChargeHit (int best, glm::vec3 run, float speed, float least, int
 	if (loud != 0.0f)
 	{
 		// vector head = VRGetHeadPos(self);
-		head = qc::VRGetHeadPos(G->self.ofs ());
+		head = qc::VRGetHeadPos(G->self);
 		// vector toMid = (best.absmin + best.absmax) * 0.5 - head;
 		toMid = ((E(best)->absmin + E(best)->absmax) * 0.5f) - head;
 		// toMid_z = 0;
@@ -3573,7 +3573,7 @@ void VR_KdTrig_ChargeHit (int best, glm::vec3 run, float speed, float least, int
 			}
 			at = head - (glm::vec3(0.0f, 0.0f, 1.0f) * (m2u * ternary_77522));
 			// float f = hitmodel_any(best, at, at + run * 96, 0);
-			f = bi::hitmodel_any (Ent (best), at, at + (run * 96.0f), 0.0f);
+			f = bi::hitmodel_any (best, at, at + (run * 96.0f), 0.0f);
 			// if(f >= 0 && (model < 0 || f * 96 < model))
 			t0 = f >= 0.0f;
 			if (QI(t0))
@@ -3590,8 +3590,8 @@ void VR_KdTrig_ChargeHit (int best, glm::vec3 run, float speed, float least, int
 		}
 		// "to its middle, body to model %.1f, shoulder to model %.1f\n", VR_KdTrig_BoxGap(self, best),
 		// bodygap(self, best), vlen(toMid), model, model < 0 ? -1 : model - 0.18 * m2u));
-		t0 = qc::VR_KdTrig_BoxGap(G->self.ofs (), best);
-		t1 = bi::bodygap (G->self, Ent (best));
+		t0 = qc::VR_KdTrig_BoxGap(G->self, best);
+		t1 = bi::bodygap (G->self, best);
 		t4 = qbi::vlen(toMid);
 		if (model < 0.0f)
 		{
@@ -3616,7 +3616,7 @@ void VR_KdTrig_ChargeHit (int best, glm::vec3 run, float speed, float least, int
 	// float weight = max(1, cvar_hget(cvarh_vr_kdtrig_tackle_weight));
 	weight = qbi::max_(1.0f, qbi::cvar_hget(G->cvarh_vr_kdtrig_tackle_weight));
 	// float got = VR_KdTrig_Bump(VR_KDT_TACKLE, best, self, weight, run, speed / least, how);
-	got = qc::VR_KdTrig_Bump(G->FL_CLIENT_, best, G->self.ofs (), weight, run, speed / least, how);
+	got = qc::VR_KdTrig_Bump(G->FL_CLIENT_, best, G->self, weight, run, speed / least, how);
 	// VR_KdTrig_ChargeStamina();
 	qc::VR_KdTrig_ChargeStamina();
 	// string cry = (feel && got > 0) ? VR_PainCrySound(best) : "";
@@ -3634,7 +3634,7 @@ void VR_KdTrig_ChargeHit (int best, glm::vec3 run, float speed, float least, int
 	if (QI(QCPP_SNE(cry, QSTR(53425, ""))))
 	{
 		// sound(best, CHAN_VOICE, cry, 1, ATTN_NORM);
-		qc::sound(best, G->VR_ATT_DAGGER_, cry, 1.0f, G->TRUE_);
+		qc::sound(best, G->VR_ATT_DAGGER_, game::Str (cry), 1.0f, G->TRUE_);
 	}
 	// if(loud)
 	if (loud != 0.0f)
@@ -3663,7 +3663,7 @@ void VR_KdTrig_ChargeHit (int best, glm::vec3 run, float speed, float least, int
 }
 
 // vr_kdtrig.qc:1311
-int VR_KdTrig_TestTarget (int pl)
+int VR_KdTrig_TestTarget (Ent pl)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_KdTrig_TestTarget);
@@ -3689,7 +3689,7 @@ int VR_KdTrig_TestTarget (int pl)
 		t0 = t0 && t1;
 		if (QI(t0))
 		{
-			t1 = !qc::VR_IsDummy(e);
+			t1 = !qc::VR_IsDummy(Ent (e));
 		}
 		t0 = t0 && t1;
 		if (QI(t0))
@@ -3711,7 +3711,7 @@ int VR_KdTrig_TestTarget (int pl)
 }
 
 // vr_kdtrig.qc:1327
-int VR_KdTrig_TestSpawn (int pl, glm::vec3 at)
+int VR_KdTrig_TestSpawn (Ent pl, glm::vec3 at)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_KdTrig_TestSpawn);
@@ -3865,7 +3865,7 @@ int VR_KdTrig_TestSpawn (int pl, glm::vec3 at)
 }
 
 // vr_kdtrig.qc:1407
-void VR_KdTrig_TestHit (int pl, int best, float xMode)
+void VR_KdTrig_TestHit (Ent pl, Ent best, float xMode)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_KdTrig_TestHit);
@@ -3899,7 +3899,7 @@ void VR_KdTrig_TestHit (int pl, int best, float xMode)
 	// entity oldSelf = self;
 	oldSelf = G->self.ofs ();
 	// self = pl;
-	G->self = Ent (pl);
+	G->self = pl;
 	// if(xMode == 1 || xMode == 2)
 	if ((xMode == 1.0f) || (xMode == 2.0f))
 	{
@@ -4002,7 +4002,7 @@ void VR_KdTrig_TestHit (int pl, int best, float xMode)
 		{
 			ternary_77519 = 1.0f;
 		}
-		qc::T_Damage(best, blast, pl, ternary_77519);
+		qc::T_Damage(best, Ent (blast), pl, ternary_77519);
 		// remove(blast);
 		bi::remove (Ent (blast));
 		// else if(xMode >= 8)
@@ -4013,13 +4013,13 @@ void VR_KdTrig_TestHit (int pl, int best, float xMode)
 		t0 = qbi::cvar_hget(G->cvarh_vr_kdtrig_test_aware) != 0.0f;
 		if (QI(t0))
 		{
-			ternary_77520 = pl;
+			ternary_77520 = pl.ofs ();
 		}
 		else
 		{
 			ternary_77520 = G->world.ofs ();
 		}
-		Ent (best).set (&qfields::enemy, Ent (ternary_77520));
+		best.set (&qfields::enemy, Ent (ternary_77520));
 		// if(xMode == 8)
 		switch (qcpp_case(xMode))
 		{
@@ -4050,9 +4050,9 @@ void VR_KdTrig_TestHit (int pl, int best, float xMode)
 			// entity was = self;
 			was = G->self.ofs ();
 			// self = best;
-			G->self = Ent (best);
+			G->self = best;
 			// self.vr_eshove_target = pl;
-			game::self ().set (&qfields::vr_eshove_target, Ent (pl));
+			game::self ().set (&qfields::vr_eshove_target, pl);
 			// vr_parry_test_force = cvar_hget(cvarh_vr_kdtrig_test_parry);
 			G->vr_parry_test_force = qbi::cvar_hget(G->cvarh_vr_kdtrig_test_parry);
 			// VR_EnemyShove_Hit();
@@ -4067,11 +4067,11 @@ void VR_KdTrig_TestHit (int pl, int best, float xMode)
 			// float full = max(1, cvar_hget(cvarh_sv_maxspeed));
 			full = qbi::max_(1.0f, qbi::cvar_hget(G->cvarh_sv_maxspeed));
 			// VR_KdTrig_ChargeHit(best, dir, full, full, "a test charge", VR_IsDummy(best));
-			qc::VR_KdTrig_ChargeHit(best, dir, full, full, QSTR(63891, "a test charge"), qc::VR_IsDummy(best));
+			qc::VR_KdTrig_ChargeHit(best, dir, full, full, game::Str (QSTR(63891, "a test charge")), qc::VR_IsDummy(best));
 			// else if(canragdoll(best) && VR_Knockdown_MakeRoom(best))
 			break;
 		default:
-			t0 = bi::canragdoll (Ent (best));
+			t0 = bi::canragdoll (best);
 			if (t0 != 0.0f)
 			{
 				F(OFS_RETURN) = qc::VR_Knockdown_MakeRoom(best);
@@ -4079,7 +4079,7 @@ void VR_KdTrig_TestHit (int pl, int best, float xMode)
 			if (t0 && F(OFS_RETURN))
 			{
 				// best.velocity = dir * 220 + '0 0 120';
-				Ent (best).set (&qfields::velocity, (dir * 220.0f) + glm::vec3(0.0f, 0.0f, 120.0f));
+				best.set (&qfields::velocity, (dir * 220.0f) + glm::vec3(0.0f, 0.0f, 120.0f));
 				// VR_Knockdown_Start(best);
 				qc::VR_Knockdown_Start(best);
 			}
@@ -4137,7 +4137,7 @@ void VR_KdTrig_TestClear ()
 				bi::remove (E(mon)->vr_shove);
 			}
 			// VR_Knockdown_RemoveBody(mon);
-			qc::VR_Knockdown_RemoveBody(mon);
+			qc::VR_Knockdown_RemoveBody(Ent (mon));
 		}
 		// }
 		mon = next;
@@ -4146,7 +4146,7 @@ void VR_KdTrig_TestClear ()
 }
 
 // vr_kdtrig.qc:1523
-float VR_KdTrig_TestFling (int body, int aim, float xTest)
+float VR_KdTrig_TestFling (Ent body, Ent aim, float xTest)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_KdTrig_TestFling);
@@ -4164,7 +4164,7 @@ float VR_KdTrig_TestFling (int body, int aim, float xTest)
 	t0 = 0.5f * qbi::cvar_hget(G->cvarh_sv_gravity);
 	vel = v0 + (glm::vec3(0.0f, 0.0f, 1.0f) * (t0 * flight));
 	// float ok = ragdollfling(body, vel);
-	ok = bi::ragdollfling (Ent (body), vel);
+	ok = bi::ragdollfling (body, vel);
 	// vlen(to), spd, ok));
 	bi::dprint (bi::sprintf (QSTRS(63892, "kdtrig test %g: %s flung at %s %.0f units off at %.0f u/s: %..."), xTest, E(body)->classname.bits (), E(aim)->classname.bits (), qbi::vlen(to), spd, ok));
 	// return ok;
@@ -4216,7 +4216,7 @@ void VR_KdTrig_TrialThink ()
 			at = v0 + ((v1 + v2) * 192.0f);
 		}
 		// tm = VR_KdTrig_TestSpawn(pl, at);
-		tm = qc::VR_KdTrig_TestSpawn(pl, at);
+		tm = qc::VR_KdTrig_TestSpawn(Ent (pl), at);
 		// self.vr_kdt_trial_mon = tm;
 		game::self ().set (&qfields::vr_kdt_trial_mon, Ent (tm));
 		// vector back = pl.origin - tm.origin;
@@ -4228,7 +4228,7 @@ void VR_KdTrig_TrialThink ()
 		// vr_kdt_spawn_grunt = TRUE;
 		G->vr_kdt_spawn_grunt = G->TRUE_;
 		// entity c = VR_KdTrig_TestSpawn(pl, tm.origin + back * 128);
-		c = qc::VR_KdTrig_TestSpawn(pl, E(tm)->origin + (back * 128.0f));
+		c = qc::VR_KdTrig_TestSpawn(Ent (pl), E(tm)->origin + (back * 128.0f));
 		// vr_kdt_spawn_grunt = FALSE;
 		G->vr_kdt_spawn_grunt = G->cVR_OffHand;
 		// self.vr_kdt_trial_body = c;
@@ -4251,7 +4251,7 @@ void VR_KdTrig_TrialThink ()
 	if (t0 && t1)
 	{
 		// T_Damage(self.vr_kdt_trial_body, pl, pl, self.vr_kdt_trial_body.health + 1);
-		qc::T_Damage(QI(E(G->self)->vr_kdt_trial_body.bits ()), pl, pl, E(E(G->self)->vr_kdt_trial_body)->health + 1.0f);
+		qc::T_Damage(Ent (QI(E(G->self)->vr_kdt_trial_body.bits ())), Ent (pl), Ent (pl), E(E(G->self)->vr_kdt_trial_body)->health + 1.0f);
 		// self.vr_kdt_trial_from_x = time + 4; // (until then the corpse may still be dying)
 		QSETF(G->self, fld::vr_kdt_trial_from_x, 424411, G->time + 4.0f);
 		// self.vr_kdt_trial_phase = 1;
@@ -4292,7 +4292,7 @@ void VR_KdTrig_TrialThink ()
 		t0 = !bi::isragdoll (E(G->self)->vr_kdt_trial_body);
 		if (!QI(t0))
 		{
-			t1 = !qc::VR_KdTrig_TestFling(QI(E(G->self)->vr_kdt_trial_body.bits ()), tm, 44.0f);
+			t1 = !qc::VR_KdTrig_TestFling(Ent (QI(E(G->self)->vr_kdt_trial_body.bits ())), Ent (tm), 44.0f);
 		}
 		if (t0 || t1)
 		{
@@ -4397,7 +4397,7 @@ void VR_KdTrig_TrialThink ()
 	if (E(G->self)->vr_kdt_trial_phase == 0.0f)
 	{
 		// self.vr_kdt_trial_mon = VR_KdTrig_TestSpawn(pl, at);
-		I(OFS_RETURN) = qc::VR_KdTrig_TestSpawn(pl, at);
+		I(OFS_RETURN) = qc::VR_KdTrig_TestSpawn(Ent (pl), at);
 		game::self ().set (&qfields::vr_kdt_trial_mon, Ent (I(OFS_RETURN)));
 		// self.vr_kdt_trial_phase = 1;
 		game::self ().set (&qfields::vr_kdt_trial_phase, 1.0f);
@@ -4414,7 +4414,7 @@ void VR_KdTrig_TrialThink ()
 		// m.vr_kdt_fired = 0;
 		Ent (m).set (&qfields::vr_kdt_fired, 0.0f);
 		// VR_KdTrig_TestHit(pl, m, self.vr_kdt_trial_mode);
-		qc::VR_KdTrig_TestHit(pl, m, E(G->self)->vr_kdt_trial_mode);
+		qc::VR_KdTrig_TestHit(Ent (pl), Ent (m), E(G->self)->vr_kdt_trial_mode);
 		// self.vr_kdt_trial_phase = 2;
 		game::self ().set (&qfields::vr_kdt_trial_phase, 2.0f);
 		// self.nextthink = time + (cvar_hget(cvarh_vr_kdtrig_test_wait) > 0 ? cvar_hget(cvarh_vr_kdtrig_test_wait) : 0.2);
@@ -4548,7 +4548,7 @@ void VR_KdTrig_Frame ()
 	if (want == 20.0f)
 	{
 		// VR_KdTrig_TestSpawn(pl, at);
-		qc::VR_KdTrig_TestSpawn(pl, at);
+		qc::VR_KdTrig_TestSpawn(Ent (pl), at);
 		// return;
 		return;
 	}
@@ -4570,7 +4570,7 @@ void VR_KdTrig_Frame ()
 		// VR_KdTrig_TestSpawn(pl, pl.origin + normalize(ahead) * 160);
 		v0 = E(pl)->origin;
 		v1 = qbi::normalize(ahead) * 160.0f;
-		qc::VR_KdTrig_TestSpawn(pl, v0 + v1);
+		qc::VR_KdTrig_TestSpawn(Ent (pl), v0 + v1);
 		// return;
 		return;
 	}
@@ -4654,7 +4654,7 @@ void VR_KdTrig_Frame ()
 			return;
 		}
 		// VR_KdTrig_TestFling(body, aim, 12);
-		qc::VR_KdTrig_TestFling(body, aim, 12.0f);
+		qc::VR_KdTrig_TestFling(Ent (body), Ent (aim), 12.0f);
 		// return;
 		return;
 	}
@@ -4662,14 +4662,14 @@ void VR_KdTrig_Frame ()
 	if (want == 13.0f)
 	{
 		// entity dead = VR_KdTrig_TestTarget(pl);
-		dead = qc::VR_KdTrig_TestTarget(pl);
+		dead = qc::VR_KdTrig_TestTarget(Ent (pl));
 		// if(dead)
 		if (dead)
 		{
 			// dprint(sprintf("kdtrig test 13: %s killed\n", dead.classname));
 			bi::dprint (bi::sprintf (QSTRS(63905, "kdtrig test 13: %s killed\n"), E(dead)->classname.bits ()));
 			// T_Damage(dead, pl, pl, dead.health + 1);
-			qc::T_Damage(dead, pl, pl, E(dead)->health + 1.0f);
+			qc::T_Damage(Ent (dead), Ent (pl), Ent (pl), E(dead)->health + 1.0f);
 		}
 		// return;
 		return;
@@ -4714,7 +4714,7 @@ void VR_KdTrig_Frame ()
 		return;
 	}
 	// entity best = VR_KdTrig_TestTarget(pl);
-	best = qc::VR_KdTrig_TestTarget(pl);
+	best = qc::VR_KdTrig_TestTarget(Ent (pl));
 	// if(!best)
 	if (!best)
 	{
@@ -4726,7 +4726,7 @@ void VR_KdTrig_Frame ()
 	// dprint(sprintf("kdtrig test %g: %s %.0f units off\n", want, best.classname, vlen(best.origin - pl.origin)));
 	bi::dprint (bi::sprintf (QSTRS(63908, "kdtrig test %g: %s %.0f units off\n"), want, E(best)->classname.bits (), qbi::vlen(E(best)->origin - E(pl)->origin)));
 	// VR_KdTrig_TestHit(pl, best, want);
-	qc::VR_KdTrig_TestHit(pl, best, want);
+	qc::VR_KdTrig_TestHit(Ent (pl), Ent (best), want);
 	// };
 }
 } // namespace qc
@@ -4825,7 +4825,7 @@ void ArraySet_vr_kdt_took ()
 void VR_KdTrig_Def ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_KdTrig_Def (F(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4), F(OFS_PARM5), F(OFS_PARM6), F(OFS_PARM7));
+	qc::VR_KdTrig_Def (F(OFS_PARM0), game::Str (I(OFS_PARM1)), F(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4), F(OFS_PARM5), F(OFS_PARM6), F(OFS_PARM7));
 	QCPP_DONEG();
 }
 void VR_AD_Splash ()
@@ -4843,81 +4843,81 @@ void VR_KdTrig_Init ()
 void VR_KdTrig_Behind ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_KdTrig_Behind (I(OFS_PARM0), QV(OFS_PARM1));
+	qc::VR_KdTrig_Behind (Ent (I(OFS_PARM0)), QV(OFS_PARM1));
 	QCPP_DONEG();
 }
 void VR_KdTrig_Blunt ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_KdTrig_Blunt (I(OFS_PARM0), I(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_KdTrig_Blunt (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
 }
 void VR_KdTrig_Match ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_KdTrig_Match (F(OFS_PARM0), I(OFS_PARM1), I(OFS_PARM2), I(OFS_PARM3), F(OFS_PARM4), QV(OFS_PARM5));
+	F(OFS_RETURN) = qc::VR_KdTrig_Match (F(OFS_PARM0), Ent (I(OFS_PARM1)), Ent (I(OFS_PARM2)), Ent (I(OFS_PARM3)), F(OFS_PARM4), QV(OFS_PARM5));
 }
 void VR_KdTrig_Resist ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_KdTrig_Resist (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_KdTrig_Resist (Ent (I(OFS_PARM0)));
 }
 void VR_KdTrig_Can ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_KdTrig_Can (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_KdTrig_Can (Ent (I(OFS_PARM0)));
 }
 void VR_KdTrig_Down ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_KdTrig_Down (I(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2));
+	F(OFS_RETURN) = qc::VR_KdTrig_Down (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2));
 }
 void VR_Parry_Ragdoll ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Parry_Ragdoll (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	F(OFS_RETURN) = qc::VR_Parry_Ragdoll (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 }
 void VR_KdTrig_Hit ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_KdTrig_Hit (I(OFS_PARM0), I(OFS_PARM1), I(OFS_PARM2), F(OFS_PARM3));
+	F(OFS_RETURN) = qc::VR_KdTrig_Hit (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), Ent (I(OFS_PARM2)), F(OFS_PARM3));
 }
 void VR_KdTrig_Class ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_KdTrig_Class (I(OFS_PARM0), F(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_KdTrig_Class (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 }
 void VR_KdTrig_Stagger ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_KdTrig_Stagger (I(OFS_PARM0), I(OFS_PARM1), QV(OFS_PARM2));
+	qc::VR_KdTrig_Stagger (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), QV(OFS_PARM2));
 	QCPP_DONEG();
 }
 void VR_KdTrig_Stands ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_KdTrig_Stands (F(OFS_PARM0), I(OFS_PARM1), I(OFS_PARM2));
+	qc::VR_KdTrig_Stands (F(OFS_PARM0), Ent (I(OFS_PARM1)), game::Str (I(OFS_PARM2)));
 	QCPP_DONEG();
 }
 void VR_KdTrig_WhyNot ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_KdTrig_WhyNot (I(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_KdTrig_WhyNot (Ent (I(OFS_PARM0)));
 }
 void VR_KdTrig_Bump ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_KdTrig_Bump (F(OFS_PARM0), I(OFS_PARM1), I(OFS_PARM2), F(OFS_PARM3), QV(OFS_PARM4), F(OFS_PARM5), I(OFS_PARM6));
+	F(OFS_RETURN) = qc::VR_KdTrig_Bump (F(OFS_PARM0), Ent (I(OFS_PARM1)), Ent (I(OFS_PARM2)), F(OFS_PARM3), QV(OFS_PARM4), F(OFS_PARM5), game::Str (I(OFS_PARM6)));
 }
 void VR_KdTrig_BodyHit ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_KdTrig_BodyHit (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2), QV(OFS_PARM3));
+	qc::VR_KdTrig_BodyHit (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2), QV(OFS_PARM3));
 	QCPP_DONEG();
 }
 void VR_RagKnock_Stance ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_RagKnock_Stance (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_RagKnock_Stance (Ent (I(OFS_PARM0)));
 }
 void VR_KdTrig_ChargeStrict ()
 {
@@ -4927,7 +4927,7 @@ void VR_KdTrig_ChargeStrict ()
 void VR_KdTrig_ChargeStand ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_KdTrig_ChargeStand (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_KdTrig_ChargeStand (Ent (I(OFS_PARM0)));
 }
 void VR_KdTrig_ChargePose ()
 {
@@ -4943,7 +4943,7 @@ void VR_KdTrig_ChargeSample ()
 void VR_KdTrig_BoxGap ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_KdTrig_BoxGap (I(OFS_PARM0), I(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_KdTrig_BoxGap (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
 }
 void VR_KdTrig_ChargeFind ()
 {
@@ -4970,23 +4970,23 @@ void VR_KdTrig_ChargeStamina ()
 void VR_KdTrig_ChargeHit ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_KdTrig_ChargeHit (I(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), I(OFS_PARM4), F(OFS_PARM5));
+	qc::VR_KdTrig_ChargeHit (Ent (I(OFS_PARM0)), QV(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), game::Str (I(OFS_PARM4)), F(OFS_PARM5));
 	QCPP_DONEG();
 }
 void VR_KdTrig_TestTarget ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_KdTrig_TestTarget (I(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_KdTrig_TestTarget (Ent (I(OFS_PARM0)));
 }
 void VR_KdTrig_TestSpawn ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_KdTrig_TestSpawn (I(OFS_PARM0), QV(OFS_PARM1));
+	I(OFS_RETURN) = qc::VR_KdTrig_TestSpawn (Ent (I(OFS_PARM0)), QV(OFS_PARM1));
 }
 void VR_KdTrig_TestHit ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_KdTrig_TestHit (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	qc::VR_KdTrig_TestHit (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void VR_KdTrig_TestClear ()
@@ -4998,7 +4998,7 @@ void VR_KdTrig_TestClear ()
 void VR_KdTrig_TestFling ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_KdTrig_TestFling (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	F(OFS_RETURN) = qc::VR_KdTrig_TestFling (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 }
 void VR_KdTrig_TrialThink ()
 {

@@ -151,7 +151,7 @@ void cu_dog_bite ()
 		return;
 	}
 	// if (!cu_CanDamage (self.enemy, self.origin))
-	t0 = QI(qc::cu_CanDamage(QI(E(G->self)->enemy.bits ()), E(G->self)->origin));
+	t0 = QI(qc::cu_CanDamage(Ent (QI(E(G->self)->enemy.bits ())), E(G->self)->origin));
 	if (!t0)
 	{
 		// return;
@@ -168,7 +168,7 @@ void cu_dog_bite ()
 	}
 	// cu_T_Damage(self.enemy, self, self, 8 + random() * 8, cu_DMGTYPE_MELEE);
 	t0 = QI(qbi::random() * 8.0f);
-	qc::cu_T_Damage(QI(E(G->self)->enemy.bits ()), G->self.ofs (), G->self.ofs (), 8.0f + QF(t0), G->FL_CLIENT_);
+	qc::cu_T_Damage(Ent (QI(E(G->self)->enemy.bits ())), G->self, G->self, 8.0f + QF(t0), G->FL_CLIENT_);
 	// }
 }
 
@@ -242,7 +242,7 @@ void cu_Dog_JumpTouch ()
 				}
 				// cu_T_Damage(other, self, self, 10 + 10*random(), cu_DMGTYPE_MELEE);
 				t0 = 10.0f * qbi::random();
-				qc::cu_T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), 10.0f + t0, G->FL_CLIENT_);
+				qc::cu_T_Damage(G->other, G->self, G->self, 10.0f + t0, G->FL_CLIENT_);
 			}
 			// cu_Dog_JumpTouchGround();
 		}
@@ -391,7 +391,7 @@ void cu_dog_walk1 ()
 	if (t0)
 	{
 		// sound (self, cu_CHAN_VOICE, "dog/idle.wav", 1, cu_ATTN_IDLE);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55571, "dog/idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55571, "dog/idle.wav")), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// cu_ai_walk(8);}
 	qc::cu_ai_walk(8.0f);
@@ -480,7 +480,7 @@ void cu_dog_run1 ()
 	if (qbi::random() < 0.200000003f && G->time > E(G->self)->cu_show_hostile)
 	{
 		// sound (self, cu_CHAN_VOICE, "dog/idle.wav", 1, cu_ATTN_IDLE);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55571, "dog/idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55571, "dog/idle.wav")), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// }
 }
@@ -648,7 +648,7 @@ void cu_dog_atta4 ()
 	QCPP_STATE(3.0f, G->cu_dog_atta5);
 	qc::cu_nmfast ();
 	// sound (self, cu_CHAN_VOICE, "dog/dattack1.wav", 1, cu_ATTN_NORM);
-	qc::sound (G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55568, "dog/dattack1.wav"), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55568, "dog/dattack1.wav")), 1.0f, G->TRUE_);
 	// cu_dog_bite();}
 	qc::cu_dog_bite ();
 }
@@ -1046,7 +1046,7 @@ void cu_dog_painb16 ()
 }
 
 // copper/cu_m_dog.qc:224
-void cu_dog_pain (int, float)
+void cu_dog_pain (Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dog_pain);
@@ -1058,7 +1058,7 @@ void cu_dog_pain (int, float)
 		return;
 	}
 	// sound (self, cu_CHAN_VOICE, "dog/dpain1.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55570, "dog/dpain1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55570, "dog/dpain1.wav")), 1.0f, G->TRUE_);
 	// if (random() > 0.5)
 	t0 = qbi::random() > 0.5f;
 	if (QI(t0))
@@ -1254,12 +1254,12 @@ void cu_dog_die ()
 	if (self->health < -35.0f)
 	{
 		// cu_Gib ("progs/h_dog.mdl", self.health);
-		qc::cu_Gib(QSTR(53707, "progs/h_dog.mdl"), self->health);
+		qc::cu_Gib(game::Str (QSTR(53707, "progs/h_dog.mdl")), self->health);
 		// return;
 		return;
 	}
 	// sound (self, cu_CHAN_VOICE, "dog/ddeath.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55569, "dog/ddeath.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55569, "dog/ddeath.wav")), 1.0f, G->TRUE_);
 	// if (random() > 0.5)
 	t0 = qbi::random() > 0.5f;
 	if (QI(t0))
@@ -1281,7 +1281,7 @@ float cu_CheckDogMelee ()
 	const FnFrame frame (fnum::cu_CheckDogMelee);
 	const Ent self = game::self ();
 	// if (cu_enemy_range == cu_RANGE_MELEE && cu_z_overlap(self.enemy))
-	if (G->cu_enemy_range == G->cVR_OffHand && qc::cu_z_overlap(QI(self->enemy.bits ())))
+	if (G->cu_enemy_range == G->cVR_OffHand && qc::cu_z_overlap(self->enemy))
 	{
 		// self.cu_attack_state = cu_AS_MELEE;
 		self.set (&qfields::cu_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
@@ -1421,7 +1421,7 @@ void cu_monster_dog_spawner ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_dog_spawner);
 	// void() cu_monster_dog_spawner = {cu_mon_spawner_use(cu_monster_dog_spawn);}
-	qc::cu_mon_spawner_use (G->cu_monster_dog_spawn.num ());
+	qc::cu_mon_spawner_use (G->cu_monster_dog_spawn);
 }
 
 /*cu:QUAKED monster_dog (1 0 0) (-32 -32 -24) (32 32 40) AMBUSH ? ? ? TRIGGERED NOTFOG NOTELEFRAG INSTAWAKE
@@ -1484,7 +1484,7 @@ void cu_monster_dog ()
 	// setsize (self, '-32 -32 -24', '32 32 40');
 	bi::setsize (G->self, glm::vec3(-32.0f, -32.0f, -24.0f), glm::vec3(32.0f, 32.0f, 40.0f));
 	// if ( cu_monster_spawnsetup( cu_monster_dog_spawner ) ) return;
-	t0 = qc::cu_monster_spawnsetup(G->cu_monster_dog_spawner.num ()) != 0.0f;
+	t0 = qc::cu_monster_spawnsetup(G->cu_monster_dog_spawner) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -1935,7 +1935,7 @@ void cu_dog_painb16 ()
 void cu_dog_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_dog_pain (I(OFS_PARM0), F(OFS_PARM1));
+	qc::cu_dog_pain (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void cu_dog_die1 ()

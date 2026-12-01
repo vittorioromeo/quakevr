@@ -38,14 +38,14 @@ namespace qc
 {
 
 // vr_rigseq_test.qc:20
-void VR_RST_Event (int seq, int ev, float frame)
+void VR_RST_Event (Str seq, Str ev, float frame)
 {
 	QCPP_ENTERF(21585);
 	float dt;
 	// float dt = time - vr_rst_t0;
 	dt = G->time - G->vr_rst_t0;
 	// VR_AGT_Print(sprintf("rigseq: %s: event %s at frame %g, %.3f s after the start", seq, ev, frame, dt));
-	qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(75151, "rigseq: %s: event %s at frame %g, %.3f s after the start"), seq, ev, frame, dt).bits ()));
+	qc::VR_AGT_Print(Str (QI(bi::sprintf (QSTRS(75151, "rigseq: %s: event %s at frame %g, %.3f s after the start"), seq, ev, frame, dt).bits ())));
 	// if(ev == "end")
 	if (QCPP_SEQ(ev, QSTR(71508, "end")))
 	{
@@ -122,7 +122,7 @@ void VR_RST_Frame ()
 		// g.vr_rigseq_on = VR_RST_Event;
 		QSETI(g_, fld::vr_rigseq_on, 766494, G->VR_RST_Event);
 		// VR_RigSeq_Play(g, "rstest");
-		qc::VR_RigSeq_Play(g_, QSTR(75154, "rstest"));
+		qc::VR_RigSeq_Play(Ent (g_), Str (QSTR(75154, "rstest")));
 		// vr_rst_t0 = time;
 		G->vr_rst_t0 = G->time;
 		// vr_agt_until = time + 3;
@@ -163,16 +163,16 @@ void VR_RST_Frame ()
 	bi::sprintf (QSTRS(75155, "rigseq: its length %g s (1)"), G->vr_rst_len);
 	t0 = F(OFS_RETURN);
 	t1 = qbi::fabs(G->vr_rst_len - 1.0f) < 0.00100000005f;
-	qc::VR_AGT_Check(QI(t0), t1);
+	qc::VR_AGT_Check(Str (QI(t0)), t1);
 	// VR_AGT_Check(sprintf("rigseq: %g events, %g at their frames' times (2, 2)", vr_rst_events, vr_rst_timely),
 	bi::sprintf (QSTRS(75156, "rigseq: %g events, %g at their frames' times (2, 2)"), G->vr_rst_events, G->vr_rst_timely);
 	// vr_rst_events == 2 && vr_rst_timely == 2);
-	qc::VR_AGT_Check(QI(F(OFS_RETURN)), float((G->vr_rst_events == 2.0f) && (G->vr_rst_timely == 2.0f)));
+	qc::VR_AGT_Check(Str (QI(F(OFS_RETURN))), float((G->vr_rst_events == 2.0f) && (G->vr_rst_timely == 2.0f)));
 	// VR_AGT_Check(sprintf("rigseq: its end at %.3f s (1)", vr_rst_end), vr_rst_end >= 0.999 && vr_rst_end <= 1.021 && !vr_rst_stopped);
 	bi::sprintf (QSTRS(75157, "rigseq: its end at %.3f s (1)"), G->vr_rst_end);
 	t0 = (G->vr_rst_end >= 0.999000013f) && (G->vr_rst_end <= 1.02100003f);
 	t2 = !G->vr_rst_stopped;
-	qc::VR_AGT_Check(QI(F(OFS_RETURN)), float(t0 && t2));
+	qc::VR_AGT_Check(Str (QI(F(OFS_RETURN))), float(t0 && t2));
 	// VR_AGT_Check(sprintf("rigseq: its frame climbed through %g values, -1 after its end (%g)", vr_rst_frames, g.vr_rigseq_frame),
 	bi::sprintf (QSTRS(75159, "rigseq: its frame climbed through %g values, -1 after its en..."), G->vr_rst_frames, E(g_)->vr_rigseq_frame);
 	// vr_rst_frames >= 8 && g.vr_rigseq_frame == -1);
@@ -182,13 +182,13 @@ void VR_RST_Frame ()
 	{
 		t2 = E(g_)->vr_rigseq_frame == -1.0f;
 	}
-	qc::VR_AGT_Check(QI(t1), float(t0 && t2));
+	qc::VR_AGT_Check(Str (QI(t1)), float(t0 && t2));
 	// VR_Test_VerdictPart("rigseq:");
-	qc::VR_Test_VerdictPart(QSTR(75160, "rigseq:"));
+	qc::VR_Test_VerdictPart(Str (QSTR(75160, "rigseq:")));
 	// localcmd("vr_rig2anim_check fixture off\n");
 	bi::localcmd (QSTRS(75161, "vr_rig2anim_check fixture off\n"));
 	// VR_AGT_Remove(g);
-	qc::VR_AGT_Remove(g_);
+	qc::VR_AGT_Remove(Ent (g_));
 	// vr_agt_grunt = world;
 	G->vr_agt_grunt = G->world;
 	// cvar_set("vr_agrunt_freeze", ftos(vr_rst_freeze));
@@ -200,14 +200,14 @@ void VR_RST_Frame ()
 }
 
 // vr_rigseq_test.qc:110
-void VR_RST_TauntEvent (int seq, int ev, float frame)
+void VR_RST_TauntEvent (Str seq, Str ev, float frame)
 {
 	QCPP_ENTERF(21587);
 	float dt;
 	// float dt = time - self.vr_rigseq_t0;
 	dt = G->time - E(G->self)->vr_rigseq_t0;
 	// VR_AGT_Print(sprintf("taunt: event %s at frame %g, %.3f s after its start", ev, frame, dt));
-	qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(75162, "taunt: event %s at frame %g, %.3f s after its start"), ev, frame, dt).bits ()));
+	qc::VR_AGT_Print(Str (QI(bi::sprintf (QSTRS(75162, "taunt: event %s at frame %g, %.3f s after its start"), ev, frame, dt).bits ())));
 	// if(ev == "shout" && !vr_rst_shout)
 	if (QCPP_SEQ(ev, QSTR(71507, "shout")) && (!G->vr_rst_shout))
 	{
@@ -266,7 +266,7 @@ void VR_RST_TauntFrame ()
 			QCPP_LEAVE(); return;
 		}
 		// VR_AGT_Hunt(g); // (it sees you: its th_run, the taunt first)
-		qc::VR_AGT_Hunt(g_);
+		qc::VR_AGT_Hunt(Ent (g_));
 		// vr_rst_t0 = time;
 		G->vr_rst_t0 = G->time;
 		// vr_agt_until = time + 5;
@@ -274,7 +274,7 @@ void VR_RST_TauntFrame ()
 		// vr_agt_step = 2;
 		G->vr_agt_step = 2.0f;
 		// VR_AGT_Print("taunt: it sees you");
-		qc::VR_AGT_Print(QSTR(75163, "taunt: it sees you"));
+		qc::VR_AGT_Print(Str (QSTR(75163, "taunt: it sees you")));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -293,7 +293,7 @@ void VR_RST_TauntFrame ()
 			// vr_rst_len = g.vr_rigseq_len;
 			G->vr_rst_len = E(g_)->vr_rigseq_len;
 			// VR_AGT_Print(sprintf("taunt: its sequence %g s long", vr_rst_len));
-			qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(75164, "taunt: its sequence %g s long"), G->vr_rst_len).bits ()));
+			qc::VR_AGT_Print(Str (QI(bi::sprintf (QSTRS(75164, "taunt: its sequence %g s long"), G->vr_rst_len).bits ())));
 		}
 		// if(g.think == vr_ag_taunt_wait)
 		if (E(g_)->think == G->vr_ag_taunt_wait)
@@ -318,13 +318,13 @@ void VR_RST_TauntFrame ()
 	bi::sprintf (QSTRS(75165, "taunt: its taunt %g s long (1.6)"), G->vr_rst_len);
 	t0 = F(OFS_RETURN);
 	t1 = qbi::fabs(G->vr_rst_len - 1.60000002f) < 0.00100000005f;
-	qc::VR_AGT_Check(QI(t0), t1);
+	qc::VR_AGT_Check(Str (QI(t0)), t1);
 	// VR_AGT_Check(sprintf("taunt: it stood %g frames in it, then went on after %.2f s", vr_rst_waiting, vr_rst_end),
 	bi::sprintf (QSTRS(75166, "taunt: it stood %g frames in it, then went on after %.2f s"), G->vr_rst_waiting, G->vr_rst_end);
 	// vr_rst_waiting > 50 && vr_rst_end >= 1.5 && vr_rst_end <= 2.1);
 	t0 = (G->vr_rst_waiting > 50.0f) && (G->vr_rst_end >= 1.5f);
 	t2 = G->vr_rst_end <= 2.0999999f;
-	qc::VR_AGT_Check(QI(F(OFS_RETURN)), float(t0 && t2));
+	qc::VR_AGT_Check(Str (QI(F(OFS_RETURN))), float(t0 && t2));
 	// VR_AGT_Check(sprintf("taunt: taunted once (%g), hunting you now (%s)", g.vr_ag_taunted, g.enemy.classname),
 	bi::sprintf (QSTRS(75167, "taunt: taunted once (%g), hunting you now (%s)"), E(g_)->vr_ag_taunted, E(E(g_)->enemy)->classname.bits ());
 	// g.vr_ag_taunted == 1 && g.enemy == vr_agt_player);
@@ -334,17 +334,17 @@ void VR_RST_TauntFrame ()
 	{
 		t2 = E(g_)->enemy == G->vr_agt_player;
 	}
-	qc::VR_AGT_Check(QI(t1), float(t0 && t2));
+	qc::VR_AGT_Check(Str (QI(t1)), float(t0 && t2));
 	// VR_AGT_Check(sprintf("taunt: its shout at %.3f s (frame 6: 0.6), its end at %.3f s (1.6)", vr_rst_shout, vr_rst_tend),
 	bi::sprintf (QSTRS(75168, "taunt: its shout at %.3f s (frame 6: 0.6), its end at %.3f s..."), G->vr_rst_shout, G->vr_rst_tend);
 	// vr_rst_shout >= 0.599 && vr_rst_shout <= 0.621 && vr_rst_tend >= 1.599 && vr_rst_tend <= 1.621);
 	t0 = (G->vr_rst_shout >= 0.598999977f) && (G->vr_rst_shout <= 0.620999992f);
 	t0 = t0 && (G->vr_rst_tend >= 1.59899998f);
-	qc::VR_AGT_Check(QI(F(OFS_RETURN)), float(t0 && (G->vr_rst_tend <= 1.62100005f)));
+	qc::VR_AGT_Check(Str (QI(F(OFS_RETURN))), float(t0 && (G->vr_rst_tend <= 1.62100005f)));
 	// VR_Test_VerdictPart("taunt:");
-	qc::VR_Test_VerdictPart(QSTR(75173, "taunt:"));
+	qc::VR_Test_VerdictPart(Str (QSTR(75173, "taunt:")));
 	// VR_AGT_Remove(g);
-	qc::VR_AGT_Remove(g_);
+	qc::VR_AGT_Remove(Ent (g_));
 	// vr_agt_grunt = world;
 	G->vr_agt_grunt = G->world;
 	// cvar_set("vr_agrunt_taunt", ftos(vr_rst_taunt));
@@ -497,11 +497,11 @@ void VR_RST_KeysFrame ()
 	{
 		ternary_77503 = bi::sprintf (QSTRS(75181, "rig2anim: the check %g passed, %g failed"), pa, fa).id ();
 	}
-	qc::VR_AGT_Check(ternary_77503, float((fa == 0.0f) && (pa > 0.0f)));
+	qc::VR_AGT_Check(Str (ternary_77503), float((fa == 0.0f) && (pa > 0.0f)));
 	// localcmd("vr_rig2anim_check fixture off\n");
 	bi::localcmd (QSTRS(75161, "vr_rig2anim_check fixture off\n"));
 	// VR_AGT_Remove(g);
-	qc::VR_AGT_Remove(g_);
+	qc::VR_AGT_Remove(Ent (g_));
 	// vr_agt_grunt = world;
 	G->vr_agt_grunt = G->world;
 	// cvar_set("vr_agrunt_test", "0");
@@ -516,7 +516,7 @@ namespace qct
 void VR_RST_Event ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_RST_Event (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	qc::VR_RST_Event (Str (I(OFS_PARM0)), Str (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void VR_RST_Frame ()
@@ -528,7 +528,7 @@ void VR_RST_Frame ()
 void VR_RST_TauntEvent ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_RST_TauntEvent (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	qc::VR_RST_TauntEvent (Str (I(OFS_PARM0)), Str (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void VR_RST_TauntFrame ()

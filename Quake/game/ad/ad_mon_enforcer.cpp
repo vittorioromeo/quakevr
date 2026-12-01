@@ -510,7 +510,7 @@ void ad_enforcer_fire ()
 	float t0;
 	glm::vec3 ad_org, ad_vec, v0;
 	// if (VR_AimCone_Wait(ad_enforcer_fire, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(G->ad_enforcer_fire.num (), G->TRUE_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait(G->ad_enforcer_fire, G->TRUE_) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -528,7 +528,7 @@ void ad_enforcer_fire ()
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// sound (self, ad_CHAN_WEAPON, ad_SOUND_LASER_FIRE, 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, G->ad_SOUND_LASER_FIRE, 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, Str (G->ad_SOUND_LASER_FIRE), 1.0f, G->TRUE_);
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
@@ -676,7 +676,7 @@ void ad_enf_atk14 ()
 	// void() ad_enf_atk14 =[ $attack10, ad_enf_run1 ] {ad_ai_face();ad_SUB_CheckRefire (ad_enf_atk1);};
 	QCPP_STATE(40.0f, G->ad_enf_run1);
 	qc::ad_ai_face ();
-	qc::ad_SUB_CheckRefire (G->ad_enf_atk1.num ());
+	qc::ad_SUB_CheckRefire (G->ad_enf_atk1);
 }
 
 // ad/ad_mon_enforcer.qc:118
@@ -686,7 +686,7 @@ void ad_defender_ssg ()
 	const FnFrame frame (fnum::ad_defender_ssg);
 	float t0;
 	// if (VR_AimCone_Wait(ad_defender_ssg, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(G->ad_defender_ssg.num (), G->TRUE_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait(G->ad_defender_ssg, G->TRUE_) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -704,7 +704,7 @@ void ad_defender_ssg ()
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	game::self ().set (&qfields::effects, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
 	// sound (self, ad_CHAN_WEAPON, "enforcer/def_ssg_fire.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(68757, "enforcer/def_ssg_fire.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, Str (QSTR(68757, "enforcer/def_ssg_fire.wav")), 1.0f, G->TRUE_);
 	// if (ad_query_configflag(ad_SVR_SHOTGPROJ))
 	t0 = qc::ad_query_configflag(G->SPAWNFLAG_SF_AI_BBOX_CHECK_) != 0.0f;
 	if (QI(t0))
@@ -729,7 +729,7 @@ void ad_def_atkssg1 ()
 	// void() ad_def_atkssg1 =[ $attack1, ad_def_atkssg2 ] {
 	QCPP_STATE(31.0f, G->ad_def_atkssg2);
 	// sound (self, ad_CHAN_WEAPON, "enforcer/def_ssg_load.wav", 1, ad_ATTN_NORM);};
-	qc::sound (G->self.ofs (), G->TRUE_, QSTR(68758, "enforcer/def_ssg_load.wav"), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->TRUE_, Str (QSTR(68758, "enforcer/def_ssg_load.wav")), 1.0f, G->TRUE_);
 }
 
 // ad/ad_mon_enforcer.qc:139
@@ -819,7 +819,7 @@ void ad_def_atkssg10 ()
 	const FnFrame frame (fnum::ad_def_atkssg10);
 	// void() ad_def_atkssg10=[ $attack10, ad_enf_run1 ] {ad_SUB_CheckRefire (ad_def_atkssg1);};
 	QCPP_STATE(40.0f, G->ad_enf_run1);
-	qc::ad_SUB_CheckRefire (G->ad_def_atkssg1.num ());
+	qc::ad_SUB_CheckRefire (G->ad_def_atkssg1);
 }
 
 // ad/ad_mon_enforcer.qc:150
@@ -896,7 +896,7 @@ void ad_def_atkgl6 ()
 	// void() ad_def_atkgl6 =[ $attack6, ad_def_atkgl7 ] {
 	QCPP_STATE(36.0f, G->ad_def_atkgl7);
 	// if (VR_AimCone_Wait(ad_def_atkgl6, VR_AIM_WIDE)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(G->ad_def_atkgl6.num (), G->VR_ATT_DAGGER_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait(G->ad_def_atkgl6, G->VR_ATT_DAGGER_) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -961,7 +961,7 @@ void ad_eliminator_fire ()
 	float t0;
 	glm::vec3 ad_org, ad_vec, v0;
 	// if (VR_AimCone_Wait(ad_eliminator_fire, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(G->ad_eliminator_fire.num (), G->TRUE_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait(G->ad_eliminator_fire, G->TRUE_) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -979,7 +979,7 @@ void ad_eliminator_fire ()
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// sound (self, ad_CHAN_WEAPON, ad_SOUND_PLASMA_FIRE, 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, G->ad_SOUND_PLASMA_FIRE, 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, Str (G->ad_SOUND_PLASMA_FIRE), 1.0f, G->TRUE_);
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
@@ -1000,7 +1000,7 @@ void ad_elim_atk1 ()
 	// void() ad_elim_atk1 =[ $attack1, ad_elim_atk2 ] {
 	QCPP_STATE(31.0f, G->ad_elim_atk2);
 	// sound (self, ad_CHAN_WEAPON, "enforcer/elim_pg_load.wav", 1, ad_ATTN_NORM);};
-	qc::sound (G->self.ofs (), G->TRUE_, QSTR(68759, "enforcer/elim_pg_load.wav"), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->TRUE_, Str (QSTR(68759, "enforcer/elim_pg_load.wav")), 1.0f, G->TRUE_);
 }
 
 // ad/ad_mon_enforcer.qc:197
@@ -1130,7 +1130,7 @@ void ad_elim_atk14 ()
 	// void() ad_elim_atk14 =[ $attack10, ad_enf_run1 ] {ad_ai_face();ad_SUB_CheckRefire (ad_elim_atk1);};
 	QCPP_STATE(40.0f, G->ad_enf_run1);
 	qc::ad_ai_face ();
-	qc::ad_SUB_CheckRefire (G->ad_elim_atk1.num ());
+	qc::ad_SUB_CheckRefire (G->ad_elim_atk1);
 }
 
 // ad/ad_mon_enforcer.qc:212
@@ -1467,7 +1467,7 @@ void ad_enf_paind19 ()
 }
 
 // ad/ad_mon_enforcer.qc:257
-void ad_enf_pain (int, int ad_attacker, float ad_damage)
+void ad_enf_pain (Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_enf_pain);
@@ -1482,12 +1482,12 @@ void ad_enf_pain (int, int ad_attacker, float ad_damage)
 		// if (self.lip < 0.5) sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
 		if (self->lip < 0.5f)
 		{
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_pain_sound.bits ()), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
 			// else sound (self, ad_CHAN_VOICE, self.ad_pain_sound2, 1, ad_ATTN_NORM);
 		}
 		else
 		{
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_pain_sound2.bits ()), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, self->ad_pain_sound2, 1.0f, G->TRUE_);
 			// if (self.ad_pain_check == 1) {
 		}
 		if (self->ad_pain_check == 1.0f)
@@ -1796,7 +1796,7 @@ void ad_enf_die ()
 	if (!QI(E(G->self)->ad_gibbed))
 	{
 		// sound (self, ad_CHAN_VOICE, "enforcer/death1.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55588, "enforcer/death1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(55588, "enforcer/death1.wav")), 1.0f, G->TRUE_);
 		// if (random() > 0.5) ad_enf_die1 ();
 		t0 = qbi::random() > 0.5f;
 		if (QI(t0))
@@ -2869,7 +2869,7 @@ void ad_enf_paind19 ()
 void ad_enf_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_enf_pain (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	qc::ad_enf_pain (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void ad_enf_die1 ()

@@ -41,7 +41,7 @@ namespace qc
 {
 
 // vr_selfshot.qc:47
-float VR_SelfShot_On (int pl)
+float VR_SelfShot_On (Ent pl)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SelfShot_On);
@@ -68,7 +68,7 @@ float VR_SelfShot_On (int pl)
 }
 
 // vr_selfshot.qc:54
-float VR_SelfShot_Skip (int pl, float xHand)
+float VR_SelfShot_Skip (Ent pl, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SelfShot_Skip);
@@ -97,24 +97,24 @@ float VR_SelfShot_Skip (int pl, float xHand)
 }
 
 // vr_selfshot.qc:66
-float VR_SelfShot_Live (int targ)
+float VR_SelfShot_Live (Ent targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SelfShot_Live);
 	float t0;
 	// return targ == vr_ss_ent && vr_ss_time == time && targ != world;
-	t0 = (targ == G->vr_ss_ent.ofs ()) && (G->vr_ss_time == G->time);
-	return t0 && (targ != G->world.ofs ());
+	t0 = (targ == G->vr_ss_ent) && (G->vr_ss_time == G->time);
+	return t0 && (targ != G->world);
 }
 
 // vr_selfshot.qc:71
-void VR_SelfShot_Note (int pl, glm::vec3 xAt, glm::vec3 xDir, float xPart, float xHand)
+void VR_SelfShot_Note (Ent pl, glm::vec3 xAt, glm::vec3 xDir, float xPart, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SelfShot_Note);
 	bool t0;
 	// vr_ss_ent = pl;
-	G->vr_ss_ent = Ent (pl);
+	G->vr_ss_ent = pl;
 	// vr_ss_time = time;
 	G->vr_ss_time = G->time;
 	// vr_ss_at = xAt;
@@ -138,7 +138,7 @@ void VR_SelfShot_Note (int pl, glm::vec3 xAt, glm::vec3 xDir, float xPart, float
 }
 
 // vr_selfshot.qc:88
-float VR_SelfShot_Segment (int pl, float xHand, glm::vec3 xFrom, glm::vec3 xTo)
+float VR_SelfShot_Segment (Ent pl, float xHand, glm::vec3 xFrom, glm::vec3 xTo)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SelfShot_Segment);
@@ -163,7 +163,7 @@ float VR_SelfShot_Segment (int pl, float xHand, glm::vec3 xFrom, glm::vec3 xTo)
 		return 0.0f;
 	}
 	// float f = selfhit_segment(pl, xFrom, xTo, 0, VR_SelfShot_Skip(pl, xHand));
-	f = bi::selfhit_segment (Ent (pl), xFrom, xTo, 0.0f, qc::VR_SelfShot_Skip(pl, xHand));
+	f = bi::selfhit_segment (pl, xFrom, xTo, 0.0f, qc::VR_SelfShot_Skip(pl, xHand));
 	// if(cvar_hget(cvarh_vr_selfshot_debug) >= 2)
 	t0 = qbi::cvar_hget(G->cvarh_vr_selfshot_debug) >= 2.0f;
 	if (QI(t0))
@@ -221,7 +221,7 @@ void VR_SelfShot_Pellet (float xHand, glm::vec3 xMuzzle, glm::vec3 xSrc, glm::ve
 	if (!QI(t0))
 	{
 		v0 = xDir * qbi::max_(0.0f, from);
-		t1 = !qc::VR_SelfShot_Segment(G->self.ofs (), xHand, xSrc + v0, G->trace_endpos);
+		t1 = !qc::VR_SelfShot_Segment(G->self, xHand, xSrc + v0, G->trace_endpos);
 	}
 	if (t0 || t1)
 	{
@@ -243,29 +243,29 @@ void VR_SelfShot_Pellet (float xHand, glm::vec3 xMuzzle, glm::vec3 xSrc, glm::ve
 }
 
 // vr_selfshot.qc:140
-void VR_SelfShot_Launched (int xMissile, float xHand)
+void VR_SelfShot_Launched (Ent xMissile, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SelfShot_Launched);
 	float ternary, t0;
 	// xMissile.vr_ss_skip = VR_SelfShot_On(self) ? 64 + VR_SelfShot_Skip(self, xHand) : 0;
-	t0 = qc::VR_SelfShot_On(G->self.ofs ()) != 0.0f;
+	t0 = qc::VR_SelfShot_On(G->self) != 0.0f;
 	if (QI(t0))
 	{
-		ternary = 64.0f + qc::VR_SelfShot_Skip(G->self.ofs (), xHand);
+		ternary = 64.0f + qc::VR_SelfShot_Skip(G->self, xHand);
 	}
 	else
 	{
 		ternary = 0.0f;
 	}
-	Ent (xMissile).set (&qfields::vr_ss_skip, ternary);
+	xMissile.set (&qfields::vr_ss_skip, ternary);
 	// xMissile.vr_ss_struck = 0;
-	Ent (xMissile).set (&qfields::vr_ss_struck, 0.0f);
+	xMissile.set (&qfields::vr_ss_struck, 0.0f);
 	// };
 }
 
 // vr_selfshot.qc:147
-void VR_SelfShot_MissileStruck (int xMissile)
+void VR_SelfShot_MissileStruck (Ent xMissile)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SelfShot_MissileStruck);
@@ -273,12 +273,12 @@ void VR_SelfShot_MissileStruck (int xMissile)
 	// VR_SelfShot_Note(xMissile.owner, xMissile.origin, normalize(xMissile.velocity), selfhit_info(0), -1);
 	v0 = qbi::normalize(E(xMissile)->velocity);
 	bi::selfhit_info (0.0f);
-	qc::VR_SelfShot_Note(QI(E(xMissile)->owner.bits ()), E(xMissile)->origin, v0, F(OFS_RETURN), -1.0f);
+	qc::VR_SelfShot_Note(E(xMissile)->owner, E(xMissile)->origin, v0, F(OFS_RETURN), -1.0f);
 	// };
 }
 
 // vr_selfshot.qc:154
-float VR_SelfShot_Head (int xTarget, glm::vec3 xAt)
+float VR_SelfShot_Head (Ent xTarget, glm::vec3 xAt)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SelfShot_Head);
@@ -296,7 +296,7 @@ float VR_SelfShot_Head (int xTarget, glm::vec3 xAt)
 }
 
 // vr_selfshot.qc:162
-void VR_SelfShot_Felt (int targ, float take, float save)
+void VR_SelfShot_Felt (Ent targ, float take, float save)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SelfShot_Felt);
@@ -327,7 +327,7 @@ void VR_SelfShot_Felt (int targ, float take, float save)
 	// entity oldSelf = self;
 	oldSelf = G->self.ofs ();
 	// self = targ;
-	G->self = Ent (targ);
+	G->self = targ;
 	// haptic(hand, 0.0, 0.25, 90, 1.0);
 	bi::haptic (hand, 0.0f, 0.25f, 90.0f, 1.0f);
 	// self = oldSelf;
@@ -346,28 +346,28 @@ namespace qct
 void VR_SelfShot_On ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_SelfShot_On (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_SelfShot_On (Ent (I(OFS_PARM0)));
 }
 void VR_SelfShot_Skip ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_SelfShot_Skip (I(OFS_PARM0), F(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_SelfShot_Skip (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 }
 void VR_SelfShot_Live ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_SelfShot_Live (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_SelfShot_Live (Ent (I(OFS_PARM0)));
 }
 void VR_SelfShot_Note ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_SelfShot_Note (I(OFS_PARM0), QV(OFS_PARM1), QV(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4));
+	qc::VR_SelfShot_Note (Ent (I(OFS_PARM0)), QV(OFS_PARM1), QV(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4));
 	QCPP_DONEG();
 }
 void VR_SelfShot_Segment ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_SelfShot_Segment (I(OFS_PARM0), F(OFS_PARM1), QV(OFS_PARM2), QV(OFS_PARM3));
+	F(OFS_RETURN) = qc::VR_SelfShot_Segment (Ent (I(OFS_PARM0)), F(OFS_PARM1), QV(OFS_PARM2), QV(OFS_PARM3));
 }
 void VR_SelfShot_Pellet ()
 {
@@ -378,24 +378,24 @@ void VR_SelfShot_Pellet ()
 void VR_SelfShot_Launched ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_SelfShot_Launched (I(OFS_PARM0), F(OFS_PARM1));
+	qc::VR_SelfShot_Launched (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void VR_SelfShot_MissileStruck ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_SelfShot_MissileStruck (I(OFS_PARM0));
+	qc::VR_SelfShot_MissileStruck (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_SelfShot_Head ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_SelfShot_Head (I(OFS_PARM0), QV(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_SelfShot_Head (Ent (I(OFS_PARM0)), QV(OFS_PARM1));
 }
 void VR_SelfShot_Felt ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_SelfShot_Felt (I(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2));
+	qc::VR_SelfShot_Felt (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 } // namespace qct

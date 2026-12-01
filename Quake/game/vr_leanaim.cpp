@@ -65,7 +65,7 @@ float VR_Lean_Weight (float i)
 }
 
 // vr_leanaim.qc:41
-float VR_Lean_Scan (int m, int t, glm::vec3 eye)
+float VR_Lean_Scan (Ent m, Ent t, glm::vec3 eye)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Lean_Scan);
@@ -88,7 +88,7 @@ float VR_Lean_Scan (int m, int t, glm::vec3 eye)
 		// vector q = (i > 0 && share == 2) ? playerbodypoint(t, i + 16) : '0 0 0';
 		if ((i > 0.0f) && (share == 2.0f))
 		{
-			v0 = bi::playerbodypoint (Ent (t), i + 16.0f);
+			v0 = bi::playerbodypoint (t, i + 16.0f);
 			ternary = v0;
 		}
 		else
@@ -105,7 +105,7 @@ float VR_Lean_Scan (int m, int t, glm::vec3 eye)
 		{
 			ternary_77518 = i;
 		}
-		p = bi::playerbodypoint (Ent (t), ternary_77518);
+		p = bi::playerbodypoint (t, ternary_77518);
 		// if(i > 0 && share == 2)
 		if ((i > 0.0f) && (share == 2.0f))
 		{
@@ -123,7 +123,7 @@ float VR_Lean_Scan (int m, int t, glm::vec3 eye)
 		// total = total + w;
 		total = total + w;
 		// traceline(eye, p, TRUE, m);
-		bi::traceline (eye, p, G->TRUE_, Ent (m));
+		bi::traceline (eye, p, G->TRUE_, m);
 		// if(trace_fraction == 1 && !trace_startsolid)
 		if ((G->trace_fraction == 1.0f) && (!G->trace_startsolid))
 		{
@@ -152,7 +152,7 @@ float VR_Lean_Scan (int m, int t, glm::vec3 eye)
 }
 
 // vr_leanaim.qc:79
-float VR_Lean_Sight (int client, glm::vec3 spot1)
+float VR_Lean_Sight (Ent client, glm::vec3 spot1)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Lean_Sight);
@@ -182,7 +182,7 @@ float VR_Lean_Sight (int client, glm::vec3 spot1)
 		return 0.0f;
 	}
 	// float expo = VR_Lean_Scan(self, client, spot1);
-	expo = qc::VR_Lean_Scan(G->self.ofs (), client, spot1);
+	expo = qc::VR_Lean_Scan(G->self, client, spot1);
 	// if(expo <= 0)
 	if (expo <= 0.0f)
 	{
@@ -206,7 +206,7 @@ float VR_Lean_Sight (int client, glm::vec3 spot1)
 }
 
 // vr_leanaim.qc:101
-float VR_Lean_Clear (int targ)
+float VR_Lean_Clear (Ent targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Lean_Clear);
@@ -214,7 +214,7 @@ float VR_Lean_Clear (int targ)
 	float t1 = F(77501); // (read before written on a path: the VM's slot)
 	int t0;
 	// return targ == self.enemy && self.vr_lean_seen == time && time - self.vr_lean_since >= cvar_hget(cvarh_vr_monster_lean_react);
-	t0 = QI(targ == self->enemy.ofs ());
+	t0 = QI(targ == self->enemy);
 	if (t0)
 	{
 		t1 = self->vr_lean_seen == G->time;
@@ -229,7 +229,7 @@ float VR_Lean_Clear (int targ)
 }
 
 // vr_leanaim.qc:107
-float VR_Lean_Spread (int m)
+float VR_Lean_Spread (Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Lean_Spread);
@@ -246,7 +246,7 @@ float VR_Lean_Spread (int m)
 }
 
 // vr_leanaim.qc:120
-glm::vec3 VR_Lean_Aim (int m, glm::vec3 dir, float lobbed)
+glm::vec3 VR_Lean_Aim (Ent m, glm::vec3 dir, float lobbed)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Lean_Aim);
@@ -282,7 +282,7 @@ glm::vec3 VR_Lean_Aim (int m, glm::vec3 dir, float lobbed)
 	// vector eye = m.origin + m.view_ofs;
 	eye = E(m)->origin + E(m)->view_ofs;
 	// traceline(eye, t.origin + t.view_ofs, TRUE, m);
-	bi::traceline (eye, E(t)->origin + E(t)->view_ofs, G->TRUE_, Ent (m));
+	bi::traceline (eye, E(t)->origin + E(t)->view_ofs, G->TRUE_, m);
 	// if(trace_fraction == 1)
 	if (G->trace_fraction == 1.0f)
 	{
@@ -290,7 +290,7 @@ glm::vec3 VR_Lean_Aim (int m, glm::vec3 dir, float lobbed)
 		return dir;
 	}
 	// float expo = VR_Lean_Scan(m, t, eye);
-	expo = qc::VR_Lean_Scan(m, t, eye);
+	expo = qc::VR_Lean_Scan(m, Ent (t), eye);
 	// if(expo <= 0)
 	if (expo <= 0.0f)
 	{
@@ -298,7 +298,7 @@ glm::vec3 VR_Lean_Aim (int m, glm::vec3 dir, float lobbed)
 		return dir;
 	}
 	// m.vr_lean_expo = expo;
-	Ent (m).set (&qfields::vr_lean_expo, expo);
+	m.set (&qfields::vr_lean_expo, expo);
 	// vr_lean_reaims = vr_lean_reaims + 1;
 	G->vr_lean_reaims = G->vr_lean_reaims + 1.0f;
 	// vector to = normalize(vr_lean_best - eye);
@@ -374,27 +374,27 @@ void VR_Lean_Weight ()
 void VR_Lean_Scan ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Lean_Scan (I(OFS_PARM0), I(OFS_PARM1), QV(OFS_PARM2));
+	F(OFS_RETURN) = qc::VR_Lean_Scan (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), QV(OFS_PARM2));
 }
 void VR_Lean_Sight ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Lean_Sight (I(OFS_PARM0), QV(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_Lean_Sight (Ent (I(OFS_PARM0)), QV(OFS_PARM1));
 }
 void VR_Lean_Clear ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Lean_Clear (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_Lean_Clear (Ent (I(OFS_PARM0)));
 }
 void VR_Lean_Spread ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Lean_Spread (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_Lean_Spread (Ent (I(OFS_PARM0)));
 }
 void VR_Lean_Aim ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_Lean_Aim (I(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2));
+	const glm::vec3 r = qc::VR_Lean_Aim (Ent (I(OFS_PARM0)), QV(OFS_PARM1), F(OFS_PARM2));
 	QSETV(OFS_RETURN, r);
 }
 } // namespace qct

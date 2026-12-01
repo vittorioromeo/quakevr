@@ -1882,7 +1882,7 @@ void ad_zombiek_JumpTouch ()
 	// self.ad_jumptouch = other;   // Keep track of touch target
 	game::self ().set (&qfields::ad_jumptouch, G->other);
 	// if ( ad_CanDamage(other, self) ) {
-	t0 = qc::ad_CanDamage(G->other.ofs (), G->self.ofs ()) != 0.0f;
+	t0 = qc::ad_CanDamage(G->other, G->self) != 0.0f;
 	if (QI(t0))
 	{
 		// if ( vlen(self.velocity) > 300 ) {
@@ -1893,13 +1893,13 @@ void ad_zombiek_JumpTouch ()
 			t0 = 10.0f * qbi::random();
 			ad_ldmg = 10.0f + t0;
 			// ad_T_Damage (other, self, self, ad_ldmg, ad_DAMARMOR);
-			qc::ad_T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), ad_ldmg, G->TRUE_);
+			qc::ad_T_Damage(G->other, G->self, G->self, ad_ldmg, G->TRUE_);
 			// ad_spawn_touchblood (self, self.enemy, ad_ldmg*3);
-			qc::ad_spawn_touchblood(G->self.ofs (), QI(E(G->self)->enemy.bits ()), ad_ldmg * 3.0f);
+			qc::ad_spawn_touchblood(G->self, Ent (QI(E(G->self)->enemy.bits ())), ad_ldmg * 3.0f);
 			// if (self.ad_poisonous) ad_PoisonDeBuff(self.enemy);
 			if (E(G->self)->ad_poisonous != 0.0f)
 			{
-				qc::ad_PoisonDeBuff(QI(E(G->self)->enemy.bits ()));
+				qc::ad_PoisonDeBuff(Ent (QI(E(G->self)->enemy.bits ())));
 			}
 			// if (self.health < 1) return; // QVR: dead of its own blow (a barrel's blast): its death's frames stand (VR_Leap_BlowEnded)
 		}
@@ -3404,7 +3404,7 @@ void ad_zombiek_paine31 ()
 }
 
 // ad/ad_mon_zombiek.qc:540
-void ad_zombiek_pain (int, int ad_attacker, float ad_take)
+void ad_zombiek_pain (Ent, Ent ad_attacker, float ad_take)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombiek_pain);
@@ -3420,7 +3420,7 @@ void ad_zombiek_pain (int, int ad_attacker, float ad_take)
 	t1 = QCPP_ADDRESS(G->self, fld::health, 590739);
 	QCPP_STOREP(t1, QI(self->max_health));
 	// self.ad_attack_elev = ad_targzone(self, ad_attacker);
-	self.set (&qfields::ad_attack_elev, qc::ad_targzone(G->self.ofs (), ad_attacker));
+	self.set (&qfields::ad_attack_elev, qc::ad_targzone(G->self, ad_attacker));
 	// if (self.ad_inpain > 0 && self.ad_axhitme == 2) {
 	t0 = self->ad_inpain > 0.0f;
 	if (QI(t0))
@@ -3434,7 +3434,7 @@ void ad_zombiek_pain (int, int ad_attacker, float ad_take)
 		// self.health = self.ad_gibhealth; // Reset Health
 		self.set (&qfields::health, self->ad_gibhealth);
 		// ad_Killed (self, ad_attacker);  // Gib time
-		qc::ad_Killed(G->self.ofs (), ad_attacker);
+		qc::ad_Killed(G->self, ad_attacker);
 		// return;
 		return;
 	}
@@ -3558,7 +3558,7 @@ void ad_zombiek_wakeup ()
 		// self.health = self.ad_gibhealth; // Gib time
 		self.set (&qfields::health, self->ad_gibhealth);
 		// ad_Killed(self, self);    // Register death
-		qc::ad_Killed(G->self.ofs (), G->self.ofs ());
+		qc::ad_Killed(G->self, G->self);
 		// return;
 		return;
 	}
@@ -3679,7 +3679,7 @@ void ad_zombiek_knockdown ()
 	const Ent self = game::self ();
 	float ad_enemy_ang, ad_comp_ang;
 	// ad_enemy_ang = ad_targangle(self, self.enemy, 0, ad_FALSE);
-	ad_enemy_ang = qc::ad_targangle(G->self.ofs (), QI(self->enemy.bits ()), 0.0f, G->cVR_OffHand);
+	ad_enemy_ang = qc::ad_targangle(G->self, self->enemy, 0.0f, G->cVR_OffHand);
 	// ad_comp_ang = ad_anglemod(ad_enemy_ang + 45); // Shift clockwise (front cone)
 	ad_comp_ang = qc::ad_anglemod(ad_enemy_ang + 45.0f);
 	// if (ad_comp_ang > 315) {
@@ -3784,7 +3784,7 @@ void ad_zombiek_sound (float ad_type)
 		// if (self.lip < 0.2)
 		if (!(self->lip < 0.200000003f)) goto s591163;
 		// sound (self, ad_CHAN_VOICE, "zombie/z_idle.wav", 1, ad_ATTN_IDLE);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53636, "zombie/z_idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(53636, "zombie/z_idle.wav")), 1.0f, G->VR_ATT_DAGGER_);
 		// };
 		return;
 	}
@@ -3804,11 +3804,11 @@ void ad_zombiek_sound (float ad_type)
 		// if (self.lip < 0.2) sound (self, ad_CHAN_VOICE, "zombie/z_idle.wav", 1, ad_ATTN_IDLE);
 		if (self->lip < 0.200000003f)
 		{
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53636, "zombie/z_idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(53636, "zombie/z_idle.wav")), 1.0f, G->VR_ATT_DAGGER_);
 		}
 		// if (self.lip > 0.8) sound (self, ad_CHAN_VOICE, "zombie/z_idle1.wav", 1, ad_ATTN_IDLE);
 		if (!(self->lip > 0.800000012f)) goto s591163;
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55617, "zombie/z_idle1.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55617, "zombie/z_idle1.wav")), 1.0f, G->VR_ATT_DAGGER_);
 		// };
 		return;
 	}
@@ -3818,12 +3818,12 @@ void ad_zombiek_sound (float ad_type)
 		// if (self.lip < 0.25) sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
 		if (self->lip < 0.25f)
 		{
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_pain_sound.bits ()), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
 			// else if (self.lip < 0.5) sound (self, ad_CHAN_VOICE, self.ad_pain_sound2, 1, ad_ATTN_NORM);
 			goto s591163;
 		}
 		if (!(self->lip < 0.5f)) goto s591163;
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_pain_sound2.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, self->ad_pain_sound2, 1.0f, G->TRUE_);
 		// };
 		return;
 	}
@@ -3831,7 +3831,7 @@ void ad_zombiek_sound (float ad_type)
 	if (ad_type == 5.0f)
 	{
 		// sound (self, ad_CHAN_BODY, "zombie/z_fall.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(55622, "zombie/z_fall.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, game::Str (QSTR(55622, "zombie/z_fall.wav")), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
@@ -3841,11 +3841,11 @@ void ad_zombiek_sound (float ad_type)
 		// if (self.lip < 0.5) sound (self, ad_CHAN_VOICE, "zombie/z_idle.wav", 1, ad_ATTN_IDLE);
 		if (self->lip < 0.5f)
 		{
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53636, "zombie/z_idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(53636, "zombie/z_idle.wav")), 1.0f, G->VR_ATT_DAGGER_);
 			// else sound (self, ad_CHAN_VOICE, "zombie/z_idle1.wav", 1, ad_ATTN_IDLE);
 			goto s591163;
 		}
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55617, "zombie/z_idle1.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55617, "zombie/z_idle1.wav")), 1.0f, G->VR_ATT_DAGGER_);
 		// };
 		return;
 	}
@@ -3855,26 +3855,26 @@ void ad_zombiek_sound (float ad_type)
 		// if (self.lip < 0.25) sound (self, ad_CHAN_WEAPON, "weapons/sword1a.wav", 1, ad_ATTN_NORM);
 		if (self->lip < 0.25f)
 		{
-			qc::sound(G->self.ofs (), G->TRUE_, QSTR(68693, "weapons/sword1a.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->TRUE_, game::Str (QSTR(68693, "weapons/sword1a.wav")), 1.0f, G->TRUE_);
 			// };
 			return;
 		}
 		// else if (self.lip < 0.5) sound (self, ad_CHAN_WEAPON, "weapons/sword2a.wav", 1, ad_ATTN_NORM);
 		if (self->lip < 0.5f)
 		{
-			qc::sound(G->self.ofs (), G->TRUE_, QSTR(68716, "weapons/sword2a.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->TRUE_, game::Str (QSTR(68716, "weapons/sword2a.wav")), 1.0f, G->TRUE_);
 			// };
 			return;
 		}
 		// else if (self.lip < 0.75) sound (self, ad_CHAN_WEAPON, "weapons/sword1b.wav", 1, ad_ATTN_NORM);
 		if (self->lip < 0.75f)
 		{
-			qc::sound(G->self.ofs (), G->TRUE_, QSTR(68694, "weapons/sword1b.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->TRUE_, game::Str (QSTR(68694, "weapons/sword1b.wav")), 1.0f, G->TRUE_);
 			// };
 			return;
 		}
 		// else sound (self, ad_CHAN_WEAPON, "weapons/sword2b.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(68717, "weapons/sword2b.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, game::Str (QSTR(68717, "weapons/sword2b.wav")), 1.0f, G->TRUE_);
 	}
 	// };
 s591163:
@@ -5781,7 +5781,7 @@ void ad_zombiek_paine31 ()
 void ad_zombiek_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_zombiek_pain (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	qc::ad_zombiek_pain (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void ad_zombiek_wakeup ()

@@ -40,12 +40,12 @@ void monster_spikemine ()
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/demon/ddeath.wav", "sound/demon/dhit2.wav", "sound/demon/djump.wav", "sound/demon/dpain1.wav") && VR_Has4("sound/demon/i
-	t0 = qc::VR_Has4(QSTR(62246, "sound/demon/ddeath.wav"), QSTR(62205, "sound/demon/dhit2.wav"), QSTR(62206, "sound/demon/djump.wav"), QSTR(62247, "sound/demon/dpain1.wav"));
+	t0 = qc::VR_Has4(game::Str (QSTR(62246, "sound/demon/ddeath.wav")), game::Str (QSTR(62205, "sound/demon/dhit2.wav")), game::Str (QSTR(62206, "sound/demon/djump.wav")), game::Str (QSTR(62247, "sound/demon/dpain1.wav")));
 	if (t0 != 0.0f)
 	{
-		F(OFS_RETURN) = qc::VR_Has4(QSTR(62248, "sound/demon/idle1.wav"), QSTR(62249, "sound/demon/sight2.wav"), QSTR(53425, ""), QSTR(53425, ""));
+		F(OFS_RETURN) = qc::VR_Has4(game::Str (QSTR(62248, "sound/demon/idle1.wav")), game::Str (QSTR(62249, "sound/demon/sight2.wav")), game::Str (QSTR(53425, "")), game::Str (QSTR(53425, "")));
 	}
-	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), QSTR(62108, "Hipnotic"));
+	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), game::Str (QSTR(62108, "Hipnotic")));
 	if (!QI(t0))
 	{
 		return;

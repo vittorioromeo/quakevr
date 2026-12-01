@@ -44,7 +44,7 @@ namespace qc
 {
 
 // vr_dmloose.qc:16
-float VR_DMLoose_GibCounts (int g_)
+float VR_DMLoose_GibCounts (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DMLoose_GibCounts);
@@ -86,7 +86,7 @@ float VR_DMLoose_GibCounts (int g_)
 }
 
 // vr_dmloose.qc:23
-float VR_DMLoose_WeaponCounts (int w)
+float VR_DMLoose_WeaponCounts (Ent w)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DMLoose_WeaponCounts);
@@ -138,12 +138,12 @@ int VR_DMLoose_Chain (float kind)
 		// if(kind ? VR_DMLoose_WeaponCounts(e) : VR_DMLoose_GibCounts(e))
 		if (kind != 0.0f)
 		{
-			t0 = qc::VR_DMLoose_WeaponCounts(e);
+			t0 = qc::VR_DMLoose_WeaponCounts(Ent (e));
 			ternary_77504 = t0;
 		}
 		else
 		{
-			ternary_77504 = qc::VR_DMLoose_GibCounts(e);
+			ternary_77504 = qc::VR_DMLoose_GibCounts(Ent (e));
 		}
 		if (ternary_77504 != 0.0f)
 		{
@@ -181,7 +181,7 @@ int VR_DMLoose_Chain (float kind)
 }
 
 // vr_dmloose.qc:53
-float VR_DMLoose_Age (int e, float kind)
+float VR_DMLoose_Age (Ent e, float kind)
 {
 	const FnFrame frame (fnum::VR_DMLoose_Age);
 	float ternary, t0;
@@ -225,8 +225,8 @@ void VR_DMLoose_Cap (float kind, float most)
 			t0 = oldest == G->world.ofs ();
 			if (!QI(t0))
 			{
-				t1 = qc::VR_DMLoose_Age(e, kind);
-				t1 = t1 < qc::VR_DMLoose_Age(oldest, kind);
+				t1 = qc::VR_DMLoose_Age(Ent (e), kind);
+				t1 = t1 < qc::VR_DMLoose_Age(Ent (oldest), kind);
 			}
 			if (t0 || t1)
 			{
@@ -256,7 +256,7 @@ void VR_DMLoose_Cap (float kind, float most)
 		if (kind != 0.0f)
 		{
 			// VR_Saw_PropStop(oldest); // (as wpnthrow_think's deathmatch removal)
-			qc::VR_Saw_PropStop(oldest);
+			qc::VR_Saw_PropStop(Ent (oldest));
 			// remove(oldest);
 			bi::remove (Ent (oldest));
 			// vr_dml_weapons_gone++;
@@ -265,7 +265,7 @@ void VR_DMLoose_Cap (float kind, float most)
 			continue;
 		}
 		// VR_Head_StopFlies(oldest);
-		qc::VR_Head_StopFlies(oldest);
+		qc::VR_Head_StopFlies(Ent (oldest));
 		// oldest.vr_gib = FALSE;
 		Ent (oldest).set (&qfields::vr_gib, 0.0f);
 		// remove(oldest);
@@ -309,7 +309,7 @@ void VR_DMLoose_Frame ()
 }
 
 // vr_dmloose.qc:127
-float VR_GoreTrim_Counts (int g_)
+float VR_GoreTrim_Counts (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_GoreTrim_Counts);
@@ -346,7 +346,7 @@ float VR_GoreTrim_Counts (int g_)
 }
 
 // vr_dmloose.qc:134
-float VR_GoreTrim_Dist (int g_)
+float VR_GoreTrim_Dist (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_GoreTrim_Dist);
@@ -403,7 +403,7 @@ void VR_GoreTrim_Frame ()
 		frame.loop ();
 		if (!e) break;
 		// if(!VR_GoreTrim_Counts(e))
-		t0 = qc::VR_GoreTrim_Counts(e);
+		t0 = qc::VR_GoreTrim_Counts(Ent (e));
 		if (!QI(t0))
 		{
 			// continue;
@@ -420,7 +420,7 @@ void VR_GoreTrim_Frame ()
 			}
 			else
 			{
-				d = qc::VR_GoreTrim_Dist(e);
+				d = qc::VR_GoreTrim_Dist(Ent (e));
 				// if(d <= near)
 				if (d <= near_)
 				{
@@ -526,7 +526,7 @@ void VR_GoreTrim_Frame ()
 		}
 		else
 		{
-			qc::VR_Head_StopFlies(far_);
+			qc::VR_Head_StopFlies(Ent (far_));
 			// far.vr_gib = FALSE;
 		}
 		Ent (far_).set (&qfields::vr_gib, 0.0f);
@@ -544,12 +544,12 @@ namespace qct
 void VR_DMLoose_GibCounts ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_DMLoose_GibCounts (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_DMLoose_GibCounts (Ent (I(OFS_PARM0)));
 }
 void VR_DMLoose_WeaponCounts ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_DMLoose_WeaponCounts (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_DMLoose_WeaponCounts (Ent (I(OFS_PARM0)));
 }
 void VR_DMLoose_Chain ()
 {
@@ -559,7 +559,7 @@ void VR_DMLoose_Chain ()
 void VR_DMLoose_Age ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_DMLoose_Age (I(OFS_PARM0), F(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_DMLoose_Age (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 }
 void VR_DMLoose_Cap ()
 {
@@ -576,12 +576,12 @@ void VR_DMLoose_Frame ()
 void VR_GoreTrim_Counts ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_GoreTrim_Counts (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_GoreTrim_Counts (Ent (I(OFS_PARM0)));
 }
 void VR_GoreTrim_Dist ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_GoreTrim_Dist (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_GoreTrim_Dist (Ent (I(OFS_PARM0)));
 }
 void VR_GoreTrim_Frame ()
 {

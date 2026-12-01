@@ -83,7 +83,7 @@ void dw_kami_stand ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_kami_stand);
 	// void() dw_kami_stand = { DW_Seq(24, 48, DW_AI_STAND, 0, __NULL__, __NULL__); };
-	qc::DW_Seq (24.0f, 48.0f, G->TRUE_, 0.0f, QI (0.0f), QI (0.0f));
+	qc::DW_Seq (24.0f, 48.0f, G->TRUE_, 0.0f, game::Fn (QI (0.0f)), game::Fn (QI (0.0f)));
 }
 
 // dwell/dw_monsters.qc:16
@@ -94,17 +94,17 @@ void dw_kami_explode ()
 	// DW_Boom(self.origin); // (the explosion's sight: BecomeExplosion alone drew none, his note 2026-11-21)
 	qc::DW_Boom (E(G->self)->origin);
 	// sound(self, CHAN_VOICE, "zombie/z_gib.wav", 1, ATTN_NORM);
-	qc::sound (G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55619, "zombie/z_gib.wav"), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55619, "zombie/z_gib.wav")), 1.0f, G->TRUE_);
 	// ThrowGib("progs/gib3.mdl", -60);
-	qc::ThrowGib (QSTR(53704, "progs/gib3.mdl"), -60.0f);
+	qc::ThrowGib (game::Str (QSTR(53704, "progs/gib3.mdl")), -60.0f);
 	// ThrowGib("progs/gib3.mdl", -60);
-	qc::ThrowGib (QSTR(53704, "progs/gib3.mdl"), -60.0f);
+	qc::ThrowGib (game::Str (QSTR(53704, "progs/gib3.mdl")), -60.0f);
 	// ThrowGib("progs/gib1.mdl", -60);
-	qc::ThrowGib (QSTR(53702, "progs/gib1.mdl"), -60.0f);
+	qc::ThrowGib (game::Str (QSTR(53702, "progs/gib1.mdl")), -60.0f);
 	// DW_Blast(self, self, 60, 190);
-	qc::DW_Blast (G->self.ofs (), G->self.ofs (), 60.0f, 190.0f);
+	qc::DW_Blast (G->self, G->self, 60.0f, 190.0f);
 	// sound(self, CHAN_WEAPON, "weapons/r_exp3.wav", 1, ATTN_NORM);
-	qc::sound (G->self.ofs (), G->TRUE_, QSTR(55486, "weapons/r_exp3.wav"), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->TRUE_, game::Str (QSTR(55486, "weapons/r_exp3.wav")), 1.0f, G->TRUE_);
 	// BecomeExplosion();
 	qc::BecomeExplosion ();
 	// };
@@ -133,7 +133,7 @@ void dw_kami_die ()
 }
 
 // dwell/dw_monsters.qc:40
-float dw_kami_reached (int e)
+float dw_kami_reached (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_kami_reached);
@@ -195,11 +195,11 @@ void dw_kami_runev ()
 		return;
 	}
 	// if(dw_kami_reached(self.enemy))
-	t0 = QI(qc::dw_kami_reached(QI(E(G->self)->enemy.bits ())) != 0.0f);
+	t0 = QI(qc::dw_kami_reached(Ent (QI(E(G->self)->enemy.bits ()))) != 0.0f);
 	if (t0)
 	{
 		// Killed(self, self.enemy);
-		qc::Killed(G->self.ofs (), QI(E(G->self)->enemy.bits ()));
+		qc::Killed(G->self, Ent (QI(E(G->self)->enemy.bits ())));
 		// return;
 		return;
 	}
@@ -207,7 +207,7 @@ void dw_kami_runev ()
 	if (E(G->self)->cnt <= 0.0f)
 	{
 		// sound(self, CHAN_VOICE, "kamikaze/kami_scream.wav", 1, ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(76202, "kamikaze/kami_scream.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(76202, "kamikaze/kami_scream.wav")), 1.0f, G->TRUE_);
 		// self.cnt = 6;
 		game::self ().set (&qfields::cnt, 6.0f);
 		// else { self.cnt = self.cnt - 1; }
@@ -227,7 +227,7 @@ void dw_kami_runev ()
 	t0 = QI(G->time >= E(G->self)->rad_time);
 	if (t0)
 	{
-		t1 = QI(!qc::visible(QI(E(G->self)->enemy.bits ())));
+		t1 = QI(!qc::visible(Ent (QI(E(G->self)->enemy.bits ()))));
 	}
 	if (QF(t0) && QF(t1))
 	{
@@ -247,11 +247,11 @@ void dw_kami_run ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_kami_run);
 	// void() dw_kami_run = { DW_Seq(0, 10, DW_AI_RUN, 28, dw_kami_runev, __NULL__); };
-	qc::DW_Seq (0.0f, 10.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 28.0f, G->dw_kami_runev.num (), QI (0.0f));
+	qc::DW_Seq (0.0f, 10.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 28.0f, G->dw_kami_runev, game::Fn (QI (0.0f)));
 }
 
 // dwell/dw_monsters.qc:78
-void dw_kami_pain (int, float)
+void dw_kami_pain (Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_kami_pain);
@@ -266,25 +266,25 @@ void dw_kami_pain (int, float)
 	// self.pain_finished = time + 1.5;
 	game::self ().set (&qfields::pain_finished, G->time + 1.5f);
 	// sound(self, CHAN_VOICE, "kamikaze/kami_pain.wav", 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(76203, "kamikaze/kami_pain.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(76203, "kamikaze/kami_pain.wav")), 1.0f, G->TRUE_);
 	// float r = random();
 	r = qbi::random();
 	// if(r < 0.34)      { DW_Seq(49, 57, DW_AI_NONE, 0, __NULL__, DW_Run); }
 	if (r < 0.340000004f)
 	{
-		qc::DW_Seq(49.0f, 57.0f, G->cVR_OffHand, 0.0f, QI(0.0f), G->DW_Run.num ());
+		qc::DW_Seq(49.0f, 57.0f, G->cVR_OffHand, 0.0f, game::Fn (QI(0.0f)), G->DW_Run);
 		// };
 		return;
 	}
 	// else if(r < 0.67) { DW_Seq(59, 67, DW_AI_NONE, 0, __NULL__, DW_Run); }
 	if (r < 0.670000017f)
 	{
-		qc::DW_Seq(59.0f, 67.0f, G->cVR_OffHand, 0.0f, QI(0.0f), G->DW_Run.num ());
+		qc::DW_Seq(59.0f, 67.0f, G->cVR_OffHand, 0.0f, game::Fn (QI(0.0f)), G->DW_Run);
 		// };
 		return;
 	}
 	// else              { DW_Seq(69, 77, DW_AI_NONE, 0, __NULL__, DW_Run); }
-	qc::DW_Seq(69.0f, 77.0f, G->cVR_OffHand, 0.0f, QI(0.0f), G->DW_Run.num ());
+	qc::DW_Seq(69.0f, 77.0f, G->cVR_OffHand, 0.0f, game::Fn (QI(0.0f)), G->DW_Run);
 	// };
 }
 
@@ -294,7 +294,7 @@ void dw_kami_walk ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_kami_walk);
 	// void() dw_kami_walk = { DW_Seq(11, 23, DW_AI_WALK, 3, __NULL__, __NULL__); };
-	qc::DW_Seq (11.0f, 23.0f, G->VR_ATT_DAGGER_, 3.0f, QI (0.0f), QI (0.0f));
+	qc::DW_Seq (11.0f, 23.0f, G->VR_ATT_DAGGER_, 3.0f, game::Fn (QI (0.0f)), game::Fn (QI (0.0f)));
 }
 
 /*dw:QUAKED monster_kamikaze (1 0 0) (-16 -16 -24) (16 16 24) AMBUSH
@@ -382,7 +382,7 @@ void dw_brute_standev ()
 		{
 			ternary = QSTR(76206, "brute/idle2.wav");
 		}
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, ternary, 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (ternary), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// };
 }
@@ -393,7 +393,7 @@ void dw_brute_stand ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_brute_stand);
 	// void() dw_brute_stand = { DW_Seq(0, 20, DW_AI_STAND, 0, dw_brute_standev, __NULL__); };
-	qc::DW_Seq (0.0f, 20.0f, G->TRUE_, 0.0f, G->dw_brute_standev.num (), QI (0.0f));
+	qc::DW_Seq (0.0f, 20.0f, G->TRUE_, 0.0f, G->dw_brute_standev, game::Fn (QI (0.0f)));
 }
 
 // dwell/dw_monsters.qc:129
@@ -402,7 +402,7 @@ void dw_brute_walk ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_brute_walk);
 	// void() dw_brute_walk = { DW_Seq(76, 98, DW_AI_WALK, 3, __NULL__, __NULL__); };
-	qc::DW_Seq (76.0f, 98.0f, G->VR_ATT_DAGGER_, 3.0f, QI (0.0f), QI (0.0f));
+	qc::DW_Seq (76.0f, 98.0f, G->VR_ATT_DAGGER_, 3.0f, game::Fn (QI (0.0f)), game::Fn (QI (0.0f)));
 }
 
 // dwell/dw_monsters.qc:130
@@ -411,7 +411,7 @@ void dw_brute_run ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_brute_run);
 	// void() dw_brute_run = { DW_Seq(99, 108, DW_AI_RUN, 9, __NULL__, __NULL__); };
-	qc::DW_Seq (99.0f, 108.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 9.0f, QI (0.0f), QI (0.0f));
+	qc::DW_Seq (99.0f, 108.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 9.0f, game::Fn (QI (0.0f)), game::Fn (QI (0.0f)));
 }
 
 // dwell/dw_monsters.qc:133
@@ -431,7 +431,7 @@ void dw_brute_punch ()
 	t0 = QI(QF(t0) || QF(t1));
 	if (!t0)
 	{
-		t1 = QI(!qc::CanDamage(QI(E(G->self)->enemy.bits ()), G->self.ofs ()));
+		t1 = QI(!qc::CanDamage(Ent (QI(E(G->self)->enemy.bits ())), G->self));
 	}
 	if (QF(t0) || QF(t1))
 	{
@@ -446,9 +446,9 @@ void dw_brute_punch ()
 		QSETF(E(G->self)->enemy, fld::velocity_z, 829827, E(E(G->self)->enemy)->velocity.z + 270.0f);
 	}
 	// T_Damage(self.enemy, self, self, 60);
-	qc::T_Damage(QI(E(G->self)->enemy.bits ()), G->self.ofs (), G->self.ofs (), 60.0f);
+	qc::T_Damage(Ent (QI(E(G->self)->enemy.bits ())), G->self, G->self, 60.0f);
 	// sound(self, CHAN_WEAPON, "shambler/smack.wav", 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(55603, "shambler/smack.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, game::Str (QSTR(55603, "shambler/smack.wav")), 1.0f, G->TRUE_);
 	// makevectors(self.angles);
 	bi::makevectors (E(G->self)->angles);
 	// SpawnMeatSpray(self.origin + v_forward * 16, crandom() * 100 * v_right);
@@ -511,13 +511,13 @@ void dw_brute_grenade (float hand, float spray)
 	}
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// sound(self, CHAN_WEAPON, "brute/shoot.wav", 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(76207, "brute/shoot.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, game::Str (QSTR(76207, "brute/shoot.wav")), 1.0f, G->TRUE_);
 	// entity g = spawn();
 	g_ = bi::spawn ().ofs ();
 	// g.owner = self;
 	Ent (g_).set (&qfields::owner, G->self);
 	// VR_AI_Tag(g);
-	qc::VR_AI_Tag(g_);
+	qc::VR_AI_Tag(Ent (g_));
 	// g.movetype = MOVETYPE_BOUNCE;
 	Ent (g_).set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
 	// g.solid = SOLID_BBOX;
@@ -531,7 +531,7 @@ void dw_brute_grenade (float hand, float spray)
 	// setorigin(g, org);
 	bi::setorigin (Ent (g_), org);
 	// OgreGrenadeAim(g); // (our ogre's lob, shared: Z-aware toward its enemy)
-	qc::OgreGrenadeAim(g_);
+	qc::OgreGrenadeAim(Ent (g_));
 	// g.velocity = normalize(g.velocity) * 632 + v_right * (side * 11);
 	v0 = qbi::normalize(E(g_)->velocity) * 632.0f;
 	v0 = v0 + (G->v_right * (side * 11.0f));
@@ -548,7 +548,7 @@ void dw_brute_grenade (float hand, float spray)
 	F(OFS_RETURN) = qc::VR_Grenade_Fuse();
 	Ent (g_).set (&qfields::nextthink, G->time + F(OFS_RETURN));
 	// VR_Grenade_Make(g, OgreGrenadeExplode, g.nextthink - time, FALSE);
-	qc::VR_Grenade_Make(g_, G->OgreGrenadeExplode.num (), E(g_)->nextthink - G->time, G->cVR_OffHand);
+	qc::VR_Grenade_Make(Ent (g_), G->OgreGrenadeExplode, E(g_)->nextthink - G->time, G->cVR_OffHand);
 	// };
 }
 
@@ -672,12 +672,12 @@ void dw_brute_missile ()
 	t0 = qbi::random() < 0.5f;
 	if (t0)
 	{
-		qc::DW_Seq(112.0f, 140.0f, G->AID_LAVA_NAILS_, 0.0f, G->dw_brute_grenaev.num (), G->DW_Run.num ());
+		qc::DW_Seq(112.0f, 140.0f, G->AID_LAVA_NAILS_, 0.0f, G->dw_brute_grenaev, G->DW_Run);
 		// };
 		return;
 	}
 	// else               { DW_Seq(145, 175, DW_AI_FACE, 0, dw_brute_grenbev, DW_Run); }
-	qc::DW_Seq(145.0f, 175.0f, G->AID_LAVA_NAILS_, 0.0f, G->dw_brute_grenbev.num (), G->DW_Run.num ());
+	qc::DW_Seq(145.0f, 175.0f, G->AID_LAVA_NAILS_, 0.0f, G->dw_brute_grenbev, G->DW_Run);
 	// };
 }
 
@@ -696,7 +696,7 @@ void dw_brute_meleeev ()
 	}
 	if (t0 || t1)
 	{
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(76208, "brute/meleeswing.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, game::Str (QSTR(76208, "brute/meleeswing.wav")), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
@@ -738,17 +738,17 @@ void dw_brute_melee ()
 	// if(self.cnt) { DW_Seq(176, 185, DW_AI_CHARGE, 6, dw_brute_meleeev, DW_Run); }
 	if (E(G->self)->cnt != 0.0f)
 	{
-		qc::DW_Seq(176.0f, 185.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, 6.0f, G->dw_brute_meleeev.num (), G->DW_Run.num ());
+		qc::DW_Seq(176.0f, 185.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, 6.0f, G->dw_brute_meleeev, G->DW_Run);
 		// };
 		return;
 	}
 	// else         { DW_Seq(186, 198, DW_AI_CHARGE, 4, dw_brute_meleeev, DW_Run); }
-	qc::DW_Seq(186.0f, 198.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, 4.0f, G->dw_brute_meleeev.num (), G->DW_Run.num ());
+	qc::DW_Seq(186.0f, 198.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, 4.0f, G->dw_brute_meleeev, G->DW_Run);
 	// };
 }
 
 // dwell/dw_monsters.qc:211
-void dw_brute_pain (int, float damage)
+void dw_brute_pain (Ent, float damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_brute_pain);
@@ -783,9 +783,9 @@ void dw_brute_pain (int, float damage)
 	{
 		ternary = QSTR(76210, "brute/injure2.wav");
 	}
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, ternary, 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (ternary), 1.0f, G->TRUE_);
 	// DW_Seq(212, 218, DW_AI_NONE, 0, __NULL__, DW_Run);
-	qc::DW_Seq(212.0f, 218.0f, G->cVR_OffHand, 0.0f, QI(0.0f), G->DW_Run.num ());
+	qc::DW_Seq(212.0f, 218.0f, G->cVR_OffHand, 0.0f, game::Fn (QI(0.0f)), G->DW_Run);
 	// };
 }
 
@@ -824,20 +824,20 @@ void dw_brute_die ()
 	{
 		ternary = QSTR(76212, "brute/death2.wav");
 	}
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, ternary, 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (ternary), 1.0f, G->TRUE_);
 	// if(self.health < -150)
 	if (E(G->self)->health < -150.0f)
 	{
 		// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(53745, "player/udeath.wav")), 1.0f, G->TRUE_);
 		// ThrowGib("progs/gib1.mdl", self.health);
-		qc::ThrowGib(QSTR(53702, "progs/gib1.mdl"), E(G->self)->health);
+		qc::ThrowGib(game::Str (QSTR(53702, "progs/gib1.mdl")), E(G->self)->health);
 		// ThrowGib("progs/gib2.mdl", self.health);
-		qc::ThrowGib(QSTR(53703, "progs/gib2.mdl"), E(G->self)->health);
+		qc::ThrowGib(game::Str (QSTR(53703, "progs/gib2.mdl")), E(G->self)->health);
 		// ThrowGib("progs/gib3.mdl", self.health);
-		qc::ThrowGib(QSTR(53704, "progs/gib3.mdl"), E(G->self)->health);
+		qc::ThrowGib(game::Str (QSTR(53704, "progs/gib3.mdl")), E(G->self)->health);
 		// ThrowHead("progs/e2/h_brute.mdl", self.health);
-		qc::ThrowHead(QSTR(76148, "progs/e2/h_brute.mdl"), E(G->self)->health);
+		qc::ThrowHead(game::Str (QSTR(76148, "progs/e2/h_brute.mdl")), E(G->self)->health);
 		// return;
 		return;
 	}
@@ -845,12 +845,12 @@ void dw_brute_die ()
 	t0 = qbi::random() < 0.5f;
 	if (QI(t0))
 	{
-		qc::DW_Seq(199.0f, 211.0f, G->cVR_OffHand, 0.0f, G->dw_brute_dieev.num (), G->DW_Lie.num ());
+		qc::DW_Seq(199.0f, 211.0f, G->cVR_OffHand, 0.0f, G->dw_brute_dieev, G->DW_Lie);
 		// };
 		return;
 	}
 	// else               { DW_Seq(221, 233, DW_AI_NONE, 0, dw_brute_dieev, DW_Lie); }
-	qc::DW_Seq(221.0f, 233.0f, G->cVR_OffHand, 0.0f, G->dw_brute_dieev.num (), G->DW_Lie.num ());
+	qc::DW_Seq(221.0f, 233.0f, G->cVR_OffHand, 0.0f, G->dw_brute_dieev, G->DW_Lie);
 	// };
 }
 
@@ -949,7 +949,7 @@ void dw_exca_stand ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_exca_stand);
 	// void() dw_exca_stand = { DW_Seq(1, 1, DW_AI_STAND, 0, __NULL__, __NULL__); };
-	qc::DW_Seq (1.0f, 1.0f, G->TRUE_, 0.0f, QI (0.0f), QI (0.0f));
+	qc::DW_Seq (1.0f, 1.0f, G->TRUE_, 0.0f, game::Fn (QI (0.0f)), game::Fn (QI (0.0f)));
 }
 
 // dwell/dw_monsters.qc:290
@@ -958,7 +958,7 @@ void dw_exca_walk ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_exca_walk);
 	// void() dw_exca_walk = { DW_Seq(6, 25, DW_AI_WALK, 8, __NULL__, __NULL__); };
-	qc::DW_Seq (6.0f, 25.0f, G->VR_ATT_DAGGER_, 8.0f, QI (0.0f), QI (0.0f));
+	qc::DW_Seq (6.0f, 25.0f, G->VR_ATT_DAGGER_, 8.0f, game::Fn (QI (0.0f)), game::Fn (QI (0.0f)));
 }
 
 // dwell/dw_monsters.qc:291
@@ -967,7 +967,7 @@ void dw_exca_run ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_exca_run);
 	// void() dw_exca_run = { DW_Seq(6, 25, DW_AI_RUN, 16, __NULL__, __NULL__); };
-	qc::DW_Seq (6.0f, 25.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 16.0f, QI (0.0f), QI (0.0f));
+	qc::DW_Seq (6.0f, 25.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 16.0f, game::Fn (QI (0.0f)), game::Fn (QI (0.0f)));
 }
 
 // dwell/dw_monsters.qc:294
@@ -980,7 +980,7 @@ void dw_exca_fireev ()
 	// if(self.frame == 57) { sound(self, CHAN_WEAPON, "exca/ex_fire.wav", 1, ATTN_NORM); }
 	if (self->frame == 57.0f)
 	{
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(76215, "exca/ex_fire.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, game::Str (QSTR(76215, "exca/ex_fire.wav")), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
@@ -992,10 +992,10 @@ void dw_exca_fireev ()
 		// vector org = self.origin + '0 0 35';
 		org = self->origin + glm::vec3(0.0f, 0.0f, 35.0f);
 		// vector dir = normalize(VR_AI_Origin(self.enemy) + '0 0 10' - org);
-		v0 = qc::VR_AI_Origin(QI(self->enemy.bits ())) + glm::vec3(0.0f, 0.0f, 10.0f);
+		v0 = qc::VR_AI_Origin(self->enemy) + glm::vec3(0.0f, 0.0f, 10.0f);
 		dir = qbi::normalize(v0 - org);
 		// DW_Missile(org, dir * 700, "progs/e2/proj_crystal.mdl", 40, 40, 6);
-		qc::DW_Missile(org, dir * 700.0f, QSTR(76216, "progs/e2/proj_crystal.mdl"), 40.0f, 40.0f, 6.0f);
+		qc::DW_Missile(org, dir * 700.0f, game::Str (QSTR(76216, "progs/e2/proj_crystal.mdl")), 40.0f, 40.0f, 6.0f);
 		// };
 		return;
 	}
@@ -1013,7 +1013,7 @@ void dw_exca_missile ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_exca_missile);
 	// void() dw_exca_missile = { DW_Seq(56, 65, DW_AI_FACE, 0, dw_exca_fireev, DW_Run); };
-	qc::DW_Seq (56.0f, 65.0f, G->AID_LAVA_NAILS_, 0.0f, G->dw_exca_fireev.num (), G->DW_Run.num ());
+	qc::DW_Seq (56.0f, 65.0f, G->AID_LAVA_NAILS_, 0.0f, G->dw_exca_fireev, G->DW_Run);
 }
 
 // dwell/dw_monsters.qc:308
@@ -1025,15 +1025,15 @@ void dw_exca_die ()
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// ThrowGib("progs/e2/gib_excavatord.mdl", -100);
-	qc::ThrowGib(QSTR(76217, "progs/e2/gib_excavatord.mdl"), -100.0f);
+	qc::ThrowGib(game::Str (QSTR(76217, "progs/e2/gib_excavatord.mdl")), -100.0f);
 	// ThrowGib("progs/e2/gib_excavatorc.mdl", -100);
-	qc::ThrowGib(QSTR(76218, "progs/e2/gib_excavatorc.mdl"), -100.0f);
+	qc::ThrowGib(game::Str (QSTR(76218, "progs/e2/gib_excavatorc.mdl")), -100.0f);
 	// ThrowGib("progs/e2/gib_excavatorb.mdl", -100);
-	qc::ThrowGib(QSTR(76219, "progs/e2/gib_excavatorb.mdl"), -100.0f);
+	qc::ThrowGib(game::Str (QSTR(76219, "progs/e2/gib_excavatorb.mdl")), -100.0f);
 	// ThrowGib("progs/e2/gib_excavatora.mdl", -100);
-	qc::ThrowGib(QSTR(76220, "progs/e2/gib_excavatora.mdl"), -100.0f);
+	qc::ThrowGib(game::Str (QSTR(76220, "progs/e2/gib_excavatora.mdl")), -100.0f);
 	// sound(self, CHAN_WEAPON, "weapons/r_exp3.wav", 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(55486, "weapons/r_exp3.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, game::Str (QSTR(55486, "weapons/r_exp3.wav")), 1.0f, G->TRUE_);
 	// DW_Boom(self.origin); // (as the Kamikaze's: BecomeExplosion alone drew none)
 	qc::DW_Boom(self->origin);
 	// BecomeExplosion();
@@ -1069,9 +1069,9 @@ void dw_exca_divetouch ()
 		return;
 	}
 	// T_RadiusDamage(self, self, 60, world);
-	qc::T_RadiusDamage(G->self.ofs (), G->self.ofs (), 60.0f, G->world.ofs ());
+	qc::T_RadiusDamage(G->self, G->self, 60.0f, G->world);
 	// Killed(self, self.enemy);
-	qc::Killed(G->self.ofs (), QI(E(G->self)->enemy.bits ()));
+	qc::Killed(G->self, Ent (QI(E(G->self)->enemy.bits ())));
 	// };
 }
 
@@ -1108,7 +1108,7 @@ void dw_exca_diveev ()
 	if (t0 && t1)
 	{
 		// vector want = normalize(VR_AI_Origin(self.enemy) - '0 0 16' - self.origin);
-		v0 = qc::VR_AI_Origin(QI(self->enemy.bits ())) - glm::vec3(0.0f, 0.0f, 16.0f);
+		v0 = qc::VR_AI_Origin(self->enemy) - glm::vec3(0.0f, 0.0f, 16.0f);
 		want = qbi::normalize(v0 - self->origin);
 		// vector have = normalize(self.velocity);
 		have = qbi::normalize(self->velocity);
@@ -1127,7 +1127,7 @@ void dw_exca_diveloop ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_exca_diveloop);
 	// void() dw_exca_diveloop = { DW_Seq(46, 54, DW_AI_NONE, 0, dw_exca_diveev, dw_exca_diveloop); };
-	qc::DW_Seq (46.0f, 54.0f, G->cVR_OffHand, 0.0f, G->dw_exca_diveev.num (), G->dw_exca_diveloop.num ());
+	qc::DW_Seq (46.0f, 54.0f, G->cVR_OffHand, 0.0f, G->dw_exca_diveev, G->dw_exca_diveloop);
 }
 
 // dwell/dw_monsters.qc:347
@@ -1136,7 +1136,7 @@ void dw_exca_dive ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_exca_dive);
 	// sound(self, CHAN_VOICE, "exca/ex_kami.wav", 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(76221, "exca/ex_kami.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(76221, "exca/ex_kami.wav")), 1.0f, G->TRUE_);
 	// self.touch = dw_exca_divetouch;
 	game::self ().set (&qfields::touch, G->dw_exca_divetouch);
 	// self.th_missile = SUB_Null;
@@ -1144,12 +1144,12 @@ void dw_exca_dive ()
 	// self.th_run = dw_exca_dive; // (no way back: it dives on)
 	game::self ().set (&qfields::th_run, G->dw_exca_dive);
 	// DW_Seq(27, 54, DW_AI_FACE, 0, dw_exca_diveev, dw_exca_diveloop);
-	qc::DW_Seq(27.0f, 54.0f, G->AID_LAVA_NAILS_, 0.0f, G->dw_exca_diveev.num (), G->dw_exca_diveloop.num ());
+	qc::DW_Seq(27.0f, 54.0f, G->AID_LAVA_NAILS_, 0.0f, G->dw_exca_diveev, G->dw_exca_diveloop);
 	// };
 }
 
 // dwell/dw_monsters.qc:356
-void dw_exca_pain (int, float damage)
+void dw_exca_pain (Ent, float damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_exca_pain);
@@ -1191,9 +1191,9 @@ void dw_exca_pain (int, float damage)
 	{
 		ternary = QSTR(76223, "exca/ex_pain2.wav");
 	}
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, ternary, 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (ternary), 1.0f, G->TRUE_);
 	// DW_Seq(66, 71, DW_AI_NONE, 0, __NULL__, DW_Run);
-	qc::DW_Seq(66.0f, 71.0f, G->cVR_OffHand, 0.0f, QI(0.0f), G->DW_Run.num ());
+	qc::DW_Seq(66.0f, 71.0f, G->cVR_OffHand, 0.0f, game::Fn (QI(0.0f)), G->DW_Run);
 	// };
 }
 
@@ -1307,7 +1307,7 @@ void dw_kami_die ()
 void dw_kami_reached ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::dw_kami_reached (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::dw_kami_reached (Ent (I(OFS_PARM0)));
 }
 void dw_kami_runev ()
 {
@@ -1324,7 +1324,7 @@ void dw_kami_run ()
 void dw_kami_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::dw_kami_pain (I(OFS_PARM0), F(OFS_PARM1));
+	qc::dw_kami_pain (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void dw_kami_walk ()
@@ -1408,7 +1408,7 @@ void dw_brute_melee ()
 void dw_brute_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::dw_brute_pain (I(OFS_PARM0), F(OFS_PARM1));
+	qc::dw_brute_pain (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void dw_brute_dieev ()
@@ -1492,7 +1492,7 @@ void dw_exca_dive ()
 void dw_exca_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::dw_exca_pain (I(OFS_PARM0), F(OFS_PARM1));
+	qc::dw_exca_pain (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void dw_monster_excavator ()

@@ -2,6 +2,7 @@
 // (Split from game_funcs.h, includes-4: a game file includes the decls headers of the functions it calls, its own
 // group's first; a new function's declaration goes in its file's group: docs/vr-port/CODE_STYLE.md.)
 #pragma once
+#include "../game_types_fwd.h"
 #include <glm/vec3.hpp>
 
 namespace qc
@@ -76,7 +77,7 @@ void ad_elf_pain2 ();
 void ad_elf_pain3 ();
 void ad_elf_pain4 ();
 void ad_elf_pain5 ();
-void ad_elf_pain (int, int, float);
+void ad_elf_pain (game::Ent, game::Ent, float);
 void ad_elf_die1 ();
 void ad_elf_die2 ();
 void ad_elf_die3 ();
@@ -146,7 +147,7 @@ void ad_raind_pain1 ();
 void ad_raind_pain2 ();
 void ad_raind_pain3 ();
 void ad_raind_pain4 ();
-void ad_raind_pain (int, int, float);
+void ad_raind_pain (game::Ent, game::Ent, float);
 void ad_raind_explode ();
 void ad_raind_die ();
 void ad_raind_deadbody ();
@@ -191,7 +192,7 @@ void ad_snowm_pain1 ();
 void ad_snowm_pain2 ();
 void ad_snowm_pain3 ();
 void ad_snowm_pain4 ();
-void ad_snowm_pain (int, int, float);
+void ad_snowm_pain (game::Ent, game::Ent, float);
 void ad_snowm_explode ();
 void ad_snowm_die ();
 void ad_monster_xmas_snowman ();
@@ -255,7 +256,7 @@ void ad_santa_painB2 ();
 void ad_santa_painB3 ();
 void ad_santa_painB4 ();
 void ad_santa_painB5 ();
-void ad_santa_pain (int, int, float);
+void ad_santa_pain (game::Ent, game::Ent, float);
 void ad_santa_die1 ();
 void ad_santa_die2 ();
 void ad_santa_die3 ();

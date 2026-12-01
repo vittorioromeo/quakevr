@@ -398,7 +398,7 @@ float VR_DCTest_Available (float i)
 }
 
 // vr_dmgcredit_test.qc:112
-void VR_DCTest_TargetPain (int, float)
+void VR_DCTest_TargetPain (Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DCTest_TargetPain);
@@ -419,7 +419,7 @@ void VR_DCTest_TargetDie ()
 }
 
 // vr_dmgcredit_test.qc:120
-void VR_DCTest_ClearShots (int p)
+void VR_DCTest_ClearShots (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DCTest_ClearShots);
@@ -436,7 +436,7 @@ void VR_DCTest_ClearShots (int p)
 		n = bi::nextent (Ent (e)).ofs ();
 		// if(e.owner == p && e.touch && e.touch != SUB_Null &&!(e.flags & FL_CLIENT) &&
 		t1 = E(e)->touch.num ();
-		t0 = QI((E(e)->owner.ofs () == p) && QF(t1));
+		t0 = QI((E(e)->owner == p) && QF(t1));
 		if (t0)
 		{
 			t1 = QI(E(e)->touch != G->SUB_Null);
@@ -575,11 +575,11 @@ void VR_DCTest_Fire (float i)
 		qc::VR_ADGun_Ensure(wid);
 	}
 	// VR_WeaponUtil_EntAddWeapon(self, wid);
-	qc::VR_WeaponUtil_EntAddWeapon(G->self.ofs (), wid);
+	qc::VR_WeaponUtil_EntAddWeapon(G->self, wid);
 	// VRGiveEntWeapon(self, h, wid, VR_DCTest_Flags(i), WeaponIdToBaseClipSize(wid));
 	t0 = qc::VR_DCTest_Flags(i);
 	F(OFS_RETURN) = qc::WeaponIdToBaseClipSize(wid);
-	qc::VRGiveEntWeapon(G->self.ofs (), h, wid, t0, F(OFS_RETURN));
+	qc::VRGiveEntWeapon(G->self, h, wid, t0, F(OFS_RETURN));
 	// self.ammo_shells = self.ammo_nails = self.ammo_rockets = self.ammo_cells = 100;
 	game::self ().set (&qfields::ammo_cells, 100.0f);
 	game::self ().set (&qfields::ammo_rockets, 100.0f);
@@ -752,7 +752,7 @@ void VR_DCTest_Think ()
 		// p.velocity = '0 0 0';
 		Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// VR_DCTest_ClearShots(p);
-		qc::VR_DCTest_ClearShots(p);
+		qc::VR_DCTest_ClearShots(Ent (p));
 		// else if(vr_dctest_ticks == 1)
 	}
 	else if (G->vr_dctest_ticks == 1.0f)
@@ -798,7 +798,7 @@ void VR_DCTest_Think ()
 			G->vr_dctest_by = game::Str (QSTR(53425, ""));
 		}
 		// float clip = VRGetEntWeaponClip(p, cVR_MainHand);
-		clip = qc::VRGetEntWeaponClip(p, G->TRUE_);
+		clip = qc::VRGetEntWeaponClip(Ent (p), G->TRUE_);
 		// VR_DCTest_Fire(i);
 		qc::VR_DCTest_Fire(i);
 		// if(cvar_hget(cvarh_developer))
@@ -811,7 +811,7 @@ void VR_DCTest_Think ()
 			v4 = (E(G->self)->muzzlepos * 1.0f) + (E(G->self)->offmuzzlepos * 0.0f);
 			// vr_dctest_target.origin, clip, VRGetEntWeaponClip(p, cVR_MainHand)));
 			v3 = qc::VRGetWeaponFireRotFwd(G->TRUE_);
-			F(OFS_RETURN) = qc::VRGetEntWeaponClip(p, G->TRUE_);
+			F(OFS_RETURN) = qc::VRGetEntWeaponClip(Ent (p), G->TRUE_);
 			bi::dprint (bi::sprintf (QSTRS(71111, "dmgcredit: %s pass %g: muzzle %v aim %v target %v, clip %g -..."), t0, G->vr_dctest_pass, v4, v3, E(G->vr_dctest_target)->origin, clip, F(OFS_RETURN)));
 		}
 		// self = oldSelf;
@@ -902,7 +902,7 @@ void VR_DCTest_Think ()
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
 		// VR_DCTest_ClearShots(p);
-		qc::VR_DCTest_ClearShots(p);
+		qc::VR_DCTest_ClearShots(Ent (p));
 		// p.flags = p.flags - (p.flags & FL_GODMODE) + vr_dctest_godmode;
 		t0 = (E(p)->flags - (float)((int)E(p)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_)) + G->vr_dctest_godmode;
 		Ent (p).set (&qfields::flags, t0);
@@ -949,7 +949,7 @@ void VR_DCTest_Frame ()
 	G->vr_dctest_ticks = 0.0f;
 	G->vr_dctest_pass = 0.0f;
 	// VR_Test_BeginFlags("dmgcredit", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(QSTR(71115, "dmgcredit"), G->TRUE_);
+	qc::VR_Test_BeginFlags(Str (QSTR(71115, "dmgcredit")), G->TRUE_);
 	// vr_dctest_index = 0;
 	G->vr_dctest_index = 0.0f;
 	// vr_dctest_end = VR_DCTEST_COUNT;
@@ -1029,7 +1029,7 @@ void VR_DCTest_Available ()
 void VR_DCTest_TargetPain ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_DCTest_TargetPain (I(OFS_PARM0), F(OFS_PARM1));
+	qc::VR_DCTest_TargetPain (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void VR_DCTest_TargetDie ()
@@ -1041,7 +1041,7 @@ void VR_DCTest_TargetDie ()
 void VR_DCTest_ClearShots ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_DCTest_ClearShots (I(OFS_PARM0));
+	qc::VR_DCTest_ClearShots (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_DCTest_Place ()

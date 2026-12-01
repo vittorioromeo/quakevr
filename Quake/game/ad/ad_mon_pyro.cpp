@@ -137,12 +137,12 @@ void ad_pyro_soundreset ()
 	if (self->ad_attack_finished > G->time)
 	{
 		// sound (self, ad_CHAN_WEAPON, self.noise4, 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->TRUE_, QI(self->noise4.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, self->noise4, 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// else sound (self, ad_CHAN_WEAPON, ad_SOUND_EMPTY, 0, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, G->ad_SOUND_EMPTY, 0.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, Str (G->ad_SOUND_EMPTY), 0.0f, G->TRUE_);
 	// };
 }
 
@@ -486,7 +486,7 @@ void ad_pyroflame_touch ()
 	}
 	if (QF(t0) || t1)
 	{
-		qc::VR_ADGun_FlameScorch(G->self.ofs ());
+		qc::VR_ADGun_FlameScorch(G->self);
 	}
 	// if (other.health < 1) return;
 	if (E(G->other)->health < 1.0f)
@@ -526,7 +526,7 @@ void ad_pyroflame_touch ()
 	if (E(E(G->self)->owner)->ad_classtype == G->ad_CT_MONPYRO)
 	{
 		// ad_ApplyFireDmg(other, ad_DAMAGE_PYROFLAME, ad_DAMAGE_MONFLAME);
-		qc::ad_ApplyFireDmg(G->other.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, G->VR_MELEE_JUMP_);
+		qc::ad_ApplyFireDmg(G->other, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, G->VR_MELEE_JUMP_);
 		// else {
 		// if (other.flags & ad_FL_CLIENT) {
 	}
@@ -535,24 +535,24 @@ void ad_pyroflame_touch ()
 		// if (other.ad_poisoned) ad_T_Damage (other, self, self, ad_DAMAGE_FUMPOISON, ad_DAMARMOR);
 		if (E(G->other)->ad_poisoned != 0.0f)
 		{
-			qc::ad_T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), G->VR_ATT_DAGGER_, G->TRUE_);
+			qc::ad_T_Damage(G->other, G->self, G->self, G->VR_ATT_DAGGER_, G->TRUE_);
 			// else ad_PoisonDeBuff(other);
 		}
 		else
 		{
-			qc::ad_PoisonDeBuff(G->other.ofs ());
+			qc::ad_PoisonDeBuff(G->other);
 			// else {
 			// ad_T_Damage (other, self, self, ad_DAMAGE_MONFLAME, ad_DAMARMOR);
 		}
 	}
 	else
 	{
-		qc::ad_T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), G->VR_MELEE_JUMP_, G->TRUE_);
+		qc::ad_T_Damage(G->other, G->self, G->self, G->VR_MELEE_JUMP_, G->TRUE_);
 		// if (other.flags & ad_FL_MONSTER) VR_ADGun_Poison(other, self, self.owner, cvar("vr_adgun_fumigator_poison"), cvar("vr_adgun_fumigator_poisontime"));
 		if ((float)((int)E(G->other)->flags & (int)G->FL_MONSTER_) != 0.0f)
 		{
 			t0 = QI(bi::cvar (QSTRS(69372, "vr_adgun_fumigator_poison")));
-			qc::VR_ADGun_Poison(G->other.ofs (), G->self.ofs (), QI(E(G->self)->owner.bits ()), QF(t0), bi::cvar (QSTRS(69373, "vr_adgun_fumigator_poisontime")));
+			qc::VR_ADGun_Poison(G->other, G->self, Ent (QI(E(G->self)->owner.bits ())), QF(t0), bi::cvar (QSTRS(69373, "vr_adgun_fumigator_poisontime")));
 		}
 		// VR_Hit_End();
 	}
@@ -569,7 +569,7 @@ void ad_pyroflame_think ()
 	float t0;
 	int t1;
 	// if (VR_ADGun_FlameDoused(self, 0.1)) { remove(self); return; }
-	t0 = qc::VR_ADGun_FlameDoused(G->self.ofs (), 0.100000001f) != 0.0f;
+	t0 = qc::VR_ADGun_FlameDoused(G->self, 0.100000001f) != 0.0f;
 	if (QI(t0))
 	{
 		bi::remove (G->self);
@@ -596,7 +596,7 @@ void ad_pyroflame_think ()
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// VR_ADGun_StreamFx(self, self.owner.ad_classtype != ad_CT_MONPYRO); // Quake VR: our fire with it (vr_ad_enemyguns.qc)
-	qc::VR_ADGun_StreamFx(G->self.ofs (), float(E(self->owner)->ad_classtype != G->ad_CT_MONPYRO));
+	qc::VR_ADGun_StreamFx(G->self, float(E(self->owner)->ad_classtype != G->ad_CT_MONPYRO));
 	// }
 }
 
@@ -612,26 +612,26 @@ void ad_pyroflame_spawn (glm::vec3 ad_org, glm::vec3 ad_dir)
 	// ad_newmis = spawn();
 	G->ad_newmis = Ent (bi::spawn ().ofs ());
 	// ad_newmis.ad_classtype = ad_CT_TEMPSTREAM;
-	Ent (G->ad_newmis).set (&qfields::ad_classtype, G->ad_CT_TEMPSTREAM);
+	G->ad_newmis.set (&qfields::ad_classtype, G->ad_CT_TEMPSTREAM);
 	// ad_newmis.classname = "PBurst";
-	Ent (G->ad_newmis).set (&qfields::classname, game::Str (QSTR(69374, "PBurst")));
+	G->ad_newmis.set (&qfields::classname, game::Str (QSTR(69374, "PBurst")));
 	// ad_newmis.owner = self;
-	Ent (G->ad_newmis).set (&qfields::owner, G->self);
+	G->ad_newmis.set (&qfields::owner, G->self);
 	// ad_newmis.frame = ad_newmis.cnt = 0;
-	Ent (G->ad_newmis).set (&qfields::cnt, 0.0f);
-	Ent (G->ad_newmis).set (&qfields::frame, 0.0f);
+	G->ad_newmis.set (&qfields::cnt, 0.0f);
+	G->ad_newmis.set (&qfields::frame, 0.0f);
 	// if (self.enemy.flags & ad_FL_MONSTER) ad_newmis.movetype = ad_MOVETYPE_FLYMISSILE;
 	if ((float)((int)E(self->enemy)->flags & (int)G->FL_MONSTER_) != 0.0f)
 	{
-		Ent (G->ad_newmis).set (&qfields::movetype, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+		G->ad_newmis.set (&qfields::movetype, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 		// else ad_newmis.movetype = ad_MOVETYPE_FLY; // Standard flame size
 	}
 	else
 	{
-		Ent (G->ad_newmis).set (&qfields::movetype, G->AID_LAVA_NAILS_);
+		G->ad_newmis.set (&qfields::movetype, G->AID_LAVA_NAILS_);
 		// ad_newmis.solid = ad_SOLID_TRIGGER;   // collision, touch required
 	}
-	Ent (G->ad_newmis).set (&qfields::solid, G->TRUE_);
+	G->ad_newmis.set (&qfields::solid, G->TRUE_);
 	// if (self.ad_classtype == ad_CT_MONPYRO) {
 	if (self->ad_classtype == G->ad_CT_MONPYRO)
 	{
@@ -690,12 +690,12 @@ void ad_pyroflame_spawn (glm::vec3 ad_org, glm::vec3 ad_dir)
 	// ad_variance = ad_vecrand(0,10,ad_TRUE); // +/- 10 on all axis
 	ad_variance = qc::ad_vecrand(0.0f, 10.0f, G->TRUE_);
 	// ad_newmis.ad_attack_speed = ad_SPEED_PYROFLAME + ad_skill * ad_SPEED_PYROSKILL;
-	Ent (G->ad_newmis).set (&qfields::ad_attack_speed, G->VR_THROW_MISSILE_SPEED_ + (G->ad_skill * G->MG3_BASE_HEALTH_));
+	G->ad_newmis.set (&qfields::ad_attack_speed, G->VR_THROW_MISSILE_SPEED_ + (G->ad_skill * G->MG3_BASE_HEALTH_));
 	// ad_newmis.movedir = (ad_dir * ad_newmis.ad_attack_speed) + '0 0 -50' + ad_variance;
 	v0 = ((ad_dir * E(G->ad_newmis)->ad_attack_speed) + glm::vec3(0.0f, 0.0f, -50.0f)) + ad_variance;
-	Ent (G->ad_newmis).set (&qfields::movedir, v0);
+	G->ad_newmis.set (&qfields::movedir, v0);
 	// ad_newmis.velocity = ad_newmis.movedir;
-	Ent (G->ad_newmis).set (&qfields::velocity, E(G->ad_newmis)->movedir);
+	G->ad_newmis.set (&qfields::velocity, E(G->ad_newmis)->movedir);
 	// ad_roll = 350 + random() * 20;
 	t0 = QI(qbi::random() * 20.0f);
 	ad_roll = 350.0f + QF(t0);
@@ -705,16 +705,16 @@ void ad_pyroflame_spawn (glm::vec3 ad_org, glm::vec3 ad_dir)
 	// if (ad_engine == ad_ENG_DPEXT) ad_newmis.effects = ad_newmis.effects + ad_EF_NOSHADOW;
 	if (G->ad_engine == G->VR_ATT_DAGGER_)
 	{
-		Ent (G->ad_newmis).set (&qfields::effects, E(G->ad_newmis)->effects + G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
+		G->ad_newmis.set (&qfields::effects, E(G->ad_newmis)->effects + G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
 	}
 	// ad_newmis.nextthink = time + 0.1;
-	Ent (G->ad_newmis).set (&qfields::nextthink, G->time + 0.100000001f);
+	G->ad_newmis.set (&qfields::nextthink, G->time + 0.100000001f);
 	// ad_newmis.think = ad_pyroflame_think;
-	Ent (G->ad_newmis).set (&qfields::think, G->ad_pyroflame_think);
+	G->ad_newmis.set (&qfields::think, G->ad_pyroflame_think);
 	// ad_newmis.touch = ad_pyroflame_touch;
-	Ent (G->ad_newmis).set (&qfields::touch, G->ad_pyroflame_touch);
+	G->ad_newmis.set (&qfields::touch, G->ad_pyroflame_touch);
 	// VR_ADGun_StreamFx(ad_newmis, self.ad_classtype != ad_CT_MONPYRO);
-	qc::VR_ADGun_StreamFx(G->ad_newmis.ofs (), float(self->ad_classtype != G->ad_CT_MONPYRO));
+	qc::VR_ADGun_StreamFx(G->ad_newmis, float(self->ad_classtype != G->ad_CT_MONPYRO));
 	// VR_ADGun_StreamMuzzle(ad_org, ad_dir, self.ad_classtype != ad_CT_MONPYRO, pointcontents(ad_org) <= ad_CONTENT_WATER);
 	t0 = QI(self->ad_classtype != G->ad_CT_MONPYRO);
 	qc::VR_ADGun_StreamMuzzle(ad_org, ad_dir, QF(t0), float(bi::pointcontents (ad_org) <= G->CONTENT_WATER_));
@@ -786,7 +786,7 @@ void ad_pyro_atk3 ()
 	QCPP_STATE(35.0f, G->ad_pyro_atk4);
 	qc::ad_ai_face();
 	// sound (self, ad_CHAN_WEAPON, self.noise3, 1, ad_ATTN_NORM); // ON
-	qc::sound(G->self.ofs (), G->TRUE_, QI(self->noise3.bits ()), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, self->noise3, 1.0f, G->TRUE_);
 	// ad_pyro_fire();
 	qc::ad_pyro_fire();
 	// self.ad_attack_finished = time + 0.3;
@@ -813,7 +813,7 @@ void ad_pyro_atk4 ()
 	if (!QI(t0))
 	{
 		// (ad_range(self.enemy) == ad_RANGE_MELEE && self.enemy.health > 0) )
-		F(OFS_RETURN) = qc::ad_range(QI(self->enemy.bits ()));
+		F(OFS_RETURN) = qc::ad_range(self->enemy);
 		t1 = F(OFS_RETURN) == G->cVR_OffHand;
 		if (QI(t1))
 		{
@@ -846,7 +846,7 @@ void ad_pyro_atk5 ()
 	F(OFS_PARM4) = G->TRUE_;
 	QCPP_CALL(578517, 5, qct::sound);
 	// ad_SUB_CheckRefire (ad_pyro_atk1);
-	qc::ad_SUB_CheckRefire (G->ad_pyro_atk1.num ());
+	qc::ad_SUB_CheckRefire (G->ad_pyro_atk1);
 	// };
 }
 
@@ -1004,7 +1004,7 @@ void ad_pyro_painc8 ()
 }
 
 // ad/ad_mon_pyro.qc:280
-void ad_pyro_pain (int, int ad_attacker, float ad_damage)
+void ad_pyro_pain (Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pyro_pain);
@@ -1021,12 +1021,12 @@ void ad_pyro_pain (int, int ad_attacker, float ad_damage)
 		// if (self.lip < 0.5) sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
 		if (self->lip < 0.5f)
 		{
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_pain_sound.bits ()), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
 			// else sound (self, ad_CHAN_VOICE, self.ad_pain_sound2, 1, ad_ATTN_NORM);
 		}
 		else
 		{
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_pain_sound2.bits ()), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, self->ad_pain_sound2, 1.0f, G->TRUE_);
 			// if (self.ad_pain_check == 1) {
 		}
 		if (self->ad_pain_check == 1.0f)
@@ -1328,7 +1328,7 @@ void ad_pyro_die ()
 	if (!QI(E(G->self)->ad_gibbed))
 	{
 		// sound (self, ad_CHAN_VOICE, "enforcer/death1.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55588, "enforcer/death1.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(55588, "enforcer/death1.wav")), 1.0f, G->TRUE_);
 		// if (random() > 0.5) ad_pyro_die1 ();
 		t0 = qbi::random() > 0.5f;
 		if (QI(t0))
@@ -1998,7 +1998,7 @@ void ad_pyro_painc8 ()
 void ad_pyro_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_pyro_pain (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	qc::ad_pyro_pain (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void ad_pyro_die1 ()

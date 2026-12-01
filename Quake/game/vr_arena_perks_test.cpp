@@ -264,7 +264,7 @@ void VR_APK_SetDefaults ()
 }
 
 // vr_arena_perks_test.qc:67
-void VR_APK_Check (float ok, int what)
+void VR_APK_Check (float ok, Str what)
 {
 	const FnFrame frame (fnum::VR_APK_Check);
 	// void(float ok, string what) VR_APK_Check = { VR_Test_Check(ok, what); }; // (`arena_perks: FAIL <what>`)
@@ -287,7 +287,7 @@ void VR_APK_End ()
 	// if(ar_mgr) { ar_mgr.ark_taken = ark_t_taken0; } // (the run's perks are the test's, not the player's)
 	if (G->ar_mgr)
 	{
-		Ent (G->ar_mgr).set (&qfields::ark_taken, G->ark_t_taken0);
+		G->ar_mgr.set (&qfields::ark_taken, G->ark_t_taken0);
 	}
 	// if(ar_mgr) { VR_ARK_CloseOffer(); }               // (a test's cards never left holding the arena)
 	if (G->ar_mgr)
@@ -381,28 +381,28 @@ void VR_APK2_OfferChecks ()
 	float t1 = F(87732); // (read before written on a path: the VM's slot)
 	float serial, later, i, t0;
 	// VR_APK_Check(VR_ARK_CardCount() == 3, "a boss wave's clear offers three cards");
-	qc::VR_APK_Check(float(qc::VR_ARK_CardCount() == 3.0f), QSTR(75025, "a boss wave's clear offers three cards"));
+	qc::VR_APK_Check(float(qc::VR_ARK_CardCount() == 3.0f), Str (QSTR(75025, "a boss wave's clear offers three cards")));
 	// VR_APK_Check(VR_ARK_CardSerial() > 0, "and the offer is open for the panel to show");
-	qc::VR_APK_Check(float(qc::VR_ARK_CardSerial() > 0.0f), QSTR(75026, "and the offer is open for the panel to show"));
+	qc::VR_APK_Check(float(qc::VR_ARK_CardSerial() > 0.0f), Str (QSTR(75026, "and the offer is open for the panel to show")));
 	// VR_APK_Check(VR_APK_BadCard() == 0, "the three are apart: another perk each, a picture each, none already taken");
-	qc::VR_APK_Check(float(qc::VR_APK_BadCard() == 0.0f), QSTR(75027, "the three are apart: another perk each, a picture each, none..."));
+	qc::VR_APK_Check(float(qc::VR_APK_BadCard() == 0.0f), Str (QSTR(75027, "the three are apart: another perk each, a picture each, none...")));
 	// VR_APK_Check((VR_APK2_CardBits() != 0) && VR_ARK_CountTaken() == 0, "an offer standing takes nothing by itself");
 	t0 = qc::VR_APK2_CardBits() != 0.0f;
 	if (QI(t0))
 	{
 		t1 = qc::VR_ARK_CountTaken() == 0.0f;
 	}
-	qc::VR_APK_Check(float(t0 && t1), QSTR(75028, "an offer standing takes nothing by itself"));
+	qc::VR_APK_Check(float(t0 && t1), Str (QSTR(75028, "an offer standing takes nothing by itself")));
 	// VR_APK_Check(VR_ARK_OfferTurn(5) != VR_ARK_OfferTurn(10), "a later boss turns to another three");
 	t0 = qc::VR_ARK_OfferTurn(5.0f);
-	qc::VR_APK_Check(float(t0 != qc::VR_ARK_OfferTurn(10.0f)), QSTR(75029, "a later boss turns to another three"));
+	qc::VR_APK_Check(float(t0 != qc::VR_ARK_OfferTurn(10.0f)), Str (QSTR(75029, "a later boss turns to another three")));
 	// VR_APK_Check(VR_ARK_CardBit(-1) == 0 && VR_ARK_CardBit(3) == 0, "there is no card past the offer's");
 	t0 = qc::VR_ARK_CardBit(-1.0f) == 0.0f;
 	if (QI(t0))
 	{
 		t1 = qc::VR_ARK_CardBit(3.0f) == 0.0f;
 	}
-	qc::VR_APK_Check(float(t0 && t1), QSTR(75030, "there is no card past the offer's"));
+	qc::VR_APK_Check(float(t0 && t1), Str (QSTR(75030, "there is no card past the offer's")));
 	// float serial = VR_ARK_CardSerial();
 	serial = qc::VR_ARK_CardSerial();
 	// VR_ARK_Take(ARK_QUAD);
@@ -412,19 +412,19 @@ void VR_APK2_OfferChecks ()
 	// float later = VR_APK2_CardBits();
 	later = qc::VR_APK2_CardBits();
 	// VR_APK_Check(VR_ARK_CardCount() == 3, "a new offer replaces the cards open, it does not add to them");
-	qc::VR_APK_Check(float(qc::VR_ARK_CardCount() == 3.0f), QSTR(75031, "a new offer replaces the cards open, it does not add to them"));
+	qc::VR_APK_Check(float(qc::VR_ARK_CardCount() == 3.0f), Str (QSTR(75031, "a new offer replaces the cards open, it does not add to them")));
 	// VR_APK_Check(VR_ARK_CardSerial() > serial, "and it is a new offer for the panel (placed in front again)");
-	qc::VR_APK_Check(float(qc::VR_ARK_CardSerial() > serial), QSTR(75032, "and it is a new offer for the panel (placed in front again)"));
+	qc::VR_APK_Check(float(qc::VR_ARK_CardSerial() > serial), Str (QSTR(75032, "and it is a new offer for the panel (placed in front again)")));
 	// VR_APK_Check((later & ARK_QUAD) == 0, "a perk this run took is not offered again");
-	qc::VR_APK_Check(float((float)((int)later & (int)G->TRUE_) == 0.0f), QSTR(75033, "a perk this run took is not offered again"));
+	qc::VR_APK_Check(float((float)((int)later & (int)G->TRUE_) == 0.0f), Str (QSTR(75033, "a perk this run took is not offered again")));
 	// VR_APK_Check(later != 0, "and it still offers three");
-	qc::VR_APK_Check(float(later != 0.0f), QSTR(75034, "and it still offers three"));
+	qc::VR_APK_Check(float(later != 0.0f), Str (QSTR(75034, "and it still offers three")));
 	// cvar_set("vr_arena_perks", "0");
 	bi::cvar_set (QSTRS(51579, "vr_arena_perks"), QSTRS(53525, "0"));
 	// VR_ARK_Offer(15);
 	qc::VR_ARK_Offer(15.0f);
 	// VR_APK_Check(VR_ARK_CardCount() == 0, "vr_arena_perks 0: a boss wave's clear offers nothing");
-	qc::VR_APK_Check(float(qc::VR_ARK_CardCount() == 0.0f), QSTR(75035, "vr_arena_perks 0: a boss wave's clear offers nothing"));
+	qc::VR_APK_Check(float(qc::VR_ARK_CardCount() == 0.0f), Str (QSTR(75035, "vr_arena_perks 0: a boss wave's clear offers nothing")));
 	// cvar_set("vr_arena_perks", "1");
 	bi::cvar_set (QSTRS(51579, "vr_arena_perks"), QSTRS(54853, "1"));
 	// cvar_set("vr_arena_perk_count", "2");
@@ -432,7 +432,7 @@ void VR_APK2_OfferChecks ()
 	// VR_ARK_Offer(20);
 	qc::VR_ARK_Offer(20.0f);
 	// VR_APK_Check(VR_ARK_CardCount() == 2, "vr_arena_perk_count says how many cards are offered");
-	qc::VR_APK_Check(float(qc::VR_ARK_CardCount() == 2.0f), QSTR(75036, "vr_arena_perk_count says how many cards are offered"));
+	qc::VR_APK_Check(float(qc::VR_ARK_CardCount() == 2.0f), Str (QSTR(75036, "vr_arena_perk_count says how many cards are offered")));
 	// cvar_set("vr_arena_perk_count", "3");
 	bi::cvar_set (QSTRS(51578, "vr_arena_perk_count"), QSTRS(54890, "3"));
 	// for(i = 0; i < ARK_POOL_N; i++) { VR_ARK_Take(VR_ARK_PoolBit(i)); }
@@ -447,9 +447,9 @@ void VR_APK2_OfferChecks ()
 	// VR_ARK_Offer(25);
 	qc::VR_ARK_Offer(25.0f);
 	// VR_APK_Check(VR_ARK_CardCount() == 0, "a run that took every perk is offered nothing");
-	qc::VR_APK_Check(float(qc::VR_ARK_CardCount() == 0.0f), QSTR(75037, "a run that took every perk is offered nothing"));
+	qc::VR_APK_Check(float(qc::VR_ARK_CardCount() == 0.0f), Str (QSTR(75037, "a run that took every perk is offered nothing")));
 	// ar_mgr.ark_taken = 0;
-	Ent (G->ar_mgr).set (&qfields::ark_taken, 0.0f);
+	G->ar_mgr.set (&qfields::ark_taken, 0.0f);
 	// VR_ARK_CloseOffer();
 	qc::VR_ARK_CloseOffer();
 	// }
@@ -469,33 +469,33 @@ void VR_APK2_PickChecks ()
 	// float chosen = VR_ARK_CardBit(1);
 	chosen = qc::VR_ARK_CardBit(1.0f);
 	// VR_APK_Check(!VR_ARK_CardPick(n), "a pick past the last card takes nothing");
-	qc::VR_APK_Check(float(!qc::VR_ARK_CardPick(n)), QSTR(75038, "a pick past the last card takes nothing"));
+	qc::VR_APK_Check(float(!qc::VR_ARK_CardPick(n)), Str (QSTR(75038, "a pick past the last card takes nothing")));
 	// VR_APK_Check(VR_ARK_CountTaken() == 0 && VR_ARK_CardCount() == n, "and leaves the offer open");
 	t0 = qc::VR_ARK_CountTaken() == 0.0f;
 	if (QI(t0))
 	{
 		t1 = qc::VR_ARK_CardCount() == n;
 	}
-	qc::VR_APK_Check(float(t0 && t1), QSTR(75039, "and leaves the offer open"));
+	qc::VR_APK_Check(float(t0 && t1), Str (QSTR(75039, "and leaves the offer open")));
 	// VR_APK_Check(VR_ARK_CardPick(1), "picking a card takes");
-	qc::VR_APK_Check(qc::VR_ARK_CardPick(1.0f), QSTR(75040, "picking a card takes"));
+	qc::VR_APK_Check(qc::VR_ARK_CardPick(1.0f), Str (QSTR(75040, "picking a card takes")));
 	// VR_APK_Check(VR_ARK_Has(chosen), "picking a card takes its perk");
-	qc::VR_APK_Check(qc::VR_ARK_Has(chosen), QSTR(75041, "picking a card takes its perk"));
+	qc::VR_APK_Check(qc::VR_ARK_Has(chosen), Str (QSTR(75041, "picking a card takes its perk")));
 	// VR_APK_Check(VR_ARK_CountTaken() == 1, "and exactly one perk: the choice is one of three");
-	qc::VR_APK_Check(float(qc::VR_ARK_CountTaken() == 1.0f), QSTR(75042, "and exactly one perk: the choice is one of three"));
+	qc::VR_APK_Check(float(qc::VR_ARK_CountTaken() == 1.0f), Str (QSTR(75042, "and exactly one perk: the choice is one of three")));
 	// VR_APK_Check(ar_mgr.ark_taken == chosen, "the perks not chosen stay untaken");
-	qc::VR_APK_Check(float(E(G->ar_mgr)->ark_taken == chosen), QSTR(75043, "the perks not chosen stay untaken"));
+	qc::VR_APK_Check(float(E(G->ar_mgr)->ark_taken == chosen), Str (QSTR(75043, "the perks not chosen stay untaken")));
 	// VR_APK_Check(VR_ARK_CardCount() == 0 && VR_ARK_CardSerial() == 0, "the cards go with it");
 	t0 = qc::VR_ARK_CardCount() == 0.0f;
 	if (QI(t0))
 	{
 		t1 = qc::VR_ARK_CardSerial() == 0.0f;
 	}
-	qc::VR_APK_Check(float(t0 && t1), QSTR(75044, "the cards go with it"));
+	qc::VR_APK_Check(float(t0 && t1), Str (QSTR(75044, "the cards go with it")));
 	// VR_APK_Check(!VR_ARK_CardPick(0), "and a second pick of the same offer takes nothing");
-	qc::VR_APK_Check(float(!qc::VR_ARK_CardPick(0.0f)), QSTR(75045, "and a second pick of the same offer takes nothing"));
+	qc::VR_APK_Check(float(!qc::VR_ARK_CardPick(0.0f)), Str (QSTR(75045, "and a second pick of the same offer takes nothing")));
 	// VR_APK_Check(VR_ARK_CountTaken() == 1, "one perk still");
-	qc::VR_APK_Check(float(qc::VR_ARK_CountTaken() == 1.0f), QSTR(75046, "one perk still"));
+	qc::VR_APK_Check(float(qc::VR_ARK_CountTaken() == 1.0f), Str (QSTR(75046, "one perk still")));
 	// VR_ARK_CloseOffer();
 	qc::VR_ARK_CloseOffer();
 	// }
@@ -512,7 +512,7 @@ void VR_APK2_Begin ()
 	if (!G->ar_mgr)
 	{
 		// VR_APK_Check(FALSE, "the arena's director is not in this map (vr_arena 1 before the map, or vrarena)");
-		qc::VR_APK_Check(G->cVR_OffHand, QSTR(75047, "the arena's director is not in this map (vr_arena 1 before t..."));
+		qc::VR_APK_Check(G->cVR_OffHand, Str (QSTR(75047, "the arena's director is not in this map (vr_arena 1 before t...")));
 		// VR_APK_End();
 		qc::VR_APK_End();
 		// return;
@@ -521,7 +521,7 @@ void VR_APK2_Begin ()
 	// VR_ARK_CloseOffer();
 	qc::VR_ARK_CloseOffer();
 	// ar_mgr.ark_taken = 0;
-	Ent (G->ar_mgr).set (&qfields::ark_taken, 0.0f);
+	G->ar_mgr.set (&qfields::ark_taken, 0.0f);
 	// VR_ARK_Offer(5); // (the fifth boss cleared)
 	qc::VR_ARK_Offer(5.0f);
 	// }
@@ -591,9 +591,9 @@ void VR_APK1_Pool ()
 		i = i + 1.0f;
 	}
 	// VR_APK_Check(distinct, "the pool holds seven distinct perks");
-	qc::VR_APK_Check(distinct, QSTR(75048, "the pool holds seven distinct perks"));
+	qc::VR_APK_Check(distinct, Str (QSTR(75048, "the pool holds seven distinct perks")));
 	// VR_APK_Check(VR_ARK_PoolBit(ARK_POOL_N) == 0, "the pool has nothing past its last rung");
-	qc::VR_APK_Check(float(qc::VR_ARK_PoolBit(G->FL_CLIENT_) == 0.0f), QSTR(75049, "the pool has nothing past its last rung"));
+	qc::VR_APK_Check(float(qc::VR_ARK_PoolBit(G->FL_CLIENT_) == 0.0f), Str (QSTR(75049, "the pool has nothing past its last rung")));
 	// float named = TRUE;
 	named = G->TRUE_;
 	// for(i = 0; i < ARK_POOL_N; i++)
@@ -642,7 +642,7 @@ void VR_APK1_Pool ()
 		i = i + 1.0f;
 	}
 	// VR_APK_Check(named, "every perk is named, described, and wears a model no other perk wears");
-	qc::VR_APK_Check(named, QSTR(75050, "every perk is named, described, and wears a model no other p..."));
+	qc::VR_APK_Check(named, Str (QSTR(75050, "every perk is named, described, and wears a model no other p...")));
 	// float coloured = TRUE;
 	coloured = G->TRUE_;
 	// for(i = 0; i < ARK_POOL_N; i++)
@@ -689,28 +689,28 @@ void VR_APK1_Pool ()
 		i = i + 1.0f;
 	}
 	// VR_APK_Check(coloured, "every perk's card has a colour no other card has, and text that fits a card");
-	qc::VR_APK_Check(coloured, QSTR(75051, "every perk's card has a colour no other card has, and text t..."));
+	qc::VR_APK_Check(coloured, Str (QSTR(75051, "every perk's card has a colour no other card has, and text t...")));
 	// cvar_set("vr_arena_perk_count", "9");
 	bi::cvar_set (QSTRS(51578, "vr_arena_perk_count"), QSTRS(62970, "9"));
 	// VR_APK_Check(VR_ARK_Opt_Count() == ARK_POOL_N, "the offer count is clamped to the pool's size");
 	F(OFS_RETURN) = qc::VR_ARK_Opt_Count();
-	qc::VR_APK_Check(float(F(OFS_RETURN) == G->FL_CLIENT_), QSTR(75052, "the offer count is clamped to the pool's size"));
+	qc::VR_APK_Check(float(F(OFS_RETURN) == G->FL_CLIENT_), Str (QSTR(75052, "the offer count is clamped to the pool's size")));
 	// cvar_set("vr_arena_perk_count", "0");
 	bi::cvar_set (QSTRS(51578, "vr_arena_perk_count"), QSTRS(53525, "0"));
 	// VR_APK_Check(VR_ARK_Opt_Count() == 1, "at least one perk is offered");
-	qc::VR_APK_Check(float(qc::VR_ARK_Opt_Count() == 1.0f), QSTR(75053, "at least one perk is offered"));
+	qc::VR_APK_Check(float(qc::VR_ARK_Opt_Count() == 1.0f), Str (QSTR(75053, "at least one perk is offered")));
 	// cvar_set("vr_arena_perk_count", "3");
 	bi::cvar_set (QSTRS(51578, "vr_arena_perk_count"), QSTRS(54890, "3"));
 	// VR_APK_Check(VR_ARK_Opt_Count() == 3, "three perks are offered by default");
-	qc::VR_APK_Check(float(qc::VR_ARK_Opt_Count() == 3.0f), QSTR(75054, "three perks are offered by default"));
+	qc::VR_APK_Check(float(qc::VR_ARK_Opt_Count() == 3.0f), Str (QSTR(75054, "three perks are offered by default")));
 	// cvar_set("vr_arena_perks", "0");
 	bi::cvar_set (QSTRS(51579, "vr_arena_perks"), QSTRS(53525, "0"));
 	// VR_APK_Check(!VR_ARK_Opt_On(), "vr_arena_perks 0 turns the offer off");
-	qc::VR_APK_Check(float(!qc::VR_ARK_Opt_On()), QSTR(75055, "vr_arena_perks 0 turns the offer off"));
+	qc::VR_APK_Check(float(!qc::VR_ARK_Opt_On()), Str (QSTR(75055, "vr_arena_perks 0 turns the offer off")));
 	// cvar_set("vr_arena_perks", "1");
 	bi::cvar_set (QSTRS(51579, "vr_arena_perks"), QSTRS(54853, "1"));
 	// VR_APK_Check(VR_ARK_Opt_On(), "vr_arena_perks 1 (the default) leaves the offer on");
-	qc::VR_APK_Check(qc::VR_ARK_Opt_On(), QSTR(75056, "vr_arena_perks 1 (the default) leaves the offer on"));
+	qc::VR_APK_Check(qc::VR_ARK_Opt_On(), Str (QSTR(75056, "vr_arena_perks 1 (the default) leaves the offer on")));
 	// }
 }
 
@@ -721,26 +721,26 @@ void VR_APK1_State ()
 	const FnFrame frame (fnum::VR_APK1_State);
 	float i;
 	// ar_mgr.ark_taken = 0;
-	Ent (G->ar_mgr).set (&qfields::ark_taken, 0.0f);
+	G->ar_mgr.set (&qfields::ark_taken, 0.0f);
 	// VR_APK_Check(!VR_ARK_Has(ARK_QUAD), "a fresh run has taken no perk");
-	qc::VR_APK_Check(float(!qc::VR_ARK_Has(G->TRUE_)), QSTR(75057, "a fresh run has taken no perk"));
+	qc::VR_APK_Check(float(!qc::VR_ARK_Has(G->TRUE_)), Str (QSTR(75057, "a fresh run has taken no perk")));
 	// VR_APK_Check(VR_ARK_CountTaken() == 0, "a fresh run counts no perk taken");
-	qc::VR_APK_Check(float(qc::VR_ARK_CountTaken() == 0.0f), QSTR(75058, "a fresh run counts no perk taken"));
+	qc::VR_APK_Check(float(qc::VR_ARK_CountTaken() == 0.0f), Str (QSTR(75058, "a fresh run counts no perk taken")));
 	// VR_APK_Check(VR_ARK_CountLeft() == ARK_POOL_N, "a fresh run may offer every perk in the pool");
 	F(OFS_RETURN) = qc::VR_ARK_CountLeft();
-	qc::VR_APK_Check(float(F(OFS_RETURN) == G->FL_CLIENT_), QSTR(75059, "a fresh run may offer every perk in the pool"));
+	qc::VR_APK_Check(float(F(OFS_RETURN) == G->FL_CLIENT_), Str (QSTR(75059, "a fresh run may offer every perk in the pool")));
 	// VR_APK_Check(VR_ARK_Take(ARK_QUAD), "a perk can be taken");
-	qc::VR_APK_Check(qc::VR_ARK_Take(G->TRUE_), QSTR(75060, "a perk can be taken"));
+	qc::VR_APK_Check(qc::VR_ARK_Take(G->TRUE_), Str (QSTR(75060, "a perk can be taken")));
 	// VR_APK_Check(VR_ARK_Has(ARK_QUAD), "the director keeps the perk the player took");
-	qc::VR_APK_Check(qc::VR_ARK_Has(G->TRUE_), QSTR(75061, "the director keeps the perk the player took"));
+	qc::VR_APK_Check(qc::VR_ARK_Has(G->TRUE_), Str (QSTR(75061, "the director keeps the perk the player took")));
 	// VR_APK_Check(!VR_ARK_Take(ARK_QUAD), "the same perk is not taken twice");
-	qc::VR_APK_Check(float(!qc::VR_ARK_Take(G->TRUE_)), QSTR(75062, "the same perk is not taken twice"));
+	qc::VR_APK_Check(float(!qc::VR_ARK_Take(G->TRUE_)), Str (QSTR(75062, "the same perk is not taken twice")));
 	// VR_APK_Check(VR_ARK_CountTaken() == 1, "and the run holds exactly one");
-	qc::VR_APK_Check(float(qc::VR_ARK_CountTaken() == 1.0f), QSTR(75063, "and the run holds exactly one"));
+	qc::VR_APK_Check(float(qc::VR_ARK_CountTaken() == 1.0f), Str (QSTR(75063, "and the run holds exactly one")));
 	// VR_APK_Check(!VR_ARK_CanOffer(ARK_QUAD), "a perk already taken is not offered again");
-	qc::VR_APK_Check(float(!qc::VR_ARK_CanOffer(G->TRUE_)), QSTR(75064, "a perk already taken is not offered again"));
+	qc::VR_APK_Check(float(!qc::VR_ARK_CanOffer(G->TRUE_)), Str (QSTR(75064, "a perk already taken is not offered again")));
 	// VR_APK_Check(VR_ARK_CanOffer(ARK_FEED), "a perk not taken still may be offered");
-	qc::VR_APK_Check(qc::VR_ARK_CanOffer(G->QVR_VRBITS0_MAINHAND_PREVGRABBING_), QSTR(75065, "a perk not taken still may be offered"));
+	qc::VR_APK_Check(qc::VR_ARK_CanOffer(G->QVR_VRBITS0_MAINHAND_PREVGRABBING_), Str (QSTR(75065, "a perk not taken still may be offered")));
 	// for(i = 0; i < ARK_POOL_N; i++) { VR_ARK_Take(VR_ARK_PoolBit(i)); }
 	i = 0.0f;
 	for (;;)
@@ -751,7 +751,7 @@ void VR_APK1_State ()
 		i = i + 1.0f;
 	}
 	// VR_APK_Check(VR_ARK_CountLeft() == 0, "a run that took every perk has nothing left to offer");
-	qc::VR_APK_Check(float(qc::VR_ARK_CountLeft() == 0.0f), QSTR(75066, "a run that took every perk has nothing left to offer"));
+	qc::VR_APK_Check(float(qc::VR_ARK_CountLeft() == 0.0f), Str (QSTR(75066, "a run that took every perk has nothing left to offer")));
 	// }
 }
 
@@ -800,7 +800,7 @@ void VR_APK3_Save ()
 	// ark_t_items0 = ark_t_p.items;
 	G->ark_t_items0 = E(G->ark_t_p)->items;
 	// ark_t_shells0 = VR_AmmoUtil_GetAmmoCountByAmmoId(ark_t_p, AID_SHELLS);
-	G->ark_t_shells0 = qc::VR_AmmoUtil_GetAmmoCountByAmmoId (G->ark_t_p.ofs (), G->TRUE_);
+	G->ark_t_shells0 = qc::VR_AmmoUtil_GetAmmoCountByAmmoId (G->ark_t_p, G->TRUE_);
 	// ark_t_quad0 = ark_t_p.super_damage_finished;
 	G->ark_t_quad0 = E(G->ark_t_p)->super_damage_finished;
 	// }
@@ -819,22 +819,22 @@ void VR_APK3_Restore ()
 		return;
 	}
 	// ark_t_p.armorvalue = ark_t_armor0;
-	Ent (G->ark_t_p).set (&qfields::armorvalue, G->ark_t_armor0);
+	G->ark_t_p.set (&qfields::armorvalue, G->ark_t_armor0);
 	// ark_t_p.items = ark_t_items0;
-	Ent (G->ark_t_p).set (&qfields::items, G->ark_t_items0);
+	G->ark_t_p.set (&qfields::items, G->ark_t_items0);
 	// ark_t_p.max_health = ark_t_max0;
-	Ent (G->ark_t_p).set (&qfields::max_health, G->ark_t_max0);
+	G->ark_t_p.set (&qfields::max_health, G->ark_t_max0);
 	// ark_t_p.health = ark_t_health0;
-	Ent (G->ark_t_p).set (&qfields::health, G->ark_t_health0);
+	G->ark_t_p.set (&qfields::health, G->ark_t_health0);
 	// if(ark_t_p.max_health > 0 && ark_t_p.health > ark_t_p.max_health) { ark_t_p.health = ark_t_p.max_health; }
 	if (E(G->ark_t_p)->max_health > 0.0f && E(G->ark_t_p)->health > E(G->ark_t_p)->max_health)
 	{
-		Ent (G->ark_t_p).set (&qfields::health, E(G->ark_t_p)->max_health);
+		G->ark_t_p.set (&qfields::health, E(G->ark_t_p)->max_health);
 	}
 	// VR_AmmoUtil_SetAmmoCountByAmmoId(ark_t_p, AID_SHELLS, ark_t_shells0);
-	qc::VR_AmmoUtil_SetAmmoCountByAmmoId(G->ark_t_p.ofs (), G->TRUE_, G->ark_t_shells0);
+	qc::VR_AmmoUtil_SetAmmoCountByAmmoId(G->ark_t_p, G->TRUE_, G->ark_t_shells0);
 	// ark_t_p.super_damage_finished = ark_t_quad0;
-	Ent (G->ark_t_p).set (&qfields::super_damage_finished, G->ark_t_quad0);
+	G->ark_t_p.set (&qfields::super_damage_finished, G->ark_t_quad0);
 	// ark_t_saved = 0;
 	G->ark_t_saved = 0.0f;
 	// }
@@ -857,7 +857,7 @@ float VR_APK_Near (float xA, float xB)
 }
 
 // vr_arena_perks_test.qc:327
-void VR_APK3_Kill (int e, int by, float xKind)
+void VR_APK3_Kill (Ent e, Ent by, float xKind)
 {
 	const FnFrame frame (fnum::VR_APK3_Kill);
 	// VR_Hit_Begin(xKind, -1, '0 0 0', '0 0 0');
@@ -876,32 +876,32 @@ void VR_APK3_Off ()
 	const FnFrame frame (fnum::VR_APK3_Off);
 	int t0;
 	// ar_mgr.ark_taken = 0;
-	Ent (G->ar_mgr).set (&qfields::ark_taken, 0.0f);
+	G->ar_mgr.set (&qfields::ark_taken, 0.0f);
 	// ark_t_p.armorvalue = 0;
-	Ent (G->ark_t_p).set (&qfields::armorvalue, 0.0f);
+	G->ark_t_p.set (&qfields::armorvalue, 0.0f);
 	// VR_ARK_ArmorBonus(ark_t_p, 100);
-	qc::VR_ARK_ArmorBonus(G->ark_t_p.ofs (), 100.0f);
+	qc::VR_ARK_ArmorBonus(G->ark_t_p, 100.0f);
 	// VR_APK_Check(ark_t_p.armorvalue == 0, "with no perk taken picked up armour is worth what it always was");
-	qc::VR_APK_Check(float(E(G->ark_t_p)->armorvalue == 0.0f), QSTR(75067, "with no perk taken picked up armour is worth what it always ..."));
+	qc::VR_APK_Check(float(E(G->ark_t_p)->armorvalue == 0.0f), Str (QSTR(75067, "with no perk taken picked up armour is worth what it always ...")));
 	// ark_t_p.health = 50;
-	Ent (G->ark_t_p).set (&qfields::health, 50.0f);
+	G->ark_t_p.set (&qfields::health, 50.0f);
 	// VR_ARK_Decap(world, ark_t_p, 1);
-	qc::VR_ARK_Decap(G->world.ofs (), G->ark_t_p.ofs (), 1.0f);
+	qc::VR_ARK_Decap(G->world, G->ark_t_p, 1.0f);
 	// VR_APK_Check(ark_t_p.health == 50, "with no perk taken a beheading heals nobody");
-	qc::VR_APK_Check(float(E(G->ark_t_p)->health == 50.0f), QSTR(75068, "with no perk taken a beheading heals nobody"));
+	qc::VR_APK_Check(float(E(G->ark_t_p)->health == 50.0f), Str (QSTR(75068, "with no perk taken a beheading heals nobody")));
 	// ark_t_p.super_damage_finished = 0;
-	Ent (G->ark_t_p).set (&qfields::super_damage_finished, 0.0f);
+	G->ark_t_p.set (&qfields::super_damage_finished, 0.0f);
 	// VR_APK3_Kill(world, ark_t_p, QVR_HITKIND_MELEE);
-	qc::VR_APK3_Kill(G->world.ofs (), G->ark_t_p.ofs (), G->TRUE_);
+	qc::VR_APK3_Kill(G->world, G->ark_t_p, G->TRUE_);
 	// VR_APK_Check(ark_t_p.health == 50, "with no perk taken a hand kill heals nobody");
-	qc::VR_APK_Check(float(E(G->ark_t_p)->health == 50.0f), QSTR(75069, "with no perk taken a hand kill heals nobody"));
+	qc::VR_APK_Check(float(E(G->ark_t_p)->health == 50.0f), Str (QSTR(75069, "with no perk taken a hand kill heals nobody")));
 	// VR_APK_Check(ark_t_p.super_damage_finished == 0, "with no perk taken a hand kill gives no quad");
-	qc::VR_APK_Check(float(E(G->ark_t_p)->super_damage_finished == 0.0f), QSTR(75070, "with no perk taken a hand kill gives no quad"));
+	qc::VR_APK_Check(float(E(G->ark_t_p)->super_damage_finished == 0.0f), Str (QSTR(75070, "with no perk taken a hand kill gives no quad")));
 	// VR_APK_Check(!VR_ARK_Kept(), "with no perk taken the arena's gun cap is as set");
-	qc::VR_APK_Check(float(!qc::VR_ARK_Kept()), QSTR(75071, "with no perk taken the arena's gun cap is as set"));
+	qc::VR_APK_Check(float(!qc::VR_ARK_Kept()), Str (QSTR(75071, "with no perk taken the arena's gun cap is as set")));
 	// VR_APK_Check(ark_t_p.max_health == VR_MaxHealth(ark_t_p), "with no perk taken health tops at what it always did");
 	t0 = QI(E(G->ark_t_p)->max_health);
-	qc::VR_APK_Check(float(QF(t0) == qc::VR_MaxHealth(G->ark_t_p.ofs ())), QSTR(75072, "with no perk taken health tops at what it always did"));
+	qc::VR_APK_Check(float(QF(t0) == qc::VR_MaxHealth(G->ark_t_p)), Str (QSTR(75072, "with no perk taken health tops at what it always did")));
 	// }
 }
 
@@ -911,37 +911,37 @@ void VR_APK3_Quad ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_APK3_Quad);
 	// ar_mgr.ark_taken = ARK_QUAD;
-	Ent (G->ar_mgr).set (&qfields::ark_taken, G->TRUE_);
+	G->ar_mgr.set (&qfields::ark_taken, G->TRUE_);
 	// ark_t_p.super_damage_finished = 0;
-	Ent (G->ark_t_p).set (&qfields::super_damage_finished, 0.0f);
+	G->ark_t_p.set (&qfields::super_damage_finished, 0.0f);
 	// VR_APK3_Kill(world, ark_t_p, QVR_HITKIND_MELEE);
-	qc::VR_APK3_Kill(G->world.ofs (), G->ark_t_p.ofs (), G->TRUE_);
+	qc::VR_APK3_Kill(G->world, G->ark_t_p, G->TRUE_);
 	// VR_APK_Check(ark_t_p.super_damage_finished > time, "Quad Strike: a foe killed with the hands brings the quad");
-	qc::VR_APK_Check(float(E(G->ark_t_p)->super_damage_finished > G->time), QSTR(75073, "Quad Strike: a foe killed with the hands brings the quad"));
+	qc::VR_APK_Check(float(E(G->ark_t_p)->super_damage_finished > G->time), Str (QSTR(75073, "Quad Strike: a foe killed with the hands brings the quad")));
 	// VR_APK_Check(VR_APK_Near(ark_t_p.super_damage_finished - time, ARK_QUAD_SECS), "and it lasts 2 seconds, no longer");
-	qc::VR_APK_Check(qc::VR_APK_Near(E(G->ark_t_p)->super_damage_finished - G->time, G->VR_ATT_DAGGER_), QSTR(75074, "and it lasts 2 seconds, no longer"));
+	qc::VR_APK_Check(qc::VR_APK_Near(E(G->ark_t_p)->super_damage_finished - G->time, G->VR_ATT_DAGGER_), Str (QSTR(75074, "and it lasts 2 seconds, no longer")));
 	// VR_APK_Check(ark_t_p.super_time == 1, "and it is the shipped quad the arena borrows");
-	qc::VR_APK_Check(float(E(G->ark_t_p)->super_time == 1.0f), QSTR(75075, "and it is the shipped quad the arena borrows"));
+	qc::VR_APK_Check(float(E(G->ark_t_p)->super_time == 1.0f), Str (QSTR(75075, "and it is the shipped quad the arena borrows")));
 	// ark_t_p.super_damage_finished = 0;
-	Ent (G->ark_t_p).set (&qfields::super_damage_finished, 0.0f);
+	G->ark_t_p.set (&qfields::super_damage_finished, 0.0f);
 	// VR_APK3_Kill(world, ark_t_p, QVR_HITKIND_SHOT);
-	qc::VR_APK3_Kill(G->world.ofs (), G->ark_t_p.ofs (), G->AID_LAVA_NAILS_);
+	qc::VR_APK3_Kill(G->world, G->ark_t_p, G->AID_LAVA_NAILS_);
 	// VR_APK_Check(ark_t_p.super_damage_finished == 0, "Quad Strike: a kill that was not a swing of a hand gives nothing");
-	qc::VR_APK_Check(float(E(G->ark_t_p)->super_damage_finished == 0.0f), QSTR(75076, "Quad Strike: a kill that was not a swing of a hand gives not..."));
+	qc::VR_APK_Check(float(E(G->ark_t_p)->super_damage_finished == 0.0f), Str (QSTR(75076, "Quad Strike: a kill that was not a swing of a hand gives not...")));
 	// ark_t_p.super_damage_finished = 0;
-	Ent (G->ark_t_p).set (&qfields::super_damage_finished, 0.0f);
+	G->ark_t_p.set (&qfields::super_damage_finished, 0.0f);
 	// VR_APK3_Kill(world, world, QVR_HITKIND_MELEE);
-	qc::VR_APK3_Kill(G->world.ofs (), G->world.ofs (), G->TRUE_);
+	qc::VR_APK3_Kill(G->world, G->world, G->TRUE_);
 	// VR_APK_Check(ark_t_p.super_damage_finished == 0, "Quad Strike: a foe another foe killed is nobody's perk");
-	qc::VR_APK_Check(float(E(G->ark_t_p)->super_damage_finished == 0.0f), QSTR(75077, "Quad Strike: a foe another foe killed is nobody's perk"));
+	qc::VR_APK_Check(float(E(G->ark_t_p)->super_damage_finished == 0.0f), Str (QSTR(75077, "Quad Strike: a foe another foe killed is nobody's perk")));
 	// ark_t_p.super_damage_finished = time + 25; // (a picked-up Quad Damage with 25 s left)
-	Ent (G->ark_t_p).set (&qfields::super_damage_finished, G->time + 25.0f);
+	G->ark_t_p.set (&qfields::super_damage_finished, G->time + 25.0f);
 	// VR_APK3_Kill(world, ark_t_p, QVR_HITKIND_MELEE);
-	qc::VR_APK3_Kill(G->world.ofs (), G->ark_t_p.ofs (), G->TRUE_);
+	qc::VR_APK3_Kill(G->world, G->ark_t_p, G->TRUE_);
 	// VR_APK_Check(VR_APK_Near(ark_t_p.super_damage_finished - time, 25), "Quad Strike never cuts a longer quad short");
-	qc::VR_APK_Check(qc::VR_APK_Near(E(G->ark_t_p)->super_damage_finished - G->time, 25.0f), QSTR(75078, "Quad Strike never cuts a longer quad short"));
+	qc::VR_APK_Check(qc::VR_APK_Near(E(G->ark_t_p)->super_damage_finished - G->time, 25.0f), Str (QSTR(75078, "Quad Strike never cuts a longer quad short")));
 	// ark_t_p.super_damage_finished = 0;
-	Ent (G->ark_t_p).set (&qfields::super_damage_finished, 0.0f);
+	G->ark_t_p.set (&qfields::super_damage_finished, 0.0f);
 	// ark_t_quad_at = time + ARK_QUAD_SECS + 0.5; // (measured again once its 2 seconds are past)
 	G->ark_t_quad_at = (G->time + G->VR_ATT_DAGGER_) + 0.5f;
 	// }
@@ -953,7 +953,7 @@ void VR_APK3_QuadLate ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_APK3_QuadLate);
 	// VR_APK_Check(ark_t_p.super_damage_finished <= time, "Quad Strike: and it is gone again 2 seconds later");
-	qc::VR_APK_Check(float(E(G->ark_t_p)->super_damage_finished <= G->time), QSTR(75079, "Quad Strike: and it is gone again 2 seconds later"));
+	qc::VR_APK_Check(float(E(G->ark_t_p)->super_damage_finished <= G->time), Str (QSTR(75079, "Quad Strike: and it is gone again 2 seconds later")));
 	// }
 }
 
@@ -963,39 +963,39 @@ void VR_APK3_Feed ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_APK3_Feed);
 	// ar_mgr.ark_taken = ARK_FEED;
-	Ent (G->ar_mgr).set (&qfields::ark_taken, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
+	G->ar_mgr.set (&qfields::ark_taken, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
 	// ar_mgr.ark_feed_at = 0;
-	Ent (G->ar_mgr).set (&qfields::ark_feed_at, 0.0f);
+	G->ar_mgr.set (&qfields::ark_feed_at, 0.0f);
 	// ark_t_p.health = 50;
-	Ent (G->ark_t_p).set (&qfields::health, 50.0f);
+	G->ark_t_p.set (&qfields::health, 50.0f);
 	// VR_APK3_Kill(world, ark_t_p, QVR_HITKIND_SHOT);
-	qc::VR_APK3_Kill(G->world.ofs (), G->ark_t_p.ofs (), G->AID_LAVA_NAILS_);
+	qc::VR_APK3_Kill(G->world, G->ark_t_p, G->AID_LAVA_NAILS_);
 	// VR_APK_Check(ark_t_p.health == 55, "Feeder: a kill restores 5 health");
-	qc::VR_APK_Check(float(E(G->ark_t_p)->health == 55.0f), QSTR(75080, "Feeder: a kill restores 5 health"));
+	qc::VR_APK_Check(float(E(G->ark_t_p)->health == 55.0f), Str (QSTR(75080, "Feeder: a kill restores 5 health")));
 	// VR_APK3_Kill(world, ark_t_p, QVR_HITKIND_SHOT);
-	qc::VR_APK3_Kill(G->world.ofs (), G->ark_t_p.ofs (), G->AID_LAVA_NAILS_);
+	qc::VR_APK3_Kill(G->world, G->ark_t_p, G->AID_LAVA_NAILS_);
 	// VR_APK_Check(ark_t_p.health == 55, "Feeder: and no more than once a second");
-	qc::VR_APK_Check(float(E(G->ark_t_p)->health == 55.0f), QSTR(75081, "Feeder: and no more than once a second"));
+	qc::VR_APK_Check(float(E(G->ark_t_p)->health == 55.0f), Str (QSTR(75081, "Feeder: and no more than once a second")));
 	// ar_mgr.ark_feed_at = time + 1;
-	Ent (G->ar_mgr).set (&qfields::ark_feed_at, G->time + 1.0f);
+	G->ar_mgr.set (&qfields::ark_feed_at, G->time + 1.0f);
 	// VR_APK3_Kill(world, ark_t_p, QVR_HITKIND_SHOT);
-	qc::VR_APK3_Kill(G->world.ofs (), G->ark_t_p.ofs (), G->AID_LAVA_NAILS_);
+	qc::VR_APK3_Kill(G->world, G->ark_t_p, G->AID_LAVA_NAILS_);
 	// VR_APK_Check(ark_t_p.health == 55, "Feeder: the next kill waits for its second");
-	qc::VR_APK_Check(float(E(G->ark_t_p)->health == 55.0f), QSTR(75082, "Feeder: the next kill waits for its second"));
+	qc::VR_APK_Check(float(E(G->ark_t_p)->health == 55.0f), Str (QSTR(75082, "Feeder: the next kill waits for its second")));
 	// ar_mgr.ark_feed_at = time;
-	Ent (G->ar_mgr).set (&qfields::ark_feed_at, G->time);
+	G->ar_mgr.set (&qfields::ark_feed_at, G->time);
 	// VR_APK3_Kill(world, ark_t_p, QVR_HITKIND_SHOT);
-	qc::VR_APK3_Kill(G->world.ofs (), G->ark_t_p.ofs (), G->AID_LAVA_NAILS_);
+	qc::VR_APK3_Kill(G->world, G->ark_t_p, G->AID_LAVA_NAILS_);
 	// VR_APK_Check(ark_t_p.health == 60, "Feeder: once its second is past a kill restores 5 again");
-	qc::VR_APK_Check(float(E(G->ark_t_p)->health == 60.0f), QSTR(75083, "Feeder: once its second is past a kill restores 5 again"));
+	qc::VR_APK_Check(float(E(G->ark_t_p)->health == 60.0f), Str (QSTR(75083, "Feeder: once its second is past a kill restores 5 again")));
 	// ark_t_p.health = ark_t_p.max_health - 2;
-	Ent (G->ark_t_p).set (&qfields::health, E(G->ark_t_p)->max_health - 2.0f);
+	G->ark_t_p.set (&qfields::health, E(G->ark_t_p)->max_health - 2.0f);
 	// ar_mgr.ark_feed_at = time; // (the last kill is the cap check, not the gap: let it feed)
-	Ent (G->ar_mgr).set (&qfields::ark_feed_at, G->time);
+	G->ar_mgr.set (&qfields::ark_feed_at, G->time);
 	// VR_APK3_Kill(world, ark_t_p, QVR_HITKIND_SHOT);
-	qc::VR_APK3_Kill(G->world.ofs (), G->ark_t_p.ofs (), G->AID_LAVA_NAILS_);
+	qc::VR_APK3_Kill(G->world, G->ark_t_p, G->AID_LAVA_NAILS_);
 	// VR_APK_Check(ark_t_p.health == ark_t_p.max_health, "Feeder: never past what health tops at");
-	qc::VR_APK_Check(float(E(G->ark_t_p)->health == E(G->ark_t_p)->max_health), QSTR(75084, "Feeder: never past what health tops at"));
+	qc::VR_APK_Check(float(E(G->ark_t_p)->health == E(G->ark_t_p)->max_health), Str (QSTR(75084, "Feeder: never past what health tops at")));
 	// }
 }
 
@@ -1005,25 +1005,25 @@ void VR_APK3_Snap ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_APK3_Snap);
 	// ar_mgr.ark_taken = ARK_SNAP;
-	Ent (G->ar_mgr).set (&qfields::ark_taken, G->VR_ATT_DAGGER_);
+	G->ar_mgr.set (&qfields::ark_taken, G->VR_ATT_DAGGER_);
 	// ark_t_p.health = 50;
-	Ent (G->ark_t_p).set (&qfields::health, 50.0f);
+	G->ark_t_p.set (&qfields::health, 50.0f);
 	// VR_ARK_Decap(world, ark_t_p, 1);
-	qc::VR_ARK_Decap(G->world.ofs (), G->ark_t_p.ofs (), 1.0f);
+	qc::VR_ARK_Decap(G->world, G->ark_t_p, 1.0f);
 	// VR_APK_Check(ark_t_p.health == 70, "Neck Snapper: a foe beheaded restores 20 health");
-	qc::VR_APK_Check(float(E(G->ark_t_p)->health == 70.0f), QSTR(75085, "Neck Snapper: a foe beheaded restores 20 health"));
+	qc::VR_APK_Check(float(E(G->ark_t_p)->health == 70.0f), Str (QSTR(75085, "Neck Snapper: a foe beheaded restores 20 health")));
 	// ark_t_p.health = ark_t_p.max_health - 5;
-	Ent (G->ark_t_p).set (&qfields::health, E(G->ark_t_p)->max_health - 5.0f);
+	G->ark_t_p.set (&qfields::health, E(G->ark_t_p)->max_health - 5.0f);
 	// VR_ARK_Decap(world, ark_t_p, 1);
-	qc::VR_ARK_Decap(G->world.ofs (), G->ark_t_p.ofs (), 1.0f);
+	qc::VR_ARK_Decap(G->world, G->ark_t_p, 1.0f);
 	// VR_APK_Check(ark_t_p.health == ark_t_p.max_health, "Neck Snapper: never past what health tops at");
-	qc::VR_APK_Check(float(E(G->ark_t_p)->health == E(G->ark_t_p)->max_health), QSTR(75086, "Neck Snapper: never past what health tops at"));
+	qc::VR_APK_Check(float(E(G->ark_t_p)->health == E(G->ark_t_p)->max_health), Str (QSTR(75086, "Neck Snapper: never past what health tops at")));
 	// ark_t_p.health = 50;
-	Ent (G->ark_t_p).set (&qfields::health, 50.0f);
+	G->ark_t_p.set (&qfields::health, 50.0f);
 	// VR_ARK_Decap(world, world, 1);
-	qc::VR_ARK_Decap(G->world.ofs (), G->world.ofs (), 1.0f);
+	qc::VR_ARK_Decap(G->world, G->world, 1.0f);
 	// VR_APK_Check(ark_t_p.health == 50, "Neck Snapper: a foe beheaded by someone who is not a player heals nobody");
-	qc::VR_APK_Check(float(E(G->ark_t_p)->health == 50.0f), QSTR(75087, "Neck Snapper: a foe beheaded by someone who is not a player ..."));
+	qc::VR_APK_Check(float(E(G->ark_t_p)->health == 50.0f), Str (QSTR(75087, "Neck Snapper: a foe beheaded by someone who is not a player ...")));
 	// }
 }
 
@@ -1033,23 +1033,23 @@ void VR_APK3_Iron ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_APK3_Iron);
 	// ar_mgr.ark_taken = ARK_IRON;
-	Ent (G->ar_mgr).set (&qfields::ark_taken, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	G->ar_mgr.set (&qfields::ark_taken, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// ark_t_p.armorvalue = 0;
-	Ent (G->ark_t_p).set (&qfields::armorvalue, 0.0f);
+	G->ark_t_p.set (&qfields::armorvalue, 0.0f);
 	// VR_ARK_ArmorBonus(ark_t_p, 100);
-	qc::VR_ARK_ArmorBonus(G->ark_t_p.ofs (), 100.0f);
+	qc::VR_ARK_ArmorBonus(G->ark_t_p, 100.0f);
 	// VR_APK_Check(ark_t_p.armorvalue == 125, "Iron Skin: green armour is worth 125, not 100");
-	qc::VR_APK_Check(float(E(G->ark_t_p)->armorvalue == 125.0f), QSTR(75088, "Iron Skin: green armour is worth 125, not 100"));
+	qc::VR_APK_Check(float(E(G->ark_t_p)->armorvalue == 125.0f), Str (QSTR(75088, "Iron Skin: green armour is worth 125, not 100")));
 	// VR_ARK_ArmorBonus(ark_t_p, 150);
-	qc::VR_ARK_ArmorBonus(G->ark_t_p.ofs (), 150.0f);
+	qc::VR_ARK_ArmorBonus(G->ark_t_p, 150.0f);
 	// VR_APK_Check(ark_t_p.armorvalue == 175, "Iron Skin: yellow armour is worth 175, not 150");
-	qc::VR_APK_Check(float(E(G->ark_t_p)->armorvalue == 175.0f), QSTR(75089, "Iron Skin: yellow armour is worth 175, not 150"));
+	qc::VR_APK_Check(float(E(G->ark_t_p)->armorvalue == 175.0f), Str (QSTR(75089, "Iron Skin: yellow armour is worth 175, not 150")));
 	// VR_ARK_ArmorBonus(ark_t_p, 200);
-	qc::VR_ARK_ArmorBonus(G->ark_t_p.ofs (), 200.0f);
+	qc::VR_ARK_ArmorBonus(G->ark_t_p, 200.0f);
 	// VR_APK_Check(ark_t_p.armorvalue == 225, "Iron Skin: red armour is worth 225, not 200");
-	qc::VR_APK_Check(float(E(G->ark_t_p)->armorvalue == 225.0f), QSTR(75090, "Iron Skin: red armour is worth 225, not 200"));
+	qc::VR_APK_Check(float(E(G->ark_t_p)->armorvalue == 225.0f), Str (QSTR(75090, "Iron Skin: red armour is worth 225, not 200")));
 	// VR_APK_Check(ark_t_p.armorvalue - 200 == ARK_IRON_ARM, "Iron Skin: never more than 25 past what the armour is worth");
-	qc::VR_APK_Check(float((E(G->ark_t_p)->armorvalue - 200.0f) == G->IID_ROCKETS_), QSTR(75091, "Iron Skin: never more than 25 past what the armour is worth"));
+	qc::VR_APK_Check(float((E(G->ark_t_p)->armorvalue - 200.0f) == G->IID_ROCKETS_), Str (QSTR(75091, "Iron Skin: never more than 25 past what the armour is worth")));
 	// }
 }
 
@@ -1060,34 +1060,34 @@ void VR_APK3_Wind ()
 	const FnFrame frame (fnum::VR_APK3_Wind);
 	int t0;
 	// ar_mgr.ark_taken = ARK_WIND;
-	Ent (G->ar_mgr).set (&qfields::ark_taken, G->FL_CLIENT_);
+	G->ar_mgr.set (&qfields::ark_taken, G->FL_CLIENT_);
 	// ark_t_p.max_health = VR_MaxHealth(ark_t_p);
-	F(OFS_RETURN) = qc::VR_MaxHealth(G->ark_t_p.ofs ());
-	Ent (G->ark_t_p).set (&qfields::max_health, F(OFS_RETURN));
+	F(OFS_RETURN) = qc::VR_MaxHealth(G->ark_t_p);
+	G->ark_t_p.set (&qfields::max_health, F(OFS_RETURN));
 	// VR_ARK_SecondWind();
 	qc::VR_ARK_SecondWind();
 	// VR_APK_Check(ark_t_p.max_health == VR_MaxHealth(ark_t_p) + ARK_WIND_HP, "Second Wind: health reaches 15 past its normal top");
 	t0 = QI(E(G->ark_t_p)->max_health);
-	F(OFS_RETURN) = qc::VR_MaxHealth(G->ark_t_p.ofs ());
-	qc::VR_APK_Check(float(QF(t0) == (F(OFS_RETURN) + G->VR_GRAB_AMMO_POUCH_)), QSTR(75092, "Second Wind: health reaches 15 past its normal top"));
+	F(OFS_RETURN) = qc::VR_MaxHealth(G->ark_t_p);
+	qc::VR_APK_Check(float(QF(t0) == (F(OFS_RETURN) + G->VR_GRAB_AMMO_POUCH_)), Str (QSTR(75092, "Second Wind: health reaches 15 past its normal top")));
 	// VR_ARK_SecondWind();
 	qc::VR_ARK_SecondWind();
 	// VR_APK_Check(ark_t_p.max_health == VR_MaxHealth(ark_t_p) + ARK_WIND_HP, "Second Wind: and does not creep up when said again");
 	t0 = QI(E(G->ark_t_p)->max_health);
-	F(OFS_RETURN) = qc::VR_MaxHealth(G->ark_t_p.ofs ());
-	qc::VR_APK_Check(float(QF(t0) == (F(OFS_RETURN) + G->VR_GRAB_AMMO_POUCH_)), QSTR(75093, "Second Wind: and does not creep up when said again"));
+	F(OFS_RETURN) = qc::VR_MaxHealth(G->ark_t_p);
+	qc::VR_APK_Check(float(QF(t0) == (F(OFS_RETURN) + G->VR_GRAB_AMMO_POUCH_)), Str (QSTR(75093, "Second Wind: and does not creep up when said again")));
 	// ark_t_p.max_health = VR_MaxHealth(ark_t_p); // (as if a fresh level: back to the ordinary top, and full)
-	F(OFS_RETURN) = qc::VR_MaxHealth(G->ark_t_p.ofs ());
-	Ent (G->ark_t_p).set (&qfields::max_health, F(OFS_RETURN));
+	F(OFS_RETURN) = qc::VR_MaxHealth(G->ark_t_p);
+	G->ark_t_p.set (&qfields::max_health, F(OFS_RETURN));
 	// ark_t_p.health = VR_MaxHealth(ark_t_p);
-	F(OFS_RETURN) = qc::VR_MaxHealth(G->ark_t_p.ofs ());
-	Ent (G->ark_t_p).set (&qfields::health, F(OFS_RETURN));
+	F(OFS_RETURN) = qc::VR_MaxHealth(G->ark_t_p);
+	G->ark_t_p.set (&qfields::health, F(OFS_RETURN));
 	// VR_ARK_SecondWind();
 	qc::VR_ARK_SecondWind();
 	// VR_APK_Check(ark_t_p.health == VR_MaxHealth(ark_t_p) + ARK_WIND_HP, "Second Wind: full at the old top comes up with it");
 	t0 = QI(E(G->ark_t_p)->health);
-	F(OFS_RETURN) = qc::VR_MaxHealth(G->ark_t_p.ofs ());
-	qc::VR_APK_Check(float(QF(t0) == (F(OFS_RETURN) + G->VR_GRAB_AMMO_POUCH_)), QSTR(75094, "Second Wind: full at the old top comes up with it"));
+	F(OFS_RETURN) = qc::VR_MaxHealth(G->ark_t_p);
+	qc::VR_APK_Check(float(QF(t0) == (F(OFS_RETURN) + G->VR_GRAB_AMMO_POUCH_)), Str (QSTR(75094, "Second Wind: full at the old top comes up with it")));
 	// }
 }
 
@@ -1097,37 +1097,37 @@ void VR_APK3_Quart ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_APK3_Quart);
 	// ar_mgr.ark_taken = ARK_QUART;
-	Ent (G->ar_mgr).set (&qfields::ark_taken, G->FL_MONSTER_);
+	G->ar_mgr.set (&qfields::ark_taken, G->FL_MONSTER_);
 	// ark_t_p.items = IT_SHOTGUN;
-	Ent (G->ark_t_p).set (&qfields::items, G->TRUE_);
+	G->ark_t_p.set (&qfields::items, G->TRUE_);
 	// VR_AmmoUtil_SetAmmoCountByAmmoId(ark_t_p, AID_SHELLS, 10);
-	qc::VR_AmmoUtil_SetAmmoCountByAmmoId(G->ark_t_p.ofs (), G->TRUE_, 10.0f);
+	qc::VR_AmmoUtil_SetAmmoCountByAmmoId(G->ark_t_p, G->TRUE_, 10.0f);
 	// VR_APK_Check(VR_ARK_Quartermaster(ark_t_p) == ARK_QUART_AMMO, "Quartermaster: 15 rounds for a wave cleared");
-	F(OFS_RETURN) = qc::VR_ARK_Quartermaster(G->ark_t_p.ofs ());
-	qc::VR_APK_Check(float(F(OFS_RETURN) == G->VR_GRAB_AMMO_POUCH_), QSTR(75095, "Quartermaster: 15 rounds for a wave cleared"));
+	F(OFS_RETURN) = qc::VR_ARK_Quartermaster(G->ark_t_p);
+	qc::VR_APK_Check(float(F(OFS_RETURN) == G->VR_GRAB_AMMO_POUCH_), Str (QSTR(75095, "Quartermaster: 15 rounds for a wave cleared")));
 	// VR_APK_Check(VR_AmmoUtil_GetAmmoCountByAmmoId(ark_t_p, AID_SHELLS) == 25, "Quartermaster: and the rounds are in the player");
-	qc::VR_APK_Check(float(qc::VR_AmmoUtil_GetAmmoCountByAmmoId(G->ark_t_p.ofs (), G->TRUE_) == 25.0f), QSTR(75096, "Quartermaster: and the rounds are in the player"));
+	qc::VR_APK_Check(float(qc::VR_AmmoUtil_GetAmmoCountByAmmoId(G->ark_t_p, G->TRUE_) == 25.0f), Str (QSTR(75096, "Quartermaster: and the rounds are in the player")));
 	// VR_AmmoUtil_SetAmmoCountByAmmoId(ark_t_p, AID_SHELLS, VR_MaxAmmo(ark_t_p, AID_SHELLS));
-	F(OFS_RETURN) = qc::VR_MaxAmmo(G->ark_t_p.ofs (), G->TRUE_);
-	qc::VR_AmmoUtil_SetAmmoCountByAmmoId(G->ark_t_p.ofs (), G->TRUE_, F(OFS_RETURN));
+	F(OFS_RETURN) = qc::VR_MaxAmmo(G->ark_t_p, G->TRUE_);
+	qc::VR_AmmoUtil_SetAmmoCountByAmmoId(G->ark_t_p, G->TRUE_, F(OFS_RETURN));
 	// VR_APK_Check(VR_ARK_Quartermaster(ark_t_p) == 0, "Quartermaster: nothing for a player already carrying all he may");
-	qc::VR_APK_Check(float(qc::VR_ARK_Quartermaster(G->ark_t_p.ofs ()) == 0.0f), QSTR(75097, "Quartermaster: nothing for a player already carrying all he ..."));
+	qc::VR_APK_Check(float(qc::VR_ARK_Quartermaster(G->ark_t_p) == 0.0f), Str (QSTR(75097, "Quartermaster: nothing for a player already carrying all he ...")));
 	// VR_AmmoUtil_SetAmmoCountByAmmoId(ark_t_p, AID_SHELLS, 10);
-	qc::VR_AmmoUtil_SetAmmoCountByAmmoId(G->ark_t_p.ofs (), G->TRUE_, 10.0f);
+	qc::VR_AmmoUtil_SetAmmoCountByAmmoId(G->ark_t_p, G->TRUE_, 10.0f);
 	// ark_t_p.items = 0;
-	Ent (G->ark_t_p).set (&qfields::items, 0.0f);
+	G->ark_t_p.set (&qfields::items, 0.0f);
 	// VR_APK_Check(VR_ARK_Quartermaster(ark_t_p) == 0, "Quartermaster: nothing for ammunition no gun of his uses");
-	qc::VR_APK_Check(float(qc::VR_ARK_Quartermaster(G->ark_t_p.ofs ()) == 0.0f), QSTR(75098, "Quartermaster: nothing for ammunition no gun of his uses"));
+	qc::VR_APK_Check(float(qc::VR_ARK_Quartermaster(G->ark_t_p) == 0.0f), Str (QSTR(75098, "Quartermaster: nothing for ammunition no gun of his uses")));
 	// ark_t_p.items = IT_SHOTGUN;
-	Ent (G->ark_t_p).set (&qfields::items, G->TRUE_);
+	G->ark_t_p.set (&qfields::items, G->TRUE_);
 	// VR_AmmoUtil_SetAmmoCountByAmmoId(ark_t_p, AID_SHELLS, 10);
-	qc::VR_AmmoUtil_SetAmmoCountByAmmoId(G->ark_t_p.ofs (), G->TRUE_, 10.0f);
+	qc::VR_AmmoUtil_SetAmmoCountByAmmoId(G->ark_t_p, G->TRUE_, 10.0f);
 	// VR_ARK_WaveDone(3); // (an ordinary wave: no boss, so no cards either)
 	qc::VR_ARK_WaveDone(3.0f);
 	// VR_APK_Check(VR_AmmoUtil_GetAmmoCountByAmmoId(ark_t_p, AID_SHELLS) == 25, "Quartermaster: a wave's clear is what hands it out");
-	qc::VR_APK_Check(float(qc::VR_AmmoUtil_GetAmmoCountByAmmoId(G->ark_t_p.ofs (), G->TRUE_) == 25.0f), QSTR(75099, "Quartermaster: a wave's clear is what hands it out"));
+	qc::VR_APK_Check(float(qc::VR_AmmoUtil_GetAmmoCountByAmmoId(G->ark_t_p, G->TRUE_) == 25.0f), Str (QSTR(75099, "Quartermaster: a wave's clear is what hands it out")));
 	// VR_APK_Check(VR_ARK_CardCount() == 0, "and an ordinary wave clear still offers nothing");
-	qc::VR_APK_Check(float(qc::VR_ARK_CardCount() == 0.0f), QSTR(75100, "and an ordinary wave clear still offers nothing"));
+	qc::VR_APK_Check(float(qc::VR_ARK_CardCount() == 0.0f), Str (QSTR(75100, "and an ordinary wave clear still offers nothing")));
 	// }
 }
 
@@ -1138,25 +1138,25 @@ void VR_APK3_Spoils ()
 	const FnFrame frame (fnum::VR_APK3_Spoils);
 	float gun0;
 	// ar_mgr.ark_taken = ARK_SPOIL;
-	Ent (G->ar_mgr).set (&qfields::ark_taken, G->QVR_VRBITS0_OFFHAND_RELOADING_);
+	G->ar_mgr.set (&qfields::ark_taken, G->QVR_VRBITS0_OFFHAND_RELOADING_);
 	// float gun0 = cvar_hget(cvarh_vr_arena_gun_max);
 	gun0 = qbi::cvar_hget(G->cvarh_vr_arena_gun_max);
 	// cvar_set("vr_arena_gun_max", "24");
 	bi::cvar_set (QSTRS(51573, "vr_arena_gun_max"), QSTRS(60788, "24"));
 	// VR_APK_Check(VR_ARK_Kept(), "Spoils: taken");
-	qc::VR_APK_Check(qc::VR_ARK_Kept(), QSTR(75101, "Spoils: taken"));
+	qc::VR_APK_Check(qc::VR_ARK_Kept(), Str (QSTR(75101, "Spoils: taken")));
 	// VR_APK_Check(VR_ARENA_GunMost() == 48, "Spoils: taken, twice vr_arena_gun_max of the foes' guns lie about");
-	qc::VR_APK_Check(float(qc::VR_ARENA_GunMost() == 48.0f), QSTR(75102, "Spoils: taken, twice vr_arena_gun_max of the foes' guns lie ..."));
+	qc::VR_APK_Check(float(qc::VR_ARENA_GunMost() == 48.0f), Str (QSTR(75102, "Spoils: taken, twice vr_arena_gun_max of the foes' guns lie ...")));
 	// ar_mgr.ark_taken = 0;
-	Ent (G->ar_mgr).set (&qfields::ark_taken, 0.0f);
+	G->ar_mgr.set (&qfields::ark_taken, 0.0f);
 	// VR_APK_Check(!VR_ARK_Kept(), "Spoils: not taken");
-	qc::VR_APK_Check(float(!qc::VR_ARK_Kept()), QSTR(75103, "Spoils: not taken"));
+	qc::VR_APK_Check(float(!qc::VR_ARK_Kept()), Str (QSTR(75103, "Spoils: not taken")));
 	// VR_APK_Check(VR_ARENA_GunMost() == 24, "Spoils: not taken, vr_arena_gun_max of them");
-	qc::VR_APK_Check(float(qc::VR_ARENA_GunMost() == 24.0f), QSTR(75104, "Spoils: not taken, vr_arena_gun_max of them"));
+	qc::VR_APK_Check(float(qc::VR_ARENA_GunMost() == 24.0f), Str (QSTR(75104, "Spoils: not taken, vr_arena_gun_max of them")));
 	// cvar_set("vr_arena_gun_max", ftos(gun0));
 	bi::cvar_set (QSTRS(51573, "vr_arena_gun_max"), Str (QI (bi::ftos (gun0).bits ())));
 	// VR_APK_Check(VR_ARK_Running(), "Spoils: and the perks only ever work inside a running arena run");
-	qc::VR_APK_Check(qc::VR_ARK_Running(), QSTR(75105, "Spoils: and the perks only ever work inside a running arena ..."));
+	qc::VR_APK_Check(qc::VR_ARK_Running(), Str (QSTR(75105, "Spoils: and the perks only ever work inside a running arena ...")));
 	// }
 }
 
@@ -1190,7 +1190,7 @@ void VR_APK3_NoField ()
 	float ents0, walk0;
 	int t0;
 	// ar_mgr.ark_taken = 0;
-	Ent (G->ar_mgr).set (&qfields::ark_taken, 0.0f);
+	G->ar_mgr.set (&qfields::ark_taken, 0.0f);
 	// VR_ARK_CloseOffer();
 	qc::VR_ARK_CloseOffer();
 	// float ents0 = VR_APK_CountEnts();
@@ -1201,13 +1201,13 @@ void VR_APK3_NoField ()
 	qc::VR_ARK_Offer(5.0f);
 	// VR_APK_Check(VR_ARK_CardCount() == VR_ARK_Opt_Count(), "a boss wave's clear offers all the cards it says");
 	t0 = QI(qc::VR_ARK_CardCount());
-	qc::VR_APK_Check(float(QF(t0) == qc::VR_ARK_Opt_Count()), QSTR(75106, "a boss wave's clear offers all the cards it says"));
+	qc::VR_APK_Check(float(QF(t0) == qc::VR_ARK_Opt_Count()), Str (QSTR(75106, "a boss wave's clear offers all the cards it says")));
 	// VR_APK_Check(VR_APK_BadCard() == 0, "every card shows a real item's model and offers its own perk");
-	qc::VR_APK_Check(float(qc::VR_APK_BadCard() == 0.0f), QSTR(75107, "every card shows a real item's model and offers its own perk"));
+	qc::VR_APK_Check(float(qc::VR_APK_BadCard() == 0.0f), Str (QSTR(75107, "every card shows a real item's model and offers its own perk")));
 	// VR_APK_Check(VR_APK_CountEnts() == ents0, "the offer puts nothing in the field: its cards are the panel's");
-	qc::VR_APK_Check(float(qc::VR_APK_CountEnts() == ents0), QSTR(75108, "the offer puts nothing in the field: its cards are the panel..."));
+	qc::VR_APK_Check(float(qc::VR_APK_CountEnts() == ents0), Str (QSTR(75108, "the offer puts nothing in the field: its cards are the panel...")));
 	// VR_APK_Check(ar_item_next == walk0, "and the wave's drops keep the item points they had");
-	qc::VR_APK_Check(float(G->ar_item_next == walk0), QSTR(75109, "and the wave's drops keep the item points they had"));
+	qc::VR_APK_Check(float(G->ar_item_next == walk0), Str (QSTR(75109, "and the wave's drops keep the item points they had")));
 	// VR_ARK_CloseOffer();
 	qc::VR_ARK_CloseOffer();
 	// }
@@ -1222,7 +1222,7 @@ void VR_APK3_Begin ()
 	if (!G->ar_mgr)
 	{
 		// VR_APK_Check(FALSE, "the arena's director is not in this map (vr_arena 1 before the map, or vrarena)");
-		qc::VR_APK_Check(G->cVR_OffHand, QSTR(75047, "the arena's director is not in this map (vr_arena 1 before t..."));
+		qc::VR_APK_Check(G->cVR_OffHand, Str (QSTR(75047, "the arena's director is not in this map (vr_arena 1 before t...")));
 		// VR_APK_End();
 		qc::VR_APK_End();
 		// return;
@@ -1234,7 +1234,7 @@ void VR_APK3_Begin ()
 	if (!G->ark_t_p)
 	{
 		// VR_APK_Check(FALSE, "no player to work on");
-		qc::VR_APK_Check(G->cVR_OffHand, QSTR(75110, "no player to work on"));
+		qc::VR_APK_Check(G->cVR_OffHand, Str (QSTR(75110, "no player to work on")));
 		// VR_APK_End();
 		qc::VR_APK_End();
 		// return;
@@ -1243,9 +1243,9 @@ void VR_APK3_Begin ()
 	// VR_ARK_CloseOffer();
 	qc::VR_ARK_CloseOffer();
 	// ar_mgr.ark_taken = 0;
-	Ent (G->ar_mgr).set (&qfields::ark_taken, 0.0f);
+	G->ar_mgr.set (&qfields::ark_taken, 0.0f);
 	// ar_mgr.ark_feed_at = 0;
-	Ent (G->ar_mgr).set (&qfields::ark_feed_at, 0.0f);
+	G->ar_mgr.set (&qfields::ark_feed_at, 0.0f);
 	// VR_APK3_Off();
 	qc::VR_APK3_Off();
 	// VR_APK3_Quad();
@@ -1351,7 +1351,7 @@ float VR_APK4_KillOne ()
 		// if(e.health > 0 && e.takedamage) { T_Damage(e, p, p, e.health + 100); return 1; }
 		if ((E(e)->health > 0.0f) && E(e)->takedamage)
 		{
-			qc::T_Damage(e, p, p, E(e)->health + 100.0f);
+			qc::T_Damage(Ent (e), Ent (p), Ent (p), E(e)->health + 100.0f);
 			return 1.0f;
 		}
 		// e = next;
@@ -1371,7 +1371,7 @@ void VR_APK4_Begin ()
 	if (!G->ar_mgr)
 	{
 		// VR_APK_Check(FALSE, "the arena's director is not in this map (vr_arena 1 before the map, or vrarena)");
-		qc::VR_APK_Check(G->cVR_OffHand, QSTR(75047, "the arena's director is not in this map (vr_arena 1 before t..."));
+		qc::VR_APK_Check(G->cVR_OffHand, Str (QSTR(75047, "the arena's director is not in this map (vr_arena 1 before t...")));
 		// VR_APK_End();
 		qc::VR_APK_End();
 		// return;
@@ -1382,7 +1382,7 @@ void VR_APK4_Begin ()
 	// VR_ARK_CloseOffer();
 	qc::VR_ARK_CloseOffer();
 	// ar_mgr.ark_taken = 0;
-	Ent (G->ar_mgr).set (&qfields::ark_taken, 0.0f);
+	G->ar_mgr.set (&qfields::ark_taken, 0.0f);
 	// cvar_set("vr_arena_max_alive", "2");   // (small waves: the drive to the first boss wave has to fit in a test)
 	bi::cvar_set (QSTRS(51575, "vr_arena_max_alive"), QSTRS(54925, "2"));
 	// cvar_set("vr_arena_wave_size", "1");   // (the ladder's own counts: 1.8 since 2026-11-12, its waves too long for 90 s)
@@ -1409,52 +1409,52 @@ void VR_APK4_OfferChecks ()
 	// float boss = cvar_hget(cvarh_vr_arena_boss_every);
 	boss = qbi::cvar_hget(G->cvarh_vr_arena_boss_every);
 	// VR_APK_Check(ar_wave >= boss, "the run reached its first boss wave");
-	qc::VR_APK_Check(float(G->ar_wave >= boss), QSTR(75112, "the run reached its first boss wave"));
+	qc::VR_APK_Check(float(G->ar_wave >= boss), Str (QSTR(75112, "the run reached its first boss wave")));
 	// VR_APK_Check(VR_ARENA_IsBossWave(ar_mgr.ark_offer_wave), "the offer came from a boss wave's clear");
-	qc::VR_APK_Check(qc::VR_ARENA_IsBossWave(E(G->ar_mgr)->ark_offer_wave), QSTR(75113, "the offer came from a boss wave's clear"));
+	qc::VR_APK_Check(qc::VR_ARENA_IsBossWave(E(G->ar_mgr)->ark_offer_wave), Str (QSTR(75113, "the offer came from a boss wave's clear")));
 	// VR_APK_Check(VR_ARK_CountTaken() == 0, "the offer itself takes no perk");
-	qc::VR_APK_Check(float(qc::VR_ARK_CountTaken() == 0.0f), QSTR(75114, "the offer itself takes no perk"));
+	qc::VR_APK_Check(float(qc::VR_ARK_CountTaken() == 0.0f), Str (QSTR(75114, "the offer itself takes no perk")));
 	// VR_APK_Check(VR_ARK_CardCount() == VR_ARK_Opt_Count(), "the boss wave's clear offered every card it says");
 	t0 = qc::VR_ARK_CardCount();
-	qc::VR_APK_Check(float(t0 == qc::VR_ARK_Opt_Count()), QSTR(75115, "the boss wave's clear offered every card it says"));
+	qc::VR_APK_Check(float(t0 == qc::VR_ARK_Opt_Count()), Str (QSTR(75115, "the boss wave's clear offered every card it says")));
 	// VR_APK_Check(VR_APK_BadCard() == 0, "every card shows a shipped item's model and offers its own perk");
-	qc::VR_APK_Check(float(qc::VR_APK_BadCard() == 0.0f), QSTR(75116, "every card shows a shipped item's model and offers its own p..."));
+	qc::VR_APK_Check(float(qc::VR_APK_BadCard() == 0.0f), Str (QSTR(75116, "every card shows a shipped item's model and offers its own p...")));
 	// VR_APK_Check(ar_mgr.think == VR_ARK_HoldThink && VR_ARENA_Between(), "the arena waits between the waves while the cards are up");
 	t0 = E(G->ar_mgr)->think == G->VR_ARK_HoldThink;
 	if (QI(t0))
 	{
 		F(OFS_RETURN) = qc::VR_ARENA_Between();
 	}
-	qc::VR_APK_Check(float(t0 && F(OFS_RETURN)), QSTR(75117, "the arena waits between the waves while the cards are up"));
+	qc::VR_APK_Check(float(t0 && F(OFS_RETURN)), Str (QSTR(75117, "the arena waits between the waves while the cards are up")));
 	// VR_APK_Check(VR_ARENA_CountAlive() == 0, "with nothing of the wave left in the field");
-	qc::VR_APK_Check(float(qc::VR_ARENA_CountAlive() == 0.0f), QSTR(75118, "with nothing of the wave left in the field"));
+	qc::VR_APK_Check(float(qc::VR_ARENA_CountAlive() == 0.0f), Str (QSTR(75118, "with nothing of the wave left in the field")));
 	// float chosen = VR_ARK_CardBit(0);
 	chosen = qc::VR_ARK_CardBit(0.0f);
 	// VR_APK_Check(VR_ARK_CardPick(0), "picking a card is the choice");
-	qc::VR_APK_Check(qc::VR_ARK_CardPick(0.0f), QSTR(75119, "picking a card is the choice"));
+	qc::VR_APK_Check(qc::VR_ARK_CardPick(0.0f), Str (QSTR(75119, "picking a card is the choice")));
 	// VR_APK_Check(VR_ARK_Has(chosen), "the perk taken stands on the director");
-	qc::VR_APK_Check(qc::VR_ARK_Has(chosen), QSTR(75120, "the perk taken stands on the director"));
+	qc::VR_APK_Check(qc::VR_ARK_Has(chosen), Str (QSTR(75120, "the perk taken stands on the director")));
 	// VR_APK_Check(ar_mgr.ark_taken == chosen, "and it is exactly the one the player picked");
-	qc::VR_APK_Check(float(E(G->ar_mgr)->ark_taken == chosen), QSTR(75121, "and it is exactly the one the player picked"));
+	qc::VR_APK_Check(float(E(G->ar_mgr)->ark_taken == chosen), Str (QSTR(75121, "and it is exactly the one the player picked")));
 	// VR_APK_Check(VR_ARK_CountLeft() == ARK_POOL_N - 1, "the rest of the pool is still there to offer");
-	qc::VR_APK_Check(float(qc::VR_ARK_CountLeft() == 7.0f), QSTR(75122, "the rest of the pool is still there to offer"));
+	qc::VR_APK_Check(float(qc::VR_ARK_CountLeft() == 7.0f), Str (QSTR(75122, "the rest of the pool is still there to offer")));
 	// VR_APK_Check(VR_ARK_CardCount() == 0, "and the cards are gone");
-	qc::VR_APK_Check(float(qc::VR_ARK_CardCount() == 0.0f), QSTR(75123, "and the cards are gone"));
+	qc::VR_APK_Check(float(qc::VR_ARK_CardCount() == 0.0f), Str (QSTR(75123, "and the cards are gone")));
 	// VR_APK_Check(ar_mgr.think != VR_ARK_HoldThink && VR_ARENA_Between(), "the arena goes on with its rest");
 	t0 = E(G->ar_mgr)->think != G->VR_ARK_HoldThink;
 	if (QI(t0))
 	{
 		F(OFS_RETURN) = qc::VR_ARENA_Between();
 	}
-	qc::VR_APK_Check(float(t0 && F(OFS_RETURN)), QSTR(75124, "the arena goes on with its rest"));
+	qc::VR_APK_Check(float(t0 && F(OFS_RETURN)), Str (QSTR(75124, "the arena goes on with its rest")));
 	// VR_ARK_Offer(2 * boss); // (the next boss wave's offer, asked for here rather than waited for)
 	qc::VR_ARK_Offer(2.0f * boss);
 	// VR_APK_Check(VR_ARK_CardCount() == VR_ARK_Opt_Count(), "a later boss wave offers again");
 	t0 = qc::VR_ARK_CardCount();
-	qc::VR_APK_Check(float(t0 == qc::VR_ARK_Opt_Count()), QSTR(75125, "a later boss wave offers again"));
+	qc::VR_APK_Check(float(t0 == qc::VR_ARK_Opt_Count()), Str (QSTR(75125, "a later boss wave offers again")));
 	// VR_APK_Check((VR_APK2_CardBits() & chosen) == 0, "and never a perk this run already took");
 	t0 = (float)((int)qc::VR_APK2_CardBits() & (int)chosen);
-	qc::VR_APK_Check(float(t0 == 0.0f), QSTR(75126, "and never a perk this run already took"));
+	qc::VR_APK_Check(float(t0 == 0.0f), Str (QSTR(75126, "and never a perk this run already took")));
 	// VR_ARK_CloseOffer();
 	qc::VR_ARK_CloseOffer();
 	// VR_APK3_Restore();
@@ -1498,7 +1498,7 @@ void VR_APK5_Begin ()
 	if (!G->ar_mgr)
 	{
 		// VR_APK_Check(FALSE, "the arena's director is not in this map (vrarena)");
-		qc::VR_APK_Check(G->cVR_OffHand, QSTR(75127, "the arena's director is not in this map (vrarena)"));
+		qc::VR_APK_Check(G->cVR_OffHand, Str (QSTR(75127, "the arena's director is not in this map (vrarena)")));
 		// VR_APK_End();
 		qc::VR_APK_End();
 		// return;
@@ -1509,7 +1509,7 @@ void VR_APK5_Begin ()
 	if (I(OFS_RETURN) == G->world.ofs ())
 	{
 		// VR_APK_Check(FALSE, "no player is up to choose (god, and the map's own player)");
-		qc::VR_APK_Check(G->cVR_OffHand, QSTR(75128, "no player is up to choose (god, and the map's own player)"));
+		qc::VR_APK_Check(G->cVR_OffHand, Str (QSTR(75128, "no player is up to choose (god, and the map's own player)")));
 		// VR_APK_End();
 		qc::VR_APK_End();
 		// return;
@@ -1518,7 +1518,7 @@ void VR_APK5_Begin ()
 	// VR_ARK_CloseOffer();
 	qc::VR_ARK_CloseOffer();
 	// ar_mgr.ark_taken = 0;
-	Ent (G->ar_mgr).set (&qfields::ark_taken, 0.0f);
+	G->ar_mgr.set (&qfields::ark_taken, 0.0f);
 	// cvar_set("vr_arena_max_alive", "2");
 	bi::cvar_set (QSTRS(51575, "vr_arena_max_alive"), QSTRS(54925, "2"));
 	// cvar_set("vr_arena_wave_rest", "1");
@@ -1607,12 +1607,12 @@ void VR_APK5_Frame ()
 		// ark_t5_t0 = time;
 		G->ark_t5_t0 = G->time;
 		// VR_APK_Check(VR_ARENA_IsBossWave(ar_wave), "the cards came up after a boss wave's clear");
-		qc::VR_APK_Check(qc::VR_ARENA_IsBossWave(G->ar_wave), QSTR(75130, "the cards came up after a boss wave's clear"));
+		qc::VR_APK_Check(qc::VR_ARENA_IsBossWave(G->ar_wave), Str (QSTR(75130, "the cards came up after a boss wave's clear")));
 		// VR_APK_Check(VR_ARK_CardCount() == VR_ARK_Opt_Count(), "with every card it offers");
 		t0 = qc::VR_ARK_CardCount();
-		qc::VR_APK_Check(float(t0 == qc::VR_ARK_Opt_Count()), QSTR(75131, "with every card it offers"));
+		qc::VR_APK_Check(float(t0 == qc::VR_ARK_Opt_Count()), Str (QSTR(75131, "with every card it offers")));
 		// VR_APK_Check(ark_t5_left > 0, "and the rest after the clear still to run");
-		qc::VR_APK_Check(float(G->ark_t5_left > 0.0f), QSTR(75132, "and the rest after the clear still to run"));
+		qc::VR_APK_Check(float(G->ark_t5_left > 0.0f), Str (QSTR(75132, "and the rest after the clear still to run")));
 		// dprint(sprintf("arena_cards: %g cards shown after wave %g, %g s of rest held\n", VR_ARK_CardCount(), ar_wave,
 		F(OFS_RETURN) = qc::VR_ARK_CardCount();
 		// ark_t5_left));
@@ -1639,11 +1639,11 @@ void VR_APK5_Frame ()
 		// VR_APK_Check(ark_t5_bad == 0, sprintf("the arena stood still while the cards were up (%g frames moved)", ark_t5_bad));
 		t0 = G->ark_t5_bad == 0.0f;
 		bi::sprintf (QSTRS(75134, "the arena stood still while the cards were up (%g frames mov..."), G->ark_t5_bad);
-		qc::VR_APK_Check(t0, QI(F(OFS_RETURN)));
+		qc::VR_APK_Check(t0, Str (QI(F(OFS_RETURN))));
 		// VR_APK_Check(ar_mgr.ark_resume_left == ark_t5_left, "the rest's time did not run down meanwhile");
-		qc::VR_APK_Check(float(E(G->ar_mgr)->ark_resume_left == G->ark_t5_left), QSTR(75135, "the rest's time did not run down meanwhile"));
+		qc::VR_APK_Check(float(E(G->ar_mgr)->ark_resume_left == G->ark_t5_left), Str (QSTR(75135, "the rest's time did not run down meanwhile")));
 		// VR_APK_Check(VR_ARK_CountTaken() == 0, "and nothing was taken by itself");
-		qc::VR_APK_Check(float(qc::VR_ARK_CountTaken() == 0.0f), QSTR(75136, "and nothing was taken by itself"));
+		qc::VR_APK_Check(float(qc::VR_ARK_CountTaken() == 0.0f), Str (QSTR(75136, "and nothing was taken by itself")));
 		// ark_t5_bit = VR_ARK_CardBit(ARK_T5_CARD - 1);
 		G->ark_t5_bit = qc::VR_ARK_CardBit(1.0f);
 		// localcmd(sprintf("vr_arena_cards_mock_laser %g\n", ARK_T5_CARD));
@@ -1685,7 +1685,7 @@ void VR_APK5_Frame ()
 			return;
 		}
 		// VR_APK_Check(VR_ARK_CardCount() > 0, "the cards were still up when the trigger was pulled");
-		qc::VR_APK_Check(float(qc::VR_ARK_CardCount() > 0.0f), QSTR(75138, "the cards were still up when the trigger was pulled"));
+		qc::VR_APK_Check(float(qc::VR_ARK_CardCount() > 0.0f), Str (QSTR(75138, "the cards were still up when the trigger was pulled")));
 		// localcmd("vr_mock_button main trigger 1\n");
 		bi::localcmd (QSTRS(61002, "vr_mock_button main trigger 1\n"));
 		// ark_t_step = 6;
@@ -1712,13 +1712,13 @@ void VR_APK5_Frame ()
 		t0 = F(OFS_RETURN);
 		I(OFS_RETURN) = qc::VR_ARK_Name(G->ark_t5_bit);
 		bi::sprintf (QSTRS(75139, "the trigger on card %g took its perk (%s)"), G->VR_ATT_DAGGER_, F(OFS_RETURN));
-		qc::VR_APK_Check(t0, QI(F(OFS_RETURN)));
+		qc::VR_APK_Check(t0, Str (QI(F(OFS_RETURN))));
 		// VR_APK_Check(ar_mgr.ark_taken == ark_t5_bit, "and that perk alone");
-		qc::VR_APK_Check(float(E(G->ar_mgr)->ark_taken == G->ark_t5_bit), QSTR(75140, "and that perk alone"));
+		qc::VR_APK_Check(float(E(G->ar_mgr)->ark_taken == G->ark_t5_bit), Str (QSTR(75140, "and that perk alone")));
 		// VR_APK_Check(ar_mgr.think != VR_ARK_HoldThink, "the arena is let go");
-		qc::VR_APK_Check(float(E(G->ar_mgr)->think != G->VR_ARK_HoldThink), QSTR(75141, "the arena is let go"));
+		qc::VR_APK_Check(float(E(G->ar_mgr)->think != G->VR_ARK_HoldThink), Str (QSTR(75141, "the arena is let go")));
 		// VR_APK_Check(fabs(ar_mgr.nextthink - time - ark_t5_left) < 0.05, "with the rest it had left when the cards came up");
-		qc::VR_APK_Check(float(qbi::fabs((E(G->ar_mgr)->nextthink - G->time) - G->ark_t5_left) < 0.0500000007f), QSTR(75142, "with the rest it had left when the cards came up"));
+		qc::VR_APK_Check(float(qbi::fabs((E(G->ar_mgr)->nextthink - G->time) - G->ark_t5_left) < 0.0500000007f), Str (QSTR(75142, "with the rest it had left when the cards came up")));
 		// ark_t_step = 7;
 		G->ark_t_step = 7.0f;
 		// return;
@@ -1736,7 +1736,7 @@ void VR_APK5_Frame ()
 		t0 = qbi::fabs((G->ar_count_at - G->ark_t5_pick) - G->ark_t5_left) < 0.550000012f;
 		// sprintf("the countdown began %g s after the pick (the rest held: %g s)", ar_count_at - ark_t5_pick, ark_t5_left));
 		bi::sprintf (QSTRS(75143, "the countdown began %g s after the pick (the rest held: %g s..."), G->ar_count_at - G->ark_t5_pick, G->ark_t5_left);
-		qc::VR_APK_Check(t0, QI(F(OFS_RETURN)));
+		qc::VR_APK_Check(t0, Str (QI(F(OFS_RETURN))));
 		// ark_t_step = 8;
 		G->ark_t_step = 8.0f;
 		// return;
@@ -1748,7 +1748,7 @@ void VR_APK5_Frame ()
 		return;
 	}
 	// VR_APK_Check(ar_wave == ark_t5_wave + 1, "and the next wave came after it");
-	qc::VR_APK_Check(float(G->ar_wave == (G->ark_t5_wave + 1.0f)), QSTR(75144, "and the next wave came after it"));
+	qc::VR_APK_Check(float(G->ar_wave == (G->ark_t5_wave + 1.0f)), Str (QSTR(75144, "and the next wave came after it")));
 	// VR_APK_End();
 	qc::VR_APK_End();
 	// }
@@ -1781,7 +1781,7 @@ void VR_ARENA_PERKS_Test_Frame ()
 		// ark_t_case = c;
 		G->ark_t_case = c;
 		// VR_Test_BeginFlags("arena_perks", VR_TEST_QUIET);
-		qc::VR_Test_BeginFlags(QSTR(75146, "arena_perks"), G->VR_ATT_DAGGER_);
+		qc::VR_Test_BeginFlags(Str (QSTR(75146, "arena_perks")), G->VR_ATT_DAGGER_);
 		// ark_t_step = 0;
 		G->ark_t_step = 0.0f;
 		// ark_t_until = time + 30;
@@ -1854,7 +1854,7 @@ void VR_ARENA_PERKS_Test_Frame ()
 			return;
 		}
 		// VR_APK_Check(FALSE, "no such arena perk test");
-		qc::VR_APK_Check(G->cVR_OffHand, QSTR(75150, "no such arena perk test"));
+		qc::VR_APK_Check(G->cVR_OffHand, Str (QSTR(75150, "no such arena perk test")));
 		// VR_APK_End();
 		qc::VR_APK_End();
 		// return;
@@ -1869,7 +1869,7 @@ void VR_ARENA_PERKS_Test_Frame ()
 	if (G->time > G->ark_t_until)
 	{
 		// VR_APK_Check(FALSE, "the test timed out");
-		qc::VR_APK_Check(G->cVR_OffHand, QSTR(75021, "the test timed out"));
+		qc::VR_APK_Check(G->cVR_OffHand, Str (QSTR(75021, "the test timed out")));
 		// VR_APK_End();
 		qc::VR_APK_End();
 		// return;
@@ -1943,7 +1943,7 @@ void VR_APK_SetDefaults ()
 void VR_APK_Check ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_APK_Check (F(OFS_PARM0), I(OFS_PARM1));
+	qc::VR_APK_Check (F(OFS_PARM0), Str (I(OFS_PARM1)));
 	QCPP_DONEG();
 }
 void VR_APK_End ()
@@ -2024,7 +2024,7 @@ void VR_APK_Near ()
 void VR_APK3_Kill ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_APK3_Kill (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	qc::VR_APK3_Kill (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void VR_APK3_Off ()

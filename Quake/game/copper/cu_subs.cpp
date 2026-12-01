@@ -78,7 +78,7 @@ void cu_SUB_RemoveSoon ()
 }
 
 // copper/cu_subs.qc:44
-void cu_RemoveTarget (int cu_victim)
+void cu_RemoveTarget (Ent cu_victim)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_RemoveTarget);
@@ -112,14 +112,14 @@ void cu_RemoveTarget (int cu_victim)
 		bi::remove (E(cu_victim)->cu_trigger_field);
 	}
 	// sound(cu_victim, cu_CHAN_VOICE, "misc/null.wav", 1, 1);
-	qc::sound(cu_victim, G->VR_ATT_DAGGER_, QSTR(54326, "misc/null.wav"), 1.0f, 1.0f);
+	qc::sound(cu_victim, G->VR_ATT_DAGGER_, Str (QSTR(54326, "misc/null.wav")), 1.0f, 1.0f);
 	// remove (cu_victim);
-	bi::remove (Ent (cu_victim));
+	bi::remove (cu_victim);
 	// }
 }
 
 // copper/cu_subs.qc:75
-void cu_SUB_CallAsSelf (int cu_fun, int cu_newself)
+void cu_SUB_CallAsSelf (game::Fn cu_fun, Ent cu_newself)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_SUB_CallAsSelf);
@@ -127,7 +127,7 @@ void cu_SUB_CallAsSelf (int cu_fun, int cu_newself)
 	// cu_oself = self;
 	cu_oself = G->self.ofs ();
 	// self = cu_newself;
-	G->self = Ent (cu_newself);
+	G->self = cu_newself;
 	// cu_fun();
 	QCALLD(cu_fun);
 	// self = cu_oself;
@@ -136,7 +136,7 @@ void cu_SUB_CallAsSelf (int cu_fun, int cu_newself)
 }
 
 // copper/cu_subs.qc:92
-void cu_SUB_ChangeModel (int cu_ent, int cu_mdl)
+void cu_SUB_ChangeModel (Ent cu_ent, Str cu_mdl)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_SUB_ChangeModel);
@@ -148,17 +148,17 @@ void cu_SUB_ChangeModel (int cu_ent, int cu_mdl)
 	// cu_smax = cu_ent.maxs;
 	cu_smax = E(cu_ent)->maxs;
 	// setmodel(cu_ent, cu_mdl);
-	bi::setmodel (Ent (cu_ent), Str (cu_mdl));
+	bi::setmodel (cu_ent, cu_mdl);
 	// if (cu_sz == cu_VEC_ORIGIN)
 	if (qveq(cu_sz, G->VEC_ORIGIN_))
 	{
 		// setsize(cu_ent, cu_VEC_ORIGIN, cu_VEC_ORIGIN);
-		bi::setsize (Ent (cu_ent), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (cu_ent, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 		// }
 		return;
 	}
 	// setsize(cu_ent, cu_smin, cu_smax);
-	bi::setsize (Ent (cu_ent), cu_smin, cu_smax);
+	bi::setsize (cu_ent, cu_smin, cu_smax);
 	// }
 }
 
@@ -233,7 +233,7 @@ float cu_SUB_ShouldSpawn ()
 		}
 		// else cu_dprint5("\bwarning:\b ", self.classname," with impulse ", ftos(self.impulse), "not in the triggerable range (20-39)\n");
 		bi::ftos (self->impulse);
-		qc::cu_dprint5(QSTR(75659, "........ "), QI(self->classname.bits ()), QSTR(75660, " with impulse "), QI(F(OFS_RETURN)), QSTR(75661, "not in the triggerable range (20-39)\n"));
+		qc::cu_dprint5(Str (QSTR(75659, "........ ")), self->classname, Str (QSTR(75660, " with impulse ")), Str (QI(F(OFS_RETURN))), Str (QSTR(75661, "not in the triggerable range (20-39)\n")));
 	}
 	// return cu_TRUE;
 	return G->TRUE_;
@@ -264,19 +264,19 @@ void cu_SUB_RemoveSoon ()
 void cu_RemoveTarget ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_RemoveTarget (I(OFS_PARM0));
+	qc::cu_RemoveTarget (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void cu_SUB_CallAsSelf ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_SUB_CallAsSelf (I(OFS_PARM0), I(OFS_PARM1));
+	qc::cu_SUB_CallAsSelf (game::Fn (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
 	QCPP_DONEG();
 }
 void cu_SUB_ChangeModel ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_SUB_ChangeModel (I(OFS_PARM0), I(OFS_PARM1));
+	qc::cu_SUB_ChangeModel (Ent (I(OFS_PARM0)), Str (I(OFS_PARM1)));
 	QCPP_DONEG();
 }
 void cu_SUB_ShouldSpawn ()

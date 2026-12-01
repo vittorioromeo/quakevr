@@ -253,7 +253,7 @@ void rknight_shot (float xOffset, float xVariant)
 	if (!QI(xVariant))
 	{
 		// vector offang = vectoangles(VR_AI_Origin(self.enemy) - self.origin);
-		QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
+		QSETV(OFS_RETURN, qc::VR_AI_Origin(self->enemy));
 		offang = bi::vectoangles (QV(OFS_RETURN) - self->origin);
 		// offang_y = offang_y + xOffset * 6;
 		offang.y = offang.y + (xOffset * 6.0f);
@@ -280,7 +280,7 @@ void rknight_shot (float xOffset, float xVariant)
 		v0 = v0 + (self->size * 0.5f);
 		org = v0 + (G->v_forward * 10.0f);
 		// vec = normalize(VR_AI_Origin(self.enemy) - self.origin);
-		QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
+		QSETV(OFS_RETURN, qc::VR_AI_Origin(self->enemy));
 		vec = qbi::normalize(QV(OFS_RETURN) - self->origin);
 		// float nudge = 0.017 * xOffset * 6; // (0.017: a degree)
 		nudge = (0.0170000009f * xOffset) * 6.0f;
@@ -339,7 +339,7 @@ void rknight_shot (float xOffset, float xVariant)
 	}
 	Ent (newmis).set (&qfields::velocity, vec * ternary);
 	// sound(self, CHAN_WEAPON, "hknight/attack1.wav", 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(55561, "hknight/attack1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, Str (QSTR(55561, "hknight/attack1.wav")), 1.0f, G->TRUE_);
 	// vr_mg3_diamonds = vr_mg3_diamonds + 1;
 	G->vr_mg3_diamonds = G->vr_mg3_diamonds + 1.0f;
 	// };
@@ -361,19 +361,19 @@ void rk_idle_sound ()
 		// if(r < 0.3) { sound(self, CHAN_VOICE, "owned/mg3/rknight/idle_02.wav", 1, ATTN_NORM); }
 		if (r < 0.300000012f)
 		{
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(63001, "owned/mg3/rknight/idle_02.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(63001, "owned/mg3/rknight/idle_02.wav")), 1.0f, G->TRUE_);
 			// };
 			return;
 		}
 		// else if(r < 0.6) { sound(self, CHAN_VOICE, "owned/mg3/rknight/idle_03.wav", 1, ATTN_NORM); }
 		if (r < 0.600000024f)
 		{
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(63002, "owned/mg3/rknight/idle_03.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(63002, "owned/mg3/rknight/idle_03.wav")), 1.0f, G->TRUE_);
 			// };
 			return;
 		}
 		// else { sound(self, CHAN_VOICE, "owned/mg3/rknight/idle_05.wav", 1, ATTN_NORM); }
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(63003, "owned/mg3/rknight/idle_05.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(63003, "owned/mg3/rknight/idle_05.wav")), 1.0f, G->TRUE_);
 	}
 	// };
 }
@@ -998,19 +998,19 @@ void rknight_pain_sound ()
 	// if(r < 0.3) { sound(self, CHAN_VOICE, "owned/mg3/rknight/pain_01.wav", 1, ATTN_NORM); }
 	if (r < 0.300000012f)
 	{
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(63008, "owned/mg3/rknight/pain_01.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(63008, "owned/mg3/rknight/pain_01.wav")), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// else if(r < 0.6) { sound(self, CHAN_VOICE, "owned/mg3/rknight/pain_02.wav", 1, ATTN_NORM); }
 	if (r < 0.600000024f)
 	{
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(63009, "owned/mg3/rknight/pain_02.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(63009, "owned/mg3/rknight/pain_02.wav")), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// else { sound(self, CHAN_VOICE, "owned/mg3/rknight/pain_03.wav", 1, ATTN_NORM); }
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(63010, "owned/mg3/rknight/pain_03.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(63010, "owned/mg3/rknight/pain_03.wav")), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -1061,7 +1061,7 @@ void rknight_pain5 ()
 }
 
 // vr_mg3_rknight.qc:266
-void rknight_pain (int, float damage)
+void rknight_pain (Ent, float damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rknight_pain);
@@ -1309,15 +1309,15 @@ void rknight_die ()
 	if (self->health < -40.0f)
 	{
 		// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(53745, "player/udeath.wav")), 1.0f, G->TRUE_);
 		// ThrowGib("progs/gib1.mdl", self.health);
-		qc::ThrowGib(QSTR(53702, "progs/gib1.mdl"), self->health);
+		qc::ThrowGib(Str (QSTR(53702, "progs/gib1.mdl")), self->health);
 		// ThrowGib("progs/gib2.mdl", self.health);
-		qc::ThrowGib(QSTR(53703, "progs/gib2.mdl"), self->health);
+		qc::ThrowGib(Str (QSTR(53703, "progs/gib2.mdl")), self->health);
 		// ThrowGib("progs/gib3.mdl", self.health);
-		qc::ThrowGib(QSTR(53704, "progs/gib3.mdl"), self->health);
+		qc::ThrowGib(Str (QSTR(53704, "progs/gib3.mdl")), self->health);
 		// ThrowHead("progs/h_hellkn.mdl", self.health);
-		qc::ThrowHead(QSTR(53710, "progs/h_hellkn.mdl"), self->health);
+		qc::ThrowHead(Str (QSTR(53710, "progs/h_hellkn.mdl")), self->health);
 		// return;
 		return;
 	}
@@ -1331,7 +1331,7 @@ void rknight_die ()
 	{
 		ternary = QSTR(63005, "owned/mg3/rknight/death_02.wav");
 	}
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, ternary, 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, Str (ternary), 1.0f, G->TRUE_);
 	// if(random() > 0.5)
 	t0 = qbi::random() > 0.5f;
 	if (QI(t0))
@@ -1425,7 +1425,7 @@ void rknight_magica8 ()
 	// void() rknight_magica8 =[ $magica8, rknight_magica9 ] {
 	QCPP_STATE(86.0f, G->rknight_magica9);
 	// if(VR_AimCone_Wait(rknight_magica8, VR_AIM_WIDE)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(G->rknight_magica8.num (), G->VR_ATT_DAGGER_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait(G->rknight_magica8, G->VR_ATT_DAGGER_) != 0.0f;
 	if (t0)
 	{
 		return;
@@ -1572,7 +1572,7 @@ void rknight_magicb7 ()
 	// void() rknight_magicb7 =[ $magicb7, rknight_magicb8 ] {
 	QCPP_STATE(99.0f, G->rknight_magicb8);
 	// if(VR_AimCone_Wait(rknight_magicb7, VR_AIM_WIDE)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(G->rknight_magicb7.num (), G->VR_ATT_DAGGER_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait(G->rknight_magicb7, G->VR_ATT_DAGGER_) != 0.0f;
 	if (t0)
 	{
 		return;
@@ -1718,7 +1718,7 @@ void rknight_magicc6 ()
 	// void() rknight_magicc6 =[ $magicc6, rknight_magicc7 ] {
 	QCPP_STATE(160.0f, G->rknight_magicc7);
 	// if(VR_AimCone_Wait(rknight_magicc6, VR_AIM_WIDE)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(G->rknight_magicc6.num (), G->VR_ATT_DAGGER_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait(G->rknight_magicc6, G->VR_ATT_DAGGER_) != 0.0f;
 	if (t0)
 	{
 		return;
@@ -1787,7 +1787,7 @@ void rknight_magic ()
 	glm::vec3 vec;
 	bool t1;
 	// vector vec = VR_AI_Origin(self.enemy) - self.origin;
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
+	QSETV(OFS_RETURN, qc::VR_AI_Origin(self->enemy));
 	vec = QV(OFS_RETURN) - self->origin;
 	// float r = vlen(vec) > 300 ? 0.6 : 0.2;
 	t1 = qbi::vlen(vec) > 300.0f;
@@ -1860,7 +1860,7 @@ void monster_ranged_knight ()
 		return;
 	}
 	// if(!VR_Pack_RequireSpawn(MG3_RKnight_Available(), "Dawn of the Machine"))
-	t0 = qc::VR_Pack_RequireSpawn(qc::MG3_RKnight_Available(), QSTR(56928, "Dawn of the Machine"));
+	t0 = qc::VR_Pack_RequireSpawn(qc::MG3_RKnight_Available(), Str (QSTR(56928, "Dawn of the Machine")));
 	if (!QI(t0))
 	{
 		// return;
@@ -2328,7 +2328,7 @@ void rknight_pain5 ()
 void rknight_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::rknight_pain (I(OFS_PARM0), F(OFS_PARM1));
+	qc::rknight_pain (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void rknight_die1 ()

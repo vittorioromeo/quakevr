@@ -433,7 +433,7 @@ void sham_walk12 ()
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "shambler/sidle.wav", 1, ATTN_IDLE);};
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55600, "shambler/sidle.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55600, "shambler/sidle.wav")), 1.0f, G->VR_ATT_DAGGER_);
 	}
 }
 
@@ -501,7 +501,7 @@ void sham_run6 ()
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "shambler/sidle.wav", 1, ATTN_IDLE);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55600, "shambler/sidle.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55600, "shambler/sidle.wav")), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// };
 }
@@ -514,7 +514,7 @@ void sham_smash1 ()
 	// void() sham_smash1     =[      $smash1,       sham_smash2    ] {
 	QCPP_STATE(35.0f, G->sham_smash2);
 	// sound(self, CHAN_VOICE, "shambler/melee1.wav", 1, ATTN_NORM);
-	qc::sound (G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55601, "shambler/melee1.wav"), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55601, "shambler/melee1.wav")), 1.0f, G->TRUE_);
 	// ai_charge(2);};
 	qc::ai_charge (2.0f);
 }
@@ -633,9 +633,9 @@ void sham_smash10 ()
 	t0 = QI(QF(t0) + qbi::random());
 	ldmg = QF(t0) * 40.0f;
 	// T_Damage(self.enemy, self, self, ldmg);
-	qc::T_Damage(QI(E(G->self)->enemy.bits ()), G->self.ofs (), G->self.ofs (), ldmg);
+	qc::T_Damage(Ent (QI(E(G->self)->enemy.bits ())), G->self, G->self, ldmg);
 	// sound(self, CHAN_VOICE, "shambler/smack.wav", 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55603, "shambler/smack.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55603, "shambler/smack.wav")), 1.0f, G->TRUE_);
 	// SpawnMeatSpray (self.origin + v_forward*16, crandom() * 100 * v_right);
 	v0 = E(G->self)->origin + (G->v_forward * 16.0f);
 	t0 = QI(qc::crandom() * 100.0f);
@@ -706,9 +706,9 @@ void ShamClaw (float side)
 	t0 = QI(QF(t0) + qbi::random());
 	ldmg = QF(t0) * 20.0f;
 	// T_Damage(self.enemy, self, self, ldmg);
-	qc::T_Damage(QI(E(G->self)->enemy.bits ()), G->self.ofs (), G->self.ofs (), ldmg);
+	qc::T_Damage(Ent (QI(E(G->self)->enemy.bits ())), G->self, G->self, ldmg);
 	// sound(self, CHAN_VOICE, "shambler/smack.wav", 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55603, "shambler/smack.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55603, "shambler/smack.wav")), 1.0f, G->TRUE_);
 	// if(side)
 	if (side != 0.0f)
 	{
@@ -729,7 +729,7 @@ void sham_swingl1 ()
 	// void() sham_swingl1    =[      $swingl1,      sham_swingl2   ] {
 	QCPP_STATE(56.0f, G->sham_swingl2);
 	// sound(self, CHAN_VOICE, "shambler/melee2.wav", 1, ATTN_NORM);
-	qc::sound (G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55602, "shambler/melee2.wav"), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55602, "shambler/melee2.wav")), 1.0f, G->TRUE_);
 	// ai_charge(5);};
 	qc::ai_charge (5.0f);
 }
@@ -843,7 +843,7 @@ void sham_swingr1 ()
 	// void() sham_swingr1    =[      $swingr1,      sham_swingr2   ] {
 	QCPP_STATE(47.0f, G->sham_swingr2);
 	// sound(self, CHAN_VOICE, "shambler/melee1.wav", 1, ATTN_NORM);
-	qc::sound (G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55601, "shambler/melee1.wav"), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55601, "shambler/melee1.wav")), 1.0f, G->TRUE_);
 	// ai_charge(1);};
 	qc::ai_charge (1.0f);
 }
@@ -992,7 +992,7 @@ void CastLightning ()
 	// org = self.origin + '0 0 40';
 	org = E(G->self)->origin + glm::vec3(0.0f, 0.0f, 40.0f);
 	// dir = VR_AI_Origin(self.enemy) + (self.enemy.vr_prone ? '0 0 0' : '0 0 16') - org; // QVR: lying down, his box's middle
-	v0 = qc::VR_AI_Origin(QI(E(G->self)->enemy.bits ()));
+	v0 = qc::VR_AI_Origin(Ent (QI(E(G->self)->enemy.bits ())));
 	if (E(E(G->self)->enemy)->vr_prone != 0.0f)
 	{
 		ternary = glm::vec3(0.0f, 0.0f, 0.0f);
@@ -1018,7 +1018,7 @@ void sham_magic1 ()
 	QCPP_STATE(65.0f, G->sham_magic2);
 	qc::ai_face ();
 	// sound(self, CHAN_WEAPON, "shambler/sattck1.wav", 1, ATTN_NORM);
-	qc::sound (G->self.ofs (), G->TRUE_, QSTR(55596, "shambler/sattck1.wav"), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->TRUE_, game::Str (QSTR(55596, "shambler/sattck1.wav")), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -1075,7 +1075,7 @@ void sham_magic4 ()
 	// self.effects = self.effects | EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// self.owner.frame = 1;
-	Ent (self->owner).set (&qfields::frame, 1.0f);
+	self->owner.set (&qfields::frame, 1.0f);
 	// };
 }
 
@@ -1089,7 +1089,7 @@ void sham_magic5 ()
 	// void() sham_magic5     =[      $magic5,       sham_magic6    ]
 	QCPP_STATE(69.0f, G->sham_magic6);
 	// if(VR_AimCone_Wait(sham_magic5, VR_AIM_NARROW)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(G->sham_magic5.num (), G->TRUE_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait(G->sham_magic5, G->TRUE_) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -1097,7 +1097,7 @@ void sham_magic5 ()
 	// self.effects = self.effects | EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// self.owner.frame = 2;
-	Ent (self->owner).set (&qfields::frame, 2.0f);
+	self->owner.set (&qfields::frame, 2.0f);
 	// };
 }
 
@@ -1120,7 +1120,7 @@ void sham_magic6 ()
 	// CastLightning();
 	qc::CastLightning();
 	// sound(self, CHAN_WEAPON, "shambler/sboom.wav", 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(55597, "shambler/sboom.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, game::Str (QSTR(55597, "shambler/sboom.wav")), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -1226,14 +1226,14 @@ void sham_pain6 ()
 }
 
 // orig_mon_shambler.qc:268
-void sham_pain (int, float damage)
+void sham_pain (Ent, float damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::sham_pain);
 	const Ent self = game::self ();
 	float t0;
 	// sound(self, CHAN_VOICE, "shambler/shurt2.wav", 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55599, "shambler/shurt2.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55599, "shambler/shurt2.wav")), 1.0f, G->TRUE_);
 	// if(self.health <= 0)
 	if (self->health <= 0.0f)
 	{
@@ -1261,45 +1261,45 @@ void sham_pain (int, float damage)
 }
 
 // orig_mon_shambler.qc:288
-void ShamblerDropImpl (int entPlayer)
+void ShamblerDropImpl (Ent entPlayer)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ShamblerDropImpl);
 	float t0;
 	// if(!TryEnemyDrop(self, entPlayer, WID_LIGHTNING, 0.5))
-	t0 = qc::TryEnemyDrop(G->self.ofs (), entPlayer, 11.0f, 0.5f);
+	t0 = qc::TryEnemyDrop(G->self, entPlayer, 11.0f, 0.5f);
 	if (!QI(t0))
 	{
 		// if(!TryEnemyDrop(self, entPlayer, WID_PROXIMITY_GUN, 0.4))
-		t0 = qc::TryEnemyDrop(G->self.ofs (), entPlayer, 9.0f, 0.400000006f);
+		t0 = qc::TryEnemyDrop(G->self, entPlayer, 9.0f, 0.400000006f);
 		if (!QI(t0))
 		{
 			// if(!TryEnemyDrop(self, entPlayer, WID_ROCKET_LAUNCHER, 0.4))
-			t0 = qc::TryEnemyDrop(G->self.ofs (), entPlayer, 10.0f, 0.400000006f);
+			t0 = qc::TryEnemyDrop(G->self, entPlayer, 10.0f, 0.400000006f);
 			if (!QI(t0))
 			{
 				// if(!TryEnemyDrop(self, entPlayer, WID_SUPER_NAILGUN, 0.2))
-				t0 = qc::TryEnemyDrop(G->self.ofs (), entPlayer, 7.0f, 0.200000003f);
+				t0 = qc::TryEnemyDrop(G->self, entPlayer, 7.0f, 0.200000003f);
 				if (!QI(t0))
 				{
 					// if(!TryEnemyDrop(self, entPlayer, WID_NAILGUN, 0.2))
-					t0 = qc::TryEnemyDrop(G->self.ofs (), entPlayer, 6.0f, 0.200000003f);
+					t0 = qc::TryEnemyDrop(G->self, entPlayer, 6.0f, 0.200000003f);
 					if (!QI(t0))
 					{
 						// if(!TryEnemyDrop(self, entPlayer, WID_SUPER_SHOTGUN, 0.1))
-						t0 = qc::TryEnemyDrop(G->self.ofs (), entPlayer, 5.0f, 0.100000001f);
+						t0 = qc::TryEnemyDrop(G->self, entPlayer, 5.0f, 0.100000001f);
 						if (!QI(t0))
 						{
 							// if(!TryEnemyDrop(self, entPlayer, WID_SHOTGUN, 0.1))
-							t0 = qc::TryEnemyDrop(G->self.ofs (), entPlayer, 4.0f, 0.100000001f);
+							t0 = qc::TryEnemyDrop(G->self, entPlayer, 4.0f, 0.100000001f);
 							if (!QI(t0))
 							{
 								// if(!TryEnemyDrop(self, entPlayer, WID_AXE, 0.1))
-								t0 = qc::TryEnemyDrop(G->self.ofs (), entPlayer, 2.0f, 0.100000001f);
+								t0 = qc::TryEnemyDrop(G->self, entPlayer, 2.0f, 0.100000001f);
 								if (!QI(t0))
 								{
 									// if(!TryEnemyDrop(self, entPlayer, WID_MJOLNIR, 0.1))
-									t0 = qc::TryEnemyDrop(G->self.ofs (), entPlayer, 3.0f, 0.100000001f);
+									t0 = qc::TryEnemyDrop(G->self, entPlayer, 3.0f, 0.100000001f);
 									if (!QI(t0))
 									{
 									}
@@ -1332,13 +1332,13 @@ void ShamblerDrop ()
 		t0 = QI(qc::ShouldDropEnemyWpn(0.449999988f) != 0.0f);
 		if (t0)
 		{
-			qc::ShamblerDropImpl(entPlayer);
+			qc::ShamblerDropImpl(Ent (entPlayer));
 		}
 		// if(ShouldDropEnemyWpn(0.45)) { ShamblerDropImpl(entPlayer); }
 		t0 = QI(qc::ShouldDropEnemyWpn(0.449999988f) != 0.0f);
 		if (t0)
 		{
-			qc::ShamblerDropImpl(entPlayer);
+			qc::ShamblerDropImpl(Ent (entPlayer));
 		}
 		// }
 	}
@@ -1455,22 +1455,22 @@ void sham_die ()
 	if (self->health < -60.0f)
 	{
 		// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(53745, "player/udeath.wav")), 1.0f, G->TRUE_);
 		// ThrowHead ("progs/h_shams.mdl", self.health);
-		qc::ThrowHead(QSTR(53716, "progs/h_shams.mdl"), self->health);
+		qc::ThrowHead(game::Str (QSTR(53716, "progs/h_shams.mdl")), self->health);
 		// ThrowGib("progs/gib1.mdl", self.health);
-		qc::ThrowGib(QSTR(53702, "progs/gib1.mdl"), self->health);
+		qc::ThrowGib(game::Str (QSTR(53702, "progs/gib1.mdl")), self->health);
 		// ThrowGib("progs/gib2.mdl", self.health);
-		qc::ThrowGib(QSTR(53703, "progs/gib2.mdl"), self->health);
+		qc::ThrowGib(game::Str (QSTR(53703, "progs/gib2.mdl")), self->health);
 		// ThrowGib("progs/gib3.mdl", self.health);
-		qc::ThrowGib(QSTR(53704, "progs/gib3.mdl"), self->health);
+		qc::ThrowGib(game::Str (QSTR(53704, "progs/gib3.mdl")), self->health);
 		// ShamblerDrop();
 		qc::ShamblerDrop();
 		// return;
 		return;
 	}
 	// sound(self, CHAN_VOICE, "shambler/sdeath.wav", 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55598, "shambler/sdeath.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55598, "shambler/sdeath.wav")), 1.0f, G->TRUE_);
 	// sham_death1();
 	qc::sham_death1();
 	// };
@@ -2112,13 +2112,13 @@ void sham_pain6 ()
 void sham_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::sham_pain (I(OFS_PARM0), F(OFS_PARM1));
+	qc::sham_pain (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void ShamblerDropImpl ()
 {
 	float *const qg = qcvm->globals;
-	qc::ShamblerDropImpl (I(OFS_PARM0));
+	qc::ShamblerDropImpl (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void ShamblerDrop ()

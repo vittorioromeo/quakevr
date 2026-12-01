@@ -833,7 +833,7 @@ void wrath_attack ()
 		qc::wrath_at_c01();
 		// sound(self, CHAN_VOICE, "wrath/watt.wav", 1, ATTN_NORM);
 	}
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(62667, "wrath/watt.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(62667, "wrath/watt.wav")), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -991,7 +991,7 @@ void wrath_pn_b11 ()
 }
 
 // rogue_wrath.qc:144
-void wrath_pain (int, float)
+void wrath_pain (Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_pain);
@@ -1028,7 +1028,7 @@ void wrath_pain (int, float)
 	}
 	self.set (&qfields::pain_finished, G->time + 3.0f);
 	// sound(self, CHAN_VOICE, "wrath/wpain.wav", 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(62654, "wrath/wpain.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(62654, "wrath/wpain.wav")), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -1040,7 +1040,7 @@ void wrath_die02 ()
 	// void()    wrath_die02 =[ $wrthdt02, wrath_die03 ]
 	QCPP_STATE(73.0f, G->wrath_die03);
 	// { sound(self, CHAN_VOICE, "wrath/wdthc.wav", 1, ATTN_NORM); };
-	qc::sound (G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(62668, "wrath/wdthc.wav"), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(62668, "wrath/wdthc.wav")), 1.0f, G->TRUE_);
 }
 
 // rogue_wrath.qc:169
@@ -1114,13 +1114,13 @@ void wrath_die15 ()
 	// void()    wrath_die15 =[ $wrthdt15, wrath_die15 ]
 	QCPP_STATE(86.0f, G->wrath_die15);
 	// ThrowGib("progs/wrthgib1.mdl", self.health);
-	qc::ThrowGib(QSTR(62657, "progs/wrthgib1.mdl"), E(G->self)->health);
+	qc::ThrowGib(game::Str (QSTR(62657, "progs/wrthgib1.mdl")), E(G->self)->health);
 	// ThrowGib("progs/wrthgib2.mdl", self.health);
-	qc::ThrowGib(QSTR(62658, "progs/wrthgib2.mdl"), E(G->self)->health);
+	qc::ThrowGib(game::Str (QSTR(62658, "progs/wrthgib2.mdl")), E(G->self)->health);
 	// ThrowGib("progs/wrthgib3.mdl", self.health);
-	qc::ThrowGib(QSTR(62659, "progs/wrthgib3.mdl"), E(G->self)->health);
+	qc::ThrowGib(game::Str (QSTR(62659, "progs/wrthgib3.mdl")), E(G->self)->health);
 	// T_RadiusDamage(self, self, 80, world);
-	qc::T_RadiusDamage(G->self.ofs (), G->self.ofs (), 80.0f, G->world.ofs ());
+	qc::T_RadiusDamage(G->self, G->self, 80.0f, G->world);
 	// self.origin = self.origin + '0 0 24';
 	game::self ().set (&qfields::origin, E(G->self)->origin + glm::vec3(0.0f, 0.0f, 24.0f));
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
@@ -1148,17 +1148,17 @@ void monster_wrath ()
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/w_ball.mdl", "progs/wrath.mdl", "progs/wrthgib1.mdl", "progs/wrthgib2.mdl") && VR_Has4("progs/wrthgib3.mdl", "sound/wrat
-	t0 = qc::VR_Has4(QSTR(62661, "progs/w_ball.mdl"), QSTR(56454, "progs/wrath.mdl"), QSTR(62657, "progs/wrthgib1.mdl"), QSTR(62658, "progs/wrthgib2.mdl"));
+	t0 = qc::VR_Has4(game::Str (QSTR(62661, "progs/w_ball.mdl")), game::Str (QSTR(56454, "progs/wrath.mdl")), game::Str (QSTR(62657, "progs/wrthgib1.mdl")), game::Str (QSTR(62658, "progs/wrthgib2.mdl")));
 	if (t0 != 0.0f)
 	{
-		F(OFS_RETURN) = qc::VR_Has4(QSTR(62659, "progs/wrthgib3.mdl"), QSTR(62663, "sound/wrath/watt.wav"), QSTR(62664, "sound/wrath/wdthc.wav"), QSTR(62665, "sound/wrath/wpain.wav"));
+		F(OFS_RETURN) = qc::VR_Has4(game::Str (QSTR(62659, "progs/wrthgib3.mdl")), game::Str (QSTR(62663, "sound/wrath/watt.wav")), game::Str (QSTR(62664, "sound/wrath/wdthc.wav")), game::Str (QSTR(62665, "sound/wrath/wpain.wav")));
 	}
 	t0 = t0 && F(OFS_RETURN);
 	if (QI(t0))
 	{
-		F(OFS_RETURN) = qc::VR_Has4(QSTR(62666, "sound/wrath/wsee.wav"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, ""));
+		F(OFS_RETURN) = qc::VR_Has4(game::Str (QSTR(62666, "sound/wrath/wsee.wav")), game::Str (QSTR(53425, "")), game::Str (QSTR(53425, "")), game::Str (QSTR(53425, "")));
 	}
-	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), QSTR(62305, "Rogue"));
+	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), game::Str (QSTR(62305, "Rogue")));
 	if (!QI(t0))
 	{
 		return;
@@ -1236,10 +1236,10 @@ void WrathMissile (float AttackNumber)
 		return;
 	}
 	// dir = normalize((VR_AI_Origin(self.enemy) + '0 0 10') - self.origin);
-	v0 = qc::VR_AI_Origin(QI(self->enemy.bits ())) + glm::vec3(0.0f, 0.0f, 10.0f);
+	v0 = qc::VR_AI_Origin(self->enemy) + glm::vec3(0.0f, 0.0f, 10.0f);
 	dir = qbi::normalize(v0 - self->origin);
 	// dist = vlen(VR_AI_Origin(self.enemy) - self.origin);
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
+	QSETV(OFS_RETURN, qc::VR_AI_Origin(self->enemy));
 	dist = qbi::vlen(QV(OFS_RETURN) - self->origin);
 	// flytime = dist * 0.002;
 	flytime = dist * 0.00200000009f;
@@ -1258,7 +1258,7 @@ void WrathMissile (float AttackNumber)
 	// missile.owner = self;
 	Ent (missile).set (&qfields::owner, G->self);
 	// VR_AI_Tag(missile);
-	qc::VR_AI_Tag(missile);
+	qc::VR_AI_Tag(Ent (missile));
 	// missile.solid = SOLID_BBOX;
 	Ent (missile).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// missile.movetype = MOVETYPE_FLYMISSILE;
@@ -1363,13 +1363,13 @@ void WrathHome ()
 	else if (G->skill == 3.0f)
 	{
 		// ai_track(self.enemy, 550);
-		qc::ai_track(QI(self->enemy.bits ()), 550.0f);
+		qc::ai_track(self->enemy, 550.0f);
 		// else
 		// ai_track(self.enemy, 400);
 	}
 	else
 	{
-		qc::ai_track(QI(self->enemy.bits ()), 400.0f);
+		qc::ai_track(self->enemy, 400.0f);
 		// self.nextthink = time + 0.1;
 	}
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
@@ -1411,12 +1411,12 @@ void WrathMissileTouch ()
 	if (QCPP_SEQ(E(G->other)->classname, QSTR(53635, "monster_zombie")))
 	{
 		// T_Damage(other, self, self, 110);
-		qc::T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), 110.0f);
+		qc::T_Damage(G->other, G->self, G->self, 110.0f);
 	}
 	// T_RadiusDamage(self, self.owner, 20, world);
-	qc::T_RadiusDamage(G->self.ofs (), QI(E(G->self)->owner.bits ()), 20.0f, G->world.ofs ());
+	qc::T_RadiusDamage(G->self, Ent (QI(E(G->self)->owner.bits ())), 20.0f, G->world);
 	// sound(self, CHAN_WEAPON, "weapons/r_exp3.wav", 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(55486, "weapons/r_exp3.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, game::Str (QSTR(55486, "weapons/r_exp3.wav")), 1.0f, G->TRUE_);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
@@ -1953,7 +1953,7 @@ void wrath_pn_b11 ()
 void wrath_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::wrath_pain (I(OFS_PARM0), F(OFS_PARM1));
+	qc::wrath_pain (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void wrath_die02 ()

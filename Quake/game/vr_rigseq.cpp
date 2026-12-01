@@ -33,33 +33,33 @@ namespace qc
 {
 
 // vr_rigseq.qc:33
-void VR_RigSeq_Play (int m, int seq)
+void VR_RigSeq_Play (Ent m, game::Str seq)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RigSeq_Play);
 	// m.vr_rigseq = seq;
-	Ent (m).set (&qfields::vr_rigseq, game::Str (seq));
+	m.set (&qfields::vr_rigseq, seq);
 	// m.vr_rigseq_t0 = time;
-	Ent (m).set (&qfields::vr_rigseq_t0, G->time);
+	m.set (&qfields::vr_rigseq_t0, G->time);
 	// m.vr_rigseq_len = 0; // (not known yet: the engine says at the frame's end)
-	Ent (m).set (&qfields::vr_rigseq_len, 0.0f);
+	m.set (&qfields::vr_rigseq_len, 0.0f);
 	// m.vr_rigseq_frame = -1;
-	Ent (m).set (&qfields::vr_rigseq_frame, -1.0f);
+	m.set (&qfields::vr_rigseq_frame, -1.0f);
 	// };
 }
 
 // vr_rigseq.qc:41
-void VR_RigSeq_Stop (int m)
+void VR_RigSeq_Stop (Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RigSeq_Stop);
 	// m.vr_rigseq = "-";
-	Ent (m).set (&qfields::vr_rigseq, game::Str (QSTR(58150, "-")));
+	m.set (&qfields::vr_rigseq, game::Str (QSTR(58150, "-")));
 	// };
 }
 
 // vr_rigseq.qc:49
-void VR_RigStudio_Remove (int m)
+void VR_RigStudio_Remove (Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RigStudio_Remove);
@@ -67,7 +67,7 @@ void VR_RigStudio_Remove (int m)
 	float pass, mine, t0;
 	int e, o, ternary;
 	// if(m == world || (m.flags & FL_CLIENT))
-	t0 = m == G->world.ofs ();
+	t0 = m == G->world;
 	if (!QI(t0))
 	{
 		t1 = (float)((int)E(m)->flags & (int)G->FL_CLIENT_);
@@ -95,17 +95,17 @@ void VR_RigStudio_Remove (int m)
 			// float mine = pass == 0 ? (o != world && o != m && o.owner == m) : o == m;
 			if (pass == 0.0f)
 			{
-				t1 = o != m;
+				t1 = o != m.ofs ();
 				t0 = (o != G->world.ofs ()) && t1;
 				if (QI(t0))
 				{
-					t1 = E(o)->owner.ofs () == m;
+					t1 = E(o)->owner == m;
 				}
 				ternary = QI(t0 && t1);
 			}
 			else
 			{
-				ternary = QI(o == m);
+				ternary = QI(o == m.ofs ());
 			}
 			mine = QF(ternary);
 			// if(mine && !(e.flags & (FL_CLIENT | FL_MONSTER)))
@@ -131,7 +131,7 @@ void VR_RigStudio_Remove (int m)
 					Ent (e).set (&qfields::weaponinst, G->world);
 				}
 				// VR_Scene_Remove(e);
-				qc::VR_Scene_Remove(e);
+				qc::VR_Scene_Remove(Ent (e));
 			}
 			// e = nextent(e); // (after the removal: nextent skips the freed)
 			e = bi::nextent (Ent (e)).ofs ();
@@ -146,7 +146,7 @@ void VR_RigStudio_Remove (int m)
 		// remove(m.vr_wp_pack);
 		bi::remove (E(m)->vr_wp_pack);
 		// m.vr_wp_pack = world;
-		Ent (m).set (&qfields::vr_wp_pack, G->world);
+		m.set (&qfields::vr_wp_pack, G->world);
 	}
 	// VR_Scene_Remove(m);
 	qc::VR_Scene_Remove(m);
@@ -154,7 +154,7 @@ void VR_RigStudio_Remove (int m)
 }
 
 // vr_rigseq.qc:85
-void VR_RigSeq_Event (int seq, int ev, float frame)
+void VR_RigSeq_Event (game::Str seq, game::Str ev, float frame)
 {
 	QCPP_ENTERF(19849);
 	// if(self.vr_rigseq_on)
@@ -174,25 +174,25 @@ namespace qct
 void VR_RigSeq_Play ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_RigSeq_Play (I(OFS_PARM0), I(OFS_PARM1));
+	qc::VR_RigSeq_Play (Ent (I(OFS_PARM0)), game::Str (I(OFS_PARM1)));
 	QCPP_DONEG();
 }
 void VR_RigSeq_Stop ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_RigSeq_Stop (I(OFS_PARM0));
+	qc::VR_RigSeq_Stop (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_RigStudio_Remove ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_RigStudio_Remove (I(OFS_PARM0));
+	qc::VR_RigStudio_Remove (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_RigSeq_Event ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_RigSeq_Event (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	qc::VR_RigSeq_Event (game::Str (I(OFS_PARM0)), game::Str (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 } // namespace qct

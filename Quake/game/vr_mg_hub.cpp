@@ -218,13 +218,13 @@ void MG1_sigil_touch ()
 		return;
 	}
 	// VRItemPickupHaptic(other);
-	qc::VRItemPickupHaptic(G->other.ofs ());
+	qc::VRItemPickupHaptic(G->other);
 	// centerprint(other, self.netname);
-	qc::centerprint(G->other.ofs (), QI(E(G->self)->netname.bits ()));
+	qc::centerprint(G->other, Str (QI(E(G->self)->netname.bits ())));
 	// sound(other, CHAN_ITEM, self.noise, 1, ATTN_NORM);
-	qc::sound(G->other.ofs (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QI(E(G->self)->noise.bits ()), 1.0f, G->TRUE_);
+	qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI(E(G->self)->noise.bits ())), 1.0f, G->TRUE_);
 	// stuffcmd(other, "bf\n");
-	qc::stuffcmd(G->other.ofs (), QSTR(53897, "bf\n"));
+	qc::stuffcmd(G->other, Str (QSTR(53897, "bf\n")));
 	// self.solid = SOLID_NOT; self.model = string_null;
 	game::self ().set (&qfields::solid, 0.0f);
 	game::self ().set (&qfields::model, G->string_null);

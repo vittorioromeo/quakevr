@@ -54,14 +54,14 @@ void VR_FMT_End ()
 }
 
 // vr_flatmove_test.qc:40
-float VR_FMT_Ledge (int pl, glm::vec3 p, glm::vec3 d)
+float VR_FMT_Ledge (Ent pl, glm::vec3 p, glm::vec3 d)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FMT_Ledge);
 	float t0;
 	glm::vec3 back;
 	// traceline(p + '0 0 8', p + '0 0 8' + d * 24, TRUE, pl);
-	bi::traceline (p + glm::vec3(0.0f, 0.0f, 8.0f), (p + glm::vec3(0.0f, 0.0f, 8.0f)) + (d * 24.0f), G->TRUE_, Ent (pl));
+	bi::traceline (p + glm::vec3(0.0f, 0.0f, 8.0f), (p + glm::vec3(0.0f, 0.0f, 8.0f)) + (d * 24.0f), G->TRUE_, pl);
 	// if(trace_fraction == 1)
 	if (G->trace_fraction == 1.0f)
 	{
@@ -69,7 +69,7 @@ float VR_FMT_Ledge (int pl, glm::vec3 p, glm::vec3 d)
 		return 0.0f;
 	}
 	// traceline(p + '0 0 32', p + '0 0 32' + d * 24, TRUE, pl);
-	bi::traceline (p + glm::vec3(0.0f, 0.0f, 32.0f), (p + glm::vec3(0.0f, 0.0f, 32.0f)) + (d * 24.0f), G->TRUE_, Ent (pl));
+	bi::traceline (p + glm::vec3(0.0f, 0.0f, 32.0f), (p + glm::vec3(0.0f, 0.0f, 32.0f)) + (d * 24.0f), G->TRUE_, pl);
 	// if(trace_fraction < 1)
 	if (G->trace_fraction < 1.0f)
 	{
@@ -85,14 +85,14 @@ float VR_FMT_Ledge (int pl, glm::vec3 p, glm::vec3 d)
 		return 0.0f;
 	}
 	// tracebox(back, pl.mins, pl.maxs, p, TRUE, pl);
-	bi::tracebox (back, E(pl)->mins, E(pl)->maxs, p, G->TRUE_, Ent (pl));
+	bi::tracebox (back, E(pl)->mins, E(pl)->maxs, p, G->TRUE_, pl);
 	// return !trace_startsolid && !trace_allsolid && trace_fraction == 1;
 	t0 = (!G->trace_startsolid) && (!G->trace_allsolid);
 	return t0 && (G->trace_fraction == 1.0f);
 }
 
 // vr_flatmove_test.qc:61
-void VR_FMT_ScanRow (int pl)
+void VR_FMT_ScanRow (Ent pl)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FMT_ScanRow);
@@ -125,7 +125,7 @@ void VR_FMT_ScanRow (int pl)
 		}
 		else
 		{
-			bi::tracebox (p, E(pl)->mins, E(pl)->maxs, p, G->TRUE_, Ent (pl));
+			bi::tracebox (p, E(pl)->mins, E(pl)->maxs, p, G->TRUE_, pl);
 			// if(trace_startsolid || trace_allsolid)
 			if (G->trace_startsolid || G->trace_allsolid)
 			{
@@ -171,7 +171,7 @@ void VR_FMT_ScanRow (int pl)
 }
 
 // vr_flatmove_test.qc:90
-void VR_FMT_DeepRow (int pl)
+void VR_FMT_DeepRow (Ent pl)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FMT_DeepRow);
@@ -216,7 +216,7 @@ void VR_FMT_DeepRow (int pl)
 			}
 			else
 			{
-				bi::tracebox (p, E(pl)->mins, E(pl)->maxs, p + glm::vec3(0.0f, 0.0f, 128.0f), G->TRUE_, Ent (pl));
+				bi::tracebox (p, E(pl)->mins, E(pl)->maxs, p + glm::vec3(0.0f, 0.0f, 128.0f), G->TRUE_, pl);
 				// if(trace_startsolid || trace_allsolid || trace_fraction < 1)
 				if ((G->trace_startsolid || G->trace_allsolid) || (G->trace_fraction < 1.0f))
 				{
@@ -225,7 +225,7 @@ void VR_FMT_DeepRow (int pl)
 				}
 				else
 				{
-					bi::tracebox (p, E(pl)->mins, E(pl)->maxs, p - glm::vec3(0.0f, 0.0f, 128.0f), G->TRUE_, Ent (pl));
+					bi::tracebox (p, E(pl)->mins, E(pl)->maxs, p - glm::vec3(0.0f, 0.0f, 128.0f), G->TRUE_, pl);
 					// if(trace_fraction < 1)
 					if (G->trace_fraction < 1.0f)
 					{
@@ -294,7 +294,7 @@ void VR_FlatMoveTest_Frame ()
 		// vr_fmt_found = 0;
 		G->vr_fmt_found = 0.0f;
 		// if(!VR_FlatPlay(p))
-		t0 = qc::VR_FlatPlay(p);
+		t0 = qc::VR_FlatPlay(Ent (p));
 		if (!QI(t0))
 		{
 			// bprint("flatmove: flat play off: run with -flatscreenmode\n");
@@ -307,7 +307,7 @@ void VR_FlatMoveTest_Frame ()
 	if (ask == 8.0f)
 	{
 		// VR_FMT_DeepRow(p);
-		qc::VR_FMT_DeepRow(p);
+		qc::VR_FMT_DeepRow(Ent (p));
 		// if(vr_fmt_n * 32 > VR_FMT_SCAN * 2 || vr_fmt_found >= 4)
 		if (((G->vr_fmt_n * 32.0f) > 1024.0f) || (G->vr_fmt_found >= 4.0f))
 		{
@@ -323,7 +323,7 @@ void VR_FlatMoveTest_Frame ()
 	if (ask == 9.0f)
 	{
 		// VR_FMT_ScanRow(p);
-		qc::VR_FMT_ScanRow(p);
+		qc::VR_FMT_ScanRow(Ent (p));
 		// if(vr_fmt_n * 16 > VR_FMT_SCAN * 2 || vr_fmt_found >= 8)
 		if (((G->vr_fmt_n * 16.0f) > 1024.0f) || (G->vr_fmt_found >= 8.0f))
 		{
@@ -548,18 +548,18 @@ void VR_FMT_End ()
 void VR_FMT_Ledge ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_FMT_Ledge (I(OFS_PARM0), QV(OFS_PARM1), QV(OFS_PARM2));
+	F(OFS_RETURN) = qc::VR_FMT_Ledge (Ent (I(OFS_PARM0)), QV(OFS_PARM1), QV(OFS_PARM2));
 }
 void VR_FMT_ScanRow ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_FMT_ScanRow (I(OFS_PARM0));
+	qc::VR_FMT_ScanRow (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_FMT_DeepRow ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_FMT_DeepRow (I(OFS_PARM0));
+	qc::VR_FMT_DeepRow (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_FlatMoveTest_Frame ()

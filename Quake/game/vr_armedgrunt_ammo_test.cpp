@@ -154,7 +154,7 @@ void ArrayGet_vr_agam_e (float __indexg)
 
 
 // vr_armedgrunt_ammo_test.qc:38
-void VR_AGAM_Print (int s)
+void VR_AGAM_Print (Str s)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGAM_Print);
@@ -163,7 +163,7 @@ void VR_AGAM_Print (int s)
 }
 
 // vr_armedgrunt_ammo_test.qc:41
-void VR_AGAM_Check (int what, float ok)
+void VR_AGAM_Check (Str what, float ok)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGAM_Check);
@@ -177,7 +177,7 @@ void VR_AGAM_Check (int what, float ok)
 	{
 		ternary = QSTR(53507, "FAIL");
 	}
-	qc::VR_AGAM_Print(QI(bi::sprintf (QSTRS(56300, "%s %s"), what, ternary).bits ()));
+	qc::VR_AGAM_Print(Str (QI(bi::sprintf (QSTRS(56300, "%s %s"), what, ternary).bits ())));
 	// VR_Test_Count(ok);
 	qc::VR_Test_Count(ok);
 	// };
@@ -482,7 +482,7 @@ float VR_AGAM_Code (float i)
 }
 
 // vr_armedgrunt_ammo_test.qc:94
-float VR_AGAM_SpawnOk (int p, float reserve)
+float VR_AGAM_SpawnOk (Ent p, float reserve)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGAM_SpawnOk);
@@ -497,7 +497,7 @@ float VR_AGAM_SpawnOk (int p, float reserve)
 		return G->TRUE_;
 	}
 	// float size = VR_AG_ClipOf(p.weapon, p.weaponinst);
-	size = qc::VR_AG_ClipOf(E(p)->weapon, QI(E(p)->weaponinst.bits ()));
+	size = qc::VR_AG_ClipOf(E(p)->weapon, E(p)->weaponinst);
 	// vr_agam_line = sprintf("%s clip %g/%g, reserve %g (%.1f magazines)", p.netname, p.weaponinst.wi_clip, size, reserve,
 	t0 = E(p)->weaponinst.ofs ();
 	// size > 0 ? reserve / size : 0);
@@ -536,7 +536,7 @@ float VR_AGAM_SpawnOk (int p, float reserve)
 }
 
 // vr_armedgrunt_ammo_test.qc:116
-void VR_AGAM_Expected (int g_)
+void VR_AGAM_Expected (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGAM_Expected);
@@ -761,7 +761,7 @@ void VR_AGAM_Frame ()
 		if (!QI(G->vr_agam_nested))
 		{
 			// VR_Test_Nest("agammo", VR_TEST_LOUD);
-			qc::VR_Test_Nest(QSTR(74057, "agammo"), G->TRUE_);
+			qc::VR_Test_Nest(Str (QSTR(74057, "agammo")), G->TRUE_);
 			// vr_agam_nested = TRUE;
 			G->vr_agam_nested = G->TRUE_;
 		}
@@ -787,7 +787,7 @@ void VR_AGAM_Frame ()
 			t0 = QI(qbi::cvar_hget(G->cvarh_vr_agrunt_damage_scale));
 			t1 = qbi::cvar_hget(G->cvarh_vr_agrunt_reserve);
 			F(OFS_RETURN) = qc::VR_ADGun_Available();
-			qc::VR_AGAM_Print(QI(bi::sprintf (QSTRS(74059, "start: vr_agrunt_damage_scale %g, vr_agrunt_reserve %g, skil..."), t0, t1, G->skill, F(OFS_RETURN)).bits ()));
+			qc::VR_AGAM_Print(Str (QI(bi::sprintf (QSTRS(74059, "start: vr_agrunt_damage_scale %g, vr_agrunt_reserve %g, skil..."), t0, t1, G->skill, F(OFS_RETURN)).bits ())));
 		}
 		// if(vr_agam_i >= vr_agam_last)
 		if (G->vr_agam_i >= G->vr_agam_last)
@@ -795,7 +795,7 @@ void VR_AGAM_Frame ()
 			// cvar_set("vr_debug_sound_log", "0");
 			bi::cvar_set (QSTRS(74058, "vr_debug_sound_log"), QSTRS(53525, "0"));
 			// VR_Test_VerdictPart("done:");
-			qc::VR_Test_VerdictPart(QSTR(72941, "done:"));
+			qc::VR_Test_VerdictPart(Str (QSTR(72941, "done:")));
 			// float agamPass = vr_test_pass, agamFail = vr_test_fail;
 			agamPass = G->vr_test_pass;
 			agamFail = G->vr_test_fail;
@@ -816,7 +816,7 @@ void VR_AGAM_Frame ()
 		if (code == 0.0f)
 		{
 			// VR_AGAM_Print(sprintf("case %g %s: skipped (no Arcane Dimensions data)", vr_agam_i, vr_agam_name));
-			qc::VR_AGAM_Print(QI(bi::sprintf (QSTRS(74060, "case %g %s: skipped (no Arcane Dimensions data)"), G->vr_agam_i, G->vr_agam_name).bits ()));
+			qc::VR_AGAM_Print(Str (QI(bi::sprintf (QSTRS(74060, "case %g %s: skipped (no Arcane Dimensions data)"), G->vr_agam_i, G->vr_agam_name).bits ())));
 			// vr_agam_i = vr_agam_i + 1;
 			G->vr_agam_i = G->vr_agam_i + 1.0f;
 			// return;
@@ -855,23 +855,23 @@ void VR_AGAM_Frame ()
 		// vr_agam_g = g;
 		G->vr_agam_g = Ent (g_);
 		// VR_AGAM_Print(sprintf("case %g %s", vr_agam_i, vr_agam_name));
-		qc::VR_AGAM_Print(QI(bi::sprintf (QSTRS(74061, "case %g %s"), G->vr_agam_i, G->vr_agam_name).bits ()));
+		qc::VR_AGAM_Print(Str (QI(bi::sprintf (QSTRS(74061, "case %g %s"), G->vr_agam_i, G->vr_agam_name).bits ())));
 		// float ok = VR_AGAM_SpawnOk(g.vr_ag_prop, g.vr_ag_reserve);
-		ok = qc::VR_AGAM_SpawnOk(QI(E(g_)->vr_ag_prop.bits ()), E(g_)->vr_ag_reserve);
+		ok = qc::VR_AGAM_SpawnOk(E(g_)->vr_ag_prop, E(g_)->vr_ag_reserve);
 		// string line = vr_agam_line;
 		line = G->vr_agam_line.id ();
 		// if(g.vr_ag_prop2)
 		if (E(g_)->vr_ag_prop2)
 		{
 			// ok = (VR_AGAM_SpawnOk(g.vr_ag_prop2, g.vr_ag_reserve2) && ok);
-			t0 = QI(qc::VR_AGAM_SpawnOk(QI(E(g_)->vr_ag_prop2.bits ()), E(g_)->vr_ag_reserve2));
+			t0 = QI(qc::VR_AGAM_SpawnOk(E(g_)->vr_ag_prop2, E(g_)->vr_ag_reserve2));
 			ok = QF(t0) && ok;
 			// line = strcat(line, strcat("; left: ", vr_agam_line)); // (strcat takes two: a third was dropped)
 			bi::strcat (QSTRS(74062, "; left: "), G->vr_agam_line);
 			line = bi::strcat (Str (line), Str (QI (F(OFS_RETURN)))).id ();
 		}
 		// VR_AGAM_Check(sprintf("%s spawn: %s:", vr_agam_name, line), ok);
-		qc::VR_AGAM_Check(QI(bi::sprintf (QSTRS(74063, "%s spawn: %s:"), G->vr_agam_name, line).bits ()), ok);
+		qc::VR_AGAM_Check(Str (QI(bi::sprintf (QSTRS(74063, "%s spawn: %s:"), G->vr_agam_name, line).bits ())), ok);
 		// vr_agam_disarmed = 0;
 		G->vr_agam_disarmed = 0.0f;
 		// vr_agam_disarm_aid = AID_NONE;
@@ -888,11 +888,11 @@ void VR_AGAM_Frame ()
 			// float dwid = g.vr_ag_wid;
 			dwid = E(g_)->vr_ag_wid;
 			// VR_AG_Disarm(g, '1 0 0', 150, "the test");
-			qc::VR_AG_Disarm(g_, glm::vec3(1.0f, 0.0f, 0.0f), 150.0f, QSTR(54858, "the test"));
+			qc::VR_AG_Disarm(Ent (g_), glm::vec3(1.0f, 0.0f, 0.0f), 150.0f, Str (QSTR(54858, "the test")));
 			// float kept = vr_agam_disarm_aid != AID_NONE ? VR_AmmoUtil_GetAmmoCountByAmmoId(g, vr_agam_disarm_aid) :
 			if (G->vr_agam_disarm_aid != G->cVR_OffHand)
 			{
-				t0 = QI(qc::VR_AmmoUtil_GetAmmoCountByAmmoId(g_, G->vr_agam_disarm_aid));
+				t0 = QI(qc::VR_AmmoUtil_GetAmmoCountByAmmoId(Ent (g_), G->vr_agam_disarm_aid));
 				ternary_77513 = QF(t0);
 				// (g.vr_ag_pocket_wid == dwid ? g.vr_ag_pocket_n : 0);
 			}
@@ -912,7 +912,7 @@ void VR_AGAM_Frame ()
 			// vr_agam_disarmed, kept), kept == vr_agam_disarmed);
 			bi::sprintf (QSTRS(74064, "%s: knocked out of its hand, %g in reserve before, %g in its..."), G->vr_agam_name, G->vr_agam_disarmed, kept);
 			t0 = QI(kept == G->vr_agam_disarmed);
-			qc::VR_AGAM_Check(QI(F(OFS_RETURN)), QF(t0));
+			qc::VR_AGAM_Check(Str (QI(F(OFS_RETURN))), QF(t0));
 		}
 		// vr_agam_reload = FALSE;
 		G->vr_agam_reload = G->cVR_OffHand;
@@ -926,7 +926,7 @@ void VR_AGAM_Frame ()
 		t0 = QI(QF(p) && QF(t0));
 		if (t0)
 		{
-			t1 = qc::VR_AG_ClipOf(E(p)->weapon, QI(E(p)->weaponinst.bits ())) > 1.0f;
+			t1 = qc::VR_AG_ClipOf(E(p)->weapon, E(p)->weaponinst) > 1.0f;
 		}
 		t0 = QI(QF(t0) && t1);
 		if (t0)
@@ -936,7 +936,7 @@ void VR_AGAM_Frame ()
 		if (QF(t0) && t1)
 		{
 			// p.weaponinst.wi_clip = 1;
-			Ent (E(p)->weaponinst).set (&qfields::wi_clip, 1.0f);
+			E(p)->weaponinst.set (&qfields::wi_clip, 1.0f);
 			// vr_agam_reload = TRUE;
 			G->vr_agam_reload = G->TRUE_;
 		}
@@ -956,7 +956,7 @@ void VR_AGAM_Frame ()
 			return;
 		}
 		// VR_AGT_Hunt(g);
-		qc::VR_AGT_Hunt(g_);
+		qc::VR_AGT_Hunt(Ent (g_));
 		// vr_agam_hits0 = vr_agr_pl_hits;
 		G->vr_agam_hits0 = G->vr_agr_pl_hits;
 		// vr_agam_raw0 = vr_agr_pl_raw;
@@ -1052,15 +1052,15 @@ void VR_AGAM_Frame ()
 		{
 			t2 = hits > 0.0f && (!G->vr_agam_reload || E(g_)->vr_ag_reloads >= 1.0f);
 		}
-		qc::VR_AGAM_Check(QI(t1), float(QF(t0) || t2));
+		qc::VR_AGAM_Check(Str (QI(t1)), float(QF(t0) || t2));
 		// VR_AGAM_Expected(g);
-		qc::VR_AGAM_Expected(g_);
+		qc::VR_AGAM_Expected(Ent (g_));
 		// VR_AGAM_ClearBackpacks(); // (the next one is its)
 		qc::VR_AGAM_ClearBackpacks();
 		// T_Damage(g, pl, pl, 5000);
-		qc::T_Damage(g_, pl, pl, 5000.0f);
+		qc::T_Damage(Ent (g_), Ent (pl), Ent (pl), 5000.0f);
 		// VR_AGAM_Print(sprintf("%s killed: health %g, %s, model %s", vr_agam_name, g.health, g.classname, g.model));
-		qc::VR_AGAM_Print(QI(bi::sprintf (QSTRS(74067, "%s killed: health %g, %s, model %s"), G->vr_agam_name, E(g_)->health, E(g_)->classname.bits (), E(g_)->model.bits ()).bits ()));
+		qc::VR_AGAM_Print(Str (QI(bi::sprintf (QSTRS(74067, "%s killed: health %g, %s, model %s"), G->vr_agam_name, E(g_)->health, E(g_)->classname.bits (), E(g_)->model.bits ()).bits ())));
 		// vr_agam_step = 3;
 		G->vr_agam_step = 3.0f;
 		// vr_agam_until = time;
@@ -1086,9 +1086,9 @@ void VR_AGAM_Frame ()
 	if (QF(t0) && t1)
 	{
 		// vr_agam_name, g.health, g.takedamage, g.vr_knockdown, g.vr_ar_type, g.vr_ar_mask, vr_ar_last_save));
-		qc::VR_AGAM_Print(QI(bi::sprintf (QSTRS(74068, "%s still alive after the blow: health %g, takedamage %g, kno..."), G->vr_agam_name, E(g_)->health, E(g_)->takedamage, E(g_)->vr_knockdown, E(g_)->vr_ar_type, E(g_)->vr_ar_mask, G->vr_ar_last_save).bits ()));
+		qc::VR_AGAM_Print(Str (QI(bi::sprintf (QSTRS(74068, "%s still alive after the blow: health %g, takedamage %g, kno..."), G->vr_agam_name, E(g_)->health, E(g_)->takedamage, E(g_)->vr_knockdown, E(g_)->vr_ar_type, E(g_)->vr_ar_mask, G->vr_ar_last_save).bits ())));
 		// T_Damage(g, pl, pl, 5000);
-		qc::T_Damage(g_, pl, pl, 5000.0f);
+		qc::T_Damage(Ent (g_), Ent (pl), Ent (pl), 5000.0f);
 		// return;
 		return;
 	}
@@ -1117,7 +1117,7 @@ void VR_AGAM_Frame ()
 		t0 = QI(same != 0.0f);
 		if (t0)
 		{
-			F(OFS_RETURN) = qc::VR_AmmoUtil_GetAmmoCountByAmmoId(b, k);
+			F(OFS_RETURN) = qc::VR_AmmoUtil_GetAmmoCountByAmmoId(Ent (b), k);
 			t0 = QI(F(OFS_RETURN));
 			t0 = QI(QF(t0) == (qc::ArrayGet_vr_agam_e(k), F(OFS_RETURN)));
 		}
@@ -1126,7 +1126,7 @@ void VR_AGAM_Frame ()
 		k = k + 1.0f;
 	}
 	// float none = VR_WP_Packless(g); // (melee-only, its fists: no pack, no loot: vr_wornpack.qc)
-	none = qc::VR_WP_Packless(g_);
+	none = qc::VR_WP_Packless(Ent (g_));
 	// same = none ? !b : same;
 	if (none != 0.0f)
 	{
@@ -1162,9 +1162,9 @@ void VR_AGAM_Frame ()
 		// vr_agam_e[1], vr_agam_e[2], vr_agam_e[3], vr_agam_e[4], vr_agam_e[5], vr_agam_e[6], vr_agam_e[7])), same);
 	}
 	bi::sprintf (Str (ternary_77530), G->vr_agam_e[1], G->vr_agam_e[2], G->vr_agam_e[3], G->vr_agam_e[4], G->vr_agam_e[5], G->vr_agam_e[6], G->vr_agam_e[7]);
-	qc::VR_AGAM_Check(QI(bi::strcat (Str (QI (t1)), Str (QI (F(OFS_RETURN)))).bits ()), same);
+	qc::VR_AGAM_Check(Str (QI(bi::strcat (Str (QI (t1)), Str (QI (F(OFS_RETURN)))).bits ())), same);
 	// VR_AGAM_Print("case end");
-	qc::VR_AGAM_Print(QSTR(74074, "case end"));
+	qc::VR_AGAM_Print(Str (QSTR(74074, "case end")));
 	// vr_agam_i = vr_agam_i + 1;
 	G->vr_agam_i = G->vr_agam_i + 1.0f;
 	// vr_agam_step = 0;
@@ -1190,13 +1190,13 @@ void ArrayGet_vr_agam_e ()
 void VR_AGAM_Print ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_AGAM_Print (I(OFS_PARM0));
+	qc::VR_AGAM_Print (Str (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_AGAM_Check ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_AGAM_Check (I(OFS_PARM0), F(OFS_PARM1));
+	qc::VR_AGAM_Check (Str (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void VR_AGAM_Code ()
@@ -1207,12 +1207,12 @@ void VR_AGAM_Code ()
 void VR_AGAM_SpawnOk ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_AGAM_SpawnOk (I(OFS_PARM0), F(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_AGAM_SpawnOk (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 }
 void VR_AGAM_Expected ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_AGAM_Expected (I(OFS_PARM0));
+	qc::VR_AGAM_Expected (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_AGAM_Backpack ()

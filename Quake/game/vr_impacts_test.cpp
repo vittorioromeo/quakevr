@@ -407,7 +407,7 @@ int VR_ImpTest_Target (float i, glm::vec3 xAt)
 }
 
 // vr_impacts_test.qc:37
-void VR_ImpTest_One (float k, int t, glm::vec3 at, int xFrom)
+void VR_ImpTest_One (float k, Ent t, glm::vec3 at, Ent xFrom)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ImpTest_One);
@@ -419,7 +419,7 @@ void VR_ImpTest_One (float k, int t, glm::vec3 at, int xFrom)
 	// vr_imptest_calls++;
 	G->vr_imptest_calls = G->vr_imptest_calls + 1.0f;
 	// bprint(sprintf("imptest: ladder %g on %s\n", k, t == world ? "world" : t.classname));
-	if (t == G->world.ofs ())
+	if (t == G->world)
 	{
 		ternary = QSTR(58106, "world");
 	}
@@ -436,7 +436,7 @@ void VR_ImpTest_One (float k, int t, glm::vec3 at, int xFrom)
 		// ClearMultiDamage();
 		qc::ClearMultiDamage();
 		// trace_ent = t;
-		G->trace_ent = Ent (t);
+		G->trace_ent = t;
 		// trace_endpos = at;
 		G->trace_endpos = at;
 		// trace_plane_normal = -dir;
@@ -464,7 +464,7 @@ void VR_ImpTest_One (float k, int t, glm::vec3 at, int xFrom)
 		// self = m;
 		G->self = Ent (m);
 		// other = t;
-		G->other = Ent (t);
+		G->other = t;
 		// spawn_touchblood(9);
 		qc::spawn_touchblood(9.0f);
 		// self = oself;
@@ -513,8 +513,8 @@ void VR_ImpTest_One (float k, int t, glm::vec3 at, int xFrom)
 	{
 		// bprint(sprintf("imptest: melee sound blade %s, blunt %s\n", VR_Melee_HitSoundOn(t, "player/axhit1.wav", TRUE),
 		// VR_Melee_HitSoundOn(t, "fisthit.wav", FALSE)));
-		t0 = QF (qc::VR_Melee_HitSoundOn(t, QSTR(61173, "player/axhit1.wav"), G->TRUE_));
-		bi::bprint (bi::sprintf (QSTRS(61291, "imptest: melee sound blade %s, blunt %s\n"), t0, QF (qc::VR_Melee_HitSoundOn(t, QSTR(53746, "fisthit.wav"), G->cVR_OffHand))));
+		t0 = QF (qc::VR_Melee_HitSoundOn(t, game::Str (QSTR(61173, "player/axhit1.wav")), G->TRUE_));
+		bi::bprint (bi::sprintf (QSTRS(61291, "imptest: melee sound blade %s, blunt %s\n"), t0, QF (qc::VR_Melee_HitSoundOn(t, game::Str (QSTR(53746, "fisthit.wav")), G->cVR_OffHand))));
 		// };
 		return;
 	}
@@ -736,7 +736,7 @@ void VR_ImpTest_Target ()
 void VR_ImpTest_One ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_ImpTest_One (F(OFS_PARM0), I(OFS_PARM1), QV(OFS_PARM2), I(OFS_PARM3));
+	qc::VR_ImpTest_One (F(OFS_PARM0), Ent (I(OFS_PARM1)), QV(OFS_PARM2), Ent (I(OFS_PARM3)));
 	QCPP_DONEG();
 }
 void VR_ImpTest_Frame ()

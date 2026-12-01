@@ -98,7 +98,7 @@ void elvtr_button_return ()
 	// self.state = STATE_DOWN;
 	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// SUB_CalcMove (self.pos1, self.speed, elvtr_button_done);
-	qc::SUB_CalcMove(self->pos1, self->speed, G->elvtr_button_done.num ());
+	qc::SUB_CalcMove(self->pos1, self->speed, G->elvtr_button_done);
 	// self.frame = 0;            // use normal textures
 	self.set (&qfields::frame, 0.0f);
 	// if(self.health)
@@ -130,11 +130,11 @@ void elvtr_button_fire ()
 		return;
 	}
 	// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 	// self.state = STATE_UP;
 	self.set (&qfields::state, G->VR_ATT_DAGGER_);
 	// SUB_CalcMove (self.pos2, self.speed, elvtr_button_wait);
-	qc::SUB_CalcMove(self->pos2, self->speed, G->elvtr_button_wait.num ());
+	qc::SUB_CalcMove(self->pos2, self->speed, G->elvtr_button_wait);
 	// };
 }
 
@@ -216,7 +216,7 @@ void func_elvtr_button ()
 	float t0;
 	glm::vec3 v0, v1;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/buttons/airbut1.wav", "sound/buttons/switch02.wav", "sound/buttons/switch04.wav", "sound/buttons/switch21.wav"), "Rogue"
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(62374, "sound/buttons/airbut1.wav"), QSTR(62375, "sound/buttons/switch02.wav"), QSTR(62376, "sound/buttons/switch04.wav"), QSTR(62377, "sound/buttons/switch21.wav")), QSTR(62305, "Rogue"));
+	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(game::Str (QSTR(62374, "sound/buttons/airbut1.wav")), game::Str (QSTR(62375, "sound/buttons/switch02.wav")), game::Str (QSTR(62376, "sound/buttons/switch04.wav")), game::Str (QSTR(62377, "sound/buttons/switch21.wav"))), game::Str (QSTR(62305, "Rogue")));
 	if (!QI(t0))
 	{
 		return;

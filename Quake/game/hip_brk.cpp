@@ -66,7 +66,7 @@ void damagethreshold_killed ()
 }
 
 // hip_brk.qc:29
-void damagethreshold_pain (int, float)
+void damagethreshold_pain (Ent, float)
 {
 	const FnFrame frame (fnum::damagethreshold_pain);
 	const Ent self = game::self ();
@@ -177,7 +177,7 @@ void breakablewallwithrubble_killed ()
 	// SUB_UseTargets();
 	qc::SUB_UseTargets();
 	// self.origin = realorigin(self);
-	self.set (&qfields::origin, qc::realorigin(G->self.ofs ()));
+	self.set (&qfields::origin, qc::realorigin(G->self));
 	// hip_rubble_use();
 	qc::hip_rubble_use();
 	// remove(self);
@@ -199,11 +199,11 @@ void func_breakablewallwithrubble ()
 	const FnFrame frame (fnum::func_breakablewallwithrubble);
 	const Ent self = game::self ();
 	// precache_model(VR_ModelOr("progs/rubble1.mdl", "progs/vr_rock1.mdl"));
-	bi::precache_model (Str (QI (QF(qc::VR_ModelOr(QSTR(62092, "progs/rubble1.mdl"), QSTR(53712, "progs/vr_rock1.mdl"))))));
+	bi::precache_model (Str (QI (QF(qc::VR_ModelOr(Str (QSTR(62092, "progs/rubble1.mdl")), Str (QSTR(53712, "progs/vr_rock1.mdl")))))));
 	// precache_model(VR_ModelOr("progs/rubble2.mdl", "progs/vr_rock2.mdl"));
-	bi::precache_model (Str (QI (QF(qc::VR_ModelOr(QSTR(62093, "progs/rubble2.mdl"), QSTR(53713, "progs/vr_rock2.mdl"))))));
+	bi::precache_model (Str (QI (QF(qc::VR_ModelOr(Str (QSTR(62093, "progs/rubble2.mdl")), Str (QSTR(53713, "progs/vr_rock2.mdl")))))));
 	// precache_model(VR_ModelOr("progs/rubble3.mdl", "progs/vr_rock3.mdl"));
-	bi::precache_model (Str (QI (QF(qc::VR_ModelOr(QSTR(62094, "progs/rubble3.mdl"), QSTR(53714, "progs/vr_rock3.mdl"))))));
+	bi::precache_model (Str (QI (QF(qc::VR_ModelOr(Str (QSTR(62094, "progs/rubble3.mdl")), Str (QSTR(53714, "progs/vr_rock3.mdl")))))));
 	// precache_sound("zombie/z_hit.wav");
 	bi::precache_sound (QSTRS(55623, "zombie/z_hit.wav"));
 	// self.mangle = self.angles;
@@ -254,7 +254,7 @@ void damagethreshold_killed ()
 void damagethreshold_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::damagethreshold_pain (I(OFS_PARM0), F(OFS_PARM1));
+	qc::damagethreshold_pain (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void trigger_damagethreshold ()

@@ -90,7 +90,7 @@ float MG_TriggerGuard ()
 }
 
 // vr_mg_triggers.qc:26
-float MG_MessageAll (int e)
+float MG_MessageAll (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_MessageAll);
@@ -113,7 +113,7 @@ float MG_MessageAll (int e)
 }
 
 // vr_mg_triggers.qc:30
-void MG_PrintAll (int text)
+void MG_PrintAll (Str text)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_PrintAll);
@@ -125,14 +125,14 @@ void MG_PrintAll (int text)
 	{
 		frame.loop ();
 		if (!p) break;
-		qc::centerprint(p, text);
+		qc::centerprint(Ent (p), text);
 		p = bi::find (Ent (p), fld::classname, QSTRS(53483, "player")).ofs ();
 	}
 	// };
 }
 
 // vr_mg_triggers.qc:34
-float MG_CountTargets (int e)
+float MG_CountTargets (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_CountTargets);
@@ -169,7 +169,7 @@ void MG_CounterMessage (float count)
 	t0 = QI(QCPP_SNE(E(G->activator)->classname, QSTR(53483, "player")));
 	if (t0)
 	{
-		t1 = !qc::MG_MessageAll(G->self.ofs ());
+		t1 = !qc::MG_MessageAll(G->self);
 	}
 	t0 = QI(QF(t0) && t1);
 	if (!t0)
@@ -183,33 +183,33 @@ void MG_CounterMessage (float count)
 	// if(count >= 4) MG_PrintAll("$qc_more_go");
 	if (count >= 4.0f)
 	{
-		qc::MG_PrintAll(QSTR(55488, "$qc_more_go"));
+		qc::MG_PrintAll(Str (QSTR(55488, "$qc_more_go")));
 		// };
 		return;
 	}
 	// else if(count == 3) MG_PrintAll("$qc_three_more");
 	if (count == 3.0f)
 	{
-		qc::MG_PrintAll(QSTR(55489, "$qc_three_more"));
+		qc::MG_PrintAll(Str (QSTR(55489, "$qc_three_more")));
 		// };
 		return;
 	}
 	// else if(count == 2) MG_PrintAll("$qc_two_more");
 	if (count == 2.0f)
 	{
-		qc::MG_PrintAll(QSTR(55490, "$qc_two_more"));
+		qc::MG_PrintAll(Str (QSTR(55490, "$qc_two_more")));
 		// };
 		return;
 	}
 	// else if(count == 1) MG_PrintAll("$qc_one_more");
 	if (count == 1.0f)
 	{
-		qc::MG_PrintAll(QSTR(55491, "$qc_one_more"));
+		qc::MG_PrintAll(Str (QSTR(55491, "$qc_one_more")));
 		// };
 		return;
 	}
 	// else MG_PrintAll("$qc_sequence_completed");
-	qc::MG_PrintAll(QSTR(55492, "$qc_sequence_completed"));
+	qc::MG_PrintAll(Str (QSTR(55492, "$qc_sequence_completed")));
 	// };
 }
 
@@ -561,7 +561,7 @@ void MG_T_Shake ()
 		if (!QI((float)((int)E(G->self)->spawnflags & (int)G->TRUE_)))
 		{
 			// sound (self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->noise1.bits ()), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QI(E(G->self)->noise1.bits ())), 1.0f, G->TRUE_);
 		}
 		// return;
 		return;
@@ -626,7 +626,7 @@ void MG_screenshake_use ()
 	if (!QI((float)((int)self->spawnflags & (int)G->TRUE_)))
 	{
 		// sound (self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 	}
 	// self.think = MG_T_Shake;
 	self.set (&qfields::think, G->MG_T_Shake);
@@ -695,7 +695,7 @@ void MG_trigger_sound_play ()
 		return;
 	}
 	// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 	// };
 }
 
@@ -728,14 +728,14 @@ void trigger_sound ()
 }
 
 // vr_mg_triggers.qc:279
-int MG_NextLightningTarget (int start, int name)
+int MG_NextLightningTarget (Ent start, Str name)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_NextLightningTarget);
 	int t0 = I(80525); // (read before written on a path: the VM's slot)
 	int e;
 	// entity e = find(start,targetname,name);
-	e = bi::find (Ent (start), fld::targetname, Str (name)).ofs ();
+	e = bi::find (start, fld::targetname, name).ofs ();
 	// while(e && e.classname == "DelayedUse") e = find(e,targetname,name);
 	for (;;)
 	{
@@ -746,7 +746,7 @@ int MG_NextLightningTarget (int start, int name)
 		}
 		t0 = QI(QF(e) && QF(t0));
 		if (!t0) break;
-		e = bi::find (Ent (e), fld::targetname, Str (name)).ofs ();
+		e = bi::find (Ent (e), fld::targetname, name).ofs ();
 	}
 	// return e;
 	return e;
@@ -775,7 +775,7 @@ void MG_play_lightning ()
 	if ((float)((int)E(G->self)->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// float cnt = MG_CountTargets(self);
-		cnt = qc::MG_CountTargets(G->self.ofs ());
+		cnt = qc::MG_CountTargets(G->self);
 		// if(cnt == 0) return;
 		if (cnt == 0.0f)
 		{
@@ -809,7 +809,7 @@ void MG_play_lightning ()
 	// float i = 0;
 	i = 0.0f;
 	// t = MG_NextLightningTarget(world, self.target);
-	t = qc::MG_NextLightningTarget(G->world.ofs (), QI(E(G->self)->target.bits ()));
+	t = qc::MG_NextLightningTarget(G->world, Str (QI(E(G->self)->target.bits ())));
 	// while(t)
 	for (;;)
 	{
@@ -822,7 +822,7 @@ void MG_play_lightning ()
 			if (i < rt)
 			{
 				// t = MG_NextLightningTarget(t, self.target);
-				t = qc::MG_NextLightningTarget(t, QI(E(G->self)->target.bits ()));
+				t = qc::MG_NextLightningTarget(Ent (t), Str (QI(E(G->self)->target.bits ())));
 				// i++;
 				i = i + 1.0f;
 				// continue;
@@ -865,14 +865,14 @@ void MG_play_lightning ()
 		if (QF(t6) || t7)
 		{
 			// sound (t, CHAN_AUTO, self.noise, self.volume, ATTN_NORM); //Changed to CHAN_AUTO to allow more overlapping sounds
-			qc::sound(t, G->cVR_OffHand, QI(E(G->self)->noise.bits ()), E(G->self)->volume, G->TRUE_);
+			qc::sound(Ent (t), G->cVR_OffHand, Str (QI(E(G->self)->noise.bits ())), E(G->self)->volume, G->TRUE_);
 		}
 		// WriteByte (MSG_BROADCAST, SVC_TEMPENTITY);
 		qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 		// WriteByte (MSG_BROADCAST, self.style);
 		qc::WriteByte(G->cVR_OffHand, E(G->self)->style);
 		// WriteEntity (MSG_BROADCAST, t);
-		qc::WriteEntity(G->cVR_OffHand, t);
+		qc::WriteEntity(G->cVR_OffHand, Ent (t));
 		// WriteByte(MSG_BROADCAST, 0); // Native VR beam protocol disambiguator; world endpoint, no hand remap.
 		qc::WriteByte(G->cVR_OffHand, 0.0f);
 		// WriteCoord (MSG_BROADCAST, startpos_x);
@@ -891,7 +891,7 @@ void MG_play_lightning ()
 		if (E(G->self)->dmg != 0.0f)
 		{
 			// LightningDamage (startpos, endpos, self, self.dmg);
-			qc::LightningDamage(startpos, endpos, G->self.ofs (), E(G->self)->dmg);
+			qc::LightningDamage(startpos, endpos, G->self, E(G->self)->dmg);
 		}
 		// if(activatetargets && t.target)
 		if (activatetargets && E(t)->target.bits ())
@@ -923,7 +923,7 @@ void MG_play_lightning ()
 			G->activator = Ent (lightning_actor);
 		}
 		// t = MG_NextLightningTarget(t, self.target);
-		t = qc::MG_NextLightningTarget(t, QI(E(G->self)->target.bits ()));
+		t = qc::MG_NextLightningTarget(Ent (t), Str (QI(E(G->self)->target.bits ())));
 	}
 	// }
 	// };
@@ -1211,7 +1211,7 @@ void trigger_freeze ()
 }
 
 // vr_mg_triggers.qc:559
-float MG_ButtonCanTouch (int player)
+float MG_ButtonCanTouch (Ent player)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_ButtonCanTouch);
@@ -1244,7 +1244,7 @@ float MG_ButtonCanTouch (int player)
 			// self.attack_finished = time + 2;
 			self.set (&qfields::attack_finished, G->time + 2.0f);
 			// sound(self, CHAN_VOICE, self.noise3, 1, ATTN_NORM);
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise3.bits ()), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise3, 1.0f, G->TRUE_);
 			// if(player.classname == "player") {
 			if (QCPP_SEQ(E(player)->classname, QSTR(53483, "player")))
 			{
@@ -1285,7 +1285,7 @@ float MG_ButtonCanTouch (int player)
 					text = ternary_77503;
 				}
 				// centerprint(player, text);
-				qc::centerprint(player, text);
+				qc::centerprint(player, Str (text));
 			}
 			// return FALSE;
 		}
@@ -1296,7 +1296,7 @@ float MG_ButtonCanTouch (int player)
 	if (!QI(t0))
 	{
 		t0 = E(player)->items - self->items;
-		Ent (player).set (&qfields::items, t0);
+		player.set (&qfields::items, t0);
 	}
 	// return TRUE;
 	return G->TRUE_;
@@ -1358,7 +1358,7 @@ void MG_trigger_explosion_activate ()
 	// if(!(self.spawnflags & 1)) T_RadiusDamage(self, world, 120, self);
 	if (!QI((float)((int)E(G->self)->spawnflags & (int)1.0f)))
 	{
-		qc::T_RadiusDamage(G->self.ofs (), G->world.ofs (), 120.0f, G->self.ofs ());
+		qc::T_RadiusDamage(G->self, G->world, 120.0f, G->self);
 	}
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
@@ -1403,18 +1403,18 @@ void MG_TriggerGuard ()
 void MG_MessageAll ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::MG_MessageAll (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::MG_MessageAll (Ent (I(OFS_PARM0)));
 }
 void MG_PrintAll ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG_PrintAll (I(OFS_PARM0));
+	qc::MG_PrintAll (Str (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void MG_CountTargets ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::MG_CountTargets (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::MG_CountTargets (Ent (I(OFS_PARM0)));
 }
 void MG_CounterMessage ()
 {
@@ -1521,7 +1521,7 @@ void trigger_sound ()
 void MG_NextLightningTarget ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::MG_NextLightningTarget (I(OFS_PARM0), I(OFS_PARM1));
+	I(OFS_RETURN) = qc::MG_NextLightningTarget (Ent (I(OFS_PARM0)), Str (I(OFS_PARM1)));
 }
 void MG_play_lightning ()
 {
@@ -1568,7 +1568,7 @@ void trigger_freeze ()
 void MG_ButtonCanTouch ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::MG_ButtonCanTouch (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::MG_ButtonCanTouch (Ent (I(OFS_PARM0)));
 }
 void MG_ButtonInit ()
 {

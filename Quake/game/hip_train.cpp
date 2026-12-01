@@ -69,7 +69,7 @@ void HIP_train_wait ()
 	if (self->wait != 0.0f)
 	{
 		// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 		// if(self.wait != -1)
 		if (self->wait != -1.0f)
 		{
@@ -114,7 +114,7 @@ void HIP_train_next ()
 		bi::objerror (QSTRS(62288, "HIP_train_next: no next target"));
 	}
 	// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise1.bits ()), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise1, 1.0f, G->TRUE_);
 	// self.wait = targ.wait;
 	self.set (&qfields::wait, E(targ)->wait);
 	// if(targ.wait)
@@ -164,7 +164,7 @@ void HIP_train_next ()
 		self.set (&qfields::speed, current);
 	}
 	// SUB_CalcMove (targ.origin - self.mins, self.speed, self.think);
-	qc::SUB_CalcMove(E(targ)->origin - self->mins, self->speed, QI(self->think.bits ()));
+	qc::SUB_CalcMove(E(targ)->origin - self->mins, self->speed, self->think);
 	// };
 }
 
