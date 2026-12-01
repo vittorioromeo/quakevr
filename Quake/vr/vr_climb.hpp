@@ -179,6 +179,19 @@ float drawnHand(const hands::State& s, int hand, const glm::mat3& handTurn, glm:
 // Client: how far the drawn `hand` is on its hold, as drawnHand last made it (0..1): a flat mantle's free hand leaves the
 // other hand's gun for it (vr_view_hands.cpp).
 [[nodiscard]] float drawnShare(int hand);
+// Client (mantleanim): the drawn `hand` posed by a flatscreen mantle's forearms on the ledge (vr_flat_mantle_arms;
+// vr_climb.cpp mantlePlant): how far (0..1; the arm's IK stretch kept to vr_flat_mantle_arm_stretch by it); its planted
+// elbow's place on the ledge (`elbow`) and how far the elbow is pulled there (mantleElbow: the arm's pole, vr_avatar.cpp);
+// and, planted, the ledge's top and the plant's share (mantlePlanted: vr_flatmantle_test's elbow check).
+[[nodiscard]] float mantleArms(int hand);
+[[nodiscard]] float mantleElbow(int hand, glm::vec3& elbow);
+[[nodiscard]] bool mantlePlanted(int hand, glm::vec3& elbow, float& top, float& share);
+// Client (mantleanim): in third person, how far your drawn body leans in over a flat mantle's ledge (vr_flat_mantle_lean;
+// horizontal, eased; its head at `head`): the chest against the face as he rises, going over with him. Once a frame (the
+// avatar's pose; display only).
+[[nodiscard]] glm::vec3 mantleLean(const glm::vec3& head);
+// and the lean's share of its most (0..1): the trunk's bend forward over the ledge (vr_flat_mantle_pitch, vr_avatar_pitch.cpp).
+[[nodiscard]] float mantleLeanShare();
 // Client: where drawnHand last put the drawn `hand`'s palm middle on its hold (world) -> true; false: not on one.
 // (vr_rope_hands_test's samples.)
 [[nodiscard]] bool drawnPalm(int hand, glm::vec3& palm);

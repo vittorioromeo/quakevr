@@ -79,9 +79,10 @@ if ($modified) { Write-Warning "tracked game files differ from the commit; their
 # (quakevr\crash\<date>_<time>.txt) names the functions on the stack only with it beside the exe, and its .dmp opens in a
 # debugger with it. The build names itself (VR_BuildVersion: the console, the VR Settings page, the report).
 # DLSS (TEMPORAL.md 9a.3 and section 12 question 9; his decision 2026-12-01: "Fetched by the installer, optionally"):
-# our module qvr_dlss.dll (our MIT source, built against NVIDIA's DLSS SDK when it is on the build machine) ships beside
-# the exe, with licenses/nvidia-dlss.txt; NVIDIA's nvngx_dlss*.dll never does (a build machine with the SDK has them in
-# $bin): Setup's optional "NVIDIA DLSS" component downloads nvngx_dlss.dll from NVIDIA's GitHub (Installer/README.md).
+# our module qvr_dlss.dll (only our MIT code since dlssgpl, TEMPORAL.md 3.3: no NVIDIA library linked; it loads the
+# driver's NGX core at run time) ships beside the exe, with licenses/nvidia-dlss.txt (a notice: where NVIDIA's runtime
+# comes from, and the trademarks); NVIDIA's nvngx_dlss*.dll never does (a machine with the SDK may have them in $bin):
+# Setup's optional "NVIDIA DLSS" component downloads nvngx_dlss.dll from NVIDIA's GitHub (Installer/README.md).
 $dlssNever = @("nvngx_dlss.dll", "nvngx_dlssd.dll", "nvngx_dlssg.dll", "qvr_dlss.lib", "qvr_dlss.pdb", "qvr_dlss.exp")
 if ($NoDlssModule) { $dlssNever += "qvr_dlss.dll" }
 $engineFiles = @(Get-ChildItem $bin -File -ErrorAction SilentlyContinue | Where-Object { ($_.Extension -in ".exe", ".dll", ".pak" -or $_.Name -eq "ironwail.pdb") -and $_.Name -notin $dlssNever -and $_.Name -notlike "nvngx_*" })
@@ -137,13 +138,15 @@ New-Item -ItemType Directory -Force $licenses | Out-Null
 foreach ($name in $licenseFiles.Keys) {
     Copy-Item (Join-Path $root $licenseFiles[$name]) (Join-Path $licenses $name)
 }
-# The DLSS module's notice (above: NVIDIA's own DLL is never in the package).
+# The DLSS module's notice (above: NVIDIA's own DLL is never in the package). The module must be our code only: a
+# stale build linked with NVIDIA's NGX library (before dlssgpl) carries its source paths, and never ships.
 if ($haveDlssModule) {
+    $modText = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes((Join-Path $bin "qvr_dlss.dll")))
+    if ($modText.Contains("nvsdk_ngx_d3d12_lib") -or $modText.Contains("NGXCore not found")) { throw "qvr_dlss.dll in $bin has NVIDIA's NGX library linked in (an old build): rebuild it" }
     Set-Content -Encoding ascii (Join-Path $licenses "nvidia-dlss.txt") @"
 qvr_dlss.dll: Quake VR's optional NVIDIA DLSS module (source: Quake/vr/dlss in the Quake VR repository, MIT licence:
-Quake VR's own code, not the engine's GPL). It is built with the NVIDIA DLSS SDK (github.com/NVIDIA/DLSS) and contains NVIDIA's NGX
-SDK library in object code form, used under the NVIDIA RTX SDKs License: for use with NVIDIA graphics cards only, no
-reverse engineering. The game runs without it; it is loaded only when DLSS is chosen in flat-screen play.
+Quake VR's own code, not the engine's GPL). It contains no NVIDIA code: it calls the NVIDIA NGX runtime that the NVIDIA
+display driver installs, at run time. The game runs without it; it is loaded only when DLSS is chosen in flat-screen play.
 
 NVIDIA's DLSS runtime, nvngx_dlss.dll, is not included: Quake VR's Setup downloads it from NVIDIA's GitHub when its
 optional "NVIDIA DLSS" component is ticked (accepting NVIDIA's licence terms), or put it next to ironwail.exe yourself
@@ -153,7 +156,7 @@ NVIDIA, the NVIDIA logo and DLSS are trademarks and/or registered trademarks of 
 other countries.
 "@
 } elseif (-not $NoDlssModule) {
-    Write-Warning "no qvr_dlss.dll in ${bin} (built only with NVIDIA's DLSS SDK: DLSS_SDK_DIR or C:\OHWorkspace\tools\DLSS): the package has no DLSS"
+    Write-Warning "no qvr_dlss.dll in ${bin} (built by every x64 engine build: rebuild): the package has no DLSS"
 }
 
 # The relighting scripts (docs/RELIGHTING.md), so players can relight their own maps without the

@@ -2372,8 +2372,8 @@ QVR_TUNABLE(vr_flat_empty_fwd, "7.5") // an empty hand: how far in front of its 
 QVR_TUNABLE(vr_flat_empty_down, "1") // an empty hand: how far below its shoulder it hangs (-30..30; positive is lower; 13 off the old anchor)
 QVR_TUNABLE(vr_flat_empty_out, "4") // an empty hand: how far out at its own side it hangs (-30..30; 7 off the old anchor)
 QVR_TUNABLE(vr_flat_empty_hand_pose, "2") // an empty hand at rest: 0 relaxed, the arm down the body; 1 fists up, a guard; 2 the guard with both hands empty, relaxed while the other holds a weapon; -1 as before (Empty Hand Forward/Down/Out, fingers down)
-QVR_TUNABLE(vr_flat_relaxed_fwd, "0.06") // the relaxed empty hand: how far in front of its shoulder, a share of the arm's reach (-1..1)
-QVR_TUNABLE(vr_flat_relaxed_down, "0.94") // and how far below it (-1..1; positive is lower)
+QVR_TUNABLE(vr_flat_relaxed_fwd, "0.2") // the relaxed empty hand: how far in front of its shoulder, a share of the arm's reach (-1..1)
+QVR_TUNABLE(vr_flat_relaxed_down, "0.96") // and how far below it (-1..1; positive is lower)
 QVR_TUNABLE(vr_flat_relaxed_out, "0.16") // and how far out at its own side (-1..1)
 QVR_TUNABLE(vr_flat_relaxed_pitch, "80") // and its fingers this far below level (degrees, -90..90)
 QVR_TUNABLE(vr_flat_relaxed_roll, "0") // and rolled this far, its palm turned in towards the body (degrees, -180..180; mirrored for the left hand)
@@ -2383,6 +2383,27 @@ QVR_TUNABLE(vr_flat_guard_out, "-0.04") // and how far out at its own side (-1..
 QVR_TUNABLE(vr_flat_guard_pitch, "-30") // and its knuckles this far below level (degrees, -90..90; negative points them up)
 QVR_TUNABLE(vr_flat_guard_roll, "0") // and rolled this far, turned in (degrees, -180..180; mirrored for the left hand)
 QVR_TUNABLE(vr_flat_empty_take_time, "0.1") // a weapon taken into a hand at rest: seconds it comes up from the relaxed or guard pose to its own (0: at once, as before)
+QVR_TUNABLE(vr_flat_arm_swing, "12") // tpbody: a relaxed empty hand's arm swings with the walk, opposite its own leg: degrees forward and back about its shoulder at a walk (-45..45; 0: still)
+QVR_TUNABLE(vr_flat_arm_swing_run, "24") // and at a full run (degrees, -45..45)
+QVR_TUNABLE(vr_flat_arm_swing_phase, "0") // and its timing: degrees of the gait's cycle after exactly opposite the legs (-180..180)
+QVR_TUNABLE(vr_flat_arm_swing_bend, "0.08") // and the elbow's bend at the front of the swing: the hand this share of its distance nearer the shoulder (0..0.3)
+QVR_TUNABLE(vr_flat_crawl, "1") // tpbody: lying down and moving, the legs crawl (each drawn up in turn) and the relaxed hands with them: 0 never, 1 flat-screen players' bodies, 2 every body (a headset's too)
+QVR_TUNABLE(vr_flat_crawl_stride, "0.5") // the crawl: metres of ground a full stroke (both sides) covers: its pace (0.1..2)
+QVR_TUNABLE(vr_flat_crawl_reach, "1") // lying down, a relaxed hand crawls while he moves: how far ahead of its shoulder it reaches, a share of the arm (-0.5..1)
+QVR_TUNABLE(vr_flat_crawl_pull, "0.35") // and how far ahead it pulls back to along the floor (-0.5..1; lying still, both hands midway)
+QVR_TUNABLE(vr_flat_crawl_out, "0.3") // and how far out at its own side (-0.5..1, a share of the arm)
+QVR_TUNABLE(vr_flat_crawl_down, "0.25") // and how far below its shoulder, on the floor (-0.5..1, a share of the arm)
+QVR_TUNABLE(vr_flat_crawl_lift, "0.12") // and how high it lifts reaching forward (0..0.5, a share of the arm)
+QVR_TUNABLE(vr_flat_crawl_pitch, "10") // and its fingers this far below level (degrees, -90..90)
+QVR_TUNABLE(vr_flat_crawl_roll, "-60") // and rolled this far (degrees, -180..180; mirrored for the left hand)
+QVR_TUNABLE(vr_flat_crawl_knee, "0.35") // the crawl: how far a drawn-up leg's foot comes towards its hip, a share of the leg (0..0.7)
+QVR_TUNABLE(vr_flat_crawl_knee_out, "0.2") // and out to its side, the knee bent out along the floor (0..0.5)
+QVR_TUNABLE(vr_flat_gait_trunk, "1") // tpbody: the trunk moves with the walk (the hips turn, the chest turns back, it sways and bobs): 0 still, 1 flat-screen players' bodies, 2 every body (a headset's too)
+QVR_TUNABLE(vr_flat_gait_hip_yaw, "4") // the walk: degrees the hips turn each step, the leg ahead's hip forward (0..30)
+QVR_TUNABLE(vr_flat_gait_chest_yaw, "3.5") // the walk: degrees the chest turns back the other way, the other shoulder forward (0..30)
+QVR_TUNABLE(vr_flat_gait_sway, "1.5") // the walk: degrees the trunk sways over the standing foot, about the neck (0..15)
+QVR_TUNABLE(vr_flat_gait_bob, "0.01") // the walk: metres the trunk bobs, lowest as a foot lands (0..0.1)
+QVR_TUNABLE(vr_flat_gait_run, "1.3") // the trunk's walk motion times this at a full run (0..3)
 QVR_TUNABLE(vr_flat_support_fwd, "8.5") // the free hand beside the other hand's gun: how far in front of its shoulder it rests (-30..30; 6 off the old anchor)
 QVR_TUNABLE(vr_flat_support_down, "3") // the same free hand: how far below its shoulder (-30..30; positive is lower; 15 off the old anchor)
 QVR_TUNABLE(vr_flat_stance, "1") // a long gun with a two-handed hotspot (Weapon Offsets): the torso turns, the free hand's shoulder forward, and the free hand is drawn on that hotspot with its pose, as a look: no grip, two-handed aim, recoil or weight (vr_flatsight.cpp stanceAndLook; 0: the hand hangs, the torso faces the view)
@@ -2424,6 +2445,16 @@ QVR_TUNABLE(vr_flat_wall_arm_keep, "9") // a wall pushes a hipfire gun back towa
 QVR_TUNABLE(vr_flat_wall_fold, "5") // in the wall state (a hipfire gun pushed back or tilted at a wall) the arm may fold further, to this far from the shoulder (0..20 units; more than vr_flat_wall_arm_keep: no further), the stock to the chest; less: the gun comes nearer the eyes, more: it tilts more
 QVR_TUNABLE(vr_flat_wall_margin, "4") // a hipfire gun, and the hand on it, counts as clear of a wall only this far off it: the push back and the tilt start this much sooner (0..24 units; 0: only once in it)
 QVR_TUNABLE(vr_flat_mantle_hand_spread, "14") // flatscreen mantle: the hands on the ledge this far apart along its lip (units, 0..32: about his shoulders' width)
+QVR_TUNABLE(vr_flat_mantle_duration, "0.45") // mantleanim (his flat note 2026-12-01: "a tad slower"): seconds the flatscreen mantle's way up and over takes (0.2..1; the headset's stays 0.3, as it was here)
+QVR_TUNABLE(vr_flat_mantle_push_share, "0.5") // mantleanim: the share of a flatscreen mantle's time (0..0.9) its push up takes: the shoulders from its top to an arm's length over it, the elbows down and the push on the palms (vr_climb.cpp startMantle); the pull up to it and the roll over quicker. 0: even, as before
+QVR_TUNABLE(vr_flat_mantle_arms, "1") // mantleanim: the flatscreen mantle's arms: 1 the forearms laid on the ledge, the elbows on its top, then a push up on the palms (vr_climb.cpp mantlePlant); 0 the hands gripping the lip, as before
+QVR_TUNABLE(vr_flat_mantle_armed, "1") // mantleanim: a hand holding a weapon in a flatscreen mantle: 1 its forearm on the ledge too, the weapon in it, seen in third person (vr_flat_tp); 2 in first person too; 0 it keeps its weapon pose
+QVR_TUNABLE(vr_flat_mantle_elbow_rise, "0.3") // mantleanim: the elbows go down on the ledge once the shoulders are this share of the upper arm over its top (0..1; 0 at once level with it)
+QVR_TUNABLE(vr_flat_mantle_elbow_in, "1.5") // mantleanim: units the elbows lie at least in from the ledge's lip (0..12)
+QVR_TUNABLE(vr_flat_mantle_arm_stretch, "1.04") // mantleanim: the most the arms' IK stretches while the hands are on the ledge (1..1.5; vr_body_arm_stretch elsewhere): past it the hands push off
+QVR_TUNABLE(vr_flat_mantle_lean, "24") // mantleanim: in third person the drawn body leans in over the ledge by up to this (units, 0..32): the shoulders near its lip as it rises (the box's middle is 16 off its face), going over with the body (display only)
+QVR_TUNABLE(vr_flat_mantle_pitch, "30") // mantleanim: and its trunk forward by this (degrees, 0..60) about the neck, the chest over the top, the hips back off the face
+QVR_TUNABLE(vr_flat_mantle_release, "1.04") // mantleanim: the planted hands push off once the shoulder is this share of the arm's full length from the wrist (0.7..1.2; 1.04: straightened to vr_flat_mantle_arm_stretch)
 QVR_TUNABLE(vr_flat_ladder_speed, "100") // flatscreen ledge ladder (vr_flat_ladder): how fast he climbs up or down it (units/s, 20..400)
 QVR_TUNABLE(vr_flat_ladder_look_down, "35") // flatscreen ledge ladder: looking down further than this (degrees, 0..90), forward climbs down
 QVR_TUNABLE(vr_flat_ladder_push, "120") // flatscreen ledge ladder: jump pushes off it at this speed away from it (units/s, 0..600; and half that up)
@@ -3079,6 +3110,7 @@ QVR_TUNABLE(vr_nav_lifts, "1") // 1: the navmesh has lift links (func_plat botto
 QVR_TUNABLE(vr_nav_lift_cost, "2") // a lift link's cost per unit of its length, a floor's being 1
 QVR_TUNABLE(vr_shaft, "1") // 1: monsters keep out of a raised lift's shaft (the space a func_plat, or a door or train moving straight up and down, sweeps below it) unless their enemy or goal is in it, walk out of one when that reason ends, wait beside it for the lift, and a monster that blocks a lift walks out (NAVMESH.md 24); 0: Quake's (a monster under a raised lift sends it back up)
 QVR_TUNABLE(vr_shaft_margin, "16") // ... units round a lift's footprint that count as its shaft (a monster's box within this of its edge is in it)
+QVR_TUNABLE(vr_shaft_lift_wait, "6") // ... a lift about to come down (a func_plat at rest) waits while a monster stands under it, sent out of the shaft, at most this long (seconds), and one it still meets is sent back without hurting it; 0: Quake's (it comes down, hurts the monster by 1 and goes back)
 QVR_TUNABLE(vr_shaft_cost, "20") // ... a raised lift's shaft floor's navmesh cost per unit (a floor's being 1): paths go round it, or in only when their goal is there or a lift link starts there
 QVR_TUNABLE(vr_nav_lift_wait, "10") // a walker waiting this long for a lift to come to its level gives up (seconds); its links are left alone for vr_nav_link_retry
 QVR_TUNABLE(vr_nav_teleports, "1") // 1: the navmesh has teleporter links (each trigger_teleport a monster may use, from inside it to its destination, one way): a walker chasing a foe on the far side walks into the teleporter; links of a trigger that is shut (waiting to be fired) are closed till it opens; 0: none

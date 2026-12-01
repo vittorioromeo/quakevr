@@ -1433,7 +1433,17 @@ bool mantleStep(Mantle& m, float dt, float* out)
     const float up = VectorLength(d0);
     const float over = VectorLength(d1);
     const float t = m.time > 0.f ? CLAMP(0.f, m.at / m.time, 1.f) : 1.f;
-    const float along = t * (up + over);
+    float along = t * (up + over);
+    // (mantleanim) Its zone takes zoneShare of the time, the rest of the way the rest, evenly (the time warped piecewise).
+    const float length = up + over;
+    const float z0 = CLAMP(0.f, m.zoneFrom, length), z1 = CLAMP(z0, m.zoneTo, length);
+    if(const float k = CLAMP(0.f, m.zoneShare, 0.9f); k > 0.f && z1 > z0 && length - (z1 - z0) > 1e-3f)
+    {
+        const float t0 = (1.f - k) * z0 / (length - (z1 - z0)); // (the time at the zone's start)
+        along = t < t0 ? t / (t0 > 1e-6f ? t0 : 1e-6f) * z0
+                : t < t0 + k ? z0 + (t - t0) / k * (z1 - z0)
+                             : z1 + (t - t0 - k) / (1.f - t0 - k > 1e-6f ? 1.f - t0 - k : 1e-6f) * (length - z1);
+    }
     const bool first = along <= up && up > 0.f;
     const float* a = first ? m.from : m.mid;
     const float* z = first ? m.mid : m.to;

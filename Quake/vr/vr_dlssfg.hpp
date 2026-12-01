@@ -4,7 +4,7 @@
 // DLSS-G on the D3D12 bridge (vr_d3dbridge.cpp), fed DLSS's depth and motion vectors (vr_dlss.cpp), the finished frame
 // and a HUD-less copy of it (taken before the 2D pass), and presented from the bridge's present thread: the generated
 // frame(s) at once, the real one evenly spaced after them. NVIDIA Reflex is forced on while it runs (vr_reflex.cpp), its
-// frame cap then the real frames' (the cap / the multiplier). Paused (the real frames alone) while a menu, the console
+// frame cap still the real frames' (the presents at the cap x the multiplier). Paused (the real frames alone) while a menu, the console
 // or a loading screen shows, or DLSS didn't draw the frame. Not in VR. The frame loop's hooks: VR_FrameGenHudless
 // (gl_screen.c, before the 2D pass) and VR_ReflexPresent's call of present().
 namespace qvr::dlssfg
@@ -22,6 +22,8 @@ namespace qvr::dlssfg
 [[nodiscard]] bool present(int interval);
 // The Debug readout's line ("Frame Generation: 2x, 120 presents/s ...").
 [[nodiscard]] const char* statusLine();
+// VR_ReflexPresent's every call (the frame's present, `presentSeconds` its time): vr_dlssfg_bench's count.
+void benchPresent(double presentSeconds);
 void registerCommands();
 
 } // namespace qvr::dlssfg

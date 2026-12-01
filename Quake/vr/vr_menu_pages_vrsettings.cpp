@@ -10,7 +10,6 @@
 #include "vr_reflex.hpp" // (the Desktop Screen part's NVIDIA Reflex row)
 #include "vr_dlss.hpp" // (the Scaling part's DLSS Mode row)
 #include "vr_dlssfg.hpp" // (... and its Frame Generation row; the Reflex row it forces on)
-#include "vr_dlssnr.hpp" // (the Scaling part's DLSS 5 Neural Rendering row)
 #include "vr_temporal.hpp" // (the Antialiasing rows dimmed: msaaRowsOff)
 #include "vr_main.hpp" // (vrActive: msaaRowsOff, flatDlssOn)
 #include "vr_menu_internal.hpp"

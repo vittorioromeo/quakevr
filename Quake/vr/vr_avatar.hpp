@@ -216,6 +216,9 @@ void embedArmPastFrom(int hand, glm::vec3& seen, glm::vec3& eye);
 // The stretch the arm of `hand` took to reach its drawn wrist, as last solved: 1 none, up to vr_body_arm_stretch (or the
 // blade's, or a flat spear thrust's vr_flat_thrust_arm_stretch).
 [[nodiscard]] float armStretched(int hand);
+// (mantleanim) The arm of `hand`'s upper arm and forearm, unstretched (world units), as last solved for your own body;
+// false: not solved yet.
+[[nodiscard]] bool armBones(int hand, float& upper, float& fore);
 // (climbfix) How far (world units) the drawn hand's wrist is from the end of its drawn arm, as last solved for your own body:
 // 0 while the arm reaches it; past all of the arm's reach (stretch, shoulder, soft reach) the hand shows off the wrist.
 [[nodiscard]] float armWristGap(int hand);
@@ -357,6 +360,18 @@ glm::vec3 poseOther(int player, const Subject& who, const hands::State& s, qmode
 [[nodiscard]] bool ownPitch(float& angle, float& lying, float& sliding);
 // Your own body's pitch (degrees forward) as last eased, whether or not it is posed this frame yet (ownPitch asks that).
 [[nodiscard]] float ownPitchAngle();
+// tpbody: your own body's walk and crawl as last posed (vr_avatar_legs.cpp's gait), for flat-screen play's free arms
+// (their swing with the walk, their crawl lying down: vr_flatplay.cpp armSwing, crawlPose).
+struct GaitNow
+{
+    float phase{0.f};      // radians, the walk's cycle (two steps): the left foot ahead at 0, the right at pi
+    float walk{0.f};       // 0 .. 1: how far it walks (eased), less what lying down, sliding, swimming and climbing take
+    float run{0.f};        // 0 a slow walk .. 1 a full run
+    float forward{1.f};    // the walk's way along the body's facing: 1 forwards, -1 backwards, 0 sideways
+    float crawlPhase{0.f}; // radians, lying down: the crawl's cycle: the left leg drawn up at 0, the right at pi
+    float crawl{0.f};      // 0 .. 1: how far it crawls (eased; lying down and moving)
+};
+[[nodiscard]] GaitNow ownGait();
 // Player `player`'s body's climbing as posed this frame or the last (0 .. 1: the hanging trunk's and the feet's weight),
 // false: not posed.
 [[nodiscard]] bool otherClimb(int player, float& weight);
