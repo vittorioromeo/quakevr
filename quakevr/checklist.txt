@@ -17,6 +17,7 @@ Flat-screen: hanging from a level rope or pole and going along it facing along, 
 Flat-screen: run at a wall with W, press Space to jump, let go, and press Space again just before you reach the wall: you kick off it (grunt, knock, a bounce off at about the angle you came in), with the default window and reach (no need for the debugging values 1/64). {tags:flatscreen} {test:walljump}
 Flat-screen: stomp a downed grunt (look down, kick key): a quiet swoosh as the knee comes up and a louder one as the foot stamps, a flesh thud on the body (a miss on the floor knocks of its wood, metal or stone), the torso twists slightly left, the foot pushes into the body and shoves it down and a bit ahead, and the hands and leg ease back with no snap. {tags:flatscreen} {test:flatkick_stomp}
 Flat-screen: kill the grunt and stomp its arms and legs: they pop sooner (2.5x, Front Kick: Stomp: Corpse Limb Damage); looking a little nearer or further changes where the foot lands (Aim Share). {tags:flatscreen} {test:flatkick_stomp}
+Flat-screen: with vr_flat_kick_debug 1, kick a grunt aiming at you so the green spot sits on its gun: the gun flies out of its hands; a kick whose spot is on its body clear of the gun only shoves it (Front Kick: Disarm Where The Spot Lands in Debug > Tunables turns this off). {tags:flatscreen,enemies} {test:flatkick_disarm}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
