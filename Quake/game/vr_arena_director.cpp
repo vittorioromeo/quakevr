@@ -633,7 +633,7 @@ float VR_ARENA_DirCadence (float xAlive)
 			}
 			// VR_ARENA_ShowAll(say, max(1, warn));
 			F(OFS_RETURN) = qbi::max_(1.0f, warn);
-			qc::VR_ARENA_ShowAll(say, F(OFS_RETURN));
+			qc::VR_ARENA_ShowAll(game::Str (say), F(OFS_RETURN));
 			// entity p = VR_Player();
 			p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 			// while(p) { sound_pitch(p, CHAN_AUTO, AR_BEEP_GO, 1, ATTN_NONE, 60); p = VR_NextPlayer(p); }
@@ -641,7 +641,7 @@ float VR_ARENA_DirCadence (float xAlive)
 			{
 				frame.loop ();
 				if (!p) break;
-				qc::sound_pitch(p, G->cVR_OffHand, G->AR_BEEP_GO_, 1.0f, G->cVR_OffHand, 60.0f);
+				qc::sound_pitch(Ent (p), G->cVR_OffHand, game::Str (G->AR_BEEP_GO_), 1.0f, G->cVR_OffHand, 60.0f);
 				p = bi::find (Ent (p), fld::classname, QSTRS(53483, "player")).ofs ();
 			}
 			// ar_dir_warn_at = time + max(AR_TICK, warn);
@@ -706,7 +706,7 @@ float VR_ARENA_DirCadence (float xAlive)
 }
 
 // vr_arena_director.qc:325
-float VR_ARENA_DirWorth (int xFoe)
+float VR_ARENA_DirWorth (Ent xFoe)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARENA_DirWorth);
@@ -1013,7 +1013,7 @@ void VR_ARENA_DirCadence ()
 void VR_ARENA_DirWorth ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_ARENA_DirWorth (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_ARENA_DirWorth (Ent (I(OFS_PARM0)));
 }
 void VR_ARENA_DirClearLine ()
 {

@@ -164,13 +164,13 @@ void VR_BurnMark_TestFrame ()
 			// vr_bmt_caster = spawn();
 			G->vr_bmt_caster = Ent (bi::spawn ().ofs ());
 			// vr_bmt_caster.classname = "monster_shambler";
-			Ent (G->vr_bmt_caster).set (&qfields::classname, game::Str (QSTR(53630, "monster_shambler")));
+			G->vr_bmt_caster.set (&qfields::classname, QSTRS(53630, "monster_shambler"));
 			// vr_bmt_caster.flags = FL_MONSTER;
-			Ent (G->vr_bmt_caster).set (&qfields::flags, G->FL_MONSTER_);
+			G->vr_bmt_caster.set (&qfields::flags, G->FL_MONSTER_);
 			// setorigin(vr_bmt_caster, VR_BMT_EYE - '0 0 40');
 			bi::setorigin (G->vr_bmt_caster, glm::vec3(-400.0f, -350.0f, 30.0f));
 			// vr_bmt_caster.enemy = vr_bmt_mark;
-			Ent (G->vr_bmt_caster).set (&qfields::enemy, G->vr_bmt_mark);
+			G->vr_bmt_caster.set (&qfields::enemy, G->vr_bmt_mark);
 		}
 		// if(vr_bmt_frame - VR_BMT_FRAME_FIRE == floor((vr_bmt_frame - VR_BMT_FRAME_FIRE) / 7) * 7)
 		t0 = G->vr_bmt_frame - G->VR_BMT_FRAME_FIRE_;

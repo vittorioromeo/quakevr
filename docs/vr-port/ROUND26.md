@@ -13688,6 +13688,20 @@ component also fetches `nvngx_dlssg.dll` (pinned, signed). Files: vr_d3dbridge.c
 (new), vr_dlss.cpp, vr_reflex.cpp, dlss/qvr_dlss_module.cpp + qvr_dlss_abi.h (ABI 2), gl_screen.c (the HUD-less hook),
 Installer NvidiaDlss.cs. Tests: `Misc/quakevr/dlssfg_test.sh` 4/0, `dlss_test.sh` 4/0, `reflex_test.sh` 3/0, the
 installer self-test (dlss) 1/1. Details, numbers and open points: TEMPORAL.md 9b.4.
+## Game C++ idioms step 6: typed qc:: parameters and the builtin statement calls (branch agent/qcidiom10, 2026-12-01)
+
+- What: no behaviour change. The game functions' entity / string / function parameters are typed (`float
+  VR_Hit_Discharge (Ent xInflictor, Ent xAttacker)`; 4,533 of 4,657 int parameters), so callers pass `self`, not
+  `self.ofs ()`; 987 builtin statement calls (`QCPP_BUILTIN` + OFS_PARM stores) are `bi::name (args)`.
+- Tools: `Misc/quakevr/game_params.py` (new: --plan / --apply / --tidy / --fix / --unqualified [--defs]; the types
+  from the QuakeC signatures in git `ed5a18af4^`), `game_calls.py --builtins` (rule 4; the thunks' typed arguments
+  read), `Quake/game/game_types_fwd.h` (the decls headers' forward declarations). Details and counts:
+  GAME_CPP_IDIOMS.md "Step 6's state"; how new code does it: QUAKEC_MIGRATION.md 10.3.
+- Tests: the 5 game_idiom_hash scenes identical to the base after each batch; saveload 30/0 (batch 1), 15/0 flat
+  (batch 2); the agrunt batch (QVR_NO_POOL=1) on the final tree: see the report.
+- Left: 104 parameters of C++-only functions and the typed returns; the refused calls (by hand, a local per argument);
+  535 QCPP_BUILTIN; the cores (tracebox, setmodel, ftos/vtos, cvar_set, VR builtins); step 7 (self as a parameter) not
+  started.
 ## cltidy5 (2026-12-01)
 - Checklist tidy before his test: no ticked line to retire (8 kept by voice notes), [New] (83 lines) sorted into sections 1-3, 5, 6, 8, 10, 11 and new sub-headings (Flat-screen kicks, Tutorial and VR hub, Movement and body, Lifts and hearing), merged: kicks, world panels, tutorial polish/panels, vrstart panels, permanent/ladders/two-point ropes, DLSS installer, revolver, bayonets, prone/crouch, mantling, lifts, AI hearing, flat-seat coop; each sub-heading ordered Flat-screen, Flat-screen or VR, VR. 237 item lines down to 200. Merged lines keep one {test:} of their group, so a few scenes lose their button.
 

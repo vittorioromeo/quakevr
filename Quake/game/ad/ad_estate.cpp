@@ -197,7 +197,7 @@ s446113:
 }
 
 // ad/ad_estate.qc:108
-void ad_trigger_entitystate_target (int ad_targstr)
+void ad_trigger_entitystate_target (Str ad_targstr)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_entitystate_target);
@@ -205,7 +205,7 @@ void ad_trigger_entitystate_target (int ad_targstr)
 	float t0;
 	int ad_t, ad_stemp, ad_otemp;
 	// ad_t = find(world, targetname, ad_targstr);
-	ad_t = bi::find (G->world, fld::targetname, Str (ad_targstr)).ofs ();
+	ad_t = bi::find (G->world, fld::targetname, ad_targstr).ofs ();
 	// ad_stemp = self; ad_otemp = other; // Store self/other
 	ad_stemp = G->self.ofs ();
 	ad_otemp = G->other.ofs ();
@@ -240,7 +240,7 @@ void ad_trigger_entitystate_target (int ad_targstr)
 				// ad_t = find(ad_t, targetname, ad_targstr);
 			}
 		}
-		ad_t = bi::find (Ent (ad_t), fld::targetname, Str (ad_targstr)).ofs ();
+		ad_t = bi::find (Ent (ad_t), fld::targetname, ad_targstr).ofs ();
 	}
 	// }
 	// };
@@ -256,17 +256,17 @@ void ad_trigger_entitystate_fire ()
 	if (QI(QCPP_SNE(self->noise, QSTR(53425, ""))))
 	{
 		// sound (self, ad_CHAN_VOICE, self.noise, self.volume, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), self->volume, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, self->volume, G->TRUE_);
 	}
 	// if (self.target != "") ad_trigger_entitystate_target(self.target);
 	if (QI(QCPP_SNE(self->target, QSTR(53425, ""))))
 	{
-		qc::ad_trigger_entitystate_target(QI(self->target.bits ()));
+		qc::ad_trigger_entitystate_target(self->target);
 	}
 	// if (self.ad_target2 != "") ad_trigger_entitystate_target(self.ad_target2);
 	if (QI(QCPP_SNE(self->ad_target2, QSTR(53425, ""))))
 	{
-		qc::ad_trigger_entitystate_target(QI(self->ad_target2.bits ()));
+		qc::ad_trigger_entitystate_target(self->ad_target2);
 	}
 	// if (self.wait < 0) self.ad_attack_finished = time + ad_LARGE_TIMER;
 	if (self->wait < 0.0f)
@@ -479,7 +479,7 @@ void ad_entity_state_use ()
 void ad_trigger_entitystate_target ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_trigger_entitystate_target (I(OFS_PARM0));
+	qc::ad_trigger_entitystate_target (Str (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void ad_trigger_entitystate_fire ()

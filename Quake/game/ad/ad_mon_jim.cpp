@@ -93,7 +93,7 @@ void ad_jim_update (float ad_fstate)
 		// self.t_width = time + 0.9;
 		self.set (&qfields::t_width, G->time + 0.899999976f);
 		// sound (self, ad_CHAN_AUTO, "jim/gunidle2.wav", 0.3, ad_ATTN_WEAPON);
-		qc::sound(G->self.ofs (), G->cVR_OffHand, QSTR(69235, "jim/gunidle2.wav"), 0.300000012f, G->VR_MELEE_WRIST_SWING_);
+		qc::sound(G->self, G->cVR_OffHand, QSTRS(69235, "jim/gunidle2.wav"), 0.300000012f, G->VR_MELEE_WRIST_SWING_);
 	}
 	// if (self.ad_idletimer < time) ad_monster_idle_sound();
 	if (self->ad_idletimer < G->time)
@@ -467,7 +467,7 @@ void ad_jim_laser ()
 	float t0;
 	glm::vec3 ad_org, ad_dir, ad_vec, v0;
 	// if (VR_AimCone_Wait(ad_jim_laser, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(G->ad_jim_laser.num (), G->TRUE_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait(G->ad_jim_laser, G->TRUE_) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -484,7 +484,7 @@ void ad_jim_laser ()
 	}
 	// if ( !ad_visxray(ad_SUB_entEnemyTarget(), self.ad_attack_offset, '0 0 12', ad_FALSE) ) return;
 	I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget();
-	t0 = qc::ad_visxray(QI(F(OFS_RETURN)), self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 12.0f), G->cVR_OffHand);
+	t0 = qc::ad_visxray(Ent (QI(F(OFS_RETURN))), self->ad_attack_offset, glm::vec3(0.0f, 0.0f, 12.0f), G->cVR_OffHand);
 	if (!QI(t0))
 	{
 		return;
@@ -492,7 +492,7 @@ void ad_jim_laser ()
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// sound (self, ad_CHAN_WEAPON, ad_SOUND_LASER_FIRE, 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, G->ad_SOUND_LASER_FIRE, 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, Str (G->ad_SOUND_LASER_FIRE), 1.0f, G->TRUE_);
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
@@ -518,7 +518,7 @@ void ad_jim_rocket ()
 	float t0;
 	glm::vec3 ad_org, ad_dir, ad_vec, v0;
 	// if (VR_AimCone_Wait(ad_jim_rocket, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(G->ad_jim_rocket.num (), G->TRUE_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait(G->ad_jim_rocket, G->TRUE_) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -535,7 +535,7 @@ void ad_jim_rocket ()
 	}
 	// if ( !ad_visxray(ad_SUB_entEnemyTarget(), self.ad_attack_offset, '0 0 -12', ad_FALSE) ) return;
 	I(OFS_RETURN) = qc::ad_SUB_entEnemyTarget();
-	t0 = qc::ad_visxray(QI(F(OFS_RETURN)), self->ad_attack_offset, glm::vec3(0.0f, 0.0f, -12.0f), G->cVR_OffHand);
+	t0 = qc::ad_visxray(Ent (QI(F(OFS_RETURN))), self->ad_attack_offset, glm::vec3(0.0f, 0.0f, -12.0f), G->cVR_OffHand);
 	if (!QI(t0))
 	{
 		return;
@@ -543,7 +543,7 @@ void ad_jim_rocket ()
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// sound (self, ad_CHAN_WEAPON, "jim/rocket_fire.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(69236, "jim/rocket_fire.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(69236, "jim/rocket_fire.wav"), 1.0f, G->TRUE_);
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
@@ -626,12 +626,12 @@ void ad_jim_fire1 ()
 	if (self->ad_classtype == G->ad_CT_MONJIM)
 	{
 		// sound (self, ad_CHAN_WEAPON, "jim/laser_load.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(69237, "jim/laser_load.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, QSTRS(69237, "jim/laser_load.wav"), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// else sound (self, ad_CHAN_WEAPON, "jim/rocket_load.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(69238, "jim/rocket_load.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(69238, "jim/rocket_load.wav"), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -874,7 +874,7 @@ void ad_jim_inpain ()
 }
 
 // ad/ad_mon_jim.qc:369
-void ad_jim_pain (int, int ad_attacker, float ad_damage)
+void ad_jim_pain (Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_jim_pain);
@@ -892,12 +892,12 @@ void ad_jim_pain (int, int ad_attacker, float ad_damage)
 	t0 = QI(qbi::random() < 0.5f);
 	if (t0)
 	{
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_pain_sound.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
 		// else sound (self, ad_CHAN_VOICE, self.ad_pain_sound2, 1, ad_ATTN_NORM);
 	}
 	else
 	{
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_pain_sound2.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, self->ad_pain_sound2, 1.0f, G->TRUE_);
 		// self.ad_inpain = 0;
 	}
 	self.set (&qfields::ad_inpain, 0.0f);
@@ -986,7 +986,7 @@ void ad_jim_dying2 ()
 	t0 = qbi::random() > 0.699999988f;
 	if (QI(t0))
 	{
-		qc::ad_SpawnExplosion(G->VR_ATT_DAGGER_, self->origin, QSTR(69239, "jim/explode_minor.wav"));
+		qc::ad_SpawnExplosion(G->VR_ATT_DAGGER_, self->origin, QSTRS(69239, "jim/explode_minor.wav"));
 		// else if (random() < 0.3) ad_SpawnProjectileSmoke(self.origin, 150, 50, 150);
 	}
 	else
@@ -1050,9 +1050,9 @@ void ad_jim_is_dead ()
 	// ad_SpawnProjectileSmoke(self.origin, 150, 50, 150);
 	qc::ad_SpawnProjectileSmoke(self->origin, 150.0f, 50.0f, 150.0f);
 	// ad_SpawnExplosion(ad_EXPLODE_BIG, self.origin, "jim/explode_major.wav");
-	qc::ad_SpawnExplosion(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, self->origin, QSTR(69240, "jim/explode_major.wav"));
+	qc::ad_SpawnExplosion(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, self->origin, QSTRS(69240, "jim/explode_major.wav"));
 	// ad_entity_hide(self);
-	qc::ad_entity_hide(G->self.ofs ());
+	qc::ad_entity_hide(G->self);
 	// };
 }
 
@@ -1065,19 +1065,19 @@ void ad_jim_die ()
 	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck();
 	// sound(self, ad_CHAN_WEAPON, ad_SOUND_EMPTY, 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, G->ad_SOUND_EMPTY, 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, Str (G->ad_SOUND_EMPTY), 1.0f, G->TRUE_);
 	// sound(self, ad_CHAN_VOICE, ad_SOUND_EMPTY, 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, G->ad_SOUND_EMPTY, 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, Str (G->ad_SOUND_EMPTY), 1.0f, G->TRUE_);
 	// sound(self, ad_CHAN_ITEM, ad_SOUND_EMPTY, 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, G->ad_SOUND_EMPTY, 1.0f, G->TRUE_);
+	qc::sound(G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (G->ad_SOUND_EMPTY), 1.0f, G->TRUE_);
 	// sound(self, ad_CHAN_FEET, ad_SOUND_EMPTY, 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->AID_LAVA_NAILS_, G->ad_SOUND_EMPTY, 1.0f, G->TRUE_);
+	qc::sound(G->self, G->AID_LAVA_NAILS_, Str (G->ad_SOUND_EMPTY), 1.0f, G->TRUE_);
 	// sound(self, ad_CHAN_EXTRA1, ad_SOUND_EMPTY, 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->QVR_HS_RIGHT_HIP_HOLSTER_, G->ad_SOUND_EMPTY, 1.0f, G->TRUE_);
+	qc::sound(G->self, G->QVR_HS_RIGHT_HIP_HOLSTER_, Str (G->ad_SOUND_EMPTY), 1.0f, G->TRUE_);
 	// sound(self, ad_CHAN_EXTRA2, ad_SOUND_EMPTY, 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->AID_PLASMA_, G->ad_SOUND_EMPTY, 1.0f, G->TRUE_);
+	qc::sound(G->self, G->AID_PLASMA_, Str (G->ad_SOUND_EMPTY), 1.0f, G->TRUE_);
 	// sound (self, ad_CHAN_VOICE, "jim/death1.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(69241, "jim/death1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(69241, "jim/death1.wav"), 1.0f, G->TRUE_);
 	// self.solid = ad_SOLID_NOT;   // No world colision
 	game::self ().set (&qfields::solid, 0.0f);
 	// self.movetype = ad_MOVETYPE_FLY; // Free velocity movement
@@ -1112,7 +1112,7 @@ void ad_jim_die ()
 	t0 = QI(qbi::random() * 10.0f);
 	qc::ad_particle_dust(E(G->self)->origin, 10.0f + QF(t0), 16.0f, G->TRUE_);
 	// ad_SpawnExplosion(ad_EXPLODE_BIG, self.origin, "jim/explode_minor.wav");
-	qc::ad_SpawnExplosion(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, E(G->self)->origin, QSTR(69239, "jim/explode_minor.wav"));
+	qc::ad_SpawnExplosion(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, E(G->self)->origin, QSTRS(69239, "jim/explode_minor.wav"));
 	// ad_SpawnProjectileSmoke(self.origin, 150, 50, 150);
 	qc::ad_SpawnProjectileSmoke(E(G->self)->origin, 150.0f, 50.0f, 150.0f);
 	// ad_jim_dying1();
@@ -1139,23 +1139,23 @@ void ad_monster_jim ()
 		// if (self.mdl == "") self.mdl = "progs/mon_jimrock.mdl";
 		if (QCPP_SEQ(self->mdl, QSTR(53425, "")))
 		{
-			self.set (&qfields::mdl, game::Str (QSTR(69242, "progs/mon_jimrock.mdl")));
+			self.set (&qfields::mdl, QSTRS(69242, "progs/mon_jimrock.mdl"));
 		}
 		// else {
 		// if (self.mdl == "") self.mdl = "progs/mon_jim.mdl";
 	}
 	else if (QCPP_SEQ(self->mdl, QSTR(53425, "")))
 	{
-		self.set (&qfields::mdl, game::Str (QSTR(69243, "progs/mon_jim.mdl")));
+		self.set (&qfields::mdl, QSTRS(69243, "progs/mon_jim.mdl"));
 	}
 	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);
 	// precache_sound("jim/death1.wav");
 	bi::precache_sound (QSTRS(69241, "jim/death1.wav"));
 	// self.ad_pain_sound = "jim/pain1.wav";
-	self.set (&qfields::ad_pain_sound, game::Str (QSTR(69244, "jim/pain1.wav")));
+	self.set (&qfields::ad_pain_sound, QSTRS(69244, "jim/pain1.wav"));
 	// self.ad_pain_sound2 = "jim/pain2.wav";
-	self.set (&qfields::ad_pain_sound2, game::Str (QSTR(69245, "jim/pain2.wav")));
+	self.set (&qfields::ad_pain_sound2, QSTRS(69245, "jim/pain2.wav"));
 	// precache_sound(self.ad_pain_sound);
 	bi::precache_sound (self->ad_pain_sound);
 	// precache_sound(self.ad_pain_sound2);
@@ -1167,7 +1167,7 @@ void ad_monster_jim ()
 	// precache_sound("jim/gunidle2.wav");  // Long buzzing sound
 	bi::precache_sound (QSTRS(69235, "jim/gunidle2.wav"));
 	// self.ad_sight_sound = "jim/sight1.wav";
-	self.set (&qfields::ad_sight_sound, game::Str (QSTR(69246, "jim/sight1.wav")));
+	self.set (&qfields::ad_sight_sound, QSTRS(69246, "jim/sight1.wav"));
 	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (self->ad_sight_sound);
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
@@ -1247,13 +1247,13 @@ void ad_monster_jim ()
 			self.set (&qfields::health, 50.0f);
 		}
 		// self.ad_deathstring = " was blown away by Jim\n";
-		self.set (&qfields::ad_deathstring, game::Str (QSTR(69250, " was blown away by Jim\n")));
+		self.set (&qfields::ad_deathstring, QSTRS(69250, " was blown away by Jim\n"));
 		// self.ad_attack_explosive = ad_TRUE;   // Has explosive attack
 		self.set (&qfields::ad_attack_explosive, G->TRUE_);
 		// self.ad_idle_sound = "jim/idle1.wav";
-		self.set (&qfields::ad_idle_sound, game::Str (QSTR(69251, "jim/idle1.wav")));
+		self.set (&qfields::ad_idle_sound, QSTRS(69251, "jim/idle1.wav"));
 		// self.ad_idle_sound2 = "jim/idle3.wav";
-		self.set (&qfields::ad_idle_sound2, game::Str (QSTR(69252, "jim/idle3.wav")));
+		self.set (&qfields::ad_idle_sound2, QSTRS(69252, "jim/idle3.wav"));
 		// precache_sound (self.ad_idle_sound);
 		bi::precache_sound (self->ad_idle_sound);
 		// precache_sound (self.ad_idle_sound2);
@@ -1276,11 +1276,11 @@ void ad_monster_jim ()
 			self.set (&qfields::health, 100.0f);
 		}
 		// self.ad_deathstring = " was cauterized by Jim\n";
-		self.set (&qfields::ad_deathstring, game::Str (QSTR(69253, " was cauterized by Jim\n")));
+		self.set (&qfields::ad_deathstring, QSTRS(69253, " was cauterized by Jim\n"));
 		// self.ad_idle_sound = "jim/idle1.wav";
-		self.set (&qfields::ad_idle_sound, game::Str (QSTR(69251, "jim/idle1.wav")));
+		self.set (&qfields::ad_idle_sound, QSTRS(69251, "jim/idle1.wav"));
 		// self.ad_idle_sound2 = "jim/idle2.wav";
-		self.set (&qfields::ad_idle_sound2, game::Str (QSTR(69254, "jim/idle2.wav")));
+		self.set (&qfields::ad_idle_sound2, QSTRS(69254, "jim/idle2.wav"));
 		// precache_sound (self.ad_idle_sound);
 		bi::precache_sound (self->ad_idle_sound);
 		// precache_sound (self.ad_idle_sound2);
@@ -1435,7 +1435,7 @@ void ad_jim_inpain ()
 void ad_jim_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_jim_pain (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	qc::ad_jim_pain (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void ad_jim_dying1 ()

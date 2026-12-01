@@ -50,7 +50,7 @@ void VR_SF_MonsterRunStart ()
 	// self.MG_monster_start();
 	QCALLD(E(G->self)->MG_monster_start);
 	// if(VR_SF_Has(self, VR_SF_MON_ANGRY)) monster_use();
-	t0 = QI(qc::VR_SF_Has(G->self.ofs (), G->VR_ATT_DAGGER_) != 0.0f);
+	t0 = QI(qc::VR_SF_Has(G->self, G->VR_ATT_DAGGER_) != 0.0f);
 	if (t0)
 	{
 		qc::monster_use();
@@ -89,13 +89,13 @@ void VR_SF_MonsterActivate ()
 	// self.MG_monster_activator = activator;
 	self.set (&qfields::MG_monster_activator, G->activator);
 	// if(!VR_SF_Has(self, VR_SF_MON_NOTELEFRAG)) spawn_tdeath(self.origin, self);
-	t0 = qc::VR_SF_Has(G->self.ofs (), G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+	t0 = qc::VR_SF_Has(G->self, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 	if (!QI(t0))
 	{
-		qc::spawn_tdeath(self->origin, G->self.ofs ());
+		qc::spawn_tdeath(self->origin, G->self);
 	}
 	// if(!VR_SF_Has(self, VR_SF_MON_NOSPAWNFX)) spawn_tfog(self.origin);
-	t0 = qc::VR_SF_Has(G->self.ofs (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	t0 = qc::VR_SF_Has(G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	if (!QI(t0))
 	{
 		qc::spawn_tfog(self->origin);
@@ -108,7 +108,7 @@ void VR_SF_MonsterActivate ()
 }
 
 // vr_rules_monsters.qc:39
-float VR_Rules_MonsterThCheck (int e)
+float VR_Rules_MonsterThCheck (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Rules_MonsterThCheck);
@@ -157,9 +157,9 @@ float VR_Rules_PathCornerTouch ()
 	t0 = !(float)((int)E(G->other)->flags & (int)G->FL_MONSTER_);
 	if (!QI(t0))
 	{
-		F(OFS_RETURN) = qc::AD_Run(G->other.ofs ());
+		F(OFS_RETURN) = qc::AD_Run(G->other);
 	}
-	if ((t0 || F(OFS_RETURN)) || qc::CU_Run(G->other.ofs ()))
+	if ((t0 || F(OFS_RETURN)) || qc::CU_Run(G->other))
 	{
 		// return FALSE;
 		return 0.0f;
@@ -171,16 +171,16 @@ float VR_Rules_PathCornerTouch ()
 }
 
 // vr_rules_monsters.qc:71
-float VR_SF_MonsterPrepare (int start)
+float VR_SF_MonsterPrepare (game::Fn start)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SF_MonsterPrepare);
 	const Ent self = game::self ();
 	float t0;
 	// VR_Rules_MonsterThCheck(self);
-	qc::VR_Rules_MonsterThCheck(G->self.ofs ());
+	qc::VR_Rules_MonsterThCheck(G->self);
 	// VR_RN_MonsterNumbers(self); // the ruleset's health for our vanilla monster (vr_rules_numbers.qc)
-	qc::VR_RN_MonsterNumbers(G->self.ofs ());
+	qc::VR_RN_MonsterNumbers(G->self);
 	// if(!VR_SF_Bit(VR_Ruleset(), VR_SF_MON_DELAYED))
 	F(OFS_PARM0) = qc::VR_Ruleset();
 	F(OFS_PARM1) = G->TRUE_;
@@ -198,14 +198,14 @@ float VR_SF_MonsterPrepare (int start)
 		G->total_monsters = G->total_monsters - 1.0f;
 	}
 	// if(!VR_SF_Has(self, VR_SF_MON_DELAYED))
-	t0 = qc::VR_SF_Has(G->self.ofs (), G->TRUE_);
+	t0 = qc::VR_SF_Has(G->self, G->TRUE_);
 	if (!QI(t0))
 	{
 		// return FALSE;
 		return 0.0f;
 	}
 	// self.MG_monster_start = start;
-	self.set (&qfields::MG_monster_start, game::Fn (start));
+	self.set (&qfields::MG_monster_start, start);
 	// self.MG_monster_model = self.model;
 	self.set (&qfields::MG_monster_model, self->model);
 	// self.MG_monster_mins = self.mins;
@@ -258,7 +258,7 @@ void VR_SF_MonsterActivate ()
 void VR_Rules_MonsterThCheck ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Rules_MonsterThCheck (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_Rules_MonsterThCheck (Ent (I(OFS_PARM0)));
 }
 void VR_Rules_PathCornerTouch ()
 {
@@ -268,6 +268,6 @@ void VR_Rules_PathCornerTouch ()
 void VR_SF_MonsterPrepare ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_SF_MonsterPrepare (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_SF_MonsterPrepare (game::Fn (I(OFS_PARM0)));
 }
 } // namespace qct

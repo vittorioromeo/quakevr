@@ -51,7 +51,7 @@ namespace qc
 {
 
 // vr_mg3_bn.qc:40
-float MG3_NoBackpack (int e)
+float MG3_NoBackpack (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_NoBackpack);
@@ -85,7 +85,7 @@ float MG3_ShrugsOff (float xRange, float damage)
 }
 
 // vr_mg3_bn.qc:46
-float MG3_NightmarePainRest (int e)
+float MG3_NightmarePainRest (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_NightmarePainRest);
@@ -248,7 +248,7 @@ void MG3_LaserAltTouch ()
 		// VR_Proj_Begin(QVR_PROJ_LASER, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
 		qc::VR_Proj_Begin(G->VR_ATT_DAGGER_, 0.0f);
 		// T_Damage(other, self, self.owner, 15);
-		qc::T_Damage(G->other.ofs (), G->self.ofs (), QI(E(G->self)->owner.bits ()), 15.0f);
+		qc::T_Damage(G->other, G->self, Ent (QI(E(G->self)->owner.bits ())), 15.0f);
 		// else
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	}
@@ -286,7 +286,7 @@ void MG3_EnforcerAltLaser (glm::vec3 org)
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// vector vec = normalize(VR_AI_Origin(self.enemy) - self.origin);
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(QI(self->enemy.bits ())));
+	QSETV(OFS_RETURN, qc::VR_AI_Origin(self->enemy));
 	vec = qbi::normalize(QV(OFS_RETURN) - self->origin);
 	// vec = normalize(vec + v_right * (self.mg3_altside ? 0.05 : -0.05));
 	if (self->mg3_altside != 0.0f)
@@ -305,13 +305,13 @@ void MG3_EnforcerAltLaser (glm::vec3 org)
 	// m.owner = self;
 	Ent (m).set (&qfields::owner, G->self);
 	// VR_AI_Tag(m);
-	qc::VR_AI_Tag(m);
+	qc::VR_AI_Tag(Ent (m));
 	// m.classname = "laser";
-	Ent (m).set (&qfields::classname, game::Str (QSTR(55220, "laser")));
+	Ent (m).set (&qfields::classname, QSTRS(55220, "laser"));
 	// m.movetype = MOVETYPE_FLY;
 	Ent (m).set (&qfields::movetype, G->AID_LAVA_NAILS_);
 	// VR_Proj_Mark(m); // (a projectile: it meets corpses, gibs, knocked-down bodies: weapons.qc)
-	qc::VR_Proj_Mark(m);
+	qc::VR_Proj_Mark(Ent (m));
 	// m.solid = SOLID_BBOX;
 	Ent (m).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// setmodel(m, "progs/laser.mdl");
@@ -407,7 +407,7 @@ void MG3_WizardExtraSpikes (glm::vec3 vec)
 		// m.owner = self.owner;
 		Ent (m).set (&qfields::owner, self->owner);
 		// m.classname = "wizspike";
-		Ent (m).set (&qfields::classname, game::Str (QSTR(55223, "wizspike")));
+		Ent (m).set (&qfields::classname, QSTRS(55223, "wizspike"));
 		// setmodel(m, fileexists("owned/mg3/progs/w_spike2.mdl") ? "owned/mg3/progs/w_spike2.mdl" : "progs/w_spike.mdl");
 		t0 = bi::fileexists (QSTRS(63130, "owned/mg3/progs/w_spike2.mdl")) != 0.0f;
 		if (QI(t0))
@@ -533,7 +533,7 @@ void MG3_OgreBurst ()
 	// h.owner = self;
 	Ent (h).set (&qfields::owner, G->self);
 	// h.classname = "ogre_burst";
-	Ent (h).set (&qfields::classname, game::Str (QSTR(63131, "ogre_burst")));
+	Ent (h).set (&qfields::classname, QSTRS(63131, "ogre_burst"));
 	// h.think = MG3_OgreBurstThink;
 	Ent (h).set (&qfields::think, G->MG3_OgreBurstThink);
 	// h.nextthink = time + 0.3;
@@ -557,7 +557,7 @@ glm::vec3 MG3_OgreBurstVelocity (glm::vec3 vel)
 		return vel;
 	}
 	// vector at = VR_AI_Origin(self.enemy);
-	at = qc::VR_AI_Origin(QI(self->enemy.bits ()));
+	at = qc::VR_AI_Origin(self->enemy);
 	// float zBoost = at_z - self.origin_z;
 	zBoost = at.z - self->origin.z;
 	// vector flat = at - self.origin;
@@ -605,7 +605,7 @@ namespace qct
 void MG3_NoBackpack ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::MG3_NoBackpack (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::MG3_NoBackpack (Ent (I(OFS_PARM0)));
 }
 void MG3_ShrugsOff ()
 {
@@ -615,7 +615,7 @@ void MG3_ShrugsOff ()
 void MG3_NightmarePainRest ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::MG3_NightmarePainRest (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::MG3_NightmarePainRest (Ent (I(OFS_PARM0)));
 }
 void MG3_ShamblerCasts ()
 {

@@ -86,7 +86,7 @@ PropBayonetTest pb;
 
 void check (bool ok, const char *what)
 {
-	qc::VR_Test_Check (ok ? 1.0f : 0.0f, Str::engine (what).id ());
+	qc::VR_Test_Check (ok ? 1.0f : 0.0f, Str::engine (what));
 }
 
 bool offGrip ()
@@ -138,9 +138,9 @@ void giveWithBayonet ()
 	QCPP_VM ();
 	const Ent p (pb.player);
 	qc::VR_EH_Give (pb.wid, 0.0f);
-	const Ent rec (qc::VRGetEntWeaponInst (p.ofs (), handMain));
+	const Ent rec (qc::VRGetEntWeaponInst (p, handMain));
 	rec.set (&qfields::wi_attach, attBayonet);
-	p.set (&qfields::weaponmodel, Str (qc::VR_Attach_HandModel (p.ofs (), handMain)));
+	p.set (&qfields::weaponmodel, Str (qc::VR_Attach_HandModel (p, handMain)));
 	qc::W_SetCurrentAmmoFor (handMain);
 	pb.rec = rec.ofs ();
 }
@@ -165,7 +165,7 @@ void startCase (int i)
 	const Ent p (pb.player);
 	p.set (&qfields::ammo_shells, 100.0f);
 	p.set (&qfields::ammo_nails, 200.0f);
-	qc::VRSetHandEmpty (p.ofs (), handMain);
+	qc::VRSetHandEmpty (p, handMain);
 	qc::W_SetCurrentAmmoFor (handMain);
 	bi::setorigin (p, G->vr_eh_home);
 	if (offGrip ())
@@ -186,7 +186,7 @@ void dropFrame ()
 	if (pb.frames < 12)
 		return;
 	giveWithBayonet ();
-	qc::DropWeaponInHand (pb.player, handMain, pb.wid, 0.0f);
+	qc::DropWeaponInHand (Ent (pb.player), handMain, pb.wid, 0.0f);
 	pb.frames = 0;
 	pb.step = Step::Land;
 }
@@ -249,7 +249,7 @@ void takeFrame ()
 {
 	QCPP_VM ();
 	const Ent p (pb.player);
-	const bool taken = p->weapon == pb.wid && qc::VRGetEntWeaponInst (p.ofs (), handMain) == pb.rec;
+	const bool taken = p->weapon == pb.wid && qc::VRGetEntWeaponInst (p, handMain) == pb.rec;
 	if (!taken && pb.frames < takeFrames)
 		return;
 	const int flags = (int)p->weaponflags;
@@ -288,7 +288,7 @@ void stabFrame ()
 					qbi::vlen (b0->mh_grip - hand), qbi::vlen (b0->mh_far - hand));
 		if (offGrip ())
 		{
-			const glm::vec3 chest = qc::VR_EH_Target (G->vr_et_m.ofs ());
+			const glm::vec3 chest = qc::VR_EH_Target (G->vr_et_m);
 			G->vr_eh_end = chest - (b0->mh_far - hand) + G->vr_eh_fw * stabReach;
 			G->vr_eh_start = G->vr_eh_end - G->vr_eh_fw * stabRun;
 			char cmd[128];
@@ -312,7 +312,7 @@ void stabFrame ()
 	const Ent stuck (w);
 	pb.held = w;
 	const bool marked = ((int)stuck->vr_hold_offgrip & (int)mainBit) != 0;
-	const int fires = qc::VR_PropFire_Held (p.ofs (), handMain);
+	const int fires = qc::VR_PropFire_Held (p, handMain);
 	if (offGrip ())
 		check (marked && fires == 0, "off its grip: the stuck gun marked held off its grip, not one the trigger fires");
 	else
@@ -362,7 +362,7 @@ void letGoFrame ()
 void begin ()
 {
 	QCPP_VM ();
-	qc::VR_Test_BeginFlags (Str::engine ("propbayonet").id (), 1.0f); // (VR_TEST_LOUD: seen with developer 0)
+	qc::VR_Test_BeginFlags (Str::engine ("propbayonet"), 1.0f); // (VR_TEST_LOUD: seen with developer 0)
 	pb.player = Ent (EDICT_TO_PROG (EDICT_NUM (1))).ofs ();
 	const Ent p (pb.player);
 	pb.flat0 = p->vr_flatscreen;

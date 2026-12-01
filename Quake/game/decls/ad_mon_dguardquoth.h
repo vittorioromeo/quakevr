@@ -2,6 +2,7 @@
 // (Split from game_funcs.h, includes-4: a game file includes the decls headers of the functions it calls, its own
 // group's first; a new function's declaration goes in its file's group: docs/vr-port/CODE_STYLE.md.)
 #pragma once
+#include "../game_types_fwd.h"
 
 namespace qc
 {
@@ -83,7 +84,7 @@ void ad_dguardq_pain2 ();
 void ad_dguardq_pain3 ();
 void ad_dguardq_pain4 ();
 void ad_dguardq_pain5 ();
-void ad_dguardq_pain (int, int, float);
+void ad_dguardq_pain (game::Ent, game::Ent, float);
 void ad_dguardq_die1 ();
 void ad_dguardq_die2 ();
 void ad_dguardq_die3 ();

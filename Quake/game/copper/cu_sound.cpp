@@ -98,14 +98,14 @@ void cu_sound_setup (float cu_vol)
 	// self.cu_width = 0;
 	self.set (&qfields::cu_width, 0.0f);
 	// cu_precache_sound_safe(self.noise);
-	qc::cu_precache_sound_safe(QI(self->noise.bits ()));
+	qc::cu_precache_sound_safe(self->noise);
 	// if (self.noise1 == cu_string_null) return;
 	if (QCPP_SEQ(self->noise1, G->cu_string_null))
 	{
 		return;
 	}
 	// cu_precache_sound_safe(self.noise1);
-	qc::cu_precache_sound_safe(QI(self->noise1.bits ()));
+	qc::cu_precache_sound_safe(self->noise1);
 	// self.cu_width++;
 	self.set (&qfields::cu_width, self->cu_width + 1.0f);
 	// if (self.noise2 == cu_string_null) return;
@@ -114,7 +114,7 @@ void cu_sound_setup (float cu_vol)
 		return;
 	}
 	// cu_precache_sound_safe(self.noise2);
-	qc::cu_precache_sound_safe(QI(self->noise2.bits ()));
+	qc::cu_precache_sound_safe(self->noise2);
 	// self.cu_width++;
 	self.set (&qfields::cu_width, self->cu_width + 1.0f);
 	// if (self.noise3 == cu_string_null) return;
@@ -123,7 +123,7 @@ void cu_sound_setup (float cu_vol)
 		return;
 	}
 	// cu_precache_sound_safe(self.noise3);
-	qc::cu_precache_sound_safe(QI(self->noise3.bits ()));
+	qc::cu_precache_sound_safe(self->noise3);
 	// self.cu_width++;
 	self.set (&qfields::cu_width, self->cu_width + 1.0f);
 	// if (self.noise4 == cu_string_null) return;
@@ -132,7 +132,7 @@ void cu_sound_setup (float cu_vol)
 		return;
 	}
 	// cu_precache_sound_safe(self.noise4);
-	qc::cu_precache_sound_safe(QI(self->noise4.bits ()));
+	qc::cu_precache_sound_safe(self->noise4);
 	// self.cu_width++;
 	self.set (&qfields::cu_width, self->cu_width + 1.0f);
 	// }
@@ -222,7 +222,7 @@ void cu_ambient_suck_wind ()
 		return;
 	}
 	// self.noise = "ambience/suck1.wav";
-	self.set (&qfields::noise, game::Str (QSTR(56744, "ambience/suck1.wav")));
+	self.set (&qfields::noise, QSTRS(56744, "ambience/suck1.wav"));
 	// cu_ambient_setup(1);
 	qc::cu_ambient_setup(1.0f);
 	// }
@@ -251,7 +251,7 @@ void cu_ambient_drone ()
 		return;
 	}
 	// self.noise = "ambience/drone6.wav";
-	self.set (&qfields::noise, game::Str (QSTR(56745, "ambience/drone6.wav")));
+	self.set (&qfields::noise, QSTRS(56745, "ambience/drone6.wav"));
 	// cu_ambient_setup(0.55);
 	qc::cu_ambient_setup(0.550000012f);
 	// }
@@ -280,7 +280,7 @@ void cu_ambient_flouro_buzz ()
 		return;
 	}
 	// self.noise = "ambience/buzz1.wav";
-	self.set (&qfields::noise, game::Str (QSTR(56717, "ambience/buzz1.wav")));
+	self.set (&qfields::noise, QSTRS(56717, "ambience/buzz1.wav"));
 	// cu_ambient_setup(1);
 	qc::cu_ambient_setup(1.0f);
 	// }
@@ -309,7 +309,7 @@ void cu_ambient_drip ()
 		return;
 	}
 	// self.noise = "ambience/drip1.wav";
-	self.set (&qfields::noise, game::Str (QSTR(56746, "ambience/drip1.wav")));
+	self.set (&qfields::noise, QSTRS(56746, "ambience/drip1.wav"));
 	// cu_ambient_setup(0.75);
 	qc::cu_ambient_setup(0.75f);
 	// }
@@ -338,7 +338,7 @@ void cu_ambient_comp_hum ()
 		return;
 	}
 	// self.noise = "ambience/comp1.wav";
-	self.set (&qfields::noise, game::Str (QSTR(56747, "ambience/comp1.wav")));
+	self.set (&qfields::noise, QSTRS(56747, "ambience/comp1.wav"));
 	// cu_ambient_setup(1);
 	qc::cu_ambient_setup(1.0f);
 	// }
@@ -367,7 +367,7 @@ void cu_ambient_thunder ()
 		return;
 	}
 	// self.noise = "ambience/thunder1.wav";
-	self.set (&qfields::noise, game::Str (QSTR(56748, "ambience/thunder1.wav")));
+	self.set (&qfields::noise, QSTRS(56748, "ambience/thunder1.wav"));
 	// cu_ambient_setup(0.5);
 	qc::cu_ambient_setup(0.5f);
 	// }
@@ -396,7 +396,7 @@ void cu_ambient_light_buzz ()
 		return;
 	}
 	// self.noise = "ambience/fl_hum1.wav";
-	self.set (&qfields::noise, game::Str (QSTR(56716, "ambience/fl_hum1.wav")));
+	self.set (&qfields::noise, QSTRS(56716, "ambience/fl_hum1.wav"));
 	// cu_ambient_setup(0.85);
 	qc::cu_ambient_setup(0.850000024f);
 	// }
@@ -425,7 +425,7 @@ void cu_ambient_swamp1 ()
 		return;
 	}
 	// self.noise = "ambience/swamp1.wav";
-	self.set (&qfields::noise, game::Str (QSTR(56749, "ambience/swamp1.wav")));
+	self.set (&qfields::noise, QSTRS(56749, "ambience/swamp1.wav"));
 	// cu_ambient_setup(0.75);
 	qc::cu_ambient_setup(0.75f);
 	// }
@@ -454,14 +454,14 @@ void cu_ambient_swamp2 ()
 		return;
 	}
 	// self.noise = "ambience/swamp2.wav";
-	self.set (&qfields::noise, game::Str (QSTR(56750, "ambience/swamp2.wav")));
+	self.set (&qfields::noise, QSTRS(56750, "ambience/swamp2.wav"));
 	// cu_ambient_setup(0.5);
 	qc::cu_ambient_setup(0.5f);
 	// }
 }
 
 // copper/cu_sound.qc:286
-void cu_sound_delayed (int cu_on, float cu__chan, int cu__noise, float cu__volume, float cu__distance, float cu__delay)
+void cu_sound_delayed (Ent cu_on, float cu__chan, game::Str cu__noise, float cu__volume, float cu__distance, float cu__delay)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_sound_delayed);
@@ -480,7 +480,7 @@ void cu_sound_delayed (int cu_on, float cu__chan, int cu__noise, float cu__volum
 	QSETV(OFS_RETURN, qc::cu_BoundsCenter(cu_on));
 	bi::setorigin (Ent (cu_snd), QV(OFS_RETURN));
 	// cu_snd.noise = cu__noise;
-	Ent (cu_snd).set (&qfields::noise, game::Str (cu__noise));
+	Ent (cu_snd).set (&qfields::noise, cu__noise);
 	// cu_snd.volume = cu__volume;
 	Ent (cu_snd).set (&qfields::volume, cu__volume);
 	// cu_snd.distance = cu__distance;
@@ -622,12 +622,12 @@ void cu_target_sound_go ()
 	if (self->delay > 0.0f)
 	{
 		// cu_sound_delayed(self.cu_buddy, self.style, cu_snd, self.volume, self.distance, self.delay);
-		qc::cu_sound_delayed(QI(self->cu_buddy.bits ()), self->style, cu_snd, self->volume, self->distance, self->delay);
+		qc::cu_sound_delayed(self->cu_buddy, self->style, game::Str (cu_snd), self->volume, self->distance, self->delay);
 		// return;
 		return;
 	}
 	// sound(self.cu_buddy, self.style, cu_snd, self.volume, self.distance);
-	qc::sound(QI(self->cu_buddy.bits ()), self->style, cu_snd, self->volume, self->distance);
+	qc::sound(self->cu_buddy, self->style, game::Str (cu_snd), self->volume, self->distance);
 	// }
 }
 
@@ -808,19 +808,19 @@ void cu_noise_think ()
 	// self.nextthink = time + 0.5;
 	self.set (&qfields::nextthink, G->time + 0.5f);
 	// sound (self, 1, "enforcer/enfire.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self.ofs (), 1.0f, QSTR(55589, "enforcer/enfire.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, 1.0f, QSTRS(55589, "enforcer/enfire.wav"), 1.0f, G->TRUE_);
 	// sound (self, 2, "enforcer/enfstop.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self.ofs (), 2.0f, QSTR(55590, "enforcer/enfstop.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, 2.0f, QSTRS(55590, "enforcer/enfstop.wav"), 1.0f, G->TRUE_);
 	// sound (self, 3, "enforcer/sight1.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self.ofs (), 3.0f, QSTR(53647, "enforcer/sight1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, 3.0f, QSTRS(53647, "enforcer/sight1.wav"), 1.0f, G->TRUE_);
 	// sound (self, 4, "enforcer/sight2.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self.ofs (), 4.0f, QSTR(53648, "enforcer/sight2.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, 4.0f, QSTRS(53648, "enforcer/sight2.wav"), 1.0f, G->TRUE_);
 	// sound (self, 5, "enforcer/sight3.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self.ofs (), 5.0f, QSTR(53649, "enforcer/sight3.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, 5.0f, QSTRS(53649, "enforcer/sight3.wav"), 1.0f, G->TRUE_);
 	// sound (self, 6, "enforcer/sight4.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self.ofs (), 6.0f, QSTR(53650, "enforcer/sight4.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, 6.0f, QSTRS(53650, "enforcer/sight4.wav"), 1.0f, G->TRUE_);
 	// sound (self, 7, "enforcer/pain1.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self.ofs (), 7.0f, QSTR(55592, "enforcer/pain1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, 7.0f, QSTRS(55592, "enforcer/pain1.wav"), 1.0f, G->TRUE_);
 	// }
 }
 
@@ -939,7 +939,7 @@ void cu_ambient_swamp2 ()
 void cu_sound_delayed ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_sound_delayed (I(OFS_PARM0), F(OFS_PARM1), I(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4), F(OFS_PARM5));
+	qc::cu_sound_delayed (Ent (I(OFS_PARM0)), F(OFS_PARM1), game::Str (I(OFS_PARM2)), F(OFS_PARM3), F(OFS_PARM4), F(OFS_PARM5));
 	QCPP_DONEG();
 }
 void cu_target_sound_next ()

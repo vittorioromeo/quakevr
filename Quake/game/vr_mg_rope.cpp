@@ -82,7 +82,7 @@ float MG_misc_rope_spawn_models (float cnt)
 		// e = spawn();
 		e = bi::spawn ().ofs ();
 		// e.classname = "misc_rope_segment";
-		Ent (e).set (&qfields::classname, game::Str (QSTR(55458, "misc_rope_segment")));
+		Ent (e).set (&qfields::classname, QSTRS(55458, "misc_rope_segment"));
 		// e.solid = SOLID_NOT;
 		Ent (e).set (&qfields::solid, 0.0f);
 		// e.takedamage = DAMAGE_NO;
@@ -196,7 +196,7 @@ void misc_rope ()
 	// self.MG_tick = MG_misc_rope_tick;
 	self.set (&qfields::MG_tick, G->MG_misc_rope_tick);
 	// MG_RegisterFrameTickEntity(self);
-	qc::MG_RegisterFrameTickEntity(G->self.ofs ());
+	qc::MG_RegisterFrameTickEntity(G->self);
 	// }
 }
 } // namespace qc

@@ -57,7 +57,7 @@ void demon1_start ()
 		// n.angles = self.angles;
 		Ent (n).set (&qfields::angles, E(G->self)->angles);
 		// n.classname = "monster_demon1";
-		Ent (n).set (&qfields::classname, game::Str (QSTR(53520, "monster_demon1")));
+		Ent (n).set (&qfields::classname, QSTRS(53520, "monster_demon1"));
 		// n.spawnflags = self.spawnflags;
 		Ent (n).set (&qfields::spawnflags, E(G->self)->spawnflags);
 		// n.target = self.target;

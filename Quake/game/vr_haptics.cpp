@@ -55,7 +55,7 @@ namespace qc
 {
 
 // vr_haptics.qc:8
-void VR_Haptic_Both (int xPreset)
+void VR_Haptic_Both (game::Fn xPreset)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Haptic_Both);
@@ -318,7 +318,7 @@ namespace qct
 void VR_Haptic_Both ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Haptic_Both (I(OFS_PARM0));
+	qc::VR_Haptic_Both (game::Fn (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_Haptic_Pickup ()

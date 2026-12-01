@@ -8984,27 +8984,27 @@ float VR_AGRF_Quantile (float base, float q)
 }
 
 // vr_armedgrunt_ragfire_test.qc:174
-float VR_AGRF_FaceAngle (int g_, int p)
+float VR_AGRF_FaceAngle (Ent g_, Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGRF_FaceAngle);
 	float head, c, t0;
 	glm::vec3 o, f, to, v0;
 	// float head = ragdolllimbs(g, 3);
-	head = bi::ragdolllimbs (Ent (g_), 3.0f);
+	head = bi::ragdolllimbs (g_, 3.0f);
 	// if(head < 0 || !isragdoll(g))
-	if (head < 0.0f || !bi::isragdoll (Ent (g_)))
+	if (head < 0.0f || !bi::isragdoll (g_))
 	{
 		// return -1;
 		return -1.0f;
 	}
 	// vector o = ragdollpoint(g, head, '0 0 0', 1);
-	o = bi::ragdollpoint (Ent (g_), head, glm::vec3(0.0f, 0.0f, 0.0f), 1.0f);
+	o = bi::ragdollpoint (g_, head, glm::vec3(0.0f, 0.0f, 0.0f), 1.0f);
 	// vector f = normalize(ragdollpoint(g, head, '10 0 0', 1) - o);
-	f = qbi::normalize(bi::ragdollpoint (Ent (g_), head, glm::vec3(10.0f, 0.0f, 0.0f), 1.0f) - o);
+	f = qbi::normalize(bi::ragdollpoint (g_, head, glm::vec3(10.0f, 0.0f, 0.0f), 1.0f) - o);
 	// vector to = normalize(p.origin + p.view_ofs - ragdollpoint(g, head, '0 0 0', 2));
 	v0 = E(p)->origin + E(p)->view_ofs;
-	to = qbi::normalize(v0 - bi::ragdollpoint (Ent (g_), head, glm::vec3(0.0f, 0.0f, 0.0f), 2.0f));
+	to = qbi::normalize(v0 - bi::ragdollpoint (g_, head, glm::vec3(0.0f, 0.0f, 0.0f), 2.0f));
 	// float c = f * to;
 	c = qdot(f, to);
 	// return atan2(vlen(to - f * c), c) * 57.29578;
@@ -9040,7 +9040,7 @@ void VR_AGRF_Summary ()
 		F(OFS_RETURN) = qc::VR_AGRF_Quantile(base, 0.899999976f);
 		t2 = F(OFS_RETURN);
 		F(OFS_RETURN) = qc::VR_AGRF_Total(base);
-		qc::VR_Test_Print(QI(bi::sprintf (QSTRS(73783, "ragfire summary: %s: gun angle off its target median %.0f, p..."), t0, t1, t2, F(OFS_RETURN)).bits ()));
+		qc::VR_Test_Print(Str (QI(bi::sprintf (QSTRS(73783, "ragfire summary: %s: gun angle off its target median %.0f, p..."), t0, t1, t2, F(OFS_RETURN)).bits ())));
 		// float fb = VR_AGRF_BINS * (VR_AGRF_FACE + 1 + pose);
 		fb = G->VR_MELEE_TIPJUMP_ * (8.0f + pose);
 		// float fm = VR_AGRF_Quantile(fb, 0.5);
@@ -9064,13 +9064,13 @@ void VR_AGRF_Summary ()
 		{
 			// VR_AGT_Check(sprintf("%s; median within %g", fl, VR_AGRF_FACE_MEDIAN), fm >= 0 && fm <= VR_AGRF_FACE_MEDIAN);
 			bi::sprintf (QSTRS(73785, "%s; median within %g"), fl, G->MG3_DEMON_DEATH1_);
-			qc::VR_AGT_Check(QI(F(OFS_RETURN)), float((fm >= 0.0f) && (fm <= G->MG3_DEMON_DEATH1_)));
+			qc::VR_AGT_Check(Str (QI(F(OFS_RETURN))), float((fm >= 0.0f) && (fm <= G->MG3_DEMON_DEATH1_)));
 			// else
 			// VR_Test_Print(strcat(fl, "\n"));
 		}
 		else
 		{
-			qc::VR_Test_Print(QI(bi::strcat (Str (fl), QSTRS(53510, "\n")).bits ()));
+			qc::VR_Test_Print(Str (QI(bi::strcat (Str (fl), QSTRS(53510, "\n")).bits ())));
 			// pose = pose + 1;
 		}
 		pose = pose + 1.0f;
@@ -9120,7 +9120,7 @@ void VR_AGRF_Summary ()
 	F(OFS_RETURN) = qc::VR_AGRF_Quantile(0.0f, 0.5f);
 	t0 = F(OFS_RETURN);
 	F(OFS_RETURN) = qc::VR_AGRF_Quantile(0.0f, 0.899999976f);
-	qc::VR_Test_Print(QI(bi::sprintf (QSTRS(73786, "ragfire summary: all: gun angle off its target median %.0f, ..."), t0, F(OFS_RETURN), all, G->vr_agrf_shots, G->vr_agrf_downtime, per10).bits ()));
+	qc::VR_Test_Print(Str (QI(bi::sprintf (QSTRS(73786, "ragfire summary: all: gun angle off its target median %.0f, ..."), t0, F(OFS_RETURN), all, G->vr_agrf_shots, G->vr_agrf_downtime, per10).bits ())));
 	// float sm = VR_AGRF_Quantile(shotBase, 0.5);
 	sm = qc::VR_AGRF_Quantile(shotBase, 0.5f);
 	// float s90 = VR_AGRF_Quantile(shotBase, 0.9);
@@ -9135,7 +9135,7 @@ void VR_AGRF_Summary ()
 	// sm, s90, VR_AGRF_Total(shotBase), shotMedian, cone), sm >= 0 && sm <= shotMedian);
 	F(OFS_RETURN) = qc::VR_AGRF_Total(shotBase);
 	bi::sprintf (QSTRS(73787, "ragfire summary: shots: drawn gun angle off its target media..."), sm, s90, F(OFS_RETURN), shotMedian, cone);
-	qc::VR_AGT_Check(QI(F(OFS_RETURN)), float((sm >= 0.0f) && (sm <= shotMedian)));
+	qc::VR_AGT_Check(Str (QI(F(OFS_RETURN))), float((sm >= 0.0f) && (sm <= shotMedian)));
 	// };
 }
 
@@ -9370,11 +9370,11 @@ void VR_AGRF_Frame ()
 			// makevectors('0 1 0' * (g.angles_y + 180));
 			bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * (E(g_)->angles.y + 180.0f));
 			// if(!VR_Knockdown_Stagger(g, v_forward, 1, 0.3))
-			t0 = qc::VR_Knockdown_Stagger(g_, G->v_forward, 1.0f, 0.300000012f);
+			t0 = qc::VR_Knockdown_Stagger(Ent (g_), G->v_forward, 1.0f, 0.300000012f);
 			if (!QI(t0))
 			{
 				// VR_Knockdown_Start(g);
-				qc::VR_Knockdown_Start(g_);
+				qc::VR_Knockdown_Start(Ent (g_));
 				// ragdollshovetopple(g, v_forward, 1, FALSE, 40);
 				bi::ragdollshovetopple (Ent (g_), G->v_forward, 1.0f, G->cVR_OffHand, 40.0f);
 			}
@@ -9383,7 +9383,7 @@ void VR_AGRF_Frame ()
 		}
 		else
 		{
-			qc::VR_Knockdown_Start(g_);
+			qc::VR_Knockdown_Start(Ent (g_));
 			// ragdollshovetopple(g, v_forward, 1, FALSE, 40);
 			bi::ragdollshovetopple (Ent (g_), G->v_forward, 1.0f, G->cVR_OffHand, 40.0f);
 			// g.enemy = p; // (it knows where you are: its AI asleep while it lies, its gun not)
@@ -9444,7 +9444,7 @@ void VR_AGRF_Frame ()
 				// VR_AGRF_Add(VR_AGRF_BINS * (1 + pose), vr_ag_rf_ang);
 				qc::VR_AGRF_Add(G->VR_MELEE_TIPJUMP_ * (1.0f + pose), G->vr_ag_rf_ang);
 				// vr_agrf_face = VR_AGRF_FaceAngle(g, p);
-				G->vr_agrf_face = qc::VR_AGRF_FaceAngle(g_, p);
+				G->vr_agrf_face = qc::VR_AGRF_FaceAngle(Ent (g_), Ent (p));
 				// if(vr_agrf_face >= 0)
 				if (G->vr_agrf_face >= 0.0f)
 				{
@@ -9539,9 +9539,9 @@ void VR_AGRF_Frame ()
 	{
 		ternary_77522 = bi::strcat (QSTRS(73796, ": "), Str (why)).id ();
 	}
-	qc::VR_AGT_Check(QI(bi::sprintf (QSTRS(73795, "ragfire %s: %g shots as a ragdoll in %.2f s (%g due within t..."), name, shots, t, t0, t1, angs, ternary_77522).bits ()), ok);
+	qc::VR_AGT_Check(Str (QI(bi::sprintf (QSTRS(73795, "ragfire %s: %g shots as a ragdoll in %.2f s (%g due within t..."), name, shots, t, t0, t1, angs, ternary_77522).bits ())), ok);
 	// VR_AGT_Remove(g);
-	qc::VR_AGT_Remove(g_);
+	qc::VR_AGT_Remove(Ent (g_));
 	// vr_agt_grunt = world;
 	G->vr_agt_grunt = G->world;
 	// vr_agrf_case = vr_agrf_case + 1;
@@ -9646,7 +9646,7 @@ void VR_AGRF_Quantile ()
 void VR_AGRF_FaceAngle ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_AGRF_FaceAngle (I(OFS_PARM0), I(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_AGRF_FaceAngle (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
 }
 void VR_AGRF_Summary ()
 {

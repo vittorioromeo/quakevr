@@ -134,8 +134,7 @@ void ghost_die ()
 	// mg3_ghosts_gone = mg3_ghosts_gone + 1;
 	G->mg3_ghosts_gone = G->mg3_ghosts_gone + 1.0f;
 	// remove(self);
-	I(OFS_PARM0) = G->self.ofs ();
-	QCPP_BUILTIN(404693, 1, 14); // remove
+	bi::remove (G->self);
 	// };
 }
 

@@ -133,7 +133,7 @@ void MG_rotate_object_tween_tick (float DeltaTime)
 		// self.state = RotateStateOff;
 		game::self ().set (&qfields::state, 0.0f);
 		// MG_RemoveFrameTickEntity(self);
-		qc::MG_RemoveFrameTickEntity(G->self.ofs ());
+		qc::MG_RemoveFrameTickEntity(G->self);
 		// return;
 		return;
 	}
@@ -171,14 +171,14 @@ void MG_rotate_object_continuously_use ()
 			// self.state = RotateStateOn;
 			self.set (&qfields::state, 2.0f);
 			// MG_RegisterFrameTickEntity(self);
-			qc::MG_RegisterFrameTickEntity(G->self.ofs ());
+			qc::MG_RegisterFrameTickEntity(G->self);
 			// return;
 			return;
 		}
 		// self.state = RotateStateOff;
 		self.set (&qfields::state, 0.0f);
 		// MG_RemoveFrameTickEntity(self);
-		qc::MG_RemoveFrameTickEntity(G->self.ofs ());
+		qc::MG_RemoveFrameTickEntity(G->self);
 		// return;
 		return;
 	}
@@ -194,7 +194,7 @@ s149203:
 	// self.distance = fabs(self.distance);
 	self.set (&qfields::distance, qbi::fabs(self->distance));
 	// MG_RegisterFrameTickEntity(self);
-	qc::MG_RegisterFrameTickEntity(G->self.ofs ());
+	qc::MG_RegisterFrameTickEntity(G->self);
 	// return;
 	return;
 	// self.state = RotateStateDecelDown;
@@ -312,7 +312,7 @@ void rotate_object_continuously ()
 	// self.speed = 1;
 	self.set (&qfields::speed, 1.0f);
 	// MG_RegisterFrameTickEntity(self);
-	qc::MG_RegisterFrameTickEntity(G->self.ofs ());
+	qc::MG_RegisterFrameTickEntity(G->self);
 	// }
 }
 } // namespace qc

@@ -250,17 +250,17 @@ void cu_InitTriggerSounds ()
 		{
 		case 1:
 			// self.noise = "misc/secret.wav";
-			self.set (&qfields::noise, game::Str (QSTR(56845, "misc/secret.wav")));
+			self.set (&qfields::noise, QSTRS(56845, "misc/secret.wav"));
 			// else if (self.sounds == 2)
 			break;
 		case 2:
 			// self.noise = "misc/talk.wav";
-			self.set (&qfields::noise, game::Str (QSTR(54050, "misc/talk.wav")));
+			self.set (&qfields::noise, QSTRS(54050, "misc/talk.wav"));
 			// else if (self.sounds == 3)
 			break;
 		case 3:
 			// self.noise = "misc/trigger1.wav";
-			self.set (&qfields::noise, game::Str (QSTR(56846, "misc/trigger1.wav")));
+			self.set (&qfields::noise, QSTRS(56846, "misc/trigger1.wav"));
 			break;
 		}
 		// if (self.noise)
@@ -268,13 +268,13 @@ void cu_InitTriggerSounds ()
 	if (self->noise.id ())
 	{
 		// cu_precache_sound_safe (self.noise);
-		qc::cu_precache_sound_safe(QI(self->noise.bits ()));
+		qc::cu_precache_sound_safe(self->noise);
 	}
 	// if (self.noise2)
 	if (self->noise2.id ())
 	{
 		// cu_precache_sound_safe (self.noise2);
-		qc::cu_precache_sound_safe(QI(self->noise2.bits ()));
+		qc::cu_precache_sound_safe(self->noise2);
 	}
 	// }
 }
@@ -348,7 +348,7 @@ float cu_multi_trigger ()
 	if (QI(QCPP_SNE(self->noise, G->cu_string_null)))
 	{
 		// cu_sound_delayed (self, cu_CHAN_VOICE, self.noise, 1, cu_ATTN_NORM, self.delay);
-		qc::cu_sound_delayed(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_, self->delay);
+		qc::cu_sound_delayed(G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_, self->delay);
 	}
 	// self.takedamage = cu_DAMAGE_NO;
 	self.set (&qfields::takedamage, 0.0f);
@@ -416,7 +416,7 @@ float cu_multi_trigger_coop ()
 	if (self->noise.id ())
 	{
 		// sound (self, cu_CHAN_VOICE, self.noise, 1, cu_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 	}
 	// if (self.spawnflags & cu_SPAWNFLAG_ALL_CLIENTS)
 	if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
@@ -772,7 +772,7 @@ void cu_secret_use ()
 	if (self->noise.id ())
 	{
 		// sound (self, cu_CHAN_VOICE, self.noise, 1, cu_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 	}
 	// if (self.spawnflags & cu_SPAWNFLAG_SUPERSECRET)
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
@@ -793,7 +793,7 @@ void cu_secret_use ()
 	// cu_SUB_PrintMessage();
 	qc::cu_SUB_PrintMessage();
 	// cu_sprint2_to_others(cu_activator.netname, " found a secret area\n", cu_activator);
-	qc::cu_sprint2_to_others(QI(E(G->cu_activator)->netname.bits ()), QSTR(75942, " found a secret area\n"), G->cu_activator.ofs ());
+	qc::cu_sprint2_to_others(Str (QI(E(G->cu_activator)->netname.bits ())), QSTRS(75942, " found a secret area\n"), G->cu_activator);
 	// self.touch = cu_SUB_Null;
 	self.set (&qfields::touch, G->cu_SUB_Null);
 	// cu_SUB_RemoveSoon();
@@ -818,7 +818,7 @@ void cu_trigger_secret_setup ()
 	// self.wait = -1;
 	self.set (&qfields::wait, -1.0f);
 	// self.classname = "trigger_secret";
-	self.set (&qfields::classname, game::Str (QSTR(55125, "trigger_secret")));
+	self.set (&qfields::classname, QSTRS(55125, "trigger_secret"));
 	// if (self.message == cu_string_null)
 	if (QCPP_SEQ(self->message, G->cu_string_null))
 	{
@@ -826,13 +826,13 @@ void cu_trigger_secret_setup ()
 		if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 		{
 			// self.message = "You found a \bvery\b secret area!";
-			self.set (&qfields::message, game::Str (QSTR(75943, "You found a .... secret area!")));
+			self.set (&qfields::message, QSTRS(75943, "You found a .... secret area!"));
 			// else
 			// self.message = "You found a secret area!";
 		}
 		else
 		{
-			self.set (&qfields::message, game::Str (QSTR(56848, "You found a secret area!")));
+			self.set (&qfields::message, QSTRS(56848, "You found a secret area!"));
 			// if (!self.sounds)
 		}
 	}
@@ -1028,14 +1028,14 @@ void cu_trigger_secret_box ()
 }
 
 // copper/cu_triggers.qc:767
-void cu_skill_set (int cu_sk)
+void cu_skill_set (Str cu_sk)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_skill_set);
 	// cvar_set ("skill", cu_sk);
-	bi::cvar_set (QSTRS(51107, "skill"), Str (cu_sk));
+	bi::cvar_set (QSTRS(51107, "skill"), cu_sk);
 	// cu_skill_str = cu_sk;
-	G->cu_skill_str = game::Str (cu_sk);
+	G->cu_skill_str = cu_sk;
 	// }
 }
 
@@ -1046,7 +1046,7 @@ void cu_target_setskill_use ()
 	const FnFrame frame (fnum::cu_target_setskill_use);
 	const Ent self = game::self ();
 	// cu_skill_set(self.message);
-	qc::cu_skill_set (QI (self->message.bits ()));
+	qc::cu_skill_set (Str (QI (self->message.bits ())));
 	// }
 }
 
@@ -1091,7 +1091,7 @@ void cu_trigger_skill_touch ()
 		return;
 	}
 	// cu_skill_set(self.message);
-	qc::cu_skill_set(QI(self->message.bits ()));
+	qc::cu_skill_set(self->message);
 	// }
 }
 
@@ -1169,9 +1169,9 @@ void cu_trigger_onlyregistered_touch ()
 	if (QI(QCPP_SNE(self->message, G->cu_string_null)))
 	{
 		// centerprint (other, self.message);
-		qc::centerprint(G->other.ofs (), QI(self->message.bits ()));
+		qc::centerprint(G->other, self->message);
 		// sound (other, cu_CHAN_BODY, "misc/talk.wav", 1, cu_ATTN_NORM);
-		qc::sound(G->other.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTR(54050, "misc/talk.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->other, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(54050, "misc/talk.wav"), 1.0f, G->TRUE_);
 	}
 	// }
 }
@@ -1186,7 +1186,7 @@ void cu_trigger_onlyregistered ()
 	const FnFrame frame (fnum::cu_trigger_onlyregistered);
 	const Ent self = game::self ();
 	// cu_precache_sound_safe ("misc/talk.wav");
-	qc::cu_precache_sound_safe(QSTR(54050, "misc/talk.wav"));
+	qc::cu_precache_sound_safe(QSTRS(54050, "misc/talk.wav"));
 	// cu_InitTrigger ();
 	qc::cu_InitTrigger();
 	// self.touch = cu_trigger_onlyregistered_touch;
@@ -1291,13 +1291,13 @@ void cu_hurt_touch ()
 		// cu_T_Damage (other, self, self, other.health + cu_min(other.armorvalue, other.health / other.armortype) + 5);
 		t0 = E(G->other)->health;
 		t0 = t0 + qc::cu_min(E(G->other)->armorvalue, E(G->other)->health / E(G->other)->armortype);
-		qc::cu_T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), t0 + 5.0f, 0.0f);
+		qc::cu_T_Damage(G->other, G->self, G->self, t0 + 5.0f, 0.0f);
 		// else
 		// cu_T_Damage (other, self, self, self.dmg);
 	}
 	else
 	{
-		qc::cu_T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), E(G->self)->dmg, 0.0f);
+		qc::cu_T_Damage(G->other, G->self, G->self, E(G->self)->dmg, 0.0f);
 		// self.cu_dmgtime = time;
 	}
 	game::self ().set (&qfields::cu_dmgtime, G->time);
@@ -1393,7 +1393,7 @@ void cu_trigger_hurt_box ()
 	// self.delay = cu_zeroconvertdefault(self.delay,1);
 	self.set (&qfields::delay, qc::cu_zeroconvertdefault(self->delay, 1.0f));
 	// self.classname = "trigger_hurt";
-	self.set (&qfields::classname, game::Str (QSTR(62268, "trigger_hurt")));
+	self.set (&qfields::classname, QSTRS(62268, "trigger_hurt"));
 	// }
 }
 
@@ -1463,7 +1463,7 @@ void cu_trigger_push_touch ()
 			{
 				// other.velocity += cu_min(cu_overspeed * -1, self.speed) * self.movedir;
 				F(OFS_RETURN) = qc::cu_min(cu_overspeed * -1.0f, self->speed);
-				Ent (G->other).set (&qfields::velocity, E(G->other)->velocity + (F(OFS_RETURN) * self->movedir));
+				G->other.set (&qfields::velocity, E(G->other)->velocity + (F(OFS_RETURN) * self->movedir));
 			}
 			// else
 			// other.velocity += self.speed * self.movedir;
@@ -1471,7 +1471,7 @@ void cu_trigger_push_touch ()
 		else
 		{
 			v0 = E(G->other)->velocity + (self->speed * self->movedir);
-			Ent (G->other).set (&qfields::velocity, v0);
+			G->other.set (&qfields::velocity, v0);
 			// self.cu_dmgtime = time;
 		}
 		self.set (&qfields::cu_dmgtime, G->time);
@@ -1483,7 +1483,7 @@ void cu_trigger_push_touch ()
 	else
 	{
 		v0 = (self->speed * self->movedir) * 10.0f;
-		Ent (G->other).set (&qfields::velocity, v0);
+		G->other.set (&qfields::velocity, v0);
 		// if (other.classname == "player")
 	}
 	if (QCPP_SEQ(E(G->other)->classname, QSTR(53483, "player")))
@@ -1492,21 +1492,21 @@ void cu_trigger_push_touch ()
 		if (E(G->other)->cu_nextmovesound < G->time)
 		{
 			// other.cu_nextmovesound = time + 1.5;
-			Ent (G->other).set (&qfields::cu_nextmovesound, G->time + 1.5f);
+			G->other.set (&qfields::cu_nextmovesound, G->time + 1.5f);
 			// sound (other, cu_CHAN_AUTO, self.noise, 1, cu_ATTN_NORM);
-			qc::sound(G->other.ofs (), G->cVR_OffHand, QI(self->noise.bits ()), 1.0f, G->TRUE_);
+			qc::sound(G->other, G->cVR_OffHand, self->noise, 1.0f, G->TRUE_);
 		}
 		// if (self.spawnflags & cu_PUSH_TUNNEL)
 		if ((float)((int)self->spawnflags & (int)G->FL_CLIENT_) != 0.0f)
 		{
 			// cu_suck = cu_BoundsCenter(self) - other.origin;
-			QSETV(OFS_RETURN, qc::cu_BoundsCenter(G->self.ofs ()));
+			QSETV(OFS_RETURN, qc::cu_BoundsCenter(G->self));
 			cu_suck = QV(OFS_RETURN) - E(G->other)->origin;
 			// cu_suck -= self.movedir * (cu_suck * self.movedir);
 			cu_suck = cu_suck - (self->movedir * qdot(cu_suck, self->movedir));
 			// other.velocity += cu_suck * self.speed * 0.1;
 			v0 = E(G->other)->velocity + ((cu_suck * self->speed) * 0.100000001f);
-			Ent (G->other).set (&qfields::velocity, v0);
+			G->other.set (&qfields::velocity, v0);
 		}
 		// if (self.spawnflags & cu_PUSH_ONCE)
 	}
@@ -1535,7 +1535,7 @@ void cu_trigger_push_find ()
 	}
 	// self.movedir = normalize(cu_n.origin - cu_BoundsCenter(self));
 	v0 = E(cu_n)->origin;
-	self.set (&qfields::movedir, qbi::normalize(v0 - qc::cu_BoundsCenter(G->self.ofs ())));
+	self.set (&qfields::movedir, qbi::normalize(v0 - qc::cu_BoundsCenter(G->self)));
 	// }
 }
 
@@ -1580,10 +1580,10 @@ void cu_trigger_push ()
 	if (QCPP_SEQ(self->noise, G->cu_string_null))
 	{
 		// self.noise = "ambience/windfly.wav";
-		self.set (&qfields::noise, game::Str (QSTR(56865, "ambience/windfly.wav")));
+		self.set (&qfields::noise, QSTRS(56865, "ambience/windfly.wav"));
 	}
 	// cu_precache_sound_safe (self.noise);
-	qc::cu_precache_sound_safe(QI(self->noise.bits ()));
+	qc::cu_precache_sound_safe(self->noise);
 	// self.touch = cu_trigger_push_touch;
 	self.set (&qfields::touch, G->cu_trigger_push_touch);
 	// if (!self.speed)
@@ -1793,7 +1793,7 @@ void cu_trigger_monsterjump_touch ()
 		}
 	}
 	F(OFS_RETURN) = qc::cu_not(E(G->other)->flags, G->FL_ONGROUND_);
-	Ent (G->other).set (&qfields::flags, F(OFS_RETURN));
+	G->other.set (&qfields::flags, F(OFS_RETURN));
 	// other.velocity_z = self.height;
 	QSETF(G->other, fld::velocity_z, 803358, self->height);
 	// }
@@ -1909,7 +1909,7 @@ void cu_trigger_monsterjump_box ()
 	// cu_InitTriggerBounds();
 	qc::cu_InitTriggerBounds();
 	// self.classname = "trigger_monsterjump";
-	self.set (&qfields::classname, game::Str (QSTR(75945, "trigger_monsterjump")));
+	self.set (&qfields::classname, QSTRS(75945, "trigger_monsterjump"));
 	// }
 }
 } // namespace qc
@@ -2049,7 +2049,7 @@ void cu_trigger_secret_box ()
 void cu_skill_set ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_skill_set (I(OFS_PARM0));
+	qc::cu_skill_set (Str (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void cu_target_setskill_use ()

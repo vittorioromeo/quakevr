@@ -30,7 +30,7 @@ namespace qc
 {
 
 // vr_run_glasscannon.qc:12
-float VR_RunGlassCannon_Damage (int targ, float damage)
+float VR_RunGlassCannon_Damage (game::Ent targ, float damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RunGlassCannon_Damage);
@@ -57,6 +57,6 @@ namespace qct
 void VR_RunGlassCannon_Damage ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_RunGlassCannon_Damage (I(OFS_PARM0), F(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_RunGlassCannon_Damage (game::Ent (I(OFS_PARM0)), F(OFS_PARM1));
 }
 } // namespace qct

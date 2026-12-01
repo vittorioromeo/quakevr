@@ -52,7 +52,7 @@ void VR_AGGD_End (float)
 	}
 	if (QF(g_) && QF(t0))
 	{
-		qc::VR_AGT_Remove(g_);
+		qc::VR_AGT_Remove(Ent (g_));
 	}
 	// cvar_set("vr_agrunt_freeze", "0");
 	bi::cvar_set (QSTRS(51281, "vr_agrunt_freeze"), QSTRS(53525, "0"));
@@ -62,7 +62,7 @@ void VR_AGGD_End (float)
 	bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), QSTRS(53525, "0"));
 	// vr_agt_player.flags = vr_agt_player.flags - (vr_agt_player.flags & FL_GODMODE);
 	t0 = QI(E(G->vr_agt_player)->flags - (float)((int)E(G->vr_agt_player)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
-	Ent (G->vr_agt_player).set (&qfields::flags, QF(t0));
+	G->vr_agt_player.set (&qfields::flags, QF(t0));
 	// cvar_set("vr_agrunt_test", "0");
 	bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
 	// };
@@ -110,7 +110,7 @@ void VR_AGGD_Frame ()
 	if (t0 || QF(t1))
 	{
 		// VR_AGT_Check("fists' guard: its enforcer gone", FALSE);
-		qc::VR_AGT_Check(QSTR(75258, "fists' guard: its enforcer gone"), G->cVR_OffHand);
+		qc::VR_AGT_Check(QSTRS(75258, "fists' guard: its enforcer gone"), G->cVR_OffHand);
 		// VR_AGGD_End(FALSE);
 		qc::VR_AGGD_End(G->cVR_OffHand);
 		// return;
@@ -164,7 +164,7 @@ void VR_AGGD_Frame ()
 			// vr_aggd_edL = l;
 			G->vr_aggd_edL = l;
 			// r, l));
-			qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(75259, "fists' guard: the studio's (Aim, held): right %v left %v (le..."), r, l).bits ()));
+			qc::VR_AGT_Print(game::Str (QI(bi::sprintf (QSTRS(75259, "fists' guard: the studio's (Aim, held): right %v left %v (le..."), r, l).bits ())));
 			// cvar_set("vr_agrunt_freeze", "0");
 			bi::cvar_set (QSTRS(51281, "vr_agrunt_freeze"), QSTRS(53525, "0"));
 			// vr_agk_test_hold = 0;
@@ -189,7 +189,7 @@ void VR_AGGD_Frame ()
 			bi::vectoyaw (E(pl)->origin - at);
 			QSETF(g_, fld::angles_y, 769466, F(OFS_RETURN));
 			// VR_AGT_Hunt(g);
-			qc::VR_AGT_Hunt(g_);
+			qc::VR_AGT_Hunt(Ent (g_));
 			// vr_aggd_at = time;
 			G->vr_aggd_at = G->time;
 			// vr_aggd_step = 2;
@@ -201,7 +201,7 @@ void VR_AGGD_Frame ()
 		if ((G->time - G->vr_aggd_at) > 10.0f)
 		{
 			// VR_AGT_Check("fists' guard: timed out (the studio's view never still)", FALSE);
-			qc::VR_AGT_Check(QSTR(75260, "fists' guard: timed out (the studio's view never still)"), G->cVR_OffHand);
+			qc::VR_AGT_Check(QSTRS(75260, "fists' guard: timed out (the studio's view never still)"), G->cVR_OffHand);
 			// VR_AGGD_End(FALSE);
 			qc::VR_AGGD_End(G->cVR_OffHand);
 		}
@@ -275,11 +275,11 @@ void VR_AGGD_Frame ()
 		t0 = qbi::vlen(mr - G->vr_aggd_edR);
 		F(OFS_RETURN) = qbi::vlen(ml - G->vr_aggd_edL);
 		// vr_aggd_worst));
-		qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(75262, "fists' guard: the game's (running at you, %g frames): right ..."), G->vr_aggd_n, mr, ml, t0, F(OFS_RETURN), G->vr_aggd_worst).bits ()));
+		qc::VR_AGT_Print(game::Str (QI(bi::sprintf (QSTRS(75262, "fists' guard: the game's (running at you, %g frames): right ..."), G->vr_aggd_n, mr, ml, t0, F(OFS_RETURN), G->vr_aggd_worst).bits ())));
 		// VR_AGT_Check(sprintf("fists' guard: sampled running at you (%g of %g frames)", vr_aggd_n, VR_AGGD_N),
 		bi::sprintf (QSTRS(75263, "fists' guard: sampled running at you (%g of %g frames)"), G->vr_aggd_n, G->VR_ARC_SETTLE_);
 		// vr_aggd_n >= VR_AGGD_N);
-		qc::VR_AGT_Check(QI(F(OFS_RETURN)), float(G->vr_aggd_n >= G->VR_ARC_SETTLE_));
+		qc::VR_AGT_Check(game::Str (QI(F(OFS_RETURN))), float(G->vr_aggd_n >= G->VR_ARC_SETTLE_));
 		// VR_AGT_Check(sprintf("fists' guard: right hand's mean within 2 of the studio's (%.2f)", vlen(mr - vr_aggd_edR)),
 		F(OFS_RETURN) = qbi::vlen(mr - G->vr_aggd_edR);
 		bi::sprintf (QSTRS(75264, "fists' guard: right hand's mean within 2 of the studio's (%...."), F(OFS_RETURN));
@@ -290,7 +290,7 @@ void VR_AGGD_Frame ()
 		{
 			t7 = qbi::vlen(mr - G->vr_aggd_edR) < 2.0f;
 		}
-		qc::VR_AGT_Check(t1, float(t0 && t7));
+		qc::VR_AGT_Check(game::Str (t1), float(t0 && t7));
 		// VR_AGT_Check(sprintf("fists' guard: left hand's mean within 2 of the studio's (%.2f)", vlen(ml - vr_aggd_edL)),
 		F(OFS_RETURN) = qbi::vlen(ml - G->vr_aggd_edL);
 		bi::sprintf (QSTRS(75265, "fists' guard: left hand's mean within 2 of the studio's (%.2..."), F(OFS_RETURN));
@@ -301,14 +301,14 @@ void VR_AGGD_Frame ()
 		{
 			t7 = qbi::vlen(ml - G->vr_aggd_edL) < 2.0f;
 		}
-		qc::VR_AGT_Check(t1, float(t0 && t7));
+		qc::VR_AGT_Check(game::Str (t1), float(t0 && t7));
 		// VR_AGT_Check(sprintf("fists' guard: every frame within 3 of the studio's (worst %.2f)", vr_aggd_worst),
 		bi::sprintf (QSTRS(75266, "fists' guard: every frame within 3 of the studio's (worst %...."), G->vr_aggd_worst);
 		// vr_aggd_n > 0 && vr_aggd_worst < 3);
-		qc::VR_AGT_Check(QI(F(OFS_RETURN)), float((G->vr_aggd_n > 0.0f) && (G->vr_aggd_worst < 3.0f)));
+		qc::VR_AGT_Check(game::Str (QI(F(OFS_RETURN))), float((G->vr_aggd_n > 0.0f) && (G->vr_aggd_worst < 3.0f)));
 		// VR_AGT_Check(sprintf("fists' guard: hands never crossed (%g frames)", vr_aggd_cross), vr_aggd_n > 0 && vr_aggd_cross == 0);
 		bi::sprintf (QSTRS(75267, "fists' guard: hands never crossed (%g frames)"), G->vr_aggd_cross);
-		qc::VR_AGT_Check(QI(F(OFS_RETURN)), float((G->vr_aggd_n > 0.0f) && (G->vr_aggd_cross == 0.0f)));
+		qc::VR_AGT_Check(game::Str (QI(F(OFS_RETURN))), float((G->vr_aggd_n > 0.0f) && (G->vr_aggd_cross == 0.0f)));
 		// VR_AGGD_End(TRUE);
 		qc::VR_AGGD_End(G->TRUE_);
 		// return;

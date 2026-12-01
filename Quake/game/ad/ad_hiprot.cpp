@@ -120,24 +120,24 @@ glm::vec3 ad_SUB_NormalizeAngles (glm::vec3 ad_ang)
 }
 
 // ad/ad_hiprot.qc:106
-void ad_hurt_setdamage (int ad_ent, float ad_amount)
+void ad_hurt_setdamage (Ent ad_ent, float ad_amount)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hurt_setdamage);
 	// ad_ent.dmg = ad_amount;
-	Ent (ad_ent).set (&qfields::dmg, ad_amount);
+	ad_ent.set (&qfields::dmg, ad_amount);
 	// if ( !ad_amount ) ad_ent.solid = ad_SOLID_NOT;
 	if (!QI(ad_amount))
 	{
-		Ent (ad_ent).set (&qfields::solid, 0.0f);
+		ad_ent.set (&qfields::solid, 0.0f);
 		// else ad_ent.solid = ad_SOLID_TRIGGER;
 	}
 	else
 	{
-		Ent (ad_ent).set (&qfields::solid, G->TRUE_);
+		ad_ent.set (&qfields::solid, G->TRUE_);
 		// ad_ent.nextthink = -1;
 	}
-	Ent (ad_ent).set (&qfields::nextthink, -1.0f);
+	ad_ent.set (&qfields::nextthink, -1.0f);
 	// };
 }
 
@@ -372,7 +372,7 @@ void ad_SetDamageOnTargets (float ad_amount)
 		// if ( ad_ent.classname == "trigger_hurt" ) ad_hurt_setdamage( ad_ent, ad_amount );
 		if (QCPP_SEQ(E(ad_ent)->classname, QSTR(62268, "trigger_hurt")))
 		{
-			qc::ad_hurt_setdamage(ad_ent, ad_amount);
+			qc::ad_hurt_setdamage(Ent (ad_ent), ad_amount);
 			// else if ( ad_ent.classname == "func_movewall" ) ad_ent.dmg = ad_amount;
 		}
 		else if (QCPP_SEQ(E(ad_ent)->classname, QSTR(62267, "func_movewall")))
@@ -688,12 +688,12 @@ void ad_rotate_train_wait ()
 	if (E(self->goalentity)->noise.id ())
 	{
 		// sound (self, ad_CHAN_VOICE, self.goalentity.noise, 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(self->goalentity)->noise.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QI(E(self->goalentity)->noise.bits ())), 1.0f, G->TRUE_);
 		// else sound (self, ad_CHAN_VOICE, self.noise, 1, ad_ATTN_NORM);
 	}
 	else
 	{
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 		// if ( self.goalentity.spawnflags & ad_TRAIN_ANGLES ) {
 	}
 	if ((float)((int)E(self->goalentity)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
@@ -728,12 +728,12 @@ void ad_rotate_train_stop ()
 	if (E(self->goalentity)->noise.id ())
 	{
 		// sound (self, ad_CHAN_VOICE, self.goalentity.noise, 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(self->goalentity)->noise.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QI(E(self->goalentity)->noise.bits ())), 1.0f, G->TRUE_);
 		// else sound (self, ad_CHAN_VOICE, self.noise, 1, ad_ATTN_NORM);
 	}
 	else
 	{
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 		// if ( self.goalentity.spawnflags & ad_TRAIN_ANGLES ) {
 	}
 	if ((float)((int)E(self->goalentity)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
@@ -782,7 +782,7 @@ void ad_rotate_train_next ()
 		self.set (&qfields::noise1, E(self->goalentity)->noise1);
 	}
 	// sound (self, ad_CHAN_VOICE, self.noise1, 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise1.bits ()), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise1, 1.0f, G->TRUE_);
 	// self.goalentity = ad_targ;
 	self.set (&qfields::goalentity, Ent (ad_targ));
 	// self.path = ad_targ.target;
@@ -1029,8 +1029,7 @@ void ad_rotate_train ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_rotate_train);
 	// dprint("\b[ROTATE]\b rotate_train not supported anymore!\n");
-	I(OFS_PARM0) = QSTR(66943, "........ rotate_train not supported anymore!\n");
-	QCPP_BUILTIN(447146, 1, 22); // dprint
+	bi::dprint (QSTRS(66943, "........ rotate_train not supported anymore!\n"));
 	// };
 }
 
@@ -1061,7 +1060,7 @@ void ad_func_rotate_train ()
 		// if (self.sounds == 1) self.noise = "plats/train2.wav";
 		if (self->sounds == 1.0f)
 		{
-			self.set (&qfields::noise, game::Str (QSTR(56767, "plats/train2.wav")));
+			self.set (&qfields::noise, QSTRS(56767, "plats/train2.wav"));
 		}
 		// if ( !self.noise1 ) {
 	}
@@ -1075,7 +1074,7 @@ void ad_func_rotate_train ()
 		// if (self.sounds == 1) self.noise1 = "plats/train1.wav";
 		if (self->sounds == 1.0f)
 		{
-			self.set (&qfields::noise1, game::Str (QSTR(56768, "plats/train1.wav")));
+			self.set (&qfields::noise1, QSTRS(56768, "plats/train1.wav"));
 		}
 		// precache_sound( self.noise );
 	}
@@ -1135,7 +1134,7 @@ void ad_movewall_touch ()
 	if (E(G->self)->dmg != 0.0f)
 	{
 		// ad_T_Damage (other, self, self.owner, self.dmg, ad_DAMARMOR);
-		qc::ad_T_Damage(G->other.ofs (), G->self.ofs (), QI(E(G->self)->owner.bits ()), E(G->self)->dmg, G->TRUE_);
+		qc::ad_T_Damage(G->other, G->self, Ent (QI(E(G->self)->owner.bits ())), E(G->self)->dmg, G->TRUE_);
 		// self.owner.ad_attack_finished = time + 0.5;
 		Ent (E(G->self)->owner).set (&qfields::ad_attack_finished, G->time + 0.5f);
 		// };
@@ -1145,7 +1144,7 @@ void ad_movewall_touch ()
 	if (E(E(G->self)->owner)->dmg != 0.0f)
 	{
 		// ad_T_Damage (other, self, self.owner, self.owner.dmg, ad_DAMARMOR);
-		qc::ad_T_Damage(G->other.ofs (), G->self.ofs (), QI(E(G->self)->owner.bits ()), E(E(G->self)->owner)->dmg, G->TRUE_);
+		qc::ad_T_Damage(G->other, G->self, Ent (QI(E(G->self)->owner.bits ())), E(E(G->self)->owner)->dmg, G->TRUE_);
 		// self.owner.ad_attack_finished = time + 0.5;
 		Ent (E(G->self)->owner).set (&qfields::ad_attack_finished, G->time + 0.5f);
 	}
@@ -1181,7 +1180,7 @@ void ad_movewall_blocked ()
 	if (E(G->self)->dmg != 0.0f)
 	{
 		// ad_T_Damage (other, self, self.owner, self.dmg, ad_DAMARMOR);
-		qc::ad_T_Damage(G->other.ofs (), G->self.ofs (), QI(E(G->self)->owner.bits ()), E(G->self)->dmg, G->TRUE_);
+		qc::ad_T_Damage(G->other, G->self, Ent (QI(E(G->self)->owner.bits ())), E(G->self)->dmg, G->TRUE_);
 		// self.owner.ad_attack_finished = time + 0.5;
 		Ent (E(G->self)->owner).set (&qfields::ad_attack_finished, G->time + 0.5f);
 		// };
@@ -1191,7 +1190,7 @@ void ad_movewall_blocked ()
 	if (E(E(G->self)->owner)->dmg != 0.0f)
 	{
 		// ad_T_Damage (other, self, self.owner, self.owner.dmg, ad_DAMARMOR);
-		qc::ad_T_Damage(G->other.ofs (), G->self.ofs (), QI(E(G->self)->owner.bits ()), E(E(G->self)->owner)->dmg, G->TRUE_);
+		qc::ad_T_Damage(G->other, G->self, Ent (QI(E(G->self)->owner.bits ())), E(E(G->self)->owner)->dmg, G->TRUE_);
 		// self.owner.ad_attack_finished = time + 0.5;
 		Ent (E(G->self)->owner).set (&qfields::ad_attack_finished, G->time + 0.5f);
 	}
@@ -1297,7 +1296,7 @@ void ad_rotate_object ()
 		return;
 	}
 	// self.classname = "rotate_object";
-	self.set (&qfields::classname, game::Str (QSTR(62266, "rotate_object")));
+	self.set (&qfields::classname, QSTRS(62266, "rotate_object"));
 	// self.solid = ad_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE;
@@ -1357,7 +1356,7 @@ void ad_rotate_door_think2 ()
 		game::self ().set (&qfields::state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// sound(self, ad_CHAN_VOICE, self.noise3, 1, ad_ATTN_NORM);
 	}
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->noise3.bits ()), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QI(E(G->self)->noise3.bits ())), 1.0f, G->TRUE_);
 	// self.think = ad_SUB_Null;
 	game::self ().set (&qfields::think, G->ad_SUB_Null);
 	// ad_RotateTargetsFinal();
@@ -1430,7 +1429,7 @@ void ad_rotate_door_reversedirection ()
 		self.set (&qfields::state, G->AID_PLASMA_);
 		// sound(self, ad_CHAN_VOICE, self.noise2, 1, ad_ATTN_NORM);
 	}
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise2.bits ()), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise2, 1.0f, G->TRUE_);
 	// self.rotate = ( self.ad_dest - ad_start ) * ( 1 / self.speed );
 	v0 = (self->ad_dest - ad_start) * (1.0f / self->speed);
 	self.set (&qfields::rotate, v0);
@@ -1520,7 +1519,7 @@ void ad_rotate_door_use ()
 		self.set (&qfields::state, G->AID_PLASMA_);
 		// sound(self, ad_CHAN_VOICE, self.noise2, 1, ad_ATTN_NORM);
 	}
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise2.bits ()), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise2, 1.0f, G->TRUE_);
 	// self.rotate = ( self.ad_dest - ad_start ) * ( 1 / self.speed );
 	v0 = (self->ad_dest - ad_start) * (1.0f / self->speed);
 	self.set (&qfields::rotate, v0);
@@ -1578,31 +1577,31 @@ void ad_func_rotate_door ()
 	if (self->sounds == 1.0f)
 	{
 		// self.noise1 = "doors/latch2.wav";
-		self.set (&qfields::noise1, game::Str (QSTR(56708, "doors/latch2.wav")));
+		self.set (&qfields::noise1, QSTRS(56708, "doors/latch2.wav"));
 		// self.noise2 = "doors/winch2.wav";
-		self.set (&qfields::noise2, game::Str (QSTR(56709, "doors/winch2.wav")));
+		self.set (&qfields::noise2, QSTRS(56709, "doors/winch2.wav"));
 		// self.noise3 = "doors/drclos4.wav";
-		self.set (&qfields::noise3, game::Str (QSTR(55537, "doors/drclos4.wav")));
+		self.set (&qfields::noise3, QSTRS(55537, "doors/drclos4.wav"));
 	}
 	// if (self.sounds == 2) {
 	if (self->sounds == 2.0f)
 	{
 		// self.noise2 = "doors/airdoor1.wav";
-		self.set (&qfields::noise2, game::Str (QSTR(56710, "doors/airdoor1.wav")));
+		self.set (&qfields::noise2, QSTRS(56710, "doors/airdoor1.wav"));
 		// self.noise1 = "doors/airdoor2.wav";
-		self.set (&qfields::noise1, game::Str (QSTR(56711, "doors/airdoor2.wav")));
+		self.set (&qfields::noise1, QSTRS(56711, "doors/airdoor2.wav"));
 		// self.noise3 = "doors/airdoor2.wav";
-		self.set (&qfields::noise3, game::Str (QSTR(56711, "doors/airdoor2.wav")));
+		self.set (&qfields::noise3, QSTRS(56711, "doors/airdoor2.wav"));
 	}
 	// if (self.sounds == 3) {
 	if (self->sounds == 3.0f)
 	{
 		// self.noise2 = "doors/basesec1.wav";
-		self.set (&qfields::noise2, game::Str (QSTR(56712, "doors/basesec1.wav")));
+		self.set (&qfields::noise2, QSTRS(56712, "doors/basesec1.wav"));
 		// self.noise1 = "doors/basesec2.wav";
-		self.set (&qfields::noise1, game::Str (QSTR(56713, "doors/basesec2.wav")));
+		self.set (&qfields::noise1, QSTRS(56713, "doors/basesec2.wav"));
 		// self.noise3 = "doors/basesec2.wav";
-		self.set (&qfields::noise3, game::Str (QSTR(56713, "doors/basesec2.wav")));
+		self.set (&qfields::noise3, QSTRS(56713, "doors/basesec2.wav"));
 	}
 	// if (self.sounds == 4) {
 	if (self->sounds == 4.0f)
@@ -1652,7 +1651,7 @@ void ad_SUB_NormalizeAngles ()
 void ad_hurt_setdamage ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hurt_setdamage (I(OFS_PARM0), F(OFS_PARM1));
+	qc::ad_hurt_setdamage (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void ad_info_rotate ()

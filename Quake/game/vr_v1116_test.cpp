@@ -88,7 +88,7 @@ int VR_V16_Case (float k)
 }
 
 // vr_v1116_test.qc:37
-int VR_V16_Knight (int p)
+int VR_V16_Knight (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_V16_Knight);
@@ -103,7 +103,7 @@ int VR_V16_Knight (int p)
 	// fw = normalize(fw);
 	fw = qbi::normalize(fw);
 	// traceline(p.origin, p.origin + fw * 140, TRUE, p);
-	bi::traceline (E(p)->origin, E(p)->origin + (fw * 140.0f), G->TRUE_, Ent (p));
+	bi::traceline (E(p)->origin, E(p)->origin + (fw * 140.0f), G->TRUE_, p);
 	// vector at = trace_endpos - fw * 24;
 	at = G->trace_endpos - (fw * 24.0f);
 	// entity oldself = self;
@@ -124,15 +124,15 @@ int VR_V16_Knight (int p)
 	// self = oldself;
 	G->self = game::Ent (oldself);
 	// vr_agt_player = p;
-	G->vr_agt_player = game::Ent (p);
+	G->vr_agt_player = p;
 	// VR_AGT_Hunt(g);
-	qc::VR_AGT_Hunt(g_);
+	qc::VR_AGT_Hunt(Ent (g_));
 	// return g;
 	return g_;
 }
 
 // vr_v1116_test.qc:58
-void VR_V16_Saw (int p)
+void VR_V16_Saw (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_V16_Saw);
@@ -186,17 +186,17 @@ void VR_V16_Saw (int p)
 		{
 		case 0:
 			// VR_AG_DropHeld(g, '0 0 120');
-			qc::VR_AG_DropHeld(g_, glm::vec3(0.0f, 0.0f, 120.0f));
+			qc::VR_AG_DropHeld(Ent (g_), glm::vec3(0.0f, 0.0f, 120.0f));
 			// else if(vr_v16_case == 1)
 			break;
 		case 1:
 			// T_Damage(g, p, p, g.health + 5);
-			qc::T_Damage(g_, p, p, E(g_)->health + 5.0f);
+			qc::T_Damage(Ent (g_), p, p, E(g_)->health + 5.0f);
 			// else if(vr_v16_case == 2)
 			break;
 		case 2:
 			// T_Damage(g, p, p, g.health + 200);
-			qc::T_Damage(g_, p, p, E(g_)->health + 200.0f);
+			qc::T_Damage(Ent (g_), p, p, E(g_)->health + 200.0f);
 			// else if(vr_v16_case == 3)
 			break;
 		case 3:
@@ -205,7 +205,7 @@ void VR_V16_Saw (int p)
 			// dir_z = 0;
 			dir.z = 0.0f;
 			// VR_Bash_Hit(g, g.origin, normalize(dir), QVR_HITKIND_SHOVE, -1, 1, 1);
-			qc::VR_Bash_Hit(g_, E(g_)->origin, qbi::normalize(dir), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, -1.0f, 1.0f, 1.0f);
+			qc::VR_Bash_Hit(Ent (g_), E(g_)->origin, qbi::normalize(dir), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, -1.0f, 1.0f, 1.0f);
 			// else
 			// remove(g);
 			break;
@@ -232,7 +232,7 @@ void VR_V16_Saw (int p)
 		if ((t1 && t2) && G->time >= (G->vr_v16_t0 + 0.5f))
 		{
 			// T_Damage(vr_v16_g, p, p, vr_v16_g.health + 5); // (down: killed as it lies)
-			qc::T_Damage(G->vr_v16_g.ofs (), p, p, E(G->vr_v16_g)->health + 5.0f);
+			qc::T_Damage(G->vr_v16_g, p, p, E(G->vr_v16_g)->health + 5.0f);
 		}
 		// if(time < vr_v16_t0 + cvar_hget(cvarh_vr_chainsaw_drop_run) + 1.5)
 		t1 = G->time < ((G->vr_v16_t0 + qbi::cvar_hget(G->cvarh_vr_chainsaw_drop_run)) + 1.5f);
@@ -246,7 +246,7 @@ void VR_V16_Saw (int p)
 		// if(vr_v16_g && !VR_AG_Freed(vr_v16_g))
 		if (G->vr_v16_g)
 		{
-			t1 = !qc::VR_AG_Freed(G->vr_v16_g.ofs ());
+			t1 = !qc::VR_AG_Freed(G->vr_v16_g);
 		}
 		if (G->vr_v16_g.bits () && t1)
 		{
@@ -280,7 +280,7 @@ void VR_V16_Saw (int p)
 }
 
 // vr_v1116_test.qc:135
-void VR_V16_Wet (int p)
+void VR_V16_Wet (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_V16_Wet);
@@ -310,7 +310,7 @@ void VR_V16_Wet (int p)
 			if (t0 && t1)
 			{
 				// T_Damage(e, e, e, e.health + 5); // (its own blow: no push, killed where it stands)
-				qc::T_Damage(e, e, e, E(e)->health + 5.0f);
+				qc::T_Damage(Ent (e), Ent (e), Ent (e), E(e)->health + 5.0f);
 				// n++;
 				n = n + 1.0f;
 			}
@@ -409,7 +409,7 @@ void VR_V1116Test_Frame ()
 	if (G->vr_v16_on == 1.0f)
 	{
 		// VR_V16_Saw(p);
-		qc::VR_V16_Saw(p);
+		qc::VR_V16_Saw(Ent (p));
 		// };
 		return;
 	}
@@ -417,7 +417,7 @@ void VR_V1116Test_Frame ()
 	if (G->vr_v16_on == 2.0f)
 	{
 		// VR_V16_Wet(p);
-		qc::VR_V16_Wet(p);
+		qc::VR_V16_Wet(Ent (p));
 	}
 	// };
 }
@@ -440,18 +440,18 @@ void VR_V16_Case ()
 void VR_V16_Knight ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_V16_Knight (I(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_V16_Knight (Ent (I(OFS_PARM0)));
 }
 void VR_V16_Saw ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_V16_Saw (I(OFS_PARM0));
+	qc::VR_V16_Saw (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_V16_Wet ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_V16_Wet (I(OFS_PARM0));
+	qc::VR_V16_Wet (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_V1116Test_Frame ()

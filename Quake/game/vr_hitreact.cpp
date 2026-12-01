@@ -48,12 +48,12 @@ namespace qc
 {
 
 // vr_hitreact.qc:18
-void VR_HitReact_Pellet (int e, glm::vec3 at, glm::vec3 dir)
+void VR_HitReact_Pellet (Ent e, glm::vec3 at, glm::vec3 dir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HitReact_Pellet);
 	// if(e == multi_ent) // (AddMultiDamage made it the blast's target)
-	if (e == G->multi_ent.ofs ())
+	if (e == G->multi_ent)
 	{
 		// hit_pelhits = hit_pelhits + 1;
 		G->hit_pelhits = G->hit_pelhits + 1.0f;
@@ -66,13 +66,13 @@ void VR_HitReact_Pellet (int e, glm::vec3 at, glm::vec3 dir)
 }
 
 // vr_hitreact.qc:29
-glm::vec3 VR_Hit_PelletAt (int xTarg)
+glm::vec3 VR_Hit_PelletAt (Ent xTarg)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Hit_PelletAt);
 	glm::vec3 ternary;
 	// return (hit_blast && hit_pelhits > 0 && multi_ent == xTarg) ? hit_pelsum * (1 / hit_pelhits) : '0 0 0';
-	if ((G->hit_blast && (G->hit_pelhits > 0.0f)) && (G->multi_ent.ofs () == xTarg))
+	if ((G->hit_blast && (G->hit_pelhits > 0.0f)) && (G->multi_ent == xTarg))
 	{
 		ternary = G->hit_pelsum * (1.0f / G->hit_pelhits);
 		return ternary;
@@ -82,7 +82,7 @@ glm::vec3 VR_Hit_PelletAt (int xTarg)
 }
 
 // vr_hitreact.qc:35
-float VR_HitReact_Scale (int m)
+float VR_HitReact_Scale (Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HitReact_Scale);
@@ -144,7 +144,7 @@ float VR_HitReact_Dist (float dist)
 		}
 		// float scale = VR_HitReact_Scale(self);
 	}
-	scale = qc::VR_HitReact_Scale(G->self.ofs ());
+	scale = qc::VR_HitReact_Scale(G->self);
 	// if(cvar_hget(cvarh_vr_hit_react_debug))
 	t0 = qbi::cvar_hget(G->cvarh_vr_hit_react_debug) != 0.0f;
 	if (QI(t0))
@@ -157,7 +157,7 @@ float VR_HitReact_Dist (float dist)
 }
 
 // vr_hitreact.qc:79
-void VR_HitReact_Hit (int targ, int inflictor, int attacker, float take)
+void VR_HitReact_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HitReact_Hit);
@@ -180,7 +180,7 @@ void VR_HitReact_Hit (int targ, int inflictor, int attacker, float take)
 	}
 	// if(hit_kind == QVR_HITKIND_BLEED || inflictor.classname == "vr_burn" || inflictor == world)
 	t0 = G->hit_kind == G->AID_PLASMA_ || QCPP_SEQ(E(inflictor)->classname, QSTR(55234, "vr_burn"));
-	if (t0 || (inflictor == G->world.ofs ()))
+	if (t0 || (inflictor == G->world))
 	{
 		// return;
 		return;
@@ -198,14 +198,14 @@ void VR_HitReact_Hit (int targ, int inflictor, int attacker, float take)
 	// share = min(max(share, 0), 1);
 	share = qbi::min_(qbi::max_(share, 0.0f), 1.0f);
 	// hitreact(targ, at, dir, part, min(255, take), share);
-	bi::hitreact (Ent (targ), at, dir, part, qbi::min_(255.0f, take), share);
+	bi::hitreact (targ, at, dir, part, qbi::min_(255.0f, take), share);
 	// VR_HitReact_Slow(targ, at, dir, part, share);
 	qc::VR_HitReact_Slow(targ, at, dir, part, share);
 	// };
 }
 
 // vr_hitreact.qc:102
-void VR_HitReact_Slow (int targ, glm::vec3 at, glm::vec3 dir, float part, float share)
+void VR_HitReact_Slow (Ent targ, glm::vec3 at, glm::vec3 dir, float part, float share)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HitReact_Slow);
@@ -213,7 +213,7 @@ void VR_HitReact_Slow (int targ, glm::vec3 at, glm::vec3 dir, float part, float 
 	int t0;
 	glm::vec3 side, flat, v0;
 	// targ.vr_hr_hitch = '0 0 0';
-	Ent (targ).set (&qfields::vr_hr_hitch, glm::vec3(0.0f, 0.0f, 0.0f));
+	targ.set (&qfields::vr_hr_hitch, glm::vec3(0.0f, 0.0f, 0.0f));
 	// float s = min(1, 1.4 * sqrt(share)) * cvar_hget(cvarh_vr_hit_react_slow);
 	t0 = QI(1.39999998f * qbi::sqrt(share));
 	t0 = QI(qbi::min_(1.0f, QF(t0)));
@@ -257,7 +257,7 @@ void VR_HitReact_Slow (int targ, glm::vec3 at, glm::vec3 dir, float part, float 
 			// targ.vr_hr_hitch = normalize(side) * (4 * s) + flat * (2 * s);
 			v0 = qbi::normalize(side) * (4.0f * s);
 			v0 = v0 + (flat * (2.0f * s));
-			Ent (targ).set (&qfields::vr_hr_hitch, v0);
+			targ.set (&qfields::vr_hr_hitch, v0);
 		}
 		// else if(part == 2)
 	}
@@ -271,11 +271,11 @@ void VR_HitReact_Slow (int targ, glm::vec3 at, glm::vec3 dir, float part, float 
 	// float now = VR_HitReact_Scale(targ);
 	now = qc::VR_HitReact_Scale(targ);
 	// targ.vr_hr_slow = min(now, slow);
-	Ent (targ).set (&qfields::vr_hr_slow, qbi::min_(now, slow));
+	targ.set (&qfields::vr_hr_slow, qbi::min_(now, slow));
 	// targ.vr_hr_start = time;
-	Ent (targ).set (&qfields::vr_hr_start, G->time);
+	targ.set (&qfields::vr_hr_start, G->time);
 	// targ.vr_hr_until = time + dur;
-	Ent (targ).set (&qfields::vr_hr_until, G->time + dur);
+	targ.set (&qfields::vr_hr_until, G->time + dur);
 	// if(cvar_hget(cvarh_vr_hit_react_debug))
 	t0 = QI(qbi::cvar_hget(G->cvarh_vr_hit_react_debug) != 0.0f);
 	if (t0)
@@ -287,7 +287,7 @@ void VR_HitReact_Slow (int targ, glm::vec3 at, glm::vec3 dir, float part, float 
 }
 
 // vr_hitreact.qc:151
-void VR_HitReact_Where (int targ, int inflictor, int attacker)
+void VR_HitReact_Where (Ent targ, Ent inflictor, Ent attacker)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HitReact_Where);
@@ -351,18 +351,18 @@ void VR_HitReact_Where (int targ, int inflictor, int attacker)
 }
 
 // vr_hitreact.qc:216
-glm::vec3 VR_Guard_Head (int m)
+glm::vec3 VR_Guard_Head (Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Guard_Head);
 	float ternary, t0;
 	glm::vec3 v0;
 	// if(isragdoll(m))
-	t0 = bi::isragdoll (Ent (m)) != 0.0f;
+	t0 = bi::isragdoll (m) != 0.0f;
 	if (QI(t0))
 	{
 		// return ragdollcut(m, 6);
-		return bi::ragdollcut (Ent (m), 6.0f);
+		return bi::ragdollcut (m, 6.0f);
 	}
 	// return m.origin + '0 0 1' * (m.view_ofs_z > 0 ? m.view_ofs_z : m.maxs_z * 0.8);
 	v0 = E(m)->origin;
@@ -378,31 +378,31 @@ glm::vec3 VR_Guard_Head (int m)
 }
 
 // vr_hitreact.qc:226
-void VR_Guard_Raise (int m, glm::vec3 at, glm::vec3 dir)
+void VR_Guard_Raise (Ent m, glm::vec3 at, glm::vec3 dir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Guard_Raise);
 	float t0;
 	int ternary;
 	// if(isragdoll(m))
-	t0 = bi::isragdoll (Ent (m)) != 0.0f;
+	t0 = bi::isragdoll (m) != 0.0f;
 	if (QI(t0))
 	{
 		// if(!ragdollguard(m, at, VR_GUARD_HOLD))
-		t0 = bi::ragdollguard (Ent (m), at, G->VR_MELEE_POMMEL_SWORD_);
+		t0 = bi::ragdollguard (m, at, G->VR_MELEE_POMMEL_SWORD_);
 		if (QI(t0)) goto s262206;
 		// return;
 		return;
 	}
 	// hitreact(m, at, dir, VR_GUARD_PART, VR_GUARD_HOLD * 100, 1);
-	bi::hitreact (Ent (m), at, dir, G->QVR_HS_RIGHT_UPPER_HOLSTER_, 60.0000038f, 1.0f);
+	bi::hitreact (m, at, dir, G->QVR_HS_RIGHT_UPPER_HOLSTER_, 60.0000038f, 1.0f);
 	// if(cvar_hget(cvarh_vr_hit_react_debug))
 s262206:
 	t0 = qbi::cvar_hget(G->cvarh_vr_hit_react_debug) != 0.0f;
 	if (QI(t0))
 	{
 		// dprint(sprintf("guard: %s %s guards its head (a hand at %v)\n", m.classname, isragdoll(m) ? "(a ragdoll)" : "standing",
-		t0 = bi::isragdoll (Ent (m)) != 0.0f;
+		t0 = bi::isragdoll (m) != 0.0f;
 		if (QI(t0))
 		{
 			ternary = QSTR(58498, "(a ragdoll)");
@@ -418,14 +418,14 @@ s262206:
 }
 
 // vr_hitreact.qc:249
-float VR_Guard_Aware (int m, int pl)
+float VR_Guard_Aware (Ent m, Ent pl)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Guard_Aware);
 	int t2;
 	glm::vec3 d, f;
 	// if(m.enemy != pl)
-	if (E(m)->enemy.ofs () != pl)
+	if (E(m)->enemy != pl)
 	{
 		// return FALSE;
 		return 0.0f;
@@ -452,7 +452,7 @@ float VR_Guard_Aware (int m, int pl)
 }
 
 // vr_hitreact.qc:268
-void VR_Guard_Hand (int pl, float xHand)
+void VR_Guard_Hand (Ent pl, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Guard_Hand);
@@ -505,7 +505,7 @@ void VR_Guard_Hand (int pl, float xHand)
 		t2 = t2 && t3;
 		if (QI(t2))
 		{
-			t3 = !qc::VR_IsDummy(m);
+			t3 = !qc::VR_IsDummy(Ent (m));
 		}
 		t2 = t2 && t3;
 		if (QI(t2))
@@ -516,17 +516,17 @@ void VR_Guard_Hand (int pl, float xHand)
 		if (QI(t2))
 		{
 			// VR_Guard_Aware(m, pl) && !VR_AGPar_Guards(m))
-			F(OFS_RETURN) = qc::VR_Guard_Aware(m, pl);
+			F(OFS_RETURN) = qc::VR_Guard_Aware(Ent (m), pl);
 		}
 		t2 = t2 && F(OFS_RETURN);
 		if (QI(t2))
 		{
-			t3 = !qc::VR_AGPar_Guards(m);
+			t3 = !qc::VR_AGPar_Guards(Ent (m));
 		}
 		if (t2 && t3)
 		{
 			// vector head = VR_Guard_Head(m);
-			head = qc::VR_Guard_Head(m);
+			head = qc::VR_Guard_Head(Ent (m));
 			// vector seg = ahead - hp;
 			seg = ahead - hp;
 			// float len2 = seg * seg;
@@ -559,7 +559,7 @@ void VR_Guard_Hand (int pl, float xHand)
 				{
 					// VR_Guard_Raise(m, hp, normalize(hv));
 					QSETV(OFS_RETURN, qbi::normalize(hv));
-					qc::VR_Guard_Raise(m, hp, QV(OFS_RETURN));
+					qc::VR_Guard_Raise(Ent (m), hp, QV(OFS_RETURN));
 				}
 				// m = m.chain;
 			}
@@ -612,12 +612,12 @@ void VR_Guard_Frame ()
 			t0 = t0 && t1;
 			if (QI(t0))
 			{
-				t1 = !qc::VR_IsDummy(e);
+				t1 = !qc::VR_IsDummy(Ent (e));
 			}
 			t0 = t0 && t1;
 			if (QI(t0))
 			{
-				t1 = !qc::VR_TestSkips(e);
+				t1 = !qc::VR_TestSkips(Ent (e));
 			}
 			t0 = t0 && t1;
 			if (QI(t0))
@@ -640,9 +640,9 @@ void VR_Guard_Frame ()
 		{
 			// VR_Guard_Raise(best, pl1.origin + pl1.view_ofs, normalize(VR_Guard_Head(best) - pl1.origin - pl1.view_ofs));
 			v0 = E(pl1)->origin + E(pl1)->view_ofs;
-			QSETV(OFS_RETURN, qc::VR_Guard_Head(best));
+			QSETV(OFS_RETURN, qc::VR_Guard_Head(Ent (best)));
 			QSETV(OFS_RETURN, qbi::normalize((QV(OFS_RETURN) - E(pl1)->origin) - E(pl1)->view_ofs));
-			qc::VR_Guard_Raise(best, v0, QV(OFS_RETURN));
+			qc::VR_Guard_Raise(Ent (best), v0, QV(OFS_RETURN));
 		}
 	}
 #endif
@@ -673,9 +673,9 @@ void VR_Guard_Frame ()
 			// self = pl;
 			G->self = Ent (pl);
 			// VR_Guard_Hand(pl, cVR_MainHand);
-			qc::VR_Guard_Hand(pl, G->TRUE_);
+			qc::VR_Guard_Hand(Ent (pl), G->TRUE_);
 			// VR_Guard_Hand(pl, cVR_OffHand);
-			qc::VR_Guard_Hand(pl, G->cVR_OffHand);
+			qc::VR_Guard_Hand(Ent (pl), G->cVR_OffHand);
 		}
 		// pl = VR_NextPlayer(pl);
 		pl = bi::find (Ent (pl), fld::classname, QSTRS(53483, "player")).ofs ();
@@ -693,19 +693,19 @@ namespace qct
 void VR_HitReact_Pellet ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_HitReact_Pellet (I(OFS_PARM0), QV(OFS_PARM1), QV(OFS_PARM2));
+	qc::VR_HitReact_Pellet (Ent (I(OFS_PARM0)), QV(OFS_PARM1), QV(OFS_PARM2));
 	QCPP_DONEG();
 }
 void VR_Hit_PelletAt ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_Hit_PelletAt (I(OFS_PARM0));
+	const glm::vec3 r = qc::VR_Hit_PelletAt (Ent (I(OFS_PARM0)));
 	QSETV(OFS_RETURN, r);
 }
 void VR_HitReact_Scale ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_HitReact_Scale (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_HitReact_Scale (Ent (I(OFS_PARM0)));
 }
 void VR_HitReact_Dist ()
 {
@@ -715,42 +715,42 @@ void VR_HitReact_Dist ()
 void VR_HitReact_Hit ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_HitReact_Hit (I(OFS_PARM0), I(OFS_PARM1), I(OFS_PARM2), F(OFS_PARM3));
+	qc::VR_HitReact_Hit (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), Ent (I(OFS_PARM2)), F(OFS_PARM3));
 	QCPP_DONEG();
 }
 void VR_HitReact_Slow ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_HitReact_Slow (I(OFS_PARM0), QV(OFS_PARM1), QV(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4));
+	qc::VR_HitReact_Slow (Ent (I(OFS_PARM0)), QV(OFS_PARM1), QV(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4));
 	QCPP_DONEG();
 }
 void VR_HitReact_Where ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_HitReact_Where (I(OFS_PARM0), I(OFS_PARM1), I(OFS_PARM2));
+	qc::VR_HitReact_Where (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), Ent (I(OFS_PARM2)));
 	QCPP_DONEG();
 }
 void VR_Guard_Head ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_Guard_Head (I(OFS_PARM0));
+	const glm::vec3 r = qc::VR_Guard_Head (Ent (I(OFS_PARM0)));
 	QSETV(OFS_RETURN, r);
 }
 void VR_Guard_Raise ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Guard_Raise (I(OFS_PARM0), QV(OFS_PARM1), QV(OFS_PARM2));
+	qc::VR_Guard_Raise (Ent (I(OFS_PARM0)), QV(OFS_PARM1), QV(OFS_PARM2));
 	QCPP_DONEG();
 }
 void VR_Guard_Aware ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Guard_Aware (I(OFS_PARM0), I(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_Guard_Aware (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
 }
 void VR_Guard_Hand ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Guard_Hand (I(OFS_PARM0), F(OFS_PARM1));
+	qc::VR_Guard_Hand (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void VR_Guard_Frame ()

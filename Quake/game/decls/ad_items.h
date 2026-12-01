@@ -2,12 +2,13 @@
 // (Split from game_funcs.h, includes-4: a game file includes the decls headers of the functions it calls, its own
 // group's first; a new function's declaration goes in its file's group: docs/vr-port/CODE_STYLE.md.)
 #pragma once
+#include "../game_types_fwd.h"
 #include <glm/vec3.hpp>
 
 namespace qc
 {
 void ad_item_coopcheck ();
-float ad_item_skintype (int);
+float ad_item_skintype (game::Ent);
 void ad_item_thinkloop ();
 void ad_item_reset ();
 void ad_item_debugcustomdl ();
@@ -25,13 +26,13 @@ void ad_item_on ();
 void ad_item_off ();
 void ad_item_estate_setup ();
 void ad_item_start ();
-float ad_health_pickupcondition (int, int);
-float ad_T_Heal (int, float, float);
+float ad_health_pickupcondition (game::Ent, game::Ent);
+float ad_T_Heal (game::Ent, float, float);
 void ad_health_touch ();
 void ad_item_health ();
 void ad_item_healthvial ();
 void ad_item_healthgem ();
-float ad_armor_pickupcondition (int, int);
+float ad_armor_pickupcondition (game::Ent, game::Ent);
 void ad_armor_touch ();
 void ad_item_armor_setup ();
 void ad_item_armor1 ();
@@ -39,7 +40,7 @@ void ad_item_armor2 ();
 void ad_item_armorInv ();
 float ad_DM_RankForWeapon (float);
 void ad_DM_Weapon (float, float);
-void ad_bound_other_ammo (int);
+void ad_bound_other_ammo (game::Ent);
 void ad_weapon_touch ();
 void ad_weapon_start ();
 void ad_weapon_upgrade_axe ();
@@ -54,7 +55,7 @@ void ad_weapon_supernailgun ();
 void ad_weapon_grenadelauncher ();
 void ad_weapon_rocketlauncher ();
 void ad_weapon_lightning ();
-float ad_ammo_pickupcondition (int, int);
+float ad_ammo_pickupcondition (game::Ent, game::Ent);
 void ad_ammo_touch ();
 void ad_item_ammo_setup ();
 void ad_item_shells ();
@@ -63,7 +64,7 @@ void ad_item_rockets ();
 void ad_item_cells ();
 void ad_item_plasma ();
 void ad_key_touchbindmsg ();
-float ad_key_pickupcondition (int, int);
+float ad_key_pickupcondition (game::Ent, game::Ent);
 void ad_key_touch ();
 void ad_key_setup ();
 void ad_item_key1 ();
@@ -71,7 +72,7 @@ void ad_item_key2 ();
 void ad_item_keyx ();
 void ad_item_custom_touch ();
 void ad_item_custom ();
-float ad_sigil_pickupcondition (int);
+float ad_sigil_pickupcondition (game::Ent);
 void ad_sigil_touch ();
 void ad_item_sigil ();
 void ad_tomeofpower_touch ();
@@ -89,7 +90,7 @@ void ad_item_artifact_wetsuit ();
 void ad_item_artifact_lavashield ();
 void ad_item_artifact_blastbelt ();
 void ad_item_artifact_jumpboots ();
-float ad_BackpackText (int, int, int, float);
+float ad_BackpackText (game::Ent, game::Str, game::Str, float);
 void ad_BackpackTouch ();
 void ad_DropBackpack ();
 void ad_item_backpack_setup ();
@@ -102,11 +103,11 @@ void ad_weapon_plasmagun ();
 void ad_weapon_bomb ();
 void ad_item_artifact_trinity ();
 void ad_item_artifact_cross ();
-void ad_item_proglist_setup (int);
+void ad_item_proglist_setup (game::Ent);
 void ad_item_progspawn_animateskin ();
 void ad_item_progspawn_fx (glm::vec3);
-void ad_item_progspawn_off (int);
-void ad_item_progspawn_on (int, int);
+void ad_item_progspawn_off (game::Ent);
+void ad_item_progspawn_on (game::Ent, game::Ent);
 void ad_item_progspawn_touch ();
 void ad_item_proglist_controller_setup ();
 void ad_item_proglist_controller ();

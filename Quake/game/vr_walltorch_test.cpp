@@ -147,11 +147,11 @@ void VR_WallTorch_TestShot ()
 		// VR_Hit_Begin(QVR_HITKIND_MELEE, cVR_MainHand, mid, normalize(mid - self.origin));
 		qc::VR_Hit_Begin(G->TRUE_, G->TRUE_, mid, qbi::normalize(mid - E(G->self)->origin));
 		// T_Damage(t, self, self, 20);
-		qc::T_Damage(t, G->self.ofs (), G->self.ofs (), 20.0f);
+		qc::T_Damage(Ent (t), G->self, G->self, 20.0f);
 		// VR_HitBloodSplash(t, mid, 20);
-		qc::VR_HitBloodSplash(t, mid, 20.0f);
+		qc::VR_HitBloodSplash(Ent (t), mid, 20.0f);
 		// VR_HitBlood(t, mid, '0 0 0', 20);
-		qc::VR_HitBlood(t, mid, glm::vec3(0.0f, 0.0f, 0.0f), 20.0f);
+		qc::VR_HitBlood(Ent (t), mid, glm::vec3(0.0f, 0.0f, 0.0f), 20.0f);
 		// VR_Hit_End();
 		qc::VR_Hit_End();
 		// return;
@@ -161,7 +161,7 @@ void VR_WallTorch_TestShot ()
 	if (kind == 24.0f)
 	{
 		// VR_WallTorch_Grip(t, self, cVR_MainHand, "test immediate grip");
-		qc::VR_WallTorch_Grip(t, G->self.ofs (), G->TRUE_, QSTR(55335, "test immediate grip"));
+		qc::VR_WallTorch_Grip(Ent (t), G->self, G->TRUE_, QSTRS(55335, "test immediate grip"));
 		// dprint(sprintf("walltorch grip result: detached=%g held=%g\n", t.wt_state != 0, t.carry_player == self));
 		bi::dprint (bi::sprintf (QSTRS(55336, "walltorch grip result: detached=%g held=%g\n"), float(E(t)->wt_state != 0.0f), float(E(t)->carry_player == G->self)));
 		// return;
@@ -179,7 +179,7 @@ void VR_WallTorch_TestShot ()
 			bi::dprint (QSTRS(55337, "walltorch test: a lightning bolt at it\n"));
 			// LightningDamage(self.origin + self.view_ofs, mid, self, cvar_hget(cvarh_vr_dmg_lightning));
 			v0 = E(G->self)->origin + E(G->self)->view_ofs;
-			qc::LightningDamage(v0, mid, G->self.ofs (), qbi::cvar_hget(G->cvarh_vr_dmg_lightning));
+			qc::LightningDamage(v0, mid, G->self, qbi::cvar_hget(G->cvarh_vr_dmg_lightning));
 			// return;
 			return;
 		}
@@ -190,7 +190,7 @@ void VR_WallTorch_TestShot ()
 		// dprint("walltorch test: a blast at it\n");
 		bi::dprint (QSTRS(55338, "walltorch test: a blast at it\n"));
 		// T_RadiusDamage(blast, self, VR_WALLTORCH_TEST_BLAST_RADIUS, world);
-		qc::T_RadiusDamage(blast, G->self.ofs (), G->MIN_CHARMER_DISTANCE_, G->world.ofs ());
+		qc::T_RadiusDamage(Ent (blast), G->self, G->MIN_CHARMER_DISTANCE_, G->world);
 		// remove(blast);
 		bi::remove (Ent (blast));
 		// return;
@@ -314,7 +314,7 @@ void VR_WallTorch_TestShot ()
 		// setorigin(vr_wt_test_missile, mid - dir * 40);
 		bi::setorigin (G->vr_wt_test_missile, mid - (dir_77521 * 40.0f));
 		// vr_wt_test_missile.velocity = dir * 800;
-		Ent (G->vr_wt_test_missile).set (&qfields::velocity, dir_77521 * 800.0f);
+		G->vr_wt_test_missile.set (&qfields::velocity, dir_77521 * 800.0f);
 	}
 	// };
 }

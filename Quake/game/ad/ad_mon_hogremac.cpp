@@ -875,7 +875,7 @@ void ad_hogremac_smash10 ()
 	// ad_particle_explode(self.finalangle, 24, 0.5, ad_PARTICLE_BURST_FIRE, ad_PARTICLE_BURST_SHOCKWAVE);
 	qc::ad_particle_explode(E(G->self)->finalangle, 24.0f, 0.5f, G->FL_MONSTER_, G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
 	// sound (self, ad_CHAN_WEAPON, "ogre/ham_hit.wav", 1, ad_ATTN_IDLE);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(69224, "ogre/ham_hit.wav"), 1.0f, G->VR_ATT_DAGGER_);
+	qc::sound(G->self, G->TRUE_, QSTRS(69224, "ogre/ham_hit.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	// };
 }
 
@@ -1362,7 +1362,7 @@ void ad_hogremac_painC17 ()
 }
 
 // ad/ad_mon_hogremac.qc:297
-void ad_hogremac_pain (int, int ad_attacker, float ad_damage)
+void ad_hogremac_pain (Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogremac_pain);
@@ -1374,7 +1374,7 @@ void ad_hogremac_pain (int, int ad_attacker, float ad_damage)
 	if (self->ad_pain_check > 0.0f)
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_pain_sound.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
 		// if (self.ad_pain_check == 1) {
 		if (self->ad_pain_check == 1.0f)
 		{
@@ -1688,7 +1688,7 @@ void ad_hogremac_die ()
 	if (!QI(E(G->self)->ad_gibbed))
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_death_sound, 1, ad_ATTN_NORM);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(E(G->self)->ad_death_sound.bits ()), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QI(E(G->self)->ad_death_sound.bits ())), 1.0f, G->TRUE_);
 		// if (self.lip < 0.5) ad_hogremac_dieA1();
 		if (E(G->self)->lip < 0.5f)
 		{
@@ -1710,28 +1710,28 @@ void ad_hogremac_sound (float ad_soundtype)
 	// if (ad_soundtype == 1) sound (self, ad_CHAN_VOICE, "ogre/ogdrag.wav", 1, ad_ATTN_IDLE);
 	if (ad_soundtype == 1.0f)
 	{
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53625, "ogre/ogdrag.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(53625, "ogre/ogdrag.wav"), 1.0f, G->VR_ATT_DAGGER_);
 		// };
 		return;
 	}
 	// else if (ad_soundtype == 2) sound (self, ad_CHAN_WEAPON, "ogre/ogsawatk.wav", 1, ad_ATTN_NORM);
 	if (ad_soundtype == 2.0f)
 	{
-		qc::sound(G->self.ofs (), G->TRUE_, QSTR(55581, "ogre/ogsawatk.wav"), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, QSTRS(55581, "ogre/ogsawatk.wav"), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// else if (ad_soundtype == 3) sound (self, ad_CHAN_WEAPON, ad_GIB_SOUND_WOOD, 1, ad_ATTN_NORM);
 	if (ad_soundtype == 3.0f)
 	{
-		qc::sound(G->self.ofs (), G->TRUE_, G->ad_GIB_SOUND_WOOD, 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, Str (G->ad_GIB_SOUND_WOOD), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// else if (ad_soundtype == 4) sound (self, ad_CHAN_VOICE, "ogre/ham_swipe.wav", 1, ad_ATTN_IDLE);
 	if (ad_soundtype == 4.0f)
 	{
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(69226, "ogre/ham_swipe.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(69226, "ogre/ham_swipe.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// };
 }
@@ -1832,17 +1832,17 @@ void ad_monster_hogremac ()
 		return;
 	}
 	// self.mdl = "progs/mon_hogremac.mdl";  // New Ogre Model
-	self.set (&qfields::mdl, game::Str (QSTR(69231, "progs/mon_hogremac.mdl")));
+	self.set (&qfields::mdl, QSTRS(69231, "progs/mon_hogremac.mdl"));
 	// self.ad_headmdl = "progs/h_hogre.mdl";   // Large Head
-	self.set (&qfields::ad_headmdl, game::Str (QSTR(69222, "progs/h_hogre.mdl")));
+	self.set (&qfields::ad_headmdl, QSTRS(69222, "progs/h_hogre.mdl"));
 	// self.ad_gib1mdl = "progs/w_ogremac.mdl";  // Heavy Mace
-	self.set (&qfields::ad_gib1mdl, game::Str (QSTR(69232, "progs/w_ogremac.mdl")));
+	self.set (&qfields::ad_gib1mdl, QSTRS(69232, "progs/w_ogremac.mdl"));
 	// self.ad_gib2mdl = "progs/gib_ogfoot1.mdl";  // Left foot
-	self.set (&qfields::ad_gib2mdl, game::Str (QSTR(68742, "progs/gib_ogfoot1.mdl")));
+	self.set (&qfields::ad_gib2mdl, QSTRS(68742, "progs/gib_ogfoot1.mdl"));
 	// self.ad_gib3mdl = "progs/gib_ogfoot2.mdl";  // Right foot
-	self.set (&qfields::ad_gib3mdl, game::Str (QSTR(68743, "progs/gib_ogfoot2.mdl")));
+	self.set (&qfields::ad_gib3mdl, QSTRS(68743, "progs/gib_ogfoot2.mdl"));
 	// self.ad_gib4mdl = "progs/w_ogregl.mdl";  // Grenade Launcher
-	self.set (&qfields::ad_gib4mdl, game::Str (QSTR(68744, "progs/w_ogregl.mdl")));
+	self.set (&qfields::ad_gib4mdl, QSTRS(68744, "progs/w_ogregl.mdl"));
 	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);
 	// precache_model (self.ad_headmdl);
@@ -1866,23 +1866,23 @@ void ad_monster_hogremac ()
 		self.set (&qfields::ad_gib1mdl, self->ad_gib4mdl);
 	}
 	// self.ad_gib4mdl = "";
-	self.set (&qfields::ad_gib4mdl, game::Str (QSTR(53425, "")));
+	self.set (&qfields::ad_gib4mdl, QSTRS(53425, ""));
 	// self.ad_idle_sound = "ogre/ogidle.wav";
-	self.set (&qfields::ad_idle_sound, game::Str (QSTR(55578, "ogre/ogidle.wav")));
+	self.set (&qfields::ad_idle_sound, QSTRS(55578, "ogre/ogidle.wav"));
 	// precache_sound (self.ad_idle_sound);
 	bi::precache_sound (self->ad_idle_sound);
 	// self.ad_idle_soundcom = "ogre/ogidle2.wav";
-	self.set (&qfields::ad_idle_soundcom, game::Str (QSTR(55579, "ogre/ogidle2.wav")));
+	self.set (&qfields::ad_idle_soundcom, QSTRS(55579, "ogre/ogidle2.wav"));
 	// precache_sound (self.ad_idle_soundcom);
 	bi::precache_sound (self->ad_idle_soundcom);
 	// precache_sound ("ogre/ogdrag.wav");  // Chainsaw scrap on floor sound
 	bi::precache_sound (QSTRS(53625, "ogre/ogdrag.wav"));
 	// self.ad_death_sound = "ogre/ogdth.wav";
-	self.set (&qfields::ad_death_sound, game::Str (QSTR(55577, "ogre/ogdth.wav")));
+	self.set (&qfields::ad_death_sound, QSTRS(55577, "ogre/ogdth.wav"));
 	// precache_sound (self.ad_death_sound);  // Death sound
 	bi::precache_sound (self->ad_death_sound);
 	// self.ad_pain_sound = "ogre/ogpain1.wav";
-	self.set (&qfields::ad_pain_sound, game::Str (QSTR(55580, "ogre/ogpain1.wav")));
+	self.set (&qfields::ad_pain_sound, QSTRS(55580, "ogre/ogpain1.wav"));
 	// precache_sound (self.ad_pain_sound);  // Pain
 	bi::precache_sound (self->ad_pain_sound);
 	// precache_sound ("ogre/ogsawatk.wav"); // Attack
@@ -1896,7 +1896,7 @@ void ad_monster_hogremac ()
 	// precache_sound (self.ad_meleehitsound); // mace hit
 	bi::precache_sound (self->ad_meleehitsound);
 	// self.ad_sight_sound = "ogre/ogwake.wav";
-	self.set (&qfields::ad_sight_sound, game::Str (QSTR(53628, "ogre/ogwake.wav")));
+	self.set (&qfields::ad_sight_sound, QSTRS(53628, "ogre/ogwake.wav"));
 	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (self->ad_sight_sound);
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
@@ -1948,7 +1948,7 @@ void ad_monster_hogremac ()
 	// self.ad_meleerange = ad_MONAI_MELEEBLUNTOGRE; // Blunt mace attack
 	self.set (&qfields::ad_meleerange, G->TOOCLOSE_CHARMER_DISTANCE_);
 	// self.ad_deathstring = " was smashed by a Mace Ogre\n";
-	self.set (&qfields::ad_deathstring, game::Str (QSTR(69233, " was smashed by a Mace Ogre\n")));
+	self.set (&qfields::ad_deathstring, QSTRS(69233, " was smashed by a Mace Ogre\n"));
 	// self.ad_resist_shells = self.ad_resist_nails = 0;
 	self.set (&qfields::ad_resist_nails, 0.0f);
 	self.set (&qfields::ad_resist_shells, 0.0f);
@@ -2667,7 +2667,7 @@ void ad_hogremac_painC17 ()
 void ad_hogremac_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogremac_pain (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	qc::ad_hogremac_pain (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void ad_hogremac_dieA1 ()

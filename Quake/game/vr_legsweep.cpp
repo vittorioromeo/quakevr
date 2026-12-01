@@ -32,7 +32,7 @@ namespace qc
 {
 
 // vr_legsweep.qc:10
-float VR_LegSweep_Down (int m, float xYaw, float xDamage)
+float VR_LegSweep_Down (Ent m, float xYaw, float xDamage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_LegSweep_Down);
@@ -51,7 +51,7 @@ float VR_LegSweep_Down (int m, float xYaw, float xDamage)
 	t0 = (E(m)->vr_knockdown == 1.0f) && E(m)->vr_kd_stagger;
 	if (QI(t0))
 	{
-		bi::isragdoll (Ent (m));
+		bi::isragdoll (m);
 	}
 	staggering = t0 && F(OFS_RETURN);
 	// if(staggering)
@@ -78,7 +78,7 @@ float VR_LegSweep_Down (int m, float xYaw, float xDamage)
 		t0 = t0 || t1;
 		if (!QI(t0))
 		{
-			t1 = !bi::canragdoll (Ent (m));
+			t1 = !bi::canragdoll (m);
 		}
 		if ((t0 || t1) || !qc::VR_Knockdown_MakeRoom(m))
 		{
@@ -88,30 +88,30 @@ float VR_LegSweep_Down (int m, float xYaw, float xDamage)
 		// vector was = m.velocity;
 		was = E(m)->velocity;
 		// m.velocity = '0 0 0'; // (the engine's topple launches it: its feet along the sweep, its top over the other way)
-		Ent (m).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
+		m.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// if(!VR_Knockdown_Start(m))
 		t0 = qc::VR_Knockdown_Start(m);
 		if (!QI(t0))
 		{
 			// m.velocity = was;
-			Ent (m).set (&qfields::velocity, was);
+			m.set (&qfields::velocity, was);
 			// return -2;
 			return -2.0f;
 		}
 		// m.vr_rag_letgo = self;
 	}
-	Ent (m).set (&qfields::vr_rag_letgo, G->self);
+	m.set (&qfields::vr_rag_letgo, G->self);
 	// m.vr_rag_letgo_hand = 0;
-	Ent (m).set (&qfields::vr_rag_letgo_hand, 0.0f);
+	m.set (&qfields::vr_rag_letgo_hand, 0.0f);
 	// m.vr_rag_letgo_time = time;
-	Ent (m).set (&qfields::vr_rag_letgo_time, G->time);
+	m.set (&qfields::vr_rag_letgo_time, G->time);
 	// dprint(sprintf("legsweep: %s knocked down, to fall towards yaw %.0f, %.0f damage\n", m.classname, xYaw, xDamage));
 	bi::dprint (bi::sprintf (QSTRS(63934, "legsweep: %s knocked down, to fall towards yaw %.0f, %.0f da..."), E(m)->classname.bits (), xYaw, xDamage));
 	// if(xDamage > 0)
 	if (xDamage > 0.0f)
 	{
 		// T_Damage(m, self, self, xDamage);
-		qc::T_Damage(m, G->self.ofs (), G->self.ofs (), xDamage);
+		qc::T_Damage(m, G->self, G->self, xDamage);
 	}
 	// return 1;
 	return 1.0f;
@@ -124,6 +124,6 @@ namespace qct
 void VR_LegSweep_Down ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_LegSweep_Down (I(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2));
+	F(OFS_RETURN) = qc::VR_LegSweep_Down (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2));
 }
 } // namespace qct

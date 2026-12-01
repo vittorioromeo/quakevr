@@ -80,35 +80,25 @@ void VR_EnemyGuns_Precache ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EnemyGuns_Precache);
 	// precache_model("progs/v_gruntgun.mdl");
-	I(OFS_PARM0) = QSTR(54131, "progs/v_gruntgun.mdl");
-	QCPP_BUILTIN(240833, 1, 19); // precache_model
+	bi::precache_model (QSTRS(54131, "progs/v_gruntgun.mdl"));
 	// precache_model("progs/v_enfrifle.mdl");
-	I(OFS_PARM0) = QSTR(54134, "progs/v_enfrifle.mdl");
-	QCPP_BUILTIN(240835, 1, 19); // precache_model
+	bi::precache_model (QSTRS(54134, "progs/v_enfrifle.mdl"));
 	// precache_model("progs/laser.mdl");      // (the enforcer's own precache is only where enforcers are)
-	I(OFS_PARM0) = QSTR(55587, "progs/laser.mdl");
-	QCPP_BUILTIN(240837, 1, 19); // precache_model
+	bi::precache_model (QSTRS(55587, "progs/laser.mdl"));
 	// precache_sound("soldier/sattck1.wav");  // the grunt's shot (id's shotgun: vr_grunt_burst 0)
-	I(OFS_PARM0) = QSTR(55586, "soldier/sattck1.wav");
-	QCPP_BUILTIN(240839, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55586, "soldier/sattck1.wav"));
 	// precache_sound("vr/burst1.wav");        // a burst's round (Misc/quakevr/make_sounds.py)
-	I(OFS_PARM0) = QSTR(58096, "vr/burst1.wav");
-	QCPP_BUILTIN(240841, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(58096, "vr/burst1.wav"));
 	// precache_sound("vr/burst2.wav");
-	I(OFS_PARM0) = QSTR(58097, "vr/burst2.wav");
-	QCPP_BUILTIN(240843, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(58097, "vr/burst2.wav"));
 	// precache_sound("vr/burst3.wav");
-	I(OFS_PARM0) = QSTR(58098, "vr/burst3.wav");
-	QCPP_BUILTIN(240845, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(58098, "vr/burst3.wav"));
 	// precache_sound("enforcer/enfire.wav");  // the enforcer's laser, and where it hits
-	I(OFS_PARM0) = QSTR(55589, "enforcer/enfire.wav");
-	QCPP_BUILTIN(240847, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55589, "enforcer/enfire.wav"));
 	// precache_sound("enforcer/enfstop.wav");
-	I(OFS_PARM0) = QSTR(55590, "enforcer/enfstop.wav");
-	QCPP_BUILTIN(240849, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55590, "enforcer/enfstop.wav"));
 	// precache_sound("misc/power.wav");       // a spent gun's crackle (VR_EnemyGun_Spent: the shocked corpses')
-	I(OFS_PARM0) = QSTR(55499, "misc/power.wav");
-	QCPP_BUILTIN(240851, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55499, "misc/power.wav"));
 	// };
 }
 
@@ -256,7 +246,7 @@ float VR_EnemyWeapons_Capped (float xWid)
 }
 
 // vr_enemyguns.qc:121
-float VR_EnemyWeapons_Counted (int e)
+float VR_EnemyWeapons_Counted (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EnemyWeapons_Counted);
@@ -282,7 +272,7 @@ float VR_EnemyWeapons_Counted (int e)
 }
 
 // vr_enemyguns.qc:127
-float VR_EnemyWeapons_Spared (int e)
+float VR_EnemyWeapons_Spared (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EnemyWeapons_Spared);
@@ -326,7 +316,7 @@ void VR_EnemyWeapons_FadeThink ()
 }
 
 // vr_enemyguns.qc:145
-void VR_EnemyWeapons_Fade (int e)
+void VR_EnemyWeapons_Fade (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EnemyWeapons_Fade);
@@ -334,64 +324,64 @@ void VR_EnemyWeapons_Fade (int e)
 	// VR_Saw_PropStop(e);
 	qc::VR_Saw_PropStop(e);
 	// e.vr_drop_fade = time;
-	Ent (e).set (&qfields::vr_drop_fade, G->time);
+	e.set (&qfields::vr_drop_fade, G->time);
 	// e.handtouch = SUB_Null;
-	Ent (e).set (&qfields::handtouch, G->SUB_Null);
+	e.set (&qfields::handtouch, G->SUB_Null);
 	// e.touch = SUB_Null;
-	Ent (e).set (&qfields::touch, G->SUB_Null);
+	e.set (&qfields::touch, G->SUB_Null);
 	// e.flags = e.flags - (e.flags & FL_FORCEGRABBABLE);
 	t0 = QI(E(e)->flags - (float)((int)E(e)->flags & (int)G->FL_FORCEGRABBABLE_));
-	Ent (e).set (&qfields::flags, QF(t0));
+	e.set (&qfields::flags, QF(t0));
 	// e.fg_state = 2; // (VR_Forcegrab_IsEligible: none)
-	Ent (e).set (&qfields::fg_state, 2.0f);
+	e.set (&qfields::fg_state, 2.0f);
 	// e.alpha = 1;
-	Ent (e).set (&qfields::alpha, 1.0f);
+	e.set (&qfields::alpha, 1.0f);
 	// e.think = VR_EnemyWeapons_FadeThink;
-	Ent (e).set (&qfields::think, G->VR_EnemyWeapons_FadeThink);
+	e.set (&qfields::think, G->VR_EnemyWeapons_FadeThink);
 	// e.nextthink = time + 0.02;
-	Ent (e).set (&qfields::nextthink, G->time + 0.0199999996f);
+	e.set (&qfields::nextthink, G->time + 0.0199999996f);
 	// };
 }
 
 // vr_enemyguns.qc:165
-int VR_EnemyHeld_Scenery (int w)
+int VR_EnemyHeld_Scenery (Ent w)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EnemyHeld_Scenery);
 	float t0;
 	// if(w == world || cvar_hget(cvarh_vr_enemy_held_drops))
-	if (w == G->world.ofs () || qbi::cvar_hget(G->cvarh_vr_enemy_held_drops))
+	if (w == G->world || qbi::cvar_hget(G->cvarh_vr_enemy_held_drops))
 	{
 		// return w;
-		return w;
+		return w.ofs ();
 	}
 	// VR_Saw_PropStop(w);
 	qc::VR_Saw_PropStop(w);
 	// w.handtouch = SUB_Null;
-	Ent (w).set (&qfields::handtouch, G->SUB_Null);
+	w.set (&qfields::handtouch, G->SUB_Null);
 	// w.touch = SUB_Null;
-	Ent (w).set (&qfields::touch, G->SUB_Null);
+	w.set (&qfields::touch, G->SUB_Null);
 	// w.flags = w.flags - (w.flags & FL_FORCEGRABBABLE);
 	t0 = E(w)->flags - (float)((int)E(w)->flags & (int)G->FL_FORCEGRABBABLE_);
-	Ent (w).set (&qfields::flags, t0);
+	w.set (&qfields::flags, t0);
 	// w.fg_state = 2; // (VR_Forcegrab_IsEligible: none)
-	Ent (w).set (&qfields::fg_state, 2.0f);
+	w.set (&qfields::fg_state, 2.0f);
 	// w.vr_depleted = TRUE; // (no loot pillar)
-	Ent (w).set (&qfields::vr_depleted, G->TRUE_);
+	w.set (&qfields::vr_depleted, G->TRUE_);
 	// w.vr_drop_fade = time + max(0, cvar_hget(cvarh_vr_enemy_held_drops_linger)); // (> 0: can't be taken, uncounted)
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_enemy_held_drops_linger);
 	F(OFS_RETURN) = qbi::max_(0.0f, F(OFS_RETURN));
-	Ent (w).set (&qfields::vr_drop_fade, G->time + F(OFS_RETURN));
+	w.set (&qfields::vr_drop_fade, G->time + F(OFS_RETURN));
 	// w.alpha = 1;
-	Ent (w).set (&qfields::alpha, 1.0f);
+	w.set (&qfields::alpha, 1.0f);
 	// w.think = VR_EnemyWeapons_FadeThink;
-	Ent (w).set (&qfields::think, G->VR_EnemyWeapons_FadeThink);
+	w.set (&qfields::think, G->VR_EnemyWeapons_FadeThink);
 	// w.nextthink = max(time + 0.02, w.vr_drop_fade);
-	Ent (w).set (&qfields::nextthink, qbi::max_(G->time + 0.0199999996f, E(w)->vr_drop_fade));
+	w.set (&qfields::nextthink, qbi::max_(G->time + 0.0199999996f, E(w)->vr_drop_fade));
 	// vr_held_scenery_n = vr_held_scenery_n + 1;
 	G->vr_held_scenery_n = G->vr_held_scenery_n + 1.0f;
 	// return w;
-	return w;
+	return w.ofs ();
 }
 
 // vr_enemyguns.qc:191
@@ -422,7 +412,7 @@ float VR_EnemyWeapons_MendFades ()
 				// time - e.vr_drop_fade - VR_DROPCAP_FADE));
 				bi::dprint (bi::sprintf (QSTRS(58101, "dropcap: %s's fade stalled %.1f s ago: removed\n"), E(e)->netname.bits (), (G->time - E(e)->vr_drop_fade) - G->VR_RAGDOLL_LETGO_SPARE_));
 				// VR_Saw_PropStop(e);
-				qc::VR_Saw_PropStop(e);
+				qc::VR_Saw_PropStop(Ent (e));
 				// remove(e);
 				bi::remove (Ent (e));
 				// n = n + 1;
@@ -461,7 +451,7 @@ float VR_EnemyWeapons_MendFades ()
 }
 
 // vr_enemyguns.qc:225
-float VR_EnemyWeapons_CountedIn (int e, float xArena)
+float VR_EnemyWeapons_CountedIn (Ent e, float xArena)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EnemyWeapons_CountedIn);
@@ -482,7 +472,7 @@ float VR_EnemyWeapons_CountedIn (int e, float xArena)
 }
 
 // vr_enemyguns.qc:233
-void VR_EnemyWeapons_MakeRoom (int xNew)
+void VR_EnemyWeapons_MakeRoom (Ent xNew)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EnemyWeapons_MakeRoom);
@@ -525,12 +515,12 @@ void VR_EnemyWeapons_MakeRoom (int xNew)
 		frame.loop ();
 		if (!e) break;
 		// n = n + VR_EnemyWeapons_CountedIn(e, arena);
-		n = n + qc::VR_EnemyWeapons_CountedIn(e, arena);
+		n = n + qc::VR_EnemyWeapons_CountedIn(Ent (e), arena);
 		// if(e != xNew && VR_EnemyWeapons_CountedIn(e, arena) && !VR_EnemyWeapons_Spared(e) &&
-		t0 = e != xNew && qc::VR_EnemyWeapons_CountedIn(e, arena);
+		t0 = e != xNew.ofs () && qc::VR_EnemyWeapons_CountedIn(Ent (e), arena);
 		if (t0)
 		{
-			t1 = !qc::VR_EnemyWeapons_Spared(e);
+			t1 = !qc::VR_EnemyWeapons_Spared(Ent (e));
 		}
 		t0 = t0 && t1;
 		if (t0)
@@ -570,10 +560,10 @@ void VR_EnemyWeapons_MakeRoom (int xNew)
 				frame.loop ();
 				if (!e) break;
 				// if(e != xNew && VR_EnemyWeapons_CountedIn(e, arena) && !VR_EnemyWeapons_Spared(e) &&
-				t0 = e != xNew && qc::VR_EnemyWeapons_CountedIn(e, arena);
+				t0 = e != xNew.ofs () && qc::VR_EnemyWeapons_CountedIn(Ent (e), arena);
 				if (t0)
 				{
-					t1 = !qc::VR_EnemyWeapons_Spared(e);
+					t1 = !qc::VR_EnemyWeapons_Spared(Ent (e));
 				}
 				t0 = t0 && t1;
 				if (t0)
@@ -611,7 +601,7 @@ void VR_EnemyWeapons_MakeRoom (int xNew)
 			bi::dprint (bi::sprintf (QSTRS(58103, "dropcap: the oldest %s (made at %.2f) fades away (%g lying a..."), E(oldest)->netname.bits (), E(oldest)->vr_drop_born, n, most));
 		}
 		// VR_EnemyWeapons_Fade(oldest);
-		qc::VR_EnemyWeapons_Fade(oldest);
+		qc::VR_EnemyWeapons_Fade(Ent (oldest));
 		// n = n - 1;
 		n = n - 1.0f;
 	}
@@ -651,7 +641,7 @@ void VR_DropEnemyGun (float xWid)
 	F(54559) = G->cVR_OffHand;
 	F(54562) = G->cVR_OffHand;
 	F(54605) = F(OFS_RETURN);
-	qc::VR_EnemyHeld_Scenery(QI(QCALLF(qc::CreateThrownWeapon, G->self, xWid, 0.0f, t0, at, self->angles, vel, v0)));
+	qc::VR_EnemyHeld_Scenery(Ent (QI(QCALLF(qc::CreateThrownWeapon, G->self, xWid, 0.0f, t0, at, self->angles, vel, v0))));
 	// };
 }
 
@@ -664,7 +654,7 @@ void VR_FireBurstRound (float xHand)
 	// sound(self, VRGetHandChannel(xHand), VR_BurstSound(), 1, ATTN_NORM); // (any free one of the hand's, not the gun's: each round's tail rings on)
 	t4 = (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand));
 	I(OFS_RETURN) = qc::VR_BurstSound();
-	qc::sound(G->self.ofs (), t4, QI(F(OFS_RETURN)), 1.0f, G->TRUE_);
+	qc::sound(G->self, t4, game::Str (QI(F(OFS_RETURN))), 1.0f, G->TRUE_);
 	// self.punchangle_x = -1;
 	QSETF(G->self, fld::punchangle_x, 241294, -1.0f);
 	// vr_pellet_damage = cvar_hget(cvarh_vr_gruntgun_damage);
@@ -689,7 +679,7 @@ void VR_FireGruntGun (float xHand)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FireGruntGun);
 	// sound(self, VRGetGunChannel(xHand), "soldier/sattck1.wav", 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTR(55586, "soldier/sattck1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTRS(55586, "soldier/sattck1.wav"), 1.0f, G->TRUE_);
 	// self.punchangle_x = -2;
 	QSETF(G->self, fld::punchangle_x, 241336, -2.0f);
 	// vr_pellet_damage = cvar_hget(cvarh_vr_dmg_shotgun); // your shotgun's pellet (Weapon Damage)
@@ -716,7 +706,7 @@ void VR_RifleLaser_Touch ()
 	int ternary;
 	glm::vec3 v0, v1;
 	// if(VR_OwnerSpared(other) || other.solid == SOLID_TRIGGER)
-	t0 = qc::VR_OwnerSpared(G->other.ofs ());
+	t0 = qc::VR_OwnerSpared(G->other);
 	t1 = t0 != 0.0f;
 	if (!QI(t1))
 	{
@@ -736,7 +726,7 @@ void VR_RifleLaser_Touch ()
 		return;
 	}
 	// sound(self, CHAN_WEAPON, "enforcer/enfstop.wav", 1, ATTN_STATIC);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(55590, "enforcer/enfstop.wav"), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::sound(G->self, G->TRUE_, QSTRS(55590, "enforcer/enfstop.wav"), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// VR_Proj_Begin(QVR_PROJ_LASER, self.vr_laser_damage);
 	qc::VR_Proj_Begin(G->VR_ATT_DAGGER_, E(G->self)->vr_laser_damage);
 	// float bleed = FALSE;
@@ -749,7 +739,7 @@ void VR_RifleLaser_Touch ()
 		// float dmg = self.vr_laser_damage * vr_proj_factor;
 		dmg = E(G->self)->vr_laser_damage * G->vr_proj_factor;
 		// if(T_Damage(other, self, self.owner, dmg))
-		t0 = qc::T_Damage(G->other.ofs (), G->self.ofs (), QI(E(G->self)->owner.bits ()), dmg) != 0.0f;
+		t0 = qc::T_Damage(G->other, G->self, Ent (QI(E(G->self)->owner.bits ())), dmg) != 0.0f;
 		if (QI(t0))
 		{
 			// spawn_touchblood(dmg);
@@ -812,7 +802,7 @@ void VR_FireEnforcerRifle (float xHand)
 	int laser;
 	glm::vec3 dir, v3;
 	// sound(self, VRGetGunChannel(xHand), "enforcer/enfire.wav", 1, ATTN_NORM);
-	qc::sound(G->self.ofs (), (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTR(55589, "enforcer/enfire.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTRS(55589, "enforcer/enfire.wav"), 1.0f, G->TRUE_);
 	// self.punchangle_x = -1;
 	QSETF(G->self, fld::punchangle_x, 241474, -1.0f);
 	// vector dir = VRGetWeaponFireRotFwd(xHand);
@@ -832,9 +822,9 @@ void VR_FireEnforcerRifle (float xHand)
 	// laser.touch = VR_RifleLaser_Touch;
 	Ent (laser).set (&qfields::touch, G->VR_RifleLaser_Touch);
 	// laser.classname = "rifle_laser";
-	Ent (laser).set (&qfields::classname, game::Str (QSTR(58107, "rifle_laser")));
+	Ent (laser).set (&qfields::classname, QSTRS(58107, "rifle_laser"));
 	// VR_ShotLaunched(laser, xHand);
-	qc::VR_ShotLaunched(laser, xHand);
+	qc::VR_ShotLaunched(Ent (laser), xHand);
 	// VR_WeaponFired(xHand); // VR: its drawn kick and muzzle flash (vr_weaponfx.cpp)
 	qc::VR_WeaponFired(xHand);
 	// VRGunHaptic(xHand, 0.2, 90, 0.6);
@@ -852,7 +842,7 @@ void VR_FireEnforcerRifle (float xHand)
 }
 
 // vr_enemyguns.qc:423
-void VR_EnemyGun_SpentArcs (int p, float xWhere, int xLying, float xLeft)
+void VR_EnemyGun_SpentArcs (Ent p, float xWhere, Ent xLying, float xLeft)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EnemyGun_SpentArcs);
@@ -864,14 +854,14 @@ void VR_EnemyGun_SpentArcs (int p, float xWhere, int xLying, float xLeft)
 	if (xWhere == 3.0f)
 	{
 		// bodyshockdeath(xLying, xLeft);
-		bi::bodyshockdeath (Ent (xLying), xLeft);
+		bi::bodyshockdeath (xLying, xLeft);
 		// return;
 		return;
 	}
 	// entity oldSelf = self;
 	oldSelf = G->self.ofs ();
 	// self = p;
-	G->self = Ent (p);
+	G->self = p;
 	// watershock(QVR_SHOCK_GUN, p.origin, xWhere == 2 ? cVR_MainHand : cVR_OffHand, xLeft);
 	if (xWhere == 2.0f)
 	{
@@ -987,7 +977,7 @@ void VR_EnemyGun_SpentThink ()
 		if (where && (t < crackle))
 		{
 			// VR_EnemyGun_SpentArcs(p, where, lying, crackle - t);
-			qc::VR_EnemyGun_SpentArcs(p, where, lying, crackle - t);
+			qc::VR_EnemyGun_SpentArcs(Ent (p), where, Ent (lying), crackle - t);
 		}
 		// if(cvar_hget(cvarh_vr_debug_shots))
 		t0 = qbi::cvar_hget(G->cvarh_vr_debug_shots) != 0.0f;
@@ -1099,7 +1089,7 @@ void VR_EnemyGun_Spent (float xHand)
 	float smoke, crackle, vol, t0;
 	int inst;
 	// entity inst = VRGetEntWeaponInst(self, xHand);
-	inst = qc::VRGetEntWeaponInst(G->self.ofs (), xHand);
+	inst = qc::VRGetEntWeaponInst(G->self, xHand);
 	// float smoke = max(0, cvar_hget(cvarh_vr_enemygun_spent_smoke));
 	smoke = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_enemygun_spent_smoke));
 	// float crackle = max(0, cvar_hget(cvarh_vr_enemygun_spent_crackle));
@@ -1128,7 +1118,7 @@ void VR_EnemyGun_Spent (float xHand)
 	if ((crackle > 0.0f) && (vol > 0.0f))
 	{
 		// sound(self, CHAN_AUTO, "misc/power.wav", min(1, vol), ATTN_NORM);
-		qc::sound(G->self.ofs (), G->cVR_OffHand, QSTR(55499, "misc/power.wav"), qbi::min_(1.0f, vol), G->TRUE_);
+		qc::sound(G->self, G->cVR_OffHand, QSTRS(55499, "misc/power.wav"), qbi::min_(1.0f, vol), G->TRUE_);
 	}
 	// if(cvar_hget(cvarh_vr_debug_shots))
 	t0 = qbi::cvar_hget(G->cvarh_vr_debug_shots) != 0.0f;
@@ -1152,7 +1142,7 @@ void VR_BurstRound (float xHand)
 	// self.show_hostile = time + 1; // wake monsters up
 	game::self ().set (&qfields::show_hostile, G->time + 1.0f);
 	// VR_Stealth_Shot(self, WID_GRUNTGUN); // QVR: heard (vr_stealth.qc)
-	qc::VR_Stealth_Shot(G->self.ofs (), 15.0f);
+	qc::VR_Stealth_Shot(G->self, 15.0f);
 	// VRSetWeaponClip(xHand, VRGetWeaponClip(xHand) - 1);
 	t0 = qc::VRGetWeaponClip(xHand) - 1.0f;
 	qc::VRSetWeaponClip(xHand, t0);
@@ -1247,7 +1237,7 @@ void VR_EnemyGun_Attack (float xHand, float xWeapon, float xAttackFinished, int 
 		if (G->time > xAttackFinished)
 		{
 			// sound(self, VRGetHandChannel(xHand), "gunclick.wav", 1, ATTN_NORM);
-			qc::sound(G->self.ofs (), (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTR(54712, "gunclick.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTRS(54712, "gunclick.wav"), 1.0f, G->TRUE_);
 			// *xOutAttackFinished = time + 0.5;
 			QCPP_STOREP(xOutAttackFinished, QI(G->time + 0.5f));
 			// if(cvar_hget(cvarh_vr_debug_shots))
@@ -1263,7 +1253,7 @@ void VR_EnemyGun_Attack (float xHand, float xWeapon, float xAttackFinished, int 
 		return;
 	}
 	// RuneApplyBlackNoise(self);
-	qc::RuneApplyBlackNoise(G->self.ofs ());
+	qc::RuneApplyBlackNoise(G->self);
 	// SuperDamageSound();
 	qc::SuperDamageSound();
 	// if(xWeapon == WID_GRUNTGUN)
@@ -1276,7 +1266,7 @@ void VR_EnemyGun_Attack (float xHand, float xWeapon, float xAttackFinished, int 
 		// VR_BurstRound(xHand);
 		qc::VR_BurstRound(xHand);
 		// *xOutAttackFinished = time + RuneApplyHell(VR_BURST_CYCLE, self);
-		F(OFS_RETURN) = qc::RuneApplyHell(G->cVR_Forcegrab_AfterFoe, G->self.ofs ());
+		F(OFS_RETURN) = qc::RuneApplyHell(G->cVR_Forcegrab_AfterFoe, G->self);
 		QCPP_STOREP(xOutAttackFinished, QI(G->time + F(OFS_RETURN)));
 		// return;
 		return;
@@ -1286,7 +1276,7 @@ void VR_EnemyGun_Attack (float xHand, float xWeapon, float xAttackFinished, int 
 	// self.show_hostile = time + 1; // wake monsters up
 	game::self ().set (&qfields::show_hostile, G->time + 1.0f);
 	// VR_Stealth_Shot(self, WID_GRUNTGUN); // QVR: heard (vr_stealth.qc)
-	qc::VR_Stealth_Shot(G->self.ofs (), 15.0f);
+	qc::VR_Stealth_Shot(G->self, 15.0f);
 	// VRSetWeaponClip(xHand, VRGetWeaponClip(xHand) - 1);
 	t3 = qc::VRGetWeaponClip(xHand) - 1.0f;
 	qc::VRSetWeaponClip(xHand, t3);
@@ -1295,7 +1285,7 @@ void VR_EnemyGun_Attack (float xHand, float xWeapon, float xAttackFinished, int 
 	// VR_FireEnforcerRifle(xHand); // (the enforcer's: the burst rifle's took the branch above)
 	qc::VR_FireEnforcerRifle(xHand);
 	// *xOutAttackFinished = time + RuneApplyHell(0.3, self);
-	F(OFS_RETURN) = qc::RuneApplyHell(0.300000012f, G->self.ofs ());
+	F(OFS_RETURN) = qc::RuneApplyHell(0.300000012f, G->self);
 	QCPP_STOREP(xOutAttackFinished, QI(G->time + F(OFS_RETURN)));
 	// updateAmmoCounters();
 	qc::updateAmmoCounters();
@@ -1437,14 +1427,14 @@ void VR_EnemyGuns_TakeNearest ()
 	}
 	// }
 	// float hand = VRIsHandEmpty(self, cVR_MainHand) ? cVR_MainHand : VRIsHandEmpty(self, cVR_OffHand) ? cVR_OffHand : -1;
-	t0 = qc::VRIsHandEmpty(G->self.ofs (), G->TRUE_) != 0.0f;
+	t0 = qc::VRIsHandEmpty(G->self, G->TRUE_) != 0.0f;
 	if (QI(t0))
 	{
 		ternary = G->TRUE_;
 	}
 	else
 	{
-		t0 = qc::VRIsHandEmpty(G->self.ofs (), G->cVR_OffHand) != 0.0f;
+		t0 = qc::VRIsHandEmpty(G->self, G->cVR_OffHand) != 0.0f;
 		if (QI(t0))
 		{
 			ternary_77504 = G->cVR_OffHand;
@@ -1562,12 +1552,12 @@ void VR_EnemyWeapons_Capped ()
 void VR_EnemyWeapons_Counted ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_EnemyWeapons_Counted (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_EnemyWeapons_Counted (Ent (I(OFS_PARM0)));
 }
 void VR_EnemyWeapons_Spared ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_EnemyWeapons_Spared (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_EnemyWeapons_Spared (Ent (I(OFS_PARM0)));
 }
 void VR_EnemyWeapons_FadeThink ()
 {
@@ -1578,13 +1568,13 @@ void VR_EnemyWeapons_FadeThink ()
 void VR_EnemyWeapons_Fade ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_EnemyWeapons_Fade (I(OFS_PARM0));
+	qc::VR_EnemyWeapons_Fade (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_EnemyHeld_Scenery ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_EnemyHeld_Scenery (I(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_EnemyHeld_Scenery (Ent (I(OFS_PARM0)));
 }
 void VR_EnemyWeapons_MendFades ()
 {
@@ -1594,12 +1584,12 @@ void VR_EnemyWeapons_MendFades ()
 void VR_EnemyWeapons_CountedIn ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_EnemyWeapons_CountedIn (I(OFS_PARM0), F(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_EnemyWeapons_CountedIn (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 }
 void VR_EnemyWeapons_MakeRoom ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_EnemyWeapons_MakeRoom (I(OFS_PARM0));
+	qc::VR_EnemyWeapons_MakeRoom (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_DropEnemyGun ()
@@ -1635,7 +1625,7 @@ void VR_FireEnforcerRifle ()
 void VR_EnemyGun_SpentArcs ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_EnemyGun_SpentArcs (I(OFS_PARM0), F(OFS_PARM1), I(OFS_PARM2), F(OFS_PARM3));
+	qc::VR_EnemyGun_SpentArcs (Ent (I(OFS_PARM0)), F(OFS_PARM1), Ent (I(OFS_PARM2)), F(OFS_PARM3));
 	QCPP_DONEG();
 }
 void VR_EnemyGun_SpentThink ()

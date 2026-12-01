@@ -221,7 +221,7 @@ float VR_DDT_Flags (float s)
 }
 
 // vr_deathdrop_test.qc:40
-void VR_DDT_Arm (int p)
+void VR_DDT_Arm (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DDT_Arm);
@@ -230,7 +230,7 @@ void VR_DDT_Arm (int p)
 	// entity oself = self;
 	oself = G->self.ofs ();
 	// self = p;
-	G->self = Ent (p);
+	G->self = p;
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_SWORD, VR_DDT_Flags(0), 0);
 	F(OFS_RETURN) = qc::VR_DDT_Flags(0.0f);
 	qc::VRGiveEntWeapon(p, G->TRUE_, 13.0f, F(OFS_RETURN), 0.0f);
@@ -269,9 +269,9 @@ void VR_DDT_Arm (int p)
 		// setHolsterWeaponModel(hs, WeaponIdToModel(wid, VR_DDT_Flags(s)));
 		F(OFS_RETURN) = qc::VR_DDT_Flags(s);
 		I(OFS_RETURN) = qc::WeaponIdToModel(wid, F(OFS_RETURN));
-		qc::setHolsterWeaponModel(hs, QI(F(OFS_RETURN)));
+		qc::setHolsterWeaponModel(hs, game::Str (QI(F(OFS_RETURN))));
 		// VRSetEntHolsterWeaponInst(p, hs, r);
-		qc::VRSetEntHolsterWeaponInst(p, hs, r);
+		qc::VRSetEntHolsterWeaponInst(p, hs, Ent (r));
 		// vr_ddt_uid[s] = r.wi_uid;
 		qc::ArraySet_vr_ddt_uid(s, E(r)->wi_uid);
 		// s = s + 1;
@@ -284,7 +284,7 @@ void VR_DDT_Arm (int p)
 }
 
 // vr_deathdrop_test.qc:65
-void VR_DDT_KillAndCheck (int p, int who)
+void VR_DDT_KillAndCheck (Ent p, game::Str who)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DDT_KillAndCheck);
@@ -296,9 +296,9 @@ void VR_DDT_KillAndCheck (int p, int who)
 	// entity oself = self;
 	oself = G->self.ofs ();
 	// self = p;
-	G->self = Ent (p);
+	G->self = p;
 	// p.health = 0;
-	Ent (p).set (&qfields::health, 0.0f);
+	p.set (&qfields::health, 0.0f);
 	// PlayerDie();
 	qc::PlayerDie();
 	// self = oself;
@@ -373,7 +373,7 @@ void VR_DDT_KillAndCheck (int p, int who)
 			// sprintf("%s: the shotgun from %s dropped with its magazine (3 rounds, record #%g)", who, from, vr_ddt_uid[s]));
 			qc::ArrayGet_vr_ddt_uid(s);
 			bi::sprintf (QSTRS(64272, "%s: the shotgun from %s dropped with its magazine (3 rounds,..."), who, from, F(OFS_RETURN));
-			qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
+			qc::VR_Test_Check(QF(t0), game::Str (QI(F(OFS_RETURN))));
 			// s = s + 1;
 			s = s + 1.0f;
 			// continue;
@@ -415,7 +415,7 @@ void VR_DDT_KillAndCheck (int p, int who)
 		// sprintf("%s: %s from %s dropped as itself, its own record (#%g)", who, what, from, vr_ddt_uid[s]));
 		qc::ArrayGet_vr_ddt_uid(s);
 		bi::sprintf (QSTRS(64273, "%s: %s from %s dropped as itself, its own record (#%g)"), who, what, from, F(OFS_RETURN));
-		qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(QF(t0), game::Str (QI(F(OFS_RETURN))));
 		// if(hit == world || VR_ADMelee_Kind(hit.weaponflags) != want)
 		t0 = QI(hit == G->world.ofs ());
 		if (!t0)
@@ -472,7 +472,7 @@ void VR_DDT_KillAndCheck (int p, int who)
 	t0 = QI(QF(t0) && QF(t1));
 	// sprintf("%s: the dead one's records moved to the drops (none left on him)", who));
 	bi::sprintf (QSTRS(64275, "%s: the dead one's records moved to the drops (none left on ..."), who);
-	qc::VR_Test_Check(QF(t0), QI(F(OFS_RETURN)));
+	qc::VR_Test_Check(QF(t0), game::Str (QI(F(OFS_RETURN))));
 	// };
 }
 
@@ -486,13 +486,13 @@ void VR_DeathDropTest_Run ()
 	// entity pl = self;
 	pl = G->self.ofs ();
 	// VR_Test_BeginFlags("deathdrops", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(QSTR(64276, "deathdrops"), G->TRUE_);
+	qc::VR_Test_BeginFlags(QSTRS(64276, "deathdrops"), G->TRUE_);
 	// VR_Test_Check(deathmatch || coop, "deathmatch or coop (a death drops the weapons)");
-	qc::VR_Test_Check(float(G->deathmatch || G->coop), QSTR(64277, "deathmatch or coop (a death drops the weapons)"));
+	qc::VR_Test_Check(float(G->deathmatch || G->coop), QSTRS(64277, "deathmatch or coop (a death drops the weapons)"));
 	// float f = ClientNextAvailable();
 	f = qc::ClientNextAvailable();
 	// VR_Test_Check(f != -1, "a client slot free for a bot (maxplayers 2 or more)");
-	qc::VR_Test_Check(float(f != -1.0f), QSTR(64256, "a client slot free for a bot (maxplayers 2 or more)"));
+	qc::VR_Test_Check(float(f != -1.0f), QSTRS(64256, "a client slot free for a bot (maxplayers 2 or more)"));
 	// if(f != -1)
 	if (f != -1.0f)
 	{
@@ -501,10 +501,10 @@ void VR_DeathDropTest_Run ()
 		// entity bot = GetClientEntity(f);
 		bot = qc::GetClientEntity(f);
 		// VR_DDT_KillAndCheck(bot, "the bot");
-		qc::VR_DDT_KillAndCheck(bot, QSTR(64278, "the bot"));
+		qc::VR_DDT_KillAndCheck(Ent (bot), QSTRS(64278, "the bot"));
 	}
 	// VR_DDT_KillAndCheck(pl, "the player");
-	qc::VR_DDT_KillAndCheck(pl, QSTR(64279, "the player"));
+	qc::VR_DDT_KillAndCheck(Ent (pl), QSTRS(64279, "the player"));
 	// self = pl;
 	G->self = Ent (pl);
 	// VR_Test_Verdict();
@@ -577,13 +577,13 @@ void VR_DDT_Flags ()
 void VR_DDT_Arm ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_DDT_Arm (I(OFS_PARM0));
+	qc::VR_DDT_Arm (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_DDT_KillAndCheck ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_DDT_KillAndCheck (I(OFS_PARM0), I(OFS_PARM1));
+	qc::VR_DDT_KillAndCheck (Ent (I(OFS_PARM0)), game::Str (I(OFS_PARM1)));
 	QCPP_DONEG();
 }
 void VR_DeathDropTest_Run ()

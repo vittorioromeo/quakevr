@@ -218,23 +218,23 @@ void ad_func_shadow_setup_controller ()
 	// self.ad_switchfader = spawn();
 	self.set (&qfields::ad_switchfader, bi::spawn ());
 	// self.ad_switchfader.ad_classtype = ad_CT_CONTROL;
-	Ent (self->ad_switchfader).set (&qfields::ad_classtype, G->MIN_CHARMER_DISTANCE_);
+	self->ad_switchfader.set (&qfields::ad_classtype, G->MIN_CHARMER_DISTANCE_);
 	// self.ad_switchfader.owner = self;
-	Ent (self->ad_switchfader).set (&qfields::owner, G->self);
+	self->ad_switchfader.set (&qfields::owner, G->self);
 	// self.ad_switchfader.movetype = ad_MOVETYPE_NONE;
-	Ent (self->ad_switchfader).set (&qfields::movetype, 0.0f);
+	self->ad_switchfader.set (&qfields::movetype, 0.0f);
 	// self.ad_switchfader.solid = ad_SOLID_NOT;
-	Ent (self->ad_switchfader).set (&qfields::solid, 0.0f);
+	self->ad_switchfader.set (&qfields::solid, 0.0f);
 	// setorigin(self.ad_switchfader, self.oldorigin);
 	bi::setorigin (self->ad_switchfader, self->oldorigin);
 	// setsize (self.ad_switchfader, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 	bi::setsize (self->ad_switchfader, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
 	// self.ad_switchfader.state = 0;
-	Ent (self->ad_switchfader).set (&qfields::state, 0.0f);
+	self->ad_switchfader.set (&qfields::state, 0.0f);
 	// self.ad_switchfader.think = ad_func_shadow_controller;
-	Ent (self->ad_switchfader).set (&qfields::think, G->ad_func_shadow_controller);
+	self->ad_switchfader.set (&qfields::think, G->ad_func_shadow_controller);
 	// self.ad_switchfader.nextthink = time + 0.1;
-	Ent (self->ad_switchfader).set (&qfields::nextthink, G->time + 0.100000001f);
+	self->ad_switchfader.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
 }
 
@@ -297,7 +297,7 @@ void ad_func_shadow ()
 	// setmodel (self, self.mdl);
 	bi::setmodel (G->self, E(G->self)->mdl);
 	// self.oldorigin = ad_bmodel_origin(self);
-	QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self.ofs ()));
+	QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self));
 	QSETV3(G->self, fld::oldorigin, 459410, QV(OFS_RETURN));
 	// if (self.ad_switchshadstyle == 0) {
 	if (E(G->self)->ad_switchshadstyle == 0.0f)

@@ -93,7 +93,7 @@ void clear_idlescale ()
 		frame.loop ();
 		if (!(p != G->world.ofs ())) break;
 		// stuffcmd(p, "v_iyaw_level 0\nv_iroll_level 0\nv_ipitch_level 0\n");
-		qc::stuffcmd(p, QSTR(62809, "v_iyaw_level 0\nv_iroll_level 0\nv_ipitch_level 0\n"));
+		qc::stuffcmd(Ent (p), QSTRS(62809, "v_iyaw_level 0\nv_iroll_level 0\nv_ipitch_level 0\n"));
 		// p = VR_NextPlayer(p);
 		p = bi::find (Ent (p), fld::classname, QSTRS(53483, "player")).ofs ();
 	}
@@ -115,19 +115,19 @@ void reset_idlescale ()
 		frame.loop ();
 		if (!(p != G->world.ofs ())) break;
 		// stuffcmd(p, "v_iyaw_level ");
-		qc::stuffcmd(p, QSTR(62810, "v_iyaw_level "));
+		qc::stuffcmd(Ent (p), QSTRS(62810, "v_iyaw_level "));
 		// stuffcmd_float(p, endcam.pos1_x);
-		qc::stuffcmd_float(p, E(G->endcam)->pos1.x);
+		qc::stuffcmd_float(Ent (p), E(G->endcam)->pos1.x);
 		// stuffcmd(p, "\nv_iroll_level ");
-		qc::stuffcmd(p, QSTR(62811, "\nv_iroll_level "));
+		qc::stuffcmd(Ent (p), QSTRS(62811, "\nv_iroll_level "));
 		// stuffcmd_float(p, endcam.pos1_y);
-		qc::stuffcmd_float(p, E(G->endcam)->pos1.y);
+		qc::stuffcmd_float(Ent (p), E(G->endcam)->pos1.y);
 		// stuffcmd(p, "\nv_ipitch_level ");
-		qc::stuffcmd(p, QSTR(62812, "\nv_ipitch_level "));
+		qc::stuffcmd(Ent (p), QSTRS(62812, "\nv_ipitch_level "));
 		// stuffcmd_float(p, endcam.pos1_z);
-		qc::stuffcmd_float(p, E(G->endcam)->pos1.z);
+		qc::stuffcmd_float(Ent (p), E(G->endcam)->pos1.z);
 		// stuffcmd(p, "\n");
-		qc::stuffcmd(p, QSTR(53510, "\n"));
+		qc::stuffcmd(Ent (p), QSTRS(53510, "\n"));
 		// p = VR_NextPlayer(p);
 		p = bi::find (Ent (p), fld::classname, QSTRS(53483, "player")).ofs ();
 	}
@@ -154,7 +154,7 @@ void endcam_done ()
 		}
 		else
 		{
-			G->nextmap = game::Str (QSTR(54065, "start"));
+			G->nextmap = QSTRS(54065, "start");
 			// GotoNextMap();
 		}
 	}
@@ -176,25 +176,25 @@ void endcam_cutscene ()
 		frame.loop ();
 		if (!(G->other != G->world)) break;
 		// other.view_ofs = '0 0 0';
-		Ent (G->other).set (&qfields::view_ofs, glm::vec3(0.0f, 0.0f, 0.0f));
+		G->other.set (&qfields::view_ofs, glm::vec3(0.0f, 0.0f, 0.0f));
 		// other.angles = other.v_angle = endcam.mangle;
 		v0 = E(G->endcam)->mangle;
-		Ent (G->other).set (&qfields::v_angle, v0);
-		Ent (G->other).set (&qfields::angles, v0);
+		G->other.set (&qfields::v_angle, v0);
+		G->other.set (&qfields::angles, v0);
 		// other.fixangle = TRUE;        // turn this way immediately
-		Ent (G->other).set (&qfields::fixangle, G->TRUE_);
+		G->other.set (&qfields::fixangle, G->TRUE_);
 		// other.nextthink = time + 0.5;
-		Ent (G->other).set (&qfields::nextthink, G->time + 0.5f);
+		G->other.set (&qfields::nextthink, G->time + 0.5f);
 		// other.takedamage = DAMAGE_NO;
-		Ent (G->other).set (&qfields::takedamage, 0.0f);
+		G->other.set (&qfields::takedamage, 0.0f);
 		// other.solid = SOLID_NOT;
-		Ent (G->other).set (&qfields::solid, 0.0f);
+		G->other.set (&qfields::solid, 0.0f);
 		// other.movetype = MOVETYPE_NONE;
-		Ent (G->other).set (&qfields::movetype, 0.0f);
+		G->other.set (&qfields::movetype, 0.0f);
 		// other.weaponmodel = "";
-		Ent (G->other).set (&qfields::weaponmodel, game::Str (QSTR(53425, "")));
+		G->other.set (&qfields::weaponmodel, QSTRS(53425, ""));
 		// other.modelindex = 0;
-		Ent (G->other).set (&qfields::modelindex, 0.0f);
+		G->other.set (&qfields::modelindex, 0.0f);
 		// setorigin(other, endcam.origin);
 		bi::setorigin (G->other, E(G->endcam)->origin);
 		// other = VR_NextPlayer(other);
@@ -204,7 +204,7 @@ void endcam_cutscene ()
 	// WriteByte(MSG_ALL, SVC_CUTSCENE);
 	qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_PLASMA_GUN_);
 	// WriteString (MSG_ALL, "");
-	qc::WriteString(G->VR_ATT_DAGGER_, QSTR(53425, ""));
+	qc::WriteString(G->VR_ATT_DAGGER_, QSTRS(53425, ""));
 	// }
 }
 
@@ -229,19 +229,19 @@ void execute_endcam ()
 		frame.loop ();
 		if (!(G->other != G->world)) break;
 		// other.movetype = MOVETYPE_NOCLIP;
-		Ent (G->other).set (&qfields::movetype, G->FL_CLIENT_);
+		G->other.set (&qfields::movetype, G->FL_CLIENT_);
 		// other = VR_NextPlayer(other);
 		G->other = Ent (bi::find (G->other, fld::classname, QSTRS(53483, "player")).ofs ());
 	}
 	// }
 	// SUB_DoLater(endcam_cutscene, 0);
-	qc::SUB_DoLater(G->endcam_cutscene.num (), 0.0f);
+	qc::SUB_DoLater(G->endcam_cutscene, 0.0f);
 	// SUB_Activate(endcam);
-	qc::SUB_Activate(G->endcam.ofs ());
+	qc::SUB_Activate(G->endcam);
 	// endcam.think = endcam_done;
-	Ent (G->endcam).set (&qfields::think, G->endcam_done);
+	G->endcam.set (&qfields::think, G->endcam_done);
 	// endcam.nextthink = time + endcam.wait;
-	Ent (G->endcam).set (&qfields::nextthink, G->time + E(G->endcam)->wait);
+	G->endcam.set (&qfields::nextthink, G->time + E(G->endcam)->wait);
 	// };
 }
 
@@ -251,7 +251,7 @@ void endcam_muzak_start ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::endcam_muzak_start);
 	// sound(self, CHAN_VOICE, "honey/muzak4.wav", 1, ATTN_NONE);
-	qc::sound (G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(62813, "honey/muzak4.wav"), 1.0f, G->cVR_OffHand);
+	qc::sound (G->self, G->VR_ATT_DAGGER_, QSTRS(62813, "honey/muzak4.wav"), 1.0f, G->cVR_OffHand);
 	// }
 }
 
@@ -288,7 +288,7 @@ void func_slide_think ()
 	// tdest = self.origin + self.movedir;
 	tdest = self->origin + self->movedir;
 	// SUB_CalcMove(tdest, self.speed, func_slide_done);
-	qc::SUB_CalcMove(tdest, self->speed, G->func_slide_done.num ());
+	qc::SUB_CalcMove(tdest, self->speed, G->func_slide_done);
 	// }
 }
 
@@ -386,7 +386,7 @@ void func_slide_repeating_think_first ()
 	// self.enemy.pos1 = self.pos1;
 	QSETV3(self->enemy, fld::pos1_x, 395083, self->pos1);
 	// self.enemy.pos2 = self.pos2;
-	Ent (self->enemy).set (&qfields::pos2, self->pos2);
+	self->enemy.set (&qfields::pos2, self->pos2);
 	// if(self.delay){
 	if (self->delay != 0.0f)
 	{
@@ -414,7 +414,7 @@ void func_slide_repeating_think ()
 	I(OFS_PARM0) = G->self.ofs ();
 	QCPP_BUILTIN(395104, 2, 3); // setorigin
 	// SUB_CalcMove(self.pos2, 128, func_slide_repeating_done);
-	qc::SUB_CalcMove (self->pos2, 128.0f, G->func_slide_repeating_done.num ());
+	qc::SUB_CalcMove (self->pos2, 128.0f, G->func_slide_repeating_done);
 	// }
 }
 
@@ -474,15 +474,15 @@ void func_slide_repeating ()
 	// self.enemy = spawn();
 	self.set (&qfields::enemy, bi::spawn ());
 	// self.enemy.owner = self;
-	Ent (self->enemy).set (&qfields::owner, G->self);
+	self->enemy.set (&qfields::owner, G->self);
 	// setorigin(self.enemy, org);
 	bi::setorigin (self->enemy, org);
 	// setmodel(self.enemy, self.model);
 	bi::setmodel (self->enemy, self->model);
 	// self.enemy.movedir = self.movedir;
-	Ent (self->enemy).set (&qfields::movedir, self->movedir);
+	self->enemy.set (&qfields::movedir, self->movedir);
 	// self.enemy.speed = self.speed;
-	Ent (self->enemy).set (&qfields::speed, self->speed);
+	self->enemy.set (&qfields::speed, self->speed);
 	// }
 }
 } // namespace qc

@@ -76,7 +76,7 @@ void time_chunk ()
 	v0 = E(self->owner)->angles;
 	Ent (timeChunk).set (&qfields::angles, v0);
 	// sound(self, CHAN_WEAPON, "weapons/r_exp3.wav", 1, ATTN_NONE);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(55486, "weapons/r_exp3.wav"), 1.0f, G->cVR_OffHand);
+	qc::sound(G->self, G->TRUE_, QSTRS(55486, "weapons/r_exp3.wav"), 1.0f, G->cVR_OffHand);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
@@ -84,7 +84,7 @@ void time_chunk ()
 	// WriteVec3(MSG_BROADCAST, timeChunk.origin);
 	bi::WriteVec3 (G->cVR_OffHand, E(timeChunk)->origin);
 	// self.owner.frame = 1;
-	Ent (self->owner).set (&qfields::frame, 1.0f);
+	self->owner.set (&qfields::frame, 1.0f);
 	// timeChunk.think = SUB_Remove;
 	Ent (timeChunk).set (&qfields::think, G->SUB_Remove);
 	// timeChunk.nextthink = time + 5;
@@ -100,8 +100,7 @@ void time_stop_shake ()
 	// SUB_UseTargets();
 	qc::SUB_UseTargets ();
 	// remove(self);
-	I(OFS_PARM0) = G->self.ofs ();
-	QCPP_BUILTIN(393589, 1, 14); // remove
+	bi::remove (G->self);
 	// };
 }
 
@@ -127,9 +126,9 @@ void time_boom ()
 		if (E(self->owner)->skin < 2.0f)
 		{
 			// self.owner.frame = 2;
-			Ent (self->owner).set (&qfields::frame, 2.0f);
+			self->owner.set (&qfields::frame, 2.0f);
 			// self.owner.skin = 2;
-			Ent (self->owner).set (&qfields::skin, 2.0f);
+			self->owner.set (&qfields::skin, 2.0f);
 		}
 		// else if(self.owner.health < 1500)
 	}
@@ -141,13 +140,13 @@ void time_boom ()
 			// time_chunk();
 			qc::time_chunk();
 			// self.owner.frame = 1;
-			Ent (self->owner).set (&qfields::frame, 1.0f);
+			self->owner.set (&qfields::frame, 1.0f);
 			// self.owner.skin = 1;
-			Ent (self->owner).set (&qfields::skin, 1.0f);
+			self->owner.set (&qfields::skin, 1.0f);
 		}
 		// sound(self, CHAN_WEAPON, "weapons/r_exp3.wav", 1, ATTN_NONE);
 	}
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(55486, "weapons/r_exp3.wav"), 1.0f, G->cVR_OffHand);
+	qc::sound(G->self, G->TRUE_, QSTRS(55486, "weapons/r_exp3.wav"), 1.0f, G->cVR_OffHand);
 	// if(random() < 0.5)
 	t0 = QI(qbi::random() < 0.5f);
 	if (t0)
@@ -259,7 +258,7 @@ void time_crash_impl ()
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.target = "timeramp";
-	self.set (&qfields::target, game::Str (QSTR(62796, "timeramp")));
+	self.set (&qfields::target, QSTRS(62796, "timeramp"));
 	// SUB_UseTargets();
 	qc::SUB_UseTargets();
 	// };
@@ -286,7 +285,7 @@ void time_crash_die ()
 }
 
 // rogue_timemach.qc:139
-void time_crash_pain (int, float)
+void time_crash_pain (Ent, float)
 {
 	const FnFrame frame (fnum::time_crash_pain);
 	// time_crash_impl();
@@ -378,7 +377,7 @@ void time_pain_impl ()
 }
 
 // rogue_timemach.qc:181
-void time_pain (int, float)
+void time_pain (Ent, float)
 {
 	const FnFrame frame (fnum::time_pain);
 	// time_pain_impl();
@@ -406,7 +405,7 @@ void item_time_machine ()
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/timegib.mdl", "progs/timemach.mdl", "", ""), "Rogue")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(62789, "progs/timegib.mdl"), QSTR(62797, "progs/timemach.mdl"), QSTR(53425, ""), QSTR(53425, "")), QSTR(62305, "Rogue"));
+	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTRS(62789, "progs/timegib.mdl"), QSTRS(62797, "progs/timemach.mdl"), QSTRS(53425, ""), QSTRS(53425, "")), QSTRS(62305, "Rogue"));
 	if (!QI(t0))
 	{
 		return;
@@ -470,7 +469,7 @@ void item_time_core ()
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/timecore.mdl", "", "", ""), "Rogue")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTR(62804, "progs/timecore.mdl"), QSTR(53425, ""), QSTR(53425, ""), QSTR(53425, "")), QSTR(62305, "Rogue"));
+	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTRS(62804, "progs/timecore.mdl"), QSTRS(53425, ""), QSTRS(53425, ""), QSTRS(53425, "")), QSTRS(62305, "Rogue"));
 	if (!QI(t0))
 	{
 		return;
@@ -545,7 +544,7 @@ void time_crash_die ()
 void time_crash_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::time_crash_pain (I(OFS_PARM0), F(OFS_PARM1));
+	qc::time_crash_pain (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void time_pain_impl ()
@@ -557,7 +556,7 @@ void time_pain_impl ()
 void time_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::time_pain (I(OFS_PARM0), F(OFS_PARM1));
+	qc::time_pain (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void time_pain_die ()

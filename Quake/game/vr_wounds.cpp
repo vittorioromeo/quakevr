@@ -44,7 +44,7 @@ namespace qc
 {
 
 // vr_wounds.qc:35
-float VR_Wound_Level (int e)
+float VR_Wound_Level (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Wound_Level);
@@ -66,7 +66,7 @@ float VR_Wound_Level (int e)
 }
 
 // vr_wounds.qc:47
-float VR_Wound_Takes (int e)
+float VR_Wound_Takes (Ent e)
 {
 	const FnFrame frame (fnum::VR_Wound_Takes);
 	float t0;
@@ -82,7 +82,7 @@ float VR_Wound_Takes (int e)
 }
 
 // vr_wounds.qc:56
-float VR_Wound_TakesHit (int e)
+float VR_Wound_TakesHit (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Wound_TakesHit);
@@ -110,7 +110,7 @@ float VR_Wound_TakesHit (int e)
 }
 
 // vr_wounds.qc:61
-float VR_Wound_CleanFlag (int e)
+float VR_Wound_CleanFlag (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Wound_CleanFlag);
@@ -128,7 +128,7 @@ float VR_Wound_CleanFlag (int e)
 }
 
 // vr_wounds.qc:67
-float VR_Wound_LiquidTop (int e)
+float VR_Wound_LiquidTop (Ent e)
 {
 	QCPP_ENTERF(3869);
 	glm::vec3 top, at;
@@ -147,7 +147,7 @@ float VR_Wound_LiquidTop (int e)
 }
 
 // vr_wounds.qc:79
-void VR_Wound_Pellet (int e, glm::vec3 at, glm::vec3 dir, float damage)
+void VR_Wound_Pellet (Ent e, glm::vec3 at, glm::vec3 dir, float damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Wound_Pellet);
@@ -181,12 +181,12 @@ void VR_Wound_Pellet (int e, glm::vec3 at, glm::vec3 dir, float damage)
 	// woundevent(e, at, normalize(dir), QVR_WOUND_SHOT + VR_Wound_CleanFlag(e) + precise, damage, 1);
 	v0 = qbi::normalize(dir);
 	F(OFS_RETURN) = qc::VR_Wound_CleanFlag(e);
-	bi::woundevent (Ent (e), at, v0, (G->TRUE_ + F(OFS_RETURN)) + precise, damage, 1.0f);
+	bi::woundevent (e, at, v0, (G->TRUE_ + F(OFS_RETURN)) + precise, damage, 1.0f);
 	// };
 }
 
 // vr_wounds.qc:97
-void VR_Wound_Hit (int targ, int inflictor, int attacker, float take)
+void VR_Wound_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Wound_Hit);
@@ -198,7 +198,7 @@ void VR_Wound_Hit (int targ, int inflictor, int attacker, float take)
 	if (take > 0.0f && qc::VR_Hit_Bleeds(inflictor, attacker))
 	{
 		// targ.vr_bled_at = time;
-		Ent (targ).set (&qfields::vr_bled_at, G->time);
+		targ.set (&qfields::vr_bled_at, G->time);
 	}
 	// if(take > 0 && !targ.vr_bloodied && VR_Hit_Bleeds(inflictor, attacker))
 	t0 = take > 0.0f;
@@ -214,7 +214,7 @@ void VR_Wound_Hit (int targ, int inflictor, int attacker, float take)
 	if (t0 && F(OFS_RETURN))
 	{
 		// targ.vr_bloodied = TRUE;
-		Ent (targ).set (&qfields::vr_bloodied, G->TRUE_);
+		targ.set (&qfields::vr_bloodied, G->TRUE_);
 		// if(cvar_hget(cvarh_vr_knockdown_debug))
 		t0 = qbi::cvar_hget(G->cvarh_vr_knockdown_debug) != 0.0f;
 		if (QI(t0))
@@ -248,7 +248,7 @@ void VR_Wound_Hit (int targ, int inflictor, int attacker, float take)
 	// vector mid = (targ.absmin + targ.absmax) * 0.5;
 	mid = (E(targ)->absmin + E(targ)->absmax) * 0.5f;
 	// if(inflictor == world)
-	if (inflictor == G->world.ofs ())
+	if (inflictor == G->world)
 	{
 		// if(VR_Dummy_Clean(targ))
 		t0 = qc::VR_Dummy_Clean(targ) != 0.0f;
@@ -281,7 +281,7 @@ void VR_Wound_Hit (int targ, int inflictor, int attacker, float take)
 				ternary = G->FL_CLIENT_;
 				// min(255, take), level);
 			}
-			bi::woundevent (Ent (targ), surf, glm::vec3(0.0f, 0.0f, -1.0f), ternary, qbi::min_(255.0f, take), level);
+			bi::woundevent (targ, surf, glm::vec3(0.0f, 0.0f, -1.0f), ternary, qbi::min_(255.0f, take), level);
 		}
 		// return;
 		return;
@@ -479,12 +479,12 @@ void VR_Wound_Hit (int targ, int inflictor, int attacker, float take)
 	v0 = qbi::normalize(dir);
 	t0 = kind + qc::VR_Wound_CleanFlag(targ);
 	t0 = t0 + precise;
-	bi::woundevent (Ent (targ), org, v0, t0, qbi::min_(255.0f, take), extra);
+	bi::woundevent (targ, org, v0, t0, qbi::min_(255.0f, take), extra);
 	// };
 }
 
 // vr_wounds.qc:226
-void VR_Wound_Slam (int targ, glm::vec3 xAt, glm::vec3 xDir, float xTake, float xHand)
+void VR_Wound_Slam (Ent targ, glm::vec3 xAt, glm::vec3 xDir, float xTake, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Wound_Slam);
@@ -520,7 +520,7 @@ void VR_Wound_Slam (int targ, glm::vec3 xAt, glm::vec3 xDir, float xTake, float 
 	{
 		ternary = 0.0f;
 	}
-	bi::woundevent (Ent (targ), xAt, v0, t0, t2, 1.0f + ternary);
+	bi::woundevent (targ, xAt, v0, t0, t2, 1.0f + ternary);
 	// };
 }
 
@@ -542,18 +542,18 @@ void VR_Wounds_Frame ()
 		// e.vr_wound_liquid_next = time + 0.25;
 		Ent (e).set (&qfields::vr_wound_liquid_next, G->time + 0.25f);
 		// if(!VR_Dummy_Clean(e))
-		t1 = qc::VR_Dummy_Clean(e);
+		t1 = qc::VR_Dummy_Clean(Ent (e));
 		if (!QI(t1))
 		{
 			// float level = VR_Wound_Level(e);
-			level = qc::VR_Wound_Level(e);
+			level = qc::VR_Wound_Level(Ent (e));
 			// if(level > 0)
 			if (level > 0.0f)
 			{
 				// vector at = (e.absmin + e.absmax) * 0.5;
 				at = (E(e)->absmin + E(e)->absmax) * 0.5f;
 				// at_z = VR_Wound_LiquidTop(e);
-				at.z = qc::VR_Wound_LiquidTop(e);
+				at.z = qc::VR_Wound_LiquidTop(Ent (e));
 				// woundevent(e, at, '0 0 -1', QVR_WOUND_WATER, 0, vr_wound_liquid == CONTENT_WATER ? 0 : (vr_wound_liquid == CONTENT_SLIME ? 1 : 2));
 				if (G->vr_wound_liquid == G->CONTENT_WATER_)
 				{
@@ -588,44 +588,44 @@ namespace qct
 void VR_Wound_Level ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Wound_Level (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_Wound_Level (Ent (I(OFS_PARM0)));
 }
 void VR_Wound_Takes ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Wound_Takes (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_Wound_Takes (Ent (I(OFS_PARM0)));
 }
 void VR_Wound_TakesHit ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Wound_TakesHit (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_Wound_TakesHit (Ent (I(OFS_PARM0)));
 }
 void VR_Wound_CleanFlag ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Wound_CleanFlag (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_Wound_CleanFlag (Ent (I(OFS_PARM0)));
 }
 void VR_Wound_LiquidTop ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Wound_LiquidTop (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_Wound_LiquidTop (Ent (I(OFS_PARM0)));
 }
 void VR_Wound_Pellet ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Wound_Pellet (I(OFS_PARM0), QV(OFS_PARM1), QV(OFS_PARM2), F(OFS_PARM3));
+	qc::VR_Wound_Pellet (Ent (I(OFS_PARM0)), QV(OFS_PARM1), QV(OFS_PARM2), F(OFS_PARM3));
 	QCPP_DONEG();
 }
 void VR_Wound_Hit ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Wound_Hit (I(OFS_PARM0), I(OFS_PARM1), I(OFS_PARM2), F(OFS_PARM3));
+	qc::VR_Wound_Hit (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), Ent (I(OFS_PARM2)), F(OFS_PARM3));
 	QCPP_DONEG();
 }
 void VR_Wound_Slam ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Wound_Slam (I(OFS_PARM0), QV(OFS_PARM1), QV(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4));
+	qc::VR_Wound_Slam (Ent (I(OFS_PARM0)), QV(OFS_PARM1), QV(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4));
 	QCPP_DONEG();
 }
 void VR_Wounds_Frame ()

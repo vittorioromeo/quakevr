@@ -50,7 +50,7 @@ namespace qc
 {
 
 // vr_ad_stealth.qc:7
-float VR_AD_StealthKind (int m)
+float VR_AD_StealthKind (Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_StealthKind);
@@ -112,7 +112,7 @@ float VR_AD_StealthKind (int m)
 }
 
 // vr_ad_stealth.qc:26
-float VR_AD_StealthPassive (int m)
+float VR_AD_StealthPassive (Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_StealthPassive);
@@ -141,7 +141,7 @@ void VR_AD_StealthAnim (float xWalking)
 }
 
 // vr_ad_stealth.qc:42
-int VR_AD_StealthPath (int m)
+int VR_AD_StealthPath (Ent m)
 {
 	const FnFrame frame (fnum::VR_AD_StealthPath);
 	// return m.ad_movetarget;
@@ -149,16 +149,16 @@ int VR_AD_StealthPath (int m)
 }
 
 // vr_ad_stealth.qc:47
-void VR_AD_StealthSetPath (int m, int xPath)
+void VR_AD_StealthSetPath (Ent m, Ent xPath)
 {
 	const FnFrame frame (fnum::VR_AD_StealthSetPath);
 	// m.ad_movetarget = xPath;
-	Ent (m).set (&qfields::ad_movetarget, Ent (xPath));
+	m.set (&qfields::ad_movetarget, xPath);
 	// };
 }
 
 // vr_ad_stealth.qc:52
-float VR_AD_StealthOnPath (int m)
+float VR_AD_StealthOnPath (Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_StealthOnPath);
@@ -184,7 +184,7 @@ void VR_AD_StealthFound ()
 }
 
 // vr_ad_stealth.qc:62
-void VR_AD_StealthVoice (int m)
+void VR_AD_StealthVoice (Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_StealthVoice);
@@ -192,21 +192,21 @@ void VR_AD_StealthVoice (int m)
 	if (QI(QCPP_SNE(E(m)->ad_idle_sound, QSTR(53425, ""))))
 	{
 		// sound(m, CHAN_VOICE, m.ad_idle_sound, 0.7, ATTN_NORM);
-		qc::sound(m, G->VR_ATT_DAGGER_, QI(E(m)->ad_idle_sound.bits ()), 0.699999988f, G->TRUE_);
+		qc::sound(m, G->VR_ATT_DAGGER_, E(m)->ad_idle_sound, 0.699999988f, G->TRUE_);
 	}
 	// };
 }
 
 // vr_ad_stealth.qc:70
-void VR_AD_StealthTestReset (int m)
+void VR_AD_StealthTestReset (Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_StealthTestReset);
 	// m.ad_oldenemy = m.ad_movetarget = world;
-	Ent (m).set (&qfields::ad_movetarget, G->world);
-	Ent (m).set (&qfields::ad_oldenemy, G->world);
+	m.set (&qfields::ad_movetarget, G->world);
+	m.set (&qfields::ad_oldenemy, G->world);
 	// m.ad_pausetime = 99999999;
-	Ent (m).set (&qfields::ad_pausetime, 100000000.0f);
+	m.set (&qfields::ad_pausetime, 100000000.0f);
 	// ad_sight_entity = ad_sightgroup_entity = world;
 	G->ad_sightgroup_entity = G->world;
 	G->ad_sight_entity = G->world;
@@ -251,7 +251,7 @@ float VR_AD_StealthTick ()
 }
 
 // vr_ad_stealth.qc:95
-float VR_AD_StealthSight (int client)
+float VR_AD_StealthSight (Ent client)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_StealthSight);
@@ -270,7 +270,7 @@ float VR_AD_StealthSight (int client)
 		return 0.0f;
 	}
 	// return !(client == ad_sight_entity && ad_sight_entity_time >= time - 0.1 && !(self.spawnflags & ad_MON_AMBUSH));
-	t0 = QI(client == G->ad_sight_entity.ofs ());
+	t0 = QI(client == G->ad_sight_entity);
 	if (t0)
 	{
 		t1 = G->ad_sight_entity_time >= (G->time - 0.100000001f);
@@ -284,7 +284,7 @@ float VR_AD_StealthSight (int client)
 }
 
 // vr_ad_stealth.qc:104
-float VR_AD_StealthSee (int client)
+float VR_AD_StealthSee (Ent client)
 {
 	const FnFrame frame (fnum::VR_AD_StealthSee);
 	// return VR_Stealth_See(client);
@@ -345,12 +345,12 @@ namespace qct
 void VR_AD_StealthKind ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_AD_StealthKind (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_AD_StealthKind (Ent (I(OFS_PARM0)));
 }
 void VR_AD_StealthPassive ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_AD_StealthPassive (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_AD_StealthPassive (Ent (I(OFS_PARM0)));
 }
 void VR_AD_StealthAnim ()
 {
@@ -361,18 +361,18 @@ void VR_AD_StealthAnim ()
 void VR_AD_StealthPath ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AD_StealthPath (I(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_AD_StealthPath (Ent (I(OFS_PARM0)));
 }
 void VR_AD_StealthSetPath ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_AD_StealthSetPath (I(OFS_PARM0), I(OFS_PARM1));
+	qc::VR_AD_StealthSetPath (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
 	QCPP_DONEG();
 }
 void VR_AD_StealthOnPath ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_AD_StealthOnPath (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_AD_StealthOnPath (Ent (I(OFS_PARM0)));
 }
 void VR_AD_StealthFound ()
 {
@@ -383,13 +383,13 @@ void VR_AD_StealthFound ()
 void VR_AD_StealthVoice ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_AD_StealthVoice (I(OFS_PARM0));
+	qc::VR_AD_StealthVoice (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_AD_StealthTestReset ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_AD_StealthTestReset (I(OFS_PARM0));
+	qc::VR_AD_StealthTestReset (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_AD_StealthTestUse ()
@@ -406,12 +406,12 @@ void VR_AD_StealthTick ()
 void VR_AD_StealthSight ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_AD_StealthSight (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_AD_StealthSight (Ent (I(OFS_PARM0)));
 }
 void VR_AD_StealthSee ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_AD_StealthSee (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_AD_StealthSee (Ent (I(OFS_PARM0)));
 }
 void VR_AD_StealthHostile ()
 {

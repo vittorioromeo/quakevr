@@ -245,7 +245,7 @@ void VR_Clash_Row (float xA, float xB)
 }
 
 // vr_ownclash.qc:164
-float VR_Clash_Fx (int xSrc, float xA, float xB, glm::vec3 xAt, glm::vec3 xDir, float xAmount, float xVol, float xMost)
+float VR_Clash_Fx (Ent xSrc, float xA, float xB, glm::vec3 xAt, glm::vec3 xDir, float xAmount, float xVol, float xMost)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Clash_Fx);
@@ -292,13 +292,13 @@ float VR_Clash_Fx (int xSrc, float xA, float xB, glm::vec3 xAt, glm::vec3 xDir, 
 	if (QCPP_SNE(G->vr_clash_snd, QSTR(53425, "")) && (vol > 0.0f))
 	{
 		// sound(xSrc, CHAN_AUTO, vr_clash_snd, vol, ATTN_NORM);
-		qc::sound(xSrc, G->cVR_OffHand, G->vr_clash_snd.id (), vol, G->TRUE_);
+		qc::sound(xSrc, G->cVR_OffHand, G->vr_clash_snd, vol, G->TRUE_);
 	}
 	// if(vr_clash_rtink && vol > 0)
 	if (G->vr_clash_rtink && (vol > 0.0f))
 	{
 		// sound(xSrc, CHAN_AUTO, "weapons/tink1.wav", min(1, vol * 0.7), ATTN_NORM);
-		qc::sound(xSrc, G->cVR_OffHand, QSTR(54603, "weapons/tink1.wav"), qbi::min_(1.0f, vol * 0.699999988f), G->TRUE_);
+		qc::sound(xSrc, G->cVR_OffHand, QSTRS(54603, "weapons/tink1.wav"), qbi::min_(1.0f, vol * 0.699999988f), G->TRUE_);
 	}
 	// return sent;
 	return sent;
@@ -490,7 +490,7 @@ void VR_Clash_Lines ()
 			t0 = 20.0f * qbi::min_(2.0f, speed / 3.0f);
 			amount = t0 * qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_clash_sparks));
 			// float sent = VR_Clash_Fx(self, xMa, xMb, x, dir, amount, vol, 4);
-			sent = qc::VR_Clash_Fx(G->self.ofs (), xMa, xMb, x, dir, amount, vol, 4.0f);
+			sent = qc::VR_Clash_Fx(G->self, xMa, xMb, x, dir, amount, vol, 4.0f);
 			// vr_clash_n = vr_clash_n + 1;
 			G->vr_clash_n = G->vr_clash_n + 1.0f;
 			// if(sent > 0)
@@ -782,7 +782,7 @@ void VR_Clash_Row ()
 void VR_Clash_Fx ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Clash_Fx (I(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2), QV(OFS_PARM3), QV(OFS_PARM4), F(OFS_PARM5), F(OFS_PARM6), F(OFS_PARM7));
+	F(OFS_RETURN) = qc::VR_Clash_Fx (Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2), QV(OFS_PARM3), QV(OFS_PARM4), F(OFS_PARM5), F(OFS_PARM6), F(OFS_PARM7));
 }
 void VR_Clash_On ()
 {

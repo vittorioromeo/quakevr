@@ -214,11 +214,11 @@ int VR_AM_UiWeaponName (float code)
 		return QSTR(68118, "Plasma Gun");
 	}
 	// return VR_AG_NameOf(vr_ag_dec_wid, vr_ag_dec_flags, world);
-	return qc::VR_AG_NameOf(G->vr_ag_dec_wid, G->vr_ag_dec_flags, G->world.ofs ());
+	return qc::VR_AG_NameOf(G->vr_ag_dec_wid, G->vr_ag_dec_flags, G->world);
 }
 
 // vr_armedmon_ui.qc:76
-int VR_AM_UiProp (int g_, float code)
+int VR_AM_UiProp (Ent g_, float code)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_UiProp);
@@ -228,9 +228,9 @@ int VR_AM_UiProp (int g_, float code)
 	// entity p = spawn();
 	p = bi::spawn ().ofs ();
 	// p.classname = "vr_am_ghost";
-	Ent (p).set (&qfields::classname, game::Str (QSTR(72405, "vr_am_ghost")));
+	Ent (p).set (&qfields::classname, QSTRS(72405, "vr_am_ghost"));
 	// p.owner = g;
-	Ent (p).set (&qfields::owner, Ent (g_));
+	Ent (p).set (&qfields::owner, g_);
 	// p.weapon = vr_ag_dec_wid;
 	Ent (p).set (&qfields::weapon, G->vr_ag_dec_wid);
 	// p.weaponflags = vr_ag_dec_flags;
@@ -247,7 +247,7 @@ int VR_AM_UiProp (int g_, float code)
 		// m = AD_VRModelName(p.weapon); // (an upgrade's: AD_WeaponModel's, with no record made for it)
 		m = qc::AD_VRModelName(E(p)->weapon);
 		// AD_EnsureVRModel(m);
-		qc::AD_EnsureVRModel(m);
+		qc::AD_EnsureVRModel(Str (m));
 	}
 	// precache_model(m);
 	bi::precache_model (Str (m));
@@ -265,9 +265,9 @@ float VR_AM_UiGhost (float k, float code, float code2)
 	float w1, ternary, w2, ternary_77505, keep, ternary_77510, t0;
 	int g_, p, pl;
 	// vr_am_ui_model1 = "";
-	G->vr_am_ui_model1 = game::Str (QSTR(53425, ""));
+	G->vr_am_ui_model1 = QSTRS(53425, "");
 	// vr_am_ui_model2 = "";
-	G->vr_am_ui_model2 = game::Str (QSTR(53425, ""));
+	G->vr_am_ui_model2 = QSTRS(53425, "");
 	// float w1 = code > 0 ? VR_AM_UiWeapon(k, code) : 0;
 	if (code > 0.0f)
 	{
@@ -301,7 +301,7 @@ float VR_AM_UiGhost (float k, float code, float code2)
 	// entity g = spawn();
 	g_ = bi::spawn ().ofs ();
 	// g.classname = "vr_am_ghost";
-	Ent (g_).set (&qfields::classname, game::Str (QSTR(72405, "vr_am_ghost")));
+	Ent (g_).set (&qfields::classname, QSTRS(72405, "vr_am_ghost"));
 	// g.vr_ag_kind = k;
 	Ent (g_).set (&qfields::vr_ag_kind, k);
 	// precache_model(vr_am_model);
@@ -313,7 +313,7 @@ float VR_AM_UiGhost (float k, float code, float code2)
 	// setorigin(g, '0 0 0');
 	bi::setorigin (Ent (g_), glm::vec3(0.0f, 0.0f, 0.0f));
 	// entity p = VR_AM_UiProp(g, code);
-	p = qc::VR_AM_UiProp(g_, code);
+	p = qc::VR_AM_UiProp(Ent (g_), code);
 	// g.vr_ag_prop = p;
 	Ent (g_).set (&qfields::vr_ag_prop, Ent (p));
 	// g.vr_ag_wid = p.weapon;
@@ -327,7 +327,7 @@ float VR_AM_UiGhost (float k, float code, float code2)
 	if (QI(t0))
 	{
 		// pl = VR_AM_UiProp(g, code2);
-		pl = qc::VR_AM_UiProp(g_, code2);
+		pl = qc::VR_AM_UiProp(Ent (g_), code2);
 		// pl.vr_ag_left = 1;
 		Ent (pl).set (&qfields::vr_ag_left, 1.0f);
 		// g.vr_ag_prop2 = pl;
@@ -348,7 +348,7 @@ float VR_AM_UiGhost (float k, float code, float code2)
 	// vr_agp_quiet = 1;
 	G->vr_agp_quiet = 1.0f;
 	// VR_AGP_Pose(g, p);
-	qc::VR_AGP_Pose(g_, p);
+	qc::VR_AGP_Pose(Ent (g_), Ent (p));
 	// vr_agp_quiet = 0;
 	G->vr_agp_quiet = 0.0f;
 	// frametime = keep;
@@ -480,7 +480,7 @@ void VR_AM_UiWeaponName ()
 void VR_AM_UiProp ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AM_UiProp (I(OFS_PARM0), F(OFS_PARM1));
+	I(OFS_RETURN) = qc::VR_AM_UiProp (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 }
 void VR_AM_UiGhost ()
 {

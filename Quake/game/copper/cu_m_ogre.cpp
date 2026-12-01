@@ -224,13 +224,13 @@ void cu_OgreGrenadeTouch ()
 		if (QCPP_SEQ(E(G->other)->cu_type, QSTR(55627, "zombie")))
 		{
 			// cu_T_Damage (other, self, self.cu_trueowner, other.health + 25);
-			qc::cu_T_Damage(G->other.ofs (), G->self.ofs (), QI(E(G->self)->cu_trueowner.bits ()), E(G->other)->health + 25.0f, 0.0f);
+			qc::cu_T_Damage(G->other, G->self, Ent (QI(E(G->self)->cu_trueowner.bits ())), E(G->other)->health + 25.0f, 0.0f);
 			// else if (other.cu_type == "explobox")
 		}
 		else if (QCPP_SEQ(E(G->other)->cu_type, QSTR(75710, "explobox")))
 		{
 			// cu_T_Damage (other, self, self.cu_trueowner, 24);
-			qc::cu_T_Damage(G->other.ofs (), G->self.ofs (), QI(E(G->self)->cu_trueowner.bits ()), 24.0f, 0.0f);
+			qc::cu_T_Damage(G->other, G->self, Ent (QI(E(G->self)->cu_trueowner.bits ())), 24.0f, 0.0f);
 		}
 		// cu_OgreGrenadeExplode();
 		qc::cu_OgreGrenadeExplode();
@@ -240,7 +240,7 @@ void cu_OgreGrenadeTouch ()
 	// cu_GrenadeHandlePhysics();
 	qc::cu_GrenadeHandlePhysics();
 	// sound (self, cu_CHAN_VOICE, "weapons/bounce.wav", 1, cu_ATTN_NORM); // bounce sound
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(54643, "weapons/bounce.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(54643, "weapons/bounce.wav"), 1.0f, G->TRUE_);
 	// if (self.velocity == '0 0 0')
 	if (qveq(E(G->self)->velocity, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
@@ -314,7 +314,7 @@ void cu_OgreFireGrenade ()
 	// self.effects = self.effects | cu_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// sound (self, cu_CHAN_WEAPON, "weapons/grenade.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(56878, "weapons/grenade.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(56878, "weapons/grenade.wav"), 1.0f, G->TRUE_);
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// cu_gorg = self.origin + v_forward * 16;
@@ -357,7 +357,7 @@ void cu_chainsaw (float cu_side)
 		return;
 	}
 	// if (!cu_CanDamage (self.enemy, self.origin))
-	t0 = QI(qc::cu_CanDamage(QI(E(G->self)->enemy.bits ()), E(G->self)->origin));
+	t0 = QI(qc::cu_CanDamage(Ent (QI(E(G->self)->enemy.bits ())), E(G->self)->origin));
 	if (!t0)
 	{
 		// return;
@@ -385,7 +385,7 @@ void cu_chainsaw (float cu_side)
 	t0 = QI(QF(t0) + qbi::random());
 	cu_ldmg = QF(t0) * 4.0f;
 	// cu_T_Damage (self.enemy, self, self, cu_ldmg, cu_DMGTYPE_MELEE);
-	qc::cu_T_Damage(QI(E(G->self)->enemy.bits ()), G->self.ofs (), G->self.ofs (), cu_ldmg, G->FL_CLIENT_);
+	qc::cu_T_Damage(Ent (QI(E(G->self)->enemy.bits ())), G->self, G->self, cu_ldmg, G->FL_CLIENT_);
 	// if (cu_side)
 	if (cu_side != 0.0f)
 	{
@@ -461,7 +461,7 @@ void cu_ogre_stand5 ()
 	if (t0)
 	{
 		// sound (self, cu_CHAN_VOICE, "ogre/ogidle.wav", 1, cu_ATTN_IDLE);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55578, "ogre/ogidle.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55578, "ogre/ogidle.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// cu_ai_stand();
 	qc::cu_ai_stand();
@@ -543,7 +543,7 @@ void cu_ogre_walk3 ()
 	if (t0)
 	{
 		// sound (self, cu_CHAN_VOICE, "ogre/ogidle.wav", 1, cu_ATTN_IDLE);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55578, "ogre/ogidle.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55578, "ogre/ogidle.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// }
 }
@@ -583,7 +583,7 @@ void cu_ogre_walk6 ()
 	if (t0)
 	{
 		// sound (self, cu_CHAN_VOICE, "ogre/ogdrag.wav", 1, cu_ATTN_IDLE);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(53625, "ogre/ogdrag.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(53625, "ogre/ogdrag.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// }
 }
@@ -700,7 +700,7 @@ void cu_ogre_run1 ()
 	if (qbi::random() < 0.200000003f && G->time > E(G->self)->cu_show_hostile)
 	{
 		// sound (self, cu_CHAN_VOICE, "ogre/ogidle2.wav", 1, cu_ATTN_IDLE);
-		qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55579, "ogre/ogidle2.wav"), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55579, "ogre/ogidle2.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// }
 }
@@ -784,7 +784,7 @@ void cu_ogre_swing1 ()
 	QCPP_STATE(33.0f, G->cu_ogre_swing2);
 	qc::cu_ai_charge (11.0f);
 	// sound (self, cu_CHAN_WEAPON, "ogre/ogsawatk.wav", 1, cu_ATTN_NORM);
-	qc::sound (G->self.ofs (), G->TRUE_, QSTR(55581, "ogre/ogsawatk.wav"), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->TRUE_, QSTRS(55581, "ogre/ogsawatk.wav"), 1.0f, G->TRUE_);
 	// }
 }
 
@@ -928,7 +928,7 @@ void cu_ogre_smash1 ()
 	QCPP_STATE(47.0f, G->cu_ogre_smash2);
 	qc::cu_ai_charge (6.0f);
 	// sound (self, cu_CHAN_WEAPON, "ogre/ogsawatk.wav", 1, cu_ATTN_NORM);
-	qc::sound (G->self.ofs (), G->TRUE_, QSTR(55581, "ogre/ogsawatk.wav"), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->TRUE_, QSTRS(55581, "ogre/ogsawatk.wav"), 1.0f, G->TRUE_);
 	// }
 }
 
@@ -1122,7 +1122,7 @@ void cu_ogre_nail5 ()
 	// void() cu_ogre_nail5 =[ $shoot4,  cu_ogre_nail6 ] {cu_ai_face(); cu_ai_check_refire(cu_ogre_nail6l);}
 	QCPP_STATE(64.0f, G->cu_ogre_nail6);
 	qc::cu_ai_face ();
-	qc::cu_ai_check_refire (G->cu_ogre_nail6l.num ());
+	qc::cu_ai_check_refire (G->cu_ogre_nail6l);
 }
 
 // copper/cu_m_ogre.qc:283
@@ -1172,12 +1172,12 @@ float cu_OgreCheckAttack ()
 	t0 = G->cu_enemy_range == G->cVR_OffHand;
 	if (QI(t0))
 	{
-		F(OFS_RETURN) = qc::cu_z_overlap(QI(self->enemy.bits ()));
+		F(OFS_RETURN) = qc::cu_z_overlap(self->enemy);
 	}
 	if (t0 && F(OFS_RETURN))
 	{
 		// if (cu_CanDamage (self.enemy, self.origin))
-		t0 = qc::cu_CanDamage(QI(self->enemy.bits ()), self->origin) != 0.0f;
+		t0 = qc::cu_CanDamage(self->enemy, self->origin) != 0.0f;
 		if (QI(t0))
 		{
 			// self.cu_attack_state = cu_AS_MELEE;
@@ -1199,7 +1199,7 @@ float cu_OgreCheckAttack ()
 		return 0.0f;
 	}
 	// if (cu_has_invis(self.enemy))
-	t0 = qc::cu_has_invis(QI(self->enemy.bits ())) != 0.0f;
+	t0 = qc::cu_has_invis(self->enemy) != 0.0f;
 	if (QI(t0))
 	{
 		// if (random() < 0.2)
@@ -1653,7 +1653,7 @@ void cu_ogre_paine15 ()
 }
 
 // copper/cu_m_ogre.qc:392
-void cu_ogre_pain (int, float)
+void cu_ogre_pain (Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_pain);
@@ -1666,7 +1666,7 @@ void cu_ogre_pain (int, float)
 		return;
 	}
 	// sound (self, cu_CHAN_VOICE, "ogre/ogpain1.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55580, "ogre/ogpain1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55580, "ogre/ogpain1.wav"), 1.0f, G->TRUE_);
 	// cu_r = random();
 	cu_r = qbi::random();
 	// if (cu_skill == 3)
@@ -1956,14 +1956,14 @@ void cu_ogre_die ()
 	if (self->health < -80.0f)
 	{
 		// cu_Gib ("progs/h_ogre.mdl", self.health);
-		qc::cu_Gib(QSTR(53709, "progs/h_ogre.mdl"), self->health);
+		qc::cu_Gib(QSTRS(53709, "progs/h_ogre.mdl"), self->health);
 		// cu_ogre_dropammo();
 		qc::cu_ogre_dropammo();
 		// return;
 		return;
 	}
 	// sound (self, cu_CHAN_VOICE, "ogre/ogdth.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(55577, "ogre/ogdth.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55577, "ogre/ogdth.wav"), 1.0f, G->TRUE_);
 	// if (random() < 0.5)
 	t0 = qbi::random() < 0.5f;
 	if (QI(t0))
@@ -2003,9 +2003,9 @@ void cu_monster_ogre_spawn ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_ogre_spawn);
 	// self.classname = "monster_ogre";
-	game::self ().set (&qfields::classname, game::Str (QSTR(53624, "monster_ogre")));
+	game::self ().set (&qfields::classname, QSTRS(53624, "monster_ogre"));
 	// self.cu_type = "ogre";
-	game::self ().set (&qfields::cu_type, game::Str (QSTR(55674, "ogre")));
+	game::self ().set (&qfields::cu_type, QSTRS(55674, "ogre"));
 	// self.solid = cu_SOLID_SLIDEBOX;
 	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// setmodel (self, "progs/ogre.mdl");
@@ -2034,7 +2034,7 @@ void cu_monster_ogre_spawn ()
 	if (QCPP_SEQ(E(G->self)->deathtype, G->cu_string_null))
 	{
 		// self.deathtype = "was destroyed by an Ogre";
-		game::self ().set (&qfields::deathtype, game::Str (QSTR(76045, "was destroyed by an Ogre")));
+		game::self ().set (&qfields::deathtype, QSTRS(76045, "was destroyed by an Ogre"));
 	}
 	// cu_walkmonster_start();
 	qc::cu_walkmonster_start();
@@ -2047,7 +2047,7 @@ void cu_monster_ogre_spawner ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_ogre_spawner);
 	// void() cu_monster_ogre_spawner = {cu_mon_spawner_use(cu_monster_ogre_spawn);}
-	qc::cu_mon_spawner_use (G->cu_monster_ogre_spawn.num ());
+	qc::cu_mon_spawner_use (G->cu_monster_ogre_spawn);
 }
 
 /*cu:QUAKED monster_ogre (1 0 0) (-32 -32 -24) (32 32 40) AMBUSH ? ? ? TRIGGERED NOTFOG NOTELEFRAG INSTAWAKE
@@ -2117,7 +2117,7 @@ void cu_monster_ogre ()
 	// setsize (self, cu_VEC_HULL2_MIN, '32 32 40');
 	bi::setsize (G->self, G->VEC_HULL2_MIN_, glm::vec3(32.0f, 32.0f, 40.0f));
 	// if ( cu_monster_spawnsetup( cu_monster_ogre_spawner ) ) return;
-	t0 = qc::cu_monster_spawnsetup(G->cu_monster_ogre_spawner.num ()) != 0.0f;
+	t0 = qc::cu_monster_spawnsetup(G->cu_monster_ogre_spawner) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -2871,7 +2871,7 @@ void cu_ogre_paine15 ()
 void cu_ogre_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_ogre_pain (I(OFS_PARM0), F(OFS_PARM1));
+	qc::cu_ogre_pain (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void cu_ogre_die1 ()

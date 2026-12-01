@@ -57,7 +57,7 @@ void fish_start ()
 		// n.angles = self.angles;
 		Ent (n).set (&qfields::angles, E(G->self)->angles);
 		// n.classname = "monster_fish";
-		Ent (n).set (&qfields::classname, game::Str (QSTR(53523, "monster_fish")));
+		Ent (n).set (&qfields::classname, QSTRS(53523, "monster_fish"));
 		// n.spawnflags = self.spawnflags;
 		Ent (n).set (&qfields::spawnflags, E(G->self)->spawnflags);
 		// n.target = self.target;

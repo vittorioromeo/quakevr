@@ -67,19 +67,18 @@ void ad_SUB_Remove ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_SUB_Remove);
 	// void() ad_SUB_Remove = {remove(self);};
-	I(OFS_PARM0) = G->self.ofs ();
-	QCPP_BUILTIN(444432, 1, 14); // remove
+	bi::remove (G->self);
 }
 
 // ad/ad_subs.qc:10
-void ad_SUB_Null_pain (int, int, float)
+void ad_SUB_Null_pain (Ent, Ent, float)
 {
 	const FnFrame frame (fnum::ad_SUB_Null_pain);
 	// void(entity ad_inflictor, entity ad_attacker, float ad_damage) ad_SUB_Null_pain = {};
 }
 
 // ad/ad_subs.qc:28
-void ad_TargetMovedir (int ad_targ, float ad_return_target)
+void ad_TargetMovedir (Ent ad_targ, float ad_return_target)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_TargetMovedir);
@@ -109,7 +108,7 @@ void ad_TargetMovedir (int ad_targ, float ad_return_target)
 		}
 		if (E(ad_angle_dest)->ad_bsporigin != 0.0f)
 		{
-			ad_angle_dest_origin = qc::ad_bmodel_origin(ad_angle_dest);
+			ad_angle_dest_origin = qc::ad_bmodel_origin(Ent (ad_angle_dest));
 			// else ad_angle_dest_origin = ad_angle_dest.origin;
 		}
 		else
@@ -136,7 +135,7 @@ void ad_TargetMovedirReturn ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_TargetMovedirReturn);
 	// void() ad_TargetMovedirReturn = { ad_TargetMovedir(self, ad_TRUE); };
-	qc::ad_TargetMovedir (G->self.ofs (), G->TRUE_);
+	qc::ad_TargetMovedir (G->self, G->TRUE_);
 }
 
 // ad/ad_subs.qc:63
@@ -198,7 +197,7 @@ void ad_InitTrigger ()
 	// self.modelindex = 0;
 	self.set (&qfields::modelindex, 0.0f);
 	// self.model = "";   // hide bmodel surface
-	self.set (&qfields::model, game::Str (QSTR(53425, "")));
+	self.set (&qfields::model, QSTRS(53425, ""));
 	// };
 }
 
@@ -281,7 +280,7 @@ void ad_SUB_FacingAngle_Setup (float ad_movetime)
 }
 
 // ad/ad_subs.qc:144
-void ad_SUB_CalcMove (glm::vec3 ad_tdest, float ad_tspeed, int ad_func)
+void ad_SUB_CalcMove (glm::vec3 ad_tdest, float ad_tspeed, game::Fn ad_func)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_SUB_CalcMove);
@@ -296,7 +295,7 @@ void ad_SUB_CalcMove (glm::vec3 ad_tdest, float ad_tspeed, int ad_func)
 		ad_tspeed = 40.0f;
 	}
 	// self.ad_think1 = ad_func;     // Finished moving function
-	self.set (&qfields::ad_think1, game::Fn (ad_func));
+	self.set (&qfields::ad_think1, ad_func);
 	// self.ad_finaldest = ad_tdest;    // Final origin (Overwrite existing values)
 	self.set (&qfields::ad_finaldest, ad_tdest);
 	// self.think = ad_SUB_CalcMoveDone;  // Tidy up function
@@ -397,7 +396,7 @@ void ad_SUB_MoveEntityDone ()
 }
 
 // ad/ad_subs.qc:243
-void ad_SUB_CalcAngleMove (glm::vec3 ad_destangle, float ad_tspeed, int ad_func)
+void ad_SUB_CalcAngleMove (glm::vec3 ad_destangle, float ad_tspeed, game::Fn ad_func)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_SUB_CalcAngleMove);
@@ -421,7 +420,7 @@ void ad_SUB_CalcAngleMove (glm::vec3 ad_destangle, float ad_tspeed, int ad_func)
 	v0 = ad_destdelta * (1.0f / ad_traveltime);
 	self.set (&qfields::avelocity, v0);
 	// self.ad_think1 = ad_func;
-	self.set (&qfields::ad_think1, game::Fn (ad_func));
+	self.set (&qfields::ad_think1, ad_func);
 	// self.finalangle = ad_destangle;
 	self.set (&qfields::finalangle, ad_destangle);
 	// self.think = ad_SUB_CalcAngleMoveDone;
@@ -460,8 +459,7 @@ void ad_DelayThink ()
 	// ad_SUB_UseTargets ();
 	qc::ad_SUB_UseTargets ();
 	// remove(self);
-	I(OFS_PARM0) = G->self.ofs ();
-	QCPP_BUILTIN(444753, 1, 14); // remove
+	bi::remove (G->self);
 	// };
 }
 
@@ -496,7 +494,7 @@ void ad_SUB_UseTargets ()
 			// if (self.ad_bsporigin) dprint(vtos(ad_bmodel_origin(self)));
 			if (E(G->self)->ad_bsporigin != 0.0f)
 			{
-				bi::dprint (bi::vtos (qc::ad_bmodel_origin(G->self.ofs ())));
+				bi::dprint (bi::vtos (qc::ad_bmodel_origin(G->self)));
 				// else dprint(vtos(self.origin));
 			}
 			else
@@ -524,7 +522,7 @@ void ad_SUB_UseTargets ()
 		// ad_t = spawn();
 		ad_t = bi::spawn ().ofs ();
 		// ad_t.classname = "DelayedUse";
-		Ent (ad_t).set (&qfields::classname, game::Str (QSTR(54049, "DelayedUse")));
+		Ent (ad_t).set (&qfields::classname, QSTRS(54049, "DelayedUse"));
 		// ad_t.ad_classtype = ad_CT_TRIGRELAYDELAY;
 		Ent (ad_t).set (&qfields::ad_classtype, G->ad_CT_TRIGRELAYDELAY);
 		// ad_t.owner = self;
@@ -574,18 +572,18 @@ void ad_SUB_UseTargets ()
 			// WriteByte (ad_MSG_ALL, ad_SVC_CENTERPRINT);
 			qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_CELLS_);
 			// WriteString (ad_MSG_ALL, self.message);
-			qc::WriteString(G->VR_ATT_DAGGER_, QI(E(G->self)->message.bits ()));
+			qc::WriteString(G->VR_ATT_DAGGER_, game::Str (QI(E(G->self)->message.bits ())));
 			// else ad_centerprint (ad_activator, self.message);
 		}
 		else
 		{
-			qc::ad_centerprint(G->ad_activator.ofs (), QI(E(G->self)->message.bits ()));
+			qc::ad_centerprint(G->ad_activator, game::Str (QI(E(G->self)->message.bits ())));
 			// if (self.noise == "")
 		}
 		if (QCPP_SEQ(E(G->self)->noise, QSTR(53425, "")))
 		{
 			// sound (ad_activator, ad_CHAN_VOICE, ad_SOUND_TALK, 1, ad_ATTN_NORM);
-			qc::sound(G->ad_activator.ofs (), G->VR_ATT_DAGGER_, G->ad_SOUND_TALK, 1.0f, G->TRUE_);
+			qc::sound(G->ad_activator, G->VR_ATT_DAGGER_, game::Str (G->ad_SOUND_TALK), 1.0f, G->TRUE_);
 		}
 		// if (self.killtarget != "") {
 	}
@@ -777,7 +775,7 @@ void ad_SUB_AttackFinished (float ad_normal)
 }
 
 // ad/ad_subs.qc:509
-void ad_SUB_CheckRefire (int ad_thinkst)
+void ad_SUB_CheckRefire (game::Fn ad_thinkst)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_SUB_CheckRefire);
@@ -794,7 +792,7 @@ void ad_SUB_CheckRefire (int ad_thinkst)
 		return;
 	}
 	// if (!ad_visible (self.enemy)) return;
-	t0 = qc::ad_visible(QI(self->enemy.bits ()));
+	t0 = qc::ad_visible(self->enemy);
 	if (!QI(t0))
 	{
 		return;
@@ -802,7 +800,7 @@ void ad_SUB_CheckRefire (int ad_thinkst)
 	// self.cnt = 1;
 	self.set (&qfields::cnt, 1.0f);
 	// self.think = ad_thinkst;
-	self.set (&qfields::think, game::Fn (ad_thinkst));
+	self.set (&qfields::think, ad_thinkst);
 	// };
 }
 
@@ -819,30 +817,30 @@ void ad_play_teleport ()
 	// if (self.lip < 1) self.noise = "misc/r_tele1.wav";
 	if (self->lip < 1.0f)
 	{
-		self.set (&qfields::noise, game::Str (QSTR(56854, "misc/r_tele1.wav")));
+		self.set (&qfields::noise, QSTRS(56854, "misc/r_tele1.wav"));
 		// else if (self.lip < 2) self.noise = "misc/r_tele2.wav";
 	}
 	else if (self->lip < 2.0f)
 	{
-		self.set (&qfields::noise, game::Str (QSTR(56855, "misc/r_tele2.wav")));
+		self.set (&qfields::noise, QSTRS(56855, "misc/r_tele2.wav"));
 		// else if (self.lip < 3) self.noise = "misc/r_tele3.wav";
 	}
 	else if (self->lip < 3.0f)
 	{
-		self.set (&qfields::noise, game::Str (QSTR(56856, "misc/r_tele3.wav")));
+		self.set (&qfields::noise, QSTRS(56856, "misc/r_tele3.wav"));
 		// else if (self.lip < 4) self.noise = "misc/r_tele4.wav";
 	}
 	else if (self->lip < 4.0f)
 	{
-		self.set (&qfields::noise, game::Str (QSTR(53948, "misc/r_tele4.wav")));
+		self.set (&qfields::noise, QSTRS(53948, "misc/r_tele4.wav"));
 		// else self.noise = "misc/r_tele5.wav";
 	}
 	else
 	{
-		self.set (&qfields::noise, game::Str (QSTR(56857, "misc/r_tele5.wav")));
+		self.set (&qfields::noise, QSTRS(56857, "misc/r_tele5.wav"));
 		// sound (self, ad_CHAN_VOICE, self.noise, 1, ad_ATTN_NORM);
 	}
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->noise.bits ()), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 	// self.nextthink = time + 2; // Allow time for the sound to finish
 	self.set (&qfields::nextthink, G->time + 2.0f);
 	// self.think = ad_SUB_Remove; // tidy up function
@@ -894,7 +892,7 @@ void ad_tdeath_touch ()
 		return;
 	}
 	// if (ad_ai_foundbreakable(self, other, ad_FALSE)) return;
-	t0 = QI(qc::ad_ai_foundbreakable(G->self.ofs (), G->other.ofs (), G->cVR_OffHand) != 0.0f);
+	t0 = QI(qc::ad_ai_foundbreakable(G->self, G->other, G->cVR_OffHand) != 0.0f);
 	if (t0)
 	{
 		return;
@@ -906,7 +904,7 @@ void ad_tdeath_touch ()
 		if (E(G->other)->ad_classtype == G->ad_CT_MONIDSHUB)
 		{
 			// ad_T_Damage (other, self, self, ad_MEGADEATH, ad_NOARMOR);
-			qc::ad_T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), G->ad_MEGADEATH, G->VR_ATT_DAGGER_);
+			qc::ad_T_Damage(G->other, G->self, G->self, G->ad_MEGADEATH, G->VR_ATT_DAGGER_);
 			// return;
 			return;
 		}
@@ -916,7 +914,7 @@ void ad_tdeath_touch ()
 		// dprint(") cannot kill boss!\n");
 		bi::dprint (QSTRS(66933, ") cannot kill boss!\n"));
 		// ad_T_Damage (self.owner, self, self, ad_MEGADEATH, ad_NOARMOR);
-		qc::ad_T_Damage(QI(E(G->self)->owner.bits ()), G->self.ofs (), G->self.ofs (), G->ad_MEGADEATH, G->VR_ATT_DAGGER_);
+		qc::ad_T_Damage(Ent (QI(E(G->self)->owner.bits ())), G->self, G->self, G->ad_MEGADEATH, G->VR_ATT_DAGGER_);
 		// self.ad_attack_finished = 0;
 		game::self ().set (&qfields::ad_attack_finished, 0.0f);
 		// return;
@@ -928,13 +926,13 @@ void ad_tdeath_touch ()
 		// if (other.ad_invincible_finished > time) self.classname = "teledeath2";
 		if (E(G->other)->ad_invincible_finished > G->time)
 		{
-			game::self ().set (&qfields::classname, game::Str (QSTR(56630, "teledeath2")));
+			game::self ().set (&qfields::classname, QSTRS(56630, "teledeath2"));
 		}
 		// if ( !(self.owner.flags & ad_FL_CLIENT) ) {
 		if (!QI((float)((int)E(E(G->self)->owner)->flags & (int)G->FL_CLIENT_)))
 		{
 			// ad_T_Damage (self.owner, self, self, ad_MEGADEATH, ad_NOARMOR);
-			qc::ad_T_Damage(QI(E(G->self)->owner.bits ()), G->self.ofs (), G->self.ofs (), G->ad_MEGADEATH, G->VR_ATT_DAGGER_);
+			qc::ad_T_Damage(Ent (QI(E(G->self)->owner.bits ())), G->self, G->self, G->ad_MEGADEATH, G->VR_ATT_DAGGER_);
 			// return;
 			return;
 		}
@@ -942,13 +940,13 @@ void ad_tdeath_touch ()
 	}
 	if (E(G->other)->health != 0.0f)
 	{
-		qc::ad_T_Damage(G->other.ofs (), G->self.ofs (), G->self.ofs (), G->ad_MEGADEATH, G->VR_ATT_DAGGER_);
+		qc::ad_T_Damage(G->other, G->self, G->self, G->ad_MEGADEATH, G->VR_ATT_DAGGER_);
 	}
 	// };
 }
 
 // ad/ad_subs.qc:652
-void ad_spawn_tdeath (glm::vec3 ad_org, int ad_death_owner)
+void ad_spawn_tdeath (glm::vec3 ad_org, Ent ad_death_owner)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_spawn_tdeath);
@@ -956,9 +954,9 @@ void ad_spawn_tdeath (glm::vec3 ad_org, int ad_death_owner)
 	// ad_death = spawn();
 	ad_death = bi::spawn ().ofs ();
 	// ad_death.classname = "teledeath";
-	Ent (ad_death).set (&qfields::classname, game::Str (QSTR(56628, "teledeath")));
+	Ent (ad_death).set (&qfields::classname, QSTRS(56628, "teledeath"));
 	// ad_death.owner = ad_death_owner;
-	Ent (ad_death).set (&qfields::owner, Ent (ad_death_owner));
+	Ent (ad_death).set (&qfields::owner, ad_death_owner);
 	// ad_death.movetype = ad_MOVETYPE_NONE;
 	Ent (ad_death).set (&qfields::movetype, 0.0f);
 	// ad_death.solid = ad_SOLID_TRIGGER;
@@ -1001,13 +999,13 @@ void ad_SUB_Remove ()
 void ad_SUB_Null_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_SUB_Null_pain (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	qc::ad_SUB_Null_pain (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void ad_TargetMovedir ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_TargetMovedir (I(OFS_PARM0), F(OFS_PARM1));
+	qc::ad_TargetMovedir (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void ad_TargetMovedirReturn ()
@@ -1043,7 +1041,7 @@ void ad_SUB_FacingAngle_Setup ()
 void ad_SUB_CalcMove ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_SUB_CalcMove (QV(OFS_PARM0), F(OFS_PARM1), I(OFS_PARM2));
+	qc::ad_SUB_CalcMove (QV(OFS_PARM0), F(OFS_PARM1), game::Fn (I(OFS_PARM2)));
 	QCPP_DONEG();
 }
 void ad_SUB_CalcMoveDone ()
@@ -1061,7 +1059,7 @@ void ad_SUB_MoveEntityDone ()
 void ad_SUB_CalcAngleMove ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_SUB_CalcAngleMove (QV(OFS_PARM0), F(OFS_PARM1), I(OFS_PARM2));
+	qc::ad_SUB_CalcAngleMove (QV(OFS_PARM0), F(OFS_PARM1), game::Fn (I(OFS_PARM2)));
 	QCPP_DONEG();
 }
 void ad_SUB_CalcAngleMoveDone ()
@@ -1091,7 +1089,7 @@ void ad_SUB_AttackFinished ()
 void ad_SUB_CheckRefire ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_SUB_CheckRefire (I(OFS_PARM0));
+	qc::ad_SUB_CheckRefire (game::Fn (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void ad_play_teleport ()
@@ -1115,7 +1113,7 @@ void ad_tdeath_touch ()
 void ad_spawn_tdeath ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_spawn_tdeath (QV(OFS_PARM0), I(OFS_PARM1));
+	qc::ad_spawn_tdeath (QV(OFS_PARM0), Ent (I(OFS_PARM1)));
 	QCPP_DONEG();
 }
 } // namespace qct

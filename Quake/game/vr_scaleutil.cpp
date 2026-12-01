@@ -30,11 +30,11 @@ namespace qc
 {
 
 // vr_scaleutil.qc:9
-void VR_ScaleUtil_SetScale (int xEnt, glm::vec3 xScale)
+void VR_ScaleUtil_SetScale (Ent xEnt, glm::vec3 xScale)
 {
 	const FnFrame frame (fnum::VR_ScaleUtil_SetScale);
 	// xEnt.model_scale = xScale - '1 1 1';
-	Ent (xEnt).set (&qfields::model_scale, xScale - glm::vec3(1.0f, 1.0f, 1.0f));
+	xEnt.set (&qfields::model_scale, xScale - glm::vec3(1.0f, 1.0f, 1.0f));
 	// }
 }
 
@@ -60,7 +60,7 @@ namespace qct
 void VR_ScaleUtil_SetScale ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_ScaleUtil_SetScale (I(OFS_PARM0), QV(OFS_PARM1));
+	qc::VR_ScaleUtil_SetScale (Ent (I(OFS_PARM0)), QV(OFS_PARM1));
 	QCPP_DONEG();
 }
 void VR_ScaleUtil_GetUniformScaleVector ()

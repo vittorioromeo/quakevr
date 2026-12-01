@@ -2,11 +2,12 @@
 // (Split from game_funcs.h, includes-4: a game file includes the decls headers of the functions it calls, its own
 // group's first; a new function's declaration goes in its file's group: docs/vr-port/CODE_STYLE.md.)
 #pragma once
+#include "../game_types_fwd.h"
 #include <glm/vec3.hpp>
 
 namespace qc
 {
-float VR_IsShambler (int);
+float VR_IsShambler (game::Ent);
 float MG3_SuperShambler_Available ();
 void supsham_setchildframe (float);
 void supsham_removechild ();
@@ -114,7 +115,7 @@ void supsham_pain3 ();
 void supsham_pain4 ();
 void supsham_pain5 ();
 void supsham_pain6 ();
-void supsham_pain (int, float);
+void supsham_pain (game::Ent, float);
 void supsham_cleanup ();
 void supsham_death1 ();
 void supsham_death2 ();

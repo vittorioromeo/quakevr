@@ -59,7 +59,7 @@ void SUB_Null ()
 }
 
 // subs.qc:4
-void SUB_NullPain (int, float)
+void SUB_NullPain (Ent, float)
 {
 	const FnFrame frame (fnum::SUB_NullPain);
 	// void(entity attacker, float damage) SUB_NullPain = {};
@@ -71,8 +71,7 @@ void SUB_Remove ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::SUB_Remove);
 	// void() SUB_Remove = {remove(self);};
-	I(OFS_PARM0) = G->self.ofs ();
-	QCPP_BUILTIN(101115, 1, 14); // remove
+	bi::remove (G->self);
 }
 
 // subs.qc:14
@@ -135,12 +134,12 @@ void InitTrigger ()
 	// self.modelindex = 0;
 	self.set (&qfields::modelindex, 0.0f);
 	// self.model = "";
-	self.set (&qfields::model, game::Str (QSTR(53425, "")));
+	self.set (&qfields::model, QSTRS(53425, ""));
 	// };
 }
 
 // subs.qc:66
-void SUB_CalcMove (glm::vec3 tdest, float tspeed, int func)
+void SUB_CalcMove (glm::vec3 tdest, float tspeed, game::Fn func)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SUB_CalcMove);
@@ -154,7 +153,7 @@ void SUB_CalcMove (glm::vec3 tdest, float tspeed, int func)
 		bi::objerror (QSTRS(54046, "No speed is defined!"));
 	}
 	// self.think1 = func;
-	self.set (&qfields::think1, game::Fn (func));
+	self.set (&qfields::think1, func);
 	// self.finaldest = tdest;
 	self.set (&qfields::finaldest, tdest);
 	// self.think = SUB_CalcMoveDone;
@@ -210,7 +209,7 @@ void SUB_CalcMoveDone ()
 }
 
 // subs.qc:143
-void SUB_CalcAngleMove (glm::vec3 destangle, float tspeed, int func)
+void SUB_CalcAngleMove (glm::vec3 destangle, float tspeed, game::Fn func)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SUB_CalcAngleMove);
@@ -235,7 +234,7 @@ void SUB_CalcAngleMove (glm::vec3 destangle, float tspeed, int func)
 	v0 = destdelta * (1.0f / traveltime);
 	self.set (&qfields::avelocity, v0);
 	// self.think1 = func;
-	self.set (&qfields::think1, game::Fn (func));
+	self.set (&qfields::think1, func);
 	// self.finalangle = destangle;
 	self.set (&qfields::finalangle, destangle);
 	// self.think = SUB_CalcAngleMoveDone;
@@ -283,7 +282,7 @@ void DelayThink ()
 	}
 	if (t0 && QF(t1))
 	{
-		Ent (self->owner).set (&qfields::delayedThink, G->world);
+		self->owner.set (&qfields::delayedThink, G->world);
 	}
 	// remove(self);
 	bi::remove (G->self);
@@ -291,7 +290,7 @@ void DelayThink ()
 }
 
 // subs.qc:204
-void Honey_KillTarget (int t)
+void Honey_KillTarget (Ent t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::Honey_KillTarget);
@@ -314,7 +313,7 @@ void Honey_KillTarget (int t)
 			goto s101321;
 		}
 		// remove(t);
-		bi::remove (Ent (t));
+		bi::remove (t);
 		// };
 		return;
 	}
@@ -325,10 +324,10 @@ void Honey_KillTarget (int t)
 		if (qvne(E(t)->velocity, glm::vec3(0.0f, 0.0f, 0.0f)))
 		{
 			// sound(t, CHAN_VOICE, t.noise3, 1, ATTN_NORM);
-			qc::sound(t, G->VR_ATT_DAGGER_, QI(E(t)->noise3.bits ()), 1.0f, G->TRUE_);
+			qc::sound(t, G->VR_ATT_DAGGER_, E(t)->noise3, 1.0f, G->TRUE_);
 		}
 		// remove(t);
-		bi::remove (Ent (t));
+		bi::remove (t);
 		// };
 		return;
 	}
@@ -342,18 +341,18 @@ void Honey_KillTarget (int t)
 	if (QF(t0) && t1)
 	{
 		// Killed (t, activator);
-		qc::Killed(t, G->activator.ofs ());
+		qc::Killed(t, G->activator);
 		// };
 		return;
 	}
 	// remove (t);
-	bi::remove (Ent (t));
+	bi::remove (t);
 	// };
 s101321:
 }
 
 // subs.qc:226
-void SUB_KillTarget (int t)
+void SUB_KillTarget (Ent t)
 {
 	const FnFrame frame (fnum::SUB_KillTarget);
 	bool t0;
@@ -387,7 +386,7 @@ void SUB_UseTargets ()
 		// t = spawn();
 		t = bi::spawn ().ofs ();
 		// t.classname = "DelayedUse";
-		Ent (t).set (&qfields::classname, game::Str (QSTR(54049, "DelayedUse")));
+		Ent (t).set (&qfields::classname, QSTRS(54049, "DelayedUse"));
 		// t.nextthink = time + self.delay;
 		Ent (t).set (&qfields::nextthink, G->time + E(G->self)->delay);
 		// t.think = DelayThink;
@@ -421,7 +420,7 @@ void SUB_UseTargets ()
 		return;
 	}
 	// if((activator.classname == "player" || MG_MessageAll(self)) && self.message != "")
-	t0 = QCPP_SEQ(E(G->activator)->classname, QSTR(53483, "player")) || qc::MG_MessageAll(G->self.ofs ());
+	t0 = QCPP_SEQ(E(G->activator)->classname, QSTR(53483, "player")) || qc::MG_MessageAll(G->self);
 	if (QI(t0))
 	{
 		t1 = QI(QCPP_SNE(E(G->self)->message, QSTR(53425, "")));
@@ -429,21 +428,21 @@ void SUB_UseTargets ()
 	if (t0 && QF(t1))
 	{
 		// if(MG_MessageAll(self)) MG_PrintAll(self.message);
-		t0 = qc::MG_MessageAll(G->self.ofs ()) != 0.0f;
+		t0 = qc::MG_MessageAll(G->self) != 0.0f;
 		if (QI(t0))
 		{
-			qc::MG_PrintAll(QI(E(G->self)->message.bits ()));
+			qc::MG_PrintAll(game::Str (QI(E(G->self)->message.bits ())));
 			// else centerprint(activator, self.message);
 		}
 		else
 		{
-			qc::centerprint(G->activator.ofs (), QI(E(G->self)->message.bits ()));
+			qc::centerprint(G->activator, game::Str (QI(E(G->self)->message.bits ())));
 			// if(!self.noise)
 		}
 		if (QCPP_SNOT(E(G->self)->noise))
 		{
 			// sound(activator, CHAN_VOICE, "misc/talk.wav", 1, ATTN_NORM);
-			qc::sound(G->activator.ofs (), G->VR_ATT_DAGGER_, QSTR(54050, "misc/talk.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->activator, G->VR_ATT_DAGGER_, QSTRS(54050, "misc/talk.wav"), 1.0f, G->TRUE_);
 		}
 		// if(self.killtarget != NULLSTR)
 	}
@@ -457,7 +456,7 @@ void SUB_UseTargets ()
 			frame.loop ();
 			if (!t) break;
 			// SUB_KillTarget(t);
-			qc::SUB_KillTarget(t);
+			qc::SUB_KillTarget(Ent (t));
 			// t = find(t, targetname, self.killtarget);
 			t = bi::find (Ent (t), fld::targetname, E(G->self)->killtarget).ofs ();
 		}
@@ -529,7 +528,7 @@ void SUB_AttackFinished (float normal)
 }
 
 // subs.qc:359
-void SUB_CheckRefire (int thinkst)
+void SUB_CheckRefire (game::Fn thinkst)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SUB_CheckRefire);
@@ -548,7 +547,7 @@ void SUB_CheckRefire (int thinkst)
 		return;
 	}
 	// if(!visible (self.enemy))
-	t0 = qc::visible(QI(self->enemy.bits ()));
+	t0 = qc::visible(self->enemy);
 	if (!QI(t0))
 	{
 		// return;
@@ -557,7 +556,7 @@ void SUB_CheckRefire (int thinkst)
 	// self.cnt = 1;
 	self.set (&qfields::cnt, 1.0f);
 	// self.think = thinkst;
-	self.set (&qfields::think, game::Fn (thinkst));
+	self.set (&qfields::think, thinkst);
 	// };
 }
 } // namespace qc
@@ -574,7 +573,7 @@ void SUB_Null ()
 void SUB_NullPain ()
 {
 	float *const qg = qcvm->globals;
-	qc::SUB_NullPain (I(OFS_PARM0), F(OFS_PARM1));
+	qc::SUB_NullPain (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void SUB_Remove ()
@@ -598,7 +597,7 @@ void InitTrigger ()
 void SUB_CalcMove ()
 {
 	float *const qg = qcvm->globals;
-	qc::SUB_CalcMove (QV(OFS_PARM0), F(OFS_PARM1), I(OFS_PARM2));
+	qc::SUB_CalcMove (QV(OFS_PARM0), F(OFS_PARM1), game::Fn (I(OFS_PARM2)));
 	QCPP_DONEG();
 }
 void SUB_CalcMoveDone ()
@@ -610,7 +609,7 @@ void SUB_CalcMoveDone ()
 void SUB_CalcAngleMove ()
 {
 	float *const qg = qcvm->globals;
-	qc::SUB_CalcAngleMove (QV(OFS_PARM0), F(OFS_PARM1), I(OFS_PARM2));
+	qc::SUB_CalcAngleMove (QV(OFS_PARM0), F(OFS_PARM1), game::Fn (I(OFS_PARM2)));
 	QCPP_DONEG();
 }
 void SUB_CalcAngleMoveDone ()
@@ -628,13 +627,13 @@ void DelayThink ()
 void Honey_KillTarget ()
 {
 	float *const qg = qcvm->globals;
-	qc::Honey_KillTarget (I(OFS_PARM0));
+	qc::Honey_KillTarget (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void SUB_KillTarget ()
 {
 	float *const qg = qcvm->globals;
-	qc::SUB_KillTarget (I(OFS_PARM0));
+	qc::SUB_KillTarget (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void SUB_UseTargets ()
@@ -652,7 +651,7 @@ void SUB_AttackFinished ()
 void SUB_CheckRefire ()
 {
 	float *const qg = qcvm->globals;
-	qc::SUB_CheckRefire (I(OFS_PARM0));
+	qc::SUB_CheckRefire (game::Fn (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 } // namespace qct

@@ -35,7 +35,7 @@ namespace qc
 {
 
 // vr_blade_test.qc:10
-glm::vec3 VR_BladeDump_Local (int p, glm::vec3 xAt)
+glm::vec3 VR_BladeDump_Local (game::Ent p, glm::vec3 xAt)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_BladeDump_Local);
@@ -63,7 +63,7 @@ glm::vec3 VR_BladeDump_Local (int p, glm::vec3 xAt)
 }
 
 // vr_blade_test.qc:22
-void VR_BladeDump (int p)
+void VR_BladeDump (game::Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_BladeDump);
@@ -73,7 +73,7 @@ void VR_BladeDump (int p)
 	// entity was = self;
 	was = G->self.ofs ();
 	// self = p;
-	G->self = game::Ent (p);
+	G->self = p;
 	// float thing = VR_Melee_Thing(p, cVR_MainHand);
 	thing = qc::VR_Melee_Thing(p, G->TRUE_);
 	// if(!VR_Melee_Line(p, cVR_MainHand, thing))
@@ -142,13 +142,13 @@ namespace qct
 void VR_BladeDump_Local ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_BladeDump_Local (I(OFS_PARM0), QV(OFS_PARM1));
+	const glm::vec3 r = qc::VR_BladeDump_Local (game::Ent (I(OFS_PARM0)), QV(OFS_PARM1));
 	QSETV(OFS_RETURN, r);
 }
 void VR_BladeDump ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_BladeDump (I(OFS_PARM0));
+	qc::VR_BladeDump (game::Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 } // namespace qct

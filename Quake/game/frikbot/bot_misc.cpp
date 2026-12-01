@@ -312,7 +312,7 @@ void bot_chat ()
 				if (r == 1.0f)
 				{
 					// BotSay(": lo all\n");
-					qc::BotSay(QSTR(64062, ": lo all\n"));
+					qc::BotSay(QSTRS(64062, ": lo all\n"));
 					// bot_start_topic(8);
 					qc::bot_start_topic(8.0f);
 					// else if(r == 2)
@@ -320,7 +320,7 @@ void bot_chat ()
 				else if (r == 2.0f)
 				{
 					// BotSay(": hey everyone\n");
-					qc::BotSay(QSTR(64063, ": hey everyone\n"));
+					qc::BotSay(QSTRS(64063, ": hey everyone\n"));
 					// bot_start_topic(8);
 					qc::bot_start_topic(8.0f);
 					// else if(r == 3)
@@ -328,7 +328,7 @@ void bot_chat ()
 				else if (r == 3.0f)
 				{
 					// BotSay(": prepare to be fragged!\n");
-					qc::BotSay(QSTR(64064, ": prepare to be fragged!\n"));
+					qc::BotSay(QSTRS(64064, ": prepare to be fragged!\n"));
 					// bot_start_topic(0);
 					qc::bot_start_topic(0.0f);
 					// else if(r == 4)
@@ -336,7 +336,7 @@ void bot_chat ()
 				else if (r == 4.0f)
 				{
 					// BotSay(": boy this is laggy\n");
-					qc::BotSay(QSTR(64065, ": boy this is laggy\n"));
+					qc::BotSay(QSTRS(64065, ": boy this is laggy\n"));
 					// bot_start_topic(11);
 					qc::bot_start_topic(11.0f);
 					// else if(r == 5)
@@ -344,7 +344,7 @@ void bot_chat ()
 				else if (r == 5.0f)
 				{
 					// BotSay(": #mm getting some lag here\n");
-					qc::BotSay(QSTR(64066, ": #mm getting some lag here\n"));
+					qc::BotSay(QSTRS(64066, ": #mm getting some lag here\n"));
 					// bot_start_topic(11);
 					qc::bot_start_topic(11.0f);
 					// else
@@ -352,7 +352,7 @@ void bot_chat ()
 				}
 				else
 				{
-					qc::BotSay(QSTR(64067, ": hi everyone\n"));
+					qc::BotSay(QSTRS(64067, ": hi everyone\n"));
 					// bot_start_topic(8);
 					qc::bot_start_topic(8.0f);
 					// else if(b_topic == 2)
@@ -367,37 +367,37 @@ void bot_chat ()
 				if (r == 1.0f)
 				{
 					// BotSay(": take that\n");
-					qc::BotSay(QSTR(64068, ": take that\n"));
+					qc::BotSay(QSTRS(64068, ": take that\n"));
 					// else if(r == 2)
 				}
 				else if (r == 2.0f)
 				{
 					// BotSay(": yehaww!\n");
-					qc::BotSay(QSTR(64069, ": yehaww!\n"));
+					qc::BotSay(QSTRS(64069, ": yehaww!\n"));
 					// else if(r == 3)
 				}
 				else if (r == 3.0f)
 				{
 					// BotSay(": wh00p\n");
-					qc::BotSay(QSTR(64070, ": wh00p\n"));
+					qc::BotSay(QSTRS(64070, ": wh00p\n"));
 					// else if(r == 4)
 				}
 				else if (r == 4.0f)
 				{
 					// BotSay(": j00_sawk();\n");
-					qc::BotSay(QSTR(64071, ": j00_sawk();\n"));
+					qc::BotSay(QSTRS(64071, ": j00_sawk();\n"));
 					// else if(r == 5)
 				}
 				else if (r == 5.0f)
 				{
 					// BotSay(": i rule\n");
-					qc::BotSay(QSTR(64072, ": i rule\n"));
+					qc::BotSay(QSTRS(64072, ": i rule\n"));
 					// else
 					// BotSay(": eat that\n");
 				}
 				else
 				{
-					qc::BotSay(QSTR(64073, ": eat that\n"));
+					qc::BotSay(QSTRS(64073, ": eat that\n"));
 					// bot_start_topic(0);
 				}
 				qc::bot_start_topic(0.0f);
@@ -412,13 +412,13 @@ void bot_chat ()
 				if (r < 3.0f)
 				{
 					// BotSayTeam(": friendly eyes\n");
-					qc::BotSayTeam(QSTR(64074, ": friendly eyes\n"));
+					qc::BotSayTeam(QSTRS(64074, ": friendly eyes\n"));
 					// else
 					// BotSayTeam(": team eyes\n");
 				}
 				else
 				{
-					qc::BotSayTeam(QSTR(64075, ": team eyes\n"));
+					qc::BotSayTeam(QSTRS(64075, ": team eyes\n"));
 					// bot_start_topic(0);
 				}
 				qc::bot_start_topic(0.0f);
@@ -433,13 +433,13 @@ void bot_chat ()
 				if (r < 3.0f)
 				{
 					// BotSayTeam(": on your back\n");
-					qc::BotSayTeam(QSTR(64076, ": on your back\n"));
+					qc::BotSayTeam(QSTRS(64076, ": on your back\n"));
 					// else
 					// BotSayTeam(": I'm with you\n");
 				}
 				else
 				{
-					qc::BotSayTeam(QSTR(64077, ": I'm with you\n"));
+					qc::BotSayTeam(QSTRS(64077, ": I'm with you\n"));
 					// bot_start_topic(0);
 				}
 				qc::bot_start_topic(0.0f);
@@ -454,13 +454,13 @@ void bot_chat ()
 				if (r < 3.0f)
 				{
 					// BotSayTeam(": I need help\n");
-					qc::BotSayTeam(QSTR(64078, ": I need help\n"));
+					qc::BotSayTeam(QSTRS(64078, ": I need help\n"));
 					// else
 					// BotSayTeam(": need backup\n");
 				}
 				else
 				{
-					qc::BotSayTeam(QSTR(64079, ": need backup\n"));
+					qc::BotSayTeam(QSTRS(64079, ": need backup\n"));
 					// bot_start_topic(0);
 				}
 				qc::bot_start_topic(0.0f);
@@ -475,7 +475,7 @@ void bot_chat ()
 				if (r == 1.0f)
 				{
 					// BotSay(": sun got in my eyes\n");
-					qc::BotSay(QSTR(64080, ": sun got in my eyes\n"));
+					qc::BotSay(QSTRS(64080, ": sun got in my eyes\n"));
 					// bot_start_topic(0);
 					qc::bot_start_topic(0.0f);
 					// else if(r == 2)
@@ -483,7 +483,7 @@ void bot_chat ()
 				else if (r == 2.0f)
 				{
 					// BotSay(": mouse needs cleaning\n");
-					qc::BotSay(QSTR(64081, ": mouse needs cleaning\n"));
+					qc::BotSay(QSTRS(64081, ": mouse needs cleaning\n"));
 					// bot_start_topic(0);
 					qc::bot_start_topic(0.0f);
 					// else if(r == 3)
@@ -491,7 +491,7 @@ void bot_chat ()
 				else if (r == 3.0f)
 				{
 					// BotSay(": i meant to do that\n");
-					qc::BotSay(QSTR(64082, ": i meant to do that\n"));
+					qc::BotSay(QSTRS(64082, ": i meant to do that\n"));
 					// bot_start_topic(0);
 					qc::bot_start_topic(0.0f);
 					// else if(r == 4)
@@ -499,7 +499,7 @@ void bot_chat ()
 				else if (r == 4.0f)
 				{
 					// BotSay(": lag\n");
-					qc::BotSay(QSTR(64083, ": lag\n"));
+					qc::BotSay(QSTRS(64083, ": lag\n"));
 					// bot_start_topic(11);
 					qc::bot_start_topic(11.0f);
 					// else if(r == 5)
@@ -507,7 +507,7 @@ void bot_chat ()
 				else if (r == 5.0f)
 				{
 					// BotSay(": killer lag\n");
-					qc::BotSay(QSTR(64084, ": killer lag\n"));
+					qc::BotSay(QSTRS(64084, ": killer lag\n"));
 					// bot_start_topic(11);
 					qc::bot_start_topic(11.0f);
 					// else
@@ -515,7 +515,7 @@ void bot_chat ()
 				}
 				else
 				{
-					qc::BotSay(QSTR(64085, ": 100% lag\n"));
+					qc::BotSay(QSTRS(64085, ": 100% lag\n"));
 					// bot_start_topic(11);
 					qc::bot_start_topic(11.0f);
 					// else if(b_topic == 7)
@@ -527,37 +527,37 @@ void bot_chat ()
 			if (r == 1.0f)
 			{
 				// BotSay(": gg\n");
-				qc::BotSay(QSTR(64086, ": gg\n"));
+				qc::BotSay(QSTRS(64086, ": gg\n"));
 				// else if(r == 2)
 			}
 			else if (r == 2.0f)
 			{
 				// BotSay(": gg all\n");
-				qc::BotSay(QSTR(64087, ": gg all\n"));
+				qc::BotSay(QSTRS(64087, ": gg all\n"));
 				// else if(r == 3)
 			}
 			else if (r == 3.0f)
 			{
 				// BotSay(": that was fun\n");
-				qc::BotSay(QSTR(64088, ": that was fun\n"));
+				qc::BotSay(QSTRS(64088, ": that was fun\n"));
 				// else if(r == 4)
 			}
 			else if (r == 4.0f)
 			{
 				// BotSay(": good game\n");
-				qc::BotSay(QSTR(64089, ": good game\n"));
+				qc::BotSay(QSTRS(64089, ": good game\n"));
 				// else if(r == 5)
 			}
 			else if (r == 5.0f)
 			{
 				// BotSay(": pah\n");
-				qc::BotSay(QSTR(64090, ": pah\n"));
+				qc::BotSay(QSTRS(64090, ": pah\n"));
 				// else
 				// BotSay(": hrm\n");
 			}
 			else
 			{
-				qc::BotSay(QSTR(64091, ": hrm\n"));
+				qc::BotSay(QSTRS(64091, ": hrm\n"));
 				// bot_start_topic(0);
 			}
 			qc::bot_start_topic(0.0f);
@@ -571,7 +571,7 @@ void bot_chat ()
 				if (r == 1.0f)
 				{
 					// BotSay(": heya\n");
-					qc::BotSay(QSTR(64092, ": heya\n"));
+					qc::BotSay(QSTRS(64092, ": heya\n"));
 					// bot_start_topic(0);
 					qc::bot_start_topic(0.0f);
 					// else if(r == 2)
@@ -579,7 +579,7 @@ void bot_chat ()
 				else if (r == 2.0f)
 				{
 					// BotSay(": welcome\n");
-					qc::BotSay(QSTR(64093, ": welcome\n"));
+					qc::BotSay(QSTRS(64093, ": welcome\n"));
 					// bot_start_topic(0);
 					qc::bot_start_topic(0.0f);
 					// else if(r == 3)
@@ -589,11 +589,11 @@ void bot_chat ()
 					// BotSayInit();
 					qc::BotSayInit();
 					// BotSay2(": hi ");
-					qc::BotSay2(QSTR(64094, ": hi "));
+					qc::BotSay2(QSTRS(64094, ": hi "));
 					// BotSay2(b_originator.netname);
-					qc::BotSay2(QI(E(G->b_originator)->netname.bits ()));
+					qc::BotSay2(Str (QI(E(G->b_originator)->netname.bits ())));
 					// BotSay2("\n");
-					qc::BotSay2(QSTR(53510, "\n"));
+					qc::BotSay2(QSTRS(53510, "\n"));
 					// bot_start_topic(0);
 					qc::bot_start_topic(0.0f);
 					// else if(r == 4)
@@ -603,11 +603,11 @@ void bot_chat ()
 					// BotSayInit();
 					qc::BotSayInit();
 					// BotSay2(": hey ");
-					qc::BotSay2(QSTR(64095, ": hey "));
+					qc::BotSay2(QSTRS(64095, ": hey "));
 					// BotSay2(b_originator.netname);
-					qc::BotSay2(QI(E(G->b_originator)->netname.bits ()));
+					qc::BotSay2(Str (QI(E(G->b_originator)->netname.bits ())));
 					// BotSay2("\n");
-					qc::BotSay2(QSTR(53510, "\n"));
+					qc::BotSay2(QSTRS(53510, "\n"));
 					// bot_start_topic(0);
 					qc::bot_start_topic(0.0f);
 					// else if(r == 5)
@@ -615,7 +615,7 @@ void bot_chat ()
 				else if (r == 5.0f)
 				{
 					// BotSay(": howdy\n");
-					qc::BotSay(QSTR(64096, ": howdy\n"));
+					qc::BotSay(QSTRS(64096, ": howdy\n"));
 					// bot_start_topic(0);
 					qc::bot_start_topic(0.0f);
 					// else
@@ -623,7 +623,7 @@ void bot_chat ()
 				}
 				else
 				{
-					qc::BotSay(QSTR(64097, ": lo\n"));
+					qc::BotSay(QSTRS(64097, ": lo\n"));
 					// bot_start_topic(0);
 					qc::bot_start_topic(0.0f);
 					// else if(b_topic == 9)
@@ -638,13 +638,13 @@ void bot_chat ()
 				if (r == 1.0f)
 				{
 					// BotSay(": hah\n");
-					qc::BotSay(QSTR(64098, ": hah\n"));
+					qc::BotSay(QSTRS(64098, ": hah\n"));
 					// else if(r == 2)
 				}
 				else if (r == 2.0f)
 				{
 					// BotSay(": heheh\n");
-					qc::BotSay(QSTR(64099, ": heheh\n"));
+					qc::BotSay(QSTRS(64099, ": heheh\n"));
 					// else if(r == 3)
 				}
 				else if (r == 3.0f)
@@ -652,11 +652,11 @@ void bot_chat ()
 					// BotSayInit();
 					qc::BotSayInit();
 					// BotSay2(": good work ");
-					qc::BotSay2(QSTR(64100, ": good work "));
+					qc::BotSay2(QSTRS(64100, ": good work "));
 					// BotSay2(b_originator.netname);
-					qc::BotSay2(QI(E(G->b_originator)->netname.bits ()));
+					qc::BotSay2(Str (QI(E(G->b_originator)->netname.bits ())));
 					// BotSay2("\n");
-					qc::BotSay2(QSTR(53510, "\n"));
+					qc::BotSay2(QSTRS(53510, "\n"));
 					// else if(r == 4)
 				}
 				else if (r == 4.0f)
@@ -664,23 +664,23 @@ void bot_chat ()
 					// BotSayInit();
 					qc::BotSayInit();
 					// BotSay2(": nice1 ");
-					qc::BotSay2(QSTR(64101, ": nice1 "));
+					qc::BotSay2(QSTRS(64101, ": nice1 "));
 					// BotSay2(b_originator.netname);
-					qc::BotSay2(QI(E(G->b_originator)->netname.bits ()));
+					qc::BotSay2(Str (QI(E(G->b_originator)->netname.bits ())));
 					// BotSay2("\n");
-					qc::BotSay2(QSTR(53510, "\n"));
+					qc::BotSay2(QSTRS(53510, "\n"));
 					// else if(r == 5)
 				}
 				else if (r == 5.0f)
 				{
 					// BotSay(": lol\n");
-					qc::BotSay(QSTR(64102, ": lol\n"));
+					qc::BotSay(QSTRS(64102, ": lol\n"));
 					// else
 					// BotSay(": :)\n");
 				}
 				else
 				{
-					qc::BotSay(QSTR(64103, ": :)\n"));
+					qc::BotSay(QSTRS(64103, ": :)\n"));
 					// b_topic = 6;
 				}
 				G->b_topic = 6.0f;
@@ -695,13 +695,13 @@ void bot_chat ()
 				if (r == 1.0f)
 				{
 					// BotSay(": have a nice dip?\n");
-					qc::BotSay(QSTR(64104, ": have a nice dip?\n"));
+					qc::BotSay(QSTRS(64104, ": have a nice dip?\n"));
 					// else if(r == 2)
 				}
 				else if (r == 2.0f)
 				{
 					// BotSay(": bah I hate levels with lava\n");
-					qc::BotSay(QSTR(64105, ": bah I hate levels with lava\n"));
+					qc::BotSay(QSTRS(64105, ": bah I hate levels with lava\n"));
 					// else if(r == 3)
 				}
 				else if (r == 3.0f)
@@ -709,11 +709,11 @@ void bot_chat ()
 					// BotSayInit();
 					qc::BotSayInit();
 					// BotSay2(": good job ");
-					qc::BotSay2(QSTR(64106, ": good job "));
+					qc::BotSay2(QSTRS(64106, ": good job "));
 					// BotSay2(b_originator.netname);
-					qc::BotSay2(QI(E(G->b_originator)->netname.bits ()));
+					qc::BotSay2(Str (QI(E(G->b_originator)->netname.bits ())));
 					// BotSay2("\n");
-					qc::BotSay2(QSTR(53510, "\n"));
+					qc::BotSay2(QSTRS(53510, "\n"));
 					// else if(r == 4)
 				}
 				else if (r == 4.0f)
@@ -721,23 +721,23 @@ void bot_chat ()
 					// BotSayInit();
 					qc::BotSayInit();
 					// BotSay2(": nice backflip ");
-					qc::BotSay2(QSTR(64107, ": nice backflip "));
+					qc::BotSay2(QSTRS(64107, ": nice backflip "));
 					// BotSay2(b_originator.netname);
-					qc::BotSay2(QI(E(G->b_originator)->netname.bits ()));
+					qc::BotSay2(Str (QI(E(G->b_originator)->netname.bits ())));
 					// BotSay2("\n");
-					qc::BotSay2(QSTR(53510, "\n"));
+					qc::BotSay2(QSTRS(53510, "\n"));
 					// else if(r == 5)
 				}
 				else if (r == 5.0f)
 				{
 					// BotSay(": watch your step\n");
-					qc::BotSay(QSTR(64108, ": watch your step\n"));
+					qc::BotSay(QSTRS(64108, ": watch your step\n"));
 					// else
 					// BotSay(": hehe\n");
 				}
 				else
 				{
-					qc::BotSay(QSTR(64109, ": hehe\n"));
+					qc::BotSay(QSTRS(64109, ": hehe\n"));
 					// b_topic = 6;
 				}
 				G->b_topic = 6.0f;
@@ -754,11 +754,11 @@ void bot_chat ()
 					// BotSayInit();
 					qc::BotSayInit();
 					// BotSay2(": yeah right ");
-					qc::BotSay2(QSTR(64110, ": yeah right "));
+					qc::BotSay2(QSTRS(64110, ": yeah right "));
 					// BotSay2(b_originator.netname);
-					qc::BotSay2(QI(E(G->b_originator)->netname.bits ()));
+					qc::BotSay2(Str (QI(E(G->b_originator)->netname.bits ())));
 					// BotSay2("\n");
-					qc::BotSay2(QSTR(53510, "\n"));
+					qc::BotSay2(QSTRS(53510, "\n"));
 					// bot_start_topic(0);
 					qc::bot_start_topic(0.0f);
 					// else if(r == 2)
@@ -766,7 +766,7 @@ void bot_chat ()
 				else if (r == 2.0f)
 				{
 					// BotSay(": ping\n");
-					qc::BotSay(QSTR(64111, ": ping\n"));
+					qc::BotSay(QSTRS(64111, ": ping\n"));
 					// bot_start_topic(0);
 					qc::bot_start_topic(0.0f);
 					// else if(r == 3)
@@ -774,7 +774,7 @@ void bot_chat ()
 				else if (r == 3.0f)
 				{
 					// BotSay(": shuddup, you're an lpb\n");
-					qc::BotSay(QSTR(64112, ": shuddup, you're an lpb\n"));
+					qc::BotSay(QSTRS(64112, ": shuddup, you're an lpb\n"));
 					// bot_start_topic(0);
 					qc::bot_start_topic(0.0f);
 					// else if(r == 4)
@@ -782,7 +782,7 @@ void bot_chat ()
 				else if (r == 4.0f)
 				{
 					// BotSay(": lag my eye\n");
-					qc::BotSay(QSTR(64113, ": lag my eye\n"));
+					qc::BotSay(QSTRS(64113, ": lag my eye\n"));
 					// bot_start_topic(0);
 					qc::bot_start_topic(0.0f);
 					// else if(r == 5)
@@ -790,7 +790,7 @@ void bot_chat ()
 				else if (r == 5.0f)
 				{
 					// BotSay(": yeah\n");
-					qc::BotSay(QSTR(64114, ": yeah\n"));
+					qc::BotSay(QSTRS(64114, ": yeah\n"));
 					// bot_start_topic(11);
 					qc::bot_start_topic(11.0f);
 					// else
@@ -798,7 +798,7 @@ void bot_chat ()
 				}
 				else
 				{
-					qc::BotSay(QSTR(64115, ": totally\n"));
+					qc::BotSay(QSTRS(64115, ": totally\n"));
 					// bot_start_topic(11);
 					qc::bot_start_topic(11.0f);
 					// self.b_chattime = 0;
@@ -856,7 +856,7 @@ void KickABot ()
 		if (!QI(E(ty)->ishuman))
 		{
 			// BotDisconnect(ty);
-			qc::BotDisconnect(ty);
+			qc::BotDisconnect(Ent (ty));
 			// ty.ishuman = TRUE;
 			Ent (ty).set (&qfields::ishuman, G->TRUE_);
 			// ty = world;
@@ -872,7 +872,7 @@ void KickABot ()
 }
 
 // frikbot/bot_misc.qc:565
-glm::vec3 realorigin (int ent)
+glm::vec3 realorigin (Ent ent)
 {
 	const FnFrame frame (fnum::realorigin);
 	// return (ent.absmin + ent.absmax) * 0.5;
@@ -880,7 +880,7 @@ glm::vec3 realorigin (int ent)
 }
 
 // frikbot/bot_misc.qc:582
-float fisible (int targ)
+float fisible (Ent targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::fisible);
@@ -897,7 +897,7 @@ float fisible (int targ)
 		// traceline(spot1, org, TRUE, self);
 		bi::traceline (spot1, org, G->TRUE_, G->self);
 		// if(trace_ent == targ)
-		if (G->trace_ent.ofs () == targ)
+		if (G->trace_ent == targ)
 		{
 			// return TRUE;
 			return G->TRUE_;
@@ -954,7 +954,7 @@ float fisible (int targ)
 				// if(trace_ent == targ)
 			}
 		}
-		if (G->trace_ent.ofs () == targ)
+		if (G->trace_ent == targ)
 		{
 			// return TRUE;
 			return G->TRUE_;
@@ -988,7 +988,7 @@ float fisible (int targ)
 				// if(trace_ent == targ)
 			}
 		}
-		if (G->trace_ent.ofs () == targ)
+		if (G->trace_ent == targ)
 		{
 			// return TRUE;
 			return G->TRUE_;
@@ -1006,7 +1006,7 @@ float fisible (int targ)
 s434759:
 	bi::traceline (spot1, org, G->TRUE_, G->self);
 	// if(trace_ent == targ)
-	if (G->trace_ent.ofs () == targ)
+	if (G->trace_ent == targ)
 	{
 		// return TRUE;
 		return G->TRUE_;
@@ -1020,7 +1020,7 @@ s434759:
 	// traceline (spot1, org + targ.maxs, TRUE, self);
 	bi::traceline (spot1, org + E(targ)->maxs, G->TRUE_, G->self);
 	// if(trace_ent == targ)
-	if (G->trace_ent.ofs () == targ)
+	if (G->trace_ent == targ)
 	{
 		// return TRUE;
 		return G->TRUE_;
@@ -1034,7 +1034,7 @@ s434759:
 	// traceline (spot1, org + targ.mins, TRUE, self);
 	bi::traceline (spot1, org + E(targ)->mins, G->TRUE_, G->self);
 	// if(trace_ent == targ)
-	if (G->trace_ent.ofs () == targ)
+	if (G->trace_ent == targ)
 	{
 		// return TRUE;
 		return G->TRUE_;
@@ -1050,7 +1050,7 @@ s434759:
 }
 
 // frikbot/bot_misc.qc:677
-float wisible (int targ1, int targ2)
+float wisible (Ent targ1, Ent targ2)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::wisible);
@@ -1067,7 +1067,7 @@ s434802:
 	frame.loop ();
 	bi::traceline (spot1, spot2, G->TRUE_, Ent (ignore));
 	// spot1 = realorigin(trace_ent);
-	spot1 = qc::realorigin(G->trace_ent.ofs ());
+	spot1 = qc::realorigin(G->trace_ent);
 	// ignore = trace_ent;
 	ignore = G->trace_ent.ofs ();
 	// } while ((trace_ent != world) && (trace_fraction != 1));
@@ -1083,7 +1083,7 @@ s434802:
 }
 
 // frikbot/bot_misc.qc:710
-float sisible (int targ)
+float sisible (Ent targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::sisible);
@@ -1091,7 +1091,7 @@ float sisible (int targ)
 	// traceline(self.origin, targ.origin, TRUE, self);
 	bi::traceline (self->origin, E(targ)->origin, G->TRUE_, G->self);
 	// if(trace_ent == targ)
-	if (G->trace_ent.ofs () == targ)
+	if (G->trace_ent == targ)
 	{
 		// return TRUE;
 		return G->TRUE_;
@@ -1137,7 +1137,7 @@ float angcomp (float y1, float y2)
 }
 
 // frikbot/bot_misc.qc:754
-float fov (int targ)
+float fov (Ent targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::fov);
@@ -1210,23 +1210,23 @@ void KickABot ()
 void realorigin ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::realorigin (I(OFS_PARM0));
+	const glm::vec3 r = qc::realorigin (Ent (I(OFS_PARM0)));
 	QSETV(OFS_RETURN, r);
 }
 void fisible ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::fisible (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::fisible (Ent (I(OFS_PARM0)));
 }
 void wisible ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::wisible (I(OFS_PARM0), I(OFS_PARM1));
+	F(OFS_RETURN) = qc::wisible (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
 }
 void sisible ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::sisible (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::sisible (Ent (I(OFS_PARM0)));
 }
 void angcomp ()
 {
@@ -1236,6 +1236,6 @@ void angcomp ()
 void fov ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::fov (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::fov (Ent (I(OFS_PARM0)));
 }
 } // namespace qct

@@ -98,7 +98,7 @@ void ad_ai_stand ()
 	if (QF(t0) && t1)
 	{
 		// ad_ent_floorcheck(self, ad_FLOOR_TRACE_MONSTER);
-		qc::ad_ent_floorcheck(G->self.ofs (), G->IID_ANTIGRAV_);
+		qc::ad_ent_floorcheck(G->self, G->IID_ANTIGRAV_);
 	}
 	// };
 }
@@ -242,7 +242,7 @@ void ad_ai_run (float ad_dist)
 				// self.ad_passive_state = ad_MON_PASSIVESTATE_RESET;
 				game::self ().set (&qfields::ad_passive_state, G->AID_LAVA_NAILS_);
 				// ad_check_passivestate_system(self);
-				qc::ad_check_passivestate_system(G->self.ofs ());
+				qc::ad_check_passivestate_system(G->self);
 				// return;
 				return;
 			}
@@ -271,7 +271,7 @@ void ad_ai_run (float ad_dist)
 	}
 	game::self ().set (&qfields::ad_show_hostile, G->time + 1.0f);
 	// ad_enemy_vis = ad_visible(ad_SUB_entEnemyTarget());
-	G->ad_enemy_vis = qc::ad_visible(QI(QF(qc::ad_SUB_entEnemyTarget())));
+	G->ad_enemy_vis = qc::ad_visible(game::Ent (QI(QF(qc::ad_SUB_entEnemyTarget()))));
 	// if (ad_enemy_vis) {
 	if (G->ad_enemy_vis != 0.0f)
 	{
@@ -302,9 +302,9 @@ void ad_ai_run (float ad_dist)
 		}
 		// ad_enemy_infront = ad_infront(ad_SUB_entEnemyTarget());
 	}
-	G->ad_enemy_infront = qc::ad_infront(QI(QF(qc::ad_SUB_entEnemyTarget())));
+	G->ad_enemy_infront = qc::ad_infront(game::Ent (QI(QF(qc::ad_SUB_entEnemyTarget()))));
 	// ad_enemy_range = ad_range(ad_SUB_entEnemyTarget());
-	G->ad_enemy_range = qc::ad_range(QI(QF(qc::ad_SUB_entEnemyTarget())));
+	G->ad_enemy_range = qc::ad_range(game::Ent (QI(QF(qc::ad_SUB_entEnemyTarget()))));
 	// ad_enemy_yaw = vectoyaw(ad_SUB_orgEnemyTarget() - self.origin);
 	QSETV(OFS_RETURN, qc::ad_SUB_orgEnemyTarget());
 	G->ad_enemy_yaw = bi::vectoyaw (QV(OFS_RETURN) - E(G->self)->origin);
@@ -357,7 +357,7 @@ void ad_ai_run (float ad_dist)
 		return;
 	}
 	// if (ad_check_passivestate_system(self)) return;
-	t0 = qc::ad_check_passivestate_system(G->self.ofs ()) != 0.0f;
+	t0 = qc::ad_check_passivestate_system(G->self) != 0.0f;
 	if (QI(t0))
 	{
 		return;

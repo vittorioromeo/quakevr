@@ -62,7 +62,7 @@ float VR_DropCapTest_Count (float xPrint)
 		frame.loop ();
 		if (!e) break;
 		// if(VR_EnemyWeapons_Counted(e))
-		t0 = qc::VR_EnemyWeapons_Counted(e) != 0.0f;
+		t0 = qc::VR_EnemyWeapons_Counted(Ent (e)) != 0.0f;
 		if (t0)
 		{
 			// n = n + 1;
@@ -151,7 +151,7 @@ void VR_DropCapTest_Think ()
 		if (t0 && QF(t1))
 		{
 			// T_Damage(m, p, p, m.health + 1);
-			qc::T_Damage(m, p, p, E(m)->health + 1.0f);
+			qc::T_Damage(Ent (m), Ent (p), Ent (p), E(m)->health + 1.0f);
 		}
 		// }
 		m = bi::find (Ent (m), fld::classname, QSTRS(53651, "monster_army")).ofs ();
@@ -360,9 +360,9 @@ void VR_DropCapTest_Frame ()
 	// vr_dct_flyer.weaponinst.vr_enemy_drop = 1; // (as an ogre's)
 	Ent (E(G->vr_dct_flyer)->weaponinst).set (&qfields::vr_enemy_drop, 1.0f);
 	// vr_dct_flyer.vr_drop_born = -1; // (the oldest of all)
-	Ent (G->vr_dct_flyer).set (&qfields::vr_drop_born, -1.0f);
+	G->vr_dct_flyer.set (&qfields::vr_drop_born, -1.0f);
 	// VR_EnemyWeapons_MakeRoom(vr_dct_flyer); // (counted from now: as an ogre's drop would be)
-	qc::VR_EnemyWeapons_MakeRoom(G->vr_dct_flyer.ofs ());
+	qc::VR_EnemyWeapons_MakeRoom(G->vr_dct_flyer);
 	// vr_dct_lastspeed = 900;
 	G->vr_dct_lastspeed = 900.0f;
 	// vr_dct_other3.netname));
@@ -388,11 +388,11 @@ void VR_DropCapTest_Frame ()
 	// vr_dct_runner = spawn();
 	G->vr_dct_runner = Ent (bi::spawn ().ofs ());
 	// vr_dct_runner.classname = "vr_dropcap_test";
-	Ent (G->vr_dct_runner).set (&qfields::classname, game::Str (QSTR(51941, "vr_dropcap_test")));
+	G->vr_dct_runner.set (&qfields::classname, QSTRS(51941, "vr_dropcap_test"));
 	// vr_dct_runner.think = VR_DropCapTest_Think;
-	Ent (G->vr_dct_runner).set (&qfields::think, G->VR_DropCapTest_Think);
+	G->vr_dct_runner.set (&qfields::think, G->VR_DropCapTest_Think);
 	// vr_dct_runner.nextthink = time + 0.1;
-	Ent (G->vr_dct_runner).set (&qfields::nextthink, G->time + 0.100000001f);
+	G->vr_dct_runner.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
 }
 } // namespace qc

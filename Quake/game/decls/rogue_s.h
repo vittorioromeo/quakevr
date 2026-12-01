@@ -2,10 +2,11 @@
 // (Split from game_funcs.h, includes-4: a game file includes the decls headers of the functions it calls, its own
 // group's first; a new function's declaration goes in its file's group: docs/vr-port/CODE_STYLE.md.)
 #pragma once
+#include "../game_types_fwd.h"
 
 namespace qc
 {
-float isSpawnPointEmpty (int);
+float isSpawnPointEmpty (game::Ent);
 int overlord_find_dest3 ();
 int overlord_find_dest ();
 void overlord_teleport ();
@@ -107,8 +108,8 @@ void overlord_pn_b04 ();
 void overlord_pn_b05 ();
 void overlord_pn_b06 ();
 void overlord_pn_b07 ();
-void overlord_pain (int, float);
-void ol_toss (int);
+void overlord_pain (game::Ent, float);
+void ol_toss (game::Str);
 void overlord_die01 ();
 void overlord_die02 ();
 void overlord_die03 ();

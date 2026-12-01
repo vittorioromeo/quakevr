@@ -39,22 +39,22 @@ namespace qc
 {
 
 // combat_test.qc:6
-void VR_TestOnly (int xTarget)
+void VR_TestOnly (Ent xTarget)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_TestOnly);
 	// vr_test_only = xTarget;
-	G->vr_test_only = Ent (xTarget);
+	G->vr_test_only = xTarget;
 	// };
 }
 
 // combat_test.qc:12
-float VR_TestSkips (int e)
+float VR_TestSkips (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_TestSkips);
 	// return (vr_test_only != world && e != vr_test_only);
-	return (G->vr_test_only != G->world) && (e != G->vr_test_only.ofs ());
+	return (G->vr_test_only != G->world) && (e != G->vr_test_only);
 }
 
 // combat_test.qc:20
@@ -100,12 +100,12 @@ void VR_TestKill_Frame ()
 		t0 = t0 && t7;
 		if (QI(t0))
 		{
-			t7 = !qc::VR_IsDummy(e);
+			t7 = !qc::VR_IsDummy(Ent (e));
 		}
 		t0 = t0 && t7;
 		if (QI(t0))
 		{
-			t7 = !qc::VR_TestSkips(e);
+			t7 = !qc::VR_TestSkips(Ent (e));
 		}
 		t0 = t0 && t7;
 		if (QI(t0))
@@ -185,7 +185,7 @@ void VR_TestKill_Frame ()
 		// VR_Hit_Begin(QVR_HITKIND_SHOT, -1, at, dir);
 		qc::VR_Hit_Begin(G->AID_LAVA_NAILS_, -1.0f, at, dir);
 		// VR_Hit_SetZone(best, part, at);
-		qc::VR_Hit_SetZone(best, part, at);
+		qc::VR_Hit_SetZone(Ent (best), part, at);
 	}
 	// dprint(sprintf("test kill: %s at %v struck %g at %v\n", best.classname, best.origin, part, at));
 	bi::dprint (bi::sprintf (QSTRS(53842, "test kill: %s at %v struck %g at %v\n"), E(best)->classname.bits (), E(best)->origin, part, at));
@@ -196,7 +196,7 @@ void VR_TestKill_Frame ()
 	// best.vr_ar_mask = 0;
 	Ent (best).set (&qfields::vr_ar_mask, 0.0f);
 	// T_Damage(best, pl, pl, 20);
-	qc::T_Damage(best, pl, pl, 20.0f);
+	qc::T_Damage(Ent (best), Ent (pl), Ent (pl), 20.0f);
 	// VR_Hit_End();
 	qc::VR_Hit_End();
 	// hit_targ = world;
@@ -247,12 +247,12 @@ void VR_TestHurt_Frame ()
 		t0 = t0 && t2;
 		if (QI(t0))
 		{
-			t2 = !qc::VR_IsDummy(e);
+			t2 = !qc::VR_IsDummy(Ent (e));
 		}
 		t0 = t0 && t2;
 		if (QI(t0))
 		{
-			t2 = !qc::VR_TestSkips(e);
+			t2 = !qc::VR_TestSkips(Ent (e));
 		}
 		t0 = t0 && t2;
 		if (QI(t0))
@@ -287,7 +287,7 @@ void VR_TestHurt_Frame ()
 		// VR_Hit_End();
 		qc::VR_Hit_End();
 		// T_Damage(best, pl, pl, dmg);
-		qc::T_Damage(best, pl, pl, dmg);
+		qc::T_Damage(Ent (best), Ent (pl), Ent (pl), dmg);
 	}
 	// vector away = best.origin - pl.origin;
 	away = E(best)->origin - E(pl)->origin;
@@ -305,13 +305,13 @@ namespace qct
 void VR_TestOnly ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_TestOnly (I(OFS_PARM0));
+	qc::VR_TestOnly (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_TestSkips ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_TestSkips (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_TestSkips (Ent (I(OFS_PARM0)));
 }
 void VR_TestKill_Frame ()
 {

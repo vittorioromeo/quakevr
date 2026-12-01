@@ -60,7 +60,7 @@ float VR_SP_Flags ()
 }
 
 // vr_spear_test.qc:32
-float VR_SP_InHand (int p, float h)
+float VR_SP_InHand (Ent p, float h)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SP_InHand);
@@ -84,7 +84,7 @@ void VR_SP_Begin ()
 	float ternary;
 	bool t0;
 	// VR_Test_BeginFlags("embedspear", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(QSTR(59845, "embedspear"), G->TRUE_);
+	qc::VR_Test_BeginFlags(QSTRS(59845, "embedspear"), G->TRUE_);
 	// cvar_set("vr_knockdown", "0"); // (as test 40: a blow's chance of one takes the body from the hand)
 	bi::cvar_set (QSTRS(52552, "vr_knockdown"), QSTRS(53525, "0"));
 	// cvar_set("vr_hit_stagger", "0"); // (a blow's own chance of a stagger moves the body off the stab)
@@ -96,7 +96,7 @@ void VR_SP_Begin ()
 	// vr_et_on = 53;
 	G->vr_et_on = 53.0f;
 	// vr_et_case = VR_FlatPlay(VR_Player()) ? 5 : 0; // (flat-screen play: its own case alone)
-	t0 = qc::VR_FlatPlay(QI(bi::find (G->world, fld::classname, QSTRS(53483, "player")).bits ())) != 0.0f;
+	t0 = qc::VR_FlatPlay(Ent (QI(bi::find (G->world, fld::classname, QSTRS(53483, "player")).bits ()))) != 0.0f;
 	if (t0)
 	{
 		ternary = 5.0f;
@@ -134,7 +134,7 @@ void VR_SP_Frame ()
 	{
 		// VR_Test_Check(FALSE, sprintf("timed out: case %g state %g", vr_et_case, vr_et_s));
 		bi::sprintf (QSTRS(59521, "timed out: case %g state %g"), G->vr_et_case, G->vr_et_s);
-		qc::VR_Test_Check(G->cVR_OffHand, QI(F(OFS_RETURN)));
+		qc::VR_Test_Check(G->cVR_OffHand, game::Str (QI(F(OFS_RETURN))));
 		// VR_EH_NextCase();
 		qc::VR_EH_NextCase();
 		// return;
@@ -176,14 +176,14 @@ void VR_SP_Frame ()
 				// vr_sp_hp = vr_et_m.health;
 				G->vr_sp_hp = E(G->vr_et_m)->health;
 				// VR_Test_Check(VR_PoleHeld(h), "the spear in the hand is a pole weapon (VR_PoleHeld: the Lance's blow, VR_PoleMelee)");
-				qc::VR_Test_Check(qc::VR_PoleHeld(h), QSTR(59846, "the spear in the hand is a pole weapon (VR_PoleHeld: the Lan..."));
+				qc::VR_Test_Check(qc::VR_PoleHeld(h), QSTRS(59846, "the spear in the hand is a pole weapon (VR_PoleHeld: the Lan..."));
 			}
 			// if(VR_EH_Blow(WID_SWORD, 6, 0, FALSE, t))
 			t0 = qc::VR_EH_Blow(13.0f, 6.0f, 0.0f, G->cVR_OffHand, t) != 0.0f;
 			if (QI(t0))
 			{
 				// float stuck = w != world && VR_AxeStick_InMonster(w) && w.vr_stick_embed == AXESTICK_POINT;
-				stuck = (w != G->world.ofs () && qc::VR_AxeStick_InMonster(w)) && E(w)->vr_stick_embed == G->TRUE_;
+				stuck = (w != G->world.ofs () && qc::VR_AxeStick_InMonster(Ent (w))) && E(w)->vr_stick_embed == G->TRUE_;
 				// VR_Test_Check(stuck, sprintf("a spear's thrust at 6 m/s is stuck by its point (depth %.1f units)", w != world ? w.vr_stick_depth : 0));
 				if (w != G->world.ofs ())
 				{
@@ -194,12 +194,12 @@ void VR_SP_Frame ()
 					ternary = 0.0f;
 				}
 				bi::sprintf (QSTRS(59847, "a spear's thrust at 6 m/s is stuck by its point (depth %.1f ..."), ternary);
-				qc::VR_Test_Check(stuck, QI(F(OFS_RETURN)));
+				qc::VR_Test_Check(stuck, game::Str (QI(F(OFS_RETURN))));
 				// VR_Test_Check(vr_et_m.health < vr_sp_hp, sprintf("its thrust dealt %g damage", vr_sp_hp - vr_et_m.health));
 				t0 = E(G->vr_et_m)->health < G->vr_sp_hp;
 				t1 = G->vr_sp_hp - E(G->vr_et_m)->health;
 				bi::sprintf (QSTRS(59848, "its thrust dealt %g damage"), t1);
-				qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+				qc::VR_Test_Check(t0, game::Str (QI(F(OFS_RETURN))));
 				// VR_Test_Check(w == world || w.model == "progs/v_spear.mdl", sprintf("the stuck blade is the spear (%s)", w.model));
 				t0 = w == G->world.ofs ();
 				if (!QI(t0))
@@ -208,7 +208,7 @@ void VR_SP_Frame ()
 				}
 				t0 = t0 || t1;
 				bi::sprintf (QSTRS(59849, "the stuck blade is the spear (%s)"), E(w)->model.bits ());
-				qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+				qc::VR_Test_Check(t0, game::Str (QI(F(OFS_RETURN))));
 				// if(stuck)
 				if (stuck != 0.0f)
 				{
@@ -226,7 +226,7 @@ void VR_SP_Frame ()
 					t0 = t0 && t1;
 					// sprintf("its blade is its head alone: %.1f units (4 .. 10), %.1f in", w.vr_stick_bladelen, w.vr_stick_depth));
 					bi::sprintf (QSTRS(59850, "its blade is its head alone: %.1f units (4 .. 10), %.1f in"), E(w)->vr_stick_bladelen, E(w)->vr_stick_depth);
-					qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+					qc::VR_Test_Check(t0, game::Str (QI(F(OFS_RETURN))));
 					// VR_EH_HandTo(vr_eh_start - vr_eh_fw * 12, 0.5); // (drawn straight back along the thrust)
 					qc::VR_EH_HandTo(G->vr_eh_start - (G->vr_eh_fw * 12.0f), 0.5f);
 					// VR_ET_To(5);
@@ -249,13 +249,13 @@ void VR_SP_Frame ()
 		if (t0 && t1)
 		{
 			// VR_Test_Check(w == world && VR_SP_InHand(p, h), sprintf("drawn back, it comes out into the hand (stuck: %g; holds %g, kind %g)",
-			t0 = w == G->world.ofs () && qc::VR_SP_InHand(p, h);
+			t0 = w == G->world.ofs () && qc::VR_SP_InHand(Ent (p), h);
 			// w != world, VRGetEntWeapon(p, h), VR_ADMelee_Kind(VRGetEntWeaponFlags(p, h))));
 			t1 = w != G->world.ofs ();
 			t8 = (E(p)->weapon * (h != G->cVR_OffHand)) + (E(p)->weapon2 * (h == G->cVR_OffHand));
 			F(OFS_RETURN) = qc::VR_ADMelee_Kind((E(p)->weaponflags * (h != G->cVR_OffHand)) + (E(p)->weaponflags2 * (h == G->cVR_OffHand)));
 			bi::sprintf (QSTRS(59851, "drawn back, it comes out into the hand (stuck: %g; holds %g,..."), t1, t8, F(OFS_RETURN));
-			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+			qc::VR_Test_Check(t0, game::Str (QI(F(OFS_RETURN))));
 			// VR_EH_NextCase();
 			qc::VR_EH_NextCase();
 		}
@@ -282,7 +282,7 @@ void VR_SP_Frame ()
 			// VR_Test_Check(vr_et_m.health < vr_sp_hp, sprintf("a spear's swing at 6 m/s hurts a grunt (%g damage)", vr_sp_hp - vr_et_m.health));
 			t0 = E(G->vr_et_m)->health < G->vr_sp_hp;
 			bi::sprintf (QSTRS(59852, "a spear's swing at 6 m/s hurts a grunt (%g damage)"), G->vr_sp_hp - E(G->vr_et_m)->health);
-			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+			qc::VR_Test_Check(t0, game::Str (QI(F(OFS_RETURN))));
 			// VR_Test_Check(VR_Blow(h).mh_kind == VR_MKIND_SLASH, sprintf("with its head: a cut, not the shaft's blunt blow (kind %g, %s)",
 			t0 = E(qc::VR_Blow(h))->mh_kind;
 			t0 = t0 == G->cVR_OffHand;
@@ -291,7 +291,7 @@ void VR_SP_Frame ()
 			t1 = F(OFS_RETURN);
 			I(OFS_RETURN) = qc::VR_Blow(h);
 			bi::sprintf (QSTRS(59853, "with its head: a cut, not the shaft's blunt blow (kind %g, %..."), E(QI(t1))->mh_kind, E(I(OFS_RETURN))->mh_part.bits ());
-			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+			qc::VR_Test_Check(t0, game::Str (QI(F(OFS_RETURN))));
 			// VR_EH_NextCase();
 			qc::VR_EH_NextCase();
 		}
@@ -322,7 +322,7 @@ void VR_SP_Frame ()
 			QCPP_LEAVE(); return;
 		}
 		// else if(VR_ET_Resolved(vr_et_w))
-		t0 = qc::VR_ET_Resolved(G->vr_et_w.ofs ()) != 0.0f;
+		t0 = qc::VR_ET_Resolved(G->vr_et_w) != 0.0f;
 		if (QI(t0))
 		{
 			// VR_Test_Check(vr_et_w.vr_stick_kind == AXESTICK_LEVEL && vr_et_w.vr_stick_embed == AXESTICK_POINT &&
@@ -340,7 +340,7 @@ void VR_SP_Frame ()
 			t0 = t0 && t1;
 			// vr_et_w.vr_stick_kind, vr_et_w.vr_stick_embed, vr_et_w.vr_stick_depth, vr_et_w.model));
 			bi::sprintf (QSTRS(59854, "a thrown spear sticks in the wall by its point (kind %g, how..."), E(G->vr_et_w)->vr_stick_kind, E(G->vr_et_w)->vr_stick_embed, E(G->vr_et_w)->vr_stick_depth, E(G->vr_et_w)->model.bits ());
-			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+			qc::VR_Test_Check(t0, game::Str (QI(F(OFS_RETURN))));
 			// VR_ET_NextCase();
 			qc::VR_ET_NextCase();
 		}
@@ -365,7 +365,7 @@ void VR_SP_Frame ()
 			// vr_et_flags = VR_SP_Flags();
 			G->vr_et_flags = qc::VR_SP_Flags();
 			// vr_et_w = VR_ET_SwordAt(VR_ET_Chest(vr_et_m), 80, TRUE);
-			QSETV(OFS_PARM0, qc::VR_ET_Chest(G->vr_et_m.ofs ()));
+			QSETV(OFS_PARM0, qc::VR_ET_Chest(G->vr_et_m));
 			F(OFS_PARM1) = 80.0f;
 			F(OFS_PARM2) = G->TRUE_;
 			QCPP_CALL(306059, 3, qct::VR_ET_SwordAt);
@@ -378,11 +378,11 @@ void VR_SP_Frame ()
 			QCPP_LEAVE(); return;
 		}
 		// else if(VR_ET_Resolved(vr_et_w))
-		t0 = qc::VR_ET_Resolved(G->vr_et_w.ofs ()) != 0.0f;
+		t0 = qc::VR_ET_Resolved(G->vr_et_w) != 0.0f;
 		if (QI(t0))
 		{
 			// VR_Test_Check(VR_AxeStick_InMonster(vr_et_w) && vr_et_w.vr_stick_embed == AXESTICK_POINT, sprintf("a spear thrown at a grunt stays in it by its point (kind %g, 
-			t0 = qc::VR_AxeStick_InMonster(G->vr_et_w.ofs ());
+			t0 = qc::VR_AxeStick_InMonster(G->vr_et_w);
 			t1 = t0 != 0.0f;
 			if (QI(t1))
 			{
@@ -391,11 +391,11 @@ void VR_SP_Frame ()
 			t0 = t0 && t1;
 			// vr_et_w.vr_stick_kind, vr_et_w.vr_stick_embed, vr_et_w.vr_stick_depth));
 			bi::sprintf (QSTRS(59855, "a spear thrown at a grunt stays in it by its point (kind %g,..."), E(G->vr_et_w)->vr_stick_kind, E(G->vr_et_w)->vr_stick_embed, E(G->vr_et_w)->vr_stick_depth);
-			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+			qc::VR_Test_Check(t0, game::Str (QI(F(OFS_RETURN))));
 			// VR_Test_Check(vr_et_m.health < vr_sp_hp, sprintf("the throw hurt it (%g damage)", vr_sp_hp - vr_et_m.health));
 			t0 = E(G->vr_et_m)->health < G->vr_sp_hp;
 			bi::sprintf (QSTRS(59833, "the throw hurt it (%g damage)"), G->vr_sp_hp - E(G->vr_et_m)->health);
-			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+			qc::VR_Test_Check(t0, game::Str (QI(F(OFS_RETURN))));
 			// VR_ET_NextCase();
 			qc::VR_ET_NextCase();
 		}
@@ -445,13 +445,13 @@ void VR_SP_Frame ()
 				F(OFS_RETURN) = qc::WeaponIdToAmmoId(13.0f, F(OFS_RETURN));
 				t1 = F(OFS_RETURN) == G->cVR_OffHand;
 			}
-			t0 = (t0 && t1) && qc::VR_SP_InHand(p, h);
+			t0 = (t0 && t1) && qc::VR_SP_InHand(Ent (p), h);
 			// sprintf("no ammo: no other ammo, none to show (other ammo %g, ammo id %g)", VR_HasOtherAmmo(h), WeaponIdToAmmoId(WID_SWORD, VR_SP_Flags())));
 			t1 = qc::VR_HasOtherAmmo(h);
 			F(OFS_RETURN) = qc::VR_SP_Flags();
 			F(OFS_RETURN) = qc::WeaponIdToAmmoId(13.0f, F(OFS_RETURN));
 			bi::sprintf (QSTRS(59856, "no ammo: no other ammo, none to show (other ammo %g, ammo id..."), t1, F(OFS_RETURN));
-			qc::VR_Test_Check(t0, QI(F(OFS_RETURN)));
+			qc::VR_Test_Check(t0, game::Str (QI(F(OFS_RETURN))));
 			// VR_RevGrip_Flip(h);
 			qc::VR_RevGrip_Flip(h);
 			// VR_ET_To(2);
@@ -466,9 +466,9 @@ void VR_SP_Frame ()
 			t12 = (float)((int)((E(p)->weaponflags * (h != G->cVR_OffHand)) + (E(p)->weaponflags2 * (h == G->cVR_OffHand))) & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
 			if (t12 != 0.0f)
 			{
-				F(OFS_RETURN) = qc::VR_SP_InHand(p, h);
+				F(OFS_RETURN) = qc::VR_SP_InHand(Ent (p), h);
 			}
-			qc::VR_Test_Check(float(t12 && F(OFS_RETURN)), QSTR(59857, "the flip grip: reversed, still the spear"));
+			qc::VR_Test_Check(float(t12 && F(OFS_RETURN)), QSTRS(59857, "the flip grip: reversed, still the spear"));
 			// VR_RevGrip_Flip(h);
 			qc::VR_RevGrip_Flip(h);
 			// VR_ET_To(3);
@@ -480,7 +480,7 @@ void VR_SP_Frame ()
 		if ((G->vr_et_s == 3.0f) && (t > 0.200000003f))
 		{
 			// VR_Test_Check(!(VRGetEntWeaponFlags(p, h) & QVR_WPNFLAG_REVGRIP), "flipped again: upright");
-			qc::VR_Test_Check(float(!(float)((int)((E(p)->weaponflags * (h != G->cVR_OffHand)) + (E(p)->weaponflags2 * (h == G->cVR_OffHand))) & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_)), QSTR(59858, "flipped again: upright"));
+			qc::VR_Test_Check(float(!(float)((int)((E(p)->weaponflags * (h != G->cVR_OffHand)) + (E(p)->weaponflags2 * (h == G->cVR_OffHand))) & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_)), QSTRS(59858, "flipped again: upright"));
 			// VR_EH_NextCase();
 			qc::VR_EH_NextCase();
 		}
@@ -491,7 +491,7 @@ void VR_SP_Frame ()
 	t16 = G->vr_et_case == 5.0f;
 	if (QI(t16))
 	{
-		F(OFS_RETURN) = qc::VR_FlatPlay(p);
+		F(OFS_RETURN) = qc::VR_FlatPlay(Ent (p));
 	}
 	if (t16 && F(OFS_RETURN))
 	{
@@ -522,7 +522,7 @@ void VR_SP_Frame ()
 		if ((G->vr_et_s == 1.0f) && (t > 0.300000012f))
 		{
 			// VR_Test_Check(VR_SP_InHand(p, h), "flat screen: the spear held in the main hand");
-			qc::VR_Test_Check(qc::VR_SP_InHand(p, h), QSTR(59859, "flat screen: the spear held in the main hand"));
+			qc::VR_Test_Check(qc::VR_SP_InHand(Ent (p), h), QSTRS(59859, "flat screen: the spear held in the main hand"));
 			// vr_sp_hp = vr_et_m.health;
 			G->vr_sp_hp = E(G->vr_et_m)->health;
 			// localcmd("vr_flatplay_status\nvr_flat_punch main\n"); // (its "spear:" line: flat play's spear pose, a pole weapon's) // (the fire button's punch: a pole weapon
@@ -538,11 +538,11 @@ void VR_SP_Frame ()
 			// VR_Test_Check(vr_et_m.health < vr_sp_hp, sprintf("flat screen: its thrust hurts a grunt ahead (%g damage; it at %v, you at %v)", vr_sp_hp - vr_et_m.health, vr_e
 			t16 = E(G->vr_et_m)->health < G->vr_sp_hp;
 			bi::sprintf (QSTRS(59861, "flat screen: its thrust hurts a grunt ahead (%g damage; it a..."), G->vr_sp_hp - E(G->vr_et_m)->health, E(G->vr_et_m)->origin, E(p)->origin);
-			qc::VR_Test_Check(t16, QI(F(OFS_RETURN)));
+			qc::VR_Test_Check(t16, game::Str (QI(F(OFS_RETURN))));
 			// VR_Test_Check(w != world || VR_SP_InHand(p, h), sprintf("the spear stuck in it or still in the hand (holds %g)", VRGetEntWeapon(p, h)));
-			t16 = w != G->world.ofs () || qc::VR_SP_InHand(p, h);
+			t16 = w != G->world.ofs () || qc::VR_SP_InHand(Ent (p), h);
 			bi::sprintf (QSTRS(59862, "the spear stuck in it or still in the hand (holds %g)"), (E(p)->weapon * (h != G->cVR_OffHand)) + (E(p)->weapon2 * (h == G->cVR_OffHand)));
-			qc::VR_Test_Check(t16, QI(F(OFS_RETURN)));
+			qc::VR_Test_Check(t16, game::Str (QI(F(OFS_RETURN))));
 			// if(w != world)
 			if (w != G->world.ofs ())
 			{
@@ -584,9 +584,9 @@ void VR_SP_Frame ()
 		if (t16 && (t > 0.75f))
 		{
 			// VR_Test_Check(w == world && VR_SP_InHand(p, h), sprintf("flat screen: out (%g presses), back in the hand", vr_sp_n));
-			t16 = w == G->world.ofs () && qc::VR_SP_InHand(p, h);
+			t16 = w == G->world.ofs () && qc::VR_SP_InHand(Ent (p), h);
 			bi::sprintf (QSTRS(59864, "flat screen: out (%g presses), back in the hand"), G->vr_sp_n);
-			qc::VR_Test_Check(t16, QI(F(OFS_RETURN)));
+			qc::VR_Test_Check(t16, game::Str (QI(F(OFS_RETURN))));
 			// localcmd("impulse 43\n"); // (B: no other ammo, so the grip flips)
 			bi::localcmd (QSTRS(59865, "impulse 43\n"));
 			// VR_ET_To(4);
@@ -601,9 +601,9 @@ void VR_SP_Frame ()
 			t24 = (float)((int)((E(p)->weaponflags * (h != G->cVR_OffHand)) + (E(p)->weaponflags2 * (h == G->cVR_OffHand))) & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
 			if (t24 != 0.0f)
 			{
-				F(OFS_RETURN) = qc::VR_SP_InHand(p, h);
+				F(OFS_RETURN) = qc::VR_SP_InHand(Ent (p), h);
 			}
-			qc::VR_Test_Check(float(t24 && F(OFS_RETURN)), QSTR(59866, "flat screen: B flips its grip, still the spear"));
+			qc::VR_Test_Check(float(t24 && F(OFS_RETURN)), QSTRS(59866, "flat screen: B flips its grip, still the spear"));
 			// localcmd("impulse 43\n");
 			bi::localcmd (QSTRS(59865, "impulse 43\n"));
 			// VR_ET_To(5);
@@ -615,7 +615,7 @@ void VR_SP_Frame ()
 		if ((G->vr_et_s == 5.0f) && (t > 0.300000012f))
 		{
 			// VR_Test_Check(!(VRGetEntWeaponFlags(p, h) & QVR_WPNFLAG_REVGRIP), "flat screen: B again: upright");
-			qc::VR_Test_Check(float(!(float)((int)((E(p)->weaponflags * (h != G->cVR_OffHand)) + (E(p)->weaponflags2 * (h == G->cVR_OffHand))) & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_)), QSTR(59867, "flat screen: B again: upright"));
+			qc::VR_Test_Check(float(!(float)((int)((E(p)->weaponflags * (h != G->cVR_OffHand)) + (E(p)->weaponflags2 * (h == G->cVR_OffHand))) & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_)), QSTRS(59867, "flat screen: B again: upright"));
 			// VR_ET_NextCase();
 			qc::VR_ET_NextCase();
 		}
@@ -626,7 +626,7 @@ void VR_SP_Frame ()
 	t28 = G->vr_et_case == 5.0f;
 	if (QI(t28))
 	{
-		t29 = !qc::VR_FlatPlay(p);
+		t29 = !qc::VR_FlatPlay(Ent (p));
 	}
 	if (t28 && t29)
 	{
@@ -639,7 +639,7 @@ void VR_SP_Frame ()
 	if ((G->vr_et_case == 6.0f) || (G->vr_et_case == 7.0f))
 	{
 		// if(VR_FlatPlay(p))
-		t28 = qc::VR_FlatPlay(p) != 0.0f;
+		t28 = qc::VR_FlatPlay(Ent (p)) != 0.0f;
 		if (QI(t28))
 		{
 			// VR_ET_NextCase();
@@ -667,7 +667,7 @@ void VR_SP_Frame ()
 			// vr_eh_flags = 0;
 			G->vr_eh_flags = 0.0f;
 			// entity inst = VRGetEntWeaponInst(p, h);
-			inst = qc::VRGetEntWeaponInst(p, h);
+			inst = qc::VRGetEntWeaponInst(Ent (p), h);
 			// if(vr_et_s == 2 && inst != world && VRGetEntWeapon(p, h) == WID_LIGHTNING && !DW_LanceHeld(h))
 			t28 = (G->vr_et_s == 2.0f) && (inst != G->world.ofs ());
 			if (QI(t28))
@@ -719,11 +719,11 @@ void VR_SP_Frame ()
 			}
 			else
 			{
-				ternary_77511 = qc::VR_SP_InHand(p, h);
+				ternary_77511 = qc::VR_SP_InHand(Ent (p), h);
 			}
 			F(OFS_RETURN) = qc::VR_PoleHeld(h);
 			bi::sprintf (QSTRS(59870, "%s in the hand (a pole weapon: %g)"), what, F(OFS_RETURN));
-			qc::VR_Test_Check(ternary_77511, QI(F(OFS_RETURN)));
+			qc::VR_Test_Check(ternary_77511, game::Str (QI(F(OFS_RETURN))));
 			// VR_Test_Check(b.mh_kind == VR_MKIND_POMMEL && b.mh_part == "the shaft", sprintf("%s's swing landed with its shaft, a blunt blow (kind %g, %s, %.2f of the line)"
 			t28 = E(b)->mh_kind == G->VR_ATT_DAGGER_;
 			if (QI(t28))
@@ -733,17 +733,17 @@ void VR_SP_Frame ()
 			t28 = t28 && t33;
 			// what, b.mh_kind, b.mh_part, b.mh_c_f));
 			bi::sprintf (QSTRS(59871, "%s's swing landed with its shaft, a blunt blow (kind %g, %s,..."), what, E(b)->mh_kind, E(b)->mh_part.bits (), E(b)->mh_c_f);
-			qc::VR_Test_Check(t28, QI(F(OFS_RETURN)));
+			qc::VR_Test_Check(t28, game::Str (QI(F(OFS_RETURN))));
 			// VR_Test_Check(vr_et_m.health < vr_sp_hp, sprintf("its shaft hurts a grunt (%g damage)", vr_sp_hp - vr_et_m.health));
 			t28 = E(G->vr_et_m)->health < G->vr_sp_hp;
 			bi::sprintf (QSTRS(59872, "its shaft hurts a grunt (%g damage)"), G->vr_sp_hp - E(G->vr_et_m)->health);
-			qc::VR_Test_Check(t28, QI(F(OFS_RETURN)));
+			qc::VR_Test_Check(t28, game::Str (QI(F(OFS_RETURN))));
 			// VR_Test_Check(w == world, "the shaft's blow leaves nothing stuck in it (no embed)");
-			qc::VR_Test_Check(float(w == G->world.ofs ()), QSTR(59873, "the shaft's blow leaves nothing stuck in it (no embed)"));
+			qc::VR_Test_Check(float(w == G->world.ofs ()), QSTRS(59873, "the shaft's blow leaves nothing stuck in it (no embed)"));
 			// VR_Test_Check(vr_wound_lastkind - floor(vr_wound_lastkind) == 0.5, sprintf("its wound a blunt blow's (wound kind %g: + 0.5 blunt)", vr_wound_lastkind));
 			t28 = (G->vr_wound_lastkind - qbi::floor(G->vr_wound_lastkind)) == 0.5f;
 			bi::sprintf (QSTRS(59874, "its wound a blunt blow's (wound kind %g: + 0.5 blunt)"), G->vr_wound_lastkind);
-			qc::VR_Test_Check(t28, QI(F(OFS_RETURN)));
+			qc::VR_Test_Check(t28, game::Str (QI(F(OFS_RETURN))));
 			// vr_eh_ahead = 0;
 			G->vr_eh_ahead = 0.0f;
 			// VR_EH_NextCase();
@@ -756,7 +756,7 @@ void VR_SP_Frame ()
 	if (G->vr_et_case == 8.0f)
 	{
 		// if(VR_FlatPlay(p))
-		t28 = qc::VR_FlatPlay(p) != 0.0f;
+		t28 = qc::VR_FlatPlay(Ent (p)) != 0.0f;
 		if (QI(t28))
 		{
 			// VR_ET_NextCase();
@@ -796,7 +796,7 @@ void VR_SP_Frame ()
 			// makevectors('0 1 0' * p.angles_y);
 			bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->angles.y);
 			// vector aim = VR_ET_Chest(vr_et_m) + v_right * ((vr_sp_k - 5 * floor(vr_sp_k / 5)) - 2) * 2.5;
-			QSETV(OFS_RETURN, qc::VR_ET_Chest(G->vr_et_m.ofs ()));
+			QSETV(OFS_RETURN, qc::VR_ET_Chest(G->vr_et_m));
 			v0 = QV(OFS_RETURN);
 			t28 = 5.0f * qbi::floor(G->vr_sp_k / 5.0f);
 			aim = v0 + ((G->v_right * ((G->vr_sp_k - t28) - 2.0f)) * 2.5f);
@@ -815,12 +815,12 @@ void VR_SP_Frame ()
 		t28 = G->vr_et_s == 1.0f;
 		if (QI(t28))
 		{
-			F(OFS_RETURN) = qc::VR_ET_Resolved(G->vr_et_w.ofs ());
+			F(OFS_RETURN) = qc::VR_ET_Resolved(G->vr_et_w);
 		}
 		if (t28 && F(OFS_RETURN))
 		{
 			// float inIt = VR_AxeStick_InMonster(vr_et_w) && vr_et_w.vr_stick_embed == AXESTICK_POINT;
-			t28 = qc::VR_AxeStick_InMonster(G->vr_et_w.ofs ());
+			t28 = qc::VR_AxeStick_InMonster(G->vr_et_w);
 			t33 = t28 != 0.0f;
 			if (QI(t33))
 			{
@@ -857,7 +857,7 @@ void VR_SP_Frame ()
 			t28 = G->vr_sp_stuck == G->MOVETYPE_BOUNCE_;
 			// vr_sp_stuck, VR_SP_THROWS));
 			bi::sprintf (QSTRS(59878, "%g of %g straight throws at a grunt (run and stand poses) st..."), G->vr_sp_stuck, G->MOVETYPE_BOUNCE_);
-			qc::VR_Test_Check(t28, QI(F(OFS_RETURN)));
+			qc::VR_Test_Check(t28, game::Str (QI(F(OFS_RETURN))));
 			// vr_sp_k = vr_sp_stuck = 0;
 			G->vr_sp_stuck = 0.0f;
 			G->vr_sp_k = 0.0f;
@@ -887,7 +887,7 @@ void VR_SP_Flags ()
 void VR_SP_InHand ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_SP_InHand (I(OFS_PARM0), F(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_SP_InHand (Ent (I(OFS_PARM0)), F(OFS_PARM1));
 }
 void VR_SP_Begin ()
 {

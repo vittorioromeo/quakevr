@@ -631,7 +631,7 @@ void VR_AGX_Box (float lo, float hi, float top, float depth)
 }
 
 // vr_armedgrunt_expose_test.qc:105
-float VR_AGX_InFlight (int g_)
+float VR_AGX_InFlight (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGX_InFlight);
@@ -646,7 +646,7 @@ float VR_AGX_InFlight (int g_)
 		frame.loop ();
 		if (!e) break;
 		// if(e.owner == g && (e.movetype == MOVETYPE_FLYMISSILE || e.movetype == MOVETYPE_FLY || e.movetype == MOVETYPE_BOUNCE))
-		t0 = QI(E(e)->owner.ofs () == g_);
+		t0 = QI(E(e)->owner == g_);
 		if (t0)
 		{
 			t1 = E(e)->movetype == G->QVR_HS_RIGHT_UPPER_HOLSTER_;
@@ -689,7 +689,7 @@ void VR_AGX_End ()
 	bi::cvar_set (QSTRS(51225, "vr_agrunt_aim_exposed"), Str (QI (bi::ftos (G->vr_agx_keep).bits ())));
 	// vr_agx_tr_n / max(0.1, vr_agx_tr_secs), vr_agx_tr_n, vr_agx_tr_secs));
 	F(OFS_RETURN) = qbi::max_(0.100000001f, G->vr_agx_tr_secs);
-	qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(73951, "expose: the looks' traces %.1f a second per armed grunt (%g ..."), G->vr_agx_tr_n / F(OFS_RETURN), G->vr_agx_tr_n, G->vr_agx_tr_secs).bits ()));
+	qc::VR_AGT_Print(Str (QI(bi::sprintf (QSTRS(73951, "expose: the looks' traces %.1f a second per armed grunt (%g ..."), G->vr_agx_tr_n / F(OFS_RETURN), G->vr_agx_tr_n, G->vr_agx_tr_secs).bits ())));
 	// cvar_set("vr_agrunt_test", "0");
 	bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
 	// };
@@ -760,7 +760,7 @@ void VR_AGX_Frame ()
 			ternary = E(p)->view_ofs.z;
 		}
 		F(OFS_RETURN) = qc::VR_AGT_Kind();
-		qc::VR_AGT_Print(QI(bi::sprintf (QSTRS(73953, "expose: yaw %.1f, your box %v..%v, eyes %.1f, headset %.1f o..."), E(p)->angles.y, E(p)->mins, E(p)->maxs, E(p)->view_ofs.z, ternary, F(OFS_RETURN)).bits ()));
+		qc::VR_AGT_Print(Str (QI(bi::sprintf (QSTRS(73953, "expose: yaw %.1f, your box %v..%v, eyes %.1f, headset %.1f o..."), E(p)->angles.y, E(p)->mins, E(p)->maxs, E(p)->view_ofs.z, ternary, F(OFS_RETURN)).bits ())));
 		// vr_agt_step = 1;
 		G->vr_agt_step = 1.0f;
 	}
@@ -810,7 +810,7 @@ void VR_AGX_Frame ()
 			if ((G->time - G->vr_agx_t0) > 2.0f)
 			{
 				// VR_AGT_Check("expose: the last box removed (timed out)", FALSE);
-				qc::VR_AGT_Check(QSTR(73954, "expose: the last box removed (timed out)"), G->cVR_OffHand);
+				qc::VR_AGT_Check(QSTRS(73954, "expose: the last box removed (timed out)"), G->cVR_OffHand);
 				// VR_AGX_End();
 				qc::VR_AGX_End();
 			}
@@ -828,7 +828,7 @@ void VR_AGX_Frame ()
 		// vr_agx_spot = trace_endpos - '0 0 1' * g.mins_z + '0 0 0.25'; // (held on the floor under it)
 		G->vr_agx_spot = (G->trace_endpos - (glm::vec3(0.0f, 0.0f, 1.0f) * E(g_)->mins.z)) + glm::vec3(0.0f, 0.0f, 0.25f);
 		// VR_AGT_Hunt(g);
-		qc::VR_AGT_Hunt(g_);
+		qc::VR_AGT_Hunt(Ent (g_));
 		// g.attack_finished = time + 0.5; // (no attack before its box stands)
 		Ent (g_).set (&qfields::attack_finished, G->time + 0.5f);
 		// if(vr_agx_case == 1) { VR_AGX_Box(-64, 64, 14, 40); }
@@ -872,7 +872,7 @@ void VR_AGX_Frame ()
 			if ((G->time - G->vr_agx_t0) > 2.0f)
 			{
 				// VR_AGT_Check("expose: the case's box made (timed out)", FALSE);
-				qc::VR_AGT_Check(QSTR(73958, "expose: the case's box made (timed out)"), G->cVR_OffHand);
+				qc::VR_AGT_Check(QSTRS(73958, "expose: the case's box made (timed out)"), G->cVR_OffHand);
 				// VR_AGX_End();
 				qc::VR_AGX_End();
 			}
@@ -941,7 +941,7 @@ void VR_AGX_Frame ()
 		// if(g && VR_AGX_InFlight(g) && ((time - vr_agx_t1) < 2))
 		if (g_)
 		{
-			F(OFS_RETURN) = qc::VR_AGX_InFlight(g_);
+			F(OFS_RETURN) = qc::VR_AGX_InFlight(Ent (g_));
 		}
 		t0 = QF(g_) && F(OFS_RETURN);
 		if (QI(t0))
@@ -1026,7 +1026,7 @@ void VR_AGX_Frame ()
 		if (G->vr_agx_mode == 0.0f)
 		{
 			// VR_AGT_Print(what);
-			qc::VR_AGT_Print(what);
+			qc::VR_AGT_Print(Str (what));
 			// vr_agx_mode = 1;
 			G->vr_agx_mode = 1.0f;
 			// else
@@ -1067,7 +1067,7 @@ void VR_AGX_Frame ()
 				// VR_AGT_Check(what, ok);
 				break;
 			}
-			qc::VR_AGT_Check(what, ok);
+			qc::VR_AGT_Check(Str (what), ok);
 			// vr_agx_mode = 0;
 			G->vr_agx_mode = 0.0f;
 			// vr_agx_case = vr_agx_case + 1;
@@ -1145,7 +1145,7 @@ void VR_AGX_Frame ()
 				t2 = 100.0f * oldHit;
 				t3 = F(OFS_RETURN);
 				qc::ArrayGet_vr_agx_pool(i * 4.0f);
-				qc::VR_AGT_Check(QI(bi::sprintf (QSTRS(73965, "expose: %s, all guns: hits %.0f%% of %g shots, before %.0f%%..."), t1, t0, t3, t2, F(OFS_RETURN)).bits ()), pooled);
+				qc::VR_AGT_Check(Str (QI(bi::sprintf (QSTRS(73965, "expose: %s, all guns: hits %.0f%% of %g shots, before %.0f%%..."), t1, t0, t3, t2, F(OFS_RETURN)).bits ())), pooled);
 				// }
 				i = i + 1.0f;
 			}
@@ -1215,7 +1215,7 @@ void VR_AGX_Box ()
 void VR_AGX_InFlight ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_AGX_InFlight (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_AGX_InFlight (Ent (I(OFS_PARM0)));
 }
 void VR_AGX_End ()
 {

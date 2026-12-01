@@ -41,7 +41,7 @@ namespace qc
 {
 
 // vr_meleerules.qc:8
-float VR_MeleeRule_Of (int m)
+float VR_MeleeRule_Of (Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MeleeRule_Of);
@@ -124,7 +124,7 @@ float VR_MeleeRule_Of (int m)
 }
 
 // vr_meleerules.qc:40
-float VR_MeleeRule_Reach (int m)
+float VR_MeleeRule_Reach (Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MeleeRule_Reach);
@@ -161,18 +161,18 @@ float VR_MeleeRule_Reach (int m)
 		// entity os = self;
 		os = G->self.ofs ();
 		// self = m;
-		G->self = game::Ent (m);
+		G->self = m;
 		// float r = cvar_hget(cvarh_vr_enemy_melee_arc) ? VR_MeleeArc_Reach(VR_AG_BlowBase(m, m.vr_ag_prop)) :
 		t0 = QI(qbi::cvar_hget(G->cvarh_vr_enemy_melee_arc) != 0.0f);
 		if (t0)
 		{
-			t0 = QI(qc::VR_MeleeArc_Reach(qc::VR_AG_BlowBase(m, QI(E(m)->vr_ag_prop.bits ()))));
+			t0 = QI(qc::VR_MeleeArc_Reach(qc::VR_AG_BlowBase(m, E(m)->vr_ag_prop)));
 			ternary = QF(t0);
 			// VR_AG_BlowBase(m, m.vr_ag_prop);
 		}
 		else
 		{
-			ternary = qc::VR_AG_BlowBase(m, QI(E(m)->vr_ag_prop.bits ()));
+			ternary = qc::VR_AG_BlowBase(m, E(m)->vr_ag_prop);
 		}
 		r = ternary;
 		// self = os;
@@ -200,7 +200,7 @@ float VR_MeleeArc_Shown ()
 }
 
 // vr_meleerules.qc:80
-void VR_MeleeArc_ShowSwing (int g_, int w)
+void VR_MeleeArc_ShowSwing (Ent g_, Ent w)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MeleeArc_ShowSwing);
@@ -213,7 +213,7 @@ void VR_MeleeArc_ShowSwing (int g_, int w)
 		return;
 	}
 	// entity pair = w == g.vr_ag_prop ? g.vr_ag_prop2 : g.vr_ag_prop;
-	t0 = w == E(g_)->vr_ag_prop.ofs ();
+	t0 = w == E(g_)->vr_ag_prop;
 	if (QI(t0))
 	{
 		ternary = E(g_)->vr_ag_prop2.ofs ();
@@ -254,9 +254,9 @@ void VR_MeleeArc_ShowSwing (int g_, int w)
 	// float fast = s >= vr_agp_tw && s < vr_agp_tw + vr_agp_ts;
 	fast = s >= G->vr_agp_tw && s < (G->vr_agp_tw + G->vr_agp_ts);
 	// meleeshowfoe(w, 0, w.origin, vr_ag_wb, fast);
-	bi::meleeshowfoe (Ent (w), 0.0f, E(w)->origin, G->vr_ag_wb, fast);
+	bi::meleeshowfoe (w, 0.0f, E(w)->origin, G->vr_ag_wb, fast);
 	// meleeshowfoe(w, 1, vr_ag_wa, '0 0 0', 0);
-	bi::meleeshowfoe (Ent (w), 1.0f, G->vr_ag_wa, glm::vec3(0.0f, 0.0f, 0.0f), 0.0f);
+	bi::meleeshowfoe (w, 1.0f, G->vr_ag_wa, glm::vec3(0.0f, 0.0f, 0.0f), 0.0f);
 	// vr_meleearc_swing_sent = vr_meleearc_swing_sent + 1;
 	G->vr_meleearc_swing_sent = G->vr_meleearc_swing_sent + 1.0f;
 	// vr_meleearc_swing_fast = vr_meleearc_swing_fast + fast;
@@ -265,7 +265,7 @@ void VR_MeleeArc_ShowSwing (int g_, int w)
 }
 
 // vr_meleerules.qc:104
-void VR_MeleeArc_ShowSwings (int g_)
+void VR_MeleeArc_ShowSwings (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MeleeArc_ShowSwings);
@@ -288,21 +288,21 @@ void VR_MeleeArc_ShowSwings (int g_)
 		return;
 	}
 	// VR_MeleeArc_ShowSwing(g, g.vr_ag_prop);
-	qc::VR_MeleeArc_ShowSwing(g_, QI(E(g_)->vr_ag_prop.bits ()));
+	qc::VR_MeleeArc_ShowSwing(g_, E(g_)->vr_ag_prop);
 	// VR_MeleeArc_ShowSwing(g, g.vr_ag_prop2);
-	qc::VR_MeleeArc_ShowSwing(g_, QI(E(g_)->vr_ag_prop2.bits ()));
+	qc::VR_MeleeArc_ShowSwing(g_, E(g_)->vr_ag_prop2);
 	// };
 }
 
 // vr_meleerules.qc:113
-void VR_MeleeArc_ShowLanded (int p)
+void VR_MeleeArc_ShowLanded (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MeleeArc_ShowLanded);
 	// VR_AG_WeaponLine(p);
 	qc::VR_AG_WeaponLine(p);
 	// meleeshowfoe(p, 6, vr_ag_wb, '0 0 0', -1);
-	bi::meleeshowfoe (Ent (p), 6.0f, G->vr_ag_wb, glm::vec3(0.0f, 0.0f, 0.0f), -1.0f);
+	bi::meleeshowfoe (p, 6.0f, G->vr_ag_wb, glm::vec3(0.0f, 0.0f, 0.0f), -1.0f);
 	// };
 }
 } // namespace qc
@@ -313,12 +313,12 @@ namespace qct
 void VR_MeleeRule_Of ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_MeleeRule_Of (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_MeleeRule_Of (Ent (I(OFS_PARM0)));
 }
 void VR_MeleeRule_Reach ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_MeleeRule_Reach (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_MeleeRule_Reach (Ent (I(OFS_PARM0)));
 }
 void VR_MeleeArc_Shown ()
 {
@@ -328,19 +328,19 @@ void VR_MeleeArc_Shown ()
 void VR_MeleeArc_ShowSwing ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_MeleeArc_ShowSwing (I(OFS_PARM0), I(OFS_PARM1));
+	qc::VR_MeleeArc_ShowSwing (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
 	QCPP_DONEG();
 }
 void VR_MeleeArc_ShowSwings ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_MeleeArc_ShowSwings (I(OFS_PARM0));
+	qc::VR_MeleeArc_ShowSwings (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_MeleeArc_ShowLanded ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_MeleeArc_ShowLanded (I(OFS_PARM0));
+	qc::VR_MeleeArc_ShowLanded (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 } // namespace qct

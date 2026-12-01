@@ -160,7 +160,7 @@ void ad_seek_spark ()
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// sound (self, ad_CHAN_BODY, self.noise3, 1, ad_ATTN_STATIC);
-	qc::sound(G->self.ofs (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QI(self->noise3.bits ()), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, self->noise3, 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// if (self.state == ad_SEEKER_ARMS_LEFT) {
@@ -250,9 +250,9 @@ void ad_seek_create_attachment ()
 		// self.ad_attachment = spawn();
 		self.set (&qfields::ad_attachment, bi::spawn ());
 		// self.ad_attachment.owner = self;
-		Ent (self->ad_attachment).set (&qfields::owner, G->self);
+		self->ad_attachment.set (&qfields::owner, G->self);
 		// self.ad_attachment.ad_classtype = ad_CT_ATTACHMENT;
-		Ent (self->ad_attachment).set (&qfields::ad_classtype, G->VR_WZ_REACH_);
+		self->ad_attachment.set (&qfields::ad_classtype, G->VR_WZ_REACH_);
 	}
 	// };
 }
@@ -269,7 +269,7 @@ void ad_seek_finish_attachment ()
 		// setmodel(self.ad_attachment, "");
 		bi::setmodel (self->ad_attachment, QSTRS(53425, ""));
 		// self.ad_attachment.state = ad_STATE_OFF;
-		Ent (self->ad_attachment).set (&qfields::state, G->VR_ATT_DAGGER_);
+		self->ad_attachment.set (&qfields::state, G->VR_ATT_DAGGER_);
 	}
 	// };
 }
@@ -284,9 +284,9 @@ void ad_seek_remove_attachment ()
 	if (self->ad_attachment)
 	{
 		// self.ad_attachment.think = ad_SUB_Remove;
-		Ent (self->ad_attachment).set (&qfields::think, G->ad_SUB_Remove);
+		self->ad_attachment.set (&qfields::think, G->ad_SUB_Remove);
 		// self.ad_attachment.nextthink = time + 0.1;
-		Ent (self->ad_attachment).set (&qfields::nextthink, G->time + 0.100000001f);
+		self->ad_attachment.set (&qfields::nextthink, G->time + 0.100000001f);
 	}
 	// }
 }
@@ -303,11 +303,11 @@ void ad_seek_setup_attachment ()
 		qc::ad_seek_create_attachment();
 	}
 	// self.ad_attachment.state = ad_STATE_ON;
-	Ent (self->ad_attachment).set (&qfields::state, G->TRUE_);
+	self->ad_attachment.set (&qfields::state, G->TRUE_);
 	// setmodel(self.ad_attachment, self.ad_weaponglow);
 	bi::setmodel (self->ad_attachment, self->ad_weaponglow);
 	// self.ad_attachment.skin = 0;
-	Ent (self->ad_attachment).set (&qfields::skin, 0.0f);
+	self->ad_attachment.set (&qfields::skin, 0.0f);
 	// }
 }
 
@@ -321,9 +321,9 @@ void ad_seek_update_attachment ()
 	// setorigin(self.ad_attachment, self.origin);
 	bi::setorigin (self->ad_attachment, self->origin);
 	// self.ad_attachment.angles = self.angles;
-	Ent (self->ad_attachment).set (&qfields::angles, self->angles);
+	self->ad_attachment.set (&qfields::angles, self->angles);
 	// self.ad_attachment.frame = self.frame;
-	Ent (self->ad_attachment).set (&qfields::frame, self->frame);
+	self->ad_attachment.set (&qfields::frame, self->frame);
 	// self.ad_attachment.alpha = 0.3 + random()*0.7;
 	t0 = self->ad_attachment.ofs ();
 	t1 = QI(qbi::random() * 0.699999988f);
@@ -611,7 +611,7 @@ void ad_seek_punch ()
 		return;
 	}
 	// sound (self, ad_CHAN_WEAPON, "seeker/punch1.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(69425, "seeker/punch1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(69425, "seeker/punch1.wav"), 1.0f, G->TRUE_);
 	// ad_ldmg = (random() + random() + random()) * 20;
 	t0 = QI(qbi::random());
 	t0 = QI(QF(t0) + qbi::random());
@@ -623,11 +623,11 @@ void ad_seek_punch ()
 		ad_ldmg = 1.0f;
 	}
 	// ad_T_Damage (self.enemy, self, self, ad_ldmg, ad_DAMARMOR);
-	qc::ad_T_Damage(QI(E(G->self)->enemy.bits ()), G->self.ofs (), G->self.ofs (), ad_ldmg, G->TRUE_);
+	qc::ad_T_Damage(Ent (QI(E(G->self)->enemy.bits ())), G->self, G->self, ad_ldmg, G->TRUE_);
 	// ad_SpawnMeatSpray (self, self.enemy, -150);
-	qc::ad_SpawnMeatSpray(G->self.ofs (), QI(E(G->self)->enemy.bits ()), -150.0f);
+	qc::ad_SpawnMeatSpray(G->self, Ent (QI(E(G->self)->enemy.bits ())), -150.0f);
 	// ad_SpawnMeatSpray (self, self.enemy, -150);
-	qc::ad_SpawnMeatSpray(G->self.ofs (), QI(E(G->self)->enemy.bits ()), -150.0f);
+	qc::ad_SpawnMeatSpray(G->self, Ent (QI(E(G->self)->enemy.bits ())), -150.0f);
 	// };
 }
 
@@ -643,7 +643,7 @@ void ad_seek_melee1 ()
 	// self.ad_pain_finished = time + 1; // Block pain animation
 	self.set (&qfields::ad_pain_finished, G->time + 1.0f);
 	// sound (self, ad_CHAN_VOICE, "seeker/melee1.wav", 1, ad_ATTN_NORM);};
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(69426, "seeker/melee1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(69426, "seeker/melee1.wav"), 1.0f, G->TRUE_);
 }
 
 // ad/ad_mon_seeker.qc:317
@@ -789,7 +789,7 @@ void ad_seek_attack (glm::vec3 ad_leftofs, glm::vec3 ad_rightofs)
 		// ad_dir = normalize((self.enemy.origin + ad_vec) - ad_org);
 		ad_dir = qbi::normalize((E(self->enemy)->origin + ad_vec) - ad_org);
 		// if (ad_visxray(self.enemy, ad_leftofs, '0 0 0', ad_FALSE)) {
-		t0 = QI(qc::ad_visxray(QI(self->enemy.bits ()), ad_leftofs, glm::vec3(0.0f, 0.0f, 0.0f), G->cVR_OffHand) != 0.0f);
+		t0 = QI(qc::ad_visxray(self->enemy, ad_leftofs, glm::vec3(0.0f, 0.0f, 0.0f), G->cVR_OffHand) != 0.0f);
 		if (t0)
 		{
 			// if (self.ad_weaponstate == ad_TRUE) {
@@ -799,7 +799,7 @@ void ad_seek_attack (glm::vec3 ad_leftofs, glm::vec3 ad_rightofs)
 				if (G->ad_skill > G->TRUE_)
 				{
 					// sound (self, ad_CHAN_WEAPON, ad_SOUND_PLASMA_FIRE, 1, ad_ATTN_NORM);
-					qc::sound(G->self.ofs (), G->TRUE_, G->ad_SOUND_PLASMA_FIRE, 1.0f, G->TRUE_);
+					qc::sound(G->self, G->TRUE_, Str (G->ad_SOUND_PLASMA_FIRE), 1.0f, G->TRUE_);
 					// ad_launch_plasma(ad_org, ad_dir, ad_CT_MONSEEKER, self.ad_attack_speed);
 					qc::ad_launch_plasma(ad_org, ad_dir, G->ad_CT_MONSEEKER, self->ad_attack_speed);
 					// else {
@@ -807,7 +807,7 @@ void ad_seek_attack (glm::vec3 ad_leftofs, glm::vec3 ad_rightofs)
 				}
 				else
 				{
-					qc::sound(G->self.ofs (), G->TRUE_, G->ad_SOUND_LASER_FIRE, 1.0f, G->TRUE_);
+					qc::sound(G->self, G->TRUE_, Str (G->ad_SOUND_LASER_FIRE), 1.0f, G->TRUE_);
 					// ad_launch_projectile(ad_org, ad_dir, ad_CT_PROJ_LASER, self.ad_attack_speed);
 					qc::ad_launch_projectile(ad_org, ad_dir, G->ad_CT_PROJ_LASER, self->ad_attack_speed);
 					// else {
@@ -816,7 +816,7 @@ void ad_seek_attack (glm::vec3 ad_leftofs, glm::vec3 ad_rightofs)
 			}
 			else
 			{
-				qc::sound(G->self.ofs (), G->TRUE_, QSTR(69427, "seeker/rocket_fire.wav"), 1.0f, G->TRUE_);
+				qc::sound(G->self, G->TRUE_, QSTRS(69427, "seeker/rocket_fire.wav"), 1.0f, G->TRUE_);
 				// ad_Launch_Missile (ad_org, ad_dir, '0 0 0', ad_CT_PROJ_SEEKER, self.ad_attack_speed);
 				qc::ad_Launch_Missile(ad_org, ad_dir, glm::vec3(0.0f, 0.0f, 0.0f), G->ad_CT_PROJ_SEEKER, self->ad_attack_speed);
 				// if (self.state == ad_SEEKER_ARMS_BOTH || self.state == ad_SEEKER_ARMS_RIGHT) {
@@ -839,7 +839,7 @@ void ad_seek_attack (glm::vec3 ad_leftofs, glm::vec3 ad_rightofs)
 		// ad_dir = normalize((self.enemy.origin - ad_vec) - ad_org);
 		ad_dir = qbi::normalize((E(self->enemy)->origin - ad_vec) - ad_org);
 		// if (ad_visxray(self.enemy, ad_rightofs, '0 0 0', ad_FALSE)) {
-		t0 = QI(qc::ad_visxray(QI(self->enemy.bits ()), ad_rightofs, glm::vec3(0.0f, 0.0f, 0.0f), G->cVR_OffHand) != 0.0f);
+		t0 = QI(qc::ad_visxray(self->enemy, ad_rightofs, glm::vec3(0.0f, 0.0f, 0.0f), G->cVR_OffHand) != 0.0f);
 		if (t0)
 		{
 			// if (self.ad_weaponstate == ad_TRUE) {
@@ -849,21 +849,21 @@ void ad_seek_attack (glm::vec3 ad_leftofs, glm::vec3 ad_rightofs)
 				if (G->ad_skill > G->TRUE_)
 				{
 					// sound (self, ad_CHAN_WEAPON, ad_SOUND_PLASMA_FIRE, 1, ad_ATTN_NORM);
-					qc::sound(G->self.ofs (), G->TRUE_, G->ad_SOUND_PLASMA_FIRE, 1.0f, G->TRUE_);
+					qc::sound(G->self, G->TRUE_, Str (G->ad_SOUND_PLASMA_FIRE), 1.0f, G->TRUE_);
 					// ad_launch_plasma(ad_org, ad_dir, ad_CT_PROJ_PLASMA, self.ad_attack_speed);
 					qc::ad_launch_plasma(ad_org, ad_dir, G->ad_CT_PROJ_PLASMA, self->ad_attack_speed);
 					// else {
 					goto s580735;
 				}
 				// sound (self, ad_CHAN_WEAPON, ad_SOUND_LASER_FIRE, 1, ad_ATTN_NORM);
-				qc::sound(G->self.ofs (), G->TRUE_, G->ad_SOUND_LASER_FIRE, 1.0f, G->TRUE_);
+				qc::sound(G->self, G->TRUE_, Str (G->ad_SOUND_LASER_FIRE), 1.0f, G->TRUE_);
 				// ad_launch_projectile(ad_org, ad_dir, ad_CT_PROJ_LASER, self.ad_attack_speed);
 				qc::ad_launch_projectile(ad_org, ad_dir, G->ad_CT_PROJ_LASER, self->ad_attack_speed);
 				// };
 				return;
 			}
 			// sound (self, ad_CHAN_WEAPON, "seeker/rocket_fire.wav", 1, ad_ATTN_NORM);
-			qc::sound(G->self.ofs (), G->TRUE_, QSTR(69427, "seeker/rocket_fire.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->TRUE_, QSTRS(69427, "seeker/rocket_fire.wav"), 1.0f, G->TRUE_);
 			// ad_Launch_Missile (ad_org, ad_dir, '0 0 0', ad_CT_PROJ_SEEKER, self.ad_attack_speed);
 			qc::ad_Launch_Missile(ad_org, ad_dir, glm::vec3(0.0f, 0.0f, 0.0f), G->ad_CT_PROJ_SEEKER, self->ad_attack_speed);
 		}
@@ -905,7 +905,7 @@ void ad_seek_fireframe ()
 	{
 	case 0:
 		// self.ad_enemydist = ad_range_distance(self.enemy, ad_TRUE);
-		self.set (&qfields::ad_enemydist, qc::ad_range_distance(QI(self->enemy.bits ()), G->TRUE_));
+		self.set (&qfields::ad_enemydist, qc::ad_range_distance(self->enemy, G->TRUE_));
 		// if (self.ad_enemydist < ad_MONAI_RANGESWSEEKER) {
 		if (self->ad_enemydist < G->VR_GRENSHOT_KNOCK_MIN_)
 		{
@@ -913,12 +913,12 @@ void ad_seek_fireframe ()
 			if (G->ad_skill > G->TRUE_)
 			{
 				// sound (self, ad_CHAN_VOICE, "seeker/range_plasma.wav", 1, ad_ATTN_NORM);
-				qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(69428, "seeker/range_plasma.wav"), 1.0f, G->TRUE_);
+				qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(69428, "seeker/range_plasma.wav"), 1.0f, G->TRUE_);
 				// else sound (self, ad_CHAN_VOICE, "seeker/range_laser.wav", 1, ad_ATTN_NORM);
 			}
 			else
 			{
-				qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(69429, "seeker/range_laser.wav"), 1.0f, G->TRUE_);
+				qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(69429, "seeker/range_laser.wav"), 1.0f, G->TRUE_);
 				// self.ad_weaponstate = ad_TRUE;
 			}
 			self.set (&qfields::ad_weaponstate, G->TRUE_);
@@ -927,7 +927,7 @@ void ad_seek_fireframe ()
 		}
 		else
 		{
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(69430, "seeker/range_rocket.wav"), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(69430, "seeker/range_rocket.wav"), 1.0f, G->TRUE_);
 			// self.ad_weaponstate = ad_FALSE;
 			self.set (&qfields::ad_weaponstate, 0.0f);
 			// else if (self.ad_walkframe == 5) ad_seek_attack('40 33 30','25 -23 25');
@@ -987,7 +987,7 @@ void ad_seek_arm_explode ()
 	t0 = qbi::random() * 10.0f;
 	qc::ad_particle_dust(self->pos2, 10.0f + t0, 16.0f, G->TRUE_);
 	// ad_SpawnExplosion(ad_EXPLODE_BIG, self.pos2, "seeker/explode_major.wav");
-	qc::ad_SpawnExplosion(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, self->pos2, QSTR(69041, "seeker/explode_major.wav"));
+	qc::ad_SpawnExplosion(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, self->pos2, QSTRS(69041, "seeker/explode_major.wav"));
 	// ad_SpawnProjectileSmoke(self.pos2, 150, 50, 150);
 	qc::ad_SpawnProjectileSmoke(self->pos2, 150.0f, 50.0f, 150.0f);
 	// ad_SpawnProjectileSmoke(self.pos2, 150, 50, 150);
@@ -1023,7 +1023,7 @@ void ad_seek_arm_explode ()
 }
 
 // ad/ad_mon_seeker.qc:471
-void ad_seek_pain (int ad_inflictor, int ad_attacker, float ad_damage)
+void ad_seek_pain (Ent ad_inflictor, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_seek_pain);
@@ -1039,12 +1039,12 @@ void ad_seek_pain (int ad_inflictor, int ad_attacker, float ad_damage)
 		t0 = qbi::random() < 0.5f;
 		if (QI(t0))
 		{
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_pain_sound.bits ()), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
 			// else sound (self, ad_CHAN_VOICE, self.ad_pain_sound2, 1, ad_ATTN_NORM);
 		}
 		else
 		{
-			qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QI(self->ad_pain_sound2.bits ()), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, self->ad_pain_sound2, 1.0f, G->TRUE_);
 			// if (self.state == ad_SEEKER_ARMS_BOTH) {
 		}
 		if (self->state == G->cVR_OffHand)
@@ -1130,7 +1130,7 @@ void ad_seek_explode ()
 	const FnFrame frame (fnum::ad_seek_explode);
 	float t0;
 	// ad_entity_hide(self);
-	qc::ad_entity_hide(G->self.ofs ());
+	qc::ad_entity_hide(G->self);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_EXPLOSION);
@@ -1142,9 +1142,9 @@ void ad_seek_explode ()
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_z);
 	qc::WriteCoord(G->cVR_OffHand, E(G->self)->origin.z);
 	// ad_T_RadiusDamage (self, self, self.ad_death_dmg, world, ad_DAMAGEALL);
-	qc::ad_T_RadiusDamage(G->self.ofs (), G->self.ofs (), E(G->self)->ad_death_dmg, G->world.ofs (), G->FL_CLIENT_);
+	qc::ad_T_RadiusDamage(G->self, G->self, E(G->self)->ad_death_dmg, G->world, G->FL_CLIENT_);
 	// ad_SpawnExplosion(ad_EXPLODE_BIG, self.origin, "seeker/explode_major.wav");
-	qc::ad_SpawnExplosion(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, E(G->self)->origin, QSTR(69041, "seeker/explode_major.wav"));
+	qc::ad_SpawnExplosion(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, E(G->self)->origin, QSTRS(69041, "seeker/explode_major.wav"));
 	// ad_SpawnProjectileSmoke(self.origin, 150, 150, 150);
 	qc::ad_SpawnProjectileSmoke(E(G->self)->origin, 150.0f, 150.0f, 150.0f);
 	// ad_SpawnProjectileSmoke(self.origin, 150, 150, 150);
@@ -1267,7 +1267,7 @@ void ad_seek_dieframe ()
 		if (t0)
 		{
 			// ad_SpawnExplosion(ad_EXPLODE_MED, self.pos1, "seeker/explode_minor.wav");
-			qc::ad_SpawnExplosion(G->VR_ATT_DAGGER_, self->pos1, QSTR(69455, "seeker/explode_minor.wav"));
+			qc::ad_SpawnExplosion(G->VR_ATT_DAGGER_, self->pos1, QSTRS(69455, "seeker/explode_minor.wav"));
 		}
 		// };
 	}
@@ -1284,7 +1284,7 @@ void ad_seek_die ()
 	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck();
 	// sound (self, ad_CHAN_VOICE, "seeker/death1.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->VR_ATT_DAGGER_, QSTR(69456, "seeker/death1.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(69456, "seeker/death1.wav"), 1.0f, G->TRUE_);
 	// self.ad_gib1origin = self.ad_gib2origin = '0 0 0';
 	game::self ().set (&qfields::ad_gib2origin, glm::vec3(0.0f, 0.0f, 0.0f));
 	game::self ().set (&qfields::ad_gib1origin, glm::vec3(0.0f, 0.0f, 0.0f));
@@ -1302,7 +1302,7 @@ void ad_seek_die ()
 	t0 = QI(qbi::random() * 10.0f);
 	qc::ad_particle_dust(E(G->self)->pos1, 10.0f + QF(t0), 16.0f, G->TRUE_);
 	// ad_SpawnExplosion(ad_EXPLODE_BIG, self.pos1, "seeker/explode_major.wav");
-	qc::ad_SpawnExplosion(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, E(G->self)->pos1, QSTR(69041, "seeker/explode_major.wav"));
+	qc::ad_SpawnExplosion(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, E(G->self)->pos1, QSTRS(69041, "seeker/explode_major.wav"));
 	// ad_SpawnProjectileSmoke(self.pos1, 200, 250, 100);
 	qc::ad_SpawnProjectileSmoke(E(G->self)->pos1, 200.0f, 250.0f, 100.0f);
 	// if (self.state == ad_SEEKER_ARMS_BOTH && random() > 0.6) {
@@ -1361,7 +1361,7 @@ void ad_seek_shield ()
 	// self.ad_part_vel = '0 0 4';  // Move up from monster origin
 	game::self ().set (&qfields::ad_part_vel, glm::vec3(0.0f, 0.0f, 4.0f));
 	// self.ad_part_emitter = ad_spawn_pemitter(self, self, self.ad_part_active, ad_PARTICLE_START_ON);
-	I(OFS_RETURN) = qc::ad_spawn_pemitter(G->self.ofs (), G->self.ofs (), E(G->self)->ad_part_active, G->VR_ATT_DAGGER_);
+	I(OFS_RETURN) = qc::ad_spawn_pemitter(G->self, G->self, E(G->self)->ad_part_active, G->VR_ATT_DAGGER_);
 	game::self ().set (&qfields::ad_part_emitter, Ent (I(OFS_RETURN)));
 	// ad_seek_stand();
 	qc::ad_seek_stand();
@@ -1388,19 +1388,19 @@ void ad_seek_wakeup ()
 	t0 = self->spawnflags - (float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	self.set (&qfields::spawnflags, t0);
 	// sound (self, ad_CHAN_WEAPON, "ambience/power_off.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self.ofs (), G->TRUE_, QSTR(68379, "ambience/power_off.wav"), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(68379, "ambience/power_off.wav"), 1.0f, G->TRUE_);
 	// if (self.ad_part_emitter) ad_misc_particle_off(self.ad_part_emitter);
 	if (self->ad_part_emitter)
 	{
-		qc::ad_misc_particle_off(QI(self->ad_part_emitter.bits ()));
+		qc::ad_misc_particle_off(self->ad_part_emitter);
 	}
 	// if (self.ad_target2 != "") ad_trigger_strs(self.ad_target2, self);
 	if (QI(QCPP_SNE(self->ad_target2, QSTR(53425, ""))))
 	{
-		qc::ad_trigger_strs(QI(self->ad_target2.bits ()), G->self.ofs ());
+		qc::ad_trigger_strs(self->ad_target2, G->self);
 	}
 	// self.ad_target2 = "";
-	self.set (&qfields::ad_target2, game::Str (QSTR(53425, "")));
+	self.set (&qfields::ad_target2, QSTRS(53425, ""));
 	// self.ad_th_stand = ad_seek_stand;
 	self.set (&qfields::ad_th_stand, G->ad_seek_stand);
 	// self.ad_th_walk = ad_seek_walk;
@@ -1437,19 +1437,19 @@ void ad_monster_seeker ()
 		return;
 	}
 	// self.mdl = "progs/mon_seeker.mdl";
-	self.set (&qfields::mdl, game::Str (QSTR(69463, "progs/mon_seeker.mdl")));
+	self.set (&qfields::mdl, QSTRS(69463, "progs/mon_seeker.mdl"));
 	// self.ad_headmdl = "progs/h_seeker.mdl";
-	self.set (&qfields::ad_headmdl, game::Str (QSTR(69464, "progs/h_seeker.mdl")));
+	self.set (&qfields::ad_headmdl, QSTRS(69464, "progs/h_seeker.mdl"));
 	// self.ad_weaponglow = "progs/mon_seeker_glow.mdl";
-	self.set (&qfields::ad_weaponglow, game::Str (QSTR(69465, "progs/mon_seeker_glow.mdl")));
+	self.set (&qfields::ad_weaponglow, QSTRS(69465, "progs/mon_seeker_glow.mdl"));
 	// self.ad_gib1mdl = "progs/gib_seekchunk.mdl"; // types 0-2
-	self.set (&qfields::ad_gib1mdl, game::Str (QSTR(69466, "progs/gib_seekchunk.mdl")));
+	self.set (&qfields::ad_gib1mdl, QSTRS(69466, "progs/gib_seekchunk.mdl"));
 	// self.ad_gib2mdl = "progs/gib_seekarm.mdl";  // arm only
-	self.set (&qfields::ad_gib2mdl, game::Str (QSTR(69467, "progs/gib_seekarm.mdl")));
+	self.set (&qfields::ad_gib2mdl, QSTRS(69467, "progs/gib_seekarm.mdl"));
 	// self.ad_gib3mdl = "progs/gib_metal1.mdl";  // Breakable metal
-	self.set (&qfields::ad_gib3mdl, game::Str (QSTR(69037, "progs/gib_metal1.mdl")));
+	self.set (&qfields::ad_gib3mdl, QSTRS(69037, "progs/gib_metal1.mdl"));
 	// self.ad_gib4mdl = "progs/gib_metal3.mdl";  // Breakable metal
-	self.set (&qfields::ad_gib4mdl, game::Str (QSTR(69038, "progs/gib_metal3.mdl")));
+	self.set (&qfields::ad_gib4mdl, QSTRS(69038, "progs/gib_metal3.mdl"));
 	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);
 	// precache_model (self.ad_headmdl);
@@ -1469,17 +1469,17 @@ void ad_monster_seeker ()
 	// self.ad_gibtype = ad_GIBTYPE_METAL;  // Metal impact sounds
 	self.set (&qfields::ad_gibtype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.ad_idle_sound = "seeker/idle1.wav";
-	self.set (&qfields::ad_idle_sound, game::Str (QSTR(69468, "seeker/idle1.wav")));
+	self.set (&qfields::ad_idle_sound, QSTRS(69468, "seeker/idle1.wav"));
 	// self.ad_idle_sound2 = "seeker/idle2.wav";
-	self.set (&qfields::ad_idle_sound2, game::Str (QSTR(69469, "seeker/idle2.wav")));
+	self.set (&qfields::ad_idle_sound2, QSTRS(69469, "seeker/idle2.wav"));
 	// precache_sound (self.ad_idle_sound);
 	bi::precache_sound (self->ad_idle_sound);
 	// precache_sound (self.ad_idle_sound2);
 	bi::precache_sound (self->ad_idle_sound2);
 	// self.ad_pain_sound = "seeker/pain1.wav";
-	self.set (&qfields::ad_pain_sound, game::Str (QSTR(69470, "seeker/pain1.wav")));
+	self.set (&qfields::ad_pain_sound, QSTRS(69470, "seeker/pain1.wav"));
 	// self.ad_pain_sound2 = "seeker/pain2.wav";
-	self.set (&qfields::ad_pain_sound2, game::Str (QSTR(69471, "seeker/pain2.wav")));
+	self.set (&qfields::ad_pain_sound2, QSTRS(69471, "seeker/pain2.wav"));
 	// precache_sound (self.ad_pain_sound);
 	bi::precache_sound (self->ad_pain_sound);
 	// precache_sound (self.ad_pain_sound2);
@@ -1519,15 +1519,15 @@ void ad_monster_seeker ()
 	// precache_sound ("seeker/punch1.wav");
 	bi::precache_sound (QSTRS(69425, "seeker/punch1.wav"));
 	// self.noise2 = "progs/misc_spark.mdl";
-	self.set (&qfields::noise2, game::Str (QSTR(68439, "progs/misc_spark.mdl")));
+	self.set (&qfields::noise2, QSTRS(68439, "progs/misc_spark.mdl"));
 	// self.noise3 = "misc/spark.wav";
-	self.set (&qfields::noise3, game::Str (QSTR(68440, "misc/spark.wav")));
+	self.set (&qfields::noise3, QSTRS(68440, "misc/spark.wav"));
 	// precache_model (self.noise2);
 	bi::precache_model (self->noise2);
 	// precache_sound (self.noise3);
 	bi::precache_sound (self->noise3);
 	// self.ad_sight_sound = "seeker/sight1.wav";
-	self.set (&qfields::ad_sight_sound, game::Str (QSTR(69472, "seeker/sight1.wav")));
+	self.set (&qfields::ad_sight_sound, QSTRS(69472, "seeker/sight1.wav"));
 	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (self->ad_sight_sound);
 	// if (self.state < ad_SEEKER_ARMS_LEFT || self.state > ad_SEEKER_ARMS_RIGHT)
@@ -1583,7 +1583,7 @@ void ad_monster_seeker ()
 	// self.ad_poisonous = ad_FALSE;    // Robots are not poisonous
 	self.set (&qfields::ad_poisonous, 0.0f);
 	// self.ad_deathstring = " was destroyed by a Seeker\n";
-	self.set (&qfields::ad_deathstring, game::Str (QSTR(69473, " was destroyed by a Seeker\n")));
+	self.set (&qfields::ad_deathstring, QSTRS(69473, " was destroyed by a Seeker\n"));
 	// self.ad_resist_shells = self.ad_resist_nails = 0;
 	self.set (&qfields::ad_resist_nails, 0.0f);
 	self.set (&qfields::ad_resist_shells, 0.0f);
@@ -1591,15 +1591,15 @@ void ad_monster_seeker ()
 	self.set (&qfields::ad_resist_rockets, 0.5f);
 	self.set (&qfields::ad_resist_cells, 0.0f);
 	// self.ad_stepc1 = "seeker/footstep1.wav";
-	self.set (&qfields::ad_stepc1, game::Str (QSTR(69474, "seeker/footstep1.wav")));
+	self.set (&qfields::ad_stepc1, QSTRS(69474, "seeker/footstep1.wav"));
 	// self.ad_stepc2 = "seeker/footstep2.wav";
-	self.set (&qfields::ad_stepc2, game::Str (QSTR(69475, "seeker/footstep2.wav")));
+	self.set (&qfields::ad_stepc2, QSTRS(69475, "seeker/footstep2.wav"));
 	// self.ad_stepc3 = "seeker/footstep1.wav";
-	self.set (&qfields::ad_stepc3, game::Str (QSTR(69474, "seeker/footstep1.wav")));
+	self.set (&qfields::ad_stepc3, QSTRS(69474, "seeker/footstep1.wav"));
 	// self.ad_stepc4 = "seeker/footstep2.wav";
-	self.set (&qfields::ad_stepc4, game::Str (QSTR(69475, "seeker/footstep2.wav")));
+	self.set (&qfields::ad_stepc4, QSTRS(69475, "seeker/footstep2.wav"));
 	// self.ad_stepc5 = "seeker/footstep3.wav";
-	self.set (&qfields::ad_stepc5, game::Str (QSTR(69476, "seeker/footstep3.wav")));
+	self.set (&qfields::ad_stepc5, QSTRS(69476, "seeker/footstep3.wav"));
 	// precache_sound (self.ad_stepc1);
 	bi::precache_sound (self->ad_stepc1);
 	// precache_sound (self.ad_stepc2);
@@ -1849,7 +1849,7 @@ void ad_seek_arm_explode ()
 void ad_seek_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_seek_pain (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2));
+	qc::ad_seek_pain (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void ad_seek_explode ()

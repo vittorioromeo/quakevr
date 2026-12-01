@@ -2,6 +2,7 @@
 // (Split from game_funcs.h, includes-4: a game file includes the decls headers of the functions it calls, its own
 // group's first; a new function's declaration goes in its file's group: docs/vr-port/CODE_STYLE.md.)
 #pragma once
+#include "../game_types_fwd.h"
 
 namespace qc
 {
@@ -132,7 +133,7 @@ void lavaman_shocka7 ();
 void lavaman_shocka8 ();
 void lavaman_shocka9 ();
 void lavaman_shocka10 ();
-void lavaman_pain (int, float);
+void lavaman_pain (game::Ent, float);
 void lavaman_death1 ();
 void lavaman_death2 ();
 void lavaman_death3 ();

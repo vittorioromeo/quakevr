@@ -37,52 +37,52 @@ namespace qc
 {
 
 // honey_buttons.qc:4
-void button_disable (int but)
+void button_disable (Ent but)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::button_disable);
 	// but.state = STATE_DISABLED;
-	Ent (but).set (&qfields::state, G->AID_LAVA_NAILS_);
+	but.set (&qfields::state, G->AID_LAVA_NAILS_);
 	// but.nextthink = -1;
-	Ent (but).set (&qfields::nextthink, -1.0f);
+	but.set (&qfields::nextthink, -1.0f);
 	// but.think = SUB_Null;
-	Ent (but).set (&qfields::think, G->SUB_Null);
+	but.set (&qfields::think, G->SUB_Null);
 	// but.frame = 1;   // use alternate textures
-	Ent (but).set (&qfields::frame, 1.0f);
+	but.set (&qfields::frame, 1.0f);
 	// but.velocity = '0 0 0';
-	Ent (but).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
+	but.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// but.takedamage = DAMAGE_NO;
-	Ent (but).set (&qfields::takedamage, 0.0f);
+	but.set (&qfields::takedamage, 0.0f);
 	// setorigin(but, but.pos2);
-	bi::setorigin (Ent (but), E(but)->pos2);
+	bi::setorigin (but, E(but)->pos2);
 	// };
 }
 
 // honey_buttons.qc:15
-void button_enable (int but)
+void button_enable (Ent but)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::button_enable);
 	// but.state = STATE_BOTTOM;
-	Ent (but).set (&qfields::state, G->TRUE_);
+	but.set (&qfields::state, G->TRUE_);
 	// but.nextthink = -1;
-	Ent (but).set (&qfields::nextthink, -1.0f);
+	but.set (&qfields::nextthink, -1.0f);
 	// but.think = SUB_Null;
-	Ent (but).set (&qfields::think, G->SUB_Null);
+	but.set (&qfields::think, G->SUB_Null);
 	// but.frame = 0;   // use normal textures
-	Ent (but).set (&qfields::frame, 0.0f);
+	but.set (&qfields::frame, 0.0f);
 	// but.velocity = '0 0 0';
-	Ent (but).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
+	but.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// if(but.max_health){
 	if (E(but)->max_health != 0.0f)
 	{
 		// but.takedamage = DAMAGE_YES;
-		Ent (but).set (&qfields::takedamage, G->TRUE_);
+		but.set (&qfields::takedamage, G->TRUE_);
 		// but.health = but.max_health;
-		Ent (but).set (&qfields::health, E(but)->max_health);
+		but.set (&qfields::health, E(but)->max_health);
 	}
 	// setorigin(but, but.pos1);
-	bi::setorigin (Ent (but), E(but)->pos1);
+	bi::setorigin (but, E(but)->pos1);
 	// };
 }
 
@@ -106,7 +106,7 @@ void trigger_buttonenabler_enable ()
 			frame.loop ();
 			if (!butt) break;
 			// button_enable(butt);
-			qc::button_enable(butt);
+			qc::button_enable(Ent (butt));
 			// butt = find(butt, targetname, self.target);
 			butt = bi::find (Ent (butt), fld::targetname, self->target).ofs ();
 		}
@@ -135,7 +135,7 @@ void trigger_buttonenabler_disable ()
 			frame.loop ();
 			if (!butt) break;
 			// button_disable(butt);
-			qc::button_disable(butt);
+			qc::button_disable(Ent (butt));
 			// butt = find(butt, targetname, self.target);
 			butt = bi::find (Ent (butt), fld::targetname, self->target).ofs ();
 		}
@@ -181,13 +181,13 @@ namespace qct
 void button_disable ()
 {
 	float *const qg = qcvm->globals;
-	qc::button_disable (I(OFS_PARM0));
+	qc::button_disable (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void button_enable ()
 {
 	float *const qg = qcvm->globals;
-	qc::button_enable (I(OFS_PARM0));
+	qc::button_enable (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void trigger_buttonenabler_enable ()

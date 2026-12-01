@@ -45,14 +45,14 @@ namespace qc
 {
 
 // vr_ai_props.qc:17
-float VR_AI_IsSolidProp (int e)
+float VR_AI_IsSolidProp (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AI_IsSolidProp);
 	float t1 = F(80712); // (read before written on a path: the VM's slot)
 	float t0;
 	// return e != world && e.solid == SOLID_BBOX && (e.vr_rigid >= 2 || e.carry_rigid == 2) && !(e.flags & FL_MONSTER);
-	t0 = e != G->world.ofs ();
+	t0 = e != G->world;
 	if (QI(t0))
 	{
 		t1 = E(e)->solid == G->VR_ATT_DAGGER_;
@@ -110,7 +110,7 @@ float VR_AI_Detour (float dist)
 }
 
 // vr_ai_props.qc:45
-glm::vec3 VR_AI_Beside (int p, glm::vec3 dir, float s)
+glm::vec3 VR_AI_Beside (Ent p, glm::vec3 dir, float s)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AI_Beside);
@@ -189,7 +189,7 @@ float VR_AI_PropBlocked (float dist)
 	t0 = QI(G->trace_fraction >= 1.0f);
 	if (!t0)
 	{
-		t1 = !qc::VR_AI_IsSolidProp(p);
+		t1 = !qc::VR_AI_IsSolidProp(Ent (p));
 	}
 	if (QF(t0) || t1)
 	{
@@ -204,12 +204,12 @@ float VR_AI_PropBlocked (float dist)
 		v0 = dir * qbi::max_(self->maxs.x, 8.0f);
 		v0 = G->trace_endpos + v0;
 		v1 = (dir * dist) * 10.0f;
-		bi::physicspush (Ent (p), v0, v1, qc::VR_Grapple_MonsterMass(G->self.ofs ()));
+		bi::physicspush (Ent (p), v0, v1, qc::VR_Grapple_MonsterMass(G->self));
 	}
 	// vector a = VR_AI_Beside(p, dir, 1);
-	a = qc::VR_AI_Beside(p, dir, 1.0f);
+	a = qc::VR_AI_Beside(Ent (p), dir, 1.0f);
 	// vector b = VR_AI_Beside(p, dir, -1);
-	b = qc::VR_AI_Beside(p, dir, -1.0f);
+	b = qc::VR_AI_Beside(Ent (p), dir, -1.0f);
 	// vector at = a;
 	at = a;
 	// if(a == '0 0 0' || (b != '0 0 0' && vlen(b - self.origin) + vlen(goal - b) < vlen(a - self.origin) + vlen(goal - a)))
@@ -328,7 +328,7 @@ float VR_NAV_Melee ()
 	// if(self.vr_ag) { return !VR_WP_CarriesRanged(self); }
 	if (self->vr_ag != 0.0f)
 	{
-		t0 = !qc::VR_WP_CarriesRanged(G->self.ofs ());
+		t0 = !qc::VR_WP_CarriesRanged(G->self);
 		return t0;
 	}
 	// return !self.th_missile || self.th_missile == dog_leap1;
@@ -422,7 +422,7 @@ float VR_NAV_Step (float dist)
 	}
 	if (t0 && QF(t1))
 	{
-		via = qc::VR_Stealth_MarkerVia(G->self.ofs ());
+		via = qc::VR_Stealth_MarkerVia(G->self);
 	}
 	// float trail = g != world && g == self.stl_marker && !toGate && !via && VR_Stealth_TrailNav(self);
 	t0 = g_ != G->world.ofs ();
@@ -432,7 +432,7 @@ float VR_NAV_Step (float dist)
 	}
 	t0 = t0 && QF(t1);
 	t0 = t0 && (!toGate);
-	trail = (t0 && (!via)) && qc::VR_Stealth_TrailNav(G->self.ofs ());
+	trail = (t0 && (!via)) && qc::VR_Stealth_TrailNav(G->self);
 	// if(!cvar_hget(cvarh_vr_nav) || dist <= 0 || g == world || (g != self.enemy && !toGate && !via && !trail) ||
 	t0 = !qbi::cvar_hget(G->cvarh_vr_nav);
 	t0 = t0 || (dist <= 0.0f);
@@ -655,7 +655,7 @@ float VR_Shaft_Stand ()
 }
 
 // vr_ai_props.qc:264
-void VR_Shaft_Blocked (int xBlocker)
+void VR_Shaft_Blocked (Ent xBlocker)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Shaft_Blocked);
@@ -682,7 +682,7 @@ void VR_Shaft_Blocked (int xBlocker)
 	if (t0 && F(OFS_RETURN))
 	{
 		// xBlocker.vr_shaft_flee = time + 3;
-		Ent (xBlocker).set (&qfields::vr_shaft_flee, G->time + 3.0f);
+		xBlocker.set (&qfields::vr_shaft_flee, G->time + 3.0f);
 	}
 	// };
 }
@@ -725,7 +725,7 @@ void VR_AI_MoveToGoal (float dist)
 		// vector keep = self.stl_marker.origin;
 		keep = E(self->stl_marker)->origin;
 		// setorigin(self.stl_marker, VR_Stealth_GateMid(self.stl_trail_gate));
-		QSETV(OFS_RETURN, qc::VR_Stealth_GateMid(QI(self->stl_trail_gate.bits ())));
+		QSETV(OFS_RETURN, qc::VR_Stealth_GateMid(self->stl_trail_gate));
 		bi::setorigin (self->stl_marker, QV(OFS_RETURN));
 		// VR_AI_MoveRound(dist);
 		qc::VR_AI_MoveRound(dist);
@@ -764,7 +764,7 @@ namespace qct
 void VR_AI_IsSolidProp ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_AI_IsSolidProp (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_AI_IsSolidProp (Ent (I(OFS_PARM0)));
 }
 void VR_AI_Detour ()
 {
@@ -774,7 +774,7 @@ void VR_AI_Detour ()
 void VR_AI_Beside ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_AI_Beside (I(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2));
+	const glm::vec3 r = qc::VR_AI_Beside (Ent (I(OFS_PARM0)), QV(OFS_PARM1), F(OFS_PARM2));
 	QSETV(OFS_RETURN, r);
 }
 void VR_AI_PropBlocked ()
@@ -816,7 +816,7 @@ void VR_Shaft_Stand ()
 void VR_Shaft_Blocked ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Shaft_Blocked (I(OFS_PARM0));
+	qc::VR_Shaft_Blocked (Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_AI_MoveToGoal ()

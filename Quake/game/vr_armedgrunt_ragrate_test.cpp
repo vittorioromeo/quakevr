@@ -103,7 +103,7 @@ void VR_AGRR_Frame ()
 		if (!E (g_)->takedamage || G->time < rr.t0 + 0.3f)
 			return; // (its arms posed and sent first)
 		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * (E (g_)->angles.y + 180.0f));
-		qc::VR_Knockdown_Start (g_.ofs ());
+		qc::VR_Knockdown_Start (g_);
 		bi::ragdollshovetopple (g_, G->v_forward, 1.0f, 0.0f, 40.0f);
 		QSETI (g_, fld::enemy, 4, p);
 		QSETF (p, fld::flags, 5, (float)((int)E (p)->flags & ~64));
@@ -128,9 +128,9 @@ void VR_AGRR_Frame ()
 	// the verdict: its standing rate as the AI has it now (its firerate and skill), times vr_agrunt_ragfire_rate
 	const float rate = qbi::cvar_hget (G->cvarh_vr_agrunt_ragfire_rate);
 	const game::Ent oldself = G->self;
-	G->self = game::Ent (g_);
+	G->self = g_;
 	const float fr = qc::VR_AGAI_FireRate ();
-	G->self = game::Ent (oldself);
+	G->self = oldself;
 	const float lo = 1.0f / (fr * rate) - 0.03f; // (the standing pause's least: 1 s)
 	const float hi = 2.0f / (fr * rate) + 1.0f;	  // (its most 2 s; a blocked or off-cone look adds 0.2-0.25 s a time)
 	bool ok = rr.n >= need;
@@ -168,8 +168,8 @@ void VR_AGRR_Frame ()
 				  names[rr.cases], rate, fr, rr.n ? rr.times[0] : -1.0f, pauses, pauses ? minPause : 0.0f, maxPause, lo + 0.03f, hi - 1.0f,
 				  rr.n < need ? ": too few shots" : "");
 	snprintf (rr.msgs[rr.msg % kMsgs], sizeof rr.msgs[0], "%s", what);
-	qc::VR_AGT_Check (PR_SetEngineString (rr.msgs[rr.msg++ % kMsgs]), ok ? 1.0f : 0.0f);
-	qc::VR_AGT_Remove (g_.ofs ());
+	qc::VR_AGT_Check (Str (PR_SetEngineString (rr.msgs[rr.msg++ % kMsgs])), ok ? 1.0f : 0.0f);
+	qc::VR_AGT_Remove (g_);
 	G->vr_agt_grunt = G->world;
 	rr.cases++;
 	G->vr_agt_step = 0.0f;

@@ -2156,7 +2156,7 @@ float VR_WeaponUtil_IsValidWeaponId (float xWeaponId)
 }
 
 // vr_weaponutil.qc:51
-float VR_WeaponUtil_EntHasWeapon (int xEnt, float xWeaponId)
+float VR_WeaponUtil_EntHasWeapon (game::Ent xEnt, float xWeaponId)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WeaponUtil_EntHasWeapon);
@@ -2184,7 +2184,7 @@ float VR_WeaponUtil_EntHasWeapon (int xEnt, float xWeaponId)
 }
 
 // vr_weaponutil.qc:65
-float VR_WeaponUtil_EntIsEligibleForWeapon (int xEnt, float xWeaponId)
+float VR_WeaponUtil_EntIsEligibleForWeapon (game::Ent xEnt, float xWeaponId)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WeaponUtil_EntIsEligibleForWeapon);
@@ -2215,7 +2215,7 @@ float VR_WeaponUtil_EntIsEligibleForWeapon (int xEnt, float xWeaponId)
 }
 
 // vr_weaponutil.qc:81
-void VR_WeaponUtil_EntAddWeapon (int xEnt, float xWeaponId)
+void VR_WeaponUtil_EntAddWeapon (game::Ent xEnt, float xWeaponId)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WeaponUtil_EntAddWeapon);
@@ -2225,7 +2225,7 @@ void VR_WeaponUtil_EntAddWeapon (int xEnt, float xWeaponId)
 }
 
 // vr_weaponutil.qc:86
-void VR_WeaponUtil_EntDelWeapon (int xEnt, float xWeaponId)
+void VR_WeaponUtil_EntDelWeapon (game::Ent xEnt, float xWeaponId)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WeaponUtil_EntDelWeapon);
@@ -2251,7 +2251,7 @@ int FindEntPlayerForDrop ()
 }
 
 // vr_weaponutil.qc:108
-float TryEnemyDrop (int entEnemy, int entPlayer, float xWeapon, float xChance)
+float TryEnemyDrop (game::Ent entEnemy, game::Ent entPlayer, float xWeapon, float xChance)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::TryEnemyDrop);
@@ -2289,7 +2289,7 @@ float TryEnemyDrop (int entEnemy, int entPlayer, float xWeapon, float xChance)
 }
 
 // vr_weaponutil.qc:137
-float TryAmmoBoxDropRule (int entAmmoBox, int entPlayer, float xWeapon, float xChance, float xRule)
+float TryAmmoBoxDropRule (game::Ent entAmmoBox, game::Ent entPlayer, float xWeapon, float xChance, float xRule)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::TryAmmoBoxDropRule);
@@ -2357,7 +2357,7 @@ float TryAmmoBoxDropRule (int entAmmoBox, int entPlayer, float xWeapon, float xC
 }
 
 // vr_weaponutil.qc:175
-float TryAmmoBoxDrop (int entAmmoBox, int entPlayer, float xWeapon, float xChance)
+float TryAmmoBoxDrop (game::Ent entAmmoBox, game::Ent entPlayer, float xWeapon, float xChance)
 {
 	const FnFrame frame (fnum::TryAmmoBoxDrop);
 	// return TryAmmoBoxDropRule(entAmmoBox, entPlayer, xWeapon, xChance, AMMOBOX_RULE_OWNED);
@@ -2439,7 +2439,7 @@ float WeaponIdToAmmoId (float wid, float xWeaponFlags)
 }
 
 // vr_weaponutil.qc:271
-float PlayerHasAmmoForWeapon (int xPlayer, float wid, float xWeaponFlags)
+float PlayerHasAmmoForWeapon (game::Ent xPlayer, float wid, float xWeaponFlags)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::PlayerHasAmmoForWeapon);
@@ -2530,7 +2530,7 @@ float WeaponIdToThrowBounds (float wid)
 }
 
 // vr_weaponutil.qc:308
-float WeaponClassNameToWeaponId (int wpnClassname)
+float WeaponClassNameToWeaponId (game::Str wpnClassname)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::WeaponClassNameToWeaponId);
@@ -2723,7 +2723,7 @@ float VR_Reload_ModeOf (float wid)
 }
 
 // vr_weaponutil.qc:384
-float VR_Reload_ModeOfInst (float wid, int inst)
+float VR_Reload_ModeOfInst (float wid, game::Ent inst)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Reload_ModeOfInst);
@@ -2867,7 +2867,7 @@ float WeaponIdToBaseClipSize (float wid)
 }
 
 // vr_weaponutil.qc:435
-float VR_ClipSizeOf (float wid, int inst)
+float VR_ClipSizeOf (float wid, game::Ent inst)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ClipSizeOf);
@@ -2888,14 +2888,14 @@ float VR_ClipSizeOf (float wid, int inst)
 }
 
 // vr_weaponutil.qc:449
-float VR_ClipSizeIn (int p, float xHand)
+float VR_ClipSizeIn (game::Ent p, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ClipSizeIn);
 	float t4;
 	// return VR_ClipSizeOf(VRGetEntWeapon(p, xHand), VRGetEntWeaponInst(p, xHand));
 	t4 = (E(p)->weapon * (xHand != G->cVR_OffHand)) + (E(p)->weapon2 * (xHand == G->cVR_OffHand));
-	return qc::VR_ClipSizeOf(t4, QI(QF (qc::VRGetEntWeaponInst(p, xHand))));
+	return qc::VR_ClipSizeOf(t4, game::Ent (QI(QF (qc::VRGetEntWeaponInst(p, xHand)))));
 }
 
 // vr_weaponutil.qc:457
@@ -2940,23 +2940,23 @@ void VR_WeaponUtil_IsValidWeaponId ()
 void VR_WeaponUtil_EntHasWeapon ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_WeaponUtil_EntHasWeapon (I(OFS_PARM0), F(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_WeaponUtil_EntHasWeapon (game::Ent (I(OFS_PARM0)), F(OFS_PARM1));
 }
 void VR_WeaponUtil_EntIsEligibleForWeapon ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_WeaponUtil_EntIsEligibleForWeapon (I(OFS_PARM0), F(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_WeaponUtil_EntIsEligibleForWeapon (game::Ent (I(OFS_PARM0)), F(OFS_PARM1));
 }
 void VR_WeaponUtil_EntAddWeapon ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_WeaponUtil_EntAddWeapon (I(OFS_PARM0), F(OFS_PARM1));
+	qc::VR_WeaponUtil_EntAddWeapon (game::Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void VR_WeaponUtil_EntDelWeapon ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_WeaponUtil_EntDelWeapon (I(OFS_PARM0), F(OFS_PARM1));
+	qc::VR_WeaponUtil_EntDelWeapon (game::Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void FindEntPlayerForDrop ()
@@ -2967,17 +2967,17 @@ void FindEntPlayerForDrop ()
 void TryEnemyDrop ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::TryEnemyDrop (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3));
+	F(OFS_RETURN) = qc::TryEnemyDrop (game::Ent (I(OFS_PARM0)), game::Ent (I(OFS_PARM1)), F(OFS_PARM2), F(OFS_PARM3));
 }
 void TryAmmoBoxDropRule ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::TryAmmoBoxDropRule (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4));
+	F(OFS_RETURN) = qc::TryAmmoBoxDropRule (game::Ent (I(OFS_PARM0)), game::Ent (I(OFS_PARM1)), F(OFS_PARM2), F(OFS_PARM3), F(OFS_PARM4));
 }
 void TryAmmoBoxDrop ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::TryAmmoBoxDrop (I(OFS_PARM0), I(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3));
+	F(OFS_RETURN) = qc::TryAmmoBoxDrop (game::Ent (I(OFS_PARM0)), game::Ent (I(OFS_PARM1)), F(OFS_PARM2), F(OFS_PARM3));
 }
 void WeaponIdToItemId ()
 {
@@ -2997,7 +2997,7 @@ void WeaponIdToAmmoId ()
 void PlayerHasAmmoForWeapon ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::PlayerHasAmmoForWeapon (I(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2));
+	F(OFS_RETURN) = qc::PlayerHasAmmoForWeapon (game::Ent (I(OFS_PARM0)), F(OFS_PARM1), F(OFS_PARM2));
 }
 void WeaponIdToThrowMult ()
 {
@@ -3022,7 +3022,7 @@ void WeaponIdToThrowBounds ()
 void WeaponClassNameToWeaponId ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::WeaponClassNameToWeaponId (I(OFS_PARM0));
+	F(OFS_RETURN) = qc::WeaponClassNameToWeaponId (game::Str (I(OFS_PARM0)));
 }
 void WeaponIdToInitialAmmoCount ()
 {
@@ -3057,7 +3057,7 @@ void VR_Reload_ModeOf ()
 void VR_Reload_ModeOfInst ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Reload_ModeOfInst (F(OFS_PARM0), I(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_Reload_ModeOfInst (F(OFS_PARM0), game::Ent (I(OFS_PARM1)));
 }
 void VR_Reload_BestMode ()
 {
@@ -3077,12 +3077,12 @@ void WeaponIdToBaseClipSize ()
 void VR_ClipSizeOf ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_ClipSizeOf (F(OFS_PARM0), I(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_ClipSizeOf (F(OFS_PARM0), game::Ent (I(OFS_PARM1)));
 }
 void VR_ClipSizeIn ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_ClipSizeIn (I(OFS_PARM0), F(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_ClipSizeIn (game::Ent (I(OFS_PARM0)), F(OFS_PARM1));
 }
 void WeaponIdToHolsterable ()
 {
