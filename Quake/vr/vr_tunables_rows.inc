@@ -3312,7 +3312,6 @@ QVR_TUNABLE_SLIDER(vr_armrun_grace, "Grace Time", 0.1f, 2.0f, 0.05f, "%.2f s", 0
 QVR_TUNABLE_GROUP("Combat > Stealth AI")
 QVR_TUNABLE_SLIDER(vr_stealth_ambush_hear, "Ambushers Hear Your Shots Within", 0.0f, 1500.0f, 50.0f, "%.0f u", 0.0f, 4000.0f, "A shot of yours in line with a monster placed in ambush (the same room, clear air) and this near turns it to look at you; it wakes only on seeing you (Quake's ambush), at once within 120 units in sight. Round a corner or farther it stays deaf. 0: ambushers deaf to every noise (vr_stealth_ambush_hear).")
 QVR_TUNABLE_CYCLE(vr_stealth_share_fight, "Join an Ally Seen Fighting", "An Idle or Alert monster that sees an ally fighting you (hit, shooting, chasing you) in front of it, in line and within Monsters in Sight Join, joins the fight; ambushers excepted. Off: only at the moment the ally turned Hostile (vr_stealth_share_fight).", {0.0f, "Off"}, {1.0f, "On"})
-// clang-format on
 QVR_TUNABLE_GROUP("Movement > Wall Jumps")
 QVR_TUNABLE_SLIDER(vr_walljump_window, "Wall Jump Window", 0.f, 1.f, 0.02f, "%.2f s", 0.f, 1.f, "A jump pressed in the air and a wall met at most this far apart, either way: pressed just before he reaches it, or just after he left it (vr_walljump_window).")
 QVR_TUNABLE_SLIDER(vr_walljump_reach, "Wall Jump Reach", 0.f, 64.f, 1.f, "%.0f units", 0.f, 64.f, "A wall this near his box counts as met (vr_walljump_reach).")
@@ -3335,3 +3334,4 @@ QVR_TUNABLE_SLIDER(vr_walljump_leg_time, "Leg Kick Time", 0.1f, 1.f, 0.05f, "%.2
 QVR_TUNABLE_SLIDER(vr_walljump_leg_out, "Leg Out Share", 0.05f, 0.9f, 0.05f, "%.2f", 0.05f, 0.95f, "The share of the kick's time the foot takes out to the wall; the rest it comes back (vr_walljump_leg_out).")
 QVR_TUNABLE_SLIDER(vr_walljump_leg_height, "Foot Height On Wall", 0.f, 1.f, 0.05f, "%.2f", 0.f, 1.f, "Where the foot meets the wall: this share of the leg's length under the hip (vr_walljump_leg_height).")
 QVR_TUNABLE_SLIDER(vr_walljump_leg_reach, "Leg Reach", 0.5f, 1.2f, 0.05f, "%.2f", 0.5f, 1.5f, "The leg's reach to the wall at most, a share of its length: a farther wall, the foot stops short (vr_walljump_leg_reach).")
+// clang-format on

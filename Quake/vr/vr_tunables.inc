@@ -3371,7 +3371,6 @@ QVR_TUNABLE(vr_armrun_grace, "0.5") // seconds after the last good pump that the
 // aihear (his VR notes 2026-11-30: enemies not reacting to gunfire in their room, nor to allies seen hit or alerted; STEALTH.md).
 QVR_TUNABLE(vr_stealth_ambush_hear, "600") // units: a shot of yours in line with a monster placed in ambush (the same room, clear air) and within this turns it to look (Alert at you: it turns, never leaves its post, and wakes only on seeing you, Quake's ambush); within 120 (Quake's near range) and in sight it wakes at once, as in Quake. Round a corner or farther: deaf. 0: ambushers deaf to every noise
 QVR_TUNABLE(vr_stealth_share_fight, "1") // an Idle or Alert monster that sees an ally fighting you (Hostile at a player: hit, shooting, chasing) within vr_stealth_share_view, in front of it and in line, joins it (Hostile at you), not only at the moment the ally turned; ambushers excepted (0: only that moment)
-// clang-format on
 // Movement > Wall Jumps (vr_walljump; his ask 2026-12-01, words_1201flat3 item 1; vr_walljump.hpp)
 QVR_TUNABLE(vr_walljump_window, "0.2") // seconds: a jump pressed in the air and a wall met at most this far apart, either way (pressed just before he reaches it, or just after he left it)
 QVR_TUNABLE(vr_walljump_reach, "10") // units: a wall this near his box (along his way, the stick's, or back at the wall just met) counts as met
@@ -3394,3 +3393,4 @@ QVR_TUNABLE(vr_walljump_leg_time, "0.4") // seconds: the drawn foot's kick off t
 QVR_TUNABLE(vr_walljump_leg_out, "0.3") // the share of that time the foot takes out to the wall (the rest: back down)
 QVR_TUNABLE(vr_walljump_leg_height, "0.45") // where the foot meets the wall: this share of the leg's length under the hip
 QVR_TUNABLE(vr_walljump_leg_reach, "0.95") // the leg's reach to the wall at most, a share of its length (the foot stops short of a farther wall)
+// clang-format on

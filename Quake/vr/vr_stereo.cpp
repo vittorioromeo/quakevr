@@ -1850,14 +1850,13 @@ extern "C" int VR_RenderView()
     // vr_eye_subimage, dynamic resolution's buckets).
     const int directWanted = xrFoveation ? 2 : 0;
     const glm::vec3 wobble = water::viewWobble(); // (the last frame's liquid: the eye's own is known in its view)
+    // clang-format off
     const char* const notDirect = directWanted <= 0                       ? ""
                                   : !VR_GLESForm(VR_GLES_FORM_GLSL)       ? "not OpenGL ES"
                                   : vr_eye_direct.value == 0.f            ? "vr_eye_direct 0"
-                                  // clang-format off
                                   : singlePass && !layered                ? "single-pass stereo with an image an eye (vr_xr_eye_array 0)"
                                   : singlePass && GL_NeedsSceneEffects()  ? "single-pass stereo with a scene effect"
                                   : spacewarp::frameOn()                 ? "SpaceWarp (its motion target needs the scene's targets)"
-                                  // clang-format on
                                   : splitTargets                          ? "split eye targets"
                                   : stereo::resampling                    ? "resampled into the image"
                                   : drawnWidth > imageWidth || drawnHeight > imageHeight ? "larger than the image"
@@ -1866,6 +1865,7 @@ extern "C" int VR_RenderView()
                                   : R_GetEffectiveAlphaMode() == ALPHAMODE_OIT ? "OIT"
                                   : wobble.y + wobble.z > 0.f             ? "under water"
                                                                           : nullptr;
+    // clang-format on
     const bool direct = notDirect == nullptr;
     if(const int noted = direct ? directWanted : directWanted > 0 ? -1 : 0; noted != stereo::directNoted)
     {
