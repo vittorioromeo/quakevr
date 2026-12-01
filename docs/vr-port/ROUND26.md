@@ -14465,3 +14465,12 @@ and never drawn from are now dropped (single-pass eyes no longer dispatch stale 
 - Tests: the 5 game_idiom_hash scenes identical to the base after each batch, saveload 30/0, a statement-order check
   over every changed file (scratch/qcidiom14_stmtcheck.py), the agrunt batch 232/234 (231 and 74 fail on next already;
   the blade cases 19/29/77/82/91-98/200-203 pass). The OFS_RETURN temporaries (brief item 4): not started.
+
+## unityfix: game unity groups 701 -> 91 again; a check that they stay grouped (branch agent/unityfix, 2026-12-01)
+
+- Every game file's `namespace bi = game::bi;` (qcidiom8) counted as a file-local name clash in Misc/quakevr/game_unity.py,
+  so each of the 701 groups held one file. Identical aliases are no clash now (`clashes()`): 91 groups, full Release
+  rebuild (his VS path) ~61 -> ~45 s wall; a one-file game edit unchanged (~7.8 s).
+- `qvr_checks game_unity` (`game_unity.py --check`, in `all`): fails when the groups at QvrGameUnity=8 average under 4 files.
+- Tests: game_idiom_hash.sh's 5 scenes identical to qcidiom14's; saveload_test 30/0. Details and the remaining top
+  build costs: BUILD_SPEED.md, "unityfix".

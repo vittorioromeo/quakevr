@@ -1765,3 +1765,37 @@ No PCH, interleaved A/B (base origin/next 599be2c0c), medians of 11, a busy mach
   (750 TUs x ~6.5 ms).
 - Next: q_stdinc.h's 46 C files and the VR files' stdio/stdlib (only where they reach nothing else); Zancle's
   initializer_list on Windows (a declaration with MSVC's two-pointer layout, if it never meets the STL's own in a TU).
+
+## unityfix: the game unity groups back from 701 to 91 (branch agent/unityfix, 2026-12-01)
+
+His words (2026-12-01; his Release build printed `game_unity: 720 files in 701 groups`): "can you see if it can be
+optimized?"
+
+- **Cause:** qcidiom8 put `namespace bi = game::bi;` in the file-local namespace of every game file (701 of 720).
+  local_names() (bs3game) read it as a file-local definition, so pack() started a new group at every member: one
+  member a group, the unity build gone. It only showed as a slower build; nothing failed. The qcidiom12-14 batches
+  were not the cause.
+- **Fix (game_unity.py):** an alias (`namespace X = Y;`, `using T = U;`) is recorded as `name=target`, and
+  `clashes()` lets two members alias one name to the same target (C++ allows redeclaring an alias as what it already
+  denotes); a different target, or an alias against another definition, still splits. **91 groups** (720 files, 3 on
+  their own), as bs3game had (94 game TUs). The names still splitting are real clashes (`check` x7, `Step`, `finish`...
+  in tests).
+- **Guard:** `game_unity.py --check` (qvr_checks `game_unity`, in `all`, fatal; ~1.6 s on its thread): the groups at
+  QvrGameUnity=8 over Quake/game/**/*.cpp must average 4 files or more; a failure names the names splitting them.
+  Today 7.9.
+- **Timings** (his VS path: Release no-LTO, PCH, no cache, `-m`; scratch/unityfix_bench.py; wall, two runs each, a
+  shared machine):
+
+| case | before (701 groups) | after (91 groups) |
+|---|---|---|
+| full `-t:Rebuild` | 69.9 / 52.3 s | **46.1 / 43.7 s** |
+| one game .cpp edit (combat.cpp + a constant), build | 7.8 / 7.8 s | 7.7 / 7.8 s |
+
+  The single-file edit is MSBuild and the link either way (combat.cpp's group, 8 files, compiles in ~3 s alongside).
+  Checked: the 5 game_idiom_hash.sh scenes identical to qcidiom14's (idiom_hash_m2), saveload 30/0.
+- **Where a full build goes now** (cba_report.ps1, `build/cba/2026-12-01_121232`: wall 52 s, 708 compile CPU-s, 1040
+  TUs): engine-vr 414 CPU-s (603 TUs; backend 264), game 245 (94 TUs; backend 201), engine-c 21, the libraries ~30.
+  Longest TUs: vr_menu (1.8 s parse + 5.1 s codegen), vr_flatsight 4.8 s codegen, the AD groups (gu_ad_hipspawn 4.1,
+  gu_ad_traps 3.9, gu_ad_client_ghook 3.7 s). Headers: ucrt/stdio.h 8.6 s (x406), windows.h 7.0 s (x35, 198 ms),
+  stdlib.h 5.9 s (x385), game_rt.h 5.2 s (x95), vr_box3d_internal.hpp 5.0 s (x27, 184 ms), q_windows.h 4.7 s (x22),
+  vr_menu_internal.hpp 3.8 s (x8, 471 ms). Notes only: nothing else changed here.
