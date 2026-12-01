@@ -129,6 +129,7 @@ unsigned int d_8to24table_conchars[256];		//conchars palette, 0 and 255 are tran
 uint32_t is_fullbright[256/32];
 
 static void GL_DeleteTexture (gltexture_t *texture);
+#include "vr/iw/gl_texmgr_variants.c" // QVR (splitprof): a texture's other images kept aside, swapped back in (TexMgr_SwapImagesNamed)
 
 /*
 ================================================================================
@@ -240,6 +241,8 @@ int texmgr_filter_serial; // QVR: TexMgr_SetFilterModes' calls (vr/vr_worldarray
 static void TexMgr_SetFilterModes (gltexture_t *glt)
 {
 	texmgr_filter_serial++; // QVR
+	if (texmgr_variantcount && !texmgr_variantreload) // QVR (splitprof): its images kept aside have the old filtering
+		TexMgr_VariantsDrop (glt);
 	if (glt->bindless_handle)
 	{
 		int sampleridx;
@@ -753,6 +756,8 @@ void TexMgr_FreeTexture (gltexture_t *kill)
 
 	// QVR BEGIN: normal maps: a job's waited for and dropped with its texture
 	VR_SkinNormalsForget (kill); // QVR: a normal map on a job for it, or it: waited for and dropped
+	TexMgr_VariantsDrop (kill); // QVR (splitprof): its images kept aside go with it
+	texmgr_variantkey[kill - gltextures_base] = 0; // QVR
 
 	texmgr_frees++; // QVR
 	VR_PBRForget (kill); // QVR: discard companion coverage records before this texture slot is reused
@@ -835,6 +840,7 @@ void TexMgr_DeleteTextureObjects (void)
 {
 	gltexture_t *glt;
 
+	TexMgr_VariantsDropAll (); // QVR (splitprof): the images kept aside too
 	for (glt = active_gltextures; glt; glt = glt->next)
 	{
 		GL_DeleteTexture (glt);
@@ -1909,6 +1915,14 @@ void TexMgr_ReloadImage (gltexture_t *glt, int shirt, int pants)
 	int		mark, size, i;
 	enum srcformat fmt = glt->source_format;
 
+	// QVR BEGIN (splitprof): uploaded another way, its images kept aside (and its key) go
+	if (!texmgr_variantreload) // QVR
+	{
+		TexMgr_VariantsDrop (glt);
+		texmgr_variantkey[glt - gltextures_base] = 0;
+	}
+	// QVR END
+
 //
 // get source data
 //
@@ -2086,6 +2100,64 @@ void TexMgr_ReloadImagesNamed (const char *prefix)
 	for (glt = active_gltextures; glt; glt = glt->next)
 		if (!q_strncasecmp (glt->name, prefix, (int) len))
 			TexMgr_ReloadImage (glt, -1, -1);
+	in_reload_images = false;
+}
+
+/*
+================
+TexMgr_SwapImagesNamed -- QVR (splitprof): the textures whose names start with `prefix` given their image for `key`
+(nonzero: vr_sights.cpp's colour, a splitscreen seat's): the one kept aside for it if there is one, else uploaded as
+TexMgr_ReloadImagesNamed does; the image each leaves is kept aside under its own key (gl_texmgr_variants.c)
+================
+*/
+void TexMgr_SwapImagesNamed (const char *const *prefixes, int numprefixes, unsigned int key)
+{
+	int i;
+	VR_LoadJobsJoin (); // the skins' normal maps made on jobs uploaded first (vr/vr_normalmaps.cpp)
+
+	// the textures named so, found again only when a texture was made or freed since (a walk of them all and the names
+	// compared, twice a frame with 2 seats, cost more than the swaps)
+	if (texmgr_swapprefixes != prefixes || texmgr_swapcount != numgltextures || texmgr_swapfrees != texmgr_frees)
+	{
+		gltexture_t *glt;
+		texmgr_swapprefixes = prefixes;
+		texmgr_swapcount = numgltextures;
+		texmgr_swapfrees = texmgr_frees;
+		texmgr_swapnum = 0;
+		for (glt = active_gltextures; glt && texmgr_swapnum < TEXSWAPLIST; glt = glt->next)
+			for (i = 0; i < numprefixes; i++)
+				if (!q_strncasecmp (glt->name, prefixes[i], (int) strlen (prefixes[i])))
+				{
+					texmgr_swaplist[texmgr_swapnum++] = glt;
+					break;
+				}
+	}
+
+	in_reload_images = true; // no texture freed under the walk (see TexMgr_ReloadImages)
+	for (i = 0; i < texmgr_swapnum; i++)
+	{
+		gltexture_t *glt = texmgr_swaplist[i];
+		unsigned int was = texmgr_variantkey[glt - gltextures_base];
+		texvariant_t got;
+		if (was == key)
+			continue;
+		if (TexMgr_VariantPop (glt, key, &got)) // (taken out before the one it leaves goes in: see TexMgr_VariantPop)
+		{
+			TexMgr_VariantStash (glt);
+			TexMgr_VariantApply (glt, &got);
+			texmgr_variantswaps++;
+			continue;
+		}
+		TexMgr_VariantStash (glt);
+		texmgr_variantreload = true;
+		TexMgr_ReloadImage (glt, -1, -1);
+		texmgr_variantreload = false;
+		texmgr_variantuploads++;
+		if (glt->texnum)
+			texmgr_variantkey[glt - gltextures_base] = key;
+		else if (TexMgr_VariantPop (glt, was, &got)) // (its source unreadable: it keeps the image it had, as a reload does)
+			TexMgr_VariantApply (glt, &got);
+	}
 	in_reload_images = false;
 }
 

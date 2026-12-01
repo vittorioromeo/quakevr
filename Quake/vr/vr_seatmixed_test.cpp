@@ -69,6 +69,7 @@
 #include "vr_geom.hpp"
 #include "vr_hands.hpp"
 #include "vr_main.hpp"
+#include "vr_playerscheme.hpp"
 #include "vr_progs.hpp"
 #include "vr_protocol.hpp"
 #include "vr_testkit.hpp"
@@ -982,6 +983,24 @@ void testFrame()
                 check(d1 > 1.f, va("the mouse turned seat 2 (%.1f degrees; its view's base fov %.1f)", d1, fov1));
                 check(d0 < 0.5f, va("the mouse left seat 1 alone (%.2f degrees)", d0));
                 check(!Key_SeatOf(1)->down[testKey], "the desktop key let go in seat 2");
+            }
+            {
+                // nameicons: each seat's control scheme (its marker's icon on the other's screen), at the server too
+                int scheme[2]{};
+                for (int s = 0; s < 2; s++)
+                {
+                    const Scope in(at(s));
+                    scheme[s] = playerscheme::current();
+                }
+                check(scheme[0] == playerscheme::Headset && scheme[1] == playerscheme::KeyboardMouse &&
+                          playerscheme::schemeByte(serverSlot(0)) == scheme[0] &&
+                          playerscheme::schemeByte(serverSlot(1)) == scheme[1],
+                      va("seat 1's control scheme the headset, the desk seat's keyboard and mouse (%s, %s; the server's "
+                         "%s, %s)",
+                         playerscheme::name(scheme[0]),
+                         playerscheme::name(scheme[1]),
+                         playerscheme::name(playerscheme::schemeByte(serverSlot(0))),
+                         playerscheme::name(playerscheme::schemeByte(serverSlot(1)))));
             }
             Cbuf_AddText("screenshot\n"); // (later: its visor booted, after its walk and turn)
             IN_MockPad(testPad, true);

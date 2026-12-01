@@ -63,10 +63,15 @@ static void SCR_DrawSeatHud (seathud_t *hud)
 	}
 }
 
+// splitprof: each seat's pass a profiler view of its own (vr_profile_report's "views" line: seat 1, seat 2, ... and
+// what is shared), its HUD and its sights' colour scopes of their own.
+static const char *const scr_seatscopes[MAX_SPLITSEATS] = {"seat 1", "seat 2", "seat 3", "seat 4"};
+
 // One seat's pass in `tile` (SCR_DrawSeats' tiles; mixedseats' desk seat in the whole window), that seat current;
 // `was`: the seat current before (its blend is already done).
 static void SCR_DrawSeatPass (int s, int was, const vrect_t *tile_in)
 {
+	VR_ProfileBeginGPU (scr_seatscopes[s]);
 	{
 		vrect_t tile = *tile_in;
 		scrwindow_t saved;
@@ -81,13 +86,16 @@ static void SCR_DrawSeatPass (int s, int was, const vrect_t *tile_in)
 			if (s != was)
 				V_UpdateBlend (); // (the caller's seat's is done)
 			VR_VisorSeatPanels (); // its visor's panels (drawn over its view; rendered at its last HUD's)
+			VR_ProfileBeginGPU ("sight colours");
 			VR_SightsApply (); // (splitopts: its iron sights' colour)
+			VR_ProfileEnd ();
 			VR_WindowViewBegin ();
 			VR_FlatRenderView ();
 			VR_WindowViewEnd ();
 			VR_FlatFeetSeatDrawn (s); // (flatfeet: its bodies as just posed, for vr_flat_feet_test)
 			VectorCopy (r_refdef.vieworg, sv->drawnorg);
 			VectorCopy (vright, sv->drawnright); // (its sound listener's)
+			VR_ProfileBeginGPU ("seat hud");
 			GL_Set2D ();
 			SCR_DrawSeatHud (SCR_SeatHud ());
 			if (s == CL_SeatDesk () && VR_SeatOwnKeyDest () && scr_conseat == s && scr_con_current) // (mixedseats phase 3: the desk player's console, in his view)
@@ -96,6 +104,7 @@ static void SCR_DrawSeatPass (int s, int was, const vrect_t *tile_in)
 				scr_deskconsoledraws++;
 			}
 			VR_SeatMenuDraw (); // (phase 9, splitopts: the menu in its seat's tile, or the pause's note)
+			VR_ProfileEnd ();
 		}
 		else
 		{
@@ -113,6 +122,7 @@ static void SCR_DrawSeatPass (int s, int was, const vrect_t *tile_in)
 		sv->drawnframes++;
 		SCR_SeatPassEnd (&saved);
 	}
+	VR_ProfileEnd ();
 }
 
 static void SCR_DrawSeats (void)

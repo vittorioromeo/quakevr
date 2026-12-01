@@ -110,6 +110,8 @@ void IN_UpdateInputMode (void);
 
 qboolean IN_EmulatedCharEvents (void);
 
+int IN_SeatUsesGamepad (int seat); // QVR: nameicons: seat plays on a gamepad (its pad's seat, or the desk seat's pad last used)
+
 #ifndef __cplusplus // QVR: C++ (the VR module) has no incomplete enums, and does not need this
 enum keydevice_t IN_GetLastActiveDeviceType (void);
 #endif // QVR

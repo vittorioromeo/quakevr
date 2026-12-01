@@ -2200,6 +2200,7 @@ QVR_TUNABLE(vr_flat_kick_strike_speed, "7") // M/s: the kicking foot's speed on 
 QVR_TUNABLE(vr_flat_kick_disarm_exact, "1") // kickdisarm2: 1 the kick disarms only when its foot meets the weapon's own shape (vr_flat_kick_disarm_margin) off the enemy's torso (vr_flat_kick_disarm_torso); 0 the punch's broader strike test (the weapon or its gun hand, padded).
 QVR_TUNABLE(vr_flat_kick_disarm_margin, "2") // kickdisarm2: units: the kicking foot (a ball of vr_flat_kick_foot_radius) disarms only this close to the weapon's own shape (vr_flat_kick_disarm_exact).
 QVR_TUNABLE(vr_flat_kick_disarm_torso, "8") // kickdisarm2: units: the kicking foot's centre meeting the weapon under this far sideways from the enemy's middle (and under vr_flat_kick_disarm_front in front of it) is on its torso: a gun held against its chest is pressed into it, a body hit.
+QVR_TUNABLE(vr_flat_kick_disarm_spot, "1") // kickdisarm3: 1 the kick also disarms when its spot (Show Front Kick Spot's marker, where the blow lands) is on the weapon as he sees it: the line from his eyes to the spot within vr_flat_kick_disarm_margin of the weapon's own shape (the torso zone not asked: the blow lands on the gun); 0 only the foot's drawn path.
 QVR_TUNABLE(vr_flat_kick_disarm_front, "22") // kickdisarm2: units: ... and under this far in front of its middle (a held gun's barrel sticking out farther is knocked away).
 QVR_TUNABLE(vr_flat_blow_prop_speed, "267") // Units a second: a kick or a flat shove meets a loose prop at this speed times the blow's push (the kick's x1.5; 267: 160 before vr_flat_shove_push went 1 -> 0.6, the props' push kept).
 QVR_TUNABLE(vr_flat_blow_prop_mass, "40") // Kg behind a kick or a flat shove on a prop: a prop that much heavier takes that much less of the blow's speed (0: all of it).
@@ -2254,6 +2255,16 @@ QVR_TUNABLE(vr_flat_kick_stomp_top_roll, "0") // Stomp (stomp2): Degrees the foo
 QVR_TUNABLE(vr_flat_kick_stomp_land_pitch, "5") // Stomp (stomp2): Degrees the foot's toes point down at the contact (0: the sole flat on the ground; negative: heel first).
 QVR_TUNABLE(vr_flat_kick_stomp_land_yaw, "-25") // Stomp (stomp2): Degrees the foot's toes turn out (away from the body) at the contact.
 QVR_TUNABLE(vr_flat_kick_stomp_land_roll, "0") // Stomp (stomp2): Degrees the foot rolls its outer edge up at the contact (0: the sole flat).
+QVR_TUNABLE(vr_flat_kick_stomp_recover_ease, "2") // Stomp (stomp3): The recovery's curve back to standing, the leg, the hands, the lean and the view together: eased in and out by this power (1 linear).
+QVR_TUNABLE(vr_flat_kick_stomp_twist, "8") // Stomp (stomp3): Degrees the torso twists to the left through the stomp (with the raise, held, eased back with the recovery).
+QVR_TUNABLE(vr_flat_kick_stomp_swoosh_up, "0.2") // Stomp (stomp3): The swoosh's volume as the knee comes up (0: none).
+QVR_TUNABLE(vr_flat_kick_stomp_swoosh_down, "0.8") // Stomp (stomp3): The swoosh's volume as the foot comes down (0: none).
+QVR_TUNABLE(vr_flat_kick_stomp_sound_volume, "1") // Stomp (stomp3): The stomp's impact sound's volume: what it lands on (flesh on a body, a prop's material, the floor's texture: wood, metal, stone).
+QVR_TUNABLE(vr_flat_kick_stomp_push_depth, "6") // Stomp (stomp3): Units the foot follows a body down past its top after the contact (pushing it in, held to the recovery); on the floor the Overshoot's bounce.
+QVR_TUNABLE(vr_flat_kick_stomp_push_down, "180") // Stomp (stomp3): Units a second the stomped ragdoll or prop is pushed down where the foot lands.
+QVR_TUNABLE(vr_flat_kick_stomp_push_along, "60") // Stomp (stomp3): Units a second the stomped ragdoll or prop is pushed along the stomp (forward, level).
+QVR_TUNABLE(vr_flat_kick_stomp_limb_damage, "2.5") // Stomp (stomp3): Times the stomp's damage on a dead ragdoll's poppable limb or head (pops them sooner).
+QVR_TUNABLE(vr_flat_kick_stomp_aim_share, "0.3") // Stomp (stomp3): The share of the way from Ahead to where the crosshair meets the floor the stomp's target moves (0: always Ahead).
 
 // Flatscreen > Hand Swap (vr_flatswap.cpp; vr_flat_swap_anim)
 QVR_TUNABLE(vr_flat_swap_in, "0.15") // seconds the hands take to meet (the swap is sent as they do)
@@ -2506,6 +2517,10 @@ QVR_TUNABLE(vr_flat_mantle_lean, "24") // mantleanim: in third person the drawn 
 QVR_TUNABLE(vr_flat_mantle_pitch, "30") // mantleanim: and its trunk forward by this (degrees, 0..60) about the neck, the chest over the top, the hips back off the face
 QVR_TUNABLE(vr_flat_mantle_release, "1.04") // mantleanim: the planted hands push off once the shoulder is this share of the arm's full length from the wrist (0.7..1.2; 1.04: straightened to vr_flat_mantle_arm_stretch)
 QVR_TUNABLE(vr_flat_mantle_elbow_ease, "0.08") // mantle3: on a flat mantle (the hand on the ledge or easing off it) each elbow's swivel about its shoulder-to-wrist line follows the solved one eased by this time constant (seconds; 0 off: as solved)
+QVR_TUNABLE(vr_flat_mantle_catch, "0.15") // mantle4: seconds a flatscreen mantle's body waits where it caught the ledge before it rises (the hands reaching up onto it, the arms almost straight; 0..0.4): all of it for a top a forearm or more over the shoulders, less for a lower one, none for one under them (vr_climb.cpp flatMantle). 0: off
+QVR_TUNABLE(vr_flat_mantle_rise_ease, "0.35") // mantle4: then the share of the rest of its time (0..0.9) the body takes to come up to speed from still: it rises gradually as the arms fold (pmove::mantleStep). 0: at once, as before
+QVR_TUNABLE(vr_flat_mantle_release_rise, "1") // mantle4: the hands on the ledge let go once the shoulders are this many upper arms over its top (0..2; 1: the torso at the ledge, the upper arms upright over the elbows), the arms easing back to their own pose (vr_climb.cpp mantlePlant; vr_flat_mantle_release lets go first if it comes first). 0: off
+QVR_TUNABLE(vr_flat_mantle_release_time, "0.2") // mantle4: seconds the hands take to ease back to their own pose from the ledge (0.05..0.6; 0.12 before)
 QVR_TUNABLE(vr_flat_mantle_elbow_rate, "360") // mantle3: and turns at most this fast (degrees a second): no flip in a frame
 QVR_TUNABLE(vr_flat_ladder_speed, "100") // flatscreen ledge ladder (vr_flat_ladder): how fast he climbs up or down it (units/s, 20..400)
 QVR_TUNABLE(vr_flat_ladder_look_down, "35") // flatscreen ledge ladder: looking down further than this (degrees, 0..90), forward climbs down

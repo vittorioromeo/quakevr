@@ -150,6 +150,8 @@ enum class Part
     SelfCollide, // vr_selfcollide.cpp: the hands' collision with the seat's own body (contacts, eased pushes), parked
     // sweepkick:
     FlatLegSweep, // vr_flatlegsweep.cpp: the crouched leg sweep (the kick key, crouched)
+    // flatanimsync:
+    WallKick, // vr_walljump.cpp: the seat's own drawn foot's kick off a wall (QVR_SVC_WALLKICK)
     Count
 };
 

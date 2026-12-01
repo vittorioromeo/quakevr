@@ -26,16 +26,23 @@ extern "C"
     unsigned int TexMgr_FreeCount(void); // gl_texmgr.c: textures freed so far (a cached gltexture_t* is stale once it moves)
     void TexMgr_ReloadImagesNamed(
         const char* prefix); // gl_texmgr.c: the textures whose names start with `prefix` uploaded again (vr_sights.cpp)
-    extern cvar_t       r_lerpmodels;           // r_alias.c
-    extern cvar_t       r_lerpmove;             // gl_rmain.c
-    extern cvar_t       gl_farclip;             // gl_rmain.c
-    extern cvar_t       vid_fsaa;               // gl_vidsdl.c
-    extern cvar_t       r_oit;                  // gl_rmain.c
-    extern GLuint       gl_bmodel_vbo;          // r_brush.c
-    extern za::SizeT    gl_bmodel_vbo_size;     // r_brush.c: its size in bytes (glvert_t each)
-    extern int          gl_bmodel_litcmd_first; // r_brush.c: the world's lit commands (C4v; -1 none)
-    extern gltexture_t* lightmap_texture;       // r_brush.c: the map's lightmaps
-    extern vec3_t       lightcolor;             // gl_rlight.c: R_LightPoint's light (vr_coil.cpp)
+    void TexMgr_SwapImagesNamed(const char* const* prefixes,
+                                int                numprefixes,
+                                unsigned int key); // gl_texmgr.c: the textures named so given their image for `key`
+    void TexMgr_VariantStats(unsigned int* uploads,
+                             unsigned int* swaps,
+                             int*          kept,
+                             int*          keyed); // gl_texmgr.c (vr_seatopts_test.cpp)
+    extern cvar_t       r_lerpmodels;              // r_alias.c
+    extern cvar_t       r_lerpmove;                // gl_rmain.c
+    extern cvar_t       gl_farclip;                // gl_rmain.c
+    extern cvar_t       vid_fsaa;                  // gl_vidsdl.c
+    extern cvar_t       r_oit;                     // gl_rmain.c
+    extern GLuint       gl_bmodel_vbo;             // r_brush.c
+    extern za::SizeT    gl_bmodel_vbo_size;        // r_brush.c: its size in bytes (glvert_t each)
+    extern int          gl_bmodel_litcmd_first;    // r_brush.c: the world's lit commands (C4v; -1 none)
+    extern gltexture_t* lightmap_texture;          // r_brush.c: the map's lightmaps
+    extern vec3_t       lightcolor;                // gl_rlight.c: R_LightPoint's light (vr_coil.cpp)
     void R_SetupAliasLighting(entity_t* e); // r_alias.c: a model's light into lightcolor (vr_humlook.cpp's glowtest, undrawn)
     extern gltexture_t* lux_texture;        // r_brush.c: the map's light directions (deluxemaps), or NULL
     byte* Image_LoadImage(const char* name, int* width, int* height, enum srcformat* fmt); // image.c (image.h hides it from C++)
