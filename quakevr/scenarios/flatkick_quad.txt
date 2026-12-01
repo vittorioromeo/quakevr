@@ -1,0 +1,10 @@
+# flatkick_quad: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Flat-screen: the front kick with
+# Quad Damage on hits 1.5x harder and throws 1.5x farther (ROUND26.md "quadkick"; vr_flat_kick_test's quad kick).
+title Flat-screen: kicks with Quad Damage
+map vrtesthall
+god
+spawn "Rottweiler" 200 -40
+spawn "Grunt" 260 0
+spawn "Grunt" 260 60
+cmd impulse 255
+hint You have Quad Damage (30 s). Kick the dog and the grunts (middle mouse button): a quad kick deals quad's damage and half again, and throws them half again as far as a plain kick. Debug > Tunables > Front Kick: Game: Quad Damage / Quad Push (vr_flat_kick_quad_damage, vr_flat_kick_quad_push, 1.5 each).
