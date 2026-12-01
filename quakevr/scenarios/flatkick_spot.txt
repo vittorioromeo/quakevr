@@ -1,0 +1,10 @@
+# flatkick_spot: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Flat-screen: Show Front Kick Spot draws
+# where the kick would land (ROUND26.md "kickspot"; FLATPLAY.md "Kick tuning"; vr_flat_kick_spot_test).
+title Flat-screen: see where the front kick lands
+map vrtesthall
+god
+notarget
+cvar vr_flat_kick_debug 1
+spawn "Grunt" 48 0
+hint Show Front Kick Spot is on (Debug > Reports): a ball the foot's size shows where the kick key (middle mouse button) would land now: green on the grunt, red when it is out of reach (step back: the leg still aims at it up to 96 units away, the sweep reaches about 49), yellow on a wall. The white box is the sweep, the blue line the drawn foot's path, the white cross the height it aims for. Each kick prints "flatkick spot: ..." in the console. Tune with Debug > Tunables: Front Kick: Aim: Torso Height and Range, Leg: Aim Up, Game: Reach and Width; look down past 60 degrees for the stomp's spot.
+exit=quit-on (the log matched 'flat_kick_spot_test: \d+ passed')

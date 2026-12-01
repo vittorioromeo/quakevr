@@ -77,8 +77,8 @@ const glm::vec4 colStomp{0.2f, 0.9f, 1.f, 0.95f};
 const glm::vec4 colHull{1.f, 1.f, 1.f, 0.45f};
 const glm::vec4 colPath{0.35f, 0.55f, 1.f, 0.9f};
 const glm::vec4 colAim{1.f, 1.f, 1.f, 0.9f};
-constexpr float markWidth = 0.5f;
-constexpr float hullWidth = 0.3f;
+constexpr float markWidth = 0.8f;
+constexpr float hullWidth = 0.4f;
 constexpr int ballSegments = 16;
 
 int drawnLines = 0; // seat-shared: the lines the last spotDraw queued (the test's check)
