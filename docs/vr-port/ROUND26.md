@@ -14229,3 +14229,28 @@ correctly work in those situations, or only enable the dazzle pose when the huma
     the runner.
 - **92**: passes alone drawn (22/0 x3) but fails under `vr_mock_fast 2` ("two 6: pulled at 0.6 m/s: torn away after
   1.83 s ... within 2 s", 21/1), as qcidiom11 saw. Not bisected (out of budget): the drawn/undrawn difference is the lead.
+
+## A downed grunt aims its gun, not its forearm (branch agent/agrunt3fix2, 2026-12-01)
+
+- **246 fixed (the aim, not his grips).** A ragdoll's aimed arm (`vr_ragactive.cpp` aimFrame's reach without goals, and
+  raggoals' `aimGoals` Gun goal) reached along shoulder-to-target, leaving the gun's angle in the hand to the wrist; his
+  promoted grips (985374ebe) put the grunt's gun ~70 degrees off the limb (at the wrist's cone middle), past its 30-degree
+  wrist. New `detail::aimArmWay` (vr_ragactive.cpp, shared by both): the target's way turned by the gun's angle off the
+  limb (the gun's line `Aim::local` at the wrist joint's middle, `jointFrameA * inverse(jointFrameB)`, on the forearm as
+  it is now), less half the wrist's cone, which the wrist keeps (a gun near the forearm's line: the old way). A fixed
+  point: once the gun meets the target the way stays. `vr_debug_ragdoll 2`'s `ragaim:` line adds "N for its gun" (the
+  turn). Standing grunts need nothing: their gun is placed by the pose and the hand IK follows its grip.
+  246: 2/0 x4 drawn, 2/0 undrawn; agrunt batch (run_baseline `--groups agrunt`): 231 PASS, 3 FAIL: 92 (below), 231 (its
+  usual 2-4 adpose reach rows), 74 (downtug 16/21: its known ~1-in-4 flake; alone 22/22 undrawn, 21/22 drawn).
+- **92 not fixed: what differs undrawn.** Drawn and undrawn runs part from case 0 on (the first ragdoll's mesh-to-ragdoll
+  rms 5.81 vs 5.75 units): `vr_mock_hand_to ... agweapon` (vr_backend_mock.cpp weaponPoint) puts the hand where the
+  weapon is drawn (`disarmhull::weapon`: `hitreact::drawnWeapon`), else at its server place, and QC VR_AG_RagProp /
+  VR_AG_DrawnFrame (agdrawnframe) place a ragdoll's prop on its drawn frame. Both by design (the hand goes where you see
+  it), so every case's physics differs slightly; case 6 (a downed grunt's sword, pulled at 0.6 m/s) is marginal. The
+  baseline history: 92 undrawn passed 13 runs, failed 6 (11-28 23:30, 11-30 22:16, 12-01 01:16...), so not a new break.
+  In the failing history the body is dragged along with the sword: a downed tug counts only the stretch (`VR_AG_TugPull`:
+  m = 1 while the hand-to-pelvis stretch is under 5 cm), the stretch stays 0 (0 N at 1.0 and 1.5 s, the joint 224-268 N),
+  then `forearm_r at 8038 u/s (spin 538 rad/s): unstable?`, the hold is "left behind" (73 units) and the tug ends "torn
+  away". Tried: RagProp's undrawn bone from weapondrawnpose 36 instead of the nearest bone: no change (reverted). Lead for a
+  fix: a downed tug whose body is dragged (stretch ~0, the joint well over its still pull) should count the drag, and the
+  forearm's blow-up under a tug hold wants a speed cap; or judge case 6 drawn only.
