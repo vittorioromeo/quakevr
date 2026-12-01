@@ -14707,3 +14707,10 @@ tool-by-tool table: BUILD_SPEED.md, "MSBuild retired".
   kit build.sh replacement built this tree with ccache and the pool; a smoke run and an MP case from build/win-release.
 - The kit (build.sh, run.ps1/run.sh, bench.sh, ship scripts, run_baseline.py) is switched by the coordinator:
   scratch/msbuildout_kit.md and scratch/msbuildout_build.sh in this worktree.
+## cltidy6 (2026-12-01)
+
+Checklist tidy: no ticked line to retire; [New] (25 lines) sorted into sections 1-11, stereo x3 and split DLSS/FSR merged, new "Building" sub-heading in section 11, tags fixed, sub-headings ordered Flat-screen / Flat-screen or VR / VR. 273 -> 271 lines. checklist_fold_check 41/0; checklist_tests_check fails only on scenes of new lines not yet shipped (pre-existing).
+## iwaudit: the Ironwail diff audited, isolation planned (2026-12-01)
+
+- `Misc/quakevr/iw_diff.py` (0.4 s): per Ironwail file lines, hunks, marked hunks, hunk classes a/b/c/d; `--batches`, `--md N`, `--check [--strict]` (off by default). Plan, one marker convention (`// QVR: why`, `// QVR BEGIN: why` / `// QVR END`) and the 9 batches: `IRONWAIL_ISOLATION.md`.
+- Totals vs base `1eabd0df`: 151 of 179 files touched, +28277/-7107, 4235 hunks, 58% marked (70% of lines), 1757 unmarked (123 include-only); the includes rounds split quakedef.h into 25 new headers and rewrote 54 files' include lists. No source edits.

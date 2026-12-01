@@ -391,3 +391,5 @@ renumbered sections go back to their defaults.
 - 2026-11-30 cltidy4: [New] emptied (30 stale twins dropped, 39 sorted/merged), each sub-heading ordered Flat-screen, Flat-screen or VR, VR.
 
 - 2026-12-01 cltidy5: [New] emptied (83 lines sorted/merged), 237 item lines down to 200, sub-headings ordered Flat-screen, Flat-screen or VR, VR.
+
+- 2026-12-01 cltidy6: [New] emptied (25 lines sorted/merged: stereo x3 -> 1, split DLSS/FSR -> 1; new Building sub-heading), 273 lines down to 271, sub-headings ordered Flat-screen, Flat-screen or VR, VR. No ticked line to retire. checklist_tests_check fails only on the 15 scenes the new lines name that are not shipped yet (pre-existing).
