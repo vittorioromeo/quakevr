@@ -78,6 +78,11 @@ const glm::vec4 colStomp{0.2f, 0.9f, 1.f, 0.95f};
 const glm::vec4 colHull{1.f, 1.f, 1.f, 0.45f};
 const glm::vec4 colPath{0.35f, 0.55f, 1.f, 0.9f};
 const glm::vec4 colAim{1.f, 1.f, 1.f, 0.9f};
+// stomp2: the stomping foot's axes (its toes, its left, its sole's normal) and the drawn foot's target.
+const glm::vec4 colToes{1.f, 0.35f, 0.35f, 0.95f};
+const glm::vec4 colSide{0.35f, 1.f, 0.35f, 0.95f};
+const glm::vec4 colTarget{0.2f, 0.9f, 1.f, 0.6f};
+constexpr float axisLength   = 8.f;
 constexpr float markWidth    = 0.8f;
 constexpr float hullWidth    = 0.4f;
 constexpr int   ballSegments = 16;
@@ -715,6 +720,21 @@ void spotDraw()
     const Spot      s     = spot(p, cl.viewangles[YAW], cl.viewangles[PITCH]);
     const float     footR = za::max(1.f, vr_flat_kick_foot_radius.value);
     const glm::vec3 up{0.f, 0.f, 1.f};
+    // stomp2: the running stomp's drawn foot target (a cross on it, its ground's normal up from it) and the foot's axes
+    // at the ankle (red its toes, green its left, cyan its sole's normal).
+    if (const StompFoot& f = stompFoot(); stomping() && f.drawn)
+    {
+        const glm::vec3 a = glm::length(glm::vec3{f.axToes.x, f.axToes.y, 0.f}) > 1e-3f
+                                ? glm::normalize(glm::vec3{f.axToes.x, f.axToes.y, 0.f})
+                                : glm::vec3{1.f, 0.f, 0.f};
+        const glm::vec3 b{-a.y, a.x, 0.f};
+        line(f.target - a * 4.f, f.target + a * 4.f, markWidth, colTarget);
+        line(f.target - b * 4.f, f.target + b * 4.f, markWidth, colTarget);
+        line(f.target, f.target + f.ground * axisLength, hullWidth, colTarget);
+        line(f.at, f.at + f.axToes * axisLength, markWidth, colToes);
+        line(f.at, f.at + f.axSide * axisLength, markWidth, colSide);
+        line(f.at, f.at + f.axSole * axisLength, markWidth, colStomp);
+    }
     if (s.stomp)
     {
         // The stomp: its reach round the spot on his floor, the foot's way down to it.

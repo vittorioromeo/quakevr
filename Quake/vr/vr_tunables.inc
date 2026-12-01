@@ -2205,6 +2205,9 @@ QVR_TUNABLE(vr_flat_blow_prop_speed, "267") // Units a second: a kick or a flat 
 QVR_TUNABLE(vr_flat_blow_prop_mass, "40") // Kg behind a kick or a flat shove on a prop: a prop that much heavier takes that much less of the blow's speed (0: all of it).
 QVR_TUNABLE(vr_flat_blow_prop_least, "40") // Units a second: vr_flat_kick_hit_test's least speed for a kicked or shoved prop (a crate, a barrel).
 QVR_TUNABLE(vr_flat_blow_miss_stamina, "0.2") // A kick or a flat shove that meets nothing (no enemy, prop or wall) costs this share of its stamina.
+// kickmomentum (his words 2026-12-01, words_1201flat4 item 1: "add a cvar/tunable for the momentum transfer to ragdolls
+// when I kick/shove them, and make it 0.35x of what it is now by default"): standing still the push is unchanged.
+QVR_TUNABLE(vr_flat_blow_momentum, "0.35") // A kick or a flat shove while you run at an enemy: this share of the running carry (vr_shove_run_carry: your speed along the blow) goes into its launch, stagger and knockdown (1: as before kickmomentum; 0: none, a standing blow's push only).
 QVR_TUNABLE(vr_flat_blow_tired_at, "0.3") // Below this share of the stamina bar the kick and the flat shove play slower (Tired Speed .. Exhausted Speed).
 QVR_TUNABLE(vr_flat_blow_tired_fast, "0.8") // The kick's and the flat shove's animation speed just below Tired Below.
 QVR_TUNABLE(vr_flat_blow_tired_slow, "0.5") // The kick's and the flat shove's animation speed with no stamina left.
@@ -2232,6 +2235,25 @@ QVR_TUNABLE(vr_flat_kick_stomp_damage, "1") // Stomp: its damage, times a punch'
 QVR_TUNABLE(vr_flat_kick_stomp_stamina, "0.5") // Stomp: its stamina, times the front kick's (a miss pays Blows: Miss Stamina of it).
 QVR_TUNABLE(vr_flat_kick_stomp_foot_up, "3") // Stomp: units the drawn foot comes down over the floor or the body stomped.
 QVR_TUNABLE(vr_flat_kick_stomp_body, "0.3") // Stomp: the share of the kick's trunk lean and view move (back, down, roll) a stomp makes.
+QVR_TUNABLE(vr_flat_kick_stomp_raise_time, "0.18") // Stomp (stomp2): Seconds the stomping knee takes up (the raise; the stomp's first part).
+QVR_TUNABLE(vr_flat_kick_stomp_raise_ease, "2") // Stomp (stomp2): The raise's ease out (1 linear; higher: the knee snaps up faster at first).
+QVR_TUNABLE(vr_flat_kick_stomp_knee, "70") // Stomp (stomp2): Degrees the thigh rises over level at the raise's top (the knee up).
+QVR_TUNABLE(vr_flat_kick_stomp_fold, "160") // Stomp (stomp2): Degrees the knee folds the shin back off the thigh's line at the raise's top (thigh angle minus this is the shin's: 90 under it hangs the foot straight down).
+QVR_TUNABLE(vr_flat_kick_stomp_raise_fwd, "0") // Stomp (stomp2): Units the raised foot (and the knee with it) sits forward of where Knee Height and Knee Fold put it.
+QVR_TUNABLE(vr_flat_kick_stomp_hold_time, "0.12") // Stomp (stomp2): Seconds the knee holds at the top before the foot comes down (the split-second hold).
+QVR_TUNABLE(vr_flat_kick_stomp_time, "0.08") // Stomp (stomp2): Seconds the foot takes from the top down onto the target; the game's stomp lands at its end (the contact frame).
+QVR_TUNABLE(vr_flat_kick_stomp_accel, "2.5") // Stomp (stomp2): The stomp's ease in (1 linear; higher: slow off the top, fastest at the contact: a forceful landing).
+QVR_TUNABLE(vr_flat_kick_stomp_overshoot, "1.5") // Stomp (stomp2): Units the foot drives on past the target at the contact before it settles back (0: none).
+QVR_TUNABLE(vr_flat_kick_stomp_settle, "0.12") // Stomp (stomp2): Seconds the foot stays planted on the target after the contact (the overshoot settles over it).
+QVR_TUNABLE(vr_flat_kick_stomp_recover_time, "0.2") // Stomp (stomp2): Seconds the foot takes from the target back to standing.
+QVR_TUNABLE(vr_flat_kick_stomp_foot_fwd, "0") // Stomp (stomp2): Units the drawn foot's target sits forward of the stomp's spot (Ahead; the game's aim is unchanged).
+QVR_TUNABLE(vr_flat_kick_stomp_foot_side, "0") // Stomp (stomp2): Units the drawn foot's target sits out to the stomping leg's side (negative: in, under the body).
+QVR_TUNABLE(vr_flat_kick_stomp_top_pitch, "25") // Stomp (stomp2): Degrees the foot's toes point down at the raise's top (0: the sole level).
+QVR_TUNABLE(vr_flat_kick_stomp_top_yaw, "0") // Stomp (stomp2): Degrees the foot's toes turn out (away from the body) at the raise's top.
+QVR_TUNABLE(vr_flat_kick_stomp_top_roll, "0") // Stomp (stomp2): Degrees the foot rolls its outer edge up at the raise's top.
+QVR_TUNABLE(vr_flat_kick_stomp_land_pitch, "0") // Stomp (stomp2): Degrees the foot's toes point down at the contact (0: the sole flat on the ground; negative: heel first).
+QVR_TUNABLE(vr_flat_kick_stomp_land_yaw, "0") // Stomp (stomp2): Degrees the foot's toes turn out (away from the body) at the contact.
+QVR_TUNABLE(vr_flat_kick_stomp_land_roll, "0") // Stomp (stomp2): Degrees the foot rolls its outer edge up at the contact (0: the sole flat).
 
 // Flatscreen > Hand Swap (vr_flatswap.cpp; vr_flat_swap_anim)
 QVR_TUNABLE(vr_flat_swap_in, "0.15") // seconds the hands take to meet (the swap is sent as they do)

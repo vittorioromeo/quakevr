@@ -15387,3 +15387,61 @@ floor (make customizable)"; facing to the side keeps the shimmy.
   4/0, pole_monkey 7/0.
 - Shots: C:/OHWorkspace/qvr-kit/review/ropeclimb3d/after_{strung,strungpole}.png (2x3: climbing eye/-55/205, hanging
   eye/-55/205).
+## Flat kick and shove: less of your run in the throw (branch agent/kickmomentum, 2026-12-01)
+
+His words (words_1201flat4 item 1): standing still the push is fine; running at the enemy it is excessive: "add a
+cvar/tunable for the momentum transfer to ragdolls when I kick/shove them, and make it 0.35x of what it is now by default".
+
+- The one place his velocity enters a blow: VR_Bash_Hit's running carry (vr_melee_bash.cpp: his speed along the blow, over
+  VR_SHOVE_RUN_MIN, times vr_shove_run_carry 1, times the group's push over the enemy's mass). It feeds the launch
+  (VR_Push's speed), the stagger's carry (vr_kd_stagger_far's speedUp) and so the knockdown's ragdoll. While a flat blow lands
+  (flatkick::gameFlatBlow: the kick, a flat shove) that run is now times **vr_flat_blow_momentum** (tunable, 0.35; Debug >
+  Tunables > Front Kick: Running Momentum; 1 = before). The headset's shoves and bashes keep vr_shove_run_carry alone.
+  Standing still nothing is carried: unchanged.
+- Props: not on this path (pushProps takes the blow's push alone, no velocity): unchanged.
+- The game reports the blow's launch (GameReport launch, carried, run). Test hook flatkick::testRunSpeed(): the hit test's
+  running blows land as if he ran in at 320 u/s (like vr_test_shove_run for vr_knockdown_test 21/22).
+- vr_flat_kick_hit_test (vrtesthall, -flatscreenmode): the launch series is 10-29 now: the four as before (game's chance),
+  then each knocked down (vr_knockdown_chance 100, no roll) standing at the default and at momentum 1 (same launch speed,
+  nothing carried), running at 1 and at the default (run carried 0.35x, slower launch, less far). Measured (farthest, m;
+  launch u/s): dog kicked running 17.7 -> 9.8 (860 -> 608), dog shoved 11.2 -> 5.1 (703 -> 451), grunt shoved 3.7 -> 2.2
+  (768 -> 473); standing 6.5 / 2.2 / 1.9 either way. A kicked grunt's fall goes 1.8-3.1 m at any launch (472-973 u/s:
+  its travel not compared, printed); its carried share varies with an armed grunt's weapon mass (159-176 u/s).
+  Ragdoll travel between like blows varies about 10-30% (the dog shoved standing: 2.2 / 3.1 m), so standing is checked on
+  the launch speed, not the travel.
+- Open: a running kicked dog still lands ~9.8 m (the standing one 6.5); vr_flat_blow_momentum lower if that is too far.
+- Tests: vr_flat_kick_hit_test 32/0, vr_flat_kick_test 17/0, _tilt_test 12/0, _stomp_test 12/0, _spot_test 13/0.
+  Scene flatkick_launch.
+## stomp2: the stomp raises the knee, holds, stamps down; every part and the foot's angle/target tunable (branch agent/stomp2, 2026-12-01)
+
+- **His words** (words_1201flat4 item 2): a two-phase stomp like the kick: knee raised, held "for a split second", then
+  stomped down forcefully; every part tunable; "anything that allows me to calculate and tweak the foot angle and also
+  the target position for the foot".
+- **What:** a stomp now plays raise (the thigh `vr_flat_kick_stomp_knee` 70 deg up, the shin `_stomp_fold` 160 off it,
+  `_stomp_raise_fwd` 0 u; `_stomp_raise_time` 0.18 s eased out by `_stomp_raise_ease` 2), hold (`_stomp_hold_time`
+  0.12), stomp (`_stomp_time` 0.08, eased in by `_stomp_accel` 2.5: fastest at the contact), settle (`_stomp_settle`
+  0.12, the foot driven `_stomp_overshoot` 1.5 u past the target along the ground's normal and back), recover
+  (`_stomp_recover_time` 0.2: straight from the target back to standing, no lift back to the knee). The game's stomp
+  (impulse 114) is sent on the contact frame (raise + hold + stomp = 0.38 s), not at the press. Speed: Front Kick Anim
+  Speed and low stamina's slow-down apply as to the kick.
+- **Foot:** the old stomp foot was `basis(level forward, knee bend)`: the toes level (the bind's ankle-to-toe slope
+  lost, so the toes rode up) and rolled by the knee's bend. Now footTurn builds the standing foot's own flat pose (the
+  bind's toe off the ankle, up = the ground's normal traced under the stomp's spot at the press) and turns it by
+  `_stomp_top_pitch/yaw/roll` (25/0/0) at the raise's top, eased by the stomp's share to `_stomp_land_pitch/yaw/roll`
+  (0/0/0) at the contact (toes down +, toes out +, outer edge up +; mirrored per leg). Target: Ahead (14) +
+  `_stomp_foot_fwd` (0), `_stomp_foot_side` (0) out to the leg's side, Foot Height (3) over the floor or the body.
+- **Debug:** `vr_flat_kick_debug 1`: during a stomp the foot's target (cyan cross, the ground's normal up from it) and
+  the foot's axes at the ankle (red toes, green left, cyan sole normal); each contact prints `flatkick stomp foot:` with
+  the target (ahead/out/over his floor), the ankle's distance to it, the sole's tilt off the ground's normal and its
+  measured pitch/roll/yaw, and the set top/contact angles. `vr_flat_kick_stomp_test shots`: six side-view shots
+  (half up, top, half down, contact, settled, half back).
+- **Code:** vr_flatkick.cpp (Times.top, times(speed, stomp), phase()'s stomp branch with the overshoot `o`, leg()'s
+  stomp top/target, flatFoot/stompFootRot/footTurn, footPosed, stompStage/stompTimes/stompFoot), vr_flatkick.hpp,
+  vr_avatar_legs.cpp (footTurn gets the toe; footPosed after the foot's pose), vr_flatkick_spot.cpp (the axes),
+  vr_flatkick_stomp.cpp (the checks). vr_melee_bash.cpp untouched. 19 new tunables (Front Kick: Stomp rows).
+- **Tests:** vr_flat_kick_stomp_test 18/0 (was 12; new: parts in order, hold 9 frames for 8.6 with the foot still
+  (0.12 u), raise/stomp/settle/recover frames within 1.5-2.5 of their times, sent on the contact frame (206 = 206), the
+  game's stomp counted the next frame (207), sole 0.0 deg off the normal at contact, the ankle 0.6 u off its target);
+  flat_kick_test 17/0, flat_kick_jump_test 8/0, flat_kick_tilt_test 12/0, flat_kick_spot_test 13/0. Strip:
+  qvr-kit/review/stomp2/stomp_strip.png.
+- **Open:** the sole is flat on the traced floor's normal; on a body it lies level (the body's surface isn't traced).
