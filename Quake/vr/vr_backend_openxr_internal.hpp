@@ -255,7 +255,11 @@ public:
     }
     [[nodiscard]] bool eyeImagesFoveated() const override
     {
-        return quest.foveates(swapchains[0].handle, swapchains[1].handle);
+        return quest.foveates(swapchains[0].handle, arrayEyes ? swapchains[0].handle : swapchains[1].handle);
+    }
+    [[nodiscard]] int eyeImageLayers() const override
+    {
+        return arrayEyes ? 2 : 1;
     }
 
     void releaseEyeImage(int eye) override;
@@ -571,7 +575,7 @@ private:
     // the size, the sample count), each request logged before the call; the images checked (a count, none zero).
     // (format: 0 colorFormat; SpaceWarp's give theirs)
     bool createSwapchain(Swapchain& sc, za::I32 width, za::I32 height, XrSwapchainUsageFlags usage, const char* what,
-        za::I64 format = 0);
+        za::I64 format = 0, za::U32 arraySize = 1);
 
     [[nodiscard]] static const char* glFormatName(za::I64 format);
 
@@ -709,6 +713,12 @@ private:
     // vr_xr_eye_scale: smaller than recommended (each side; within 64 and the largest), at the start only.
     bool createEyeSwapchains();
     unsigned eyeSwapchainsMade{0}; // eyeImagesSerial: counts createEyeSwapchains' calls
+    // vr_xr_eye_array (questopt6e): both eyes in swapchains[0], two-layer images (swapchains[1] none); the image acquired
+    // once a frame (arrayHeld, arrayImage) and released with the right eye's (or at endFrame).
+    bool arrayEyes{false};
+    bool arrayHeld{false};
+    unsigned arrayImage{0};
+    [[nodiscard]] static bool arrayEyesWanted();
     float eyeScaleMade{1.f}; // the vr_xr_eye_scale the eye swapchains were made at (the Quest's: new ones when it changes)
 
     void beginSession();

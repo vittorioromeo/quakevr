@@ -31,6 +31,7 @@
 #include "cvars/vr_cvars_misc_c.hpp"
 #include "cvars/vr_cvars_misc_f.hpp"
 #include "cvars/vr_cvars_misc_r.hpp"
+#include "cvars/vr_cvars_misc_s.hpp"
 #include "cvars/vr_cvars_xr.hpp"
 #include "vr_perfrec.hpp"
 #include "Zancle/Container/Vector.hpp"
@@ -131,9 +132,10 @@ bool OpenXrBackend::beginFrame(TrackingState& tracking, FrameState& frame)
             fetchHiddenArea(eye);
         }
     }
-    const XrSwapchain eyeHandles[2] = {swapchains[0].handle, swapchains[1].handle};
+    // (vr_xr_eye_array: both eyes are swapchains[0]'s layers; its foveation set once, as both "eyes")
+    const XrSwapchain eyeHandles[2] = {swapchains[0].handle, arrayEyes ? swapchains[0].handle : swapchains[1].handle};
     quest.apply(session, eyeHandles); // (Android: the refresh rate, CPU/GPU levels, foveation when changed)
-    if(VR_Android() && vr_xr_eye_scale.value != eyeScaleMade) // qfov3: the Quest's eye images resized mid-game (A/Bs)
+    if(VR_Android() && (vr_xr_eye_scale.value != eyeScaleMade || arrayEyesWanted() != arrayEyes)) // qfov3: resized mid-game (A/Bs)
     {
         quest.wantNewEyes = true;
     }
@@ -150,7 +152,7 @@ bool OpenXrBackend::beginFrame(TrackingState& tracking, FrameState& frame)
             xrruntime::warn("OpenXR: the new eye swapchains could not be made: VR stops\n");
             return false;
         }
-        const XrSwapchain freshHandles[2] = {swapchains[0].handle, swapchains[1].handle};
+        const XrSwapchain freshHandles[2] = {swapchains[0].handle, arrayEyes ? swapchains[0].handle : swapchains[1].handle};
         quest.apply(session, freshHandles);
     }
 
@@ -370,15 +372,36 @@ const char* OpenXrBackend::systemName() const
     return system;
 }
 
+bool OpenXrBackend::arrayEyesWanted()
+{
+    // (vr_xr_eye_array: the Quest's eyes as one swapchain of two-layer images while single-pass stereo is on, so its
+    // multiview pass draws straight into them, foveated; questopt6e)
+    return VR_Android() && vr_stereo_single.value != 0.f && vr_xr_eye_array.value != 0.f;
+}
+
 unsigned OpenXrBackend::acquireEyeImage(int eye)
 {
+    if(arrayEyes) // (one image for both eyes: acquired by the first ask of the frame)
+    {
+        if(!arrayHeld)
+        {
+            arrayImage = acquireImage(swapchains[0]);
+            arrayHeld = arrayImage != 0;
+        }
+        return arrayHeld ? arrayImage : 0;
+    }
     return acquireImage(swapchains[eye]);
 }
 
 void OpenXrBackend::releaseEyeImage(int eye)
 {
+    if(arrayEyes && (eye == 0 || !arrayHeld)) // (released with the right eye's: both layers drawn)
+    {
+        return;
+    }
     const double t0 = Sys_DoubleTime();
-    releaseImage(swapchains[eye]);
+    releaseImage(swapchains[arrayEyes ? 0 : eye]);
+    arrayHeld = false;
     timeCall(CallRelease, t0);
 }
 
@@ -389,6 +412,11 @@ void OpenXrBackend::endFrame(bool rendered)
         return;
     }
     frameBegun = false;
+    if(arrayHeld) // (vr_xr_eye_array: the right eye not drawn: its image given back with what the left drew)
+    {
+        releaseImage(swapchains[0]);
+        arrayHeld = false;
+    }
     for(int eye = 0; eye < 2; eye++) // (SpaceWarp's images still acquired: given back, not shown)
     {
         if(spaceWarpAcquired[eye])
@@ -425,12 +453,13 @@ void OpenXrBackend::endFrame(bool rendered)
             projViews[eye] = XrCompositionLayerProjectionView{XR_TYPE_COMPOSITION_LAYER_PROJECTION_VIEW};
             projViews[eye].pose = views[eye].pose;
             projViews[eye].fov = views[eye].fov;
-            projViews[eye].subImage.swapchain = swapchains[eye].handle;
+            projViews[eye].subImage.swapchain = swapchains[arrayEyes ? 0 : eye].handle;
+            projViews[eye].subImage.imageArrayIndex = arrayEyes ? static_cast<za::U32>(eye) : 0u; // (vr_xr_eye_array)
             // (vr_eye_subimage: the eye drawn into the image's lower left part, the compositor scales it; the [?] of
             // GL's origin for imageRect on the Quest's runtime: C4 checks it)
             const XrExtent2Di rect = eyeRects[eye];
             projViews[eye].subImage.imageRect.extent = rect.width > 0 && rect.height > 0
-                ? rect : XrExtent2Di{swapchains[eye].width, swapchains[eye].height};
+                ? rect : XrExtent2Di{swapchains[0].width, swapchains[0].height}; // (both eyes' size)
             projViews[eye].subImage.imageRect.offset = rect.width > 0 && rect.height > 0 ? eyeRectOrigins[eye] : XrOffset2Di{0, 0};
             lastViews[eye] = projViews[eye]; // (no SpaceWarp chained: a held frame shows the colours alone)
         }
@@ -754,7 +783,7 @@ void OpenXrBackend::fetchHiddenArea(int eye)
 }
 
 bool OpenXrBackend::createSwapchain(Swapchain& sc, za::I32 width, za::I32 height, XrSwapchainUsageFlags usage, const char* what,
-    za::I64 format)
+    za::I64 format, za::U32 arraySize)
 {
     const za::I64 fmt = format ? format : colorFormat;
     XrSwapchainCreateInfo info{XR_TYPE_SWAPCHAIN_CREATE_INFO};
@@ -767,7 +796,7 @@ bool OpenXrBackend::createSwapchain(Swapchain& sc, za::I32 width, za::I32 height
     info.width = static_cast<za::U32>(width);
     info.height = static_cast<za::U32>(height);
     info.faceCount = 1;
-    info.arraySize = 1;
+    info.arraySize = arraySize;
     info.mipCount = 1;
     bool offered = offeredFormats.empty(); // (none listed: the runtime's word is all there is)
     for(za::I64 f : offeredFormats)
@@ -1171,6 +1200,14 @@ bool OpenXrBackend::createEyeSwapchains()
     const auto createBoth = [this, w, h, &destroyBoth]
     {
         destroyBoth();
+        arrayHeld = false;
+        // vr_xr_eye_array (questopt6e): one swapchain of two-layer images for both eyes (swapchains[1] none)
+        arrayEyes = arrayEyesWanted();
+        if(arrayEyes)
+        {
+            return createSwapchain(swapchains[0], w, h, XR_SWAPCHAIN_USAGE_COLOR_ATTACHMENT_BIT,
+                "xrCreateSwapchain (both eyes' layers)", 0, 2);
+        }
         return createSwapchain(swapchains[0], w, h, XR_SWAPCHAIN_USAGE_COLOR_ATTACHMENT_BIT, "xrCreateSwapchain (left eye)") &&
                createSwapchain(swapchains[1], w, h, XR_SWAPCHAIN_USAGE_COLOR_ATTACHMENT_BIT, "xrCreateSwapchain (right eye)");
     };

@@ -20,6 +20,10 @@ void captureEye(int eye);
 // the eyes' loop does. `size`: the eyes' (their targets' allocated size, the part drawn). False: it did not run (the
 // eyes render as before).
 bool render(const stereo::ViewSize& size);
+// questopt6e: this frame's pass drawn straight into the eyes' two-layer image (vr_xr_eye_array): `multi` its multiview
+// framebuffer, `left`/`right` each eye's layer's (the eyes draw on there, set by the eyes' loop); no arrays of its own,
+// no post-process. multi 0: the pass's own arrays (through the post-process). Before render; endFrame clears it.
+void setDirect(unsigned multi, unsigned left, unsigned right);
 // The eyes' loop: eye `eye`'s own view begins (its r_refdef back; V_RenderView skips V_SetupView) / ends.
 void beginEye(int eye);
 void endEye();

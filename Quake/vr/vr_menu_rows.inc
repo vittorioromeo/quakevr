@@ -6568,7 +6568,11 @@ QVR_TOGGLE(vr_stereo_single, "Single-Pass Stereo (Experimental)",
 QVR_TOGGLE(vr_eye_direct, "Eyes Straight Into Images",
     "vr_eye_direct: on the Quest with its foveation, each eye's scene drawn straight into the headset's image (no "
     "post-process pass, the runtime's foveation on the scene). Off: through the post-process as on the PC (the A/B "
-    "against single-pass stereo, which always goes that way).")
+    "against single-pass stereo through the post-process).")
+QVR_TOGGLE(vr_xr_eye_array, "Single-Pass Into One Swapchain",
+    "vr_xr_eye_array: on the Quest with Single-Pass Stereo, both eyes are one headset image of two layers, so the "
+    "single pass is drawn straight into it with the runtime's foveation and no post-process pass. Off: an image an "
+    "eye, single-pass through the post-process. Changing it (or Single-Pass Stereo) makes new eye images.")
 QVR_TOGGLE(vr_cache_shipped, "Read the Shipped Cache",
     "On: the derived data shipped for Quake VR's own maps (the hub's collision trees and light grid, made at "
     "release time: quakevr/cache_shipped) is read where your own cache has no file. Off: made as if it weren't "
