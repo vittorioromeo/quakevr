@@ -72,6 +72,12 @@ void pauseCost(bool paused);
 // disarm volumes, VR_AG_WeaponLine; a ragdoll's weapon placed there, VR_AG_RagProp). False: not drawn lately.
 bool drawnWeapon(int prop, glm::vec3& at, glm::vec3& fw, glm::vec3& up);
 
+// Ragdoll `num` (its model `src`, the armed rig's; `scale` its size)'s weapon model `weapon` in its hand `side` (0 its main
+// weapon's) placed as ragdollProps draws it (the hand's vertices fitted, its grip offsets) on the latest physics step's
+// pose (ragdoll::skinnedVertices, not the drawn one between steps): `out` the weapon's frame (world: origin, units).
+// vr_box3d_gunbody.cpp's gun shape follows it (Gun Collides With Owner). False: no armed rig, hand skin or published pose.
+bool ragdollWeaponStep(int num, const qmodel_t* src, const qmodel_t* weapon, int side, float scale, rigpose::Rigid& out);
+
 // Armed humanoid `ent`'s arm on `side` (0 right, 1 left) as its arms were solved lately (world): its shoulder, its
 // elbow and its hand's grip point. QC weapondrawnpose(g, side, 57 / 58 / 59): the dazzle test's shielding forearm.
 // False: not drawn lately.

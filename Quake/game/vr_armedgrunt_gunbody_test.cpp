@@ -31,6 +31,7 @@ constexpr int kMsgs = 8;
 constexpr float kWatch = 3.0f; // s: the fall and lying watched after the shove
 constexpr float kSettle = 0.25f; // s: measured from then (the weapon as made, against the chest, pushed out)
 constexpr float kTol = 1.0f; // units: deepest allowed (the contacts' slop)
+constexpr float kDrift = 0.5f; // units: the shape's farthest allowed off the drawn weapon (its refit's tolerance 0.25)
 
 struct GunBody
 {
@@ -39,6 +40,7 @@ struct GunBody
 	float deepest; // the weapon's deepest in the torso and legs so far (units)
 	float deepAt; // when (s after the shove)
 	float drawn; // the server's weapon entity's deepest (units: a frame behind the drawn weapon; the off case's measure)
+	float drift; // the gun shape's farthest off the weapon as drawn on its hand (units; -1 once not known)
 	int guns; // the most gun shapes seen
 	int frames; // frames measured
 	float keep[4]; // the cvars as they were: ragfire, time_min, time_max, gun_collide
@@ -74,7 +76,7 @@ void VR_AGGB_Frame ()
 	const game::Ent p = G->vr_agt_player;
 	game::Ent g_ = G->vr_agt_grunt;
 	const float wids[kCases] = {4.0f, 6.0f, 10.0f, 4.0f}; // WID_SHOTGUN, WID_NAILGUN, WID_ROCKET_LAUNCHER; the shotgun, off
-	const char* const names[kCases] = {"shotgun", "nailgun", "rocket launcher", "shotgun, Gun Collides With Owner off"};
+	const char* const names[kCases] = {"shotgun", "nailgun", "rocket launcher", "shotgun, setting off"};
 
 	QSETF (p, fld::flags, 1, (float)((int)E (p)->flags | 128 | 64)); // (FL_GODMODE, FL_NOTARGET)
 	if (G->vr_agt_step == 0.0f)
@@ -103,6 +105,7 @@ void VR_AGGB_Frame ()
 		gb.deepest = 0.0f;
 		gb.deepAt = 0.0f;
 		gb.drawn = 0.0f;
+		gb.drift = 0.0f;
 		gb.guns = 0;
 		gb.frames = 0;
 		G->vr_agt_step = 1.0f;
@@ -122,13 +125,14 @@ void VR_AGGB_Frame ()
 	// step 2: the weapon against the torso and legs each frame, for kWatch s of the fall and lying (from kSettle: the
 	// weapon held against the chest as it is made is pushed out first)
 	int guns = 0;
-	float drawn = 0.0f;
-	const float d = qvr::box3d::ragdollGunDepth (NUM_FOR_EDICT (PROG_TO_EDICT (g_.ofs ())), guns, drawn);
+	float drawn = 0.0f, drift = 0.0f;
+	const float d = qvr::box3d::ragdollGunDepth (NUM_FOR_EDICT (PROG_TO_EDICT (g_.ofs ())), guns, drawn, drift);
 	if (d >= 0.0f && G->time >= gb.t0 + kSettle)
 	{
 		gb.frames++;
 		gb.guns = guns > gb.guns ? guns : gb.guns;
 		gb.drawn = drawn > gb.drawn ? drawn : gb.drawn;
+		gb.drift = gb.drift < 0.0f || drift < 0.0f ? -1.0f : (drift > gb.drift ? drift : gb.drift);
 		if (d > gb.deepest)
 		{
 			gb.deepest = d;
@@ -139,17 +143,19 @@ void VR_AGGB_Frame ()
 		return;
 
 	const bool off = gb.cases == 3;
-	const bool ok = gb.frames > 0 && (off ? gb.guns == 0 : gb.guns >= 1 && gb.deepest <= kTol);
+	const bool ok = gb.frames > 0 &&
+	                (off ? gb.guns == 0 : gb.guns >= 1 && gb.deepest <= kTol && gb.drift >= 0.0f && gb.drift <= kDrift);
 	char* const what = gb.msgs[gb.msg++ % kMsgs];
 	snprintf (what,
 	          sizeof gb.msgs[0],
-	          "gunbody: %s: %d frames, gun shapes %d, the shape at most %.2f units in its torso or legs (%.2f s after the shove; the server's weapon entity %.2f)",
+	          "gunbody: %s: %d frames, %d gun shapes, deepest in torso or legs %.2f u (%.2f s), weapon entity %.2f u, off the drawn weapon %.2f u",
 	          names[gb.cases],
 	          gb.frames,
 	          gb.guns,
 	          gb.deepest,
 	          gb.deepAt,
-	          gb.drawn);
+	          gb.drawn,
+	          gb.drift);
 	qc::VR_AGT_Check (Str (PR_SetEngineString (what)), ok ? 1.0f : 0.0f);
 	qc::VR_AGT_Remove (g_);
 	G->vr_agt_grunt = G->world;

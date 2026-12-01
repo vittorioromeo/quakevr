@@ -80,6 +80,10 @@ using ProxyPoints = za::Array<b3Vec3, B3_MAX_SHAPE_CAST_POINTS>;
 }
 
 constexpr float selfApart = 0.002f; // m: two of a ragdoll's parts nearer than this overlap (self-collision)
+// A held weapon's shape (vr_box3d_gunbody.cpp) against its body: refused only this deep (the shapes shrunk to this
+// share overlapping), not the other parts' 0.7: its box follows the drawn hand (refitted after a step) and a long gun's
+// box, begun or refitted 2-4 units into the chest, was left there (Box3D pushes it out).
+constexpr float gunCore = 0.35f;
 
 // The distance between two shapes (metres; 0 overlapping; 1e30 another kind of shape), each shrunk to `core` of its size.
 [[nodiscard]] float shapeGap(b3ShapeId a, b3ShapeId b, float core = 1.f)
@@ -123,7 +127,7 @@ constexpr float selfApart = 0.002f; // m: two of a ragdoll's parts nearer than t
                gunB = (b3Shape_GetFilter(b).categoryBits & catGun) != 0;
     if (gunA || gunB)
     {
-        return r.knocked && !(gunA && gunB) && gunMeets(r, gunA ? pb : pa) && shapeGap(a, b, 0.7f) > selfApart;
+        return r.knocked && !(gunA && gunB) && gunMeets(r, gunA ? pb : pa) && shapeGap(a, b, gunCore) > selfApart;
     }
     const bool looseA = r.rig->bones[pa].joint == ragdoll::Joint::Loose,
                looseB = r.rig->bones[pb].joint == ragdoll::Joint::Loose;
@@ -214,7 +218,8 @@ constexpr float selfApart = 0.002f; // m: two of a ragdoll's parts nearer than t
     }
     // Living reaches keep their prior safeguard. A corpse hand pushed into the torso must be pushed out again. A held
     // weapon's shape meets the body through its arm's reaches too (a catch as it falls swung the gun into its chest).
-    return !r.knocked || ((gun || (!reachingArm(r, pa) && !reachingArm(r, pb))) && shapeGap(a, b, 0.7f) > selfApart);
+    return !r.knocked ||
+           ((gun || (!reachingArm(r, pa) && !reachingArm(r, pb))) && shapeGap(a, b, gun ? gunCore : 0.7f) > selfApart);
 }
 } // namespace
 

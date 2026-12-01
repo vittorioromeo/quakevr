@@ -317,11 +317,14 @@ struct RagdollBodies
     // An armed humanoid's held weapons, knocked down or staggering (vr_knockdown_gun_collide; vr_box3d_gunbody.cpp): a
     // box shape each on the hand that holds it (side 0 its main weapon, 1 its left one), its place in that part's body
     // and its half sizes (metres), until it is dropped, taken, or the body dies.
-    za::Array<b3ShapeId, 2>                 gun{b3_nullShapeId, b3_nullShapeId};
-    za::Array<int, 2>                       gunPart{-1, -1};
-    za::Array<b3Transform, 2>               gunLocal{};
-    za::Array<glm::vec3, 2>                 gunHalf{glm::vec3{0.f}, glm::vec3{0.f}};
-    za::Array<int, 2>                       gunProp{0, 0}; // (the weapon's edict)
+    za::Array<b3ShapeId, 2>   gun{b3_nullShapeId, b3_nullShapeId};
+    za::Array<int, 2>         gunPart{-1, -1};
+    za::Array<b3Transform, 2> gunLocal{};
+    za::Array<glm::vec3, 2>   gunHalf{glm::vec3{0.f}, glm::vec3{0.f}};
+    za::Array<int, 2>         gunProp{0, 0}; // (the weapon's edict)
+    // ... and its hand's part welded to that part while it holds it (the drawn hand's vertices blend the two: a loose
+    // wrist swung the drawn weapon about its box)
+    za::Array<b3JointId, 2>                 gunWeld{b3_nullJointId, b3_nullJointId};
     za::Array<glm::quat, ragdoll::maxBones> struggleRest{};
     bool                                    struggleReady{false};
     // Concussed stirring (vr_knockdown_stir; vr_box3d_ragdoll.cpp stirFrame): lying down alive, from as it lands, slow
@@ -1653,6 +1656,9 @@ void                createRagdollPack(RagdollBodies& r, edict_t* ent, int num, c
 // its parts); taken off when the weapon leaves the hand or the body dies (updateRagdollGuns, each step's write).
 void createRagdollGuns(RagdollBodies& r, edict_t* ent, int num, const Slot& s);
 void updateRagdollGuns(RagdollBodies& r, edict_t* ent);
+// ... and refitted to the weapons as drawn on their hands (hitreact::ragdollWeaponStep) after each step's publish, when
+// one drifts off it (the hand's vertices blend over its forearm and fingers: not rigid on its part).
+void fitRagdollGuns(RagdollBodies& r, edict_t* ent, const Slot& s);
 // Whether ragdoll `r`'s gun shape (catGun) meets its own part `part` (selfMeets): its torso, head, legs and upper arms,
 // never a hand or a forearm (the hands on it), with vr_knockdown_gun_collide on.
 [[nodiscard]] bool gunMeets(const RagdollBodies& r, int part);
