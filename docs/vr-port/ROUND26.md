@@ -14474,3 +14474,33 @@ and never drawn from are now dropped (single-pass eyes no longer dispatch stale 
 - `qvr_checks game_unity` (`game_unity.py --check`, in `all`): fails when the groups at QvrGameUnity=8 average under 4 files.
 - Tests: game_idiom_hash.sh's 5 scenes identical to qcidiom14's; saveload_test 30/0. Details and the remaining top
   build costs: BUILD_SPEED.md, "unityfix".
+## Rope climbing: hand over hand drawn again, wrist roll (branch agent/ropeclimb2, 2026-12-01)
+
+His flat note 2026-12-01 (item 5): "The hands seem to stay still both at the same height, it doesn't look like the player
+has one hand above and below and alternating them to climb, please restore that behavior. ... what I really wanted was a
+roll variable so that the wrist is more relaxed."
+- Cause (measured, `vr_rope_flat_test climb3`): flat climbing changes hands every flatRopeStep (12 units) climbed, 8 times a
+  second at vr_flat_ladder_speed 100, but the drawn hand eased onto each new hold for up to pinInMax (0.2 s), longer than
+  that, so the two were drawn only 4.2 units apart on average, swapping every 0.12 s. The same numbers before ropewrist
+  (a build of 4ec9cf700 with the test cherry-picked: identical heights frame for frame) and with ropewrist's yaw/pitch off:
+  ropewrist did not change the heights; it put the hands side by side round the rope (vr_flat_rope_hand_yaw 80), where
+  the small stagger no longer showed as one fist over the other.
+- Fix (vr_climb.cpp): in flat-screen play a hand's move to its next hold up or down an upright rope or pole takes at most
+  flatRopeRegrabEase (0.08 s), so it is there, over the other, before the other moves on: 8.4 units apart on average
+  (palms e.g. 38 and 50 over the feet), the higher hand changing 23 times in 3 s. New vr_flat_rope_climb_step (Tunables >
+  Rope Climb Hand Step, 12, 8..32): the stroke; 16 draws them 12.3 apart (wider, slower strokes, the top hand overhead)
+  but a crouch slide begun from it had a wrist 0.75 units off its arm for 2 frames (rope_flat_test slide), so 12 stays.
+- Roll: vr_rope_hand_roll (VR, Tunables > Movement > Other "Rope Grip Wrist Roll") and vr_flat_rope_hand_roll (flat,
+  "Rope Grip: Wrist Roll"), -15 (degrees, -60..60): the gripping hand rolled about its fist's front (the forearm's twist),
+  the thumb's side tipped in towards the body's middle (> 0 out), mirrored per hand; in climb::ropePitch's turn
+  (vr_view_hands.cpp ropeGrip draws it), not under a monkey traverse. +25 (out) pulled the thumb off the rope (the thumb
+  check 41 degrees round, needs 60); -25 and -15 pass. The wrists' bend barely moves with it (58 at 0, 58 at -15: the
+  forearm twist takes it); the hand bone's tip changes 5-6 degrees at -15 (the climb3 log's "tip").
+- Tests: `vr_rope_flat_test climb3` (new mode: 3 s, 300 units, up the rope, the palms' heights, wrists, bend and tip logged
+  every 1/8 s; `climb3 shots`); a new check in rope/pole/climb3 "hand over hand": the palms 6 units apart on average and the
+  higher hand changing at least once a 40 units climbed (before the fix 4.2: FAIL). The pole's elbow check's "out of the
+  shoulders' line" average is 3 cm now (was 5; hand over hand the reaching arm's elbow comes nearer it: 4.0-4.3).
+  rope_flat_test rope 11/0, pole 10/0, chain 6/0, slide 9/0, poleslide 10/0, climb3 10/0; rope_climb_test rope_hands 8/0,
+  chain_hands 8/0, pole_hands 7/0, rope_climb 12/0, pole_wood 13/0; tunables_test 13/0.
+- Review shot: qvr-kit/review/1201flat/ropeclimb2_after.png (climb3 shots: climbing from his front and back, then hanging).
+- VR: a headset's hands are his own (hand over hand is his motion); only the roll applies there (vr_rope_hand_grip 2).

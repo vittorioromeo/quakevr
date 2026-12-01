@@ -4410,8 +4410,9 @@ constexpr float flatRopeTurn = 120.f;  // units/s the body goes round the rope (
 
 // (ropeclimb2, his flat note 2026-12-01: "it doesn't look like the player has one hand above and below and alternating
 // them") Units along an upright rope or pole: climbing up or down it, the moving hand's new hold past the other's
-// (vr_flat_rope_climb_step; flatRopeStep's 12 changed hands every 12 units climbed, 8 times a second, each drawn hand
-// easing on for longer than that: the two never more than about 6 apart, side by side since ropewrist).
+// (vr_flat_rope_climb_step, 12 as flatRopeStep: hands changed every 12 units climbed, 8 times a second at 100 units/s;
+// the drawn hand had eased on for up to pinInMax, longer than that, so the two were drawn about 4 apart: now
+// flatRopeRegrabEase, 8 apart, the higher one over the other until the other comes past it).
 [[nodiscard]] float flatRopeClimbStep()
 {
     return za::clamp(vr_flat_rope_climb_step.value, 8.f, 32.f);

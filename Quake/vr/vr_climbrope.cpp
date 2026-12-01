@@ -2703,7 +2703,7 @@ constexpr const char* flatTestName = "vr_rope_flat_test";
 constexpr glm::vec3 flatTestRope{200.f, -400.f, 0.f}; // (vrropes: open floor south-east of the row)
 constexpr glm::vec3 flatTestRow[2] = {{-288.f, 0.f, 0.f}, {-96.f, 0.f, 0.f}};
 constexpr float flatStrungHeight = 110.f; // (ropes7) units over the floor: the strung rope (a jump up to it)
-constexpr float altApartMean = 4.f; // (ropeclimb2) units: climbing, the drawn palms' heights apart on average at least
+constexpr float altApartMean = 6.f; // (ropeclimb2) units: climbing, the drawn palms' heights apart on average at least
 constexpr float altSwapRise = 40.f; // (ropeclimb2) units: climbing, the higher hand changes at least once in this much rise
 constexpr float flatPoleHeight = 85.f;    // (ropes8a) a level pole's (as high as the strung rope settles: no sag)
 
@@ -3078,11 +3078,13 @@ void flatTestFrame()
             {
                 // (climbfix, flatwaterclimb: elbows must flare outwards when climbing vertical poles/ropes, never folding
                 // inwards) Climbing up (from the 12th frame), both elbows stay strictly bowed outwards off their arms'
-                // lines (climbBow > 0) and on the pole outside the shoulders' line (climbSide > 0, average >= 5 cm).
+                // lines (climbBow > 0) and on the pole outside the shoulders' line (climbSide > 0, average >= 3 cm: ropeclimb2,
+                // hand over hand again, the arm reaching up over the other has its elbow nearer that line, 4 on average; it
+                // was 5 with the two hands drawn at about the same height).
                 const float n = static_cast<float>(za::max(1, t.climbArmFrames));
                 const bool posed = vr_rope_elbow_wide.value >= 3.f && vr_rope_elbow_out.value >= 0.5f;
                 const bool out = t.climbArmFrames >= 10 &&
-                                 (!posed || (t.climbBow > 0.f && (!t.pole || (t.climbSide > 0.f && t.climbSideSum / n >= 5.f))));
+                                 (!posed || (t.climbBow > 0.f && (!t.pole || (t.climbSide > 0.f && t.climbSideSum / n >= 3.f))));
                 const char* what = va("the elbows while climbing: bowed out off the arms' lines %.1f cm at the least (> 0), "
                                       "out of the shoulders' line %.1f cm on average (%.1f at the least), over %d frames "
                                       "(vr_rope_elbow_wide %.1f)",
