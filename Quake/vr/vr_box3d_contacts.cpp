@@ -109,7 +109,14 @@ constexpr float gunCore = 0.35f;
         return false; // (vr_ragdoll_self_pairs 0: none, a measurement aid)
     }
     const RagdollBodies& r  = world->ragdolls[static_cast<za::SizeT>(world->slots[num].ragdoll)];
-    const int            pa = partOfBody(r, b3Shape_GetBody(a)), pb = partOfBody(r, b3Shape_GetBody(b));
+    const b3BodyId       ba = b3Shape_GetBody(a), bb = b3Shape_GetBody(b);
+    int                  pa = -1, pb = -1;
+    for (int p = 0; p < r.count && (pa < 0 || pb < 0); p++)
+    {
+        const b3BodyId body = r.body[static_cast<za::SizeT>(p)];
+        pa                  = pa < 0 && B3_ID_EQUALS(body, ba) ? p : pa;
+        pb                  = pb < 0 && B3_ID_EQUALS(body, bb) ? p : pb;
+    }
     if (pa < 0 || pb < 0 || pa == pb)
     {
         return false;
@@ -187,16 +194,21 @@ constexpr float gunCore = 0.35f;
 [[nodiscard]] bool selfTouches(b3ShapeId a, b3ShapeId b, int num, b3Pos point)
 {
     const RagdollBodies& r  = world->ragdolls[static_cast<za::SizeT>(world->slots[num].ragdoll)];
-    const int            pa = partOfBody(r, b3Shape_GetBody(a)), pb = partOfBody(r, b3Shape_GetBody(b));
+    const b3BodyId       ba = b3Shape_GetBody(a), bb = b3Shape_GetBody(b);
+    int                  pa = -1, pb = -1;
+    for (int p = 0; p < r.count && (pa < 0 || pb < 0); p++)
+    {
+        const b3BodyId body = r.body[static_cast<za::SizeT>(p)];
+        pa                  = pa < 0 && B3_ID_EQUALS(body, ba) ? p : pa;
+        pb                  = pb < 0 && B3_ID_EQUALS(body, bb) ? p : pb;
+    }
     if (pa < 0 || pb < 0)
     {
         return true;
     }
-    const bool gun = ((b3Shape_GetFilter(a).categoryBits | b3Shape_GetFilter(b).categoryBits) & catGun) != 0;
     // A shoulder's socket is intentionally shared by the arm and chest. Contacts farther along the arm
-    // prevent its elbow and upper arm entering the chest without pulling the shoulder joint apart. (Not a held
-    // weapon's: its body on the hand, never the socket's.)
-    const int child = gun ? -1 : r.rig->bones[pa].parent == pb ? pa : r.rig->bones[pb].parent == pa ? pb : -1;
+    // prevent its elbow and upper arm entering the chest without pulling the shoulder joint apart.
+    const int child = r.rig->bones[pa].parent == pb ? pa : r.rig->bones[pb].parent == pa ? pb : -1;
     if (child >= 0)
     {
         const ragdoll::Bone& bone   = r.rig->bones[child];
@@ -213,6 +225,7 @@ constexpr float gunCore = 0.35f;
     // off by 15 units (3 without) and a steady stagger's feet tripped on each other now and then.) Its held weapon's
     // shape still meets its body through a stagger and the fall it ends in (vr_knockdown_gun_collide: its hand is not
     // held to a frame then), not through a get-up or a climb.
+    const bool gun = ((b3Shape_GetFilter(a).categoryBits | b3Shape_GetFilter(b).categoryBits) & catGun) != 0;
     if (gun && gunYields(r, num))
     {
         return false;
