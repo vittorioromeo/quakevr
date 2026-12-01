@@ -15801,3 +15801,23 @@ flatfeet raised its floor and shortened its legs 2.8 units to hide it).
   30/0 (slide, lean, prone, mantle), flat_kick_test 17/0, flat_kick_stomp_test 30/0, flat_kick_spot_test 13/0,
   weaponwheel_test 26/0, flatmove_test 10/0, mp_flatbody 7/0. Before/after: qvr-kit/review/deskcam/before_after_e1m1.png
   (left 0, right 1).
+
+## crawlarm: a weapon held in one hand joins the lying-down crawl (branch agent/crawlarm, 2026-12-02)
+
+- His words (2026-12-01, item 9): "An hand holding a weapon 1H should also participate to the laying down crawling
+  animation, but with less intensity. At the moment it is unnaturally static."
+- Flat-screen: lying down and crawling, a hand holding a weapon in one hand moves with its own side's crawl stroke (the
+  free hand's reach, pull and lift: `crawlStroke`, now shared with `crawlPose`) by `vr_flat_crawl_gun_share` (0.35,
+  Debug > Tunables "Crawl: Held Weapon Motion"), its aim kept, as the swim stroke's held weapon. Not a two-handed hold (the
+  free hand pinned on the grip, the melee two-handed stance, a pole), nor while the hand fires, strikes, shoves, parries,
+  sights, reloads, grabs, throws a grenade or swaps: eased out and back (handEase, per seat in `fs().crawlHeld`). The
+  player's own hands (a bot's body is posed from its gait). VR: the arms stay on the controllers (untouched).
+- Files: Quake/vr/vr_flatplay.cpp (crawlHeldPose, crawlStroke), vr_tunables.inc / _rows.inc (+ regenerated tunables
+  headers), menu_paths.txt (regenerated; also picked up the eye-from-body and mantle rows), vr_avatar_gaittest.cpp,
+  scenario flat_tp_body's hint.
+- Tests: `vr_flattpbody_test` (flat): new checks, the axe's hand crawls 3.7 units vs the free hand's 8.8 (over 0.6, under
+  75%), reaching as the left leg draws up (r with the left knee out 0.86), and still lying still / stopped. 30/3: the 3
+  failures are pre-existing leg/foot-distance metrics at Crawl Knee Width 0.5 (the legs' r 0.85, the free hand vs the
+  right foot's distance r 0.02, the knee-width share 68% vs 50%; this file's crawlvrlegs section: 21/10 on origin/next).
+  `vr_flattpbody_test vr` (vrcrawllegs) 5/0: the drawn arms follow the controllers.
+- Open: the three pre-existing flattpbody failures (the foot-distance metrics should move to the knees, as gunLeg does).
