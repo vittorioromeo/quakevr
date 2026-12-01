@@ -21,6 +21,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 */
 
+// QVR BEGIN: includes (includes rounds: quakedef.h split)
 #include "q_defs.h"
 #include <stdlib.h>
 #include <math.h>
@@ -36,6 +37,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_api_client.h"
 #include "cvar_type.h"
 #include "vr/vr_api_render.h"
+// QVR END
 
 #define MAX_PARTICLES			16384	// default max # of particles at one
 										//  time
@@ -82,7 +84,7 @@ static void R_SetParticleTexture_f (cvar_t *var)
 	}
 }
 
-// QVR: splitscreen: the particles in use, and those spawned since there were n taken back (CL_SeatFxEnd)
+// QVR BEGIN: splitscreen: the particles in use, and those spawned since there were n taken back (CL_SeatFxEnd)
 int R_ParticleCount (void)
 {
 	return r_numactiveparticles;
@@ -93,6 +95,7 @@ void R_ParticleTruncate (int n)
 	if (n >= 0 && n < r_numactiveparticles)
 		r_numactiveparticles = n;
 }
+// QVR END
 
 /*
 ===============
@@ -253,10 +256,12 @@ void R_ParticleExplosion (vec3_t org)
 	int			i, j;
 	particle_t	*p;
 
+	// QVR BEGIN: splitscreen: the shared pool fed once per event; Quake VR's particles
 	if (!CL_SeatEffectFirst (SEATFX_EXPLOSION, 0, org)) // QVR: splitscreen: the shared pool fed once per event
 		return;
 	if (VR_ParticleExplosion (org)) // QVR: Quake VR's particles
 		return;
+	// QVR END
 
 	for (i=0 ; i<1024 ; i++)
 	{
@@ -298,10 +303,12 @@ void R_ParticleExplosion2 (vec3_t org, int colorStart, int colorLength)
 	particle_t	*p;
 	int			colorMod = 0;
 
+	// QVR BEGIN: splitscreen: the shared pool fed once per event; Quake VR's particles
 	if (!CL_SeatEffectFirst (SEATFX_EXPLOSION2, colorStart, org)) // QVR: splitscreen: the shared pool fed once per event
 		return;
 	if (VR_ParticleExplosion2 (org, colorStart, colorLength)) // QVR: Quake VR's particles
 		return;
+	// QVR END
 
 	for (i=0; i<512; i++)
 	{
@@ -331,10 +338,12 @@ void R_BlobExplosion (vec3_t org)
 	int			i, j;
 	particle_t	*p;
 
+	// QVR BEGIN: splitscreen: the shared pool fed once per event; Quake VR's particles
 	if (!CL_SeatEffectFirst (SEATFX_BLOB, 0, org)) // QVR: splitscreen: the shared pool fed once per event
 		return;
 	if (VR_BlobExplosion (org)) // QVR: Quake VR's particles
 		return;
+	// QVR END
 
 	for (i=0 ; i<1024 ; i++)
 	{
@@ -376,10 +385,12 @@ void R_RunParticleEffect (vec3_t org, vec3_t dir, int color, int count)
 	int			i, j;
 	particle_t	*p;
 
+	// QVR BEGIN: splitscreen: the shared pool fed once per event; Quake VR's particles
 	if (!CL_SeatEffectFirst (SEATFX_EFFECT, color * 1024 + count, org)) // QVR: splitscreen: the shared pool fed once per event
 		return;
 	if (VR_RunParticleEffect (org, dir, color, count)) // QVR: Quake VR's particles
 		return;
+	// QVR END
 
 	for (i=0 ; i<count ; i++)
 	{
@@ -436,10 +447,12 @@ void R_LavaSplash (vec3_t org)
 	float		vel;
 	vec3_t		dir;
 
+	// QVR BEGIN: splitscreen: the shared pool fed once per event; Quake VR's particles
 	if (!CL_SeatEffectFirst (SEATFX_LAVA, 0, org)) // QVR: splitscreen: the shared pool fed once per event
 		return;
 	if (VR_LavaSplash (org)) // QVR: Quake VR's particles
 		return;
+	// QVR END
 
 	for (i=-16 ; i<16 ; i++)
 		for (j=-16 ; j<16 ; j++)
@@ -478,10 +491,12 @@ void R_TeleportSplash (vec3_t org)
 	float		vel;
 	vec3_t		dir;
 
+	// QVR BEGIN: splitscreen: the shared pool fed once per event; Quake VR's particles
 	if (!CL_SeatEffectFirst (SEATFX_TELEPORT, 0, org)) // QVR: splitscreen: the shared pool fed once per event
 		return;
 	if (VR_TeleportSplash (org)) // QVR: Quake VR's particles
 		return;
+	// QVR END
 
 	for (i=-16 ; i<16 ; i+=4)
 	{

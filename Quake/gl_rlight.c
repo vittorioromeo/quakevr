@@ -21,6 +21,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 // r_light.c
 
+// QVR BEGIN: includes (includes rounds: quakedef.h split)
 #include "q_defs.h"
 #include <stdlib.h>
 #include <string.h>
@@ -38,6 +39,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_api_render.h"
 #include "vr/vr_api_fs.h"
 #include "cvar_type.h"
+// QVR END
 
 extern cvar_t r_flatlightstyles; //johnfitz
 extern cvar_t r_lerplightstyles;
@@ -87,6 +89,7 @@ void R_AnimateLight (void)
 			k = cl_lightstyle[j].map[k] - 'a';
 			n = cl_lightstyle[j].map[n] - 'a';
 		}
+		// QVR BEGIN: the light style's level through VR flicker comfort (vr_lightstyle.cpp)
 		{
 			const int next = n; // QVR: the next step, before the abrupt-change rule
 			float level;
@@ -98,6 +101,7 @@ void R_AnimateLight (void)
 			d_lightstylevalue[j] = (int)(level*22);
 			r_lightbuffer.lightstyles[j] = level * (22.f/256.f);
 		}
+		// QVR END
 		//johnfitz
 	}
 
@@ -131,10 +135,12 @@ void GLLight_CreateResources (void)
 	glGenTextures (1, &gl_lightclustertexture);
 	GL_BindNative (GL_TEXTURE0, GL_TEXTURE_3D, gl_lightclustertexture);
 	GL_ObjectLabelFunc (GL_TEXTURE, gl_lightclustertexture, -1, "light clusters");
+	// QVR BEGIN: -glescompat: rgba32ui, immutable (OpenGL ES binds only those as images)
 	if (VR_GLESForm (VR_GLES_FORM_GLSL)) // QVR: -glescompat: rgba32ui, immutable (OpenGL ES binds only those as images)
 		GL_TexStorage3DFunc (GL_TEXTURE_3D, 1, VR_GLESImageFormat (GL_RG32UI), LIGHT_TILES_X, LIGHT_TILES_Y, LIGHT_TILES_Z);
 	else
 		GL_TexImage3DFunc (GL_TEXTURE_3D, 0, GL_RG32UI, LIGHT_TILES_X, LIGHT_TILES_Y, LIGHT_TILES_Z, 0, GL_RG_INTEGER, GL_UNSIGNED_INT, NULL);
+	// QVR END
 	glTexParameteri (GL_TEXTURE_3D, GL_TEXTURE_BASE_LEVEL, 0);
 	glTexParameteri (GL_TEXTURE_3D, GL_TEXTURE_MAX_LEVEL, 0);
 	glTexParameteri (GL_TEXTURE_3D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
@@ -152,9 +158,10 @@ void GLLight_DeleteResources (void)
 	gl_lightclustertexture = 0;
 }
 
-// QVR: single-pass stereo: each clustering's serial, the multiview pass's and its light count (R_PushDlights)
+// QVR BEGIN: single-pass stereo: each clustering's serial, the multiview pass's and its light count (R_PushDlights)
 static unsigned clusters_serial, stereo_clusters_serial;
 static int stereo_numlights;
+// QVR END
 
 /*
 =============
@@ -168,7 +175,7 @@ void R_PushDlights (void)
 	GLbyte			*ofs;
 	gpu_cluster_inputs_t cluster_inputs;
 
-	// QVR: single-pass stereo: an eye's own view after the multiview pass keeps the pass's lights (culled by the frustum
+	// QVR BEGIN: single-pass stereo: an eye's own view after the multiview pass keeps the pass's lights (culled by the frustum
 	// holding both eyes') and its clusters (both eyes' made there: the left's in the usual image, the right's in its own),
 	// unless something clustered since (vr/vr_stereo_single.cpp)
 	if (VR_StereoSinglePhase () == 2 && stereo_clusters_serial == clusters_serial && clusters_serial)
@@ -178,6 +185,7 @@ void R_PushDlights (void)
 		GL_BindImageTextureFunc (0, VR_StereoSingleEyeClusters (gl_lightclustertexture), 0, GL_TRUE, 0, GL_READ_ONLY, VR_GLESImageFormat (GL_RG32UI));
 		return;
 	}
+	// QVR END
 
 	r_framedata.numlights = 0;
 
@@ -223,9 +231,11 @@ void R_PushDlights (void)
 		}
 	}
 
+	// QVR BEGIN: the VR lights pushed (portals, map lights) and the world's lights check
 	VR_PushPortalLights (); // QVR: bounded virtual lights before map shadow entries
 	VR_PushMapLights (); // QVR
 	VR_WorldLightsCheck (); // QVR: none reaching the world's surfaces: its program without the lights' loop (C4t)
+	// QVR END
 
 	GL_BeginGroup ("Light clustering");
 
@@ -238,8 +248,9 @@ void R_PushDlights (void)
 	GL_UseProgram (glprogs.cluster_lights);
 	GL_Upload (GL_UNIFORM_BUFFER, &cluster_inputs, sizeof (cluster_inputs), &buf, &ofs);
 	GL_BindBufferRange (GL_UNIFORM_BUFFER, 1, buf, (GLintptr) ofs, sizeof (cluster_inputs));
-	GL_BindImageTextureFunc (0, gl_lightclustertexture, 0, GL_TRUE, 0, GL_WRITE_ONLY, VR_GLESImageFormat (GL_RG32UI));
+	GL_BindImageTextureFunc (0, gl_lightclustertexture, 0, GL_TRUE, 0, GL_WRITE_ONLY, VR_GLESImageFormat (GL_RG32UI)); // QVR: -glescompat: the image's format
 	GL_DispatchComputeFunc ((LIGHT_TILES_X+7)/8, (LIGHT_TILES_Y+7)/8, LIGHT_TILES_Z);
+	// QVR BEGIN: single-pass stereo's pass: the right eye's clusters too, in its own image
 	if (VR_StereoSinglePhase () == 1) // QVR: single-pass stereo's pass: the right eye's clusters too, its own image (unit 1)
 	{
 		float proj[16];
@@ -260,9 +271,10 @@ void R_PushDlights (void)
 		stereo_clusters_serial = clusters_serial;
 		stereo_numlights = r_framedata.numlights;
 	}
+	// QVR END
 	GL_MemoryBarrierFunc (GL_SHADER_IMAGE_ACCESS_BARRIER_BIT);
 
-	GL_BindImageTextureFunc (0, gl_lightclustertexture, 0, GL_TRUE, 0, GL_READ_ONLY, VR_GLESImageFormat (GL_RG32UI));
+	GL_BindImageTextureFunc (0, gl_lightclustertexture, 0, GL_TRUE, 0, GL_READ_ONLY, VR_GLESImageFormat (GL_RG32UI)); // QVR: -glescompat: the image's format
 
 	GL_EndGroup ();
 }
@@ -302,43 +314,7 @@ static void InterpolateLightmap (vec3_t color, msurface_t *surf, int ds, int dt)
 	color[2] = ((((((((b11-b10) * dsfrac) >> 4) + b10)-((((b01-b00) * dsfrac) >> 4) + b00)) * dtfrac) >> 4) + ((((b01-b00) * dsfrac) >> 4) + b00)) * (1.f/256.f);
 }
 
-/*
-=============
-R_SurfaceHoldsPoint
-
-Whether a point on a surface's plane is on the surface. A surface's texture extents are only the box round it in its
-texture's axes: a thin diagonal band's box is half a room, of luxels outside it that are dark. A surface is convex, so the
-point is on the one side of all its edges (or within half a unit of them: the gaps at T-junctions are no way through).
-=============
-*/
-qboolean R_SurfaceHoldsPoint (const msurface_t *surf, const float *p)
-{
-	const qmodel_t	*world = cl.worldmodel;
-	const float		*n = surf->plane->normal;
-	qboolean		left = false, right = false;
-	int				i;
-
-	for (i = 0; i < surf->numedges; i++)
-	{
-		const int		e = world->surfedges[surf->firstedge + i];
-		const medge_t	*edge = &world->edges[e >= 0 ? e : -e];
-		const float		*a = world->vertexes[edge->v[e >= 0 ? 0 : 1]].position;
-		const float		*b = world->vertexes[edge->v[e >= 0 ? 1 : 0]].position;
-		vec3_t			along, out, to;
-		float			side, slack;
-
-		VectorSubtract (b, a, along);
-		VectorSubtract (p, a, to);
-		CrossProduct (along, n, out);
-		side = DotProduct (out, to);
-		slack = 0.5f * VectorLength (along);
-		left = left || side < -slack;
-		right = right || side > slack;
-		if (left && right)
-			return false;
-	}
-	return true;
-}
+#include "vr/iw/gl_rlight_holdspoint.c" // QVR: R_SurfaceHoldsPoint: a light point on the surface itself, not only in its extents' box (moved out as it was)
 
 /*
 =============
@@ -410,7 +386,7 @@ loc0:
 			ds -= surf->texturemins[0];
 			dt -= surf->texturemins[1];
 
-			if (ds > surf->extents[0] || dt > surf->extents[1] || !R_SurfaceHoldsPoint (surf, mid))
+			if (ds > surf->extents[0] || dt > surf->extents[1] || !R_SurfaceHoldsPoint (surf, mid)) // QVR: the point on the surface itself (R_SurfaceHoldsPoint)
 				continue;
 
 			if (surf->plane->type < 3)
