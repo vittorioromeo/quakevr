@@ -29,7 +29,7 @@ qvr::testkit::Tally tally; // seat-shared: one test
 
 void check(bool ok, const char* what)
 {
-    if(tally.check(ok, "vr_textedit_test", what))
+    if (tally.check(ok, "vr_textedit_test", what))
     {
         Con_DPrintf("vr_textedit_test: PASS %s\n", what);
     }
@@ -41,13 +41,13 @@ void expect(const textedit_t& te, const char* text, int caret, int selA, int sel
     int a = -1, b = -1;
     TextEdit_Selection(&te, &a, &b);
     const bool ok = !ZA_STRCMP(te.text, text) && te.caret == caret && a == selA && b == selB;
-    check(ok, va("%s: \"%s\" caret %d sel %d-%d (want \"%s\" %d %d-%d)", what, te.text, te.caret, a, b, text, caret,
-                  selA, selB));
+    check(ok,
+          va("%s: \"%s\" caret %d sel %d-%d (want \"%s\" %d %d-%d)", what, te.text, te.caret, a, b, text, caret, selA, selB));
 }
 
 void typeAll(textedit_t& te, const char* s)
 {
-    for(; *s; s++)
+    for (; *s; s++)
     {
         TextEdit_Char(&te, *s);
     }
@@ -60,8 +60,8 @@ int digitsOnly(int ch)
 
 void coreRules()
 {
-    char buf[64] = "";
-    textedit_t te = TextEdit_Make(buf, sizeof(buf), 0);
+    char       buf[64] = "";
+    textedit_t te      = TextEdit_Make(buf, sizeof(buf), 0);
     typeAll(te, "hello world");
     expect(te, "hello world", 11, -1, -1, "typing");
     TextEdit_Key(&te, K_LEFTARROW, 0, 0);
@@ -155,8 +155,8 @@ void coreRules()
     expect(te, "", 0, -1, -1, "Ctrl+Shift+Z redoes it");
 
     // The console's prompt: never edited, never selected.
-    char line[32] = "]abc";
-    textedit_t con = TextEdit_Make(line, sizeof(line), 1);
+    char       line[32] = "]abc";
+    textedit_t con      = TextEdit_Make(line, sizeof(line), 1);
     TextEdit_Key(&con, K_HOME, 0, 0);
     expect(con, "]abc", 1, -1, -1, "the prompt: Home stops after it");
     TextEdit_Key(&con, K_BACKSPACE, 0, 0);
@@ -167,10 +167,10 @@ void coreRules()
     expect(con, "]", 1, -1, -1, "the prompt: the selection deleted, the prompt kept");
 
     // A field's filter (the LAN port's digits) and length; overtype.
-    char port[8] = "";
-    textedit_t num = TextEdit_Make(port, sizeof(port), 0);
-    num.accept = digitsOnly;
-    num.maxlen = 5;
+    char       port[8] = "";
+    textedit_t num     = TextEdit_Make(port, sizeof(port), 0);
+    num.accept         = digitsOnly;
+    num.maxlen         = 5;
     typeAll(num, "12a3456789");
     expect(num, "12345", 5, -1, -1, "a filter and a length");
     num.overtype = 1;
@@ -201,7 +201,7 @@ void coreRules()
     TextEdit_MouseUp();
     expect(te, "one two three", 9, 1, 9, "Shift+click extends");
     check(TextEdit_PosAt(&te, 8.f * 3.4f + 2.f, 2.f, 8.f, 0) == 3 && TextEdit_PosAt(&te, 8.f * 3.6f + 2.f, 2.f, 8.f, 0) == 4,
-        "a click's character: the nearest gap");
+          "a click's character: the nearest gap");
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -217,12 +217,12 @@ void tap(int key)
 void chord(int mod1, int mod2, int key)
 {
     Key_Event(mod1, true);
-    if(mod2)
+    if (mod2)
     {
         Key_Event(mod2, true);
     }
     tap(key);
-    if(mod2)
+    if (mod2)
     {
         Key_Event(mod2, false);
     }
@@ -231,7 +231,7 @@ void chord(int mod1, int mod2, int key)
 
 void typeEvents(const char* s)
 {
-    for(; *s; s++)
+    for (; *s; s++)
     {
         Char_Event(*s);
     }
@@ -240,15 +240,15 @@ void typeEvents(const char* s)
 void expectField(qvr::menu::TextField field, const char* text, int caret, int anchor, const char* what)
 {
     const za::String got = qvr::menu::fieldText(field);
-    int c = 0, a = 0;
+    int              c = 0, a = 0;
     qvr::menu::fieldCaret(field, c, a);
     check(got == za::StringView{text} && c == caret && a == anchor,
-        va("%s: \"%s\" caret %d anchor %d (want \"%s\" %d %d)", what, got.cStr(), c, a, text, caret, anchor));
+          va("%s: \"%s\" caret %d anchor %d (want \"%s\" %d %d)", what, got.cStr(), c, a, text, caret, anchor));
 }
 
 void consoleField()
 {
-    if(key_dest != key_console)
+    if (key_dest != key_console)
     {
         Con_ToggleConsole_f();
     }
@@ -309,7 +309,7 @@ void searchField()
     expectField(TextField::Search, "a", 1, -1, "keyboard: -> at the end");
 
     // The console's key opens the console from Search, its character never typed into the box (his note 12).
-    if(!Key_IsConsoleToggle('`'))
+    if (!Key_IsConsoleToggle('`'))
     {
         Cbuf_AddText("bind \"`\" toggleconsole\n");
         Cbuf_Execute();
@@ -340,9 +340,9 @@ void test_f()
 void show_f()
 {
     const bool console = Cmd_Argc() >= 2 && !q_strcasecmp(Cmd_Argv(1), "console");
-    if(console)
+    if (console)
     {
-        if(key_dest != key_console)
+        if (key_dest != key_console)
         {
             Con_ToggleConsole_f();
         }

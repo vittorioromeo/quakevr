@@ -24,7 +24,7 @@ struct Totals
     double texturesMb{-1.0}; // of which textures
     double targetsMb{-1.0};  // render targets (the eyes', the effects', the runtime's swapchain images)
     double processMb{-1.0};  // Windows' count of the process's dedicated GPU memory (-1: not known)
-    int objects{0};
+    int    objects{0};
 };
 
 } // namespace qvr::vram

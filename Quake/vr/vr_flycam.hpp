@@ -1,15 +1,15 @@
 // vr_flycam.hpp -- flatscreen play's fly camera (vr_flat_flycam; archive/ROUND24.md, "Flat-screen fly camera").
 //
-// A toggle (vr_flat_flycam_toggle, the key vr_flat_key_flycam: F8) takes the drawn view out of his eyes: the mouse turns
-// it, W A S D fly it, Space (+jump, +moveup) up, Ctrl (+movedown) down, Shift faster (vr_flat_flycam_speed, _accel, _fast),
-// through walls (no collision). He stays exactly where and as he was: his angles never change (CL_AccumulateCmd hands
-// the look back, VR_FlatFlycamLook), his move is zero (VR_AdjustMove), no button or impulse is sent (CL_SendMove), the
-// mode's own keys are not read (flatplay::frame), the hands the server is sent are the ones of the move before
-// (vr_client.cpp poseMove), and the drawn hands are posed from his own eye, not the camera's (flatplay eyeOrg/eyeAngles).
-// The body is seen from outside as any view off his eyes sees it (the head drawn: vr_avatar.cpp's `away`).
-// vr_flat_flycam_pause 1 (the default) holds the game while it flies -- only a game this client's own server runs for
-// one player (VR_RuntimeMenuPause: no physics, no player think); multiplayer and demos run on. Leaving puts the view back
-// in his eyes; nothing of his was touched. A headset ignores it.
+// A toggle (vr_flat_flycam_toggle, the key vr_flat_key_flycam: F8) takes the drawn view out of his eyes: the mouse
+// turns it, W A S D fly it, Space (+jump, +moveup) up, Ctrl (+movedown) down, Shift faster (vr_flat_flycam_speed,
+// _accel, _fast), through walls (no collision). He stays exactly where and as he was: his angles never change
+// (CL_AccumulateCmd hands the look back, VR_FlatFlycamLook), his move is zero (VR_AdjustMove), no button or impulse is
+// sent (CL_SendMove), the mode's own keys are not read (flatplay::frame), the hands the server is sent are the ones of
+// the move before (vr_client.cpp poseMove), and the drawn hands are posed from his own eye, not the camera's (flatplay
+// eyeOrg/eyeAngles). The body is seen from outside as any view off his eyes sees it (the head drawn: vr_avatar.cpp's
+// `away`). vr_flat_flycam_pause 1 (the default) holds the game while it flies -- only a game this client's own server
+// runs for one player (VR_RuntimeMenuPause: no physics, no player think); multiplayer and demos run on. Leaving puts
+// the view back in his eyes; nothing of his was touched. A headset ignores it.
 
 #pragma once
 

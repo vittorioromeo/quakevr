@@ -71,37 +71,37 @@ namespace
 
 struct Item
 {
-    bool live{false};
-    entity_t ent{};             // the copy drawn
-    client::EntityVr net{};     // the item's networked scale and offset
-    bool hasNet{false};
-    glm::mat3 axes{1.f};        // its turn, kept
-    glm::vec3 centreLocal{0.f}; // its drawn middle from its origin, in its axes, at full size
-    glm::vec3 from{0.f};        // its drawn middle when taken
-    glm::vec3 offset{0.f};      // from - the target, on the first frame drawn
-    bool placed{false};
-    int hand{0};
-    int hotspot{0};
-    int entNum{0};
-    double start{0.0};
-    float shrink{1.f};
-    int drawnFrame{-1}; // host_framecount it was added to the scene
-    bool intoGun{false};          // the "into the gun" variant: the gun in the other hand
-    int gunHand{0};
-    int gunEnt{0};                // or the gun lying about as this client entity (QVR_CFX_INTO_PROP; 0: in a hand)
-    glm::vec3 startLocal{0.f};    // its middle when let go of, in the gun's model space
-    glm::mat3 axesLocal{1.f};     // its turn in the gun's (its axes') when let go of
-    int chamber{-1};              // into this chamber of a heavy revolver (intoChamberHotspot; -1: along the load path)
+    bool             live{false};
+    entity_t         ent{}; // the copy drawn
+    client::EntityVr net{}; // the item's networked scale and offset
+    bool             hasNet{false};
+    glm::mat3        axes{1.f};        // its turn, kept
+    glm::vec3        centreLocal{0.f}; // its drawn middle from its origin, in its axes, at full size
+    glm::vec3        from{0.f};        // its drawn middle when taken
+    glm::vec3        offset{0.f};      // from - the target, on the first frame drawn
+    bool             placed{false};
+    int              hand{0};
+    int              hotspot{0};
+    int              entNum{0};
+    double           start{0.0};
+    float            shrink{1.f};
+    int              drawnFrame{-1}; // host_framecount it was added to the scene
+    bool             intoGun{false}; // the "into the gun" variant: the gun in the other hand
+    int              gunHand{0};
+    int              gunEnt{0};       // or the gun lying about as this client entity (QVR_CFX_INTO_PROP; 0: in a hand)
+    glm::vec3        startLocal{0.f}; // its middle when let go of, in the gun's model space
+    glm::mat3        axesLocal{1.f};  // its turn in the gun's (its axes') when let go of
+    int              chamber{-1}; // into this chamber of a heavy revolver (intoChamberHotspot; -1: along the load path)
     // Its turn going in (shellrot): from axesLocal to how the receiver takes it (seatedTurn), its axis here (0: its
     // model's forward, a shell's; 2: its up, a magazine's or the multi-rocket's: QC VR_Reload_RoundAxis).
-    int roundAxis{0};
-    int turnFrames{0};            // frames drawn going in
-    float turnFirst{-1.f};        // its axis's degrees off the receiver's on its first frame (-1: not measured),
-    float turnLast{-1.f};         // and on its last
+    int   roundAxis{0};
+    int   turnFrames{0};   // frames drawn going in
+    float turnFirst{-1.f}; // its axis's degrees off the receiver's on its first frame (-1: not measured),
+    float turnLast{-1.f};  // and on its last
 };
 
 constexpr int maxItems = collectfx::maxCopies;
-using collectfx::intoGunHotspot;  // into the gun in the other hand (vr_reload.qc)
+using collectfx::intoGunHotspot; // into the gun in the other hand (vr_reload.qc)
 // Into the gun lying about that the message's entity is (VR_Reload_IntoProp; the author's note
 // vrfiringrange_2026-10-08_14-18-22: shells loaded into a lying shotgun went in at once, without a held gun's slide).
 using collectfx::intoPropHotspot;
@@ -110,8 +110,8 @@ za::Array<Item, maxItems> items;
 // The gun an "into the gun" copy slides into, as drawn now: the one in its hand, or the one lying about (gunEnt).
 struct GunNow
 {
-    view::ViewEntity prop; // (gunEnt's)
-    float open{0.f};       // its barrels drawn down (a super shotgun lying open)
+    view::ViewEntity prop;      // (gunEnt's)
+    float            open{0.f}; // its barrels drawn down (a super shotgun lying open)
 };
 
 [[nodiscard]] bool gunNow(const Item& it, GunNow& g)
@@ -121,7 +121,7 @@ struct GunNow
 
 [[nodiscard]] bool gunPoint(const Item& it, const GunNow& g, const glm::vec3& local, glm::vec3& out)
 {
-    if(it.gunEnt <= 0)
+    if (it.gunEnt <= 0)
     {
         return view::gunToWorld(it.gunHand, local, out);
     }
@@ -131,7 +131,7 @@ struct GunNow
 
 [[nodiscard]] bool gunTurn(const Item& it, const GunNow& g, glm::mat3& out)
 {
-    if(it.gunEnt <= 0)
+    if (it.gunEnt <= 0)
     {
         return view::gunAxes(it.gunHand, out);
     }
@@ -141,7 +141,7 @@ struct GunNow
 
 [[nodiscard]] bool gunPath(const Item& it, const GunNow& g, glm::vec3& port, glm::vec3& deep, glm::vec3& end)
 {
-    if(it.chamber >= 0)
+    if (it.chamber >= 0)
     {
         return view::revolverChamberPath(it.gunHand, it.chamber, port, deep, end);
     }
@@ -149,13 +149,13 @@ struct GunNow
                           : view::modelLoadPath(g.prop.ent.model, g.open, port, deep, end);
 }
 
-// A shell gone into a revolver's chamber (its path's last point, `end` in the gun's space): how far that is off the axis
-// of the shell drawn in the chamber (and off the cylinder's: the old way's), into vr_test_collect_chamber_off (tests:
-// QC vr_revolver_test.qc) and, with vr_debug_collect_fx, the console.
+// A shell gone into a revolver's chamber (its path's last point, `end` in the gun's space): how far that is off the
+// axis of the shell drawn in the chamber (and off the cylinder's: the old way's), into vr_test_collect_chamber_off
+// (tests: QC vr_revolver_test.qc) and, with vr_debug_collect_fx, the console.
 void chamberCheck(const Item& it, const glm::vec3& end)
 {
     glm::vec3 port, deep, axisEnd, w, axisW, shell, bore;
-    if(!view::gunToWorld(it.gunHand, end, w) || !view::loadPath(it.gunHand, port, deep, axisEnd) ||
+    if (!view::gunToWorld(it.gunHand, end, w) || !view::loadPath(it.gunHand, port, deep, axisEnd) ||
         !view::gunToWorld(it.gunHand, axisEnd, axisW) || !view::revolverShellDrawn(it.gunHand, it.chamber, shell, bore))
     {
         Cvar_SetValueQuick(&vr_test_collect_chamber_off, 99.f);
@@ -168,47 +168,50 @@ void chamberCheck(const Item& it, const glm::vec3& end)
     };
     const float off = across(w);
     Cvar_SetValueQuick(&vr_test_collect_chamber_off, off);
-    if(vr_debug_collect_fx.value)
+    if (vr_debug_collect_fx.value)
     {
-        Con_Printf("collect fx: into the revolver's chamber %d: its end %.2f off the chamber's shell's axis (the cylinder's "
-                   "middle %.2f off it)\n",
-            it.chamber, static_cast<double>(off), static_cast<double>(across(axisW)));
+        Con_Printf(
+            "collect fx: into the revolver's chamber %d: its end %.2f off the chamber's shell's axis (the cylinder's "
+            "middle %.2f off it)\n",
+            it.chamber,
+            static_cast<double>(off),
+            static_cast<double>(across(axisW)));
     }
 }
 
-// How the round lies in the receiver, in the gun's turn's frame (as axesLocal): its axis along the way in (view::loadTurn),
-// its side across as the receiver's, of the two ways the nearer to its side when let go of (a round turns at most a
-// quarter about its own axis; the super shotgun's pair lies across its two chambers).
+// How the round lies in the receiver, in the gun's turn's frame (as axesLocal): its axis along the way in
+// (view::loadTurn), its side across as the receiver's, of the two ways the nearer to its side when let go of (a round
+// turns at most a quarter about its own axis; the super shotgun's pair lies across its two chambers).
 [[nodiscard]] bool seatedTurn(const Item& it, const GunNow& g, const glm::mat3& gun, glm::mat3& out)
 {
     glm::mat3 lie;
     const bool known = it.gunEnt <= 0 ? view::loadTurn(it.gunHand, lie) : view::modelLoadTurn(g.prop.ent.model, g.open, lie);
     glm::vec3 o, a, s;
-    if(!known || !gunPoint(it, g, glm::vec3{0.f}, o) || !gunPoint(it, g, lie[0], a) || !gunPoint(it, g, lie[1], s))
+    if (!known || !gunPoint(it, g, glm::vec3{0.f}, o) || !gunPoint(it, g, lie[0], a) || !gunPoint(it, g, lie[1], s))
     {
         return false;
     }
     // (Through the gun's drawing, its scale and mirror, into its turn's frame.)
-    const glm::mat3 back = glm::transpose(gun);
-    const glm::vec3 way = back * (a - o);
+    const glm::mat3 back   = glm::transpose(gun);
+    const glm::vec3 way    = back * (a - o);
     const glm::vec3 across = back * (s - o);
-    if(glm::length(way) < 1e-6f)
+    if (glm::length(way) < 1e-6f)
     {
         return false;
     }
-    const glm::vec3 t = glm::normalize(way);
-    glm::vec3 side = across - t * glm::dot(across, t);
-    if(glm::length(side) < 1e-6f)
+    const glm::vec3 t    = glm::normalize(way);
+    glm::vec3       side = across - t * glm::dot(across, t);
+    if (glm::length(side) < 1e-6f)
     {
         return false;
     }
     side = glm::normalize(side);
-    if(glm::dot(side, it.axesLocal[1]) < 0.f)
+    if (glm::dot(side, it.axesLocal[1]) < 0.f)
     {
         side = -side;
     }
     out[1] = side;
-    if(it.roundAxis == 2)
+    if (it.roundAxis == 2)
     {
         out[2] = t;
         out[0] = glm::cross(side, t);
@@ -228,19 +231,19 @@ void chamberCheck(const Item& it, const glm::vec3& end)
 }
 
 // The round's turn going in, `since` seconds after it was let go of: from axesLocal towards seatedTurn's, eased
-// exponentially (vr_reload_insert_turn_time the time constant: quick, then gentle; the same at any frame rate). Its axis's
-// degrees off the receiver's into `off` (-1: not known).
+// exponentially (vr_reload_insert_turn_time the time constant: quick, then gentle; the same at any frame rate). Its
+// axis's degrees off the receiver's into `off` (-1: not known).
 [[nodiscard]] glm::mat3 turnGoingIn(const Item& it, const GunNow& g, const glm::mat3& gun, float since, float& off)
 {
     off = -1.f;
     glm::mat3 seated;
-    if(!seatedTurn(it, g, gun, seated))
+    if (!seatedTurn(it, g, gun, seated))
     {
         return it.axesLocal;
     }
-    const float tau = vr_reload_insert_turn_time.value;
-    glm::mat3 turn = it.axesLocal;
-    if(tau > 0.f)
+    const float tau  = vr_reload_insert_turn_time.value;
+    glm::mat3   turn = it.axesLocal;
+    if (tau > 0.f)
     {
         const float w = 1.f - za::exp(-za::max(since, 0.f) / tau);
         turn = glm::mat3_cast(glm::normalize(glm::slerp(glm::quat_cast(it.axesLocal), glm::quat_cast(seated), w)));
@@ -252,14 +255,15 @@ void chamberCheck(const Item& it, const glm::vec3& end)
 // A world point in the gun's model space.
 [[nodiscard]] bool gunLocal(const Item& it, const GunNow& g, const glm::vec3& w, glm::vec3& out)
 {
-    if(it.gunEnt <= 0)
+    if (it.gunEnt <= 0)
     {
         return view::gunFromWorld(it.gunHand, w, out);
     }
     const glm::vec3 o = view::modelPoint(g.prop, glm::vec3{0.f});
-    const glm::mat3 m{view::modelPoint(g.prop, {1.f, 0.f, 0.f}) - o, view::modelPoint(g.prop, {0.f, 1.f, 0.f}) - o,
-        view::modelPoint(g.prop, {0.f, 0.f, 1.f}) - o};
-    if(za::abs(glm::determinant(m)) < 1e-9f)
+    const glm::mat3 m{view::modelPoint(g.prop, {1.f, 0.f, 0.f}) - o,
+                      view::modelPoint(g.prop, {0.f, 1.f, 0.f}) - o,
+                      view::modelPoint(g.prop, {0.f, 0.f, 1.f}) - o};
+    if (za::abs(glm::determinant(m)) < 1e-9f)
     {
         return false;
     }
@@ -270,35 +274,35 @@ void chamberCheck(const Item& it, const glm::vec3& end)
 // Where the thing goes: the holster's or pouch's point on the body (the hand's hotspot when it let go), as drawn.
 [[nodiscard]] bool targetOf(const hands::State& s, int hand, int hotspot, glm::vec3& out)
 {
-    if(!s.valid)
+    if (!s.valid)
     {
         return false;
     }
-    if(hotspot == collectfx::intoHandHotspot) // (vr_carry_autocollect: into the hand that took it)
+    if (hotspot == collectfx::intoHandHotspot) // (vr_carry_autocollect: into the hand that took it)
     {
-        if(hand < 0 || hand >= HAND_COUNT)
+        if (hand < 0 || hand >= HAND_COUNT)
         {
             return false;
         }
         out = hands::palmPoint(s, hand); // (the palm's centre, as grips and holsters use, not the hand's origin)
         return true;
     }
-    if(hotspot == body::HS_AMMO_POUCH)
+    if (hotspot == body::HS_AMMO_POUCH)
     {
-        if(!view::ammoPouchCentre(out))
+        if (!view::ammoPouchCentre(out))
         {
             out = body::ammoPouchPosition(s);
         }
         return true;
     }
-    if(hotspot == body::HS_GRENADE_POUCH)
+    if (hotspot == body::HS_GRENADE_POUCH)
     {
         out = body::pouchPosition(s);
         return true;
     }
-    for(int h = 0; h < body::HolsterCount; ++h)
+    for (int h = 0; h < body::HolsterCount; ++h)
     {
-        if(body::holsterHotspot(static_cast<body::Holster>(h)) == hotspot)
+        if (body::holsterHotspot(static_cast<body::Holster>(h)) == hotspot)
         {
             out = body::holsterPosition(s, static_cast<body::Holster>(h));
             return true;
@@ -310,15 +314,15 @@ void chamberCheck(const Item& it, const glm::vec3& end)
 // One of the copies (the renderer asks of every entity: a range check first), else null.
 [[nodiscard]] const Item* itemOf(const entity_t* e)
 {
-    const auto* p = reinterpret_cast<const unsigned char*>(e);
+    const auto* p     = reinterpret_cast<const unsigned char*>(e);
     const auto* first = reinterpret_cast<const unsigned char*>(&items[0]);
-    if(p < first || p >= first + sizeof(Item) * maxItems)
+    if (p < first || p >= first + sizeof(Item) * maxItems)
     {
         return nullptr;
     }
-    for(const Item& it : items)
+    for (const Item& it : items)
     {
-        if(&it.ent == e)
+        if (&it.ent == e)
         {
             return &it;
         }
@@ -329,13 +333,13 @@ void chamberCheck(const Item& it, const glm::vec3& end)
 [[nodiscard]] Item& freeSlot()
 {
     Item* oldest = &items[0];
-    for(Item& it : items)
+    for (Item& it : items)
     {
-        if(!it.live)
+        if (!it.live)
         {
             return it;
         }
-        if(it.start < oldest->start)
+        if (it.start < oldest->start)
         {
             oldest = &it;
         }
@@ -350,16 +354,16 @@ namespace qvr::collectfx
 
 void parse()
 {
-    const int hand = MSG_ReadByte();
-    const int hotspot = MSG_ReadByte();
-    const int ent = MSG_ReadShort();
+    const int hand       = MSG_ReadByte();
+    const int hotspot    = MSG_ReadByte();
+    const int ent        = MSG_ReadShort();
     const int modelIndex = MSG_ReadShort();
-    float origin[3], angles[3];
-    for(float& v : origin)
+    float     origin[3], angles[3];
+    for (float& v : origin)
     {
         v = MSG_ReadFloat();
     }
-    for(float& v : angles)
+    for (float& v : angles)
     {
         v = MSG_ReadFloat();
     }
@@ -367,101 +371,114 @@ void parse()
     const bool intoProp = hotspot == intoPropHotspot;
     const bool intoChamber = hotspot >= intoChamberHotspot && hotspot < intoChamberHotspot + collectfx::revolverChambers;
     const bool intoGun = hotspot == intoGunHotspot || intoProp || intoChamber;
-    if((intoGun ? vr_reload_insert_time.value <= 0.f : (!vr_collect_fx.value || vr_collect_fx_time.value <= 0.f)) ||
+    if ((intoGun ? vr_reload_insert_time.value <= 0.f : (!vr_collect_fx.value || vr_collect_fx_time.value <= 0.f)) ||
         cls.demoplayback || modelIndex <= 0 || modelIndex >= MAX_MODELS)
     {
         return;
     }
     qmodel_t* model = cl.model_precache[modelIndex];
-    if(!model || (model->type != mod_alias && model->type != mod_brush))
+    if (!model || (model->type != mod_alias && model->type != mod_brush))
     {
         return;
     }
 
     // As drawn last frame (still held: its removal comes with this update), else as the server had it.
-    Item& it = freeSlot();
-    it = Item{};
+    Item& it         = freeSlot();
+    it               = Item{};
     const bool known = !intoProp && ent > 0 && ent < cl.num_entities; // (into a prop: the entity is the gun)
     const bool drawn = known && cl_entities[ent].model == model;
-    if(known)
+    if (known)
     {
         it.ent = cl_entities[ent];
-        if(const client::EntityVr* net = client::entityVr(ent))
+        if (const client::EntityVr* net = client::entityVr(ent))
         {
-            it.net = *net;
+            it.net    = *net;
             it.hasNet = true;
         }
     }
     else
     {
-        it.ent.scale = ENTSCALE_DEFAULT;
-        it.ent.alpha = ENTALPHA_DEFAULT;
+        it.ent.scale    = ENTSCALE_DEFAULT;
+        it.ent.alpha    = ENTALPHA_DEFAULT;
         it.ent.colormap = vid.colormap;
     }
-    if(!drawn)
+    if (!drawn)
     {
         it.ent.model = model;
-        for(int i = 0; i < 3; ++i)
+        for (int i = 0; i < 3; ++i)
         {
             it.ent.origin[i] = origin[i];
             it.ent.angles[i] = angles[i];
         }
     }
-    it.ent.effects = 0;
+    it.ent.effects   = 0;
     it.ent.lerpflags = LERP_RESETANIM; // (its frame as it was; its origin as set, not lerped)
     it.ent.forcelink = false;
-    if(!it.ent.colormap)
+    if (!it.ent.colormap)
     {
         it.ent.colormap = vid.colormap;
     }
 
     const bool brush = model->type == mod_brush;
-    it.axes = held::axesFromAngles(it.ent.angles, brush);
-    glm::vec3 lo, hi;
+    it.axes          = held::axesFromAngles(it.ent.angles, brush);
+    glm::vec3       lo, hi;
     const glm::vec3 zero{0.f};
-    held::modelBox(model, it.hasNet ? it.net.scale : zero, it.hasNet ? it.net.scaleOrigin : zero,
-        it.hasNet ? it.net.offset : zero, lo, hi);
+    held::modelBox(model,
+                   it.hasNet ? it.net.scale : zero,
+                   it.hasNet ? it.net.scaleOrigin : zero,
+                   it.hasNet ? it.net.offset : zero,
+                   lo,
+                   hi);
     it.centreLocal = (lo + hi) * 0.5f * (it.ent.scale ? ENTSCALE_DECODE(it.ent.scale) : 1.f);
-    it.from = geom::vec(it.ent.origin) + it.axes * it.centreLocal;
-    it.hand = hand;
-    it.hotspot = hotspot;
-    it.entNum = ent;
-    it.start = vr_gametime;
-    it.live = true;
-    if(intoGun)
+    it.from        = geom::vec(it.ent.origin) + it.axes * it.centreLocal;
+    it.hand        = hand;
+    it.hotspot     = hotspot;
+    it.entNum      = ent;
+    it.start       = vr_gametime;
+    it.live        = true;
+    if (intoGun)
     {
         it.intoGun = true;
         it.gunHand = 1 - hand;
-        it.gunEnt = intoProp ? ent : 0;
-        it.entNum = intoProp ? 0 : ent;
+        it.gunEnt  = intoProp ? ent : 0;
+        it.entNum  = intoProp ? 0 : ent;
         it.chamber = intoChamber ? hotspot - intoChamberHotspot : -1;
         glm::mat3 gun;
-        GunNow g;
-        if(!gunNow(it, g) || !gunLocal(it, g, it.from, it.startLocal) || !gunTurn(it, g, gun))
+        GunNow    g;
+        if (!gunNow(it, g) || !gunLocal(it, g, it.from, it.startLocal) || !gunTurn(it, g, gun))
         {
             it.live = false;
             return;
         }
         it.axesLocal = glm::transpose(gun) * it.axes;
         // (QC VR_Reload_RoundAxis: a magazine's and the multi-rocket's axis their up, any other round's its forward.)
-        it.roundAxis = !q_strcasecmp(model->name, "progs/mervup.mdl") || !q_strncasecmp(model->name, "progs/vr_mag_", 13) ? 2 : 0;
+        it.roundAxis = !q_strcasecmp(model->name, "progs/mervup.mdl") || !q_strncasecmp(model->name, "progs/vr_mag_", 13)
+                           ? 2
+                           : 0;
     }
-    if(vr_debug_collect_fx.value)
+    if (vr_debug_collect_fx.value)
     {
-        Con_Printf("collect fx: %s (entity %d, %s pose) by hand %d into hotspot %d, from %.1f %.1f %.1f\n", model->name,
-            ent, drawn ? "drawn" : "server", hand, hotspot, it.from.x, it.from.y, it.from.z);
+        Con_Printf("collect fx: %s (entity %d, %s pose) by hand %d into hotspot %d, from %.1f %.1f %.1f\n",
+                   model->name,
+                   ent,
+                   drawn ? "drawn" : "server",
+                   hand,
+                   hotspot,
+                   it.from.x,
+                   it.from.y,
+                   it.from.z);
     }
 }
 
 bool chamberFilling(int hand, int chamber)
 {
     const float span = vr_reload_insert_time.value;
-    for(const Item& it : items)
+    for (const Item& it : items)
     {
-        if(it.live && it.chamber == chamber && it.gunHand == hand && it.ent.model && span > 0.f)
+        if (it.live && it.chamber == chamber && it.gunHand == hand && it.ent.model && span > 0.f)
         {
             const float t = static_cast<float>((vr_gametime - it.start) / span); // (as frame() ends it)
-            if(t >= 0.f && t < 1.f)
+            if (t >= 0.f && t < 1.f)
             {
                 return true;
             }
@@ -473,137 +490,148 @@ bool chamberFilling(int hand, int chamber)
 void frame(const hands::State& s)
 {
     QVR_PROFILE("collect fx");
-    const float time = vr_collect_fx_time.value;
+    const float time    = vr_collect_fx_time.value;
     const float endSize = za::clamp(vr_collect_fx_size.value, 0.01f, 1.f);
-    for(Item& it : items)
+    for (Item& it : items)
     {
-        if(!it.live)
+        if (!it.live)
         {
             continue;
         }
         const float span = it.intoGun ? vr_reload_insert_time.value : time;
-        const float t = span > 0.f ? static_cast<float>((vr_gametime - it.start) / span) : 1.f;
-        if(t >= 1.f || t < 0.f || !it.ent.model)
+        const float t    = span > 0.f ? static_cast<float>((vr_gametime - it.start) / span) : 1.f;
+        if (t >= 1.f || t < 0.f || !it.ent.model)
         {
-            if(it.chamber >= 0 && it.ent.model)
+            if (it.chamber >= 0 && it.ent.model)
             {
                 glm::vec3 port, deep, end;
-                GunNow g;
-                if(gunNow(it, g) && gunPath(it, g, port, deep, end))
+                GunNow    g;
+                if (gunNow(it, g) && gunPath(it, g, port, deep, end))
                 {
                     chamberCheck(it, end); // (where it went: the path's end)
                 }
             }
-            if(vr_debug_collect_fx.value && it.ent.model)
+            if (vr_debug_collect_fx.value && it.ent.model)
             {
                 Con_Printf("collect fx: %s gone in\n", it.ent.model->name);
-                if(it.intoGun)
+                if (it.intoGun)
                 {
                     // (tests: shellrot_test.sh; its axis's degrees off the receiver's, the first and the last frame drawn)
                     Con_Printf("collect fx: turned in: %s %.1f deg off the receiver's way, %.1f after %d frames (turn time %.2f)\n",
-                        it.ent.model->name, static_cast<double>(it.turnFirst), static_cast<double>(it.turnLast), it.turnFrames,
-                        static_cast<double>(vr_reload_insert_turn_time.value));
+                               it.ent.model->name,
+                               static_cast<double>(it.turnFirst),
+                               static_cast<double>(it.turnLast),
+                               it.turnFrames,
+                               static_cast<double>(vr_reload_insert_turn_time.value));
                 }
             }
             it.live = false;
             continue;
         }
 
-        if(it.intoGun)
+        if (it.intoGun)
         {
             // Into the gun: to its load point (the first half), then on inside it, carried by the gun; at its size.
             glm::vec3 port, deep, end, centre;
             glm::mat3 gun;
-            GunNow g;
-            if(!gunNow(it, g) || !gunPath(it, g, port, deep, end) || !gunTurn(it, g, gun))
+            GunNow    g;
+            if (!gunNow(it, g) || !gunPath(it, g, port, deep, end) || !gunTurn(it, g, gun))
             {
                 it.live = false;
                 continue;
             }
-            const float u = t * t * (3.f - 2.f * t); // (eased in and out)
-            const glm::vec3 local = u < 0.5f ? glm::mix(it.startLocal, port, u / 0.5f)
+            const float     u     = t * t * (3.f - 2.f * t); // (eased in and out)
+            const glm::vec3 local = u < 0.5f    ? glm::mix(it.startLocal, port, u / 0.5f)
                                     : u < 0.75f ? glm::mix(port, deep, (u - 0.5f) / 0.25f)
                                                 : glm::mix(deep, end, (u - 0.75f) / 0.25f);
-            if(!gunPoint(it, g, local, centre))
+            if (!gunPoint(it, g, local, centre))
             {
                 it.live = false;
                 continue;
             }
             // Turned too (his note words_1201a item 2, shellrot): quickly from how it was let go of to how the receiver takes it.
             float off = -1.f;
-            it.axes = gun * turnGoingIn(it, g, gun, static_cast<float>(vr_gametime - it.start), off);
-            if(it.turnFrames++ == 0)
+            it.axes   = gun * turnGoingIn(it, g, gun, static_cast<float>(vr_gametime - it.start), off);
+            if (it.turnFrames++ == 0)
             {
                 it.turnFirst = off;
             }
             it.turnLast = off;
             held::anglesFromAxes(it.axes, it.ent.angles, it.ent.model->type == mod_brush);
-            it.shrink = 1.f;
+            it.shrink              = 1.f;
             const glm::vec3 origin = centre - it.axes * it.centreLocal;
-            for(int i = 0; i < 3; ++i)
+            for (int i = 0; i < 3; ++i)
             {
                 it.ent.origin[i] = origin[i];
             }
-            if(vr_debug_collect_fx.value)
+            if (vr_debug_collect_fx.value)
             {
                 Con_Printf("collect fx: in gun %d%s t %.2f, %.2f off its port: %.2f %.2f %.2f, world %.1f %.1f %.1f\n",
-                    it.gunEnt > 0 ? it.gunEnt : it.gunHand, it.gunEnt > 0 ? " (lying)" : "", static_cast<double>(t), static_cast<double>(glm::distance(local, port)),
-                    static_cast<double>(local.x), static_cast<double>(local.y), static_cast<double>(local.z),
-                    static_cast<double>(centre.x), static_cast<double>(centre.y), static_cast<double>(centre.z));
+                           it.gunEnt > 0 ? it.gunEnt : it.gunHand,
+                           it.gunEnt > 0 ? " (lying)" : "",
+                           static_cast<double>(t),
+                           static_cast<double>(glm::distance(local, port)),
+                           static_cast<double>(local.x),
+                           static_cast<double>(local.y),
+                           static_cast<double>(local.z),
+                           static_cast<double>(centre.x),
+                           static_cast<double>(centre.y),
+                           static_cast<double>(centre.z));
             }
-            if(cl_numvisedicts < MAX_VISEDICTS)
+            if (cl_numvisedicts < MAX_VISEDICTS)
             {
                 cl_visedicts[cl_numvisedicts++] = &it.ent;
-                it.drawnFrame = host_framecount;
+                it.drawnFrame                   = host_framecount;
             }
             continue;
         }
 
         // The target as drawn now (none: shrinks where it was); the start kept from it, so it follows the body.
-        glm::vec3 target;
+        glm::vec3  target;
         const bool hasTarget = targetOf(s, it.hand, it.hotspot, target);
-        if(!hasTarget)
+        if (!hasTarget)
         {
             target = it.from;
         }
-        if(!it.placed)
+        if (!it.placed)
         {
             it.offset = it.from - target;
             it.placed = true;
         }
 
-        const float u = t * t; // ease-in
+        const float     u      = t * t; // ease-in
         const glm::vec3 centre = target + it.offset * (1.f - u);
-        it.shrink = 1.f + (endSize - 1.f) * u;
+        it.shrink              = 1.f + (endSize - 1.f) * u;
         const glm::vec3 origin = centre - it.axes * (it.centreLocal * it.shrink);
-        for(int i = 0; i < 3; ++i)
+        for (int i = 0; i < 3; ++i)
         {
             it.ent.origin[i] = origin[i];
         }
-        if(vr_debug_collect_fx.value >= 2)
+        if (vr_debug_collect_fx.value >= 2)
         {
             Con_Printf("collect fx: t %.2f size %.2f to the target %.1f\n", t, it.shrink, glm::distance(centre, target));
-            if(it.hotspot == body::HS_AMMO_POUCH)
+            if (it.hotspot == body::HS_AMMO_POUCH)
             {
                 glm::vec3 pouch;
-                if(view::ammoPouchCentre(pouch))
+                if (view::ammoPouchCentre(pouch))
                 {
                     Con_Printf("collect fx: ammo pouch endpoint error %.4f, %.3f units from reach point\n",
-                        glm::distance(target, pouch), glm::distance(target, body::ammoPouchPosition(s)));
+                               glm::distance(target, pouch),
+                               glm::distance(target, body::ammoPouchPosition(s)));
                 }
             }
         }
-        if(cl_numvisedicts < MAX_VISEDICTS)
+        if (cl_numvisedicts < MAX_VISEDICTS)
         {
             cl_visedicts[cl_numvisedicts++] = &it.ent;
-            it.drawnFrame = host_framecount;
+            it.drawnFrame                   = host_framecount;
         }
     }
 }
 
 void clear()
 {
-    for(Item& it : items)
+    for (Item& it : items)
     {
         it = Item{};
     }
@@ -629,7 +657,7 @@ float shrink(const entity_t* e)
 
 entity_t* liveCopy(int i)
 {
-    if(i < 0 || i >= maxItems)
+    if (i < 0 || i >= maxItems)
     {
         return nullptr;
     }
@@ -640,7 +668,7 @@ entity_t* liveCopy(int i)
 int liveCount()
 {
     int n = 0;
-    for(const Item& it : items)
+    for (const Item& it : items)
     {
         n += it.live ? 1 : 0;
     }

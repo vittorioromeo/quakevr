@@ -27,8 +27,8 @@ namespace qvr::notectx
 
 // The QC's weapon id `wid` named ("shotgun", "nail pistol"; "?" none such): the holster menu shows them too (vr_flatholster.cpp).
 [[nodiscard]] const char* weaponName(int wid);
-// The same for a weapon with its flags `flags`: a WID_SWORD is the dagger or an AD monster's melee weapon by its kind (QC
-// VR_ADMelee_Name's names), else weaponName(wid).
+// The same for a weapon with its flags `flags`: a WID_SWORD is the dagger or an AD monster's melee weapon by its kind
+// (QC VR_ADMelee_Name's names), else weaponName(wid).
 [[nodiscard]] const char* weaponName(int wid, int flags);
 // The same for a weapon drawn with the model `model` (its name; null or "" none): a variant drawn with its own VR model
 // is named by it (AD's Shadow Axe, Widowmaker and Plasma Gun; Dwell's Rotary Shotgun, Crystal Lance and Rifle: QC
@@ -48,24 +48,24 @@ void describe(za::String& out);
 // summed up in its header). The summary (frames, the median, the worst, the hitches) for the note's .txt.
 struct ConsoleLine
 {
-    double realtime{0.0};
+    double     realtime{0.0};
     za::String text;
 };
 struct FrameTime
 {
     double realtime{0.0}; // the engine's clock at the frame
-    float dt{0.f};        // its frame time (host_rawframetime: the wall clock's, unclamped)
+    float  dt{0.f};       // its frame time (host_rawframetime: the wall clock's, unclamped)
 };
 struct Logs
 {
-    double noteAt{0.0}; // realtime as the note started
+    double                  noteAt{0.0}; // realtime as the note started
     za::Vector<ConsoleLine> console;
-    za::Vector<FrameTime> frames;
+    za::Vector<FrameTime>   frames;
 };
-[[nodiscard]] Logs takeLogs(double seconds);
+[[nodiscard]] Logs       takeLogs(double seconds);
 [[nodiscard]] za::String frameSummary(const Logs& logs);
-[[nodiscard]] bool writeConsole(const za::String& path, const Logs& logs);
-[[nodiscard]] bool writeFrames(const za::String& path, const Logs& logs);
+[[nodiscard]] bool       writeConsole(const za::String& path, const Logs& logs);
+[[nodiscard]] bool       writeFrames(const za::String& path, const Logs& logs);
 
 // The rings' memory (bytes) and counts (vr_note_replay_stats).
 void stats(za::String& out);

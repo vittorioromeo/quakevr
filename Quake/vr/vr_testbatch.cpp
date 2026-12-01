@@ -8,9 +8,9 @@
 //                      data table's (weapons.txt's, props.txt's, ...: their stand-ins, set by name as cvars)
 //   vr_test_reset      back to that start for the next case: the cvars a case set put back (a cvar made since: its
 //                      default), the +commands let go (+grabmain, +attack: their - command), the mock headset's poses,
-//                      buttons, sticks and scripted moves as at start-up (resetMockState), the client's rand() seeded as
-//                      at start-up. The case's own "map" (or disconnect) does the rest: the server, the entities, the
-//                      server's random stream (sv_random_seed), the player's items.
+//                      buttons, sticks and scripted moves as at start-up (resetMockState), the client's rand() seeded
+//                      as at start-up. The case's own "map" (or disconnect) does the rest: the server, the entities,
+//                      the server's random stream (sv_random_seed), the player's items.
 // And waits that end as soon as what they wait for has happened, instead of a fixed count of frames long enough for
 // the slowest run (each wait counts frames as "wait" does: a server tick each):
 //   vr_waituntil <cvar> <op> <value> <frames>   until the cvar compares so (== != < <= > >=; numbers as numbers, else
@@ -59,8 +59,8 @@
 
 extern "C"
 {
-extern qboolean cmd_wait;              // cmd.c: "wait" ran (the rest of the buffer waits for the next tick)
-extern cmd_function_t* cmd_functions; // cmd.c: every command
+    extern qboolean        cmd_wait;      // cmd.c: "wait" ran (the rest of the buffer waits for the next tick)
+    extern cmd_function_t* cmd_functions; // cmd.c: every command
 }
 
 namespace qvr::testbatch
@@ -84,7 +84,7 @@ void CvarSnapshot::clear()
 
 void CvarSnapshot::take(cvar_t* var)
 {
-    if(var && known_.insert(var).second)
+    if (var && known_.insert(var).second)
     {
         saved_.pushBack(Saved{var, za::String{var->string}});
     }
@@ -97,9 +97,9 @@ void CvarSnapshot::takeAll()
     // The data tables' values too (no cvars, but set as ones: a case's "vr_reload_port_shot_radius 0.1" or
     // "vr_wofs_<key>_NN 2" sets a weapon table's stand-in, Cvar_SetQuick puts it back), or a case's setting stays for
     // the cases after it in the same game.
-    for(const za::Span<cvar_t> table : standInTables())
+    for (const za::Span<cvar_t> table : standInTables())
     {
-        for(cvar_t& var : table)
+        for (cvar_t& var : table)
         {
             take(&var);
         }
@@ -109,28 +109,29 @@ void CvarSnapshot::takeAll()
 
 void CvarSnapshot::restore() const
 {
-    if(all_)
+    if (all_)
     {
         // The cvars made since the snapshot first (to their defaults: as a game that never made them), gathered before
         // any is set (a callback can make another and sort the list again).
         za::Vector<cvar_t*> made;
-        cvars::forEach([this, &made](cvar_t* var) {
-            if(!known_.contains(var))
+        cvars::forEach([this, &made](cvar_t* var)
+        {
+            if (!known_.contains(var))
             {
                 made.pushBack(var);
             }
         });
-        for(cvar_t* var : made)
+        for (cvar_t* var : made)
         {
-            if(settable(var) && var->default_string && ZA_STRCMP(var->string, var->default_string) != 0)
+            if (settable(var) && var->default_string && ZA_STRCMP(var->string, var->default_string) != 0)
             {
                 Cvar_SetQuick(var, var->default_string);
             }
         }
     }
-    for(const Saved& s : saved_)
+    for (const Saved& s : saved_)
     {
-        if(settable(s.var) && ZA_STRCMP(s.var->string, s.value.cStr()) != 0)
+        if (settable(s.var) && ZA_STRCMP(s.var->string, s.value.cStr()) != 0)
         {
             Cvar_SetQuick(s.var, s.value.cStr());
         }
@@ -143,7 +144,7 @@ namespace
 // vr_test_snapshot's cvars (vr_test_reset puts them back).
 struct Snapshot
 {
-    bool taken{false};
+    bool         taken{false};
     CvarSnapshot cvars;
 };
 Snapshot snapshot;
@@ -163,18 +164,18 @@ void releaseButtons()
 {
     // Every +command whose -command is the engine's (not a mod's or QC's: those come and go with the game).
     za::Vector<const char*> ups;
-    for(const cmd_function_t* c = cmd_functions; c; c = c->next)
+    for (const cmd_function_t* c = cmd_functions; c; c = c->next)
     {
-        if(c->name[0] == '+' && !c->dynamic && c->srctype == src_command)
+        if (c->name[0] == '+' && !c->dynamic && c->srctype == src_command)
         {
             const cmd_function_t* up = Cmd_FindCommand(va("-%s", c->name + 1));
-            if(up && !up->dynamic)
+            if (up && !up->dynamic)
             {
                 ups.pushBack(up->name);
             }
         }
     }
-    for(const char* name : ups)
+    for (const char* name : ups)
     {
         Cmd_ExecuteString(name, src_command);
     }
@@ -198,9 +199,9 @@ struct ReInst
         Eol,
         Match
     };
-    Op op{Match};
+    Op            op{Match};
     unsigned char c{0};
-    int x{0}, y{0}; // jump targets; Class: x is the class's index
+    int           x{0}, y{0}; // jump targets; Class: x is the class's index
 };
 
 struct ReClass
@@ -224,18 +225,18 @@ struct ReNode
         Plus,
         Quest
     };
-    Kind kind{Empty};
+    Kind          kind{Empty};
     unsigned char c{0};
-    int a{-1}, b{-1}; // children (Cat, Alt: both; repeats: a); Cls: a is the class's index
+    int           a{-1}, b{-1}; // children (Cat, Alt: both; repeats: a); Cls: a is the class's index
 };
 
 struct Regex
 {
-    za::Vector<ReInst> prog;
+    za::Vector<ReInst>  prog;
     za::Vector<ReClass> classes;
-    za::Vector<ReNode> nodes;
-    za::String text; // (the pattern; matched as plain text when it could not be read)
-    bool plain{true};
+    za::Vector<ReNode>  nodes;
+    za::String          text; // (the pattern; matched as plain text when it could not be read)
+    bool                plain{true};
 };
 
 [[nodiscard]] unsigned char reLower(unsigned char c)
@@ -245,17 +246,17 @@ struct Regex
 
 struct ReParser
 {
-    Regex& re;
+    Regex&      re;
     const char* p;
-    bool bad{false};
+    bool        bad{false};
 
     int node(ReNode::Kind k, int a = -1, int b = -1, unsigned char c = 0)
     {
         ReNode n;
         n.kind = k;
-        n.a = a;
-        n.b = b;
-        n.c = c;
+        n.a    = a;
+        n.b    = b;
+        n.c    = c;
         re.nodes.pushBack(n);
         return static_cast<int>(re.nodes.size()) - 1;
     }
@@ -263,14 +264,14 @@ struct ReParser
     void classEscape(ReClass& rc, char e)
     {
         const bool neg = e == 'D' || e == 'S' || e == 'W';
-        const char k = static_cast<char>(reLower(static_cast<unsigned char>(e)));
-        for(int i = 0; i < 256; i++)
+        const char k   = static_cast<char>(reLower(static_cast<unsigned char>(e)));
+        for (int i = 0; i < 256; i++)
         {
-            const bool d = i >= '0' && i <= '9';
-            const bool s = i == ' ' || i == '\t' || i == '\r' || i == '\n' || i == '\f' || i == '\v';
-            const bool w = d || (i >= 'a' && i <= 'z') || (i >= 'A' && i <= 'Z') || i == '_';
+            const bool d   = i >= '0' && i <= '9';
+            const bool s   = i == ' ' || i == '\t' || i == '\r' || i == '\n' || i == '\f' || i == '\v';
+            const bool w   = d || (i >= 'a' && i <= 'z') || (i >= 'A' && i <= 'Z') || i == '_';
             const bool hit = k == 'd' ? d : k == 's' ? s : w;
-            rc.in[i] = rc.in[i] || (hit != neg);
+            rc.in[i]       = rc.in[i] || (hit != neg);
         }
     }
 
@@ -283,15 +284,15 @@ struct ReParser
     int atom()
     {
         const char c = *p;
-        if(c == '(')
+        if (c == '(')
         {
             p++;
-            if(p[0] == '?' && p[1] == ':')
+            if (p[0] == '?' && p[1] == ':')
             {
                 p += 2;
             }
             const int inner = alt();
-            if(*p != ')')
+            if (*p != ')')
             {
                 bad = true;
                 return inner;
@@ -300,28 +301,28 @@ struct ReParser
             return inner;
         }
         p++;
-        if(c == '.')
+        if (c == '.')
         {
             return node(ReNode::Dot);
         }
-        if(c == '^')
+        if (c == '^')
         {
             return node(ReNode::Bol);
         }
-        if(c == '$')
+        if (c == '$')
         {
             return node(ReNode::Eol);
         }
-        if(c == '\\')
+        if (c == '\\')
         {
             const char e = *p;
-            if(!e)
+            if (!e)
             {
                 bad = true;
                 return node(ReNode::Empty);
             }
             p++;
-            if(ZA_STRCHR("dDsSwW", e))
+            if (ZA_STRCHR("dDsSwW", e))
             {
                 const int ci = newClass();
                 classEscape(re.classes[ci], e);
@@ -330,24 +331,24 @@ struct ReParser
             const char lit = e == 't' ? '\t' : e == 'n' ? '\n' : e == 'r' ? '\r' : e;
             return node(ReNode::Lit, -1, -1, reLower(static_cast<unsigned char>(lit)));
         }
-        if(c == '[')
+        if (c == '[')
         {
-            const int ci = newClass();
-            bool neg = false;
-            if(*p == '^')
+            const int ci  = newClass();
+            bool      neg = false;
+            if (*p == '^')
             {
                 neg = true;
                 p++;
             }
             bool first = true;
-            while(*p && (*p != ']' || first))
+            while (*p && (*p != ']' || first))
             {
-                first = false;
+                first            = false;
                 unsigned char lo = static_cast<unsigned char>(*p++);
-                if(lo == '\\' && *p)
+                if (lo == '\\' && *p)
                 {
                     const char e = *p++;
-                    if(ZA_STRCHR("dDsSwW", e))
+                    if (ZA_STRCHR("dDsSwW", e))
                     {
                         classEscape(re.classes[ci], e);
                         continue;
@@ -355,42 +356,42 @@ struct ReParser
                     lo = static_cast<unsigned char>(e == 't' ? '\t' : e == 'n' ? '\n' : e);
                 }
                 unsigned char hi = lo;
-                if(p[0] == '-' && p[1] && p[1] != ']')
+                if (p[0] == '-' && p[1] && p[1] != ']')
                 {
                     p++;
                     hi = static_cast<unsigned char>(*p++);
-                    if(hi == '\\' && *p)
+                    if (hi == '\\' && *p)
                     {
                         hi = static_cast<unsigned char>(*p++);
                     }
                 }
-                for(int i = lo; i <= hi; i++)
+                for (int i = lo; i <= hi; i++)
                 {
                     re.classes[ci].in[i] = true;
                 }
             }
-            if(*p != ']')
+            if (*p != ']')
             {
                 bad = true;
                 return node(ReNode::Empty);
             }
             p++;
             ReClass& rc = re.classes[ci];
-            for(int i = 'a'; i <= 'z'; i++) // (case-insensitive: a letter in either case is both)
+            for (int i = 'a'; i <= 'z'; i++) // (case-insensitive: a letter in either case is both)
             {
                 const bool either = rc.in[i] || rc.in[i - 'a' + 'A'];
                 rc.in[i] = rc.in[i - 'a' + 'A'] = either;
             }
-            if(neg)
+            if (neg)
             {
-                for(bool& b : rc.in)
+                for (bool& b : rc.in)
                 {
                     b = !b;
                 }
             }
             return node(ReNode::Cls, ci);
         }
-        if(c == ')' || c == '*' || c == '+' || c == '?' || c == '|')
+        if (c == ')' || c == '*' || c == '+' || c == '?' || c == '|')
         {
             bad = true;
             return node(ReNode::Empty);
@@ -401,11 +402,11 @@ struct ReParser
     int piece()
     {
         int a = atom();
-        while(*p == '*' || *p == '+' || *p == '?')
+        while (*p == '*' || *p == '+' || *p == '?')
         {
             const char q = *p++;
-            a = node(q == '*' ? ReNode::Star : q == '+' ? ReNode::Plus : ReNode::Quest, a);
-            if(*p == '?' && q != '?')
+            a            = node(q == '*' ? ReNode::Star : q == '+' ? ReNode::Plus : ReNode::Quest, a);
+            if (*p == '?' && q != '?')
             {
                 p++; // (lazy: the same lines match)
             }
@@ -416,10 +417,10 @@ struct ReParser
     int seq()
     {
         int s = -1;
-        while(*p && *p != '|' && *p != ')' && !bad)
+        while (*p && *p != '|' && *p != ')' && !bad)
         {
             const int x = piece();
-            s = s < 0 ? x : node(ReNode::Cat, s, x);
+            s           = s < 0 ? x : node(ReNode::Cat, s, x);
         }
         return s < 0 ? node(ReNode::Empty) : s;
     }
@@ -427,7 +428,7 @@ struct ReParser
     int alt()
     {
         int a = seq();
-        while(*p == '|' && !bad)
+        while (*p == '|' && !bad)
         {
             p++;
             a = node(ReNode::Alt, a, seq());
@@ -440,35 +441,46 @@ int reEmit(Regex& re, ReInst::Op op, int x = 0, int y = 0, unsigned char c = 0)
 {
     ReInst i;
     i.op = op;
-    i.x = x;
-    i.y = y;
-    i.c = c;
+    i.x  = x;
+    i.y  = y;
+    i.c  = c;
     re.prog.pushBack(i);
     return static_cast<int>(re.prog.size()) - 1;
 }
 
 void reCompile(Regex& re, int n)
 {
-    const ReNode nd = re.nodes[n]; // (a copy: emitting grows other vectors, not this one, but stay simple)
-    const int here = static_cast<int>(re.prog.size());
-    switch(nd.kind)
+    const ReNode nd   = re.nodes[n]; // (a copy: emitting grows other vectors, not this one, but stay simple)
+    const int    here = static_cast<int>(re.prog.size());
+    switch (nd.kind)
     {
-        case ReNode::Lit: reEmit(re, ReInst::Char, 0, 0, nd.c); break;
-        case ReNode::Dot: reEmit(re, ReInst::Any); break;
-        case ReNode::Cls: reEmit(re, ReInst::Class, nd.a); break;
-        case ReNode::Bol: reEmit(re, ReInst::Bol); break;
-        case ReNode::Eol: reEmit(re, ReInst::Eol); break;
-        case ReNode::Empty: break;
+        case ReNode::Lit:
+            reEmit(re, ReInst::Char, 0, 0, nd.c);
+            break;
+        case ReNode::Dot:
+            reEmit(re, ReInst::Any);
+            break;
+        case ReNode::Cls:
+            reEmit(re, ReInst::Class, nd.a);
+            break;
+        case ReNode::Bol:
+            reEmit(re, ReInst::Bol);
+            break;
+        case ReNode::Eol:
+            reEmit(re, ReInst::Eol);
+            break;
+        case ReNode::Empty:
+            break;
         case ReNode::Cat:
             reCompile(re, nd.a);
             reCompile(re, nd.b);
             break;
         case ReNode::Alt:
         {
-            const int split = reEmit(re, ReInst::Split);
+            const int split  = reEmit(re, ReInst::Split);
             re.prog[split].x = split + 1;
             reCompile(re, nd.a);
-            const int jmp = reEmit(re, ReInst::Jmp);
+            const int jmp    = reEmit(re, ReInst::Jmp);
             re.prog[split].y = static_cast<int>(re.prog.size());
             reCompile(re, nd.b);
             re.prog[jmp].x = static_cast<int>(re.prog.size());
@@ -476,7 +488,7 @@ void reCompile(Regex& re, int n)
         }
         case ReNode::Star:
         {
-            const int split = reEmit(re, ReInst::Split);
+            const int split  = reEmit(re, ReInst::Split);
             re.prog[split].x = split + 1;
             reCompile(re, nd.a);
             reEmit(re, ReInst::Jmp, split);
@@ -486,13 +498,13 @@ void reCompile(Regex& re, int n)
         case ReNode::Plus:
         {
             reCompile(re, nd.a);
-            const int split = reEmit(re, ReInst::Split, here);
+            const int split  = reEmit(re, ReInst::Split, here);
             re.prog[split].y = split + 1;
             break;
         }
         case ReNode::Quest:
         {
-            const int split = reEmit(re, ReInst::Split);
+            const int split  = reEmit(re, ReInst::Split);
             re.prog[split].x = split + 1;
             reCompile(re, nd.a);
             re.prog[split].y = static_cast<int>(re.prog.size());
@@ -503,11 +515,11 @@ void reCompile(Regex& re, int n)
 
 void reBuild(Regex& re, const char* pattern)
 {
-    re = Regex{};
+    re      = Regex{};
     re.text = za::String{pattern};
-    ReParser parser{re, pattern};
+    ReParser  parser{re, pattern};
     const int root = parser.alt();
-    if(parser.bad || *parser.p)
+    if (parser.bad || *parser.p)
     {
         return; // (plain text)
     }
@@ -520,13 +532,13 @@ void reBuild(Regex& re, const char* pattern)
 // Backtracking (the patterns and lines are short); `budget` stops a pathological pattern.
 [[nodiscard]] bool reRun(const Regex& re, int pc, const unsigned char* s, int sp, int len, int& budget)
 {
-    while(budget-- > 0)
+    while (budget-- > 0)
     {
         const ReInst& in = re.prog[pc];
-        switch(in.op)
+        switch (in.op)
         {
             case ReInst::Char:
-                if(sp >= len || reLower(s[sp]) != in.c)
+                if (sp >= len || reLower(s[sp]) != in.c)
                 {
                     return false;
                 }
@@ -534,7 +546,7 @@ void reBuild(Regex& re, const char* pattern)
                 pc++;
                 break;
             case ReInst::Any:
-                if(sp >= len)
+                if (sp >= len)
                 {
                     return false;
                 }
@@ -542,7 +554,7 @@ void reBuild(Regex& re, const char* pattern)
                 pc++;
                 break;
             case ReInst::Class:
-                if(sp >= len || !re.classes[in.x].in[s[sp]])
+                if (sp >= len || !re.classes[in.x].in[s[sp]])
                 {
                     return false;
                 }
@@ -550,28 +562,31 @@ void reBuild(Regex& re, const char* pattern)
                 pc++;
                 break;
             case ReInst::Split:
-                if(reRun(re, in.x, s, sp, len, budget))
+                if (reRun(re, in.x, s, sp, len, budget))
                 {
                     return true;
                 }
                 pc = in.y;
                 break;
-            case ReInst::Jmp: pc = in.x; break;
+            case ReInst::Jmp:
+                pc = in.x;
+                break;
             case ReInst::Bol:
-                if(sp != 0)
+                if (sp != 0)
                 {
                     return false;
                 }
                 pc++;
                 break;
             case ReInst::Eol:
-                if(sp != len)
+                if (sp != len)
                 {
                     return false;
                 }
                 pc++;
                 break;
-            case ReInst::Match: return true;
+            case ReInst::Match:
+                return true;
         }
     }
     return false;
@@ -579,20 +594,20 @@ void reBuild(Regex& re, const char* pattern)
 
 [[nodiscard]] bool reSearch(const Regex& re, const char* line)
 {
-    if(re.plain)
+    if (re.plain)
     {
         return ZA_STRSTR(line, re.text.cStr()) != nullptr;
     }
-    const auto* s = reinterpret_cast<const unsigned char*>(line);
-    int len = static_cast<int>(ZA_STRLEN(line));
-    while(len > 0 && (s[len - 1] == '\r' || s[len - 1] == '\n'))
+    const auto* s   = reinterpret_cast<const unsigned char*>(line);
+    int         len = static_cast<int>(ZA_STRLEN(line));
+    while (len > 0 && (s[len - 1] == '\r' || s[len - 1] == '\n'))
     {
         len--;
     }
     int budget = 200000;
-    for(int start = 0; start <= len; start++)
+    for (int start = 0; start <= len; start++)
     {
-        if(reRun(re, 0, s, start, len, budget))
+        if (reRun(re, 0, s, start, len, budget))
         {
             return true;
         }
@@ -602,14 +617,14 @@ void reBuild(Regex& re, const char* pattern)
 
 struct QuitOn
 {
-    bool armed{false};
-    bool matched{false};
-    Regex re;
+    bool       armed{false};
+    bool       matched{false};
+    Regex      re;
     za::String line; // the console's line so far
     // vr_waitquiton
-    bool holding{false};
-    int left{0};     // ticks it may still hold
-    za::String held; // the commands after it
+    bool       holding{false};
+    int        left{0}; // ticks it may still hold
+    za::String held;    // the commands after it
 };
 QuitOn quitOn;
 
@@ -623,23 +638,23 @@ void quitOnDisarm()
 [[nodiscard]] za::String argsAfter(int skip)
 {
     const char* rest = Cmd_Args();
-    for(int i = 0; i < skip; i++)
+    for (int i = 0; i < skip; i++)
     {
-        while(*rest == ' ')
+        while (*rest == ' ')
         {
             rest++;
         }
-        while(*rest && *rest != ' ')
+        while (*rest && *rest != ' ')
         {
             rest++;
         }
     }
-    while(*rest == ' ')
+    while (*rest == ' ')
     {
         rest++;
     }
     za::String text{rest};
-    if(text.size() >= 2 && text[0] == '"' && text[text.size() - 1] == '"')
+    if (text.size() >= 2 && text[0] == '"' && text[text.size() - 1] == '"')
     {
         text = za::String{text.substrByPosLen(1, text.size() - 2)};
     }
@@ -649,7 +664,7 @@ void quitOnDisarm()
 void quitOn_f()
 {
     quitOnDisarm();
-    if(Cmd_Argc() < 2)
+    if (Cmd_Argc() < 2)
     {
         return; // (no pattern: off)
     }
@@ -660,7 +675,7 @@ void quitOn_f()
 
 void reset_f()
 {
-    if(!snapshot.taken)
+    if (!snapshot.taken)
     {
         Con_Printf("vr_test_reset: no vr_test_snapshot taken: the cvars stay as they are\n");
     }
@@ -671,7 +686,7 @@ void reset_f()
     releaseButtons();
     resetMockState();
     flatsight::testReset(); // (the ironsight's toggle, vr_flat_aim's: a button that is not a +command)
-    srand(1); // (the client's effects' rand(): as a new game's, which never seeds it)
+    srand(1);               // (the client's effects' rand(): as a new game's, which never seeds it)
     quitOnDisarm();
 }
 
@@ -686,49 +701,53 @@ enum class WaitKind
 struct Wait
 {
     WaitKind kind{WaitKind::None};
-    int left{0};   // frames it may still wait
-    int frames{0}; // its budget
+    int      left{0};   // frames it may still wait
+    int      frames{0}; // its budget
     // vr_waituntil
     za::String cvar, op, value;
     // vr_waitprint
     za::String text;
     za::String line; // the console's line so far (since the last newline)
-    bool printed{false};
-    bool lineCounted{false}; // (this line already counted)
-    int seen{0};             // lines holding the text so far
-    int need{1};             // lines wanted (<frames>x<count>)
+    bool       printed{false};
+    bool       lineCounted{false}; // (this line already counted)
+    int        seen{0};            // lines holding the text so far
+    int        need{1};            // lines wanted (<frames>x<count>)
 };
 Wait waiting;
 
 [[nodiscard]] bool numeric(const char* s, double& out)
 {
     char* end = nullptr;
-    out = strtod(s, &end);
+    out       = strtod(s, &end);
     return end != s && *end == 0;
 }
 
 // vr_waituntil's condition now; false with a message when it can't be read.
 [[nodiscard]] bool cvarHolds(bool& ok)
 {
-    ok = true;
+    ok                = true;
     const cvar_t* var = Cvar_FindVar(waiting.cvar.cStr());
-    if(!var)
+    if (!var)
     {
         ok = false;
         return false;
     }
-    const char* op = waiting.op.cStr();
-    double want = 0.0, have = 0.0;
-    if(numeric(waiting.value.cStr(), want) && numeric(var->string, have))
+    const char* op   = waiting.op.cStr();
+    double      want = 0.0, have = 0.0;
+    if (numeric(waiting.value.cStr(), want) && numeric(var->string, have))
     {
-        return !ZA_STRCMP(op, "==") ? have == want : !ZA_STRCMP(op, "!=") ? have != want : !ZA_STRCMP(op, "<") ? have < want
-             : !ZA_STRCMP(op, "<=") ? have <= want : !ZA_STRCMP(op, ">") ? have > want : have >= want;
+        return !ZA_STRCMP(op, "==")   ? have == want
+               : !ZA_STRCMP(op, "!=") ? have != want
+               : !ZA_STRCMP(op, "<")  ? have < want
+               : !ZA_STRCMP(op, "<=") ? have <= want
+               : !ZA_STRCMP(op, ">")  ? have > want
+                                      : have >= want;
     }
-    if(!ZA_STRCMP(op, "=="))
+    if (!ZA_STRCMP(op, "=="))
     {
         return !ZA_STRCMP(var->string, waiting.value.cStr());
     }
-    if(!ZA_STRCMP(op, "!="))
+    if (!ZA_STRCMP(op, "!="))
     {
         return ZA_STRCMP(var->string, waiting.value.cStr()) != 0;
     }
@@ -737,13 +756,13 @@ Wait waiting;
 
 [[nodiscard]] bool done()
 {
-    if(waiting.kind == WaitKind::Print)
+    if (waiting.kind == WaitKind::Print)
     {
         return waiting.printed;
     }
-    bool ok = true;
+    bool       ok    = true;
     const bool holds = cvarHolds(ok);
-    if(!ok)
+    if (!ok)
     {
         Con_Printf("vr_waituntil: no cvar \"%s\": not waiting\n", waiting.cvar.cStr());
         return true;
@@ -754,23 +773,30 @@ Wait waiting;
 // The wait's frame: over (the script goes on now), or another frame (this command again after the next tick).
 void step()
 {
-    if(done())
+    if (done())
     {
         waiting.kind = WaitKind::None;
         return;
     }
-    if(waiting.left <= 0)
+    if (waiting.left <= 0)
     {
-        if(waiting.kind == WaitKind::Print)
+        if (waiting.kind == WaitKind::Print)
         {
-            Con_Printf("vr_waitprint: timed out after %d frames waiting for \"%s\" (%d of %d lines)\n", waiting.frames,
-                waiting.text.cStr(), waiting.seen, waiting.need);
+            Con_Printf("vr_waitprint: timed out after %d frames waiting for \"%s\" (%d of %d lines)\n",
+                       waiting.frames,
+                       waiting.text.cStr(),
+                       waiting.seen,
+                       waiting.need);
         }
         else
         {
             const cvar_t* var = Cvar_FindVar(waiting.cvar.cStr());
-            Con_Printf("vr_waituntil: timed out after %d frames (%s %s %s; it is %s)\n", waiting.frames, waiting.cvar.cStr(),
-                waiting.op.cStr(), waiting.value.cStr(), var ? var->string : "?");
+            Con_Printf("vr_waituntil: timed out after %d frames (%s %s %s; it is %s)\n",
+                       waiting.frames,
+                       waiting.cvar.cStr(),
+                       waiting.op.cStr(),
+                       waiting.value.cStr(),
+                       var ? var->string : "?");
         }
         waiting.kind = WaitKind::None;
         return;
@@ -783,58 +809,60 @@ void step()
 void waitUntil_f()
 {
     static constexpr const char* ops[] = {"==", "!=", "<", "<=", ">", ">="};
-    bool opOk = false;
-    if(Cmd_Argc() == 5)
+    bool                         opOk  = false;
+    if (Cmd_Argc() == 5)
     {
-        for(const char* o : ops)
+        for (const char* o : ops)
         {
             opOk = opOk || !ZA_STRCMP(Cmd_Argv(2), o);
         }
     }
-    if(!opOk)
+    if (!opOk)
     {
-        Con_Printf("vr_waituntil <cvar> <== | != | < | <= | > | >=> <value> <frames>: waits (as \"wait\" does, a tick a "
-                   "frame) until the cvar compares so, at most <frames>\n");
+        Con_Printf(
+            "vr_waituntil <cvar> <== | != | < | <= | > | >=> <value> <frames>: waits (as \"wait\" does, a tick a "
+            "frame) until the cvar compares so, at most <frames>\n");
         return;
     }
-    waiting = Wait{};
-    waiting.kind = WaitKind::Cvar;
-    waiting.cvar = za::String{Cmd_Argv(1)};
-    waiting.op = za::String{Cmd_Argv(2)};
-    waiting.value = za::String{Cmd_Argv(3)};
+    waiting        = Wait{};
+    waiting.kind   = WaitKind::Cvar;
+    waiting.cvar   = za::String{Cmd_Argv(1)};
+    waiting.op     = za::String{Cmd_Argv(2)};
+    waiting.value  = za::String{Cmd_Argv(3)};
     waiting.frames = waiting.left = Q_atoi(Cmd_Argv(4));
     step();
 }
 
 void waitPrint_f()
 {
-    if(Cmd_Argc() < 3)
+    if (Cmd_Argc() < 3)
     {
-        Con_Printf("vr_waitprint <frames>[x<count>] <text...>: waits (as \"wait\" does, a tick a frame) until the console prints a "
-                   "line holding the text (x<count>: that many lines), at most <frames>\n");
+        Con_Printf(
+            "vr_waitprint <frames>[x<count>] <text...>: waits (as \"wait\" does, a tick a frame) until the console prints a "
+            "line holding the text (x<count>: that many lines), at most <frames>\n");
         return;
     }
-    waiting = Wait{};
-    waiting.kind = WaitKind::Print;
+    waiting        = Wait{};
+    waiting.kind   = WaitKind::Print;
     waiting.frames = waiting.left = Q_atoi(Cmd_Argv(1));
-    const char* times = ZA_STRCHR(Cmd_Argv(1), 'x'); // <frames>x<count>: that many lines holding it
-    waiting.need = times ? za::max(1, Q_atoi(times + 1)) : 1;
+    const char* times             = ZA_STRCHR(Cmd_Argv(1), 'x'); // <frames>x<count>: that many lines holding it
+    waiting.need                  = times ? za::max(1, Q_atoi(times + 1)) : 1;
     // The text: the rest of the line after the frames (its words as typed; quotes around it dropped).
     const char* rest = Cmd_Args();
-    while(*rest == ' ')
+    while (*rest == ' ')
     {
         rest++;
     }
-    while(*rest && *rest != ' ')
+    while (*rest && *rest != ' ')
     {
         rest++;
     }
-    while(*rest == ' ')
+    while (*rest == ' ')
     {
         rest++;
     }
     za::String text{rest};
-    if(text.size() >= 2 && text[0] == '"' && text[text.size() - 1] == '"')
+    if (text.size() >= 2 && text[0] == '"' && text[text.size() - 1] == '"')
     {
         text = za::String{text.substrByPosLen(1, text.size() - 2)};
     }
@@ -850,17 +878,18 @@ void waitPrint_f()
 void waitQuitOn_f()
 {
     const bool waitMode = Cmd_Argc() == 3 && !q_strcasecmp(Cmd_Argv(2), "wait");
-    if(Cmd_Argc() != 2 && !waitMode)
+    if (Cmd_Argc() != 2 && !waitMode)
     {
-        Con_Printf("vr_waitquiton <ticks> [wait]: holds the commands after it until a console line since vr_test_quiton "
-                   "matched its pattern, at most <ticks> server ticks (as \"wait\" counts); \"wait\": waits as <ticks> "
-                   "\"wait\"s would, ended early by the match\n");
+        Con_Printf(
+            "vr_waitquiton <ticks> [wait]: holds the commands after it until a console line since vr_test_quiton "
+            "matched its pattern, at most <ticks> server ticks (as \"wait\" counts); \"wait\": waits as <ticks> "
+            "\"wait\"s would, ended early by the match\n");
         return;
     }
-    if(waitMode)
+    if (waitMode)
     {
         const int left = Q_atoi(Cmd_Argv(1));
-        if(quitOn.matched || left <= 0)
+        if (quitOn.matched || left <= 0)
         {
             return;
         }
@@ -868,19 +897,19 @@ void waitQuitOn_f()
         cmd_wait = true;
         return;
     }
-    if(!quitOn.armed || quitOn.matched || quitOn.holding)
+    if (!quitOn.armed || quitOn.matched || quitOn.holding)
     {
         return;
     }
     quitOn.held = za::String{Cbuf_PendingText(), static_cast<za::SizeT>(Cbuf_Pending())};
     Cbuf_DropPending();
     quitOn.holding = true;
-    quitOn.left = Q_atoi(Cmd_Argv(1));
+    quitOn.left    = Q_atoi(Cmd_Argv(1));
 }
 
 void waitContinue_f()
 {
-    if(waiting.kind != WaitKind::None)
+    if (waiting.kind != WaitKind::None)
     {
         step();
     }
@@ -903,15 +932,15 @@ void registerCommands()
 
 extern "C" void VR_TestConsolePrint(const char* text)
 {
+    using qvr::testbatch::quitOn;
     using qvr::testbatch::waiting;
     using qvr::testbatch::WaitKind;
-    using qvr::testbatch::quitOn;
     qvr::seat::playTestPrint(text);
-    if(quitOn.armed && !quitOn.matched)
+    if (quitOn.armed && !quitOn.matched)
     {
-        for(const char* p = text; *p && !quitOn.matched; p++)
+        for (const char* p = text; *p && !quitOn.matched; p++)
         {
-            if(*p == '\n')
+            if (*p == '\n')
             {
                 quitOn.matched = qvr::testbatch::reSearch(quitOn.re, quitOn.line.cStr());
                 quitOn.line.clear();
@@ -920,27 +949,27 @@ extern "C" void VR_TestConsolePrint(const char* text)
             quitOn.line += *p;
         }
     }
-    if(waiting.kind != WaitKind::Print || waiting.printed)
+    if (waiting.kind != WaitKind::Print || waiting.printed)
     {
         return;
     }
-    for(const char* p = text; *p; p++)
+    for (const char* p = text; *p; p++)
     {
-        if(*p == '\n')
+        if (*p == '\n')
         {
             waiting.line.clear();
             waiting.lineCounted = false;
             continue;
         }
-        if(waiting.lineCounted)
+        if (waiting.lineCounted)
         {
             continue; // (a line counts once)
         }
         waiting.line += *p;
-        if(waiting.line.size() >= waiting.text.size() && ZA_STRSTR(waiting.line.cStr(), waiting.text.cStr()))
+        if (waiting.line.size() >= waiting.text.size() && ZA_STRSTR(waiting.line.cStr(), waiting.text.cStr()))
         {
             waiting.lineCounted = true;
-            if(++waiting.seen >= waiting.need)
+            if (++waiting.seen >= waiting.need)
             {
                 waiting.printed = true;
                 return;
@@ -952,7 +981,7 @@ extern "C" void VR_TestConsolePrint(const char* text)
 extern "C" void VR_TestTick(void)
 {
     using qvr::testbatch::quitOn;
-    if(!quitOn.holding || (!quitOn.matched && quitOn.left-- > 0))
+    if (!quitOn.holding || (!quitOn.matched && quitOn.left-- > 0))
     {
         return;
     }

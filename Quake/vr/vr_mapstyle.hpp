@@ -14,20 +14,20 @@ namespace qvr::mapstyle
 {
 enum class Style : int
 {
-    Unknown = 0,
-    Base = 1,     // tech, comp, plat panels (E1)
+    Unknown  = 0,
+    Base     = 1, // tech, comp, plat panels (E1)
     Medieval = 2, // wbrick, wizmet, city, wood (castles)
-    Runic = 3,    // rune, wizard, skill, metal (E2-E4's runic metal)
-    Water = 4,
-    Slime = 5,
-    Lava = 6,
-    Count = 7
+    Runic    = 3, // rune, wizard, skill, metal (E2-E4's runic metal)
+    Water    = 4,
+    Slime    = 5,
+    Lava     = 6,
+    Count    = 7
 };
 
 inline constexpr float cellSize = 512.f;
 
 // A texture's style (Unknown: sky, clip, triggers, anything the rules don't name).
-[[nodiscard]] Style ofTexture(const char* texture);
+[[nodiscard]] Style       ofTexture(const char* texture);
 [[nodiscard]] const char* name(Style s);
 // The style of the area round `p` on the server's map (Unknown: no map, nothing there).
 [[nodiscard]] Style at(const glm::vec3& p);

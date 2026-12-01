@@ -43,12 +43,12 @@ struct Muzzle
     glm::vec3 fwd{1.f, 0.f, 0.f};
     glm::vec3 up{0.f, 0.f, 1.f};
     glm::vec3 drift{0.f};
-    float gunLength{0.f};
+    float     gunLength{0.f};
     float ssgOpen{0.f}; // the super shotgun broken open: degrees its barrels are turned down (`at`, `fwd`, `up` with them)
     // The gun as drawn, for points of its model (the nail pistol's vents, a rocket launcher's exhaust): your hand's
     // view entity, else an armed grunt's held weapon's entity; neither for a monster's own gun.
     const view::ViewEntity* view{nullptr};
-    const entity_t* gun{nullptr};
+    const entity_t*         gun{nullptr};
 };
 
 // The weapon id a gun model is drawn with (our weapons' models by name, an AD gun variant's), else -1.
@@ -59,8 +59,8 @@ struct Muzzle
 
 // A shot by weapon `wid` out of `m`. `shooter`: 0, 1 your hands, else the monster's entity (its fire rate's key).
 // `adBurst`: an AD gun's own sparks and backblast made already (vr_weaponfx.cpp adGunBurst): not again. `ports`: the
-// gun throws casings out of its port itself (vr_shells.cpp: its port's puff then), else a shotgun's puff now. `slot`: the
-// weapon settings' slot whose Gunfire multipliers apply (Weapon Offsets > Effects; -1: the weapon id's, if any).
+// gun throws casings out of its port itself (vr_shells.cpp: its port's puff then), else a shotgun's puff now. `slot`:
+// the weapon settings' slot whose Gunfire multipliers apply (Weapon Offsets > Effects; -1: the weapon id's, if any).
 void shot(int wid, const Muzzle& m, int shooter, bool adBurst, bool ports, int slot = -1);
 
 // The barrel drawn weapon `w` fires out of on its drawn frame (the nailguns: their firing frames 1..8): its number, its
@@ -69,16 +69,16 @@ int firingBarrelOf(const view::ViewEntity& w, glm::vec3& at);
 
 // Your hand `hand` fired (vr_weaponfx.cpp): its particles at its drawn muzzle at the next handFrame.
 void playerFired(int hand);
-// Once a frame, each hand's drawn weapon `w` (vr_weaponfx.cpp frame; `slot` its weapon settings, -1 none): its shot due,
-// its barrel's heat.
+// Once a frame, each hand's drawn weapon `w` (vr_weaponfx.cpp frame; `slot` its weapon settings, -1 none): its shot
+// due, its barrel's heat.
 void handFrame(int hand, const view::ViewEntity& w, int slot);
 // Your hand `hand`'s barrel's heat if it holds weapon settings `slot` (else all 0): drawn on the gun's barrel by
 // vr_hotblade.cpp (the incandescent blades' glow on the model's own surface, and their light).
 struct BarrelHeat
 {
-    float heat{0.f};  // 0 cold .. 1 full
-    float share{0.f}; // of the glow's range: 0 at heat 0.15 (none below) .. 1 full
-    float glow{0.f};  // its glow's strength: share x Heat Glow Strength
+    float     heat{0.f};  // 0 cold .. 1 full
+    float     share{0.f}; // of the glow's range: 0 at heat 0.15 (none below) .. 1 full
+    float     glow{0.f};  // its glow's strength: share x Heat Glow Strength
     glm::vec3 color{0.f}; // a dull red deepening to orange as it heats
 };
 [[nodiscard]] BarrelHeat barrelHeat(int hand, int slot);
@@ -92,8 +92,8 @@ void enemyFired(int ent, const qmodel_t* model, int wid, const Muzzle& m);
 // Another player's shot (syncfix2): its sparks and smoke at his copy's weapon `w` (of slot `slot`), as a monster's
 // (vr_gunfx_enemies), from its drawn muzzle as yours; his barrel in `hand` heats as yours would (syncfix5: otherBarrelHeat).
 void otherFired(int ent, const view::ViewEntity& w, int slot, int hand);
-// (syncfix5) Player `ent`'s barrel in `hand` if it holds weapon settings `slot` (else all 0): heated by his shots as they
-// come (QVR_SVC_FIRED), cooling as yours; lit and glowing on his copy's gun by vr_hotblade.cpp as yours are.
+// (syncfix5) Player `ent`'s barrel in `hand` if it holds weapon settings `slot` (else all 0): heated by his shots as
+// they come (QVR_SVC_FIRED), cooling as yours; lit and glowing on his copy's gun by vr_hotblade.cpp as yours are.
 [[nodiscard]] BarrelHeat otherBarrelHeat(int ent, int hand, int slot);
 
 // A casing thrown out of a shotgun's port at `at` going `dir` (vr_shells.cpp): the port's quick puff (`hot`: a flick

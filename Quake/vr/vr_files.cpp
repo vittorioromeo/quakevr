@@ -26,11 +26,11 @@
 #include <sys/stat.h>
 
 #ifdef _WIN32
-#include "q_windows.h"
-#include <io.h>
+    #include "q_windows.h"
+    #include <io.h>
 #else
-#include <sys/statvfs.h>
-#include <unistd.h>
+    #include <sys/statvfs.h>
+    #include <unistd.h>
 #endif
 
 extern "C" void VR_FileCacheForget(); // vr_fscache.cpp
@@ -52,7 +52,7 @@ namespace
 bool removeDirectory(const char* path)
 {
 #ifdef _WIN32
-    wchar_t w[MAX_PATH];
+    wchar_t    w[MAX_PATH];
     const bool removed = wide(path, w) && RemoveDirectoryW(w) != 0;
 #else
     const bool removed = rmdir(path) == 0;
@@ -67,22 +67,22 @@ bool readWhole(const char* path, const char* mode, Vector& out)
 {
     out.clear();
     FILE* f = Sys_fopen(path, mode);
-    if(!f)
+    if (!f)
     {
         return false;
     }
     char chunk[16384];
     bool ok = true;
-    for(;;)
+    for (;;)
     {
         const za::SizeT n = fread(chunk, 1, sizeof(chunk), f);
-        if(n > 0)
+        if (n > 0)
         {
             const za::SizeT at = out.size();
             out.resize(at + n);
             ZA_MEMCPY(out.data() + at, chunk, n);
         }
-        if(n < sizeof(chunk))
+        if (n < sizeof(chunk))
         {
             ok = !ferror(f);
             break;
@@ -95,11 +95,11 @@ bool readWhole(const char* path, const char* mode, Vector& out)
 bool writeWhole(const char* path, const char* mode, const void* data, za::SizeT size)
 {
     FILE* f = Sys_fopen(path, mode);
-    if(!f)
+    if (!f)
     {
         return false;
     }
-    const bool wrote = size == 0 || fwrite(data, 1, size, f) == size;
+    const bool wrote  = size == 0 || fwrite(data, 1, size, f) == size;
     const bool closed = fclose(f) == 0;
     return wrote && closed;
 }
@@ -121,7 +121,7 @@ bool readText(const char* path, za::String& out, Mode mode)
     za::Vector<char> bytes;
     const bool ok = readWhole(path, mode == Mode::Text ? "r" : "rb", bytes); // (text mode: CR LF read as LF on Windows)
     out.clear();
-    if(!bytes.empty())
+    if (!bytes.empty())
     {
         out.append(bytes.data(), bytes.size());
     }
@@ -140,19 +140,19 @@ bool writeText(const char* path, za::StringView text)
 
 bool createDirectories(const char* path)
 {
-    if(isDirectory(path))
+    if (isDirectory(path))
     {
         return true;
     }
     // Each level from the first, as std::filesystem::create_directories makes them (Sys_mkdir: the one level).
-    za::String level;
+    za::String           level;
     const za::StringView p{path};
-    for(za::SizeT i = 0; i <= p.size(); i++)
+    for (za::SizeT i = 0; i <= p.size(); i++)
     {
-        if(i == p.size() || p[i] == '/' || p[i] == '\\')
+        if (i == p.size() || p[i] == '/' || p[i] == '\\')
         {
             level = za::String{p.substrByPosLen(0, i)};
-            if(!level.empty() && !(level.size() == 2 && level[1] == ':') && !isDirectory(level.cStr()))
+            if (!level.empty() && !(level.size() == 2 && level[1] == ':') && !isDirectory(level.cStr()))
             {
                 // Not Sys_mkdir: it ends the game (Sys_Error) when it cannot, e.g. a file of that name is in the way,
                 // and this is called from worker threads (the map installer). A failure is the caller's to report:
@@ -186,7 +186,7 @@ bool isFile(const char* path)
 
 bool remove(const char* path)
 {
-    if(isDirectory(path))
+    if (isDirectory(path))
     {
         return removeDirectory(path);
     }
@@ -195,11 +195,11 @@ bool remove(const char* path)
 
 bool removeAll(const char* path)
 {
-    if(isDirectory(path))
+    if (isDirectory(path))
     {
         za::Vector<za::String> entries;
         forEachEntry(path, [&](const char* name, bool) { entries.pushBack(za::String{path} + "/" + name); });
-        for(const za::String& e : entries)
+        for (const za::String& e : entries)
         {
             removeAll(e.cStr());
         }
@@ -215,9 +215,9 @@ bool rename(const char* from, const char* to)
 
 void forEachEntry(const char* dir, za::FunctionRef<void(const char* name, bool isDirectory)> f)
 {
-    for(findfile_t* find = Sys_FindFirst(dir, nullptr); find; find = Sys_FindNext(find))
+    for (findfile_t* find = Sys_FindFirst(dir, nullptr); find; find = Sys_FindNext(find))
     {
-        if(!ZA_STRCMP(find->name, ".") || !ZA_STRCMP(find->name, ".."))
+        if (!ZA_STRCMP(find->name, ".") || !ZA_STRCMP(find->name, ".."))
         {
             continue;
         }
@@ -228,60 +228,60 @@ void forEachEntry(const char* dir, za::FunctionRef<void(const char* name, bool i
 za::I64 lastWriteTime(const char* path)
 {
 #ifdef _WIN32
-    wchar_t w[MAX_PATH];
+    wchar_t                   w[MAX_PATH];
     WIN32_FILE_ATTRIBUTE_DATA data;
-    if(!wide(path, w) || !GetFileAttributesExW(w, GetFileExInfoStandard, &data))
+    if (!wide(path, w) || !GetFileAttributesExW(w, GetFileExInfoStandard, &data))
     {
         return 0;
     }
-    return static_cast<za::I64>((static_cast<za::U64>(data.ftLastWriteTime.dwHighDateTime) << 32) |
-                                data.ftLastWriteTime.dwLowDateTime);
+    return static_cast<za::I64>(
+        (static_cast<za::U64>(data.ftLastWriteTime.dwHighDateTime) << 32) | data.ftLastWriteTime.dwLowDateTime);
 #else
     struct stat st;
-    if(stat(path, &st) != 0)
+    if (stat(path, &st) != 0)
     {
         return 0;
     }
-#ifdef __APPLE__
+    #ifdef __APPLE__
     return static_cast<za::I64>(st.st_mtimespec.tv_sec) * 1000000000 + st.st_mtimespec.tv_nsec;
-#else
+    #else
     return static_cast<za::I64>(st.st_mtim.tv_sec) * 1000000000 + st.st_mtim.tv_nsec;
-#endif
+    #endif
 #endif
 }
 
 bool identity(FILE* f, Identity& out)
 {
     out = Identity{};
-    if(!f)
+    if (!f)
     {
         return false;
     }
 #ifdef _WIN32
-    const HANDLE h = reinterpret_cast<HANDLE>(_get_osfhandle(_fileno(f)));
+    const HANDLE               h = reinterpret_cast<HANDLE>(_get_osfhandle(_fileno(f)));
     BY_HANDLE_FILE_INFORMATION info;
-    if(h == INVALID_HANDLE_VALUE || !GetFileInformationByHandle(h, &info))
+    if (h == INVALID_HANDLE_VALUE || !GetFileInformationByHandle(h, &info))
     {
         return false;
     }
-    out.volume = info.dwVolumeSerialNumber;
-    out.index = (static_cast<za::U64>(info.nFileIndexHigh) << 32) | info.nFileIndexLow;
-    out.writeTime = static_cast<za::I64>((static_cast<za::U64>(info.ftLastWriteTime.dwHighDateTime) << 32) |
-                                         info.ftLastWriteTime.dwLowDateTime);
+    out.volume    = info.dwVolumeSerialNumber;
+    out.index     = (static_cast<za::U64>(info.nFileIndexHigh) << 32) | info.nFileIndexLow;
+    out.writeTime = static_cast<za::I64>(
+        (static_cast<za::U64>(info.ftLastWriteTime.dwHighDateTime) << 32) | info.ftLastWriteTime.dwLowDateTime);
     out.size = (static_cast<za::U64>(info.nFileSizeHigh) << 32) | info.nFileSizeLow;
 #else
     struct stat st;
-    if(fstat(fileno(f), &st) != 0)
+    if (fstat(fileno(f), &st) != 0)
     {
         return false;
     }
     out.volume = static_cast<za::U64>(st.st_dev);
-    out.index = static_cast<za::U64>(st.st_ino);
-#ifdef __APPLE__
+    out.index  = static_cast<za::U64>(st.st_ino);
+    #ifdef __APPLE__
     out.writeTime = static_cast<za::I64>(st.st_mtimespec.tv_sec) * 1000000000 + st.st_mtimespec.tv_nsec;
-#else
+    #else
     out.writeTime = static_cast<za::I64>(st.st_mtim.tv_sec) * 1000000000 + st.st_mtim.tv_nsec;
-#endif
+    #endif
     out.size = static_cast<za::U64>(st.st_size);
 #endif
     return true;
@@ -290,9 +290,9 @@ bool identity(FILE* f, Identity& out)
 za::U64 fileSize(const char* path)
 {
 #ifdef _WIN32
-    wchar_t w[MAX_PATH];
+    wchar_t                   w[MAX_PATH];
     WIN32_FILE_ATTRIBUTE_DATA data;
-    if(!wide(path, w) || !GetFileAttributesExW(w, GetFileExInfoStandard, &data) ||
+    if (!wide(path, w) || !GetFileAttributesExW(w, GetFileExInfoStandard, &data) ||
         (data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
     {
         return 0;
@@ -300,7 +300,7 @@ za::U64 fileSize(const char* path)
     return (static_cast<za::U64>(data.nFileSizeHigh) << 32) | data.nFileSizeLow;
 #else
     struct stat st;
-    if(stat(path, &st) != 0 || !S_ISREG(st.st_mode))
+    if (stat(path, &st) != 0 || !S_ISREG(st.st_mode))
     {
         return 0;
     }
@@ -311,9 +311,9 @@ za::U64 fileSize(const char* path)
 bool freeSpace(const char* path, za::U64& out)
 {
 #ifdef _WIN32
-    wchar_t w[MAX_PATH];
+    wchar_t        w[MAX_PATH];
     ULARGE_INTEGER available;
-    if(!wide(path, w) || !GetDiskFreeSpaceExW(w, &available, nullptr, nullptr))
+    if (!wide(path, w) || !GetDiskFreeSpaceExW(w, &available, nullptr, nullptr))
     {
         return false;
     }
@@ -321,7 +321,7 @@ bool freeSpace(const char* path, za::U64& out)
     return true;
 #else
     struct statvfs st;
-    if(statvfs(path, &st) != 0)
+    if (statvfs(path, &st) != 0)
     {
         return false;
     }
@@ -342,12 +342,12 @@ namespace
 [[nodiscard]] bool nextWord(za::StringView& text, za::StringView& word)
 {
     za::SizeT i = 0;
-    while(i < text.size() && isSpace(text[i]))
+    while (i < text.size() && isSpace(text[i]))
     {
         i++;
     }
     za::SizeT j = i;
-    while(j < text.size() && !isSpace(text[j]))
+    while (j < text.size() && !isSpace(text[j]))
     {
         j++;
     }
@@ -361,20 +361,20 @@ template <typename T, typename Parse>
 bool nextNumber(za::StringView& text, bool& failed, T& value, Parse&& parse)
 {
     za::StringView word;
-    if(failed || !nextWord(text, word))
+    if (failed || !nextWord(text, word))
     {
         failed = true;
         return false;
     }
-    char buf[128];
+    char            buf[128];
     const za::SizeT n = za::min<za::SizeT>(word.size(), sizeof(buf) - 1);
     ZA_MEMCPY(buf, word.data(), n);
-    buf[n] = '\0';
-    char* end = buf;
-    const T v = parse(buf, &end);
-    if(end == buf)
+    buf[n]      = '\0';
+    char*   end = buf;
+    const T v   = parse(buf, &end);
+    if (end == buf)
     {
-        value = T{0};
+        value  = T{0};
         failed = true;
         return false;
     }
@@ -386,7 +386,7 @@ bool nextNumber(za::StringView& text, bool& failed, T& value, Parse&& parse)
 
 bool Words::next(za::StringView& word)
 {
-    if(failed_ || !nextWord(text_, word))
+    if (failed_ || !nextWord(text_, word))
     {
         failed_ = true;
         return false;
@@ -397,7 +397,7 @@ bool Words::next(za::StringView& word)
 bool Words::next(za::String& word)
 {
     za::StringView w;
-    if(!next(w))
+    if (!next(w))
     {
         return false;
     }
@@ -448,15 +448,16 @@ bool isRelative(za::StringView path)
 za::String absolute(za::StringView path)
 {
     za::String out;
-    if(isRelative(path))
+    if (isRelative(path))
     {
 #ifdef _WIN32
         wchar_t wcwd[MAX_PATH];
-        char cwd[MAX_PATH * 3];
-        if(GetCurrentDirectoryW(MAX_PATH, wcwd) && WideCharToMultiByte(CP_UTF8, 0, wcwd, -1, cwd, sizeof(cwd), nullptr, nullptr))
+        char    cwd[MAX_PATH * 3];
+        if (GetCurrentDirectoryW(MAX_PATH, wcwd) &&
+            WideCharToMultiByte(CP_UTF8, 0, wcwd, -1, cwd, sizeof(cwd), nullptr, nullptr))
 #else
         char cwd[4096];
-        if(getcwd(cwd, sizeof(cwd)))
+        if (getcwd(cwd, sizeof(cwd)))
 #endif
         {
             out = join(cwd, path);
@@ -477,7 +478,7 @@ za::String generic(za::StringView path)
 {
     za::String out{path};
 #ifdef _WIN32
-    for(char& c : out)
+    for (char& c : out)
     {
         c = c == '\\' ? '/' : c;
     }
@@ -490,30 +491,35 @@ za::String resolved(za::StringView path)
     const za::String abs = absolute(path);
 #ifdef _WIN32
     wchar_t wpath[MAX_PATH * 2];
-    if(!MultiByteToWideChar(CP_UTF8, 0, abs.cStr(), -1, wpath, MAX_PATH * 2))
+    if (!MultiByteToWideChar(CP_UTF8, 0, abs.cStr(), -1, wpath, MAX_PATH * 2))
     {
         return abs;
     }
-    const HANDLE h = CreateFileW(wpath, 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING,
-        FILE_FLAG_BACKUP_SEMANTICS, nullptr); // (a folder too)
-    if(h == INVALID_HANDLE_VALUE)
+    const HANDLE h = CreateFileW(wpath,
+                                 0,
+                                 FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                                 nullptr,
+                                 OPEN_EXISTING,
+                                 FILE_FLAG_BACKUP_SEMANTICS,
+                                 nullptr); // (a folder too)
+    if (h == INVALID_HANDLE_VALUE)
     {
         return abs;
     }
-    wchar_t wout[MAX_PATH * 2];
+    wchar_t     wout[MAX_PATH * 2];
     const DWORD n = GetFinalPathNameByHandleW(h, wout, MAX_PATH * 2, FILE_NAME_NORMALIZED);
     CloseHandle(h);
     char out[MAX_PATH * 6];
-    if(n == 0 || n >= MAX_PATH * 2 || !WideCharToMultiByte(CP_UTF8, 0, wout, -1, out, sizeof(out), nullptr, nullptr))
+    if (n == 0 || n >= MAX_PATH * 2 || !WideCharToMultiByte(CP_UTF8, 0, wout, -1, out, sizeof(out), nullptr, nullptr))
     {
         return abs;
     }
     const char* p = out;
-    if(ZA_STRNCMP(p, "\\\\?\\UNC\\", 8) == 0)
+    if (ZA_STRNCMP(p, "\\\\?\\UNC\\", 8) == 0)
     {
         return generic(za::String{"\\\\"} + (p + 8));
     }
-    if(ZA_STRNCMP(p, "\\\\?\\", 4) == 0)
+    if (ZA_STRNCMP(p, "\\\\?\\", 4) == 0)
     {
         p += 4;
     }
@@ -526,12 +532,12 @@ za::String resolved(za::StringView path)
 
 za::String join(za::StringView dir, za::StringView rest)
 {
-    if(!isRelative(rest) || dir.empty())
+    if (!isRelative(rest) || dir.empty())
     {
         return za::String{rest};
     }
     za::String out{dir};
-    if(!dir.endsWith('/') && !dir.endsWith('\\'))
+    if (!dir.endsWith('/') && !dir.endsWith('\\'))
     {
         out += '/';
     }
@@ -544,19 +550,19 @@ bool globMatch(za::StringView glob, za::StringView name)
     const auto lower = [](char c) { return c >= 'A' && c <= 'Z' ? static_cast<char>(c - 'A' + 'a') : c; };
     // Iterative wildcard matching: the last '*' remembered, backtracked to on a mismatch.
     za::SizeT g = 0, n = 0, star = za::StringView::nPos, mark = 0;
-    while(n < name.size())
+    while (n < name.size())
     {
-        if(g < glob.size() && (glob[g] == '?' || (glob[g] != '*' && lower(glob[g]) == lower(name[n]))))
+        if (g < glob.size() && (glob[g] == '?' || (glob[g] != '*' && lower(glob[g]) == lower(name[n]))))
         {
             g++;
             n++;
         }
-        else if(g < glob.size() && glob[g] == '*')
+        else if (g < glob.size() && glob[g] == '*')
         {
             star = g++;
             mark = n;
         }
-        else if(star != za::StringView::nPos)
+        else if (star != za::StringView::nPos)
         {
             g = star + 1;
             n = ++mark;
@@ -566,7 +572,7 @@ bool globMatch(za::StringView glob, za::StringView name)
             return false;
         }
     }
-    while(g < glob.size() && glob[g] == '*')
+    while (g < glob.size() && glob[g] == '*')
     {
         g++;
     }

@@ -8,11 +8,11 @@
 
 
 #ifdef _WIN32
-#include "Zancle/Math/Clamp.hpp"
-#include "Zancle/Math/MinMax.hpp"
-#include "Zancle/Math/Sqrt.hpp"
-#include "vr_api_host.h"
-#include "vr_platform.h"
+    #include "Zancle/Math/Clamp.hpp"
+    #include "Zancle/Math/MinMax.hpp"
+    #include "Zancle/Math/Sqrt.hpp"
+    #include "vr_api_host.h"
+    #include "vr_platform.h"
 #endif
 
 extern "C" double Sys_DoubleTime(void);
@@ -25,9 +25,9 @@ namespace
 struct HiResTimer
 {
     double estimate = 2e-4; // the lateness allowed for: the mean + 1.5 standard deviations
-    double mean = 2e-4;
-    double m2 = 0.0;
-    double count = 1.0;
+    double mean     = 2e-4;
+    double m2       = 0.0;
+    double count    = 1.0;
 };
 HiResTimer hr;
 
@@ -41,29 +41,29 @@ using qvr::plat::hiResSleep;
 extern "C" int VR_HiResSleepUntil(double endtime, double* now)
 {
 #ifdef _WIN32
-    if(!hiResSleep(0.0)) // the timer exists
+    if (!hiResSleep(0.0)) // the timer exists
     {
         return 0;
     }
-    while(*now + hr.estimate < endtime)
+    while (*now + hr.estimate < endtime)
     {
         const double before = *now;
-        const double asked = endtime - *now - hr.estimate;
-        if(!hiResSleep(asked))
+        const double asked  = endtime - *now - hr.estimate;
+        if (!hiResSleep(asked))
         {
             return 0; // the timer failed: SDL_Delay's sleeps cover the rest (not the caller's busy-wait)
         }
         *now = Sys_DoubleTime();
 
-        if(hr.count < 1e6)
+        if (hr.count < 1e6)
         {
             ++hr.count;
             const double observed = za::max(0.0, *now - before - asked);
-            const double delta = observed - hr.mean;
+            const double delta    = observed - hr.mean;
             hr.mean += delta / hr.count;
             hr.m2 += delta * (observed - hr.mean);
             const double stddev = za::sqrt(hr.m2 / (hr.count - 1.0));
-            hr.estimate = za::clamp(hr.mean + 1.5 * stddev, 5e-5, 2e-3);
+            hr.estimate         = za::clamp(hr.mean + 1.5 * stddev, 5e-5, 2e-3);
         }
     }
     return 1;

@@ -2,9 +2,10 @@
 // outer button: vr_ad_gearlights.inc). Included by vr_gadget.cpp (inside its anonymous namespace: its drawing helpers).
 
 // AD support: the gadget's Arcane Dimensions page (its outer button: vr_gearlights.cpp; vr_gadget_page; the pages'
-// turn: vr_gadget.cpp togglePage), in place of the HUD while it is chosen and AD's data is loaded: every artifact held with its own time left (the main page shows
-// their icons and the soonest's), the custom keys, the debuffs with what is still to come, and the weapons carried that
-// have an upgrade (the Shadow Axe, the Widowmaker, the Plasma Gun: vr_ad_bridge.qc), with where each is.
+// turn: vr_gadget.cpp togglePage), in place of the HUD while it is chosen and AD's data is loaded: every artifact held
+// with its own time left (the main page shows their icons and the soonest's), the custom keys, the debuffs with what is
+// still to come, and the weapons carried that have an upgrade (the Shadow Axe, the Widowmaker, the Plasma Gun:
+// vr_ad_bridge.qc), with where each is.
 //   ARCANE DIMENSIONS
 //   ----------------------------------
 //   ARTIFACTS           KEYS
@@ -22,29 +23,29 @@
 
 void adPage(const Readout& r, const Palette& pal)
 {
-    constexpr float colX[2] = {margin, 128.f};
+    constexpr float colX[2]  = {margin, 128.f};
     constexpr float sectionY = 20.f, rowStep = 10.f;
     drawText(margin, 5.f, 8.f, "ARCANE DIMENSIONS", pal.value, pal);
     fill(margin, 16.f, width - 2.f * margin, 1.f, pal.line);
 
     // The artifacts: each held one, its own time (-- for good).
     drawText(colX[0], sectionY, 8.f, "ARTIFACTS", pal.label, pal);
-    float y = sectionY + rowStep;
-    int shown = 0;
-    for(int i = 0; i < 6; i++)
+    float y     = sectionY + rowStep;
+    int   shown = 0;
+    for (int i = 0; i < 6; i++)
     {
-        if(!(r.adHud & (1 << i)))
+        if (!(r.adHud & (1 << i)))
         {
             continue;
         }
         const int secs = adArtifactSeconds(r, i);
-        if(picOk(PicAdArtifact + i))
+        if (picOk(PicAdArtifact + i))
         {
             drawPic(colX[0], y - 2.f, PicAdArtifact + i, 0.5f, pal.value, pal);
         }
         drawText(colX[0] + 14.f, y, 8.f, adArtifactNames[i], pal.value, pal);
         char t[8] = "--";
-        if(secs > 0 && secs < 255)
+        if (secs > 0 && secs < 255)
         {
             q_snprintf(t, sizeof(t), "%d", secs);
         }
@@ -53,26 +54,26 @@ void adPage(const Readout& r, const Palette& pal)
         y += rowStep;
         shown++;
     }
-    if(!shown)
+    if (!shown)
     {
         drawText(colX[0], y, 8.f, "NONE", pal.dim, pal);
     }
 
     // The custom keys (by their HUD skins).
     drawText(colX[1], sectionY, 8.f, "KEYS", pal.label, pal);
-    float x = colX[1];
-    bool anyKey = false;
-    for(int k = 0; k < 4; k++)
+    float x      = colX[1];
+    bool  anyKey = false;
+    for (int k = 0; k < 4; k++)
     {
         const int pic = adKeyPic(r, k);
-        if(pic >= 0)
+        if (pic >= 0)
         {
             drawPic(x, sectionY + rowStep - 1.f, pic, 1.f, pal.label, pal);
             x += (greyPic(pic) ? static_cast<float>(greyPic(pic)->width) : 16.f) + 3.f;
             anyKey = true;
         }
     }
-    if(!anyKey)
+    if (!anyKey)
     {
         drawText(colX[1], sectionY + rowStep, 8.f, "NONE", pal.dim, pal);
     }
@@ -80,18 +81,18 @@ void adPage(const Readout& r, const Palette& pal)
     // The debuffs: the poison and the bleeding still to come (damage), the burning's seconds.
     const float debuffY = sectionY + rowStep * 2.5f;
     drawText(colX[1], debuffY, 8.f, "DEBUFFS", pal.label, pal);
-    y = debuffY + rowStep;
+    y              = debuffY + rowStep;
     bool anyDebuff = false;
-    for(int d = 0; d < 3; d++)
+    for (int d = 0; d < 3; d++)
     {
-        if(!(r.adHud & adDebuffBits[d]))
+        if (!(r.adHud & adDebuffBits[d]))
         {
             continue;
         }
         const int amount = adDebuffAmount(r, d);
         drawText(colX[1], y, 8.f, adDebuffNames[d], blinking(pal.warn), pal);
         char t[12] = "";
-        if(amount > 0)
+        if (amount > 0)
         {
             q_snprintf(t, sizeof(t), d == 2 ? "%ds" : "%d", amount);
         }
@@ -99,7 +100,7 @@ void adPage(const Readout& r, const Palette& pal)
         y += rowStep;
         anyDebuff = true;
     }
-    if(!anyDebuff)
+    if (!anyDebuff)
     {
         drawText(colX[1], y, 8.f, "NONE", pal.dim, pal);
     }
@@ -110,20 +111,20 @@ void adPage(const Readout& r, const Palette& pal)
     drawText(margin, upY, 8.f, "UPGRADES", pal.label, pal);
     static constexpr const char* kinds[3] = {"SHADOW AXE", "WIDOWMAKER", "PLASMA GUN"};
     static constexpr const char* places[8] = {"MAIN", "OFF", "BACK L", "BACK R", "HIP L", "HIP R", "CHEST L", "CHEST R"};
-    y = upY + rowStep;
+    y          = upY + rowStep;
     bool anyUp = false;
-    for(int k = 0; k < 3; k++)
+    for (int k = 0; k < 3; k++)
     {
         char where[64] = "";
-        for(int i = 0; i < 8; i++)
+        for (int i = 0; i < 8; i++)
         {
-            if((r.adUp >> (3 * i)) & (1 << k))
+            if ((r.adUp >> (3 * i)) & (1 << k))
             {
                 q_strlcat(where, where[0] ? ", " : "", sizeof(where));
                 q_strlcat(where, places[i], sizeof(where));
             }
         }
-        if(!where[0])
+        if (!where[0])
         {
             continue;
         }
@@ -134,7 +135,7 @@ void adPage(const Readout& r, const Palette& pal)
         y += rowStep;
         anyUp = true;
     }
-    if(!anyUp)
+    if (!anyUp)
     {
         drawText(margin, y, 8.f, "NONE CARRIED", pal.dim, pal);
     }

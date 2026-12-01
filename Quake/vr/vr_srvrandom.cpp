@@ -37,78 +37,89 @@ namespace qvr::srvrandom
 namespace
 {
 za::FastNonCryptoRng rng{1u};
-za::U64 currentSeed = 1u;
-bool nextMapArmed = false;
-bool seededByClock = false; // (the last map load's seed: the clock's)
-za::U64 nextMapSeed = 0u;
+za::U64              currentSeed   = 1u;
+bool                 nextMapArmed  = false;
+bool                 seededByClock = false; // (the last map load's seed: the clock's)
+za::U64              nextMapSeed   = 0u;
 // The gameplay streams (Stream), each from derivedSeed(streamSalt + its index).
-constexpr za::U64 streamSalt = 0x5EED5EEDA11CE000ull;
+constexpr za::U64    streamSalt = 0x5EED5EEDA11CE000ull;
 za::FastNonCryptoRng streams[static_cast<int>(Stream::Count)]; // (seeded at every map load: seedNow)
 
 // The seed sv_random_seed names (its string: a 64-bit seed exactly, beyond a float's 24 bits), 0 when it is 0 or unset.
-[[nodiscard]] za::U64 cvarSeed() { return static_cast<za::U64>(strtoull(sv_random_seed.string, nullptr, 0)); }
+[[nodiscard]] za::U64 cvarSeed()
+{
+    return static_cast<za::U64>(strtoull(sv_random_seed.string, nullptr, 0));
+}
 
 void info_f()
 {
-    Con_Printf("server random: seed %llu (sv_random_seed %s%s)\n", static_cast<unsigned long long>(currentSeed),
-        sv_random_seed.string, nextMapArmed ? "; the next map's armed" : "");
+    Con_Printf("server random: seed %llu (sv_random_seed %s%s)\n",
+               static_cast<unsigned long long>(currentSeed),
+               sv_random_seed.string,
+               nextMapArmed ? "; the next map's armed" : "");
 }
 
 // The map's content seed (see the header): 0 none. lastLoadArmed: this load was seeded by a test (seedNextMap: a
 // motion take's, vr_bench_seed's), whose content stays the map name's.
-za::U32 currentMapSeed = 0u;
-const char* mapSeedWhy = "no map yet";
-bool lastLoadArmed = false;
+za::U32     currentMapSeed = 0u;
+const char* mapSeedWhy     = "no map yet";
+bool        lastLoadArmed  = false;
 
-[[nodiscard]] bool testSession() { return !q_strcasecmp(vr_backend.string, "mock"); }
+[[nodiscard]] bool testSession()
+{
+    return !q_strcasecmp(vr_backend.string, "mock");
+}
 
 void mapSeedInfo_f()
 {
-    Con_Printf("map seed: %u (%s; vr_fresh_map_seeds %s, vr_map_seed %s)\n", static_cast<unsigned>(currentMapSeed), mapSeedWhy,
-        vr_fresh_map_seeds.string, vr_map_seed.string);
+    Con_Printf("map seed: %u (%s; vr_fresh_map_seeds %s, vr_map_seed %s)\n",
+               static_cast<unsigned>(currentMapSeed),
+               mapSeedWhy,
+               vr_fresh_map_seeds.string,
+               vr_map_seed.string);
 }
 } // namespace
 
 void chooseMapSeed(bool fromSave)
 {
     const int fixed = static_cast<int>(vr_map_seed.value);
-    if(fromSave)
+    if (fromSave)
     {
         // (a saved game's own replaces this with its globals; a save from before the seeds has none: the map's name)
         currentMapSeed = 0u;
-        mapSeedWhy = "a saved game's (none: one made before the map seeds)";
+        mapSeedWhy     = "a saved game's (none: one made before the map seeds)";
     }
-    else if(fixed > 0)
+    else if (fixed > 0)
     {
         currentMapSeed = static_cast<za::U32>(fixed) & 0xFFFFFFu;
-        mapSeedWhy = "vr_map_seed's";
+        mapSeedWhy     = "vr_map_seed's";
     }
-    else if(lastLoadArmed)
+    else if (lastLoadArmed)
     {
         currentMapSeed = 0u;
-        mapSeedWhy = "none: a test's seeded load";
+        mapSeedWhy     = "none: a test's seeded load";
     }
-    else if(fixed == 0 && (vr_fresh_map_seeds.value == 0.f || testSession()))
+    else if (fixed == 0 && (vr_fresh_map_seeds.value == 0.f || testSession()))
     {
         currentMapSeed = 0u;
         mapSeedWhy = vr_fresh_map_seeds.value == 0.f ? "none: vr_fresh_map_seeds 0" : "none: a test session (vr_backend mock)";
     }
-    else if(vr_run_seed.value > 0.f)
+    else if (vr_run_seed.value > 0.f)
     {
         // The run's seed, mixed to 24 bits (never 0): the crates' and barrels' layout, the armed replacements', the
         // enemy swaps' (QC's vr_map_content_seed) follow the run's one seed, like Randomized Pickups (vr_run_seed).
         za::U64 z = static_cast<za::U64>(vr_run_seed.value) * 0x9E3779B97F4A7C15ull;
-        z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
-        z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
+        z         = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
+        z         = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
         z ^= z >> 31;
         currentMapSeed = static_cast<za::U32>(z % 0xFFFFFFull) + 1u;
-        mapSeedWhy = "the run's (vr_run_seed)";
+        mapSeedWhy     = "the run's (vr_run_seed)";
     }
     else
     {
         // The clock's, to 24 bits (never 0). Apart from the server stream's own seed.
         currentMapSeed = freshSeed(0xFFFFFFu);
-        mapSeedWhy = "fresh";
+        mapSeedWhy     = "fresh";
     }
     Con_DPrintf("map seed %u (%s)\n", static_cast<unsigned>(currentMapSeed), mapSeedWhy);
 }
@@ -117,8 +128,8 @@ za::U32 freshSeed(za::U32 range)
 {
     // The clock's, through splitmix64.
     za::U64 z = static_cast<za::U64>(za::Clock::nowNanoseconds()) ^ 0x6D617073656564ull;
-    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
-    z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
+    z         = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
+    z         = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
     z ^= z >> 31;
     return static_cast<za::U32>(z % range) + 1u;
 }
@@ -126,28 +137,34 @@ za::U32 freshSeed(za::U32 range)
 void restoreMapSeed(za::U32 seed)
 {
     currentMapSeed = seed & 0xFFFFFFu;
-    mapSeedWhy = seed ? "the saved game's" : "the saved game's: none";
+    mapSeedWhy     = seed ? "the saved game's" : "the saved game's: none";
 }
 
-za::U32 mapSeed() { return currentMapSeed; }
+za::U32 mapSeed()
+{
+    return currentMapSeed;
+}
 
 void seedNow(za::U64 seed)
 {
     currentSeed = seed;
-    rng = za::FastNonCryptoRng{seed};
-    for(int i = 0; i < static_cast<int>(Stream::Count); i++)
+    rng         = za::FastNonCryptoRng{seed};
+    for (int i = 0; i < static_cast<int>(Stream::Count); i++)
     {
         streams[i] = za::FastNonCryptoRng{derivedSeed(streamSalt + static_cast<za::U64>(i))};
     }
 }
 
-float draw01(Stream s) { return streams[static_cast<int>(s)].getF(0.f, 1.f); }
+float draw01(Stream s)
+{
+    return streams[static_cast<int>(s)].getF(0.f, 1.f);
+}
 
 
 void seedNextMap(za::U64 seed)
 {
     nextMapArmed = true;
-    nextMapSeed = seed;
+    nextMapSeed  = seed;
 }
 
 
@@ -155,8 +172,8 @@ za::U64 derivedSeed(za::U64 salt)
 {
     // splitmix64's finaliser: a seed unlike the server stream's own.
     za::U64 z = currentSeed ^ salt;
-    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
-    z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
+    z         = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
+    z         = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
     return z ^ (z >> 31);
 }
 
@@ -171,20 +188,20 @@ void registerCommands()
 extern "C" void VR_ServerRandomMapLoad(void)
 {
     using namespace qvr::srvrandom;
-    za::U64 seed = 0u;
+    za::U64 seed  = 0u;
     lastLoadArmed = nextMapArmed; // (the map's content seed too: chooseMapSeed)
     seededByClock = false;
-    if(nextMapArmed)
+    if (nextMapArmed)
     {
-        seed = nextMapSeed;
+        seed         = nextMapSeed;
         nextMapArmed = false;
     }
-    else if((seed = cvarSeed()) == 0u)
+    else if ((seed = cvarSeed()) == 0u)
     {
         seededByClock = true;
         // The clock's, kept to 32 bits so sv_random_seed can name it again (developer 1 prints it).
         const za::U64 t = static_cast<za::U64>(za::Clock::nowNanoseconds());
-        seed = ((t ^ (t >> 32)) & 0xFFFFFFFFull) | 1u;
+        seed            = ((t ^ (t >> 32)) & 0xFFFFFFFFull) | 1u;
     }
     seedNow(seed);
     Con_DPrintf("server random seed %llu\n", static_cast<unsigned long long>(seed));
@@ -196,4 +213,7 @@ bool qvr::srvrandom::clockSeeded()
 }
 
 // The server's rand(): 0..0x7fff, as the C library's (PF_random, sv_move.c).
-extern "C" int VR_ServerRandom(void) { return static_cast<int>(qvr::srvrandom::rng.next() >> 49); }
+extern "C" int VR_ServerRandom(void)
+{
+    return static_cast<int>(qvr::srvrandom::rng.next() >> 49);
+}

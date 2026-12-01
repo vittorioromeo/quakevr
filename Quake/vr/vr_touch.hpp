@@ -1,7 +1,7 @@
 // vr_touch.hpp -- the touchscreen: the other hand's index fingertip on a screen in the world (the wrist gadget's, or a
 // floating panel) as touches, and a small immediate-mode widget kit (buttons, a drag stick) drawn over the screen's
-// image. Its first user is Doom on the gadget (vr_doom.cpp); docs/vr-port/DOOM.md, "The touchscreen", says how to use it
-// for another app.
+// image. Its first user is Doom on the gadget (vr_doom.cpp); docs/vr-port/DOOM.md, "The touchscreen", says how to use
+// it for another app.
 //
 // Each frame an app that wants touches asks for them (request: the gadget's screen, or a panel of its own, and the
 // screen's size in its pixels); the view tests the fingertip against that screen right after it places the gadget
@@ -45,8 +45,8 @@ struct Surface
 // are in them, from the top left).
 struct Request
 {
-    bool gadget{true};
-    Surface panel;
+    bool      gadget{true};
+    Surface   panel;
     glm::vec2 pixels{320.f, 200.f};
 };
 void request(const Request& r);
@@ -57,17 +57,17 @@ void request(const Request& r);
 // The fingertip against the requested screen, as last tested.
 struct Contact
 {
-    bool valid{false};     // a screen and a fingertip were there
-    bool hover{false};     // in front of the screen, within vr_touch_hover (not touching)
-    bool down{false};      // touching
-    bool pressed{false};   // the touch began at this test
-    bool released{false};  // it ended at this test
-    bool hard{false};      // touching, pressed through by vr_touch_hard or more
-    glm::vec2 pos{0.f};    // where (the app's pixels, from the top left; clamped to the screen)
-    glm::vec2 downPos{0.f};// where the touch began
-    float height{0.f};     // cm in front of the face (negative: through it)
-    double downAt{-1.0};   // realtime the touch began
-    int serial{0};         // tests so far (an app sees each once: Ui::begin)
+    bool      valid{false};    // a screen and a fingertip were there
+    bool      hover{false};    // in front of the screen, within vr_touch_hover (not touching)
+    bool      down{false};     // touching
+    bool      pressed{false};  // the touch began at this test
+    bool      released{false}; // it ended at this test
+    bool      hard{false};     // touching, pressed through by vr_touch_hard or more
+    glm::vec2 pos{0.f};        // where (the app's pixels, from the top left; clamped to the screen)
+    glm::vec2 downPos{0.f};    // where the touch began
+    float     height{0.f};     // cm in front of the face (negative: through it)
+    double    downAt{-1.0};    // realtime the touch began
+    int       serial{0};       // tests so far (an app sees each once: Ui::begin)
 };
 [[nodiscard]] const Contact& contact();
 
@@ -90,8 +90,11 @@ void viewFrame(const hands::State& s);
 
 struct Rect
 {
-    float x{0.f}, y{0.f}, w{0.f}, h{0.f};
-    [[nodiscard]] bool contains(glm::vec2 p) const { return p.x >= x && p.x < x + w && p.y >= y && p.y < y + h; }
+    float              x{0.f}, y{0.f}, w{0.f}, h{0.f};
+    [[nodiscard]] bool contains(glm::vec2 p) const
+    {
+        return p.x >= x && p.x < x + w && p.y >= y && p.y < y + h;
+    }
 };
 
 struct Button
@@ -105,52 +108,55 @@ struct Button
 
 struct Stick
 {
-    bool held{false};
-    glm::vec2 value{0.f}; // -1 .. 1 each way (x right, y down), from where the touch began
-    bool hard{false};     // pressed hard while held
+    bool      held{false};
+    glm::vec2 value{0.f};  // -1 .. 1 each way (x right, y down), from where the touch began
+    bool      hard{false}; // pressed hard while held
 };
 
 enum class Look
 {
     Normal,
-    On,      // a toggle that is on
-    Accent,  // the main action (fire)
-    Quiet,   // only an outline until hovered (a zone)
+    On,     // a toggle that is on
+    Accent, // the main action (fire)
+    Quiet,  // only an outline until hovered (a zone)
 };
 
 class Ui
 {
 public:
     // The frame's widgets begin; `alpha` how strongly they are drawn (0: not at all; touches still count).
-    void begin(const Contact& c, glm::vec2 pixels, float alpha);
+    void   begin(const Contact& c, glm::vec2 pixels, float alpha);
     Button button(int id, const Rect& r, const char* label, Look look = Look::Normal);
     // A drag stick in `zone`: its value is the touch's offset from where it began over `radius` pixels.
     Stick stick(int id, const Rect& zone, float radius, const char* label);
     // A touch that began on no widget: where it is (the app's own: a tap on its image).
     [[nodiscard]] bool loose(Button& out) const;
-    void draw() const; // in the app's 2D pass
+    void               draw() const; // in the app's 2D pass
 
-    [[nodiscard]] int active() const { return activeId; }
+    [[nodiscard]] int active() const
+    {
+        return activeId;
+    }
 
 private:
     struct Drawn
     {
-        Rect r;
+        Rect        r;
         const char* label{nullptr};
-        Look look{Look::Normal};
-        bool held{false}, hover{false}, stick{false};
-        glm::vec2 from{0.f}, to{0.f}; // a held stick's start and the touch
+        Look        look{Look::Normal};
+        bool        held{false}, hover{false}, stick{false};
+        glm::vec2   from{0.f}, to{0.f}; // a held stick's start and the touch
     };
     static constexpr int maxDrawn = 32;
-    Drawn drawn[maxDrawn];
-    int count{0};
-    Contact c;
-    glm::vec2 size{320.f, 200.f};
-    float alpha{1.f};
-    mutable int activeId{-1}; // the widget the touch began on (-1 none; 0 none of them: loose)
-    int seen{-1};       // the contact's serial last begun with
-    bool fresh{false};  // this frame's contact is new
-    void add(const Drawn& d);
+    Drawn                drawn[maxDrawn];
+    int                  count{0};
+    Contact              c;
+    glm::vec2            size{320.f, 200.f};
+    float                alpha{1.f};
+    mutable int          activeId{-1}; // the widget the touch began on (-1 none; 0 none of them: loose)
+    int                  seen{-1};     // the contact's serial last begun with
+    bool                 fresh{false}; // this frame's contact is new
+    void                 add(const Drawn& d);
 };
 
 } // namespace qvr::touch

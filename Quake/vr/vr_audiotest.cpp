@@ -71,30 +71,30 @@ float db(double meanSquare)
 Levels measure(const float* l, const float* r, int n, int rate)
 {
     Levels lv;
-    if(n <= 0)
+    if (n <= 0)
     {
         return lv;
     }
     // Four one-pole stages each (24 dB an octave): below 500 Hz, above 4 kHz.
-    const double aLow = 1.0 - za::exp(-2.0 * 3.14159265 * 500.0 / rate);
+    const double aLow  = 1.0 - za::exp(-2.0 * 3.14159265 * 500.0 / rate);
     const double aHigh = 1.0 - za::exp(-2.0 * 3.14159265 * 4000.0 / rate);
-    double sl = 0, sr = 0, low = 0, high = 0;
-    double lp[2][4]{}, hp[2][4]{};
-    for(int i = 0; i < n; i++)
+    double       sl = 0, sr = 0, low = 0, high = 0;
+    double       lp[2][4]{}, hp[2][4]{};
+    for (int i = 0; i < n; i++)
     {
         sl += static_cast<double>(l[i]) * l[i];
         sr += static_cast<double>(r[i]) * r[i];
-        for(int ear = 0; ear < 2; ear++)
+        for (int ear = 0; ear < 2; ear++)
         {
             double x = ear == 0 ? l[i] : r[i];
             double y = x;
-            for(int k = 0; k < 4; k++)
+            for (int k = 0; k < 4; k++)
             {
                 lp[ear][k] += aLow * (y - lp[ear][k]);
                 y = lp[ear][k];
             }
             low += y * y;
-            for(int k = 0; k < 4; k++)
+            for (int k = 0; k < 4; k++)
             {
                 hp[ear][k] += aHigh * (x - hp[ear][k]);
                 x = x - hp[ear][k];
@@ -102,11 +102,11 @@ Levels measure(const float* l, const float* r, int n, int rate)
             high += x * x;
         }
     }
-    lv.left = db(sl / n);
+    lv.left  = db(sl / n);
     lv.right = db(sr / n);
-    lv.rms = db((sl + sr) / (2.0 * n));
-    lv.low = db(low / (2.0 * n));
-    lv.high = db(high / (2.0 * n));
+    lv.rms   = db((sl + sr) / (2.0 * n));
+    lv.low   = db(low / (2.0 * n));
+    lv.high  = db(high / (2.0 * n));
     return lv;
 }
 
@@ -119,14 +119,14 @@ Sound makeSound(int length, bool loop, float (*gen)(int i, unsigned& seed))
     s.bytes.clear();
     s.bytes.resize(sizeof(sfxcache_t) + static_cast<za::SizeT>(length) * 2 + 16, 0);
     sfxcache_t* sc = reinterpret_cast<sfxcache_t*>(s.bytes.data());
-    sc->length = length;
-    sc->loopstart = loop ? 0 : -1;
-    sc->speed = testRate;
-    sc->width = 2;
-    sc->stereo = 0;
-    short* data = reinterpret_cast<short*>(sc->data);
-    unsigned seed = 12345;
-    for(int i = 0; i < length; i++)
+    sc->length     = length;
+    sc->loopstart  = loop ? 0 : -1;
+    sc->speed      = testRate;
+    sc->width      = 2;
+    sc->stereo     = 0;
+    short*   data  = reinterpret_cast<short*>(sc->data);
+    unsigned seed  = 12345;
+    for (int i = 0; i < length; i++)
     {
         data[i] = static_cast<short>(za::clamp(gen(i, seed), -32767.f, 32767.f));
     }
@@ -149,24 +149,29 @@ float click(int i, unsigned&)
 }
 
 // Voice 0 alone for `seconds`; `move` sets its input before each frame (t: seconds from the start).
-Render renderVoice(Mixer& m, const sfxcache_t* sc, const Listener& lis, const Features& f,
-    const IPLReflectionEffectParams* reverb, float seconds, jobs::FunctionRef<void(double, VoiceInput&)> move)
+Render renderVoice(Mixer&                                       m,
+                   const sfxcache_t*                            sc,
+                   const Listener&                              lis,
+                   const Features&                              f,
+                   const IPLReflectionEffectParams*             reverb,
+                   float                                        seconds,
+                   jobs::FunctionRef<void(double, VoiceInput&)> move)
 {
-    Render out;
+    Render    out;
     const int frame = m.frameSize();
-    for(int v = 0; v < Mixer::maxVoices; v++)
+    for (int v = 0; v < Mixer::maxVoices; v++)
     {
         m.stop(v);
     }
     m.start(0, sc, 0.0);
-    const int blocks = static_cast<int>(za::ceil(seconds * testRate / frame));
+    const int         blocks = static_cast<int>(za::ceil(seconds * testRate / frame));
     za::Vector<float> l(frame), r(frame);
-    for(int b = 0; b < blocks; b++)
+    for (int b = 0; b < blocks; b++)
     {
         VoiceInput in;
         in.gain = 1.f;
         move(static_cast<double>(b) * frame / testRate, in);
-        if(m.active(0))
+        if (m.active(0))
         {
             m.set(0, in);
         }
@@ -175,7 +180,7 @@ Render renderVoice(Mixer& m, const sfxcache_t* sc, const Listener& lis, const Fe
         m.render(1, lis, f, reverb, l.data(), r.data());
         out.l.emplaceBackRange(l.data(), l.size());
         out.r.emplaceBackRange(r.data(), r.size());
-        if(!m.active(0) || m.ended(0))
+        if (!m.active(0) || m.ended(0))
         {
             m.stop(0);
         }
@@ -188,13 +193,13 @@ void writeWav(const char* name, const Render& r)
     za::String path = za::String{com_gamedir} + "/sound_tests/test_" + name + ".wav";
     COM_CreatePath(path.data());
     FILE* f = fopen(path.cStr(), "wb");
-    if(!f)
+    if (!f)
     {
         return;
     }
-    const auto u32 = [&](unsigned v) { fwrite(&v, 4, 1, f); };
-    const auto u16 = [&](unsigned short v) { fwrite(&v, 2, 1, f); };
-    const unsigned n = static_cast<unsigned>(r.l.size());
+    const auto     u32 = [&](unsigned v) { fwrite(&v, 4, 1, f); };
+    const auto     u16 = [&](unsigned short v) { fwrite(&v, 2, 1, f); };
+    const unsigned n   = static_cast<unsigned>(r.l.size());
     fwrite("RIFF", 1, 4, f);
     u32(36 + n * 4);
     fwrite("WAVEfmt ", 1, 8, f);
@@ -207,10 +212,10 @@ void writeWav(const char* name, const Render& r)
     u16(16);
     fwrite("data", 1, 4, f);
     u32(n * 4);
-    for(unsigned i = 0; i < n; i++)
+    for (unsigned i = 0; i < n; i++)
     {
         const short s[2] = {static_cast<short>(za::clamp(r.l[i], -32768.f, 32767.f)),
-            static_cast<short>(za::clamp(r.r[i], -32768.f, 32767.f))};
+                            static_cast<short>(za::clamp(r.r[i], -32768.f, 32767.f))};
         fwrite(s, 2, 2, f);
     }
     fclose(f);
@@ -220,19 +225,19 @@ void writeWav(const char* name, const Render& r)
 // positive when the right ear hears it first.
 int itd(const Render& r, int from, int n)
 {
-    int best = 0;
+    int    best  = 0;
     double bestC = -1e30;
-    for(int lag = -44; lag <= 44; lag++)
+    for (int lag = -44; lag <= 44; lag++)
     {
         double c = 0;
-        for(int i = from + 50; i < from + n - 50; i++)
+        for (int i = from + 50; i < from + n - 50; i++)
         {
             c += static_cast<double>(r.l[i]) * r.r[i - lag];
         }
-        if(c > bestC)
+        if (c > bestC)
         {
             bestC = c;
-            best = lag;
+            best  = lag;
         }
     }
     return best;
@@ -240,36 +245,36 @@ int itd(const Render& r, int from, int n)
 
 Octaves octaves(const Render& r, int from)
 {
-    Octaves o;
+    Octaves       o;
     constexpr int n = 4096;
-    double power[4]{};
-    for(int w = 0; w < 4; w++)
+    double        power[4]{};
+    for (int w = 0; w < 4; w++)
     {
         const int start = from + w * n;
-        if(start + n > static_cast<int>(r.l.size()))
+        if (start + n > static_cast<int>(r.l.size()))
         {
             break;
         }
-        for(int k = 0; k < 24; k++)
+        for (int k = 0; k < 24; k++)
         {
-            const double f = 1000.0 * za::pow(2.0, (k + 0.5) / 6.0);
+            const double f     = 1000.0 * za::pow(2.0, (k + 0.5) / 6.0);
             const double coeff = 2.0 * za::cos(2.0 * 3.14159265 * f / testRate);
-            for(int ear = 0; ear < 2; ear++)
+            for (int ear = 0; ear < 2; ear++)
             {
-                const za::Vector<float>& x = ear == 0 ? r.l : r.r;
-                double s1 = 0, s2 = 0;
-                for(int i = 0; i < n; i++)
+                const za::Vector<float>& x  = ear == 0 ? r.l : r.r;
+                double                   s1 = 0, s2 = 0;
+                for (int i = 0; i < n; i++)
                 {
                     const double hann = 0.5 - 0.5 * za::cos(2.0 * 3.14159265 * i / (n - 1));
-                    const double s = x[start + i] * hann + coeff * s1 - s2;
-                    s2 = s1;
-                    s1 = s;
+                    const double s    = x[start + i] * hann + coeff * s1 - s2;
+                    s2                = s1;
+                    s1                = s;
                 }
                 power[k / 6] += s1 * s1 + s2 * s2 - coeff * s1 * s2;
             }
         }
     }
-    for(int b = 0; b < 4; b++)
+    for (int b = 0; b < 4; b++)
     {
         o.band[b] = static_cast<float>(10.0 * za::log10(za::max(power[b], 1e-9)));
     }
@@ -280,14 +285,14 @@ Octaves octaves(const Render& r, int from)
 double pitch(const za::Vector<float>& x, int from, int n)
 {
     int first = -1;
-    int last = -1;
+    int last  = -1;
     int count = 0;
-    for(int i = from + 1; i < from + n && i < static_cast<int>(x.size()); i++)
+    for (int i = from + 1; i < from + n && i < static_cast<int>(x.size()); i++)
     {
-        if(x[i - 1] < 0.f && x[i] >= 0.f)
+        if (x[i - 1] < 0.f && x[i] >= 0.f)
         {
             // (the crossing, interpolated: in samples x 1000)
-            if(first < 0)
+            if (first < 0)
             {
                 first = i;
             }
@@ -304,32 +309,32 @@ double pitch(const za::Vector<float>& x, int from, int n)
 // RT60 from a response's decay (Schroeder's backward integral, the -5 to -25 dB slope), from sample `from`.
 float rt60(const Render& r, int from)
 {
-    const int n = static_cast<int>(r.l.size());
+    const int          n = static_cast<int>(r.l.size());
     za::Vector<double> edc(n + 1, 0.0);
-    for(int i = n - 1; i >= from; i--)
+    for (int i = n - 1; i >= from; i--)
     {
         edc[i] = edc[i + 1] + static_cast<double>(r.l[i]) * r.l[i] + static_cast<double>(r.r[i]) * r.r[i];
     }
-    if(edc[from] <= 0.0)
+    if (edc[from] <= 0.0)
     {
         return 0.f;
     }
-    int t5 = -1;
+    int t5  = -1;
     int t25 = -1;
-    for(int i = from; i < n; i++)
+    for (int i = from; i < n; i++)
     {
         const double level = 10.0 * za::log10(za::max(edc[i], 1e-30) / edc[from]);
-        if(t5 < 0 && level <= -5.0)
+        if (t5 < 0 && level <= -5.0)
         {
             t5 = i;
         }
-        if(t25 < 0 && level <= -25.0)
+        if (t25 < 0 && level <= -25.0)
         {
             t25 = i;
             break;
         }
     }
-    if(t5 < 0 || t25 < 0)
+    if (t5 < 0 || t25 < 0)
     {
         return -1.f; // (it didn't decay by 25 dB within the render)
     }
@@ -344,9 +349,9 @@ Listener centred()
 Features baseFeatures()
 {
     Features f;
-    f.hrtf = true;
-    f.bilinear = vr_snd_hrtf_interp.value != 0.f;
-    f.hrtfGain = za::clamp(vr_snd_hrtf_gain.value, 0.f, 4.f);
+    f.hrtf          = true;
+    f.bilinear      = vr_snd_hrtf_interp.value != 0.f;
+    f.hrtfGain      = za::clamp(vr_snd_hrtf_gain.value, 0.f, 4.f);
     f.unitsPerMetre = units::perMetre;
     return f;
 }
@@ -362,68 +367,68 @@ int testFrame()
 void test_f()
 {
     const char* which = Cmd_Argc() > 1 ? Cmd_Argv(1) : "all";
-    if(!steamaudio::api())
+    if (!steamaudio::api())
     {
         Con_Printf("snd_test: Steam Audio isn't loaded (%s)\n", steamaudio::status());
         return;
     }
-    const bool all = !ZA_STRCMP(which, "all");
-    Result res;
+    const bool   all = !ZA_STRCMP(which, "all");
+    Result       res;
     const double start = Sys_DoubleTime();
-    if(all || !ZA_STRCMP(which, "circle"))
+    if (all || !ZA_STRCMP(which, "circle"))
     {
         testCircle(res);
     }
-    if(all || !ZA_STRCMP(which, "ild"))
+    if (all || !ZA_STRCMP(which, "ild"))
     {
         testIld(res);
     }
-    if(all || !ZA_STRCMP(which, "fullband"))
+    if (all || !ZA_STRCMP(which, "fullband"))
     {
         testFullBand(res);
     }
-    if(all || !ZA_STRCMP(which, "clicks"))
+    if (all || !ZA_STRCMP(which, "clicks"))
     {
         testClicks(res);
     }
-    if(all || !ZA_STRCMP(which, "occlusion"))
+    if (all || !ZA_STRCMP(which, "occlusion"))
     {
         testOcclusion(res);
     }
-    if(all || !ZA_STRCMP(which, "reverb"))
+    if (all || !ZA_STRCMP(which, "reverb"))
     {
         testReverb(res);
         testReverbSide(res);
     }
-    if(all || !ZA_STRCMP(which, "reverbhalf") || !ZA_STRCMP(which, "reverb"))
+    if (all || !ZA_STRCMP(which, "reverbhalf") || !ZA_STRCMP(which, "reverb"))
     {
         testReverbHalf(res);
     }
-    if(all || !ZA_STRCMP(which, "doppler"))
+    if (all || !ZA_STRCMP(which, "doppler"))
     {
         testDoppler(res);
     }
-    if(all || !ZA_STRCMP(which, "nearfield"))
+    if (all || !ZA_STRCMP(which, "nearfield"))
     {
         testNearField(res);
     }
-    if(all || !ZA_STRCMP(which, "distance"))
+    if (all || !ZA_STRCMP(which, "distance"))
     {
         testDistance(res);
     }
-    if(all || !ZA_STRCMP(which, "hands"))
+    if (all || !ZA_STRCMP(which, "hands"))
     {
         testHands(res);
     }
-    if(all || !ZA_STRCMP(which, "own"))
+    if (all || !ZA_STRCMP(which, "own"))
     {
         testOwn(res);
     }
-    if(all || !ZA_STRCMP(which, "golden"))
+    if (all || !ZA_STRCMP(which, "golden"))
     {
         testGolden(res);
     }
-    if(all || !ZA_STRCMP(which, "bench"))
+    if (all || !ZA_STRCMP(which, "bench"))
     {
         bench(res);
     }

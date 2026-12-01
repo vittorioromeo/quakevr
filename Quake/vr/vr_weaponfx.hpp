@@ -51,8 +51,9 @@ struct TwoHandShares
 
 // Once a frame, from the view's setup, the weapons placed: the muzzle flashes put on the drawn weapons' muzzles (hidden
 // when none), the grunts' on theirs; the tracers that ended forgotten.
-void frame(const view::ViewEntity (&weapons)[2], view::ViewEntity (&flashes)[2],
-    view::ViewEntity (&enemyFlashes)[maxEnemyFlashes]);
+void frame(const view::ViewEntity (&weapons)[2],
+           view::ViewEntity (&flashes)[2],
+           view::ViewEntity (&enemyFlashes)[maxEnemyFlashes]);
 
 // The scene's translucent pass (each eye): the tracers.
 void drawTranslucent();

@@ -280,9 +280,9 @@
 #include "vr_api_render.h"
 
 #if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
-#include <SDL2/SDL.h>
+    #include <SDL2/SDL.h>
 #else
-#include "SDL.h"
+    #include "SDL.h"
 #endif
 
 #include "Zancle/Algorithm/Sort.hpp"
@@ -316,8 +316,8 @@
 
 using namespace qvr;
 
-extern "C" void TexMgr_MemStats(int* count, int* normalmaps, double* megabytes); // gl_texmgr.c
-extern "C" int r_numactiveparticles; // r_part.c
+extern "C" void   TexMgr_MemStats(int* count, int* normalmaps, double* megabytes); // gl_texmgr.c
+extern "C" int    r_numactiveparticles;                                            // r_part.c
 extern "C" cvar_t host_maxfps, vid_vsync, vid_refreshrate; // host.c, gl_vidsdl.c (the menu's status box)
 
 namespace
@@ -326,9 +326,9 @@ namespace
 struct State
 {
     za::UniquePtr<qvr::Backend> backend;
-    qvr::TrackingState tracking;
-    qvr::FrameState frame;
-    bool restartRequested{false};
+    qvr::TrackingState          tracking;
+    qvr::FrameState             frame;
+    bool                        restartRequested{false};
     // Started before the configs for the shader compile's loading panel (startForLoading): the configs' vr_enabled 1
     // with the same backend keeps it instead of restarting it (settleEarlyStart).
     bool earlyStart{false};
@@ -340,14 +340,14 @@ State* state = nullptr;
 
 [[nodiscard]] za::UniquePtr<qvr::Backend> createBackend(const char* name)
 {
-    if(!ZA_STRCMP(name, "mock"))
+    if (!ZA_STRCMP(name, "mock"))
     {
         return qvr::makeMockBackend();
     }
 
-    if(!ZA_STRCMP(name, "openxr"))
+    if (!ZA_STRCMP(name, "openxr"))
     {
-        if(auto backend = qvr::makeOpenXrBackend())
+        if (auto backend = qvr::makeOpenXrBackend())
         {
             return backend;
         }
@@ -362,7 +362,7 @@ State* state = nullptr;
 
 void stopBackend()
 {
-    if(!state->backend)
+    if (!state->backend)
     {
         return;
     }
@@ -388,9 +388,9 @@ constexpr DeprecatedFlag deprecatedFlags[] = {
 
 void noteDeprecatedFlags()
 {
-    for(const DeprecatedFlag& f : deprecatedFlags)
+    for (const DeprecatedFlag& f : deprecatedFlags)
     {
-        if(COM_CheckParm(f.old))
+        if (COM_CheckParm(f.old))
         {
             Con_Printf("note: %s is deprecated (removed in 1.3): use %s\n", f.old, f.now);
         }
@@ -407,7 +407,7 @@ void noteDeprecatedFlags()
 // `+vr_backend <name>`; -vrmock, its deprecated alias (until 1.3: "mock", whatever vr_backend says). Null: none named.
 [[nodiscard]] const char* commandLineBackend()
 {
-    if(COM_CheckParm("-vrmock"))
+    if (COM_CheckParm("-vrmock"))
     {
         return "mock";
     }
@@ -428,11 +428,11 @@ void noteDeprecatedFlags()
 [[nodiscard]] const char* earlyBackend()
 {
     const int enabled = COM_CheckParm("+vr_enabled");
-    if(enabled && enabled + 1 < com_argc && !Q_atof(com_argv[enabled + 1]))
+    if (enabled && enabled + 1 < com_argc && !Q_atof(com_argv[enabled + 1]))
     {
         return nullptr;
     }
-    if(const char* named = commandLineBackend())
+    if (const char* named = commandLineBackend())
     {
         return named;
     }
@@ -449,16 +449,16 @@ void startBackend(const char* name)
     // on the desktop screen and runs only while no headset session is up, so the flag is what asks for no backend --
     // what `vr_backend none; vr_restart` used to be typed for. It says so once; the game plays in a headset when the
     // flag is not given.
-    if(flatplay::flagGiven())
+    if (flatplay::flagGiven())
     {
         flatplay::noteBackendImplied();
         return;
     }
 
-    // (`+vr_backend mock`: the mock headset; the review's re-evaluation runs a second copy of the game beside the one in
-    // the headset with it: it must never open the runtime's session.)
+    // (`+vr_backend mock`: the mock headset; the review's re-evaluation runs a second copy of the game beside the one
+    // in the headset with it: it must never open the runtime's session.)
     za::UniquePtr<qvr::Backend> backend = createBackend(name);
-    if(!backend)
+    if (!backend)
     {
         return;
     }
@@ -466,14 +466,16 @@ void startBackend(const char* name)
     VR_StepBegin(va("VR backend start (%s)", backend->name())); // the start-up trace (vr_startlog.cpp)
     const bool started = backend->start();
     VR_StepEnd();
-    if(!started)
+    if (!started)
     {
         Con_Warning("VR: failed to start %s backend (vr_restart to retry)\n", backend->name());
         backend->stop();
         // The runtimes' logs kept with the run's (vr_runlogs.cpp), and the bug report offered.
         VR_LogsIncident(va("the VR start failed (%s backend)", backend->name()));
-        Con_Printf("\x02" "VR: a bug report can be made with Options > Create Bug Report (or bugreport in the console): "
-                   "this run's logs in one zip, in quakevr\\bugreports\n");
+        Con_Printf(
+            "\x02"
+            "VR: a bug report can be made with Options > Create Bug Report (or bugreport in the console): "
+            "this run's logs in one zip, in quakevr\\bugreports\n");
         SCR_CenterPrintFor("VR didn't start: playing flat.\nA bug report can be made with\nOptions > Create Bug Report", 8.f);
         return;
     }
@@ -489,13 +491,13 @@ void sessionEnded()
 {
     const bool exit = state->backend->sessionEnd() == qvr::Backend::SessionEnd::Exit;
     const bool quit = exit && vr_xr_exit_quits.value != 0.f;
-    const char* line = quit   ? "VR: the runtime asked the game to exit: quitting (vr_xr_exit_quits 1)\n"
+    const char* line = quit ? "VR: the runtime asked the game to exit: quitting (vr_xr_exit_quits 1)\n"
                        : exit ? "VR: the runtime asked the game to exit: playing flat (vr_xr_exit_quits 0; vr_restart starts "
                                 "VR again)\n"
                               : va("VR: %s session lost: playing flat (the headset or the runtime went away; vr_restart, VR "
                                    "Settings > Restart VR, starts VR again)\n",
-                                    state->backend->name());
-    if(quit)
+                                   state->backend->name());
+    if (quit)
     {
         Con_Printf("%s", line);
     }
@@ -505,14 +507,14 @@ void sessionEnded()
     }
     xrruntime::logLine(line);
     const char* states = state->backend->sessionStates();
-    if(states[0])
+    if (states[0])
     {
         const char* statesLine = va("VR: the session's last states: %s\n", states);
         Con_Printf("%s", statesLine);
         xrruntime::logLine(statesLine);
     }
     stopBackend(); // the session and the instance destroyed (before the quit too)
-    if(quit)
+    if (quit)
     {
         CL_Disconnect(); // as closing the window does (in_sdl.c): Host_Shutdown saves the config
         Sys_Quit();
@@ -523,7 +525,7 @@ void onBackendSettingChanged(cvar_t* /* var */)
 {
     // Applied at the start of the next frame, not from inside the cvar callback, so that
     // settings loaded from config.cfg before video init are handled uniformly.
-    if(state)
+    if (state)
     {
         state->restartRequested = true;
     }
@@ -531,27 +533,27 @@ void onBackendSettingChanged(cvar_t* /* var */)
 
 void VR_Restart_f()
 {
-    if(state)
+    if (state)
     {
         state->restartRequested = true;
-        state->earlyStart = false; // (asked for: a real restart, an early start or not)
+        state->earlyStart       = false; // (asked for: a real restart, an early start or not)
     }
 }
 
 // vr_startgame's start, queued (Cbuf_InsertText): with VR enabled, the vrstart hub (tutorial, settings and the mission
-// packs' portals) as the old engine did, or the calibration room at a first start; otherwise (flat) the main menu. A map or
-// demo started from the command line runs instead of any. -nostartmap: none of them (a test harness's games, which get
-// their map or connect by command: the MP harness's clients joined 6 s sooner without the hub's load first).
+// packs' portals) as the old engine did, or the calibration room at a first start; otherwise (flat) the main menu. A
+// map or demo started from the command line runs instead of any. -nostartmap: none of them (a test harness's games,
+// which get their map or connect by command: the MP harness's clients joined 6 s sooner without the hub's load first).
 void startGameCommands()
 {
-    if(COM_CheckParm("-nostartmap"))
+    if (COM_CheckParm("-nostartmap"))
     {
         return;
     }
 
-    if(vr_enabled.value && !sv.active && !cls.demoplayback && cls.state != ca_connected)
+    if (vr_enabled.value && !sv.active && !cls.demoplayback && cls.state != ca_connected)
     {
-        if(vr_setup_pending.value != 0.f)
+        if (vr_setup_pending.value != 0.f)
         {
             // A first start (no saved config: vr_setup_pending, vr_cvars.cpp): the calibration room, not the hub.
             Cvar_SetValueQuick(&vr_setup_pending, 0.f);
@@ -559,7 +561,7 @@ void startGameCommands()
             Cbuf_InsertText("vr_setup\n");
             return;
         }
-        if(vr_tutorial_started.value == 0.f)
+        if (vr_tutorial_started.value == 0.f)
         {
             // The game started for the first time (the calibration room's way out leads here too: QC changelevel_touch):
             // the tutorial, on Easy (the map sets vr_tutorial_started as it loads: then the hub is where VR starts).
@@ -572,7 +574,7 @@ void startGameCommands()
     }
 
     // No attract demos (the author's decision, 2026-11-19): flat goes straight to the main menu.
-    if(!sv.active && !cls.demoplayback && cls.state != ca_connected)
+    if (!sv.active && !cls.demoplayback && cls.state != ca_connected)
     {
         cls.demonum = -1; // not in a demo loop (CL_NextDemo after an explicit playdemo stays idle)
         Cbuf_InsertText("menu_main\n");
@@ -582,7 +584,7 @@ void startGameCommands()
 // quake.rc's last command (startGameCommands), then the installer's first-start relight.
 void VR_StartGame_f()
 {
-    if(cls.state == ca_dedicated)
+    if (cls.state == ca_dedicated)
     {
         return;
     }
@@ -591,14 +593,14 @@ void VR_StartGame_f()
     qvr::input::guardBindings();
 
     // (A vr_motion_eval from the start-up script loads its own map: neither the hub nor the demos meanwhile.)
-    if(qvr::motion::evaluating())
+    if (qvr::motion::evaluating())
     {
         return;
     }
 
     // The installer's preparation run (-prepare): its maps and relight, then it quits; not the first start's relight
     // either (its marker is the installer's fallback when this one did not finish).
-    if(qvr::prepare::active())
+    if (qvr::prepare::active())
     {
         qvr::prepare::start();
         return;
@@ -613,40 +615,56 @@ void VR_StartGame_f()
 
 void printPose(const char* label, const qvr::Pose& pose)
 {
-    Con_Printf("  %-5s %s pos (%.2f %.2f %.2f) rot (%.2f %.2f %.2f %.2f)\n", label,
-        pose.valid ? "valid  " : "invalid", pose.position.x, pose.position.y,
-        pose.position.z, pose.orientation.w, pose.orientation.x,
-        pose.orientation.y, pose.orientation.z);
+    Con_Printf("  %-5s %s pos (%.2f %.2f %.2f) rot (%.2f %.2f %.2f %.2f)\n",
+               label,
+               pose.valid ? "valid  " : "invalid",
+               pose.position.x,
+               pose.position.y,
+               pose.position.z,
+               pose.orientation.w,
+               pose.orientation.x,
+               pose.orientation.y,
+               pose.orientation.z);
 }
 
 void VR_Status_f()
 {
-    if(!state->backend)
+    if (!state->backend)
     {
-        Con_Printf("VR: inactive (vr_enabled %s, vr_backend \"%s\")\n",
-            vr_enabled.string, vr_backend.string);
+        Con_Printf("VR: inactive (vr_enabled %s, vr_backend \"%s\")\n", vr_enabled.string, vr_backend.string);
         return;
     }
 
     Con_Printf("VR: active, backend \"%s\" (%s), world scale %g\n",
-        state->backend->name(), state->backend->runtimeName(), vr_world_scale.value);
+               state->backend->name(),
+               state->backend->runtimeName(),
+               vr_world_scale.value);
 
     // The eyes: the size rendered at (vr_render_scale times the image's), and the images handed to
     // the runtime (its recommended size, SteamVR's resolution included; its largest).
-    const qvr::EyeSizes sizes = state->backend->eyeSizes();
-    const int renderWidth = qvr::scaledEyeSize(sizes.width, sizes.maxWidth);
-    const int renderHeight = qvr::scaledEyeSize(sizes.height, sizes.maxHeight);
-    const double pixels = static_cast<double>(renderWidth) * renderHeight;
-    const double imagePixels = static_cast<double>(sizes.width) * sizes.height;
-    Con_Printf("  eyes  rendered %dx%d (vr_render_scale %g: %.0f%% of the image's pixels), images %dx%d (recommended "
-               "%dx%d, largest %dx%d)\n",
-        renderWidth, renderHeight, vr_render_scale.value, imagePixels > 0.0 ? 100.0 * pixels / imagePixels : 0.0,
-        sizes.width, sizes.height, sizes.recommendedWidth, sizes.recommendedHeight, sizes.maxWidth, sizes.maxHeight);
+    const qvr::EyeSizes sizes        = state->backend->eyeSizes();
+    const int           renderWidth  = qvr::scaledEyeSize(sizes.width, sizes.maxWidth);
+    const int           renderHeight = qvr::scaledEyeSize(sizes.height, sizes.maxHeight);
+    const double        pixels       = static_cast<double>(renderWidth) * renderHeight;
+    const double        imagePixels  = static_cast<double>(sizes.width) * sizes.height;
+    Con_Printf(
+        "  eyes  rendered %dx%d (vr_render_scale %g: %.0f%% of the image's pixels), images %dx%d (recommended "
+        "%dx%d, largest %dx%d)\n",
+        renderWidth,
+        renderHeight,
+        vr_render_scale.value,
+        imagePixels > 0.0 ? 100.0 * pixels / imagePixels : 0.0,
+        sizes.width,
+        sizes.height,
+        sizes.recommendedWidth,
+        sizes.recommendedHeight,
+        sizes.maxWidth,
+        sizes.maxHeight);
     // The menu's status box's eye lines: the panel and the runtime's share of it, a warning if too large.
     {
         za::Vector<za::String> lines;
         qvr::eyeSizeLines(*state->backend, lines);
-        for(const za::String& line : lines)
+        for (const za::String& line : lines)
         {
             Con_Printf("  status: %s\n", line.cStr());
         }
@@ -654,68 +672,83 @@ void VR_Status_f()
 
     // The lenses' hidden area (vr_visibility_mask): its share of the image, and its bounds in the
     // eye's tangent space against the eye's field of view (they should lie within it).
-    for(int eye = 0; eye < 2; eye++)
+    for (int eye = 0; eye < 2; eye++)
     {
         const qvr::HiddenArea* h = state->backend->hiddenArea(eye);
-        if(!h)
+        if (!h)
         {
             Con_Printf("  hidden area: not given by the runtime (no XR_KHR_visibility_mask)\n");
             break;
         }
         const qvr::Fov& fov = state->frame.eyes[eye].fov;
-        const float l = za::tan(fov.left), r = za::tan(fov.right), u = za::tan(fov.up), d = za::tan(fov.down);
-        double area = 0.0;
-        glm::vec2 lo{1e9f}, hi{-1e9f};
-        for(za::SizeT i = 0; i + 2 < h->indices.size(); i += 3)
+        const float     l = za::tan(fov.left), r = za::tan(fov.right), u = za::tan(fov.up), d = za::tan(fov.down);
+        double          area = 0.0;
+        glm::vec2       lo{1e9f}, hi{-1e9f};
+        for (za::SizeT i = 0; i + 2 < h->indices.size(); i += 3)
         {
             const glm::vec2 a = h->vertices[h->indices[i]];
             const glm::vec2 b = h->vertices[h->indices[i + 1]];
             const glm::vec2 c = h->vertices[h->indices[i + 2]];
             area += 0.5 * za::fabs(static_cast<double>((b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y)));
         }
-        for(const glm::vec2& v : h->vertices)
+        for (const glm::vec2& v : h->vertices)
         {
             lo = glm::min(lo, v);
             hi = glm::max(hi, v);
         }
         const double image = static_cast<double>(r - l) * static_cast<double>(u - d);
-        Con_Printf("  hidden area %c: %zu triangles, %.1f%% of the image (%s); x %.2f..%.2f y %.2f..%.2f, view %.2f..%.2f "
-                   "%.2f..%.2f\n",
-            eye == 0 ? 'L' : 'R', h->indices.size() / 3, image > 0.0 ? 100.0 * area / image : 0.0,
-            vr_visibility_mask.value != 0.f ? "masked" : "vr_visibility_mask 0", h->vertices.empty() ? 0.f : lo.x,
-            h->vertices.empty() ? 0.f : hi.x, h->vertices.empty() ? 0.f : lo.y, h->vertices.empty() ? 0.f : hi.y, l, r, d, u);
+        Con_Printf(
+            "  hidden area %c: %zu triangles, %.1f%% of the image (%s); x %.2f..%.2f y %.2f..%.2f, view %.2f..%.2f "
+            "%.2f..%.2f\n",
+            eye == 0 ? 'L' : 'R',
+            h->indices.size() / 3,
+            image > 0.0 ? 100.0 * area / image : 0.0,
+            vr_visibility_mask.value != 0.f ? "masked" : "vr_visibility_mask 0",
+            h->vertices.empty() ? 0.f : lo.x,
+            h->vertices.empty() ? 0.f : hi.x,
+            h->vertices.empty() ? 0.f : lo.y,
+            h->vertices.empty() ? 0.f : hi.y,
+            l,
+            r,
+            d,
+            u);
     }
     printPose("head", state->tracking.head);
     printPose("off", state->tracking.hands[qvr::HAND_OFF]);
     printPose("main", state->tracking.hands[qvr::HAND_MAIN]);
 
     const hands::State& hs = hands::current();
-    if(hs.valid)
+    if (hs.valid)
     {
-        for(int h : {qvr::HAND_OFF, qvr::HAND_MAIN})
+        for (int h : {qvr::HAND_OFF, qvr::HAND_MAIN})
         {
             const int freeMode = twohand::freeHelping(h) ? twohand::freeMode(1 - h) : -1;
-            Con_Printf("  %-5s angles (%.1f %.1f %.1f), weapon %d, hotspot %d%s%s%s%s\n", h == qvr::HAND_MAIN ? "main" : "off",
-                hs.rot[h].x, hs.rot[h].y, hs.rot[h].z,
-                cl.stats[h == qvr::HAND_MAIN ? protocol::STAT_QVR_WEAPON : protocol::STAT_QVR_WEAPON2], hs.hotspot[h],
-                client::grabbing(h) ? ", grabbing" : "",
-                twohand::helping(h) ? ", helping two-handed" : "",
-                freeMode < 0                        ? ""
-                : twohand::carrying(1 - h)          ? " (anywhere: both hands on the carried weapon)"
-                : freeMode == twohand::FREE_SUPPORT ? " (anywhere: supporting)"
-                : freeMode == twohand::FREE_RIGID   ? " (anywhere: rigid)"
-                : freeMode == twohand::FREE_POLE    ? " (anywhere: on its pole)"
-                                                    : " (anywhere: as a foregrip)",
-                twohand::carrying(h) ? ", carrying off its handle" : "");
+            Con_Printf("  %-5s angles (%.1f %.1f %.1f), weapon %d, hotspot %d%s%s%s%s\n",
+                       h == qvr::HAND_MAIN ? "main" : "off",
+                       hs.rot[h].x,
+                       hs.rot[h].y,
+                       hs.rot[h].z,
+                       cl.stats[h == qvr::HAND_MAIN ? protocol::STAT_QVR_WEAPON : protocol::STAT_QVR_WEAPON2],
+                       hs.hotspot[h],
+                       client::grabbing(h) ? ", grabbing" : "",
+                       twohand::helping(h) ? ", helping two-handed" : "",
+                       freeMode < 0                        ? ""
+                       : twohand::carrying(1 - h)          ? " (anywhere: both hands on the carried weapon)"
+                       : freeMode == twohand::FREE_SUPPORT ? " (anywhere: supporting)"
+                       : freeMode == twohand::FREE_RIGID   ? " (anywhere: rigid)"
+                       : freeMode == twohand::FREE_POLE    ? " (anywhere: on its pole)"
+                                                           : " (anywhere: as a foregrip)",
+                       twohand::carrying(h) ? ", carrying off its handle" : "");
             // (lancespear: a pole weapon's beam goes along its pole, the line from the hand to the muzzle.)
             const int slot = weapons::heldSlot(h);
-            if(slot >= 0 && hs.muzzleValid[h] && glm::distance(hs.muzzle[h], hs.pos[h]) > 1.f)
+            if (slot >= 0 && hs.muzzleValid[h] && glm::distance(hs.muzzle[h], hs.pos[h]) > 1.f)
             {
                 const glm::vec3 shot = hands::forward(view::heldShotAngles(hs.rot[h], h)); // (flipped: as drawn, lance3)
                 const glm::vec3 line = glm::normalize(hs.muzzle[h] - hs.pos[h]);
                 Con_Printf("  %-5s the shot %.1f deg off the line from the hand to the muzzle (%.1f deg above it)\n",
-                    h == qvr::HAND_MAIN ? "main" : "off", glm::degrees(za::acos(za::clamp(glm::dot(shot, line), -1.f, 1.f))),
-                    glm::degrees(za::asin(za::clamp(shot.z, -1.f, 1.f)) - za::asin(za::clamp(line.z, -1.f, 1.f))));
+                           h == qvr::HAND_MAIN ? "main" : "off",
+                           glm::degrees(za::acos(za::clamp(glm::dot(shot, line), -1.f, 1.f))),
+                           glm::degrees(za::asin(za::clamp(shot.z, -1.f, 1.f)) - za::asin(za::clamp(line.z, -1.f, 1.f))));
             }
         }
         Con_Printf("  two-handed aiming: %s\n", twohand::aiming() ? "yes" : "no");
@@ -730,12 +763,13 @@ struct ProcessMemoryCounters
 {
     unsigned long cb;
     unsigned long pageFaultCount;
-    za::SizeT peakWorkingSetSize, workingSetSize, quotaPeakPagedPoolUsage, quotaPagedPoolUsage,
+    za::SizeT     peakWorkingSetSize, workingSetSize, quotaPeakPagedPoolUsage, quotaPagedPoolUsage,
         quotaPeakNonPagedPoolUsage, quotaNonPagedPoolUsage, pagefileUsage, peakPagefileUsage, privateUsage;
 };
 extern "C" __declspec(dllimport) void* __stdcall GetCurrentProcess();
-extern "C" __declspec(dllimport) int __stdcall K32GetProcessMemoryInfo(void* process, ProcessMemoryCounters* counters,
-    unsigned long size);
+extern "C" __declspec(dllimport) int __stdcall   K32GetProcessMemoryInfo(void*                  process,
+                                                                         ProcessMemoryCounters* counters,
+                                                                         unsigned long          size);
 #endif
 
 // Live GL objects of a kind: the names that are objects, from 1 until 4096 in a row are not. `freeNames` (sorted; may
@@ -743,26 +777,26 @@ extern "C" __declspec(dllimport) int __stdcall K32GetProcessMemoryInfo(void* pro
 using GlIsFn = GLboolean(APIENTRY*)(GLuint);
 int countGlObjects(GlIsFn isObject, GLuint& highest, const za::Vector<GLuint>& freeNames = {})
 {
-    int count = 0;
-    highest = 0;
-    const GLuint* f = freeNames.data();
+    int count                = 0;
+    highest                  = 0;
+    const GLuint*       f    = freeNames.data();
     const GLuint* const fEnd = f + freeNames.size();
-    for(GLuint name = 1, misses = 0; misses < 4096 && name < (1u << 22); name++)
+    for (GLuint name = 1, misses = 0; misses < 4096 && name < (1u << 22); name++)
     {
-        while(f != fEnd && *f < name)
+        while (f != fEnd && *f < name)
         {
             ++f;
         }
-        if(f != fEnd && *f == name)
+        if (f != fEnd && *f == name)
         {
             misses++;
             continue;
         }
-        if(isObject(name))
+        if (isObject(name))
         {
             count++;
             highest = name;
-            misses = 0;
+            misses  = 0;
         }
         else
         {
@@ -788,13 +822,13 @@ struct GlFreeNames
 };
 GlFreeNames glFreeNames;
 
-using GlGenFn = void(APIENTRY*)(GLsizei, GLuint*);
+using GlGenFn    = void(APIENTRY*)(GLsizei, GLuint*);
 using GlDeleteFn = void(APIENTRY*)(GLsizei, const GLuint*);
 
 void freeGlNames(za::Vector<GLuint>& out, za::U32 want, GlGenFn gen, GlDeleteFn remove)
 {
     out.clear();
-    if(!gen || !remove)
+    if (!gen || !remove)
     {
         return;
     }
@@ -804,27 +838,33 @@ void freeGlNames(za::Vector<GLuint>& out, za::U32 want, GlGenFn gen, GlDeleteFn 
     za::quickSort(out.begin(), out.end());
 }
 
-void APIENTRY genTextures(GLsizei n, GLuint* names) { glGenTextures(n, names); }
-void APIENTRY deleteTextures(GLsizei n, const GLuint* names) { glDeleteTextures(n, names); }
+void APIENTRY genTextures(GLsizei n, GLuint* names)
+{
+    glGenTextures(n, names);
+}
+void APIENTRY deleteTextures(GLsizei n, const GLuint* names)
+{
+    glDeleteTextures(n, names);
+}
 
 struct MemSample
 {
-    int vramTotal{-1}, vramFree{-1}, evictions{-1}, evictedMb{-1}; // MB; -1: not reported
-    int vramSelf{-1}; // MB, this process's alone (Windows' count, gpustats::latestVram); -1: not known
+    int    vramTotal{-1}, vramFree{-1}, evictions{-1}, evictedMb{-1}; // MB; -1: not reported
+    int    vramSelf{-1}; // MB, this process's alone (Windows' count, gpustats::latestVram); -1: not known
     double workingSet{0.0}, peakWorkingSet{0.0}, privateBytes{0.0}; // MB
     double hunk{0.0};                                               // MB
-    int textures{0}, normalmaps{0};
+    int    textures{0}, normalmaps{0};
     double textureMb{0.0};
-    int glTextures{0}, buffers{-1}, framebuffers{-1}, queries{-1}, programs{-1};
-    double scanMs{0.0}; // what counting the GL objects took
+    int    glTextures{0}, buffers{-1}, framebuffers{-1}, queries{-1}, programs{-1};
+    double scanMs{0.0};  // what counting the GL objects took
     double queryMs{0.0}; // what the GPU memory query took (its glGets wait for the driver's thread)
 };
 
 struct StatusSampleState
 {
-    double windowStart{-1.0}, sampledAt{-10.0};
-    int windowFrames{0};
-    float fps{0.f};
+    double    windowStart{-1.0}, sampledAt{-10.0};
+    int       windowFrames{0};
+    float     fps{0.f};
     MemSample memory;
 };
 StatusSampleState statusSample;
@@ -839,9 +879,9 @@ GlIsFns glIsFns;
 // vr_memstats's last call (the time and frames since it are printed).
 struct MemStatsCalls
 {
-    double lastTime = 0.0;
-    int lastFrames = 0;
-    int calls = 0;
+    double lastTime   = 0.0;
+    int    lastFrames = 0;
+    int    calls      = 0;
 };
 MemStatsCalls memStatsCalls;
 
@@ -854,20 +894,20 @@ MemSample sampleMemory(bool scanGl = true, bool queryGpu = true, bool skipFree =
 
     // The GPU's memory (NVIDIA: GL_NVX_gpu_memory_info, all processes'; AMD: GL_ATI_meminfo, free only).
     const double queryStart = Sys_DoubleTime();
-    if(queryGpu)
+    if (queryGpu)
     {
-        while(glGetError() != GL_NO_ERROR)
+        while (glGetError() != GL_NO_ERROR)
         {
         }
         GLint total = 0, available = 0, evictions = 0, evicted = 0;
         glGetIntegerv(0x9048, &total); // GL_GPU_MEMORY_INFO_TOTAL_AVAILABLE_MEMORY_NVX, KB
-        if(glGetError() == GL_NO_ERROR && total > 0)
+        if (glGetError() == GL_NO_ERROR && total > 0)
         {
             glGetIntegerv(0x9049, &available); // GL_GPU_MEMORY_INFO_CURRENT_AVAILABLE_VIDMEM_NVX
             glGetIntegerv(0x904A, &evictions); // GL_GPU_MEMORY_INFO_EVICTION_COUNT_NVX
             glGetIntegerv(0x904B, &evicted);   // GL_GPU_MEMORY_INFO_EVICTED_MEMORY_NVX
             m.vramTotal = total / 1024;
-            m.vramFree = available / 1024;
+            m.vramFree  = available / 1024;
             m.evictions = evictions;
             m.evictedMb = evicted / 1024;
         }
@@ -875,7 +915,7 @@ MemSample sampleMemory(bool scanGl = true, bool queryGpu = true, bool skipFree =
         {
             GLint ati[4] = {};
             glGetIntegerv(0x87FC, ati); // GL_TEXTURE_FREE_MEMORY_ATI
-            if(glGetError() == GL_NO_ERROR && ati[0] > 0)
+            if (glGetError() == GL_NO_ERROR && ati[0] > 0)
             {
                 m.vramFree = ati[0] / 1024;
             }
@@ -886,11 +926,11 @@ MemSample sampleMemory(bool scanGl = true, bool queryGpu = true, bool skipFree =
 #ifdef _WIN32
     ProcessMemoryCounters pmc{};
     pmc.cb = sizeof(pmc);
-    if(K32GetProcessMemoryInfo(GetCurrentProcess(), &pmc, sizeof(pmc)))
+    if (K32GetProcessMemoryInfo(GetCurrentProcess(), &pmc, sizeof(pmc)))
     {
-        m.workingSet = pmc.workingSetSize / 1048576.0;
+        m.workingSet     = pmc.workingSetSize / 1048576.0;
         m.peakWorkingSet = pmc.peakWorkingSetSize / 1048576.0;
-        m.privateBytes = pmc.privateUsage / 1048576.0;
+        m.privateBytes   = pmc.privateUsage / 1048576.0;
     }
 #endif
     m.hunk = Hunk_LowMark() / 1048576.0;
@@ -899,24 +939,24 @@ MemSample sampleMemory(bool scanGl = true, bool queryGpu = true, bool skipFree =
     // Every live GL object of the kinds that hold memory, the engine's, the module's and the OpenXR
     // runtime's in this context (its swapchain images): a count that grows from one load of a map to
     // the next is a leak.
-    if(!scanGl)
+    if (!scanGl)
     {
         return m;
     }
     const za::Clock scanClock;
-    GlIsFn& isBuffer = glIsFns.isBuffer;
-    GlIsFn& isFramebuffer = glIsFns.isFramebuffer;
-    GlIsFn& isQuery = glIsFns.isQuery;
-    GlIsFn& isProgram = glIsFns.isProgram;
-    if(!isBuffer)
+    GlIsFn&         isBuffer      = glIsFns.isBuffer;
+    GlIsFn&         isFramebuffer = glIsFns.isFramebuffer;
+    GlIsFn&         isQuery       = glIsFns.isQuery;
+    GlIsFn&         isProgram     = glIsFns.isProgram;
+    if (!isBuffer)
     {
-        isBuffer = reinterpret_cast<GlIsFn>(SDL_GL_GetProcAddress("glIsBuffer"));
+        isBuffer      = reinterpret_cast<GlIsFn>(SDL_GL_GetProcAddress("glIsBuffer"));
         isFramebuffer = reinterpret_cast<GlIsFn>(SDL_GL_GetProcAddress("glIsFramebuffer"));
-        isQuery = reinterpret_cast<GlIsFn>(SDL_GL_GetProcAddress("glIsQuery"));
-        isProgram = reinterpret_cast<GlIsFn>(SDL_GL_GetProcAddress("glIsProgram"));
+        isQuery       = reinterpret_cast<GlIsFn>(SDL_GL_GetProcAddress("glIsQuery"));
+        isProgram     = reinterpret_cast<GlIsFn>(SDL_GL_GetProcAddress("glIsProgram"));
     }
     GlFreeNames& fn = glFreeNames;
-    if(skipFree)
+    if (skipFree)
     {
         freeGlNames(fn.textures, fn.want[0], genTextures, deleteTextures);
         freeGlNames(fn.buffers, fn.want[1], GL_GenBuffersFunc, GL_DeleteBuffersFunc);
@@ -924,25 +964,26 @@ MemSample sampleMemory(bool scanGl = true, bool queryGpu = true, bool skipFree =
         freeGlNames(fn.queries, fn.want[3], GL_GenQueriesFunc, GL_DeleteQueriesFunc);
     }
     const za::Vector<GLuint> none;
-    GLuint highest = 0;
-    const auto count = [&](GlIsFn is, const za::Vector<GLuint>& skip, za::U32* want) {
-        if(!is)
+    GLuint                   highest = 0;
+    const auto               count   = [&](GlIsFn is, const za::Vector<GLuint>& skip, za::U32* want)
+    {
+        if (!is)
         {
             return -1;
         }
         const int n = countGlObjects(is, highest, skipFree ? skip : none);
-        if(want)
+        if (want)
         {
             *want = za::min<za::U32>(65536u, highest - static_cast<za::U32>(n) + 4096u + 256u);
         }
         return n;
     };
-    m.glTextures = count(glIsTexture, fn.textures, skipFree ? &fn.want[0] : nullptr);
-    m.buffers = count(isBuffer, fn.buffers, skipFree ? &fn.want[1] : nullptr);
+    m.glTextures   = count(glIsTexture, fn.textures, skipFree ? &fn.want[0] : nullptr);
+    m.buffers      = count(isBuffer, fn.buffers, skipFree ? &fn.want[1] : nullptr);
     m.framebuffers = count(isFramebuffer, fn.framebuffers, skipFree ? &fn.want[2] : nullptr);
-    m.queries = count(isQuery, fn.queries, skipFree ? &fn.want[3] : nullptr);
-    m.programs = count(isProgram, none, nullptr);
-    m.scanMs = static_cast<double>(scanClock.getElapsedTime().asMicroseconds()) / 1e3;
+    m.queries      = count(isQuery, fn.queries, skipFree ? &fn.want[3] : nullptr);
+    m.programs     = count(isProgram, none, nullptr);
+    m.scanMs       = static_cast<double>(scanClock.getElapsedTime().asMicroseconds()) / 1e3;
     return m;
 }
 
@@ -959,7 +1000,7 @@ void addSums(profile::PhaseSums& to, const profile::PhaseSums& from)
     to.hostMs += from.hostMs;
     to.gpuFrames += from.gpuFrames;
     to.gpuDropped += from.gpuDropped;
-    for(int i = 0; i < profile::PhaseCount; i++)
+    for (int i = 0; i < profile::PhaseCount; i++)
     {
         to.cpuMs[i] += from.cpuMs[i];
         to.gpuMs[i] += from.gpuMs[i];
@@ -970,7 +1011,7 @@ void addSums(profile::PhaseSums& to, const profile::PhaseSums& from)
 // Things drawn and alive, sampled every few frames and averaged over a row.
 struct FrameCounts
 {
-    int samples{0};
+    int    samples{0};
     double visedicts{0.0}, dlights{0.0}, shadowDlights{0.0}, shadowMapLights{0.0}, particles{0.0}, vrParticles{0.0},
         beams{0.0}, channels{0.0}, texts{0.0};
 };
@@ -992,36 +1033,36 @@ void addCounts(FrameCounts& to, const FrameCounts& from)
 struct Readers
 {
     profile::PhaseSums sums;
-    FrameCounts counts;
+    FrameCounts        counts;
 };
 Readers logReader, commandReader, rateReader; // rateReader: the wrist gadget's FPS counter (frameRate)
 
 // The last frame's counts (VR_BeginFrame, before the texts are cleared), every 8th frame.
 void sampleCounts()
 {
-    if(cls.state != ca_connected || cls.signon != SIGNONS || (host_framecount & 7) != 0)
+    if (cls.state != ca_connected || cls.signon != SIGNONS || (host_framecount & 7) != 0)
     {
         return;
     }
     FrameCounts c;
-    c.samples = 1;
+    c.samples   = 1;
     c.visedicts = cl_numvisedicts;
-    for(const dlight_t& l : cl_dlights)
+    for (const dlight_t& l : cl_dlights)
     {
         c.dlights += l.die >= cl.time && l.radius > 0.f ? 1.0 : 0.0;
     }
     int dl = 0, ml = 0;
     lighting::shadowCounts(dl, ml);
-    c.shadowDlights = dl;
+    c.shadowDlights   = dl;
     c.shadowMapLights = ml;
-    c.particles = r_numactiveparticles;
-    c.vrParticles = particles::liveCount();
-    for(const beam_t& b : cl_beams)
+    c.particles       = r_numactiveparticles;
+    c.vrParticles     = particles::liveCount();
+    for (const beam_t& b : cl_beams)
     {
         c.beams += b.model && b.endtime >= cl.time ? 1.0 : 0.0;
     }
     S_MixJoin(); // (a read of the channels on the main thread: the pool's mix done first, S_MixKick)
-    for(int i = 0; i < MAX_DYNAMIC_CHANNELS + NUM_AMBIENTS && i < total_channels; i++)
+    for (int i = 0; i < MAX_DYNAMIC_CHANNELS + NUM_AMBIENTS && i < total_channels; i++)
     {
         c.channels += snd_channels[i].sfx ? 1.0 : 0.0;
     }
@@ -1049,37 +1090,39 @@ struct EdictCounts
 EdictCounts countEdicts()
 {
     EdictCounts e;
-    if(!sv.active || !sv.qcvm.progs)
+    if (!sv.active || !sv.qcvm.progs)
     {
         return e;
     }
     progs::ServerVm serverVm;
-    e.inUse = 0;
+    e.inUse   = 0;
     e.highest = qcvm->num_edicts;
-    progs::forEachEdict(1, [&](edict_t* ent) {
+    progs::forEachEdict(1,
+                        [&](edict_t* ent)
+    {
         e.inUse++;
-        const char* classname = PR_GetString(ent->v.classname);
-        const int modelindex = static_cast<int>(ent->v.modelindex);
-        const qmodel_t* model = modelindex > 0 && modelindex < MAX_MODELS ? sv.models[modelindex] : nullptr;
-        const char* modelPath = modelindex > 0 && modelindex < MAX_MODELS ? sv.model_precache[modelindex] : "";
-        const auto info = model ? modelmeta::get(model) : modelmeta::describePath(modelPath);
-        if(!ZA_STRNCMP(classname, "monster_", 8))
+        const char*     classname  = PR_GetString(ent->v.classname);
+        const int       modelindex = static_cast<int>(ent->v.modelindex);
+        const qmodel_t* model      = modelindex > 0 && modelindex < MAX_MODELS ? sv.models[modelindex] : nullptr;
+        const char*     modelPath  = modelindex > 0 && modelindex < MAX_MODELS ? sv.model_precache[modelindex] : "";
+        const auto      info       = model ? modelmeta::get(model) : modelmeta::describePath(modelPath);
+        if (!ZA_STRNCMP(classname, "monster_", 8))
         {
             (ent->v.deadflag != 0.f || ent->v.health <= 0.f ? e.corpses : e.monsters)++;
         }
-        else if(info.has(modelmeta::Trait::Head))
+        else if (info.has(modelmeta::Trait::Head))
         {
             e.heads++;
         }
-        else if(info.has(modelmeta::Trait::Gib) || info.has(modelmeta::Trait::Limb))
+        else if (info.has(modelmeta::Trait::Gib) || info.has(modelmeta::Trait::Limb))
         {
             e.gibs++;
         }
-        else if(!ZA_STRCMP(classname, "thrown_weapon"))
+        else if (!ZA_STRCMP(classname, "thrown_weapon"))
         {
             e.thrown++;
         }
-        else if(static_cast<int>(ent->v.movetype) == MOVETYPE_FLYMISSILE)
+        else if (static_cast<int>(ent->v.movetype) == MOVETYPE_FLYMISSILE)
         {
             e.missiles++;
         }
@@ -1092,7 +1135,7 @@ using Columns = za::Vector<gpustats::Column>;
 
 void column(Columns& c, const char* name, const char* fmt, ...)
 {
-    char buf[256];
+    char    buf[256];
     va_list args;
     va_start(args, fmt);
     q_vsnprintf(buf, sizeof(buf), fmt, args);
@@ -1103,11 +1146,11 @@ void column(Columns& c, const char* name, const char* fmt, ...)
 // The phases' and counts' columns, per frame over what `r` gathered since it was last reset.
 void timingColumns(Columns& c, const Readers& r)
 {
-    const profile::PhaseSums& p = r.sums;
-    const double frames = q_max(p.frames, 1);
-    const double gpuFrames = q_max(p.gpuFrames, 1);
-    const auto cpu = [&](profile::Phase ph) { return p.cpuMs[ph] / frames; };
-    const auto gpu = [&](profile::Phase ph) { return p.gpuMs[ph] / gpuFrames; };
+    const profile::PhaseSums& p         = r.sums;
+    const double              frames    = q_max(p.frames, 1);
+    const double              gpuFrames = q_max(p.gpuFrames, 1);
+    const auto                cpu       = [&](profile::Phase ph) { return p.cpuMs[ph] / frames; };
+    const auto                gpu       = [&](profile::Phase ph) { return p.gpuMs[ph] / gpuFrames; };
     using namespace profile;
     const double waits = cpu(XrWait) + cpu(XrAcquire) + cpu(XrRelease) + cpu(XrSubmit) + cpu(Swap);
     column(c, "display_ms", "%.3f", p.displayPeriodMs);
@@ -1149,7 +1192,7 @@ void timingColumns(Columns& c, const Readers& r)
     column(c, "gpu_submit_ms", "%.3f", gpu(XrSubmit));
 
     const FrameCounts& f = r.counts;
-    const double n = q_max(f.samples, 1);
+    const double       n = q_max(f.samples, 1);
     column(c, "visedicts", "%.1f", f.visedicts / n);
     column(c, "dlights", "%.1f", f.dlights / n);
     column(c, "shadow_dlights", "%.1f", f.shadowDlights / n);
@@ -1184,41 +1227,49 @@ void timingColumns(Columns& c, const Readers& r)
 
 void VR_MemStats_f()
 {
-    if(cls.state == ca_dedicated)
+    if (cls.state == ca_dedicated)
     {
         return;
     }
-    double& lastTime = memStatsCalls.lastTime;
-    int& lastFrames = memStatsCalls.lastFrames;
-    int& calls = memStatsCalls.calls;
-    const double seconds = realtime - lastTime;
-    const int frames = host_framecount - lastFrames;
+    double&      lastTime   = memStatsCalls.lastTime;
+    int&         lastFrames = memStatsCalls.lastFrames;
+    int&         calls      = memStatsCalls.calls;
+    const double seconds    = realtime - lastTime;
+    const int    frames     = host_framecount - lastFrames;
 
     ++calls; // not in the call: its arguments are evaluated in no set order (MSVC: right to left)
-    Con_Printf("vr_memstats #%d, map \"%s\", %.1f s since the last: %d frames, %.2f ms a frame\n", calls,
-        cl.worldmodel ? cl.worldmodel->name : "", calls > 1 ? seconds : 0.0, calls > 1 ? frames : 0,
-        calls > 1 && frames > 0 ? 1000.0 * seconds / frames : 0.0);
-    lastTime = realtime;
+    Con_Printf("vr_memstats #%d, map \"%s\", %.1f s since the last: %d frames, %.2f ms a frame\n",
+               calls,
+               cl.worldmodel ? cl.worldmodel->name : "",
+               calls > 1 ? seconds : 0.0,
+               calls > 1 ? frames : 0,
+               calls > 1 && frames > 0 ? 1000.0 * seconds / frames : 0.0);
+    lastTime   = realtime;
     lastFrames = host_framecount;
 
     const MemSample m = sampleMemory();
-    if(m.vramTotal > 0)
+    if (m.vramTotal > 0)
     {
         Con_Printf("  VRAM  %d MB used of %d (all processes), %d MB free; %d evictions (%d MB) so far\n",
-            m.vramTotal - m.vramFree, m.vramTotal, m.vramFree, m.evictions, m.evictedMb);
+                   m.vramTotal - m.vramFree,
+                   m.vramTotal,
+                   m.vramFree,
+                   m.evictions,
+                   m.evictedMb);
         // Ours alone (Windows' count): the rest is other programs' (vr_vram_report names them).
         double self = -1.0;
-        for(const gpustats::ProgramVram& p : gpustats::programVram())
+        for (const gpustats::ProgramVram& p : gpustats::programVram())
         {
             self = p.self ? p.dedicatedMb : self;
         }
-        if(self >= 0.0)
+        if (self >= 0.0)
         {
-            Con_Printf("  VRAM  this process %.0f MB, other programs %.0f MB (vr_vram_report: by category, and who)\n", self,
-                (m.vramTotal - m.vramFree) - self);
+            Con_Printf("  VRAM  this process %.0f MB, other programs %.0f MB (vr_vram_report: by category, and who)\n",
+                       self,
+                       (m.vramTotal - m.vramFree) - self);
         }
     }
-    else if(m.vramFree > 0)
+    else if (m.vramFree > 0)
     {
         Con_Printf("  VRAM  %d MB free for textures\n", m.vramFree);
     }
@@ -1232,7 +1283,13 @@ void VR_MemStats_f()
     Con_Printf("  hunk  %.1f MB used\n", m.hunk);
     Con_Printf("  textures (managed) %d, %d of them normal maps, %.1f MB\n", m.textures, m.normalmaps, m.textureMb);
     Con_Printf("  GL    %d textures (%d not managed), %d buffers, %d framebuffers, %d queries, %d programs (%.1f ms to count)\n",
-        m.glTextures, m.glTextures - m.textures, m.buffers, m.framebuffers, m.queries, m.programs, m.scanMs);
+               m.glTextures,
+               m.glTextures - m.textures,
+               m.buffers,
+               m.framebuffers,
+               m.queries,
+               m.programs,
+               m.scanMs);
     Con_Printf("  VR    render targets (re)made %d times so far (%s); ", gfx::targetsMade, gfx::targetsMadeByName().cStr());
     {
         int draws = 0, shared = 0;
@@ -1242,11 +1299,14 @@ void VR_MemStats_f()
     decals::count_f();
     const mem::Totals held = mem::totals();
     Con_Printf("  VR    scratch buffers %.1f KiB (%d sets), caches %.1f KiB (%d sets); the largest:\n",
-        static_cast<double>(held.scratchBytes) / 1024.0, held.scratchSets, static_cast<double>(held.cacheBytes) / 1024.0,
-        held.cacheSets);
+               static_cast<double>(held.scratchBytes) / 1024.0,
+               held.scratchSets,
+               static_cast<double>(held.cacheBytes) / 1024.0,
+               held.cacheSets);
     mem::printLargest(6);
     Con_Printf("  VR    resets: %d with the server's world, %d with the client's state (vr_resets lists them in order)\n",
-        mem::resetCount(mem::ResetEvent::ServerWorld), mem::resetCount(mem::ResetEvent::ClientState));
+               mem::resetCount(mem::ResetEvent::ServerWorld),
+               mem::resetCount(mem::ResetEvent::ClientState));
 
     // Per frame since the last vr_memstats: the phases' times and the counts, as the log's columns.
     drainPhases();
@@ -1254,21 +1314,21 @@ void VR_MemStats_f()
     timingColumns(c, commandReader);
     commandReader = Readers{};
     za::String line;
-    for(const auto& [name, value] : c)
+    for (const auto& [name, value] : c)
     {
-        if(name == "targets_by_name")
+        if (name == "targets_by_name")
         {
             continue;
         }
         const za::String word = name + " " + value;
-        if(line.size() + word.size() + 2 > 100)
+        if (line.size() + word.size() + 2 > 100)
         {
             Con_Printf("  %s\n", line.cStr());
             line.clear();
         }
         line += (line.empty() ? "" : ", ") + word;
     }
-    if(!line.empty())
+    if (!line.empty())
     {
         Con_Printf("  %s\n", line.cStr());
     }
@@ -1299,7 +1359,7 @@ volatile int crashTestNothing = 0; // (volatile: the compiler can't see what the
 void crashTestAccessViolation()
 {
     int* volatile nowhere = nullptr;
-    *nowhere = 1;
+    *nowhere              = 1;
 }
 
 // Each call keeps 4 KB of its own: 1 MB of main thread stack is gone after ~250 calls.
@@ -1307,7 +1367,7 @@ void crashTestAccessViolation()
 {
     volatile char block[4096];
     block[0] = static_cast<char>(depth);
-    if(depth < 0 || crashTestNothing < 0)
+    if (depth < 0 || crashTestNothing < 0)
     {
         return block[0];
     }
@@ -1319,29 +1379,30 @@ void crashTestAccessViolation()
 void VR_CrashTest_f()
 {
     const char* const kind = Cmd_Argc() > 1 ? Cmd_Argv(1) : "av";
-    if(q_strcasecmp(kind, "av") == 0 || q_strcasecmp(kind, "access") == 0)
+    if (q_strcasecmp(kind, "av") == 0 || q_strcasecmp(kind, "access") == 0)
     {
         crashTestAccessViolation();
         return;
     }
-    if(q_strcasecmp(kind, "thread") == 0 || q_strcasecmp(kind, "threaderror") == 0)
+    if (q_strcasecmp(kind, "thread") == 0 || q_strcasecmp(kind, "threaderror") == 0)
     {
-        const bool error = q_strcasecmp(kind, "threaderror") == 0;
-        crashTestNothing = 0;
-        jobs::Future<void> task = jobs::async([error] {
+        const bool error        = q_strcasecmp(kind, "threaderror") == 0;
+        crashTestNothing        = 0;
+        jobs::Future<void> task = jobs::async([error]
+        {
             crashTestNothing = 1;
-            if(VR_OnMainThread())
+            if (VR_OnMainThread())
             {
                 return; // (no worker: vr_jobs_threads 0)
             }
-            if(error)
+            if (error)
             {
                 Sys_Error("vr_crash_test threaderror: a fatal error on a worker thread");
             }
             crashTestAccessViolation();
         });
         // A worker's to take (a wait now would run it here): up to 2 s for one to.
-        for(int i = 0; i < 200 && crashTestNothing == 0; i++)
+        for (int i = 0; i < 200 && crashTestNothing == 0; i++)
         {
             Sys_Sleep(10);
         }
@@ -1349,45 +1410,47 @@ void VR_CrashTest_f()
         Con_Printf("vr_crash_test %s: it ran on the main thread (no thread pool worker: vr_jobs_threads)\n", kind);
         return;
     }
-    if(q_strcasecmp(kind, "stack") == 0)
+    if (q_strcasecmp(kind, "stack") == 0)
     {
         crashTestNothing = crashTestRecurse(0);
         return;
     }
-    if(q_strcasecmp(kind, "error") == 0)
+    if (q_strcasecmp(kind, "error") == 0)
     {
         Sys_Error("vr_crash_test error: a fatal error on purpose");
     }
-    if(q_strcasecmp(kind, "assert") == 0)
+    if (q_strcasecmp(kind, "assert") == 0)
     {
         VR_ReportAssert("holds && \"vr_crash_test assert\"", __FILE__, __LINE__);
     }
-    if(q_strcasecmp(kind, "zassert") == 0)
+    if (q_strcasecmp(kind, "zassert") == 0)
     {
 #ifdef QVR_ZANCLE_DEBUG
         za::Thread none;
         none.join(); // Zancle's Thread.cpp: ZA_ASSERT(m_joinable)
 #else
-        Con_Printf("vr_crash_test zassert: Zancle's library is built without its asserts (Debug with QVR_ZANCLE_DEBUG has them)\n");
+        Con_Printf(
+            "vr_crash_test zassert: Zancle's library is built without its asserts (Debug with QVR_ZANCLE_DEBUG has them)\n");
 #endif
         return;
     }
-    if(q_strcasecmp(kind, "abort") == 0)
+    if (q_strcasecmp(kind, "abort") == 0)
     {
         za::abort();
     }
-    if(q_strcasecmp(kind, "purecall") == 0)
+    if (q_strcasecmp(kind, "purecall") == 0)
     {
 #ifdef _MSC_VER
         _purecall();
 #endif
         return;
     }
-    if(q_strcasecmp(kind, "hosterror") == 0)
+    if (q_strcasecmp(kind, "hosterror") == 0)
     {
         Host_Error("vr_crash_test hosterror: an error that ends the game session, not the program");
     }
-    Con_Printf("vr_crash_test [av | thread | stack | error | threaderror | assert | zassert | abort | purecall | hosterror]\n");
+    Con_Printf(
+        "vr_crash_test [av | thread | stack | error | threaderror | assert | zassert | abort | purecall | hosterror]\n");
 }
 
 // vr_memstats_log: the same, as a row of quakevr/profile/memstats_<date>.csv every so many seconds
@@ -1396,80 +1459,91 @@ void VR_CrashTest_f()
 // CPU or the GPU, or the runtime's waits), and what there was to draw.
 struct MemLog
 {
-    za::String path;
-    double lastTime{0.0};
-    int lastFrames{0};
+    za::String  path;
+    double      lastTime{0.0};
+    int         lastFrames{0};
     const void* lastWorld{nullptr};
-    double worldSince{0.0};
-    bool vramAsked{false};         // the next row's VRAM read asked for (gpustats::requestVram, half a second ahead)
-    jobs::Future<void> write;      // the last row's write (a worker's: the file's opening and closing, ~1 ms)
+    double      worldSince{0.0};
+    bool        vramAsked{false}; // the next row's VRAM read asked for (gpustats::requestVram, half a second ahead)
+    jobs::Future<void> write;     // the last row's write (a worker's: the file's opening and closing, ~1 ms)
 };
 
 MemLog memLog;
 
-// The GL objects counted as each map loads (VR_NewMap): every name tested with glIs* up to 4096 past the last one found,
-// some 25,000 calls that wait for the driver's thread, 12-13 ms: a dropped frame when a row did it in play. A count
-// that grows from one load to the next is a leak; the rows repeat the last load's. vr_memstats_glscan 1 (GlFreeNames):
-// the names glGen* hands out not asked about, the same count in a few ms; 2: both, compared.
+// The GL objects counted as each map loads (VR_NewMap): every name tested with glIs* up to 4096 past the last one
+// found, some 25,000 calls that wait for the driver's thread, 12-13 ms: a dropped frame when a row did it in play. A
+// count that grows from one load to the next is a leak; the rows repeat the last load's. vr_memstats_glscan 1
+// (GlFreeNames): the names glGen* hands out not asked about, the same count in a few ms; 2: both, compared.
 MemSample glCounted;
 
 void countGlForLog()
 {
-    if(vr_memstats_log.value <= 0.f)
+    if (vr_memstats_log.value <= 0.f)
     {
         return;
     }
     QVR_PROFILE("memory log");
     const int mode = static_cast<int>(vr_memstats_glscan.value);
-    glCounted = sampleMemory(true, true, mode > 0);
-    if(mode < 2)
+    glCounted      = sampleMemory(true, true, mode > 0);
+    if (mode < 2)
     {
         return;
     }
-    const MemSample whole = sampleMemory(true);
-    const MemSample& c = glCounted;
+    const MemSample  whole = sampleMemory(true);
+    const MemSample& c     = glCounted;
     const bool same = c.glTextures == whole.glTextures && c.buffers == whole.buffers &&
                       c.framebuffers == whole.framebuffers && c.queries == whole.queries && c.programs == whole.programs;
-    Con_Printf("vr_memstats_glscan 2: %s; %.2f ms skipping glGen*'s names, %.2f ms every name (textures %d %d, buffers "
-               "%d %d, framebuffers %d %d, queries %d %d, programs %d %d)\n",
-        same ? "the same counts" : "THE COUNTS DIFFER", c.scanMs, whole.scanMs, c.glTextures, whole.glTextures,
-        c.buffers, whole.buffers, c.framebuffers, whole.framebuffers, c.queries, whole.queries, c.programs,
+    Con_Printf(
+        "vr_memstats_glscan 2: %s; %.2f ms skipping glGen*'s names, %.2f ms every name (textures %d %d, buffers "
+        "%d %d, framebuffers %d %d, queries %d %d, programs %d %d)\n",
+        same ? "the same counts" : "THE COUNTS DIFFER",
+        c.scanMs,
+        whole.scanMs,
+        c.glTextures,
+        whole.glTextures,
+        c.buffers,
+        whole.buffers,
+        c.framebuffers,
+        whole.framebuffers,
+        c.queries,
+        whole.queries,
+        c.programs,
         whole.programs);
 }
 
 void writeMemLogRow(const char* reason)
 {
     const double seconds = realtime - memLog.lastTime;
-    const int frames = host_framecount - memLog.lastFrames;
-    memLog.lastTime = realtime;
-    memLog.lastFrames = host_framecount;
+    const int    frames  = host_framecount - memLog.lastFrames;
+    memLog.lastTime      = realtime;
+    memLog.lastFrames    = host_framecount;
 
     QVR_PROFILE("memory log");
     const double rowStart = Sys_DoubleTime();
     // The GPU's memory: NVML's, read on a worker half a second ago (no GL: no wait for the driver's thread); its
-    // evictions (GL_NVX's only) as of the map's load (countGlForLog). No NVML (AMD, Intel): GL's as before. Not read yet
-    // (NVML still opening): the load's.
-    const gpustats::Vram vram = gpustats::latestVram();
-    const bool askGl = vram.reads > 0 && !vram.readable;
-    MemSample m = sampleMemory(false, askGl);
-    const double sampled = Sys_DoubleTime();
-    if(!askGl)
+    // evictions (GL_NVX's only) as of the map's load (countGlForLog). No NVML (AMD, Intel): GL's as before. Not read
+    // yet (NVML still opening): the load's.
+    const gpustats::Vram vram    = gpustats::latestVram();
+    const bool           askGl   = vram.reads > 0 && !vram.readable;
+    MemSample            m       = sampleMemory(false, askGl);
+    const double         sampled = Sys_DoubleTime();
+    if (!askGl)
     {
         m.vramTotal = vram.totalMb > 0 ? vram.totalMb : glCounted.vramTotal;
-        m.vramFree = vram.totalMb > 0 ? vram.freeMb : glCounted.vramFree;
+        m.vramFree  = vram.totalMb > 0 ? vram.freeMb : glCounted.vramFree;
         m.evictions = glCounted.evictions;
         m.evictedMb = glCounted.evictedMb;
     }
     memLog.vramAsked = false;
-    m.glTextures = glCounted.glTextures;
-    m.buffers = glCounted.buffers;
-    m.framebuffers = glCounted.framebuffers;
-    m.queries = glCounted.queries;
-    m.programs = glCounted.programs;
-    m.scanMs = glCounted.scanMs;
+    m.glTextures     = glCounted.glTextures;
+    m.buffers        = glCounted.buffers;
+    m.framebuffers   = glCounted.framebuffers;
+    m.queries        = glCounted.queries;
+    m.programs       = glCounted.programs;
+    m.scanMs         = glCounted.scanMs;
 
     const time_t now = time(nullptr);
-    char clock[32];
+    char         clock[32];
     strftime(clock, sizeof(clock), "%H:%M:%S", localtime(&now));
     Columns c;
     column(c, "clock", "%s", clock);
@@ -1512,30 +1586,31 @@ void writeMemLogRow(const char* reason)
 
     // The file's part on a worker (its opening, appending and closing: ~1 ms, more when a scanner looks at it).
     const bool header = memLog.path.empty();
-    if(header)
+    if (header)
     {
         memLog.path = files::profileFile("memstats_", now);
         Con_DPrintf("vr_memstats_log: %s\n", memLog.path.cStr());
     }
-    if(memLog.write.valid())
+    if (memLog.write.valid())
     {
         memLog.write.get(); // (the last row's, long done: rows are seconds apart)
     }
-    memLog.write = jobs::async([path = memLog.path, header, c = ZA_MOVE(c)]() {
+    memLog.write     = jobs::async([path = memLog.path, header, c = ZA_MOVE(c)]()
+    {
         FILE* f = fopen(path.cStr(), header ? "w" : "a");
-        if(!f)
+        if (!f)
         {
             return;
         }
-        if(header)
+        if (header)
         {
-            for(za::SizeT i = 0; i < c.size(); i++)
+            for (za::SizeT i = 0; i < c.size(); i++)
             {
                 fprintf(f, "%s%s", i ? "," : "", c[i].name.cStr());
             }
             fprintf(f, "\n");
         }
-        for(za::SizeT i = 0; i < c.size(); i++)
+        for (za::SizeT i = 0; i < c.size(); i++)
         {
             fprintf(f, "%s%s", i ? "," : "", c[i].value.cStr());
         }
@@ -1543,16 +1618,21 @@ void writeMemLogRow(const char* reason)
         fclose(f);
     });
     const double end = Sys_DoubleTime();
-    Con_DPrintf("vr_memstats_log: a row in %.2f ms on the main thread (GPU memory %s %.2f, the rest of the sample %.2f, "
-                "columns %.2f, handing the file over %.2f)\n",
-        (end - rowStart) * 1000.0, askGl ? "asked of GL" : "NVML's, read ahead", m.queryMs,
-        (sampled - rowStart) * 1000.0 - m.queryMs, (made - sampled) * 1000.0, (end - made) * 1000.0);
+    Con_DPrintf(
+        "vr_memstats_log: a row in %.2f ms on the main thread (GPU memory %s %.2f, the rest of the sample %.2f, "
+        "columns %.2f, handing the file over %.2f)\n",
+        (end - rowStart) * 1000.0,
+        askGl ? "asked of GL" : "NVML's, read ahead",
+        m.queryMs,
+        (sampled - rowStart) * 1000.0 - m.queryMs,
+        (made - sampled) * 1000.0,
+        (end - made) * 1000.0);
 }
 
 // VR_Shutdown, before the pool's: the last row written.
 void finishMemLog()
 {
-    if(memLog.write.valid())
+    if (memLog.write.valid())
     {
         memLog.write.get();
     }
@@ -1565,7 +1645,7 @@ void memLogFrame()
     // profiling (vr_profile, the profiler's panel or its CSV capture) or asked for (vr_memstats_log_gpu): no thread
     // otherwise.
     const bool profiling = vr_profile.value != 0.f || vr_profile_overlay.value != 0.f || vr_profile_csv.value != 0.f;
-    if(vr_memstats_log.value > 0.f && (profiling || vr_memstats_log_gpu.value > 0.f))
+    if (vr_memstats_log.value > 0.f && (profiling || vr_memstats_log_gpu.value > 0.f))
     {
         gpustats::start();
     }
@@ -1573,11 +1653,11 @@ void memLogFrame()
     {
         gpustats::stop();
     }
-    if(vr_memstats_log.value <= 0.f)
+    if (vr_memstats_log.value <= 0.f)
     {
         return;
     }
-    if(cls.state != ca_connected || cls.signon != SIGNONS || !cl.worldmodel)
+    if (cls.state != ca_connected || cls.signon != SIGNONS || !cl.worldmodel)
     {
         // Loading: the map that follows is a new one, even the same map again (a save loaded, a
         // restart: the same model, which Ironwail keeps).
@@ -1585,27 +1665,27 @@ void memLogFrame()
         return;
     }
     // A new map: a row 5 seconds in (its textures made, the first frames' hitches past).
-    if(cl.worldmodel != memLog.lastWorld)
+    if (cl.worldmodel != memLog.lastWorld)
     {
-        memLog.lastWorld = cl.worldmodel;
+        memLog.lastWorld  = cl.worldmodel;
         memLog.worldSince = realtime;
         return;
     }
     // The next row's VRAM read, half a second before it (on a worker: gpustats::requestVram).
     const double due = memLog.worldSince > 0.0 ? memLog.worldSince + 5.0
-                                              : memLog.lastTime + static_cast<double>(q_max(vr_memstats_log.value, 5.f));
-    if(!memLog.vramAsked && due - realtime <= 0.5)
+                                               : memLog.lastTime + static_cast<double>(q_max(vr_memstats_log.value, 5.f));
+    if (!memLog.vramAsked && due - realtime <= 0.5)
     {
         memLog.vramAsked = true;
         gpustats::requestVram();
     }
-    if(memLog.worldSince > 0.0 && realtime - memLog.worldSince >= 5.0)
+    if (memLog.worldSince > 0.0 && realtime - memLog.worldSince >= 5.0)
     {
         memLog.worldSince = 0.0;
         writeMemLogRow("map");
         return;
     }
-    if(realtime - memLog.lastTime >= q_max(vr_memstats_log.value, 5.f))
+    if (realtime - memLog.lastTime >= q_max(vr_memstats_log.value, 5.f))
     {
         writeMemLogRow("timer");
     }
@@ -1627,14 +1707,14 @@ int worldGeneration()
 }
 
 const TrackingState fallbackTracking = standingPose(); // (tracking: without a headset; built before main)
-const FrameState noFrame;                               // (frameState: likewise)
+const FrameState    noFrame;                           // (frameState: likewise)
 
 // The wrist gadget's FPS counter's window (frameRate).
 struct RateWindow
 {
-    double start = -1.0;
+    double    start = -1.0;
     FrameRate last;
-    bool valid = false;
+    bool      valid = false;
 };
 RateWindow rateWindow;
 
@@ -1664,11 +1744,11 @@ void haptics::pulse(int hand, float seconds, float amplitude, float hz)
 {
     // (mixed seats: the desk seat's buzzes go to its pads, never to the headset player's controllers)
     Backend* const be = vrActive() ? backend() : nullptr;
-    if(be && !vr_disablehaptics.value && hand >= 0 && hand < HAND_COUNT)
+    if (be && !vr_disablehaptics.value && hand >= 0 && hand < HAND_COUNT)
     {
         be->haptic(hand, seconds, hz, amplitude);
     }
-    else if(!be && !vr_disablehaptics.value && hand >= 0 && hand < HAND_COUNT)
+    else if (!be && !vr_disablehaptics.value && hand >= 0 && hand < HAND_COUNT)
     {
         // No headset: a gamepad's motors (in_sdl.c), the off hand's the low one, scaled by Vibration Strength as the
         // controllers are (optfix: one row for both modes)
@@ -1678,7 +1758,7 @@ void haptics::pulse(int hand, float seconds, float amplitude, float hz)
 
 void haptics::meet()
 {
-    for(int hand = 0; hand < HAND_COUNT; hand++)
+    for (int hand = 0; hand < HAND_COUNT; hand++)
     {
         pulse(hand, 0.04f, 0.35f, 120.f);
     }
@@ -1690,14 +1770,14 @@ void haptics::meet()
 // Multiplayer runs on (the server isn't one player's to pause): only the frame held (vr_xr_unfocused).
 struct RuntimeMenuState
 {
-    bool open{false};      // the runtime's menu has the focus (or vr_debug_runtime_menu), or the headset is off
-    bool absent{false};    // that by the headset off (vr_xr_user_presence), not the menu
-    bool paused{false};    // the game paused for it
-    bool music{false};     // the music paused by it, resumed with the game
-    double since{0.0};     // realtime it paused
-    double gameTime{0.0};  // sv.qcvm.time then
-    int frames{0};         // host frames while paused
-    float quietest{1.f};   // the sounds' lowest volume then (audio::duckGain)
+    bool   open{false};   // the runtime's menu has the focus (or vr_debug_runtime_menu), or the headset is off
+    bool   absent{false}; // that by the headset off (vr_xr_user_presence), not the menu
+    bool   paused{false}; // the game paused for it
+    bool   music{false};  // the music paused by it, resumed with the game
+    double since{0.0};    // realtime it paused
+    double gameTime{0.0}; // sv.qcvm.time then
+    int    frames{0};     // host frames while paused
+    float  quietest{1.f}; // the sounds' lowest volume then (audio::duckGain)
 };
 RuntimeMenuState runtimeMenu;
 
@@ -1714,53 +1794,60 @@ bool runtimeMenuPaused()
 // Once a host frame, after the runtime's events (VR_BeginFrame): before the server's frame reads it.
 void runtimeMenuFrame()
 {
-    RuntimeMenuState& m = runtimeMenu;
-    const Backend* b = backend();
-    const bool menu = (b && b->runtimeMenuOpen()) || vr_debug_runtime_menu.value != 0.f;
+    RuntimeMenuState& m    = runtimeMenu;
+    const Backend*    b    = backend();
+    const bool        menu = (b && b->runtimeMenuOpen()) || vr_debug_runtime_menu.value != 0.f;
     // The headset taken off (XR_EXT_user_presence, vr_xr_user_presence; from PR #75, by Kasper Olesen): as the menu.
     const bool absent = !menu && b && !b->userPresent();
-    const bool open = menu || absent;
+    const bool open   = menu || absent;
     const bool single = sv.active && svs.maxclients == 1 && !cls.demoplayback;
-    const bool pause = open && single && vr_xr_unfocused_pause.value != 0.f;
-    if(open != m.open || (open && absent != m.absent))
+    const bool pause  = open && single && vr_xr_unfocused_pause.value != 0.f;
+    if (open != m.open || (open && absent != m.absent))
     {
         const bool byHeadset = open ? absent : m.absent;
         Con_Printf("VR: %s%s\n",
-            byHeadset ? (open ? "the headset was taken off" : "the headset is back on")
-                      : (open ? "the runtime's menu has the focus" : "the runtime's menu gave the focus back"),
-            !open || pause ? "" : !single ? " (not a single player game: it runs on)" : " (vr_xr_unfocused_pause 0: the game runs on)");
+                   byHeadset ? (open ? "the headset was taken off" : "the headset is back on")
+                             : (open ? "the runtime's menu has the focus" : "the runtime's menu gave the focus back"),
+                   !open || pause ? ""
+                   : !single      ? " (not a single player game: it runs on)"
+                                  : " (vr_xr_unfocused_pause 0: the game runs on)");
     }
     m.absent = open && absent;
-    if(pause && !m.paused)
+    if (pause && !m.paused)
     {
-        m.since = realtime;
+        m.since    = realtime;
         m.gameTime = sv.qcvm.time;
-        m.frames = 0;
+        m.frames   = 0;
         m.quietest = 1.f;
-        Con_Printf("VR: the game paused at %.3f s (vr_xr_unfocused_pause; volume %g)\n", sv.qcvm.time,
-            static_cast<double>(CLAMP(0.f, vr_xr_unfocused_volume.value, 1.f)));
+        Con_Printf("VR: the game paused at %.3f s (vr_xr_unfocused_pause; volume %g)\n",
+                   sv.qcvm.time,
+                   static_cast<double>(CLAMP(0.f, vr_xr_unfocused_volume.value, 1.f)));
         m.music = !cl.paused;
-        if(m.music)
+        if (m.music)
         {
             BGM_Pause();
         }
     }
-    else if(!pause && m.paused)
+    else if (!pause && m.paused)
     {
         Con_Printf("VR: the game resumed after %.2f s, %d frames: game time %.3f -> %.3f; the sounds down to %.2f\n",
-            realtime - m.since, m.frames, m.gameTime, sv.qcvm.time, static_cast<double>(m.quietest));
-        if(m.music && !cl.paused)
+                   realtime - m.since,
+                   m.frames,
+                   m.gameTime,
+                   sv.qcvm.time,
+                   static_cast<double>(m.quietest));
+        if (m.music && !cl.paused)
         {
             BGM_Resume();
         }
         m.music = false;
     }
-    if(pause)
+    if (pause)
     {
         m.frames++;
         m.quietest = za::min(m.quietest, audio::duckGain());
     }
-    m.open = open;
+    m.open   = open;
     m.paused = pause;
     audio::setDuck(pause ? vr_xr_unfocused_volume.value : 1.f);
 }
@@ -1772,20 +1859,21 @@ bool backendRestartPending()
 
 bool startForLoading()
 {
-    if(!state || state->backend || state->earlyTried || host_framecount != 0 || cls.state == ca_dedicated)
+    if (!state || state->backend || state->earlyTried || host_framecount != 0 || cls.state == ca_dedicated)
     {
         return false;
     }
     state->earlyTried = true;
-    const char* name = earlyBackend();
-    if(!name)
+    const char* name  = earlyBackend();
+    if (!name)
     {
         return false;
     }
     state->earlyStart = true;
     q_strlcpy(state->earlyName, name, sizeof(state->earlyName));
-    Con_SafePrintf("VR: %s started early for the loading panel (shaders compiled, or a map load's collision; kept if "
-                   "the configs ask for it)\n",
+    Con_SafePrintf(
+        "VR: %s started early for the loading panel (shaders compiled, or a map load's collision; kept if "
+        "the configs ask for it)\n",
         name);
     startBackend(name);
     return state->backend != nullptr;
@@ -1793,11 +1881,11 @@ bool startForLoading()
 
 bool loadingFrameBegin()
 {
-    if(!state || !state->backend)
+    if (!state || !state->backend)
     {
         return false;
     }
-    if(state->backend->frameActive())
+    if (state->backend->frameActive())
     {
         return true;
     }
@@ -1812,30 +1900,31 @@ const FrameState& frameState()
 
 bool frameRate(FrameRate& out)
 {
-    double& windowStart = rateWindow.start;
-    FrameRate& last = rateWindow.last;
-    bool& valid = rateWindow.valid;
-    if(windowStart < 0.0 || realtime < windowStart)
+    double&    windowStart = rateWindow.start;
+    FrameRate& last        = rateWindow.last;
+    bool&      valid       = rateWindow.valid;
+    if (windowStart < 0.0 || realtime < windowStart)
     {
         drainPhases(); // (what came before is not this window's)
-        rateReader = Readers{};
+        rateReader  = Readers{};
         windowStart = realtime;
     }
-    else if(realtime - windowStart >= 0.5)
+    else if (realtime - windowStart >= 0.5)
     {
         drainPhases();
         const profile::PhaseSums& p = rateReader.sums;
-        if(p.frames > 0)
+        if (p.frames > 0)
         {
             using namespace profile;
             const double frames = p.frames;
-            const double waits = p.cpuMs[XrWait] + p.cpuMs[XrAcquire] + p.cpuMs[XrRelease] + p.cpuMs[XrSubmit] + p.cpuMs[Swap];
-            last.fps = p.periodMs > 0.0 ? static_cast<float>(1000.0 * frames / p.periodMs) : 0.f;
-            last.cpuMs = static_cast<float>(q_max(0.0, (p.hostMs - waits) / frames));
+            const double waits  = p.cpuMs[XrWait] + p.cpuMs[XrAcquire] + p.cpuMs[XrRelease] + p.cpuMs[XrSubmit] +
+                                  p.cpuMs[Swap];
+            last.fps            = p.periodMs > 0.0 ? static_cast<float>(1000.0 * frames / p.periodMs) : 0.f;
+            last.cpuMs          = static_cast<float>(q_max(0.0, (p.hostMs - waits) / frames));
             last.gpuMs = p.gpuFrames > 0 ? static_cast<float>((p.gpuMs[EyeL] + p.gpuMs[EyeR]) / p.gpuFrames) : -1.f;
-            valid = true;
+            valid      = true;
         }
-        rateReader = Readers{};
+        rateReader  = Readers{};
         windowStart = realtime;
     }
     out = last;
@@ -1848,39 +1937,41 @@ bool frameRate(FrameRate& out)
 struct KnownPanel
 {
     const char* name;
-    int width, height;
+    int         width, height;
 };
 constexpr KnownPanel knownPanels[] = {
+    // clang-format off
     {"quest3s", 1832, 1920}, {"quest3", 2064, 2208}, {"questpro", 1800, 1920}, {"quest2", 1832, 1920},
     {"quest", 1440, 1600}, {"rifts", 1280, 1440}, {"rift", 1080, 1200}, {"index", 1440, 1600},
     {"vivepro2", 2448, 2448}, {"vivepro", 1440, 1600}, {"vive", 1080, 1200}, {"reverbg2", 2160, 2160},
     {"pico4", 2160, 2160}, {"beyond", 2560, 2560}, {"crystal", 2880, 2880},
+    // clang-format on
 };
 
 // The panel's pixels per eye: vr_xr_panel ("WxH"), else looked up by the headset's name; false if unknown.
 [[nodiscard]] bool panelSize(const Backend& b, int& width, int& height)
 {
     width = height = 0;
-    if(vr_xr_panel.string[0])
+    if (vr_xr_panel.string[0])
     {
         return sscanf(vr_xr_panel.string, "%dx%d", &width, &height) == 2 && width > 0 && height > 0;
     }
     char key[64];
-    int n = 0;
-    for(const char* c = b.systemName(); *c && n < static_cast<int>(sizeof(key)) - 1; c++)
+    int  n = 0;
+    for (const char* c = b.systemName(); *c && n < static_cast<int>(sizeof(key)) - 1; c++)
     {
         const char lower = *c >= 'A' && *c <= 'Z' ? static_cast<char>(*c - 'A' + 'a') : *c;
-        if((lower >= 'a' && lower <= 'z') || (lower >= '0' && lower <= '9'))
+        if ((lower >= 'a' && lower <= 'z') || (lower >= '0' && lower <= '9'))
         {
             key[n++] = lower;
         }
     }
     key[n] = '\0';
-    for(const KnownPanel& p : knownPanels)
+    for (const KnownPanel& p : knownPanels)
     {
-        if(ZA_STRSTR(key, p.name))
+        if (ZA_STRSTR(key, p.name))
         {
-            width = p.width;
+            width  = p.width;
             height = p.height;
             return true;
         }
@@ -1891,47 +1982,51 @@ constexpr KnownPanel knownPanels[] = {
 // The status box's eye lines: the size the eyes are rendered at (and its pixels), as the runtime's recommended size
 // times Eye Image Size (vr_xr_eye_scale: the images') times Render Scale (vr_render_scale: the eyes' in them); the
 // panel's size, if known, with the runtime's size (its own supersampling: SteamVR's Render Resolution, Virtual
-// Desktop's quality) and the eyes' as a share of its pixels; and a warning (its lines begin with '!', drawn white on red: see
-// VR_MenuDrawStatus) over vr_xr_res_warn times the panel's pixels (vr_xr_res_warn_mpx million, the panel unknown), with
-// what lowers them.
+// Desktop's quality) and the eyes' as a share of its pixels; and a warning (its lines begin with '!', drawn white on
+// red: see VR_MenuDrawStatus) over vr_xr_res_warn times the panel's pixels (vr_xr_res_warn_mpx million, the panel
+// unknown), with what lowers them.
 void eyeSizeLines(const Backend& b, za::Vector<za::String>& out)
 {
-    char line[160];
+    char           line[160];
     const EyeSizes s = b.eyeSizes();
-    const int w = scaledEyeSize(s.width, s.maxWidth), h = scaledEyeSize(s.height, s.maxHeight);
-    const double eyePixels = static_cast<double>(w) * h;
+    const int      w = scaledEyeSize(s.width, s.maxWidth), h = scaledEyeSize(s.height, s.maxHeight);
+    const double   eyePixels = static_cast<double>(w) * h;
     q_snprintf(line, sizeof(line), "Eyes %dx%d (%.1f Mpx)", w, h, eyePixels * 1e-6);
     out.pushBack(za::String{line});
-    const double imageScale = s.recommendedWidth > 0 ? static_cast<double>(s.width) / s.recommendedWidth : 1.0;
+    const double imageScale  = s.recommendedWidth > 0 ? static_cast<double>(s.width) / s.recommendedWidth : 1.0;
     const double renderScale = s.width > 0 ? static_cast<double>(w) / s.width : 1.0;
-    q_snprintf(line, sizeof(line), "= runtime's %dx%d x%.2f x%.2f", s.recommendedWidth, s.recommendedHeight, imageScale,
-        renderScale);
+    q_snprintf(line, sizeof(line), "= runtime's %dx%d x%.2f x%.2f", s.recommendedWidth, s.recommendedHeight, imageScale, renderScale);
     out.pushBack(za::String{line});
 
-    int pw = 0, ph = 0;
-    const bool panel = panelSize(b, pw, ph);
+    int          pw = 0, ph = 0;
+    const bool   panel       = panelSize(b, pw, ph);
     const double panelPixels = static_cast<double>(pw) * ph;
-    double over = 0.0; // the eyes' pixels over the warning's threshold (a ratio; 0 under it)
-    if(panel)
+    double       over        = 0.0; // the eyes' pixels over the warning's threshold (a ratio; 0 under it)
+    if (panel)
     {
         const double runtimeShare = static_cast<double>(s.recommendedWidth) * s.recommendedHeight / panelPixels;
-        q_snprintf(line, sizeof(line), "Panel %dx%d: runtime %.0f%%, eyes %.0f%%", pw, ph, runtimeShare * 100.0,
-            eyePixels / panelPixels * 100.0);
+        q_snprintf(line,
+                   sizeof(line),
+                   "Panel %dx%d: runtime %.0f%%, eyes %.0f%%",
+                   pw,
+                   ph,
+                   runtimeShare * 100.0,
+                   eyePixels / panelPixels * 100.0);
         out.pushBack(za::String{line});
-        if(vr_xr_res_warn.value > 0.f && eyePixels > panelPixels * vr_xr_res_warn.value)
+        if (vr_xr_res_warn.value > 0.f && eyePixels > panelPixels * vr_xr_res_warn.value)
         {
             over = eyePixels / panelPixels;
         }
     }
-    else if(vr_xr_res_warn_mpx.value > 0.f && eyePixels > vr_xr_res_warn_mpx.value * 1e6)
+    else if (vr_xr_res_warn_mpx.value > 0.f && eyePixels > vr_xr_res_warn_mpx.value * 1e6)
     {
         over = eyePixels * 1e-6;
     }
-    if(over <= 0.0)
+    if (over <= 0.0)
     {
         return;
     }
-    if(panel)
+    if (panel)
     {
         q_snprintf(line, sizeof(line), "! Eyes %.1fx the panel's pixels: lower", over);
     }
@@ -1941,12 +2036,12 @@ void eyeSizeLines(const Backend& b, za::Vector<za::String>& out)
     }
     out.pushBack(za::String{line});
     // What made them large: Render Scale over 1, Eye Image Size, the runtime's own setting (by its name).
-    const char* rt = b.runtimeName();
-    const char* setting = ZA_STRSTR(rt, "SteamVR")                                           ? "SteamVR's Render Resolution"
-                          : (ZA_STRSTR(rt, "VirtualDesktop") || ZA_STRSTR(rt, "VDXR"))          ? "VD's quality (Streaming tab)"
-                          : ZA_STRSTR(rt, "Oculus") || ZA_STRSTR(rt, "Meta")                    ? "Meta's Render Resolution"
-                                                                                          : "the runtime's resolution";
-    if(renderScale > 1.001)
+    const char* rt      = b.runtimeName();
+    const char* setting = ZA_STRSTR(rt, "SteamVR")                                     ? "SteamVR's Render Resolution"
+                          : (ZA_STRSTR(rt, "VirtualDesktop") || ZA_STRSTR(rt, "VDXR")) ? "VD's quality (Streaming tab)"
+                          : ZA_STRSTR(rt, "Oculus") || ZA_STRSTR(rt, "Meta")           ? "Meta's Render Resolution"
+                                                                                       : "the runtime's resolution";
+    if (renderScale > 1.001)
     {
         out.pushBack(za::String{"! Render Scale, Eye Image Size"});
     }
@@ -1963,24 +2058,35 @@ void eyeSizeLines(const Backend& b, za::Vector<za::String>& out)
 void statusLines(za::Vector<za::String>& out)
 {
     out.clear();
-    char line[160];
-    Backend* b = backend();
-    const bool vr = vrActive() && b;
+    char       line[160];
+    Backend*   b    = backend();
+    const bool vr   = vrActive() && b;
     const bool mock = vr && !ZA_STRCMP(b->name(), "mock");
 
     // The mode, and the runtime (named for the two this port is tested on; any other by its own name).
-    const char* rt = vr ? b->runtimeName() : "";
-    const char* runtimeKind = !vr ? "" : mock ? "no runtime" : (ZA_STRSTR(rt, "SteamVR") ? "SteamVR" : (ZA_STRSTR(rt, "VirtualDesktop") || ZA_STRSTR(rt, "VDXR")) ? "VDXR" : "other runtime");
-    q_snprintf(line, sizeof(line), "%s%s%s", !vr ? "Flat screen" : mock ? "Mock VR" : "VR", vr ? " - " : "", runtimeKind);
+    const char* rt          = vr ? b->runtimeName() : "";
+    const char* runtimeKind = !vr    ? ""
+                              : mock ? "no runtime"
+                                     : (ZA_STRSTR(rt, "SteamVR")                                     ? "SteamVR"
+                                        : (ZA_STRSTR(rt, "VirtualDesktop") || ZA_STRSTR(rt, "VDXR")) ? "VDXR"
+                                                                                                     : "other runtime");
+    q_snprintf(line,
+               sizeof(line),
+               "%s%s%s",
+               !vr    ? "Flat screen"
+               : mock ? "Mock VR"
+                      : "VR",
+               vr ? " - " : "",
+               runtimeKind);
     out.pushBack(za::String{line});
-    // GL safe mode (vr_glsafe.cpp): a warning line (white on red), the graphics' optional features off this run; the reason
-    // in the console and gl_startup.log, Debug > Startup's Retry Full Renderer (vr_glsafe_retry) to leave it.
-    if(VR_GLSafeMode())
+    // GL safe mode (vr_glsafe.cpp): a warning line (white on red), the graphics' optional features off this run; the
+    // reason in the console and gl_startup.log, Debug > Startup's Retry Full Renderer (vr_glsafe_retry) to leave it.
+    if (VR_GLSafeMode())
     {
         out.pushBack(za::String{"! GL safe mode: reduced graphics"});
         out.pushBack(za::String{"! Debug > Startup: why, and retry"});
     }
-    if(vr && !mock)
+    if (vr && !mock)
     {
         q_snprintf(line, sizeof(line), "%s", rt);
         out.pushBack(za::String{line});
@@ -1993,12 +2099,12 @@ void statusLines(za::Vector<za::String>& out)
     // The resolution: in VR the runtime's eye image (its own resolution and supersampling settings, SteamVR's or VDXR's
     // quality, in its recommended size) and what the eyes are rendered at in it (vr_render_scale, within its largest).
     const double periodMs = vr ? profile::displayPeriodMs() : 0.0;
-    double targetHz = 0.0;
-    if(vr)
+    double       targetHz = 0.0;
+    if (vr)
     {
         eyeSizeLines(*b, out);
         targetHz = periodMs > 0.0 ? 1000.0 / periodMs : 0.0;
-        if(targetHz > 0.0)
+        if (targetHz > 0.0)
         {
             q_snprintf(line, sizeof(line), "Target %.0f Hz (the headset's)", targetHz);
         }
@@ -2016,13 +2122,13 @@ void statusLines(za::Vector<za::String>& out)
         q_snprintf(line, sizeof(line), "Window %dx%d, scale %.2f", vid.width, vid.height, scale);
         out.pushBack(za::String{line});
         const double refresh = vid_refreshrate.value;
-        const double maxfps = host_maxfps.value;
-        if(vid_vsync.value && refresh > 0.0)
+        const double maxfps  = host_maxfps.value;
+        if (vid_vsync.value && refresh > 0.0)
         {
             targetHz = maxfps > 0.0 ? q_min(refresh, maxfps) : refresh;
             q_snprintf(line, sizeof(line), "Target %.0f fps (vsync)", targetHz);
         }
-        else if(maxfps > 0.0)
+        else if (maxfps > 0.0)
         {
             targetHz = maxfps;
             q_snprintf(line, sizeof(line), "Target %.0f fps (host_maxfps)", maxfps);
@@ -2032,7 +2138,7 @@ void statusLines(za::Vector<za::String>& out)
             q_snprintf(line, sizeof(line), "Target: unlimited (host_maxfps 0)");
         }
         out.pushBack(za::String{line});
-        if(refresh > 0.0)
+        if (refresh > 0.0)
         {
             q_snprintf(line, sizeof(line), "Display %.0f Hz", refresh);
             out.pushBack(za::String{line});
@@ -2042,31 +2148,31 @@ void statusLines(za::Vector<za::String>& out)
 
     // The frames: counted here over half a second (in any mode); the CPU's and the GPU's work from the phases timed
     // (frameRate), each also as a share of the target's frame budget.
-    auto& windowStart = statusSample.windowStart;
+    auto& windowStart  = statusSample.windowStart;
     auto& windowFrames = statusSample.windowFrames;
-    auto& fps = statusSample.fps;
-    if(windowStart < 0.0 || realtime < windowStart || realtime - windowStart > 2.0)
+    auto& fps          = statusSample.fps;
+    if (windowStart < 0.0 || realtime < windowStart || realtime - windowStart > 2.0)
     {
-        windowStart = realtime;
+        windowStart  = realtime;
         windowFrames = 0;
     }
     windowFrames++;
-    if(realtime - windowStart >= 0.5)
+    if (realtime - windowStart >= 0.5)
     {
-        fps = static_cast<float>(windowFrames / (realtime - windowStart));
-        windowStart = realtime;
+        fps          = static_cast<float>(windowFrames / (realtime - windowStart));
+        windowStart  = realtime;
         windowFrames = 0;
     }
-    FrameRate rate;
-    const bool timed = frameRate(rate);
+    FrameRate    rate;
+    const bool   timed  = frameRate(rate);
     const double budget = targetHz > 0.0 ? 1000.0 / targetHz : 0.0;
-    const auto usage = [&](char* buf, za::SizeT size, const char* what, float ms)
+    const auto   usage  = [&](char* buf, za::SizeT size, const char* what, float ms)
     {
-        if(ms < 0.f)
+        if (ms < 0.f)
         {
             q_snprintf(buf, size, "%s -", what);
         }
-        else if(budget > 0.0)
+        else if (budget > 0.0)
         {
             q_snprintf(buf, size, "%s %.1f ms %.0f%%", what, static_cast<double>(ms), 100.0 * ms / budget);
         }
@@ -2082,7 +2188,7 @@ void statusLines(za::Vector<za::String>& out)
     out.pushBack(za::String{line});
     out.pushBack(za::String{cpu});
     out.pushBack(za::String{gpu});
-    if(dynres::statusLine(line, static_cast<int>(sizeof(line))))
+    if (dynres::statusLine(line, static_cast<int>(sizeof(line))))
     {
         out.pushBack(za::String{line});
     }
@@ -2090,26 +2196,26 @@ void statusLines(za::Vector<za::String>& out)
 
     // The memory: the process's (its working set) and the GPU's (used of total: NVIDIA's; free only: AMD's).
     auto& sampledAt = statusSample.sampledAt;
-    auto& mem = statusSample.memory;
-    if(realtime - sampledAt >= 1.0 || realtime < sampledAt)
+    auto& mem       = statusSample.memory;
+    if (realtime - sampledAt >= 1.0 || realtime < sampledAt)
     {
         // The GPU's memory: NVML's, read on a worker (the last second's); GL's without NVML (AMD, Intel).
-        const gpustats::Vram vram = gpustats::latestVram();
-        const bool askGl = vram.reads > 0 && !vram.readable;
-        const int vramTotal = mem.vramTotal, vramFree = mem.vramFree;
+        const gpustats::Vram vram      = gpustats::latestVram();
+        const bool           askGl     = vram.reads > 0 && !vram.readable;
+        const int            vramTotal = mem.vramTotal, vramFree = mem.vramFree;
         mem = sampleMemory(false, askGl);
-        if(!askGl)
+        if (!askGl)
         {
             mem.vramTotal = vram.totalMb > 0 ? vram.totalMb : vramTotal;
-            mem.vramFree = vram.totalMb > 0 ? vram.freeMb : vramFree;
+            mem.vramFree  = vram.totalMb > 0 ? vram.freeMb : vramFree;
         }
         mem.vramSelf = vram.selfMb;
         gpustats::requestVram();
 #ifndef _WIN32
-        if(FILE* f = fopen("/proc/self/statm", "r"))
+        if (FILE* f = fopen("/proc/self/statm", "r"))
         {
             long pages = 0, resident = 0;
-            if(fscanf(f, "%ld %ld", &pages, &resident) == 2)
+            if (fscanf(f, "%ld %ld", &pages, &resident) == 2)
             {
                 mem.workingSet = static_cast<double>(resident) * 4096.0 / 1048576.0;
             }
@@ -2119,19 +2225,23 @@ void statusLines(za::Vector<za::String>& out)
         sampledAt = realtime;
     }
     char vram[64];
-    if(mem.vramTotal > 0 && mem.vramFree >= 0)
+    if (mem.vramTotal > 0 && mem.vramFree >= 0)
     {
-        if(mem.vramSelf >= 0)
+        if (mem.vramSelf >= 0)
         {
-            q_snprintf(vram, sizeof(vram), "VRAM %.1f/%.1f GB (game %.1f)", (mem.vramTotal - mem.vramFree) / 1024.0,
-                mem.vramTotal / 1024.0, mem.vramSelf / 1024.0);
+            q_snprintf(vram,
+                       sizeof(vram),
+                       "VRAM %.1f/%.1f GB (game %.1f)",
+                       (mem.vramTotal - mem.vramFree) / 1024.0,
+                       mem.vramTotal / 1024.0,
+                       mem.vramSelf / 1024.0);
         }
         else
         {
             q_snprintf(vram, sizeof(vram), "VRAM %.1f/%.1f GB", (mem.vramTotal - mem.vramFree) / 1024.0, mem.vramTotal / 1024.0);
         }
     }
-    else if(mem.vramFree >= 0)
+    else if (mem.vramFree >= 0)
     {
         q_snprintf(vram, sizeof(vram), "VRAM %.1f GB free", mem.vramFree / 1024.0);
     }
@@ -2165,37 +2275,42 @@ int scaledEyeSize(int image, int max)
 
 static void applySwapInterval(); // the window's swap interval in VR (below)
 
-// vr_test_dialog [seconds] [turn] [shot]: the New Game confirmation (SCR_ModalMessage) for this long, closing by itself, the
-// mock head turned `turn` degrees a second meanwhile (vr_mock_look); the eyes' images (vr_eyeshot `shot`, 1; 3 with the
-// UI) at its first and last frames, and the eyes' yaw printed then: they must follow the head (NOTES.md start_2026-09-30_11-26-59; the
-// view stuck to the face while the dialog was up).
+// vr_test_dialog [seconds] [turn] [shot]: the New Game confirmation (SCR_ModalMessage) for this long, closing by
+// itself, the mock head turned `turn` degrees a second meanwhile (vr_mock_look); the eyes' images (vr_eyeshot `shot`,
+// 1; 3 with the UI) at its first and last frames, and the eyes' yaw printed then: they must follow the head (NOTES.md
+// start_2026-09-30_11-26-59; the view stuck to the face while the dialog was up).
 static struct
 {
-    bool on = false;
-    double start = 0.0;
-    float seconds = 2.f;
-    float turn = 0.f;
-    int shot = 1;
-    int frames = 0;
-    bool lastShot = false;
-    float headYaw[2]{};
-    float eyeYaw[2]{};
+    bool   on       = false;
+    double start    = 0.0;
+    float  seconds  = 2.f;
+    float  turn     = 0.f;
+    int    shot     = 1;
+    int    frames   = 0;
+    bool   lastShot = false;
+    float  headYaw[2]{};
+    float  eyeYaw[2]{};
 } dialogTest;
 
 static double modalAnswerSince = 0.0; // vr_test_modal_answer: when the dialog it answers showed
 
 static void testDialog_f()
 {
-    dialogTest = {};
+    dialogTest         = {};
     dialogTest.seconds = Cmd_Argc() > 1 ? CLAMP(0.2f, static_cast<float>(Q_atof(Cmd_Argv(1))), 30.f) : 2.f;
-    dialogTest.turn = Cmd_Argc() > 2 ? static_cast<float>(Q_atof(Cmd_Argv(2))) : 45.f;
-    dialogTest.shot = Cmd_Argc() > 3 ? CLAMP(1, Q_atoi(Cmd_Argv(3)), 3) : 1;
-    dialogTest.on = true;
-    dialogTest.start = Sys_DoubleTime();
-    const int answer = SCR_ModalMessage("Are you sure you want to\nstart a new game? (y/n)\n", dialogTest.seconds);
-    dialogTest.on = false;
-    Con_Printf("test dialog: %d frames (answer %d); head yaw %.1f -> %.1f, eye yaw %.1f -> %.1f\n", dialogTest.frames,
-        answer, dialogTest.headYaw[0], dialogTest.headYaw[1], dialogTest.eyeYaw[0], dialogTest.eyeYaw[1]);
+    dialogTest.turn    = Cmd_Argc() > 2 ? static_cast<float>(Q_atof(Cmd_Argv(2))) : 45.f;
+    dialogTest.shot    = Cmd_Argc() > 3 ? CLAMP(1, Q_atoi(Cmd_Argv(3)), 3) : 1;
+    dialogTest.on      = true;
+    dialogTest.start   = Sys_DoubleTime();
+    const int answer   = SCR_ModalMessage("Are you sure you want to\nstart a new game? (y/n)\n", dialogTest.seconds);
+    dialogTest.on      = false;
+    Con_Printf("test dialog: %d frames (answer %d); head yaw %.1f -> %.1f, eye yaw %.1f -> %.1f\n",
+               dialogTest.frames,
+               answer,
+               dialogTest.headYaw[0],
+               dialogTest.headYaw[1],
+               dialogTest.eyeYaw[0],
+               dialogTest.eyeYaw[1]);
     Cmd_ExecuteString("vr_mock_look 0 0", src_command);
 }
 
@@ -2214,8 +2329,8 @@ static void testConfirm_f()
 namespace
 {
 // VR_NewMap's prewarm, in order: what the map's first frames, the first shot or the first hit made on first use, made
-// now, in the load: the decals' atlas (0.4 s: the first mark's frame), the view's own models (0.3 s the first time), the
-// liquids' volume and mesh (20-100 ms each map), the particles' atlas, the detail textures, the torch's shape, the
+// now, in the load: the decals' atlas (0.4 s: the first mark's frame), the view's own models (0.3 s the first time),
+// the liquids' volume and mesh (20-100 ms each map), the particles' atlas, the detail textures, the torch's shape, the
 // casings' model and sounds; the models' rig data, the reflections' world buffers, the guns' screen anchors and your
 // skin masks (archive/ROUND22.md "Frame spikes": each first use's frame, Tracy).
 struct PrewarmStep
@@ -2235,20 +2350,20 @@ constexpr PrewarmStep prewarmSteps[] = {
     {"impact sounds", impacts::prepare}, // (the surfaces' hit sounds: made as they load)
     {"gore sounds", goresound::prepare},
     {"auto pump", autopump::prepare},
-    {"AD crossbow", adcrossbow::prepare}, // AD support: its next bolt's sound
-    {"Widowmaker", adweapons::prepare},   // AD support: its barrels' motor
-    {"slide sound", slidesound::prepare}, // flat-screen play's slide scrape (vr_slidesound.cpp)
-    {"swim sounds", flatswim::prepare},   // flat-screen swimming's stroke sounds (vr_flatswim.cpp)
+    {"AD crossbow", adcrossbow::prepare},        // AD support: its next bolt's sound
+    {"Widowmaker", adweapons::prepare},          // AD support: its barrels' motor
+    {"slide sound", slidesound::prepare},        // flat-screen play's slide scrape (vr_slidesound.cpp)
+    {"swim sounds", flatswim::prepare},          // flat-screen swimming's stroke sounds (vr_flatswim.cpp)
     {"Crystal Lance hum", lancecharge::prepare}, // Dwell support: its charge's hum (vr_lancecharge.cpp)
     {"model light grid", ambient::prepareGrid},
     {"explosion debris", explosiondebris::prepare},
     {"muzzle flash", weaponfx::prepare},
     {"wall torches", walltorch::prepare},
-    {"cords", gfx::prepareTube}, // (the torch's cord's first draw: 25.6 ms mid-game, Tracy qvr_gpu1)
-    {"smooth rigs", animsmooth::prepare},          // 6-27 ms a monster kind's first smooth draw
-    {"env cube world", envmap::prepare},          // 2-12 ms the first frame
-    {"gun anchors", view::prepareWorldWeapons},   // ~10 ms the first gun lying near
-    {"skin masks", VR_PrewarmSkinMasks},           // 17-75 ms the first frame (your hands' glove paint read again)
+    {"cords", gfx::prepareTube},                // (the torch's cord's first draw: 25.6 ms mid-game, Tracy qvr_gpu1)
+    {"smooth rigs", animsmooth::prepare},       // 6-27 ms a monster kind's first smooth draw
+    {"env cube world", envmap::prepare},        // 2-12 ms the first frame
+    {"gun anchors", view::prepareWorldWeapons}, // ~10 ms the first gun lying near
+    {"skin masks", VR_PrewarmSkinMasks},        // 17-75 ms the first frame (your hands' glove paint read again)
 };
 } // namespace
 
@@ -2260,8 +2375,8 @@ extern "C" void VR_NewMap()
     // The prewarm (prewarmSteps).
     QVR_PROFILE("vr prewarm");
     za::String times; // developer 1: what each took
-    double total = 0.0;
-    for(const PrewarmStep& step : prewarmSteps)
+    double     total = 0.0;
+    for (const PrewarmStep& step : prewarmSteps)
     {
         QVR_PROFILE(step.name);
         VR_StepBegin(va("VR_NewMap: %s", step.name)); // the start-up trace (its VR_TimeMark below ends it)
@@ -2301,18 +2416,18 @@ int framesToShoot = 0;
 inline constexpr int swapIntervalFlat = -1000; // applySwapInterval: vid_vsync's (VID_ApplyVSync), not VR's
 struct UnpacedSwap
 {
-    double lastPresent = 0.0;          // the last frame presented (Sys_DoubleTime)
-    int framesSince = 0;               // frames since (vr_mirror_hz)
-    int interval = swapIntervalFlat;   // the swap interval applySwapInterval last set
-    int presented = 0;                 // since the start: frames presented, left unpresented, the swaps' time
-    int skipped = 0;
-    double swapMs = 0.0;
-    double capHz = 0.0;                // the present rate's cap the last frame had (0: none)
-    double displayHz = 0.0;            // the window's display's refresh (vr_mirror_hz -1), read once a second
-    double displayRead = -1.0;
+    double         lastPresent = 0.0;              // the last frame presented (Sys_DoubleTime)
+    int            framesSince = 0;                // frames since (vr_mirror_hz)
+    int            interval    = swapIntervalFlat; // the swap interval applySwapInterval last set
+    int            presented   = 0; // since the start: frames presented, left unpresented, the swaps' time
+    int            skipped     = 0;
+    double         swapMs      = 0.0;
+    double         capHz       = 0.0; // the present rate's cap the last frame had (0: none)
+    double         displayHz   = 0.0; // the window's display's refresh (vr_mirror_hz -1), read once a second
+    double         displayRead = -1.0;
     MirrorPresents taken{};            // the totals at the timing line's last take, its max since
-    double clockSwapMax = 0.0;         // the largest swap since the last vr_debug_clock
-    double debugFlip = 0.0;            // vr_debug_mirror_vsync: when the last present shows on the monitor it acts out
+    double         clockSwapMax = 0.0; // the largest swap since the last vr_debug_clock
+    double         debugFlip    = 0.0; // vr_debug_mirror_vsync: when the last present shows on the monitor it acts out
 };
 UnpacedSwap unpacedSwap;
 
@@ -2320,34 +2435,43 @@ UnpacedSwap unpacedSwap;
 // `vr_debug_clock;wait120;vr_debug_clock` measures a throttle (vr_debug_window_unfocused) in a test run.
 struct DebugClock
 {
-    int frame = -1;
-    double seconds = 0.0;
-    int presented = 0; // the window's presents then (unpacedSwap's totals)
-    int skipped = 0;
+    int    frame     = -1;
+    double seconds   = 0.0;
+    int    presented = 0; // the window's presents then (unpacedSwap's totals)
+    int    skipped   = 0;
 };
 DebugClock debugClock;
-void debugClock_f()
+void       debugClock_f()
 {
-    const double now = Sys_DoubleTime();
-    DebugClock& c = debugClock;
-    const int frames = host_framecount - c.frame;
-    UnpacedSwap& s = unpacedSwap;
-    if(c.frame >= 0 && frames > 0)
+    const double now    = Sys_DoubleTime();
+    DebugClock&  c      = debugClock;
+    const int    frames = host_framecount - c.frame;
+    UnpacedSwap& s      = unpacedSwap;
+    if (c.frame >= 0 && frames > 0)
     {
-        Con_Printf("vr_debug_clock: frame %d, %.1f ms; %d frames since, period %.2f ms (VR %s, window %s); %d presents "
-                   "(swap max %.2f ms), %d skipped, cap %.0f Hz, swap interval %d\n",
-            host_framecount, now * 1000.0, frames, (now - c.seconds) * 1000.0 / frames, headsetUp() ? "on" : "off",
-            windowUnfocused() ? "unfocused" : "focused", s.presented - c.presented, s.clockSwapMax, s.skipped - c.skipped,
-            s.capHz, SDL_GL_GetSwapInterval());
+        Con_Printf(
+            "vr_debug_clock: frame %d, %.1f ms; %d frames since, period %.2f ms (VR %s, window %s); %d presents "
+            "(swap max %.2f ms), %d skipped, cap %.0f Hz, swap interval %d\n",
+            host_framecount,
+            now * 1000.0,
+            frames,
+            (now - c.seconds) * 1000.0 / frames,
+            headsetUp() ? "on" : "off",
+            windowUnfocused() ? "unfocused" : "focused",
+            s.presented - c.presented,
+            s.clockSwapMax,
+            s.skipped - c.skipped,
+            s.capHz,
+            SDL_GL_GetSwapInterval());
     }
     else
     {
         Con_Printf("vr_debug_clock: frame %d, %.1f ms\n", host_framecount, now * 1000.0);
     }
-    c.frame = host_framecount;
-    c.seconds = now;
-    c.presented = s.presented;
-    c.skipped = s.skipped;
+    c.frame        = host_framecount;
+    c.seconds      = now;
+    c.presented    = s.presented;
+    c.skipped      = s.skipped;
     s.clockSwapMax = 0.0;
 }
 
@@ -2362,41 +2486,44 @@ void screenshotFrames_f()
 // window must be shown for it (run.sh -Visible); vr_debug_window_hidden 1 emulates it in a hidden one.
 void debugWindow_f()
 {
-    SDL_Window* w = static_cast<SDL_Window*>(VID_GetWindow());
+    SDL_Window* w    = static_cast<SDL_Window*>(VID_GetWindow());
     const char* what = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
-    if(w && !q_strcasecmp(what, "minimize"))
+    if (w && !q_strcasecmp(what, "minimize"))
     {
         SDL_MinimizeWindow(w);
     }
-    else if(w && !q_strcasecmp(what, "hide"))
+    else if (w && !q_strcasecmp(what, "hide"))
     {
         SDL_HideWindow(w);
     }
-    else if(w && !q_strcasecmp(what, "show"))
+    else if (w && !q_strcasecmp(what, "show"))
     {
         SDL_SetHint(SDL_HINT_WINDOW_NO_ACTIVATION_WHEN_SHOWN, "1");
         SDL_ShowWindow(w);
         SDL_RestoreWindow(w);
     }
-    else if(w && (!q_strcasecmp(what, "focuslost") || !q_strcasecmp(what, "focusgained")))
+    else if (w && (!q_strcasecmp(what, "focuslost") || !q_strcasecmp(what, "focusgained")))
     {
         // SDL's event of the focus lost or gained, as Windows' would bring (alt-tab), for IN_SendKeyEvents to handle
         // next frame: its sound blocking (in_sdl.c; the window's real focus, windowUnfocused, unchanged)
         SDL_Event e{};
-        e.type = SDL_WINDOWEVENT;
+        e.type            = SDL_WINDOWEVENT;
         e.window.windowID = SDL_GetWindowID(w);
         e.window.event = !q_strcasecmp(what, "focuslost") ? SDL_WINDOWEVENT_FOCUS_LOST : SDL_WINDOWEVENT_FOCUS_GAINED;
         SDL_PushEvent(&e);
     }
-    else if(*what)
+    else if (*what)
     {
         Con_Printf("vr_debug_window minimize|hide|show|focuslost|focusgained\n");
         return;
     }
     const Uint32 flags = w ? SDL_GetWindowFlags(w) : 0;
     Con_Printf("vr_debug_window: %s%s, not visible %d; VR %s, sound blocked %d\n",
-        (flags & SDL_WINDOW_SHOWN) ? "shown" : "hidden", (flags & SDL_WINDOW_MINIMIZED) ? ", minimized" : "",
-        windowNotVisible() ? 1 : 0, headsetUp() ? "on" : "off", S_SoundBlocked());
+               (flags & SDL_WINDOW_SHOWN) ? "shown" : "hidden",
+               (flags & SDL_WINDOW_MINIMIZED) ? ", minimized" : "",
+               windowNotVisible() ? 1 : 0,
+               headsetUp() ? "on" : "off",
+               S_SoundBlocked());
 }
 } // namespace
 
@@ -2404,45 +2531,47 @@ extern "C" void VR_Init()
 {
     state = new State{};
 
-    VR_TimeInit(); // vr_startup_times, vr_walltime
-    VR_GLSafeInit(); // vr_glsafe_retry, vr_glsafe_status, vr_gles_report
-    VR_SimdTestInit(); // vr_simd_test
-    VR_AndroidInit(); // vr_android_test
+    VR_TimeInit();        // vr_startup_times, vr_walltime
+    VR_GLSafeInit();      // vr_glsafe_retry, vr_glsafe_status, vr_gles_report
+    VR_SimdTestInit();    // vr_simd_test
+    VR_AndroidInit();     // vr_android_test
     VR_DiagnosticsInit(); // vr_diagnostics_status
-    VR_LogsInit(); // bugreport, vr_logs_status
-    jobs::start(); // the game's thread pool (vr_jobs.hpp), first: the systems below post to it
+    VR_LogsInit();        // bugreport, vr_logs_status
+    jobs::start();        // the game's thread pool (vr_jobs.hpp), first: the systems below post to it
     imgprefetch::start(); // the images the start-up and the first map load decode, decoded ahead (the file system is up)
     registerCvars();
-    ragtool::init();  // -ragtool, vr_ragtool (vr_ragtool.cpp): before flatplay, whose mode the flag implies
-    flatplay::init(); // -flatscreenmode (vr_flatplay.cpp): the flag the whole mode hangs on, read once here
+    ragtool::init();    // -ragtool, vr_ragtool (vr_ragtool.cpp): before flatplay, whose mode the flag implies
+    flatplay::init();   // -flatscreenmode (vr_flatplay.cpp): the flag the whole mode hangs on, read once here
     waveeditor::init(); // vr_waveeditor, vr_arena_play (vr_waveeditor.cpp, vr_arenawaves.cpp)
     arenadirector::registerCommands(); // vr_arena_director_test/_print/_reload (vr_arenadirector.cpp)
     rigstudio::init(); // vr_rigstudio (vr_rigstudio.cpp), its data (vr_rigdata.cpp) and the game's side (vr_rigseq.cpp): their commands
-    weaponstudio::init(); // vr_weaponstudio, vr_weaponstudio_open/_close/_slot/_align/_preview/_test (vr_weaponstudio.cpp):
-                          // the keys' window (vr_weaponstudio_ui.cpp); its own pages over the menus' stand-ins; its camera's fly speed is a tunable
-    agarmor::init();   // the armed humanoids' armour shells (vr_agarmor.cpp): vr_agarmor_info, _check, _rebuild, _set
-    armourdata::init();   // the armour's hand tweaks, quakevr/data/armour.txt (vr_armourdata.cpp): read; vr_armour_reload, _print
+    weaponstudio::init(); // vr_weaponstudio, vr_weaponstudio_open/_close/_slot/_align/_preview/_test
+                          // (vr_weaponstudio.cpp): the keys' window (vr_weaponstudio_ui.cpp); its own pages over the
+                          // menus' stand-ins; its camera's fly speed is a tunable
+    agarmor::init(); // the armed humanoids' armour shells (vr_agarmor.cpp): vr_agarmor_info, _check, _rebuild, _set
+    armourdata::init(); // the armour's hand tweaks, quakevr/data/armour.txt (vr_armourdata.cpp): read; vr_armour_reload, _print
     armourstudio::init(); // the Armour Studio (vr_armourstudio.cpp): vr_armourstudio, _close, _save, _undo, _reset_*; vr_armour_test
-    restocktest::init();  // vr_restock_test: a map's supplies stay bounded (vr_restocktest.cpp)
-    dazzletest::init();   // the Rig Studio's Dazzle Shield tests (vr_dazzletest.cpp): vr_rigstudio_test_dazzle, _dazzlesweep
+    restocktest::init(); // vr_restock_test: a map's supplies stay bounded (vr_restocktest.cpp)
+    dazzletest::init(); // the Rig Studio's Dazzle Shield tests (vr_dazzletest.cpp): vr_rigstudio_test_dazzle, _dazzlesweep
     VR_RegisterPackStatus();
     VR_RegisterContinue();
     Cmd_AddCommand("vr_adgun_models", adguns::info_f); // AD support: the AD soldiers' gun models (vr_adguns.cpp)
-    adcrossbow::registerCommands(); // AD support: vr_adgun_crossbow_info (vr_adcrossbow.cpp)
-    mapstyle::registerCommands(); // vr_mapstyle, vr_mapstyle_dump: a map's style per area (vr_mapstyle.cpp)
-    adweapons::registerCommands();  // AD support: vr_ad_widowmaker_spin_info (vr_adweapons.cpp)
+    adcrossbow::registerCommands();                    // AD support: vr_adgun_crossbow_info (vr_adcrossbow.cpp)
+    mapstyle::registerCommands();  // vr_mapstyle, vr_mapstyle_dump: a map's style per area (vr_mapstyle.cpp)
+    adweapons::registerCommands(); // AD support: vr_ad_widowmaker_spin_info (vr_adweapons.cpp)
     Cmd_AddCommand("vr_admelee_models", admelee::info_f); // AD support: the AD melee weapons' models (vr_admelee.cpp)
     Cmd_AddCommand("vr_flail_info", box3d::flailInfo_f); // AD support: the death sergeant's flail's head (vr_box3d_flail.cpp)
-    Cmd_AddCommand("vr_adgun_variants", adguns::variants_f); // AD support: the AD guns as our burst rifle's variants (vr_adgunart.cpp)
-    adtank::init(); // AD support: vr_adgun_hose_info (vr_adtank.cpp)
+    Cmd_AddCommand("vr_adgun_variants",
+                   adguns::variants_f); // AD support: the AD guns as our burst rifle's variants (vr_adgunart.cpp)
+    adtank::init();                     // AD support: vr_adgun_hose_info (vr_adtank.cpp)
     Cmd_AddCommand("vr_adweapon_models", adweapons::info_f); // AD support: AD's upgraded weapons' VR models (vr_adweapons.cpp)
-    Cmd_AddCommand("vr_wofs_dump", weapons::dump_f); // the weapon settings in use, per slot (vr_weapons.cpp)
-    Cmd_AddCommand("vr_prop_dump", props::dump_f); // the held objects' settings, per slot (vr_props.cpp)
+    Cmd_AddCommand("vr_wofs_dump", weapons::dump_f);         // the weapon settings in use, per slot (vr_weapons.cpp)
+    Cmd_AddCommand("vr_prop_dump", props::dump_f);           // the held objects' settings, per slot (vr_props.cpp)
     Cmd_AddCommand("vr_prop_heads", props::heads_f); // the monster heads' prop slots and their weights (vr_props.cpp)
     Cmd_AddCommand("vr_gloves_reload", render::glovesReload_f); // the gloves' painted leather read again (vr_render.cpp)
     VR_FileCacheRegisterCommands();
     vkeyboard::registerCommands(); // vr_keyboard_test, _reset, _info (vr_vkeyboard.cpp)
-    TextEdit_Init(); // vr_textedit_test, vr_textedit_show (vr_textedit_test.cpp)
+    TextEdit_Init();               // vr_textedit_test, vr_textedit_show (vr_textedit_test.cpp)
     bindsetup::registerCommands(); // menu_bindsetup, vr_bindsetup_print/_test/_detect_test (vr_bindsetup.cpp)
     jobs::registerCommands();
     animsmooth::registerCommands();
@@ -2452,20 +2581,20 @@ extern "C" void VR_Init()
     hitreact::registerCommands();
     dirparryviz::registerCommands();
     blowline::registerCommands();
-    temporal::registerCommands(); // vr_temporal_error (vr_temporal.cpp)
-    reflex::registerCommands(); // vr_reflex_stats, vr_reflex_test, vr_d3dbridge_check (vr_reflex.cpp)
+    temporal::registerCommands();  // vr_temporal_error (vr_temporal.cpp)
+    reflex::registerCommands();    // vr_reflex_stats, vr_reflex_test, vr_d3dbridge_check (vr_reflex.cpp)
     spacewarp::registerCommands(); // vr_spacewarp_check (vr_spacewarp.cpp)
     edictindex::registerCommands();
     findradius::registerCommands(); // vr_findradius_stats (vr_findradius.cpp)
     weapons::registerCvars();
     props::registerCvars();
     monsterdata::registerCvars(); // the monsters' per-class values, quakevr/data/monsters.txt; vr_monster_dump
-    mgroups::registerCvars(); // the monster groups' values, quakevr/data/groups.txt; vr_mgroup_dump
+    mgroups::registerCvars();     // the monster groups' values, quakevr/data/groups.txt; vr_mgroup_dump
     retro::registerCvars();
     weight::registerCommands();
     fatigue::registerCommands();
     painknock::registerCommands();
-    mgroups::registerCommands(); // vr_mgroup_list (vr_mgroups.cpp)
+    mgroups::registerCommands();   // vr_mgroup_list (vr_mgroups.cpp)
     xrruntime::registerCommands(); // (before the backend first starts: XR_RUNTIME_JSON as the game was started with it)
     Cvar_SetCallback(&vr_enabled, onBackendSettingChanged);
     Cvar_SetCallback(&vr_backend, onBackendSettingChanged);
@@ -2480,8 +2609,8 @@ extern "C" void VR_Init()
     menu::init();
     Cmd_AddCommand("menu_vr", menu::command_f);
     toolgun::registerCommands();
-    arenacards::registerCommands(); // (the Survival Arena's perk cards)
-    worldui::registerCommands(); // (the maps' menu panels: vr_worldui_*)
+    arenacards::registerCommands();  // (the Survival Arena's perk cards)
+    worldui::registerCommands();     // (the maps' menu panels: vr_worldui_*)
     weaponwheel::registerCommands(); // (the weapon wheel: vr_wheel_pick, vr_weaponwheel_dump, vr_weaponwheel_test)
     brushes::registerCommands();
     ladders::registerCommands();
@@ -2597,9 +2726,9 @@ extern "C" void VR_Init()
     Cmd_AddCommand("vr_agrunt_grab_bench", physics::grabBench_f);
     Cmd_AddCommand("vr_model_collide_bench", modelcollide::bench_f);
     Cmd_AddCommand("vr_gun_wall_depth", handpose::gunWallDepth_f);
-    playerhit::init(); // vr_hitzones_aim (vr_playerhit.cpp)
+    playerhit::init();                // vr_hitzones_aim (vr_playerhit.cpp)
     hitmodel::registerDiagCommands(); // vr_hitmodel_bench, _stats, _check, vr_hitzones_check (vr_hitmodel_diag.cpp)
-    mem::registerDiagCommands(); // vr_resets: the registered resets listed, traced, checked (vr_mem_diag.cpp)
+    mem::registerDiagCommands();      // vr_resets: the registered resets listed, traced, checked (vr_mem_diag.cpp)
     closeup::registerDiagCommands(); // vr_debug_closeup, vr_debug_coverage: the up-close GPU scene (vr_closeup_diag.cpp)
     Cmd_AddCommand("vr_body_collide_bench", selfcollide::bench_f);
     wounds::registerDiagCommands(); // vr_wounds_test, _info, _dump, vr_gore_hands_*, vr_gore_wash_test... (vr_wounds_diag.cpp)
@@ -2622,22 +2751,22 @@ extern "C" void VR_Init()
     Cmd_AddCommand("vr_test_confirm", testConfirm_f);
     anchor::registerCommands();
     kickcancel::registerCommands(); // vr_kickcancel_info, vr_kickcancel_test
-    portals::registerCommands(); // vr_portals_info
-    ragtest::registerCommands(); // vr_ragdoll_act
-    // (at start-up, not with the other ragdoll commands at the first physics use: they run before any map, the campaign's
-    // game folders on the search path)
+    portals::registerCommands();    // vr_portals_info
+    ragtest::registerCommands();    // vr_ragdoll_act
+    // (at start-up, not with the other ragdoll commands at the first physics use: they run before any map, the
+    // campaign's game folders on the search path)
     Cmd_AddCommand("vr_ragdoll_rig_sweep", ragdoll::rigSweep_f);
     Cmd_AddCommand("vr_ragdoll_rig_spans", ragdoll::rigSpans_f);
     Cmd_AddCommand("vr_ragdoll_info", ragdoll::info_f);
     Cmd_AddCommand("vr_torso_report", torso::report_f);
-    bodytrack::registerCommands(); // vr_bodytrack_status, vr_bodytrack_stats
-    dlightmap::registerCommands(); // vr_gl_world_dlmap_info
-    seated::registerCommands();    // vr_seated_status, vr_crouch_toggle, vr_seated_height_now
-    seat::registerCommands();      // vr_seat_test (splitscreen seats: two seats' state kept apart)
-    seat::registerPlayCommands();  // seat_join, seat_leave, vr_seat_play_test (seats joining the local game)
+    bodytrack::registerCommands();  // vr_bodytrack_status, vr_bodytrack_stats
+    dlightmap::registerCommands();  // vr_gl_world_dlmap_info
+    seated::registerCommands();     // vr_seated_status, vr_crouch_toggle, vr_seated_height_now
+    seat::registerCommands();       // vr_seat_test (splitscreen seats: two seats' state kept apart)
+    seat::registerPlayCommands();   // seat_join, seat_leave, vr_seat_play_test (seats joining the local game)
     seat::registerRenderCommands(); // vr_seat_render_test (each seat drawn in its tile)
-    seat::registerViewCommands(); // vr_seat_view_test (splitview: what each seat draws of the others)
-    flatfeet::init();             // vr_feet_floor, vr_flat_feet_test (flatfeet: the drawn feet on the floor)
+    seat::registerViewCommands();   // vr_seat_view_test (splitview: what each seat draws of the others)
+    flatfeet::init();               // vr_feet_floor, vr_flat_feet_test (flatfeet: the drawn feet on the floor)
     seat::registerMenuCommands();   // seats 2-4's menus, scr_splitmenu, scr_splitpause, vr_seat_menu_test
     seat::registerSyncCommands();   // vr_seat_sync_test (splitsync)
     seat::registerLocalCommands();  // vr_seat_local_test (seatlocal: the seat matrix)
@@ -2657,9 +2786,9 @@ extern "C" void VR_Init()
     Cmd_AddCommand("vr_decal_atlas", decals::atlas_f);
     Cmd_AddCommand("vr_gore_test", gore::test_f);
     Cmd_AddCommand("vr_gore_stream_test", bloodstream::test_f);
-    goresound::registerCommands(); // vr_gore_sound_stats, vr_gore_sound_test
-    drips::registerCommands(); // vr_drips_info, vr_drips_soak, vr_drips_test, vr_drips_bleed_test
-    playergore::registerCommands(); // vr_player_gore_info, vr_player_gore_test
+    goresound::registerCommands();   // vr_gore_sound_stats, vr_gore_sound_test
+    drips::registerCommands();       // vr_drips_info, vr_drips_soak, vr_drips_test, vr_drips_bleed_test
+    playergore::registerCommands();  // vr_player_gore_info, vr_player_gore_test
     bloodprints::registerCommands(); // vr_bloodprints_test, vr_bloodprints_info
     Cmd_AddCommand("vr_gore_streams_info", bloodstream::info_f);
     Cmd_AddCommand("vr_dummy_gore_reset", wounds::dummyReset_f);
@@ -2667,41 +2796,41 @@ extern "C" void VR_Init()
     Cmd_AddCommand("vr_prepare_models", prepare::precacheModels_f); // (Setup's preparation run, vr_prepare.cpp)
     Cmd_AddCommand("vr_vram_report", vram::report_f);
     Cmd_AddCommand("vr_foveated_gaze_test", foveated::gazeTest_f); // (vr_foveated.cpp: eye-tracked foveation)
-    allocsites::registerCommands(); // vr_alloc_sites
+    allocsites::registerCommands();                                // vr_alloc_sites
     Cmd_AddCommand("vr_crash_test", VR_CrashTest_f);
     hosterror::registerCommands(); // vr_hosterror_test (vr_hosterror.cpp)
     lighting::init();
-    gfxpresets::init(); // vr_graphics_preset, My Settings (vr_gfxpresets.cpp)
-    gorepresets::init(); // vr_gore_preset, vr_gore_preset_status, vr_gore_preset_test (vr_gorepresets.cpp)
+    gfxpresets::init();      // vr_graphics_preset, My Settings (vr_gfxpresets.cpp)
+    gorepresets::init();     // vr_gore_preset, vr_gore_preset_status, vr_gore_preset_test (vr_gorepresets.cpp)
     gameplaypresets::init(); // vr_gameplay_preset, vr_classic_quake, vr_gameplay_preset_test (vr_gameplaypresets.cpp)
-    runsetup::init(); // vr_run, vr_runsetup_test (vr_runsetup.cpp; the Run Setup screen: vr_menu_runsetup.inc)
-    flatlook::init(); // vr_flatlook_info (vr_flatlook.cpp)
-    upscale::init();  // vr_flat_render_scale's callback (vr_upscale.cpp)
-    visor::init();    // vr_flat_visor_report, vr_flat_visor_fx (vr_visor.cpp)
-    stereosingle::init(); // vr_stereo_single_info
-    stereo::init(); // vr_stereo_targets_test
-    timescale::init(); // vr_slowmo
+    runsetup::init();        // vr_run, vr_runsetup_test (vr_runsetup.cpp; the Run Setup screen: vr_menu_runsetup.inc)
+    flatlook::init();        // vr_flatlook_info (vr_flatlook.cpp)
+    upscale::init();         // vr_flat_render_scale's callback (vr_upscale.cpp)
+    visor::init();           // vr_flat_visor_report, vr_flat_visor_fx (vr_visor.cpp)
+    stereosingle::init();    // vr_stereo_single_info
+    stereo::init();          // vr_stereo_targets_test
+    timescale::init();       // vr_slowmo
     Cvar_SetCallback(&vr_map_liquid_alpha, [](cvar_t*) { R_UpdateLiquidAlpha(); }); // gl_rmisc.c: the liquids' alphas again
-    envmap::init(); // vr_envmap_dump
+    envmap::init();                                                                 // vr_envmap_dump
     profile::init();
-    doom::init(); // vr_doom and its commands (qvr_doom.dll loaded when first opened)
+    doom::init();  // vr_doom and its commands (qvr_doom.dll loaded when first opened)
     audio::init(); // spatial audio's commands (vr_snd_info, vr_snd_test...); Steam Audio is loaded on first use
-    mapindex::registerCommands(); // maps_list, maps_info, maps_stats, maps_fetch
-    slipseer::registerCommands(); // maps_slipseer, maps_slipseer_get, maps_slipseer_test (vr_slipseer.cpp)
-    discord::registerCommands(); // vr_discord_status, vr_discord_test (vr_discord.cpp)
-    update::registerCommands(); // vr_update_status, vr_update_check_now, vr_update_compare (vr_update.cpp)
-    obs::registerCommands(); // vr_obs_status, vr_obs_toggle, vr_obs_connect (vr_obs.cpp)
-    takes::registerCommands(); // vr_take, vr_clip, the ratings and marks (vr_takes.cpp)
-    renderdoc::registerCommands(); // vr_renderdoc_capture, vr_renderdoc_status (vr_renderdoc.cpp)
+    mapindex::registerCommands();   // maps_list, maps_info, maps_stats, maps_fetch
+    slipseer::registerCommands();   // maps_slipseer, maps_slipseer_get, maps_slipseer_test (vr_slipseer.cpp)
+    discord::registerCommands();    // vr_discord_status, vr_discord_test (vr_discord.cpp)
+    update::registerCommands();     // vr_update_status, vr_update_check_now, vr_update_compare (vr_update.cpp)
+    obs::registerCommands();        // vr_obs_status, vr_obs_toggle, vr_obs_connect (vr_obs.cpp)
+    takes::registerCommands();      // vr_take, vr_clip, the ratings and marks (vr_takes.cpp)
+    renderdoc::registerCommands();  // vr_renderdoc_capture, vr_renderdoc_status (vr_renderdoc.cpp)
     modelwatch::registerCommands(); // vr_model_watch_status (vr_modelwatch.cpp)
-    blender::registerCommands(); // vr_edit_in_blender, vr_model_show, vr_blender_test (vr_blender.cpp)
-    ad::registerCommands(); // vr_ad_info (vr_ad.cpp: Arcane Dimensions)
-    rules::registerCommands(); // vr_ruleset_info (vr_rules.cpp: the map's ruleset)
+    blender::registerCommands();    // vr_edit_in_blender, vr_model_show, vr_blender_test (vr_blender.cpp)
+    ad::registerCommands();         // vr_ad_info (vr_ad.cpp: Arcane Dimensions)
+    rules::registerCommands();      // vr_ruleset_info (vr_rules.cpp: the map's ruleset)
     mapinstall::registerCommands(); // maps_get, maps_install, maps_installed, maps_uninstall
     mapinstall::start(); // the installed-map list read (vr_mapinstall.cpp): nothing is downloaded here: nothing here waits
     relight::registerCommands(); // vr_relight, vr_relight_cancel, vr_relight_revert... (vr_relight.cpp)
     loading::registerCommands(); // vr_loading_wait (vr_loading.cpp)
-    cheats::registerCommands(); // vr_scene_clean, vr_scene_count (vr_cheats.cpp)
+    cheats::registerCommands();  // vr_scene_clean, vr_scene_count (vr_cheats.cpp)
     // vr_qc_cpp_info (vr_qccpp.cpp): the game code's flavour; vmremove dropped its call, so the linker stripped the
     // flavour string package-quakevr.ps1 and check_apk.sh look for in the exe (beta7: "ironwail.exe has no game code").
     VR_QCCpp_Init();
@@ -2715,7 +2844,7 @@ extern "C" void VR_BeforeVideoInit()
     // Only when the OpenXR backend will start (not -flatscreenmode, `+vr_backend mock` or another vr_backend; the `+`
     // commands apply after this: the command line's read here).
     const char* named = commandLineBackend();
-    if(!flatplay::flagGiven() && !q_strcasecmp(named ? named : vr_backend.string, "openxr"))
+    if (!flatplay::flagGiven() && !q_strcasecmp(named ? named : vr_backend.string, "openxr"))
     {
         xrruntime::beforeVideoInit();
     }
@@ -2727,8 +2856,8 @@ extern "C" void VR_StopDownloads()
 {
     mapindex::finish();
     slipseer::finish(); // Slipseer's pages (vr_slipseer.cpp)
-    update::finish(); // the update check (vr_update.cpp)
-    obs::finish(); // OBS's connection (vr_obs.cpp): its thread's winsock before the engine's goes
+    update::finish();   // the update check (vr_update.cpp)
+    obs::finish();      // OBS's connection (vr_obs.cpp): its thread's winsock before the engine's goes
     mapinstall::finish();
     relight::tool::finish(); // an ericw-tools download (Graphics > Relighting), cancelled (vr_relight_tool.cpp)
 }
@@ -2737,26 +2866,26 @@ extern "C" void VR_Shutdown()
 {
     waveeditor::shutdown();
     armourstudio::windowShutdown(); // (its ImGui window closed, the input grab given back)
-    reloadstudio::shutdown(); // (likewise)
-    dazzletest::shutdown(); // (a running Dazzle Shield test stopped: its subject removed, the pose keys put back)
+    reloadstudio::shutdown();       // (likewise)
+    dazzletest::shutdown();   // (a running Dazzle Shield test stopped: its subject removed, the pose keys put back)
     weaponstudio::shutdown(); // (its window closed, its preview humanoid let go)
-    rigstudio::shutdown(); // (the studio closed: its settings put back; ImGui let go, the GL context still there)
-    doom::shutdown(); // Doom's settings saved, qvr_doom.dll unloaded
-    hull::finishLoads(); // (a map load's builds, if a quit came in the middle of one)
+    rigstudio::shutdown();    // (the studio closed: its settings put back; ImGui let go, the GL context still there)
+    doom::shutdown();         // Doom's settings saved, qvr_doom.dll unloaded
+    hull::finishLoads();      // (a map load's builds, if a quit came in the middle of one)
     box3d::finishLoads();
-    mapindex::finish(); // the map index fetch, cancelled and joined (vr_mapindex.cpp)
-    slipseer::finish(); // Slipseer's listing or page fetch, the same (vr_slipseer.cpp)
-    update::finish(); // the update check, the same (vr_update.cpp)
-    obs::finish(); // OBS's connection, the same (vr_obs.cpp)
-    discord::finish(); // Discord's activity cleared, its thread joined (vr_discord.cpp)
-    mapinstall::finish(); // a map download or unpacking, cancelled and joined (vr_mapinstall.cpp)
-    relight::shutdown(); // a light process still running stopped (vr_relight.cpp)
+    mapindex::finish();      // the map index fetch, cancelled and joined (vr_mapindex.cpp)
+    slipseer::finish();      // Slipseer's listing or page fetch, the same (vr_slipseer.cpp)
+    update::finish();        // the update check, the same (vr_update.cpp)
+    obs::finish();           // OBS's connection, the same (vr_obs.cpp)
+    discord::finish();       // Discord's activity cleared, its thread joined (vr_discord.cpp)
+    mapinstall::finish();    // a map download or unpacking, cancelled and joined (vr_mapinstall.cpp)
+    relight::shutdown();     // a light process still running stopped (vr_relight.cpp)
     imgprefetch::shutdown(); // (the decoding tasks finished)
-    ao::shutdown(); // (the models' occlusion bakes, VR or not)
+    ao::shutdown();          // (the models' occlusion bakes, VR or not)
     gpustats::stop();
-    finishMemLog(); // (the last row written, the VRAM reads finished)
+    finishMemLog();         // (the last row written, the VRAM reads finished)
     highlights::shutdown(); // a log still open: its JSON and EDL written
-    if(state)
+    if (state)
     {
         voicechat::shutdown();
         voicenotes::shutdown();
@@ -2768,11 +2897,11 @@ extern "C" void VR_Shutdown()
         state = nullptr;
     }
     voicenotes::finishWrites(); // the screenshots and notes still being saved (VR or not)
-    qvr::warmup::stop(); // the background warm-up stopped (its item under way finished)
-    VR_SkinNormalsDrop(); // the skins' normal maps still on jobs (vr_normalmaps.cpp), before the pool goes
-    VR_TexCacheFinishWrites(); // the cache files still being written (vr_diskcache.cpp)
-    audio::shutdown(); // (its simulations finished, Steam Audio's objects released, phonon.dll unloaded)
-    jobs::shutdown(); // last: whatever the systems above left queued run, the workers joined
+    qvr::warmup::stop();        // the background warm-up stopped (its item under way finished)
+    VR_SkinNormalsDrop();       // the skins' normal maps still on jobs (vr_normalmaps.cpp), before the pool goes
+    VR_TexCacheFinishWrites();  // the cache files still being written (vr_diskcache.cpp)
+    audio::shutdown();          // (its simulations finished, Steam Audio's objects released, phonon.dll unloaded)
+    jobs::shutdown();           // last: whatever the systems above left queued run, the workers joined
 }
 
 // vr_display_clock (VR_HostFrameTime): the display times' steps, and this frame's time on the wall clock (the diagnostics').
@@ -2796,7 +2925,7 @@ void noteDisplayTime(double time)
 
 extern "C" void VR_BeginFrame()
 {
-    if(!state || cls.state == ca_dedicated)
+    if (!state || cls.state == ca_dedicated)
     {
         return;
     }
@@ -2805,20 +2934,20 @@ extern "C" void VR_BeginFrame()
     // they enable VR with the backend it started (or tried: a failed start not tried twice); else the usual restart.
     // Until then a restart asked for (VR_Init's own, with vr_enabled still 0: it would stop it) waits.
     const bool earlyPending = state->earlyStart && GL_ShadersPending();
-    if(state->earlyStart && !earlyPending)
+    if (state->earlyStart && !earlyPending)
     {
-        state->earlyStart = false;
-        const bool keep = vr_enabled.value != 0.f && !ZA_STRCMP(state->earlyName, requestedBackend());
+        state->earlyStart       = false;
+        const bool keep         = vr_enabled.value != 0.f && !ZA_STRCMP(state->earlyName, requestedBackend());
         state->restartRequested = !keep;
         Con_SafePrintf("VR: the early start %s\n", keep ? "kept after the configs" : "restarted: the configs changed VR");
     }
 
-    if(state->restartRequested && !earlyPending)
+    if (state->restartRequested && !earlyPending)
     {
         state->restartRequested = false;
         stopBackend();
 
-        if(vr_enabled.value)
+        if (vr_enabled.value)
         {
             startBackend(requestedBackend());
         }
@@ -2830,15 +2959,15 @@ extern "C" void VR_BeginFrame()
     const bool began = !state->backend || state->backend->beginFrame(state->tracking, state->frame);
     profile::end();
     noteDisplayTime(began && state->backend ? motion::displayTimeFor(state->tracking.displayTime) : -1.0);
-    bench::poseSampled(); // (the latency's proxy: from here to the submit)
+    bench::poseSampled();          // (the latency's proxy: from here to the submit)
     QVR_PROFILE("vr frame setup"); // the rest: the recorder, the texts queued anew, the input
-    if(!began)
+    if (!began)
     {
         sessionEnded();
     }
     {
         QVR_TRACY_SCOPE(zoneTracking, "frame setup: tracking"); // (profiling builds only)
-        if(state->backend)
+        if (state->backend)
         {
             motion::afterTracking(state->tracking, state->frame); // the recorder's copy; a playback's poses
             // The runtime's angular velocity into the tracking space (a take's too: it holds the runtime's numbers).
@@ -2865,24 +2994,24 @@ extern "C" void VR_BeginFrame()
         }
         {
             QVR_TRACY_SCOPE(zoneNotesTips, "texts: notes, tips, highlights");
-            voicenotes::frame(); // after the clear: its indicator is queued anew each frame
-            voicechat::frame();  // (multiplayer: capture, play-out, the talking indicators, B10v)
+            voicenotes::frame();  // after the clear: its indicator is queued anew each frame
+            voicechat::frame();   // (multiplayer: capture, play-out, the talking indicators, B10v)
             coopmarkers::frame(); // the other players' markers in a headset (vr_coop_markers); its test
-            msgtokens::frame();  // vr_msgtokens_test's run (before the tips queue their texts)
-            tips::frame();       // a tip due, the one showing (vr_tips)
-            highlights::frame(); // the game's clock against realtime, a multi-kill's end
+            msgtokens::frame();   // vr_msgtokens_test's run (before the tips queue their texts)
+            tips::frame();        // a tip due, the one showing (vr_tips)
+            highlights::frame();  // the game's clock against realtime, a multi-kill's end
         }
         {
             QVR_TRACY_SCOPE(zoneMotionFrame, "texts: motion");
-            motion::frame();     // the motion recorder's indicator, likewise
-            animrec::frame();    // the animation recorder's countdown and REC, its preview's ghost
+            motion::frame();  // the motion recorder's indicator, likewise
+            animrec::frame(); // the animation recorder's countdown and REC, its preview's ghost
         }
         {
             QVR_TRACY_SCOPE(zoneEditors, "texts: posing and editors");
-            posing::frame();     // the weapon posing mode's text, likewise
+            posing::frame();       // the weapon posing mode's text, likewise
             holstersetup::frame(); // Holster Setup: a held holster follows its hands; its boxes, labels and panel
-            bladeedit::frame();  // Edit Blade Shape: a held handle follows its hand; the blade, its handles and panel
-            barrelmask::frame(); // Paint Barrel Mask: the brush where the other hand points, its strokes, the panel
+            bladeedit::frame();    // Edit Blade Shape: a held handle follows its hand; the blade, its handles and panel
+            barrelmask::frame();   // Paint Barrel Mask: the brush where the other hand points, its strokes, the panel
             posestudio::frame(); // the Pose Studio: a held part follows its hand; the armed humanoid's boxes and the panel
             sightalign::frame(); // Align Sights to My Aim: its countdown, text and state
             bodycal::frame();    // Body Calibration: its steps, text, ghost and preview
@@ -2893,61 +3022,62 @@ extern "C" void VR_BeginFrame()
         }
         {
             QVR_TRACY_SCOPE(zoneSetupFrame, "texts: calibration");
-            setup::frame();      // VR Calibration: its steps and text, the calibration room's value screens
+            setup::frame(); // VR Calibration: its steps and text, the calibration room's value screens
         }
         {
             QVR_TRACY_SCOPE(zoneRestTexts, "texts: messages, scenario, loading, retro");
             worldtext::viewMessageFrame(); // a view message (target_vr_message): in the middle of the view while it lasts
-            scenario::frame();   // a checklist test scene: placed once its map is in, its hint
-            armrun::frame();     // the arm-swing sprint's readout (vr_debug_armrun) and vr_armrun_test's steps
-            loading::frame();    // "Loading..." while a level change waits for the headset to show it (vr_loading.cpp)
-            retro::frame();      // retro textures: a pick's countdown and outline; your overrides saved
+            scenario::frame();             // a checklist test scene: placed once its map is in, its hint
+            armrun::frame();  // the arm-swing sprint's readout (vr_debug_armrun) and vr_armrun_test's steps
+            loading::frame(); // "Loading..." while a level change waits for the headset to show it (vr_loading.cpp)
+            retro::frame();   // retro textures: a pick's countdown and outline; your overrides saved
         }
     }
     {
         QVR_TRACY_SCOPE(zoneConfigMemoryLogOverlay, "frame setup: config, memory log, overlay"); // (profiling builds only)
-        configFrame();       // the config saved as the menu closes, if a setting changed (the preview taken off above)
+        configFrame(); // the config saved as the menu closes, if a setting changed (the preview taken off above)
         memLogFrame();
-        profile::overlay();  // the profiler's panel (vr_profile_overlay)
+        profile::overlay(); // the profiler's panel (vr_profile_overlay)
     }
     {
         QVR_TRACY_SCOPE(zoneInputAndGadgets, "frame setup: input and gadgets"); // (profiling builds only)
         throwing::filterGrips(state->tracking); // the analog grip's release, before it becomes a key
-        input::update(state->tracking.input); // releases held keys when VR is off
-        doom::frame(); // Doom on the wrist gadget (vr_doom): its clock, its keys, its sounds at the gadget
-        bullettime::frame(); // (vr_debug_gadget_button 3: the tap's frame-start check; the tap itself: the view's)
-        gearlights::frame(); // the gear lights eased (the side button: the view's, as the gadget is drawn)
+        input::update(state->tracking.input);   // releases held keys when VR is off
+        doom::frame();        // Doom on the wrist gadget (vr_doom): its clock, its keys, its sounds at the gadget
+        bullettime::frame();  // (vr_debug_gadget_button 3: the tap's frame-start check; the tap itself: the view's)
+        gearlights::frame();  // the gear lights eased (the side button: the view's, as the gadget is drawn)
         flashlight::flicks(); // the held torch turned over by a flick of the wrist (likewise)
         flatplay::frame(); // -flatscreenmode: its keys, and the settings the mode stands in for (before the hands are posed)
-        for(int s = 1; s < seat::maxSeats; s++) // splitscreen (split11): each controller seat's own flat-play keys and commands
+        for (int s = 1; s < seat::maxSeats;
+             s++) // splitscreen (split11): each controller seat's own flat-play keys and commands
         {
-            if(seat::plays(s))
+            if (seat::plays(s))
             {
                 const seat::Scope in(seat::at(s));
                 flatplay::seatFrame();
             }
         }
-        ragtool::clientFrame(); // -ragtool: the ragdoll tool started once the game is up (vr_ragtool.cpp)
+        ragtool::clientFrame();      // -ragtool: the ragdoll tool started once the game is up (vr_ragtool.cpp)
         armourstudio::windowFrame(); // vr_armourstudio_window: its ImGui window (first: it closes when another tool opens)
         reloadstudio::frame(); // vr_reloadstudio: the procedural reloads' keyframes (vr_reloadstudio.cpp; closes when another tool opens)
         restocktest::frame(); // vr_restock_test: its check once its game time has passed (vr_restocktest.cpp)
         dazzletest::frame(); // vr_rigstudio_test_dazzle, _dazzlesweep: a running Dazzle Shield test's step (vr_dazzletest.cpp; headless)
-        rigstudio::clientFrame(); // vr_rigstudio: its ImGui frame and windows (vr_rigstudio.cpp; nothing while closed)
+        rigstudio::clientFrame();  // vr_rigstudio: its ImGui frame and windows (vr_rigstudio.cpp; nothing while closed)
         waveeditor::clientFrame(); // vr_waveeditor: likewise (never both: it won't open with the studio's up)
         weaponstudio::clientFrame(); // vr_weaponstudio: likewise (flat screen: its own window; never with the other two)
-        vkeyboard::frame(); // the floating keyboard: the field typed into followed, vr_keyboard_test's step
+        vkeyboard::frame();          // the floating keyboard: the field typed into followed, vr_keyboard_test's step
     }
 
     // Update the hands now, before the move is built (it carries the aim in the view angles).
     {
         QVR_TRACY_SCOPE(zoneToolgunAndBrushes, "frame setup: toolgun and brushes"); // (profiling builds only)
         input::roomscaleJump(hands::current());
-        toolgun::frame(hands::current()); // the toolgun's tools, with the hands of this frame
-        arenacards::frame(hands::current()); // the Survival Arena's perk cards: the offer, the panel, the lasers
+        toolgun::frame(hands::current());     // the toolgun's tools, with the hands of this frame
+        arenacards::frame(hands::current());  // the Survival Arena's perk cards: the offer, the panel, the lasers
         weaponwheel::frame(hands::current()); // the weapon wheel: its cursor, the lit slot (vr_weaponwheel.cpp)
-        waveeditor::frame(hands::current()); // the Arena Wave Editor's panel and lasers, in a headset
-        worldui::frame(hands::current()); // the maps' menu panels: pointed at, their mouse (vr_worldui.cpp)
-        brushes::frame(); // the boxes made in the game: their slots written (vr_brushes.cpp)
+        waveeditor::frame(hands::current());  // the Arena Wave Editor's panel and lasers, in a headset
+        worldui::frame(hands::current());     // the maps' menu panels: pointed at, their mouse (vr_worldui.cpp)
+        brushes::frame();                     // the boxes made in the game: their slots written (vr_brushes.cpp)
         ladders::frame(); // the toolgun's ladders: their brushes made where they stand (vr_ladders.cpp)
         permanent::frame(); // the permanent entities the physgun moved: their entries rewritten once still (vr_permanent.cpp)
     }
@@ -2955,8 +3085,8 @@ extern "C" void VR_BeginFrame()
 
 extern "C" int VR_RuntimeMenuPause()
 {
-    // (Holster Setup, the Arena Wave Editor, the Weapon Studio and the flatscreen fly camera hold the game's time too: the
-    // fly camera only in single player, vr_flat_flycam_pause; vr_flycam.cpp)
+    // (Holster Setup, the Arena Wave Editor, the Weapon Studio and the flatscreen fly camera hold the game's time too:
+    // the fly camera only in single player, vr_flat_flycam_pause; vr_flycam.cpp)
     return runtimeMenuPaused() || holstersetup::pausesGame() || waveeditor::holds() || weaponstudio::holds() ||
                    flycam::holds()
                ? 1
@@ -2992,8 +3122,8 @@ namespace
 struct WindowFocusCache
 {
     bool testBackground = getenv("QVR_TEST_BACKGROUND") != nullptr;
-    bool testHidden = getenv("QVR_TEST_HIDDEN") != nullptr;
-    int hiddenMirror = -1; // VR_HideMirror (1 given, 0 not, -1 not read yet: the command line comes after this)
+    bool testHidden     = getenv("QVR_TEST_HIDDEN") != nullptr;
+    int  hiddenMirror   = -1; // VR_HideMirror (1 given, 0 not, -1 not read yet: the command line comes after this)
 };
 WindowFocusCache windowFocusCache;
 } // namespace
@@ -3010,25 +3140,28 @@ extern "C" int VR_Unattended()
 
 extern "C" void VR_FrameDrawn()
 {
-    if(framesToShoot > 0)
+    if (framesToShoot > 0)
     {
         framesToShoot--;
         Cmd_ExecuteString("screenshot", src_command);
         const entity_t& player = cl_entities[cl.viewentity];
-        Con_Printf("frame shot: time %.4f, the player at %.1f %.1f %.1f\n", cl.time, player.origin[0], player.origin[1],
-            player.origin[2]);
+        Con_Printf("frame shot: time %.4f, the player at %.1f %.1f %.1f\n",
+                   cl.time,
+                   player.origin[0],
+                   player.origin[1],
+                   player.origin[2]);
     }
 }
 
 bool qvr::windowUnfocused()
 {
-    if(vr_debug_window_unfocused.value != 0.f)
+    if (vr_debug_window_unfocused.value != 0.f)
     {
         return true;
     }
     // (A test run's window is hidden, never focused: as if it were, unless the debug cvar says otherwise. So is a
     // standalone headset's, -hidemirror: no desktop to focus, every present made, no menu warning.)
-    if(windowFocusCache.hiddenMirror < 0)
+    if (windowFocusCache.hiddenMirror < 0)
     {
         windowFocusCache.hiddenMirror = VR_HideMirror();
     }
@@ -3037,12 +3170,12 @@ bool qvr::windowUnfocused()
 
 bool qvr::windowNotVisible()
 {
-    if(vr_debug_window_hidden.value != 0.f)
+    if (vr_debug_window_hidden.value != 0.f)
     {
         return true;
     }
     SDL_Window* w = static_cast<SDL_Window*>(VID_GetWindow());
-    if(!w)
+    if (!w)
     {
         return false;
     }
@@ -3054,39 +3187,39 @@ bool qvr::windowNotVisible()
 
 MirrorPresents qvr::takeMirrorPresents()
 {
-    UnpacedSwap& s = unpacedSwap;
+    UnpacedSwap&   s = unpacedSwap;
     MirrorPresents m;
     m.presented = s.presented - s.taken.presented;
-    m.skipped = s.skipped - s.taken.skipped;
+    m.skipped   = s.skipped - s.taken.skipped;
     m.swapMsSum = s.swapMs - s.taken.swapMsSum;
     m.swapMsMax = s.taken.swapMsMax;
-    m.capHz = s.capHz;
-    s.taken = MirrorPresents{s.presented, s.skipped, s.swapMs, 0.0, 0.0};
+    m.capHz     = s.capHz;
+    s.taken     = MirrorPresents{s.presented, s.skipped, s.swapMs, 0.0, 0.0};
     return m;
 }
 
-// vr_debug_mirror_vsync N (Hz): the present waits as a vsync'd one on a monitor of that refresh, through a flip queue of
-// one (a driver forcing vsync on the focused window): a present while the last one is still waiting for its refresh
+// vr_debug_mirror_vsync N (Hz): the present waits as a vsync'd one on a monitor of that refresh, through a flip queue
+// of one (a driver forcing vsync on the focused window): a present while the last one is still waiting for its refresh
 // waits for that refresh; the frame then shows at the next. Its refreshes are whole multiples of the period.
 static void mirrorDebugVsync()
 {
     const double hz = vr_debug_mirror_vsync.value;
-    if(hz <= 0.f || !headsetUp() || VR_Unpaced())
+    if (hz <= 0.f || !headsetUp() || VR_Unpaced())
     {
         unpacedSwap.debugFlip = 0.0;
         return;
     }
     const double period = 1.0 / za::clamp(hz, 10.0, 1000.0);
-    double now = Sys_DoubleTime();
-    double& flip = unpacedSwap.debugFlip; // when the last present shows
-    if(now < flip)
+    double       now    = Sys_DoubleTime();
+    double&      flip   = unpacedSwap.debugFlip; // when the last present shows
+    if (now < flip)
     {
         const double until = flip;
-        if(!VR_HiResSleepUntil(until, &now))
+        if (!VR_HiResSleepUntil(until, &now))
         {
             now = Sys_DoubleTime();
         }
-        while(now < until)
+        while (now < until)
         {
             now = Sys_DoubleTime();
         }
@@ -3102,26 +3235,26 @@ static void mirrorDebugVsync()
 extern "C" void VR_MirrorPresented(double swapStart)
 {
     mirrorDebugVsync();
-    UnpacedSwap& s = unpacedSwap;
+    UnpacedSwap& s  = unpacedSwap;
     const double ms = (Sys_DoubleTime() - swapStart) * 1000.0;
     s.presented++;
     s.swapMs += ms;
     s.taken.swapMsMax = za::max(s.taken.swapMsMax, ms);
-    s.clockSwapMax = za::max(s.clockSwapMax, ms);
+    s.clockSwapMax    = za::max(s.clockSwapMax, ms);
 }
 
 // The refresh of the display the window is on (Hz; 60 if SDL doesn't say), read again once a second (the window moved).
 static double mirrorDisplayHz(double now)
 {
     UnpacedSwap& s = unpacedSwap;
-    if(s.displayRead < 0.0 || now - s.displayRead >= 1.0)
+    if (s.displayRead < 0.0 || now - s.displayRead >= 1.0)
     {
-        s.displayRead = now;
-        s.displayHz = 60.0;
-        SDL_Window* w = static_cast<SDL_Window*>(VID_GetWindow());
+        s.displayRead     = now;
+        s.displayHz       = 60.0;
+        SDL_Window*     w = static_cast<SDL_Window*>(VID_GetWindow());
         SDL_DisplayMode mode{};
-        const int display = w ? SDL_GetWindowDisplayIndex(w) : -1;
-        if(display >= 0 && SDL_GetCurrentDisplayMode(display, &mode) == 0 && mode.refresh_rate > 0)
+        const int       display = w ? SDL_GetWindowDisplayIndex(w) : -1;
+        if (display >= 0 && SDL_GetCurrentDisplayMode(display, &mode) == 0 && mode.refresh_rate > 0)
         {
             s.displayHz = mode.refresh_rate;
         }
@@ -3150,7 +3283,7 @@ extern "C" int VR_NoWindow()
 
 extern "C" int VR_SkipSwap()
 {
-    if(VR_NoWindow())
+    if (VR_NoWindow())
     {
         return 1;
     }
@@ -3162,27 +3295,27 @@ extern "C" int VR_SkipSwap()
     // paces (a driver's forced vsync, the focused window's flip) never waits, as presents never outrun the monitor.
     UnpacedSwap& s = unpacedSwap;
     s.framesSince++;
-    s.capHz = 0.0;
-    const double now = Sys_DoubleTime();
-    double interval = 0.0;
-    int frames = 1; // the headset's frames each present takes at least (the focused mirror's cap)
-    if(VR_Unpaced())
+    s.capHz               = 0.0;
+    const double now      = Sys_DoubleTime();
+    double       interval = 0.0;
+    int          frames   = 1; // the headset's frames each present takes at least (the focused mirror's cap)
+    if (VR_Unpaced())
     {
         interval = 0.1;
     }
-    else if(headsetUp() && vr_mirror_unfocused_hz.value > 0.f && windowUnfocused())
+    else if (headsetUp() && vr_mirror_unfocused_hz.value > 0.f && windowUnfocused())
     {
         interval = 1.0 / vr_mirror_unfocused_hz.value;
-        s.capHz = vr_mirror_unfocused_hz.value;
+        s.capHz  = vr_mirror_unfocused_hz.value;
     }
-    else if(headsetUp() && vr_mirror_hz.value != 0.f)
+    else if (headsetUp() && vr_mirror_hz.value != 0.f)
     {
         s.capHz = vr_mirror_hz.value > 0.f ? static_cast<double>(vr_mirror_hz.value) : mirrorDisplayHz(now);
         // Counted in the runtime's display periods where it says them (the frames come one a period, the clock read
         // here jitters): the first whole number of them a refresh fits in (120 Hz on a 60 Hz monitor: every 2nd;
         // 72 or 90: every 2nd; 120 on 59: every 3rd, never a little faster than the monitor). Else by the clock.
         const double periodMs = profile::displayPeriodMs();
-        if(periodMs > 0.0)
+        if (periodMs > 0.0)
         {
             frames = za::max(1, static_cast<int>(za::ceil(1000.0 / s.capHz / periodMs - 0.01)));
         }
@@ -3196,7 +3329,7 @@ extern "C" int VR_SkipSwap()
         s.framesSince = 0;
         return 0;
     }
-    if(now - s.lastPresent < interval || s.framesSince < frames)
+    if (now - s.lastPresent < interval || s.framesSince < frames)
     {
         s.skipped++;
         return 1;
@@ -3206,14 +3339,14 @@ extern "C" int VR_SkipSwap()
     return 0;
 }
 
-// While VR runs or the frames run unpaced (vr_mock_fast), the window's swap interval is 0: the runtime paces a headset's
-// frames, nothing an unpaced test's, and a present must never wait for the desktop's vsync (vid_vsync, also set in the
-// menu while VR runs, would make it; VID_ApplyVSync asks here). Returns 0 otherwise: vid_vsync's. (A driver forcing
-// vsync keeps its own: vr_debug_clock and the OpenXR timing line say the interval the driver reports.)
+// While VR runs or the frames run unpaced (vr_mock_fast), the window's swap interval is 0: the runtime paces a
+// headset's frames, nothing an unpaced test's, and a present must never wait for the desktop's vsync (vid_vsync, also
+// set in the menu while VR runs, would make it; VID_ApplyVSync asks here). Returns 0 otherwise: vid_vsync's. (A driver
+// forcing vsync keeps its own: vr_debug_clock and the OpenXR timing line say the interval the driver reports.)
 extern "C" int VR_SwapIntervalOverride(int* interval)
 {
     const bool unpaced = VR_Unpaced();
-    if(!unpaced && !headsetUp())
+    if (!unpaced && !headsetUp())
     {
         return 0;
     }
@@ -3225,33 +3358,37 @@ extern "C" int VR_SwapIntervalOverride(int* interval)
 // vid_vsync's again once neither holds (a flat screen's untouched otherwise).
 static void applySwapInterval()
 {
-    int interval = 0;
-    const int wanted = VR_SwapIntervalOverride(&interval) ? interval : swapIntervalFlat;
-    if(wanted != unpacedSwap.interval)
+    int       interval = 0;
+    const int wanted   = VR_SwapIntervalOverride(&interval) ? interval : swapIntervalFlat;
+    if (wanted != unpacedSwap.interval)
     {
         unpacedSwap.interval = wanted;
-        const int set = wanted != swapIntervalFlat ? wanted : CLAMP(-4, static_cast<int>(Cvar_VariableValue("vid_vsync")), 4);
+        const int set    = wanted != swapIntervalFlat ? wanted
+                                                      : CLAMP(-4, static_cast<int>(Cvar_VariableValue("vid_vsync")), 4);
         const int result = SDL_GL_SetSwapInterval(set);
-        Con_DPrintf("swap interval %d (%s): %s, now %d\n", set, wanted != swapIntervalFlat ? "VR" : "vid_vsync",
-            result == 0 ? "set" : SDL_GetError(), SDL_GL_GetSwapInterval());
+        Con_DPrintf("swap interval %d (%s): %s, now %d\n",
+                    set,
+                    wanted != swapIntervalFlat ? "VR" : "vid_vsync",
+                    result == 0 ? "set" : SDL_GetError(),
+                    SDL_GL_GetSwapInterval());
     }
 }
 
-// vr_test_modal_answer 1 or 0: the next confirmation dialog (SCR_ModalMessage's, M_Confirm's) answered yes or no once it
-// has shown for half a second (tests); asked each of its frames.
+// vr_test_modal_answer 1 or 0: the next confirmation dialog (SCR_ModalMessage's, M_Confirm's) answered yes or no once
+// it has shown for half a second (tests); asked each of its frames.
 extern "C" int VR_TestModalAnswer()
 {
-    if(vr_test_modal_answer.value < 0.f)
+    if (vr_test_modal_answer.value < 0.f)
     {
         modalAnswerSince = 0.0;
         return -1;
     }
-    if(modalAnswerSince <= 0.0)
+    if (modalAnswerSince <= 0.0)
     {
         modalAnswerSince = Sys_DoubleTime();
         return -1;
     }
-    if(Sys_DoubleTime() - modalAnswerSince < 0.5)
+    if (Sys_DoubleTime() - modalAnswerSince < 0.5)
     {
         return -1;
     }
@@ -3263,7 +3400,7 @@ extern "C" int VR_TestModalAnswer()
 
 extern "C" int VR_ModalMessageFrame()
 {
-    if(!VR_IsActive())
+    if (!VR_IsActive())
     {
         return 0;
     }
@@ -3279,28 +3416,28 @@ extern "C" int VR_ModalMessageFrame()
     // vrstart_2026-10-09_18-21-02; vr_debug_glstate prints such draws). SCR_ModalMessage counts one more after the last.
     ++host_framecount;
     // vr_test_modal_answer: the dialog answered by itself once it has shown for half a second (tests).
-    if(const int answer = VR_TestModalAnswer(); answer >= 0)
+    if (const int answer = VR_TestModalAnswer(); answer >= 0)
     {
         const int key = answer ? K_ABUTTON : K_BBUTTON;
         Key_Event(key, true);
         Key_Event(key, false);
     }
     int shot = -1; // vr_test_dialog: this frame's eye images (0 the first, 1 the last)
-    if(dialogTest.on)
+    if (dialogTest.on)
     {
-        const float t = static_cast<float>(Sys_DoubleTime() - dialogTest.start);
+        const float t   = static_cast<float>(Sys_DoubleTime() - dialogTest.start);
         const float yaw = dialogTest.turn * t;
         Cmd_ExecuteString(va("vr_mock_look 0 %g", yaw), src_command); // read by VR_BeginFrame's tracking
-        if(dialogTest.frames == 0)
+        if (dialogTest.frames == 0)
         {
             shot = 0;
         }
-        else if(!dialogTest.lastShot && t >= dialogTest.seconds - 0.3f)
+        else if (!dialogTest.lastShot && t >= dialogTest.seconds - 0.3f)
         {
-            shot = 1;
+            shot                = 1;
             dialogTest.lastShot = true;
         }
-        if(shot >= 0)
+        if (shot >= 0)
         {
             dialogTest.headYaw[shot] = yaw;
             Cvar_SetValueQuick(&vr_eyeshot, static_cast<float>(dialogTest.shot));
@@ -3312,7 +3449,7 @@ extern "C" int VR_ModalMessageFrame()
     scr_drawdialog = true;
     SCR_UpdateScreen();
     scr_drawdialog = false;
-    if(shot >= 0)
+    if (shot >= 0)
     {
         dialogTest.eyeYaw[shot] = hands::current().eyeAngles[0][YAW];
     }
@@ -3326,34 +3463,34 @@ bool mapIndexStarted = false; // (VR_HostFrameEnd: the map index's fetch started
 
 extern "C" void VR_HostFrameEnd()
 {
-    // The external map index, fetched on a thread of its own (vr_mapindex.cpp): started after the first frame's commands,
-    // so that the config's vr_maps_fetch and vr_maps_index_url are read (not on a dedicated server).
-    if(!mapIndexStarted && cls.state != ca_dedicated)
+    // The external map index, fetched on a thread of its own (vr_mapindex.cpp): started after the first frame's
+    // commands, so that the config's vr_maps_fetch and vr_maps_index_url are read (not on a dedicated server).
+    if (!mapIndexStarted && cls.state != ca_dedicated)
     {
         mapIndexStarted = true;
         qvr::mapindex::start();
         qvr::slipseer::start(); // Slipseer's listing (vr_slipseer.cpp): cached, read politely
-        qvr::update::start(); // the update notice's check (vr_update.cpp): at most once an hour, never in test runs
+        qvr::update::start();   // the update notice's check (vr_update.cpp): at most once an hour, never in test runs
     }
     qvr::mapindex::poll(); // the map index the fetch thread finished, taken here (vr_mapindex.cpp)
     qvr::slipseer::poll(); // Slipseer's entries into the index, its screenshot made a picture (vr_slipseer.cpp)
-    qvr::update::poll(); // the update check's answer (vr_update.cpp)
+    qvr::update::poll();   // the update check's answer (vr_update.cpp)
     qvr::discord::frame(); // Discord Rich Presence: the game's state to its thread when it changed (vr_discord.cpp)
-    qvr::obs::poll(); // OBS's recording state, and the menus' state to its thread (vr_obs.cpp)
-    qvr::takes::frame(); // the takes: OBS's answers and events, pending moves (vr_takes.cpp)
+    qvr::obs::poll();      // OBS's recording state, and the menus' state to its thread (vr_obs.cpp)
+    qvr::takes::frame();   // the takes: OBS's answers and events, pending moves (vr_takes.cpp)
     qvr::menu::runLaunchTestFrame(); // vr_runlaunch_test's steps (vr_menu_instances.inc)
-    qvr::renderdoc::poll(); // the delayed RenderDoc capture (vr_renderdoc.cpp)
-    qvr::modelwatch::frame(); // vr_model_watch: a loaded model whose file changed read again (vr_modelwatch.cpp)
-    qvr::blender::frame(); // vr_blender_link: the Blender add-on's Show in Game (vr_blender.cpp)
+    qvr::renderdoc::poll();          // the delayed RenderDoc capture (vr_renderdoc.cpp)
+    qvr::modelwatch::frame();        // vr_model_watch: a loaded model whose file changed read again (vr_modelwatch.cpp)
+    qvr::blender::frame();           // vr_blender_link: the Blender add-on's Show in Game (vr_blender.cpp)
     qvr::armourstudio::frame(); // armour.txt read again when it changed (vr_armour_watch); the Armour Studio's sliders and subject
     qvr::humlook::studioFrame(); // the Texture Studio: its sliders laid into the recolours' table, its strokes (vr_humstudio.cpp)
-    qvr::humlook::testFrame(); // vr_humlook_fadetest's steps (vr_humlook.cpp)
+    qvr::humlook::testFrame();      // vr_humlook_fadetest's steps (vr_humlook.cpp)
     qvr::splitupscale::testFrame(); // vr_split_upscale_test's steps (vr_splitupscale_test.cpp)
-    qvr::mapinstall::poll(); // a map download or unpacking that finished, taken here (vr_mapinstall.cpp)
+    qvr::mapinstall::poll();        // a map download or unpacking that finished, taken here (vr_mapinstall.cpp)
     qvr::mpdownload::poll(); // a server's map package: mounted or installed, then joined again (vr_mpdownload.cpp)
-    qvr::relight::poll(); // the in-game relighting's light process: its progress, its result (vr_relight.cpp)
+    qvr::relight::poll();    // the in-game relighting's light process: its progress, its result (vr_relight.cpp)
     qvr::climbrope::clientFrame(); // the climbable ropes' client-side tests, once the frame is drawn (vr_climbrope.cpp)
-    qvr::prepare::frame(); // the installer's preparation run's steps (-prepare: vr_prepare.cpp)
+    qvr::prepare::frame();         // the installer's preparation run's steps (-prepare: vr_prepare.cpp)
     // The derived-data cache: a miss from now on is "in play" (vr_diskcache.cpp); the warm-up started, paused, resumed.
     qvr::diskcache::setInPlay(cls.state == ca_connected && cls.signon == SIGNONS && !scr_disabled_for_loading);
     qvr::warmup::frame();
@@ -3368,8 +3505,8 @@ extern "C" double VR_HostFrameTime(double time)
     using namespace qvr;
     const double wall = motion::hostFrameTime(time);
     displayClock.wall = wall;
-    // (The newest step known is the last frame's: this frame's display time comes with its xrWaitFrame, after this. They
-    // add up to the display's time all the same: a dropped frame's long step comes a frame late, nothing is lost.)
+    // (The newest step known is the last frame's: this frame's display time comes with its xrWaitFrame, after this.
+    // They add up to the display's time all the same: a dropped frame's long step comes a frame late, nothing is lost.)
     return vr_display_clock.value != 0.f && motion::displayClocked() && displayClock.step > 0.0 &&
                    displayClock.step <= displayClockLongest
                ? displayClock.step

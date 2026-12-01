@@ -7,4 +7,4 @@ void frame();
 void emitTorch(int entity, const glm::vec3& at, float scale);
 void clear();
 void registerCommands();
-}
+} // namespace qvr::fireparticles

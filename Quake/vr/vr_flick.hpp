@@ -18,8 +18,8 @@ void update(hands::State& s);
 // phase 2b): sent as the other hand's flick bit for a moment (vr_client.cpp), the server breaking it open or closing it.
 [[nodiscard]] bool pried(int hand);
 
-// Whether the weapon in `hand` may be flick-reloaded now, by the gesture or the +flickreload commands: not held two-handed
-// but by a cup (twohand::flickAllowed).
+// Whether the weapon in `hand` may be flick-reloaded now, by the gesture or the +flickreload commands: not held
+// two-handed but by a cup (twohand::flickAllowed).
 [[nodiscard]] bool allowed(int hand);
 
 // Starts the spin without the gesture (the +flickreload commands).

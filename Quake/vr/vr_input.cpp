@@ -86,7 +86,7 @@
 #include "vr_worldui.hpp"
 #include "vr_waveeditor.hpp"
 #include "vr_weaponstudio.hpp" // (its window pausing his own walking: VR_AdjustMove below)
-#include "vr_navfollow.hpp"   // (vr_nav_follow walks him: VR_AdjustMove below)
+#include "vr_navfollow.hpp"    // (vr_nav_follow walks him: VR_AdjustMove below)
 #include "vr_flycam.hpp"       // (the flatscreen fly camera has his move keys too: VR_AdjustMove below)
 #include "vr_geom.hpp"
 #include "vr_slide.hpp"
@@ -108,7 +108,7 @@
 #include "Zancle/String/String.hpp"
 #include "vr_api_proto.h"
 #include "vr_seat.hpp"
-extern "C" cvar_t sv_maxspeed;          // sv_user.c: the stick's top speed fits it (moveTopSpeed)
+extern "C" cvar_t sv_maxspeed;                              // sv_user.c: the stick's top speed fits it (moveTopSpeed)
 extern "C" cvar_t sv_accelerate, sv_stopspeed, sv_friction; // sv_user.c, sv_phys.c: the stick's least speed (moveMinSpeed)
 
 using namespace qvr;
@@ -123,24 +123,24 @@ za::String playbackCommands;
 
 void keyEvent(int key, bool down)
 {
-    if(!motion::playing() || key_dest != key_game)
+    if (!motion::playing() || key_dest != key_game)
     {
         Key_Event(key, down);
         return;
     }
-    const bool was = Key_Seat()->down[key] != 0;
+    const bool was        = Key_Seat()->down[key] != 0;
     Key_Seat()->down[key] = down;
-    const char* kb = Key_Seat()->bindings[key];
-    if(!kb || down == was)
+    const char* kb        = Key_Seat()->bindings[key];
+    if (!kb || down == was)
     {
         return;
     }
-    if(down)
+    if (down)
     {
         playbackCommands += kb[0] == '+' ? za::String{va("%s %i", kb, key)} : za::String{kb};
         playbackCommands += '\n';
     }
-    else if(kb[0] == '+')
+    else if (kb[0] == '+')
     {
         playbackCommands += va("-%s %i", kb + 1, key);
         playbackCommands += '\n';
@@ -149,8 +149,8 @@ void keyEvent(int key, bool down)
 
 struct ButtonKeys
 {
-    bool HandInput::*button;
-    int key[HAND_COUNT]; // off hand, main hand
+    bool HandInput::* button;
+    int               key[HAND_COUNT]; // off hand, main hand
 };
 
 constexpr ButtonKeys buttonKeys[] = {
@@ -167,14 +167,15 @@ constexpr int buttonKindCount = static_cast<int>(sizeof(buttonKeys) / sizeof(but
 // bound to A acts from X without a bind rewritten, menus and the key capture included (a key bound while swapped works
 // swapped). A hand's own command run by a swapped key acts on the hand pressed (his words 2026-11-24 "Yes, follow the
 // hand": A sends XBUTTON's +reloadoff, the right gun reloads; `keyMirrored`, vr_client.cpp commandHand: the grab,
-// reload and flick-reload commands). Only the keys: what reads a hand's own button (the weapon wheel opening round the hand that held its
-// button, the grappling hook's and the reload's bits for the gun in that hand, the flashlight, a voice note at the
-// mouth, the toolgun, the posing modes) keeps the physical hand, and the settings that name a button or a side
-// themselves (vr_menu_button's Y and B, vr_bullettime_trigger's and vr_seated_crouch_button's left and right stick) are
-// the physical ones, as their own rows say. The swap is latched at each press (`buttonSwapLatch`), so a button held
-// while the setting changes lets go of the key it pressed (no key stuck down).
+// reload and flick-reload commands). Only the keys: what reads a hand's own button (the weapon wheel opening round the
+// hand that held its button, the grappling hook's and the reload's bits for the gun in that hand, the flashlight, a
+// voice note at the mouth, the toolgun, the posing modes) keeps the physical hand, and the settings that name a button
+// or a side themselves (vr_menu_button's Y and B, vr_bullettime_trigger's and vr_seated_crouch_button's left and right
+// stick) are the physical ones, as their own rows say. The swap is latched at each press (`buttonSwapLatch`), so a
+// button held while the setting changes lets go of the key it pressed (no key stuck down).
 bool buttonSwapLatch[HAND_COUNT][buttonKindCount]{}; // seat-shared: the headset's controllers (one headset, one VR player)
-bool keyMirrored[MAX_KEYS]{}; // seat-shared: the headset's controllers; the key's last press came from the other controller's button (input::mirroredKey)
+bool keyMirrored[MAX_KEYS]{}; // seat-shared: the headset's controllers; the key's last press came from the other
+                              // controller's button (input::mirroredKey)
 
 [[nodiscard]] bool swappable(const ButtonKeys& b)
 {
@@ -186,17 +187,17 @@ bool keyMirrored[MAX_KEYS]{}; // seat-shared: the headset's controllers; the key
 [[nodiscard]] ButtonKeys swappedKeys(const ButtonKeys& b, int h, bool down)
 {
     const int kind = static_cast<int>(&b - buttonKeys);
-    if(down)
+    if (down)
     {
         buttonSwapLatch[h][kind] = vr_button_swap.value != 0.f && swappable(b);
     }
     ButtonKeys out = b;
-    if(buttonSwapLatch[h][kind])
+    if (buttonSwapLatch[h][kind])
     {
         out.key[0] = b.key[1];
         out.key[1] = b.key[0];
     }
-    if(down && swappable(b))
+    if (down && swappable(b))
     {
         keyMirrored[out.key[h]] = buttonSwapLatch[h][kind]; // (kept till its next press: its release's command reads it)
     }
@@ -208,33 +209,41 @@ bool keyMirrored[MAX_KEYS]{}; // seat-shared: the headset's controllers; the key
 // grappling hook while the game has the keys (secondaryHeld, primaryHeld: its reel and unreel).
 void logButton(int h, const ButtonKeys& b, bool now, int key, const char* takenBy)
 {
-    if(!vr_debug_buttons.value)
+    if (!vr_debug_buttons.value)
     {
         return;
     }
-    const char* name = b.button == &HandInput::trigger    ? "trigger"
-                       : b.button == &HandInput::grip      ? "grip"
-                       : b.button == &HandInput::primary   ? (h == HAND_MAIN ? "lower face button (A)" : "lower face button (X)")
-                       : b.button == &HandInput::secondary ? (h == HAND_MAIN ? "upper face button (B)" : "upper face button (Y)")
-                                                           : "stick click";
-    const char* kb = Key_Seat()->bindings[key];
-    Con_Printf("VR buttons: %s hand's %s %s: key %s (bound to \"%s\")%s%s%s\n", h == HAND_MAIN ? "main" : "off", name,
-        now ? "pressed" : "let go", Key_KeynumToString(key), kb ? kb : "", takenBy ? ", taken by " : "", takenBy ? takenBy : "",
-        !takenBy && key_dest != key_game ? " (not in the game: no reel or unreel)" : "");
+    const char* name = b.button == &HandInput::trigger ? "trigger"
+                       : b.button == &HandInput::grip  ? "grip"
+                       : b.button == &HandInput::primary
+                           ? (h == HAND_MAIN ? "lower face button (A)" : "lower face button (X)")
+                       : b.button == &HandInput::secondary
+                           ? (h == HAND_MAIN ? "upper face button (B)" : "upper face button (Y)")
+                           : "stick click";
+    const char* kb   = Key_Seat()->bindings[key];
+    Con_Printf("VR buttons: %s hand's %s %s: key %s (bound to \"%s\")%s%s%s\n",
+               h == HAND_MAIN ? "main" : "off",
+               name,
+               now ? "pressed" : "let go",
+               Key_KeynumToString(key),
+               kb ? kb : "",
+               takenBy ? ", taken by " : "",
+               takenBy ? takenBy : "",
+               !takenBy && key_dest != key_game ? " (not in the game: no reel or unreel)" : "");
 }
 
 // A stick direction acting as a key: pressed past 0.7, released below 0.5, auto-repeating in
 // menus.
 struct StickKey
 {
-    int key;
-    bool down{false};
+    int    key;
+    bool   down{false};
     double nextRepeat{0.0};
 };
 
 StickKey stickKeys[] = {{K_DPAD_UP}, {K_DPAD_DOWN}, {K_DPAD_LEFT}, {K_DPAD_RIGHT}};
 
-[[nodiscard]] posing::Button posingButton(bool HandInput::*button)
+[[nodiscard]] posing::Button posingButton(bool HandInput::* button)
 {
     return button == &HandInput::trigger     ? posing::Button::Trigger
            : button == &HandInput::grip      ? posing::Button::Grip
@@ -260,47 +269,48 @@ InputState previous; // last frame's input
 // still held past the window is a press then. Before everything else reads the buttons (update), live or a take's.
 struct ClickDebounce
 {
-    bool held{false};        // the click as passed on
-    bool bouncing{false};    // a press being swallowed
+    bool   held{false};      // the click as passed on
+    bool   bouncing{false};  // a press being swallowed
     double releasedAt{-1e9}; // realtime the click (or its last bounce) let go
-    int bounces{0};          // swallowed so far (vr_debug_buttons, the test)
-    int presses{0};          // passed on so far (the test: its key, bound to +speed or the like)
+    int    bounces{0};       // swallowed so far (vr_debug_buttons, the test)
+    int    presses{0};       // passed on so far (the test: its key, bound to +speed or the like)
 };
 ClickDebounce clickDebounce[HAND_COUNT]; // seat-shared: the headset's two controllers' switches (one headset, one VR player)
 
 void debounceStickClicks(InputState& in)
 {
     const double window = CLAMP(0.0, static_cast<double>(vr_stick_click_debounce.value), 0.25);
-    for(int h = 0; h < HAND_COUNT; h++)
+    for (int h = 0; h < HAND_COUNT; h++)
     {
-        ClickDebounce& d = clickDebounce[h];
-        const bool raw = in.hands[h].stickClick;
-        if(raw && !d.held)
+        ClickDebounce& d   = clickDebounce[h];
+        const bool     raw = in.hands[h].stickClick;
+        if (raw && !d.held)
         {
-            if(realtime - d.releasedAt < window)
+            if (realtime - d.releasedAt < window)
             {
-                if(!d.bouncing)
+                if (!d.bouncing)
                 {
                     d.bounces++;
-                    if(vr_debug_buttons.value)
+                    if (vr_debug_buttons.value)
                     {
                         Con_Printf("button: %s stick click bounced %.0f ms after letting go (vr_stick_click_debounce): ignored\n",
-                            h == HAND_MAIN ? "main" : "off", (realtime - d.releasedAt) * 1000.0);
+                                   h == HAND_MAIN ? "main" : "off",
+                                   (realtime - d.releasedAt) * 1000.0);
                     }
                 }
                 d.bouncing = true;
             }
             else
             {
-                d.held = true;
+                d.held     = true;
                 d.bouncing = false;
                 d.presses++;
             }
         }
-        else if(!raw && (d.held || d.bouncing))
+        else if (!raw && (d.held || d.bouncing))
         {
-            d.held = false;
-            d.bouncing = false;
+            d.held       = false;
+            d.bouncing   = false;
             d.releasedAt = realtime;
         }
         in.hands[h].stickClick = d.held;
@@ -309,17 +319,21 @@ void debounceStickClicks(InputState& in)
 
 void menuButton(int hand, bool now, bool before, const char* source)
 {
-    if(!now || before)
+    if (!now || before)
     {
         return;
     }
     const bool closes = key_dest == key_menu && m_state != m_none && !M_WaitingForKeyBinding();
-    if(vr_debug_buttons.value)
+    if (vr_debug_buttons.value)
     {
-        Con_Printf("VR buttons: %s hand's %s: %s\n", hand == HAND_MAIN ? "main" : "off", source,
-            closes ? "closes the menu" : key_dest == key_game ? "opens the menu" : "Escape");
+        Con_Printf("VR buttons: %s hand's %s: %s\n",
+                   hand == HAND_MAIN ? "main" : "off",
+                   source,
+                   closes                 ? "closes the menu"
+                   : key_dest == key_game ? "opens the menu"
+                                          : "Escape");
     }
-    if(closes)
+    if (closes)
     {
         menuui::backToGame(hand);
     }
@@ -344,14 +358,14 @@ constexpr double holdSeconds = 0.8;
 
 struct MenuGestures
 {
-    double stickDown[HAND_COUNT]{};  // when each stick click went down (realtime)
-    bool stickTaken[HAND_COUNT]{};   // that stick click is the chord's (its release goes nowhere either)
-    bool yTaken{false};              // vr_menu_button 4: Y held as the menu
-    double holdSince{-1.0};          // vr_menu_button 2, 3: the held button's press in the game (-1: none)
-    bool holdDone{false};            // this hold has opened the menu, or began outside the game
-    bool press[HAND_COUNT]{};        // this frame: a gesture pressed the menu with this hand
-    const char* source[HAND_COUNT]{}; // ... which (vr_debug_buttons)
-    bool menuWas[HAND_COUNT]{};      // last frame's menu press, the button's or a gesture's
+    double      stickDown[HAND_COUNT]{};  // when each stick click went down (realtime)
+    bool        stickTaken[HAND_COUNT]{}; // that stick click is the chord's (its release goes nowhere either)
+    bool        yTaken{false};            // vr_menu_button 4: Y held as the menu
+    double      holdSince{-1.0};          // vr_menu_button 2, 3: the held button's press in the game (-1: none)
+    bool        holdDone{false};          // this hold has opened the menu, or began outside the game
+    bool        press[HAND_COUNT]{};      // this frame: a gesture pressed the menu with this hand
+    const char* source[HAND_COUNT]{};     // ... which (vr_debug_buttons)
+    bool        menuWas[HAND_COUNT]{};    // last frame's menu press, the button's or a gesture's
 };
 MenuGestures menuGestures;
 
@@ -361,49 +375,49 @@ MenuGestures menuGestures;
 }
 
 // A button of hand `h` changed (`now`): true when a menu gesture takes it (the game never gets it).
-[[nodiscard]] bool menuGestureButton(const InputState& in, int h, bool HandInput::*button, bool now)
+[[nodiscard]] bool menuGestureButton(const InputState& in, int h, bool HandInput::* button, bool now)
 {
-    MenuGestures& g = menuGestures;
-    const int mode = menuButtonMode();
-    if(button == &HandInput::stickClick)
+    MenuGestures& g    = menuGestures;
+    const int     mode = menuButtonMode();
+    if (button == &HandInput::stickClick)
     {
         const int o = 1 - h;
-        if(!now)
+        if (!now)
         {
             const bool taken = g.stickTaken[h];
-            g.stickTaken[h] = false;
+            g.stickTaken[h]  = false;
             return taken;
         }
         g.stickDown[h] = realtime;
-        if(g.stickTaken[h])
+        if (g.stickTaken[h])
         {
             return true; // (the chord's other click, in the same frame)
         }
         const bool otherHeld = in.hands[o].stickClick && !g.stickTaken[o];
         const bool otherJust = otherHeld && (!previous.hands[o].stickClick || realtime - g.stickDown[o] <= chordWindow);
-        if(mode < 1 || !otherJust)
+        if (mode < 1 || !otherJust)
         {
             return false;
         }
         g.stickTaken[h] = true;
-        if(!previous.hands[o].stickClick)
+        if (!previous.hands[o].stickClick)
         {
             g.stickTaken[o] = true; // (both in this frame: the other's press, still to come, is the chord's too)
         }
-        g.press[h] = true;
+        g.press[h]  = true;
         g.source[h] = "both sticks clicked";
         return true;
     }
-    if(button == &HandInput::secondary && h == HAND_OFF)
+    if (button == &HandInput::secondary && h == HAND_OFF)
     {
-        if(now && mode == 4)
+        if (now && mode == 4)
         {
-            g.yTaken = true;
-            g.press[h] = true;
+            g.yTaken    = true;
+            g.press[h]  = true;
             g.source[h] = "Y (vr_menu_button 4)";
             return true;
         }
-        if(!now && g.yTaken)
+        if (!now && g.yTaken)
         {
             g.yTaken = false;
             return true;
@@ -416,24 +430,24 @@ MenuGestures menuGestures;
 // note's, the flashlight's, the posing mode's...).
 void menuHold(const bool secondaryDown[HAND_COUNT])
 {
-    MenuGestures& g = menuGestures;
-    const int mode = menuButtonMode();
-    const int h = mode == 2 ? HAND_OFF : HAND_MAIN;
-    if((mode != 2 && mode != 3) || !secondaryDown[h])
+    MenuGestures& g    = menuGestures;
+    const int     mode = menuButtonMode();
+    const int     h    = mode == 2 ? HAND_OFF : HAND_MAIN;
+    if ((mode != 2 && mode != 3) || !secondaryDown[h])
     {
         g.holdSince = -1.0;
-        g.holdDone = false;
+        g.holdDone  = false;
         return;
     }
-    if(g.holdSince < 0.0)
+    if (g.holdSince < 0.0)
     {
         g.holdSince = realtime;
-        g.holdDone = key_dest != key_game; // (a hold that began in a menu: B and Y go back a page there)
+        g.holdDone  = key_dest != key_game; // (a hold that began in a menu: B and Y go back a page there)
     }
-    if(!g.holdDone && key_dest == key_game && realtime - g.holdSince >= holdSeconds)
+    if (!g.holdDone && key_dest == key_game && realtime - g.holdSince >= holdSeconds)
     {
-        g.holdDone = true;
-        g.press[h] = true;
+        g.holdDone  = true;
+        g.press[h]  = true;
         g.source[h] = h == HAND_OFF ? "Y held" : "B held";
     }
 }
@@ -449,7 +463,7 @@ bool secondaryDown[HAND_COUNT] = {};
 bool primaryDown[HAND_COUNT] = {};
 
 glm::vec2 moveAxes{0.f};
-bool snapTurnArmed = true;
+bool      snapTurnArmed = true;
 
 // Smooth + Teleport (vr_teleport_enabled 2; vr_teleport.cpp; archive/ROUND24.md "Teleport and smooth locomotion together"): the
 // turning stick pushed forward aims a teleport with its hand, back to the middle lands, pulled back cancels. Its left and
@@ -457,7 +471,7 @@ bool snapTurnArmed = true;
 // while it aims; a push that began as a turn never becomes an aim. Swimming, its forward swims up as ever (+moveup).
 struct TeleportStick
 {
-    bool armed{false};    // back in the middle since the last turn or aim: a push forward may aim
+    bool armed{false}; // back in the middle since the last turn or aim: a push forward may aim
     bool aiming{false};
     bool settling{false}; // cancelled: the stick is the teleport's until back in the middle
     bool ran{false};      // routeSticks's walking branch ran this frame
@@ -477,10 +491,10 @@ ComfortMotion comfortMotion;
 struct PendingHaptic
 {
     double time;
-    int hand;
-    float seconds;
-    float frequency;
-    float amplitude;
+    int    hand;
+    float  seconds;
+    float  frequency;
+    float  amplitude;
 };
 
 // seatlocal: the buzzes due on the current seat's own controllers (seat::Part::Haptics): the server's QVR_SVC_HAPTIC goes
@@ -497,34 +511,34 @@ struct SeatHaptics
 [[nodiscard]] float deadzone(float v)
 {
     const float dz = CLAMP(0.f, vr_deadzone.value / 100.f, 0.9f);
-    if(za::fabs(v) < dz)
+    if (za::fabs(v) < dz)
     {
         return 0.f;
     }
     return (v - za::copysign(dz, v)) / (1.f - dz);
 }
 
-// vr_move_snap: a stick's direction within that many degrees of an axis (straight ahead, back, a side) exactly on it, the
-// rest of the 45 degrees to the diagonal spread over what is left: no jump, the diagonals stay, the length is kept.
+// vr_move_snap: a stick's direction within that many degrees of an axis (straight ahead, back, a side) exactly on it,
+// the rest of the 45 degrees to the diagonal spread over what is left: no jump, the diagonals stay, the length is kept.
 [[nodiscard]] glm::vec2 moveSnap(glm::vec2 stick)
 {
     const float snap = CLAMP(0.f, vr_move_snap.value, 40.f);
-    if(snap <= 0.f)
+    if (snap <= 0.f)
     {
         return stick;
     }
-    const float deg = glm::degrees(za::atan2(stick.x, stick.y));
+    const float deg  = glm::degrees(za::atan2(stick.x, stick.y));
     const float axis = 90.f * glm::floor(deg / 90.f + 0.5f);
-    const float off = deg - axis;
+    const float off  = deg - axis;
     const float away = za::fabs(off);
     const float kept = away <= snap ? 0.f : za::copysign((away - snap) * 45.f / (45.f - snap), off);
-    if(kept == 0.f)
+    if (kept == 0.f)
     {
         // (Exactly: a straight push's side part is 0, not a float's cosine of 90 degrees.)
-        const float len = glm::length(stick);
-        const int quarter = static_cast<int>(axis / 90.f);
-        return quarter == 0 ? glm::vec2{0.f, len}
-               : quarter == 1 ? glm::vec2{len, 0.f}
+        const float len     = glm::length(stick);
+        const int   quarter = static_cast<int>(axis / 90.f);
+        return quarter == 0    ? glm::vec2{0.f, len}
+               : quarter == 1  ? glm::vec2{len, 0.f}
                : quarter == -1 ? glm::vec2{-len, 0.f}
                                : glm::vec2{0.f, -len};
     }
@@ -532,16 +546,16 @@ struct SeatHaptics
     return glm::length(stick) * glm::vec2{glm::sin(rad), glm::cos(rad)};
 }
 
-// Thumbstick locomotion (archive/ROUND22.md "Thumbstick locomotion response"). The moving stick's radial deadzone: the push's
-// length past vr_deadzone (inner, %) up to 1 - vr_deadzone_outer (%) rescaled onto 0..1 (just past the inner one
+// Thumbstick locomotion (archive/ROUND22.md "Thumbstick locomotion response"). The moving stick's radial deadzone: the
+// push's length past vr_deadzone (inner, %) up to 1 - vr_deadzone_outer (%) rescaled onto 0..1 (just past the inner one
 // starts from 0; the last outer % is full), its direction kept: a diagonal as a straight push, and a push longer than 1
 // (some sticks' corners) as 1. The menus' and turning's per-axis deadzone() stays.
 [[nodiscard]] glm::vec2 moveStick(glm::vec2 stick)
 {
     const float inner = CLAMP(0.f, vr_deadzone.value / 100.f, 0.9f);
     const float outer = CLAMP(0.f, vr_deadzone_outer.value / 100.f, 0.95f - inner);
-    const float len = glm::length(stick);
-    if(!(len > inner)) // (NaN too)
+    const float len   = glm::length(stick);
+    if (!(len > inner)) // (NaN too)
     {
         return glm::vec2{0.f};
     }
@@ -550,12 +564,12 @@ struct SeatHaptics
 }
 
 // vr_move_hold: a full push kept as the thumb slips off it (his thumb held hard forward, 2026-11-02: 0.55..0.75 for a
-// tenth of a second about three times a second, each a run up to 28% slower for a moment). It stays full for vr_move_hold
-// seconds, then falls to the push at moveHoldFall a second; under moveHoldLeast (letting go, creeping) it follows at
-// once. A push that never was full follows at once too: slow walking answers as ever.
-constexpr float moveHoldFall = 4.f;
+// tenth of a second about three times a second, each a run up to 28% slower for a moment). It stays full for
+// vr_move_hold seconds, then falls to the push at moveHoldFall a second; under moveHoldLeast (letting go, creeping) it
+// follows at once. A push that never was full follows at once too: slow walking answers as ever.
+constexpr float moveHoldFall  = 4.f;
 constexpr float moveHoldLeast = 0.25f;
-constexpr float moveHoldFull = 0.999f;
+constexpr float moveHoldFull  = 0.999f;
 struct MoveHold
 {
     float push{0.f};
@@ -565,25 +579,25 @@ MoveHold moveHeld;
 
 [[nodiscard]] glm::vec2 moveHold(glm::vec2 axes, float dt)
 {
-    MoveHold& h = moveHeld;
-    const float m = glm::length(axes);
+    MoveHold&   h    = moveHeld;
+    const float m    = glm::length(axes);
     const float hold = vr_move_hold.value;
-    if(hold <= 0.f || m < moveHoldLeast)
+    if (hold <= 0.f || m < moveHoldLeast)
     {
         h = MoveHold{m, 0.f};
         return axes;
     }
-    if(m >= moveHoldFull)
+    if (m >= moveHoldFull)
     {
         h = MoveHold{1.f, hold};
         return axes;
     }
-    if(h.push <= m)
+    if (h.push <= m)
     {
         h.push = m;
         return axes;
     }
-    if(h.left > 0.f)
+    if (h.left > 0.f)
     {
         h.left -= dt;
     }
@@ -613,7 +627,7 @@ MoveHold moveHeld;
 // vr_move_autorun_threshold, falling under it.
 constexpr float autorunRiseSeconds = 0.3f;
 constexpr float autorunFallSeconds = 0.2f;
-float autorunBlend = 0.f;
+float           autorunBlend       = 0.f;
 
 [[nodiscard]] bool autorunOn(bool running)
 {
@@ -626,11 +640,11 @@ float autorunBlend = 0.f;
 // second). -1 (the default) that and a tenth more, 0 none (from 0), more that. In water and the air, none (no such floor).
 [[nodiscard]] float moveMinSpeed()
 {
-    if(!cl.onground || cl.inwater)
+    if (!cl.onground || cl.inwater)
     {
         return 0.f;
     }
-    if(vr_move_min_speed.value >= 0.f)
+    if (vr_move_min_speed.value >= 0.f)
     {
         return vr_move_min_speed.value;
     }
@@ -648,13 +662,13 @@ float autorunBlend = 0.f;
 // into the run's.
 [[nodiscard]] float moveSpeed(float m, bool running, float blend, float power, float floor = 0.f)
 {
-    if(!autorunOn(running))
+    if (!autorunOn(running))
     {
         return moveRamp(moveTopSpeed(running), moveCurve(m, power), floor);
     }
     const float threshold = CLAMP(0.1f, vr_move_autorun_threshold.value, 1.f);
-    const float walk = moveRamp(moveTopSpeed(false), moveCurve(za::min(1.f, m / threshold), power), floor);
-    const float run = moveRamp(moveTopSpeed(true), moveCurve(m, power), floor);
+    const float walk      = moveRamp(moveTopSpeed(false), moveCurve(za::min(1.f, m / threshold), power), floor);
+    const float run       = moveRamp(moveTopSpeed(true), moveCurve(m, power), floor);
     return walk + (za::max(run, walk) - walk) * CLAMP(0.f, blend, 1.f);
 }
 
@@ -667,8 +681,8 @@ constexpr double sprintToggleIdleSeconds = 0.3;
 
 struct SprintToggle
 {
-    bool on{false};          // switched to the other speed
-    bool moved{false};       // moved across the ground since (only then does stopping end it)
+    bool   on{false};        // switched to the other speed
+    bool   moved{false};     // moved across the ground since (only then does stopping end it)
     double stillSince{-1.0}; // realtime the last move ended (-1: moving, or not yet moved)
 };
 SprintToggle sprintToggle;
@@ -678,25 +692,25 @@ SprintToggle sprintToggle;
 void sprintToggleFrame(bool moving)
 {
     SprintToggle& t = sprintToggle;
-    if(vr_sprint_toggle.value == 0.f || cl.stats[STAT_HEALTH] <= 0 || cl.intermission)
+    if (vr_sprint_toggle.value == 0.f || cl.stats[STAT_HEALTH] <= 0 || cl.intermission)
     {
         t = {};
         return;
     }
-    if(!t.on)
+    if (!t.on)
     {
         return;
     }
-    if(moving)
+    if (moving)
     {
-        t.moved = true;
+        t.moved      = true;
         t.stillSince = -1.0;
     }
-    else if(t.moved && t.stillSince < 0.0)
+    else if (t.moved && t.stillSince < 0.0)
     {
         t.stillSince = realtime;
     }
-    else if(t.moved && realtime - t.stillSince >= sprintToggleIdleSeconds)
+    else if (t.moved && realtime - t.stillSince >= sprintToggleIdleSeconds)
     {
         t = {};
     }
@@ -711,8 +725,8 @@ void sprintToggleFrame(bool moving)
 // (input::resetSprintToggle), a menu over the game, the setting's going off. It wins over the speed button
 // (VR_AdjustMove: the Default Speed's other, whatever the button says); the stick's only, not keys or a gamepad. Its own
 // clock (the frames' times summed): the same at any frame rate.
-constexpr float doubleTapPush = 0.5f;      // a push: moveStick's length (0..1 past the deadzone) this much or more
-constexpr float doubleTapLetGo = 0.25f;    // let go: under this (moveHoldLeast)
+constexpr float doubleTapPush    = 0.5f;    // a push: moveStick's length (0..1 past the deadzone) this much or more
+constexpr float doubleTapLetGo   = 0.25f;   // let go: under this (moveHoldLeast)
 constexpr float doubleTapSameWay = 0.7071f; // the second push within 45 degrees of the first (its cosine)
 
 struct DoubleTap
@@ -724,9 +738,9 @@ struct DoubleTap
         Gap,     // a quick push let go (since: its letting go)
         Running, // the second push: running until let go
     };
-    Phase phase{Idle};
-    double clock{0.0}; // the frames' times summed
-    double since{0.0};
+    Phase     phase{Idle};
+    double    clock{0.0}; // the frames' times summed
+    double    since{0.0};
     glm::vec2 dir{0.f}; // the first push's direction (length 1)
 };
 DoubleTap doubleTap;
@@ -736,37 +750,37 @@ void doubleTapStep(DoubleTap& t, glm::vec2 push, double dt)
 {
     t.clock += dt;
     const double window = CLAMP(0.05, static_cast<double>(vr_move_doubletap_window.value), 2.0);
-    const float m = glm::length(push);
-    const bool pushed = m >= doubleTapPush;
-    const bool letGo = !(m >= doubleTapLetGo); // (NaN too)
-    switch(t.phase)
+    const float  m      = glm::length(push);
+    const bool   pushed = m >= doubleTapPush;
+    const bool   letGo  = !(m >= doubleTapLetGo); // (NaN too)
+    switch (t.phase)
     {
         case DoubleTap::Idle:
-            if(pushed)
+            if (pushed)
             {
                 t = {DoubleTap::First, t.clock, t.clock, push / m};
             }
             break;
         case DoubleTap::First:
-            if(letGo)
+            if (letGo)
             {
                 const bool quick = t.clock - t.since <= window;
-                t = {quick ? DoubleTap::Gap : DoubleTap::Idle, t.clock, t.clock, t.dir};
+                t                = {quick ? DoubleTap::Gap : DoubleTap::Idle, t.clock, t.clock, t.dir};
             }
             break;
         case DoubleTap::Gap:
-            if(pushed)
+            if (pushed)
             {
                 const bool again = t.clock - t.since <= window && glm::dot(push / m, t.dir) >= doubleTapSameWay;
-                t = {again ? DoubleTap::Running : DoubleTap::First, t.clock, t.clock, push / m};
+                t                = {again ? DoubleTap::Running : DoubleTap::First, t.clock, t.clock, push / m};
             }
-            else if(t.clock - t.since > window)
+            else if (t.clock - t.since > window)
             {
                 t = {DoubleTap::Idle, t.clock, t.clock, t.dir};
             }
             break;
         case DoubleTap::Running:
-            if(letGo)
+            if (letGo)
             {
                 t = {DoubleTap::Idle, t.clock, t.clock, t.dir};
             }
@@ -777,7 +791,7 @@ void doubleTapStep(DoubleTap& t, glm::vec2 push, double dt)
 // Once a move (VR_AdjustMove): moving, the moving stick (moveAxes; 0 under a menu).
 void doubleTapFrame(glm::vec2 moving)
 {
-    if(vr_move_doubletap.value == 0.f || cl.stats[STAT_HEALTH] <= 0 || cl.intermission)
+    if (vr_move_doubletap.value == 0.f || cl.stats[STAT_HEALTH] <= 0 || cl.intermission)
     {
         doubleTap = {};
         return;
@@ -793,21 +807,21 @@ bool menuWasOver = false;
 
 void stickKey(StickKey& k, float value, bool menu)
 {
-    constexpr double repeatDelay = 0.4;
+    constexpr double repeatDelay    = 0.4;
     constexpr double repeatInterval = 0.12;
 
-    if(!k.down && value > 0.7f)
+    if (!k.down && value > 0.7f)
     {
-        k.down = true;
+        k.down       = true;
         k.nextRepeat = realtime + repeatDelay;
         Key_Event(k.key, true);
     }
-    else if(k.down && value < 0.5f)
+    else if (k.down && value < 0.5f)
     {
         k.down = false;
         Key_Event(k.key, false);
     }
-    else if(k.down && menu && realtime >= k.nextRepeat)
+    else if (k.down && menu && realtime >= k.nextRepeat)
     {
         k.nextRepeat = realtime + repeatInterval;
         Key_Event(k.key, true);
@@ -816,30 +830,31 @@ void stickKey(StickKey& k, float value, bool menu)
 
 void turn(float x)
 {
-    if(!vr_enable_joystick_turn.value)
+    if (!vr_enable_joystick_turn.value)
     {
         return;
     }
 
     // Snap by vr_snap_turn degrees, or turn smoothly at vr_turn_speed.
-    if(vr_snap_turn.value > 0.f)
+    if (vr_snap_turn.value > 0.f)
     {
-        if(za::fabs(x) < 0.3f)
+        if (za::fabs(x) < 0.3f)
         {
             snapTurnArmed = true;
         }
-        else if(snapTurnArmed && za::fabs(x) > 0.7f)
+        else if (snapTurnArmed && za::fabs(x) > 0.7f)
         {
             snapTurnArmed = false;
             hands::stickTurn(x > 0.f ? -vr_snap_turn.value : vr_snap_turn.value, true);
             comfortMotion.snapPulse = 0.3f;
         }
     }
-    else if(const float v = deadzone(x); v != 0.f)
+    else if (const float v = deadzone(x); v != 0.f)
     {
         comfortMotion.turn = za::min(1.f, za::fabs(v));
         // (In slow motion at its real-time speed with vr_timescale_turn_realtime or Sandevistan.)
-        hands::stickTurn(-v * static_cast<float>(host_frametime) * timescale::turnSpeedup() * 100.f * vr_turn_speed.value, false);
+        hands::stickTurn(-v * static_cast<float>(host_frametime) * timescale::turnSpeedup() * 100.f * vr_turn_speed.value,
+                         false);
     }
 }
 
@@ -848,7 +863,7 @@ void turn(float x)
 [[nodiscard]] float shoveSlide()
 {
     edict_t* player = qvr::progs::playerEdict();
-    if(player == nullptr)
+    if (player == nullptr)
     {
         return 0.f;
     }
@@ -857,37 +872,39 @@ void turn(float x)
 }
 
 // Once a frame, after the sticks: the comfort vignette's target (moving: the stick's push, or an enemy's shove sliding
-// you: archive/ROUND22.md, "The vore shoves you"; turning: smooth turning's, or a snap's pulse, at once), eased in quickly and
-// out more slowly.
+// you: archive/ROUND22.md, "The vore shoves you"; turning: smooth turning's, or a snap's pulse, at once), eased in
+// quickly and out more slowly.
 void updateComfort()
 {
-    ComfortMotion& c = comfortMotion;
-    const int mode = static_cast<int>(vr_comfort_vignette.value);
-    const float dt = static_cast<float>(CLAMP(0.0, host_frametime, 0.1));
-    // (A slide, vr_slide, moves you whatever the stick does: as a stick's full push; so does its view drop easing in and
-    // out, vr_slide_camera.)
-    const float slid = slide::headsetSliding() || slide::viewDropMoving() ? 1.f : 0.f;
-    const float moving = mode == 1 || mode == 2 ? za::min(1.f, za::max(za::max(glm::length(moveAxes), shoveSlide()), slid)) : 0.f;
+    ComfortMotion& c    = comfortMotion;
+    const int      mode = static_cast<int>(vr_comfort_vignette.value);
+    const float    dt   = static_cast<float>(CLAMP(0.0, host_frametime, 0.1));
+    // (A slide, vr_slide, moves you whatever the stick does: as a stick's full push; so does its view drop easing in
+    // and out, vr_slide_camera.)
+    const float slid    = slide::headsetSliding() || slide::viewDropMoving() ? 1.f : 0.f;
+    const float moving  = mode == 1 || mode == 2
+                              ? za::min(1.f, za::max(za::max(glm::length(moveAxes), shoveSlide()), slid))
+                              : 0.f;
     const float turning = mode == 1 || mode == 3 ? za::max(c.turn, c.snapPulse > 0.f ? 1.f : 0.f) : 0.f;
-    const float target = key_dest == key_game ? za::max(moving, turning) : 0.f;
-    const float tau = target > c.amount ? 0.08f : 0.25f;
+    const float target  = key_dest == key_game ? za::max(moving, turning) : 0.f;
+    const float tau     = target > c.amount ? 0.08f : 0.25f;
     c.amount += (target - c.amount) * za::min(1.f, dt / tau);
-    if(turning > 0.f && c.snapPulse > 0.f)
+    if (turning > 0.f && c.snapPulse > 0.f)
     {
         c.amount = za::max(c.amount, target); // a snap is at once: so is its vignette
     }
     c.snapPulse = za::max(0.f, c.snapPulse - dt);
-    c.turn = 0.f;
+    c.turn      = 0.f;
 }
 
 void runHaptics()
 {
     za::Vector<PendingHaptic>& pending = pendingHapticsNow();
-    for(auto it = pending.begin(); it != pending.end();)
+    for (auto it = pending.begin(); it != pending.end();)
     {
-        if(realtime >= it->time)
+        if (realtime >= it->time)
         {
-            if(!gunsfx::punchOwns(it->hand)) // (a shot's own punch over its flat buzz: vr_gunsfx.cpp)
+            if (!gunsfx::punchOwns(it->hand)) // (a shot's own punch over its flat buzz: vr_gunsfx.cpp)
             {
                 haptics::pulse(it->hand, it->seconds, it->amplitude, it->frequency);
             }
@@ -904,9 +921,15 @@ void runHaptics()
 void moveReport_f()
 {
     const hands::State& s = hands::current();
-    Con_Printf("move report %s: mode %d head %.1f torso %.1f left %.1f right %.1f walk %.1f speed %.0f\n", Cmd_Argv(1),
-               static_cast<int>(vr_movement_mode.value), s.headAngles.y, s.bodyYaw, s.rot[HAND_OFF].y, s.rot[HAND_MAIN].y,
-               glm::degrees(za::atan2(cl.velocity[1], cl.velocity[0])), za::sqrt(cl.velocity[0] * cl.velocity[0] + cl.velocity[1] * cl.velocity[1]));
+    Con_Printf("move report %s: mode %d head %.1f torso %.1f left %.1f right %.1f walk %.1f speed %.0f\n",
+               Cmd_Argv(1),
+               static_cast<int>(vr_movement_mode.value),
+               s.headAngles.y,
+               s.bodyYaw,
+               s.rot[HAND_OFF].y,
+               s.rot[HAND_MAIN].y,
+               glm::degrees(za::atan2(cl.velocity[1], cl.velocity[0])),
+               za::sqrt(cl.velocity[0] * cl.velocity[0] + cl.velocity[1] * cl.velocity[1]));
 }
 
 // vr_doubletap_test (Misc/quakevr/doubletap_test.sh; archive/ROUND25.md "comfort"): the double tap's steps (doubleTapStep) fed
@@ -915,15 +938,15 @@ void moveReport_f()
 // no run; the push another way begins a double tap of its own. Ends "vr_doubletap_test: N passed, M failed".
 // vr_doubletap_test state <label>: the live one's phase and the speed last asked (the script's check with the mock stick).
 constexpr int doubleTapReadyGiveUp = 1200;
-int doubleTapReadyFrames = 0;
+int           doubleTapReadyFrames = 0;
 
 void doubleTapTest_f()
 {
     // vr_doubletap_test ready: holds the rest of the script a frame at a time until the game is on and the hands
     // tracked (at most doubleTapReadyGiveUp frames, then says so).
-    if(Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "ready"))
+    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "ready"))
     {
-        if((cls.signon != SIGNONS || !hands::current().valid) && doubleTapReadyFrames < doubleTapReadyGiveUp)
+        if ((cls.signon != SIGNONS || !hands::current().valid) && doubleTapReadyFrames < doubleTapReadyGiveUp)
         {
             doubleTapReadyFrames++;
             Cbuf_InsertText("wait;vr_doubletap_test ready\n");
@@ -933,12 +956,16 @@ void doubleTapTest_f()
         doubleTapReadyFrames = 0;
         return;
     }
-    if(Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "state"))
+    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "state"))
     {
         Con_Printf("doubletap state %s: running %d phase %d speed %.0f toggle %d presses %d bounces %d\n",
-            Cmd_Argc() > 2 ? Cmd_Argv(2) : "", doubleTap.phase == DoubleTap::Running ? 1 : 0,
-            static_cast<int>(doubleTap.phase), static_cast<double>(lastStickSpeed), sprintToggle.on ? 1 : 0, clickDebounce[HAND_OFF].presses,
-            clickDebounce[HAND_OFF].bounces + clickDebounce[HAND_MAIN].bounces);
+                   Cmd_Argc() > 2 ? Cmd_Argv(2) : "",
+                   doubleTap.phase == DoubleTap::Running ? 1 : 0,
+                   static_cast<int>(doubleTap.phase),
+                   static_cast<double>(lastStickSpeed),
+                   sprintToggle.on ? 1 : 0,
+                   clickDebounce[HAND_OFF].presses,
+                   clickDebounce[HAND_OFF].bounces + clickDebounce[HAND_MAIN].bounces);
         return;
     }
     const float window = vr_move_doubletap_window.value;
@@ -946,15 +973,15 @@ void doubleTapTest_f()
     struct Step
     {
         glm::vec2 push;
-        int frames;
+        int       frames;
     };
     const glm::vec2 fwd{0.f, 0.9f}, side{0.9f, 0.f}, off30{0.45f, 0.78f}, none{0.f};
     struct Case
     {
         const char* what;
-        Step steps[6];
-        int count;
-        bool runs;
+        Step        steps[6];
+        int         count;
+        bool        runs;
     };
     const Case cases[] = {
         {"two quick pushes forward run", {{fwd, 8}, {none, 8}, {fwd, 8}}, 3, true},
@@ -969,20 +996,20 @@ void doubleTapTest_f()
         {"pushes too weak (0.4) don't", {{fwd * 0.44f, 8}, {none, 8}, {fwd * 0.44f, 8}}, 3, false},
     };
     testkit::Tally tally;
-    char line[192];
-    for(const Case& c : cases)
+    char           line[192];
+    for (const Case& c : cases)
     {
         DoubleTap t;
-        for(int i = 0; i < c.count; i++)
+        for (int i = 0; i < c.count; i++)
         {
-            for(int f = 0; f < c.steps[i].frames; f++)
+            for (int f = 0; f < c.steps[i].frames; f++)
             {
                 doubleTapStep(t, c.steps[i].push, 1.0 / 72.0);
             }
         }
         const bool runs = t.phase == DoubleTap::Running;
         q_snprintf(line, sizeof(line), "%s (running %d, phase %d)", c.what, runs ? 1 : 0, static_cast<int>(t.phase));
-        if(tally.check(runs == c.runs, "vr_doubletap_test", line))
+        if (tally.check(runs == c.runs, "vr_doubletap_test", line))
         {
             Con_Printf("vr_doubletap_test: PASS %s\n", line);
         }
@@ -994,15 +1021,15 @@ void doubleTapTest_f()
 // Bump when quakevr/vr_bindings.cfg changes in a way existing configs should pick up.
 constexpr int bindingsVersion = 3;
 
-// F10 was "quit" in the shipped default.cfg until the third-person toggle took it (tpcam): a saved config that still has
-// the old default there gets vr_flat_tp_toggle (a player's own F10 bind is left alone).
+// F10 was "quit" in the shipped default.cfg until the third-person toggle took it (tpcam): a saved config that still
+// has the old default there gets vr_flat_tp_toggle (a player's own F10 bind is left alone).
 extern "C" int Key_StringToKeynum(const char* str); // keys.c
 
 void migrateF10()
 {
-    const int n = Key_StringToKeynum("F10");
+    const int   n = Key_StringToKeynum("F10");
     const char* b = n >= 0 ? Key_Seat()->bindings[n] : nullptr;
-    if(b && !q_strcasecmp(b, "quit"))
+    if (b && !q_strcasecmp(b, "quit"))
     {
         Key_SetBinding(n, "vr_flat_tp_toggle");
     }
@@ -1011,9 +1038,9 @@ void migrateF10()
 void checkBindings_f()
 {
     migrateF10();
-    takes::defaultKeys(); // the keyboard's take keys, once, where unbound (vr_takes_keys)
+    takes::defaultKeys();        // the keyboard's take keys, once, where unbound (vr_takes_keys)
     flatplay::fillPadDefaults(); // a flat-screen gamepad's buttons, once, where the config has none (padflat)
-    if(vr_bindings_version.value >= bindingsVersion)
+    if (vr_bindings_version.value >= bindingsVersion)
     {
         return;
     }
@@ -1051,14 +1078,15 @@ struct StickCase
 {
     float push;  // the stick's raw length
     float angle; // degrees from straight ahead (clockwise)
-    bool run;
-    bool autorun;
+    bool  run;
+    bool  autorun;
     float curve;
-    int mode{1};  // vr_movement_mode (1 the head steers; 0, 2, 3 a hand; 4 the torso)
-    int where{0}; // 0 on the ground, 1 swimming (the test hall's pool), 2 noclip
+    int   mode{1};  // vr_movement_mode (1 the head steers; 0, 2, 3 a hand; 4 the torso)
+    int   where{0}; // 0 on the ground, 1 swimming (the test hall's pool), 2 noclip
 };
 
 constexpr StickCase stickCases[] = {
+    // clang-format off
     {0.05f, 0.f, false, false, 1.6f},  {0.12f, 0.f, false, false, 1.6f}, {0.3f, 0.f, false, false, 1.6f},  {0.5f, 0.f, false, false, 1.6f},
     {0.65f, 0.f, false, false, 1.6f},  {0.8f, 0.f, false, false, 1.6f},  {0.95f, 0.f, false, false, 1.6f},
     {1.f, 0.f, false, false, 1.6f},    {0.65f, 45.f, false, false, 1.6f}, {1.f, 45.f, false, false, 1.6f},
@@ -1071,57 +1099,58 @@ constexpr StickCase stickCases[] = {
     {1.f, 0.f, false, false, 1.6f, 0}, {1.f, 0.f, false, false, 1.6f, 2}, {1.f, 0.f, true, false, 1.6f, 3},
     {0.65f, 0.f, false, false, 1.6f, 0}, {1.f, 0.f, false, false, 1.6f, 1, 1}, {0.65f, 0.f, true, false, 1.6f, 1, 1},
     {1.f, 0.f, true, false, 1.6f, 1, 2}, {0.65f, 0.f, false, false, 1.6f, 1, 2},
+    // clang-format on
 };
-constexpr int stickCaseCount = static_cast<int>(sizeof(stickCases) / sizeof(stickCases[0]));
-constexpr int stickSettleSpan = 12;      // frames the speed must hold still over
-constexpr int stickGiveUpFrames = 900;   // a case not settled by then: FAIL "timed out" (a safety net)
-constexpr float stickTestWalk = 200.f;   // the speeds the test sets and measures against
-constexpr float stickTestRun = 320.f;
-constexpr float stickTestOuter = 20.f;   // vr_deadzone_outer's default (a full push from 80%)
-constexpr float stickTestFull = 0.9f - stickTestOuter / 100.f; // the travel 0..1 spans, past the inner 10%
+constexpr int   stickCaseCount    = static_cast<int>(sizeof(stickCases) / sizeof(stickCases[0]));
+constexpr int   stickSettleSpan   = 12;    // frames the speed must hold still over
+constexpr int   stickGiveUpFrames = 900;   // a case not settled by then: FAIL "timed out" (a safety net)
+constexpr float stickTestWalk     = 200.f; // the speeds the test sets and measures against
+constexpr float stickTestRun      = 320.f;
+constexpr float stickTestOuter    = 20.f;                          // vr_deadzone_outer's default (a full push from 80%)
+constexpr float stickTestFull     = 0.9f - stickTestOuter / 100.f; // the travel 0..1 spans, past the inner 10%
 
 struct StickTest
 {
-    bool active{false};
-    int index{0};
-    int frames{0};
+    bool      active{false};
+    int       index{0};
+    int       frames{0};
     glm::vec3 start{0.f};
     glm::vec2 stick{0.f};
-    float history[stickSettleSpan]{};
-    float moved[stickCaseCount]{};
-    int passed{0};
-    int failed{0};
+    float     history[stickSettleSpan]{};
+    float     moved[stickCaseCount]{};
+    int       passed{0};
+    int       failed{0};
     // the settings it changes, put back after
     float alwaysrun{0.f}, speedkey{0.f}, forward{0.f}, maxspeed{0.f}, crouch{0.f}, stamina{0.f}, mode{0.f};
     float curve{0.f}, autorun{0.f}, threshold{0.f}, inner{0.f}, outer{0.f}, least{0.f}, snap{0.f}, hold{0.f};
     // vr_stick_run_test: its run (-1: the curve test), that run's frames, full speed reached (at frame), the most and
     // the least speed since, the least asked
-    int run{-1};
-    int runFrames{0};
-    int runReachedAt{-1};
-    int runLowAt{0};
+    int   run{-1};
+    int   runFrames{0};
+    int   runReachedAt{-1};
+    int   runLowAt{0};
     float runTop{0.f}, runLow{0.f}, runAskedLow{0.f};
-    // The drawn steps (run 0): the client's origin last frame, the frames left unmeasured after a put-back, and the steps'
-    // count, sum, sum of squares, least and most.
+    // The drawn steps (run 0): the client's origin last frame, the frames left unmeasured after a put-back, and the
+    // steps' count, sum, sum of squares, least and most.
     glm::vec3 drawnLast{0.f};
-    int drawnSkip{0};
-    int drawnSteps{0};
-    double drawnSum{0.0}, drawnSquares{0.0};
-    float drawnLeast{0.f}, drawnMost{0.f};
+    int       drawnSkip{0};
+    int       drawnSteps{0};
+    double    drawnSum{0.0}, drawnSquares{0.0};
+    float     drawnLeast{0.f}, drawnMost{0.f};
     // The sweep's case and its worst heading and speed errors; the line's distance to go, where it began and its height.
-    int sweepCase{0};
+    int   sweepCase{0};
     float sweepHeading{0.f}, sweepSpeed{0.f}, sweepPushed{0.f};
     float lineLength{0.f}, lineZLow{0.f}, lineZHigh{0.f}, lineZStep{0.f};
-    int lineAir{0};
-    int lineStrays{0};
+    int   lineAir{0};
+    int   lineStrays{0};
 };
 StickTest stickTest;
-int stickDebugFrames = 0; // vr_debug_stick: frames since its last line
+int       stickDebugFrames = 0; // vr_debug_stick: frames since its last line
 
 void stickCheck(bool ok, const char* what)
 {
     (ok ? stickTest.passed : stickTest.failed)++;
-    if(!ok)
+    if (!ok)
     {
         Con_Printf("stick curve: FAIL %s\n", what);
     }
@@ -1133,12 +1162,12 @@ void stickCheck(bool ok, const char* what)
 [[nodiscard]] float stickExpected(const StickCase& c)
 {
     const float m = CLAMP(0.f, (c.push - 0.1f) / stickTestFull, 1.f);
-    if(m == 0.f)
+    if (m == 0.f)
     {
         return 0.f;
     }
     const float least = 1.1f * sv_stopspeed.value * sv_friction.value / sv_accelerate.value;
-    if(c.autorun && !c.run)
+    if (c.autorun && !c.run)
     {
         return m >= 0.9f ? za::max(least + (stickTestRun - least) * za::pow(m, c.curve), stickTestWalk)
                          : least + (stickTestWalk - least) * za::pow(za::min(1.f, m / 0.9f), c.curve);
@@ -1180,14 +1209,17 @@ void stickTestRestore()
 void stickTestFinish()
 {
     stickTest.active = false;
-    stickTest.stick = glm::vec2{0.f};
+    stickTest.stick  = glm::vec2{0.f};
     stickTestRestore();
-    if(edict_t* p = stickPlayer(); p && stickTest.index > 0)
+    if (edict_t* p = stickPlayer(); p && stickTest.index > 0)
     {
         p->v.movetype = static_cast<float>(MOVETYPE_WALK); // (out of the noclip cases)
     }
-    qvr::testkit::verdict(stickTest.run == 100 ? "stick line test" : stickTest.run >= 0 ? "stick run test" : "stick curve test",
-                          stickTest.passed, stickTest.failed);
+    qvr::testkit::verdict(stickTest.run == 100 ? "stick line test"
+                          : stickTest.run >= 0 ? "stick run test"
+                                               : "stick curve test",
+                          stickTest.passed,
+                          stickTest.failed);
 }
 
 // The response's own checks and its table (the test's first part; also Debug > Tests > Stick: Curve Table).
@@ -1196,46 +1228,52 @@ void stickTable()
     // (the curve itself, from 0; "ground": from the least speed on the ground, moveMinSpeed's default)
     const float least = 1.1f * sv_stopspeed.value * sv_friction.value / za::max(sv_accelerate.value, 1e-3f);
     Con_Printf("stick curve: push | m     | walk lin | walk 1.6 | run lin | run 1.6 | ground walk 1.6 | ground run 1.6\n");
-    for(int i = 0; i <= 20; ++i)
+    for (int i = 0; i <= 20; ++i)
     {
         const float r = static_cast<float>(i) * 0.05f;
         const float m = glm::length(moveStick({0.f, r}));
-        Con_Printf("stick curve: %4.2f | %5.3f | %8.1f | %8.1f | %7.1f | %7.1f | %15.1f | %14.1f\n", r, m,
-                   moveSpeed(m, false, 0.f, 1.f), moveSpeed(m, false, 0.f, 1.6f), moveSpeed(m, true, 0.f, 1.f),
-                   moveSpeed(m, true, 0.f, 1.6f), moveSpeed(m, false, 0.f, 1.6f, least), moveSpeed(m, true, 0.f, 1.6f, least));
+        Con_Printf("stick curve: %4.2f | %5.3f | %8.1f | %8.1f | %7.1f | %7.1f | %15.1f | %14.1f\n",
+                   r,
+                   m,
+                   moveSpeed(m, false, 0.f, 1.f),
+                   moveSpeed(m, false, 0.f, 1.6f),
+                   moveSpeed(m, true, 0.f, 1.f),
+                   moveSpeed(m, true, 0.f, 1.6f),
+                   moveSpeed(m, false, 0.f, 1.6f, least),
+                   moveSpeed(m, true, 0.f, 1.6f, least));
     }
 
     char what[160];
     // on the ground: monotonic, and a push just past the deadzone moves you (Quake's friction holds nothing under 40)
-    for(const bool run : {false, true})
+    for (const bool run : {false, true})
     {
-        float last = 0.f;
-        bool monotonic = true, moves = true;
-        for(int i = 11; i <= 120; ++i)
+        float last      = 0.f;
+        bool  monotonic = true, moves = true;
+        for (int i = 11; i <= 120; ++i)
         {
             const float v = moveSpeed(glm::length(moveStick({0.f, static_cast<float>(i) * 0.01f})), run, 0.f, 1.6f, least);
             monotonic = monotonic && v >= last - 1e-4f;
-            moves = moves && v >= 40.f;
-            last = v;
+            moves     = moves && v >= 40.f;
+            last      = v;
         }
         q_snprintf(what, sizeof(what), "ground %s: monotonic, at least 40 past the deadzone", run ? "run" : "walk");
         stickCheck(monotonic && moves, what);
     }
-    for(const float p : {1.f, 1.6f, 3.f})
+    for (const float p : {1.f, 1.6f, 3.f})
     {
-        for(const bool run : {false, true})
+        for (const bool run : {false, true})
         {
-            const float top = run ? stickTestRun : stickTestWalk;
-            float last = 0.f;
-            bool monotonic = true, dead = true, full = true;
-            for(int i = 0; i <= 120; ++i)
+            const float top       = run ? stickTestRun : stickTestWalk;
+            float       last      = 0.f;
+            bool        monotonic = true, dead = true, full = true;
+            for (int i = 0; i <= 120; ++i)
             {
                 const float r = static_cast<float>(i) * 0.01f;
                 const float v = moveSpeed(glm::length(moveStick({0.f, r})), run, 0.f, p);
-                monotonic = monotonic && v >= last - 1e-4f;
-                last = v;
-                dead = dead && (r > 0.1f || v == 0.f);
-                full = full && (r < 0.805f || za::fabs(v - top) < 0.01f);
+                monotonic     = monotonic && v >= last - 1e-4f;
+                last          = v;
+                dead          = dead && (r > 0.1f || v == 0.f);
+                full          = full && (r < 0.805f || za::fabs(v - top) < 0.01f);
             }
             q_snprintf(what, sizeof(what), "curve %.1f %s: monotonic", p, run ? "run" : "walk");
             stickCheck(monotonic, what);
@@ -1251,14 +1289,14 @@ void stickTable()
 
     // diagonals as straight, and never past a full push
     bool diagonal = true;
-    for(const float r : {0.2f, 0.5f, 0.65f, 0.9f, 1.f, 1.3f})
+    for (const float r : {0.2f, 0.5f, 0.65f, 0.9f, 1.f, 1.3f})
     {
         const float straight = glm::length(moveStick({0.f, r}));
-        for(int a = 0; a < 360; a += 15)
+        for (int a = 0; a < 360; a += 15)
         {
             const float rad = static_cast<float>(a) * (3.14159265f / 180.f);
-            const float l = glm::length(moveStick({r * glm::sin(rad), r * glm::cos(rad)}));
-            diagonal = diagonal && za::fabs(l - straight) < 1e-4f && l <= 1.0001f;
+            const float l   = glm::length(moveStick({r * glm::sin(rad), r * glm::cos(rad)}));
+            diagonal        = diagonal && za::fabs(l - straight) < 1e-4f && l <= 1.0001f;
         }
     }
     stickCheck(diagonal, "diagonals as straight pushes, never past 1");
@@ -1266,38 +1304,39 @@ void stickTable()
     // walking into running: the walk full at the threshold, the blend never down, never past the run's top
     Cvar_SetValueQuick(&vr_move_autorun, 1.f);
     bool blendUp = true;
-    for(const float m : {0.5f, 0.9f, 0.95f, 1.f})
+    for (const float m : {0.5f, 0.9f, 0.95f, 1.f})
     {
         float last = 0.f;
-        for(int b = 0; b <= 10; ++b)
+        for (int b = 0; b <= 10; ++b)
         {
             const float v = moveSpeed(m, false, static_cast<float>(b) * 0.1f, 1.6f);
-            blendUp = blendUp && v >= last - 1e-4f && v <= stickTestRun + 0.01f;
-            last = v;
+            blendUp       = blendUp && v >= last - 1e-4f && v <= stickTestRun + 0.01f;
+            last          = v;
         }
     }
     stickCheck(blendUp, "walk into run: the blend only adds, up to the run's top");
-    stickCheck(za::fabs(moveSpeed(0.9f, false, 0.f, 1.6f) - stickTestWalk) < 0.01f, "walk into run: full walk at the threshold");
+    stickCheck(za::fabs(moveSpeed(0.9f, false, 0.f, 1.6f) - stickTestWalk) < 0.01f,
+               "walk into run: full walk at the threshold");
     stickCheck(za::fabs(moveSpeed(1.f, false, 1.f, 1.6f) - stickTestRun) < 0.01f, "walk into run: full run eased in");
     Cvar_SetValueQuick(&vr_move_autorun, 0.f);
 }
 
 void stickTestSetCase()
 {
-    StickTest& t = stickTest;
+    StickTest&       t = stickTest;
     const StickCase& c = stickCases[t.index];
     Cvar_SetValueQuick(&cl_alwaysrun, c.run ? 1.f : 0.f);
     Cvar_SetValueQuick(&vr_move_autorun, c.autorun ? 1.f : 0.f);
     Cvar_SetValueQuick(&vr_move_curve, c.curve);
     Cvar_SetValueQuick(&vr_movement_mode, static_cast<float>(c.mode));
     const float rad = c.angle * (3.14159265f / 180.f);
-    t.stick = {c.push * glm::sin(rad), c.push * glm::cos(rad)};
-    t.frames = 0;
-    if(edict_t* p = stickPlayer())
+    t.stick         = {c.push * glm::sin(rad), c.push * glm::cos(rad)};
+    t.frames        = 0;
+    if (edict_t* p = stickPlayer())
     {
         // (swimming: under the test hall's pool's water, its middle)
         const glm::vec3 at = c.where == 1 ? glm::vec3{384.f, -256.f, -64.f} : t.start;
-        p->v.movetype = static_cast<float>(c.where == 2 ? MOVETYPE_NOCLIP : MOVETYPE_WALK);
+        p->v.movetype      = static_cast<float>(c.where == 2 ? MOVETYPE_NOCLIP : MOVETYPE_WALK);
         VectorCopy(at, p->v.origin);
         VectorCopy(vec3_origin, p->v.velocity);
         progs::ServerVm serverVm; // (the input's frame: the client's VM, or none, is in)
@@ -1309,22 +1348,22 @@ void stickTestSetCase()
 void stickTestSetUp()
 {
     StickTest& t = stickTest;
-    t = StickTest{};
-    t.alwaysrun = cl_alwaysrun.value;
-    t.speedkey = cl_movespeedkey.value;
-    t.forward = cl_forwardspeed.value;
-    t.maxspeed = sv_maxspeed.value;
-    t.crouch = vr_crouch_speed.value;
-    t.stamina = vr_stamina_speed.value;
-    t.mode = vr_movement_mode.value;
-    t.curve = vr_move_curve.value;
-    t.autorun = vr_move_autorun.value;
-    t.threshold = vr_move_autorun_threshold.value;
-    t.inner = vr_deadzone.value;
-    t.outer = vr_deadzone_outer.value;
-    t.least = vr_move_min_speed.value;
-    t.snap = vr_move_snap.value;
-    t.hold = vr_move_hold.value;
+    t            = StickTest{};
+    t.alwaysrun  = cl_alwaysrun.value;
+    t.speedkey   = cl_movespeedkey.value;
+    t.forward    = cl_forwardspeed.value;
+    t.maxspeed   = sv_maxspeed.value;
+    t.crouch     = vr_crouch_speed.value;
+    t.stamina    = vr_stamina_speed.value;
+    t.mode       = vr_movement_mode.value;
+    t.curve      = vr_move_curve.value;
+    t.autorun    = vr_move_autorun.value;
+    t.threshold  = vr_move_autorun_threshold.value;
+    t.inner      = vr_deadzone.value;
+    t.outer      = vr_deadzone_outer.value;
+    t.least      = vr_move_min_speed.value;
+    t.snap       = vr_move_snap.value;
+    t.hold       = vr_move_hold.value;
     // (The curve test holds each push; the run test sets its own.)
     Cvar_SetValueQuick(&vr_move_hold, 0.f);
     Cvar_SetValueQuick(&cl_alwaysrun, 0.f);
@@ -1344,7 +1383,7 @@ void stickTestSetUp()
 void stickTest_f()
 {
     StickTest& t = stickTest;
-    if(t.active)
+    if (t.active)
     {
         Con_Printf("stick curve: already running\n");
         return;
@@ -1353,55 +1392,56 @@ void stickTest_f()
 
     stickTable();
     const bool table = Cmd_Argc() >= 2 && !q_strcasecmp(Cmd_Argv(1), "table");
-    edict_t* p = stickPlayer();
-    if(table || !p || !vrActive())
+    edict_t*   p     = stickPlayer();
+    if (table || !p || !vrActive())
     {
-        if(!table)
+        if (!table)
         {
             Con_Printf("stick curve: no player in VR (a map, in VR): the response only\n");
         }
         stickTestFinish();
         return;
     }
-    if(Cmd_Argc() >= 4)
+    if (Cmd_Argc() >= 4)
     {
-        t.start = {static_cast<float>(atof(Cmd_Argv(1))), static_cast<float>(atof(Cmd_Argv(2))),
+        t.start = {static_cast<float>(atof(Cmd_Argv(1))),
+                   static_cast<float>(atof(Cmd_Argv(2))),
                    static_cast<float>(atof(Cmd_Argv(3)))};
     }
     else
     {
         t.start = {p->v.origin[0], p->v.origin[1], p->v.origin[2]};
     }
-    if(p->v.movetype == static_cast<float>(MOVETYPE_NOCLIP))
+    if (p->v.movetype == static_cast<float>(MOVETYPE_NOCLIP))
     {
         p->v.movetype = static_cast<float>(MOVETYPE_WALK);
     }
     t.active = true;
-    t.index = 0;
+    t.index  = 0;
     stickTestSetCase();
 }
 
 // ---- vr_stick_run_test [x y z] [outer [snap [hold]]]: a run held at a full push (his voice notes of 2026-11-01: "once
 // every few steps, the player slows down a little bit ... like a hitch"; of 2026-11-02: hitches still, and "a bit
-// angled even if my thumbstick is completely straight"; archive/ROUND23.md "Running hitch" and "Thumbstick walking"). Three runs
-// of 10 s (720 frames) forward, running (320), the head steering, from x y z (default: where the player stands; flat floor
-// round it for 96 units): 0 the stick pushed fully forward, still; 1 a thumb held hard forward as it slips: the push's
-// length 0.82..1.0, its angle +-8 degrees; 2 his thumb as recorded (stickRunThumb, 0.61..0.91). Each: once the speed is
-// full (320 within 1%), it never dips more than 2% under the most it reached. Each time the player is 96 units from the
-// start it is put back there, its velocity kept (a run of 3200 units in a room). In run 0 the steps the client draws must
-// be even: within 3% (rms) of their mean (at vr_fixed_frames_rate 120 and vr_fixed_frames_jitter 0.2, a headset's, what
-// vr_display_clock takes away). Then the sweep: stickSweepCases pushes from rest, each angle at two lengths, the head level
-// and 40 degrees down: the velocity's heading within 0.5 degrees of what the stick's angle asks through a straight zone
-// of 15 degrees, the speed within 1.5%. outer, snap, hold: vr_deadzone_outer, vr_move_snap, vr_move_hold (the responses
-// before these fixes: 5, 0, 0), else their defaults. The settings the curve test sets (stickTestSetUp), put back after.
-// Ends "stick run test: N passed, M failed".
-constexpr int stickRunFrames = 720;      // a run: 10 s
-constexpr int stickRunReachFrames = 216; // not full by then: FAIL (a safety net)
-constexpr float stickRunDip = 0.02f;     // the most a run may dip under its top
-constexpr float stickRunRoom = 96.f;     // how far from the start the player runs before it is put back
-constexpr int stickRunCount = 3;
-constexpr float stickDrawnEven = 0.03f;  // the most the drawn steps may spread (rms over their mean)
-constexpr int stickDrawnSkip = 6;        // frames not measured from a put-back (the client catching up with it)
+// angled even if my thumbstick is completely straight"; archive/ROUND23.md "Running hitch" and "Thumbstick walking").
+// Three runs of 10 s (720 frames) forward, running (320), the head steering, from x y z (default: where the player
+// stands; flat floor round it for 96 units): 0 the stick pushed fully forward, still; 1 a thumb held hard forward as it
+// slips: the push's length 0.82..1.0, its angle +-8 degrees; 2 his thumb as recorded (stickRunThumb, 0.61..0.91). Each:
+// once the speed is full (320 within 1%), it never dips more than 2% under the most it reached. Each time the player is
+// 96 units from the start it is put back there, its velocity kept (a run of 3200 units in a room). In run 0 the steps
+// the client draws must be even: within 3% (rms) of their mean (at vr_fixed_frames_rate 120 and vr_fixed_frames_jitter
+// 0.2, a headset's, what vr_display_clock takes away). Then the sweep: stickSweepCases pushes from rest, each angle at
+// two lengths, the head level and 40 degrees down: the velocity's heading within 0.5 degrees of what the stick's angle
+// asks through a straight zone of 15 degrees, the speed within 1.5%. outer, snap, hold: vr_deadzone_outer,
+// vr_move_snap, vr_move_hold (the responses before these fixes: 5, 0, 0), else their defaults. The settings the curve
+// test sets (stickTestSetUp), put back after. Ends "stick run test: N passed, M failed".
+constexpr int   stickRunFrames      = 720;   // a run: 10 s
+constexpr int   stickRunReachFrames = 216;   // not full by then: FAIL (a safety net)
+constexpr float stickRunDip         = 0.02f; // the most a run may dip under its top
+constexpr float stickRunRoom        = 96.f;  // how far from the start the player runs before it is put back
+constexpr int   stickRunCount       = 3;
+constexpr float stickDrawnEven      = 0.03f; // the most the drawn steps may spread (rms over their mean)
+constexpr int   stickDrawnSkip      = 6;     // frames not measured from a put-back (the client catching up with it)
 
 // His thumb in his run of 2026-11-02 (the note's replay, frames 1301.., every 0.1 s, the push's length).
 constexpr float stickRunThumb[] = {0.74f, 0.87f, 0.65f, 0.77f, 0.87f, 0.61f, 0.80f, 0.91f, 0.86f, 0.67f, 0.79f, 0.85f, 0.70f};
@@ -1411,20 +1451,20 @@ constexpr int stickRunThumbCount = static_cast<int>(sizeof(stickRunThumb) / size
 // for 7 (0.1 s), a slip to 0.82; the angle swaying +-8 degrees; 2 his thumb's lengths, the same sway.
 [[nodiscard]] glm::vec2 stickRunPush(int r, int f)
 {
-    if(r == 0)
+    if (r == 0)
     {
         return {0.f, 1.f};
     }
     constexpr float tau = 6.2831853f;
-    const float s = static_cast<float>(f) / 72.f;
+    const float     s   = static_cast<float>(f) / 72.f;
     float len = f % 40 < 7 ? 0.82f : 0.93f + 0.05f * glm::sin(tau * 1.7f * s) + 0.02f * glm::sin(tau * 7.3f * s);
-    if(r == 2)
+    if (r == 2)
     {
         const float at = s * 10.f;
-        const int i = static_cast<int>(at);
-        const float u = at - static_cast<float>(i);
-        const float a = stickRunThumb[i % stickRunThumbCount];
-        len = a + (stickRunThumb[(i + 1) % stickRunThumbCount] - a) * u;
+        const int   i  = static_cast<int>(at);
+        const float u  = at - static_cast<float>(i);
+        const float a  = stickRunThumb[i % stickRunThumbCount];
+        len            = a + (stickRunThumb[(i + 1) % stickRunThumbCount] - a) * u;
     }
     const float a = 8.f * (tau / 360.f) * glm::sin(tau * 0.9f * s);
     return {len * glm::sin(a), len * glm::cos(a)};
@@ -1433,103 +1473,120 @@ constexpr int stickRunThumbCount = static_cast<int>(sizeof(stickRunThumb) / size
 void stickRunPlace(edict_t* p, bool still);
 
 // The sweep: the angles (degrees clockwise from straight ahead), the lengths and the head's pitches.
-constexpr float stickSweepAngles[] = {0.f, 5.f, 10.f, 14.f, -5.f, -10.f, -14.f, 20.f, 30.f, 45.f, 60.f, 80.f, 90.f, -90.f, 135.f, 180.f};
-constexpr float stickSweepLengths[] = {1.f, 0.6f};
-constexpr float stickSweepPitches[] = {0.f, 40.f};
-constexpr int stickSweepAngleCount = static_cast<int>(sizeof(stickSweepAngles) / sizeof(stickSweepAngles[0]));
-constexpr int stickSweepCases = stickSweepAngleCount * 2 * 2;
-constexpr int stickSweepRest = 4;     // frames at rest with the head turned, before a push
+constexpr float stickSweepAngles[] =
+    {0.f, 5.f, 10.f, 14.f, -5.f, -10.f, -14.f, 20.f, 30.f, 45.f, 60.f, 80.f, 90.f, -90.f, 135.f, 180.f};
+constexpr float stickSweepLengths[]  = {1.f, 0.6f};
+constexpr float stickSweepPitches[]  = {0.f, 40.f};
+constexpr int   stickSweepAngleCount = static_cast<int>(sizeof(stickSweepAngles) / sizeof(stickSweepAngles[0]));
+constexpr int   stickSweepCases      = stickSweepAngleCount * 2 * 2;
+constexpr int   stickSweepRest       = 4;            // frames at rest with the head turned, before a push
 constexpr float stickSweepPushSeconds = 14.f / 72.f; // pushed for: the speed full (Quake's acceleration) in under 60 units
-constexpr float stickSweepZone = 15.f; // vr_move_snap's default, worked out apart from moveSnap
+constexpr float stickSweepZone        = 15.f;        // vr_move_snap's default, worked out apart from moveSnap
 constexpr float stickSweepHeadingMost = 0.5f;
-constexpr float stickSweepSpeedMost = 0.015f;
+constexpr float stickSweepSpeedMost   = 0.015f;
 
 // The heading a stick's angle asks through the straight zone, off the head's (clockwise, degrees).
 [[nodiscard]] float stickSweepWanted(float angle)
 {
     const float axis = 90.f * glm::floor(angle / 90.f + 0.5f);
-    const float off = angle - axis;
+    const float off  = angle - axis;
     const float away = za::fabs(off);
-    return axis + (away <= stickSweepZone ? 0.f : za::copysign((away - stickSweepZone) * 45.f / (45.f - stickSweepZone), off));
+    return axis +
+           (away <= stickSweepZone ? 0.f : za::copysign((away - stickSweepZone) * 45.f / (45.f - stickSweepZone), off));
 }
 
 // Each frame of the sweep (the head's pitch by vr_mock_look: a real head's stays its own; level or not, it must not matter).
 void stickSweepTick(edict_t* p)
 {
-    StickTest& t = stickTest;
-    const int perLength = stickSweepAngleCount;
-    const float angle = stickSweepAngles[t.sweepCase % perLength];
-    const float length = stickSweepLengths[(t.sweepCase / perLength) % 2];
-    const float pitch = stickSweepPitches[t.sweepCase / (perLength * 2)];
-    if(t.runFrames == 0)
+    StickTest&  t         = stickTest;
+    const int   perLength = stickSweepAngleCount;
+    const float angle     = stickSweepAngles[t.sweepCase % perLength];
+    const float length    = stickSweepLengths[(t.sweepCase / perLength) % 2];
+    const float pitch     = stickSweepPitches[t.sweepCase / (perLength * 2)];
+    if (t.runFrames == 0)
     {
         t.stick = glm::vec2{0.f};
         Cbuf_AddText(va("vr_mock_look %g 0\n", pitch));
     }
     ++t.runFrames;
-    if(t.runFrames <= stickSweepRest)
+    if (t.runFrames <= stickSweepRest)
     {
         stickRunPlace(p, true); // (at rest: the last case's push is gone a frame late)
         t.sweepPushed = 0.f;
     }
-    if(t.runFrames == stickSweepRest)
+    if (t.runFrames == stickSweepRest)
     {
         const float rad = glm::radians(angle);
-        t.stick = length * glm::vec2{glm::sin(rad), glm::cos(rad)};
+        t.stick         = length * glm::vec2{glm::sin(rad), glm::cos(rad)};
         return;
     }
     t.sweepPushed += static_cast<float>(host_frametime);
-    if(t.runFrames < stickSweepRest || t.sweepPushed < stickSweepPushSeconds)
+    if (t.runFrames < stickSweepRest || t.sweepPushed < stickSweepPushSeconds)
     {
         return;
     }
     // The heading against the head's yaw now; the speed against what the push asks (running, from the least speed).
-    const float speed = stickPlayerSpeed();
-    const float heading = geom::yawDelta(hands::current().headAngles.y, glm::degrees(za::atan2(p->v.velocity[1], p->v.velocity[0])));
-    const float err = za::fabs(geom::yawDelta(heading, stickSweepWanted(angle)));
-    const float least = 1.1f * sv_stopspeed.value * sv_friction.value / sv_accelerate.value;
-    const float m = CLAMP(0.f, (length - 0.1f) / stickTestFull, 1.f);
+    const float speed       = stickPlayerSpeed();
+    const float heading     = geom::yawDelta(hands::current().headAngles.y,
+                                             glm::degrees(za::atan2(p->v.velocity[1], p->v.velocity[0])));
+    const float err         = za::fabs(geom::yawDelta(heading, stickSweepWanted(angle)));
+    const float least       = 1.1f * sv_stopspeed.value * sv_friction.value / sv_accelerate.value;
+    const float m           = CLAMP(0.f, (length - 0.1f) / stickTestFull, 1.f);
     const float wantedSpeed = least + (stickTestRun - least) * za::pow(m, vr_move_curve.value);
-    const float speedErr = za::fabs(speed / wantedSpeed - 1.f);
-    t.sweepHeading = za::max(t.sweepHeading, err);
-    t.sweepSpeed = za::max(t.sweepSpeed, speedErr);
-    if(pitch == 0.f && length == 1.f)
+    const float speedErr    = za::fabs(speed / wantedSpeed - 1.f);
+    t.sweepHeading          = za::max(t.sweepHeading, err);
+    t.sweepSpeed            = za::max(t.sweepSpeed, speedErr);
+    if (pitch == 0.f && length == 1.f)
     {
-        Con_Printf("stick run: sweep: stick %+.0f deg: heading %+.2f off the head's (asks %+.2f), speed %.1f\n", angle, heading,
-                   stickSweepWanted(angle), speed);
+        Con_Printf("stick run: sweep: stick %+.0f deg: heading %+.2f off the head's (asks %+.2f), speed %.1f\n",
+                   angle,
+                   heading,
+                   stickSweepWanted(angle),
+                   speed);
     }
     char what[200];
-    q_snprintf(what, sizeof(what), "sweep: stick %+.0f deg, push %.1f, head pitch %.0f: heading %.2f deg off (%.2f the most), speed %.1f (asks %.1f)",
-               angle, length, pitch, err, stickSweepHeadingMost, speed, wantedSpeed);
+    q_snprintf(what,
+               sizeof(what),
+               "sweep: stick %+.0f deg, push %.1f, head pitch %.0f: heading %.2f deg off (%.2f the most), speed %.1f (asks %.1f)",
+               angle,
+               length,
+               pitch,
+               err,
+               stickSweepHeadingMost,
+               speed,
+               wantedSpeed);
     stickCheck(err <= stickSweepHeadingMost && speedErr <= stickSweepSpeedMost, what);
     t.runFrames = 0;
-    if(++t.sweepCase < stickSweepCases)
+    if (++t.sweepCase < stickSweepCases)
     {
         return;
     }
-    Con_Printf("stick run: sweep: %d pushes: worst heading error %.2f deg, worst speed error %.2f%%\n", stickSweepCases,
-               t.sweepHeading, 100.f * t.sweepSpeed);
+    Con_Printf("stick run: sweep: %d pushes: worst heading error %.2f deg, worst speed error %.2f%%\n",
+               stickSweepCases,
+               t.sweepHeading,
+               100.f * t.sweepSpeed);
     Cbuf_AddText("vr_mock_look 0 0\n");
     stickTestFinish();
 }
 
-// vr_stick_line_test x y z <length>: from x y z the stick fully forward along where the head looks (vr_mock_turn_to first),
-// running, without a put-back: over a real floor and its seams (his arena's). Once full, the speed within 2% of its
-// top, on the ground all the way, the height never moving more than 0.1 unit a frame, until <length> units or blocked (a
-// wall: the line ends there, what it crossed counts). Ends "stick line test: N passed, M failed".
-constexpr int stickLineRun = 100; // StickTest::run's value
-constexpr float stickLineZStep = 0.1f;
-constexpr int stickLineStrayLines = 14;
+// vr_stick_line_test x y z <length>: from x y z the stick fully forward along where the head looks (vr_mock_turn_to
+// first), running, without a put-back: over a real floor and its seams (his arena's). Once full, the speed within 2% of
+// its top, on the ground all the way, the height never moving more than 0.1 unit a frame, until <length> units or
+// blocked (a wall: the line ends there, what it crossed counts). Ends "stick line test: N passed, M failed".
+constexpr int   stickLineRun        = 100; // StickTest::run's value
+constexpr float stickLineZStep      = 0.1f;
+constexpr int   stickLineStrayLines = 14;
 
 void stickLine_f()
 {
-    if(stickTest.active || Cmd_Argc() != 5)
+    if (stickTest.active || Cmd_Argc() != 5)
     {
-        Con_Printf(stickTest.active ? "stick line: a stick test is already running\n" : "usage: vr_stick_line_test x y z <length>\n");
+        Con_Printf(stickTest.active ? "stick line: a stick test is already running\n"
+                                    : "usage: vr_stick_line_test x y z <length>\n");
         return;
     }
     edict_t* p = stickPlayer();
-    if(!p || !vrActive())
+    if (!p || !vrActive())
     {
         Con_Printf("stick line: no player in VR (a map, in VR)\n");
         return;
@@ -1538,32 +1595,34 @@ void stickLine_f()
     StickTest& t = stickTest;
     Cvar_SetValueQuick(&cl_alwaysrun, 1.f);
     Cvar_SetQuick(&vr_deadzone_outer, vr_deadzone_outer.default_string);
-    t.start = {static_cast<float>(atof(Cmd_Argv(1))), static_cast<float>(atof(Cmd_Argv(2))), static_cast<float>(atof(Cmd_Argv(3)))};
-    t.lineLength = static_cast<float>(atof(Cmd_Argv(4)));
-    t.active = true;
-    t.run = stickLineRun;
+    t.start        = {static_cast<float>(atof(Cmd_Argv(1))),
+                      static_cast<float>(atof(Cmd_Argv(2))),
+                      static_cast<float>(atof(Cmd_Argv(3)))};
+    t.lineLength   = static_cast<float>(atof(Cmd_Argv(4)));
+    t.active       = true;
+    t.run          = stickLineRun;
     t.runReachedAt = -1;
-    t.runLow = 1e9f;
-    t.lineZLow = 1e9f;
-    t.lineZHigh = -1e9f;
-    t.stick = glm::vec2{0.f, 1.f};
+    t.runLow       = 1e9f;
+    t.lineZLow     = 1e9f;
+    t.lineZHigh    = -1e9f;
+    t.stick        = glm::vec2{0.f, 1.f};
     stickRunPlace(p, true);
 }
 
 void stickLineTick(edict_t* p)
 {
-    StickTest& t = stickTest;
+    StickTest&  t     = stickTest;
     const float speed = stickPlayerSpeed();
-    const float z = p->v.origin[2];
+    const float z     = p->v.origin[2];
     ++t.runFrames;
-    if(t.runReachedAt < 0)
+    if (t.runReachedAt < 0)
     {
-        if(speed >= stickTestRun * 0.99f - 1.f)
+        if (speed >= stickTestRun * 0.99f - 1.f)
         {
             t.runReachedAt = t.runFrames;
             t.lineZHigh = t.lineZLow = z;
         }
-        else if(t.runFrames >= stickRunReachFrames)
+        else if (t.runFrames >= stickRunReachFrames)
         {
             Con_Printf("stick line: FAIL never full (%.1f after %d frames)\n", speed, t.runFrames);
             ++t.failed;
@@ -1572,43 +1631,65 @@ void stickLineTick(edict_t* p)
         t.drawnLast = glm::vec3{p->v.origin[0], p->v.origin[1], z};
         return;
     }
-    const float dx = p->v.origin[0] - t.start.x;
-    const float dy = p->v.origin[1] - t.start.y;
-    const float gone = za::sqrt(dx * dx + dy * dy);
-    const bool blocked = speed < stickTestRun * 0.5f; // (a wall: stopped; a seam's catch would show in the dip first)
-    if(!blocked)
+    const float dx      = p->v.origin[0] - t.start.x;
+    const float dy      = p->v.origin[1] - t.start.y;
+    const float gone    = za::sqrt(dx * dx + dy * dy);
+    const bool  blocked = speed < stickTestRun * 0.5f; // (a wall: stopped; a seam's catch would show in the dip first)
+    if (!blocked)
     {
         t.runTop = za::max(t.runTop, speed);
-        if(speed < t.runLow)
+        if (speed < t.runLow)
         {
-            t.runLow = speed;
+            t.runLow   = speed;
             t.runLowAt = t.runFrames;
         }
-        t.lineZLow = za::min(t.lineZLow, z);
+        t.lineZLow  = za::min(t.lineZLow, z);
         t.lineZHigh = za::max(t.lineZHigh, z);
         t.lineZStep = za::max(t.lineZStep, za::fabs(z - t.drawnLast.z));
         t.lineAir += (static_cast<int>(p->v.flags) & FL_ONGROUND) ? 0 : 1;
         // (Where it strays from the speed asked: the first few frames' places, to look at.)
-        if(za::fabs(speed / stickTestRun - 1.f) > stickRunDip * 0.5f && t.lineStrays++ < stickLineStrayLines)
+        if (za::fabs(speed / stickTestRun - 1.f) > stickRunDip * 0.5f && t.lineStrays++ < stickLineStrayLines)
         {
-            Con_Printf("stick line: frame %d at %.1f %.1f %.2f (%.0f units): speed %.1f, velocity %.1f %.1f %.1f, %s\n", t.runFrames,
-                       p->v.origin[0], p->v.origin[1], z, gone, speed, p->v.velocity[0], p->v.velocity[1], p->v.velocity[2],
+            Con_Printf("stick line: frame %d at %.1f %.1f %.2f (%.0f units): speed %.1f, velocity %.1f %.1f %.1f, %s\n",
+                       t.runFrames,
+                       p->v.origin[0],
+                       p->v.origin[1],
+                       z,
+                       gone,
+                       speed,
+                       p->v.velocity[0],
+                       p->v.velocity[1],
+                       p->v.velocity[2],
                        (static_cast<int>(p->v.flags) & FL_ONGROUND) ? "on the ground" : "in the air");
         }
     }
     t.drawnLast = glm::vec3{p->v.origin[0], p->v.origin[1], z};
-    if(!blocked && gone < t.lineLength)
+    if (!blocked && gone < t.lineLength)
     {
         return;
     }
     const float dip = t.runTop > 0.f ? 1.f - t.runLow / t.runTop : 1.f;
-    Con_Printf("stick line: %.0f units%s to %.0f %.0f: speed %.1f..%.1f (dip %.2f%%), height %.2f..%.2f, most a frame %.3f, "
-               "frames in the air %d\n",
-               gone, blocked ? " (blocked)" : "", p->v.origin[0], p->v.origin[1], t.runLow, t.runTop, 100.f * dip, t.lineZLow,
-               t.lineZHigh, t.lineZStep, t.lineAir);
+    Con_Printf(
+        "stick line: %.0f units%s to %.0f %.0f: speed %.1f..%.1f (dip %.2f%%), height %.2f..%.2f, most a frame %.3f, "
+        "frames in the air %d\n",
+        gone,
+        blocked ? " (blocked)" : "",
+        p->v.origin[0],
+        p->v.origin[1],
+        t.runLow,
+        t.runTop,
+        100.f * dip,
+        t.lineZLow,
+        t.lineZHigh,
+        t.lineZStep,
+        t.lineAir);
     char what[120];
-    q_snprintf(what, sizeof(what), "line: dipped %.2f%%, %.3f units a frame in height, %d frames in the air", 100.f * dip,
-               t.lineZStep, t.lineAir);
+    q_snprintf(what,
+               sizeof(what),
+               "line: dipped %.2f%%, %.3f units a frame in height, %d frames in the air",
+               100.f * dip,
+               t.lineZStep,
+               t.lineAir);
     stickCheck(dip <= stickRunDip && t.lineZStep <= stickLineZStep && t.lineAir == 0, what);
     stickTestFinish();
 }
@@ -1617,7 +1698,7 @@ void stickRunPlace(edict_t* p, bool still)
 {
     p->v.origin[0] = stickTest.start.x;
     p->v.origin[1] = stickTest.start.y;
-    if(still)
+    if (still)
     {
         p->v.origin[2] = stickTest.start.z;
         VectorCopy(vec3_origin, p->v.velocity);
@@ -1628,20 +1709,20 @@ void stickRunPlace(edict_t* p, bool still)
 
 void stickRunStart(int r)
 {
-    StickTest& t = stickTest;
-    t.run = r;
-    t.runFrames = 0;
+    StickTest& t   = stickTest;
+    t.run          = r;
+    t.runFrames    = 0;
     t.runReachedAt = -1;
-    t.runTop = 0.f;
-    t.runLow = 1e9f;
-    t.runAskedLow = 1e9f;
-    t.drawnSteps = 0;
+    t.runTop       = 0.f;
+    t.runLow       = 1e9f;
+    t.runAskedLow  = 1e9f;
+    t.drawnSteps   = 0;
     t.drawnSum = t.drawnSquares = 0.0;
-    t.drawnLeast = 1e9f;
-    t.drawnMost = 0.f;
-    t.drawnSkip = stickDrawnSkip;
-    t.stick = stickRunPush(r, 0);
-    if(edict_t* p = stickPlayer())
+    t.drawnLeast                = 1e9f;
+    t.drawnMost                 = 0.f;
+    t.drawnSkip                 = stickDrawnSkip;
+    t.stick                     = stickRunPush(r, 0);
+    if (edict_t* p = stickPlayer())
     {
         stickRunPlace(p, true);
     }
@@ -1649,13 +1730,13 @@ void stickRunStart(int r)
 
 void stickRun_f()
 {
-    if(stickTest.active)
+    if (stickTest.active)
     {
         Con_Printf("stick run: a stick test is already running\n");
         return;
     }
     edict_t* p = stickPlayer();
-    if(!p || !vrActive())
+    if (!p || !vrActive())
     {
         Con_Printf("stick run: no player in VR (a map, in VR)\n");
         return;
@@ -1669,15 +1750,21 @@ void stickRun_f()
     Cvar_SetQuick(&vr_deadzone_outer, argc > settings ? Cmd_Argv(settings) : vr_deadzone_outer.default_string);
     Cvar_SetQuick(&vr_move_snap, argc > settings + 1 ? Cmd_Argv(settings + 1) : vr_move_snap.default_string);
     Cvar_SetQuick(&vr_move_hold, argc > settings + 2 ? Cmd_Argv(settings + 2) : vr_move_hold.default_string);
-    t.start = argc >= 4 ? glm::vec3{static_cast<float>(atof(Cmd_Argv(1))), static_cast<float>(atof(Cmd_Argv(2))),
+    t.start = argc >= 4 ? glm::vec3{static_cast<float>(atof(Cmd_Argv(1))),
+                                    static_cast<float>(atof(Cmd_Argv(2))),
                                     static_cast<float>(atof(Cmd_Argv(3)))}
                         : glm::vec3{p->v.origin[0], p->v.origin[1], p->v.origin[2]};
-    if(p->v.movetype == static_cast<float>(MOVETYPE_NOCLIP))
+    if (p->v.movetype == static_cast<float>(MOVETYPE_NOCLIP))
     {
         p->v.movetype = static_cast<float>(MOVETYPE_WALK);
     }
     Con_Printf("stick run: vr_deadzone_outer %g, vr_move_snap %g, vr_move_hold %g, vr_display_clock %g, from %.0f %.0f %.0f\n",
-               vr_deadzone_outer.value, vr_move_snap.value, vr_move_hold.value, vr_display_clock.value, t.start.x, t.start.y,
+               vr_deadzone_outer.value,
+               vr_move_snap.value,
+               vr_move_hold.value,
+               vr_display_clock.value,
+               t.start.x,
+               t.start.y,
                t.start.z);
     t.active = true;
     stickRunStart(0);
@@ -1688,94 +1775,126 @@ void stickRun_f()
 void stickRunTick()
 {
     StickTest& t = stickTest;
-    edict_t* p = stickPlayer();
-    if(t.run == stickLineRun)
+    edict_t*   p = stickPlayer();
+    if (t.run == stickLineRun)
     {
         stickLineTick(p);
         return;
     }
-    if(t.run == stickRunCount)
+    if (t.run == stickRunCount)
     {
         stickSweepTick(p);
         return;
     }
     const float speed = stickPlayerSpeed();
     ++t.runFrames;
-    t.stick = stickRunPush(t.run, t.runFrames);
+    t.stick        = stickRunPush(t.run, t.runFrames);
     const float dx = p->v.origin[0] - t.start.x;
     const float dy = p->v.origin[1] - t.start.y;
-    if(dx * dx + dy * dy > stickRunRoom * stickRunRoom)
+    if (dx * dx + dy * dy > stickRunRoom * stickRunRoom)
     {
         stickRunPlace(p, false);
         t.drawnSkip = stickDrawnSkip;
     }
     // The step the client draws this frame (the camera's, against the world).
-    const glm::vec3 drawn{cl_entities[cl.viewentity].origin[0], cl_entities[cl.viewentity].origin[1], cl_entities[cl.viewentity].origin[2]};
-    if(t.drawnSkip > 0)
+    const glm::vec3 drawn{cl_entities[cl.viewentity].origin[0],
+                          cl_entities[cl.viewentity].origin[1],
+                          cl_entities[cl.viewentity].origin[2]};
+    if (t.drawnSkip > 0)
     {
         --t.drawnSkip;
     }
-    else if(t.runReachedAt >= 0)
+    else if (t.runReachedAt >= 0)
     {
         const float step = glm::length(drawn - t.drawnLast);
         ++t.drawnSteps;
         t.drawnSum += step;
         t.drawnSquares += static_cast<double>(step) * step;
         t.drawnLeast = za::min(t.drawnLeast, step);
-        t.drawnMost = za::max(t.drawnMost, step);
+        t.drawnMost  = za::max(t.drawnMost, step);
     }
     t.drawnLast = drawn;
-    static constexpr const char* names[stickRunCount] = {"full push, still", "a thumb held hard forward, slipping", "his thumb as recorded"};
+    static constexpr const char* names[stickRunCount] =
+        {"full push, still", "a thumb held hard forward, slipping", "his thumb as recorded"};
     char what[200];
-    if(t.runReachedAt < 0)
+    if (t.runReachedAt < 0)
     {
-        if(speed >= stickTestRun * 0.99f - 1.f)
+        if (speed >= stickTestRun * 0.99f - 1.f)
         {
             t.runReachedAt = t.runFrames;
         }
-        else if(t.runFrames >= stickRunReachFrames)
+        else if (t.runFrames >= stickRunReachFrames)
         {
-            q_snprintf(what, sizeof(what), "run %d (%s): never full (%.1f after %d frames, asked %.1f)", t.run,
-                       names[t.run], speed, t.runFrames, lastStickSpeed);
+            q_snprintf(what,
+                       sizeof(what),
+                       "run %d (%s): never full (%.1f after %d frames, asked %.1f)",
+                       t.run,
+                       names[t.run],
+                       speed,
+                       t.runFrames,
+                       lastStickSpeed);
             stickCheck(false, what);
             t.runFrames = stickRunFrames; // (to the next run)
         }
     }
-    if(t.runReachedAt >= 0)
+    if (t.runReachedAt >= 0)
     {
         t.runTop = za::max(t.runTop, speed);
-        if(speed < t.runLow)
+        if (speed < t.runLow)
         {
-            t.runLow = speed;
+            t.runLow   = speed;
             t.runLowAt = t.runFrames;
         }
         t.runAskedLow = za::min(t.runAskedLow, lastStickSpeed);
     }
-    if(t.runFrames < stickRunFrames)
+    if (t.runFrames < stickRunFrames)
     {
         return;
     }
-    if(t.runReachedAt >= 0)
+    if (t.runReachedAt >= 0)
     {
         const float dip = t.runTop > 0.f ? 1.f - t.runLow / t.runTop : 1.f;
-        Con_Printf("stick run: run %d (%s): full at frame %d; speed %.1f..%.1f (dip %.2f%%, the least at frame %d), "
-                   "asked at least %.1f\n",
-                   t.run, names[t.run], t.runReachedAt, t.runLow, t.runTop, 100.f * dip, t.runLowAt, t.runAskedLow);
-        q_snprintf(what, sizeof(what), "run %d (%s): dipped %.2f%% (%.1f under %.1f), at most %.0f%%", t.run,
-                   names[t.run], 100.f * dip, t.runLow, t.runTop, 100.f * stickRunDip);
+        Con_Printf(
+            "stick run: run %d (%s): full at frame %d; speed %.1f..%.1f (dip %.2f%%, the least at frame %d), "
+            "asked at least %.1f\n",
+            t.run,
+            names[t.run],
+            t.runReachedAt,
+            t.runLow,
+            t.runTop,
+            100.f * dip,
+            t.runLowAt,
+            t.runAskedLow);
+        q_snprintf(what,
+                   sizeof(what),
+                   "run %d (%s): dipped %.2f%% (%.1f under %.1f), at most %.0f%%",
+                   t.run,
+                   names[t.run],
+                   100.f * dip,
+                   t.runLow,
+                   t.runTop,
+                   100.f * stickRunDip);
         stickCheck(dip <= stickRunDip, what);
-        if(t.run == 0 && t.drawnSteps > 0)
+        if (t.run == 0 && t.drawnSteps > 0)
         {
             const double mean = t.drawnSum / t.drawnSteps;
             const double spread = za::sqrt(za::max(0.0, t.drawnSquares / t.drawnSteps - mean * mean)) / za::max(mean, 1e-6);
-            Con_Printf("stick run: run 0: drawn steps %d, mean %.3f units, %.3f..%.3f, rms %.2f%% of the mean\n", t.drawnSteps,
-                       mean, t.drawnLeast, t.drawnMost, 100.0 * spread);
-            q_snprintf(what, sizeof(what), "run 0: the drawn steps spread %.2f%%, at most %.0f%%", 100.0 * spread, 100.f * stickDrawnEven);
+            Con_Printf("stick run: run 0: drawn steps %d, mean %.3f units, %.3f..%.3f, rms %.2f%% of the mean\n",
+                       t.drawnSteps,
+                       mean,
+                       t.drawnLeast,
+                       t.drawnMost,
+                       100.0 * spread);
+            q_snprintf(what,
+                       sizeof(what),
+                       "run 0: the drawn steps spread %.2f%%, at most %.0f%%",
+                       100.0 * spread,
+                       100.f * stickDrawnEven);
             stickCheck(spread <= stickDrawnEven, what);
         }
     }
     stickRunStart(t.run + 1); // (run stickRunCount: the sweep)
-    if(t.run == stickRunCount)
+    if (t.run == stickRunCount)
     {
         t.runFrames = 0;
         t.sweepCase = 0;
@@ -1787,44 +1906,56 @@ void stickRunTick()
 void stickTestTick()
 {
     StickTest& t = stickTest;
-    if(!t.active)
+    if (!t.active)
     {
         return;
     }
-    if(!stickPlayer())
+    if (!stickPlayer())
     {
         Con_Printf("stick curve: FAIL the player is gone\n");
         ++t.failed;
         stickTestFinish();
         return;
     }
-    if(t.run >= 0)
+    if (t.run >= 0)
     {
         stickRunTick();
         return;
     }
-    const float speed = stickPlayerSpeed();
-    const float before = t.history[t.frames % stickSettleSpan];
+    const float speed                     = stickPlayerSpeed();
+    const float before                    = t.history[t.frames % stickSettleSpan];
     t.history[t.frames % stickSettleSpan] = speed;
     ++t.frames;
-    const StickCase& c = stickCases[t.index];
-    const bool settled = t.frames >= 48 && za::fabs(speed - before) < 0.25f;
-    if(!settled && t.frames < stickGiveUpFrames)
+    const StickCase& c       = stickCases[t.index];
+    const bool       settled = t.frames >= 48 && za::fabs(speed - before) < 0.25f;
+    if (!settled && t.frames < stickGiveUpFrames)
     {
         return;
     }
 
-    const float expected = stickExpected(c);
-    char what[200];
+    const float                  expected = stickExpected(c);
+    char                         what[200];
     static constexpr const char* places[] = {"", " swimming", " noclip"};
-    q_snprintf(what, sizeof(what), "push %.2f at %.0f deg %s%s curve %.1f%s%s", c.push, c.angle, c.run ? "run" : "walk",
-               c.autorun ? " autorun" : "", c.curve, c.mode != 1 ? va(" mode %d", c.mode) : "", places[c.where]);
-    Con_Printf("stick curve: %s: asked %.1f (expected %.1f), moved %.1f%s\n", what, lastStickSpeed, expected, speed,
+    q_snprintf(what,
+               sizeof(what),
+               "push %.2f at %.0f deg %s%s curve %.1f%s%s",
+               c.push,
+               c.angle,
+               c.run ? "run" : "walk",
+               c.autorun ? " autorun" : "",
+               c.curve,
+               c.mode != 1 ? va(" mode %d", c.mode) : "",
+               places[c.where]);
+    Con_Printf("stick curve: %s: asked %.1f (expected %.1f), moved %.1f%s\n",
+               what,
+               lastStickSpeed,
+               expected,
+               speed,
                settled ? "" : " (timed out)");
     char check[260];
     q_snprintf(check, sizeof(check), "%s: timed out", what);
     stickCheck(settled, check);
-    if(c.mode == 1 && c.where == 0)
+    if (c.mode == 1 && c.where == 0)
     {
         q_snprintf(check, sizeof(check), "%s: asked %.1f, expected %.1f", what, lastStickSpeed, expected);
         stickCheck(za::fabs(lastStickSpeed - expected) < 0.05f, check);
@@ -1845,18 +1976,18 @@ void stickTestTick()
     }
     t.moved[t.index] = speed;
     // the same push at an angle as straight ahead
-    for(int i = 0; i < t.index; ++i)
+    for (int i = 0; i < t.index; ++i)
     {
         const StickCase& o = stickCases[i];
-        if(o.push == c.push && o.run == c.run && o.autorun == c.autorun && o.curve == c.curve && o.angle == 0.f &&
-           c.angle != 0.f && o.mode == c.mode && o.where == c.where)
+        if (o.push == c.push && o.run == c.run && o.autorun == c.autorun && o.curve == c.curve && o.angle == 0.f &&
+            c.angle != 0.f && o.mode == c.mode && o.where == c.where)
         {
             q_snprintf(check, sizeof(check), "%s: moved %.1f, straight %.1f", what, speed, t.moved[i]);
             stickCheck(za::fabs(speed - t.moved[i]) <= 1.f, check);
         }
     }
 
-    if(++t.index >= stickCaseCount)
+    if (++t.index >= stickCaseCount)
     {
         stickTestFinish();
         return;
@@ -1867,58 +1998,66 @@ void stickTestTick()
 // vr_debug_stick 1: twice a second, the moving stick's push (raw length, rescaled) and the speed asked and moved.
 void stickDebug(glm::vec2 raw)
 {
-    if(vr_debug_stick.value == 0.f || ++stickDebugFrames < 36)
+    if (vr_debug_stick.value == 0.f || ++stickDebugFrames < 36)
     {
         return;
     }
-    stickDebugFrames = 0;
-    const edict_t* p = stickPlayer();
-    const float speed = stickPlayerSpeed();
-    const float heading = p && speed > 1.f
-                              ? geom::yawDelta(hands::current().headAngles.y,
-                                               glm::degrees(za::atan2(p->v.velocity[1], p->v.velocity[0])))
-                              : 0.f;
-    Con_Printf("stick: push %.2f at %.1f deg -> %.3f, asked %.0f (top %.0f walk, %.0f run), moved %.0f, heading %.1f deg "
-               "off the head's\n",
-               glm::length(raw), glm::degrees(za::atan2(raw.x, raw.y)), glm::length(moveAxes), lastStickSpeed,
-               moveTopSpeed(false), moveTopSpeed(true), speed, heading);
+    stickDebugFrames     = 0;
+    const edict_t* p     = stickPlayer();
+    const float    speed = stickPlayerSpeed();
+    const float heading = p && speed > 1.f ? geom::yawDelta(hands::current().headAngles.y,
+                                                            glm::degrees(za::atan2(p->v.velocity[1], p->v.velocity[0])))
+                                           : 0.f;
+    Con_Printf(
+        "stick: push %.2f at %.1f deg -> %.3f, asked %.0f (top %.0f walk, %.0f run), moved %.0f, heading %.1f deg "
+        "off the head's\n",
+        glm::length(raw),
+        glm::degrees(za::atan2(raw.x, raw.y)),
+        glm::length(moveAxes),
+        lastStickSpeed,
+        moveTopSpeed(false),
+        moveTopSpeed(true),
+        speed,
+        heading);
 }
 
 // ---- vr_noclip_fly_test: noclip flies where the camera looks (his ask, 2026-11-21; VR_AdjustMove's noclipFlies). In a
 // map (a listen server; flat or VR, the same cases), each case: noclip, the look set and held, then the move pushed for
 // noclipFlyDrive frames; the flight's climb (degrees above level, from the server's player between the push's 8th frame
-// and its last) against the case's. Keys forward at 45 up, 45 down and level climb as the look; a strafe at 45 up and the
-// up key stay level and straight up. With a headset also the stick: the head steering at 45 up, and a hand steering
-// (vr_movement_mode 0, the moving hand turned up 30, the head level) climbs as the hand points. Ends "noclip fly test: N
-// passed, M failed"; puts the player back on foot.
+// and its last) against the case's. Keys forward at 45 up, 45 down and level climb as the look; a strafe at 45 up and
+// the up key stay level and straight up. With a headset also the stick: the head steering at 45 up, and a hand steering
+// (vr_movement_mode 0, the moving hand turned up 30, the head level) climbs as the hand points. Ends "noclip fly test:
+// N passed, M failed"; puts the player back on foot.
 struct NoclipFlyCase
 {
     float pitch; // the look's (down positive)
-    int input;   // 0 keys forward, 1 keys strafing right, 2 the up key, 3 the stick forward (the head), 4 the stick (a hand)
+    int input; // 0 keys forward, 1 keys strafing right, 2 the up key, 3 the stick forward (the head), 4 the stick (a hand)
     const char* what;
 };
 constexpr NoclipFlyCase noclipFlyCases[] = {
+    // clang-format off
     {-45.f, 0, "keys forward, look 45 up"}, {45.f, 0, "keys forward, look 45 down"}, {0.f, 0, "keys forward, level"},
     {-45.f, 1, "keys strafing, look 45 up"}, {-45.f, 2, "the up key, look 45 up"},   {-45.f, 3, "stick, the head 45 up"},
     {0.f, 4, "stick, the hand 30 up"},
+    // clang-format on
 };
-constexpr int noclipFlyCaseCount = static_cast<int>(sizeof(noclipFlyCases) / sizeof(noclipFlyCases[0]));
-constexpr int noclipFlyLook = 10;   // frames the look settles over before the push
-constexpr int noclipFlySkip = 8;    // the push's first frames, unmeasured (the move reaching the server)
-constexpr int noclipFlyDrive = 48;  // frames pushed
-constexpr float noclipFlyHandUp = 100.f; // (the mock's moving hand rests 70 down: turned 100 up, it points 30 up)
-constexpr float noclipFlyTolerance = 3.f; // degrees
+constexpr int   noclipFlyCaseCount = static_cast<int>(sizeof(noclipFlyCases) / sizeof(noclipFlyCases[0]));
+constexpr int   noclipFlyLook      = 10;    // frames the look settles over before the push
+constexpr int   noclipFlySkip      = 8;     // the push's first frames, unmeasured (the move reaching the server)
+constexpr int   noclipFlyDrive     = 48;    // frames pushed
+constexpr float noclipFlyHandUp    = 100.f; // (the mock's moving hand rests 70 down: turned 100 up, it points 30 up)
+constexpr float noclipFlyTolerance = 3.f;   // degrees
 
 struct NoclipFlyTest
 {
-    bool active{false};
-    int index{0};
-    int frames{0};
-    glm::vec3 start{0.f};
-    glm::vec3 from{0.f};
-    float expected{0.f};
-    float yaw{0.f};
-    float mode{1.f};
+    bool           active{false};
+    int            index{0};
+    int            frames{0};
+    glm::vec3      start{0.f};
+    glm::vec3      from{0.f};
+    float          expected{0.f};
+    float          yaw{0.f};
+    float          mode{1.f};
     testkit::Tally tally;
 };
 // seat-shared: the test's own
@@ -1932,9 +2071,9 @@ NoclipFlyTest noclipFlyTest;
 void noclipFlyFinish()
 {
     NoclipFlyTest& t = noclipFlyTest;
-    t.active = false;
+    t.active         = false;
     Cvar_SetValueQuick(&vr_movement_mode, t.mode);
-    if(edict_t* p = stickPlayer())
+    if (edict_t* p = stickPlayer())
     {
         p->v.movetype = static_cast<float>(MOVETYPE_WALK);
     }
@@ -1944,33 +2083,37 @@ void noclipFlyFinish()
 
 void noclipFlyLookAt(float pitch)
 {
-    if(vrActive())
+    if (vrActive())
     {
         Cbuf_AddText(va("vr_mock_look %g %g\n", pitch, noclipFlyTest.yaw));
     }
     else
     {
         cl.viewangles[PITCH] = pitch;
-        cl.viewangles[YAW] = noclipFlyTest.yaw;
-        cl.viewangles[ROLL] = 0.f;
+        cl.viewangles[YAW]   = noclipFlyTest.yaw;
+        cl.viewangles[ROLL]  = 0.f;
     }
 }
 
 void noclipFly_f()
 {
     edict_t* p = stickPlayer();
-    if(!p || !sv.active)
+    if (!p || !sv.active)
     {
         Con_Printf("vr_noclip_fly_test: needs a map (a listen server)\n");
         return;
     }
     NoclipFlyTest& t = noclipFlyTest;
-    t = {};
-    t.active = true;
-    t.start = {p->v.origin[0], p->v.origin[1], p->v.origin[2] + 64.f};
-    t.yaw = hands::current().valid ? hands::current().headAngles.y : cl.viewangles[YAW];
-    t.mode = vr_movement_mode.value;
-    Con_Printf("noclip fly test: %d cases from %.0f %.0f %.0f%s\n", noclipFlyCaseCount, t.start.x, t.start.y, t.start.z,
+    t                = {};
+    t.active         = true;
+    t.start          = {p->v.origin[0], p->v.origin[1], p->v.origin[2] + 64.f};
+    t.yaw            = hands::current().valid ? hands::current().headAngles.y : cl.viewangles[YAW];
+    t.mode           = vr_movement_mode.value;
+    Con_Printf("noclip fly test: %d cases from %.0f %.0f %.0f%s\n",
+               noclipFlyCaseCount,
+               t.start.x,
+               t.start.y,
+               t.start.z,
                vrActive() ? "" : " (flatscreen: the stick's cases skipped)");
 }
 
@@ -1978,40 +2121,40 @@ void noclipFly_f()
 void noclipFlyTick(float* forwardmove, float* sidemove, float* upmove)
 {
     NoclipFlyTest& t = noclipFlyTest;
-    if(!t.active)
+    if (!t.active)
     {
         return;
     }
     edict_t* p = stickPlayer();
-    if(!p)
+    if (!p)
     {
         t.tally.check(false, "noclip fly test", "the player is gone");
         noclipFlyFinish();
         return;
     }
-    while(t.index < noclipFlyCaseCount && noclipFlySkipped(noclipFlyCases[t.index]))
+    while (t.index < noclipFlyCaseCount && noclipFlySkipped(noclipFlyCases[t.index]))
     {
         ++t.index;
     }
-    if(t.index >= noclipFlyCaseCount)
+    if (t.index >= noclipFlyCaseCount)
     {
         noclipFlyFinish();
         return;
     }
     const NoclipFlyCase& c = noclipFlyCases[t.index];
-    const int f = t.frames++;
-    if(f == 0)
+    const int            f = t.frames++;
+    if (f == 0)
     {
-        p->v.movetype = static_cast<float>(MOVETYPE_NOCLIP);
+        p->v.movetype    = static_cast<float>(MOVETYPE_NOCLIP);
         noclip_anglehack = true;
         Cvar_SetValueQuick(&vr_movement_mode, c.input == 4 ? 0.f : 1.f);
         noclipFlyLookAt(c.pitch);
-        if(c.input == 4)
+        if (c.input == 4)
         {
             Cbuf_AddText(va("vr_mock_hand_turn off %g 0 0\n", noclipFlyHandUp));
         }
     }
-    if(f < noclipFlyLook)
+    if (f < noclipFlyLook)
     {
         VectorCopy(&t.start[0], p->v.origin);
         p->v.velocity[0] = p->v.velocity[1] = p->v.velocity[2] = 0.f;
@@ -2021,41 +2164,53 @@ void noclipFlyTick(float* forwardmove, float* sidemove, float* upmove)
         return;
     }
     // The push.
-    switch(c.input)
+    switch (c.input)
     {
-        case 0: *forwardmove += stickTestWalk; break;
-        case 1: *sidemove += stickTestWalk; break;
-        case 2: *upmove += stickTestWalk; break;
-        default: break;
+        case 0:
+            *forwardmove += stickTestWalk;
+            break;
+        case 1:
+            *sidemove += stickTestWalk;
+            break;
+        case 2:
+            *upmove += stickTestWalk;
+            break;
+        default:
+            break;
     }
-    moveAxes = c.input >= 3 ? glm::vec2{0.f, 1.f} : glm::vec2{0.f};
+    moveAxes         = c.input >= 3 ? glm::vec2{0.f, 1.f} : glm::vec2{0.f};
     const int pushed = f - noclipFlyLook;
-    if(pushed == noclipFlySkip)
+    if (pushed == noclipFlySkip)
     {
         t.from = {p->v.origin[0], p->v.origin[1], p->v.origin[2]};
         // What it should climb at: the look's (keys, the head), level (a strafe), straight up (the up key), the hand's.
-        const hands::State& s = hands::current();
-        const glm::vec3 handFwd = hands::forward(s.rot[hands::moveHand()]);
-        t.expected = c.input == 1   ? 0.f
-                     : c.input == 2 ? 90.f
-                     : c.input == 4 ? glm::degrees(glm::asin(glm::clamp(handFwd.z, -1.f, 1.f)))
-                                    : -c.pitch;
+        const hands::State& s       = hands::current();
+        const glm::vec3     handFwd = hands::forward(s.rot[hands::moveHand()]);
+        t.expected                  = c.input == 1   ? 0.f
+                                      : c.input == 2 ? 90.f
+                                      : c.input == 4 ? glm::degrees(glm::asin(glm::clamp(handFwd.z, -1.f, 1.f)))
+                                                     : -c.pitch;
     }
-    if(pushed < noclipFlyDrive)
+    if (pushed < noclipFlyDrive)
     {
         return;
     }
     const glm::vec3 to{p->v.origin[0], p->v.origin[1], p->v.origin[2]};
-    const glm::vec3 d = to - t.from;
-    const float level = za::sqrt(d.x * d.x + d.y * d.y);
-    const float moved = glm::length(d);
-    const float climb = moved > 0.f ? glm::degrees(za::atan2(d.z, level)) : 0.f;
-    const float least = 0.25f * stickTestWalk * static_cast<float>(noclipFlyDrive - noclipFlySkip) / 72.f;
-    const bool ok = moved > least && za::fabs(climb - t.expected) <= noclipFlyTolerance;
-    Con_Printf("noclip fly: %s: moved %.0f (at least %.0f), climb %.1f deg, expected %.1f%s\n", c.what, moved, least, climb,
-               t.expected, ok ? "" : "  FAIL");
+    const glm::vec3 d     = to - t.from;
+    const float     level = za::sqrt(d.x * d.x + d.y * d.y);
+    const float     moved = glm::length(d);
+    const float     climb = moved > 0.f ? glm::degrees(za::atan2(d.z, level)) : 0.f;
+    const float     least = 0.25f * stickTestWalk * static_cast<float>(noclipFlyDrive - noclipFlySkip) / 72.f;
+    const bool      ok    = moved > least && za::fabs(climb - t.expected) <= noclipFlyTolerance;
+    Con_Printf("noclip fly: %s: moved %.0f (at least %.0f), climb %.1f deg, expected %.1f%s\n",
+               c.what,
+               moved,
+               least,
+               climb,
+               t.expected,
+               ok ? "" : "  FAIL");
     t.tally.check(ok, "noclip fly test", c.what);
-    if(c.input == 4)
+    if (c.input == 4)
     {
         Cbuf_AddText(va("vr_mock_hand_turn off %g 0 0\n", -noclipFlyHandUp));
     }
@@ -2075,12 +2230,12 @@ void noclipFlyTick(float* forwardmove, float* sidemove, float* upmove)
 struct ButtonSwapCase
 {
     float swap;
-    int hand;
-    bool HandInput::*button;
-    int key;    // the key the game must hold (the only one of the face buttons' and stick clicks')
-    bool jumps; // in_jump held (ABUTTON +jump)
-    int reload; // the hand whose reload is held (XBUTTON +reloadoff, RTHUMB +reloadmain: the hand pressed), -1 none
-    bool flip;  // the setting flipped while held
+    int   hand;
+    bool HandInput::* button;
+    int               key;   // the key the game must hold (the only one of the face buttons' and stick clicks')
+    bool              jumps; // in_jump held (ABUTTON +jump)
+    int  reload; // the hand whose reload is held (XBUTTON +reloadoff, RTHUMB +reloadmain: the hand pressed), -1 none
+    bool flip;   // the setting flipped while held
     const char* what;
 };
 
@@ -2100,20 +2255,20 @@ constexpr ButtonSwapCase buttonSwapCases[] = {
     {1.f, HAND_MAIN, &HandInput::primary, K_XBUTTON, false, HAND_MAIN, true, "turned off while A is held: the right reload let go after"},
 };
 constexpr int buttonSwapCaseCount = static_cast<int>(sizeof(buttonSwapCases) / sizeof(buttonSwapCases[0]));
-constexpr int buttonSwapHold = 4;   // frames a press is held before it is checked (its +jump runs from the command buffer)
-constexpr int buttonSwapLetGo = 4;  // frames after the release before the next case
-constexpr int buttonSwapKeys[] = {K_ABUTTON, K_BBUTTON, K_XBUTTON, K_YBUTTON, K_LTHUMB, K_RTHUMB, K_RTRIGGER};
-constexpr int buttonSwapBound[3] = {K_ABUTTON, K_XBUTTON, K_RTHUMB};
+constexpr int buttonSwapHold = 4; // frames a press is held before it is checked (its +jump runs from the command buffer)
+constexpr int         buttonSwapLetGo    = 4; // frames after the release before the next case
+constexpr int         buttonSwapKeys[]   = {K_ABUTTON, K_BBUTTON, K_XBUTTON, K_YBUTTON, K_LTHUMB, K_RTHUMB, K_RTRIGGER};
+constexpr int         buttonSwapBound[3] = {K_ABUTTON, K_XBUTTON, K_RTHUMB};
 constexpr const char* buttonSwapBinds[3] = {"+jump", "+reloadoff", "+reloadmain"};
 
 struct ButtonSwapTest
 {
-    bool active{false};
-    int index{0};
-    int frames{0};
-    bool pressed{false};
-    za::String swapWas;
-    za::String bindsWas[3]; // ABUTTON's, XBUTTON's, RTHUMB's (set to the shipped +jump, +reloadoff, +reloadmain)
+    bool           active{false};
+    int            index{0};
+    int            frames{0};
+    bool           pressed{false};
+    za::String     swapWas;
+    za::String     bindsWas[3]; // ABUTTON's, XBUTTON's, RTHUMB's (set to the shipped +jump, +reloadoff, +reloadmain)
     testkit::Tally tally;
 };
 ButtonSwapTest buttonSwapTest; // seat-shared: the test's own
@@ -2121,15 +2276,15 @@ ButtonSwapTest buttonSwapTest; // seat-shared: the test's own
 void buttonSwapTest_f()
 {
     ButtonSwapTest& t = buttonSwapTest;
-    if(t.active || !vrActive() || cls.state != ca_connected || key_dest != key_game)
+    if (t.active || !vrActive() || cls.state != ca_connected || key_dest != key_game)
     {
         Con_Printf("button swap test: needs VR (the mock headset) and a map loaded, in the game; none running\n");
         return;
     }
-    t = ButtonSwapTest{};
-    t.active = true;
+    t         = ButtonSwapTest{};
+    t.active  = true;
     t.swapWas = vr_button_swap.string;
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
         t.bindsWas[i] = Key_Seat()->bindings[buttonSwapBound[i]] ? Key_Seat()->bindings[buttonSwapBound[i]] : "";
         Key_SetBinding(buttonSwapBound[i], buttonSwapBinds[i]);
@@ -2141,9 +2296,9 @@ void buttonSwapTest_f()
 void buttonSwapTestInject(InputState& in)
 {
     const ButtonSwapTest& t = buttonSwapTest;
-    if(t.active && t.pressed)
+    if (t.active && t.pressed)
     {
-        const ButtonSwapCase& c = buttonSwapCases[t.index];
+        const ButtonSwapCase& c    = buttonSwapCases[t.index];
         in.hands[c.hand].*c.button = true;
     }
 }
@@ -2151,12 +2306,12 @@ void buttonSwapTestInject(InputState& in)
 void buttonSwapTestTick()
 {
     ButtonSwapTest& t = buttonSwapTest;
-    if(!t.active)
+    if (!t.active)
     {
         return;
     }
     constexpr const char* name = "button swap test";
-    if(t.index >= buttonSwapCaseCount)
+    if (t.index >= buttonSwapCaseCount)
     {
         // The names: swapped, ABUTTON is named as X is unswapped (and back).
         Cvar_SetValueQuick(&vr_button_swap, 0.f);
@@ -2167,12 +2322,15 @@ void buttonSwapTestTick()
         const bool named = a == Key_KeynumToFriendlyString(K_XBUTTON) && x == Key_KeynumToFriendlyString(K_ABUTTON) &&
                            rs == Key_KeynumToFriendlyString(K_LTHUMB) && ls == Key_KeynumToFriendlyString(K_RTHUMB) &&
                            rt == Key_KeynumToFriendlyString(K_RTRIGGER) && a != x;
-        Con_Printf("%s: %s swapped, ABUTTON is named \"%s\" (\"%s\" unswapped)\n", name, named ? "PASS" : "FAIL",
-            Key_KeynumToFriendlyString(K_ABUTTON), a.cStr());
+        Con_Printf("%s: %s swapped, ABUTTON is named \"%s\" (\"%s\" unswapped)\n",
+                   name,
+                   named ? "PASS" : "FAIL",
+                   Key_KeynumToFriendlyString(K_ABUTTON),
+                   a.cStr());
         t.tally.check(named);
         t.active = false;
         Cvar_Set("vr_button_swap", t.swapWas.cStr());
-        for(int i = 0; i < 3; i++)
+        for (int i = 0; i < 3; i++)
         {
             Key_SetBinding(buttonSwapBound[i], t.bindsWas[i].cStr());
         }
@@ -2180,39 +2338,46 @@ void buttonSwapTestTick()
         return;
     }
     const ButtonSwapCase& c = buttonSwapCases[t.index];
-    if(t.frames == 0)
+    if (t.frames == 0)
     {
         Cvar_SetValueQuick(&vr_button_swap, c.swap);
         t.pressed = true;
     }
-    else if(t.frames == buttonSwapHold)
+    else if (t.frames == buttonSwapHold)
     {
         bool only = true;
-        for(const int k : buttonSwapKeys)
+        for (const int k : buttonSwapKeys)
         {
             only = only && (Key_Seat()->down[k] != 0) == (k == c.key);
         }
-        const bool jumps = (CL_SeatInput()->jump.state & 1) != 0;
+        const bool jumps               = (CL_SeatInput()->jump.state & 1) != 0;
         const bool reloads[HAND_COUNT] = {client::reloadHeld(HAND_OFF), client::reloadHeld(HAND_MAIN)};
-        const bool ok = only && jumps == c.jumps && reloads[HAND_OFF] == (c.reload == HAND_OFF) &&
-                        reloads[HAND_MAIN] == (c.reload == HAND_MAIN);
-        Con_Printf("%s: %s %s (held: key %s, jump %d, reload left %d right %d)\n", name, ok ? "PASS" : "FAIL", c.what,
-            only ? Key_KeynumToString(c.key) : "another", jumps ? 1 : 0, reloads[HAND_OFF] ? 1 : 0, reloads[HAND_MAIN] ? 1 : 0);
+        const bool ok                  = only && jumps == c.jumps && reloads[HAND_OFF] == (c.reload == HAND_OFF) &&
+                                         reloads[HAND_MAIN] == (c.reload == HAND_MAIN);
+        Con_Printf("%s: %s %s (held: key %s, jump %d, reload left %d right %d)\n",
+                   name,
+                   ok ? "PASS" : "FAIL",
+                   c.what,
+                   only ? Key_KeynumToString(c.key) : "another",
+                   jumps ? 1 : 0,
+                   reloads[HAND_OFF] ? 1 : 0,
+                   reloads[HAND_MAIN] ? 1 : 0);
         t.tally.check(ok);
-        if(c.flip)
+        if (c.flip)
         {
             Cvar_SetValueQuick(&vr_button_swap, c.swap != 0.f ? 0.f : 1.f);
         }
         t.pressed = false;
     }
-    else if(t.frames == buttonSwapHold + buttonSwapLetGo)
+    else if (t.frames == buttonSwapHold + buttonSwapLetGo)
     {
-        bool none = (CL_SeatInput()->jump.state & 1) == 0 && !client::reloadHeld(HAND_OFF) && !client::reloadHeld(HAND_MAIN);
-        for(const int k : buttonSwapKeys)
+        bool none = (CL_SeatInput()->jump.state & 1) == 0 && !client::reloadHeld(HAND_OFF) &&
+                    !client::reloadHeld(HAND_MAIN);
+        for (const int k : buttonSwapKeys)
         {
             none = none && !Key_Seat()->down[k];
         }
-        if(!none || c.flip)
+        if (!none || c.flip)
         {
             Con_Printf("%s: %s %s (let go: no key held, no jump, no reload)\n", name, none ? "PASS" : "FAIL", c.what);
             t.tally.check(none);
@@ -2256,40 +2421,47 @@ void init()
 // the VR bindings again. Rebinding a grip to another grab command (an alias with "grab" in its name) is left alone.
 void guardBindings()
 {
-    if(vr_bindings_guard.value == 0.f)
+    if (vr_bindings_guard.value == 0.f)
     {
         return;
     }
     bool grabs[HAND_COUNT] = {};
-    for(const ButtonKeys& b : buttonKeys)
+    for (const ButtonKeys& b : buttonKeys)
     {
-        for(int h = 0; h < HAND_COUNT; ++h)
+        for (int h = 0; h < HAND_COUNT; ++h)
         {
             grabs[h] = grabs[h] || bindsGrab(b.key[h]);
         }
     }
-    if(grabs[0] && grabs[1])
+    if (grabs[0] && grabs[1])
     {
         return;
     }
 
     const auto bound = [](int key) { return Key_Seat()->bindings[key] ? Key_Seat()->bindings[key] : ""; };
-    q_snprintf(bindingsRepair, sizeof(bindingsRepair),
-        "no grab on %s controller's keys (LTRIGGER \"%s\", LSHOULDER \"%s\", RSHOULDER \"%s\", ABUTTON \"%s\")",
-        !grabs[0] && !grabs[1] ? "either" : !grabs[0] ? "the left" : "the right", bound(K_LTRIGGER), bound(K_LSHOULDER),
-        bound(K_RSHOULDER), bound(K_ABUTTON));
-    Con_Warning("Quake VR: %s: another config's gamepad bindings. Setting the controller bindings again (vr_bindings.cfg; "
-                "vr_bindings_guard 0: never)\n",
+    q_snprintf(bindingsRepair,
+               sizeof(bindingsRepair),
+               "no grab on %s controller's keys (LTRIGGER \"%s\", LSHOULDER \"%s\", RSHOULDER \"%s\", ABUTTON \"%s\")",
+               !grabs[0] && !grabs[1] ? "either"
+               : !grabs[0]            ? "the left"
+                                      : "the right",
+               bound(K_LTRIGGER),
+               bound(K_LSHOULDER),
+               bound(K_RSHOULDER),
+               bound(K_ABUTTON));
+    Con_Warning(
+        "Quake VR: %s: another config's gamepad bindings. Setting the controller bindings again (vr_bindings.cfg; "
+        "vr_bindings_guard 0: never)\n",
         bindingsRepair);
-    // Where they may have come from: the loose configs on the search path that ran at the start (a pak's are Quake's own;
-    // only the game folder's own autoexec.cfg and config.cfg, vr_foreign_configs 0, and its own saved config).
-    for(const searchpath_t* s = com_searchpaths; s; s = s->next)
+    // Where they may have come from: the loose configs on the search path that ran at the start (a pak's are Quake's
+    // own; only the game folder's own autoexec.cfg and config.cfg, vr_foreign_configs 0, and its own saved config).
+    for (const searchpath_t* s = com_searchpaths; s; s = s->next)
     {
-        for(const char* name : {"config.cfg", "autoexec.cfg", CONFIG_NAME})
+        for (const char* name : {"config.cfg", "autoexec.cfg", CONFIG_NAME})
         {
             const bool ran = (Cmd_ForeignConfigsAllowed() && ZA_STRCMP(name, CONFIG_NAME) != 0) ||
                              COM_SamePath(s->filename, com_gamedir);
-            if(!s->pack && ran && Sys_FileType(va("%s/%s", s->filename, name)) == FS_ENT_FILE)
+            if (!s->pack && ran && Sys_FileType(va("%s/%s", s->filename, name)) == FS_ENT_FILE)
             {
                 Con_Printf("  %s/%s\n", s->filename, name);
             }
@@ -2301,11 +2473,20 @@ void guardBindings()
 void describeBindings(char* out, za::SizeT size)
 {
     const auto bound = [](int key) { return Key_Seat()->bindings[key] ? Key_Seat()->bindings[key] : ""; };
-    q_snprintf(out, size,
-        "LTRIGGER \"%s\", RTRIGGER \"%s\", LSHOULDER \"%s\", RSHOULDER \"%s\", XBUTTON \"%s\", ABUTTON \"%s\", YBUTTON \"%s\", "
-        "BBUTTON \"%s\"%s%s",
-        bound(K_LTRIGGER), bound(K_RTRIGGER), bound(K_LSHOULDER), bound(K_RSHOULDER), bound(K_XBUTTON), bound(K_ABUTTON),
-        bound(K_YBUTTON), bound(K_BBUTTON), bindingsRepair[0] ? "; set again at the start: " : "", bindingsRepair);
+    q_snprintf(out,
+               size,
+               "LTRIGGER \"%s\", RTRIGGER \"%s\", LSHOULDER \"%s\", RSHOULDER \"%s\", XBUTTON \"%s\", ABUTTON \"%s\", YBUTTON \"%s\", "
+               "BBUTTON \"%s\"%s%s",
+               bound(K_LTRIGGER),
+               bound(K_RTRIGGER),
+               bound(K_LSHOULDER),
+               bound(K_RSHOULDER),
+               bound(K_XBUTTON),
+               bound(K_ABUTTON),
+               bound(K_YBUTTON),
+               bound(K_BBUTTON),
+               bindingsRepair[0] ? "; set again at the start: " : "",
+               bindingsRepair);
 }
 
 namespace
@@ -2323,13 +2504,13 @@ const InputState released; // (update: without VR, everything is released)
 // the bit goes for wheelTapPulse seconds then (a press edge the server sees, whatever its frame rate).
 struct WheelHold
 {
-    bool down[HAND_COUNT]{};     // held, as the game got it
-    double since[HAND_COUNT]{};  // pressed at (realtime)
-    bool taken[HAND_COUNT]{};    // the wheel opened on this hold
-    bool withheld[HAND_COUNT]{}; // its bit held back from the move (the wheel could open on it)
+    bool   down[HAND_COUNT]{};       // held, as the game got it
+    double since[HAND_COUNT]{};      // pressed at (realtime)
+    bool   taken[HAND_COUNT]{};      // the wheel opened on this hold
+    bool   withheld[HAND_COUNT]{};   // its bit held back from the move (the wheel could open on it)
     double pulseUntil[HAND_COUNT]{}; // a tap's bit sent until (realtime)
 };
-WheelHold wheelHold; // seat-shared: the headset's controllers (one headset, one VR player)
+WheelHold        wheelHold; // seat-shared: the headset's controllers (one headset, one VR player)
 constexpr double wheelTapPulse = 0.1;
 
 [[nodiscard]] const ButtonKeys& wheelButtonKeys()
@@ -2340,9 +2521,9 @@ constexpr double wheelTapPulse = 0.1;
 
 // The bit sent with the move for `button` of hand `h`, held (`down`) as the game got it: the wheel's button's held back
 // while its hold may open the wheel, and a tap's sent for wheelTapPulse (WheelHold).
-[[nodiscard]] bool wheelMoveBit(int h, bool HandInput::*button, bool down)
+[[nodiscard]] bool wheelMoveBit(int h, bool HandInput::* button, bool down)
 {
-    if(button != wheelButtonKeys().button)
+    if (button != wheelButtonKeys().button)
     {
         return down;
     }
@@ -2352,19 +2533,19 @@ constexpr double wheelTapPulse = 0.1;
 // Once a frame, before the buttons: a hold long enough opens the wheel.
 void wheelHoldFrame()
 {
-    WheelHold& w = wheelHold;
+    WheelHold&        w = wheelHold;
     const ButtonKeys& b = wheelButtonKeys();
-    for(int h = 0; h < HAND_COUNT; h++)
+    for (int h = 0; h < HAND_COUNT; h++)
     {
-        if(!w.down[h] || w.taken[h] || realtime - w.since[h] < weaponwheel::holdSeconds() || !weaponwheel::canOpen(h))
+        if (!w.down[h] || w.taken[h] || realtime - w.since[h] < weaponwheel::holdSeconds() || !weaponwheel::canOpen(h))
         {
             continue;
         }
-        w.taken[h] = true;
+        w.taken[h]    = true;
         const int key = swappedKeys(b, h, false).key[h]; // (the key its press sent: vr_button_swap)
-        keyEvent(key, false); // (the game's key let go: the hook's reel, a held +speed)
+        keyEvent(key, false);                            // (the game's key let go: the hook's reel, a held +speed)
         secondaryDown[h] = b.button == &HandInput::secondary ? false : secondaryDown[h];
-        primaryDown[h] = b.button == &HandInput::primary ? false : primaryDown[h];
+        primaryDown[h]   = b.button == &HandInput::primary ? false : primaryDown[h];
         logButton(h, b, false, key, "the weapon wheel (held: it opens)");
         weaponwheel::open(h);
     }
@@ -2374,7 +2555,7 @@ void wheelHoldFrame()
 void buttonChanged(const InputState& in, int h, const ButtonKeys& b, bool now)
 {
     // The weapon wheel's button let go after it opened the wheel: the wheel's pick (wheelHoldFrame let the key go).
-    if(!now && b.button == wheelButtonKeys().button && wheelHold.taken[h])
+    if (!now && b.button == wheelButtonKeys().button && wheelHold.taken[h])
     {
         wheelHold.down[h] = wheelHold.taken[h] = wheelHold.withheld[h] = false;
         logButton(h, b, now, b.key[h], "the weapon wheel (let go: its pick)");
@@ -2382,74 +2563,74 @@ void buttonChanged(const InputState& in, int h, const ButtonKeys& b, bool now)
         return;
     }
     // A menu gesture's button is the menu's alone (vr_menu_button: both stick clicks, Y).
-    if(menuGestureButton(in, h, b.button, now))
+    if (menuGestureButton(in, h, b.button, now))
     {
         logButton(h, b, now, b.key[h], "the menu gesture (vr_menu_button)");
         return;
     }
     // A take's in and out marks (vr_takes_chord: a grip held, then its hand's lower or upper button), during a take only.
-    if(takes::controllerButton(h, static_cast<int>(posingButton(b.button)), now))
+    if (takes::controllerButton(h, static_cast<int>(posingButton(b.button)), now))
     {
         logButton(h, b, now, b.key[h], "a take's mark (vr_takes_chord)");
         return;
     }
     // Holster Setup takes every button while it runs (vr_holstersetup.cpp): nothing reaches the game.
-    if(holstersetup::button(h, posingButton(b.button), now))
+    if (holstersetup::button(h, posingButton(b.button), now))
     {
         logButton(h, b, now, b.key[h], "Holster Setup");
         return;
     }
     // So does Edit Blade Shape (vr_bladeedit.cpp).
-    if(bladeedit::button(h, posingButton(b.button), now))
+    if (bladeedit::button(h, posingButton(b.button), now))
     {
         logButton(h, b, now, b.key[h], "Edit Blade Shape");
         return;
     }
     // And the Texture Studio's strokes while it paints (vr_humstudio.cpp).
-    if(humlook::studioButton(h, static_cast<int>(posingButton(b.button)), now))
+    if (humlook::studioButton(h, static_cast<int>(posingButton(b.button)), now))
     {
         logButton(h, b, now, b.key[h], "Texture Studio");
         return;
     }
     // And Paint Barrel Mask (vr_barrelmask.cpp).
-    if(barrelmask::button(h, posingButton(b.button), now))
+    if (barrelmask::button(h, posingButton(b.button), now))
     {
         logButton(h, b, now, b.key[h], "Paint Barrel Mask");
         return;
     }
     // And the Pose Studio (vr_posestudio.cpp): the grips, triggers, B/Y (not A/X or the sticks: you walk).
-    if(posestudio::button(h, posingButton(b.button), now))
+    if (posestudio::button(h, posingButton(b.button), now))
     {
         logButton(h, b, now, b.key[h], "the Pose Studio");
         return;
     }
     // The weapon posing mode takes the buttons pressed while it runs (vr_posing.cpp).
-    if(posing::button(h, posingButton(b.button), now))
+    if (posing::button(h, posingButton(b.button), now))
     {
         logButton(h, b, now, b.key[h], "the weapon posing mode");
         return;
     }
     // The Arena Wave Editor: a trigger while it's open is its click (vr_waveeditor.cpp).
-    if(waveeditor::button(h, posingButton(b.button), now))
+    if (waveeditor::button(h, posingButton(b.button), now))
     {
         logButton(h, b, now, b.key[h], "the wave editor");
         return;
     }
     // A map's menu panel: a trigger with its laser on it is the menu's click there (vr_worldui.cpp).
-    if(worldui::button(h, posingButton(b.button), now))
+    if (worldui::button(h, posingButton(b.button), now))
     {
         logButton(h, b, now, b.key[h], "a map's menu panel");
         return;
     }
     // The Survival Arena's perk cards: a trigger with its laser on their panel picks (vr_arenacards.cpp).
-    if(arenacards::button(h, posingButton(b.button), now))
+    if (arenacards::button(h, posingButton(b.button), now))
     {
         logButton(h, b, now, b.key[h], "the perk cards");
         return;
     }
     // The toolgun's hand: its trigger, B/Y (its menu) and X/A (the sticks); the other trigger while its physgun
     // holds something (vr_toolgun.cpp).
-    if(toolgun::button(h, posingButton(b.button), now))
+    if (toolgun::button(h, posingButton(b.button), now))
     {
         logButton(h, b, now, b.key[h], "the toolgun");
         return;
@@ -2457,74 +2638,74 @@ void buttonChanged(const InputState& in, int h, const ButtonKeys& b, bool now)
     // The off hand's upper button at the mouth records a voice note instead (not while that hand holds
     // the flashlight or is at it on the head: its Y turns it round in the fist, clips it on the head or
     // takes it off; a note's release always ends it).
-    if(h == HAND_OFF && b.button == &HandInput::secondary && (!now || !flashlight::wantsSecondary(HAND_OFF)) &&
+    if (h == HAND_OFF && b.button == &HandInput::secondary && (!now || !flashlight::wantsSecondary(HAND_OFF)) &&
         voicenotes::offhandButton(now))
     {
         logButton(h, b, now, b.key[h], "a voice note");
         return;
     }
     // In a multiplayer game with voice chat on push-to-talk (and Voice Notes off), the same button at the mouth talks.
-    if(h == HAND_OFF && b.button == &HandInput::secondary && voicechat::offhandButton(now))
+    if (h == HAND_OFF && b.button == &HandInput::secondary && voicechat::offhandButton(now))
     {
         logButton(h, b, now, b.key[h], "push-to-talk");
         return;
     }
     // With the motion recorder armed, its record button (vr_motion_button) starts and ends a take instead.
-    if(motion::button(h, b.button, now))
+    if (motion::button(h, b.button, now))
     {
         logButton(h, b, now, b.key[h], "the motion recorder");
         return;
     }
     // With the animation recorder armed, its record button (vr_ar_button) starts and ends a recording instead.
-    if(animrec::button(h, b.button, now))
+    if (animrec::button(h, b.button, now))
     {
         logButton(h, b, now, b.key[h], "the animation recorder");
         return;
     }
     // At a holster with a weapon in it (or one bound), the magnetic holsters' bind button binds it to the
     // holster or unbinds it (vr_magholster_button; vr_magholster.cpp): its key is never sent.
-    if(magholster::button(h, b.button, now))
+    if (magholster::button(h, b.button, now))
     {
         logButton(h, b, now, b.key[h], "the magnetic holsters");
         return;
     }
     // A stick press chosen for the seated crouch toggle (vr_seated_crouch_button) does only that.
-    if(b.button == &HandInput::stickClick && seated::stickPress(h, now))
+    if (b.button == &HandInput::stickClick && seated::stickPress(h, now))
     {
         logButton(h, b, now, b.key[h], "the crouch toggle");
         return;
     }
     // A stick press chosen to start bullet time (vr_bullettime_trigger) does only that in the game; its
     // bound key (LTHUMB: +speed, RTHUMB: +reloadmain by default) is never sent.
-    if(b.button == &HandInput::stickClick && bullettime::stickPress(h, now))
+    if (b.button == &HandInput::stickClick && bullettime::stickPress(h, now))
     {
         logButton(h, b, now, b.key[h], "bullet time");
         return;
     }
     // A grip in a holster zone switched to dragging takes hold of it (vr_holster_zone_<kind>_drag): never the
     // game's (no gun drawn or put away there).
-    if(b.button == &HandInput::grip && zones::dragGrip(h, now))
+    if (b.button == &HandInput::grip && zones::dragGrip(h, now))
     {
         logButton(h, b, now, b.key[h], "a holster zone's drag");
         return;
     }
     // An empty hand at the cord's handle of the chainsaw in the other takes the cord (vr_chainsaw.cpp).
-    if(b.button == &HandInput::grip && chainsaw::grip(h, now))
+    if (b.button == &HandInput::grip && chainsaw::grip(h, now))
     {
         return;
     }
     // A hand at the chest flashlight switches it (trigger) or takes it (grip) instead; the
     // upper button (B/Y) clips it on a gun or takes it off (the flashlight's grip then).
-    if(b.button == &HandInput::trigger || b.button == &HandInput::grip || b.button == &HandInput::secondary)
+    if (b.button == &HandInput::trigger || b.button == &HandInput::grip || b.button == &HandInput::secondary)
     {
         const auto fb = b.button == &HandInput::trigger ? flashlight::Button::Trigger
                         : b.button == &HandInput::grip  ? flashlight::Button::Grip
-                                                         : flashlight::Button::Secondary;
-        if(flashlight::button(h, fb, now))
+                                                        : flashlight::Button::Secondary;
+        if (flashlight::button(h, fb, now))
         {
-            for(int g = 0; g < 2; g++) // (either hand: a release can pass the torch to the other one)
+            for (int g = 0; g < 2; g++) // (either hand: a release can pass the torch to the other one)
             {
-                if(flashlight::tookGrip(g))
+                if (flashlight::tookGrip(g))
                 {
                     keyEvent(buttonKeys[1].key[g], false); // the grip's key
                 }
@@ -2534,13 +2715,14 @@ void buttonChanged(const InputState& in, int h, const ButtonKeys& b, bool now)
         }
     }
     // The floating keyboard's: a key pressed, its bar dragged or its corner resized with the trigger, a grip on it drags it.
-    if((b.button == &HandInput::trigger && vkeyboard::trigger(h, now)) || (b.button == &HandInput::grip && vkeyboard::grip(h, now)))
+    if ((b.button == &HandInput::trigger && vkeyboard::trigger(h, now)) ||
+        (b.button == &HandInput::grip && vkeyboard::grip(h, now)))
     {
         logButton(h, b, now, b.key[h], "the floating keyboard");
         return;
     }
     // A grip on the menu panel's frame takes hold of it (vr_menu_grab).
-    if(b.button == &HandInput::grip && menuui::gripButton(h, now))
+    if (b.button == &HandInput::grip && menuui::gripButton(h, now))
     {
         logButton(h, b, now, b.key[h], "the menu panel's grab");
         return;
@@ -2549,26 +2731,26 @@ void buttonChanged(const InputState& in, int h, const ButtonKeys& b, bool now)
     const int key = b.button == &HandInput::trigger ? menuui::triggerKey(h, now, b.key[h]) : b.key[h];
     logButton(h, b, now, key, nullptr);
     keyEvent(key, now);
-    if(b.button == wheelButtonKeys().button)
+    if (b.button == wheelButtonKeys().button)
     {
-        if(!now && wheelHold.down[h] && wheelHold.withheld[h])
+        if (!now && wheelHold.down[h] && wheelHold.withheld[h])
         {
             wheelHold.pulseUntil[h] = realtime + wheelTapPulse; // (a tap: its bit now, as a press the server sees)
         }
-        wheelHold.down[h] = now;
-        wheelHold.since[h] = now ? realtime : wheelHold.since[h];
-        wheelHold.taken[h] = false;
+        wheelHold.down[h]     = now;
+        wheelHold.since[h]    = now ? realtime : wheelHold.since[h];
+        wheelHold.taken[h]    = false;
         wheelHold.withheld[h] = now && key_dest == key_game && weaponwheel::holdsButtonBack(h);
     }
-    if(b.button == &HandInput::secondary)
+    if (b.button == &HandInput::secondary)
     {
         secondaryDown[h] = now;
     }
-    else if(b.button == &HandInput::primary)
+    else if (b.button == &HandInput::primary)
     {
         primaryDown[h] = now;
     }
-    if(now && key_dest == key_menu && !vr_disablehaptics.value)
+    if (now && key_dest == key_menu && !vr_disablehaptics.value)
     {
         // A click under the finger, as the old engine gave in menus.
         pendingHapticsNow().pushBack({realtime, h, 0.02f, 150.f, 0.3f});
@@ -2578,7 +2760,7 @@ void buttonChanged(const InputState& in, int h, const ButtonKeys& b, bool now)
 // The turning stick taken from aiming (a menu, a mode, swimming, another Teleport choice): an aim under way cancelled.
 void teleportStickOff()
 {
-    if(teleStick.aiming)
+    if (teleStick.aiming)
     {
         teleport::stickAim(1 - hands::moveHand(), false, true);
     }
@@ -2590,46 +2772,46 @@ void teleportStickOff()
 [[nodiscard]] bool teleportStick(glm::vec2 st, int hand)
 {
     TeleportStick& t = teleStick;
-    t.ran = true;
+    t.ran            = true;
     const edict_t* p = progs::localPlayer(); // (the aim's sweep needs this machine's server)
-    if(!teleport::stickMode() || !p || p->v.waterlevel >= 2.f)
+    if (!teleport::stickMode() || !p || p->v.waterlevel >= 2.f)
     {
         teleportStickOff();
         t.ran = true;
         return false;
     }
     const float len = glm::length(st);
-    if(len < 0.3f)
+    if (len < 0.3f)
     {
-        t.armed = true;
+        t.armed    = true;
         t.settling = false;
     }
-    if(t.settling)
+    if (t.settling)
     {
         return true;
     }
-    if(!t.aiming)
+    if (!t.aiming)
     {
-        if(!t.armed || st.y <= 0.7f || za::fabs(st.x) >= 0.5f * st.y)
+        if (!t.armed || st.y <= 0.7f || za::fabs(st.x) >= 0.5f * st.y)
         {
-            if(za::fabs(st.x) > 0.3f)
+            if (za::fabs(st.x) > 0.3f)
             {
                 t.armed = false; // turning: no aim until back in the middle
             }
             return false;
         }
-        t.aiming = true;
-        t.armed = false;
+        t.aiming      = true;
+        t.armed       = false;
         snapTurnArmed = false;
     }
-    if(st.y < -0.5f)
+    if (st.y < -0.5f)
     {
-        t.aiming = false;
+        t.aiming   = false;
         t.settling = true;
         teleport::stickAim(hand, false, true);
         return true;
     }
-    if(len < 0.3f)
+    if (len < 0.3f)
     {
         t.aiming = false;
         teleport::stickAim(hand, false, false);
@@ -2646,7 +2828,7 @@ void routeSticks(const InputState& in, const HandInput& off, const HandInput& ma
 {
     teleStick.ran = false;
     routeSticksTo(in, off, main, active);
-    if(!teleStick.ran)
+    if (!teleStick.ran)
     {
         teleportStickOff();
         (void)slide::stickGesture(main.stick, false); // (a menu or a tool has the sticks: no slide gesture held)
@@ -2657,26 +2839,26 @@ void routeSticks(const InputState& in, const HandInput& off, const HandInput& ma
 void routeSticksTo(const InputState& in, const HandInput& off, const HandInput& main, bool active)
 {
     const bool menu = key_dest != key_game;
-    if(menu)
+    if (menu)
     {
         // The off hand's stick navigates and changes values (the arrow keys). The main hand's only
         // scrolls (on a page with a scrollbar) or moves the selection up and down: its left and
         // right do nothing, so that navigating never changes a setting by accident (round 20).
-        if(glm::length(off.stick) > 0.3f || glm::length(main.stick) > 0.3f)
+        if (glm::length(off.stick) > 0.3f || glm::length(main.stick) > 0.3f)
         {
             menuui::sticksPushed(); // (a grip held on the panel is the fine modifier, not its grab)
         }
         const bool scrolls = menuui::scrollStick(main.stick.y);
-        if(scrolls && za::fabs(main.stick.y) > 0.3f)
+        if (scrolls && za::fabs(main.stick.y) > 0.3f)
         {
             mainStickScrolls = true;
         }
-        else if(za::fabs(main.stick.x) < 0.3f && za::fabs(main.stick.y) < 0.3f)
+        else if (za::fabs(main.stick.x) < 0.3f && za::fabs(main.stick.y) < 0.3f)
         {
             mainStickScrolls = false;
         }
         glm::vec2 stick = off.stick;
-        if(!scrolls && !mainStickScrolls)
+        if (!scrolls && !mainStickScrolls)
         {
             stick.y += main.stick.y;
         }
@@ -2686,71 +2868,71 @@ void routeSticksTo(const InputState& in, const HandInput& off, const HandInput& 
         stickKey(stickKeys[3], stick.x, true);
         moveAxes = glm::vec2{0.f};
     }
-    else if(waveeditor::shown())
+    else if (waveeditor::shown())
     {
         // The Arena Wave Editor open: the sticks are its wheel (no walking, no turning).
-        for(StickKey& k : stickKeys)
+        for (StickKey& k : stickKeys)
         {
             stickKey(k, 0.f, false);
         }
         moveAxes = glm::vec2{0.f};
         (void)waveeditor::sticks(in.hands[HAND_OFF].stick, in.hands[HAND_MAIN].stick);
     }
-    else if(poselive::sticksTaken())
+    else if (poselive::sticksTaken())
     {
         // The Pose Studio's Live mode paused: either stick left or right scrubs its tape (no walking, no turning).
-        for(StickKey& k : stickKeys)
+        for (StickKey& k : stickKeys)
         {
             stickKey(k, 0.f, false);
         }
         moveAxes = glm::vec2{0.f};
         poselive::sticks(in.hands[HAND_OFF].stick, in.hands[HAND_MAIN].stick);
     }
-    else if(toolgun::sticksTaken())
+    else if (toolgun::sticksTaken())
     {
-        // The toolgun's physgun holding something, or its X/A held: the sticks move and turn what it holds or places (no
-        // walking, no turning).
-        for(StickKey& k : stickKeys)
+        // The toolgun's physgun holding something, or its X/A held: the sticks move and turn what it holds or places
+        // (no walking, no turning).
+        for (StickKey& k : stickKeys)
         {
             stickKey(k, 0.f, false);
         }
         moveAxes = glm::vec2{0.f};
         toolgun::sticks(in.hands[HAND_OFF].stick, in.hands[HAND_MAIN].stick);
     }
-    else if(holstersetup::active())
+    else if (holstersetup::active())
     {
         // Holster Setup: the player stands still (the game paused); the stick of a hand holding a holster resizes it.
-        for(StickKey& k : stickKeys)
+        for (StickKey& k : stickKeys)
         {
             stickKey(k, 0.f, false);
         }
         moveAxes = glm::vec2{0.f};
         holstersetup::sticks(in.hands[HAND_OFF].stick, in.hands[HAND_MAIN].stick);
     }
-    else if(barrelmask::active())
+    else if (barrelmask::active())
     {
         // Paint Barrel Mask: the player stands still; the pointing hand's stick sizes the brush.
-        for(StickKey& k : stickKeys)
+        for (StickKey& k : stickKeys)
         {
             stickKey(k, 0.f, false);
         }
         moveAxes = glm::vec2{0.f};
         barrelmask::sticks(in.hands[HAND_OFF].stick, in.hands[HAND_MAIN].stick);
     }
-    else if(bladeedit::active())
+    else if (bladeedit::active())
     {
         // Edit Blade Shape: the player stands still while the hands shape the blade.
-        for(StickKey& k : stickKeys)
+        for (StickKey& k : stickKeys)
         {
             stickKey(k, 0.f, false);
         }
         moveAxes = glm::vec2{0.f};
         bladeedit::sticks(in.hands[HAND_OFF].stick, in.hands[HAND_MAIN].stick);
     }
-    else if(posing::active())
+    else if (posing::active())
     {
         // Posing: the player stands still; the confirming hand's stick turns the floating weapon.
-        for(StickKey& k : stickKeys)
+        for (StickKey& k : stickKeys)
         {
             stickKey(k, 0.f, false);
         }
@@ -2761,16 +2943,16 @@ void routeSticksTo(const InputState& in, const HandInput& off, const HandInput& 
     {
         // (A map's menu panel under the turning hand's laser that scrolls: its stick's up and down scroll it, vr_worldui.cpp.)
         glm::vec2 turning = main.stick;
-        if(worldui::stick(1 - hands::moveHand(), turning.y))
+        if (worldui::stick(1 - hands::moveHand(), turning.y))
         {
             turning.y = 0.f;
         }
         // (Smooth + Teleport: the turning stick aiming is no +moveup or +movedown, no turn and no walk.)
         const bool aims = teleportStick(turning, 1 - hands::moveHand());
-        // (vr_slide: the turning stick pulled straight down slides, and is then no +movedown and no turn: only on foot out of
-        // the water, where +movedown does nothing -- swimming or flying it is +movedown as ever.)
-        const edict_t* p = progs::localPlayer();
-        const bool onFoot = !p || (static_cast<int>(p->v.movetype) == MOVETYPE_WALK && p->v.waterlevel < 2.f);
+        // (vr_slide: the turning stick pulled straight down slides, and is then no +movedown and no turn: only on foot
+        // out of the water, where +movedown does nothing -- swimming or flying it is +movedown as ever.)
+        const edict_t* p      = progs::localPlayer();
+        const bool     onFoot = !p || (static_cast<int>(p->v.movetype) == MOVETYPE_WALK && p->v.waterlevel < 2.f);
         const bool slides = slide::stickGesture(turning, !aims && vr_slide.value != 0.f && onFoot && !flatplay::active());
         stickKey(stickKeys[0], aims ? 0.f : turning.y, false);
         stickKey(stickKeys[1], aims || slides ? 0.f : -turning.y, false);
@@ -2782,7 +2964,7 @@ void routeSticksTo(const InputState& in, const HandInput& off, const HandInput& 
                        ? glm::vec2{deadzone(moving.x), deadzone(moving.y)}
                        : moveHold(moveStick(moving), CLAMP(0.f, static_cast<float>(host_frametime), 0.1f));
         stickDebug(off.stick);
-        if(active && !aims && !slides)
+        if (active && !aims && !slides)
         {
             // (vr_debug_stick_turn: a held push for an unworn headset's tests, spacewarp3)
             turn(za::clamp(turning.x + vr_debug_stick_turn.value, -1.f, 1.f));
@@ -2801,25 +2983,25 @@ void update(const InputState& tracked)
 {
     // Without VR, everything is released (keys held when the session ends must come up).
     const bool active = vrActive();
-    InputState raw = active ? tracked : released;
+    InputState raw    = active ? tracked : released;
     buttonSwapTestInject(raw); // (vr_button_swap_test's press)
     debounceStickClicks(raw);
-    // Doom on the wrist gadget with the focus takes the gadget hand's stick and buttons (its menu button stays Quake's):
-    // Quake sees them let go meanwhile (vr_doom.hpp).
+    // Doom on the wrist gadget with the focus takes the gadget hand's stick and buttons (its menu button stays
+    // Quake's): Quake sees them let go meanwhile (vr_doom.hpp).
     InputState masked;
     const bool doomTakes = doom::takesOffHand(raw);
-    if(doomTakes)
+    if (doomTakes)
     {
-        masked = raw;
+        masked      = raw;
         const int g = hands::gadgetHand();
         HandInput none;
-        none.menu = raw.hands[g].menu;
+        none.menu       = raw.hands[g].menu;
         masked.hands[g] = none;
     }
     const InputState& in = doomTakes ? masked : raw;
 
     // The sticks by what they do: the moving one (vr_stick_swap: the right), the turning one.
-    const HandInput& off = in.hands[hands::moveHand()];
+    const HandInput& off  = in.hands[hands::moveHand()];
     const HandInput& main = in.hands[1 - hands::moveHand()];
 
     // Where the hands point at the menu, before the trigger clicks there.
@@ -2827,33 +3009,32 @@ void update(const InputState& tracked)
     menuui::update(hands::current());
 
     // vr_menu_button's ways to the menu: Y or B held (the stick chord and Y pressed: with the buttons, below).
-    for(int h = 0; h < HAND_COUNT; h++)
+    for (int h = 0; h < HAND_COUNT; h++)
     {
         menuGestures.press[h] = false;
     }
     menuHold(secondaryDown);
     wheelHoldFrame(); // (the weapon wheel's button held: it opens)
 
-    for(int h = 0; h < HAND_COUNT; h++)
+    for (int h = 0; h < HAND_COUNT; h++)
     {
-        for(const ButtonKeys& b : buttonKeys)
+        for (const ButtonKeys& b : buttonKeys)
         {
             const bool now = in.hands[h].*b.button;
-            if(now != previous.hands[h].*b.button)
+            if (now != previous.hands[h].*b.button)
             {
                 buttonChanged(in, h, swappedKeys(b, h, now), now);
             }
         }
 
         // The menu button, or a gesture standing for it (a press for one frame).
-        const bool menuNow = in.hands[h].menu || menuGestures.press[h];
-        const bool menuBefore = menuGestures.menuWas[h];
+        const bool menuNow      = in.hands[h].menu || menuGestures.press[h];
+        const bool menuBefore   = menuGestures.menuWas[h];
         menuGestures.menuWas[h] = menuNow;
-        if(menuNow == menuBefore ||
-            (!holstersetup::button(h, posing::Button::Menu, menuNow) && !bladeedit::button(h, posing::Button::Menu, menuNow) &&
-                !barrelmask::button(h, posing::Button::Menu, menuNow) &&
-                !posestudio::button(h, posing::Button::Menu, menuNow) &&
-                !posing::button(h, posing::Button::Menu, menuNow)))
+        if (menuNow == menuBefore ||
+            (!holstersetup::button(h, posing::Button::Menu, menuNow) &&
+             !bladeedit::button(h, posing::Button::Menu, menuNow) && !barrelmask::button(h, posing::Button::Menu, menuNow) &&
+             !posestudio::button(h, posing::Button::Menu, menuNow) && !posing::button(h, posing::Button::Menu, menuNow)))
         {
             menuButton(h, menuNow, menuBefore, menuGestures.press[h] ? menuGestures.source[h] : "menu button");
         }
@@ -2863,9 +3044,9 @@ void update(const InputState& tracked)
     // it sees the grip let go now (the release is the flashlight's).
     flashlight::lateGrips();
     zones::dragFrame(); // (a holster zone held by a hand follows it)
-    for(int g = 0; g < HAND_COUNT; g++)
+    for (int g = 0; g < HAND_COUNT; g++)
     {
-        if(flashlight::tookGrip(g))
+        if (flashlight::tookGrip(g))
         {
             keyEvent(buttonKeys[1].key[g], false);
         }
@@ -2877,7 +3058,7 @@ void update(const InputState& tracked)
     stickTestTick();
     buttonSwapTestTick();
     previous = in;
-    if(!playbackCommands.empty())
+    if (!playbackCommands.empty())
     {
         Cbuf_InsertText(playbackCommands.cStr());
         playbackCommands.clear();
@@ -2921,13 +3102,13 @@ bool primaryHeld(int hand)
 // inverse.
 extern "C" int VR_ButtonSwapKey(int key)
 {
-    if(vr_enabled.value == 0.f || vr_button_swap.value == 0.f)
+    if (vr_enabled.value == 0.f || vr_button_swap.value == 0.f)
     {
         return key;
     }
-    for(const ButtonKeys& b : buttonKeys)
+    for (const ButtonKeys& b : buttonKeys)
     {
-        if(swappable(b) && (key == b.key[0] || key == b.key[1]))
+        if (swappable(b) && (key == b.key[0] || key == b.key[1]))
         {
             return key == b.key[0] ? b.key[1] : b.key[0];
         }
@@ -2938,7 +3119,7 @@ extern "C" int VR_ButtonSwapKey(int key)
 // The speed button's going down (IN_SpeedDown): with vr_sprint_toggle, a switch to the other speed, or back.
 extern "C" void VR_SpeedPressed()
 {
-    if(vr_sprint_toggle.value != 0.f)
+    if (vr_sprint_toggle.value != 0.f)
     {
         sprintToggle = {!sprintToggle.on};
     }
@@ -2992,11 +3173,11 @@ extern "C" void VR_AdjustMove(float* forwardmove, float* sidemove, float* upmove
     // Its opening lets every held movement button go (keys, console +commands: CL_ReleaseMoveButtons), so nothing
     // resumes on its close until pressed again; while it is open no move at all (keys, sticks, mouse, gamepad).
     const bool menuOver = key_dest == key_menu;
-    if(menuOver && !menuWasOver)
+    if (menuOver && !menuWasOver)
     {
         CL_ReleaseMoveButtons();
         sprintToggle = {};
-        doubleTap = {};
+        doubleTap    = {};
     }
     menuWasOver = menuOver;
     armrun::step(!menuOver); // (the arm-swing sprint's detector: every move, the stick pushed or not)
@@ -3007,11 +3188,11 @@ extern "C" void VR_AdjustMove(float* forwardmove, float* sidemove, float* upmove
     // pressed to. Nothing here is kept, so the window's Close gives the walking back exactly as it was; his looking is
     // untouched either way.
     // The flatscreen fly camera likewise: its W A S D fly the camera, and he stands still (vr_flycam.cpp).
-    if(menuOver || weaponstudio::active() || flycam::on())
+    if (menuOver || weaponstudio::active() || flycam::on())
     {
-        *forwardmove = 0.f;
-        *sidemove = 0.f;
-        *upmove = 0.f;
+        *forwardmove   = 0.f;
+        *sidemove      = 0.f;
+        *upmove        = 0.f;
         lastStickSpeed = 0.f;
         return;
     }
@@ -3020,7 +3201,7 @@ extern "C" void VR_AdjustMove(float* forwardmove, float* sidemove, float* upmove
     const float m = glm::length(moveAxes);
     // vr_nav_follow (vr_navfollow.cpp): walked after another player along the navmesh, as his own keys would, till his
     // own move, look or jump hands it back.
-    if(navfollow::clientMove(forwardmove, sidemove, upmove, m != 0.f))
+    if (navfollow::clientMove(forwardmove, sidemove, upmove, m != 0.f))
     {
         lastStickSpeed = 0.f;
         return;
@@ -3029,12 +3210,12 @@ extern "C" void VR_AdjustMove(float* forwardmove, float* sidemove, float* upmove
     const bool flies = noclipFlies();
     const glm::vec3 lookAngles = hands::current().valid ? hands::current().headAngles
                                                         : glm::vec3{cl.viewangles[0], cl.viewangles[1], cl.viewangles[2]};
-    if(flies && (*forwardmove != 0.f || *sidemove != 0.f))
+    if (flies && (*forwardmove != 0.f || *sidemove != 0.f))
     {
-        const float keyFwd = *forwardmove;
+        const float keyFwd  = *forwardmove;
         const float keySide = *sidemove;
-        *forwardmove = 0.f;
-        *sidemove = 0.f;
+        *forwardmove        = 0.f;
+        *sidemove           = 0.f;
         flyMove(lookAngles, lookAngles.y, keyFwd, keySide, forwardmove, sidemove, upmove);
     }
     // The speed button's choice (held or vr_sprint_toggle's switch, against the Default Speed); a double tap's, the
@@ -3043,11 +3224,11 @@ extern "C" void VR_AdjustMove(float* forwardmove, float* sidemove, float* upmove
                              ? cl_alwaysrun.value == 0.f
                              : (VR_SpeedButton(seat::current().input.speed.state & 1) != 0) != (cl_alwaysrun.value != 0.f);
     const float threshold = CLAMP(0.1f, vr_move_autorun_threshold.value, 1.f);
-    const float dt = CLAMP(0.f, static_cast<float>(host_frametime), 0.1f);
-    autorunBlend = !autorunOn(running) || m == 0.f ? 0.f
-                   : m >= threshold                ? za::min(1.f, autorunBlend + dt / autorunRiseSeconds)
-                                                   : za::max(0.f, autorunBlend - dt / autorunFallSeconds);
-    if(m == 0.f)
+    const float dt        = CLAMP(0.f, static_cast<float>(host_frametime), 0.1f);
+    autorunBlend          = !autorunOn(running) || m == 0.f ? 0.f
+                            : m >= threshold                ? za::min(1.f, autorunBlend + dt / autorunRiseSeconds)
+                                                            : za::max(0.f, autorunBlend - dt / autorunFallSeconds);
+    if (m == 0.f)
     {
         lastStickSpeed = 0.f;
         return;
@@ -3055,54 +3236,55 @@ extern "C" void VR_AdjustMove(float* forwardmove, float* sidemove, float* upmove
 
     // The push's direction (length 1) at the curve's speed (moveSpeed); swimming up or down as fast relatively.
     // The arm-swing sprint (vr_armrun): its top speed, between the walk and the run, in place of the running or walking one.
-    const bool legacy = vr_move_legacy.value != 0.f;
-    const bool armSwing = armrun::on();
-    const float armTop = armSwing ? armrun::topSpeed(moveTopSpeed(false), moveTopSpeed(true)) : 0.f;
-    const float speed = armSwing ? (legacy ? m * armTop : moveRamp(armTop, moveCurve(m, vr_move_curve.value), moveMinSpeed()))
+    const bool  legacy   = vr_move_legacy.value != 0.f;
+    const bool  armSwing = armrun::on();
+    const float armTop   = armSwing ? armrun::topSpeed(moveTopSpeed(false), moveTopSpeed(true)) : 0.f;
+    const float speed = armSwing
+                            ? (legacy ? m * armTop : moveRamp(armTop, moveCurve(m, vr_move_curve.value), moveMinSpeed()))
                         : legacy ? m * cl_forwardspeed.value * (running ? cl_movespeedkey.value : 1.f)
                                  : moveSpeed(m, running, autorunBlend, vr_move_curve.value, moveMinSpeed());
     armrun::noteSpeed(speed);
-    const float speedScale = cl_forwardspeed.value > 0.f ? speed / (m * cl_forwardspeed.value) : 0.f;
-    const glm::vec2 dir = moveAxes / m;
-    const hands::State& s = hands::current();
+    const float         speedScale = cl_forwardspeed.value > 0.f ? speed / (m * cl_forwardspeed.value) : 0.f;
+    const glm::vec2     dir        = moveAxes / m;
+    const hands::State& s          = hands::current();
 
-    float fwd = dir.y;
+    float fwd  = dir.y;
     float side = dir.x;
 
     const int mode = static_cast<int>(vr_movement_mode.value);
     // 2 the left hand, 3 the right hand; 0 the moving stick's (1: the head steers; 4: the torso).
     const bool handSteers = mode != 1 && mode != 4;
-    const int hand = mode == 2 ? HAND_OFF : mode == 3 ? HAND_MAIN : hands::moveHand();
-    if(flies)
+    const int  hand       = mode == 2 ? HAND_OFF : mode == 3 ? HAND_MAIN : hands::moveHand();
+    if (flies)
     {
         // Noclip: the stick flies where what steers points: the steering hand, the head, or the torso's yaw at the
         // head's pitch.
-        const glm::vec3 steer = !s.valid   ? lookAngles
-                                : mode == 4 ? glm::vec3{s.headAngles.x, s.bodyYaw, 0.f}
+        const glm::vec3 steer = !s.valid     ? lookAngles
+                                : mode == 4  ? glm::vec3{s.headAngles.x, s.bodyYaw, 0.f}
                                 : handSteers ? s.rot[hand]
                                              : s.headAngles;
         flyMove(steer, s.valid ? s.headAngles.y : lookAngles.y, fwd * speed, side * speed, forwardmove, sidemove, upmove);
         lastStickSpeed = speed;
         return;
     }
-    if(s.valid && mode == 4)
+    if (s.valid && mode == 4)
     {
         glm::vec3 tfwd, tright, tup, vfwd, vright, vup;
         hands::angleVectors({0.f, s.bodyYaw, 0.f}, tfwd, tright, tup);
         hands::angleVectors({0.f, s.headAngles.y, 0.f}, vfwd, vright, vup);
         const glm::vec3 move = dir.y * tfwd + dir.x * tright;
-        fwd = glm::dot(move, vfwd);
-        side = glm::dot(move, vright);
+        fwd                  = glm::dot(move, vfwd);
+        side                 = glm::dot(move, vright);
     }
-    else if(s.valid && handSteers)
+    else if (s.valid && handSteers)
     {
         glm::vec3 lfwd, lright, lup;
         hands::angleVectors(s.rot[hand], lfwd, lright, lup);
 
         // Pointing (nearly) straight up or down: steer with the hand's up vector instead.
-        if(za::fabs(lfwd.z) > 0.8f)
+        if (za::fabs(lfwd.z) > 0.8f)
         {
-            if(lfwd.z < -0.8f)
+            if (lfwd.z < -0.8f)
             {
                 lfwd = -lfwd;
             }
@@ -3114,15 +3296,15 @@ extern "C" void VR_AdjustMove(float* forwardmove, float* sidemove, float* upmove
         }
 
         // Tilting the hand must not change the speed.
-        const float fac = 1.f / za::fmax(za::fabs(lup.z), 0.2f);
+        const float     fac  = 1.f / za::fmax(za::fabs(lup.z), 0.2f);
         const glm::vec3 move = (dir.y * lfwd + dir.x * lright) * fac;
 
         glm::vec3 vfwd, vright, vup;
         hands::angleVectors({0.f, s.headAngles.y, 0.f}, vfwd, vright, vup);
-        fwd = glm::dot(move, vfwd);
+        fwd  = glm::dot(move, vfwd);
         side = glm::dot(move, vright);
         // (A rolled hand's compensation never past the push: the top speed stays the top.)
-        if(const float l = za::sqrt(fwd * fwd + side * side); l > 1.f && !legacy)
+        if (const float l = za::sqrt(fwd * fwd + side * side); l > 1.f && !legacy)
         {
             fwd /= l;
             side /= l;
@@ -3133,7 +3315,7 @@ extern "C" void VR_AdjustMove(float* forwardmove, float* sidemove, float* upmove
     *sidemove += side * speed;
     lastStickSpeed = speed * za::sqrt(fwd * fwd + side * side);
 
-    if(s.valid)
+    if (s.valid)
     {
         // Swimming up or down follows what steers: the steering hand, or the head (modes 1 and 4).
         const glm::vec3 steerFwd = handSteers ? hands::forward(s.rot[hand]) : hands::forward(s.headAngles);
@@ -3152,9 +3334,10 @@ bool jumping = false; // roomscaleJump: the jump key held (the head rising)
 void roomscaleJump(const hands::State& s)
 {
     // (Seated: never; sitting up quickly would raise the head over the standing height: vr_seated.hpp.)
-    const bool rising = vr_roomscale_jump.value && !seated::active() && vrActive() && s.valid && key_dest == key_game && !posing::active() && !holstersetup::active() &&
+    const bool rising = vr_roomscale_jump.value && !seated::active() && vrActive() && s.valid && key_dest == key_game &&
+                        !posing::active() && !holstersetup::active() &&
                         s.headVel.z > vr_roomscale_jump_threshold.value && s.headHeight > vr_height_calibration.value;
-    if(rising != jumping)
+    if (rising != jumping)
     {
         jumping = rising;
         Cbuf_AddText(rising ? "+jump\n" : "-jump\n");
@@ -3164,7 +3347,7 @@ void roomscaleJump(const hands::State& s)
 void resetSprintToggle()
 {
     sprintToggle = {};
-    doubleTap = {};
+    doubleTap    = {};
 }
 
 namespace
@@ -3176,14 +3359,14 @@ mem::Reset clientStateReset{"input", mem::ResetEvent::ClientState, mem::ResetPha
 
 void parseHaptic()
 {
-    const int hand = MSG_ReadByte();
-    const float delay = MSG_ReadFloat();
-    const float duration = MSG_ReadFloat();
+    const int   hand      = MSG_ReadByte();
+    const float delay     = MSG_ReadFloat();
+    const float duration  = MSG_ReadFloat();
     const float frequency = MSG_ReadFloat();
     const float amplitude = MSG_ReadFloat();
 
     // At most 10 s ahead (a NaN or a huge delay would never come due: kept for ever), at most 64 waiting.
-    if((hand == HAND_OFF || hand == HAND_MAIN) && pendingHapticsNow().size() < 64)
+    if ((hand == HAND_OFF || hand == HAND_MAIN) && pendingHapticsNow().size() < 64)
     {
         const double wait = ZA_ISFINITE(delay) ? CLAMP(0.0, static_cast<double>(delay), 10.0) : 0.0;
         pendingHapticsNow().pushBack({realtime + wait, hand, duration, frequency, amplitude});

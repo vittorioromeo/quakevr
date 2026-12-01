@@ -6,10 +6,10 @@
 
 namespace qvr::srvrandom
 {
-void seedNow(za::U64 seed);          // the stream restarted from this seed now (tests: vr_bench_seed, motion takes, vr_hull)
-void seedNextMap(za::U64 seed);      // the next map load's seed, once (before sv_random_seed): a test's "seed; map"
+void seedNow(za::U64 seed);     // the stream restarted from this seed now (tests: vr_bench_seed, motion takes, vr_hull)
+void seedNextMap(za::U64 seed); // the next map load's seed, once (before sv_random_seed): a test's "seed; map"
 [[nodiscard]] za::U64 derivedSeed(za::U64 salt); // another server stream's seed (explosion debris): fixed with sv_random_seed
-void registerCommands();          // sv_random_info, vr_map_seed_info
+void registerCommands();                         // sv_random_info, vr_map_seed_info
 
 // The map's content seed (vr_fresh_map_seeds, vr_map_seed): mixed into the per-map rolls that were the map's name's
 // alone (the crates' and barrels' layout, the rocks and bricks, the armed replacements' loadouts, the grunts' armour).
@@ -18,10 +18,10 @@ void registerCommands();          // sv_random_info, vr_map_seed_info
 // (vr_backend mock) and a test's seeded load (seedNextMap), unless vr_map_seed asks: their content stays the same.
 // In a run (vr_run_seed, vr_runsetup.cpp) it is the run's seed's, mixed: every map of the run (a changelevel, a
 // revisit, a restart) the same layout for that seed; a new run draws a new seed. Without a run, a fresh one per load.
-void chooseMapSeed(bool fromSave);   // VR_OnSpawnServerBeforeLoad: this map's, before anything spawns
-[[nodiscard]] za::U32 freshSeed(za::U32 range); // 1..range from the clock (splitmix64): a new run's seed, a map's
-void restoreMapSeed(za::U32 seed);   // VR_OnLoadGame: the saved game's
-[[nodiscard]] za::U32 mapSeed();     // 0..0xFFFFFF (QC's floats hold it exactly)
+void                  chooseMapSeed(bool fromSave); // VR_OnSpawnServerBeforeLoad: this map's, before anything spawns
+[[nodiscard]] za::U32 freshSeed(za::U32 range);     // 1..range from the clock (splitmix64): a new run's seed, a map's
+void                  restoreMapSeed(za::U32 seed); // VR_OnLoadGame: the saved game's
+[[nodiscard]] za::U32 mapSeed();                    // 0..0xFFFFFF (QC's floats hold it exactly)
 // This map's server stream seeded from the clock (sv_random_seed 0, no test's seed): its AI, gibs and ragdolls differ
 // run to run (vr_physics_hash says so: a determinism check needs sv_random_seed or vr_bench_seed).
 [[nodiscard]] bool clockSeeded();
@@ -32,9 +32,9 @@ void restoreMapSeed(za::U32 seed);   // VR_OnLoadGame: the saved game's
 // own local streams.
 enum class Stream : unsigned char
 {
-    Legsweep, // a tough monster group keeping its feet (Monster Groups > Knockdown Chance)
+    Legsweep,     // a tough monster group keeping its feet (Monster Groups > Knockdown Chance)
     FlatLegsweep, // the flat leg sweep (vr_flatlegsweep.cpp): a big one keeping its feet (Leg Sweep: Game: Big Chance)
     Count
 };
 [[nodiscard]] float draw01(Stream s); // [0, 1)
-}
+} // namespace qvr::srvrandom

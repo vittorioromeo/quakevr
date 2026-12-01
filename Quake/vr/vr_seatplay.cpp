@@ -70,13 +70,13 @@ struct Joins
 // The server slot seat s's loopback has (-1: none).
 [[nodiscard]] int slotOf(const int s)
 {
-    if(!sv.active || !svs.clients)
+    if (!sv.active || !svs.clients)
     {
         return -1;
     }
-    for(int i = 0; i < svs.maxclients; i++)
+    for (int i = 0; i < svs.maxclients; i++)
     {
-        if(svs.clients[i].netconnection && NET_QSocketLocalSeat(svs.clients[i].netconnection) == s)
+        if (svs.clients[i].netconnection && NET_QSocketLocalSeat(svs.clients[i].netconnection) == s)
         {
             return i;
         }
@@ -87,7 +87,7 @@ struct Joins
 [[nodiscard]] int freeSlots()
 {
     int n = 0;
-    for(int i = 0; sv.active && svs.clients && i < svs.maxclients; i++)
+    for (int i = 0; sv.active && svs.clients && i < svs.maxclients; i++)
     {
         n += svs.clients[i].active ? 0 : 1;
     }
@@ -97,9 +97,9 @@ struct Joins
 // The first seat 1-3 not in play (-1: all play).
 [[nodiscard]] int freeSeat()
 {
-    for(int s = 1; s < maxSeats; s++)
+    for (int s = 1; s < maxSeats; s++)
     {
-        if(!plays(s))
+        if (!plays(s))
         {
             return s;
         }
@@ -112,29 +112,29 @@ struct Joins
 // before the game, which they join when it starts).
 bool join(const int s, const int pad, const bool needGame = true)
 {
-    if(s < 1 || s >= maxSeats || plays(s))
+    if (s < 1 || s >= maxSeats || plays(s))
     {
         Con_Printf("seat_join: no seat free (seats 2-%d all play)\n", maxSeats);
         return false;
     }
-    for(int i = 1; i < maxSeats; i++)
+    for (int i = 1; i < maxSeats; i++)
     {
-        if(plays(i) && padOf(i) == pad)
+        if (plays(i) && padOf(i) == pad)
         {
             Con_Printf("seat_join: pad %d already plays as seat %d\n", pad, i + 1);
             return false;
         }
     }
-    if(!needGame && (!sv.active || svs.maxclients <= 1))
+    if (!needGame && (!sv.active || svs.maxclients <= 1))
     {
         // (no local multiplayer game: the seat waits for the next one)
     }
-    else if(!sv.active || svs.maxclients <= 1)
+    else if (!sv.active || svs.maxclients <= 1)
     {
         Con_Printf("seat_join: splitscreen needs a local multiplayer game (coop or deathmatch, maxplayers 2 or more)\n");
         return false;
     }
-    else if(freeSlots() < 1)
+    else if (freeSlots() < 1)
     {
         Con_Printf("seat_join: the game is full (maxplayers %d)\n", svs.maxclients);
         return false;
@@ -143,7 +143,7 @@ bool join(const int s, const int pad, const bool needGame = true)
     lookDefaultHue(s); // (splitmenu2: every seat's markers and effects in a hue of its own until its player picks one)
     IN_PadSetUnseated(pad, false);
     joins.toldFull[s] = false;
-    if(pad >= 0)
+    if (pad >= 0)
     {
         Con_Printf("seat %d joins (pad %d)\n", s + 1, pad);
     }
@@ -156,13 +156,14 @@ bool join(const int s, const int pad, const bool needGame = true)
 
 void leave(const int s)
 {
-    if(s < 1 || s >= maxSeats || !plays(s))
+    if (s < 1 || s >= maxSeats || !plays(s))
     {
         return;
     }
-    if(s == deskJoined() && vr_coop_flatseat.value != 0.f)
+    if (s == deskJoined() && vr_coop_flatseat.value != 0.f)
     {
-        Cvar_SetQuick(&vr_coop_flatseat, "0"); // (mixedseats phase 3: the desk player's Leave turns the opt-in off: not joined again)
+        Cvar_SetQuick(&vr_coop_flatseat,
+                      "0"); // (mixedseats phase 3: the desk player's Leave turns the opt-in off: not joined again)
     }
     {
         const Scope in(at(s));
@@ -173,7 +174,7 @@ void leave(const int s)
     IN_PadSetUnseated(pad, true);
     setPlays(s, false, -1);
     Con_Printf("seat %d leaves\n", s + 1);
-    if(pad >= 0 && sv.active && svs.maxclients > 1)
+    if (pad >= 0 && sv.active && svs.maxclients > 1)
     {
         Con_Printf("Controller %d: Start or A joins the game again\n", pad + 1);
     }
@@ -183,10 +184,9 @@ void leave(const int s)
 // mouse). Tests and the Debug menu until the join screen (phase 10).
 void join_f()
 {
-    if(Cmd_Argc() < 2)
+    if (Cmd_Argc() < 2)
     {
-        Con_Printf("seat_join <pad 0-3> : that controller's player joins the game as the next free seat (2-%d)\n",
-            maxSeats);
+        Con_Printf("seat_join <pad 0-3> : that controller's player joins the game as the next free seat (2-%d)\n", maxSeats);
         return;
     }
     join(freeSeat(), Q_atoi(Cmd_Argv(1)));
@@ -196,11 +196,11 @@ void join_f()
 void leave_f()
 {
     int s = Cmd_Argc() > 1 ? Q_atoi(Cmd_Argv(1)) - 1 : -1;
-    for(int i = maxSeats - 1; s < 0 && i > 0; i--)
+    for (int i = maxSeats - 1; s < 0 && i > 0; i--)
     {
         s = plays(i) ? i : -1;
     }
-    if(s < 1 || s >= maxSeats || !plays(s))
+    if (s < 1 || s >= maxSeats || !plays(s))
     {
         Con_Printf("seat_leave <2-%d> : that seat leaves the game (no seat of that number plays)\n", maxSeats);
         return;
@@ -212,21 +212,21 @@ void leave_f()
 // on or off, and its sticks.
 void mockPad_f()
 {
-    if(Cmd_Argc() < 3)
+    if (Cmd_Argc() < 3)
     {
         Con_Printf("seat_mockpad <pad 0-3> <0|1> [lx ly rx ry] : a pretend controller (tests), its sticks -1..1\n");
         return;
     }
     const int k = Q_atoi(Cmd_Argv(1));
-    if(Q_atoi(Cmd_Argv(2)) != 0 && Cmd_Argc() < 4)
+    if (Q_atoi(Cmd_Argv(2)) != 0 && Cmd_Argc() < 4)
     {
         IN_MockPad(k, true);
     }
-    else if(Q_atoi(Cmd_Argv(2)) == 0)
+    else if (Q_atoi(Cmd_Argv(2)) == 0)
     {
         IN_MockPad(k, false);
     }
-    if(Cmd_Argc() >= 7)
+    if (Cmd_Argc() >= 7)
     {
         IN_MockPadAxes(k, Q_atof(Cmd_Argv(3)), Q_atof(Cmd_Argv(4)), Q_atof(Cmd_Argv(5)), Q_atof(Cmd_Argv(6)));
     }
@@ -235,14 +235,22 @@ void mockPad_f()
 // seat_status: the seats in play, each one's pad, connection and server slot.
 void status_f()
 {
-    for(int s = 0; s < maxSeats; s++)
+    for (int s = 0; s < maxSeats; s++)
     {
         const clientseat_t* n = CL_SeatNetIfMade(s);
-        char name[64];
+        char                name[64];
         CL_SeatName(s, name, sizeof(name));
-        Con_Printf("seat %d: %s%s pad %d, %s, signon %d, slot %d (%s)\n", s + 1, plays(s) ? "plays" : "out",
-            s == deskSeat() ? " (keyboard and mouse)" : s == 0 ? " (the headset)" : "", padOf(s), n && n->cstatic.state == ca_connected ? "connected" : "not connected",
-            n ? n->cstatic.signon : 0, slotOf(s), name);
+        Con_Printf("seat %d: %s%s pad %d, %s, signon %d, slot %d (%s)\n",
+                   s + 1,
+                   plays(s) ? "plays" : "out",
+                   s == deskSeat() ? " (keyboard and mouse)"
+                   : s == 0        ? " (the headset)"
+                                   : "",
+                   padOf(s),
+                   n && n->cstatic.state == ca_connected ? "connected" : "not connected",
+                   n ? n->cstatic.signon : 0,
+                   slotOf(s),
+                   name);
     }
 }
 
@@ -268,29 +276,29 @@ enum class Step
 struct PlayTest
 {
     testkit::Tally tally;
-    Step step = Step::Off;
-    int frames = 0; // in this step
-    int slot = -1;  // seat 2's server slot
-    vec3_t start0{}, start1{}; // seat 1's and seat 2's players where the walk started
-    bool dm = false;
-    char fromMap[64]{};  // split12: the map the exit was taken on
-    int staleWorld = 0;  // frames a seat's client had a world model that is not the server's (a freed one)
-    int staleSeat = -1;  // the first such seat
+    Step           step   = Step::Off;
+    int            frames = 0;         // in this step
+    int            slot   = -1;        // seat 2's server slot
+    vec3_t         start0{}, start1{}; // seat 1's and seat 2's players where the walk started
+    bool           dm = false;
+    char           fromMap[64]{};   // split12: the map the exit was taken on
+    int            staleWorld = 0;  // frames a seat's client had a world model that is not the server's (a freed one)
+    int            staleSeat  = -1; // the first such seat
     // split12 (deathmatch): the obituary's lines as the console has them (playTestPrint)
     bool obitTap = false;
     char tapLine[256]{};
-    int tapLen = 0;
-    int obitSeen = 0;  // lines with "was killed by"
-    int obitFrame = 0; // t.frames at the first
+    int  tapLen    = 0;
+    int  obitSeen  = 0; // lines with "was killed by"
+    int  obitFrame = 0; // t.frames at the first
     char obitText[256]{};
 } playTest;
 
-constexpr int pad = 0;           // the test's mock pad
+constexpr int pad        = 0;    // the test's mock pad
 constexpr int stepFrames = 1440; // a step's give-up (20 s of game time): a FAIL "timed out"
 
 bool check(const bool ok, const char* what)
 {
-    if(playTest.tally.check(ok, "seat_play_test", what))
+    if (playTest.tally.check(ok, "seat_play_test", what))
     {
         Con_Printf("seat_play_test: PASS %s\n", what);
     }
@@ -318,7 +326,7 @@ void finish()
 
 void go(const Step s)
 {
-    playTest.step = s;
+    playTest.step   = s;
     playTest.frames = 0;
 }
 
@@ -332,36 +340,41 @@ void go(const Step s)
 void checkJoined(const char* when)
 {
     const int slot = slotOf(1);
-    char name[64];
+    char      name[64];
     CL_SeatName(1, name, sizeof(name));
-    check(slot > 0 && slotOf(0) == 0, va("%s: seat 2 in a slot of its own (%d), seat 1 in slot 0 (%d)", when, slot, slotOf(0)));
-    check(slot >= 0 && !ZA_STRCMP(svs.clients[slot].name, name), va("%s: under its own name (\"%s\")", when, slot >= 0 ? svs.clients[slot].name : ""));
+    check(slot > 0 && slotOf(0) == 0,
+          va("%s: seat 2 in a slot of its own (%d), seat 1 in slot 0 (%d)", when, slot, slotOf(0)));
+    check(slot >= 0 && !ZA_STRCMP(svs.clients[slot].name, name),
+          va("%s: under its own name (\"%s\")", when, slot >= 0 ? svs.clients[slot].name : ""));
     const clientseat_t* n1 = CL_SeatNetIfMade(1);
-    check(n1 && n1->cstate.viewentity == slot + 1, va("%s: seat 2's client views its own player (entity %d)", when, n1 ? n1->cstate.viewentity : -1));
+    check(n1 && n1->cstate.viewentity == slot + 1,
+          va("%s: seat 2's client views its own player (entity %d)", when, n1 ? n1->cstate.viewentity : -1));
     {
         const Scope in(at(1));
-        check(progs::hostSlot() == slot, va("%s: seat 2's own slot is its seat's (progs::hostSlot %d)", when, progs::hostSlot()));
+        check(progs::hostSlot() == slot,
+              va("%s: seat 2's own slot is its seat's (progs::hostSlot %d)", when, progs::hostSlot()));
     }
     check(progs::hostSlot() == 0, "seat 1's own slot is still 0");
     check(inPlay() == 2 && !Host_SeatsMaySave("s0") && Host_SeatsMaySave("autosave/coop~e1m1"),
-        "two seats: a save refused, the level-start coop autosave allowed");
+          "two seats: a save refused, the level-start coop autosave allowed");
 }
 
 void testFrame()
 {
     PlayTest& t = playTest;
     t.frames++;
-    if(t.frames > stepFrames)
+    if (t.frames > stepFrames)
     {
         check(false, va("timed out (step %d)", static_cast<int>(t.step)));
         finish();
         return;
     }
-    switch(t.step)
+    switch (t.step)
     {
-        case Step::Off: return;
+        case Step::Off:
+            return;
         case Step::WaitGame:
-            if(!localGameInPlay())
+            if (!localGameInPlay())
             {
                 return;
             }
@@ -375,24 +388,25 @@ void testFrame()
             return;
         case Step::WaitJoin:
         {
-            if(!signedOn(1))
+            if (!signedOn(1))
             {
                 return;
             }
             checkJoined("joined");
-            t.slot = slotOf(1);
+            t.slot      = slotOf(1);
             edict_t* p0 = playerOf(0);
             edict_t* p1 = playerOf(t.slot);
-            if(!check(p0 && p1 && p1->v.health > 0.f, "seat 2's player spawned"))
+            if (!check(p0 && p1 && p1->v.health > 0.f, "seat 2's player spawned"))
             {
                 finish();
                 return;
             }
-            check(flatDistance(p0->v.origin, p1->v.origin) > 1.f, va("seat 2 spawned apart from seat 1 (%.0f units)",
-                static_cast<double>(flatDistance(p0->v.origin, p1->v.origin))));
-            if(!t.dm)
+            check(flatDistance(p0->v.origin, p1->v.origin) > 1.f,
+                  va("seat 2 spawned apart from seat 1 (%.0f units)",
+                     static_cast<double>(flatDistance(p0->v.origin, p1->v.origin))));
+            if (!t.dm)
             {
-                p1->v.health = 70.f; // his things, for his return (MP_PLAN.md B15)
+                p1->v.health     = 70.f; // his things, for his return (MP_PLAN.md B15)
                 p1->v.ammo_nails = 50.f;
             }
             VectorCopy(p0->v.origin, t.start0);
@@ -405,32 +419,34 @@ void testFrame()
         {
             edict_t* p0 = playerOf(0);
             edict_t* p1 = playerOf(t.slot);
-            if(!p0 || !p1)
+            if (!p0 || !p1)
             {
                 check(false, "the players stay in the game while seat 2 walks");
                 finish();
                 return;
             }
-            if(flatDistance(p1->v.origin, t.start1) < 64.f)
+            if (flatDistance(p1->v.origin, t.start1) < 64.f)
             {
                 return;
             }
             IN_MockPadAxes(pad, 0.f, 0.f, 0.f, 0.f);
-            check(true, va("seat 2 walks by its pad's stick (%.0f units in %d frames)",
-                static_cast<double>(flatDistance(p1->v.origin, t.start1)), t.frames));
-            check(flatDistance(p0->v.origin, t.start0) < 1.f, va("seat 1 stays where it was (%.1f units)",
-                static_cast<double>(flatDistance(p0->v.origin, t.start0))));
+            check(true,
+                  va("seat 2 walks by its pad's stick (%.0f units in %d frames)",
+                     static_cast<double>(flatDistance(p1->v.origin, t.start1)),
+                     t.frames));
+            check(flatDistance(p0->v.origin, t.start0) < 1.f,
+                  va("seat 1 stays where it was (%.1f units)", static_cast<double>(flatDistance(p0->v.origin, t.start0))));
             // (deathmatch spawns them out of each other's sight, and the server sends only what a player may see: seat
             // 2's player is put beside seat 1's, on the first free side, for the "seen" checks)
-            if(flatDistance(p0->v.origin, p1->v.origin) > 128.f)
+            if (flatDistance(p0->v.origin, p1->v.origin) > 128.f)
             {
                 const progs::ServerVm vm; // (the server's world: SV_Move, SV_LinkEdict)
-                constexpr float sides[4][2] = {{56.f, 0.f}, {-56.f, 0.f}, {0.f, 56.f}, {0.f, -56.f}};
-                for(const auto& side : sides)
+                constexpr float       sides[4][2] = {{56.f, 0.f}, {-56.f, 0.f}, {0.f, 56.f}, {0.f, -56.f}};
+                for (const auto& side : sides)
                 {
-                    vec3_t to = {p0->v.origin[0] + side[0], p0->v.origin[1] + side[1], p0->v.origin[2]};
+                    vec3_t        to = {p0->v.origin[0] + side[0], p0->v.origin[1] + side[1], p0->v.origin[2]};
                     const trace_t tr = SV_Move(p0->v.origin, p1->v.mins, p1->v.maxs, to, MOVE_NORMAL, p0);
-                    if(tr.fraction == 1.f && !tr.startsolid && !tr.allsolid)
+                    if (tr.fraction == 1.f && !tr.startsolid && !tr.allsolid)
                     {
                         VectorCopy(to, p1->v.origin);
                         SV_LinkEdict(p1, false);
@@ -446,30 +462,33 @@ void testFrame()
             // seat 1's client world has seat 2's player where the server has him, and seat 2's has seat 1's
             const clientseat_t* n0 = CL_SeatNetIfMade(0);
             const clientseat_t* n1 = CL_SeatNetIfMade(1);
-            edict_t* p0 = playerOf(0);
-            edict_t* p1 = playerOf(t.slot);
-            if(!n0 || !n1 || !p0 || !p1 || t.slot + 1 >= n0->max_edicts || n1->max_edicts < 2)
+            edict_t*            p0 = playerOf(0);
+            edict_t*            p1 = playerOf(t.slot);
+            if (!n0 || !n1 || !p0 || !p1 || t.slot + 1 >= n0->max_edicts || n1->max_edicts < 2)
             {
                 return;
             }
             const entity_t& seen1 = n0->entities[t.slot + 1];
             const entity_t& seen0 = n1->entities[1];
-            const float d1 = flatDistance(seen1.msg_origins[0], p1->v.origin);
-            const float d0 = flatDistance(seen0.msg_origins[0], p0->v.origin);
-            if((!seen1.model || d1 > 2.f || !seen0.model || d0 > 2.f) && t.frames < 72)
+            const float     d1    = flatDistance(seen1.msg_origins[0], p1->v.origin);
+            const float     d0    = flatDistance(seen0.msg_origins[0], p0->v.origin);
+            if ((!seen1.model || d1 > 2.f || !seen0.model || d0 > 2.f) && t.frames < 72)
             {
                 return;
             }
-            check(seen1.model && d1 <= 2.f, va("seat 1 sees seat 2's player where he is (%.1f units)", static_cast<double>(d1)));
-            check(seen0.model && d0 <= 2.f, va("seat 2 sees seat 1's player where he is (%.1f units)", static_cast<double>(d0)));
+            check(seen1.model && d1 <= 2.f,
+                  va("seat 1 sees seat 2's player where he is (%.1f units)", static_cast<double>(d1)));
+            check(seen0.model && d0 <= 2.f,
+                  va("seat 2 sees seat 1's player where he is (%.1f units)", static_cast<double>(d0)));
             leave(1);
             // (split11: the pad that left drives no seat while the game runs, not seat 1's as its spare: its Start or A joins)
-            check(!plays(1) && IN_PadSeat(pad) < 0, "seat 2 left: out of play, its pad drives no seat (its Start or A joins again)");
+            check(!plays(1) && IN_PadSeat(pad) < 0,
+                  "seat 2 left: out of play, its pad drives no seat (its Start or A joins again)");
             go(Step::WaitLeft);
             return;
         }
         case Step::WaitLeft:
-            if(svs.clients[t.slot].active)
+            if (svs.clients[t.slot].active)
             {
                 return;
             }
@@ -480,40 +499,41 @@ void testFrame()
             return;
         case Step::WaitRejoin:
         {
-            if(!signedOn(1))
+            if (!signedOn(1))
             {
                 return;
             }
             checkJoined("back");
             edict_t* p1 = playerOf(slotOf(1));
-            if(!t.dm)
+            if (!t.dm)
             {
                 check(slotOf(1) == t.slot, va("back in his old slot (%d)", slotOf(1)));
                 check(p1 && p1->v.health == 70.f && p1->v.ammo_nails == 50.f,
-                    va("back with his things (health %.0f, nails %.0f)", p1 ? static_cast<double>(p1->v.health) : -1.0,
-                        p1 ? static_cast<double>(p1->v.ammo_nails) : -1.0));
+                      va("back with his things (health %.0f, nails %.0f)",
+                         p1 ? static_cast<double>(p1->v.health) : -1.0,
+                         p1 ? static_cast<double>(p1->v.ammo_nails) : -1.0));
             }
             else
             {
                 check(p1 && p1->v.health > 0.f, "deathmatch: back, spawned again");
                 // split12: seat 1's player kills seat 2's with a weapon the obituary table lacks (the revolver)
-                edict_t* p0 = playerOf(0);
+                edict_t*              p0 = playerOf(0);
                 const progs::ServerVm vm;
-                const func_t fn = progs::findFunction("T_Damage");
-                if(!check(p0 && p1 && fn, "seat 1's player kills seat 2's (T_Damage, the revolver's)"))
+                const func_t          fn = progs::findFunction("T_Damage");
+                if (!check(p0 && p1 && fn, "seat 1's player kills seat 2's (T_Damage, the revolver's)"))
                 {
                     finish();
                     return;
                 }
-                const float weaponWas = p0->v.weapon;
-                p0->v.weapon = WID_REVOLVER;
-                t.obitTap = true;
+                const float weaponWas  = p0->v.weapon;
+                p0->v.weapon           = WID_REVOLVER;
+                t.obitTap              = true;
                 pr_global_struct->time = qcvm->time;
                 pr_global_struct->self = EDICT_TO_PROG(p1);
-                G_INT(OFS_PARM0) = EDICT_TO_PROG(p1);
-                G_INT(OFS_PARM1) = EDICT_TO_PROG(p0);
-                G_INT(OFS_PARM2) = EDICT_TO_PROG(p0);
-                G_FLOAT(OFS_PARM3) = 1000.f;
+                G_INT(OFS_PARM0)       = EDICT_TO_PROG(p1);
+                G_INT(OFS_PARM1)       = EDICT_TO_PROG(p0);
+                G_INT(OFS_PARM2)       = EDICT_TO_PROG(p0);
+                G_FLOAT(OFS_PARM3)     = 1000.f;
                 PR_ExecuteProgram(fn);
                 p0->v.weapon = weaponWas;
                 go(Step::WaitObituary);
@@ -523,24 +543,24 @@ void testFrame()
             edict_t* exit = nullptr;
             {
                 const progs::ServerVm vm;
-                for(int i = 1; i < qcvm->num_edicts && !exit; i++)
+                for (int i = 1; i < qcvm->num_edicts && !exit; i++)
                 {
                     edict_t* e = EDICT_NUM(i);
-                    if(!e->free && !ZA_STRCMP(PR_GetString(e->v.classname), "trigger_changelevel"))
+                    if (!e->free && !ZA_STRCMP(PR_GetString(e->v.classname), "trigger_changelevel"))
                     {
                         exit = e;
                     }
                 }
-                if(exit && p1)
+                if (exit && p1)
                 {
-                    for(int k = 0; k < 3; k++)
+                    for (int k = 0; k < 3; k++)
                     {
                         p1->v.origin[k] = (exit->v.absmin[k] + exit->v.absmax[k]) * 0.5f;
                     }
                     SV_LinkEdict(p1, false);
                 }
             }
-            if(!check(exit && p1, "the level's exit found, seat 2's player put in it"))
+            if (!check(exit && p1, "the level's exit found, seat 2's player put in it"))
             {
                 finish();
                 return;
@@ -551,21 +571,21 @@ void testFrame()
         }
         case Step::WaitObituary:
             // (both seats' clients read the same frame's messages: 36 frames after the first line, a second would be in)
-            if(t.obitSeen == 0 || t.frames - t.obitFrame < 36)
+            if (t.obitSeen == 0 || t.frames - t.obitFrame < 36)
             {
                 return;
             }
             t.obitTap = false;
             check(t.obitSeen == 1, va("the obituary printed once in the shared console (%d times)", t.obitSeen));
             check(ZA_STRSTR(t.obitText, "player 2 was killed by player") && ZA_STRSTR(t.obitText, "Revolver"),
-                va("the obituary names both and the weapon: \"%s\"", t.obitText));
+                  va("the obituary names both and the weapon: \"%s\"", t.obitText));
             finish();
             return;
         case Step::WaitIntermission:
         {
             const clientseat_t* n0 = CL_SeatNetIfMade(0);
             const clientseat_t* n1 = CL_SeatNetIfMade(1);
-            if(!n0 || !n1 || !n0->cstate.intermission || !n1->cstate.intermission)
+            if (!n0 || !n1 || !n0->cstate.intermission || !n1->cstate.intermission)
             {
                 return;
             }
@@ -578,18 +598,18 @@ void testFrame()
         case Step::PlayNewMap:
         {
             // Every frame from the exit on: each seat's client has no world or the server's (the old one was freed)
-            for(int s = 0; s < 2; s++)
+            for (int s = 0; s < 2; s++)
             {
                 const clientseat_t* n = CL_SeatNetIfMade(s);
-                if(n && n->cstate.worldmodel && (!sv.active || n->cstate.worldmodel != sv.worldmodel))
+                if (n && n->cstate.worldmodel && (!sv.active || n->cstate.worldmodel != sv.worldmodel))
                 {
                     t.staleWorld++;
                     t.staleSeat = t.staleSeat < 0 ? s : t.staleSeat;
                 }
             }
-            if(t.step == Step::WaitNewMap)
+            if (t.step == Step::WaitNewMap)
             {
-                if(!sv.active || !ZA_STRCMP(sv.name, t.fromMap) || !signedOn(0) || !signedOn(1))
+                if (!sv.active || !ZA_STRCMP(sv.name, t.fromMap) || !signedOn(0) || !signedOn(1))
                 {
                     return;
                 }
@@ -598,16 +618,18 @@ void testFrame()
                 go(Step::PlayNewMap);
                 return;
             }
-            if(t.frames < 72)
+            if (t.frames < 72)
             {
                 return;
             }
             edict_t* p0 = playerOf(0);
             edict_t* p1 = playerOf(slotOf(1));
             check(p0 && p1 && p0->v.health > 0.f && p1->v.health > 0.f && slotOf(1) > 0,
-                va("both play the new map (seat 2 in slot %d)", slotOf(1)));
-            check(t.staleWorld == 0, va("no seat's client on the old (freed) world after the exit (%d frames, seat %d)",
-                t.staleWorld, t.staleSeat + 1));
+                  va("both play the new map (seat 2 in slot %d)", slotOf(1)));
+            check(t.staleWorld == 0,
+                  va("no seat's client on the old (freed) world after the exit (%d frames, seat %d)",
+                     t.staleWorld,
+                     t.staleSeat + 1));
             finish();
             return;
         }
@@ -628,24 +650,24 @@ void playTest_f()
 void playTestPrint(const char* text)
 {
     PlayTest& t = playTest;
-    if(!t.obitTap)
+    if (!t.obitTap)
     {
         return;
     }
-    for(const char* p = text; *p; p++)
+    for (const char* p = text; *p; p++)
     {
-        if(*p != '\n' && t.tapLen < static_cast<int>(sizeof(t.tapLine)) - 1)
+        if (*p != '\n' && t.tapLen < static_cast<int>(sizeof(t.tapLine)) - 1)
         {
             t.tapLine[t.tapLen++] = *p;
             continue;
         }
-        if(*p != '\n')
+        if (*p != '\n')
         {
             continue;
         }
         t.tapLine[t.tapLen] = 0;
-        t.tapLen = 0;
-        if(ZA_STRSTR(t.tapLine, "was killed by"))
+        t.tapLen            = 0;
+        if (ZA_STRSTR(t.tapLine, "was killed by"))
         {
             t.obitFrame = t.obitSeen++ ? t.obitFrame : t.frames;
             q_strlcpy(t.obitText, t.tapLine, sizeof(t.obitText));
@@ -671,10 +693,10 @@ void deskFrame()
 {
     deskJoinLeave();
     const bool flat = deskSeat() > 0;
-    if(flat != deskWindow.flat)
+    if (flat != deskWindow.flat)
     {
         deskWindow.flat = flat;
-        if(host_initialized && !flatplay::flagGiven())
+        if (host_initialized && !flatplay::flagGiven())
         {
             GL_DeleteFrameBuffers(); // (phase 2: the desk seat's view takes the flat targets: float depth, its tone)
             GL_CreateFrameBuffers();
@@ -685,30 +707,32 @@ void deskFrame()
 
 static void deskJoinLeave()
 {
-    const int d = deskJoined();
+    const int  d    = deskJoined();
     const bool want = vr_coop_flatseat.value != 0.f && headsetUp();
-    if(!want)
+    if (!want)
     {
-        if(d > 0)
+        if (d > 0)
         {
             leave(d);
             Con_Printf("Local co-op: the flat-screen player leaves\n");
         }
         return;
     }
-    if(d > 0 || !localGameInPlay() || svs.maxclients <= 1 || freeSlots() < 1)
+    if (d > 0 || !localGameInPlay() || svs.maxclients <= 1 || freeSlots() < 1)
     {
         return; // (in already, or no local multiplayer game with room yet: it joins when there is one)
     }
     const int s = freeSeat();
-    if(s < 0 || !join(s, -1))
+    if (s < 0 || !join(s, -1))
     {
         return;
     }
     setDesk(s);
     Key_SeatCopyBindings(s, 0);
-    Con_Printf("Local co-op: the flat-screen player joins as player %d (keyboard, mouse and controllers on the desktop "
-               "window; the headset's controllers stay player 1's)\n", s + 1);
+    Con_Printf(
+        "Local co-op: the flat-screen player joins as player %d (keyboard, mouse and controllers on the desktop "
+        "window; the headset's controllers stay player 1's)\n",
+        s + 1);
 }
 
 int serverSlot(const int s)
@@ -729,9 +753,9 @@ void leaveSeat(const int s)
 
 int seatOfPad(const int pad)
 {
-    for(int s = 1; s < maxSeats; s++)
+    for (int s = 1; s < maxSeats; s++)
     {
-        if(plays(s) && padOf(s) == pad)
+        if (plays(s) && padOf(s) == pad)
         {
             return s;
         }
@@ -756,12 +780,12 @@ void registerPlayCommands()
 extern "C" void VR_SeatDropIn(const int pad)
 {
     using namespace qvr::seat;
-    if(VR_IsActive() || seatOfPad(pad) > 0)
+    if (VR_IsActive() || seatOfPad(pad) > 0)
     {
         return; // (splitscreen is flatscreen play's; a pad in a seat already drives it)
     }
     const int s = joinPad(pad);
-    if(s > 0)
+    if (s > 0)
     {
         Con_Printf("Controller %d joins as seat %d\n", pad + 1, s + 1);
     }
@@ -773,29 +797,29 @@ extern "C" void CL_SeatFrame()
 {
     using namespace qvr::seat;
     deskFrame(); // (mixedseats: vr_coop_flatseat's desk seat in or out)
-    for(int s = 1; s < maxSeats; s++)
+    for (int s = 1; s < maxSeats; s++)
     {
-        if(!plays(s))
+        if (!plays(s))
         {
             continue;
         }
-        const clientseat_t* n = CL_SeatNetIfMade(s);
-        const bool connected = n && n->cstatic.state == ca_connected;
+        const clientseat_t* n         = CL_SeatNetIfMade(s);
+        const bool          connected = n && n->cstatic.state == ca_connected;
         // (the local game ended, or the server closed its side of the seat's loopback: a new map, a load)
-        if(connected && (!sv.active || !n->loopserver))
+        if (connected && (!sv.active || !n->loopserver))
         {
             const Scope in(at(s));
             CL_SeatDisconnect(); // (the local game ended: the next one is joined)
         }
-        else if(!connected && localGameInPlay())
+        else if (!connected && localGameInPlay())
         {
-            if(svs.maxclients <= 1 || freeSlots() < 1)
+            if (svs.maxclients <= 1 || freeSlots() < 1)
             {
-                if(M_Splitscreen_Open())
+                if (M_Splitscreen_Open())
                 {
                     continue; // (the join screen up over a game with no room: its seats wait for the game it starts)
                 }
-                if(!joins.toldFull[s])
+                if (!joins.toldFull[s])
                 {
                     Con_Printf("seat %d: no room in this game (maxplayers %d): it leaves\n", s + 1, svs.maxclients);
                 }
@@ -807,23 +831,23 @@ extern "C" void CL_SeatFrame()
             CL_SeatConnectLocal();
         }
     }
-    if(playTest.step != Step::Off)
+    if (playTest.step != Step::Off)
     {
         testFrame();
     }
     renderTestFrame();
-    viewTestFrame(); // splitview
+    viewTestFrame();              // splitview
     ::qvr::flatfeet::testFrame(); // flatfeet
     VR_MenuSeatNote(); // splitopts: a menu the frame's code opened is seat 1's (keys and commands note their own)
     menuTestFrame();
-    bindTestFrame(); // split20
-    split21TestFrame(); // split21
+    bindTestFrame();      // split20
+    split21TestFrame();   // split21
     padLabelsTestFrame(); // split21 labels
-    lookTestFrame(); // splitmenu
-    optsTestFrame(); // splitopts
-    menuPadTestFrame(); // splitmenu2
-    syncTestFrame(); // splitsync
-    localTestFrame(); // seatlocal
-    mixedTestFrame(); // mixedseats
+    lookTestFrame();      // splitmenu
+    optsTestFrame();      // splitopts
+    menuPadTestFrame();   // splitmenu2
+    syncTestFrame();      // splitsync
+    localTestFrame();     // seatlocal
+    mixedTestFrame();     // mixedseats
     joinTestFrame();
 }

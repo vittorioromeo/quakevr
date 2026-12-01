@@ -54,17 +54,23 @@ namespace
 
 za::Atomic<bool> enabled{false};
 za::Atomic<bool> forgetAsked{false}; // VR_FileCacheForget from another thread
-za::ThreadId owner; // the main thread: VR_FileCacheEnable's first caller (VR_TimeStart, before any other thread)
+za::ThreadId     owner; // the main thread: VR_FileCacheEnable's first caller (VR_TimeStart, before any other thread)
 // By name; looked up by a view of a stack buffer (a transparent hash): no za::String made a lookup (48 K a big map's load).
 struct NameHash
 {
     using is_transparent = void;
-    [[nodiscard]] za::U64 operator()(za::StringView s) const { return ankerl::unordered_dense::hash<za::StringView>{}(s); }
+    [[nodiscard]] za::U64 operator()(za::StringView s) const
+    {
+        return ankerl::unordered_dense::hash<za::StringView>{}(s);
+    }
 };
 struct NameEqual
 {
     using is_transparent = void;
-    [[nodiscard]] bool operator()(za::StringView a, za::StringView b) const { return a == b; }
+    [[nodiscard]] bool operator()(za::StringView a, za::StringView b) const
+    {
+        return a == b;
+    }
 };
 using Names = ankerl::unordered_dense::set<za::String, NameHash, NameEqual>;
 
@@ -72,8 +78,8 @@ using Names = ankerl::unordered_dense::set<za::String, NameHash, NameEqual>;
 // its device and inode).
 struct DirId
 {
-    za::U64 volume{0};
-    za::U64 index{0};
+    za::U64            volume{0};
+    za::U64            index{0};
     [[nodiscard]] bool operator==(const DirId&) const = default;
 };
 
@@ -83,7 +89,7 @@ struct Listing
     Names files;
     Names stems; // the files' names without their extensions (before the last '.'; VR_FileCacheHasStem)
     DirId id;
-    bool known{false};
+    bool  known{false};
 };
 ankerl::unordered_dense::map<za::String, Listing, NameHash, NameEqual> dirs; // by its name as looked up (folded)
 
@@ -92,11 +98,11 @@ ankerl::unordered_dense::map<za::String, Listing, NameHash, NameEqual> dirs; // 
 // them misses). A file written (anywhere, on any thread: a cache's too) forgets the names it may be found as
 // (forgetMisses); every listing forgotten forgets them all, and so do the search paths or the folders a lookup skips
 // changing (VR_FileCacheSearchChanged).
-Names misses;
+Names            misses;
 za::Atomic<bool> missesForgetAsked{false}; // VR_FileCacheSearchChanged from another thread
-za::U64 window = 1;       // VR_FileCacheWindow: new at each enable and each time every listing goes (main thread)
-za::U64 missesEpoch = 0;  // bumped as they are forgotten: a miss looked up before is not noted after (VR_FileCacheMissNote)
-za::U64 lookupEpoch = 0;  // ... the epoch the lookup being made started in (VR_FileCacheMissKnown)
+za::U64          window = 1; // VR_FileCacheWindow: new at each enable and each time every listing goes (main thread)
+za::U64 missesEpoch = 0; // bumped as they are forgotten: a miss looked up before is not noted after (VR_FileCacheMissNote)
+za::U64 lookupEpoch = 0; // ... the epoch the lookup being made started in (VR_FileCacheMissKnown)
 
 void clearMisses()
 {
@@ -112,19 +118,19 @@ void clearMisses()
 struct Kept
 {
     decltype(dirs) dirs;
-    Names misses;
-    bool valid{false};
+    Names          misses;
+    bool           valid{false};
 };
-Kept kept;
+Kept             kept;
 za::Atomic<bool> keptValid{false};
-bool derivedOn = false; // the kept window open for a derived model's load (VR_FileCacheDerived)
+bool             derivedOn = false; // the kept window open for a derived model's load (VR_FileCacheDerived)
 
 template <typename T>
 void swapMoved(T& a, T& b)
 {
     T t = ZA_MOVE(a);
-    a = ZA_MOVE(b);
-    b = ZA_MOVE(t);
+    a   = ZA_MOVE(b);
+    b   = ZA_MOVE(t);
 }
 
 // The kept ones into the window's state and back (dirs and misses are empty outside a window).
@@ -144,24 +150,24 @@ void dropKept()
 // files' paths (folded: forgetMisses).
 struct Pending
 {
-    za::AtomicMutex lock;
-    za::Vector<DirId> ids;
+    za::AtomicMutex        lock;
+    za::Vector<DirId>      ids;
     za::Vector<za::String> paths;
 };
 Pending pending;
 
 // The folders lookups look in (each loose search path, each pak's own folder), by identity (DirId): a file written
 // outside all of them can't be any lookup's file, and forgets nothing. The derived-data cache's files (<basedir>/cache,
-// or vr_cache_dir: hundreds written by the workers while a map's first load runs) used to forget, each, every listing of
-// a folder that wasn't there and the misses the file might have been (a scan of every miss on the main thread): 0.5-0.9 s
-// of a map's first load (loadjobs, 2026-11-07). Added to by the main thread (addRoots: each window's start, each change
-// of the search paths, each VR_FileCacheForget), never taken from (a superset is safe); read by any thread, locked.
-// `listed`: every folder a listing was made of, by identity (listing(): a junction inside a search path is its target's),
-// so a file written through a junction's target (D:\maps\x.bsp for id1/maps -> D:\maps), which no root's name walk
-// reaches, still forgets that listing. Added to the same way.
+// or vr_cache_dir: hundreds written by the workers while a map's first load runs) used to forget, each, every listing
+// of a folder that wasn't there and the misses the file might have been (a scan of every miss on the main thread):
+// 0.5-0.9 s of a map's first load (loadjobs, 2026-11-07). Added to by the main thread (addRoots: each window's start,
+// each change of the search paths, each VR_FileCacheForget), never taken from (a superset is safe); read by any thread,
+// locked. `listed`: every folder a listing was made of, by identity (listing(): a junction inside a search path is its
+// target's), so a file written through a junction's target (D:\maps\x.bsp for id1/maps -> D:\maps), which no root's
+// name walk reaches, still forgets that listing. Added to the same way.
 struct Roots
 {
-    za::AtomicMutex lock;
+    za::AtomicMutex   lock;
     za::Vector<DirId> ids;
     za::Vector<DirId> listed;
 };
@@ -175,15 +181,15 @@ constexpr bool caseInsensitive = false;
 
 void fold(char* s, za::SizeT length)
 {
-    if(caseInsensitive)
+    if (caseInsensitive)
     {
-        for(char* c = s; c != s + length; c++)
+        for (char* c = s; c != s + length; c++)
         {
-            if(*c >= 'A' && *c <= 'Z')
+            if (*c >= 'A' && *c <= 'Z')
             {
                 *c = static_cast<char>(*c - 'A' + 'a');
             }
-            else if(*c == '\\')
+            else if (*c == '\\')
             {
                 *c = '/';
             }
@@ -199,17 +205,17 @@ void fold(za::String& s)
 // The identity of the directory `dir` (UTF-8; "": the current one): false if it isn't opened (not there).
 [[nodiscard]] bool dirIdentity(const char* dir, DirId& out)
 {
-    if(!*dir)
+    if (!*dir)
     {
         dir = ".";
     }
     qvr::plat::FileIdentity id;
-    if(!qvr::plat::fileIdentity(dir, id) || !id.directory)
+    if (!qvr::plat::fileIdentity(dir, id) || !id.directory)
     {
         return false;
     }
     out.volume = id.volume;
-    out.index = id.index;
+    out.index  = id.index;
     return true;
 }
 
@@ -218,17 +224,17 @@ void fold(za::String& s)
 [[nodiscard]] bool parentOf(const char* path, char (&out)[MAX_OSPATH])
 {
     const za::SizeT length = ZA_STRLEN(path);
-    if(length >= sizeof(out))
+    if (length >= sizeof(out))
     {
         return false;
     }
     za::SizeT name = length; // where the name after the last separator starts
-    while(name > 0 && path[name - 1] != '/' && path[name - 1] != '\\')
+    while (name > 0 && path[name - 1] != '/' && path[name - 1] != '\\')
     {
         name--;
     }
     za::SizeT end = name > 0 ? name - 1 : 0; // the separator dropped...
-    if(name > 0 && (end == 0 || path[end - 1] == ':'))
+    if (name > 0 && (end == 0 || path[end - 1] == ':'))
     {
         end = name; // ... but a root's kept
     }
@@ -243,30 +249,30 @@ void fold(za::String& s)
 {
     out = path;
     fold(out);
-    if(!caseInsensitive)
+    if (!caseInsensitive)
     {
-        for(char& c : out)
+        for (char& c : out)
         {
             c = c == '\\' ? '/' : c;
         }
     }
     za::String clean;
-    za::SizeT start = 0;
-    while(start <= out.size())
+    za::SizeT  start = 0;
+    while (start <= out.size())
     {
         za::SizeT end = start;
-        while(end < out.size() && out[end] != '/')
+        while (end < out.size() && out[end] != '/')
         {
             end++;
         }
         const za::StringView level = za::StringView{out}.substrByPosLen(start, end - start);
-        if(level == "..")
+        if (level == "..")
         {
             return false;
         }
-        if(start == 0 || (!level.empty() && level != "."))
+        if (start == 0 || (!level.empty() && level != "."))
         {
-            if(start != 0)
+            if (start != 0)
             {
                 clean += '/';
             }
@@ -286,19 +292,21 @@ void fold(za::String& s)
 void forgetMisses(za::StringView path)
 {
     missesEpoch++; // (a lookup made meanwhile is not noted: it may have missed the file)
-    if(path.empty())
+    if (path.empty())
     {
         misses.clear();
         return;
     }
     char name[MAX_OSPATH];
-    erase_if(misses, [&](const za::String& miss) {
+    erase_if(misses,
+             [&](const za::String& miss)
+    {
         const za::StringView m{miss};
-        if(m.empty() || m.contains("./") || m.contains("//") || m.contains('\\') || m.startsWith('/') || m.endsWith('.'))
+        if (m.empty() || m.contains("./") || m.contains("//") || m.contains('\\') || m.startsWith('/') || m.endsWith('.'))
         {
             return true; // (a name spelt another way than missPath's: forgotten, whatever was written)
         }
-        if(miss.size() > path.size())
+        if (miss.size() > path.size())
         {
             return false;
         }
@@ -321,25 +329,25 @@ void forget(const DirId& id, za::StringView path)
 void addRoots()
 {
     za::Vector<DirId> found;
-    char dir[MAX_OSPATH];
-    for(const searchpath_t* s = com_searchpaths; s; s = s->next)
+    char              dir[MAX_OSPATH];
+    for (const searchpath_t* s = com_searchpaths; s; s = s->next)
     {
-        DirId id;
+        DirId       id;
         const char* d = s->pack ? (parentOf(s->pack->filename, dir) ? dir : nullptr) : s->filename;
-        if(d && dirIdentity(d, id))
+        if (d && dirIdentity(d, id))
         {
             found.pushBack(id);
         }
     }
     za::LockGuard guard{roots.lock};
-    for(const DirId& id : found)
+    for (const DirId& id : found)
     {
         bool have = false;
-        for(const DirId& r : roots.ids)
+        for (const DirId& r : roots.ids)
         {
             have = have || r == id;
         }
-        if(!have)
+        if (!have)
         {
             roots.ids.pushBack(id);
         }
@@ -352,45 +360,45 @@ void addRoots()
 [[nodiscard]] bool underRoots(const char* dir)
 {
     char cur[MAX_OSPATH], up[MAX_OSPATH];
-    if(q_strlcpy(cur, dir, sizeof(cur)) >= sizeof(cur))
+    if (q_strlcpy(cur, dir, sizeof(cur)) >= sizeof(cur))
     {
         return true;
     }
     {
         za::LockGuard guard{roots.lock};
-        if(roots.ids.empty())
+        if (roots.ids.empty())
         {
             return true;
         }
     }
-    for(int depth = 0; depth < 64; depth++)
+    for (int depth = 0; depth < 64; depth++)
     {
         DirId id;
-        if(!*cur || !dirIdentity(cur, id))
+        if (!*cur || !dirIdentity(cur, id))
         {
             return true;
         }
         {
             za::LockGuard guard{roots.lock};
-            for(const DirId& r : roots.ids)
+            for (const DirId& r : roots.ids)
             {
-                if(r == id)
+                if (r == id)
                 {
                     return true;
                 }
             }
-            if(depth == 0) // (the written file's own folder: a listed one, reached through a junction)
+            if (depth == 0) // (the written file's own folder: a listed one, reached through a junction)
             {
-                for(const DirId& r : roots.listed)
+                for (const DirId& r : roots.listed)
                 {
-                    if(r == id)
+                    if (r == id)
                     {
                         return true;
                     }
                 }
             }
         }
-        if(!parentOf(cur, up) || !ZA_STRCMP(up, cur))
+        if (!parentOf(cur, up) || !ZA_STRCMP(up, cur))
         {
             return false; // (the volume's root, not a root's folder nor in one)
         }
@@ -405,12 +413,12 @@ void takePendingRun();
 void takePending()
 {
     const bool onKept = !enabled.loadSeqCst() && kept.valid;
-    if(onKept)
+    if (onKept)
     {
         swapKept();
     }
     takePendingRun();
-    if(onKept)
+    if (onKept)
     {
         swapKept();
     }
@@ -418,33 +426,33 @@ void takePending()
 
 void takePendingRun()
 {
-    if(missesForgetAsked.exchangeSeqCst(false))
+    if (missesForgetAsked.exchangeSeqCst(false))
     {
         clearMisses();
     }
-    if(forgetAsked.exchangeSeqCst(false))
+    if (forgetAsked.exchangeSeqCst(false))
     {
         addRoots(); // (a folder made: maybe a search path's, not there before)
         dirs.clear();
         clearMisses();
         window++;
-        if(!enabled.loadSeqCst() || derivedOn)
+        if (!enabled.loadSeqCst() || derivedOn)
         {
             dropKept(); // (swapped back empty)
         }
     }
-    za::Vector<DirId> ids;
+    za::Vector<DirId>      ids;
     za::Vector<za::String> paths;
     {
         za::LockGuard guard{pending.lock};
-        if(pending.ids.empty())
+        if (pending.ids.empty())
         {
             return;
         }
         ids.swap(pending.ids);
         paths.swap(pending.paths);
     }
-    for(za::SizeT i = 0; i < ids.size(); i++)
+    for (za::SizeT i = 0; i < ids.size(); i++)
     {
         forget(ids[i], i < paths.size() ? za::StringView{paths[i]} : za::StringView{});
     }
@@ -453,36 +461,36 @@ void takePendingRun()
 const Listing& listing(za::StringView dir)
 {
     const auto it = dirs.find(dir);
-    if(it != dirs.end())
+    if (it != dirs.end())
     {
         return it->second;
     }
     QVR_TRACY_SCOPE(tracyScope, "File system probe: folder listed");
     const za::String key{dir};
-    Listing& l = dirs[key];
+    Listing&         l = dirs[key];
     // (who it is before what is in it: a file made in between is forgotten with it, not missed)
     l.known = dirIdentity(key.cStr(), l.id);
-    if(l.known)
+    if (l.known)
     {
         za::LockGuard guard{roots.lock};
-        bool have = false;
-        for(const DirId& r : roots.listed)
+        bool          have = false;
+        for (const DirId& r : roots.listed)
         {
             have = have || r == l.id;
         }
-        if(!have)
+        if (!have)
         {
             roots.listed.pushBack(l.id);
         }
     }
-    for(findfile_t* f = Sys_FindFirst(key.cStr(), nullptr); f; f = Sys_FindNext(f))
+    for (findfile_t* f = Sys_FindFirst(key.cStr(), nullptr); f; f = Sys_FindNext(f))
     {
-        if(!(f->attribs & FA_DIRECTORY))
+        if (!(f->attribs & FA_DIRECTORY))
         {
             za::String name = f->name;
             fold(name);
             const za::SizeT dot = za::StringView{name}.findLastOf('.');
-            if(dot != za::StringView::nPos)
+            if (dot != za::StringView::nPos)
             {
                 l.stems.insert(za::String{za::StringView{name}.substrByPosLen(0, dot)});
             }
@@ -496,26 +504,26 @@ const Listing& listing(za::StringView dir)
 
 extern "C" void VR_FileCacheEnable(int on)
 {
-    if(owner == za::ThreadId{})
+    if (owner == za::ThreadId{})
     {
         owner = za::ThisThread::getId();
     }
     takePending(); // (what other threads asked, of the state as it is; all listed afresh from now on)
-    if(za::ThisThread::getId() == owner)
+    if (za::ThisThread::getId() == owner)
     {
         addRoots();
     }
     const bool was = enabled.loadSeqCst();
     enabled.storeSeqCst(on != 0);
-    if(on)
+    if (on)
     {
         dropKept(); // (the new window's are kept when it closes)
     }
-    else if(was && za::ThisThread::getId() == owner)
+    else if (was && za::ThisThread::getId() == owner)
     {
-        kept.dirs = ZA_MOVE(dirs);
+        kept.dirs   = ZA_MOVE(dirs);
         kept.misses = ZA_MOVE(misses);
-        kept.valid = true;
+        kept.valid  = true;
         keptValid.storeSeqCst(true);
         derivedOn = false;
     }
@@ -526,18 +534,18 @@ extern "C" void VR_FileCacheEnable(int on)
 
 extern "C" void VR_FileCacheDerived(int on)
 {
-    if(za::ThisThread::getId() != owner)
+    if (za::ThisThread::getId() != owner)
     {
         return;
     }
-    if(on)
+    if (on)
     {
-        if(derivedOn || enabled.loadSeqCst())
+        if (derivedOn || enabled.loadSeqCst())
         {
             return; // (a window open: a map's load)
         }
         takePending();
-        if(!kept.valid)
+        if (!kept.valid)
         {
             return;
         }
@@ -545,7 +553,7 @@ extern "C" void VR_FileCacheDerived(int on)
         enabled.storeSeqCst(true);
         derivedOn = true;
     }
-    else if(derivedOn)
+    else if (derivedOn)
     {
         takePending();
         enabled.storeSeqCst(false);
@@ -558,7 +566,7 @@ extern "C" void VR_FileCacheDerived(int on)
 
 extern "C" unsigned long long VR_FileCacheWindow()
 {
-    if(!enabled.loadSeqCst() || za::ThisThread::getId() != owner)
+    if (!enabled.loadSeqCst() || za::ThisThread::getId() != owner)
     {
         return 0;
     }
@@ -573,16 +581,16 @@ extern "C" int VR_FileCacheEnabled()
 
 extern "C" void VR_FileCacheForget()
 {
-    if(za::ThisThread::getId() != owner)
+    if (za::ThisThread::getId() != owner)
     {
         forgetAsked.storeSeqCst(true); // a file written on another thread (a background save, an add-on's install): the main
-        return;             // thread's next lookup forgets the listings
+        return;                        // thread's next lookup forgets the listings
     }
     addRoots(); // (a folder made: maybe a search path's, not there before)
     dirs.clear();
     clearMisses();
     window++;
-    if(!enabled.loadSeqCst() || derivedOn)
+    if (!enabled.loadSeqCst() || derivedOn)
     {
         dropKept();
     }
@@ -590,7 +598,7 @@ extern "C" void VR_FileCacheForget()
 
 extern "C" void VR_FileCacheSearchChanged()
 {
-    if(za::ThisThread::getId() != owner)
+    if (za::ThisThread::getId() != owner)
     {
         missesForgetAsked.storeSeqCst(true);
         return;
@@ -602,7 +610,7 @@ extern "C" void VR_FileCacheSearchChanged()
 
 extern "C" int VR_FileCacheMissKnown(const char* name)
 {
-    if(!enabled.loadSeqCst() || za::ThisThread::getId() != owner)
+    if (!enabled.loadSeqCst() || za::ThisThread::getId() != owner)
     {
         return 0;
     }
@@ -613,12 +621,12 @@ extern "C" int VR_FileCacheMissKnown(const char* name)
 
 extern "C" void VR_FileCacheMissNote(const char* name)
 {
-    if(!enabled.loadSeqCst() || za::ThisThread::getId() != owner)
+    if (!enabled.loadSeqCst() || za::ThisThread::getId() != owner)
     {
         return;
     }
     takePending(); // (a write meanwhile, on another thread: this miss may be older than it, not noted)
-    if(lookupEpoch == missesEpoch)
+    if (lookupEpoch == missesEpoch)
     {
         misses.insert(za::String{name});
     }
@@ -626,27 +634,27 @@ extern "C" void VR_FileCacheMissNote(const char* name)
 
 extern "C" void VR_FileCacheForgetFile(const char* path)
 {
-    if(!enabled.loadSeqCst() && !keptValid.loadSeqCst())
+    if (!enabled.loadSeqCst() && !keptValid.loadSeqCst())
     {
         return; // (none listed: VR_FileCacheEnable starts afresh, after this file's change)
     }
-    char dir[MAX_OSPATH];
+    char  dir[MAX_OSPATH];
     DirId id;
-    if(!path || !parentOf(path, dir) || !dirIdentity(dir, id))
+    if (!path || !parentOf(path, dir) || !dirIdentity(dir, id))
     {
         VR_FileCacheForget();
         return;
     }
-    if(!underRoots(dir))
+    if (!underRoots(dir))
     {
         return; // (no lookup's: the derived-data cache's files, written by the workers while a map loads)
     }
     za::String folded;
-    if(!missPath(path, folded))
+    if (!missPath(path, folded))
     {
         folded.clear(); // (every miss forgotten)
     }
-    if(za::ThisThread::getId() != owner)
+    if (za::ThisThread::getId() != owner)
     {
         za::LockGuard guard{pending.lock};
         pending.ids.pushBack(id);
@@ -654,12 +662,12 @@ extern "C" void VR_FileCacheForgetFile(const char* path)
         return;
     }
     const bool onKept = !enabled.loadSeqCst() && kept.valid; // (the kept ones', outside a window)
-    if(onKept)
+    if (onKept)
     {
         swapKept();
     }
     forget(id, folded);
-    if(onKept)
+    if (onKept)
     {
         swapKept();
     }
@@ -667,13 +675,13 @@ extern "C" void VR_FileCacheForgetFile(const char* path)
 
 extern "C" void VR_FileCacheForgetMoved(const char* from, const char* to)
 {
-    if(!enabled.loadSeqCst() && !keptValid.loadSeqCst())
+    if (!enabled.loadSeqCst() && !keptValid.loadSeqCst())
     {
         return;
     }
     // A file's move: its old directory and its new one. A directory's (or not known): every listing (those of the
     // directories in it too).
-    if(!from || !to || Sys_FileType(to) != FS_ENT_FILE)
+    if (!from || !to || Sys_FileType(to) != FS_ENT_FILE)
     {
         VR_FileCacheForget();
         return;
@@ -688,36 +696,36 @@ namespace
 // VR_FileCacheHas (`stem` false) and VR_FileCacheHasStem (true).
 [[nodiscard]] int hasName(const char* path, bool stem)
 {
-    if(!enabled.loadSeqCst() || za::ThisThread::getId() != owner)
+    if (!enabled.loadSeqCst() || za::ThisThread::getId() != owner)
     {
         return -1;
     }
     takePending();
     // Only plain names: no directory walks, nothing past ASCII (whose case folding the file system does its own way).
-    for(const char* p = path; *p; p++)
+    for (const char* p = path; *p; p++)
     {
-        if(static_cast<unsigned char>(*p) >= 0x80 || (p[0] == '.' && p[1] == '.'))
+        if (static_cast<unsigned char>(*p) >= 0x80 || (p[0] == '.' && p[1] == '.'))
         {
             return -1;
         }
     }
     // (folded in a buffer on the stack: a lookup makes no string; a longer path is the file system's to answer)
-    char full[MAX_OSPATH];
+    char            full[MAX_OSPATH];
     const za::SizeT length = ZA_STRLEN(path);
-    if(length >= sizeof(full))
+    if (length >= sizeof(full))
     {
         return -1;
     }
     ZA_MEMCPY(full, path, length + 1);
     fold(full, length);
     const za::StringView view{full, length};
-    const za::SizeT slash = view.findLastOf("/\\");
-    if(slash == za::StringView::nPos || slash + 1 == length)
+    const za::SizeT      slash = view.findLastOf("/\\");
+    if (slash == za::StringView::nPos || slash + 1 == length)
     {
         return -1;
     }
-    const Listing& l = listing(view.substrByPosLen(0, slash));
-    const Names& names = stem ? l.stems : l.files;
+    const Listing& l     = listing(view.substrByPosLen(0, slash));
+    const Names&   names = stem ? l.stems : l.files;
     return names.find(view.substrByPosLen(slash + 1)) != names.end() ? 1 : 0;
 }
 
@@ -743,40 +751,44 @@ namespace
 // listing of another directory kept when a file is written. Prints each failure and "fscache test: N passed, M failed".
 void testCommand()
 {
-    int passed = 0, failed = 0;
-    const auto check = [&](bool ok, const char* what) {
+    int        passed = 0, failed = 0;
+    const auto check = [&](bool ok, const char* what)
+    {
         ok ? passed++ : failed++;
-        if(!ok)
+        if (!ok)
         {
             Con_Printf("fscache test FAILED: %s\n", what);
         }
     };
-    const bool wasEnabled = enabled.loadSeqCst();
-    const za::String root = za::String{com_gamedir} + "/fscache_test";
-    const za::String other = root + "/other";
+    const bool       wasEnabled = enabled.loadSeqCst();
+    const za::String root       = za::String{com_gamedir} + "/fscache_test";
+    const za::String other      = root + "/other";
     qvr::files::removeAll(root.cStr());
     qvr::files::createDirectories(other.cStr());
     VR_FileCacheEnable(1);
 
-    const auto has = [](const za::String& p) { return VR_FileCacheHas(p.cStr()); };
-    const auto write = [](const za::String& p) {
+    const auto has   = [](const za::String& p) { return VR_FileCacheHas(p.cStr()); };
+    const auto write = [](const za::String& p)
+    {
         FILE* f = Sys_fopen(p.cStr(), "wb");
-        if(f)
+        if (f)
         {
             fputc('x', f);
             fclose(f);
         }
         return f != nullptr;
     };
-    const auto listed = [](const za::String& dir) {
+    const auto listed = [](const za::String& dir)
+    {
         za::String key = dir;
         fold(key);
         return dirs.find(za::StringView{key}) != dirs.end();
     };
     // `p` with backslashes, upper case and a "." for its last directory.
-    const auto respelt = [](const za::String& dir, const char* name) {
+    const auto respelt = [](const za::String& dir, const char* name)
+    {
         za::String out = dir + "/./" + name;
-        for(char& c : out)
+        for (char& c : out)
         {
             c = c == '/' ? '\\' : (c >= 'a' && c <= 'z' ? static_cast<char>(c - 'a' + 'A') : c);
         }
@@ -793,20 +805,21 @@ void testCommand()
     const auto miss = [](const char* name) { return misses.find(za::StringView{name, ZA_STRLEN(name)}) != misses.end(); };
     check(!COM_FileExists("fscache_test/m.tmp", nullptr) && !COM_FileExists("fscache_test/n.tmp", nullptr) &&
               miss("fscache_test/m.tmp") && miss("fscache_test/n.tmp"),
-        "misses noted");
-    check(write(respelt(root, "m.tmp")) && COM_FileExists("fscache_test/m.tmp", nullptr), "a miss written by another spelling found");
+          "misses noted");
+    check(write(respelt(root, "m.tmp")) && COM_FileExists("fscache_test/m.tmp", nullptr),
+          "a miss written by another spelling found");
     check(miss("fscache_test/n.tmp"), "another miss kept");
     check(write(other + "/n.tmp") && miss("fscache_test/n.tmp") && !COM_FileExists("fscache_test/n.tmp", nullptr),
-        "a miss kept when a file of its name is written in another directory");
+          "a miss kept when a file of its name is written in another directory");
     {
         // outside every search path's folder (the derived-data cache's): nothing forgotten (roots)
         const za::String outsideTop = qvr::files::baseCacheDir() + "/fscache_test";
-        const za::String outside = outsideTop + "/fscache_test";
+        const za::String outside    = outsideTop + "/fscache_test";
         qvr::files::createDirectories(outside.cStr()); // (folders made: every listing and miss forgotten)
         check(!COM_FileExists("fscache_test/n.tmp", nullptr) && miss("fscache_test/n.tmp") && listed(root),
-            "the miss noted again, the listing made again");
+              "the miss noted again, the listing made again");
         check(write(outside + "/n.tmp") && miss("fscache_test/n.tmp") && listed(root),
-            "a miss and a listing kept when a file of its name is written outside every search path's folder");
+              "a miss and a listing kept when a file of its name is written outside every search path's folder");
         qvr::files::removeAll(outsideTop.cStr());
     }
     check(!COM_FileExists("fscache_test/d.tmp", nullptr), "a miss of a file another thread writes");
@@ -822,12 +835,13 @@ void testCommand()
     za::Atomic<bool> done{false};
     za::Atomic<bool> offMain{false};
     {
-        qvr::jobs::Future<void> job = qvr::jobs::async([&]() {
+        qvr::jobs::Future<void> job = qvr::jobs::async([&]()
+        {
             offMain.storeSeqCst(VR_OnMainThread() == 0);
             write(root + "/d.tmp");
             done.storeSeqCst(true);
         });
-        for(int i = 0; i < 2000 && !done.loadSeqCst(); i++)
+        for (int i = 0; i < 2000 && !done.loadSeqCst(); i++)
         {
             Sys_Sleep(1);
         }
@@ -835,12 +849,12 @@ void testCommand()
     }
     check(!offMain.loadSeqCst() || has(root + "/d.tmp") == 1, "a file written on another thread found");
     check(COM_FileExists("fscache_test/d.tmp", nullptr), "a miss written on another thread found");
-    if(!offMain.loadSeqCst())
+    if (!offMain.loadSeqCst())
     {
         Con_Printf("fscache test: the job ran on the main thread (no worker took it): not a test of another thread's\n");
     }
 
-    if(Cmd_Argc() > 1)
+    if (Cmd_Argc() > 1)
     {
         const za::String alias = za::String{Cmd_Argv(1)} + "/fscache_test";
         check(has(root + "/e.tmp") == 0, "a file not written yet (alias)");

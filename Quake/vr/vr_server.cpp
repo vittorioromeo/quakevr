@@ -115,7 +115,7 @@ struct ClientBits
 {
     int previousFrame{0};
     int received{0};
-    int moves{0}; // moves read since the server's last frame (VR_MoveMerges): after the first, their bits are ORed
+    int moves{0};  // moves read since the server's last frame (VR_MoveMerges): after the first, their bits are ORed
     int merged{0}; // moves merged since he connected (server::mergedMoves)
 };
 
@@ -124,56 +124,58 @@ za::Vector<ClientBits> clientBits;
 // Per client: the latest VR move (see server::clientMove).
 struct ClientMove
 {
-    bool valid{false};
-    VrMove move;
+    bool      valid{false};
+    VrMove    move;
     glm::vec3 base{0.f}; // the player origin the hand fields are placed from (see rebaseHands)
 };
 za::Vector<ClientMove> clientMoves;
 
 // (B28) Per client slot: a guest's say, say_team and tell flood guard (QuakeWorld's fp_messages: more than talkBurst
 // messages in talkWindow seconds silences him for talkSilence; realtime): his last messages' times, a ring
-constexpr int talkBurst = 4;
-constexpr double talkWindow = 8.0;
+constexpr int    talkBurst   = 4;
+constexpr double talkWindow  = 8.0;
 constexpr double talkSilence = 10.0;
 struct TalkGuard
 {
     double times[talkBurst]{};
-    int next{0};
-    int count{0};
+    int    next{0};
+    int    count{0};
     double silentUntil{0.0};
 };
 za::Vector<TalkGuard> talkGuards;
 
 // Per client slot: his string commands' budget (VR_ClientCommandBudget; realtime). Each command takes one, cmdRate come
 // back a second, at most cmdBurst saved up: a client's own reliable state (his fists' vr_rig chunks, his palm frames,
-// preferences, avatar calibration, held poses, grab spots: each sent when it changes, the first all at once as he spawns)
-// stays far under it; a flood of them (vr_avatarcal is passed on to every client, reliably), of name or colour changes
-// or of the harness's test shots is dropped past it (review 2026-11-18, finding 9; MP_PLAN B29).
-constexpr double cmdBurst = 64.0;
-constexpr double cmdRate = 32.0;
+// preferences, avatar calibration, held poses, grab spots: each sent when it changes, the first all at once as he
+// spawns) stays far under it; a flood of them (vr_avatarcal is passed on to every client, reliably), of name or colour
+// changes or of the harness's test shots is dropped past it (review 2026-11-18, finding 9; MP_PLAN B29).
+constexpr double cmdBurst     = 64.0;
+constexpr double cmdRate      = 32.0;
 constexpr double cmdNoteEvery = 1.0; // s: the server's console told at most this often a client
 struct CommandBudget
 {
     double tokens{-1.0}; // (-1: full, a new player)
     double last{0.0};
     double least{cmdBurst}; // the fewest left after a command (how near his own state came: vr_mp_status)
-    int used{0}, dropped{0};
+    int    used{0}, dropped{0};
     double noteAt{0.0};
 };
 za::Vector<CommandBudget> commandBudgets;
 
 // Per client slot: its avatar as last sent (writeAvatars: an unchanged one waits for its keyframe); and the counts.
-constexpr int avatarMaxBytes = 520; // (2 + 2 + 1 + 12 + 8 + 2 * 47 + 8 + 2 * 7 holds + 3 + 6 * 16 holsters + 1 = 241; the guns' looks and the torch 2 * 12 + 12 + 19: 296; the worn gear 4 + 11 * 17 + 2 (the ammo pouch's rounds): 489 at most)
+constexpr int avatarMaxBytes = 520; // (2 + 2 + 1 + 12 + 8 + 2 * 47 + 8 + 2 * 7 holds + 3 + 6 * 16 holsters + 1 = 241;
+                                    // the guns' looks and the torch 2 * 12 + 12 + 19: 296; the worn gear 4 + 11 * 17 +
+                                    // 2 (the ammo pouch's rounds): 489 at most)
 struct AvatarSent
 {
     byte bytes[avatarMaxBytes]{};
-    int size{0};
-    int unsent{0}; // frames since it was last sent
+    int  size{0};
+    int  unsent{0}; // frames since it was last sent
 };
 za::Vector<AvatarSent> avatarsSent;
 struct AvatarStats
 {
-    int sent{0}, skipped{0};
+    int       sent{0}, skipped{0};
     long long bytes{0};
 };
 AvatarStats avatarStats;
@@ -181,7 +183,7 @@ AvatarStats avatarStats;
 [[nodiscard]] ClientMove* clientMoveOf(edict_t* player)
 {
     const int client = progs::clientSlot(player);
-    if(client < 0 || client >= static_cast<int>(clientMoves.size()))
+    if (client < 0 || client >= static_cast<int>(clientMoves.size()))
     {
         return nullptr;
     }
@@ -193,7 +195,7 @@ AvatarStats avatarStats;
 [[nodiscard]] sizebuf_t* clientMessage(edict_t* player)
 {
     const int client = progs::clientSlot(player);
-    if(client < 0 || !svs.clients[client].active)
+    if (client < 0 || !svs.clients[client].active)
     {
         return nullptr;
     }
@@ -219,7 +221,7 @@ template <int N>
 [[nodiscard]] int precacheCount(const char* const (&list)[N])
 {
     int count = 0;
-    while(count < N && list[count])
+    while (count < N && list[count])
     {
         count++;
     }
@@ -232,25 +234,25 @@ template <int N>
 // model drawn as nothing until its next update; the sound never heard). The repeats are harmless (the client knows it).
 struct RecentPrecache
 {
-    int subcmd{0};
-    int index{0};
+    int         subcmd{0};
+    int         index{0};
     const char* name{nullptr};
-    double until{0.0}; // (the server's time)
+    double      until{0.0}; // (the server's time)
 };
-constexpr double recentPrecacheTime = 0.5;
+constexpr double                      recentPrecacheTime = 0.5;
 za::InPlaceVector<RecentPrecache, 64> recentPrecaches;
 
 template <int N>
 void broadcastNewPrecaches(const char* const (&list)[N], int& known, int subcmd)
 {
     const int count = precacheCount(list);
-    for(; known < count; known++)
+    for (; known < count; known++)
     {
         MSG_WriteByte(&sv.reliable_datagram, svc_quakevr);
         MSG_WriteByte(&sv.reliable_datagram, subcmd);
         MSG_WriteShort(&sv.reliable_datagram, known);
         MSG_WriteString(&sv.reliable_datagram, list[known]);
-        if(recentPrecaches.size() == recentPrecaches.capacity())
+        if (recentPrecaches.size() == recentPrecaches.capacity())
         {
             recentPrecaches.erase(recentPrecaches.begin()); // (the oldest: its reliable copy is on its way)
         }
@@ -265,7 +267,7 @@ void broadcastNewPrecaches(const char* const (&list)[N], int& known, int subcmd)
 
 [[nodiscard]] int modelIndexOfField(edict_t* ent, int ofs)
 {
-    if(ofs < 0 || !fieldInt(ent, ofs))
+    if (ofs < 0 || !fieldInt(ent, ofs))
     {
         return 0;
     }
@@ -276,8 +278,8 @@ void broadcastNewPrecaches(const char* const (&list)[N], int& known, int subcmd)
 // ----------------------------------------------------------------------------
 // The weapons' records (QC vr_weaponinst.qc): each weapon is an entity of its own (no model) with its id (.wi_uid) and
 // its magazine (.wi_clip), which the hand, the holster or the prop that has the weapon refers to (.weaponinst,
-// .weaponinst2, .holsterweaponinst0..5). Moving a weapon moves the reference; a record nothing refers to at the end of a
-// frame (the weapon gone: discarded, replaced, its prop removed) is freed here, and the clients told its id is gone
+// .weaponinst2, .holsterweaponinst0..5). Moving a weapon moves the reference; a record nothing refers to at the end of
+// a frame (the weapon gone: discarded, replaced, its prop removed) is freed here, and the clients told its id is gone
 // (QVR_SVC_WEAPONGONE: its blood forgotten, vr_wounds.cpp).
 
 za::Vector<unsigned char> instReferenced; // per edict, this frame's sweep: something refers to it
@@ -285,12 +287,12 @@ za::Vector<unsigned char> instReferenced; // per edict, this frame's sweep: some
 // The record `ent`'s field `refOfs` refers to, or null.
 [[nodiscard]] edict_t* weaponInst(edict_t* ent, int refOfs)
 {
-    if(refOfs < 0 || fields().wi_uid < 0)
+    if (refOfs < 0 || fields().wi_uid < 0)
     {
         return nullptr;
     }
     const int v = fieldInt(ent, refOfs);
-    if(v <= 0)
+    if (v <= 0)
     {
         return nullptr;
     }
@@ -308,14 +310,14 @@ za::Vector<unsigned char> instReferenced; // per edict, this frame's sweep: some
 [[nodiscard]] int clipSizeOf(float wid, edict_t* inst)
 {
     const func_t fn = bindings().ClipSizeOf;
-    if(!fn || wid <= 0.f || !sv.active)
+    if (!fn || wid <= 0.f || !sv.active)
     {
         return 0;
     }
     qcvm_t* old = nullptr;
     PR_PushQCVM(&sv.qcvm, &old);
     G_FLOAT(OFS_PARM0) = wid;
-    G_INT(OFS_PARM1) = inst ? EDICT_TO_PROG(inst) : 0;
+    G_INT(OFS_PARM1)   = inst ? EDICT_TO_PROG(inst) : 0;
     PR_ExecuteProgram(fn);
     const int size = static_cast<int>(G_FLOAT(OFS_RETURN));
     PR_PopQCVM(old);
@@ -327,7 +329,7 @@ za::Vector<unsigned char> instReferenced; // per edict, this frame's sweep: some
 [[nodiscard]] bool runRefuses(edict_t* ent)
 {
     const func_t fn = bindings().RunRefusesEnt;
-    if(!fn || !sv.active || vr_run_meleeonly.value == 0.f)
+    if (!fn || !sv.active || vr_run_meleeonly.value == 0.f)
     {
         return false;
     }
@@ -351,26 +353,26 @@ za::Vector<int> instReferrer; // seat-shared: the server's (one world)
     // (questopt5-17: through the edicts with .wi_uid not 0, the edict index's, rather than a read of every edict's;
     // sv_perf_off 4096: the walk)
     const bool walk = static_cast<int>(sv_perf_off.value) & 4096;
-    for(int i = walk ? 1 : qvr::edictindex::nextNonzero(0, f.wi_uid); i > 0 && i < count;
-        i = walk ? i + 1 : qvr::edictindex::nextNonzero(i, f.wi_uid))
+    for (int i = walk ? 1 : qvr::edictindex::nextNonzero(0, f.wi_uid); i > 0 && i < count;
+         i     = walk ? i + 1 : qvr::edictindex::nextNonzero(i, f.wi_uid))
     {
         edict_t* e = EDICT_NUM(i);
-        if(e->free || fieldFloat(e, f.wi_uid) <= 0.f)
+        if (e->free || fieldFloat(e, f.wi_uid) <= 0.f)
         {
             continue;
         }
         const int ref = i < static_cast<int>(instReferrer.size()) ? instReferrer[static_cast<za::SizeT>(i)] : 0;
-        if(ref <= 0 || ref >= count || EDICT_NUM(ref)->free)
+        if (ref <= 0 || ref >= count || EDICT_NUM(ref)->free)
         {
             return false;
         }
         bool refers = false;
-        for(int k = 0; k < nrefs && !refers; k++)
+        for (int k = 0; k < nrefs && !refers; k++)
         {
             edict_t* r = weaponInst(EDICT_NUM(ref), refs[k]);
-            refers = r && NUM_FOR_EDICT(r) == i;
+            refers     = r && NUM_FOR_EDICT(r) == i;
         }
-        if(!refers)
+        if (!refers)
         {
             return false;
         }
@@ -381,18 +383,26 @@ za::Vector<int> instReferrer; // seat-shared: the server's (one world)
 void sweepWeaponInsts()
 {
     const FieldOffsets& f = fields();
-    if(!bindings().isVrProgs || f.wi_uid < 0 || f.weaponinst < 0 || !sv.active)
+    if (!bindings().isVrProgs || f.wi_uid < 0 || f.weaponinst < 0 || !sv.active)
     {
         return;
     }
-    // (a record's wi_attach_inst: the dagger on a gun as its bayonet, its own record kept for when it comes off; an armed
-    // grunt's vr_ag_main_inst: its own gun stowed behind its flare gun. Freed while stowed, its edict was taken again by
-    // whatever spawned next, and the gun dropped later had that for its record: embedbay, his 2026-11-29 quicksave's
-    // nailgun on a toolgun dagger's spawner, its dagger bayonet not drawn)
-    const int refs[] = {f.weaponinst, f.weaponinst2, f.holsterweaponinst0, f.holsterweaponinst1, f.holsterweaponinst2,
-        f.holsterweaponinst3, f.holsterweaponinst4, f.holsterweaponinst5, f.wi_attach_inst, f.vr_ag_main_inst};
-    const int count = qcvm->num_edicts;
-    if(!(static_cast<int>(sv_perf_off.value) & 4) && weaponInstsKept(refs, static_cast<int>(za::getArraySize(refs)), count))
+    // (a record's wi_attach_inst: the dagger on a gun as its bayonet, its own record kept for when it comes off; an
+    // armed grunt's vr_ag_main_inst: its own gun stowed behind its flare gun. Freed while stowed, its edict was taken
+    // again by whatever spawned next, and the gun dropped later had that for its record: embedbay, his 2026-11-29
+    // quicksave's nailgun on a toolgun dagger's spawner, its dagger bayonet not drawn)
+    const int refs[] = {f.weaponinst,
+                        f.weaponinst2,
+                        f.holsterweaponinst0,
+                        f.holsterweaponinst1,
+                        f.holsterweaponinst2,
+                        f.holsterweaponinst3,
+                        f.holsterweaponinst4,
+                        f.holsterweaponinst5,
+                        f.wi_attach_inst,
+                        f.vr_ag_main_inst};
+    const int count  = qcvm->num_edicts;
+    if (!(static_cast<int>(sv_perf_off.value) & 4) && weaponInstsKept(refs, static_cast<int>(za::getArraySize(refs)), count))
     {
         return;
     }
@@ -400,37 +410,37 @@ void sweepWeaponInsts()
     instReferrer.resize(static_cast<za::SizeT>(count), 0);
     instReferenced.clear();
     instReferenced.resize(static_cast<za::SizeT>(count), 0);
-    for(int i = 1; i < count; i++)
+    for (int i = 1; i < count; i++)
     {
         edict_t* e = EDICT_NUM(i);
-        if(e->free)
+        if (e->free)
         {
             continue;
         }
-        for(const int ofs : refs)
+        for (const int ofs : refs)
         {
-            if(edict_t* r = weaponInst(e, ofs))
+            if (edict_t* r = weaponInst(e, ofs))
             {
                 const int n = NUM_FOR_EDICT(r);
-                if(n > 0 && n < count)
+                if (n > 0 && n < count)
                 {
                     instReferenced[static_cast<za::SizeT>(n)] = 1;
-                    instReferrer[static_cast<za::SizeT>(n)] = i;
+                    instReferrer[static_cast<za::SizeT>(n)]   = i;
                 }
             }
         }
     }
-    for(int i = 1; i < count; i++)
+    for (int i = 1; i < count; i++)
     {
-        edict_t* e = EDICT_NUM(i);
+        edict_t*    e   = EDICT_NUM(i);
         const float uid = e->free ? 0.f : fieldFloat(e, f.wi_uid);
-        if(uid <= 0.f || instReferenced[static_cast<za::SizeT>(i)])
+        if (uid <= 0.f || instReferenced[static_cast<za::SizeT>(i)])
         {
             continue;
         }
         Con_DPrintf("weapon #%d gone (its record %d freed: nothing has it)\n", static_cast<int>(uid), i);
         ED_Free(e);
-        if(vrProtocol() && sv.reliable_datagram.cursize + 6 <= sv.reliable_datagram.maxsize)
+        if (vrProtocol() && sv.reliable_datagram.cursize + 6 <= sv.reliable_datagram.maxsize)
         {
             MSG_WriteByte(&sv.reliable_datagram, svc_quakevr);
             MSG_WriteByte(&sv.reliable_datagram, QVR_SVC_WEAPONGONE);
@@ -456,7 +466,7 @@ void sweepWeaponInsts()
 struct HeldBroadcast
 {
     za::U8 data[DATAGRAM_MTU];
-    int size{0};
+    int    size{0};
 };
 HeldBroadcast heldBroadcast[MAX_SCOREBOARD];
 struct HeldCounts
@@ -476,7 +486,7 @@ struct BroadcastRoom
     int msgAt;  // where QuakeC's message being written began, at a boundary (-1: not known)
 
     sizebuf_t sink; // a dropped write's bytes (cleared before each)
-    byte sinkBuf[MAX_DATAGRAM];
+    byte      sinkBuf[MAX_DATAGRAM];
 
     // vr_debug_net: this frame's
     int qcDropped; // bytes QuakeC wrote that went nowhere (and those taken back)
@@ -485,14 +495,14 @@ struct BroadcastRoom
     int entities;  // the most a client's datagram had before it (svc_time, the client's data, the entities)
     // ... and the most in the second
     double since;
-    int peakSize, peakReliable, peakEntities;
+    int    peakSize, peakReliable, peakEntities;
 
     // Whole messages the engine's console commands broadcast (vr_physics_blast's explosion: server::queueBroadcast). A
     // command runs before the server frame, whose SV_ClearDatagram would drop what it wrote; they open the next frame's.
     static constexpr int maxQueued = 16;
-    byte queued[512];
-    int queuedEnds[maxQueued]; // each message's end in queued
-    int numQueued;
+    byte                 queued[512];
+    int                  queuedEnds[maxQueued]; // each message's end in queued
+    int                  numQueued;
 };
 
 BroadcastRoom broadcastRoom{};
@@ -507,20 +517,20 @@ struct ScopedRoom
     static constexpr int msgRoom = 256; // a message's most (a pose with every block is about 150 B)
 
     sizebuf_t room;
-    byte roomBuf[48 * 1024];
+    byte      roomBuf[48 * 1024];
     sizebuf_t sink; // a message with no room left: dropped (as a full broadcast drops one)
-    byte sinkBuf[msgRoom];
+    byte      sinkBuf[msgRoom];
     byte poseJoin[4 * msgRoom]; // an entity's poses of one frame as one snapshot record (VR_SnapEnd; one, as a rule)
-    int ents[maxMsgs];
-    int ends[maxMsgs]; // each message's end in roomBuf (the first begins at 0)
+    int  ents[maxMsgs];
+    int  ends[maxMsgs]; // each message's end in roomBuf (the first begins at 0)
     int kinds[maxMsgs]; // ScopedKind: an avatar goes in a snapshot client's snapshot (B7b), an unchanged one to no other
     int numMsgs;
     int openEnt; // the message being written: its entity (-1: none)
 
     // the entities the client being sent to has in sight: seen[e] == stamp (one stamp a client's datagram)
     za::Vector<int> seen;
-    int stamp;
-    int dropped; // messages with no room this frame (vr_debug_net)
+    int             stamp;
+    int             dropped; // messages with no room this frame (vr_debug_net)
 };
 
 ScopedRoom scopedRoom{};
@@ -529,20 +539,20 @@ ScopedRoom scopedRoom{};
 // written yet).
 [[nodiscard]] int tempEntityLength(int at)
 {
-    if(sv.datagram.cursize - at < 2 || sv.datagram.data[at] != svc_temp_entity)
+    if (sv.datagram.cursize - at < 2 || sv.datagram.data[at] != svc_temp_entity)
     {
         return 0;
     }
     int coord = 0; // a coordinate's bytes in the protocol
     {
-        byte bytes[8];
+        byte      bytes[8];
         sizebuf_t probe{};
-        probe.data = bytes;
+        probe.data    = bytes;
         probe.maxsize = sizeof(bytes);
         MSG_WriteCoord(&probe, 0.f, sv.protocolflags);
         coord = probe.cursize;
     }
-    switch(sv.datagram.data[at + 1])
+    switch (sv.datagram.data[at + 1])
     {
         case TE_SPIKE:
         case TE_SUPERSPIKE:
@@ -552,14 +562,17 @@ ScopedRoom scopedRoom{};
         case TE_WIZSPIKE:
         case TE_KNIGHTSPIKE:
         case TE_LAVASPLASH:
-        case TE_TELEPORT: return 2 + 3 * coord;              // where
-        case TE_EXPLOSION2: return 2 + 3 * coord + 2;        // where, the colours
+        case TE_TELEPORT:
+            return 2 + 3 * coord; // where
+        case TE_EXPLOSION2:
+            return 2 + 3 * coord + 2; // where, the colours
         case TE_LIGHTNING1:
         case TE_LIGHTNING2:
         case TE_LIGHTNING3:
-        case TE_BEAM:                                         // the entity (and Quake VR's beam id: VR_ParseBeamEntity), from, to
+        case TE_BEAM: // the entity (and Quake VR's beam id: VR_ParseBeamEntity), from, to
             return 2 + 2 + ((sv.protocolflags & PRFL_QUAKEVR_PROGS) ? 1 : 0) + 6 * coord;
-        default: return 0;
+        default:
+            return 0;
     }
 }
 
@@ -568,31 +581,35 @@ ScopedRoom scopedRoom{};
 void noteExplosion(int at)
 {
     const byte type = sv.datagram.data[at + 1];
-    if(type != TE_EXPLOSION && type != TE_EXPLOSION2 && type != TE_TAREXPLOSION)
+    if (type != TE_EXPLOSION && type != TE_EXPLOSION2 && type != TE_TAREXPLOSION)
     {
         return;
     }
-    const byte* p = sv.datagram.data + at + 2;
-    const auto i16 = [](const byte* q) { return static_cast<za::I16>(q[0] | (q[1] << 8)); };
-    const auto i32 = [](const byte* q) { return static_cast<za::I32>(static_cast<za::U32>(q[0]) | (static_cast<za::U32>(q[1]) << 8) | (static_cast<za::U32>(q[2]) << 16) | (static_cast<za::U32>(q[3]) << 24)); };
+    const byte* p   = sv.datagram.data + at + 2;
+    const auto  i16 = [](const byte* q) { return static_cast<za::I16>(q[0] | (q[1] << 8)); };
+    const auto  i32 = [](const byte* q)
+    {
+        return static_cast<za::I32>(static_cast<za::U32>(q[0]) | (static_cast<za::U32>(q[1]) << 8) |
+                                    (static_cast<za::U32>(q[2]) << 16) | (static_cast<za::U32>(q[3]) << 24));
+    };
     glm::vec3 org{0.f};
-    for(int k = 0; k < 3; k++)
+    for (int k = 0; k < 3; k++)
     {
         // As MSG_ReadCoord reads it (common.c), in the server's protocol.
-        if(sv.protocolflags & PRFL_FLOATCOORD)
+        if (sv.protocolflags & PRFL_FLOATCOORD)
         {
             const za::I32 bits = i32(p);
-            float f;
+            float         f;
             ZA_MEMCPY(&f, &bits, sizeof(f));
             org[k] = f;
             p += 4;
         }
-        else if(sv.protocolflags & PRFL_INT32COORD)
+        else if (sv.protocolflags & PRFL_INT32COORD)
         {
             org[k] = static_cast<float>(i32(p)) * (1.f / 16.f);
             p += 4;
         }
-        else if(sv.protocolflags & PRFL_24BITCOORD)
+        else if (sv.protocolflags & PRFL_24BITCOORD)
         {
             org[k] = static_cast<float>(i16(p)) + static_cast<float>(p[2]) * (1.f / 255.f);
             p += 3;
@@ -609,14 +626,14 @@ void noteExplosion(int at)
 void broadcastMark(int at)
 {
     BroadcastRoom& b = broadcastRoom;
-    b.msgAt = at;
-    if(at <= 0 || (b.numMarks > 0 && b.marks[b.numMarks - 1] >= at))
+    b.msgAt          = at;
+    if (at <= 0 || (b.numMarks > 0 && b.marks[b.numMarks - 1] >= at))
     {
         return;
     }
-    if(b.numMarks == BroadcastRoom::maxMarks)
+    if (b.numMarks == BroadcastRoom::maxMarks)
     {
-        for(int i = 0; i < BroadcastRoom::maxMarks / 2; i++)
+        for (int i = 0; i < BroadcastRoom::maxMarks / 2; i++)
         {
             b.marks[i] = b.marks[2 * i + 1];
         }
@@ -633,19 +650,19 @@ void broadcastMark(int at)
 // is full: a big fight's); an entity freed with a loop on it has the loop stopped (VR_SoundLoopsFreed), reliably too.
 struct SoundLoops
 {
-    za::Vector<za::U16> mask;   // per entity number: its channels playing a loop (a bit each, 0 .. SND_MAX_CHANNEL)
-    za::Vector<int> stopFrame;  // per entity number: host_framecount of its last reliable stop (a loop again then: reliable)
-    za::Vector<signed char> isLoop; // per sound number: -1 not read yet, 0, 1 (this map's)
-    const qmodel_t* world{nullptr}; // the map they are of (a new one: all forgotten)
-    char map[64]{};
-    qvr::testkit::Tally tally;       // vr_snd_loops check's
+    za::Vector<za::U16> mask; // per entity number: its channels playing a loop (a bit each, 0 .. SND_MAX_CHANNEL)
+    za::Vector<int> stopFrame; // per entity number: host_framecount of its last reliable stop (a loop again then: reliable)
+    za::Vector<signed char> isLoop;         // per sound number: -1 not read yet, 0, 1 (this map's)
+    const qmodel_t*         world{nullptr}; // the map they are of (a new one: all forgotten)
+    char                    map[64]{};
+    qvr::testkit::Tally     tally; // vr_snd_loops check's
 };
 SoundLoops soundLoops;
 
 void soundLoopsFor()
 {
     SoundLoops& s = soundLoops;
-    if(s.world != sv.worldmodel || ZA_STRCMP(s.map, sv.name) != 0)
+    if (s.world != sv.worldmodel || ZA_STRCMP(s.map, sv.name) != 0)
     {
         s.world = sv.worldmodel;
         q_strlcpy(s.map, sv.name, sizeof(s.map));
@@ -654,12 +671,12 @@ void soundLoopsFor()
         s.isLoop.clear();
     }
     const auto edicts = static_cast<za::SizeT>(za::max(qcvm->max_edicts, 1));
-    if(s.mask.size() < edicts)
+    if (s.mask.size() < edicts)
     {
         s.mask.resize(edicts, 0);
         s.stopFrame.resize(edicts, -1);
     }
-    if(s.isLoop.size() < static_cast<za::SizeT>(MAX_SOUNDS))
+    if (s.isLoop.size() < static_cast<za::SizeT>(MAX_SOUNDS))
     {
         s.isLoop.resize(static_cast<za::SizeT>(MAX_SOUNDS), -1);
     }
@@ -669,11 +686,11 @@ void soundLoopsFor()
 bool soundLoops_(int num)
 {
     signed char& known = soundLoops.isLoop[static_cast<za::SizeT>(num)];
-    if(known < 0)
+    if (known < 0)
     {
-        known = 0;
+        known               = 0;
         unsigned int pathId = 0;
-        if(byte* data = COM_LoadMallocFile(va("sound/%s", sv.sound_precache[num]), &pathId))
+        if (byte* data = COM_LoadMallocFile(va("sound/%s", sv.sound_precache[num]), &pathId))
         {
             known = GetWavinfo(sv.sound_precache[num], data, com_filesize).loopstart >= 0 ? 1 : 0;
             free(data);
@@ -686,28 +703,28 @@ bool soundLoops_(int num)
 // `least` (0) to `most` (0) play (tallied); `vr_snd_loops end <name>`: "<name>: N passed, M failed" (the tests' verdict).
 void soundLoops_f()
 {
-    if(!sv.active)
+    if (!sv.active)
     {
         Con_Printf("vr_snd_loops: no server\n");
         return;
     }
     qvr::progs::ServerVm serverVm;
     soundLoopsFor();
-    SoundLoops& s = soundLoops;
+    SoundLoops&       s    = soundLoops;
     const char* const what = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
-    if(!ZA_STRCMP(what, "end"))
+    if (!ZA_STRCMP(what, "end"))
     {
         s.tally.verdict(Cmd_Argc() > 2 ? Cmd_Argv(2) : "sndloops");
         s.tally.reset();
         return;
     }
-    int n = 0;
+    int        n = 0;
     za::String list;
-    for(za::SizeT i = 1; i < s.mask.size() && static_cast<int>(i) < qcvm->num_edicts; i++)
+    for (za::SizeT i = 1; i < s.mask.size() && static_cast<int>(i) < qcvm->num_edicts; i++)
     {
-        for(int c = 0; c <= SND_MAX_CHANNEL; c++)
+        for (int c = 0; c <= SND_MAX_CHANNEL; c++)
         {
-            if(s.mask[i] & (1u << c))
+            if (s.mask[i] & (1u << c))
             {
                 n++;
                 edict_t* const e = EDICT_NUM(static_cast<int>(i));
@@ -715,13 +732,18 @@ void soundLoops_f()
             }
         }
     }
-    if(!ZA_STRCMP(what, "check"))
+    if (!ZA_STRCMP(what, "check"))
     {
-        const int most = Cmd_Argc() > 3 ? Q_atoi(Cmd_Argv(3)) : 0;
-        const int least = Cmd_Argc() > 4 ? Q_atoi(Cmd_Argv(4)) : 0;
-        const bool ok = s.tally.check(n <= most && n >= least);
-        Con_Printf("sndloops %s: %s: %d loops playing (%d .. %d)%s\n", Cmd_Argc() > 2 ? Cmd_Argv(2) : "", ok ? "PASS" : "FAIL", n,
-            least, most, list.cStr());
+        const int  most  = Cmd_Argc() > 3 ? Q_atoi(Cmd_Argv(3)) : 0;
+        const int  least = Cmd_Argc() > 4 ? Q_atoi(Cmd_Argv(4)) : 0;
+        const bool ok    = s.tally.check(n <= most && n >= least);
+        Con_Printf("sndloops %s: %s: %d loops playing (%d .. %d)%s\n",
+                   Cmd_Argc() > 2 ? Cmd_Argv(2) : "",
+                   ok ? "PASS" : "FAIL",
+                   n,
+                   least,
+                   most,
+                   list.cStr());
         return;
     }
     Con_Printf("vr_snd_loops: %d loops playing%s\n", n, list.cStr());
@@ -729,33 +751,33 @@ void soundLoops_f()
 
 } // namespace
 
-// SV_StartSoundPitch, before its message: sound `num` started on entity `ent`'s `channel`. True when it must go with the
-// reliable messages: it ends a loop there (it is no loop itself), or it is a loop again after such an end this frame
-// (the reliable messages are read after the broadcast: it would be ended by the end before it).
+// SV_StartSoundPitch, before its message: sound `num` started on entity `ent`'s `channel`. True when it must go with
+// the reliable messages: it ends a loop there (it is no loop itself), or it is a loop again after such an end this
+// frame (the reliable messages are read after the broadcast: it would be ended by the end before it).
 extern "C" int VR_SoundLoopNote(int ent, int channel, int num)
 {
-    if(ent <= 0 || channel < 0 || channel > SND_MAX_CHANNEL || num <= 0 || num >= MAX_SOUNDS)
+    if (ent <= 0 || channel < 0 || channel > SND_MAX_CHANNEL || num <= 0 || num >= MAX_SOUNDS)
     {
         return 0;
     }
     soundLoopsFor();
     SoundLoops& s = soundLoops;
-    if(static_cast<za::SizeT>(ent) >= s.mask.size())
+    if (static_cast<za::SizeT>(ent) >= s.mask.size())
     {
         return 0;
     }
     const auto bit = static_cast<za::U16>(1u << channel);
-    za::U16& m = s.mask[static_cast<za::SizeT>(ent)];
-    if(soundLoops_(num))
+    za::U16&   m   = s.mask[static_cast<za::SizeT>(ent)];
+    if (soundLoops_(num))
     {
         m = static_cast<za::U16>(m | bit);
         return s.stopFrame[static_cast<za::SizeT>(ent)] == host_framecount ? 1 : 0;
     }
-    if(!(m & bit))
+    if (!(m & bit))
     {
         return 0;
     }
-    m = static_cast<za::U16>(m & ~bit);
+    m                                        = static_cast<za::U16>(m & ~bit);
     s.stopFrame[static_cast<za::SizeT>(ent)] = host_framecount;
     return 1;
 }
@@ -763,42 +785,42 @@ extern "C" int VR_SoundLoopNote(int ent, int channel, int num)
 // ED_Free: the loops still playing on it stopped (misc/null.wav on each channel, reliably), whatever freed it.
 extern "C" void VR_SoundLoopsFreed(edict_t* ed)
 {
-    if(!sv.active || qcvm != &sv.qcvm)
+    if (!sv.active || qcvm != &sv.qcvm)
     {
         return;
     }
     soundLoopsFor();
-    const int ent = NUM_FOR_EDICT(ed);
-    SoundLoops& s = soundLoops;
-    if(ent <= 0 || static_cast<za::SizeT>(ent) >= s.mask.size() || !s.mask[static_cast<za::SizeT>(ent)])
+    const int   ent = NUM_FOR_EDICT(ed);
+    SoundLoops& s   = soundLoops;
+    if (ent <= 0 || static_cast<za::SizeT>(ent) >= s.mask.size() || !s.mask[static_cast<za::SizeT>(ent)])
     {
         return;
     }
     int null = 0;
-    for(int i = 1; i < MAX_SOUNDS && sv.sound_precache[i]; i++)
+    for (int i = 1; i < MAX_SOUNDS && sv.sound_precache[i]; i++)
     {
-        if(!ZA_STRCMP(sv.sound_precache[i], "misc/null.wav"))
+        if (!ZA_STRCMP(sv.sound_precache[i], "misc/null.wav"))
         {
             null = i;
             break;
         }
     }
     vec3_t origin;
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
         origin[i] = ed->v.origin[i] + 0.5f * (ed->v.mins[i] + ed->v.maxs[i]);
     }
-    for(int c = 0; c <= SND_MAX_CHANNEL; c++)
+    for (int c = 0; c <= SND_MAX_CHANNEL; c++)
     {
-        if(!(s.mask[static_cast<za::SizeT>(ent)] & (1u << c)))
+        if (!(s.mask[static_cast<za::SizeT>(ent)] & (1u << c)))
         {
             continue;
         }
-        if(null)
+        if (null)
         {
             SV_WriteSound(&sv.reliable_datagram, ent, c, null, 255, DEFAULT_SOUND_PACKET_ATTENUATION, origin, 1.f);
         }
-        else if(c < 8 && ent < 8192)
+        else if (c < 8 && ent < 8192)
         {
             MSG_WriteByte(&sv.reliable_datagram, svc_stopsound);
             MSG_WriteShort(&sv.reliable_datagram, (ent << 3) | c);
@@ -814,57 +836,72 @@ extern "C" void VR_SoundLoopsFreed(edict_t* ed)
 // their weapons' (not the players').
 extern "C" void VR_SoundLog(int ent, int channel, const char* sample, int volume, int dropped)
 {
-    if(!qvr::vr_debug_sound_log.value)
+    if (!qvr::vr_debug_sound_log.value)
     {
         return;
     }
-    edict_t* const e = EDICT_NUM(ent);
+    edict_t* const    e     = EDICT_NUM(ent);
     const char* const klass = e->free ? "" : PR_GetString(e->v.classname);
-    if(qvr::vr_debug_sound_log.value >= 2.f && (static_cast<int>(e->v.flags) & FL_CLIENT))
+    if (qvr::vr_debug_sound_log.value >= 2.f && (static_cast<int>(e->v.flags) & FL_CLIENT))
     {
         return;
     }
     static constexpr const char* whyDropped[4] = {"", " DROPPED: not precached", " DROPPED: datagram full", " DROPPED: muted"};
-    Con_Printf("sndlog: t %.3f ent %d %s chan %d %s vol %.2f%s\n", qcvm->time, ent, klass, channel, sample,
-        volume / 255.0, whyDropped[dropped < 0 || dropped > 3 ? 0 : dropped]);
+    Con_Printf("sndlog: t %.3f ent %d %s chan %d %s vol %.2f%s\n",
+               qcvm->time,
+               ent,
+               klass,
+               channel,
+               sample,
+               volume / 255.0,
+               whyDropped[dropped < 0 || dropped > 3 ? 0 : dropped]);
 }
 
 extern "C" void VR_BroadcastClear()
 {
     BroadcastRoom& b = broadcastRoom;
-    if(qvr::vr_debug_net.value && (b.qcDrops || b.unsent))
+    if (qvr::vr_debug_net.value && (b.qcDrops || b.unsent))
     {
-        Con_Printf("vr_debug_net: broadcast full (%d bytes, %d boundaries): QuakeC's writes dropped %d times, %d bytes; "
-                   "%d not sent (%d before it)\n",
-            sv.datagram.cursize, b.numMarks, b.qcDrops, b.qcDropped, b.unsent, b.entities);
+        Con_Printf(
+            "vr_debug_net: broadcast full (%d bytes, %d boundaries): QuakeC's writes dropped %d times, %d bytes; "
+            "%d not sent (%d before it)\n",
+            sv.datagram.cursize,
+            b.numMarks,
+            b.qcDrops,
+            b.qcDropped,
+            b.unsent,
+            b.entities);
     }
-    if(qvr::vr_debug_net.value >= 2.f)
+    if (qvr::vr_debug_net.value >= 2.f)
     {
-        b.peakSize = q_max(b.peakSize, sv.datagram.cursize);
+        b.peakSize     = q_max(b.peakSize, sv.datagram.cursize);
         b.peakEntities = q_max(b.peakEntities, b.entities);
-        if(realtime - b.since >= 1.0)
+        if (realtime - b.since >= 1.0)
         {
             Con_Printf("vr_debug_net: the second's most: broadcast %d, reliable %d, a client's datagram before it %d (of %d)\n",
-                b.peakSize, b.peakReliable, b.peakEntities, MAX_DATAGRAM);
-            b.since = realtime;
+                       b.peakSize,
+                       b.peakReliable,
+                       b.peakEntities,
+                       MAX_DATAGRAM);
+            b.since    = realtime;
             b.peakSize = b.peakReliable = b.peakEntities = 0;
         }
     }
 
-    b.numMarks = 0;
-    b.qcEnd = -1;
-    b.dropAt = -1;
-    b.msgAt = 0;
+    b.numMarks  = 0;
+    b.qcEnd     = -1;
+    b.dropAt    = -1;
+    b.msgAt     = 0;
     b.qcDropped = b.qcDrops = b.unsent = b.entities = 0;
     SZ_Clear(&sv.datagram);
 
     ScopedRoom& r = scopedRoom;
-    if(qvr::vr_debug_net.value && r.dropped)
+    if (qvr::vr_debug_net.value && r.dropped)
     {
         Con_Printf("vr_debug_net: %d armed humanoids' poses had no room (%d B this frame)\n", r.dropped, r.room.cursize);
     }
-    r.room.data = r.roomBuf;
-    r.room.maxsize = sizeof(r.roomBuf);
+    r.room.data          = r.roomBuf;
+    r.room.maxsize       = sizeof(r.roomBuf);
     r.room.allowoverflow = true; // (never: each message has its room before it begins)
     SZ_Clear(&r.room);
     r.numMsgs = 0;
@@ -874,12 +911,12 @@ extern "C" void VR_BroadcastClear()
     // The messages queued since the last frame (server::queueBroadcast) open this one, each whole (an explosion's
     // launches its chunks, as QuakeC's does).
     int from = 0;
-    for(int i = 0; i < b.numQueued; i++)
+    for (int i = 0; i < b.numQueued; i++)
     {
-        const int at = sv.datagram.cursize;
+        const int at  = sv.datagram.cursize;
         const int len = b.queuedEnds[i] - from;
         SZ_Write(&sv.datagram, b.queued + from, len);
-        if(tempEntityLength(at) == len)
+        if (tempEntityLength(at) == len)
         {
             noteExplosion(at);
         }
@@ -892,14 +929,14 @@ extern "C" void VR_BroadcastClear()
 sizebuf_t* qvr::server::scopedBegin(int ent, bool always)
 {
     ScopedRoom& r = scopedRoom;
-    if((!always && qvr::vr_net_cullposes.value == 0.f) || !sv.active || !r.room.data)
+    if ((!always && qvr::vr_net_cullposes.value == 0.f) || !sv.active || !r.room.data)
     {
         return nullptr;
     }
-    if(r.numMsgs >= ScopedRoom::maxMsgs || r.room.cursize + ScopedRoom::msgRoom > r.room.maxsize)
+    if (r.numMsgs >= ScopedRoom::maxMsgs || r.room.cursize + ScopedRoom::msgRoom > r.room.maxsize)
     {
-        r.sink.data = r.sinkBuf;
-        r.sink.maxsize = sizeof(r.sinkBuf);
+        r.sink.data          = r.sinkBuf;
+        r.sink.maxsize       = sizeof(r.sinkBuf);
         r.sink.allowoverflow = true;
         SZ_Clear(&r.sink);
         r.dropped++;
@@ -913,12 +950,12 @@ sizebuf_t* qvr::server::scopedBegin(int ent, bool always)
 void qvr::server::scopedEnd(int kind)
 {
     ScopedRoom& r = scopedRoom;
-    if(r.openEnt < 0)
+    if (r.openEnt < 0)
     {
         return;
     }
-    r.ents[r.numMsgs] = r.openEnt;
-    r.ends[r.numMsgs] = r.room.cursize;
+    r.ents[r.numMsgs]  = r.openEnt;
+    r.ends[r.numMsgs]  = r.room.cursize;
     r.kinds[r.numMsgs] = kind;
     r.numMsgs++;
     r.openEnt = -1;
@@ -929,7 +966,7 @@ extern "C" void VR_NoteEntitiesBegin()
 {
     ScopedRoom& r = scopedRoom;
     r.stamp++;
-    if(static_cast<int>(r.seen.size()) < qcvm->max_edicts)
+    if (static_cast<int>(r.seen.size()) < qcvm->max_edicts)
     {
         r.seen.resize(static_cast<za::SizeT>(qcvm->max_edicts), 0);
     }
@@ -938,7 +975,7 @@ extern "C" void VR_NoteEntitiesBegin()
 extern "C" void VR_NoteEntityInSight(int ent)
 {
     ScopedRoom& r = scopedRoom;
-    if(ent >= 0 && ent < static_cast<int>(r.seen.size()))
+    if (ent >= 0 && ent < static_cast<int>(r.seen.size()))
     {
         r.seen[static_cast<za::SizeT>(ent)] = r.stamp;
     }
@@ -954,37 +991,37 @@ namespace
 
 } // namespace
 
-// SV_SendClientDatagram, after the broadcast: this frame's messages about entities, those in this client's sight (all of
-// them to the loopback client, `local`), each whole while it fits. An avatar unchanged since last sent goes to none (its
-// keyframe's wait), and to a snapshot client (`snap`) none: they went in its snapshot (VR_SnapEnd).
+// SV_SendClientDatagram, after the broadcast: this frame's messages about entities, those in this client's sight (all
+// of them to the loopback client, `local`), each whole while it fits. An avatar unchanged since last sent goes to none
+// (its keyframe's wait), and to a snapshot client (`snap`) none: they went in its snapshot (VR_SnapEnd).
 extern "C" void VR_WriteScoped(sizebuf_t* msg, int local, int snap)
 {
-    const ScopedRoom& r = scopedRoom;
-    const bool cull = !local && qvr::vr_net_cullposes.value != 0.f;
-    int from = 0;
-    for(int i = 0; i < r.numMsgs; i++)
+    const ScopedRoom& r    = scopedRoom;
+    const bool        cull = !local && qvr::vr_net_cullposes.value != 0.f;
+    int               from = 0;
+    for (int i = 0; i < r.numMsgs; i++)
     {
         const int len = r.ends[i] - from;
-        const int at = from;
-        from = r.ends[i];
-        const int e = r.ents[i];
+        const int at  = from;
+        from          = r.ends[i];
+        const int e   = r.ents[i];
         // (a snapshot client's avatars and poses went in its snapshot: VR_SnapEnd)
-        if(r.kinds[i] == qvr::server::scopedAvatarUnchanged || (snap && r.kinds[i] == qvr::server::scopedAvatar) ||
+        if (r.kinds[i] == qvr::server::scopedAvatarUnchanged || (snap && r.kinds[i] == qvr::server::scopedAvatar) ||
             (snap && r.kinds[i] == qvr::server::scopedOther && cull && qvr::vr_net_snapposes.value != 0.f))
         {
             continue;
         }
-        if(cull && !scopedInSight(r, e))
+        if (cull && !scopedInSight(r, e))
         {
             continue;
         }
-        if(msg->cursize + len > msg->maxsize - 1)
+        if (msg->cursize + len > msg->maxsize - 1)
         {
             continue;
         }
         SZ_Write(msg, r.roomBuf + at, len);
     }
-    if(snap)
+    if (snap)
     {
         qvr::netsnap::serverCharge(msg->cursize); // (the datagram whole: off his rate, B12)
     }
@@ -1004,14 +1041,14 @@ extern "C" void VR_SnapTake(sizebuf_t* msg, int at, int key)
 // ... the avatars in its sight (unchanged or not: the snapshot codes each against the one it acknowledged), then written.
 extern "C" void VR_SnapEnd(sizebuf_t* msg)
 {
-    const ScopedRoom& r = scopedRoom;
-    const bool cull = qvr::vr_net_cullposes.value != 0.f;
-    int from = 0;
-    for(int i = 0; i < r.numMsgs; i++)
+    const ScopedRoom& r    = scopedRoom;
+    const bool        cull = qvr::vr_net_cullposes.value != 0.f;
+    int               from = 0;
+    for (int i = 0; i < r.numMsgs; i++)
     {
         const int at = from;
-        from = r.ends[i];
-        if((r.kinds[i] == qvr::server::scopedAvatar || r.kinds[i] == qvr::server::scopedAvatarUnchanged) &&
+        from         = r.ends[i];
+        if ((r.kinds[i] == qvr::server::scopedAvatar || r.kinds[i] == qvr::server::scopedAvatarUnchanged) &&
             (!cull || scopedInSight(r, r.ents[i])))
         {
             qvr::netsnap::serverRecord(qvr::netsnap::avatarKey + r.ents[i], r.roomBuf + at, r.ends[i] - at);
@@ -1019,47 +1056,47 @@ extern "C" void VR_SnapEnd(sizebuf_t* msg)
     }
     // The armed humanoids' poses in its sight (B12; vr_net_cullposes 0: every pose to every client in the broadcast, as
     // before): a record each, an entity's poses of this frame together (one a frame, as a rule).
-    if(cull && qvr::vr_net_snapposes.value != 0.f)
+    if (cull && qvr::vr_net_snapposes.value != 0.f)
     {
         ScopedRoom& w = scopedRoom;
-        from = 0;
-        for(int i = 0; i < r.numMsgs; i++)
+        from          = 0;
+        for (int i = 0; i < r.numMsgs; i++)
         {
             const int at = from;
-            from = r.ends[i];
-            const int e = r.ents[i];
-            if(r.kinds[i] != qvr::server::scopedOther || !scopedInSight(r, e))
+            from         = r.ends[i];
+            const int e  = r.ents[i];
+            if (r.kinds[i] != qvr::server::scopedOther || !scopedInSight(r, e))
             {
                 continue;
             }
             bool earlier = false; // (merged into the record of its entity's first already)
-            for(int j = 0; j < i && !earlier; j++)
+            for (int j = 0; j < i && !earlier; j++)
             {
                 earlier = r.kinds[j] == qvr::server::scopedOther && r.ents[j] == e;
             }
-            if(earlier)
+            if (earlier)
             {
                 continue;
             }
-            int len = r.ends[i] - at;
+            int  len  = r.ends[i] - at;
             bool more = false;
-            for(int j = i + 1; j < r.numMsgs && !more; j++)
+            for (int j = i + 1; j < r.numMsgs && !more; j++)
             {
                 more = r.kinds[j] == qvr::server::scopedOther && r.ents[j] == e;
             }
-            if(!more)
+            if (!more)
             {
                 qvr::netsnap::serverRecord(qvr::netsnap::poseKey + e, r.roomBuf + at, len);
                 continue;
             }
-            len = 0;
+            len       = 0;
             int jfrom = 0;
-            for(int j = 0; j < r.numMsgs; j++)
+            for (int j = 0; j < r.numMsgs; j++)
             {
-                const int jat = jfrom;
-                jfrom = r.ends[j];
+                const int jat  = jfrom;
+                jfrom          = r.ends[j];
                 const int jlen = r.ends[j] - jat;
-                if(j >= i && r.kinds[j] == qvr::server::scopedOther && r.ents[j] == e &&
+                if (j >= i && r.kinds[j] == qvr::server::scopedOther && r.ents[j] == e &&
                     len + jlen <= static_cast<int>(sizeof(w.poseJoin)))
                 {
                     ZA_MEMCPY(w.poseJoin + len, r.roomBuf + jat, static_cast<za::SizeT>(jlen));
@@ -1070,11 +1107,11 @@ extern "C" void VR_SnapEnd(sizebuf_t* msg)
         }
     }
     // (ragsync) The ragdolls in its sight: a record each, their parts as the server last stepped them (vr_netragdoll.cpp).
-    if(qvr::vr_net_ragdolls.value != 0.f)
+    if (qvr::vr_net_ragdolls.value != 0.f)
     {
-        for(int e = 1; e < qcvm->num_edicts; e++)
+        for (int e = 1; e < qcvm->num_edicts; e++)
         {
-            if(scopedInSight(r, e))
+            if (scopedInSight(r, e))
             {
                 qvr::netrag::serverRecord(e);
             }
@@ -1085,9 +1122,9 @@ extern "C" void VR_SnapEnd(sizebuf_t* msg)
 
 void qvr::server::queueBroadcast(const byte* data, int len)
 {
-    BroadcastRoom& b = broadcastRoom;
-    const int used = b.numQueued > 0 ? b.queuedEnds[b.numQueued - 1] : 0;
-    if(len <= 0 || b.numQueued >= BroadcastRoom::maxQueued || used + len > static_cast<int>(sizeof(b.queued)))
+    BroadcastRoom& b    = broadcastRoom;
+    const int      used = b.numQueued > 0 ? b.queuedEnds[b.numQueued - 1] : 0;
+    if (len <= 0 || b.numQueued >= BroadcastRoom::maxQueued || used + len > static_cast<int>(sizeof(b.queued)))
     {
         return; // (unreliable, as the datagram is: none when full)
     }
@@ -1098,27 +1135,27 @@ void qvr::server::queueBroadcast(const byte* data, int len)
 void qvr::server::commandBroadcastBegin()
 {
     BroadcastRoom& b = broadcastRoom;
-    b.numMarks = 0;
-    b.qcEnd = -1;
-    b.dropAt = -1;
-    b.msgAt = 0;
+    b.numMarks       = 0;
+    b.qcEnd          = -1;
+    b.dropAt         = -1;
+    b.msgAt          = 0;
     SZ_Clear(&sv.datagram);
 }
 
 void qvr::server::commandBroadcastEnd()
 {
-    const BroadcastRoom& b = broadcastRoom;
-    const int used = b.numQueued > 0 ? b.queuedEnds[b.numQueued - 1] : 0;
-    if(sv.datagram.cursize + used <= static_cast<int>(sizeof(b.queued)))
+    const BroadcastRoom& b    = broadcastRoom;
+    const int            used = b.numQueued > 0 ? b.queuedEnds[b.numQueued - 1] : 0;
+    if (sv.datagram.cursize + used <= static_cast<int>(sizeof(b.queued)))
     {
         queueBroadcast(sv.datagram.data, sv.datagram.cursize); // (all of it in one: its messages whole, one after another)
         return;
     }
     int from = 0;
-    for(int i = 0; i <= b.numMarks && from < sv.datagram.cursize; i++)
+    for (int i = 0; i <= b.numMarks && from < sv.datagram.cursize; i++)
     {
         const int end = i < b.numMarks ? q_min(b.marks[i], sv.datagram.cursize) : sv.datagram.cursize;
-        if(end > from)
+        if (end > from)
         {
             queueBroadcast(sv.datagram.data + from, end - from);
             from = end;
@@ -1137,34 +1174,34 @@ extern "C" void VR_BroadcastQCRun()
 // or the sink. VR_BroadcastWritten after it.
 extern "C" sizebuf_t* VR_BroadcastDest(int len)
 {
-    BroadcastRoom& b = broadcastRoom;
-    sizebuf_t& dg = sv.datagram;
-    if(b.dropAt >= 0)
+    BroadcastRoom& b  = broadcastRoom;
+    sizebuf_t&     dg = sv.datagram;
+    if (b.dropAt >= 0)
     {
-        if(dg.cursize == b.dropAt)
+        if (dg.cursize == b.dropAt)
         {
             b.qcDropped += len;
-            b.sink.data = b.sinkBuf;
+            b.sink.data    = b.sinkBuf;
             b.sink.maxsize = sizeof(b.sinkBuf);
             SZ_Clear(&b.sink);
             return &b.sink;
         }
         b.dropAt = -1; // the engine wrote since: QuakeC is between messages
     }
-    if(dg.cursize != b.qcEnd)
+    if (dg.cursize != b.qcEnd)
     {
         broadcastMark(dg.cursize); // the engine wrote since QuakeC's last write (or this run's first)
     }
-    if(dg.cursize + len > dg.maxsize)
+    if (dg.cursize + len > dg.maxsize)
     {
         const int back = b.numMarks > 0 ? b.marks[b.numMarks - 1] : 0;
         b.qcDropped += dg.cursize - back + len;
         b.qcDrops++;
-        dg.cursize = back;
-        b.dropAt = back;
-        b.qcEnd = -1;
-        b.msgAt = -1;
-        b.sink.data = b.sinkBuf;
+        dg.cursize     = back;
+        b.dropAt       = back;
+        b.qcEnd        = -1;
+        b.msgAt        = -1;
+        b.sink.data    = b.sinkBuf;
         b.sink.maxsize = sizeof(b.sinkBuf);
         SZ_Clear(&b.sink);
         return &b.sink;
@@ -1175,20 +1212,20 @@ extern "C" sizebuf_t* VR_BroadcastDest(int len)
 extern "C" void VR_BroadcastWritten(sizebuf_t* dest)
 {
     BroadcastRoom& b = broadcastRoom;
-    if(dest != &sv.datagram)
+    if (dest != &sv.datagram)
     {
         return;
     }
     b.qcEnd = sv.datagram.cursize;
-    if(b.msgAt >= 0)
+    if (b.msgAt >= 0)
     {
         const int len = tempEntityLength(b.msgAt);
-        if(len > 0 && b.qcEnd - b.msgAt == len)
+        if (len > 0 && b.qcEnd - b.msgAt == len)
         {
             noteExplosion(b.msgAt); // (an explosion's chunks: vr_explosiondebris.cpp)
             broadcastMark(b.qcEnd); // a whole temp entity: the next message begins here
         }
-        else if((len > 0 && b.qcEnd - b.msgAt > len) || (len == 0 && b.qcEnd - b.msgAt >= 2))
+        else if ((len > 0 && b.qcEnd - b.msgAt > len) || (len == 0 && b.qcEnd - b.msgAt >= 2))
         {
             b.msgAt = -1; // not a temp entity known (or not as known): the next boundary is the others'
         }
@@ -1204,20 +1241,20 @@ extern "C" void VR_BroadcastMessageEnd()
 // bytes so far): all of it, or the longest part ending on a boundary.
 extern "C" int VR_BroadcastSendable(int before, int room)
 {
-    BroadcastRoom& b = broadcastRoom;
-    const int size = sv.datagram.cursize;
-    b.entities = q_max(b.entities, before);
-    if(size <= room)
+    BroadcastRoom& b    = broadcastRoom;
+    const int      size = sv.datagram.cursize;
+    b.entities          = q_max(b.entities, before);
+    if (size <= room)
     {
         return size;
     }
     // the last mark <= room
     int lo = 0;
     int hi = b.numMarks; // marks[lo..hi) unsearched; the answer is marks[lo - 1]
-    while(lo < hi)
+    while (lo < hi)
     {
         const int mid = (lo + hi) / 2;
-        if(b.marks[mid] <= room)
+        if (b.marks[mid] <= room)
         {
             lo = mid + 1;
         }
@@ -1245,8 +1282,8 @@ namespace
 struct BroadcastSight
 {
     const edict_t* clent{nullptr}; // the client whose entities were last written this frame (SV_WriteEntitiesToClient)
-    double time{-1.0};
-    glm::vec3 eye{0.f};
+    double         time{-1.0};
+    glm::vec3      eye{0.f};
     za::Vector<byte> pvs;
     // vr_net_broadcast_report: the bytes of known messages sent and culled, and those not known (sent), all clients
     za::U64 sent{0}, culled{0}, unknown{0};
@@ -1254,13 +1291,13 @@ struct BroadcastSight
 BroadcastSight broadcastSight{};
 
 constexpr float soundReachScale = 0.5f; // a sound culled only past where it fades out at vr_snd_falloff 0.5
-constexpr float soundMargin = 64.f;     // units more
+constexpr float soundMargin     = 64.f; // units more
 
 [[nodiscard]] int coordBytes()
 {
-    byte bytes[8];
+    byte      bytes[8];
     sizebuf_t probe{};
-    probe.data = bytes;
+    probe.data    = bytes;
     probe.maxsize = sizeof(bytes);
     MSG_WriteCoord(&probe, 0.f, sv.protocolflags);
     return probe.cursize;
@@ -1270,22 +1307,26 @@ constexpr float soundMargin = 64.f;     // units more
 [[nodiscard]] glm::vec3 coordsAt(const byte* p)
 {
     const auto i16 = [](const byte* q) { return static_cast<za::I16>(q[0] | (q[1] << 8)); };
-    const auto i32 = [](const byte* q) { return static_cast<za::I32>(static_cast<za::U32>(q[0]) | (static_cast<za::U32>(q[1]) << 8) | (static_cast<za::U32>(q[2]) << 16) | (static_cast<za::U32>(q[3]) << 24)); };
-    glm::vec3 org{0.f};
-    for(int k = 0; k < 3; k++)
+    const auto i32 = [](const byte* q)
     {
-        if(sv.protocolflags & PRFL_FLOATCOORD)
+        return static_cast<za::I32>(static_cast<za::U32>(q[0]) | (static_cast<za::U32>(q[1]) << 8) |
+                                    (static_cast<za::U32>(q[2]) << 16) | (static_cast<za::U32>(q[3]) << 24));
+    };
+    glm::vec3 org{0.f};
+    for (int k = 0; k < 3; k++)
+    {
+        if (sv.protocolflags & PRFL_FLOATCOORD)
         {
             const za::I32 bits = i32(p);
             ZA_MEMCPY(&org[k], &bits, sizeof(float));
             p += 4;
         }
-        else if(sv.protocolflags & PRFL_INT32COORD)
+        else if (sv.protocolflags & PRFL_INT32COORD)
         {
             org[k] = static_cast<float>(i32(p)) * (1.f / 16.f);
             p += 4;
         }
-        else if(sv.protocolflags & PRFL_24BITCOORD)
+        else if (sv.protocolflags & PRFL_24BITCOORD)
         {
             org[k] = static_cast<float>(i16(p)) + static_cast<float>(p[2]) * (1.f / 255.f);
             p += 3;
@@ -1302,10 +1343,10 @@ constexpr float soundMargin = 64.f;     // units more
 [[nodiscard]] bool pointSeen(const glm::vec3& p)
 {
     const BroadcastSight& s = broadcastSight;
-    vec3_t at{p.x, p.y, p.z};
-    const mleaf_t* leaf = Mod_PointInLeaf(at, sv.worldmodel);
-    const int n = leaf ? static_cast<int>(leaf - sv.worldmodel->leafs) - 1 : -1;
-    if(n < 0 || (n >> 3) >= static_cast<int>(s.pvs.size()))
+    vec3_t                at{p.x, p.y, p.z};
+    const mleaf_t*        leaf = Mod_PointInLeaf(at, sv.worldmodel);
+    const int             n    = leaf ? static_cast<int>(leaf - sv.worldmodel->leafs) - 1 : -1;
+    if (n < 0 || (n >> 3) >= static_cast<int>(s.pvs.size()))
     {
         return true; // (in the solid, or not known: sent)
     }
@@ -1314,7 +1355,7 @@ constexpr float soundMargin = 64.f;     // units more
 
 [[nodiscard]] bool soundHeard(const glm::vec3& p, float attenuation)
 {
-    if(attenuation <= 0.f)
+    if (attenuation <= 0.f)
     {
         return true;
     }
@@ -1326,25 +1367,27 @@ constexpr float soundMargin = 64.f;     // units more
 [[nodiscard]] bool knownMessage(int at, int end, int& len, bool& seen)
 {
     const byte* d = sv.datagram.data;
-    const int c = coordBytes();
-    len = 0;
-    seen = true;
-    switch(d[at])
+    const int   c = coordBytes();
+    len           = 0;
+    seen          = true;
+    switch (d[at])
     {
         case svc_particle: // [coord3][char3][byte count][byte color]
             len = 1 + 3 * c + 5;
-            if(at + len > end) return false;
+            if (at + len > end)
+                return false;
             seen = pointSeen(coordsAt(d + at + 1));
             return true;
         case svc_temp_entity:
         {
             len = tempEntityLength(at);
-            if(len <= 0 || at + len > end) return false;
+            if (len <= 0 || at + len > end)
+                return false;
             const byte type = d[at + 1];
-            if(type == TE_LIGHTNING1 || type == TE_LIGHTNING2 || type == TE_LIGHTNING3 || type == TE_BEAM)
+            if (type == TE_LIGHTNING1 || type == TE_LIGHTNING2 || type == TE_LIGHTNING3 || type == TE_BEAM)
             {
                 const int from = at + 4 + ((sv.protocolflags & PRFL_QUAKEVR_PROGS) ? 1 : 0);
-                seen = pointSeen(coordsAt(d + from)) || pointSeen(coordsAt(d + from + 3 * c));
+                seen           = pointSeen(coordsAt(d + from)) || pointSeen(coordsAt(d + from + 3 * c));
             }
             else
             {
@@ -1355,45 +1398,54 @@ constexpr float soundMargin = 64.f;     // units more
         case svc_sound: // (SV_WriteSound's layout)
         {
             int p = at + 1;
-            if(p >= end) return false;
-            const int mask = d[p++];
-            float attenuation = DEFAULT_SOUND_PACKET_ATTENUATION;
+            if (p >= end)
+                return false;
+            const int mask        = d[p++];
+            float     attenuation = DEFAULT_SOUND_PACKET_ATTENUATION;
             p += (mask & SND_LOUD) ? 2 : (mask & SND_VOLUME) ? 1 : 0;
-            if(mask & SND_ATTENUATION)
+            if (mask & SND_ATTENUATION)
             {
-                if(p >= end) return false;
+                if (p >= end)
+                    return false;
                 attenuation = static_cast<float>(d[p++]) / 64.f;
             }
             p += (mask & SND_PITCH) ? 2 : 0;
             p += (mask & SND_LARGEENTITY) ? 3 : 2;
             p += (mask & SND_LARGESOUND) ? 2 : 1;
             len = p + 3 * c - at;
-            if(at + len > end) return false;
+            if (at + len > end)
+                return false;
             seen = soundHeard(coordsAt(d + p), attenuation);
             return true;
         }
         case svc_quakevr:
-            if(at + 2 > end) return false;
-            switch(d[at + 1])
+            if (at + 2 > end)
+                return false;
+            switch (d[at + 1])
             {
                 case QVR_SVC_PARTICLE2: // [coord3 org][char3 dir][byte preset][short count]
                     len = 2 + 3 * c + 3 + 1 + 2;
-                    if(at + len > end) return false;
+                    if (at + len > end)
+                        return false;
                     seen = pointSeen(coordsAt(d + at + 2));
                     return true;
                 case QVR_SVC_TRACER: // [short entity][byte hand][coord3 from][coord3 to]
                     len = 2 + 2 + 1 + 6 * c;
-                    if(at + len > end) return false;
+                    if (at + len > end)
+                        return false;
                     seen = pointSeen(coordsAt(d + at + 5)) || pointSeen(coordsAt(d + at + 5 + 3 * c));
                     return true;
                 case QVR_SVC_GORESOUND: // [byte kind][short entity][coord3 at][byte strength]: a sound at ATTN_NORM
                     len = 2 + 1 + 2 + 3 * c + 1;
-                    if(at + len > end) return false;
+                    if (at + len > end)
+                        return false;
                     seen = soundHeard(coordsAt(d + at + 5), 1.f);
                     return true;
-                default: return false;
+                default:
+                    return false;
             }
-        default: return false;
+        default:
+            return false;
     }
 }
 
@@ -1401,13 +1453,16 @@ void broadcastReport_f()
 {
     const BroadcastSight& s = broadcastSight;
     Con_Printf("mp_broadcast: sent=%llu culled=%llu unknown=%llu cull=%g held=%llu held_dropped=%llu\n",
-        static_cast<unsigned long long>(s.sent), static_cast<unsigned long long>(s.culled),
-        static_cast<unsigned long long>(s.unknown), vr_net_cullbroadcast.value,
-        static_cast<unsigned long long>(heldCounts.held), static_cast<unsigned long long>(heldCounts.dropped));
-    if(Cmd_Argc() > 1 && !ZA_STRCMP(Cmd_Argv(1), "reset"))
+               static_cast<unsigned long long>(s.sent),
+               static_cast<unsigned long long>(s.culled),
+               static_cast<unsigned long long>(s.unknown),
+               vr_net_cullbroadcast.value,
+               static_cast<unsigned long long>(heldCounts.held),
+               static_cast<unsigned long long>(heldCounts.dropped));
+    if (Cmd_Argc() > 1 && !ZA_STRCMP(Cmd_Argv(1), "reset"))
     {
         broadcastSight.sent = broadcastSight.culled = broadcastSight.unknown = 0;
-        heldCounts = HeldCounts{};
+        heldCounts                                                           = HeldCounts{};
     }
 }
 
@@ -1417,10 +1472,10 @@ void broadcastReport_f()
 extern "C" void VR_NoteClientSight(const edict_t* clent, const byte* pvs, const float* eye)
 {
     BroadcastSight& s = broadcastSight;
-    s.clent = clent;
-    s.time = qcvm->time;
-    s.eye = {eye[0], eye[1], eye[2]};
-    const int bytes = (sv.worldmodel->numleafs + 7) >> 3;
+    s.clent           = clent;
+    s.time            = qcvm->time;
+    s.eye             = {eye[0], eye[1], eye[2]};
+    const int bytes   = (sv.worldmodel->numleafs + 7) >> 3;
     s.pvs.resize(static_cast<za::SizeT>(bytes));
     ZA_MEMCPY(s.pvs.data(), pvs, static_cast<za::SizeT>(bytes));
 }
@@ -1429,36 +1484,36 @@ extern "C" void VR_NoteClientSight(const edict_t* clent, const byte* pvs, const 
 extern "C" void VR_WriteBroadcast(sizebuf_t* msg, int local, const edict_t* clent)
 {
     BroadcastSight& s = broadcastSight;
-    if(local || vr_net_cullbroadcast.value == 0.f || s.clent != clent || s.time != qcvm->time || !sv.worldmodel)
+    if (local || vr_net_cullbroadcast.value == 0.f || s.clent != clent || s.time != qcvm->time || !sv.worldmodel)
     {
         const int sendable = VR_BroadcastSendable(msg->cursize, msg->maxsize - msg->cursize - 1);
-        if(sendable > 0)
+        if (sendable > 0)
         {
             SZ_Write(msg, sv.datagram.data, sendable);
         }
         return;
     }
     BroadcastRoom& b = broadcastRoom;
-    b.entities = q_max(b.entities, msg->cursize);
-    int from = 0;
-    for(int i = 0; i <= b.numMarks; i++)
+    b.entities       = q_max(b.entities, msg->cursize);
+    int from         = 0;
+    for (int i = 0; i <= b.numMarks; i++)
     {
         const int end = i < b.numMarks ? b.marks[i] : sv.datagram.cursize;
         // its messages one by one while they are known; from one that is not, the rest to the boundary whole
-        for(int at = from; at < end;)
+        for (int at = from; at < end;)
         {
-            int len = 0;
-            bool seen = true;
+            int        len   = 0;
+            bool       seen  = true;
             const bool known = knownMessage(at, end, len, seen);
-            if(!known)
+            if (!known)
             {
                 len = end - at;
             }
-            if(!seen)
+            if (!seen)
             {
                 s.culled += static_cast<za::U64>(len);
             }
-            else if(msg->cursize + len > msg->maxsize - 1)
+            else if (msg->cursize + len > msg->maxsize - 1)
             {
                 b.unsent += len; // (no room: as the whole broadcast's tail had none)
             }
@@ -1483,15 +1538,15 @@ extern "C" int VR_SendsDatagramNow(client_t* client)
 extern "C" void VR_HoldBroadcast(client_t* client)
 {
     const int slot = static_cast<int>(client - svs.clients);
-    if(slot < 0 || slot >= MAX_SCOREBOARD || !client->edict)
+    if (slot < 0 || slot >= MAX_SCOREBOARD || !client->edict)
     {
         return;
     }
     HeldBroadcast& h = heldBroadcast[slot];
-    sizebuf_t buf{};
-    buf.data = h.data;
-    buf.maxsize = static_cast<int>(sizeof(h.data));
-    buf.cursize = h.size;
+    sizebuf_t      buf{};
+    buf.data           = h.data;
+    buf.maxsize        = static_cast<int>(sizeof(h.data));
+    buf.cursize        = h.size;
     const int entities = broadcastRoom.entities; // (its stat: a datagram's entities, not this buffer's)
     VR_WriteBroadcast(&buf, 0, client->edict);
     broadcastRoom.entities = entities;
@@ -1502,12 +1557,12 @@ extern "C" void VR_HoldBroadcast(client_t* client)
 extern "C" void VR_WriteHeldBroadcast(sizebuf_t* msg, client_t* client)
 {
     const int slot = static_cast<int>(client - svs.clients);
-    if(slot < 0 || slot >= MAX_SCOREBOARD || heldBroadcast[slot].size == 0)
+    if (slot < 0 || slot >= MAX_SCOREBOARD || heldBroadcast[slot].size == 0)
     {
         return;
     }
     HeldBroadcast& h = heldBroadcast[slot];
-    if(msg->cursize + h.size <= msg->maxsize - 1)
+    if (msg->cursize + h.size <= msg->maxsize - 1)
     {
         SZ_Write(msg, h.data, h.size);
     }
@@ -1525,7 +1580,7 @@ extern "C" int VR_HeldBroadcastBytes(int slot)
 
 extern "C" void VR_ClearHeldBroadcast(int slot)
 {
-    if(slot >= 0 && slot < MAX_SCOREBOARD)
+    if (slot >= 0 && slot < MAX_SCOREBOARD)
     {
         heldBroadcast[slot].size = 0;
     }
@@ -1539,34 +1594,34 @@ namespace
 {
 struct NetStat
 {
-    int sent{0}, insight{0}, bytes{0}, maxsize{0};
-    int peakBytes{0}, peakSent{0}, frames{0}, overflowFrames{0};
+    int    sent{0}, insight{0}, bytes{0}, maxsize{0};
+    int    peakBytes{0}, peakSent{0}, frames{0}, overflowFrames{0};
     double sumBytes{0.0};
 };
 NetStat netStats[MAX_SCOREBOARD];
-void reliableStatsLine(int slot, bool reset); // (mpoverflow: below, with the backlog)
+void    reliableStatsLine(int slot, bool reset); // (mpoverflow: below, with the backlog)
 
-// vr_net_reliable_test <entity> <bytes>: a reliable message of about that many bytes to that player's client (nops, then
-// "mp_reliable: <bytes> bytes" printed there when it arrives): the reliable window's resends measured (mp_test.py
+// vr_net_reliable_test <entity> <bytes>: a reliable message of about that many bytes to that player's client (nops,
+// then "mp_reliable: <bytes> bytes" printed there when it arrives): the reliable window's resends measured (mp_test.py
 // retransmit, B12b).
 void netReliableTest_f()
 {
-    if(!sv.active || Cmd_Argc() < 3)
+    if (!sv.active || Cmd_Argc() < 3)
     {
         Con_Printf("vr_net_reliable_test <player entity> <bytes>: a reliable message of that size to his client\n");
         return;
     }
-    const int e = atoi(Cmd_Argv(1));
+    const int       e = atoi(Cmd_Argv(1));
     client_t* const c = e >= 1 && e <= svs.maxclients ? &svs.clients[e - 1] : nullptr;
-    if(!c || !c->active)
+    if (!c || !c->active)
     {
         Con_Printf("vr_net_reliable_test: no player %d\n", e);
         return;
     }
     const char* const mark = va("mp_reliable: %d bytes\n", atoi(Cmd_Argv(2)));
-    const int room = c->message.maxsize - c->message.cursize - static_cast<int>(ZA_STRLEN(mark)) - 2;
-    const int n = za::max(0, za::min(atoi(Cmd_Argv(2)), room));
-    for(int i = 0; i < n; i++)
+    const int         room = c->message.maxsize - c->message.cursize - static_cast<int>(ZA_STRLEN(mark)) - 2;
+    const int         n    = za::max(0, za::min(atoi(Cmd_Argv(2)), room));
+    for (int i = 0; i < n; i++)
     {
         MSG_WriteByte(&c->message, svc_nop);
     }
@@ -1577,13 +1632,13 @@ void netReliableTest_f()
 
 void netStats_f()
 {
-    if(Cmd_Argc() > 1 && !ZA_STRCMP(Cmd_Argv(1), "reset"))
+    if (Cmd_Argc() > 1 && !ZA_STRCMP(Cmd_Argv(1), "reset"))
     {
-        for(NetStat& n : netStats)
+        for (NetStat& n : netStats)
         {
             n = NetStat{};
         }
-        for(int i = 0; i < MAX_SCOREBOARD; i++)
+        for (int i = 0; i < MAX_SCOREBOARD; i++)
         {
             reliableStatsLine(i, true);
         }
@@ -1591,7 +1646,7 @@ void netStats_f()
         return;
     }
     VR_ClientReliableStats(); // (mpoverflow: this game's own client's reliable stream, when connected)
-    if(!sv.active)
+    if (!sv.active)
     {
         Con_Printf("vr_net_stats: no server here\n");
         return;
@@ -1599,26 +1654,36 @@ void netStats_f()
     qcvm_t* oldVm = nullptr;
     PR_PushQCVM(&sv.qcvm, &oldVm);
     int used = 0;
-    for(int i = 1; i < qcvm->num_edicts; i++)
+    for (int i = 1; i < qcvm->num_edicts; i++)
     {
         used += EDICT_NUM(i)->free ? 0 : 1;
     }
     const int most = qcvm->max_edicts;
     PR_PopQCVM(oldVm);
     Con_Printf("vr_net_stats: %d entities in use (of %d)\n", used, most);
-    for(int i = 0; i < svs.maxclients && i < MAX_SCOREBOARD; i++)
+    for (int i = 0; i < svs.maxclients && i < MAX_SCOREBOARD; i++)
     {
         const client_t& c = svs.clients[i];
-        if(!c.active)
+        if (!c.active)
         {
             continue;
         }
-        const NetStat& n = netStats[i];
-        const char* where = c.netconnection ? NET_QSocketGetAddressString(c.netconnection) : "?";
-        Con_Printf("  client %d (%s): entities %d of %d in sight, %d B (room %d); peak %d B, %d sent; mean %.0f B over %d "
-                   "frames, %d full\n",
-            i + 1, where, n.sent, n.insight, n.bytes, n.maxsize, n.peakBytes, n.peakSent,
-            n.frames ? n.sumBytes / n.frames : 0.0, n.frames, n.overflowFrames);
+        const NetStat& n     = netStats[i];
+        const char*    where = c.netconnection ? NET_QSocketGetAddressString(c.netconnection) : "?";
+        Con_Printf(
+            "  client %d (%s): entities %d of %d in sight, %d B (room %d); peak %d B, %d sent; mean %.0f B over %d "
+            "frames, %d full\n",
+            i + 1,
+            where,
+            n.sent,
+            n.insight,
+            n.bytes,
+            n.maxsize,
+            n.peakBytes,
+            n.peakSent,
+            n.frames ? n.sumBytes / n.frames : 0.0,
+            n.frames,
+            n.overflowFrames);
         reliableStatsLine(i, false);
     }
 }
@@ -1627,17 +1692,17 @@ void netStats_f()
 extern "C" void VR_NetStatsEntities(edict_t* clent, int sent, int insight, int bytes, int maxsize)
 {
     const int i = progs::clientSlot(clent);
-    if(i < 0)
+    if (i < 0)
     {
         return;
     }
-    NetStat& n = netStats[i];
-    n.sent = sent;
-    n.insight = insight;
-    n.bytes = bytes;
-    n.maxsize = maxsize;
+    NetStat& n  = netStats[i];
+    n.sent      = sent;
+    n.insight   = insight;
+    n.bytes     = bytes;
+    n.maxsize   = maxsize;
     n.peakBytes = za::max(n.peakBytes, bytes);
-    n.peakSent = za::max(n.peakSent, sent);
+    n.peakSent  = za::max(n.peakSent, sent);
     n.frames++;
     n.overflowFrames += sent < insight ? 1 : 0;
     n.sumBytes += bytes;
@@ -1653,8 +1718,8 @@ extern "C" void VR_ReliableSent()
 //
 // A client's reliable messages (client->message: sv.reliable_datagram's copy each frame, his stats, QuakeC's MSG_ONE
 // writes, the replies to his commands) go out one message at a time, the next only when he has acknowledged the last.
-// While he acknowledges nothing (his game paused: a Quest's headset off, its system menu; a map loading, many seconds on
-// a Quest; a Wi-Fi stall) they pile up in its 64000 B, and a busy deathmatch filled it: "SZ_GetSpace: overflow", the
+// While he acknowledges nothing (his game paused: a Quest's headset off, its system menu; a map loading, many seconds
+// on a Quest; a Wi-Fi stall) they pile up in its 64000 B, and a busy deathmatch filled it: "SZ_GetSpace: overflow", the
 // client dropped without a word to him (he saw his game freeze, then time out). Now, past half of it while it can't be
 // sent, his messages go on to this backlog, a frame's part at a time (each frame's end is a message boundary: the
 // engine and QuakeC write whole messages within one), and while it holds anything each frame's part follows them there
@@ -1662,26 +1727,26 @@ extern "C" void VR_ReliableSent()
 // Past backlogMost (minutes of a busy game's messages) he is dropped, the reason said and told to him.
 namespace
 {
-constexpr int backlogSpillAt = MAX_MSGLEN / 2;    // his unsent message's bytes past which it goes to the backlog
-constexpr int backlogMost = 4 * 1024 * 1024;      // a backlog past this: he is dropped
+constexpr int backlogSpillAt = MAX_MSGLEN / 2;  // his unsent message's bytes past which it goes to the backlog
+constexpr int backlogMost    = 4 * 1024 * 1024; // a backlog past this: he is dropped
 static_assert(MAX_MSGLEN <= NET_MAXMESSAGE, "a backlog's part is sent as one reliable message");
 
 struct ReliableBacklog
 {
-    za::Vector<za::U8> data; // whole messages, oldest first
-    za::Vector<int> ends;    // the end of each frame's part in data, ascending (each a message boundary)
-    double since{0.0};       // when it began
+    za::Vector<za::U8> data;       // whole messages, oldest first
+    za::Vector<int>    ends;       // the end of each frame's part in data, ascending (each a message boundary)
+    double             since{0.0}; // when it began
 };
 ReliableBacklog backlogs[MAX_SCOREBOARD]; // seat-shared: the server's
 
 // vr_net_stats: each client's reliable stream since the last reset
 struct ReliableStat
 {
-    int peak{0};              // the most waiting (his message and backlog)
-    int framePeak{0};         // the most added between two looks (a frame's)
+    int    peak{0};           // the most waiting (his message and backlog)
+    int    framePeak{0};      // the most added between two looks (a frame's)
     double waitPeak{0.0};     // the longest anything waited without a send
-    int spills{0};            // times it went on to the backlog
-    int last{0};              // his message's bytes at the last look
+    int    spills{0};         // times it went on to the backlog
+    int    last{0};           // his message's bytes at the last look
     double waitingSince{0.0}; // something waiting, unsendable, since (0: not)
 };
 ReliableStat reliableStats[MAX_SCOREBOARD]; // seat-shared: the server's
@@ -1693,15 +1758,15 @@ int backlogBytes(int slot)
 
 void noteReliable(int slot, int cursize, bool sendsNow)
 {
-    ReliableStat& s = reliableStats[slot];
-    const int added = cursize >= s.last ? cursize - s.last : cursize;
-    s.framePeak = za::max(s.framePeak, added);
-    s.last = cursize;
-    const int waiting = cursize + backlogBytes(slot);
-    s.peak = za::max(s.peak, waiting);
-    if(waiting > 0 && !sendsNow)
+    ReliableStat& s     = reliableStats[slot];
+    const int     added = cursize >= s.last ? cursize - s.last : cursize;
+    s.framePeak         = za::max(s.framePeak, added);
+    s.last              = cursize;
+    const int waiting   = cursize + backlogBytes(slot);
+    s.peak              = za::max(s.peak, waiting);
+    if (waiting > 0 && !sendsNow)
     {
-        if(s.waitingSince <= 0.0)
+        if (s.waitingSince <= 0.0)
         {
             s.waitingSince = realtime;
         }
@@ -1716,16 +1781,23 @@ void noteReliable(int slot, int cursize, bool sendsNow)
 void reliableStatsLine(int slot, bool reset)
 {
     ReliableStat& s = reliableStats[slot];
-    if(reset)
+    if (reset)
     {
         s.peak = s.framePeak = s.spills = 0;
-        s.waitPeak = 0.0;
+        s.waitPeak                      = 0.0;
         return;
     }
     // (a line of its own, "    reliable:", read by mp_test.py overflow)
-    Con_Printf("    reliable: peak %d B (buffer %d, backlog now %d B, at most %d), most a frame %d B, longest wait %.2f s, "
-               "backlogged %d times\n",
-        s.peak, MAX_MSGLEN, backlogBytes(slot), backlogMost, s.framePeak, s.waitPeak, s.spills);
+    Con_Printf(
+        "    reliable: peak %d B (buffer %d, backlog now %d B, at most %d), most a frame %d B, longest wait %.2f s, "
+        "backlogged %d times\n",
+        s.peak,
+        MAX_MSGLEN,
+        backlogBytes(slot),
+        backlogMost,
+        s.framePeak,
+        s.waitPeak,
+        s.spills);
 }
 } // namespace
 
@@ -1737,68 +1809,70 @@ extern "C" int VR_ReliableBacklogBytes(int slot)
 extern "C" int VR_ReliableBacklog(client_t* client, int maysend)
 {
     const int slot = static_cast<int>(client - svs.clients);
-    if(slot < 0 || slot >= MAX_SCOREBOARD || !client->netconnection)
+    if (slot < 0 || slot >= MAX_SCOREBOARD || !client->netconnection)
     {
         return 0;
     }
-    ReliableBacklog& b = backlogs[slot];
-    sizebuf_t& m = client->message;
-    const bool canSend = maysend && NET_CanSendMessage(client->netconnection);
+    ReliableBacklog& b       = backlogs[slot];
+    sizebuf_t&       m       = client->message;
+    const bool       canSend = maysend && NET_CanSendMessage(client->netconnection);
     noteReliable(slot, m.cursize, canSend && (m.cursize > 0 || !b.data.empty()));
-    if(b.data.empty())
+    if (b.data.empty())
     {
-        if(m.cursize <= backlogSpillAt || canSend)
+        if (m.cursize <= backlogSpillAt || canSend)
         {
             return 0; // (the engine's own send, or its wait)
         }
         b.since = realtime;
         reliableStats[slot].spills++;
-        Con_DPrintf("%s's reliable messages backed up (%d B, %.1f s unacknowledged): held on his backlog\n", client->name,
-            m.cursize, reliableStats[slot].waitingSince > 0.0 ? realtime - reliableStats[slot].waitingSince : 0.0);
+        Con_DPrintf("%s's reliable messages backed up (%d B, %.1f s unacknowledged): held on his backlog\n",
+                    client->name,
+                    m.cursize,
+                    reliableStats[slot].waitingSince > 0.0 ? realtime - reliableStats[slot].waitingSince : 0.0);
     }
-    if(m.cursize > 0)
+    if (m.cursize > 0)
     {
         b.data.insert(b.data.data() + b.data.size(), m.data, m.data + m.cursize);
         b.ends.pushBack(static_cast<int>(b.data.size()));
         SZ_Clear(&m);
         reliableStats[slot].last = 0;
     }
-    if(static_cast<int>(b.data.size()) > backlogMost)
+    if (static_cast<int>(b.data.size()) > backlogMost)
     {
         m.overflowed = true; // (VR_ReliableOverflowed says why; he is dropped)
         return 0;
     }
-    if(!canSend)
+    if (!canSend)
     {
         return 1;
     }
     // The longest run of whole parts that fits one message (a part is at most his message's maxsize, MAX_MSGLEN).
-    int n = 0;
+    int n     = 0;
     int parts = 0;
-    while(parts < static_cast<int>(b.ends.size()) && b.ends[parts] <= MAX_MSGLEN)
+    while (parts < static_cast<int>(b.ends.size()) && b.ends[parts] <= MAX_MSGLEN)
     {
         n = b.ends[parts++];
     }
-    if(parts == 0)
+    if (parts == 0)
     {
         m.overflowed = true; // (can't be: a part larger than his message's buffer)
         return 0;
     }
     sizebuf_t part{};
-    part.data = b.data.data();
+    part.data    = b.data.data();
     part.cursize = n;
     part.maxsize = n;
-    if(NET_SendMessage(client->netconnection, &part) == -1)
+    if (NET_SendMessage(client->netconnection, &part) == -1)
     {
         return -1;
     }
     b.data.erase(b.data.data(), b.data.data() + n);
     b.ends.erase(b.ends.data(), b.ends.data() + parts);
-    for(int& e : b.ends)
+    for (int& e : b.ends)
     {
         e -= n;
     }
-    if(!b.data.empty())
+    if (!b.data.empty())
     {
         return 1;
     }
@@ -1810,27 +1884,36 @@ extern "C" int VR_ReliableBacklog(client_t* client, int maysend)
 extern "C" void VR_ReliableOverflowed(client_t* client)
 {
     const int slot = static_cast<int>(client - svs.clients);
-    if(slot < 0 || slot >= MAX_SCOREBOARD)
+    if (slot < 0 || slot >= MAX_SCOREBOARD)
     {
         return;
     }
-    const ReliableStat& s = reliableStats[slot];
-    const double wait = s.waitingSince > 0.0 ? realtime - s.waitingSince : 0.0;
-    const int held = backlogBytes(slot);
-    Con_Printf("\x02" "%s dropped: his reliable messages overflowed (%d B held, a backlog of at most %d B; %.1f s without "
-               "his acknowledgement; the most one frame added %d B)\n",
-        client->name, held + client->message.cursize, backlogMost, wait, s.framePeak);
+    const ReliableStat& s    = reliableStats[slot];
+    const double        wait = s.waitingSince > 0.0 ? realtime - s.waitingSince : 0.0;
+    const int           held = backlogBytes(slot);
+    Con_Printf(
+        "\x02"
+        "%s dropped: his reliable messages overflowed (%d B held, a backlog of at most %d B; %.1f s without "
+        "his acknowledgement; the most one frame added %d B)\n",
+        client->name,
+        held + client->message.cursize,
+        backlogMost,
+        wait,
+        s.framePeak);
     // Told to him in a datagram (his reliable stream is what is stuck): a line, then the end of the game.
-    if(client->netconnection)
+    if (client->netconnection)
     {
-        za::U8 buf[512];
+        za::U8    buf[512];
         sizebuf_t msg{};
-        msg.data = buf;
+        msg.data    = buf;
         msg.maxsize = sizeof(buf);
         MSG_WriteByte(&msg, svc_print);
-        MSG_WriteString(&msg, va("\x02" "The server dropped you: %.0f s without a reply from your game, %d KB of its "
-                                 "messages waiting for you\n",
-                                  wait, (held + client->message.cursize) / 1024));
+        MSG_WriteString(&msg,
+                        va("\x02"
+                           "The server dropped you: %.0f s without a reply from your game, %d KB of its "
+                           "messages waiting for you\n",
+                           wait,
+                           (held + client->message.cursize) / 1024));
         MSG_WriteByte(&msg, svc_disconnect);
         NET_SendUnreliableMessage(client->netconnection, &msg);
     }
@@ -1844,8 +1927,8 @@ namespace
 // along the hand as its loading port is (all zero: none).
 void setMagBox(edict_t* ent, int h, const glm::vec3& origin, const glm::vec3& handPos, const glm::vec3 (&box)[4])
 {
-    const FieldOffsets& f = fields();
-    const bool none = box[1] == glm::vec3{0.f};
+    const FieldOffsets&  f    = fields();
+    const bool           none = box[1] == glm::vec3{0.f};
     const portals::Reach gate = portals::reachAlong(origin, handPos, box[0]);
     setFieldVec(ent, h ? f.magboxpos : f.offmagboxpos, none ? glm::vec3{0.f} : gate.position);
     setFieldVec(ent, h ? f.magboxx : f.offmagboxx, none ? glm::vec3{0.f} : gate.turn * box[1]);
@@ -1859,10 +1942,10 @@ void setMagBox(edict_t* ent, int h, const glm::vec3& origin, const glm::vec3& ha
 // place, turn and motion carried through the gate): the move's (VR_ReadMoveExtras), and again after walking (rebaseHands).
 void writeHandFields(edict_t* ent, const glm::vec3& origin, const VrHandMove& hand, int h)
 {
-    const FieldOffsets& f = fields();
-    const portals::Reach gate = portals::reach(origin, hand.pos);
-    glm::vec3 angles = hand.rot;
-    angles.y = anglemod(angles.y + gate.yaw);
+    const FieldOffsets&  f      = fields();
+    const portals::Reach gate   = portals::reach(origin, hand.pos);
+    glm::vec3            angles = hand.rot;
+    angles.y                    = anglemod(angles.y + gate.yaw);
     setFieldVec(ent, progs::handFields(h).pos, gate.position);
     setFieldVec(ent, progs::handFields(h).rot, angles);
     setFieldVec(ent, h ? f.handvel : f.offhandvel, gate.turn * hand.vel);
@@ -1886,16 +1969,16 @@ void setAmmoPouch(edict_t* ent, const glm::vec3 (&box)[4])
 extern "C" int VR_MoveMerges(client_t* client)
 {
     const int clientNum = static_cast<int>(client - svs.clients);
-    if(clientNum < 0 || clientNum >= svs.maxclients)
+    if (clientNum < 0 || clientNum >= svs.maxclients)
     {
         return 0;
     }
-    if(clientNum >= static_cast<int>(clientBits.size()))
+    if (clientNum >= static_cast<int>(clientBits.size()))
     {
         clientBits.resize(clientNum + 1);
     }
-    ClientBits& bits = clientBits[clientNum];
-    const bool merges = bits.moves++ > 0;
+    ClientBits& bits   = clientBits[clientNum];
+    const bool  merges = bits.moves++ > 0;
     bits.merged += merges ? 1 : 0;
     return merges ? 1 : 0;
 }
@@ -1908,12 +1991,12 @@ extern "C" int VR_MoveMerges(client_t* client)
 extern "C" void VR_ClientLoadedBits(client_t* client)
 {
     const int clientNum = static_cast<int>(client - svs.clients);
-    const int ofs = fields().vrbits0;
-    if(clientNum < 0 || clientNum >= svs.maxclients || ofs < 0 || !sv.active)
+    const int ofs       = fields().vrbits0;
+    if (clientNum < 0 || clientNum >= svs.maxclients || ofs < 0 || !sv.active)
     {
         return;
     }
-    if(clientNum >= static_cast<int>(clientBits.size()))
+    if (clientNum >= static_cast<int>(clientBits.size()))
     {
         clientBits.resize(clientNum + 1);
     }
@@ -1925,35 +2008,35 @@ extern "C" void VR_ClientLoadedBits(client_t* client)
 extern "C" void VR_ClientReset(client_t* client)
 {
     const int clientNum = static_cast<int>(client - svs.clients);
-    if(clientNum >= 0 && clientNum < static_cast<int>(clientBits.size()))
+    if (clientNum >= 0 && clientNum < static_cast<int>(clientBits.size()))
     {
         clientBits[clientNum] = {};
     }
-    if(clientNum >= 0 && clientNum < static_cast<int>(clientMoves.size()))
+    if (clientNum >= 0 && clientNum < static_cast<int>(clientMoves.size()))
     {
         clientMoves[clientNum] = {};
     }
-    if(clientNum >= 0 && clientNum < static_cast<int>(avatarsSent.size()))
+    if (clientNum >= 0 && clientNum < static_cast<int>(avatarsSent.size()))
     {
         avatarsSent[clientNum] = {};
     }
-    if(clientNum >= 0 && clientNum < MAX_SCOREBOARD)
+    if (clientNum >= 0 && clientNum < MAX_SCOREBOARD)
     {
-        backlogs[clientNum] = ReliableBacklog{}; // (mpoverflow: his reliable backlog and its counts)
+        backlogs[clientNum]      = ReliableBacklog{}; // (mpoverflow: his reliable backlog and its counts)
         reliableStats[clientNum] = {};
     }
-    netmove::serverReset(clientNum); // (his moves' sequence and bases: a new connection's start again)
-    moveguard::serverReset(clientNum); // (his values held, his room-scale budget)
-    predict::serverReset(clientNum); // (his queued moves and their clock, B8)
-    netsnap::serverReset(clientNum); // (and his snapshots: the next whole until he acknowledges one, B7b)
-    mpavatar::serverReset(clientNum); // (his avatar calibration gone; the clients told)
-    voicechat::serverReset(clientNum); // (his voice frames and budget, B10v)
+    netmove::serverReset(clientNum);     // (his moves' sequence and bases: a new connection's start again)
+    moveguard::serverReset(clientNum);   // (his values held, his room-scale budget)
+    predict::serverReset(clientNum);     // (his queued moves and their clock, B8)
+    netsnap::serverReset(clientNum);     // (and his snapshots: the next whole until he acknowledges one, B7b)
+    mpavatar::serverReset(clientNum);    // (his avatar calibration gone; the clients told)
+    voicechat::serverReset(clientNum);   // (his voice frames and budget, B10v)
     clientprefs::serverReset(clientNum); // (and his preferences: the server's until the next player's come)
-    if(clientNum >= 0 && clientNum < static_cast<int>(talkGuards.size()))
+    if (clientNum >= 0 && clientNum < static_cast<int>(talkGuards.size()))
     {
         talkGuards[clientNum] = {}; // (B28: a new player's talk starts clean)
     }
-    if(clientNum >= 0 && clientNum < static_cast<int>(commandBudgets.size()))
+    if (clientNum >= 0 && clientNum < static_cast<int>(commandBudgets.size()))
     {
         commandBudgets[clientNum] = {}; // (and his commands' budget full)
     }
@@ -1974,7 +2057,7 @@ extern "C" int VR_GuestMay(const char* what)
 {
     // (the server's console and the listen host's own player always; a guest -- any remote player, a dedicated server's
     // every one -- only when the host allows: NetQuake let any coop player kick the others, a room-code stranger too)
-    if(cmd_source != src_client || !host_client || isHostsOwn(host_client) || vr_mp_guest_admin.value != 0.f)
+    if (cmd_source != src_client || !host_client || isHostsOwn(host_client) || vr_mp_guest_admin.value != 0.f)
     {
         return 1;
     }
@@ -1985,67 +2068,72 @@ extern "C" int VR_GuestMay(const char* what)
 
 extern "C" int VR_GuestMayTalk()
 {
-    if(cmd_source != src_client || !host_client || isHostsOwn(host_client))
+    if (cmd_source != src_client || !host_client || isHostsOwn(host_client))
     {
         return 1;
     }
     const int slot = static_cast<int>(host_client - svs.clients);
-    if(slot < 0 || slot >= svs.maxclientslimit)
+    if (slot < 0 || slot >= svs.maxclientslimit)
     {
         return 1;
     }
-    if(slot >= static_cast<int>(talkGuards.size()))
+    if (slot >= static_cast<int>(talkGuards.size()))
     {
         talkGuards.resize(slot + 1);
     }
     TalkGuard& g = talkGuards[slot];
-    if(realtime < g.silentUntil)
+    if (realtime < g.silentUntil)
     {
         SV_ClientPrintf("You can't talk for %d more seconds.\n", static_cast<int>(ZA_MATH_CEIL(g.silentUntil - realtime)));
         return 0;
     }
-    if(g.count >= talkBurst && realtime - g.times[g.next] < talkWindow)
+    if (g.count >= talkBurst && realtime - g.times[g.next] < talkWindow)
     {
         g.silentUntil = realtime + talkSilence;
         SV_ClientPrintf("You can't talk for %d more seconds (more than %d messages in %d seconds).\n",
-            static_cast<int>(talkSilence), talkBurst, static_cast<int>(talkWindow));
+                        static_cast<int>(talkSilence),
+                        talkBurst,
+                        static_cast<int>(talkWindow));
         Con_Printf("%s silenced for %d seconds (talk flood)\n", host_client->name, static_cast<int>(talkSilence));
         return 0;
     }
     g.times[g.next] = realtime;
-    g.next = (g.next + 1) % talkBurst;
-    g.count = za::min(g.count + 1, talkBurst);
+    g.next          = (g.next + 1) % talkBurst;
+    g.count         = za::min(g.count + 1, talkBurst);
     return 1;
 }
 
 extern "C" int VR_ClientCommandBudget(const char* s)
 {
     // (the listen host's own, and joining: prespawn, spawn, begin, which every client sends once, always)
-    if(!host_client || !host_client->netconnection || isHostsOwn(host_client) || !q_strncasecmp(s, "prespawn", 8) ||
+    if (!host_client || !host_client->netconnection || isHostsOwn(host_client) || !q_strncasecmp(s, "prespawn", 8) ||
         !q_strncasecmp(s, "spawn", 5) || !q_strncasecmp(s, "begin", 5))
     {
         return 1;
     }
     const int slot = static_cast<int>(host_client - svs.clients);
-    if(slot < 0 || slot >= svs.maxclientslimit)
+    if (slot < 0 || slot >= svs.maxclientslimit)
     {
         return 1;
     }
-    if(slot >= static_cast<int>(commandBudgets.size()))
+    if (slot >= static_cast<int>(commandBudgets.size()))
     {
         commandBudgets.resize(slot + 1);
     }
     CommandBudget& b = commandBudgets[slot];
-    b.tokens = b.tokens < 0.0 ? cmdBurst : za::min(cmdBurst, b.tokens + (realtime - b.last) * cmdRate);
-    b.last = realtime;
-    if(b.tokens < 1.0)
+    b.tokens         = b.tokens < 0.0 ? cmdBurst : za::min(cmdBurst, b.tokens + (realtime - b.last) * cmdRate);
+    b.last           = realtime;
+    if (b.tokens < 1.0)
     {
         b.dropped++;
-        if(realtime >= b.noteAt)
+        if (realtime >= b.noteAt)
         {
             b.noteAt = realtime + cmdNoteEvery;
-            Con_Printf("%s: commands dropped (more than %d at once or %d a second; %d so far)\n", host_client->name,
-                static_cast<int>(cmdBurst), static_cast<int>(cmdRate), b.dropped);
+            Con_Printf("%s: commands dropped (more than %d at once or %d a second; %d so far)\n",
+                       host_client->name,
+                       static_cast<int>(cmdBurst),
+                       static_cast<int>(cmdRate),
+                       b.dropped);
         }
         return 0;
     }
@@ -2063,30 +2151,31 @@ namespace
 void applyVrMove(client_t* client, const VrMove& sent)
 {
     const int clientNum = static_cast<int>(client - svs.clients);
-    edict_t* ent = client->edict;
+    edict_t*  ent       = client->edict;
     // A remote player's own values first bounded (vr_moveguard.hpp; MP_DESIGN P2-6): every place within reach of the
     // move's origin (the server's of him when it has none), every speed a real arm's; what was held counted
     // (vr_mp_status's mp_guard). The listen host's own and single player's: as they come.
     VrMove bounded = sent;
-    if(client->netconnection && !isHostsOwn(client))
+    if (client->netconnection && !isHostsOwn(client))
     {
-        const glm::vec3 base = sent.origin != glm::vec3{0.f} ? sent.origin
-                                                             : glm::vec3{ent->v.origin[0], ent->v.origin[1], ent->v.origin[2]};
-        moveguard::count(clientNum, moveguard::guard(bounded, base, moveguard::unitsPerMetre(moveguard::slotScale(clientNum)), clientNum));
+        const glm::vec3 base = sent.origin != glm::vec3{0.f}
+                                   ? sent.origin
+                                   : glm::vec3{ent->v.origin[0], ent->v.origin[1], ent->v.origin[2]};
+        moveguard::count(clientNum,
+                         moveguard::guard(bounded, base, moveguard::unitsPerMetre(moveguard::slotScale(clientNum)), clientNum));
     }
     const VrMove& move = bounded;
-    if(clientNum >= static_cast<int>(clientMoves.size()))
+    if (clientNum >= static_cast<int>(clientMoves.size()))
     {
         clientMoves.resize(clientNum + 1);
     }
-    // A teleport asked in an earlier move of this server frame is kept with its spot: VR_ClientTeleport reads the stored
-    // move once a frame, and a later move of the same frame without the bit overwrote it (the teleport lost: two moves
-    // in a frame, a headset faster than the tick or a remote client's packets bunched; mp_teleport).
+    // A teleport asked in an earlier move of this server frame is kept with its spot: VR_ClientTeleport reads the
+    // stored move once a frame, and a later move of the same frame without the bit overwrote it (the teleport lost: two
+    // moves in a frame, a headset faster than the tick or a remote client's packets bunched; mp_teleport).
     VrMove kept = move;
-    if(const ClientMove& prev = clientMoves[clientNum]; prev.valid && clientNum < static_cast<int>(clientBits.size()) &&
-                                                       clientBits[clientNum].moves > 1 &&
-                                                       (prev.move.vrBits0 & vrBitsTeleporting) &&
-                                                       !(move.vrBits0 & vrBitsTeleporting))
+    if (const ClientMove& prev = clientMoves[clientNum];
+        prev.valid && clientNum < static_cast<int>(clientBits.size()) && clientBits[clientNum].moves > 1 &&
+        (prev.move.vrBits0 & vrBitsTeleporting) && !(move.vrBits0 & vrBitsTeleporting))
     {
         kept.vrBits0 |= vrBitsTeleporting;
         kept.teleportTarget = prev.move.teleportTarget;
@@ -2099,7 +2188,7 @@ void applyVrMove(client_t* client, const VrMove& sent)
     setFieldFloat(ent, f.vryaw, move.vrYaw);
     setFieldFloat(ent, f.vr_posetime, move.poseClock);
 
-    for(int h = 0; h < 2; h++)
+    for (int h = 0; h < 2; h++)
     {
         writeHandFields(ent, move.origin, move.hands[h], h);
         setFieldFloat(ent, h ? f.handvelmag : f.offhandvelmag, move.hands[h].velMag);
@@ -2107,7 +2196,7 @@ void applyVrMove(client_t* client, const VrMove& sent)
     }
 
     glm::vec3 headVel = move.headVel;
-    if(vr_debug_headvel.value > 0.f) // (a test lunge: forced along where the head looks; vr_headbutt_swish_test)
+    if (vr_debug_headvel.value > 0.f) // (a test lunge: forced along where the head looks; vr_headbutt_swish_test)
     {
         vec3_t fwd, right, up;
         vec3_t angles{move.headAngles.x, move.headAngles.y, move.headAngles.z};
@@ -2116,11 +2205,11 @@ void applyVrMove(client_t* client, const VrMove& sent)
     }
     setFieldVec(ent, f.headvel, headVel);
     setFieldVec(ent, f.headpos, move.headPos);
-    for(int h = 0; h < 2; h++)
+    for (int h = 0; h < 2; h++)
     {
-        const portals::Reach gate = portals::reachAlong(move.origin, move.hands[h].pos, move.muzzlePos[h]);
-        glm::vec3 angles = move.shotRot[h];
-        angles.y = anglemod(angles.y + gate.yaw);
+        const portals::Reach gate   = portals::reachAlong(move.origin, move.hands[h].pos, move.muzzlePos[h]);
+        glm::vec3            angles = move.shotRot[h];
+        angles.y                    = anglemod(angles.y + gate.yaw);
         setFieldVec(ent, progs::handFields(h).muzzle, gate.position);
         setFieldVec(ent, progs::handFields(h).shotRot, angles);
         const portals::Reach port = portals::reachAlong(move.origin, move.hands[h].pos, move.loadPort[h]);
@@ -2131,16 +2220,16 @@ void applyVrMove(client_t* client, const VrMove& sent)
         setMagBox(ent, h, move.origin, move.hands[h].pos, move.magBox[h]);
     }
     setAmmoPouch(ent, move.ammoPouch);
-    if(clientNum >= static_cast<int>(clientBits.size()))
+    if (clientNum >= static_cast<int>(clientBits.size()))
     {
         clientBits.resize(clientNum + 1);
     }
     ClientBits& bits = clientBits[clientNum];
     // Every move since the server's last frame counts: a press (and release) between two frames is seen this frame,
     // the bits ORed (the last move won: MP_PLAN.md, B2). VR_MoveMerges counted this move.
-    const int movedBits =
-        move.vrBits0 & ~(protocol::moveFlatplayBit | protocol::moveFlatCrouchBit | protocol::moveFlatProneBit);
-    bits.received = bits.moves > 1 ? (bits.received | movedBits) : movedBits;
+    const int movedBits = move.vrBits0 &
+                          ~(protocol::moveFlatplayBit | protocol::moveFlatCrouchBit | protocol::moveFlatProneBit);
+    bits.received       = bits.moves > 1 ? (bits.received | movedBits) : movedBits;
     // This player plays flatscreen (-flatscreenmode, his own client's: vr_flatplay.cpp): the QC's per-player gate
     // (VR_FlatPlay: no reloading, E's grab, 1 and 2 cycling; the hands' touch below).
     setFieldFloat(ent, f.vr_flatscreen, (move.vrBits0 & protocol::moveFlatplayBit) ? 1.f : 0.f);
@@ -2162,16 +2251,16 @@ void applyVrMove(client_t* client, const VrMove& sent)
     // standing if it fits, else the tallest crouched box that does, and his view rises only as far as that box: hull::
     // localEyeCap) is what vr_hull.cpp is asked with. A headset player is
     // asked as before, with his own head deciding (true).
-    const bool flat = (move.vrBits0 & protocol::moveFlatplayBit) != 0;
+    const bool flat       = (move.vrBits0 & protocol::moveFlatplayBit) != 0;
     const bool flatCrouch = flat && (move.vrBits0 & protocol::moveFlatCrouchBit) != 0;
-    const bool flatProne = flat && (move.vrBits0 & protocol::moveFlatProneBit) != 0;
+    const bool flatProne  = flat && (move.vrBits0 & protocol::moveFlatProneBit) != 0;
     // A headset client's bit 14 is its slide gesture (vr_slide: protocol::moveSlideBit; the shared slide, vr_slide.cpp).
     slide::setHeadsetInput(ent, !flat && (move.vrBits0 & protocol::moveSlideBit) != 0);
     // A remote client's head over his feet as his own client had it (from the origin he placed it from: his prediction,
-    // a round trip ahead of this server's -- a jump's rise read as a crouch, a shorter box in the air than his replay's:
-    // B8d). The loopback's and single player's are the server's own origin: as before.
+    // a round trip ahead of this server's -- a jump's rise read as a crouch, a shorter box in the air than his
+    // replay's: B8d). The loopback's and single player's are the server's own origin: as before.
     glm::vec3 head = move.headPos;
-    if(netmove::serverSends(clientNum) && move.origin != glm::vec3{0.f} && head != glm::vec3{0.f})
+    if (netmove::serverSends(clientNum) && move.origin != glm::vec3{0.f} && head != glm::vec3{0.f})
     {
         head += glm::vec3{ent->v.origin[0], ent->v.origin[1], ent->v.origin[2]} - move.origin;
     }
@@ -2179,11 +2268,13 @@ void applyVrMove(client_t* client, const VrMove& sent)
     const int crouched = hull::isCrouched(ent) ? (1 << 23) : 0;
     // Lying down (vr_prone; his crouched box then the lowest, vr_prone_height): QC's .vr_prone (no jumping: PlayerJump).
     setFieldFloat(ent, f.vr_prone, hull::isProne(ent) ? 1.f : 0.f);
-    setFieldFloat(ent, f.vrbits0, static_cast<float>(
-        withPreviousBits(bits.received, bits.previousFrame) | tracked | busy | secondary | primary | crouched));
+    setFieldFloat(ent,
+                  f.vrbits0,
+                  static_cast<float>(withPreviousBits(bits.received, bits.previousFrame) | tracked | busy | secondary |
+                                     primary | crouched));
     // The head's height over the floor, a share of his standing eye height (vr_height_calibration; 1 standing): how the
-    // world places it (vr_hands.cpp: the head over the box's origin less vr_floor_offset, in metres times the units). Seated
-    // or flatscreen: 1. QC's shoulder charge asks for him standing tall (vr_kdtrig_tackle_stand).
+    // world places it (vr_hands.cpp: the head over the box's origin less vr_floor_offset, in metres times the units).
+    // Seated or flatscreen: 1. QC's shoulder charge asks for him standing tall (vr_kdtrig_tackle_stand).
     const float standing = units::eyeHeight() * units::metresToUnits();
     // Flatscreen: his eyes stand at Quake's viewheight over his box, not at the height the calibration gives a headset
     // player's head, so the share would read under 1 whatever he does -- it stays 1, and only the crouch his client says
@@ -2194,12 +2285,13 @@ void applyVrMove(client_t* client, const VrMove& sent)
     const float flatDrop = (flatCrouch || flatProne || (flat && hull::isCrouched(ent)))
                                ? za::max(0.f, ent->v.view_ofs[2] - (move.headPos.z - ent->v.origin[2]))
                                : 0.f;
-    const bool upright = (!flat && seated::active()) || (flat && flatDrop <= 0.f) || move.headPos == glm::vec3{0.f} ||
-                         standing <= 0.f;
-    setFieldFloat(ent, f.vr_stand,
-        upright ? 1.f
-                : flat ? za::clamp(1.f - flatDrop / standing, 0.f, 1.f)
-                       : (move.headPos.z - ent->v.origin[2] - vr_floor_offset.value) / standing);
+    const bool  upright  = (!flat && seated::active()) || (flat && flatDrop <= 0.f) || move.headPos == glm::vec3{0.f} ||
+                           standing <= 0.f;
+    setFieldFloat(ent,
+                  f.vr_stand,
+                  upright ? 1.f
+                  : flat  ? za::clamp(1.f - flatDrop / standing, 0.f, 1.f)
+                          : (move.headPos.z - ent->v.origin[2] - vr_floor_offset.value) / standing);
     setFieldFloat(ent, f.offhand_hotspot, move.hotspots[0]);
     setFieldFloat(ent, f.sawcord, move.sawCord);
     setFieldFloat(ent, f.handdrop, move.handDrop);
@@ -2222,13 +2314,13 @@ void applyNetMove(client_t* client, const netmove::WireMove& m, bool /*newest*/)
 
 extern "C" void VR_ReadMoveExtras(client_t* client)
 {
-    if(!vrProtocol())
+    if (!vrProtocol())
     {
         return;
     }
 
     const za::Optional<VrMove> read = readVrMove();
-    if(!read)
+    if (!read)
     {
         Con_DPrintf("VR: client %d sent a move that is not finite: dropped\n", static_cast<int>(client - svs.clients));
         return;
@@ -2238,7 +2330,7 @@ extern "C" void VR_ReadMoveExtras(client_t* client)
 
 extern "C" int VR_ReadQvrMoves(client_t* client)
 {
-    if(!vrProtocol() || !client->edict)
+    if (!vrProtocol() || !client->edict)
     {
         return 0;
     }
@@ -2252,7 +2344,7 @@ extern "C" int VR_AcceptsStaleMoves(client_t* client)
 
 extern "C" void VR_ReadStaleQvrMoves(client_t* client)
 {
-    if(vrProtocol() && client->edict)
+    if (vrProtocol() && client->edict)
     {
         (void)netmove::serverRead(client, applyNetMove, true); // (a malformed overtaken one: dropped, as NetQuake did)
     }
@@ -2266,7 +2358,7 @@ extern "C" void VR_WriteMoveAck(sizebuf_t* msg, client_t* client)
 extern "C" void VR_LockstepRunMove(client_t* client)
 {
     // (the harness's lockstep, vr_mptest.cpp: the stepping frame found every client's next move read)
-    if(vr_mp_lockstep.value < 1.f || VR_LockstepHolds() || !vrProtocol() || !client->edict || !client->netconnection)
+    if (vr_mp_lockstep.value < 1.f || VR_LockstepHolds() || !vrProtocol() || !client->edict || !client->netconnection)
     {
         return;
     }
@@ -2276,7 +2368,7 @@ extern "C" void VR_LockstepRunMove(client_t* client)
 extern "C" void VR_RunBufferedMoves(client_t* client)
 {
     // (B19: a remote client's moves one a tick, in order, as the buffer kept them; vr_net_movebuffer)
-    if(!vrProtocol() || !client->edict)
+    if (!vrProtocol() || !client->edict)
     {
         return;
     }
@@ -2291,7 +2383,7 @@ extern "C" void VR_RunBufferedMoves(client_t* client)
 // QC's updateAmmoCounter keeps (the reserve of the gun's ammo, or the clip of a gun whose clip is its only ammo).
 extern "C" int VR_AmmoStat(edict_t* ent)
 {
-    if(!bindings().isVrProgs)
+    if (!bindings().isVrProgs)
     {
         return static_cast<int>(ent->v.currentammo);
     }
@@ -2302,7 +2394,7 @@ extern "C" int VR_AmmoStat(edict_t* ent)
 // holds a weapon ID (QC WID_*). Weapons without a classic slot highlight nothing.
 extern "C" int VR_ActiveWeaponStat(edict_t* ent)
 {
-    if(!bindings().isVrProgs)
+    if (!bindings().isVrProgs)
     {
         return static_cast<int>(ent->v.weapon);
     }
@@ -2331,18 +2423,22 @@ extern "C" void VR_CalcStats(client_t* client, int* statsi, float* statsf)
     climb::calcStats(client->edict, statsi); // any progs
     foegrab::calcStats(client->edict, statsi);
     axestick::calcStats(client->edict, statsi);
-    if(!bindings().isVrProgs)
+    if (!bindings().isVrProgs)
     {
         return;
     }
 
-    edict_t* ent = client->edict;
-    const FieldOffsets& f = fields();
+    edict_t*            ent = client->edict;
+    const FieldOffsets& f   = fields();
 
     const auto stat = [&](int index, int ofs) { statsf[index] = fieldFloatOr(ent, ofs, 0.f); };
     // A weapon's record (QC vr_weaponinst.qc), from the field referring to it: its magazine, its id.
     const auto inst = [&](int refOfs) -> edict_t* { return weaponInst(ent, refOfs); };
-    const auto clip = [&](int refOfs) { edict_t* r = inst(refOfs); return r ? fieldFloatOr(r, f.wi_clip, 0.f) : 0.f; };
+    const auto clip = [&](int refOfs)
+    {
+        edict_t* r = inst(refOfs);
+        return r ? fieldFloatOr(r, f.wi_clip, 0.f) : 0.f;
+    };
 
     statsf[STAT_QVR_WEAPON] = ent->v.weapon;
 
@@ -2360,10 +2456,10 @@ extern "C" void VR_CalcStats(client_t* client, int* statsi, float* statsf)
     statsf[STAT_QVR_AMMOTYPE] = ent->v.currentammo; // (the VR progs' main hand's ammo type: VRGetCurrentAmmo)
     stat(STAT_QVR_AMMOCOUNTER, f.ammocounter);
     stat(STAT_QVR_AMMOCOUNTER2, f.ammocounter2);
-    statsf[STAT_QVR_WEAPONCLIP] = clip(f.weaponinst);
+    statsf[STAT_QVR_WEAPONCLIP]  = clip(f.weaponinst);
     statsf[STAT_QVR_WEAPONCLIP2] = clip(f.weaponinst2);
-    statsi[STAT_QVR_WEAPONUID] = weaponUid(inst(f.weaponinst));
-    statsi[STAT_QVR_WEAPONUID2] = weaponUid(inst(f.weaponinst2));
+    statsi[STAT_QVR_WEAPONUID]   = weaponUid(inst(f.weaponinst));
+    statsi[STAT_QVR_WEAPONUID2]  = weaponUid(inst(f.weaponinst2));
     stat(STAT_QVR_WEAPONCLIPSIZE, f.weaponclipsize);
     stat(STAT_QVR_WEAPONCLIPSIZE2, f.weaponclipsize2);
     stat(STAT_QVR_MELEE, f.vr_melee_hud);
@@ -2378,15 +2474,18 @@ extern "C" void VR_CalcStats(client_t* client, int* statsi, float* statsf)
     // pouch and the magazines if any gun reloads by hand.
     // A flat-screen player (.vr_flatscreen) reloads at the hip holsters whatever the headset's mode (vr_flat_reload; QC
     // VRIsWeaponReloadingEnabled): 2, so his ammo screens show the clip and no pouch or magazine is drawn for him.
-    const bool flatPlayer = fieldFloatOr(ent, f.vr_flatscreen, 0.f) != 0.f;
-    statsi[STAT_QVR_RELOADMODE] = vr_holster_mode.value != 0.f ? 0 : flatPlayer ? (vr_flat_reload.value != 0.f ? 2 : 0) : reloadModeBest();
+    const bool flatPlayer       = fieldFloatOr(ent, f.vr_flatscreen, 0.f) != 0.f;
+    statsi[STAT_QVR_RELOADMODE] = vr_holster_mode.value != 0.f ? 0
+                                  : flatPlayer                 ? (vr_flat_reload.value != 0.f ? 2 : 0)
+                                                               : reloadModeBest();
     stat(STAT_QVR_FLATRELOAD, f.vr_flatrl);
-    if(fieldFloatOr(ent, f.vr_fdrl_step, 0.f) != 0.f)
+    if (fieldFloatOr(ent, f.vr_fdrl_step, 0.f) != 0.f)
     {
         statsf[STAT_QVR_FLATRELOAD] += static_cast<float>(FLATRELOAD_DUALPLAN); // (rsdual: the dual reload's plan on)
     }
     stat(STAT_QVR_FLATGREN, f.vr_flatgren); // the quick grenade's phase and hand (vr_flatgrenade.cpp)
-    stat(STAT_QVR_FLATUNLOADFULL, f.vr_flatrl_full); // the holster menu's UNLOAD greyed, that ammo full up (vr_flatholster.cpp)
+    stat(STAT_QVR_FLATUNLOADFULL,
+         f.vr_flatrl_full); // the holster menu's UNLOAD greyed, that ammo full up (vr_flatholster.cpp)
     stat(STAT_QVR_POUCHKIND, f.vr_pouch_kind);
     stat(STAT_QVR_POUCHCOUNT, f.vr_pouch_count);
     stat(STAT_QVR_POUCHKIND2, f.vr_pouch_kind2); // (ammomags: its left half)
@@ -2396,7 +2495,8 @@ extern "C" void VR_CalcStats(client_t* client, int* statsi, float* statsf)
     stat(STAT_QVR_AMMOPLASMA, f.ammo_plasma);
     statsf[STAT_QVR_STEALTH] = fieldFloatOr(ent, f.stl_hud, -1.f);
     stat(STAT_QVR_ADHUD, f.vr_ad_hud); // AD support: AD's row on the wrist gadget (vr_gadget.cpp)
-    if(vr_ad_mounted.value != 0.f) // (and whether AD's data is in play here: a remote client's AD page, ad::clientDataInPlay)
+    if (vr_ad_mounted.value !=
+        0.f) // (and whether AD's data is in play here: a remote client's AD page, ad::clientDataInPlay)
     {
         statsf[STAT_QVR_ADHUD] = static_cast<float>(static_cast<int>(statsf[STAT_QVR_ADHUD]) | ADHUD_DATA);
     }
@@ -2409,82 +2509,96 @@ extern "C" void VR_CalcStats(client_t* client, int* statsi, float* statsf)
     stat(STAT_QVR_ADDEBUFF, f.vr_ad_huddebuff);
     stat(STAT_QVR_ADUPGRADES, f.vr_ad_hudup);
     stat(STAT_QVR_DWPOWER, f.vr_dw_hud); // Dwell support: Haste, Berserk, the Wetsuit on the wrist gadget (vr_gadget.cpp)
-    // A hand driving a weapon prop (QC .vr_pfire_hud; the prop: the blade it holds in a body, .vr_embed_*): its HUD readouts
-    // follow the prop, its clip the prop's record's (the hand's own record: none, the hand is empty).
+    // A hand driving a weapon prop (QC .vr_pfire_hud; the prop: the blade it holds in a body, .vr_embed_*): its HUD
+    // readouts follow the prop, its clip the prop's record's (the hand's own record: none, the hand is empty).
     stat(STAT_QVR_PROPHUD, f.vr_pfire_hud);
     const int propHud = static_cast<int>(statsf[STAT_QVR_PROPHUD]);
-    for(int h = 0; h < 2; h++)
+    for (int h = 0; h < 2; h++)
     {
         const int ofs = h ? f.vr_embed_main : f.vr_embed_off;
-        if(((propHud >> (h ? 8 : 0)) & 255) == 0 || ofs < 0)
+        if (((propHud >> (h ? 8 : 0)) & 255) == 0 || ofs < 0)
         {
             continue;
         }
         edict_t* prop = PROG_TO_EDICT(fieldInt(ent, ofs));
-        edict_t* r = prop != qcvm->edicts && !prop->free ? weaponInst(prop, f.weaponinst) : nullptr;
-        if(r)
+        edict_t* r    = prop != qcvm->edicts && !prop->free ? weaponInst(prop, f.weaponinst) : nullptr;
+        if (r)
         {
             statsf[h ? STAT_QVR_WEAPONCLIP : STAT_QVR_WEAPONCLIP2] = fieldFloatOr(r, f.wi_clip, 0.f);
         }
     }
     stat(STAT_QVR_ADSKYFOG, f.vr_ad_skyfog); // AD support: AD's sky fog (vr_ad.cpp VR_AD_SkyFog)
 
-    const int holsterWeapon[numHolsters] = {f.holsterweapon0, f.holsterweapon1,
-        f.holsterweapon2, f.holsterweapon3, f.holsterweapon4, f.holsterweapon5};
+    const int holsterWeapon[numHolsters] =
+        {f.holsterweapon0, f.holsterweapon1, f.holsterweapon2, f.holsterweapon3, f.holsterweapon4, f.holsterweapon5};
     const int holsterModel[numHolsters] = {f.holsterweaponmodel0,
-        f.holsterweaponmodel1, f.holsterweaponmodel2, f.holsterweaponmodel3,
-        f.holsterweaponmodel4, f.holsterweaponmodel5};
+                                           f.holsterweaponmodel1,
+                                           f.holsterweaponmodel2,
+                                           f.holsterweaponmodel3,
+                                           f.holsterweaponmodel4,
+                                           f.holsterweaponmodel5};
     const int holsterFlags[numHolsters] = {f.holsterweaponflags0,
-        f.holsterweaponflags1, f.holsterweaponflags2, f.holsterweaponflags3,
-        f.holsterweaponflags4, f.holsterweaponflags5};
-    const int holsterInst[numHolsters] = {f.holsterweaponinst0, f.holsterweaponinst1,
-        f.holsterweaponinst2, f.holsterweaponinst3, f.holsterweaponinst4,
-        f.holsterweaponinst5};
+                                           f.holsterweaponflags1,
+                                           f.holsterweaponflags2,
+                                           f.holsterweaponflags3,
+                                           f.holsterweaponflags4,
+                                           f.holsterweaponflags5};
+    const int holsterInst[numHolsters]  = {f.holsterweaponinst0,
+                                           f.holsterweaponinst1,
+                                           f.holsterweaponinst2,
+                                           f.holsterweaponinst3,
+                                           f.holsterweaponinst4,
+                                           f.holsterweaponinst5};
 
     // Force grab, per hand: what it points at (1), is locked on to (2), or pulls in flight (3).
-    const auto entityField = [&](edict_t* e, int ofs) -> edict_t* {
+    const auto entityField = [&](edict_t* e, int ofs) -> edict_t*
+    {
         const int v = ofs >= 0 ? fieldInt(e, ofs) : 0;
         return v ? PROG_TO_EDICT(v) : nullptr;
     };
-    const auto forcegrab = [&](int targetOfs, int lockedOfs, int pulledOfs, float hand) {
-        if(edict_t* p = entityField(ent, pulledOfs); p && !p->free && fieldFloatOr(p, f.fg_state, 0.f) == 1.f &&
-                                                      entityField(p, f.fg_player) == ent &&
-                                                      fieldFloatOr(p, f.fg_hand, -1.f) == hand)
+    const auto forcegrab = [&](int targetOfs, int lockedOfs, int pulledOfs, float hand)
+    {
+        if (edict_t* p = entityField(ent, pulledOfs);
+            p && !p->free && fieldFloatOr(p, f.fg_state, 0.f) == 1.f && entityField(p, f.fg_player) == ent &&
+            fieldFloatOr(p, f.fg_hand, -1.f) == hand)
         {
             return NUM_FOR_EDICT(p) * 4 + 3;
         }
-        if(edict_t* t = entityField(ent, targetOfs); t && !t->free)
+        if (edict_t* t = entityField(ent, targetOfs); t && !t->free)
         {
             return NUM_FOR_EDICT(t) * 4 + (fieldFloatOr(ent, lockedOfs, 0.f) != 0.f ? 2 : 1);
         }
         return 0;
     };
     statsi[STAT_QVR_FGMAIN] = forcegrab(f.mainhand_fgtarget, f.mainhand_fglocked, f.mainhand_fgpulled, 1.f);
-    statsi[STAT_QVR_FGOFF] = forcegrab(f.offhand_fgtarget, f.offhand_fglocked, f.offhand_fgpulled, 0.f);
+    statsi[STAT_QVR_FGOFF]  = forcegrab(f.offhand_fgtarget, f.offhand_fglocked, f.offhand_fgpulled, 0.f);
 
     // Carrying, per hand: the object (the client draws it in the hand, vr_held.cpp).
-    const auto carried = [&](int ofs) {
+    const auto carried = [&](int ofs)
+    {
         edict_t* e = entityField(ent, ofs);
-        return e && !e->free && !box3d::isRagdoll(NUM_FOR_EDICT(e)) ? NUM_FOR_EDICT(e) : 0; // (a ragdoll's limb: not drawn in the hand)
+        return e && !e->free && !box3d::isRagdoll(NUM_FOR_EDICT(e))
+                   ? NUM_FOR_EDICT(e)
+                   : 0; // (a ragdoll's limb: not drawn in the hand)
     };
     statsi[STAT_QVR_CARRYMAIN] = carried(f.mainhand_held);
-    statsi[STAT_QVR_CARRYOFF] = carried(f.offhand_held);
-    statsi[STAT_QVR_CARRYITEM] = static_cast<int>(fieldFloatOr(ent, f.vr_carry_items, 0.f)); // (their zones: vr_holsterzones.cpp)
+    statsi[STAT_QVR_CARRYOFF]  = carried(f.offhand_held);
+    statsi[STAT_QVR_CARRYITEM] = static_cast<int>(
+        fieldFloatOr(ent, f.vr_carry_items, 0.f)); // (their zones: vr_holsterzones.cpp)
 
-    for(int i = 0; i < numHolsters; i++)
+    for (int i = 0; i < numHolsters; i++)
     {
         stat(STAT_QVR_HOLSTERWEAPON0 + i, holsterWeapon[i]);
         statsi[STAT_QVR_HOLSTERWEAPONMODEL0 + i] = modelIndexOfField(ent, holsterModel[i]);
         stat(STAT_QVR_HOLSTERWEAPONFLAGS0 + i, holsterFlags[i]);
         statsf[STAT_QVR_HOLSTERWEAPONCLIP0 + i] = clip(holsterInst[i]);
-        statsi[STAT_QVR_HOLSTERCLIPSIZE0 + i] =
-            clipSizeOf(fieldFloatOr(ent, holsterWeapon[i], 0.f), inst(holsterInst[i]));
+        statsi[STAT_QVR_HOLSTERCLIPSIZE0 + i] = clipSizeOf(fieldFloatOr(ent, holsterWeapon[i], 0.f), inst(holsterInst[i]));
         statsi[STAT_QVR_HOLSTERWEAPONUID0 + i] = weaponUid(inst(holsterInst[i])); // (its blood drawn holstered: vr_wounds.cpp)
     }
 
     // Magnetic holsters: each holster's bound weapon's id (QC vr_magholster.qc; the chains: vr_magholster.cpp).
     const int magBind[numHolsters] = {f.vr_magbind0, f.vr_magbind1, f.vr_magbind2, f.vr_magbind3, f.vr_magbind4, f.vr_magbind5};
-    for(int i = 0; i < numHolsters; i++)
+    for (int i = 0; i < numHolsters; i++)
     {
         statsi[STAT_QVR_MAGBIND0 + i] = static_cast<int>(fieldFloatOr(ent, magBind[i], 0.f));
     }
@@ -2500,10 +2614,10 @@ constexpr int weaponFlagSsgOpen = 32;
 // (U_QVR_MOVEFRAME: the time between messages), not to its next think. (Drawn to the think, each frame's move began
 // before the last was drawn: with vr_monster_lerp_continue 1 the drawn dog fell behind, ~26 units by the leap's end,
 // and caught up in a frame or two as its think came: a 9.7-unit snap on landing; Quake's drawing snapped each frame.)
-// Its frames still lerp over its think's time (U_LERPFINISH as Quake sends it: until 2026-11-27 the frame's time went in
-// that byte, and its frames' lerp, sharing it, ended a frame after each new frame: the leap and the shoved roll drawn in
-// steps, plainest in slow motion; ROUND26.md, "doglerp"). False always with vr_monster_lerp_continue 0 (Quake's rule).
-// The hit model's own steps follow the same rule (vr_hitmodel.cpp serverFrame).
+// Its frames still lerp over its think's time (U_LERPFINISH as Quake sends it: until 2026-11-27 the frame's time went
+// in that byte, and its frames' lerp, sharing it, ended a frame after each new frame: the leap and the shoved roll
+// drawn in steps, plainest in slow motion; ROUND26.md, "doglerp"). False always with vr_monster_lerp_continue 0
+// (Quake's rule). The hit model's own steps follow the same rule (vr_hitmodel.cpp serverFrame).
 extern "C" int VR_StepMovesEveryFrame(edict_t* ent)
 {
     return static_cast<int>(ent->v.movetype) == MOVETYPE_STEP && vr_monster_lerp_continue.value != 0.f &&
@@ -2517,8 +2631,8 @@ extern "C" int VR_StepMovesEveryFrame(edict_t* ent)
 // of 2026-11-21, riders "compressed by the lift"). Its own steps on a moving lift are drawn over the frame too.
 extern "C" int VR_StepRidesLift(edict_t* ent)
 {
-    if(static_cast<int>(ent->v.movetype) != MOVETYPE_STEP || !(static_cast<int>(ent->v.flags) & FL_ONGROUND) ||
-       ent->v.groundentity <= 0)
+    if (static_cast<int>(ent->v.movetype) != MOVETYPE_STEP || !(static_cast<int>(ent->v.flags) & FL_ONGROUND) ||
+        ent->v.groundentity <= 0)
     {
         return 0;
     }
@@ -2535,19 +2649,19 @@ namespace
 [[nodiscard]] int lootByte(edict_t* ent)
 {
     const FieldOffsets& f = fields();
-    const bool carried = (f.carry_player >= 0 && fieldInt(ent, f.carry_player) != 0) || runRefuses(ent); // (no beam)
-    const float wid = fieldFloatOr(ent, f.vr_ammo_wid, 0.f);
-    if(!carried && wid == 0.f)
+    const bool  carried   = (f.carry_player >= 0 && fieldInt(ent, f.carry_player) != 0) || runRefuses(ent); // (no beam)
+    const float wid       = fieldFloatOr(ent, f.vr_ammo_wid, 0.f);
+    if (!carried && wid == 0.f)
     {
         return -1;
     }
     int full = 127;
-    if(wid != 0.f)
+    if (wid != 0.f)
     {
         const float count = fieldFloatOr(ent, f.vr_ammo_count, 0.f);
-        const float cap = fieldFloatOr(ent, f.vr_ammo_cap, 0.f);
+        const float cap   = fieldFloatOr(ent, f.vr_ammo_cap, 0.f);
         const float share = cap > 0.f ? count / cap : (count > 0.f ? 1.f : 0.f); // (an older save's: no capacity)
-        full = CLAMP(0, static_cast<int>(share * 100.f + 0.5f), 100);
+        full              = CLAMP(0, static_cast<int>(share * 100.f + 0.5f), 100);
     }
     return (carried ? 0x80 : 0) | full;
 }
@@ -2555,52 +2669,52 @@ namespace
 
 extern "C" int VR_EntityUpdateBits(edict_t* ent)
 {
-    if(!vrProtocol())
+    if (!vrProtocol())
     {
         return 0;
     }
 
     // Baselines don't carry these (they are zero), so any non-zero value is sent.
-    const FieldOffsets& f = fields();
-    int bits = 0;
-    if(fieldVec(ent, f.model_scale) != glm::vec3{0.f})
+    const FieldOffsets& f    = fields();
+    int                 bits = 0;
+    if (fieldVec(ent, f.model_scale) != glm::vec3{0.f})
     {
         bits |= U_QVR_SCALE;
     }
-    if(fieldVec(ent, f.model_scale_origin) != glm::vec3{0.f})
+    if (fieldVec(ent, f.model_scale_origin) != glm::vec3{0.f})
     {
         bits |= U_QVR_SCALEORIGIN;
     }
-    if(fieldVec(ent, f.model_offset) != glm::vec3{0.f})
+    if (fieldVec(ent, f.model_offset) != glm::vec3{0.f})
     {
         bits |= U_QVR_OFFSET;
     }
     const float packState = fieldFloatOr(ent, f.vr_wp_state, 0.f);
-    if(fieldFloatOr(ent, f.vr_rigid, 0.f) != 0.f || packState == 1.f || packState == 2.f)
+    if (fieldFloatOr(ent, f.vr_rigid, 0.f) != 0.f || packState == 1.f || packState == 2.f)
     {
         bits |= U_QVR_NOROTATE; // (a rigid body; a worn backpack, placed on its wearer's back: QC vr_wornpack.qc)
     }
-    else if(fieldFloatOr(ent, f.vr_pickup_spin, 0.f) != 0.f)
+    else if (fieldFloatOr(ent, f.vr_pickup_spin, 0.f) != 0.f)
     {
         bits |= U_QVR_SPIN; // a weapon pickup drawn as its prop (QC vr_pickup_prop_models): spins as the g_ models do
     }
-    if(NUM_FOR_EDICT(ent) > svs.maxclients && weaponUid(weaponInst(ent, f.weaponinst)) != 0)
+    if (NUM_FOR_EDICT(ent) > svs.maxclients && weaponUid(weaponInst(ent, f.weaponinst)) != 0)
     {
         bits |= U_QVR_WEAPONUID; // a weapon prop (not a player: his .weaponinst is his main hand's, sent as a stat)
-        if(static_cast<int>(fieldFloatOr(ent, f.weaponflags, 0.f)) & weaponFlagNoMag)
+        if (static_cast<int>(fieldFloatOr(ent, f.weaponflags, 0.f)) & weaponFlagNoMag)
         {
             bits |= U_QVR_NOMAG; // its magazine out (immersive reloading: the client draws none on it)
         }
-        if(static_cast<int>(fieldFloatOr(ent, f.weaponflags, 0.f)) & weaponFlagSsgOpen)
+        if (static_cast<int>(fieldFloatOr(ent, f.weaponflags, 0.f)) & weaponFlagSsgOpen)
         {
             bits |= U_QVR_SSGOPEN; // a super shotgun broken open (the client draws it open, its chambers loaded)
         }
     }
-    else if(NUM_FOR_EDICT(ent) > svs.maxclients && lootByte(ent) >= 0)
+    else if (NUM_FOR_EDICT(ent) > svs.maxclients && lootByte(ent) >= 0)
     {
         bits |= U_QVR_WEAPONUID; // weapon id 0: a magazine's fullness or a carried thing, for its loot beam (lootByte)
     }
-    if(VR_StepMovesEveryFrame(ent))
+    if (VR_StepMovesEveryFrame(ent))
     {
         bits |= U_QVR_MOVEFRAME; // in the air: its move drawn over the frame, its frames over its think's time
     }
@@ -2611,58 +2725,59 @@ extern "C" void VR_WriteEntityUpdate(sizebuf_t* msg, edict_t* ent, int bits)
 {
     const FieldOffsets& f = fields();
 
-    if(bits & U_QVR_SCALE)
+    if (bits & U_QVR_SCALE)
     {
         const glm::vec3 v = fieldVec(ent, f.model_scale);
-        for(int i = 0; i < 3; i++)
+        for (int i = 0; i < 3; i++)
         {
             MSG_WriteFloat(msg, v[i]);
         }
     }
 
-    const auto writeCoords = [&](int ofs) {
+    const auto writeCoords = [&](int ofs)
+    {
         const glm::vec3 v = fieldVec(ent, ofs);
-        for(int i = 0; i < 3; i++)
+        for (int i = 0; i < 3; i++)
         {
             MSG_WriteCoord(msg, v[i], sv.protocolflags);
         }
     };
 
-    if(bits & U_QVR_SCALEORIGIN)
+    if (bits & U_QVR_SCALEORIGIN)
     {
         writeCoords(f.model_scale_origin);
     }
-    if(bits & U_QVR_OFFSET)
+    if (bits & U_QVR_OFFSET)
     {
         writeCoords(f.model_offset);
     }
-    if(bits & U_QVR_WEAPONUID)
+    if (bits & U_QVR_WEAPONUID)
     {
         edict_t* const inst = weaponInst(ent, f.weaponinst);
-        if(weaponUid(inst) == 0)
+        if (weaponUid(inst) == 0)
         {
             // Not a weapon prop: id 0, then the loot beam's byte (lootByte).
             MSG_WriteLong(msg, 0);
             MSG_WriteByte(msg, za::max(lootByte(ent), 0));
             return;
         }
-        // Its id (records' ids stay far below 2^24), an incandescent blade's glow in bits 24-30 (0-127: QC .vr_hot_glow,
-        // vr_hotblade.cpp draws it; 0 in older demos), bit 31 a spent single-use enemy gun (QC .vr_depleted: its loot
-        // beam, vr_lootbeams.cpp; 0 in older demos).
+        // Its id (records' ids stay far below 2^24), an incandescent blade's glow in bits 24-30 (0-127: QC
+        // .vr_hot_glow, vr_hotblade.cpp draws it; 0 in older demos), bit 31 a spent single-use enemy gun (QC
+        // .vr_depleted: its loot beam, vr_lootbeams.cpp; 0 in older demos).
         const int hot = CLAMP(0, static_cast<int>(fieldFloatOr(ent, f.vr_hot_glow, 0.f) * 127.f + 0.5f), 127);
-        const za::U32 spent =
-            (fieldFloatOr(ent, f.vr_depleted, 0.f) != 0.f || runRefuses(ent)) ? 0x80000000u : 0u; // (Melee Only: no beam)
-        MSG_WriteLong(msg, static_cast<int>((static_cast<za::U32>(weaponUid(inst)) & 0xFFFFFFu) |
-                                            (static_cast<za::U32>(hot) << 24) | spent));
+        const za::U32 spent = (fieldFloatOr(ent, f.vr_depleted, 0.f) != 0.f || runRefuses(ent)) ? 0x80000000u : 0u; // (Melee Only: no beam)
+        MSG_WriteLong(msg,
+                      static_cast<int>((static_cast<za::U32>(weaponUid(inst)) & 0xFFFFFFu) |
+                                       (static_cast<za::U32>(hot) << 24) | spent));
         // Its clip: the rounds in it, shown on its ammo screen as a held gun's (vr_view.cpp setupWorldWeapons).
         MSG_WriteByte(msg, CLAMP(0, static_cast<int>(inst ? fieldFloatOr(inst, f.wi_clip, 0.f) : 0.f), 255));
         // Its magazine's size (its kind's own: the ammo screen's low and empty colours, known before it was ever held).
         MSG_WriteByte(msg, clipSizeOf(ent->v.weapon, inst));
     }
-    if(bits & U_QVR_SSGOPEN)
+    if (bits & U_QVR_SSGOPEN)
     {
         edict_t* const inst = weaponInst(ent, f.weaponinst);
-        const float clip = inst ? fieldFloatOr(inst, f.wi_clip, 0.f) : 0.f;
+        const float    clip = inst ? fieldFloatOr(inst, f.wi_clip, 0.f) : 0.f;
         MSG_WriteByte(msg, CLAMP(0, static_cast<int>(clip), 2)); // its chambers loaded
     }
 }
@@ -2671,17 +2786,17 @@ extern "C" void VR_WriteClientSpawnState(sizebuf_t* msg)
 {
     // (his client cleared its snapshots for this map: the next goes whole, B7b; the counts kept)
     netsnap::serverReset(static_cast<int>(host_client - svs.clients), true);
-    if(vrProtocol())
+    if (vrProtocol())
     {
         worldtext::serverWriteAll(msg);
         tips::serverWriteAll(msg);
         serverrules::serverWriteAll(msg);
-        agarmor::serverWriteAll(msg); // (the armed humanoids' armour: vr_agarmor.cpp)
+        agarmor::serverWriteAll(msg);   // (the armed humanoids' armour: vr_agarmor.cpp)
         arenaxray::serverWriteAll(msg); // (the arena's last foes, seen through walls: vr_arenaxray.cpp)
-        attach::serverWriteAll(msg); // (the weapons' attachments: vr_attach.cpp)
-        humlook::serverWriteAll(msg); // (the armed humanoids' recolours by weapon: vr_humlook.cpp)
+        attach::serverWriteAll(msg);    // (the weapons' attachments: vr_attach.cpp)
+        humlook::serverWriteAll(msg);   // (the armed humanoids' recolours by weapon: vr_humlook.cpp)
         climbrope::serverWriteAll(msg); // (the climbable ropes: vr_climbrope.cpp)
-        mpavatar::serverWriteAll(msg); // (the players' avatar calibrations: vr_mpavatar.cpp; multiplayer)
+        mpavatar::serverWriteAll(msg);  // (the players' avatar calibrations: vr_mpavatar.cpp; multiplayer)
     }
 }
 
@@ -2689,13 +2804,13 @@ extern "C" void VR_WriteClientSpawnState(sizebuf_t* msg)
 // half second (recentPrecaches), so what uses them in the same datagram finds them.
 extern "C" void VR_WriteRecentPrecaches(sizebuf_t* msg)
 {
-    while(!recentPrecaches.empty() && recentPrecaches[0].until < qcvm->time)
+    while (!recentPrecaches.empty() && recentPrecaches[0].until < qcvm->time)
     {
         recentPrecaches.erase(recentPrecaches.begin());
     }
-    for(const RecentPrecache& p : recentPrecaches)
+    for (const RecentPrecache& p : recentPrecaches)
     {
-        if(msg->cursize + 4 + static_cast<int>(ZA_STRLEN(p.name)) + 1 > msg->maxsize / 2)
+        if (msg->cursize + 4 + static_cast<int>(ZA_STRLEN(p.name)) + 1 > msg->maxsize / 2)
         {
             break; // (the entities first: the reliable copy follows anyway)
         }
@@ -2715,7 +2830,7 @@ namespace
 // A short of `v` in eighths of a unit, clamped (an avatar's offsets from the player's origin: +-4095 units).
 void writeEighths(sizebuf_t* msg, const glm::vec3& v)
 {
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
         MSG_WriteShort(msg, static_cast<int>(za::clamp(za::round(v[i] * 8.f), -32767.f, 32767.f)));
     }
@@ -2723,54 +2838,64 @@ void writeEighths(sizebuf_t* msg, const glm::vec3& v)
 
 void writeAngles16(sizebuf_t* msg, const glm::vec3& a)
 {
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
         MSG_WriteAngle16(msg, a[i], sv.protocolflags);
     }
 }
 
 // A player's guns as the server has them (QC's fields: what his own client's stats say of them), for the others to draw
-// them as his client does (MP_PLAN.md, "Held weapons' state"): each hand's look (VrGunLook: [0] off, [1] main), then each
-// holstered weapon's flags (their low byte: no magazine, broken open) and clip, the holsters `holsters` has drawn.
+// them as his client does (MP_PLAN.md, "Held weapons' state"): each hand's look (VrGunLook: [0] off, [1] main), then
+// each holstered weapon's flags (their low byte: no magazine, broken open) and clip, the holsters `holsters` has drawn.
 void writeGunLooks(sizebuf_t* msg, edict_t* ent, const VrDrawnHolsters& holsters)
 {
-    const FieldOffsets& f = fields();
-    const bool vrProgs = bindings().isVrProgs;
-    const bool flat = vrProgs && fieldFloatOr(ent, f.vr_flatscreen, 0.f) != 0.f;
+    const FieldOffsets& f       = fields();
+    const bool          vrProgs = bindings().isVrProgs;
+    const bool          flat    = vrProgs && fieldFloatOr(ent, f.vr_flatscreen, 0.f) != 0.f;
     // (as VR_CalcStats' STAT_QVR_RELOADMODE for him, and the client's magazinesShown, ssgBreaks)
     const int mode = vr_holster_mode.value != 0.f ? 0 : flat ? (vr_flat_reload.value != 0.f ? 2 : 0) : reloadModeBest();
     const int magOut = static_cast<int>(fieldFloatOr(ent, f.vr_mag_out, 0.f));
     const int ammoMag = static_cast<int>(fieldFloatOr(ent, f.vr_ammomag, 0.f)); // (ammomags: QC VR_Reload_AmmoByMag's hands)
-    const auto clipOf = [&](edict_t* r) { return r ? CLAMP(0, static_cast<int>(fieldFloatOr(r, f.wi_clip, 0.f)), 255) : 0; };
-    for(int h = 0; h < 2; h++)
+    const auto clipOf = [&](edict_t* r)
+    { return r ? CLAMP(0, static_cast<int>(fieldFloatOr(r, f.wi_clip, 0.f)), 255) : 0; };
+    for (int h = 0; h < 2; h++)
     {
         const bool main = h == 1;
-        VrGunLook l;
+        VrGunLook  l;
         l.bits = (mode == 3 || flat ? VrGunLook::magsShownBit : 0) | (mode == 0 ? VrGunLook::clipFullBit : 0) |
                  ((mode == 3 && vr_reload_ssg_break.value != 0.f) || flat ? VrGunLook::ssgBreaksBit : 0);
-        edict_t* const inst = vrProgs ? weaponInst(ent, main ? f.weaponinst : f.weaponinst2) : nullptr;
-        const int flags = static_cast<int>(fieldFloatOr(ent, main ? f.weaponflags : f.weaponflags2, 0.f));
-        const int rv = static_cast<int>(fieldFloatOr(ent, main ? f.vr_rv_hud : f.vr_rv_hud2, 0.f));
-        if(vrProgs && (inst || flags || rv))
+        edict_t* const inst  = vrProgs ? weaponInst(ent, main ? f.weaponinst : f.weaponinst2) : nullptr;
+        const int      flags = static_cast<int>(fieldFloatOr(ent, main ? f.weaponflags : f.weaponflags2, 0.f));
+        const int      rv    = static_cast<int>(fieldFloatOr(ent, main ? f.vr_rv_hud : f.vr_rv_hud2, 0.f));
+        if (vrProgs && (inst || flags || rv))
         {
             l.bits |= VrGunLook::gunBit | ((magOut & (main ? 2 : 1)) ? VrGunLook::magOutBit : 0) |
                       (rv ? VrGunLook::revolverBit : 0) | ((ammoMag & (main ? 2 : 1)) ? VrGunLook::ammoByMagBit : 0);
-            l.flags = static_cast<za::U16>(flags & 0xFFFF);
-            l.clip = static_cast<za::U8>(clipOf(inst));
-            l.clipSize = static_cast<za::U8>(CLAMP(0, static_cast<int>(fieldFloatOr(ent, main ? f.weaponclipsize : f.weaponclipsize2, 0.f)), 255));
+            l.flags    = static_cast<za::U16>(flags & 0xFFFF);
+            l.clip     = static_cast<za::U8>(clipOf(inst));
+            l.clipSize = static_cast<za::U8>(
+                CLAMP(0, static_cast<int>(fieldFloatOr(ent, main ? f.weaponclipsize : f.weaponclipsize2, 0.f)), 255));
             l.revolver = rv;
             l.cylinder = fieldFloatOr(ent, main ? f.vr_rv_cyl : f.vr_rv_cyl2, 0.f);
-            l.attach = static_cast<za::U8>(attach::kindOfRecord(inst));
+            l.attach   = static_cast<za::U8>(attach::kindOfRecord(inst));
         }
         writeGunLook(msg, l);
     }
-    const int holsterFlags[numHolsters] = {f.holsterweaponflags0, f.holsterweaponflags1, f.holsterweaponflags2,
-        f.holsterweaponflags3, f.holsterweaponflags4, f.holsterweaponflags5};
-    const int holsterInst[numHolsters] = {f.holsterweaponinst0, f.holsterweaponinst1, f.holsterweaponinst2,
-        f.holsterweaponinst3, f.holsterweaponinst4, f.holsterweaponinst5};
-    for(int i = 0; i < VrDrawnHolsters::count && i < numHolsters; i++)
+    const int holsterFlags[numHolsters] = {f.holsterweaponflags0,
+                                           f.holsterweaponflags1,
+                                           f.holsterweaponflags2,
+                                           f.holsterweaponflags3,
+                                           f.holsterweaponflags4,
+                                           f.holsterweaponflags5};
+    const int holsterInst[numHolsters]  = {f.holsterweaponinst0,
+                                           f.holsterweaponinst1,
+                                           f.holsterweaponinst2,
+                                           f.holsterweaponinst3,
+                                           f.holsterweaponinst4,
+                                           f.holsterweaponinst5};
+    for (int i = 0; i < VrDrawnHolsters::count && i < numHolsters; i++)
     {
-        if(holsters.valid && (holsters.weapons & (1 << i)))
+        if (holsters.valid && (holsters.weapons & (1 << i)))
         {
             MSG_WriteByte(msg, vrProgs ? static_cast<int>(fieldFloatOr(ent, holsterFlags[i], 0.f)) & 255 : 0);
             MSG_WriteByte(msg, vrProgs ? clipOf(weaponInst(ent, holsterInst[i])) : 0);
@@ -2782,25 +2907,30 @@ void writeGunLooks(sizebuf_t* msg, edict_t* ent, const VrDrawnHolsters& holsters
 // A bot's head as its avatar sends it, from its origin: its eyes raised to the default player's height (units::botEyeRaise).
 [[nodiscard]] glm::vec3 botHead(const edict_t* ent)
 {
-    return glm::vec3{ent->v.view_ofs[0], ent->v.view_ofs[1],
-        ent->v.view_ofs[2] + units::botEyeRaise(static_cast<float>(DEFAULT_VIEWHEIGHT) - ent->v.mins[2])};
+    return glm::vec3{ent->v.view_ofs[0],
+                     ent->v.view_ofs[1],
+                     ent->v.view_ofs[2] + units::botEyeRaise(static_cast<float>(DEFAULT_VIEWHEIGHT) - ent->v.mins[2])};
 }
 
-// A bot's holstered weapons (syncfix; the voice note 2026-11-21: "so that I can see what they're actually carrying"): its
-// QC holsters' models, frames 0, places left to each client (VrDrawnGear::solveBit: on its body as drawn).
+// A bot's holstered weapons (syncfix; the voice note 2026-11-21: "so that I can see what they're actually carrying"):
+// its QC holsters' models, frames 0, places left to each client (VrDrawnGear::solveBit: on its body as drawn).
 [[nodiscard]] VrDrawnHolsters botHolstered(edict_t* ent)
 {
-    const FieldOffsets& f = fields();
-    const int holsterModel[numHolsters] = {f.holsterweaponmodel0, f.holsterweaponmodel1, f.holsterweaponmodel2,
-        f.holsterweaponmodel3, f.holsterweaponmodel4, f.holsterweaponmodel5};
-    VrDrawnHolsters h;
+    const FieldOffsets& f                         = fields();
+    const int           holsterModel[numHolsters] = {f.holsterweaponmodel0,
+                                                     f.holsterweaponmodel1,
+                                                     f.holsterweaponmodel2,
+                                                     f.holsterweaponmodel3,
+                                                     f.holsterweaponmodel4,
+                                                     f.holsterweaponmodel5};
+    VrDrawnHolsters     h;
     h.valid = true;
-    for(int i = 0; i < VrDrawnHolsters::count && i < numHolsters; i++)
+    for (int i = 0; i < VrDrawnHolsters::count && i < numHolsters; i++)
     {
         const int model = holsterModel[i] >= 0 ? modelIndexOfField(ent, holsterModel[i]) : 0;
-        if(model > 0)
+        if (model > 0)
         {
-            h.weapons = static_cast<za::U8>(h.weapons | (1 << i));
+            h.weapons  = static_cast<za::U8>(h.weapons | (1 << i));
             h.model[i] = static_cast<za::U16>(model);
         }
     }
@@ -2812,7 +2942,7 @@ void writeGunLooks(sizebuf_t* msg, edict_t* ent, const VrDrawnHolsters& holsters
 // (testBotLean: a bot's avatar body sent as a leaning player's)
 struct BotLeanTest
 {
-    int slot{-1};
+    int   slot{-1};
     float leanHold{0.f};
 };
 BotLeanTest botLeanTest; // seat-shared: the server's, set by a console test (testBotLean)
@@ -2820,14 +2950,14 @@ BotLeanTest botLeanTest; // seat-shared: the server's, set by a console test (te
 // Multiplayer only: a single player's own hands are his client's (MP_PLAN.md, B2; vr_avatar.cpp draws nothing yet).
 void writeAvatars()
 {
-    if(svs.maxclients <= 1)
+    if (svs.maxclients <= 1)
     {
         return;
     }
-    const FieldOffsets& f = fields();
+    const FieldOffsets&   f = fields();
     const VrDrawnHolsters noHolsters{};
-    const auto v3 = [](const float* v) { return glm::vec3{v[0], v[1], v[2]}; };
-    for(int i = 0; i < svs.maxclients; i++)
+    const auto            v3 = [](const float* v) { return glm::vec3{v[0], v[1], v[2]}; };
+    for (int i = 0; i < svs.maxclients; i++)
     {
         const client_t& c = svs.clients[i];
         const ClientMove* const m = i < static_cast<int>(clientMoves.size()) && clientMoves[i].valid ? &clientMoves[i] : nullptr;
@@ -2836,39 +2966,41 @@ void writeAvatars()
         // weapons go instead, for each client to place its hands and weapons on as it places its own
         // (VrDrawnHand::solveBit, view::solveHands); its head at its eyes, its body a standing player's of its eye height.
         edict_t* const ent = c.active ? c.edict : EDICT_NUM(i + 1);
-        const bool bot = server::isBot(i);
-        if(!bot && (!c.active || !c.spawned || !c.edict || !m))
+        const bool     bot = server::isBot(i);
+        if (!bot && (!c.active || !c.spawned || !c.edict || !m))
         {
             continue;
         }
-        VrBodyPose body;
+        VrBodyPose  body;
         VrDrawnHand drawn[2];
-        if(bot)
+        if (bot)
         {
             body.valid = true;
-            body.yaw = ent->v.v_angle[1];
+            body.yaw   = ent->v.v_angle[1];
             // (its eye height, metres: the default player's, drawn at the default world scale (units::botEyeUnits; his
             // notes 2026-11-21: "the same height as the player"); a dead bot's lowered view is not its height)
             body.headHeight = body.standingHeight = units::modelEyeHeight;
-            // (playerhitpose) Its head's height now, over its feet, as a headset player's client sends his: a bot whose eyes
-            // are lowered is drawn crouched or lying with its feet on the floor, not standing sunk into it (each client
-            // poses a body under its head by this height). Standing, the default player's exactly.
-            if(ent->v.health > 0.f)
+            // (playerhitpose) Its head's height now, over its feet, as a headset player's client sends his: a bot whose
+            // eyes are lowered is drawn crouched or lying with its feet on the floor, not standing sunk into it (each
+            // client poses a body under its head by this height). Standing, the default player's exactly.
+            if (ent->v.health > 0.f)
             {
                 const float eyeOverFeet = botHead(ent).z - ent->v.mins[2];
                 body.headHeight = za::clamp(eyeOverFeet / units::botEyeUnits(), 0.f, 1.f) * units::modelEyeHeight;
             }
             body.leanHold = botLeanTest.slot == i ? botLeanTest.leanHold : 0.f;
-            for(int h = 0; h < 2; h++)
+            for (int h = 0; h < 2; h++)
             {
                 VrDrawnHand& d = drawn[h];
-                d.flags = VrDrawnHand::solveBit;
-                d.handOrigin = fieldVec(ent, handFields(h).pos);
-                d.handAngles = fieldVec(ent, handFields(h).rot);
-                d.weaponModel = static_cast<za::U16>(h ? SV_ModelIndex(PR_GetString(ent->v.weaponmodel)) : modelIndexOfField(ent, f.weaponmodel2));
-                d.weaponFrame = static_cast<za::U8>(za::clamp(static_cast<int>(h ? ent->v.weaponframe : fieldFloatOr(ent, f.weaponframe2, 0.f)), 0, 255));
+                d.flags        = VrDrawnHand::solveBit;
+                d.handOrigin   = fieldVec(ent, handFields(h).pos);
+                d.handAngles   = fieldVec(ent, handFields(h).rot);
+                d.weaponModel  = static_cast<za::U16>(
+                    h ? SV_ModelIndex(PR_GetString(ent->v.weaponmodel)) : modelIndexOfField(ent, f.weaponmodel2));
+                d.weaponFrame = static_cast<za::U8>(
+                    za::clamp(static_cast<int>(h ? ent->v.weaponframe : fieldFloatOr(ent, f.weaponframe2, 0.f)), 0, 255));
                 // (bots3) its weapon where the server has it (its disarm volume's, its muzzle's): every client draws it there
-                if(view::HeldPlace p; server::botHeld(ent, h, p))
+                if (view::HeldPlace p; server::botHeld(ent, h, p))
                 {
                     d.flags |= VrDrawnHand::weaponBit;
                     d.weaponOrigin = p.origin;
@@ -2880,9 +3012,9 @@ void writeAvatars()
         const glm::vec3 origin = m ? m->move.origin : v3(ent->v.origin);
         // Written here first: unchanged since the last sent (an idle player), it goes only every vr_net_avatar_keyframe
         // frames (what a lost one or a player just come into sight waits at most).
-        byte data[avatarMaxBytes];
+        byte      data[avatarMaxBytes];
         sizebuf_t tmp{};
-        tmp.data = data;
+        tmp.data    = data;
         tmp.maxsize = avatarMaxBytes;
         MSG_WriteByte(&tmp, svc_quakevr);
         MSG_WriteByte(&tmp, QVR_SVC_AVATAR);
@@ -2893,60 +3025,64 @@ void writeAvatars()
         writeAngles16(&tmp, m ? m->move.headAngles : v3(ent->v.v_angle));
         writeBodyPose(&tmp, m ? m->move.body : body); // (his body's yaw, crouch and lean, as his client poses it: B2d)
         const VrDrawnHand* const hands = m ? m->move.drawn : drawn;
-        for(int h = 0; h < 2; h++)
+        for (int h = 0; h < 2; h++)
         {
             writeDrawnHand(&tmp, hands[h], origin);
         }
         MSG_WriteLong(&tmp, static_cast<int>(ent->v.weapon));
         MSG_WriteLong(&tmp, static_cast<int>(fieldFloatOr(ent, f.weapon2, 0.f)));
-        // (his climbing holds, as the moves byte says: B5c; the server's points, so from his entity's origin as sent, which
-        // every client draws him at -- not his client's: ropes4, a rider's moved by his rope since his move)
+        // (his climbing holds, as the moves byte says: B5c; the server's points, so from his entity's origin as sent,
+        // which every client draws him at -- not his client's: ropes4, a rider's moved by his rope since his move)
         mpavatar::writeHolds(&tmp, ent, v3(ent->v.origin));
         // (his holstered weapons as he drew them: B6b; a bot's, what it carries, placed by each client: syncfix)
         const VrDrawnHolsters botHolsters = bot ? botHolstered(ent) : noHolsters;
         writeDrawnHolsters(&tmp, m ? m->move.holsters : botHolsters, origin, false);
-        MSG_WriteByte(&tmp, mpavatar::gearByte(ent));        // (the armour he wears: his pauldrons' colour)
+        MSG_WriteByte(&tmp, mpavatar::gearByte(ent)); // (the armour he wears: his pauldrons' colour)
         // (his guns as the server has them, and his torch as he drew it: wpnsync)
         writeGunLooks(&tmp, ent, m ? m->move.holsters : botHolsters);
         writeDrawnLamp(&tmp, m ? m->move.lamp : VrDrawnLamp{}, origin);
         // (his worn gear as he drew it; a bot's placed by each client on its body: syncfix)
         VrDrawnGear gear;
         gear.shown = VrDrawnGear::solveBit;
-        if(m)
+        if (m)
         {
             gear = m->move.gear;
             // (what his ammo pouch holds, the server's word: your STAT_QVR_POUCHKIND and _POUCHCOUNT's fields, syncfix2)
-            gear.pouchKind = static_cast<za::U8>(za::clamp(static_cast<int>(fieldFloatOr(ent, f.vr_pouch_kind, 0.f)), 0, 255));
-            gear.pouchCount = static_cast<za::U8>(za::clamp(static_cast<int>(fieldFloatOr(ent, f.vr_pouch_count, 0.f)), 0, 255));
-            gear.pouchKind2 = static_cast<za::U8>(za::clamp(static_cast<int>(fieldFloatOr(ent, f.vr_pouch_kind2, 0.f)), 0, 255));
-            gear.pouchCount2 = static_cast<za::U8>(za::clamp(static_cast<int>(fieldFloatOr(ent, f.vr_pouch_count2, 0.f)), 0, 255));
+            gear.pouchKind = static_cast<za::U8>(
+                za::clamp(static_cast<int>(fieldFloatOr(ent, f.vr_pouch_kind, 0.f)), 0, 255));
+            gear.pouchCount = static_cast<za::U8>(
+                za::clamp(static_cast<int>(fieldFloatOr(ent, f.vr_pouch_count, 0.f)), 0, 255));
+            gear.pouchKind2 = static_cast<za::U8>(
+                za::clamp(static_cast<int>(fieldFloatOr(ent, f.vr_pouch_kind2, 0.f)), 0, 255));
+            gear.pouchCount2 = static_cast<za::U8>(
+                za::clamp(static_cast<int>(fieldFloatOr(ent, f.vr_pouch_count2, 0.f)), 0, 255));
         }
         const VrBodyPose& wroteBody = m ? m->move.body : body; // (the yaw as the client reads it back: writeBodyPose)
         writeDrawnGear(&tmp, gear, origin, wroteBody.valid ? wroteBody.yaw : 0.f, hands);
 
-        if(static_cast<int>(avatarsSent.size()) < svs.maxclients)
+        if (static_cast<int>(avatarsSent.size()) < svs.maxclients)
         {
             avatarsSent.resize(svs.maxclients);
         }
-        AvatarSent& last = avatarsSent[i];
-        const int keyframe = za::max(static_cast<int>(vr_net_avatar_keyframe.value), 1);
+        AvatarSent& last     = avatarsSent[i];
+        const int   keyframe = za::max(static_cast<int>(vr_net_avatar_keyframe.value), 1);
         const bool same = last.size == tmp.cursize && ZA_MEMCMP(last.bytes, data, static_cast<za::SizeT>(tmp.cursize)) == 0;
         const bool waits = same && ++last.unsent < keyframe;
         // (queued either way: a snapshot client's snapshot has it every frame, B7b; to the others a waiting one goes not)
         sizebuf_t* msg = qvr::server::scopedBegin(i + 1, true);
-        if(!msg)
+        if (!msg)
         {
             continue;
         }
         SZ_Write(msg, data, tmp.cursize);
         qvr::server::scopedEnd(waits ? qvr::server::scopedAvatarUnchanged : qvr::server::scopedAvatar);
-        if(waits)
+        if (waits)
         {
             avatarStats.skipped++;
             continue;
         }
         ZA_MEMCPY(last.bytes, data, static_cast<za::SizeT>(tmp.cursize));
-        last.size = tmp.cursize;
+        last.size   = tmp.cursize;
         last.unsent = 0;
         avatarStats.sent++;
         avatarStats.bytes += tmp.cursize;
@@ -2961,72 +3097,89 @@ extern "C" void VR_ServerFrameBegin()
     // This game's own player's drawn weapon poses, ground spots and holster presses into his slot, as a remote player's
     // messages put his: the server's readers ask the slot alone (MP_PLAN B11a).
     qvr::heldpose::publishOwn();
-    qvr::heldpose::placeBots(); // (bots3: each bot's weapons as every client draws them)
+    qvr::heldpose::placeBots();         // (bots3: each bot's weapons as every client draws them)
     qvr::meleeshow::serverFrameBegin(); // (Show Melee Arcs: the last frame's swings for remote clients forgotten)
 }
 
 extern "C" void VR_ServerFrameEnd(int worldRan)
 {
     QVR_TRACY_SCOPE(zoneFrameEnd, "VR server frame end"); // (profiling builds only, as the steps' zones)
-    QVR_TRACY_CALL("sv end: weapon insts", sweepWeaponInsts()); // the weapons' records nothing has any more: freed, their ids gone
+    QVR_TRACY_CALL("sv end: weapon insts",
+                   sweepWeaponInsts()); // the weapons' records nothing has any more: freed, their ids gone
     QVR_TRACY_CALL("sv end: tips", tips::serverFrame()); // the map tips whose entity is gone (before its slot is reused)
 
     // Paused (!worldRan: single player's menu or console, `pause`, the ragdoll tool's or Rig Studio's hold) the world
     // stands: the hands still move (a headset's), but sweep, drag and push nothing (ropes5b).
     const bool ran = worldRan != 0;
-    QVR_TRACY_CALL("sv end: leg sweep", qvr::legsweep::serverFrame(ran)); // a staff swept through a humanoid's legs knocks it down (its poses not yet kept)
-    QVR_TRACY_CALL("sv end: flat leg sweep", qvr::flatlegsweep::serverFrame(ran)); // sweepkick: the flat crouched sweep's leg on its arc (vr_flatlegsweep.cpp)
-    if(ran)
+    QVR_TRACY_CALL("sv end: leg sweep",
+                   qvr::legsweep::serverFrame(
+                       ran)); // a staff swept through a humanoid's legs knocks it down (its poses not yet kept)
+    QVR_TRACY_CALL("sv end: flat leg sweep",
+                   qvr::flatlegsweep::serverFrame(
+                       ran)); // sweepkick: the flat crouched sweep's leg on its arc (vr_flatlegsweep.cpp)
+    if (ran)
     {
-        QVR_TRACY_CALL("sv end: foe grab", qvr::foegrab::serverFrame()); // held enemies slowed and dragged (before their poses are kept)
+        QVR_TRACY_CALL("sv end: foe grab",
+                       qvr::foegrab::serverFrame()); // held enemies slowed and dragged (before their poses are kept)
     }
+    // clang-format off
     QVR_TRACY_CALL("sv end: body contact", qvr::bodycontact::serverFrame(ran)); // a player and a monster overlapping (a hold let go of) pushed apart
     QVR_TRACY_CALL("sv end: hit model poses", qvr::hitmodel::serverFrame()); // precise hits: the client's lerp of the monsters' poses and steps, kept
     QVR_TRACY_CALL("sv end: lag compensation", qvr::lagcomp::serverFrame()); // the players' and monsters' places and poses kept (a remote client's shots)
+    // clang-format on
     qvr::disarmviz::serverFrame(); // Show Disarm Volumes: the fists measured against the armed humanoids' weapons (off: nothing)
-    QVR_TRACY_CALL("sv end: axe stick", qvr::axestick::serverFrame(ran)); // thrown axes stuck in things go with them (after the poses above)
-    if(ran)
+    QVR_TRACY_CALL("sv end: axe stick",
+                   qvr::axestick::serverFrame(ran)); // thrown axes stuck in things go with them (after the poses above)
+    if (ran)
     {
-        QVR_TRACY_CALL("sv end: foe grab spots", qvr::foegrab::afterPoses()); // the held spots placed (after the poses above); a hand pulled too far lets go
+        QVR_TRACY_CALL("sv end: foe grab spots",
+                       qvr::foegrab::afterPoses()); // the held spots placed (after the poses above); a hand pulled too far lets go
     }
-    QVR_TRACY_CALL("sv end: explosion debris", qvr::explosiondebris::serverFrame()); // the explosions' chunks: new ones launched, the ended gone, the fades
-    QVR_TRACY_CALL("sv end: limb models", qvr::limbmodel::spawnFrame()); // a kind of monster first spawned now: its limbs made ahead of its first cut
-    progs::loadNoticeFrame(); // a loaded save's warning (another build's), once the player is in
-    QVR_TRACY_CALL("sv end: rig sequences", qvr::rigseq::serverFrame()); // QC's Rig Studio sequences: started, their events sent to QC (vr_rigseq.cpp)
-    QVR_TRACY_CALL("sv end: armour", qvr::agarmor::serverFrame()); // the armed humanoids' armour sent where it changed (vr_agarmor.cpp)
+    QVR_TRACY_CALL("sv end: explosion debris",
+                   qvr::explosiondebris::serverFrame()); // the explosions' chunks: new ones launched, the ended gone, the fades
+    QVR_TRACY_CALL("sv end: limb models",
+                   qvr::limbmodel::spawnFrame()); // a kind of monster first spawned now: its limbs made ahead of its first cut
+    progs::loadNoticeFrame();                     // a loaded save's warning (another build's), once the player is in
+    QVR_TRACY_CALL("sv end: rig sequences",
+                   qvr::rigseq::serverFrame()); // QC's Rig Studio sequences: started, their events sent to QC (vr_rigseq.cpp)
+    QVR_TRACY_CALL("sv end: armour",
+                   qvr::agarmor::serverFrame()); // the armed humanoids' armour sent where it changed (vr_agarmor.cpp)
     qvr::arenaxray::serverFrame(); // the arena's last foes marked or not, sent where it changed (vr_arenaxray.cpp)
-    qvr::attach::serverFrame(); // the weapons' attachments, sent where they changed (vr_attach.cpp)
-    qvr::humlook::serverFrame(); // the armed humanoids' recolours by weapon, sent where they changed (vr_humlook.cpp)
-    QVR_TRACY_CALL("sv end: climbable ropes", qvr::climbrope::serverFrame(worldRan != 0)); // the climbable ropes stepped, pushed, sent (vr_climbrope.cpp; paused: they stand)
-    qvr::rigstudio::serverFrame(); // the Rig Studio's scene: its subject made and held (nothing while closed)
+    qvr::attach::serverFrame();    // the weapons' attachments, sent where they changed (vr_attach.cpp)
+    qvr::humlook::serverFrame();   // the armed humanoids' recolours by weapon, sent where they changed (vr_humlook.cpp)
+    QVR_TRACY_CALL("sv end: climbable ropes",
+                   qvr::climbrope::serverFrame(
+                       worldRan != 0)); // the climbable ropes stepped, pushed, sent (vr_climbrope.cpp; paused: they stand)
+    qvr::rigstudio::serverFrame();      // the Rig Studio's scene: its subject made and held (nothing while closed)
 
     // The next move read starts the next frame's buttons and bits (VR_MoveMerges; any protocol: the buttons too).
-    for(ClientBits& bits : clientBits)
+    for (ClientBits& bits : clientBits)
     {
         bits.moves = 0;
     }
 
-    if(!vrProtocol())
+    if (!vrProtocol())
     {
         return;
     }
 
-    // This frame's VR bits become next frame's "previous" bits. The player's own .vrbits0 too: a frame with no move from
-    // his client (a dedicated server's frame between two of his moves, bunched moves) keeps it as it was, and an edge
-    // (a grip pressed or let go) was seen again every such frame (a let-go noted twice: QC's grip times moved on).
+    // This frame's VR bits become next frame's "previous" bits. The player's own .vrbits0 too: a frame with no move
+    // from his client (a dedicated server's frame between two of his moves, bunched moves) keeps it as it was, and an
+    // edge (a grip pressed or let go) was seen again every such frame (a let-go noted twice: QC's grip times moved on).
     const int vrbitsOfs = fields().vrbits0;
-    for(za::SizeT i = 0; i < clientBits.size(); i++)
+    for (za::SizeT i = 0; i < clientBits.size(); i++)
     {
-        ClientBits& bits = clientBits[i];
+        ClientBits& bits   = clientBits[i];
         bits.previousFrame = bits.received;
         // (a bot has no connection and no moves: its own QC sets its bits)
         const bool mover = static_cast<int>(i) < svs.maxclients && svs.clients[i].active && svs.clients[i].netconnection;
         edict_t* const ent = mover ? svs.clients[i].edict : nullptr;
-        if(ent && vrbitsOfs >= 0)
+        if (ent && vrbitsOfs >= 0)
         {
             const int now = static_cast<int>(fieldFloatOr(ent, vrbitsOfs, 0.f));
-            setFieldFloat(ent, vrbitsOfs, static_cast<float>(
-                (now & ~(currentBitsMask << 1)) | ((bits.received & currentBitsMask) << 1)));
+            setFieldFloat(ent,
+                          vrbitsOfs,
+                          static_cast<float>((now & ~(currentBitsMask << 1)) | ((bits.received & currentBitsMask) << 1)));
         }
     }
 
@@ -3037,7 +3190,7 @@ extern "C" void VR_ServerFrameEnd(int worldRan)
     broadcastNewPrecaches(sv.sound_precache, broadcastSoundCount, QVR_SVC_PRECACHE_SOUND);
     serverrules::serverFrame(); // a server rule changed: every client gets the new value
 
-    qvr::motion::serverFrame(); // the motion recorder's sample of this server frame
+    qvr::motion::serverFrame();  // the motion recorder's sample of this server frame
     qvr::fatigue::serverFrame(); // vr_debug_stamina_hold
 }
 
@@ -3046,12 +3199,12 @@ namespace qvr::server
 
 bool isBot(int slot)
 {
-    if(!sv.active || slot < 0 || slot >= svs.maxclients || svs.clients[slot].active || slot + 1 >= sv.qcvm.num_edicts)
+    if (!sv.active || slot < 0 || slot >= svs.maxclients || svs.clients[slot].active || slot + 1 >= sv.qcvm.num_edicts)
     {
         return false;
     }
-    const FieldOffsets& f = fields();
-    edict_t* const ent = EDICT_NUM(slot + 1);
+    const FieldOffsets& f   = fields();
+    edict_t* const      ent = EDICT_NUM(slot + 1);
     return !ent->free && ent->v.modelindex != 0.f && f.ishuman >= 0 && fieldFloatOr(ent, f.ishuman, 1.f) == 0.f &&
            !ZA_STRCMP(PR_GetString(ent->v.classname), "player");
 }
@@ -3060,9 +3213,9 @@ bool botHeld(edict_t* bot, int hand, view::HeldPlace& out)
 {
     const FieldOffsets& f = fields();
     const int index = hand ? SV_ModelIndex(PR_GetString(bot->v.weaponmodel)) : modelIndexOfField(bot, f.weaponmodel2);
-    qmodel_t* const model = index > 0 && index < MAX_MODELS ? sv.models[index] : nullptr;
-    const progs::HandFields& hf = progs::handFields(hand);
-    if(!model || hf.pos < 0 || hf.rot < 0)
+    qmodel_t* const          model = index > 0 && index < MAX_MODELS ? sv.models[index] : nullptr;
+    const progs::HandFields& hf    = progs::handFields(hand);
+    if (!model || hf.pos < 0 || hf.rot < 0)
     {
         return false;
     }
@@ -3076,32 +3229,34 @@ void testBotLean(int slot, float leanHold)
 
 bool avatarPose(int slot, playerhit::Pose& out)
 {
-    if(!sv.active || slot < 0 || slot >= svs.maxclients)
+    if (!sv.active || slot < 0 || slot >= svs.maxclients)
     {
         return false;
     }
-    const client_t& c = svs.clients[slot];
-    const ClientMove* const m = slot < static_cast<int>(clientMoves.size()) && clientMoves[slot].valid ? &clientMoves[slot] : nullptr;
-    const bool bot = isBot(slot);
-    edict_t* const ent = c.active ? c.edict : EDICT_NUM(slot + 1);
-    int build = 0;
-    float scale = 1.f;
-    if((!bot && (!c.active || !c.spawned || !c.edict || !m)) || !mpavatar::serverBody(slot, build, scale))
+    const client_t&         c     = svs.clients[slot];
+    const ClientMove* const m     = slot < static_cast<int>(clientMoves.size()) && clientMoves[slot].valid
+                                        ? &clientMoves[slot]
+                                        : nullptr;
+    const bool              bot   = isBot(slot);
+    edict_t* const          ent   = c.active ? c.edict : EDICT_NUM(slot + 1);
+    int                     build = 0;
+    float                   scale = 1.f;
+    if ((!bot && (!c.active || !c.spawned || !c.edict || !m)) || !mpavatar::serverBody(slot, build, scale))
     {
         return false;
     }
     const glm::vec3 origin{ent->v.origin[0], ent->v.origin[1], ent->v.origin[2]};
     // (writeAvatars' head, body yaw and hands: what every client poses his body from)
     out.head = m ? m->move.headPos - m->base : botHead(ent);
-    out.yaw = m ? (m->move.body.valid ? m->move.body.yaw : m->move.headAngles[YAW]) : ent->v.v_angle[YAW];
-    for(int h = 0; h < 2; h++)
+    out.yaw  = m ? (m->move.body.valid ? m->move.body.yaw : m->move.headAngles[YAW]) : ent->v.v_angle[YAW];
+    for (int h = 0; h < 2; h++)
     {
-        const progs::HandFields& hf = progs::handFields(h);
-        const glm::vec3 field = hf.pos >= 0 ? fieldVec(ent, hf.pos) : glm::vec3{0.f};
-        out.hasHand[h] = m ? m->move.drawn[h].flags != 0 : field != glm::vec3{0.f};
-        out.hand[h] = m ? m->move.drawn[h].handOrigin - m->move.origin : field - origin;
+        const progs::HandFields& hf    = progs::handFields(h);
+        const glm::vec3          field = hf.pos >= 0 ? fieldVec(ent, hf.pos) : glm::vec3{0.f};
+        out.hasHand[h]                 = m ? m->move.drawn[h].flags != 0 : field != glm::vec3{0.f};
+        out.hand[h]                    = m ? m->move.drawn[h].handOrigin - m->move.origin : field - origin;
     }
-    out.m2w = units::perMetre * scale;
+    out.m2w   = units::perMetre * scale;
     out.floor = ent->v.mins[2];
     return true;
 }
@@ -3109,7 +3264,7 @@ bool avatarPose(int slot, playerhit::Pose& out)
 // vr_dumpplayer: prints the local player's VR fields as the server sees them.
 void dumpPlayer_f()
 {
-    if(!sv.active || !bindings().isVrProgs)
+    if (!sv.active || !bindings().isVrProgs)
     {
         Con_Printf("vr_dumpplayer: no server running Quake VR progs\n");
         return;
@@ -3117,20 +3272,20 @@ void dumpPlayer_f()
 
     // vr_dumpplayer [client]: 1 (the default) is the first client (a listen server's own player).
     const int client = Cmd_Argc() > 1 ? Q_atoi(Cmd_Argv(1)) : 1;
-    if(client < 1 || client > svs.maxclients || !svs.clients[client - 1].active)
+    if (client < 1 || client > svs.maxclients || !svs.clients[client - 1].active)
     {
         Con_Printf("vr_dumpplayer: no active client %d\n", client);
         return;
     }
-    edict_t* ent = svs.clients[client - 1].edict;
-    const FieldOffsets& f = fields();
-    const auto vec = [&](const char* name, int ofs) {
+    edict_t*            ent = svs.clients[client - 1].edict;
+    const FieldOffsets& f   = fields();
+    const auto          vec = [&](const char* name, int ofs)
+    {
         const glm::vec3 v = fieldVec(ent, ofs);
         Con_Printf("  %-14s %8.2f %8.2f %8.2f\n", name, v.x, v.y, v.z);
     };
 
-    Con_Printf("origin         %8.2f %8.2f %8.2f\n", ent->v.origin[0], ent->v.origin[1],
-        ent->v.origin[2]);
+    Con_Printf("origin         %8.2f %8.2f %8.2f\n", ent->v.origin[0], ent->v.origin[1], ent->v.origin[2]);
     vec("v_viewangle", f.v_viewangle);
     vec("handpos", f.handpos);
     vec("handrot", f.handrot);
@@ -3140,17 +3295,19 @@ void dumpPlayer_f()
     vec("offhandpos", f.offhandpos);
     vec("offmuzzlepos", f.offmuzzlepos);
     Con_Printf("  vrbits0 %d  button3 %g  weapon %g  weapon2 %g\n",
-        static_cast<int>(fieldFloatOr(ent, f.vrbits0, 0.f)), fieldFloatOr(ent, f.button3, 0.f),
-        ent->v.weapon, fieldFloatOr(ent, f.weapon2, 0.f));
+               static_cast<int>(fieldFloatOr(ent, f.vrbits0, 0.f)),
+               fieldFloatOr(ent, f.button3, 0.f),
+               ent->v.weapon,
+               fieldFloatOr(ent, f.weapon2, 0.f));
 }
 
 void learnSoundLoops()
 {
     const double t0 = Sys_DoubleTime();
     soundLoopsFor();
-    for(int num = 1; num < MAX_SOUNDS && sv.sound_precache[num]; num++)
+    for (int num = 1; num < MAX_SOUNDS && sv.sound_precache[num]; num++)
     {
-        if(soundLoops.isLoop[static_cast<za::SizeT>(num)] < 0)
+        if (soundLoops.isLoop[static_cast<za::SizeT>(num)] < 0)
         {
             (void)soundLoops_(num);
         }
@@ -3162,16 +3319,16 @@ void resetClients()
 {
     clientMoves.clear();
     avatarsSent.clear();
-    // The sound loops (by entity and sound number) forgotten too: a restart, a loaded game or a changelevel of the same map
-    // keeps sv.worldmodel and sv.name, but its sounds' precache order may differ (skill, Randomized Enemies).
+    // The sound loops (by entity and sound number) forgotten too: a restart, a loaded game or a changelevel of the same
+    // map keeps sv.worldmodel and sv.name, but its sounds' precache order may differ (skill, Randomized Enemies).
     soundLoops.world = nullptr;
 }
 
 void avatarCounts(int& sent, int& skipped, long long& bytes)
 {
-    sent = avatarStats.sent;
+    sent    = avatarStats.sent;
     skipped = avatarStats.skipped;
-    bytes = avatarStats.bytes;
+    bytes   = avatarStats.bytes;
 }
 
 namespace
@@ -3189,17 +3346,18 @@ const VrMove* clientMove(edict_t* player)
 bool holsterPoint(edict_t* player, int slot, glm::vec3& out)
 {
     const ClientMove* m = clientMoveOf(player);
-    if(!m || !m->move.holsters.valid || slot < 0 || slot >= VrDrawnHolsters::count)
+    if (!m || !m->move.holsters.valid || slot < 0 || slot >= VrDrawnHolsters::count)
     {
         return false;
     }
-    out = glm::vec3{player->v.origin[0], player->v.origin[1], player->v.origin[2]} + m->move.holsters.at[slot] - m->move.origin;
+    out = glm::vec3{player->v.origin[0], player->v.origin[1], player->v.origin[2]} + m->move.holsters.at[slot] -
+          m->move.origin;
     return true;
 }
 
 CommandCounts commandCounts(int clientNum)
 {
-    if(clientNum < 0 || clientNum >= static_cast<int>(commandBudgets.size()))
+    if (clientNum < 0 || clientNum >= static_cast<int>(commandBudgets.size()))
     {
         return {0, 0, static_cast<int>(cmdBurst)};
     }
@@ -3215,22 +3373,22 @@ int mergedMoves(int clientNum)
 void rebaseHands(edict_t* player)
 {
     ClientMove* m = clientMoveOf(player);
-    if(!m || m->base == glm::vec3{0.f})
+    if (!m || m->base == glm::vec3{0.f})
     {
         return;
     }
     const glm::vec3 origin{player->v.origin[0], player->v.origin[1], player->v.origin[2]};
     const glm::vec3 delta = origin - m->base;
-    if(delta == glm::vec3{0.f})
+    if (delta == glm::vec3{0.f})
     {
         return;
     }
     m->base = origin;
 
-    VrMove& move = m->move;
-    const FieldOffsets& f = fields();
+    VrMove&             move = m->move;
+    const FieldOffsets& f    = fields();
     setFieldVec(player, f.headpos, fieldVec(player, f.headpos) + delta);
-    for(VrHandMove& hand : move.hands)
+    for (VrHandMove& hand : move.hands)
     {
         hand.pos += delta;
         hand.tracked += delta;
@@ -3241,27 +3399,27 @@ void rebaseHands(edict_t* player)
     move.muzzlePos[1] += delta;
     move.loadPort[0] += delta;
     move.loadPort[1] += delta;
-    for(auto& box : move.magBox)
+    for (auto& box : move.magBox)
     {
-        if(box[1] != glm::vec3{0.f})
+        if (box[1] != glm::vec3{0.f})
         {
             box[0] += delta;
         }
     }
     move.headPos += delta;
-    if(move.ammoPouch[3] != glm::vec3{0.f})
+    if (move.ammoPouch[3] != glm::vec3{0.f})
     {
         move.ammoPouch[0] += delta; // (the ammo pouch goes with the body)
         setAmmoPouch(player, move.ammoPouch);
     }
     // Re-evaluate crossing after walking, including a crossing on a release frame.
-    for(int h = 0; h < 2; h++)
+    for (int h = 0; h < 2; h++)
     {
         const auto& hand = move.hands[h];
         writeHandFields(player, origin, hand, h);
         const auto muzzle = portals::reachAlong(origin, hand.pos, move.muzzlePos[h]);
-        glm::vec3 angles = move.shotRot[h];
-        angles.y = anglemod(angles.y + muzzle.yaw);
+        glm::vec3  angles = move.shotRot[h];
+        angles.y          = anglemod(angles.y + muzzle.yaw);
         setFieldVec(player, progs::handFields(h).muzzle, muzzle.position);
         setFieldVec(player, progs::handFields(h).shotRot, angles);
         const portals::Reach port = portals::reachAlong(origin, hand.pos, move.loadPort[h]);
@@ -3281,7 +3439,7 @@ float* clientHeadAngles(edict_t* player)
 void sendHaptic(edict_t* player, int hand, float delay, float duration, float frequency, float amplitude)
 {
     sizebuf_t* msg = clientMessage(player);
-    if(!msg)
+    if (!msg)
     {
         return;
     }
@@ -3299,7 +3457,7 @@ void sendHaptic(edict_t* player, int hand, float delay, float duration, float fr
 void sendHandImpact(edict_t* player, int hand, float strength, const float dir[3])
 {
     sizebuf_t* msg = clientMessage(player);
-    if(!msg)
+    if (!msg)
     {
         return;
     }
@@ -3308,7 +3466,7 @@ void sendHandImpact(edict_t* player, int hand, float strength, const float dir[3
     MSG_WriteByte(msg, QVR_SVC_HANDIMPACT);
     MSG_WriteByte(msg, hand);
     MSG_WriteFloat(msg, strength);
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
         MSG_WriteFloat(msg, dir[i]);
     }
@@ -3318,7 +3476,7 @@ void sendHandImpact(edict_t* player, int hand, float strength, const float dir[3
 void sendCatchBlend(edict_t* player, int hand, int ent, const float origin[3], const float angles[3])
 {
     sizebuf_t* msg = clientMessage(player);
-    if(!msg)
+    if (!msg)
     {
         return;
     }
@@ -3327,21 +3485,20 @@ void sendCatchBlend(edict_t* player, int hand, int ent, const float origin[3], c
     MSG_WriteByte(msg, QVR_SVC_CATCHBLEND);
     MSG_WriteByte(msg, hand);
     MSG_WriteShort(msg, ent);
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
         MSG_WriteFloat(msg, origin[i]);
     }
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
         MSG_WriteFloat(msg, angles[i]);
     }
 }
 
-void sendCollect(edict_t* player, int hand, int hotspot, int ent, int modelIndex, const float origin[3],
-    const float angles[3])
+void sendCollect(edict_t* player, int hand, int hotspot, int ent, int modelIndex, const float origin[3], const float angles[3])
 {
     sizebuf_t* msg = clientMessage(player);
-    if(!msg || msg->cursize > msg->maxsize - 64)
+    if (!msg || msg->cursize > msg->maxsize - 64)
     {
         return;
     }
@@ -3352,27 +3509,26 @@ void sendCollect(edict_t* player, int hand, int hotspot, int ent, int modelIndex
     MSG_WriteByte(msg, CLAMP(0, hotspot, 255));
     MSG_WriteShort(msg, ent);
     MSG_WriteShort(msg, modelIndex);
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
         MSG_WriteFloat(msg, origin[i]);
     }
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
         MSG_WriteFloat(msg, angles[i]);
     }
 }
 
-void sendCollectSeen(edict_t* seen, int hand, int hotspot, int ent, int modelIndex, const float origin[3],
-    const float angles[3])
+void sendCollectSeen(edict_t* seen, int hand, int hotspot, int ent, int modelIndex, const float origin[3], const float angles[3])
 {
-    if(!seen || seen->free || !sv.worldmodel)
+    if (!seen || seen->free || !sv.worldmodel)
     {
         return;
     }
-    for(int i = 0; i < svs.maxclients; ++i)
+    for (int i = 0; i < svs.maxclients; ++i)
     {
         const client_t& c = svs.clients[i];
-        if(!c.active || !c.spawned || !c.edict || !SV_VisibleToClient(c.edict, seen, sv.worldmodel))
+        if (!c.active || !c.spawned || !c.edict || !SV_VisibleToClient(c.edict, seen, sv.worldmodel))
         {
             continue;
         }
@@ -3384,14 +3540,15 @@ void sendCollectSeen(edict_t* seen, int hand, int hotspot, int ent, int modelInd
 // draws them, from its own weapon model.
 void sendEject(edict_t* player, int hand, int kind, int count, int flags, float delay)
 {
-    if(count <= 0 || !player)
+    if (count <= 0 || !player)
     {
         return;
     }
-    const auto write = [&](sizebuf_t* msg, bool other) {
+    const auto write = [&](sizebuf_t* msg, bool other)
+    {
         MSG_WriteByte(msg, svc_quakevr);
         MSG_WriteByte(msg, other ? QVR_SVC_EJECTOTHER : QVR_SVC_EJECT);
-        if(other)
+        if (other)
         {
             MSG_WriteShort(msg, NUM_FOR_EDICT(player));
         }
@@ -3401,23 +3558,23 @@ void sendEject(edict_t* player, int hand, int kind, int count, int flags, float 
         MSG_WriteByte(msg, flags);
         MSG_WriteByte(msg, CLAMP(0, static_cast<int>(delay * 100.f + 0.5f), 255));
     };
-    if(sizebuf_t* msg = clientMessage(player))
+    if (sizebuf_t* msg = clientMessage(player))
     {
         write(msg, false);
     }
     // (syncfix2) The others who see him: his casings out of his copy's weapon (8 B a shot each).
-    if(svs.maxclients <= 1 || !sv.worldmodel)
+    if (svs.maxclients <= 1 || !sv.worldmodel)
     {
         return;
     }
-    for(int i = 0; i < svs.maxclients; ++i)
+    for (int i = 0; i < svs.maxclients; ++i)
     {
         const client_t& c = svs.clients[i];
-        if(!c.active || !c.spawned || !c.edict || c.edict == player || !SV_VisibleToClient(c.edict, player, sv.worldmodel))
+        if (!c.active || !c.spawned || !c.edict || c.edict == player || !SV_VisibleToClient(c.edict, player, sv.worldmodel))
         {
             continue;
         }
-        if(sizebuf_t* msg = clientMessage(c.edict))
+        if (sizebuf_t* msg = clientMessage(c.edict))
         {
             write(msg, true);
         }
@@ -3427,7 +3584,7 @@ void sendEject(edict_t* player, int hand, int kind, int count, int flags, float 
 void sendViewMessage(edict_t* player, const char* text, float seconds, bool arena)
 {
     sizebuf_t* msg = clientMessage(player);
-    if(!msg)
+    if (!msg)
     {
         return;
     }
@@ -3440,15 +3597,15 @@ void sendViewMessage(edict_t* player, const char* text, float seconds, bool aren
 void sendShock(edict_t* player, int kind, const float org[3], float radius, float duration)
 {
     sizebuf_t* msg = nullptr;
-    if(shock::toOneClient(kind))
+    if (shock::toOneClient(kind))
     {
         msg = clientMessage(player);
     }
-    else if(sv.datagram.cursize <= MAX_DATAGRAM - 24)
+    else if (sv.datagram.cursize <= MAX_DATAGRAM - 24)
     {
         msg = &sv.datagram;
     }
-    if(!msg)
+    if (!msg)
     {
         return;
     }
@@ -3456,14 +3613,14 @@ void sendShock(edict_t* player, int kind, const float org[3], float radius, floa
     MSG_WriteByte(msg, svc_quakevr);
     MSG_WriteByte(msg, QVR_SVC_SHOCK);
     MSG_WriteByte(msg, CLAMP(0, kind, 255));
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
         MSG_WriteCoord(msg, org[i], sv.protocolflags);
     }
     MSG_WriteShort(msg, CLAMP(0, static_cast<int>(radius), 32767));
     // (In 1/50 s: 5 s at most; a body's lasting shock, kind 4, and a fire's smoulder, 5 and 6, in 1/4 s: 63 s.)
     MSG_WriteByte(msg, CLAMP(0, static_cast<int>(duration * (shock::quarterSeconds(kind) ? 4.f : 50.f) + 0.5f), 255));
-    if(msg == &sv.datagram)
+    if (msg == &sv.datagram)
     {
         VR_BroadcastMessageEnd(); // a boundary
     }
@@ -3471,7 +3628,7 @@ void sendShock(edict_t* player, int kind, const float org[3], float radius, floa
 
 void sendFired(edict_t* shooter, int hand)
 {
-    if(sv.datagram.cursize > MAX_DATAGRAM - 8)
+    if (sv.datagram.cursize > MAX_DATAGRAM - 8)
     {
         return;
     }
@@ -3487,7 +3644,7 @@ void sendFired(edict_t* shooter, int hand)
 void sendTracer(edict_t* shooter, int hand, const float from[3], const float to[3])
 {
     // A shotgun's 14 pellets are 14 of these: a full datagram keeps its room for the rest.
-    if(sv.datagram.cursize > MAX_DATAGRAM - 64)
+    if (sv.datagram.cursize > MAX_DATAGRAM - 64)
     {
         return;
     }
@@ -3495,11 +3652,11 @@ void sendTracer(edict_t* shooter, int hand, const float from[3], const float to[
     MSG_WriteByte(&sv.datagram, QVR_SVC_TRACER);
     MSG_WriteShort(&sv.datagram, NUM_FOR_EDICT(shooter));
     MSG_WriteByte(&sv.datagram, hand == 0 || hand == 1 ? hand : 255); // (HAND_OFF, HAND_MAIN)
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
         MSG_WriteCoord(&sv.datagram, from[i], sv.protocolflags);
     }
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
         MSG_WriteCoord(&sv.datagram, to[i], sv.protocolflags);
     }

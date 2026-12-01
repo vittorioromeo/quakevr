@@ -41,7 +41,7 @@ inline constexpr float modelEyeHeight = 1.646f;
 [[nodiscard]] inline float eyeHeight()
 {
     const float flat = flatEyeHeight();
-    if(flat > 0.f)
+    if (flat > 0.f)
     {
         return flat;
     }

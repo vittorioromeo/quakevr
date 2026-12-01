@@ -20,15 +20,15 @@ namespace qvr::imgui
 {
 
 // A tool wants ImGui this frame (it routes the input, draws). Set by the tool each frame it is open.
-void want(bool on);
+void               want(bool on);
 [[nodiscard]] bool wanted();
 
 // Made (the context, the SDL2 and OpenGL3 backends): false if it can't be (no window, a headset session).
-bool ensure();
+bool               ensure();
 [[nodiscard]] bool ready();
 
 // The frame's start (once a host frame while wanted): ImGui::NewFrame. False: none begun (not ready).
-bool beginFrame();
+bool               beginFrame();
 [[nodiscard]] bool frameOpen();
 
 // A tool's frames go to framebuffer `framebuffer`, a window of width x height pixels, `texels` texels each, not the

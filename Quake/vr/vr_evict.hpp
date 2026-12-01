@@ -23,7 +23,7 @@ struct Eviction
 template <typename Map>
 void evictStale(Map& cache, za::SizeT limit, int maxAge, int now, Eviction& eviction)
 {
-    if(cache.size() <= limit || now < eviction.next)
+    if (cache.size() <= limit || now < eviction.next)
     {
         return;
     }

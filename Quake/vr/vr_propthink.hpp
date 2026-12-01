@@ -7,6 +7,6 @@
 namespace qvr::propthink
 {
 
-void PF_propthink();      // float(float particles) propthink (QC builtins.qc)
+void PF_propthink(); // float(float particles) propthink (QC builtins.qc)
 
 } // namespace qvr::propthink

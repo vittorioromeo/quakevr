@@ -11,7 +11,9 @@ struct qgv_vr_legsweep
 	game::Ent self; // 28
 	int _29[2];
 	float time; // 31
-	int _32[2874];
+	int _32[2249];
+	float cvarh_vr_dummy_anchored; // 2281
+	int _2282[624];
 	float cvarh_vr_knockdown_debug; // 2906
 };
 

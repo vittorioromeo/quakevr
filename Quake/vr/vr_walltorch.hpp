@@ -19,8 +19,8 @@
 namespace qvr::walltorch
 {
 
-// The stick (make_walltorch.py): along its +x, its pit (where the fire sits) at x 0.9..1.8; its head this far along it (the
-// flame's foot, the client's; the flat torch-to-muzzle pose places it: vr_flatfgrab.cpp).
+// The stick (make_walltorch.py): along its +x, its pit (where the fire sits) at x 0.9..1.8; its head this far along it
+// (the flame's foot, the client's; the flat torch-to-muzzle pose places it: vr_flatfgrab.cpp).
 inline constexpr float stickHeadX = 1.2f;
 
 // Client: where client entity `ent`'s fire is this frame (the wall torch's light's place: its flame's middle) and how
@@ -49,9 +49,9 @@ inline constexpr float stickHeadX = 1.2f;
 // his words 2026-12-01: the flame "seems to lag behind" and "doesn't seem to respect the camera/viewmodel bobbing").
 // vr_walltorch_flame_follow 0: left where it was made (as before). vr_walltorch_flametrace N measures it.
 void followDrawn();
-// vr_walltorch_flametrace N (Debug > Reports): over the next N frames, how far each held torch's flame was drawn off its
-// stick's head as drawn (the most), and how far the drawn stick stood off where the game put it (the most: the bob and lag it
-// had to follow). Ends with `walltorch flametrace: ...`.
+// vr_walltorch_flametrace N (Debug > Reports): over the next N frames, how far each held torch's flame was drawn off
+// its stick's head as drawn (the most), and how far the drawn stick stood off where the game put it (the most: the bob
+// and lag it had to follow). Ends with `walltorch flametrace: ...`.
 void flameTrace();
 
 // The game directory changed: the models' slots are reused.
@@ -62,8 +62,8 @@ void prepare();
 // Diagnostic of the actual flame transform at 0, 90 and 180 degrees.
 void tiltTest();
 
-// Server, after a saved game is loaded (VR_OnLoadGame): the map's wall torches that the save doesn't have (one made with
-// vr_walltorch 0, loaded with it on) are spawned again.
+// Server, after a saved game is loaded (VR_OnLoadGame): the map's wall torches that the save doesn't have (one made
+// with vr_walltorch 0, loaded with it on) are spawned again.
 void restoreAfterLoad();
 
 } // namespace qvr::walltorch

@@ -16,6 +16,10 @@ prompt, nothing to install beyond Visual Studio's "C++ Clang tools for Windows" 
   qvr clean   [config]                      remove the configuration's build outputs (Ninja's clean; stays configured)
   qvr configure [config] [-Fresh]           configure now (-Fresh: from scratch)
   qvr configs                               the configurations: built or not, which is the default
+  qvr format  [-All] [-Fix] [files]         clang-format check of the changed first-party files (-All: every file in
+                                            Misc/quakevr/clang_scope.txt; -Fix: format them in place)
+  qvr tidy    [-All] [-Fix] [files]         clang-tidy of the changed first-party .c/.cpp files (and the headers in
+                                            scope they include) against Misc/quakevr/clang_tidy_baseline.txt
   qvr mode    [flat|vr]                     show or set the default mode for run and br
   qvr default [config]                      show or set the default configuration (release unless set)
   qvr basedir [path]                        show or set the game folder (default: Steam's Quake folder)
@@ -93,7 +97,7 @@ The debug build in VR on the mock headset, hidden, quitting once e1m1 has loaded
 [CmdletBinding(PositionalBinding = $false)]
 param(
     [Parameter(Position = 0)]
-    [ValidateSet('build', 'run', 'br', 'rebuild', 'clean', 'configure', 'configs', 'compdb', 'mode', 'default', 'basedir', 'help')]
+    [ValidateSet('build', 'run', 'br', 'rebuild', 'clean', 'configure', 'configs', 'compdb', 'format', 'tidy', 'mode', 'default', 'basedir', 'help')]
     [string]$Command = 'help',
 
     [Parameter(Position = 1)]
@@ -122,6 +126,8 @@ param(
     [switch]$Headless,
     [switch]$NoWait,
     [switch]$Fresh,
+    [switch]$All,
+    [switch]$Fix,
     [string]$BaseDir,
     [string]$Game = 'quakevr',
 
@@ -425,6 +431,17 @@ switch ($Command) {
 if ($Command -eq 'compdb') {
     $p = 'compdb'; if ($Config) { $p = Resolve-Config $Config $settings }
     if (Update-CompileDb $p) { exit 0 } else { exit 1 }
+}
+if ($Command -eq 'format' -or $Command -eq 'tidy') {
+    # Misc/quakevr/clang_checks.py (docs/vr-port/CODE_STYLE.md, "Formatting and clang-tidy"); a file as the config
+    # argument or after "--" checks those files only.
+    $a = @((Join-Path $Root 'Misc\quakevr\clang_checks.py'), $Command)
+    if ($All) { $a += '--all' }
+    if ($Fix) { $a += '--fix' }
+    if ($Config) { $a += $Config }
+    if ($GameArgs) { $a += $GameArgs }
+    & python @a
+    exit $LASTEXITCODE
 }
 $cfg = Resolve-Config $Config $settings
 $script:CMake = Find-CMake

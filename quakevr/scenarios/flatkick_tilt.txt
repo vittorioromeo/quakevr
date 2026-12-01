@@ -6,4 +6,3 @@ god
 notarget
 spawn "Grunt" 96 0
 hint Kick the grunt until it falls, step up to it, look down at it and kick (middle mouse button): the leg kicks a little downwards and lands on the body on the floor. Looking straight down or up only tilts the kick so far: it stays a front kick. Debug > Tunables > Front Kick: Aim: Camera Share and the Camera Down/Up/Side Cap rows tune it.
-exit=quit-on (the log matched 'flat_kick_tilt_test: \d+ passed')

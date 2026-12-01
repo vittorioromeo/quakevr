@@ -88,24 +88,24 @@ namespace
 void makeLocalBox(edict_t* ent, glm::vec3& lo, glm::vec3& hi)
 {
     qmodel_t* model = modelOf(ent);
-    if(model && model->type == mod_brush && fields().vr_rigid >= 0 && fieldFloat(ent, fields().vr_rigid) >= 2.f)
+    if (model && model->type == mod_brush && fields().vr_rigid >= 0 && fieldFloat(ent, fields().vr_rigid) >= 2.f)
     {
         // A solid prop (.vr_rigid 2, an explosive box): its Quake box follows its turn (vr_box3d.cpp solidBox); its
         // model's own is the drawn one.
         // (+ its model_offset: a map's own box, a submodel drawn round its middle: the rerelease's func_explode)
         const glm::vec3 offset = fields().model_offset >= 0 ? fieldVec(ent, fields().model_offset) : glm::vec3{0.f};
-        lo = geom::vec(model->mins) + offset;
-        hi = geom::vec(model->maxs) + offset;
-        const float size = props::drawnSize(model); // its Size (Held Object Offsets; the alias models': modelBox)
+        lo                     = geom::vec(model->mins) + offset;
+        hi                     = geom::vec(model->maxs) + offset;
+        const float size       = props::drawnSize(model); // its Size (Held Object Offsets; the alias models': modelBox)
         lo *= size;
         hi *= size;
         return;
     }
-    if(!model || model->type != mod_alias)
+    if (!model || model->type != mod_alias)
     {
         lo = geom::vec(ent->v.mins);
         hi = geom::vec(ent->v.maxs);
-        if(static_cast<int>(ent->v.solid) != SOLID_BBOX) // (as vr_box3d.cpp's localBox)
+        if (static_cast<int>(ent->v.solid) != SOLID_BBOX) // (as vr_box3d.cpp's localBox)
         {
             const float size = props::drawnSize(model); // a brush item's Size (Held Object Offsets)
             lo *= size;
@@ -119,9 +119,9 @@ void makeLocalBox(edict_t* ent, glm::vec3& lo, glm::vec3& hi)
 
     // Never thinner than a unit, so that the corners span a volume.
     const glm::vec3 centre = (lo + hi) * 0.5f;
-    const glm::vec3 half = glm::max((hi - lo) * 0.5f, glm::vec3{0.5f});
-    lo = centre - half;
-    hi = centre + half;
+    const glm::vec3 half   = glm::max((hi - lo) * 0.5f, glm::vec3{0.5f});
+    lo                     = centre - half;
+    hi                     = centre + half;
 }
 
 // Repeated hand/force-grab/physics queries share a shape until its live inputs change.
@@ -129,56 +129,87 @@ void makeLocalBox(edict_t* ent, glm::vec3& lo, glm::vec3& hi)
 struct ShapeKey
 {
     const qmodel_t* model = nullptr;
-    unsigned props = 0, weapons = 0;
-    bool quakevr = false;
-    float values[24]{};
+    unsigned        props = 0, weapons = 0;
+    bool            quakevr = false;
+    float           values[24]{};
 };
 struct ShapeMemo
 {
-    bool valid = false, axesValid = false;
-    ShapeKey key;
+    bool      valid = false, axesValid = false;
+    ShapeKey  key;
     glm::vec3 lo{0.f}, hi{0.f}, angles{0.f};
     glm::mat3 axes{1.f};
 };
 struct RigidShapeCache
 {
     za::Vector<ShapeMemo> entities;
-    auto members() { return mem::list(entities); }
+    auto                  members()
+    {
+        return mem::list(entities);
+    }
 };
 mem::Cache<RigidShapeCache> shapes{"rigid drawn boxes", mem::MapChange | mem::GameDirChange | mem::ModelReload};
 
 [[nodiscard]] ShapeMemo& shapeOf(edict_t* ent)
 {
     const int num = NUM_FOR_EDICT(ent);
-    if(num >= static_cast<int>(shapes.entities.size()))
+    if (num >= static_cast<int>(shapes.entities.size()))
     {
         shapes.entities.resize(static_cast<za::SizeT>(num) + 64);
     }
-    const auto& f = fields();
+    const auto&     f     = fields();
     const glm::vec3 scale = fieldVec(ent, f.model_scale), origin = fieldVec(ent, f.model_scale_origin),
-        offset = fieldVec(ent, f.model_offset);
-    const ShapeKey key{modelOf(ent), props::settingsGeneration(), weapons::settingsGeneration(),
-        bool((cl.protocolflags & PRFL_QUAKEVR) || (sv.active && (sv.protocolflags & PRFL_QUAKEVR))),
-        {ent->v.mins[0], ent->v.mins[1], ent->v.mins[2], ent->v.maxs[0], ent->v.maxs[1], ent->v.maxs[2],
-         scale.x, scale.y, scale.z, origin.x, origin.y, origin.z, offset.x, offset.y, offset.z,
-         ent->v.solid, fieldFloatOr(ent, f.vr_rigid, 0.f), vr_world_scale.value, vr_gunmodelscale.value, vr_gunmodely.value,
-         vr_leg_holster_model_scale.value, vr_leg_holster_model_x_offset.value,
-         vr_leg_holster_model_y_offset.value, vr_leg_holster_model_z_offset.value}};
+                    offset = fieldVec(ent, f.model_offset);
+    const ShapeKey
+               key{modelOf(ent),
+                   props::settingsGeneration(),
+                   weapons::settingsGeneration(),
+                   bool((cl.protocolflags & PRFL_QUAKEVR) || (sv.active && (sv.protocolflags & PRFL_QUAKEVR))),
+                   {ent->v.mins[0],
+                    ent->v.mins[1],
+                    ent->v.mins[2],
+                    ent->v.maxs[0],
+                    ent->v.maxs[1],
+                    ent->v.maxs[2],
+                    scale.x,
+                    scale.y,
+                    scale.z,
+                    origin.x,
+                    origin.y,
+                    origin.z,
+                    offset.x,
+                    offset.y,
+                    offset.z,
+                    ent->v.solid,
+                    fieldFloatOr(ent, f.vr_rigid, 0.f),
+                    vr_world_scale.value,
+                    vr_gunmodelscale.value,
+                    vr_gunmodely.value,
+                    vr_leg_holster_model_scale.value,
+                    vr_leg_holster_model_x_offset.value,
+                    vr_leg_holster_model_y_offset.value,
+                    vr_leg_holster_model_z_offset.value}};
     ShapeMemo& memo = shapes.entities[num];
-    if(!memo.valid || memo.key.model != key.model || memo.key.props != key.props || memo.key.weapons != key.weapons ||
-       memo.key.quakevr != key.quakevr || ZA_MEMCMP(memo.key.values, key.values, sizeof(key.values)) != 0)
+    if (!memo.valid || memo.key.model != key.model || memo.key.props != key.props || memo.key.weapons != key.weapons ||
+        memo.key.quakevr != key.quakevr || ZA_MEMCMP(memo.key.values, key.values, sizeof(key.values)) != 0)
     {
         const bool changedModel = !memo.valid || memo.key.model != key.model;
         makeLocalBox(ent, memo.lo, memo.hi);
-        memo.key = key;
+        memo.key   = key;
         memo.valid = true;
-        if(changedModel) { memo.axesValid = false; }
+        if (changedModel)
+        {
+            memo.axesValid = false;
+        }
     }
-    if(vr_prop_query_verify.value)
+    if (vr_prop_query_verify.value)
     {
         glm::vec3 lo, hi;
         makeLocalBox(ent, lo, hi);
-        if(memo.lo != lo || memo.hi != hi) { Sys_Error("rigid box cache changed entity %d", num); }
+        if (memo.lo != lo || memo.hi != hi)
+        {
+            Sys_Error("rigid box cache changed entity %d", num);
+        }
     }
     return memo;
 }
@@ -186,20 +217,20 @@ mem::Cache<RigidShapeCache> shapes{"rigid drawn boxes", mem::MapChange | mem::Ga
 void localBox(edict_t* ent, glm::vec3& lo, glm::vec3& hi)
 {
     const ShapeMemo& memo = shapeOf(ent);
-    lo = memo.lo;
-    hi = memo.hi;
+    lo                    = memo.lo;
+    hi                    = memo.hi;
 }
 
 [[nodiscard]] const glm::mat3& shapeAxes(edict_t* ent, ShapeMemo& memo)
 {
     const glm::vec3 angles = geom::vec(ent->v.angles);
-    if(!memo.axesValid || memo.angles != angles)
+    if (!memo.axesValid || memo.angles != angles)
     {
-        memo.axes = held::axesFromAngles(ent->v.angles, memo.key.model && memo.key.model->type == mod_brush);
-        memo.angles = angles;
+        memo.axes      = held::axesFromAngles(ent->v.angles, memo.key.model && memo.key.model->type == mod_brush);
+        memo.angles    = angles;
         memo.axesValid = true;
     }
-    if(vr_prop_query_verify.value && memo.axes != held::axesFromAngles(ent->v.angles, brushModel(ent)))
+    if (vr_prop_query_verify.value && memo.axes != held::axesFromAngles(ent->v.angles, brushModel(ent)))
     {
         Sys_Error("rigid axes cache changed entity %d", NUM_FOR_EDICT(ent));
     }
@@ -215,15 +246,15 @@ void localBox(edict_t* ent, glm::vec3& lo, glm::vec3& hi)
 struct FreePlace
 {
     glm::vec3 origin{0.f};
-    bool valid = false;
-    double lastPutBack = -1.0; // (the server's time)
-    int putBacks = 0;          // put back each within putBackStreakTime of the last
+    bool      valid       = false;
+    double    lastPutBack = -1.0; // (the server's time)
+    int       putBacks    = 0;    // put back each within putBackStreakTime of the last
 };
 za::Vector<FreePlace> freePlaces; // by entity number, for this server
 
 // Put back this many times in a row, each within this long of the last: it is not buried but held there (Box3D pushing
 // it out of what it rests against as it is put back), and it is left to Box3D.
-constexpr int putBackStreak = 8;
+constexpr int    putBackStreak     = 8;
 constexpr double putBackStreakTime = 0.25;
 
 // How deep it is in the level: Free, Partly (a rigid body with one of its two middles in a wall: neither a place to go
@@ -237,26 +268,27 @@ enum class Depth
 
 [[nodiscard]] Depth buried(edict_t* ent, bool rigid)
 {
-    if(!rigid)
+    if (!rigid)
     {
         const trace_t tr = SV_Move(ent->v.origin, ent->v.mins, ent->v.maxs, ent->v.origin, MOVE_NOMONSTERS, ent);
         return tr.allsolid ? Depth::Buried : Depth::Free;
     }
-    // Its box's middle, and its drawn shape's (the mean of its corners: inside its convex hull, the body Box3D keeps out
-    // of the level). Buried with both in a wall, free with neither. The box's middle alone is often outside the shape: a
-    // nailgun resting against the firing range's south wall had it in the wall, and was put back every frame ("buried at
-    // -233 -952", round 21); an axe sinking into the floor has it in first.
-    const glm::mat3 axes = held::axesFromAngles(ent->v.angles, brushModel(ent));
-    const auto inSolid = [&](const glm::vec3& local) {
+    // Its box's middle, and its drawn shape's (the mean of its corners: inside its convex hull, the body Box3D keeps
+    // out of the level). Buried with both in a wall, free with neither. The box's middle alone is often outside the
+    // shape: a nailgun resting against the firing range's south wall had it in the wall, and was put back every frame
+    // ("buried at -233 -952", round 21); an axe sinking into the floor has it in first.
+    const glm::mat3 axes    = held::axesFromAngles(ent->v.angles, brushModel(ent));
+    const auto      inSolid = [&](const glm::vec3& local)
+    {
         const glm::vec3 at = geom::vec(ent->v.origin) + axes * local;
-        vec3_t c{at.x, at.y, at.z};
+        vec3_t          c{at.x, at.y, at.z};
         return SV_PointContents(c) == CONTENTS_SOLID;
     };
     glm::vec3 lo, hi;
     localBox(ent, lo, hi);
     const bool box = inSolid((lo + hi) * 0.5f);
-    glm::vec3 middle;
-    if(!held::drawnCentre(ent, middle)) // (the mean of its drawn corners, kept by model, pose and transform)
+    glm::vec3  middle;
+    if (!held::drawnCentre(ent, middle)) // (the mean of its drawn corners, kept by model, pose and transform)
     {
         return box ? Depth::Buried : Depth::Free;
     }
@@ -267,13 +299,13 @@ enum class Depth
 void keepInWorld(edict_t* ent, bool rigid)
 {
     const bool item = (static_cast<int>(ent->v.flags) & (FL_ITEM | physics::FL_FORCEGRABBABLE)) != 0;
-    if(!rigid && !item)
+    if (!rigid && !item)
     {
         return;
     }
 
     const int num = NUM_FOR_EDICT(ent);
-    if(num >= static_cast<int>(freePlaces.size()))
+    if (num >= static_cast<int>(freePlaces.size()))
     {
         freePlaces.resize(static_cast<za::SizeT>(num) + 64);
     }
@@ -281,50 +313,59 @@ void keepInWorld(edict_t* ent, bool rigid)
 
     // Resting where it was last found free: whether it is buried changes nothing (buried or not, it
     // stays and its free place is this one), so it is not asked (a trace every frame for every item).
-    if(place.valid && (static_cast<int>(ent->v.flags) & FL_ONGROUND) && geom::vec(ent->v.origin) == place.origin)
+    if (place.valid && (static_cast<int>(ent->v.flags) & FL_ONGROUND) && geom::vec(ent->v.origin) == place.origin)
     {
         return;
     }
     const Depth depth = buried(ent, rigid);
-    if(depth == Depth::Free)
+    if (depth == Depth::Free)
     {
         place.origin = geom::vec(ent->v.origin);
-        place.valid = true;
+        place.valid  = true;
         return;
     }
-    if(depth == Depth::Partly)
+    if (depth == Depth::Partly)
     {
         return;
     }
     // Resting on the ground it does not move (Quake skips it): only one moving is at risk.
-    if(!place.valid || (static_cast<int>(ent->v.flags) & FL_ONGROUND))
+    if (!place.valid || (static_cast<int>(ent->v.flags) & FL_ONGROUND))
     {
         return;
     }
     // Already put back there and still buried (a door or a lift moved in): moving it back again would
     // loop every frame. Leave it to fall or be moved.
-    if(geom::vec(ent->v.origin) == place.origin)
+    if (geom::vec(ent->v.origin) == place.origin)
     {
         place.valid = false;
         return;
     }
-    const double now = qcvm->time;
-    place.putBacks = now - place.lastPutBack <= putBackStreakTime ? place.putBacks + 1 : 1;
+    const double now  = qcvm->time;
+    place.putBacks    = now - place.lastPutBack <= putBackStreakTime ? place.putBacks + 1 : 1;
     place.lastPutBack = now;
-    if(place.putBacks > putBackStreak)
+    if (place.putBacks > putBackStreak)
     {
-        Con_DPrintf("VR: %s buried at %.0f %.0f %.0f again and again: left there\n", PR_GetString(ent->v.classname),
-            ent->v.origin[0], ent->v.origin[1], ent->v.origin[2]);
-        place.valid = false;
+        Con_DPrintf("VR: %s buried at %.0f %.0f %.0f again and again: left there\n",
+                    PR_GetString(ent->v.classname),
+                    ent->v.origin[0],
+                    ent->v.origin[1],
+                    ent->v.origin[2]);
+        place.valid    = false;
         place.putBacks = 0;
         return;
     }
-    Con_DPrintf("VR: %s buried at %.0f %.0f %.0f, back to %.0f %.0f %.0f\n", PR_GetString(ent->v.classname), ent->v.origin[0],
-        ent->v.origin[1], ent->v.origin[2], place.origin.x, place.origin.y, place.origin.z);
+    Con_DPrintf("VR: %s buried at %.0f %.0f %.0f, back to %.0f %.0f %.0f\n",
+                PR_GetString(ent->v.classname),
+                ent->v.origin[0],
+                ent->v.origin[1],
+                ent->v.origin[2],
+                place.origin.x,
+                place.origin.y,
+                place.origin.z);
     geom::store(place.origin, ent->v.origin);
     VectorCopy(vec3_origin, ent->v.velocity);
     VectorCopy(vec3_origin, ent->v.avelocity);
-    if(rigid)
+    if (rigid)
     {
         setFieldVec(ent, fields().vr_spin, glm::vec3{0.f}); // put back still, not spinning on
     }
@@ -343,10 +384,11 @@ ankerl::unordered_dense::map<int, glm::mat3> carried; // entity -> its axes in t
 // newest rigid body: a backpack just dropped), or "near:<classname>" (the nearest of them to the first player).
 void place_f()
 {
-    if(!sv.active || Cmd_Argc() < 3)
+    if (!sv.active || Cmd_Argc() < 3)
     {
-        Con_Printf("usage: vr_rigid_place <number | classname | new> <x> <y> <z> [<pitch> <yaw> <roll> [<vx> <vy> <vz> [<sx> <sy> <sz>]]]\n"
-                   "       vr_rigid_place <number | classname | new> main|off [<forward> <left> <up> [<pitch> <yaw> <roll>]]\n");
+        Con_Printf(
+            "usage: vr_rigid_place <number | classname | new> <x> <y> <z> [<pitch> <yaw> <roll> [<vx> <vy> <vz> [<sx> <sy> <sz>]]]\n"
+            "       vr_rigid_place <number | classname | new> main|off [<forward> <left> <up> [<pitch> <yaw> <roll>]]\n");
         return;
     }
     qcvm_t* oldVm = nullptr;
@@ -354,65 +396,68 @@ void place_f()
     struct Restore
     {
         qcvm_t* vm;
-        ~Restore() { PR_PopQCVM(vm); }
+        ~Restore()
+        {
+            PR_PopQCVM(vm);
+        }
     } restore{oldVm};
-    const FieldOffsets& f = fields();
-    edict_t* ent = nullptr;
-    const char* which = Cmd_Argv(1);
-    if(which[0] >= '0' && which[0] <= '9')
+    const FieldOffsets& f     = fields();
+    edict_t*            ent   = nullptr;
+    const char*         which = Cmd_Argv(1);
+    if (which[0] >= '0' && which[0] <= '9')
     {
         const int num = Q_atoi(which);
-        ent = num > 0 && num < qcvm->num_edicts ? EDICT_NUM(num) : nullptr;
+        ent           = num > 0 && num < qcvm->num_edicts ? EDICT_NUM(num) : nullptr;
     }
-    else if(!ZA_STRNCMP(which, "near:", 5))
+    else if (!ZA_STRNCMP(which, "near:", 5))
     {
         // The nearest to the first player of a classname: what a test just let go of, whatever its edict number.
         const glm::vec3 from = geom::vec(progs::playerEdict()->v.origin);
-        float best = ZA_FLOAT_MAX;
-        for(int i = 1; i < qcvm->num_edicts; i++)
+        float           best = ZA_FLOAT_MAX;
+        for (int i = 1; i < qcvm->num_edicts; i++)
         {
             edict_t* e = EDICT_NUM(i);
-            if(e->free || ZA_STRCMP(PR_GetString(e->v.classname), which + 5))
+            if (e->free || ZA_STRCMP(PR_GetString(e->v.classname), which + 5))
             {
                 continue;
             }
             const float d = glm::length(geom::vec(e->v.origin) - from);
-            if(d < best)
+            if (d < best)
             {
                 best = d;
-                ent = e;
+                ent  = e;
             }
         }
     }
     else
     {
-        for(int i = qcvm->num_edicts - 1; i > 0 && !ent; i--)
+        for (int i = qcvm->num_edicts - 1; i > 0 && !ent; i--)
         {
-            edict_t* e = EDICT_NUM(i);
+            edict_t*   e      = EDICT_NUM(i);
             const bool newest = !ZA_STRCMP(which, "new") && f.vr_rigid >= 0 && fieldFloat(e, f.vr_rigid) != 0.f;
-            if(!e->free && (newest || !ZA_STRCMP(PR_GetString(e->v.classname), which)))
+            if (!e->free && (newest || !ZA_STRCMP(PR_GetString(e->v.classname), which)))
             {
                 ent = e;
             }
         }
     }
-    if(!ent || ent->free)
+    if (!ent || ent->free)
     {
         Con_Printf("vr_rigid_place: no such entity\n");
         return;
     }
     const auto arg = [](int i) { return i < Cmd_Argc() ? Q_atof(Cmd_Argv(i)) : 0.f; };
-    if(const bool main = !ZA_STRCMP(Cmd_Argv(2), "main"); main || !ZA_STRCMP(Cmd_Argv(2), "off"))
+    if (const bool main = !ZA_STRCMP(Cmd_Argv(2), "main"); main || !ZA_STRCMP(Cmd_Argv(2), "off"))
     {
         // At the first player's hand, and so far along its forward, left and up.
-        edict_t* player = progs::playerEdict();
+        edict_t*        player = progs::playerEdict();
         const glm::vec3 angles = fieldVec(player, progs::handFields(main).rot);
-        const glm::vec3 at = fieldVec(player, progs::handFields(main).pos) +
-                             held::axesFromAngles(&angles[0], true) * glm::vec3{arg(3), arg(4), arg(5)};
+        const glm::vec3 at     = fieldVec(player, progs::handFields(main).pos) +
+                                 held::axesFromAngles(&angles[0], true) * glm::vec3{arg(3), arg(4), arg(5)};
         geom::store(at, ent->v.origin);
-        if(Cmd_Argc() >= 9)
+        if (Cmd_Argc() >= 9)
         {
-            for(int i = 0; i < 3; i++)
+            for (int i = 0; i < 3; i++)
             {
                 ent->v.angles[i] = arg(6 + i);
             }
@@ -420,18 +465,21 @@ void place_f()
         VectorCopy(vec3_origin, ent->v.velocity);
         setFieldVec(ent, f.vr_spin, glm::vec3{0.f});
         SV_LinkEdict(ent, false);
-        Con_Printf("vr_rigid_place: %d %s at the %s hand\n", NUM_FOR_EDICT(ent), PR_GetString(ent->v.classname), main ? "main" : "off");
+        Con_Printf("vr_rigid_place: %d %s at the %s hand\n",
+                   NUM_FOR_EDICT(ent),
+                   PR_GetString(ent->v.classname),
+                   main ? "main" : "off");
         return;
     }
-    if(Cmd_Argc() < 5)
+    if (Cmd_Argc() < 5)
     {
         Con_Printf("vr_rigid_place: where?\n");
         return;
     }
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
-        ent->v.origin[i] = arg(2 + i);
-        ent->v.angles[i] = arg(5 + i);
+        ent->v.origin[i]   = arg(2 + i);
+        ent->v.angles[i]   = arg(5 + i);
         ent->v.velocity[i] = arg(8 + i);
         VR_FindRadius_MayMove(ent); // (findradiusmoving's movers)
     }
@@ -453,16 +501,16 @@ bool placeCommandRegistered = false; // (vr_rigid_place: registered on the first
 extern "C" int VR_RigidToss(edict_t* ent)
 {
     QVR_PROFILE("rigid bodies");
-    if(!placeCommandRegistered) // a test command (no init hook of its own)
+    if (!placeCommandRegistered) // a test command (no init hook of its own)
     {
         placeCommandRegistered = true;
         Cmd_AddCommand("vr_rigid_place", place_f);
     }
-    const FieldOffsets& f = fields();
-    const bool rigid = f.vr_rigid >= 0 && fieldFloat(ent, f.vr_rigid) != 0.f;
+    const FieldOffsets& f     = fields();
+    const bool          rigid = f.vr_rigid >= 0 && fieldFloat(ent, f.vr_rigid) != 0.f;
     // (Not an explosion's chunk, vr_explosiondebris.cpp: a sphere at its origin that Box3D keeps out of the level; its
     // drawn centre and box asked every frame were the most of its cost.)
-    if(!(rigid && f.vr_xdebris >= 0 && fieldFloat(ent, f.vr_xdebris) > 0.f))
+    if (!(rigid && f.vr_xdebris >= 0 && fieldFloat(ent, f.vr_xdebris) > 0.f))
     {
         keepInWorld(ent, rigid);
     }
@@ -470,13 +518,13 @@ extern "C" int VR_RigidToss(edict_t* ent)
     // Its first move: SV_CheckWaterTransition takes the contents it ends in as where it spawned, so a
     // rocket or a nail fired into water from close by never went in (no splash, vr_physics.cpp). One
     // starting in the open is in the open.
-    if(ent->v.watertype == 0.f && SV_PointContents(ent->v.origin) == CONTENTS_EMPTY)
+    if (ent->v.watertype == 0.f && SV_PointContents(ent->v.origin) == CONTENTS_EMPTY)
     {
         ent->v.watertype = CONTENTS_EMPTY;
     }
 
     const int movetype = static_cast<int>(ent->v.movetype);
-    if(!rigid || (movetype != MOVETYPE_TOSS && movetype != MOVETYPE_BOUNCE))
+    if (!rigid || (movetype != MOVETYPE_TOSS && movetype != MOVETYPE_BOUNCE))
     {
         physics::predictWaterEntry(ent); // its splash, if it goes into water in this move
         return 0;
@@ -494,11 +542,11 @@ namespace qvr::physics
 
 void carryAngles(edict_t* ent, const float* handAngles, bool grab, float* out)
 {
-    const bool brush = brushModel(ent);
-    const glm::mat3 hand = held::axesFromAngles(handAngles, true); // view angles: pitch as a brush model's
-    const int num = NUM_FOR_EDICT(ent);
-    const auto it = carried.find(num);
-    if(grab || it == carried.end())
+    const bool      brush = brushModel(ent);
+    const glm::mat3 hand  = held::axesFromAngles(handAngles, true); // view angles: pitch as a brush model's
+    const int       num   = NUM_FOR_EDICT(ent);
+    const auto      it    = carried.find(num);
+    if (grab || it == carried.end())
     {
         carried[num] = glm::transpose(hand) * held::axesFromAngles(ent->v.angles, brush);
         VectorCopy(ent->v.angles, out);
@@ -509,14 +557,14 @@ void carryAngles(edict_t* ent, const float* handAngles, bool grab, float* out)
 
 void setCarryTurn(edict_t* ent, const float* handAngles, const glm::mat3& turnInHand)
 {
-    const bool brush = brushModel(ent);
+    const bool brush            = brushModel(ent);
     carried[NUM_FOR_EDICT(ent)] = turnInHand;
     held::anglesFromAxes(orthonormalize(held::axesFromAngles(handAngles, true) * turnInHand), ent->v.angles, brush);
 }
 
 bool pointInModelBox(edict_t* ent, const glm::vec3& p, float margin)
 {
-    ShapeMemo& memo = shapeOf(ent);
+    ShapeMemo&      memo = shapeOf(ent);
     const glm::vec3 lo = memo.lo, hi = memo.hi;
     const glm::vec3 local = glm::transpose(shapeAxes(ent, memo)) * (p - geom::vec(ent->v.origin));
     // Thin things (a dropped gun) at least 6 units thick, so a hand can still find them.
@@ -526,7 +574,7 @@ bool pointInModelBox(edict_t* ent, const glm::vec3& p, float margin)
 
 glm::vec3 modelCentre(edict_t* ent)
 {
-    if(!modelOf(ent) || box3d::isRagdoll(NUM_FOR_EDICT(ent))) // (a ragdoll's box: round its parts, vr_box3d.cpp)
+    if (!modelOf(ent) || box3d::isRagdoll(NUM_FOR_EDICT(ent))) // (a ragdoll's box: round its parts, vr_box3d.cpp)
     {
         return geom::vec(ent->v.origin) + (geom::vec(ent->v.mins) + geom::vec(ent->v.maxs)) * 0.5f;
     }
@@ -536,61 +584,89 @@ glm::vec3 modelCentre(edict_t* ent)
 
 void testModelQueries()
 {
-    int checked = 0;
+    int                                                 checked = 0;
     ankerl::unordered_dense::map<const qmodel_t*, bool> seen;
-    const auto& f = fields();
-    for(int num = 1; num < qcvm->num_edicts; num++)
+    const auto&                                         f = fields();
+    for (int num = 1; num < qcvm->num_edicts; num++)
     {
-        edict_t* ent = EDICT_NUM(num);
+        edict_t*        ent   = EDICT_NUM(num);
         const qmodel_t* model = modelOf(ent);
-        if(ent->free || !model || seen.contains(model)) { continue; }
+        if (ent->free || !model || seen.contains(model))
+        {
+            continue;
+        }
         seen.emplace(model, true);
         const entvars_t saved = ent->v;
         const glm::vec3 scale = fieldVec(ent, f.model_scale), scaleOrigin = fieldVec(ent, f.model_scale_origin),
-            offset = fieldVec(ent, f.model_offset);
-        const float rigid = fieldFloatOr(ent, f.vr_rigid, 0.f);
-        const auto check = [&] {
+                        offset = fieldVec(ent, f.model_offset);
+        const float     rigid  = fieldFloatOr(ent, f.vr_rigid, 0.f);
+        const auto      check  = [&]
+        {
             glm::vec3 lo, hi;
             makeLocalBox(ent, lo, hi);
             const glm::mat3 axes = held::axesFromAngles(ent->v.angles, brushModel(ent));
             const glm::vec3 expected = !modelOf(ent) || box3d::isRagdoll(num)
-                ? geom::vec(ent->v.origin) + (geom::vec(ent->v.mins) + geom::vec(ent->v.maxs)) * 0.5f
-                : geom::vec(ent->v.origin) + axes * ((lo + hi) * 0.5f);
-            if(modelCentre(ent) != expected) { Sys_Error("model centre cache differs at %d", num); }
-            for(const glm::vec3 delta : {glm::vec3{0.f}, glm::vec3{2.f}, glm::vec3{-8.f}, glm::vec3{128.f}})
+                                           ? geom::vec(ent->v.origin) + (geom::vec(ent->v.mins) + geom::vec(ent->v.maxs)) * 0.5f
+                                           : geom::vec(ent->v.origin) + axes * ((lo + hi) * 0.5f);
+            if (modelCentre(ent) != expected)
             {
-                const glm::vec3 point = expected + delta;
-                const glm::vec3 local = glm::transpose(axes) * (point - geom::vec(ent->v.origin));
-                const glm::vec3 half = glm::max((hi - lo) * 0.5f, glm::vec3{3.f}) + glm::vec3{2.f};
-                const bool inside = glm::all(glm::lessThanEqual(glm::abs(local - (lo + hi) * 0.5f), half));
-                if(pointInModelBox(ent, point, 2.f) != inside) { Sys_Error("model point query differs at %d", num); }
+                Sys_Error("model centre cache differs at %d", num);
+            }
+            for (const glm::vec3 delta : {glm::vec3{0.f}, glm::vec3{2.f}, glm::vec3{-8.f}, glm::vec3{128.f}})
+            {
+                const glm::vec3 point  = expected + delta;
+                const glm::vec3 local  = glm::transpose(axes) * (point - geom::vec(ent->v.origin));
+                const glm::vec3 half   = glm::max((hi - lo) * 0.5f, glm::vec3{3.f}) + glm::vec3{2.f};
+                const bool      inside = glm::all(glm::lessThanEqual(glm::abs(local - (lo + hi) * 0.5f), half));
+                if (pointInModelBox(ent, point, 2.f) != inside)
+                {
+                    Sys_Error("model point query differs at %d", num);
+                }
             }
             checked++;
         };
         check();
         check(); // cache hit
-        for(int axis = 0; axis < 3; axis++)
+        for (int axis = 0; axis < 3; axis++)
         {
-            ent->v.origin[axis] += 123.25f; check();
-            ent->v.angles[axis] += 73.5f; check();
-            ent->v.mins[axis] -= 12.f; ent->v.maxs[axis] += 20.f; check();
+            ent->v.origin[axis] += 123.25f;
+            check();
+            ent->v.angles[axis] += 73.5f;
+            check();
+            ent->v.mins[axis] -= 12.f;
+            ent->v.maxs[axis] += 20.f;
+            check();
         }
-        ent->v.solid = SOLID_BBOX; check();
-        setFieldFloat(ent, f.vr_rigid, 2.f); check();
-        setFieldVec(ent, f.model_scale, {-.8f, 1.5f, -1.25f}); check();
-        setFieldVec(ent, f.model_scale_origin, {20.f, -13.f, 11.f}); check();
-        setFieldVec(ent, f.model_offset, {100.f, -250.f, 75.f}); check();
-        float* globals[] = {&vr_world_scale.value, &vr_gunmodelscale.value, &vr_gunmodely.value,
-            &vr_leg_holster_model_scale.value, &vr_leg_holster_model_x_offset.value,
-            &vr_leg_holster_model_y_offset.value, &vr_leg_holster_model_z_offset.value};
-        for(float* value : globals)
+        ent->v.solid = SOLID_BBOX;
+        check();
+        setFieldFloat(ent, f.vr_rigid, 2.f);
+        check();
+        setFieldVec(ent, f.model_scale, {-.8f, 1.5f, -1.25f});
+        check();
+        setFieldVec(ent, f.model_scale_origin, {20.f, -13.f, 11.f});
+        check();
+        setFieldVec(ent, f.model_offset, {100.f, -250.f, 75.f});
+        check();
+        float* globals[] = {&vr_world_scale.value,
+                            &vr_gunmodelscale.value,
+                            &vr_gunmodely.value,
+                            &vr_leg_holster_model_scale.value,
+                            &vr_leg_holster_model_x_offset.value,
+                            &vr_leg_holster_model_y_offset.value,
+                            &vr_leg_holster_model_z_offset.value};
+        for (float* value : globals)
         {
             const float original = *value;
-            *value += .125f; check();
-            *value = original; check();
+            *value += .125f;
+            check();
+            *value = original;
+            check();
         }
-        props::resetModelCache(); weapons::resetCaches(); check();
-        shapes.entities[num] = ShapeMemo{}; check();
+        props::resetModelCache();
+        weapons::resetCaches();
+        check();
+        shapes.entities[num] = ShapeMemo{};
+        check();
         ent->v = saved;
         setFieldVec(ent, f.model_scale, scale);
         setFieldVec(ent, f.model_scale_origin, scaleOrigin);
@@ -599,7 +675,8 @@ void testModelQueries()
         check();
     }
     Con_Printf("prop model queries: PASS %d transform cases across %d models (centre and four point queries each)\n",
-        checked, static_cast<int>(seen.size()));
+               checked,
+               static_cast<int>(seen.size()));
 }
 
 void resetRigidBodies()
@@ -621,11 +698,11 @@ mem::Reset serverWorldReset{"physics", mem::ResetEvent::ServerWorld, mem::ResetP
 
 void forgetEntity(int num)
 {
-    if(num >= 0 && num < static_cast<int>(freePlaces.size()))
+    if (num >= 0 && num < static_cast<int>(freePlaces.size()))
     {
         freePlaces[static_cast<za::SizeT>(num)] = FreePlace{};
     }
-    if(num >= 0 && num < static_cast<int>(shapes.entities.size()))
+    if (num >= 0 && num < static_cast<int>(shapes.entities.size()))
     {
         shapes.entities[num] = ShapeMemo{};
     }

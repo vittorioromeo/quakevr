@@ -4,10 +4,10 @@
 #include "vr_d3dbridge.hpp"
 
 #if defined(_WIN32) && !defined(__ANDROID__)
-#include "q_windows.h"
-#include <d3d12.h>
-#include "dlss/qvr_dlss_abi.h"
-#define QVR_DLSS 1
+    #include "q_windows.h"
+    #include <d3d12.h>
+    #include "dlss/qvr_dlss_abi.h"
+    #define QVR_DLSS 1
 #endif
 
 #include "q_types.h"
@@ -47,8 +47,8 @@ namespace qvr::dlss
 namespace
 {
 
-constexpr int kUpscaleDlss = 4; // vr_flat_upscale's DLSS
-constexpr int kViews = MAX_SPLITSEATS; // the views DLSS keeps apart: splitscreen's seats' tiles
+constexpr int kUpscaleDlss = 4;              // vr_flat_upscale's DLSS
+constexpr int kViews       = MAX_SPLITSEATS; // the views DLSS keeps apart: splitscreen's seats' tiles
 #ifdef QVR_DLSS
 static_assert(kViews == QVR_DLSS_MAX_VIEWS, "the module's views: the seats");
 #endif
@@ -74,42 +74,42 @@ void main()
 
 struct Test
 {
-    int left = 0;
-    int total = 0;
-    unsigned evalsAtStart = 0;
-    unsigned taaAtStart = 0; // temporal::flatTaaResolves then (none while DLSS resolves in TAA's place)
+    int      left            = 0;
+    int      total           = 0;
+    unsigned evalsAtStart    = 0;
+    unsigned taaAtStart      = 0; // temporal::flatTaaResolves then (none while DLSS resolves in TAA's place)
     unsigned sharpensAtStart = 0; // upscale::flatResolveStats(0).sharpens then (dlsssharpen)
 };
 
 struct Dlss
 {
 #ifdef QVR_DLSS
-    HMODULE module = nullptr;
-    const QvrDlssApi* api = nullptr;
+    HMODULE           module = nullptr;
+    const QvrDlssApi* api    = nullptr;
 #endif
-    FrameInputs frame;         // this frame's, for frame generation (valid while `drawn`)
-    bool locateTried = false;
-    bool startTried = false;
-    const char* startWhy = nullptr; // a constant reason
-    char why[224] = {};             // NGX's reason, or the last evaluation's failure
-    bool failed = false;
+    FrameInputs frame; // this frame's, for frame generation (valid while `drawn`)
+    bool        locateTried = false;
+    bool        startTried  = false;
+    const char* startWhy    = nullptr; // a constant reason
+    char        why[224]    = {};      // NGX's reason, or the last evaluation's failure
+    bool        failed      = false;
     // A view's shared textures (splitscreen: each seat's tile its own, at its sizes: none made again tile by tile)
     struct View
     {
         d3dbridge::Shared color, depth, motion, mask, out;
-        int colorFormat = 0; // the scene's GL internal format the shared colour was made for
-        ViewStats stats;
+        int               colorFormat = 0; // the scene's GL internal format the shared colour was made for
+        ViewStats         stats;
     };
-    View views[kViews];
-    GLuint readFbo = 0, drawFbo = 0;
-    GLuint depthProgram = 0;
-    bool programFailed = false;
-    bool drawn = false;        // DLSS wrote this frame's view
-    bool probe = false;        // vr_dlss_probe: the next evaluation prints a few texels
-    unsigned evals = 0;
-    unsigned fails = 0;
-    int lastRenderW = 0, lastRenderH = 0, lastOutW = 0, lastOutH = 0;
-    Test test;
+    View     views[kViews];
+    GLuint   readFbo = 0, drawFbo = 0;
+    GLuint   depthProgram  = 0;
+    bool     programFailed = false;
+    bool     drawn         = false; // DLSS wrote this frame's view
+    bool     probe         = false; // vr_dlss_probe: the next evaluation prints a few texels
+    unsigned evals         = 0;
+    unsigned fails         = 0;
+    int      lastRenderW = 0, lastRenderH = 0, lastOutW = 0, lastOutH = 0;
+    Test     test;
 };
 Dlss d; // seat-shared: the one window's DLSS
 
@@ -127,11 +127,11 @@ Dlss d; // seat-shared: the one window's DLSS
 // The exe's folder (the module and nvngx_dlss.dll are looked for there), with its trailing backslash.
 void exeDir(wchar_t* out, DWORD len)
 {
-    const DWORD n = GetModuleFileNameW(nullptr, out, len);
+    const DWORD n        = GetModuleFileNameW(nullptr, out, len);
     out[n < len ? n : 0] = 0;
-    for(wchar_t* p = out + wcslen(out); p > out; p--)
+    for (wchar_t* p = out + wcslen(out); p > out; p--)
     {
-        if(p[-1] == L'\\' || p[-1] == L'/')
+        if (p[-1] == L'\\' || p[-1] == L'/')
         {
             *p = 0;
             return;
@@ -142,7 +142,7 @@ void exeDir(wchar_t* out, DWORD len)
 // The module and the DLL found (once; cheap: the menu asks without DLSS chosen) ...
 void locate()
 {
-    if(d.locateTried)
+    if (d.locateTried)
     {
         return;
     }
@@ -154,14 +154,14 @@ void locate()
     d.module = LoadLibraryW(path);
     const auto getApi = d.module ? reinterpret_cast<QvrDlssGetApiFn>(GetProcAddress(d.module, "QvrDlssGetApi")) : nullptr;
     d.api = getApi ? getApi() : nullptr;
-    if(!d.api || d.api->version != QVR_DLSS_ABI_VERSION)
+    if (!d.api || d.api->version != QVR_DLSS_ABI_VERSION)
     {
-        d.api = nullptr;
+        d.api      = nullptr;
         d.startWhy = kNoModule;
         return;
     }
     _snwprintf(path, MAX_PATH + 32, L"%lsnvngx_dlss.dll", dir);
-    if(GetFileAttributesW(path) == INVALID_FILE_ATTRIBUTES)
+    if (GetFileAttributesW(path) == INVALID_FILE_ATTRIBUTES)
     {
         d.startWhy = kNoDll;
     }
@@ -171,18 +171,18 @@ void locate()
 void start()
 {
     locate();
-    if(d.startWhy || d.startTried)
+    if (d.startWhy || d.startTried)
     {
         return;
     }
     d.startTried = true;
     wchar_t dir[MAX_PATH];
     exeDir(dir, MAX_PATH);
-    if(!d3dbridge::startDevice())
+    if (!d3dbridge::startDevice())
     {
         return; // (d3dbridge::failure() says why)
     }
-    if(d.api->init(d3dbridge::device(), dir, d.why, sizeof(d.why)) != 0)
+    if (d.api->init(d3dbridge::device(), dir, d.why, sizeof(d.why)) != 0)
     {
         d.failed = true;
         Con_Printf("dlss: %s\n", d.why);
@@ -195,18 +195,21 @@ void start()
 // Why not; `full`: NGX started to know (else only the cheap checks, until DLSS is chosen)
 [[nodiscard]] const char* reason(bool full = true)
 {
-    switch(force())
+    switch (force())
     {
-        case 5: return kNoDll;
-        case 6: return kNoModule;
-        default: break;
+        case 5:
+            return kNoDll;
+        case 6:
+            return kNoModule;
+        default:
+            break;
     }
-    if(const char* why = d3dbridge::probe())
+    if (const char* why = d3dbridge::probe())
     {
         return why;
     }
 #ifdef QVR_DLSS
-    if(full)
+    if (full)
     {
         start();
     }
@@ -217,11 +220,11 @@ void start()
 #else
     d.startWhy = "Windows only.";
 #endif
-    if(d.startWhy)
+    if (d.startWhy)
     {
         return d.startWhy;
     }
-    if(const char* why = d3dbridge::failure())
+    if (const char* why = d3dbridge::failure())
     {
         return why;
     }
@@ -230,12 +233,12 @@ void start()
 
 [[nodiscard]] bool ensureProgram()
 {
-    if(!d.depthProgram && !d.programFailed)
+    if (!d.depthProgram && !d.programFailed)
     {
         const GLuint cs = GL_CreateShaderFunc(GL_COMPUTE_SHADER);
         VR_GLShaderSource(cs, 1, &depthCopyCs);
         GL_CompileShaderFunc(cs);
-        if(gfx::compiled(cs, "vr dlss depth copy"))
+        if (gfx::compiled(cs, "vr dlss depth copy"))
         {
             d.depthProgram = gfx::linkProgram(0, cs, "vr dlss depth copy");
         }
@@ -260,7 +263,7 @@ void fail(const char* what)
 // A view's shared inputs at the render size, the output at the view's (made again on a change)
 [[nodiscard]] bool ensureTargets(Dlss::View& v, int rw, int rh, int ow, int oh, int colorFormat)
 {
-    if(v.color.w == rw && v.color.h == rh && v.out.w == ow && v.out.h == oh && v.colorFormat == colorFormat && v.out.d3d)
+    if (v.color.w == rw && v.color.h == rh && v.out.w == ow && v.out.h == oh && v.colorFormat == colorFormat && v.out.d3d)
     {
         return true;
     }
@@ -271,12 +274,12 @@ void fail(const char* what)
                     d3dbridge::makeShared(v.motion, rw, rh, DXGI_FORMAT_R16G16_FLOAT) &&
                     d3dbridge::makeShared(v.mask, rw, rh, DXGI_FORMAT_R8_UNORM) &&
                     d3dbridge::makeShared(v.out, ow, oh, DXGI_FORMAT_R16G16B16A16_FLOAT, true);
-    if(!ok)
+    if (!ok)
     {
         fail("Couldn't make DLSS's shared textures.");
         return false;
     }
-    if(!d.readFbo)
+    if (!d.readFbo)
     {
         GL_GenFramebuffersFunc(1, &d.readFbo);
         GL_GenFramebuffersFunc(1, &d.drawFbo);
@@ -288,7 +291,7 @@ void fail(const char* what)
 // memory: GL's bottom-up v and D3D's top-down y agree there)
 void blitInto(GLuint srcTex, GLuint srcFbo, GLuint dstTex, int w, int h)
 {
-    if(srcTex)
+    if (srcTex)
     {
         GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, d.readFbo);
         GL_FramebufferTexture2DFunc(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, srcTex, 0);
@@ -315,8 +318,8 @@ const char* unavailableReason()
 
 bool active()
 {
-    return static_cast<int>(vr_flat_upscale.value) == kUpscaleDlss && flatplay::active() && temporal::flatViewsCollect() &&
-           !VR_RenderingEye() && !reason();
+    return static_cast<int>(vr_flat_upscale.value) == kUpscaleDlss && flatplay::active() &&
+           temporal::flatViewsCollect() && !VR_RenderingEye() && !reason();
 }
 
 ViewStats viewStats(int view)
@@ -367,29 +370,29 @@ bool evaluate(const Inputs& in)
     const int oh = r_refdef.vrect.height;
     const int rw = in.renderWidth;
     const int rh = in.renderHeight;
-    if(ow <= 0 || oh <= 0 || rw <= 0 || rh <= 0 || in.view < 0 || in.view >= kViews || !ensureProgram())
+    if (ow <= 0 || oh <= 0 || rw <= 0 || rh <= 0 || in.view < 0 || in.view >= kViews || !ensureProgram())
     {
         return false;
     }
-    Dlss::View& v = d.views[in.view];
-    GLint colorFormat = 0;
+    Dlss::View& v           = d.views[in.view];
+    GLint       colorFormat = 0;
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, in.colorTex);
     glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_INTERNAL_FORMAT, &colorFormat);
-    if(!ensureTargets(v, rw, rh, ow, oh, colorFormat))
+    if (!ensureTargets(v, rw, rh, ow, oh, colorFormat))
     {
         return false;
     }
     const bool hdr = colorFormat == GL_RGBA16F || colorFormat == GL_RGBA32F || colorFormat == GL_R11F_G11F_B10F;
 
     // the inputs into the shared textures (GL's turn)
-    if(!d3dbridge::lockForGL())
+    if (!d3dbridge::lockForGL())
     {
         fail("Couldn't lock DLSS's inputs for GL.");
         return false;
     }
     blitInto(0, in.sceneFbo, v.color.gl, rw, rh);
     blitInto(in.motionTex, 0, v.motion.gl, rw, rh);
-    if(in.maskTex)
+    if (in.maskTex)
     {
         blitInto(in.maskTex, 0, v.mask.gl, rw, rh);
     }
@@ -404,42 +407,42 @@ bool evaluate(const Inputs& in)
 
     // DLSS (D3D's turn)
     void* list = d3dbridge::commands();
-    if(!list)
+    if (!list)
     {
         fail("Couldn't record DLSS's Direct3D 12 commands.");
         return false;
     }
-    QvrDlssEval e = {};
-    e.commandList = list;
-    e.color = v.color.d3d;
-    e.depth = v.depth.d3d;
-    e.motion = v.motion.d3d;
-    e.mask = in.maskTex ? v.mask.d3d : nullptr;
-    e.output = v.out.d3d;
-    e.renderWidth = rw;
-    e.renderHeight = rh;
-    e.outputWidth = ow;
-    e.outputHeight = oh;
-    const float sign = vr_flat_dlss_jitter_sign.value < 0.f ? -1.f : 1.f;
-    e.jitterX = sign * in.jitterX;
-    e.jitterY = sign * in.jitterY;
-    e.mvScaleX = static_cast<float>(rw);
-    e.mvScaleY = static_cast<float>(rh);
-    e.reset = in.reset ? 1 : 0;
-    e.mode = mode();
-    e.hdr = hdr ? 1 : 0;
-    e.depthInverted = in.reversedZ ? 1 : 0;
-    e.view = in.view;
-    char why[192] = {};
+    QvrDlssEval e        = {};
+    e.commandList        = list;
+    e.color              = v.color.d3d;
+    e.depth              = v.depth.d3d;
+    e.motion             = v.motion.d3d;
+    e.mask               = in.maskTex ? v.mask.d3d : nullptr;
+    e.output             = v.out.d3d;
+    e.renderWidth        = rw;
+    e.renderHeight       = rh;
+    e.outputWidth        = ow;
+    e.outputHeight       = oh;
+    const float sign     = vr_flat_dlss_jitter_sign.value < 0.f ? -1.f : 1.f;
+    e.jitterX            = sign * in.jitterX;
+    e.jitterY            = sign * in.jitterY;
+    e.mvScaleX           = static_cast<float>(rw);
+    e.mvScaleY           = static_cast<float>(rh);
+    e.reset              = in.reset ? 1 : 0;
+    e.mode               = mode();
+    e.hdr                = hdr ? 1 : 0;
+    e.depthInverted      = in.reversedZ ? 1 : 0;
+    e.view               = in.view;
+    char       why[192]  = {};
     const bool evaluated = d.api->evaluate(&e, why, sizeof(why)) == 0;
-    if(!d3dbridge::submit() || !evaluated)
+    if (!d3dbridge::submit() || !evaluated)
     {
         fail(evaluated ? "Couldn't submit DLSS's Direct3D 12 commands." : why);
         return false;
     }
 
     // the result into the scene, at the view's size (GL's turn)
-    if(!d3dbridge::lockForGL())
+    if (!d3dbridge::lockForGL())
     {
         fail("Couldn't lock DLSS's output for GL.");
         return false;
@@ -447,23 +450,25 @@ bool evaluate(const Inputs& in)
     GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, d.readFbo);
     GL_FramebufferTexture2DFunc(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, v.out.gl, 0);
     glReadBuffer(GL_COLOR_ATTACHMENT0);
-    // (into the scene's colour alone: the scene framebuffer also holds the motion target, made at the render size, which
-    // limits a draw into it to that size)
+    // (into the scene's colour alone: the scene framebuffer also holds the motion target, made at the render size,
+    // which limits a draw into it to that size)
     GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, d.drawFbo);
     GL_FramebufferTexture2DFunc(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, in.colorTex, 0);
     const GLboolean scissor = glIsEnabled(GL_SCISSOR_TEST); // (a blit is scissored: the view's render-size scissor)
     glDisable(GL_SCISSOR_TEST);
-    while(glGetError() != GL_NO_ERROR) {}
+    while (glGetError() != GL_NO_ERROR)
+    {
+    }
     GL_BlitFramebufferFunc(0, 0, ow, oh, 0, 0, ow, oh, GL_COLOR_BUFFER_BIT, GL_NEAREST);
     const GLenum err = glGetError();
-    if(d.probe)
+    if (d.probe)
     {
         // (vr_dlss_probe: DLSS's output and the scene after the copy, near the top right corner and the middle)
-        d.probe = false;
-        float px[4][4] = {};
-        const int xs[2] = {ow - 8, ow / 2};
-        const int ys[2] = {oh - 8, oh / 2};
-        for(int i = 0; i < 2; i++)
+        d.probe            = false;
+        float     px[4][4] = {};
+        const int xs[2]    = {ow - 8, ow / 2};
+        const int ys[2]    = {oh - 8, oh / 2};
+        for (int i = 0; i < 2; i++)
         {
             GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, d.readFbo);
             glReadPixels(xs[i], ys[i], 1, 1, GL_RGBA, GL_FLOAT, px[i]);
@@ -471,18 +476,29 @@ bool evaluate(const Inputs& in)
             glReadBuffer(GL_COLOR_ATTACHMENT0);
             glReadPixels(xs[i], ys[i], 1, 1, GL_RGBA, GL_FLOAT, px[i + 2]);
         }
-        Con_Printf("dlss_probe: out top-right %.3f %.3f %.3f, middle %.3f %.3f %.3f; scene top-right %.3f %.3f %.3f, "
-                   "middle %.3f %.3f %.3f\n",
-            px[0][0], px[0][1], px[0][2], px[1][0], px[1][1], px[1][2], px[2][0], px[2][1], px[2][2], px[3][0], px[3][1],
+        Con_Printf(
+            "dlss_probe: out top-right %.3f %.3f %.3f, middle %.3f %.3f %.3f; scene top-right %.3f %.3f %.3f, "
+            "middle %.3f %.3f %.3f\n",
+            px[0][0],
+            px[0][1],
+            px[0][2],
+            px[1][0],
+            px[1][1],
+            px[1][2],
+            px[2][0],
+            px[2][1],
+            px[2][2],
+            px[3][0],
+            px[3][1],
             px[3][2]);
     }
-    if(scissor)
+    if (scissor)
     {
         glEnable(GL_SCISSOR_TEST);
     }
     GL_BindFramebufferFunc(GL_FRAMEBUFFER, in.sceneFbo);
     d3dbridge::unlockForD3D();
-    if(err != GL_NO_ERROR)
+    if (err != GL_NO_ERROR)
     {
         char what[64];
         q_snprintf(what, sizeof(what), "DLSS's result not copied back (GL error 0x%04X).", err);
@@ -494,30 +510,30 @@ bool evaluate(const Inputs& in)
     d.evals++;
     d.lastRenderW = rw;
     d.lastRenderH = rh;
-    d.lastOutW = ow;
-    d.lastOutH = oh;
+    d.lastOutW    = ow;
+    d.lastOutH    = oh;
     v.stats.evals++;
-    v.stats.renderWidth = rw;
+    v.stats.renderWidth  = rw;
     v.stats.renderHeight = rh;
-    v.stats.outWidth = ow;
-    v.stats.outHeight = oh;
+    v.stats.outWidth     = ow;
+    v.stats.outHeight    = oh;
     // (frame generation's inputs, later this frame: vr_dlssfg.cpp)
     FrameInputs& f = d.frame;
-    f.depth = v.depth.d3d;
-    f.motion = v.motion.d3d;
-    f.renderWidth = rw;
+    f.depth        = v.depth.d3d;
+    f.motion       = v.motion.d3d;
+    f.renderWidth  = rw;
     f.renderHeight = rh;
-    f.jitterX = in.jitterX;
-    f.jitterY = in.jitterY;
-    f.reset = in.reset;
-    f.reversedZ = in.reversedZ;
+    f.jitterX      = in.jitterX;
+    f.jitterY      = in.jitterY;
+    f.reset        = in.reset;
+    f.reversedZ    = in.reversedZ;
     ZA_MEMCPY(f.proj, in.proj, sizeof(f.proj));
     ZA_MEMCPY(f.viewProj, in.viewProj, sizeof(f.viewProj));
     ZA_MEMCPY(f.prevViewProj, in.prevViewProj, sizeof(f.prevViewProj));
     VectorCopy(in.origin, f.origin);
     VectorCopy(in.angles, f.angles);
     f.nearUnits = in.nearUnits;
-    f.farUnits = in.farUnits;
+    f.farUnits  = in.farUnits;
     return true;
 #else
     (void)in;
@@ -528,22 +544,22 @@ bool evaluate(const Inputs& in)
 namespace
 {
 
-// vr_dlss_test's verdict: forced, DLSS off with that reason and Upscaling falling back; else DLSS on, every frame's view
-// through it at the window view's size, no failure.
+// vr_dlss_test's verdict: forced, DLSS off with that reason and Upscaling falling back; else DLSS on, every frame's
+// view through it at the window view's size, no failure.
 void finishTest()
 {
     testkit::Tally t;
-    if(force() > 0)
+    if (force() > 0)
     {
         const char* why = reason();
         Con_Printf("dlss_test: forced %d: %s\n", force(), why ? why : "(none)");
         t.check(!active() && why, "dlss_test", "on despite the forced reason");
         t.check(d.evals == d.test.evalsAtStart, "dlss_test", "evaluated while unavailable");
         // each forced reason in turn (the DLSS Mode row's help)
-        const float was = vr_nvidia_force_unavailable.value;
-        const int forced[] = {1, 2, 5, 6};
+        const float was      = vr_nvidia_force_unavailable.value;
+        const int   forced[] = {1, 2, 5, 6};
         const char* const expected[] = {"Not an NVIDIA", "GL_EXT_memory_object_win32", "nvngx_dlss.dll", "qvr_dlss.dll"};
-        for(int k = 0; k < 4; k++)
+        for (int k = 0; k < 4; k++)
         {
             Cvar_SetValueQuick(&vr_nvidia_force_unavailable, static_cast<float>(forced[k]));
             const char* r = reason();
@@ -552,49 +568,68 @@ void finishTest()
         }
         Cvar_SetValueQuick(&vr_nvidia_force_unavailable, was);
         // (dlssopts) DLSS that can't run leaves Antialiasing (MSAA) as set: Upscaling acts as FSR, nothing else smooths
-        Con_Printf("dlss_test: window samples %d (vid_fsaa %g, vr_flat_taa %g)\n", framebufs.scene.samples, vid_fsaa.value,
-            vr_flat_taa.value);
-        t.check(vid_fsaa.value < 2.f || vr_flat_taa.value != 0.f || framebufs.scene.samples > 1, "dlss_test",
-            "MSAA dropped though DLSS can't run");
+        Con_Printf("dlss_test: window samples %d (vid_fsaa %g, vr_flat_taa %g)\n",
+                   framebufs.scene.samples,
+                   vid_fsaa.value,
+                   vr_flat_taa.value);
+        t.check(vid_fsaa.value < 2.f || vr_flat_taa.value != 0.f || framebufs.scene.samples > 1,
+                "dlss_test",
+                "MSAA dropped though DLSS can't run");
     }
     else
     {
         const unsigned evals = d.evals - d.test.evalsAtStart;
-        const char* why = reason();
-        Con_Printf("dlss: mode %d, %u evaluations in %d frames, %dx%d -> %dx%d, %u failures%s%s\n", mode(), evals,
-            d.test.total, d.lastRenderW, d.lastRenderH, d.lastOutW, d.lastOutH, d.fails, why ? ": " : "", why ? why : "");
+        const char*    why   = reason();
+        Con_Printf("dlss: mode %d, %u evaluations in %d frames, %dx%d -> %dx%d, %u failures%s%s\n",
+                   mode(),
+                   evals,
+                   d.test.total,
+                   d.lastRenderW,
+                   d.lastRenderH,
+                   d.lastOutW,
+                   d.lastOutH,
+                   d.fails,
+                   why ? ": " : "",
+                   why ? why : "");
         t.check(active(), "dlss_test", "not active");
         t.check(evals + 4 >= static_cast<unsigned>(d.test.total), "dlss_test", "frames not through DLSS");
         t.check(d.fails == 0, "dlss_test", "failures");
-        t.check(d.lastOutW == r_refdef.vrect.width && d.lastOutH == r_refdef.vrect.height, "dlss_test",
-            "the output isn't the view's size");
+        t.check(d.lastOutW == r_refdef.vrect.width && d.lastOutH == r_refdef.vrect.height,
+                "dlss_test",
+                "the output isn't the view's size");
         const float s = scale();
-        t.check(za::abs(d.lastRenderW - static_cast<int>(r_refdef.vrect.width * s + 0.5f)) <= 2, "dlss_test",
-            "the render size isn't the mode's");
+        t.check(za::abs(d.lastRenderW - static_cast<int>(r_refdef.vrect.width * s + 0.5f)) <= 2,
+                "dlss_test",
+                "the render size isn't the mode's");
         // (dlssopts) DLSS does the antialiasing: no MSAA under it and no TAA resolve on top, whatever those rows say
         const unsigned taa = temporal::flatTaaResolves() - d.test.taaAtStart;
-        Con_Printf("dlss_test: window samples %d (vid_fsaa %g), %u TAA resolves (vr_flat_taa %g)\n", framebufs.scene.samples,
-            vid_fsaa.value, taa, vr_flat_taa.value);
+        Con_Printf("dlss_test: window samples %d (vid_fsaa %g), %u TAA resolves (vr_flat_taa %g)\n",
+                   framebufs.scene.samples,
+                   vid_fsaa.value,
+                   taa,
+                   vr_flat_taa.value);
         t.check(framebufs.scene.samples == 1, "dlss_test", "MSAA under DLSS");
         t.check(taa == 0, "dlss_test", "TAA resolved as well as DLSS");
         // (dlsssharpen) Sharpening above 0: DLSS's output sharpened every frame (RCAS at its size); at 0 never
-        const unsigned sharpens = upscale::flatResolveStats(0).sharpens - d.test.sharpensAtStart;
-        const bool sharpening = vr_flat_upscale_sharpness.value > 0.f;
-        Con_Printf("dlss_test: %u sharpen passes after DLSS (vr_flat_upscale_sharpness %g)\n", sharpens,
-            vr_flat_upscale_sharpness.value);
-        t.check(sharpening ? sharpens + 4 >= static_cast<unsigned>(d.test.total) : sharpens == 0, "dlss_test",
-            sharpening ? "DLSS's output not sharpened" : "sharpened at Sharpening 0");
+        const unsigned sharpens   = upscale::flatResolveStats(0).sharpens - d.test.sharpensAtStart;
+        const bool     sharpening = vr_flat_upscale_sharpness.value > 0.f;
+        Con_Printf("dlss_test: %u sharpen passes after DLSS (vr_flat_upscale_sharpness %g)\n",
+                   sharpens,
+                   vr_flat_upscale_sharpness.value);
+        t.check(sharpening ? sharpens + 4 >= static_cast<unsigned>(d.test.total) : sharpens == 0,
+                "dlss_test",
+                sharpening ? "DLSS's output not sharpened" : "sharpened at Sharpening 0");
     }
     t.verdict("dlss_test");
 }
 
 void testFrame()
 {
-    if(d.test.left <= 0)
+    if (d.test.left <= 0)
     {
         return;
     }
-    if(--d.test.left == 0)
+    if (--d.test.left == 0)
     {
         finishTest();
     }
@@ -604,22 +639,35 @@ void testFrame()
 
 void registerCommands()
 {
-    Cmd_AddCommand("vr_dlss_stats", [] {
+    Cmd_AddCommand("vr_dlss_stats",
+                   []
+    {
         const char* why = reason();
         Con_Printf("dlss: %s, mode %d, %u evaluations, %dx%d -> %dx%d, %u failures\n",
-            why ? why : (active() ? "on" : "off"), mode(), d.evals, d.lastRenderW, d.lastRenderH, d.lastOutW, d.lastOutH,
-            d.fails);
+                   why ? why : (active() ? "on" : "off"),
+                   mode(),
+                   d.evals,
+                   d.lastRenderW,
+                   d.lastRenderH,
+                   d.lastOutW,
+                   d.lastOutH,
+                   d.fails);
     });
     Cmd_AddCommand("vr_dlss_probe", [] { d.probe = true; });
     // vr_dlss_test <frames>: that many views, then the verdict (finishTest)
-    Cmd_AddCommand("vr_dlss_test", [] {
-        d.test.total = Cmd_Argc() > 1 ? q_max(8, atoi(Cmd_Argv(1))) : 60;
-        d.test.left = d.test.total;
-        d.test.evalsAtStart = d.evals;
-        d.test.taaAtStart = temporal::flatTaaResolves();
+    Cmd_AddCommand("vr_dlss_test",
+                   []
+    {
+        d.test.total           = Cmd_Argc() > 1 ? q_max(8, atoi(Cmd_Argv(1))) : 60;
+        d.test.left            = d.test.total;
+        d.test.evalsAtStart    = d.evals;
+        d.test.taaAtStart      = temporal::flatTaaResolves();
         d.test.sharpensAtStart = upscale::flatResolveStats(0).sharpens;
-        Con_Printf("dlss_test: %d frames, vr_flat_upscale %g, mode %d, forced %d\n", d.test.total, vr_flat_upscale.value,
-            mode(), force());
+        Con_Printf("dlss_test: %d frames, vr_flat_upscale %g, mode %d, forced %d\n",
+                   d.test.total,
+                   vr_flat_upscale.value,
+                   mode(),
+                   force());
     });
 }
 

@@ -22,15 +22,15 @@
 namespace qvr::dirparryviz
 {
 
-void PF_debugdirparry();     // debugdirparry(kind, a, b): a line of the reading being sent
+void PF_debugdirparry(); // debugdirparry(kind, a, b): a line of the reading being sent
 // float debugdirparryline(w, a, b, a0, b0): held melee weapon w's line as the parry reads it this server frame (QC
 // VR_AG_WeaponLine: back a, front b) and last frame's; drawn while fresh. Returns how far (units) the line's ends are
 // from the drawn weapon's butt and tip (its model's own, view::weaponLocalGeometry, by the renderer's last matrix for
 // it: drawnMatrix), the worse of the two; -1 not measured (off, not drawn lately).
 void PF_debugdirparryline();
 void drawnMatrix(const entity_t* e, const float* matrix); // VR_AliasPostTransform: a tracked weapon's matrix kept
-void registerCommands(); // vr_dirparry_linecheck [reset]: the worst line-end distances measured (and reset)
-void PF_debugdirparrynote(); // float debugdirparrynote(verdict, at, score, angle, contact, more): the reading ends
+void registerCommands();         // vr_dirparry_linecheck [reset]: the worst line-end distances measured (and reset)
+void PF_debugdirparrynote();     // float debugdirparrynote(verdict, at, score, angle, contact, more): the reading ends
 void draw(const glm::vec3& eye); // the view's debug draws
 [[nodiscard]] bool on();         // vr_dirparry_debug (the flat view's overlay draws the lines then)
 

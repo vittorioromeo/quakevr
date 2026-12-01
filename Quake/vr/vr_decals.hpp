@@ -51,8 +51,8 @@ void drop(const glm::vec3& org, float size);
 void chip(const glm::vec3& org);
 
 // A ragdoll's limb's end at `at` this frame (vr_ragdoll.cpp; `key`: its entity's and the limb's): flung fast, a blood
-// trail and drops as a gib's (vr_ragdoll_blood), if it `bleeds` (not an unwounded live one, shoved down: tracked all the
-// same).
+// trail and drops as a gib's (vr_ragdoll_blood), if it `bleeds` (not an unwounded live one, shoved down: tracked all
+// the same).
 void limbTrail(int key, const glm::vec3& at, bool bleeds);
 
 // The marks the gore places (vr_gore.cpp), besides the splats and drops above: a hit's spray
@@ -67,20 +67,20 @@ enum class Mark
     Pool,
     Splotch,
     Footprint, // a bloody boot print (vr_bloodprints.cpp): `along` its toes' way, `aspect` its length over its width,
-    Handprint  // a bloody hand print: `along` its fingers' way; `variant` 0 strong .. the most worn, `mirror` the other hand
+    Handprint // a bloody hand print: `along` its fingers' way; `variant` 0 strong .. the most worn, `mirror` the other hand
 };
 
 struct MarkOptions
 {
-    glm::vec3 along{0.f};   // the mark's length on the surface (projected on it); zero: turned at random
-    float aspect = 1.f;     // its length along `along` over its width (a run down a wall: long)
-    float delay = 0.f;      // seconds before it shows (the blood flying there)
-    float grow = 0.f;       // seconds it takes to spread to its full size (0: at once),
-    float growFrom = 1.f;   // from this part of it
-    bool fromStart = false; // spreading from `where` along `along` (a run), not from its middle
-    float darken = 0.f;     // how much darker it gets as it spreads and dries (0..0.9)
-    int variant = -1;       // which of its kind's cells (-1: one at random; clamped to its count)
-    bool mirror = false;    // mirrored across `along` (a print of the other foot or hand)
+    glm::vec3 along{0.f};        // the mark's length on the surface (projected on it); zero: turned at random
+    float     aspect    = 1.f;   // its length along `along` over its width (a run down a wall: long)
+    float     delay     = 0.f;   // seconds before it shows (the blood flying there)
+    float     grow      = 0.f;   // seconds it takes to spread to its full size (0: at once),
+    float     growFrom  = 1.f;   // from this part of it
+    bool      fromStart = false; // spreading from `where` along `along` (a run), not from its middle
+    float     darken    = 0.f;   // how much darker it gets as it spreads and dries (0..0.9)
+    int       variant   = -1;    // which of its kind's cells (-1: one at random; clamped to its count)
+    bool      mirror    = false; // mirrored across `along` (a print of the other foot or hand)
     // With the permanent layer on, baked into it at once on the static world, never live: no live
     // ring's grid made again for it (twice: as it comes, as it bakes). For marks that neither spread nor darken, so
     // they look the same (the flamethrowers' scorches: vr_adgun_fx_scorch). Live as any other where the layer can't
@@ -126,13 +126,13 @@ void count_f();
 // vr_decal_stress [count 1..64] [size]: deterministic floor splatters ahead, for profiling.
 void stress_f();
 
-// vr_decal_carve_test [lattice 1..64]: carved marks on the surface the view's middle looks at, as each weapon makes them
-// (vr_decal_carve): pellets, nails, super nails, lava nails and a blast's crater; with a count, that many in a lattice of
-// pellets, nails and super nails 12 units apart, continued by the next call (for profiling). vr_decal_carve_test look
-// head|graze [dist]: the view moved to look at the last ones laid, head-on or at 15 degrees over their surface.
-// vr_decal_carve_test melee [lattice 1..64]: the melee marks (vr_decal_melee): blunt dents of 10, 20 and 40 damage,
-// slashes across, slanting and up, a chop and a stab; with a count, a lattice of dents and slashes 20 units apart;
-// melee blunt: the three dents in a row; melee slash: one slash (close-ups).
+// vr_decal_carve_test [lattice 1..64]: carved marks on the surface the view's middle looks at, as each weapon makes
+// them (vr_decal_carve): pellets, nails, super nails, lava nails and a blast's crater; with a count, that many in a
+// lattice of pellets, nails and super nails 12 units apart, continued by the next call (for profiling).
+// vr_decal_carve_test look head|graze [dist]: the view moved to look at the last ones laid, head-on or at 15 degrees
+// over their surface. vr_decal_carve_test melee [lattice 1..64]: the melee marks (vr_decal_melee): blunt dents of 10,
+// 20 and 40 damage, slashes across, slanting and up, a chop and a stab; with a count, a lattice of dents and slashes 20
+// units apart; melee blunt: the three dents in a row; melee slash: one slash (close-ups).
 void carveTest_f();
 
 // vr_decal_at x y z dx dy dz [blood|hole|scorch|pool] [size]: a mark where the line from x y z along dx dy dz (512

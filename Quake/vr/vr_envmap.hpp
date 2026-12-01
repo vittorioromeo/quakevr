@@ -1,5 +1,5 @@
-// vr_envmap.hpp -- rim light and environment reflections on models (ROUND17.md (removed 2026-10-06; git history), "Rim light and
-// weapon reflections").
+// vr_envmap.hpp -- rim light and environment reflections on models (ROUND17.md (removed 2026-10-06; git history), "Rim
+// light and weapon reflections").
 //
 // Rim light (vr_rim_light): a faint light round the edges of models facing away from the eye (fresnel), tinted by
 // the light around the model (its ambient cube, vr_ambient.cpp, towards the back), so that monsters stand out from

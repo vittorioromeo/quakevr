@@ -89,9 +89,9 @@ namespace
 // The surface between a point out of the liquid and one in it.
 [[nodiscard]] glm::vec3 surfaceBetween(glm::vec3 dry, glm::vec3 wet)
 {
-    for(int i = 0; i < 12 && glm::distance(dry, wet) > 0.1f; i++)
+    for (int i = 0; i < 12 && glm::distance(dry, wet) > 0.1f; i++)
     {
-        const glm::vec3 mid = (dry + wet) * 0.5f;
+        const glm::vec3 mid                                           = (dry + wet) * 0.5f;
         (worldtrace::isLiquid(worldtrace::contents(mid)) ? wet : dry) = mid;
     }
     return (dry + wet) * 0.5f;
@@ -101,17 +101,17 @@ namespace
 // below it (from out of it); false if there is none (a wall or floor comes first).
 [[nodiscard]] bool surfaceOver(const glm::vec3& p, float range, glm::vec3& out)
 {
-    const bool wet = worldtrace::isLiquid(worldtrace::contents(p));
-    glm::vec3 last = p;
-    for(float d = 4.f; d < range + 4.f; d += 4.f)
+    const bool wet  = worldtrace::isLiquid(worldtrace::contents(p));
+    glm::vec3  last = p;
+    for (float d = 4.f; d < range + 4.f; d += 4.f)
     {
         const glm::vec3 q = p + glm::vec3{0.f, 0.f, wet ? za::min(d, range) : -za::min(d, range)};
-        const int c = worldtrace::contents(q);
-        if(c == CONTENTS_SOLID || c == CONTENTS_SKY)
+        const int       c = worldtrace::contents(q);
+        if (c == CONTENTS_SOLID || c == CONTENTS_SKY)
         {
             return false;
         }
-        if(worldtrace::isLiquid(c) != wet)
+        if (worldtrace::isLiquid(c) != wet)
         {
             out = wet ? surfaceBetween(q, last) : surfaceBetween(last, q);
             return true;
@@ -131,16 +131,16 @@ enum class WaterSound : int
     SplashOut, // a hand out (one recording)
     Plip,
     Slosh,
-    Stroke,    // a stroke near the surface (recordings)
-    SwimSoft,  // a gentle stroke under water (make_sounds.py)
-    SwimHard,  // a brisk one
+    Stroke,   // a stroke near the surface (recordings)
+    SwimSoft, // a gentle stroke under water (make_sounds.py)
+    SwimHard, // a brisk one
     Count
 };
 
 struct WaterSoundFiles
 {
     const char* files[4];
-    int count;
+    int         count;
 };
 
 constexpr WaterSoundFiles waterSoundFiles[] = {
@@ -158,16 +158,18 @@ static_assert(za::getArraySize(waterSoundFiles) == static_cast<za::SizeT>(WaterS
 int waterSoundIndices[static_cast<int>(WaterSound::Count)][4]{}; // this server's precache indices (0: none)
 // The water sounds' variant and pitch picks (audible only): a stream of their own, not the C library's rand().
 za::U32 waterSoundState = 0x85EBCA6Bu;
-int lastVariant[static_cast<int>(WaterSound::Count)]{-1, -1, -1, -1, -1, -1, -1, -1};
+int     lastVariant[static_cast<int>(WaterSound::Count)]{-1, -1, -1, -1, -1, -1, -1, -1};
 
 // One of a water sound's recordings, at random, never the one played last: its precache index (0: not precached).
 [[nodiscard]] int variant(WaterSound sound)
 {
-    const int s = static_cast<int>(sound);
+    const int s     = static_cast<int>(sound);
     const int count = waterSoundFiles[s].count;
-    int& prev = lastVariant[s];
-    int k = count > 1 ? static_cast<int>(vrand::xorshift32(waterSoundState) % static_cast<za::U32>(prev >= 0 ? count - 1 : count)) : 0;
-    if(prev >= 0 && count > 1 && k >= prev)
+    int&      prev  = lastVariant[s];
+    int k = count > 1
+                ? static_cast<int>(vrand::xorshift32(waterSoundState) % static_cast<za::U32>(prev >= 0 ? count - 1 : count))
+                : 0;
+    if (prev >= 0 && count > 1 && k >= prev)
     {
         k++;
     }
@@ -175,38 +177,41 @@ int lastVariant[static_cast<int>(WaterSound::Count)]{-1, -1, -1, -1, -1, -1, -1,
     return waterSoundIndices[s][k];
 }
 
-double soundFrame = -1.0;
-int soundsThisFrame = 0;
+double soundFrame      = -1.0;
+int    soundsThisFrame = 0;
 
 // Sounds at a point (not an entity's): the world's entity, on the auto channel, with the position
 // given -- what SV_StartSound sends, where a sound is, at playback rate `pitch` (1 as recorded). At most
 // a few a frame (a shotgun's pellets). `sound`: its precache index (variant).
 bool soundAt(const glm::vec3& at, int sound, float volume, float attenuation = 1.f, float pitch = 1.f)
 {
-    if(VR_NoLiquidEffects(sv.worldmodel, &at.x)) { return false; }
-    const float master = CLAMP(0.f, vr_water_sounds.value, 1.f);
-    const int vol = static_cast<int>(CLAMP(0.f, volume * master, 1.f) * 255.f);
-    const int index = vol > 0 ? sound : 0;
-    if(!index)
+    if (VR_NoLiquidEffects(sv.worldmodel, &at.x))
     {
         return false;
     }
-    if(soundFrame != qcvm->time)
+    const float master = CLAMP(0.f, vr_water_sounds.value, 1.f);
+    const int   vol    = static_cast<int>(CLAMP(0.f, volume * master, 1.f) * 255.f);
+    const int   index  = vol > 0 ? sound : 0;
+    if (!index)
     {
-        soundFrame = qcvm->time;
+        return false;
+    }
+    if (soundFrame != qcvm->time)
+    {
+        soundFrame      = qcvm->time;
         soundsThisFrame = 0;
     }
-    if(soundsThisFrame >= 3 || sv.datagram.cursize > MAX_DATAGRAM - 23)
+    if (soundsThisFrame >= 3 || sv.datagram.cursize > MAX_DATAGRAM - 23)
     {
         return true; // played enough of them this frame
     }
     soundsThisFrame++;
-    if(developer.value >= 2)
+    if (developer.value >= 2)
     {
         Con_Printf("VR water sound: %s, volume %.2f, pitch %.2f\n", sv.sound_precache[index], vol / 255.f, pitch);
     }
     const vec3_t origin{at.x, at.y, at.z};
-    if(!SV_WriteSound(&sv.datagram, 0, 0, index, vol, attenuation, origin, pitch)) // (the world, channel 0: auto)
+    if (!SV_WriteSound(&sv.datagram, 0, 0, index, vol, attenuation, origin, pitch)) // (the world, channel 0: auto)
     {
         return false;
     }
@@ -219,47 +224,50 @@ bool soundAt(const glm::vec3& at, int sound, float volume, float attenuation = 1
 struct SentSplash
 {
     glm::vec3 at;
-    float strength;
+    float     strength;
 };
-double splashFrame = -1.0;
+double                 splashFrame = -1.0;
 za::Vector<SentSplash> splashesThisFrame;
 
 bool sendSplash(const glm::vec3& at, const glm::vec3& dir, float strength)
 {
-    if(VR_NoLiquidEffects(sv.worldmodel, &at.x)) { return false; }
-    // (Its figures go into the message as integers: none from a NaN or an infinity.)
-    if(!finite(at) || !finite(dir) || !ZA_ISFINITE(strength))
+    if (VR_NoLiquidEffects(sv.worldmodel, &at.x))
     {
         return false;
     }
-    if(splashFrame != qcvm->time)
+    // (Its figures go into the message as integers: none from a NaN or an infinity.)
+    if (!finite(at) || !finite(dir) || !ZA_ISFINITE(strength))
+    {
+        return false;
+    }
+    if (splashFrame != qcvm->time)
     {
         splashFrame = qcvm->time;
         splashesThisFrame.clear();
     }
-    for(const SentSplash& s : splashesThisFrame)
+    for (const SentSplash& s : splashesThisFrame)
     {
-        if(glm::distance(s.at, at) < 12.f && strength <= s.strength)
+        if (glm::distance(s.at, at) < 12.f && strength <= s.strength)
         {
             return false;
         }
     }
     splashesThisFrame.pushBack({at, strength});
-    if(developer.value >= 2)
+    if (developer.value >= 2)
     {
         Con_Printf("VR splash: %.1f %.1f %.1f, strength %.1f\n", at.x, at.y, at.z, strength);
     }
-    if(sv.datagram.cursize > MAX_DATAGRAM - 24)
+    if (sv.datagram.cursize > MAX_DATAGRAM - 24)
     {
         return true;
     }
     MSG_WriteByte(&sv.datagram, protocol::svc_quakevr);
     MSG_WriteByte(&sv.datagram, protocol::QVR_SVC_PARTICLE2);
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
         MSG_WriteCoord(&sv.datagram, at[i], sv.protocolflags);
     }
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
         MSG_WriteChar(&sv.datagram, CLAMP(-128, static_cast<int>(dir[i] * 16.f), 127));
     }
@@ -280,22 +288,22 @@ void splashOut(const glm::vec3& at, float strength, float volume)
 struct WaterProbe
 {
     glm::vec3 pos{0.f};
-    int contents{CONTENTS_EMPTY};
-    bool valid{false};
+    int       contents{CONTENTS_EMPTY};
+    bool      valid{false};
 };
 
 struct WaterFeel
 {
-    double time{-1.0};
+    double     time{-1.0};
     WaterProbe probes[4];                   // off hand, main hand, off gun's muzzle, main gun's
-    double handSplash[2]{-10.0, -10.0};     // when each hand last splashed
-    double stroke[2]{-10.0, -10.0};         // when each hand's last stroke was heard
-    glm::vec3 origin{0.f};
-    bool originValid{false};
-    float wade{0.f};                        // the pace: a slosh at every whole one
-    float wadeSpeed{0.f};                   // units/s, smoothed
-    glm::vec2 wadeDir{1.f, 0.f};
-    double wetSince[2]{-1.0, -1.0};         // since when each hand is in the water (-1: out)
+    double     handSplash[2]{-10.0, -10.0}; // when each hand last splashed
+    double     stroke[2]{-10.0, -10.0};     // when each hand's last stroke was heard
+    glm::vec3  origin{0.f};
+    bool       originValid{false};
+    float      wade{0.f};      // the pace: a slosh at every whole one
+    float      wadeSpeed{0.f}; // units/s, smoothed
+    glm::vec2  wadeDir{1.f, 0.f};
+    double     wetSince[2]{-1.0, -1.0}; // since when each hand is in the water (-1: out)
 };
 
 WaterFeel waterFeel[MAX_SCOREBOARD];
@@ -303,7 +311,7 @@ WaterFeel waterFeel[MAX_SCOREBOARD];
 [[nodiscard]] WaterFeel* feelOf(edict_t* ent)
 {
     const int client = NUM_FOR_EDICT(ent) - 1;
-    if(client < 0 || client >= za::min(svs.maxclients, static_cast<int>(MAX_SCOREBOARD)))
+    if (client < 0 || client >= za::min(svs.maxclients, static_cast<int>(MAX_SCOREBOARD)))
     {
         return nullptr;
     }
@@ -313,25 +321,26 @@ WaterFeel waterFeel[MAX_SCOREBOARD];
 // A hand (or a gun) crossing the surface: into it going down, or out of it going up, fast.
 void handCrossing(edict_t* ent, WaterFeel& w, int probe, const WaterProbe& was, const glm::vec3& p, int contents, float dt)
 {
-    const bool in = worldtrace::isLiquid(contents);
-    const bool crossed = in != worldtrace::isLiquid(was.contents) && (contents == CONTENTS_EMPTY || was.contents == CONTENTS_EMPTY);
-    const int hand = probe & 1;
-    if(!crossed || !(dt > 0.f) || qcvm->time - w.handSplash[hand] < 0.3)
+    const bool in      = worldtrace::isLiquid(contents);
+    const bool crossed = in != worldtrace::isLiquid(was.contents) &&
+                         (contents == CONTENTS_EMPTY || was.contents == CONTENTS_EMPTY);
+    const int  hand    = probe & 1;
+    if (!crossed || !(dt > 0.f) || qcvm->time - w.handSplash[hand] < 0.3)
     {
         return;
     }
-    const float m2u = units::metresToUnits();
-    const glm::vec3 vel = (p - was.pos) / dt / m2u; // m/s, the body's motion too
-    const float speed = glm::length(vel);
-    const float needed = in ? 0.9f : 1.4f; // m/s, down into it or up out of it
-    if(!(speed <= 12.f) || !((in ? -vel.z : vel.z) >= needed)) // (a NaN turned away too)
+    const float     m2u    = units::metresToUnits();
+    const glm::vec3 vel    = (p - was.pos) / dt / m2u; // m/s, the body's motion too
+    const float     speed  = glm::length(vel);
+    const float     needed = in ? 0.9f : 1.4f;                  // m/s, down into it or up out of it
+    if (!(speed <= 12.f) || !((in ? -vel.z : vel.z) >= needed)) // (a NaN turned away too)
     {
         return; // a tracking jump, or too slow (a hand dipped in)
     }
-    const float hard = CLAMP(0.f, (speed - needed) / 3.f, 1.f);
-    const float gun = probe >= 2 ? 1.25f : 1.f;
+    const float hard   = CLAMP(0.f, (speed - needed) / 3.f, 1.f);
+    const float gun    = probe >= 2 ? 1.25f : 1.f;
     w.handSplash[hand] = qcvm->time;
-    if(in)
+    if (in)
     {
         const glm::vec3 at = surfaceBetween(was.pos, p);
         sendSplash(at, vel / speed, (4.f + 12.f * hard) * gun);
@@ -349,47 +358,47 @@ void handCrossing(edict_t* ent, WaterFeel& w, int probe, const WaterProbe& was, 
 void wading(edict_t* ent, WaterFeel& w, float dt)
 {
     const glm::vec3 origin = vec(ent->v.origin);
-    const bool valid = w.originValid;
-    const glm::vec3 last = w.origin;
-    w.origin = origin;
-    w.originValid = true;
-    const float level = ent->v.waterlevel;
-    if(!valid || dt <= 0.f || level < 1.f || level > 2.f)
+    const bool      valid  = w.originValid;
+    const glm::vec3 last   = w.origin;
+    w.origin               = origin;
+    w.originValid          = true;
+    const float level      = ent->v.waterlevel;
+    if (!valid || dt <= 0.f || level < 1.f || level > 2.f)
     {
-        w.wade = 0.f;
+        w.wade      = 0.f;
         w.wadeSpeed = 0.f;
         return;
     }
     const glm::vec2 moved{origin.x - last.x, origin.y - last.y};
-    const float distance = glm::length(moved);
-    if(distance > 32.f)
+    const float     distance = glm::length(moved);
+    if (distance > 32.f)
     {
         return; // a teleport
     }
     // The speed smoothed (moves come in unevenly, some frames none), and where it goes.
     w.wadeSpeed += (distance / dt - w.wadeSpeed) * za::min(1.f, dt / 0.25f);
-    if(distance > 0.01f)
+    if (distance > 0.01f)
     {
         w.wadeDir = moved / distance;
     }
-    const glm::vec3 feet = origin + glm::vec3{0.f, 0.f, ent->v.mins[2] - 4.f};
-    const bool onBottom = hasFlag(ent, FL_ONGROUND) || worldtrace::contents(feet) == CONTENTS_SOLID;
-    if(w.wadeSpeed < 15.f || !onBottom) // slower than 0.6 m/s: standing, shuffling
+    const glm::vec3 feet     = origin + glm::vec3{0.f, 0.f, ent->v.mins[2] - 4.f};
+    const bool      onBottom = hasFlag(ent, FL_ONGROUND) || worldtrace::contents(feet) == CONTENTS_SOLID;
+    if (w.wadeSpeed < 15.f || !onBottom) // slower than 0.6 m/s: standing, shuffling
     {
         w.wade = za::min(w.wade, 0.6f); // the next step soon after moving again
         return;
     }
     const float interval = CLAMP(0.3f, 0.62f - w.wadeSpeed / 600.f, 0.6f); // a step at a walk (1.4 m/s) about 0.55 s
     w.wade += dt / interval;
-    if(w.wade < 1.f)
+    if (w.wade < 1.f)
     {
         return;
     }
     w.wade -= 1.f;
 
-    glm::vec3 at;
+    glm::vec3       at;
     const glm::vec3 ahead{w.wadeDir, 0.f};
-    if(!surfaceOver(origin + ahead * 6.f, 64.f, at))
+    if (!surfaceOver(origin + ahead * 6.f, 64.f, at))
     {
         return;
     }
@@ -406,50 +415,50 @@ namespace qvr::physics::detail
 void waterFeedback(edict_t* ent)
 {
     WaterFeel* feel = feelOf(ent);
-    if(!feel)
+    if (!feel)
     {
         return;
     }
-    WaterFeel& w = *feel;
+    WaterFeel&   w   = *feel;
     const double now = qcvm->time;
-    if(now < w.time || now - w.time > 0.25) // a new map, a pause: start afresh
+    if (now < w.time || now - w.time > 0.25) // a new map, a pause: start afresh
     {
         w = {};
     }
     const float dt = w.time < 0.0 ? 0.f : static_cast<float>(now - w.time);
-    w.time = now;
+    w.time         = now;
 
     const VrMove* move = server::clientMove(ent);
-    if(!move || static_cast<int>(ent->v.movetype) == MOVETYPE_NOCLIP || ent->v.health <= 0.f)
+    if (!move || static_cast<int>(ent->v.movetype) == MOVETYPE_NOCLIP || ent->v.health <= 0.f)
     {
-        w = {};
+        w      = {};
         w.time = now;
         return;
     }
 
-    for(int i = 0; i < 4; i++)
+    for (int i = 0; i < 4; i++)
     {
-        const int hand = i & 1;
-        const glm::vec3 p = i < 2 ? move->hands[hand].pos : move->muzzlePos[hand];
-        WaterProbe& probe = w.probes[i];
+        const int       hand  = i & 1;
+        const glm::vec3 p     = i < 2 ? move->hands[hand].pos : move->muzzlePos[hand];
+        WaterProbe&     probe = w.probes[i];
         // No gun (the muzzle at or near the hand): the hand is enough.
-        if(i >= 2 && (p == glm::vec3{0.f} || glm::distance(p, move->hands[hand].pos) < 6.f))
+        if (i >= 2 && (p == glm::vec3{0.f} || glm::distance(p, move->hands[hand].pos) < 6.f))
         {
             probe = {};
             continue;
         }
         const int contents = worldtrace::contents(p);
-        if(probe.valid)
+        if (probe.valid)
         {
             handCrossing(ent, w, i, probe, p, contents, dt);
         }
-        if(i < 2)
+        if (i < 2)
         {
-            if(!worldtrace::isLiquid(contents))
+            if (!worldtrace::isLiquid(contents))
             {
                 w.wetSince[hand] = -1.0;
             }
-            else if(w.wetSince[hand] < 0.0)
+            else if (w.wetSince[hand] < 0.0)
             {
                 w.wetSince[hand] = now;
             }
@@ -476,17 +485,18 @@ void strokeFeedback(edict_t* ent, int handIndex, const glm::vec3& hand, float pe
     WaterFeel* w = feelOf(ent);
     // A hand just gone in (a slap at the surface) has its splash instead.
     const double wet = w ? w->wetSince[handIndex] : -1.0;
-    if(!w || qcvm->time - w->stroke[handIndex] < 0.25 || wet < 0.0 || qcvm->time - wet < 0.15)
+    if (!w || qcvm->time - w->stroke[handIndex] < 0.25 || wet < 0.0 || qcvm->time - wet < 0.15)
     {
         return;
     }
     w->stroke[handIndex] = qcvm->time;
-    const float hard = CLAMP(0.f, (peak - 1.f) / 2.5f, 1.f);
+    const float hard     = CLAMP(0.f, (peak - 1.f) / 2.5f, 1.f);
     // Its pitch with its speed too: a slow sweep's water deeper, a brisk one's a little higher (and a little
     // apart each time).
-    const float pitch = 0.88f + 0.2f * hard + 0.04f * (static_cast<float>(vrand::xorshift32(waterSoundState) % 1001u) / 1000.f - 0.5f);
-    glm::vec3 at;
-    if(surfaceOver(hand, 10.f, at))
+    const float pitch = 0.88f + 0.2f * hard +
+                        0.04f * (static_cast<float>(vrand::xorshift32(waterSoundState) % 1001u) / 1000.f - 0.5f);
+    glm::vec3   at;
+    if (surfaceOver(hand, 10.f, at))
     {
         soundAt(hand, variant(WaterSound::Stroke), 0.3f + 0.55f * hard, 1.f, pitch);
         sendSplash(at, glm::vec3{0.f, 0.f, 1.f}, 3.f + 4.f * hard);
@@ -498,10 +508,10 @@ void strokeFeedback(edict_t* ent, int handIndex, const glm::vec3& hand, float pe
 // A thing's size for its splash: the half diagonal of its model (or its box).
 [[nodiscard]] float thingRadius(edict_t* ent)
 {
-    const int index = static_cast<int>(ent->v.modelindex);
-    const qmodel_t* model = index > 0 && index < MAX_MODELS ? sv.models[index] : nullptr;
-    glm::vec3 extent = vec(ent->v.maxs) - vec(ent->v.mins);
-    if(model && model->type == mod_alias)
+    const int       index  = static_cast<int>(ent->v.modelindex);
+    const qmodel_t* model  = index > 0 && index < MAX_MODELS ? sv.models[index] : nullptr;
+    glm::vec3       extent = vec(ent->v.maxs) - vec(ent->v.mins);
+    if (model && model->type == mod_alias)
     {
         extent = vec(model->maxs) - vec(model->mins);
     }
@@ -513,29 +523,34 @@ void strokeFeedback(edict_t* ent, int handIndex, const glm::vec3& hand, float pe
 // smaller one (Quake's sound stays). True if it played its own sound.
 bool thingSplash(edict_t* ent, const glm::vec3& at, bool entering)
 {
-    const glm::vec3 vel = vec(ent->v.velocity);
-    const float speed = glm::length(vel);
-    const float size = CLAMP(0.35f, thingRadius(ent) / 8.f, 3.f);
-    const float strength = CLAMP(2.f, 6.f * CLAMP(0.3f, speed / 400.f, 2.f) * size, 45.f);
-    if(developer.value >= 2)
+    const glm::vec3 vel      = vec(ent->v.velocity);
+    const float     speed    = glm::length(vel);
+    const float     size     = CLAMP(0.35f, thingRadius(ent) / 8.f, 3.f);
+    const float     strength = CLAMP(2.f, 6.f * CLAMP(0.3f, speed / 400.f, 2.f) * size, 45.f);
+    if (developer.value >= 2)
     {
-        Con_Printf("VR splash: %s %s at %.0f u/s, radius %.0f\n", PR_GetString(ent->v.classname), entering ? "in" : "out", speed,
-            thingRadius(ent));
+        Con_Printf("VR splash: %s %s at %.0f u/s, radius %.0f\n",
+                   PR_GetString(ent->v.classname),
+                   entering ? "in" : "out",
+                   speed,
+                   thingRadius(ent));
     }
-    if(!entering)
+    if (!entering)
     {
         sendSplash(at, glm::vec3{0.f, 0.f, 1.f}, strength * 0.4f);
         return false;
     }
-    if(!sendSplash(at, speed > 0.f ? vel / speed : glm::vec3{0.f, 0.f, -1.f}, strength))
+    if (!sendSplash(at, speed > 0.f ? vel / speed : glm::vec3{0.f, 0.f, -1.f}, strength))
     {
         return true; // one like it just here (a nailgun's nails): no sound either
     }
-    if(thingRadius(ent) < 6.f) // a nail, a grenade: a shot's plip
+    if (thingRadius(ent) < 6.f) // a nail, a grenade: a shot's plip
     {
         return soundAt(at, variant(WaterSound::Plip), 0.6f);
     }
-    return soundAt(at, variant(strength >= 18.f ? WaterSound::SplashBig : WaterSound::SplashSmall), CLAMP(0.35f, 0.3f + strength / 25.f, 1.f));
+    return soundAt(at,
+                   variant(strength >= 18.f ? WaterSound::SplashBig : WaterSound::SplashSmall),
+                   CLAMP(0.35f, 0.3f + strength / 25.f, 1.f));
 }
 
 } // namespace
@@ -548,18 +563,18 @@ namespace qvr::physics
 // the bottom in that move is gone (or stopped) by then. The transition that follows is debounced.
 void predictWaterEntry(edict_t* ent)
 {
-    if(!active() || f().lastwatertime < 0 || isClient(ent) || hasFlag(ent, FL_ONGROUND))
+    if (!active() || f().lastwatertime < 0 || isClient(ent) || hasFlag(ent, FL_ONGROUND))
     {
         return;
     }
-    const glm::vec3 vel = vec(ent->v.velocity);
+    const glm::vec3 vel  = vec(ent->v.velocity);
     const glm::vec3 from = vec(ent->v.origin);
-    if(glm::length(vel) < vr_water_splash_speed.value || worldtrace::contents(from) != CONTENTS_EMPTY)
+    if (glm::length(vel) < vr_water_splash_speed.value || worldtrace::contents(from) != CONTENTS_EMPTY)
     {
         return;
     }
     glm::vec3 at;
-    if(!liquidEntry(from, from + vel * static_cast<float>(host_frametime), at))
+    if (!liquidEntry(from, from + vel * static_cast<float>(host_frametime), at))
     {
         return;
     }
@@ -575,55 +590,55 @@ namespace
 struct LiquidWalk
 {
     const hull_t* hull;
-    glm::dvec3 from, delta;
-    int last{0}; // the contents of the leaf before (0: none yet)
-    bool found{false};
-    double at{0.0}; // the crossing, as a fraction of the segment
+    glm::dvec3    from, delta;
+    int           last{0}; // the contents of the leaf before (0: none yet)
+    bool          found{false};
+    double        at{0.0}; // the crossing, as a fraction of the segment
 };
 
 void walkLeaves(LiquidWalk& w, int num, double f1, double f2)
 {
-    if(w.found)
+    if (w.found)
     {
         return;
     }
-    if(num < 0)
+    if (num < 0)
     {
         int c = num;
-        if(worldtrace::isLiquid(c))
+        if (worldtrace::isLiquid(c))
         {
-            c = worldtrace::liquidKind(c); // (a current: water, as SV_PointContents)
+            c                     = worldtrace::liquidKind(c); // (a current: water, as SV_PointContents)
             const glm::vec3 point = w.from + w.delta * ((f1 + f2) * 0.5);
-            c = VR_LiquidContents(sv.worldmodel, &point.x, c);
+            c                     = VR_LiquidContents(sv.worldmodel, &point.x, c);
         }
-        if((worldtrace::isLiquid(c) && w.last == CONTENTS_EMPTY) || (c == CONTENTS_EMPTY && worldtrace::isLiquid(w.last)))
+        if ((worldtrace::isLiquid(c) && w.last == CONTENTS_EMPTY) || (c == CONTENTS_EMPTY && worldtrace::isLiquid(w.last)))
         {
             w.found = true;
-            w.at = f1;
+            w.at    = f1;
         }
         w.last = c;
         return;
     }
-    const mclipnode_t& node = w.hull->clipnodes[num];
-    const mplane_t& plane = w.hull->planes[node.planenum];
-    const glm::dvec3 p1 = w.from + w.delta * f1;
-    const glm::dvec3 p2 = w.from + w.delta * f2;
-    const glm::dvec3 normal{plane.normal[0], plane.normal[1], plane.normal[2]};
-    const double t1 = (plane.type < 3 ? p1[plane.type] : glm::dot(normal, p1)) - plane.dist;
-    const double t2 = (plane.type < 3 ? p2[plane.type] : glm::dot(normal, p2)) - plane.dist;
+    const mclipnode_t& node  = w.hull->clipnodes[num];
+    const mplane_t&    plane = w.hull->planes[node.planenum];
+    const glm::dvec3   p1    = w.from + w.delta * f1;
+    const glm::dvec3   p2    = w.from + w.delta * f2;
+    const glm::dvec3   normal{plane.normal[0], plane.normal[1], plane.normal[2]};
+    const double       t1 = (plane.type < 3 ? p1[plane.type] : glm::dot(normal, p1)) - plane.dist;
+    const double       t2 = (plane.type < 3 ? p2[plane.type] : glm::dot(normal, p2)) - plane.dist;
     // SV_HullPointContents' sides: on the plane is in front.
-    if(t1 >= 0.0 && t2 >= 0.0)
+    if (t1 >= 0.0 && t2 >= 0.0)
     {
         walkLeaves(w, node.children[0], f1, f2);
         return;
     }
-    if(t1 < 0.0 && t2 < 0.0)
+    if (t1 < 0.0 && t2 < 0.0)
     {
         walkLeaves(w, node.children[1], f1, f2);
         return;
     }
-    const double mid = f1 + (f2 - f1) * za::clamp(t1 / (t1 - t2), 0.0, 1.0);
-    const int nearSide = t1 >= 0.0 ? 0 : 1;
+    const double mid      = f1 + (f2 - f1) * za::clamp(t1 / (t1 - t2), 0.0, 1.0);
+    const int    nearSide = t1 >= 0.0 ? 0 : 1;
     walkLeaves(w, node.children[nearSide], f1, mid);
     walkLeaves(w, node.children[1 - nearSide], mid, f2);
 }
@@ -633,7 +648,7 @@ void walkLeaves(LiquidWalk& w, int num, double f1, double f2)
 bool liquidEntry(const glm::vec3& from, const glm::vec3& to, glm::vec3& at)
 {
     const glm::vec3 d = to - from;
-    if(glm::length(d) < 0.01f || !sv.worldmodel)
+    if (glm::length(d) < 0.01f || !sv.worldmodel)
     {
         return false;
     }
@@ -641,7 +656,7 @@ bool liquidEntry(const glm::vec3& from, const glm::vec3& to, glm::vec3& at)
     // this for every pellet of every shot (weapons.qc VR_WaterShotSplash).
     LiquidWalk w{&sv.worldmodel->hulls[0], glm::dvec3{from}, glm::dvec3{d}};
     walkLeaves(w, w.hull->firstclipnode, 0.0, 1.0);
-    if(w.found)
+    if (w.found)
     {
         at = from + d * static_cast<float>(w.at);
     }
@@ -650,27 +665,27 @@ bool liquidEntry(const glm::vec3& from, const glm::vec3& to, glm::vec3& at)
 
 void precacheWaterSounds()
 {
-    for(auto& indices : waterSoundIndices)
+    for (auto& indices : waterSoundIndices)
     {
         za::fill(indices, 0);
     }
-    if(!active() || sv.state != ss_loading)
+    if (!active() || sv.state != ss_loading)
     {
         return;
     }
-    for(int s = 0; s < static_cast<int>(WaterSound::Count); s++)
+    for (int s = 0; s < static_cast<int>(WaterSound::Count); s++)
     {
-        for(int k = 0; k < waterSoundFiles[s].count; k++)
+        for (int k = 0; k < waterSoundFiles[s].count; k++)
         {
             // As PF_precache_sound (the names are literals: they outlive the server).
             const char* const name = waterSoundFiles[s].files[k];
-            for(int i = 0; i < MAX_SOUNDS; i++)
+            for (int i = 0; i < MAX_SOUNDS; i++)
             {
-                if(!sv.sound_precache[i])
+                if (!sv.sound_precache[i])
                 {
                     sv.sound_precache[i] = name;
                 }
-                if(!ZA_STRCMP(sv.sound_precache[i], name))
+                if (!ZA_STRCMP(sv.sound_precache[i], name))
                 {
                     waterSoundIndices[s][k] = i;
                     break;
@@ -683,17 +698,22 @@ void precacheWaterSounds()
 void waterSplash(const glm::vec3& at, const glm::vec3& dir, float strength, SplashSound sound)
 {
     const float length = glm::length(dir);
-    if(!sendSplash(at, length > 1e-3f ? dir / length : glm::vec3{0.f, 0.f, -1.f}, strength))
+    if (!sendSplash(at, length > 1e-3f ? dir / length : glm::vec3{0.f, 0.f, -1.f}, strength))
     {
         return; // one like it just here (a shotgun's pellets)
     }
-    switch(sound)
+    switch (sound)
     {
-        case SplashSound::Shot: soundAt(at, variant(WaterSound::Plip), 0.6f); break;
-        case SplashSound::Thing:
-            soundAt(at, variant(strength >= 18.f ? WaterSound::SplashBig : WaterSound::SplashSmall), CLAMP(0.35f, 0.3f + strength / 25.f, 1.f));
+        case SplashSound::Shot:
+            soundAt(at, variant(WaterSound::Plip), 0.6f);
             break;
-        default: break;
+        case SplashSound::Thing:
+            soundAt(at,
+                    variant(strength >= 18.f ? WaterSound::SplashBig : WaterSound::SplashSmall),
+                    CLAMP(0.35f, 0.3f + strength / 25.f, 1.f));
+            break;
+        default:
+            break;
     }
 }
 
@@ -730,30 +750,30 @@ constexpr float palmLeadBlend = 0.5f;
 // One hand's stroke: its motion from where it started (or turned) to where it stops or turns.
 struct Stroke
 {
-    bool active{false};
-    glm::vec3 way{0.f};   // where the hand goes (followed as it curves)
-    glm::vec3 moved{0.f}; // the hand's motion summed (speed-weighted directions)
-    float peak{0.f};      // m/s
-    float factor{0.f};    // the power gate times the reverse damping reached (vr_swim_power_whole)
-    glm::vec3 raw{0.f};   // the push before them
-    glm::vec3 given{0.f}; // and given
-    float ahead{0.f};     // the part of it along where you look (vr_swim_debug)
-    float flat{0.f};      // how flat the hand went, speed-weighted (vr_swim_debug)
-    float lead{0.f};      // how much the palm led (1) or the back of the hand (-1), speed-weighted (vr_swim_debug)
-    float counted{0.f};   // Stroke Against Palm's weight, speed-weighted: how much of the stroke counted
-    float weight{0.f};
-    bool gated{false};    // its power gate opened (half way): it is heard (strokeFeedback)
-    bool heard{false};    // its sound played (as the hand passed its fastest, past the gate)
-    glm::vec3 at{0.f};    // where the hand was last in the water
+    bool      active{false};
+    glm::vec3 way{0.f};     // where the hand goes (followed as it curves)
+    glm::vec3 moved{0.f};   // the hand's motion summed (speed-weighted directions)
+    float     peak{0.f};    // m/s
+    float     factor{0.f};  // the power gate times the reverse damping reached (vr_swim_power_whole)
+    glm::vec3 raw{0.f};     // the push before them
+    glm::vec3 given{0.f};   // and given
+    float     ahead{0.f};   // the part of it along where you look (vr_swim_debug)
+    float     flat{0.f};    // how flat the hand went, speed-weighted (vr_swim_debug)
+    float     lead{0.f};    // how much the palm led (1) or the back of the hand (-1), speed-weighted (vr_swim_debug)
+    float     counted{0.f}; // Stroke Against Palm's weight, speed-weighted: how much of the stroke counted
+    float     weight{0.f};
+    bool      gated{false}; // its power gate opened (half way): it is heard (strokeFeedback)
+    bool      heard{false}; // its sound played (as the hand passed its fastest, past the gate)
+    glm::vec3 at{0.f};      // where the hand was last in the water
 };
 
 // One hand's last full stroke (vr_swim_intent_memory).
 struct Intent
 {
-    bool valid{false};
+    bool      valid{false};
     glm::vec3 way{0.f};
-    float peak{0.f};
-    double time{0.0};
+    float     peak{0.f};
+    double    time{0.0};
 };
 
 struct SwimHand
@@ -764,7 +784,7 @@ struct SwimHand
 
 struct Swimmer
 {
-    double time{-1.0};
+    double   time{-1.0};
     SwimHand hands[2];
 };
 
@@ -776,7 +796,8 @@ Swimmer swimmers[MAX_SCOREBOARD];
 // there (no glide); lying down he crawls with his keys alone.
 [[nodiscard]] const VrMove* strokingMove(edict_t* ent)
 {
-    if(static_cast<int>(ent->v.movetype) == MOVETYPE_NOCLIP || progs::fieldFloatOr(ent, progs::fields().vr_flatscreen, 0.f) != 0.f)
+    if (static_cast<int>(ent->v.movetype) == MOVETYPE_NOCLIP ||
+        progs::fieldFloatOr(ent, progs::fields().vr_flatscreen, 0.f) != 0.f)
     {
         return nullptr;
     }
@@ -796,22 +817,29 @@ Swimmer swimmers[MAX_SCOREBOARD];
 void endStroke(edict_t* ent, SwimHand& h, int hand, double now)
 {
     Stroke& s = h.stroke;
-    if(!s.active)
+    if (!s.active)
     {
         return;
     }
-    if(s.gated && !s.heard)
+    if (s.gated && !s.heard)
     {
         strokeFeedback(ent, hand, s.at, s.peak);
     }
     const float counted = s.weight > 0.f ? s.counted / s.weight : 1.f;
-    if(vr_swim_debug.value && glm::length(s.raw) > 0.f)
+    if (vr_swim_debug.value && glm::length(s.raw) > 0.f)
     {
         Con_Printf("swim %s: peak %.2f m/s, flat %.2f, palm lead %+.2f (x%.2f), power x%.2f, push %.0f of %.0f (%+.0f ahead)\n",
-            hand ? "main" : "off", s.peak, s.weight > 0.f ? s.flat / s.weight : 0.f, s.weight > 0.f ? s.lead / s.weight : 0.f,
-            counted, s.factor, glm::length(s.given), glm::length(s.raw), s.ahead);
+                   hand ? "main" : "off",
+                   s.peak,
+                   s.weight > 0.f ? s.flat / s.weight : 0.f,
+                   s.weight > 0.f ? s.lead / s.weight : 0.f,
+                   counted,
+                   s.factor,
+                   glm::length(s.given),
+                   glm::length(s.raw),
+                   s.ahead);
     }
-    if(s.factor >= 0.5f && counted >= 0.5f && glm::length(s.moved) > 0.f)
+    if (s.factor >= 0.5f && counted >= 0.5f && glm::length(s.moved) > 0.f)
     {
         h.intent = {true, glm::normalize(s.moved), s.peak, now};
     }
@@ -825,13 +853,13 @@ void endStroke(edict_t* ent, SwimHand& h, int hand, double now)
 // swimming (under, or off the bottom), it barely does (vr_swim_stick_speed): the hands do.
 extern "C" float VR_WaterStickScale(edict_t* ent, int swimming)
 {
-    if(!swimmer(ent) || ent->v.waterlevel < 1.f)
+    if (!swimmer(ent) || ent->v.waterlevel < 1.f)
     {
         return 1.f;
     }
     const bool onGround = (static_cast<int>(ent->v.flags) & FL_ONGROUND) != 0;
-    float scale = vr_swim_shallow_speed.value;
-    if(swimming)
+    float      scale    = vr_swim_shallow_speed.value;
+    if (swimming)
     {
         scale = ent->v.waterlevel >= 3.f || !onGround ? vr_swim_stick_speed.value : vr_swim_wade_speed.value;
     }
@@ -873,16 +901,16 @@ namespace
 // rises further; down: ahead), as if it were a hair that way.
 [[nodiscard]] glm::vec3 pitchStroke(const glm::vec3& push, const glm::vec3& look, float pitch)
 {
-    if(pitch == 0.f)
+    if (pitch == 0.f)
     {
         return push;
     }
     glm::vec2 flat{push.x, push.y};
-    if(glm::length(flat) < 1e-4f * glm::length(push))
+    if (glm::length(flat) < 1e-4f * glm::length(push))
     {
         flat = glm::vec2{look.x, look.y};
     }
-    if(glm::length(flat) < 1e-6f)
+    if (glm::length(flat) < 1e-6f)
     {
         return push; // (no way to tilt it: nothing pushed, or looking straight up or down at a vertical push)
     }
@@ -895,17 +923,17 @@ namespace
 void qvr::physics::swimRules(edict_t* ent, float& shallow, float& wade, float& swim, float& glide, float& most)
 {
     shallow = wade = swim = 1.f;
-    glide = 0.f;
-    most = -1.f;
-    if(!swimmer(ent))
+    glide                 = 0.f;
+    most                  = -1.f;
+    if (!swimmer(ent))
     {
         return;
     }
     shallow = CLAMP(0.f, vr_swim_shallow_speed.value, 1.f);
-    wade = CLAMP(0.f, vr_swim_wade_speed.value, 1.f);
-    swim = CLAMP(0.f, vr_swim_stick_speed.value, 1.f);
-    glide = CLAMP(0.f, vr_swim_glide.value, 1.f);
-    most = za::max(0.f, vr_swim_max_speed.value);
+    wade    = CLAMP(0.f, vr_swim_wade_speed.value, 1.f);
+    swim    = CLAMP(0.f, vr_swim_stick_speed.value, 1.f);
+    glide   = CLAMP(0.f, vr_swim_glide.value, 1.f);
+    most    = za::max(0.f, vr_swim_max_speed.value);
 }
 
 namespace
@@ -928,44 +956,44 @@ namespace
 void afterWaterMove(edict_t* ent, float forwardmove, float sidemove, float upmove, bool glideHere)
 {
     QVR_PROFILE("vr swim");
-    const VrMove* move = swimmer(ent);
-    const int client = NUM_FOR_EDICT(ent) - 1;
-    if(!move || client < 0 || client >= za::min(svs.maxclients, static_cast<int>(MAX_SCOREBOARD)))
+    const VrMove* move   = swimmer(ent);
+    const int     client = NUM_FOR_EDICT(ent) - 1;
+    if (!move || client < 0 || client >= za::min(svs.maxclients, static_cast<int>(MAX_SCOREBOARD)))
     {
         return;
     }
-    Swimmer& sw = swimmers[client];
+    Swimmer&     sw  = swimmers[client];
     const double now = qcvm->time;
-    if(now < sw.time || now - sw.time > 0.5) // a new map, or back in the water: start afresh
+    if (now < sw.time || now - sw.time > 0.5) // a new map, or back in the water: start afresh
     {
         sw = {};
     }
     sw.time = now;
 
-    const float dt = static_cast<float>(host_frametime);
-    const float minSpeed = za::max(0.f, vr_swim_stroke_min.value); // m/s
-    const float palmWeight = CLAMP(0.f, vr_swim_palm.value, 1.f);
-    const float sideKept = 1.f - CLAMP(0.f, vr_swim_look.value, 1.f);
-    const float recovery = CLAMP(0.f, vr_swim_recovery.value, 1.f);
-    const float flatExp = CLAMP(0.25f, vr_swim_flat_exp.value, 4.f);
-    const float speedExp = CLAMP(0.5f, vr_swim_speed_exp.value, 3.f);
-    const float palmDir = CLAMP(0.f, vr_swim_palm_dir.value, 1.f);
-    const float againstPalm = CLAMP(0.f, vr_swim_against_palm.value, 1.f);
-    const float powerMin = za::max(0.f, vr_swim_power_threshold.value);
-    const float powerKnee = za::max(0.f, vr_swim_power_knee.value);
-    const bool whole = vr_swim_power_whole.value != 0.f;
-    const float memory = za::max(0.f, vr_swim_intent_memory.value);
-    const float reverseDamp = CLAMP(0.f, vr_swim_reverse_damp.value, 1.f);
+    const float dt           = static_cast<float>(host_frametime);
+    const float minSpeed     = za::max(0.f, vr_swim_stroke_min.value); // m/s
+    const float palmWeight   = CLAMP(0.f, vr_swim_palm.value, 1.f);
+    const float sideKept     = 1.f - CLAMP(0.f, vr_swim_look.value, 1.f);
+    const float recovery     = CLAMP(0.f, vr_swim_recovery.value, 1.f);
+    const float flatExp      = CLAMP(0.25f, vr_swim_flat_exp.value, 4.f);
+    const float speedExp     = CLAMP(0.5f, vr_swim_speed_exp.value, 3.f);
+    const float palmDir      = CLAMP(0.f, vr_swim_palm_dir.value, 1.f);
+    const float againstPalm  = CLAMP(0.f, vr_swim_against_palm.value, 1.f);
+    const float powerMin     = za::max(0.f, vr_swim_power_threshold.value);
+    const float powerKnee    = za::max(0.f, vr_swim_power_knee.value);
+    const bool  whole        = vr_swim_power_whole.value != 0.f;
+    const float memory       = za::max(0.f, vr_swim_intent_memory.value);
+    const float reverseDamp  = CLAMP(0.f, vr_swim_reverse_damp.value, 1.f);
     const float reverseSpeed = CLAMP(reverseWeakRange, vr_swim_reverse_speed.value, 3.f);
-    const float strokePitch = glm::radians(CLAMP(-90.f, vr_swim_stroke_pitch.value, 90.f));
-    glm::vec3 vel = vec(ent->v.velocity);
+    const float strokePitch  = glm::radians(CLAMP(-90.f, vr_swim_stroke_pitch.value, 90.f));
+    glm::vec3   vel          = vec(ent->v.velocity);
 
     // The glide: SV_WaterMove's friction took dt * sv_friction of the speed; give part of it back.
     const float glide = CLAMP(0.f, vr_swim_glide.value, 1.f);
-    if(glideHere && glide > 0.f && !(static_cast<int>(ent->v.flags) & FL_ONGROUND))
+    if (glideHere && glide > 0.f && !(static_cast<int>(ent->v.flags) & FL_ONGROUND))
     {
         const float lost = dt * sv_friction.value;
-        if(lost > 0.f && lost < 0.9f)
+        if (lost > 0.f && lost < 0.9f)
         {
             vel *= (1.f - lost * (1.f - glide)) / (1.f - lost);
         }
@@ -977,28 +1005,28 @@ void afterWaterMove(edict_t* ent, float forwardmove, float sidemove, float upmov
     {
         vec3_t fwd, right, up;
         AngleVectors(VR_MoveAngles(ent, ent->v.v_angle), fwd, right, up);
-        for(int k = 0; k < 3; k++)
+        for (int k = 0; k < 3; k++)
         {
             look[k] = fwd[k];
             wish[k] = fwd[k] * forwardmove + right[k] * sidemove;
         }
         wish.z += upmove;
     }
-    const float wishLen = glm::length(wish);
+    const float     wishLen = glm::length(wish);
     const glm::vec3 wishDir = wishLen > 1.f ? wish / wishLen : glm::vec3{0.f};
-    const float assist = CLAMP(0.f, vr_swim_stroke_assist.value, 1.f);
-    for(int h = 0; h < 2; h++)
+    const float     assist  = CLAMP(0.f, vr_swim_stroke_assist.value, 1.f);
+    for (int h = 0; h < 2; h++)
     {
-        const VrHandMove& hand = move->hands[h];
-        SwimHand& state = sw.hands[h];
-        Stroke& stroke = state.stroke;
-        vec3_t p{hand.pos.x, hand.pos.y, hand.pos.z};
-        const float speedMs = glm::length(hand.vel); // the move's hand velocities are in m/s
-        if(!(speedMs <= glitchSpeed)) // (a NaN turned away too)
+        const VrHandMove& hand   = move->hands[h];
+        SwimHand&         state  = sw.hands[h];
+        Stroke&           stroke = state.stroke;
+        vec3_t            p{hand.pos.x, hand.pos.y, hand.pos.z};
+        const float       speedMs = glm::length(hand.vel); // the move's hand velocities are in m/s
+        if (!(speedMs <= glitchSpeed))                     // (a NaN turned away too)
         {
             continue;
         }
-        if(!worldtrace::isLiquid(SV_PointContents(p)) || !(speedMs > minSpeed)) // out of the water (or slime, lava); still
+        if (!worldtrace::isLiquid(SV_PointContents(p)) || !(speedMs > minSpeed)) // out of the water (or slime, lava); still
         {
             endStroke(ent, state, h, now);
             continue;
@@ -1006,94 +1034,95 @@ void afterWaterMove(edict_t* ent, float forwardmove, float sidemove, float upmov
         const glm::vec3 dir = hand.vel / speedMs;
 
         // The stroke: it goes on while the hand keeps its way (curving), and ends where it turns.
-        if(stroke.active && glm::dot(dir, stroke.way) < strokeTurnCos)
+        if (stroke.active && glm::dot(dir, stroke.way) < strokeTurnCos)
         {
             endStroke(ent, state, h, now);
         }
-        if(!stroke.active)
+        if (!stroke.active)
         {
             stroke.active = true;
-            stroke.way = dir;
+            stroke.way    = dir;
         }
         else
         {
             const glm::vec3 way = glm::mix(stroke.way, dir, za::min(1.f, dt / strokeFollow));
-            stroke.way = glm::length(way) > 0.f ? glm::normalize(way) : dir;
+            stroke.way          = glm::length(way) > 0.f ? glm::normalize(way) : dir;
         }
         stroke.moved += hand.vel * dt;
         stroke.peak = za::max(stroke.peak, speedMs);
-        stroke.at = hand.pos;
+        stroke.at   = hand.pos;
 
         // The palm (and the back of the hand) faces the hand's side: how flat the hand meets the
         // water. Edge first it slices through (the recovery) and hardly pushes.
         vec3_t a{hand.rot.x, hand.rot.y, hand.rot.z}, f, r, u;
         AngleVectors(a, f, r, u);
         const glm::vec3 side{r[0], r[1], r[2]};
-        const float facing = glm::dot(side, dir);
-        const float flat = za::abs(facing);
-        const float palm = (1.f - palmWeight) + palmWeight * za::pow(flat, flatExp);
-        const float edge = recovery + (1.f - recovery) * glm::smoothstep(0.1f, 0.45f, flat);
+        const float     facing = glm::dot(side, dir);
+        const float     flat   = za::abs(facing);
+        const float     palm   = (1.f - palmWeight) + palmWeight * za::pow(flat, flatExp);
+        const float     edge   = recovery + (1.f - recovery) * glm::smoothstep(0.1f, 0.45f, flat);
 
         // Which side leads. The palm's normal is the drawn hand's: the calibrated hand's (hand.rot: Gun Angle and
         // the Hand Calibration's turn) side, its left for a right hand and its right for a left hand (drawn
         // mirrored), as the jointed hand's palm faces (checked in-game against its drawn rig, archive/ROUND21.md). The
         // physical hand: hands[0] is the left controller (HAND_OFF, left-handed too).
-        const bool leftHand = h == 0;
-        const float lead = leftHand ? facing : -facing; // 1: the palm leads; -1: the back of the hand
-        const float against = glm::mix(againstPalm, 1.f, glm::smoothstep(-palmLeadBlend, palmLeadBlend, lead));
+        const bool  leftHand = h == 0;
+        const float lead     = leftHand ? facing : -facing; // 1: the palm leads; -1: the back of the hand
+        const float against  = glm::mix(againstPalm, 1.f, glm::smoothstep(-palmLeadBlend, palmLeadBlend, lead));
 
         // As water's drag, the push grows with the square of the speed (vr_swim_speed_exp; as the
         // linear push at a brisk stroke): the stroke, faster, outdoes the return for the next one.
-        const float beyond = (speedMs - minSpeed) * units::metresToUnits();
+        const float beyond   = (speedMs - minSpeed) * units::metresToUnits();
         const float strength = beyond * za::pow(beyond / (strokeSpeed * units::metresToUnits()), speedExp - 1.f);
 
         // The body goes against the hand (or, vr_swim_palm_dir, away from where the palm faces).
         glm::vec3 push = -dir;
-        if(palmDir > 0.f)
+        if (palmDir > 0.f)
         {
             const glm::vec3 blended = glm::mix(-dir, side * (facing < 0.f ? 1.f : -1.f), palmDir);
-            push = glm::length(blended) > 0.001f ? glm::normalize(blended) : -dir;
+            push                    = glm::length(blended) > 0.001f ? glm::normalize(blended) : -dir;
         }
         const float along = glm::dot(push, wishDir); // 1: the push goes where the stick points
         const float steer = za::max(0.f, 1.f + assist * along);
 
         // Along where you look (ahead or back) it counts fully, sideways of it less.
-        const float ahead = glm::dot(push, look);
+        const float     ahead  = glm::dot(push, look);
         const glm::vec3 biased = look * ahead + (push - look * ahead) * sideKept;
-        const glm::vec3 raw = biased * (strength * vr_swim_stroke.value * palm * edge * against * steer * dt);
+        const glm::vec3 raw    = biased * (strength * vr_swim_stroke.value * palm * edge * against * steer * dt);
 
         // Intent: the stroke's power gate, from its peak speed so far...
         float factor = 1.f;
-        if(powerKnee > 0.f)
+        if (powerKnee > 0.f)
         {
             factor = glm::smoothstep(powerMin, powerMin + powerKnee, stroke.peak);
         }
-        else if(stroke.peak < powerMin)
+        else if (stroke.peak < powerMin)
         {
             factor = 0.f;
         }
         // ...and against the hand's last full stroke, slower than it: the return, damped.
         const Intent& intent = state.intent;
-        if(intent.valid && memory > 0.f && now - intent.time < memory && intent.peak > 0.f)
+        if (intent.valid && memory > 0.f && now - intent.time < memory && intent.peak > 0.f)
         {
             const float against = CLAMP(0.f, -glm::dot(stroke.way, intent.way), 1.f);
-            const float fade = 1.f - glm::smoothstep(0.5f, 1.f, static_cast<float>(now - intent.time) / memory);
-            const float weaker = 1.f - glm::smoothstep(reverseSpeed - reverseWeakRange, reverseSpeed, stroke.peak / intent.peak);
+            const float fade    = 1.f - glm::smoothstep(0.5f, 1.f, static_cast<float>(now - intent.time) / memory);
+            const float weaker = 1.f -
+                                 glm::smoothstep(reverseSpeed - reverseWeakRange, reverseSpeed, stroke.peak / intent.peak);
             factor *= 1.f - reverseDamp * against * fade * weaker;
         }
 
         // Only from the moment the gate opens, or (whole) the stroke so far counts as it opens.
         glm::vec3 give = raw * factor;
-        if(whole && factor > stroke.factor)
+        if (whole && factor > stroke.factor)
         {
             give += stroke.raw * (factor - stroke.factor);
         }
-        give = pitchStroke(give, look, strokePitch);
+        give          = pitchStroke(give, look, strokePitch);
         stroke.factor = whole ? za::max(stroke.factor, factor) : factor;
         // Its sound (and a splash at the surface), as loud as the stroke is fast: once past the gate, as the
         // hand passes its fastest.
         stroke.gated = stroke.gated || factor >= 0.5f;
-        if(stroke.gated && !stroke.heard && speedMs < strokeHeardPast * stroke.peak)
+        if (stroke.gated && !stroke.heard && speedMs < strokeHeardPast * stroke.peak)
         {
             stroke.heard = true;
             strokeFeedback(ent, h, hand.pos, stroke.peak);
@@ -1109,12 +1138,12 @@ void afterWaterMove(edict_t* ent, float forwardmove, float sidemove, float upmov
     }
 
     const float maxSpeed = za::max(0.f, vr_swim_max_speed.value);
-    const float len = glm::length(vel);
-    if(!ZA_ISFINITE(len))
+    const float len      = glm::length(vel);
+    if (!ZA_ISFINITE(len))
     {
         return; // (a hand's figures gone wrong: SV_WaterMove's velocity stands)
     }
-    if(len > maxSpeed && len > 0.f)
+    if (len > maxSpeed && len > 0.f)
     {
         vel *= maxSpeed / len;
     }
@@ -1153,10 +1182,10 @@ namespace
 // a pull goes on under vr_prone_crawl_plant_height + crawlKeepOn (units: a hand dragged along the floor bobs a little).
 // (Until 2026-11-08 twice the plant height each: 8 at his 4, swimming in the air, his note.)
 constexpr float crawlPlantDown = 0.2f;
-constexpr float crawlComeDown = 1.5f;
-constexpr float crawlKeepOn = 1.5f;
+constexpr float crawlComeDown  = 1.5f;
+constexpr float crawlKeepOn    = 1.5f;
 // The grip held (QC QVR_VRBITS0_*HAND_GRABBING, vr_client.cpp gripping).
-constexpr int crawlGripOff = 1 << 1;
+constexpr int crawlGripOff  = 1 << 1;
 constexpr int crawlGripMain = 1 << 3;
 // No fist known (no jointed hand model): the hand's lowest point this many metres under its place.
 constexpr float crawlFallbackDrop = 0.03f;
@@ -1172,17 +1201,17 @@ constexpr float crawlFallbackDrop = 0.03f;
 [[nodiscard]] bool crawlHandEmpty(edict_t* ent, int h)
 {
     const progs::FieldOffsets& f = progs::fields();
-    if(!progs::bindings().isVrProgs)
+    if (!progs::bindings().isVrProgs)
     {
         return h == 0; // another mod's progs: the main hand holds its weapon
     }
     const float weapon = h == HAND_MAIN ? ent->v.weapon : progs::fieldFloatOr(ent, f.weapon2, 0.f);
-    if(weapon != 0.f)
+    if (weapon != 0.f)
     {
         return false;
     }
     const int held = progs::handFields(h == HAND_MAIN).held;
-    if(held < 0)
+    if (held < 0)
     {
         return true;
     }
@@ -1195,13 +1224,13 @@ constexpr float crawlFallbackDrop = 0.03f;
 [[nodiscard]] float crawlHandBottom(const edict_t* ent, const VrHandMove& hand, int h)
 {
     const za::Vector<glm::vec4>& fist = held::fistOf(ent, h);
-    if(fist.empty())
+    if (fist.empty())
     {
         return hand.pos.z - crawlFallbackDrop * units::metresToUnits();
     }
-    const glm::mat3 axes = held::axesFromAngles(&hand.rot[0], true);
-    float lowest = hand.pos.z;
-    for(const glm::vec4& s : fist)
+    const glm::mat3 axes   = held::axesFromAngles(&hand.rot[0], true);
+    float           lowest = hand.pos.z;
+    for (const glm::vec4& s : fist)
     {
         lowest = za::min(lowest, hand.pos.z + (axes * glm::vec3{s}).z - s.w);
     }
@@ -1210,14 +1239,14 @@ constexpr float crawlFallbackDrop = 0.03f;
 
 struct CrawlHand
 {
-    bool pulling{false};
+    bool  pulling{false};
     float pulled{0.f}; // units along the floor this pull (vr_prone_crawl_debug)
     float peak{0.f};   // the crawl's speed it reached
 };
 
 struct Crawler
 {
-    double time{-1.0};
+    double    time{-1.0};
     glm::vec2 vel{0.f}; // the crawl's own speed along the floor (units/second)
     CrawlHand hands[2];
 };
@@ -1231,10 +1260,13 @@ Crawler crawlers[MAX_SCOREBOARD];
 
 void endPull(edict_t* ent, CrawlHand& c, int h)
 {
-    if(c.pulling && vr_prone_crawl_debug.value)
+    if (c.pulling && vr_prone_crawl_debug.value)
     {
-        Con_Printf("crawl: %s hand pull: %.1f units of floor, crawl %.0f u/s (player %d)\n", h ? "main" : "off", c.pulled,
-            c.peak, NUM_FOR_EDICT(ent));
+        Con_Printf("crawl: %s hand pull: %.1f units of floor, crawl %.0f u/s (player %d)\n",
+                   h ? "main" : "off",
+                   c.pulled,
+                   c.peak,
+                   NUM_FOR_EDICT(ent));
     }
     c = {};
 }
@@ -1258,18 +1290,18 @@ namespace
 [[nodiscard]] Crawler* crawlerNow(edict_t* ent)
 {
     const int client = NUM_FOR_EDICT(ent) - 1;
-    if(client < 0 || client >= za::min(svs.maxclients, static_cast<int>(MAX_SCOREBOARD)))
+    if (client < 0 || client >= za::min(svs.maxclients, static_cast<int>(MAX_SCOREBOARD)))
     {
         return nullptr;
     }
-    Crawler& c = crawlers[client];
+    Crawler&     c   = crawlers[client];
     const double now = qcvm->time;
-    if(!crawlMove(ent) || !hull::isProne(ent) || hull::heightHold(ent) != 0)
+    if (!crawlMove(ent) || !hull::isProne(ent) || hull::heightHold(ent) != 0)
     {
         c = {};
         return nullptr;
     }
-    if(now < c.time || now - c.time > 0.5) // a new map, or lying down again: start afresh
+    if (now < c.time || now - c.time > 0.5) // a new map, or lying down again: start afresh
     {
         c = {};
     }
@@ -1283,81 +1315,101 @@ namespace
 void crawlFrame(edict_t* ent, float forwardmove, float sidemove, bool handsOnly)
 {
     Crawler* cp = crawlerNow(ent);
-    if(!cp)
+    if (!cp)
     {
         return;
     }
-    Crawler& c = *cp;
+    Crawler&      c    = *cp;
     const VrMove* move = crawlMove(ent);
 
-    const float dt = static_cast<float>(host_frametime);
-    const float gain = za::max(0.f, vr_prone_crawl_gain.value) * units::metresToUnits();
+    const float dt       = static_cast<float>(host_frametime);
+    const float gain     = za::max(0.f, vr_prone_crawl_gain.value) * units::metresToUnits();
     const float minSpeed = za::max(0.f, vr_prone_crawl_min_speed.value);
-    const float plant = za::max(0.f, vr_prone_crawl_plant_height.value);
+    const float plant    = za::max(0.f, vr_prone_crawl_plant_height.value);
     const float maxSpeed = za::max(0.f, vr_prone_crawl_max_speed.value);
-    const float feet = ent->v.origin[2] + ent->v.mins[2];
-    const bool onGround = (static_cast<int>(ent->v.flags) & FL_ONGROUND) != 0;
+    const float feet     = ent->v.origin[2] + ent->v.mins[2];
+    const bool  onGround = (static_cast<int>(ent->v.flags) & FL_ONGROUND) != 0;
 
     // The stick: where it points along the floor (where you look), at vr_prone_stick_scale of the crawl's top speed
     // (vr_prone_speed_scale).
-    float stickWant[2] = {0.f, 0.f};
-    const bool stickPulls = pmove::crawlStickWant(VR_MoveAngles(ent, ent->v.v_angle)[YAW], forwardmove, sidemove,
-        physics::crawlTop(ent), onGround, stickWant);
-    glm::vec2 want = handsOnly ? glm::vec2{0.f} : glm::vec2{stickWant[0], stickWant[1]};
-    bool pulling = !handsOnly && stickPulls;
-    for(int h = 0; h < 2; h++)
+    float      stickWant[2] = {0.f, 0.f};
+    const bool stickPulls   = pmove::crawlStickWant(VR_MoveAngles(ent, ent->v.v_angle)[YAW],
+                                                    forwardmove,
+                                                    sidemove,
+                                                    physics::crawlTop(ent),
+                                                    onGround,
+                                                    stickWant);
+    glm::vec2  want         = handsOnly ? glm::vec2{0.f} : glm::vec2{stickWant[0], stickWant[1]};
+    bool       pulling      = !handsOnly && stickPulls;
+    for (int h = 0; h < 2; h++)
     {
-        const VrHandMove& hand = move->hands[h];
-        CrawlHand& state = c.hands[h];
-        const float speedMs = glm::length(hand.vel); // m/s, the hand's own motion (not the player's)
+        const VrHandMove& hand    = move->hands[h];
+        CrawlHand&        state   = c.hands[h];
+        const float       speedMs = glm::length(hand.vel); // m/s, the hand's own motion (not the player's)
         const bool fires = h == HAND_MAIN ? ent->v.button0 != 0.f : (move->buttons & protocol::QVR_BUTTON_OFFHANDATTACK) != 0;
         // A hand holding something (a weapon, a carried thing) always pulls, not while it fires (aiming from the
         // floor); an empty one as vr_prone_crawl_hand says: closed (its grip or trigger held: the fist), open, either.
-        const bool empty = crawlHandEmpty(ent, h);
+        const bool empty  = crawlHandEmpty(ent, h);
         const bool closed = fires || (move->vrBits0 & (h == HAND_MAIN ? crawlGripMain : crawlGripOff)) != 0;
         const bool poseOk = empty ? crawlPoseOk(closed) : !fires;
-        if(vr_prone_crawl_debug.value >= 3.f)
+        if (vr_prone_crawl_debug.value >= 3.f)
         {
             Con_Printf("crawl: %s hand gates: %.2f m/s synth %d pose %d ground %d bits %d buttons %d empty %d\n",
-                h ? "main" : "off", speedMs, (move->handSynth >> h) & 1, poseOk ? 1 : 0, onGround ? 1 : 0,
-                static_cast<int>(move->vrBits0), static_cast<int>(move->buttons), empty ? 1 : 0);
+                       h ? "main" : "off",
+                       speedMs,
+                       (move->handSynth >> h) & 1,
+                       poseOk ? 1 : 0,
+                       onGround ? 1 : 0,
+                       static_cast<int>(move->vrBits0),
+                       static_cast<int>(move->buttons),
+                       empty ? 1 : 0);
         }
-        if(!(speedMs <= glitchSpeed) || (move->handSynth & (1 << h)) || !poseOk || !onGround)
+        if (!(speedMs <= glitchSpeed) || (move->handSynth & (1 << h)) || !poseOk || !onGround)
         {
             endPull(ent, state, h);
             continue;
         }
         // Any way along the floor (his note 2026-11-08: pulled back, forward; pushed ahead, back; sideways, sideways).
         const glm::vec2 level{hand.vel.x, hand.vel.y};
-        const float levelSpeed = glm::length(level);
+        const float     levelSpeed = glm::length(level);
         const float height = crawlHandBottom(ent, hand, h) - feet; // (its lowest point: the knuckles or the fingers)
-        if(vr_prone_crawl_debug.value >= 2.f)
+        if (vr_prone_crawl_debug.value >= 2.f)
         {
-            Con_Printf("crawl: %s hand lowest %.1f over the feet (its place %.1f), %.2f m/s, %s%s\n", h ? "main" : "off",
-                height, hand.pos.z - feet, levelSpeed, empty ? "empty" : "holding", closed ? " closed" : " open");
+            Con_Printf("crawl: %s hand lowest %.1f over the feet (its place %.1f), %.2f m/s, %s%s\n",
+                       h ? "main" : "off",
+                       height,
+                       hand.pos.z - feet,
+                       levelSpeed,
+                       empty ? "empty" : "holding",
+                       closed ? " closed" : " open");
         }
-        const bool moving = levelSpeed > minSpeed;
+        const bool moving  = levelSpeed > minSpeed;
         const bool planted = height < plant || (hand.vel.z <= -crawlPlantDown && height < plant + crawlComeDown);
-        if(!moving || height >= plant + crawlKeepOn || (!state.pulling && !planted))
+        if (!moving || height >= plant + crawlKeepOn || (!state.pulling && !planted))
         {
             endPull(ent, state, h);
             continue;
         }
-        if(!state.pulling)
+        if (!state.pulling)
         {
             // Planted: a light pulse in the hand and its palm on the floor (the climbing hold's slap, by the floor's
             // texture).
-            state.pulling = true;
+            state.pulling      = true;
             const float haptic = CLAMP(0.f, vr_prone_crawl_haptic.value, 1.f);
-            if(haptic > 0.f)
+            if (haptic > 0.f)
             {
                 server::sendHaptic(ent, h, 0.f, 0.05f, 60.f, haptic);
                 physsound::grab(ent, glm::vec3{hand.pos.x, hand.pos.y, feet + 1.f}, nullptr);
             }
-            if(vr_prone_crawl_debug.value)
+            if (vr_prone_crawl_debug.value)
             {
-                Con_Printf("crawl: %s hand plants %.1f over the feet (its place %.1f), %.2f m/s, %s%s\n", h ? "main" : "off",
-                    height, hand.pos.z - feet, levelSpeed, empty ? "empty" : "holding", closed ? " closed" : " open");
+                Con_Printf("crawl: %s hand plants %.1f over the feet (its place %.1f), %.2f m/s, %s%s\n",
+                           h ? "main" : "off",
+                           height,
+                           hand.pos.z - feet,
+                           levelSpeed,
+                           empty ? "empty" : "holding",
+                           closed ? " closed" : " open");
             }
         }
         want -= level * gain; // the body goes against the hand
@@ -1365,9 +1417,9 @@ void crawlFrame(edict_t* ent, float forwardmove, float sidemove, bool handsOnly)
         pulling = true;
     }
 
-    if(handsOnly)
+    if (handsOnly)
     {
-        if(!pulling)
+        if (!pulling)
         {
             return; // (no hand pulled: the moves ran the stick's pull and the glide)
         }
@@ -1377,13 +1429,13 @@ void crawlFrame(edict_t* ent, float forwardmove, float sidemove, bool handsOnly)
     // A pull's speed, reached quickly; never braking what the crawl has along it. Between pulls the crawl glides out.
     // On the ground, the player's speed along the crawl kept up to it (pmove::crawlStep: a remote client's moves' too).
     const float wantArr[2] = {want.x, want.y};
-    float vel[2] = {c.vel.x, c.vel.y};
-    const bool finite = pmove::crawlStep(vel, wantArr, pulling, vr_prone_crawl_friction.value, maxSpeed, dt, onGround,
-        ent->v.velocity);
+    float       vel[2]     = {c.vel.x, c.vel.y};
+    const bool
+        finite = pmove::crawlStep(vel, wantArr, pulling, vr_prone_crawl_friction.value, maxSpeed, dt, onGround, ent->v.velocity);
     c.vel = glm::vec2{vel[0], vel[1]};
-    if(finite)
+    if (finite)
     {
-        for(CrawlHand& state : c.hands)
+        for (CrawlHand& state : c.hands)
         {
             state.peak = za::max(state.peak, glm::length(c.vel));
         }
@@ -1423,37 +1475,37 @@ extern "C" int VR_AllowWaterSplash(edict_t* ent)
 {
     // Things floating and bobbing at the surface cross it all the time: only a thing moving fast
     // enough splashes (players always do).
-    if(developer.value >= 3)
+    if (developer.value >= 3)
     {
         Con_Printf("VR water transition: %s, %.0f u/s\n", PR_GetString(ent->v.classname), VectorLength(ent->v.velocity));
     }
-    if(!isClient(ent))
+    if (!isClient(ent))
     {
         const float speed = static_cast<float>(VectorLength(ent->v.velocity));
-        if(speed < vr_water_splash_speed.value)
+        if (speed < vr_water_splash_speed.value)
         {
             return 0;
         }
     }
 
-    if(!active() || f().lastwatertime < 0)
+    if (!active() || f().lastwatertime < 0)
     {
         return 1;
     }
 
-    float& last = fieldFloat(ent, f().lastwatertime);
+    float&     last  = fieldFloat(ent, f().lastwatertime);
     const bool allow = qcvm->time - last > 0.2;
-    last = static_cast<float>(qcvm->time);
-    if(!allow || isClient(ent))
+    last             = static_cast<float>(qcvm->time);
+    if (!allow || isClient(ent))
     {
         return allow;
     }
 
     // A thing going in (the watertype is still the old one) or coming out (see thingSplash).
-    glm::vec3 at;
-    const bool entering = ent->v.watertype == CONTENTS_EMPTY;
-    const float speed = glm::length(vec(ent->v.velocity));
-    if(!surfaceOver(vec(ent->v.origin), za::max(48.f, speed * static_cast<float>(host_frametime) * 1.5f), at))
+    glm::vec3   at;
+    const bool  entering = ent->v.watertype == CONTENTS_EMPTY;
+    const float speed    = glm::length(vec(ent->v.velocity));
+    if (!surfaceOver(vec(ent->v.origin), za::max(48.f, speed * static_cast<float>(host_frametime) * 1.5f), at))
     {
         return 1;
     }

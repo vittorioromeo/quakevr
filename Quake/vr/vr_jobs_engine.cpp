@@ -27,7 +27,7 @@ namespace
 // queued run first.
 void onThreads(cvar_t* var)
 {
-    if(pool())
+    if (pool())
     {
         restart(za::clamp(static_cast<int>(var->value), 0, 64));
         Con_Printf("vr_jobs: %d workers\n", workers());
@@ -51,7 +51,7 @@ za::ThreadId mainThread; // (start's: VR_Init runs on the main thread)
 // console is the main thread's; a worker's nested call says nothing).
 void printStall(const char* line)
 {
-    if(VR_OnMainThread())
+    if (VR_OnMainThread())
     {
         Con_DPrintf("%s\n", line);
     }
@@ -84,13 +84,15 @@ qvr::jobs::Site aliasSkinsSite{"model load: alias skins"};
 
 extern "C" void VR_ParallelFor(int site, int count, int chunk, void (*body)(int begin, int end, void* ctx), void* ctx)
 {
-    if(count <= 0)
+    if (count <= 0)
     {
         return;
     }
-    qvr::jobs::parallelFor(site == VR_PF_ALIASSKINS ? aliasSkinsSite : surfacesSite, static_cast<za::SizeT>(count),
-        static_cast<za::SizeT>(chunk > 0 ? chunk : 0),
-        [&](za::SizeT begin, za::SizeT end) { body(static_cast<int>(begin), static_cast<int>(end), ctx); });
+    qvr::jobs::parallelFor(site == VR_PF_ALIASSKINS ? aliasSkinsSite : surfacesSite,
+                           static_cast<za::SizeT>(count),
+                           static_cast<za::SizeT>(chunk > 0 ? chunk : 0),
+                           [&](za::SizeT begin, za::SizeT end)
+    { body(static_cast<int>(begin), static_cast<int>(end), ctx); });
 }
 
 extern "C" int VR_OnMainThread(void)

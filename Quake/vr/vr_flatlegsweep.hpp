@@ -48,15 +48,22 @@ void apply(hands::State& s);
 // The drawn body's legs (vr_avatar_legs.cpp solveLeg, his own body only), as flatkick::leg: the sweeping leg's ankle
 // `target` out on the arc near the floor, its `kneeDir` up, its `stretch`; true for the sweeping leg. The other leg's
 // `target` slid back and out (false: it is not the sweeping one).
-[[nodiscard]] bool leg(int side, const glm::vec3& hip, float thigh, float shin, const glm::vec3& fwd, const glm::vec3& left,
-    glm::vec3& target, glm::vec3& kneeDir, float& stretch);
+[[nodiscard]] bool leg(int              side,
+                       const glm::vec3& hip,
+                       float            thigh,
+                       float            shin,
+                       const glm::vec3& fwd,
+                       const glm::vec3& left,
+                       glm::vec3&       target,
+                       glm::vec3&       kneeDir,
+                       float&           stretch);
 // The sweeping leg as solved (the report and the test: the foot's height, its angles, its reach, its place on the view).
 void legPosed(int side, const glm::vec3& hip, const glm::vec3& knee, const glm::vec3& foot, float thigh, float shin);
 // The sweeping foot's toes (up off the leg's line by vr_flat_legsweep_toes_up) and that turn's share; 0: none.
 [[nodiscard]] float footToes(int side, const glm::vec3& shinDir, glm::vec3& toes);
 
-// The trunk's lean (degrees forward about the body's left) and turn (degrees about up, positive to the left), vr_avatar.cpp's
-// solveTorso; false when no sweep runs.
+// The trunk's lean (degrees forward about the body's left) and turn (degrees about up, positive to the left),
+// vr_avatar.cpp's solveTorso; false when no sweep runs.
 [[nodiscard]] bool torso(float& lean, float& twist);
 
 // The view's share (VR_FlatViewLean): `angles` += pitch, yaw, roll; `shift` the eye's move in the world.
@@ -70,21 +77,21 @@ void serverFrame(bool worldRan);
 // The game's sweeps (the server's; the test and the report read it).
 struct GameReport
 {
-    int sweeps{0};          // gameStart calls
-    int swooshes{0};        // ... each one's swoosh, hit or miss
-    int missed{0};          // ... sweeps that met nothing by their end
-    float stamina{0.f};     // the stamina the last one asked
-    float paid{1.f};        // the share of it paid (short of stamina: less likely to sweep down)
-    int contacts{0};        // the legs met (each one once a sweep)
-    int downs{0};           // ... knocked down (the training dummy counts)
-    int last{0};            // the last met: its edict
-    int tier{0};            // ... its tier: 0 none (unswept), 1 normal, 2 big
-    float mass{0.f};        // ... its mass (kg)
-    float chance{0.f};      // ... its chance to go down
-    float damage{0.f};      // ... the damage dealt
-    float result{0.f};      // ... the sweep's result (foegrab::sweepDown: 1 down, 2 the dummy, -2 it can't be now; 0 kept its feet)
-    glm::vec3 along{0.f};   // ... the way the foot went through its legs (level)
-    float angle{0.f};       // ... the foot's angle from his facing there (degrees, left positive)
+    int   sweeps{0};    // gameStart calls
+    int   swooshes{0};  // ... each one's swoosh, hit or miss
+    int   missed{0};    // ... sweeps that met nothing by their end
+    float stamina{0.f}; // the stamina the last one asked
+    float paid{1.f};    // the share of it paid (short of stamina: less likely to sweep down)
+    int   contacts{0};  // the legs met (each one once a sweep)
+    int   downs{0};     // ... knocked down (the training dummy counts)
+    int   last{0};      // the last met: its edict
+    int   tier{0};      // ... its tier: 0 none (unswept), 1 normal, 2 big
+    float mass{0.f};    // ... its mass (kg)
+    float chance{0.f};  // ... its chance to go down
+    float damage{0.f};  // ... the damage dealt
+    float result{0.f}; // ... the sweep's result (foegrab::sweepDown: 1 down, 2 the dummy, -2 it can't be now; 0 kept its feet)
+    glm::vec3 along{0.f}; // ... the way the foot went through its legs (level)
+    float     angle{0.f}; // ... the foot's angle from his facing there (degrees, left positive)
 };
 [[nodiscard]] GameReport& gameReport();
 

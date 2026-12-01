@@ -34,19 +34,19 @@ struct Listener
 // The features, as the settings have them (featuresFromCvars).
 struct Features
 {
-    bool hrtf{true};
-    bool bilinear{true};     // the HRTF's interpolation between its measured directions
+    bool  hrtf{true};
+    bool  bilinear{true}; // the HRTF's interpolation between its measured directions
     float hrtfGain{1.f};
-    float occlusion{0.f};    // strength (0 off)
-    bool air{false};
-    float reverb{0.f};       // wet mix (0 off)
-    float reverbOwn{1.f};    // an attached voice's (the player's own, from his hand) send to the reverb: a share of
-                             // any other's (vr_snd_reverb_own)
-    float doppler{0.f};      // scale (0 off)
-    float nearfield{0.f};    // strength (0 off)
+    float occlusion{0.f}; // strength (0 off)
+    bool  air{false};
+    float reverb{0.f};    // wet mix (0 off)
+    float reverbOwn{1.f}; // an attached voice's (the player's own, from his hand) send to the reverb: a share of
+                          // any other's (vr_snd_reverb_own)
+    float doppler{0.f};   // scale (0 off)
+    float nearfield{0.f}; // strength (0 off)
     float unitsPerMetre{26.25f};
-    float rate{1.f};         // slow motion's playback rate (VR_SndRate: slower and lower; 1 normal)
-    bool fullBand{false};    // the voices read their sounds' band-limited copies (vr_snd_fullband; sfxcache_t::fullband)
+    float rate{1.f};       // slow motion's playback rate (VR_SndRate: slower and lower; 1 normal)
+    bool  fullBand{false}; // the voices read their sounds' band-limited copies (vr_snd_fullband; sfxcache_t::fullband)
 };
 [[nodiscard]] Features featuresFromCvars();
 
@@ -58,10 +58,10 @@ struct VoiceInput
 {
     glm::vec3 pos{0.f};
     glm::vec3 vel{0.f};  // units / second (Doppler)
-    float gain{0.f};     // Quake's: master volume x distance falloff x sfxvolume (paint buffer units per sample unit)
-    bool attached{false}; // moves with the listener (a hand's sound): no Doppler
-    float pitch{1.f};     // its playback rate (QC sound()'s pitch: protocol.h SND_PITCH), times the Doppler's
-    bool hasDirect{false};
+    float     gain{0.f}; // Quake's: master volume x distance falloff x sfxvolume (paint buffer units per sample unit)
+    bool      attached{false}; // moves with the listener (a hand's sound): no Doppler
+    float     pitch{1.f};      // its playback rate (QC sound()'s pitch: protocol.h SND_PITCH), times the Doppler's
+    bool      hasDirect{false};
     DirectResult direct;
 };
 
@@ -71,7 +71,7 @@ struct VoiceInput
 class HalfBand
 {
 public:
-    static constexpr int taps = 47;
+    static constexpr int taps  = 47;
     static constexpr int delay = (taps - 1) / 2; // samples at the high rate
 
     void reset();
@@ -81,8 +81,8 @@ public:
 private:
     void prepare(int highSamples);
 
-    za::Vector<float> kernel;  // (made at the first call)
-    za::Vector<float> work;    // the last taps - 1 high-rate samples, then the call's
+    za::Vector<float> kernel; // (made at the first call)
+    za::Vector<float> work;   // the last taps - 1 high-rate samples, then the call's
 };
 
 // Voices rendering mono sounds (Quake's sfxcache_t) to stereo, and the reverb, in Steam Audio's frames.
@@ -91,17 +91,17 @@ class AntiAlias;
 class Mixer
 {
 public:
-    static constexpr int maxVoices = Simulation::maxSources;
+    static constexpr int maxVoices  = Simulation::maxSources;
     static constexpr int maxSamples = 2048 + 1024; // a paint call (2048) and the frame rounding up
 
-    Mixer() = default;
-    Mixer(const Mixer&) = delete;
+    Mixer()                        = default;
+    Mixer(const Mixer&)            = delete;
     Mixer& operator=(const Mixer&) = delete;
     ~Mixer();
 
     // `sofa`: an HRTF file (empty: Steam Audio's own).
-    bool create(int rate, int frameSize, const char* sofa);
-    void destroy();
+    bool               create(int rate, int frameSize, const char* sofa);
+    void               destroy();
     [[nodiscard]] bool valid() const
     {
         return hrtf != nullptr;
@@ -123,11 +123,11 @@ public:
         return sofaLoaded;
     }
 
-    // The reverb's algorithm, as the simulation's (made again when it changes). `div` 2: the reverb at half the mix's rate
-    // and frame (its simulation made at rate / 2 and frame / 2 too: reverbDivWanted), its input decimated and its output
-    // interpolated back (HalfBand): about half the convolution's cost, for a reverb low-passed to 5.5 kHz afterwards
-    // anyway (renderVoices' AntiAlias, Quake's 11 kHz sound). 1: at the mix's rate.
-    void setReverb(IPLReflectionEffectType type, int order, float duration, int div = 1);
+    // The reverb's algorithm, as the simulation's (made again when it changes). `div` 2: the reverb at half the mix's
+    // rate and frame (its simulation made at rate / 2 and frame / 2 too: reverbDivWanted), its input decimated and its
+    // output interpolated back (HalfBand): about half the convolution's cost, for a reverb low-passed to 5.5 kHz
+    // afterwards anyway (renderVoices' AntiAlias, Quake's 11 kHz sound). 1: at the mix's rate.
+    void              setReverb(IPLReflectionEffectType type, int order, float duration, int div = 1);
     [[nodiscard]] int reverbDivisor() const
     {
         return reverbDiv;
@@ -138,7 +138,7 @@ public:
     {
         voices[v].sc = sc;
     }
-    void stop(int v);
+    void               stop(int v);
     [[nodiscard]] bool active(int v) const
     {
         return voices[v].active;
@@ -169,12 +169,19 @@ public:
     // `blocks` frames of every active voice, added to outL/outR (blocks x frameSize samples, paint buffer units).
     // `reverb`: the room's (null: no reverb, its tail ringing out), added to roomL/R when given, else to outL/R.
     // `blocks` frames of every voice added to outL/outR, and the reverb (when on) to roomL/roomR if given (else to
-    // outL/outR), `roomFilter` then applied to roomL/roomR (renderVoices' anti-aliasing). The voices go in two passes on
-    // the pool: their sounds read and filtered (the reverb's input), each on any thread; then the reverb's convolution
-    // (on the calling thread) and its decode (a block behind, on another) while the lanes do the voices' HRTF
-    // (vr_snd_bench: the reverb's convolution is the longest single part of the mix).
-    void render(int blocks, const Listener& l, const Features& f, const IPLReflectionEffectParams* reverb, float* outL,
-        float* outR, float* roomL = nullptr, float* roomR = nullptr, AntiAlias* roomFilter = nullptr);
+    // outL/outR), `roomFilter` then applied to roomL/roomR (renderVoices' anti-aliasing). The voices go in two passes
+    // on the pool: their sounds read and filtered (the reverb's input), each on any thread; then the reverb's
+    // convolution (on the calling thread) and its decode (a block behind, on another) while the lanes do the voices'
+    // HRTF (vr_snd_bench: the reverb's convolution is the longest single part of the mix).
+    void render(int                              blocks,
+                const Listener&                  l,
+                const Features&                  f,
+                const IPLReflectionEffectParams* reverb,
+                float*                           outL,
+                float*                           outR,
+                float*                           roomL      = nullptr,
+                float*                           roomR      = nullptr,
+                AntiAlias*                       roomFilter = nullptr);
 
     // vr_snd_bench (vr_audiobench.hpp): the last render's wall time in the voices and in the reverb (seconds), and the
     // voices' own time in each part (read, direct effect, binaural, the rest) summed over threads since the last take.
@@ -191,81 +198,81 @@ public:
 private:
     struct Voice
     {
-        bool active{false};
-        bool ended{false};
+        bool              active{false};
+        bool              ended{false};
         const sfxcache_t* sc{nullptr};
-        double pos{0.0};
-        VoiceInput in;
-        bool first{true};
-        float gain{0.f};
-        float gainTarget{0.f};
-        float doppler{1.f};
-        float dopplerTarget{1.f};
-        float eq[3]{1.f, 1.f, 1.f};
-        float eqTarget[3]{1.f, 1.f, 1.f};
-        float air[3]{1.f, 1.f, 1.f};
-        IPLVector3 dir{0.f, 0.f, -1.f};
-        float blend{1.f};
-        float lateral{0.f}; // right +1, left -1
-        float closeness{0.f}; // the near field's amount (0 far)
-        float lp[2]{0.f, 0.f};
+        double            pos{0.0};
+        VoiceInput        in;
+        bool              first{true};
+        float             gain{0.f};
+        float             gainTarget{0.f};
+        float             doppler{1.f};
+        float             dopplerTarget{1.f};
+        float             eq[3]{1.f, 1.f, 1.f};
+        float             eqTarget[3]{1.f, 1.f, 1.f};
+        float             air[3]{1.f, 1.f, 1.f};
+        IPLVector3        dir{0.f, 0.f, -1.f};
+        float             blend{1.f};
+        float             lateral{0.f};   // right +1, left -1
+        float             closeness{0.f}; // the near field's amount (0 far)
+        float             lp[2]{0.f, 0.f};
         IPLBinauralEffect binaural{nullptr};
-        IPLDirectEffect direct{nullptr};
+        IPLDirectEffect   direct{nullptr};
         za::Vector<float> in0, mid, l, r;   // one frame
         za::Vector<float> outL, outR, send; // the call's
-        double cpu[5]{};                    // vr_snd_bench: read, direct, binaural, the rest (seconds); allocations
-        double lapStart{0.0};               // (vr_snd_bench: the part's start)
-        bool bad{false};                    // made not-numbers this call (dropped, its effects reset)
+        double            cpu[5]{};         // vr_snd_bench: read, direct, binaural, the rest (seconds); allocations
+        double            lapStart{0.0};    // (vr_snd_bench: the part's start)
+        bool              bad{false};       // made not-numbers this call (dropped, its effects reset)
     };
 
     void prepare(Voice& v, const Listener& l, const Features& f) const;
-    void processSource(Voice& v, int blocks, const Features& f);              // read, gain, direct effect: v.send
+    void processSource(Voice& v, int blocks, const Features& f);                 // read, gain, direct effect: v.send
     void processEars(Voice& v, int blocks, const Features& f, IPLHRTF laneHrtf); // HRTF, near field: v.outL, v.outR
     void reverbConvolve(int blocks, const int* list, int active, const IPLReflectionEffectParams& params, float own);
     void reverbDecode(int blocks, const Features& f, float* toL, float* toR, float* roomL, float* roomR, AntiAlias* roomFilter);
     void read(Voice& v, float* out, float step0, float step1, bool fullBand);
 
     const steamaudio::Api* sa{nullptr};
-    int sampleRate{0};
-    int frame{0};
-    bool sofaLoaded{false};
-    IPLHRTF hrtf{nullptr};
-    IPLHRTF reverbHrtf{nullptr}; // the reverb's decode's own copy (it runs beside the lanes)
+    int                    sampleRate{0};
+    int                    frame{0};
+    bool                   sofaLoaded{false};
+    IPLHRTF                hrtf{nullptr};
+    IPLHRTF                reverbHrtf{nullptr}; // the reverb's decode's own copy (it runs beside the lanes)
     // The voices are rendered in lanes (a pool task each, its voices one after another), each lane with an HRTF of
     // its own (the first: `hrtf`): Steam Audio's bilinear interpolation works in the HRTF's own buffers, so two voices
     // interpolating one HRTF at once on two threads made not-numbers (the author's crackling, archive/ROUND21.md).
-    static constexpr int maxLanes = 8;
-    static constexpr int lanesBesideReverb = 4; // (render: the lanes while the reverb's convolution runs)
+    static constexpr int         maxLanes          = 8;
+    static constexpr int         lanesBesideReverb = 4; // (render: the lanes while the reverb's convolution runs)
     za::Array<IPLHRTF, maxLanes> laneHrtfs{};
-    int lanes{0};
-    za::Array<Voice, maxVoices> voices;
+    int                          lanes{0};
+    za::Array<Voice, maxVoices>  voices;
 
     // The reverb.
-    IPLReflectionEffect reflection{nullptr};
+    IPLReflectionEffect       reflection{nullptr};
     IPLAmbisonicsDecodeEffect decode{nullptr};
-    IPLReflectionEffectType reverbType{IPL_REFLECTIONEFFECTTYPE_PARAMETRIC};
-    Times times;        // (vr_snd_bench)
-    bool timing{false}; // (vr_snd_bench: this render timed, read by its tasks)
-    int reverbOrder{-1};
-    int reverbChannels{0};
-    int irSize{0};
-    int reverbSilence{1 << 30}; // samples since the reverb last had input
-    za::Vector<float> reverbIn;
+    IPLReflectionEffectType   reverbType{IPL_REFLECTIONEFFECTTYPE_PARAMETRIC};
+    Times                     times;         // (vr_snd_bench)
+    bool                      timing{false}; // (vr_snd_bench: this render timed, read by its tasks)
+    int                       reverbOrder{-1};
+    int                       reverbChannels{0};
+    int                       irSize{0};
+    int                       reverbSilence{1 << 30}; // samples since the reverb last had input
+    za::Vector<float>         reverbIn;
     za::Vector<za::Vector<float>> reverbAmbi; // each channel: the call's blocks (the decode a block behind the convolution)
     za::Array<bool, maxSamples / 256 + 1> reverbRan{}; // each block: convolved (not rung out)
-    za::Atomic<int> reverbConvolved{0};                // blocks convolved this call (reverbConvolve to reverbDecode)
-    double reverbStarted{0.0};                         // (vr_snd_bench)
-    za::Vector<float> reverbL, reverbR;
-    za::Vector<float> reverbOutL, reverbOutR; // the call's reverb, when it goes to outL/outR (after the voices' sum)
+    za::Atomic<int>     reverbConvolved{0};            // blocks convolved this call (reverbConvolve to reverbDecode)
+    double              reverbStarted{0.0};            // (vr_snd_bench)
+    za::Vector<float>   reverbL, reverbR;
+    za::Vector<float>   reverbOutL, reverbOutR; // the call's reverb, when it goes to outL/outR (after the voices' sum)
     IPLCoordinateSpace3 orientation{};
     // The reverb's convolution at a lower rate (setReverb's `div`): its frame, the input decimated into reverbLow, the
     // ambisonics interpolated back (reverbAmbiUp, a block) for the decode at the mix's rate (its HRTF's: Steam Audio
     // makes its HRTFs at 44.1 and 48 kHz only).
-    int reverbDiv{1};
-    int reverbFrame{0};
-    HalfBand decimator;
-    za::Array<HalfBand, 16> upAmbi;
-    za::Vector<float> reverbLow;
+    int                           reverbDiv{1};
+    int                           reverbFrame{0};
+    HalfBand                      decimator;
+    za::Array<HalfBand, 16>       upAmbi;
+    za::Vector<float>             reverbLow;
     za::Vector<za::Vector<float>> reverbAmbiUp;
 };
 
@@ -279,7 +286,7 @@ private:
 class AntiAlias
 {
 public:
-    static constexpr int taps = 257;
+    static constexpr int taps  = 257;
     static constexpr int delay = (taps - 1) / 2; // samples
 
     void reset();
@@ -289,11 +296,11 @@ public:
 private:
     void applyOne(float* x, za::Vector<float>& history, int& quiet, int n);
 
-    za::Vector<float> kernel;          // (made at the first call)
-    za::Vector<float> histL, histR;    // the last taps - 1 inputs
-    za::Vector<float> work;            // history and block
-    int quietL{taps}, quietR{taps};    // zeros in a row at the end of the input so far (taps - 1 or more: a silent
-                                       // block comes out silent, unfiltered)
+    za::Vector<float> kernel;       // (made at the first call)
+    za::Vector<float> histL, histR; // the last taps - 1 inputs
+    za::Vector<float> work;         // history and block
+    int quietL{taps}, quietR{taps}; // zeros in a row at the end of the input so far (taps - 1 or more: a silent
+                                    // block comes out silent, unfiltered)
 };
 
 // Whether Quake low-passes the mix to 11 kHz (sndspeed 11025 at 44100: snd_mix.c), and the voices are to be filtered
@@ -307,8 +314,16 @@ private:
 // 11 kHz lowpass: with vr_snd_fullband 0, all of it anti-aliased, to go through that lowpass; else
 // the direct sound as it is and the reverb anti-aliased (revL/revR its room; as before: its own highs above 5.5 kHz,
 // even from Quake's 11 kHz sounds, are Steam Audio's parametric reverb's, up to -32 dB of it), to go round it.
-void renderVoices(Mixer& m, int blocks, const Listener& l, const Features& f, const IPLReflectionEffectParams* reverb,
-    za::Vector<float>& mixL, za::Vector<float>& mixR, za::Vector<float>& revL, za::Vector<float>& revR, AntiAlias& aa);
+void renderVoices(Mixer&                           m,
+                  int                              blocks,
+                  const Listener&                  l,
+                  const Features&                  f,
+                  const IPLReflectionEffectParams* reverb,
+                  za::Vector<float>&               mixL,
+                  za::Vector<float>&               mixR,
+                  za::Vector<float>&               revL,
+                  za::Vector<float>&               revR,
+                  AntiAlias&                       aa);
 
 // A sound's band-limited copy (sfxcache_t::fullband: snd_mem.c, VR_SndBandLimit), or null when it is at the mix's rate.
 [[nodiscard]] const short* fullBandData(const sfxcache_t* sc);
@@ -316,7 +331,7 @@ void renderVoices(Mixer& m, int blocks, const Listener& l, const Features& f, co
 // A band-limited copy (`length` samples, its loop from `loop`, -1 none) at a fractional position, windowed-sinc
 // interpolated (slow motion and Doppler read it so; vr_audio.cpp, VR_SndFullBandAt). At the copy's scale.
 [[nodiscard]] float fullBandAt(const short* x, int length, int loop, double pos);
-void makeInterpTable(); // (init)
+void                makeInterpTable(); // (init)
 
 // Levels of a stereo signal, in dB (full scale 32768): all of it, each side, below 500 Hz and above 4 kHz.
 struct Levels
@@ -345,7 +360,7 @@ void stopGameWav();
 
 // The whole mix's volume (0 .. 1; 1 unchanged), faded to over a tenth of a second: the runtime's menu pausing the
 // game (vr_xr_unfocused_volume, vr_main.cpp). duckGain: where the fade is.
-void setDuck(float volume);
+void                setDuck(float volume);
 [[nodiscard]] float duckGain();
 
 // The client's own one-shot sounds (docs/vr-port/CODE_STYLE.md, "Canonical helpers"; not the server's, which QC plays):

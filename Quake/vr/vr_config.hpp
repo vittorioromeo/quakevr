@@ -3,7 +3,8 @@
 
 #pragma once
 
-extern "C" {
+extern "C"
+{
 #include "cvar_type.h"
 #include "q_defs.h"
 #include "cvar.h"
@@ -38,15 +39,15 @@ void configFrame();
 [[nodiscard]] int configChangedCountByMap();
 struct ConfigTrackCheck
 {
-    bool on = false;      // tracking the game folder's config
-    int fileDiffers = 0;  // names whose tracked file value differs from the file read now (or only one side has)
-    int hereDiffers = 0;  // and whose tracked value here differs from the setting's
-    int sharedNames = 0;  // archived settings that share a name with another
-    za::String firstFile; // (the first of each)
+    bool       on          = false; // tracking the game folder's config
+    int        fileDiffers = 0; // names whose tracked file value differs from the file read now (or only one side has)
+    int        hereDiffers = 0; // and whose tracked value here differs from the setting's
+    int        sharedNames = 0; // archived settings that share a name with another
+    za::String firstFile;       // (the first of each)
     za::String firstHere;
 };
 [[nodiscard]] ConfigTrackCheck configTrackCheck(const char* path);
-void configTrackAgain(const char* path);
+void                           configTrackAgain(const char* path);
 
 // The data tables' values (design review 3; no cvars: the stand-ins of quakevr/data/weapons.txt's, props.txt's,
 // monsters.txt's and groups.txt's values, vr_slottable.hpp, vr_monsterdata.cpp, vr_mgroups.cpp), each table's in turn:

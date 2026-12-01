@@ -21,7 +21,7 @@ template <typename T>
 {
     za::Vector<T> v;
     v.reserve(s.size());
-    for(const auto& x : s)
+    for (const auto& x : s)
     {
         v.pushBack(x);
     }

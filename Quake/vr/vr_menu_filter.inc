@@ -25,57 +25,57 @@ enum FilterHit
     FilterSuggest, // + the suggestion's place
 };
 
-constexpr float filterPanelWidth = 150.f;    // menu x, where the canvas has it
+constexpr float filterPanelWidth    = 150.f; // menu x, where the canvas has it
 constexpr float filterPanelMaxWidth = 300.f; // up to twice that where there is room (menufilter, his item 13)
 constexpr float filterPanelMinWidth = 104.f; // less: no panel
 constexpr float filterSuggestHeight = 15.f;  // a suggestion's two lines (menu y)
-constexpr int filterSuggestMax = 40;         // (as many as the panel's height fits)
-constexpr int filterMaxQuery = 48;
-constexpr float filterMatch = 0.25f; // a score that counts (as Search's results)
+constexpr int   filterSuggestMax    = 40;    // (as many as the panel's height fits)
+constexpr int   filterMaxQuery      = 48;
+constexpr float filterMatch         = 0.25f; // a score that counts (as Search's results)
 
 struct FilterSuggestion
 {
-    int row{-1};   // this page's row (its built list), else -1
-    int entry{-1}; // a page below's row or page (search.index), else -1
+    int   row{-1};   // this page's row (its built list), else -1
+    int   entry{-1}; // a page below's row or page (search.index), else -1
     float score{0.f};
 };
 
 struct FilterLayout
 {
-    bool shown{false};
+    bool  shown{false};
     float x0{0.f}, x1{0.f}, top{0.f}, bottom{0.f}; // the panel (menu x and y)
     float k{1.f};                                  // the canvas's row spacing
-    float boxY{0.f}, half{7.f}; // the text box's middle (menu y), half its height (true pixels)
-    float countY{0.f};          // the line under it: how many match
-    float listTop{0.f};         // the suggestions
-    int rows{0};                // as many as fit
-    float foldY{0.f}, modeY{0.f}; // the button rows' middles: Expand/Collapse All, Grey/Hide
-    float modeX{0.f};             // the Grey button's left (its label left of it)
+    float boxY{0.f}, half{7.f};                    // the text box's middle (menu y), half its height (true pixels)
+    float countY{0.f};                             // the line under it: how many match
+    float listTop{0.f};                            // the suggestions
+    int   rows{0};                                 // as many as fit
+    float foldY{0.f}, modeY{0.f};                  // the button rows' middles: Expand/Collapse All, Grey/Hide
+    float modeX{0.f};                              // the Grey button's left (its label left of it)
 };
 
 struct FilterState
 {
-    za::String query[pageCount]; // each page's text
-    textedit::StringField edit[pageCount]; // its caret and selection (vr_textedit.hpp)
-    int version{1};              // any page's text changed
-    int applied[pageCount]{};    // as applyFilter last marked the page: the version, its build, the mode (filterModeKey)
+    za::String            query[pageCount]; // each page's text
+    textedit::StringField edit[pageCount];  // its caret and selection (vr_textedit.hpp)
+    int                   version{1};       // any page's text changed
+    int applied[pageCount]{}; // as applyFilter last marked the page: the version, its build, the mode (filterModeKey)
     int appliedBuild[pageCount]{};
     int appliedMode[pageCount]{};
     int appliedFolds[pageCount]{};
     int keep[pageCount]{}; // a row put under the cursor from elsewhere (a path, Search) kept shown: its index + 1
     // The suggestions as last worked out: for that page, version, build and mode.
-    int suggestPage{-1};
-    int suggestVersion{0};
-    int suggestBuild{-1};
-    int suggestMode{0};
+    int                          suggestPage{-1};
+    int                          suggestVersion{0};
+    int                          suggestBuild{-1};
+    int                          suggestMode{0};
     za::Vector<FilterSuggestion> suggestions;
     int here{0};    // rows matched on the page, a submenu's row kept for its matches too (menufilter2)
     int matched{0}; // of them, the rows that match themselves (none: Enter goes to the best suggestion)
     int below{0};   // and in the pages below it
     // As last drawn.
     bool shown{false};
-    int shownPage{-1};
-    int hover{FilterNone};
+    int  shownPage{-1};
+    int  hover{FilterNone};
     bool padKeyboard{false}; // the flat gamepad's keyboard shown for the box (X)
 };
 FilterState filterPanel; // seat-shared: the menus' page texts and panel, as Search's state (the rows it marks are shared)
@@ -92,15 +92,17 @@ FilterState filterPanel; // seat-shared: the menus' page texts and panel, as Sea
 }
 
 // The row's score for the words typed (Search's, without the pages above).
-[[nodiscard]] float filterRowScore(const Item& item, const za::Vector<za::String>& words,
-    const za::Vector<za::String>& tokens, const za::String& phrase)
+[[nodiscard]] float filterRowScore(const Item&                   item,
+                                   const za::Vector<za::String>& words,
+                                   const za::Vector<za::String>& tokens,
+                                   const za::String&             phrase)
 {
     SearchEntry e;
-    e.lowLabel = lowered(item.label);
-    e.lowHelp = lowered(item.helpText);
-    e.lowCvar = item.cvar ? lowered(item.cvar->name) : za::String{};
-    e.level = item.level;
-    e.isPage = item.kind == Item::Action && item.page >= 0 && !item.actionArg;
+    e.lowLabel  = lowered(item.label);
+    e.lowHelp   = lowered(item.helpText);
+    e.lowCvar   = item.cvar ? lowered(item.cvar->name) : za::String{};
+    e.level     = item.level;
+    e.isPage    = item.kind == Item::Action && item.page >= 0 && !item.actionArg;
     bool byCvar = false;
     return searchScore(e, words, tokens, phrase, byCvar, false);
 }
@@ -108,14 +110,14 @@ FilterState filterPanel; // seat-shared: the menus' page texts and panel, as Sea
 // Whether page `p` is under `ancestor` in the menus' tree (homeOf), not `ancestor` itself.
 [[nodiscard]] bool pageBelow(int p, int ancestor)
 {
-    for(int steps = 0; steps < pageCount && p >= 0 && p < pageCount; steps++)
+    for (int steps = 0; steps < pageCount && p >= 0 && p < pageCount; steps++)
     {
         const int up = homeOf(p);
-        if(up == p)
+        if (up == p)
         {
             return false;
         }
-        if(up == ancestor)
+        if (up == ancestor)
         {
             return true;
         }
@@ -125,24 +127,29 @@ FilterState filterPanel; // seat-shared: the menus' page texts and panel, as Sea
 }
 
 // Search's index entries the words match (each row or page once: the same label on the same page counted once).
-void filterIndexMatches(const za::Vector<za::String>& words, const za::Vector<za::String>& tokens, const za::String& phrase,
-    za::Vector<FilterSuggestion>& out)
+void filterIndexMatches(const za::Vector<za::String>& words,
+                        const za::Vector<za::String>& tokens,
+                        const za::String&             phrase,
+                        za::Vector<FilterSuggestion>& out)
 {
     out.clear();
-    for(int i = 0; i < static_cast<int>(search.index.size()); i++)
+    for (int i = 0; i < static_cast<int>(search.index.size()); i++)
     {
-        const SearchEntry& e = search.index[i];
-        bool byCvar = false;
-        const float s = searchScore(e, words, tokens, phrase, byCvar, false);
-        if(s <= filterMatch)
+        const SearchEntry& e      = search.index[i];
+        bool               byCvar = false;
+        const float        s      = searchScore(e, words, tokens, phrase, byCvar, false);
+        if (s <= filterMatch)
         {
             continue;
         }
-        const bool twice = za::anyOf(out.begin(), out.end(), [&](const FilterSuggestion& o) {
+        const bool twice = za::anyOf(out.begin(),
+                                     out.end(),
+                                     [&](const FilterSuggestion& o)
+        {
             const SearchEntry& b = search.index[o.entry];
             return b.page == e.page && b.isPage == e.isPage && b.label == e.label;
         });
-        if(!twice)
+        if (!twice)
         {
             out.pushBack({-1, i, s});
         }
@@ -154,7 +161,7 @@ void filterIndexMatches(const za::Vector<za::String>& words, const za::Vector<za
 [[nodiscard]] int filterMatchesIn(int link, const za::Vector<FilterSuggestion>& matches)
 {
     int n = 0;
-    for(const FilterSuggestion& m : matches)
+    for (const FilterSuggestion& m : matches)
     {
         const SearchEntry& e = search.index[m.entry];
         n += (e.page == link && !e.isPage) || pageBelow(e.page, link) ? 1 : 0;
@@ -168,112 +175,112 @@ void filterIndexMatches(const za::Vector<za::String>& words, const za::Vector<za
 void applyFilter(int page, za::Vector<Item>& list)
 {
     const int mode = filterModeKey();
-    if(filterPanel.applied[page] == filterPanel.version && filterPanel.appliedBuild[page] == builds[page] &&
+    if (filterPanel.applied[page] == filterPanel.version && filterPanel.appliedBuild[page] == builds[page] &&
         filterPanel.appliedMode[page] == mode && filterPanel.appliedFolds[page] == folds.version)
     {
         return;
     }
-    // The mode changed since (Hide or Grey set from the console or a config, a headset session started or ended): no row
-    // kept shown for the cursor, which goes to the first row shown if its own is left out (menuvis3: the other mode's
-    // rows never shown greyed under Hide).
+    // The mode changed since (Hide or Grey set from the console or a config, a headset session started or ended): no
+    // row kept shown for the cursor, which goes to the first row shown if its own is left out (menuvis3: the other
+    // mode's rows never shown greyed under Hide).
     const bool modeChanged = filterPanel.appliedMode[page] != 0 && filterPanel.appliedMode[page] != mode;
-    if(modeChanged)
+    if (modeChanged)
     {
         filterPanel.keep[page] = 0;
     }
-    filterPanel.applied[page] = filterPanel.version;
+    filterPanel.applied[page]      = filterPanel.version;
     filterPanel.appliedBuild[page] = builds[page];
-    filterPanel.appliedMode[page] = mode;
+    filterPanel.appliedMode[page]  = mode;
     filterPanel.appliedFolds[page] = folds.version;
-    folds.applied[page] = -1; // (the folds marked again first: a match unfolded before stays so no longer)
+    folds.applied[page]            = -1; // (the folds marked again first: a match unfolded before stays so no longer)
     applyFolds(page, list);
 
-    // (A page all of the other mode, opened anyway (its link is hidden: a menu path, a board's button, Search): its rows
-    // shown greyed rather than an empty page. menuvis3.)
+    // (A page all of the other mode, opened anyway (its link is hidden: a menu path, a board's button, Search): its
+    // rows shown greyed rather than an empty page. menuvis3.)
     const bool allOther = !za::anyOf(list.begin(), list.end(), [](const Item& item) {
         return item.kind != Item::Header && item.kind != Item::Info && !footerRow(item) && !otherModeItem(item);
     });
     // (A world panel's own page shows its mode's rows alone, whatever Hide or Grey says: worldPanelPage.)
-    const bool hideOther = (vr_menu_other_mode.value != 0.f || worldPanelPage(page)) && !allOther;
+    const bool             hideOther = (vr_menu_other_mode.value != 0.f || worldPanelPage(page)) && !allOther;
     za::Vector<za::String> words;
     za::Vector<za::String> tokens;
-    const za::String phrase = filterPageKind(page) ? lowered(filterPanel.query[page].cStr()) : za::String{};
+    const za::String       phrase = filterPageKind(page) ? lowered(filterPanel.query[page].cStr()) : za::String{};
     splitQuery(phrase, words, tokens);
-    const bool filtering = !words.empty();
-    const int keep = filterPanel.keep[page] - 1;
-    const int n = static_cast<int>(list.size());
-    const auto shownByMode = [&](const Item& item) { return !hideOther || !otherModeItem(item); };
+    const bool                   filtering   = !words.empty();
+    const int                    keep        = filterPanel.keep[page] - 1;
+    const int                    n           = static_cast<int>(list.size());
+    const auto                   shownByMode = [&](const Item& item) { return !hideOther || !otherModeItem(item); };
     za::Vector<FilterSuggestion> matches; // (Search's index: built as the text is set, filterSetQuery)
-    if(filtering)
+    if (filtering)
     {
         filterIndexMatches(words, tokens, phrase, matches);
     }
-    for(int i = 0; i < n; i++)
+    for (int i = 0; i < n; i++)
     {
-        Item& item = list[i];
+        Item& item         = list[i];
         item.filterMatches = 0;
-        if(item.kind == Item::Header)
+        if (item.kind == Item::Header)
         {
             continue; // (below: by its section)
         }
         const bool link = item.kind == Item::Action && item.page >= 0 && item.page < pageCount && !item.actionArg;
-        if(filtering && link)
+        if (filtering && link)
         {
             item.filterMatches = filterMatchesIn(item.page, matches);
         }
-        const bool shown = shownByMode(item) &&
-                           (!filtering || item.filterMatches > 0 || filterRowScore(item, words, tokens, phrase) > filterMatch);
-        item.hidden = !shown && i != keep;
+        const bool shown = shownByMode(item) && (!filtering || item.filterMatches > 0 ||
+                                                 filterRowScore(item, words, tokens, phrase) > filterMatch);
+        item.hidden      = !shown && i != keep;
     }
     // A row of buttons: shown whole when one of them is.
-    for(int i = 0; i < n; i++)
+    for (int i = 0; i < n; i++)
     {
-        if(list[i].partOf > 0 && !list[i].hidden)
+        if (list[i].partOf > 0 && !list[i].hidden)
         {
             list[i - list[i].partOf].hidden = false;
         }
     }
-    for(int i = 0; i < n; i++)
+    for (int i = 0; i < n; i++)
     {
-        if(list[i].partOf > 0)
+        if (list[i].partOf > 0)
         {
             list[i].hidden = list[i - list[i].partOf].hidden;
         }
     }
     // Each header: its rows all shown when it matches; itself shown while one of its rows is.
-    for(int h = 0; h < n; h++)
+    for (int h = 0; h < n; h++)
     {
-        if(list[h].kind != Item::Header)
+        if (list[h].kind != Item::Header)
         {
             continue;
         }
         int end = h + 1;
-        while(end < n && list[end].kind != Item::Header)
+        while (end < n && list[end].kind != Item::Header)
         {
             end++;
         }
-        if(filtering && filterRowScore(list[h], words, tokens, phrase) > filterMatch)
+        if (filtering && filterRowScore(list[h], words, tokens, phrase) > filterMatch)
         {
-            for(int i = h + 1; i < end; i++)
+            for (int i = h + 1; i < end; i++)
             {
                 list[i].hidden = !shownByMode(list[i]) && i != keep;
             }
         }
         bool any = !filtering && !hideOther;
-        for(int i = h + 1; i < end && !any; i++)
+        for (int i = h + 1; i < end && !any; i++)
         {
             any = !list[i].hidden;
         }
         list[h].hidden = !any; // (never kept alone for the cursor: filterKeepCursor keeps rows, not headers)
     }
-    if(filtering)
+    if (filtering)
     {
-        for(Item& item : list)
+        for (Item& item : list)
         {
             item.folded = item.kind == Item::Header ? item.folded : item.folded && item.hidden;
         }
     }
-    if(int& cursor = ui().cursors[page]; modeChanged && cursor >= 0 && cursor < n && list[cursor].hidden)
+    if (int& cursor = ui().cursors[page]; modeChanged && cursor >= 0 && cursor < n && list[cursor].hidden)
     {
         cursor = firstSetting(list);
     }
@@ -285,65 +292,67 @@ void filterRefresh()
 {
     const int page = ui().page;
     const int mode = filterModeKey();
-    if(filterPanel.suggestPage == page && filterPanel.suggestVersion == filterPanel.version &&
+    if (filterPanel.suggestPage == page && filterPanel.suggestVersion == filterPanel.version &&
         filterPanel.suggestBuild == builds[page] && filterPanel.suggestMode == mode)
     {
         return;
     }
-    filterPanel.suggestPage = page;
+    filterPanel.suggestPage    = page;
     filterPanel.suggestVersion = filterPanel.version;
-    filterPanel.suggestBuild = builds[page];
-    filterPanel.suggestMode = mode;
+    filterPanel.suggestBuild   = builds[page];
+    filterPanel.suggestMode    = mode;
     filterPanel.suggestions.clear();
     filterPanel.here = filterPanel.matched = filterPanel.below = 0;
     za::Vector<za::String> words;
     za::Vector<za::String> tokens;
-    const za::String phrase = lowered(filterPanel.query[page].cStr());
+    const za::String       phrase = lowered(filterPanel.query[page].cStr());
     splitQuery(phrase, words, tokens);
-    if(words.empty() || !filterPageKind(page))
+    if (words.empty() || !filterPageKind(page))
     {
         return;
     }
     const za::Vector<Item>& list = menuPages.built[page];
-    for(int i = 0; i < static_cast<int>(list.size()); i++)
+    for (int i = 0; i < static_cast<int>(list.size()); i++)
     {
         const Item& item = list[i];
-        if(item.hidden || item.kind == Item::Header || !selectable(item) || !item.label || !item.label[0] || item.partOf > 0)
+        if (item.hidden || item.kind == Item::Header || !selectable(item) || !item.label || !item.label[0] ||
+            item.partOf > 0)
         {
             continue;
         }
         const float s = filterRowScore(item, words, tokens, phrase);
-        if(s > filterMatch)
+        if (s > filterMatch)
         {
             filterPanel.suggestions.pushBack({i, -1, s});
             filterPanel.here++;
             filterPanel.matched++;
         }
-        else if(item.filterMatches > 0) // (shown for what is in it: its matches are the suggestions below)
+        else if (item.filterMatches > 0) // (shown for what is in it: its matches are the suggestions below)
         {
             filterPanel.here++;
         }
     }
     za::Vector<FilterSuggestion> matches;
     filterIndexMatches(words, tokens, phrase, matches);
-    for(const FilterSuggestion& s : matches)
+    for (const FilterSuggestion& s : matches)
     {
         const SearchEntry& e = search.index[s.entry];
         // (a page linked from this one: its row here, matched above)
-        if(pageBelow(e.page, page) && !(e.isPage && homeOf(e.page) == page))
+        if (pageBelow(e.page, page) && !(e.isPage && homeOf(e.page) == page))
         {
             filterPanel.suggestions.pushBack(s);
             filterPanel.below++;
         }
     }
-    za::stableSort(filterPanel.suggestions.begin(), filterPanel.suggestions.end(),
-        [](const FilterSuggestion& a, const FilterSuggestion& b) { return a.score > b.score; });
+    za::stableSort(filterPanel.suggestions.begin(),
+                   filterPanel.suggestions.end(),
+                   [](const FilterSuggestion& a, const FilterSuggestion& b) { return a.score > b.score; });
 }
 
 // The page's text set: its rows marked again, the best row here selected (else the cursor kept on a row shown).
 void filterSetQuery(int page, const za::String& text)
 {
-    if(!text.empty() && search.index.empty())
+    if (!text.empty() && search.index.empty())
     {
         // (the pages below's rows: Search's index, built once; before the text's version, as the pages it builds are
         // marked again after with all of it: a submenu's row kept for its matches, applyFilter)
@@ -356,24 +365,24 @@ void filterSetQuery(int page, const za::String& text)
     ui().sliderGrab = false;
     closeDropDown();
     const za::Vector<Item>& list = items(page);
-    if(page != ui().page)
+    if (page != ui().page)
     {
         return;
     }
     filterRefresh();
     int& cursor = ui().cursors[page];
-    for(const FilterSuggestion& s : filterPanel.suggestions)
+    for (const FilterSuggestion& s : filterPanel.suggestions)
     {
-        if(s.row >= 0)
+        if (s.row >= 0)
         {
-            cursor = s.row;
+            cursor             = s.row;
             ui().scrolls[page] = 0; // (scrolled to show it as the page is drawn)
             return;
         }
     }
-    if(cursor >= static_cast<int>(list.size()) || list[cursor].hidden)
+    if (cursor >= static_cast<int>(list.size()) || list[cursor].hidden)
     {
-        cursor = firstSetting(list);
+        cursor             = firstSetting(list);
         ui().scrolls[page] = 0;
     }
 }
@@ -381,21 +390,21 @@ void filterSetQuery(int page, const za::String& text)
 // A letter typed into the box (keyBackspace: the last taken off; keyClear: the box emptied).
 void filterType(char ch)
 {
-    const int page = ui().page;
+    const int  page = ui().page;
     za::String text = filterPanel.query[page];
-    if(ch == keyBackspace)
+    if (ch == keyBackspace)
     {
-        if(textedit::key(text, filterPanel.edit[page], filterMaxQuery, K_BACKSPACE, true) != TEXTEDIT_CHANGED)
+        if (textedit::key(text, filterPanel.edit[page], filterMaxQuery, K_BACKSPACE, true) != TEXTEDIT_CHANGED)
         {
             return;
         }
     }
-    else if(ch == keyClear)
+    else if (ch == keyClear)
     {
-        text = za::String{};
+        text                   = za::String{};
         filterPanel.edit[page] = textedit::StringField{};
     }
-    else if(textedit::typeChar(text, filterPanel.edit[page], filterMaxQuery, ch) != TEXTEDIT_CHANGED)
+    else if (textedit::typeChar(text, filterPanel.edit[page], filterMaxQuery, ch) != TEXTEDIT_CHANGED)
     {
         return;
     }
@@ -406,27 +415,27 @@ void filterType(char ch)
 void filterFoldAll(bool fold)
 {
     const int page = ui().page;
-    if(!foldsOn(page))
+    if (!foldsOn(page))
     {
         return;
     }
     za::Vector<za::String> headers;
-    for(const Item& item : items(page))
+    for (const Item& item : items(page))
     {
-        if(item.kind == Item::Header && item.label && item.label[0])
+        if (item.kind == Item::Header && item.label && item.label[0])
         {
             headers.pushBack(za::String{item.label});
         }
     }
-    for(const za::String& h : headers)
+    for (const za::String& h : headers)
     {
         setFolded(page, h.cStr(), fold);
     }
-    const za::Vector<Item>& list = items(page);
-    int& cursor = ui().cursors[page];
-    if(fold && cursor < static_cast<int>(list.size()) && list[cursor].kind != Item::Header)
+    const za::Vector<Item>& list   = items(page);
+    int&                    cursor = ui().cursors[page];
+    if (fold && cursor < static_cast<int>(list.size()) && list[cursor].kind != Item::Header)
     {
-        if(const int h = headerOf(list, cursor); h >= 0)
+        if (const int h = headerOf(list, cursor); h >= 0)
         {
             cursor = h; // (its row folded away: on its section's header)
         }
@@ -438,10 +447,10 @@ void filterFoldAll(bool fold)
 void filterSetOtherMode(int hide)
 {
     Cvar_SetValueQuick(&vr_menu_other_mode, static_cast<float>(hide));
-    const int page = ui().page;
-    const za::Vector<Item>& list = items(page);
-    int& cursor = ui().cursors[page];
-    if(cursor >= static_cast<int>(list.size()) || list[cursor].hidden)
+    const int               page   = ui().page;
+    const za::Vector<Item>& list   = items(page);
+    int&                    cursor = ui().cursors[page];
+    if (cursor >= static_cast<int>(list.size()) || list[cursor].hidden)
     {
         cursor = firstSetting(list);
     }
@@ -452,19 +461,19 @@ void filterSetOtherMode(int hide)
 void filterOpen(int i)
 {
     filterRefresh();
-    if(i < 0 || i >= static_cast<int>(filterPanel.suggestions.size()))
+    if (i < 0 || i >= static_cast<int>(filterPanel.suggestions.size()))
     {
         return;
     }
     const FilterSuggestion s = filterPanel.suggestions[i];
-    if(s.row >= 0)
+    if (s.row >= 0)
     {
-        const int page = ui().page;
+        const int page     = ui().page;
         ui().cursors[page] = s.row;
-        ui().flashPage = page;
-        ui().flashRow = s.row;
-        ui().flashStart = realtime;
-        ui().flashCentre = true;
+        ui().flashPage     = page;
+        ui().flashRow      = s.row;
+        ui().flashStart    = realtime;
+        ui().flashCentre   = true;
         qvr::menuui::uiSound(qvr::menuui::UiSound::Select);
         return;
     }
@@ -478,33 +487,33 @@ void filterOpen(int i)
 [[nodiscard]] FilterLayout filterLayout()
 {
     FilterLayout f;
-    if(m_state != m_vr || !filterPageKind(ui().page))
+    if (m_state != m_vr || !filterPageKind(ui().page))
     {
         return f;
     }
-    const Layout l = layout();
+    const Layout    l = layout();
     drawtransform_t t;
     Draw_GetCanvasTransform(CANVAS_MENU, &t);
     float canvasLeft, canvasTop, cr, canvasBottom;
     Draw_GetTransformBounds(&t, &canvasLeft, &canvasTop, &cr, &canvasBottom);
-    f.k = za::fmax(1.f, -t.scale[1] * vid.guiheight / (t.scale[0] * vid.guiwidth));
+    f.k  = za::fmax(1.f, -t.scale[1] * vid.guiheight / (t.scale[0] * vid.guiwidth));
     f.x0 = static_cast<float>(midPos + 200) + 8.f; // (right of the scrollbar's box)
     // Beside the content column (menulayout3, his item 20), as the corner's other widgets.
-    if(float cx0, cx1, cy0, cy1; menuui::contentColumn(cx0, cx1, cy0, cy1))
+    if (float cx0, cx1, cy0, cy1; menuui::contentColumn(cx0, cx1, cy0, cy1))
     {
         f.x0 = za::fmax(f.x0, cx1 + CLAMP(0.f, vr_menu_column_gap.value, 64.f));
     }
     // As wide as the canvas leaves room for, up to twice its width; as tall as the rows' part of the menu (his item 13).
-    f.x1 = za::fmin(cr - 4.f, f.x0 + filterPanelMaxWidth);
-    f.top = za::fmax(static_cast<float>(l.listTop) - 4.f, menuui::statusBottom(f.x1) + 4.f);
+    f.x1     = za::fmin(cr - 4.f, f.x0 + filterPanelMaxWidth);
+    f.top    = za::fmax(static_cast<float>(l.listTop) - 4.f, menuui::statusBottom(f.x1) + 4.f);
     f.bottom = za::fmin(static_cast<float>(l.bottom) - 2.f, menuui::zoomButtonsTop() - 4.f);
     // Clear of the banner (the VR menu style's logo column, where it reaches the panel): narrower beside it while the
     // panel keeps its own width there, else above it.
     float bx0, bx1, by0, by1;
     (void)menuui::bannerColumnRect(bx0, bx1, by0, by1);
-    if(menuui::bannerColumnShown() && bx0 < f.x1 + 2.f && bx1 > f.x0 - 2.f && by1 > f.top && by0 < f.bottom)
+    if (menuui::bannerColumnShown() && bx0 < f.x1 + 2.f && bx1 > f.x0 - 2.f && by1 > f.top && by0 < f.bottom)
     {
-        if(bx0 - 4.f >= za::fmin(cr - 4.f, f.x0 + filterPanelWidth))
+        if (bx0 - 4.f >= za::fmin(cr - 4.f, f.x0 + filterPanelWidth))
         {
             f.x1 = bx0 - 4.f;
         }
@@ -513,14 +522,14 @@ void filterOpen(int i)
             f.bottom = za::fmin(f.bottom, by0 - 4.f);
         }
     }
-    f.boxY = f.top + 9.f + f.half / f.k;
-    f.countY = f.boxY + (f.half + 3.f) / f.k;
+    f.boxY    = f.top + 9.f + f.half / f.k;
+    f.countY  = f.boxY + (f.half + 3.f) / f.k;
     f.listTop = f.countY + 9.f;
-    f.modeY = f.bottom - 8.f;
-    f.foldY = f.modeY - 14.f;
-    f.modeX = f.x0 + 4.f + 5.f * 10.f + 2.f; // (after "Flat only:")
-    f.rows = CLAMP(0, static_cast<int>((f.foldY - 8.f - f.listTop) / filterSuggestHeight), filterSuggestMax);
-    f.shown = f.x1 - f.x0 >= filterPanelMinWidth && f.foldY - 8.f >= f.listTop;
+    f.modeY   = f.bottom - 8.f;
+    f.foldY   = f.modeY - 14.f;
+    f.modeX   = f.x0 + 4.f + 5.f * 10.f + 2.f; // (after "Flat only:")
+    f.rows    = CLAMP(0, static_cast<int>((f.foldY - 8.f - f.listTop) / filterSuggestHeight), filterSuggestMax);
+    f.shown   = f.x1 - f.x0 >= filterPanelMinWidth && f.foldY - 8.f >= f.listTop;
     return f;
 }
 
@@ -538,30 +547,30 @@ void filterOpen(int i)
 
 [[nodiscard]] int filterHitAt(const FilterLayout& f, float x, float y)
 {
-    if(!onFilterPanel(f, x, y))
+    if (!onFilterPanel(f, x, y))
     {
         return FilterNone;
     }
     const float boxHalf = (f.half + 1.f) / f.k;
-    if(za::fabs(y - f.boxY) <= boxHalf)
+    if (za::fabs(y - f.boxY) <= boxHalf)
     {
         return !filterPanel.query[ui().page].empty() && x >= f.x1 - 14.f ? FilterClear : FilterBox;
     }
-    if(y >= f.listTop && f.rows > 0)
+    if (y >= f.listTop && f.rows > 0)
     {
         const int i = static_cast<int>((y - f.listTop) / filterSuggestHeight);
-        if(i < f.rows && i < static_cast<int>(filterPanel.suggestions.size()))
+        if (i < f.rows && i < static_cast<int>(filterPanel.suggestions.size()))
         {
             return FilterSuggest + i;
         }
     }
     const float buttonHalf = 6.5f / f.k;
-    const float mid = (f.x0 + f.x1) * 0.5f;
-    if(za::fabs(y - f.foldY) <= buttonHalf)
+    const float mid        = (f.x0 + f.x1) * 0.5f;
+    if (za::fabs(y - f.foldY) <= buttonHalf)
     {
         return x < mid ? FilterExpand : FilterCollapse;
     }
-    if(za::fabs(y - f.modeY) <= buttonHalf && x >= f.modeX)
+    if (za::fabs(y - f.modeY) <= buttonHalf && x >= f.modeX)
     {
         return x < (f.modeX + f.x1 - 4.f) * 0.5f ? FilterGrey : FilterHide;
     }
@@ -572,21 +581,28 @@ void filterOpen(int i)
 void filterTextEnd(float x, float y, float size, float width, const char* text, bool white)
 {
     const int fit = q_max(static_cast<int>(width / size), 0);
-    const int n = static_cast<int>(strlen(text));
-    if(n <= fit)
+    const int n   = static_cast<int>(strlen(text));
+    if (n <= fit)
     {
         searchText(x, y, size, width, text, white);
         return;
     }
-    for(int i = 0; i < fit; i++)
+    for (int i = 0; i < fit; i++)
     {
         const char c = i < 2 ? '.' : text[n - fit + i];
         Draw_CharacterEx(x + size * static_cast<float>(i), y, size, size, white ? c : (c | 128));
     }
 }
 
-void drawFilterButton(const menupaint::Painter& p, const FilterLayout& f, float x0, float x1, float yc, const char* label,
-    bool hot, bool chosen, bool enabled)
+void drawFilterButton(const menupaint::Painter& p,
+                      const FilterLayout&       f,
+                      float                     x0,
+                      float                     x1,
+                      float                     yc,
+                      const char*               label,
+                      bool                      hot,
+                      bool                      chosen,
+                      bool                      enabled)
 {
     namespace colors = menupaint::colors;
     const float half = 5.5f;
@@ -594,7 +610,7 @@ void drawFilterButton(const menupaint::Painter& p, const FilterLayout& f, float 
     p.rounded(x0 + 1.f, x1 - 1.f, yc, half - 1.f, 2.f, hot && enabled ? colors::buttonHover : colors::boxFill);
     const float w = 6.f * static_cast<float>(strlen(label));
     searchText((x0 + x1 - w) * 0.5f, yc - 3.f, 6.f, x1 - x0 - 2.f, label, enabled && (hot || chosen));
-    if(chosen)
+    if (chosen)
     {
         p.rect(x0 + 5.f, x1 - 5.f, yc + (half - 1.8f) / f.k, 0.6f, colors::fill);
     }
@@ -602,13 +618,13 @@ void drawFilterButton(const menupaint::Painter& p, const FilterLayout& f, float 
 
 void drawFilterPanel()
 {
-    const FilterLayout f = filterLayout();
-    const int page = ui().page;
-    filterPanel.shown = f.shown;
-    filterPanel.shownPage = page;
-    if(!f.shown)
+    const FilterLayout f    = filterLayout();
+    const int          page = ui().page;
+    filterPanel.shown       = f.shown;
+    filterPanel.shownPage   = page;
+    if (!f.shown)
     {
-        if(page >= 0 && page < pageCount && !filterPanel.query[page].empty())
+        if (page >= 0 && page < pageCount && !filterPanel.query[page].empty())
         {
             filterPanel.query[page] = za::String{}; // (no room for it now: the page whole again)
             filterPanel.version++;
@@ -617,22 +633,22 @@ void drawFilterPanel()
     }
     filterRefresh();
     const menupaint::Painter p;
-    namespace colors = menupaint::colors;
-    const za::String& query = filterPanel.query[page];
-    const float width = f.x1 - f.x0;
-    const float mid = (f.top + f.bottom) * 0.5f;
-    const float halfAll = (f.bottom - f.top) * 0.5f * f.k;
+    namespace colors          = menupaint::colors;
+    const za::String& query   = filterPanel.query[page];
+    const float       width   = f.x1 - f.x0;
+    const float       mid     = (f.top + f.bottom) * 0.5f;
+    const float       halfAll = (f.bottom - f.top) * 0.5f * f.k;
     p.rounded(f.x0, f.x1, mid, halfAll, 4.f, colors::boxBorder);
     p.rounded(f.x0 + 1.f, f.x1 - 1.f, mid, halfAll - 1.f, 3.f, colors::boxFill);
     searchText(f.x0 + 4.f, f.top + 3.f, 6.f, width - 8.f, "Filter this page", false);
 
     // The text box: what is typed (its end, if it is long) and a cursor; an x to clear it.
-    const int hover = filterPanel.hover;
+    const int  hover  = filterPanel.hover;
     const bool boxLit = hover == FilterBox || filterPanel.padKeyboard;
     p.rounded(f.x0 + 3.f, f.x1 - 3.f, f.boxY, f.half, 3.f, boxLit ? colors::highlightEdge : colors::boxBorder);
     p.rounded(f.x0 + 4.f, f.x1 - 4.f, f.boxY, f.half - 1.f, 2.f, colors::track);
     const float textWidth = width - 8.f - 8.f - 12.f;
-    if(query.empty())
+    if (query.empty())
     {
         searchText(f.x0 + 7.f, f.boxY - 3.5f, 7.f, textWidth, "Type to filter...", false);
     }
@@ -644,11 +660,11 @@ void drawFilterPanel()
 
     // How many match; the suggestions, the best lit.
     char count[64];
-    if(query.empty())
+    if (query.empty())
     {
         q_snprintf(count, sizeof(count), "Titles, cvars and help");
     }
-    else if(filterPanel.here + filterPanel.below == 0)
+    else if (filterPanel.here + filterPanel.below == 0)
     {
         q_snprintf(count, sizeof(count), "No match");
     }
@@ -658,24 +674,24 @@ void drawFilterPanel()
     }
     searchText(f.x0 + 5.f, f.countY, 5.f, width - 10.f, count, false);
     const int n = q_min(f.rows, static_cast<int>(filterPanel.suggestions.size()));
-    for(int i = 0; i < n; i++)
+    for (int i = 0; i < n; i++)
     {
-        const FilterSuggestion& s = filterPanel.suggestions[i];
-        const float y = f.listTop + filterSuggestHeight * static_cast<float>(i);
-        const float yc = y + filterSuggestHeight * 0.5f - 0.5f;
-        const bool hot = hover == FilterSuggest + i;
-        if(i == 0)
+        const FilterSuggestion& s   = filterPanel.suggestions[i];
+        const float             y   = f.listTop + filterSuggestHeight * static_cast<float>(i);
+        const float             yc  = y + filterSuggestHeight * 0.5f - 0.5f;
+        const bool              hot = hover == FilterSuggest + i;
+        if (i == 0)
         {
             p.rounded(f.x0 + 3.f, f.x1 - 3.f, yc, 6.8f * f.k, 2.f, colors::highlightEdge); // (the most relevant)
             p.rounded(f.x0 + 4.f, f.x1 - 4.f, yc, 6.8f * f.k - 1.f, 2.f, hot ? colors::buttonHover : colors::boxFill);
         }
-        else if(hot)
+        else if (hot)
         {
             p.rounded(f.x0 + 3.f, f.x1 - 3.f, yc, 6.8f * f.k, 2.f, colors::buttonHover);
         }
-        char name[80];
+        char        name[80];
         const char* where = "on this page";
-        if(s.row >= 0)
+        if (s.row >= 0)
         {
             q_snprintf(name, sizeof(name), "%s", rowLabel(menuPages.built[page][s.row]));
         }
@@ -692,10 +708,9 @@ void drawFilterPanel()
     // Expand All, Collapse All; the other mode's rows.
     const bool folding = foldsOn(page);
     drawFilterButton(p, f, f.x0 + 4.f, (f.x0 + f.x1) * 0.5f - 1.5f, f.foldY, "Expand all", hover == FilterExpand, false, folding);
-    drawFilterButton(p, f, (f.x0 + f.x1) * 0.5f + 1.5f, f.x1 - 4.f, f.foldY, "Collapse all", hover == FilterCollapse, false,
-        folding);
+    drawFilterButton(p, f, (f.x0 + f.x1) * 0.5f + 1.5f, f.x1 - 4.f, f.foldY, "Collapse all", hover == FilterCollapse, false, folding);
     searchText(f.x0 + 5.f, f.modeY - 2.5f, 5.f, f.modeX - f.x0 - 6.f, vrActive() ? "Flat only:" : "VR only:", false);
-    const bool hide = vr_menu_other_mode.value != 0.f;
+    const bool  hide  = vr_menu_other_mode.value != 0.f;
     const float split = (f.modeX + f.x1 - 4.f) * 0.5f;
     drawFilterButton(p, f, f.modeX, split - 1.5f, f.modeY, "Grey", hover == FilterGrey, !hide, true);
     drawFilterButton(p, f, split + 1.5f, f.x1 - 4.f, f.modeY, "Hide", hover == FilterHide, hide, true);
@@ -708,10 +723,10 @@ void drawFilterPanel()
 // The laser or the mouse over the panel: its part under it lit (true: on the panel, the rows left alone).
 bool filterMouse(float x, float y)
 {
-    const FilterLayout f = filterLayout();
-    const int was = filterPanel.hover;
-    filterPanel.hover = filterHitAt(f, x, y);
-    if(filterPanel.hover != was && filterPanel.hover != FilterNone && ui_mouse_sound.value)
+    const FilterLayout f   = filterLayout();
+    const int          was = filterPanel.hover;
+    filterPanel.hover      = filterHitAt(f, x, y);
+    if (filterPanel.hover != was && filterPanel.hover != FilterNone && ui_mouse_sound.value)
     {
         qvr::menuui::uiSound(qvr::menuui::UiSound::Move);
     }
@@ -722,7 +737,7 @@ bool filterMouse(float x, float y)
 void filterPress(int hit)
 {
     const int page = ui().page;
-    switch(hit)
+    switch (hit)
     {
         case FilterBox:
             filterPanel.padKeyboard = !filterPanel.padKeyboard;
@@ -732,12 +747,20 @@ void filterPress(int hit)
             filterSetQuery(page, za::String{});
             qvr::menuui::uiSound(qvr::menuui::UiSound::Adjust);
             break;
-        case FilterExpand: filterFoldAll(false); break;
-        case FilterCollapse: filterFoldAll(true); break;
-        case FilterGrey: filterSetOtherMode(0); break;
-        case FilterHide: filterSetOtherMode(1); break;
+        case FilterExpand:
+            filterFoldAll(false);
+            break;
+        case FilterCollapse:
+            filterFoldAll(true);
+            break;
+        case FilterGrey:
+            filterSetOtherMode(0);
+            break;
+        case FilterHide:
+            filterSetOtherMode(1);
+            break;
         default:
-            if(hit >= FilterSuggest)
+            if (hit >= FilterSuggest)
             {
                 filterOpen(hit - FilterSuggest);
             }
@@ -751,52 +774,54 @@ void filterPress(int hit)
 bool filterKey(int key)
 {
     const int page = ui().page;
-    if(!filterActive())
+    if (!filterActive())
     {
         return false;
     }
-    if(key == K_MOUSE1)
+    if (key == K_MOUSE1)
     {
         const FilterLayout f = filterLayout();
-        if(!onFilterPanel(f, m_mousex, m_mousey))
+        if (!onFilterPanel(f, m_mousex, m_mousey))
         {
             return false;
         }
         const int hit = filterHitAt(f, m_mousex, m_mousey);
-        if(hit == FilterBox && !filterPanel.query[page].empty())
+        if (hit == FilterBox && !filterPanel.query[page].empty())
         {
             textedit::mouseDown(filterPanel.query[page], filterPanel.edit[page], filterMaxQuery, m_mousex, m_mousey);
         }
         filterPress(hit);
         return true;
     }
-    if(!filterPanel.query[page].empty())
+    if (!filterPanel.query[page].empty())
     {
         // The box's editing keys (textedit): Home, End, Delete, Shift's and Ctrl's (Left and Right alone: the rows').
         za::String text = filterPanel.query[page];
-        const int r = key == K_BACKSPACE ? TEXTEDIT_IGNORED
-                                         : textedit::key(text, filterPanel.edit[page], filterMaxQuery, key, false);
-        if(r == TEXTEDIT_CHANGED)
+        const int  r    = key == K_BACKSPACE ? TEXTEDIT_IGNORED
+                                             : textedit::key(text, filterPanel.edit[page], filterMaxQuery, key, false);
+        if (r == TEXTEDIT_CHANGED)
         {
             filterSetQuery(page, text);
         }
-        if(r != TEXTEDIT_IGNORED)
+        if (r != TEXTEDIT_IGNORED)
         {
             return true;
         }
     }
-    if(key == K_XBUTTON)
+    if (key == K_XBUTTON)
     {
         filterPress(FilterBox);
         return true;
     }
-    if(filterPanel.query[page].empty())
+    if (filterPanel.query[page].empty())
     {
         return false;
     }
-    switch(key)
+    switch (key)
     {
-        case K_BACKSPACE: filterType(keyBackspace); return true;
+        case K_BACKSPACE:
+            filterType(keyBackspace);
+            return true;
         case K_ESCAPE:
             filterSetQuery(page, za::String{});
             qvr::menuui::uiSound(qvr::menuui::UiSound::Adjust);
@@ -804,13 +829,14 @@ bool filterKey(int key)
         case K_ENTER:
         case K_KP_ENTER:
             filterRefresh();
-            if(filterPanel.matched == 0 && !filterPanel.suggestions.empty())
+            if (filterPanel.matched == 0 && !filterPanel.suggestions.empty())
             {
                 filterOpen(0);
                 return true;
             }
             return false;
-        default: return false;
+        default:
+            return false;
     }
 }
 
@@ -821,12 +847,12 @@ bool filterKeepCursor(const za::Vector<Item>& list, int cursor)
     const int page = ui().page;
     // (a header never: shown only with a row of its section; the cursor on one when nothing is shown, as firstSetting
     // leaves it, kept the stray "Calibration" header, his item 5 of 2026-11-30)
-    if(cursor < 0 || cursor >= static_cast<int>(list.size()) || !list[cursor].hidden || list[cursor].kind == Item::Header ||
-        filterPanel.keep[page] == cursor + 1)
+    if (cursor < 0 || cursor >= static_cast<int>(list.size()) || !list[cursor].hidden ||
+        list[cursor].kind == Item::Header || filterPanel.keep[page] == cursor + 1)
     {
         return false;
     }
-    filterPanel.keep[page] = cursor + 1;
+    filterPanel.keep[page]    = cursor + 1;
     filterPanel.applied[page] = 0; // (marked again at the next items())
     return true;
 }
@@ -842,7 +868,7 @@ bool filterKeepCursor(const za::Vector<Item>& list, int cursor)
 void filterCommand(const char* text)
 {
     const int page = ui().page;
-    if(!filterPageKind(page))
+    if (!filterPageKind(page))
     {
         Con_Printf("menu_vr filter: no filter panel on %s\n", pages[page].title);
         return;
@@ -850,12 +876,12 @@ void filterCommand(const char* text)
     filterSetQuery(page, za::String{text ? text : ""});
     filterRefresh();
     int shown = 0;
-    for(const Item& item : items(page))
+    for (const Item& item : items(page))
     {
         shown += !item.hidden && item.kind != Item::Header;
     }
     const char* best = "";
-    if(!filterPanel.suggestions.empty())
+    if (!filterPanel.suggestions.empty())
     {
         const FilterSuggestion& s = filterPanel.suggestions[0];
         best = s.row >= 0 ? rowLabel(menuPages.built[page][s.row]) : search.index[s.entry].label.cStr();

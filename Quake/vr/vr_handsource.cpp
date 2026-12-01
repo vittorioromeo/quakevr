@@ -14,7 +14,7 @@ namespace
 
 struct HandMark
 {
-    Source source{Source::Tracked};
+    Source      source{Source::Tracked};
     const char* why{"controller"};
 };
 
@@ -50,20 +50,24 @@ struct HandSourceSeat
 
 void beginFrame(bool tracked)
 {
-    for(int h = 0; h < HAND_COUNT; h++)
+    for (int h = 0; h < HAND_COUNT; h++)
     {
-        if(vr_handsource_debug.value != 0.f &&
+        if (vr_handsource_debug.value != 0.f &&
             (hsrc().marks[h].source != hsrc().printed[h].source || hsrc().marks[h].why != hsrc().printed[h].why))
         {
-            Con_Printf("handsource: %s hand %s (%s)%s\n", h == HAND_MAIN ? "main" : "off", name(hsrc().marks[h].source),
-                hsrc().marks[h].why, gestures(h) ? "" : ": no gestures");
+            Con_Printf("handsource: %s hand %s (%s)%s\n",
+                       h == HAND_MAIN ? "main" : "off",
+                       name(hsrc().marks[h].source),
+                       hsrc().marks[h].why,
+                       gestures(h) ? "" : ": no gestures");
         }
         hsrc().printed[h] = hsrc().marks[h];
         hsrc().passing[h] = false;
-        hsrc().guards[h] = false;
-        hsrc().twoFist = false;
-        hsrc().marks[h] = tracked ? HandMark{Source::Tracked, "controller"} : HandMark{Source::Synthesized, "flat-screen pose"};
-        if(vr_handsource_force.value != 0.f)
+        hsrc().guards[h]  = false;
+        hsrc().twoFist    = false;
+        hsrc().marks[h]   = tracked ? HandMark{Source::Tracked, "controller"}
+                                    : HandMark{Source::Synthesized, "flat-screen pose"};
+        if (vr_handsource_force.value != 0.f)
         {
             hsrc().marks[h] = HandMark{Source::Synthesized, "forced (vr_handsource_force)"};
         }
@@ -72,7 +76,7 @@ void beginFrame(bool tracked)
 
 void mark(int h, Source s, const char* why)
 {
-    if(validHand(h) && static_cast<int>(s) >= static_cast<int>(hsrc().marks[h].source))
+    if (validHand(h) && static_cast<int>(s) >= static_cast<int>(hsrc().marks[h].source))
     {
         hsrc().marks[h] = HandMark{s, why};
     }
@@ -96,39 +100,39 @@ bool gestures(int h)
 za::U16 moveBits()
 {
     za::U16 bits = 0;
-    if(!gestures(HAND_OFF))
+    if (!gestures(HAND_OFF))
     {
         bits |= 1; // QC VR_HANDSYNTH_OFF
     }
-    if(!gestures(HAND_MAIN))
+    if (!gestures(HAND_MAIN))
     {
         bits |= 2; // VR_HANDSYNTH_MAIN
     }
-    if(source(HAND_OFF) == Source::Action)
+    if (source(HAND_OFF) == Source::Action)
     {
         bits |= 4; // VR_HANDACTION_OFF
     }
-    if(source(HAND_MAIN) == Source::Action)
+    if (source(HAND_MAIN) == Source::Action)
     {
         bits |= 8; // VR_HANDACTION_MAIN
     }
-    if(hsrc().passing[HAND_OFF])
+    if (hsrc().passing[HAND_OFF])
     {
         bits |= 16; // VR_HANDPASS_OFF
     }
-    if(hsrc().passing[HAND_MAIN])
+    if (hsrc().passing[HAND_MAIN])
     {
         bits |= 32; // VR_HANDPASS_MAIN
     }
-    if(hsrc().guards[HAND_OFF])
+    if (hsrc().guards[HAND_OFF])
     {
         bits |= 64; // VR_HANDGUARD_OFF
     }
-    if(hsrc().guards[HAND_MAIN])
+    if (hsrc().guards[HAND_MAIN])
     {
         bits |= 128; // VR_HANDGUARD_MAIN
     }
-    if(hsrc().twoFist && source(HAND_MAIN) == Source::Action)
+    if (hsrc().twoFist && source(HAND_MAIN) == Source::Action)
     {
         bits |= 256; // VR_HANDTWOFIST
     }
@@ -142,7 +146,7 @@ void twoFisted()
 
 void passBodies(int h)
 {
-    if(validHand(h))
+    if (validHand(h))
     {
         hsrc().passing[h] = true;
     }
@@ -150,7 +154,7 @@ void passBodies(int h)
 
 void guarding(int h)
 {
-    if(validHand(h))
+    if (validHand(h))
     {
         hsrc().guards[h] = true;
     }
@@ -158,11 +162,14 @@ void guarding(int h)
 
 const char* name(Source s)
 {
-    switch(s)
+    switch (s)
     {
-    case Source::Tracked: return "tracked";
-    case Source::Synthesized: return "synthesized";
-    case Source::Action: return "action";
+        case Source::Tracked:
+            return "tracked";
+        case Source::Synthesized:
+            return "synthesized";
+        case Source::Action:
+            return "action";
     }
     return "?";
 }

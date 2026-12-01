@@ -31,19 +31,19 @@
 namespace qvr::agarms
 {
 
-inline constexpr int numBones = 6;   // right upper arm, forearm, hand; left upper arm, forearm, hand
+inline constexpr int numBones  = 6;  // right upper arm, forearm, hand; left upper arm, forearm, hand
 inline constexpr int blockRows = 26; // the instance's arm rows after its bones' kicks (vr_animsmooth.cpp, RigArm)
 
 // What a model's rig tells (vr_hitreact.cpp's armed rig row for it).
 struct Spec
 {
-    int kind{0};                // its row (0 the grunt, 1 the enforcer)
-    int upper[2]{-1, -1};       // the rig's bones, right then left
-    int fore[2]{-1, -1};
-    int chest{-1};
+    int       kind{0};          // its row (0 the grunt, 1 the enforcer)
+    int       upper[2]{-1, -1}; // the rig's bones, right then left
+    int       fore[2]{-1, -1};
+    int       chest{-1};
     glm::quat gunRot{1.f, 0.f, 0.f, 0.f}; // the rest pose's gun (x its barrel, z up): the hands' grip frames' turn
-    // Each hand's grip frame's turn (right, left): gunRot, or a frame carried from another row's model through the hands'
-    // shared vertices (ArmedRig::handFrom: AD's death guard and crossbow knight, one body; adrigs)
+    // Each hand's grip frame's turn (right, left): gunRot, or a frame carried from another row's model through the
+    // hands' shared vertices (ArmedRig::handFrom: AD's death guard and crossbow knight, one body; adrigs)
     glm::quat gripRot[2]{glm::quat{1.f, 0.f, 0.f, 0.f}, glm::quat{1.f, 0.f, 0.f, 0.f}};
     bool (*isGun)(const void* row, int v){nullptr}; // its hidden gun's vertices (never an arm's)
     const void* row{nullptr};
@@ -54,44 +54,46 @@ struct Spec
     // elbow bends as that body's arm would bend for the same goal from its shoulder refS (this model's rest space; its
     // upper arm refLu, forearm refLf). refLu 0: none.
     glm::vec3 refS[2]{glm::vec3{0.f}, glm::vec3{0.f}};
-    float refLu[2]{0.f, 0.f};
-    float refLf[2]{0.f, 0.f};
+    float     refLu[2]{0.f, 0.f};
+    float     refLf[2]{0.f, 0.f};
 };
 
 // A hand's goal: where its grip frame goes (model space), or a point it reaches for.
 enum class Goal : int
 {
-    None = 0,  // hanging free by its side
+    None  = 0, // hanging free by its side
     Frame = 1, // its grip frame to `frame` (a weapon's, a second grip's)
     Point = 2, // its grip to `frame.pos`, the fist pointing from its shoulder (a punch, a guard)
 };
 
 struct Targets
 {
-    Goal goal[2]{Goal::None, Goal::None};
-    rigpose::Rigid weapon[2];  // Frame: the weapon's entity frame wanted (model space); Point: .pos the fist's point
-    rigpose::Rigid offset[2];  // Frame: the hand's grip frame to its weapon's (the Grip Editor's offsets)
-    bool second{false};        // the off hand on the right weapon's second grip (its first Grip hotspot):
-    rigpose::Rigid secondAt;   // ... its grip frame there, in the right weapon's frame
-    bool cup{false};           // the off hand under and round the right hand (a Cup hotspot)
-    // The pose keys' off hand (agpose GripPos/GripTurn, LPos/LTurn; agent/offhand), when `offKeyed`: on the right weapon
-    // (its second grip, a cup) its grip frame moved by gripOff.pos and turned by gripOff.rot about its grip point, both in
-    // the weapon's frame; hanging free, its grip frame moved by freeOff.pos and turned by freeOff.rot about its grip point
-    // (model space). Not keyed: as before, exactly.
-    bool offKeyed{false};
+    Goal           goal[2]{Goal::None, Goal::None};
+    rigpose::Rigid weapon[2];     // Frame: the weapon's entity frame wanted (model space); Point: .pos the fist's point
+    rigpose::Rigid offset[2];     // Frame: the hand's grip frame to its weapon's (the Grip Editor's offsets)
+    bool           second{false}; // the off hand on the right weapon's second grip (its first Grip hotspot):
+    rigpose::Rigid secondAt;      // ... its grip frame there, in the right weapon's frame
+    bool           cup{false};    // the off hand under and round the right hand (a Cup hotspot)
+    // The pose keys' off hand (agpose GripPos/GripTurn, LPos/LTurn; agent/offhand), when `offKeyed`: on the right
+    // weapon (its second grip, a cup) its grip frame moved by gripOff.pos and turned by gripOff.rot about its grip
+    // point, both in the weapon's frame; hanging free, its grip frame moved by freeOff.pos and turned by freeOff.rot
+    // about its grip point (model space). Not keyed: as before, exactly.
+    bool           offKeyed{false};
     rigpose::Rigid gripOff;
     rigpose::Rigid freeOff;
     // The off hand reaching a Point goal (its own target) turned at the wrist, about its grip point (model space; laid on as
     // solved): the dazzle shield's bare hand (QC VR_AGP_Shield, the free hand's turn in the off-hand block). Identity: none.
     glm::quat pointTurn{1.f, 0.f, 0.f, 0.f};
-    // The pose key's Off Hand On the Gun (agpose::OffGun, chosen; QC's off-hand block): with the second grip out of reach
-    // (a take's lowest, a gun pushed out) the off hand cups the right hand instead of letting go.
+    // The pose key's Off Hand On the Gun (agpose::OffGun, chosen; QC's off-hand block): with the second grip out of
+    // reach (a take's lowest, a gun pushed out) the off hand cups the right hand instead of letting go.
     bool keyGun{false};
-    bool reaching{false};      // the right hand reaching for a weapon lying (QC VR_AGP_REACH): eased in as it nears (vr_agarms_reach_ease)
-    glm::vec3 pole[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // an elbow's pole wanted (model space; its length the share): a strike's (agent/agstrike)
+    bool reaching{
+        false}; // the right hand reaching for a weapon lying (QC VR_AGP_REACH): eased in as it nears (vr_agarms_reach_ease)
+    glm::vec3 pole[2]{glm::vec3{0.f},
+                      glm::vec3{0.f}}; // an elbow's pole wanted (model space; its length the share): a strike's (agent/agstrike)
     // The Rig Studio's animations (vr_rigseq.cpp): a hand's motion (rest -> now: its forearm bone's) given, its goal's
     // place ignored (its weapon still drawn on it as the goal holds it); the arm's IK onto it as onto any goal.
-    bool fk[2]{false, false};
+    bool           fk[2]{false, false};
     rigpose::Rigid fkHand[2];
     // The IK stretch (agpose::stretch of its kind and pose class; QC sends it): how far both arms may lengthen to reach
     // their goals (1 none). Eased per entity (stretchEase): a change of class never pops.
@@ -104,29 +106,30 @@ struct Targets
 // Where the hands put their weapons (model space): drawn there.
 struct Placed
 {
-    bool on[2]{false, false};
+    bool           on[2]{false, false};
     rigpose::Rigid weapon[2];
-    bool held2{false}; // the off hand on the second grip (else free)
-    float slid{0.f};   // ... slid back along the weapon from it, out of its reach (units)
+    bool           held2{false}; // the off hand on the second grip (else free)
+    float          slid{0.f};    // ... slid back along the weapon from it, out of its reach (units)
     bool cupped{false}; // the off hand cupping the right hand (a Cup, or the key's On the Gun past the second grip's reach)
     // The arms as solved (model space; the Pose Studio's handles): each hand's grip frame, elbow and shoulder; the chest.
     rigpose::Rigid hand[2];
-    glm::vec3 elbow[2]{glm::vec3{0.f}, glm::vec3{0.f}};
-    glm::vec3 shoulder[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    glm::vec3      elbow[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    glm::vec3      shoulder[2]{glm::vec3{0.f}, glm::vec3{0.f}};
     rigpose::Rigid chest;
     // What held each hand off its goal this frame (the Pose Studio names it): its wrist brought into reach (units), its
     // hand pushed out of the body (units), turned back at its wrist's most (degrees); its elbow off its pole (degrees)
     // and why (Limit).
-    float reach[2]{0.f, 0.f};
-    float pushed[2]{0.f, 0.f};
-    float wrist[2]{0.f, 0.f};
-    float poleOff[2]{0.f, 0.f};
-    int poleWhy[2]{0, 0};
+    float     reach[2]{0.f, 0.f};
+    float     pushed[2]{0.f, 0.f};
+    float     wrist[2]{0.f, 0.f};
+    float     poleOff[2]{0.f, 0.f};
+    int       poleWhy[2]{0, 0};
     glm::vec3 clavicle[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // each clavicle's pivot (model space; vr_agarms_clavicle)
-    // The arm's bones as solved (rest -> now, model space): its upper arm, forearm and hand (the authored rig's arms are
-    // laid on these within its limits: vr_rig2_game.cpp).
+    // The arm's bones as solved (rest -> now, model space): its upper arm, forearm and hand (the authored rig's arms
+    // are laid on these within its limits: vr_rig2_game.cpp).
     rigpose::Rigid upperM[2], foreM[2], handM[2];
-    glm::vec3 wristAt[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // each wrist as solved (model space): the dazzle shield's head clearance turns the hand about it
+    glm::vec3 wristAt[2]{glm::vec3{0.f},
+                         glm::vec3{0.f}}; // each wrist as solved (model space): the dazzle shield's head clearance turns the hand about it
     // The IK stretch used by each arm (its upper arm and forearm lengthened alike; 1 none: in reach) and the most it
     // could (Targets::stretch eased). The bones above take the rest joints to the stretched ones: the upper arm the
     // shoulder (its elbow at the stretched length along it), the forearm the elbow, the hand the wrist.
@@ -139,16 +142,16 @@ struct Placed
     float retargetMoved{0.f};
 };
 
-// The Rig Studio's: an armed model's shoulder whose upper arm is rig bone `bone` (its pivot the shoulder): its side, its
-// chest bone, its clavicle's pivot and the shoulder joint (rest), the shoulder's cone's axis (rest chest space), the
-// limits (degrees) and whether the IK keeps them. False: not an armed model's upper arm (or its skin not made yet).
+// The Rig Studio's: an armed model's shoulder whose upper arm is rig bone `bone` (its pivot the shoulder): its side,
+// its chest bone, its clavicle's pivot and the shoulder joint (rest), the shoulder's cone's axis (rest chest space),
+// the limits (degrees) and whether the IK keeps them. False: not an armed model's upper arm (or its skin not made yet).
 struct ShoulderInfo
 {
-    int side{0};
-    int chest{-1};
+    int       side{0};
+    int       chest{-1};
     glm::vec3 clavicle{0.f}, shoulder{0.f}, axis{0.f, 0.f, -1.f};
-    float cone{0.f}, twist{0.f};
-    bool on{false};
+    float     cone{0.f}, twist{0.f};
+    bool      on{false};
 };
 bool shoulderLimits(const qmodel_t* model, int bone, ShoulderInfo& out);
 
@@ -168,31 +171,49 @@ enum Limit : int
 // from the bones' first. False: no arm skin on this model (all zero).
 bool restRow(const qmodel_t* model, const aliashdr_t* hdr, const ragdoll::Rig& rig, const Spec& spec, int v, glm::vec4& out);
 
-// relinkArms: `e`'s arms solved now onto `t` (posed: its bones as drawn; kick: their hit reactions, or null), its weapons
-// drawn on its hands. False: no skin (then the old way).
-bool solve(const entity_t* e, const aliashdr_t* hdr, const ragdoll::Rig& rig, const Spec& spec, const rigpose::Rigid* posed,
-    const rigpose::Rigid* kick, const Targets& t, Placed& out);
+// relinkArms: `e`'s arms solved now onto `t` (posed: its bones as drawn; kick: their hit reactions, or null), its
+// weapons drawn on its hands. False: no skin (then the old way).
+bool solve(const entity_t*       e,
+           const aliashdr_t*     hdr,
+           const ragdoll::Rig&   rig,
+           const Spec&           spec,
+           const rigpose::Rigid* posed,
+           const rigpose::Rigid* kick,
+           const Targets&        t,
+           Placed&               out);
 
-// vr_agarms_jobs: a frame's solves on the job threads, all on the main thread but the solves themselves. batchBegin, then
-// for each armed humanoid batchQueue (its state gathered now; `posed` and `kick` kept by the caller until it is taken):
-// a ticket, or -1 (solve it in place now: batching off, a debug mode, the batch full); batchRun runs every queued solve
-// (on the pool); batchTake each ticket's result (solve's: false none), in any order; batchEnd. The results are the same
-// as solve's, bit for bit.
-void batchBegin();
-[[nodiscard]] int batchQueue(const entity_t* e, const aliashdr_t* hdr, const ragdoll::Rig& rig, const Spec& spec,
-    const rigpose::Rigid* posed, const rigpose::Rigid* kick, const Targets& t);
-void batchRun();
-bool batchTake(int ticket, Placed& out);
-void batchEnd();
+// vr_agarms_jobs: a frame's solves on the job threads, all on the main thread but the solves themselves. batchBegin,
+// then for each armed humanoid batchQueue (its state gathered now; `posed` and `kick` kept by the caller until it is
+// taken): a ticket, or -1 (solve it in place now: batching off, a debug mode, the batch full); batchRun runs every
+// queued solve (on the pool); batchTake each ticket's result (solve's: false none), in any order; batchEnd. The results
+// are the same as solve's, bit for bit.
+void              batchBegin();
+[[nodiscard]] int batchQueue(const entity_t*       e,
+                             const aliashdr_t*     hdr,
+                             const ragdoll::Rig&   rig,
+                             const Spec&           spec,
+                             const rigpose::Rigid* posed,
+                             const rigpose::Rigid* kick,
+                             const Targets&        t);
+void              batchRun();
+bool              batchTake(int ticket, Placed& out);
+void              batchEnd();
 
 // vr_agarms_lod (Graphics > Performance): instead of solve, `e`'s last solve reused this frame (true; `out` placed as
 // solve's) when it is far (past vr_agarms_lod_near from the view) and not its turn: solved every vr_agarms_lod_far
-// frames in the eyes' views (vr_agarms_lod_margin round them), every vr_agarms_lod_unseen out of them. Its arms ride its
-// chest as drawn now, a held weapon its target (its turn the server's: the shots' drawn line) with its hand. False (solve
-// it): near, `exact` (a hit reaction, the studios' subject), measured (the glitch finder, the Live tape, ik tags), its
-// targets' shape changed (a hand taking or letting go), never solved, or its turn.
-bool lodReuse(const entity_t* e, const aliashdr_t* hdr, const ragdoll::Rig& rig, const Spec& spec, const rigpose::Rigid* posed,
-    const rigpose::Rigid* kick, const Targets& t, bool exact, Placed& out);
+// frames in the eyes' views (vr_agarms_lod_margin round them), every vr_agarms_lod_unseen out of them. Its arms ride
+// its chest as drawn now, a held weapon its target (its turn the server's: the shots' drawn line) with its hand. False
+// (solve it): near, `exact` (a hit reaction, the studios' subject), measured (the glitch finder, the Live tape, ik
+// tags), its targets' shape changed (a hand taking or letting go), never solved, or its turn.
+bool lodReuse(const entity_t*       e,
+              const aliashdr_t*     hdr,
+              const ragdoll::Rig&   rig,
+              const Spec&           spec,
+              const rigpose::Rigid* posed,
+              const rigpose::Rigid* kick,
+              const Targets&        t,
+              bool                  exact,
+              Placed&               out);
 
 // Whether `e` is drawn with posed arms now (solved this frame, or easing back to its animation's).
 [[nodiscard]] bool active(const entity_t* e);
@@ -209,40 +230,43 @@ bool drawnHead(int num, glm::vec3& out);
 // on its weapons, not the animation's), eased as they were. False (left as given): not one of them, or not posed lately.
 bool drawnArmBone(int num, const qmodel_t* model, const ragdoll::Rig& rig, int bone, glm::quat& rot, glm::vec3& pos);
 
-// That ragdoll's hand `side` (0 right) on its forearm as it was drawn when the ragdoll was made (rest model space; a rig
-// with no hand bone: its weapon is drawn by it on the forearm, vr_hitreact.cpp ragdollProps). False: none.
+// That ragdoll's hand `side` (0 right) on its forearm as it was drawn when the ragdoll was made (rest model space; a
+// rig with no hand bone: its weapon is drawn by it on the forearm, vr_hitreact.cpp ragdollProps). False: none.
 bool ragdollWrist(int num, const qmodel_t* model, int side, rigpose::Rigid& out);
 
 
 // kickInstance: `e`'s arm rows (blockRows, the poses' units), its model's skin's. False: none (its rest data has no skin).
 bool rows(const entity_t* e, const aliashdr_t* hdr, glm::vec4* out);
 
-// A ragdoll's weapon on its hand (a stagger, a fall): its hand's grip frame (rest, model units) and the rig bone its hand
-// is on. False: none.
+// A ragdoll's weapon on its hand (a stagger, a fall): its hand's grip frame (rest, model units) and the rig bone its
+// hand is on. False: none.
 bool ragdollGrip(const qmodel_t* model, int side, rigpose::Rigid& grip, int& bone);
 
 // The disarm volumes' (vr_disarmhull.cpp): arm `side`'s vertices (the model's) by part, as its skin weighs them on its
-// chain (0 the upper arm, 1 the forearm, 2 the hand): part 0 its hand (from halfway through the wrist's blend on), 1 its
-// forearm (nearer the forearm's line than the upper arm's, up to the wholly hand's: the two overlap at the wrist), 2 its
-// upper arm's top (the tests: in neither). False: no skin made yet.
+// chain (0 the upper arm, 1 the forearm, 2 the hand): part 0 its hand (from halfway through the wrist's blend on), 1
+// its forearm (nearer the forearm's line than the upper arm's, up to the wholly hand's: the two overlap at the wrist),
+// 2 its upper arm's top (the tests: in neither). False: no skin made yet.
 bool armPart(const qmodel_t* model, int side, int part, const za::Vector<int>*& verts);
 
 // vr_agrunt_ragweapon_check: hand `side`'s vertices (wholly its hand's), the model's rest places (every vertex's) and
 // the hand's grip frame at rest (model units), as the posed arms hold a weapon in it. False: none.
-bool handSkin(const qmodel_t* model, int side, const za::Vector<int>*& verts, const za::Vector<glm::vec3>*& rest,
-    rigpose::Rigid& grip);
+bool handSkin(const qmodel_t*               model,
+              int                           side,
+              const za::Vector<int>*&       verts,
+              const za::Vector<glm::vec3>*& rest,
+              rigpose::Rigid&               grip);
 
 // vr_agrunt_grip_fit: kind `kind`'s hand `side` at rest (its model's skin, made once one was drawn): its own frame (x
-// from the wrist to the hand's middle, y its elbow's hinge square to that) and its grip frame's turn (the rest weapon's),
-// model space. False: no such kind drawn yet.
+// from the wrist to the hand's middle, y its elbow's hinge square to that) and its grip frame's turn (the rest
+// weapon's), model space. False: no such kind drawn yet.
 bool restHand(int kind, int side, glm::quat& hand, glm::quat& grip);
 
 // vr_agrunt_ik_err with vr_agarms 1: the arm numbers under vr_agrunt_ik_tag.
 void clearErr();
 void printErr();
 // Tag `tag`'s reach numbers since the last clearErr (adposekind's key check): the right and left hands' grips most off
-// their goals and the off hand most off its second grip (units); `by` (two, may be null): each most's way, where the wrist
-// was brought less its goal (model space); false: nothing counted under it.
+// their goals and the off hand most off its second grip (units); `by` (two, may be null): each most's way, where the
+// wrist was brought less its goal (model space); false: nothing counted under it.
 bool reachErr(int tag, float& missR, float& missL, float& second, glm::vec3* by = nullptr);
 
 void registerCommands();
@@ -254,7 +278,7 @@ void hashMessage(const void* bytes, int n);
 // The Pose Studio's Live tape (vr_poselive.hpp): `ent`'s state here (its eases, its last frame's) as bytes, its length
 // returned (0: none); and put back (a length of 0: dropped).
 inline constexpr int stateBytes = 1024;
-int saveState(int ent, unsigned char* out);
-void loadState(int ent, const unsigned char* in, int len);
+int                  saveState(int ent, unsigned char* out);
+void                 loadState(int ent, const unsigned char* in, int len);
 
 } // namespace qvr::agarms

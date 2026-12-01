@@ -69,7 +69,7 @@ constexpr int settingsVersion = 68;
 
 // Every slot's values, from quakevr/data/props.txt (registerCvars), with the player's changes over them (the config's
 // vr_prop_<key>_NN lines): stand-ins, not cvars.
-cvar_t standIns[numSlots * numKeys]{};
+cvar_t                            standIns[numSlots * numKeys]{};
 DataTable<Key, numSlots, numKeys> slots{standIns};
 
 
@@ -83,15 +83,21 @@ DataTable<Key, numSlots, numKeys> slots{standIns};
 struct NameHash
 {
     using is_transparent = void;
-    [[nodiscard]] za::SizeT operator()(za::StringView s) const { return ankerl::unordered_dense::hash<za::StringView>{}(s); }
+    [[nodiscard]] za::SizeT operator()(za::StringView s) const
+    {
+        return ankerl::unordered_dense::hash<za::StringView>{}(s);
+    }
 };
 struct NameEqual
 {
     using is_transparent = void;
-    [[nodiscard]] bool operator()(za::StringView a, za::StringView b) const { return a == b; }
+    [[nodiscard]] bool operator()(za::StringView a, za::StringView b) const
+    {
+        return a == b;
+    }
 };
 ankerl::unordered_dense::map<za::String, int, NameHash, NameEqual> slotCache;
-ankerl::unordered_dense::map<const qmodel_t*, int> modelSlotCache;
+ankerl::unordered_dense::map<const qmodel_t*, int>                 modelSlotCache;
 
 // Which of the models drawn at their own sizes a model is (ownScale): Quake's grenades, the rocket and the nails in
 // flight.
@@ -107,21 +113,22 @@ enum class Own : za::U8
 // Which of them the model `name` is.
 [[nodiscard]] Own ownOf(const char* name)
 {
-    if(!name)
+    if (!name)
     {
         return Own::None;
     }
     // The nails in flight (vr_nail_scale): Quake's, Dissolution of Eternity's lava nails and, AD support, AD's.
-    if(!ZA_STRCMP(name, "progs/spike.mdl") || !ZA_STRCMP(name, "progs/s_spike.mdl") || !ZA_STRCMP(name, "progs/lspike.mdl") ||
-        !ZA_STRCMP(name, "progs/proj_ng.mdl") || !ZA_STRCMP(name, "progs/proj_ngred.mdl") || !ZA_STRCMP(name, "progs/proj_sng.mdl"))
+    if (!ZA_STRCMP(name, "progs/spike.mdl") || !ZA_STRCMP(name, "progs/s_spike.mdl") ||
+        !ZA_STRCMP(name, "progs/lspike.mdl") || !ZA_STRCMP(name, "progs/proj_ng.mdl") ||
+        !ZA_STRCMP(name, "progs/proj_ngred.mdl") || !ZA_STRCMP(name, "progs/proj_sng.mdl"))
     {
         return Own::Nail;
     }
-    if(!ZA_STRCMP(name, "progs/proxbomb.mdl"))
+    if (!ZA_STRCMP(name, "progs/proxbomb.mdl"))
     {
         return Own::Prox;
     }
-    if(!ZA_STRCMP(name, "progs/grenade.mdl") || !ZA_STRCMP(name, "progs/mervup.mdl"))
+    if (!ZA_STRCMP(name, "progs/grenade.mdl") || !ZA_STRCMP(name, "progs/mervup.mdl"))
     {
         return Own::Grenade;
     }
@@ -134,7 +141,7 @@ za::Array<Own, numSlots> slotOwn{};
 
 void findSlotOwn()
 {
-    for(int slot = 0; slot < numSlots; slot++)
+    for (int slot = 0; slot < numSlots; slot++)
     {
         slotOwn[static_cast<za::SizeT>(slot)] = ownOf(cvarAt(slot, Key::ID).string);
     }
@@ -158,11 +165,11 @@ void clearSlotCaches()
 void onChanged(cvar_t* var)
 {
     generation++;
-    if((vr_debug_carry.value || developer.value) && host_initialized)
+    if ((vr_debug_carry.value || developer.value) && host_initialized)
     {
         Con_Printf("props: %s %s (generation %u, frame %d)\n", var->name, var->string, generation, host_framecount);
     }
-    if(slots.keyOf(var) == static_cast<int>(Key::ID))
+    if (slots.keyOf(var) == static_cast<int>(Key::ID))
     {
         clearSlotCaches();
     }
@@ -175,7 +182,7 @@ void onChanged(cvar_t* var)
 
 void resetSlot(int slot)
 {
-    for(int key = 0; key < numKeys; key++)
+    for (int key = 0; key < numKeys; key++)
     {
         cvar_t& var = cvarAt(slot, static_cast<Key>(key));
         Cvar_SetQuick(&var, var.default_string);
@@ -185,7 +192,7 @@ void resetSlot(int slot)
 // The configs are read before anything asks for a slot.
 void migrate()
 {
-    if(vr_props_version.value < settingsVersion)
+    if (vr_props_version.value < settingsVersion)
     {
         Cvar_SetValueQuick(&vr_props_version, settingsVersion);
     }
@@ -194,13 +201,13 @@ void migrate()
 // A setting at a key's own default (as numbers when both are): untouched by its config.
 [[nodiscard]] bool atKeyDefault(int slot, int key)
 {
-    const char* s = cvarAt(slot, static_cast<Key>(key)).string;
-    const char* d = slots.keyDefault(key);
-    char* endS;
-    char* endD;
+    const char*  s = cvarAt(slot, static_cast<Key>(key)).string;
+    const char*  d = slots.keyDefault(key);
+    char*        endS;
+    char*        endD;
     const double x = strtod(s, &endS);
     const double y = strtod(d, &endD);
-    if(endS != s && !*endS && endD != d && !*endD)
+    if (endS != s && !*endS && endD != d && !*endD)
     {
         return za::fabs(x - y) < 1e-6;
     }
@@ -237,20 +244,20 @@ constexpr int squatterMovedVersion = 201;
 struct Chosen
 {
     za::Array<za::String, numKeys> value;
-    za::Array<bool, numKeys> set{};
+    za::Array<bool, numKeys>       set{};
 };
 
 [[nodiscard]] Chosen chosenIn(int slot)
 {
     Chosen c;
-    for(int key = 0; key < numKeys; key++)
+    for (int key = 0; key < numKeys; key++)
     {
-        c.set[static_cast<za::SizeT>(key)] = key != static_cast<int>(Key::ID) && !atKeyDefault(slot, key);
+        c.set[static_cast<za::SizeT>(key)]   = key != static_cast<int>(Key::ID) && !atKeyDefault(slot, key);
         c.value[static_cast<za::SizeT>(key)] = cvarAt(slot, static_cast<Key>(key)).string;
     }
-    if(c.set[static_cast<za::SizeT>(Key::GripMode)])
+    if (c.set[static_cast<za::SizeT>(Key::GripMode)])
     {
-        for(const Key key : {Key::GripX, Key::GripY, Key::GripZ, Key::GripPitch, Key::GripYaw, Key::GripRoll})
+        for (const Key key : {Key::GripX, Key::GripY, Key::GripZ, Key::GripPitch, Key::GripYaw, Key::GripRoll})
         {
             c.set[static_cast<za::SizeT>(key)] = true;
         }
@@ -261,9 +268,10 @@ struct Chosen
 // The other slot holding `model` that the menu or a hand gave it (a free slot's defaults; -1: none).
 [[nodiscard]] int otherSlotOf(int shipped, const char* model)
 {
-    for(int other = 0; other < numSlots; other++)
+    for (int other = 0; other < numSlots; other++)
     {
-        if(other != shipped && !ZA_STRCMP(cvarAt(other, Key::ID).string, model) && freeId(cvarAt(other, Key::ID).default_string))
+        if (other != shipped && !ZA_STRCMP(cvarAt(other, Key::ID).string, model) &&
+            freeId(cvarAt(other, Key::ID).default_string))
         {
             return other;
         }
@@ -274,9 +282,9 @@ struct Chosen
 int setChosen(int slot, const Chosen& c)
 {
     int n = 0;
-    for(int key = 0; key < numKeys; key++)
+    for (int key = 0; key < numKeys; key++)
     {
-        if(c.set[static_cast<za::SizeT>(key)])
+        if (c.set[static_cast<za::SizeT>(key)])
         {
             Cvar_SetQuick(&cvarAt(slot, static_cast<Key>(key)), c.value[static_cast<za::SizeT>(key)].cStr());
             n++;
@@ -289,36 +297,38 @@ int setChosen(int slot, const Chosen& c)
 // (or the first free one), the shipped slot takes its defaults and the values chosen for its model in that other slot.
 void moveSquatter(const ShippedSlot& s)
 {
-    const za::String model = cvarAt(s.slot, Key::ID).default_string;
+    const za::String model         = cvarAt(s.slot, Key::ID).default_string;
     const za::String squatterModel = cvarAt(s.slot, Key::ID).string;
-    const int other = otherSlotOf(s.slot, model.cStr());
-    int to = other;
-    for(int slot = 0; slot < numSlots && to < 0; slot++)
+    const int        other         = otherSlotOf(s.slot, model.cStr());
+    int              to            = other;
+    for (int slot = 0; slot < numSlots && to < 0; slot++)
     {
-        if(slot != s.slot && freeId(cvarAt(slot, Key::ID).string) && freeId(cvarAt(slot, Key::ID).default_string))
+        if (slot != s.slot && freeId(cvarAt(slot, Key::ID).string) && freeId(cvarAt(slot, Key::ID).default_string))
         {
             to = slot;
         }
     }
-    if(to < 0)
+    if (to < 0)
     {
-        Con_DPrintf("props: slot %d is %s's, no free slot to move it to: %s keeps its settings elsewhere\n", s.slot,
-            squatterModel.cStr(), model.cStr());
+        Con_DPrintf("props: slot %d is %s's, no free slot to move it to: %s keeps its settings elsewhere\n",
+                    s.slot,
+                    squatterModel.cStr(),
+                    model.cStr());
         return;
     }
     za::Array<za::String, numKeys> squatter;
-    for(int key = 0; key < numKeys; key++)
+    for (int key = 0; key < numKeys; key++)
     {
         squatter[static_cast<za::SizeT>(key)] = cvarAt(s.slot, static_cast<Key>(key)).string;
     }
     Chosen chosen;
-    if(other >= 0)
+    if (other >= 0)
     {
         chosen = chosenIn(other);
     }
     resetSlot(s.slot);
     const int kept = setChosen(s.slot, chosen);
-    for(int key = 0; key < numKeys; key++)
+    for (int key = 0; key < numKeys; key++)
     {
         Cvar_SetQuick(&cvarAt(to, static_cast<Key>(key)), squatter[static_cast<za::SizeT>(key)].cStr());
     }
@@ -330,20 +340,20 @@ void moveSquatter(const ShippedSlot& s)
 
 void takeShippedSlots(int fromConfigVersion)
 {
-    for(const ShippedSlot& s : shippedSlots)
+    for (const ShippedSlot& s : shippedSlots)
     {
         cvar_t& id = cvarAt(s.slot, Key::ID);
-        if(!freeId(id.string) && ZA_STRCMP(id.string, id.default_string) != 0)
+        if (!freeId(id.string) && ZA_STRCMP(id.string, id.default_string) != 0)
         {
             // Another model's (claimed by the config): before 201 it was kept there, and the shipped model claimed
             // another slot with the keys' defaults. (A slot shipped later moves it at its own version.)
-            if(fromConfigVersion < s.version || fromConfigVersion < squatterMovedVersion)
+            if (fromConfigVersion < s.version || fromConfigVersion < squatterMovedVersion)
             {
                 moveSquatter(s);
             }
             continue;
         }
-        if(fromConfigVersion >= s.version)
+        if (fromConfigVersion >= s.version)
         {
             continue;
         }
@@ -351,27 +361,30 @@ void takeShippedSlots(int fromConfigVersion)
         // The model claimed by another slot before (by a hand or the menu): the values chosen there move here, that
         // slot freed, so this one is found.
         const int other = otherSlotOf(s.slot, model.cStr());
-        Chosen chosen;
-        if(other >= 0)
+        Chosen    chosen;
+        if (other >= 0)
         {
             chosen = chosenIn(other);
         }
         // The slot: each setting the config left at its key's default takes the slot's own (a free slot: all of them).
-        for(int key = 0; key < numKeys; key++)
+        for (int key = 0; key < numKeys; key++)
         {
-            if(key == static_cast<int>(Key::ID) || atKeyDefault(s.slot, key))
+            if (key == static_cast<int>(Key::ID) || atKeyDefault(s.slot, key))
             {
                 cvar_t& var = cvarAt(s.slot, static_cast<Key>(key));
                 Cvar_SetQuick(&var, var.default_string);
             }
         }
         const int kept = setChosen(s.slot, chosen);
-        if(other >= 0)
+        if (other >= 0)
         {
             resetSlot(other);
         }
-        Con_DPrintf("props: slot %d (%s) takes its shipped defaults (%d values chosen in slot %d)\n", s.slot, model.cStr(),
-            kept, other);
+        Con_DPrintf("props: slot %d (%s) takes its shipped defaults (%d values chosen in slot %d)\n",
+                    s.slot,
+                    model.cStr(),
+                    kept,
+                    other);
     }
 }
 
@@ -379,17 +392,17 @@ void registerCvars()
 {
     // Every slot's values from quakevr/data/props.txt (the defaults; the config's lines go over them).
     const DataFileSpec spec{"data/props.txt", "prop", "vr_props.inc", numSlots, keyNames};
-    if(!slots.load(spec, "vr_prop_", onChanged))
+    if (!slots.load(spec, "vr_prop_", onChanged))
     {
         Con_Printf("\x02No %s in the game folder: every held object's settings are 0 (reinstall the game)\n", spec.path);
     }
     // The grenade pouch's turn in the hand (vr_grip.cpp) places a held grenade as these settings do: its changes count
     // as theirs, so that the drawn grenade is placed again at once too (vr_held.cpp), not at its next take.
-    for(cvar_t* var : {&vr_grenade_pouch_hold_pitch, &vr_grenade_pouch_hold_yaw, &vr_grenade_pouch_hold_roll})
+    for (cvar_t* var : {&vr_grenade_pouch_hold_pitch, &vr_grenade_pouch_hold_yaw, &vr_grenade_pouch_hold_roll})
     {
         Cvar_SetCallback(var, [](cvar_t*) { generation++; });
     }
-    for(int key = 0; key < numKeys; key++)
+    for (int key = 0; key < numKeys; key++)
     {
         keyDefaultValues[key] = static_cast<float>(atof(slots.keyDefault(key)));
     }
@@ -414,7 +427,7 @@ za::Span<cvar_t> standIns()
 int slotsUsed()
 {
     int n = 0;
-    for(int slot = 0; slot < numSlots; slot++)
+    for (int slot = 0; slot < numSlots; slot++)
     {
         const char* id = cvarAt(slot, Key::ID).string;
         n += id[0] && ZA_STRCMP(id, "-1") != 0;
@@ -424,19 +437,19 @@ int slotsUsed()
 
 int slotForModel(const char* model)
 {
-    if(!model || !model[0])
+    if (!model || !model[0])
     {
         return -1;
     }
     migrate();
-    if(const auto it = slotCache.find(za::StringView{model}); it != slotCache.end())
+    if (const auto it = slotCache.find(za::StringView{model}); it != slotCache.end())
     {
         return it->second;
     }
     int found = -1;
-    for(int slot = 0; slot < numSlots; slot++)
+    for (int slot = 0; slot < numSlots; slot++)
     {
-        if(!ZA_STRCMP(cvarAt(slot, Key::ID).string, model))
+        if (!ZA_STRCMP(cvarAt(slot, Key::ID).string, model))
         {
             found = slot;
             break;
@@ -448,12 +461,12 @@ int slotForModel(const char* model)
 
 int slotForModel(const qmodel_t* model)
 {
-    if(!model)
+    if (!model)
     {
         return -1;
     }
     migrate();
-    if(const auto it = modelSlotCache.find(model); it != modelSlotCache.end())
+    if (const auto it = modelSlotCache.find(model); it != modelSlotCache.end())
     {
         return it->second;
     }
@@ -480,12 +493,12 @@ unsigned settingsGeneration()
 
 float value(int slot, Key key)
 {
-    if(slot < 0 || slot >= numSlots)
+    if (slot < 0 || slot >= numSlots)
     {
         return keyDefaultValues[static_cast<int>(key)];
     }
     const float v = cvarAt(slot, key).value;
-    if(key == Key::Mass && v < 0.f)
+    if (key == Key::Mass && v < 0.f)
     {
         return box3d::headPropMass(cvarAt(slot, Key::ID).string); // (-1: a monster's head, its ragdoll's share)
     }
@@ -510,16 +523,17 @@ namespace
 [[nodiscard]] Own ownOf(const qmodel_t* model)
 {
     const modelmeta::ModelMetadata& m = modelmeta::get(model);
-    if(m.is(modelmeta::Id::Proxbomb))
+    if (m.is(modelmeta::Id::Proxbomb))
     {
         return Own::Prox;
     }
-    if(m.is(modelmeta::Id::Grenade) || m.is(modelmeta::Id::Mervup))
+    if (m.is(modelmeta::Id::Grenade) || m.is(modelmeta::Id::Mervup))
     {
         return Own::Grenade;
     }
-    if(m.is(modelmeta::Id::Spike) || m.is(modelmeta::Id::SSpike) || m.is(modelmeta::Id::Lspike) ||
-        m.is(modelmeta::Id::AdProjNg) || m.is(modelmeta::Id::AdProjNgRed) || m.is(modelmeta::Id::AdProjSng)) // (AD support: AD's)
+    if (m.is(modelmeta::Id::Spike) || m.is(modelmeta::Id::SSpike) || m.is(modelmeta::Id::Lspike) ||
+        m.is(modelmeta::Id::AdProjNg) || m.is(modelmeta::Id::AdProjNgRed) ||
+        m.is(modelmeta::Id::AdProjSng)) // (AD support: AD's)
     {
         return Own::Nail;
     }
@@ -531,13 +545,18 @@ namespace
 // until 2026-10-12: a slot's is kept by slot, a model's by modelmeta.)
 [[nodiscard]] float ownScale(Own own)
 {
-    switch(own)
+    switch (own)
     {
-        case Own::Prox: return za::clamp(vr_prox_scale.value, 0.2f, 2.f);
-        case Own::Grenade: return za::clamp(vr_grenade_scale.value, 0.25f, 2.f);
-        case Own::Rocket: return za::clamp(vr_rocket_scale.value, 0.25f, 2.f);
-        case Own::Nail: return za::clamp(vr_nail_scale.value, 0.25f, 2.f);
-        default: return 1.f;
+        case Own::Prox:
+            return za::clamp(vr_prox_scale.value, 0.2f, 2.f);
+        case Own::Grenade:
+            return za::clamp(vr_grenade_scale.value, 0.25f, 2.f);
+        case Own::Rocket:
+            return za::clamp(vr_rocket_scale.value, 0.25f, 2.f);
+        case Own::Nail:
+            return za::clamp(vr_nail_scale.value, 0.25f, 2.f);
+        default:
+            return 1.f;
     }
 }
 
@@ -551,7 +570,7 @@ float size(int slot)
 
 float drawnSize(const qmodel_t* model)
 {
-    if(!model || (model->type != mod_alias && model->type != mod_brush) ||
+    if (!model || (model->type != mod_alias && model->type != mod_brush) ||
         !((cl.protocolflags & PRFL_QUAKEVR) || (sv.active && (sv.protocolflags & PRFL_QUAKEVR))))
     {
         return 1.f;
@@ -564,7 +583,7 @@ float drawnSize(const qmodel_t* model)
 
 bool lengthKey(Key key)
 {
-    switch(key)
+    switch (key)
     {
         case Key::ComX:
         case Key::ComY:
@@ -576,8 +595,10 @@ bool lengthKey(Key key)
         case Key::ButtY:
         case Key::ButtZ:
         case Key::HandleFrom:
-        case Key::HandleTo: return true;
-        default: return false;
+        case Key::HandleTo:
+            return true;
+        default:
+            return false;
     }
 }
 
@@ -596,34 +617,34 @@ cvar_t* cvar(int slot, Key key)
 struct RecentName
 {
     char name[32]{};
-    Key key{Key::Count};
+    Key  key{Key::Count};
 };
 RecentName recentNames[4];
-int recentNamesNext = 0;
+int        recentNamesNext = 0;
 
 Key keyByName(const char* name)
 {
     // The last few names asked (QC's propvalue: the same literals every frame, "forcegrab" for every prop in a force
     // grab's reach), by their text; else the keys' names in turn.
-    for(const RecentName& r : recentNames)
+    for (const RecentName& r : recentNames)
     {
-        if(r.name[0] && !ZA_STRCMP(r.name, name))
+        if (r.name[0] && !ZA_STRCMP(r.name, name))
         {
             return r.key;
         }
     }
     Key found = Key::Count;
-    for(int key = 0; key < numKeys; key++)
+    for (int key = 0; key < numKeys; key++)
     {
-        if(!q_strcasecmp(keyNames[key], name))
+        if (!q_strcasecmp(keyNames[key], name))
         {
             found = static_cast<Key>(key);
             break;
         }
     }
-    if(ZA_STRLEN(name) < sizeof(recentNames[0].name))
+    if (ZA_STRLEN(name) < sizeof(recentNames[0].name))
     {
-        RecentName& r = recentNames[recentNamesNext];
+        RecentName& r   = recentNames[recentNamesNext];
         recentNamesNext = (recentNamesNext + 1) % static_cast<int>(sizeof(recentNames) / sizeof(recentNames[0]));
         q_strlcpy(r.name, name, sizeof(r.name));
         r.key = found;
@@ -633,17 +654,17 @@ Key keyByName(const char* name)
 
 int claimSlot(const char* model)
 {
-    if(!model || !model[0])
+    if (!model || !model[0])
     {
         return -1;
     }
-    if(const int slot = slotForModel(model); slot >= 0)
+    if (const int slot = slotForModel(model); slot >= 0)
     {
         return slot;
     }
-    for(int slot = 0; slot < numSlots; slot++)
+    for (int slot = 0; slot < numSlots; slot++)
     {
-        if(freeId(cvarAt(slot, Key::ID).string))
+        if (freeId(cvarAt(slot, Key::ID).string))
         {
             resetSlot(slot); // (a free slot's other keys at their defaults)
             Cvar_SetQuick(&cvarAt(slot, Key::ID), model);
@@ -652,19 +673,19 @@ int claimSlot(const char* model)
     }
     // None free: a slot the menu gave another model that was never changed (its page opened, nothing set: every key at
     // its default) is given to this one. (Opening the pages with weapons in hand claims a slot for each.)
-    for(int slot = 0; slot < numSlots; slot++)
+    for (int slot = 0; slot < numSlots; slot++)
     {
-        if(!freeId(cvarAt(slot, Key::ID).default_string))
+        if (!freeId(cvarAt(slot, Key::ID).default_string))
         {
             continue; // a shipped prop's
         }
         bool untouched = true;
-        for(int key = 0; key < numKeys && untouched; key++)
+        for (int key = 0; key < numKeys && untouched; key++)
         {
             const cvar_t& var = cvarAt(slot, static_cast<Key>(key));
-            untouched = static_cast<Key>(key) == Key::ID || !ZA_STRCMP(var.string, var.default_string);
+            untouched         = static_cast<Key>(key) == Key::ID || !ZA_STRCMP(var.string, var.default_string);
         }
-        if(untouched)
+        if (untouched)
         {
             Cvar_SetQuick(&cvarAt(slot, Key::ID), model);
             return slot;
@@ -675,7 +696,7 @@ int claimSlot(const char* model)
 
 bool weightKey(Key key)
 {
-    switch(key)
+    switch (key)
     {
         case Key::Mass:
         case Key::Inertia:
@@ -693,8 +714,10 @@ bool weightKey(Key key)
         case Key::MeleeDamage:
         case Key::ThrowDamage:
         case Key::SpinAlign:
-        case Key::MassScale: return true;
-        default: return false;
+        case Key::MassScale:
+            return true;
+        default:
+            return false;
     }
 }
 
@@ -709,28 +732,28 @@ namespace
 
 void resetSlotToDefaults(int slot, Part part)
 {
-    if(slot < 0 || slot >= numSlots)
+    if (slot < 0 || slot >= numSlots)
     {
         return;
     }
     // A slot the menu gave a model keeps it (its defaults are a free slot's: every key at the key's default).
     const za::String id = cvarAt(slot, Key::ID).string;
-    if(part == Part::All)
+    if (part == Part::All)
     {
         resetSlot(slot);
     }
     else
     {
-        for(int key = 0; key < numKeys; key++)
+        for (int key = 0; key < numKeys; key++)
         {
-            if(static_cast<Key>(key) != Key::ID && inPart(static_cast<Key>(key), part))
+            if (static_cast<Key>(key) != Key::ID && inPart(static_cast<Key>(key), part))
             {
                 cvar_t& var = cvarAt(slot, static_cast<Key>(key));
                 Cvar_SetQuick(&var, var.default_string);
             }
         }
     }
-    if(freeId(cvarAt(slot, Key::ID).string))
+    if (freeId(cvarAt(slot, Key::ID).string))
     {
         Cvar_SetQuick(&cvarAt(slot, Key::ID), id.cStr());
     }
@@ -738,17 +761,21 @@ void resetSlotToDefaults(int slot, Part part)
 
 void printSlot(int slot, Part part)
 {
-    if(slot < 0 || slot >= numSlots)
+    if (slot < 0 || slot >= numSlots)
     {
         return;
     }
-    Con_Printf("// %s (slot %d, vr_prop_*_%02d): the settings changed from quakevr/data/props.txt, as lines of its block "
-               "\"prop %d\"\n",
-        cvarAt(slot, Key::ID).string, slot, slot + 1, slot);
-    for(int key = 0; key < numKeys; key++)
+    Con_Printf(
+        "// %s (slot %d, vr_prop_*_%02d): the settings changed from quakevr/data/props.txt, as lines of its block "
+        "\"prop %d\"\n",
+        cvarAt(slot, Key::ID).string,
+        slot,
+        slot + 1,
+        slot);
+    for (int key = 0; key < numKeys; key++)
     {
         const cvar_t& var = cvarAt(slot, static_cast<Key>(key));
-        if(inPart(static_cast<Key>(key), part) && ZA_STRCMP(var.string, var.default_string) != 0)
+        if (inPart(static_cast<Key>(key), part) && ZA_STRCMP(var.string, var.default_string) != 0)
         {
             Con_Printf("    %s \"%s\" // was \"%s\"\n", keyNames[key], var.string, var.default_string);
         }
@@ -758,14 +785,18 @@ void printSlot(int slot, Part part)
 void heads_f()
 {
     int n = 0;
-    for(int slot = 0; slot < numSlots; slot++)
+    for (int slot = 0; slot < numSlots; slot++)
     {
         const char* id = cvarAt(slot, Key::ID).string;
-        if(!ZA_STRNCMP(id, "progs/h_", 8))
+        if (!ZA_STRNCMP(id, "progs/h_", 8))
         {
-            Con_Printf("prop head slot %d (_%02d) %s: Mass \"%s\" -> %.3g kg%s\n", slot, slot + 1, id,
-                cvarAt(slot, Key::Mass).string, value(slot, Key::Mass),
-                value(slot, Key::Mass) > 0.f ? "" : " (0: estimated from its size)");
+            Con_Printf("prop head slot %d (_%02d) %s: Mass \"%s\" -> %.3g kg%s\n",
+                       slot,
+                       slot + 1,
+                       id,
+                       cvarAt(slot, Key::Mass).string,
+                       value(slot, Key::Mass),
+                       value(slot, Key::Mass) > 0.f ? "" : " (0: estimated from its size)");
             n++;
         }
     }
@@ -774,17 +805,17 @@ void heads_f()
 
 void dump_f()
 {
-    if(Cmd_Argc() < 2)
+    if (Cmd_Argc() < 2)
     {
         int n = 0;
-        for(int slot = 0; slot < numSlots; slot++)
+        for (int slot = 0; slot < numSlots; slot++)
         {
-            if(freeId(cvarAt(slot, Key::ID).string))
+            if (freeId(cvarAt(slot, Key::ID).string))
             {
                 continue;
             }
             int changed = 0;
-            for(int key = 0; key < numKeys; key++)
+            for (int key = 0; key < numKeys; key++)
             {
                 const cvar_t& var = cvarAt(slot, static_cast<Key>(key));
                 changed += ZA_STRCMP(var.string, var.default_string) != 0;
@@ -796,13 +827,13 @@ void dump_f()
         return;
     }
     const bool all = !ZA_STRCMP(Cmd_Argv(1), "all");
-    for(int arg = 1; arg < (all ? 2 : Cmd_Argc()); arg++)
+    for (int arg = 1; arg < (all ? 2 : Cmd_Argc()); arg++)
     {
         const int from = all ? 0 : Q_atoi(Cmd_Argv(arg));
-        const int to = all ? numSlots : from + 1;
-        for(int slot = za::max(from, 0); slot < za::min(to, numSlots); slot++)
+        const int to   = all ? numSlots : from + 1;
+        for (int slot = za::max(from, 0); slot < za::min(to, numSlots); slot++)
         {
-            for(int key = 0; key < numKeys; key++)
+            for (int key = 0; key < numKeys; key++)
             {
                 const cvar_t& var = cvarAt(slot, static_cast<Key>(key));
                 Con_Printf("prop %d %s \"%s\" (default \"%s\")\n", slot, keyNames[key], var.string, var.default_string);
@@ -813,16 +844,16 @@ void dump_f()
 
 float stoneDensity(const qmodel_t* model)
 {
-    if(!model || model->type != mod_alias)
+    if (!model || model->type != mod_alias)
     {
         return 0.f;
     }
     const auto& info = modelmeta::get(model);
-    if(info.has(modelmeta::Trait::Rock))
+    if (info.has(modelmeta::Trait::Rock))
     {
         return 2600.f; // granite, sandstone: 2300-2700
     }
-    if(info.has(modelmeta::Trait::Brick))
+    if (info.has(modelmeta::Trait::Brick))
     {
         return 1900.f; // fired clay brick: 1800-2000 (a whole one, 19 x 9 x 6 cm: 1.9 kg)
     }
@@ -831,29 +862,29 @@ float stoneDensity(const qmodel_t* model)
 
 float density(const qmodel_t* model, bool weaponLike)
 {
-    if(!model)
+    if (!model)
     {
         return 1000.f;
     }
-    if(model->type == mod_brush)
+    if (model->type == mod_brush)
     {
         return 400.f; // ammo and health boxes (full of shells, nails, cells, medkits), crates
     }
-    if(const float stone = stoneDensity(model); stone > 0.f)
+    if (const float stone = stoneDensity(model); stone > 0.f)
     {
         return stone;
     }
     const auto& info = modelmeta::get(model);
-    if(weaponLike || info.has(modelmeta::Trait::WorldWeapon) || info.has(modelmeta::Trait::WeaponItem) ||
+    if (weaponLike || info.has(modelmeta::Trait::WorldWeapon) || info.has(modelmeta::Trait::WeaponItem) ||
         info.has(modelmeta::Trait::ContainsKey) || info.has(modelmeta::Trait::ViewWeapon))
     {
         return 700.f; // guns and blades (their hulls are partly air), keys
     }
-    if(info.has(modelmeta::Trait::ContainsArmor))
+    if (info.has(modelmeta::Trait::ContainsArmor))
     {
         return 600.f;
     }
-    if(info.has(modelmeta::Trait::ContainsBackpack))
+    if (info.has(modelmeta::Trait::ContainsBackpack))
     {
         return 250.f;
     }
@@ -862,8 +893,8 @@ float density(const qmodel_t* model, bool weaponLike)
 
 float estimateMass(const qmodel_t* model, const glm::vec3& boxSize)
 {
-    const float u2m = 1.f / za::max(units::metresToUnits(), 1.f);
-    const glm::vec3 m = glm::max(boxSize, glm::vec3{0.5f}) * u2m;
+    const float     u2m = 1.f / za::max(units::metresToUnits(), 1.f);
+    const glm::vec3 m   = glm::max(boxSize, glm::vec3{0.5f}) * u2m;
     // A brush model is its box; an alias model's hull fills about half of it (Box3D's hulls of the gibs and the
     // backpack: 45 to 60%).
     const float fill = model && model->type == mod_brush ? 1.f : 0.5f;

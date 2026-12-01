@@ -36,7 +36,7 @@
 #include "Zancle/Math/Remainder.hpp"
 
 #include "vr_seat.hpp"
-extern "C" int Key_StringToKeynum(const char* str);     // keys.c
+extern "C" int Key_StringToKeynum(const char* str); // keys.c
 
 namespace qvr::flycam
 {
@@ -44,21 +44,21 @@ namespace qvr::flycam
 namespace
 {
 
-constexpr float pitchMost = 89.f;   // the camera's look up and down (degrees)
-constexpr float dtMost = 0.1f;      // a frame's step at most (a hitch does not throw the camera)
+constexpr float pitchMost = 89.f; // the camera's look up and down (degrees)
+constexpr float dtMost    = 0.1f; // a frame's step at most (a hitch does not throw the camera)
 
 struct Cam
 {
-    bool on{false};
-    glm::vec3 pos{0.f};       // the eye flown
-    glm::vec3 turn{0.f};      // its pitch and yaw (Quake's: pitch down positive; no roll)
-    glm::vec3 vel{0.f};       // units a second
-    glm::vec3 eyeOrg{0.f};    // his own eye, as V_CalcRefdef made it (VR_FlatFlycamView)
+    bool      on{false};
+    glm::vec3 pos{0.f};    // the eye flown
+    glm::vec3 turn{0.f};   // its pitch and yaw (Quake's: pitch down positive; no roll)
+    glm::vec3 vel{0.f};    // units a second
+    glm::vec3 eyeOrg{0.f}; // his own eye, as V_CalcRefdef made it (VR_FlatFlycamView)
     glm::vec3 eyeAngles{0.f};
-    bool eyeValid{false};
-    double lastReal{-1.0};    // realtime of the last flight step (the flight runs on while the game is held)
-    bool keyWas{false};       // vr_flat_key_flycam down last frame
-    int otherFrame{-100};     // host_framecount another tool's camera last had the view (borrowView: the Reload Studio's)
+    bool      eyeValid{false};
+    double    lastReal{-1.0}; // realtime of the last flight step (the flight runs on while the game is held)
+    bool      keyWas{false};  // vr_flat_key_flycam down last frame
+    int otherFrame{-100}; // host_framecount another tool's camera last had the view (borrowView: the Reload Studio's)
 };
 
 Cam cam;
@@ -70,7 +70,7 @@ Cam cam;
 
 void setCvar(bool v)
 {
-    if((vr_flat_flycam.value != 0.f) != v)
+    if ((vr_flat_flycam.value != 0.f) != v)
     {
         Cvar_SetValueQuick(&vr_flat_flycam, v ? 1.f : 0.f);
     }
@@ -78,55 +78,61 @@ void setCvar(bool v)
 
 void enter()
 {
-    cam.on = true;
-    cam.pos = cam.eyeValid ? cam.eyeOrg : geom::vec(r_refdef.vieworg);
+    cam.on            = true;
+    cam.pos           = cam.eyeValid ? cam.eyeOrg : geom::vec(r_refdef.vieworg);
     const glm::vec3 a = cam.eyeValid ? cam.eyeAngles : geom::vec(r_refdef.viewangles);
-    cam.turn = {za::clamp(a.x, -pitchMost, pitchMost), a.y, 0.f};
-    cam.vel = glm::vec3{0.f};
-    cam.lastReal = realtime;
-    Con_Printf("flycam: on -- the mouse looks, W A S D fly, Space up, Ctrl down, Shift faster; %s or "
-               "vr_flat_flycam_toggle: back in your eyes (%s)\n",
+    cam.turn          = {za::clamp(a.x, -pitchMost, pitchMost), a.y, 0.f};
+    cam.vel           = glm::vec3{0.f};
+    cam.lastReal      = realtime;
+    Con_Printf(
+        "flycam: on -- the mouse looks, W A S D fly, Space up, Ctrl down, Shift faster; %s or "
+        "vr_flat_flycam_toggle: back in your eyes (%s)\n",
         vr_flat_key_flycam.string[0] ? vr_flat_key_flycam.string : "vr_flat_flycam 0",
         holds() ? "the game paused: vr_flat_flycam_pause 0 runs it on"
                 : (vr_flat_flycam_pause.value != 0.f ? "not paused: multiplayer or a demo runs on" : "the game runs on"));
 }
 
-// vr_flat_flycam_place [<forward> <right> <up> [<pitch> [<yaw>]]] (tests, and a look at his body): the fly camera on, put
-// that many units off his eye along his level forward, right and up, and turned to look back at his eye (pitch: the
+// vr_flat_flycam_place [<forward> <right> <up> [<pitch> [<yaw>]]] (tests, and a look at his body): the fly camera on,
+// put that many units off his eye along his level forward, right and up, and turned to look back at his eye (pitch: the
 // look down, else at the eye; yaw: degrees left of his own view's, else at the eye: a look at his gun from over his
 // shoulder); no arguments, 60 in front, a little above, looking back at him.
 void place_f()
 {
-    if(!flatplay::active() || !levelUp())
+    if (!flatplay::active() || !levelUp())
     {
         Con_Printf("vr_flat_flycam_place: only in flatscreen play, in a game\n");
         return;
     }
-    const float f = Cmd_Argc() > 1 ? Q_atof(Cmd_Argv(1)) : 60.f;
-    const float r = Cmd_Argc() > 2 ? Q_atof(Cmd_Argv(2)) : 0.f;
-    const float u = Cmd_Argc() > 3 ? Q_atof(Cmd_Argv(3)) : 4.f;
+    const float     f   = Cmd_Argc() > 1 ? Q_atof(Cmd_Argv(1)) : 60.f;
+    const float     r   = Cmd_Argc() > 2 ? Q_atof(Cmd_Argv(2)) : 0.f;
+    const float     u   = Cmd_Argc() > 3 ? Q_atof(Cmd_Argv(3)) : 4.f;
     const glm::vec3 eye = cam.eyeValid ? cam.eyeOrg : geom::vec(r_refdef.vieworg);
-    const float yaw = cl.viewangles[YAW];
-    const float y = glm::radians(yaw);
+    const float     yaw = cl.viewangles[YAW];
+    const float     y   = glm::radians(yaw);
     const glm::vec3 fwd{za::cos(y), za::sin(y), 0.f}, right{za::sin(y), -za::cos(y), 0.f};
-    if(!cam.on)
+    if (!cam.on)
     {
         setCvar(true);
         enter();
     }
-    cam.pos = eye + fwd * f + right * r + glm::vec3{0.f, 0.f, u};
+    cam.pos              = eye + fwd * f + right * r + glm::vec3{0.f, 0.f, u};
     const glm::vec3 back = eye - cam.pos;
-    const float flat = glm::length(glm::vec2{back.x, back.y});
-    const float pitch = Cmd_Argc() > 4 ? Q_atof(Cmd_Argv(4)) : glm::degrees(za::atan2(-back.z, za::max(flat, 0.01f)));
+    const float     flat = glm::length(glm::vec2{back.x, back.y});
+    const float pitch   = Cmd_Argc() > 4 ? Q_atof(Cmd_Argv(4)) : glm::degrees(za::atan2(-back.z, za::max(flat, 0.01f)));
     const float turnYaw = Cmd_Argc() > 5 ? yaw + Q_atof(Cmd_Argv(5)) : glm::degrees(za::atan2(back.y, back.x));
-    cam.turn = {za::clamp(pitch, -pitchMost, pitchMost), turnYaw, 0.f};
-    cam.vel = glm::vec3{0.f};
-    Con_Printf("vr_flat_flycam_place: at %.0f %.0f %.0f, turned %.0f %.0f\n", cam.pos.x, cam.pos.y, cam.pos.z, cam.turn.x, cam.turn.y);
+    cam.turn            = {za::clamp(pitch, -pitchMost, pitchMost), turnYaw, 0.f};
+    cam.vel             = glm::vec3{0.f};
+    Con_Printf("vr_flat_flycam_place: at %.0f %.0f %.0f, turned %.0f %.0f\n",
+               cam.pos.x,
+               cam.pos.y,
+               cam.pos.z,
+               cam.turn.x,
+               cam.turn.y);
 }
 
 void leave(const char* why)
 {
-    cam.on = false;
+    cam.on  = false;
     cam.vel = glm::vec3{0.f};
     Con_Printf("flycam: off (%s): the view back in your eyes\n", why);
 }
@@ -136,21 +142,21 @@ void leave(const char* why)
 void fly()
 {
     const float dt = cam.lastReal >= 0.0 ? za::clamp(static_cast<float>(realtime - cam.lastReal), 0.f, dtMost) : 0.f;
-    cam.lastReal = realtime;
+    cam.lastReal   = realtime;
     glm::vec3 wish{0.f};
-    bool fast = false;
-    if(key_dest == key_game)
+    bool      fast = false;
+    if (key_dest == key_game)
     {
-        const auto held = [](const kbutton_t& b) { return (b.state & 1) != 0 ? 1.f : 0.f; };
-        const seatinput_t& in = seat::current().input;
-        const float fwd = held(in.forward) - held(in.back);
-        const float side = held(in.moveright) - held(in.moveleft);
+        const auto         held = [](const kbutton_t& b) { return (b.state & 1) != 0 ? 1.f : 0.f; };
+        const seatinput_t& in   = seat::current().input;
+        const float        fwd  = held(in.forward) - held(in.back);
+        const float        side = held(in.moveright) - held(in.moveleft);
         const float up = za::max(held(in.jump), held(in.up)) - za::max(held(in.down), Key_Seat()->down[K_CTRL] ? 1.f : 0.f);
         glm::vec3 f, r, u;
         hands::angleVectors(cam.turn, f, r, u);
-        wish = f * fwd + r * side + glm::vec3{0.f, 0.f, up};
+        wish            = f * fwd + r * side + glm::vec3{0.f, 0.f, up};
         const float len = glm::length(wish);
-        if(len > 0.f)
+        if (len > 0.f)
         {
             wish /= len;
         }
@@ -158,10 +164,10 @@ void fly()
     }
     const float speed = za::max(vr_flat_flycam_speed.value, 1.f) * (fast ? za::max(vr_flat_flycam_fast.value, 0.1f) : 1.f);
     const glm::vec3 target = wish * speed;
-    const float accel = vr_flat_flycam_accel.value;
-    const glm::vec3 gap = target - cam.vel;
-    const float gapLen = glm::length(gap);
-    if(accel <= 0.f || gapLen <= accel * dt)
+    const float     accel  = vr_flat_flycam_accel.value;
+    const glm::vec3 gap    = target - cam.vel;
+    const float     gapLen = glm::length(gap);
+    if (accel <= 0.f || gapLen <= accel * dt)
     {
         cam.vel = target;
     }
@@ -174,7 +180,7 @@ void fly()
 
 void toggle_f()
 {
-    if(!flatplay::active())
+    if (!flatplay::active())
     {
         Con_Printf("vr_flat_flycam_toggle: flat-screen play only (-flatscreenmode); a headset's view is its own\n");
         return;
@@ -201,52 +207,52 @@ enum class Phase
 struct Snap
 {
     glm::vec3 svOrg{0.f}, svAng{0.f}, clAng{0.f}, hand[2]{}, handRot[2]{}, eye{0.f}, eyeAng{0.f};
-    double gameTime{0.0};
+    double    gameTime{0.0};
 };
 
 struct Test
 {
-    Phase phase{Phase::Idle};
-    int frames{0};
-    int passed{0};
-    int failed{0};
-    Snap before;
-    float turned{0.f};
-    float yawWas{0.f};
+    Phase     phase{Phase::Idle};
+    int       frames{0};
+    int       passed{0};
+    int       failed{0};
+    Snap      before;
+    float     turned{0.f};
+    float     yawWas{0.f};
     glm::vec3 camStart{0.f};
-    double liveFrom{0.0};
-    int leaks{0};
-    float pauseWas{1.f};
-    bool near{false}; // flown back in for the portrait
+    double    liveFrom{0.0};
+    int       leaks{0};
+    float     pauseWas{1.f};
+    bool      near{false}; // flown back in for the portrait
 };
 
 Test test;
 
-constexpr int settleFrames = 144; // after the level is up: his spawn's pose settled
-constexpr int shotFrames = 3;     // the screenshot taken from the frame drawn after it is asked for
-constexpr int liveFrames = 72;    // a second of game time with the game running on (pause 0)
-constexpr int phaseMost = 72 * 10; // a phase stuck this long: FAIL "timed out" (a safety net)
-constexpr float riseBy = 6.f;     // the flight out rises this much (units), Space held
-constexpr float nearDist = 80.f;  // the portrait's distance in front of his eye (units)
-constexpr float nearPitch = 22.f; // and its look down at his chest (degrees)
+constexpr int   settleFrames = 144;     // after the level is up: his spawn's pose settled
+constexpr int   shotFrames   = 3;       // the screenshot taken from the frame drawn after it is asked for
+constexpr int   liveFrames   = 72;      // a second of game time with the game running on (pause 0)
+constexpr int   phaseMost    = 72 * 10; // a phase stuck this long: FAIL "timed out" (a safety net)
+constexpr float riseBy       = 6.f;     // the flight out rises this much (units), Space held
+constexpr float nearDist     = 80.f;    // the portrait's distance in front of his eye (units)
+constexpr float nearPitch    = 22.f;    // and its look down at his chest (degrees)
 
 [[nodiscard]] Snap snap()
 {
     Snap s;
-    if(edict_t* e = progs::localPlayer())
+    if (edict_t* e = progs::localPlayer())
     {
         s.svOrg = geom::vec(e->v.origin);
         s.svAng = geom::vec(e->v.v_angle);
     }
-    s.clAng = geom::vec(cl.viewangles);
+    s.clAng                = geom::vec(cl.viewangles);
     const hands::State& hs = hands::current();
-    for(int h = 0; h < 2; h++)
+    for (int h = 0; h < 2; h++)
     {
-        s.hand[h] = hs.pos[h];
+        s.hand[h]    = hs.pos[h];
         s.handRot[h] = hs.rot[h];
     }
-    s.eye = geom::vec(r_refdef.vieworg);
-    s.eyeAng = geom::vec(r_refdef.viewangles);
+    s.eye      = geom::vec(r_refdef.vieworg);
+    s.eyeAng   = geom::vec(r_refdef.viewangles);
     s.gameTime = sv.active ? sv.qcvm.time : cl.time;
     return s;
 }
@@ -265,7 +271,7 @@ void check(bool ok, const char* what)
 [[nodiscard]] float anglesApart(const glm::vec3& a, const glm::vec3& b)
 {
     float most = 0.f;
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
         most = za::max(most, za::abs(za::remainder(a[i] - b[i], 360.f)));
     }
@@ -275,17 +281,22 @@ void check(bool ok, const char* what)
 // Nothing of his moved: where the server has him, his angles (the server's and the client's) and both hands.
 void checkStill(const char* when)
 {
-    const Snap now = snap();
-    float hands = 0.f, handTurn = 0.f;
-    for(int h = 0; h < 2; h++)
+    const Snap now   = snap();
+    float      hands = 0.f, handTurn = 0.f;
+    for (int h = 0; h < 2; h++)
     {
-        hands = za::max(hands, apart(now.hand[h], test.before.hand[h]));
+        hands    = za::max(hands, apart(now.hand[h], test.before.hand[h]));
         handTurn = za::max(handTurn, anglesApart(now.handRot[h], test.before.handRot[h]));
     }
     const float org = apart(now.svOrg, test.before.svOrg);
     const float ang = za::max(anglesApart(now.svAng, test.before.svAng), anglesApart(now.clAng, test.before.clAng));
-    Con_Printf("flycam_test: %s: origin moved %.3f, angles %.3f deg, hands %.3f units %.3f deg, buttons sent %d\n", when,
-        org, ang, hands, handTurn, test.leaks);
+    Con_Printf("flycam_test: %s: origin moved %.3f, angles %.3f deg, hands %.3f units %.3f deg, buttons sent %d\n",
+               when,
+               org,
+               ang,
+               hands,
+               handTurn,
+               test.leaks);
     check(org < 0.01f, va("%s: his origin unchanged (%.3f)", when, org));
     check(ang < 0.01f, va("%s: his angles unchanged (%.3f deg)", when, ang));
     check(hands < 0.05f && handTurn < 0.05f, va("%s: his hands unchanged (%.3f units, %.3f deg)", when, hands, handTurn));
@@ -308,39 +319,40 @@ void verdict()
 
 void next(Phase p)
 {
-    test.phase = p;
+    test.phase  = p;
     test.frames = 0;
 }
 
 void testFrame()
 {
-    if(test.phase == Phase::Idle)
+    if (test.phase == Phase::Idle)
     {
         return;
     }
     test.frames++;
-    if(test.frames > phaseMost)
+    if (test.frames > phaseMost)
     {
         check(false, va("timed out in phase %d", static_cast<int>(test.phase)));
         verdict();
         return;
     }
     // A fire or a jump the server read from his move, or an impulse (SV_ReadClientMove), while the camera flies.
-    if(cam.on)
+    if (cam.on)
     {
-        if(edict_t* e = progs::localPlayer())
+        if (edict_t* e = progs::localPlayer())
         {
-            if(e->v.button0 != 0.f || e->v.button2 != 0.f || e->v.impulse != 0.f)
+            if (e->v.button0 != 0.f || e->v.button2 != 0.f || e->v.impulse != 0.f)
             {
                 test.leaks++;
             }
         }
     }
-    switch(test.phase)
+    switch (test.phase)
     {
-        case Phase::Idle: break;
+        case Phase::Idle:
+            break;
         case Phase::Settle:
-            if(!levelUp() || !flatplay::active() || test.frames < settleFrames)
+            if (!levelUp() || !flatplay::active() || test.frames < settleFrames)
             {
                 return;
             }
@@ -350,7 +362,7 @@ void testFrame()
             next(Phase::Turn);
             break;
         case Phase::Turn:
-            if(test.frames == 1)
+            if (test.frames == 1)
             {
                 // Taken now: the camera came on this frame, before the server's frame and before any of his is posed --
                 // the hands are still the last frame's and the view his eye's.
@@ -362,7 +374,7 @@ void testFrame()
             }
             test.turned += za::remainder(cam.turn.y - test.yawWas, 360.f);
             test.yawWas = cam.turn.y;
-            if(za::abs(test.turned) < 180.f)
+            if (za::abs(test.turned) < 180.f)
             {
                 seat::current().input.right.state |= 1; // (+right: CL_AdjustAngles, the keyboard's turn: the look the camera takes)
                 return;
@@ -374,12 +386,14 @@ void testFrame()
         case Phase::Fly:
         {
             // Backwards (he is in front of it now) and a little up, the fire button and the jump held: none reach him.
-            const glm::vec3 off = cam.pos - test.camStart;
-            const bool far = glm::length(glm::vec3{off.x, off.y, 0.f}) >= 200.f;
-            seat::current().input.back.state = far ? (seat::current().input.back.state & ~1) : (seat::current().input.back.state | 1);
-            seat::current().input.jump.state = off.z >= riseBy ? (seat::current().input.jump.state & ~1) : (seat::current().input.jump.state | 1);
+            const glm::vec3 off              = cam.pos - test.camStart;
+            const bool      far              = glm::length(glm::vec3{off.x, off.y, 0.f}) >= 200.f;
+            seat::current().input.back.state = far ? (seat::current().input.back.state & ~1)
+                                                   : (seat::current().input.back.state | 1);
+            seat::current().input.jump.state = off.z >= riseBy ? (seat::current().input.jump.state & ~1)
+                                                               : (seat::current().input.jump.state | 1);
             seat::current().input.attack.state |= 1;
-            if(far && off.z >= riseBy)
+            if (far && off.z >= riseBy)
             {
                 seat::current().input.attack.state &= ~1;
                 next(Phase::Brake);
@@ -387,7 +401,7 @@ void testFrame()
             break;
         }
         case Phase::Brake:
-            if(glm::length(cam.vel) > 0.f)
+            if (glm::length(cam.vel) > 0.f)
             {
                 return;
             }
@@ -397,13 +411,15 @@ void testFrame()
         case Phase::Near:
         {
             // Then in to a portrait's distance in front of him (the second screenshot: his body, his hands, his weapon).
-            const glm::vec3 off = cam.pos - test.before.eye;
-            const bool close = glm::length(glm::vec3{off.x, off.y, 0.f}) <= nearDist;
+            const glm::vec3 off   = cam.pos - test.before.eye;
+            const bool      close = glm::length(glm::vec3{off.x, off.y, 0.f}) <= nearDist;
             // (+lookdown once there, the keys' look, taken by the camera: flying forward goes where it looks)
-            const bool down = close && cam.turn.x >= nearPitch;
-            seat::current().input.forward.state = close ? (seat::current().input.forward.state & ~1) : (seat::current().input.forward.state | 1);
-            seat::current().input.lookdown.state = !close || down ? (seat::current().input.lookdown.state & ~1) : (seat::current().input.lookdown.state | 1);
-            if(close && down)
+            const bool down                      = close && cam.turn.x >= nearPitch;
+            seat::current().input.forward.state  = close ? (seat::current().input.forward.state & ~1)
+                                                         : (seat::current().input.forward.state | 1);
+            seat::current().input.lookdown.state = !close || down ? (seat::current().input.lookdown.state & ~1)
+                                                                  : (seat::current().input.lookdown.state | 1);
+            if (close && down)
             {
                 test.near = true;
                 next(Phase::Brake);
@@ -412,26 +428,35 @@ void testFrame()
         }
         case Phase::Shot:
         {
-            if(test.frames < shotFrames)
+            if (test.frames < shotFrames)
             {
                 return;
             }
-            if(test.near)
+            if (test.near)
             {
                 const double t = sv.active ? sv.qcvm.time : cl.time;
-                check(t == test.before.gameTime, va("paused: the game's time stood still (%.4f s)", t - test.before.gameTime));
+                check(t == test.before.gameTime,
+                      va("paused: the game's time stood still (%.4f s)", t - test.before.gameTime));
                 checkStill("paused, flown back in");
                 Cvar_SetValueQuick(&vr_flat_flycam_pause, 0.f);
                 test.liveFrom = t;
-                test.leaks = 0;
+                test.leaks    = 0;
                 next(Phase::Live);
                 break;
             }
-            const float flown = apart(geom::vec(r_refdef.vieworg), test.before.eye);
+            const float flown  = apart(geom::vec(r_refdef.vieworg), test.before.eye);
             const float turned = za::abs(za::remainder(r_refdef.viewangles[YAW] - test.before.eyeAng.y, 360.f));
-            Con_Printf("flycam_test: the view %.1f units off his eye, turned %.1f deg; his eye %.1f %.1f %.1f, the camera "
-                       "%.1f %.1f %.1f\n", flown, turned, test.before.eye.x, test.before.eye.y, test.before.eye.z,
-                r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]);
+            Con_Printf(
+                "flycam_test: the view %.1f units off his eye, turned %.1f deg; his eye %.1f %.1f %.1f, the camera "
+                "%.1f %.1f %.1f\n",
+                flown,
+                turned,
+                test.before.eye.x,
+                test.before.eye.y,
+                test.before.eye.z,
+                r_refdef.vieworg[0],
+                r_refdef.vieworg[1],
+                r_refdef.vieworg[2]);
             check(flown >= 200.f, va("the view flown 200 units off (%.1f)", flown));
             check(turned > 170.f, va("the view turned round to face him (%.1f deg)", turned));
             checkStill("paused, flown");
@@ -443,11 +468,11 @@ void testFrame()
             seat::current().input.forward.state |= 1;
             seat::current().input.jump.state |= 1;
             seat::current().input.attack.state |= 1;
-            if(test.frames == 1)
+            if (test.frames == 1)
             {
                 check(!holds(), "not held with vr_flat_flycam_pause 0");
             }
-            if(test.frames < liveFrames)
+            if (test.frames < liveFrames)
             {
                 return;
             }
@@ -464,7 +489,7 @@ void testFrame()
             break;
         case Phase::Back:
         {
-            if(test.frames < shotFrames)
+            if (test.frames < shotFrames)
             {
                 return;
             }
@@ -480,13 +505,13 @@ void testFrame()
 
 void test_f()
 {
-    if(!flatplay::active())
+    if (!flatplay::active())
     {
         Con_Printf("vr_flat_flycam_test: flat-screen play only (-flatscreenmode)\n");
         testkit::verdict("vr_flat_flycam_test", 0, 1);
         return;
     }
-    test = Test{};
+    test          = Test{};
     test.pauseWas = vr_flat_flycam_pause.value;
     Con_Printf("flycam_test: started\n");
     next(Phase::Settle);
@@ -508,21 +533,22 @@ bool on()
 
 bool lookAt(const glm::vec3& pos, const glm::vec3& target)
 {
-    if(!flatplay::active() || !levelUp())
+    if (!flatplay::active() || !levelUp())
     {
         return false;
     }
-    if(!cam.on)
+    if (!cam.on)
     {
         setCvar(true);
         enter();
     }
-    cam.pos = pos;
-    const glm::vec3 d = target - pos;
-    const float flat = glm::length(glm::vec2{d.x, d.y});
-    cam.turn = {za::clamp(glm::degrees(za::atan2(-d.z, za::max(flat, 0.0001f))), -pitchMost, pitchMost),
-        glm::degrees(za::atan2(d.y, d.x)), 0.f};
-    cam.vel = glm::vec3{0.f};
+    cam.pos              = pos;
+    const glm::vec3 d    = target - pos;
+    const float     flat = glm::length(glm::vec2{d.x, d.y});
+    cam.turn             = {za::clamp(glm::degrees(za::atan2(-d.z, za::max(flat, 0.0001f))), -pitchMost, pitchMost),
+                            glm::degrees(za::atan2(d.y, d.x)),
+                            0.f};
+    cam.vel              = glm::vec3{0.f};
     return true;
 }
 
@@ -556,21 +582,21 @@ void borrowView()
 void frame(bool flatOn)
 {
     const bool key = flatOn && key_dest == key_game && flatplay::keyHeld(vr_flat_key_flycam);
-    if(key && !cam.keyWas)
+    if (key && !cam.keyWas)
     {
         setCvar(!cam.on);
     }
     cam.keyWas = key;
 
     const bool want = vr_flat_flycam.value != 0.f;
-    if(want && !cam.on)
+    if (want && !cam.on)
     {
-        if(!flatOn)
+        if (!flatOn)
         {
             Con_Printf("vr_flat_flycam: flat-screen play only (-flatscreenmode); a headset's view is its own\n");
             setCvar(false);
         }
-        else if(!levelUp())
+        else if (!levelUp())
         {
             setCvar(false);
         }
@@ -579,16 +605,16 @@ void frame(bool flatOn)
             enter();
         }
     }
-    else if(!want && cam.on)
+    else if (!want && cam.on)
     {
         leave("vr_flat_flycam 0");
     }
-    if(cam.on && (!flatOn || !levelUp()))
+    if (cam.on && (!flatOn || !levelUp()))
     {
         leave(flatOn ? "the level ended" : "a headset took the game");
         setCvar(false);
     }
-    if(cam.on)
+    if (cam.on)
     {
         fly();
     }
@@ -597,45 +623,45 @@ void frame(bool flatOn)
 
 } // namespace qvr::flycam
 
-// V_CalcRefdef, last: his own eye as everything above made it, remembered (what the hands are posed from: eyeOrg); then,
-// flying, the view put at the camera. With the game held his eye is kept as it was when it stopped (the view's bob of a
-// run frozen mid-step would otherwise go on swinging it).
+// V_CalcRefdef, last: his own eye as everything above made it, remembered (what the hands are posed from: eyeOrg);
+// then, flying, the view put at the camera. With the game held his eye is kept as it was when it stopped (the view's
+// bob of a run frozen mid-step would otherwise go on swinging it).
 extern "C" void VR_FlatFlycamView(float* vieworg, float* viewangles)
 {
     using qvr::flycam::cam;
-    if(!(cam.on && cam.eyeValid && qvr::flycam::holds()))
+    if (!(cam.on && cam.eyeValid && qvr::flycam::holds()))
     {
-        cam.eyeOrg = qvr::geom::vec(vieworg);
+        cam.eyeOrg    = qvr::geom::vec(vieworg);
         cam.eyeAngles = qvr::geom::vec(viewangles);
-        cam.eyeValid = true;
+        cam.eyeValid  = true;
     }
-    if(!cam.on)
+    if (!cam.on)
     {
         return;
     }
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
         vieworg[i] = cam.pos[i];
     }
     viewangles[PITCH] = cam.turn.x;
-    viewangles[YAW] = cam.turn.y;
-    viewangles[ROLL] = 0.f;
+    viewangles[YAW]   = cam.turn.y;
+    viewangles[ROLL]  = 0.f;
 }
 
-// CL_AccumulateCmd, after the frame's looking (the keys' turn, the mouse, a stick): flying, that look turns the camera and
-// his own angles go back to `before` -- what the server and his hands see does not turn.
+// CL_AccumulateCmd, after the frame's looking (the keys' turn, the mouse, a stick): flying, that look turns the camera
+// and his own angles go back to `before` -- what the server and his hands see does not turn.
 extern "C" void VR_FlatFlycamLook(const float* before, float* angles)
 {
     using qvr::flycam::cam;
-    if(!cam.on)
+    if (!cam.on)
     {
         return;
     }
-    const float yaw = za::remainder(angles[YAW] - before[YAW], 360.f);
+    const float yaw   = za::remainder(angles[YAW] - before[YAW], 360.f);
     const float pitch = angles[PITCH] - before[PITCH];
-    cam.turn.y = za::remainder(cam.turn.y + yaw, 360.f);
-    cam.turn.x = za::clamp(cam.turn.x + pitch, -qvr::flycam::pitchMost, qvr::flycam::pitchMost);
-    for(int i = 0; i < 3; i++)
+    cam.turn.y        = za::remainder(cam.turn.y + yaw, 360.f);
+    cam.turn.x        = za::clamp(cam.turn.x + pitch, -qvr::flycam::pitchMost, qvr::flycam::pitchMost);
+    for (int i = 0; i < 3; i++)
     {
         angles[i] = before[i];
     }

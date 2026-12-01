@@ -25,9 +25,9 @@ namespace qvr
 // list), QVR_OWN the player's own (his senses, his own hands' look and feel: never sent). Kept apart from the engine's
 // cvarflags_t (vr_cvars.cpp masks them out); cvars::kindOf reads them. A setting on a rule page of the menu without one
 // is warned about (vr_serverrules.cpp checkKinds).
-inline constexpr unsigned QVR_RULE = 1u << 28;
-inline constexpr unsigned QVR_PREF = 1u << 29;
-inline constexpr unsigned QVR_OWN = 1u << 30;
+inline constexpr unsigned QVR_RULE    = 1u << 28;
+inline constexpr unsigned QVR_PREF    = 1u << 29;
+inline constexpr unsigned QVR_OWN     = 1u << 30;
 inline constexpr unsigned qvrKindMask = QVR_RULE | QVR_PREF | QVR_OWN;
 
 #define QVR_CVAR(name, def, flags) extern cvar_t name;
@@ -59,14 +59,22 @@ enum class Hide
     return vr_recording_clean.value != 0.f || vr_recording_clean_map.value != 0.f || obs::hides(obs::Hide::Messages);
 }
 
-// The highest reloading mode of any gun: the global vr_reload_mode and the Per-Weapon Reload Overrides (vr_reload_mode_<gun>,
-// -1 follows the global). 3 (Immersive) when any gun is loaded by hand.
+// The highest reloading mode of any gun: the global vr_reload_mode and the Per-Weapon Reload Overrides
+// (vr_reload_mode_<gun>, -1 follows the global). 3 (Immersive) when any gun is loaded by hand.
 [[nodiscard]] inline int reloadModeBest()
 {
     int best = static_cast<int>(vr_reload_mode.value);
-    for(const cvar_t* gun : {&vr_reload_mode_shot, &vr_reload_mode_sshot, &vr_reload_mode_nail, &vr_reload_mode_snail,
-            &vr_reload_mode_gl, &vr_reload_mode_prox, &vr_reload_mode_rl, &vr_reload_mode_light, &vr_reload_mode_widow,
-            &vr_reload_mode_adplasma})
+    for (const cvar_t* gun :
+         {&vr_reload_mode_shot,
+          &vr_reload_mode_sshot,
+          &vr_reload_mode_nail,
+          &vr_reload_mode_snail,
+          &vr_reload_mode_gl,
+          &vr_reload_mode_prox,
+          &vr_reload_mode_rl,
+          &vr_reload_mode_light,
+          &vr_reload_mode_widow,
+          &vr_reload_mode_adplasma})
     {
         best = static_cast<int>(gun->value) > best ? static_cast<int>(gun->value) : best;
     }

@@ -36,10 +36,10 @@ template <typename F>
 void forPieces(const za::StringView text, const char delimiter, F&& f)
 {
     za::SizeT start = 0;
-    while(start < text.size())
+    while (start < text.size())
     {
         za::SizeT end = text.find(delimiter, start);
-        if(end == za::StringView::nPos)
+        if (end == za::StringView::nPos)
         {
             end = text.size();
         }
@@ -61,7 +61,9 @@ void forLines(const za::StringView text, F&& f)
 class Words
 {
 public:
-    explicit Words(za::StringView text) : text_{text} {}
+    explicit Words(za::StringView text) : text_{text}
+    {
+    }
 
     bool next(za::StringView& word);
     bool next(za::String& word);
@@ -69,7 +71,10 @@ public:
     bool next(double& value);
     bool next(int& value);
 
-    [[nodiscard]] explicit operator bool() const { return !failed_; }
+    [[nodiscard]] explicit operator bool() const
+    {
+        return !failed_;
+    }
 
     // `>>` chains, as a stream's.
     template <typename T>
@@ -81,7 +86,7 @@ public:
 
 private:
     za::StringView text_;
-    bool failed_{false};
+    bool           failed_{false};
 };
 
 // Written whole, the file replaced (std::ofstream, std::ios::trunc; text: LF written as CR LF on Windows). False: it
@@ -111,10 +116,10 @@ void forEachEntry(const char* dir, za::FunctionRef<void(const char* name, bool i
 // last write time and size. The same file again (a pak opened twice) gives the same; a file changed or replaced, another.
 struct Identity
 {
-    za::U64 volume{0};
-    za::U64 index{0};
-    za::I64 writeTime{0};
-    za::U64 size{0};
+    za::U64            volume{0};
+    za::U64            index{0};
+    za::I64            writeTime{0};
+    za::U64            size{0};
     [[nodiscard]] bool operator==(const Identity&) const = default;
 };
 [[nodiscard]] bool identity(FILE* f, Identity& out); // false: unknown (not a file on disk)

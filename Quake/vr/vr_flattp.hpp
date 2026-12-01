@@ -30,8 +30,8 @@
 namespace qvr::flattp
 {
 
-// The camera can be up this frame: flatscreen play, vr_flat_tp on, alive or following the ragdoll (vr_flat_tp_death), no
-// intermission, fly camera or orbit aid.
+// The camera can be up this frame: flatscreen play, vr_flat_tp on, alive or following the ragdoll (vr_flat_tp_death),
+// no intermission, fly camera or orbit aid.
 [[nodiscard]] bool on();
 
 // Dead and following the ragdoll (on(), vr_flat_tp_death 1): the death view stays out, the hands and gear are not drawn.
@@ -41,17 +41,17 @@ namespace qvr::flattp
 // down): the camera's turn (vr_flat_tp_pitch / _yaw / _roll) moved it. 0 0 with no turn, the camera not up or sighted.
 [[nodiscard]] glm::vec2 aimShift();
 
-// The drawn view stands off his eyes (the camera's offset this frame is more than a hair): the hands and the body stay on
-// the body (flatplay::viewIsHisOwn says no), the body is drawn with its head. False with the camera off, and once the
-// ironsight has brought the camera back into his eyes (vr_flat_tp_aim 0).
+// The drawn view stands off his eyes (the camera's offset this frame is more than a hair): the hands and the body stay
+// on the body (flatplay::viewIsHisOwn says no), the body is drawn with its head. False with the camera off, and once
+// the ironsight has brought the camera back into his eyes (vr_flat_tp_aim 0).
 [[nodiscard]] bool away();
 
 // The camera for an eye at `eye` looking at `aim`, as this frame's state has it (side, how far out): not stepped. `eye`
 // itself while the camera is not up.
 [[nodiscard]] glm::vec3 camera(const glm::vec3& eye, const glm::vec3& aim);
 
-// Where the crosshair's ray starts for that camera: its point level with the eye along the way it looks (`dir`), so nothing
-// between the camera and him is ever aimed at. `eye` while the camera is not up.
+// Where the crosshair's ray starts for that camera: its point level with the eye along the way it looks (`dir`), so
+// nothing between the camera and him is ever aimed at. `eye` while the camera is not up.
 [[nodiscard]] glm::vec3 rayStart(const glm::vec3& eye, const glm::vec3& aim, const glm::vec3& dir);
 
 // The field of view's multiplier (vr_flat_tp_fov), 1 when not up and gone over the ironsight's travel back into his eyes.
@@ -60,8 +60,8 @@ namespace qvr::flattp
 // The opacity the body, the hands and the weapons are drawn with: 1 unless the camera is near his head (vr_flat_tp_fade_*).
 [[nodiscard]] float bodyAlpha();
 
-// V_CalcRefdef (VR_FlatThirdPersonView): the drawn view moved out to the camera, the state stepped. `bob`: the walk's bob
-// V_CalcRefdef put into the eye, which the camera leaves out.
+// V_CalcRefdef (VR_FlatThirdPersonView): the drawn view moved out to the camera, the state stepped. `bob`: the walk's
+// bob V_CalcRefdef put into the eye, which the camera leaves out.
 void view(float* vieworg, float* viewangles, float bob);
 
 // Once a frame (flatplay::frame): the field of view's recalculation asked for when its scale moves, the test's step.

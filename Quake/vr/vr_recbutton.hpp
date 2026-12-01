@@ -19,10 +19,10 @@ namespace qvr::recbutton
 // never gets it (only the trigger pulled without the button, for a combination).
 struct Binding
 {
-    int hand;
-    bool HandInput::*button;
-    bool withTrigger;
-    const char* text; // the HUD's instruction
+    int  hand;
+    bool HandInput::* button;
+    bool              withTrigger;
+    const char*       text; // the HUD's instruction
 };
 
 inline constexpr Binding bindings[] = {
@@ -47,15 +47,15 @@ inline constexpr int bindingCount = static_cast<int>(za::getArraySize(bindings))
 }
 
 // The buttons a recorder can take, an index for its "taken" table (a press it took has its release taken too).
-inline constexpr bool HandInput::*buttons[] = {
-    &HandInput::trigger, &HandInput::grip, &HandInput::primary, &HandInput::secondary, &HandInput::stickClick};
+inline constexpr bool HandInput::* buttons[] =
+    {&HandInput::trigger, &HandInput::grip, &HandInput::primary, &HandInput::secondary, &HandInput::stickClick};
 inline constexpr int buttonCount = static_cast<int>(za::getArraySize(buttons));
 
-[[nodiscard]] inline int buttonIndex(bool HandInput::*button)
+[[nodiscard]] inline int buttonIndex(bool HandInput::* button)
 {
-    for(int i = 0; i < buttonCount; i++)
+    for (int i = 0; i < buttonCount; i++)
     {
-        if(buttons[i] == button)
+        if (buttons[i] == button)
         {
             return i;
         }
@@ -69,32 +69,41 @@ inline constexpr int buttonCount = static_cast<int>(za::getArraySize(buttons));
 struct Countdown
 {
     double endsAt{-1.0};
-    int lastAnnounced{0};
+    int    lastAnnounced{0};
 
     void start(double now, double seconds)
     {
-        endsAt = now + (seconds > 0.0 ? seconds : 0.0);
+        endsAt        = now + (seconds > 0.0 ? seconds : 0.0);
         lastAnnounced = 0;
     }
-    void cancel() { endsAt = -1.0; }
-    [[nodiscard]] bool running() const { return endsAt >= 0.0; }
-    [[nodiscard]] double left(double now) const { return running() ? (endsAt - now > 0.0 ? endsAt - now : 0.0) : 0.0; }
+    void cancel()
+    {
+        endsAt = -1.0;
+    }
+    [[nodiscard]] bool running() const
+    {
+        return endsAt >= 0.0;
+    }
+    [[nodiscard]] double left(double now) const
+    {
+        return running() ? (endsAt - now > 0.0 ? endsAt - now : 0.0) : 0.0;
+    }
 
     // -1: nothing to say this frame; n > 0: n seconds left (said once each); 0: it ran out (once; it stops running).
     [[nodiscard]] int tick(double now)
     {
-        if(!running())
+        if (!running())
         {
             return -1;
         }
         const double l = endsAt - now;
-        if(l <= 0.0)
+        if (l <= 0.0)
         {
             endsAt = -1.0;
             return 0;
         }
         const int whole = static_cast<int>(l + 0.999); // 2.4 s left: "3"; 3 s: "3"
-        if(whole != lastAnnounced)
+        if (whole != lastAnnounced)
         {
             lastAnnounced = whole;
             return whole;

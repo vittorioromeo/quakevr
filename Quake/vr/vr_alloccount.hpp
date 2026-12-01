@@ -10,15 +10,23 @@
 namespace qvr::alloccount
 {
 
-enum class Kind { New, Delete, Malloc, Calloc, Realloc, Free };
+enum class Kind
+{
+    New,
+    Delete,
+    Malloc,
+    Calloc,
+    Realloc,
+    Free
+};
 struct Stats
 {
     za::U64 calls[6]{};
     za::U64 requestedBytes{}; // request traffic, not live memory; realloc counts the full request
 };
-[[nodiscard]] Stats statsThisThread();
+[[nodiscard]] Stats       statsThisThread();
 [[nodiscard]] const char* kindName(Kind kind);
-[[nodiscard]] za::U64 thisThread();
+[[nodiscard]] za::U64     thisThread();
 
 // vr_alloc_sites: the calling thread's heap events recorded by call stack from traceBegin (the last trace cleared) to
 // traceEnd.
@@ -33,10 +41,10 @@ struct Site
 {
     za::String where; // "function (file:line)"
     za::String via;
-    za::U64 count{0};
-    za::U64 viaCount{0};
-    Kind kind{Kind::New};
-    za::U64 bytes{0};
+    za::U64    count{0};
+    za::U64    viaCount{0};
+    Kind       kind{Kind::New};
+    za::U64    bytes{0};
 };
 // The last trace's sites, most first (Windows; elsewhere none), its heap events, and those whose stack didn't fit.
 [[nodiscard]] za::Vector<Site> traceSites(za::U64& total, za::U64& dropped, bool peakFrame = false);
@@ -44,7 +52,7 @@ struct Site
 // liveEnd, kept by stack until freed; traceSites then gives each site's blocks still live (count) and their bytes.
 // liveEnd: the blocks traced, those still live, those not placed (a table full).
 [[nodiscard]] bool liveBegin(za::U64 minSize, za::U64 maxSize);
-void liveEnd(za::U64& allocs, za::U64& live, za::U64& dropped);
+void               liveEnd(za::U64& allocs, za::U64& live, za::U64& dropped);
 [[nodiscard]] bool liveTracing();
 
 } // namespace qvr::alloccount

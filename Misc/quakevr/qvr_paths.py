@@ -103,6 +103,30 @@ def find_cmake():
                      "QVR_CMAKE=<cmake.exe>)")
 
 
+def find_llvm():
+    """The LLVM tools' folder (clang-format, clang-tidy, clang-cl), as Windows/cmake/clangcl-toolchain.cmake finds it:
+    QVR_LLVM_DIR, else Visual Studio's VC/Tools/Llvm/x64/bin (VSINSTALLDIR, else vswhere's newest install with the C++
+    Clang tools)."""
+    env = os.environ.get("QVR_LLVM_DIR")
+    if env and os.path.isfile(os.path.join(env, "clang-cl.exe")):
+        return env
+    roots = [os.environ.get("VSINSTALLDIR", "")]
+    vswhere = os.path.join(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)"),
+                           "Microsoft Visual Studio", "Installer", "vswhere.exe")
+    if os.path.isfile(vswhere):
+        try:
+            roots += subprocess.run([vswhere, "-latest", "-prerelease", "-products", "*", "-requires",
+                                     "Microsoft.VisualStudio.Component.VC.Llvm.Clang", "-property", "installationPath"],
+                                    capture_output=True, text=True).stdout.splitlines()
+        except OSError:
+            pass
+    for vs in roots:
+        d = os.path.join(vs.strip(), "VC", "Tools", "Llvm", "x64", "bin")
+        if vs.strip() and os.path.isfile(os.path.join(d, "clang-cl.exe")):
+            return d
+    raise SystemExit("qvr_paths: no LLVM tools (Visual Studio's C++ Clang tools component, or QVR_LLVM_DIR=<folder>)")
+
+
 def _run(cmd, cwd, quiet):
     if quiet:
         p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, errors="replace")

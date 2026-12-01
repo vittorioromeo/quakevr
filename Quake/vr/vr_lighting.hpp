@@ -31,8 +31,8 @@ void dlightLook(const dlight_t* dl, float ambient, float fade);
 // never takes one of vr_shadow_dlights' shadows. Set after its key and death time.
 void dlightNoShadow(const dlight_t* dl);
 
-// One of the rig's small lights (the guns' screen lights, the wrist gadget's: C4v): with vr_rig_lights_world 0 under the
-// ES profile's plain loop it lights the player's models only, not the world. Set after its key and death time.
+// One of the rig's small lights (the guns' screen lights, the wrist gadget's: C4v): with vr_rig_lights_world 0 under
+// the ES profile's plain loop it lights the player's models only, not the world. Set after its key and death time.
 void dlightRig(const dlight_t* dl);
 
 // A spot light (the flashlight): its light only within a cone along `dir`, full inside
@@ -50,7 +50,7 @@ void init();
 // lightCurve: both, onto a lightmap value as R_LightPoint gives it (128 is Quake's full light).
 float lightContrast();
 float ambientFloor();
-void lightCurve(float* lightcolor);
+void  lightCurve(float* lightcolor);
 // lightCap: vr_light_cap (0: off), the ceiling of the baked light in Quake's full light (after the contrast, brightest
 // channel, hue kept); lightCapSoft: vr_light_cap_soft, 0 (hard) .. 1 (soft roll-off). capKey: both as one number (caches).
 float lightCap();

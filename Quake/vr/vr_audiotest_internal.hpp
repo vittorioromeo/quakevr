@@ -42,7 +42,7 @@ constexpr int testRate = 44100;
 // A made mono sound, as Quake's cache holds one (16-bit).
 struct Sound
 {
-    za::Vector<unsigned char> bytes;
+    za::Vector<unsigned char>       bytes;
     [[nodiscard]] const sfxcache_t* cache() const
     {
         return reinterpret_cast<const sfxcache_t*>(bytes.data());
@@ -58,7 +58,7 @@ struct Render
 // after them (VR_SndBandLimit).
 struct Loaded
 {
-    za::Vector<unsigned char> bytes;
+    za::Vector<unsigned char>       bytes;
     [[nodiscard]] const sfxcache_t* cache() const
     {
         return reinterpret_cast<const sfxcache_t*>(bytes.data());
@@ -74,8 +74,8 @@ struct Octaves
 
 struct Result
 {
-    int passed{0};
-    int failed{0};
+    int  passed{0};
+    int  failed{0};
     void check(const char* test, bool ok)
     {
         Con_Printf("snd_test %s: %s\n", test, ok ? "PASS" : "FAIL");
@@ -84,38 +84,43 @@ struct Result
 };
 
 // The measurements and made sounds (vr_audiotest.cpp), the shared pieces of the tests and the tests (their files).
-float db(double meanSquare);
-Sound makeSound(int length, bool loop, float (*gen)(int i, unsigned& seed));
-float noise(int, unsigned& seed);
-float sine1k(int i, unsigned&);
-float click(int i, unsigned&);
-Render renderVoice(Mixer& m, const sfxcache_t* sc, const Listener& lis, const Features& f,
-    const IPLReflectionEffectParams* reverb, float seconds, jobs::FunctionRef<void(double, VoiceInput&)> move);
-void writeWav(const char* name, const Render& r);
-int itd(const Render& r, int from, int n);
-Octaves octaves(const Render& r, int from);
-double pitch(const za::Vector<float>& x, int from, int n);
-float rt60(const Render& r, int from);
+float    db(double meanSquare);
+Sound    makeSound(int length, bool loop, float (*gen)(int i, unsigned& seed));
+float    noise(int, unsigned& seed);
+float    sine1k(int i, unsigned&);
+float    click(int i, unsigned&);
+Render   renderVoice(Mixer&                                       m,
+                     const sfxcache_t*                            sc,
+                     const Listener&                              lis,
+                     const Features&                              f,
+                     const IPLReflectionEffectParams*             reverb,
+                     float                                        seconds,
+                     jobs::FunctionRef<void(double, VoiceInput&)> move);
+void     writeWav(const char* name, const Render& r);
+int      itd(const Render& r, int from, int n);
+Octaves  octaves(const Render& r, int from);
+double   pitch(const za::Vector<float>& x, int from, int n);
+float    rt60(const Render& r, int from);
 Listener centred();
 Features baseFeatures();
-int testFrame();
-float earBand(const za::Vector<float>& x, int from, float f0, float f1);
-void addWall(Mesh& mesh, float x, float upm);
-void testCircle(Result& res);
-void testIld(Result& res);
-void testClicks(Result& res);
-void testOcclusion(Result& res);
-void testReverb(Result& res);
-void testReverbSide(Result& res);
-void testReverbHalf(Result& res);
-void testDoppler(Result& res);
-void testNearField(Result& res);
-void testDistance(Result& res);
-void testHands(Result& res);
-void bench(Result& res);
-void testFullBand(Result& res);
-void testGolden(Result& res);
-Loaded loadRaw(const unsigned char* raw, int inrate, int samples, int width, int loopstart);
-void testOwn(Result& res);
+int      testFrame();
+float    earBand(const za::Vector<float>& x, int from, float f0, float f1);
+void     addWall(Mesh& mesh, float x, float upm);
+void     testCircle(Result& res);
+void     testIld(Result& res);
+void     testClicks(Result& res);
+void     testOcclusion(Result& res);
+void     testReverb(Result& res);
+void     testReverbSide(Result& res);
+void     testReverbHalf(Result& res);
+void     testDoppler(Result& res);
+void     testNearField(Result& res);
+void     testDistance(Result& res);
+void     testHands(Result& res);
+void     bench(Result& res);
+void     testFullBand(Result& res);
+void     testGolden(Result& res);
+Loaded   loadRaw(const unsigned char* raw, int inrate, int samples, int width, int loopstart);
+void     testOwn(Result& res);
 
 } // namespace qvr::audio::testkit

@@ -69,7 +69,7 @@ extern "C"
 }
 
 extern "C" unsigned char* Image_DecodeMemory(const unsigned char* bytes, int length, int* width, int* height); // image.c
-extern "C" int Image_InfoMemory(const unsigned char* bytes, int length, int* width, int* height);            // image.c
+extern "C" int Image_InfoMemory(const unsigned char* bytes, int length, int* width, int* height); // image.c
 
 #include <ctype.h>
 #include <stdarg.h>
@@ -81,17 +81,17 @@ namespace qvr::slipseer
 namespace
 {
 
-constexpr const char* siteRoot = "https://www.slipseer.com";
-constexpr const char* quaddictedRoot = "https://www.quaddicted.com"; // (only its screenshots are fetched from it)
-constexpr za::I64 firstPageSeconds = 2 * 24 * 60 * 60; // the listing's first page revalidated after two days
-constexpr za::I64 listingSeconds = 10 * 24 * 60 * 60; // its other pages after ten
-constexpr za::I64 detailSeconds = 30 * 24 * 60 * 60;  // a map's page after thirty
-constexpr za::I64 robotsSeconds = 7 * 24 * 60 * 60;
-constexpr za::I64 assetSeconds = 365ll * 24 * 60 * 60; // a screenshot: its URL changes when it does
-constexpr za::I64 firstBackoff = 15 * 60;             // a 429 / 5xx: this long without a request, doubled each time
-constexpr za::I64 longestBackoff = 24 * 60 * 60;
-constexpr int maxListingPages = 60;                   // a guard (the site's listing is a few dozen pages)
-constexpr int maxScreenshotBytes = 8 * 1024 * 1024;
+constexpr const char* siteRoot           = "https://www.slipseer.com";
+constexpr const char* quaddictedRoot     = "https://www.quaddicted.com"; // (only its screenshots are fetched from it)
+constexpr za::I64     firstPageSeconds   = 2 * 24 * 60 * 60;  // the listing's first page revalidated after two days
+constexpr za::I64     listingSeconds     = 10 * 24 * 60 * 60; // its other pages after ten
+constexpr za::I64     detailSeconds      = 30 * 24 * 60 * 60; // a map's page after thirty
+constexpr za::I64     robotsSeconds      = 7 * 24 * 60 * 60;
+constexpr za::I64     assetSeconds       = 365ll * 24 * 60 * 60; // a screenshot: its URL changes when it does
+constexpr za::I64     firstBackoff       = 15 * 60; // a 429 / 5xx: this long without a request, doubled each time
+constexpr za::I64     longestBackoff     = 24 * 60 * 60;
+constexpr int         maxListingPages    = 60; // a guard (the site's listing is a few dozen pages)
+constexpr int         maxScreenshotBytes = 8 * 1024 * 1024;
 
 // Realistic desktop browsers' User-Agent strings: one is picked per session, at random, and its family's usual
 // headers sent with it (as that browser would).
@@ -99,30 +99,34 @@ struct Agent
 {
     const char* userAgent;
     const char* acceptLanguage;
-    bool firefox; // (its Accept header differs from Chromium's)
+    bool        firefox; // (its Accept header differs from Chromium's)
 };
 constexpr Agent agents[] = {
     {"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36",
-        "en-US,en;q=0.9", false},
+     "en-US,en;q=0.9",
+     false},
     {"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36 "
      "Edg/140.0.0.0",
-        "en-US,en;q=0.9", false},
+     "en-US,en;q=0.9",
+     false},
     {"Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:144.0) Gecko/20100101 Firefox/144.0", "en-US,en;q=0.5", true},
     {"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 "
      "Safari/537.36",
-        "en-GB,en;q=0.9", false},
+     "en-GB,en;q=0.9",
+     false},
     {"Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:143.0) Gecko/20100101 Firefox/143.0", "en-US,en;q=0.5", true},
     {"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
-        "en-US,en;q=0.9", false},
+     "en-US,en;q=0.9",
+     false},
 };
 constexpr int agentCount = static_cast<int>(sizeof(agents) / sizeof(agents[0]));
 
 // ---------------------------------------------------------------- the session (any thread; one request at a time)
 
-int agentIndex = -1;           // agents[]: picked on the first request
-za::U32 rngState = 0;          // vrand::xorshift01's (seeded from the clock once)
-za::Atomic<int> requests{0};   // live requests made this session
-za::U32 lastRequestAt[2] = {}; // SDL ticks of the last one, per site (0 Slipseer, 1 Quaddicted; 0: none yet)
+int             agentIndex = -1;       // agents[]: picked on the first request
+za::U32         rngState   = 0;        // vrand::xorshift01's (seeded from the clock once)
+za::Atomic<int> requests{0};           // live requests made this session
+za::U32         lastRequestAt[2] = {}; // SDL ticks of the last one, per site (0 Slipseer, 1 Quaddicted; 0: none yet)
 
 // How soon a request may go (the thread's own: set by what it is doing, PaceScope).
 enum class Pace
@@ -135,28 +139,34 @@ Pace pace = Pace::Background;
 struct PaceScope
 {
     Pace before;
-    explicit PaceScope(Pace p) : before{pace} { pace = p; }
-    ~PaceScope() { pace = before; }
-    PaceScope(const PaceScope&) = delete;
+    explicit PaceScope(Pace p) : before{pace}
+    {
+        pace = p;
+    }
+    ~PaceScope()
+    {
+        pace = before;
+    }
+    PaceScope(const PaceScope&)            = delete;
     PaceScope& operator=(const PaceScope&) = delete;
 };
 
 // What the thread is fetching, for the library's status line (activity()): set by ActivityScope, the bytes by
 // writeBody / headerLine. Read on the main thread.
 za::AtomicMutex activityLock;
-za::String activityText;          // "" : idle
-za::Atomic<int> activityBytes{0}; // received so far
-za::Atomic<int> activityTotal{0}; // its Content-Length (0: not given)
+za::String      activityText;         // "" : idle
+za::Atomic<int> activityBytes{0};     // received so far
+za::Atomic<int> activityTotal{0};     // its Content-Length (0: not given)
 za::Atomic<int> activityWaitUntil{0}; // SDL ticks: waiting for its turn until then (0: not waiting)
-za::String lastError;             // the last request's failure, in one line ("" : none since)
-za::U32 lastErrorAt = 0;
+za::String      lastError;            // the last request's failure, in one line ("" : none since)
+za::U32         lastErrorAt = 0;
 struct ActivityScope
 {
     za::String before;
     explicit ActivityScope(const za::String& what)
     {
         za::LockGuard lock{activityLock};
-        before = activityText;
+        before       = activityText;
         activityText = what;
         activityBytes.storeSeqCst(0);
         activityTotal.storeSeqCst(0);
@@ -166,13 +176,13 @@ struct ActivityScope
         za::LockGuard lock{activityLock};
         activityText = before;
     }
-    ActivityScope(const ActivityScope&) = delete;
+    ActivityScope(const ActivityScope&)            = delete;
     ActivityScope& operator=(const ActivityScope&) = delete;
 };
 void failed(const za::String& what)
 {
     za::LockGuard lock{activityLock};
-    lastError = what;
+    lastError   = what;
     lastErrorAt = za::max(SDL_GetTicks(), za::U32{1});
 }
 // The back-off, per host (hostKey's): a 429 / 403 / 5xx from one host stops requests to that host only, so an off-site
@@ -181,25 +191,25 @@ void failed(const za::String& what)
 struct Backoff
 {
     za::String host;
-    za::I64 until{0};   // unix seconds: no request to it before then
-    za::I64 seconds{0}; // the last back-off's length (the next is twice it)
+    za::I64    until{0};   // unix seconds: no request to it before then
+    za::I64    seconds{0}; // the last back-off's length (the next is twice it)
 };
-za::AtomicMutex backoffLock;
+za::AtomicMutex     backoffLock;
 za::Vector<Backoff> backoffs;
-bool backoffRead = false; // backoff.txt read
+bool                backoffRead = false; // backoff.txt read
 // robots.txt's Disallow prefixes for every agent, per site: 0 Slipseer, 1 Quaddicted (its screenshots).
 struct Robots
 {
     za::Vector<za::String> disallowed;
     double crawlDelay = 0.0; // its Crawl-delay (seconds) for every agent: the least gap between automatic requests
-    bool known = false;
+    bool   known      = false;
 };
-Robots robotsOf[2];
-SDL_atomic_t cancel{};          // the thread's stop (quitting)
+Robots       robotsOf[2];
+SDL_atomic_t cancel{}; // the thread's stop (quitting)
 
 void seedRng()
 {
-    if(!rngState)
+    if (!rngState)
     {
         rngState = static_cast<za::U32>(SDL_GetPerformanceCounter()) | 1u;
     }
@@ -207,7 +217,7 @@ void seedRng()
 
 [[nodiscard]] const Agent& agent()
 {
-    if(agentIndex < 0)
+    if (agentIndex < 0)
     {
         seedRng();
         agentIndex = za::min(static_cast<int>(vrand::xorshift01(rngState) * agentCount), agentCount - 1);
@@ -228,7 +238,7 @@ void seedRng()
 [[nodiscard]] za::U64 hashUrl(const za::String& url)
 {
     za::U64 h = 1469598103934665603ull; // FNV-1a
-    for(za::SizeT i = 0; i < url.size(); i++)
+    for (za::SizeT i = 0; i < url.size(); i++)
     {
         h ^= static_cast<unsigned char>(url.cStr()[i]);
         h *= 1099511628211ull;
@@ -248,7 +258,7 @@ struct Meta
     za::String url;
     za::String etag;
     za::String modified;
-    za::I64 fetchedAt{0};
+    za::I64    fetchedAt{0};
     bool missing{false}; // the site answered 404 / 410 (a screenshot that is not there): not asked again for a week
 };
 constexpr za::I64 missingSeconds = 7 * 24 * 60 * 60;
@@ -256,36 +266,38 @@ constexpr za::I64 missingSeconds = 7 * 24 * 60 * 60;
 bool readMeta(const za::String& path, Meta& m)
 {
     za::String text;
-    if(!files::readText((path + ".meta").cStr(), text))
+    if (!files::readText((path + ".meta").cStr(), text))
     {
         return false;
     }
-    files::forLines(text, [&](za::StringView l) {
+    files::forLines(text,
+                    [&](za::StringView l)
+    {
         const za::String line{l};
-        const char* tab = ZA_STRCHR(line.cStr(), '\t');
-        if(!tab)
+        const char*      tab = ZA_STRCHR(line.cStr(), '\t');
+        if (!tab)
         {
             return;
         }
         const za::String key{line.cStr(), static_cast<za::SizeT>(tab - line.cStr())};
         const za::String value{tab + 1};
-        if(key == "url")
+        if (key == "url")
         {
             m.url = value;
         }
-        else if(key == "etag")
+        else if (key == "etag")
         {
             m.etag = value;
         }
-        else if(key == "modified")
+        else if (key == "modified")
         {
             m.modified = value;
         }
-        else if(key == "fetched")
+        else if (key == "fetched")
         {
             m.fetchedAt = static_cast<za::I64>(strtoll(value.cStr(), nullptr, 10));
         }
-        else if(key == "missing")
+        else if (key == "missing")
         {
             m.missing = value == "1";
         }
@@ -298,15 +310,15 @@ void writeMeta(const za::String& path, const Meta& m)
     za::String text;
     text += za::String{"url\t"} + m.url + "\n";
     text += za::String{"fetched\t"} + za::toString(m.fetchedAt) + "\n";
-    if(m.etag.size())
+    if (m.etag.size())
     {
         text += za::String{"etag\t"} + m.etag + "\n";
     }
-    if(m.modified.size())
+    if (m.modified.size())
     {
         text += za::String{"modified\t"} + m.modified + "\n";
     }
-    if(m.missing)
+    if (m.missing)
     {
         text += "missing\t1\n";
     }
@@ -318,10 +330,10 @@ void writeMeta(const za::String& path, const Meta& m)
 [[nodiscard]] za::String hostKey(const za::String& url)
 {
     const char* p = ZA_STRSTR(url.cStr(), "://");
-    p = p ? p + 3 : url.cStr();
-    char host[256];
+    p             = p ? p + 3 : url.cStr();
+    char      host[256];
     za::SizeT n = 0;
-    for(; p[n] && p[n] != '/' && p[n] != ':' && p[n] != '?' && p[n] != '#' && n + 1 < sizeof(host); n++)
+    for (; p[n] && p[n] != '/' && p[n] != ':' && p[n] != '?' && p[n] != '#' && n + 1 < sizeof(host); n++)
     {
         host[n] = static_cast<char>(tolower(static_cast<unsigned char>(p[n])));
     }
@@ -333,15 +345,17 @@ void writeMeta(const za::String& path, const Meta& m)
 // was Slipseer's.
 void parseBackoffs(const za::String& text, za::Vector<Backoff>& out)
 {
-    files::forLines(text, [&](za::StringView l) {
+    files::forLines(text,
+                    [&](za::StringView l)
+    {
         const za::String line{l};
-        char host[256];
-        long long until = 0, seconds = 0;
-        if(sscanf(line.cStr(), "%255s %lld %lld", host, &until, &seconds) == 3)
+        char             host[256];
+        long long        until = 0, seconds = 0;
+        if (sscanf(line.cStr(), "%255s %lld %lld", host, &until, &seconds) == 3)
         {
             out.pushBack(Backoff{za::String{host}, static_cast<za::I64>(until), static_cast<za::I64>(seconds)});
         }
-        else if(sscanf(line.cStr(), "%lld %lld", &until, &seconds) == 2)
+        else if (sscanf(line.cStr(), "%lld %lld", &until, &seconds) == 2)
         {
             out.pushBack(Backoff{za::String{"slipseer.com"}, static_cast<za::I64>(until), static_cast<za::I64>(seconds)});
         }
@@ -351,9 +365,9 @@ void parseBackoffs(const za::String& text, za::Vector<Backoff>& out)
 // (under backoffLock)
 [[nodiscard]] Backoff* findBackoff(const za::String& host)
 {
-    for(Backoff& b : backoffs)
+    for (Backoff& b : backoffs)
     {
-        if(b.host == host)
+        if (b.host == host)
         {
             return &b;
         }
@@ -365,11 +379,15 @@ void parseBackoffs(const za::String& text, za::Vector<Backoff>& out)
 void writeBackoffs()
 {
     za::String text;
-    for(const Backoff& b : backoffs)
+    for (const Backoff& b : backoffs)
     {
         char line[320];
-        q_snprintf(line, sizeof(line), "%s %lld %lld\n", b.host.cStr(), static_cast<long long>(b.until),
-            static_cast<long long>(b.seconds));
+        q_snprintf(line,
+                   sizeof(line),
+                   "%s %lld %lld\n",
+                   b.host.cStr(),
+                   static_cast<long long>(b.until),
+                   static_cast<long long>(b.seconds));
         text += line;
     }
     files::createDirectories(cacheDir().cStr());
@@ -379,13 +397,13 @@ void writeBackoffs()
 void readBackoff()
 {
     za::LockGuard lock{backoffLock};
-    if(backoffRead)
+    if (backoffRead)
     {
         return;
     }
     backoffRead = true;
     za::String text;
-    if(files::readText((cacheDir() + "/backoff.txt").cStr(), text))
+    if (files::readText((cacheDir() + "/backoff.txt").cStr(), text))
     {
         parseBackoffs(text, backoffs);
     }
@@ -394,7 +412,7 @@ void readBackoff()
 // Seconds before `host` may be asked again (0: now).
 [[nodiscard]] za::I64 backoffLeft(const za::String& host)
 {
-    za::LockGuard lock{backoffLock};
+    za::LockGuard  lock{backoffLock};
     const Backoff* b = findBackoff(host);
     return b ? za::max(b->until - now(), za::I64{0}) : 0;
 }
@@ -404,14 +422,14 @@ void readBackoff()
 za::I64 startBackoff(const za::String& host, za::I64 retryAfter)
 {
     za::LockGuard lock{backoffLock};
-    Backoff* b = findBackoff(host);
-    if(!b)
+    Backoff*      b = findBackoff(host);
+    if (!b)
     {
         backoffs.pushBack(Backoff{host, 0, 0});
         b = &backoffs.back();
     }
     b->seconds = retryAfter > 0 ? retryAfter : (b->seconds > 0 ? za::min(b->seconds * 2, longestBackoff) : firstBackoff);
-    b->until = now() + b->seconds;
+    b->until              = now() + b->seconds;
     const za::I64 seconds = b->seconds;
     writeBackoffs();
     return seconds;
@@ -421,9 +439,9 @@ za::I64 startBackoff(const za::String& host, za::I64 retryAfter)
 void endBackoff(const za::String& host)
 {
     za::LockGuard lock{backoffLock};
-    for(za::SizeT i = 0; i < backoffs.size(); i++)
+    for (za::SizeT i = 0; i < backoffs.size(); i++)
     {
-        if(backoffs[i].host == host)
+        if (backoffs[i].host == host)
         {
             backoffs.erase(backoffs.begin() + i);
             writeBackoffs();
@@ -439,11 +457,11 @@ void endBackoff(const za::String& host)
 // of its URL's hash), the least recently fetched first (their .meta's time; none: first); never backoff.txt or anything
 // not named as ours, nor an entry fetched within trimGuardSeconds (another game on the same folder may be using it).
 constexpr za::I64 trimGuardSeconds = 10 * 60;
-bool cacheTrimmed = false; // (the worker's: one worker at a time)
+bool              cacheTrimmed     = false; // (the worker's: one worker at a time)
 
 struct CacheTrimmed
 {
-    int removed{0};
+    int     removed{0};
     za::U64 before{0}; // the folder's bytes
     za::U64 after{0};
 };
@@ -453,64 +471,66 @@ CacheTrimmed trimCacheDir(const za::String& dir, za::U64 capBytes, za::I64 at)
     struct Entry
     {
         za::String stem;
-        za::I64 fetchedAt{0};
-        za::U64 bytes{0};
+        za::I64    fetchedAt{0};
+        za::U64    bytes{0};
     };
-    za::Vector<Entry> entries;
+    za::Vector<Entry>                                   entries;
     ankerl::unordered_dense::map<za::String, za::SizeT> byStem;
-    za::Vector<za::String> metas; // the .meta paths without ".meta" (readMeta's argument)
-    CacheTrimmed t;
-    files::forEachEntry(dir.cStr(), [&](const char* name, bool isDirectory) {
-        if(isDirectory)
+    za::Vector<za::String>                              metas; // the .meta paths without ".meta" (readMeta's argument)
+    CacheTrimmed                                        t;
+    files::forEachEntry(dir.cStr(),
+                        [&](const char* name, bool isDirectory)
+    {
+        if (isDirectory)
         {
             return;
         }
-        const za::String path = dir + "/" + name;
-        const za::U64 bytes = files::fileSize(path.cStr());
+        const za::String path  = dir + "/" + name;
+        const za::U64    bytes = files::fileSize(path.cStr());
         t.before += bytes;
-        if(ZA_STRSPN(name, "0123456789abcdef") != 16 || name[16] != '.')
+        if (ZA_STRSPN(name, "0123456789abcdef") != 16 || name[16] != '.')
         {
             return; // (backoff.txt, anything not ours: kept)
         }
         const za::String stem{name, 16};
-        auto it = byStem.find(stem);
-        if(it == byStem.end())
+        auto             it = byStem.find(stem);
+        if (it == byStem.end())
         {
             it = byStem.emplace(stem, entries.size()).first;
             entries.pushBack(Entry{stem, 0, 0});
         }
         entries[it->second].bytes += bytes;
         const za::SizeT n = ZA_STRLEN(name);
-        if(n > 5 && !ZA_STRCMP(name + n - 5, ".meta"))
+        if (n > 5 && !ZA_STRCMP(name + n - 5, ".meta"))
         {
             metas.pushBack(za::String{path.cStr(), path.size() - 5});
         }
     });
-    for(const za::String& m : metas)
+    for (const za::String& m : metas)
     {
         Meta meta;
-        if(readMeta(m, meta))
+        if (readMeta(m, meta))
         {
             const za::StringView name = files::fileName(za::StringView{m.cStr(), m.size()});
-            Entry& e = entries[byStem[za::String{name.data(), 16}]];
-            e.fetchedAt = za::max(e.fetchedAt, meta.fetchedAt);
+            Entry&               e    = entries[byStem[za::String{name.data(), 16}]];
+            e.fetchedAt               = za::max(e.fetchedAt, meta.fetchedAt);
         }
     }
     za::quickSort(entries.begin(), entries.end(), [](const Entry& a, const Entry& b) {
         return a.fetchedAt != b.fetchedAt ? a.fetchedAt < b.fetchedAt : ZA_STRCMP(a.stem.cStr(), b.stem.cStr()) < 0;
     });
     za::U64 total = t.before;
-    for(const Entry& e : entries)
+    for (const Entry& e : entries)
     {
-        if(total <= capBytes)
+        if (total <= capBytes)
         {
             break;
         }
-        if(at - e.fetchedAt < trimGuardSeconds)
+        if (at - e.fetchedAt < trimGuardSeconds)
         {
             continue;
         }
-        for(const char* ext : {".html", ".html.meta", ".img", ".img.meta"})
+        for (const char* ext : {".html", ".html.meta", ".img", ".img.meta"})
         {
             (void)files::remove((dir + "/" + e.stem + ext).cStr());
         }
@@ -524,13 +544,13 @@ CacheTrimmed trimCacheDir(const za::String& dir, za::U64 capBytes, za::I64 at)
 // (the worker's, before its first request; nothing removed: none)
 CacheTrimmed trimCacheOnce()
 {
-    if(cacheTrimmed)
+    if (cacheTrimmed)
     {
         return CacheTrimmed{};
     }
-    cacheTrimmed = true;
+    cacheTrimmed    = true;
     const double mb = static_cast<double>(vr_maps_cache_mb.value);
-    if(mb <= 0.0 || !files::isDirectory(cacheDir().cStr()))
+    if (mb <= 0.0 || !files::isDirectory(cacheDir().cStr()))
     {
         return CacheTrimmed{}; // (0: the page cache is not trimmed: it is what keeps the requests few)
     }
@@ -542,48 +562,48 @@ struct Received
 {
     za::String etag;
     za::String modified;
-    za::I64 retryAfter{-1};
+    za::I64    retryAfter{-1};
 };
 
 za::SizeT headerLine(char* buffer, za::SizeT size, za::SizeT nitems, void* userdata)
 {
-    Received& r = *static_cast<Received*>(userdata);
+    Received&       r = *static_cast<Received*>(userdata);
     const za::SizeT n = size * nitems;
-    za::String line{buffer, static_cast<za::SizeT>(n)};
-    while(line.size() && (line.cStr()[line.size() - 1] == '\r' || line.cStr()[line.size() - 1] == '\n'))
+    za::String      line{buffer, static_cast<za::SizeT>(n)};
+    while (line.size() && (line.cStr()[line.size() - 1] == '\r' || line.cStr()[line.size() - 1] == '\n'))
     {
         line.erase(line.size() - 1, 1);
     }
-    if(!q_strncasecmp(line.cStr(), "HTTP/", 5))
+    if (!q_strncasecmp(line.cStr(), "HTTP/", 5))
     {
         r = Received{}; // (a redirect's next response)
         return n;
     }
     const char* colon = ZA_STRCHR(line.cStr(), ':');
-    if(!colon)
+    if (!colon)
     {
         return n;
     }
     const za::SizeT keyLen = static_cast<za::SizeT>(colon - line.cStr());
-    const char* value = colon + 1;
-    while(*value == ' ')
+    const char*     value  = colon + 1;
+    while (*value == ' ')
     {
         value++;
     }
     const auto is = [&](const char* key) { return ZA_STRLEN(key) == keyLen && !q_strncasecmp(line.cStr(), key, keyLen); };
-    if(is("etag"))
+    if (is("etag"))
     {
         r.etag = za::String{value};
     }
-    else if(is("last-modified"))
+    else if (is("last-modified"))
     {
         r.modified = za::String{value};
     }
-    else if(is("retry-after"))
+    else if (is("retry-after"))
     {
         r.retryAfter = isdigit(static_cast<unsigned char>(*value)) ? static_cast<za::I64>(atoll(value)) : -1;
     }
-    else if(is("content-length"))
+    else if (is("content-length"))
     {
         activityTotal.storeSeqCst(static_cast<int>(za::min(atoll(value), 1ll << 30)));
     }
@@ -592,13 +612,13 @@ za::SizeT headerLine(char* buffer, za::SizeT size, za::SizeT nitems, void* userd
 
 za::SizeT writeBody(void* buffer, za::SizeT size, za::SizeT nmemb, void* stream)
 {
-    if(SDL_AtomicGet(&cancel))
+    if (SDL_AtomicGet(&cancel))
     {
         return 0;
     }
     za::Vector<char>& body = *static_cast<za::Vector<char>*>(stream);
-    const za::SizeT n = size * nmemb;
-    if(body.size() + n > static_cast<za::SizeT>(maxScreenshotBytes) * 2)
+    const za::SizeT   n    = size * nmemb;
+    if (body.size() + n > static_cast<za::SizeT>(maxScreenshotBytes) * 2)
     {
         return 0; // (no page or picture of ours is this big)
     }
@@ -615,19 +635,19 @@ bool servePendingPick(); // (the module, below: a pick the player made meanwhile
 // then counts from it.
 bool waitTurn(double gapMs, int host)
 {
-    if(!lastRequestAt[host] || gapMs <= 0.0)
+    if (!lastRequestAt[host] || gapMs <= 0.0)
     {
         return true;
     }
-    while(static_cast<double>(SDL_GetTicks() - lastRequestAt[host]) < gapMs)
+    while (static_cast<double>(SDL_GetTicks() - lastRequestAt[host]) < gapMs)
     {
-        if(SDL_AtomicGet(&cancel))
+        if (SDL_AtomicGet(&cancel))
         {
             activityWaitUntil.storeSeqCst(0);
             return false;
         }
         activityWaitUntil.storeSeqCst(static_cast<int>(lastRequestAt[host] + static_cast<za::U32>(gapMs)));
-        if(pace != Pace::Now && servePendingPick())
+        if (pace != Pace::Now && servePendingPick())
         {
             continue;
         }
@@ -640,11 +660,11 @@ bool waitTurn(double gapMs, int host)
 [[nodiscard]] bool pathOf(const za::String& url, za::String& path)
 {
     const char* p = ZA_STRSTR(url.cStr(), "://");
-    if(!p)
+    if (!p)
     {
         return false;
     }
-    p = ZA_STRCHR(p + 3, '/');
+    p    = ZA_STRCHR(p + 3, '/');
     path = za::String{p ? p : "/"};
     return true;
 }
@@ -668,56 +688,64 @@ enum class Kind
     Robots, // robots.txt
 };
 
-bool fetch(const za::String& url, Kind kind, za::I64 ttl, const char* referer, bool network, za::Vector<char>& body,
-    za::String& error, bool* fresh = nullptr);
+bool fetch(const za::String& url,
+           Kind              kind,
+           za::I64           ttl,
+           const char*       referer,
+           bool              network,
+           za::Vector<char>& body,
+           za::String&       error,
+           bool*             fresh = nullptr);
 
 // The Disallow lines of `text`'s `User-agent: *` groups, and their Crawl-delay (seconds; 0: none).
 void parseRobots(const char* text, za::Vector<za::String>& out, double* crawlDelay = nullptr)
 {
     bool forAll = false, inRules = false;
-    files::forLines(za::StringView{text}, [&](za::StringView l) {
+    files::forLines(za::StringView{text},
+                    [&](za::StringView l)
+    {
         za::String line{l};
-        if(const char* hash = ZA_STRCHR(line.cStr(), '#'))
+        if (const char* hash = ZA_STRCHR(line.cStr(), '#'))
         {
             line = za::String{line.cStr(), static_cast<za::SizeT>(hash - line.cStr())};
         }
         const char* colon = ZA_STRCHR(line.cStr(), ':');
-        if(!colon)
+        if (!colon)
         {
             return;
         }
-        za::String key{line.cStr(), static_cast<za::SizeT>(colon - line.cStr())};
+        za::String  key{line.cStr(), static_cast<za::SizeT>(colon - line.cStr())};
         const char* value = colon + 1;
-        while(*value == ' ' || *value == '\t')
+        while (*value == ' ' || *value == '\t')
         {
             value++;
         }
         za::String v{value};
-        while(v.size() && (v.cStr()[v.size() - 1] == ' ' || v.cStr()[v.size() - 1] == '\r'))
+        while (v.size() && (v.cStr()[v.size() - 1] == ' ' || v.cStr()[v.size() - 1] == '\r'))
         {
             v.erase(v.size() - 1, 1);
         }
-        if(!q_strcasecmp(key.cStr(), "user-agent"))
+        if (!q_strcasecmp(key.cStr(), "user-agent"))
         {
-            if(inRules)
+            if (inRules)
             {
-                forAll = false; // (a new group)
+                forAll  = false; // (a new group)
                 inRules = false;
             }
             forAll = forAll || v == "*";
         }
-        else if(!q_strcasecmp(key.cStr(), "disallow") || !q_strcasecmp(key.cStr(), "allow"))
+        else if (!q_strcasecmp(key.cStr(), "disallow") || !q_strcasecmp(key.cStr(), "allow"))
         {
             inRules = true;
-            if(forAll && !q_strcasecmp(key.cStr(), "disallow") && v.size())
+            if (forAll && !q_strcasecmp(key.cStr(), "disallow") && v.size())
             {
                 out.pushBack(v);
             }
         }
-        else if(!q_strcasecmp(key.cStr(), "crawl-delay"))
+        else if (!q_strcasecmp(key.cStr(), "crawl-delay"))
         {
             inRules = true;
-            if(forAll && crawlDelay)
+            if (forAll && crawlDelay)
             {
                 *crawlDelay = za::max(*crawlDelay, za::min(atof(v.cStr()), 60.0)); // (capped: a typo is not an hour)
             }
@@ -729,14 +757,13 @@ void parseRobots(const char* text, za::Vector<za::String>& out, double* crawlDel
 void readRobots(bool network, int host)
 {
     Robots& r = robotsOf[host];
-    if(r.known)
+    if (r.known)
     {
         return;
     }
     za::Vector<char> body;
-    za::String error;
-    if(!fetch(za::String{host ? quaddictedRoot : siteRoot} + "/robots.txt", Kind::Robots, robotsSeconds, nullptr, network,
-           body, error))
+    za::String       error;
+    if (!fetch(za::String{host ? quaddictedRoot : siteRoot} + "/robots.txt", Kind::Robots, robotsSeconds, nullptr, network, body, error))
     {
         r.known = network; // (none: nothing disallowed; not known yet when only the cache was read)
         return;
@@ -749,13 +776,13 @@ void readRobots(bool network, int host)
 [[nodiscard]] bool robotsAllow(const za::String& url, int host)
 {
     za::String path;
-    if(!pathOf(url, path))
+    if (!pathOf(url, path))
     {
         return false;
     }
-    for(const za::String& prefix : robotsOf[host].disallowed)
+    for (const za::String& prefix : robotsOf[host].disallowed)
     {
-        if(!ZA_STRNCMP(path.cStr(), prefix.cStr(), prefix.size()))
+        if (!ZA_STRNCMP(path.cStr(), prefix.cStr(), prefix.size()))
         {
             return false;
         }
@@ -765,62 +792,69 @@ void readRobots(bool network, int host)
 
 // `url`'s body: the cached copy while it is fresh; else (when `network`) fetched, conditionally when a copy is there
 // (a 304 keeps it); else the cached copy however old. False: none (`error` says why).
-bool fetch(const za::String& url, Kind kind, za::I64 ttl, const char* referer, bool network, za::Vector<char>& body,
-    za::String& error, bool* fresh)
+bool fetch(const za::String& url,
+           Kind              kind,
+           za::I64           ttl,
+           const char*       referer,
+           bool              network,
+           za::Vector<char>& body,
+           za::String&       error,
+           bool*             fresh)
 {
     body.clear();
-    const bool asset = kind == Kind::Asset;
-    const za::String path = cachePath(url, asset);
-    Meta meta;
-    const bool known = readMeta(path, meta) && meta.url == url;
-    if(known && meta.missing && now() - meta.fetchedAt < missingSeconds)
+    const bool       asset = kind == Kind::Asset;
+    const za::String path  = cachePath(url, asset);
+    Meta             meta;
+    const bool       known = readMeta(path, meta) && meta.url == url;
+    if (known && meta.missing && now() - meta.fetchedAt < missingSeconds)
     {
         error = za::String{"not on the site (it answered 404 lately)"};
         return false;
     }
-    const bool cached = known && !meta.missing && files::isFile(path.cStr());
-    const auto fromCache = [&](const char* why) {
-        if(!cached || !files::readBytes(path.cStr(), body))
+    const bool cached    = known && !meta.missing && files::isFile(path.cStr());
+    const auto fromCache = [&](const char* why)
+    {
+        if (!cached || !files::readBytes(path.cStr(), body))
         {
             error = za::String{why};
             return false;
         }
         return true;
     };
-    if(fresh)
+    if (fresh)
     {
         *fresh = false;
     }
-    if(cached && now() - meta.fetchedAt < ttl)
+    if (cached && now() - meta.fetchedAt < ttl)
     {
         return fromCache("the cached copy could not be read");
     }
     const bool quad = quaddictedSite(url);
-    if(!network || (!vr_maps_slipseer.value && !quad))
+    if (!network || (!vr_maps_slipseer.value && !quad))
     {
         return fromCache("not in the cache (the network is off for it: a test run, or vr_maps_fetch 0)");
     }
     const za::String hostName = hostKey(url);
     readBackoff();
-    if(backoffLeft(hostName) > 0)
+    if (backoffLeft(hostName) > 0)
     {
         const za::String why = hostName + " asked us to wait (backing off); not in the cache meanwhile";
         return fromCache(why.cStr());
     }
-    if(!sameSite(url) && kind != Kind::Asset)
+    if (!sameSite(url) && kind != Kind::Asset)
     {
         error = za::String{"not a Slipseer page: "} + url;
         return false;
     }
-    if(mapinstall::refusedUrl(url.cStr())) // (a page's screenshot on loopback / a LAN: never fetched)
+    if (mapinstall::refusedUrl(url.cStr())) // (a page's screenshot on loopback / a LAN: never fetched)
     {
         error = za::String{"a local address, not fetched: "} + url;
         return false;
     }
-    if(kind != Kind::Robots)
+    if (kind != Kind::Robots)
     {
         readRobots(network, quad ? 1 : 0);
-        if((quad || sameSite(url)) && !robotsAllow(url, quad ? 1 : 0))
+        if ((quad || sameSite(url)) && !robotsAllow(url, quad ? 1 : 0))
         {
             return fromCache("robots.txt disallows it");
         }
@@ -831,120 +865,121 @@ bool fetch(const za::String& url, Kind kind, za::I64 ttl, const char* referer, b
     // vr_maps_slipseer_delay to twice it (the start-up pass); what a page shows, a moment after it; never under the
     // site's robots.txt Crawl-delay.
     const int host = quad ? 1 : 0;
-    double gap = 0.0;
-    if(pace != Pace::Now)
+    double    gap  = 0.0;
+    if (pace != Pace::Now)
     {
         seedRng();
         const double delay = za::max(static_cast<double>(vr_maps_slipseer_delay.value), 1.0) * 1000.0;
-        gap = kind == Kind::Asset ? static_cast<double>(vrand::xorshiftRange(rngState, 300.f, 1200.f))
+        gap = kind == Kind::Asset  ? static_cast<double>(vrand::xorshiftRange(rngState, 300.f, 1200.f))
               : pace == Pace::Auto ? static_cast<double>(vrand::xorshiftRange(rngState, 1000.f, 3000.f))
                                    : delay * static_cast<double>(vrand::xorshiftRange(rngState, 1.f, 2.f));
         gap = za::max(gap, robotsOf[host].crawlDelay * 1000.0);
     }
-    if(!waitTurn(gap, host))
+    if (!waitTurn(gap, host))
     {
         error = "cancelled";
         return false;
     }
 
-    const Agent& a = agent();
+    const Agent&           a = agent();
     za::Vector<za::String> lines;
     lines.pushBack(za::String{"User-Agent: "} + a.userAgent);
-    lines.pushBack(za::String{asset ? (a.firefox ? "Accept: image/avif,image/webp,image/png,image/svg+xml,image/*;q=0.8,*/*;q=0.5"
-                                                  : "Accept: image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8")
-                                    : (a.firefox ? "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
-                                                 : "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,"
-                                                   "image/webp,image/apng,*/*;q=0.8")});
+    lines.pushBack(za::String{
+        asset ? (a.firefox ? "Accept: image/avif,image/webp,image/png,image/svg+xml,image/*;q=0.8,*/*;q=0.5"
+                           : "Accept: image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8")
+              : (a.firefox ? "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+                           : "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,"
+                             "image/webp,image/apng,*/*;q=0.8")});
     lines.pushBack(za::String{"Accept-Language: "} + a.acceptLanguage);
-    if(!asset)
+    if (!asset)
     {
         lines.pushBack(za::String{"Upgrade-Insecure-Requests: 1"});
     }
-    if(referer && *referer)
+    if (referer && *referer)
     {
         lines.pushBack(za::String{"Referer: "} + referer);
     }
-    if(cached && meta.etag.size())
+    if (cached && meta.etag.size())
     {
         lines.pushBack(za::String{"If-None-Match: "} + meta.etag);
     }
-    if(cached && meta.modified.size())
+    if (cached && meta.modified.size())
     {
         lines.pushBack(za::String{"If-Modified-Since: "} + meta.modified);
     }
     za::Vector<const char*> headers;
-    for(const za::String& l : lines)
+    for (const za::String& l : lines)
     {
         headers.pushBack(l.cStr());
     }
 
-    Received got;
+    Received   got;
     download_t dl{};
-    dl.headers = headers.data();
-    dl.num_headers = static_cast<int>(headers.size());
-    dl.write_fn = writeBody;
-    dl.write_data = &body;
-    dl.abort = &cancel;
-    dl.header_fn = headerLine;
-    dl.header_data = &got;
-    dl.refuse_local = mapinstall::refuseLocal(); // (the name's resolved address, and a redirect's)
-    const bool ok = Download(url.cStr(), &dl);
+    dl.headers          = headers.data();
+    dl.num_headers      = static_cast<int>(headers.size());
+    dl.write_fn         = writeBody;
+    dl.write_data       = &body;
+    dl.abort            = &cancel;
+    dl.header_fn        = headerLine;
+    dl.header_data      = &got;
+    dl.refuse_local     = mapinstall::refuseLocal(); // (the name's resolved address, and a redirect's)
+    const bool ok       = Download(url.cStr(), &dl);
     lastRequestAt[host] = za::max(SDL_GetTicks(), za::U32{1});
     requests.fetchAddSeqCst(1);
 
-    if((dl.response == 304 && cached) || (ok && body.size()))
+    if ((dl.response == 304 && cached) || (ok && body.size()))
     {
         endBackoff(hostName);
     }
-    if(dl.response == 304 && cached)
+    if (dl.response == 304 && cached)
     {
         meta.fetchedAt = now();
         writeMeta(path, meta);
         return fromCache("the cached copy could not be read");
     }
-    if(ok && body.size())
+    if (ok && body.size())
     {
         files::createDirectories(cacheDir().cStr());
         (void)files::writeBytes(path.cStr(), body.data(), body.size());
         Meta m;
-        m.url = url;
+        m.url       = url;
         m.fetchedAt = now();
-        m.etag = got.etag;
-        m.modified = got.modified;
+        m.etag      = got.etag;
+        m.modified  = got.modified;
         writeMeta(path, m);
-        if(fresh)
+        if (fresh)
         {
             *fresh = true;
         }
         return true;
     }
     const za::String what = dl.error ? za::String{dl.error} : za::String{"HTTP "} + za::toString(dl.response);
-    if(dl.response == 429 || dl.response == 403 || dl.response >= 500)
+    if (dl.response == 429 || dl.response == 403 || dl.response >= 500)
     {
         const za::I64 seconds = startBackoff(hostName, got.retryAfter);
-        error = what + ": waiting " + za::toString(static_cast<int>(seconds / 60)) + " min before the next request to " +
-                hostName;
+        error                 = what + ": waiting " + za::toString(static_cast<int>(seconds / 60)) +
+                                " min before the next request to " + hostName;
     }
     else
     {
         error = what;
     }
-    if(asset && (dl.response == 404 || dl.response == 410) && !cached)
+    if (asset && (dl.response == 404 || dl.response == 410) && !cached)
     {
         // (a screenshot the site does not have: remembered, so picking the map again asks no more for a week)
         files::createDirectories(cacheDir().cStr());
         Meta m;
-        m.url = url;
+        m.url       = url;
         m.fetchedAt = now();
-        m.missing = true;
+        m.missing   = true;
         writeMeta(path, m);
     }
-    if(!SDL_AtomicGet(&cancel))
+    if (!SDL_AtomicGet(&cancel))
     {
         failed(error);
     }
     za::String why = error;
-    if(fromCache(why.cStr()))
+    if (fromCache(why.cStr()))
     {
         return true; // (an older copy rather than none)
     }
@@ -962,80 +997,81 @@ namespace
 // Entities a page's text uses, decoded (numeric ones to UTF-8).
 void appendDecoded(za::String& out, const char* s, za::SizeT n)
 {
-    for(za::SizeT i = 0; i < n; i++)
+    for (za::SizeT i = 0; i < n; i++)
     {
-        if(s[i] != '&')
+        if (s[i] != '&')
         {
             out += s[i];
             continue;
         }
         const char* semi = static_cast<const char*>(ZA_MEMCHR(s + i, ';', za::min(n - i, za::SizeT{12})));
-        if(!semi)
+        if (!semi)
         {
             out += '&';
             continue;
         }
         const za::String name{s + i + 1, static_cast<za::SizeT>(semi - (s + i + 1))};
-        unsigned long code = 0;
-        if(name.size() > 1 && name.cStr()[0] == '#')
+        unsigned long    code = 0;
+        if (name.size() > 1 && name.cStr()[0] == '#')
         {
-            code = name.cStr()[1] == 'x' || name.cStr()[1] == 'X' ? strtoul(name.cStr() + 2, nullptr, 16)
-                                                                  : strtoul(name.cStr() + 1, nullptr, 10);
+            code = name.cStr()[1] == 'x' || name.cStr()[1] == 'X'
+                       ? strtoul(name.cStr() + 2, nullptr, 16)
+                       : strtoul(name.cStr() + 1, nullptr, 10);
         }
-        else if(name == "amp")
+        else if (name == "amp")
         {
             code = '&';
         }
-        else if(name == "lt")
+        else if (name == "lt")
         {
             code = '<';
         }
-        else if(name == "gt")
+        else if (name == "gt")
         {
             code = '>';
         }
-        else if(name == "quot")
+        else if (name == "quot")
         {
             code = '"';
         }
-        else if(name == "apos")
+        else if (name == "apos")
         {
             code = '\'';
         }
-        else if(name == "nbsp")
+        else if (name == "nbsp")
         {
             code = ' ';
         }
-        else if(name == "ndash" || name == "mdash")
+        else if (name == "ndash" || name == "mdash")
         {
             code = '-';
         }
-        else if(name == "rsquo" || name == "lsquo")
+        else if (name == "rsquo" || name == "lsquo")
         {
             code = '\'';
         }
-        else if(name == "hellip")
+        else if (name == "hellip")
         {
             code = 0x2026;
         }
-        if(!code)
+        if (!code)
         {
             out += '&';
             continue;
         }
-        if(code < 0x20 || code == 0x7F)
+        if (code < 0x20 || code == 0x7F)
         {
             out += ' '; // (a control code: never into the text drawn)
         }
-        else if((code >= 0xD800 && code <= 0xDFFF) || code > 0xFFFF)
+        else if ((code >= 0xD800 && code <= 0xDFFF) || code > 0xFFFF)
         {
             out += '?'; // (a surrogate is no character; past 3 bytes of UTF-8, an emoji: none in the font)
         }
-        else if(code < 0x80)
+        else if (code < 0x80)
         {
             out += static_cast<char>(code);
         }
-        else if(code < 0x800)
+        else if (code < 0x800)
         {
             out += static_cast<char>(0xC0 | (code >> 6));
             out += static_cast<char>(0x80 | (code & 0x3F));
@@ -1054,20 +1090,20 @@ void appendDecoded(za::String& out, const char* s, za::SizeT n)
 [[nodiscard]] za::String plainText(const char* s, const char* e)
 {
     za::String raw;
-    for(const char* p = s; p < e;)
+    for (const char* p = s; p < e;)
     {
-        if(*p == '<')
+        if (*p == '<')
         {
             const char* close = static_cast<const char*>(ZA_MEMCHR(p, '>', static_cast<za::SizeT>(e - p)));
-            if(!close)
+            if (!close)
             {
                 break;
             }
-            if(!q_strncasecmp(p, "<script", 7) || !q_strncasecmp(p, "<style", 6))
+            if (!q_strncasecmp(p, "<script", 7) || !q_strncasecmp(p, "<style", 6))
             {
                 const char* closer = !q_strncasecmp(p, "<script", 7) ? "</script>" : "</style>";
-                const char* end = ZA_STRSTR(close, closer);
-                p = end && end < e ? end + ZA_STRLEN(closer) : e;
+                const char* end    = ZA_STRSTR(close, closer);
+                p                  = end && end < e ? end + ZA_STRLEN(closer) : e;
                 continue;
             }
             raw += ' ';
@@ -1080,16 +1116,16 @@ void appendDecoded(za::String& out, const char* s, za::SizeT n)
         p = stop;
     }
     za::String out;
-    bool space = true;
-    for(za::SizeT i = 0; i < raw.size(); i++)
+    bool       space = true;
+    for (za::SizeT i = 0; i < raw.size(); i++)
     {
         const unsigned char c = static_cast<unsigned char>(raw.cStr()[i]);
-        if(c <= ' ')
+        if (c <= ' ')
         {
             space = true;
             continue;
         }
-        if(space && out.size())
+        if (space && out.size())
         {
             out += ' ';
         }
@@ -1103,19 +1139,19 @@ void appendDecoded(za::String& out, const char* s, za::SizeT n)
 [[nodiscard]] za::String attribute(const char* tag, const char* name)
 {
     const char* end = ZA_STRCHR(tag, '>');
-    if(!end)
+    if (!end)
     {
         return za::String{};
     }
     const za::SizeT n = ZA_STRLEN(name);
-    for(const char* p = tag; p + n < end; p++)
+    for (const char* p = tag; p + n < end; p++)
     {
-        if(!q_strncasecmp(p, name, n) && (p[n] == '=' ) && (p == tag || isspace(static_cast<unsigned char>(p[-1]))))
+        if (!q_strncasecmp(p, name, n) && (p[n] == '=') && (p == tag || isspace(static_cast<unsigned char>(p[-1]))))
         {
-            const char* v = p + n + 1;
-            const char quote = *v == '"' || *v == '\'' ? *v++ : 0;
-            const char* ve = v;
-            while(ve < end && (quote ? *ve != quote : !isspace(static_cast<unsigned char>(*ve))))
+            const char* v     = p + n + 1;
+            const char  quote = *v == '"' || *v == '\'' ? *v++ : 0;
+            const char* ve    = v;
+            while (ve < end && (quote ? *ve != quote : !isspace(static_cast<unsigned char>(*ve))))
             {
                 ve++;
             }
@@ -1132,33 +1168,33 @@ void appendDecoded(za::String& out, const char* s, za::SizeT n)
 bool innerRange(const char* tag, const char*& s, const char*& e)
 {
     char name[16];
-    int n = 0;
-    for(const char* p = tag + 1; n < 15 && isalnum(static_cast<unsigned char>(*p)); p++)
+    int  n = 0;
+    for (const char* p = tag + 1; n < 15 && isalnum(static_cast<unsigned char>(*p)); p++)
     {
         name[n++] = static_cast<char>(tolower(static_cast<unsigned char>(*p)));
     }
-    name[n] = 0;
+    name[n]          = 0;
     const char* open = ZA_STRCHR(tag, '>');
-    if(!open || !n)
+    if (!open || !n)
     {
         return false;
     }
-    s = open + 1;
+    s         = open + 1;
     int depth = 1;
-    for(const char* p = s; *p; p++)
+    for (const char* p = s; *p; p++)
     {
-        if(*p != '<')
+        if (*p != '<')
         {
             continue;
         }
-        const bool closing = p[1] == '/';
-        const char* q = p + (closing ? 2 : 1);
-        if(q_strncasecmp(q, name, static_cast<za::SizeT>(n)) || isalnum(static_cast<unsigned char>(q[n])))
+        const bool  closing = p[1] == '/';
+        const char* q       = p + (closing ? 2 : 1);
+        if (q_strncasecmp(q, name, static_cast<za::SizeT>(n)) || isalnum(static_cast<unsigned char>(q[n])))
         {
             continue;
         }
         depth += closing ? -1 : 1;
-        if(!depth)
+        if (!depth)
         {
             e = p;
             return true;
@@ -1172,27 +1208,27 @@ bool innerRange(const char* tag, const char*& s, const char*& e)
 [[nodiscard]] const char* findTag(const char* from, const char* limit, const char* tagName, const char* klass)
 {
     const za::SizeT tn = ZA_STRLEN(tagName);
-    for(const char* p = from; p && *p && (!limit || p < limit); p++)
+    for (const char* p = from; p && *p && (!limit || p < limit); p++)
     {
-        if(*p != '<' || p[1] == '/' || p[1] == '!')
+        if (*p != '<' || p[1] == '/' || p[1] == '!')
         {
             continue;
         }
-        if(tn && (q_strncasecmp(p + 1, tagName, tn) || isalnum(static_cast<unsigned char>(p[1 + tn]))))
+        if (tn && (q_strncasecmp(p + 1, tagName, tn) || isalnum(static_cast<unsigned char>(p[1 + tn]))))
         {
             continue;
         }
-        if(!*klass)
+        if (!*klass)
         {
             return p;
         }
-        const za::String c = attribute(p, "class");
-        const za::SizeT cn = ZA_STRLEN(klass);
-        for(const char* w = c.cStr(); (w = ZA_STRSTR(w, klass)) != nullptr; w += cn)
+        const za::String c  = attribute(p, "class");
+        const za::SizeT  cn = ZA_STRLEN(klass);
+        for (const char* w = c.cStr(); (w = ZA_STRSTR(w, klass)) != nullptr; w += cn)
         {
             const bool startOk = w == c.cStr() || w[-1] == ' ';
-            const bool endOk = !w[cn] || w[cn] == ' ';
-            if(startOk && endOk)
+            const bool endOk   = !w[cn] || w[cn] == ' ';
+            if (startOk && endOk)
             {
                 return p;
             }
@@ -1205,33 +1241,33 @@ bool innerRange(const char* tag, const char*& s, const char*& e)
 
 za::String absoluteUrl(const char* base, const za::String& href)
 {
-    if(href.empty())
+    if (href.empty())
     {
         return za::String{};
     }
-    if(ZA_STRSTR(href.cStr(), "://"))
+    if (ZA_STRSTR(href.cStr(), "://"))
     {
         return href;
     }
-    if(href.cStr()[0] == '/' && href.size() > 1 && href.cStr()[1] == '/')
+    if (href.cStr()[0] == '/' && href.size() > 1 && href.cStr()[1] == '/')
     {
         return za::String{"https:"} + href;
     }
-    const char* scheme = ZA_STRSTR(base, "://");
-    const char* hostEnd = scheme ? ZA_STRCHR(scheme + 3, '/') : nullptr;
-    const za::String origin = hostEnd ? za::String{base, static_cast<za::SizeT>(hostEnd - base)} : za::String{base};
-    if(href.cStr()[0] == '/')
+    const char*      scheme  = ZA_STRSTR(base, "://");
+    const char*      hostEnd = scheme ? ZA_STRCHR(scheme + 3, '/') : nullptr;
+    const za::String origin  = hostEnd ? za::String{base, static_cast<za::SizeT>(hostEnd - base)} : za::String{base};
+    if (href.cStr()[0] == '/')
     {
         return origin + href;
     }
     // Relative to the base's folder (its query left out).
     za::String folder{base};
-    if(const char* q = ZA_STRCHR(folder.cStr(), '?'))
+    if (const char* q = ZA_STRCHR(folder.cStr(), '?'))
     {
         folder = za::String{folder.cStr(), static_cast<za::SizeT>(q - folder.cStr())};
     }
     const char* slash = ZA_STRRCHR(folder.cStr(), '/');
-    if(slash && hostEnd && slash >= folder.cStr() + (hostEnd - base))
+    if (slash && hostEnd && slash >= folder.cStr() + (hostEnd - base))
     {
         folder = za::String{folder.cStr(), static_cast<za::SizeT>(slash - folder.cStr() + 1)};
     }
@@ -1244,20 +1280,21 @@ za::String absoluteUrl(const char* base, const za::String& href)
 
 za::String idFor(const za::String& page)
 {
-    const za::String key = za::String{"slipseer:"} + page;
-    const sha256::Digest d = sha256::of(key.cStr(), key.size());
-    char hex[65];
+    const za::String     key = za::String{"slipseer:"} + page;
+    const sha256::Digest d   = sha256::of(key.cStr(), key.size());
+    char                 hex[65];
     sha256::toHex(d, hex);
     return za::String{hex};
 }
 
 void requirementFields(const za::String& needs, za::String& extract, za::String& theme)
 {
-    const char* r = needs.cStr();
-    const auto has = [&](const char* word) {
-        for(const char* p = r; *p; p++)
+    const char* r   = needs.cStr();
+    const auto  has = [&](const char* word)
+    {
+        for (const char* p = r; *p; p++)
         {
-            if(!q_strncasecmp(p, word, ZA_STRLEN(word)))
+            if (!q_strncasecmp(p, word, ZA_STRLEN(word)))
             {
                 return true;
             }
@@ -1265,29 +1302,29 @@ void requirementFields(const za::String& needs, za::String& extract, za::String&
         return false;
     };
     theme = za::String{};
-    if(has("arcane") || !q_strcasecmp(r, "ad"))
+    if (has("arcane") || !q_strcasecmp(r, "ad"))
     {
         extract = "{base}/ad/";
-        theme = "arcane_dimensions";
+        theme   = "arcane_dimensions";
     }
-    else if(has("quoth"))
+    else if (has("quoth"))
     {
         extract = "{base}/quoth/";
-        theme = "quoth";
+        theme   = "quoth";
     }
-    else if(has("copper"))
+    else if (has("copper"))
     {
         extract = "{base}/copper/";
     }
-    else if(has("alkaline"))
+    else if (has("alkaline"))
     {
         extract = "{base}/alkaline/";
     }
-    else if(has("hipnotic") || has("armagon"))
+    else if (has("hipnotic") || has("armagon"))
     {
         extract = "{base}/hipnotic/";
     }
-    else if(has("rogue") || has("dissolution"))
+    else if (has("rogue") || has("dissolution"))
     {
         extract = "{base}/rogue/";
     }
@@ -1311,25 +1348,25 @@ namespace
 // A category's slug ("arcane-dimensions") as what the map needs, and its game mode.
 void categoryNeeds(const za::String& slug, za::String& needs, za::String& mode)
 {
-    mode = "singleplayer";
+    mode  = "singleplayer";
     needs = za::String{};
-    if(slug == "copper")
+    if (slug == "copper")
     {
         needs = "Copper";
     }
-    else if(slug == "arcane-dimensions")
+    else if (slug == "arcane-dimensions")
     {
         needs = "Arcane Dimensions";
     }
-    else if(slug == "alkaline")
+    else if (slug == "alkaline")
     {
         needs = "Alkaline";
     }
-    else if(slug == "quoth")
+    else if (slug == "quoth")
     {
         needs = "Quoth";
     }
-    else if(slug == "multiplayer")
+    else if (slug == "multiplayer")
     {
         mode = "deathmatch";
     }
@@ -1339,12 +1376,12 @@ void categoryNeeds(const za::String& slug, za::String& needs, za::String& mode)
 [[nodiscard]] int starsOf(const char* from, const char* limit)
 {
     const char* r = findTag(from, limit, "span", "ratingStars");
-    if(!r)
+    if (!r)
     {
         return 0;
     }
     const za::String title = attribute(r, "title");
-    const double v = atof(title.cStr());
+    const double     v     = atof(title.cStr());
     return v > 0.0 && v <= 5.0 ? static_cast<int>(v * 100.0 + 0.5) : 0;
 }
 
@@ -1359,13 +1396,13 @@ void categoryNeeds(const za::String& slug, za::String& needs, za::String& mode)
 [[nodiscard]] za::String categorySlug(const char* from, const char* limit)
 {
     const char* c = ZA_STRSTR(from, "resources/categories/");
-    if(!c || (limit && c >= limit))
+    if (!c || (limit && c >= limit))
     {
         return za::String{};
     }
     c += ZA_STRLEN("resources/categories/");
     const char* end = c;
-    while(*end && *end != '.' && *end != '/' && *end != '"')
+    while (*end && *end != '.' && *end != '/' && *end != '"')
     {
         end++;
     }
@@ -1376,49 +1413,49 @@ void categoryNeeds(const za::String& slug, za::String& needs, za::String& mode)
 
 void parseListing(const char* html, const char* pageUrl, za::Vector<Item>& out, za::String& next)
 {
-    next = za::String{};
+    next          = za::String{};
     const char* p = findTag(html, nullptr, "div", "structItem--resource");
-    while(p)
+    while (p)
     {
-        const char* end = findTag(p + 1, nullptr, "div", "structItem--resource");
+        const char* end   = findTag(p + 1, nullptr, "div", "structItem--resource");
         const char* limit = end ? end : p + ZA_STRLEN(p);
-        Item it;
+        Item        it;
         it.author = attribute(p, "data-author");
-        if(const char* t = findTag(p, limit, "div", "structItem-title"))
+        if (const char* t = findTag(p, limit, "div", "structItem-title"))
         {
-            if(const char* a = findTag(t, limit, "a", ""))
+            if (const char* a = findTag(t, limit, "a", ""))
             {
-                it.page = absoluteUrl(pageUrl, attribute(a, "href"));
+                it.page  = absoluteUrl(pageUrl, attribute(a, "href"));
                 it.title = innerText(a);
             }
         }
-        if(const char* time = findTag(p, limit, "time", ""))
+        if (const char* time = findTag(p, limit, "time", ""))
         {
             const za::String when = attribute(time, "datetime");
-            it.date = za::String{when.cStr(), za::min(when.size(), za::SizeT{10})};
+            it.date               = za::String{when.cStr(), za::min(when.size(), za::SizeT{10})};
         }
-        if(const char* minor = findTag(p, limit, "div", "structItem-minor"))
+        if (const char* minor = findTag(p, limit, "div", "structItem-minor"))
         {
             za::String mode;
             it.category = categorySlug(minor, limit);
             categoryNeeds(it.category, it.needs, mode);
         }
-        if(const char* icon = findTag(p, limit, "div", "structItem-iconContainer"))
+        if (const char* icon = findTag(p, limit, "div", "structItem-iconContainer"))
         {
-            if(const char* img = findTag(icon, limit, "img", ""))
+            if (const char* img = findTag(icon, limit, "img", ""))
             {
                 it.thumb = absoluteUrl(pageUrl, attribute(img, "src"));
             }
         }
         it.tagline = innerText(findTag(p, limit, "div", "structItem-resourceTagLine"));
-        it.rating = starsOf(p, limit);
-        if(it.page.size() && it.title.size())
+        it.rating  = starsOf(p, limit);
+        if (it.page.size() && it.title.size())
         {
             out.pushBack(ZA_MOVE(it));
         }
         p = end;
     }
-    if(const char* n = findTag(html, nullptr, "a", "pageNav-jump--next"))
+    if (const char* n = findTag(html, nullptr, "a", "pageNav-jump--next"))
     {
         next = absoluteUrl(pageUrl, attribute(n, "href"));
     }
@@ -1428,73 +1465,74 @@ bool parseDetails(const char* html, const char* pageUrl, Details& out)
 {
     // The JSON-LD block: what the page says of itself.
     bool any = false;
-    for(const char* ld = ZA_STRSTR(html, "application/ld+json"); ld; ld = ZA_STRSTR(ld + 1, "application/ld+json"))
+    for (const char* ld = ZA_STRSTR(html, "application/ld+json"); ld; ld = ZA_STRSTR(ld + 1, "application/ld+json"))
     {
-        const char* open = ZA_STRCHR(ld, '>');
+        const char* open  = ZA_STRCHR(ld, '>');
         const char* close = open ? ZA_STRSTR(open, "</script>") : nullptr;
-        if(!close)
+        if (!close)
         {
             break;
         }
         const za::String text{open + 1, static_cast<za::SizeT>(close - open - 1)};
-        json_t* json = JSON_Parse(text.cStr());
-        if(!json)
+        json_t*          json = JSON_Parse(text.cStr());
+        if (!json)
         {
             continue;
         }
         const jsonentry_t* main = JSON_Find(json->root, "mainEntity", JSON_OBJECT);
-        if(main)
+        if (main)
         {
-            any = true;
-            const auto str = [&](const jsonentry_t* e, const char* name) {
+            any            = true;
+            const auto str = [&](const jsonentry_t* e, const char* name)
+            {
                 const char* v = e ? JSON_FindString(e, name) : nullptr;
                 return v ? za::String{v} : za::String{};
             };
-            out.title = str(main, "headline");
-            out.description = str(main, "description");
+            out.title                = str(main, "headline");
+            out.description          = str(main, "description");
             const za::String created = str(main, "dateCreated");
-            out.date = za::String{created.cStr(), za::min(created.size(), za::SizeT{10})};
-            out.author = str(JSON_Find(main, "author", JSON_OBJECT), "name");
-            out.screenshot = str(main, "thumbnailUrl");
-            if(const jsonentry_t* rating = JSON_Find(main, "aggregateRating", JSON_OBJECT))
+            out.date                 = za::String{created.cStr(), za::min(created.size(), za::SizeT{10})};
+            out.author               = str(JSON_Find(main, "author", JSON_OBJECT), "name");
+            out.screenshot           = str(main, "thumbnailUrl");
+            if (const jsonentry_t* rating = JSON_Find(main, "aggregateRating", JSON_OBJECT))
             {
-                if(const double* v = JSON_FindNumber(rating, "ratingValue"))
+                if (const double* v = JSON_FindNumber(rating, "ratingValue"))
                 {
                     out.rating = *v > 0.0 && *v <= 5.0 ? static_cast<int>(*v * 100.0 + 0.5) : 0;
                 }
             }
         }
         JSON_Free(json);
-        if(main)
+        if (main)
         {
             break;
         }
     }
 
     // The description as the page shows it (whole, where the JSON-LD's may be cut), and its first picture.
-    if(const char* body = findTag(html, nullptr, "article", "resourceBody-main"))
+    if (const char* body = findTag(html, nullptr, "article", "resourceBody-main"))
     {
         const char* s = nullptr;
         const char* e = nullptr;
-        if(innerRange(body, s, e))
+        if (innerRange(body, s, e))
         {
-            if(const char* bb = findTag(s, e, "div", "bbWrapper"))
+            if (const char* bb = findTag(s, e, "div", "bbWrapper"))
             {
                 const za::String text = innerText(bb);
-                if(text.size())
+                if (text.size())
                 {
                     out.description = text;
-                    any = true;
+                    any             = true;
                 }
             }
-            if(const char* img = findTag(s, e, "img", "bbImage"))
+            if (const char* img = findTag(s, e, "img", "bbImage"))
             {
                 za::String src = attribute(img, "data-url");
-                if(src.empty())
+                if (src.empty())
                 {
                     src = attribute(img, "src");
                 }
-                if(src.size() && ZA_STRNCMP(src.cStr(), "data:", 5))
+                if (src.size() && ZA_STRNCMP(src.cStr(), "data:", 5))
                 {
                     out.screenshot = absoluteUrl(pageUrl, src);
                 }
@@ -1503,18 +1541,18 @@ bool parseDetails(const char* html, const char* pageUrl, Details& out)
     }
     // No picture in the description: the page's own large one (og:image, an attachment: ".../attachments/" alone is
     // none), else the JSON-LD's icon (kept above).
-    if(out.screenshot.empty() || ZA_STRSTR(out.screenshot.cStr(), "resource_icons"))
+    if (out.screenshot.empty() || ZA_STRSTR(out.screenshot.cStr(), "resource_icons"))
     {
-        for(const char* m = ZA_STRSTR(html, "og:image"); m; m = ZA_STRSTR(m + 1, "og:image"))
+        for (const char* m = ZA_STRSTR(html, "og:image"); m; m = ZA_STRSTR(m + 1, "og:image"))
         {
             const char* tag = m;
-            while(tag > html && *tag != '<')
+            while (tag > html && *tag != '<')
             {
                 tag--;
             }
             const za::String content = attribute(tag, "content");
-            const char* att = ZA_STRSTR(content.cStr(), "attachments/");
-            if(att && att[ZA_STRLEN("attachments/")])
+            const char*      att     = ZA_STRSTR(content.cStr(), "attachments/");
+            if (att && att[ZA_STRLEN("attachments/")])
             {
                 out.screenshot = absoluteUrl(pageUrl, content);
                 break;
@@ -1524,33 +1562,33 @@ bool parseDetails(const char* html, const char* pageUrl, Details& out)
     // (a map hosted elsewhere has a "redirect" button instead: the site's /download link sends the browser to its host;
     // what comes back is checked to be a zip at install time)
     const char* dl = findTag(html, nullptr, "a", "button--icon--download");
-    if(!dl)
+    if (!dl)
     {
         dl = findTag(html, nullptr, "a", "button--icon--redirect");
     }
-    if(dl)
+    if (dl)
     {
         out.download = absoluteUrl(pageUrl, attribute(dl, "href"));
-        any = true;
+        any          = true;
     }
-    if(out.title.empty())
+    if (out.title.empty())
     {
         out.title = innerText(findTag(html, nullptr, "h1", "p-title-value"));
     }
-    za::String mode;
+    za::String  mode;
     const char* crumbs = findTag(html, nullptr, "ul", "p-breadcrumbs");
-    za::String slug;
+    za::String  slug;
     // (the last category link in the breadcrumbs: the map's own category)
-    for(const char* c = crumbs; c && (c = ZA_STRSTR(c, "resources/categories/")) != nullptr; c++)
+    for (const char* c = crumbs; c && (c = ZA_STRSTR(c, "resources/categories/")) != nullptr; c++)
     {
         const char* crumbsEnd = ZA_STRSTR(crumbs, "</ul>");
-        if(crumbsEnd && c > crumbsEnd)
+        if (crumbsEnd && c > crumbsEnd)
         {
             break;
         }
         slug = categorySlug(c, nullptr);
     }
-    if(slug.size())
+    if (slug.size())
     {
         categoryNeeds(slug, out.needs, mode);
     }
@@ -1562,54 +1600,54 @@ bool parseDetails(const char* html, const char* pageUrl, Details& out)
 namespace
 {
 
-za::Thread worker;
+za::Thread       worker;
 za::Atomic<bool> running{false};
 
 // Main thread -> the thread (under `handoff`).
 za::AtomicMutex handoff;
-bool passWanted = false;   // the listing pass
-bool passNetwork = false;  // it may use the network
-za::String wantedPage;     // a map's page wanted (the picked one)
-bool wantedNetwork = false;
-za::String wantedShotKey;  // a screenshot wanted on its own (Quaddicted's: no page to read): its key, as shown, and URL
+bool            passWanted  = false; // the listing pass
+bool            passNetwork = false; // it may use the network
+za::String      wantedPage;          // a map's page wanted (the picked one)
+bool            wantedNetwork = false;
+za::String wantedShotKey; // a screenshot wanted on its own (Quaddicted's: no page to read): its key, as shown, and URL
 za::String wantedShotUrl;
-bool wantedShotNetwork = false;
-za::U32 wantedAt = 0;      // SDL ticks of the latest pick (servePick's timings)
-za::String wantedTitle;    // its title (the status line's)
-bool passAsked = false;    // the pass was asked for (maps_fetch): Pace::Auto, else Pace::Background
-za::String getUrl;         // maps_slipseer_get's URL (development: one page fetched and kept)
-bool getAsset = false;     // ... a picture (its cache name: .img)
+bool       wantedShotNetwork = false;
+za::U32    wantedAt          = 0; // SDL ticks of the latest pick (servePick's timings)
+za::String wantedTitle;           // its title (the status line's)
+bool       passAsked = false;     // the pass was asked for (maps_fetch): Pace::Auto, else Pace::Background
+za::String getUrl;                // maps_slipseer_get's URL (development: one page fetched and kept)
+bool       getAsset = false;      // ... a picture (its cache name: .img)
 
 // The thread -> main thread (under `handoff`).
-za::Atomic<int> served{0}; // picks served (maps_slipseer_time issues the next when this moves)
+za::Atomic<int>                served{0}; // picks served (maps_slipseer_time issues the next when this moves)
 za::UniquePtr<mapindex::Index> pendingPart;
-za::Vector<za::String> pendingLog;
-za::String progress;
-za::String workingOn; // the page being fetched now ("" : none)
+za::Vector<za::String>         pendingLog;
+za::String                     progress;
+za::String                     workingOn; // the page being fetched now ("" : none)
 struct Picture
 {
-    za::String page;
+    za::String     page;
     unsigned char* rgba{nullptr}; // (VR_HeapMalloc'd by stb_image; the main thread takes it)
-    int width{0}, height{0};
+    int            width{0}, height{0};
 };
 Picture pendingPicture;
 
 // The thread's own (only one runs at a time: each start joins the last).
-za::Vector<Item> items;
+za::Vector<Item>                                  items;
 ankerl::unordered_dense::map<za::String, Details> details; // by page
-bool itemsRead = false;
+bool                                              itemsRead = false;
 
 // The main thread's.
-za::String lastStatus;
-za::String shownPage; // the screenshot held (its page)
-za::Vector<unsigned char> shownPic; // Draw_PicBytes
-za::Vector<unsigned> shownTexels;
-int shownWidth = 0, shownHeight = 0;
+za::String                                     lastStatus;
+za::String                                     shownPage; // the screenshot held (its page)
+za::Vector<unsigned char>                      shownPic;  // Draw_PicBytes
+za::Vector<unsigned>                           shownTexels;
+int                                            shownWidth = 0, shownHeight = 0;
 ankerl::unordered_dense::map<za::String, bool> detailedPages; // pages whose details reached the index
 
 void note(const char* fmt, ...)
 {
-    char line[512];
+    char    line[512];
     va_list args;
     va_start(args, fmt);
     q_vsnprintf(line, sizeof(line), fmt, args);
@@ -1627,13 +1665,14 @@ void note(const char* fmt, ...)
 // The Items and Details as mapindex entries (their own arena; mapindex::setSlipseer appends them to Quaddicted's).
 za::UniquePtr<mapindex::Index> buildPart()
 {
-    auto idx = za::makeUnique<mapindex::Index>();
-    idx->source = listingUrl();
+    auto idx       = za::makeUnique<mapindex::Index>();
+    idx->source    = listingUrl();
     idx->fetchedAt = now();
-    const auto add = [&](const za::String& s) {
+    const auto add = [&](const za::String& s)
+    {
         mapindex::Text t;
         t.off = static_cast<za::U32>(idx->text.size());
-        for(za::SizeT i = 0; i < s.size(); i++)
+        for (za::SizeT i = 0; i < s.size(); i++)
         {
             const unsigned char c = static_cast<unsigned char>(s.cStr()[i]);
             idx->text.pushBack(c < ' ' ? ' ' : static_cast<char>(c));
@@ -1642,38 +1681,38 @@ za::UniquePtr<mapindex::Index> buildPart()
         idx->text.pushBack('\0');
         return t;
     };
-    for(const Item& it : items)
+    for (const Item& it : items)
     {
-        mapindex::Entry e;
-        const auto d = details.find(it.page);
-        const Details* det = d != details.end() ? &d->second : nullptr;
+        mapindex::Entry   e;
+        const auto        d     = details.find(it.page);
+        const Details*    det   = d != details.end() ? &d->second : nullptr;
         const za::String& needs = det && det->needs.size() ? det->needs : it.needs;
-        za::String extract, theme;
+        za::String        extract, theme;
         requirementFields(needs, extract, theme);
-        e.source = mapindex::Source::Slipseer;
-        e.sha256 = add(idFor(it.page));
-        e.title = add(it.title);
-        e.author = add(det && det->author.size() ? det->author : it.author);
-        e.date = add(det && det->date.size() ? det->date : it.date);
-        e.types = add(za::String{"map"});
-        e.modes = add(za::String{it.category == "multiplayer" ? "deathmatch" : "singleplayer"});
+        e.source  = mapindex::Source::Slipseer;
+        e.sha256  = add(idFor(it.page));
+        e.title   = add(it.title);
+        e.author  = add(det && det->author.size() ? det->author : it.author);
+        e.date    = add(det && det->date.size() ? det->date : it.date);
+        e.types   = add(za::String{"map"});
+        e.modes   = add(za::String{it.category == "multiplayer" ? "deathmatch" : "singleplayer"});
         e.extract = add(extract);
-        e.themes = add(theme);
-        e.page = add(it.page);
-        e.needs = add(needs);
-        if(det)
+        e.themes  = add(theme);
+        e.page    = add(it.page);
+        e.needs   = add(needs);
+        if (det)
         {
             e.description = add(det->description.size() ? det->description : it.tagline);
-            e.urls = add(det->download);
-            e.shot = add(det->screenshot.size() ? det->screenshot : it.thumb);
+            e.urls        = add(det->download);
+            e.shot        = add(det->screenshot.size() ? det->screenshot : it.thumb);
         }
         else
         {
             e.description = add(it.tagline);
-            e.shot = add(it.thumb);
+            e.shot        = add(it.thumb);
         }
         const int stars = det && det->rating ? det->rating : it.rating;
-        e.userRating = static_cast<za::U16>(za::min(za::max(stars, 0), 500));
+        e.userRating    = static_cast<za::U16>(za::min(za::max(stars, 0), 500));
         idx->entries.pushBack(e);
     }
     return idx;
@@ -1681,7 +1720,7 @@ za::UniquePtr<mapindex::Index> buildPart()
 
 void publishPart()
 {
-    auto part = buildPart();
+    auto          part = buildPart();
     za::LockGuard lock{handoff};
     pendingPart = ZA_MOVE(part);
 }
@@ -1690,7 +1729,7 @@ void publishPart()
 bool readDetails(const za::String& page, bool network, const char* referer, bool* fresh = nullptr)
 {
     za::Vector<char> body;
-    za::String error;
+    za::String       error;
     {
         za::LockGuard lock{handoff};
         workingOn = page;
@@ -1700,9 +1739,9 @@ bool readDetails(const za::String& page, bool network, const char* referer, bool
         za::LockGuard lock{handoff};
         workingOn = za::String{};
     }
-    if(!got)
+    if (!got)
     {
-        if(network)
+        if (network)
         {
             note("slipseer: %s: %s", page.cStr(), error.cStr());
         }
@@ -1710,7 +1749,7 @@ bool readDetails(const za::String& page, bool network, const char* referer, bool
     }
     body.pushBack('\0');
     Details d;
-    if(!parseDetails(body.data(), page.cStr(), d))
+    if (!parseDetails(body.data(), page.cStr(), d))
     {
         note("slipseer: %s does not read as a map's page (%d bytes)", page.cStr(), static_cast<int>(body.size()) - 1);
         return false;
@@ -1723,18 +1762,18 @@ bool readDetails(const za::String& page, bool network, const char* referer, bool
 void listingPass(bool network)
 {
     za::Vector<Item> found;
-    za::String url = listingUrl();
-    za::String referer = za::String{siteRoot} + "/";
-    int pages = 0, fetched = 0;
-    for(; url.size() && pages < maxListingPages; pages++)
+    za::String       url     = listingUrl();
+    za::String       referer = za::String{siteRoot} + "/";
+    int              pages = 0, fetched = 0;
+    for (; url.size() && pages < maxListingPages; pages++)
     {
-        if(SDL_AtomicGet(&cancel))
+        if (SDL_AtomicGet(&cancel))
         {
             return;
         }
         za::Vector<char> body;
-        za::String error;
-        bool fresh = false;
+        za::String       error;
+        bool             fresh = false;
         {
             za::LockGuard lock{handoff};
             workingOn = url;
@@ -1742,55 +1781,64 @@ void listingPass(bool network)
         // The first page (where new and updated maps come) revalidated after firstPageSeconds, the rest after
         // listingSeconds.
         char doing[96];
-        q_snprintf(doing, sizeof(doing), "Slipseer's list of maps: page %d (%d maps so far)", pages + 1,
-            static_cast<int>(found.size()));
+        q_snprintf(doing,
+                   sizeof(doing),
+                   "Slipseer's list of maps: page %d (%d maps so far)",
+                   pages + 1,
+                   static_cast<int>(found.size()));
         const ActivityScope activity{za::String{doing}};
-        const bool got = fetch(url, Kind::Page, pages == 0 ? firstPageSeconds : listingSeconds, referer.cStr(), network,
-            body, error, &fresh);
+        const bool          got = fetch(url,
+                                        Kind::Page,
+                                        pages == 0 ? firstPageSeconds : listingSeconds,
+                                        referer.cStr(),
+                                        network,
+                                        body,
+                                        error,
+                                        &fresh);
         {
             za::LockGuard lock{handoff};
             workingOn = za::String{};
         }
-        if(!got)
+        if (!got)
         {
             note("slipseer: listing page %d: %s (%s)", pages + 1, error.cStr(), url.cStr());
             break;
         }
         fetched += fresh ? 1 : 0;
         body.pushBack('\0');
-        za::String next;
+        za::String      next;
         const za::SizeT before = found.size();
         parseListing(body.data(), url.cStr(), found, next);
-        if(fresh)
+        if (fresh)
         {
             note("slipseer: listing page %d: %d maps", pages + 1, static_cast<int>(found.size() - before));
         }
-        if(found.size() == before)
+        if (found.size() == before)
         {
             break;
         }
         referer = url;
-        url = next;
+        url     = next;
     }
     // Every map listed once (a map can move between pages while they are read).
-    za::Vector<Item> unique;
+    za::Vector<Item>                               unique;
     ankerl::unordered_dense::map<za::String, bool> seen;
-    for(Item& it : found)
+    for (Item& it : found)
     {
-        if(seen.find(it.page) == seen.end())
+        if (seen.find(it.page) == seen.end())
         {
             seen[it.page] = true;
             unique.pushBack(ZA_MOVE(it));
         }
     }
-    if(!unique.empty() || items.empty())
+    if (!unique.empty() || items.empty())
     {
         items = ZA_MOVE(unique);
     }
     // The details already in the cache (no network): a map picked once keeps its description and link.
-    for(const Item& it : items)
+    for (const Item& it : items)
     {
-        if(details.find(it.page) == details.end())
+        if (details.find(it.page) == details.end())
         {
             (void)readDetails(it.page, false, nullptr);
         }
@@ -1798,8 +1846,12 @@ void listingPass(bool network)
     itemsRead = true;
     publishPart();
     char status[200];
-    q_snprintf(status, sizeof(status), "slipseer: %d maps from %d listing pages (%d fetched now, the rest cached)",
-        static_cast<int>(items.size()), pages, fetched);
+    q_snprintf(status,
+               sizeof(status),
+               "slipseer: %d maps from %d listing pages (%d fetched now, the rest cached)",
+               static_cast<int>(items.size()),
+               pages,
+               fetched);
     za::LockGuard lock{handoff};
     pendingLog.pushBack(za::String{status});
     progress = za::String{status};
@@ -1811,7 +1863,7 @@ void listingPass(bool network)
 [[nodiscard]] bool pictureSizeOk(const char* bytes, za::SizeT size, int& w, int& h)
 {
     w = h = 0;
-    if(!Image_InfoMemory(reinterpret_cast<const unsigned char*>(bytes), static_cast<int>(size), &w, &h))
+    if (!Image_InfoMemory(reinterpret_cast<const unsigned char*>(bytes), static_cast<int>(size), &w, &h))
     {
         return false;
     }
@@ -1820,42 +1872,44 @@ void listingPass(bool network)
 
 int readPicture(const za::String& key, const za::String& url, const char* referer, bool network, bool* fresh = nullptr)
 {
-    if(url.empty())
+    if (url.empty())
     {
         return -1;
     }
     const za::String& page = key;
-    za::Vector<char> body;
-    za::String error;
-    if(!fetch(url, Kind::Asset, assetSeconds, referer, network, body, error, fresh) || body.empty() ||
+    za::Vector<char>  body;
+    za::String        error;
+    if (!fetch(url, Kind::Asset, assetSeconds, referer, network, body, error, fresh) || body.empty() ||
         body.size() > static_cast<za::SizeT>(maxScreenshotBytes))
     {
-        if(network && error.size())
+        if (network && error.size())
         {
             note("slipseer: screenshot %s: %s", url.cStr(), error.cStr());
         }
         return -1;
     }
     int w = 0, h = 0;
-    if(!pictureSizeOk(body.data(), body.size(), w, h))
+    if (!pictureSizeOk(body.data(), body.size(), w, h))
     {
         note("slipseer: screenshot %s: %dx%d, not shown", url.cStr(), w, h);
         return -1;
     }
     unsigned char* rgba = Image_DecodeMemory(reinterpret_cast<const unsigned char*>(body.data()),
-        static_cast<int>(body.size()), &w, &h);
-    if(!rgba)
+                                             static_cast<int>(body.size()),
+                                             &w,
+                                             &h);
+    if (!rgba)
     {
         return -1;
     }
     za::LockGuard lock{handoff};
-    if(pendingPicture.rgba)
+    if (pendingPicture.rgba)
     {
         VR_HeapFree(pendingPicture.rgba);
     }
-    pendingPicture.page = page;
-    pendingPicture.rgba = rgba;
-    pendingPicture.width = w;
+    pendingPicture.page   = page;
+    pendingPicture.rgba   = rgba;
+    pendingPicture.width  = w;
     pendingPicture.height = h;
     return static_cast<int>(body.size());
 }
@@ -1863,13 +1917,13 @@ int readPicture(const za::String& key, const za::String& url, const char* refere
 // A Slipseer map's screenshot: from its page's details, else its listing's icon. Its size in bytes (-1: none).
 int readScreenshot(const za::String& page, bool network, bool* fresh = nullptr)
 {
-    const auto d = details.find(page);
+    const auto d   = details.find(page);
     za::String url = d != details.end() ? d->second.screenshot : za::String{};
-    if(url.empty())
+    if (url.empty())
     {
-        for(const Item& it : items)
+        for (const Item& it : items)
         {
-            if(it.page == page)
+            if (it.page == page)
             {
                 url = it.thumb;
             }
@@ -1880,15 +1934,20 @@ int readScreenshot(const za::String& page, bool network, bool* fresh = nullptr)
 
 // The player's pick: a Slipseer map's page and screenshot, or a Quaddicted map's screenshot alone; how long each took
 // since the pick (`at`, SDL ticks) goes to the console ("slipseer: picked ...": maps_slipseer_time reads it).
-void servePick(const za::String& page, bool pageNet, const za::String& shotKey, const za::String& shotUrl, bool shotNet,
-    za::U32 at, const za::String& title)
+void servePick(const za::String& page,
+               bool              pageNet,
+               const za::String& shotKey,
+               const za::String& shotUrl,
+               bool              shotNet,
+               za::U32           at,
+               const za::String& title)
 {
     const PaceScope now{Pace::Now};
-    char line[400];
-    const char* name = title.size() ? title.cStr() : "the map";
-    if(page.size())
+    char            line[400];
+    const char*     name = title.size() ? title.cStr() : "the map";
+    if (page.size())
     {
-        if(!itemsRead)
+        if (!itemsRead)
         {
             listingPass(false); // (the items from the cache, to build the entry)
         }
@@ -1898,24 +1957,30 @@ void servePick(const za::String& page, bool pageNet, const za::String& shotKey, 
             const ActivityScope activity{za::String{"Slipseer: reading "} + name + "'s page"};
             got = readDetails(page, pageNet, listingUrl().cStr(), &pageFresh);
         }
-        if(got)
+        if (got)
         {
             publishPart();
         }
-        const za::U32 pageMs = SDL_GetTicks() - at;
+        const za::U32       pageMs = SDL_GetTicks() - at;
         const ActivityScope activity{za::String{"Slipseer: "} + name + "'s screenshot"};
-        const int bytes = readScreenshot(page, pageNet, &shotFresh);
-        char took[64]; // (not va(): its buffers are the main thread's too)
+        const int           bytes = readScreenshot(page, pageNet, &shotFresh);
+        char                took[64]; // (not va(): its buffers are the main thread's too)
         q_snprintf(took, sizeof(took), bytes < 0 ? "none" : "%d KB, %s", bytes / 1024, shotFresh ? "fetched" : "cached");
-        q_snprintf(line, sizeof(line), "slipseer: picked %s: page %u ms (%s), screenshot %u ms (%s)", page.cStr(), pageMs,
-            got ? (pageFresh ? "fetched" : "cached") : "none", SDL_GetTicks() - at, took);
+        q_snprintf(line,
+                   sizeof(line),
+                   "slipseer: picked %s: page %u ms (%s), screenshot %u ms (%s)",
+                   page.cStr(),
+                   pageMs,
+                   got ? (pageFresh ? "fetched" : "cached") : "none",
+                   SDL_GetTicks() - at,
+                   took);
     }
     else
     {
-        bool shotFresh = false;
+        bool                shotFresh = false;
         const ActivityScope activity{za::String{"Quaddicted: "} + name + "'s screenshot"};
-        const int bytes = readPicture(shotKey, shotUrl, nullptr, shotNet, &shotFresh);
-        char took[64];
+        const int           bytes = readPicture(shotKey, shotUrl, nullptr, shotNet, &shotFresh);
+        char                took[64];
         q_snprintf(took, sizeof(took), bytes < 0 ? "none" : "%d KB, %s", bytes / 1024, shotFresh ? "fetched" : "cached");
         q_snprintf(line, sizeof(line), "slipseer: picked %s: screenshot %u ms (%s)", shotUrl.cStr(), SDL_GetTicks() - at, took);
     }
@@ -1930,29 +1995,29 @@ bool inPick = false; // (the thread's: servePendingPick runs one at a time, neve
 
 bool servePendingPick()
 {
-    if(inPick)
+    if (inPick)
     {
         return false;
     }
     za::String page, shotKey, shotUrl, title;
-    bool pageNet = false, shotNet = false;
-    za::U32 at = 0;
+    bool       pageNet = false, shotNet = false;
+    za::U32    at = 0;
     {
         za::LockGuard lock{handoff};
-        if(wantedPage.empty() && wantedShotKey.empty())
+        if (wantedPage.empty() && wantedShotKey.empty())
         {
             return false;
         }
-        page = ZA_MOVE(wantedPage);
-        wantedPage = za::String{};
-        pageNet = wantedNetwork;
-        shotKey = ZA_MOVE(wantedShotKey);
-        shotUrl = ZA_MOVE(wantedShotUrl);
+        page          = ZA_MOVE(wantedPage);
+        wantedPage    = za::String{};
+        pageNet       = wantedNetwork;
+        shotKey       = ZA_MOVE(wantedShotKey);
+        shotUrl       = ZA_MOVE(wantedShotUrl);
         wantedShotKey = za::String{};
         wantedShotUrl = za::String{};
-        shotNet = wantedShotNetwork;
-        at = wantedAt;
-        title = wantedTitle;
+        shotNet       = wantedShotNetwork;
+        at            = wantedAt;
+        title         = wantedTitle;
     }
     inPick = true;
     servePick(page, pageNet, shotKey, shotUrl, shotNet, at, title);
@@ -1964,57 +2029,72 @@ void run() noexcept
 {
     struct Done
     {
-        ~Done() { running.storeSeqCst(false); }
+        ~Done()
+        {
+            running.storeSeqCst(false);
+        }
     } done;
-    if(const CacheTrimmed t = trimCacheOnce(); t.removed) // (before any request: no cache file is in use yet)
+    if (const CacheTrimmed t = trimCacheOnce(); t.removed) // (before any request: no cache file is in use yet)
     {
         note("slipseer: cache trimmed to vr_maps_cache_mb %g: %d old page(s) / picture(s) removed, %.1f MB -> %.1f MB",
-            static_cast<double>(vr_maps_cache_mb.value), t.removed, static_cast<double>(t.before) / (1024.0 * 1024.0),
-            static_cast<double>(t.after) / (1024.0 * 1024.0));
+             static_cast<double>(vr_maps_cache_mb.value),
+             t.removed,
+             static_cast<double>(t.before) / (1024.0 * 1024.0),
+             static_cast<double>(t.after) / (1024.0 * 1024.0));
     }
-    for(;;)
+    for (;;)
     {
-        if(SDL_AtomicGet(&cancel))
+        if (SDL_AtomicGet(&cancel))
         {
             return;
         }
-        if(servePendingPick()) // (the player waits for it: before anything else)
+        if (servePendingPick()) // (the player waits for it: before anything else)
         {
             continue;
         }
-        bool pass = false, passNet = false, asked = false, asset = false;
+        bool       pass = false, passNet = false, asked = false, asset = false;
         za::String get;
         {
             za::LockGuard lock{handoff};
-            if(getUrl.empty() && !passWanted && wantedPage.empty() && wantedShotKey.empty())
+            if (getUrl.empty() && !passWanted && wantedPage.empty() && wantedShotKey.empty())
             {
                 // Nothing left: stop here, under the lock, so a request handed over after this sees running false
                 // and starts a new worker (ensureThread); one handed over before it is served by this one.
                 running.storeSeqCst(false);
                 return;
             }
-            get = ZA_MOVE(getUrl);
-            getUrl = za::String{};
-            asset = getAsset;
-            pass = passWanted;
-            passNet = passNetwork;
-            asked = passAsked;
+            get        = ZA_MOVE(getUrl);
+            getUrl     = za::String{};
+            asset      = getAsset;
+            pass       = passWanted;
+            passNet    = passNetwork;
+            asked      = passAsked;
             passWanted = false;
         }
-        if(get.size())
+        if (get.size())
         {
-            const PaceScope paced{Pace::Auto};
+            const PaceScope     paced{Pace::Auto};
             const ActivityScope activity{za::String{"Slipseer: "} + get};
-            za::Vector<char> body;
-            za::String error;
-            bool fresh = false;
-            const bool ok =
-                fetch(get, asset ? Kind::Asset : Kind::Page, asset ? assetSeconds : detailSeconds, nullptr, true, body, error, &fresh);
-            note("slipseer: %s: %s (%d bytes, %s) -> %s", get.cStr(), ok ? "ok" : error.cStr(),
-                static_cast<int>(body.size()), fresh ? "fetched" : "cached", cachePath(get, asset).cStr());
+            za::Vector<char>    body;
+            za::String          error;
+            bool                fresh = false;
+            const bool          ok    = fetch(get,
+                                              asset ? Kind::Asset : Kind::Page,
+                                              asset ? assetSeconds : detailSeconds,
+                                              nullptr,
+                                              true,
+                                              body,
+                                              error,
+                                              &fresh);
+            note("slipseer: %s: %s (%d bytes, %s) -> %s",
+                 get.cStr(),
+                 ok ? "ok" : error.cStr(),
+                 static_cast<int>(body.size()),
+                 fresh ? "fetched" : "cached",
+                 cachePath(get, asset).cStr());
             continue;
         }
-        if(pass)
+        if (pass)
         {
             const PaceScope paced{asked ? Pace::Auto : Pace::Background};
             listingPass(passNet);
@@ -2026,11 +2106,11 @@ void run() noexcept
 
 void ensureThread()
 {
-    if(running.loadSeqCst())
+    if (running.loadSeqCst())
     {
         return;
     }
-    if(worker.joinable())
+    if (worker.joinable())
     {
         worker.join();
     }
@@ -2047,9 +2127,9 @@ void ensureThread()
 {
     // -loopbackonly (every harness and kit run): Slipseer is never fetched, its cache only read; the refusal printed
     // for a fetch asked for (maps_fetch).
-    if(Download_OffhostRefused(siteRoot))
+    if (Download_OffhostRefused(siteRoot))
     {
-        if(asked)
+        if (asked)
         {
             NET_LoopbackRefused("Slipseer's listing fetch");
         }
@@ -2070,32 +2150,32 @@ void timeStep(); // (maps_slipseer_time's next pick, each frame: below)
 
 void start(bool asked)
 {
-    if(!vr_maps_slipseer.value || (!asked && COM_CheckParm("-nomapindex")))
+    if (!vr_maps_slipseer.value || (!asked && COM_CheckParm("-nomapindex")))
     {
         return;
     }
     {
         za::LockGuard lock{handoff};
-        passWanted = true;
+        passWanted  = true;
         passNetwork = networkOk(asked);
-        passAsked = asked;
+        passAsked   = asked;
     }
     ensureThread();
 }
 
 void finish()
 {
-    if(!worker.joinable())
+    if (!worker.joinable())
     {
         return;
     }
     SDL_AtomicSet(&cancel, 1);
     const za::U32 t0 = SDL_GetTicks();
-    while(running.loadSeqCst() && SDL_GetTicks() - t0 < 3000)
+    while (running.loadSeqCst() && SDL_GetTicks() - t0 < 3000)
     {
         SDL_Delay(10);
     }
-    if(running.loadSeqCst())
+    if (running.loadSeqCst())
     {
         Sys_Printf("slipseer: the fetch did not stop in 3 s; quitting without it\n");
         Download_KeepGlobalState();
@@ -2110,28 +2190,28 @@ void finish()
 
 void poll()
 {
-    za::Vector<za::String> log;
+    za::Vector<za::String>         log;
     za::UniquePtr<mapindex::Index> part;
-    Picture picture;
+    Picture                        picture;
     {
         za::LockGuard lock{handoff};
-        log = ZA_MOVE(pendingLog);
-        pendingLog = za::Vector<za::String>{};
-        part = ZA_MOVE(pendingPart);
-        picture = pendingPicture;
+        log            = ZA_MOVE(pendingLog);
+        pendingLog     = za::Vector<za::String>{};
+        part           = ZA_MOVE(pendingPart);
+        picture        = pendingPicture;
         pendingPicture = Picture{};
     }
-    for(const za::String& line : log)
+    for (const za::String& line : log)
     {
         Con_SafePrintf("%s\n", line.cStr());
         lastStatus = line;
     }
-    if(part)
+    if (part)
     {
         detailedPages.clear();
-        for(const mapindex::Entry& e : part->entries)
+        for (const mapindex::Entry& e : part->entries)
         {
-            if(e.urls.len)
+            if (e.urls.len)
             {
                 detailedPages[za::String{part->field(e.page)}] = true;
             }
@@ -2140,21 +2220,27 @@ void poll()
     }
     testStep();
     timeStep();
-    if(picture.rgba)
+    if (picture.rgba)
     {
         // The texels kept while the picture is drawn (a video restart reads them again).
         shownTexels.clear();
         shownTexels.resize(static_cast<za::SizeT>(picture.width) * static_cast<za::SizeT>(picture.height));
         ZA_MEMCPY(shownTexels.data(), picture.rgba, shownTexels.size() * 4);
         VR_HeapFree(picture.rgba);
-        if(shownPic.empty())
+        if (shownPic.empty())
         {
             shownPic.resize(Draw_PicBytes(), 0);
         }
-        Draw_ReplacePicRGBA(reinterpret_cast<qpic_t*>(shownPic.data()), "slipseer:screenshot", picture.width,
-            picture.height, picture.width, picture.height, shownTexels.data(), true);
-        shownPage = picture.page;
-        shownWidth = picture.width;
+        Draw_ReplacePicRGBA(reinterpret_cast<qpic_t*>(shownPic.data()),
+                            "slipseer:screenshot",
+                            picture.width,
+                            picture.height,
+                            picture.width,
+                            picture.height,
+                            shownTexels.data(),
+                            true);
+        shownPage   = picture.page;
+        shownWidth  = picture.width;
         shownHeight = picture.height;
     }
 }
@@ -2165,10 +2251,10 @@ namespace
 [[nodiscard]] za::String titleOf(const za::String& key, bool bySha)
 {
     const mapindex::Index& idx = mapindex::index();
-    for(const mapindex::Entry& e : idx.entries)
+    for (const mapindex::Entry& e : idx.entries)
     {
         const mapindex::Text& t = bySha ? e.sha256 : e.page;
-        if(idx.length(t) == key.size() && !ZA_MEMCMP(idx.field(t), key.cStr(), key.size()))
+        if (idx.length(t) == key.size() && !ZA_MEMCMP(idx.field(t), key.cStr(), key.size()))
         {
             return za::String{idx.field(e.title)};
         }
@@ -2180,31 +2266,34 @@ namespace
 za::String activity()
 {
     za::String what, error;
-    za::U32 errorAt = 0;
+    za::U32    errorAt = 0;
     {
         za::LockGuard lock{activityLock};
-        what = activityText;
-        error = lastError;
+        what    = activityText;
+        error   = lastError;
         errorAt = lastErrorAt;
     }
     char line[256];
-    if(what.size())
+    if (what.size())
     {
         const int bytes = activityBytes.loadSeqCst(), total = activityTotal.loadSeqCst();
         const int waitUntil = activityWaitUntil.loadSeqCst();
-        const int waitMs = waitUntil - static_cast<int>(SDL_GetTicks());
-        if(waitUntil && waitMs > 0)
+        const int waitMs    = waitUntil - static_cast<int>(SDL_GetTicks());
+        if (waitUntil && waitMs > 0)
         {
             q_snprintf(line, sizeof(line), "%s: in %d s (the site's pace)", what.cStr(), (waitMs + 999) / 1000);
         }
-        else if(total > 0)
+        else if (total > 0)
         {
-            q_snprintf(line, sizeof(line), "%s: %d%% (%s of %s)", what.cStr(),
-                static_cast<int>(za::min(static_cast<long long>(bytes) * 100ll / total, 100ll)),
-                mapinstall::formatBytes(static_cast<za::U64>(bytes)).cStr(),
-                mapinstall::formatBytes(static_cast<za::U64>(total)).cStr());
+            q_snprintf(line,
+                       sizeof(line),
+                       "%s: %d%% (%s of %s)",
+                       what.cStr(),
+                       static_cast<int>(za::min(static_cast<long long>(bytes) * 100ll / total, 100ll)),
+                       mapinstall::formatBytes(static_cast<za::U64>(bytes)).cStr(),
+                       mapinstall::formatBytes(static_cast<za::U64>(total)).cStr());
         }
-        else if(bytes > 0)
+        else if (bytes > 0)
         {
             q_snprintf(line, sizeof(line), "%s: %s", what.cStr(), mapinstall::formatBytes(static_cast<za::U64>(bytes)).cStr());
         }
@@ -2214,7 +2303,7 @@ za::String activity()
         }
         return za::String{line};
     }
-    if(error.size() && SDL_GetTicks() - errorAt < 10000)
+    if (error.size() && SDL_GetTicks() - errorAt < 10000)
     {
         q_snprintf(line, sizeof(line), "Fetch failed: %s", error.cStr());
         return za::String{line};
@@ -2224,33 +2313,33 @@ za::String activity()
 
 void want(const za::String& page)
 {
-    if(page.empty() || !vr_maps_slipseer.value)
+    if (page.empty() || !vr_maps_slipseer.value)
     {
         return;
     }
     {
         za::LockGuard lock{handoff};
-        wantedPage = page; // (only the latest: a map picked and left before its turn is never fetched)
+        wantedPage    = page; // (only the latest: a map picked and left before its turn is never fetched)
         wantedNetwork = networkOk(false);
-        wantedAt = SDL_GetTicks();
-        wantedTitle = titleOf(page, false);
+        wantedAt      = SDL_GetTicks();
+        wantedTitle   = titleOf(page, false);
     }
     ensureThread();
 }
 
 void wantShot(const za::String& key, const za::String& url)
 {
-    if(key.empty() || url.empty())
+    if (key.empty() || url.empty())
     {
         return;
     }
     {
         za::LockGuard lock{handoff};
-        wantedShotKey = key; // (only the latest, as want())
-        wantedShotUrl = url;
+        wantedShotKey     = key; // (only the latest, as want())
+        wantedShotUrl     = url;
         wantedShotNetwork = networkOk(false);
-        wantedAt = SDL_GetTicks();
-        wantedTitle = titleOf(key, true);
+        wantedAt          = SDL_GetTicks();
+        wantedTitle       = titleOf(key, true);
     }
     ensureThread();
 }
@@ -2269,7 +2358,7 @@ bool fetching(const za::String& page)
 za::String state()
 {
     za::LockGuard lock{handoff};
-    if(!vr_maps_slipseer.value)
+    if (!vr_maps_slipseer.value)
     {
         return za::String{"slipseer: off (vr_maps_slipseer 0)"};
     }
@@ -2278,18 +2367,18 @@ za::String state()
 
 bool screenshotSize(const za::String& page, int& width, int& height)
 {
-    if(shownPage != page || shownPic.empty())
+    if (shownPage != page || shownPic.empty())
     {
         return false;
     }
-    width = shownWidth;
+    width  = shownWidth;
     height = shownHeight;
     return true;
 }
 
 void drawScreenshot(float x, float y, float w, float h)
 {
-    if(shownPic.empty())
+    if (shownPic.empty())
     {
         return;
     }
@@ -2305,7 +2394,7 @@ void downloadHeaders(const char* referer, za::Vector<za::String>& out)
     out.pushBack(za::String{"User-Agent: "} + a.userAgent);
     out.pushBack(za::String{"Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"});
     out.pushBack(za::String{"Accept-Language: "} + a.acceptLanguage);
-    if(referer && *referer)
+    if (referer && *referer)
     {
         out.pushBack(za::String{"Referer: "} + referer);
     }
@@ -2323,13 +2412,12 @@ void slipseer_f()
 {
     readBackoff();
     Con_Printf("%s\n", state().cStr());
-    Con_Printf("slipseer: %d live requests this session; agent %d; cache %s", requestsMade(), agentIndex,
-        cacheDir().cStr());
+    Con_Printf("slipseer: %d live requests this session; agent %d; cache %s", requestsMade(), agentIndex, cacheDir().cStr());
     {
         za::LockGuard lock{backoffLock};
-        for(const Backoff& b : backoffs)
+        for (const Backoff& b : backoffs)
         {
-            if(b.until > now())
+            if (b.until > now())
             {
                 Con_Printf("; backing off %s for %lld s more", b.host.cStr(), static_cast<long long>(b.until - now()));
             }
@@ -2340,15 +2428,16 @@ void slipseer_f()
 
 void get_f()
 {
-    if(Cmd_Argc() < 2)
+    if (Cmd_Argc() < 2)
     {
-        Con_Printf("maps_slipseer_get <url> [asset]: one Slipseer page (or picture) fetched politely into the cache "
-                   "(development)\n");
+        Con_Printf(
+            "maps_slipseer_get <url> [asset]: one Slipseer page (or picture) fetched politely into the cache "
+            "(development)\n");
         return;
     }
     {
         za::LockGuard lock{handoff};
-        getUrl = za::String{Cmd_Argv(1)};
+        getUrl   = za::String{Cmd_Argv(1)};
         getAsset = Cmd_Argc() >= 3 && !q_strcasecmp(Cmd_Argv(2), "asset");
     }
     ensureThread();
@@ -2359,22 +2448,23 @@ void get_f()
 struct TimeRun
 {
     za::Vector<za::String> picks; // a Slipseer page's URL, or "shot:<url>" (a Quaddicted screenshot)
-    int next{0};
-    int target{-1}; // `served` once the issued pick is done (-1: none issued)
-    za::U32 started{0};
+    int                    next{0};
+    int                    target{-1}; // `served` once the issued pick is done (-1: none issued)
+    za::U32                started{0};
 };
 TimeRun timeRun;
 
 void time_f()
 {
-    if(Cmd_Argc() < 2)
+    if (Cmd_Argc() < 2)
     {
-        Con_Printf("maps_slipseer_time <page URL | shot:<picture URL> | pass>...: each picked in turn, live, and timed "
-                   "(development: real requests, at the site's pace; pass starts the listing pass alongside)\n");
+        Con_Printf(
+            "maps_slipseer_time <page URL | shot:<picture URL> | pass>...: each picked in turn, live, and timed "
+            "(development: real requests, at the site's pace; pass starts the listing pass alongside)\n");
         return;
     }
     timeRun = TimeRun{};
-    for(int i = 1; i < Cmd_Argc(); i++)
+    for (int i = 1; i < Cmd_Argc(); i++)
     {
         timeRun.picks.pushBack(za::String{Cmd_Argv(i)});
     }
@@ -2383,19 +2473,20 @@ void time_f()
 
 void timeStep()
 {
-    if(timeRun.picks.empty() || (timeRun.target >= 0 && served.loadSeqCst() < timeRun.target))
+    if (timeRun.picks.empty() || (timeRun.target >= 0 && served.loadSeqCst() < timeRun.target))
     {
         return;
     }
-    if(timeRun.next >= static_cast<int>(timeRun.picks.size()))
+    if (timeRun.next >= static_cast<int>(timeRun.picks.size()))
     {
-        Con_Printf("slipseer_time: done, %d picks in %u ms\n", static_cast<int>(timeRun.picks.size()),
-            SDL_GetTicks() - timeRun.started);
+        Con_Printf("slipseer_time: done, %d picks in %u ms\n",
+                   static_cast<int>(timeRun.picks.size()),
+                   SDL_GetTicks() - timeRun.started);
         timeRun = TimeRun{};
         return;
     }
     const za::String& pick = timeRun.picks[static_cast<za::SizeT>(timeRun.next++)];
-    if(pick == "pass")
+    if (pick == "pass")
     {
         start(true); // (the listing pass, live, alongside the picks that follow: they must not wait for it)
         timeRun.target = -1;
@@ -2404,15 +2495,15 @@ void timeStep()
     timeRun.target = served.loadSeqCst() + 1;
     {
         za::LockGuard lock{handoff};
-        if(!ZA_STRNCMP(pick.cStr(), "shot:", 5))
+        if (!ZA_STRNCMP(pick.cStr(), "shot:", 5))
         {
-            wantedShotUrl = za::String{pick.cStr() + 5};
-            wantedShotKey = wantedShotUrl;
+            wantedShotUrl     = za::String{pick.cStr() + 5};
+            wantedShotKey     = wantedShotUrl;
             wantedShotNetwork = true;
         }
         else
         {
-            wantedPage = pick;
+            wantedPage    = pick;
             wantedNetwork = true;
         }
         wantedAt = SDL_GetTicks();
@@ -2432,16 +2523,16 @@ namespace
 struct SelfTest
 {
     testkit::Tally tally;
-    int stage{0}; // 0 none; 1 the install running; 2 done
-    int frames{0};
-    za::String id;
+    int            stage{0}; // 0 none; 1 the install running; 2 done
+    int            frames{0};
+    za::String     id;
 };
 SelfTest selfTest;
 
 void expect(bool ok, const char* what, const za::String& got = za::String{})
 {
     const za::String line = za::String{what} + (got.size() ? za::String{" - got "} + got : za::String{});
-    if(selfTest.tally.check(ok, "slipseer_test", line.cStr()))
+    if (selfTest.tally.check(ok, "slipseer_test", line.cStr()))
     {
         Con_Printf("slipseer_test: PASS %s\n", line.cStr());
     }
@@ -2457,45 +2548,46 @@ void verdict()
 // are put back afterwards.
 void testBackoffs()
 {
-    expect(hostKey("https://www.slipseer.com/index.php?x") == "slipseer.com", "back-off: www.slipseer.com's key",
-        hostKey("https://www.slipseer.com/index.php?x"));
+    expect(hostKey("https://www.slipseer.com/index.php?x") == "slipseer.com",
+           "back-off: www.slipseer.com's key",
+           hostKey("https://www.slipseer.com/index.php?x"));
     expect(hostKey("https://SlipSeer.com:443/") == "slipseer.com", "back-off: slipseer.com with a port, any case");
     expect(hostKey("https://i.imgur.com/a.png") == "i.imgur.com", "back-off: an off-site host keeps its own key");
 
     za::Vector<Backoff> parsed;
     parseBackoffs(za::String{"1700000000 900\n"}, parsed);
     expect(parsed.size() == 1 && parsed[0].host == "slipseer.com" && parsed[0].seconds == 900,
-        "back-off: the old one-line backoff.txt is Slipseer's");
+           "back-off: the old one-line backoff.txt is Slipseer's");
     parsed.clear();
     parseBackoffs(za::String{"i.imgur.com 10 20\nquaddicted.com 30 40\n"}, parsed);
     expect(parsed.size() == 2 && parsed[1].host == "quaddicted.com" && parsed[1].until == 30,
-        "back-off: backoff.txt's lines, a host each");
+           "back-off: backoff.txt's lines, a host each");
 
     readBackoff();
-    const za::String file = cacheDir() + "/backoff.txt";
-    za::String savedText;
-    const bool hadFile = files::readText(file.cStr(), savedText);
+    const za::String    file = cacheDir() + "/backoff.txt";
+    za::String          savedText;
+    const bool          hadFile = files::readText(file.cStr(), savedText);
     za::Vector<Backoff> saved;
     {
         za::LockGuard lock{backoffLock};
         saved = backoffs;
     }
-    const za::I64 slipBefore = backoffLeft("slipseer.com"), quadBefore = backoffLeft("quaddicted.com");
+    const za::I64    slipBefore = backoffLeft("slipseer.com"), quadBefore = backoffLeft("quaddicted.com");
     const za::String shots{"shots.qvrtest.invalid"};
-    const za::I64 first = startBackoff(shots, -1);
+    const za::I64    first = startBackoff(shots, -1);
     expect(first == firstBackoff && backoffLeft(shots) > 0, "back-off: a 429 from a screenshot host backs it off");
     expect(backoffLeft("slipseer.com") <= slipBefore + 1 && backoffLeft("quaddicted.com") <= quadBefore + 1,
-        "back-off: ... and not Slipseer or Quaddicted");
+           "back-off: ... and not Slipseer or Quaddicted");
     expect(startBackoff(shots, -1) == 2 * firstBackoff, "back-off: a second 429 doubles it");
     expect(startBackoff(shots, 120) == 120, "back-off: Retry-After is taken");
-    za::String text;
+    za::String          text;
     za::Vector<Backoff> reread;
-    if(files::readText(file.cStr(), text))
+    if (files::readText(file.cStr(), text))
     {
         parseBackoffs(text, reread);
     }
     bool written = false;
-    for(const Backoff& b : reread)
+    for (const Backoff& b : reread)
     {
         written = written || (b.host == shots && b.seconds == 120);
     }
@@ -2507,7 +2599,7 @@ void testBackoffs()
         za::LockGuard lock{backoffLock};
         backoffs = saved;
     }
-    if(hadFile)
+    if (hadFile)
     {
         (void)files::writeText(file.cStr(), savedText);
     }
@@ -2524,16 +2616,17 @@ void testCacheTrim()
     const za::String dir = files::baseCacheDir() + "/slipseer_trimtest";
     (void)files::removeAll(dir.cStr());
     files::createDirectories(dir.cStr());
-    const za::I64 at = now();
+    const za::I64    at = now();
     za::Vector<char> kb;
     kb.resize(1000, 'x');
-    const auto put = [&](const char* name, za::I64 fetchedAt) {
+    const auto put = [&](const char* name, za::I64 fetchedAt)
+    {
         const za::String path = dir + "/" + name;
         (void)files::writeBytes(path.cStr(), kb.data(), kb.size());
-        if(fetchedAt)
+        if (fetchedAt)
         {
             Meta m;
-            m.url = za::String{"https://example.invalid/"} + name;
+            m.url       = za::String{"https://example.invalid/"} + name;
             m.fetchedAt = fetchedAt;
             writeMeta(path, m);
         }
@@ -2548,15 +2641,15 @@ void testCacheTrim()
     const CacheTrimmed t = trimCacheDir(dir, 3300, at);
     expect(t.removed == 2 && !there("00000000000000d4.img") && !there("00000000000000a1.html") &&
                !there("00000000000000a1.html.meta"),
-        "cache trim: the orphan and the oldest entry removed, with its .meta",
-        za::toString(t.removed) + " removed, " + za::toString(static_cast<za::I64>(t.after)) + " bytes left");
+           "cache trim: the orphan and the oldest entry removed, with its .meta",
+           za::toString(t.removed) + " removed, " + za::toString(static_cast<za::I64>(t.after)) + " bytes left");
     expect(there("00000000000000b2.img") && there("00000000000000b2.img.meta") && there("00000000000000c3.html") &&
                there("backoff.txt") && t.after <= 3300,
-        "cache trim: ... the rest kept, under the cap");
+           "cache trim: ... the rest kept, under the cap");
     const CacheTrimmed all = trimCacheDir(dir, 0, at);
     expect(all.removed == 1 && !there("00000000000000b2.img") && there("00000000000000c3.html") &&
                there("00000000000000c3.html.meta") && there("backoff.txt"),
-        "cache trim: a cap of nothing still keeps the entry in use and backoff.txt");
+           "cache trim: a cap of nothing still keeps the entry in use and backoff.txt");
     (void)files::removeAll(dir.cStr());
 }
 
@@ -2564,27 +2657,46 @@ void testCacheTrim()
 // ones, http or https, allowed.
 void testLocalAddresses()
 {
-    const char* local[] = {"http://127.0.0.1:8000/a.zip", "http://localhost/x.png", "https://LOCALHOST./x",
-        "http://shots.localhost/a.jpg", "http://10.1.2.3/", "http://172.16.0.1/", "http://172.31.255.255/",
-        "http://192.168.1.10/a.zip", "http://169.254.169.254/latest/", "http://0.0.0.0/", "http://[::1]:80/",
-        "http://[fc00::1]/", "http://[fd12:3456::1]/", "http://[fe80::1]/", "http://[::ffff:127.0.0.1]/",
-        "http://user@127.0.0.1/"};
-    const char* open[] = {"https://www.slipseer.com/x", "http://www.quaddicted.com/a.jpg", "http://172.32.0.1/",
-        "http://172.15.0.1/", "https://8.8.8.8/", "http://[2001:db8::1]/", "http://localhost.example.com/",
-        "http://192.169.0.1/", "http://127.0.0.1.example.com/", "http://127.0.0.1@example.com/"};
-    za::String wrong;
-    for(const char* u : local)
+    const char* local[] =
+        {"http://127.0.0.1:8000/a.zip",
+         "http://localhost/x.png",
+         "https://LOCALHOST./x",
+         "http://shots.localhost/a.jpg",
+         "http://10.1.2.3/",
+         "http://172.16.0.1/",
+         "http://172.31.255.255/",
+         "http://192.168.1.10/a.zip",
+         "http://169.254.169.254/latest/",
+         "http://0.0.0.0/",
+         "http://[::1]:80/",
+         "http://[fc00::1]/",
+         "http://[fd12:3456::1]/",
+         "http://[fe80::1]/",
+         "http://[::ffff:127.0.0.1]/",
+         "http://user@127.0.0.1/"};
+    const char* open[] = {"https://www.slipseer.com/x",
+                          "http://www.quaddicted.com/a.jpg",
+                          "http://172.32.0.1/",
+                          "http://172.15.0.1/",
+                          "https://8.8.8.8/",
+                          "http://[2001:db8::1]/",
+                          "http://localhost.example.com/",
+                          "http://192.169.0.1/",
+                          "http://127.0.0.1.example.com/",
+                          "http://127.0.0.1@example.com/"};
+    za::String  wrong;
+    for (const char* u : local)
     {
-        if(!mapinstall::localAddress(u))
+        if (!mapinstall::localAddress(u))
         {
             wrong += za::String{wrong.size() ? ", " : ""} + u;
         }
     }
     expect(wrong.empty(), "local address: loopback, private, link-local and localhost hosts", wrong);
     wrong = za::String{};
-    for(const char* u : open)
+    for (const char* u : open)
     {
-        if(mapinstall::localAddress(u))
+        if (mapinstall::localAddress(u))
         {
             wrong += za::String{wrong.size() ? ", " : ""} + u;
         }
@@ -2594,13 +2706,14 @@ void testLocalAddresses()
     const za::String before{vr_maps_allow_local.string};
     Cvar_SetQuick(&vr_maps_allow_local, "0");
     expect(mapinstall::refusedUrl("http://192.168.0.5/shot.png") && !mapinstall::refusedUrl("https://www.slipseer.com/"),
-        "local address: refused while vr_maps_allow_local is 0");
-    const int requestsBefore = requests.loadSeqCst();
+           "local address: refused while vr_maps_allow_local is 0");
+    const int        requestsBefore = requests.loadSeqCst();
     za::Vector<char> body;
-    za::String error;
+    za::String       error;
     const bool got = fetch(za::String{"http://127.0.0.1:9/qvr_local.png"}, Kind::Asset, assetSeconds, nullptr, true, body, error);
     expect(!got && ZA_STRSTR(error.cStr(), "local address") && requests.loadSeqCst() == requestsBefore,
-        "local address: a page's screenshot there is not fetched (no request made)", error);
+           "local address: a page's screenshot there is not fetched (no request made)",
+           error);
     Cvar_SetQuick(&vr_maps_allow_local, "1");
     expect(!mapinstall::refusedUrl("http://192.168.0.5/shot.png"), "local address: allowed with vr_maps_allow_local 1");
     Cvar_SetQuick(&vr_maps_allow_local, before.cStr());
@@ -2608,26 +2721,28 @@ void testLocalAddresses()
 
 void test_f()
 {
-    if(Cmd_Argc() < 2)
+    if (Cmd_Argc() < 2)
     {
-        Con_Printf("maps_slipseer_test <fixture dir> [zip url]: the Slipseer parser on saved pages, the source filter and "
-                   "tag, and (with a zip's URL) a Slipseer map installed through the Map Library's path and removed\n");
+        Con_Printf(
+            "maps_slipseer_test <fixture dir> [zip url]: the Slipseer parser on saved pages, the source filter and "
+            "tag, and (with a zip's URL) a Slipseer map installed through the Map Library's path and removed\n");
         return;
     }
     finish(); // (the start-up's cache-only pass joined: the test owns the items now)
     selfTest = SelfTest{};
     const za::String dir{Cmd_Argv(1)};
-    const auto load = [&](const char* name, za::String& text) {
+    const auto       load = [&](const char* name, za::String& text)
+    {
         const bool ok = files::readText((dir + "/" + name).cStr(), text);
         expect(ok, name);
         return ok;
     };
 
     // The listing page.
-    za::String listing, drain, violacea;
+    za::String       listing, drain, violacea;
     za::Vector<Item> found;
-    za::String next;
-    if(load("listing.html", listing))
+    za::String       next;
+    if (load("listing.html", listing))
     {
         parseListing(listing.cStr(), "https://www.slipseer.com/index.php?resources/categories/maps.1/", found, next);
     }
@@ -2636,14 +2751,14 @@ void test_f()
     const Item* d = nullptr;
     const Item* v = nullptr;
     const Item* c = nullptr;
-    for(const Item& it : found)
+    for (const Item& it : found)
     {
         d = it.title == "Drain" ? &it : d;
         v = it.title == "Violacea" ? &it : v;
         c = it.title == "Caliber" ? &it : c;
     }
     expect(d && v && c, "listing: Drain, Violacea, Caliber");
-    if(d && v && c)
+    if (d && v && c)
     {
         expect(d->page == "https://www.slipseer.com/index.php?resources/drain.672/", "Drain: page", d->page);
         expect(d->author == "Snarg", "Drain: author", d->author);
@@ -2658,10 +2773,12 @@ void test_f()
 
     // A picture's size checked from its header (a PNG's signature and IHDR: width, height, 8-bit RGBA).
     {
-        char png[] = {'\x89', 'P', 'N', 'G', '\r', '\n', '\x1a', '\n', 0, 0, 0, 13, 'I', 'H', 'D', 'R', 0, 0, 0, 0, 0, 0,
-            0, 0, 8, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'I', 'D', 'A', 'T'}; // (an IDAT next: stb reads on for a tRNS)
-        const auto sized = [&png](za::U32 w, za::U32 h) {
-            for(int b = 0; b < 4; b++)
+        char png[] = {'\x89', 'P', 'N', 'G', '\r', '\n', '\x1a', '\n', 0, 0,   0,   13,  'I', 'H',
+                      'D',    'R', 0,   0,   0,    0,    0,      0,    0, 0,   8,   6,   0,   0,
+                      0,      0,   0,   0,   0,    0,    0,      0,    0, 'I', 'D', 'A', 'T'}; // (an IDAT next: stb reads on for a tRNS)
+        const auto sized = [&png](za::U32 w, za::U32 h)
+        {
+            for (int b = 0; b < 4; b++)
             {
                 png[16 + b] = static_cast<char>((w >> (24 - 8 * b)) & 0xFF);
                 png[20 + b] = static_cast<char>((h >> (24 - 8 * b)) & 0xFF);
@@ -2682,91 +2799,120 @@ void test_f()
 
     // The map pages.
     Details dd, vd;
-    expect(load("drain.html", drain) && parseDetails(drain.cStr(), "https://www.slipseer.com/index.php?resources/drain.672/", dd),
-        "drain.html reads as a map's page");
-    expect(dd.download == "https://www.slipseer.com/index.php?resources/drain.672/download", "Drain: download link", dd.download);
+    expect(load("drain.html", drain) &&
+               parseDetails(drain.cStr(), "https://www.slipseer.com/index.php?resources/drain.672/", dd),
+           "drain.html reads as a map's page");
+    expect(dd.download == "https://www.slipseer.com/index.php?resources/drain.672/download",
+           "Drain: download link",
+           dd.download);
     expect(dd.author == "Snarg" && dd.date == "2026-11-11", "Drain: author and date", dd.author + " " + dd.date);
-    expect(strings::startsWith(dd.description.cStr(), "Drain is a fairly short vanilla style base map"), "Drain: description");
+    expect(strings::startsWith(dd.description.cStr(), "Drain is a fairly short vanilla style base map"),
+           "Drain: description");
     expect(ZA_STRSTR(dd.description.cStr(), "that's your thing") != nullptr, "Drain: entities decoded");
-    expect(ZA_STRSTR(dd.screenshot.cStr(), "resource_icons/0/672.jpg") != nullptr, "Drain: picture (its icon: none other)",
-        dd.screenshot);
+    expect(ZA_STRSTR(dd.screenshot.cStr(), "resource_icons/0/672.jpg") != nullptr,
+           "Drain: picture (its icon: none other)",
+           dd.screenshot);
     expect(dd.rating == 400, "Drain: rating", za::toString(dd.rating));
     expect(load("violacea.html", violacea) &&
                parseDetails(violacea.cStr(), "https://www.slipseer.com/index.php?resources/violacea.655/", vd),
-        "violacea.html reads as a map's page");
-    expect(ZA_STRSTR(vd.screenshot.cStr(), "attachments/v4-png.8539") != nullptr, "Violacea: screenshot (og:image)",
-        vd.screenshot);
+           "violacea.html reads as a map's page");
+    expect(ZA_STRSTR(vd.screenshot.cStr(), "attachments/v4-png.8539") != nullptr,
+           "Violacea: screenshot (og:image)",
+           vd.screenshot);
     expect(vd.needs == "Arcane Dimensions", "Violacea: needs Arcane Dimensions (breadcrumbs)", vd.needs);
 
     // Quaddicted's screenshots: the URL from the id, and its robots.txt (as measured on the site).
     const char* qsha = "582bfaa3049c18416a276ee40597c22e91a3362be12d585b9491d1c1d90257de";
     expect(mapindex::quaddictedShotUrl(za::StringView{qsha}, za::String{"ne_ruins.zip"}) ==
                "https://www.quaddicted.com/files/quaddicted-images/by-sha256/58/582bfaa3049c18416a276ee40597c22e91a3362be12d585b9491d1c1d90257de/ne_ruins.jpg",
-        "Quaddicted shot: URL from sha and zip name");
+           "Quaddicted shot: URL from sha and zip name");
     expect(mapindex::quaddictedShotUrl(za::StringView{qsha}, za::String{"a/../b.zip"}).empty() &&
                mapindex::quaddictedShotUrl(za::StringView{qsha}, za::String{"x.txt"}).empty() &&
                mapindex::quaddictedShotUrl(za::StringView{"12"}, za::String{"x.zip"}).empty(),
-        "Quaddicted shot: unsafe id, no zip, bad sha: none");
+           "Quaddicted shot: unsafe id, no zip, bad sha: none");
     // A cached index keeps no filename tag: the shot comes from the download URLs' zip name (Quaddicted's own first).
     const za::String mirror = za::String{"https://x901.net/quaddictedfiles/mirror_name.zip"} + mapindex::partSep +
                               "https://www.quaddicted.com/files/by-sha256/58/" + qsha + "/ne_ruins.zip";
     expect(mapindex::zipNameFromUrls(za::StringView{mirror}) == "ne_ruins.zip" &&
                mapindex::zipNameFromUrls(za::StringView{"https://x901.net/q/abc.zip"}) == "abc.zip" &&
                mapindex::zipNameFromUrls(za::StringView{"https://example.com/page.html"}).empty(),
-        "Quaddicted shot: zip name from the URLs (Quaddicted's, else the first zip, else none)");
+           "Quaddicted shot: zip name from the URLs (Quaddicted's, else the first zip, else none)");
     {
         // One cached package line (17 fields, as cacheText writes them, before the shot existed): it shows its shot.
-        za::String line{qsha};
-        const char* fields[16] = {"The Altar of Storms", "necros", "2001-01-01", "map", "single", "", "", "1000", "start", "",
-            "0", mirror.cStr(), "", "1", "0", "0"};
-        for(const char* f : fields)
+        za::String  line{qsha};
+        const char* fields[16] =
+            {"The Altar of Storms",
+             "necros",
+             "2001-01-01",
+             "map",
+             "single",
+             "",
+             "",
+             "1000",
+             "start",
+             "",
+             "0",
+             mirror.cStr(),
+             "",
+             "1",
+             "0",
+             "0"};
+        for (const char* f : fields)
         {
             line += mapindex::fieldSep;
             line += f;
         }
         const za::String text = za::String{"#quakevr-mapindex-3\n#test:\n#1\n"} + line + "\n";
-        mapindex::Index cached;
-        const bool read = mapindex::parseCacheText(cached, text, za::String{"test:"});
-        const za::String shot = read && cached.entries.size() == 1 ? za::String{cached.field(cached.entries[0].shot)} : za::String{};
+        mapindex::Index  cached;
+        const bool       read = mapindex::parseCacheText(cached, text, za::String{"test:"});
+        const za::String shot = read && cached.entries.size() == 1 ? za::String{cached.field(cached.entries[0].shot)}
+                                                                   : za::String{};
         expect(shot == mapindex::quaddictedShotUrl(za::StringView{qsha}, za::String{"ne_ruins.zip"}),
-            "Quaddicted shot: a cached index's package has its shot", shot);
+               "Quaddicted shot: a cached index's package has its shot",
+               shot);
     }
-    expect(quaddictedSite(za::String{"https://www.quaddicted.com/files/x.jpg"}) && !sameSite(za::String{"https://www.quaddicted.com/x"}),
-        "Quaddicted shot: its own site");
+    expect(quaddictedSite(za::String{"https://www.quaddicted.com/files/x.jpg"}) &&
+               !sameSite(za::String{"https://www.quaddicted.com/x"}),
+           "Quaddicted shot: its own site");
     za::Vector<za::String> dis;
-    parseRobots("User-agent: sogou\nDisallow: /\n\nUser-agent: *\nDisallow: /stuff/\n\nUser-agent: *\nDisallow: /temp/\n"
-                "Disallow: /reviews/random_map.php\n",
+    parseRobots(
+        "User-agent: sogou\nDisallow: /\n\nUser-agent: *\nDisallow: /stuff/\n\nUser-agent: *\nDisallow: /temp/\n"
+        "Disallow: /reviews/random_map.php\n",
         dis);
-    expect(dis.size() == 3 && dis[0] == "/stuff/", "Quaddicted robots.txt: the * groups' Disallow lines",
-        za::toString(static_cast<int>(dis.size())));
+    expect(dis.size() == 3 && dis[0] == "/stuff/",
+           "Quaddicted robots.txt: the * groups' Disallow lines",
+           za::toString(static_cast<int>(dis.size())));
     {
         // A map hosted elsewhere (Herzblut, Kadath: measured 2026-11-13): its Download is a "redirect" button.
-        Details hd;
+        Details    hd;
         const bool ok = parseDetails(
             "<script type=\"application/ld+json\">{\"mainEntity\":{\"headline\":\"Herzblut\"}}</script>"
             "<a href=\"/index.php?resources/herzblut.666/download\" class=\"button button--icon button--icon--redirect "
             "button--cta\" target=\"_blank\">",
-            "https://www.slipseer.com/index.php?resources/herzblut.666/", hd);
+            "https://www.slipseer.com/index.php?resources/herzblut.666/",
+            hd);
         expect(ok && hd.download == "https://www.slipseer.com/index.php?resources/herzblut.666/download",
-            "map page: an external host's redirect button is its download link", hd.download);
+               "map page: an external host's redirect button is its download link",
+               hd.download);
     }
     {
         za::Vector<za::String> d2;
-        double crawl = 0.0;
+        double                 crawl = 0.0;
         parseRobots("User-agent: bingbot\nCrawl-delay: 30\n\nUser-agent: *\nCrawl-delay: 4\nDisallow: /x/\n", d2, &crawl);
-        expect(crawl == 4.0 && d2.size() == 1, "robots.txt: the * group's Crawl-delay (another agent's ignored)",
-            za::toString(static_cast<int>(crawl)));
+        expect(crawl == 4.0 && d2.size() == 1,
+               "robots.txt: the * group's Crawl-delay (another agent's ignored)",
+               za::toString(static_cast<int>(crawl)));
     }
     za::Vector<za::String> saved = robotsOf[1].disallowed;
-    robotsOf[1].disallowed = dis;
+    robotsOf[1].disallowed       = dis;
     expect(robotsAllow(za::String{"https://www.quaddicted.com/files/quaddicted-images/by-sha256/58/x/y.jpg"}, 1) &&
                !robotsAllow(za::String{"https://www.quaddicted.com/stuff/a.jpg"}, 1),
-        "Quaddicted robots.txt: a screenshot allowed, /stuff/ not");
+           "Quaddicted robots.txt: a screenshot allowed, /stuff/ not");
     robotsOf[1].disallowed = saved;
 
     // Identity and requirements.
     expect(mapindex::validSha(za::StringView{idFor(za::String{"https://www.slipseer.com/index.php?resources/drain.672/"})}),
-        "id: 64 hex digits");
+           "id: 64 hex digits");
     za::String extract, theme;
     requirementFields(za::String{"Arcane Dimensions"}, extract, theme);
     expect(extract == "{base}/ad/" && theme == "arcane_dimensions", "requirement: AD's folder and tag", extract);
@@ -2776,46 +2922,49 @@ void test_f()
     // The entries in the shared index: the source filter, the tag.
     items = found;
     details.clear();
-    if(d)
+    if (d)
     {
         details[d->page] = dd;
     }
-    if(v)
+    if (v)
     {
         details[v->page] = vd;
     }
     const za::String zipUrl = Cmd_Argc() >= 3 ? za::String{Cmd_Argv(2)} : za::String{};
-    if(zipUrl.size())
+    if (zipUrl.size())
     {
         Item t;
-        t.page = "https://www.slipseer.com/index.php?resources/qvr-install-test.1/";
-        t.title = "Quake VR Install Test";
-        t.author = "Quake VR";
-        t.date = "2026-11-13";
+        t.page     = "https://www.slipseer.com/index.php?resources/qvr-install-test.1/";
+        t.title    = "Quake VR Install Test";
+        t.author   = "Quake VR";
+        t.date     = "2026-11-13";
         t.category = "vanilla";
         items.pushBack(t);
         Details td;
-        td.download = zipUrl;
-        td.description = "A test map installed from a local server.";
+        td.download     = zipUrl;
+        td.description  = "A test map installed from a local server.";
         details[t.page] = td;
-        selfTest.id = idFor(t.page);
+        selfTest.id     = idFor(t.page);
     }
-    itemsRead = true;
+    itemsRead            = true;
     const int quaddicted = mapindex::countFrom(mapindex::Source::Quaddicted);
     mapindex::setSlipseer(ZA_MOVE(*buildPart()));
     const int slip = mapindex::countFrom(mapindex::Source::Slipseer);
     expect(slip == static_cast<int>(items.size()), "index: every Slipseer map in it", za::toString(slip));
-    expect(mapindex::countFrom(mapindex::Source::Quaddicted) == quaddicted, "index: Quaddicted's kept",
-        za::toString(quaddicted));
+    expect(mapindex::countFrom(mapindex::Source::Quaddicted) == quaddicted,
+           "index: Quaddicted's kept",
+           za::toString(quaddicted));
     za::Vector<const mapindex::Entry*> out;
-    mapindex::Query q;
+    mapindex::Query                    q;
     q.allowProgs = true;
     mapindex::search(q, out);
-    expect(static_cast<int>(out.size()) == quaddicted + slip, "filter All: both sources", za::toString(static_cast<int>(out.size())));
+    expect(static_cast<int>(out.size()) == quaddicted + slip,
+           "filter All: both sources",
+           za::toString(static_cast<int>(out.size())));
     q.source = static_cast<int>(mapindex::Source::Slipseer);
     mapindex::search(q, out);
     bool onlySlip = static_cast<int>(out.size()) == slip;
-    for(const mapindex::Entry* e : out)
+    for (const mapindex::Entry* e : out)
     {
         onlySlip = onlySlip && e->source == mapindex::Source::Slipseer;
     }
@@ -2823,37 +2972,39 @@ void test_f()
     q.source = static_cast<int>(mapindex::Source::Quaddicted);
     mapindex::search(q, out);
     bool onlyQuad = static_cast<int>(out.size()) == quaddicted;
-    for(const mapindex::Entry* e : out)
+    for (const mapindex::Entry* e : out)
     {
         onlyQuad = onlyQuad && e->source == mapindex::Source::Quaddicted;
     }
     expect(onlyQuad, "filter Quaddicted: only Quaddicted's", za::toString(static_cast<int>(out.size())));
     q.source = -1;
-    q.text = "violacea";
+    q.text   = "violacea";
     mapindex::search(q, out);
     expect(out.size() == 1 && out[0]->source == mapindex::Source::Slipseer &&
                za::String{mapindex::sourceName(out[0]->source)} == "Slipseer",
-        "search finds Violacea, tagged Slipseer");
-    if(out.size() == 1)
+           "search finds Violacea, tagged Slipseer");
+    if (out.size() == 1)
     {
-        expect(mapinstall::madeFor(*out[0]) == "Arcane Dimensions", "Violacea: made for Arcane Dimensions",
-            mapinstall::madeFor(*out[0]));
-        expect(mapindex::index().length(out[0]->author) > 0, "Violacea: its author credited",
-            za::String{mapindex::index().field(out[0]->author)});
+        expect(mapinstall::madeFor(*out[0]) == "Arcane Dimensions",
+               "Violacea: made for Arcane Dimensions",
+               mapinstall::madeFor(*out[0]));
+        expect(mapindex::index().length(out[0]->author) > 0,
+               "Violacea: its author credited",
+               za::String{mapindex::index().field(out[0]->author)});
     }
     expect(requestsMade() == 0, "no live request in the test", za::toString(requestsMade()));
 
-    if(zipUrl.empty())
+    if (zipUrl.empty())
     {
         verdict();
         return;
     }
     // The install: through mapinstall::begin, as the page's Install.
     const mapindex::Entry* e = mapindex::find(selfTest.id);
-    za::String why;
-    const bool begun = e && mapinstall::begin(e, true, &why);
+    za::String             why;
+    const bool             begun = e && mapinstall::begin(e, true, &why);
     expect(begun, "install: begun", why);
-    if(!begun)
+    if (!begun)
     {
         verdict();
         return;
@@ -2864,14 +3015,14 @@ void test_f()
 // Each frame while the install runs (poll()).
 void testStep()
 {
-    if(selfTest.stage != 1)
+    if (selfTest.stage != 1)
     {
         return;
     }
     selfTest.frames++;
-    if(mapinstall::running())
+    if (mapinstall::running())
     {
-        if(selfTest.frames > 72 * 600)
+        if (selfTest.frames > 72 * 600)
         {
             expect(false, "install: timed out");
             verdict();
@@ -2879,26 +3030,27 @@ void testStep()
         return;
     }
     const bool have = mapinstall::installed(selfTest.id);
-    if(!have && mapinstall::job().phase != mapinstall::Phase::Failed && selfTest.frames < 72 * 600)
+    if (!have && mapinstall::job().phase != mapinstall::Phase::Failed && selfTest.frames < 72 * 600)
     {
         return; // (its record is taken by mapinstall::poll)
     }
     expect(have, "install: installed", mapinstall::job().message);
-    za::String why;
+    za::String       why;
     const za::String start = mapinstall::startMap(selfTest.id, &why);
     expect(start == "qvrslip", "install: its map found (Play starts it)", start.size() ? start : why);
     // Play's difficulty: the map asks (no skill halls in a bare BSP), each choice sets `skill` as Play starts. (The
     // queued `map` finds the package uninstalled below: nothing loads.)
     expect(mapinstall::needsSkillPick(selfTest.id), "play: a map with no skill halls asks the difficulty");
-    for(int s = 0; s < 4; s++)
+    for (int s = 0; s < 4; s++)
     {
         Cvar_SetValue("skill", static_cast<float>((s + 2) & 3));
         expect(mapinstall::play(selfTest.id, nullptr, s) && static_cast<int>(skill.value + 0.5f) == s,
-            va("play: choice %d sets skill", s), za::toString(skill.value));
+               va("play: choice %d sets skill", s),
+               za::toString(skill.value));
     }
     Cvar_SetValue("skill", 3.f);
     expect(mapinstall::play(selfTest.id) && static_cast<int>(skill.value + 0.5f) == 3, "play: no choice leaves skill alone");
-    expect(mapinstall::uninstall(selfTest.id) &&!mapinstall::installed(selfTest.id), "uninstall: removed");
+    expect(mapinstall::uninstall(selfTest.id) && !mapinstall::installed(selfTest.id), "uninstall: removed");
     expect(requestsMade() == 0, "no live request (the zip came from the local server)", za::toString(requestsMade()));
     verdict();
 }

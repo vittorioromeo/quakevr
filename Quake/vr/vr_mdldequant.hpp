@@ -13,9 +13,9 @@ namespace qvr::mdldequant
 // vr_mdl_dequant_check (Debug > Reports).
 void registerCommands();
 
-// A .mdl vertex of a pose (an index into its poses' vertices) as it is drawn (anchors: vr_anchor.cpp), in the model's byte units (times the
-// header's scale plus scale_origin: model units): the stored bytes, moved by the dequantised offset once it
-// is computed (prepare). `aliashdr` is a PV_QUAKE1 aliashdr_t.
+// A .mdl vertex of a pose (an index into its poses' vertices) as it is drawn (anchors: vr_anchor.cpp), in the model's
+// byte units (times the header's scale plus scale_origin: model units): the stored bytes, moved by the dequantised
+// offset once it is computed (prepare). `aliashdr` is a PV_QUAKE1 aliashdr_t.
 [[nodiscard]] glm::vec3 poseVertex(const void* aliashdr, int pose, int vertex);
 
 // The same in model units (poseVertex times the header's scale plus scale_origin), blended from `pose1` to `pose2` by
@@ -26,8 +26,8 @@ void registerCommands();
 // Mesh vertex `meshVertex` (of its numverts_vbo: an aliasmesh_t's) of a .mdl's rest pose (pose 0) as the alias renderer
 // draws it (gl_mesh.c, PV_QUAKE1): its place in model units (the stored bytes moved by the dequantised offset once
 // the offsets are ready: `prepare`) and its normal, 127 long (the smoothed one then, else the
-// table's). For the skeletal copies of a .mdl drawn in its place (a ragdoll's "<model>#rag", the authored rig's "#rig2"):
-// shaded as the .mdl is. `aliashdr` is a PV_QUAKE1 aliashdr_t.
+// table's). For the skeletal copies of a .mdl drawn in its place (a ragdoll's "<model>#rag", the authored rig's
+// "#rig2"): shaded as the .mdl is. `aliashdr` is a PV_QUAKE1 aliashdr_t.
 void restVertex(const void* aliashdr, int meshVertex, float xyz[3], signed char normal[3]);
 
 // The model's dequantised offsets computed now if its first upload has not yet (the models a

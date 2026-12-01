@@ -123,15 +123,15 @@ constexpr presetcore::Row rows[] = {
 };
 // clang-format on
 
-constexpr int rowCount = static_cast<int>(sizeof(rows) / sizeof(rows[0]));
-constexpr const char* levelNames[levelCount] = {"Classic", "Light", "Unleashed"};
+constexpr int               rowCount               = static_cast<int>(sizeof(rows) / sizeof(rows[0]));
+constexpr const char*       levelNames[levelCount] = {"Classic", "Light", "Unleashed"};
 constexpr presetcore::Table table{"gameplay", "Options > Gameplay Presets", rows, rowCount, levelNames, levelCount};
-presetcore::Kind presetKind{table};
+presetcore::Kind            presetKind{table};
 
 // A row Classic Quake's press set: its value before and the value Classic gave it.
 struct ClassicRow
 {
-    cvar_t* var{nullptr};
+    cvar_t*    var{nullptr};
     za::String was;
     za::String set;
 };
@@ -156,8 +156,8 @@ struct RoundTrip
         za::String name;
         za::String value;
     };
-    bool started{false};
-    int waits{0}; // frames waited for the map to load
+    bool              started{false};
+    int               waits{0}; // frames waited for the map to load
     za::Vector<Value> cvars;
     za::Vector<Value> textures; // (value: the texels' hash)
 };
@@ -165,14 +165,14 @@ RoundTrip roundTrip;
 
 void onPresetCvar(cvar_t* var)
 {
-    if(var->value < 0.f)
+    if (var->value < 0.f)
     {
         return;
     }
     const int level = static_cast<int>(var->value);
-    if(level == levelMine)
+    if (level == levelMine)
     {
-        if(!presetKind.restoreMine())
+        if (!presetKind.restoreMine())
         {
             Con_Printf("vr_gameplay_preset: no My Settings kept yet\n");
         }
@@ -186,11 +186,11 @@ void onPresetCvar(cvar_t* var)
 
 void onClassicCvar(cvar_t* var)
 {
-    if(classic.busy)
+    if (classic.busy)
     {
         return;
     }
-    if(var->value != 0.f)
+    if (var->value != 0.f)
     {
         classicApply();
     }
@@ -218,16 +218,16 @@ void statusCmd()
 // <what>_my_settings_test.cfg), every setting as it was after.
 void testCmd()
 {
-    testkit::Tally t;
-    constexpr const char* name = "gameplaypreset";
-    presetcore::Kind* kinds[] = {&presetKind, &gfxpresets::kind(), &gorepresets::kind()};
+    testkit::Tally        t;
+    constexpr const char* name    = "gameplaypreset";
+    presetcore::Kind*     kinds[] = {&presetKind, &gfxpresets::kind(), &gorepresets::kind()};
 
     // As they are now, to set back after.
     za::Vector<za::String> before;
-    for(presetcore::Kind* k : kinds)
+    for (presetcore::Kind* k : kinds)
     {
         k->useTestFile(true);
-        for(int i = 0; i < k->table().rowCount; i++)
+        for (int i = 0; i < k->table().rowCount; i++)
         {
             before.pushBack(za::String{k->table().rows[i].var->string});
         }
@@ -235,22 +235,35 @@ void testCmd()
 
     // The table: no setting of another kind's (a preset never touches graphics or gore), none of comfort,
     // calibration, the body, controls or sound.
-    int overlap = 0;
-    int forbidden = 0;
-    constexpr const char* forbiddenPrefixes[] = {"vr_comfort", "vr_snap", "vr_turn", "vr_holster", "vr_body", "vr_handcal",
-        "vr_height", "vr_world_scale", "vr_snd", "vr_gore", "vr_blood", "vr_menu_hands", "vr_stick", "vr_movement"};
-    for(const presetcore::Row& row : rows)
+    int                   overlap   = 0;
+    int                   forbidden = 0;
+    constexpr const char* forbiddenPrefixes[] =
+        {"vr_comfort",
+         "vr_snap",
+         "vr_turn",
+         "vr_holster",
+         "vr_body",
+         "vr_handcal",
+         "vr_height",
+         "vr_world_scale",
+         "vr_snd",
+         "vr_gore",
+         "vr_blood",
+         "vr_menu_hands",
+         "vr_stick",
+         "vr_movement"};
+    for (const presetcore::Row& row : rows)
     {
-        for(int k = 1; k < 3; k++)
+        for (int k = 1; k < 3; k++)
         {
-            for(int i = 0; i < kinds[k]->table().rowCount; i++)
+            for (int i = 0; i < kinds[k]->table().rowCount; i++)
             {
                 overlap += kinds[k]->table().rows[i].var == row.var ? 1 : 0;
             }
         }
-        for(const char* p : forbiddenPrefixes)
+        for (const char* p : forbiddenPrefixes)
         {
-            if(za::StringView{row.var->name}.startsWith(za::StringView{p}))
+            if (za::StringView{row.var->name}.startsWith(za::StringView{p}))
             {
                 forbidden++;
                 Con_Printf("gameplaypreset: %s is not a gameplay setting\n", row.var->name);
@@ -267,26 +280,33 @@ void testCmd()
     t.check(!presetKind.hasMine(), name, "no My Settings before the first apply");
     presetKind.apply(levelClassic);
     t.check(presetKind.hasMine(), name, "the first apply keeps My Settings");
-    t.check(presetKind.differing(levelClassic, true) == 0 && presetKind.matchingLevel() == levelClassic, name,
-        "Classic sets every row");
-    t.check(vr_agrunt_repl.value == 0.f && vr_portals_walk.value == 0.f && vr_reload_mode.value == 0.f, name,
-        "Classic: no armed grunts, Quake's teleporters, no reloading");
+    t.check(presetKind.differing(levelClassic, true) == 0 && presetKind.matchingLevel() == levelClassic,
+            name,
+            "Classic sets every row");
+    t.check(vr_agrunt_repl.value == 0.f && vr_portals_walk.value == 0.f && vr_reload_mode.value == 0.f,
+            name,
+            "Classic: no armed grunts, Quake's teleporters, no reloading");
     t.check(reloadModeBest() == 0, name, "Classic: no gun reloads, even with a per-gun override set before");
     t.check(vr_flat_reload.value == 0.f, name, "Classic: no reloading in flat-screen play either (vr_flat_reload 0)");
-    t.check(vr_grunt_burst.value == 0.f && vr_agknight.value == 0.f && vr_agdknight.value == 0.f, name,
-        "Classic: plain grunts (no burst rifle), plain knights");
+    t.check(vr_grunt_burst.value == 0.f && vr_agknight.value == 0.f && vr_agdknight.value == 0.f,
+            name,
+            "Classic: plain grunts (no burst rifle), plain knights");
     t.check(vr_weapon_recoil.value != 0.f, name, "Classic: the guns recoil (his call 2026-11-15)");
     t.check(vr_enemy_held_drops.value == 0.f && vr_enemy_drops.value == 2.f, name, "Classic: enemies drop no weapons");
     presetKind.apply(levelLight);
-    t.check(presetKind.differing(levelLight, true) == 0 && presetKind.matchingLevel() == levelLight, name, "Light sets every row");
-    t.check(vr_knockdown.value == 0.f && vr_portals_walk.value != 0.f && vr_reload_mode.value != 0.f && vr_crates.value != 0.f,
-        name, "Light: no knockdowns, seamless teleporters, reloading and crates kept");
+    t.check(presetKind.differing(levelLight, true) == 0 && presetKind.matchingLevel() == levelLight,
+            name,
+            "Light sets every row");
+    t.check(vr_knockdown.value == 0.f && vr_portals_walk.value != 0.f && vr_reload_mode.value != 0.f &&
+                vr_crates.value != 0.f,
+            name,
+            "Light: no knockdowns, seamless teleporters, reloading and crates kept");
     t.check(vr_flat_reload.value != 0.f, name, "Light: flat-screen reloading kept");
     presetKind.apply(levelUnleashed);
     int notDefault = 0;
-    for(const presetcore::Row& row : rows)
+    for (const presetcore::Row& row : rows)
     {
-        if(!presetcore::same(row.var->string, row.var->default_string ? row.var->default_string : "0"))
+        if (!presetcore::same(row.var->string, row.var->default_string ? row.var->default_string : "0"))
         {
             notDefault++;
             Con_Printf("gameplaypreset: %s %s, default %s\n", row.var->name, row.var->string, row.var->default_string);
@@ -296,19 +316,23 @@ void testCmd()
 
     // Custom: one row changed by hand.
     Cvar_SetQuick(&vr_bash, "0");
-    t.check(presetKind.matchingLevel() < 0 && !ZA_STRCMP(presetKind.stateName(), "Custom"), name, "a change by hand shows Custom");
+    t.check(presetKind.matchingLevel() < 0 && !ZA_STRCMP(presetKind.stateName(), "Custom"),
+            name,
+            "a change by hand shows Custom");
 
     // My Settings back exactly.
     t.check(presetKind.restoreMine() && presetKind.matchesMine(), name, "My Settings set back");
     t.check(vr_knockdown.value == 0.f && vr_crates.value == 0.f && presetcore::same(vr_bash.string, vr_bash.default_string),
-        name, "My Settings are the settings before the first apply");
+            name,
+            "My Settings are the settings before the first apply");
 
     // Save as My Settings, and the console's button.
     Cvar_SetQuick(&vr_bash, "0");
     presetKind.saveMine();
     Cvar_SetValue("vr_gameplay_preset", static_cast<float>(levelLight));
-    t.check(presetKind.matchingLevel() == levelLight && vr_gameplay_preset.value == -1.f, name,
-        "vr_gameplay_preset 1 applies Light and goes back to -1");
+    t.check(presetKind.matchingLevel() == levelLight && vr_gameplay_preset.value == -1.f,
+            name,
+            "vr_gameplay_preset 1 applies Light and goes back to -1");
     Cvar_SetValue("vr_gameplay_preset", static_cast<float>(levelMine));
     t.check(vr_bash.value == 0.f && presetKind.matchesMine(), name, "vr_gameplay_preset 3: the saved My Settings");
 
@@ -329,34 +353,41 @@ void testCmd()
     t.check(classicActive() && vr_classic_quake.value == 1.f, name, "Classic Quake shown on");
     t.check(ZA_STRSTR(classic.line, "Graphics Off (Quake)") && ZA_STRSTR(classic.line, "Gore Minimal") &&
                 ZA_STRSTR(classic.line, "Gameplay Classic"),
-        name, "its line names the three");
+            name,
+            "its line names the three");
     Cvar_SetQuick(&vr_crates, "1");
     syncClassic();
     t.check(!classicActive() && vr_classic_quake.value == 0.f, name, "a change by hand: Classic Quake shown off");
     Cvar_SetValue("vr_classic_quake", 1.f);
     Cvar_SetValue("vr_classic_quake", 0.f);
     Con_Printf("gameplaypreset: Back: %s\n", classic.line);
-    t.check(gfxpresets::matchesMine() && gfxpresets::matchingLevel() == gfxpresets::levelHigh, name, "Back: Graphics My Settings");
-    t.check(gorepresets::kind().matchesMine() && gorepresets::matching() == gorepresets::choiceFull, name, "Back: Gore My Settings");
+    t.check(gfxpresets::matchesMine() && gfxpresets::matchingLevel() == gfxpresets::levelHigh,
+            name,
+            "Back: Graphics My Settings");
+    t.check(gorepresets::kind().matchesMine() && gorepresets::matching() == gorepresets::choiceFull,
+            name,
+            "Back: Gore My Settings");
     t.check(presetKind.matchesMine() && presetKind.matchingLevel() == levelUnleashed, name, "Back: Gameplay My Settings");
     // His report 2026-11-15: Back sets back exactly what the first press found, not an older My Settings; a row changed
     // by hand while Classic was on keeps its new value.
     Cvar_SetQuick(&vr_bloom, "0.37");
     Cvar_SetValue("vr_classic_quake", 1.f);
     Cvar_SetValue("vr_classic_quake", 0.f);
-    t.check(ZA_STRCMP(vr_bloom.string, "0.37") == 0 && presetKind.matchingLevel() == levelUnleashed, name,
-        "Back: a setting changed after My Settings was kept is as the press found it");
+    t.check(ZA_STRCMP(vr_bloom.string, "0.37") == 0 && presetKind.matchingLevel() == levelUnleashed,
+            name,
+            "Back: a setting changed after My Settings was kept is as the press found it");
     Cvar_SetValue("vr_classic_quake", 1.f);
     Cvar_SetQuick(&vr_bloom, "0.21");
     Cvar_SetValue("vr_classic_quake", 0.f);
-    t.check(ZA_STRCMP(vr_bloom.string, "0.21") == 0 && presetKind.matchingLevel() == levelUnleashed, name,
-        "Back: a setting changed by hand while Classic was on keeps its value");
+    t.check(ZA_STRCMP(vr_bloom.string, "0.21") == 0 && presetKind.matchingLevel() == levelUnleashed,
+            name,
+            "Back: a setting changed by hand while Classic was on keeps its value");
 
     // As they were, and the players' own My Settings again.
     int i = 0;
-    for(presetcore::Kind* k : kinds)
+    for (presetcore::Kind* k : kinds)
     {
-        for(int r = 0; r < k->table().rowCount; r++)
+        for (int r = 0; r < k->table().rowCount; r++)
         {
             Cvar_SetQuick(k->table().rows[r].var, before[i++].cStr());
         }
@@ -371,7 +402,7 @@ void testCmd()
 void roundTripCvar(RoundTrip& r)
 {
     r.cvars.clear();
-    for(const cvar_t* var = Cvar_FindVarAfter("", 0); var; var = var->next)
+    for (const cvar_t* var = Cvar_FindVarAfter("", 0); var; var = var->next)
     {
         r.cvars.pushBack(RoundTrip::Value{za::String{var->name}, za::String{var->string}});
     }
@@ -384,30 +415,32 @@ void roundTripTexture(void* ctx, const char* texName, unsigned hash)
     static_cast<za::Vector<RoundTrip::Value>*>(ctx)->pushBack(RoundTrip::Value{za::String{texName}, za::String{text}});
 }
 
-// The values of `now` that differ from `was`'s of the same name (the k-th of a name with the k-th), each printed; `seen`
-// counts the names in both.
-int roundTripDiffer(const za::Vector<RoundTrip::Value>& was, const za::Vector<RoundTrip::Value>& now, const char* what,
-    int& seen)
+// The values of `now` that differ from `was`'s of the same name (the k-th of a name with the k-th), each printed;
+// `seen` counts the names in both.
+int roundTripDiffer(const za::Vector<RoundTrip::Value>& was, const za::Vector<RoundTrip::Value>& now, const char* what, int& seen)
 {
     int differ = 0;
-    seen = 0;
+    seen       = 0;
     za::Vector<bool> used;
     used.resize(now.size(), false);
-    for(const RoundTrip::Value& a : was)
+    for (const RoundTrip::Value& a : was)
     {
-        for(za::SizeT j = 0; j < now.size(); j++)
+        for (za::SizeT j = 0; j < now.size(); j++)
         {
-            if(used[j] || ZA_STRCMP(now[j].name.cStr(), a.name.cStr()) != 0)
+            if (used[j] || ZA_STRCMP(now[j].name.cStr(), a.name.cStr()) != 0)
             {
                 continue;
             }
             used[j] = true;
             seen++;
-            if(ZA_STRCMP(now[j].value.cStr(), a.value.cStr()) != 0)
+            if (ZA_STRCMP(now[j].value.cStr(), a.value.cStr()) != 0)
             {
                 differ++;
-                Con_Printf("classicroundtrip: %s %s was \"%s\", now \"%s\"\n", what, a.name.cStr(), a.value.cStr(),
-                    now[j].value.cStr());
+                Con_Printf("classicroundtrip: %s %s was \"%s\", now \"%s\"\n",
+                           what,
+                           a.name.cStr(),
+                           a.value.cStr(),
+                           now[j].value.cStr());
             }
             break;
         }
@@ -423,14 +456,14 @@ int roundTripDiffer(const za::Vector<RoundTrip::Value>& was, const za::Vector<Ro
 void roundTripCmd()
 {
     constexpr const char* name = "classicroundtrip";
-    const bool end = Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "end");
-    if(!end)
+    const bool            end  = Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "end");
+    if (!end)
     {
-        if(cls.state != ca_connected || !cl.worldmodel || cls.signon != SIGNONS)
+        if (cls.state != ca_connected || !cl.worldmodel || cls.signon != SIGNONS)
         {
             // (a map still loading: tried again next frame, for at most ~10 seconds of frames)
             constexpr int maxWaits = 720;
-            if(sv.active && roundTrip.waits++ < maxWaits)
+            if (sv.active && roundTrip.waits++ < maxWaits)
             {
                 Cbuf_AddText("wait\nvr_classic_roundtrip_test\n");
                 return;
@@ -448,7 +481,8 @@ void roundTripCmd()
         roundTrip.textures.clear();
         TexMgr_FileTextureHashes(roundTripTexture, &roundTrip.textures);
         roundTrip.started = true;
-        Cbuf_AddText("vr_setup_option classic\nwait\nwait\nvr_setup_option classic\nwait\nwait\nvr_classic_roundtrip_test end\n");
+        Cbuf_AddText(
+            "vr_setup_option classic\nwait\nwait\nvr_setup_option classic\nwait\nwait\nvr_classic_roundtrip_test end\n");
         return;
     }
     testkit::Tally t;
@@ -459,12 +493,12 @@ void roundTripCmd()
     RoundTrip now;
     roundTripCvar(now);
     TexMgr_FileTextureHashes(roundTripTexture, &now.textures);
-    int cvarsSeen = 0;
-    int texSeen = 0;
+    int       cvarsSeen   = 0;
+    int       texSeen     = 0;
     const int cvarsDiffer = roundTripDiffer(roundTrip.cvars, now.cvars, "setting", cvarsSeen);
-    const int texDiffer = roundTripDiffer(roundTrip.textures, now.textures, "texture", texSeen);
-    bool relief = false;
-    for(const RoundTrip::Value& v : roundTrip.textures)
+    const int texDiffer   = roundTripDiffer(roundTrip.textures, now.textures, "texture", texSeen);
+    bool      relief      = false;
+    for (const RoundTrip::Value& v : roundTrip.textures)
     {
         relief = relief || za::StringView{v.name.cStr()}.endsWith(za::StringView{"_glove_height"});
     }
@@ -502,7 +536,7 @@ const char* menuNoteLine()
 
 void menuApply(int level)
 {
-    if(const char* why = serverrules::lockedBecause())
+    if (const char* why = serverrules::lockedBecause())
     {
         Con_Printf("vr_gameplay_preset: not here. %s\n", why);
         return;
@@ -512,7 +546,7 @@ void menuApply(int level)
 
 void menuRestoreMine()
 {
-    if(const char* why = serverrules::lockedBecause())
+    if (const char* why = serverrules::lockedBecause())
     {
         Con_Printf("My Settings: not here. %s\n", why);
         return;
@@ -533,11 +567,11 @@ void classicApply()
     q_strlcpy(was[2], presetKind.stateName(), sizeof(was[2]));
     presetcore::Kind* const kinds[] = {&gfxpresets::kind(), &gorepresets::kind(), &presetKind};
     const bool keep = classic.before.empty(); // (pressed again while shown off: the first press's values stay)
-    if(keep)
+    if (keep)
     {
-        for(presetcore::Kind* k : kinds)
+        for (presetcore::Kind* k : kinds)
         {
-            for(int i = 0; i < k->table().rowCount; i++)
+            for (int i = 0; i < k->table().rowCount; i++)
             {
                 cvar_t* var = k->table().rows[i].var;
                 classic.before.pushBack(ClassicRow{var, za::String{var->string}, za::String{}});
@@ -547,40 +581,51 @@ void classicApply()
     gfxpresets::apply(0);
     gorepresets::apply(gorepresets::choiceMinimal);
     presetKind.apply(levelClassic);
-    for(ClassicRow& row : classic.before)
+    for (ClassicRow& row : classic.before)
     {
         row.set = za::String{row.var->string};
     }
-    q_snprintf(classic.line, sizeof(classic.line), "Set Graphics Off (Quake), Gore Minimal, Gameplay Classic (were %s, %s, %s).",
-        was[0], was[1], was[2]);
+    q_snprintf(classic.line,
+               sizeof(classic.line),
+               "Set Graphics Off (Quake), Gore Minimal, Gameplay Classic (were %s, %s, %s).",
+               was[0],
+               was[1],
+               was[2]);
     syncClassic();
 }
 
 void classicBack()
 {
-    if(!classic.before.empty())
+    if (!classic.before.empty())
     {
         // His report 2026-11-15: the round trip sets back exactly what the first press found.
-        for(const ClassicRow& row : classic.before)
+        for (const ClassicRow& row : classic.before)
         {
-            if(ZA_STRCMP(row.var->string, row.set.cStr()) == 0)
+            if (ZA_STRCMP(row.var->string, row.set.cStr()) == 0)
             {
                 Cvar_SetQuick(row.var, row.was.cStr());
             }
         }
         classic.before.clear();
         gorepresets::sync();
-        q_snprintf(classic.line, sizeof(classic.line), "Your settings back: Graphics %s, Gore %s, Gameplay %s.",
-            gfxpresets::stateName(), gorepresets::stateName(), presetKind.stateName());
+        q_snprintf(classic.line,
+                   sizeof(classic.line),
+                   "Your settings back: Graphics %s, Gore %s, Gameplay %s.",
+                   gfxpresets::stateName(),
+                   gorepresets::stateName(),
+                   presetKind.stateName());
         syncClassic();
         return;
     }
     const bool g = gfxpresets::restoreMine();
     const bool b = gorepresets::restoreMine();
     const bool p = presetKind.restoreMine();
-    q_snprintf(classic.line, sizeof(classic.line), "My Settings back: Graphics %s, Gore %s, Gameplay %s.",
-        g ? gfxpresets::stateName() : "(none kept)", b ? gorepresets::stateName() : "(none kept)",
-        p ? presetKind.stateName() : "(none kept)");
+    q_snprintf(classic.line,
+               sizeof(classic.line),
+               "My Settings back: Graphics %s, Gore %s, Gameplay %s.",
+               g ? gfxpresets::stateName() : "(none kept)",
+               b ? gorepresets::stateName() : "(none kept)",
+               p ? presetKind.stateName() : "(none kept)");
     syncClassic();
 }
 
@@ -593,7 +638,7 @@ bool classicActive()
 void syncClassic()
 {
     const float shown = classicActive() ? 1.f : 0.f;
-    if(vr_classic_quake.value != shown)
+    if (vr_classic_quake.value != shown)
     {
         classic.busy = true;
         Cvar_SetValueQuick(&vr_classic_quake, shown);
@@ -601,37 +646,38 @@ void syncClassic()
     }
 }
 
-// vr_gameplay_classic_check: the running game under Classic (QC VR_Classic_Check: no gun reloads, no burst rifle, e1m1-like
-// maps' grunts all plain); prints "classiccheck: N passed, M failed".
+// vr_gameplay_classic_check: the running game under Classic (QC VR_Classic_Check: no gun reloads, no burst rifle,
+// e1m1-like maps' grunts all plain); prints "classiccheck: N passed, M failed".
 void classicCheckCmd()
 {
-    testkit::Tally t;
+    testkit::Tally        t;
     constexpr const char* name = "classiccheck";
     t.check(presetKind.matchingLevel() == levelClassic, name, "the Gameplay preset is Classic");
     bool qc = false;
-    if(sv.active)
+    if (sv.active)
     {
         const progs::ServerVm vm;
-        dfunction_t* fn = VR_ED_FindFunction("VR_Classic_Check");
-        qc = fn && progs::qcFloat(static_cast<func_t>(fn - qcvm->functions)) != 0.f;
+        dfunction_t*          fn = VR_ED_FindFunction("VR_Classic_Check");
+        qc                       = fn && progs::qcFloat(static_cast<func_t>(fn - qcvm->functions)) != 0.f;
     }
     t.check(qc, name, "the game: no reloading, no armed humanoids, plain grunts");
     // His report 2026-11-15: no recoil in Classic (the models' baked kick is always cancelled: vr_kickcancel.cpp).
     t.check(vr_weapon_recoil.value != 0.f, name, "the guns recoil (vr_weapon_recoil on)");
-    t.check(vr_enemy_held_drops.value == 0.f && vr_enemy_drops.value == 2.f, name,
-        "enemies drop no weapons (vr_enemy_held_drops 0, vr_enemy_drops 2: never)");
+    t.check(vr_enemy_held_drops.value == 0.f && vr_enemy_drops.value == 2.f,
+            name,
+            "enemies drop no weapons (vr_enemy_held_drops 0, vr_enemy_drops 2: never)");
     t.verdict(name);
 }
 
-// vr_classic_drop_check: a grunt gibbed by the player's side (QC VR_Classic_DropCheck: its backpack falls, its burst rifle
-// to be taken or, at vr_enemy_held_drops 0, as scenery; a burst rifle in the hand bursts at vr_grunt_burst 0); prints
-// "classicdrop: N passed, M failed". Any preset: it checks against vr_enemy_held_drops as set.
+// vr_classic_drop_check: a grunt gibbed by the player's side (QC VR_Classic_DropCheck: its backpack falls, its burst
+// rifle to be taken or, at vr_enemy_held_drops 0, as scenery; a burst rifle in the hand bursts at vr_grunt_burst 0);
+// prints "classicdrop: N passed, M failed". Any preset: it checks against vr_enemy_held_drops as set.
 void classicDropCheckCmd()
 {
-    if(sv.active)
+    if (sv.active)
     {
         const progs::ServerVm vm;
-        if(dfunction_t* fn = VR_ED_FindFunction("VR_Classic_DropCheck"))
+        if (dfunction_t* fn = VR_ED_FindFunction("VR_Classic_DropCheck"))
         {
             // (Its check lines are dprint's: developer 1. It returns fails * 1000 + passes.)
             const int r = static_cast<int>(progs::qcFloat(static_cast<func_t>(fn - qcvm->functions)));

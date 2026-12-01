@@ -18,10 +18,10 @@ namespace qvr::dlss
 // seat's tile through its own feature; not mixedseats' desk view beside the eyes).
 [[nodiscard]] bool active();
 
-// Upscaling is DLSS and nothing known stops it (`full`: NGX started to know; else only the cheap checks, as the window's
-// targets are made: temporal::windowSamples). DLSS then does the antialiasing: no MSAA, no TAA resolve, no Render Scale
-// (temporal::msaaOffReason, the menu's dimmed rows); the upscaler's Sharpening runs on its output (dlsssharpen: RCAS
-// alone at the view's size, vr_upscale.cpp's VR_FlatUpscaling).
+// Upscaling is DLSS and nothing known stops it (`full`: NGX started to know; else only the cheap checks, as the
+// window's targets are made: temporal::windowSamples). DLSS then does the antialiasing: no MSAA, no TAA resolve, no
+// Render Scale (temporal::msaaOffReason, the menu's dimmed rows); the upscaler's Sharpening runs on its output
+// (dlsssharpen: RCAS alone at the view's size, vr_upscale.cpp's VR_FlatUpscaling).
 [[nodiscard]] bool chosen(bool full = true);
 
 // The render scale a side for the chosen mode (DLAA 1, Quality 0.667, Balanced 0.58, Performance 0.5, Ultra
@@ -31,31 +31,31 @@ namespace qvr::dlss
 // The Halton jitter's phase count for the mode: 8 x (display/render)^2.
 [[nodiscard]] int jitterPhases();
 
-// One frame (VR_TemporalResolve, the flat view): the inputs copied, DLSS evaluated, its output written into `sceneFbo`'s
-// colour at the window view's size. False: it failed (the reason kept; TAA resolves instead this frame).
+// One frame (VR_TemporalResolve, the flat view): the inputs copied, DLSS evaluated, its output written into
+// `sceneFbo`'s colour at the window view's size. False: it failed (the reason kept; TAA resolves instead this frame).
 struct Inputs
 {
     unsigned sceneFbo, colorTex, depthTex, motionTex, maskTex;
-    int renderWidth, renderHeight;
-    float jitterX, jitterY; // render pixels
-    bool reset;
-    bool reversedZ;
+    int      renderWidth, renderHeight;
+    float    jitterX, jitterY; // render pixels
+    bool     reset;
+    bool     reversedZ;
     // the camera (frame generation's): GL's column-major projection and view-projections, unjittered
     const float* proj;
     const float* viewProj;
     const float* prevViewProj;
     const float* origin;
     const float* angles;
-    float nearUnits, farUnits;
-    int view; // 0, or splitscreen's seat: its own feature, history and shared targets (splitdlss)
+    float        nearUnits, farUnits;
+    int          view; // 0, or splitscreen's seat: its own feature, history and shared targets (splitdlss)
 };
 [[nodiscard]] bool evaluate(const Inputs& in);
 
 // A view's evaluations so far and its last sizes (vr_split_upscale_test: each seat's tile at its own size).
 struct ViewStats
 {
-    unsigned evals = 0;
-    int renderWidth = 0, renderHeight = 0, outWidth = 0, outHeight = 0;
+    unsigned evals       = 0;
+    int      renderWidth = 0, renderHeight = 0, outWidth = 0, outHeight = 0;
 };
 [[nodiscard]] ViewStats viewStats(int view);
 
@@ -63,17 +63,17 @@ struct ViewStats
 // shared depth and motion (ID3D12Resource*), the render size, the jitter, the camera.
 struct FrameInputs
 {
-    void* depth = nullptr;
-    void* motion = nullptr;
-    int renderWidth = 0, renderHeight = 0;
+    void* depth       = nullptr;
+    void* motion      = nullptr;
+    int   renderWidth = 0, renderHeight = 0;
     float jitterX = 0.f, jitterY = 0.f;
-    bool reset = false;
-    bool reversedZ = false;
-    float proj[16] = {};
-    float viewProj[16] = {};
+    bool  reset            = false;
+    bool  reversedZ        = false;
+    float proj[16]         = {};
+    float viewProj[16]     = {};
     float prevViewProj[16] = {};
-    float origin[3] = {};
-    float angles[3] = {};
+    float origin[3]        = {};
+    float angles[3]        = {};
     float nearUnits = 0.f, farUnits = 0.f;
 };
 [[nodiscard]] const FrameInputs* frameInputs();

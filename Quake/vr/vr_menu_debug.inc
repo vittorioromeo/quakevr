@@ -25,7 +25,8 @@
                   "AI Behaviour): set live, kept in tunables.cfg at quit (the console: tune <name> [value], tune_reset). "
                   "Search finds them too. Not in a release."),
 #endif
-        toggle("Voice Notes", vr_notes).help("Raise your off hand to your mouth and hold Y to record a note, with a screenshot and where you are; they go to quakevr/notes."),
+        toggle("Voice Notes", vr_notes)
+            .help("Raise your off hand to your mouth and hold Y to record a note, with a screenshot and where you are; they go to quakevr/notes."),
         open("Cheats and Recording", pageIndex(pageDebugCheats))
             .help("God, noclip, the weapons and powerups; a scene set up for footage: saved and loaded, cleaned of gibs, "
                   "corpses, props, fires and blood, slowed or frozen, the gadget and hands hidden."),
@@ -61,7 +62,7 @@
 za::Vector<Item> pageAnimRecorder()
 {
     za::Vector<Choice> buttons;
-    for(int i = 0; i < recbutton::bindingCount; i++)
+    for (int i = 0; i < recbutton::bindingCount; i++)
     {
         buttons.pushBack({static_cast<float>(i), recbutton::bindings[i].text});
     }
@@ -75,7 +76,8 @@ za::Vector<Item> pageAnimRecorder()
             .help("Armed: the Record Button starts and stops recordings (its own action rests until you disarm)."),
         cycle("Record Button", vr_ar_button, ZA_MOVE(buttons))
             .help("Pressed to start and to stop, while armed. Don't arm the Motion Recorder on the same button."),
-        slider("Countdown", vr_ar_countdown, 0.f, 10.f, 0.5f, "%.1f s").help("Before the recording starts: a beep and a buzz each second."),
+        slider("Countdown", vr_ar_countdown, 0.f, 10.f, 0.5f, "%.1f s")
+            .help("Before the recording starts: a beep and a buzz each second."),
         slider("Longest", vr_ar_maxtime, 2.f, 120.f, 1.f, "%.0f s").help("A recording ends by itself after so long."),
         info(animrec::lastLine),
         header("Smooth"),
@@ -112,10 +114,12 @@ za::Vector<Item> pageDebugViews()
 {
     return {
         row(opt::vr_menu_body_clone),
-        slider("Body Clone Distance", vr_menu_body_clone_distance, 0.8f, 3.f, 0.1f, "%.1f m").extend(0.5f, 5.f)
+        slider("Body Clone Distance", vr_menu_body_clone_distance, 0.8f, 3.f, 0.1f, "%.1f m")
+            .extend(0.5f, 5.f)
             .help("From your eyes to the image's."),
-        cycle("Body Clone Side", vr_menu_body_clone_side,
-            {{0.f, "Away from Main Hand"}, {1.f, "Left"}, {2.f, "Right"}, {3.f, "Straight Ahead"}})
+        cycle("Body Clone Side",
+              vr_menu_body_clone_side,
+              {{0.f, "Away from Main Hand"}, {1.f, "Left"}, {2.f, "Right"}, {3.f, "Straight Ahead"}})
             .help("Beside the menu panel, on this side; Straight Ahead: behind the panel (drawn over it)."),
         row(opt::vr_anim_surface),
         command("Retro Textures: List", "vr_retro_list")
@@ -183,8 +187,9 @@ za::Vector<Item> pageDebugViews()
                   "stays so, to look at a lying body's arms and Show Hit Zones' zones on them. Stand Bots Up: back up."),
         command("Stand Bots Up", "vr_hitpose_test stand").help("vr_hitpose_test stand: every bot laid down stands again."),
         row(opt::vr_agarmor_debug),
-        cycle("Show Gadget Button", vr_debug_gadget_button,
-            {{0.f, "Off"}, {1.f, "Its Hit Volume"}, {2.f, "And the Screen Tap"}, {3.f, "And Print Sync"}})
+        cycle("Show Gadget Button",
+              vr_debug_gadget_button,
+              {{0.f, "Off"}, {1.f, "Its Hit Volume"}, {2.f, "And the Screen Tap"}, {3.f, "And Print Sync"}})
             .help("vr_debug_gadget_button: the wrist gadget's side button's hit volume (green ready, yellow pressed, red "
                   "cooling down) and your fingertip (the drawn index fingertip white, joined to the tuned one that "
                   "presses), its presses printed; And the Screen Tap: also bullet time's tap zone over the screen and the "
@@ -260,9 +265,9 @@ za::Vector<Item> pageDebugViews()
                   "aims; the same window shows the weapon held by my hands and by an armed humanoid standing in front of "
                   "me. vr_weaponstudio_test ends on 'weaponstudio: N passed, M failed'. Flat screen only (start the game "
                   "with -flatscreenmode); vr_weaponstudio_close closes it, the game is held while it is open, and while its window is "
-                   "open W A S D and Q E fly its drawn camera out of my eyes (Shift 3x; a middle-drag or an Alt+left "
-                   "drag orbits it, the wheel zooms) so the weapon and both hands are seen from outside: my own walking "
-                   "is paused for those frames and comes back when the window closes."),
+                  "open W A S D and Q E fly its drawn camera out of my eyes (Shift 3x; a middle-drag or an Alt+left "
+                  "drag orbits it, the wheel zooms) so the weapon and both hands are seen from outside: my own walking "
+                  "is paused for those frames and comes back when the window closes."),
         command("Check the Authored Grunt Rig", "vr_rig2_check")
             .help("vr_rig2_check: the authored rig swept through every joint's range, joint pairs and 1000 random poses: "
                   "see-through holes, flipped and collapsed triangles, sharp folds, stretch (the console; ends on "
@@ -356,8 +361,9 @@ za::Vector<Item> pageDebugViews()
             .help("Writes 10 seconds of the raw tracked joints, the weights, the elbow fit and the body's joints to "
                   "bodytrack_dump.csv in the game folder (Misc/quakevr/bodytrack_dump_report.py sums it up)."),
         row(opt::vr_body_debug),
-        cycle("Preview Crouch", vr_body_crouch_preview,
-            {{-1.f, "Off"}, {0.f, "Standing"}, {0.25f, "Quarter"}, {0.5f, "Half"}, {0.75f, "Three Quarters"}, {1.f, "Full"}})
+        cycle("Preview Crouch",
+              vr_body_crouch_preview,
+              {{-1.f, "Off"}, {0.f, "Standing"}, {0.25f, "Quarter"}, {0.5f, "Half"}, {0.75f, "Three Quarters"}, {1.f, "Full"}})
             .help("vr_body_crouch_preview: the Crouched Pose (Body) blended as if you crouched this deep, standing or not: "
                   "its offsets on the body, the holsters and the ammo pouch (the crouch itself as you are). Off: as deep "
                   "as you crouch. Not saved."),
@@ -383,7 +389,8 @@ za::Vector<Item> pageDebugViews()
             .help("vr_gun_wall_depth: each hand's weapon as drawn (held by its handle, by a hotspot, anywhere, two-handed): "
                   "how deep it goes into the walls and floors, and how far they hold the hand out, in the console."),
         row(opt::vr_debug_hand_offset),
-        open("Flashlight Zones: Flashlight - On a Gun or Head", pageIndex(pageFlashlightMounts)).help("Showing the flashlight zones is on Flashlight > On a Gun or Head."),
+        open("Flashlight Zones: Flashlight - On a Gun or Head", pageIndex(pageFlashlightMounts))
+            .help("Showing the flashlight zones is on Flashlight > On a Gun or Head."),
         command("Flashlight to Left Hand", "vr_flashlight_give left")
             .help("vr_flashlight_give left: the chest flashlight into the left controller's hand, as if gripped there (that "
                   "hand's grip lets go of it). Its buttons are then that controller's, with either Main Hand."),
@@ -1107,10 +1114,12 @@ za::Vector<Item> pageDebugProfiling()
             .help("vr_gl_probe 4: the probe, with the world's vertices and indices drawn in green through the frame's "
                   "ViewProj by a minimal program (5: through the first instance's matrix too; 6 to 8: with the world's "
                   "clip distances): green means the data and the transform are good."),
-        command("Android: Export Eye Images", "vr_android_export eyeshots").standaloneOnly() // (menurows: the Quest only)
+        command("Android: Export Eye Images", "vr_android_export eyeshots")
+            .standaloneOnly() // (menurows: the Quest only)
             .help("vr_android_export eyeshots: the eye images (vr_eyeshot) copied into the app's internal export/ "
                   "folder, which a debuggable APK's `adb shell run-as` reads (Android only)."),
-        command("Android: Open the Game's Files to adb", "vr_android_share").standaloneOnly()
+        command("Android: Open the Game's Files to adb", "vr_android_share")
+            .standaloneOnly()
             .help("vr_android_share: everything the game made in its folder (saves, autosave, config, logs, caches) "
                   "opened to adb (folders 2777, files 0666, as Setup's), so `adb pull` backs it all up before an "
                   "uninstall (Android only)."),
@@ -1202,6 +1211,7 @@ za::Vector<Item> pageDebugReports()
             .help("vr_flat_visor_fx fog 2: the visor fogs up as under water for two seconds, then clears as after "
                   "surfacing."),
         row(opt::vr_flatplay_debug),
+        row(opt::vr_flat_kick_debug),
         command("Flatscreen Reload Report", "vr_flatreload_report")
             .help("vr_flatreload_report: each hand's reload trip as drawn (the server's bit, the share of the way to the hip, "
                   "which hip, the hand's distance from it, its pitch and hotspot) and R's presses."),
@@ -1303,6 +1313,11 @@ za::Vector<Item> pageDebugReports()
                   "downed grunt stomped for a punch's damage and less stamina than a kick; a standing grunt in front not "
                   "stomped; a corpse stomped; just under the threshold a front kick. Ends \"flat_kick_stomp_test: N passed, M "
                   "failed\"."),
+        command("Front Kick Spot Test", "map vrtesthall; god; notarget; vr_flat_kick_spot_test")
+            .help("vr_flat_kick_spot_test: flat-screen, Show Front Kick Spot's prediction against the game's kicks: a grunt in "
+                  "the torso aim's range but past the sweep's reach (missed, as foretold), one close (hit, as foretold, at the "
+                  "aim's height); looking down, the stomp's spot; nothing ahead, no body; the marker drawn. Ends "
+                  "\"flat_kick_spot_test: N passed, M failed\"."),
         command("Front Kick Report", "vr_flat_kick_report")
             .help("vr_flat_kick_report: the front kick as drawn (its parts' shares, the leg, the aim) and the game's last kick "
                   "(its aim, target, hits, push, stamina, knockdown chance). vr_flat_kick_now kicks from the console."),
@@ -1401,9 +1416,12 @@ za::Vector<Item> pageDebugReports()
             .help("A punch with the main hand (`vr_flat_punch off` for the off hand): the same motion the fire button of a "
                   "hand holding a swinging weapon makes, and V's punch. Flatscreen play only."),
         header("The Game"),
-        command("Official Campaign Status", "vr_campaign_status").help("Owned data and language readiness; active native campaign context."),
-        command("Dopa Finale Text", "loc_probe $map_dopa_endtext_final").help("Preview the resolved completion text. loc_probe <key> [arguments] also checks formatted expansion strings."),
-        command("Campaign File Sources", "vr_campaign_probe").help("Actual resolved sources for VR progs and colliding official maps; vr_campaign_probe <filename> checks any virtual file."),
+        command("Official Campaign Status", "vr_campaign_status")
+            .help("Owned data and language readiness; active native campaign context."),
+        command("Dopa Finale Text", "loc_probe $map_dopa_endtext_final")
+            .help("Preview the resolved completion text. loc_probe <key> [arguments] also checks formatted expansion strings."),
+        command("Campaign File Sources", "vr_campaign_probe")
+            .help("Actual resolved sources for VR progs and colliding official maps; vr_campaign_probe <filename> checks any virtual file."),
         command("Music File", "vr_music_which")
             .help("vr_music_which [track]: the file a CD track plays from (the map's own track by default) and the folder it "
                   "comes from: the active campaign's, Quake's, a mod's or a map package's (never another campaign's mounted "
@@ -1417,11 +1435,13 @@ za::Vector<Item> pageDebugReports()
         command("Headset", "vr_status").help("vr_status: the backend, the eyes' sizes, the hidden area, the head's and hands' poses."),
         command("OpenXR Runtime Choice", "vr_xr_runtime_explain")
             .help("vr_xr_runtime_explain: what Options > Headset > OpenXR Runtime chooses now and why: the runtimes installed and running, the order they are tried in, the OpenXR API layers installed and the other programs' DLLs in the game (overlays). Each VR start is logged in qvr_openxr.txt in the game folder (quakevr): what was tried, what the loader loaded, what failed."),
-        command("Player", "vr_dumpplayer").help("vr_dumpplayer [client]: a player's VR fields in the game (hands, weapons, hotspots)."),
+        command("Player", "vr_dumpplayer")
+            .help("vr_dumpplayer [client]: a player's VR fields in the game (hands, weapons, hotspots)."),
         command("Models Check", "vr_model_check 1")
             .help("vr_model_check 1: every entity's model index against its model's name, and your models against the "
                   "server's; each mismatch listed (a saved game loaded wrong: buttons drawn as gibs). 0 wrong is right."),
-        command("View", "vr_dumpview").help("vr_dumpview: the hands, grips, palms, fingers and every entity drawn in the view (long)."),
+        command("View", "vr_dumpview")
+            .help("vr_dumpview: the hands, grips, palms, fingers and every entity drawn in the view (long)."),
         command("Aim Check", "vr_aim_check")
             .help("vr_aim_check: each held gun's shots against its drawn barrel and the controller's aim (degrees: Show "
                   "Controller Laser's red, green, white), their pitches, and the wrist's bend; and the shot, barrel and sight "
@@ -1462,63 +1482,104 @@ za::Vector<Item> pageDebugReports()
         command("Body Calibration", "vr_bodycal_print").help("vr_bodycal_print: the body calibration's state and result."),
         command("Wrists and Grips", "vr_bodycal_debug").help("vr_bodycal_debug: one line a hand, next frame: the wrist and the grip."),
         header("World and Physics"),
-        command("Physics Props", "vr_physics_list").help("vr_physics_list: the props in the physics (more with Physics Bodies logged)."),
-        command("Active Ragdolls", "vr_ragdoll_active_list").help("vr_ragdoll_active_list: each active ragdoll (vr_ragdoll_active): how long driven, its legs', torso's, arms' and head's strength, its pelvis pin, what its death does (stumbled, a hand on the wound, crawling); and the drive's cost a frame."),
-        command("Ragdoll Goals: Measures", "vr_raggoals_stats").help("vr_raggoals_stats: an aiming ragdoll's measures since the last reset, each way (Ragfire: As Goals off and on): its torso's, gun arm's and head's jitter, each goal's share of frames reached or blocked and its time to reach, the solve's cost a frame (RAGDOLL_GOALS.md). Set vr_debug_ragdoll 2 for each goal's line every frame."),
-        command("Ragdoll Goals: On", "vr_raggoals 1").help("vr_raggoals 1 (the default): an armed ragdoll firing while down aims by goals: its gun at you a bit above its shoulder in 0.75 s, its torso turned to you in 1 s, its head facing you in 0.1 s (Debug > Tunables, \"Ragfire Goals\")."),
-        command("Ragdoll Goals: Off (Old Drives)", "vr_raggoals 0").help("vr_raggoals 0: ragfire2/3's own arm, wrist, torso and head drives instead (to compare)."),
-        command("Ragdoll Goals: Reset Measures", "vr_raggoals_stats reset").help("vr_raggoals_stats reset: forget the ragdoll goals' measures (then let an armed grunt fire while down, and read them)."),
-        command("Aim at the Nearest Ragdoll's Arm", "vr_ragdoll_aim arm").help("vr_ragdoll_aim <part> [units]: turns your view (the flat crosshair) at the middle of the nearest ragdoll's part named so (arm, forearm, thigh, shin, head, chest), standing you that far from it first if given; then H grabs it (flatgrablimb_test.sh)."),
-        command("Strike Holding Hands", "vr_ragdoll_env_hit").help("vr_ragdoll_env_hit [speed]: each dying monster's hand holding on to a wall or a ledge struck as a shot strikes it: it lets go (Gibs and Corpses > Ragdoll Settings > Grab Ledges)."),
-        command("Hit the Nearest Monster: Leg", "vr_test_hit 4").help("vr_test_hit <n>: the live monster nearest you struck by a shot of yours (vr_test_hit_damage, never a kill) on its body (1), head (2), an arm (3) or a leg (4): a hit reaction to watch (Gibs and Corpses > Ragdoll Settings, Hit Reactions). vr_test_hit_calm 1: no pain frames, it doesn't turn on you."),
-        command("Hit the Nearest Monster: Head", "vr_test_hit 2").help("vr_test_hit 2: the live monster nearest you struck on its head (see Hit the Nearest Monster: Leg)."),
-        command("Nearest Monster Guards Its Head", "vr_test_guard 1").help("vr_test_guard 1: the live monster nearest you throws its arms up before its face for 0.6 s, as when your hand swings at its head (Gibs and Corpses > Ragdoll Settings > Guard the Head; standing: Hit Reactions on Limbs; a ragdoll: its body's arms)."),
-        command("Hit Reactions Now", "vr_hit_react_info").help("vr_hit_react_info: the monsters flinching now, each blow's age, part, size and whether its bones or its whole model take it."),
-        command("Kill the Nearest Monster", "vr_test_kill 1").help("vr_test_kill <n>: the live monster nearest you killed by a shot of yours struck on its body (1), head (2), an arm (3) or a leg (4): an active death to watch (Gibs and Corpses > Ragdoll Settings, Active Deaths)."),
-        command("Hurt the Nearest Monster", "vr_test_hurt 15").help("vr_test_hurt <damage>: the live monster nearest you takes that much from a shot of yours (15 here: half a grunt's health); earned bullet time's meter fills by it."),
-        command("Cut the Nearest Monster's Leg Off", "vr_test_cut 3").help("vr_test_cut <n>: the live monster nearest you killed by a sword's cut at its left arm (1), right arm (2), left leg (3), right leg (4), both legs (5), left forearm (6), left shin (7) or head (8); n + 10: the dead one nearest you cut so. With React to Lost Limbs: he balances on one leg, holds the stump, writhes, crawls with no legs."),
-        command("Cut the Nearest Monster's Arm Off", "vr_test_cut 1").help("vr_test_cut 1: the same at its left arm: his right hand to the stump."),
+        command("Physics Props", "vr_physics_list")
+            .help("vr_physics_list: the props in the physics (more with Physics Bodies logged)."),
+        command("Active Ragdolls", "vr_ragdoll_active_list")
+            .help("vr_ragdoll_active_list: each active ragdoll (vr_ragdoll_active): how long driven, its legs', torso's, arms' and head's strength, its pelvis pin, what its death does (stumbled, a hand on the wound, crawling); and the drive's cost a frame."),
+        command("Ragdoll Goals: Measures", "vr_raggoals_stats")
+            .help("vr_raggoals_stats: an aiming ragdoll's measures since the last reset, each way (Ragfire: As Goals off and on): its torso's, gun arm's and head's jitter, each goal's share of frames reached or blocked and its time to reach, the solve's cost a frame (RAGDOLL_GOALS.md). Set vr_debug_ragdoll 2 for each goal's line every frame."),
+        command("Ragdoll Goals: On", "vr_raggoals 1")
+            .help("vr_raggoals 1 (the default): an armed ragdoll firing while down aims by goals: its gun at you a bit above its shoulder in 0.75 s, its torso turned to you in 1 s, its head facing you in 0.1 s (Debug > Tunables, \"Ragfire Goals\")."),
+        command("Ragdoll Goals: Off (Old Drives)", "vr_raggoals 0")
+            .help("vr_raggoals 0: ragfire2/3's own arm, wrist, torso and head drives instead (to compare)."),
+        command("Ragdoll Goals: Reset Measures", "vr_raggoals_stats reset")
+            .help("vr_raggoals_stats reset: forget the ragdoll goals' measures (then let an armed grunt fire while down, and read them)."),
+        command("Aim at the Nearest Ragdoll's Arm", "vr_ragdoll_aim arm")
+            .help("vr_ragdoll_aim <part> [units]: turns your view (the flat crosshair) at the middle of the nearest ragdoll's part named so (arm, forearm, thigh, shin, head, chest), standing you that far from it first if given; then H grabs it (flatgrablimb_test.sh)."),
+        command("Strike Holding Hands", "vr_ragdoll_env_hit")
+            .help("vr_ragdoll_env_hit [speed]: each dying monster's hand holding on to a wall or a ledge struck as a shot strikes it: it lets go (Gibs and Corpses > Ragdoll Settings > Grab Ledges)."),
+        command("Hit the Nearest Monster: Leg", "vr_test_hit 4")
+            .help("vr_test_hit <n>: the live monster nearest you struck by a shot of yours (vr_test_hit_damage, never a kill) on its body (1), head (2), an arm (3) or a leg (4): a hit reaction to watch (Gibs and Corpses > Ragdoll Settings, Hit Reactions). vr_test_hit_calm 1: no pain frames, it doesn't turn on you."),
+        command("Hit the Nearest Monster: Head", "vr_test_hit 2")
+            .help("vr_test_hit 2: the live monster nearest you struck on its head (see Hit the Nearest Monster: Leg)."),
+        command("Nearest Monster Guards Its Head", "vr_test_guard 1")
+            .help("vr_test_guard 1: the live monster nearest you throws its arms up before its face for 0.6 s, as when your hand swings at its head (Gibs and Corpses > Ragdoll Settings > Guard the Head; standing: Hit Reactions on Limbs; a ragdoll: its body's arms)."),
+        command("Hit Reactions Now", "vr_hit_react_info")
+            .help("vr_hit_react_info: the monsters flinching now, each blow's age, part, size and whether its bones or its whole model take it."),
+        command("Kill the Nearest Monster", "vr_test_kill 1")
+            .help("vr_test_kill <n>: the live monster nearest you killed by a shot of yours struck on its body (1), head (2), an arm (3) or a leg (4): an active death to watch (Gibs and Corpses > Ragdoll Settings, Active Deaths)."),
+        command("Hurt the Nearest Monster", "vr_test_hurt 15")
+            .help("vr_test_hurt <damage>: the live monster nearest you takes that much from a shot of yours (15 here: half a grunt's health); earned bullet time's meter fills by it."),
+        command("Cut the Nearest Monster's Leg Off", "vr_test_cut 3")
+            .help("vr_test_cut <n>: the live monster nearest you killed by a sword's cut at its left arm (1), right arm (2), left leg (3), right leg (4), both legs (5), left forearm (6), left shin (7) or head (8); n + 10: the dead one nearest you cut so. With React to Lost Limbs: he balances on one leg, holds the stump, writhes, crawls with no legs."),
+        command("Cut the Nearest Monster's Arm Off", "vr_test_cut 1")
+            .help("vr_test_cut 1: the same at its left arm: his right hand to the stump."),
         command("Cut Both Its Legs Off", "vr_test_cut 5").help("vr_test_cut 5: the same at both legs: he crawls on his arms."),
-        command("Ragdolls", "vr_ragdoll_list 2").help("vr_ragdoll_list [1|2]: each ragdoll (how long limp, its parts awake, where it lies; with 1 each part's mass, place and speed and the hands holding it; with 2 also how far its flames are from its limbs), and Box3D's bodies (Gibs and Corpses > Ragdoll Settings)."),
+        command("Ragdolls", "vr_ragdoll_list 2")
+            .help("vr_ragdoll_list [1|2]: each ragdoll (how long limp, its parts awake, where it lies; with 1 each part's mass, place and speed and the hands holding it; with 2 also how far its flames are from its limbs), and Box3D's bodies (Gibs and Corpses > Ragdoll Settings)."),
         command("Dwell Brute's Spanning Triangles", "vr_ragdoll_rig_spans progs/e2/mon_brute.mdl")
             .help("vr_ragdoll_rig_spans <model> [max]: a rig's triangles whose corners lie on bones not joined to each "
                   "other (they stretch across the ragdoll as its limbs part), each one's vertices and bones, and how many."),
-        command("Every Ragdoll Rig", "vr_ragdoll_rig_sweep").help("vr_ragdoll_rig_sweep: every monster model with a ragdoll table in the loaded game folders (Arcane Dimensions' with -game ad), its rig derived: how many rigged, and why any did not (\"bone ... got 0 vertices\")."),
-        command("Grunt's Ragdoll Rig", "vr_ragdoll_info").help("vr_ragdoll_info [model]: the rig derived from the grunt's animation: each bone's vertices, joint, pivot and limits, how well the bones fit the frames."),
-        command("Smooth Animation Check", "vr_anim_smooth_check").help("vr_anim_smooth_check [model ...]: each rigged monster's frames drawn as Model Animation Smooth draws them (r_lerpmodels 3): the weights at the frames (exact), how near a frame the shape is just off it, how far mid-frame it is from Quake's blend, and how much limbs turning 30 degrees or more shrink mid-frame (Quake's blend, the spline, with the swung limbs)."),
-        command("Monsters' Blow Lines", "vr_blowline_dump progs/knight.mdl knight_atk1 knight_runatk1;vr_blowline_dump progs/ogre.mdl ogre_swing1 ogre_smash1;vr_blowline_dump progs/demon.mdl demon1_atta1;vr_blowline_dump progs/shambler.mdl sham_smash1 sham_swingl1 sham_swingr1;vr_blowline_dump progs/dog.mdl dog_atta1")
+        command("Every Ragdoll Rig", "vr_ragdoll_rig_sweep")
+            .help("vr_ragdoll_rig_sweep: every monster model with a ragdoll table in the loaded game folders (Arcane Dimensions' with -game ad), its rig derived: how many rigged, and why any did not (\"bone ... got 0 vertices\")."),
+        command("Grunt's Ragdoll Rig", "vr_ragdoll_info")
+            .help("vr_ragdoll_info [model]: the rig derived from the grunt's animation: each bone's vertices, joint, pivot and limits, how well the bones fit the frames."),
+        command("Smooth Animation Check", "vr_anim_smooth_check")
+            .help("vr_anim_smooth_check [model ...]: each rigged monster's frames drawn as Model Animation Smooth draws them (r_lerpmodels 3): the weights at the frames (exact), how near a frame the shape is just off it, how far mid-frame it is from Quake's blend, and how much limbs turning 30 degrees or more shrink mid-frame (Quake's blend, the spline, with the swung limbs)."),
+        command("Monsters' Blow Lines",
+                "vr_blowline_dump progs/knight.mdl knight_atk1 knight_runatk1;vr_blowline_dump progs/ogre.mdl ogre_swing1 ogre_smash1;vr_blowline_dump progs/demon.mdl demon1_atta1;vr_blowline_dump progs/shambler.mdl sham_smash1 sham_swingl1 sham_swingr1;vr_blowline_dump progs/dog.mdl dog_atta1")
             .help("vr_blowline_dump <model> <frame function>... (a map loaded): the line a monster's own blow has at each frame of "
                   "that animation, read from its model (the directional parry: vr_blowline.cpp): its limb's or weapon's ends, how far "
                   "it sweeps, the direction square to it: what your weapon should lie along. Show Disarm Volumes draws them on the monsters."),
-        command("Steady Vertices Check", "vr_mdl_dequant_check").help("vr_mdl_dequant_check [model ...]: each model's vertices dequantised (as drawn): its animation runs and loops, the largest offset from the stored values (at most half a step), how much the vertices' second differences shrink (all of them; the slow parts, where the file's rounding shows), the loops the game's QuakeC plays (their seams: second differences there and inside, stored, as before and now), how far the normals turn from frame to frame, the time it takes, and the load totals."),
-        command("Skeleton Warp Check", "vr_anim_warp_check").help("vr_anim_warp_check [model ...]: each rigged monster's warping (how much its vertices move on their bones from frame to frame, against the rigid limbs: the second difference along its animations, units) in its frames as stored and as drawn now (Rebuild From Skeleton, Rebuild Joints From Two Bones), and how far the drawing departs from the frames; the ogre's must be at most 0.8 of its frames'. Ends with a verdict line."),
-        command("Smooth Animation Rig Hashes", "vr_anim_smooth_rig_hash").help("vr_anim_smooth_rig_hash: each rigged model's rig data as made (the poses each bone fits badly in, the rebuilt keys, the rest rows, the fit statistics) hashed, by name: two builds' printouts compare their rig data byte for byte."),
-        command("Smooth Animation Models", "vr_anim_smooth_info").help("vr_anim_smooth_info [model [frames]]: the models drawn smoothed: the frames that follow by name or were seen, the rig's bones and how many poses each is fitted too badly in to swing."),
-        command("Trace Nearest Monster's Motion", "vr_anim_smooth_trace 180").help("vr_anim_smooth_trace <frames> [<entity> | <model>]: the nearest monster's drawn animation over the next frames (here 180): how much its points' speed changes from frame to frame (median, p95, most), printed at the end. Run it with Model Animation on Quake's Blend, then Smooth, to compare (even frames: vr_fixed_frames 1)."),
-        command("Pin Nearest Monster Mid-Swing", "vr_anim_smooth_pin 41 42 0.5 -1 -1 ogre").help("vr_anim_smooth_pin <frame1> <frame2> <blend> [<frame0> <frame3> [<entity> | <model>]]: a monster (here the nearest ogre: its chainsaw swing) drawn held between two frames, to compare Model Animation's settings on it; vr_anim_smooth_pin off lets it go."),
+        command("Steady Vertices Check", "vr_mdl_dequant_check")
+            .help("vr_mdl_dequant_check [model ...]: each model's vertices dequantised (as drawn): its animation runs and loops, the largest offset from the stored values (at most half a step), how much the vertices' second differences shrink (all of them; the slow parts, where the file's rounding shows), the loops the game's QuakeC plays (their seams: second differences there and inside, stored, as before and now), how far the normals turn from frame to frame, the time it takes, and the load totals."),
+        command("Skeleton Warp Check", "vr_anim_warp_check")
+            .help("vr_anim_warp_check [model ...]: each rigged monster's warping (how much its vertices move on their bones from frame to frame, against the rigid limbs: the second difference along its animations, units) in its frames as stored and as drawn now (Rebuild From Skeleton, Rebuild Joints From Two Bones), and how far the drawing departs from the frames; the ogre's must be at most 0.8 of its frames'. Ends with a verdict line."),
+        command("Smooth Animation Rig Hashes", "vr_anim_smooth_rig_hash")
+            .help("vr_anim_smooth_rig_hash: each rigged model's rig data as made (the poses each bone fits badly in, the rebuilt keys, the rest rows, the fit statistics) hashed, by name: two builds' printouts compare their rig data byte for byte."),
+        command("Smooth Animation Models", "vr_anim_smooth_info")
+            .help("vr_anim_smooth_info [model [frames]]: the models drawn smoothed: the frames that follow by name or were seen, the rig's bones and how many poses each is fitted too badly in to swing."),
+        command("Trace Nearest Monster's Motion", "vr_anim_smooth_trace 180")
+            .help("vr_anim_smooth_trace <frames> [<entity> | <model>]: the nearest monster's drawn animation over the next frames (here 180): how much its points' speed changes from frame to frame (median, p95, most), printed at the end. Run it with Model Animation on Quake's Blend, then Smooth, to compare (even frames: vr_fixed_frames 1)."),
+        command("Pin Nearest Monster Mid-Swing", "vr_anim_smooth_pin 41 42 0.5 -1 -1 ogre")
+            .help("vr_anim_smooth_pin <frame1> <frame2> <blend> [<frame0> <frame3> [<entity> | <model>]]: a monster (here the nearest ogre: its chainsaw swing) drawn held between two frames, to compare Model Animation's settings on it; vr_anim_smooth_pin off lets it go."),
         command("Unpin Monster", "vr_anim_smooth_pin off").help("vr_anim_smooth_pin off: the pinned monster animates again."),
-        command("Corpse Poses", "vr_corpse_poses").help("vr_corpse_poses [1]: every dead monster and placed corpse: its model, "
-                                                         "frame and where that is in its death, a ragdoll or why not; those "
-                                                         "drawn mid-death (upright) are counted as not lying. 1: the counts only."),
-        command("Corpses in the Physics", "vr_corpse_list").help("vr_corpse_list: each corpse's body (fixed or pushable, box or pose, mass), where it lies, and what touches it (Gibs and Corpses > Corpse Collision)."),
-        command("Held Props", "vr_carry_check").help("vr_carry_check: each held prop's place and axes in the hand, drawn vs where the game has it, and the fist's gap to it (cm)."),
-        command("Drawn in the Hands", "vr_held_report").help("vr_held_report: for each hand, what the game says it carries and what is drawn in it (its model, its +x in the hand, how much of it is on the screen): a carried thing the hand looks empty with."),
+        command("Corpse Poses", "vr_corpse_poses")
+            .help("vr_corpse_poses [1]: every dead monster and placed corpse: its model, "
+                  "frame and where that is in its death, a ragdoll or why not; those "
+                  "drawn mid-death (upright) are counted as not lying. 1: the counts only."),
+        command("Corpses in the Physics", "vr_corpse_list")
+            .help("vr_corpse_list: each corpse's body (fixed or pushable, box or pose, mass), where it lies, and what touches it (Gibs and Corpses > Corpse Collision)."),
+        command("Held Props", "vr_carry_check")
+            .help("vr_carry_check: each held prop's place and axes in the hand, drawn vs where the game has it, and the fist's gap to it (cm)."),
+        command("Drawn in the Hands", "vr_held_report")
+            .help("vr_held_report: for each hand, what the game says it carries and what is drawn in it (its model, its +x in the hand, how much of it is on the screen): a carried thing the hand looks empty with."),
         command("Props in Floors", "vr_physics_sink").help("vr_physics_sink: how far each prop sinks into the floor."),
-        command("Props in Walls", "vr_physics_inlevel").help("vr_physics_inlevel: how far each prop's box is inside walls, floors and doors (a prop held in both hands pushed into a wall should be at 0)."),
-        command("Prop Approach", "vr_physics_approach").help("vr_physics_approach [number | classname]: how close your box gets to the first explosive box's face from 16 directions round it (the same from every side, and as close as to a wall: your half-width)."),
-        command("Watch Props Entered", "vr_physics_inside 1").help("vr_physics_inside [1 | 0]: counts the frames you spend inside a solid prop's drawn shape (where none of your moves may go) and prints each time you pass into one; with no argument, the count so far (Misc/quakevr/propphase_sweep.py: the toppled-box sweep)."),
-        command("Props Entered", "vr_physics_inside").help("vr_physics_inside: how many times, and frames, you were inside a solid prop's shape since the watch started, and how deep."),
+        command("Props in Walls", "vr_physics_inlevel")
+            .help("vr_physics_inlevel: how far each prop's box is inside walls, floors and doors (a prop held in both hands pushed into a wall should be at 0)."),
+        command("Prop Approach", "vr_physics_approach")
+            .help("vr_physics_approach [number | classname]: how close your box gets to the first explosive box's face from 16 directions round it (the same from every side, and as close as to a wall: your half-width)."),
+        command("Watch Props Entered", "vr_physics_inside 1")
+            .help("vr_physics_inside [1 | 0]: counts the frames you spend inside a solid prop's drawn shape (where none of your moves may go) and prints each time you pass into one; with no argument, the count so far (Misc/quakevr/propphase_sweep.py: the toppled-box sweep)."),
+        command("Props Entered", "vr_physics_inside")
+            .help("vr_physics_inside: how many times, and frames, you were inside a solid prop's shape since the watch started, and how deep."),
         command("Weights", "vr_weight_table").help("vr_weight_table: the weapons' and props' masses (the level's props too)."),
-        command("Throws by Weight", "vr_throw_table").help("vr_throw_table [hand m/s] [flick m/s]: how fast and far each "
-            "weapon and prop is thrown, one hand and two, by a hard throw (8 m/s, 2 of it the wrist's flick), with "
-            "Throws by Weight off and on; the least speed each hurts at, and the most spin one hand and two give it."),
-        command("Ledges Ahead", "vr_climb_probe").help("vr_climb_probe: the ledges 16 to 64 units ahead of you, and why each holds or not."),
+        command("Throws by Weight", "vr_throw_table")
+            .help("vr_throw_table [hand m/s] [flick m/s]: how fast and far each "
+                  "weapon and prop is thrown, one hand and two, by a hard throw (8 m/s, 2 of it the wrist's flick), with "
+                  "Throws by Weight off and on; the least speed each hurts at, and the most spin one hand and two give it."),
+        command("Ledges Ahead", "vr_climb_probe")
+            .help("vr_climb_probe: the ledges 16 to 64 units ahead of you, and why each holds or not."),
         command("Rocks and Bricks", "vr_debris_list").help("vr_debris_list: the rocks and bricks placed in this map."),
-        command("Crates", "vr_crates_list").help("vr_crates_list: the crates in this map (health, resting), how many pieces lie about, and any two placed into each other."),
-        command("Gear (Hidden When Dead)", "vr_gear_status").help("vr_gear_status: what of the gear is drawn (holstered guns and their parts, holster sleeves, ammo pouch, grenade pouch, flashlight and cord, wrist gadget, body) and whether the HUD is the status bar on a hand: dead, with Hide Gear When Dead, only the status bar."),
-        command("Hit Detection", "vr_hitmodel_stats").help("vr_hitmodel_stats: precise hit detection's tests so far (hits, shots through a box beside the model) and their cost."),
+        command("Crates", "vr_crates_list")
+            .help("vr_crates_list: the crates in this map (health, resting), how many pieces lie about, and any two placed into each other."),
+        command("Gear (Hidden When Dead)", "vr_gear_status")
+            .help("vr_gear_status: what of the gear is drawn (holstered guns and their parts, holster sleeves, ammo pouch, grenade pouch, flashlight and cord, wrist gadget, body) and whether the HUD is the status bar on a hand: dead, with Hide Gear When Dead, only the status bar."),
+        command("Hit Detection", "vr_hitmodel_stats")
+            .help("vr_hitmodel_stats: precise hit detection's tests so far (hits, shots through a box beside the model) and their cost."),
         command("Wounds", "vr_wounds_info").help("vr_wounds_info: the wound masks in use."),
-        command("Flesh Dents", "vr_gore_dents_info").help("vr_gore_dents_info: the bodies with flesh dents, their dents, the cost of placing them."),
+        command("Flesh Dents", "vr_gore_dents_info")
+            .help("vr_gore_dents_info: the bodies with flesh dents, their dents, the cost of placing them."),
         command("Dent the Nearest Monster: Nail", "vr_wounds_test nearest 2 20 0 6")
             .help("vr_wounds_test nearest 2 20 0 6: a nail's wound and flesh dent on the monster nearest you, from your view (Gore > Flesh Dents)."),
         command("Dent the Nearest Monster: Blade", "vr_wounds_test nearest 3 40 0 10")
@@ -1528,11 +1589,14 @@ za::Vector<Item> pageDebugReports()
         command("Bloody Hands and Washing", "vr_gore_hands_info")
             .help("vr_gore_hands_info: the blood on your hands and body (texels), the wounds kept to re-open, the wash and its re-opening, and the blood on your weapons and props."),
         command("Decals and Gore", "vr_decal_count").help("vr_decal_count: the decals and gore pieces in the world."),
-        command("Permanent Decals", "vr_permdecal_info").help("vr_permdecal_info: the marks baked for good: faces laid out, pages and atlas slots used, the atlas's layers and memory, marks baked, pages given up when it was full at its most, the flushes' cost."),
-        command("Particle Lighting", "vr_particle_light_report").help("vr_particle_light_report: the last frame's lit particles (Lit Particles), their mean light and colour against unlit, and the lightmap traces it took."),
+        command("Permanent Decals", "vr_permdecal_info")
+            .help("vr_permdecal_info: the marks baked for good: faces laid out, pages and atlas slots used, the atlas's layers and memory, marks baked, pages given up when it was full at its most, the flushes' cost."),
+        command("Particle Lighting", "vr_particle_light_report")
+            .help("vr_particle_light_report: the last frame's lit particles (Lit Particles), their mean light and colour against unlit, and the lightmap traces it took."),
         command("Model Lighting", "vr_model_ambient_show").help("vr_model_ambient_show: the six nearest entities' ambient light."),
         command("Ambient Occlusion", "vr_ao_show").help("vr_ao_show: the ambient occlusion's occluders and bake."),
-        command("AO Bakes on Disk", "vr_ao_cache_info").help("vr_ao_cache_info: the models' occlusion bakes read from the disk cache (cache/ao) this session, baked, rejected and written, and the folder's files."),
+        command("AO Bakes on Disk", "vr_ao_cache_info")
+            .help("vr_ao_cache_info: the models' occlusion bakes read from the disk cache (cache/ao) this session, baked, rejected and written, and the folder's files."),
         row(opt::vr_ao_cache),
         header("Hands and Weapons"),
         command("Lying Roll", "vr_prone_roll_report")
@@ -1549,16 +1613,24 @@ za::Vector<Item> pageDebugReports()
         command("Grasp Spheres", "vr_grasp_spheres").help("vr_grasp_spheres: the fingers' and the palm's contact spheres."),
         command("Grip Frames", "vr_grip_frame")
             .help("vr_grip_frame: each hand's grip frame (the palm and the grip channel) that held props are placed by."),
-        command("Weapon Anchors", "vr_anchor_where").help("vr_anchor_where: where the held weapons' anchors are this frame (muzzle, ammo button and screen, magazine and well); vr_anchor_info <model> <anchor> where one binds on its model."),
-        command("Ammo Screen on Model", "vr_debug_screen_where 1").help("vr_debug_screen_where 1: the held gun's ammo screen prints where it is on its model, once (centre, right, up and a font pixel in model units): the numbers make_screen_housing_<gun>.py fits a housing to."),
-        command("Look at Ammo Screen", "vr_debug_screen_cam 120").help("vr_debug_screen_cam 120 (flatscreen play): the fly camera goes square in front of the held gun's ammo screen, 120 of its font pixels away, for a straight look at its text. F8 or vr_flat_flycam_toggle: back in your eyes."),
-        toggle("Off Hand's Ammo Screen", vr_debug_screen_offhand).help("vr_debug_screen_offhand: the two rows above act on the off hand's gun (in the left hand: drawn mirrored) instead of the main hand's."),
+        command("Weapon Anchors", "vr_anchor_where")
+            .help("vr_anchor_where: where the held weapons' anchors are this frame (muzzle, ammo button and screen, magazine and well); vr_anchor_info <model> <anchor> where one binds on its model."),
+        command("Ammo Screen on Model", "vr_debug_screen_where 1")
+            .help("vr_debug_screen_where 1: the held gun's ammo screen prints where it is on its model, once (centre, right, up and a font pixel in model units): the numbers make_screen_housing_<gun>.py fits a housing to."),
+        command("Look at Ammo Screen", "vr_debug_screen_cam 120")
+            .help("vr_debug_screen_cam 120 (flatscreen play): the fly camera goes square in front of the held gun's ammo screen, 120 of its font pixels away, for a straight look at its text. F8 or vr_flat_flycam_toggle: back in your eyes."),
+        toggle("Off Hand's Ammo Screen", vr_debug_screen_offhand)
+            .help("vr_debug_screen_offhand: the two rows above act on the off hand's gun (in the left hand: drawn mirrored) instead of the main hand's."),
         command("Sight Lines", "vr_sight_lines").help("vr_sight_lines: every weapon's sight line (Align Sights)."),
         command("Sight Check", "vr_sight_check").help("vr_sight_check: the held weapon's sights against its aim."),
-        command("Wrist Gadget", "vr_gadget_info").help("vr_gadget_info: the gadget's pose (once it has been drawn) and the hologram's messages up now."),
-        command("Wrist Gadget Next Page", "vr_gadget_page 1").help("vr_gadget_page 1: the wrist gadget's next page, as its outer button (the HUD, Arcane Dimensions' page with its data loaded, the scoreboard in multiplayer), and prints the one shown."),
-        command("Wrist Gadget Scoreboard", "vr_gadget_scores").help("vr_gadget_scores: the wrist gadget's scoreboard page's rows as it draws them (multiplayer: each player's frags, in the scoreboard's order, you, talking)."),
-        command("View Text Follow", "vr_view_text_status").help("vr_view_text_status: the messages in front of you: the yaw they follow now (vr_view_text_smooth) and the head's."),
+        command("Wrist Gadget", "vr_gadget_info")
+            .help("vr_gadget_info: the gadget's pose (once it has been drawn) and the hologram's messages up now."),
+        command("Wrist Gadget Next Page", "vr_gadget_page 1")
+            .help("vr_gadget_page 1: the wrist gadget's next page, as its outer button (the HUD, Arcane Dimensions' page with its data loaded, the scoreboard in multiplayer), and prints the one shown."),
+        command("Wrist Gadget Scoreboard", "vr_gadget_scores")
+            .help("vr_gadget_scores: the wrist gadget's scoreboard page's rows as it draws them (multiplayer: each player's frags, in the scoreboard's order, you, talking)."),
+        command("View Text Follow", "vr_view_text_status")
+            .help("vr_view_text_status: the messages in front of you: the yaw they follow now (vr_view_text_smooth) and the head's."),
         header("Other"),
         command("Limits", "vr_limits")
             .help("vr_limits: every hardcoded limit's usage against its maximum (cvars, memory, models, edicts, lights...)."),
@@ -1846,14 +1918,22 @@ za::Vector<Item> pageDebugReports()
             .help("vr_relight_lights: the lights the map's glowing textures get with Graphics > Relighting's settings, a line "
                   "each texture (its kind, where its glow came from: fullbright pixels or a glow image's file, its lights), "
                   "and the lights into relight_lights.txt (to compare with relight_maps.py --list-glows)."),
-        command("Relighting: Status", "vr_relight_status").help("vr_relight_status: the relighting's state (a batch's maps done, each light running: its stage and process id; the progress and time left), how the map in play is lit, the light.exe found."),
-        command("Relighting: Tool Lookup", "vr_relight_get_tool status").help("vr_relight_get_tool status: the light.exe found (or not), the folder Download ericw-tools writes, the pinned file (version, size, sha256), its URL and the last download's result. vr_relight_tool_dir points both lookup and download at a test folder; vr_relight_tool_url at a test server."),
-        command("Relighting: Batch's Maps", "vr_relight_batch -list").help("vr_relight_batch -list: the maps Graphics > Relighting's Relight These Maps would take (Maps, Episode, Game), with their files and sizes, without relighting them."),
-        command("Menu Panel Place", "vr_menu_panel").help("vr_menu_panel: where the menu panel is (MENUPANEL: moved by a hand or not, held, its middle, from the head, the way it faces, its size). vr_menu_panel reset puts it back in front of you."),
-        command("Menu Zoom: Where", "vr_menu_zoom").help("vr_menu_zoom: the menu's zoom in each layout (MENUZOOM: the headset's Menu Scale, the flat screen's VR layout panel's size and place in the window, the flat menus' scale) and which one the - and + buttons step now. vr_menu_zoom in | out | reset [vr | flat | classic]: a step, or back to the shipped size."),
-        command("Menu Panel Back in Front", "vr_menu_panel reset").help("vr_menu_panel reset: the menu panel, moved by a grip, back in front of your head, as it opens."),
-        command("Menu Panels", "vr_menu_panels").help("vr_menu_panels: the menu panels open (MENUPANELS: each one's menu, page, selected row and its value as last drawn). vr_menu_panels open, close <n> or focus <n>: another opened (as the corner's New Panel), one closed or given the keys."),
-        command("Menu Panel in the World Here", "vr_worldui_add").help("vr_worldui_add [page] [width] [x0 y0 x1 y1]: a menu panel in the map, 48 units in front of you (Locomotion's rows by default), as a map's func_vr_worldui: point at it (the laser, or the view's middle on a flat screen) and the attack button or the trigger is its click. For this map."),
+        command("Relighting: Status", "vr_relight_status")
+            .help("vr_relight_status: the relighting's state (a batch's maps done, each light running: its stage and process id; the progress and time left), how the map in play is lit, the light.exe found."),
+        command("Relighting: Tool Lookup", "vr_relight_get_tool status")
+            .help("vr_relight_get_tool status: the light.exe found (or not), the folder Download ericw-tools writes, the pinned file (version, size, sha256), its URL and the last download's result. vr_relight_tool_dir points both lookup and download at a test folder; vr_relight_tool_url at a test server."),
+        command("Relighting: Batch's Maps", "vr_relight_batch -list")
+            .help("vr_relight_batch -list: the maps Graphics > Relighting's Relight These Maps would take (Maps, Episode, Game), with their files and sizes, without relighting them."),
+        command("Menu Panel Place", "vr_menu_panel")
+            .help("vr_menu_panel: where the menu panel is (MENUPANEL: moved by a hand or not, held, its middle, from the head, the way it faces, its size). vr_menu_panel reset puts it back in front of you."),
+        command("Menu Zoom: Where", "vr_menu_zoom")
+            .help("vr_menu_zoom: the menu's zoom in each layout (MENUZOOM: the headset's Menu Scale, the flat screen's VR layout panel's size and place in the window, the flat menus' scale) and which one the - and + buttons step now. vr_menu_zoom in | out | reset [vr | flat | classic]: a step, or back to the shipped size."),
+        command("Menu Panel Back in Front", "vr_menu_panel reset")
+            .help("vr_menu_panel reset: the menu panel, moved by a grip, back in front of your head, as it opens."),
+        command("Menu Panels", "vr_menu_panels")
+            .help("vr_menu_panels: the menu panels open (MENUPANELS: each one's menu, page, selected row and its value as last drawn). vr_menu_panels open, close <n> or focus <n>: another opened (as the corner's New Panel), one closed or given the keys."),
+        command("Menu Panel in the World Here", "vr_worldui_add")
+            .help("vr_worldui_add [page] [width] [x0 y0 x1 y1]: a menu panel in the map, 48 units in front of you (Locomotion's rows by default), as a map's func_vr_worldui: point at it (the laser, or the view's middle on a flat screen) and the attack button or the trigger is its click. For this map."),
         command("Test Idle World Panels", "vr_worldui_idle_test")
             .help("vr_worldui_idle_test (map vrtutorial): its panel drawn afresh every frame, then moved in front of you, behind you "
                   "(culled, then vr_worldui_cull 0), far ahead and back: redraws, wall traces and queued draws counted (worldui_idle: "
@@ -1861,13 +1941,20 @@ za::Vector<Item> pageDebugReports()
         toggle("World Panels Culled Out of View", vr_worldui_cull)
             .help("vr_worldui_cull: a world menu panel behind you or past your field of view is neither drawn afresh, traced nor drawn. "
                   "Off: as before (to compare)."),
-        command("World Menu Panels", "vr_worldui_dump").help("vr_worldui_dump: the map's menu panels (WORLDUI: page, place, clip, size, image) and what is pointed at (the row under the cursor and its setting). vr_worldui_test: their test (vrtutorial's panel)."),
-        command("Test This Map's Menu Panels", "vr_worldui_map_test").help("vr_worldui_map_test [nobuttons] [page ...]: each of this map's menu panels in turn (you are moved in front of each): drawn (a page with none of this mode's rows: not shown), its rows this mode's alone, its layout the same through every value of every row (put back after), a click on a setting changes it (put back at once); the named pages on panels, and with nobuttons no setting buttons left (vrstart's pavilion). Ends \"worldui_map_test: N passed, M failed\"."),
-        command("Test This Map's Supplies", "vr_restock_test").help("vr_restock_test [seconds, 60]: lets the game run, then each of the map's restocks (func_vr_restock: vrtutorial's blades table, ammo, rocks) has no more near it than half way, and a weapon's its own one (vrtutorial's daggers piled up before). Ends \"restock_test: N passed, M failed\"."),
-        command("Test the Underwater View", "vr_water_view_test").help("vr_water_view_test: with the view under water (dive in first), the underwater view's fog, wobble and blur are on, a flat screen's too. Ends \"water_view_test: N passed, M failed\"."),
-        command("Open Another Menu Panel", "vr_menu_panels open").help("vr_menu_panels open: another menu panel beside this one, on this page (as the corner's New Panel; three at most, in the headset)."),
-        command("Menu Rows by Mode", "menu_vr modes").help("menu_vr modes [page]: every VR page's one-mode rows (MMODE: page, label, vr or flat, dimmed now), the counts of VR-only, flat-only, both and untagged rows, and the mode check's verdict (no page given). The other mode's rows are dimmed, their help saying so (menumerge: MENUS.md, Mode tags)."),
-        command("Menu Rows", "menu_vr rows").help("menu_vr rows: this page's rows as drawn (MROW: row, top, label), the scroll, the section gap, and whether the laser and mouse find each row where it is drawn."),
+        command("World Menu Panels", "vr_worldui_dump")
+            .help("vr_worldui_dump: the map's menu panels (WORLDUI: page, place, clip, size, image) and what is pointed at (the row under the cursor and its setting). vr_worldui_test: their test (vrtutorial's panel)."),
+        command("Test This Map's Menu Panels", "vr_worldui_map_test")
+            .help("vr_worldui_map_test [nobuttons] [page ...]: each of this map's menu panels in turn (you are moved in front of each): drawn (a page with none of this mode's rows: not shown), its rows this mode's alone, its layout the same through every value of every row (put back after), a click on a setting changes it (put back at once); the named pages on panels, and with nobuttons no setting buttons left (vrstart's pavilion). Ends \"worldui_map_test: N passed, M failed\"."),
+        command("Test This Map's Supplies", "vr_restock_test")
+            .help("vr_restock_test [seconds, 60]: lets the game run, then each of the map's restocks (func_vr_restock: vrtutorial's blades table, ammo, rocks) has no more near it than half way, and a weapon's its own one (vrtutorial's daggers piled up before). Ends \"restock_test: N passed, M failed\"."),
+        command("Test the Underwater View", "vr_water_view_test")
+            .help("vr_water_view_test: with the view under water (dive in first), the underwater view's fog, wobble and blur are on, a flat screen's too. Ends \"water_view_test: N passed, M failed\"."),
+        command("Open Another Menu Panel", "vr_menu_panels open")
+            .help("vr_menu_panels open: another menu panel beside this one, on this page (as the corner's New Panel; three at most, in the headset)."),
+        command("Menu Rows by Mode", "menu_vr modes")
+            .help("menu_vr modes [page]: every VR page's one-mode rows (MMODE: page, label, vr or flat, dimmed now), the counts of VR-only, flat-only, both and untagged rows, and the mode check's verdict (no page given). The other mode's rows are dimmed, their help saying so (menumerge: MENUS.md, Mode tags)."),
+        command("Menu Rows", "menu_vr rows")
+            .help("menu_vr rows: this page's rows as drawn (MROW: row, top, label), the scroll, the section gap, and whether the laser and mouse find each row where it is drawn."),
         row(opt::vr_menu_link_dryrun),
         command("Check for Updates Now", "vr_update_check_now")
             .help("vr_update_check_now: the release feed (latest.json) read now, whatever the hour's cache and Check for "
@@ -1890,7 +1977,8 @@ za::Vector<Item> pageDebugReports()
                   "single player, nothing sent unchanged, flat screen, co-op, the Survival Arena's wave, Discord restarted, "
                   "turned off. It loads maps (e1m1, e1m2, vrarena) and ends on its verdict line."),
         row(opt::vr_obsrec_as_if),
-        command("Main Menu Lettering", "vr_bigfont").help("vr_bigfont: which of the main menu's letters were cut from the menu pictures, and which were left out (a mod's own picture: the menu then shows the picture)."),
+        command("Main Menu Lettering", "vr_bigfont")
+            .help("vr_bigfont: which of the main menu's letters were cut from the menu pictures, and which were left out (a mod's own picture: the menu then shows the picture)."),
     };
 }
 
@@ -1917,9 +2005,19 @@ za::Vector<Item> pageArmourStudio()
         command("Start: the Kind Ahead", "vr_armourstudio")
             .help("vr_armourstudio: the kind below put ahead of you with its fists, held still and unhurt, in the tier below, "
                   "the part picked outlined in cyan. The player's kind is your own body (the menu's body clone, a mirror)."),
-        cycle("Kind", vr_armourstudio_kind,
-            {{0.f, "Grunt"}, {1.f, "Enforcer"}, {2.f, "Knight"}, {3.f, "Death Knight"}, {4.f, "Player (Your Body)"}, {5.f, "Death Guard (AD)"},
-                {6.f, "Crossbow Knight (AD)"}, {7.f, "Rottweiler"}, {8.f, "Ogre"}, {9.f, "Scrag"}, {10.f, "Fiend"}})
+        cycle("Kind",
+              vr_armourstudio_kind,
+              {{0.f, "Grunt"},
+               {1.f, "Enforcer"},
+               {2.f, "Knight"},
+               {3.f, "Death Knight"},
+               {4.f, "Player (Your Body)"},
+               {5.f, "Death Guard (AD)"},
+               {6.f, "Crossbow Knight (AD)"},
+               {7.f, "Rottweiler"},
+               {8.f, "Ogre"},
+               {9.f, "Scrag"},
+               {10.f, "Fiend"}})
             .help("vr_armourstudio_kind: whose armour is edited (quakevr/data/armour.txt's kind: grunt also the plain soldier, "
                   "enforcer both enforcers, player every body build; AD's death guard and crossbow knight share one set while "
                   "their rigs match; a beast by its model, its pieces rigid on its bones, each with a leather junction)."),
@@ -1946,13 +2044,16 @@ za::Vector<Item> pageArmourStudio()
             .help("vr_armourstudio_autoclose: leaving the menu, or closing the studio's window, closes the studio too: its subject "
                   "removed, the armed humanoids free to move and be hurt again. Off: it runs until Close."),
         header("Part"),
-        cycle("Part", vr_armourstudio_part,
+        cycle("Part",
+              vr_armourstudio_part,
+              // clang-format off
             {{0.f, "Cuirass"}, {1.f, "Helmet"}, {2.f, "Pauldrons (Upper Arms)"}, {3.f, "Bracers (Forearms)"}, {4.f, "Thighs"},
                 {5.f, "Shins"}, {6.f, "Elbow Sleeves (Upper Arm's)"}, {7.f, "Elbow Sleeves (Forearm's)"}, {8.f, "Knee Sleeves (Thigh's)"},
                 {9.f, "Knee Sleeves (Shin's)"}, {10.f, "Cuirass's Leather (Beasts)"}, {11.f, "Helmet's Leather (Beasts)"},
                 {12.f, "Plate 8 (Beasts; the Scrag's Front)"}, {13.f, "Plate 9 (Beasts)"}, {14.f, "Plate 8's Leather (Beasts)"}, {15.f, "Plate 9's Leather (Beasts)"},
                 {16.f, "Tail (Beasts)"}, {17.f, "Tail's Leather (Beasts)"}, {18.f, "Plate 8 Back (Scrag)"},
                 {19.f, "Plate 8 Back's Leather (Scrag)"}})
+            // clang-format on
             .help("vr_armourstudio_part: the piece edited, outlined on the subject. A beast's sleeves are each piece's leather "
                   "junction to the piece it joins (the line above names both); a part not on the kind says so."),
         cycle("Side", vr_armourstudio_side, {{0.f, "Both (Mirrored)"}, {1.f, "Left Only"}, {2.f, "Right Only"}})
@@ -2056,13 +2157,15 @@ za::Vector<Item> pageArmourStudio()
             .help("vr_armourstudio_anim_frame: the frame within the animation (pause, then scrub it)."),
         header("Edits"),
         command("Undo", "vr_armourstudio_undo").help("vr_armourstudio_undo: the last change back (a slider's run of steps is one)."),
-        command("Reset Part", "vr_armourstudio_reset_part").help("vr_armourstudio_reset_part: this part's (and side's) values cleared."),
+        command("Reset Part", "vr_armourstudio_reset_part")
+            .help("vr_armourstudio_reset_part: this part's (and side's) values cleared."),
         command("Reset Kind", "vr_armourstudio_reset_kind").help("vr_armourstudio_reset_kind: every part of this kind cleared."),
         command("Save", "vr_armourstudio_save")
             .help("vr_armourstudio_save: quakevr/data/armour.txt written (every kind's tweaks). It is read at start and again "
                   "whenever it changes on disk."),
         command("Reload the File", "vr_armour_reload").help("vr_armour_reload: armour.txt read again (unsaved edits lost)."),
-        command("Print the Tweaks", "vr_armour_print").help("vr_armour_print: the tweaks as the file would have them, to the console."),
+        command("Print the Tweaks", "vr_armour_print")
+            .help("vr_armour_print: the tweaks as the file would have them, to the console."),
         command("Close (Remove the Subject)", "vr_armourstudio_close")
             .help("vr_armourstudio_close: the subject removed, the armed humanoids free to move again (vr_agrunt_freeze back)."),
     };
@@ -2103,9 +2206,17 @@ za::Vector<Item> pageTextureStudio()
             .help("vr_humstudio_turn: the lineup turned in place this far from facing you (with Hold Still they stay turned)."),
         cycle("Type", vr_humstudio_kind, {{0.f, "Grunt"}, {1.f, "Enforcer"}, {2.f, "Knight"}, {3.f, "Death Knight"}})
             .help("vr_humstudio_kind: the row of the table edited, and whose mask the palette rows below edit."),
-        cycle("Weapon Category", vr_humstudio_cat,
-            {{1.f, "Explosive"}, {2.f, "Energy"}, {3.f, "Flame"}, {4.f, "Poison"}, {5.f, "Shells"}, {6.f, "Nails"},
-                {7.f, "Melee"}, {8.f, "Its Own Gun"}, {15.f, "Elite"}})
+        cycle("Weapon Category",
+              vr_humstudio_cat,
+              {{1.f, "Explosive"},
+               {2.f, "Energy"},
+               {3.f, "Flame"},
+               {4.f, "Poison"},
+               {5.f, "Shells"},
+               {6.f, "Nails"},
+               {7.f, "Melee"},
+               {8.f, "Its Own Gun"},
+               {15.f, "Elite"}})
             .help("vr_humstudio_cat: the weapon it spawned with (shells, nails, melee and its own gun have no row: give one a "
                   "strength to make one). Elite: an elite's clothes whatever it holds (its pack keeps its weapon's colour; "
                   "the lineup shows the weapons' colours: make one elite with Enemy Attributes on the Tools page)."),
@@ -2131,40 +2242,44 @@ za::Vector<Item> pageTextureStudio()
             .help("vr_humstudio_ownrows: the rows below edit this skin alone (its own rows, from its kind's), or all the "
                   "type's skins again."),
     };
-    for(int r = 0; r < 16; r++)
+    for (int r = 0; r < 16; r++)
     {
         items.pushBack(row(qvr::humlook::studioRowText, textureStudioRowHelp, qvr::humlook::studioRowPick, r, -1));
     }
-    items.pushBack(toggle("Paint (Menu Closed)", vr_humstudio_paint)
+    items.pushBack(
+        toggle("Paint (Menu Closed)", vr_humstudio_paint)
             .help("vr_humstudio_paint: with the menu closed, point at an armed humanoid: in the headset a trigger paints, its "
                   "grip erases (back to its row's), B/Y undoes; on a flat screen the crosshair, attack paints. Where rows "
                   "are shared (an enforcer's pack)."));
-    items.pushBack(cycle("Paint As", vr_humstudio_class, {{1.f, "Clothes"}, {2.f, "Pack"}, {3.f, "Never"}, {0.f, "Erase"}})
+    items.pushBack(
+        cycle("Paint As", vr_humstudio_class, {{1.f, "Clothes"}, {2.f, "Pack"}, {3.f, "Never"}, {0.f, "Erase"}})
             .help("vr_humstudio_class: what a stroke paints: clothes, pack, never (left as it is, whatever its row), or "
                   "erase (back to its row's)."));
-    items.pushBack(cycle("Paint On", vr_humstudio_target, {{0.f, "The Part Picked"}, {1.f, "Bodies"}, {2.f, "Packs"}, {3.f, "Either"}})
+    items.pushBack(
+        cycle("Paint On", vr_humstudio_target, {{0.f, "The Part Picked"}, {1.f, "Bodies"}, {2.f, "Packs"}, {3.f, "Either"}})
             .help("vr_humstudio_target: what the ray paints: the part picked (Clothes: the bodies, a pack in the way passed "
                   "through; Pack: the packs), bodies, packs, or whichever is nearest."));
-    items.pushBack(slider("Brush Radius", vr_humstudio_brush, 0.f, 20.f, 0.5f, "%.1f cm")
+    items.pushBack(
+        slider("Brush Radius", vr_humstudio_brush, 0.f, 20.f, 0.5f, "%.1f cm")
             .help("vr_humstudio_brush: the brush's radius on the model's surface (0: the texel under the ray alone)."));
     items.pushBack(toggle("Show the Brush", vr_humstudio_cursor)
-            .help("vr_humstudio_cursor: while painting, the texels the brush would change shown yellow on the model (on every "
-                  "place its skin repeats them) and on the skin's flat view in the top right."));
+                       .help("vr_humstudio_cursor: while painting, the texels the brush would change shown yellow on the model (on every "
+                             "place its skin repeats them) and on the skin's flat view in the top right."));
     items.pushBack(command("Undo", "vr_humstudio_undo").help("vr_humstudio_undo: the last stroke or row change undone."));
     items.pushBack(command("Clear This Skin's Painting", "vr_humstudio_clearpaint")
-            .help("vr_humstudio_clearpaint: its painted texels back to their rows' (undoable)."));
+                       .help("vr_humstudio_clearpaint: its painted texels back to their rows' (undoable)."));
     items.pushBack(header("File"));
     items.pushBack(command("Save", "vr_humstudio_save")
-            .help("vr_humstudio_save: quakevr/humlook.txt (the colours) and quakevr/humlook_masks.txt (the rows and painted "
-                  "texels) written."));
-    items.pushBack(command("Reload (Unsaved Edits Lost)", "vr_humlook_reload")
-            .help("vr_humlook_reload: both files read again."));
+                       .help("vr_humstudio_save: quakevr/humlook.txt (the colours) and quakevr/humlook_masks.txt (the rows and painted "
+                             "texels) written."));
+    items.pushBack(
+        command("Reload (Unsaved Edits Lost)", "vr_humlook_reload").help("vr_humlook_reload: both files read again."));
     items.pushBack(command("Check the Masks", "vr_humstudio_check")
-            .help("vr_humstudio_check: per mask its clothes and pack texels and how many are on the flesh and blood rows, "
-                  "to the console."));
+                       .help("vr_humstudio_check: per mask its clothes and pack texels and how many are on the flesh and blood rows, "
+                             "to the console."));
     items.pushBack(command("Check the Pick", "vr_humstudio_picktest")
-            .help("vr_humstudio_picktest: each type lined up in turn, rays at its hands, forearm, the back of its head and its "
-                  "back beside the pack must paint the texel there (pass/fail lines to the console)."));
+                       .help("vr_humstudio_picktest: each type lined up in turn, rays at its hands, forearm, the back of its head and its "
+                             "back beside the pack must paint the texel there (pass/fail lines to the console)."));
     return items;
 }
 
@@ -2178,7 +2293,8 @@ za::Vector<Item> pageDebugTools()
         open("Texture Studio", pageIndex(pageTextureStudio))
             .help("The armed humanoids' recolours by weapon: each row's colour, strength, lightness and tint, and which "
                   "texels they dye (palette rows, painted texels), live on a row lined up ahead; saved to quakevr/humlook.txt."),
-        command("Rig Studio: Dazzle Shield (Flat Screen)", "vr_rigstudio monster_vr_grunt 4;vr_rigstudio_panel posedata 1;vr_rigstudio_posekey kind 0 class 1 pose 5")
+        command("Rig Studio: Dazzle Shield (Flat Screen)",
+                "vr_rigstudio monster_vr_grunt 4;vr_rigstudio_panel posedata 1;vr_rigstudio_posekey kind 0 class 1 pose 5")
             .help("The Rig Studio on a shotgun grunt with its Pose Studio Data window on the Dazzle Shield pose: the flashlight "
                   "dazzle's shield per armed humanoid kind and weapon class (Hand Place, Hand Turn, Elbow, Forearm Twist, "
                   "Extra IK Stretch, Gun Place, Gun Turn; Live, Subject Aims). It replaced the Dazzle Studio. Flat screen only."),
@@ -2234,7 +2350,8 @@ za::Vector<Item> pageDebugTools()
                   "action has it; Back the alt layer and Back + right stick click the scoreboard where unbound."),
         header("Blood Feedback"),
         command("Blood Feedback Report", "vr_blood_info"),
-        command("Damage Protocol Preview", "vr_blood_test packet right").help("Round-trip a 20-damage hit through the real packet reader, including existing hand feedback and Screen Tints. Cosmetic debug preview."),
+        command("Damage Protocol Preview", "vr_blood_test packet right")
+            .help("Round-trip a 20-damage hit through the real packet reader, including existing hand feedback and Screen Tints. Cosmetic debug preview."),
         command("Preview Hit Left", "vr_blood_test left"),
         command("Preview Hit Right", "vr_blood_test right"),
         command("Preview Hit Front", "vr_blood_test front"),
@@ -2245,14 +2362,16 @@ za::Vector<Item> pageDebugTools()
         command("Preview Armor Hit", "vr_blood_test armor"),
         command("Clear Hit Preview", "vr_blood_test clear"),
         header("Rebuild and Reload"),
-        command("Rebuild Ledge Map", "vr_ledges rebuild").help("vr_ledges rebuild: the map's ledges found again (a moment), with their count."),
+        command("Rebuild Ledge Map", "vr_ledges rebuild")
+            .help("vr_ledges rebuild: the map's ledges found again (a moment), with their count."),
         command("Reload Models", "vr_model_reload")
             .help("vr_model_reload: every model read again from its file (edited in Blender), with the hands' and collisions' caches."),
         command("Reload Hand Model", "vr_hand_reload").help("vr_hand_reload: the jointed hand (progs/hand_rig.md5mesh) read again."),
         command("Reload Glove Paint", "vr_gloves_reload")
             .help("vr_gloves_reload: the gloves' painted leather (progs/hand_rig_00_00_glove.png, _glove_height.png) read "
                   "again, as edited in an image editor (docs/vr-port/GLOVES.md). A map change reads it again too."),
-        command("Reload Detail Textures", "vr_detail_reload").help("vr_detail_reload: the detail textures' settings read again, the textures rebuilt."),
+        command("Reload Detail Textures", "vr_detail_reload")
+            .help("vr_detail_reload: the detail textures' settings read again, the textures rebuilt."),
         command("Reload Shaders", "vr_shader_reload")
             .help("vr_shader_reload [n]: the engine's shaders compiled again (n: QVR_SHADER_AB, 0 by default; a shader change's A/B in one run, paused, for images and timings)."),
         header("Model Previews"),
@@ -2271,7 +2390,8 @@ za::Vector<Item> pageDebugTools()
                   "preview model, six shells chambered, floats ahead at arm's reach at the size it would be in your "
                   "hand (a viewthing given the model: until the map changes, player.mdl is drawn as it too). The "
                   "scenario revolver_art adds the shotgun beside it."),
-        command("Heavy Revolver Art: Swung Out", "vr_physics_spawn viewthing reach; viewmodel progs/vr_revolver_preview.mdl; viewframe 1")
+        command("Heavy Revolver Art: Swung Out",
+                "vr_physics_spawn viewthing reach; viewmodel progs/vr_revolver_preview.mdl; viewframe 1")
             .help("The same, its cylinder swung out on its crane (the chambered shells' heads showing); viewframe 2: "
                   "the hammer cocked, viewframe 0: back to rest."),
         command("Widowmaker Art", "vr_physics_spawn viewthing reach; viewmodel progs/vr_widowmaker_preview.mdl")
@@ -2283,24 +2403,38 @@ za::Vector<Item> pageDebugTools()
         command("Wound Masks", "vr_wounds_dump").help("vr_wounds_dump: each model's wound mask, to wounds/mask_<n>_<model>.png."),
         command("Decal Atlas", "vr_decal_atlas").help("vr_decal_atlas: the decals' atlas, to decal_atlas.png."),
         command("Hand Mesh", "vr_grasp_dump").help("vr_grasp_dump: the main hand as drawn, to grasp_dump.obj (for Blender)."),
-        command("Gadget Screen", "vr_gadget_screen_dump").help("vr_gadget_screen_dump: the wrist gadget's screen, to screenshots/gadget_screen.png."),
-        command("Arena Director Plans", "vr_arena_director_print 1 1 30").help("vr_arena_director_print 1 1 30: the budget director's waves 1-30 for seed 1 at Normal, each foe with its cost, to the console (vr_arena_director_log 1 prints a live run's)."),
-        command("Arena Director Test", "vr_arena_director_test").help("vr_arena_director_test: the budget director's own checks (seeds, budgets, caps, the gun guarantee, themes, supplies), its verdict to the console."),
-        command("Arena Director Reload", "vr_arena_director_reload").help("vr_arena_director_reload: quakevr/data/arena_director.txt read again (the next run plays it)."),
-        command("Arena Banner", "vr_panelboard_dump").help("vr_panelboard_dump: the Survival Arena banners' image and what it holds, to screenshots/panel_board.png (no image: no banners here, or Arena Banners off)."),
-        command("Eye Images (with the UI)", "vr_eyeshot 3").help("vr_eyeshot 3: both eyes as the headset shows them (the HUD panel, the menu), to eyeshots/<map>_<n>_L.png and _R.png."),
-        command("Texture Checksums", "imagehash").help("imagehash: every loaded texture's checksum as the GPU holds it, to imagehash.txt, and their sum in the console (two texture packs, or TGA and PNG files, compared)."),
-        command("Reflection Map", "vr_envmap_dump").help("vr_envmap_dump: the held weapon's reflection map, to envmap.tga (Weapon Reflections on)."),
-        command("Weight Test", "vr_weight_test csv").help("vr_weight_test: the weight's spring on test cases (swings, wrist snaps, wrist steps: pitch, yaw and roll), tables in the console and weight_test.csv."),
-        command("Heavy Handling Test", "vr_heavy_test").help("vr_heavy_test: every weapon's weight class and what it makes of it (Weapon Weights > Heavy Handling): droop in one hand and two, an abrupt wrist snap's lag with the struggle and without, the extreme snap that wrenches it out, a one-handed shot's kick and recovery."),
-        command("Heavy Wobble Test", "vr_heavy_wiggle").help("vr_heavy_wiggle [slot] [motion hands]: each heavy weapon's steadiness, one-handed and two: the wrist wiggled (yaw +-30..60 degrees at 2-5 Hz, roll, pitch), flicked, a blow stopped dead: its swing over the wrist's (gain), fastest turn, swings back and forth once still (ring), degrees still off 0.3 s after (late)."),
-        toggle("Ghost Hands (test aid)", vr_ghost_hands).help("vr_ghost_hands: each hand drawn see-through where your real controller is when the game draws it elsewhere (Player Appearance > Ghost Hands)."),
+        command("Gadget Screen", "vr_gadget_screen_dump")
+            .help("vr_gadget_screen_dump: the wrist gadget's screen, to screenshots/gadget_screen.png."),
+        command("Arena Director Plans", "vr_arena_director_print 1 1 30")
+            .help("vr_arena_director_print 1 1 30: the budget director's waves 1-30 for seed 1 at Normal, each foe with its cost, to the console (vr_arena_director_log 1 prints a live run's)."),
+        command("Arena Director Test", "vr_arena_director_test")
+            .help("vr_arena_director_test: the budget director's own checks (seeds, budgets, caps, the gun guarantee, themes, supplies), its verdict to the console."),
+        command("Arena Director Reload", "vr_arena_director_reload")
+            .help("vr_arena_director_reload: quakevr/data/arena_director.txt read again (the next run plays it)."),
+        command("Arena Banner", "vr_panelboard_dump")
+            .help("vr_panelboard_dump: the Survival Arena banners' image and what it holds, to screenshots/panel_board.png (no image: no banners here, or Arena Banners off)."),
+        command("Eye Images (with the UI)", "vr_eyeshot 3")
+            .help("vr_eyeshot 3: both eyes as the headset shows them (the HUD panel, the menu), to eyeshots/<map>_<n>_L.png and _R.png."),
+        command("Texture Checksums", "imagehash")
+            .help("imagehash: every loaded texture's checksum as the GPU holds it, to imagehash.txt, and their sum in the console (two texture packs, or TGA and PNG files, compared)."),
+        command("Reflection Map", "vr_envmap_dump")
+            .help("vr_envmap_dump: the held weapon's reflection map, to envmap.tga (Weapon Reflections on)."),
+        command("Weight Test", "vr_weight_test csv")
+            .help("vr_weight_test: the weight's spring on test cases (swings, wrist snaps, wrist steps: pitch, yaw and roll), tables in the console and weight_test.csv."),
+        command("Heavy Handling Test", "vr_heavy_test")
+            .help("vr_heavy_test: every weapon's weight class and what it makes of it (Weapon Weights > Heavy Handling): droop in one hand and two, an abrupt wrist snap's lag with the struggle and without, the extreme snap that wrenches it out, a one-handed shot's kick and recovery."),
+        command("Heavy Wobble Test", "vr_heavy_wiggle")
+            .help("vr_heavy_wiggle [slot] [motion hands]: each heavy weapon's steadiness, one-handed and two: the wrist wiggled (yaw +-30..60 degrees at 2-5 Hz, roll, pitch), flicked, a blow stopped dead: its swing over the wrist's (gain), fastest turn, swings back and forth once still (ring), degrees still off 0.3 s after (late)."),
+        toggle("Ghost Hands (test aid)", vr_ghost_hands)
+            .help("vr_ghost_hands: each hand drawn see-through where your real controller is when the game draws it elsewhere (Player Appearance > Ghost Hands)."),
         row(opt::vr_ghost_hands_test_offset),
         header("External Map Index (vr_mapindex.cpp)"),
         command("Map Index Stats", "maps_stats")
             .help("maps_stats: how many packages the external index holds, by type / game_mode / map_size, how many carry their own progs.dat (left out unless the setting below is on), what the fetch cost, and where its cache is."),
-        command("List Maps (newest first)", "maps_list limit=20").help("maps_list [text] [type=map] [mode=singleplayer] [size=large] [sort=date|bytes|title] [limit=20] [progs=1] [oldest=1]: the index as a table, newest first (maps_info <sha256> for one package)."),
-        command("List Large Maps", "maps_list type=map size=large sort=bytes limit=40").help("maps_list type=map size=large sort=bytes: the big single-player maps, largest first."),
+        command("List Maps (newest first)", "maps_list limit=20")
+            .help("maps_list [text] [type=map] [mode=singleplayer] [size=large] [sort=date|bytes|title] [limit=20] [progs=1] [oldest=1]: the index as a table, newest first (maps_info <sha256> for one package)."),
+        command("List Large Maps", "maps_list type=map size=large sort=bytes limit=40")
+            .help("maps_list type=map size=large sort=bytes: the big single-player maps, largest first."),
         command("Fetch the Map Index", "maps_fetch force")
             .help("maps_fetch force: Quaddicted's index fetched again now, on its own thread (the cached copy forgotten). Nothing waits for it; maps_stats says what happened."),
         row(opt::vr_maps_allow_progs),
@@ -2364,11 +2498,13 @@ za::Vector<Item> pageDebugTools()
         command("Gore Sounds: a Crowd's Tears", "vr_gore_sound_test tear 12 0.06")
             .help("vr_gore_sound_test tear 12 0.06: twelve limbs torn off round you in under a second: at most three at "
                   "once, the nearest (Gore Sounds log; vr_gore_sound_stats)."),
-        command("Gore Sounds: Each Kind", "vr_gore_sound_test spurt; vr_gore_sound_test pour; vr_gore_sound_test choke; "
+        command("Gore Sounds: Each Kind",
+                "vr_gore_sound_test spurt; vr_gore_sound_test pour; vr_gore_sound_test choke; "
                 "vr_gore_sound_test tear; vr_gore_sound_test squelch; vr_gore_sound_test step; vr_gore_sound_test slap; "
                 "vr_gore_sound_test splash")
             .help("vr_gore_sound_test <kind>: one of each gore sound round you, all at once (the choke even with Chokes off)."),
-        command("Gore Sounds: Counts", "vr_gore_sound_stats").help("vr_gore_sound_stats: each gore sound kind played and dropped since the map began."),
+        command("Gore Sounds: Counts", "vr_gore_sound_stats")
+            .help("vr_gore_sound_stats: each gore sound kind played and dropped since the map began."),
         command("Blood Pool Under You", "vr_bloodprints_test pool")
             .help("vr_bloodprints_test pool: a pool of blood under you: step out of it for the splash, the wet steps and "
                   "bloody footprints."),
@@ -2385,54 +2521,98 @@ za::Vector<Item> pageDebugTools()
                   "face, 24 units over your feet."),
         command("Bloody Prints: Info", "vr_bloodprints_info")
             .help("vr_bloodprints_info: the prints your feet have left, your hands' blood, the prints laid since the map began."),
-        command("Back-splatter: Shotgun", "vr_gore_test 30 pellets").help("vr_gore_test 30 pellets: a shotgun blast's blood 64 units ahead, its back-splatter close behind."),
-        command("Blood Streams on Monster Ahead", "vr_gore_stream_test 3").help("vr_gore_stream_test 3: three bullet holes pouring blood on the monster or corpse nearest the middle of the view."),
-        command("Knock Teeth Out", "impulse 198").help("impulse 198: the monster spawned last (impulse 241) punched in the face as hard as can be: its teeth fly (Gore > Knocked-out Teeth)."),
-        command("Decal Stress: Splatters", "vr_decal_stress 64 48").help("vr_decal_stress [count] [size] [splatter|pool|wall|run|stack|cluster]: 64 marks laid the same way each time (tests compare two builds' images); here splatters on the floor ahead."),
+        command("Back-splatter: Shotgun", "vr_gore_test 30 pellets")
+            .help("vr_gore_test 30 pellets: a shotgun blast's blood 64 units ahead, its back-splatter close behind."),
+        command("Blood Streams on Monster Ahead", "vr_gore_stream_test 3")
+            .help("vr_gore_stream_test 3: three bullet holes pouring blood on the monster or corpse nearest the middle of the view."),
+        command("Knock Teeth Out", "impulse 198")
+            .help("impulse 198: the monster spawned last (impulse 241) punched in the face as hard as can be: its teeth fly (Gore > Knocked-out Teeth)."),
+        command("Decal Stress: Splatters", "vr_decal_stress 64 48")
+            .help("vr_decal_stress [count] [size] [splatter|pool|wall|run|stack|cluster]: 64 marks laid the same way each time (tests compare two builds' images); here splatters on the floor ahead."),
         row(opt::vr_permdecal_show),
-        command("Decal Stress: Pools", "vr_decal_stress 64 48 pool").help("vr_decal_stress 64 48 pool: 64 pools spreading on the floor ahead (over 6 seconds, darkening)."),
-        command("Decal Stress: Wall", "vr_decal_stress 64 32 wall").help("vr_decal_stress 64 32 wall: 64 splatters on the wall ahead."),
-        command("Decal Stress: Runs", "vr_decal_stress 64 16 run").help("vr_decal_stress 64 16 run: 64 runs spreading down the wall ahead (over 3 seconds)."),
-        command("Decal Stress: Stacked Pools", "vr_decal_stress 1 112 stack; vr_decal_stress 64 40 cluster; vr_decal_stress 64 40 cluster").help("A big pool 96 units ahead, then 128 smaller pools piled round it (as gibs' pools piled up): every pool shows, the older under the newer, with no square holes (decal_stack_test.sh)."),
-        command("Carved Marks", "vr_decal_carve_test").help("vr_decal_carve_test: where you look (a wall or the floor), a mark of each weapon carved (Carved Holes and Craters): pellets, nails, super nails, lava nails and a blast's crater."),
-        command("Carved Marks: 192", "vr_decal_carve_test 64; wait; vr_decal_carve_test 64; wait; vr_decal_carve_test 64").help("vr_decal_carve_test 64 (three times): 192 pellet, nail and super nail holes in a lattice where you look, for their cost (vr_profile)."),
-        command("Melee Marks", "vr_decal_carve_test melee").help("vr_decal_carve_test melee: where you look, the melee marks (Melee Marks): blunt dents of 10, 20 and 40 damage, a sword's slashes across, slanting and up, an axe's chop and a stab. Try each Carve Style on them."),
-        command("Melee Marks: 128", "vr_decal_carve_test melee 64; wait; vr_decal_carve_test melee 64").help("vr_decal_carve_test melee 64 (twice): 128 dents and slashes in a lattice where you look, for their cost (vr_profile)."),
-        command("Carved Marks: Look Grazing", "vr_decal_carve_test look graze 64").help("vr_decal_carve_test look graze 64: you moved to look at the last carved marks laid from 64 units, 15 degrees over their surface (look head-on: vr_decal_carve_test look head 40)."),
+        command("Decal Stress: Pools", "vr_decal_stress 64 48 pool")
+            .help("vr_decal_stress 64 48 pool: 64 pools spreading on the floor ahead (over 6 seconds, darkening)."),
+        command("Decal Stress: Wall", "vr_decal_stress 64 32 wall")
+            .help("vr_decal_stress 64 32 wall: 64 splatters on the wall ahead."),
+        command("Decal Stress: Runs", "vr_decal_stress 64 16 run")
+            .help("vr_decal_stress 64 16 run: 64 runs spreading down the wall ahead (over 3 seconds)."),
+        command("Decal Stress: Stacked Pools",
+                "vr_decal_stress 1 112 stack; vr_decal_stress 64 40 cluster; vr_decal_stress 64 40 cluster")
+            .help("A big pool 96 units ahead, then 128 smaller pools piled round it (as gibs' pools piled up): every pool shows, the older under the newer, with no square holes (decal_stack_test.sh)."),
+        command("Carved Marks", "vr_decal_carve_test")
+            .help("vr_decal_carve_test: where you look (a wall or the floor), a mark of each weapon carved (Carved Holes and Craters): pellets, nails, super nails, lava nails and a blast's crater."),
+        command("Carved Marks: 192", "vr_decal_carve_test 64; wait; vr_decal_carve_test 64; wait; vr_decal_carve_test 64")
+            .help("vr_decal_carve_test 64 (three times): 192 pellet, nail and super nail holes in a lattice where you look, for their cost (vr_profile)."),
+        command("Melee Marks", "vr_decal_carve_test melee")
+            .help("vr_decal_carve_test melee: where you look, the melee marks (Melee Marks): blunt dents of 10, 20 and 40 damage, a sword's slashes across, slanting and up, an axe's chop and a stab. Try each Carve Style on them."),
+        command("Melee Marks: 128", "vr_decal_carve_test melee 64; wait; vr_decal_carve_test melee 64")
+            .help("vr_decal_carve_test melee 64 (twice): 128 dents and slashes in a lattice where you look, for their cost (vr_profile)."),
+        command("Carved Marks: Look Grazing", "vr_decal_carve_test look graze 64")
+            .help("vr_decal_carve_test look graze 64: you moved to look at the last carved marks laid from 64 units, 15 degrees over their surface (look head-on: vr_decal_carve_test look head 40)."),
         command("Blood Mist", "vr_gore_mist_test").help("vr_gore_mist_test: a bleed's blood mist 64 units ahead (Gore > Blood Mist)."),
-        command("Blood in Water", "vr_water_blood_test").help("vr_water_blood_test [distance] [amount]: a cloud of blood on the water or slime below a point 96 units ahead (Gore > Blood in Water)."),
-        command("Blood Spray Ahead", "vr_water_blood_spray").help("vr_water_blood_spray [distance] [count]: a hit's blood 64 units ahead; under water it slows into sinking clouds (Gore > Blood in Water)."),
-        command("Blood in Water: Clouds", "vr_water_blood_info").help("vr_water_blood_info: the blood clouds on the liquids now (where, how big, how strong), in the console."),
-        command("Shoreline Foam Particles", "vr_water_foam_info").help("vr_water_foam_info: the shore's foam particles (Graphics > Liquids > Shoreline Foam): the map's shore segments, those near you, the last frame's spawned, how many the rates ask to be alive (capped at 600) and their cost, in the console."),
-        command("Gib Blood on Hand", "vr_gore_hands_test main").help("vr_gore_hands_test main: a gib's blood on the main hand, as taking one (Gore > Bloody Hands and Washing)."),
-        command("Wrist Blood from Hand", "vr_wrist_blood_test hand main").help("A wound across the hand/arm seam, starting on the main hand."),
-        command("Wrist Blood from Arm", "vr_wrist_blood_test arm main").help("A wound across the hand/arm seam, starting on the main arm."),
-        command("Wash a Quarter Off", "vr_gore_wash_test 0.25").help("vr_gore_wash_test 0.25: a quarter of the blood washed off your hands and body at once, as water over them (Gore > Bloody Hands and Washing); hurt, your wounds re-open after, bleeding back in (Re-open Bleed)."),
-        command("Wash All Off", "vr_gore_wash_test 1").help("vr_gore_wash_test 1: all the blood washed off your hands and body at once; hurt, your wounds re-open after, bleeding back in over Re-open Bleed (watch them with Bloody Hands and Washing)."),
-        command("Blood from a Blow", "vr_gore_spatter_test blow").help("vr_gore_spatter_test blow: a blow's blood thrown onto what the main hand holds, the hand and the arm (Gore > Blood on You and Your Gear)."),
-        command("List Clean Weapon Skins", "vr_cleanskins").help("vr_cleanskins: the weapon skins with a clean version (a patch beside the model: progs/<model>_<skin>.clean), whether it applies to your files, how often it was applied (Gore > Clean Weapon Skins)."),
-        command("Blood from a Blow on Your Prop", "vr_gore_spatter_test prop").help("vr_gore_spatter_test prop: a blow on what the main hand holds (a weapon, a box, a crate, a brick), on its side facing you: the blood on held props (Gore > Blood on You and Your Gear)."),
-        command("Blood from a Blow on the Off Hand's Prop", "vr_gore_spatter_test propoff").help("vr_gore_spatter_test propoff: as Blood from a Blow on Your Prop, on what the off hand holds (the super shotgun's blood stays on it broken open and shut)."),
-        command("Blood from a Chainsaw Cut", "vr_gore_spatter_test saw").help("vr_gore_spatter_test saw: a chainsaw cut's spray just ahead of the main hand."),
-        command("Blood from a Close Shot", "vr_gore_spatter_test shot").help("vr_gore_spatter_test shot: a shot hitting 40 units ahead of your eyes."),
-        command("Marks on Your Main Forearm", "vr_gore_spatter_test arm main").help("vr_gore_spatter_test arm main: three bleeding marks on the main forearm alone: none on the other arm (chunky or fine)."),
-        command("Gib Strikes Your Hand", "vr_gore_spatter_test gib").help("vr_gore_spatter_test gib: a gib flying into your main hand."),
-        command("Blood from a Swing of Your Prop", "vr_gore_spatter_test propblow").help("vr_gore_spatter_test propblow: what the main hand holds swung away from you into a monster: the far side (the one that struck) takes the blood; a box lists its sides."),
-        command("Blood on Your Left Hip's Weapon", "vr_gore_spatter_test holster 2").help("vr_gore_spatter_test holster <0..5>: a hit's blood just out from a holster's weapon (2 the left hip, 3 the right): holstered weapons take blood (Holstered Weapons Too)."),
-        command("A Gibbing Ahead", "vr_gore_spatter_test burst").help("vr_gore_spatter_test burst [distance] [size]: a monster gibbed 48 units ahead: the weapons and props lying near take its blood, what lies right there soaked (Things Lying Near, Gibbed Monsters' Drops)."),
-        command("Log Weapon Blood as Drawn", "vr_wounds_debug 4").help("vr_wounds_debug 4: each bloody weapon drawn (in a hand, a holster, lying about, or the parts drawn in its place: the auto pump's, the open super shotgun's, the model an ammo switch morphs out of), once a frame, with its blood or without (\"wounds: drawn ... blood none\"). Debug > Wounds turns it off."),
-        command("Burn Your Arms", "vr_wounds_test self 4 90 0 12").help("vr_wounds_test self 4 90 0 12: an explosion's burns on your front and the arms held before you (Gore > Your Wounds' Detail)."),
-        command("Wound Your Arms", "vr_wounds_test self 1 20 4 14").help("vr_wounds_test self 1 20 4 14: a shot's bleeding wound at your arms' height, held before your chest."),
-        command("Wound Your Head (Mirror)", "vr_body_head_wound_test keep").help("vr_body_head_wound_test keep: five small wounds on your body's head (front, left, right, back, crown), each checked where it was struck, then left on: look in a mirror or the Ranger Head page's clone."),
-        command("Soak Your Arms", "vr_wounds_test self 9 0 0 52").help("vr_wounds_test self 9 0 0 52: wet as from water up to your chest; dries in about 25 seconds."),
+        command("Blood in Water", "vr_water_blood_test")
+            .help("vr_water_blood_test [distance] [amount]: a cloud of blood on the water or slime below a point 96 units ahead (Gore > Blood in Water)."),
+        command("Blood Spray Ahead", "vr_water_blood_spray")
+            .help("vr_water_blood_spray [distance] [count]: a hit's blood 64 units ahead; under water it slows into sinking clouds (Gore > Blood in Water)."),
+        command("Blood in Water: Clouds", "vr_water_blood_info")
+            .help("vr_water_blood_info: the blood clouds on the liquids now (where, how big, how strong), in the console."),
+        command("Shoreline Foam Particles", "vr_water_foam_info")
+            .help("vr_water_foam_info: the shore's foam particles (Graphics > Liquids > Shoreline Foam): the map's shore segments, those near you, the last frame's spawned, how many the rates ask to be alive (capped at 600) and their cost, in the console."),
+        command("Gib Blood on Hand", "vr_gore_hands_test main")
+            .help("vr_gore_hands_test main: a gib's blood on the main hand, as taking one (Gore > Bloody Hands and Washing)."),
+        command("Wrist Blood from Hand", "vr_wrist_blood_test hand main")
+            .help("A wound across the hand/arm seam, starting on the main hand."),
+        command("Wrist Blood from Arm", "vr_wrist_blood_test arm main")
+            .help("A wound across the hand/arm seam, starting on the main arm."),
+        command("Wash a Quarter Off", "vr_gore_wash_test 0.25")
+            .help("vr_gore_wash_test 0.25: a quarter of the blood washed off your hands and body at once, as water over them (Gore > Bloody Hands and Washing); hurt, your wounds re-open after, bleeding back in (Re-open Bleed)."),
+        command("Wash All Off", "vr_gore_wash_test 1")
+            .help("vr_gore_wash_test 1: all the blood washed off your hands and body at once; hurt, your wounds re-open after, bleeding back in over Re-open Bleed (watch them with Bloody Hands and Washing)."),
+        command("Blood from a Blow", "vr_gore_spatter_test blow")
+            .help("vr_gore_spatter_test blow: a blow's blood thrown onto what the main hand holds, the hand and the arm (Gore > Blood on You and Your Gear)."),
+        command("List Clean Weapon Skins", "vr_cleanskins")
+            .help("vr_cleanskins: the weapon skins with a clean version (a patch beside the model: progs/<model>_<skin>.clean), whether it applies to your files, how often it was applied (Gore > Clean Weapon Skins)."),
+        command("Blood from a Blow on Your Prop", "vr_gore_spatter_test prop")
+            .help("vr_gore_spatter_test prop: a blow on what the main hand holds (a weapon, a box, a crate, a brick), on its side facing you: the blood on held props (Gore > Blood on You and Your Gear)."),
+        command("Blood from a Blow on the Off Hand's Prop", "vr_gore_spatter_test propoff")
+            .help("vr_gore_spatter_test propoff: as Blood from a Blow on Your Prop, on what the off hand holds (the super shotgun's blood stays on it broken open and shut)."),
+        command("Blood from a Chainsaw Cut", "vr_gore_spatter_test saw")
+            .help("vr_gore_spatter_test saw: a chainsaw cut's spray just ahead of the main hand."),
+        command("Blood from a Close Shot", "vr_gore_spatter_test shot")
+            .help("vr_gore_spatter_test shot: a shot hitting 40 units ahead of your eyes."),
+        command("Marks on Your Main Forearm", "vr_gore_spatter_test arm main")
+            .help("vr_gore_spatter_test arm main: three bleeding marks on the main forearm alone: none on the other arm (chunky or fine)."),
+        command("Gib Strikes Your Hand", "vr_gore_spatter_test gib")
+            .help("vr_gore_spatter_test gib: a gib flying into your main hand."),
+        command("Blood from a Swing of Your Prop", "vr_gore_spatter_test propblow")
+            .help("vr_gore_spatter_test propblow: what the main hand holds swung away from you into a monster: the far side (the one that struck) takes the blood; a box lists its sides."),
+        command("Blood on Your Left Hip's Weapon", "vr_gore_spatter_test holster 2")
+            .help("vr_gore_spatter_test holster <0..5>: a hit's blood just out from a holster's weapon (2 the left hip, 3 the right): holstered weapons take blood (Holstered Weapons Too)."),
+        command("A Gibbing Ahead", "vr_gore_spatter_test burst")
+            .help("vr_gore_spatter_test burst [distance] [size]: a monster gibbed 48 units ahead: the weapons and props lying near take its blood, what lies right there soaked (Things Lying Near, Gibbed Monsters' Drops)."),
+        command("Log Weapon Blood as Drawn", "vr_wounds_debug 4")
+            .help("vr_wounds_debug 4: each bloody weapon drawn (in a hand, a holster, lying about, or the parts drawn in its place: the auto pump's, the open super shotgun's, the model an ammo switch morphs out of), once a frame, with its blood or without (\"wounds: drawn ... blood none\"). Debug > Wounds turns it off."),
+        command("Burn Your Arms", "vr_wounds_test self 4 90 0 12")
+            .help("vr_wounds_test self 4 90 0 12: an explosion's burns on your front and the arms held before you (Gore > Your Wounds' Detail)."),
+        command("Wound Your Arms", "vr_wounds_test self 1 20 4 14")
+            .help("vr_wounds_test self 1 20 4 14: a shot's bleeding wound at your arms' height, held before your chest."),
+        command("Wound Your Head (Mirror)", "vr_body_head_wound_test keep")
+            .help("vr_body_head_wound_test keep: five small wounds on your body's head (front, left, right, back, crown), each checked where it was struck, then left on: look in a mirror or the Ranger Head page's clone."),
+        command("Soak Your Arms", "vr_wounds_test self 9 0 0 52")
+            .help("vr_wounds_test self 9 0 0 52: wet as from water up to your chest; dries in about 25 seconds."),
         command("Test Light", "vr_light_test").help("vr_light_test: a white light 48 units ahead for 5 seconds."),
-        command("Test Bullet Time Empty Notice", "vr_bullettime_meter 0; vr_bullettime").help("vr_bullettime_meter 0; vr_bullettime: bullet time pressed with its meter empty (earned bullet time: the gadget's hologram says how to refill it)."),
-        command("Test Message", "vr_message_test").help("vr_message_test: a message in the gadget's hologram (once the gadget has been drawn)."),
-        command("Test Console Line", "vr_message_test console Test console log line").help("vr_message_test console <text>: an engine log line, as a warning: in the notify lines only with HUD and Menus > Screens > Console Log on the HUD (vr_hud_console_log 1)."),
-        command("Notify Lines Info", "vr_notify_info").help("vr_notify_info: prints the notify lines shown now, in view and in the gadget's log (which of the game's messages and the console's log pass vr_hud_console_log)."),
+        command("Test Bullet Time Empty Notice", "vr_bullettime_meter 0; vr_bullettime")
+            .help("vr_bullettime_meter 0; vr_bullettime: bullet time pressed with its meter empty (earned bullet time: the gadget's hologram says how to refill it)."),
+        command("Test Message", "vr_message_test")
+            .help("vr_message_test: a message in the gadget's hologram (once the gadget has been drawn)."),
+        command("Test Console Line", "vr_message_test console Test console log line")
+            .help("vr_message_test console <text>: an engine log line, as a warning: in the notify lines only with HUD and Menus > Screens > Console Log on the HUD (vr_hud_console_log 1)."),
+        command("Notify Lines Info", "vr_notify_info")
+            .help("vr_notify_info: prints the notify lines shown now, in view and in the gadget's log (which of the game's messages and the console's log pass vr_hud_console_log)."),
         row(opt::vr_gadget_test_state),
         command("Eject a Casing", "vr_shells_eject").help("vr_shells_eject: a spent casing out of the held weapon's port."),
-        command("Lightning Shock", "vr_shock_test 0").help("vr_shock_test 0: the lightning gun's shock in water (the flash, the arcs over your arms and body), without the damage."),
+        command("Lightning Shock", "vr_shock_test 0")
+            .help("vr_shock_test 0: the lightning gun's shock in water (the flash, the arcs over your arms and body), without the damage."),
         command("Lightning Strikes You", "vr_shock_self_test 10; vr_shock_self_info")
             .help("vr_shock_self_test [damage]: struck by a bolt of that much (10 a shambler's, 30 a lightning gun's): Quad's arcs over "
                   "your hands, arms and body (Gore > Lightning Shock > Arcs on You), without the damage. vr_shock_self_info: the arcs "
@@ -2445,7 +2625,8 @@ za::Vector<Item> pageDebugTools()
         command("Biosuit On You", "impulse 193; vr_powerup_info")
             .help("impulse 193: the biosuit on (an hour) or off: its green glow (Body > Biosuit Glow); vr_powerup_info as above. "
                   "With more than one power-up the glows take turns."),
-        command("Electrified Water", "vr_shock_test 1").help("vr_shock_test 1 [radius] [seconds]: arcs on the water below the point 128 units ahead."),
+        command("Electrified Water", "vr_shock_test 1")
+            .help("vr_shock_test 1 [radius] [seconds]: arcs on the water below the point 128 units ahead."),
         command("Lightning into Water", "vr_waterzap_test 1")
             .help("vr_waterzap_test 1: moves you over the widest open water on the map and fires the thunderbolt by the trigger, down into it, "
                   "for a look at the arcs on the surface (2 glancing, 3 Mjolnir on a knight, 4 a shambler's bolt). The test is Misc/quakevr/waterzap_test.sh."),
@@ -2455,7 +2636,8 @@ za::Vector<Item> pageDebugTools()
         command("Lightning Bolt at the Nearest", "vr_shock_hit_test 30")
             .help("vr_shock_hit_test <damage>: a lightning gun's bolt from your eyes into the nearest monster or corpse: its arcs and a burn "
                   "where it strikes; it keeps Quad's arcs crawling over it (Lightning Shock), alive or dead, a ragdoll convulsing, a kill charred."),
-        command("Lightning Kill the Nearest", "vr_shock_hit_test -1").help("vr_shock_hit_test -1: the same, just enough to kill it (not to gib it)."),
+        command("Lightning Kill the Nearest", "vr_shock_hit_test -1")
+            .help("vr_shock_hit_test -1: the same, just enough to kill it (not to gib it)."),
         command("Throw a Brick at the Nearest", "vr_dents_test 1; vr_gore_dents_info")
             .help("vr_dents_test 1: a brick thrown into the nearest monster or corpse (a thrown prop's touch): its wound and its blunt "
                   "dent; vr_gore_dents_info the dents (console). 2: a hand's blow with what you hold, 3: a pommel strike, 4: a sword "
@@ -2482,17 +2664,20 @@ za::Vector<Item> pageDebugTools()
                   "would (Smouldering Smoke); vr_smoulder_info: the smoking bodies and the wisps made since the last print."),
         command("Smouldering Bodies", "vr_smoulder_info")
             .help("vr_smoulder_info: the smoking bodies (lightning's smoke left, the fire's flames out in, the smoke left) and the wisps made since the last print (console)."),
-        command("Mjolnir's Lightning", "impulse 215").help("impulse 215: Mjolnir in the main hand strikes its lightning now, "
-                                                            "as a blow does (15 cells). In water: the shock, with its damage."),
+        command("Mjolnir's Lightning", "impulse 215")
+            .help("impulse 215: Mjolnir in the main hand strikes its lightning now, "
+                  "as a blow does (15 cells). In water: the shock, with its damage."),
         header("VR Calibration"),
         command("Run the Calibration Here", "vr_setup here")
             .help("vr_setup here: VR Calibration's steps (height, body, main hand) in this map, now."),
-        command("Skip the Calibration Step", "vr_setup_skip").help("vr_setup_skip: its next step at once (not Body Calibration's poses)."),
+        command("Skip the Calibration Step", "vr_setup_skip")
+            .help("vr_setup_skip: its next step at once (not Body Calibration's poses)."),
         row(opt::vr_setup_debug),
         header("Toolgun"),
         command("A Toolgun in Your Hand", "impulse 169").help("impulse 169: the toolgun in the main hand (189: the off hand)."),
         row(opt::vr_debug_spawn_toolgun),
-        command("Toolgun Spawn Catalog", "vr_toolgun_spawnlist").help("Lists every AD spawn entry and whether it is available in this map."), // AD support
+        command("Toolgun Spawn Catalog", "vr_toolgun_spawnlist")
+            .help("Lists every AD spawn entry and whether it is available in this map."), // AD support
         command("Armed Humanoid Lists", "vr_toolgun_armed_list")
             .help("vr_toolgun_armed_list: the toolgun's Armed Humanoid page's lists: the kinds (the armed monsters' table's "
                   "rows) and every weapon's code and name, held two-handed (2h), one-handed (1h: it pairs) or not (-) by "
@@ -2521,7 +2706,8 @@ za::Vector<Item> pageDebugTools()
             .help("vr_toolgun_status: its hand and tool, where it aims and what it meets (its place, pinned or loose, its joints), "
                   "the spawn choice and ghost (its offsets, turn, and which hand holds it), what the physgun holds, the scale "
                   "gizmo, the joints (console)."),
-        command("Unfreeze Everything", "vr_toolgun_unfreeze_all").help("vr_toolgun_unfreeze_all: every prop the physgun froze falls again."),
+        command("Unfreeze Everything", "vr_toolgun_unfreeze_all")
+            .help("vr_toolgun_unfreeze_all: every prop the physgun froze falls again."),
         command("Remove Every Joint", "vr_toolgun_unjoin_all").help("vr_toolgun_unjoin_all: the toolgun's joints, all of them."),
         command("Open or Close Its Panel", "vr_toolgun_menu")
             .help("vr_toolgun_menu: the toolgun's panel over the gun, as its B or Y (with the toolgun in a hand; shown when this "

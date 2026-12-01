@@ -102,11 +102,11 @@ using geom::pi;
 [[nodiscard]] glm::quat between(const glm::vec3& a, const glm::vec3& b)
 {
     const glm::vec3 u = unit(a, glm::vec3{0.f, 0.f, 1.f}), v = unit(b, glm::vec3{0.f, 0.f, 1.f});
-    const float c = glm::dot(u, v);
-    if(c < -0.9999f)
+    const float     c = glm::dot(u, v);
+    if (c < -0.9999f)
     {
         glm::vec3 axis = glm::cross(u, glm::vec3{1.f, 0.f, 0.f});
-        axis = glm::length(axis) < 1e-3f ? glm::cross(u, glm::vec3{0.f, 1.f, 0.f}) : axis;
+        axis           = glm::length(axis) < 1e-3f ? glm::cross(u, glm::vec3{0.f, 1.f, 0.f}) : axis;
         return glm::angleAxis(pi, glm::normalize(axis));
     }
     const glm::vec3 axis = glm::cross(u, v);
@@ -117,8 +117,9 @@ using geom::pi;
 [[nodiscard]] glm::quat align(const glm::vec3& a1, const glm::vec3& a2, const glm::vec3& b1, const glm::vec3& b2)
 {
     const glm::vec3 x0 = unit(a1, glm::vec3{1.f, 0.f, 0.f}), x1 = unit(b1, glm::vec3{1.f, 0.f, 0.f});
-    const glm::vec3 y0 = unit(a2 - x0 * glm::dot(a2, x0), glm::vec3{0.f}), y1 = unit(b2 - x1 * glm::dot(b2, x1), glm::vec3{0.f});
-    if(glm::length(y0) < 0.5f || glm::length(y1) < 0.5f)
+    const glm::vec3 y0 = unit(a2 - x0 * glm::dot(a2, x0), glm::vec3{0.f}),
+                    y1 = unit(b2 - x1 * glm::dot(b2, x1), glm::vec3{0.f});
+    if (glm::length(y0) < 0.5f || glm::length(y1) < 0.5f)
     {
         return between(a1, b1);
     }
@@ -134,13 +135,12 @@ using geom::pi;
 
 // Bone b turned in the world to `want` (rest -> now) on its parent's `Fp`, as near as its limits let it when `clamp`
 // (else as wanted); how far past its limits that is (degrees) added to `held`.
-[[nodiscard]] rigpose::Rigid limited(const Rig& a, int b, const rigpose::Rigid& Fp, const glm::quat& want, float* held,
-    bool clamp = true)
+[[nodiscard]] rigpose::Rigid limited(const Rig& a, int b, const rigpose::Rigid& Fp, const glm::quat& want, float* held, bool clamp = true)
 {
-    const glm::quat local = glm::normalize(glm::inverse(Fp.rot) * want);
+    const glm::quat local  = glm::normalize(glm::inverse(Fp.rot) * want);
     const glm::vec3 angles = anglesOf(a, b, local);
-    const glm::vec3 kept = clampAngles(a, b, angles);
-    if(held)
+    const glm::vec3 kept   = clampAngles(a, b, angles);
+    if (held)
     {
         *held += glm::length(kept - angles);
     }
@@ -155,7 +155,7 @@ using geom::pi;
 // The arms as laid on the authored rig (vr_rig2_arms: the worst and the mean since it last printed).
 struct ArmStats
 {
-    int n{0};
+    int   n{0};
     float handOff{0.f}, handOffMost{0.f};   // the hand's grip from the solve's (units)
     float gripTurn{0.f}, gripTurnMost{0.f}; // its turn from the solve's (degrees)
     float held{0.f}, heldMost{0.f};         // the limits' hold on its joints (degrees, summed)
@@ -173,61 +173,62 @@ struct Side
 struct Bones
 {
     const Rig* rig{nullptr};
-    int generation{-1};
-    int chest{-1}, pelvis{-1}, weapon{-1};
-    Side side[2];
+    int        generation{-1};
+    int        chest{-1}, pelvis{-1}, weapon{-1};
+    Side       side[2];
 };
 // (each authored rig's in the game: the grunt's two models and the enforcer's two; a fifth takes the oldest's place)
 constexpr int bonesCacheSize = 6;
 struct BonesCache
 {
     Bones rigs[bonesCacheSize];
-    int next{0};
+    int   next{0};
 };
 BonesCache bonesCache;
 
 [[nodiscard]] const Bones& bonesOf(const Rig& a)
 {
-    for(Bones& c : bonesCache.rigs)
+    for (Bones& c : bonesCache.rigs)
     {
-        if(c.rig == &a && c.generation == a.generation)
+        if (c.rig == &a && c.generation == a.generation)
         {
             return c;
         }
     }
     Bones* slot = nullptr;
-    for(Bones& c : bonesCache.rigs)
+    for (Bones& c : bonesCache.rigs)
     {
         slot = !slot && c.rig == &a ? &c : slot; // (its own, made again after an edit)
     }
-    if(!slot)
+    if (!slot)
     {
-        slot = &bonesCache.rigs[bonesCache.next];
+        slot            = &bonesCache.rigs[bonesCache.next];
         bonesCache.next = (bonesCache.next + 1) % bonesCacheSize;
     }
-    Bones& o = *slot;
-    o = Bones{};
-    o.rig = &a;
+    Bones& o     = *slot;
+    o            = Bones{};
+    o.rig        = &a;
     o.generation = a.generation;
-    o.chest = boneByName(a, "chest");
-    o.pelvis = boneByName(a, "pelvis");
-    o.weapon = boneByName(a, "weapon");
-    for(int s = 0; s < 2; s++)
+    o.chest      = boneByName(a, "chest");
+    o.pelvis     = boneByName(a, "pelvis");
+    o.weapon     = boneByName(a, "weapon");
+    for (int s = 0; s < 2; s++)
     {
         const char* x = s == 0 ? "r" : "l";
-        char n[32];
-        const auto find = [&](const char* what) {
+        char        n[32];
+        const auto  find = [&](const char* what)
+        {
             q_snprintf(n, sizeof(n), "%s_%s", what, x);
             return boneByName(a, n);
         };
         Side& d = o.side[s];
-        d.clav = find("clavicle");
+        d.clav  = find("clavicle");
         d.upper = find("upperarm");
-        d.fore = find("forearm");
-        d.hand = find("hand");
+        d.fore  = find("forearm");
+        d.hand  = find("hand");
         d.thigh = find("thigh");
-        d.shin = find("shin");
-        d.foot = find("foot");
+        d.shin  = find("shin");
+        d.foot  = find("foot");
     }
     return o;
 }
@@ -252,92 +253,93 @@ void resetGame()
 void armsOnRig(const Rig& a, const agarms::Placed& placed, rigpose::Rigid* F, rigpose::Rigid* weaponCorr, Stretches* stretchOut)
 {
     const Bones& k = bonesOf(a);
-    if(stretchOut)
+    if (stretchOut)
     {
         stretchOut->n = 0;
     }
-    if(k.chest < 0)
+    if (k.chest < 0)
     {
         return;
     }
-    for(int s = 0; s < 2; s++)
+    for (int s = 0; s < 2; s++)
     {
         weaponCorr[s] = rigpose::Rigid{};
         const Side& d = k.side[s];
-        if(d.clav < 0 || d.upper < 0 || d.fore < 0 || d.hand < 0)
+        if (d.clav < 0 || d.upper < 0 || d.fore < 0 || d.hand < 0)
         {
             continue;
         }
 
-        const Bone& C = a.bones[d.clav];
-        const Bone& U = a.bones[d.upper];
+        const Bone& C  = a.bones[d.clav];
+        const Bone& U  = a.bones[d.upper];
         const Bone& Fo = a.bones[d.fore];
-        const Bone& H = a.bones[d.hand];
+        const Bone& H  = a.bones[d.hand];
         // The clavicle aimed at the shoulder the solve put (its turn on the chest: the chest's twist kept).
         const rigpose::Rigid& Fch = F[C.parent];
-        const glm::vec3 cp = rigpose::apply(Fch, C.pivot);
-        const glm::vec3 cr = Fch.rot * (U.pivot - C.pivot);
-        float hp[4]{};
+        const glm::vec3       cp  = rigpose::apply(Fch, C.pivot);
+        const glm::vec3       cr  = Fch.rot * (U.pivot - C.pivot);
+        float                 hp[4]{};
         // (the solve's turns, not clamped to the authored limits: the arms' IK keeps its own)
         F[d.clav] = limited(a, d.clav, Fch, glm::normalize(between(cr, placed.shoulder[s] - cp) * Fch.rot), &hp[0], false);
         // The upper arm: the solve's turn (its twist: the elbow's plane) re-aimed from the shoulder as now at its elbow.
-        const glm::vec3 S = rigpose::apply(F[d.clav], U.pivot);
+        const glm::vec3 S    = rigpose::apply(F[d.clav], U.pivot);
         const glm::quat uRot = placed.upperM[s].rot;
         const glm::vec3 uDir = uRot * (Fo.pivot - U.pivot);
         F[d.upper] = limited(a, d.upper, F[d.clav], glm::normalize(between(uDir, placed.elbow[s] - S) * uRot), &hp[1], false);
-        // The IK stretch (Placed::stretch): the upper arm and the forearm lengthened alike along their axes, the forearm at
-        // the upper arm's stretched end, the hand at the forearm's (their skin scaled so: drawLive).
-        const float by = placed.stretch[s];
+        // The IK stretch (Placed::stretch): the upper arm and the forearm lengthened alike along their axes, the
+        // forearm at the upper arm's stretched end, the hand at the forearm's (their skin scaled so: drawLive).
+        const float     by    = placed.stretch[s];
         const glm::vec3 uAxis = Fo.pivot - U.pivot, fAxis = H.pivot - Fo.pivot;
         const glm::vec3 shiftU = by != 1.f ? F[d.upper].rot * ((by - 1.f) * uAxis) : glm::vec3{0.f};
-        if(by != 1.f && stretchOut && stretchOut->n + 2 <= maxStretches && glm::length(uAxis) > 1e-3f && glm::length(fAxis) > 1e-3f)
+        if (by != 1.f && stretchOut && stretchOut->n + 2 <= maxStretches && glm::length(uAxis) > 1e-3f &&
+            glm::length(fAxis) > 1e-3f)
         {
             stretchOut->b[stretchOut->n++] = BoneStretch{d.upper, U.pivot, glm::normalize(uAxis), glm::length(uAxis), by};
             stretchOut->b[stretchOut->n++] = BoneStretch{d.fore, Fo.pivot, glm::normalize(fAxis), glm::length(fAxis), by};
         }
         // The forearm's hinge bent toward the wrist the solve put.
-        const glm::vec3 W = rigpose::apply(placed.handM[s], H.pivot);
-        const glm::vec3 E = rigpose::apply(F[d.upper], Fo.pivot) + shiftU;
-        const glm::vec3 now = anglesOf(a, d.fore, glm::normalize(glm::inverse(F[d.upper].rot) * placed.foreM[s].rot));
+        const glm::vec3 W    = rigpose::apply(placed.handM[s], H.pivot);
+        const glm::vec3 E    = rigpose::apply(F[d.upper], Fo.pivot) + shiftU;
+        const glm::vec3 now  = anglesOf(a, d.fore, glm::normalize(glm::inverse(F[d.upper].rot) * placed.foreM[s].rot));
         const glm::vec3 bend = aimAngles(a, d.fore, F[d.upper], W - E, now);
         hp[2] += za::abs(clampAngles(a, d.fore, now).x - now.x);
         F[d.fore] = child(Fo, F[d.upper], localOf(a, d.fore, bend));
         {
             // The hand's twist about the forearm half the forearm's (its two bones turning: the skin twists along it,
             // not all at the wrist), as the arms' own skin shares it (Spec::twistShare); its hinge's bend as it was.
-            const glm::vec3 axis = glm::normalize(H.pivot - Fo.pivot); // (rest space)
-            const glm::quat hl = glm::normalize(glm::inverse(F[d.fore].rot) * placed.handM[s].rot);
-            const float tw = 2.f * za::atan2(glm::dot(glm::vec3{hl.x, hl.y, hl.z}, axis), hl.w);
-            const float wrapped = tw > pi ? tw - 2.f * pi : tw < -pi ? tw + 2.f * pi : tw;
-            const glm::quat turn = glm::angleAxis(wrapped * za::clamp(vr_rig2_forearm_twist.value, 0.f, 1.f), axis);
-            F[d.fore] = compose(F[d.fore], rigpose::Rigid{turn, Fo.pivot - turn * Fo.pivot});
+            const glm::vec3 axis    = glm::normalize(H.pivot - Fo.pivot); // (rest space)
+            const glm::quat hl      = glm::normalize(glm::inverse(F[d.fore].rot) * placed.handM[s].rot);
+            const float     tw      = 2.f * za::atan2(glm::dot(glm::vec3{hl.x, hl.y, hl.z}, axis), hl.w);
+            const float     wrapped = tw > pi ? tw - 2.f * pi : tw < -pi ? tw + 2.f * pi : tw;
+            const glm::quat turn    = glm::angleAxis(wrapped * za::clamp(vr_rig2_forearm_twist.value, 0.f, 1.f), axis);
+            F[d.fore]               = compose(F[d.fore], rigpose::Rigid{turn, Fo.pivot - turn * Fo.pivot});
         }
         F[d.fore].pos += shiftU;
         // The hand to its grip frame's turn.
         F[d.hand] = limited(a, d.hand, F[d.fore], placed.handM[s].rot, &hp[3], false);
-        if(by != 1.f)
+        if (by != 1.f)
         {
             F[d.hand].pos += F[d.fore].rot * ((by - 1.f) * fAxis);
         }
-        if(s == 0 && k.weapon >= 0)
+        if (s == 0 && k.weapon >= 0)
         {
             F[k.weapon] = F[d.hand]; // (fixed on the right hand)
         }
         // Its weapon carried as its hand is drawn; the numbers.
-        weaponCorr[s] = compose(F[d.hand], inverse(placed.handM[s]));
-        const float off = glm::length(rigpose::apply(F[d.hand], H.end) - rigpose::apply(placed.handM[s], H.end));
-        const float turn = turnDeg(F[d.hand].rot, placed.handM[s].rot);
+        weaponCorr[s]        = compose(F[d.hand], inverse(placed.handM[s]));
+        const float off      = glm::length(rigpose::apply(F[d.hand], H.end) - rigpose::apply(placed.handM[s], H.end));
+        const float turn     = turnDeg(F[d.hand].rot, placed.handM[s].rot);
         const float elbowOff = glm::length(E - placed.elbow[s]);
-        ArmStats& t = armStats;
+        ArmStats&   t        = armStats;
         t.n++;
         t.handOff += off;
         t.handOffMost = za::max(t.handOffMost, off);
         t.gripTurn += turn;
-        t.gripTurnMost = za::max(t.gripTurnMost, turn);
+        t.gripTurnMost   = za::max(t.gripTurnMost, turn);
         const float held = hp[0] + hp[1] + hp[2] + hp[3];
         t.held += held;
         t.heldMost = za::max(t.heldMost, held);
-        for(int i = 0; i < 4; i++)
+        for (int i = 0; i < 4; i++)
         {
             t.part[i] += hp[i];
             t.partMost[i] = za::max(t.partMost[i], hp[i]);
@@ -349,47 +351,48 @@ void armsOnRig(const Rig& a, const agarms::Placed& placed, rigpose::Rigid* F, ri
 
 void legsOnRig(const Rig& a, const aglegs::Placed& lp, rigpose::Rigid* F)
 {
-    const Bones& k = bonesOf(a);
-    const float on = za::clamp(lp.on, 0.f, 1.f);
-    if(on <= 0.f)
+    const Bones& k  = bonesOf(a);
+    const float  on = za::clamp(lp.on, 0.f, 1.f);
+    if (on <= 0.f)
     {
         return;
     }
-    for(int s = 0; s < 2; s++)
+    for (int s = 0; s < 2; s++)
     {
         const Side& d = k.side[s];
-        if(d.thigh < 0 || d.shin < 0)
+        if (d.thigh < 0 || d.shin < 0)
         {
             continue;
         }
-        const rigpose::Rigid before[3] = {F[d.thigh], F[d.shin], d.foot >= 0 ? F[d.foot] : rigpose::Rigid{}};
-        const Bone& T = a.bones[d.thigh];
-        const Bone& Sh = a.bones[d.shin];
-        const rigpose::Rigid& Fp = F[T.parent];
+        const rigpose::Rigid  before[3] = {F[d.thigh], F[d.shin], d.foot >= 0 ? F[d.foot] : rigpose::Rigid{}};
+        const Bone&           T         = a.bones[d.thigh];
+        const Bone&           Sh        = a.bones[d.shin];
+        const rigpose::Rigid& Fp        = F[T.parent];
         // The thigh at the knee, the knee's hinge across the leg's bend (the bend's plane: hip, knee, ankle).
         const glm::vec3 hip = rigpose::apply(Fp, T.pivot);
-        const glm::vec3 t0 = Sh.pivot - T.pivot;
-        const glm::vec3 A0 = Sh.axis;
+        const glm::vec3 t0  = Sh.pivot - T.pivot;
+        const glm::vec3 A0  = Sh.axis;
         const glm::vec3 up = lp.knee[s] - hip, low = lp.ankle[s] - lp.knee[s];
-        const glm::vec3 n = glm::cross(up, low);
+        const glm::vec3 n  = glm::cross(up, low);
         const glm::vec3 n1 = glm::length(n) > 1e-3f * glm::length(up) * glm::length(low) ? n : F[d.thigh].rot * A0;
-        rigpose::Rigid solved[3];
-        solved[0] = limited(a, d.thigh, Fp, align(t0, A0, up, n1), nullptr);
+        rigpose::Rigid  solved[3];
+        solved[0]            = limited(a, d.thigh, Fp, align(t0, A0, up, n1), nullptr);
         const glm::vec3 knee = rigpose::apply(solved[0], Sh.pivot);
         const glm::vec3 bend = aimAngles(a, d.shin, solved[0], lp.ankle[s] - knee, glm::vec3{0.f});
-        solved[1] = child(Sh, solved[0], localOf(a, d.shin, bend));
-        if(d.foot >= 0)
+        solved[1]            = child(Sh, solved[0], localOf(a, d.shin, bend));
+        if (d.foot >= 0)
         {
-            const Bone& Ft = a.bones[d.foot];
-            const glm::vec3 ankle = rigpose::apply(solved[1], Ft.pivot);
-            const glm::quat footNow = glm::normalize(glm::inverse(before[1].rot) * before[2].rot); // (its frame's, on its shin)
+            const Bone&     Ft      = a.bones[d.foot];
+            const glm::vec3 ankle   = rigpose::apply(solved[1], Ft.pivot);
+            const glm::quat footNow = glm::normalize(
+                glm::inverse(before[1].rot) * before[2].rot); // (its frame's, on its shin)
             const glm::vec3 cur = anglesOf(a, d.foot, footNow);
             solved[2] = child(Ft, solved[1], localOf(a, d.foot, aimAngles(a, d.foot, solved[1], lp.toe[s] - ankle, cur)));
         }
         const int bones[3] = {d.thigh, d.shin, d.foot};
-        for(int i = 0; i < 3; i++)
+        for (int i = 0; i < 3; i++)
         {
-            if(bones[i] < 0)
+            if (bones[i] < 0)
             {
                 continue;
             }
@@ -405,18 +408,18 @@ namespace
 {
 struct Recorder
 {
-    int mask{0};  // 1 ragdolls, 2 armed ones' drawn poses
-    int most{50}; // poses kept each
-    float every{0.5f};   // seconds between an entity's kept poses (armed)
-    float ragEvery{0.25f}; // ... (ragdolls: `every` when given, at least 0.25; more deaths in a set)
-    bool checkFull{false}; // vr_rig2_check recorded run once full (a test's definite end)
-    char only[32]{};       // poses kept from models whose name has this (empty: the first kept pose's model alone)
-    char model[64]{};      // ... the model the first was kept from (the check's)
-    za::Vector<Pose> poses[2];
+    int   mask{0};          // 1 ragdolls, 2 armed ones' drawn poses
+    int   most{50};         // poses kept each
+    float every{0.5f};      // seconds between an entity's kept poses (armed)
+    float ragEvery{0.25f};  // ... (ragdolls: `every` when given, at least 0.25; more deaths in a set)
+    bool  checkFull{false}; // vr_rig2_check recorded run once full (a test's definite end)
+    char  only[32]{};       // poses kept from models whose name has this (empty: the first kept pose's model alone)
+    char  model[64]{};      // ... the model the first was kept from (the check's)
+    za::Vector<Pose>      poses[2];
     za::Vector<Stretches> stretches[2]; // (each pose's IK stretch: the armed ones')
-    za::Vector<int> lastEnt[2];
-    za::Vector<Pose> last[2];      // (each entity's last kept: a settled body not kept twice)
-    za::Vector<double> lastAt[2];
+    za::Vector<int>       lastEnt[2];
+    za::Vector<Pose>      last[2]; // (each entity's last kept: a settled body not kept twice)
+    za::Vector<double>    lastAt[2];
 };
 Recorder recorder;
 
@@ -424,10 +427,10 @@ Recorder recorder;
 [[nodiscard]] Pose poseOf(const Rig& a, const rigpose::Rigid* F)
 {
     Pose p = restPose(a);
-    for(int b = 0; b < a.numBones; b++)
+    for (int b = 0; b < a.numBones; b++)
     {
         const int par = a.bones[b].parent;
-        if(par >= 0 && (a.bones[b].joint == Joint::Ball || a.bones[b].joint == Joint::Hinge))
+        if (par >= 0 && (a.bones[b].joint == Joint::Ball || a.bones[b].joint == Joint::Hinge))
         {
             p.a[b] = anglesOf(a, b, glm::normalize(glm::inverse(F[par].rot) * F[b].rot));
         }
@@ -437,38 +440,40 @@ Recorder recorder;
 
 void keep(int set, int ent, const Rig& a, const rigpose::Rigid* F, double now, double every, const Stretches* st = nullptr)
 {
-    if(!(recorder.mask & (1 << set)) || static_cast<int>(recorder.poses[set].size()) >= recorder.most)
+    if (!(recorder.mask & (1 << set)) || static_cast<int>(recorder.poses[set].size()) >= recorder.most)
     {
         return;
     }
     // (one rig's poses: the grunt's and the enforcer's joints are named alike but turn from other rest poses)
-    if(recorder.only[0] ? !ZA_STRSTR(a.model.cStr(), recorder.only) : recorder.model[0] && ZA_STRCMP(a.model.cStr(), recorder.model) != 0)
+    if (recorder.only[0] ? !ZA_STRSTR(a.model.cStr(), recorder.only)
+                         : recorder.model[0] && ZA_STRCMP(a.model.cStr(), recorder.model) != 0)
     {
         return;
     }
-    if(!recorder.model[0])
+    if (!recorder.model[0])
     {
         q_strlcpy(recorder.model, a.model.cStr(), sizeof(recorder.model));
     }
     int at = -1;
-    for(za::SizeT i = 0; i < recorder.lastEnt[set].size(); i++)
+    for (za::SizeT i = 0; i < recorder.lastEnt[set].size(); i++)
     {
         at = recorder.lastEnt[set][i] == ent ? static_cast<int>(i) : at;
     }
-    if(at >= 0 && now - recorder.lastAt[set][static_cast<za::SizeT>(at)] < every && now >= recorder.lastAt[set][static_cast<za::SizeT>(at)])
+    if (at >= 0 && now - recorder.lastAt[set][static_cast<za::SizeT>(at)] < every &&
+        now >= recorder.lastAt[set][static_cast<za::SizeT>(at)])
     {
         return;
     }
     const Pose p = poseOf(a, F);
-    if(at >= 0)
+    if (at >= 0)
     {
         float moved = 0.f;
-        for(int b = 0; b < a.numBones; b++)
+        for (int b = 0; b < a.numBones; b++)
         {
             moved = za::max(moved, glm::length(p.a[b] - recorder.last[set][static_cast<za::SizeT>(at)].a[b]));
         }
         recorder.lastAt[set][static_cast<za::SizeT>(at)] = now;
-        if(moved < 3.f)
+        if (moved < 3.f)
         {
             return; // (lying still)
         }
@@ -482,13 +487,14 @@ void keep(int set, int ent, const Rig& a, const rigpose::Rigid* F, double now, d
     }
     recorder.poses[set].pushBack(p);
     recorder.stretches[set].pushBack(st ? *st : Stretches{});
-    if(static_cast<int>(recorder.poses[set].size()) == recorder.most)
+    if (static_cast<int>(recorder.poses[set].size()) == recorder.most)
     {
         Con_Printf("rig2 record: %d %s poses kept (all asked for)\n", recorder.most, set == 0 ? "ragdoll" : "armed");
-        if(recorder.checkFull)
+        if (recorder.checkFull)
         {
             recorder.checkFull = false;
-            Cbuf_AddText(va("vr_rig2_arms;vr_rig2_check %s 0 recorded\n", recorder.model)); // (the rig the first pose came from)
+            Cbuf_AddText(
+                va("vr_rig2_arms;vr_rig2_check %s 0 recorded\n", recorder.model)); // (the rig the first pose came from)
         }
     }
 }
@@ -496,17 +502,17 @@ void keep(int set, int ent, const Rig& a, const rigpose::Rigid* F, double now, d
 
 void notePublished(int num, const ragdoll::Rig& rig, int bodies, const glm::quat* rot)
 {
-    if(!(recorder.mask & 1) || !rig.authored || bodies < rig.numBones - 1)
+    if (!(recorder.mask & 1) || !rig.authored || bodies < rig.numBones - 1)
     {
         return;
     }
     const Rig* a = rigFor(rig.model);
-    if(!a || a->numBones != rig.numBones)
+    if (!a || a->numBones != rig.numBones)
     {
         return;
     }
     rigpose::Rigid F[maxBones];
-    for(int b = 0; b < rig.numBones; b++)
+    for (int b = 0; b < rig.numBones; b++)
     {
         F[b].rot = b < bodies ? rot[b] : rot[0];
     }
@@ -526,17 +532,17 @@ const za::Vector<Stretches>& recordedStretches(int set)
 void record_f()
 {
     const char* what = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
-    if(!ZA_STRCMP(what, "ragdoll") || !ZA_STRCMP(what, "armed") || !ZA_STRCMP(what, "all"))
+    if (!ZA_STRCMP(what, "ragdoll") || !ZA_STRCMP(what, "armed") || !ZA_STRCMP(what, "all"))
     {
-        recorder.mask = !ZA_STRCMP(what, "ragdoll") ? 1 : !ZA_STRCMP(what, "armed") ? 2 : 3;
-        recorder.most = Cmd_Argc() > 2 ? za::max(atoi(Cmd_Argv(2)), 1) : 50;
-        recorder.every = Cmd_Argc() > 3 ? za::max(static_cast<float>(atof(Cmd_Argv(3))), 0.05f) : 0.5f;
-        recorder.ragEvery = Cmd_Argc() > 3 ? za::max(recorder.every, 0.25f) : 0.25f;
+        recorder.mask      = !ZA_STRCMP(what, "ragdoll") ? 1 : !ZA_STRCMP(what, "armed") ? 2 : 3;
+        recorder.most      = Cmd_Argc() > 2 ? za::max(atoi(Cmd_Argv(2)), 1) : 50;
+        recorder.every     = Cmd_Argc() > 3 ? za::max(static_cast<float>(atof(Cmd_Argv(3))), 0.05f) : 0.5f;
+        recorder.ragEvery  = Cmd_Argc() > 3 ? za::max(recorder.every, 0.25f) : 0.25f;
         recorder.checkFull = false;
-        recorder.only[0] = 0;
-        for(int i = 4; i < Cmd_Argc(); i++)
+        recorder.only[0]   = 0;
+        for (int i = 4; i < Cmd_Argc(); i++)
         {
-            if(!ZA_STRCMP(Cmd_Argv(i), "check"))
+            if (!ZA_STRCMP(Cmd_Argv(i), "check"))
             {
                 recorder.checkFull = true;
             }
@@ -546,28 +552,34 @@ void record_f()
             }
         }
     }
-    else if(!ZA_STRCMP(what, "off"))
+    else if (!ZA_STRCMP(what, "off"))
     {
         recorder.mask = 0;
     }
-    else if(!ZA_STRCMP(what, "clear"))
+    else if (!ZA_STRCMP(what, "clear"))
     {
         const int mask = recorder.mask, most = recorder.most;
-        char only[sizeof(recorder.only)];
+        char      only[sizeof(recorder.only)];
         q_strlcpy(only, recorder.only, sizeof(only));
-        recorder = Recorder{};
+        recorder      = Recorder{};
         recorder.mask = mask;
         recorder.most = most;
         q_strlcpy(recorder.only, only, sizeof(recorder.only));
     }
-    else if(*what)
+    else if (*what)
     {
-        Con_Printf("vr_rig2_record [ragdoll|armed|all [most [every [check] [model]]]|off|clear]: poses from the game for "
-                   "vr_rig2_check's \"recorded\" (one rig's: models named with `model`, else the first pose's model)\n");
+        Con_Printf(
+            "vr_rig2_record [ragdoll|armed|all [most [every [check] [model]]]|off|clear]: poses from the game for "
+            "vr_rig2_check's \"recorded\" (one rig's: models named with `model`, else the first pose's model)\n");
     }
     Con_Printf("rig2 record: %s; %d ragdoll poses, %d armed poses kept (at most %d each)\n",
-        recorder.mask == 0 ? "off" : recorder.mask == 1 ? "ragdolls" : recorder.mask == 2 ? "armed" : "both",
-        static_cast<int>(recorder.poses[0].size()), static_cast<int>(recorder.poses[1].size()), recorder.most);
+               recorder.mask == 0   ? "off"
+               : recorder.mask == 1 ? "ragdolls"
+               : recorder.mask == 2 ? "armed"
+                                    : "both",
+               static_cast<int>(recorder.poses[0].size()),
+               static_cast<int>(recorder.poses[1].size()),
+               recorder.most);
 }
 
 // ---- Live ----
@@ -576,11 +588,11 @@ void record_f()
 void posedBetween(const ragdoll::Rig& rig, int pose1, int pose2, float blend, rigpose::Rigid* out)
 {
     const float t = pose1 == pose2 ? 0.f : za::clamp(blend, 0.f, 1.f);
-    for(int b = 0; b < rig.numBones; b++)
+    for (int b = 0; b < rig.numBones; b++)
     {
         const ragdoll::Bone& bone = rig.bones[b];
         const rigpose::Rigid k1 = rigpose::key(rig, pose1, b), k2 = rigpose::key(rig, pose2, b);
-        if(bone.parent < 0 || bone.parent >= b || bone.joint == ragdoll::Joint::Loose)
+        if (bone.parent < 0 || bone.parent >= b || bone.joint == ragdoll::Joint::Loose)
         {
             out[b].rot = glm::normalize(glm::slerp(k1.rot, k2.rot, t));
             out[b].pos = glm::mix(k1.pos, k2.pos, t);
@@ -596,14 +608,19 @@ void posedBetween(const ragdoll::Rig& rig, int pose1, int pose2, float blend, ri
     }
 }
 
-void posedSmooth(const entity_t* e, const aliashdr_t* hdr, const ragdoll::Rig& rig, int pose1, int pose2, float blend,
-    rigpose::Rigid* out)
+void posedSmooth(const entity_t*     e,
+                 const aliashdr_t*   hdr,
+                 const ragdoll::Rig& rig,
+                 int                 pose1,
+                 int                 pose2,
+                 float               blend,
+                 rigpose::Rigid*     out)
 {
     // (r_lerpmodels 3: its bones along the animation smoothing's spline through four poses, each bone's turn about its
     // joint carried by its parent: rigpose::along, the old path's limbs; else between the lerp's two)
-    int poses[4];
+    int             poses[4];
     rigpose::Spline s;
-    if(animsmooth::splineOf(e, hdr, pose1, pose2, blend, poses, s.w, s.rot))
+    if (animsmooth::splineOf(e, hdr, pose1, pose2, blend, poses, s.w, s.rot))
     {
         rigpose::along(rig, poses, s, 0u, out);
         liveSplined++;
@@ -619,37 +636,37 @@ namespace
 // more), by entity number.
 struct LerpNow
 {
-    int frame{-1};
-    int pose1{0}, pose2{0};
+    int   frame{-1};
+    int   pose1{0}, pose2{0};
     float blend{0.f};
 };
 za::Vector<LerpNow> lerps;
-za::Vector<int> armedAt; // (by entity number: the frame liveArmed last drew it; vr_rig2_motion_test)
+za::Vector<int>     armedAt; // (by entity number: the frame liveArmed last drew it; vr_rig2_motion_test)
 
 // R_SetupAliasFrame's lerp, read (hitreact.cpp drawnPoses').
 void lerpOf(const entity_t* e, const aliashdr_t* hdr, int& pose1, int& pose2, float& blend)
 {
     const int num = static_cast<int>(e - cl_entities);
-    if(num >= 0 && num < static_cast<int>(lerps.size()) && lerps[static_cast<za::SizeT>(num)].frame >= host_framecount - 1)
+    if (num >= 0 && num < static_cast<int>(lerps.size()) && lerps[static_cast<za::SizeT>(num)].frame >= host_framecount - 1)
     {
         const LerpNow& l = lerps[static_cast<za::SizeT>(num)];
-        pose1 = l.pose1;
-        pose2 = l.pose2;
-        blend = l.blend;
+        pose1            = l.pose1;
+        pose2            = l.pose2;
+        blend            = l.blend;
         return;
     }
-    const int frame = (e->frame >= 0 && e->frame < hdr->numframes) ? e->frame : 0;
-    int posenum = hdr->frames[frame].firstpose;
-    if(hdr->frames[frame].numposes > 1)
+    const int frame   = (e->frame >= 0 && e->frame < hdr->numframes) ? e->frame : 0;
+    int       posenum = hdr->frames[frame].firstpose;
+    if (hdr->frames[frame].numposes > 1)
     {
         posenum += static_cast<int>(cl.time / hdr->frames[frame].interval) % hdr->frames[frame].numposes;
     }
     const bool valid = e->currentpose >= 0 && e->currentpose < hdr->numposes && e->previouspose >= 0 &&
                        e->previouspose < hdr->numposes;
-    if(!valid || e->currentpose != posenum || !r_lerpmodels.value)
+    if (!valid || e->currentpose != posenum || !r_lerpmodels.value)
     {
         pose1 = pose2 = valid ? e->currentpose : posenum;
-        blend = 0.f;
+        blend         = 0.f;
         return;
     }
     pose1 = e->previouspose;
@@ -659,9 +676,9 @@ void lerpOf(const entity_t* e, const aliashdr_t* hdr, int& pose1, int& pose2, fl
 
 [[nodiscard]] za::U32 hiddenOf(const ragdoll::Rig& rig, int pose1, int pose2, float blend)
 {
-    za::U32 hidden = 0;
-    const int pose = blend < 0.5f ? pose1 : pose2;
-    for(int b = 0; b < rig.numBones; b++)
+    za::U32   hidden = 0;
+    const int pose   = blend < 0.5f ? pose1 : pose2;
+    for (int b = 0; b < rig.numBones; b++)
     {
         hidden |= ragdoll::collapsed(rig, pose, b) ? 1u << b : 0u;
     }
@@ -669,42 +686,49 @@ void lerpOf(const entity_t* e, const aliashdr_t* hdr, int& pose1, int& pose2, fl
 }
 } // namespace
 
-void liveArmed(const entity_t* e, const ragdoll::Rig& rig, const rigpose::Rigid* posed, const rigpose::Rigid* kick,
-    agarms::Placed& placed, int pose1, int pose2, float blend, bool keyedArms)
+void liveArmed(const entity_t*       e,
+               const ragdoll::Rig&   rig,
+               const rigpose::Rigid* posed,
+               const rigpose::Rigid* kick,
+               agarms::Placed&       placed,
+               int                   pose1,
+               int                   pose2,
+               float                 blend,
+               bool                  keyedArms)
 {
     const Rig* a = rigFor(rig.model);
-    if(!a || a->numBones != rig.numBones || !e || e->model != rig.model)
+    if (!a || a->numBones != rig.numBones || !e || e->model != rig.model)
     {
         return;
     }
     rigpose::Rigid F[maxBones];
-    for(int b = 0; b < rig.numBones; b++)
+    for (int b = 0; b < rig.numBones; b++)
     {
         F[b] = kick ? compose(kick[b], posed[b]) : posed[b];
     }
     const int num = static_cast<int>(e - cl_entities);
-    if(static_cast<int>(armedAt.size()) <= num)
+    if (static_cast<int>(armedAt.size()) <= num)
     {
         armedAt.resize(static_cast<za::SizeT>(num + 1));
     }
     armedAt[static_cast<za::SizeT>(num)] = host_framecount;
     aglegs::Placed lp;
-    if(aglegs::placed(num, lp))
+    if (aglegs::placed(num, lp))
     {
         legsOnRig(*a, lp, F);
     }
     rigpose::Rigid corr[2];
-    Stretches stretches;
-    if(keyedArms)
+    Stretches      stretches;
+    if (keyedArms)
     {
         // The Rig Studio's arm keys (a sequence's Arms, an override track on an arm bone; vr_rigseq.cpp): the arm bones
         // as keyed (and drawn: `posed`), the weapons on the hands so (the right on the weapon bone, fixed to its hand).
         const Bones& k = bonesOf(*a);
-        for(int s = 0; s < 2; s++)
+        for (int s = 0; s < 2; s++)
         {
             const int hand = k.side[s].hand;
-            corr[s] = hand >= 0 ? compose(F[hand], inverse(placed.handM[s])) : rigpose::Rigid{};
-            if(s == 0 && hand >= 0 && k.weapon >= 0)
+            corr[s]        = hand >= 0 ? compose(F[hand], inverse(placed.handM[s])) : rigpose::Rigid{};
+            if (s == 0 && hand >= 0 && k.weapon >= 0)
             {
                 F[k.weapon] = F[hand];
             }
@@ -714,7 +738,7 @@ void liveArmed(const entity_t* e, const ragdoll::Rig& rig, const rigpose::Rigid*
     {
         armsOnRig(*a, placed, F, corr, &stretches);
     }
-    for(int s = 0; s < 2; s++)
+    for (int s = 0; s < 2; s++)
     {
         placed.weapon[s] = compose(corr[s], placed.weapon[s]);
     }
@@ -724,24 +748,26 @@ void liveArmed(const entity_t* e, const ragdoll::Rig& rig, const rigpose::Rigid*
 
 void advanceLerps()
 {
-    if(cls.state != ca_connected || !cl_entities)
+    if (cls.state != ca_connected || !cl_entities)
     {
         return;
     }
-    for(int i = 0; i < cl_numvisedicts; i++)
+    for (int i = 0; i < cl_numvisedicts; i++)
     {
         entity_t* e = cl_visedicts[i];
-        if(!e || !e->model || e->model->type != mod_alias || ZA_STRCHR(e->model->name, '#'))
+        if (!e || !e->model || e->model->type != mod_alias || ZA_STRCHR(e->model->name, '#'))
         {
             continue;
         }
-        const int num = static_cast<int>(e - cl_entities);
-        const ragdoll::Rig* rig = num > 0 && num < cl_max_edicts && num != cl.viewentity && !ragdoll::published(num) ? ragdoll::rigFor(e->model) : nullptr;
-        if(!rig || !rig->authored)
+        const int           num = static_cast<int>(e - cl_entities);
+        const ragdoll::Rig* rig = num > 0 && num < cl_max_edicts && num != cl.viewentity && !ragdoll::published(num)
+                                      ? ragdoll::rigFor(e->model)
+                                      : nullptr;
+        if (!rig || !rig->authored)
         {
             continue;
         }
-        if(static_cast<int>(lerps.size()) <= num)
+        if (static_cast<int>(lerps.size()) <= num)
         {
             lerps.resize(static_cast<za::SizeT>(num + 1));
         }
@@ -753,41 +779,41 @@ void advanceLerps()
 
 void liveAll()
 {
-    if(cls.state != ca_connected || !cl_entities)
+    if (cls.state != ca_connected || !cl_entities)
     {
         return;
     }
-    for(int i = 0; i < cl_numvisedicts; i++)
+    for (int i = 0; i < cl_numvisedicts; i++)
     {
         entity_t* e = cl_visedicts[i];
-        if(!e || !e->model || e->model->type != mod_alias || ZA_STRCHR(e->model->name, '#'))
+        if (!e || !e->model || e->model->type != mod_alias || ZA_STRCHR(e->model->name, '#'))
         {
             continue;
         }
         const int num = static_cast<int>(e - cl_entities);
-        if(num <= 0 || num >= cl_max_edicts || num == cl.viewentity || drawnNow(num) || ragdoll::published(num))
+        if (num <= 0 || num >= cl_max_edicts || num == cl.viewentity || drawnNow(num) || ragdoll::published(num))
         {
             continue;
         }
         const ragdoll::Rig* rig = ragdoll::rigFor(e->model);
         const auto* hdr = rig && rig->authored ? static_cast<const aliashdr_t*>(Mod_Extradata(e->model)) : nullptr;
-        if(!hdr || hdr->poseverttype != aliashdr_t::PV_QUAKE1 || rig->numPoses != hdr->numposes)
+        if (!hdr || hdr->poseverttype != aliashdr_t::PV_QUAKE1 || rig->numPoses != hdr->numposes)
         {
             continue;
         }
-        int pose1 = 0, pose2 = 0;
+        int   pose1 = 0, pose2 = 0;
         float blend = 0.f;
         lerpOf(e, hdr, pose1, pose2, blend);
         rigpose::Rigid posed[ragdoll::maxBones];
         posedSmooth(e, hdr, *rig, pose1, pose2, blend, posed);
-        if(rigseq::wants(e))
+        if (rigseq::wants(e))
         {
             // The Rig Studio's animations (its override tracks, QC's sequences: vr_rigseq.cpp) on the frame's bones,
             // under the hit reactions (as kickInstance lays them on the old rig).
             rigpose::Rigid F[ragdoll::maxBones];
-            if(rigseq::bones(e, *rig, hdr, pose1, pose2, blend, posed, F, nullptr))
+            if (rigseq::bones(e, *rig, hdr, pose1, pose2, blend, posed, F, nullptr))
             {
-                for(int b = 0; b < rig->numBones; b++)
+                for (int b = 0; b < rig->numBones; b++)
                 {
                     posed[b] = F[b];
                 }
@@ -795,7 +821,7 @@ void liveAll()
         }
         rigpose::Rigid kick[ragdoll::maxBones];
         const bool kicked = vr_hit_react.value == 1.f && hitreact::reacting(e) && hitreact::boneKicks(e, *rig, posed, kick);
-        for(int b = 0; kicked && b < rig->numBones; b++)
+        for (int b = 0; kicked && b < rig->numBones; b++)
         {
             posed[b] = compose(kick[b], posed[b]);
         }
@@ -805,79 +831,85 @@ void liveAll()
 
 // vr_rig2_frames [model]: the model's frames against the authored joints as the ragdoll has them (Box3D's frames): each
 // joint's worst swing past its cone and twist past its limit over all its frames, and the same in the rig's own angles
-// (anglesOf against clampAngles): the two must agree (the frames' conversion), and a frame far past a limit is a ragdoll
-// that snaps as it is made.
+// (anglesOf against clampAngles): the two must agree (the frames' conversion), and a frame far past a limit is a
+// ragdoll that snaps as it is made.
 void framesCheck_f()
 {
-    const char* name = Cmd_Argc() > 1 ? Cmd_Argv(1) : "progs/soldier.mdl";
-    qmodel_t* model = Mod_ForName(name, false);
-    const ragdoll::Rig* rig = model ? ragdoll::rigFor(model) : nullptr;
-    const Rig* a = model ? rigFor(model) : nullptr;
-    if(!rig || !rig->authored || !a)
+    const char*         name  = Cmd_Argc() > 1 ? Cmd_Argv(1) : "progs/soldier.mdl";
+    qmodel_t*           model = Mod_ForName(name, false);
+    const ragdoll::Rig* rig   = model ? ragdoll::rigFor(model) : nullptr;
+    const Rig*          a     = model ? rigFor(model) : nullptr;
+    if (!rig || !rig->authored || !a)
     {
         Con_Printf("rig2 frames: %s has no authored ragdoll rig\n", name);
         return;
     }
-    const auto swingTwist = [](const glm::quat& q, float& swingAz, float& swing, float& twist) {
-        const glm::quat r = q.w < 0.f ? -q : q;
-        twist = 2.f * za::atan2(r.z, r.w);
+    const auto swingTwist = [](const glm::quat& q, float& swingAz, float& swing, float& twist)
+    {
+        const glm::quat r  = q.w < 0.f ? -q : q;
+        twist              = 2.f * za::atan2(r.z, r.w);
         const glm::quat tw = glm::angleAxis(twist, glm::vec3{0.f, 0.f, 1.f});
-        const glm::quat s = glm::normalize(r * glm::inverse(tw));
-        const glm::vec3 z = s * glm::vec3{0.f, 0.f, 1.f};
-        swing = za::acos(za::clamp(z.z, -1.f, 1.f));
-        swingAz = za::atan2(z.y, z.x);
+        const glm::quat s  = glm::normalize(r * glm::inverse(tw));
+        const glm::vec3 z  = s * glm::vec3{0.f, 0.f, 1.f};
+        swing              = za::acos(za::clamp(z.z, -1.f, 1.f));
+        swingAz            = za::atan2(z.y, z.x);
     };
-    for(int b = 1; b < rig->numBones; b++)
+    for (int b = 1; b < rig->numBones; b++)
     {
         const ragdoll::Bone& bone = rig->bones[b];
-        if(!bone.framed || bone.parent < 0)
+        if (!bone.framed || bone.parent < 0)
         {
             continue;
         }
         float worstSwing = -1e9f, worstTwist = -1e9f, worstRig = 0.f;
-        int atSwing = 0, atTwist = 0;
-        for(int p = 0; p < rig->numPoses; p++)
+        int   atSwing = 0, atTwist = 0;
+        for (int p = 0; p < rig->numPoses; p++)
         {
             glm::quat rp, rb;
             glm::vec3 tp, tb;
             ragdoll::bonePose(*rig, p, bone.parent, rp, tp);
             ragdoll::bonePose(*rig, p, b, rb, tb);
             const glm::quat rel = glm::normalize(glm::inverse(rp) * rb);
-            const glm::quat j = glm::normalize(glm::inverse(bone.frameA) * rel * bone.frameB);
+            const glm::quat j   = glm::normalize(glm::inverse(bone.frameA) * rel * bone.frameB);
             const glm::vec3 ang = anglesOf(*a, b, rel);
-            worstRig = za::max(worstRig, glm::length(clampAngles(*a, b, ang) - ang));
-            if(bone.joint == ragdoll::Joint::Ball)
+            worstRig            = za::max(worstRig, glm::length(clampAngles(*a, b, ang) - ang));
+            if (bone.joint == ragdoll::Joint::Ball)
             {
                 float az, sw, tw;
                 swingTwist(j, az, sw, tw);
                 const float ca = bone.cone, cb = bone.coneY > 0.f ? bone.coneY : bone.cone;
                 const float c = za::cos(az), s = za::sin(az);
                 const float lim = ca * cb / za::max(za::sqrt((cb * c) * (cb * c) + (ca * s) * (ca * s)), 1e-6f);
-                if(sw - lim > worstSwing)
+                if (sw - lim > worstSwing)
                 {
                     worstSwing = sw - lim;
-                    atSwing = p;
+                    atSwing    = p;
                 }
-                if(za::abs(tw) - bone.twist > worstTwist)
+                if (za::abs(tw) - bone.twist > worstTwist)
                 {
                     worstTwist = za::abs(tw) - bone.twist;
-                    atTwist = p;
+                    atTwist    = p;
                 }
             }
             else
             {
-                const float tw = 2.f * za::atan2(j.z, j.w);
+                const float tw   = 2.f * za::atan2(j.z, j.w);
                 const float past = za::max(bone.lower - tw, tw - bone.upper);
-                if(past > worstSwing)
+                if (past > worstSwing)
                 {
                     worstSwing = past;
-                    atSwing = p;
+                    atSwing    = p;
                 }
             }
         }
         Con_Printf("rig2 frames: %-11s worst %s %+6.1f deg (pose %d), twist %+6.1f (pose %d); the rig's angles past by %.1f\n",
-            bone.name, bone.joint == ragdoll::Joint::Ball ? "swing past its cone" : "hinge past its range", worstSwing / 0.0174533f,
-            atSwing, bone.joint == ragdoll::Joint::Ball ? worstTwist / 0.0174533f : 0.f, atTwist, worstRig);
+                   bone.name,
+                   bone.joint == ragdoll::Joint::Ball ? "swing past its cone" : "hinge past its range",
+                   worstSwing / 0.0174533f,
+                   atSwing,
+                   bone.joint == ragdoll::Joint::Ball ? worstTwist / 0.0174533f : 0.f,
+                   atTwist,
+                   worstRig);
     }
 }
 
@@ -887,119 +919,136 @@ void framesCheck_f()
 void liveCheck_f()
 {
     int n = 0;
-    for(int i = 1; i < cl.num_entities; i++)
+    for (int i = 1; i < cl.num_entities; i++)
     {
         entity_t copy;
-        if(!unswapped(i, copy))
+        if (!unswapped(i, copy))
         {
             continue;
         }
-        const entity_t* e = &copy;
-        const int num = i;
-        if(!e->model || e->model->type != mod_alias || ZA_STRCHR(e->model->name, '#'))
+        const entity_t* e   = &copy;
+        const int       num = i;
+        if (!e->model || e->model->type != mod_alias || ZA_STRCHR(e->model->name, '#'))
         {
             continue;
         }
         const ragdoll::Rig* rig = ragdoll::rigFor(e->model);
         const auto* hdr = rig && rig->authored ? static_cast<const aliashdr_t*>(Mod_Extradata(e->model)) : nullptr;
-        if(!hdr)
+        if (!hdr)
         {
-            if(rig)
+            if (rig)
             {
-                Con_Printf("rig2 live: ent %d %s on its derived rig (an authored one %s)\n", num, e->model->name,
-                    rigFor(e->model) ? "read" : "none");
+                Con_Printf("rig2 live: ent %d %s on its derived rig (an authored one %s)\n",
+                           num,
+                           e->model->name,
+                           rigFor(e->model) ? "read" : "none");
                 n++;
             }
             continue;
         }
         rigpose::Rigid F[maxBones];
-        bool ok = true;
-        for(int b = 0; b < rig->numBones; b++)
+        bool           ok = true;
+        for (int b = 0; b < rig->numBones; b++)
         {
             ok = ok && drawnBone(num, b, F[b].rot, F[b].pos);
         }
-        if(!ok)
+        if (!ok)
         {
-            Con_Printf("rig2 live: ent %d %s (frame %d) not drawn on the authored rig lately (drawn now %d)\n", num,
-                e->model->name, e->frame, drawnNow(num) ? 1 : 0);
+            Con_Printf("rig2 live: ent %d %s (frame %d) not drawn on the authored rig lately (drawn now %d)\n",
+                       num,
+                       e->model->name,
+                       e->frame,
+                       drawnNow(num) ? 1 : 0);
             n++;
             continue;
         }
-        int pose1 = 0, pose2 = 0;
+        int   pose1 = 0, pose2 = 0;
         float blend = 0.f;
         lerpOf(e, hdr, pose1, pose2, blend);
         const za::U32 hidden = hiddenOf(*rig, pose1, pose2, blend);
-        const auto* tv = reinterpret_cast<const trivertx_t*>(reinterpret_cast<const byte*>(hdr) + hdr->vertexes);
-        const auto at = [&](int pose, int v) {
+        const auto*   tv     = reinterpret_cast<const trivertx_t*>(reinterpret_cast<const byte*>(hdr) + hdr->vertexes);
+        const auto    at     = [&](int pose, int v)
+        {
             const trivertx_t& t = tv[pose * hdr->numverts + v];
-            return glm::vec3{t.v[0] * hdr->scale[0] + hdr->scale_origin[0], t.v[1] * hdr->scale[1] + hdr->scale_origin[1],
-                t.v[2] * hdr->scale[2] + hdr->scale_origin[2]};
+            return glm::vec3{t.v[0] * hdr->scale[0] + hdr->scale_origin[0],
+                             t.v[1] * hdr->scale[1] + hdr->scale_origin[1],
+                             t.v[2] * hdr->scale[2] + hdr->scale_origin[2]};
         };
-        double sum = 0.0;
-        float most = 0.f;
-        int worst = 0, count = 0;
-        for(int v = 0; v < rig->numVerts && v < static_cast<int>(rig->weights.size()); v++)
+        double sum   = 0.0;
+        float  most  = 0.f;
+        int    worst = 0, count = 0;
+        for (int v = 0; v < rig->numVerts && v < static_cast<int>(rig->weights.size()); v++)
         {
             const ragdoll::VertWeights& w = rig->weights[static_cast<za::SizeT>(v)];
-            if((hidden >> w.bone[0]) & 1u)
+            if ((hidden >> w.bone[0]) & 1u)
             {
                 continue;
             }
             glm::vec3 q{0.f};
-            for(int k = 0; k < w.n; k++)
+            for (int k = 0; k < w.n; k++)
             {
                 q += w.w[k] * rigpose::apply(F[w.bone[k]], at(0, v));
             }
             const glm::vec3 want = glm::mix(at(pose1, v), at(pose2, v), pose1 == pose2 ? 0.f : blend);
-            const float d = glm::length(q - want);
+            const float     d    = glm::length(q - want);
             sum += static_cast<double>(d * d);
             worst = d > most ? v : worst;
-            most = za::max(most, d);
+            most  = za::max(most, d);
             count++;
         }
-        Con_Printf("rig2 live: ent %d %s frame %d (poses %d..%d at %.2f): drawn %.2f units rms off its frames, %.2f at most "
-                   "(vertex %d, on %s)\n",
-            num, e->model->name, e->frame, pose1, pose2, blend, za::sqrt(sum / za::max(count, 1)), most, worst,
+        Con_Printf(
+            "rig2 live: ent %d %s frame %d (poses %d..%d at %.2f): drawn %.2f units rms off its frames, %.2f at most "
+            "(vertex %d, on %s)\n",
+            num,
+            e->model->name,
+            e->frame,
+            pose1,
+            pose2,
+            blend,
+            za::sqrt(sum / za::max(count, 1)),
+            most,
+            worst,
             rig->bones[rig->weights[static_cast<za::SizeT>(worst)].bone[0]].name);
         n++;
     }
-    if(!n)
+    if (!n)
     {
         Con_Printf("rig2 live: nothing drawn on the authored rig now\n");
     }
-    Con_Printf("rig2 live: %d drawings along r_lerpmodels 3's spline, %d between two poses since the last check\n", liveSplined,
-        liveBlended);
+    Con_Printf("rig2 live: %d drawings along r_lerpmodels 3's spline, %d between two poses since the last check\n",
+               liveSplined,
+               liveBlended);
     liveSplined = liveBlended = 0;
 }
 
-// vr_rig2_parts: each ragdoll on an authored rig, each part's middle as drawn (world units) and how far its joint is from
-// its parent's (a joint pulled apart: an unstable ragdoll).
+// vr_rig2_parts: each ragdoll on an authored rig, each part's middle as drawn (world units) and how far its joint is
+// from its parent's (a joint pulled apart: an unstable ragdoll).
 void partsReport_f()
 {
-    for(int num = 1; num < cl.num_entities; num++)
+    for (int num = 1; num < cl.num_entities; num++)
     {
-        glm::quat r0;
-        glm::vec3 p0;
-        float scale = 1.f;
-        const ragdoll::Rig* rig = nullptr;
-        if(!ragdoll::drawnPart(num, 0, r0, p0, scale, &rig) || !rig || !rig->authored)
+        glm::quat           r0;
+        glm::vec3           p0;
+        float               scale = 1.f;
+        const ragdoll::Rig* rig   = nullptr;
+        if (!ragdoll::drawnPart(num, 0, r0, p0, scale, &rig) || !rig || !rig->authored)
         {
             continue;
         }
         Con_Printf("rig2 parts: ent %d\n", num);
-        for(int b = 0; b < rig->numBones; b++)
+        for (int b = 0; b < rig->numBones; b++)
         {
             glm::quat r, rp;
             glm::vec3 p, pp;
-            float s = 1.f;
-            if(!ragdoll::drawnPart(num, b, r, p, s))
+            float     s = 1.f;
+            if (!ragdoll::drawnPart(num, b, r, p, s))
             {
                 continue;
             }
             const ragdoll::Bone& bone = rig->bones[b];
-            const glm::vec3 mid = r * ((bone.pivot + bone.end) * 0.5f * s) + p;
-            float gap = 0.f;
-            if(bone.parent >= 0 && ragdoll::drawnPart(num, bone.parent, rp, pp, s))
+            const glm::vec3      mid  = r * ((bone.pivot + bone.end) * 0.5f * s) + p;
+            float                gap  = 0.f;
+            if (bone.parent >= 0 && ragdoll::drawnPart(num, bone.parent, rp, pp, s))
             {
                 gap = glm::length((r * (bone.pivot * s) + p) - (rp * (bone.pivot * s) + pp));
             }
@@ -1011,13 +1060,30 @@ void partsReport_f()
 void armsReport_f()
 {
     const ArmStats& t = armStats;
-    const float n = static_cast<float>(za::max(t.n, 1));
-    Con_Printf("rig2 arms: %d arms laid; hand off its solve %.2f mean, %.2f most (units); grip turned %.1f mean, %.1f most "
-               "(deg); elbow off %.2f mean, %.2f most (units); limits held %.1f mean, %.1f most (deg)\n",
-        t.n, t.handOff / n, t.handOffMost, t.gripTurn / n, t.gripTurnMost, t.elbowOff / n, t.elbowOffMost, t.held / n, t.heldMost);
-    Con_Printf("rig2 arms: limits held per joint (mean / most, deg): clavicle %.1f / %.1f, shoulder %.1f / %.1f, elbow %.1f / %.1f, "
-               "wrist %.1f / %.1f\n",
-        t.part[0] / n, t.partMost[0], t.part[1] / n, t.partMost[1], t.part[2] / n, t.partMost[2], t.part[3] / n, t.partMost[3]);
+    const float     n = static_cast<float>(za::max(t.n, 1));
+    Con_Printf(
+        "rig2 arms: %d arms laid; hand off its solve %.2f mean, %.2f most (units); grip turned %.1f mean, %.1f most "
+        "(deg); elbow off %.2f mean, %.2f most (units); limits held %.1f mean, %.1f most (deg)\n",
+        t.n,
+        t.handOff / n,
+        t.handOffMost,
+        t.gripTurn / n,
+        t.gripTurnMost,
+        t.elbowOff / n,
+        t.elbowOffMost,
+        t.held / n,
+        t.heldMost);
+    Con_Printf(
+        "rig2 arms: limits held per joint (mean / most, deg): clavicle %.1f / %.1f, shoulder %.1f / %.1f, elbow %.1f / %.1f, "
+        "wrist %.1f / %.1f\n",
+        t.part[0] / n,
+        t.partMost[0],
+        t.part[1] / n,
+        t.partMost[1],
+        t.part[2] / n,
+        t.partMost[2],
+        t.part[3] / n,
+        t.partMost[3]);
     armStats = ArmStats{};
 }
 
@@ -1027,13 +1093,13 @@ namespace
 {
 struct AnimKept
 {
-    int ent{0};
+    int            ent{0};
     rigpose::Rigid local[maxBones];
 };
 struct AnimCheck
 {
     za::Vector<AnimKept> kept;
-    int passed{0}, failed{0};
+    int                  passed{0}, failed{0};
 };
 AnimCheck animCheck;
 
@@ -1041,17 +1107,17 @@ AnimCheck animCheck;
 bool drawnLocals(int num, const ragdoll::Rig& rig, rigpose::Rigid* out)
 {
     rigpose::Rigid F[maxBones];
-    for(int b = 0; b < rig.numBones; b++)
+    for (int b = 0; b < rig.numBones; b++)
     {
-        if(!drawnBone(num, b, F[b].rot, F[b].pos))
+        if (!drawnBone(num, b, F[b].rot, F[b].pos))
         {
             return false;
         }
     }
-    for(int b = 0; b < rig.numBones; b++)
+    for (int b = 0; b < rig.numBones; b++)
     {
         const int p = rig.bones[b].parent;
-        out[b] = (p >= 0 && p < b) ? compose(inverse(F[p]), F[b]) : F[b];
+        out[b]      = (p >= 0 && p < b) ? compose(inverse(F[p]), F[b]) : F[b];
     }
     return true;
 }
@@ -1069,50 +1135,50 @@ void animResult(bool ok, const char* what)
 // "rstest" (10 frames at 10 fps, events "fire" at 3 and "footstep" at 7).
 void animFixture(const char* kind, const char* modelName)
 {
-    qmodel_t* model = Mod_ForName(modelName, false);
-    const ragdoll::Rig* rig = model ? ragdoll::rigFor(model) : nullptr;
-    if(!rig)
+    qmodel_t*           model = Mod_ForName(modelName, false);
+    const ragdoll::Rig* rig   = model ? ragdoll::rigFor(model) : nullptr;
+    if (!rig)
     {
         Con_Printf("rig2anim fixture: FAIL: no rig for %s\n", modelName);
         return;
     }
-    if(!ZA_STRCMP(kind, "off"))
+    if (!ZA_STRCMP(kind, "off"))
     {
         rigdata::reload(model);
         Con_Printf("rig2anim fixture: %s read from its files again\n", modelName);
         return;
     }
     const rigdata::ModelData* had = rigdata::of(model);
-    rigdata::ModelData m = had ? *had : rigdata::ModelData{};
-    if(!had)
+    rigdata::ModelData        m   = had ? *had : rigdata::ModelData{};
+    if (!had)
     {
         char base[64];
         rigdata::filesBase(model->name, base, sizeof(base), &m.sharedFrom); // (an authored rig's: shared poses)
-        m.model = model->name;
-        m.base = base;
+        m.model    = model->name;
+        m.base     = base;
         m.authored = rig->authored;
     }
-    for(int b = 0; b < rig->numBones; b++)
+    for (int b = 0; b < rig->numBones; b++)
     {
-        if(m.boneName[b].empty())
+        if (m.boneName[b].empty())
         {
             m.boneName[b] = rig->bones[b].name;
         }
     }
-    if(!ZA_STRCMP(kind, "seq"))
+    if (!ZA_STRCMP(kind, "seq"))
     {
-        for(za::SizeT i = 0; i < m.seqs.size(); i++)
+        for (za::SizeT i = 0; i < m.seqs.size(); i++)
         {
-            if(!q_strcasecmp(m.seqs[i].name.cStr(), "rstest"))
+            if (!q_strcasecmp(m.seqs[i].name.cStr(), "rstest"))
             {
                 m.seqs.erase(m.seqs.begin() + static_cast<za::PtrDiffT>(i));
                 break;
             }
         }
         rigdata::Sequence s;
-        s.name = "rstest";
+        s.name   = "rstest";
         s.length = 10;
-        s.fps = 10.f;
+        s.fps    = 10.f;
         s.events.pushBack(rigdata::Event{3, za::String{"fire"}});
         s.events.pushBack(rigdata::Event{7, za::String{"footstep"}});
         m.seqs.pushBack(ZA_MOVE(s));
@@ -1120,12 +1186,12 @@ void animFixture(const char* kind, const char* modelName)
         Con_Printf("rig2anim fixture: %s: sequence rstest (10 frames at 10 fps; fire 3, footstep 7)\n", modelName);
         return;
     }
-    if(ZA_STRCMP(kind, "keys"))
+    if (ZA_STRCMP(kind, "keys"))
     {
         Con_Printf("usage: vr_rig2anim_check fixture keys|seq|off [model]\n");
         return;
     }
-    if(!rig->authored)
+    if (!rig->authored)
     {
         Con_Printf("rig2anim fixture: FAIL: %s is not on the authored rig (vr_rig2 1)\n", modelName);
         return;
@@ -1133,44 +1199,46 @@ void animFixture(const char* kind, const char* modelName)
     struct FixKey
     {
         const char* bone;
-        float frame;
-        glm::vec3 rot;
+        float       frame;
+        glm::vec3   rot;
     };
-    static constexpr FixKey fixKeys[] = {{"chest", 3.f, {0.f, 15.f, 0.f}}, {"chest", 7.f, {10.f, 0.f, 0.f}},
-                                         {"upperarm_r", 3.f, {0.f, -30.f, 20.f}}, {"upperarm_r", 7.f, {0.f, 20.f, 0.f}}};
-    rigdata::AnimOverride o;
+    static constexpr FixKey fixKeys[] = {{"chest", 3.f, {0.f, 15.f, 0.f}},
+                                         {"chest", 7.f, {10.f, 0.f, 0.f}},
+                                         {"upperarm_r", 3.f, {0.f, -30.f, 20.f}},
+                                         {"upperarm_r", 7.f, {0.f, 20.f, 0.f}}};
+    rigdata::AnimOverride   o;
     o.anim = "load";
-    for(const FixKey& k : fixKeys)
+    for (const FixKey& k : fixKeys)
     {
         int b = -1;
-        for(int i = 0; i < rig->numBones; i++)
+        for (int i = 0; i < rig->numBones; i++)
         {
             b = !q_strcasecmp(rig->bones[i].name, k.bone) ? i : b;
         }
-        if(b < 0)
+        if (b < 0)
         {
             Con_Printf("rig2anim fixture: FAIL: no bone %s\n", k.bone);
             return;
         }
         rigdata::Track* t = nullptr;
-        for(rigdata::Track& tr : o.tracks)
+        for (rigdata::Track& tr : o.tracks)
         {
             t = tr.bone == b ? &tr : t;
         }
-        if(!t)
+        if (!t)
         {
             o.tracks.pushBack(rigdata::Track{});
-            t = &o.tracks.back();
+            t       = &o.tracks.back();
             t->bone = b;
         }
         rigdata::Key key;
-        key.frame = k.frame;
+        key.frame     = k.frame;
         key.value.rot = k.rot;
         t->keys.pushBack(key);
     }
-    for(za::SizeT i = 0; i < m.overrides.size(); i++)
+    for (za::SizeT i = 0; i < m.overrides.size(); i++)
     {
-        if(!q_strcasecmp(m.overrides[i].anim.cStr(), "load"))
+        if (!q_strcasecmp(m.overrides[i].anim.cStr(), "load"))
         {
             m.overrides.erase(m.overrides.begin() + static_cast<za::PtrDiffT>(i));
             break;
@@ -1196,16 +1264,16 @@ void animCheck_f()
 {
     // vr_rig2anim_check keep | <animation> <frame> | end: each live one on the authored rig with an override of that
     // animation: `keep` its bones as drawn now (the keys off: vr_rigseq 0); then (the keys on, it held at that frame of
-    // the animation) each keyed bone drawn as its key has it: an arm's local (its arm handed to the keys) the frame's with
-    // the key on it, held within its joint's limits; another's the kept local with the key on it (the upper body's hold
-    // under it). `end`: the total.
-    if(Cmd_Argc() < 2)
+    // the animation) each keyed bone drawn as its key has it: an arm's local (its arm handed to the keys) the frame's
+    // with the key on it, held within its joint's limits; another's the kept local with the key on it (the upper body's
+    // hold under it). `end`: the total.
+    if (Cmd_Argc() < 2)
     {
         Con_Printf("usage: vr_rig2anim_check keep | <animation> <frame> | end\n");
         return;
     }
     const char* what = Cmd_Argv(1);
-    if(!ZA_STRCMP(what, "end"))
+    if (!ZA_STRCMP(what, "end"))
     {
         qvr::testkit::verdict("rig2anim check", animCheck.passed, animCheck.failed);
         Cvar_SetValueQuick(&vr_rig2anim_check_passed, static_cast<float>(animCheck.passed)); // (QC's test reads them)
@@ -1213,51 +1281,51 @@ void animCheck_f()
         animCheck = AnimCheck{};
         return;
     }
-    if(!ZA_STRCMP(what, "fixture"))
+    if (!ZA_STRCMP(what, "fixture"))
     {
         animFixture(Cmd_Argc() > 2 ? Cmd_Argv(2) : "", Cmd_Argc() > 3 ? Cmd_Argv(3) : "progs/vrgrunt.mdl");
         return;
     }
-    const bool keepNow = !ZA_STRCMP(what, "keep");
-    const float frame = Cmd_Argc() > 2 ? Q_atof(Cmd_Argv(2)) : 0.f;
-    int seen = 0;
-    for(int i = 0; i < cl_numvisedicts && cl_entities; i++)
+    const bool  keepNow = !ZA_STRCMP(what, "keep");
+    const float frame   = Cmd_Argc() > 2 ? Q_atof(Cmd_Argv(2)) : 0.f;
+    int         seen    = 0;
+    for (int i = 0; i < cl_numvisedicts && cl_entities; i++)
     {
-        entity_t* e = cl_visedicts[i];
+        entity_t* e   = cl_visedicts[i];
         const int num = e ? static_cast<int>(e - cl_entities) : 0;
-        if(!e || !e->model || e->model->type != mod_alias || ZA_STRCHR(e->model->name, '#') || num <= 0 || num >= cl_max_edicts ||
-            num == cl.viewentity || ragdoll::published(num))
+        if (!e || !e->model || e->model->type != mod_alias || ZA_STRCHR(e->model->name, '#') || num <= 0 ||
+            num >= cl_max_edicts || num == cl.viewentity || ragdoll::published(num))
         {
             continue;
         }
         const ragdoll::Rig* rig = ragdoll::rigFor(e->model);
         const auto* hdr = rig && rig->authored ? static_cast<const aliashdr_t*>(Mod_Extradata(e->model)) : nullptr;
-        const rigdata::ModelData* m = hdr ? rigdata::of(e->model) : nullptr;
+        const rigdata::ModelData*    m = hdr ? rigdata::of(e->model) : nullptr;
         const rigdata::AnimOverride* o = nullptr;
-        for(za::SizeT k = 0; m && !keepNow && k < m->overrides.size(); k++)
+        for (za::SizeT k = 0; m && !keepNow && k < m->overrides.size(); k++)
         {
             o = !q_strcasecmp(m->overrides[k].anim.cStr(), what) ? &m->overrides[k] : o;
         }
         rigpose::Rigid drawn[maxBones];
-        if(!hdr || !m || (!keepNow && !o) || !drawnLocals(num, *rig, drawn))
+        if (!hdr || !m || (!keepNow && !o) || !drawnLocals(num, *rig, drawn))
         {
             continue;
         }
         seen++;
         AnimKept* kept = nullptr;
-        for(AnimKept& k : animCheck.kept)
+        for (AnimKept& k : animCheck.kept)
         {
             kept = k.ent == num ? &k : kept;
         }
-        if(keepNow)
+        if (keepNow)
         {
-            if(!kept)
+            if (!kept)
             {
                 animCheck.kept.pushBack(AnimKept{});
                 kept = &animCheck.kept.back();
             }
             kept->ent = num;
-            for(int b = 0; b < rig->numBones; b++)
+            for (int b = 0; b < rig->numBones; b++)
             {
                 kept->local[b] = drawn[b];
             }
@@ -1265,20 +1333,29 @@ void animCheck_f()
             continue;
         }
         // It is at that frame of the animation (its lerp over).
-        int pose1 = 0, pose2 = 0;
+        int   pose1 = 0, pose2 = 0;
         float blend = 0.f;
         lerpOf(e, hdr, pose1, pose2, blend);
         rigdata::AnimGroup groups[128];
-        const int n = rigdata::animGroups(hdr, groups, 128);
-        int want = -1;
-        for(int g = 0; g < n; g++)
+        const int          n    = rigdata::animGroups(hdr, groups, 128);
+        int                want = -1;
+        for (int g = 0; g < n; g++)
         {
-            want = !q_strcasecmp(groups[g].name, what) ? rigdata::poseOfFrame(hdr, groups[g].first + static_cast<int>(frame)) : want;
+            want = !q_strcasecmp(groups[g].name, what)
+                       ? rigdata::poseOfFrame(hdr, groups[g].first + static_cast<int>(frame))
+                       : want;
         }
         const int at = pose1 == pose2 || blend >= 0.999f ? pose2 : -1;
-        animResult(at == want && kept, va("entity %d at %s %g (pose %d; it is at %d, blend %.2f), its unkeyed bones kept: %s", num,
-                                            what, frame, want, at, blend, kept ? "yes" : "no"));
-        if(at != want || !kept)
+        animResult(at == want && kept,
+                   va("entity %d at %s %g (pose %d; it is at %d, blend %.2f), its unkeyed bones kept: %s",
+                      num,
+                      what,
+                      frame,
+                      want,
+                      at,
+                      blend,
+                      kept ? "yes" : "no"));
+        if (at != want || !kept)
         {
             continue;
         }
@@ -1287,37 +1364,46 @@ void animCheck_f()
         glm::vec3 pivots[maxBones];
         rigdata::restOf(*rig, nullptr, pivots, nullptr);
         bool keyedArms = false;
-        for(const rigdata::Track& tr : o->tracks)
+        for (const rigdata::Track& tr : o->tracks)
         {
             keyedArms = keyedArms || (!tr.keys.empty() && rigseq::armBone(*rig, tr.bone));
         }
-        for(const rigdata::Track& tr : o->tracks)
+        for (const rigdata::Track& tr : o->tracks)
         {
             rigdata::Local d;
-            const int b = tr.bone;
-            if(b < 0 || b >= rig->numBones || !rigdata::sample(tr, frame, 0.f, d))
+            const int      b = tr.bone;
+            if (b < 0 || b >= rig->numBones || !rigdata::sample(tr, frame, 0.f, d))
             {
                 continue;
             }
-            const int p = rig->bones[b].parent;
-            const rigpose::Rigid Lf = (p >= 0 && p < b) ? compose(inverse(posed[p]), posed[b]) : posed[b];
-            rigpose::Rigid keyed = compose(Lf, rigdata::toRigid(d, pivots[b]));
-            const bool held = rigdata::holdLocal(*rig, b, keyed, pivots[b]);
-            const rigpose::Rigid delta = compose(inverse(Lf), keyed);
-            const bool arm = keyedArms && rigseq::armBone(*rig, b);
-            const rigpose::Rigid expected = arm ? keyed : compose(kept->local[b], delta);
-            const float off = turnDeg(expected.rot, drawn[b].rot);
-            const float keyTurn = turnDeg(glm::quat{1.f, 0.f, 0.f, 0.f}, delta.rot);
-            const float drawnTurn = turnDeg(kept->local[b].rot, drawn[b].rot);
-            animResult(off < 1.f, va("entity %d %s %g: %s keyed %.1f degrees%s, drawn %.1f off its unkeyed drawing; %.2f degrees "
-                                     "off the key (%s)", num, what, frame, rig->bones[b].name, keyTurn,
-                                     held ? " (held within its limits)" : "", drawnTurn, off,
-                                     arm ? "its arm handed to the keys" : "on the drawn parent"));
+            const int            p         = rig->bones[b].parent;
+            const rigpose::Rigid Lf        = (p >= 0 && p < b) ? compose(inverse(posed[p]), posed[b]) : posed[b];
+            rigpose::Rigid       keyed     = compose(Lf, rigdata::toRigid(d, pivots[b]));
+            const bool           held      = rigdata::holdLocal(*rig, b, keyed, pivots[b]);
+            const rigpose::Rigid delta     = compose(inverse(Lf), keyed);
+            const bool           arm       = keyedArms && rigseq::armBone(*rig, b);
+            const rigpose::Rigid expected  = arm ? keyed : compose(kept->local[b], delta);
+            const float          off       = turnDeg(expected.rot, drawn[b].rot);
+            const float          keyTurn   = turnDeg(glm::quat{1.f, 0.f, 0.f, 0.f}, delta.rot);
+            const float          drawnTurn = turnDeg(kept->local[b].rot, drawn[b].rot);
+            animResult(off < 1.f,
+                       va("entity %d %s %g: %s keyed %.1f degrees%s, drawn %.1f off its unkeyed drawing; %.2f degrees "
+                          "off the key (%s)",
+                          num,
+                          what,
+                          frame,
+                          rig->bones[b].name,
+                          keyTurn,
+                          held ? " (held within its limits)" : "",
+                          drawnTurn,
+                          off,
+                          arm ? "its arm handed to the keys" : "on the drawn parent"));
         }
     }
-    if(seen == 0)
+    if (seen == 0)
     {
-        animResult(false, va("no live one on the authored rig with an override of %s drawn", keepNow ? "any animation" : what));
+        animResult(false,
+                   va("no live one on the authored rig with an override of %s drawn", keepNow ? "any animation" : what));
     }
 }
 
@@ -1327,65 +1413,68 @@ namespace
 {
 // Each monster followed: three of its vertices (the top, the bottom, the side-most of its first pose) where its mesh is
 // drawn each frame, and its origin, in the world at its drawn place (its step lerp, render::drawnPlace).
-constexpr int motionPoints = 4;
+constexpr int   motionPoints     = 4;
 constexpr float motionOriginJump = 8.f; // (a drawn origin's step in one frame past this: a move not lerped)
 struct MotionTrack
 {
-    int num{0};
-    const qmodel_t* model{nullptr};
-    bool armed{false}, rigged{false};
-    int verts[3]{0, 0, 0};
-    int lastFrame{-1};
-    int flagsOr{0}, flagsAnd{0xff}; // (its lerpflags over the frames)
-    za::Vector<glm::vec3> pts;  // motionPoints a frame
-    za::Vector<za::U8> joined; // a frame drawn right after the one before it
+    int                   num{0};
+    const qmodel_t*       model{nullptr};
+    bool                  armed{false}, rigged{false};
+    int                   verts[3]{0, 0, 0};
+    int                   lastFrame{-1};
+    int                   flagsOr{0}, flagsAnd{0xff}; // (its lerpflags over the frames)
+    za::Vector<glm::vec3> pts;                        // motionPoints a frame
+    za::Vector<za::U8>    joined;                     // a frame drawn right after the one before it
 };
 struct MotionRun
 {
-    int left{0};
-    char dump[32]{}; // (the model whose entities' every frame's steps are printed: "vrgrunt")
+    int                     left{0};
+    char                    dump[32]{}; // (the model whose entities' every frame's steps are printed: "vrgrunt")
     za::Vector<MotionTrack> tracks;
 };
 MotionRun motionRun;
 
 [[nodiscard]] glm::vec3 poseVert(const aliashdr_t* hdr, int pose, int v)
 {
-    const auto* tv = reinterpret_cast<const trivertx_t*>(reinterpret_cast<const byte*>(hdr) + hdr->vertexes);
-    const trivertx_t& t = tv[pose * hdr->numverts + v];
-    return {t.v[0] * hdr->scale[0] + hdr->scale_origin[0], t.v[1] * hdr->scale[1] + hdr->scale_origin[1],
-        t.v[2] * hdr->scale[2] + hdr->scale_origin[2]};
+    const auto*       tv = reinterpret_cast<const trivertx_t*>(reinterpret_cast<const byte*>(hdr) + hdr->vertexes);
+    const trivertx_t& t  = tv[pose * hdr->numverts + v];
+    return {t.v[0] * hdr->scale[0] + hdr->scale_origin[0],
+            t.v[1] * hdr->scale[1] + hdr->scale_origin[1],
+            t.v[2] * hdr->scale[2] + hdr->scale_origin[2]};
 }
 
 void motionReport()
 {
-    Con_Printf("vr_rig2_motion_test: %d entities followed (per drawn frame, in the world as drawn; mean and largest step, the frames "
-               "that did not move, the step's change over the mean step)\n",
+    Con_Printf(
+        "vr_rig2_motion_test: %d entities followed (per drawn frame, in the world as drawn; mean and largest step, the frames "
+        "that did not move, the step's change over the mean step)\n",
         static_cast<int>(motionRun.tracks.size()));
     int reported = 0, failed = 0;
-    for(const MotionTrack& t : motionRun.tracks)
+    for (const MotionTrack& t : motionRun.tracks)
     {
         const int frames = static_cast<int>(t.joined.size());
-        if(frames < 20)
+        if (frames < 20)
         {
             continue;
         }
-        for(int f = 1; motionRun.dump[0] && ZA_STRSTR(t.model->name, motionRun.dump) && f < frames && f < 80; f++)
+        for (int f = 1; motionRun.dump[0] && ZA_STRSTR(t.model->name, motionRun.dump) && f < frames && f < 80; f++)
         {
-            const auto step = [&](int p) {
+            const auto step = [&](int p)
+            {
                 return glm::length(t.pts[static_cast<za::SizeT>(f * motionPoints + p)] -
                                    t.pts[static_cast<za::SizeT>((f - 1) * motionPoints + p)]);
             };
             Con_Printf("  dump %d f%d: top %.3f foot %.3f side %.3f orig %.3f\n", t.num, f, step(0), step(1), step(2), step(3));
         }
         float worstRatio = 0.f, worstFrozen = 0.f, worstJerk = 0.f, originMost = 0.f;
-        for(int p = 0; p < motionPoints; p++)
+        for (int p = 0; p < motionPoints; p++)
         {
-            double sum = 0.0;
-            float most = 0.f;
-            int n = 0;
-            for(int f = 1; f < frames; f++)
+            double sum  = 0.0;
+            float  most = 0.f;
+            int    n    = 0;
+            for (int f = 1; f < frames; f++)
             {
-                if(!t.joined[static_cast<za::SizeT>(f)])
+                if (!t.joined[static_cast<za::SizeT>(f)])
                 {
                     continue;
                 }
@@ -1395,13 +1484,13 @@ void motionReport()
                 most = za::max(most, d);
                 n++;
             }
-            const float mean = n ? static_cast<float>(sum / n) : 0.f;
-            int frozen = 0, jn = 0;
-            double jerk = 0.0;
-            float prev = -1.f;
-            for(int f = 1; f < frames; f++)
+            const float mean   = n ? static_cast<float>(sum / n) : 0.f;
+            int         frozen = 0, jn = 0;
+            double      jerk = 0.0;
+            float       prev = -1.f;
+            for (int f = 1; f < frames; f++)
             {
-                if(!t.joined[static_cast<za::SizeT>(f)])
+                if (!t.joined[static_cast<za::SizeT>(f)])
                 {
                     prev = -1.f;
                     continue;
@@ -1409,7 +1498,7 @@ void motionReport()
                 const float d = glm::length(t.pts[static_cast<za::SizeT>(f * motionPoints + p)] -
                                             t.pts[static_cast<za::SizeT>((f - 1) * motionPoints + p)]);
                 frozen += d < 0.05f * mean ? 1 : 0;
-                if(prev >= 0.f)
+                if (prev >= 0.f)
                 {
                     jerk += static_cast<double>(za::abs(d - prev));
                     jn++;
@@ -1417,25 +1506,47 @@ void motionReport()
                 prev = d;
             }
             const float frozenPct = n ? 100.f * static_cast<float>(frozen) / static_cast<float>(n) : 0.f;
-            const float jerkRel = jn && mean > 1e-4f ? static_cast<float>(jerk / jn) / mean : 0.f;
-            Con_Printf("  ent %d %s%s %s: %s mean %.3f max %.3f (x%.1f) still %.0f%% jerk %.2f\n", t.num, t.model->name,
-                t.armed ? " ARMED" : "", t.rigged ? "rig2" : "mdl", p == 0 ? "top " : p == 1 ? "foot" : p == 2 ? "side" : "orig",
-                mean, most, mean > 1e-4f ? most / mean : 0.f, frozenPct, jerkRel);
-            if(p < 3 && mean > 0.01f)
+            const float jerkRel   = jn && mean > 1e-4f ? static_cast<float>(jerk / jn) / mean : 0.f;
+            Con_Printf("  ent %d %s%s %s: %s mean %.3f max %.3f (x%.1f) still %.0f%% jerk %.2f\n",
+                       t.num,
+                       t.model->name,
+                       t.armed ? " ARMED" : "",
+                       t.rigged ? "rig2" : "mdl",
+                       p == 0   ? "top "
+                       : p == 1 ? "foot"
+                       : p == 2 ? "side"
+                                : "orig",
+                       mean,
+                       most,
+                       mean > 1e-4f ? most / mean : 0.f,
+                       frozenPct,
+                       jerkRel);
+            if (p < 3 && mean > 0.01f)
             {
-                worstRatio = za::max(worstRatio, most / mean);
+                worstRatio  = za::max(worstRatio, most / mean);
                 worstFrozen = za::max(worstFrozen, frozenPct);
-                worstJerk = za::max(worstJerk, jerkRel);
+                worstJerk   = za::max(worstJerk, jerkRel);
             }
             originMost = p == 3 ? most : originMost;
         }
         // (a step's end drawn at once: up to 15-18 units in a frame; its move lerped: a few)
         const bool ok = originMost < motionOriginJump;
         failed += ok ? 0 : 1;
-        Con_Printf("vr_rig2_motion_test: %s ent %d %s%s %s, %d frames: drawn origin's largest step %.2f, mesh max/mean x%.1f, "
-                   "still %.0f%%, jerk %.2f (lerpflags any %x all %x)\n",
-            ok ? "PASS" : "FAIL", t.num, t.model->name, t.armed ? " ARMED" : "", t.rigged ? "rig2" : "mdl", frames, originMost,
-            worstRatio, worstFrozen, worstJerk, t.flagsOr, t.flagsAnd);
+        Con_Printf(
+            "vr_rig2_motion_test: %s ent %d %s%s %s, %d frames: drawn origin's largest step %.2f, mesh max/mean x%.1f, "
+            "still %.0f%%, jerk %.2f (lerpflags any %x all %x)\n",
+            ok ? "PASS" : "FAIL",
+            t.num,
+            t.model->name,
+            t.armed ? " ARMED" : "",
+            t.rigged ? "rig2" : "mdl",
+            frames,
+            originMost,
+            worstRatio,
+            worstFrozen,
+            worstJerk,
+            t.flagsOr,
+            t.flagsAnd);
         reported++;
     }
     qvr::testkit::verdict("vr_rig2_motion_test", reported - failed, failed);
@@ -1444,61 +1555,61 @@ void motionReport()
 
 void motionSample()
 {
-    if(motionRun.left <= 0 || cls.state != ca_connected || !cl_entities)
+    if (motionRun.left <= 0 || cls.state != ca_connected || !cl_entities)
     {
         return;
     }
-    for(int i = 0; i < cl_numvisedicts; i++)
+    for (int i = 0; i < cl_numvisedicts; i++)
     {
-        entity_t* e = cl_visedicts[i];
+        entity_t* e   = cl_visedicts[i];
         const int num = e ? static_cast<int>(e - cl_entities) : 0;
-        if(num <= 0 || num >= cl_max_edicts || num == cl.viewentity || !e->model || e->model->type != mod_alias ||
+        if (num <= 0 || num >= cl_max_edicts || num == cl.viewentity || !e->model || e->model->type != mod_alias ||
             ZA_STRCHR(e->model->name, '#') || !ragdoll::rigFor(e->model) || ragdoll::published(num))
         {
             continue;
         }
         const auto* hdr = static_cast<const aliashdr_t*>(Mod_Extradata(e->model));
-        if(!hdr || hdr->poseverttype != aliashdr_t::PV_QUAKE1)
+        if (!hdr || hdr->poseverttype != aliashdr_t::PV_QUAKE1)
         {
             continue;
         }
         MotionTrack* t = nullptr;
-        for(MotionTrack& m : motionRun.tracks)
+        for (MotionTrack& m : motionRun.tracks)
         {
             t = m.num == num && m.model == e->model ? &m : t;
         }
-        if(!t)
+        if (!t)
         {
             motionRun.tracks.pushBack(MotionTrack{});
-            t = &motionRun.tracks.back();
-            t->num = num;
+            t        = &motionRun.tracks.back();
+            t->num   = num;
             t->model = e->model;
-            for(int v = 0; v < hdr->numverts; v++)
+            for (int v = 0; v < hdr->numverts; v++)
             {
                 const glm::vec3 p = poseVert(hdr, 0, v);
-                t->verts[0] = p.z > poseVert(hdr, 0, t->verts[0]).z ? v : t->verts[0];
-                t->verts[1] = p.z < poseVert(hdr, 0, t->verts[1]).z ? v : t->verts[1];
-                t->verts[2] = za::abs(p.y) > za::abs(poseVert(hdr, 0, t->verts[2]).y) ? v : t->verts[2];
+                t->verts[0]       = p.z > poseVert(hdr, 0, t->verts[0]).z ? v : t->verts[0];
+                t->verts[1]       = p.z < poseVert(hdr, 0, t->verts[1]).z ? v : t->verts[1];
+                t->verts[2]       = za::abs(p.y) > za::abs(poseVert(hdr, 0, t->verts[2]).y) ? v : t->verts[2];
             }
         }
         const ragdoll::Rig* rig = ragdoll::rigFor(e->model);
-        rigpose::Rigid F[maxBones];
-        bool skinned = drawnNow(num) && rig->authored;
-        for(int b = 0; skinned && b < rig->numBones; b++)
+        rigpose::Rigid      F[maxBones];
+        bool                skinned = drawnNow(num) && rig->authored;
+        for (int b = 0; skinned && b < rig->numBones; b++)
         {
             skinned = drawnBone(num, b, F[b].rot, F[b].pos);
         }
         glm::vec3 at[motionPoints];
-        if(skinned)
+        if (skinned)
         {
-            for(int k = 0; k < 3; k++)
+            for (int k = 0; k < 3; k++)
             {
                 const int v = t->verts[k];
-                at[k] = glm::vec3{0.f};
-                if(v < static_cast<int>(rig->weights.size()))
+                at[k]       = glm::vec3{0.f};
+                if (v < static_cast<int>(rig->weights.size()))
                 {
                     const ragdoll::VertWeights& w = rig->weights[static_cast<za::SizeT>(v)];
-                    for(int j = 0; j < w.n; j++)
+                    for (int j = 0; j < w.n; j++)
                     {
                         at[k] += w.w[j] * rigpose::apply(F[w.bone[j]], poseVert(hdr, 0, v));
                     }
@@ -1507,10 +1618,10 @@ void motionSample()
         }
         else
         {
-            int pose1 = 0, pose2 = 0;
+            int   pose1 = 0, pose2 = 0;
             float blend = 0.f;
             VR_AliasLerpNow(e, &pose1, &pose2, &blend);
-            for(int k = 0; k < 3; k++)
+            for (int k = 0; k < 3; k++)
             {
                 at[k] = glm::mix(poseVert(hdr, pose1, t->verts[k]), poseVert(hdr, pose2, t->verts[k]), blend);
             }
@@ -1520,24 +1631,25 @@ void motionSample()
         render::drawnPlace(*e, o, ang);
         const float yaw = ang.y * (3.14159265f / 180.f), c = za::cos(yaw), sn = za::sin(yaw);
         const float sc = ENTSCALE_DECODE(e->scale);
-        for(int k = 0; k < 3; k++)
+        for (int k = 0; k < 3; k++)
         {
             const glm::vec3 m = at[k] * sc;
-            at[k] = o + glm::vec3{c * m.x - sn * m.y, sn * m.x + c * m.y, m.z};
+            at[k]             = o + glm::vec3{c * m.x - sn * m.y, sn * m.x + c * m.y, m.z};
         }
-        at[3] = o;
+        at[3]     = o;
         t->rigged = t->rigged || skinned;
-        t->armed = t->armed || (num < static_cast<int>(armedAt.size()) && armedAt[static_cast<za::SizeT>(num)] == host_framecount);
+        t->armed  = t->armed ||
+                    (num < static_cast<int>(armedAt.size()) && armedAt[static_cast<za::SizeT>(num)] == host_framecount);
         t->joined.pushBack(t->lastFrame == host_framecount - 1 ? 1 : 0);
         t->lastFrame = host_framecount;
         t->flagsOr |= e->lerpflags;
         t->flagsAnd &= e->lerpflags;
-        for(const glm::vec3& p : at)
+        for (const glm::vec3& p : at)
         {
             t->pts.pushBack(p);
         }
     }
-    if(--motionRun.left == 0)
+    if (--motionRun.left == 0)
     {
         motionReport();
     }
@@ -1545,12 +1657,13 @@ void motionSample()
 
 void motionTest_f()
 {
-    if(Cmd_Argc() < 2)
+    if (Cmd_Argc() < 2)
     {
-        Con_Printf("usage: vr_rig2_motion_test <frames>: every monster's mesh as drawn, each frame, then how evenly it moved\n");
+        Con_Printf(
+            "usage: vr_rig2_motion_test <frames>: every monster's mesh as drawn, each frame, then how evenly it moved\n");
         return;
     }
-    motionRun = MotionRun{};
+    motionRun      = MotionRun{};
     motionRun.left = za::max(atoi(Cmd_Argv(1)), 1);
     q_strlcpy(motionRun.dump, Cmd_Argc() > 2 ? Cmd_Argv(2) : "", sizeof(motionRun.dump));
     Con_Printf("vr_rig2_motion_test: following for %d frames\n", motionRun.left);

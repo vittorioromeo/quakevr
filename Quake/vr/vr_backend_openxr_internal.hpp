@@ -7,7 +7,7 @@
 // jni.h first: its JNIEnv methods name a parameter `cls`, which client.h's splitscreen macro (`cls` = the seat's client
 // static) would rewrite once any engine header is in (the Android build failed in jni.h after the split merge).
 #if defined(QVR_HAVE_OPENXR) && defined(__ANDROID__)
-#include <jni.h>
+    #include <jni.h>
 #endif
 
 #include "vr_backend.hpp"
@@ -17,87 +17,87 @@
 
 #ifdef QVR_HAVE_OPENXR
 
-#include "vr_bodytrack_xr.hpp"
-#include <glm/vec2.hpp>
-#include "q_stdinc.h"
-#include "strl_fn.h"
-#include "common.h"
-#include "q_gl.h"
-#include "vr_input.hpp"
-#include "vr_main.hpp"
-#include "vr_profile.hpp"
-#include "vr_tracy.h"
-#include "vr_xr_runtime.hpp"
-#include "vr_xr_stall.hpp"
+    #include "vr_bodytrack_xr.hpp"
+    #include <glm/vec2.hpp>
+    #include "q_stdinc.h"
+    #include "strl_fn.h"
+    #include "common.h"
+    #include "q_gl.h"
+    #include "vr_input.hpp"
+    #include "vr_main.hpp"
+    #include "vr_profile.hpp"
+    #include "vr_tracy.h"
+    #include "vr_xr_runtime.hpp"
+    #include "vr_xr_stall.hpp"
 
-#include "Zancle/Base/InitializerList.hpp"
-#include "Zancle/Base/IntTypes.hpp"
-#include "Zancle/Base/SizeT.hpp"
-#include "Zancle/Container/Vector.hpp"
-#include "Zancle/Math/MinMax.hpp"
-#include "Zancle/String/String.hpp"
-#include "Zancle/Vocabulary/UniquePtr.hpp"
+    #include "Zancle/Base/InitializerList.hpp"
+    #include "Zancle/Base/IntTypes.hpp"
+    #include "Zancle/Base/SizeT.hpp"
+    #include "Zancle/Container/Vector.hpp"
+    #include "Zancle/Math/MinMax.hpp"
+    #include "Zancle/String/String.hpp"
+    #include "Zancle/Vocabulary/UniquePtr.hpp"
 
-#if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
-#include <SDL2/SDL.h>
-#else
-#include "SDL.h"
-#endif
+    #if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
+        #include <SDL2/SDL.h>
+    #else
+        #include "SDL.h"
+    #endif
 
-#include "vr_platform.h"
+    #include "vr_platform.h"
 
-#ifdef _WIN32
-// (includes10) No <windows.h> here: the Win32 binding (XrGraphicsBindingOpenGLWin32KHR, XR_USE_PLATFORM_WIN32) is
-// vr_backend_openxr.cpp's alone, which includes <windows.h> and defines it before this header; the GL context's
-// handles are void* here (vr_platform.h's glCurrentContext...). The GL structs without a platform
-// (XrSwapchainImageOpenGLKHR) need none.
-#elif defined(__ANDROID__)
-// Android (the Quest): the loader's Android init and instance (XR_KHR_loader_init_android,
-// XR_KHR_android_create_instance: the JavaVM and the activity) and the ES binding (XrGraphicsBindingOpenGLESAndroidKHR,
-// XR_KHR_opengl_es_enable: SDL's EGL display, config and context, found as on Linux: vr_xr_linuxgl.hpp).
-#include "vr_xr_linuxgl.hpp"
-#include <EGL/egl.h>
-#include <pthread.h>
-#include <unistd.h>
-#define XR_USE_PLATFORM_ANDROID
-#define XR_USE_GRAPHICS_API_OPENGL_ES
-#else
-// Linux: the GLX binding (XrGraphicsBindingOpenGLXlibKHR) or the EGL one (XrGraphicsBindingEGLMNDX). Their X11, GLX
-// and EGL types declared as Xlib.h, glx.h and egl.h have them (without those headers' macros here:
-// vr_xr_linuxgl.cpp has them).
-#include "vr_xr_linuxgl.hpp"
-typedef unsigned long XID;
-typedef struct _XDisplay Display;
-typedef XID GLXDrawable;
-typedef struct __GLXcontextRec* GLXContext;
+    #ifdef _WIN32
+    // (includes10) No <windows.h> here: the Win32 binding (XrGraphicsBindingOpenGLWin32KHR, XR_USE_PLATFORM_WIN32) is
+    // vr_backend_openxr.cpp's alone, which includes <windows.h> and defines it before this header; the GL context's
+    // handles are void* here (vr_platform.h's glCurrentContext...). The GL structs without a platform
+    // (XrSwapchainImageOpenGLKHR) need none.
+    #elif defined(__ANDROID__)
+        // Android (the Quest): the loader's Android init and instance (XR_KHR_loader_init_android,
+        // XR_KHR_android_create_instance: the JavaVM and the activity) and the ES binding (XrGraphicsBindingOpenGLESAndroidKHR,
+        // XR_KHR_opengl_es_enable: SDL's EGL display, config and context, found as on Linux: vr_xr_linuxgl.hpp).
+        #include "vr_xr_linuxgl.hpp"
+        #include <EGL/egl.h>
+        #include <pthread.h>
+        #include <unistd.h>
+        #define XR_USE_PLATFORM_ANDROID
+        #define XR_USE_GRAPHICS_API_OPENGL_ES
+    #else
+        // Linux: the GLX binding (XrGraphicsBindingOpenGLXlibKHR) or the EGL one (XrGraphicsBindingEGLMNDX). Their X11, GLX
+        // and EGL types declared as Xlib.h, glx.h and egl.h have them (without those headers' macros here:
+        // vr_xr_linuxgl.cpp has them).
+        #include "vr_xr_linuxgl.hpp"
+typedef unsigned long            XID;
+typedef struct _XDisplay         Display;
+typedef XID                      GLXDrawable;
+typedef struct __GLXcontextRec*  GLXContext;
 typedef struct __GLXFBConfigRec* GLXFBConfig;
-typedef void* EGLDisplay;
-typedef void* EGLConfig;
-typedef void* EGLContext;
-#define XR_USE_PLATFORM_XLIB
-#define XR_USE_PLATFORM_EGL
-#endif
-#define XR_USE_GRAPHICS_API_OPENGL
-#include <openxr/openxr.h>
-#include <openxr/openxr_platform.h>
+typedef void*                    EGLDisplay;
+typedef void*                    EGLConfig;
+typedef void*                    EGLContext;
+        #define XR_USE_PLATFORM_XLIB
+        #define XR_USE_PLATFORM_EGL
+    #endif
+    #define XR_USE_GRAPHICS_API_OPENGL
+    #include <openxr/openxr.h>
+    #include <openxr/openxr_platform.h>
 
-#ifndef GL_SRGB8_ALPHA8
-#define GL_SRGB8_ALPHA8 0x8C43
-#endif
+    #ifndef GL_SRGB8_ALPHA8
+        #define GL_SRGB8_ALPHA8 0x8C43
+    #endif
 
-#include <stdarg.h>
+    #include <stdarg.h>
 
 namespace qvr::oxr
 {
 
-// A swapchain's GL image: XR_KHR_opengl_enable's, or XR_KHR_opengl_es_enable's on Android (the same fields).
-#ifdef __ANDROID__
-using SwapchainImageGl = XrSwapchainImageOpenGLESKHR;
+    // A swapchain's GL image: XR_KHR_opengl_enable's, or XR_KHR_opengl_es_enable's on Android (the same fields).
+    #ifdef __ANDROID__
+using SwapchainImageGl                                = XrSwapchainImageOpenGLESKHR;
 inline constexpr XrStructureType swapchainImageGlType = XR_TYPE_SWAPCHAIN_IMAGE_OPENGL_ES_KHR;
-#else
-using SwapchainImageGl = XrSwapchainImageOpenGLKHR;
+    #else
+using SwapchainImageGl                                = XrSwapchainImageOpenGLKHR;
 inline constexpr XrStructureType swapchainImageGlType = XR_TYPE_SWAPCHAIN_IMAGE_OPENGL_KHR;
-#endif
+    #endif
 
 // The Quest's runtime extensions (vr_backend_openxr_quest.cpp), each enabled when offered, on Android alone (the PC's
 // runtimes never get them: its behaviour unchanged): XR_FB_display_refresh_rate (vr_xr_refresh_rate),
@@ -106,34 +106,34 @@ inline constexpr XrStructureType swapchainImageGlType = XR_TYPE_SWAPCHAIN_IMAGE_
 // (Meta's SDK has only its preview extensions besides). Every setting's 0 leaves the runtime's own.
 struct QuestExtensions
 {
-    bool refreshRate{false};
-    bool perfSettings{false};
-    bool foveation{false};      // (the three extensions together)
+    bool   refreshRate{false};
+    bool   perfSettings{false};
+    bool   foveation{false};  // (the three extensions together)
     za::U8 foveationParts{0}; // the three's bits, as offered (want)
     // Application SpaceWarp (XR_FB_space_warp, vr_xr_spacewarp): enabled when offered; usable once the system's
     // properties give its motion vector images' size (spaceWarpProperties).
-    bool spaceWarp{false};
-    int spaceWarpWidth{0};
-    int spaceWarpHeight{0};
-    PFN_xrEnumerateDisplayRefreshRatesFB enumerateRefreshRates{nullptr};
-    PFN_xrRequestDisplayRefreshRateFB requestRefreshRate{nullptr};
+    bool                                     spaceWarp{false};
+    int                                      spaceWarpWidth{0};
+    int                                      spaceWarpHeight{0};
+    PFN_xrEnumerateDisplayRefreshRatesFB     enumerateRefreshRates{nullptr};
+    PFN_xrRequestDisplayRefreshRateFB        requestRefreshRate{nullptr};
     PFN_xrPerfSettingsSetPerformanceLevelEXT setPerformanceLevel{nullptr};
-    PFN_xrCreateFoveationProfileFB createFoveationProfile{nullptr};
-    PFN_xrDestroyFoveationProfileFB destroyFoveationProfile{nullptr};
-    PFN_xrUpdateSwapchainFB updateSwapchain{nullptr};
+    PFN_xrCreateFoveationProfileFB           createFoveationProfile{nullptr};
+    PFN_xrDestroyFoveationProfileFB          destroyFoveationProfile{nullptr};
+    PFN_xrUpdateSwapchainFB                  updateSwapchain{nullptr};
     // The values applied (apply: again when a cvar or an eye swapchain changes; -1: not yet).
-    float refreshApplied{-1.f};
-    float cpuApplied{-1.f};
-    float gpuApplied{-1.f};
-    float foveationApplied{-1.f};
-    float offsetApplied{0.f}; // vr_xr_foveation_offset's, with the level
+    float       refreshApplied{-1.f};
+    float       cpuApplied{-1.f};
+    float       gpuApplied{-1.f};
+    float       foveationApplied{-1.f};
+    float       offsetApplied{0.f}; // vr_xr_foveation_offset's, with the level
     XrSwapchain foveated[2]{XR_NULL_HANDLE, XR_NULL_HANDLE};
     // C4p: vr_xr_foveation changed while the eye swapchains are in use: the runtime crashed in xrEndFrame after the
     // update (QUEST_OPTIMISATIONS.md 6v), so the backend makes new swapchains first and the level goes on them before their use.
     bool wantNewEyes{false};
     // questcrash: the eye swapchains last made were made foveation-capable (vr_xr_foveation over 0 then). Off makes
-    // plain ones: the post-process path into capable (scaled-bin) images with no level crashed the runtime in xrEndFrame
-    // (SIGSEGV 0x30 in libGLESv2_adreno), at once after High -> Off and on every start with Off saved.
+    // plain ones: the post-process path into capable (scaled-bin) images with no level crashed the runtime in
+    // xrEndFrame (SIGSEGV 0x30 in libGLESv2_adreno), at once after High -> Off and on every start with Off saved.
     bool eyesCapable{false};
     // These eye swapchains carry a level over 0 (applied: the frame's own; vr_xr_foveation may have changed since).
     [[nodiscard]] bool foveates(XrSwapchain left, XrSwapchain right) const
@@ -165,7 +165,7 @@ void resultText(XrInstance instance, XrResult result, char (&text)[XR_MAX_RESULT
 // Reads away the GL errors left pending (at most 16): the runtime's own GL calls check glGetError.
 inline void drainGlErrors()
 {
-    for(int i = 0; i < 16 && glGetError() != GL_NO_ERROR; i++)
+    for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; i++)
     {
     }
 }
@@ -184,11 +184,11 @@ XrResult guardedCall(Call& call, Fault& fault)
 {
     struct Run
     {
-        Call* call;
+        Call*    call;
         XrResult result;
     };
     Run run{&call, XR_ERROR_RUNTIME_FAILURE};
-    if(!plat::guardedRun([](void* r) { static_cast<Run*>(r)->result = (*static_cast<Run*>(r)->call)(); }, &run, fault))
+    if (!plat::guardedRun([](void* r) { static_cast<Run*>(r)->result = (*static_cast<Run*>(r)->call)(); }, &run, fault))
     {
         return XR_ERROR_RUNTIME_FAILURE;
     }
@@ -243,7 +243,7 @@ public:
 
     bool setEyeImageRect(int eye, int width, int height, int x = 0, int y = 0) override
     {
-        eyeRects[eye] = {width, height};
+        eyeRects[eye]       = {width, height};
         eyeRectOrigins[eye] = width > 0 && height > 0 ? XrOffset2Di{x, y} : XrOffset2Di{0, 0};
         return true;
     }
@@ -267,13 +267,13 @@ public:
     // Application SpaceWarp (vr_backend_openxr_frame.cpp): the motion vector and depth swapchains made at the first use
     [[nodiscard]] bool spaceWarpOffered(int& width, int& height) const override
     {
-        width = quest.spaceWarpWidth;
+        width  = quest.spaceWarpWidth;
         height = quest.spaceWarpHeight;
         return quest.spaceWarp && !spaceWarpFailed;
     }
     [[nodiscard]] SpaceWarpImages acquireSpaceWarpImages(int eye) override;
-    void releaseSpaceWarpImages(int eye) override;
-    void setSpaceWarpFrame(const SpaceWarpFrame& frame) override
+    void                          releaseSpaceWarpImages(int eye) override;
+    void                          setSpaceWarpFrame(const SpaceWarpFrame& frame) override
     {
         spaceWarpFrame = frame;
     }
@@ -296,48 +296,49 @@ private:
 
     struct Swapchain
     {
-        XrSwapchain handle{XR_NULL_HANDLE};
-        za::I32 width{0};
-        za::I32 height{0};
+        XrSwapchain                  handle{XR_NULL_HANDLE};
+        za::I32                      width{0};
+        za::I32                      height{0};
         za::Vector<SwapchainImageGl> images;
     };
 
-    XrInstance instance{XR_NULL_HANDLE};
-    XrSystemId systemId{XR_NULL_SYSTEM_ID};
-    XrSession session{XR_NULL_HANDLE};
-    XrSpace worldSpace{XR_NULL_HANDLE};
-    XrSpace viewSpace{XR_NULL_HANDLE};
-    bool formatLogged{false}; // the swapchain's format printed (createSwapchains: once)
+    XrInstance  instance{XR_NULL_HANDLE};
+    XrSystemId  systemId{XR_NULL_SYSTEM_ID};
+    XrSession   session{XR_NULL_HANDLE};
+    XrSpace     worldSpace{XR_NULL_HANDLE};
+    XrSpace     viewSpace{XR_NULL_HANDLE};
+    bool        formatLogged{false}; // the swapchain's format printed (createSwapchains: once)
     XrActionSet actionSet{XR_NULL_HANDLE};
-    XrAction gripPose{XR_NULL_HANDLE};
-    XrAction triggerAction{XR_NULL_HANDLE};
-    XrAction gripAction{XR_NULL_HANDLE};
-    XrAction primaryAction{XR_NULL_HANDLE};
-    XrAction secondaryAction{XR_NULL_HANDLE};
-    XrAction stickClickAction{XR_NULL_HANDLE};
-    XrAction menuAction{XR_NULL_HANDLE};
-    XrAction stickAction{XR_NULL_HANDLE};
-    XrAction triggerValueAction{XR_NULL_HANDLE};
-    XrAction gripValueAction{XR_NULL_HANDLE};
-    XrAction thumbTouchAction{XR_NULL_HANDLE};
-    XrAction triggerTouchAction{XR_NULL_HANDLE};
-    XrAction hapticAction{XR_NULL_HANDLE};
-    XrPath handPaths[2]{XR_NULL_PATH, XR_NULL_PATH}; // [0] left, [1] right
-    XrSpace handSpaces[2]{XR_NULL_HANDLE, XR_NULL_HANDLE};
-    Swapchain swapchains[2];
+    XrAction    gripPose{XR_NULL_HANDLE};
+    XrAction    triggerAction{XR_NULL_HANDLE};
+    XrAction    gripAction{XR_NULL_HANDLE};
+    XrAction    primaryAction{XR_NULL_HANDLE};
+    XrAction    secondaryAction{XR_NULL_HANDLE};
+    XrAction    stickClickAction{XR_NULL_HANDLE};
+    XrAction    menuAction{XR_NULL_HANDLE};
+    XrAction    stickAction{XR_NULL_HANDLE};
+    XrAction    triggerValueAction{XR_NULL_HANDLE};
+    XrAction    gripValueAction{XR_NULL_HANDLE};
+    XrAction    thumbTouchAction{XR_NULL_HANDLE};
+    XrAction    triggerTouchAction{XR_NULL_HANDLE};
+    XrAction    hapticAction{XR_NULL_HANDLE};
+    XrPath      handPaths[2]{XR_NULL_PATH, XR_NULL_PATH}; // [0] left, [1] right
+    XrSpace     handSpaces[2]{XR_NULL_HANDLE, XR_NULL_HANDLE};
+    Swapchain   swapchains[2];
     XrExtent2Di eyeRects[2]{}; // setEyeImageRect: the part of each eye's image shown this frame (0 x 0: all of it)
     XrOffset2Di eyeRectOrigins[2]{}; // ... and its lower left corner (GL's origin, as the OpenGL (ES) bindings take it)
-    Swapchain panel;
+    Swapchain   panel;
     // SpaceWarp's (XR_FB_space_warp): each eye's motion vectors (RGBA16F) and depth, at the runtime's recommended size;
     // made at their first use, gone with the session. Failed: never again this session (the eyes keep their full rate).
-    Swapchain spaceWarpMotion[2];
-    Swapchain spaceWarpDepth[2];
-    bool spaceWarpFailed{false};
-    bool spaceWarpAcquired[2]{false, false};
-    bool spaceWarpReleased[2]{false, false}; // this frame's, both: the frame carries them
-    SpaceWarpFrame spaceWarpFrame;
+    Swapchain          spaceWarpMotion[2];
+    Swapchain          spaceWarpDepth[2];
+    bool               spaceWarpFailed{false};
+    bool               spaceWarpAcquired[2]{false, false};
+    bool               spaceWarpReleased[2]{false, false}; // this frame's, both: the frame carries them
+    SpaceWarpFrame     spaceWarpFrame;
     [[nodiscard]] bool ensureSpaceWarpSwapchains();
-    za::I32 panelFailedWidth{0}; // the size its swapchain failed at in this session, or is being made at (ensurePanelSwapchain)
+    za::I32            panelFailedWidth{
+        0}; // the size its swapchain failed at in this session, or is being made at (ensurePanelSwapchain)
     za::I32 panelFailedHeight{0};
     // Swapchains replaced mid-session (the panel at a new size, the eyes' new images) are destroyed only after
     // retireFrames more frames ended without them (retireSwapchain, destroyRetired): the Quest's runtime, worn, still
@@ -346,56 +347,56 @@ private:
     struct Retired
     {
         XrSwapchain handle{XR_NULL_HANDLE};
-        int frames{0}; // frames ended since it was retired
+        int         frames{0}; // frames ended since it was retired
     };
-    static constexpr int retiredMax = 8;
+    static constexpr int retiredMax   = 8;
     static constexpr int retireFrames = 4;
-    Retired retired[retiredMax];
-    void retireSwapchain(Swapchain& sc);
+    Retired              retired[retiredMax];
+    void                 retireSwapchain(Swapchain& sc);
     void destroyRetired(bool all); // after each frame (those retired long enough), or all of them (the session's end)
-    za::I64 colorFormat{GL_RGBA8};
-    bool panelPending{false}; // an image was released for the frame being finished
-    bool panelShown{false};   // the panel was in the last submitted frame (keeps its place)
-    double panelLastShown{-10.0};
-    XrPosef panelPose{{0.f, 0.f, 0.f, 1.f}, {0.f, 0.f, 0.f}};
-    Pose panelPlaced; // the same
-    Pose lastHead; // the last valid head pose, which the panel is placed in front of
+    za::I64        colorFormat{GL_RGBA8};
+    bool           panelPending{false}; // an image was released for the frame being finished
+    bool           panelShown{false};   // the panel was in the last submitted frame (keeps its place)
+    double         panelLastShown{-10.0};
+    XrPosef        panelPose{{0.f, 0.f, 0.f, 1.f}, {0.f, 0.f, 0.f}};
+    Pose           panelPlaced; // the same
+    Pose           lastHead;    // the last valid head pose, which the panel is placed in front of
     XrSessionState sessionState{XR_SESSION_STATE_UNKNOWN};
     // The session's last states as they came (sessionStates()), the oldest dropped; and why the session ended.
     static constexpr int stateTrailMax = 12;
-    const char* stateTrail[stateTrailMax]{}; // stateName()s, the instance's loss too (string literals)
-    int stateTrailCount{0};
-    char stateTrailText[stateTrailMax * 24]{};
-    SessionEnd endReason{SessionEnd::Lost};
-    bool sessionRunning{false};
-    bool swapIntervalChanged{false};
-    bool frameBegun{false};
+    const char*          stateTrail[stateTrailMax]{}; // stateName()s, the instance's loss too (string literals)
+    int                  stateTrailCount{0};
+    char                 stateTrailText[stateTrailMax * 24]{};
+    SessionEnd           endReason{SessionEnd::Lost};
+    bool                 sessionRunning{false};
+    bool                 swapIntervalChanged{false};
+    bool                 frameBegun{false};
     // The session's first frames traced (traceFrame): frames left, and the one now (1 = the first).
-    static constexpr int tracedFrames = 10;
-    int traceFramesLeft{0};
-    int tracedFrame{0};
-    XrFrameState frameState{XR_TYPE_FRAME_STATE};
-    XrView views[2]{{XR_TYPE_VIEW}, {XR_TYPE_VIEW}};
-    bool fovLogged{false}; // the runtime's fields of view said (once: questvis)
+    static constexpr int    tracedFrames = 10;
+    int                     traceFramesLeft{0};
+    int                     tracedFrame{0};
+    XrFrameState            frameState{XR_TYPE_FRAME_STATE};
+    XrView                  views[2]{{XR_TYPE_VIEW}, {XR_TYPE_VIEW}};
+    bool                    fovLogged{false}; // the runtime's fields of view said (once: questvis)
     XrViewConfigurationView configViews[2]{{XR_TYPE_VIEW_CONFIGURATION_VIEW}, {XR_TYPE_VIEW_CONFIGURATION_VIEW}};
-    bool visibilityMaskExtension{false}; // XR_KHR_visibility_mask enabled
+    bool                    visibilityMaskExtension{false}; // XR_KHR_visibility_mask enabled
     // XR_EXT_user_presence (vr_xr_user_presence; from PR #75, by Kasper Olesen): enabled when offered; the system's
     // sensor (supportsUserPresence); the headset off by the runtime's last XrEventDataUserPresenceChangedEXT (on until
     // one says otherwise, and again at each session start).
     bool userPresenceExtension{false};
     bool userPresenceSensor{false};
     bool userAbsent{false};
-    int absentHeld{0}; // the frames held while it was off (logged when it is back on)
+    int  absentHeld{0}; // the frames held while it was off (logged when it is back on)
     // Why the headset's sensor is ignored now (nullptr: it isn't): vr_xr_user_presence 0, vr_debug_head_pose 1, or an
     // automated run (-unattended, a timedemo, a scripted test's vr_fixed_frames 1) that nobody wears it for.
     [[nodiscard]] const char* presenceIgnored() const;
     // Eye tracking (vr_foveated_gaze): XR_EXT_eye_gaze_interaction offered, enabled (asked for, and the system has it),
     // its pose action and space (FrameState::gaze).
-    bool eyeGazeOffered{false};
-    bool eyeGazeAsked{false};
-    bool eyeGazeExtension{false};
-    XrAction gazeAction{XR_NULL_HANDLE};
-    XrSpace gazeSpace{XR_NULL_HANDLE};
+    bool               eyeGazeOffered{false};
+    bool               eyeGazeAsked{false};
+    bool               eyeGazeExtension{false};
+    XrAction           gazeAction{XR_NULL_HANDLE};
+    XrSpace            gazeSpace{XR_NULL_HANDLE};
     [[nodiscard]] Pose locateGaze(XrTime time) const;
     // The vendors' controller profiles (vr_xr_vendor_profiles), each enabled when the runtime offers its extension:
     // suggestBindings gives each its buttons, the menu button among them.
@@ -409,38 +410,41 @@ private:
         VendorFrame,   // Valve Steam Frame (from PR #75, by Kasper Olesen)
         VendorCount
     };
-    static constexpr const char* vendorExtensions[VendorCount] = {"XR_BD_controller_interaction",
-        "XR_HTC_vive_cosmos_controller_interaction", "XR_HTC_vive_focus3_controller_interaction",
-        "XR_EXT_hp_mixed_reality_controller", "XR_EXT_samsung_odyssey_controller",
-        "XR_VALVE_frame_controller_interaction"};
-    bool vendorProfile[VendorCount]{};
-    char runtime[XR_MAX_RUNTIME_NAME_SIZE + 32]{}; // its name and version
-    char system[XR_MAX_SYSTEM_NAME_SIZE]{};        // the headset's name (systemName)
-    bool vdxr{false};                             // Virtual Desktop's own runtime (VDXR)
-    bool debugUtils{false};                       // diagnostics mode: XR_EXT_debug_utils enabled
+    static constexpr const char* vendorExtensions[VendorCount] =
+        {"XR_BD_controller_interaction",
+         "XR_HTC_vive_cosmos_controller_interaction",
+         "XR_HTC_vive_focus3_controller_interaction",
+         "XR_EXT_hp_mixed_reality_controller",
+         "XR_EXT_samsung_odyssey_controller",
+         "XR_VALVE_frame_controller_interaction"};
+    bool                     vendorProfile[VendorCount]{};
+    char                     runtime[XR_MAX_RUNTIME_NAME_SIZE + 32]{}; // its name and version
+    char                     system[XR_MAX_SYSTEM_NAME_SIZE]{};        // the headset's name (systemName)
+    bool                     vdxr{false};                              // Virtual Desktop's own runtime (VDXR)
+    bool                     debugUtils{false};                        // diagnostics mode: XR_EXT_debug_utils enabled
     XrDebugUtilsMessengerEXT messenger{XR_NULL_HANDLE};
-    bool runtimeFaulted{false};                   // it crashed inside a guarded call (guarded): this start fails
-    char faultText[512]{};                        // "xrEnumerateSwapchainImages: an access violation reading 0x0 in ..."
-    char crashBase[1024]{};                       // the crash report's VR line: the runtime, its version, the headset
-    za::Vector<za::I64> offeredFormats;           // xrEnumerateSwapchainFormats' (createSwapchain checks against it)
-    za::U32 maxImageWidth{0};                    // the system's largest swapchain image (0: not known)
-    za::U32 maxImageHeight{0};
-#ifdef _WIN32
-    void* glDC{nullptr};                          // the game's GL context, as bound to the session (HDC, HGLRC)
+    bool                     runtimeFaulted{false}; // it crashed inside a guarded call (guarded): this start fails
+    char                     faultText[512]{};  // "xrEnumerateSwapchainImages: an access violation reading 0x0 in ..."
+    char                     crashBase[1024]{}; // the crash report's VR line: the runtime, its version, the headset
+    za::Vector<za::I64>      offeredFormats;    // xrEnumerateSwapchainFormats' (createSwapchain checks against it)
+    za::U32                  maxImageWidth{0};  // the system's largest swapchain image (0: not known)
+    za::U32                  maxImageHeight{0};
+    #ifdef _WIN32
+    void* glDC{nullptr}; // the game's GL context, as bound to the session (HDC, HGLRC)
     void* glRC{nullptr};
-#else
-    xrgl::Binding glctx;                          // the game's GLX or EGL context, as bound to the session
-    bool eglExtension{false};                     // XR_MNDX_egl_enable enabled (the EGL binding possible)
-#endif
-    QuestExtensions quest;                        // the Quest's runtime extensions (Android)
-    xrruntime::Attempt currentAttempt;            // the runtime being started (start())
-    float debugButtonsWas{0.f};                   // vr_debug_buttons last frame
-    PFN_xrGetVisibilityMaskKHR getVisibilityMask{nullptr};
-    HiddenArea hidden[2];
-    bool hiddenStale[2]{true, true}; // to fetch (again) before the next frame
-    XrCompositionLayerProjectionView lastViews[2]{}; // the last rendered frame's views (vr_xr_unfocused)
-    bool haveLastViews{false};
-    bool holding{false}; // this frame shows them again (FrameState::hold)
+    #else
+    xrgl::Binding glctx;               // the game's GLX or EGL context, as bound to the session
+    bool          eglExtension{false}; // XR_MNDX_egl_enable enabled (the EGL binding possible)
+    #endif
+    QuestExtensions                  quest;                // the Quest's runtime extensions (Android)
+    xrruntime::Attempt               currentAttempt;       // the runtime being started (start())
+    float                            debugButtonsWas{0.f}; // vr_debug_buttons last frame
+    PFN_xrGetVisibilityMaskKHR       getVisibilityMask{nullptr};
+    HiddenArea                       hidden[2];
+    bool                             hiddenStale[2]{true, true}; // to fetch (again) before the next frame
+    XrCompositionLayerProjectionView lastViews[2]{};             // the last rendered frame's views (vr_xr_unfocused)
+    bool                             haveLastViews{false};
+    bool                             holding{false}; // this frame shows them again (FrameState::hold)
 
     // vr_xr_log_timing: each second's OpenXR calls (CPU ms), frames and display periods, a line in qvr_openxr.txt.
     enum Call
@@ -459,25 +463,25 @@ private:
     {
         double sum{0.0};
         double max{0.0};
-        int count{0};
+        int    count{0};
     };
     struct Timing
     {
         CallTime calls[CallCount];
-        CallTime period;          // between xrWaitFrame's returns
-        double since{-1.0};       // the second's start (Sys_DoubleTime)
-        double lastWaited{-1.0};  // the last xrWaitFrame's return
-        XrTime lastDisplay{0};    // its predictedDisplayTime
-        int frames{0};            // xrEndFrame calls
-        int rendered{0};          // with the eyes rendered
-        int held{0};              // with the last ones again (vr_xr_unfocused)
-        int empty{0};             // without a layer
-        int panels{0};            // with the runtime's panel (a quad layer)
-        int spaceWarped{0};       // with SpaceWarp's motion vectors and depth (XR_FB_space_warp)
-        int endedLate{0};         // finished by the next beginFrame (the screen not drawn: a load)
-        int noRender{0};          // shouldRender false
-        int missed{0};            // display periods skipped (predictedDisplayTime moved on by more than one)
-        int periodNs{0};          // predictedDisplayPeriod
+        CallTime period;           // between xrWaitFrame's returns
+        double   since{-1.0};      // the second's start (Sys_DoubleTime)
+        double   lastWaited{-1.0}; // the last xrWaitFrame's return
+        XrTime   lastDisplay{0};   // its predictedDisplayTime
+        int      frames{0};        // xrEndFrame calls
+        int      rendered{0};      // with the eyes rendered
+        int      held{0};          // with the last ones again (vr_xr_unfocused)
+        int      empty{0};         // without a layer
+        int      panels{0};        // with the runtime's panel (a quad layer)
+        int      spaceWarped{0};   // with SpaceWarp's motion vectors and depth (XR_FB_space_warp)
+        int      endedLate{0};     // finished by the next beginFrame (the screen not drawn: a load)
+        int      noRender{0};      // shouldRender false
+        int      missed{0};        // display periods skipped (predictedDisplayTime moved on by more than one)
+        int      periodNs{0};      // predictedDisplayPeriod
     };
     Timing timing;
 
@@ -499,19 +503,19 @@ private:
     // A frame the runtime did not pace (no xrWaitFrame: the session IDLE, between STOPPING and READY, a failed wait):
     // held to about a display period after the last such frame, as xrWaitFrame holds one, so the loop does not spin
     // with the swap interval 0 (at host_maxfps, or unbounded with host_maxfps 0).
-    void paceUnwaited();
+    void   paceUnwaited();
     double unwaitedLast{0.0}; // when the last such frame went on (Sys_DoubleTime)
 
     // A load must not wait on the frames a throttling runtime gives (C5c: an unworn or still headset gave 3 frames in
     // 36 s and e1m1's signon waited at 3/4: each signon step takes a host frame). While the client is not yet signed on
     // and the last xrWaitFrame blocked for throttleWaitMs or more, the host runs unwaited frames (paceUnwaited) between
     // waits, xrWaitFrame called again only throttleRetry seconds after the last one ended.
-    [[nodiscard]] bool loadThrottled() const;
+    [[nodiscard]] bool      loadThrottled() const;
     static constexpr double throttleWaitMs = 250.0;
-    static constexpr double throttleRetry = 0.5;
-    double lastWaitEnd{0.0}; // when the last xrWaitFrame returned (Sys_DoubleTime)
-    double lastWaitMs{0.0};  // how long it blocked
-    int throttledFrames{0};  // unwaited host frames run so for a load (the log's count)
+    static constexpr double throttleRetry  = 0.5;
+    double                  lastWaitEnd{0.0};   // when the last xrWaitFrame returned (Sys_DoubleTime)
+    double                  lastWaitMs{0.0};    // how long it blocked
+    int                     throttledFrames{0}; // unwaited host frames run so for a load (the log's count)
 
     // The local time, for the log (hh:mm:ss.mmm).
     [[nodiscard]] static const char* wallClock();
@@ -543,13 +547,13 @@ private:
     template <typename Call>
     XrResult guarded(const char* what, Call&& call)
     {
-        if(vr_xr_guard.value == 0.f)
+        if (vr_xr_guard.value == 0.f)
         {
             return call();
         }
-        Fault fault;
+        Fault          fault;
         const XrResult result = guardedCall(call, fault);
-        if(fault.code == 0)
+        if (fault.code == 0)
         {
             return result;
         }
@@ -558,24 +562,32 @@ private:
         q_snprintf(faultText, sizeof(faultText), "%s: %s", what, text);
         runtimeFaulted = true;
         xrruntime::warn("OpenXR: %s crashed inside %s: %s; caught (vr_xr_guard 1), this VR start fails\n",
-            runtime[0] ? runtime : "the runtime", what, text);
+                        runtime[0] ? runtime : "the runtime",
+                        what,
+                        text);
         VR_GLStep("OpenXR: %s crashed: %s (caught)", what, text);
         // The runtime may have left its own GL context current (VDXR switches to the game's around its GL calls).
-#ifdef _WIN32
-        if(glRC && plat::glCurrentContext() != glRC)
+    #ifdef _WIN32
+        if (glRC && plat::glCurrentContext() != glRC)
         {
             const bool made = plat::glMakeCurrent(glDC, glRC);
-            xrruntime::warn("OpenXR: the game's GL context made current again after the crash: %s\n", made ? "done" : "FAILED");
+            xrruntime::warn("OpenXR: the game's GL context made current again after the crash: %s\n",
+                            made ? "done" : "FAILED");
         }
-#endif
+    #endif
         return XR_ERROR_RUNTIME_FAILURE;
     }
 
     // A swapchain of width x height images in colorFormat, validated against what the runtime offered (the format,
     // the size, the sample count), each request logged before the call; the images checked (a count, none zero).
     // (format: 0 colorFormat; SpaceWarp's give theirs)
-    bool createSwapchain(Swapchain& sc, za::I32 width, za::I32 height, XrSwapchainUsageFlags usage, const char* what,
-        za::I64 format = 0, za::U32 arraySize = 1);
+    bool createSwapchain(Swapchain&            sc,
+                         za::I32               width,
+                         za::I32               height,
+                         XrSwapchainUsageFlags usage,
+                         const char*           what,
+                         za::I64               format    = 0,
+                         za::U32               arraySize = 1);
 
     [[nodiscard]] static const char* glFormatName(za::I64 format);
 
@@ -610,17 +622,23 @@ private:
     // qvr_openxr.txt and the console, and named in the crash report's VR line. VDXR may report Index controllers for
     // Quest ones ("Emulate Index controllers").
     char profileName[2][XR_MAX_PATH_LENGTH]{}; // per side (0 left); "" none yet
-    bool limitedWarned{false};                  // the limited-controls warning given (once a start)
-    char limitedNotice[320]{};                  // to centre-print once in a game (pollEvents)
+    bool limitedWarned{false};                 // the limited-controls warning given (once a start)
+    char limitedNotice[320]{};                 // to centre-print once in a game (pollEvents)
 
     // Profiles suggestBindings has buttons for (the simple controller has only a trigger and a menu button).
-    static constexpr const char* fullProfiles[] = {"/interaction_profiles/oculus/touch_controller",
-        "/interaction_profiles/meta/touch_plus_controller", "/interaction_profiles/valve/index_controller",
-        "/interaction_profiles/htc/vive_controller", "/interaction_profiles/microsoft/motion_controller",
-        "/interaction_profiles/bytedance/pico_neo3_controller", "/interaction_profiles/bytedance/pico4_controller",
-        "/interaction_profiles/htc/vive_cosmos_controller", "/interaction_profiles/htc/vive_focus3_controller",
-        "/interaction_profiles/hp/mixed_reality_controller", "/interaction_profiles/samsung/odyssey_controller",
-        "/interaction_profiles/valve/frame_controller_valve"};
+    static constexpr const char* fullProfiles[] =
+        {"/interaction_profiles/oculus/touch_controller",
+         "/interaction_profiles/meta/touch_plus_controller",
+         "/interaction_profiles/valve/index_controller",
+         "/interaction_profiles/htc/vive_controller",
+         "/interaction_profiles/microsoft/motion_controller",
+         "/interaction_profiles/bytedance/pico_neo3_controller",
+         "/interaction_profiles/bytedance/pico4_controller",
+         "/interaction_profiles/htc/vive_cosmos_controller",
+         "/interaction_profiles/htc/vive_focus3_controller",
+         "/interaction_profiles/hp/mixed_reality_controller",
+         "/interaction_profiles/samsung/odyssey_controller",
+         "/interaction_profiles/valve/frame_controller_valve"};
 
     [[nodiscard]] static const char* shortProfile(const char* name);
 
@@ -645,21 +663,21 @@ private:
     // its DC still its window's. Logged with both handles; made current again when it isn't; false (the call not made,
     // the start fails) when that fails or the window is gone. (1.0.1: two runtimes, VDXR and SteamVR, died in the first
     // swapchain on one player's PC: a runtime's GL calls without the game's context read null function pointers.)
-#ifndef _WIN32
+    #ifndef _WIN32
     // Linux: the same with GLX (the context and its drawable, the window's) or EGL (the context and its surfaces).
     bool contextReady(const char* what);
 
     // What the GL driver offers a runtime that shares its Vulkan images with the game (Monado's GL client:
     // GL_EXT_memory_object_fd and GL_EXT_semaphore_fd), logged before the session.
     void logGlInterop();
-#else
+    #else
     bool contextReady(const char* what);
 
     // What the GL driver offers a runtime that shares its D3D11 images with the game, logged before the session: VDXR
     // imports them with GL_EXT_memory_object_win32 (glCreateMemoryObjectsEXT, glImportMemoryWin32HandleEXT,
     // glTextureStorageMem2DEXT: seen in its 1.1.0 code), others with WGL_NV_DX_interop2.
     void logGlInterop();
-#endif
+    #endif
 
     bool createSession();
 
@@ -671,7 +689,7 @@ private:
 
     struct Binding
     {
-        XrAction* action;
+        XrAction*   action;
         const char* path;
     };
 
@@ -711,13 +729,13 @@ private:
     // size, so larger new images were shown cropped (a corner, magnified: a stretched, wrong
     // projection) and smaller ones not at all (a GL_INVALID_VALUE copy).
     // vr_xr_eye_scale: smaller than recommended (each side; within 64 and the largest), at the start only.
-    bool createEyeSwapchains();
+    bool     createEyeSwapchains();
     unsigned eyeSwapchainsMade{0}; // eyeImagesSerial: counts createEyeSwapchains' calls
-    // vr_xr_eye_array (questopt6e): both eyes in swapchains[0], two-layer images (swapchains[1] none); the image acquired
-    // once a frame (arrayHeld, arrayImage) and released with the right eye's (or at endFrame).
-    bool arrayEyes{false};
-    bool arrayHeld{false};
-    unsigned arrayImage{0};
+    // vr_xr_eye_array (questopt6e): both eyes in swapchains[0], two-layer images (swapchains[1] none); the image
+    // acquired once a frame (arrayHeld, arrayImage) and released with the right eye's (or at endFrame).
+    bool                      arrayEyes{false};
+    bool                      arrayHeld{false};
+    unsigned                  arrayImage{0};
     [[nodiscard]] static bool arrayEyesWanted();
     float eyeScaleMade{1.f}; // the vr_xr_eye_scale the eye swapchains were made at (the Quest's: new ones when it changes)
 

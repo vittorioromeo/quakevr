@@ -1,8 +1,8 @@
 #pragma once
 
-// One model per gun (vr_gunvariants.inc; archive/ROUND25.md, "onemodel"): a gun's other-ammo look (the lava nailguns, the
-// multi-rocket launcher, the plasma Thunderbolt) is its base model with another skin. What the engine keeps per model
-// is the base's for a variant: look a model's name up through resolve() where a table is keyed by it.
+// One model per gun (vr_gunvariants.inc; archive/ROUND25.md, "onemodel"): a gun's other-ammo look (the lava nailguns,
+// the multi-rocket launcher, the plasma Thunderbolt) is its base model with another skin. What the engine keeps per
+// model is the base's for a variant: look a model's name up through resolve() where a table is keyed by it.
 
 
 namespace qvr::gunvariants
@@ -24,9 +24,9 @@ inline constexpr Variant table[] = {
 // The base model's name of the variant model `name`, or nullptr when `name` is no variant.
 [[nodiscard]] inline const char* base(const char* name)
 {
-    for(const Variant& v : table)
+    for (const Variant& v : table)
     {
-        if(!ZA_STRCMP(v.variant, name))
+        if (!ZA_STRCMP(v.variant, name))
         {
             return v.base;
         }

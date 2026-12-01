@@ -31,14 +31,14 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 // !!! if this is changed, it must be changed in asm_draw.h too !!!
 typedef struct
 {
-	vrect_t		vrect;				// subwindow in video for refresh
-									// FIXME: not need vrect next field here?
-	vec3_t		vieworg;
-	vec3_t		viewangles;
+    vrect_t vrect; // subwindow in video for refresh
+                   // FIXME: not need vrect next field here?
+    vec3_t vieworg;
+    vec3_t viewangles;
 
-	float		basefov;
-	float		fov_x, fov_y;
-	float		scale;				// QVR (flatscale): the view drawn at 1/scale of vrect a side (1 / vr_flat_render_scale in the window; a gate's view deeper: portals::scaleAt)
+    float basefov;
+    float fov_x, fov_y;
+    float scale; // QVR (flatscale): the view drawn at 1/scale of vrect a side (1 / vr_flat_render_scale in the window; a gate's view deeper: portals::scaleAt)
 } refdef_t;
 
 #endif /* REFDEF_H */

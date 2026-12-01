@@ -30,10 +30,10 @@ namespace qvr::flamewobble
 // Once a frame, as the view is set up (the hands placed): the hands' speeds, the pushes, the springs stepped.
 void frame();
 
-// A flame drawn by its own code (a wall torch's fire, the pilot light): its key (unique among these, stable from frame to
-// frame), its foot and height (world units, up the world's z), the hand carrying it (its own motion is not a push; -1
-// none). Registered for the next frame's pushes; returns its lean now (sideways units a unit up, world x y; zero when
-// still or with vr_flame_wobble 0).
+// A flame drawn by its own code (a wall torch's fire, the pilot light): its key (unique among these, stable from frame
+// to frame), its foot and height (world units, up the world's z), the hand carrying it (its own motion is not a push;
+// -1 none). Registered for the next frame's pushes; returns its lean now (sideways units a unit up, world x y; zero
+// when still or with vr_flame_wobble 0).
 [[nodiscard]] glm::vec2 source(za::U32 key, const glm::vec3& foot, float height, int carrier);
 
 // VR_AliasPreTransform: a map flame model swinging, sheared over its base (world space). Nothing for the others.

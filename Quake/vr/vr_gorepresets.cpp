@@ -96,7 +96,7 @@ constexpr int rowCount = static_cast<int>(sizeof(rows) / sizeof(rows[0]));
 constexpr const char* levelNames[] = {"Full", "Minimal", "Off"};
 
 constexpr presetcore::Table table{"gore", "Options > Gameplay > Gore", rows, rowCount, levelNames, 3};
-presetcore::Kind presetKind{table};
+presetcore::Kind            presetKind{table};
 
 bool busy = false; // the preset's own changes: not a choice made
 
@@ -107,12 +107,12 @@ bool busy = false; // the preset's own changes: not a choice made
 
 void onChoice(cvar_t* var)
 {
-    if(busy)
+    if (busy)
     {
         return;
     }
     const int choice = static_cast<int>(var->value);
-    if(choice >= choiceFull && choice <= choiceOff)
+    if (choice >= choiceFull && choice <= choiceOff)
     {
         apply(choice);
     }
@@ -123,13 +123,13 @@ void statusCmd()
     presetKind.printStatus();
 }
 
-// vr_gore_preset_test: the preset sets its rows and shows Custom after a change by hand; Minimal's hit still bleeds a little
-// and leaves no stain; Off bleeds not at all. Needs a map (a world to mark).
+// vr_gore_preset_test: the preset sets its rows and shows Custom after a change by hand; Minimal's hit still bleeds a
+// little and leaves no stain; Off bleeds not at all. Needs a map (a world to mark).
 void testCmd()
 {
-    testkit::Tally t;
+    testkit::Tally        t;
     constexpr const char* name = "gorepreset";
-    if(!cl.worldmodel || cl.viewentity <= 0 || cl.viewentity >= cl.num_entities)
+    if (!cl.worldmodel || cl.viewentity <= 0 || cl.viewentity >= cl.num_entities)
     {
         Con_Printf("gorepreset: needs a map\n");
         testkit::verdict(name, 0, 1);
@@ -153,8 +153,8 @@ void testCmd()
 
     // A shot: Minimal bleeds a little, and leaves no stain or stream.
     decals::clear();
-    const int stainsBefore = decals::liveCount();
-    const float tallyBefore = vr_blood_tally.value;
+    const int   stainsBefore = decals::liveCount();
+    const float tallyBefore  = vr_blood_tally.value;
     (void)particles::spawn(org, dir, particles::Preset::Blood, 20);
     const float minimalBlood = vr_blood_tally.value - tallyBefore;
     (void)gore::event(org, dir, gore::EventHit, 40);
@@ -162,13 +162,20 @@ void testCmd()
     (void)gore::event(org, dir, gore::EventCorpse, 0);
     const int afterEvents = decals::liveCount(); // (the gore events: sprays, pools, runs; none at vr_gore 0)
     decals::fromEffect(org, dir, particles::Preset::Blood, 20); // (the hit's own small splats: kept)
-    Con_Printf("gorepreset: Minimal: %.0f blood particles, stains %d -> %d -> %d, vr_gore_streams %.0f\n", minimalBlood, stainsBefore,
-        afterEvents, decals::liveCount(), vr_gore_streams.value);
+    Con_Printf("gorepreset: Minimal: %.0f blood particles, stains %d -> %d -> %d, vr_gore_streams %.0f\n",
+               minimalBlood,
+               stainsBefore,
+               afterEvents,
+               decals::liveCount(),
+               vr_gore_streams.value);
     t.check(minimalBlood > 0.f, name, "Minimal: a hit still bleeds");
-    t.check(afterEvents == stainsBefore && decals::liveCount() - stainsBefore <= 2, name, "Minimal: no blood stain, only the hit's small splats");
+    t.check(afterEvents == stainsBefore && decals::liveCount() - stainsBefore <= 2,
+            name,
+            "Minimal: no blood stain, only the hit's small splats");
     t.check(vr_gore_streams.value == 0.f && bloodstream::ownStreams() == 0, name, "Minimal: no blood stream");
-    t.check(vr_smallgibs.value == 0.f && vr_smallgibs_brains.value == 0.f && vr_decap.value == 0.f && vr_limbs.value == 0.f, name,
-        "Minimal: no small gibs, brain chunks, beheading or limbs");
+    t.check(vr_smallgibs.value == 0.f && vr_smallgibs_brains.value == 0.f && vr_decap.value == 0.f && vr_limbs.value == 0.f,
+            name,
+            "Minimal: no small gibs, brain chunks, beheading or limbs");
     t.check(vr_gore_dents.value == 0.f, name, "Minimal: no model dents");
 
     // Full: back to the defaults, and a hit bleeds in full.
@@ -187,7 +194,10 @@ void testCmd()
     (void)particles::spawn(org, dir, particles::Preset::Blood, 20);
     t.check(vr_blood_tally.value == offBefore, name, "Off: no blood at all");
     t.check(vr_gore_dents.value == 0.f, name, "Off: no model dents");
-    Con_Printf("gorepreset: blood particles: Full %.0f, Minimal %.0f, Off %.0f\n", fullBlood, minimalBlood, vr_blood_tally.value - offBefore);
+    Con_Printf("gorepreset: blood particles: Full %.0f, Minimal %.0f, Off %.0f\n",
+               fullBlood,
+               minimalBlood,
+               vr_blood_tally.value - offBefore);
 
     Cvar_SetValue("vr_gore_preset", static_cast<float>(choiceFull)); // (as shipped again)
     presetKind.useTestFile(false);
@@ -204,7 +214,7 @@ presetcore::Kind& kind()
 void apply(int choice)
 {
     choice = za::clamp(choice, choiceFull, choiceOff);
-    busy = true;
+    busy   = true;
     presetKind.apply(choice - choiceFull);
     Cvar_SetValueQuick(&vr_gore_preset, static_cast<float>(choice));
     busy = false;
@@ -218,9 +228,9 @@ int matching()
 
 bool restoreMine()
 {
-    busy = true;
+    busy            = true;
     const bool kept = presetKind.restoreMine();
-    busy = false;
+    busy            = false;
     sync();
     return kept;
 }
@@ -233,7 +243,7 @@ const char* stateName()
 void sync()
 {
     const int shown = matching();
-    if(static_cast<int>(vr_gore_preset.value) != shown)
+    if (static_cast<int>(vr_gore_preset.value) != shown)
     {
         busy = true;
         Cvar_SetValueQuick(&vr_gore_preset, static_cast<float>(shown));

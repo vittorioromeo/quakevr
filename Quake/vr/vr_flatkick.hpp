@@ -62,10 +62,10 @@ void legPosed(int side, const glm::vec3& hip, const glm::vec3& knee, const glm::
 // Yaw/Pitch/Roll (vr_flat_kick_jump_foot_*), about the view's level frame; nothing for a kick on the ground.
 void footTurn(int side, glm::mat3& rot);
 
-// The review pictures' moments (seconds from the press, the running kick's): halfway up, the chamber's peak (the hand-off),
-// halfway out, full extension, halfway back, halfway down (Misc/quakevr/flat_kick_strip.py's labels).
+// The review pictures' moments (seconds from the press, the running kick's): halfway up, the chamber's peak (the
+// hand-off), halfway out, full extension, halfway back, halfway down (Misc/quakevr/flat_kick_strip.py's labels).
 inline constexpr int shotCount = 6;
-[[nodiscard]] float shotTime(int i);
+[[nodiscard]] float  shotTime(int i);
 
 // jumpkick: the running kick was pressed in the air (its own tunables and the game's Jumping multipliers).
 [[nodiscard]] bool jumping();
@@ -74,18 +74,18 @@ inline constexpr int shotCount = 6;
 struct Posed
 {
     glm::vec3 knee{0.f}, foot{0.f};
-    float since{0.f};
-    float c{0.f};
-    bool air{false};    // the player in the air then (cl.onground off)
-    float hipUp{0.f};   // the hip over the drawn origin then
+    float     since{0.f};
+    float     c{0.f};
+    bool      air{false}; // the player in the air then (cl.onground off)
+    float     hipUp{0.f}; // the hip over the drawn origin then
 };
 [[nodiscard]] bool posed(Posed& out);
 
 // The trunk's lean back (degrees, about the body's left: negative leans back), vr_avatar.cpp's solveTorso.
 [[nodiscard]] float torsoLean();
 
-// The view's share of the kick (VR_FlatViewLean, vr_flatmove.cpp): `angles` += pitch, 0, roll; `shift` the eye's move in
-// the world (back and down off the view's level frame at yaw `yaw`).
+// The view's share of the kick (VR_FlatViewLean, vr_flatmove.cpp): `angles` += pitch, 0, roll; `shift` the eye's move
+// in the world (back and down off the view's level frame at yaw `yaw`).
 void view(float yaw, glm::vec3& angles, glm::vec3& shift);
 
 // The torso-height aim (shared by the game's VR_FlatKick and the drawn leg): what is in front of `player` (a monster or
@@ -97,12 +97,12 @@ void view(float yaw, glm::vec3& angles, glm::vec3& shift);
 // foot's line from the hip turned down or up by the tilt (z), lower things in reach when it looks down.
 struct Aim
 {
-    bool found{false};
-    float z{0.f};           // the world height the kick goes for
-    int target{0};          // its edict number (0: none)
-    float dist{0.f};        // how far it is (horizontally, from the player's origin)
-    float tiltPitch{0.f};   // kickaim: the camera's tilt of it (degrees, down +; aimTilt)
-    float tiltYaw{0.f};     // ... and to the side (degrees, + to his left; the cone's axis)
+    bool  found{false};
+    float z{0.f};         // the world height the kick goes for
+    int   target{0};      // its edict number (0: none)
+    float dist{0.f};      // how far it is (horizontally, from the player's origin)
+    float tiltPitch{0.f}; // kickaim: the camera's tilt of it (degrees, down +; aimTilt)
+    float tiltYaw{0.f};   // ... and to the side (degrees, + to his left; the cone's axis)
 };
 [[nodiscard]] Aim torsoAim(const edict_s* player, float yaw, float pitch);
 
@@ -123,81 +123,83 @@ struct Tilt
 // The game's last kick (vr_melee_bash.cpp VR_FlatKick, and the two-handed shove's for comparison): what the tests read.
 struct GameReport
 {
-    int kicks{0};           // VR_FlatKick calls
-    int shoves{0};          // VR_FlatShove calls with both hands
-    float aimZ{0.f};        // the height the kick's sweep went at
-    float torsoZ{0.f};      // the target's torso height (aim found) or the player's own
-    int target{0};          // its edict number
-    int hits{0};            // what the sweep met
-    float push{0.f};        // the push handed to the blow (the shove's times vr_flat_kick_push)
-    float stamina{0.f};     // the stamina cost asked (VR_Bash_Pay)
-    float chance{0.f};      // the last knockdown roll's chance (VR_Knockdown_Try)
-    int downs{0};           // VR_Knockdown_Try's rolls under the chance (down; a stagger's balance under half)
+    int   kicks{0};     // VR_FlatKick calls
+    int   shoves{0};    // VR_FlatShove calls with both hands
+    float aimZ{0.f};    // the height the kick's sweep went at
+    float torsoZ{0.f};  // the target's torso height (aim found) or the player's own
+    int   target{0};    // its edict number
+    int   hits{0};      // what the sweep met
+    float push{0.f};    // the push handed to the blow (the shove's times vr_flat_kick_push)
+    float stamina{0.f}; // the stamina cost asked (VR_Bash_Pay)
+    float chance{0.f};  // the last knockdown roll's chance (VR_Knockdown_Try)
+    int   downs{0};     // VR_Knockdown_Try's rolls under the chance (down; a stagger's balance under half)
     // kickhit: what the blow met besides monsters, the props it pushed, the stamina a miss paid.
-    int struck{0};          // the kick's contact: 0 none, 1 a wall (the world, a brush), 2 a prop's mesh
-    int struckEnt{0};       // ... its edict number (0 the world)
-    float struckDist{0.f};  // ... units from the foot's path's start (the hip) to the contact
-    int struckSound{0};     // ... the melee hits played there (VR_FlatKick_Strike: its sound, effects, a wall's dent)
+    int   struck{0};         // the kick's contact: 0 none, 1 a wall (the world, a brush), 2 a prop's mesh
+    int   struckEnt{0};      // ... its edict number (0 the world)
+    float struckDist{0.f};   // ... units from the foot's path's start (the hip) to the contact
+    int   struckSound{0};    // ... the melee hits played there (VR_FlatKick_Strike: its sound, effects, a wall's dent)
     float struckDamage{0.f}; // ... the damage dealt to damageable ones, summed
-    int props{0};           // loose props pushed (pushProps)
-    int propNum{0};         // ... the first one's edict number
-    int missed{0};          // blows that met nothing (no monster, prop or wall)
-    float missPaid{0.f};    // ... the last one's stamina asked
+    int   props{0};          // loose props pushed (pushProps)
+    int   propNum{0};        // ... the first one's edict number
+    int   missed{0};         // blows that met nothing (no monster, prop or wall)
+    float missPaid{0.f};     // ... the last one's stamina asked
     float staggerCarry{0.f}; // the last flat blow's stagger's planned carry (units: ragdollStagger)
-    int tiredStaggers{0};   // flat blows out of stamina that staggered a monster all the same (VR_Knockdown_Try)
-    float tiltPitch{0.f};   // kickaim: the last kick's camera tilt (Aim's)
+    int   tiredStaggers{0};  // flat blows out of stamina that staggered a monster all the same (VR_Knockdown_Try)
+    float tiltPitch{0.f};    // kickaim: the last kick's camera tilt (Aim's)
     float tiltYaw{0.f};
-    float viewPitch{0.f};   // ... the player's view pitch it was made from (the server's, degrees down +)
-    bool jump{false};       // jumpkick: the last kick was a jumping one (its Jumping multipliers)
-    float damage{0.f};      // jumpkick: the last kick's damage handed to the blow (the shove's times the kick's)
+    float viewPitch{0.f}; // ... the player's view pitch it was made from (the server's, degrees down +)
+    bool  jump{false};    // jumpkick: the last kick was a jumping one (its Jumping multipliers)
+    float damage{0.f};    // jumpkick: the last kick's damage handed to the blow (the shove's times the kick's)
     // kickmelee: the kicks' foot on armed enemies' weapons (VR_FlatKick_Weapons), counted over all kicks.
-    int weaponNear{0};      // the last kick's monsters near the foot's path (armed or not)
-    int weaponTries{0};     // armed enemies near the foot's path asked (VR_AG_BlowOnWeapon)
-    int disarms{0};         // ... disarmed by it
-    int parried{0};         // ... that parried it
-    float strikeSpeed{0.f}; // the last kick's foot speed on a weapon (m/s: gameStrikeSpeed)
-    glm::vec3 footFrom{0.f}; // the last kick's foot path (footPath: the hip to full extension)
+    int       weaponNear{0};    // the last kick's monsters near the foot's path (armed or not)
+    int       weaponTries{0};   // armed enemies near the foot's path asked (VR_AG_BlowOnWeapon)
+    int       disarms{0};       // ... disarmed by it
+    int       parried{0};       // ... that parried it
+    float     strikeSpeed{0.f}; // the last kick's foot speed on a weapon (m/s: gameStrikeSpeed)
+    glm::vec3 footFrom{0.f};    // the last kick's foot path (footPath: the hip to full extension)
     glm::vec3 footTo{0.f};
     // kickmelee2: the foot's melee hits (VR_FlatKick_Melee: a body or a damageable thing struck as a punch strikes), all kicks.
-    int footMelee{0};
-    int footLanded{0};       // ... that T_Damage_VRMelee counted as a melee blow landed on it (vr_melee_blows)
-    float footZone{-1.f};    // the last one's hit zone (hit_zone: -1 none read)
-    float footDamage{0.f};   // ... the health it took
-    float footAsked{0.f};    // ... the damage it was dealt (before its hit zone and armour)
-    float footPlates{0.f};   // ... its armour plates' type then (vr_ar_type: 0 none)
-    float footPlated{0.f};   // ... the damage its plates took (vr_ar_last_save: VR_AgArmor_Damage)
-    // kickdisarm2: the last weapon the exact test asked (FootBlow::exact): the foot's surface's nearest to the weapon's own
-    // shape along its path (units), where along it (0 hip .. 1 full extension) it came within the margin (-1 never), and
-    // how far sideways from the enemy's middle the foot was there (-1 never met).
-    float footWeaponGap{999.f};
-    float footWeaponAt{-1.f};
-    float footWeaponAside{-1.f};
-    float footWeaponAhead{0.f}; // ... and how far in front of its middle (towards the kicker)
-    glm::vec3 footWeaponA{0.f}; // ... that weapon's line then (its grip end and its far end: VR_AG_WeaponLine)
+    int   footMelee{0};
+    int   footLanded{0};   // ... that T_Damage_VRMelee counted as a melee blow landed on it (vr_melee_blows)
+    float footZone{-1.f};  // the last one's hit zone (hit_zone: -1 none read)
+    float footDamage{0.f}; // ... the health it took
+    float footAsked{0.f};  // ... the damage it was dealt (before its hit zone and armour)
+    float footPlates{0.f}; // ... its armour plates' type then (vr_ar_type: 0 none)
+    float footPlated{0.f}; // ... the damage its plates took (vr_ar_last_save: VR_AgArmor_Damage)
+    // kickdisarm2: the last weapon the exact test asked (FootBlow::exact): the foot's surface's nearest to the weapon's
+    // own shape along its path (units), where along it (0 hip .. 1 full extension) it came within the margin (-1
+    // never), and how far sideways from the enemy's middle the foot was there (-1 never met).
+    float     footWeaponGap{999.f};
+    float     footWeaponAt{-1.f};
+    float     footWeaponAside{-1.f};
+    float     footWeaponAhead{0.f}; // ... and how far in front of its middle (towards the kicker)
+    glm::vec3 footWeaponA{0.f};     // ... that weapon's line then (its grip end and its far end: VR_AG_WeaponLine)
     glm::vec3 footWeaponB{0.f};
 };
 [[nodiscard]] GameReport& gameReport();
 
-// kickhit: a blow's contact with the world or a loose prop (its mesh) on the line `from`..`to` (the server's): `stop`, how
-// far along it the foot's centre stops, `radius` short of the surface (0..1 of the line; 1: nothing met); where it met the
-// surface and its normal; the edict met (0: the world; a brush entity, a prop). On the server's VM.
+// kickhit: a blow's contact with the world or a loose prop (its mesh) on the line `from`..`to` (the server's): `stop`,
+// how far along it the foot's centre stops, `radius` short of the surface (0..1 of the line; 1: nothing met); where it
+// met the surface and its normal; the edict met (0: the world; a brush entity, a prop). On the server's VM.
 struct Contact
 {
-    bool hit{false};
-    bool prop{false};       // a Box3D prop's mesh (else the world or a brush entity)
-    int ent{0};
-    float stop{1.f};
-    float dist{0.f};        // units from `from` to the surface met
+    bool      hit{false};
+    bool      prop{false}; // a Box3D prop's mesh (else the world or a brush entity)
+    int       ent{0};
+    float     stop{1.f};
+    float     dist{0.f}; // units from `from` to the surface met
     glm::vec3 point{0.f};
     glm::vec3 normal{0.f};
 };
 [[nodiscard]] Contact contact(const edict_s* player, const glm::vec3& from, const glm::vec3& to, float radius);
-// The kicking foot's path for the game (the server's, at the blow): from the hip to full extension as this player's seat
-// draws it (its last frame), else estimated from his box at `aimZ` (vr_flat_kick_aim_up over it).
+// The kicking foot's path for the game (the server's, at the blow): from the hip to full extension as this player's
+// seat draws it (its last frame), else estimated from his box at `aimZ` (vr_flat_kick_aim_up over it).
 void footPath(const edict_s* player, float yaw, float aimZ, glm::vec3& from, glm::vec3& to);
-// A blow's push on the loose props along `from`..`to` (and as far again `across` to either side): each one met pushed where
-// met along the line at `speed` units/s, `mass` kg behind it (box3d::push). How many; the first's edict number into
-// `first`. On the server's VM.
+// The same estimated from his box alone (no kick drawn: a remote client's, and kickspot's marker while no kick runs).
+void footPathEstimate(const edict_s* player, float yaw, float aimZ, glm::vec3& from, glm::vec3& to);
+// A blow's push on the loose props along `from`..`to` (and as far again `across` to either side): each one met pushed
+// where met along the line at `speed` units/s, `mass` kg behind it (box3d::push). How many; the first's edict number
+// into `first`. On the server's VM.
 int pushProps(const glm::vec3& from, const glm::vec3& to, const glm::vec3& across, float speed, float mass, int& first);
 
 // While the game's VR_FlatKick runs (a scope): the blow's helpers it shares with the shove scale by the kick's numbers.
@@ -212,28 +214,28 @@ void setGameKicking(bool on, bool jump = false);
 [[nodiscard]] float gameStaminaMul();
 [[nodiscard]] float gamePushMul();
 [[nodiscard]] float gameDamageMul();
-// While a flat blow (the kick, a flat shove: VR_FlatShove's VR_Bash_Land) lands (kickhit: a monster out of the stamina's
-// stagger slides only as far as its stagger would have carried it, VR_Knockdown_Try).
+// While a flat blow (the kick, a flat shove: VR_FlatShove's VR_Bash_Land) lands (kickhit: a monster out of the
+// stamina's stagger slides only as far as its stagger would have carried it, VR_Knockdown_Try).
 [[nodiscard]] bool gameFlatBlow();
-void setGameFlatBlow(bool on);
+void               setGameFlatBlow(bool on);
 
-// kickmelee (his words 2026-12-01: the kick and the jump-kick "should share the same code paths and interactions as other
-// melee attacks such as punches"): while VR_FlatKick_Weapons asks an armed enemy whether the kick struck its weapon, the
-// punch's own test (VR_AG_BlowOnWeapon, asked for hand -1) reads the foot's blow from here instead of a hand's: its path
-// (the hip to full extension), its radius, its speed (m/s) and velocity (units/s). On the server's VM.
+// kickmelee (his words 2026-12-01: the kick and the jump-kick "should share the same code paths and interactions as
+// other melee attacks such as punches"): while VR_FlatKick_Weapons asks an armed enemy whether the kick struck its
+// weapon, the punch's own test (VR_AG_BlowOnWeapon, asked for hand -1) reads the foot's blow from here instead of a
+// hand's: its path (the hip to full extension), its radius, its speed (m/s) and velocity (units/s). On the server's VM.
 struct FootBlow
 {
-    bool on{false};
+    bool      on{false};
     glm::vec3 from{0.f};
     glm::vec3 to{0.f};
-    float radius{0.f};
-    float speed{0.f};
+    float     radius{0.f};
+    float     speed{0.f};
     glm::vec3 vel{0.f};
-    // kickdisarm2 (his words 2026-12-01: "only disarm if the kick ends up hitting the weapon almost exactly"): its foot must
-    // come within `margin` of the weapon's own shape (no gun hand, no strike padding), off the enemy's torso (under `torso`
-    // sideways from its middle and under `front` in front of it) (vr_flat_kick_disarm_exact, _margin, _torso, _front);
-    // off, the punch's broader test.
-    bool exact{false};
+    // kickdisarm2 (his words 2026-12-01: "only disarm if the kick ends up hitting the weapon almost exactly"): its foot
+    // must come within `margin` of the weapon's own shape (no gun hand, no strike padding), off the enemy's torso
+    // (under `torso` sideways from its middle and under `front` in front of it) (vr_flat_kick_disarm_exact, _margin,
+    // _torso, _front); off, the punch's broader test.
+    bool  exact{false};
     float margin{0.f};
     float torso{0.f};
     float front{0.f};
@@ -255,32 +257,72 @@ struct FootBlow
 [[nodiscard]] bool stompWanted(float pitch);
 // Whether the running kick is a stomp.
 [[nodiscard]] bool stomping();
-// What a stomp of `player` facing `yaw` comes down on: the nearest knocked-down enemy (vr_knockdown) or corpse (health 0 or
-// under) that takes damage, lying on his floor within vr_flat_kick_stomp_radius of the spot vr_flat_kick_stomp_ahead ahead
-// of him. A standing enemy is never stomped. On the server's VM.
+// What a stomp of `player` facing `yaw` comes down on: the nearest knocked-down enemy (vr_knockdown) or corpse (health
+// 0 or under) that takes damage, lying on his floor within vr_flat_kick_stomp_radius of the spot
+// vr_flat_kick_stomp_ahead ahead of him. A standing enemy is never stomped. On the server's VM.
 struct Stomp
 {
-    bool found{false};
-    int target{0};         // its edict number (0: none)
-    glm::vec3 spot{0.f};   // the spot on his floor (his box bottom) the foot comes down on
-    glm::vec3 at{0.f};     // where it meets the target (the spot within its box, at its top), else the spot
+    bool      found{false};
+    int       target{0}; // its edict number (0: none)
+    glm::vec3 spot{0.f}; // the spot on his floor (his box bottom) the foot comes down on
+    glm::vec3 at{0.f};   // where it meets the target (the spot within its box, at its top), else the spot
 };
 [[nodiscard]] Stomp stompAim(const edict_s* player, float yaw);
 // The game's stomps (VR_FlatStomp; the tests read it).
 struct StompReport
 {
-    int stomps{0};          // VR_FlatStomp calls
-    int hits{0};            // ... that met a body
-    int missed{0};          // ... that met nothing
-    int target{0};          // the last one's target (0: none)
-    float asked{0.f};       // ... the damage it dealt (before the hit zone and armour)
-    float damage{0.f};      // ... the health the target lost
-    float stamina{0.f};     // ... the stamina asked (a miss: the miss share)
-    float punch{0.f};       // ... a punch's damage then (Fist Damage times the melee multiplier and quad's)
+    int   stomps{0};    // VR_FlatStomp calls
+    int   hits{0};      // ... that met a body
+    int   missed{0};    // ... that met nothing
+    int   target{0};    // the last one's target (0: none)
+    float asked{0.f};   // ... the damage it dealt (before the hit zone and armour)
+    float damage{0.f};  // ... the health the target lost
+    float stamina{0.f}; // ... the stamina asked (a miss: the miss share)
+    float punch{0.f};   // ... a punch's damage then (Fist Damage times the melee multiplier and quad's)
+    float quad{1.f};    // ... quadkick: the kick key's quad extra then (vr_flat_kick_quad_damage with the quad, else 1)
 };
 [[nodiscard]] StompReport& stompReport();
 // vr_flat_kick_stomp_test (vr_flatkick_stomp.cpp): its command; its step once a frame (from frame()).
 void stompTestInit();
 void stompTestFrame();
+
+// kickspot (his words 2026-12-01, words_1201flat3 item 6: "add a debug option to see where the front kick would hit (like a
+// 3D spot)? The target location feels a bit off on enemies, I would like to see it and be able to tweak it";
+// vr_flatkick_spot.cpp, FLATPLAY.md "Kick tuning"). Where the kick key pressed now by `player` looking at `yaw`, `pitch`
+// (degrees, down +) would land, as the game's blow decides it (vr_melee_bash.cpp VR_FlatShove's kick, VR_Bash_FindNow): the
+// torso aim's height (torsoAim); the sweep: a segment across his front at that height, starting VR_FLATSHOVE_OUT ahead of
+// his head, swept forward in 4 steps over the reach, each body's box (a monster's model: hitmodel) grown by the pad; no body
+// met: the foot's path's contact (a wall, a brush, a prop's mesh); looking down past the stomp's pitch on the ground: the
+// stomp's spot (stompAim). On the server's VM.
+struct Spot
+{
+    bool stomp{false};
+    int  kind{0};        // 0 nothing met (the foot's full extension), 1 a body the sweep meets, 2 a wall or a brush,
+                         // 3 a prop's mesh, 4 a stomp's body
+    int       target{0}; // what it meets (edict number; 0 the world or nothing)
+    int       bodies{0}; // how many bodies the sweep meets (the game's blow lands on each)
+    int       step{-1};  // the sweep's step (0..3) that meets the body
+    bool      precise{false}; // ... its model tested (hitmodel), not its box
+    glm::vec3 point{0.f};     // the marker: where it meets it
+    Aim       aim;
+    glm::vec3 head{0.f}; // the blow's start (VRGetHeadPos: headpos, else his eyes)
+    glm::vec3 grip{0.f}; // the sweep segment's middle at its first step (at the aim's height)
+    glm::vec3 fwd{1.f, 0.f, 0.f};
+    glm::vec3 across{0.f};                // the segment's half (to his right)
+    float     reach{0.f};                 // how far forward it sweeps
+    float     pad{0.f};                   // the bodies' boxes (models) grown by this
+    float     tol{0.f};                   // ... a model's by the melee tolerance too
+    glm::vec3 pathFrom{0.f}, pathTo{0.f}; // the foot's path (the hip to full extension; a stomp's: to its spot)
+};
+[[nodiscard]] Spot spot(const edict_s* player, float yaw, float pitch);
+// vr_flat_kick_debug on in flatscreen play with a game here (the flat overlay draws the debug lines then).
+[[nodiscard]] bool spotShown();
+// The view's debug draws: the marker, the sweep's hull, the foot's path (vr_flat_kick_debug).
+void spotDraw();
+// press(): the kick's spot printed (vr_flat_kick_debug).
+void spotPrint(const char* from);
+// vr_flat_kick_spot_test (vr_flatkick_spot.cpp): its command; its step once a frame (from frame()).
+void spotTestInit();
+void spotTestFrame();
 
 } // namespace qvr::flatkick

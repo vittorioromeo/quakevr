@@ -40,8 +40,8 @@ void overlay(); // the systems' panel (vr_profile_overlay, vr_profile 2), queued
 // dropped). About 30 queries and 150 clock reads a frame.
 enum Phase
 {
-    XrWait,       // VR_BeginFrame's backend->beginFrame: xrWaitFrame, xrBeginFrame, the tracking
-    XrWaitFrame,  // xrWaitFrame alone (OpenXR)
+    XrWait,      // VR_BeginFrame's backend->beginFrame: xrWaitFrame, xrBeginFrame, the tracking
+    XrWaitFrame, // xrWaitFrame alone (OpenXR)
     Commands,
     Server,       // Host_ServerFrame
     Physics,      // SV_Physics
@@ -50,17 +50,17 @@ enum Phase
     Screen,       // SCR_UpdateScreen: both eyes and the runtime's calls in between
     EyeL,
     EyeR,
-    XrAcquire,    // xrAcquire/WaitSwapchainImage
+    XrAcquire, // xrAcquire/WaitSwapchainImage
     XrRelease,
     XrSubmit,     // xrEndFrame
     Swap,         // the window's buffer swap
     RunParticles, // CL_RunParticles
     Sound,
-    Rigid,        // rigid bodies (gibs, thrown things)
+    Rigid, // rigid bodies (gibs, thrown things)
     ShadowMaps,
     WorldBrush,
     Alias,
-    Particles,    // Ironwail's particle pass (Quake VR's particles are drawn in it)
+    Particles, // Ironwail's particle pass (Quake VR's particles are drawn in it)
     VrParticles,
     Decals,
     // GPU passes (the GPU benchmark's breakdown, BENCHMARKS.md; nested ones are inside others: translucent holds the
@@ -68,49 +68,114 @@ enum Phase
     Sky,
     Water,
     Translucent,
-    Lights,       // the light clustering (R_PushDlights)
+    Lights, // the light clustering (R_PushDlights)
     ViewModel,
     HeatHaze,
     BlobShadows,
     EnvCube,
     Bloom,
-    PostProcess,  // GL_PostProcess (tone curve, grade, gamma; resolve/warp)
-    Upscale,      // the resample into the eye's image (vr_upscale)
+    PostProcess, // GL_PostProcess (tone curve, grade, gamma; resolve/warp)
+    Upscale,     // the resample into the eye's image (vr_upscale)
     Ui,
     HiddenArea,
     Mirror,
-    Spectator,    // the window's spectator camera (vr_window_view 2): its whole scene
-    WindowView,   // its image drawn to the window
-    View3D,      // SCR_UpdateScreen's 3D refresh ("3D"): both eyes and the mirror in VR, the one view in flat mode
+    Spectator,  // the window's spectator camera (vr_window_view 2): its whole scene
+    WindowView, // its image drawn to the window
+    View3D,     // SCR_UpdateScreen's 3D refresh ("3D"): both eyes and the mirror in VR, the one view in flat mode
     PhaseCount
 };
 
 [[nodiscard]] const char* phaseName(Phase phase);
-[[nodiscard]] bool phaseGpu(Phase phase);
+[[nodiscard]] bool        phaseGpu(Phase phase);
 
 // The settings a capture's header records (the profile's CSV, vr_bench's JSON): what changes the frame's cost.
-inline constexpr const char* settingCvars[] = {"vr_graphics_preset", "vid_fsaa", "vr_flat_render_scale", "vr_flat_upscale", "vr_render_scale",
-    "vr_visibility_mask", "r_oit", "vr_mirror", "host_maxfps", "vid_vsync", "vr_shadow_dlights", "vr_shadow_dlight_size",
-    "vr_shadow_precision", "vr_shadow_muzzleflash", "vr_shadow_maplights", "vr_shadow_maplight_size", "vr_shadow_self",
-    "vr_pbr", "vr_pbr_strength", "vr_parallax", "vr_parallax_models", "vr_parallax_distance", "vr_parallax_grazing", "vr_parallax_depth_write", "vr_shadow_filter", "vr_shadow_atlas", "vr_shadow_distance", "vr_dlight_models", "vr_specular", "vr_normalmaps",
-    "vr_bloom", "vr_bloom_radius", "vr_particles", "vr_particle_mult", "r_particles", "vr_decals", "vr_decal_max",
-    "vr_blob_shadows", "vr_texture_smooth", "gl_texturemode", "gl_texture_anisotropy", "vr_body_mode", "vr_body_blood",
-    "vr_gib_blood", "r_dynamic", "r_softemu", "r_waterwarp", "r_lerpmodels", "vr_flashlight", "vr_retro",
-    "vr_retrolight", "vr_particle_retro_halfres", "vr_particle_halfres", "vr_particle_light", "vr_teleporters",
-    "vr_portals", "vr_window_view", "vr_enabled", "vr_mock_eye_size", "vr_mock_eye_height", "vr_mock_refresh", "vr_mock_hidden_area", "vr_dynres", "vr_foveated", "vr_spectator_scale", "vr_spectator_rate", "vr_mock_fast", "vr_fixed_frames", "vr_fixed_frames_rate", "vr_fixed_frames_jitter", "host_fixedtick", "vr_box3d_threads", "vr_timescale"};
+inline constexpr const char* settingCvars[] =
+    {"vr_graphics_preset",
+     "vid_fsaa",
+     "vr_flat_render_scale",
+     "vr_flat_upscale",
+     "vr_render_scale",
+     "vr_visibility_mask",
+     "r_oit",
+     "vr_mirror",
+     "host_maxfps",
+     "vid_vsync",
+     "vr_shadow_dlights",
+     "vr_shadow_dlight_size",
+     "vr_shadow_precision",
+     "vr_shadow_muzzleflash",
+     "vr_shadow_maplights",
+     "vr_shadow_maplight_size",
+     "vr_shadow_self",
+     "vr_pbr",
+     "vr_pbr_strength",
+     "vr_parallax",
+     "vr_parallax_models",
+     "vr_parallax_distance",
+     "vr_parallax_grazing",
+     "vr_parallax_depth_write",
+     "vr_shadow_filter",
+     "vr_shadow_atlas",
+     "vr_shadow_distance",
+     "vr_dlight_models",
+     "vr_specular",
+     "vr_normalmaps",
+     "vr_bloom",
+     "vr_bloom_radius",
+     "vr_particles",
+     "vr_particle_mult",
+     "r_particles",
+     "vr_decals",
+     "vr_decal_max",
+     "vr_blob_shadows",
+     "vr_texture_smooth",
+     "gl_texturemode",
+     "gl_texture_anisotropy",
+     "vr_body_mode",
+     "vr_body_blood",
+     "vr_gib_blood",
+     "r_dynamic",
+     "r_softemu",
+     "r_waterwarp",
+     "r_lerpmodels",
+     "vr_flashlight",
+     "vr_retro",
+     "vr_retrolight",
+     "vr_particle_retro_halfres",
+     "vr_particle_halfres",
+     "vr_particle_light",
+     "vr_teleporters",
+     "vr_portals",
+     "vr_window_view",
+     "vr_enabled",
+     "vr_mock_eye_size",
+     "vr_mock_eye_height",
+     "vr_mock_refresh",
+     "vr_mock_hidden_area",
+     "vr_dynres",
+     "vr_foveated",
+     "vr_spectator_scale",
+     "vr_spectator_rate",
+     "vr_mock_fast",
+     "vr_fixed_frames",
+     "vr_fixed_frames_rate",
+     "vr_fixed_frames_jitter",
+     "host_fixedtick",
+     "vr_box3d_threads",
+     "vr_timescale"};
 
 // Sums since the last take().
 struct PhaseSums
 {
-    int frames{0};            // summed (hitches, frames over 250 ms, left out)
-    int hitches{0};
-    int slowFrames{0};        // longer than 1.25 of the runtime's display periods: a refresh missed
-    double periodMs{0.0};     // a frame's start to the next's
+    int    frames{0}; // summed (hitches, frames over 250 ms, left out)
+    int    hitches{0};
+    int    slowFrames{0}; // longer than 1.25 of the runtime's display periods: a refresh missed
+    double periodMs{0.0}; // a frame's start to the next's
     double periodMaxMs{0.0};
-    double hostMs{0.0};       // _Host_Frame's CPU time (to VR_ProfileFrameEnd)
+    double hostMs{0.0}; // _Host_Frame's CPU time (to VR_ProfileFrameEnd)
     double cpuMs[PhaseCount]{};
-    int gpuFrames{0};         // frames whose GPU times were read back
-    int gpuDropped{0};        // and those not ready in time
+    int    gpuFrames{0};  // frames whose GPU times were read back
+    int    gpuDropped{0}; // and those not ready in time
     double gpuMs[PhaseCount]{};
     double displayPeriodMs{0.0}; // the runtime's, last told (0: not known, the mock)
 };
@@ -118,7 +183,7 @@ struct PhaseSums
 [[nodiscard]] PhaseSums takePhases();
 
 // The runtime's display period (xrWaitFrame's predictedDisplayPeriod), in milliseconds.
-void noteDisplayPeriod(double ms);
+void                 noteDisplayPeriod(double ms);
 [[nodiscard]] double displayPeriodMs(); // (0: not known, the mock)
 // The serial the frame being drawn gets at its end (the history's, and its GPU times' when read back: dynres::gpuFrame).
 [[nodiscard]] unsigned long long nextFrameSerial();
@@ -131,14 +196,14 @@ void noteDisplayPeriod(double ms);
 struct FrameSample
 {
     double time{0.0};
-    float periodMs{0.f};
-    float cpuMs{0.f};
-    float gpuMs{-1.f};
+    float  periodMs{0.f};
+    float  cpuMs{0.f};
+    float  gpuMs{-1.f};
 };
 constexpr int frameHistorySize = 1024; // 7 s at 144 Hz
 
 // The `back`th newest frame kept (0 the newest); false past the oldest.
-[[nodiscard]] bool frameSample(int back, FrameSample& out);
+[[nodiscard]] bool   frameSample(int back, FrameSample& out);
 [[nodiscard]] double nowSeconds();
 
 class Scope
@@ -154,15 +219,23 @@ public:
         end();
     }
 
-    Scope(const Scope&) = delete;
+    Scope(const Scope&)            = delete;
     Scope& operator=(const Scope&) = delete;
 };
 
 } // namespace qvr::profile
 
 #define QVR_PROFILE_JOIN2(a, b) a##b
-#define QVR_PROFILE_JOIN(a, b) QVR_PROFILE_JOIN2(a, b)
+#define QVR_PROFILE_JOIN(a, b)  QVR_PROFILE_JOIN2(a, b)
 
 // Times the rest of the enclosing block (name: a string literal): on the CPU, or on both.
-#define QVR_PROFILE(name) const ::qvr::profile::Scope QVR_PROFILE_JOIN(qvrProfileScope, __LINE__){name, false}
-#define QVR_GPU_PROFILE(name) const ::qvr::profile::Scope QVR_PROFILE_JOIN(qvrProfileScope, __LINE__){name, true}
+#define QVR_PROFILE(name)                                                   \
+    const ::qvr::profile::Scope QVR_PROFILE_JOIN(qvrProfileScope, __LINE__) \
+    {                                                                       \
+        name, false                                                         \
+    }
+#define QVR_GPU_PROFILE(name)                                               \
+    const ::qvr::profile::Scope QVR_PROFILE_JOIN(qvrProfileScope, __LINE__) \
+    {                                                                       \
+        name, true                                                          \
+    }

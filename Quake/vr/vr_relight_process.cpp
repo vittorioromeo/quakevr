@@ -19,7 +19,7 @@ namespace
 {
 // The light processes, a slot each (main thread).
 void* process[maxSlots]{};
-int exitCode[maxSlots]{};
+int   exitCode[maxSlots]{};
 
 [[nodiscard]] bool validSlot(int slot)
 {
@@ -27,36 +27,40 @@ int exitCode[maxSlots]{};
 }
 } // namespace
 
-bool start(int slot, const za::String& exe, const za::Vector<za::String>& args, const za::String& cwd,
-    const za::String& log, za::String& error)
+bool start(int                           slot,
+           const za::String&             exe,
+           const za::Vector<za::String>& args,
+           const za::String&             cwd,
+           const za::String&             log,
+           za::String&                   error)
 {
-    if(!validSlot(slot))
+    if (!validSlot(slot))
     {
         error = "no such slot";
         return false;
     }
-    if(process[slot])
+    if (process[slot])
     {
         error = "already running";
         return false;
     }
     za::Vector<const char*> argv;
-    for(const za::String& a : args)
+    for (const za::String& a : args)
     {
         argv.pushBack(a.cStr());
     }
     argv.pushBack(nullptr);
     plat::Spawn s;
-    s.exe = exe.cStr();
-    s.args = argv.data();
-    s.cwd = cwd.cStr(); // (elsewhere ignored: the paths given are absolute)
-    s.log = log.cStr();
+    s.exe         = exe.cStr();
+    s.args        = argv.data();
+    s.cwd         = cwd.cStr(); // (elsewhere ignored: the paths given are absolute)
+    s.log         = log.cStr();
     s.belowNormal = true;
-    s.noWindow = true;
-    s.endWithUs = true;
+    s.noWindow    = true;
+    s.endWithUs   = true;
     char why[96];
     process[slot] = plat::spawn(s, why, sizeof(why));
-    if(!process[slot])
+    if (!process[slot])
     {
         error = why;
         return false;
@@ -67,11 +71,11 @@ bool start(int slot, const za::String& exe, const za::Vector<za::String>& args, 
 
 bool running(int slot)
 {
-    if(!validSlot(slot) || !process[slot])
+    if (!validSlot(slot) || !process[slot])
     {
         return false;
     }
-    if(plat::spawnRunning(process[slot], exitCode[slot]))
+    if (plat::spawnRunning(process[slot], exitCode[slot]))
     {
         return true;
     }
@@ -93,23 +97,23 @@ int processId(int slot)
 // with `closeJob`, the job object closed (the game is quitting).
 void stopAll(bool closeJob)
 {
-    for(void* p : process)
+    for (void* p : process)
     {
-        if(p)
+        if (p)
         {
             plat::spawnKill(p);
         }
     }
-    for(int i = 0; i < maxSlots; i++)
+    for (int i = 0; i < maxSlots; i++)
     {
-        if(process[i])
+        if (process[i])
         {
             plat::spawnStop(process[i]);
-            process[i] = nullptr;
+            process[i]  = nullptr;
             exitCode[i] = 1;
         }
     }
-    if(closeJob)
+    if (closeJob)
     {
         plat::spawnCloseJob();
     }

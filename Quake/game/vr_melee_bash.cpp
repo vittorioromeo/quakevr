@@ -3447,6 +3447,16 @@ int VR_FlatKick_Weapons (glm::vec3 xFrom, glm::vec3 xTo, glm::vec3 xFwd)
 	return struck;
 }
 
+// quadkick (his words 2026-12-01: "make the kick damage scale a bit harder with quad damage on? And also the physics push
+// amount. Damage should be 1.5x higher (after quad is applied), and push 1.5x higher too"): the kick's (a front kick, a
+// jumping one, a stomp) extra times xMul (vr_flat_kick_quad_damage, vr_flat_kick_quad_push) while he has the quad, on top of
+// quad's own x4 (T_Damage); 1 without it.
+static float VR_FlatKick_QuadMul (Ent self, float xMul)
+{
+	QCPP_VM ();
+	return self->super_damage_finished > G->time ? qbi::max_ (0.0f, xMul) : 1.0f;
+}
+
 // vr_melee_bash.qc:1436
 void VR_FlatShove (float xHand, float xBoth)
 {
@@ -3615,8 +3625,8 @@ void VR_FlatShove (float xHand, float xBoth)
 	t4 = t4 * qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_flat_shove_push));
 	if (kick)
 	{
-		t3 = t3 * qvr::flatkick::gameDamageMul (); // (jumpkick: a jumping kick's times its own)
-		t4 = t4 * qvr::flatkick::gamePushMul ();
+		t3 = t3 * qvr::flatkick::gameDamageMul () * VR_FlatKick_QuadMul (self, qvr::vr_flat_kick_quad_damage.value); // (jumpkick: a jumping kick's times its own)
+		t4 = t4 * qvr::flatkick::gamePushMul () * VR_FlatKick_QuadMul (self, qvr::vr_flat_kick_quad_push.value);
 	}
 	kickReport.push = t4;
 	if (kick)
@@ -3729,6 +3739,7 @@ void VR_FlatStomp ()
 		qc::VR_Stamina_Effort (self, r.stamina, qstr::shove);
 	}
 	r.punch = qbi::cvar_hget (G->cvarh_vr_dmg_fist) * qbi::cvar_hget (G->cvarh_vr_melee_dmg_multiplier) * qc::VRMeleeDmgQuadMult (self);
+	r.quad = VR_FlatKick_QuadMul (self, qvr::vr_flat_kick_quad_damage.value); // (quadkick: the kick key's quad extra, a stomp's too)
 	r.target = s.target;
 	r.asked = 0.0f;
 	r.damage = 0.0f;
@@ -3744,7 +3755,7 @@ void VR_FlatStomp ()
 	r.hits++;
 	const int e = EDICT_TO_PROG (EDICT_NUM (s.target));
 	const float healthWas = E(e)->health;
-	r.asked = r.punch * qc::clamp (qvr::vr_flat_kick_stomp_damage.value, 0.0f, 20.0f);
+	r.asked = r.punch * qc::clamp (qvr::vr_flat_kick_stomp_damage.value, 0.0f, 20.0f) * r.quad;
 	qc::VR_FlatKick_Melee (e, s.at, glm::vec3 (0.0f, 0.0f, -1.0f), r.asked);
 	r.damage = healthWas - E(e)->health;
 	if (qvr::vr_flatplay_debug.value != 0.0f)

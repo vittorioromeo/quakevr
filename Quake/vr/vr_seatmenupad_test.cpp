@@ -50,37 +50,44 @@ namespace qvr::seat
 namespace
 {
 
-constexpr int seatPad = 0;         // the mock pad that joins seat 2
-constexpr int stageFrames = 1440;  // a stage's give-up (20 s of game time): a FAIL "timed out"
-constexpr float nearPixels = 2.5f; // the menu's mouse and the drawn cursor this close (window pixels)
-constexpr float nearGoal = 1.5f;   // the cursor this near its goal (window pixels) to count as there
+constexpr int   seatPad     = 0;    // the mock pad that joins seat 2
+constexpr int   stageFrames = 1440; // a stage's give-up (20 s of game time): a FAIL "timed out"
+constexpr float nearPixels  = 2.5f; // the menu's mouse and the drawn cursor this close (window pixels)
+constexpr float nearGoal    = 1.5f; // the cursor this near its goal (window pixels) to count as there
 
 struct MenuPadTest
 {
     testkit::Tally tally;
-    bool on = false;
-    int stage = 0;
-    int frames = 0;
-    int wait = 0;
-    int releaseButton = -1;
-    int presses = 0;
-    int row = -1;           // the goal's row
-    float before = 0.f;     // seat 2's value of the goal's setting before A
-    float seat1 = 0.f;      // ... seat 1's
-    float markers1 = 0.f, hidden1 = 0.f, cross1 = 0.f, hue1 = 0.f; // seat 1's values as the test began
-} menuPadTest; // seat-shared: the test's own state
+    bool           on            = false;
+    int            stage         = 0;
+    int            frames        = 0;
+    int            wait          = 0;
+    int            releaseButton = -1;
+    int            presses       = 0;
+    int            row           = -1;  // the goal's row
+    float          before        = 0.f; // seat 2's value of the goal's setting before A
+    float          seat1         = 0.f; // ... seat 1's
+    float          markers1 = 0.f, hidden1 = 0.f, cross1 = 0.f, hue1 = 0.f; // seat 1's values as the test began
+} menuPadTest;                                                              // seat-shared: the test's own state
 
 bool pcheck(const bool ok, const char* what)
 {
-    if(menuPadTest.tally.check(ok, "seat_menupad_test", what))
+    if (menuPadTest.tally.check(ok, "seat_menupad_test", what))
     {
         Con_Printf("seat_menupad_test: PASS %s\n", what);
     }
     else
     {
-        Con_Printf("seat_menupad_test: (menu %d, page %d, selected row %d, goal row %d, menu's mouse %.1f %.1f, menu seat %d, "
-                   "keys %d)\n",
-            static_cast<int>(m_state), menu::currentPage(), menu::cursorRow(), menuPadTest.row, m_mousex, m_mousey, VR_MenuSeat(),
+        Con_Printf(
+            "seat_menupad_test: (menu %d, page %d, selected row %d, goal row %d, menu's mouse %.1f %.1f, menu seat %d, "
+            "keys %d)\n",
+            static_cast<int>(m_state),
+            menu::currentPage(),
+            menu::cursorRow(),
+            menuPadTest.row,
+            m_mousex,
+            m_mousey,
+            VR_MenuSeat(),
             static_cast<int>(Key_SeatDest()));
     }
     return ok;
@@ -90,7 +97,7 @@ void pnext(const int wait = -1)
 {
     menuPadTest.stage++;
     menuPadTest.frames = 0;
-    if(wait >= 0)
+    if (wait >= 0)
     {
         menuPadTest.wait = wait; // (else a press's own wait: its button let go during it)
     }
@@ -100,7 +107,7 @@ void ppress(const int button)
 {
     IN_MockPadButton(seatPad, button, true);
     menuPadTest.releaseButton = button;
-    menuPadTest.wait = 4;
+    menuPadTest.wait          = 4;
 }
 
 [[nodiscard]] bool joined(const int s)
@@ -118,11 +125,17 @@ void ppress(const int button)
 // The menus' window (seat 2's tile) for a look at their layout, as their input sees it
 struct MenuWindow
 {
-    int left = 0, top = 0;
+    int      left = 0, top = 0;
     qboolean began = false;
-    MenuWindow() { began = SCR_MenuWindowBegin(&left, &top); }
-    ~MenuWindow() { SCR_MenuWindowEnd(began); }
-    MenuWindow(const MenuWindow&) = delete;
+    MenuWindow()
+    {
+        began = SCR_MenuWindowBegin(&left, &top);
+    }
+    ~MenuWindow()
+    {
+        SCR_MenuWindowEnd(began);
+    }
+    MenuWindow(const MenuWindow&)            = delete;
     MenuWindow& operator=(const MenuWindow&) = delete;
 };
 
@@ -134,19 +147,27 @@ void steer(const float cx, const float cy, const bool there, bool& arrived)
     (void)menuToWindow(cx, cy, wx, wy);
     // (the menus' mouse goes by whole window pixels, M_Mousemove: there within one and a half)
     const bool near = za::fabs(wx - px) <= nearGoal && za::fabs(wy - py) <= nearGoal;
-    if(there && near && menuPadTest.frames > 1)
+    if (there && near && menuPadTest.frames > 1)
     {
         IN_MockPadAxes(seatPad, 0.f, 0.f, 0.f, 0.f);
         arrived = true;
         return;
     }
     const float dx = wx - px, dy = wy - py, d = za::sqrt(dx * dx + dy * dy);
-    if(menuPadTest.frames % 240 == 0)
+    if (menuPadTest.frames % 240 == 0)
     {
         Con_Printf("seat_menupad_test: steering: cursor %.1f %.1f, goal %.1f %.1f (menu %.1f %.1f), menu's mouse %.1f %.1f, %s\n",
-            px, py, wx, wy, cx, cy, m_mousex, m_mousey, there ? "on it" : "not on it");
+                   px,
+                   py,
+                   wx,
+                   wy,
+                   cx,
+                   cy,
+                   m_mousex,
+                   m_mousey,
+                   there ? "on it" : "not on it");
     }
-    if(d < 0.01f)
+    if (d < 0.01f)
     {
         IN_MockPadAxes(seatPad, 0.3f, 0.f, 0.f, 0.f); // (the first push shows it at the tile's middle)
         arrived = false;
@@ -160,32 +181,39 @@ void steer(const float cx, const float cy, const bool there, bool& arrived)
 // The cursor drawn in seat 2's tile, where the menu's mouse is (the spot mapped as the tile drew the menu)
 void cursorChecks(const char* what)
 {
-    float px = 0.f, py = 0.f, wx = 0.f, wy = 0.f;
+    float      px = 0.f, py = 0.f, wx = 0.f, wy = 0.f;
     const bool shown = menuui::padCursor(px, py);
     (void)menuToWindow(m_mousex, m_mousey, wx, wy);
     vrect_t tile;
     SCR_SeatRect(1, &tile);
-    const bool inTile = px >= static_cast<float>(glx + tile.x) && px < static_cast<float>(glx + tile.x + tile.width) &&
-                        py >= static_cast<float>(gly + tile.y) && py < static_cast<float>(gly + tile.y + tile.height);
-    const float gap = za::sqrt((wx - px) * (wx - px) + (wy - py) * (wy - py));
+    const bool  inTile = px >= static_cast<float>(glx + tile.x) && px < static_cast<float>(glx + tile.x + tile.width) &&
+                         py >= static_cast<float>(gly + tile.y) && py < static_cast<float>(gly + tile.y + tile.height);
+    const float gap    = za::sqrt((wx - px) * (wx - px) + (wy - py) * (wy - py));
     pcheck(shown && inTile && gap <= nearPixels,
-        va("%s: the cursor shown in seat 2's tile (%.0f %.0f; tile %d %d %d x %d), the menu's mouse under it (%.1f px off)",
-            what, px, py, tile.x, tile.y, tile.width, tile.height, gap));
+           va("%s: the cursor shown in seat 2's tile (%.0f %.0f; tile %d %d %d x %d), the menu's mouse under it (%.1f px off)",
+              what,
+              px,
+              py,
+              tile.x,
+              tile.y,
+              tile.width,
+              tile.height,
+              gap));
 }
 
 void pfinish()
 {
     MenuPadTest& t = menuPadTest;
     IN_MockPadAxes(seatPad, 0.f, 0.f, 0.f, 0.f);
-    for(int b = 0; b < SDL_CONTROLLER_BUTTON_MAX; b++)
+    for (int b = 0; b < SDL_CONTROLLER_BUTTON_MAX; b++)
     {
         IN_MockPadButton(seatPad, b, false);
     }
-    if(key_dest == key_menu)
+    if (key_dest == key_menu)
     {
         IN_Activate();
         key_dest = key_game;
-        m_state = m_none;
+        m_state  = m_none;
     }
     {
         const Scope in(at(0));
@@ -195,7 +223,7 @@ void pfinish()
         Cvar_SetValueQuick(&vr_player_hue, t.hue1);
     }
     Cbuf_AddText("seat_look_reset 2\n");
-    if(plays(1))
+    if (plays(1))
     {
         Cbuf_AddText("seat_leave 2\n");
     }
@@ -207,10 +235,10 @@ void pfinish()
 // A row of the HUD page steered to (at `frac` of a slider's track; elsewhere its value column's middle)
 bool steerToRow(const cvar_t* var, const char* label, const float frac)
 {
-    bool arrived = false;
+    bool             arrived = false;
     const MenuWindow w;
-    float cy = 0.f;
-    if(!menu::rowPlace(var, label, menuPadTest.row, cy))
+    float            cy = 0.f;
+    if (!menu::rowPlace(var, label, menuPadTest.row, cy))
     {
         return false;
     }
@@ -221,23 +249,23 @@ bool steerToRow(const cvar_t* var, const char* label, const float frac)
 void stageStep()
 {
     MenuPadTest& t = menuPadTest;
-    switch(t.stage)
+    switch (t.stage)
     {
         case 0:
-            if(!sv.active || !joined(0))
+            if (!sv.active || !joined(0))
             {
                 return;
             }
             t.markers1 = vr_coop_markers.value;
-            t.hidden1 = vr_coop_markers_hidden.value;
-            t.cross1 = vr_crosshair.value;
-            t.hue1 = vr_player_hue.value;
+            t.hidden1  = vr_coop_markers_hidden.value;
+            t.cross1   = vr_crosshair.value;
+            t.hue1     = vr_player_hue.value;
             IN_MockPad(seatPad, true);
             Cbuf_AddText(va("vr_pad_cursor 1; seat_join %d\n", seatPad));
             pnext();
             return;
         case 1:
-            if(!joined(1) || scr_con_current > 0.f)
+            if (!joined(1) || scr_con_current > 0.f)
             {
                 return;
             }
@@ -245,7 +273,7 @@ void stageStep()
             pnext();
             return;
         case 2:
-            if(VR_MenuSeat() != 1)
+            if (VR_MenuSeat() != 1)
             {
                 return;
             }
@@ -257,29 +285,31 @@ void stageStep()
             return;
         case 3:
             pcheck(m_state == m_vr && menu::currentPage() == menu::hudPage() && VR_MenuSeat() == 1,
-                "seat 2's menu on Options > HUD, Haptics and Sound (its own, in its tile)");
+                   "seat 2's menu on Options > HUD, Haptics and Sound (its own, in its tile)");
             pnext();
             return;
         case 4: // the stick onto the markers' switch
-            if(!steerToRow(&vr_coop_markers, nullptr, 0.5f))
+            if (!steerToRow(&vr_coop_markers, nullptr, 0.5f))
             {
                 return;
             }
             cursorChecks("the stick onto a switch: its row selected");
             Cbuf_AddText("screenshot\n");
             t.before = valueOf(1, vr_coop_markers);
-            t.seat1 = valueOf(0, vr_coop_markers);
+            t.seat1  = valueOf(0, vr_coop_markers);
             ppress(SDL_CONTROLLER_BUTTON_A);
             pnext();
             return;
         case 5:
             pcheck(valueOf(1, vr_coop_markers) != t.before && valueOf(0, vr_coop_markers) == t.seat1,
-                va("A on the switch flips seat 2's Player Markers (%.0f -> %.0f), seat 1's kept (%.0f)", t.before,
-                    valueOf(1, vr_coop_markers), valueOf(0, vr_coop_markers)));
+                   va("A on the switch flips seat 2's Player Markers (%.0f -> %.0f), seat 1's kept (%.0f)",
+                      t.before,
+                      valueOf(1, vr_coop_markers),
+                      valueOf(0, vr_coop_markers)));
             pnext();
             return;
         case 6: // a choice
-            if(!steerToRow(&vr_crosshair, nullptr, 0.5f))
+            if (!steerToRow(&vr_crosshair, nullptr, 0.5f))
             {
                 return;
             }
@@ -292,8 +322,8 @@ void stageStep()
         {
             const bool list = menu::escapeLocal();
             pcheck(list || valueOf(1, vr_crosshair) != t.before,
-                va("A on the choice %s", list ? "opens its list" : "steps it"));
-            if(list)
+                   va("A on the choice %s", list ? "opens its list" : "steps it"));
+            if (list)
             {
                 ppress(SDL_CONTROLLER_BUTTON_B);
             }
@@ -301,11 +331,12 @@ void stageStep()
             return;
         }
         case 8:
-            pcheck(!menu::escapeLocal() && m_state == m_vr && VR_MenuSeat() == 1, "the choice's list shut (B), the page still open");
+            pcheck(!menu::escapeLocal() && m_state == m_vr && VR_MenuSeat() == 1,
+                   "the choice's list shut (B), the page still open");
             pnext();
             return;
         case 9: // the hue slider, a quarter of its track
-            if(!steerToRow(&vr_player_hue, nullptr, 0.25f))
+            if (!steerToRow(&vr_player_hue, nullptr, 0.25f))
             {
                 return;
             }
@@ -318,13 +349,14 @@ void stageStep()
         {
             const float h = valueOf(1, vr_player_hue);
             pcheck(za::fabs(h - 90.f) <= 15.f && valueOf(0, vr_player_hue) == t.seat1,
-                va("A on the slider sets seat 2's hue where it points (%.0f, a quarter: 90, within a pixel's 15), seat 1's kept (%.0f)", h,
-                    valueOf(0, vr_player_hue)));
+                   va("A on the slider sets seat 2's hue where it points (%.0f, a quarter: 90, within a pixel's 15), seat 1's kept (%.0f)",
+                      h,
+                      valueOf(0, vr_player_hue)));
             pnext(4);
             return;
         }
         case 11: // a link
-            if(!steerToRow(nullptr, "Doom on the Wrist Gadget", 0.5f))
+            if (!steerToRow(nullptr, "Doom on the Wrist Gadget", 0.5f))
             {
                 return;
             }
@@ -342,14 +374,14 @@ void stageStep()
             t.presses = 0;
             {
                 const MenuWindow w;
-                float cy = 0.f;
+                float            cy = 0.f;
                 (void)menu::rowPlace(&vr_coop_markers_hidden, nullptr, t.row, cy);
             }
             t.before = valueOf(1, vr_coop_markers_hidden);
             pnext();
             return;
         case 14: // the d-pad onto the hidden markers' switch, then A
-            if(menu::cursorRow() != t.row && t.presses < 24)
+            if (menu::cursorRow() != t.row && t.presses < 24)
             {
                 ppress(menu::cursorRow() < t.row ? SDL_CONTROLLER_BUTTON_DPAD_DOWN : SDL_CONTROLLER_BUTTON_DPAD_UP);
                 t.presses++;
@@ -358,7 +390,8 @@ void stageStep()
             {
                 float px, py;
                 pcheck(menu::cursorRow() == t.row && !menuui::padCursor(px, py),
-                    va("the d-pad steps the rows to the hidden markers' switch (%d presses), the cursor hidden", t.presses));
+                       va("the d-pad steps the rows to the hidden markers' switch (%d presses), the cursor hidden",
+                          t.presses));
             }
             ppress(SDL_CONTROLLER_BUTTON_A);
             pnext();
@@ -372,10 +405,10 @@ void stageStep()
             bool arrived = false;
             {
                 const MenuWindow w;
-                float cx = 0.f, cy = 0.f;
-                if(!menuui::toolPlace("Options", cx, cy))
+                float            cx = 0.f, cy = 0.f;
+                if (!menuui::toolPlace("Options", cx, cy))
                 {
-                    if(t.frames > 30)
+                    if (t.frames > 30)
                     {
                         pcheck(false, "the corner's Options button shown in seat 2's menu");
                         pfinish();
@@ -385,7 +418,7 @@ void stageStep()
                 const char* under = menuui::toolUnderMouse();
                 steer(cx, cy, under && !ZA_STRCMP(under, "Options"), arrived);
             }
-            if(!arrived)
+            if (!arrived)
             {
                 return;
             }
@@ -400,16 +433,18 @@ void stageStep()
             return;
         case 18:
             pcheck(m_state == m_vr && menu::currentPage() == menu::settingsPage() && VR_MenuSeat() == 1,
-                "A on the shortcut opens Options in seat 2's menu");
+                   "A on the shortcut opens Options in seat 2's menu");
             pfinish();
             return;
-        default: pfinish(); return;
+        default:
+            pfinish();
+            return;
     }
 }
 
 void menuPadTest_f()
 {
-    menuPadTest = MenuPadTest{};
+    menuPadTest    = MenuPadTest{};
     menuPadTest.on = true;
     Con_Printf("seat_menupad_test: started (it runs once the map is up)\n");
 }
@@ -419,20 +454,20 @@ void menuPadTest_f()
 void menuPadTestFrame()
 {
     MenuPadTest& t = menuPadTest;
-    if(!t.on)
+    if (!t.on)
     {
         return;
     }
-    if(t.wait > 0)
+    if (t.wait > 0)
     {
-        if(--t.wait == 2 && t.releaseButton >= 0)
+        if (--t.wait == 2 && t.releaseButton >= 0)
         {
             IN_MockPadButton(seatPad, t.releaseButton, false);
             t.releaseButton = -1;
         }
         return;
     }
-    if(++t.frames > stageFrames)
+    if (++t.frames > stageFrames)
     {
         Cmd_ExecuteString("vr_menu_pad_report", src_command);
         pcheck(false, va("timed out (stage %d)", t.stage));

@@ -57,8 +57,8 @@ void grabBench_f(); // vr_agrunt_grab_bench [calls]: the fist-on-weapon gap's co
 // At the grip (`grab`) its turn relative to the hand is kept, and its angles are unchanged.
 void carryAngles(edict_t* ent, const float* handAngles, bool grab, float* out);
 
-// QC's propgrip (a prop held the same way every time, vr_props.inc's Grip Mode 1): its turn in the hand from now on (its
-// model's axes in the hand's: forward, left, up), as carryAngles keeps it, and its angles now with the hand at
+// QC's propgrip (a prop held the same way every time, vr_props.inc's Grip Mode 1): its turn in the hand from now on
+// (its model's axes in the hand's: forward, left, up), as carryAngles keeps it, and its angles now with the hand at
 // `handAngles`.
 void setCarryTurn(edict_t* ent, const float* handAngles, const glm::mat3& turnInHand);
 
@@ -86,9 +86,9 @@ void predictWaterEntry(edict_t* ent);
 // The sound a splash makes (QC's QVR_SPLASH_*).
 enum class SplashSound : int
 {
-    None,  // its maker plays its own (the player going in)
-    Shot,  // a small plip
-    Thing  // small or big by `strength`
+    None, // its maker plays its own (the player going in)
+    Shot, // a small plip
+    Thing // small or big by `strength`
 };
 
 // A splash on a liquid's surface at `at`, something going `dir` into it `strength` hard (particles
@@ -106,7 +106,7 @@ void waterSplash(const glm::vec3& at, const glm::vec3& dir, float strength, Spla
 // he does not crawl with his arms now. Then, after the moves, once a frame, the hands' pulls (the server's alone: his
 // replay corrects to them), on the newest move's stick.
 [[nodiscard]] float* crawlState(edict_t* ent);
-void crawlHands(edict_t* ent, float forwardmove, float sidemove);
+void                 crawlHands(edict_t* ent, float forwardmove, float sidemove);
 
 // A remote client's swim run move by move (vr_pmove.cpp, MP_PLAN B8e): VR_WaterStickScale's three scales (shallow,
 // wading, swimming), VR_AfterWaterMove's glide and speed cap (-1: none) for this frame; all 1, 0 and -1 for one who is

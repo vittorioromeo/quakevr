@@ -12,23 +12,74 @@ struct AgV
 {
     float x, y, z;
 };
-inline AgV operator+(AgV a, AgV b) { return {a.x + b.x, a.y + b.y, a.z + b.z}; }
-inline AgV operator-(AgV a, AgV b) { return {a.x - b.x, a.y - b.y, a.z - b.z}; }
-inline AgV operator*(AgV a, float f) { return {a.x * f, a.y * f, a.z * f}; }
-inline float agDot(AgV a, AgV b) { return a.x * b.x + a.y * b.y + a.z * b.z; } // OP_MUL_V
-inline bool agEq(AgV a, AgV b) { return a.x == b.x && a.y == b.y && a.z == b.z; }
-inline bool agZero(AgV a) { return a.x == 0.f && a.y == 0.f && a.z == 0.f; }
-inline float agNeg(float f) { return 0.f - f; } // (FTEQCC's unary minus: 0 - x)
-inline float agMin(float a, float b) { return a > b ? b : a; } // PF_min, PF_max
-inline float agMax(float a, float b) { return a < b ? b : a; }
-inline float agSin(float f) { return static_cast<float>(sin(static_cast<double>(f))); }
-inline float agCos(float f) { return static_cast<float>(cos(static_cast<double>(f))); }
-inline float agAtan2(float a, float b) { return static_cast<float>(atan2(static_cast<double>(a), static_cast<double>(b))); }
-inline float agFloor(float f) { return static_cast<float>(floor(static_cast<double>(f))); }
-inline float agFabs(float f) { return static_cast<float>(fabs(static_cast<double>(f))); }
-inline float agRint(float f) { return agpsRint(f); } // PF_rint
-inline float agAnd(float a, float b) { return static_cast<float>(static_cast<int>(a) & static_cast<int>(b)); } // OP_BITAND_F
-inline float agOr(float a, float b) { return static_cast<float>(static_cast<int>(a) | static_cast<int>(b)); }
+inline AgV operator+(AgV a, AgV b)
+{
+    return {a.x + b.x, a.y + b.y, a.z + b.z};
+}
+inline AgV operator-(AgV a, AgV b)
+{
+    return {a.x - b.x, a.y - b.y, a.z - b.z};
+}
+inline AgV operator*(AgV a, float f)
+{
+    return {a.x * f, a.y * f, a.z * f};
+}
+inline float agDot(AgV a, AgV b)
+{
+    return a.x * b.x + a.y * b.y + a.z * b.z;
+} // OP_MUL_V
+inline bool agEq(AgV a, AgV b)
+{
+    return a.x == b.x && a.y == b.y && a.z == b.z;
+}
+inline bool agZero(AgV a)
+{
+    return a.x == 0.f && a.y == 0.f && a.z == 0.f;
+}
+inline float agNeg(float f)
+{
+    return 0.f - f;
+} // (FTEQCC's unary minus: 0 - x)
+inline float agMin(float a, float b)
+{
+    return a > b ? b : a;
+} // PF_min, PF_max
+inline float agMax(float a, float b)
+{
+    return a < b ? b : a;
+}
+inline float agSin(float f)
+{
+    return static_cast<float>(sin(static_cast<double>(f)));
+}
+inline float agCos(float f)
+{
+    return static_cast<float>(cos(static_cast<double>(f)));
+}
+inline float agAtan2(float a, float b)
+{
+    return static_cast<float>(atan2(static_cast<double>(a), static_cast<double>(b)));
+}
+inline float agFloor(float f)
+{
+    return static_cast<float>(floor(static_cast<double>(f)));
+}
+inline float agFabs(float f)
+{
+    return static_cast<float>(fabs(static_cast<double>(f)));
+}
+inline float agRint(float f)
+{
+    return agpsRint(f);
+} // PF_rint
+inline float agAnd(float a, float b)
+{
+    return static_cast<float>(static_cast<int>(a) & static_cast<int>(b));
+} // OP_BITAND_F
+inline float agOr(float a, float b)
+{
+    return static_cast<float>(static_cast<int>(a) | static_cast<int>(b));
+}
 inline float agVlen(AgV v) // PF_vlen
 {
     const double d = static_cast<double>(v.x) * v.x + static_cast<double>(v.y) * v.y + static_cast<double>(v.z) * v.z;
@@ -37,48 +88,61 @@ inline float agVlen(AgV v) // PF_vlen
 inline AgV agNormalize(AgV v) // PF_normalize
 {
     double d = static_cast<double>(v.x) * v.x + static_cast<double>(v.y) * v.y + static_cast<double>(v.z) * v.z;
-    d = sqrt(d);
-    if(d == 0)
+    d        = sqrt(d);
+    if (d == 0)
     {
         return {0.f, 0.f, 0.f};
     }
     d = 1 / d;
     return {static_cast<float>(v.x * d), static_cast<float>(v.y * d), static_cast<float>(v.z * d)};
 }
-inline AgV agCross(AgV a, AgV b) { return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x}; } // VR_Cross
-inline AgV agLerp(AgV a, AgV b, float t) { return a + (b - a) * t; } // VR_Lerp
+inline AgV agCross(AgV a, AgV b)
+{
+    return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x};
+} // VR_Cross
+inline AgV agLerp(AgV a, AgV b, float t)
+{
+    return a + (b - a) * t;
+} // VR_Lerp
 inline float agSmooth(float x) // VR_Smooth
 {
     x = agMin(1.f, agMax(0.f, x));
     return x * x * (3.f - 2.f * x);
 }
-inline AgV agMirror(AgV v) { return {v.x, agNeg(v.y), v.z}; } // VR_AGP_Mirror
-inline AgV agLoad(const float* p) { return {p[0], p[1], p[2]}; }
+inline AgV agMirror(AgV v)
+{
+    return {v.x, agNeg(v.y), v.z};
+} // VR_AGP_Mirror
+inline AgV agLoad(const float* p)
+{
+    return {p[0], p[1], p[2]};
+}
 inline void agStore(float* p, AgV v)
 {
     p[0] = v.x;
     p[1] = v.y;
     p[2] = v.z;
 }
-constexpr float agPi = 3.14159265f;
+constexpr float agPi    = 3.14159265f;
 constexpr float agToDeg = 180.f / agPi; // (QC's folded constants: 180 / 3.14159265, 3.14159265 / 180)
 constexpr float agToRad = agPi / 180.f;
 
 // QC's constants this port reads (FTEQCC keeps no names for them: vr_ad_guns_defs.qc, vr_armedgrunt.qc,
 // vr_armedgrunt_pose.qc).
-constexpr float agc_QVR_WPNFLAG_SWORD_KIND = 3840.f;
+constexpr float agc_QVR_WPNFLAG_SWORD_KIND      = 3840.f;
 constexpr float agc_QVR_WPNFLAG_SWORD_KIND_UNIT = 256.f;
-constexpr float agc_VR_ADMELEE_HAMMER = 5.f;
-constexpr float agc_VR_ADMELEE_MACE = 6.f;
-constexpr float agc_VR_ADMELEE_PHANTOM = 7.f;
-constexpr float agc_VR_AG_CODE_SHADOWAXE = 101.f;
-constexpr float agc_VR_AG_CODE_WIDOWMAKER = 102.f;
-constexpr float agc_VR_AG_CODE_PLASMAGUN = 103.f;
-constexpr float agc_VR_AG_CODE_ADMELEE = 110.f;
-constexpr float agc_VR_AG_LIFT_TIME = 0.3f;
-constexpr float agc_VR_AGK_TUG_EASE = 0.25f;
+constexpr float agc_VR_ADMELEE_HAMMER           = 5.f;
+constexpr float agc_VR_ADMELEE_MACE             = 6.f;
+constexpr float agc_VR_ADMELEE_PHANTOM          = 7.f;
+constexpr float agc_VR_AG_CODE_SHADOWAXE        = 101.f;
+constexpr float agc_VR_AG_CODE_WIDOWMAKER       = 102.f;
+constexpr float agc_VR_AG_CODE_PLASMAGUN        = 103.f;
+constexpr float agc_VR_AG_CODE_ADMELEE          = 110.f;
+constexpr float agc_VR_AG_LIFT_TIME             = 0.3f;
+constexpr float agc_VR_AGK_TUG_EASE             = 0.25f;
 
 // QC's names this port reads and writes, found by name at each progs load (any missing: agpose leaves it to QuakeC).
+// clang-format off
 #define AGP_FIELDS(X) \
     X(vr_ag_kind) X(vr_ag_act) X(vr_ag_act_tick) X(vr_ag_act_hit) X(vr_ag_act_at) X(vr_ag_act_cast) X(vr_ag_act_kind) \
     X(vr_ag_act_speed) X(vr_ag_act_hand) X(vr_ag_act_var) X(vr_ag_act_hitl) X(vr_ag_prop) X(vr_ag_prop2) \
@@ -112,20 +176,21 @@ constexpr float agc_VR_AGK_TUG_EASE = 0.25f;
     X(vr_agrunt_take_bend) X(vr_agrunt_take_bend_kneel) X(vr_aglegs) X(vr_agarms_shoulder) X(vr_agrunt_second_reach) \
     X(vr_agrunt_strike_torso) X(vr_agrunt_strike_shoulder) X(vr_agrunt_strike_demo) X(vr_agrunt_reload_time) \
     X(vr_agrunt_reload_ssg) X(vr_heavy_recoil_time) X(vr_grunt_burst)
+// clang-format on
 
 struct AgpCvar // (as cvar_hget reads it: a tuning constant's stand-in, a per-player preference)
 {
     const cvar_t* var{nullptr};
-    int pref{-1};
+    int           pref{-1};
 };
 struct AgpBind
 {
     const dprograms_t* progs{nullptr}; // the progs bound for
-    bool ok{false};
-#define AGP_DECL_FIELD(n) int fo_##n{-1};
+    bool               ok{false};
+#define AGP_DECL_FIELD(n)  int fo_##n{-1};
 #define AGP_DECL_GLOBAL(n) float* g_##n{nullptr};
-#define AGP_DECL_FUNC(n) func_t fn_##n{0};
-#define AGP_DECL_CVAR(n) AgpCvar cv_##n;
+#define AGP_DECL_FUNC(n)   func_t fn_##n{0};
+#define AGP_DECL_CVAR(n)   AgpCvar cv_##n;
     AGP_FIELDS(AGP_DECL_FIELD)
     AGP_GLOBALS(AGP_DECL_GLOBAL)
     AGP_FUNCS(AGP_DECL_FUNC)
@@ -139,10 +204,10 @@ AgpBind agp; // (the server's VM: the main thread)
 
 [[nodiscard]] ddef_t* agpGlobalDef(const char* name) // (once a progs load)
 {
-    for(int i = 0; i < qcvm->progs->numglobaldefs; i++)
+    for (int i = 0; i < qcvm->progs->numglobaldefs; i++)
     {
         ddef_t* def = &qcvm->globaldefs[i];
-        if(!ZA_STRCMP(PR_GetString(def->s_name), name))
+        if (!ZA_STRCMP(PR_GetString(def->s_name), name))
         {
             return def;
         }
@@ -152,27 +217,52 @@ AgpBind agp; // (the server's VM: the main thread)
 
 [[nodiscard]] bool agpBound()
 {
-    if(agp.progs == qcvm->progs)
+    if (agp.progs == qcvm->progs)
     {
         return agp.ok;
     }
-    agp = AgpBind{};
-    agp.progs = qcvm->progs;
-    bool ok = true;
-    const auto missing = [&ok](const char* what, const char* name) {
+    agp                = AgpBind{};
+    agp.progs          = qcvm->progs;
+    bool       ok      = true;
+    const auto missing = [&ok](const char* what, const char* name)
+    {
         Con_DPrintf("agpose: no %s %s: armed humanoids' poses by QuakeC\n", what, name);
         ok = false;
     };
-#define AGP_BIND_FIELD(n) if((agp.fo_##n = ED_FindFieldOffset(#n)) < 0) { missing("field", #n); }
-#define AGP_BIND_GLOBAL(n) \
-    if(ddef_t* d = agpGlobalDef(#n)){ agp.g_##n = &qcvm->globals[d->ofs]; } else { missing("global", #n); }
-#define AGP_BIND_FUNC(n) if(!(agp.fn_##n = findFunction(#n))) { missing("function", #n); }
-#define AGP_BIND_CVAR(n) \
-    { \
-        const cvar_t* v = Cvar_FindVar(#n); \
-        if(!v) { v = tunableFind(#n); } \
-        if(!v) { v = dedicatedClientCvar(#n); } \
-        if(!v) { missing("cvar", #n); } \
+#define AGP_BIND_FIELD(n)                          \
+    if ((agp.fo_##n = ED_FindFieldOffset(#n)) < 0) \
+    {                                              \
+        missing("field", #n);                      \
+    }
+#define AGP_BIND_GLOBAL(n)                  \
+    if (ddef_t* d = agpGlobalDef(#n))       \
+    {                                       \
+        agp.g_##n = &qcvm->globals[d->ofs]; \
+    }                                       \
+    else                                    \
+    {                                       \
+        missing("global", #n);              \
+    }
+#define AGP_BIND_FUNC(n)                  \
+    if (!(agp.fn_##n = findFunction(#n))) \
+    {                                     \
+        missing("function", #n);          \
+    }
+#define AGP_BIND_CVAR(n)                                           \
+    {                                                              \
+        const cvar_t* v = Cvar_FindVar(#n);                        \
+        if (!v)                                                    \
+        {                                                          \
+            v = tunableFind(#n);                                   \
+        }                                                          \
+        if (!v)                                                    \
+        {                                                          \
+            v = dedicatedClientCvar(#n);                           \
+        }                                                          \
+        if (!v)                                                    \
+        {                                                          \
+            missing("cvar", #n);                                   \
+        }                                                          \
         agp.cv_##n = AgpCvar{v, v ? clientprefs::indexOf(v) : -1}; \
     }
     AGP_FIELDS(AGP_BIND_FIELD)
@@ -183,7 +273,7 @@ AgpBind agp; // (the server's VM: the main thread)
 #undef AGP_BIND_GLOBAL
 #undef AGP_BIND_FUNC
 #undef AGP_BIND_CVAR
-    for(const float* g : bindings().agPose)
+    for (const float* g : bindings().agPose)
     {
         ok = ok && g != nullptr;
     }
@@ -194,32 +284,56 @@ AgpBind agp; // (the server's VM: the main thread)
 // cvar_hget's value (PF_cvar_hget).
 [[nodiscard]] float agpCv(const AgpCvar& c)
 {
-    if(c.var && c.pref >= 0)
+    if (c.var && c.pref >= 0)
     {
         return clientprefs::forQc(c.pref, c.var);
     }
     return c.var ? c.var->value : 0.f;
 }
 
-#define AF(e, n) (reinterpret_cast<float*>(&(e)->v)[agp.fo_##n])
-#define AFP(e, n) (&AF(e, n))
-#define AFV(e, n) agLoad(AFP(e, n))
-#define AFE(e, n) PROG_TO_EDICT(*reinterpret_cast<int*>(AFP(e, n)))
-#define AG(n) (*agp.g_##n)
-#define AGV(n) agLoad(agp.g_##n)
+#define AF(e, n)    (reinterpret_cast<float*>(&(e)->v)[agp.fo_##n])
+#define AFP(e, n)   (&AF(e, n))
+#define AFV(e, n)   agLoad(AFP(e, n))
+#define AFE(e, n)   PROG_TO_EDICT(*reinterpret_cast<int*>(AFP(e, n)))
+#define AG(n)       (*agp.g_##n)
+#define AGV(n)      agLoad(agp.g_##n)
 #define AGSET(n, v) agStore(agp.g_##n, (v))
-#define ACV(n) agpCv(agp.cv_##n)
+#define ACV(n)      agpCv(agp.cv_##n)
 
-[[nodiscard]] inline edict_t* agWorld() { return qcvm->edicts; }
-[[nodiscard]] inline bool agHas(const edict_t* e) { return e != qcvm->edicts; }
-[[nodiscard]] inline float agTime() { return pr_global_struct->time; }
-[[nodiscard]] inline AgV agOrigin(const edict_t* e) { return agLoad(e->v.origin); }
+[[nodiscard]] inline edict_t* agWorld()
+{
+    return qcvm->edicts;
+}
+[[nodiscard]] inline bool agHas(const edict_t* e)
+{
+    return e != qcvm->edicts;
+}
+[[nodiscard]] inline float agTime()
+{
+    return pr_global_struct->time;
+}
+[[nodiscard]] inline AgV agOrigin(const edict_t* e)
+{
+    return agLoad(e->v.origin);
+}
 
 // A QC function's parameters (as the VM passes them) and its run (`self` left as it is: VR_AGP_Pose's).
-inline void agArgE(int i, const edict_t* e) { G_INT(OFS_PARM0 + 3 * i) = EDICT_TO_PROG(e); }
-inline void agArgF(int i, float f) { G_FLOAT(OFS_PARM0 + 3 * i) = f; }
-inline void agArgV(int i, AgV v) { agStore(G_VECTOR(OFS_PARM0 + 3 * i), v); }
-[[nodiscard]] inline AgV agRetV() { return agLoad(G_VECTOR(OFS_RETURN)); }
+inline void agArgE(int i, const edict_t* e)
+{
+    G_INT(OFS_PARM0 + 3 * i) = EDICT_TO_PROG(e);
+}
+inline void agArgF(int i, float f)
+{
+    G_FLOAT(OFS_PARM0 + 3 * i) = f;
+}
+inline void agArgV(int i, AgV v)
+{
+    agStore(G_VECTOR(OFS_PARM0 + 3 * i), v);
+}
+[[nodiscard]] inline AgV agRetV()
+{
+    return agLoad(G_VECTOR(OFS_RETURN));
+}
 inline void agRun(func_t f, int argc)
 {
     qcvm->argc = argc;
@@ -252,15 +366,15 @@ inline void agRun(func_t f, int argc)
 [[nodiscard]] bool agModelVertices(const edict_t* e, const float* vs, int n, AgV* out)
 {
     constexpr int most = 8;
-    if(n > most)
+    if (n > most)
     {
         return false;
     }
     int verts[most];
-    for(int i = 0; i < n; ++i)
+    for (int i = 0; i < n; ++i)
     {
         const float a0 = -2.f - vs[i]; // (modelanchorpoint's reading of its argument, as agModelVertex passes it)
-        if(!(a0 <= -2.f))
+        if (!(a0 <= -2.f))
         {
             return false;
         }
@@ -268,7 +382,7 @@ inline void agRun(func_t f, int argc)
     }
     glm::vec3 pts[most];
     hitmodel::vertexPoints(const_cast<edict_t*>(e), verts, n, glm::vec3{e->v.origin[0], e->v.origin[1], e->v.origin[2]}, pts);
-    for(int i = 0; i < n; ++i)
+    for (int i = 0; i < n; ++i)
     {
         out[i] = {pts[i].x, pts[i].y, pts[i].z};
     }
@@ -282,23 +396,23 @@ void agMakeVectors(AgV a) // makevectors
 [[nodiscard]] AgV agVecToAngles(AgV v) // PF_vectoangles
 {
     float yaw, pitch;
-    if(v.y == 0 && v.x == 0)
+    if (v.y == 0 && v.x == 0)
     {
-        yaw = 0;
+        yaw   = 0;
         pitch = v.z > 0 ? 90.f : 270.f;
     }
     else
     {
         // (C's double atan2 and sqrt, as pr_cmds.c's: not C++'s float overloads)
         yaw = static_cast<float>(static_cast<int>(atan2(static_cast<double>(v.y), static_cast<double>(v.x)) * 180 / M_PI));
-        if(yaw < 0)
+        if (yaw < 0)
         {
             yaw += 360;
         }
         const float forward = static_cast<float>(sqrt(static_cast<double>(v.x * v.x + v.y * v.y)));
-        pitch = static_cast<float>(static_cast<int>(atan2(static_cast<double>(v.z), static_cast<double>(forward)) * 180 /
-            M_PI));
-        if(pitch < 0)
+        pitch               = static_cast<float>(
+            static_cast<int>(atan2(static_cast<double>(v.z), static_cast<double>(forward)) * 180 / M_PI));
+        if (pitch < 0)
         {
             pitch += 360;
         }
@@ -320,11 +434,11 @@ void agSetOrigin(edict_t* e, AgV o) // PF_setorigin
 // game's VR_AM_PoseKind the same (qcidiom1: it said 4 for both knights).
 [[nodiscard]] float agPoseKind(float k)
 {
-    if(k < VR_AGK_KIND_ADKNIGHT)
+    if (k < VR_AGK_KIND_ADKNIGHT)
     {
         return k;
     }
-    if(vr_ad_mounted.value == 0.f)
+    if (vr_ad_mounted.value == 0.f)
     {
         return VR_AGK_KIND_KNIGHT;
     }
@@ -333,7 +447,7 @@ void agSetOrigin(edict_t* e, AgV o) // PF_setorigin
 
 void agRow(float k) // VR_AM_Row (filled: at once)
 {
-    if(AG(vr_am_filled) != 0.f && k == AG(vr_am_kind))
+    if (AG(vr_am_filled) != 0.f && k == AG(vr_am_kind))
     {
         return;
     }
@@ -378,7 +492,7 @@ void agBody(edict_t* g) // VR_AGP_Body
 {
     const float c = agCos(deg * agToRad);
     const float s = agSin(deg * agToRad);
-    AgV kv;
+    AgV         kv;
     kv.x = k.y * v.z - k.z * v.y;
     kv.y = k.z * v.x - k.x * v.z;
     kv.z = k.x * v.y - k.y * v.x;
@@ -386,26 +500,26 @@ void agBody(edict_t* g) // VR_AGP_Body
 }
 [[nodiscard]] float agClass(float wid) // VR_AG_Class
 {
-    if(wid < 0 || wid == WID_FIST)
+    if (wid < 0 || wid == WID_FIST)
     {
         return VR_AG_CLASS_FISTS;
     }
-    if(wid == WID_AXE || wid == WID_SWORD || wid == WID_CROWBAR || wid == WID_CHAINSAW || wid == WID_MJOLNIR ||
-       wid == WID_SUPERAXE)
+    if (wid == WID_AXE || wid == WID_SWORD || wid == WID_CROWBAR || wid == WID_CHAINSAW || wid == WID_MJOLNIR ||
+        wid == WID_SUPERAXE)
     {
         return VR_AG_CLASS_MELEE;
     }
-    if(wid == WID_GRENADE_LAUNCHER || wid == WID_ROCKET_LAUNCHER || wid == WID_PROXIMITY_GUN || wid == WID_ADROCKET ||
-       wid == WID_ADGRENADE)
+    if (wid == WID_GRENADE_LAUNCHER || wid == WID_ROCKET_LAUNCHER || wid == WID_PROXIMITY_GUN || wid == WID_ADROCKET ||
+        wid == WID_ADGRENADE)
     {
         return VR_AG_CLASS_EXPLOSIVE;
     }
-    if(wid == WID_NAILGUN || wid == WID_SUPER_NAILGUN || wid == WID_LIGHTNING || wid == WID_LASER_CANNON ||
-       wid == WID_ADPYRO || wid == WID_ADFUMIGATOR)
+    if (wid == WID_NAILGUN || wid == WID_SUPER_NAILGUN || wid == WID_LIGHTNING || wid == WID_LASER_CANNON ||
+        wid == WID_ADPYRO || wid == WID_ADFUMIGATOR)
     {
         return VR_AG_CLASS_AUTO;
     }
-    if((wid == WID_GRUNTGUN && ACV(vr_grunt_burst) != 0.f) || wid == WID_ADPLASMA || wid == WID_ADCENTURION)
+    if ((wid == WID_GRUNTGUN && ACV(vr_grunt_burst) != 0.f) || wid == WID_ADPLASMA || wid == WID_ADCENTURION)
     {
         return VR_AG_CLASS_BURST;
     }
@@ -421,12 +535,12 @@ void agBody(edict_t* g) // VR_AGP_Body
 }
 [[nodiscard]] bool agHeavy(edict_t* p) // VR_AGP_Heavy
 {
-    if(agHas(AFE(PROG_TO_EDICT(p->v.owner), vr_ag_prop2)))
+    if (agHas(AFE(PROG_TO_EDICT(p->v.owner), vr_ag_prop2)))
     {
         return false;
     }
     const float wid = p->v.weapon;
-    if(wid == WID_SWORD)
+    if (wid == WID_SWORD)
     {
         return agMeleeHeavy(agMeleeKind(AF(p, weaponflags)));
     }
@@ -435,13 +549,22 @@ void agBody(edict_t* g) // VR_AGP_Body
 [[nodiscard]] float agHoldCode(edict_t* p) // VR_AGH_Code
 {
     const float wid = p->v.weapon;
-    if(AG(vr_ad_data) != 0.f && agHas(AFE(p, weaponinst)) && AF(AFE(p, weaponinst), wi_adup) != 0.f)
+    if (AG(vr_ad_data) != 0.f && agHas(AFE(p, weaponinst)) && AF(AFE(p, weaponinst), wi_adup) != 0.f)
     {
-        if(wid == WID_AXE) { return agc_VR_AG_CODE_SHADOWAXE; }
-        if(wid == WID_SUPER_SHOTGUN) { return agc_VR_AG_CODE_WIDOWMAKER; }
-        if(wid == WID_LIGHTNING) { return agc_VR_AG_CODE_PLASMAGUN; }
+        if (wid == WID_AXE)
+        {
+            return agc_VR_AG_CODE_SHADOWAXE;
+        }
+        if (wid == WID_SUPER_SHOTGUN)
+        {
+            return agc_VR_AG_CODE_WIDOWMAKER;
+        }
+        if (wid == WID_LIGHTNING)
+        {
+            return agc_VR_AG_CODE_PLASMAGUN;
+        }
     }
-    if(wid == WID_SWORD)
+    if (wid == WID_SWORD)
     {
         const float k = agMeleeKind(AF(p, weaponflags));
         return agMeleeHeavy(k) ? agc_VR_AG_CODE_ADMELEE + k : static_cast<float>(WID_SWORD);
@@ -451,23 +574,23 @@ void agBody(edict_t* g) // VR_AGP_Body
 [[nodiscard]] float agHands(edict_t* g, edict_t* p) // VR_AGH_Hands
 {
     AG(vr_agh_set) = 0.f;
-    if(!agHas(p) || !agHas(g) || agHas(AFE(g, vr_ag_prop2)))
+    if (!agHas(p) || !agHas(g) || agHas(AFE(g, vr_ag_prop2)))
     {
         return 0.f;
     }
-    const AgV h = agWdp(agWorld(), agPoseKind(AF(g, vr_ag_kind)) * 1000.f + agHoldCode(p), 24.f);
+    const AgV h    = agWdp(agWorld(), agPoseKind(AF(g, vr_ag_kind)) * 1000.f + agHoldCode(p), 24.f);
     AG(vr_agh_set) = h.y;
     return h.x;
 }
 [[nodiscard]] bool agTwoHanded(edict_t* p) // VR_AGP_TwoHanded
 {
     edict_t* owner = PROG_TO_EDICT(p->v.owner);
-    if(agHas(AFE(owner, vr_ag_prop2)))
+    if (agHas(AFE(owner, vr_ag_prop2)))
     {
         return false;
     }
     const float h = agHands(owner, p);
-    if(twohand::poleWeapon(weapons::slotForName(PR_GetString(p->v.model))))
+    if (twohand::poleWeapon(weapons::slotForName(PR_GetString(p->v.model))))
     {
         return AG(vr_agh_set) != 1.f;
     }
@@ -480,36 +603,36 @@ constexpr float agfAnchor = 64.f, agfReach = 128.f;
 
 [[nodiscard]] float agSpeed(edict_t* g) // VR_AGP_Speed
 {
-    const float sp = AF(g, vr_ag_act_speed);
+    const float sp  = AF(g, vr_ag_act_speed);
     const float act = AF(g, vr_ag_act);
     return (sp > 0 && sp < 1 && (act == agSwing || act == agPunch)) ? agMax(0.1f, sp) : 1.f;
 }
 void agTimes(edict_t* g) // VR_AGP_Times
 {
-    float tw, ts, th = 0.f, tr;
+    float       tw, ts, th = 0.f, tr;
     const float act = AF(g, vr_ag_act);
-    AG(vr_agp_th) = 0.f;
-    if(act == agPunch)
+    AG(vr_agp_th)   = 0.f;
+    if (act == agPunch)
     {
         const float k = AF(g, vr_ag_act_kind);
-        tw = k == 0 ? 0.08f : k == 1 ? 0.12f : 0.14f;
-        ts = k == 0 ? 0.1f : k == 1 ? 0.11f : 0.13f;
-        tr = k == 0 ? 0.18f : 0.24f;
+        tw            = k == 0 ? 0.08f : k == 1 ? 0.12f : 0.14f;
+        ts            = k == 0 ? 0.1f : k == 1 ? 0.11f : 0.13f;
+        tr            = k == 0 ? 0.18f : 0.24f;
     }
-    else if(act == agSaw)
+    else if (act == agSaw)
     {
         tw = 0.3f;
         ts = 0.15f;
         th = 0.7f;
         tr = 0.3f;
     }
-    else if(act == agCast)
+    else if (act == agCast)
     {
         tw = 0.3f; // VR_AGP_CAST_RAISE, _HOLD, _LOWER
         ts = 0.45f;
         tr = 0.3f;
     }
-    else if(act == agShove)
+    else if (act == agShove)
     {
         tw = 0.18f; // VR_AGP_SHOVE_WIND, _PUSH, _RECOVER, _BACK
         ts = 0.12f;
@@ -518,14 +641,14 @@ void agTimes(edict_t* g) // VR_AGP_Times
     }
     else
     {
-        edict_t* prop = AFE(g, vr_ag_prop);
+        edict_t*   prop  = AFE(g, vr_ag_prop);
         const bool heavy = agHas(prop) && agHeavy(prop);
-        tw = heavy ? 0.36f : 0.28f;
-        ts = heavy ? 0.18f : 0.15f;
-        tr = heavy ? 0.36f : 0.3f;
+        tw               = heavy ? 0.36f : 0.28f;
+        ts               = heavy ? 0.18f : 0.15f;
+        tr               = heavy ? 0.36f : 0.3f;
     }
     const float sp = agSpeed(g);
-    if(sp < 1)
+    if (sp < 1)
     {
         tw = tw / sp;
         ts = ts / sp;
@@ -540,15 +663,15 @@ void agTimes(edict_t* g) // VR_AGP_Times
 [[nodiscard]] AgV agTargetLocal(edict_t* g) // VR_AGP_TargetLocal
 {
     edict_t* t = PROG_TO_EDICT(g->v.enemy);
-    if(!agHas(t))
+    if (!agHas(t))
     {
         return {40.f, 0.f, 10.f};
     }
     agArgE(0, t);
     agRun(agp.fn_VR_AI_Origin, 1);
-    const AgV o = agRetV();
+    const AgV   o  = agRetV();
     const float up = agAnd(t->v.flags, FL_CLIENT) != 0.f ? 8.f : (t->v.mins[2] + t->v.maxs[2]) * 0.5f;
-    const AgV at = o + AgV{0.f, 0.f, 1.f} * up;
+    const AgV   at = o + AgV{0.f, 0.f, 1.f} * up;
     return agToLocal(at - agOrigin(g));
 }
 void agStrike(edict_t* g, edict_t* p, AgV from, AgV dir) // VR_AGP_Strike (QuakeC's)
@@ -568,7 +691,7 @@ void agCallGE(func_t f, edict_t* g, edict_t* p)
 [[nodiscard]] AgV agHang(float left) // VR_AGP_Hang
 {
     const AgV sh = left != 0.f ? AGV(vr_am_sh_l) : AGV(vr_am_sh_r);
-    const AgV d = agNormalize(left != 0.f ? AgV{0.3f, 0.15f, -1.f} : AgV{0.3f, -0.15f, -1.f});
+    const AgV d  = agNormalize(left != 0.f ? AgV{0.3f, 0.15f, -1.f} : AgV{0.3f, -0.15f, -1.f});
     return sh + d * (0.8f * AG(vr_am_arm) + 2.5f);
 }
 
@@ -576,50 +699,50 @@ void agFists(edict_t* g, AgV handL) // VR_AGP_Fists
 {
     (void)handL;
     AF(g, vr_ag_readyw) = agEase(AF(g, vr_ag_readyw), agHas(PROG_TO_EDICT(g->v.enemy)) ? 0.75f : 0.f, 3.f);
-    float k = AF(g, vr_ag_readyw);
-    AgV r{9.f, -5.f, 13.f}; // VR_AGP_GUARD_R
-    AgV l{11.f, 5.f, 15.f}; // VR_AGP_GUARD_L
+    float       k       = AF(g, vr_ag_readyw);
+    AgV         r{9.f, -5.f, 13.f}; // VR_AGP_GUARD_R
+    AgV         l{11.f, 5.f, 15.f}; // VR_AGP_GUARD_L
     const float s = agTime() - AF(g, vr_ag_act_at);
-    if(AF(g, vr_ag_act) == agPunch)
+    if (AF(g, vr_ag_act) == agPunch)
     {
         agTimes(g);
         const float tw = AG(vr_agp_tw), ts = AG(vr_agp_ts), tr = AG(vr_agp_tr);
-        const float kind = AF(g, vr_ag_act_kind);
-        const bool left = kind == 0 || kind == 2;
-        const AgV sh = left ? AgV{0.f, 9.7f, 12.f} : AgV{0.f, -9.7f, 12.f}; // VR_AGP_SHOULDER_L, _R
-        const AgV guard = left ? l : r;
-        AgV tl = agTargetLocal(g);
-        if(kind == 4)
+        const float kind  = AF(g, vr_ag_act_kind);
+        const bool  left  = kind == 0 || kind == 2;
+        const AgV   sh    = left ? AgV{0.f, 9.7f, 12.f} : AgV{0.f, -9.7f, 12.f}; // VR_AGP_SHOULDER_L, _R
+        const AgV   guard = left ? l : r;
+        AgV         tl    = agTargetLocal(g);
+        if (kind == 4)
         {
             tl.z = tl.z + 4.f;
         }
-        const AgV d = tl - sh;
-        const AgV hit = sh + agNormalize(d) * agMin(agVlen(d) - 2.f, 21.f); // VR_AGP_ARM_REACH
-        AgV wind = guard - AgV{3.f, 0.f, 0.f};
-        AgV ctl = (guard + hit) * 0.5f;
-        if(kind == 2 || kind == 3)
+        const AgV d    = tl - sh;
+        const AgV hit  = sh + agNormalize(d) * agMin(agVlen(d) - 2.f, 21.f); // VR_AGP_ARM_REACH
+        AgV       wind = guard - AgV{3.f, 0.f, 0.f};
+        AgV       ctl  = (guard + hit) * 0.5f;
+        if (kind == 2 || kind == 3)
         {
             wind = guard + (left ? AgV{-4.f, 8.f, 0.f} : AgV{-4.f, -8.f, 0.f});
-            ctl = sh + (left ? AgV{12.f, 12.f, 3.f} : AgV{12.f, -12.f, 3.f});
+            ctl  = sh + (left ? AgV{12.f, 12.f, 3.f} : AgV{12.f, -12.f, 3.f});
         }
-        else if(kind == 4)
+        else if (kind == 4)
         {
             wind = {6.f, -6.f, 2.f};
-            ctl = {13.f, -5.f, 3.f};
+            ctl  = {13.f, -5.f, 3.f};
         }
-        AgV fist;
+        AgV   fist;
         float m = 1.f;
-        if(s < tw)
+        if (s < tw)
         {
             fist = agLerp(guard, wind, agSmooth(s / tw));
-            m = k + (1.f - k) * agSmooth(s * agSpeed(g) / 0.06f);
+            m    = k + (1.f - k) * agSmooth(s * agSpeed(g) / 0.06f);
         }
-        else if(s < tw + ts)
+        else if (s < tw + ts)
         {
-            const float u = (s - tw) / ts;
+            const float u  = (s - tw) / ts;
             const float pe = agSmooth(u);
-            fist = agBezier(wind, ctl, hit, pe);
-            if(AF(g, vr_ag_act_hit) == 0.f && u >= 0.8f)
+            fist           = agBezier(wind, ctl, hit, pe);
+            if (AF(g, vr_ag_act_hit) == 0.f && u >= 0.8f)
             {
                 AF(g, vr_ag_act_hit) = 1.f;
                 agBody(g);
@@ -633,26 +756,61 @@ void agFists(edict_t* g, AgV handL) // VR_AGP_Fists
             const float u2 = (s - AG(vr_agp_tw) - AG(vr_agp_ts)) / AG(vr_agp_tr);
             (void)tr;
             fist = agLerp(hit, guard, agSmooth(u2));
-            m = 1.f - (1.f - k) * agSmooth((u2 - 0.6f) / 0.4f);
+            m    = 1.f - (1.f - k) * agSmooth((u2 - 0.6f) / 0.4f);
         }
         k = m;
-        if(left) { l = fist; } else { r = fist; }
+        if (left)
+        {
+            l = fist;
+        }
+        else
+        {
+            r = fist;
+        }
     }
     agRow(AF(g, vr_ag_kind));
     const float kg = agMin(1.f, k / 0.75f);
-    AG(vr_agp_wr) = 1.f;
+    AG(vr_agp_wr)  = 1.f;
     AGSET(vr_agp_v, agLerp(agHang(0.f), agFit(g, r), kg) - AGV(vr_am_anchor_at));
     AG(vr_agp_flags) = agfLeft;
-    AG(vr_agp_wl) = 1.f;
+    AG(vr_agp_wl)    = 1.f;
     AGSET(vr_agp_vl, agLerp(agHang(1.f), agFit(g, l), kg) - AGV(vr_am_anchor_at));
 }
 
 void agSwingKeys(float kind) // VR_AGP_SwingKeys
 {
-    if(kind == 0) { AGSET(vr_agp_kw, (AgV{0, -7, 24})); AGSET(vr_agp_kwfw, (AgV{-0.55f, 0.05f, 0.83f})); AGSET(vr_agp_kc, (AgV{16, -6, 22})); AGSET(vr_agp_ke, (AgV{17, -3, 2})); AGSET(vr_agp_kefw, (AgV{0.6f, 0, -0.8f})); }
-    else if(kind == 1) { AGSET(vr_agp_kw, (AgV{1, -14, 21})); AGSET(vr_agp_kwfw, (AgV{-0.4f, -0.55f, 0.73f})); AGSET(vr_agp_kc, (AgV{17, -10, 16})); AGSET(vr_agp_ke, (AgV{14, 7, 0})); AGSET(vr_agp_kefw, (AgV{0.5f, 0.55f, -0.67f})); }
-    else if(kind == 2) { AGSET(vr_agp_kw, (AgV{3, -17, 12})); AGSET(vr_agp_kwfw, (AgV{-0.45f, -0.85f, 0.25f})); AGSET(vr_agp_kc, (AgV{20, -6, 12})); AGSET(vr_agp_ke, (AgV{9, 13, 10})); AGSET(vr_agp_kefw, (AgV{0.25f, 0.95f, 0.1f})); }
-    else { AGSET(vr_agp_kw, (AgV{8, 12, 6})); AGSET(vr_agp_kwfw, (AgV{0.1f, 0.8f, -0.55f})); AGSET(vr_agp_kc, (AgV{19, 2, 12})); AGSET(vr_agp_ke, (AgV{10, -14, 20})); AGSET(vr_agp_kefw, (AgV{0.3f, -0.7f, 0.65f})); }
+    if (kind == 0)
+    {
+        AGSET(vr_agp_kw, (AgV{0, -7, 24}));
+        AGSET(vr_agp_kwfw, (AgV{-0.55f, 0.05f, 0.83f}));
+        AGSET(vr_agp_kc, (AgV{16, -6, 22}));
+        AGSET(vr_agp_ke, (AgV{17, -3, 2}));
+        AGSET(vr_agp_kefw, (AgV{0.6f, 0, -0.8f}));
+    }
+    else if (kind == 1)
+    {
+        AGSET(vr_agp_kw, (AgV{1, -14, 21}));
+        AGSET(vr_agp_kwfw, (AgV{-0.4f, -0.55f, 0.73f}));
+        AGSET(vr_agp_kc, (AgV{17, -10, 16}));
+        AGSET(vr_agp_ke, (AgV{14, 7, 0}));
+        AGSET(vr_agp_kefw, (AgV{0.5f, 0.55f, -0.67f}));
+    }
+    else if (kind == 2)
+    {
+        AGSET(vr_agp_kw, (AgV{3, -17, 12}));
+        AGSET(vr_agp_kwfw, (AgV{-0.45f, -0.85f, 0.25f}));
+        AGSET(vr_agp_kc, (AgV{20, -6, 12}));
+        AGSET(vr_agp_ke, (AgV{9, 13, 10}));
+        AGSET(vr_agp_kefw, (AgV{0.25f, 0.95f, 0.1f}));
+    }
+    else
+    {
+        AGSET(vr_agp_kw, (AgV{8, 12, 6}));
+        AGSET(vr_agp_kwfw, (AgV{0.1f, 0.8f, -0.55f}));
+        AGSET(vr_agp_kc, (AgV{19, 2, 12}));
+        AGSET(vr_agp_ke, (AgV{10, -14, 20}));
+        AGSET(vr_agp_kefw, (AgV{0.3f, -0.7f, 0.65f}));
+    }
 }
 [[nodiscard]] bool agRightSwings(edict_t* g) // VR_AGP_RightSwings
 {
@@ -664,12 +822,12 @@ void agSwingKeys(float kind) // VR_AGP_SwingKeys
 }
 [[nodiscard]] AgV agArc(AgV v, AgV a, AgV b) // VR_AGP_Arc
 {
-    AgV k = agCross(a, b);
+    AgV         k = agCross(a, b);
     const float s = agVlen(k);
     const float c = agDot(a, b);
-    if(s < 0.00001f)
+    if (s < 0.00001f)
     {
-        if(c > 0)
+        if (c > 0)
         {
             return v;
         }
@@ -680,7 +838,7 @@ void agSwingKeys(float kind) // VR_AGP_SwingKeys
 }
 void agGeo(edict_t* p) // VR_AGP_Geo (QuakeC's, once a weapon)
 {
-    if(AF(p, vr_agp_geo) != 0.f)
+    if (AF(p, vr_agp_geo) != 0.f)
     {
         return;
     }
@@ -691,7 +849,7 @@ void agSawHold(edict_t* g, float rdy) // VR_AGP_SawHold
 {
     agRow(AF(g, vr_ag_kind));
     const AgV g0 = agNormalize(AGV(vr_am_gun_fw));
-    const AgV d = rdy != 0.f ? agNormalize(AgV{0.88f, 0.45f, 0.1f}) : agNormalize(g0 + AgV{0.5f, 0.f, -0.25f});
+    const AgV d  = rdy != 0.f ? agNormalize(AgV{0.88f, 0.45f, 0.1f}) : agNormalize(g0 + AgV{0.5f, 0.f, -0.25f});
     const AgV at = AGV(vr_am_sh_r) + agArc(AGV(vr_am_grip_r) - AGV(vr_am_sh_r), g0, d);
     const AgV sh = AGV(vr_am_fit_shift), sc = AGV(vr_am_fit_scale);
     AGSET(vr_agp_sawat, (AgV{(at.x - sh.x) / sc.x, (at.y - sh.y) / sc.y, (at.z - sh.z) / sc.z}));
@@ -701,27 +859,27 @@ void agSawHold(edict_t* g, float rdy) // VR_AGP_SawHold
 {
     agGeo(p);
     const AgV sec = AFV(p, vr_agp_sec);
-    if(agZero(sec) || sec.z >= 999)
+    if (agZero(sec) || sec.z >= 999)
     {
         return at;
     }
-    fw = agNormalize(fw);
-    const AgV up = agNormalize(AgV{0.f, 0.f, 1.f} - fw * fw.z);
-    const AgV side = agCross(up, fw);
-    const AgV off = fw * sec.x + side * sec.y + up * sec.z;
+    fw               = agNormalize(fw);
+    const AgV   up   = agNormalize(AgV{0.f, 0.f, 1.f} - fw * fw.z);
+    const AgV   side = agCross(up, fw);
+    const AgV   off  = fw * sec.x + side * sec.y + up * sec.z;
     const float most = 0.9f * AG(vr_am_arm);
-    const AgV shL = AGV(vr_am_sh_l), shR = AGV(vr_am_sh_r);
-    for(float i = 0; i < 3; i++)
+    const AgV   shL = AGV(vr_am_sh_l), shR = AGV(vr_am_sh_r);
+    for (float i = 0; i < 3; i++)
     {
-        const AgV h = at + off;
+        const AgV   h = at + off;
         const float d = agVlen(h - shL);
-        if(d > most)
+        if (d > most)
         {
             at = at - agNormalize(h - shL) * (d - most);
         }
         const float mr = 0.92f * AG(vr_am_arm);
         const float dr = agVlen(at - shR);
-        if(dr > mr)
+        if (dr > mr)
         {
             at = shR + (at - shR) * (mr / dr);
         }
@@ -730,19 +888,19 @@ void agSawHold(edict_t* g, float rdy) // VR_AGP_SawHold
 }
 void agOrient(AgV t, AgV b, AgV r, AgV hint) // VR_AGP_Orient
 {
-    b = agNormalize(b);
-    AgV x0 = agArc({1.f, 0.f, 0.f}, t, b);
-    AgV z0 = agArc({0.f, 0.f, 1.f}, t, b);
+    b            = agNormalize(b);
+    AgV       x0 = agArc({1.f, 0.f, 0.f}, t, b);
+    AgV       z0 = agArc({0.f, 0.f, 1.f}, t, b);
     const AgV r0 = agArc(r, t, b);
-    AgV rp = r0 - b * agDot(r0, b);
-    AgV hp = hint - b * agDot(hint, b);
-    if(agVlen(rp) > 0.001f && agVlen(hp) > 0.001f)
+    AgV       rp = r0 - b * agDot(r0, b);
+    AgV       hp = hint - b * agDot(hint, b);
+    if (agVlen(rp) > 0.001f && agVlen(hp) > 0.001f)
     {
-        rp = agNormalize(rp);
-        hp = agNormalize(hp);
+        rp              = agNormalize(rp);
+        hp              = agNormalize(hp);
         const float ang = agAtan2(agDot(agCross(rp, hp), b), agDot(rp, hp)) * agToDeg;
-        x0 = agRotate(x0, b, ang);
-        z0 = agRotate(z0, b, ang);
+        x0              = agRotate(x0, b, ang);
+        z0              = agRotate(z0, b, ang);
     }
     const AgV fw = agNormalize(x0);
     AGSET(vr_agp_fw, fw);
@@ -756,97 +914,97 @@ void agOrient(AgV t, AgV b, AgV r, AgV hint) // VR_AGP_Orient
 [[nodiscard]] AgV agRunBob(edict_t* g) // VR_AGP_RunBob
 {
     agRow(AF(g, vr_ag_kind));
-    const float fr = AG(vr_am_f_run);
-    const bool running = g->v.frame >= fr && g->v.frame < fr + 8;
-    AF(g, vr_agp_runw) = agEase(AF(g, vr_agp_runw), running ? 1.f : 0.f, 4.f);
-    const float ph = agTime() * 1.25f * 6.2832f;
-    const float w = AF(g, vr_agp_runw);
+    const float fr      = AG(vr_am_f_run);
+    const bool  running = g->v.frame >= fr && g->v.frame < fr + 8;
+    AF(g, vr_agp_runw)  = agEase(AF(g, vr_agp_runw), running ? 1.f : 0.f, 4.f);
+    const float ph      = agTime() * 1.25f * 6.2832f;
+    const float w       = AF(g, vr_agp_runw);
     return AgV{0.f, 0.f, 1.f} * (0.8f * w * agSin(ph * 2.f)) + AgV{0.f, 1.f, 0.f} * (0.6f * w * agSin(ph));
 }
 void agBladeHand(edict_t* p, AgV fw, AgV edge) // VR_AGP_BladeHand
 {
     agGeo(p);
     const AgV muz = AFV(p, vr_agp_muz);
-    const AgV t = agVlen(muz) > 1 ? agNormalize(muz) : AgV{1.f, 0.f, 0.f};
+    const AgV t   = agVlen(muz) > 1 ? agNormalize(muz) : AgV{1.f, 0.f, 0.f};
     agOrient(t, fw, {1.f, 0.f, 0.f}, edge);
 }
 
 void agMelee(edict_t* g, edict_t* p) // VR_AGP_Melee
 {
-    const bool saw = p->v.weapon == WID_CHAINSAW;
+    const bool saw      = p->v.weapon == WID_CHAINSAW;
     AF(g, vr_ag_readyw) = agEase(AF(g, vr_ag_readyw), 0.7f, 3.f);
-    AgV ready = saw ? AgV{9.f, -7.f, 1.f} : AgV{10.f, -7.f, 4.f}; // VR_AGP_SAW_READY, VR_AGP_READY
-    AgV readyFw = agNormalize(saw ? AgV{0.95f, 0.05f, 0.25f} : AgV{0.3f, 0.1f, 0.95f});
-    AF(g, vr_agp_rdy) = agEase(AF(g, vr_agp_rdy), agHas(PROG_TO_EDICT(g->v.enemy)) ? 1.f : 0.f, 2.5f);
-    const float rk = agSmooth(AF(g, vr_agp_rdy));
-    const bool two = agTwoHanded(p);
-    if(saw)
+    AgV ready           = saw ? AgV{9.f, -7.f, 1.f} : AgV{10.f, -7.f, 4.f}; // VR_AGP_SAW_READY, VR_AGP_READY
+    AgV readyFw         = agNormalize(saw ? AgV{0.95f, 0.05f, 0.25f} : AgV{0.3f, 0.1f, 0.95f});
+    AF(g, vr_agp_rdy)   = agEase(AF(g, vr_agp_rdy), agHas(PROG_TO_EDICT(g->v.enemy)) ? 1.f : 0.f, 2.5f);
+    const float rk      = agSmooth(AF(g, vr_agp_rdy));
+    const bool  two     = agTwoHanded(p);
+    if (saw)
     {
         agSawHold(g, 0.f);
-        const AgV sawCarry = AGV(vr_agp_sawat);
+        const AgV sawCarry   = AGV(vr_agp_sawat);
         const AgV sawCarryFw = AGV(vr_agp_sawfw);
         agSawHold(g, 1.f);
-        ready = agLerp(sawCarry, AGV(vr_agp_sawat), rk);
+        ready   = agLerp(sawCarry, AGV(vr_agp_sawat), rk);
         readyFw = agNlerp(sawCarryFw, AGV(vr_agp_sawfw), rk);
     }
     else
     {
-        ready = agLerp(two ? AgV{9.f, -5.f, 3.f} : AgV{6.f, -9.f, 3.f}, ready, rk); // VR_AGP_PORT, VR_AGP_CARRY_R
+        ready   = agLerp(two ? AgV{9.f, -5.f, 3.f} : AgV{6.f, -9.f, 3.f}, ready, rk); // VR_AGP_PORT, VR_AGP_CARRY_R
         readyFw = agNlerp(agNormalize(two ? AgV{0.35f, 0.55f, 0.75f} : AgV{0.95f, -0.1f, 0.15f}), readyFw, rk);
     }
-    AgV pos = ready;
-    AgV fw = readyFw;
-    AgV edge{1.f, 0.f, 0.f};
-    const float s = agTime() - AF(g, vr_ag_act_at);
+    AgV         pos = ready;
+    AgV         fw  = readyFw;
+    AgV         edge{1.f, 0.f, 0.f};
+    const float s   = agTime() - AF(g, vr_ag_act_at);
     const float act = AF(g, vr_ag_act);
-    if((act == agSwing || act == agSaw) && agRightSwings(g))
+    if ((act == agSwing || act == agSaw) && agRightSwings(g))
     {
         agTimes(g);
-        const AgV tl = agTargetLocal(g);
+        const AgV   tl = agTargetLocal(g);
         const float dz = agMin(12.f, agMax(-12.f, tl.z - 8.f));
-        AgV w, wfw, c, e, efw;
+        AgV         w, wfw, c, e, efw;
         const float kind = AF(g, vr_ag_act_kind);
-        if(saw)
+        if (saw)
         {
-            w = {5.f, -8.f, 4.f};
+            w   = {5.f, -8.f, 4.f};
             wfw = {0.95f, 0.f, 0.3f};
-            e = {14.f, -2.f, 0.f};
+            e   = {14.f, -2.f, 0.f};
             e.z = e.z + dz;
             efw = agNormalize(tl - e);
-            c = (w + e) * 0.5f;
+            c   = (w + e) * 0.5f;
         }
         else
         {
             agSwingKeys(kind);
-            w = AGV(vr_agp_kw);
+            w   = AGV(vr_agp_kw);
             wfw = AGV(vr_agp_kwfw);
-            c = AGV(vr_agp_kc);
-            e = AGV(vr_agp_ke);
+            c   = AGV(vr_agp_kc);
+            e   = AGV(vr_agp_ke);
             efw = AGV(vr_agp_kefw);
         }
-        if(!saw)
+        if (!saw)
         {
             c.z = c.z + dz * 0.5f;
             e.z = e.z + dz;
         }
-        wfw = agNormalize(wfw);
-        efw = agNormalize(efw);
-        const AgV cfw = agNormalize(c - AgV{0.f, -9.7f, 12.f}) * 2.f;
-        edge = agNormalize(efw - wfw);
+        wfw            = agNormalize(wfw);
+        efw            = agNormalize(efw);
+        const AgV cfw  = agNormalize(c - AgV{0.f, -9.7f, 12.f}) * 2.f;
+        edge           = agNormalize(efw - wfw);
         const float tw = AG(vr_agp_tw), ts = AG(vr_agp_ts), th = AG(vr_agp_th), tr = AG(vr_agp_tr);
         const float tStrike = tw + ts;
-        if(s < tw)
+        if (s < tw)
         {
             const float u = agSmooth(s / tw);
-            pos = agLerp(ready, w, u);
-            fw = agNlerp(readyFw, wfw, u);
+            pos           = agLerp(ready, w, u);
+            fw            = agNlerp(readyFw, wfw, u);
         }
-        else if(s < tStrike)
+        else if (s < tStrike)
         {
             const float u1 = agSmooth((s - tw) / ts);
-            pos = agBezier(w, c, e, u1);
-            fw = agNormalize(agBezier(wfw, cfw, efw, u1));
-            if(AF(g, vr_ag_act_hit) == 0.f && u1 >= 0.55f && !saw)
+            pos            = agBezier(w, c, e, u1);
+            fw             = agNormalize(agBezier(wfw, cfw, efw, u1));
+            if (AF(g, vr_ag_act_hit) == 0.f && u1 >= 0.55f && !saw)
             {
                 AF(g, vr_ag_act_hit) = 1.f;
                 agBody(g);
@@ -855,39 +1013,42 @@ void agMelee(edict_t* g, edict_t* p) // VR_AGP_Melee
                 agBody(g);
             }
         }
-        else if(s < tStrike + th)
+        else if (s < tStrike + th)
         {
             const float u3 = (s - tStrike) / agMax(th, 0.01f);
-            pos = e + efw * (1.5f * agSin(u3 * 6.2832f * 3.f));
-            fw = efw;
+            pos            = e + efw * (1.5f * agSin(u3 * 6.2832f * 3.f));
+            fw             = efw;
         }
         else
         {
             const float u2 = agSmooth((s - tStrike - th) / tr);
-            pos = agLerp(e, ready, u2);
-            fw = agNlerp(efw, readyFw, u2);
+            pos            = agLerp(e, ready, u2);
+            fw             = agNlerp(efw, readyFw, u2);
         }
     }
     edge = agNormalize(edge - fw * agDot(edge, fw));
-    if(agZero(edge)) { edge = {0.f, 0.f, 1.f}; }
+    if (agZero(edge))
+    {
+        edge = {0.f, 0.f, 1.f};
+    }
     agBody(g);
     agRow(AF(g, vr_ag_kind));
     AG(vr_agp_wr) = 1.f;
     AGSET(vr_agp_v, agFit(g, pos) - AGV(vr_am_anchor_at));
-    if(saw)
+    if (saw)
     {
         AGSET(vr_agp_v, agSawReach(p, AGV(vr_agp_v) + AGV(vr_am_anchor_at), fw) - AGV(vr_am_anchor_at));
     }
     AGSET(vr_agp_fw, agToWorld(fw));
     AGSET(vr_agp_up, agToWorld(edge));
     AG(vr_agp_wo) = 0.f;
-    if(!two || agSwingOneHand(g, p))
+    if (!two || agSwingOneHand(g, p))
     {
         AG(vr_agp_flags) = agfLeft;
-        AG(vr_agp_wl) = 1.f;
+        AG(vr_agp_wl)    = 1.f;
         AGSET(vr_agp_vl, agLerp(agHang(1.f), agFit(g, {7.f, 9.f, 4.f}), rk) - AGV(vr_am_anchor_at)); // VR_AGP_FREE_L
     }
-    else if((agHands(g, p) == 2.f) && (AG(vr_agh_set) == 2.f))
+    else if ((agHands(g, p) == 2.f) && (AG(vr_agh_set) == 2.f))
     {
         AG(vr_agp_flags) = agfTwo;
     }
@@ -895,44 +1056,44 @@ void agMelee(edict_t* g, edict_t* p) // VR_AGP_Melee
 
 void agMeleeLeft(edict_t* g, edict_t* p) // VR_AGP_MeleeLeft
 {
-    const float r = agSmooth(AF(g, vr_agp_rdy));
-    const AgV carry = agMirror({6.f, -9.f, 3.f});
-    const AgV carryFw = agMirror({0.95f, -0.1f, 0.15f});
-    AgV pos = agLerp(carry, {10.f, 7.f, 4.f}, r); // VR_AGP_READY_L
-    const AgV readyFw = agNlerp(agNormalize(carryFw), agNormalize({0.3f, -0.1f, 0.95f}), r);
-    AgV fw = readyFw;
-    const AgV ready = pos;
-    AgV edge{1.f, 0.f, 0.f};
+    const float r       = agSmooth(AF(g, vr_agp_rdy));
+    const AgV   carry   = agMirror({6.f, -9.f, 3.f});
+    const AgV   carryFw = agMirror({0.95f, -0.1f, 0.15f});
+    AgV         pos     = agLerp(carry, {10.f, 7.f, 4.f}, r); // VR_AGP_READY_L
+    const AgV   readyFw = agNlerp(agNormalize(carryFw), agNormalize({0.3f, -0.1f, 0.95f}), r);
+    AgV         fw      = readyFw;
+    const AgV   ready   = pos;
+    AgV         edge{1.f, 0.f, 0.f};
     const float s = agTime() - AF(g, vr_ag_act_at);
-    if(AF(g, vr_ag_act) == agSwing && AF(g, vr_ag_act_hand) != 0.f)
+    if (AF(g, vr_ag_act) == agSwing && AF(g, vr_ag_act_hand) != 0.f)
     {
         agTimes(g);
-        const AgV tl = agTargetLocal(g);
+        const AgV   tl = agTargetLocal(g);
         const float dz = agMin(12.f, agMax(-12.f, tl.z - 8.f));
         agSwingKeys(AF(g, vr_ag_act_kind));
-        const AgV w = agMirror(AGV(vr_agp_kw));
-        const AgV wfw = agNormalize(agMirror(AGV(vr_agp_kwfw)));
-        AgV c = agMirror(AGV(vr_agp_kc));
-        AgV e = agMirror(AGV(vr_agp_ke));
-        const AgV efw = agNormalize(agMirror(AGV(vr_agp_kefw)));
-        c.z = c.z + dz * 0.5f;
-        e.z = e.z + dz;
-        const AgV cfw = agNormalize(c - AgV{0.f, 9.7f, 12.f}) * 2.f;
-        edge = agNormalize(efw - wfw);
+        const AgV w    = agMirror(AGV(vr_agp_kw));
+        const AgV wfw  = agNormalize(agMirror(AGV(vr_agp_kwfw)));
+        AgV       c    = agMirror(AGV(vr_agp_kc));
+        AgV       e    = agMirror(AGV(vr_agp_ke));
+        const AgV efw  = agNormalize(agMirror(AGV(vr_agp_kefw)));
+        c.z            = c.z + dz * 0.5f;
+        e.z            = e.z + dz;
+        const AgV cfw  = agNormalize(c - AgV{0.f, 9.7f, 12.f}) * 2.f;
+        edge           = agNormalize(efw - wfw);
         const float tw = AG(vr_agp_tw), ts = AG(vr_agp_ts), tr = AG(vr_agp_tr);
         const float tStrike = tw + ts;
-        if(s < tw)
+        if (s < tw)
         {
             const float u = agSmooth(s / tw);
-            pos = agLerp(ready, w, u);
-            fw = agNlerp(readyFw, wfw, u);
+            pos           = agLerp(ready, w, u);
+            fw            = agNlerp(readyFw, wfw, u);
         }
-        else if(s < tStrike)
+        else if (s < tStrike)
         {
             const float u1 = agSmooth((s - tw) / ts);
-            pos = agBezier(w, c, e, u1);
-            fw = agNormalize(agBezier(wfw, cfw, efw, u1));
-            if(AF(g, vr_ag_act_hitl) == 0.f && AF(g, vr_ag_act_hit) != 2.f && u1 >= 0.55f)
+            pos            = agBezier(w, c, e, u1);
+            fw             = agNormalize(agBezier(wfw, cfw, efw, u1));
+            if (AF(g, vr_ag_act_hitl) == 0.f && AF(g, vr_ag_act_hit) != 2.f && u1 >= 0.55f)
             {
                 AF(g, vr_ag_act_hitl) = 1.f;
                 agBody(g);
@@ -943,12 +1104,15 @@ void agMeleeLeft(edict_t* g, edict_t* p) // VR_AGP_MeleeLeft
         else
         {
             const float u2 = agSmooth((s - tStrike) / tr);
-            pos = agLerp(e, ready, u2);
-            fw = agNlerp(efw, readyFw, u2);
+            pos            = agLerp(e, ready, u2);
+            fw             = agNlerp(efw, readyFw, u2);
         }
     }
     edge = agNormalize(edge - fw * agDot(edge, fw));
-    if(agZero(edge)) { edge = {0.f, 0.f, 1.f}; }
+    if (agZero(edge))
+    {
+        edge = {0.f, 0.f, 1.f};
+    }
     agBody(g);
     AGSET(vr_agp_vl, agFit(g, pos));
     AGSET(vr_agp_fwl, agToWorld(fw));
@@ -966,7 +1130,7 @@ void agLeftBlade(edict_t* g, edict_t* pL) // VR_AGP_LeftBlade
     AGSET(vr_agp_up, keepUp);
     agRow(AF(g, vr_ag_kind));
     AGSET(vr_agp_vl, AGV(vr_agp_vl) - AGV(vr_am_anchor_at));
-    AG(vr_agp_wl) = 1.f;
+    AG(vr_agp_wl)    = 1.f;
     AG(vr_agp_flags) = agOr(agfLeft, agfLeftWpn);
 }
 
@@ -980,17 +1144,17 @@ void agArmsOne(edict_t* g, edict_t* p, float left, float a, AgV tl) // VR_AGP_Ar
 {
     (void)g;
     agGeo(p);
-    const AgV sh = left != 0.f ? AGV(vr_am_sh_l) : AGV(vr_am_sh_r);
-    const float arm = AG(vr_am_arm);
+    const AgV   sh    = left != 0.f ? AGV(vr_am_sh_l) : AGV(vr_am_sh_r);
+    const float arm   = AG(vr_am_arm);
     const float reach = arm + 2.f;
-    const AgV side = left != 0.f ? AgV{0.f, 1.f, 0.f} : AgV{0.f, -1.f, 0.f};
-    const AgV sh2 = sh - AgV{0.f, 0.f, 3.f} * (arm / 16.7f);
-    const AgV hold = sh2 + agNormalize(tl - sh2) * (0.85f * reach);
-    const AgV low = sh + agNormalize(AgV{0.35f, 0.f, -0.94f} + side * 0.35f) * (0.8f * reach);
-    const AgV at = agLerp(low, hold, a);
-    AgV d = agNormalize(agLerp(agNormalize(AgV{0.75f, 0.f, -0.65f} + side * 0.1f), agNormalize(tl - at), a));
+    const AgV   side  = left != 0.f ? AgV{0.f, 1.f, 0.f} : AgV{0.f, -1.f, 0.f};
+    const AgV   sh2   = sh - AgV{0.f, 0.f, 3.f} * (arm / 16.7f);
+    const AgV   hold  = sh2 + agNormalize(tl - sh2) * (0.85f * reach);
+    const AgV   low   = sh + agNormalize(AgV{0.35f, 0.f, -0.94f} + side * 0.35f) * (0.8f * reach);
+    const AgV   at    = agLerp(low, hold, a);
+    AgV         d = agNormalize(agLerp(agNormalize(AgV{0.75f, 0.f, -0.65f} + side * 0.1f), agNormalize(tl - at), a));
     agOrient({1.f, 0.f, 0.f}, d, {0.f, 0.f, 1.f}, {0.f, 0.f, 1.f});
-    if(a > 0)
+    if (a > 0)
     {
         d = agNormalize(agLerp(d, agNormalize(tl - (at + agInFrame(AFV(p, vr_agp_muz)))), a));
         agOrient({1.f, 0.f, 0.f}, d, {0.f, 0.f, 1.f}, {0.f, 0.f, 1.f});
@@ -1001,24 +1165,24 @@ void agArmsOne(edict_t* g, edict_t* p, float left, float a, AgV tl) // VR_AGP_Ar
 {
     agGeo(p);
     const AgV sec = AFV(p, vr_agp_sec);
-    if(agZero(sec) || sec.z >= 999)
+    if (agZero(sec) || sec.z >= 999)
     {
         return at;
     }
-    const AgV off = agInFrame(sec);
+    const AgV   off    = agInFrame(sec);
     const float reachL = most;
-    const AgV shL = AGV(vr_am_sh_l), shR = AGV(vr_am_sh_r);
-    for(float i = 0; i < 3; i++)
+    const AgV   shL = AGV(vr_am_sh_l), shR = AGV(vr_am_sh_r);
+    for (float i = 0; i < 3; i++)
     {
-        const AgV h = at + off;
+        const AgV   h = at + off;
         const float d = agVlen(h - shL);
-        if(d <= reachL)
+        if (d <= reachL)
         {
             break;
         }
-        at = at - agNormalize(h - shL) * (d - reachL);
+        at               = at - agNormalize(h - shL) * (d - reachL);
         const AgV fromSh = at - shR;
-        if(agVlen(fromSh) > most)
+        if (agVlen(fromSh) > most)
         {
             at = shR + agNormalize(fromSh) * most;
         }
@@ -1032,9 +1196,9 @@ void agArmsOne(edict_t* g, edict_t* p, float left, float a, AgV tl) // VR_AGP_Ar
 }
 [[nodiscard]] float agReloadTime(edict_t* g) // VR_AG_ReloadTime
 {
-    float t = agMax(0.02f, ACV(vr_agrunt_reload_time));
+    float    t    = agMax(0.02f, ACV(vr_agrunt_reload_time));
     edict_t* prop = AFE(g, vr_ag_prop);
-    if(agHas(prop) && prop->v.weapon == WID_SUPER_SHOTGUN)
+    if (agHas(prop) && prop->v.weapon == WID_SUPER_SHOTGUN)
     {
         t = t * agMax(0.05f, ACV(vr_agrunt_reload_ssg));
     }
@@ -1045,101 +1209,102 @@ void agArmsGun(edict_t* g, edict_t* p, edict_t* pL) // VR_AGP_ArmsGun
 {
     agRow(AF(g, vr_ag_kind));
     const AgV aim = AFV(g, vr_ag_aim);
-    if(!agZero(aim))
+    if (!agZero(aim))
     {
         agStore(AFP(g, vr_ag_aimdir), aim);
     }
     AF(g, vr_ag_aimw) = agEase(AF(g, vr_ag_aimw), !agZero(aim) ? 1.f : 0.f, !agZero(aim) ? 7.f : 4.f);
-    const float a = agSmooth(AF(g, vr_ag_aimw));
+    const float a     = agSmooth(AF(g, vr_ag_aimw));
     agBody(g);
-    AgV tl = agHas(PROG_TO_EDICT(g->v.enemy)) ? agTargetLocal(g) : AgV{200.f, 0.f, 10.f};
+    AgV       tl     = agHas(PROG_TO_EDICT(g->v.enemy)) ? agTargetLocal(g) : AgV{200.f, 0.f, 10.f};
     const AgV aimdir = AFV(g, vr_ag_aimdir);
-    if(!agZero(aimdir) && agHas(p))
+    if (!agZero(aimdir) && agHas(p))
     {
         tl = agToLocal(agOrigin(p) - agOrigin(g)) + agToLocal(aimdir) * agMax(64.f, agVlen(tl));
     }
     const float fl = agVlen({tl.x, tl.y, 0.f});
-    if(fl > 1 && tl.x < fl * 0.866f)
+    if (fl > 1 && tl.x < fl * 0.866f)
     {
         const float ty = tl.y > 0 ? 0.5f : -0.5f;
-        tl.x = fl * 0.866f;
-        tl.y = fl * ty;
+        tl.x           = fl * 0.866f;
+        tl.y           = fl * ty;
     }
-    const float arm = AG(vr_am_arm);
+    const float arm   = AG(vr_am_arm);
     const float scale = arm / 16.7f;
-    AgV gR, fwR, upR;
-    const AgV shR = AGV(vr_am_sh_r), gripR = AGV(vr_am_grip_r);
-    if(agHas(pL) || AG(vr_agp_onehand) != 0.f || !agLong(p))
+    AgV         gR, fwR, upR;
+    const AgV   shR = AGV(vr_am_sh_r), gripR = AGV(vr_am_grip_r);
+    if (agHas(pL) || AG(vr_agp_onehand) != 0.f || !agLong(p))
     {
         agArmsOne(g, p, 0.f, a, tl);
         gR = AGV(vr_agp_gunat);
     }
     else
     {
-        const AgV g0 = agNormalize(AGV(vr_am_gun_fw));
-        AgV butt = AFV(p, vr_agp_butt);
-        butt.x = agMin(butt.x, -0.5f * arm);
-        const AgV pocket = shR + AgV{1.5f, 2.5f, -1.5f} * scale;
-        const float sh = a * agMin(1.f, agMax(0.f, ACV(vr_agarms_shoulder)));
-        AgV d = agNormalize(agLerp(agNormalize(g0 + AgV{0.5f, 0.f, -0.25f}), agNormalize(tl - agLerp(gripR, pocket, sh)), a));
+        const AgV g0       = agNormalize(AGV(vr_am_gun_fw));
+        AgV       butt     = AFV(p, vr_agp_butt);
+        butt.x             = agMin(butt.x, -0.5f * arm);
+        const AgV   pocket = shR + AgV{1.5f, 2.5f, -1.5f} * scale;
+        const float sh     = a * agMin(1.f, agMax(0.f, ACV(vr_agarms_shoulder)));
+        AgV         d      = agNormalize(
+            agLerp(agNormalize(g0 + AgV{0.5f, 0.f, -0.25f}), agNormalize(tl - agLerp(gripR, pocket, sh)), a));
         agOrient({1.f, 0.f, 0.f}, d, {0.f, 0.f, 1.f}, {0.f, 0.f, 1.f});
         gR = agLerp(shR + agArc(gripR - shR, g0, d), pocket - agInFrame(butt), sh);
-        if(a > 0)
+        if (a > 0)
         {
             d = agNormalize(agLerp(d, agNormalize(tl - (gR + agInFrame(AFV(p, vr_agp_muz)))), a));
             agOrient({1.f, 0.f, 0.f}, d, {0.f, 0.f, 1.f}, {0.f, 0.f, 1.f});
             gR = agLerp(shR + agArc(gripR - shR, g0, d), pocket - agInFrame(butt), sh);
         }
-        const AgV fromSh = gR - shR;
-        const float most = 0.92f * (arm + 2.5f);
-        if(agVlen(fromSh) > most)
+        const AgV   fromSh = gR - shR;
+        const float most   = 0.92f * (arm + 2.5f);
+        if (agVlen(fromSh) > most)
         {
             gR = shR + agNormalize(fromSh) * most;
         }
-        if(ACV(vr_agrunt_second_reach) != 0.f)
+        if (ACV(vr_agrunt_second_reach) != 0.f)
         {
             gR = agLerp(agSecondReach(p, gR, most), gR, a);
         }
     }
-    fwR = AGV(vr_agp_fw);
-    upR = AGV(vr_agp_up);
+    fwR                = AGV(vr_agp_fw);
+    upR                = AGV(vr_agp_up);
     const float kickAt = agHas(pL) ? AF(p, vr_ag_kick_at) : AF(g, vr_ag_kick_at);
-    const float k = 1.f - (agTime() - kickAt) / 0.2f;
-    const AgV right = agCross(fwR, upR);
-    if(k > 0 && kickAt > 0)
+    const float k      = 1.f - (agTime() - kickAt) / 0.2f;
+    const AgV   right  = agCross(fwR, upR);
+    if (k > 0 && kickAt > 0)
     {
         const float kk = k * k * (agClass(p->v.weapon) == VR_AG_CLASS_EXPLOSIVE ? 1.5f : 1.f);
-        gR = gR - fwR * (3.f * kk) + AgV{0.f, 0.f, 1.f} * kk;
-        fwR = agRotate(fwR, right, 12.f * kk);
-        upR = agRotate(upR, right, 12.f * kk);
+        gR             = gR - fwR * (3.f * kk) + AgV{0.f, 0.f, 1.f} * kk;
+        fwR            = agRotate(fwR, right, 12.f * kk);
+        upR            = agRotate(upR, right, 12.f * kk);
     }
     const float hk = agKickLeft(p);
-    if(hk > 0)
+    if (hk > 0)
     {
         fwR = agRotate(fwR, right, hk);
         upR = agRotate(upR, right, hk);
     }
     const float rl = AF(g, vr_agp_rl_at) > 0 ? (agTime() - AF(g, vr_agp_rl_at)) / agMax(0.1f, agReloadTime(g)) : -1.f;
-    if((rl >= 0) && (rl <= 1) && (!agHas(pL)))
+    if ((rl >= 0) && (rl <= 1) && (!agHas(pL)))
     {
-        const float s = agSin(rl * agPi);
-        fwR = agRotate(fwR, right, -25.f * s);
-        upR = agRotate(upR, right, -25.f * s);
-        upR = agRotate(upR, fwR, -30.f * s);
-        gR = gR + AgV{1.f, 2.f, -1.f} * s;
+        const float s  = agSin(rl * agPi);
+        fwR            = agRotate(fwR, right, -25.f * s);
+        upR            = agRotate(upR, right, -25.f * s);
+        upR            = agRotate(upR, fwR, -30.f * s);
+        gR             = gR + AgV{1.f, 2.f, -1.f} * s;
         const AgV belt = AGV(vr_am_sh_l) + AgV{3.f, -4.f, -15.f} * scale;
         AGSET(vr_agp_fw, fwR);
         AGSET(vr_agp_up, upR);
-        AgV magL = AFV(p, vr_agp_muz) * 0.4f;
-        const AgV sec = AFV(p, vr_agp_sec);
-        if((!agZero(sec)) && (sec.z < 999))
+        AgV       magL = AFV(p, vr_agp_muz) * 0.4f;
+        const AgV sec  = AFV(p, vr_agp_sec);
+        if ((!agZero(sec)) && (sec.z < 999))
         {
             magL = sec;
         }
-        const AgV mag = gR + agInFrame(magL);
-        const float u = rl < 0.4f ? agSmooth(rl / 0.4f) : 1.f - agSmooth((rl - 0.4f) / 0.45f);
+        const AgV   mag  = gR + agInFrame(magL);
+        const float u    = rl < 0.4f ? agSmooth(rl / 0.4f) : 1.f - agSmooth((rl - 0.4f) / 0.45f);
         AG(vr_agp_flags) = agOr(AG(vr_agp_flags), agfLeft);
-        AG(vr_agp_wl) = 1.f;
+        AG(vr_agp_wl)    = 1.f;
         AGSET(vr_agp_vl, agLerp(mag, belt, u) - AGV(vr_am_anchor_at));
     }
     AG(vr_agp_wr) = 1.f;
@@ -1147,20 +1312,20 @@ void agArmsGun(edict_t* g, edict_t* p, edict_t* pL) // VR_AGP_ArmsGun
     AGSET(vr_agp_fw, agToWorld(fwR));
     AGSET(vr_agp_up, agToWorld(upR));
     AG(vr_agp_wo) = 0.f;
-    if(agHas(pL))
+    if (agHas(pL))
     {
         agArmsOne(g, pL, 1.f, a, tl);
-        AgV gL = AGV(vr_agp_gunat);
-        AgV fwL = AGV(vr_agp_fw);
-        AgV upL = AGV(vr_agp_up);
-        const float kl = 1.f - (agTime() - AF(pL, vr_ag_kick_at)) / 0.2f;
-        if(kl > 0 && AF(pL, vr_ag_kick_at) > 0)
+        AgV         gL  = AGV(vr_agp_gunat);
+        AgV         fwL = AGV(vr_agp_fw);
+        AgV         upL = AGV(vr_agp_up);
+        const float kl  = 1.f - (agTime() - AF(pL, vr_ag_kick_at)) / 0.2f;
+        if (kl > 0 && AF(pL, vr_ag_kick_at) > 0)
         {
-            const AgV rightL = agCross(fwL, upL);
-            const float kkl = kl * kl;
-            gL = gL - fwL * (3.f * kkl) + AgV{0.f, 0.f, 1.f} * kkl;
-            fwL = agRotate(fwL, rightL, 12.f * kkl);
-            upL = agRotate(upL, rightL, 12.f * kkl);
+            const AgV   rightL = agCross(fwL, upL);
+            const float kkl    = kl * kl;
+            gL                 = gL - fwL * (3.f * kkl) + AgV{0.f, 0.f, 1.f} * kkl;
+            fwL                = agRotate(fwL, rightL, 12.f * kkl);
+            upL                = agRotate(upL, rightL, 12.f * kkl);
         }
         AGSET(vr_agp_fwl, agToWorld(fwL));
         AGSET(vr_agp_upl, agToWorld(upL));
@@ -1176,24 +1341,24 @@ void agPhase(edict_t* g) // VR_AGP_Phase
 {
     agTimes(g);
     const float tw = AG(vr_agp_tw), ts = AG(vr_agp_ts), th = AG(vr_agp_th), tr = AG(vr_agp_tr);
-    const float s = agTime() - AF(g, vr_ag_act_at);
-    const float tS = tw + ts;
-    const bool punch = AF(g, vr_ag_act) == agPunch;
+    const float s      = agTime() - AF(g, vr_ag_act_at);
+    const float tS     = tw + ts;
+    const bool  punch  = AF(g, vr_ag_act) == agPunch;
     const float follow = AF(g, vr_ag_act) == agSaw ? 0.f : 1.f;
-    const float h = punch ? 0.8f : 0.55f;
-    float ww = 0.f, wf = 0.f;
-    if(s < tw)
+    const float h      = punch ? 0.8f : 0.55f;
+    float       ww = 0.f, wf = 0.f;
+    if (s < tw)
     {
         ww = agSmooth(s / tw);
     }
-    else if(s < tS)
+    else if (s < tS)
     {
         float u = (s - tw) / ts;
-        if(!punch)
+        if (!punch)
         {
             u = agSmooth(u);
         }
-        if(u < h)
+        if (u < h)
         {
             ww = punch ? 1.f - agSmooth(u / h) : agCos(1.5708f * u / h);
         }
@@ -1202,7 +1367,7 @@ void agPhase(edict_t* g) // VR_AGP_Phase
             wf = follow * (punch ? agSmooth((u - h) / (1.f - h)) : agSin(1.5708f * (u - h) / (1.f - h)));
         }
     }
-    else if(s < tS + th)
+    else if (s < tS + th)
     {
         wf = follow;
     }
@@ -1222,71 +1387,78 @@ void agPhase(edict_t* g) // VR_AGP_Phase
     AGSET(vr_agp_elr, zero);
     AGSET(vr_agp_ell, zero);
     const float act = AF(g, vr_ag_act);
-    if(act != agPunch && act != agSwing && act != agSaw)
+    if (act != agPunch && act != agSwing && act != agSaw)
     {
         return false;
     }
-    const float torso = ACV(vr_agrunt_strike_torso);
+    const float torso    = ACV(vr_agrunt_strike_torso);
     const float shoulder = ACV(vr_agrunt_strike_shoulder);
-    if(torso <= 0 && shoulder <= 0)
+    if (torso <= 0 && shoulder <= 0)
     {
         return false;
     }
     agPhase(g);
-    AgV w, f, draw, elbow;
-    bool left = false;
-    bool both = false;
+    AgV         w, f, draw, elbow;
+    bool        left = false;
+    bool        both = false;
     const float kind = AF(g, vr_ag_act_kind);
-    if(act == agPunch)
+    if (act == agPunch)
     {
         left = (kind == 0 || kind == 2);
+        // clang-format off
         if(kind == 0)      { w = {-6, -1, -1};  f = {12, 4, 2};   draw = {-2, 0, 1};  elbow = {-1, -0.3f, -0.5f}; }
         else if(kind == 1) { w = {-16, -3, -3}; f = {26, 6, 4};   draw = {-4, 0, 1};  elbow = {-1, -0.4f, -0.3f}; }
         else if(kind == 4) { w = {-12, 8, 5};   f = {16, -7, -4}; draw = {-2, 0, -4}; elbow = {-0.6f, -0.3f, -1}; }
         else               { w = {-22, 0, -4};  f = {30, 4, 5};   draw = {-2, -3, 1}; elbow = {-0.3f, -1, 0.5f}; }
+        // clang-format on
     }
-    else if(act == agSaw)
+    else if (act == agSaw)
     {
-        w = {-14, -5, -2}; f = {0, 0, 0}; draw = {-4, 0, 0}; elbow = {-1, -0.5f, -0.3f};
+        w     = {-14, -5, -2};
+        f     = {0, 0, 0};
+        draw  = {-4, 0, 0};
+        elbow = {-1, -0.5f, -0.3f};
     }
     else
     {
+        // clang-format off
         if(kind == 0)      { w = {-14, -9, -7}; f = {12, 15, 6};   draw = {0, 0, 0};  elbow = {-0.4f, -0.7f, 0.8f}; }
         else if(kind == 1) { w = {-28, -5, -8}; f = {24, 10, 8};   draw = {-5, -1, 4}; elbow = {-0.5f, -0.8f, 0.6f}; }
         else if(kind == 2) { w = {-32, 0, -3};  f = {28, 4, 3};    draw = {-5, -2, 1}; elbow = {-0.6f, -0.8f, 0.3f}; }
         else               { w = {16, 4, 5};    f = {-20, -5, -6}; draw = {3, 3, 1};  elbow = {0.3f, -0.6f, 0.5f}; }
+        // clang-format on
         edict_t* prop = AFE(g, vr_ag_prop);
-        if(agHas(prop) && agHeavy(prop))
+        if (agHas(prop) && agHeavy(prop))
         {
             w = w * 1.15f;
             f = f * 1.15f;
         }
-        if(agHas(AFE(g, vr_ag_prop2)))
+        if (agHas(AFE(g, vr_ag_prop2)))
         {
             left = AF(g, vr_ag_act_hand) == 1.f;
             both = AF(g, vr_ag_act_hand) == 2.f;
         }
     }
     const float ww = AG(vr_agp_ww), wf = AG(vr_agp_wf);
-    const float v = AF(g, vr_ag_act_var);
-    const float a = 0.8f + 0.4f * v;
-    const float v2 = v * 7.31f;
-    const float b = 0.8f + 0.4f * (v2 - agFloor(v2));
-    const float side = left ? -1.f : 1.f;
+    const float v     = AF(g, vr_ag_act_var);
+    const float a     = 0.8f + 0.4f * v;
+    const float v2    = v * 7.31f;
+    const float b     = 0.8f + 0.4f * (v2 - agFloor(v2));
+    const float side  = left ? -1.f : 1.f;
     const float twist = both ? 0.f : 1.f;
-    AgV tq;
+    AgV         tq;
     tq.x = (w.x * ww + f.x * wf) * a * torso * side * twist;
     tq.y = (w.y * ww + f.y * wf) * b * torso;
     tq.z = (w.z * ww + f.z * wf) * b * shoulder * side * twist;
     AGSET(vr_agp_tq, tq);
-    draw = draw * (ww * shoulder * b);
+    draw  = draw * (ww * shoulder * b);
     elbow = agNormalize(elbow) * (0.8f * ww * agMin(1.f, shoulder));
-    if(!left || both)
+    if (!left || both)
     {
         AGSET(vr_agp_drawr, draw);
         AGSET(vr_agp_elr, elbow);
     }
-    if(left || both)
+    if (left || both)
     {
         AGSET(vr_agp_drawl, agMirror(draw));
         AGSET(vr_agp_ell, agMirror(elbow));
@@ -1296,7 +1468,7 @@ void agPhase(edict_t* g) // VR_AGP_Phase
 [[nodiscard]] AgV agTurnDir(AgV d) // VR_AGP_TurnDir (turnrpy)
 {
     const AgV tq = AGV(vr_agp_tq);
-    if(!agEq(tq, AGV(vr_agp_trq)))
+    if (!agEq(tq, AGV(vr_agp_trq)))
     {
         AGSET(vr_agp_trq, tq);
         const float r = tq.z * agToRad;
@@ -1315,29 +1487,30 @@ void agPhase(edict_t* g) // VR_AGP_Phase
 [[nodiscard]] AgV agTurnPose(edict_t* g, AgV posL, AgV handL) // VR_AGP_TurnPose
 {
     const AgV piv = agFit(g, {-4.7f, 0.9f, 4.8f}); // VR_AGP_WAIST
-    const AgV o = agFit(g, {0.f, 0.f, 0.f});
+    const AgV o   = agFit(g, {0.f, 0.f, 0.f});
     agRow(AF(g, vr_ag_kind));
     const float arm = AG(vr_am_arm);
-    const AgV shR = AGV(vr_am_sh_r), shL = AGV(vr_am_sh_l);
-    const AgV mv = handL - AGV(vr_am_anchor_at);
+    const AgV   shR = AGV(vr_am_sh_r), shL = AGV(vr_am_sh_l);
+    const AgV   mv = handL - AGV(vr_am_anchor_at);
     const float fr = agMin(1.f, agMax(0.f, (0.85f * arm - agVlen(posL - (shR + mv))) / (0.2f * arm)));
-    const float fl = agMin(1.f, agMax(0.f, (0.85f * arm - agVlen(handL * AG(vr_agp_wl) + AGV(vr_agp_vl) - (shL + mv))) /
-        (0.2f * arm)));
+    const float fl = agMin(1.f,
+                           agMax(0.f,
+                                 (0.85f * arm - agVlen(handL * AG(vr_agp_wl) + AGV(vr_agp_vl) - (shL + mv))) / (0.2f * arm)));
     AgV pr = posL + (agFit(g, AGV(vr_agp_drawr)) - o) * fr;
-    pr = piv + agTurnDir(pr - piv);
+    pr     = piv + agTurnDir(pr - piv);
     AgV pl = handL * AG(vr_agp_wl) + AGV(vr_agp_vl) + (agFit(g, AGV(vr_agp_drawl)) - o) * fl;
-    pl = piv + agTurnDir(pl - piv);
+    pl     = piv + agTurnDir(pl - piv);
     agRow(AF(g, vr_ag_kind));
     const AgV moved = handL - AGV(vr_am_anchor_at);
-    float far = agVlen(posL - (shR + moved));
-    AgV sh = piv + agTurnDir(shR + moved - piv);
-    if(agVlen(pr - sh) > far)
+    float     far   = agVlen(posL - (shR + moved));
+    AgV       sh    = piv + agTurnDir(shR + moved - piv);
+    if (agVlen(pr - sh) > far)
     {
         pr = sh + agNormalize(pr - sh) * far;
     }
     far = agVlen(handL * AG(vr_agp_wl) + AGV(vr_agp_vl) - (shL + moved));
-    sh = piv + agTurnDir(shL + moved - piv);
-    if(agAnd(AG(vr_agp_flags), agfLeft) != 0.f && agVlen(pl - sh) > far)
+    sh  = piv + agTurnDir(shL + moved - piv);
+    if (agAnd(AG(vr_agp_flags), agfLeft) != 0.f && agVlen(pl - sh) > far)
     {
         pl = sh + agNormalize(pl - sh) * far;
     }
@@ -1346,7 +1519,7 @@ void agPhase(edict_t* g) // VR_AGP_Phase
     agBody(g);
     AGSET(vr_agp_fw, agToWorld(agTurnDir(agToLocal(AGV(vr_agp_fw)))));
     AGSET(vr_agp_up, agToWorld(agTurnDir(agToLocal(AGV(vr_agp_up)))));
-    if(agAnd(AG(vr_agp_flags), agfLeftWpn) != 0.f)
+    if (agAnd(AG(vr_agp_flags), agfLeftWpn) != 0.f)
     {
         AGSET(vr_agp_fwl, agToWorld(agTurnDir(agToLocal(AGV(vr_agp_fwl)))));
         AGSET(vr_agp_upl, agToWorld(agTurnDir(agToLocal(AGV(vr_agp_upl)))));
@@ -1361,18 +1534,18 @@ void agPhase(edict_t* g) // VR_AGP_Phase
 }
 [[nodiscard]] float agkClass(edict_t* g, edict_t* p) // VR_AGK_Class
 {
-    if(!agHas(p))
+    if (!agHas(p))
     {
         return VR_AGK_FISTS;
     }
     const float c = agClass(p->v.weapon);
-    if(agHas(AFE(g, vr_ag_prop2)))
+    if (agHas(AFE(g, vr_ag_prop2)))
     {
         return c == VR_AG_CLASS_MELEE ? VR_AGK_TWOMELEE : VR_AGK_TWOGUNS;
     }
-    if(c == VR_AG_CLASS_MELEE)
+    if (c == VR_AG_CLASS_MELEE)
     {
-        if(p->v.weapon != WID_CHAINSAW && twohand::poleWeapon(weapons::slotForName(PR_GetString(p->v.model))))
+        if (p->v.weapon != WID_CHAINSAW && twohand::poleWeapon(weapons::slotForName(PR_GetString(p->v.model))))
         {
             return VR_AGK_POLE; // (QC's: a pole weapon's own keys; its holder posed by QuakeC, agPose)
         }
@@ -1383,50 +1556,49 @@ void agPhase(edict_t* g) // VR_AGP_Phase
 }
 [[nodiscard]] float agkTugStretch(edict_t* g) // VR_AGK_TugStretch
 {
-    const float dt = agMin(0.1f, agMax(0.f, agTime() - AF(g, vr_agk_tugt)));
+    const float dt     = agMin(0.1f, agMax(0.f, agTime() - AF(g, vr_agk_tugt)));
     AF(g, vr_agk_tugt) = agTime();
-    const float want = agHas(AFE(g, vr_ag_tug_pl)) ? 1.f : 0.f;
-    const float step = dt / agc_VR_AGK_TUG_EASE;
-    const float tw = AF(g, vr_agk_tugw);
+    const float want   = agHas(AFE(g, vr_ag_tug_pl)) ? 1.f : 0.f;
+    const float step   = dt / agc_VR_AGK_TUG_EASE;
+    const float tw     = AF(g, vr_agk_tugw);
     AF(g, vr_agk_tugw) = want > tw ? agMin(want, tw + step) : agMax(want, tw - step);
-    const float t = AF(g, vr_agk_tugw);
-    const float w = t * t * (3.f - 2.f * t);
-    AG(vr_agk_tugs) = 1.f + (agMax(1.f, ACV(vr_agrunt_tug_ik_stretch)) - 1.f) * w;
+    const float t      = AF(g, vr_agk_tugw);
+    const float w      = t * t * (3.f - 2.f * t);
+    AG(vr_agk_tugs)    = 1.f + (agMax(1.f, ACV(vr_agrunt_tug_ik_stretch)) - 1.f) * w;
     return AG(vr_agk_tugs);
 }
 void agkAdd(float code, float w, bool mirror) // VR_AGK_Add
 {
-    if(w <= 0.001f)
+    if (w <= 0.001f)
     {
         return;
     }
-    if(AG(vr_agk_rep) != 0.f)
+    if (AG(vr_agk_rep) != 0.f)
     {
         const float wr = agMin(w, 0.99f);
-        (void)agWdp(PROG_TO_EDICT(*reinterpret_cast<int*>(agp.g_vr_agk_repent)), mirror ? agNeg(code + wr) : code + wr,
-            23.f);
+        (void)agWdp(PROG_TO_EDICT(*reinterpret_cast<int*>(agp.g_vr_agk_repent)), mirror ? agNeg(code + wr) : code + wr, 23.f);
     }
     agArgF(0, code);
     qcvm->argc = 1;
     PF_agposekey();
-    if(agRetV().x == 0.f)
+    if (agRetV().x == 0.f)
     {
         return;
     }
     AgV rp = AGV(vr_agk_k_rp), rr = AGV(vr_agk_k_rr), lp = AGV(vr_agk_k_lp), lr = AGV(vr_agk_k_lr);
     AgV er = AGV(vr_agk_k_er), el = AGV(vr_agk_k_el), t = AGV(vr_agk_k_t);
-    if(mirror)
+    if (mirror)
     {
         AgV k = rp;
-        rp = agMirror(lp);
-        lp = agMirror(k);
-        k = rr;
-        rr = {agNeg(lr.x), lr.y, agNeg(lr.z)};
-        lr = {agNeg(k.x), k.y, agNeg(k.z)};
-        k = er;
-        er = agMirror(el);
-        el = agMirror(k);
-        t = {agNeg(t.x), t.y, agNeg(t.z)};
+        rp    = agMirror(lp);
+        lp    = agMirror(k);
+        k     = rr;
+        rr    = {agNeg(lr.x), lr.y, agNeg(lr.z)};
+        lr    = {agNeg(k.x), k.y, agNeg(k.z)};
+        k     = er;
+        er    = agMirror(el);
+        el    = agMirror(k);
+        t     = {agNeg(t.x), t.y, agNeg(t.z)};
     }
     AGSET(vr_agk_rp, AGV(vr_agk_rp) + rp * w);
     AGSET(vr_agk_rr, AGV(vr_agk_rr) + rr * w);
@@ -1435,7 +1607,7 @@ void agkAdd(float code, float w, bool mirror) // VR_AGK_Add
     AGSET(vr_agk_er, AGV(vr_agk_er) + er * w);
     AGSET(vr_agk_el, AGV(vr_agk_el) + el * w);
     AGSET(vr_agk_t, AGV(vr_agk_t) + t * w);
-    if(!mirror)
+    if (!mirror)
     {
         AGSET(vr_agk_gp, AGV(vr_agk_gp) + AGV(vr_agk_k_gp) * w);
         AGSET(vr_agk_gr, AGV(vr_agk_gr) + AGV(vr_agk_k_gr) * w);
@@ -1455,18 +1627,18 @@ void agkBlend(edict_t* g, float code) // VR_AGK_Blend
     agArgF(3, AG(vr_agp_tr));
     qcvm->argc = 4;
     PF_agstrikeblend();
-    const AgV b = agRetV();
+    const AgV b   = agRetV();
     AG(vr_agk_ba) = b.x;
     AG(vr_agk_bb) = b.y;
     AG(vr_agk_bf) = b.z;
 }
 void agkAddBlend(float code, bool mirror) // VR_AGK_AddBlend
 {
-    if(AG(vr_agk_ba) >= 0)
+    if (AG(vr_agk_ba) >= 0)
     {
         agkAdd(code + AG(vr_agk_ba), 1.f - AG(vr_agk_bf), mirror);
     }
-    if(AG(vr_agk_bb) >= 0)
+    if (AG(vr_agk_bb) >= 0)
     {
         agkAdd(code + AG(vr_agk_bb), AG(vr_agk_bf), mirror);
     }
@@ -1483,18 +1655,18 @@ void agkKeys(edict_t* g, edict_t* p) // VR_AGK_Keys
     AGSET(vr_agk_t, zero);
     AGSET(vr_agk_gp, zero);
     AGSET(vr_agk_gr, zero);
-    AG(vr_agk_mode) = 0.f;
-    AG(vr_agk_on) = 0.f;
-    AG(vr_agk_rep) = AF(g, vr_agk_live);
+    AG(vr_agk_mode)                              = 0.f;
+    AG(vr_agk_on)                                = 0.f;
+    AG(vr_agk_rep)                               = AF(g, vr_agk_live);
     *reinterpret_cast<int*>(agp.g_vr_agk_repent) = EDICT_TO_PROG(g);
-    const float kclass = agkClass(g, p);
-    const float kind = agPoseKind(AF(g, vr_ag_kind));
-    const float base = kind * VR_AGK_KIND + kclass * VR_AGK_CLASS;
-    const AgV st = agWdp(agWorld(), kind * 100.f + kclass, 28.f);
-    AG(vr_agk_stretch) = st.x * agkTugStretch(g);
-    const float act = AF(g, vr_ag_act);
-    float wc = 0.f;
-    if(act == agCast)
+    const float kclass                           = agkClass(g, p);
+    const float kind                             = agPoseKind(AF(g, vr_ag_kind));
+    const float base                             = kind * VR_AGK_KIND + kclass * VR_AGK_CLASS;
+    const AgV   st                               = agWdp(agWorld(), kind * 100.f + kclass, 28.f);
+    AG(vr_agk_stretch)                           = st.x * agkTugStretch(g);
+    const float act                              = AF(g, vr_ag_act);
+    float       wc                               = 0.f;
+    if (act == agCast)
     {
         agTimes(g);
         const float tw = AG(vr_agp_tw), ts = AG(vr_agp_ts), tr = AG(vr_agp_tr);
@@ -1502,9 +1674,9 @@ void agkKeys(edict_t* g, edict_t* p) // VR_AGK_Keys
         wc = sc < tw ? agSmooth(sc / tw) : sc < tw + ts ? 1.f : 1.f - agSmooth((sc - tw - ts) / agMax(tr, 0.01f));
     }
     float wp = 0.f;
-    if(AF(g, vr_ag_took_at) > 0 && agHas(p))
+    if (AF(g, vr_ag_took_at) > 0 && agHas(p))
     {
-        if(agTime() < AF(g, vr_ag_took_grab))
+        if (agTime() < AF(g, vr_ag_took_grab))
         {
             wp = agSmooth((agTime() - AF(g, vr_ag_took_at)) / agMax(0.01f, AF(g, vr_ag_took_grab) - AF(g, vr_ag_took_at)));
         }
@@ -1514,11 +1686,11 @@ void agkKeys(edict_t* g, edict_t* p) // VR_AGK_Keys
         }
     }
     float wa;
-    if(kclass == VR_AGK_FISTS)
+    if (kclass == VR_AGK_FISTS)
     {
         wa = agMin(1.f, AF(g, vr_ag_readyw) / 0.75f);
     }
-    else if(agkIsGun(kclass))
+    else if (agkIsGun(kclass))
     {
         wa = agSmooth(AF(g, vr_ag_aimw));
     }
@@ -1534,28 +1706,28 @@ void agkKeys(edict_t* g, edict_t* p) // VR_AGK_Keys
     agkAdd(base + VR_AGK_PICKUP * VR_AGK_POSE, wp - wc, false);
     agkAdd(base + VR_AGK_CAST * VR_AGK_POSE, wc, false);
     AG(vr_agk_gun) = 0.f;
-    if(agHas(p) && agkIsGun(kclass) && kclass != VR_AGK_TWOGUNS)
+    if (agHas(p) && agkIsGun(kclass) && kclass != VR_AGK_TWOGUNS)
     {
         AG(vr_agk_gun) = 1.f;
     }
-    if(AG(vr_agk_gun) != 0.f)
+    if (AG(vr_agk_gun) != 0.f)
     {
         const float mp = agkMode(base + VR_AGK_PICKUP * VR_AGK_POSE);
         const float mr = agkMode(base + VR_AGK_RUN * VR_AGK_POSE);
         const float mc = agkMode(base + VR_AGK_CAST * VR_AGK_POSE);
-        if(wc >= 0.5f && mc != 0.f)
+        if (wc >= 0.5f && mc != 0.f)
         {
             AG(vr_agk_mode) = mc;
         }
-        else if(wp - wc >= 0.5f && mp != 0.f)
+        else if (wp - wc >= 0.5f && mp != 0.f)
         {
             AG(vr_agk_mode) = mp;
         }
-        else if((1.f - wp) * wa >= 0.5f)
+        else if ((1.f - wp) * wa >= 0.5f)
         {
             AG(vr_agk_mode) = agkMode(base + VR_AGK_AIM * VR_AGK_POSE);
         }
-        else if((1.f - wp) * AF(g, vr_agp_runw) >= 0.5f && mr != 0.f)
+        else if ((1.f - wp) * AF(g, vr_agp_runw) >= 0.5f && mr != 0.f)
         {
             AG(vr_agk_mode) = mr;
         }
@@ -1564,24 +1736,24 @@ void agkKeys(edict_t* g, edict_t* p) // VR_AGK_Keys
             AG(vr_agk_mode) = agkMode(base);
         }
     }
-    if(act == agPunch || act == agSwing || act == agSaw)
+    if (act == agPunch || act == agSwing || act == agSaw)
     {
-        const float k = AF(g, vr_ag_act_kind);
-        float pose = VR_AGK_SAWTHRUST;
-        bool mir = false;
-        if(act == agPunch)
+        const float k    = AF(g, vr_ag_act_kind);
+        float       pose = VR_AGK_SAWTHRUST;
+        bool        mir  = false;
+        if (act == agPunch)
         {
             pose = k == 0 ? VR_AGK_JAB : k == 1 ? VR_AGK_CROSS : k == 4 ? VR_AGK_UPPERCUT : VR_AGK_HOOK;
-            mir = k == 2;
+            mir  = k == 2;
         }
-        else if(act == agSwing)
+        else if (act == agSwing)
         {
             pose = kclass == VR_AGK_POLE ? VR_AGK_THRUST : VR_AGK_OVERHEAD + agMin(3.f, k);
-            if(agHas(AFE(g, vr_ag_prop2)) && AF(g, vr_ag_act_hand) == 2.f)
+            if (agHas(AFE(g, vr_ag_prop2)) && AF(g, vr_ag_act_hand) == 2.f)
             {
                 pose = VR_AGK_DUAL;
             }
-            else if(agHas(AFE(g, vr_ag_prop2)))
+            else if (agHas(AFE(g, vr_ag_prop2)))
             {
                 mir = AF(g, vr_ag_act_hand) == 1.f;
             }
@@ -1589,10 +1761,10 @@ void agkKeys(edict_t* g, edict_t* p) // VR_AGK_Keys
         agkBlend(g, base + pose * VR_AGK_POSE);
         agkAddBlend(base + pose * VR_AGK_POSE, mir);
     }
-    else if(act == agShove)
+    else if (act == agShove)
     {
         float sb = base;
-        if(AG(vr_agk_gun) != 0.f && kclass != VR_AGK_PISTOL && agHands(g, p) == 1.f)
+        if (AG(vr_agk_gun) != 0.f && kclass != VR_AGK_PISTOL && agHands(g, p) == 1.f)
         {
             sb = kind * VR_AGK_KIND + VR_AGK_PISTOL * VR_AGK_CLASS;
         }
@@ -1601,11 +1773,11 @@ void agkKeys(edict_t* g, edict_t* p) // VR_AGK_Keys
         agkAddBlend(sb, false);
         const float wka = AG(vr_agk_ba) >= 0 ? 1.f - AG(vr_agk_bf) : 0.f;
         const float wkb = AG(vr_agk_bb) >= 0 ? AG(vr_agk_bf) : 0.f;
-        if(AG(vr_agk_gun) != 0.f && wka + wkb >= 0.5f)
+        if (AG(vr_agk_gun) != 0.f && wka + wkb >= 0.5f)
         {
             const float ph = wkb > wka ? AG(vr_agk_bb) : AG(vr_agk_ba);
             const float ms = agkMode(sb + ph);
-            if(ms != 0.f)
+            if (ms != 0.f)
             {
                 AG(vr_agk_mode) = ms;
             }
@@ -1614,29 +1786,29 @@ void agkKeys(edict_t* g, edict_t* p) // VR_AGK_Keys
 }
 void agkQuery(edict_t* g, edict_t* p) // VR_AGK_Query
 {
-    const AgV h = agWdp(g, agPoseKind(AF(g, vr_ag_kind)) * 100.f + agkClass(g, p), 19.f);
-    AG(vr_agk_hpose) = h.x;
+    const AgV h       = agWdp(g, agPoseKind(AF(g, vr_ag_kind)) * 100.f + agkClass(g, p), 19.f);
+    AG(vr_agk_hpose)  = h.x;
     AG(vr_agk_hphase) = h.y;
-    AG(vr_agk_hplay) = h.z;
+    AG(vr_agk_hplay)  = h.z;
 }
 void agTurnFrame(AgV fw0, AgV up0, AgV fw1, AgV up1, float u) // VR_AGP_TurnFrame
 {
-    fw0 = agNormalize(fw0);
-    fw1 = agNormalize(fw1);
-    AgV k = agCross(fw0, fw1);
-    float s = agVlen(k);
+    fw0            = agNormalize(fw0);
+    fw1            = agNormalize(fw1);
+    AgV         k  = agCross(fw0, fw1);
+    float       s  = agVlen(k);
     const float th = agAtan2(s, agDot(fw0, fw1)) * agToDeg;
-    if(s < 0.00001f)
+    if (s < 0.00001f)
     {
         k = agCross(fw0, agFabs(fw0.z) < 0.9f ? AgV{0.f, 0.f, 1.f} : AgV{1.f, 0.f, 0.f});
         s = agVlen(k);
     }
-    k = k * (1.f / s);
-    AgV upArc = agRotate(up0, k, th);
-    upArc = agNormalize(upArc - fw1 * agDot(upArc, fw1));
-    const AgV u1 = agNormalize(up1 - fw1 * agDot(up1, fw1));
-    const float r = agAtan2(agDot(agCross(upArc, u1), fw1), agDot(upArc, u1)) * agToDeg;
-    const AgV sfw = agNormalize(agRotate(fw0, k, th * u));
+    k               = k * (1.f / s);
+    AgV upArc       = agRotate(up0, k, th);
+    upArc           = agNormalize(upArc - fw1 * agDot(upArc, fw1));
+    const AgV   u1  = agNormalize(up1 - fw1 * agDot(up1, fw1));
+    const float r   = agAtan2(agDot(agCross(upArc, u1), fw1), agDot(upArc, u1)) * agToDeg;
+    const AgV   sfw = agNormalize(agRotate(fw0, k, th * u));
     AGSET(vr_agp_sfw, sfw);
     const AgV up = agRotate(agRotate(up0, k, th * u), sfw, r * u);
     AGSET(vr_agp_sup, agNormalize(up - sfw * agDot(up, sfw)));
@@ -1644,19 +1816,19 @@ void agTurnFrame(AgV fw0, AgV up0, AgV fw1, AgV up1, float u) // VR_AGP_TurnFram
 [[nodiscard]] AgV agAxeStickAngles(AgV fw, AgV up) // VR_AxeStick_Angles
 {
     AgV a = agVecToAngles(fw);
-    a.x = a.x * -1.f;
-    a.z = 0.f;
+    a.x   = a.x * -1.f;
+    a.z   = 0.f;
     agMakeVectors(a);
     AgV vu = agLoad(pr_global_struct->v_up);
     AgV c;
-    c.x = vu.y * up.z - vu.z * up.y;
-    c.y = vu.z * up.x - vu.x * up.z;
-    c.z = vu.x * up.y - vu.y * up.x;
+    c.x              = vu.y * up.z - vu.z * up.y;
+    c.y              = vu.z * up.x - vu.x * up.z;
+    c.z              = vu.x * up.y - vu.y * up.x;
     const float roll = agAtan2(agDot(c, fw), agDot(vu, up)) * agToDeg;
-    a.z = roll;
+    a.z              = roll;
     agMakeVectors(a);
     vu = agLoad(pr_global_struct->v_up);
-    if(agDot(vu, up) < 0.999f)
+    if (agDot(vu, up) < 0.999f)
     {
         a.z = agNeg(roll);
     }
@@ -1664,59 +1836,59 @@ void agTurnFrame(AgV fw0, AgV up0, AgV fw1, AgV up1, float u) // VR_AGP_TurnFram
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// The dazzle shield's weapons kept out of its head (his words 2026-11-30; ROUND26.md "dazzle4"; the native pose's, after
-// QC's VR_AGP_Shield and the shoulders' reach): each weapon held while it shields (its line butt to muzzle, the weapon's
-// own vr_agp_butt / vr_agp_muz) kept vr_agrunt_dazzle_head (its kind's units: the grunt's, times its arm against the
-// grunt's 15.2) from its head's middle (vr_am_eye), by the least change: the gun hand's weapon slid away (its hand with
-// it), the shielding hand's weapon (two weapons) turned about its grip (the hand stays before its eyes). Eased with the
-// shield. `anchor`: the chest's anchor now (the hands' targets are from it by vr_agp_wr / _wl).
-constexpr float agShieldHand = 2.5f; // the weapon's length its hand holds (either side of its grip; the grunt's units; the
-                                     // shielding hand's weapon is held before its eyes on purpose)
+// The dazzle shield's weapons kept out of its head (his words 2026-11-30; ROUND26.md "dazzle4"; the native pose's,
+// after QC's VR_AGP_Shield and the shoulders' reach): each weapon held while it shields (its line butt to muzzle, the
+// weapon's own vr_agp_butt / vr_agp_muz) kept vr_agrunt_dazzle_head (its kind's units: the grunt's, times its arm
+// against the grunt's 15.2) from its head's middle (vr_am_eye), by the least change: the gun hand's weapon slid away
+// (its hand with it), the shielding hand's weapon (two weapons) turned about its grip (the hand stays before its eyes).
+// Eased with the shield. `anchor`: the chest's anchor now (the hands' targets are from it by vr_agp_wr / _wl).
+constexpr float agShieldHand = 2.5f; // the weapon's length its hand holds (either side of its grip; the grunt's units;
+                                     // the shielding hand's weapon is held before its eyes on purpose)
 
 void agShieldClear(edict_t* g, edict_t* p, edict_t* pL, AgV anchor)
 {
     const float sw = AF(g, vr_ag_shieldw);
-    if(sw <= 0.f || vr_agrunt_dazzle_head.value <= 0.f)
+    if (sw <= 0.f || vr_agrunt_dazzle_head.value <= 0.f)
     {
         return;
     }
     const float w = agSmooth(agMin(1.f, sw));
     agRow(AF(g, vr_ag_kind));
-    const float s = AG(vr_am_arm) / 15.2f;
-    const AgV head = AGV(vr_am_eye);
+    const float s      = AG(vr_am_arm) / 15.2f;
+    const AgV   head   = AGV(vr_am_eye);
     const float clearR = vr_agrunt_dazzle_head.value * s;
-    for(int side = 0; side < 2; side++)
+    for (int side = 0; side < 2; side++)
     {
         edict_t* wpn = side == 0 ? p : pL;
-        if(!agHas(wpn) || (side == 1 && agAnd(AG(vr_agp_flags), agfLeftWpn) == 0.f))
+        if (!agHas(wpn) || (side == 1 && agAnd(AG(vr_agp_flags), agfLeftWpn) == 0.f))
         {
             continue;
         }
         const AgV grip = side == 0 ? anchor * AG(vr_agp_wr) + AGV(vr_agp_v) : anchor * AG(vr_agp_wl) + AGV(vr_agp_vl);
-        const AgV fw = agNormalize(agToLocal(side == 0 ? AGV(vr_agp_fw) : AGV(vr_agp_fwl)));
-        const AgV up = agNormalize(agToLocal(side == 0 ? AGV(vr_agp_up) : AGV(vr_agp_upl)));
-        const AgV lf = agCross(up, fw);
+        const AgV fw   = agNormalize(agToLocal(side == 0 ? AGV(vr_agp_fw) : AGV(vr_agp_fwl)));
+        const AgV up   = agNormalize(agToLocal(side == 0 ? AGV(vr_agp_up) : AGV(vr_agp_upl)));
+        const AgV lf   = agCross(up, fw);
         // (its drawn model's line and girth, held::drawnExtent (QC's disarm volumes'); else its butt and muzzle)
         glm::vec3 back{0.f}, front{0.f};
-        float girth = 0.f;
-        if(!held::drawnExtent(wpn, back, front, girth))
+        float     girth = 0.f;
+        if (!held::drawnExtent(wpn, back, front, girth))
         {
             const AgV muz = AFV(wpn, vr_agp_muz), butt = AFV(wpn, vr_agp_butt);
-            back = glm::vec3{butt.x, butt.y, butt.z};
+            back  = glm::vec3{butt.x, butt.y, butt.z};
             front = glm::vec3{muz.x, muz.y, muz.z};
             girth = 0.f;
         }
-        const AgV a = grip + fw * back.x + lf * back.y + up * back.z;
-        const AgV b = grip + fw * front.x + lf * front.y + up * front.z;
+        const AgV       a = grip + fw * back.x + lf * back.y + up * back.z;
+        const AgV       b = grip + fw * front.x + lf * front.y + up * front.z;
         const glm::vec3 ga{a.x, a.y, a.z}, gb{b.x, b.y, b.z}, gh{head.x, head.y, head.z};
         const glm::vec3 axis = glm::length(gb - ga) > 1e-3f ? glm::normalize(gb - ga) : glm::vec3{1.f, 0.f, 0.f};
-        glm::vec3 c{0.f};
-        if(!geom::closestOnSegmentOutside(gh, ga, gb, glm::vec3{grip.x, grip.y, grip.z}, agShieldHand * s, c))
+        glm::vec3       c{0.f};
+        if (!geom::closestOnSegmentOutside(gh, ga, gb, glm::vec3{grip.x, grip.y, grip.z}, agShieldHand * s, c))
         {
             continue;
         }
         const float need = clearR + za::min(girth, 3.f * s) - glm::distance(c, gh);
-        if(need <= 0.f)
+        if (need <= 0.f)
         {
             continue;
         }
@@ -1724,30 +1896,30 @@ void agShieldClear(edict_t* g, edict_t* p, edict_t* pL, AgV anchor)
         out -= axis * glm::dot(out, axis);
         // (through its middle: away to its gun hand's side, the right; the shielding one's to its left)
         out = glm::length(out) > 1e-3f ? glm::normalize(out) : glm::vec3{0.f, side == 0 ? -1.f : 1.f, 0.f};
-        if(side == 0)
+        if (side == 0)
         {
             const glm::vec3 pv = out * (need * w);
-            const AgV push{pv.x, pv.y, pv.z};
+            const AgV       push{pv.x, pv.y, pv.z};
             AGSET(vr_agp_v, AGV(vr_agp_v) + push);
             continue;
         }
         // (the shielding weapon turned about its grip: the point nearest its head moved out by `need`, at most 75 degrees)
         const glm::vec3 gg{grip.x, grip.y, grip.z};
-        const float arm = glm::distance(c, gg);
-        if(arm < 0.5f)
+        const float     arm = glm::distance(c, gg);
+        if (arm < 0.5f)
         {
             continue;
         }
         const glm::vec3 cr = glm::cross(c - gg, out);
-        if(glm::length(cr) < 1e-4f)
+        if (glm::length(cr) < 1e-4f)
         {
             continue;
         }
-        const float ang = za::min(75.f * agToRad, need / arm) * w;
-        const glm::vec3 k = glm::normalize(cr);
-        const AgV kk{k.x, k.y, k.z};
-        const float co = agCos(ang), si = agSin(ang);
-        const auto turned = [&](AgV v) { return v * co + agCross(kk, v) * si + kk * (agDot(kk, v) * (1.f - co)); };
+        const float     ang = za::min(75.f * agToRad, need / arm) * w;
+        const glm::vec3 k   = glm::normalize(cr);
+        const AgV       kk{k.x, k.y, k.z};
+        const float     co = agCos(ang), si = agSin(ang);
+        const auto      turned = [&](AgV v) { return v * co + agCross(kk, v) * si + kk * (agDot(kk, v) * (1.f - co)); };
         AGSET(vr_agp_fwl, agNormalize(agToWorld(turned(fw))));
         AGSET(vr_agp_upl, agNormalize(agToWorld(turned(up))));
     }
@@ -1760,59 +1932,59 @@ void agShieldClear(edict_t* g, edict_t* p, edict_t* pL, AgV anchor)
 // is now, by the shortest turn (a tweak's roll about the aim line kept), as far as it aims (vr_ag_aimw). Guns only.
 void agShieldAim(edict_t* g, edict_t* p, AgV anchor)
 {
-    if(vr_agrunt_dazzle_gunaim.value == 0.f || !agHas(p) || agClass(p->v.weapon) == VR_AG_CLASS_MELEE ||
+    if (vr_agrunt_dazzle_gunaim.value == 0.f || !agHas(p) || agClass(p->v.weapon) == VR_AG_CLASS_MELEE ||
         agClass(p->v.weapon) == VR_AG_CLASS_FISTS)
     {
         return;
     }
     const float a = agSmooth(agMin(1.f, agMax(0.f, AF(g, vr_ag_aimw))));
-    if(a <= 0.f)
+    if (a <= 0.f)
     {
         return;
     }
     // (its target as agArmsGun's: its enemy, or along its aim from its gun; kept ahead of it)
-    AgV tl = agHas(PROG_TO_EDICT(g->v.enemy)) ? agTargetLocal(g) : AgV{200.f, 0.f, 10.f};
+    AgV       tl     = agHas(PROG_TO_EDICT(g->v.enemy)) ? agTargetLocal(g) : AgV{200.f, 0.f, 10.f};
     const AgV aimdir = AFV(g, vr_ag_aimdir);
-    if(!agZero(aimdir))
+    if (!agZero(aimdir))
     {
         tl = agToLocal(agOrigin(p) - agOrigin(g)) + agToLocal(aimdir) * agMax(64.f, agVlen(tl));
     }
     const float fl = agVlen({tl.x, tl.y, 0.f});
-    if(fl > 1 && tl.x < fl * 0.866f)
+    if (fl > 1 && tl.x < fl * 0.866f)
     {
         tl.x = fl * 0.866f;
         tl.y = fl * (tl.y > 0 ? 0.5f : -0.5f);
     }
     const AgV grip = anchor * AG(vr_agp_wr) + AGV(vr_agp_v);
-    const AgV fw0 = agNormalize(agToLocal(AGV(vr_agp_fw)));
-    const AgV up0 = agNormalize(agToLocal(AGV(vr_agp_up)));
-    const AgV muz = AFV(p, vr_agp_muz);
-    AgV fw = fw0, up = up0, axis{0.f, 0.f, 0.f};
-    float ang = 0.f;
-    for(int i = 0; i < 3; i++)
+    const AgV fw0  = agNormalize(agToLocal(AGV(vr_agp_fw)));
+    const AgV up0  = agNormalize(agToLocal(AGV(vr_agp_up)));
+    const AgV muz  = AFV(p, vr_agp_muz);
+    AgV       fw = fw0, up = up0, axis{0.f, 0.f, 0.f};
+    float     ang = 0.f;
+    for (int i = 0; i < 3; i++)
     {
         // (its muzzle's line through the target: the muzzle where the turn so far puts it)
-        const AgV lf = agCross(up, fw);
+        const AgV lf   = agCross(up, fw);
         const AgV want = tl - (grip + fw * muz.x + lf * muz.y + up * muz.z);
-        if(agVlen(want) < 1.f)
+        if (agVlen(want) < 1.f)
         {
             return;
         }
-        const AgV wn = agNormalize(want);
-        const AgV cr = agCross(fw0, wn);
-        const float c = agMin(1.f, agMax(-1.f, agDot(fw0, wn)));
-        if(agVlen(cr) < 1e-5f)
+        const AgV   wn = agNormalize(want);
+        const AgV   cr = agCross(fw0, wn);
+        const float c  = agMin(1.f, agMax(-1.f, agDot(fw0, wn)));
+        if (agVlen(cr) < 1e-5f)
         {
             axis = AgV{0.f, 0.f, 0.f};
-            ang = 0.f;
+            ang  = 0.f;
             break;
         }
         axis = agNormalize(cr);
-        ang = za::acos(c) * agToDeg;
-        fw = agRotate(fw0, axis, ang);
-        up = agRotate(up0, axis, ang);
+        ang  = za::acos(c) * agToDeg;
+        fw   = agRotate(fw0, axis, ang);
+        up   = agRotate(up0, axis, ang);
     }
-    if(ang <= 0.f)
+    if (ang <= 0.f)
     {
         return;
     }
@@ -1837,33 +2009,33 @@ void agShieldAim(edict_t* g, edict_t* p, AgV anchor)
 // "dazzle5").
 bool agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretch, bool body)
 {
-    if(!agpBound() || !agHas(g))
+    if (!agpBound() || !agHas(g))
     {
         return false;
     }
     const float sw = agSmooth(agMin(1.f, agMax(0.f, AF(g, vr_ag_shieldw))));
-    if(sw <= 0.f || g->v.health <= 0)
+    if (sw <= 0.f || g->v.health <= 0)
     {
         return false;
     }
-    const bool two = agHas(AFE(g, vr_ag_prop2));
+    const bool two  = agHas(AFE(g, vr_ag_prop2));
     const bool dual = two && (vr_agrunt_dazzle_dual.value != 0.f || AF(g, vr_ag_dazzle_hold) > 0.f); // VR_AG_ShieldDual
-    if((sendFl & static_cast<int>(agfLeft)) == 0 || (two && (!dual || (sendFl & static_cast<int>(agfLeftWpn)) == 0)))
+    if ((sendFl & static_cast<int>(agfLeft)) == 0 || (two && (!dual || (sendFl & static_cast<int>(agfLeftWpn)) == 0)))
     {
         return false; // (not raised now: QC's VR_AGP_Shield left the off hand as it was)
     }
     agRow(AF(g, vr_ag_kind));
     {
-        const int pk = static_cast<int>(agPoseKind(AF(g, vr_ag_kind)));
-        const bool melee = agHas(p) && agClass(p->v.weapon) == VR_AG_CLASS_MELEE;
-        const float ref = agpose::stretch(pk, two ? agpose::TwoGuns : agpose::Gun);
+        const int   pk    = static_cast<int>(agPoseKind(AF(g, vr_ag_kind)));
+        const bool  melee = agHas(p) && agClass(p->v.weapon) == VR_AG_CLASS_MELEE;
+        const float ref   = agpose::stretch(pk, two ? agpose::TwoGuns : agpose::Gun);
         const float extra = dazzledata::stretchNow(static_cast<int>(AG(vr_am_kind)), two ? 1 : 0, melee); // (its Dazzle Shield key's)
         const float shieldSt = agMin(ref + extra, agMax(ref, agpose::stretchMost));
-        stretch = stretch + (shieldSt - stretch) * sw;
+        stretch              = stretch + (shieldSt - stretch) * sw;
     }
     const AgV anchor = AGV(vr_am_anchor_at);
     AgV at = agToLocal(AFV(g, vr_ag_shield_at) - agOrigin(g)); // (where VR_AGP_Shield sent it, before the reach clamp)
-    if(body)
+    if (body)
     {
         // (its elbow's way: the shield's, not added to the keys' left pole; VR_AGP_Shield's vr_agp_shpole, the same)
         agArgE(0, g);
@@ -1871,16 +2043,18 @@ bool agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretc
         agRun(agp.fn_VR_AG_ShieldPole, 2);
         const AgV pole = agRetV() * (sw * agMin(1.f, agMax(0.f, vr_agrunt_dazzle_elbow.value)));
         const AgV keys = AGV(vr_agp_ell) - pole; // (what the pose's keys or a strike had there)
-        AgV ell = keys * (1.f - sw) + pole;
-        if(agVlen(ell) > 1.f)
+        AgV       ell  = keys * (1.f - sw) + pole;
+        if (agVlen(ell) > 1.f)
         {
             ell = agNormalize(ell);
         }
         AGSET(vr_agp_ell, ell);
     }
-    const AgV sh = AGV(vr_am_sh_l);
-    const float most = (0.93f * AG(vr_am_arm) + 2.5f) * (agMax(1.f, stretch) + za::clamp(vr_agarms_stretch_base.value, 0.f, 0.5f)); // (and the clients' base stretch: dazzle6)
-    if(agVlen(at - sh) > most)
+    const AgV   sh   = AGV(vr_am_sh_l);
+    const float most = (0.93f * AG(vr_am_arm) + 2.5f) *
+                       (agMax(1.f, stretch) +
+                        za::clamp(vr_agarms_stretch_base.value, 0.f, 0.5f)); // (and the clients' base stretch: dazzle6)
+    if (agVlen(at - sh) > most)
     {
         at = sh + agNormalize(at - sh) * most;
     }
@@ -1896,26 +2070,26 @@ bool agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretc
 // VR_AGP_Pose. False: left to QuakeC (nothing done).
 [[nodiscard]] bool agPose(edict_t* g, edict_t* p)
 {
-    if(AG(vr_agp_quiet) != 0.f || ACV(vr_agrunt_debug) >= 2 || AG(vr_agk_test_hold) != 0.f || vr_agposesend.value == 0.f)
+    if (AG(vr_agp_quiet) != 0.f || ACV(vr_agrunt_debug) >= 2 || AG(vr_agk_test_hold) != 0.f || vr_agposesend.value == 0.f)
     {
         return false;
     }
     // A pole weapon (the spear: its slot's Other Hand Anywhere 3; QC VR_AGP_Pole): its two-handed hold and thrust are
     // QuakeC's alone (spearfix: rare, one copy of the pose).
-    if(p && p != qcvm->edicts && twohand::poleWeapon(weapons::slotForName(PR_GetString(p->v.model))))
+    if (p && p != qcvm->edicts && twohand::poleWeapon(weapons::slotForName(PR_GetString(p->v.model))))
     {
         return false;
     }
-    // A bayonet's thrust (agbayonet; QC VR_AGP_THRUST, VR_AGP_ThrustPose): QuakeC's alone too (short and rare; its gun's
-    // pose is the aimed one under it, the same as the engine's).
-    if(AF(g, vr_ag_act) == agThrust)
+    // A bayonet's thrust (agbayonet; QC VR_AGP_THRUST, VR_AGP_ThrustPose): QuakeC's alone too (short and rare; its
+    // gun's pose is the aimed one under it, the same as the engine's).
+    if (AF(g, vr_ag_act) == agThrust)
     {
         return false;
     }
     AG(vr_agk_hpose) = -1.f;
     agkQuery(g, p);
     const bool frozen = ACV(vr_agrunt_freeze) != 0.f && g->v.health > 0 && AF(g, vr_agk_live) == 0.f; // VR_AG_Still
-    if(frozen || AG(vr_agk_hpose) >= 0 || AF(g, vr_agk_held) != 0.f || AF(g, vr_agk_live) != 0.f)
+    if (frozen || AG(vr_agk_hpose) >= 0 || AF(g, vr_agk_held) != 0.f || AF(g, vr_agk_live) != 0.f)
     {
         return false;
     }
@@ -1926,7 +2100,7 @@ bool agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretc
         const AgV hv = AGV(vr_am_hand);
         // (qcbuiltins2: only the last vertex's call, whose trace_fraction is read: the point is unused and the
         // first two calls' globals are all set again by the third; a vertex, not a triangle, whose call sets the normal.)
-        if(-2.f - hv.x <= -2.f && -2.f - hv.y <= -2.f)
+        if (-2.f - hv.x <= -2.f && -2.f - hv.y <= -2.f)
         {
             (void)agModelVertex(g, hv.z);
         }
@@ -1936,7 +2110,7 @@ bool agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretc
             (void)(h * (1.f / 3.f));
         }
     }
-    if(pr_global_struct->trace_fraction == 0)
+    if (pr_global_struct->trace_fraction == 0)
     {
         return true;
     }
@@ -1947,93 +2121,96 @@ bool agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretc
     // (qcbuiltins2: the first six vertices with the frame set up once, the last by modelanchorpoint, leaving the
     // globals as before; agRow is a no-op for the same kind, its row filled.)
     const float six[6] = {anchorV, rearV.x, rearV.y, muzV.x, muzV.y, rollV.x};
-    AgV pts[6];
-    const bool batched = agModelVertices(g, six, 6, pts);
-    const AgV hand = batched ? pts[0] : agModelVertex(g, anchorV);
+    AgV         pts[6];
+    const bool  batched = agModelVertices(g, six, 6, pts);
+    const AgV   hand    = batched ? pts[0] : agModelVertex(g, anchorV);
     const AgV rear = batched ? (pts[1] + pts[2]) * 0.5f : (agModelVertex(g, rearV.x) + agModelVertex(g, rearV.y)) * 0.5f;
     agRow(AF(g, vr_ag_kind));
     const AgV muzzle = batched ? (pts[3] + pts[4]) * 0.5f : (agModelVertex(g, muzV.x) + agModelVertex(g, muzV.y)) * 0.5f;
     const AgV gx = agNormalize(muzzle - rear);
     agRow(AF(g, vr_ag_kind));
     AgV gz = batched ? pts[5] - agModelVertex(g, rollV.y) : agModelVertex(g, rollV.x) - agModelVertex(g, rollV.y);
-    gz = agNormalize(gz - gx * agDot(gz, gx));
-    if(agZero(gz)) { gz = {0.f, 0.f, 1.f}; }
+    gz     = agNormalize(gz - gx * agDot(gz, gx));
+    if (agZero(gz))
+    {
+        gz = {0.f, 0.f, 1.f};
+    }
     const AgV gy = agCross(gz, gx);
-    if(AF(g, vr_ag_act) != 0.f && time - AF(g, vr_ag_act_tick) > 0.25f)
+    if (AF(g, vr_ag_act) != 0.f && time - AF(g, vr_ag_act_tick) > 0.25f)
     {
         AF(g, vr_ag_act) = 0.f;
     }
-    if(AF(g, vr_ag_act) == agCast && AF(g, vr_ag_act_hit) == 0.f && time - AF(g, vr_ag_act_tick) < 0.15f)
+    if (AF(g, vr_ag_act) == agCast && AF(g, vr_ag_act_hit) == 0.f && time - AF(g, vr_ag_act_tick) < 0.15f)
     {
         agTimes(g);
-        if(time - AF(g, vr_ag_act_at) >= AG(vr_agp_tw) - 0.001f)
+        if (time - AF(g, vr_ag_act_at) >= AG(vr_agp_tw) - 0.001f)
         {
             agArgE(0, g);
             agRun(agp.fn_VR_AGP_CastLands, 1);
         }
     }
-    if(AF(g, vr_ag_act) == agShove && AF(g, vr_ag_act_hit) == 0.f && time - AF(g, vr_ag_act_tick) < 0.15f)
+    if (AF(g, vr_ag_act) == agShove && AF(g, vr_ag_act_hit) == 0.f && time - AF(g, vr_ag_act_tick) < 0.15f)
     {
         agTimes(g);
-        if(time - AF(g, vr_ag_act_at) >= AG(vr_agp_tw) + AG(vr_agp_ts) - 0.001f)
+        if (time - AF(g, vr_ag_act_at) >= AG(vr_agp_tw) + AG(vr_agp_ts) - 0.001f)
         {
             agArgE(0, g);
             agRun(agp.fn_VR_AGP_ShoveLands, 1);
         }
     }
     edict_t* pL = agWorld();
-    if(agHas(p) && agHas(AFE(g, vr_ag_prop2)))
+    if (agHas(p) && agHas(AFE(g, vr_ag_prop2)))
     {
         edict_t* pa = AFE(g, vr_ag_prop);
         edict_t* pb = AFE(g, vr_ag_prop2);
-        p = AF(pa, vr_ag_left) != 0.f ? pb : pa;
-        pL = AF(pa, vr_ag_left) != 0.f ? pa : pb;
+        p           = AF(pa, vr_ag_left) != 0.f ? pb : pa;
+        pL          = AF(pa, vr_ag_left) != 0.f ? pa : pb;
     }
     agBody(g);
-    const AgV handL = agToLocal(hand - agOrigin(g));
-    AG(vr_agp_flags) = 0.f;
+    const AgV handL    = agToLocal(hand - agOrigin(g));
+    AG(vr_agp_flags)   = 0.f;
     AG(vr_agp_gunpose) = 0.f;
-    AG(vr_agpar_mw) = 0.f;
-    AG(vr_agp_wl) = 0.f;
+    AG(vr_agpar_mw)    = 0.f;
+    AG(vr_agp_wl)      = 0.f;
     AGSET(vr_agp_vl, (AgV{0.f, 0.f, 0.f}));
     AGSET(vr_agp_fw, gx);
     AGSET(vr_agp_up, gz);
     AG(vr_agp_wo) = 1.f;
     const float c = agHas(p) ? agClass(p->v.weapon) : static_cast<float>(VR_AG_CLASS_FISTS);
     // VR_AGP_Demo (its QuakeC when it may begin one)
-    if(!(ACV(vr_agrunt_strike_demo) == 0.f || agHas(PROG_TO_EDICT(g->v.enemy)) || AF(g, vr_ag_act) != 0.f ||
-         g->v.health <= 0 || AF(g, vr_knockdown) != 0.f || AF(g, vr_ag_took_at) > 0 ||
-         (c != VR_AG_CLASS_FISTS && c != VR_AG_CLASS_MELEE)))
+    if (!(ACV(vr_agrunt_strike_demo) == 0.f || agHas(PROG_TO_EDICT(g->v.enemy)) || AF(g, vr_ag_act) != 0.f ||
+          g->v.health <= 0 || AF(g, vr_knockdown) != 0.f || AF(g, vr_ag_took_at) > 0 ||
+          (c != VR_AG_CLASS_FISTS && c != VR_AG_CLASS_MELEE)))
     {
         agArgE(0, g);
         agArgF(1, c);
         agRun(agp.fn_VR_AGP_Demo, 2);
     }
     agkKeys(g, p);
-    if(c == VR_AG_CLASS_MELEE)
+    if (c == VR_AG_CLASS_MELEE)
     {
-        if(agRightSwings(g))
+        if (agRightSwings(g))
         {
             agCallGE(agp.fn_VR_DRP_Frame, g, p);
         }
-        if(agHas(pL) && AF(g, vr_ag_act_hand) != 0.f)
+        if (agHas(pL) && AF(g, vr_ag_act_hand) != 0.f)
         {
             agCallGE(agp.fn_VR_DRP_Frame, g, pL);
         }
     }
-    else if(agHas(pL) && AFE(g, vr_ag_prop) == pL && agClass(pL->v.weapon) == VR_AG_CLASS_MELEE)
+    else if (agHas(pL) && AFE(g, vr_ag_prop) == pL && agClass(pL->v.weapon) == VR_AG_CLASS_MELEE)
     {
         agCallGE(agp.fn_VR_DRP_Frame, g, pL);
     }
-    if(c == VR_AG_CLASS_FISTS)
+    if (c == VR_AG_CLASS_FISTS)
     {
         agFists(g, handL);
     }
-    else if(c == VR_AG_CLASS_MELEE)
+    else if (c == VR_AG_CLASS_MELEE)
     {
         agMelee(g, p);
         agCallGE(agp.fn_VR_AGPar_Pose, g, p);
-        if(p->v.weapon == WID_CHAINSAW)
+        if (p->v.weapon == WID_CHAINSAW)
         {
             agOrient({1.f, 0.f, 0.f}, AGV(vr_agp_fw), {0.f, 0.f, 1.f}, agToWorld({0.f, 0.f, 1.f}));
         }
@@ -2041,113 +2218,113 @@ bool agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretc
         {
             agBladeHand(p, AGV(vr_agp_fw), AGV(vr_agp_up));
         }
-        if(agHas(pL))
+        if (agHas(pL))
         {
             agLeftBlade(g, pL);
         }
     }
     else
     {
-        const bool bladeL = agHas(pL) && agClass(pL->v.weapon) == VR_AG_CLASS_MELEE;
-        float gunHands = agHas(pL) ? 0.f : agHands(g, p);
-        const float offMode = agHas(pL) ? 0.f : AG(vr_agk_mode);
-        if(offMode == VR_AGK_OFF_GUN)
+        const bool  bladeL   = agHas(pL) && agClass(pL->v.weapon) == VR_AG_CLASS_MELEE;
+        float       gunHands = agHas(pL) ? 0.f : agHands(g, p);
+        const float offMode  = agHas(pL) ? 0.f : AG(vr_agk_mode);
+        if (offMode == VR_AGK_OFF_GUN)
         {
             gunHands = 2.f;
         }
         AG(vr_agp_onehand) = (bladeL || (gunHands == 1.f)) ? 1.f : 0.f;
         agArmsGun(g, p, bladeL ? agWorld() : pL);
         AG(vr_agp_onehand) = 0.f;
-        if(gunHands == 1.f || offMode == VR_AGK_OFF_FREE)
+        if (gunHands == 1.f || offMode == VR_AGK_OFF_FREE)
         {
             AG(vr_agp_flags) = agOr(AG(vr_agp_flags), agfFree);
         }
-        else if((gunHands == 2.f) && (AG(vr_agh_set) == 2.f || offMode == VR_AGK_OFF_GUN))
+        else if ((gunHands == 2.f) && (AG(vr_agh_set) == 2.f || offMode == VR_AGK_OFF_GUN))
         {
             AG(vr_agp_flags) = agOr(AG(vr_agp_flags), agfTwo);
         }
         AG(vr_agp_gunpose) = 1.f;
         agCallGE(agp.fn_VR_AGPar_Pose, g, p);
-        if(bladeL)
+        if (bladeL)
         {
-            const AgV keepFwR = AGV(vr_agp_fw);
-            const AgV keepUpR = AGV(vr_agp_up);
-            const AgV keepVR = AGV(vr_agp_v);
-            const float keepWR = AG(vr_agp_wr);
-            const float fl = AG(vr_agp_flags);
-            const float keepFl = fl - agAnd(fl, agOr(agfLeft, agfLeftWpn));
+            const AgV   keepFwR = AGV(vr_agp_fw);
+            const AgV   keepUpR = AGV(vr_agp_up);
+            const AgV   keepVR  = AGV(vr_agp_v);
+            const float keepWR  = AG(vr_agp_wr);
+            const float fl      = AG(vr_agp_flags);
+            const float keepFl  = fl - agAnd(fl, agOr(agfLeft, agfLeftWpn));
             agLeftBlade(g, pL);
             AGSET(vr_agp_fw, keepFwR);
             AGSET(vr_agp_up, keepUpR);
             AGSET(vr_agp_v, keepVR);
-            AG(vr_agp_wr) = keepWR;
+            AG(vr_agp_wr)    = keepWR;
             AG(vr_agp_flags) = agOr(agOr(keepFl, agfLeft), agfLeftWpn);
         }
     }
-    // (dazzled by a flashlight: its off hand before its eyes; QC vr_armedgrunt_dazzle.qc; holding a melee weapon its kind's
-    // melee set: PF_agpose's hint; the engine's own on it in the writer, agShieldSend)
+    // (dazzled by a flashlight: its off hand before its eyes; QC vr_armedgrunt_dazzle.qc; holding a melee weapon its
+    // kind's melee set: PF_agpose's hint; the engine's own on it in the writer, agShieldSend)
     agCallGE(agp.fn_VR_AGP_Shield, g, p);
     const AgV bob = agRunBob(g);
     AGSET(vr_agp_v, AGV(vr_agp_v) + bob);
     AGSET(vr_agp_vl, AGV(vr_agp_vl) + bob * AG(vr_agp_wl));
     AG(vr_agp_flags) = agOr(AG(vr_agp_flags), agfAnchor);
     agRow(AF(g, vr_ag_kind));
-    const AgV moved = handL - AGV(vr_am_anchor_at);
-    const float most = 0.93f * AG(vr_am_arm) + 2.5f;
-    AgV grip = handL * AG(vr_agp_wr) + AGV(vr_agp_v);
-    AgV fromSh = grip - (AGV(vr_am_sh_r) + moved);
-    if(agVlen(fromSh) > most)
+    const AgV   moved  = handL - AGV(vr_am_anchor_at);
+    const float most   = 0.93f * AG(vr_am_arm) + 2.5f;
+    AgV         grip   = handL * AG(vr_agp_wr) + AGV(vr_agp_v);
+    AgV         fromSh = grip - (AGV(vr_am_sh_r) + moved);
+    if (agVlen(fromSh) > most)
     {
         AGSET(vr_agp_v, AGV(vr_am_sh_r) + moved + agNormalize(fromSh) * most - handL * AG(vr_agp_wr));
     }
-    if(agAnd(AG(vr_agp_flags), agfLeft) != 0.f)
+    if (agAnd(AG(vr_agp_flags), agfLeft) != 0.f)
     {
-        grip = handL * AG(vr_agp_wl) + AGV(vr_agp_vl);
+        grip   = handL * AG(vr_agp_wl) + AGV(vr_agp_vl);
         fromSh = grip - (AGV(vr_am_sh_l) + moved);
-        if(agVlen(fromSh) > most)
+        if (agVlen(fromSh) > most)
         {
             AGSET(vr_agp_vl, AGV(vr_am_sh_l) + moved + agNormalize(fromSh) * most - handL * AG(vr_agp_wl));
         }
     }
     agBody(g);
-    AgV posL = handL * AG(vr_agp_wr) + AGV(vr_agp_v);
-    bool reaching = false;
+    AgV   posL     = handL * AG(vr_agp_wr) + AGV(vr_agp_v);
+    bool  reaching = false;
     float takeBend = 0.f;
-    float takeW = 0.f;
-    if(AF(g, vr_ag_took_at) > 0 && agHas(p) && agHas(pL) && AG(vr_agp_wl) > 0)
+    float takeW    = 0.f;
+    if (AF(g, vr_ag_took_at) > 0 && agHas(p) && agHas(pL) && AG(vr_agp_wl) > 0)
     {
         AGSET(vr_agp_vl, handL * AG(vr_agp_wl) + AGV(vr_agp_vl));
         AG(vr_agp_wl) = 0.f;
     }
-    if(AF(g, vr_ag_took_at) > 0 && agHas(p))
+    if (AF(g, vr_ag_took_at) > 0 && agHas(p))
     {
         const float tookAt = AF(g, vr_ag_took_at), grab = AF(g, vr_ag_took_grab);
-        float u = agMin(1.f, agMax(0.f, (time - grab) / agc_VR_AG_LIFT_TIME));
-        if(u >= 1)
+        float       u = agMin(1.f, agMax(0.f, (time - grab) / agc_VR_AG_LIFT_TIME));
+        if (u >= 1)
         {
             AF(g, vr_ag_took_at) = 0.f;
         }
-        u = u * u * (3.f - 2.f * u);
+        u             = u * u * (3.f - 2.f * u);
         const AgV lay = agToLocal(AFV(g, vr_ag_took_org) - agOrigin(g));
-        float dk = (time - tookAt) / agMax(0.01f, grab - tookAt);
-        dk = agMin(1.f, agMax(0.f, dk));
-        takeW = time < grab ? dk * dk * (3.f - 2.f * dk) : 1.f - u;
-        takeBend = (ACV(vr_aglegs) != 0.f ? ACV(vr_agrunt_take_bend_kneel) : ACV(vr_agrunt_take_bend)) * takeW;
-        if(!agHas(pL) && time < grab)
+        float     dk  = (time - tookAt) / agMax(0.01f, grab - tookAt);
+        dk            = agMin(1.f, agMax(0.f, dk));
+        takeW         = time < grab ? dk * dk * (3.f - 2.f * dk) : 1.f - u;
+        takeBend      = (ACV(vr_aglegs) != 0.f ? ACV(vr_agrunt_take_bend_kneel) : ACV(vr_agrunt_take_bend)) * takeW;
+        if (!agHas(pL) && time < grab)
         {
-            float d = (time - tookAt) / agMax(0.01f, grab - tookAt);
-            d = agMin(1.f, agMax(0.f, d));
-            d = d * d * (3.f - 2.f * d);
+            float d       = (time - tookAt) / agMax(0.01f, grab - tookAt);
+            d             = agMin(1.f, agMax(0.f, d));
+            d             = d * d * (3.f - 2.f * d);
             AG(vr_agp_wr) = 1.f - d;
             agRow(AF(g, vr_ag_kind));
             AGSET(vr_agp_v, (agHang(0.f) - AGV(vr_am_anchor_at)) * (1.f - d) + lay * d);
             AG(vr_agp_flags) = agOr(AG(vr_agp_flags), agfReach);
-            reaching = true;
-            posL = lay;
+            reaching         = true;
+            posL             = lay;
             AGSET(vr_agp_fw, AFV(g, vr_ag_took_fw));
             AGSET(vr_agp_up, AFV(g, vr_ag_took_up));
         }
-        else if(agHas(pL))
+        else if (agHas(pL))
         {
             AGSET(vr_agp_vl, lay + (AGV(vr_agp_vl) - lay) * u);
             agTurnFrame(AFV(g, vr_ag_took_fw), AFV(g, vr_ag_took_up), AGV(vr_agp_fwl), AGV(vr_agp_upl), u);
@@ -2156,7 +2333,7 @@ bool agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretc
         }
         else
         {
-            posL = lay + (posL - lay) * u;
+            posL          = lay + (posL - lay) * u;
             AG(vr_agp_wr) = 0.f;
             AGSET(vr_agp_v, posL);
             agTurnFrame(AFV(g, vr_ag_took_fw), AFV(g, vr_ag_took_up), AGV(vr_agp_fw), AGV(vr_agp_up), u);
@@ -2164,70 +2341,70 @@ bool agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretc
             AGSET(vr_agp_up, AGV(vr_agp_sup));
         }
     }
-    bool body = AF(g, vr_ag_took_at) <= 0 && agTorsoNow(g);
+    bool       body    = AF(g, vr_ag_took_at) <= 0 && agTorsoNow(g);
     const bool keyBody = AG(vr_agk_on) != 0.f &&
-        (!agZero(AGV(vr_agk_t)) || !agZero(AGV(vr_agk_er)) || !agZero(AGV(vr_agk_el)));
-    if(!body && keyBody && AF(g, vr_ag_took_at) <= 0)
+                         (!agZero(AGV(vr_agk_t)) || !agZero(AGV(vr_agk_er)) || !agZero(AGV(vr_agk_el)));
+    if (!body && keyBody && AF(g, vr_ag_took_at) <= 0)
     {
         body = true;
     }
-    if(body)
+    if (body)
     {
         AGSET(vr_agp_tq, AGV(vr_agp_tq) + AGV(vr_agk_t));
         AGSET(vr_agp_elr, AGV(vr_agp_elr) + AGV(vr_agk_er));
         AGSET(vr_agp_ell, AGV(vr_agp_ell) + AGV(vr_agk_el));
-        posL = agTurnPose(g, posL, handL);
+        posL             = agTurnPose(g, posL, handL);
         AG(vr_agp_flags) = agOr(AG(vr_agp_flags), agfBody);
     }
-    else if(takeBend > 0.1f || keyBody)
+    else if (takeBend > 0.1f || keyBody)
     {
         AgV tq = AGV(vr_agk_t);
-        tq.y = tq.y + takeBend;
+        tq.y   = tq.y + takeBend;
         AGSET(vr_agp_tq, tq);
         AGSET(vr_agp_elr, AGV(vr_agk_er));
         AGSET(vr_agp_ell, AGV(vr_agk_el));
         AG(vr_agp_flags) = agOr(agOr(AG(vr_agp_flags), agfBody), agfFixed);
-        body = true;
+        body             = true;
     }
-    if(AG(vr_agp_gunpose) != 0.f && agAnd(AG(vr_agp_flags), agfFixed) == 0.f && ACV(vr_agrunt_upper) != 0.f)
+    if (AG(vr_agp_gunpose) != 0.f && agAnd(AG(vr_agp_flags), agfFixed) == 0.f && ACV(vr_agrunt_upper) != 0.f)
     {
-        AgV tw{0.f, 0.f, 0.f};
-        const float aw = agSmooth(AF(g, vr_ag_aimw));
-        const AgV aimdir = AFV(g, vr_ag_aimdir);
-        if(aw > 0 && !agZero(aimdir))
+        AgV         tw{0.f, 0.f, 0.f};
+        const float aw     = agSmooth(AF(g, vr_ag_aimw));
+        const AgV   aimdir = AFV(g, vr_ag_aimdir);
+        if (aw > 0 && !agZero(aimdir))
         {
-            const AgV al = agToLocal(aimdir);
+            const AgV   al    = agToLocal(aimdir);
             const float share = ACV(vr_agrunt_aim_twist) * aw;
-            tw.x = agMax(-25.f, agMin(25.f, share * agAtan2(al.y, al.x) * agToDeg));
+            tw.x              = agMax(-25.f, agMin(25.f, share * agAtan2(al.y, al.x) * agToDeg));
             tw.y = agMax(-20.f, agMin(20.f, agNeg(share) * agAtan2(al.z, agVlen({al.x, al.y, 0.f})) * agToDeg));
         }
         float* twist = AFP(g, vr_agp_twist);
-        twist[0] = agEase(twist[0], tw.x, 60.f);
-        twist[1] = agEase(twist[1], tw.y, 60.f);
-        AgV tq{twist[0], twist[1], 0.f};
+        twist[0]     = agEase(twist[0], tw.x, 60.f);
+        twist[1]     = agEase(twist[1], tw.y, 60.f);
+        AgV         tq{twist[0], twist[1], 0.f};
         const float ke = time - AF(g, vr_ag_kick_at);
-        if(ke >= 0 && ke < 0.4f && AF(g, vr_ag_kick_at) > 0)
+        if (ke >= 0 && ke < 0.4f && AF(g, vr_ag_kick_at) > 0)
         {
             tq.y = tq.y - 3.f * agSin(ke / 0.4f * agPi);
         }
         const float rlp = AF(g, vr_agp_rl_at) > 0 ? (time - AF(g, vr_agp_rl_at)) / agMax(0.1f, agReloadTime(g)) : -1.f;
-        if(rlp >= 0 && rlp <= 1)
+        if (rlp >= 0 && rlp <= 1)
         {
             const float rs = agSin(rlp * agPi);
-            tq.x = tq.x + 8.f * rs;
-            tq.y = tq.y + 6.f * rs;
+            tq.x           = tq.x + 8.f * rs;
+            tq.y           = tq.y + 6.f * rs;
         }
-        if(!agZero(tq))
+        if (!agZero(tq))
         {
             AGSET(vr_agp_tq, agAnd(AG(vr_agp_flags), agfBody) != 0.f ? AGV(vr_agp_tq) + tq : tq);
             AG(vr_agp_flags) = agOr(AG(vr_agp_flags), agfBody);
-            body = true;
+            body             = true;
         }
     }
-    if(!agZero(AGV(vr_agp_shpole)) && agAnd(AG(vr_agp_flags), agfFixed) == 0.f)
+    if (!agZero(AGV(vr_agp_shpole)) && agAnd(AG(vr_agp_flags), agfFixed) == 0.f)
     {
         // (dazzled: its shielding elbow out to its side, QC VR_AGP_Shield; on a strike's or the keys' poles, or alone)
-        if(!body)
+        if (!body)
         {
             const AgV zero{0.f, 0.f, 0.f};
             AGSET(vr_agp_tq, zero);
@@ -2236,39 +2413,45 @@ bool agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretc
         }
         AGSET(vr_agp_ell, AGV(vr_agp_ell) + AGV(vr_agp_shpole));
         AG(vr_agp_flags) = agOr(AG(vr_agp_flags), agfBody);
-        body = true;
+        body             = true;
     }
     AGSET(vr_agp_shpole, (AgV{0.f, 0.f, 0.f}));
-    if(agVlen(AGV(vr_agp_elr)) > 1) { AGSET(vr_agp_elr, agNormalize(AGV(vr_agp_elr))); }
-    if(agVlen(AGV(vr_agp_ell)) > 1) { AGSET(vr_agp_ell, agNormalize(AGV(vr_agp_ell))); }
-    if(AG(vr_agk_on) != 0.f)
+    if (agVlen(AGV(vr_agp_elr)) > 1)
+    {
+        AGSET(vr_agp_elr, agNormalize(AGV(vr_agp_elr)));
+    }
+    if (agVlen(AGV(vr_agp_ell)) > 1)
+    {
+        AGSET(vr_agp_ell, agNormalize(AGV(vr_agp_ell)));
+    }
+    if (AG(vr_agk_on) != 0.f)
     {
         agBody(g);
-        if(!reaching)
+        if (!reaching)
         {
             posL = posL + AGV(vr_agk_rp);
         }
         AGSET(vr_agp_v, AGV(vr_agp_v) + AGV(vr_agk_rp));
         const AgV rr = AGV(vr_agk_rr);
-        if(agVlen(rr) > 0.01f)
+        if (agVlen(rr) > 0.01f)
         {
             const AgV kax = agNormalize(agToWorld(rr));
             AGSET(vr_agp_fw, agRotate(AGV(vr_agp_fw), kax, agVlen(rr)));
             AGSET(vr_agp_up, agRotate(AGV(vr_agp_up), kax, agVlen(rr)));
         }
-        if(agAnd(AG(vr_agp_flags), agfLeft) != 0.f)
+        if (agAnd(AG(vr_agp_flags), agfLeft) != 0.f)
         {
             AGSET(vr_agp_vl, AGV(vr_agp_vl) + AGV(vr_agk_lp));
         }
         const AgV lr = AGV(vr_agk_lr);
-        if(agAnd(AG(vr_agp_flags), agfLeftWpn) != 0.f && agVlen(lr) > 0.01f)
+        if (agAnd(AG(vr_agp_flags), agfLeftWpn) != 0.f && agVlen(lr) > 0.01f)
         {
             const AgV kaxl = agNormalize(agToWorld(lr));
             AGSET(vr_agp_fwl, agRotate(AGV(vr_agp_fwl), kaxl, agVlen(lr)));
             AGSET(vr_agp_upl, agRotate(AGV(vr_agp_upl), kaxl, agVlen(lr)));
         }
     }
-    if(agHas(p))
+    if (agHas(p))
     {
         const AgV a = agAxeStickAngles(AGV(vr_agp_fw), AGV(vr_agp_up));
         agStore(p->v.v_angle, a);
@@ -2278,18 +2461,18 @@ bool agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretc
         agStore(AFP(p, vr_ag_pup), AGV(vr_agp_up));
         agSetOrigin(p, agOrigin(g) + agToWorld(posL));
         AgV meet{0.f, 0.f, 0.f};
-        if(!reaching)
+        if (!reaching)
         {
             agCallGE(agp.fn_VR_AGPar_Meet, g, p);
             meet = agRetV();
         }
-        if(!agZero(meet))
+        if (!agZero(meet))
         {
             agRow(AF(g, vr_ag_kind));
-            const AgV sh = AGV(vr_am_sh_r) + moved;
+            const AgV   sh    = AGV(vr_am_sh_r) + moved;
             const float reach = agMax(most, agVlen(posL - sh));
-            AgV met = posL + meet;
-            if(agVlen(met - sh) > reach)
+            AgV         met   = posL + meet;
+            if (agVlen(met - sh) > reach)
             {
                 met = sh + agNormalize(met - sh) * reach;
             }
@@ -2299,7 +2482,7 @@ bool agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretc
             agBody(g);
             agSetOrigin(p, agOrigin(g) + agToWorld(posL));
         }
-        if(agAnd(AG(vr_agp_flags), agfLeftWpn) != 0.f)
+        if (agAnd(AG(vr_agp_flags), agfLeftWpn) != 0.f)
         {
             const AgV al = agAxeStickAngles(AGV(vr_agp_fwl), AGV(vr_agp_upl));
             agStore(pL->v.v_angle, al);
@@ -2309,24 +2492,25 @@ bool agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretc
             agStore(AFP(pL, vr_ag_pup), AGV(vr_agp_upl));
             agSetOrigin(pL, agOrigin(g) + agToWorld(handL * AG(vr_agp_wl) + AGV(vr_agp_vl)));
         }
-        if(p->v.weapon == WID_CHAINSAW)
+        if (p->v.weapon == WID_CHAINSAW)
         {
             agCallGE(agp.fn_VR_AGP_Saw, g, p);
             agBody(g);
         }
     }
-    AG(vr_agk_on) = 0.f;
+    AG(vr_agk_on)    = 0.f;
     const AgV shturn = AGV(vr_agp_shturn);
     {
         const AgV zero{0.f, 0.f, 0.f};
         AGSET(vr_agp_shturn, zero); // (VR_AGP_Shield's, this pose's only)
     }
     const float shstretch = AG(vr_agp_shstretch);
-    AG(vr_agp_shstretch) = 0.f;
-    float offFl = 0.f;
-    if(!(agHas(p) && AG(vr_agk_gun) != 0.f && !reaching && agAnd(AG(vr_agp_flags), agOr(agfLeft, agfLeftWpn)) == 0.f))
+    AG(vr_agp_shstretch)  = 0.f;
+    float offFl           = 0.f;
+    if (!(agHas(p) && AG(vr_agk_gun) != 0.f && !reaching && agAnd(AG(vr_agp_flags), agOr(agfLeft, agfLeftWpn)) == 0.f))
     {
-        if(!reaching && agAnd(AG(vr_agp_flags), agfLeft) != 0.f && agAnd(AG(vr_agp_flags), agfLeftWpn) == 0.f && agVlen(shturn) > 0.01f)
+        if (!reaching && agAnd(AG(vr_agp_flags), agfLeft) != 0.f && agAnd(AG(vr_agp_flags), agfLeftWpn) == 0.f &&
+            agVlen(shturn) > 0.01f)
         {
             // (the dazzle shield's bare hand turned at the wrist: the free hand's turn in the block, QC VR_AGP_Pose's)
             const AgV zero{0.f, 0.f, 0.f};
@@ -2337,38 +2521,38 @@ bool agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretc
     }
     else
     {
-        if(agVlen(AGV(vr_agk_gp)) > 0.001f || agVlen(AGV(vr_agk_gr)) > 0.01f)
+        if (agVlen(AGV(vr_agk_gp)) > 0.001f || agVlen(AGV(vr_agk_gr)) > 0.01f)
         {
             offFl = agOr(offFl, 4.f);
         }
-        if(agVlen(AGV(vr_agk_lp)) > 0.001f || agVlen(AGV(vr_agk_lr)) > 0.01f)
+        if (agVlen(AGV(vr_agk_lp)) > 0.001f || agVlen(AGV(vr_agk_lr)) > 0.01f)
         {
             offFl = agOr(offFl, 8.f);
         }
-        if(!agHas(pL) && AG(vr_agk_mode) == VR_AGK_OFF_GUN)
+        if (!agHas(pL) && AG(vr_agk_mode) == VR_AGK_OFF_GUN)
         {
             offFl = agOr(offFl, 32.f);
         }
     }
     // (the dazzle shield's own on top, VR_AGP_Shield's: the sum at most agpose::stretchMost, never below its own; QC's)
-    const float stf = agMax(1.f, AG(vr_agk_stretch));
+    const float stf      = agMax(1.f, AG(vr_agk_stretch));
     const float stretchB = agRint(agMin(255.f, agMax(0.f, (agMin(stf + shstretch, agMax(stf, 1.5f)) - 1.f) * 500.f)));
-    if(stretchB > 0 && !reaching)
+    if (stretchB > 0 && !reaching)
     {
         offFl = agOr(offFl, 16.f);
     }
     float sendFl = AG(vr_agp_flags);
-    if(offFl != 0.f)
+    if (offFl != 0.f)
     {
         const float fl = AG(vr_agp_flags);
-        offFl = agOr(agOr(offFl, agAnd(fl, agfFree) != 0.f ? 1.f : 0.f), agAnd(fl, agfTwo) != 0.f ? 2.f : 0.f);
-        sendFl = agOr(agOr(sendFl, agfFree), agfTwo);
+        offFl          = agOr(agOr(offFl, agAnd(fl, agfFree) != 0.f ? 1.f : 0.f), agAnd(fl, agfTwo) != 0.f ? 2.f : 0.f);
+        sendFl         = agOr(agOr(sendFl, agfFree), agfTwo);
     }
     float takeB = 0.f;
-    if(body)
+    if (body)
     {
         AGSET(vr_agp_waist, agFit(g, {-4.7f, 0.9f, 4.8f}));
-        if(agAnd(AG(vr_agp_flags), agfFixed) != 0.f)
+        if (agAnd(AG(vr_agp_flags), agfFixed) != 0.f)
         {
             takeB = agRint(agMin(1.f, agMax(0.f, takeW)) * 127.f) + (agHas(pL) ? 128.f : 0.f);
         }
@@ -2392,9 +2576,9 @@ void PF_agpose()
 {
     edict_t* g = G_EDICT(OFS_PARM0);
     edict_t* p = G_EDICT(OFS_PARM1);
-    // (the dazzle shield's set for this pose, the engine's or QuakeC's: a melee weapon its kind's melee set, dazzletweak;
-    // ROUND26.md "dazzle4"; PF_agposesend puts it back. Its right weapon a melee one: its pose class Melee, Melee2, Pole,
-    // Saw or Two Melee, agkClass, as the Dazzle Studio picks the set it edits)
+    // (the dazzle shield's set for this pose, the engine's or QuakeC's: a melee weapon its kind's melee set,
+    // dazzletweak; ROUND26.md "dazzle4"; PF_agposesend puts it back. Its right weapon a melee one: its pose class
+    // Melee, Melee2, Pole, Saw or Two Melee, agkClass, as the Dazzle Studio picks the set it edits)
     dazzledata::setMeleeHint(agHas(g) && agHas(p) && agClass(p->v.weapon) == VR_AG_CLASS_MELEE);
     // (and its gun hand's tweak its weapon class's: dazzle6)
     dazzledata::setGunClassHint(agHas(g) && agpBound() ? static_cast<int>(agkClass(g, p)) : -1);

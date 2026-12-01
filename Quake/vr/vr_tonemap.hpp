@@ -15,7 +15,7 @@ namespace qvr::tonemap
 // lamps, lit sky) are about 1 and most of a frame is under 0.6, so a knee of 0.8 leaves nearly all of it as tuned;
 // a white point of 4 (the brightest lightmaps doubled, coloured dynamic lights up to 4) keeps what they add apart.
 // The eyes' and flat-screen tone mapping's (vr_flatlook.cpp).
-inline constexpr float knee = 0.8f;
+inline constexpr float knee  = 0.8f;
 inline constexpr float white = 4.f;
 // What the world and models may write into the float scene (SceneTone.x): past the white point is white anyway.
 inline constexpr float sceneMax = 8.f;
@@ -70,8 +70,15 @@ void probeState(const char* where);
 // each framebuffer's completeness, colour format and the share of its pixels that are not black (read back), and a
 // clear-and-read self-test: where an eye's image goes black, by numbers (the Quest: C4c). Clears it after the right
 // eye's last stage.
-void glProbe(int eye, int stage, unsigned sceneFbo, unsigned compositeFbo, unsigned imageFbo, int width, int height,
-    int imageWidth, int imageHeight);
+void glProbe(int      eye,
+             int      stage,
+             unsigned sceneFbo,
+             unsigned compositeFbo,
+             unsigned imageFbo,
+             int      width,
+             int      height,
+             int      imageWidth,
+             int      imageHeight);
 // The number the next eyeshot's files take (eyeshots/<map>_<number>_L.png).
 [[nodiscard]] int nextEyeshot();
 

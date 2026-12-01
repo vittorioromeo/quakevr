@@ -17,12 +17,11 @@
 #include "Zancle/String/String.hpp"
 
 
-
 namespace qvr::animrec
 {
 
 inline constexpr int fingerCount = 5;
-inline constexpr int handCount = 2; // HAND_OFF 0, HAND_MAIN 1
+inline constexpr int handCount   = 2; // HAND_OFF 0, HAND_MAIN 1
 
 struct Pose
 {
@@ -32,19 +31,19 @@ struct Pose
 
 struct HandFrame
 {
-    Pose head;                     // the hand relative to the head
-    Pose body;                     // and relative to the body
-    float curl[fingerCount]{};     // thumb .. little, 0 open .. 1 curled (view::fingerCurl: as drawn)
-    float grip{0.f};               // the controller's grip and trigger, 0..1
+    Pose  head;                // the hand relative to the head
+    Pose  body;                // and relative to the body
+    float curl[fingerCount]{}; // thumb .. little, 0 open .. 1 curled (view::fingerCurl: as drawn)
+    float grip{0.f};           // the controller's grip and trigger, 0..1
     float trigger{0.f};
-    int wid{0};                    // the held weapon's id (STAT_QVR_WEAPON / 2; QC WID_*), 0: none
+    int   wid{0}; // the held weapon's id (STAT_QVR_WEAPON / 2; QC WID_*), 0: none
 };
 
 struct Frame
 {
-    double t{0.0};    // seconds from the start
-    Pose head;        // the head relative to the body
-    float crouch{0.f}; // 0 standing .. 1 crouched
+    double    t{0.0};      // seconds from the start
+    Pose      head;        // the head relative to the body
+    float     crouch{0.f}; // 0 standing .. 1 crouched
     HandFrame hands[handCount];
 };
 
@@ -53,21 +52,21 @@ struct Frame
 // so that a playback can take this player's own hotspot instead (his pouch may be elsewhere) or do the step at `t`.
 struct Event
 {
-    double t{0.0};
-    int hand{-1}; // 0 off, 1 main, -1 both or neither
+    double     t{0.0};
+    int        hand{-1}; // 0 off, 1 main, -1 both or neither
     za::String kind;
     za::String spot;          // "-": none near
-    glm::vec3 fromSpot{0.f};  // the hand's place from that spot
-    glm::vec3 body{0.f};      // the hand's place relative to the body
+    glm::vec3  fromSpot{0.f}; // the hand's place from that spot
+    glm::vec3  body{0.f};     // the hand's place relative to the body
     za::String detail;
 };
 
 // A weapon taken into a hand (at the start: each hand's).
 struct WeaponChange
 {
-    double t{0.0};
-    int hand{0};
-    int wid{0};
+    double     t{0.0};
+    int        hand{0};
+    int        wid{0};
     za::String model; // its model ("-": none)
 };
 
@@ -75,33 +74,36 @@ struct WeaponChange
 struct Spot
 {
     za::String name;
-    glm::vec3 pos{0.f};
+    glm::vec3  pos{0.f};
 };
 
 struct Anim
 {
-    za::String name;
-    za::String date;
-    za::String map;
-    za::String source;
-    za::String note;
-    int version{1};
-    int rawFrames{0};       // the recording's frames (a smoothed file keeps fewer)
-    bool smoothed{false};
-    za::String smoothInfo;  // the smoothing's parameters and its errors (a smoothed file's)
-    za::Vector<Spot> spots;
+    za::String               name;
+    za::String               date;
+    za::String               map;
+    za::String               source;
+    za::String               note;
+    int                      version{1};
+    int                      rawFrames{0}; // the recording's frames (a smoothed file keeps fewer)
+    bool                     smoothed{false};
+    za::String               smoothInfo; // the smoothing's parameters and its errors (a smoothed file's)
+    za::Vector<Spot>         spots;
     za::Vector<WeaponChange> weapons;
-    za::Vector<Event> events;
-    za::Vector<Frame> frames;
+    za::Vector<Event>        events;
+    za::Vector<Frame>        frames;
 
-    [[nodiscard]] double duration() const { return frames.empty() ? 0.0 : frames.back().t; }
+    [[nodiscard]] double duration() const
+    {
+        return frames.empty() ? 0.0 : frames.back().t;
+    }
     // The weapon `hand` holds at `t` (the last change at or before it): its model ("" none) and id.
     [[nodiscard]] const WeaponChange* weaponAt(int hand, double t) const;
 };
 
 // The file. write: false if it could not be written. read: false with `error` said.
 [[nodiscard]] za::String toText(const Anim& a);
-[[nodiscard]] bool fromText(za::StringView text, Anim& a, za::String& error);
+[[nodiscard]] bool       fromText(za::StringView text, Anim& a, za::String& error);
 
 // Quake angles <-> quaternions (hands::basisOf: forward, left, up).
 [[nodiscard]] glm::quat quatOf(const glm::vec3& angles);
@@ -114,20 +116,20 @@ struct Anim
 
 struct SmoothParams
 {
-    float tau{0.02f};      // s: the jitter filter's time constant (forward and backward: no lag); 0: none
-    float posTol{0.004f};  // m: the most a kept-keys spline may stray from the filtered motion
-    float angTol{1.5f};    // degrees, likewise for the rotations
-    float curlTol{0.04f};  // the fingers, grip and trigger (0..1)
+    float tau{0.02f};     // s: the jitter filter's time constant (forward and backward: no lag); 0: none
+    float posTol{0.004f}; // m: the most a kept-keys spline may stray from the filtered motion
+    float angTol{1.5f};   // degrees, likewise for the rotations
+    float curlTol{0.04f}; // the fingers, grip and trigger (0..1)
 };
 
 struct SmoothResult
 {
-    int before{0};
-    int after{0};
-    float maxPos{0.f};   // m: the spline through the keys against the filtered motion, at every frame
-    float maxAng{0.f};   // degrees
+    int   before{0};
+    int   after{0};
+    float maxPos{0.f}; // m: the spline through the keys against the filtered motion, at every frame
+    float maxAng{0.f}; // degrees
     float maxCurl{0.f};
-    float rawPos{0.f};   // m: the filtered motion against the raw one (what the filter took out: the jitter)
+    float rawPos{0.f}; // m: the filtered motion against the raw one (what the filter took out: the jitter)
 };
 
 // `in` filtered and reduced to the keys a spline needs to stay within the tolerances; the events' frames, the weapon

@@ -3,16 +3,16 @@
 
 #if defined(QVR_HAVE_OPENXR) && !defined(_WIN32)
 
-#include "vr_xr_linuxgl.hpp"
+    #include "vr_xr_linuxgl.hpp"
 
-#ifndef __ANDROID__
-#include <GL/glx.h>
-#include <X11/Xlib.h>
-#include <X11/Xutil.h>
-#endif
+    #ifndef __ANDROID__
+        #include <GL/glx.h>
+        #include <X11/Xlib.h>
+        #include <X11/Xutil.h>
+    #endif
 
-#include <dlfcn.h>
-#include <stdio.h>
+    #include <dlfcn.h>
+    #include <stdio.h>
 
 namespace qvr::xrgl
 {
@@ -21,18 +21,18 @@ namespace
 {
 
 // EGL, as libEGL has it (the types and values of EGL/egl.h, which isn't included: no header or link dependency).
-using EGLint = int32_t;
-using EGLBoolean = unsigned int;
-constexpr EGLint eglConfigId = 0x3028;   // EGL_CONFIG_ID
-constexpr EGLint eglNone = 0x3038;       // EGL_NONE
-constexpr EGLint eglVendor = 0x3053;     // EGL_VENDOR
-constexpr EGLint eglVersion = 0x3054;    // EGL_VERSION
+using EGLint                    = int32_t;
+using EGLBoolean                = unsigned int;
+constexpr EGLint eglConfigId    = 0x3028; // EGL_CONFIG_ID
+constexpr EGLint eglNone        = 0x3038; // EGL_NONE
+constexpr EGLint eglVendor      = 0x3053; // EGL_VENDOR
+constexpr EGLint eglVersion     = 0x3054; // EGL_VERSION
 constexpr EGLint eglDrawSurface = 0x3059; // EGL_DRAW
 constexpr EGLint eglReadSurface = 0x305A; // EGL_READ
 
 struct Egl
 {
-    bool looked{false};
+    bool  looked{false};
     void* library{nullptr};
     void* (*getCurrentContext)(){nullptr};
     void* (*getCurrentDisplay)(){nullptr};
@@ -44,7 +44,7 @@ struct Egl
     void* getProcAddress{nullptr}; // void (*(*)(const char*))()
 };
 
-Egl egl;
+Egl  egl;
 char eglText[256];
 
 template <typename F>
@@ -56,17 +56,17 @@ void bind(F& f, const char* name)
 // libEGL's functions when the process has it loaded (SDL loads it for an EGL context; it is not loaded here).
 const Egl& eglFunctions()
 {
-    if(egl.looked)
+    if (egl.looked)
     {
         return egl;
     }
-    egl.looked = true;
+    egl.looked                    = true;
     constexpr const char* names[] = {"libEGL.so.1", "libEGL.so"};
-    for(const char* name : names)
+    for (const char* name : names)
     {
         egl.library = egl.library ? egl.library : dlopen(name, RTLD_LAZY | RTLD_NOLOAD);
     }
-    if(!egl.library)
+    if (!egl.library)
     {
         return egl;
     }
@@ -81,43 +81,43 @@ const Egl& eglFunctions()
     return egl;
 }
 
-#ifdef __ANDROID__
+    #ifdef __ANDROID__
 bool glxCurrent(Binding&, const char**)
 {
     return false; // (no GLX on Android)
 }
-#else
+    #else
 bool glxCurrent(Binding& out, const char** why)
 {
-    Display* const display = glXGetCurrentDisplay();
+    Display* const   display = glXGetCurrentDisplay();
     const GLXContext context = glXGetCurrentContext();
-    if(!display || !context)
+    if (!display || !context)
     {
         return false;
     }
-    out.api = Api::Glx;
-    out.display = display;
-    out.context = context;
+    out.api      = Api::Glx;
+    out.display  = display;
+    out.context  = context;
     out.drawable = glXGetCurrentDrawable();
     // The context's framebuffer configuration and its visual (GLX 1.3: the context's FBConfig id, looked up).
     int id = 0;
-    if(glXQueryContext(display, context, GLX_FBCONFIG_ID, &id) == Success && id)
+    if (glXQueryContext(display, context, GLX_FBCONFIG_ID, &id) == Success && id)
     {
         int screen = DefaultScreen(display);
         glXQueryContext(display, context, GLX_SCREEN, &screen);
-        const int attributes[] = {GLX_FBCONFIG_ID, id, None};
-        int count = 0;
-        GLXFBConfig* configs = glXChooseFBConfig(display, screen, attributes, &count);
-        if(configs && count > 0)
+        const int    attributes[] = {GLX_FBCONFIG_ID, id, None};
+        int          count        = 0;
+        GLXFBConfig* configs      = glXChooseFBConfig(display, screen, attributes, &count);
+        if (configs && count > 0)
         {
             out.fbConfig = configs[0];
-            if(XVisualInfo* visual = glXGetVisualFromFBConfig(display, configs[0]))
+            if (XVisualInfo* visual = glXGetVisualFromFBConfig(display, configs[0]))
             {
                 out.visualId = static_cast<uint32_t>(visual->visualid);
                 XFree(visual);
             }
         }
-        if(configs)
+        if (configs)
         {
             XFree(configs);
         }
@@ -125,34 +125,34 @@ bool glxCurrent(Binding& out, const char** why)
     *why = out.fbConfig ? "" : "the GLX context's FBConfig not found (bound without it)";
     return true;
 }
-#endif
+    #endif
 
 bool eglCurrent(Binding& out, const char** why)
 {
     const Egl& e = eglFunctions();
-    if(!e.getCurrentContext || !e.getCurrentDisplay || !e.getCurrentSurface)
+    if (!e.getCurrentContext || !e.getCurrentDisplay || !e.getCurrentSurface)
     {
         return false;
     }
     void* const context = e.getCurrentContext();
     void* const display = e.getCurrentDisplay();
-    if(!context || !display)
+    if (!context || !display)
     {
         return false;
     }
-    out.api = Api::Egl;
-    out.context = context;
+    out.api        = Api::Egl;
+    out.context    = context;
     out.eglDisplay = display;
-    out.eglDraw = e.getCurrentSurface(eglDrawSurface);
-    out.eglRead = e.getCurrentSurface(eglReadSurface);
+    out.eglDraw    = e.getCurrentSurface(eglDrawSurface);
+    out.eglRead    = e.getCurrentSurface(eglReadSurface);
     // The context's config (EGL_CONFIG_ID, looked up; none for a context made without one, EGL_KHR_no_config_context).
     EGLint id = 0;
-    if(e.queryContext && e.chooseConfig && e.queryContext(display, context, eglConfigId, &id) && id)
+    if (e.queryContext && e.chooseConfig && e.queryContext(display, context, eglConfigId, &id) && id)
     {
         const EGLint attributes[] = {eglConfigId, id, eglNone};
-        void* config = nullptr;
-        EGLint count = 0;
-        if(e.chooseConfig(display, attributes, &config, 1, &count) && count > 0)
+        void*        config       = nullptr;
+        EGLint       count        = 0;
+        if (e.chooseConfig(display, attributes, &config, 1, &count) && count > 0)
         {
             out.eglConfig = config;
         }
@@ -172,12 +172,12 @@ Binding current(const char** why)
 {
     Binding out;
     *why = "";
-    if(glxCurrent(out, why))
+    if (glxCurrent(out, why))
     {
         return out;
     }
     out = Binding{};
-    if(eglCurrent(out, why))
+    if (eglCurrent(out, why))
     {
         return out;
     }
@@ -194,29 +194,30 @@ bool same(const Binding& a, const Binding& b)
 
 bool makeCurrent(const Binding& b)
 {
-#ifndef __ANDROID__
-    if(b.api == Api::Glx)
+    #ifndef __ANDROID__
+    if (b.api == Api::Glx)
     {
-        return b.display && glXMakeCurrent(static_cast<Display*>(b.display), b.drawable, static_cast<GLXContext>(b.context));
+        return b.display &&
+               glXMakeCurrent(static_cast<Display*>(b.display), b.drawable, static_cast<GLXContext>(b.context));
     }
-#endif
+    #endif
     const Egl& e = eglFunctions();
     return b.api == Api::Egl && e.makeCurrent && e.makeCurrent(b.eglDisplay, b.eglDraw, b.eglRead, b.context);
 }
 
 void release()
 {
-#ifndef __ANDROID__
-    if(Display* const display = glXGetCurrentDisplay(); display && glXGetCurrentContext())
+    #ifndef __ANDROID__
+    if (Display* const display = glXGetCurrentDisplay(); display && glXGetCurrentContext())
     {
         glXMakeCurrent(display, None, nullptr);
         return;
     }
-#endif
+    #endif
     const Egl& e = eglFunctions();
-    if(e.getCurrentDisplay && e.makeCurrent)
+    if (e.getCurrentDisplay && e.makeCurrent)
     {
-        if(void* const display = e.getCurrentDisplay())
+        if (void* const display = e.getCurrentDisplay())
         {
             e.makeCurrent(display, nullptr, nullptr, nullptr);
         }
@@ -225,16 +226,16 @@ void release()
 
 void* proc(Api api, const char* name)
 {
-    if(api == Api::Egl)
+    if (api == Api::Egl)
     {
         void* const fn = eglGetProcAddressFn();
         return fn ? reinterpret_cast<void* (*)(const char*)>(fn)(name) : nullptr;
     }
-#ifdef __ANDROID__
+    #ifdef __ANDROID__
     return nullptr;
-#else
+    #else
     return reinterpret_cast<void*>(glXGetProcAddressARB(reinterpret_cast<const GLubyte*>(name)));
-#endif
+    #endif
 }
 
 void* eglGetProcAddressFn()
@@ -245,11 +246,11 @@ void* eglGetProcAddressFn()
 const char* eglDescription(const Binding& b)
 {
     const Egl& e = eglFunctions();
-    eglText[0] = 0;
-    if(b.api == Api::Egl && e.queryString)
+    eglText[0]   = 0;
+    if (b.api == Api::Egl && e.queryString)
     {
         const char* version = e.queryString(b.eglDisplay, eglVersion);
-        const char* vendor = e.queryString(b.eglDisplay, eglVendor);
+        const char* vendor  = e.queryString(b.eglDisplay, eglVendor);
         snprintf(eglText, sizeof(eglText), "EGL %s, %s", version ? version : "?", vendor ? vendor : "?");
     }
     return eglText;

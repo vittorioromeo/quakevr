@@ -20,7 +20,7 @@ namespace qvr::temporal
 // window's scene samples (GL_CreateFrameBuffers, VR_SceneSamples, as the window's targets are made): 1 under it (the
 // temporal filter replaces MSAA).
 [[nodiscard]] bool flatWanted();
-[[nodiscard]] int windowSamples(int samples);
+[[nodiscard]] int  windowSamples(int samples);
 
 // The window's views can collect: one view, or splitscreen's tiles (each seat's its own history: splitdlss); not
 // mixedseats' desk view beside the eyes (flat TAA and DLSS: flatWanted, dlss::active).
@@ -31,7 +31,7 @@ namespace qvr::temporal
 struct FlatViewStats
 {
     unsigned resolves = 0, resets = 0;
-    int width = 0, height = 0;
+    int      width = 0, height = 0;
 };
 [[nodiscard]] FlatViewStats flatViewStats(int seat);
 
@@ -43,8 +43,8 @@ struct FlatViewStats
 [[nodiscard]] unsigned flatTaaResolves();
 
 // VR_RenderView: once a frame before anything is drawn (the frame's slots for the models' positions), with the eye
-// targets' framebuffers (the motion target is attached to them while the eyes collect) and `size` (their allocated size,
-// at which the textures are made, and the part drawn this frame: another drawn size starts the history anew).
+// targets' framebuffers (the motion target is attached to them while the eyes collect) and `size` (their allocated
+// size, at which the textures are made, and the part drawn this frame: another drawn size starts the history anew).
 void beginFrame(unsigned sceneFbo, unsigned compositeFbo, const stereo::ViewSize& size, int samples);
 
 // Around each eye's V_RenderView.
@@ -57,14 +57,14 @@ void registerCommands();
 // scene collecting motion vectors, the draws that follow write the motion target alone (attachment 1; true) until
 // endOwnMotion. Its texels: QVR_TEMPORAL_WRITE's (vr_glsl.h).
 [[nodiscard]] bool beginOwnMotion();
-void endOwnMotion();
+void               endOwnMotion();
 
-// VR stopped (stereo::releaseTargets): the eye-sized textures freed (made again, the history anew, at their next use) and
-// the motion target detached from the eyes' framebuffers (made again: attached again next frame).
+// VR stopped (stereo::releaseTargets): the eye-sized textures freed (made again, the history anew, at their next use)
+// and the motion target detached from the eyes' framebuffers (made again: attached again next frame).
 void releaseTargets();
 
 // 4x4 column-major matrices (GL's): out = a * b; the inverse (false: singular).
-void mul4(const float* a, const float* b, float* out);
+void               mul4(const float* a, const float* b, float* out);
 [[nodiscard]] bool invert4(const float* m, float* out);
 
 } // namespace qvr::temporal

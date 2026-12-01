@@ -38,52 +38,52 @@ enum class Key : int
     Count
 };
 
-// Reads quakevr/data/props.txt into the table (every slot's values: the defaults; design review 3, archive/ROUND23.md "Props
-// as data"). No cvars: each value has a stand-in cvar_t named vr_prop_<key>_NN (NN = slot + 1) that the menus bind and
-// the config, the console and the QC reach by that name (VR_CvarStandIn, VR_StandInSet; vr_cvars.cpp).
+// Reads quakevr/data/props.txt into the table (every slot's values: the defaults; design review 3, archive/ROUND23.md
+// "Props as data"). No cvars: each value has a stand-in cvar_t named vr_prop_<key>_NN (NN = slot + 1) that the menus
+// bind and the config, the console and the QC reach by that name (VR_CvarStandIn, VR_StandInSet; vr_cvars.cpp).
 void registerCvars();
 // The stand-in named `name` (vr_prop_<key>_NN, any case), or null; `var` (a stand-in) set to `value` (false: not one);
 // every stand-in (the config's writer and its tracking: vr_cvars.cpp).
-[[nodiscard]] cvar_t* findStandIn(const char* name);
-bool setStandIn(cvar_t* var, const char* value);
+[[nodiscard]] cvar_t*          findStandIn(const char* name);
+bool                           setStandIn(cvar_t* var, const char* value);
 [[nodiscard]] za::Span<cvar_t> standIns();
-// A config saved before configVersion `fromConfigVersion` (vr_cvars.cpp migrateConfig): the slots given shipped defaults
-// since take them (vr_props.cpp shippedSlots), with the values a player chose for the model in another slot; a slot
-// another model had taken moves that model to another slot (configVersion 201).
-void takeShippedSlots(int fromConfigVersion);
+// A config saved before configVersion `fromConfigVersion` (vr_cvars.cpp migrateConfig): the slots given shipped
+// defaults since take them (vr_props.cpp shippedSlots), with the values a player chose for the model in another slot; a
+// slot another model had taken moves that model to another slot (configVersion 201).
+void              takeShippedSlots(int fromConfigVersion);
 [[nodiscard]] int slotsUsed(); // the slots holding a model's settings (vr_limits)
 
 // The slot of the model named `model` (-1: none; its keys are then their defaults).
 [[nodiscard]] int slotForModel(const char* model);
 // The same for a model, found once per model (by its pointer: resetModelCache at each map and model reload).
 [[nodiscard]] int slotForModel(const qmodel_t* model);
-void resetModelCache();
+void              resetModelCache();
 // Counts the changes to any prop setting (vr_prop_*): what was made from them (Box3D's props' mass) is looked at again
 // only when it changed.
 [[nodiscard]] unsigned settingsGeneration();
 
 // A key of a slot (slot -1: the key's default).
-[[nodiscard]] float value(int slot, Key key);
-[[nodiscard]] float valueFor(const char* model, Key key);
-[[nodiscard]] float valueFor(const qmodel_t* model, Key key);
+[[nodiscard]] float   value(int slot, Key key);
+[[nodiscard]] float   valueFor(const char* model, Key key);
+[[nodiscard]] float   valueFor(const qmodel_t* model, Key key);
 [[nodiscard]] cvar_t* cvar(int slot, Key key);
 
 // A prop's Size (round 21, "Prop size"): its model drawn, its Box3D body and its drawn box scaled about its origin by
 // this, and its lengths (lengthKey) with it. size: the slot's (1 for none), within 0.05..10, times its model's own
-// (Quake's grenades: vr_grenade_scale; the rocket in flight: vr_rocket_scale; also without a slot). drawnSize: the model's, as
-// everything drawn or made from its drawn shape takes it (vr_render.cpp, vr_held.cpp's DrawnTransform, vr_box3d.cpp):
-// 1 unless on Quake VR's protocol (as weapons::modelTransform), or not a brush or alias model.
+// (Quake's grenades: vr_grenade_scale; the rocket in flight: vr_rocket_scale; also without a slot). drawnSize: the
+// model's, as everything drawn or made from its drawn shape takes it (vr_render.cpp, vr_held.cpp's DrawnTransform,
+// vr_box3d.cpp): 1 unless on Quake VR's protocol (as weapons::modelTransform), or not a brush or alias model.
 [[nodiscard]] float size(int slot);
 [[nodiscard]] float drawnSize(const qmodel_t* model);
 // Centre of Mass, Tip, Butt, Handle From and To: lengths in its model's axes, which grow with its Size (scaledValue).
-[[nodiscard]] bool lengthKey(Key key);
+[[nodiscard]] bool  lengthKey(Key key);
 [[nodiscard]] float scaledValue(int slot, Key key); // value(), times size(slot) for a lengthKey
-[[nodiscard]] Key keyByName(const char* name); // Key::Count if none
+[[nodiscard]] Key   keyByName(const char* name);    // Key::Count if none
 
 // The model's slot, a free one given to it if it has none (-1: the table is full). The menu edits a prop through it.
 [[nodiscard]] int claimSlot(const char* model);
-// Each menu page resets and prints its own (Part): Held Object Weights the weight's keys (weightKey), Held Object Offsets
-// the others.
+// Each menu page resets and prints its own (Part): Held Object Weights the weight's keys (weightKey), Held Object
+// Offsets the others.
 enum class Part
 {
     All,
@@ -91,7 +91,7 @@ enum class Part
     Weights,
 };
 [[nodiscard]] bool weightKey(Key key); // Mass, Inertia, Com*, Throw, the spring's multipliers, the damage multipliers
-void resetSlotToDefaults(int slot, Part part = Part::All);
+void               resetSlotToDefaults(int slot, Part part = Part::All);
 void printSlot(int slot, Part part = Part::All); // the settings that differ from the defaults, as props.txt lines
 // vr_prop_dump: the slots holding a model, how many values each has changed; vr_prop_dump <slot> ... | all: every value
 // of those slots, and its default (props.txt's).
@@ -102,8 +102,8 @@ void heads_f(); // vr_prop_heads: each monster head's slot, its Mass setting and
 // weapon; armour; a backpack; flesh: gibs and heads). Box3D's (vr_box3d.cpp) for its props, and the estimate below.
 [[nodiscard]] float density(const qmodel_t* model, bool weaponLike);
 
-// Stone's density (kg/m^3) for the rocks and bricks lying about (vr_debris.cpp: progs/vr_rock*.mdl, vr_brick*.mdl), 0 for
-// anything else. Their mass is left estimated (no Mass setting): a bigger piece weighs more.
+// Stone's density (kg/m^3) for the rocks and bricks lying about (vr_debris.cpp: progs/vr_rock*.mdl, vr_brick*.mdl), 0
+// for anything else. Their mass is left estimated (no Mass setting): a bigger piece weighs more.
 [[nodiscard]] float stoneDensity(const qmodel_t* model);
 
 // A model's mass (kg) estimated from its drawn box (units, its size) and what it is made of, when neither Box3D (a

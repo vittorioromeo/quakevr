@@ -1,12 +1,12 @@
 #pragma once
 
-// NVIDIA DLSS Frame Generation in flat-screen play (vr_flat_dlss_fg: Off, 2x, 3x, 4x; docs/vr-port/TEMPORAL.md 9b): NGX's
-// DLSS-G on the D3D12 bridge (vr_d3dbridge.cpp), fed DLSS's depth and motion vectors (vr_dlss.cpp), the finished frame
-// and a HUD-less copy of it (taken before the 2D pass), and presented from the bridge's present thread: the generated
-// frame(s) at once, the real one evenly spaced after them. NVIDIA Reflex is forced on while it runs (vr_reflex.cpp), its
-// frame cap still the real frames' (the presents at the cap x the multiplier). Paused (the real frames alone) while a menu, the console
-// or a loading screen shows, or DLSS didn't draw the frame. Not in VR. The frame loop's hooks: VR_FrameGenHudless
-// (gl_screen.c, before the 2D pass) and VR_ReflexPresent's call of present().
+// NVIDIA DLSS Frame Generation in flat-screen play (vr_flat_dlss_fg: Off, 2x, 3x, 4x; docs/vr-port/TEMPORAL.md 9b):
+// NGX's DLSS-G on the D3D12 bridge (vr_d3dbridge.cpp), fed DLSS's depth and motion vectors (vr_dlss.cpp), the finished
+// frame and a HUD-less copy of it (taken before the 2D pass), and presented from the bridge's present thread: the
+// generated frame(s) at once, the real one evenly spaced after them. NVIDIA Reflex is forced on while it runs
+// (vr_reflex.cpp), its frame cap still the real frames' (the presents at the cap x the multiplier). Paused (the real
+// frames alone) while a menu, the console or a loading screen shows, or DLSS didn't draw the frame. Not in VR. The
+// frame loop's hooks: VR_FrameGenHudless (gl_screen.c, before the 2D pass) and VR_ReflexPresent's call of present().
 namespace qvr::dlssfg
 {
 

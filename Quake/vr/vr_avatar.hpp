@@ -58,12 +58,15 @@ void restShoulders(const hands::State& s, glm::vec3 out[2]);
 struct SlideOff
 {
     explicit SlideOff(bool on);
-    ~SlideOff() { end(); }
+    ~SlideOff()
+    {
+        end();
+    }
     void end(); // the slide back in, before the scope's end
-    SlideOff(const SlideOff&) = delete;
+    SlideOff(const SlideOff&)            = delete;
     SlideOff& operator=(const SlideOff&) = delete;
 
-    bool on{false};
+    bool  on{false};
     float sliding{0.f};
     float angle{0.f};
     float gaitAmount{0.f}; // (the walk's share: the trunk still, as crouched still)
@@ -71,8 +74,8 @@ struct SlideOff
 // Any of the slide in the body's pose now (sliding, or easing out of it).
 [[nodiscard]] bool slideIn();
 
-// The crouched pose's share (vr_body_crouch_*; archive/ROUND21.md, "Crouched pose"): vr_body_crouch_pose_strength times the
-// crouch's depth (0 standing, 1 the pelvis at squatting height; vr_body_crouch_preview, 0..1, instead) to the power
+// The crouched pose's share (vr_body_crouch_*; archive/ROUND21.md, "Crouched pose"): vr_body_crouch_pose_strength times
+// the crouch's depth (0 standing, 1 the pelvis at squatting height; vr_body_crouch_preview, 0..1, instead) to the power
 // vr_body_crouch_pose_curve. crouchPoseShare(s) solves the torso for it.
 [[nodiscard]] float crouchPoseWeight(float depth);
 [[nodiscard]] float crouchPoseShare(const hands::State& s);
@@ -98,12 +101,12 @@ void armBones(float& upper, float& fore);
 // chest's frame (forward, left, up; real metres from the chest joint).
 struct ShoulderModel
 {
-    float scale{1.f};      // the body's scale (eye height / the models')
-    glm::vec3 offset{0.f}; // bodycal::shoulderOffset(): back, up, out (metres of the model)
-    float armLength{0.55f}; // the upper arm and forearm (real metres)
-    float upDegrees{25.f};  // bodycal::shoulderRise()
-    float forwardDegrees{20.f}; // bodycal::shoulderSwing()
-    bool calibrated{true};      // the calibrated arms' continuous rise
+    float     scale{1.f};           // the body's scale (eye height / the models')
+    glm::vec3 offset{0.f};          // bodycal::shoulderOffset(): back, up, out (metres of the model)
+    float     armLength{0.55f};     // the upper arm and forearm (real metres)
+    float     upDegrees{25.f};      // bodycal::shoulderRise()
+    float     forwardDegrees{20.f}; // bodycal::shoulderSwing()
+    bool      calibrated{true};     // the calibrated arms' continuous rise
 };
 // The shoulder joint of `side` (0 the body's left, 1 its right) with the drawn wrist at `wrist` (the chest's frame).
 [[nodiscard]] glm::vec3 shoulderInChest(int side, const glm::vec3& wrist, const ShoulderModel& m);
@@ -121,8 +124,8 @@ struct ThighMotion
     glm::vec3 joint{0.f};
     glm::vec3 down{0.f, 0.f, -1.f};
     glm::mat3 turn{1.f};
-    // Sliding's share (flat-screen play): the hips' holsters ride the legs out in front along the floor, the belt's gear
-    // (the ammo pouch, on both thighs) does not: it stays on the belt, `turn` times 1 - this.
+    // Sliding's share (flat-screen play): the hips' holsters ride the legs out in front along the floor, the belt's
+    // gear (the ammo pouch, on both thighs) does not: it stays on the belt, `turn` times 1 - this.
     float sliding{0.f};
 };
 
@@ -198,13 +201,13 @@ struct ForearmFrame
     glm::vec3 point{0.f};
     glm::mat3 axes{1.f};
     glm::mat3 hand{1.f};
-    float length{0.f}; // the forearm's, elbow to wrist (world units)
+    float     length{0.f}; // the forearm's, elbow to wrist (world units)
 };
 [[nodiscard]] bool forearmFrame(int hand, float along, ForearmFrame& out);
 
-// A hand drawn on a blade stuck in a body (STAT_QVR_EMBED*): its arm may stretch to vr_embed_arm_stretch (eased in and back over
-// vr_embed_arm_stretch_ease); how far (cm) the drawn wrist is past that, as last solved (0: within it, or no blade). QC lets go past
-// vr_embed_arm_letgo (.vr_embed_armgap).
+// A hand drawn on a blade stuck in a body (STAT_QVR_EMBED*): its arm may stretch to vr_embed_arm_stretch (eased in and
+// back over vr_embed_arm_stretch_ease); how far (cm) the drawn wrist is past that, as last solved (0: within it, or no
+// blade). QC lets go past vr_embed_arm_letgo (.vr_embed_armgap).
 [[nodiscard]] float embedArmGapCm(int hand);
 // The same signed (embedhold2): cm the drawn wrist is past the most its arm reaches now (the stretch it may take, the shoulder's
 // reach), negative while within it (the reach it has left). QC flat play's VR_Embed_FlatGap (.vr_embed_armpast).
@@ -214,8 +217,8 @@ void embedArmPastFrom(int hand, glm::vec3& seen, glm::vec3& eye);
 // Flat play (embedhold2/embedholdfix): the shoulder of `hand` now (its last solve's place from the eye in player-yaw-local axes,
 // rotated to current yaw at `eye`) and the most the wrist may be from it on the arm (units); false: not solved yet.
 [[nodiscard]] bool embedReachNow(int hand, const glm::vec3& eye, glm::vec3& shoulder, float& most);
-// The stretch the arm of `hand` took to reach its drawn wrist, as last solved: 1 none, up to vr_body_arm_stretch (or the
-// blade's, or a flat spear thrust's vr_flat_thrust_arm_stretch).
+// The stretch the arm of `hand` took to reach its drawn wrist, as last solved: 1 none, up to vr_body_arm_stretch (or
+// the blade's, or a flat spear thrust's vr_flat_thrust_arm_stretch).
 [[nodiscard]] float armStretched(int hand);
 // (mantleanim) The arm of `hand`'s upper arm and forearm, unstretched (world units), as last solved for your own body;
 // false: not solved yet.
@@ -228,18 +231,18 @@ void embedArmPastFrom(int hand, glm::vec3& seen, glm::vec3& eye);
 // what is fitted to the body: the factors are 1 for the athletic build, and multiply the engine's athletic numbers.
 struct BuildShape
 {
-    float muscle;    // the arms' muscularity m (forearms 1.08 m, wrists 1 + 0.3 (m - 1)): 0.9, 1.2, 1.5, 0.9
-    float torso;     // the chest's and thighs' scale, 1 + 0.35 (m - 1) (the feminine build: 1, its chest below)
-    float chestWide; // the chest's half width at the upper holsters against 0.19 torso m (feminine: 0.155 m)
-    float capSide;   // the chest's two self-contact capsules' distance apart against the others' (feminine: closer)
-    float limbs;     // the arms' girth against the athletic build's (blood running down them)
-    float belt;      // the belt's depth against the athletic build's (the flashlight's clip)
-    float pauldron;  // the pauldrons' size against the athletic build's
+    float       muscle;    // the arms' muscularity m (forearms 1.08 m, wrists 1 + 0.3 (m - 1)): 0.9, 1.2, 1.5, 0.9
+    float       torso;     // the chest's and thighs' scale, 1 + 0.35 (m - 1) (the feminine build: 1, its chest below)
+    float       chestWide; // the chest's half width at the upper holsters against 0.19 torso m (feminine: 0.155 m)
+    float       capSide; // the chest's two self-contact capsules' distance apart against the others' (feminine: closer)
+    float       limbs;   // the arms' girth against the athletic build's (blood running down them)
+    float       belt;    // the belt's depth against the athletic build's (the flashlight's clip)
+    float       pauldron; // the pauldrons' size against the athletic build's
     const char* model;
     const char* bareModel; // vr_body_bracers 0
 };
-inline constexpr int bodyBuilds = 4;
-[[nodiscard]] int bodyBuild(); // vr_body_build, 0 .. bodyBuilds - 1
+inline constexpr int            bodyBuilds = 4;
+[[nodiscard]] int               bodyBuild(); // vr_body_build, 0 .. bodyBuilds - 1
 [[nodiscard]] const BuildShape& buildShape(int build);
 
 // The forearm's girth `along` it (0 the elbow, 1 the wrist) for a body build (bodyBuild(), buildShape's muscle): the
@@ -264,7 +267,7 @@ struct Shoulder
     glm::vec3 joint{0.f};
     glm::quat clavicle{1.f, 0.f, 0.f, 0.f};
     glm::quat upperArm{1.f, 0.f, 0.f, 0.f};
-    float m2w{1.f};
+    float     m2w{1.f};
 };
 [[nodiscard]] bool shoulder(int side, Shoulder& out);
 
@@ -274,11 +277,11 @@ struct Shoulder
 // body's, posed this frame). `m2w`: world units per metre of the modelled body. False when the body is not posed.
 struct Skeleton
 {
-    float m2w{1.f};
+    float     m2w{1.f};
     glm::vec3 shoulder[2]{glm::vec3{0.f}, glm::vec3{0.f}};
     glm::vec3 elbow[2]{glm::vec3{0.f}, glm::vec3{0.f}};
     glm::vec3 wrist[2]{glm::vec3{0.f}, glm::vec3{0.f}};
-    bool legs{false};
+    bool      legs{false};
     glm::vec3 hip[2]{glm::vec3{0.f}, glm::vec3{0.f}};
     glm::vec3 knee[2]{glm::vec3{0.f}, glm::vec3{0.f}};
     glm::vec3 ankle[2]{glm::vec3{0.f}, glm::vec3{0.f}};
@@ -286,9 +289,9 @@ struct Skeleton
     float sole[2]{0.f, 0.f};                          // the ankle's height over the sole, world units
     unsigned steps[2]{0u, 0u}; // each foot's touchdowns so far: the walk's swings ending, the standing steps (counting up)
     glm::vec3 head{0.f};       // the head it was posed under (hands::State::head)
-    glm::vec3 headJoint{0.f};  // the head bone as posed (the skull's base)
-    glm::vec3 headEye{0.f};    // the drawn head's eyes, seen from outside (the head bone turned: vr_body_eye_forward / _up)
-    glm::vec3 pelvis{0.f};     // the pelvis as posed
+    glm::vec3 headJoint{0.f}; // the head bone as posed (the skull's base)
+    glm::vec3 headEye{0.f}; // the drawn head's eyes, seen from outside (the head bone turned: vr_body_eye_forward / _up)
+    glm::vec3 pelvis{0.f};  // the pelvis as posed
     Frame pelvisFrame, chestFrame; // the pelvis's and the chest's bones as posed (Torso's: what carries the holsters)
     Frame headFrame;               // the head bone as posed (the hit shape's head: vr_playerhit.cpp)
 };
@@ -300,42 +303,43 @@ struct Skeleton
 // from its rest pose; each rest direction its bone's in that pose (the body's bones are turned from their bind to it).
 struct DollPose
 {
-    glm::vec3 pelvis{0.f}, waist{0.f}, neck{0.f}, head{0.f}; // the pelvis's middle, the chest's and the head's joints, the head's middle
+    glm::vec3 pelvis{0.f}, waist{0.f}, neck{0.f},
+        head{0.f}; // the pelvis's middle, the chest's and the head's joints, the head's middle
     glm::quat pelvisRot{1.f, 0.f, 0.f, 0.f}, chestRot{1.f, 0.f, 0.f, 0.f}, headRot{1.f, 0.f, 0.f, 0.f};
     glm::vec3 pelvisRest{0.f, 0.f, 1.f}, chestRest{0.f, 0.f, 1.f}, headRest{0.f, 0.f, 1.f};
-    glm::vec3 hip[2]{}, knee[2]{}, ankle[2]{};        // [0] left, [1] right
+    glm::vec3 hip[2]{}, knee[2]{}, ankle[2]{}; // [0] left, [1] right
     glm::quat shinRot[2]{glm::quat{1.f, 0.f, 0.f, 0.f}, glm::quat{1.f, 0.f, 0.f, 0.f}};
     glm::vec3 shinRest[2]{glm::vec3{0.f, 0.f, -1.f}, glm::vec3{0.f, 0.f, -1.f}};
-    bool hideHead{false}; // the death view in its head (Immersive): drawn headless
+    bool      hideHead{false}; // the death view in its head (Immersive): drawn headless
 };
 
 // Another player's body (MP_PLAN.md, B2d; vr_mpavatar.cpp draws them): posed by pose()'s own code from his avatar (his
-// head, the hands as his client drew them), sized by his calibration, with its own motion (feet, gait, the arms' easing)
-// kept per player. What pose() reads of the local player is his instead:
+// head, the hands as his client drew them), sized by his calibration, with its own motion (feet, gait, the arms'
+// easing) kept per player. What pose() reads of the local player is his instead:
 struct Subject
 {
-    float metresToUnits{units::perMetre};   // his world scale's (units::metresToUnits)
-    float eyeHeight{units::modelEyeHeight}; // metres (units::eyeHeight: his Height)
-    float armLength{1.f};                   // his vr_body_arm_length
-    bodycal::Arms arms{bodycal::defaultArms()}; // his arms' measurements, tweaks and shoulders (his calibration's)
-    glm::vec3 velocity{0.f};                // his entity's, world units a second
-    bool onGround{true};
-    bool lying{false};                      // the server has him lying down (his lying box: vr_prone)
-    bool sliding{false};                    // the server has him sliding (slide::onServer: the slide pose)
-    int waterlevel{0};                      // Quake's, the server's (3: under; swimming off the ground)
-    bool holds[2]{};                        // [0] off hand, [1] main: holds a ledge (the server's: climb::serverHold)
-    glm::vec3 holdAt[2]{};                  // ... where (world), and the way out from its face (horizontal)
-    glm::vec3 holdOut[2]{};
-    int player{0};                          // his entity (a listen host's foothold traces pass his own box by)
-    bool seated{false};                     // he plays seated (posed as his own seated body: no leg fit; B6b)
-    const DollPose* doll{nullptr};          // his dead body: the trunk, head and legs the doll's, the arms to the hands
-    // adspose: a flat-screen player's gun with a sight line as drawn here (world): its rear and front sights and the hand
-    // holding it (HAND_OFF: the left). solveTorso puts his drawn eyes behind the rear sight while he is on it, the cheek on
-    // the stock (vr_flat_seen_ads). `sight` false: none (a headset player's body is never posed so).
+    float           metresToUnits{units::perMetre};   // his world scale's (units::metresToUnits)
+    float           eyeHeight{units::modelEyeHeight}; // metres (units::eyeHeight: his Height)
+    float           armLength{1.f};                   // his vr_body_arm_length
+    bodycal::Arms   arms{bodycal::defaultArms()}; // his arms' measurements, tweaks and shoulders (his calibration's)
+    glm::vec3       velocity{0.f};                // his entity's, world units a second
+    bool            onGround{true};
+    bool            lying{false};   // the server has him lying down (his lying box: vr_prone)
+    bool            sliding{false}; // the server has him sliding (slide::onServer: the slide pose)
+    int             waterlevel{0};  // Quake's, the server's (3: under; swimming off the ground)
+    bool            holds[2]{};     // [0] off hand, [1] main: holds a ledge (the server's: climb::serverHold)
+    glm::vec3       holdAt[2]{};    // ... where (world), and the way out from its face (horizontal)
+    glm::vec3       holdOut[2]{};
+    int             player{0};     // his entity (a listen host's foothold traces pass his own box by)
+    bool            seated{false}; // he plays seated (posed as his own seated body: no leg fit; B6b)
+    const DollPose* doll{nullptr}; // his dead body: the trunk, head and legs the doll's, the arms to the hands
+    // adspose: a flat-screen player's gun with a sight line as drawn here (world): its rear and front sights and the
+    // hand holding it (HAND_OFF: the left). solveTorso puts his drawn eyes behind the rear sight while he is on it, the
+    // cheek on the stock (vr_flat_seen_ads). `sight` false: none (a headset player's body is never posed so).
     bool flat{false}; // a flat-screen player: his drawn eyes off the head he sends as his view's (flatplay::neckTurn)
     bool sight{false};
     glm::vec3 sightRear{0.f}, sightFront{0.f};
-    int sightHand{1}; // (HAND_MAIN: the right)
+    int       sightHand{1}; // (HAND_MAIN: the right)
 };
 // The keys of the other bodies' state (poseOther and the lookups below): a player's entity (1 .. MAX_SCOREBOARD), or a
 // doll slot past them (otherKeys - dollSlots .. otherKeys - 1): a dead player's body drawn as his while his living copy
@@ -348,12 +352,16 @@ void forgetOther(int key);
 // as the server has him (Subject::lying, waterlevel, onGround: the body's pitch; Subject::holds: the trunk hanging under
 // the head, the feet on footholds -- found on a listen host, hanging on a client of another server, which has no world to
 // trace: MP_PLAN.md, B5c). His arms are his calibration's (Subject::arms: measured, tweaked, shoulders).
-glm::vec3 poseOther(int player, const Subject& who, const hands::State& s, qmodel_t* model, const entity_t* ent,
-    const HandPose handPoses[2]);
+glm::vec3 poseOther(int                 player,
+                    const Subject&      who,
+                    const hands::State& s,
+                    qmodel_t*           model,
+                    const entity_t*     ent,
+                    const HandPose      handPoses[2]);
 // Player `player`'s body as posed this frame (false: not posed this frame), and its shoulders (the pauldrons).
 [[nodiscard]] bool otherSkeleton(int player, Skeleton& out);
-// The same as seat `seatIndex` (0..3) posed it, this frame or the last, whichever seat runs now (the tests: seat 1's view of
-// seat 2's player, vr_flatcrouchads_test seat).
+// The same as seat `seatIndex` (0..3) posed it, this frame or the last, whichever seat runs now (the tests: seat 1's
+// view of seat 2's player, vr_flatcrouchads_test seat).
 [[nodiscard]] bool seatOtherSkeleton(int seatIndex, int player, Skeleton& out);
 // Player `player`'s body's pitch as posed this frame (degrees forward; lying: 0 .. 1 how far laid down; sliding: 0 .. 1
 // its slide pose's share), false: not posed. ownPitch: your own body's, as last posed.
@@ -365,17 +373,17 @@ glm::vec3 poseOther(int player, const Subject& who, const hands::State& s, qmode
 // (their swing with the walk, their crawl lying down: vr_flatplay.cpp armSwing, crawlPose).
 struct GaitNow
 {
-    float phase{0.f};      // radians, the walk's cycle (two steps): the left foot ahead at 0, the right at pi
-    float walk{0.f};       // 0 .. 1: how far it walks (eased), less what lying down, sliding, swimming and climbing take
-    float run{0.f};        // 0 a slow walk .. 1 a full run
-    float forward{1.f};    // the walk's way along the body's facing: 1 forwards, -1 backwards, 0 sideways
+    float phase{0.f};   // radians, the walk's cycle (two steps): the left foot ahead at 0, the right at pi
+    float walk{0.f};    // 0 .. 1: how far it walks (eased), less what lying down, sliding, swimming and climbing take
+    float run{0.f};     // 0 a slow walk .. 1 a full run
+    float forward{1.f}; // the walk's way along the body's facing: 1 forwards, -1 backwards, 0 sideways
     float crawlPhase{0.f}; // radians, lying down: the crawl's cycle: the left leg drawn up at 0, the right at pi
     float crawl{0.f};      // 0 .. 1: how far it crawls (eased; lying down and moving)
-    float crawling{0.f};   // crawl2: the same whatever vr_flat_crawl draws (VR's too): the crawl's slides (vr_playersteps.cpp)
+    float crawling{0.f}; // crawl2: the same whatever vr_flat_crawl draws (VR's too): the crawl's slides (vr_playersteps.cpp)
 };
 [[nodiscard]] GaitNow ownGait();
-// Player `player`'s body's climbing as posed this frame or the last (0 .. 1: the hanging trunk's and the feet's weight),
-// false: not posed.
+// Player `player`'s body's climbing as posed this frame or the last (0 .. 1: the hanging trunk's and the feet's
+// weight), false: not posed.
 [[nodiscard]] bool otherClimb(int player, float& weight);
 [[nodiscard]] bool otherShoulder(int player, int side, Shoulder& out);
 // The same body carried by the head's move since it was posed, to under `head` (this frame's hands::State::head): for
@@ -388,8 +396,11 @@ struct GaitNow
 // test (vr_flat_sweep): the vertices, three indices a triangle, and per triangle its part: 0 the torso and legs, 1 the neck and
 // head, 2 an arm or hand. Costs a walk of the whole mesh. False when the body is not posed. `withHead`: the neck and head as
 // the model has them (as seen from outside: the mirror, the shadows); `st`: each vertex's texture coordinates too.
-[[nodiscard]] bool posedMesh(za::Vector<glm::vec3>& verts, za::Vector<unsigned>& tris, za::Vector<unsigned char>& parts,
-    bool withHead = false, za::Vector<glm::vec2>* st = nullptr);
+[[nodiscard]] bool posedMesh(za::Vector<glm::vec3>&     verts,
+                             za::Vector<unsigned>&      tris,
+                             za::Vector<unsigned char>& parts,
+                             bool                       withHead = false,
+                             za::Vector<glm::vec2>*     st       = nullptr);
 // A point on the drawn body as posed now: vertices `vert` (numbered as posedMesh numbers them) skinned and blended by `bary`
 // (world units): three vertices' walk, not the mesh's, for your own wounds' blood (vr_playergore.cpp). False when not posed.
 [[nodiscard]] bool posedPoint(const unsigned vert[3], const glm::vec3& bary, glm::vec3& at);
@@ -402,16 +413,16 @@ void hide();
 // The body being drawn (null: none this frame), and its skinning matrices with the head as the model has it (model bone
 // order; world = its origin + these; null: none). What's on it in the world: the plates' debris (agarmor::plateWhere).
 [[nodiscard]] const entity_t* posedEntity();
-[[nodiscard]] const float* skinWithHead();
+[[nodiscard]] const float*    skinWithHead();
 
 // The walk as the legs draw it now (vr_playersteps.cpp).
 struct WalkState
 {
-    bool onFeet{false};              // on the ground on their own feet: not in the air, swimming or climbing
-    bool walking{false};             // the walk is drawn (its touchdowns, not the standing steps')
-    bool planted[2]{false, false};   // each foot in the part of its cycle where it stands on the ground
-    float stride{0.f};               // metres of the body
-    glm::vec3 dir{1.f, 0.f, 0.f};    // the way it walks
+    bool      onFeet{false};            // on the ground on their own feet: not in the air, swimming or climbing
+    bool      walking{false};           // the walk is drawn (its touchdowns, not the standing steps')
+    bool      planted[2]{false, false}; // each foot in the part of its cycle where it stands on the ground
+    float     stride{0.f};              // metres of the body
+    glm::vec3 dir{1.f, 0.f, 0.f};       // the way it walks
 };
 [[nodiscard]] WalkState walkState();
 
@@ -419,8 +430,8 @@ struct WalkState
 [[nodiscard]] float legsMetreUnits();
 
 // A person's step length at a speed (metres of the body, metres a second of the body): a walk's 0.7 m at 1.4 m/s to a
-// sprint's 2.2 m (Quake's run is a sprint's). The bloody footprints' steps; below a full run the walk's legs' steps fall
-// off as this cadence does, as far as vr_body_step_run says.
+// sprint's 2.2 m (Quake's run is a sprint's). The bloody footprints' steps; below a full run the walk's legs' steps
+// fall off as this cadence does, as far as vr_body_step_run says.
 [[nodiscard]] float personStep(float speed);
 
 // Registers vr_body_pitch (the body's pitch now: the swimming tilt) and vr_body_pitch_test (its self-test):

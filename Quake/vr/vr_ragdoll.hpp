@@ -46,46 +46,46 @@ enum class Joint : za::U8
 
 struct Bone
 {
-    char name[16]{};
+    char                name[16]{};
     modelmeta::BoneRole role{modelmeta::BoneRole::Other};
-    int parent{-1};
-    Joint joint{Joint::Root};
+    int                 parent{-1};
+    Joint               joint{Joint::Root};
     // In the rest pose's model space (units): the joint with the parent (the root: its middle) and the far end.
     glm::vec3 pivot{0.f}, end{0.f};
     glm::vec3 hinge{0.f, 1.f, 0.f}; // Hinge: its axis, bending it turns the bone that way (rest space)
-    float cone{0.f}, twist{0.f};    // Ball: the cone's half angle about the bone's rest direction, the twist either way (rad)
-    float lower{0.f}, upper{0.f};   // Hinge: its range from the rest pose (rad)
-    float capsule{0.f};             // a capsule from the pivot to the end of this radius (units) besides its hull; 0: none
-    za::Vector<glm::vec3> points;   // its vertices in the rest pose, each place once (its hull's)
+    float cone{0.f}, twist{0.f}; // Ball: the cone's half angle about the bone's rest direction, the twist either way (rad)
+    float lower{0.f}, upper{0.f}; // Hinge: its range from the rest pose (rad)
+    float capsule{0.f}; // a capsule from the pivot to the end of this radius (units) besides its hull; 0: none
+    za::Vector<glm::vec3> points; // its vertices in the rest pose, each place once (its hull's)
     // The authored rig's joints (Rig::authored; vr_rig2.cpp): the joint's frame in the parent's rest space (frameA: a
     // ball's swing cone about its z, round its middle; a hinge's axis) and in its own (frameB), unlike the derived rigs'
     // one frame for both (ragpose::jointFrame); a ball's cone an ellipse, `cone` toward frameA's x, `coneY` toward its y.
-    bool framed{false};
+    bool      framed{false};
     glm::quat frameA{1.f, 0.f, 0.f, 0.f}, frameB{1.f, 0.f, 0.f, 0.f};
-    float coneY{0.f};
+    float     coneY{0.f};
 };
 
 // A vertex's bones and weights (the authored rig's blended skin: up to 4, summing to 1, the heaviest first).
 struct VertWeights
 {
-    int n{0};
+    int    n{0};
     za::U8 bone[4]{};
-    float w[4]{};
+    float  w[4]{};
 };
 
 struct Rig
 {
-    const qmodel_t* model{nullptr};
-    int numBones{0};
-    Bone bones[maxBones];
-    int numVerts{0};                // the .mdl's (hdr->numverts)
-    za::Vector<za::U8> vertBone;   // each .mdl vertex's bone
-    za::Vector<za::U32> triBones;  // the bones (bits) a triangle's corners are on, each set once: a limb cut of some bones
-                                    // has triangles of its own only if one of these lies within them (vr_limbmodel.cpp)
-    int numPoses{0};
-    za::Vector<glm::quat> poseRot;  // [pose * numBones + bone]: rest -> pose (model space, units)
+    const qmodel_t*    model{nullptr};
+    int                numBones{0};
+    Bone               bones[maxBones];
+    int                numVerts{0}; // the .mdl's (hdr->numverts)
+    za::Vector<za::U8> vertBone;    // each .mdl vertex's bone
+    za::Vector<za::U32> triBones; // the bones (bits) a triangle's corners are on, each set once: a limb cut of some bones
+                                  // has triangles of its own only if one of these lies within them (vr_limbmodel.cpp)
+    int                   numPoses{0};
+    za::Vector<glm::quat> poseRot; // [pose * numBones + bone]: rest -> pose (model space, units)
     za::Vector<glm::vec3> posePos;
-    za::Vector<za::U8> poseHidden; // [pose * numBones + bone]: all its vertices at one point in that pose
+    za::Vector<za::U8>    poseHidden; // [pose * numBones + bone]: all its vertices at one point in that pose
     // The bone named "head" (its pivot the neck; the bones on it go with it when he is beheaded: archive/ROUND21.md,
     // "Decapitation"); -1 none.
     int head{-1};
@@ -98,17 +98,17 @@ struct Rig
     // in the rest pose: the death fury's left sword and the zombie knight's blade hang by its hip there).
     bool looseInHands{false};
     // How the derivation went (vr_ragdoll_info).
-    float clusterRms{0.f}, boneRms{0.f};
+    float  clusterRms{0.f}, boneRms{0.f};
     double deriveMs{0.0};
     // made from the authored rig (quakevr/rigs/<model>.rig2.txt; vr_rig2.cpp), its bones the authored rig's
     // in its order (its "weapon" a loose bone), each vertex on up to 4 (`weights`, by .mdl vertex; `vertBone` the
     // heaviest), drawn with its "<model>#rig2" skinned copy; the frames' fits to the weighted vertices.
-    bool authored{false};
+    bool                    authored{false};
     za::Vector<VertWeights> weights;
 };
 
-// rig2::latch (a rig file reloaded): the rigs made from the authored rigs handed out no more (kept: ragdolls point to them),
-// made again from the files when next asked for.
+// rig2::latch (a rig file reloaded): the rigs made from the authored rigs handed out no more (kept: ragdolls point to
+// them), made again from the files when next asked for.
 void retireAuthored();
 
 // A body's own proportions on an authored rig (a dead player's: his arms and shoulders as his avatar is drawn;
@@ -117,12 +117,12 @@ void retireAuthored();
 // along the clavicle).
 struct Proportions
 {
-    float upper{1.f}, fore{1.f};
+    float     upper{1.f}, fore{1.f};
     glm::vec3 shoulder{0.f};
 };
-// `rig` in proportions `p`: a copy made once for each (rounded) set and kept like the rigs (ragdolls point to it); `rig`
-// itself for the model's own proportions, a rig that is not authored, or one without the arms' bones by their names
-// (clavicle_l, upperarm_l, forearm_l, hand_l and the _r ones).
+// `rig` in proportions `p`: a copy made once for each (rounded) set and kept like the rigs (ragdolls point to it);
+// `rig` itself for the model's own proportions, a rig that is not authored, or one without the arms' bones by their
+// names (clavicle_l, upperarm_l, forearm_l, hand_l and the _r ones).
 [[nodiscard]] const Rig* proportioned(const Rig* rig, const Proportions& p);
 
 // Whether `model` has a seed table (the grunt's; vr_ragdoll 1): cheap, by its name.
@@ -154,8 +154,8 @@ void bonePose(const Rig& rig, int pose, int b, glm::quat& rot, glm::vec3& pos);
 // The bones cut off with the head (Rig::head and the bones on it: a rottweiler's jaw), a bit each; 0 if it has none.
 [[nodiscard]] za::U32 headBones(const Rig& rig);
 
-// Limb gore (archive/ROUND21.md, "Limb gore"): whether bone `b` is a joint a cut takes off: a Ball or Hinge joint that is not
-// the torso (the root, "chest"); never a loose piece (the grunt's shotgun). The head is one (Decapitation's).
+// Limb gore (archive/ROUND21.md, "Limb gore"): whether bone `b` is a joint a cut takes off: a Ball or Hinge joint that
+// is not the torso (the root, "chest"); never a loose piece (the grunt's shotgun). The head is one (Decapitation's).
 [[nodiscard]] bool limbJoint(const Rig& rig, int b);
 
 // The bones a cut at `b` takes off: `b` and every bone on it (bits; a parent comes before its children).
@@ -187,48 +187,56 @@ void bonePose(const Rig& rig, int pose, int b, glm::quat& rot, glm::vec3& pos);
 // The last frame of the death animation `frame` belongs to; -1 not a death frame.
 [[nodiscard]] int deathEnd(const Rig& rig, int frame);
 
-// The server's ragdolls as the client draws them (a listen server's: vr_box3d.cpp publishes after each step). Each bone's
-// body in the world: p_world = rot * (scale * p_rest) + pos (units); the bones from `bodies` on have none (hidden).
-// `time`: the server time of the message that follows the step (the client draws it between the last two steps at its
-// cl.time, as it lerps the props: vr_ragdoll_smooth). `heldBy`: the local player's hands holding a limb (bit 0 the off
-// hand, 1 the main): their places now are kept, the drawn ragdoll follows them between steps (vr_ragdoll_held_local).
-// `cut`: the bones cut off (bits: its head, archive/ROUND21.md "Decapitation"), their vertices drawn at the neck. `bleeds`: its
-// limbs flung fast leave blood trails (vr_ragdoll_blood): a corpse's, or a live one's that has bled (box3d::limbsBleed;
-// a shove alone draws no blood).
-void publish(int num, const Rig* rig, int bodies, const glm::quat* rot, const glm::vec3* pos, float scale, double time,
-    int heldBy, za::U32 cut, bool bleeds);
+// The server's ragdolls as the client draws them (a listen server's: vr_box3d.cpp publishes after each step). Each
+// bone's body in the world: p_world = rot * (scale * p_rest) + pos (units); the bones from `bodies` on have none
+// (hidden). `time`: the server time of the message that follows the step (the client draws it between the last two
+// steps at its cl.time, as it lerps the props: vr_ragdoll_smooth). `heldBy`: the local player's hands holding a limb
+// (bit 0 the off hand, 1 the main): their places now are kept, the drawn ragdoll follows them between steps
+// (vr_ragdoll_held_local). `cut`: the bones cut off (bits: its head, archive/ROUND21.md "Decapitation"), their vertices
+// drawn at the neck. `bleeds`: its limbs flung fast leave blood trails (vr_ragdoll_blood): a corpse's, or a live one's
+// that has bled (box3d::limbsBleed; a shove alone draws no blood).
+void publish(int              num,
+             const Rig*       rig,
+             int              bodies,
+             const glm::quat* rot,
+             const glm::vec3* pos,
+             float            scale,
+             double           time,
+             int              heldBy,
+             za::U32          cut,
+             bool             bleeds);
 // The same pose as its last publish at a later step's `time` (box3d: a ragdoll asleep, unchanged): drawn still, and its
 // next real publish lerps from it as from any step before (no snap when it wakes). False: nothing to carry on (publish).
 [[nodiscard]] bool republish(int num, const Rig* rig, double time);
-void unpublish(int num);
+void               unpublish(int num);
 [[nodiscard]] bool published(int num); // edict `num` has a ragdoll published (drawn with it, not its animation)
-void unpublishAll();
+void               unpublishAll();
 
 // Multiplayer (ragsync, vr_netragdoll.cpp; MP_PLAN.md, "Ragdolls and physics bodies in multiplayer"). serverPose: the
-// server's ragdoll `num` as last published, for a remote client's snapshot: `time` its last real publish's (a republish,
-// asleep, keeps it: an unchanged record, sent nothing). publishNet: a remote server's ragdoll on its client, drawn between
-// two of its poses (times older.time <= newer.time) at the client's clock `clock` (the interpolation buffer's, as its
-// entities).
+// server's ragdoll `num` as last published, for a remote client's snapshot: `time` its last real publish's (a
+// republish, asleep, keeps it: an unchanged record, sent nothing). publishNet: a remote server's ragdoll on its client,
+// drawn between two of its poses (times older.time <= newer.time) at the client's clock `clock` (the interpolation
+// buffer's, as its entities).
 struct NetPose
 {
-    const Rig* rig{nullptr};
-    int bodies{0};
-    za::U32 cut{0};
-    bool bleeds{false};
-    float scale{1.f};
-    double time{0.0};
+    const Rig*       rig{nullptr};
+    int              bodies{0};
+    za::U32          cut{0};
+    bool             bleeds{false};
+    float            scale{1.f};
+    double           time{0.0};
     const glm::quat* rot{nullptr};
     const glm::vec3* pos{nullptr};
     // (ragsync2) The client's own hands holding it (1 the off hand, 2 the main) and where the server had them at that
     // pose (world units): his drawing led with his hands since, as the listen host's (vr_ragdoll_held_local).
-    int heldBy{0};
+    int       heldBy{0};
     glm::vec3 hand[2]{glm::vec3{0.f}, glm::vec3{0.f}};
 };
 [[nodiscard]] bool serverPose(int num, NetPose& out);
-void publishNet(int num, const NetPose& older, const NetPose& newer, double clock);
+void               publishNet(int num, const NetPose& older, const NetPose& newer, double clock);
 
-// The client, around a frame's drawing: the corpses that are ragdolls drawn with their skinned model (CL_RelinkEntities'
-// end), and their own models put back before the server's messages are read (CL_ReadFromServer).
+// The client, around a frame's drawing: the corpses that are ragdolls drawn with their skinned model
+// (CL_RelinkEntities' end), and their own models put back before the server's messages are read (CL_ReadFromServer).
 void swapModels();
 void restoreModels();
 // vr_ragdoll_draw_info: as the ragdolls are next drawn, each one's renderer data as its skinned copy beside its .mdl's.
@@ -238,8 +246,8 @@ void drawInfo_f();
 // frame, then a line of it: the client's swapModels).
 void watchGetup(int num, double from, double until);
 
-// The model a swapped entity (a ragdoll drawn with its skinned model) has of its own (the .mdl: its triangles, its skin's
-// layout); null if it isn't one.
+// The model a swapped entity (a ragdoll drawn with its skinned model) has of its own (the .mdl: its triangles, its
+// skin's layout); null if it isn't one.
 [[nodiscard]] const qmodel_t* sourceModel(const entity_t* e);
 
 // The skinning matrices (3x4 rows) of a swapped entity, its bone count; 0 if it isn't one. `serial` (optional): the
@@ -257,13 +265,13 @@ void stumpLook(const entity_t* e, float out[4]);
 
 // A ragdoll's mesh as drawn now, in the world (units): its .mdl vertices skinned to its bodies (rigid: one bone each),
 // and their normals (the rest pose's turned with them) if `normals`. False if edict `num` has no ragdoll published.
-// `drawn`: as drawn this frame (between the steps, after the hands: the client's model collisions), else the latest step's
-// (the server's hits).
+// `drawn`: as drawn this frame (between the steps, after the hands: the client's model collisions), else the latest
+// step's (the server's hits).
 bool skinnedVertices(int num, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>* normals = nullptr, bool drawn = false);
-// The latest step's (drawn false) with its normals, kept while what makes them is unchanged (its pose, cut, scale, rig):
-// the server's hits ask for the same ragdoll many times a step (each shot, each nail, the flat crosshair's lines). `pos`
-// and `nor` (`count` of each) are good until the next call; `build`: their making (drawnpose::newBuild: the same
-// number, the same vertices), for what hitmodel keeps made from them (its triangle hierarchy's bounds).
+// The latest step's (drawn false) with its normals, kept while what makes them is unchanged (its pose, cut, scale,
+// rig): the server's hits ask for the same ragdoll many times a step (each shot, each nail, the flat crosshair's
+// lines). `pos` and `nor` (`count` of each) are good until the next call; `build`: their making (drawnpose::newBuild:
+// the same number, the same vertices), for what hitmodel keeps made from them (its triangle hierarchy's bounds).
 bool skinnedView(int num, const glm::vec3*& pos, const glm::vec3*& nor, za::SizeT& count, za::U32& build);
 
 // vr_drawn_motion_test <frames> [<entity> | nearest | held]: the drawn motion of the nearest ragdoll's parts, of a prop
@@ -276,8 +284,8 @@ void motionTest_f();
 // p_rest) + pos; its rig. False: none, or hidden.
 bool drawnPart(int num, int part, glm::quat& rot, glm::vec3& pos, float& scale, const Rig** rig = nullptr);
 // A tug's held arm as drawn now (drawnPose's stretch; the local player's `hand`, QC's: 0 the off hand): the factor its
-// arm is drawn longer by (1 none), the drawn held point's distance from the hold's target (your hand) with it and without
-// it (units). False: no ragdoll.
+// arm is drawn longer by (1 none), the drawn held point's distance from the hold's target (your hand) with it and
+// without it (units). False: no ragdoll.
 bool drawnTugStretch(int num, int hand, float& factor, float& gap, float& gapWithout);
 // Whether part `part` of edict `num`'s ragdoll is drawn with its body: false for a hidden bone (the gun he dropped) and
 // a cut-off one (its vertices drawn at the neck), or no ragdoll (the blood streams' rebinding: vr_bloodstream.cpp).
@@ -286,8 +294,8 @@ bool drawnTugStretch(int num, int hand, float& factor, float& gap, float& gapWit
 // closes round (all its corners carried with that bone: across a joint, a little off where the next bone bends).
 void boneTriangles(const Rig& rig, int bone, za::Vector<glm::vec3>& out);
 
-// The death view (vr_deathview.cpp, Immersive): edict `num`'s ragdoll drawn without its head this frame (the camera is in
-// it), 0 none. Set before the client's swapModels.
+// The death view (vr_deathview.cpp, Immersive): edict `num`'s ragdoll drawn without its head this frame (the camera is
+// in it), 0 none. Set before the client's swapModels.
 void hideHeadOf(int num);
 // ... whether edict `num`'s is (a dead player's body drawn as his own: vr_mpavatar.cpp addDolls, headless too).
 [[nodiscard]] bool headHidden(int num);

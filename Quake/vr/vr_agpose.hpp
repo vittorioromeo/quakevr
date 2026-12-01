@@ -1,6 +1,6 @@
-// vr_agpose.hpp -- armed humanoids' pose keys (the Pose Studio, stage 2; archive/ROUND22.md, "Pose Studio"): changes laid on
-// top of QC's procedural poses (QC/vr_armedgrunt_pose.qc VR_AGP_Keys), set by hand in the Pose Studio. One key per
-// monster kind (0 the grunt, 1 the enforcer), weapon class, pose and phase: the right target's place and turn (its
+// vr_agpose.hpp -- armed humanoids' pose keys (the Pose Studio, stage 2; archive/ROUND22.md, "Pose Studio"): changes
+// laid on top of QC's procedural poses (QC/vr_armedgrunt_pose.qc VR_AGP_Keys), set by hand in the Pose Studio. One key
+// per monster kind (0 the grunt, 1 the enforcer), weapon class, pose and phase: the right target's place and turn (its
 // weapon, or its fist), the left's (its weapon, its free hand, its fist), each elbow's pole and the torso's turn. QC
 // reads them through weapondrawnpose(e, code, 11..18) (the builtin slots are full) and blends them by its pose's
 // weights: the stance's (carry or aim), the run's, the pickup's, a strike's phases (its wind-up, its blow, its follow
@@ -25,37 +25,37 @@ namespace qvr::agpose
 // retarget made one key bend both knights' elbows alike: his words, "make the rigs not share the same poses"), seeded
 // from the AD Knight kind's (shippedFrom: its shipped keys as they are); the grips stay the AD Knight kind's, shared
 // (aggrip::gripKind). Kind 4 is the death guard's alone now. A pose kind is not a row past 3 (armedPoseKind).
-inline constexpr int numKinds = VR_AGK_NUM_KINDS;
-inline constexpr int adKnight = VR_AGK_KIND_ADKNIGHT;
-inline constexpr int adCrossbow = VR_AGK_KIND_ADCROSSBOW;
-inline constexpr int numRowKinds = 4; // (the kinds that are their own row's: QC VR_AM_COUNT)
+inline constexpr int      numKinds    = VR_AGK_NUM_KINDS;
+inline constexpr int      adKnight    = VR_AGK_KIND_ADKNIGHT;
+inline constexpr int      adCrossbow  = VR_AGK_KIND_ADCROSSBOW;
+inline constexpr int      numRowKinds = 4;     // (the kinds that are their own row's: QC VR_AM_COUNT)
 [[nodiscard]] const char* kindName(int kind);  // "grunt", "enforcer"
 [[nodiscard]] const char* kindsName(int kind); // "grunts", "enforcers"
 [[nodiscard]] const char* kindTitle(int kind); // "Grunt", "Enforcer"
 
-// The weapon classes (QC VR_AGK_*: both from vr_agpose_shared.h). A single gun's class is its pose category (the Weapon Holds'
-// Pose Category per kind and weapon, Auto its table's: vr_agholds.inc; agholds::poseClass): Gun the rifle (a long gun
-// shouldered: every gun's class before the categories, his tuned keys), the others from 17. 7..9 unused; 10..16 never a
-// class: a code whose class digits are 10..16 is an old-format enforcer key (codeFromOld).
+// The weapon classes (QC VR_AGK_*: both from vr_agpose_shared.h). A single gun's class is its pose category (the Weapon
+// Holds' Pose Category per kind and weapon, Auto its table's: vr_agholds.inc; agholds::poseClass): Gun the rifle (a
+// long gun shouldered: every gun's class before the categories, his tuned keys), the others from 17. 7..9
+// unused; 10..16 never a class: a code whose class digits are 10..16 is an old-format enforcer key (codeFromOld).
 enum Class : int
 {
-    Fists = VR_AGK_FISTS,
-    Gun = VR_AGK_GUN,       // a rifle: one long gun (the shotguns, the nailguns, the laser rifle, the plasma guns ...)
-    Melee = VR_AGK_MELEE,     // a one-handed melee weapon
-    Melee2 = VR_AGK_MELEE2,    // a two-handed one (the left hand on its second grip)
-    Saw = VR_AGK_SAW,       // a chainsaw
-    TwoMelee = VR_AGK_TWOMELEE,  // a melee weapon in each hand
-    TwoGuns = VR_AGK_TWOGUNS,   // a gun in each hand
-    Pistol = VR_AGK_PISTOL,   // a pistol (the nail pistol, the revolver, the flare gun: the off hand free or cupping, the Weapon Holds')
-    Launcher = VR_AGK_LAUNCHER, // a shoulder launcher (the rocket launchers)
-    Sprayer = VR_AGK_SPRAYER,  // a sprayer (the flamethrower, the poison sprayer)
+    Fists    = VR_AGK_FISTS,
+    Gun      = VR_AGK_GUN,   // a rifle: one long gun (the shotguns, the nailguns, the laser rifle, the plasma guns ...)
+    Melee    = VR_AGK_MELEE, // a one-handed melee weapon
+    Melee2   = VR_AGK_MELEE2,   // a two-handed one (the left hand on its second grip)
+    Saw      = VR_AGK_SAW,      // a chainsaw
+    TwoMelee = VR_AGK_TWOMELEE, // a melee weapon in each hand
+    TwoGuns  = VR_AGK_TWOGUNS,  // a gun in each hand
+    Pistol = VR_AGK_PISTOL, // a pistol (the nail pistol, the revolver, the flare gun: the off hand free or cupping, the Weapon Holds')
+    Launcher    = VR_AGK_LAUNCHER,    // a shoulder launcher (the rocket launchers)
+    Sprayer     = VR_AGK_SPRAYER,     // a sprayer (the flamethrower, the poison sprayer)
     LaserCannon = VR_AGK_LASERCANNON, // the laser cannon (its own)
-    Widowmaker = VR_AGK_WIDOWMAKER,  // the Widowmaker (its own)
+    Widowmaker  = VR_AGK_WIDOWMAKER,  // the Widowmaker (its own)
     // A pole weapon (2026-11-25, agent/agspearpose; ROUND26.md, "agspearpose"): the spear (any slot with Other Hand
     // Anywhere 3: QC VR_AGP_Pole), both hands on its shaft, its head at the target, thrust. Its keys lie on QC's pole pose
     // (VR_AGP_Melee: VR_AGP_POLE_READY ...); none ship, so it starts as spearfix posed it. Its strike the Thrust (Overhead's number).
-    Pole = VR_AGK_POLE,
-    NumClasses = VR_AGK_NUM_CLASSES   // (the numbers' bound: isClass says which are classes)
+    Pole       = VR_AGK_POLE,
+    NumClasses = VR_AGK_NUM_CLASSES // (the numbers' bound: isClass says which are classes)
 };
 [[nodiscard]] constexpr bool isClass(int klass)
 {
@@ -72,21 +72,21 @@ enum Class : int
     return isGunCategory(klass) || klass == TwoGuns;
 }
 // The pose categories as the Weapon Holds' Pose Category setting numbers them (1.., 0 Auto).
-inline constexpr int gunCategories[] = {Gun, Pistol, Launcher, Sprayer, LaserCannon, Widowmaker};
+inline constexpr int gunCategories[]  = {Gun, Pistol, Launcher, Sprayer, LaserCannon, Widowmaker};
 inline constexpr int numGunCategories = 6;
 // The classes in the windows' order (the guns, the melee weapons, the fists).
-inline constexpr int classOrder[] = {Gun, Pistol, Launcher, Sprayer, LaserCannon, Widowmaker, TwoGuns, Melee, Melee2,
-    Pole, Saw, TwoMelee, Fists};
+inline constexpr int classOrder[] =
+    {Gun, Pistol, Launcher, Sprayer, LaserCannon, Widowmaker, TwoGuns, Melee, Melee2, Pole, Saw, TwoMelee, Fists};
 inline constexpr int numClassOrder = 13;
 
 // The poses (QC VR_AGK_*: both from vr_agpose_shared.h); a strike's keys are its phases, a stance's phase 0 only.
 enum Pose : int
 {
-    Carry = VR_AGK_CARRY, // idle: carried (a two-handed melee weapon at port arms; the fists hanging)
-    Aim = VR_AGK_AIM,   // an enemy ahead: a gun aimed, a melee weapon ready, the fists' guard
-    Run = VR_AGK_RUN,   // on top of the stance, running (mid-stride)
+    Carry  = VR_AGK_CARRY,  // idle: carried (a two-handed melee weapon at port arms; the fists hanging)
+    Aim    = VR_AGK_AIM,    // an enemy ahead: a gun aimed, a melee weapon ready, the fists' guard
+    Run    = VR_AGK_RUN,    // on top of the stance, running (mid-stride)
     Pickup = VR_AGK_PICKUP, // taking a weapon up from the floor (its lowest frame)
-    Cast = VR_AGK_CAST,     // the death knight's fireball volley: his off hand out, its palm at you (a stance key)
+    Cast   = VR_AGK_CAST,   // the death knight's fireball volley: his off hand out, its palm at you (a stance key)
     // The flashlight dazzle's shield (2026-11-30, dazzlerig; ROUND26.md "dazzlerig"; was the Dazzle Studio's dazzle.txt):
     // a stance key (phase 0: the hold, laid on by the shield's share as it rises and falls) per kind and dazzle class
     // (dazzleClass: the classes held alike share one key). Its parts are changes laid on the procedural shield (QC
@@ -96,27 +96,27 @@ enum Pose : int
     // shielding elbow's way, DazzleExtra's x the shielding forearm's twist (degrees) and y the shield's extra IK
     // stretch (0 .. dazzleStretchMost, on top of its kind and class's). The runtime layers stay procedural on top: the
     // body-space anchor, the gun aimed at its target, the head clearance (vr_builtins_agpose.inc agShieldSend).
-    Dazzle = VR_AGK_DAZZLE,
-    Jab = VR_AGK_JAB,
-    Cross = VR_AGK_CROSS,
-    Hook = VR_AGK_HOOK, // (the right's; a left hook mirrors it)
-    Uppercut = VR_AGK_UPPERCUT,
-    Overhead = VR_AGK_OVERHEAD, // (a pole weapon's Thrust: the same number, Thrust below)
-    Diagonal = VR_AGK_DIAGONAL,
+    Dazzle     = VR_AGK_DAZZLE,
+    Jab        = VR_AGK_JAB,
+    Cross      = VR_AGK_CROSS,
+    Hook       = VR_AGK_HOOK, // (the right's; a left hook mirrors it)
+    Uppercut   = VR_AGK_UPPERCUT,
+    Overhead   = VR_AGK_OVERHEAD, // (a pole weapon's Thrust: the same number, Thrust below)
+    Diagonal   = VR_AGK_DIAGONAL,
     Horizontal = VR_AGK_HORIZONTAL,
-    Backhand = VR_AGK_BACKHAND, // (two held: a left hand's swing mirrors the right's key)
-    SawThrust = VR_AGK_SAWTHRUST,
-    Dual = VR_AGK_DUAL,     // two held, both at once (the scissor)
-    // The shove (2026-10-28, agent/agshove; archive/ROUND22.md, "Armed humanoids' shove"): every class's push of the player up
-    // close (QC vr_enemyshove.qc, VR_AGP_SHOVE): its phases the wind-up, the push (the contact: the push lands as it
-    // ends) and the recovery.
+    Backhand   = VR_AGK_BACKHAND, // (two held: a left hand's swing mirrors the right's key)
+    SawThrust  = VR_AGK_SAWTHRUST,
+    Dual       = VR_AGK_DUAL, // two held, both at once (the scissor)
+    // The shove (2026-10-28, agent/agshove; archive/ROUND22.md, "Armed humanoids' shove"): every class's push of the
+    // player up close (QC vr_enemyshove.qc, VR_AGP_SHOVE): its phases the wind-up, the push (the contact: the push
+    // lands as it ends) and the recovery.
     Shove = VR_AGK_SHOVE,
     // A bayonet's thrust (2026-11-29, thrusttune; ROUND26.md "thrusttune"): a single gun's (its categories') strike up
     // close with a bayonet on it (QC VR_AGP_THRUST). Its phases the draw back (the wind-up's end), the extension (the
     // drive's end) and the follow-through (the hold's end), timed as the shove's (actProgress, defaultPlace). Its keys'
     // right-hand places are along the way to its target (x towards it: QC VR_AGP_ThrustPose aims them), the rest as any
     // key's.
-    Bayonet = VR_AGK_BAYONET,
+    Bayonet  = VR_AGK_BAYONET,
     NumPoses = VR_AGK_NUM_POSES
 };
 inline constexpr int Thrust = VR_AGK_THRUST; // a pole weapon's thrust (its class's one strike: Overhead's number and act)
@@ -129,13 +129,13 @@ enum Part : int
     RTurn,    // ... its turn (a rotation vector in its body's space: its axis, its length in degrees)
     LPos,     // the left's
     LTurn,
-    ElbowR,   // the right elbow's pole (its chest's space; its length its share, added to the strike's own)
+    ElbowR, // the right elbow's pole (its chest's space; its length its share, added to the strike's own)
     ElbowL,
-    Torso,    // the torso's turn about its waist: yaw (left), pitch (forward), roll (to its right); degrees
-    // The off hand on a single gun (2026-10-27, agent/offhand; archive/ROUND22.md, "Off hand: grip offset and Free"): parts
-    // after the first seven, missing from older text (read as zero: no change, Auto). LPos/LTurn above are also the free
-    // off hand's place and turn change (on its hanging place, model space) while it is off the gun.
-    GripPos,  // its grip target on the gun (a second grip, a cup) moved in the weapon's frame (x forward, y left, z up; units)
+    Torso, // the torso's turn about its waist: yaw (left), pitch (forward), roll (to its right); degrees
+    // The off hand on a single gun (2026-10-27, agent/offhand; archive/ROUND22.md, "Off hand: grip offset and Free"):
+    // parts after the first seven, missing from older text (read as zero: no change, Auto). LPos/LTurn above are also
+    // the free off hand's place and turn change (on its hanging place, model space) while it is off the gun.
+    GripPos, // its grip target on the gun (a second grip, a cup) moved in the weapon's frame (x forward, y left, z up; units)
     GripTurn, // ... turned about its grip point (a rotation vector in the weapon's frame; degrees)
     OffHand,  // x: OffMode (the rest unused)
     // A strike's key's time (2026-11-02, agent/posekeys; archive/ROUND23.md, "Strike keys: their times and in-betweens"): x its
@@ -148,7 +148,7 @@ enum Part : int
 inline constexpr int numOldParts = 7; // (the parts before 2026-10-27: every text and row has these; the rest may be missing)
 
 // The Dazzle Shield key's twist and extra stretch (its GripPos part: a shield has no off-hand grip on a gun).
-inline constexpr int DazzleExtra = GripPos;
+inline constexpr int   DazzleExtra       = GripPos;
 inline constexpr float dazzleStretchMost = 0.5f; // (the shield's extra IK stretch's most; the sum at most stretchMost)
 // The class whose Dazzle Shield key class `klass` uses (dazzle6's gun classes: the classes held alike share one): the
 // rifle, the pistol, the heavy guns (the launcher's: launchers, sprayers, the laser cannon, the Widowmaker), a melee
@@ -156,8 +156,9 @@ inline constexpr float dazzleStretchMost = 0.5f; // (the shield's extra IK stret
 [[nodiscard]] constexpr int dazzleClass(int klass)
 {
     return klass == VR_AGK_SPRAYER || klass == VR_AGK_LASERCANNON || klass == VR_AGK_WIDOWMAKER ? VR_AGK_LAUNCHER
-           : klass == VR_AGK_MELEE2 || klass == VR_AGK_SAW || klass == VR_AGK_POLE           ? VR_AGK_MELEE
-                                                                                             : klass;
+           : klass == VR_AGK_MELEE2 || klass == VR_AGK_SAW || klass == VR_AGK_POLE
+               ? VR_AGK_MELEE
+               : klass;
 }
 
 // A key's off hand (its OffHand part's x): which hold the off hand takes while this key decides it (QC VR_AGK_Keys: the
@@ -165,12 +166,12 @@ inline constexpr float dazzleStretchMost = 0.5f; // (the shield's extra IK stret
 enum OffMode : int
 {
     OffAuto = VR_AGK_OFF_AUTO, // the Weapon Holds' (its second grip, a cup, or free for a one-handed hold)
-    OffGun = VR_AGK_OFF_GUN,  // on the gun (its second grip, else cupping the right hand) even when the hold is one-handed
-    OffFree = VR_AGK_OFF_FREE, // off the gun, hanging free (moved by LPos/LTurn)
+    OffGun = VR_AGK_OFF_GUN, // on the gun (its second grip, else cupping the right hand) even when the hold is one-handed
+    OffFree     = VR_AGK_OFF_FREE, // off the gun, hanging free (moved by LPos/LTurn)
     NumOffModes = VR_AGK_NUM_OFF_MODES
 };
 [[nodiscard]] const char* offModeName(int mode); // "Auto (the Weapon Holds)", "On the Gun", "Free"
-[[nodiscard]] inline int offModeOf(const glm::vec3& part)
+[[nodiscard]] inline int  offModeOf(const glm::vec3& part)
 {
     const int m = static_cast<int>(part.x + 0.5f);
     return m > 0 && m < NumOffModes ? m : OffAuto;
@@ -183,7 +184,7 @@ struct Key
 
 // A key's code: kind * 100000 + class * 1000 + pose * 10 + phase (the class two digits; before 2026-10-27 kind * 10000,
 // one digit: the grunt's codes the same, an enforcer's 1xxxx now 10xxxx: codeFromOld).
-inline constexpr int kindStride = VR_AGK_KIND;
+inline constexpr int        kindStride = VR_AGK_KIND;
 [[nodiscard]] constexpr int code(int kind, int klass, int pose, int phase)
 {
     return kind * kindStride + klass * VR_AGK_CLASS + pose * VR_AGK_POSE + phase;
@@ -208,8 +209,8 @@ inline constexpr int kindStride = VR_AGK_KIND;
 {
     return c % kindStride;
 }
-// An old-format code (kind * 10000: an enforcer's, its 1 and its class read as the class digits 10..16, never a class's:
-// see Class) in the new format; any other code as it is (the grunt's the same in both).
+// An old-format code (kind * 10000: an enforcer's, its 1 and its class read as the class digits 10..16, never a
+// class's: see Class) in the new format; any other code as it is (the grunt's the same in both).
 [[nodiscard]] constexpr int codeFromOld(int c)
 {
     return c >= 10000 && c < kindStride && classOf(c) >= 10 && classOf(c) <= 16 ? (c / 10000) * kindStride + c % 10000 : c;
@@ -228,36 +229,39 @@ inline constexpr int kindStride = VR_AGK_KIND;
 // the three keys always moved), so a key added where the act is changes nothing until it is edited. The act's phases'
 // lengths (QC VR_AGP_Times: the wind-up, the strike, the hold, the recovery) and the blow (its hit, a parry's timing,
 // the sounds) are QC's, never the keys': moving a key changes the look, not when the blow lands.
-inline constexpr int maxStrikeKeys = 10;
-inline constexpr float placeGap = 0.01f; // (keys kept at least this far apart in place)
+inline constexpr int   maxStrikeKeys = 10;
+inline constexpr float placeGap      = 0.01f; // (keys kept at least this far apart in place)
 // The act's phases' lengths (s): the wind-up, the strike, the hold (a chainsaw's cut; the shove's recover), the recovery.
 struct ActTimes
 {
-    float t[4]{};
-    [[nodiscard]] float length() const { return t[0] + t[1] + t[2] + t[3]; }
+    float               t[4]{};
+    [[nodiscard]] float length() const
+    {
+        return t[0] + t[1] + t[2] + t[3];
+    }
 };
 // The time `place` is at (s), and the place of time `s` (a phase of no length skipped).
 [[nodiscard]] float placeTime(const ActTimes& a, float place);
 [[nodiscard]] float actPlace(const ActTimes& a, float s);
-// The act's progress at time `s` (QC's phases' shares as they always were): -1 the stance at its start, 0 the wind-up's key
-// whole, 1 the blow's, 2 the follow-through's (held through a hold), 3 the stance at its end. A punch's, a swing's (the
-// chainsaw's) and the shove's each their own (the punch's eased).
+// The act's progress at time `s` (QC's phases' shares as they always were): -1 the stance at its start, 0 the wind-up's
+// key whole, 1 the blow's, 2 the follow-through's (held through a hold), 3 the stance at its end. A punch's, a swing's
+// (the chainsaw's) and the shove's each their own (the punch's eased).
 [[nodiscard]] float actProgress(int pose, const ActTimes& a, float s);
 // Phase `phase`'s own place in pose `pose`'s act (where its key was always whole).
 [[nodiscard]] float defaultPlace(int pose, int phase);
 struct ActKey
 {
-    int phase{0};
+    int   phase{0};
     float place{0.f};
     float progress{0.f};
-    bool timed{false}; // (its Time set)
+    bool  timed{false}; // (its Time set)
 };
 // Strike `pose`'s keys of `kind` and `klass`, in their act's order (times `a`); returns how many (at most maxStrikeKeys).
 int actKeys(int kind, int klass, int pose, const ActTimes& a, ActKey* out);
 // The two keys either side of time `s` (their phases; -1 the stance) and the second's share.
 struct ActBlend
 {
-    int a{-1}, b{-1};
+    int   a{-1}, b{-1};
     float f{0.f};
 };
 [[nodiscard]] ActBlend actBlend(int kind, int klass, int pose, const ActTimes& a, float s);
@@ -275,19 +279,19 @@ bool removeKey(int code);
 // Key `code` moved to `place` (kept between its neighbours, placeGap apart); returns the place it took. clearKeyTime: a
 // named key back on its phase's own place.
 float setKeyPlace(int code, float place);
-void clearKeyTime(int code);
+void  clearKeyTime(int code);
 
 // A pose's legs (vr_aglegs.cpp; the Pickup's kneel): a key of its own, the pose's phase 1 on class 0 (the legs the same
 // with any weapon; QC never reads it), its parts so (its body's space as the arms' keys: changes on the procedural
 // pose, the places in units; for a right hand's reach, mirrored for a left's):
 enum LegPart : int
 {
-    LegPelvis = 0,     // the pelvis's place (forward, left, up)
+    LegPelvis     = 0, // the pelvis's place (forward, left, up)
     LegPelvisTurn = 1, // ... its turn: yaw (left), pitch (forward), roll (to its right); degrees
-    LegPlantFoot = 2,  // the planted foot's place (its ankle)
-    LegKneelKnee = 3,  // the kneeling knee's pole (where it goes, as near as the leg allows)
-    LegKneelFoot = 4,  // the kneeling foot's place (its ankle; its toes stay on the floor)
-    LegPlantKnee = 5,  // the planted knee's pole
+    LegPlantFoot  = 2, // the planted foot's place (its ankle)
+    LegKneelKnee  = 3, // the kneeling knee's pole (where it goes, as near as the leg allows)
+    LegKneelFoot  = 4, // the kneeling foot's place (its ankle; its toes stay on the floor)
+    LegPlantKnee  = 5, // the planted knee's pole
 };
 [[nodiscard]] constexpr int legCode(int kind, int pose)
 {
@@ -305,8 +309,8 @@ enum LegPart : int
 // mark (the class's phase 2 of that pose, all zero: archived, or a shipped row of the kind's own) says to use the shared
 // one. get() and set() of a class's code of a shared pose take the shared key when the class has no override (QC, the
 // studios: the same codes as before); old archived per-class Pickup keys are overrides as they are.
-inline constexpr int sharedClass = VR_AGK_SHARED;
-inline constexpr int sharedPoses[] = {Pickup, Cast};
+inline constexpr int         sharedClass   = VR_AGK_SHARED;
+inline constexpr int         sharedPoses[] = {Pickup, Cast};
 [[nodiscard]] constexpr bool isSharedPose(int pose)
 {
     return pose == Pickup || pose == Cast;
@@ -343,7 +347,7 @@ void removeOverride(int kind, int klass, int pose);
 [[nodiscard]] int shippedKind(int kind);
 
 // Key `code` now (the studio's preview, else the archived change, else the shipped key); false: none (all zero).
-bool get(int code, Key& out);
+bool              get(int code, Key& out);
 [[nodiscard]] Key value(int code);
 // Key `code` as shipped (the archived change and the preview left out; rigqol: the Rig Studio's ghost).
 [[nodiscard]] Key shippedValue(int code);
@@ -363,9 +367,9 @@ int copyKind(int from, int to);
 
 // The changes as code: rows for `shipped` (and, for the stances whose place is one QC constant, that constant's line).
 void dumpText(za::String& out);
-// configVersion 202 and 210 (the shipped keys became his): the archived keys equal to their shipped ones (or to none, where
-// none ships) dropped from vr_agrunt_poses, as set() would; the text left as it is if any entry in it did not parse.
-// Returns how many were dropped.
+// configVersion 202 and 210 (the shipped keys became his): the archived keys equal to their shipped ones (or to none,
+// where none ships) dropped from vr_agrunt_poses, as set() would; the text left as it is if any entry in it did not
+// parse. Returns how many were dropped.
 int dropShippedEqual();
 // configVersion 211 (the gun categories, the wider code): the archived keys rewritten in the new code (an enforcer's
 // 1xxxx now 10xxxx; `widened` how many), and each archived rifle (Gun) key laid on every gun category of its kind, pose
@@ -375,11 +379,11 @@ int migrateCategories(int* widened);
 
 // The IK stretch per kind and class (vr_agrunt_ik_stretch, its changes from shippedStretch; like the player's
 // vr_body_arm_stretch): how far its arms may lengthen to put a hand on its goal (1 none, at most stretchMost). The arm
-// solve (vr_agarms.cpp) lengthens the upper arm and the forearm alike only as far as the goal needs, eased; the skin and
-// the authored rig's arm bones stretch along with them. Copy to the other kind takes it as it is.
+// solve (vr_agarms.cpp) lengthens the upper arm and the forearm alike only as far as the goal needs, eased; the skin
+// and the authored rig's arm bones stretch along with them. Copy to the other kind takes it as it is.
 inline constexpr float stretchMost = 1.5f;
-[[nodiscard]] float stretch(int kind, int klass);
-[[nodiscard]] float shippedStretch(int kind, int klass);
+[[nodiscard]] float    stretch(int kind, int klass);
+[[nodiscard]] float    shippedStretch(int kind, int klass);
 void setStretch(int kind, int klass, float by); // (rounded to 0.01; the shipped value's equal dropped)
 
 [[nodiscard]] const char* className(int klass);  // the dumps' ("a rifle")

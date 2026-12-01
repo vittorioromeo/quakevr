@@ -36,26 +36,26 @@ struct Shield
     glm::vec3 handTurn{0.f}; // ... turned (pitch, yaw, roll: QC makevectors' reading)
     glm::vec3 handVec{0.f};  // ... the same turn as a rotation vector (degrees)
     glm::vec3 elbow{0.f};    // added to its elbow's way
-    float twist{0.f};
-    float stretch{0.f};      // the shield's extra IK stretch
-    glm::vec3 gunOff{0.f};   // the gun hand moved away
-    glm::vec3 gunTurn{0.f};  // ... turned about its grip (pitch, yaw, roll)
+    float     twist{0.f};
+    float     stretch{0.f}; // the shield's extra IK stretch
+    glm::vec3 gunOff{0.f};  // the gun hand moved away
+    glm::vec3 gunTurn{0.f}; // ... turned about its grip (pitch, yaw, roll)
 };
 // The agpose class whose Dazzle Shield key gives the shielding arm (`shieldClass`) and the gun hand (`gunClass`): the
 // pose class's (agpose::dazzleClass), unless it is not one the set and the melee flag can be held with (two weapons
-// asked with a single weapon's class, a melee set with a gun's...), then that set's own: the rifle, the melee weapon, two
-// guns, two melee weapons.
-[[nodiscard]] int shieldClass(int set, bool melee, int poseClass);
-[[nodiscard]] int gunClass(int set, bool melee, int poseClass);
+// asked with a single weapon's class, a melee set with a gun's...), then that set's own: the rifle, the melee weapon,
+// two guns, two melee weapons.
+[[nodiscard]] int    shieldClass(int set, bool melee, int poseClass);
+[[nodiscard]] int    gunClass(int set, bool melee, int poseClass);
 [[nodiscard]] Shield shieldOf(int kind, int set, bool melee, int poseClass);
 // The shield's extra IK stretch now (agShieldSend: the hints PF_agpose set).
 [[nodiscard]] float stretchNow(int kind, int set, bool melee);
 
 // The shield only while the body is upright (his words 2026-12-01, item 18; ROUND26.md "dazzleup"): how high an armed
-// humanoid's head is in frame `frame` of its model (the server's sv.models[modelIndex], a Quake MDL), over its feet, as a
-// share of its standing frame's (`standFrame`): 1 standing, about 0.5 in a grunt's fall to its knees, near 0 lying. Its
-// head: the standing frame's vertices within `radius` of `eye` (its model's space: x forward, y left, z up; QC's vr_am_eye),
-// followed into `frame`. 1 when not known (no such model or frame, no vertex there).
+// humanoid's head is in frame `frame` of its model (the server's sv.models[modelIndex], a Quake MDL), over its feet, as
+// a share of its standing frame's (`standFrame`): 1 standing, about 0.5 in a grunt's fall to its knees, near 0 lying.
+// Its head: the standing frame's vertices within `radius` of `eye` (its model's space: x forward, y left, z up; QC's
+// vr_am_eye), followed into `frame`. 1 when not known (no such model or frame, no vertex there).
 [[nodiscard]] float headHeightShare(int modelIndex, int frame, int standFrame, const glm::vec3& eye, float radius);
 // Its model's frames (0: not a Quake MDL on the server).
 [[nodiscard]] int frameCount(int modelIndex);

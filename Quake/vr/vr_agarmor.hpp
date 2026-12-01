@@ -35,16 +35,16 @@ namespace qvr::agarmor
 // vr_agarmor.qc has the same numbers.
 enum Piece : int
 {
-    Cuirass = 0,
-    Helmet = 1,
+    Cuirass   = 0,
+    Helmet    = 1,
     PauldronL = 2,
     PauldronR = 3,
-    BracerL = 4,
-    BracerR = 5,
-    ThighL = 6,
-    ThighR = 7,
-    ShinL = 8,
-    ShinR = 9,
+    BracerL   = 4,
+    BracerR   = 5,
+    ThighL    = 6,
+    ThighR    = 7,
+    ShinL     = 8,
+    ShinR     = 9,
     NumPieces = 10,
 };
 inline constexpr int allPieces = (1 << NumPieces) - 1;
@@ -89,16 +89,20 @@ void plateWhere(struct edict_s* ent, int piece, int what, float* out);
 // lately: the chest's frame as hitmodel's frame poses it, else its rest pose where it stands), behind its back's surface at
 // its upper chest, its kind's vr_worn_backpack_<kind>_scale large, moved and turned by its _x/_y/_z/_pitch/_yaw/_roll. `origin`
 // the pack model's, `axes` its forward, left, up; `mid`, `half` its box (half sizes along those axes). False: not a wearer.
-[[nodiscard]] bool packWhere(struct edict_s* ent, glm::vec3& origin, glm::mat3& axes, glm::vec3& mid, glm::vec3& half,
-    bool drawn = true);
+[[nodiscard]] bool packWhere(struct edict_s* ent,
+                             glm::vec3&      origin,
+                             glm::mat3&      axes,
+                             glm::vec3&      mid,
+                             glm::vec3&      half,
+                             bool            drawn = true);
 // ... in its rest pose (the model's rest space, units): `restOrigin`, `restAxes` the pack model's place and turn there,
 // `mid`, `half` its box in its own space (packModelBox). The bone it rides: packBone (the rig's "chest"; -1 none).
 [[nodiscard]] bool packRest(struct edict_s* ent, glm::vec3& restOrigin, glm::mat3& restAxes, glm::vec3& mid, glm::vec3& half);
 [[nodiscard]] int packBone(struct edict_s* ent);
 // Whether `ent`'s pack is in its model (the enforcer's: packRest the box round it, its lift zone; shots meet the model).
 [[nodiscard]] bool packBaked(edict_t* ent);
-// The pack model's box in its own space at `ent`'s kind's size (vr_worn_backpack_<kind>_scale), or at `size`: its middle and half
-// sizes (units).
+// The pack model's box in its own space at `ent`'s kind's size (vr_worn_backpack_<kind>_scale), or at `size`: its
+// middle and half sizes (units).
 void packModelBox(edict_t* ent, glm::vec3& mid, glm::vec3& half);
 void packModelBoxSized(float size, glm::vec3& mid, glm::vec3& half);
 // Mod_LoadModel (VR_DerivedModelFile): "<model>#plate<piece>"'s .mdl file (VR_HeapMalloc'd), or null.
@@ -123,10 +127,10 @@ void relink();
 // VR_Rig2Swap, before the authored rig's swaps: vr_agarmor_bend's pose on every armoured body (debug; the leather's look).
 void benchPose();
 // ---- The player's plates (vr_player_plates; archive/ROUND24.md, "The player's armour plates") ----
-// The same generator on the player's body (progs/vrbody*: its own bones taken for a rig, the plates skinned on them, so they
-// follow its IK); a look alone (QC vr_playerplates.qc keeps .vr_pp_type and .vr_pp_mask by .armorvalue, sent as above; the
-// view's Entities::plate draw them and morph new ones in). The armour model over `body` ("<body>#armor", made when first
-// asked; null: no shell).
+// The same generator on the player's body (progs/vrbody*: its own bones taken for a rig, the plates skinned on them, so
+// they follow its IK); a look alone (QC vr_playerplates.qc keeps .vr_pp_type and .vr_pp_mask by .armorvalue, sent as
+// above; the view's Entities::plate draw them and morph new ones in). The armour model over `body` ("<body>#armor",
+// made when first asked; null: no shell).
 [[nodiscard]] qmodel_t* playerArmorModel(qmodel_t* body);
 // That model's bone slots: each one's bone (the body model's bone order) and piece. False: no shell yet.
 [[nodiscard]] bool playerSlots(const qmodel_t* body, int& numSlots, const int*& slotBone, const int*& slotPiece);
@@ -135,8 +139,8 @@ void benchPose();
 [[nodiscard]] qmodel_t* playerBridgeModel(qmodel_t* body);
 int playerBridgePoses(const qmodel_t* body, int pieces, const float* bones, int have, const float** out);
 // Another player's (MP_PLAN B6c): the same, made into `out` (playerBridgeMostBones * 12 floats) at each call, not kept.
-int playerBridgePosesInto(const qmodel_t* body, int pieces, const float* bones, int have, float* out);
-inline constexpr int playerPlatesMostBones = 128;      // the armour model's bones at most (vr_agarmor_internal's maxSlots)
+int                  playerBridgePosesInto(const qmodel_t* body, int pieces, const float* bones, int have, float* out);
+inline constexpr int playerPlatesMostBones = 128; // the armour model's bones at most (vr_agarmor_internal's maxSlots)
 inline constexpr int playerBridgeMostBones = 4 * 9 * 7; // the joints' leather's (bridgeMostVerts)
 
 // Entity `num`'s armour: type 0 none, 1 green, 2 yellow, 3 red; `pieces` a mask of Piece bits; -1: vr_agarmor's again.
@@ -148,8 +152,8 @@ bool give(int num, int type, int pieces);
 [[nodiscard]] int entityPieces(int num);
 
 // ---- The hand tweaks (quakevr/data/armour.txt: vr_armourdata.hpp) and the Armour Studio (vr_armourstudio.hpp) ----
-// The tweaks changed: each shell made so far whose tweaks are not what it was made with made again, and the armour models
-// with it (made again when next drawn).
+// The tweaks changed: each shell made so far whose tweaks are not what it was made with made again, and the armour
+// models with it (made again when next drawn).
 void overridesChanged();
 // The studio's subject (entity `ent`, 0 none): its body drawn `bodyAlpha` see-through (1 as it is), its pieces `pieces` (a
 // mask of Piece bits, 0 none) outlined as vr_agarmor_debug draws them (their sleeves alone if `sleeve`, else their plates).

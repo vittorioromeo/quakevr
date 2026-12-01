@@ -26,8 +26,8 @@ void serverFrame();
 void noteMove(int slot, float time, float viewBack, double cameAt, double quiet);
 void reset(); // a new map (the history and the clients' times)
 
-// The trace's scope: `shooter` (a client edict) puts the targets back where he saw them; false: nothing moved (off, not a
-// remote client, no history). end puts them back.
+// The trace's scope: `shooter` (a client edict) puts the targets back where he saw them; false: nothing moved (off, not
+// a remote client, no history). end puts them back.
 [[nodiscard]] bool begin(edict_t* shooter, double most = -1.0); // (most: seconds back at most; < 0: vr_net_lagcomp_most)
 void end();
 

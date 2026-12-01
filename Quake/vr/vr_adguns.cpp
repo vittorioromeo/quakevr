@@ -46,19 +46,19 @@ constexpr za::SizeT headerSize = 84;
 struct Gun
 {
     modelmeta::Id model;
-    int numVerts, numTris; // the model as measured (another release: no gun)
-    int ranges[2][2];      // its vertices: [first, last], up to two runs (last < first: none)
-    const char* frame;
-    float length;
-    float gripX;
-    float corner[3];
+    int           numVerts, numTris; // the model as measured (another release: no gun)
+    int           ranges[2][2];      // its vertices: [first, last], up to two runs (last < first: none)
+    const char*   frame;
+    float         length;
+    float         gripX;
+    float         corner[3];
 };
 
 // The guns (vr_monstermods.cpp hides the same ones in the soldiers' deaths: they drop them): the soldier's (Quake VR's
 // grunt's mesh: its gun is v_gruntgun.mdl's source, make_enemyguns.py) laid as v_gruntgun.mdl lies (slot 27 inherits
-// slot 21's settings: its corner); the enforcer's (id's mesh), the centurion's, the pyro's and the fumigator's (one gun,
-// the pyro's hose not taken) as v_enfrifle.mdl (slots 28-31 inherit slot 22's; their corner 1.41 units further out on
-// y: wider guns; their Offset Y and hotspots moved for it: vr_weapons.inc).
+// slot 21's settings: its corner); the enforcer's (id's mesh), the centurion's, the pyro's and the fumigator's (one
+// gun, the pyro's hose not taken) as v_enfrifle.mdl (slots 28-31 inherit slot 22's; their corner 1.41 units further out
+// on y: wider guns; their Offset Y and hotspots moved for it: vr_weapons.inc).
 constexpr Gun guns[] = {
     {modelmeta::Id::AdSoldier, 555, 810, {{463, 548}, {1, 0}}, "shoot5", 46.f, -6.5f, {-29.9f, -6.170675f, -4.6f}},
     {modelmeta::Id::AdEnforcer, 222, 424, {{45, 60}, {1, 0}}, "attack5", 46.f, -9.f, {-16.397949f, -7.5f, -4.6f}},
@@ -77,8 +77,8 @@ constexpr Gun guns[] = {
 struct Turned
 {
     const char* model;
-    float pivot[3];
-    bool bow;
+    float       pivot[3];
+    bool        bow;
 };
 constexpr Turned turnedModels[] = {
     {"progs/w_dcrossbow.mdl", {0.f, 8.f, 3.f}, true},
@@ -86,9 +86,9 @@ constexpr Turned turnedModels[] = {
 
 [[nodiscard]] const Turned* turnedOf(const char* base)
 {
-    for(const Turned& t : turnedModels)
+    for (const Turned& t : turnedModels)
     {
-        if(!ZA_STRCMP(t.model, base))
+        if (!ZA_STRCMP(t.model, base))
         {
             return &t;
         }
@@ -98,15 +98,15 @@ constexpr Turned turnedModels[] = {
 
 void put(za::Vector<byte>& out, int v)
 {
-    const int le = LittleLong(v);
-    const byte* p = reinterpret_cast<const byte*>(&le);
+    const int   le = LittleLong(v);
+    const byte* p  = reinterpret_cast<const byte*>(&le);
     out.emplaceBackRange(p, 4);
 }
 
 void putf(za::Vector<byte>& out, float v)
 {
     const float le = LittleFloat(v);
-    const byte* p = reinterpret_cast<const byte*>(&le);
+    const byte* p  = reinterpret_cast<const byte*>(&le);
     out.emplaceBackRange(p, 4);
 }
 
@@ -114,17 +114,17 @@ void putf(za::Vector<byte>& out, float v)
 [[nodiscard]] bool parse(const char* name, char* base, za::SizeT baseSize, int& skin)
 {
     const char* at = ZA_STRSTR(name, suffix);
-    if(!at || at == name || static_cast<za::SizeT>(at - name) >= baseSize)
+    if (!at || at == name || static_cast<za::SizeT>(at - name) >= baseSize)
     {
         return false;
     }
     ZA_MEMCPY(base, name, static_cast<za::SizeT>(at - name));
-    base[at - name] = 0;
+    base[at - name]    = 0;
     const char* digits = at + ZA_STRLEN(suffix);
-    skin = 0;
-    for(const char* p = digits; *p; p++)
+    skin               = 0;
+    for (const char* p = digits; *p; p++)
     {
-        if(*p < '0' || *p > '9')
+        if (*p < '0' || *p > '9')
         {
             return false;
         }
@@ -136,9 +136,9 @@ void putf(za::Vector<byte>& out, float v)
 [[nodiscard]] const Gun* gunOf(const char* base)
 {
     const modelmeta::Id id = modelmeta::identifyPath(base);
-    for(const Gun& g : guns)
+    for (const Gun& g : guns)
     {
-        if(g.model == id)
+        if (g.model == id)
         {
             return &g;
         }
@@ -148,9 +148,9 @@ void putf(za::Vector<byte>& out, float v)
 
 [[nodiscard]] bool isGunVertex(const Gun& g, int v)
 {
-    for(const auto& r : g.ranges)
+    for (const auto& r : g.ranges)
     {
-        if(v >= r[0] && v <= r[1])
+        if (v >= r[0] && v <= r[1])
         {
             return true;
         }
@@ -163,19 +163,20 @@ void putf(za::Vector<byte>& out, float v)
 bool build(const char* base, int skin, const byte* src, za::SizeT size, Built& out, const char*& why)
 {
     const Gun* gun = gunOf(base);
-    if(!gun)
+    if (!gun)
     {
         why = "not an AD soldier's model";
         return false;
     }
-    if(size < headerSize || qvr::bytes::le32(src, 0) != IDPOLYHEADER || qvr::bytes::le32(src, 4) != ALIAS_VERSION)
+    if (size < headerSize || qvr::bytes::le32(src, 0) != IDPOLYHEADER || qvr::bytes::le32(src, 4) != ALIAS_VERSION)
     {
         why = "not an alias model";
         return false;
     }
     const int numSkins = qvr::bytes::le32(src, 48), skinW = qvr::bytes::le32(src, 52), skinH = qvr::bytes::le32(src, 56);
-    const int numVerts = qvr::bytes::le32(src, 60), numTris = qvr::bytes::le32(src, 64), numFrames = qvr::bytes::le32(src, 68);
-    if(numVerts != gun->numVerts || numTris != gun->numTris || numSkins < 1 || skinW <= 0 || skinH <= 0)
+    const int numVerts = qvr::bytes::le32(src, 60), numTris = qvr::bytes::le32(src, 64),
+              numFrames = qvr::bytes::le32(src, 68);
+    if (numVerts != gun->numVerts || numTris != gun->numTris || numSkins < 1 || skinW <= 0 || skinH <= 0)
     {
         why = "another release of the model than the one measured";
         return false;
@@ -185,17 +186,17 @@ bool build(const char* base, int skin, const byte* src, za::SizeT size, Built& o
     const za::SizeT skinBytes = static_cast<za::SizeT>(skinW) * static_cast<za::SizeT>(skinH);
 
     // The skins: the one asked for (a group's first picture), else the first.
-    za::SizeT at = headerSize;
+    za::SizeT   at     = headerSize;
     const byte* chosen = nullptr;
-    for(int s = 0; s < numSkins; s++)
+    for (int s = 0; s < numSkins; s++)
     {
-        if(at + 8 > size)
+        if (at + 8 > size)
         {
             why = "truncated (skins)";
             return false;
         }
         const byte* picture = nullptr;
-        if(qvr::bytes::le32(src, at) == 0)
+        if (qvr::bytes::le32(src, at) == 0)
         {
             picture = src + at + 4;
             at += 4 + skinBytes;
@@ -203,18 +204,18 @@ bool build(const char* base, int skin, const byte* src, za::SizeT size, Built& o
         else
         {
             const int n = za::max(qvr::bytes::le32(src, at + 4), 1);
-            picture = src + at + 8 + static_cast<za::SizeT>(n) * 4;
+            picture     = src + at + 8 + static_cast<za::SizeT>(n) * 4;
             at += 8 + static_cast<za::SizeT>(n) * 4 + static_cast<za::SizeT>(n) * skinBytes;
         }
-        if(s == 0 || s == skin)
+        if (s == 0 || s == skin)
         {
             chosen = picture;
         }
     }
-    const za::SizeT stAt = at;
+    const za::SizeT stAt  = at;
     const za::SizeT triAt = stAt + static_cast<za::SizeT>(numVerts) * 12;
-    at = triAt + static_cast<za::SizeT>(numTris) * 16;
-    if(at > size || !chosen || chosen + skinBytes > src + size)
+    at                    = triAt + static_cast<za::SizeT>(numTris) * 16;
+    if (at > size || !chosen || chosen + skinBytes > src + size)
     {
         why = "truncated (vertices)";
         return false;
@@ -222,44 +223,45 @@ bool build(const char* base, int skin, const byte* src, za::SizeT size, Built& o
 
     // The frame it is taken from (singles and groups' members by name).
     za::SizeT poseAt = 0;
-    for(int f = 0; f < numFrames && !poseAt; f++)
+    for (int f = 0; f < numFrames && !poseAt; f++)
     {
-        if(at + 4 > size)
+        if (at + 4 > size)
         {
             break;
         }
         const int type = qvr::bytes::le32(src, at);
         at += 4;
         int members = 1;
-        if(type != 0)
+        if (type != 0)
         {
             members = za::max(qvr::bytes::le32(src, at), 1);
             at += 4 + 8 + static_cast<za::SizeT>(members) * 4;
         }
-        for(int m = 0; m < members; m++)
+        for (int m = 0; m < members; m++)
         {
-            const za::SizeT nameAt = at + 8;
+            const za::SizeT nameAt  = at + 8;
             const za::SizeT vertsAt = at + 24;
-            at = vertsAt + static_cast<za::SizeT>(numVerts) * 4;
-            if(at > size)
+            at                      = vertsAt + static_cast<za::SizeT>(numVerts) * 4;
+            if (at > size)
             {
                 break;
             }
             char frameName[17] = {};
             ZA_MEMCPY(frameName, src + nameAt, 16);
-            if(!ZA_STRCMP(frameName, gun->frame))
+            if (!ZA_STRCMP(frameName, gun->frame))
             {
                 poseAt = vertsAt;
                 break;
             }
         }
     }
-    if(!poseAt)
+    if (!poseAt)
     {
         why = "its firing frame not found";
         return false;
     }
-    const auto posOf = [&](int v) {
+    const auto posOf = [&](int v)
+    {
         const byte* p = src + poseAt + static_cast<za::SizeT>(v) * 4;
         return glm::vec3{p[0] * scale.x + origin.x, p[1] * scale.y + origin.y, p[2] * scale.z + origin.z};
     };
@@ -268,25 +270,25 @@ bool build(const char* base, int skin, const byte* src, za::SizeT size, Built& o
     za::Vector<int> kept(static_cast<za::SizeT>(numVerts), -1);
     za::Vector<int> verts; // source vertex of each kept one
     za::Vector<int> tris;  // facesfront, a, b, c (kept vertices)
-    for(int t = 0; t < numTris; t++)
+    for (int t = 0; t < numTris; t++)
     {
         const za::SizeT tAt = triAt + static_cast<za::SizeT>(t) * 16;
-        int v[3];
-        bool all = true;
-        for(int c = 0; c < 3; c++)
+        int             v[3];
+        bool            all = true;
+        for (int c = 0; c < 3; c++)
         {
             v[c] = qvr::bytes::le32(src, tAt + 4 + static_cast<za::SizeT>(c) * 4);
-            all = all && v[c] >= 0 && v[c] < numVerts && isGunVertex(*gun, v[c]);
+            all  = all && v[c] >= 0 && v[c] < numVerts && isGunVertex(*gun, v[c]);
         }
-        if(!all)
+        if (!all)
         {
             continue;
         }
         tris.pushBack(qvr::bytes::le32(src, tAt));
-        for(int c = 0; c < 3; c++)
+        for (int c = 0; c < 3; c++)
         {
             int& k = kept[static_cast<za::SizeT>(v[c])];
-            if(k < 0)
+            if (k < 0)
             {
                 k = static_cast<int>(verts.size());
                 verts.pushBack(v[c]);
@@ -294,7 +296,7 @@ bool build(const char* base, int skin, const byte* src, za::SizeT size, Built& o
             tris.pushBack(k);
         }
     }
-    if(verts.size() < 3)
+    if (verts.size() < 3)
     {
         why = "no gun triangles";
         return false;
@@ -302,47 +304,47 @@ bool build(const char* base, int skin, const byte* src, za::SizeT size, Built& o
 
     // Its frame: the barrel (the principal axis, towards +x) along x, up along z, y left.
     glm::vec3 centre{0.f};
-    for(const int v : verts)
+    for (const int v : verts)
     {
         centre += posOf(v);
     }
     centre /= static_cast<float>(verts.size());
     float cov[3][3] = {};
-    for(const int v : verts)
+    for (const int v : verts)
     {
         const glm::vec3 d = posOf(v) - centre;
-        for(int i = 0; i < 3; i++)
+        for (int i = 0; i < 3; i++)
         {
-            for(int j = 0; j < 3; j++)
+            for (int j = 0; j < 3; j++)
             {
                 cov[i][j] += d[i] * d[j];
             }
         }
     }
     glm::vec3 axis{1.f, 0.3f, 0.2f};
-    for(int it = 0; it < 100; it++)
+    for (int it = 0; it < 100; it++)
     {
         glm::vec3 w{0.f};
-        for(int i = 0; i < 3; i++)
+        for (int i = 0; i < 3; i++)
         {
             w[i] = cov[i][0] * axis.x + cov[i][1] * axis.y + cov[i][2] * axis.z;
         }
         const float n = glm::length(w);
-        if(n < 1e-9f)
+        if (n < 1e-9f)
         {
             break;
         }
         axis = w / n;
     }
-    if(axis.x < 0.f)
+    if (axis.x < 0.f)
     {
         axis = -axis;
     }
-    const glm::vec3 up = glm::normalize(glm::vec3{0.f, 0.f, 1.f} - axis * axis.z);
-    const glm::vec3 left = glm::cross(up, axis);
+    const glm::vec3       up   = glm::normalize(glm::vec3{0.f, 0.f, 1.f} - axis * axis.z);
+    const glm::vec3       left = glm::cross(up, axis);
     za::Vector<glm::vec3> local;
-    float lo = 1e30f, hi = -1e30f;
-    for(const int v : verts)
+    float                 lo = 1e30f, hi = -1e30f;
+    for (const int v : verts)
     {
         const glm::vec3 d = posOf(v) - centre;
         const glm::vec3 l{glm::dot(d, axis), glm::dot(d, left), glm::dot(d, up)};
@@ -350,19 +352,19 @@ bool build(const char* base, int skin, const byte* src, za::SizeT size, Built& o
         lo = za::min(lo, l.x);
         hi = za::max(hi, l.x);
     }
-    const float k = gun->length / za::max(hi - lo, 1e-3f);
+    const float k     = gun->length / za::max(hi - lo, 1e-3f);
     const float gripX = (hi + lo) * 0.5f + gun->gripX;
-    float gripZ = 1e30f;
-    for(const glm::vec3& l : local)
+    float       gripZ = 1e30f;
+    for (const glm::vec3& l : local)
     {
-        if(za::abs(l.x - gripX) < 4.f)
+        if (za::abs(l.x - gripX) < 4.f)
         {
             gripZ = za::min(gripZ, l.z);
         }
     }
-    if(gripZ > 1e29f)
+    if (gripZ > 1e29f)
     {
-        for(const glm::vec3& l : local)
+        for (const glm::vec3& l : local)
         {
             gripZ = za::min(gripZ, l.z);
         }
@@ -370,23 +372,23 @@ bool build(const char* base, int skin, const byte* src, za::SizeT size, Built& o
     // The hand's place the origin (the middle of where a pistol grip would hang under the receiver: as
     // make_enemyguns.py's guns' origin, 3.15 model units under it).
     glm::vec3 boxLo{gun->corner[0], gun->corner[1], gun->corner[2]}, boxHi{-1e30f};
-    float radius = 0.f;
-    for(glm::vec3& l : local)
+    float     radius = 0.f;
+    for (glm::vec3& l : local)
     {
-        l = glm::vec3{(l.x - gripX) * k, l.y * k, (l.z - gripZ) * k - 3.15f};
-        boxLo = glm::min(boxLo, l);
-        boxHi = glm::max(boxHi, l);
+        l      = glm::vec3{(l.x - gripX) * k, l.y * k, (l.z - gripZ) * k - 3.15f};
+        boxLo  = glm::min(boxLo, l);
+        boxHi  = glm::max(boxHi, l);
         radius = za::max(radius, glm::length(l));
     }
     const glm::vec3 pack = glm::max((boxHi - boxLo) / 255.f, glm::vec3{1e-4f});
-    out.lo = boxLo;
-    out.hi = boxHi;
-    out.cornerKept = boxLo == geom::vec(gun->corner);
-    out.muzzle = glm::vec3{0.f};
-    int tip = 0;
-    for(const glm::vec3& l : local)
+    out.lo               = boxLo;
+    out.hi               = boxHi;
+    out.cornerKept       = boxLo == geom::vec(gun->corner);
+    out.muzzle           = glm::vec3{0.f};
+    int tip              = 0;
+    for (const glm::vec3& l : local)
     {
-        if(l.x > boxHi.x - 1.f)
+        if (l.x > boxHi.x - 1.f)
         {
             out.muzzle += l;
             tip++;
@@ -419,14 +421,14 @@ bool build(const char* base, int skin, const byte* src, za::SizeT size, Built& o
     putf(f, qvr::bytes::lef32(src, 80));
     put(f, 0);
     f.emplaceBackRange(chosen, skinBytes);
-    for(const int v : verts)
+    for (const int v : verts)
     {
         const za::SizeT vAt = stAt + static_cast<za::SizeT>(v) * 12;
         put(f, qvr::bytes::le32(src, vAt));
         put(f, qvr::bytes::le32(src, vAt + 4));
         put(f, qvr::bytes::le32(src, vAt + 8));
     }
-    for(za::SizeT i = 0; i < tris.size(); i += 4)
+    for (za::SizeT i = 0; i < tris.size(); i += 4)
     {
         put(f, tris[i]);
         put(f, tris[i + 1]);
@@ -435,21 +437,20 @@ bool build(const char* base, int skin, const byte* src, za::SizeT size, Built& o
     }
     put(f, 0); // a single frame
     za::Vector<byte> packed;
-    byte bmin[4] = {255, 255, 255, 0}, bmax[4] = {0, 0, 0, 0};
-    for(za::SizeT i = 0; i < verts.size(); i++)
+    byte             bmin[4] = {255, 255, 255, 0}, bmax[4] = {0, 0, 0, 0};
+    for (za::SizeT i = 0; i < verts.size(); i++)
     {
         byte b[4];
-        for(int c = 0; c < 3; c++)
+        for (int c = 0; c < 3; c++)
         {
             const float q = (local[i][c] - boxLo[c]) / pack[c];
-            b[c] = static_cast<byte>(za::max(0, za::min(255, static_cast<int>(q + 0.5f))));
-            bmin[c] = za::min(bmin[c], b[c]);
-            bmax[c] = za::max(bmax[c], b[c]);
+            b[c]          = static_cast<byte>(za::max(0, za::min(255, static_cast<int>(q + 0.5f))));
+            bmin[c]       = za::min(bmin[c], b[c]);
+            bmax[c]       = za::max(bmax[c], b[c]);
         }
         // Its normal turned with it.
-        const byte n = src[poseAt + static_cast<za::SizeT>(verts[i]) * 4 + 3];
-        const glm::vec3 nv = n < NUMVERTEXNORMALS ? geom::vec(r_avertexnormals[n])
-                                                  : glm::vec3{0.f, 0.f, 1.f};
+        const byte      n  = src[poseAt + static_cast<za::SizeT>(verts[i]) * 4 + 3];
+        const glm::vec3 nv = n < NUMVERTEXNORMALS ? geom::vec(r_avertexnormals[n]) : glm::vec3{0.f, 0.f, 1.f};
         b[3] = qvr::mdlbuild::nearestNormal(glm::vec3{glm::dot(nv, axis), glm::dot(nv, left), glm::dot(nv, up)});
         packed.emplaceBackRange(b, 4);
     }
@@ -459,7 +460,7 @@ bool build(const char* base, int skin, const byte* src, za::SizeT size, Built& o
     f.emplaceBackRange(reinterpret_cast<const byte*>(frameName), 16);
     f.emplaceBackRange(packed.data(), packed.size());
     out.verts = static_cast<int>(verts.size());
-    out.tris = static_cast<int>(tris.size() / 4);
+    out.tris  = static_cast<int>(tris.size() / 4);
     return true;
 }
 
@@ -470,14 +471,15 @@ namespace
 // vertices rewritten: x' = pivot.y - y, y' = x - pivot.x, z' = z - pivot.z).
 [[nodiscard]] bool turn(const Turned& t, const byte* src, za::SizeT size, Built& out, const char*& why)
 {
-    if(size < headerSize || qvr::bytes::le32(src, 0) != IDPOLYHEADER || qvr::bytes::le32(src, 4) != ALIAS_VERSION)
+    if (size < headerSize || qvr::bytes::le32(src, 0) != IDPOLYHEADER || qvr::bytes::le32(src, 4) != ALIAS_VERSION)
     {
         why = "not an alias model";
         return false;
     }
     const int numSkins = qvr::bytes::le32(src, 48), skinW = qvr::bytes::le32(src, 52), skinH = qvr::bytes::le32(src, 56);
-    const int numVerts = qvr::bytes::le32(src, 60), numTris = qvr::bytes::le32(src, 64), numFrames = qvr::bytes::le32(src, 68);
-    if(numSkins < 1 || skinW <= 0 || skinH <= 0 || numVerts <= 0 || numTris <= 0 || numFrames <= 0)
+    const int numVerts = qvr::bytes::le32(src, 60), numTris = qvr::bytes::le32(src, 64),
+              numFrames = qvr::bytes::le32(src, 68);
+    if (numSkins < 1 || skinW <= 0 || skinH <= 0 || numVerts <= 0 || numTris <= 0 || numFrames <= 0)
     {
         why = "bad header";
         return false;
@@ -491,12 +493,13 @@ namespace
 
     out.file.clear();
     out.file.emplaceBackRange(src, size);
-    byte* f = out.file.data();
-    const auto setf = [&](za::SizeT at, float v) {
+    byte*      f    = out.file.data();
+    const auto setf = [&](za::SizeT at, float v)
+    {
         const float le = LittleFloat(v);
         ZA_MEMCPY(f + at, &le, 4);
     };
-    for(int i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
     {
         setf(8 + static_cast<za::SizeT>(i) * 4, scale2[i]);
         setf(20 + static_cast<za::SizeT>(i) * 4, origin2[i]);
@@ -506,15 +509,15 @@ namespace
     setf(44, eye.z - c.z);
 
     const za::SizeT skinBytes = static_cast<za::SizeT>(skinW) * static_cast<za::SizeT>(skinH);
-    za::SizeT at = headerSize;
-    for(int s = 0; s < numSkins; s++)
+    za::SizeT       at        = headerSize;
+    for (int s = 0; s < numSkins; s++)
     {
-        if(at + 8 > size)
+        if (at + 8 > size)
         {
             why = "truncated (skins)";
             return false;
         }
-        if(qvr::bytes::le32(src, at) == 0)
+        if (qvr::bytes::le32(src, at) == 0)
         {
             at += 4 + skinBytes;
         }
@@ -535,13 +538,13 @@ namespace
         lo[1] = loX;
         hi[1] = hiX;
     };
-    float radius = 0.f;
-    out.lo = glm::vec3{1e30f};
-    out.hi = glm::vec3{-1e30f};
+    float radius        = 0.f;
+    out.lo              = glm::vec3{1e30f};
+    out.hi              = glm::vec3{-1e30f};
     za::SizeT firstPose = 0;
-    for(int fr = 0; fr < numFrames; fr++)
+    for (int fr = 0; fr < numFrames; fr++)
     {
-        if(at + 4 > size)
+        if (at + 4 > size)
         {
             why = "truncated (frames)";
             return false;
@@ -549,9 +552,9 @@ namespace
         const int type = qvr::bytes::le32(src, at);
         at += 4;
         int members = 1;
-        if(type != 0)
+        if (type != 0)
         {
-            if(at + 12 > size)
+            if (at + 12 > size)
             {
                 why = "truncated (frame group)";
                 return false;
@@ -560,30 +563,31 @@ namespace
             turnBox(at + 4);
             at += 4 + 8 + static_cast<za::SizeT>(members) * 4;
         }
-        for(int m = 0; m < members; m++)
+        for (int m = 0; m < members; m++)
         {
             const za::SizeT vertsAt = at + 24;
-            if(vertsAt + static_cast<za::SizeT>(numVerts) * 4 > size)
+            if (vertsAt + static_cast<za::SizeT>(numVerts) * 4 > size)
             {
                 why = "truncated (frame)";
                 return false;
             }
             turnBox(at);
             firstPose = firstPose ? firstPose : vertsAt;
-            for(int v = 0; v < numVerts; v++)
+            for (int v = 0; v < numVerts; v++)
             {
-                byte* b = f + vertsAt + static_cast<za::SizeT>(v) * 4;
+                byte*      b = f + vertsAt + static_cast<za::SizeT>(v) * 4;
                 const byte x = b[0], y = b[1], n = b[3];
                 b[0] = static_cast<byte>(255 - y);
                 b[1] = x;
-                if(n < NUMVERTEXNORMALS)
+                if (n < NUMVERTEXNORMALS)
                 {
-                    b[3] = qvr::mdlbuild::nearestNormal(glm::vec3{-r_avertexnormals[n][1], r_avertexnormals[n][0], r_avertexnormals[n][2]});
+                    b[3] = qvr::mdlbuild::nearestNormal(
+                        glm::vec3{-r_avertexnormals[n][1], r_avertexnormals[n][0], r_avertexnormals[n][2]});
                 }
                 const glm::vec3 p = glm::vec3{b[0], b[1], b[2]} * scale2 + origin2;
-                radius = za::max(radius, glm::length(p));
-                out.lo = glm::min(out.lo, p);
-                out.hi = glm::max(out.hi, p);
+                radius            = za::max(radius, glm::length(p));
+                out.lo            = glm::min(out.lo, p);
+                out.hi            = glm::max(out.hi, p);
             }
             at = vertsAt + static_cast<za::SizeT>(numVerts) * 4;
         }
@@ -592,12 +596,12 @@ namespace
 
     // Its front end's middle (the muzzle) in its first pose.
     out.muzzle = glm::vec3{0.f};
-    int tip = 0;
-    for(int v = 0; v < numVerts; v++)
+    int tip    = 0;
+    for (int v = 0; v < numVerts; v++)
     {
-        const byte* b = f + firstPose + static_cast<za::SizeT>(v) * 4;
+        const byte*     b = f + firstPose + static_cast<za::SizeT>(v) * 4;
         const glm::vec3 p = glm::vec3{b[0], b[1], b[2]} * scale2 + origin2;
-        if(p.x > out.hi.x - 1.f)
+        if (p.x > out.hi.x - 1.f)
         {
             out.muzzle += p;
             tip++;
@@ -607,30 +611,30 @@ namespace
 
     // The bow's frames (vr_adcrossbow.cpp), after the file's (the frames are its last part): its first pose's vertices
     // moved, packed as it is (clamped to its box's bytes), the normals kept.
-    if(t.bow && numFrames == 1 && at == size && adcrossbow::knownModel(numVerts, numTris))
+    if (t.bow && numFrames == 1 && at == size && adcrossbow::knownModel(numVerts, numTris))
     {
         za::Vector<byte> pose;
         pose.emplaceBackRange(f + firstPose, static_cast<za::SizeT>(numVerts) * 4);
-        for(int k = 1; k <= adcrossbow::addedFrames; k++)
+        for (int k = 1; k <= adcrossbow::addedFrames; k++)
         {
-            byte lo[4] = {255, 255, 255, 0}, hi[4] = {0, 0, 0, 0};
+            byte             lo[4] = {255, 255, 255, 0}, hi[4] = {0, 0, 0, 0};
             za::Vector<byte> verts;
-            for(int v = 0; v < numVerts; v++)
+            for (int v = 0; v < numVerts; v++)
             {
-                const byte* b = pose.data() + static_cast<za::SizeT>(v) * 4;
-                const glm::vec3 p = adcrossbow::framePoint(k, v, glm::vec3{b[0], b[1], b[2]} * scale2 + origin2);
-                byte q[4] = {0, 0, 0, b[3]};
-                for(int i = 0; i < 3; i++)
+                const byte*     b    = pose.data() + static_cast<za::SizeT>(v) * 4;
+                const glm::vec3 p    = adcrossbow::framePoint(k, v, glm::vec3{b[0], b[1], b[2]} * scale2 + origin2);
+                byte            q[4] = {0, 0, 0, b[3]};
+                for (int i = 0; i < 3; i++)
                 {
                     const float s = (p[i] - origin2[i]) / scale2[i];
-                    q[i] = static_cast<byte>(za::clamp(static_cast<int>(s + 0.5f), 0, 255));
-                    lo[i] = za::min(lo[i], q[i]);
-                    hi[i] = za::max(hi[i], q[i]);
+                    q[i]          = static_cast<byte>(za::clamp(static_cast<int>(s + 0.5f), 0, 255));
+                    lo[i]         = za::min(lo[i], q[i]);
+                    hi[i]         = za::max(hi[i], q[i]);
                 }
                 const glm::vec3 r = glm::vec3{q[0], q[1], q[2]} * scale2 + origin2;
-                radius = za::max(radius, glm::length(r));
-                out.lo = glm::min(out.lo, r);
-                out.hi = glm::max(out.hi, r);
+                radius            = za::max(radius, glm::length(r));
+                out.lo            = glm::min(out.lo, r);
+                out.hi            = glm::max(out.hi, r);
                 verts.emplaceBackRange(q, 4);
             }
             put(out.file, 0); // a single frame
@@ -641,43 +645,43 @@ namespace
             out.file.emplaceBackRange(reinterpret_cast<const byte*>(name), sizeof(name));
             out.file.emplaceBackRange(verts.data(), verts.size());
         }
-        f = out.file.data();
+        f                = out.file.data();
         const int frames = LittleLong(1 + adcrossbow::addedFrames);
         ZA_MEMCPY(f + 68, &frames, 4);
         setf(32, radius);
     }
     out.cornerKept = true;
-    out.verts = numVerts;
-    out.tris = numTris;
+    out.verts      = numVerts;
+    out.tris       = numTris;
     return true;
 }
 
 [[nodiscard]] bool buildNamed(const char* name, unsigned int* path_id, Built& out, const char*& why)
 {
     char base[MAX_QPATH];
-    int skin = 0;
-    if(!parse(name, base, sizeof(base), skin))
+    int  skin = 0;
+    if (!parse(name, base, sizeof(base), skin))
     {
         why = "not a gun model";
         return false;
     }
     const Turned* turned = turnedOf(base);
-    if(!gunOf(base) && !turned)
+    if (!gunOf(base) && !turned)
     {
         why = "not an AD soldier's model";
         return false;
     }
     unsigned int pathId = 0;
-    byte* src = COM_LoadMallocFile(VR_ModelFile(base), &pathId);
-    if(!src)
+    byte*        src    = COM_LoadMallocFile(VR_ModelFile(base), &pathId);
+    if (!src)
     {
         why = "its model's file not found";
         return false;
     }
     const za::SizeT size = static_cast<za::SizeT>(com_filesize);
-    const bool ok = turned ? turn(*turned, src, size, out, why) : build(base, skin, src, size, out, why);
+    const bool      ok   = turned ? turn(*turned, src, size, out, why) : build(base, skin, src, size, out, why);
     VR_HeapFree(src);
-    if(path_id)
+    if (path_id)
     {
         *path_id = pathId;
     }
@@ -688,31 +692,31 @@ namespace
 
 byte* derivedFile(const char* name, unsigned int* path_id)
 {
-    if(ZA_STRSTR(name, flashSuffix))
+    if (ZA_STRSTR(name, flashSuffix))
     {
         return flashFile(name, path_id); // (the plasma guns' flashes: vr_adgunart.cpp)
     }
-    if(ZA_STRSTR(name, variantSuffix))
+    if (ZA_STRSTR(name, variantSuffix))
     {
         return variantFile(name, path_id); // (our burst rifle's variants: vr_adgunart.cpp)
     }
-    if(ZA_STRSTR(name, tankSuffix))
+    if (ZA_STRSTR(name, tankSuffix))
     {
         return tankFile(name, path_id); // (the fuelled guns' tank lying about: vr_adgunart.cpp)
     }
-    if(!ZA_STRSTR(name, suffix))
+    if (!ZA_STRSTR(name, suffix))
     {
         return nullptr;
     }
-    Built b;
+    Built       b;
     const char* why = "";
-    if(!buildNamed(name, path_id, b, why))
+    if (!buildNamed(name, path_id, b, why))
     {
         // Not made (another release of AD's model, a replacement pack, its file missing): Quake VR's own stand-in's
         // file under the gun's name (as QC's VR_ADGun_Model without AD's data), never a failed map load.
-        char base[MAX_QPATH];
-        int skin = 0;
-        const Gun* g = parse(name, base, sizeof(base), skin) ? gunOf(base) : nullptr;
+        char       base[MAX_QPATH];
+        int        skin = 0;
+        const Gun* g    = parse(name, base, sizeof(base), skin) ? gunOf(base) : nullptr;
         const char* standIn = (g && g->model == modelmeta::Id::AdSoldier) ? "progs/vr_adrifle_base.mdl" : "progs/v_enfrifle.mdl";
         Con_DPrintf("AD gun model: %s: %s: %s stands in\n", name, why, standIn);
         return COM_LoadMallocFile(standIn, path_id);
@@ -720,7 +724,7 @@ byte* derivedFile(const char* name, unsigned int* path_id)
     byte* out = static_cast<byte*>(VR_HeapMalloc(b.file.size() + 1));
     ZA_MEMCPY(out, b.file.data(), b.file.size());
     out[b.file.size()] = 0;
-    com_filesize = static_cast<int>(b.file.size());
+    com_filesize       = static_cast<int>(b.file.size());
     Con_DPrintf("AD gun model: %s made: %d triangles, %d vertices\n", name, b.tris, b.verts);
     return out;
 }
@@ -728,20 +732,20 @@ byte* derivedFile(const char* name, unsigned int* path_id)
 bool slotNames(const char* id, const char* name)
 {
     // Our burst rifle's variants: "<base>#adv<digits>" names each variant listed ("#adv" alone: all of them).
-    if(const char* v = ZA_STRSTR(name, variantSuffix))
+    if (const char* v = ZA_STRSTR(name, variantSuffix))
     {
-        const char* own = ZA_STRSTR(id, variantSuffix);
-        const za::SizeT n = static_cast<za::SizeT>(v - name) + ZA_STRLEN(variantSuffix);
-        if(!own || static_cast<za::SizeT>(own - id) + ZA_STRLEN(variantSuffix) != n || ZA_STRNCMP(id, name, n) != 0)
+        const char*     own = ZA_STRSTR(id, variantSuffix);
+        const za::SizeT n   = static_cast<za::SizeT>(v - name) + ZA_STRLEN(variantSuffix);
+        if (!own || static_cast<za::SizeT>(own - id) + ZA_STRLEN(variantSuffix) != n || ZA_STRNCMP(id, name, n) != 0)
         {
             return false;
         }
-        const char digit = name[n];
+        const char  digit  = name[n];
         const char* listed = id + n;
         return digit >= '0' && digit <= '9' && name[n + 1] == 0 && (!listed[0] || ZA_STRCHR(listed, digit) != nullptr);
     }
     const char* gun = ZA_STRSTR(name, suffix);
-    if(!gun)
+    if (!gun)
     {
         return false;
     }
@@ -751,20 +755,35 @@ bool slotNames(const char* id, const char* name)
 
 void info_f()
 {
-    static constexpr const char* names[] = {"progs/mon_soldier.mdl#gun4", "progs/mon_enforcer.mdl#gun3", "progs/mon_centurion.mdl#gun0",
-        "progs/mon_pyro.mdl#gun0", "progs/mon_fumigator.mdl#gun0", "progs/w_dcrossbow.mdl#gun0"};
-    for(const char* name : names)
+    static constexpr const char* names[] = {"progs/mon_soldier.mdl#gun4",
+                                            "progs/mon_enforcer.mdl#gun3",
+                                            "progs/mon_centurion.mdl#gun0",
+                                            "progs/mon_pyro.mdl#gun0",
+                                            "progs/mon_fumigator.mdl#gun0",
+                                            "progs/w_dcrossbow.mdl#gun0"};
+    for (const char* name : names)
     {
-        Built b;
+        Built       b;
         const char* why = "";
-        if(!buildNamed(name, nullptr, b, why))
+        if (!buildNamed(name, nullptr, b, why))
         {
             Con_Printf("%s: %s\n", name, why);
             continue;
         }
-        Con_Printf("%s: %d triangles, %d vertices, box %.2f %.2f %.2f .. %.2f %.2f %.2f%s, muzzle %.4f %.4f %.4f\n", name, b.tris,
-            b.verts, b.lo.x, b.lo.y, b.lo.z, b.hi.x, b.hi.y, b.hi.z, b.cornerKept ? "" : " (its corner moved: past the settings')",
-            b.muzzle.x, b.muzzle.y, b.muzzle.z);
+        Con_Printf("%s: %d triangles, %d vertices, box %.2f %.2f %.2f .. %.2f %.2f %.2f%s, muzzle %.4f %.4f %.4f\n",
+                   name,
+                   b.tris,
+                   b.verts,
+                   b.lo.x,
+                   b.lo.y,
+                   b.lo.z,
+                   b.hi.x,
+                   b.hi.y,
+                   b.hi.z,
+                   b.cornerKept ? "" : " (its corner moved: past the settings')",
+                   b.muzzle.x,
+                   b.muzzle.y,
+                   b.muzzle.z);
     }
 }
 
