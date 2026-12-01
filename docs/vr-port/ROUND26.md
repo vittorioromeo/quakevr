@@ -15303,7 +15303,7 @@ findings (1,105 -> 512 file/check pairs).
 ## clang-tidy: the ArrayBound findings reviewed, the core NOLINTs re-checked (branch agent/tidyfix2, 2026-12-01)
 
 His words: "Keep the real-problem ones, drop the style ones". tidyfix left clang-analyzer-security.ArrayBound (95 baseline
-findings) unreviewed; each is now a fix or a NOLINT with its reason. Baseline 1,055 -> 960 rows' findings (no
+findings) unreviewed; each is now a fix or a NOLINT with its reason. Baseline 1,055 -> 958 findings (no
 ArrayBound row left).
 - Real fixes (what could go wrong):
   - vr_dlssfg.cpp (the availability check): NGX's MultiFrameCountMax, the driver's number, is clamped to kMaxGenerated
