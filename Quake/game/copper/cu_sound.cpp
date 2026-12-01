@@ -497,7 +497,7 @@ void cu_sound_delayed (Ent cu_on, float cu__chan, game::Str cu__noise, float cu_
 }
 
 // copper/cu_sound.qc:304
-int cu_target_sound_next ()
+game::Str cu_target_sound_next ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_sound_next);
@@ -506,7 +506,7 @@ int cu_target_sound_next ()
 	// if (self.cu_width == 0) return self.noise;
 	if (self->cu_width == 0.0f)
 	{
-		return self->noise.id ();
+		return self->noise;
 	}
 	// if (self.spawnflags & 1)
 	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
@@ -535,23 +535,23 @@ s811209:
 	// return self.noise;
 s811211:
 	frame.loop ();
-	return self->noise.id ();
+	return self->noise;
 	// return self.noise1;
 s811213:
 	frame.loop ();
-	return self->noise1.id ();
+	return self->noise1;
 	// return self.noise2;
 s811215:
 	frame.loop ();
-	return self->noise2.id ();
+	return self->noise2;
 	// return self.noise3;
 s811217:
 	frame.loop ();
-	return self->noise3.id ();
+	return self->noise3;
 	// return self.noise4;
 s811219:
 	frame.loop ();
-	return self->noise4.id ();
+	return self->noise4;
 	// switch(self.lip)
 s811221:
 	if (!(t0 != 0.0f)) goto s811211;
@@ -560,7 +560,7 @@ s811221:
 	if (t0 == 3.0f) goto s811217;
 	if (t0 == 4.0f) goto s811219;
 	// return self.noise;
-	return self->noise.id ();
+	return self->noise;
 }
 
 // copper/cu_sound.qc:338
@@ -617,7 +617,7 @@ void cu_target_sound_go ()
 	const Ent self = game::self ();
 	int cu_snd;
 	// string cu_snd = cu_target_sound_next();
-	cu_snd = qc::cu_target_sound_next();
+	cu_snd = qc::cu_target_sound_next().id ();
 	// if (self.delay > 0)
 	if (self->delay > 0.0f)
 	{
@@ -945,7 +945,7 @@ void cu_sound_delayed ()
 void cu_target_sound_next ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::cu_target_sound_next ();
+	I(OFS_RETURN) = qc::cu_target_sound_next ().id ();
 }
 void cu_target_sound_find ()
 {

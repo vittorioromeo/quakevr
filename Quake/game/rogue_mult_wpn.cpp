@@ -881,7 +881,7 @@ void PlasmaLaunch ()
 }
 
 // rogue_mult_wpn.qc:541
-int launch_plasma (glm::vec3 org, glm::vec3 dir)
+Ent launch_plasma (glm::vec3 org, glm::vec3 dir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::launch_plasma);
@@ -923,7 +923,7 @@ int launch_plasma (glm::vec3 org, glm::vec3 dir)
 	// particle2(missile.origin, '0 0 0', QVR_PARTICLE_PRESET_SPARKS, 3);
 	bi::particle2 (E(missile)->origin, glm::vec3(0.0f, 0.0f, 0.0f), G->AID_LAVA_NAILS_, 3.0f);
 	// return missile;
-	return missile;
+	return Ent (missile);
 }
 
 // rogue_mult_wpn.qc:575
@@ -975,7 +975,7 @@ void W_FirePlasma (float xHand)
 	// dir = v_forward;
 	dir = G->v_forward;
 	// VR_ShotLaunched(launch_plasma(VRGetMuzzlePos(xHand), dir), xHand); // behind what the muzzle is inside (VR_ShotPlace)
-	qc::VR_ShotLaunched(Ent (QI(QF(qc::launch_plasma((E(G->self)->muzzlepos * float(xHand != G->cVR_OffHand)) + (E(G->self)->offmuzzlepos * float(xHand == G->cVR_OffHand)), dir)))), xHand);
+	qc::VR_ShotLaunched(Ent (QI(qc::launch_plasma((E(G->self)->muzzlepos * float(xHand != G->cVR_OffHand)) + (E(G->self)->offmuzzlepos * float(xHand == G->cVR_OffHand)), dir).bits ())), xHand);
 	// };
 }
 } // namespace qc
@@ -1088,7 +1088,7 @@ void PlasmaLaunch ()
 void launch_plasma ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::launch_plasma (QV(OFS_PARM0), QV(OFS_PARM1));
+	I(OFS_RETURN) = qc::launch_plasma (QV(OFS_PARM0), QV(OFS_PARM1)).ofs ();
 }
 void W_FirePlasma ()
 {

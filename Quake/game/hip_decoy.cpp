@@ -33,6 +33,7 @@ constexpr int become_decoy = 6508;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
 
@@ -226,14 +227,13 @@ void become_decoy (game::Str targ, glm::vec3 orig)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::become_decoy);
-	int decoy, t0, t1, t2;
+	int decoy, t1, t2;
 	// decoy = hipdecoy = spawn();
 	G->hipdecoy = bi::spawn ();
 	decoy = I(OFS_RETURN);
 	// temp = self;
-	t0 = G->self.ofs ();
 	// self = decoy;
-	G->self = Ent (decoy);
+	const SelfScope selfScope{Ent (decoy)};
 	// setup_decoy(decoy);
 	qc::setup_decoy(Ent (decoy));
 	// setorigin(decoy, orig);
@@ -303,7 +303,6 @@ void become_decoy (game::Str targ, glm::vec3 orig)
 	t1 = QI(QF(t1) + QF(t2));
 	Ent (decoy).set (&qfields::nextthink, QF(t1));
 	// self = temp;
-	G->self = Ent (t0);
 	// };
 }
 } // namespace qc

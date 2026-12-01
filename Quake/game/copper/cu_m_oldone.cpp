@@ -1086,7 +1086,7 @@ void cu_shub_gibnearby ()
 	}
 	// }
 	// cu_head = cu_findradiusplus(self.origin, 272, model, "progs/backpack.mdl");
-	cu_head = qc::cu_findradiusplus(E(G->self)->origin, 272.0f, fld::model, QSTRS(54033, "progs/backpack.mdl"));
+	cu_head = qc::cu_findradiusplus(E(G->self)->origin, 272.0f, fld::model, QSTRS(54033, "progs/backpack.mdl")).ofs ();
 	// while (cu_head)
 	for (;;)
 	{

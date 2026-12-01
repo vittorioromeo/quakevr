@@ -2596,7 +2596,7 @@ void ad_misc_particle_setup ()
 }
 
 // ad/ad_part_emitter.qc:1262
-int ad_spawn_pemitter (Ent ad_pe_source, Ent ad_pe_target, float ad_pe_style, float ad_pe_spawnf)
+Ent ad_spawn_pemitter (Ent ad_pe_source, Ent ad_pe_target, float ad_pe_style, float ad_pe_spawnf)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_spawn_pemitter);
@@ -2653,7 +2653,7 @@ int ad_spawn_pemitter (Ent ad_pe_source, Ent ad_pe_target, float ad_pe_style, fl
 	t0 = QI(QF(t0) + qbi::random());
 	Ent (ad_new_pe).set (&qfields::nextthink, QF(t0));
 	// return ad_new_pe;
-	return ad_new_pe;
+	return Ent (ad_new_pe);
 }
 
 // ad/ad_part_emitter.qc:1304
@@ -3706,7 +3706,7 @@ void ad_misc_particle_setup ()
 void ad_spawn_pemitter ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::ad_spawn_pemitter (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2), F(OFS_PARM3));
+	I(OFS_RETURN) = qc::ad_spawn_pemitter (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2), F(OFS_PARM3)).ofs ();
 }
 void ad_misc_particle ()
 {

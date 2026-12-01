@@ -44,7 +44,7 @@ float VR_RPK_Roll (game::Ent, float);
 float VR_RPK_Allowed (float, float);
 void VR_RPK_Candidates (game::Ent, float, float, float, float);
 float VR_RPK_Corner (float);
-int VR_RPK_Make (game::Ent, float, float);
+game::Ent VR_RPK_Make (game::Ent, float, float);
 float VR_RPK_NearMask (game::Ent);
 void VR_RPK_One (game::Ent, float);
 void VR_RunPickups_MapSpawned (float);

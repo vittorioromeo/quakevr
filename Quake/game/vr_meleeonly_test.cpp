@@ -46,41 +46,41 @@ namespace qc
 {
 
 // vr_meleeonly_test.qc:13
-int VR_MOT_Name (float k)
+Str VR_MOT_Name (float k)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MOT_Name);
 	// if(k == 0) { return "a grunt's dropped burst rifle"; }
 	if (k == 0.0f)
 	{
-		return QSTR(60952, "a grunt's dropped burst rifle");
+		return Str (QSTR(60952, "a grunt's dropped burst rifle"));
 	}
 	// if(k == 1) { return "a map's shotgun pickup"; }
 	if (k == 1.0f)
 	{
-		return QSTR(60953, "a map's shotgun pickup");
+		return Str (QSTR(60953, "a map's shotgun pickup"));
 	}
 	// if(k == 2) { return "a crate's flare gun"; }
 	if (k == 2.0f)
 	{
-		return QSTR(60954, "a crate's flare gun");
+		return Str (QSTR(60954, "a crate's flare gun"));
 	}
 	// if(k == 3) { return "a box of shells"; }
 	if (k == 3.0f)
 	{
-		return QSTR(60955, "a box of shells");
+		return Str (QSTR(60955, "a box of shells"));
 	}
 	// if(k == 4) { return "an axe lying about"; }
 	if (k == 4.0f)
 	{
-		return QSTR(60956, "an axe lying about");
+		return Str (QSTR(60956, "an axe lying about"));
 	}
 	// return "a dagger lying about";
-	return QSTR(60957, "a dagger lying about");
+	return Str (QSTR(60957, "a dagger lying about"));
 }
 
 // vr_meleeonly_test.qc:24
-int VR_MOT_Make (Ent pl, float k)
+Ent VR_MOT_Make (Ent pl, float k)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MOT_Make);
@@ -127,12 +127,12 @@ int VR_MOT_Make (Ent pl, float k)
 		}
 		fl = ternary_77509;
 		// return CreateThrownWeapon(pl, wid, fl, WeaponInst_New(WeaponIdToBaseClipSize(wid)), at, '0 0 0', '0 0 0', '0 0 0',
-		I(OFS_RETURN) = qc::WeaponInst_New(qc::WeaponIdToBaseClipSize(wid));
+		I(OFS_RETURN) = qc::WeaponInst_New(qc::WeaponIdToBaseClipSize(wid)).ofs ();
 		// FALSE /* disappear on hit ./, FALSE /* deal damage ./, 0);
 		F(54559) = G->cVR_OffHand;
 		F(54562) = G->cVR_OffHand;
 		F(54605) = 0.0f;
-		return QCALLI(qc::CreateThrownWeapon, pl, wid, fl, F(OFS_RETURN), at, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+		return Ent (QCALLI(qc::CreateThrownWeapon, pl, wid, fl, F(OFS_RETURN), at, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f)));
 	}
 	// if(k == 2)
 	if (k == 2.0f)
@@ -177,7 +177,7 @@ int VR_MOT_Make (Ent pl, float k)
 	// self = oself;
 	G->self = Ent (oself);
 	// return w;
-	return w;
+	return Ent (w);
 }
 
 // vr_meleeonly_test.qc:67
@@ -203,7 +203,7 @@ float VR_MOT_Offer (Ent pl, float k, float how)
 	// pl.ammo_shells = 0;
 	pl.set (&qfields::ammo_shells, 0.0f);
 	// entity w = VR_MOT_Make(pl, k);
-	w = qc::VR_MOT_Make(pl, k);
+	w = qc::VR_MOT_Make(pl, k).ofs ();
 	// if(w == world || w.model == string_null)
 	t4 = w == G->world.ofs ();
 	if (!QI(t4))
@@ -356,7 +356,7 @@ float VR_MOT_Eligible (Ent pl, float k)
 	int w;
 	bool t0;
 	// entity w = VR_MOT_Make(pl, k);
-	w = qc::VR_MOT_Make(pl, k);
+	w = qc::VR_MOT_Make(pl, k).ofs ();
 	// if(w == world || w.model == string_null)
 	t0 = w == G->world.ofs ();
 	if (!t0)
@@ -406,7 +406,7 @@ void VR_MeleeOnlyTest_Run ()
 		// float melee = k >= 4;
 		melee = k >= 4.0f;
 		// string s = VR_MOT_Name(k);
-		s = qc::VR_MOT_Name(k);
+		s = qc::VR_MOT_Name(k).id ();
 		// string want = melee ? "taken" : "refused";
 		if (melee != 0.0f)
 		{
@@ -463,7 +463,7 @@ void VR_MeleeOnlyTest_Run ()
 		frame.loop ();
 		if (!(j < 4.0f)) break;
 		// string t = VR_MOT_Name(j);
-		t = qc::VR_MOT_Name(j);
+		t = qc::VR_MOT_Name(j).id ();
 		// VR_Test_Check(VR_MOT_Eligible(pl, j), sprintf("off: %s, force grab taken", t));
 		F(OFS_RETURN) = qc::VR_MOT_Eligible(Ent (pl), j);
 		t6 = QI(F(OFS_RETURN));
@@ -509,12 +509,12 @@ namespace qct
 void VR_MOT_Name ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_MOT_Name (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_MOT_Name (F(OFS_PARM0)).id ();
 }
 void VR_MOT_Make ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_MOT_Make (Ent (I(OFS_PARM0)), F(OFS_PARM1));
+	I(OFS_RETURN) = qc::VR_MOT_Make (Ent (I(OFS_PARM0)), F(OFS_PARM1)).ofs ();
 }
 void VR_MOT_Offer ()
 {

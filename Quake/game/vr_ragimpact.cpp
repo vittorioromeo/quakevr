@@ -328,7 +328,7 @@ float VR_FoeGrab_Manhandle (Ent m, float xHand, float xHold)
 }
 
 // vr_ragimpact.qc:97
-int VR_RagImpact_By (Ent m)
+Ent VR_RagImpact_By (Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RagImpact_By);
@@ -342,15 +342,15 @@ int VR_RagImpact_By (Ent m)
 		frame.loop ();
 		if (!(p != G->world.ofs ())) break;
 		// if(VR_Carry_Held(p, cVR_MainHand) == m || VR_Carry_Held(p, cVR_OffHand) == m)
-		t0 = qc::VR_Carry_Held(Ent (p), G->TRUE_) == m.ofs ();
+		t0 = qc::VR_Carry_Held(Ent (p), G->TRUE_) == m;
 		if (!QI(t0))
 		{
-			t1 = qc::VR_Carry_Held(Ent (p), G->cVR_OffHand) == m.ofs ();
+			t1 = qc::VR_Carry_Held(Ent (p), G->cVR_OffHand) == m;
 		}
 		if (t0 || t1)
 		{
 			// return p;
-			return p;
+			return Ent (p);
 		}
 		// }
 		p = bi::find (Ent (p), fld::classname, QSTRS(53483, "player")).ofs ();
@@ -365,10 +365,10 @@ int VR_RagImpact_By (Ent m)
 	if (t0 && t1)
 	{
 		// return m.vr_rag_letgo;
-		return E(m)->vr_rag_letgo.ofs ();
+		return E(m)->vr_rag_letgo;
 	}
 	// return world;
-	return G->world.ofs ();
+	return G->world;
 }
 
 // vr_ragimpact.qc:114
@@ -759,7 +759,7 @@ void VR_RagImpact_Hit (Ent m, glm::vec3 xAt, float xSpeed, float xMass, float xR
 		return;
 	}
 	// entity by = VR_RagImpact_By(m);
-	by = qc::VR_RagImpact_By(m);
+	by = qc::VR_RagImpact_By(m).ofs ();
 	// if(by == world || (m.health > 0 && (m.vr_knockdown != 1 || !m.takedamage)))
 	t0 = by == G->world.ofs ();
 	if (!QI(t0))
@@ -1730,7 +1730,7 @@ void VR_FoeGrab_Manhandle ()
 void VR_RagImpact_By ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_RagImpact_By (Ent (I(OFS_PARM0)));
+	I(OFS_RETURN) = qc::VR_RagImpact_By (Ent (I(OFS_PARM0))).ofs ();
 }
 void VR_RagImpact_Piece ()
 {

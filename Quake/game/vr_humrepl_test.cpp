@@ -134,7 +134,7 @@ void VR_HUMT_Used ()
 }
 
 // vr_humrepl_test.qc:17
-int VR_HUMT_Spawn (float v, glm::vec3 at)
+Ent VR_HUMT_Spawn (float v, glm::vec3 at)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HUMT_Spawn);
@@ -144,7 +144,7 @@ int VR_HUMT_Spawn (float v, glm::vec3 at)
 	// entity e = spawn();
 	e = bi::spawn ().ofs ();
 	// e.classname = VR_HUM_ClassName(v);
-	Ent (e).set (&qfields::classname, game::Str (qc::VR_HUM_ClassName(v)));
+	Ent (e).set (&qfields::classname, qc::VR_HUM_ClassName(v));
 	// setorigin(e, at);
 	bi::setorigin (Ent (e), at);
 	// self = e;
@@ -197,7 +197,7 @@ int VR_HUMT_Spawn (float v, glm::vec3 at)
 	}
 	G->self = Ent (os);
 	// return e;
-	return e;
+	return Ent (e);
 }
 
 // vr_humrepl_test.qc:38
@@ -404,7 +404,7 @@ void VR_HUM_Test (Ent p)
 		// float before = total_monsters;
 		before = G->total_monsters;
 		// entity e = VR_HUMT_Spawn(v, at + hr * (v - 4.5) * 56);
-		e = qc::VR_HUMT_Spawn(v, at + ((hr * (v - 4.5f)) * 56.0f));
+		e = qc::VR_HUMT_Spawn(v, at + ((hr * (v - 4.5f)) * 56.0f)).ofs ();
 		// float kind = VR_HUM_Row(v);
 		kind = qc::VR_HUM_Row(v);
 		// VR_AG_Decode(VR_HUM_Weapon(v));
@@ -420,18 +420,18 @@ void VR_HUM_Test (Ent p)
 		}
 		t0 = (t0 && t1) && E(e)->vr_hum_variant == v;
 		// VR_HUM_ClassName(v), e.vr_ag_kind, kind, e.vr_ag));
-		I(OFS_RETURN) = qc::VR_HUM_ClassName(v);
+		I(OFS_RETURN) = qc::VR_HUM_ClassName(v).id ();
 		bi::sprintf (QSTRS(76537, "%s: an armed row %g (want %g, armed %g)"), F(OFS_RETURN), E(e)->vr_ag_kind, kind, E(e)->vr_ag);
 		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// VR_Test_Check(e.vr_ag_wid == wid && e.vr_ag_prop != world, sprintf("%s: holds %g (want %g)", VR_HUM_ClassName(v), e.vr_ag_wid, wid));
 		t0 = E(e)->vr_ag_wid == wid && E(e)->vr_ag_prop != G->world;
-		I(OFS_RETURN) = qc::VR_HUM_ClassName(v);
+		I(OFS_RETURN) = qc::VR_HUM_ClassName(v).id ();
 		bi::sprintf (QSTRS(76538, "%s: holds %g (want %g)"), F(OFS_RETURN), E(e)->vr_ag_wid, wid);
 		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// VR_Test_Check(e.health == VR_HUM_Health(v), sprintf("%s: health %g (want %g)", VR_HUM_ClassName(v), e.health, VR_HUM_Health(v)));
 		t0 = E(e)->health;
 		t0 = t0 == qc::VR_HUM_Health(v);
-		t1 = QF (qc::VR_HUM_ClassName(v));
+		t1 = qc::VR_HUM_ClassName(v).bits ();
 		F(OFS_RETURN) = qc::VR_HUM_Health(v);
 		bi::sprintf (QSTRS(76539, "%s: health %g (want %g)"), t1, E(e)->health, F(OFS_RETURN));
 		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
@@ -448,14 +448,14 @@ void VR_HUM_Test (Ent p)
 		look = ternary;
 		// VR_Test_Check(e.vr_hum_look == look, sprintf("%s: look %g (want %g)", VR_HUM_ClassName(v), e.vr_hum_look, look));
 		t0 = E(e)->vr_hum_look == look;
-		I(OFS_RETURN) = qc::VR_HUM_ClassName(v);
+		I(OFS_RETURN) = qc::VR_HUM_ClassName(v).id ();
 		bi::sprintf (QSTRS(76540, "%s: look %g (want %g)"), F(OFS_RETURN), E(e)->vr_hum_look, look);
 		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// VR_AM_Row(kind);
 		qc::VR_AM_Row(kind);
 		// VR_Test_Check(e.model == vr_am_model, sprintf("%s: model %s (want %s)", VR_HUM_ClassName(v), e.model, vr_am_model));
 		t0 = QCPP_SEQ(E(e)->model, G->vr_am_model);
-		I(OFS_RETURN) = qc::VR_HUM_ClassName(v);
+		I(OFS_RETURN) = qc::VR_HUM_ClassName(v).id ();
 		bi::sprintf (QSTRS(76541, "%s: model %s (want %s)"), F(OFS_RETURN), E(e)->model.bits (), G->vr_am_model);
 		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// if(v == VR_HUM_V_DGUARD)
@@ -471,7 +471,7 @@ void VR_HUM_Test (Ent p)
 		}
 		// VR_Test_Check(total_monsters == before + 1, sprintf("%s: counted once (%g -> %g)", VR_HUM_ClassName(v), before, total_monsters));
 		t0 = G->total_monsters == (before + 1.0f);
-		I(OFS_RETURN) = qc::VR_HUM_ClassName(v);
+		I(OFS_RETURN) = qc::VR_HUM_ClassName(v).id ();
 		bi::sprintf (QSTRS(76543, "%s: counted once (%g -> %g)"), F(OFS_RETURN), before, G->total_monsters);
 		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// }
@@ -484,13 +484,13 @@ void VR_HUM_Test (Ent p)
 	// relay.use = VR_HUMT_Used;
 	Ent (relay).set (&qfields::use, G->VR_HUMT_Used);
 	// entity r = VR_HUMT_Spawn(VR_HUM_V_ROCKET, at + hf * 96);
-	r = qc::VR_HUMT_Spawn(G->TRUE_, at + (hf * 96.0f));
+	r = qc::VR_HUMT_Spawn(G->TRUE_, at + (hf * 96.0f)).ofs ();
 	// r.target = "vr_humt_relay";
 	Ent (r).set (&qfields::target, QSTRS(76544, "vr_humt_relay"));
 	// cvar_set("vr_agrunt_repl_variants", "0");
 	bi::cvar_set (QSTRS(51389, "vr_agrunt_repl_variants"), QSTRS(53525, "0"));
 	// entity off = VR_HUMT_Spawn(VR_HUM_V_PLASMA, at + hf * 160);
-	off = qc::VR_HUMT_Spawn(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, at + (hf * 160.0f));
+	off = qc::VR_HUMT_Spawn(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, at + (hf * 160.0f)).ofs ();
 	// cvar_set("vr_agrunt_repl_variants", "1");
 	bi::cvar_set (QSTRS(51389, "vr_agrunt_repl_variants"), QSTRS(54853, "1"));
 	// VR_Test_Check(!off.vr_ag && off.classname == "monster_army_plasma", sprintf("off: the plasma soldier AD's (%s, armed %g)",
@@ -506,7 +506,7 @@ void VR_HUM_Test (Ent p)
 	// cvar_set("vr_agrunt_repl_dguard", "0");
 	bi::cvar_set (QSTRS(51376, "vr_agrunt_repl_dguard"), QSTRS(53525, "0"));
 	// entity dg = VR_HUMT_Spawn(VR_HUM_V_DGUARD, at + hf * 160 - hr * 64);
-	dg = qc::VR_HUMT_Spawn(G->QVR_HS_RIGHT_UPPER_HOLSTER_, (at + (hf * 160.0f)) - (hr * 64.0f));
+	dg = qc::VR_HUMT_Spawn(G->QVR_HS_RIGHT_UPPER_HOLSTER_, (at + (hf * 160.0f)) - (hr * 64.0f)).ofs ();
 	// cvar_set("vr_agrunt_repl_dguard", "1");
 	bi::cvar_set (QSTRS(51376, "vr_agrunt_repl_dguard"), QSTRS(54853, "1"));
 	// VR_Test_Check(!dg.vr_ag && dg.classname == "monster_dguard", sprintf("dguard off: the death guard AD's (%s, armed %g)",
@@ -522,7 +522,7 @@ void VR_HUM_Test (Ent p)
 	// cvar_set("vr_agrunt_repl_crossbow", "0");
 	bi::cvar_set (QSTRS(51375, "vr_agrunt_repl_crossbow"), QSTRS(53525, "0"));
 	// entity xb = VR_HUMT_Spawn(VR_HUM_V_CROSSBOW, at + hf * 160 + hr * 64);
-	xb = qc::VR_HUMT_Spawn(G->FL_CLIENT_, (at + (hf * 160.0f)) + (hr * 64.0f));
+	xb = qc::VR_HUMT_Spawn(G->FL_CLIENT_, (at + (hf * 160.0f)) + (hr * 64.0f)).ofs ();
 	// cvar_set("vr_agrunt_repl_crossbow", "1");
 	bi::cvar_set (QSTRS(51375, "vr_agrunt_repl_crossbow"), QSTRS(54853, "1"));
 	// VR_Test_Check(!xb.vr_ag && xb.classname == "monster_dcrossbow", sprintf("crossbow off: the crossbow knight AD's (%s, armed %g)",
@@ -1132,95 +1132,95 @@ void VR_HUM_Census ()
 }
 
 // vr_humrepl_test.qc:379
-int VR_HUMO_Ours (float k)
+Str VR_HUMO_Ours (float k)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HUMO_Ours);
 	// if(k == 1 || k == 7) { return "progs/vrknight.mdl"; }
 	if ((k == 1.0f) || (k == 7.0f))
 	{
-		return QSTR(57934, "progs/vrknight.mdl");
+		return Str (QSTR(57934, "progs/vrknight.mdl"));
 	}
 	// if(k == 9) { return "progs/vrenforcer.mdl"; }
 	if (k == 9.0f)
 	{
-		return QSTR(57901, "progs/vrenforcer.mdl");
+		return Str (QSTR(57901, "progs/vrenforcer.mdl"));
 	}
 	// if(k == 11) { return "progs/vrgrunt.mdl"; }
 	if (k == 11.0f)
 	{
-		return QSTR(57967, "progs/vrgrunt.mdl");
+		return Str (QSTR(57967, "progs/vrgrunt.mdl"));
 	}
 	// return "progs/vrhknight.mdl";
-	return QSTR(57945, "progs/vrhknight.mdl");
+	return Str (QSTR(57945, "progs/vrhknight.mdl"));
 }
 
 // vr_humrepl_test.qc:387
-int VR_HUMO_Theirs (float k)
+Str VR_HUMO_Theirs (float k)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HUMO_Theirs);
 	// if(k == 0) { return "progs/mon_dknight.mdl"; }
 	if (k == 0.0f)
 	{
-		return QSTR(68453, "progs/mon_dknight.mdl");
+		return Str (QSTR(68453, "progs/mon_dknight.mdl"));
 	}
 	// if(k == 1) { return "progs/mon_dguard.mdl"; }
 	if (k == 1.0f)
 	{
-		return QSTR(68951, "progs/mon_dguard.mdl");
+		return Str (QSTR(68951, "progs/mon_dguard.mdl"));
 	}
 	// if(k == 2) { return "progs/mon_dguardq.mdl"; }
 	if (k == 2.0f)
 	{
-		return QSTR(68960, "progs/mon_dguardq.mdl");
+		return Str (QSTR(68960, "progs/mon_dguardq.mdl"));
 	}
 	// if(k == 3) { return "progs/mon_dsergeant.mdl"; }
 	if (k == 3.0f)
 	{
-		return QSTR(69011, "progs/mon_dsergeant.mdl");
+		return Str (QSTR(69011, "progs/mon_dsergeant.mdl"));
 	}
 	// if(k == 4) { return "progs/mon_dfury.mdl"; }
 	if (k == 4.0f)
 	{
-		return QSTR(68935, "progs/mon_dfury.mdl");
+		return Str (QSTR(68935, "progs/mon_dfury.mdl"));
 	}
 	// if(k == 5) { return "progs/mon_dlord.mdl"; }
 	if (k == 5.0f)
 	{
-		return QSTR(68977, "progs/mon_dlord.mdl");
+		return Str (QSTR(68977, "progs/mon_dlord.mdl"));
 	}
 	// if(k == 6) { return "progs/mon_hknight.mdl"; }
 	if (k == 6.0f)
 	{
-		return QSTR(68581, "progs/mon_hknight.mdl");
+		return Str (QSTR(68581, "progs/mon_hknight.mdl"));
 	}
 	// if(k == 7) { return "progs/mon_zombiek.mdl"; }
 	if (k == 7.0f)
 	{
-		return QSTR(69696, "progs/mon_zombiek.mdl");
+		return Str (QSTR(69696, "progs/mon_zombiek.mdl"));
 	}
 	// if(k == 8) { return "progs/mon_justice.mdl"; }
 	if (k == 8.0f)
 	{
-		return QSTR(70299, "progs/mon_justice.mdl");
+		return Str (QSTR(70299, "progs/mon_justice.mdl"));
 	}
 	// if(k == 9) { return "progs/mon_centurion.mdl"; }
 	if (k == 9.0f)
 	{
-		return QSTR(68883, "progs/mon_centurion.mdl");
+		return Str (QSTR(68883, "progs/mon_centurion.mdl"));
 	}
 	// if(k == 10) { return "progs/mon_judge.mdl"; }
 	if (k == 10.0f)
 	{
-		return QSTR(70272, "progs/mon_judge.mdl");
+		return Str (QSTR(70272, "progs/mon_judge.mdl"));
 	}
 	// return "progs/mon_skullwiz.mdl";
-	return QSTR(69532, "progs/mon_skullwiz.mdl");
+	return Str (QSTR(69532, "progs/mon_skullwiz.mdl"));
 }
 
 // vr_humrepl_test.qc:403
-int VR_HUMO_Prop (Str m, glm::vec3 at, float yaw, float a)
+Ent VR_HUMO_Prop (Str m, glm::vec3 at, float yaw, float a)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HUMO_Prop);
@@ -1248,7 +1248,7 @@ int VR_HUMO_Prop (Str m, glm::vec3 at, float yaw, float a)
 	// e.alpha = a;
 	Ent (e).set (&qfields::alpha, a);
 	// return e;
-	return e;
+	return Ent (e);
 }
 
 // vr_humrepl_test.qc:419
@@ -1285,9 +1285,9 @@ void VR_HUM_Overlay (Ent p)
 		return;
 	}
 	// string ours = VR_HUMO_Ours(k);
-	ours = qc::VR_HUMO_Ours(k);
+	ours = qc::VR_HUMO_Ours(k).id ();
 	// string theirs = VR_HUMO_Theirs(k);
-	theirs = qc::VR_HUMO_Theirs(k);
+	theirs = qc::VR_HUMO_Theirs(k).id ();
 	// makevectors([0, p.angles_y, 0]);
 	bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->angles.y);
 	// vector fw = v_forward;
@@ -1353,7 +1353,7 @@ void VR_HUMT_Used ()
 void VR_HUMT_Spawn ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_HUMT_Spawn (F(OFS_PARM0), QV(OFS_PARM1));
+	I(OFS_RETURN) = qc::VR_HUMT_Spawn (F(OFS_PARM0), QV(OFS_PARM1)).ofs ();
 }
 void VR_HUMT_Cat ()
 {
@@ -1416,17 +1416,17 @@ void VR_HUM_Census ()
 void VR_HUMO_Ours ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_HUMO_Ours (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_HUMO_Ours (F(OFS_PARM0)).id ();
 }
 void VR_HUMO_Theirs ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_HUMO_Theirs (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_HUMO_Theirs (F(OFS_PARM0)).id ();
 }
 void VR_HUMO_Prop ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_HUMO_Prop (Str (I(OFS_PARM0)), QV(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3));
+	I(OFS_RETURN) = qc::VR_HUMO_Prop (Str (I(OFS_PARM0)), QV(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3)).ofs ();
 }
 void VR_HUM_Overlay ()
 {

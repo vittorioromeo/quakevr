@@ -302,7 +302,7 @@ void cu_RestoreItemEffects (Ent cu_who)
 }
 
 // copper/cu_t_level.qc:188
-int cu_LoopIntermissions ()
+Ent cu_LoopIntermissions ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_LoopIntermissions);
@@ -313,12 +313,12 @@ int cu_LoopIntermissions ()
 	// if (!cu_spot) return world;
 	if (!cu_spot)
 	{
-		return G->world.ofs ();
+		return G->world;
 	}
 	// if (cu_spot.enemy) return cu_spot;
 	if (E(cu_spot)->enemy)
 	{
-		return cu_spot;
+		return Ent (cu_spot);
 	}
 	// cu_first = cu_spot;
 	cu_first = cu_spot;
@@ -342,11 +342,11 @@ int cu_LoopIntermissions ()
 	// cu_first.cu_oldenemy = cu_last;
 	Ent (cu_first).set (&qfields::cu_oldenemy, Ent (cu_last));
 	// return cu_first;
-	return cu_first;
+	return Ent (cu_first);
 }
 
 // copper/cu_t_level.qc:215
-int cu_FindIntermission ()
+Ent cu_FindIntermission ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_FindIntermission);
@@ -354,7 +354,7 @@ int cu_FindIntermission ()
 	float t0 = F(87861); // (read before written on a path: the VM's slot)
 	int cu_spot, cu_spot2;
 	// cu_spot = cu_LoopIntermissions();
-	cu_spot = qc::cu_LoopIntermissions();
+	cu_spot = qc::cu_LoopIntermissions().ofs ();
 	// if (cu_spot)
 	if (cu_spot)
 	{
@@ -368,7 +368,7 @@ s804609:
 			// if (cu_spot2.spawnflags & 1) return cu_spot2; // SPAWN_FIRST
 			if ((float)((int)E(cu_spot2)->spawnflags & (int)1.0f) != 0.0f)
 			{
-				return cu_spot2;
+				return Ent (cu_spot2);
 			}
 			// cu_cyc += 1;
 			cu_cyc = cu_cyc + 1.0f;
@@ -393,7 +393,7 @@ s804609:
 		}
 		// }
 		// return cu_spot2;
-		return cu_spot2;
+		return Ent (cu_spot2);
 	}
 	// cu_spot = find (world, classname, "info_player_start");
 	cu_spot = bi::find (G->world, fld::classname, QSTRS(56503, "info_player_start")).ofs ();
@@ -401,7 +401,7 @@ s804609:
 	if (cu_spot)
 	{
 		// return cu_spot;
-		return cu_spot;
+		return Ent (cu_spot);
 	}
 	// cu_spot = find (world, classname, "testplayerstart");
 	cu_spot = bi::find (G->world, fld::classname, QSTRS(56504, "testplayerstart")).ofs ();
@@ -413,50 +413,50 @@ s804609:
 	if (QF(cu_spot) && t0)
 	{
 		// return cu_spot;
-		return cu_spot;
+		return Ent (cu_spot);
 	}
 	// objerror ("FindIntermission: no spot");
 	bi::objerror (QSTRS(56505, "FindIntermission: no spot"));
 	// return world;
-	return G->world.ofs ();
+	return G->world;
 }
 
 // copper/cu_t_level.qc:256
-int cu_FindNextIntermission (Ent cu_start)
+Ent cu_FindNextIntermission (Ent cu_start)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_FindNextIntermission);
 	// if (!cu_start) return world;
 	if (!cu_start)
 	{
-		return G->world.ofs ();
+		return G->world;
 	}
 	// if (cu_start.classname != "info_intermission") return cu_start;
 	if (QI(QCPP_SNE(E(cu_start)->classname, QSTR(56502, "info_intermission"))))
 	{
-		return cu_start.ofs ();
+		return cu_start;
 	}
 	// return cu_start.enemy;
-	return E(cu_start)->enemy.ofs ();
+	return E(cu_start)->enemy;
 }
 
 // copper/cu_t_level.qc:264
-int cu_FindPreviousIntermission (Ent cu_start)
+Ent cu_FindPreviousIntermission (Ent cu_start)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_FindPreviousIntermission);
 	// if (!cu_start) return world;
 	if (!cu_start)
 	{
-		return G->world.ofs ();
+		return G->world;
 	}
 	// if (cu_start.classname != "info_intermission") return cu_start;
 	if (QI(QCPP_SNE(E(cu_start)->classname, QSTR(56502, "info_intermission"))))
 	{
-		return cu_start.ofs ();
+		return cu_start;
 	}
 	// return cu_start.cu_oldenemy;
-	return E(cu_start)->cu_oldenemy.ofs ();
+	return E(cu_start)->cu_oldenemy;
 }
 
 // copper/cu_t_level.qc:274
@@ -511,7 +511,7 @@ void cu_move_player_to_next_intermission ()
 	const Ent self = game::self ();
 	int cu_spot;
 	// cu_spot = cu_FindNextIntermission(self.goalentity);
-	cu_spot = qc::cu_FindNextIntermission(self->goalentity);
+	cu_spot = qc::cu_FindNextIntermission(self->goalentity).ofs ();
 	// cu_move_player_to_intermission(self,cu_spot);
 	qc::cu_move_player_to_intermission(G->self, Ent (cu_spot));
 	// }
@@ -525,7 +525,7 @@ void cu_move_player_to_previous_intermission ()
 	const Ent self = game::self ();
 	int cu_spot;
 	// cu_spot = cu_FindPreviousIntermission(self.goalentity);
-	cu_spot = qc::cu_FindPreviousIntermission(self->goalentity);
+	cu_spot = qc::cu_FindPreviousIntermission(self->goalentity).ofs ();
 	// cu_move_player_to_intermission(self,cu_spot);
 	qc::cu_move_player_to_intermission(G->self, Ent (cu_spot));
 	// }
@@ -538,7 +538,7 @@ void cu_move_players_to_intermission ()
 	const FnFrame frame (fnum::cu_move_players_to_intermission);
 	int cu_spot;
 	// cu_spot = cu_FindIntermission();
-	cu_spot = qc::cu_FindIntermission();
+	cu_spot = qc::cu_FindIntermission().ofs ();
 	// other = find (world, classname, "player");
 	G->other = Ent (bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ());
 	// while (other != world)
@@ -654,7 +654,7 @@ float cu_changelevel_check_coop ()
 	// cu_activator.deadflag = cu_DEAD_SPECTATING; // never coming back
 	G->cu_activator.set (&qfields::deadflag, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// cu_move_player_to_intermission(cu_activator, cu_FindIntermission());
-	I(OFS_RETURN) = qc::cu_FindIntermission();
+	I(OFS_RETURN) = qc::cu_FindIntermission().ofs ();
 	qc::cu_move_player_to_intermission(G->cu_activator, Ent (QI(F(OFS_RETURN))));
 	// return cu_FALSE;
 	return 0.0f;
@@ -885,22 +885,22 @@ void cu_RestoreItemEffects ()
 void cu_LoopIntermissions ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::cu_LoopIntermissions ();
+	I(OFS_RETURN) = qc::cu_LoopIntermissions ().ofs ();
 }
 void cu_FindIntermission ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::cu_FindIntermission ();
+	I(OFS_RETURN) = qc::cu_FindIntermission ().ofs ();
 }
 void cu_FindNextIntermission ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::cu_FindNextIntermission (Ent (I(OFS_PARM0)));
+	I(OFS_RETURN) = qc::cu_FindNextIntermission (Ent (I(OFS_PARM0))).ofs ();
 }
 void cu_FindPreviousIntermission ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::cu_FindPreviousIntermission (Ent (I(OFS_PARM0)));
+	I(OFS_RETURN) = qc::cu_FindPreviousIntermission (Ent (I(OFS_PARM0))).ofs ();
 }
 void cu_move_player_to_intermission ()
 {

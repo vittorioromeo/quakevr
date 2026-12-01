@@ -100,7 +100,7 @@ void MG1_ClearLastRune ()
 }
 
 // vr_mg_hub.qc:27
-int MG1_ReturnSpawn ()
+Ent MG1_ReturnSpawn ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG1_ReturnSpawn);
@@ -112,7 +112,7 @@ int MG1_ReturnSpawn ()
 	t0 = !qc::MG1_Campaign();
 	if (t0 || (!rune))
 	{
-		return G->world.ofs ();
+		return G->world;
 	}
 	// string name = "";
 	name = QSTR(53425, "");
@@ -149,14 +149,14 @@ int MG1_ReturnSpawn ()
 		if (QCPP_SEQ(E(spot)->classname, QSTR(55522, "info_player_start_hub")))
 		{
 			qc::MG1_ClearLastRune();
-			return spot;
+			return Ent (spot);
 		}
 		// spot = find(spot, netname, name);
 		spot = bi::find (Ent (spot), fld::netname, Str (name)).ofs ();
 	}
 	// }
 	// return world;
-	return G->world.ofs ();
+	return G->world;
 }
 
 // vr_mg_hub.qc:40
@@ -709,7 +709,7 @@ void MG1_ClearLastRune ()
 void MG1_ReturnSpawn ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::MG1_ReturnSpawn ();
+	I(OFS_RETURN) = qc::MG1_ReturnSpawn ().ofs ();
 }
 void info_player_start_hub ()
 {

@@ -29,6 +29,7 @@ constexpr int VR_Mount_BodyHit = 1656;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
 
@@ -52,7 +53,6 @@ void VR_Mount_Detach (int e, int xBy, glm::vec3 xDir)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Mount_Detach);
 	float t0;
-	int oself;
 	// if(!e.vr_mount)
 	if (!QI(E(e)->vr_mount))
 	{
@@ -72,13 +72,11 @@ void VR_Mount_Detach (int e, int xBy, glm::vec3 xDir)
 		bi::dprint (bi::sprintf (QSTRS(55264, "mount: %s (%s) off by %s (%s)\n"), E(e)->classname.bits (), t0, E(xBy)->classname.bits (), F(OFS_RETURN)));
 	}
 	// entity oself = self;
-	oself = G->self.ofs ();
 	// self = e;
-	G->self = Ent (e);
+	const SelfScope selfScope{Ent (e)};
 	// self.vr_mount_detach(xBy, xDir);
 	QCALLD(E(G->self)->vr_mount_detach, xBy, xDir);
 	// self = oself;
-	G->self = Ent (oself);
 	// };
 }
 

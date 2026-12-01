@@ -517,7 +517,7 @@ void ad_sweeper_frame ()
 			game::self ().set (&qfields::ad_walkframe, 0.0f);
 		}
 		// ad_enemy_vis = ad_visible(ad_SUB_entEnemyTarget());
-		G->ad_enemy_vis = qc::ad_visible(Ent (QI(QF(qc::ad_SUB_entEnemyTarget()))));
+		G->ad_enemy_vis = qc::ad_visible(Ent (QI(qc::ad_SUB_entEnemyTarget().bits ())));
 		// if (ad_enemy_vis) ad_ai_run(12);
 		if (G->ad_enemy_vis != 0.0f)
 		{
@@ -909,7 +909,7 @@ void ad_sweeper_fire_laser (float ad_offset)
 		return;
 	}
 	// if ( !ad_visxray(ad_SUB_entEnemyTarget(), '0 0 0', '0 0 12', ad_FALSE) ) return;
-	F(OFS_PARM0) = QF(qc::ad_SUB_entEnemyTarget());
+	F(OFS_PARM0) = qc::ad_SUB_entEnemyTarget().bits ();
 	QSETV(OFS_PARM1, glm::vec3(0.0f, 0.0f, 0.0f));
 	QSETV(OFS_PARM2, glm::vec3(0.0f, 0.0f, 12.0f));
 	F(OFS_PARM3) = G->cVR_OffHand;
@@ -1155,7 +1155,7 @@ void ad_sweeper_shield ()
 	// self.ad_part_vel = '0 0 4';  // Move up from monster origin
 	game::self ().set (&qfields::ad_part_vel, glm::vec3(0.0f, 0.0f, 4.0f));
 	// self.ad_part_emitter = ad_spawn_pemitter(self, self, self.ad_part_active, ad_PARTICLE_START_ON);
-	I(OFS_RETURN) = qc::ad_spawn_pemitter(G->self, G->self, E(G->self)->ad_part_active, G->VR_ATT_DAGGER_);
+	I(OFS_RETURN) = qc::ad_spawn_pemitter(G->self, G->self, E(G->self)->ad_part_active, G->VR_ATT_DAGGER_).ofs ();
 	game::self ().set (&qfields::ad_part_emitter, Ent (I(OFS_RETURN)));
 	// ad_sweeper_stand();
 	qc::ad_sweeper_stand();

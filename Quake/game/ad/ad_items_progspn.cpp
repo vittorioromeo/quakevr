@@ -237,7 +237,7 @@ void ad_item_progspawn_on (Ent ad_targ, Ent ad_spnlist)
 			if (!E(ad_targ)->ad_part_emitter)
 			{
 				// ad_targ.ad_part_emitter = ad_spawn_pemitter(ad_targ, ad_targ, ad_targ.ad_part_active, ad_PARTICLE_START_ON);
-				ad_targ.set (&qfields::ad_part_emitter, game::Ent (qc::ad_spawn_pemitter(ad_targ, ad_targ, E(ad_targ)->ad_part_active, G->VR_ATT_DAGGER_)));
+				ad_targ.set (&qfields::ad_part_emitter, qc::ad_spawn_pemitter(ad_targ, ad_targ, E(ad_targ)->ad_part_active, G->VR_ATT_DAGGER_));
 				// else {
 				// ad_targ.ad_part_emitter.ad_part_style = ad_targ.ad_part_active;
 			}

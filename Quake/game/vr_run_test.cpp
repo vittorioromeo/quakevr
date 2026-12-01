@@ -45,6 +45,7 @@ constexpr int VR_Run_PresetLaunchCheck = 4587;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -780,7 +781,7 @@ void VR_RT_Ironman ()
 	const FnFrame frame (fnum::VR_RT_Ironman);
 	float t1 = F(77504); // (read before written on a path: the VM's slot)
 	float step, refused, t0, t2;
-	int p, oldself;
+	int p;
 	// float step = cvar_hget(cvarh_vr_run_test_step);
 	step = qbi::cvar_hget(G->cvarh_vr_run_test_step);
 	// entity p = VR_Player();
@@ -880,13 +881,13 @@ void VR_RT_Ironman ()
 		// VR_Test_Check(!vr_death_menu_hold, "dead: no death menu holds the respawn (no saves to load)");
 		qc::VR_Test_Check(float(!G->vr_death_menu_hold), QSTRS(60935, "dead: no death menu holds the respawn (no saves to load)"));
 		// entity oldself = self;
-		oldself = G->self.ofs ();
 		// self = p;
-		G->self = Ent (p);
-		// respawn();
-		qc::respawn();
-		// self = oldself;
-		G->self = Ent (oldself);
+		{
+			const SelfScope selfScope{Ent (p)};
+			// respawn();
+			qc::respawn();
+			// self = oldself;
+		}
 		// VR_RT_To(26, TRUE);
 		qc::VR_RT_To(26.0f, G->TRUE_);
 		// else if(step == 26)
@@ -1071,7 +1072,6 @@ float VR_RLT_Blow (Ent e, Ent p, float dmg, float how, float run)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RLT_Blow);
 	float dummy, h0, ternary, savedHealth, glass, lost, ternary_77511;
-	int oldself;
 	// float dummy = VR_IsDummy(e);
 	dummy = qc::VR_IsDummy(e);
 	// float h0 = dummy ? e.vr_dummy_hp : e.health;
@@ -1094,21 +1094,21 @@ float VR_RLT_Blow (Ent e, Ent p, float dmg, float how, float run)
 		bi::cvar_set (QSTRS(53057, "vr_run_glasscannon"), QSTRS(53525, "0"));
 	}
 	// entity oldself = self;
-	oldself = G->self.ofs ();
 	// self = p; // (as the player's own blow: AD's T_Damage writes to self)
-	G->self = p;
-	// if(how) T_Damage_VRMelee(e, p, p, dmg);
-	if (how != 0.0f)
 	{
-		qc::T_Damage_VRMelee(e, p, p, dmg);
-		// else T_Damage(e, p, p, dmg);
+		const SelfScope selfScope (p);
+		// if(how) T_Damage_VRMelee(e, p, p, dmg);
+		if (how != 0.0f)
+		{
+			qc::T_Damage_VRMelee(e, p, p, dmg);
+			// else T_Damage(e, p, p, dmg);
+		}
+		else
+		{
+			qc::T_Damage(e, p, p, dmg);
+			// self = oldself;
+		}
 	}
-	else
-	{
-		qc::T_Damage(e, p, p, dmg);
-		// self = oldself;
-	}
-	G->self = Ent (oldself);
 	// cvar_set("vr_run_glasscannon", ftos(glass));
 	bi::cvar_set (QSTRS(53057, "vr_run_glasscannon"), Str (QI (bi::ftos (glass).bits ())));
 	// float lost = h0 - (dummy ? e.vr_dummy_hp : e.health);

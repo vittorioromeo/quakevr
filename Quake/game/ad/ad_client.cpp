@@ -1148,7 +1148,7 @@ void ad_SetupSpawnCoopLocations ()
 }
 
 // ad/ad_client.qc:645
-int ad_SelectSpawnPoint ()
+Ent ad_SelectSpawnPoint ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_SelectSpawnPoint);
@@ -1171,7 +1171,7 @@ int ad_SelectSpawnPoint ()
 			// dprint ("\b[CLIENT_SPAWN]\b Developer only start!\n");
 			bi::dprint (QSTRS(67890, ".............. Developer only start!\n"));
 			// return ad_spot;
-			return ad_spot;
+			return Ent (ad_spot);
 		}
 		// if (coop > 0) {
 	}
@@ -1180,12 +1180,12 @@ int ad_SelectSpawnPoint ()
 		// if (!ad_coop_ent) return ad_lastspawn;
 		if (!G->ad_coop_ent)
 		{
-			return G->ad_lastspawn.ofs ();
+			return G->ad_lastspawn;
 		}
 		// else if (ad_coop_ent.ad_classtype == ad_CT_SPAWNSP) return ad_lastspawn;
 		if (E(G->ad_coop_ent)->ad_classtype == G->VR_SHOVE_MINSPEED_)
 		{
-			return G->ad_lastspawn.ofs ();
+			return G->ad_lastspawn;
 		}
 		// if (ad_lastspawn.ad_classtype == ad_CT_SPAWNSP) ad_lastspawn = ad_coop_ent;
 		if (E(G->ad_lastspawn)->ad_classtype == G->VR_SHOVE_MINSPEED_)
@@ -1224,7 +1224,7 @@ int ad_SelectSpawnPoint ()
 			G->ad_lastspawn = Ent (bi::find (G->world, fld::classname, QSTRS(56503, "info_player_start")).ofs ());
 		}
 		// return ad_lastspawn;
-		return G->ad_lastspawn.ofs ();
+		return G->ad_lastspawn;
 	}
 	// else if (deathmatch > 0) {
 	if (G->deathmatch > 0.0f)
@@ -1245,7 +1245,7 @@ s489470:
 		// if (ad_spot == ad_lastspawn) return ad_lastspawn;
 		if (ad_spot == G->ad_lastspawn.ofs ())
 		{
-			return G->ad_lastspawn.ofs ();
+			return G->ad_lastspawn;
 		}
 		// ad_pcount = 0;
 		ad_pcount = 0.0f;
@@ -1270,7 +1270,7 @@ s489470:
 		// ad_lastspawn = ad_spot;
 		G->ad_lastspawn = Ent (ad_spot);
 		// return ad_spot;
-		return ad_spot;
+		return Ent (ad_spot);
 	}
 	// if (ad_query_configflag(ad_SVR_SPAWN_BIT1) > 0) ad_start2 = 1;
 	t0 = qc::ad_query_configflag(G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) > 0.0f;
@@ -1322,13 +1322,13 @@ s489470:
 			if (t0 && t1)
 			{
 				// return ad_spot;
-				return ad_spot;
+				return Ent (ad_spot);
 			}
 			// else if (ad_spot.ad_startspawn2 == ad_start2)
 			if (E(ad_spot)->ad_startspawn2 == ad_start2)
 			{
 				// return ad_spot;
-				return ad_spot;
+				return Ent (ad_spot);
 			}
 			// ad_spot = find(ad_spot, classname, "info_player_start2");
 			ad_spot = bi::find (Ent (ad_spot), fld::classname, QSTRS(56550, "info_player_start2")).ofs ();
@@ -1343,7 +1343,7 @@ s489470:
 		bi::dprint (QSTRS(67892, ".............. missing info_player_start!\n"));
 	}
 	// return ad_spot;
-	return ad_spot;
+	return Ent (ad_spot);
 }
 
 // ad/ad_client.qc:748
@@ -1388,7 +1388,7 @@ void ad_PutClientInServer ()
 	// ad_SetupIntermissionCamera();
 	qc::ad_SetupIntermissionCamera();
 	// ad_spot = ad_SelectSpawnPoint ();
-	ad_spot = qc::ad_SelectSpawnPoint();
+	ad_spot = qc::ad_SelectSpawnPoint().ofs ();
 	// if (ad_spot.target) self.ad_target2 = ad_spot.target;
 	if (E(ad_spot)->target.id ())
 	{
@@ -3327,7 +3327,7 @@ void ad_SetupSpawnCoopLocations ()
 void ad_SelectSpawnPoint ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::ad_SelectSpawnPoint ();
+	I(OFS_RETURN) = qc::ad_SelectSpawnPoint ().ofs ();
 }
 void ad_PutClientInServer ()
 {

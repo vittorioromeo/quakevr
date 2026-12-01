@@ -104,41 +104,41 @@ float VR_STT5_Yaw (float i)
 }
 
 // vr_stealth_test5.qc:41
-int VR_STT5_Get (float i)
+Ent VR_STT5_Get (float i)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT5_Get);
 	// if(i == 0) { return stt5_v; }
 	if (i == 0.0f)
 	{
-		return G->stt5_v.ofs ();
+		return G->stt5_v;
 	}
 	// if(i == 1) { return stt5_n; }
 	if (i == 1.0f)
 	{
-		return G->stt5_n.ofs ();
+		return G->stt5_n;
 	}
 	// if(i == 2) { return stt5_s; }
 	if (i == 2.0f)
 	{
-		return G->stt5_s.ofs ();
+		return G->stt5_s;
 	}
 	// if(i == 3) { return stt5_a; }
 	if (i == 3.0f)
 	{
-		return G->stt5_a.ofs ();
+		return G->stt5_a;
 	}
 	// if(i == 4) { return stt5_w; }
 	if (i == 4.0f)
 	{
-		return G->stt5_w.ofs ();
+		return G->stt5_w;
 	}
 	// return stt5_f;
-	return G->stt5_f.ofs ();
+	return G->stt5_f;
 }
 
 // vr_stealth_test5.qc:52
-int VR_STT5_Find (glm::vec3 at)
+Ent VR_STT5_Find (glm::vec3 at)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT5_Find);
@@ -168,7 +168,7 @@ int VR_STT5_Find (glm::vec3 at)
 		e = bi::findflags (Ent (e), fld::flags, G->FL_MONSTER_).ofs ();
 	}
 	// return best;
-	return best;
+	return Ent (best);
 }
 
 // vr_stealth_test5.qc:69
@@ -182,7 +182,7 @@ void VR_STT5_Reset ()
 	// calmed still fighting him and join it: vr_stealth_share_fight)
 	for (float j = 0.0f; j < 6.0f; j++)
 	{
-		const int g = qc::VR_STT5_Get(j);
+		const game::Ent g = qc::VR_STT5_Get(j);
 		if (g)
 		{
 			Ent (g).set (&qfields::enemy, G->world);
@@ -195,7 +195,7 @@ void VR_STT5_Reset ()
 		frame.loop ();
 		if (!(i < 6.0f)) break;
 		// entity m = VR_STT5_Get(i);
-		m = qc::VR_STT5_Get(i);
+		m = qc::VR_STT5_Get(i).ofs ();
 		// setorigin(m, VR_STT5_Home(i));
 		bi::setorigin (Ent (m), qc::VR_STT5_Home(i));
 		// VR_STT2_Calm(m, VR_STT5_Yaw(i));
@@ -317,17 +317,17 @@ void VR_STT5_Frame ()
 	if (G->stt2_stage == 0.0f)
 	{
 		// stt5_v = VR_STT5_Find(VR_STT5_Home(0));
-		G->stt5_v = Ent (qc::VR_STT5_Find(qc::VR_STT5_Home(0.0f)));
+		G->stt5_v = qc::VR_STT5_Find(qc::VR_STT5_Home(0.0f));
 		// stt5_n = VR_STT5_Find(VR_STT5_Home(1));
-		G->stt5_n = Ent (qc::VR_STT5_Find(qc::VR_STT5_Home(1.0f)));
+		G->stt5_n = qc::VR_STT5_Find(qc::VR_STT5_Home(1.0f));
 		// stt5_s = VR_STT5_Find(VR_STT5_Home(2));
-		G->stt5_s = Ent (qc::VR_STT5_Find(qc::VR_STT5_Home(2.0f)));
+		G->stt5_s = qc::VR_STT5_Find(qc::VR_STT5_Home(2.0f));
 		// stt5_a = VR_STT5_Find(VR_STT5_Home(3));
-		G->stt5_a = Ent (qc::VR_STT5_Find(qc::VR_STT5_Home(3.0f)));
+		G->stt5_a = qc::VR_STT5_Find(qc::VR_STT5_Home(3.0f));
 		// stt5_w = VR_STT5_Find(VR_STT5_Home(4));
-		G->stt5_w = Ent (qc::VR_STT5_Find(qc::VR_STT5_Home(4.0f)));
+		G->stt5_w = qc::VR_STT5_Find(qc::VR_STT5_Home(4.0f));
 		// stt5_f = VR_STT5_Find(VR_STT5_Home(5));
-		G->stt5_f = Ent (qc::VR_STT5_Find(qc::VR_STT5_Home(5.0f)));
+		G->stt5_f = qc::VR_STT5_Find(qc::VR_STT5_Home(5.0f));
 		// if(!stt5_v || !stt5_n || !stt5_s || !stt5_a || !stt5_w || !stt5_f)
 		t0 = QCPP_ENOT(G->stt5_v) || QCPP_ENOT(G->stt5_n);
 		t0 = t0 || QCPP_ENOT(G->stt5_s);
@@ -470,12 +470,12 @@ void VR_STT5_Yaw ()
 void VR_STT5_Get ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_STT5_Get (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_STT5_Get (F(OFS_PARM0)).ofs ();
 }
 void VR_STT5_Find ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_STT5_Find (QV(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_STT5_Find (QV(OFS_PARM0)).ofs ();
 }
 void VR_STT5_Reset ()
 {

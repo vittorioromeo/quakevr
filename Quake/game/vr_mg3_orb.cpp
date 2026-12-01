@@ -703,7 +703,7 @@ void orb_blast ()
 		t0 = qc::crandom() * spreadVec.y;
 		newVec = qbi::normalize(v0 + (t0 * G->v_up));
 		// entity mis = launch_spike(org + newVec * 8, newVec);
-		mis = qc::launch_spike(org + (newVec * 8.0f), newVec);
+		mis = qc::launch_spike(org + (newVec * 8.0f), newVec).ofs ();
 		// mis.classname = "orb_sphere";
 		Ent (mis).set (&qfields::classname, QSTRS(63072, "orb_sphere"));
 		// mis.owner = self;

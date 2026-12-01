@@ -10,7 +10,7 @@ float MG3_RKnight_Available ();
 void MG3_RKnight_Precache ();
 void rknight_shot (float, float);
 void rk_idle_sound ();
-int MG3_RKnight_SightSound ();
+game::Str MG3_RKnight_SightSound ();
 void rknight_stand1 ();
 void rknight_stand2 ();
 void rknight_stand3 ();

@@ -91,7 +91,7 @@ void ad_GotoNextMap ();
 void ad_NextLevel ();
 void ad_CheckRules ();
 void ad_SetupSpawnCoopLocations ();
-int ad_SelectSpawnPoint ();
+game::Ent ad_SelectSpawnPoint ();
 void ad_PutClientInServer ();
 void ad_Client_LadderSounds (game::Ent);
 void ad_PlayerPreThink ();

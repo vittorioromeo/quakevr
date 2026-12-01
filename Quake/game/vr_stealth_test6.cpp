@@ -108,7 +108,7 @@ glm::vec3 VR_STT6_Beside (float i)
 }
 
 // vr_stealth_test6.qc:23
-int VR_STT6_Name (float i)
+game::Str VR_STT6_Name (float i)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT6_Name);
@@ -117,10 +117,10 @@ int VR_STT6_Name (float i)
 	if (i == 0.0f)
 	{
 		ternary = QSTR(56290, "plat7");
-		return ternary;
+		return game::Str (ternary);
 	}
 	ternary = QSTR(56291, "plat22");
-	return ternary;
+	return game::Str (ternary);
 }
 
 // vr_stealth_test6.qc:26
@@ -138,7 +138,7 @@ void VR_STT6_Stage (float xStage)
 }
 
 // vr_stealth_test6.qc:34
-int VR_STT6_FindPlat (float i)
+Ent VR_STT6_FindPlat (float i)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT6_FindPlat);
@@ -158,13 +158,13 @@ int VR_STT6_FindPlat (float i)
 		if (qbi::fabs(c.x - mid.x) < 96.0f && qbi::fabs(c.y - mid.y) < 96.0f)
 		{
 			// return e;
-			return e;
+			return Ent (e);
 		}
 		// }
 		e = bi::find (Ent (e), fld::classname, QSTRS(56292, "plat")).ofs ();
 	}
 	// return world;
-	return G->world.ofs ();
+	return G->world;
 }
 
 // vr_stealth_test6.qc:49
@@ -223,7 +223,7 @@ void VR_STT6_Read (game::Str xWay)
 	}
 	eyemax = 0.5f + ternary;
 	// string lift = VR_STT6_Name(stt6_lift);
-	lift = qc::VR_STT6_Name(G->stt6_lift);
+	lift = qc::VR_STT6_Name(G->stt6_lift).id ();
 	// VR_Test_Check(ps > -900 && ps <= 0.5, sprintf("%s_%s_player %s", lift, xWay, ps > -900 ? sprintf("%.2f", ps) : "not measured"));
 	t0 = (ps > -900.0f) && (ps <= 0.5f);
 	if (ps > -900.0f)
@@ -278,7 +278,7 @@ void VR_STT6_Fail (game::Str xWhy)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT6_Fail);
 	// VR_Test_Check(FALSE, sprintf("%s %s", VR_STT6_Name(stt6_lift), xWhy));
-	I(OFS_RETURN) = qc::VR_STT6_Name(G->stt6_lift);
+	I(OFS_RETURN) = qc::VR_STT6_Name(G->stt6_lift).id ();
 	bi::sprintf (QSTRS(56300, "%s %s"), F(OFS_RETURN), xWhy);
 	qc::VR_Test_Check(G->cVR_OffHand, game::Str (QI(F(OFS_RETURN))));
 	// };
@@ -331,7 +331,7 @@ void VR_STT6_Frame ()
 	if (G->stt6_stage == 0.0f)
 	{
 		// stt6_plat = VR_STT6_FindPlat(stt6_lift);
-		G->stt6_plat = Ent (qc::VR_STT6_FindPlat(G->stt6_lift));
+		G->stt6_plat = qc::VR_STT6_FindPlat(G->stt6_lift);
 		// if(stt6_plat == world)
 		if (G->stt6_plat == G->world)
 		{
@@ -392,7 +392,7 @@ void VR_STT6_Frame ()
 			return;
 		}
 		// stt6_m = VR_STT2_Spawn(VR_STT6_On(VR_STT6_GruntX(stt6_lift), 24), 180, 0);
-		G->stt6_m = Ent (qc::VR_STT2_Spawn(qc::VR_STT6_On(qc::VR_STT6_GruntX(G->stt6_lift), 24.0f), 180.0f, 0.0f));
+		G->stt6_m = qc::VR_STT2_Spawn(qc::VR_STT6_On(qc::VR_STT6_GruntX(G->stt6_lift), 24.0f), 180.0f, 0.0f);
 		// if(stt6_m == world)
 		if (G->stt6_m == G->world)
 		{
@@ -561,7 +561,7 @@ void VR_STT6_Beside ()
 void VR_STT6_Name ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_STT6_Name (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_STT6_Name (F(OFS_PARM0)).id ();
 }
 void VR_STT6_Stage ()
 {
@@ -572,7 +572,7 @@ void VR_STT6_Stage ()
 void VR_STT6_FindPlat ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_STT6_FindPlat (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_STT6_FindPlat (F(OFS_PARM0)).ofs ();
 }
 void VR_STT6_On ()
 {

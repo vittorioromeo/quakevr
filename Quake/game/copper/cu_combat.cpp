@@ -40,6 +40,7 @@ constexpr int cu_T_Heal = 21954;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
 
@@ -696,7 +697,6 @@ void cu_T_DamageApply (Ent cu_targ, Ent cu_inflictor, Ent cu_attacker, float cu_
 	const FnFrame frame (fnum::cu_T_DamageApply);
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
 	float cu_save, cu_take, t0;
-	int cu_oldself;
 	glm::vec3 cu_dir, v0;
 	// if (!cu_damage || !cu_targ.takedamage) return;
 	t0 = !cu_damage;
@@ -942,9 +942,8 @@ void cu_T_DamageApply (Ent cu_targ, Ent cu_inflictor, Ent cu_attacker, float cu_
 		return;
 	}
 	// cu_oldself = self;
-	cu_oldself = G->self.ofs ();
 	// self = cu_targ;
-	G->self = cu_targ;
+	const SelfScope selfScope (cu_targ);
 	// if ( (self.flags & cu_FL_MONSTER) && cu_attacker != world)
 	t0 = (float)((int)E(G->self)->flags & (int)G->FL_MONSTER_);
 	t1 = cu_attacker != G->world;
@@ -975,7 +974,6 @@ void cu_T_DamageApply (Ent cu_targ, Ent cu_inflictor, Ent cu_attacker, float cu_
 		}
 		// self = cu_oldself;
 	}
-	G->self = Ent (cu_oldself);
 	// }
 }
 

@@ -182,6 +182,6 @@ void VR_Cruc_PropHit (float xSpeed, float xOwnSpeed, float xTouch)
 				 prop.str (&qfields::classname).c_str (), NUM_FOR_EDICT (z.ed ()), speed, momentum, need);
 	if (momentum < need)
 		return;
-	VR_Cruc_TearOff (z.ofs (), qc::VR_Throw_Thrower (prop), true);
+	VR_Cruc_TearOff (z.ofs (), qc::VR_Throw_Thrower (prop).ofs (), true);
 }
 } // namespace qc

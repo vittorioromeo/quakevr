@@ -195,7 +195,7 @@ void VR_AGSC_Frame ()
 		}
 		bi::cvar_set (QSTRS(51443, "vr_agrunt_test_kind"), Str (ternary));
 		// vr_agt_grunt = VR_AGT_Spawn(wid, 300);
-		G->vr_agt_grunt = Ent (qc::VR_AGT_Spawn(wid, 300.0f));
+		G->vr_agt_grunt = qc::VR_AGT_Spawn(wid, 300.0f);
 		// g = vr_agt_grunt;
 		g_ = G->vr_agt_grunt.ofs ();
 		// g.enemy = pl;
@@ -247,7 +247,7 @@ void VR_AGSC_Frame ()
 		// vr_agsc_step = 1;
 		G->vr_agsc_step = 1.0f;
 		// "%.0f)", vr_agsc_trial, VR_AGT_Name(wid), vr_agsc_band, vr_agsc_d0, reach, reach + close, vr_ag_rmin));
-		I(OFS_RETURN) = qc::VR_AGT_Name(wid);
+		I(OFS_RETURN) = qc::VR_AGT_Name(wid).id ();
 		qc::VR_AGT_Print(Str (QI(bi::sprintf (QSTRS(75239, "shove close: trial %g: %s, band %g, %.0f units apart (reach ..."), G->vr_agsc_trial, F(OFS_RETURN), G->vr_agsc_band, G->vr_agsc_d0, reach, reach + close, G->vr_ag_rmin).bits ())));
 		// return;
 		return;

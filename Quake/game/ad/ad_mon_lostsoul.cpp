@@ -715,7 +715,7 @@ void ad_lost_bite ()
 	float ad_ldmg, t0;
 	int ad_enemy_targ;
 	// ad_enemy_targ = ad_SUB_entEnemyTarget();
-	ad_enemy_targ = qc::ad_SUB_entEnemyTarget();
+	ad_enemy_targ = qc::ad_SUB_entEnemyTarget().ofs ();
 	// if (!ad_enemy_targ) return;
 	if (!ad_enemy_targ)
 	{

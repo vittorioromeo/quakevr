@@ -238,7 +238,7 @@ void VR_Test_Unnest ()
 }
 
 // vr_testutil.qc:110
-int VR_Test_Spawn (Ent player, float kind, glm::vec3 at, float yaw)
+Ent VR_Test_Spawn (Ent player, float kind, glm::vec3 at, float yaw)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Test_Spawn);
@@ -277,10 +277,10 @@ int VR_Test_Spawn (Ent player, float kind, glm::vec3 at, float yaw)
 	if (made == dispenser)
 	{
 		ternary = G->world.ofs ();
-		return ternary;
+		return Ent (ternary);
 	}
 	ternary = made;
-	return ternary;
+	return Ent (ternary);
 }
 
 // vr_testutil.qc:132
@@ -504,7 +504,7 @@ void VR_Test_Unnest ()
 void VR_Test_Spawn ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_Test_Spawn (Ent (I(OFS_PARM0)), F(OFS_PARM1), QV(OFS_PARM2), F(OFS_PARM3));
+	I(OFS_RETURN) = qc::VR_Test_Spawn (Ent (I(OFS_PARM0)), F(OFS_PARM1), QV(OFS_PARM2), F(OFS_PARM3)).ofs ();
 }
 void VR_TestsFrame ()
 {

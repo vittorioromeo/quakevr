@@ -314,7 +314,7 @@ void VR_FGT_Frame ()
 		else if (k == 2.0f)
 		{
 			// entity b = VR_Blow(h);
-			b = qc::VR_Blow(h);
+			b = qc::VR_Blow(h).ofs ();
 			// to = b.mh_grip + (b.mh_far - b.mh_grip) * (sword ? 0.2 : 0.6);
 			v0 = E(b)->mh_grip;
 			v1 = E(b)->mh_far - E(b)->mh_grip;

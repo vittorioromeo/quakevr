@@ -332,7 +332,7 @@ void DW_MissileBurst ()
 }
 
 // dwell/dw_common.qc:151
-int DW_Missile (glm::vec3 org, glm::vec3 vel, Str mdl, float direct, float splash, float life)
+Ent DW_Missile (glm::vec3 org, glm::vec3 vel, Str mdl, float direct, float splash, float life)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::DW_Missile);
@@ -375,7 +375,7 @@ int DW_Missile (glm::vec3 org, glm::vec3 vel, Str mdl, float direct, float splas
 	// VR_AI_Tag(m);
 	qc::VR_AI_Tag(Ent (m));
 	// return m;
-	return m;
+	return Ent (m);
 }
 
 // dwell/dw_common.qc:176
@@ -683,7 +683,7 @@ void DW_MissileBurst ()
 void DW_Missile ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::DW_Missile (QV(OFS_PARM0), QV(OFS_PARM1), Str (I(OFS_PARM2)), F(OFS_PARM3), F(OFS_PARM4), F(OFS_PARM5));
+	I(OFS_RETURN) = qc::DW_Missile (QV(OFS_PARM0), QV(OFS_PARM1), Str (I(OFS_PARM2)), F(OFS_PARM3), F(OFS_PARM4), F(OFS_PARM5)).ofs ();
 }
 void DW_MissileHome ()
 {

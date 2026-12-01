@@ -87,7 +87,7 @@ void MG3_CT_Total ()
 }
 
 // vr_mg3_chthon_test.qc:39
-int MG3_CT_Chthon ()
+Ent MG3_CT_Chthon ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_CT_Chthon);
@@ -108,7 +108,7 @@ int MG3_CT_Chthon ()
 		e = bi::find (Ent (e), fld::classname, QSTRS(53517, "monster_boss")).ofs ();
 	}
 	// return e;
-	return e;
+	return Ent (e);
 }
 
 // vr_mg3_chthon_test.qc:46
@@ -394,7 +394,7 @@ void MG3_CT_Report ()
 	F(OFS_RETURN) = qc::MG3_Chthon_Available();
 	bi::dprint (bi::sprintf (QSTRS(63658, "mg3ctest: report map %s campaign %g data %g skill %g serverf..."), G->mapname, t0, F(OFS_RETURN), G->skill, G->serverflags));
 	// entity c = MG3_CT_Chthon();
-	c = qc::MG3_CT_Chthon();
+	c = qc::MG3_CT_Chthon().ofs ();
 	// if(c)
 	if (c)
 	{
@@ -411,7 +411,7 @@ void MG3_CT_Report ()
 	t4 = qc::MG3_CT_CountClass(QSTRS(54000, "item_artifact_lavasuit"));
 	bi::dprint (bi::sprintf (QSTRS(63660, "mg3ctest: points first %g second %g boss %g; trigger_boss_te..."), t0, t1, t2, t3, t4, qc::MG3_CT_CountClass(QSTRS(56905, "trigger_music"))));
 	// if(MG3_CT_Chthon()) { MG3_CT_WaveReport("rein1"); MG3_CT_WaveReport("lavaman3"); MG3_CT_WaveReport("lavaman4"); }
-	t0 = QF(qc::MG3_CT_Chthon());
+	t0 = qc::MG3_CT_Chthon().bits ();
 	if (QI(t0))
 	{
 		qc::MG3_CT_WaveReport(QSTRS(63662, "rein1"));
@@ -976,7 +976,7 @@ void MG3_CT_FightStep (Ent p)
 	if (G->mg3ct_step == 20.0f)
 	{
 		// VR_Test_Check(MG3_CT_Chthon() == world, "gone under the lava");
-		I(OFS_RETURN) = qc::MG3_CT_Chthon();
+		I(OFS_RETURN) = qc::MG3_CT_Chthon().ofs ();
 		qc::VR_Test_Check(float(I(OFS_RETURN) == G->world.ofs ()), QSTRS(63691, "gone under the lava"));
 		// VR_Test_Check(mg3_chthon_gibs == 49, sprintf("a shower of %g gibs", mg3_chthon_gibs));
 		t0 = G->mg3_chthon_gibs == 49.0f;
@@ -1018,7 +1018,7 @@ void MG3_CT_FightStep (Ent p)
 			// mg3ct_used = 0;
 			G->mg3ct_used = 0.0f;
 			// entity c2 = MG3_CT_Spawn(p, 600);
-			c2 = qc::MG3_CT_Spawn(p, 600.0f);
+			c2 = qc::MG3_CT_Spawn(p, 600.0f).ofs ();
 			// c2.target = "mg3ct_used";
 			Ent (c2).set (&qfields::target, QSTRS(63697, "mg3ct_used"));
 			// mg3ct_c = c2;
@@ -1085,7 +1085,7 @@ void MG3_CT_FightStep (Ent p)
 }
 
 // vr_mg3_chthon_test.qc:390
-int MG3_CT_Spawn (Ent p, float xDist)
+Ent MG3_CT_Spawn (Ent p, float xDist)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_CT_Spawn);
@@ -1093,12 +1093,12 @@ int MG3_CT_Spawn (Ent p, float xDist)
 	// makevectors('0 1 0' * p.v_angle_y);
 	bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->v_angle.y);
 	// entity m = VR_Test_Spawn(p, 50, p.origin + v_forward * xDist, -1);
-	m = qc::VR_Test_Spawn(p, 50.0f, E(p)->origin + (G->v_forward * xDist), -1.0f);
+	m = qc::VR_Test_Spawn(p, 50.0f, E(p)->origin + (G->v_forward * xDist), -1.0f).ofs ();
 	// if(!m)
 	if (!m)
 	{
 		// return m;
-		return m;
+		return Ent (m);
 	}
 	// m.wave1 = "mg3ct_w1"; m.wave2 = "mg3ct_w2"; m.wave3 = "mg3ct_w3"; m.tele_target = "mg3ct_tele";
 	Ent (m).set (&qfields::wave1, QSTRS(63702, "mg3ct_w1"));
@@ -1106,7 +1106,7 @@ int MG3_CT_Spawn (Ent p, float xDist)
 	Ent (m).set (&qfields::wave3, QSTRS(63704, "mg3ct_w3"));
 	Ent (m).set (&qfields::tele_target, QSTRS(63705, "mg3ct_tele"));
 	// return m;
-	return m;
+	return Ent (m);
 }
 
 // vr_mg3_chthon_test.qc:403
@@ -1143,7 +1143,7 @@ void MG3_CT_AnywhereStep (Ent p)
 		// mg3ct_t = total_monsters;
 		G->mg3ct_t = G->total_monsters;
 		// c = MG3_CT_Spawn(p, 600);
-		c = qc::MG3_CT_Spawn(p, 600.0f);
+		c = qc::MG3_CT_Spawn(p, 600.0f).ofs ();
 		// c.target = "mg3ct_used";
 		Ent (c).set (&qfields::target, QSTRS(63697, "mg3ct_used"));
 		// mg3ct_c = c;
@@ -1238,7 +1238,7 @@ void MG3_CT_MapStep (Ent p)
 	if (QI(t0))
 	{
 		// c = MG3_CT_Chthon();
-		c = qc::MG3_CT_Chthon();
+		c = qc::MG3_CT_Chthon().ofs ();
 		// mg3ct_c = c;
 		G->mg3ct_c = Ent (c);
 		// VR_Test_Check(c && c.mg3_chthon == 1 && (c.spawnflags & MG3_CHTHON_KILLABLE) && c.use == boss_final_awake &&
@@ -1501,7 +1501,7 @@ void MG3_CT_Total ()
 void MG3_CT_Chthon ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::MG3_CT_Chthon ();
+	I(OFS_RETURN) = qc::MG3_CT_Chthon ().ofs ();
 }
 void MG3_CT_CountClass ()
 {
@@ -1603,7 +1603,7 @@ void MG3_CT_FightStep ()
 void MG3_CT_Spawn ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::MG3_CT_Spawn (Ent (I(OFS_PARM0)), F(OFS_PARM1));
+	I(OFS_RETURN) = qc::MG3_CT_Spawn (Ent (I(OFS_PARM0)), F(OFS_PARM1)).ofs ();
 }
 void MG3_CT_AnywhereStep ()
 {

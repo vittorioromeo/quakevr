@@ -72,6 +72,7 @@ constexpr int VR_Tutorial_Frame = 2707;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -94,7 +95,7 @@ float VR_Tut_CornerOrigin (Str cls_)
 }
 
 // vr_tutorial.qc:33
-int VR_Tut_Make (Str cls_, glm::vec3 at, float xFlags, Str xModel, glm::vec3 xAngles)
+Ent VR_Tut_Make (Str cls_, glm::vec3 at, float xFlags, Str xModel, glm::vec3 xAngles)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Tut_Make);
@@ -257,16 +258,16 @@ int VR_Tut_Make (Str cls_, glm::vec3 at, float xFlags, Str xModel, glm::vec3 xAn
 			bi::remove (Ent (e));
 		}
 		// return world;
-		return G->world.ofs ();
+		return G->world;
 	}
 	// if(e.nextthink < 0)
 	if (E(e)->nextthink < 0.0f)
 	{
 		// return world; // (it removed itself: a freed entity's nextthink is -1)
-		return G->world.ofs ();
+		return G->world;
 	}
 	// return e;
-	return e;
+	return Ent (e);
 }
 
 // vr_tutorial.qc:95
@@ -307,14 +308,14 @@ void VR_Tut_Precache (Str cls_, Str xModel)
 		{
 			ternary_77502 = 0.0f;
 		}
-		bi::precache_model (Str (QI (QF(qc::WeaponIdToModel(ternary, ternary_77502)))));
+		bi::precache_model (Str (QI (qc::WeaponIdToModel(ternary, ternary_77502).bits ())));
 		// return;
 		return;
 	}
 	// vr_tut_precaching = TRUE;
 	G->vr_tut_precaching = G->TRUE_;
 	// entity e = VR_Tut_Make(cls, '0 0 0', 0, xModel, '0 0 0');
-	e = qc::VR_Tut_Make(cls_, glm::vec3(0.0f, 0.0f, 0.0f), 0.0f, xModel, glm::vec3(0.0f, 0.0f, 0.0f));
+	e = qc::VR_Tut_Make(cls_, glm::vec3(0.0f, 0.0f, 0.0f), 0.0f, xModel, glm::vec3(0.0f, 0.0f, 0.0f)).ofs ();
 	// vr_tut_precaching = FALSE;
 	G->vr_tut_precaching = G->cVR_OffHand;
 	// if(e != world)
@@ -457,7 +458,7 @@ void VR_Spawner_Rouse (Ent xSpawner)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Spawner_Rouse);
 	float t1 = F(80793); // (read before written on a path: the VM's slot)
-	int p, e, oself, t0;
+	int p, e, t0;
 	// entity p = xSpawner.vr_spawn_by;
 	p = E(xSpawner)->vr_spawn_by.ofs ();
 	// if(p.classname != "player" || p.health <= 0 || (p.flags & FL_NOTARGET))
@@ -509,15 +510,13 @@ void VR_Spawner_Rouse (Ent xSpawner)
 		if (QF(t0) && t1)
 		{
 			// entity oself = self;
-			oself = G->self.ofs ();
 			// self = e;
-			G->self = Ent (e);
+			const SelfScope selfScope{Ent (e)};
 			// self.enemy = p;
 			game::self ().set (&qfields::enemy, Ent (p));
 			// FoundTarget();
 			qc::FoundTarget();
 			// self = oself;
-			G->self = Ent (oself);
 		}
 		// }
 		e = bi::nextent (Ent (e)).ofs ();
@@ -746,7 +745,7 @@ void VR_Spawner_Make ()
 	// sp.vr_spawn_left--;
 	Ent (sp).set (&qfields::vr_spawn_left, E(sp)->vr_spawn_left + -1.0f);
 	// dprint(sprintf("spawner %s: made a %s at %v, %g to come\n", sp.targetname, VR_EnemyDispenser_Model(sp.weapon), org,
-	I(OFS_RETURN) = qc::VR_EnemyDispenser_Model(E(sp)->weapon);
+	I(OFS_RETURN) = qc::VR_EnemyDispenser_Model(E(sp)->weapon).id ();
 	// sp.vr_spawn_left));
 	bi::dprint (bi::sprintf (QSTRS(56875, "spawner %s: made a %s at %v, %g to come\n"), E(sp)->targetname.bits (), F(OFS_RETURN), org, E(sp)->vr_spawn_left));
 	// };
@@ -900,7 +899,7 @@ void func_vr_spawner ()
 	}
 	else
 	{
-		mdl = qc::VR_EnemyDispenser_Model(self->weapon);
+		mdl = qc::VR_EnemyDispenser_Model(self->weapon).id ();
 		// if(mdl != NULLSTR && fileexists(mdl))
 		t0 = QCPP_SNE(mdl, I(616));
 		if (QI(t0))
@@ -1129,7 +1128,7 @@ void trap_vr_shooter_use ()
 	// sound(self, CHAN_VOICE, "weapons/spike2.wav", 1, ATTN_NORM);
 	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(56731, "weapons/spike2.wav"), 1.0f, G->TRUE_);
 	// entity s = launch_spike(self.origin, dir);
-	s = qc::launch_spike(self->origin, dir);
+	s = qc::launch_spike(self->origin, dir).ofs ();
 	// s.velocity = dir * 500;
 	Ent (s).set (&qfields::velocity, dir * 500.0f);
 	// s.vr_foeshot = TRUE; // (an enemy's shot though no monster fired it: a swing bats it back, VR_Deflect_IsProjectile)
@@ -1295,7 +1294,7 @@ void VR_Restock_Put ()
 		return;
 	}
 	// entity e = VR_Tut_Make(self.contents, self.origin, self.contentsflags, self.model, self.angles);
-	e = qc::VR_Tut_Make(self->contents, self->origin, self->contentsflags, self->model, self->angles);
+	e = qc::VR_Tut_Make(self->contents, self->origin, self->contentsflags, self->model, self->angles).ofs ();
 	// if(e != world)
 	if (e != G->world.ofs ())
 	{
@@ -1405,7 +1404,7 @@ void func_vr_restock ()
 }
 
 // vr_tutorial.qc:610
-int VR_Checkpoint_SaveName ()
+Str VR_Checkpoint_SaveName ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Checkpoint_SaveName);
@@ -1413,7 +1412,7 @@ int VR_Checkpoint_SaveName ()
 	I(OFS_PARM0) = G->mapname.id ();
 	I(OFS_PARM1) = QSTR(56886, "_checkpoint");
 	QCPP_BUILTIN(191772, 2, 9630); // strcat
-	return I(OFS_RETURN);
+	return Str (I(OFS_RETURN));
 }
 
 // vr_tutorial.qc:615
@@ -1442,7 +1441,7 @@ void VR_Checkpoint_Take ()
 	if (t0 && (!G->deathmatch))
 	{
 		// localcmd(sprintf("save %s\n", VR_Checkpoint_SaveName()));
-		I(OFS_RETURN) = qc::VR_Checkpoint_SaveName();
+		I(OFS_RETURN) = qc::VR_Checkpoint_SaveName().id ();
 		bi::localcmd (bi::sprintf (QSTRS(56888, "save %s\n"), F(OFS_RETURN)));
 		// entity p = VR_Player();
 		p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
@@ -1540,7 +1539,7 @@ void info_vr_checkpoint ()
 }
 
 // vr_tutorial.qc:676
-int VR_Checkpoint_Latest ()
+Ent VR_Checkpoint_Latest ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Checkpoint_Latest);
@@ -1571,7 +1570,7 @@ int VR_Checkpoint_Latest ()
 		e = bi::find (Ent (e), fld::classname, QSTRS(56889, "info_vr_checkpoint")).ofs ();
 	}
 	// return best;
-	return best;
+	return Ent (best);
 }
 
 // vr_tutorial.qc:690
@@ -1582,7 +1581,7 @@ float VR_Checkpoint_Respawn ()
 	float keys, t0;
 	int cp, save;
 	// entity cp = VR_Checkpoint_Latest();
-	cp = qc::VR_Checkpoint_Latest();
+	cp = qc::VR_Checkpoint_Latest().ofs ();
 	// if(coop || deathmatch || cp == world)
 	if ((G->coop || G->deathmatch) || (cp == G->world.ofs ()))
 	{
@@ -1590,7 +1589,7 @@ float VR_Checkpoint_Respawn ()
 		return 0.0f;
 	}
 	// string save = strcat(VR_Checkpoint_SaveName(), ".sav");
-	save = bi::strcat (Str (QI (QF(qc::VR_Checkpoint_SaveName()))), QSTRS(56890, ".sav")).id ();
+	save = bi::strcat (Str (QI (qc::VR_Checkpoint_SaveName().bits ())), QSTRS(56890, ".sav")).id ();
 	// if((cp.spawnflags & VR_CP_SAVE) && fileexists(save))
 	t0 = (float)((int)E(cp)->spawnflags & (int)G->TRUE_);
 	if (t0 != 0.0f)
@@ -1607,7 +1606,7 @@ float VR_Checkpoint_Respawn ()
 			// dprint(sprintf("checkpoint: %s, loading %s\n", cp.targetname, save));
 			bi::dprint (bi::sprintf (QSTRS(56891, "checkpoint: %s, loading %s\n"), E(cp)->targetname.bits (), save));
 			// localcmd(sprintf("load %s\n", VR_Checkpoint_SaveName()));
-			I(OFS_RETURN) = qc::VR_Checkpoint_SaveName();
+			I(OFS_RETURN) = qc::VR_Checkpoint_SaveName().id ();
 			bi::localcmd (bi::sprintf (QSTRS(56892, "load %s\n"), F(OFS_RETURN)));
 		}
 		// return TRUE;
@@ -1794,7 +1793,7 @@ void VR_Tutorial_Frame ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Tutorial_Frame);
 	float n, t0;
-	int cp, p, oself;
+	int cp, p;
 	// if(mapname != "vrtutorial")
 	if (QI(QCPP_SNE(G->mapname, QSTR(54064, "vrtutorial"))))
 	{
@@ -1833,13 +1832,13 @@ void VR_Tutorial_Frame ()
 		return;
 	}
 	// entity oself = self;
-	oself = G->self.ofs ();
 	// self = cp;
-	G->self = Ent (cp);
-	// VR_Checkpoint_Take();
-	qc::VR_Checkpoint_Take();
-	// self = oself;
-	G->self = Ent (oself);
+	{
+		const SelfScope selfScope{Ent (cp)};
+		// VR_Checkpoint_Take();
+		qc::VR_Checkpoint_Take();
+		// self = oself;
+	}
 	// setorigin(p, cp.origin);
 	bi::setorigin (Ent (p), E(cp)->origin);
 	// p.velocity = '0 0 0';
@@ -1868,7 +1867,7 @@ void VR_Tut_CornerOrigin ()
 void VR_Tut_Make ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_Tut_Make (Str (I(OFS_PARM0)), QV(OFS_PARM1), F(OFS_PARM2), Str (I(OFS_PARM3)), QV(OFS_PARM4));
+	I(OFS_RETURN) = qc::VR_Tut_Make (Str (I(OFS_PARM0)), QV(OFS_PARM1), F(OFS_PARM2), Str (I(OFS_PARM3)), QV(OFS_PARM4)).ofs ();
 }
 void VR_Tut_Precache ()
 {
@@ -1985,7 +1984,7 @@ void func_vr_restock ()
 void VR_Checkpoint_SaveName ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_Checkpoint_SaveName ();
+	I(OFS_RETURN) = qc::VR_Checkpoint_SaveName ().id ();
 }
 void VR_Checkpoint_Take ()
 {
@@ -2014,7 +2013,7 @@ void info_vr_checkpoint ()
 void VR_Checkpoint_Latest ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_Checkpoint_Latest ();
+	I(OFS_RETURN) = qc::VR_Checkpoint_Latest ().ofs ();
 }
 void VR_Checkpoint_Respawn ()
 {

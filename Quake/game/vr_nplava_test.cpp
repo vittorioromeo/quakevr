@@ -41,6 +41,7 @@ constexpr int VR_NPL_Tick = 21654;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -119,7 +120,7 @@ void VR_NPL_Press (float xFrame)
 }
 
 // vr_nplava_test.qc:52
-int VR_NPL_NewMag (float xMark)
+Ent VR_NPL_NewMag (float xMark)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_NPL_NewMag);
@@ -141,7 +142,7 @@ int VR_NPL_NewMag (float xMark)
 		{
 			if (E(e)->vr_ammo_wid == 29.0f && !E(e)->vr_npl_seen)
 			{
-				return e;
+				return Ent (e);
 			}
 			// e = find(e, classname, VR_RELOAD_MAGCLASS);
 		}
@@ -149,7 +150,7 @@ int VR_NPL_NewMag (float xMark)
 	}
 	// }
 	// return world;
-	return G->world.ofs ();
+	return G->world;
 }
 
 // vr_nplava_test.qc:65
@@ -157,7 +158,7 @@ void VR_NPL_Give ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_NPL_Give);
-	int p, os;
+	int p;
 	// entity p = vr_npt_player;
 	p = G->vr_npt_player.ofs ();
 	// VR_WeaponUtil_EntAddWeapon(p, WID_NAILPISTOL);
@@ -166,13 +167,13 @@ void VR_NPL_Give ()
 	F(OFS_RETURN) = qc::VR_NailPistol_MagSize();
 	qc::VRGiveEntWeapon(Ent (p), G->TRUE_, 29.0f, 0.0f, F(OFS_RETURN));
 	// entity os = self;
-	os = G->self.ofs ();
 	// self = p;
-	G->self = Ent (p);
-	// W_SetCurrentAmmoFor(cVR_MainHand);
-	qc::W_SetCurrentAmmoFor(G->TRUE_);
-	// self = os;
-	G->self = Ent (os);
+	{
+		const SelfScope selfScope{Ent (p)};
+		// W_SetCurrentAmmoFor(cVR_MainHand);
+		qc::W_SetCurrentAmmoFor(G->TRUE_);
+		// self = os;
+	}
 	// p.ammo_nails = 50;
 	Ent (p).set (&qfields::ammo_nails, 50.0f);
 	// p.ammo_lava_nails = 30;
@@ -258,7 +259,7 @@ void VR_NPL_Frame ()
 	const FnFrame frame (fnum::VR_NPL_Frame);
 	float t5 = F(77514); // (read before written on a path: the VM's slot)
 	float lava, ph, shots, each, dealt, t0, t2, t3, t4, t6, t8;
-	int p, ternary, os1, ternary_77503, r;
+	int p, ternary, ternary_77503, r;
 	// entity p = vr_npt_player;
 	p = G->vr_npt_player.ofs ();
 	// vr_npl_frames++;
@@ -312,13 +313,13 @@ void VR_NPL_Frame ()
 			return;
 		}
 		// entity os1 = self;
-		os1 = G->self.ofs ();
 		// self = p;
-		G->self = Ent (p);
-		// VR_Test_Check(VR_HasOtherAmmo(cVR_MainHand), "the nail pistol has another ammo (its lava nails) to switch to");
-		qc::VR_Test_Check(qc::VR_HasOtherAmmo(G->TRUE_), QSTRS(75350, "the nail pistol has another ammo (its lava nails) to switch ..."));
-		// self = os1;
-		G->self = Ent (os1);
+		{
+			const SelfScope selfScope{Ent (p)};
+			// VR_Test_Check(VR_HasOtherAmmo(cVR_MainHand), "the nail pistol has another ammo (its lava nails) to switch to");
+			qc::VR_Test_Check(qc::VR_HasOtherAmmo(G->TRUE_), QSTRS(75350, "the nail pistol has another ammo (its lava nails) to switch ..."));
+			// self = os1;
+		}
 		// VR_Test_Check(!lava && p.weaponmodel == "progs/v_nailpistol.mdl", sprintf("it starts on its nails (%s)", p.weaponmodel));
 		t2 = !lava;
 		if (QI(t2))
@@ -602,7 +603,7 @@ void VR_NPL_Frame ()
 		t2 = !lava;
 		if (QI(t2))
 		{
-			I(OFS_RETURN) = qc::VR_NPL_NewMag(G->cVR_OffHand);
+			I(OFS_RETURN) = qc::VR_NPL_NewMag(G->cVR_OffHand).ofs ();
 			t3 = I(OFS_RETURN) == G->world.ofs ();
 		}
 		t2 = t2 && t3;
@@ -638,7 +639,7 @@ void VR_NPL_Frame ()
 		qc::VR_Test_Check(t2, Str (QI(F(OFS_RETURN))));
 		// entity r = VR_Reload_MakeRound(WID_NAILPISTOL, AID_LAVA_NAILS, VR_NailPistol_MagSize(), p.origin + '0 0 40', '0 0 0');
 		F(OFS_RETURN) = qc::VR_NailPistol_MagSize();
-		r = qc::VR_Reload_MakeRound(29.0f, G->AID_LAVA_NAILS_, F(OFS_RETURN), E(p)->origin + glm::vec3(0.0f, 0.0f, 40.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+		r = qc::VR_Reload_MakeRound(29.0f, G->AID_LAVA_NAILS_, F(OFS_RETURN), E(p)->origin + glm::vec3(0.0f, 0.0f, 40.0f), glm::vec3(0.0f, 0.0f, 0.0f)).ofs ();
 		// VR_Test_Check(r.skin == 1 && r.model == "progs/vr_mag_npistol.mdl", sprintf("a lava magazine: %s skin %g (want 1)", r.model, r.skin));
 		t2 = E(r)->skin == 1.0f && QCPP_SEQ(E(r)->model, QSTR(54699, "progs/vr_mag_npistol.mdl"));
 		bi::sprintf (QSTRS(75365, "a lava magazine: %s skin %g (want 1)"), E(r)->model.bits (), E(r)->skin);
@@ -715,20 +716,19 @@ float VR_NPL_Tick ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_NPL_Tick);
-	int os;
 	// if(!vr_npl_on) return FALSE;
 	if (!QI(G->vr_npl_on))
 	{
 		return 0.0f;
 	}
 	// entity os = self;
-	os = G->self.ofs ();
 	// self = vr_npt_player;
-	G->self = G->vr_npt_player;
-	// VR_NPL_Frame();
-	qc::VR_NPL_Frame();
-	// self = os;
-	G->self = Ent (os);
+	{
+		const SelfScope selfScope (G->vr_npt_player);
+		// VR_NPL_Frame();
+		qc::VR_NPL_Frame();
+		// self = os;
+	}
 	// return TRUE;
 	return G->TRUE_;
 }
@@ -758,7 +758,7 @@ void VR_NPL_Press ()
 void VR_NPL_NewMag ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_NPL_NewMag (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_NPL_NewMag (F(OFS_PARM0)).ofs ();
 }
 void VR_NPL_Give ()
 {

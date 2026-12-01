@@ -345,15 +345,15 @@ PF_setmodel
 setmodel(entity, model)
 =================
 */
-static void PF_setmodel (void)
+void PFC_setmodel (int entofs, int model)
 {
 	int		i;
 	const char	*m, **check;
 	qmodel_t	*mod;
 	edict_t		*e;
 
-	e = G_EDICT(OFS_PARM0);
-	m = G_STRING(OFS_PARM1);
+	e = PROG_TO_EDICT(entofs);
+	m = PR_GetString(model);
 
 // check to see if model was properly precached
 	for (i = 0, check = sv.model_precache; *check; i++, check++)
@@ -386,6 +386,10 @@ static void PF_setmodel (void)
 	//johnfitz
 	else
 		SetMinMaxSize (e, vec3_origin, vec3_origin, true);
+}
+static void PF_setmodel (void)
+{
+	PFC_setmodel (G_INT(OFS_PARM0), G_INT(OFS_PARM1));
 }
 
 /*
@@ -1032,14 +1036,13 @@ PF_cvar_set
 float cvar (string)
 =================
 */
+void PFC_cvar_set (int var, int val)
+{
+	Cvar_Set (PR_GetString(var), PR_GetString(val));
+}
 static void PF_cvar_set (void)
 {
-	const char	*var, *val;
-
-	var = G_STRING(OFS_PARM0);
-	val = G_STRING(OFS_PARM1);
-
-	Cvar_Set (var, val);
+	PFC_cvar_set (G_INT(OFS_PARM0), G_INT(OFS_PARM1));
 }
 
 /*
@@ -1075,18 +1078,20 @@ static void PF_dprint (void)
 	Con_DPrintf ("%s",PF_VarString(0));
 }
 
-static void PF_ftos (void)
+int PFC_ftos (float v)
 {
-	float	v;
 	char	*s;
 
-	v = G_FLOAT(OFS_PARM0);
 	s = PR_GetTempString();
 	if (v == (int)v)
 		sprintf (s, "%d",(int)v);
 	else
 		sprintf (s, "%5.1f",v);
-	G_INT(OFS_RETURN) = PR_SetEngineString(s);
+	return PR_SetEngineString(s);
+}
+static void PF_ftos (void)
+{
+	G_INT(OFS_RETURN) = PFC_ftos (G_FLOAT(OFS_PARM0));
 }
 
 static void PF_fabs (void)
@@ -1096,13 +1101,19 @@ static void PF_fabs (void)
 	G_FLOAT(OFS_RETURN) = fabs(v);
 }
 
-static void PF_vtos (void)
+int PFC_vtos (const float *v)
 {
 	char	*s;
+	vec3_t	c;
 
+	VectorCopy (v, c);
 	s = PR_GetTempString();
-	sprintf (s, "'%5.1f %5.1f %5.1f'", G_VECTOR(OFS_PARM0)[0], G_VECTOR(OFS_PARM0)[1], G_VECTOR(OFS_PARM0)[2]);
-	G_INT(OFS_RETURN) = PR_SetEngineString(s);
+	sprintf (s, "'%5.1f %5.1f %5.1f'", c[0], c[1], c[2]);
+	return PR_SetEngineString(s);
+}
+static void PF_vtos (void)
+{
+	G_INT(OFS_RETURN) = PFC_vtos (G_VECTOR(OFS_PARM0));
 }
 
 int PFC_spawn (void)

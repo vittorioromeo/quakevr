@@ -49,6 +49,7 @@ constexpr int VR_AGTune_TestFrame = 21307;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -10852,7 +10853,7 @@ void ArraySet_vr_agtt_refu (float indexs___, glm::vec3 value___)
 
 
 // vr_agtune_test.qc:57
-int VR_AGTT_Spawn (float kind, float code, float dist)
+Ent VR_AGTT_Spawn (float kind, float code, float dist)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGTT_Spawn);
@@ -10884,7 +10885,7 @@ int VR_AGTT_Spawn (float kind, float code, float dist)
 	// self = oldself;
 	G->self = Ent (oldself);
 	// return g;
-	return g_;
+	return Ent (g_);
 }
 
 // vr_agtune_test.qc:74
@@ -10936,17 +10937,14 @@ void VR_AGTT_Hunt (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGTT_Hunt);
-	int oldself;
 	// entity oldself = self;
-	oldself = G->self.ofs ();
 	// self = g;
-	G->self = g_;
+	const SelfScope selfScope (g_);
 	// self.enemy = vr_agtt_pl;
 	game::self ().set (&qfields::enemy, G->vr_agtt_pl);
 	// FoundTarget();
 	qc::FoundTarget();
 	// self = oldself;
-	G->self = Ent (oldself);
 	// };
 }
 
@@ -11026,7 +11024,7 @@ void VR_AGTT_Fire (float code, float want, Str name)
 			return;
 		}
 		// vr_agtt_g = VR_AGTT_Spawn(VR_AM_GRUNT, code, 300);
-		G->vr_agtt_g = Ent (qc::VR_AGTT_Spawn(G->cVR_OffHand, code, 300.0f));
+		G->vr_agtt_g = qc::VR_AGTT_Spawn(G->cVR_OffHand, code, 300.0f);
 		// vr_agtt_g.health = 1000;
 		G->vr_agtt_g.set (&qfields::health, 1000.0f);
 		// VR_AGTT_Hunt(vr_agtt_g);
@@ -11100,12 +11098,11 @@ float VR_AGTT_Reload (float wid)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGTT_Reload);
 	float t, ternary;
-	int oldself;
 	// if(vr_agtt_phase == 0)
 	if (G->vr_agtt_phase == 0.0f)
 	{
 		// vr_agtt_g = VR_AGTT_Spawn(VR_AM_GRUNT, wid, 200);
-		G->vr_agtt_g = Ent (qc::VR_AGTT_Spawn(G->cVR_OffHand, wid, 200.0f));
+		G->vr_agtt_g = qc::VR_AGTT_Spawn(G->cVR_OffHand, wid, 200.0f);
 		// VR_AGTT_Hold(vr_agtt_g);
 		qc::VR_AGTT_Hold(G->vr_agtt_g);
 		// vr_agtt_g.vr_ag_prop.weaponinst.wi_clip = 0;
@@ -11115,13 +11112,13 @@ float VR_AGTT_Reload (float wid)
 		// vr_agtt_shots = vr_agtt_g.vr_ag_reloads;
 		G->vr_agtt_shots = E(G->vr_agtt_g)->vr_ag_reloads;
 		// entity oldself = self;
-		oldself = G->self.ofs ();
 		// self = vr_agtt_g;
-		G->self = G->vr_agtt_g;
-		// vr_ag_reload1();
-		qc::vr_ag_reload1();
-		// self = oldself;
-		G->self = Ent (oldself);
+		{
+			const SelfScope selfScope (G->vr_agtt_g);
+			// vr_ag_reload1();
+			qc::vr_ag_reload1();
+			// self = oldself;
+		}
 		// vr_agtt_t0 = time;
 		G->vr_agtt_t0 = G->time;
 		// vr_agtt_phase = 1;
@@ -11159,18 +11156,17 @@ float VR_AGTT_Step (Ent g_, float rel)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGTT_Step);
 	float d;
-	int oldself;
 	glm::vec3 o;
 	// vector o = g.origin;
 	o = E(g_)->origin;
 	// entity oldself = self;
-	oldself = G->self.ofs ();
 	// self = g;
-	G->self = g_;
-	// VR_AG_Walk(g.angles_y + rel, 10);
-	qc::VR_AG_Walk(E(g_)->angles.y + rel, 10.0f);
-	// self = oldself;
-	G->self = Ent (oldself);
+	{
+		const SelfScope selfScope (g_);
+		// VR_AG_Walk(g.angles_y + rel, 10);
+		qc::VR_AG_Walk(E(g_)->angles.y + rel, 10.0f);
+		// self = oldself;
+	}
 	// float d = vlen(g.origin - o);
 	d = qbi::vlen(E(g_)->origin - o);
 	// setorigin(g, o);
@@ -11226,16 +11222,15 @@ void VR_AGTT_SwingBegin (Ent g_, float raised)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGTT_SwingBegin);
-	int oldself;
 	glm::vec3 v0;
 	// entity oldself = self;
-	oldself = G->self.ofs ();
 	// self = g;
-	G->self = g_;
-	// VR_AGP_Begin(VR_AGP_SWING);
-	qc::VR_AGP_Begin(G->VR_ATT_DAGGER_);
-	// self = oldself;
-	G->self = Ent (oldself);
+	{
+		const SelfScope selfScope (g_);
+		// VR_AGP_Begin(VR_AGP_SWING);
+		qc::VR_AGP_Begin(G->VR_ATT_DAGGER_);
+		// self = oldself;
+	}
 	// g.vr_ag_act_kind = 0;
 	g_.set (&qfields::vr_ag_act_kind, 0.0f);
 	// g.vr_ag_act_var = 0.5;
@@ -11485,7 +11480,7 @@ void VR_AGTune_TestFrame ()
 		if (G->vr_agtt_phase == 0.0f)
 		{
 			// vr_agtt_g = VR_AGTT_Spawn(VR_AM_GRUNT, WID_SHOTGUN, 200);
-			G->vr_agtt_g = Ent (qc::VR_AGTT_Spawn(G->cVR_OffHand, 4.0f, 200.0f));
+			G->vr_agtt_g = qc::VR_AGTT_Spawn(G->cVR_OffHand, 4.0f, 200.0f);
 			// VR_AGTT_Hold(vr_agtt_g);
 			qc::VR_AGTT_Hold(G->vr_agtt_g);
 			// vr_agtt_phase = 1;
@@ -11527,7 +11522,7 @@ void VR_AGTune_TestFrame ()
 			// cvar_set("vr_agrunt_melee_speed", "0.3");
 			bi::cvar_set (QSTRS(51296, "vr_agrunt_melee_speed"), QSTRS(73060, "0.3"));
 			// vr_agtt_g = VR_AGTT_Spawn(VR_AM_GRUNT, WID_SWORD, 60);
-			G->vr_agtt_g = Ent (qc::VR_AGTT_Spawn(G->cVR_OffHand, 13.0f, 60.0f));
+			G->vr_agtt_g = qc::VR_AGTT_Spawn(G->cVR_OffHand, 13.0f, 60.0f);
 			// VR_AGTT_Hold(vr_agtt_g);
 			qc::VR_AGTT_Hold(G->vr_agtt_g);
 			// vr_agtt_phase = 0.5;
@@ -11992,7 +11987,7 @@ void ArraySet_vr_agtt_refu ()
 void VR_AGTT_Spawn ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AGTT_Spawn (F(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2));
+	I(OFS_RETURN) = qc::VR_AGTT_Spawn (F(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2)).ofs ();
 }
 void VR_AGTT_Remove ()
 {

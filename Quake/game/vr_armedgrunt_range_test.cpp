@@ -509,7 +509,7 @@ float VR_AGRG_Wid (float i)
 }
 
 // vr_armedgrunt_range_test.qc:54
-int VR_AGRG_CaseName (float c)
+Str VR_AGRG_CaseName (float c)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGRG_CaseName);
@@ -518,7 +518,7 @@ int VR_AGRG_CaseName (float c)
 	if (c == 0.0f)
 	{
 		ternary = QSTR(58499, "standing");
-		return ternary;
+		return Str (ternary);
 	}
 	if (c == 1.0f)
 	{
@@ -537,7 +537,7 @@ int VR_AGRG_CaseName (float c)
 		ternary_77501 = ternary_77502;
 	}
 	ternary = ternary_77501;
-	return ternary;
+	return Str (ternary);
 }
 
 // vr_armedgrunt_range_test.qc:59
@@ -624,7 +624,7 @@ void VR_AGRG_Frame ()
 		// p.fixangle = TRUE;
 		Ent (p).set (&qfields::fixangle, G->TRUE_);
 		// vr_agt_grunt = VR_AGT_Spawn(VR_AGRG_Wid(vr_agrg_w), 260);
-		G->vr_agt_grunt = Ent (qc::VR_AGT_Spawn(qc::VR_AGRG_Wid(G->vr_agrg_w), 260.0f));
+		G->vr_agt_grunt = qc::VR_AGT_Spawn(qc::VR_AGRG_Wid(G->vr_agrg_w), 260.0f);
 		// g = vr_agt_grunt;
 		g_ = G->vr_agt_grunt.ofs ();
 		// VR_AGT_Hunt(g);
@@ -829,8 +829,8 @@ void VR_AGRG_Frame ()
 	// float mean = vr_agrg_dsum / max(1, vr_agrg_dn);
 	mean = G->vr_agrg_dsum / qbi::max_(1.0f, G->vr_agrg_dn);
 	// strcat(strcat(VR_AGT_Name(wid), " "), VR_AGRG_CaseName(vr_agrg_case)), vr_agrg_dmin, mean, vr_agrg_inside,
-	t0 = bi::strcat (Str (QI (QF(qc::VR_AGT_Name(wid)))), QSTRS(53739, " ")).bits ();
-	I(OFS_RETURN) = qc::VR_AGRG_CaseName(G->vr_agrg_case);
+	t0 = bi::strcat (Str (QI (qc::VR_AGT_Name(wid).bits ())), QSTRS(53739, " ")).bits ();
+	I(OFS_RETURN) = qc::VR_AGRG_CaseName(G->vr_agrg_case).id ();
 	bi::strcat (Str (QI (t0)), Str (QI (F(OFS_RETURN))));
 	// vr_agrg_shots, vr_agrg_walkshots, vr_ag_range_backs - vr_agrg_backs0);
 	s = bi::sprintf (QSTRS(73853, "range: %s: dist min %.0f mean %.0f, inside 64 %.2f s, shots ..."), F(OFS_RETURN), G->vr_agrg_dmin, mean, G->vr_agrg_inside, G->vr_agrg_shots, G->vr_agrg_walkshots, G->vr_ag_range_backs - G->vr_agrg_backs0).id ();
@@ -1044,7 +1044,7 @@ void VR_AGAIM_Frame ()
 		// p.velocity = '0 0 0';
 		Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// vr_agt_grunt = VR_AGT_Spawn(VR_AGAIM_Wid(vr_agaim_w), 620);
-		G->vr_agt_grunt = Ent (qc::VR_AGT_Spawn(qc::VR_AGAIM_Wid(G->vr_agaim_w), 620.0f));
+		G->vr_agt_grunt = qc::VR_AGT_Spawn(qc::VR_AGAIM_Wid(G->vr_agaim_w), 620.0f);
 		// VR_AGT_Hunt(vr_agt_grunt);
 		qc::VR_AGT_Hunt(G->vr_agt_grunt);
 		// for(i = 0; i < 10; i++)
@@ -1122,7 +1122,7 @@ void VR_AGAIM_Frame ()
 		return;
 	}
 	// string s = strcat(strcat("aim: ", VR_AGT_Name(VR_AGAIM_Wid(vr_agaim_w))), " (bin: shots, right of you aimed from its grip / as fired):");
-	I(OFS_RETURN) = qc::VR_AGT_Name(qc::VR_AGAIM_Wid(G->vr_agaim_w));
+	I(OFS_RETURN) = qc::VR_AGT_Name(qc::VR_AGAIM_Wid(G->vr_agaim_w)).id ();
 	s = bi::strcat (bi::strcat (QSTRS(73866, "aim: "), Str (QI (F(OFS_RETURN)))), QSTRS(73867, " (bin: shots, right of you aimed from its grip / as fired):")).id ();
 	// float ok = TRUE;
 	ok = G->TRUE_;
@@ -1229,7 +1229,7 @@ void VR_AGRG_Wid ()
 void VR_AGRG_CaseName ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AGRG_CaseName (F(OFS_PARM0));
+	I(OFS_RETURN) = qc::VR_AGRG_CaseName (F(OFS_PARM0)).id ();
 }
 void VR_AGRG_Frame ()
 {

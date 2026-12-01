@@ -174,7 +174,7 @@ void VR_FW_Setup ()
 		// vr_fw_name = "crate";
 		G->vr_fw_name = QSTRS(59927, "crate");
 		// vr_et_m = VR_EP_Crate(2, 44);
-		G->vr_et_m = Ent (qc::VR_EP_Crate(2.0f, 44.0f));
+		G->vr_et_m = qc::VR_EP_Crate(2.0f, 44.0f);
 		// return;
 		return;
 	}
@@ -243,7 +243,7 @@ void VR_FW_Setup ()
 		return;
 	}
 	// vr_et_m = VR_ET_Grunt(ahead);
-	G->vr_et_m = Ent (qc::VR_ET_Grunt(ahead));
+	G->vr_et_m = qc::VR_ET_Grunt(ahead);
 	// setorigin(vr_et_m, p.origin + v_forward * ahead - '0 0 1');
 	bi::setorigin (G->vr_et_m, (E(p)->origin + (G->v_forward * ahead)) - glm::vec3(0.0f, 0.0f, 1.0f));
 	// };
@@ -256,7 +256,7 @@ float VR_FW_How (Ent p, Ent)
 	const FnFrame frame (fnum::VR_FW_How);
 	float t0;
 	// if(VR_EH_Blade() != world)
-	I(OFS_RETURN) = qc::VR_EH_Blade();
+	I(OFS_RETURN) = qc::VR_EH_Blade().ofs ();
 	if (I(OFS_RETURN) != G->world.ofs ())
 	{
 		// return 3;
@@ -287,7 +287,7 @@ void VR_FW_Frame ()
 	// float t = time - vr_et_t0;
 	t = G->time - G->vr_et_t0;
 	// entity w = VR_EH_Blade();
-	w = qc::VR_EH_Blade();
+	w = qc::VR_EH_Blade().ofs ();
 	// if(!VR_FlatPlay(p))
 	t0 = qc::VR_FlatPlay(Ent (p));
 	if (!QI(t0))

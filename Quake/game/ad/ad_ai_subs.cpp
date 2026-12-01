@@ -138,7 +138,7 @@ float ad_visible (Ent ad_targ)
 		// if (!ad_debugent1) ad_debugent1 = ad_spawn_devmarker(self.origin);
 		if (!G->ad_debugent1)
 		{
-			G->ad_debugent1 = Ent (qc::ad_spawn_devmarker(self->origin));
+			G->ad_debugent1 = qc::ad_spawn_devmarker(self->origin);
 		}
 		// ad_spot1 = vectoangles(self.origin - trace_endpos);
 		ad_spot1 = bi::vectoangles (self->origin - G->trace_endpos);
@@ -345,7 +345,7 @@ float ad_visblocked_wide (Ent ad_targ, glm::vec3 ad_s_ofset, glm::vec3 ad_t_ofse
 		// if (!ad_debugent2) ad_debugent2 = ad_spawn_devmarker(self.origin);
 		if (!G->ad_debugent2)
 		{
-			G->ad_debugent2 = Ent (qc::ad_spawn_devmarker(self->origin));
+			G->ad_debugent2 = qc::ad_spawn_devmarker(self->origin);
 		}
 		// setorigin(ad_debugent2, trace_endpos);
 		bi::setorigin (G->ad_debugent2, G->trace_endpos);
@@ -370,7 +370,7 @@ float ad_visblocked_wide (Ent ad_targ, glm::vec3 ad_s_ofset, glm::vec3 ad_t_ofse
 		// if (!ad_debugent3) ad_debugent3 = ad_spawn_devmarker(self.origin);
 		if (!G->ad_debugent3)
 		{
-			G->ad_debugent3 = Ent (qc::ad_spawn_devmarker(self->origin));
+			G->ad_debugent3 = qc::ad_spawn_devmarker(self->origin);
 		}
 		// setorigin(ad_debugent3, trace_endpos);
 		bi::setorigin (G->ad_debugent3, G->trace_endpos);

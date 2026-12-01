@@ -83,7 +83,7 @@ void VR_Debris_Precache ()
 }
 
 // vr_debris.qc:38
-int VR_Debris_Sound (Ent e)
+Str VR_Debris_Sound (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Debris_Sound);
@@ -98,7 +98,7 @@ int VR_Debris_Sound (Ent e)
 		if (k < 1.0f)
 		{
 			ternary = QSTR(55066, "vr/brick1.wav");
-			return ternary;
+			return Str (ternary);
 		}
 		if (k < 2.0f)
 		{
@@ -109,13 +109,13 @@ int VR_Debris_Sound (Ent e)
 			ternary_77502 = QSTR(55068, "vr/brick3.wav");
 		}
 		ternary = ternary_77502;
-		return ternary;
+		return Str (ternary);
 	}
 	// return k < 1 ? "vr/rock1.wav" : (k < 2 ? "vr/rock2.wav" : "vr/rock3.wav");
 	if (k < 1.0f)
 	{
 		ternary_77503 = QSTR(55063, "vr/rock1.wav");
-		return ternary_77503;
+		return Str (ternary_77503);
 	}
 	if (k < 2.0f)
 	{
@@ -126,7 +126,7 @@ int VR_Debris_Sound (Ent e)
 		ternary_77504 = QSTR(55065, "vr/rock3.wav");
 	}
 	ternary_77503 = ternary_77504;
-	return ternary_77503;
+	return Str (ternary_77503);
 }
 
 // vr_debris.qc:49
@@ -324,7 +324,7 @@ void VR_Debris_Precache ()
 void VR_Debris_Sound ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_Debris_Sound (Ent (I(OFS_PARM0)));
+	I(OFS_RETURN) = qc::VR_Debris_Sound (Ent (I(OFS_PARM0))).id ();
 }
 void VR_Debris_Is ()
 {
