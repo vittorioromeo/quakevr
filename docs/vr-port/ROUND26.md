@@ -14695,3 +14695,24 @@ Checklist tidy: no ticked line to retire; [New] (25 lines) sorted into sections 
 
 - `Misc/quakevr/iw_diff.py` (0.4 s): per Ironwail file lines, hunks, marked hunks, hunk classes a/b/c/d; `--batches`, `--md N`, `--check [--strict]` (off by default). Plan, one marker convention (`// QVR: why`, `// QVR BEGIN: why` / `// QVR END`) and the 9 batches: `IRONWAIL_ISOLATION.md`.
 - Totals vs base `1eabd0df`: 151 of 179 files touched, +28277/-7107, 4235 hunks, 58% marked (70% of lines), 1757 unmarked (123 include-only); the includes rounds split quakedef.h into 25 new headers and rewrote 54 files' include lists. No source edits.
+
+## iwmove1: menu.c and menu.h isolated and marked, batch B1 (branch agent/iwmove1, 2026-12-01)
+
+- B1 of `IRONWAIL_ISOLATION.md`: `menu.c` +2010/-1432, 46% marked -> +1136/-1493, 100%; `menu.h` +56/-6, 64% -> +68/-6, 100%;
+  `iw_diff.py --check --strict` has no line for either. No behaviour change: only moves, comments and restored declarations.
+- Moved out as they were (`git diff --color-moved` clean; every block found verbatim in the old menu.c), each included at
+  its old place: `Quake/vr/iw/menu_textedit.c` (text fields), `menu_confirm.c` (M_Confirm's dialog), `menu_options_capture.c`
+  and `menu_options_rows.c` (menumerge's Ironwail rows), `menu_keys.c` (the Controls' flat keys, rows by name, EachAction),
+  `menu_slist.c` (the B13 browser and its search), `menu_credits.c`, `menu_content.c` (M_ContentLeft...),
+  `menu_scrolllist.c` (M_ScrollList, M_ListPosition). Ironwail's M_FindKeysForCommand and M_UnbindCommand went back to
+  their place after M_Menu_Keys_f. The seat_state allowlist names the 5 moved statics' new files.
+- Class d reverted: 14 whitespace-only lines, a stray blank line in UI_Mouse_f, and the forward declarations of the cut
+  Net, Search and Mods pages (harmless prototypes, upstream's text again). Kept and marked: the `keydown` extern and
+  IPX macros (`// QVR: was ...`), the include list (one `QVR BEGIN/END: includes` pair), the enum's cut states.
+- Everything else marked: `// QVR: ...` on changed lines, `// QVR: was ...` where upstream lines went (in the options'
+  X-macro list as `/* QVR: was ... */ \`), `QVR BEGIN/END` round every 4+ line block that stays inline.
+- `iw_diff.py` now diffs with `--minimal`: git's default diff gives up on big edits (menu.c's 720 cut lines of the Mods
+  and server list menus) and paired untouched upstream code (UI_Mouse_f) with deleted code, reporting ~40 spurious
+  hunks; `--minimal` is as fast (3.3 s for Quake/) and every batch's numbers get more exact (fewer, true hunks).
+- Tests: the tests_for.py list for menu.c/menu.h (bindpanel, flatkeybind, menu_backloop, menu_wheel, menu_flat_panel,
+  update_notice, mp_browser) and a menu smoke run.
