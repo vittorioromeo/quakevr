@@ -2,14 +2,14 @@
 
     python unity_bench.py <on_tree> <off_tree> <rep> [steps] [--stats] [--keep]
 
-<on_tree> builds with QvrGameUnity's default (8), <off_tree> (a second checkout of the same commit, e.g.
-`git worktree add --detach <on_tree>/scratch/ub_off HEAD`) with -p:QvrGameUnity=0: two trees, so both stay incremental.
+<on_tree> builds with QVR_GAME_UNITY default (8), <off_tree> (a second checkout of the same commit, e.g.
+`git worktree add --detach <on_tree>/scratch/ub_off HEAD`) with QVR_GAME_UNITY=0: two trees, so both stay incremental.
 steps: comma list of kit_cold,kit_warm,kit_inc,vs_full,vs_inc,prime (default all but prime; run prime once first).
-kit path: the kit's build.sh's MSBuild call and ccache environment (Release no-LTO, no PCH, ccache; cold = CCACHE_RECACHE),
+kit path: CMake + Ninja with ccache (QVR_CCACHE) and the kit build.sh ccache environment (Release no-LTO, no PCH, ccache; cold = CCACHE_RECACHE),
 no CPU pool or checks. vs path: his Visual Studio path (Release no-LTO, PCH on, no cache).
 kit_inc / vs_inc: one engine .cpp, one VR header, one game .cpp, one game header (EDITS), each with a new unused constant
 appended (a code change: a comment-only edit is a ccache preprocessed-mode hit); the files are restored at the end.
-Each build runs in a Windows job object: wall, total CPU of every process (MSBuild nodes, ccache, clang-cl, link), the
+Each build runs in a Windows job object: wall, total CPU of every process (Ninja, ccache, clang-cl, link), the
 other processes' load on the machine meanwhile. --stats: ccache's per-compile results (stats_log) too, for counting
 hits and misses only (the file tracker logs the stats file, and a Rebuild's Clean deletes it). One JSON line a build in
 <on_tree>/scratch/unity_bench/results[_stats].jsonl (unity_bench_table.py prints the medians). A/B order alternates by
@@ -17,7 +17,11 @@ rep (odd: ON first). Each call well under 40 min: the kit and vs halves of a rep
 """
 import ctypes, ctypes.wintypes as wt, json, os, subprocess, sys, time
 
-MSB = r"F:\VS2026\MSBuild\Current\Bin\MSBuild.exe"
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import qvr_paths  # noqa: E402
+
+CMAKE = qvr_paths.find_cmake()
+CCACHE = r"C:\OHWorkspace\tools\ccache\masq\ccache.exe"
 ON = os.path.abspath(sys.argv[1])
 OFF = os.path.abspath(sys.argv[2])
 LOGS = os.path.join(ON, "scratch", "unity_bench")
@@ -66,20 +70,23 @@ def statslog(path):
 def build(cfg, path, case, rebuild, recache=False):
     tree = ON if cfg == "on" else OFF
     label = f"{path}_{case}_{cfg}_r{REP}"
-    args = [MSB, os.path.join(tree, r"Windows\VisualStudio\ironwail.sln"), "-t:Rebuild" if rebuild else "-t:Build",
-            "-p:Configuration=Release", "-p:Platform=x64", "-p:QvrStableDate=1", "-p:QvrNoLto=1",
-            "-m", "-nr:false", "-v:q", "-nologo"]
-    if cfg == "off":
-        args.append("-p:QvrGameUnity=0")
+    # (CMake + Ninja, the preset release's settings, a folder per path: build/ub-kit, build/ub-vs; configured once)
+    bdir = os.path.join(tree, "build", "ub-" + path)
+    if not os.path.isfile(os.path.join(bdir, "build.ninja")):
+        conf = [CMAKE, "--preset", "release", "-B", bdir] + (["-DQVR_GAME_UNITY=0"] if cfg == "off" else [])
+        if path == "kit":
+            conf += ["-DQVR_CCACHE=" + CCACHE, "-DQVR_PCH=OFF"]
+        subprocess.run(conf, cwd=tree, check=True, stdout=subprocess.DEVNULL)
+    args = [CMAKE, "--build", bdir] + (["--clean-first"] if rebuild else [])
     env = dict(os.environ)
     for k in ("CCACHE_RECACHE", "CCACHE_STATSLOG", "_CL_"):
         env.pop(k, None)
+    env["QVR_STABLE_DATE"] = "1"
     slog = os.path.join(LOGS, label + ".stats")
     if path == "kit":
-        args += [r"-p:QvrCcache=C:\OHWorkspace\tools\ccache\masq", "-p:QvrNoPch=1"]
         env.update(CCACHE_DIR=r"F:\ccache\cache", CCACHE_MAXSIZE="40G", CCACHE_BASEDIR=tree, CCACHE_NOHASHDIR="1",
                    CCACHE_DEPEND="1", CCACHE_SLOPPINESS="pch_defines,time_macros", TEMP=r"F:\ccache",
-                   TMP=r"F:\ccache", MSBUILDDISABLENODEREUSE="1")
+                   TMP=r"F:\ccache")
         if STATS:  # accounting runs only: the tracker logs the stats file (Clean deletes it), and it may cost time
             env["CCACHE_STATSLOG"] = slog
         if recache:

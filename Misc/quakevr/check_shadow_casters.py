@@ -146,5 +146,5 @@ cpp.write_text(body)
 subprocess.run([a.compiler, '/nologo', '/std:c++latest', '/O2', '/DNDEBUG', '/DZA_STATIC', '/clang:-fno-exceptions', str(cpp),
                '/I' + str(root/'Quake/vr/external/zancle/include'), '/I' + str(root/'Quake/vr/external'),
                '/Fo' + str(scratch/'shadow_casters.obj'), '/Fe' + str(exe), '/link',
-               str(root/'Windows/VisualStudio/Build-zancle/bin/x64/Release/zancle.lib')], check=True)
+               str(root/'build/win-release/qvr_zancle.lib')], check=True)  # (the release preset's Zancle: qvr_paths.py bindir release)
 subprocess.run([str(exe)], check=True)

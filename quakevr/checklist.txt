@@ -61,7 +61,6 @@ VR: move the menu's panel behind you with a grip on its frame (or open a New Pan
 ## Back and Escape
 ## Keyboards
 ## Flat-screen play
-Flat-screen: in third person (F10), mantle onto a block: the hip holsters and the belt pouches stay on the hips as the body leans over the ledge, not sliding back off it {tags:flatscreen,body,weapons} {test:flat_mantle_arms}
 ## Filter panel and search
 ## Keyboards and text editing
 Flat-screen or VR: open Search, Console and Download Maps: in VR one floating keyboard under the panel types into each (Shift, Caps, Backspace, Recent row; the drop-down console's buttons and bottom edge work with the laser); on a flat screen with a gamepad as the last input the on-screen keyboard shows and the pad cursor's A types. {tags:vr,flatscreen,menus} {test:vrkeyboard}

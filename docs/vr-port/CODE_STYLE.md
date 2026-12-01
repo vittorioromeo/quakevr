@@ -355,7 +355,7 @@ the switch's commits). Rules while the code still has the converted shape:
   in `#ifdef QVR_TESTS` ... `#endif` (game_rt.h defines it unless `QVR_NO_TESTS`: a release build's
   `/p:QvrReleaseVersion` or `/p:QvrQcNoTests=1`, CMake's `-DQVR_NO_TESTS=ON`), and every call into it from game code
   is wrapped the same way; a test function's table entry is `QVR_TEST_FN(...)` (game_table.cpp). The release build
-  (`msbuild ... /p:QvrQcNoTests=1`) fails on anything missed (an unresolved test function).
+  (the preset `release-dist`, `QVR_NO_TESTS`) fails on anything missed (an unresolved test function).
 
 ## Settings and the config
 

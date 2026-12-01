@@ -1,12 +1,12 @@
-# Packages Quake VR into dist\QuakeVR (and dist\QuakeVR.zip): the engine from a ReleaseLTO x64
-# build (its game code built in: Quake/game), its DLLs, and the quakevr game folder (and the relighting
-# scripts in quakevr\tools; never the relit id maps). Copy the contents of
-# dist\QuakeVR into a Quake folder (the one with id1) and run QuakeVR.bat.
+# Packages Quake VR into dist\QuakeVR (and dist\QuakeVR.zip): the engine from the CMake preset release-dist (ThinLTO,
+# QVR_RELEASE, its game code built in without the tests: Quake/game; build\win-release-dist, Misc\quakevr\qvr_paths.py),
+# its DLLs, and the quakevr game folder (and the relighting scripts in quakevr\tools; never the relit id maps). Copy the
+# contents of dist\QuakeVR into a Quake folder (the one with id1) and run QuakeVR.bat.
 #
 #   Windows\package-quakevr.ps1 [-Build] [-DryRun] [-Root <checkout>]
 #                                [-Dist <folder>] [-NoZip] [-Version <text>]
 #
-# -Build builds ironwail.sln (ReleaseLTO|x64, the release flavour) first. -DryRun builds, copies and writes nothing: it prints the
+# -Build builds that preset first (CMake + Ninja; -WithTests: release-lto, the tests built in). -DryRun builds, copies and writes nothing: it prints the
 # package's file list, one path per line. -Root packages (or lists) another checkout.
 # -Dist writes the package folder there instead of dist\QuakeVR (the zip beside it, as <Dist>.zip), -NoZip skips
 # the zip, and -Version is manifest.json's version (default: the build's own, write-package-manifest.ps1):
@@ -25,27 +25,27 @@ param(
     [string]$Dist = "",
     [switch]$NoZip,
     [string]$Version = "",
-    # The tests (Quake/game, QVR_TESTS) are left out of the shipped game code (its release flavour, QVR_NO_TESTS: a
-    # release build's /p:QvrReleaseVersion, or /p:QvrQcNoTests=1; checked below) unless this is given.
+    # The tests (Quake/game, QVR_TESTS) are left out of the shipped game code (its release flavour, QVR_NO_TESTS: the
+    # preset release-dist; checked below) unless this is given (then the preset release-lto, the tests built in).
     [switch]$WithTests,
     # Leave out our DLSS module qvr_dlss.dll (shipped by default since his decision of 2026-12-01; see $dlssNever below).
     [switch]$NoDlssModule,
-    # The engine's folder (default: the ReleaseLTO build's below); Misc/quakevr/package_dlss_test.sh lists a Release one.
+    # The engine's folder (default: the preset's build folder above); Misc/quakevr/package_dlss_test.sh lists another.
     [string]$Bin = ""
 )
 
 $ErrorActionPreference = "Stop"
 $root = if ($Root) { (Resolve-Path $Root).Path } else { Split-Path -Parent $PSScriptRoot }
-# The ThinLTO build (ReleaseLTO; Release is the quicker-to-build dev configuration).
-$bin = if ($Bin) { (Resolve-Path $Bin).Path } else { Join-Path $root "Windows\VisualStudio\Build-ironwail\bin\x64\ReleaseLTO" }
+# The release package's build (ThinLTO; the preset release is the quicker-to-build development one).
+$preset = if ($WithTests) { "release-lto" } else { "release-dist" }
+$paths = Join-Path $root "Misc\quakevr\qvr_paths.py"
+$bin = if ($Bin) { (Resolve-Path $Bin).Path } else { "$(& python $paths bindir $preset)".Trim() }
+if (-not $bin) { throw "no build folder for the preset $preset (python Misc\quakevr\qvr_paths.py bindir $preset)" }
 $dist = if ($Dist) { [System.IO.Path]::GetFullPath($Dist) } else { Join-Path $root "dist\QuakeVR" }
 
 if ($Build -and -not $DryRun) {
-    $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
-    $msbuild = & $vswhere -latest -requires Microsoft.Component.MSBuild -find "MSBuild\**\Bin\MSBuild.exe" | Select-Object -First 1
-    [string[]]$flavour = if ($WithTests) { @() } else { @("-p:QvrQcNoTests=1") }
-    & $msbuild (Join-Path $root "Windows\VisualStudio\ironwail.sln") -p:Configuration=ReleaseLTO -p:Platform=x64 @flavour -m -v:m -nologo
-    if ($LASTEXITCODE -ne 0) { throw "build failed" }
+    & python $paths build $preset
+    if ($LASTEXITCODE -ne 0) { throw "build failed (preset $preset)" }
 }
 
 if (-not $DryRun) {
@@ -116,13 +116,13 @@ if (Test-Path $dist) { Remove-Item -Recurse -Force $dist }
 New-Item -ItemType Directory -Force $dist | Out-Null
 
 # Engine.
-if (-not ($engineFiles | Where-Object { $_.Name -eq "ironwail.exe" })) { throw "no Release build in $bin (use -Build)" }
+if (-not ($engineFiles | Where-Object { $_.Name -eq "ironwail.exe" })) { throw "no $preset build in $bin (use -Build)" }
 if (-not ($engineFiles | Where-Object { $_.Name -eq "ironwail.pdb" })) { throw "no ironwail.pdb in ${bin}: crash reports would have no function names" }
 # The exe carries the game code (game_image.cpp's flavour string): the flavour asked for.
 $exeText = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes((Join-Path $bin "ironwail.exe")))
 $want = if ($WithTests) { "qvr-qc-flavour:tests" } else { "qvr-qc-flavour:release" }
 if (-not $exeText.Contains("qvr-qc-flavour:")) { throw "ironwail.exe has no game code built in" }
-if (-not $exeText.Contains($want)) { throw "ironwail.exe's built-in game code is not the $($want.Split(':')[1]) flavour (build with /p:QvrQcNoTests=1 or /p:QvrReleaseVersion, or package -WithTests)" }
+if (-not $exeText.Contains($want)) { throw "ironwail.exe's built-in game code is not the $($want.Split(':')[1]) flavour (the preset release-dist builds it: -Build; or package -WithTests)" }
 foreach ($f in $engineFiles) { Copy-Item $f.FullName $dist }
 
 # Game folder: the allowlist above.

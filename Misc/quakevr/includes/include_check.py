@@ -1,6 +1,6 @@
 """include_check.py [-j N] [--edit] [--ignore REGEXES] <file|dir|glob>... : runs clang-include-cleaner (the LLVM that
 ships with VS 2026, the same clang as the build) over the given source files with the flags of compile_commands.json
-(make_compile_commands.py writes it) and lists, per file, the includes it would remove ("-") and add ("+").
+(Misc/quakevr/compile_db.py writes it; make_compile_commands.py calls it) and lists, per file, the includes it would remove ("-") and add ("+").
 A directory means its .c/.cpp files (not recursive with a trailing "/" ... recursive with "/**").
 --edit applies the tool's edits (review them: it adds the header that declares a symbol, which may be a detail header
 that an umbrella should provide). --ignore: comma-separated regexes of headers never to touch (default: the system and

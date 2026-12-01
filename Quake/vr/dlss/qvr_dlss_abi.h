@@ -2,7 +2,7 @@
  * 9b).
  *
  * The module is only our own source (Quake/vr/dlss/qvr_dlss_module.cpp, MIT; since dlssgpl no NVIDIA SDK at build time:
- * it loads the driver's NGX core at run time, TEMPORAL.md 3.3b; Windows/VisualStudio/qvr_dlss.vcxproj): the engine
+ * it loads the driver's NGX core at run time, TEMPORAL.md 3.3b; Quake/vr/vr.cmake, qvr_dlss): the engine
  * never links NVIDIA's code, and runs without the module. The module finds NVIDIA's nvngx_dlss.dll (and nvngx_dlssg.dll for frame
  * generation) next to the exe (never shipped by us: the RTX SDK licence, TEMPORAL.md section 12 question 9). The engine
  * loads the module with LoadLibrary and asks it for this table (QvrDlssGetApi). A plain C interface: the two sides may

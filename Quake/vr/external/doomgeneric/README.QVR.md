@@ -2,7 +2,7 @@
 
 [ozkl/doomgeneric](https://github.com/ozkl/doomgeneric) at commit `dcb7a8db` (2026-04-12), GPL-2 (`LICENSE`): Doom
 (Chocolate Doom's code) with its platform layer cut down to a few functions. Built into `qvr_doom.dll`
-(`Windows/VisualStudio/qvr_doom.vcxproj`), the wrist gadget's Doom (docs/vr-port/DOOM.md), never linked into the
+(`Quake/vr/vr.cmake`, `qvr_doom`), the wrist gadget's Doom (docs/vr-port/DOOM.md), never linked into the
 engine. Its platform functions, sound module and the exported interface are Quake VR's:
 `Quake/vr/doom/qvr_doom_dll.c`, `qvr_doom_api.h`, `qvr_doom_force.h` (included first in every file: Doom's heap a
 private one, its text to the engine's console, `exit()` an error back to the engine).

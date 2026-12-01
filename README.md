@@ -286,8 +286,9 @@ On Windows you need x64, Visual Studio 2022 with the C++ desktop workload and it
 engine is built by clang-cl). The game code is C++ (`Quake/game/`), built with the engine: no QuakeC compiler, no
 `progs.dat` ([docs/vr-port/QUAKEC_MIGRATION.md](docs/vr-port/QUAKEC_MIGRATION.md) for modders coming from QuakeC).
 
-- **Engine and game code:** build `Windows\VisualStudio\ironwail.sln` (Release | x64), in Visual Studio or with
-  `msbuild Windows\VisualStudio\ironwail.sln -p:Configuration=Release -p:Platform=x64 -m`.
+- **Engine and game code:** CMake + Ninja with Visual Studio's clang-cl: in Visual Studio, File > Open > Folder on the
+  repository and pick the `release` preset; or `cmake --preset release` then `cmake --build --preset release`, or
+  `qvr build` (qvr.ps1) from a plain PowerShell (docs/vr-port/BUILD_SPEED.md, "Building with CMake on Windows").
 - **Package:** `powershell -ExecutionPolicy Bypass -File Windows\package-quakevr.ps1 -Build`
   puts it in `dist\QuakeVR` and `dist\QuakeVR.zip`.
 - **Installer:** `dotnet build Installer\QuakeVR.Installer.sln` (.NET 9 SDK): see

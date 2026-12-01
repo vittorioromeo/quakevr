@@ -11,10 +11,10 @@ project(ironwail VERSION ${IRONWAIL_VERSION})
 
 cmake_policy(SET CMP0072 NEW)   #OpenGL_GL_PREFERENCE to GLVND
 
-# QVR: the Windows build without MSBuild (CMake + Ninja + clang-cl, Windows/cmake/clangcl-toolchain.cmake; docs/vr-port/
-# BUILD_SPEED.md, "Building with CMake on Windows"): the Visual Studio projects' settings (ironwail.vcxproj, quakevr.props,
-# the libraries' .vcxproj): Release optimised for speed (/O2 /Ob3 /Gw, string pooling, no security checks; no ThinLTO,
-# QVR_LTO=ON for it), the DLL C runtime, debug information in the objects (/Z7) gathered into a .pdb by lld-link.
+# QVR: the Windows build (CMake + Ninja + clang-cl, Windows/cmake/clangcl-toolchain.cmake; docs/vr-port/BUILD_SPEED.md,
+# "Building with CMake on Windows"; the presets in CMakePresets.json, their folders in Misc/quakevr/qvr_paths.py): Release
+# optimised for speed (/O2 /Ob3 /Gw, string pooling, no security checks; no ThinLTO, QVR_LTO=ON for it), the DLL C
+# runtime, debug information in the objects (/Z7) gathered into a .pdb by lld-link.
 if (WIN32 AND CMAKE_C_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC" AND CMAKE_C_COMPILER_ID STREQUAL "Clang")
 	set(QVR_WINCLANG ON)
 	set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
@@ -29,16 +29,29 @@ if (WIN32 AND CMAKE_C_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC" AND CMAKE_C_COMP
 	endforeach()
 	# (QuakeVR.rc is Windows-1252: its copyright sign; rc.exe's default, llvm-rc's by /C)
 	set(CMAKE_RC_FLAGS "${CMAKE_RC_FLAGS} /C 1252")
-	# (quakevr.props, every file: SDL_cpuinfo.h's <mm3dnow.h> left out; VS2026's clang has _m_prefetch built in, so
+	# (every file: SDL_cpuinfo.h's <mm3dnow.h> left out; VS2026's clang has _m_prefetch built in, so
 	# SDL_endian.h's own definition of it is skipped by its guard macro)
 	add_compile_definitions(SDL_DISABLE_MM3DNOW_H)
 	if (CMAKE_C_COMPILER_VERSION VERSION_GREATER_EQUAL 20)
 		add_compile_definitions(__PRFCHWINTRIN_H)
 	endif()
-	option(QVR_LTO "Windows: ThinLTO (the Visual Studio projects' ReleaseLTO: releases and timings)" OFF)
+	option(QVR_LTO "Windows: ThinLTO (presets release-lto, release-dist: releases and timings)" OFF)
 	if (QVR_LTO)
 		add_compile_options(-flto=thin)
 		add_link_options("/lldltocache:${CMAKE_BINARY_DIR}/lto.cache" "/lldltocachepolicy:cache_size_bytes=1g")
+	endif()
+	# A compile cache (docs/vr-port/BUILD_SPEED.md, "ccache"): -DQVR_CCACHE=<ccache.exe> (the kit's build.sh) runs every
+	# compile through it (CMake's compiler launcher). The objects then don't name the tree they were built in (the
+	# compile folder "." in the debug information, no command line in the CodeView records, no time stamp: /Brepro), so
+	# another worktree gets a byte-identical object from the cache (ccache's base_dir: the tree, CCACHE_BASEDIR). Off for
+	# a Visual Studio build (the debugger then finds sources relative to the tree). Precompiled headers are not cached:
+	# configure QVR_PCH=OFF with it.
+	set(QVR_CCACHE "" CACHE FILEPATH "Windows: a compile cache's exe (ccache.exe) in front of clang-cl; empty: none")
+	if (QVR_CCACHE)
+		set(CMAKE_C_COMPILER_LAUNCHER "${QVR_CCACHE}")
+		set(CMAKE_CXX_COMPILER_LAUNCHER "${QVR_CCACHE}")
+		add_compile_options("$<$<COMPILE_LANGUAGE:C,CXX>:/Brepro;/clang:-fdebug-compilation-dir=.;/clang:-gno-codeview-command-line>")
+		message(STATUS "Quake VR: compile cache ${QVR_CCACHE}")
 	endif()
 else()
 	set(QVR_WINCLANG OFF)
@@ -72,7 +85,7 @@ endif()
 
 if (WIN32)
 	find_package(BundledCODECS)
-	if (QVR_WINCLANG) # QVR: the codecs ironwail.vcxproj builds with (mpg123, not libmad; libxmp, not MikMod or ModPlug)
+	if (QVR_WINCLANG) # QVR: the codecs the Windows build uses (mpg123, not libmad; libxmp, not MikMod or ModPlug)
 		foreach(qvr_codec MAD MIKMOD MODPLUG)
 			set(PC_${qvr_codec}_FOUND FALSE)
 		endforeach()
@@ -151,12 +164,12 @@ target_compile_definitions(ironwail PRIVATE $<$<CONFIG:Debug>:DEBUG=1> $<$<NOT:$
 if (MSVC)
 	target_compile_definitions(ironwail PRIVATE _CRT_SECURE_NO_WARNINGS _WIN32)
 endif()
-if (QVR_WINCLANG) # QVR: ironwail.vcxproj's own (its warnings as errors, C17)
+if (QVR_WINCLANG) # QVR: the engine's own (its warnings as errors, C17)
 	target_compile_definitions(ironwail PRIVATE _USE_WINSOCK2 _CRT_NONSTDC_NO_DEPRECATE _WINSOCK_DEPRECATED_NO_WARNINGS)
 	target_compile_options(ironwail PRIVATE /W3 /WX)
 	set_target_properties(ironwail PROPERTIES C_STANDARD 17 C_STANDARD_REQUIRED ON WIN32_EXECUTABLE ON)
-	# (the debugger's views of the engine's types, as the Visual Studio project's ironwail.natvis: kept in the .pdb)
-	target_link_options(ironwail PRIVATE "/NATVIS:${CMAKE_CURRENT_SOURCE_DIR}/Windows/VisualStudio/ironwail.natvis")
+	# (the debugger's views of the engine's types, Windows/ironwail.natvis: kept in the .pdb)
+	target_link_options(ironwail PRIVATE "/NATVIS:${CMAKE_CURRENT_SOURCE_DIR}/Windows/ironwail.natvis")
 endif()
 
 if (ENABLE_USERDIRS)
@@ -211,11 +224,30 @@ if (PC_MIKMOD_FOUND OR PC_MODPLUG_FOUND OR PC_XMP_FOUND)
 endif()
 
 if (QVR_WINCLANG)
-	# QVR: the run-time DLLs next to the exe, as quakevr.props's QvrCopyRuntimeDlls (codecs, SDL2, curl, zlib, Steam
-	# Audio; OpenXR's loader: vr.cmake): only those that changed, when the exe is linked.
+	# QVR: the run-time DLLs next to the exe (codecs, SDL2, curl, zlib, Steam Audio; OpenXR's loader: vr.cmake) and the
+	# engine's ironwail.pak (the release package ships it beside the exe): only those that changed, when the exe is linked.
 	file(GLOB QVR_RUNTIME_DLLS "${CMAKE_CURRENT_SOURCE_DIR}/Windows/codecs/x64/*.dll" "${CMAKE_CURRENT_SOURCE_DIR}/Windows/SDL2/lib64/*.dll"
 		"${CMAKE_CURRENT_SOURCE_DIR}/Windows/curl/lib/x64/*.dll" "${CMAKE_CURRENT_SOURCE_DIR}/Windows/zlib/x64/*.dll"
 		"${CMAKE_CURRENT_SOURCE_DIR}/Quake/vr/external/steamaudio/lib/windows-x64/phonon.dll")
+	list(APPEND QVR_RUNTIME_DLLS "${CMAKE_CURRENT_SOURCE_DIR}/Quake/ironwail.pak")
+	# NVIDIA's DLSS runtime for development runs (docs/vr-port/TEMPORAL.md: NGX finds nvngx_dlss.dll, and the frame
+	# generation's nvngx_dlssg.dll, next to the exe): the DLSS SDK's x64 release DLLs, when a copy of the SDK is on this
+	# machine (QVR_DLSS_SDK: the cache or the environment; else C:/OHWorkspace/tools/DLSS, the 310.9.16 tag). Never
+	# shipped: Windows/package-quakevr.ps1 leaves nvngx_* out (Setup's optional "NVIDIA DLSS" component downloads it).
+	if (NOT QVR_DLSS_SDK AND DEFINED ENV{QVR_DLSS_SDK})
+		set(QVR_DLSS_SDK "$ENV{QVR_DLSS_SDK}")
+	endif()
+	if (NOT QVR_DLSS_SDK AND EXISTS "C:/OHWorkspace/tools/DLSS/lib/Windows_x86_64/rel")
+		set(QVR_DLSS_SDK "C:/OHWorkspace/tools/DLSS")
+	endif()
+	set(QVR_DLSS_SDK "${QVR_DLSS_SDK}" CACHE PATH "The NVIDIA DLSS SDK (its lib/Windows_x86_64/rel DLLs are copied beside the exe for development runs; empty: none)")
+	file(GLOB QVR_DLSS_RUNTIME "${QVR_DLSS_SDK}/lib/Windows_x86_64/rel/nvngx_dlss*.dll")
+	if (QVR_DLSS_SDK AND QVR_DLSS_RUNTIME)
+		list(APPEND QVR_RUNTIME_DLLS ${QVR_DLSS_RUNTIME})
+		message(STATUS "Quake VR: DLSS runtime from ${QVR_DLSS_SDK} (development runs only; never packaged)")
+	else()
+		message(STATUS "Quake VR: no DLSS SDK (QVR_DLSS_SDK): DLSS needs nvngx_dlss.dll beside the exe")
+	endif()
 	add_custom_command(TARGET ironwail POST_BUILD
 		COMMAND ${CMAKE_COMMAND} -E copy_if_different ${QVR_RUNTIME_DLLS} $<TARGET_FILE_DIR:ironwail>
 		VERBATIM)

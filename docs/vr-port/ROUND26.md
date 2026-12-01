@@ -14688,6 +14688,32 @@ front kick. Make this tunable."
 - Tests: vr_flat_kick_tilt_test 12/0, vr_flat_kick_test 14/0, vr_flat_kick_aim_test 4/0, vr_flat_kick_jump_test 8/0,
   vr_flat_kick_hit_test 17/0, vr_flat_kick_disarm_test 40/0, tunables_test 13/0. Scene `flatkick_tilt`.
 
+## MSBuild retired: release, Tracy, checks and tools on CMake + Ninja (branch agent/msbuildout, 2026-12-01)
+
+His ask: "Port the release script, Tracy and checks to CMake + Ninja. Let's try to remove dependency on MSBuild
+everywhere." The Visual Studio projects (Windows/VisualStudio *.vcxproj, .filters, .sln, the .props), Tools/qvr_checks'
+and fakexr's projects, gen_vcxproj_items.py and build_sync_check.py (vr.cmake's sync check) are gone; Visual Studio 2026
+opens the repository folder directly (the presets in its toolbar; ironwail.natvis moved to Windows/). Details and the
+tool-by-tool table: BUILD_SPEED.md, "MSBuild retired".
+- Misc/quakevr/qvr_paths.py: the one place that knows the build folders (build/win-<preset>), finds CMake, builds a
+  preset, builds qvr_checks (`checks --build`, Tools/qvr_checks/CMakeLists.txt).
+- New presets: release-dist (release-lto + QVR_RELEASE + QVR_NO_TESTS: make_release.ps1, package-quakevr.ps1) and
+  compdb (configure only, for compile_commands.json); every preset exports compile_commands.json.
+- CMakeLists.txt: Quake/ironwail.pak copied beside the exe (the package needs it; the projects did it); QVR_CCACHE
+  (ccache as CMake's compiler launcher, for the kit).
+- game_unity.py's items are relative to the repository root (the same 91 groups).
+- Checks: the package's file list is the MSBuild package's line for line (4549 paths); make_release.ps1 -Local (no
+  publish, no tag, no push, no signing) built release-dist, packaged and passed its checks; qvr_checks all green; the
+  kit build.sh replacement built this tree with ccache and the pool; a smoke run and an MP case from build/win-release.
+- The kit (build.sh, run.ps1/run.sh, bench.sh, ship scripts, run_baseline.py) is switched by the coordinator:
+  scratch/msbuildout_kit.md and scratch/msbuildout_build.sh in this worktree.
+- clangd (his VS Code errors): compile_commands.json at the repository root, from the preset compdb (one entry per real
+  source, Quake/game files included; no PCH), written by compile_db.py and by qvr.ps1 (`qvr compdb [config]`, and after
+  configure/build/rebuild). clangd --check-locations=false: vr_hands.cpp 21 -> 0 errors, combat.cpp 21 -> 0,
+  vr_hands.hpp 21 -> 0, sv_phys.c 0 -> 0 (BUILD_SPEED.md, "clangd and compile_commands.json").
+- DLSS for `qvr run`: CMakeLists.txt copies the DLSS SDK's nvngx_dlss/dlssd/dlssg.dll beside the exe in every Windows
+  preset (QVR_DLSS_SDK, default C:/OHWorkspace/tools/DLSS); packages still leave nvngx_* out. dlss_test.sh 4/0 on the
+  CMake exe. nvngx_dlssnr.dll / nvngx.dll_dlssnr.dll were a third-party DLSS mod's, not ours.
 ## cltidy6 (2026-12-01)
 
 Checklist tidy: no ticked line to retire; [New] (25 lines) sorted into sections 1-11, stereo x3 and split DLSS/FSR merged, new "Building" sub-heading in section 11, tags fixed, sub-headings ordered Flat-screen / Flat-screen or VR / VR. 273 -> 271 lines. checklist_fold_check 41/0; checklist_tests_check fails only on scenes of new lines not yet shipped (pre-existing).
