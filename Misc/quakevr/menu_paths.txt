@@ -1298,6 +1298,7 @@ vr_knockdown_hit_time|1|Knockdowns|Hit Keeps It Down|Advanced Settings > Combat 
 vr_knockdown_keep_time|1|Knockdowns|Handling Keeps It Down|Advanced Settings > Combat > Knockdowns > Handling Keeps It Down
 vr_knockdown_keep_max|1|Knockdowns|Kept Down, Most|Advanced Settings > Combat > Knockdowns > Kept Down, Most
 vr_knockdown_push|1|Knockdowns|Launch|Advanced Settings > Combat > Knockdowns > Launch
+vr_knockdown_gun_collide|1|Knockdowns|Gun Collides With Owner|Advanced Settings > Combat > Knockdowns > Gun Collides With Owner
 vr_knockdown_shove_travel|2|Knockdowns|Travel|Advanced Settings > Combat > Knockdowns > Travel
 vr_knockdown_shove_topple_angle|2|Knockdowns|Topple Angle|Advanced Settings > Combat > Knockdowns > Topple Angle
 vr_knockdown_shove_topple_time|2|Knockdowns|Topple Time|Advanced Settings > Combat > Knockdowns > Topple Time

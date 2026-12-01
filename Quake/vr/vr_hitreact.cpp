@@ -819,14 +819,14 @@ RagWeaponScratch ragWeaponScratch;
 
 // Ragdoll `num`'s hand `side` as drawn now: its vertices (agarms::handSkin's, the ones the posed arms hold a weapon by)
 // fitted rest (times `scale`) -> drawn (world). False: none (no skin, not drawn). Leaves ragWeaponScratch.drawn the
-// ragdoll's drawn vertices.
-bool drawnHandFit(int num, const qmodel_t* src, int side, float scale, rigpose::Rigid& out)
+// ragdoll's drawn vertices. `asDrawn` false: its latest physics step's vertices instead (the gun shape's, ragdollWeaponStep).
+bool drawnHandFit(int num, const qmodel_t* src, int side, float scale, rigpose::Rigid& out, bool asDrawn = true)
 {
     const za::Vector<int>*       verts = nullptr;
     const za::Vector<glm::vec3>* rest  = nullptr;
     rigpose::Rigid               grip;
     za::Vector<glm::vec3>&       drawn = ragWeaponScratch.drawn;
-    if (!agarms::handSkin(src, side, verts, rest, grip) || !ragdoll::skinnedVertices(num, drawn, nullptr, true))
+    if (!agarms::handSkin(src, side, verts, rest, grip) || !ragdoll::skinnedVertices(num, drawn, nullptr, asDrawn))
     {
         return false;
     }
@@ -850,6 +850,22 @@ bool drawnHandFit(int num, const qmodel_t* src, int side, float scale, rigpose::
     return glm::dot(out.rot, out.rot) > 0.5f;
 }
 
+// Weapon model `weapon` held in ragdoll model `src`'s hand `side` (0 its main weapon's): `w` its frame in the hand's
+// rest frame (the hand's grip frame, the weapon's grip offsets on it) and `handBone` the ragdoll's part that hand is
+// drawn on (agarms::ragdollGrip). False: no armed rig.
+[[nodiscard]] bool holdOnHand(const qmodel_t* src, const qmodel_t* weapon, int side, rigpose::Rigid& w, int& handBone)
+{
+    const ArmedRig* a = armedRigOf(src);
+    rigpose::Rigid  gripFrame;
+    handBone = -1;
+    if (!a || !ragdoll::rigFor(const_cast<qmodel_t*>(src)) || !agarms::ragdollGrip(src, side, gripFrame, handBone))
+    {
+        return false;
+    }
+    w = composeRigid(gripFrame, gripRigidOf(a, weapons::slotForModel(weapon), side == 0 ? aggrip::Main : aggrip::Off));
+    return true;
+}
+
 // A ragdoll's weapons (an active ragdoll's: a stagger, a shove's fall, a tug) on its hands as drawn now, by their grip
 // offsets: never left floating while the server's catch up.
 void ragdollProps(const ArmPose& s, const entity_t* e)
@@ -870,9 +886,10 @@ void ragdollProps(const ArmPose& s, const entity_t* e)
         {
             continue;
         }
-        rigpose::Rigid gripFrame;
+        entity_t&      p = cl_entities[num];
+        rigpose::Rigid w;
         int            handBone = -1;
-        if (!agarms::ragdollGrip(src, side, gripFrame, handBone))
+        if (!holdOnHand(src, p.model, side, w, handBone))
         {
             continue;
         }
@@ -883,9 +900,6 @@ void ragdollProps(const ArmPose& s, const entity_t* e)
         {
             continue;
         }
-        entity_t& p = cl_entities[num];
-        rigpose::Rigid w = composeRigid(gripFrame,
-                                        gripRigidOf(a, weapons::slotForModel(p.model), side == 0 ? aggrip::Main : aggrip::Off));
         // vr_agarms: the hand as drawn (its vertices' fit, rest -> now), as the posed arms moved those vertices when it
         // held the weapon alive. Its bone alone is not that: the authored rig blends the hand's vertices over the hand
         // and its forearm and fingers (the grunt's weapon was drawn 0.6 units and 20 degrees off its hand by it).
@@ -1269,6 +1283,18 @@ void liveRelease(ArmPose& s, entity_t* e)
 
 namespace qvr::hitreact
 {
+
+bool ragdollWeaponStep(int num, const qmodel_t* src, const qmodel_t* weapon, int side, float scale, rigpose::Rigid& out)
+{
+    rigpose::Rigid w, hand;
+    int            handBone = -1;
+    if (!src || !weapon || !holdOnHand(src, weapon, side, w, handBone) || !drawnHandFit(num, src, side, scale, hand, false))
+    {
+        return false;
+    }
+    out = rigpose::Rigid{hand.rot * w.rot, hand.rot * (scale * w.pos) + hand.pos};
+    return true;
+}
 
 bool drawnWeaponTurn(int prop, glm::vec3& turn, glm::vec3& off)
 {

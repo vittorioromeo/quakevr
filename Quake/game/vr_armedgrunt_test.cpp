@@ -5194,6 +5194,12 @@ void VR_AGTest_Frame ()
 		qc::VR_AGRR_Frame ();
 		return;
 	}
+	// else if(t == 258) { VR_AGGB_Frame(); } // (a downed shotgun, nailgun and rocket launcher grunt's weapon stays out of its torso and legs: Gun Collides With Owner, vr_armedgrunt_gunbody_test.cpp)
+	if (t == 258.0f)
+	{
+		qc::VR_AGGB_Frame ();
+		return;
+	}
 	// else if(t == 247) { VR_BulletOrigin_Frame(); } // (a vanilla grunt's src 10 along its own facing; armed humanoids' shots from their drawn muzzles: vr_bulletorigin_test.cpp)
 	if (t == 247.0f)
 	{

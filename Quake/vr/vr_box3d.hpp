@@ -503,6 +503,12 @@ bool ragdollShove(edict_t* ent, const glm::vec3& dir, const RagdollShove& p);
 // Tests (the throw's trace): `num`'s ragdoll's pelvis, head (its rig's head, else its highest part) and feet (the middle of
 // the parts ragdollTopple held, else of those in its lowest quarter at the first call), units. False: no ragdoll.
 bool ragdollStance(int num, glm::vec3& pelvis, glm::vec3& head, glm::vec3& feet);
+// Tests (vr_knockdown_gun_collide, vr_agrunt_test 258): how deep (units) the gun shapes of edict `num`'s living ragdoll
+// (vr_box3d_gunbody.cpp; `guns` how many) lie in its own torso and legs now, the deepest of points through each box in
+// those parts' shapes; `drawn` the same for its weapons' entities as the server has them (a frame behind the drawn
+// ones, with or without shapes); `drift` the farthest a gun shape's box corner is off the weapon as drawn on its hand
+// from the latest step (hitreact::ragdollWeaponStep; -1 not known). -1: no ragdoll.
+[[nodiscard]] float ragdollGunDepth(int num, int& guns, float& drawn, float& drift);
 // Whether hand point `at` (units) is within vr_ragdoll_grab_reach of a limb of edict `num`'s ragdoll (a hand touching it).
 [[nodiscard]] bool ragdollReach(int num, const glm::vec3& at);
 // Whether a hold on part `part` of edict `num`'s ragdoll is a hold on the weapon riding its part `rides` (QC

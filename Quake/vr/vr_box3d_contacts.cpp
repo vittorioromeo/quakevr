@@ -80,6 +80,10 @@ using ProxyPoints = za::Array<b3Vec3, B3_MAX_SHAPE_CAST_POINTS>;
 }
 
 constexpr float selfApart = 0.002f; // m: two of a ragdoll's parts nearer than this overlap (self-collision)
+// A held weapon's shape (vr_box3d_gunbody.cpp) against its body: refused only this deep (the shapes shrunk to this
+// share overlapping), not the other parts' 0.7: its box follows the drawn hand (refitted after a step) and a long gun's
+// box, begun or refitted 2-4 units into the chest, was left there (Box3D pushes it out).
+constexpr float gunCore = 0.35f;
 
 // The distance between two shapes (metres; 0 overlapping; 1e30 another kind of shape), each shrunk to `core` of its size.
 [[nodiscard]] float shapeGap(b3ShapeId a, b3ShapeId b, float core = 1.f)
@@ -117,17 +121,27 @@ constexpr float selfApart = 0.002f; // m: two of a ragdoll's parts nearer than t
     {
         return false;
     }
+    // An armed humanoid's held weapon (its gun shape on its hand: vr_box3d_gunbody.cpp) meets its torso, head, legs and
+    // upper arms (gunMeets), as a loose piece below, never deep in them already.
+    const bool gunA = (b3Shape_GetFilter(a).categoryBits & catGun) != 0,
+               gunB = (b3Shape_GetFilter(b).categoryBits & catGun) != 0;
+    if (gunA || gunB)
+    {
+        return r.knocked && !(gunA && gunB) && gunMeets(r, gunA ? pb : pa) && shapeGap(a, b, gunCore) > selfApart;
+    }
     const bool looseA = r.rig->bones[pa].joint == ragdoll::Joint::Loose,
                looseB = r.rig->bones[pb].joint == ragdoll::Joint::Loose;
     if (looseA || looseB)
     {
         // A living one's weapon (knocked down or staggering: welded in its hand)
-        // meets its torso and head (not its arms and legs), so its arm can't fold it into its chest;
+        // meets its torso and head, so its arm can't fold it into its chest, and with vr_knockdown_gun_collide its legs
+        // and upper arms too (looseMeets; not the hands and forearms on it, nor an armed humanoid's hidden gun);
         // a corpse's meets nothing of its own.
         const char* other = r.rig->bones[looseA ? pb : pa].name;
         const bool body = !ZA_STRNCMP(other, "chest", 5) || !ZA_STRNCMP(other, "pelvis", 6) ||
                           !ZA_STRNCMP(other, "spine", 5) || !ZA_STRNCMP(other, "neck", 4) || !ZA_STRNCMP(other, "head", 4);
-        return r.knocked && !(looseA && looseB) && body && shapeGap(a, b, 0.7f) > selfApart;
+        return r.knocked && !(looseA && looseB) && (body || looseMeets(r, looseA ? pb : pa)) &&
+               shapeGap(a, b, 0.7f) > selfApart;
     }
     return !r.knocked || shapeGap(a, b, 0.7f) > selfApart;
 }
@@ -159,6 +173,20 @@ constexpr float selfApart = 0.002f; // m: two of a ragdoll's parts nearer than t
         }
     }
     return false;
+}
+
+// Whether ragdoll `r` (entity `num`)'s held weapon's shape gives way to its body (vr_knockdown_gun_collide; gunbody3):
+// while it aims and fires from the floor (vr_agrunt_ragfire: a pistol's box on the chest held the arm off its target,
+// 0 shots) and while its arm is in a tug-of-war (the player's pull and the arm's stretch win).
+[[nodiscard]] bool gunYields(const RagdollBodies& r, int num)
+{
+    if (r.active.on && ((r.active.aim.on && r.active.aim.weight > 0.f) || r.active.stagger.tug))
+    {
+        return true;
+    }
+    return za::anyOf(world->ragdollGrabs.begin(), world->ragdollGrabs.end(), [num](const World::RagdollGrab& g) {
+        return g.tug && g.num == num;
+    });
 }
 
 // Self-collision contacts: corpses retain contacts during reaches and deep overlaps. Keep the existing living
@@ -194,13 +222,22 @@ constexpr float selfApart = 0.002f; // m: two of a ragdoll's parts nearer than t
     }
     // (Staggering, rising or climbing, its body follows its animation's frames (a climb: its pin's way), whose limbs
     // pass through each other (a knight's get-up: a hand on a knee, a forearm in the thigh): met, they held the pose
-    // off by 15 units (3 without) and a steady stagger's feet tripped on each other now and then.)
-    if (r.active.on && (r.active.stagger.on || r.active.rise.on || r.active.climb.on))
+    // off by 15 units (3 without) and a steady stagger's feet tripped on each other now and then.) Its held weapon's
+    // shape still meets its body through a stagger and the fall it ends in (vr_knockdown_gun_collide: its hand is not
+    // held to a frame then), not through a get-up or a climb.
+    const bool gun = ((b3Shape_GetFilter(a).categoryBits | b3Shape_GetFilter(b).categoryBits) & catGun) != 0;
+    if (gun && gunYields(r, num))
     {
         return false;
     }
-    // Living reaches keep their prior safeguard. A corpse hand pushed into the torso must be pushed out again.
-    return !r.knocked || (!reachingArm(r, pa) && !reachingArm(r, pb) && shapeGap(a, b, 0.7f) > selfApart);
+    if (r.active.on && ((r.active.stagger.on && !gun) || r.active.rise.on || r.active.climb.on))
+    {
+        return false;
+    }
+    // Living reaches keep their prior safeguard. A corpse hand pushed into the torso must be pushed out again. A held
+    // weapon's shape meets the body through its arm's reaches too (a catch as it falls swung the gun into its chest).
+    return !r.knocked ||
+           ((gun || (!reachingArm(r, pa) && !reachingArm(r, pb))) && shapeGap(a, b, gun ? gunCore : 0.7f) > selfApart);
 }
 } // namespace
 
@@ -314,6 +351,10 @@ bool shouldCollide(b3ShapeId a, b3ShapeId b, void*)
     if (na > 0 && na == nb)
     {
         return selfMeets(a, b, na);
+    }
+    if ((b3Shape_GetFilter(a).categoryBits | b3Shape_GetFilter(b).categoryBits) & catGun)
+    {
+        return false; // (a held weapon's shape: its own body's parts only, selfMeets)
     }
     if (na <= 0 || nb <= 0 || na >= qcvm->num_edicts || nb >= qcvm->num_edicts)
     {

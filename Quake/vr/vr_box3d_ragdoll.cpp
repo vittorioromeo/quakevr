@@ -1132,7 +1132,8 @@ void createRagdollParts(CreateWork& w, edict_t* ent, int num, Slot& s, bool now)
 
         // (Its own parts meet each other: catCorpse in its mask, no group, shouldCollide's selfMeets deciding which,
         // and whether other ragdolls' parts meet them, vr_ragdoll_collide_each.)
-        b3ShapeDef sd            = shapeDef(num, catCorpse, s.corpseMask | catCorpse);
+        // (catGun: its own held weapon's shape, vr_box3d_gunbody.cpp.)
+        b3ShapeDef sd            = shapeDef(num, catCorpse, s.corpseMask | catCorpse | catGun);
         sd.enableCustomFiltering = true; // (shouldCollide: thrown things, vr_corpse_collide_thrown; what it is made in)
         sd.enablePreSolveEvents  = true;
         sd.enableHitEvents       = true; // (a knocked-down monster's fall damage: touches, callFalls)
@@ -1503,6 +1504,7 @@ bool createRagdoll(edict_t* ent, int num, Slot& s, bool now)
     createRagdollJoints(w, ent, num);
     createRagdollWeld(w, num);
     createRagdollPack(r, ent, num, s); // (its worn backpack on its chest: vr_box3d_wornpack.cpp)
+    createRagdollGuns(r, ent, num, s); // (its held weapons on its hands: vr_box3d_gunbody.cpp)
     createRagdollOverlaps(w, num, s);
     createRagdollStart(w, ent, num, s, now);
     // A blast that has just killed him (or hit him as he died) throws him now (blastKilled makes him at once).
@@ -3274,6 +3276,8 @@ void writeRagdoll(edict_t* ent, Slot& s)
         }
         r.peakMiddle = za::max(r.peakMiddle, mass > 0.f ? glm::length(momentum) / mass : 0.f);
     }
+    // Its held weapons' shapes off when they leave its hands, it dies or gets up (vr_box3d_gunbody.cpp).
+    updateRagdollGuns(r, ent);
     // Knocked down, then killed where it lay ("Knockdowns"): its loose pieces (its weapon, welded) go, as a dead one's
     // death frames hide them (the QC drops the weapon itself: vr_enemyguns.qc and the like).
     if (r.knocked && ent->v.health <= 0.f)
@@ -3325,7 +3329,7 @@ void writeRagdoll(edict_t* ent, Slot& s)
         {
             continue; // (his shotgun lying apart: not in his box)
         }
-        const b3AABB box = b3Body_ComputeAABB(body);
+        const b3AABB box = partBox(r, b); // (not its held weapon's shape)
         lo               = glm::min(lo, world->toU(box.lowerBound));
         hi               = glm::max(hi, world->toU(box.upperBound));
     }
@@ -3364,6 +3368,7 @@ void writeRagdoll(edict_t* ent, Slot& s)
     // (The time of the message after this step: qcvm->time is advanced after the physics, SV_Physics.)
     const bool bleeds = limbsBleed(ent, r.born);
     ragdoll::publish(r.num, r.rig, r.count, rot.data(), pos.data(), r.scale, qcvm->time + host_frametime, heldBy, r.cut, bleeds);
+    fitRagdollGuns(r, ent, s); // (its gun shapes on its hands as drawn from this pose: vr_box3d_gunbody.cpp)
     RagdollBodies::Written& w = r.written;
     w.valid                   = r.count > 0;
     w.count                   = r.count;

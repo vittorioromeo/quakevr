@@ -15504,6 +15504,37 @@ of which ~11 ms outside every named zone (the uploads), visor 2.69 + visor panel
 - Bench scripts (not committed): scratch/splitprof_bench.sh (note `vid_unlock` before vid_width in a run script: the
   autoexec's waits run before the engine's own vid_unlock, so a vid_restart there is ignored).
 
+## Gun Collides With Owner (branch agent/gunbody, 2026-12-01)
+
+His note (flat5 item 7): a knocked-down enemy's gun went through its own body. **Combat > Knockdowns > Down > Gun
+Collides With Owner** (`vr_knockdown_gun_collide`, on, archived; taken at the next knockdown). On: a knocked-down or
+staggering armed humanoid's held weapon (QC's `vr_ag_weapon`, `.vr_ag_prop` / `.vr_ag_prop2`) gets a box shape on the
+ragdoll part of the hand holding it (`agarms::ragdollGrip`'s bone; the grunt rig has no hand bone: `forearm_r`), made
+from the weapon entity's place and its model's bounds x0.85 as the ragdoll is made (density 0: the hand weighs as
+before). Category `catGun` (16384): it meets only its own body's parts (ragdoll parts' masks carry `catGun`, the worn
+pack's too; `shouldCollide` refuses it against anything else; queries never see it): torso (not the clavicles: a long
+gun is shouldered), head, legs and upper arms (`gunMeets`), never the hands and forearms. Its contacts stay on through
+a stagger's fall and the arm's reaches (a catch swung the gun into the chest; `selfTouches`), not through a get-up or a
+climb, and not when already deep in a part (the 0.7-core rule all self contacts use). Taken off when the weapon leaves
+the hand (disarm, tug), the body dies or gets up (`updateRagdollGuns` in `writeRagdoll`). The entity box ignores it
+(`partBox`). A grunt's or enforcer's own gun (the rig's loose piece, welded in its hand) meets the same parts when
+there is no gun shape (`looseMeets`; before: torso and head only). Off: the old rule, no shape.
+
+Files: `Quake/vr/vr_box3d_gunbody.cpp` (new), `vr_box3d_contacts.cpp` (selfMeets, selfTouches, shouldCollide),
+`vr_box3d_ragdoll.cpp`, `vr_box3d_wornpack.cpp`, `vr_box3d_internal.hpp`, `vr_box3d.hpp` (`ragdollGunDepth`, a test aid).
+
+Test `vr_agrunt_test 258` (`vr_armedgrunt_gunbody_test.cpp`, ends on `agtest: test 258 over`): a shotgun, nailgun and
+rocket launcher grunt shoved down, the gun shape's deepest in the torso and legs from 0.25 s to 3 s after the shove
+(tolerance 1 unit), and the shotgun with the setting off (no shape). Now 2 passed 2 failed: shotgun 0.35, nailgun
+1.51 (lying, a shin), rocket launcher 2.22 (was 3-4 units before the reach and stagger exemptions; the shotgun was
+3.1). `vr_knockdown_debug 3` prints the shape's and the server weapon entity's depth each call of the test aid.
+
+Open: (1) the nailgun's and launcher's residual 1.5-2.2 units: likely pairs begun with their cores already overlapping
+(refused until the boxes part) or dropped by the deep-overlap rule; try a smaller core for gun pairs, or let Box3D push
+a gun out of a part. (2) The drawn weapon sits on the drawn hand's vertex fit, the shape on the hand's bone: they drift
+up to ~3 units for the launcher as the arm bends; re-fitting the shape to the server's weapon entity each step was
+tried and dropped (that entity is a frame behind and jittered 1-27 units against the part). (3) `menu_paths.txt` not
+regenerated for the new row (run.sh `vr_menu_dump_paths`).
 
 ## Flat mantle sequencing and first-person view, mantle4 (branch agent/mantle4, 2026-12-01)
 His flat notes 2026-12-01 items 2 and 3: elbows/wrists bent unnaturally; in first person the camera stayed behind the
@@ -15807,6 +15838,60 @@ Entity counts the same (vrstart: num_edicts 141, active 119).
 - Tests: plates_model_test 9/0, vr_agarmor_split_check 90/0, vr_menu_path_check vrstart 3/0 and vrcalibration 6/0, e1m1
   smoke.
 
+## gunbody2: the gun shape on the drawn weapon (branch agent/gunbody, 2026-12-01)
+
+- **Drawn = shape:** `hitreact::ragdollWeaponStep` (vr_hitreact.cpp, new) places a ragdoll's held weapon as ragdollProps
+  draws it (the hand's vertices fitted, the grip offsets: `holdOnHand`, shared with ragdollProps) on the latest physics
+  step's pose (`skinnedVertices(..., false)`), so client and server use one placing. `fitRagdollGuns` (after each step's
+  publish) remakes the gun shape there when a box corner is more than 0.25 u off (`gunRefit`; no hull setter in Box3D:
+  destroy and make). The test aid reports the shape's drift from it (`ragdollGunDepth`'s `drift`); test 258 now also
+  fails if it passes 0.5 u: 0.25 u in every run.
+- **Why the old box sat 2-3 u off:** the grunt rig does have a `hand_r` part; `agarms::ragdollGrip` picks the forearm
+  (7 of the 13 hand vertices are mostly the forearm's) and the hand's vertices blend `forearm_r`/`hand_r` about 50/50, so
+  the drawn weapon turns with half the wrist (15-30 deg against the forearm as he falls; the launcher's middle 20 u).
+  Creation from the server's weapon entity was also 19 u off the ragdoll's drawn hand on the first step.
+- **Tried, dropped:** welding `hand_r` to `forearm_r` while the gun is held (the relative turn still changed 15 deg: the
+  knockdown drives win); refitting only once (depth no better, drift 6 u).
+- **Gun pairs' core:** `gunCore` 0.35 (vr_box3d_contacts.cpp) for the gun shape's pairs instead of 0.7, so a refit or
+  start a few units deep keeps its contact.
+- **Open:** with the box now on the drawn weapon, test 258's depth is the drawn weapon's real one: 3 runs shotgun 0.95-1.47,
+  nailgun 0.52-1.10, launcher 1.12-3.05 (the launcher 2-3 u from 0.25 to 0.6 s after the shove: the drawn alive pose
+  starts it in the chest and the arm's drive holds it there; lying it is 0-0.4). Before (box on the bone) the box
+  passed at 0.46/0.54/0.96 while the drawn weapon was 2-3 u in. The agrunt suite: tests 19 and 21 (ragfire from the
+  floor: 0 shots, the gun can't come round), 237 (tug stretch) and 239 (tug sway, hand curl) fail with the setting on
+  and pass with `vr_knockdown_gun_collide 0` (not compared with the previous gunbody commit). Test 39 fails either way.
+  Next: exempt the arm a tug holds and a ragfire aim from the gun pairs (selfTouches), and let the knockdown's arm drive
+  yield to the gun's contact in the first 0.5 s (or a gun body welded to the hand with its frame set each step:
+  persistent contacts).
+- menu_paths.txt regenerated (the new row; two rope rows from origin/next).
+
+## gunbody3: the gun shape gives way to aims and tugs; the depth not solved (branch agent/gunbody, 2026-12-02)
+
+- **Gives way:** a held weapon's shape has no contacts with its body while the body aims from the floor
+  (`vr_agrunt_ragfire`: `r.active.aim.on` with weight) or is in a tug-of-war (a stagger's tug, or a player's tug hold on
+  it): `gunYields` in `vr_box3d_contacts.cpp` (selfTouches). With `vr_knockdown_gun_collide 1`, agrunt 19, 21, 237
+  (33/0) and 239 (6/0) pass with `sv_random_seed 1` (237 and 239 were 30/3 and 4/2: a pistol's box on the chest held
+  the aimed arm off its target, 0 shots).
+- **Test 258** now splits the fall (0.25-1.5 s after the shove, at most 1.5 u) from lying (1.5-3 s, at most 1 u).
+  Seed 1: shotgun fall 1.03 / lying 0.60, nailgun 0.60 / 0.00, launcher 2.55 / 2.54 (FAIL). The run_baseline batch
+  (other seeds): launcher 1.54 / 0.00. The launcher varies run to run between 0 and 2.5 lying.
+- **Tried, kept in history (commit 318974a44, reverted by the next):** the gun shape on its own light body welded to
+  the hand (`b3WeldJoint`, its frame set each step to the drawn weapon), so its contacts persist instead of the shape
+  being remade almost every step (468 refits in one run of 258). Findings: (1) left to the weld the body was 2-15 u
+  behind the hand with no contact on it (the parts are moved by more than joints and drives); putting it on the drawn
+  weapon each step (b3Body_SetTransform keeps contacts) fixed that, the depth then being the drawn weapon's own;
+  (2) the contacts then stretch the weld (8-47 u in a step for the launcher) rather than move the hand, even at
+  240 Hz; a heavier gun body helps (4-8 kg: shotgun and nailgun 0 lying, launcher 0-2.3) but the launcher's
+  knockdown ended after 1-2 s in both runs (unstable); (3) letting the holding arm's drive give way while its gun
+  presses (strength x0 or x0.35) flung the arm (the launcher's box 80+ u off). Also tried: the holding arm's own upper
+  arm left out of the gun's pairs (a gun along a bent forearm lies on it; the weld held 2.4 u off with one contact
+  there); worth keeping with any future body.
+- **Why the launcher:** its box is 85 x 18 x 23 u (the model's bounds x0.85: its sight and grip make it far fatter
+  than its tube) and the knockdown's pose lays it across the chest; the corners alone are 2-4 u in. A thinner shape
+  for long guns (a capsule along the barrel, or the bounds of the barrel's vertices) is the next thing to try, before
+  any further solver work.
+- Not changed: 39 fails with the setting on and off (as before). The batch also failed 231 (tughand index curl), 63
+  (friendly fire) and 237 round 2 (nail pistol, 0 shots); see the report for which are this branch's.
 ## A remote client sees the kick, stomp, sweep and wall jump (branch agent/mpbodysync, 2026-12-01)
 
 His words: "Also check if the same issue is present in multiplayer. FInd a systematic way to prevent this in the future"

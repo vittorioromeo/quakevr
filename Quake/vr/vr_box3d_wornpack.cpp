@@ -89,7 +89,7 @@ void createRagdollPack(RagdollBodies& r, edict_t* ent, int num, const Slot& s)
     const glm::vec3 h   = half * (packShrink / world->m2u);
     const b3BoxHull box = b3MakeTransformedBoxHull(h.x, h.y, h.z, r.packLocal);
     // (As its parts' shapes: createRagdollParts.)
-    b3ShapeDef sd            = shapeDef(num, catCorpse, s.corpseMask | catCorpse);
+    b3ShapeDef sd            = shapeDef(num, catCorpse, s.corpseMask | catCorpse | catGun);
     sd.enableCustomFiltering = true;
     sd.enablePreSolveEvents  = true;
     sd.enableHitEvents       = true;
