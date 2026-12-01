@@ -22,6 +22,7 @@ Flat-screen: mantle onto a block above your head (jump looking up, the jump held
 Flat-screen: the same mantle in first person (F10, Mantle Animation in First Person on): the view stays in the body's eyes as it leans in over the ledge; you never see the back of your own head or torso. {tags:flatscreen} {test:flat_mantle_arms}
 Flat-screen or VR: in a co-op game with a second player (a pad seat, the desk seat or online), his floating name has a small icon of how he plays: a headset, a keyboard and mouse, or a gamepad; it changes within a second when he picks up a pad or touches the keyboard, and Options > HUD, Haptics and Sound > Control Scheme Icons hides them. {tags:vr,flatscreen,multiplayer,splitscreen} {test:mp_coop_markers}
 Flat-screen: two-player splitscreen runs near single-player fps (sights keep each player's colour) {tags:flatscreen,splitscreen} {test:split_perf}
+Local co-op with the flat-screen player (Debug > Reports, Local Co-op: Flat-Screen Player): walk and turn with the thumbsticks, jump, crouch and wave your hands; the flat-screen player must not move, crouch or change his arms; then he walks with W and you stay put. {tags:vr,flatscreen,splitscreen} {test:mp_coop_flatseat}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install
