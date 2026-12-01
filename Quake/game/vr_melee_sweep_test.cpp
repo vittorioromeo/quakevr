@@ -306,7 +306,7 @@ void VR_Melee_SweepTest (Ent p)
 	// entity t = spawn();
 	t = bi::spawn ().ofs ();
 	// t.classname = "vr_meleesweep_target";
-	Ent (t).set (&qfields::classname, game::Str (QSTR(61027, "vr_meleesweep_target")));
+	Ent (t).set (&qfields::classname, QSTRS(61027, "vr_meleesweep_target"));
 	// t.solid = SOLID_BBOX;
 	Ent (t).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// t.movetype = MOVETYPE_NONE;
@@ -741,7 +741,7 @@ void VR_Melee_BladeShapeTest (Ent p)
 	// entity t = spawn();
 	t = bi::spawn ().ofs ();
 	// t.classname = "vr_meleesweep_target";
-	Ent (t).set (&qfields::classname, game::Str (QSTR(61027, "vr_meleesweep_target")));
+	Ent (t).set (&qfields::classname, QSTRS(61027, "vr_meleesweep_target"));
 	// t.solid = SOLID_BBOX;
 	Ent (t).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// t.movetype = MOVETYPE_NONE;
@@ -1009,7 +1009,7 @@ void VR_Melee_FistLineTest (Ent p)
 	// entity t = spawn();
 	t = bi::spawn ().ofs ();
 	// t.classname = "vr_meleesweep_target";
-	Ent (t).set (&qfields::classname, game::Str (QSTR(61027, "vr_meleesweep_target")));
+	Ent (t).set (&qfields::classname, QSTRS(61027, "vr_meleesweep_target"));
 	// t.solid = SOLID_BBOX;
 	Ent (t).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// t.movetype = MOVETYPE_NONE;
@@ -1420,7 +1420,7 @@ float VR_MMT_Floor (Ent p, Ent b, Ent m, float xLen)
 	// bprint(sprintf("meleemulti: floor: frame 1: world %g, corpse %g; then limbs cut %g\n", world1, hit1, cut));
 	bi::bprint (bi::sprintf (QSTRS(61083, "meleemulti: floor: frame 1: world %g, corpse %g; then limbs ..."), world1, hit1, cut));
 	// return VR_MMT_Report("floor", b, m, world, TRUE) && world1 && !hit1 && cut;
-	t2 = qc::VR_MMT_Report(Str (QSTR(61084, "floor")), b, m, G->world, G->TRUE_);
+	t2 = qc::VR_MMT_Report(QSTRS(61084, "floor"), b, m, G->world, G->TRUE_);
 	return QRET(((t2 && world1) && (!hit1)) && cut);
 }
 
@@ -1459,7 +1459,7 @@ float VR_MMT_Two (Ent, Ent b, Ent xA, Ent xB, float xLen)
 		k = k + 1.0f;
 	}
 	// return VR_MMT_Report("two", b, xA, xB, FALSE);
-	return qc::VR_MMT_Report(Str (QSTR(61085, "two")), b, xA, xB, G->cVR_OffHand);
+	return qc::VR_MMT_Report(QSTRS(61085, "two"), b, xA, xB, G->cVR_OffHand);
 }
 
 // vr_melee_sweep_test.qc:707
@@ -1498,7 +1498,7 @@ float VR_MMT_Wall (Ent, Ent b, Ent xW, glm::vec3 xN, float xD, float xLen)
 	// bprint(sprintf("meleemulti: wall: the wall %.1f from its middle; frame 1 world %g\n", xD, world1));
 	bi::bprint (bi::sprintf (QSTRS(61086, "meleemulti: wall: the wall %.1f from its middle; frame 1 wor..."), xD, world1));
 	// return VR_MMT_Report("wall", b, xW, world, TRUE) && world1;
-	t0 = qc::VR_MMT_Report(Str (QSTR(61087, "wall")), b, xW, G->world, G->TRUE_);
+	t0 = qc::VR_MMT_Report(QSTRS(61087, "wall"), b, xW, G->world, G->TRUE_);
 	return QRET(t0 && world1);
 }
 
@@ -2073,7 +2073,7 @@ void VR_Melee_LineEndsTest (Ent p)
 	// entity t = spawn();
 	t = bi::spawn ().ofs ();
 	// t.classname = "vr_meleesweep_target";
-	Ent (t).set (&qfields::classname, game::Str (QSTR(61027, "vr_meleesweep_target")));
+	Ent (t).set (&qfields::classname, QSTRS(61027, "vr_meleesweep_target"));
 	// t.solid = SOLID_BBOX;
 	Ent (t).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// t.movetype = MOVETYPE_NONE;
@@ -2127,12 +2127,12 @@ void VR_B1_Pick (float xI)
 	// vr_b1_flags = 0;
 	G->vr_b1_flags = 0.0f;
 	// vr_b1_name = "the knight's sword";
-	G->vr_b1_name = game::Str (QSTR(60242, "the knight's sword"));
+	G->vr_b1_name = QSTRS(60242, "the knight's sword");
 	// if(xI == 1) { vr_b1_flags = VR_ADMelee_Flags(VR_SWORDKIND_DAGGER); vr_b1_name = "the dagger"; }
 	if (xI == 1.0f)
 	{
 		G->vr_b1_flags = qc::VR_ADMelee_Flags(G->IID_EMPATHY_SHIELDS_);
-		G->vr_b1_name = game::Str (QSTR(60243, "the dagger"));
+		G->vr_b1_name = QSTRS(60243, "the dagger");
 		// };
 		return;
 	}
@@ -2140,7 +2140,7 @@ void VR_B1_Pick (float xI)
 	if (xI == 2.0f)
 	{
 		G->vr_b1_wid = 2.0f;
-		G->vr_b1_name = game::Str (QSTR(61102, "the axe"));
+		G->vr_b1_name = QSTRS(61102, "the axe");
 		// };
 		return;
 	}
@@ -2148,7 +2148,7 @@ void VR_B1_Pick (float xI)
 	if (xI == 3.0f)
 	{
 		G->vr_b1_wid = 18.0f;
-		G->vr_b1_name = game::Str (QSTR(59132, "the Super Axe"));
+		G->vr_b1_name = QSTRS(59132, "the Super Axe");
 		// };
 		return;
 	}
@@ -2156,7 +2156,7 @@ void VR_B1_Pick (float xI)
 	if (xI == 4.0f)
 	{
 		G->vr_b1_wid = 14.0f;
-		G->vr_b1_name = game::Str (QSTR(57718, "the chainsaw"));
+		G->vr_b1_name = QSTRS(57718, "the chainsaw");
 		// };
 		return;
 	}
@@ -2164,7 +2164,7 @@ void VR_B1_Pick (float xI)
 	if (xI == 5.0f)
 	{
 		G->vr_b1_flags = qc::VR_ADMelee_Flags(G->TRUE_);
-		G->vr_b1_name = game::Str (QSTR(61103, "the death fury's sword"));
+		G->vr_b1_name = QSTRS(61103, "the death fury's sword");
 		// };
 		return;
 	}
@@ -2172,7 +2172,7 @@ void VR_B1_Pick (float xI)
 	if (xI == 6.0f)
 	{
 		G->vr_b1_flags = qc::VR_ADMelee_Flags(G->VR_ATT_DAGGER_);
-		G->vr_b1_name = game::Str (QSTR(61104, "the death knight's sword"));
+		G->vr_b1_name = QSTRS(61104, "the death knight's sword");
 		// };
 		return;
 	}
@@ -2180,7 +2180,7 @@ void VR_B1_Pick (float xI)
 	if (xI == 7.0f)
 	{
 		G->vr_b1_flags = qc::VR_ADMelee_Flags(G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
-		G->vr_b1_name = game::Str (QSTR(61105, "the zombie knight's sword"));
+		G->vr_b1_name = QSTRS(61105, "the zombie knight's sword");
 		// };
 		return;
 	}
@@ -2188,7 +2188,7 @@ void VR_B1_Pick (float xI)
 	if (xI == 8.0f)
 	{
 		G->vr_b1_flags = qc::VR_ADMelee_Flags(G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-		G->vr_b1_name = game::Str (QSTR(61106, "the death guard's sword"));
+		G->vr_b1_name = QSTRS(61106, "the death guard's sword");
 		// };
 		return;
 	}
@@ -2196,7 +2196,7 @@ void VR_B1_Pick (float xI)
 	if (xI == 9.0f)
 	{
 		G->vr_b1_flags = qc::VR_ADMelee_Flags(G->AID_PLASMA_);
-		G->vr_b1_name = game::Str (QSTR(61107, "the phantom swordsman's sword"));
+		G->vr_b1_name = QSTRS(61107, "the phantom swordsman's sword");
 		// };
 		return;
 	}
@@ -2204,7 +2204,7 @@ void VR_B1_Pick (float xI)
 	if (xI == 10.0f)
 	{
 		G->vr_b1_flags = qc::VR_ADMelee_Flags(G->FL_CLIENT_);
-		G->vr_b1_name = game::Str (QSTR(61108, "the dark prince's sword"));
+		G->vr_b1_name = QSTRS(61108, "the dark prince's sword");
 		// };
 		return;
 	}
@@ -2212,7 +2212,7 @@ void VR_B1_Pick (float xI)
 	if (xI == 11.0f)
 	{
 		G->vr_b1_flags = qc::VR_ADMelee_Flags(G->QVR_HS_RIGHT_UPPER_HOLSTER_);
-		G->vr_b1_name = game::Str (QSTR(61109, "the justice knight's sword"));
+		G->vr_b1_name = QSTRS(61109, "the justice knight's sword");
 		// };
 		return;
 	}
@@ -2220,7 +2220,7 @@ void VR_B1_Pick (float xI)
 	if (xI == 12.0f)
 	{
 		G->vr_b1_flags = qc::VR_ADMelee_Flags(G->MOVETYPE_BOUNCE_);
-		G->vr_b1_name = game::Str (QSTR(61110, "the judicator's sword"));
+		G->vr_b1_name = QSTRS(61110, "the judicator's sword");
 	}
 	// };
 }
@@ -2557,7 +2557,7 @@ void VR_Melee_SweepTestFrame ()
 	if (mode == 7.0f)
 	{
 		// VR_Test_BeginFlags("bladeone", VR_TEST_LOUD);
-		qc::VR_Test_BeginFlags(Str (QSTR(61119, "bladeone")), G->TRUE_);
+		qc::VR_Test_BeginFlags(QSTRS(61119, "bladeone"), G->TRUE_);
 		// vr_b1_on = TRUE;
 		G->vr_b1_on = G->TRUE_;
 		// entity was = self;

@@ -1567,9 +1567,9 @@ void VR_Dummy_WindUp (int xVictim, float xReplay)
 	// self.effects = self.effects | EF_DIMLIGHT;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->FL_CLIENT_));
 	// sound(self, CHAN_WEAPON, "vr/dummy_windup.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, Str (QSTR(61256, "vr/dummy_windup.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(61256, "vr/dummy_windup.wav"), 1.0f, G->TRUE_);
 	// VR_Motion_Event("strike", "windup", -1, 0, self.origin, self, "");
-	qc::VR_Motion_Event(Str (QSTR(54500, "strike")), Str (QSTR(61257, "windup")), -1.0f, 0.0f, self->origin, G->self, Str (QSTR(53425, "")));
+	qc::VR_Motion_Event(QSTRS(54500, "strike"), QSTRS(61257, "windup"), -1.0f, 0.0f, self->origin, G->self, QSTRS(53425, ""));
 	// dprint(sprintf("dummy: winds up%s (%.2f)\n", xReplay ? " (replay)" : sprintf(", the blow in %.2f s", VR_Dummy_Windup()), time));
 	if (xReplay != 0.0f)
 	{
@@ -1601,12 +1601,12 @@ void VR_Dummy_Strike (Ent xVictim, float xDamage)
 	t1 = QI(E(G->self)->effects - (float)((int)E(G->self)->effects & (int)G->FL_CLIENT_));
 	game::self ().set (&qfields::effects, QF(t1));
 	// VR_SoundVaried(self, CHAN_WEAPON, "knight/sword1.wav", 1, ATTN_NORM);
-	qc::VR_SoundVaried(G->self, G->TRUE_, Str (QSTR(54513, "knight/sword1.wav")), 1.0f, G->TRUE_);
+	qc::VR_SoundVaried(G->self, G->TRUE_, QSTRS(54513, "knight/sword1.wav"), 1.0f, G->TRUE_);
 	// if(xVictim == world)
 	if (xVictim == G->world)
 	{
 		// VR_Motion_Event("strike", "miss", -1, 0, self.origin, self, "");
-		qc::VR_Motion_Event(Str (QSTR(54500, "strike")), Str (QSTR(61022, "miss")), -1.0f, 0.0f, E(G->self)->origin, G->self, Str (QSTR(53425, "")));
+		qc::VR_Motion_Event(QSTRS(54500, "strike"), QSTRS(61022, "miss"), -1.0f, 0.0f, E(G->self)->origin, G->self, QSTRS(53425, ""));
 		// dprint(sprintf("dummy: misses: nobody within reach (%.2f)\n", time));
 		bi::dprint (bi::sprintf (QSTRS(61261, "dummy: misses: nobody within reach (%.2f)\n"), G->time));
 		// return;
@@ -1615,7 +1615,7 @@ void VR_Dummy_Strike (Ent xVictim, float xDamage)
 	// self.vr_dummy_striking = TRUE;
 	game::self ().set (&qfields::vr_dummy_striking, G->TRUE_);
 	// self.deathtype = "was beaten by the training dummy";
-	game::self ().set (&qfields::deathtype, game::Str (QSTR(61262, "was beaten by the training dummy")));
+	game::self ().set (&qfields::deathtype, QSTRS(61262, "was beaten by the training dummy"));
 	// T_Damage(xVictim, self, self, xDamage);
 	qc::T_Damage(xVictim, G->self, G->self, xDamage);
 	// self.vr_dummy_striking = FALSE;
@@ -1639,7 +1639,7 @@ void VR_Dummy_Strike (Ent xVictim, float xDamage)
 		how = QSTR(61264, "parried with the arms");
 	}
 	// VR_Motion_Event("strike", "blow", -1, xDamage, self.origin, self, how);
-	qc::VR_Motion_Event(Str (QSTR(54500, "strike")), Str (QSTR(54630, "blow")), -1.0f, xDamage, E(G->self)->origin, G->self, Str (how));
+	qc::VR_Motion_Event(QSTRS(54500, "strike"), QSTRS(54630, "blow"), -1.0f, xDamage, E(G->self)->origin, G->self, Str (how));
 	// vlen(xVictim.origin - self.origin), how != "" ? sprintf(": %s", how) : "", time));
 	t0 = QI(qbi::vlen(E(xVictim)->origin - E(G->self)->origin));
 	if (QI(QCPP_SNE(how, QSTR(53425, ""))))
@@ -2154,7 +2154,7 @@ void VR_Dummy_Setup (float xType)
 	// self.view_ofs = '0 0 25';
 	game::self ().set (&qfields::view_ofs, glm::vec3(0.0f, 0.0f, 25.0f));
 	// self.netname = "training dummy";
-	game::self ().set (&qfields::netname, game::Str (QSTR(61268, "training dummy")));
+	game::self ().set (&qfields::netname, QSTRS(61268, "training dummy"));
 	// self.th_pain = vr_dummy_pain;
 	game::self ().set (&qfields::th_pain, G->vr_dummy_pain);
 	// self.th_die = vr_dummy_die;
@@ -2368,7 +2368,7 @@ void VR_Dummy_Die (int d, float xHealth)
 	// entity n = spawn();
 	n = bi::spawn ().ofs ();
 	// n.classname = "vr_dummy_gibbed";
-	Ent (n).set (&qfields::classname, game::Str (QSTR(61270, "vr_dummy_gibbed")));
+	Ent (n).set (&qfields::classname, QSTRS(61270, "vr_dummy_gibbed"));
 	// VR_Dummy_Keep(n, d); // (its board, showing it killed)
 	qc::VR_Dummy_Keep(Ent (n), Ent (d));
 	// setsize(n, d.mins, d.maxs); // (not solid: the room it needs to stand again)
@@ -2620,12 +2620,12 @@ void vr_dummy_attack_toggle_use ()
 	if (!QI(on))
 	{
 		// centerprint(activator, "Dummy attacks OFF");
-		qc::centerprint(G->activator, Str (QSTR(61274, "Dummy attacks OFF")));
+		qc::centerprint(G->activator, QSTRS(61274, "Dummy attacks OFF"));
 		// return;
 		return;
 	}
 	// centerprint(activator, "Dummy attacks ON");
-	qc::centerprint(G->activator, Str (QSTR(61275, "Dummy attacks ON")));
+	qc::centerprint(G->activator, QSTRS(61275, "Dummy attacks ON"));
 	// cvar_hget(cvarh_vr_dummy_attack_damage), cvar_hget(cvarh_vr_dummy_attack_period),
 	t0 = qbi::cvar_hget(G->cvarh_vr_dummy_attack_damage);
 	// cvar_hget(cvarh_vr_dummy_attack_jitter), VR_Dummy_Reach(), VR_Dummy_Windup()));

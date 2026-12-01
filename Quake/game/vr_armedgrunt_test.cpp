@@ -828,7 +828,7 @@ void VR_AGTest_Weapons ()
 		if (G->vr_agt_index >= ternary)
 		{
 			// VR_Test_VerdictPart("every weapon:");
-			qc::VR_Test_VerdictPart(Str (QSTR(72408, "every weapon:")));
+			qc::VR_Test_VerdictPart(QSTRS(72408, "every weapon:"));
 			// cvar_set("vr_agrunt_test", "0");
 			bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
 			// return;
@@ -1186,7 +1186,7 @@ void VR_AGTest_Sequence ()
 		}
 		qc::VR_AGT_Check(Str (QI(t0)), float(t2 && QF(t3)));
 		// VR_Test_VerdictPart("sequence:");
-		qc::VR_Test_VerdictPart(Str (QSTR(72420, "sequence:")));
+		qc::VR_Test_VerdictPart(QSTRS(72420, "sequence:"));
 		// cvar_set("vr_agrunt_reserve", "2");
 		bi::cvar_set (QSTRS(51390, "vr_agrunt_reserve"), QSTRS(54925, "2"));
 		// cvar_set("vr_agrunt_test", "0");
@@ -2041,7 +2041,7 @@ void VR_AGTest_Dual ()
 			qc::VR_AG_Swap(Ent (g_));
 		}
 		// VR_AG_Disarm(g, '0 1 0', 60, "the test's blow on its left hand's weapon");
-		qc::VR_AG_Disarm(Ent (g_), glm::vec3(0.0f, 1.0f, 0.0f), 60.0f, Str (QSTR(72439, "the test's blow on its left hand's weapon")));
+		qc::VR_AG_Disarm(Ent (g_), glm::vec3(0.0f, 1.0f, 0.0f), 60.0f, QSTRS(72439, "the test's blow on its left hand's weapon"));
 		// VR_AGT_Check(sprintf("dual: left disarmed: holds %s (left %g), second %s:", g.vr_ag_prop.netname, g.vr_ag_prop.vr_ag_left,
 		t0 = E(g_)->vr_ag_prop.bits ();
 		t1 = E(g_)->vr_ag_prop.bits ();
@@ -2167,7 +2167,7 @@ void VR_AGTest_Dual ()
 		t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->VR_HANDGUARD_MAIN_);
 		Ent (p).set (&qfields::flags, t0);
 		// VR_Test_VerdictPart("dual:");
-		qc::VR_Test_VerdictPart(Str (QSTR(72444, "dual:")));
+		qc::VR_Test_VerdictPart(QSTRS(72444, "dual:"));
 		// cvar_set("vr_agrunt_test", "0");
 		bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
 	}
@@ -2582,7 +2582,7 @@ void VR_AGTest_Sweep ()
 		t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->VR_HANDGUARD_MAIN_);
 		QSETF(p, fld::flags, 699971, t0);
 		// VR_AGT_Print("sweep: done");
-		qc::VR_AGT_Print(Str (QSTR(72449, "sweep: done")));
+		qc::VR_AGT_Print(QSTRS(72449, "sweep: done"));
 		// cvar_set("vr_agrunt_test", "0");
 		bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
 		// return;
@@ -3337,7 +3337,7 @@ void VR_AGTest_DualGuns ()
 		t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->VR_HANDGUARD_MAIN_);
 		Ent (p).set (&qfields::flags, t0);
 		// VR_Test_VerdictPart("guns:");
-		qc::VR_Test_VerdictPart(Str (QSTR(72468, "guns:")));
+		qc::VR_Test_VerdictPart(QSTRS(72468, "guns:"));
 		// cvar_set("vr_agrunt_test", "0");
 		bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
 	}
@@ -3854,7 +3854,7 @@ void VR_AGTest_Sheet ()
 		if (!G->vr_agt_sheet_tgt)
 		{
 			G->vr_agt_sheet_tgt = Ent (bi::spawn ().ofs ());
-			G->vr_agt_sheet_tgt.set (&qfields::classname, game::Str (QSTR(72476, "vr_agt_sheet_target")));
+			G->vr_agt_sheet_tgt.set (&qfields::classname, QSTRS(72476, "vr_agt_sheet_target"));
 		}
 		// vr_agt_sheet_set = first;
 		G->vr_agt_sheet_set = first;
@@ -4210,7 +4210,7 @@ void VR_AGTest_Sheet ()
 			bi::cvar_set (QSTRS(51436, "vr_agrunt_strike_shoulder"), Str (QI (bi::ftos (G->vr_agt_sheet_shoulder).bits ())));
 		}
 		// VR_AGT_Print("sheet: done");
-		qc::VR_AGT_Print(Str (QSTR(72484, "sheet: done")));
+		qc::VR_AGT_Print(QSTRS(72484, "sheet: done"));
 		// cvar_set("vr_agrunt_test", "0");
 		bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
 	}
@@ -4382,7 +4382,7 @@ void VR_AGTest_Frame ()
 		// vr_agt_start_set = FALSE;
 		G->vr_agt_start_set = G->cVR_OffHand;
 		// VR_Test_BeginFlags("agtest", VR_TEST_LOUD);
-		qc::VR_Test_BeginFlags(Str (QSTR(72488, "agtest")), G->TRUE_);
+		qc::VR_Test_BeginFlags(QSTRS(72488, "agtest"), G->TRUE_);
 		// VR_AGRT_Begin();
 		qc::VR_AGRT_Begin();
 		// VR_AGAM_Begin();

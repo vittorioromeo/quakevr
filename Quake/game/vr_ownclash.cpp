@@ -298,7 +298,7 @@ float VR_Clash_Fx (Ent xSrc, float xA, float xB, glm::vec3 xAt, glm::vec3 xDir, 
 	if (G->vr_clash_rtink && (vol > 0.0f))
 	{
 		// sound(xSrc, CHAN_AUTO, "weapons/tink1.wav", min(1, vol * 0.7), ATTN_NORM);
-		qc::sound(xSrc, G->cVR_OffHand, game::Str (QSTR(54603, "weapons/tink1.wav")), qbi::min_(1.0f, vol * 0.699999988f), G->TRUE_);
+		qc::sound(xSrc, G->cVR_OffHand, QSTRS(54603, "weapons/tink1.wav"), qbi::min_(1.0f, vol * 0.699999988f), G->TRUE_);
 	}
 	// return sent;
 	return sent;

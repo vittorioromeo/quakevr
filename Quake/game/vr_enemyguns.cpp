@@ -80,35 +80,25 @@ void VR_EnemyGuns_Precache ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EnemyGuns_Precache);
 	// precache_model("progs/v_gruntgun.mdl");
-	I(OFS_PARM0) = QSTR(54131, "progs/v_gruntgun.mdl");
-	QCPP_BUILTIN(240833, 1, 19); // precache_model
+	bi::precache_model (QSTRS(54131, "progs/v_gruntgun.mdl"));
 	// precache_model("progs/v_enfrifle.mdl");
-	I(OFS_PARM0) = QSTR(54134, "progs/v_enfrifle.mdl");
-	QCPP_BUILTIN(240835, 1, 19); // precache_model
+	bi::precache_model (QSTRS(54134, "progs/v_enfrifle.mdl"));
 	// precache_model("progs/laser.mdl");      // (the enforcer's own precache is only where enforcers are)
-	I(OFS_PARM0) = QSTR(55587, "progs/laser.mdl");
-	QCPP_BUILTIN(240837, 1, 19); // precache_model
+	bi::precache_model (QSTRS(55587, "progs/laser.mdl"));
 	// precache_sound("soldier/sattck1.wav");  // the grunt's shot (id's shotgun: vr_grunt_burst 0)
-	I(OFS_PARM0) = QSTR(55586, "soldier/sattck1.wav");
-	QCPP_BUILTIN(240839, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55586, "soldier/sattck1.wav"));
 	// precache_sound("vr/burst1.wav");        // a burst's round (Misc/quakevr/make_sounds.py)
-	I(OFS_PARM0) = QSTR(58096, "vr/burst1.wav");
-	QCPP_BUILTIN(240841, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(58096, "vr/burst1.wav"));
 	// precache_sound("vr/burst2.wav");
-	I(OFS_PARM0) = QSTR(58097, "vr/burst2.wav");
-	QCPP_BUILTIN(240843, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(58097, "vr/burst2.wav"));
 	// precache_sound("vr/burst3.wav");
-	I(OFS_PARM0) = QSTR(58098, "vr/burst3.wav");
-	QCPP_BUILTIN(240845, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(58098, "vr/burst3.wav"));
 	// precache_sound("enforcer/enfire.wav");  // the enforcer's laser, and where it hits
-	I(OFS_PARM0) = QSTR(55589, "enforcer/enfire.wav");
-	QCPP_BUILTIN(240847, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55589, "enforcer/enfire.wav"));
 	// precache_sound("enforcer/enfstop.wav");
-	I(OFS_PARM0) = QSTR(55590, "enforcer/enfstop.wav");
-	QCPP_BUILTIN(240849, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55590, "enforcer/enfstop.wav"));
 	// precache_sound("misc/power.wav");       // a spent gun's crackle (VR_EnemyGun_Spent: the shocked corpses')
-	I(OFS_PARM0) = QSTR(55499, "misc/power.wav");
-	QCPP_BUILTIN(240851, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55499, "misc/power.wav"));
 	// };
 }
 
@@ -689,7 +679,7 @@ void VR_FireGruntGun (float xHand)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FireGruntGun);
 	// sound(self, VRGetGunChannel(xHand), "soldier/sattck1.wav", 1, ATTN_NORM);
-	qc::sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), game::Str (QSTR(55586, "soldier/sattck1.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTRS(55586, "soldier/sattck1.wav"), 1.0f, G->TRUE_);
 	// self.punchangle_x = -2;
 	QSETF(G->self, fld::punchangle_x, 241336, -2.0f);
 	// vr_pellet_damage = cvar_hget(cvarh_vr_dmg_shotgun); // your shotgun's pellet (Weapon Damage)
@@ -736,7 +726,7 @@ void VR_RifleLaser_Touch ()
 		return;
 	}
 	// sound(self, CHAN_WEAPON, "enforcer/enfstop.wav", 1, ATTN_STATIC);
-	qc::sound(G->self, G->TRUE_, game::Str (QSTR(55590, "enforcer/enfstop.wav")), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::sound(G->self, G->TRUE_, QSTRS(55590, "enforcer/enfstop.wav"), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// VR_Proj_Begin(QVR_PROJ_LASER, self.vr_laser_damage);
 	qc::VR_Proj_Begin(G->VR_ATT_DAGGER_, E(G->self)->vr_laser_damage);
 	// float bleed = FALSE;
@@ -812,7 +802,7 @@ void VR_FireEnforcerRifle (float xHand)
 	int laser;
 	glm::vec3 dir, v3;
 	// sound(self, VRGetGunChannel(xHand), "enforcer/enfire.wav", 1, ATTN_NORM);
-	qc::sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), game::Str (QSTR(55589, "enforcer/enfire.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTRS(55589, "enforcer/enfire.wav"), 1.0f, G->TRUE_);
 	// self.punchangle_x = -1;
 	QSETF(G->self, fld::punchangle_x, 241474, -1.0f);
 	// vector dir = VRGetWeaponFireRotFwd(xHand);
@@ -832,7 +822,7 @@ void VR_FireEnforcerRifle (float xHand)
 	// laser.touch = VR_RifleLaser_Touch;
 	Ent (laser).set (&qfields::touch, G->VR_RifleLaser_Touch);
 	// laser.classname = "rifle_laser";
-	Ent (laser).set (&qfields::classname, game::Str (QSTR(58107, "rifle_laser")));
+	Ent (laser).set (&qfields::classname, QSTRS(58107, "rifle_laser"));
 	// VR_ShotLaunched(laser, xHand);
 	qc::VR_ShotLaunched(Ent (laser), xHand);
 	// VR_WeaponFired(xHand); // VR: its drawn kick and muzzle flash (vr_weaponfx.cpp)
@@ -1128,7 +1118,7 @@ void VR_EnemyGun_Spent (float xHand)
 	if ((crackle > 0.0f) && (vol > 0.0f))
 	{
 		// sound(self, CHAN_AUTO, "misc/power.wav", min(1, vol), ATTN_NORM);
-		qc::sound(G->self, G->cVR_OffHand, game::Str (QSTR(55499, "misc/power.wav")), qbi::min_(1.0f, vol), G->TRUE_);
+		qc::sound(G->self, G->cVR_OffHand, QSTRS(55499, "misc/power.wav"), qbi::min_(1.0f, vol), G->TRUE_);
 	}
 	// if(cvar_hget(cvarh_vr_debug_shots))
 	t0 = qbi::cvar_hget(G->cvarh_vr_debug_shots) != 0.0f;
@@ -1247,7 +1237,7 @@ void VR_EnemyGun_Attack (float xHand, float xWeapon, float xAttackFinished, int 
 		if (G->time > xAttackFinished)
 		{
 			// sound(self, VRGetHandChannel(xHand), "gunclick.wav", 1, ATTN_NORM);
-			qc::sound(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), game::Str (QSTR(54712, "gunclick.wav")), 1.0f, G->TRUE_);
+			qc::sound(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTRS(54712, "gunclick.wav"), 1.0f, G->TRUE_);
 			// *xOutAttackFinished = time + 0.5;
 			QCPP_STOREP(xOutAttackFinished, QI(G->time + 0.5f));
 			// if(cvar_hget(cvarh_vr_debug_shots))

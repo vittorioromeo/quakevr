@@ -170,17 +170,17 @@ void VR_Quoth_Test (Ent p)
 	const FnFrame frame (fnum::VR_Quoth_Test);
 	int t, u, oself, w, s, t0, t1;
 	// VR_Test_BeginFlags("quothkeys", VR_TEST_LOUD); // (not ECHO: its localcmd would queue after a script's quit)
-	qc::VR_Test_BeginFlags(Str (QSTR(76485, "quothkeys")), G->TRUE_);
+	qc::VR_Test_BeginFlags(QSTRS(76485, "quothkeys"), G->TRUE_);
 	// t = spawn();
 	t = bi::spawn ().ofs ();
 	// t.classname = "vr_qt_target";
-	Ent (t).set (&qfields::classname, game::Str (QSTR(76486, "vr_qt_target")));
+	Ent (t).set (&qfields::classname, QSTRS(76486, "vr_qt_target"));
 	// t.use = VR_QT_CountUse;
 	Ent (t).set (&qfields::use, G->VR_QT_CountUse);
 	// t.targetname2 = "vr_qt_second";
-	Ent (t).set (&qfields::targetname2, game::Str (QSTR(76487, "vr_qt_second")));
+	Ent (t).set (&qfields::targetname2, QSTRS(76487, "vr_qt_second"));
 	// t.targetname3 = "vr_qt_third";
-	Ent (t).set (&qfields::targetname3, game::Str (QSTR(76488, "vr_qt_third")));
+	Ent (t).set (&qfields::targetname3, QSTRS(76488, "vr_qt_third"));
 	// vr_qt_uses = 0;
 	G->vr_qt_uses = 0.0f;
 	// vr_quoth_aliased = 0; // (this map's aliases once more: the old ones renamed first, so each entity keeps one)
@@ -192,7 +192,7 @@ void VR_Quoth_Test (Ent p)
 		frame.loop ();
 		if (!u) break;
 		// u.classname = "vr_qt_oldalias";
-		Ent (u).set (&qfields::classname, game::Str (QSTR(76489, "vr_qt_oldalias")));
+		Ent (u).set (&qfields::classname, QSTRS(76489, "vr_qt_oldalias"));
 		u = bi::find (Ent (u), fld::classname, QSTRS(76465, "vr_quoth_alias")).ofs ();
 	}
 	// for (u = find(world, classname, "vr_qt_oldalias"); u; u = find(u, classname, "vr_qt_oldalias"))
@@ -202,27 +202,27 @@ void VR_Quoth_Test (Ent p)
 		frame.loop ();
 		if (!u) break;
 		// u.owner.targetname2 = "";
-		E(u)->owner.set (&qfields::targetname2, game::Str (QSTR(53425, "")));
+		E(u)->owner.set (&qfields::targetname2, QSTRS(53425, ""));
 		// u.owner.targetname3 = "";
-		E(u)->owner.set (&qfields::targetname3, game::Str (QSTR(53425, "")));
+		E(u)->owner.set (&qfields::targetname3, QSTRS(53425, ""));
 		// }
 		u = bi::find (Ent (u), fld::classname, QSTRS(76489, "vr_qt_oldalias")).ofs ();
 	}
 	// w = spawn(); // (fired by its target3 and target4 through its relays)
 	w = bi::spawn ().ofs ();
 	// w.classname = "vr_qt_more";
-	Ent (w).set (&qfields::classname, game::Str (QSTR(76490, "vr_qt_more")));
+	Ent (w).set (&qfields::classname, QSTRS(76490, "vr_qt_more"));
 	// w.targetname = "vr_qt_more";
-	Ent (w).set (&qfields::targetname, game::Str (QSTR(76490, "vr_qt_more")));
+	Ent (w).set (&qfields::targetname, QSTRS(76490, "vr_qt_more"));
 	// w.use = VR_QT_CountMore;
 	Ent (w).set (&qfields::use, G->VR_QT_CountMore);
 	// s = spawn();
 	s = bi::spawn ().ofs ();
 	// s.classname = "vr_qt_source";
-	Ent (s).set (&qfields::classname, game::Str (QSTR(76491, "vr_qt_source")));
+	Ent (s).set (&qfields::classname, QSTRS(76491, "vr_qt_source"));
 	// s.ad_target3 = s.ad_target4 = "vr_qt_more";
-	Ent (s).set (&qfields::ad_target4, game::Str (QSTR(76490, "vr_qt_more")));
-	Ent (s).set (&qfields::ad_target3, game::Str (QSTR(76490, "vr_qt_more")));
+	Ent (s).set (&qfields::ad_target4, QSTRS(76490, "vr_qt_more"));
+	Ent (s).set (&qfields::ad_target3, QSTRS(76490, "vr_qt_more"));
 	// vr_qt_more = 0;
 	G->vr_qt_more = 0.0f;
 	// VR_Quoth_Frame();
@@ -245,7 +245,7 @@ void VR_Quoth_Test (Ent p)
 	// u = spawn();
 	u = bi::spawn ().ofs ();
 	// u.target = "vr_qt_second";
-	Ent (u).set (&qfields::target, game::Str (QSTR(76487, "vr_qt_second")));
+	Ent (u).set (&qfields::target, QSTRS(76487, "vr_qt_second"));
 	// oself = self;
 	oself = G->self.ofs ();
 	// self = u;
@@ -259,7 +259,7 @@ void VR_Quoth_Test (Ent p)
 	bi::sprintf (QSTRS(76493, "used by its targetname2 once (%g)"), G->vr_qt_uses);
 	qc::VR_Test_Check(QF(t0), Str (QI(F(OFS_RETURN))));
 	// u.target = "vr_qt_third";
-	Ent (u).set (&qfields::target, game::Str (QSTR(76488, "vr_qt_third")));
+	Ent (u).set (&qfields::target, QSTRS(76488, "vr_qt_third"));
 	// SUB_UseTargets();
 	qc::SUB_UseTargets();
 	// self = oself;
@@ -311,15 +311,15 @@ void VR_Quoth_Test (Ent p)
 	// vr_qt_made = spawn();
 	G->vr_qt_made = Ent (bi::spawn ().ofs ());
 	// vr_qt_made.classname = "info_multispawn";
-	G->vr_qt_made.set (&qfields::classname, game::Str (QSTR(76497, "info_multispawn")));
+	G->vr_qt_made.set (&qfields::classname, QSTRS(76497, "info_multispawn"));
 	// vr_qt_made.spawnfunction = monster_army;
 	G->vr_qt_made.set (&qfields::spawnfunction, G->monster_army);
 	// vr_qt_made.spawnclassname = "monster_army";
-	G->vr_qt_made.set (&qfields::spawnclassname, game::Str (QSTR(53651, "monster_army")));
+	G->vr_qt_made.set (&qfields::spawnclassname, QSTRS(53651, "monster_army"));
 	// vr_qt_made.count = 2;
 	G->vr_qt_made.set (&qfields::count, 2.0f);
 	// vr_qt_made.target = "vr_qt_wave";
-	G->vr_qt_made.set (&qfields::target, game::Str (QSTR(76482, "vr_qt_wave")));
+	G->vr_qt_made.set (&qfields::target, QSTRS(76482, "vr_qt_wave"));
 	// makevectors(p.angles);
 	bi::makevectors (E(p)->angles);
 	// setorigin(vr_qt_made, p.origin + v_forward * 160 + '0 0 8');
@@ -699,7 +699,7 @@ void VR_QP_Round ()
 			}
 		}
 		// VR_Test_Check(vr_qp_player.health > 0, "the player alive (god)");
-		qc::VR_Test_Check(float(E(G->vr_qp_player)->health > 0.0f), Str (QSTR(76514, "the player alive (god)")));
+		qc::VR_Test_Check(float(E(G->vr_qp_player)->health > 0.0f), QSTRS(76514, "the player alive (god)"));
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
 		// localcmd("qp_next\n"); // (quoth_play.sh's next step, its alias; elsewhere an unknown command)
@@ -722,7 +722,7 @@ void VR_Quoth_Play (Ent p)
 	float t0;
 	int s, w;
 	// VR_Test_BeginFlags("quothplay", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(Str (QSTR(76516, "quothplay")), G->TRUE_);
+	qc::VR_Test_BeginFlags(QSTRS(76516, "quothplay"), G->TRUE_);
 	// vr_qp_player = p;
 	G->vr_qp_player = p;
 	// vr_qp_round = vr_qp_killed = vr_qp_touched = vr_qp_pressed = vr_qp_goalused = vr_qp_after = vr_qp_made = 0;
@@ -740,7 +740,7 @@ void VR_Quoth_Play (Ent p)
 		// s = spawn();
 		s = bi::spawn ().ofs ();
 		// s.classname = "vr_qp_goal";
-		Ent (s).set (&qfields::classname, game::Str (QSTR(76517, "vr_qp_goal")));
+		Ent (s).set (&qfields::classname, QSTRS(76517, "vr_qp_goal"));
 		// s.targetname = VR_QP_Goal();
 		Ent (s).set (&qfields::targetname, game::Str (qc::VR_QP_Goal()));
 		// s.use = VR_QP_GoalUse;
@@ -749,7 +749,7 @@ void VR_Quoth_Play (Ent p)
 	// w = spawn();
 	w = bi::spawn ().ofs ();
 	// w.classname = "vr_qp_driver";
-	Ent (w).set (&qfields::classname, game::Str (QSTR(76518, "vr_qp_driver")));
+	Ent (w).set (&qfields::classname, QSTRS(76518, "vr_qp_driver"));
 	// w.think = VR_QP_Round;
 	Ent (w).set (&qfields::think, G->VR_QP_Round);
 	// w.nextthink = time + 0.5;
@@ -812,7 +812,7 @@ void VR_QF_Think ()
 	qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 	// VR_Test_Check(vr_qf_player.health > 0, "the player alive (god)");
 	t0 = E(G->vr_qf_player)->health;
-	qc::VR_Test_Check(float(t0 > 0.0f), Str (QSTR(76514, "the player alive (god)")));
+	qc::VR_Test_Check(float(t0 > 0.0f), QSTRS(76514, "the player alive (god)"));
 	// local entity fx = find(world, classname, "vr_twall_fx");
 	fx = bi::find (G->world, fld::classname, QSTRS(68375, "vr_twall_fx")).ofs ();
 	// VR_Test_Check(fx && fx.owner == vr_qf_wall && fx.color == 47 && fx.count == 50,
@@ -856,7 +856,7 @@ void VR_Quoth_FieldTest (Ent p)
 	int e, w;
 	glm::vec3 c, sz, n;
 	// VR_Test_BeginFlags("quothfield", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(Str (QSTR(76525, "quothfield")), G->TRUE_);
+	qc::VR_Test_BeginFlags(QSTRS(76525, "quothfield"), G->TRUE_);
 	// vr_qf_player = p;
 	G->vr_qf_player = p;
 	// vr_qf_wall = world;
@@ -889,7 +889,7 @@ void VR_Quoth_FieldTest (Ent p)
 	if (!G->vr_qf_wall)
 	{
 		// VR_Test_Check(FALSE, "a hurting togglewall on this map (kellbase1)");
-		qc::VR_Test_Check(G->cVR_OffHand, Str (QSTR(76526, "a hurting togglewall on this map (kellbase1)")));
+		qc::VR_Test_Check(G->cVR_OffHand, QSTRS(76526, "a hurting togglewall on this map (kellbase1)"));
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
 		// return;
@@ -952,7 +952,7 @@ void VR_Quoth_FieldTest (Ent p)
 	// w = spawn();
 	w = bi::spawn ().ofs ();
 	// w.classname = "vr_qf_driver";
-	Ent (w).set (&qfields::classname, game::Str (QSTR(76528, "vr_qf_driver")));
+	Ent (w).set (&qfields::classname, QSTRS(76528, "vr_qf_driver"));
 	// w.think = VR_QF_Think;
 	Ent (w).set (&qfields::think, G->VR_QF_Think);
 	// w.nextthink = time + 1;

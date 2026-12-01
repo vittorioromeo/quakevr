@@ -76,7 +76,7 @@ void time_chunk ()
 	v0 = E(self->owner)->angles;
 	Ent (timeChunk).set (&qfields::angles, v0);
 	// sound(self, CHAN_WEAPON, "weapons/r_exp3.wav", 1, ATTN_NONE);
-	qc::sound(G->self, G->TRUE_, game::Str (QSTR(55486, "weapons/r_exp3.wav")), 1.0f, G->cVR_OffHand);
+	qc::sound(G->self, G->TRUE_, QSTRS(55486, "weapons/r_exp3.wav"), 1.0f, G->cVR_OffHand);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
@@ -100,8 +100,7 @@ void time_stop_shake ()
 	// SUB_UseTargets();
 	qc::SUB_UseTargets ();
 	// remove(self);
-	I(OFS_PARM0) = G->self.ofs ();
-	QCPP_BUILTIN(393589, 1, 14); // remove
+	bi::remove (G->self);
 	// };
 }
 
@@ -147,7 +146,7 @@ void time_boom ()
 		}
 		// sound(self, CHAN_WEAPON, "weapons/r_exp3.wav", 1, ATTN_NONE);
 	}
-	qc::sound(G->self, G->TRUE_, game::Str (QSTR(55486, "weapons/r_exp3.wav")), 1.0f, G->cVR_OffHand);
+	qc::sound(G->self, G->TRUE_, QSTRS(55486, "weapons/r_exp3.wav"), 1.0f, G->cVR_OffHand);
 	// if(random() < 0.5)
 	t0 = QI(qbi::random() < 0.5f);
 	if (t0)
@@ -259,7 +258,7 @@ void time_crash_impl ()
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.target = "timeramp";
-	self.set (&qfields::target, game::Str (QSTR(62796, "timeramp")));
+	self.set (&qfields::target, QSTRS(62796, "timeramp"));
 	// SUB_UseTargets();
 	qc::SUB_UseTargets();
 	// };
@@ -406,7 +405,7 @@ void item_time_machine ()
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/timegib.mdl", "progs/timemach.mdl", "", ""), "Rogue")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(game::Str (QSTR(62789, "progs/timegib.mdl")), game::Str (QSTR(62797, "progs/timemach.mdl")), game::Str (QSTR(53425, "")), game::Str (QSTR(53425, ""))), game::Str (QSTR(62305, "Rogue")));
+	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTRS(62789, "progs/timegib.mdl"), QSTRS(62797, "progs/timemach.mdl"), QSTRS(53425, ""), QSTRS(53425, "")), QSTRS(62305, "Rogue"));
 	if (!QI(t0))
 	{
 		return;
@@ -470,7 +469,7 @@ void item_time_core ()
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/timecore.mdl", "", "", ""), "Rogue")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(game::Str (QSTR(62804, "progs/timecore.mdl")), game::Str (QSTR(53425, "")), game::Str (QSTR(53425, "")), game::Str (QSTR(53425, ""))), game::Str (QSTR(62305, "Rogue")));
+	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTRS(62804, "progs/timecore.mdl"), QSTRS(53425, ""), QSTRS(53425, ""), QSTRS(53425, "")), QSTRS(62305, "Rogue"));
 	if (!QI(t0))
 	{
 		return;

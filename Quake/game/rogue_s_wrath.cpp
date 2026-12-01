@@ -1114,7 +1114,7 @@ void overlord_smash ()
 	t0 = QI(qbi::random() * 10.0f);
 	smashDmg = 20.0f + QF(t0);
 	// sound(self, CHAN_WEAPON, "s_wrath/smash.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, game::Str (QSTR(62653, "s_wrath/smash.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(62653, "s_wrath/smash.wav"), 1.0f, G->TRUE_);
 	// T_Damage(self.enemy, self, self, smashDmg);
 	qc::T_Damage(Ent (QI(E(G->self)->enemy.bits ())), G->self, G->self, smashDmg);
 	// delta = normalize(self.enemy.origin - self.origin + self.enemy.view_ofs);
@@ -1450,7 +1450,7 @@ void overlord_pain (Ent, float)
 	}
 	self.set (&qfields::pain_finished, G->time + 2.0f);
 	// sound(self, CHAN_VOICE, "wrath/wpain.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(62654, "wrath/wpain.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(62654, "wrath/wpain.wav"), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -1667,7 +1667,7 @@ void overlord_die17 ()
 	// void()    overlord_die17 =[ $s_wtdt16, overlord_die18 ]
 	QCPP_STATE(106.0f, G->overlord_die18);
 	// self.model = "";
-	self.set (&qfields::model, game::Str (QSTR(53425, "")));
+	self.set (&qfields::model, QSTRS(53425, ""));
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION2);
@@ -1679,15 +1679,15 @@ void overlord_die17 ()
 	// WriteByte(MSG_BROADCAST, 4);
 	qc::WriteByte(G->cVR_OffHand, 4.0f);
 	// ol_toss("progs/s_wrtgb2.mdl");
-	qc::ol_toss(game::Str (QSTR(62655, "progs/s_wrtgb2.mdl")));
+	qc::ol_toss(QSTRS(62655, "progs/s_wrtgb2.mdl"));
 	// ol_toss("progs/s_wrtgb3.mdl");
-	qc::ol_toss(game::Str (QSTR(62656, "progs/s_wrtgb3.mdl")));
+	qc::ol_toss(QSTRS(62656, "progs/s_wrtgb3.mdl"));
 	// ol_toss("progs/wrthgib1.mdl");
-	qc::ol_toss(game::Str (QSTR(62657, "progs/wrthgib1.mdl")));
+	qc::ol_toss(QSTRS(62657, "progs/wrthgib1.mdl"));
 	// ol_toss("progs/wrthgib2.mdl");
-	qc::ol_toss(game::Str (QSTR(62658, "progs/wrthgib2.mdl")));
+	qc::ol_toss(QSTRS(62658, "progs/wrthgib2.mdl"));
 	// ol_toss("progs/wrthgib3.mdl");
-	qc::ol_toss(game::Str (QSTR(62659, "progs/wrthgib3.mdl")));
+	qc::ol_toss(QSTRS(62659, "progs/wrthgib3.mdl"));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// };
@@ -1720,11 +1720,11 @@ void overlord_die18 ()
 		frame.loop ();
 		if (!(counter > 0.0f)) break;
 		// ol_toss("progs/gib1.mdl");
-		qc::ol_toss(game::Str (QSTR(53702, "progs/gib1.mdl")));
+		qc::ol_toss(QSTRS(53702, "progs/gib1.mdl"));
 		// ol_toss("progs/gib2.mdl");
-		qc::ol_toss(game::Str (QSTR(53703, "progs/gib2.mdl")));
+		qc::ol_toss(QSTRS(53703, "progs/gib2.mdl"));
 		// ol_toss("progs/gib3.mdl");
-		qc::ol_toss(game::Str (QSTR(53704, "progs/gib3.mdl")));
+		qc::ol_toss(QSTRS(53704, "progs/gib3.mdl"));
 		// counter = counter - 1;
 		counter = counter - 1.0f;
 	}
@@ -1761,11 +1761,11 @@ void overlord_die19 ()
 		frame.loop ();
 		if (!(counter > 0.0f)) break;
 		// ol_toss("progs/gib1.mdl");
-		qc::ol_toss(game::Str (QSTR(53702, "progs/gib1.mdl")));
+		qc::ol_toss(QSTRS(53702, "progs/gib1.mdl"));
 		// ol_toss("progs/gib2.mdl");
-		qc::ol_toss(game::Str (QSTR(53703, "progs/gib2.mdl")));
+		qc::ol_toss(QSTRS(53703, "progs/gib2.mdl"));
 		// ol_toss("progs/gib3.mdl");
-		qc::ol_toss(game::Str (QSTR(53704, "progs/gib3.mdl")));
+		qc::ol_toss(QSTRS(53704, "progs/gib3.mdl"));
 		// counter = counter - 1;
 		counter = counter - 1.0f;
 	}
@@ -1788,17 +1788,17 @@ void monster_super_wrath ()
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/s_wrath.mdl", "progs/s_wrtgb1.mdl", "progs/s_wrtgb2.mdl", "progs/s_wrtgb3.mdl") && VR_Has4("progs/w_ball.mdl", "progs/wr
-	t0 = qc::VR_Has4(game::Str (QSTR(56455, "progs/s_wrath.mdl")), game::Str (QSTR(62660, "progs/s_wrtgb1.mdl")), game::Str (QSTR(62655, "progs/s_wrtgb2.mdl")), game::Str (QSTR(62656, "progs/s_wrtgb3.mdl")));
+	t0 = qc::VR_Has4(QSTRS(56455, "progs/s_wrath.mdl"), QSTRS(62660, "progs/s_wrtgb1.mdl"), QSTRS(62655, "progs/s_wrtgb2.mdl"), QSTRS(62656, "progs/s_wrtgb3.mdl"));
 	if (t0 != 0.0f)
 	{
-		F(OFS_RETURN) = qc::VR_Has4(game::Str (QSTR(62661, "progs/w_ball.mdl")), game::Str (QSTR(62657, "progs/wrthgib1.mdl")), game::Str (QSTR(62658, "progs/wrthgib2.mdl")), game::Str (QSTR(62659, "progs/wrthgib3.mdl")));
+		F(OFS_RETURN) = qc::VR_Has4(QSTRS(62661, "progs/w_ball.mdl"), QSTRS(62657, "progs/wrthgib1.mdl"), QSTRS(62658, "progs/wrthgib2.mdl"), QSTRS(62659, "progs/wrthgib3.mdl"));
 	}
-	t0 = (t0 && F(OFS_RETURN)) && qc::VR_Has4(game::Str (QSTR(62662, "sound/s_wrath/smash.wav")), game::Str (QSTR(62663, "sound/wrath/watt.wav")), game::Str (QSTR(62664, "sound/wrath/wdthc.wav")), game::Str (QSTR(62665, "sound/wrath/wpain.wav")));
+	t0 = (t0 && F(OFS_RETURN)) && qc::VR_Has4(QSTRS(62662, "sound/s_wrath/smash.wav"), QSTRS(62663, "sound/wrath/watt.wav"), QSTRS(62664, "sound/wrath/wdthc.wav"), QSTRS(62665, "sound/wrath/wpain.wav"));
 	if (QI(t0))
 	{
-		F(OFS_RETURN) = qc::VR_Has4(game::Str (QSTR(62666, "sound/wrath/wsee.wav")), game::Str (QSTR(53425, "")), game::Str (QSTR(53425, "")), game::Str (QSTR(53425, "")));
+		F(OFS_RETURN) = qc::VR_Has4(QSTRS(62666, "sound/wrath/wsee.wav"), QSTRS(53425, ""), QSTRS(53425, ""), QSTRS(53425, ""));
 	}
-	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), game::Str (QSTR(62305, "Rogue")));
+	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), QSTRS(62305, "Rogue"));
 	if (!QI(t0))
 	{
 		return;
@@ -1886,7 +1886,7 @@ void info_overlord_destination ()
 	// self.angles = '0 0 0';
 	self.set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.model = "";
-	self.set (&qfields::model, game::Str (QSTR(53425, "")));
+	self.set (&qfields::model, QSTRS(53425, ""));
 	// self.origin = self.origin + '0 0 27';
 	self.set (&qfields::origin, self->origin + glm::vec3(0.0f, 0.0f, 27.0f));
 	// };

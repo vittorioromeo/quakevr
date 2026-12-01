@@ -148,7 +148,7 @@ void cu_monster_spawnsetup_go ()
 	if (QCPP_SEQ(self->targetname, G->cu_string_null))
 	{
 		// " with no targetname at ", vtos(self.origin), "\n");
-		qc::cu_dprint5(game::Str (QSTR(75916, "........ removed triggered-spawn ")), self->classname, game::Str (QSTR(75917, " with no targetname at ")), game::Str (QI(bi::vtos (self->origin).bits ())), game::Str (QSTR(53510, "\n")));
+		qc::cu_dprint5(QSTRS(75916, "........ removed triggered-spawn "), self->classname, QSTRS(75917, " with no targetname at "), game::Str (QI(bi::vtos (self->origin).bits ())), QSTRS(53510, "\n"));
 		// remove(self);
 		bi::remove (G->self);
 		// return;
@@ -163,9 +163,9 @@ void cu_monster_spawnsetup_go ()
 		if (!t0)
 		{
 			// " with unmatched targetname '", self.targetname);
-			qc::cu_dprint4(game::Str (QSTR(75918, "........ triggered-spawn ")), self->classname, game::Str (QSTR(75919, " with unmatched targetname '")), self->targetname);
+			qc::cu_dprint4(QSTRS(75918, "........ triggered-spawn "), self->classname, QSTRS(75919, " with unmatched targetname '"), self->targetname);
 			// cu_dprint3("' at ", vtos(self.origin), "\n");
-			qc::cu_dprint3(game::Str (QSTR(75920, "' at ")), game::Str (QI(bi::vtos (self->origin).bits ())), game::Str (QSTR(53510, "\n")));
+			qc::cu_dprint3(QSTRS(75920, "' at "), game::Str (QI(bi::vtos (self->origin).bits ())), QSTRS(53510, "\n"));
 			// return;
 			return;
 		}
@@ -651,7 +651,7 @@ float cu_monster_alt_use (float cu_wake, float cu_hurt, float cu_bloody, float c
 			// cu_t = spawn();
 			cu_t = bi::spawn ().ofs ();
 			// cu_t.classname = "DelayedUse";
-			Ent (cu_t).set (&qfields::classname, game::Str (QSTR(54049, "DelayedUse")));
+			Ent (cu_t).set (&qfields::classname, QSTRS(54049, "DelayedUse"));
 			// cu_t.nextthink = time + self.delay;
 			Ent (cu_t).set (&qfields::nextthink, G->time + self->delay);
 			// cu_t.think = cu_SUB_UseTargetsGo;
@@ -689,7 +689,7 @@ float cu_monster_alt_use (float cu_wake, float cu_hurt, float cu_bloody, float c
 			// cu_t = spawn();
 			cu_t = bi::spawn ().ofs ();
 			// cu_t.classname = "DelayedUse";
-			Ent (cu_t).set (&qfields::classname, game::Str (QSTR(54049, "DelayedUse")));
+			Ent (cu_t).set (&qfields::classname, QSTRS(54049, "DelayedUse"));
 			// cu_t.nextthink = time + self.delay;
 			Ent (cu_t).set (&qfields::nextthink, G->time + self->delay);
 			// cu_t.think = cu_SUB_UseTargetsGo;

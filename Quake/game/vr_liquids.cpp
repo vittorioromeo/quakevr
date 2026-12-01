@@ -479,13 +479,13 @@ void VR_Liquid_Monster (Ent e, float hurt)
 		if (kind == G->CONTENT_LAVA_)
 		{
 			// sound(e, CHAN_BODY, "player/inlava.wav", 1, ATTN_NORM);
-			qc::sound(e, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, game::Str (QSTR(56565, "player/inlava.wav")), 1.0f, G->TRUE_);
+			qc::sound(e, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(56565, "player/inlava.wav"), 1.0f, G->TRUE_);
 			// else
 			// sound(e, CHAN_BODY, "player/slimbrn2.wav", 1, ATTN_NORM);
 		}
 		else
 		{
-			qc::sound(e, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, game::Str (QSTR(56567, "player/slimbrn2.wav")), 1.0f, G->TRUE_);
+			qc::sound(e, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(56567, "player/slimbrn2.wav"), 1.0f, G->TRUE_);
 			// if(kind == CONTENT_LAVA)
 		}
 	}

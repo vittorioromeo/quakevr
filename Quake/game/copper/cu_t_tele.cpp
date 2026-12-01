@@ -129,8 +129,7 @@ void cu_teleport_flasher ()
 	// cu_teleport_flash();
 	qc::cu_teleport_flash ();
 	// remove(self);
-	I(OFS_PARM0) = G->self.ofs ();
-	QCPP_BUILTIN(803442, 1, 14); // remove
+	bi::remove (G->self);
 	// }
 }
 
@@ -228,14 +227,14 @@ void cu_teleport_exit_limbo (Ent cu_client)
 		// cu_client.modelindex = cu_modelindex_eyes;
 		cu_client.set (&qfields::modelindex, G->cu_modelindex_eyes);
 		// cu_client.model = "progs/eyes.mdl";
-		cu_client.set (&qfields::model, game::Str (QSTR(56552, "progs/eyes.mdl")));
+		cu_client.set (&qfields::model, QSTRS(56552, "progs/eyes.mdl"));
 		// }
 		return;
 	}
 	// cu_client.modelindex = cu_modelindex_player;
 	cu_client.set (&qfields::modelindex, G->cu_modelindex_player);
 	// cu_client.model = "progs/player.mdl";
-	cu_client.set (&qfields::model, game::Str (QSTR(55482, "progs/player.mdl")));
+	cu_client.set (&qfields::model, QSTRS(55482, "progs/player.mdl"));
 	// }
 }
 
@@ -618,7 +617,7 @@ void cu_spawn_tpush (Ent cu_spot, Ent cu_pusher)
 	// cu_p = spawn();
 	cu_p = bi::spawn ().ofs ();
 	// cu_p.classname = "telepush";
-	Ent (cu_p).set (&qfields::classname, game::Str (QSTR(75947, "telepush")));
+	Ent (cu_p).set (&qfields::classname, QSTRS(75947, "telepush"));
 	// cu_p.movetype = cu_MOVETYPE_NONE;
 	Ent (cu_p).set (&qfields::movetype, 0.0f);
 	// cu_p.solid = cu_SOLID_TRIGGER;
@@ -685,7 +684,7 @@ void cu_tdeath_touch ()
 		if (t0)
 		{
 			// self.classname = "teledeath2";
-			game::self ().set (&qfields::classname, game::Str (QSTR(56630, "teledeath2")));
+			game::self ().set (&qfields::classname, QSTRS(56630, "teledeath2"));
 		}
 		// if (self.owner.classname != "player")
 		if (QI(QCPP_SNE(E(E(G->self)->owner)->classname, QSTR(53483, "player"))))
@@ -716,7 +715,7 @@ int cu_spawn_tdeath (glm::vec3 cu_org, Ent cu_death_owner)
 	// cu_death = spawn();
 	cu_death = bi::spawn ().ofs ();
 	// cu_death.classname = "teledeath";
-	Ent (cu_death).set (&qfields::classname, game::Str (QSTR(56628, "teledeath")));
+	Ent (cu_death).set (&qfields::classname, QSTRS(56628, "teledeath"));
 	// cu_death.movetype = cu_MOVETYPE_NONE;
 	Ent (cu_death).set (&qfields::movetype, 0.0f);
 	// cu_death.solid = cu_SOLID_TRIGGER;
@@ -1247,7 +1246,7 @@ void cu_trigger_teleport_setup ()
 	if (!QI((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_)))
 	{
 		// cu_precache_sound_safe ("ambience/hum1.wav");
-		qc::cu_precache_sound_safe(Str (QSTR(56864, "ambience/hum1.wav")));
+		qc::cu_precache_sound_safe(QSTRS(56864, "ambience/hum1.wav"));
 		// if (!(self.spawnflags & cu_TELEPORT_TRIGGER_FIRST))
 		if (!QI((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)))
 		{

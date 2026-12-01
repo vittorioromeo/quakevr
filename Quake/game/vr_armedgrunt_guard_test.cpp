@@ -110,7 +110,7 @@ void VR_AGGD_Frame ()
 	if (t0 || QF(t1))
 	{
 		// VR_AGT_Check("fists' guard: its enforcer gone", FALSE);
-		qc::VR_AGT_Check(game::Str (QSTR(75258, "fists' guard: its enforcer gone")), G->cVR_OffHand);
+		qc::VR_AGT_Check(QSTRS(75258, "fists' guard: its enforcer gone"), G->cVR_OffHand);
 		// VR_AGGD_End(FALSE);
 		qc::VR_AGGD_End(G->cVR_OffHand);
 		// return;
@@ -201,7 +201,7 @@ void VR_AGGD_Frame ()
 		if ((G->time - G->vr_aggd_at) > 10.0f)
 		{
 			// VR_AGT_Check("fists' guard: timed out (the studio's view never still)", FALSE);
-			qc::VR_AGT_Check(game::Str (QSTR(75260, "fists' guard: timed out (the studio's view never still)")), G->cVR_OffHand);
+			qc::VR_AGT_Check(QSTRS(75260, "fists' guard: timed out (the studio's view never still)"), G->cVR_OffHand);
 			// VR_AGGD_End(FALSE);
 			qc::VR_AGGD_End(G->cVR_OffHand);
 		}

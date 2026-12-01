@@ -80,7 +80,7 @@ void VR_FlatKeysTest_Frame ()
 		// entity g = spawn();
 		g_ = bi::spawn ().ofs ();
 		// g.classname = "vr_test_gib";
-		Ent (g_).set (&qfields::classname, game::Str (QSTR(60501, "vr_test_gib")));
+		Ent (g_).set (&qfields::classname, QSTRS(60501, "vr_test_gib"));
 		// setmodel(g, "progs/gib2.mdl");
 		bi::setmodel (Ent (g_), QSTRS(53703, "progs/gib2.mdl"));
 		// g.movetype = MOVETYPE_BOUNCE;

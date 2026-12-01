@@ -528,7 +528,7 @@ void VR_Melee_Whoosh (float xHand, Ent b)
 	// VR_Motion_Event("stroke", VR_Melee_Category(kind, b.mh_thing), xHand, vlen(b.mh_vfar), b.mh_far, world, "");
 	t0 = QF (qc::VR_Melee_Category(kind, E(b)->mh_thing));
 	F(OFS_RETURN) = qbi::vlen(E(b)->mh_vfar);
-	qc::VR_Motion_Event(Str (QSTR(54518, "stroke")), Str (QI(t0)), xHand, F(OFS_RETURN), E(b)->mh_far, G->world, Str (QSTR(53425, "")));
+	qc::VR_Motion_Event(QSTRS(54518, "stroke"), Str (QI(t0)), xHand, F(OFS_RETURN), E(b)->mh_far, G->world, QSTRS(53425, ""));
 	// if(!slap && b.mh_thing == VR_MTHING_GUN && b.mh_vfar_z < -0.6 * vlen(b.mh_vfar))
 	t0 = !slap;
 	if (QI(t0))
@@ -752,7 +752,7 @@ float VR_Stamina_Parry (Ent p, float hand, float twoHanded)
 	if ((warn > 0.0f) && knocked)
 	{
 		// sound(self, CHAN_AUTO, "player/gasp1.wav", warn, ATTN_NORM);
-		qc::sound(G->self, G->cVR_OffHand, Str (QSTR(54521, "player/gasp1.wav")), warn, G->TRUE_);
+		qc::sound(G->self, G->cVR_OffHand, QSTRS(54521, "player/gasp1.wav"), warn, G->TRUE_);
 		// haptic(hand, 0.0, 0.5, 30, warn);
 		bi::haptic (hand, 0.0f, 0.5f, 30.0f, warn);
 		// else if(warn > 0 && low)
@@ -760,7 +760,7 @@ float VR_Stamina_Parry (Ent p, float hand, float twoHanded)
 	else if ((warn > 0.0f) && low)
 	{
 		// sound(self, CHAN_AUTO, "player/gasp2.wav", 0.8 * warn, ATTN_NORM);
-		qc::sound(G->self, G->cVR_OffHand, Str (QSTR(54522, "player/gasp2.wav")), 0.800000012f * warn, G->TRUE_);
+		qc::sound(G->self, G->cVR_OffHand, QSTRS(54522, "player/gasp2.wav"), 0.800000012f * warn, G->TRUE_);
 		// haptic(hand, 0.32, 0.18, 30, 0.8 * warn);
 		bi::haptic (hand, 0.319999993f, 0.180000007f, 30.0f, 0.800000012f * warn);
 	}
@@ -879,7 +879,7 @@ float VR_Stamina_Effort (float xCost, Str xWhat)
 	if (((warn > 0.0f) && isLow) && (!wasLow))
 	{
 		// sound(self, CHAN_AUTO, "player/gasp2.wav", 0.8 * warn, ATTN_NORM); // (the hand feels the blow's own buzz)
-		qc::sound(G->self, G->cVR_OffHand, Str (QSTR(54522, "player/gasp2.wav")), 0.800000012f * warn, G->TRUE_);
+		qc::sound(G->self, G->cVR_OffHand, QSTRS(54522, "player/gasp2.wav"), 0.800000012f * warn, G->TRUE_);
 	}
 	// string state = "";
 	state = QSTR(53425, "");
@@ -1142,7 +1142,7 @@ void VR_Counter_Open (Ent p, float hand)
 		{
 			ternary = G->cVR_OffHand;
 		}
-		qc::sound(p, ternary, Str (QSTR(54537, "vr/counter_open.wav")), volume, G->TRUE_);
+		qc::sound(p, ternary, QSTRS(54537, "vr/counter_open.wav"), volume, G->TRUE_);
 	}
 	// dprint(sprintf("counter: open for %.2f s (%s)\n", window, hand < 0 ? "crossed arms" : sprintf("hand %g", hand)));
 	if (hand < 0.0f)
@@ -1194,7 +1194,7 @@ float VR_Counter_Use (Str xWhat, Ent xOn)
 	if (volume > 0.0f)
 	{
 		// sound(self, CHAN_AUTO, "vr/counter.wav", volume, ATTN_NORM);
-		qc::sound(G->self, G->cVR_OffHand, Str (QSTR(54542, "vr/counter.wav")), volume, G->TRUE_);
+		qc::sound(G->self, G->cVR_OffHand, QSTRS(54542, "vr/counter.wav"), volume, G->TRUE_);
 	}
 	// return mult;
 	return mult;
@@ -1837,7 +1837,7 @@ void VR_Bash_Hit (Ent e, glm::vec3 xAt, glm::vec3 xForward, float xKind, float x
 	if (t0 && (dmg > 0.0f))
 	{
 		// VR_QuadSound(self, "a bash or shove hurt");
-		qc::VR_QuadSound(G->self, Str (QSTR(54546, "a bash or shove hurt")));
+		qc::VR_QuadSound(G->self, QSTRS(54546, "a bash or shove hurt"));
 	}
 	// VR_Hit_End();
 	qc::VR_Hit_End();
@@ -2347,7 +2347,7 @@ void VR_Bash_Deflect (glm::vec3 xForward)
 				// vector pushDir = VR_Bash_Direction(onHand, onT, pushVel, xForward);
 				pushDir = qc::VR_Bash_Direction(onHand, onT, pushVel, xForward);
 				// VR_Deflect_Send(e, pushDir * batSpeed, self.vr_bashdef_hand, "bash");
-				qc::VR_Deflect_Send(Ent (e), pushDir * batSpeed, self->vr_bashdef_hand, Str (QSTR(54549, "bash")));
+				qc::VR_Deflect_Send(Ent (e), pushDir * batSpeed, self->vr_bashdef_hand, QSTRS(54549, "bash"));
 			}
 			// e = e.chain;
 		}
@@ -2748,7 +2748,7 @@ void VR_Bash ()
 			{
 				ternary_77514 = QSTR(53425, "");
 			}
-			qc::VR_Motion_Event(Str (QSTR(54573, "stance")), Str (QSTR(54574, "weapon")), h, 0.0f, v4, G->world, Str (ternary_77514));
+			qc::VR_Motion_Event(QSTRS(54573, "stance"), QSTRS(54574, "weapon"), h, 0.0f, v4, G->world, Str (ternary_77514));
 		}
 		// if(stance && cvar_hget(cvarh_developer) >= 2 && VR_Bash_PushVel(b) * pfwd > speed * 0.5)
 		t10 = stance != 0.0f;
@@ -2901,9 +2901,9 @@ void VR_Bash ()
 			// self.vr_arms_since = 0;
 			self.set (&qfields::vr_arms_since, 0.0f);
 			// VR_Melee_Event("stance arms, hand -1");
-			qc::VR_Melee_Event(Str (QSTR(54577, "stance arms, hand -1")));
+			qc::VR_Melee_Event(QSTRS(54577, "stance arms, hand -1"));
 			// VR_Motion_Event("stance", "arms", -1, 0, VRGetHandPos(cVR_MainHand), world, "");
-			qc::VR_Motion_Event(Str (QSTR(54573, "stance")), Str (QSTR(53816, "arms")), -1.0f, 0.0f, (self->handpos * 1.0f) + (self->offhandpos * 0.0f), G->world, Str (QSTR(53425, "")));
+			qc::VR_Motion_Event(QSTRS(54573, "stance"), QSTRS(53816, "arms"), -1.0f, 0.0f, (self->handpos * 1.0f) + (self->offhandpos * 0.0f), G->world, QSTRS(53425, ""));
 		}
 		// if(readyHand < 0)
 	}
@@ -3066,7 +3066,7 @@ void VR_Bash ()
 		{
 			ternary_77529 = QSTR(54525, "one hand");
 		}
-		qc::VR_Motion_Event(Str (QSTR(54578, "push")), Str (ternary_77527), ternary_77528, 0.0f, v10, G->world, Str (ternary_77529));
+		qc::VR_Motion_Event(QSTRS(54578, "push"), Str (ternary_77527), ternary_77528, 0.0f, v10, G->world, Str (ternary_77529));
 	}
 	// self.vr_motion_pushseen = VR_PlayerTime();
 	F(OFS_RETURN) = qc::VR_PlayerTime();
@@ -3211,7 +3211,7 @@ void VR_FlatBlow_PayShare (float xBoth, float xShare)
 	}
 	cost = cost * xShare;
 	kickReport.missPaid = cost;
-	qc::VR_Stamina_Effort(cost, Str (QSTR(54550, "shove")));
+	qc::VR_Stamina_Effort(cost, QSTRS(54550, "shove"));
 }
 
 // kickhit (his words 2026-12-01: "Kicking against geometry ... should ... hit it like a melee attack (impact sound,
@@ -3228,7 +3228,7 @@ void VR_FlatKick_Strike (int xEnt, glm::vec3 xAt, glm::vec3 xNormal, glm::vec3 x
 	{
 		Ent (xEnt).set (&qfields::axhitme, 1.0f);
 		qc::VR_HitBloodSplash(Ent (xEnt), org, xDmg);
-		const int snd = qc::VR_Melee_HitSoundOn(Ent (xEnt), Str (QSTR(53746, "fisthit.wav")), G->cVR_OffHand);
+		const int snd = qc::VR_Melee_HitSoundOn(Ent (xEnt), QSTRS(53746, "fisthit.wav"), G->cVR_OffHand);
 		qc::VR_SoundVaried(G->self, chan, Str (snd), 1.0f, G->TRUE_);
 		qc::VR_Blunt_HitLayer(G->self, chan, Ent (xEnt));
 		qvr::flatkick::gameReport ().struckSound++;
@@ -3242,7 +3242,7 @@ void VR_FlatKick_Strike (int xEnt, glm::vec3 xAt, glm::vec3 xNormal, glm::vec3 x
 		const float size = qbi::min_(999.0f, qbi::max_(1.0f, qbi::rint(xDmg * 4.0f)));
 		bi::particle2 (xAt + (xNormal * 2.0f), xFwd * 7.0f, G->QVR_DECAL_MELEEMARK_, size);
 	}
-	const int snd = qc::VR_Melee_HitSoundOn(Ent (xEnt), Str (QSTR(53746, "fisthit.wav")), G->cVR_OffHand);
+	const int snd = qc::VR_Melee_HitSoundOn(Ent (xEnt), QSTRS(53746, "fisthit.wav"), G->cVR_OffHand);
 	qc::VR_SoundVaried(G->self, chan, Str (snd), 1.0f, G->TRUE_);
 	qc::VR_Blunt_HitLayer(G->self, chan, Ent (xEnt));
 	qc::BroadcastGunshotEffect(org);
@@ -3395,7 +3395,7 @@ void VR_FlatShove (float xHand, float xBoth)
 	// self.vr_blow_time = time; // (bullet time's screen tap: vr_bullettime_tap_blow_quiet)
 	self.set (&qfields::vr_blow_time, G->time);
 	// VR_Motion_Event("push", "shove", xHand, 0, at, world, "flatscreen");
-	qc::VR_Motion_Event(Str (QSTR(54578, "push")), Str (QSTR(54550, "shove")), xHand, 0.0f, at, G->world, Str (QSTR(54581, "flatscreen")));
+	qc::VR_Motion_Event(QSTRS(54578, "push"), QSTRS(54550, "shove"), xHand, 0.0f, at, G->world, QSTRS(54581, "flatscreen"));
 	// VR_Bash_Land(xHand, xBoth, FALSE, hits, at, fwd, (xBoth ? 1 : VR_BASH_ONE_DAMAGE) * max(0, cvar_hget(cvarh_vr_flat_shove_damage)),
 	if (xBoth != 0.0f)
 	{
@@ -3565,7 +3565,7 @@ void VR_FlatBash (float xHand)
 	{
 		ternary = xHand;
 	}
-	qc::VR_Motion_Event(Str (QSTR(54578, "push")), Str (QSTR(54549, "bash")), ternary, 0.0f, (self->handpos * float(xHand != G->cVR_OffHand)) + (self->offhandpos * float(xHand == G->cVR_OffHand)), G->world, Str (QSTR(54581, "flatscreen")));
+	qc::VR_Motion_Event(QSTRS(54578, "push"), QSTRS(54549, "bash"), ternary, 0.0f, (self->handpos * float(xHand != G->cVR_OffHand)) + (self->offhandpos * float(xHand == G->cVR_OffHand)), G->world, QSTRS(54581, "flatscreen"));
 	// float swv = clamp(cvar_hget(cvarh_vr_flat_shove_swish), 0, 1);
 	swv = qc::clamp(qbi::cvar_hget(G->cvarh_vr_flat_shove_swish), 0.0f, 1.0f);
 	// if(swv > 0)

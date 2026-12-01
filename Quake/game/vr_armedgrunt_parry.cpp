@@ -123,14 +123,14 @@ float VR_AGPar_Able (Ent g_, Ent by)
 	float t0;
 	glm::vec3 d;
 	// vr_agpar_why = "";
-	G->vr_agpar_why = game::Str (QSTR(53425, ""));
+	G->vr_agpar_why = QSTRS(53425, "");
 	// if(!VR_AGPar_Guards(g) || g.health <= 0 || g.vr_ag_tug_pl || g.vr_ag_took_at > 0)
 	t0 = !qc::VR_AGPar_Guards(g_) || E(g_)->health <= 0.0f;
 	t2 = E(g_)->vr_ag_tug_pl.bits ();
 	if ((t0 || t2) || E(g_)->vr_ag_took_at > 0.0f)
 	{
 		// vr_agpar_why = "no weapon in hand";
-		G->vr_agpar_why = game::Str (QSTR(71900, "no weapon in hand"));
+		G->vr_agpar_why = QSTRS(71900, "no weapon in hand");
 		// return FALSE;
 		return 0.0f;
 	}
@@ -145,7 +145,7 @@ float VR_AGPar_Able (Ent g_, Ent by)
 	if ((t0 || F(OFS_RETURN)) || E(g_)->vr_parry_stagger_until > G->time)
 	{
 		// vr_agpar_why = "staggered or down";
-		G->vr_agpar_why = game::Str (QSTR(71901, "staggered or down"));
+		G->vr_agpar_why = QSTRS(71901, "staggered or down");
 		// return FALSE;
 		return 0.0f;
 	}
@@ -153,7 +153,7 @@ float VR_AGPar_Able (Ent g_, Ent by)
 	if (E(g_)->pain_finished > G->time)
 	{
 		// vr_agpar_why = "in pain";
-		G->vr_agpar_why = game::Str (QSTR(71902, "in pain"));
+		G->vr_agpar_why = QSTRS(71902, "in pain");
 		// return FALSE;
 		return 0.0f;
 	}
@@ -162,7 +162,7 @@ float VR_AGPar_Able (Ent g_, Ent by)
 	if (QI(t0))
 	{
 		// vr_agpar_why = "swinging itself";
-		G->vr_agpar_why = game::Str (QSTR(71903, "swinging itself"));
+		G->vr_agpar_why = QSTRS(71903, "swinging itself");
 		// return FALSE;
 		return 0.0f;
 	}
@@ -170,7 +170,7 @@ float VR_AGPar_Able (Ent g_, Ent by)
 	if (E(g_)->vr_agg_state == 3.0f)
 	{
 		// vr_agpar_why = "its guard dropped (recovering)";
-		G->vr_agpar_why = game::Str (QSTR(71904, "its guard dropped (recovering)"));
+		G->vr_agpar_why = QSTRS(71904, "its guard dropped (recovering)");
 		// return FALSE;
 		return 0.0f;
 	}
@@ -178,7 +178,7 @@ float VR_AGPar_Able (Ent g_, Ent by)
 	if (E(g_)->enemy != by && E(by)->enemy != g_)
 	{
 		// vr_agpar_why = "unaware of it";
-		G->vr_agpar_why = game::Str (QSTR(71905, "unaware of it"));
+		G->vr_agpar_why = QSTRS(71905, "unaware of it");
 		// return FALSE;
 		return 0.0f;
 	}
@@ -196,7 +196,7 @@ float VR_AGPar_Able (Ent g_, Ent by)
 		if (qdot(qbi::normalize(d), G->v_forward) < 0.342020154f)
 		{
 			// vr_agpar_why = "from behind";
-			G->vr_agpar_why = game::Str (QSTR(71907, "from behind"));
+			G->vr_agpar_why = QSTRS(71907, "from behind");
 			// return FALSE;
 			return 0.0f;
 		}
@@ -386,7 +386,7 @@ float VR_AGPar_PlayerMeets (Ent g_, Ent pl, float h, glm::vec3 bodyAt)
 	if (t > (tb + 0.25f))
 	{
 		// vr_agpar_why = "its body met first";
-		G->vr_agpar_why = game::Str (QSTR(71908, "its body met first"));
+		G->vr_agpar_why = QSTRS(71908, "its body met first");
 		// return -1;
 		return -1.0f;
 	}
@@ -523,9 +523,9 @@ float VR_AGPar_Parried (Ent g_, Ent by, float h, float damage)
 	// vr_agpar_n = vr_agpar_n + 1;
 	G->vr_agpar_n = G->vr_agpar_n + 1.0f;
 	// sound(g, CHAN_AUTO, "vr/parry.wav", 1, ATTN_NORM);
-	qc::sound(g_, G->cVR_OffHand, game::Str (QSTR(53825, "vr/parry.wav")), 1.0f, G->TRUE_);
+	qc::sound(g_, G->cVR_OffHand, QSTRS(53825, "vr/parry.wav"), 1.0f, G->TRUE_);
 	// VR_SoundVaried(g, CHAN_AUTO, "player/axhit2.wav", 0.35, ATTN_NORM);
-	qc::VR_SoundVaried(g_, G->cVR_OffHand, game::Str (QSTR(53747, "player/axhit2.wav")), 0.349999994f, G->TRUE_);
+	qc::VR_SoundVaried(g_, G->cVR_OffHand, QSTRS(53747, "player/axhit2.wav"), 0.349999994f, G->TRUE_);
 	// particle2(vr_agpar_x + away * 2, (away + '0 0 0.5') * 80, QVR_PARTICLE_PRESET_SPARKS, 24);
 	bi::particle2 (G->vr_agpar_x + (away * 2.0f), (away + glm::vec3(0.0f, 0.0f, 0.5f)) * 80.0f, G->AID_LAVA_NAILS_, 24.0f);
 	// if((by.flags & FL_CLIENT) && h >= 0)
@@ -609,12 +609,12 @@ float VR_AGPar_Parried (Ent g_, Ent by, float h, float damage)
 			qc::VR_AG_Swap(g_);
 		}
 		// VR_AG_DisarmBy(g, by, away * -1, 140, "parried until its strength gave out");
-		qc::VR_AG_DisarmBy(g_, by, away * -1.0f, 140.0f, game::Str (QSTR(71911, "parried until its strength gave out")));
+		qc::VR_AG_DisarmBy(g_, by, away * -1.0f, 140.0f, QSTRS(71911, "parried until its strength gave out"));
 		// if(vr_dv_on)
 		if (G->vr_dv_on != 0.0f)
 		{
 			// VR_DV_Mark(g, vr_agpar_x, VR_DV_DISARM, "parried: its strength gave out");
-			qc::VR_DV_Mark(g_, G->vr_agpar_x, qk::VR_DV_DISARM, game::Str (QSTR(71912, "parried: its strength gave out")));
+			qc::VR_DV_Mark(g_, G->vr_agpar_x, qk::VR_DV_DISARM, QSTRS(71912, "parried: its strength gave out"));
 		}
 		// else if(vr_dv_on)
 	}
@@ -1263,9 +1263,9 @@ float VR_AG_BlowOnWeapon (Ent g_, Ent pl, float h, glm::vec3 bodyAt)
 	int p, q, where, ternary, why;
 	glm::vec3 x;
 	// vr_ag_strike_why = "";
-	G->vr_ag_strike_why = game::Str (QSTR(53425, ""));
+	G->vr_ag_strike_why = QSTRS(53425, "");
 	// vr_agbc_why = "";
-	G->vr_agbc_why = game::Str (QSTR(53425, ""));
+	G->vr_agbc_why = QSTRS(53425, "");
 	// if(!cvar_hget(cvarh_vr_agrunt_disarm) || !g.vr_ag_prop || g.vr_ag_tug_pl ||
 	t0 = !qbi::cvar_hget(G->cvarh_vr_agrunt_disarm);
 	if (!QI(t0))
@@ -1403,7 +1403,7 @@ float VR_AG_BlowOnWeapon (Ent g_, Ent pl, float h, glm::vec3 bodyAt)
 	if (t0 && QF(t1))
 	{
 		// vr_ag_strike_why = "its body met first";
-		G->vr_ag_strike_why = game::Str (QSTR(71908, "its body met first"));
+		G->vr_ag_strike_why = QSTRS(71908, "its body met first");
 		// VR_AGPar_SweepAt(vr_ag_sw_a0, vr_ag_sw_a1, vr_ag_sw_b0, vr_ag_sw_b1, bodyAt)));
 		F(OFS_RETURN) = qc::VR_AGPar_SweepAt(G->vr_ag_sw_a0, G->vr_ag_sw_a1, G->vr_ag_sw_b0, G->vr_ag_sw_b1, bodyAt);
 		qc::VR_AG_Log(game::Str (QI(bi::sprintf (QSTRS(71925, "strike: none (hand %g): its body met first (weapon at %.2f o..."), h, t, F(OFS_RETURN)).bits ())));
@@ -1756,7 +1756,7 @@ float VR_AGPar_Blow (Ent targ, Ent inflictor, Ent attacker, float damage)
 	// vr_agpar_now = FALSE;
 	G->vr_agpar_now = G->cVR_OffHand;
 	// vr_agpar_why = "";
-	G->vr_agpar_why = game::Str (QSTR(53425, ""));
+	G->vr_agpar_why = QSTRS(53425, "");
 	// if(!targ.vr_ag || !targ.vr_ag_prop || targ == attacker || damage <= 0 || !cvar_hget(cvarh_vr_agrunt_parry) ||
 	t0 = !E(targ)->vr_ag;
 	if (!QI(t0))
@@ -1864,7 +1864,7 @@ float VR_AGPar_Blow (Ent targ, Ent inflictor, Ent attacker, float damage)
 		if (QCPP_SEQ(G->vr_agpar_why, QSTR(53425, "")))
 		{
 			// vr_agpar_why = "missed its weapon";
-			G->vr_agpar_why = game::Str (QSTR(71943, "missed its weapon"));
+			G->vr_agpar_why = QSTRS(71943, "missed its weapon");
 		}
 		// VR_AG_Log(sprintf("parry: none: your blow %s", vr_agpar_why));
 		qc::VR_AG_Log(game::Str (QI(bi::sprintf (QSTRS(71944, "parry: none: your blow %s"), G->vr_agpar_why).bits ())));
@@ -1895,7 +1895,7 @@ float VR_AGPar_Blow (Ent targ, Ent inflictor, Ent attacker, float damage)
 		t0 = qc::VR_AGPar_MonsterMeets(targ, attacker);
 		if (QI(t0)) goto s673335;
 		// vr_agpar_why = "missed its weapon";
-		G->vr_agpar_why = game::Str (QSTR(71943, "missed its weapon"));
+		G->vr_agpar_why = QSTRS(71943, "missed its weapon");
 		// VR_AG_Log(sprintf("parry: none: %s's blow missed its weapon", attacker.classname));
 		qc::VR_AG_Log(game::Str (QI(bi::sprintf (QSTRS(71945, "parry: none: %s's blow missed its weapon"), E(attacker)->classname.bits ()).bits ())));
 		// return damage;

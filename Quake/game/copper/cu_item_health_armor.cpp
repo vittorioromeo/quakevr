@@ -81,11 +81,11 @@ void cu_health_touch ()
 			if (QI(t0))
 			{
 				// sprint(cu_pl, "You were restored by ");
-				qc::sprint(Ent (cu_pl), game::Str (QSTR(75727, "You were restored by ")));
+				qc::sprint(Ent (cu_pl), QSTRS(75727, "You were restored by "));
 				// sprint(cu_pl, other.netname);
 				qc::sprint(Ent (cu_pl), game::Str (QI(E(G->other)->netname.bits ())));
 				// sprint(cu_pl, "'s Megahealth\n");
-				qc::sprint(Ent (cu_pl), game::Str (QSTR(75728, "'s Megahealth\n")));
+				qc::sprint(Ent (cu_pl), QSTRS(75728, "'s Megahealth\n"));
 				// sound(cu_pl, cu_CHAN_ITEM, self.noise, 1, cu_ATTN_NORM);
 				qc::sound(Ent (cu_pl), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, self->noise, 1.0f, G->TRUE_);
 			}
@@ -110,14 +110,14 @@ void cu_item_health_go ()
 	// self.touch = cu_health_touch;
 	self.set (&qfields::touch, G->cu_health_touch);
 	// self.cu_type = "health";
-	self.set (&qfields::cu_type, game::Str (QSTR(58767, "health")));
+	self.set (&qfields::cu_type, QSTRS(58767, "health"));
 	// if (self.spawnflags & cu_ITEM_HEALTH_ROTTEN)
 	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// setmodel(self, "progs/m_h15.mdl");
 		bi::setmodel (G->self, QSTRS(75729, "progs/m_h15.mdl"));
 		// self.noise = "items/r_item1.wav";
-		self.set (&qfields::noise, game::Str (QSTR(53884, "items/r_item1.wav")));
+		self.set (&qfields::noise, QSTRS(53884, "items/r_item1.wav"));
 		// self.healamount = 15;
 		self.set (&qfields::healamount, 15.0f);
 		// else if (self.spawnflags & cu_ITEM_HEALTH_MEGA)
@@ -127,7 +127,7 @@ void cu_item_health_go ()
 		// setmodel(self, "progs/m_h100.mdl");
 		bi::setmodel (G->self, QSTRS(75730, "progs/m_h100.mdl"));
 		// self.noise = "items/r_item2.wav";
-		self.set (&qfields::noise, game::Str (QSTR(53889, "items/r_item2.wav")));
+		self.set (&qfields::noise, QSTRS(53889, "items/r_item2.wav"));
 		// self.healamount = 100;
 		self.set (&qfields::healamount, 100.0f);
 		// else
@@ -137,7 +137,7 @@ void cu_item_health_go ()
 	{
 		bi::setmodel (G->self, QSTRS(75731, "progs/m_h25.mdl"));
 		// self.noise = "items/health1.wav";
-		self.set (&qfields::noise, game::Str (QSTR(53894, "items/health1.wav")));
+		self.set (&qfields::noise, QSTRS(53894, "items/health1.wav"));
 		// self.healamount = 25;
 		self.set (&qfields::healamount, 25.0f);
 		// setsize (self, '0 0 0', '32 32 56');
@@ -194,25 +194,25 @@ void cu_item_health ()
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// cu_precache_model_safe("progs/m_h100.mdl");
-		qc::cu_precache_model_safe(game::Str (QSTR(75730, "progs/m_h100.mdl")));
+		qc::cu_precache_model_safe(QSTRS(75730, "progs/m_h100.mdl"));
 		// cu_precache_sound_safe("items/r_item2.wav");
-		qc::cu_precache_sound_safe(game::Str (QSTR(53889, "items/r_item2.wav")));
+		qc::cu_precache_sound_safe(QSTRS(53889, "items/r_item2.wav"));
 		// else if (self.spawnflags & cu_ITEM_HEALTH_ROTTEN)
 	}
 	else if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// cu_precache_model_safe("progs/m_h15.mdl");
-		qc::cu_precache_model_safe(game::Str (QSTR(75729, "progs/m_h15.mdl")));
+		qc::cu_precache_model_safe(QSTRS(75729, "progs/m_h15.mdl"));
 		// cu_precache_sound_safe("items/r_item1.wav");
-		qc::cu_precache_sound_safe(game::Str (QSTR(53884, "items/r_item1.wav")));
+		qc::cu_precache_sound_safe(QSTRS(53884, "items/r_item1.wav"));
 		// else
 		// cu_precache_model_safe("progs/m_h25.mdl");
 	}
 	else
 	{
-		qc::cu_precache_model_safe(game::Str (QSTR(75731, "progs/m_h25.mdl")));
+		qc::cu_precache_model_safe(QSTRS(75731, "progs/m_h25.mdl"));
 		// cu_precache_sound_safe("items/health1.wav");
-		qc::cu_precache_sound_safe(game::Str (QSTR(53894, "items/health1.wav")));
+		qc::cu_precache_sound_safe(QSTRS(53894, "items/health1.wav"));
 		// cu_item_health_go();
 	}
 	qc::cu_item_health_go();
@@ -409,11 +409,11 @@ void cu_armor_touch ()
 		return;
 	}
 	// sound(other, cu_CHAN_ITEM, "items/armor1.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, game::Str (QSTR(53900, "items/armor1.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTRS(53900, "items/armor1.wav"), 1.0f, G->TRUE_);
 	// sprint(other, "You got armor\n");
-	qc::sprint(G->other, game::Str (QSTR(53899, "You got armor\n")));
+	qc::sprint(G->other, QSTRS(53899, "You got armor\n"));
 	// stuffcmd (other, "bf\n");
-	qc::stuffcmd(G->other, game::Str (QSTR(53897, "bf\n")));
+	qc::stuffcmd(G->other, QSTRS(53897, "bf\n"));
 	// cu_ItemTouched();
 	qc::cu_ItemTouched();
 	// }
@@ -457,9 +457,9 @@ void cu_StartArmor (float cu_skn, float cu_amt)
 	}
 	self.set (&qfields::touch, G->cu_armor_touch);
 	// self.cu_type = "armor";
-	self.set (&qfields::cu_type, game::Str (QSTR(75732, "armor")));
+	self.set (&qfields::cu_type, QSTRS(75732, "armor"));
 	// cu_precache_model_safe ("progs/armor.mdl");
-	qc::cu_precache_model_safe(game::Str (QSTR(53922, "progs/armor.mdl")));
+	qc::cu_precache_model_safe(QSTRS(53922, "progs/armor.mdl"));
 	// setmodel (self, "progs/armor.mdl");
 	bi::setmodel (G->self, QSTRS(53922, "progs/armor.mdl"));
 	// if (deathmatch == 1 || deathmatch == 3)

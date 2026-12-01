@@ -717,7 +717,7 @@ void MG3_Frame ()
 	// skill = 3;
 	G->skill = 3.0f;
 	// MG_PrintAll("$mg3_selected_bloody_nightmare"); // (centre printed: a broadcast this early may come before the client)
-	qc::MG_PrintAll(game::Str (QSTR(55735, "$mg3_selected_bloody_nightmare")));
+	qc::MG_PrintAll(QSTRS(55735, "$mg3_selected_bloody_nightmare"));
 	// };
 }
 } // namespace qc

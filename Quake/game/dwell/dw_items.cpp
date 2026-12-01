@@ -179,15 +179,15 @@ void dw_powerup_touch ()
 	// VRItemPickupHaptic(other);
 	qc::VRItemPickupHaptic(G->other);
 	// sprint(other, "You got the ");
-	qc::sprint(G->other, Str (QSTR(53930, "You got the ")));
+	qc::sprint(G->other, QSTRS(53930, "You got the "));
 	// sprint(other, self.netname);
 	qc::sprint(G->other, Str (QI(E(G->self)->netname.bits ())));
 	// sprint(other, "\n");
-	qc::sprint(G->other, Str (QSTR(53510, "\n")));
+	qc::sprint(G->other, QSTRS(53510, "\n"));
 	// sound(other, CHAN_VOICE, self.noise, 1, ATTN_NORM);
 	qc::sound(G->other, G->VR_ATT_DAGGER_, Str (QI(E(G->self)->noise.bits ())), 1.0f, G->TRUE_);
 	// stuffcmd(other, "bf\n");
-	qc::stuffcmd(G->other, Str (QSTR(53897, "bf\n")));
+	qc::stuffcmd(G->other, QSTRS(53897, "bf\n"));
 	// if(self.cnt == DW_PW_HASTE) { other.dw_haste_finished = time + 20; }
 	if (E(G->self)->cnt == G->TRUE_)
 	{
@@ -199,7 +199,7 @@ void dw_powerup_touch ()
 		// other.dw_berserk_finished = time + 30;
 		G->other.set (&qfields::dw_berserk_finished, G->time + 30.0f);
 		// sprint(other, "You begin frothing with a berserker's rage...\n");
-		qc::sprint(G->other, Str (QSTR(76155, "You begin frothing with a berserker's rage...\n")));
+		qc::sprint(G->other, QSTRS(76155, "You begin frothing with a berserker's rage...\n"));
 		// else { other.dw_wetsuit_finished = time + 60; }
 	}
 	else
@@ -274,7 +274,7 @@ void dw_item_artifact_haste ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_item_artifact_haste);
 	// void() dw_item_artifact_haste = { dw_powerup("progs/e2/item_haste.mdl", "Haste", "items/haste1.wav", DW_PW_HASTE); };
-	qc::dw_powerup (Str (QSTR(76156, "progs/e2/item_haste.mdl")), Str (QSTR(76157, "Haste")), Str (QSTR(76158, "items/haste1.wav")), G->TRUE_);
+	qc::dw_powerup (QSTRS(76156, "progs/e2/item_haste.mdl"), QSTRS(76157, "Haste"), QSTRS(76158, "items/haste1.wav"), G->TRUE_);
 }
 
 /*dw:QUAKED item_artifact_berserk (0 .5 .8) (-16 -16 -24) (16 16 32)
@@ -286,7 +286,7 @@ void dw_item_artifact_berserk ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_item_artifact_berserk);
 	// void() dw_item_artifact_berserk = { dw_powerup("progs/item_berserk.mdl", "Berserk", "items/axe_powerup.wav", DW_PW_BERSERK); };
-	qc::dw_powerup (Str (QSTR(76159, "progs/item_berserk.mdl")), Str (QSTR(76160, "Berserk")), Str (QSTR(76161, "items/axe_powerup.wav")), G->VR_ATT_DAGGER_);
+	qc::dw_powerup (QSTRS(76159, "progs/item_berserk.mdl"), QSTRS(76160, "Berserk"), QSTRS(76161, "items/axe_powerup.wav"), G->VR_ATT_DAGGER_);
 }
 
 // dwell/dw_items.qc:75
@@ -295,7 +295,7 @@ void dw_item_artifact_wetsuit ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_item_artifact_wetsuit);
 	// void() dw_item_artifact_wetsuit = { dw_powerup("progs/item_diving.mdl", "Wetsuit", "items/wetsuit.wav", DW_PW_WETSUIT); };
-	qc::dw_powerup (Str (QSTR(76162, "progs/item_diving.mdl")), Str (QSTR(62110, "Wetsuit")), Str (QSTR(76163, "items/wetsuit.wav")), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	qc::dw_powerup (QSTRS(76162, "progs/item_diving.mdl"), QSTRS(62110, "Wetsuit"), QSTRS(76163, "items/wetsuit.wav"), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 }
 
 // dwell/dw_items.qc:79
@@ -319,7 +319,7 @@ void dw_powerup_end (float f, float bit, Str what)
 		// sprint(self, what);
 		qc::sprint(G->self, what);
 		// sprint(self, " is wearing off\n");
-		qc::sprint(G->self, Str (QSTR(76164, " is wearing off\n")));
+		qc::sprint(G->self, QSTRS(76164, " is wearing off\n"));
 	}
 	// };
 }
@@ -412,11 +412,11 @@ void DW_PowerupFrame ()
 		return;
 	}
 	// dw_powerup_end(self.dw_haste_finished, DW_PW_HASTE, "Haste");
-	qc::dw_powerup_end(self->dw_haste_finished, G->TRUE_, Str (QSTR(76157, "Haste")));
+	qc::dw_powerup_end(self->dw_haste_finished, G->TRUE_, QSTRS(76157, "Haste"));
 	// dw_powerup_end(self.dw_berserk_finished, DW_PW_BERSERK, "Berserk");
-	qc::dw_powerup_end(self->dw_berserk_finished, G->VR_ATT_DAGGER_, Str (QSTR(76160, "Berserk")));
+	qc::dw_powerup_end(self->dw_berserk_finished, G->VR_ATT_DAGGER_, QSTRS(76160, "Berserk"));
 	// dw_powerup_end(self.dw_wetsuit_finished, DW_PW_WETSUIT, "The Wetsuit");
-	qc::dw_powerup_end(self->dw_wetsuit_finished, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (QSTR(76174, "The Wetsuit")));
+	qc::dw_powerup_end(self->dw_wetsuit_finished, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(76174, "The Wetsuit"));
 	// if(self.dw_haste_finished < time) { self.dw_haste_finished = 0; }
 	if (self->dw_haste_finished < G->time)
 	{
@@ -539,7 +539,7 @@ void dw_weapon (Str mdl, float wid, float xVar, Str nm)
 		return;
 	}
 	// impl_weapon_item("progs/g_shot.mdl", wid);
-	qc::impl_weapon_item(Str (QSTR(53941, "progs/g_shot.mdl")), wid);
+	qc::impl_weapon_item(QSTRS(53941, "progs/g_shot.mdl"), wid);
 	// precache_model(mdl);
 	bi::precache_model (mdl);
 	// setmodel(self, mdl);
@@ -562,7 +562,7 @@ void dw_weapon_quad_shotgun ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_weapon_quad_shotgun);
 	// void() dw_weapon_quad_shotgun = { dw_weapon("progs/g_shot3.mdl", WID_SUPER_SHOTGUN, DW_VAR_ROTARY, "Rotary Shotgun"); };
-	qc::dw_weapon (Str (QSTR(66922, "progs/g_shot3.mdl")), 5.0f, G->TRUE_, Str (QSTR(76175, "Rotary Shotgun")));
+	qc::dw_weapon (QSTRS(66922, "progs/g_shot3.mdl"), 5.0f, G->TRUE_, QSTRS(76175, "Rotary Shotgun"));
 }
 
 /*dw:QUAKED weapon_railgun (0 .5 .8) (-16 -16 0) (16 16 32)
@@ -574,7 +574,7 @@ void dw_weapon_railgun ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_weapon_railgun);
 	// void() dw_weapon_railgun = { dw_weapon("progs/g_rail.mdl", WID_LIGHTNING, DW_VAR_LANCE, "Crystal Lance"); };
-	qc::dw_weapon (Str (QSTR(76176, "progs/g_rail.mdl")), 11.0f, G->VR_ATT_DAGGER_, Str (QSTR(59970, "Crystal Lance")));
+	qc::dw_weapon (QSTRS(76176, "progs/g_rail.mdl"), 11.0f, G->VR_ATT_DAGGER_, QSTRS(59970, "Crystal Lance"));
 }
 
 // dwell/dw_items.qc:167
@@ -590,7 +590,7 @@ void DW_WeaponProp (float xWid, float xVar)
 		return;
 	}
 	// self.classname = "func_weapon_grabbable";
-	self.set (&qfields::classname, game::Str (QSTR(58193, "func_weapon_grabbable")));
+	self.set (&qfields::classname, QSTRS(58193, "func_weapon_grabbable"));
 	// self.weapon = xWid;
 	self.set (&qfields::weapon, xWid);
 	// vr_grab_dwvar = xVar;
@@ -1263,7 +1263,7 @@ float DW_FireVariant (float xHand, int xOutAttackFinished)
 			return G->TRUE_;
 		}
 		// sound(self, VRGetGunChannel(xHand), "weapons/lhit.wav", 1, ATTN_NORM);
-		qc::sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), Str (QSTR(57012, "weapons/lhit.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTRS(57012, "weapons/lhit.wav"), 1.0f, G->TRUE_);
 		// dw_fire_lance(xHand);
 		qc::dw_fire_lance(xHand);
 		// dw_variant_shots++;
@@ -1285,14 +1285,14 @@ float DW_FireVariant (float xHand, int xOutAttackFinished)
 	if (!QI(t2))
 	{
 		// sound(self, VRGetHandChannel(xHand), "gunclick.wav", 1, ATTN_NORM);
-		qc::sound(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), Str (QSTR(54712, "gunclick.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTRS(54712, "gunclick.wav"), 1.0f, G->TRUE_);
 		// *xOutAttackFinished = time + 0.3;
 		QCPP_STOREP(xOutAttackFinished, QI(G->time + 0.300000012f));
 		// return TRUE;
 		return G->TRUE_;
 	}
 	// sound(self, VRGetGunChannel(xHand), "weapons/shotgn2.wav", 1, ATTN_NORM);
-	qc::sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), Str (QSTR(56974, "weapons/shotgn2.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTRS(56974, "weapons/shotgn2.wav"), 1.0f, G->TRUE_);
 	// self.punchangle_x = -2;
 	QSETF(G->self, fld::punchangle_x, 828977, -2.0f);
 	// vr_pellet_damage = 2;

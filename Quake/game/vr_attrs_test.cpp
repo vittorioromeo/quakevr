@@ -821,7 +821,7 @@ void VR_ATL_Frame ()
 		// vr_att_dist = 0;
 		G->vr_att_dist = 0.0f;
 		// VR_AGT_Print("elite lineup: ordinary and elite grunt (rockets), enforcer (lightning), knight and death knight (sword), left to right");
-		qc::VR_AGT_Print(Str (QSTR(73203, "elite lineup: ordinary and elite grunt (rockets), enforcer (...")));
+		qc::VR_AGT_Print(QSTRS(73203, "elite lineup: ordinary and elite grunt (rockets), enforcer (..."));
 	}
 	// vr_atl_frames = vr_atl_frames + 1;
 	G->vr_atl_frames = G->vr_atl_frames + 1.0f;

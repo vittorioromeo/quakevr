@@ -244,7 +244,7 @@ void VR_AI_TestFrame ()
 		{
 			// entity blocker = spawn(); blocker.classname = "portal_ai_blocker";
 			blocker = bi::spawn ().ofs ();
-			Ent (blocker).set (&qfields::classname, game::Str (QSTR(53536, "portal_ai_blocker")));
+			Ent (blocker).set (&qfields::classname, QSTRS(53536, "portal_ai_blocker"));
 			// blocker.solid = SOLID_BBOX; blocker.movetype = MOVETYPE_NONE;
 			Ent (blocker).set (&qfields::solid, G->VR_ATT_DAGGER_);
 			Ent (blocker).set (&qfields::movetype, 0.0f);

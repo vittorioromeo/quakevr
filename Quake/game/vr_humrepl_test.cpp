@@ -355,13 +355,13 @@ void VR_HUM_Test (Ent p)
 	int keep, e, relay, r, off, dg, xb, os, g1, g2, g4, g3, pk, it, w;
 	glm::vec3 hf, hr, at;
 	// VR_Test_BeginFlags("humrepl", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(Str (QSTR(76534, "humrepl")), G->TRUE_);
+	qc::VR_Test_BeginFlags(QSTRS(76534, "humrepl"), G->TRUE_);
 	// if(!AD_Rules())
 	t0 = qc::AD_Rules();
 	if (!QI(t0))
 	{
 		// VR_Test_Check(FALSE, "AD's rules (run in an AD map, or e1m1 in the AD campaign)");
-		qc::VR_Test_Check(G->cVR_OffHand, Str (QSTR(76535, "AD's rules (run in an AD map, or e1m1 in the AD campaign)")));
+		qc::VR_Test_Check(G->cVR_OffHand, QSTRS(76535, "AD's rules (run in an AD map, or e1m1 in the AD campaign)"));
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
 		// return;
@@ -480,13 +480,13 @@ void VR_HUM_Test (Ent p)
 	// entity relay = spawn();
 	relay = bi::spawn ().ofs ();
 	// relay.targetname = "vr_humt_relay";
-	Ent (relay).set (&qfields::targetname, game::Str (QSTR(76544, "vr_humt_relay")));
+	Ent (relay).set (&qfields::targetname, QSTRS(76544, "vr_humt_relay"));
 	// relay.use = VR_HUMT_Used;
 	Ent (relay).set (&qfields::use, G->VR_HUMT_Used);
 	// entity r = VR_HUMT_Spawn(VR_HUM_V_ROCKET, at + hf * 96);
 	r = qc::VR_HUMT_Spawn(G->TRUE_, at + (hf * 96.0f));
 	// r.target = "vr_humt_relay";
-	Ent (r).set (&qfields::target, game::Str (QSTR(76544, "vr_humt_relay")));
+	Ent (r).set (&qfields::target, QSTRS(76544, "vr_humt_relay"));
 	// cvar_set("vr_agrunt_repl_variants", "0");
 	bi::cvar_set (QSTRS(51389, "vr_agrunt_repl_variants"), QSTRS(53525, "0"));
 	// entity off = VR_HUMT_Spawn(VR_HUM_V_PLASMA, at + hf * 160);
@@ -568,7 +568,7 @@ void VR_HUM_Test (Ent p)
 	bi::sprintf (QSTRS(76549, "an enforcer with a nailgun: look %g"), E(g2)->vr_hum_look);
 	qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 	// VR_Test_Check(g1.vr_wp_pack != world, "the rocket grunt wears a pack (its look the engine's from its wearer)");
-	qc::VR_Test_Check(float(E(g1)->vr_wp_pack != G->world), Str (QSTR(76550, "the rocket grunt wears a pack (its look the engine's from it...")));
+	qc::VR_Test_Check(float(E(g1)->vr_wp_pack != G->world), QSTRS(76550, "the rocket grunt wears a pack (its look the engine's from it..."));
 	// entity g4 = spawn();
 	g4 = bi::spawn ().ofs ();
 	// setorigin(g4, at - hf * 120);
@@ -644,7 +644,7 @@ void VR_HUM_Test (Ent p)
 	// entity w = spawn();
 	w = bi::spawn ().ofs ();
 	// w.classname = "vr_humt_wait";
-	Ent (w).set (&qfields::classname, game::Str (QSTR(76554, "vr_humt_wait")));
+	Ent (w).set (&qfields::classname, QSTRS(76554, "vr_humt_wait"));
 	// w.cnt = VR_HUMT_Looks() - 1; // (less the rocket soldier killed first: its corpse keeps its look, but it may be gibbed)
 	t0 = qc::VR_HUMT_Looks() - 1.0f;
 	Ent (w).set (&qfields::cnt, t0);
@@ -1121,7 +1121,7 @@ void VR_HUM_Census ()
 	// entity w = spawn();
 	w = bi::spawn ().ofs ();
 	// w.classname = "vr_humt_census";
-	Ent (w).set (&qfields::classname, game::Str (QSTR(76562, "vr_humt_census")));
+	Ent (w).set (&qfields::classname, QSTRS(76562, "vr_humt_census"));
 	// w.ltime = time + 10;
 	Ent (w).set (&qfields::ltime, G->time + 10.0f);
 	// w.think = VR_HUM_CensusThink;
@@ -1228,7 +1228,7 @@ int VR_HUMO_Prop (Str m, glm::vec3 at, float yaw, float a)
 	// entity e = spawn();
 	e = bi::spawn ().ofs ();
 	// e.classname = "vr_humo_prop";
-	Ent (e).set (&qfields::classname, game::Str (QSTR(76563, "vr_humo_prop")));
+	Ent (e).set (&qfields::classname, QSTRS(76563, "vr_humo_prop"));
 	// e.vr_humo_prop = 1;
 	Ent (e).set (&qfields::vr_humo_prop, 1.0f);
 	// precache_model(m);

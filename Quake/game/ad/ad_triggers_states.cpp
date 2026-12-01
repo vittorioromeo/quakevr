@@ -98,7 +98,7 @@ void ad_trigger_bmodel_sounds ()
 	switch (qcpp_case(self->sounds))
 	{
 	case 1:
-		self.set (&qfields::noise, game::Str (QSTR(56845, "misc/secret.wav")));
+		self.set (&qfields::noise, QSTRS(56845, "misc/secret.wav"));
 		// else if (self.sounds == 2) self.noise = ad_SOUND_TALK;
 		break;
 	case 2:
@@ -106,7 +106,7 @@ void ad_trigger_bmodel_sounds ()
 		// else if (self.sounds == 3) self.noise = "misc/trigger1.wav";
 		break;
 	case 3:
-		self.set (&qfields::noise, game::Str (QSTR(56846, "misc/trigger1.wav")));
+		self.set (&qfields::noise, QSTRS(56846, "misc/trigger1.wav"));
 		// else if (self.sounds == 4) self.noise = ad_SOUND_EMPTY;
 		break;
 	case 4:
@@ -114,7 +114,7 @@ void ad_trigger_bmodel_sounds ()
 		// else if (self.sounds == 6) self.noise = "misc/secret3.wav";
 		break;
 	case 6:
-		self.set (&qfields::noise, game::Str (QSTR(66953, "misc/secret3.wav")));
+		self.set (&qfields::noise, QSTRS(66953, "misc/secret3.wav"));
 		break;
 	}
 	// if (self.noise != "") precache_sound(self.noise);

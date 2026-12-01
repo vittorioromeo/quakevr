@@ -904,7 +904,7 @@ void ad_model_fade ()
 		// self.modelindex = 0; // Make sure no model
 		self.set (&qfields::modelindex, 0.0f);
 		// self.model = "";
-		self.set (&qfields::model, game::Str (QSTR(53425, "")));
+		self.set (&qfields::model, QSTRS(53425, ""));
 		// if (self.height == 0) {
 		if (self->height == 0.0f)
 		{

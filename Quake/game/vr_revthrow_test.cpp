@@ -1111,13 +1111,9 @@ void VR_RT_Begin ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RT_Begin);
 	// VR_Test_BeginFlags("revthrow", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags (game::Str (QSTR(60354, "revthrow")), G->TRUE_);
+	qc::VR_Test_BeginFlags (QSTRS(60354, "revthrow"), G->TRUE_);
 	// vr_eh_home = VR_Player().origin;
-	I(OFS_PARM0) = G->world.ofs ();
-	I(OFS_PARM1) = fld::classname;
-	I(OFS_PARM2) = QSTR(53483, "player");
-	QCPP_BUILTIN(319420, 3, 17); // find
-	G->vr_eh_home = E(I(OFS_RETURN))->origin;
+	G->vr_eh_home = E(bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ())->origin;
 	// vr_rt_keepp = cvar_hget(cvarh_vr_throw_point_rev_pole);
 	F(OFS_PARM0) = G->cvarh_vr_throw_point_rev_pole;
 	QCPP_BUILTIN(319423, 1, 241); // cvar_hget
@@ -1470,7 +1466,7 @@ void VR_RT_Frame ()
 		if (t > 2.0f)
 		{
 			// VR_Test_Check(FALSE, "timed out: the pass's tune never took");
-			qc::VR_Test_Check(G->cVR_OffHand, game::Str (QSTR(60367, "timed out: the pass's tune never took")));
+			qc::VR_Test_Check(G->cVR_OffHand, QSTRS(60367, "timed out: the pass's tune never took"));
 			// VR_Test_Verdict();
 			qc::VR_Test_Verdict();
 			// vr_et_on = 0;
@@ -1492,7 +1488,7 @@ void VR_RT_Frame ()
 		if (G->vr_et_w == G->world)
 		{
 			// VR_Test_Check(FALSE, "the throw made no weapon (the pack not running?)");
-			qc::VR_Test_Check(G->cVR_OffHand, game::Str (QSTR(60368, "the throw made no weapon (the pack not running?)")));
+			qc::VR_Test_Check(G->cVR_OffHand, QSTRS(60368, "the throw made no weapon (the pack not running?)"));
 			// VR_Test_Verdict();
 			qc::VR_Test_Verdict();
 			// vr_et_on = 0;

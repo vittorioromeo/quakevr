@@ -1507,27 +1507,27 @@ int VR_BAT_Spawn (Ent p, float kind, float side, float ahead, float turn)
 	switch (qcpp_case(kind))
 	{
 	case 0:
-		game::self ().set (&qfields::classname, game::Str (QSTR(53519, "monster_dog")));
+		game::self ().set (&qfields::classname, QSTRS(53519, "monster_dog"));
 		qc::monster_dog();
 		// else if(kind == 1) { self.classname = "monster_ogre"; monster_ogre(); }
 		break;
 	case 1:
-		game::self ().set (&qfields::classname, game::Str (QSTR(53624, "monster_ogre")));
+		game::self ().set (&qfields::classname, QSTRS(53624, "monster_ogre"));
 		qc::monster_ogre();
 		// else if(kind == 2) { self.classname = "monster_wizard"; monster_wizard(); }
 		break;
 	case 2:
-		game::self ().set (&qfields::classname, game::Str (QSTR(53633, "monster_wizard")));
+		game::self ().set (&qfields::classname, QSTRS(53633, "monster_wizard"));
 		qc::monster_wizard();
 		// else if(kind == 4) { self.classname = "monster_shambler"; monster_shambler(); } // (no armour: the drawn-shape check's)
 		break;
 	case 4:
-		game::self ().set (&qfields::classname, game::Str (QSTR(53630, "monster_shambler")));
+		game::self ().set (&qfields::classname, QSTRS(53630, "monster_shambler"));
 		qc::monster_shambler();
 		// else { self.classname = "monster_demon1"; monster_demon1(); }
 		break;
 	default:
-		game::self ().set (&qfields::classname, game::Str (QSTR(53520, "monster_demon1")));
+		game::self ().set (&qfields::classname, QSTRS(53520, "monster_demon1"));
 		qc::monster_demon1();
 		// entity g = self;
 		break;
@@ -2322,7 +2322,7 @@ void VR_BAT_Frame (float req)
 	if (req == 15.0f)
 	{
 		// VR_Test_BeginFlags("beastarmour test", VR_TEST_LOUD);
-		qc::VR_Test_BeginFlags(Str (QSTR(58936, "beastarmour test")), G->TRUE_);
+		qc::VR_Test_BeginFlags(QSTRS(58936, "beastarmour test"), G->TRUE_);
 		// vr_bat_busy = TRUE;
 		G->vr_bat_busy = G->TRUE_;
 		// vr_bat_rule = cvar_hget(cvarh_vr_agarmor_rule);
@@ -3200,7 +3200,7 @@ void VR_DLT_Frame (float req)
 	if (req == 21.0f)
 	{
 		// VR_Test_BeginFlags("doglerp test", VR_TEST_LOUD);
-		qc::VR_Test_BeginFlags(Str (QSTR(58975, "doglerp test")), G->TRUE_);
+		qc::VR_Test_BeginFlags(QSTRS(58975, "doglerp test"), G->TRUE_);
 		// vr_dlt_busy = TRUE;
 		G->vr_dlt_busy = G->TRUE_;
 		// vr_dlt_scale0 = cvar_hget(cvarh_vr_timescale);
@@ -3509,7 +3509,7 @@ void VR_ARC_Frame (float req)
 	if (req == 23.0f)
 	{
 		// VR_Test_BeginFlags("armourcost", VR_TEST_LOUD);
-		qc::VR_Test_BeginFlags(Str (QSTR(58990, "armourcost")), G->TRUE_);
+		qc::VR_Test_BeginFlags(QSTRS(58990, "armourcost"), G->TRUE_);
 		// vr_arc_busy = TRUE;
 		G->vr_arc_busy = G->TRUE_;
 		// p.flags = p.flags | FL_NOTARGET | FL_GODMODE;
@@ -4115,7 +4115,7 @@ void VR_TTK_Frame (float req)
 	if (req == 22.0f)
 	{
 		// VR_Test_BeginFlags("armour ttk test", VR_TEST_LOUD);
-		qc::VR_Test_BeginFlags(Str (QSTR(59007, "armour ttk test")), G->TRUE_);
+		qc::VR_Test_BeginFlags(QSTRS(59007, "armour ttk test"), G->TRUE_);
 		// vr_ttk_busy = TRUE;
 		G->vr_ttk_busy = G->TRUE_;
 		// vr_ttk_god = p.flags & (FL_GODMODE | FL_NOTARGET);
@@ -4457,9 +4457,9 @@ void VR_BMP_Frame (float req)
 	if (G->vr_bmp_ogre.bits () && G->vr_bmp_scrag.bits ())
 	{
 		// VR_BMP_Say(vr_bmp_ogre, "ogre");
-		qc::VR_BMP_Say(G->vr_bmp_ogre, Str (QSTR(55674, "ogre")));
+		qc::VR_BMP_Say(G->vr_bmp_ogre, QSTRS(55674, "ogre"));
 		// VR_BMP_Say(vr_bmp_scrag, "scrag");
-		qc::VR_BMP_Say(G->vr_bmp_scrag, Str (QSTR(58996, "scrag")));
+		qc::VR_BMP_Say(G->vr_bmp_scrag, QSTRS(58996, "scrag"));
 	}
 	// };
 }

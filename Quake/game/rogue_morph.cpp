@@ -499,7 +499,7 @@ void morph_stab2 ()
 			return;
 		}
 		// sound(self, CHAN_WEAPON, "enforcer/enfstop.wav", 1, ATTN_STATIC);
-		qc::sound(G->self, G->TRUE_, game::Str (QSTR(55590, "enforcer/enfstop.wav")), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::sound(G->self, G->TRUE_, QSTRS(55590, "enforcer/enfstop.wav"), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// attackDamage = (random() * 10) + 20;
 		t0 = QI(qbi::random() * 10.0f);
 		attackDamage = QF(t0) + 20.0f;
@@ -1352,7 +1352,7 @@ void morph_pain (Ent, float)
 	// self.pain_finished = time + 2;
 	self.set (&qfields::pain_finished, G->time + 2.0f);
 	// sound(self, CHAN_VOICE, "guard/pain1.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(62408, "guard/pain1.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(62408, "guard/pain1.wav"), 1.0f, G->TRUE_);
 	// if(painChoice > 0.6)
 	if (painChoice > 0.600000024f)
 	{
@@ -1560,8 +1560,7 @@ void morph_die21 ()
 	// void() morph_die21 = [ $mfdth21, morph_die21 ]
 	QCPP_STATE(141.0f, G->morph_die21);
 	// remove(self);
-	I(OFS_PARM0) = G->self.ofs ();
-	QCPP_BUILTIN(384575, 1, 14); // remove
+	bi::remove (G->self);
 	// };
 }
 
@@ -1572,7 +1571,7 @@ void morph_die ()
 	const FnFrame frame (fnum::morph_die);
 	const Ent self = game::self ();
 	// sound(self, CHAN_VOICE, "guard/death.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(62409, "guard/death.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(62409, "guard/death.wav"), 1.0f, G->TRUE_);
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.think = morph_die1;
@@ -1591,7 +1590,7 @@ void morph_wake1 ()
 	// void() morph_wake1 = [ $start01, morph_wake2 ]
 	QCPP_STATE(1.0f, G->morph_wake2);
 	// sound(self, CHAN_VOICE, "guard/see1.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(62410, "guard/see1.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(62410, "guard/see1.wav"), 1.0f, G->TRUE_);
 	// if(self.owner)
 	if (self->owner)
 	{
@@ -2049,7 +2048,7 @@ void morph_teleport ()
 	// theChild.mangle = theDest.mangle;
 	Ent (theChild).set (&qfields::mangle, E(theDest)->mangle);
 	// theChild.classname = "monster_morph";
-	Ent (theChild).set (&qfields::classname, game::Str (QSTR(53776, "monster_morph")));
+	Ent (theChild).set (&qfields::classname, QSTRS(53776, "monster_morph"));
 	// morph_setup (theChild);
 	qc::morph_setup(Ent (theChild));
 	// setorigin(theChild, theDest.origin);
@@ -2077,12 +2076,12 @@ void monster_morph ()
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/laser.mdl", "progs/morph_az.mdl", "progs/morph_eg.mdl", "progs/morph_gr.mdl") && VR_Has4("sound/enforcer/enfire.wav", "s
-	t0 = qc::VR_Has4(game::Str (QSTR(55587, "progs/laser.mdl")), game::Str (QSTR(62411, "progs/morph_az.mdl")), game::Str (QSTR(56456, "progs/morph_eg.mdl")), game::Str (QSTR(62412, "progs/morph_gr.mdl")));
+	t0 = qc::VR_Has4(QSTRS(55587, "progs/laser.mdl"), QSTRS(62411, "progs/morph_az.mdl"), QSTRS(56456, "progs/morph_eg.mdl"), QSTRS(62412, "progs/morph_gr.mdl"));
 	if (t0 != 0.0f)
 	{
-		F(OFS_RETURN) = qc::VR_Has4(game::Str (QSTR(62413, "sound/enforcer/enfire.wav")), game::Str (QSTR(62414, "sound/guard/death.wav")), game::Str (QSTR(62415, "sound/guard/pain1.wav")), game::Str (QSTR(62416, "sound/guard/see1.wav")));
+		F(OFS_RETURN) = qc::VR_Has4(QSTRS(62413, "sound/enforcer/enfire.wav"), QSTRS(62414, "sound/guard/death.wav"), QSTRS(62415, "sound/guard/pain1.wav"), QSTRS(62416, "sound/guard/see1.wav"));
 	}
-	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), game::Str (QSTR(62305, "Rogue")));
+	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), QSTRS(62305, "Rogue"));
 	if (!QI(t0))
 	{
 		return;
@@ -2101,7 +2100,7 @@ void monster_morph ()
 		// precache_model("progs/morph_az.mdl");
 		bi::precache_model (QSTRS(62411, "progs/morph_az.mdl"));
 		// self.model = "progs/morph_az.mdl";
-		self.set (&qfields::model, game::Str (QSTR(62411, "progs/morph_az.mdl")));
+		self.set (&qfields::model, QSTRS(62411, "progs/morph_az.mdl"));
 		// else if(self.spawnflags & MORPH_EGYPT)
 	}
 	else if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
@@ -2109,7 +2108,7 @@ void monster_morph ()
 		// precache_model("progs/morph_eg.mdl");
 		bi::precache_model (QSTRS(56456, "progs/morph_eg.mdl"));
 		// self.model = "progs/morph_eg.mdl";
-		self.set (&qfields::model, game::Str (QSTR(56456, "progs/morph_eg.mdl")));
+		self.set (&qfields::model, QSTRS(56456, "progs/morph_eg.mdl"));
 		// else if(self.spawnflags & MORPH_GREEK)    // greek
 	}
 	else if ((float)((int)self->spawnflags & (int)G->FL_CLIENT_) != 0.0f)
@@ -2117,7 +2116,7 @@ void monster_morph ()
 		// precache_model("progs/morph_gr.mdl");
 		bi::precache_model (QSTRS(62412, "progs/morph_gr.mdl"));
 		// self.model = "progs/morph_gr.mdl";
-		self.set (&qfields::model, game::Str (QSTR(62412, "progs/morph_gr.mdl")));
+		self.set (&qfields::model, QSTRS(62412, "progs/morph_gr.mdl"));
 		// else
 		// objerror ("monster_morph: no skin selection!");
 	}

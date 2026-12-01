@@ -190,53 +190,37 @@ void MG3_RKnight_Precache ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_RKnight_Precache);
 	// precache_model(MG3_RKNIGHT_MDL);
-	I(OFS_PARM0) = G->MG3_RKNIGHT_MDL_;
-	QCPP_BUILTIN(401750, 1, 19); // precache_model
+	bi::precache_model (Str (G->MG3_RKNIGHT_MDL_));
 	// precache_model(MG3_DIAMOND_MDL);
-	I(OFS_PARM0) = G->MG3_DIAMOND_MDL_;
-	QCPP_BUILTIN(401752, 1, 19); // precache_model
+	bi::precache_model (Str (G->MG3_DIAMOND_MDL_));
 	// precache_model("progs/h_hellkn.mdl");
-	I(OFS_PARM0) = QSTR(53710, "progs/h_hellkn.mdl");
-	QCPP_BUILTIN(401754, 1, 19); // precache_model
+	bi::precache_model (QSTRS(53710, "progs/h_hellkn.mdl"));
 	// precache_sound("hknight/attack1.wav");
-	I(OFS_PARM0) = QSTR(55561, "hknight/attack1.wav");
-	QCPP_BUILTIN(401756, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55561, "hknight/attack1.wav"));
 	// precache_sound("hknight/hit.wav");
-	I(OFS_PARM0) = QSTR(55564, "hknight/hit.wav");
-	QCPP_BUILTIN(401758, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55564, "hknight/hit.wav"));
 	// precache_sound("player/udeath.wav");
-	I(OFS_PARM0) = QSTR(53745, "player/udeath.wav");
-	QCPP_BUILTIN(401760, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(53745, "player/udeath.wav"));
 	// precache_sound("owned/mg3/rknight/idle_02.wav");
-	I(OFS_PARM0) = QSTR(63001, "owned/mg3/rknight/idle_02.wav");
-	QCPP_BUILTIN(401762, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(63001, "owned/mg3/rknight/idle_02.wav"));
 	// precache_sound("owned/mg3/rknight/idle_03.wav");
-	I(OFS_PARM0) = QSTR(63002, "owned/mg3/rknight/idle_03.wav");
-	QCPP_BUILTIN(401764, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(63002, "owned/mg3/rknight/idle_03.wav"));
 	// precache_sound("owned/mg3/rknight/idle_05.wav");
-	I(OFS_PARM0) = QSTR(63003, "owned/mg3/rknight/idle_05.wav");
-	QCPP_BUILTIN(401766, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(63003, "owned/mg3/rknight/idle_05.wav"));
 	// precache_sound("owned/mg3/rknight/death_01.wav");
-	I(OFS_PARM0) = QSTR(63004, "owned/mg3/rknight/death_01.wav");
-	QCPP_BUILTIN(401768, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(63004, "owned/mg3/rknight/death_01.wav"));
 	// precache_sound("owned/mg3/rknight/death_02.wav");
-	I(OFS_PARM0) = QSTR(63005, "owned/mg3/rknight/death_02.wav");
-	QCPP_BUILTIN(401770, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(63005, "owned/mg3/rknight/death_02.wav"));
 	// precache_sound("owned/mg3/rknight/sight_01.wav");
-	I(OFS_PARM0) = QSTR(63006, "owned/mg3/rknight/sight_01.wav");
-	QCPP_BUILTIN(401772, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(63006, "owned/mg3/rknight/sight_01.wav"));
 	// precache_sound("owned/mg3/rknight/sight_03.wav");
-	I(OFS_PARM0) = QSTR(63007, "owned/mg3/rknight/sight_03.wav");
-	QCPP_BUILTIN(401774, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(63007, "owned/mg3/rknight/sight_03.wav"));
 	// precache_sound("owned/mg3/rknight/pain_01.wav");
-	I(OFS_PARM0) = QSTR(63008, "owned/mg3/rknight/pain_01.wav");
-	QCPP_BUILTIN(401776, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(63008, "owned/mg3/rknight/pain_01.wav"));
 	// precache_sound("owned/mg3/rknight/pain_02.wav");
-	I(OFS_PARM0) = QSTR(63009, "owned/mg3/rknight/pain_02.wav");
-	QCPP_BUILTIN(401778, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(63009, "owned/mg3/rknight/pain_02.wav"));
 	// precache_sound("owned/mg3/rknight/pain_03.wav");
-	I(OFS_PARM0) = QSTR(63010, "owned/mg3/rknight/pain_03.wav");
-	QCPP_BUILTIN(401780, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(63010, "owned/mg3/rknight/pain_03.wav"));
 	// };
 }
 
@@ -322,7 +306,7 @@ void rknight_shot (float xOffset, float xVariant)
 	// entity newmis = launch_spike(org, vec);
 	newmis = qc::launch_spike(org, vec);
 	// newmis.classname = "knightspike";
-	Ent (newmis).set (&qfields::classname, game::Str (QSTR(55222, "knightspike")));
+	Ent (newmis).set (&qfields::classname, QSTRS(55222, "knightspike"));
 	// setmodel(newmis, MG3_DIAMOND_MDL);
 	bi::setmodel (Ent (newmis), Str (G->MG3_DIAMOND_MDL_));
 	// setsize(newmis, VEC_ORIGIN, VEC_ORIGIN);
@@ -339,7 +323,7 @@ void rknight_shot (float xOffset, float xVariant)
 	}
 	Ent (newmis).set (&qfields::velocity, vec * ternary);
 	// sound(self, CHAN_WEAPON, "hknight/attack1.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, Str (QSTR(55561, "hknight/attack1.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(55561, "hknight/attack1.wav"), 1.0f, G->TRUE_);
 	// vr_mg3_diamonds = vr_mg3_diamonds + 1;
 	G->vr_mg3_diamonds = G->vr_mg3_diamonds + 1.0f;
 	// };
@@ -361,19 +345,19 @@ void rk_idle_sound ()
 		// if(r < 0.3) { sound(self, CHAN_VOICE, "owned/mg3/rknight/idle_02.wav", 1, ATTN_NORM); }
 		if (r < 0.300000012f)
 		{
-			qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(63001, "owned/mg3/rknight/idle_02.wav")), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(63001, "owned/mg3/rknight/idle_02.wav"), 1.0f, G->TRUE_);
 			// };
 			return;
 		}
 		// else if(r < 0.6) { sound(self, CHAN_VOICE, "owned/mg3/rknight/idle_03.wav", 1, ATTN_NORM); }
 		if (r < 0.600000024f)
 		{
-			qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(63002, "owned/mg3/rknight/idle_03.wav")), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(63002, "owned/mg3/rknight/idle_03.wav"), 1.0f, G->TRUE_);
 			// };
 			return;
 		}
 		// else { sound(self, CHAN_VOICE, "owned/mg3/rknight/idle_05.wav", 1, ATTN_NORM); }
-		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(63003, "owned/mg3/rknight/idle_05.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(63003, "owned/mg3/rknight/idle_05.wav"), 1.0f, G->TRUE_);
 	}
 	// };
 }
@@ -998,19 +982,19 @@ void rknight_pain_sound ()
 	// if(r < 0.3) { sound(self, CHAN_VOICE, "owned/mg3/rknight/pain_01.wav", 1, ATTN_NORM); }
 	if (r < 0.300000012f)
 	{
-		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(63008, "owned/mg3/rknight/pain_01.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(63008, "owned/mg3/rknight/pain_01.wav"), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// else if(r < 0.6) { sound(self, CHAN_VOICE, "owned/mg3/rknight/pain_02.wav", 1, ATTN_NORM); }
 	if (r < 0.600000024f)
 	{
-		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(63009, "owned/mg3/rknight/pain_02.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(63009, "owned/mg3/rknight/pain_02.wav"), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// else { sound(self, CHAN_VOICE, "owned/mg3/rknight/pain_03.wav", 1, ATTN_NORM); }
-	qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(63010, "owned/mg3/rknight/pain_03.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(63010, "owned/mg3/rknight/pain_03.wav"), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -1309,15 +1293,15 @@ void rknight_die ()
 	if (self->health < -40.0f)
 	{
 		// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(53745, "player/udeath.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
 		// ThrowGib("progs/gib1.mdl", self.health);
-		qc::ThrowGib(Str (QSTR(53702, "progs/gib1.mdl")), self->health);
+		qc::ThrowGib(QSTRS(53702, "progs/gib1.mdl"), self->health);
 		// ThrowGib("progs/gib2.mdl", self.health);
-		qc::ThrowGib(Str (QSTR(53703, "progs/gib2.mdl")), self->health);
+		qc::ThrowGib(QSTRS(53703, "progs/gib2.mdl"), self->health);
 		// ThrowGib("progs/gib3.mdl", self.health);
-		qc::ThrowGib(Str (QSTR(53704, "progs/gib3.mdl")), self->health);
+		qc::ThrowGib(QSTRS(53704, "progs/gib3.mdl"), self->health);
 		// ThrowHead("progs/h_hellkn.mdl", self.health);
-		qc::ThrowHead(Str (QSTR(53710, "progs/h_hellkn.mdl")), self->health);
+		qc::ThrowHead(QSTRS(53710, "progs/h_hellkn.mdl"), self->health);
 		// return;
 		return;
 	}
@@ -1860,7 +1844,7 @@ void monster_ranged_knight ()
 		return;
 	}
 	// if(!VR_Pack_RequireSpawn(MG3_RKnight_Available(), "Dawn of the Machine"))
-	t0 = qc::VR_Pack_RequireSpawn(qc::MG3_RKnight_Available(), Str (QSTR(56928, "Dawn of the Machine")));
+	t0 = qc::VR_Pack_RequireSpawn(qc::MG3_RKnight_Available(), QSTRS(56928, "Dawn of the Machine"));
 	if (!QI(t0))
 	{
 		// return;

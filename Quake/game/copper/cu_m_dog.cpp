@@ -391,7 +391,7 @@ void cu_dog_walk1 ()
 	if (t0)
 	{
 		// sound (self, cu_CHAN_VOICE, "dog/idle.wav", 1, cu_ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55571, "dog/idle.wav")), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55571, "dog/idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// cu_ai_walk(8);}
 	qc::cu_ai_walk(8.0f);
@@ -480,7 +480,7 @@ void cu_dog_run1 ()
 	if (qbi::random() < 0.200000003f && G->time > E(G->self)->cu_show_hostile)
 	{
 		// sound (self, cu_CHAN_VOICE, "dog/idle.wav", 1, cu_ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55571, "dog/idle.wav")), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55571, "dog/idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// }
 }
@@ -648,7 +648,7 @@ void cu_dog_atta4 ()
 	QCPP_STATE(3.0f, G->cu_dog_atta5);
 	qc::cu_nmfast ();
 	// sound (self, cu_CHAN_VOICE, "dog/dattack1.wav", 1, cu_ATTN_NORM);
-	qc::sound (G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55568, "dog/dattack1.wav")), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->VR_ATT_DAGGER_, QSTRS(55568, "dog/dattack1.wav"), 1.0f, G->TRUE_);
 	// cu_dog_bite();}
 	qc::cu_dog_bite ();
 }
@@ -1058,7 +1058,7 @@ void cu_dog_pain (Ent, float)
 		return;
 	}
 	// sound (self, cu_CHAN_VOICE, "dog/dpain1.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55570, "dog/dpain1.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55570, "dog/dpain1.wav"), 1.0f, G->TRUE_);
 	// if (random() > 0.5)
 	t0 = qbi::random() > 0.5f;
 	if (QI(t0))
@@ -1254,12 +1254,12 @@ void cu_dog_die ()
 	if (self->health < -35.0f)
 	{
 		// cu_Gib ("progs/h_dog.mdl", self.health);
-		qc::cu_Gib(game::Str (QSTR(53707, "progs/h_dog.mdl")), self->health);
+		qc::cu_Gib(QSTRS(53707, "progs/h_dog.mdl"), self->health);
 		// return;
 		return;
 	}
 	// sound (self, cu_CHAN_VOICE, "dog/ddeath.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55569, "dog/ddeath.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55569, "dog/ddeath.wav"), 1.0f, G->TRUE_);
 	// if (random() > 0.5)
 	t0 = qbi::random() > 0.5f;
 	if (QI(t0))
@@ -1375,7 +1375,7 @@ void cu_monster_dog_spawn ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_dog_spawn);
 	// self.classname = "monster_dog";
-	game::self ().set (&qfields::classname, game::Str (QSTR(53519, "monster_dog")));
+	game::self ().set (&qfields::classname, QSTRS(53519, "monster_dog"));
 	// self.solid = cu_SOLID_SLIDEBOX;
 	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// setmodel (self, "progs/dog.mdl");
@@ -1406,7 +1406,7 @@ void cu_monster_dog_spawn ()
 	if (QCPP_SEQ(E(G->self)->deathtype, G->cu_string_null))
 	{
 		// self.deathtype = "was mauled by a Rottweiler";
-		game::self ().set (&qfields::deathtype, game::Str (QSTR(76060, "was mauled by a Rottweiler")));
+		game::self ().set (&qfields::deathtype, QSTRS(76060, "was mauled by a Rottweiler"));
 	}
 	// cu_nmspeed(0.07);
 	qc::cu_nmspeed(0.0700000003f);

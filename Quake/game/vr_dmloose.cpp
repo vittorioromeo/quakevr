@@ -518,7 +518,7 @@ void VR_GoreTrim_Frame ()
 		if (QCPP_SEQ(E(far_)->classname, QSTR(57281, "vr_limb")))
 		{
 			// far.classname = "vr_limb_gone"; // (as VR_Limb_MakeRoom)
-			Ent (far_).set (&qfields::classname, game::Str (QSTR(57283, "vr_limb_gone")));
+			Ent (far_).set (&qfields::classname, QSTRS(57283, "vr_limb_gone"));
 			// far.nextthink2 = 0;
 			Ent (far_).set (&qfields::nextthink2, 0.0f);
 			// else

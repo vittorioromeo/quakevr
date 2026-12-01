@@ -1571,12 +1571,12 @@ void ad_trap_pendlong ()
 	// if (self.spawnflags & ad_PEND_SHORT) self.mdl = "progs/trap_pendshort.mdl";
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
 	{
-		game::self ().set (&qfields::mdl, game::Str (QSTR(68647, "progs/trap_pendshort.mdl")));
+		game::self ().set (&qfields::mdl, QSTRS(68647, "progs/trap_pendshort.mdl"));
 		// else self.mdl = "progs/trap_pendlong.mdl";
 	}
 	else
 	{
-		game::self ().set (&qfields::mdl, game::Str (QSTR(68648, "progs/trap_pendlong.mdl")));
+		game::self ().set (&qfields::mdl, QSTRS(68648, "progs/trap_pendlong.mdl"));
 		// precache_model (self.mdl);
 	}
 	bi::precache_model (E(G->self)->mdl);
@@ -1585,9 +1585,9 @@ void ad_trap_pendlong ()
 	// self.oldorigin = '0 0 0'; // Entity is correct location
 	game::self ().set (&qfields::oldorigin, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.noise1 = "traps/pend_swing.wav";
-	game::self ().set (&qfields::noise1, game::Str (QSTR(68652, "traps/pend_swing.wav")));
+	game::self ().set (&qfields::noise1, QSTRS(68652, "traps/pend_swing.wav"));
 	// self.noise2 = "traps/pend_hit.wav";
-	game::self ().set (&qfields::noise2, game::Str (QSTR(68653, "traps/pend_hit.wav")));
+	game::self ().set (&qfields::noise2, QSTRS(68653, "traps/pend_hit.wav"));
 	// precache_sound (self.noise1);
 	bi::precache_sound (E(G->self)->noise1);
 	// precache_sound (self.noise2);

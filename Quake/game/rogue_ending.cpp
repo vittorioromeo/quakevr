@@ -78,7 +78,7 @@ void ending_for_coop ()
 	// intermission_running = 1;
 	G->intermission_running = 1.0f;
 	// self.model = "";
-	self.set (&qfields::model, game::Str (QSTR(53425, "")));
+	self.set (&qfields::model, QSTRS(53425, ""));
 	// self.yaw_speed = 20;
 	self.set (&qfields::yaw_speed, 20.0f);
 	// self.view_ofs = '0 0 0';
@@ -96,7 +96,7 @@ void ending_for_coop ()
 	// WriteByte(MSG_ALL, SVC_FINALE);
 	qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 	// WriteString (MSG_ALL, "You have destroyed Quake's\nTemporal Teleporter. His assault\non Time has been defeated.");
-	qc::WriteString(G->VR_ATT_DAGGER_, game::Str (QSTR(62378, "You have destroyed Quake's\nTemporal Teleporter. His assault\n...")));
+	qc::WriteString(G->VR_ATT_DAGGER_, QSTRS(62378, "You have destroyed Quake's\nTemporal Teleporter. His assault\n..."));
 	// ending_remove_stuff();
 	qc::ending_remove_stuff();
 	// theMachine.think = time_crash_think;
@@ -128,7 +128,7 @@ void xpackEnding ()
 	// WriteByte(MSG_ALL, SVC_CUTSCENE);
 	qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_PLASMA_GUN_);
 	// WriteString (MSG_ALL, "");
-	qc::WriteString(G->VR_ATT_DAGGER_, game::Str (QSTR(53425, "")));
+	qc::WriteString(G->VR_ATT_DAGGER_, QSTRS(53425, ""));
 	// cameraview = find(world, targetname, "cameraview");
 	cameraview = bi::find (G->world, fld::targetname, QSTRS(62379, "cameraview")).ofs ();
 	// if(cameraview == world)
@@ -189,7 +189,7 @@ void move_camera (Ent)
 		bi::objerror (QSTRS(62380, "Could not find camerapoint!"));
 	}
 	// self.model = "";
-	self.set (&qfields::model, game::Str (QSTR(53425, "")));
+	self.set (&qfields::model, QSTRS(53425, ""));
 	// self.yaw_speed = 20;
 	self.set (&qfields::yaw_speed, 20.0f);
 	// self.view_ofs = '0 0 0';
@@ -343,7 +343,7 @@ void actor_fire1 ()
 	// self.effects = EF_MUZZLEFLASH;
 	self.set (&qfields::effects, G->VR_ATT_DAGGER_);
 	// sound(self, CHAN_WEAPON, "weapons/sgun1.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, game::Str (QSTR(56737, "weapons/sgun1.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(56737, "weapons/sgun1.wav"), 1.0f, G->TRUE_);
 	// makevectors(self.v_angle);
 	bi::makevectors (self->v_angle);
 	// VR_LaunchRocket(self, self.origin + v_forward * 8 + '0 0 16', v_forward);
@@ -351,7 +351,7 @@ void actor_fire1 ()
 	// WriteByte(MSG_ALL, SVC_FINALE);
 	qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 	// WriteString (MSG_ALL, "\nFinally, Quake's Temporal Teleporter\nyields to your assault. A high\npitched scream emits from the\ndevastated device as stressed stee
-	qc::WriteString(G->VR_ATT_DAGGER_, game::Str (QSTR(62385, "\nFinally, Quake's Temporal Teleporter\nyields to your assault...")));
+	qc::WriteString(G->VR_ATT_DAGGER_, QSTRS(62385, "\nFinally, Quake's Temporal Teleporter\nyields to your assault..."));
 	// };
 }
 
@@ -623,7 +623,7 @@ void actor_control ()
 	if (G->actorStage == G->cVR_OffHand)
 	{
 		// self.target = "point1";
-		self.set (&qfields::target, game::Str (QSTR(62382, "point1")));
+		self.set (&qfields::target, QSTRS(62382, "point1"));
 		// self.movetarget = find(world, targetname, self.target);
 		self.set (&qfields::movetarget, bi::find (G->world, fld::targetname, self->target));
 		// self.goalentity = self.movetarget;
@@ -649,7 +649,7 @@ void actor_control ()
 	if (G->actorStage == G->VR_ATT_DAGGER_)
 	{
 		// self.target = "machine";
-		self.set (&qfields::target, game::Str (QSTR(62387, "machine")));
+		self.set (&qfields::target, QSTRS(62387, "machine"));
 		// self.movetarget = find(world, targetname, self.target);
 		self.set (&qfields::movetarget, bi::find (G->world, fld::targetname, self->target));
 		// self.goalentity = self.movetarget;
@@ -685,11 +685,11 @@ void actor_control ()
 	if (G->actorStage == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
 		// self.target = "timepod";
-		self.set (&qfields::target, game::Str (QSTR(62389, "timepod")));
+		self.set (&qfields::target, QSTRS(62389, "timepod"));
 		// SUB_UseTargets();
 		qc::SUB_UseTargets();
 		// self.target = "point2";
-		self.set (&qfields::target, game::Str (QSTR(62390, "point2")));
+		self.set (&qfields::target, QSTRS(62390, "point2"));
 		// self.movetarget = find(world, targetname, self.target);
 		self.set (&qfields::movetarget, bi::find (G->world, fld::targetname, self->target));
 		// self.goalentity = self.movetarget;
@@ -722,7 +722,7 @@ void spawn_actor (Ent)
 	// theActor.owner = self;
 	G->theActor.set (&qfields::owner, G->self);
 	// theActor.classname = "actor";
-	G->theActor.set (&qfields::classname, game::Str (QSTR(62392, "actor")));
+	G->theActor.set (&qfields::classname, QSTRS(62392, "actor"));
 	// theActor.health = 100;
 	G->theActor.set (&qfields::health, 100.0f);
 	// theActor.solid = SOLID_SLIDEBOX;

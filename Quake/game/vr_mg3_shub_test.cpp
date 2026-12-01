@@ -68,12 +68,8 @@ void MG3_ST_Total ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_ST_Total);
 	// dprint(sprintf("mg3shubtest: total %g/%g\n", vr_test_pass, vr_test_fail));
-	I(OFS_PARM0) = QSTR(63463, "mg3shubtest: total %g/%g\n");
-	F(OFS_PARM1) = G->vr_test_pass;
-	F(OFS_PARM2) = G->vr_test_fail;
-	QCPP_BUILTIN(411751, 3, 65); // sprintf
-	F(OFS_PARM0) = F(OFS_RETURN);
-	QCPP_BUILTIN(411753, 1, 22); // dprint
+	bi::sprintf (QSTRS(63463, "mg3shubtest: total %g/%g\n"), G->vr_test_pass, G->vr_test_fail);
+	bi::dprint (Str (QI (F(OFS_RETURN))));
 	// mg3st_step = 0;
 	G->mg3st_step = 0.0f;
 	// };
@@ -138,9 +134,9 @@ void MG3_ST_Report ()
 	// m.health, m.max_health, m.mg3_shub_immune, m.mg3_shub_free, m.origin));
 	bi::dprint (bi::sprintf (QSTRS(63465, "mg3shubtest: shub %g phase %g health %g/%g immune %g free %g..."), float(m != G->world.ofs ()), E(m)->mg3_shub_phase, E(m)->health, E(m)->max_health, E(m)->mg3_shub_immune, E(m)->mg3_shub_free, E(m)->origin));
 	// float spawns = MG3_ST_Count("info_szombie_spawn");
-	spawns = qc::MG3_ST_Count(Str (QSTR(63461, "info_szombie_spawn")));
+	spawns = qc::MG3_ST_Count(QSTRS(63461, "info_szombie_spawn"));
 	// float pillars = MG3_ST_Count("func_breakable");
-	pillars = qc::MG3_ST_Count(Str (QSTR(63466, "func_breakable")));
+	pillars = qc::MG3_ST_Count(QSTRS(63466, "func_breakable"));
 	// float zombies = 0;
 	zombies = 0.0f;
 	// entity e = find(world, classname, "monster_zombie");
@@ -158,9 +154,9 @@ void MG3_ST_Report ()
 		e = bi::find (Ent (e), fld::classname, QSTRS(53635, "monster_zombie")).ofs ();
 	}
 	// float kids = MG3_ST_Count("oldnew_child");
-	kids = qc::MG3_ST_Count(Str (QSTR(62059, "oldnew_child")));
+	kids = qc::MG3_ST_Count(QSTRS(62059, "oldnew_child"));
 	// float eyes = MG3_ST_Count("oldnew_eye");
-	eyes = qc::MG3_ST_Count(Str (QSTR(63134, "oldnew_eye")));
+	eyes = qc::MG3_ST_Count(QSTRS(63134, "oldnew_eye"));
 	// spawns, pillars, zombies, kids, eyes, killed_monsters, total_monsters));
 	bi::dprint (bi::sprintf (QSTRS(63467, "mg3shubtest: szombie spawns %g, pillars %g, shub zombies %g,..."), spawns, pillars, zombies, kids, eyes, G->killed_monsters, G->total_monsters));
 	// string sunk = "";
@@ -399,7 +395,7 @@ void MG3_ST_PhaseStep ()
 	if (G->mg3st_step == 1.0f)
 	{
 		// VR_Test_Begin("mg3shubtest");
-		qc::VR_Test_Begin(Str (QSTR(63472, "mg3shubtest")));
+		qc::VR_Test_Begin(QSTRS(63472, "mg3shubtest"));
 		// p.flags = p.flags | FL_GODMODE;
 		t1 = QCPP_ADDRESS(p, fld::flags, 412034);
 		QCPP_STOREP(t1, QI((float)((int)E(p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_)));
@@ -451,13 +447,13 @@ void MG3_ST_PhaseStep ()
 		if (!t)
 		{
 			t = bi::spawn ().ofs ();
-			Ent (t).set (&qfields::targetname, game::Str (QSTR(63475, "mg3st_target")));
+			Ent (t).set (&qfields::targetname, QSTRS(63475, "mg3st_target"));
 			Ent (t).set (&qfields::use, G->MG3_ST_TargetUse);
 		}
 		// m.wave1 = "mg3st_target";
-		Ent (m).set (&qfields::wave1, game::Str (QSTR(63475, "mg3st_target")));
+		Ent (m).set (&qfields::wave1, QSTRS(63475, "mg3st_target"));
 		// m.wave2 = "mg3st_target";
-		Ent (m).set (&qfields::wave2, game::Str (QSTR(63475, "mg3st_target")));
+		Ent (m).set (&qfields::wave2, QSTRS(63475, "mg3st_target"));
 		// mg3st_used = 0;
 		G->mg3st_used = 0.0f;
 		// MG3_ST_Wake(m, p);
@@ -477,7 +473,7 @@ void MG3_ST_PhaseStep ()
 		{
 			t1 = QI(E(m)->think != G->oldnew_idle1);
 		}
-		qc::VR_Test_Check(float(t0 && QF(t1)), Str (QSTR(63476, "awake: facing you")));
+		qc::VR_Test_Check(float(t0 && QF(t1)), QSTRS(63476, "awake: facing you"));
 		// vector o = m.origin;
 		o = E(m)->origin;
 		// VR_Push(m, '1 0 0', 700, 200);
@@ -488,7 +484,7 @@ void MG3_ST_PhaseStep ()
 		{
 			t1 = QI(qveq(E(m)->origin, o));
 		}
-		qc::VR_Test_Check(float(t0 && QF(t1)), Str (QSTR(63477, "no shove moves her")));
+		qc::VR_Test_Check(float(t0 && QF(t1)), QSTRS(63477, "no shove moves her"));
 		// mg3st_n = mg3_shub_eyes;
 		G->mg3st_n = G->mg3_shub_eyes;
 		// T_Damage(m, p, p, 10);
@@ -525,7 +521,7 @@ void MG3_ST_PhaseStep ()
 		// float hp = m.health;
 		hp = E(m)->health;
 		// VR_Test_Check(!m.mg3_shub_immune, "the thrash over: not immune");
-		qc::VR_Test_Check(float(!E(m)->mg3_shub_immune), Str (QSTR(63481, "the thrash over: not immune")));
+		qc::VR_Test_Check(float(!E(m)->mg3_shub_immune), QSTRS(63481, "the thrash over: not immune"));
 		// T_Damage(m, p, p, 3000);
 		qc::T_Damage(Ent (m), Ent (p), Ent (p), 3000.0f);
 		// VR_Test_Check(m.mg3_shub_phase == want && m.mg3_shub_immune && m.health == hp - 3000,
@@ -549,7 +545,7 @@ void MG3_ST_PhaseStep ()
 			{
 				t1 = QI(bi::find (G->world, fld::classname, QSTRS(63134, "oldnew_eye")).ofs () != G->world.ofs ());
 			}
-			qc::VR_Test_Check(float(t0 && QF(t1)), Str (QSTR(63483, "phase 2: a seeker eye")));
+			qc::VR_Test_Check(float(t0 && QF(t1)), QSTRS(63483, "phase 2: a seeker eye"));
 		}
 		// VR_Test_Check(mg3st_used == want - 1, sprintf("her waves fired: %g (wave1 at 2, wave2 at 3 and 4)", mg3st_used));
 		t0 = G->mg3st_used == (want - 1.0f);
@@ -603,19 +599,19 @@ void MG3_ST_PhaseStep ()
 		bi::sprintf (QSTRS(63488, "phase 4: a spammer, a seeker, a swiper, blasters (%s)"), F(OFS_RETURN));
 		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// mg3st_n = MG3_ST_Count("oldnew_chunks");
-		G->mg3st_n = qc::MG3_ST_Count(Str (QSTR(63160, "oldnew_chunks")));
+		G->mg3st_n = qc::MG3_ST_Count(QSTRS(63160, "oldnew_chunks"));
 		// self.cnt = 1;
 		game::self ().set (&qfields::cnt, 1.0f);
 		// oldnew_attack();
 		qc::oldnew_attack();
 		// VR_Test_Check(MG3_ST_Count("oldnew_chunks") == mg3st_n + 1 && self.cnt == 2, "a volley of diamonds between");
-		F(OFS_RETURN) = qc::MG3_ST_Count(Str (QSTR(63160, "oldnew_chunks")));
+		F(OFS_RETURN) = qc::MG3_ST_Count(QSTRS(63160, "oldnew_chunks"));
 		t0 = F(OFS_RETURN) == (G->mg3st_n + 1.0f);
 		if (QI(t0))
 		{
 			t1 = QI(E(G->self)->cnt == 2.0f);
 		}
-		qc::VR_Test_Check(float(t0 && QF(t1)), Str (QSTR(63489, "a volley of diamonds between")));
+		qc::VR_Test_Check(float(t0 && QF(t1)), QSTRS(63489, "a volley of diamonds between"));
 		// MG3_ST_Mark();
 		qc::MG3_ST_Mark();
 		// self.mg3_shub_immune = 1;
@@ -631,7 +627,7 @@ void MG3_ST_PhaseStep ()
 		{
 			t1 = QI(E(G->self)->cnt == 0.0f);
 		}
-		qc::VR_Test_Check(float(t0 && QF(t1)), Str (QSTR(63490, "none while immune")));
+		qc::VR_Test_Check(float(t0 && QF(t1)), QSTRS(63490, "none while immune"));
 		// self.mg3_shub_immune = 0;
 		game::self ().set (&qfields::mg3_shub_immune, 0.0f);
 		// mg3st_n = mg3_shub_autogun;
@@ -763,9 +759,9 @@ void MG3_ST_PhaseStep ()
 	if (G->mg3st_step == 8.0f)
 	{
 		// float left = MG3_ST_Count("oldnew_child") + MG3_ST_Count("oldnew_eye");
-		F(OFS_RETURN) = qc::MG3_ST_Count(Str (QSTR(62059, "oldnew_child")));
+		F(OFS_RETURN) = qc::MG3_ST_Count(QSTRS(62059, "oldnew_child"));
 		t0 = F(OFS_RETURN);
-		left = t0 + qc::MG3_ST_Count(Str (QSTR(63134, "oldnew_eye")));
+		left = t0 + qc::MG3_ST_Count(QSTRS(63134, "oldnew_eye"));
 		// VR_Test_Check(left == 0, sprintf("every child dead: %g killed, the other eye spent its shots; %g left", mg3st_n, left));
 		t0 = left == 0.0f;
 		bi::sprintf (QSTRS(63497, "every child dead: %g killed, the other eye spent its shots; ..."), G->mg3st_n, left);
@@ -775,7 +771,7 @@ void MG3_ST_PhaseStep ()
 		bi::sprintf (QSTRS(63498, "the blasters counted dead: %g (2)"), G->killed_monsters - G->mg3st_k);
 		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// float inflight = MG3_ST_Count("spam");
-		inflight = qc::MG3_ST_Count(Str (QSTR(63144, "spam")));
+		inflight = qc::MG3_ST_Count(QSTRS(63144, "spam"));
 		// VR_Test_Check(mg3_shub_spamblasts + mg3_shub_spamhits + inflight == mg3_shub_spam && mg3_shub_spamblasts > 0,
 		t0 = (((G->mg3_shub_spamblasts + G->mg3_shub_spamhits) + inflight) == G->mg3_shub_spam) && (G->mg3_shub_spamblasts > 0.0f);
 		// mg3_shub_spam, mg3_shub_spamblasts, mg3_shub_spamhits, inflight));
@@ -811,7 +807,7 @@ void MG3_ST_EndStep ()
 	if (G->mg3st_step == 20.0f)
 	{
 		// VR_Test_Begin("mg3shubtest");
-		qc::VR_Test_Begin(Str (QSTR(63472, "mg3shubtest")));
+		qc::VR_Test_Begin(QSTRS(63472, "mg3shubtest"));
 		// p.flags = p.flags | FL_GODMODE;
 		Ent (p).set (&qfields::flags, (float)((int)E(p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 		// m = mg3st_m = MG3_ST_Shub(p);
@@ -858,7 +854,7 @@ void MG3_ST_EndStep ()
 		bi::sprintf (QSTRS(63500, "killed: counted, immune, dying (%g)"), G->killed_monsters - G->mg3st_k);
 		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// VR_Test_Check(find(world, classname, "oldnew_zombie_cleaner") != world, "her zombies' cleaner set");
-		qc::VR_Test_Check(float(bi::find (G->world, fld::classname, QSTRS(63136, "oldnew_zombie_cleaner")).ofs () != G->world.ofs ()), Str (QSTR(63501, "her zombies' cleaner set")));
+		qc::VR_Test_Check(float(bi::find (G->world, fld::classname, QSTRS(63136, "oldnew_zombie_cleaner")).ofs () != G->world.ofs ()), QSTRS(63501, "her zombies' cleaner set"));
 		// mg3st_step = 21; mg3st_next = time + 1;
 		G->mg3st_step = 21.0f;
 		G->mg3st_next = G->time + 1.0f;
@@ -869,14 +865,14 @@ void MG3_ST_EndStep ()
 	if (G->mg3st_step == 21.0f)
 	{
 		// VR_Test_Check(MG3_ST_Count("oldnew_child") == 0 && MG3_ST_Count("oldnew_eye") == 0, "her children gone");
-		t0 = qc::MG3_ST_Count(Str (QSTR(62059, "oldnew_child"))) == 0.0f;
+		t0 = qc::MG3_ST_Count(QSTRS(62059, "oldnew_child")) == 0.0f;
 		if (QI(t0))
 		{
-			t2 = QI(qc::MG3_ST_Count(Str (QSTR(63134, "oldnew_eye"))) == 0.0f);
+			t2 = QI(qc::MG3_ST_Count(QSTRS(63134, "oldnew_eye")) == 0.0f);
 		}
-		qc::VR_Test_Check(float(t0 && QF(t2)), Str (QSTR(63502, "her children gone")));
+		qc::VR_Test_Check(float(t0 && QF(t2)), QSTRS(63502, "her children gone"));
 		// VR_Test_Check(m.classname == "monster_oldone_new" && intermission_running == 0, "still thrashing");
-		qc::VR_Test_Check(float(float(QCPP_SEQ(E(m)->classname, QSTR(53860, "monster_oldone_new"))) && float(G->intermission_running == 0.0f)), Str (QSTR(63503, "still thrashing")));
+		qc::VR_Test_Check(float(float(QCPP_SEQ(E(m)->classname, QSTR(53860, "monster_oldone_new"))) && float(G->intermission_running == 0.0f)), QSTRS(63503, "still thrashing"));
 		// mg3st_step = 22; mg3st_next = time + 5;
 		G->mg3st_step = 22.0f;
 		G->mg3st_next = G->time + 5.0f;
@@ -907,7 +903,7 @@ void MG3_ST_EndStep ()
 		{
 			t2 = QI(!E(m)->takedamage);
 		}
-		qc::VR_Test_Check(float(t0 && QF(t2)), Str (QSTR(63504, "burst: gone")));
+		qc::VR_Test_Check(float(t0 && QF(t2)), QSTRS(63504, "burst: gone"));
 		// VR_Test_Check(mg3_shub_gibs - mg3st_n == up, sprintf("her gibs: %g (%g)", mg3_shub_gibs - mg3st_n, up));
 		t0 = (G->mg3_shub_gibs - G->mg3st_n) == up;
 		bi::sprintf (QSTRS(63505, "her gibs: %g (%g)"), G->mg3_shub_gibs - G->mg3st_n, up);
@@ -936,7 +932,7 @@ void MG3_ST_EndStep ()
 		if (E(m)->mg3_shub_free != 0.0f)
 		{
 			// VR_Test_Check(intermission_running == 0, "a free Shub ends nothing");
-			qc::VR_Test_Check(float(G->intermission_running == 0.0f), Str (QSTR(63507, "a free Shub ends nothing")));
+			qc::VR_Test_Check(float(G->intermission_running == 0.0f), QSTRS(63507, "a free Shub ends nothing"));
 			// p.flags = p.flags - (p.flags & FL_GODMODE);
 			t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
 			Ent (p).set (&qfields::flags, t0);
@@ -1044,7 +1040,7 @@ void MG3_ST_ZombieStep ()
 	if (G->mg3st_step == 50.0f)
 	{
 		// VR_Test_Begin("mg3shubtest");
-		qc::VR_Test_Begin(Str (QSTR(63472, "mg3shubtest")));
+		qc::VR_Test_Begin(QSTRS(63472, "mg3shubtest"));
 		// p.flags = p.flags | FL_GODMODE;
 		Ent (p).set (&qfields::flags, (float)((int)E(p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
 		// m = mg3st_m = MG3_ST_Shub(p);
@@ -1197,7 +1193,7 @@ void MG3_ST_ZombieStep ()
 		bi::sprintf (QSTRS(63513, "a shub zombie raised: lying at a spawn point (resting now), ..."), E(z)->origin);
 		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// VR_Test_Check(VR_Decap_HeadModel(z) == "progs/h_zombie.mdl", "a zombie's head to lose");
-		qc::VR_Test_Check(float(QCPP_SEQ(qc::VR_Decap_HeadModel(Ent (z)), QSTR(53720, "progs/h_zombie.mdl"))), Str (QSTR(63514, "a zombie's head to lose")));
+		qc::VR_Test_Check(float(QCPP_SEQ(qc::VR_Decap_HeadModel(Ent (z)), QSTR(53720, "progs/h_zombie.mdl"))), QSTRS(63514, "a zombie's head to lose"));
 		// float i = 0;
 		i = 0.0f;
 		// self = m;
@@ -1228,7 +1224,7 @@ void MG3_ST_ZombieStep ()
 		// s1.owner = m;
 		Ent (s1).set (&qfields::owner, Ent (m));
 		// s1.classname = "spike";
-		Ent (s1).set (&qfields::classname, game::Str (QSTR(55218, "spike")));
+		Ent (s1).set (&qfields::classname, QSTRS(55218, "spike"));
 		// s1.nextthink = time + 5;
 		t1 = QCPP_ADDRESS(s1, fld::nextthink, 412958);
 		QCPP_STOREP(t1, QI(G->time + 5.0f));
@@ -1245,7 +1241,7 @@ void MG3_ST_ZombieStep ()
 		{
 			t1 = QI(E(s1)->nextthink == -1.0f);
 		}
-		qc::VR_Test_Check(float(t0 && QF(t1)), Str (QSTR(63516, "her sphere passes it (gone, no harm)")));
+		qc::VR_Test_Check(float(t0 && QF(t1)), QSTRS(63516, "her sphere passes it (gone, no harm)"));
 		// self = z;
 		G->self = Ent (z);
 		// z.enemy = p;
@@ -1349,7 +1345,7 @@ void MG3_ST_ZombieStep ()
 		{
 			t1 = QI(G->killed_monsters == (G->mg3st_k + 1.0f));
 		}
-		qc::VR_Test_Check(float(t0 && QF(t1)), Str (QSTR(63519, "a 100 kills one, counted")));
+		qc::VR_Test_Check(float(t0 && QF(t1)), QSTRS(63519, "a 100 kills one, counted"));
 		// float n = 0;
 		n = 0.0f;
 		// e2 = find(world, classname, "monster_zombie");
@@ -1401,7 +1397,7 @@ void MG3_ST_ZombieStep ()
 		{
 			t1 = QI(E(G->mg3st_b)->velocity.z == -20.0f);
 		}
-		qc::VR_Test_Check(float(t0 && QF(t1)), Str (QSTR(63522, "a pillar hit: sinking, its health back")));
+		qc::VR_Test_Check(float(t0 && QF(t1)), QSTRS(63522, "a pillar hit: sinking, its health back"));
 		// mg3st_step = 52; mg3st_next = time + 1.5;
 		G->mg3st_step = 52.0f;
 		G->mg3st_next = G->time + 1.5f;
@@ -1433,7 +1429,7 @@ void MG3_ST_ZombieStep ()
 		// remove(bl);
 		bi::remove (Ent (bl));
 		// VR_Test_Check(mg3st_b.velocity_z == -20, "a blast beside it sinks it");
-		qc::VR_Test_Check(float(E(G->mg3st_b)->velocity.z == -20.0f), Str (QSTR(63527, "a blast beside it sinks it")));
+		qc::VR_Test_Check(float(E(G->mg3st_b)->velocity.z == -20.0f), QSTRS(63527, "a blast beside it sinks it"));
 		// setorigin(p, '2840 -496 0' + '0 0 1' * (mg3st_b.absmax_z + 26));
 		bi::setorigin (Ent (p), glm::vec3(2840.0f, -496.0f, 0.0f) + (glm::vec3(0.0f, 0.0f, 1.0f) * (E(G->mg3st_b)->absmax.z + 26.0f)));
 		// p.velocity = '0 0 0';
@@ -1520,7 +1516,7 @@ void MG3_ST_DummyStep ()
 		// if(mg3st_step == 30) { VR_Test_Begin("mg3shubtest"); }
 		if (G->mg3st_step == 30.0f)
 		{
-			qc::VR_Test_Begin(Str (QSTR(63472, "mg3shubtest")));
+			qc::VR_Test_Begin(QSTRS(63472, "mg3shubtest"));
 		}
 		// cvar_set("vr_dummy_type", mg3st_step == 30 ? "50" : "51");
 		if (G->mg3st_step == 30.0f)
@@ -1539,7 +1535,7 @@ void MG3_ST_DummyStep ()
 		// self = spawn();
 		G->self = Ent (bi::spawn ().ofs ());
 		// self.classname = "vr_dummy";
-		game::self ().set (&qfields::classname, game::Str (QSTR(63540, "vr_dummy")));
+		game::self ().set (&qfields::classname, QSTRS(63540, "vr_dummy"));
 		// setorigin(self, p.origin + v_forward * 300 + '0 0 16');
 		bi::setorigin (G->self, (E(p)->origin + (G->v_forward * 300.0f)) + glm::vec3(0.0f, 0.0f, 16.0f));
 		// self.angles_y = p.v_angle_y + 180;
@@ -1609,7 +1605,7 @@ void MG3_ST_DummyStep ()
 	if ((G->mg3st_step == 42.0f) || (G->mg3st_step == 45.0f))
 	{
 		// VR_Test_Check(intermission_running == 0, "killed as its enemy, it ends nothing");
-		qc::VR_Test_Check(float(G->intermission_running == 0.0f), Str (QSTR(63542, "killed as its enemy, it ends nothing")));
+		qc::VR_Test_Check(float(G->intermission_running == 0.0f), QSTRS(63542, "killed as its enemy, it ends nothing"));
 		// float stands = 0;
 		stands = 0.0f;
 		// entity e = nextent(world);

@@ -151,9 +151,9 @@ int VR_AGG_Target ()
 		// vr_agg_tgt = spawn();
 		G->vr_agg_tgt = Ent (bi::spawn ().ofs ());
 		// vr_agg_tgt.classname = "vr_agg_target";
-		G->vr_agg_tgt.set (&qfields::classname, game::Str (QSTR(72696, "vr_agg_target")));
+		G->vr_agg_tgt.set (&qfields::classname, QSTRS(72696, "vr_agg_target"));
 		// vr_agg_tgt.netname = "the glitch finder's target";
-		G->vr_agg_tgt.set (&qfields::netname, game::Str (QSTR(72697, "the glitch finder's target")));
+		G->vr_agg_tgt.set (&qfields::netname, QSTRS(72697, "the glitch finder's target"));
 		// vr_agg_tgt.solid = SOLID_BBOX;
 		G->vr_agg_tgt.set (&qfields::solid, G->VR_ATT_DAGGER_);
 		// vr_agg_tgt.movetype = MOVETYPE_NONE;
@@ -838,7 +838,7 @@ void VR_AGTest_Glitch ()
 			// makevectors([0, g.angles_y + 60, 0]);
 			bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * (E(g_)->angles.y + 60.0f));
 			// VR_AG_Disarm(g, v_forward, 120, "the glitch finder");
-			qc::VR_AG_Disarm(Ent (g_), G->v_forward, 120.0f, Str (QSTR(72712, "the glitch finder")));
+			qc::VR_AG_Disarm(Ent (g_), G->v_forward, 120.0f, QSTRS(72712, "the glitch finder"));
 		}
 		// cvar_set("vr_agglitch_state", VR_AGG_State(g));
 		bi::cvar_set (QSTRS(72711, "vr_agglitch_state"), Str (QI (QF (qc::VR_AGG_State(Ent (g_))))));
@@ -881,7 +881,7 @@ void VR_AGTest_Glitch ()
 		t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->VR_HANDGUARD_MAIN_);
 		Ent (p).set (&qfields::flags, t0);
 		// VR_AGT_Print("agglitch: done");
-		qc::VR_AGT_Print(Str (QSTR(72717, "agglitch: done")));
+		qc::VR_AGT_Print(QSTRS(72717, "agglitch: done"));
 		// cvar_set("vr_agrunt_test", "0");
 		bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
 	}

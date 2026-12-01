@@ -11301,7 +11301,7 @@ void VR_AGTune_TestFrame ()
 			return;
 		}
 		// VR_Test_BeginFlags("agtune", VR_TEST_LOUD);
-		qc::VR_Test_BeginFlags(Str (QSTR(74020, "agtune")), G->TRUE_);
+		qc::VR_Test_BeginFlags(QSTRS(74020, "agtune"), G->TRUE_);
 		// vr_agtt_keep[0] = cvar_hget(cvarh_vr_agrunt_melee_speed);
 		G->vr_agtt_keep[0] = qbi::cvar_hget(G->cvarh_vr_agrunt_melee_speed);
 		// vr_agtt_keep[1] = cvar_hget(cvarh_vr_agdknight);
@@ -11403,7 +11403,7 @@ void VR_AGTune_TestFrame ()
 		if (G->vr_agtt_k == 0.0f)
 		{
 			// VR_AGTT_Fire(VR_AG_CODE_PLASMAGUN, AD_PLASMAGUN_REFIRE, "AD Plasma Gun");
-			qc::VR_AGTT_Fire(G->VR_AG_CODE_PLASMAGUN_, G->VR_CARRY_GRIP_WINDOW_, Str (QSTR(74022, "AD Plasma Gun")));
+			qc::VR_AGTT_Fire(G->VR_AG_CODE_PLASMAGUN_, G->VR_CARRY_GRIP_WINDOW_, QSTRS(74022, "AD Plasma Gun"));
 			// if(vr_agtt_phase == 9)
 			if (G->vr_agtt_phase == 9.0f)
 			{
@@ -11416,7 +11416,7 @@ void VR_AGTune_TestFrame ()
 			return;
 		}
 		// VR_AGTT_Fire(WID_NAILGUN, 0.1, "nailgun");
-		qc::VR_AGTT_Fire(6.0f, 0.100000001f, Str (QSTR(58998, "nailgun")));
+		qc::VR_AGTT_Fire(6.0f, 0.100000001f, QSTRS(58998, "nailgun"));
 		// if(vr_agtt_phase == 9)
 		if (G->vr_agtt_phase == 9.0f)
 		{
@@ -11645,7 +11645,7 @@ void VR_AGTune_TestFrame ()
 			// self = spawn();
 			G->self = Ent (bi::spawn ().ofs ());
 			// self.classname = "monster_hell_knight";
-			game::self ().set (&qfields::classname, game::Str (QSTR(53638, "monster_hell_knight")));
+			game::self ().set (&qfields::classname, QSTRS(53638, "monster_hell_knight"));
 			// setorigin(self, pl.origin + v_forward * 380);
 			bi::setorigin (G->self, E(pl)->origin + (G->v_forward * 380.0f));
 			// self.angles_y = pl.angles_y + 180;
@@ -11675,7 +11675,7 @@ void VR_AGTune_TestFrame ()
 			if (t0 || t1)
 			{
 				// VR_Test_Check(FALSE, "cast: no armed death knight with a gun");
-				qc::VR_Test_Check(G->cVR_OffHand, Str (QSTR(74027, "cast: no armed death knight with a gun")));
+				qc::VR_Test_Check(G->cVR_OffHand, QSTRS(74027, "cast: no armed death knight with a gun"));
 				// VR_AGTT_End();
 				qc::VR_AGTT_End();
 				// return;
@@ -11798,7 +11798,7 @@ void VR_AGTune_TestFrame ()
 			// self = spawn();
 			G->self = Ent (bi::spawn ().ofs ());
 			// self.classname = "monster_hell_knight";
-			game::self ().set (&qfields::classname, game::Str (QSTR(53638, "monster_hell_knight")));
+			game::self ().set (&qfields::classname, QSTRS(53638, "monster_hell_knight"));
 			// setorigin(self, pl.origin + v_forward * 380);
 			bi::setorigin (G->self, E(pl)->origin + (G->v_forward * 380.0f));
 			// self.angles_y = pl.angles_y + 180;
@@ -11828,7 +11828,7 @@ void VR_AGTune_TestFrame ()
 				if ((G->time - G->vr_agtt_t0) > 2.0f)
 				{
 					// VR_Test_Check(FALSE, "dkcool: his spawn finished (timed out)");
-					qc::VR_Test_Check(G->cVR_OffHand, Str (QSTR(74029, "dkcool: his spawn finished (timed out)")));
+					qc::VR_Test_Check(G->cVR_OffHand, QSTRS(74029, "dkcool: his spawn finished (timed out)"));
 					// VR_AGTT_End();
 					qc::VR_AGTT_End();
 				}
@@ -11953,7 +11953,7 @@ void VR_AGTune_TestFrame ()
 				t1 = G->vr_agtt_gap >= (cd - 0.0199999996f);
 			}
 			// "dkcool: he attacks until his gun is spent, a cast at least every two cooldowns, none closer than one, firing between");
-			qc::VR_Test_Check(float(t0 && t1), Str (QSTR(74033, "dkcool: he attacks until his gun is spent, a cast at least e...")));
+			qc::VR_Test_Check(float(t0 && t1), QSTRS(74033, "dkcool: he attacks until his gun is spent, a cast at least e..."));
 			// VR_AGTT_End();
 			qc::VR_AGTT_End();
 		}

@@ -829,7 +829,7 @@ void ad_book_finish ()
 		// self.enemy.ad_suppressCenterPrint = ad_FALSE;
 		self->enemy.set (&qfields::ad_suppressCenterPrint, 0.0f);
 		// ad_centerprint(self.enemy, "");
-		qc::ad_centerprint(self->enemy, game::Str (QSTR(53425, "")));
+		qc::ad_centerprint(self->enemy, QSTRS(53425, ""));
 	}
 	// if (self.ad_pain_finished > 0) ad_book_stayopen1();
 	if (self->ad_pain_finished > 0.0f)
@@ -1099,11 +1099,11 @@ void ad_info_book_fade ()
 			return;
 		}
 		// stuffcmd(self.enemy, "v_cshift 0 0 0 ");
-		qc::stuffcmd(self->enemy, game::Str (QSTR(68539, "v_cshift 0 0 0 ")));
+		qc::stuffcmd(self->enemy, QSTRS(68539, "v_cshift 0 0 0 "));
 		// stuffcmd(self.enemy, ftos(self.lip));
 		qc::stuffcmd(self->enemy, game::Str (QI(bi::ftos (self->lip).bits ())));
 		// stuffcmd(self.enemy, "\n");
-		qc::stuffcmd(self->enemy, game::Str (QSTR(53510, "\n")));
+		qc::stuffcmd(self->enemy, QSTRS(53510, "\n"));
 	}
 	// };
 }
@@ -1176,7 +1176,7 @@ void ad_info_book_displaystory ()
 		if (E(self->ad_attachment)->ad_estate == G->VR_ATT_DAGGER_)
 		{
 			// self.message = "Story controller broken!\n\n";
-			self.set (&qfields::message, game::Str (QSTR(68540, "Story controller broken!\n\n")));
+			self.set (&qfields::message, QSTRS(68540, "Story controller broken!\n\n"));
 			// else {
 			// self.message = self.ad_attachment.ad_oldenemy.message;
 		}
@@ -1243,7 +1243,7 @@ void ad_info_book_displaystory ()
 		// ad_trigger_strs(self.target, self.enemy);
 		qc::ad_trigger_strs(self->target, self->enemy);
 		// self.target = "";
-		self.set (&qfields::target, game::Str (QSTR(53425, "")));
+		self.set (&qfields::target, QSTRS(53425, ""));
 	}
 	// };
 }
@@ -1587,12 +1587,12 @@ void ad_info_book_setup ()
 	if ((float)((int)E(G->self)->spawnflags & (int)G->FL_CLIENT_) != 0.0f)
 	{
 		// self.message = "Waiting for story!";
-		game::self ().set (&qfields::message, game::Str (QSTR(68547, "Waiting for story!")));
+		game::self ().set (&qfields::message, QSTRS(68547, "Waiting for story!"));
 		// self.ad_message2 = "";
-		game::self ().set (&qfields::ad_message2, game::Str (QSTR(53425, "")));
+		game::self ().set (&qfields::ad_message2, QSTRS(53425, ""));
 		// self.ad_message3 = ""; self.ad_message4 = "";
-		game::self ().set (&qfields::ad_message3, game::Str (QSTR(53425, "")));
-		game::self ().set (&qfields::ad_message4, game::Str (QSTR(53425, "")));
+		game::self ().set (&qfields::ad_message3, QSTRS(53425, ""));
+		game::self ().set (&qfields::ad_message4, QSTRS(53425, ""));
 		// self.cnt = 0;
 		game::self ().set (&qfields::cnt, 0.0f);
 		// self.ad_attachment = find(world, targetname, self.ad_target2);
@@ -1616,12 +1616,12 @@ void ad_info_book_setup ()
 	// if (self.message == "") self.message = "\b--[ Dark Elder Magic ]--\b\n\n";
 	if (QCPP_SEQ(E(G->self)->message, QSTR(53425, "")))
 	{
-		game::self ().set (&qfields::message, game::Str (QSTR(68549, "........................\n\n")));
+		game::self ().set (&qfields::message, QSTRS(68549, "........................\n\n"));
 	}
 	// if (self.ad_message2 == "") self.ad_message2 = "Despite the awful might of the Elder\nWorld, you have achieved the Rune of\nElder Magic, capstone of all types o
 	if (QCPP_SEQ(E(G->self)->ad_message2, QSTR(53425, "")))
 	{
-		game::self ().set (&qfields::ad_message2, game::Str (QSTR(68550, "Despite the awful might of the Elder\nWorld, you have achieve...")));
+		game::self ().set (&qfields::ad_message2, QSTRS(68550, "Despite the awful might of the Elder\nWorld, you have achieve..."));
 	}
 	// if (self.ad_message3 != "" && self.ad_message4 != "") self.cnt = 2;
 	t0 = QI(QCPP_SNE(E(G->self)->ad_message3, QSTR(53425, "")));
@@ -1730,7 +1730,7 @@ void ad_misc_textbook ()
 	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// self.mdl = "";
-		self.set (&qfields::mdl, game::Str (QSTR(53425, "")));
+		self.set (&qfields::mdl, QSTRS(53425, ""));
 		// self.state = ad_MISCBOOK_STAYOPEN; // no book animation
 		self.set (&qfields::state, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
 		// self.ad_pain_finished = ad_TRUE;  // No read delay
@@ -1744,16 +1744,16 @@ void ad_misc_textbook ()
 		// self.ad_pain_finished = ad_FALSE;  // Book not read yet
 		self.set (&qfields::ad_pain_finished, 0.0f);
 		// self.mdl = "progs/misc_textbook.mdl";
-		self.set (&qfields::mdl, game::Str (QSTR(68557, "progs/misc_textbook.mdl")));
+		self.set (&qfields::mdl, QSTRS(68557, "progs/misc_textbook.mdl"));
 		// precache_model (self.mdl);
 		bi::precache_model (self->mdl);
 		// self.noise1 = "";
-		self.set (&qfields::noise1, game::Str (QSTR(53425, "")));
+		self.set (&qfields::noise1, QSTRS(53425, ""));
 		// if (self.spawnflags & ad_MISCBOOK_PLINTH1) {
 		if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 		{
 			// self.noise1 = "progs/misc_plinth1.mdl";
-			self.set (&qfields::noise1, game::Str (QSTR(68558, "progs/misc_plinth1.mdl")));
+			self.set (&qfields::noise1, QSTRS(68558, "progs/misc_plinth1.mdl"));
 			// precache_model(self.noise1);
 			bi::precache_model (self->noise1);
 			// else if (self.spawnflags & ad_MISCBOOK_PLINTH2) {
@@ -1761,7 +1761,7 @@ void ad_misc_textbook ()
 		else if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 		{
 			// self.noise1 = "progs/misc_plinth2.mdl";
-			self.set (&qfields::noise1, game::Str (QSTR(68559, "progs/misc_plinth2.mdl")));
+			self.set (&qfields::noise1, QSTRS(68559, "progs/misc_plinth2.mdl"));
 			// precache_model(self.noise1);
 			bi::precache_model (self->noise1);
 		}

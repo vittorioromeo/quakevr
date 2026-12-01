@@ -183,33 +183,33 @@ void MG_CounterMessage (float count)
 	// if(count >= 4) MG_PrintAll("$qc_more_go");
 	if (count >= 4.0f)
 	{
-		qc::MG_PrintAll(Str (QSTR(55488, "$qc_more_go")));
+		qc::MG_PrintAll(QSTRS(55488, "$qc_more_go"));
 		// };
 		return;
 	}
 	// else if(count == 3) MG_PrintAll("$qc_three_more");
 	if (count == 3.0f)
 	{
-		qc::MG_PrintAll(Str (QSTR(55489, "$qc_three_more")));
+		qc::MG_PrintAll(QSTRS(55489, "$qc_three_more"));
 		// };
 		return;
 	}
 	// else if(count == 2) MG_PrintAll("$qc_two_more");
 	if (count == 2.0f)
 	{
-		qc::MG_PrintAll(Str (QSTR(55490, "$qc_two_more")));
+		qc::MG_PrintAll(QSTRS(55490, "$qc_two_more"));
 		// };
 		return;
 	}
 	// else if(count == 1) MG_PrintAll("$qc_one_more");
 	if (count == 1.0f)
 	{
-		qc::MG_PrintAll(Str (QSTR(55491, "$qc_one_more")));
+		qc::MG_PrintAll(QSTRS(55491, "$qc_one_more"));
 		// };
 		return;
 	}
 	// else MG_PrintAll("$qc_sequence_completed");
-	qc::MG_PrintAll(Str (QSTR(55492, "$qc_sequence_completed")));
+	qc::MG_PrintAll(QSTRS(55492, "$qc_sequence_completed"));
 	// };
 }
 
@@ -657,9 +657,9 @@ void trigger_screenshake ()
 	if (!QI((float)((int)self->spawnflags & (int)G->TRUE_)))
 	{
 		// self.noise = "misc/quake.wav";
-		self.set (&qfields::noise, game::Str (QSTR(55496, "misc/quake.wav")));
+		self.set (&qfields::noise, QSTRS(55496, "misc/quake.wav"));
 		// self.noise1 = "misc/quakeend.wav";
-		self.set (&qfields::noise1, game::Str (QSTR(55497, "misc/quakeend.wav")));
+		self.set (&qfields::noise1, QSTRS(55497, "misc/quakeend.wav"));
 		// precache_sound(self.noise);
 		bi::precache_sound (self->noise);
 		// precache_sound(self.noise1);
@@ -945,7 +945,7 @@ void trigger_lightning ()
 	// if(!self.noise) self.noise = "misc/power.wav";
 	if (QCPP_SNOT(self->noise))
 	{
-		self.set (&qfields::noise, game::Str (QSTR(55499, "misc/power.wav")));
+		self.set (&qfields::noise, QSTRS(55499, "misc/power.wav"));
 	}
 	// precache_sound(self.noise);
 	bi::precache_sound (self->noise);
@@ -1323,20 +1323,20 @@ void MG_ButtonInit ()
 	// if(self.worldtype == 2) { self.noise3 = "doors/basetry.wav"; self.noise4 = "doors/baseuse.wav"; }
 	if (self->worldtype == 2.0f)
 	{
-		self.set (&qfields::noise3, game::Str (QSTR(55510, "doors/basetry.wav")));
-		self.set (&qfields::noise4, game::Str (QSTR(55511, "doors/baseuse.wav")));
+		self.set (&qfields::noise3, QSTRS(55510, "doors/basetry.wav"));
+		self.set (&qfields::noise4, QSTRS(55511, "doors/baseuse.wav"));
 		// else if(self.worldtype == 1) { self.noise3 = "doors/runetry.wav"; self.noise4 = "doors/runeuse.wav"; }
 	}
 	else if (self->worldtype == 1.0f)
 	{
-		self.set (&qfields::noise3, game::Str (QSTR(55512, "doors/runetry.wav")));
-		self.set (&qfields::noise4, game::Str (QSTR(55513, "doors/runeuse.wav")));
+		self.set (&qfields::noise3, QSTRS(55512, "doors/runetry.wav"));
+		self.set (&qfields::noise4, QSTRS(55513, "doors/runeuse.wav"));
 		// else { self.noise3 = "doors/medtry.wav"; self.noise4 = "doors/meduse.wav"; }
 	}
 	else
 	{
-		self.set (&qfields::noise3, game::Str (QSTR(55514, "doors/medtry.wav")));
-		self.set (&qfields::noise4, game::Str (QSTR(55515, "doors/meduse.wav")));
+		self.set (&qfields::noise3, QSTRS(55514, "doors/medtry.wav"));
+		self.set (&qfields::noise4, QSTRS(55515, "doors/meduse.wav"));
 		// precache_sound(self.noise3); precache_sound(self.noise4);
 	}
 	bi::precache_sound (self->noise3);

@@ -255,14 +255,14 @@ float VR_SPT_Arm (Ent g_, Str what)
 		// PositionalHead(g);
 		qc::PositionalHead(g_);
 		// VR_SPT_Zone(g, wn, "its hand", weapondrawnpose(g, 0, 41), fw, VR_REGION_ARM, 10);
-		qc::VR_SPT_Zone(g_, Str (wn), Str (QSTR(73902, "its hand")), bi::weapondrawnpose (g_, 0.0f, 41.0f), fw, 2.0f, 10.0f);
+		qc::VR_SPT_Zone(g_, Str (wn), QSTRS(73902, "its hand"), bi::weapondrawnpose (g_, 0.0f, 41.0f), fw, 2.0f, 10.0f);
 		// VR_SPT_Zone(g, wn, "its upper arm (from its right)", (up + f) * 0.5, -lf, VR_REGION_ARM, 10);
-		qc::VR_SPT_Zone(g_, Str (wn), Str (QSTR(73903, "its upper arm (from its right)")), (up + f) * 0.5f, glm::vec3(0.0f, 0.0f, 0.0f) - lf, 2.0f, 10.0f);
+		qc::VR_SPT_Zone(g_, Str (wn), QSTRS(73903, "its upper arm (from its right)"), (up + f) * 0.5f, glm::vec3(0.0f, 0.0f, 0.0f) - lf, 2.0f, 10.0f);
 		// VR_SPT_Zone(g, wn, "its back", g.origin + '0 0 12', -fw, VR_REGION_BODY, 30);
-		qc::VR_SPT_Zone(g_, Str (wn), Str (QSTR(73904, "its back")), E(g_)->origin + glm::vec3(0.0f, 0.0f, 12.0f), glm::vec3(0.0f, 0.0f, 0.0f) - fw, 0.0f, 30.0f);
+		qc::VR_SPT_Zone(g_, Str (wn), QSTRS(73904, "its back"), E(g_)->origin + glm::vec3(0.0f, 0.0f, 12.0f), glm::vec3(0.0f, 0.0f, 0.0f) - fw, 0.0f, 30.0f);
 		// VR_SPT_Zone(g, wn, "its head (from above)", VR_HeadCentre(g), '0 0 1', VR_REGION_HEAD, 10);
 		QSETV(OFS_RETURN, qc::VR_HeadCentre(g_));
-		qc::VR_SPT_Zone(g_, Str (wn), Str (QSTR(73905, "its head (from above)")), QV(OFS_RETURN), glm::vec3(0.0f, 0.0f, 1.0f), 1.0f, 10.0f);
+		qc::VR_SPT_Zone(g_, Str (wn), QSTRS(73905, "its head (from above)"), QV(OFS_RETURN), glm::vec3(0.0f, 0.0f, 1.0f), 1.0f, 10.0f);
 	}
 	// if(vlen(f - m) < VR_SPT_ARM_APART)
 	if (qbi::vlen(f - m) < G->QVR_HS_RIGHT_UPPER_HOLSTER_)
@@ -396,7 +396,7 @@ void VR_SPT_Frame ()
 			QCPP_LEAVE(); return;
 		}
 		// vr_spt_armdone = VR_SPT_Arm(g, "guard");
-		G->vr_spt_armdone = qc::VR_SPT_Arm(Ent (g_), Str (QSTR(61308, "guard")));
+		G->vr_spt_armdone = qc::VR_SPT_Arm(Ent (g_), QSTRS(61308, "guard"));
 		// cvar_set("vr_agrunt_freeze", "0");
 s744183:
 		bi::cvar_set (QSTRS(51281, "vr_agrunt_freeze"), QSTRS(53525, "0"));
@@ -495,7 +495,7 @@ s744183:
 		if (t0 && QF(t1))
 		{
 			// vr_spt_armdone = VR_SPT_Arm(g, "swing"); // (its guard's arm too near its frame's: the swing's)
-			G->vr_spt_armdone = qc::VR_SPT_Arm(Ent (g_), Str (QSTR(54501, "swing")));
+			G->vr_spt_armdone = qc::VR_SPT_Arm(Ent (g_), QSTRS(54501, "swing"));
 		}
 		// if(!vr_spt_done && p)
 		if ((!G->vr_spt_done) && QF(p))

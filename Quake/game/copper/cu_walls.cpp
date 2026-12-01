@@ -265,7 +265,7 @@ void cu_wall_touch ()
 		}
 		else
 		{
-			qc::sound(G->other, G->VR_ATT_DAGGER_, game::Str (QSTR(54050, "misc/talk.wav")), 1.0f, G->TRUE_);
+			qc::sound(G->other, G->VR_ATT_DAGGER_, QSTRS(54050, "misc/talk.wav"), 1.0f, G->TRUE_);
 			// self.cu_attack_finished = time + 2;
 		}
 	}
@@ -432,8 +432,7 @@ void cu_func_static_point ()
 	const FnFrame frame (fnum::cu_func_static_point);
 	// void() cu_func_static_point = { cu_func_wall_point(); makestatic(self); }
 	qc::cu_func_wall_point ();
-	I(OFS_PARM0) = G->self.ofs ();
-	QCPP_BUILTIN(810885, 1, 47); // makestatic
+	bi::makestatic (G->self);
 }
 
 /*cu:QUAKED func_illusionary (0 .5 .8) ?
@@ -508,7 +507,7 @@ void cu_func_episodegate ()
 	if (cu_inhibit != 0.0f)
 	{
 		// cu_dprint3("inhibiting episodegate ", ftos(cu_runes), "\n");
-		qc::cu_dprint3(game::Str (QSTR(76018, "inhibiting episodegate ")), game::Str (QI(bi::ftos (cu_runes).bits ())), game::Str (QSTR(53510, "\n")));
+		qc::cu_dprint3(QSTRS(76018, "inhibiting episodegate "), game::Str (QI(bi::ftos (cu_runes).bits ())), QSTRS(53510, "\n"));
 		// cu_bmodel_lightstyle(self,0);
 		qc::cu_bmodel_lightstyle(G->self, 0.0f);
 		// return;   // can still enter episode

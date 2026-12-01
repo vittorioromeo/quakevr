@@ -106,7 +106,7 @@ void VR_AGXT_Frame ()
 			if (G->time > G->vr_agxt_until)
 			{
 				// VR_AGT_Check("extent: timed out (no sword drawn)", FALSE);
-				qc::VR_AGT_Check(Str (QSTR(73105, "extent: timed out (no sword drawn)")), G->cVR_OffHand);
+				qc::VR_AGT_Check(QSTRS(73105, "extent: timed out (no sword drawn)"), G->cVR_OffHand);
 				// vr_agt_step = 4;
 				G->vr_agt_step = 4.0f;
 			}

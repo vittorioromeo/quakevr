@@ -108,7 +108,7 @@ void VR_Motion_Hit (Ent xTarg, Ent xAttacker, float xDamage, float xIsVRMelee)
 		}
 		I(OFS_RETURN) = qc::VR_Motion_HandSub(G->hit_hand);
 		// hit_pos, xTarg, "");
-		qc::VR_Motion_Event(Str (ternary), Str (QI(F(OFS_RETURN))), G->hit_hand, xDamage, G->hit_pos, xTarg, Str (QSTR(53425, "")));
+		qc::VR_Motion_Event(Str (ternary), Str (QI(F(OFS_RETURN))), G->hit_hand, xDamage, G->hit_pos, xTarg, QSTRS(53425, ""));
 		// return;
 		return;
 	}
@@ -117,7 +117,7 @@ void VR_Motion_Hit (Ent xTarg, Ent xAttacker, float xDamage, float xIsVRMelee)
 	{
 		// VR_Motion_Event("shove", VR_Motion_HandSub(hit_hand), hit_hand, xDamage, hit_pos, xTarg, "");
 		I(OFS_RETURN) = qc::VR_Motion_HandSub(G->hit_hand);
-		qc::VR_Motion_Event(Str (QSTR(54550, "shove")), Str (QI(F(OFS_RETURN))), G->hit_hand, xDamage, G->hit_pos, xTarg, Str (QSTR(53425, "")));
+		qc::VR_Motion_Event(QSTRS(54550, "shove"), Str (QI(F(OFS_RETURN))), G->hit_hand, xDamage, G->hit_pos, xTarg, QSTRS(53425, ""));
 		// return;
 		return;
 	}
@@ -125,7 +125,7 @@ void VR_Motion_Hit (Ent xTarg, Ent xAttacker, float xDamage, float xIsVRMelee)
 	if (G->hit_kind == G->VR_ATT_DAGGER_)
 	{
 		// VR_Motion_Event("headbutt", "", -1, xDamage, hit_pos, xTarg, "");
-		qc::VR_Motion_Event(Str (QSTR(61299, "headbutt")), Str (QSTR(53425, "")), -1.0f, xDamage, G->hit_pos, xTarg, Str (QSTR(53425, "")));
+		qc::VR_Motion_Event(QSTRS(61299, "headbutt"), QSTRS(53425, ""), -1.0f, xDamage, G->hit_pos, xTarg, QSTRS(53425, ""));
 		// return;
 		return;
 	}
@@ -174,7 +174,7 @@ void VR_Motion_Hit (Ent xTarg, Ent xAttacker, float xDamage, float xIsVRMelee)
 		}
 		// VR_Motion_Event("melee", sub, hand, xDamage, at, xTarg, point);
 	}
-	qc::VR_Motion_Event(Str (QSTR(55239, "melee")), Str (sub), hand, xDamage, at, xTarg, Str (point));
+	qc::VR_Motion_Event(QSTRS(55239, "melee"), Str (sub), hand, xDamage, at, xTarg, Str (point));
 	// if(hand >= 0 && xAttacker.ishuman)
 	if ((hand >= 0.0f) && E(xAttacker)->ishuman)
 	{
@@ -198,7 +198,7 @@ void VR_Motion_Hit (Ent xTarg, Ent xAttacker, float xDamage, float xIsVRMelee)
 			{
 				ternary_77515 = QSTR(58129, "no");
 			}
-			qc::VR_Motion_Event(Str (QSTR(61300, "decap")), Str (ternary_77515), hand, 0.0f, at, xTarg, G->vr_decap_judge_why);
+			qc::VR_Motion_Event(QSTRS(61300, "decap"), Str (ternary_77515), hand, 0.0f, at, xTarg, G->vr_decap_judge_why);
 		}
 		// };
 	}

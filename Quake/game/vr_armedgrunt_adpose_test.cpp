@@ -218,7 +218,7 @@ void VR_AGAP_End ()
 	// VR_AGT_Print(sprintf("adpose: %g keys held on AD's knights", vr_agap_keys));
 	qc::VR_AGT_Print(Str (QI(bi::sprintf (QSTRS(75269, "adpose: %g keys held on AD's knights"), G->vr_agap_keys).bits ())));
 	// VR_Test_Check(vr_agap_keys > 0, "keys held");
-	qc::VR_Test_Check(float(G->vr_agap_keys > 0.0f), Str (QSTR(75270, "keys held")));
+	qc::VR_Test_Check(float(G->vr_agap_keys > 0.0f), QSTRS(75270, "keys held"));
 	// vr_agap_step = 0;
 	G->vr_agap_step = 0.0f;
 	// cvar_set("vr_agrunt_test", "0");
@@ -280,7 +280,7 @@ void VR_AGAP_Frame ()
 		// vr_agap_set = 0;
 		G->vr_agap_set = 0.0f;
 		// VR_Test_BeginFlags("adpose", VR_TEST_LOUD | VR_TEST_QUIET);
-		qc::VR_Test_BeginFlags(Str (QSTR(75271, "adpose")), 3.0f);
+		qc::VR_Test_BeginFlags(QSTRS(75271, "adpose"), 3.0f);
 		// vr_agap_keys = 0;
 		G->vr_agap_keys = 0.0f;
 		// if(vr_agap_last >= VR_AM_DGUARD && !cvar_hget(cvarh_vr_ad_mounted))
@@ -292,7 +292,7 @@ void VR_AGAP_Frame ()
 		if (t0 && QF(t1))
 		{
 			// VR_AGAP_Fail("needs AD's data (vr_campaign_native ad first)");
-			qc::VR_AGAP_Fail(Str (QSTR(75272, "needs AD's data (vr_campaign_native ad first)")));
+			qc::VR_AGAP_Fail(QSTRS(75272, "needs AD's data (vr_campaign_native ad first)"));
 			// VR_AGAP_End();
 			qc::VR_AGAP_End();
 			// return;

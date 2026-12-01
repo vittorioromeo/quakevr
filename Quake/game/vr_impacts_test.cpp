@@ -454,7 +454,7 @@ void VR_ImpTest_One (float k, Ent t, glm::vec3 at, Ent xFrom)
 		// entity m = spawn();
 		m = bi::spawn ().ofs ();
 		// m.classname = "vr_imptest_nail";
-		Ent (m).set (&qfields::classname, game::Str (QSTR(61289, "vr_imptest_nail")));
+		Ent (m).set (&qfields::classname, QSTRS(61289, "vr_imptest_nail"));
 		// setorigin(m, at - dir * 4);
 		bi::setorigin (Ent (m), at - (dir * 4.0f));
 		// m.velocity = dir * 1000;
@@ -513,8 +513,8 @@ void VR_ImpTest_One (float k, Ent t, glm::vec3 at, Ent xFrom)
 	{
 		// bprint(sprintf("imptest: melee sound blade %s, blunt %s\n", VR_Melee_HitSoundOn(t, "player/axhit1.wav", TRUE),
 		// VR_Melee_HitSoundOn(t, "fisthit.wav", FALSE)));
-		t0 = QF (qc::VR_Melee_HitSoundOn(t, game::Str (QSTR(61173, "player/axhit1.wav")), G->TRUE_));
-		bi::bprint (bi::sprintf (QSTRS(61291, "imptest: melee sound blade %s, blunt %s\n"), t0, QF (qc::VR_Melee_HitSoundOn(t, game::Str (QSTR(53746, "fisthit.wav")), G->cVR_OffHand))));
+		t0 = QF (qc::VR_Melee_HitSoundOn(t, QSTRS(61173, "player/axhit1.wav"), G->TRUE_));
+		bi::bprint (bi::sprintf (QSTRS(61291, "imptest: melee sound blade %s, blunt %s\n"), t0, QF (qc::VR_Melee_HitSoundOn(t, QSTRS(53746, "fisthit.wav"), G->cVR_OffHand))));
 		// };
 		return;
 	}

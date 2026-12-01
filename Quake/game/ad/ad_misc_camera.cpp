@@ -76,19 +76,19 @@ void ad_camera_controller_cshift (Ent ad_targ, glm::vec3 ad_cs_col, float ad_cs_
 		return;
 	}
 	// stuffcmd(ad_targ, "v_cshift ");
-	qc::stuffcmd(ad_targ, Str (QSTR(67775, "v_cshift ")));
+	qc::stuffcmd(ad_targ, QSTRS(67775, "v_cshift "));
 	// stuffcmd(ad_targ, ftos(rint(ad_cs_col_x))); stuffcmd(ad_targ, " ");
 	qc::stuffcmd(ad_targ, Str (QI(bi::ftos (qbi::rint(ad_cs_col.x)).bits ())));
-	qc::stuffcmd(ad_targ, Str (QSTR(53739, " ")));
+	qc::stuffcmd(ad_targ, QSTRS(53739, " "));
 	// stuffcmd(ad_targ, ftos(rint(ad_cs_col_y))); stuffcmd(ad_targ, " ");
 	qc::stuffcmd(ad_targ, Str (QI(bi::ftos (qbi::rint(ad_cs_col.y)).bits ())));
-	qc::stuffcmd(ad_targ, Str (QSTR(53739, " ")));
+	qc::stuffcmd(ad_targ, QSTRS(53739, " "));
 	// stuffcmd(ad_targ, ftos(rint(ad_cs_col_z))); stuffcmd(ad_targ, " ");
 	qc::stuffcmd(ad_targ, Str (QI(bi::ftos (qbi::rint(ad_cs_col.z)).bits ())));
-	qc::stuffcmd(ad_targ, Str (QSTR(53739, " ")));
+	qc::stuffcmd(ad_targ, QSTRS(53739, " "));
 	// stuffcmd(ad_targ, ftos(rint(ad_cs_den))); stuffcmd(ad_targ, "\n");
 	qc::stuffcmd(ad_targ, Str (QI(bi::ftos (qbi::rint(ad_cs_den)).bits ())));
-	qc::stuffcmd(ad_targ, Str (QSTR(53510, "\n")));
+	qc::stuffcmd(ad_targ, QSTRS(53510, "\n"));
 	// };
 }
 
@@ -392,7 +392,7 @@ void ad_camera_controller_think ()
 		}
 		if (QCPP_SEQ(E(G->ad_cam_focus)->ad_deathtarget, QSTR(53425, "")))
 		{
-			self.set (&qfields::ad_deathtarget, game::Str (QSTR(53425, "")));
+			self.set (&qfields::ad_deathtarget, QSTRS(53425, ""));
 			// else self.ad_deathtarget = ad_cam_focus.ad_deathtarget;
 		}
 		else
@@ -898,7 +898,7 @@ void ad_camera_controller_think ()
 				// ad_cam_client.frame = 0;    // reset frame
 				G->ad_cam_client.set (&qfields::frame, 0.0f);
 				// ad_cam_client.weaponmodel = "";  // Remove weapon
-				G->ad_cam_client.set (&qfields::weaponmodel, game::Str (QSTR(53425, "")));
+				G->ad_cam_client.set (&qfields::weaponmodel, QSTRS(53425, ""));
 				// ad_cam_client.weaponframe = 0;
 				G->ad_cam_client.set (&qfields::weaponframe, 0.0f);
 				// if (ad_cam_fakeplay) {
@@ -1334,7 +1334,7 @@ void ad_misc_camera ()
 	// if (self.ad_message2 == "") self.ad_message2 = "Cinematics don't work in COOP!\n";
 	if (QCPP_SEQ(self->ad_message2, QSTR(53425, "")))
 	{
-		self.set (&qfields::ad_message2, game::Str (QSTR(68497, "Cinematics don't work in COOP!\n")));
+		self.set (&qfields::ad_message2, QSTRS(68497, "Cinematics don't work in COOP!\n"));
 	}
 	// if (self.ad_controltarget != "") {
 	if (QI(QCPP_SNE(self->ad_controltarget, QSTR(53425, ""))))
@@ -1499,77 +1499,77 @@ void ad_misc_camera_filewrite ()
 		// ad_fputs(ad_camfh, "{\n");
 		bi::ad_fputs (ad_camfh, QSTR(68504, "{\n"));
 		// ad_misc_camera_str(ad_camfh, "classname", ad_cament.classname);
-		qc::ad_misc_camera_str(ad_camfh, Str (QSTR(68505, "classname")), E(ad_cament)->classname);
+		qc::ad_misc_camera_str(ad_camfh, QSTRS(68505, "classname"), E(ad_cament)->classname);
 		// ad_misc_camera_vec(ad_camfh, "origin", ad_cament.origin);
-		qc::ad_misc_camera_vec(ad_camfh, Str (QSTR(68506, "origin")), E(ad_cament)->origin);
+		qc::ad_misc_camera_vec(ad_camfh, QSTRS(68506, "origin"), E(ad_cament)->origin);
 		// ad_misc_camera_float(ad_camfh, "spawnflags", ad_cament.spawnflags);
-		qc::ad_misc_camera_float(ad_camfh, Str (QSTR(68507, "spawnflags")), E(ad_cament)->spawnflags);
+		qc::ad_misc_camera_float(ad_camfh, QSTRS(68507, "spawnflags"), E(ad_cament)->spawnflags);
 		// ad_misc_camera_str(ad_camfh, "targetname", ad_cament.targetname);
-		qc::ad_misc_camera_str(ad_camfh, Str (QSTR(68508, "targetname")), E(ad_cament)->targetname);
+		qc::ad_misc_camera_str(ad_camfh, QSTRS(68508, "targetname"), E(ad_cament)->targetname);
 		// ad_misc_camera_str(ad_camfh, "target", ad_cament.target);
-		qc::ad_misc_camera_str(ad_camfh, Str (QSTR(68509, "target")), E(ad_cament)->target);
+		qc::ad_misc_camera_str(ad_camfh, QSTRS(68509, "target"), E(ad_cament)->target);
 		// ad_misc_camera_str(ad_camfh, "angletarget", ad_cament.ad_angletarget);
-		qc::ad_misc_camera_str(ad_camfh, Str (QSTR(68510, "angletarget")), E(ad_cament)->ad_angletarget);
+		qc::ad_misc_camera_str(ad_camfh, QSTRS(68510, "angletarget"), E(ad_cament)->ad_angletarget);
 		// ad_misc_camera_vec(ad_camfh, "angles", ad_cament.angles);
-		qc::ad_misc_camera_vec(ad_camfh, Str (QSTR(68511, "angles")), E(ad_cament)->angles);
+		qc::ad_misc_camera_vec(ad_camfh, QSTRS(68511, "angles"), E(ad_cament)->angles);
 		// ad_misc_camera_float(ad_camfh, "focalpoint", ad_cament.ad_focalpoint);
-		qc::ad_misc_camera_float(ad_camfh, Str (QSTR(68512, "focalpoint")), E(ad_cament)->ad_focalpoint);
+		qc::ad_misc_camera_float(ad_camfh, QSTRS(68512, "focalpoint"), E(ad_cament)->ad_focalpoint);
 		// ad_misc_camera_float(ad_camfh, "angleblend", ad_cament.ad_angleblend);
-		qc::ad_misc_camera_float(ad_camfh, Str (QSTR(68513, "angleblend")), E(ad_cament)->ad_angleblend);
+		qc::ad_misc_camera_float(ad_camfh, QSTRS(68513, "angleblend"), E(ad_cament)->ad_angleblend);
 		// ad_misc_camera_str(ad_camfh, "target2", ad_cament.ad_target2);
-		qc::ad_misc_camera_str(ad_camfh, Str (QSTR(68514, "target2")), E(ad_cament)->ad_target2);
+		qc::ad_misc_camera_str(ad_camfh, QSTRS(68514, "target2"), E(ad_cament)->ad_target2);
 		// ad_misc_camera_str(ad_camfh, "deathtarget", ad_cament.ad_deathtarget);
-		qc::ad_misc_camera_str(ad_camfh, Str (QSTR(68515, "deathtarget")), E(ad_cament)->ad_deathtarget);
+		qc::ad_misc_camera_str(ad_camfh, QSTRS(68515, "deathtarget"), E(ad_cament)->ad_deathtarget);
 		// ad_misc_camera_str(ad_camfh, "modeltarget", ad_cament.ad_modeltarget);
-		qc::ad_misc_camera_str(ad_camfh, Str (QSTR(68516, "modeltarget")), E(ad_cament)->ad_modeltarget);
+		qc::ad_misc_camera_str(ad_camfh, QSTRS(68516, "modeltarget"), E(ad_cament)->ad_modeltarget);
 		// ad_misc_camera_str(ad_camfh, "returntarget", ad_cament.ad_returntarget);
-		qc::ad_misc_camera_str(ad_camfh, Str (QSTR(68517, "returntarget")), E(ad_cament)->ad_returntarget);
+		qc::ad_misc_camera_str(ad_camfh, QSTRS(68517, "returntarget"), E(ad_cament)->ad_returntarget);
 		// ad_misc_camera_vec(ad_camfh, "pos1", ad_cament.pos1);
-		qc::ad_misc_camera_vec(ad_camfh, Str (QSTR(68518, "pos1")), E(ad_cament)->pos1);
+		qc::ad_misc_camera_vec(ad_camfh, QSTRS(68518, "pos1"), E(ad_cament)->pos1);
 		// ad_misc_camera_vec(ad_camfh, "pos2", ad_cament.pos2);
-		qc::ad_misc_camera_vec(ad_camfh, Str (QSTR(68519, "pos2")), E(ad_cament)->pos2);
+		qc::ad_misc_camera_vec(ad_camfh, QSTRS(68519, "pos2"), E(ad_cament)->pos2);
 		// ad_misc_camera_float(ad_camfh, "waitmin", ad_cament.waitmin);
-		qc::ad_misc_camera_float(ad_camfh, Str (QSTR(68520, "waitmin")), E(ad_cament)->waitmin);
+		qc::ad_misc_camera_float(ad_camfh, QSTRS(68520, "waitmin"), E(ad_cament)->waitmin);
 		// ad_misc_camera_float(ad_camfh, "waitmin2", ad_cament.ad_waitmin2);
-		qc::ad_misc_camera_float(ad_camfh, Str (QSTR(68521, "waitmin2")), E(ad_cament)->ad_waitmin2);
+		qc::ad_misc_camera_float(ad_camfh, QSTRS(68521, "waitmin2"), E(ad_cament)->ad_waitmin2);
 		// ad_misc_camera_float(ad_camfh, "waitmin3", ad_cament.ad_waitmin3);
-		qc::ad_misc_camera_float(ad_camfh, Str (QSTR(68522, "waitmin3")), E(ad_cament)->ad_waitmin3);
+		qc::ad_misc_camera_float(ad_camfh, QSTRS(68522, "waitmin3"), E(ad_cament)->ad_waitmin3);
 		// ad_misc_camera_str(ad_camfh, "sighttarget", ad_cament.ad_sighttarget);
-		qc::ad_misc_camera_str(ad_camfh, Str (QSTR(68523, "sighttarget")), E(ad_cament)->ad_sighttarget);
+		qc::ad_misc_camera_str(ad_camfh, QSTRS(68523, "sighttarget"), E(ad_cament)->ad_sighttarget);
 		// ad_misc_camera_str(ad_camfh, "controltarget", ad_cament.ad_controltarget);
-		qc::ad_misc_camera_str(ad_camfh, Str (QSTR(68524, "controltarget")), E(ad_cament)->ad_controltarget);
+		qc::ad_misc_camera_str(ad_camfh, QSTRS(68524, "controltarget"), E(ad_cament)->ad_controltarget);
 		// ad_misc_camera_float(ad_camfh, "wait", ad_cament.wait);
-		qc::ad_misc_camera_float(ad_camfh, Str (QSTR(68525, "wait")), E(ad_cament)->wait);
+		qc::ad_misc_camera_float(ad_camfh, QSTRS(68525, "wait"), E(ad_cament)->wait);
 		// ad_misc_camera_str(ad_camfh, "message", ad_cament.message);
-		qc::ad_misc_camera_str(ad_camfh, Str (QSTR(68526, "message")), E(ad_cament)->message);
+		qc::ad_misc_camera_str(ad_camfh, QSTRS(68526, "message"), E(ad_cament)->message);
 		// ad_misc_camera_str(ad_camfh, "message2", ad_cament.ad_message2);
-		qc::ad_misc_camera_str(ad_camfh, Str (QSTR(68527, "message2")), E(ad_cament)->ad_message2);
+		qc::ad_misc_camera_str(ad_camfh, QSTRS(68527, "message2"), E(ad_cament)->ad_message2);
 		// ad_misc_camera_float(ad_camfh, "sounds", ad_cament.sounds);
-		qc::ad_misc_camera_float(ad_camfh, Str (QSTR(68528, "sounds")), E(ad_cament)->sounds);
+		qc::ad_misc_camera_float(ad_camfh, QSTRS(68528, "sounds"), E(ad_cament)->sounds);
 		// ad_misc_camera_str(ad_camfh, "noise", ad_cament.noise);
-		qc::ad_misc_camera_str(ad_camfh, Str (QSTR(68529, "noise")), E(ad_cament)->noise);
+		qc::ad_misc_camera_str(ad_camfh, QSTRS(68529, "noise"), E(ad_cament)->noise);
 		// ad_misc_camera_float(ad_camfh, "nodebuginfo", ad_cament.ad_nodebuginfo);
-		qc::ad_misc_camera_float(ad_camfh, Str (QSTR(68530, "nodebuginfo")), E(ad_cament)->ad_nodebuginfo);
+		qc::ad_misc_camera_float(ad_camfh, QSTRS(68530, "nodebuginfo"), E(ad_cament)->ad_nodebuginfo);
 		// ad_misc_camera_float(ad_camfh, "classtype", ad_cament.ad_classtype);
-		qc::ad_misc_camera_float(ad_camfh, Str (QSTR(68531, "classtype")), E(ad_cament)->ad_classtype);
+		qc::ad_misc_camera_float(ad_camfh, QSTRS(68531, "classtype"), E(ad_cament)->ad_classtype);
 		// ad_misc_camera_float(ad_camfh, "estate", ad_cament.ad_estate);
-		qc::ad_misc_camera_float(ad_camfh, Str (QSTR(68532, "estate")), E(ad_cament)->ad_estate);
+		qc::ad_misc_camera_float(ad_camfh, QSTRS(68532, "estate"), E(ad_cament)->ad_estate);
 		// ad_misc_camera_str(ad_camfh, "model", ad_cament.model);
-		qc::ad_misc_camera_str(ad_camfh, Str (QSTR(57634, "model")), E(ad_cament)->model);
+		qc::ad_misc_camera_str(ad_camfh, QSTRS(57634, "model"), E(ad_cament)->model);
 		// ad_misc_camera_vec(ad_camfh, "absmin", ad_cament.absmin);
-		qc::ad_misc_camera_vec(ad_camfh, Str (QSTR(68533, "absmin")), E(ad_cament)->absmin);
+		qc::ad_misc_camera_vec(ad_camfh, QSTRS(68533, "absmin"), E(ad_cament)->absmin);
 		// ad_misc_camera_vec(ad_camfh, "absmax", ad_cament.absmax);
-		qc::ad_misc_camera_vec(ad_camfh, Str (QSTR(68534, "absmax")), E(ad_cament)->absmax);
+		qc::ad_misc_camera_vec(ad_camfh, QSTRS(68534, "absmax"), E(ad_cament)->absmax);
 		// ad_misc_camera_vec(ad_camfh, "mins", ad_cament.mins);
-		qc::ad_misc_camera_vec(ad_camfh, Str (QSTR(68535, "mins")), E(ad_cament)->mins);
+		qc::ad_misc_camera_vec(ad_camfh, QSTRS(68535, "mins"), E(ad_cament)->mins);
 		// ad_misc_camera_vec(ad_camfh, "maxs", ad_cament.maxs);
-		qc::ad_misc_camera_vec(ad_camfh, Str (QSTR(68536, "maxs")), E(ad_cament)->maxs);
+		qc::ad_misc_camera_vec(ad_camfh, QSTRS(68536, "maxs"), E(ad_cament)->maxs);
 		// ad_misc_camera_vec(ad_camfh, "size", ad_cament.size);
-		qc::ad_misc_camera_vec(ad_camfh, Str (QSTR(54730, "size")), E(ad_cament)->size);
+		qc::ad_misc_camera_vec(ad_camfh, QSTRS(54730, "size"), E(ad_cament)->size);
 		// ad_misc_camera_str(ad_camfh, "noise", ad_cament.noise);
-		qc::ad_misc_camera_str(ad_camfh, Str (QSTR(68529, "noise")), E(ad_cament)->noise);
+		qc::ad_misc_camera_str(ad_camfh, QSTRS(68529, "noise"), E(ad_cament)->noise);
 		// ad_misc_camera_float(ad_camfh, "volume", ad_cament.volume);
-		qc::ad_misc_camera_float(ad_camfh, Str (QSTR(68537, "volume")), E(ad_cament)->volume);
+		qc::ad_misc_camera_float(ad_camfh, QSTRS(68537, "volume"), E(ad_cament)->volume);
 		// ad_fputs(ad_camfh, "}\n");
 		bi::ad_fputs (ad_camfh, QSTR(68538, "}\n"));
 		// ad_cament = find(ad_cament, classname, "misc_camera");

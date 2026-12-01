@@ -261,7 +261,7 @@ void ad_func_pushable_touch ()
 		// if (self.wait < 0) self.ad_message2 = "";
 		if (self->wait < 0.0f)
 		{
-			self.set (&qfields::ad_message2, game::Str (QSTR(53425, "")));
+			self.set (&qfields::ad_message2, QSTRS(53425, ""));
 		}
 		// if (self.ad_oldenemy != other || self.ad_meleetimer < time) {
 	}
@@ -429,9 +429,9 @@ void ad_func_pushable_death ()
 	if (E(G->self)->wait < 0.0f)
 	{
 		// self.target = self.ad_deathtarget = self.message = "";
-		game::self ().set (&qfields::message, game::Str (QSTR(53425, "")));
-		game::self ().set (&qfields::ad_deathtarget, game::Str (QSTR(53425, "")));
-		game::self ().set (&qfields::target, game::Str (QSTR(53425, "")));
+		game::self ().set (&qfields::message, QSTRS(53425, ""));
+		game::self ().set (&qfields::ad_deathtarget, QSTRS(53425, ""));
+		game::self ().set (&qfields::target, QSTRS(53425, ""));
 	}
 	// self.ad_move_state = ad_bmodel_origin(self);
 	QSETV(OFS_RETURN, qc::ad_bmodel_origin(G->self));

@@ -122,7 +122,7 @@ void AD_Test (float request)
 		// self = spawn();
 		G->self = Ent (bi::spawn ().ofs ());
 		// self.classname = "weapon_upgrade_ssg";
-		game::self ().set (&qfields::classname, game::Str (QSTR(68122, "weapon_upgrade_ssg")));
+		game::self ().set (&qfields::classname, QSTRS(68122, "weapon_upgrade_ssg"));
 		// setorigin(self, p.origin + v_forward * 48);
 		bi::setorigin (G->self, E(p)->origin + (G->v_forward * 48.0f));
 		// weapon_upgrade_ssg();

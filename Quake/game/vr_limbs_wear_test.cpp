@@ -332,7 +332,7 @@ void VR_Limb_WearTestHit (float xTest, Ent m)
 				if (xTest == 34.0f)
 				{
 					// s.classname = "rifle_laser";
-					Ent (s).set (&qfields::classname, game::Str (QSTR(58107, "rifle_laser")));
+					Ent (s).set (&qfields::classname, QSTRS(58107, "rifle_laser"));
 					// s.vr_laser_damage = 18;
 					Ent (s).set (&qfields::vr_laser_damage, 18.0f);
 					// else
@@ -340,7 +340,7 @@ void VR_Limb_WearTestHit (float xTest, Ent m)
 				}
 				else
 				{
-					Ent (s).set (&qfields::classname, game::Str (QSTR(67631, "proj_bullet")));
+					Ent (s).set (&qfields::classname, QSTRS(67631, "proj_bullet"));
 					// s.vr_ad_impactdir = dir;
 					Ent (s).set (&qfields::vr_ad_impactdir, dir);
 					// s.vr_ad_launchfrom = from;

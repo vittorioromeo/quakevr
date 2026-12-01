@@ -274,7 +274,7 @@ void AD_HealthItemsTest (float request, Ent p)
 	// p.flags = savedflags;
 	p.set (&qfields::flags, savedflags);
 	// entity a = AD_TestSpawn("item_healthvial", ad_item_healthvial, p.origin + v_forward * 48);
-	a = qc::AD_TestSpawn(Str (QSTR(70455, "item_healthvial")), G->ad_item_healthvial, E(p)->origin + (G->v_forward * 48.0f));
+	a = qc::AD_TestSpawn(QSTRS(70455, "item_healthvial"), G->ad_item_healthvial, E(p)->origin + (G->v_forward * 48.0f));
 	// p.health = 50;
 	p.set (&qfields::health, 50.0f);
 	// AD_TestTouch(a, p);
@@ -401,46 +401,46 @@ void AD_BuiltinsTest (Ent p)
 	G->vr_adb_fail = 0.0f;
 	G->vr_adb_pass = 0.0f;
 	// AD_BuiltinsCheckF("bitshift 1 << 4", AD_BuiltinsShift(1, 4), 16);
-	qc::AD_BuiltinsCheckF(Str (QSTR(70467, "bitshift 1 << 4")), qc::AD_BuiltinsShift(1.0f, 4.0f), 16.0f);
+	qc::AD_BuiltinsCheckF(QSTRS(70467, "bitshift 1 << 4"), qc::AD_BuiltinsShift(1.0f, 4.0f), 16.0f);
 	// AD_BuiltinsCheckF("bitshift 256 >> 4", AD_BuiltinsShift(256, -4), 16);
-	qc::AD_BuiltinsCheckF(Str (QSTR(70468, "bitshift 256 >> 4")), qc::AD_BuiltinsShift(256.0f, -4.0f), 16.0f);
+	qc::AD_BuiltinsCheckF(QSTRS(70468, "bitshift 256 >> 4"), qc::AD_BuiltinsShift(256.0f, -4.0f), 16.0f);
 	// AD_BuiltinsCheckF("bitshift -16 >> 2", AD_BuiltinsShift(-16, -2), -4);
-	qc::AD_BuiltinsCheckF(Str (QSTR(70469, "bitshift -16 >> 2")), qc::AD_BuiltinsShift(-16.0f, -2.0f), -4.0f);
+	qc::AD_BuiltinsCheckF(QSTRS(70469, "bitshift -16 >> 2"), qc::AD_BuiltinsShift(-16.0f, -2.0f), -4.0f);
 	// AD_BuiltinsCheckF("bitshift by 0", AD_BuiltinsShift(3, 0), 3);
-	qc::AD_BuiltinsCheckF(Str (QSTR(70470, "bitshift by 0")), qc::AD_BuiltinsShift(3.0f, 0.0f), 3.0f);
+	qc::AD_BuiltinsCheckF(QSTRS(70470, "bitshift by 0"), qc::AD_BuiltinsShift(3.0f, 0.0f), 3.0f);
 	// AD_BuiltinsCheckF("bitshift 1 << 23", AD_BuiltinsShift(1, 23), 8388608);
-	qc::AD_BuiltinsCheckF(Str (QSTR(70471, "bitshift 1 << 23")), qc::AD_BuiltinsShift(1.0f, 23.0f), 8388608.0f);
+	qc::AD_BuiltinsCheckF(QSTRS(70471, "bitshift 1 << 23"), qc::AD_BuiltinsShift(1.0f, 23.0f), 8388608.0f);
 	// AD_BuiltinsCheckF("bitshift truncates", AD_BuiltinsShift(5.9, 1), 10);
-	qc::AD_BuiltinsCheckF(Str (QSTR(70472, "bitshift truncates")), qc::AD_BuiltinsShift(5.9000001f, 1.0f), 10.0f);
+	qc::AD_BuiltinsCheckF(QSTRS(70472, "bitshift truncates"), qc::AD_BuiltinsShift(5.9000001f, 1.0f), 10.0f);
 	// AD_BuiltinsCheckF("bitshift by 40", AD_BuiltinsShift(1, 40), 0);
-	qc::AD_BuiltinsCheckF(Str (QSTR(70474, "bitshift by 40")), qc::AD_BuiltinsShift(1.0f, 40.0f), 0.0f);
+	qc::AD_BuiltinsCheckF(QSTRS(70474, "bitshift by 40"), qc::AD_BuiltinsShift(1.0f, 40.0f), 0.0f);
 	// AD_BuiltinsCheckF("bitshift -1 >> 40", AD_BuiltinsShift(-1, -40), -1);
-	qc::AD_BuiltinsCheckF(Str (QSTR(70475, "bitshift -1 >> 40")), qc::AD_BuiltinsShift(-1.0f, -40.0f), -1.0f);
+	qc::AD_BuiltinsCheckF(QSTRS(70475, "bitshift -1 >> 40"), qc::AD_BuiltinsShift(-1.0f, -40.0f), -1.0f);
 	// AD_BuiltinsCheckF("strncasecmp sky1 / SKY 3", strncasecmp("sky1", "SKY", 3), 0);
-	qc::AD_BuiltinsCheckF(Str (QSTR(70476, "strncasecmp sky1 / SKY 3")), bi::strncasecmp (QSTRS(70477, "sky1"), QSTRS(66938, "SKY"), 3.0f), 0.0f);
+	qc::AD_BuiltinsCheckF(QSTRS(70476, "strncasecmp sky1 / SKY 3"), bi::strncasecmp (QSTRS(70477, "sky1"), QSTRS(66938, "SKY"), 3.0f), 0.0f);
 	// AD_BuiltinsCheckF("strncasecmp skz / sky 3", strncasecmp("skz", "sky", 3), 1);
-	qc::AD_BuiltinsCheckF(Str (QSTR(70478, "strncasecmp skz / sky 3")), bi::strncasecmp (QSTRS(70479, "skz"), QSTRS(70480, "sky"), 3.0f), 1.0f);
+	qc::AD_BuiltinsCheckF(QSTRS(70478, "strncasecmp skz / sky 3"), bi::strncasecmp (QSTRS(70479, "skz"), QSTRS(70480, "sky"), 3.0f), 1.0f);
 	// AD_BuiltinsCheckF("strncasecmp abc / abd 2", strncasecmp("abc", "abd", 2), 0);
-	qc::AD_BuiltinsCheckF(Str (QSTR(70481, "strncasecmp abc / abd 2")), bi::strncasecmp (QSTRS(55054, "abc"), QSTRS(70482, "abd"), 2.0f), 0.0f);
+	qc::AD_BuiltinsCheckF(QSTRS(70481, "strncasecmp abc / abd 2"), bi::strncasecmp (QSTRS(55054, "abc"), QSTRS(70482, "abd"), 2.0f), 0.0f);
 	// AD_BuiltinsCheckF("strncasecmp abc / abd 3", strncasecmp("abc", "abd", 3), -1);
-	qc::AD_BuiltinsCheckF(Str (QSTR(70483, "strncasecmp abc / abd 3")), bi::strncasecmp (QSTRS(55054, "abc"), QSTRS(70482, "abd"), 3.0f), -1.0f);
+	qc::AD_BuiltinsCheckF(QSTRS(70483, "strncasecmp abc / abd 3"), bi::strncasecmp (QSTRS(55054, "abc"), QSTRS(70482, "abd"), 3.0f), -1.0f);
 	// AD_BuiltinsCheckF("strncasecmp ab / abc 3", strncasecmp("ab", "abc", 3), -1);
-	qc::AD_BuiltinsCheckF(Str (QSTR(70484, "strncasecmp ab / abc 3")), bi::strncasecmp (QSTRS(58840, "ab"), QSTRS(55054, "abc"), 3.0f), -1.0f);
+	qc::AD_BuiltinsCheckF(QSTRS(70484, "strncasecmp ab / abc 3"), bi::strncasecmp (QSTRS(58840, "ab"), QSTRS(55054, "abc"), 3.0f), -1.0f);
 	// AD_BuiltinsCheckF("strncasecmp len 0", strncasecmp("a", "b", 0), 0);
-	qc::AD_BuiltinsCheckF(Str (QSTR(70485, "strncasecmp len 0")), bi::strncasecmp (QSTRS(55407, "a"), QSTRS(55408, "b"), 0.0f), 0.0f);
+	qc::AD_BuiltinsCheckF(QSTRS(70485, "strncasecmp len 0"), bi::strncasecmp (QSTRS(55407, "a"), QSTRS(55408, "b"), 0.0f), 0.0f);
 	// AD_BuiltinsCheckF("strncasecmp empty / empty", strncasecmp("", "", 3), 0);
-	qc::AD_BuiltinsCheckF(Str (QSTR(70486, "strncasecmp empty / empty")), bi::strncasecmp (QSTRS(53425, ""), QSTRS(53425, ""), 3.0f), 0.0f);
+	qc::AD_BuiltinsCheckF(QSTRS(70486, "strncasecmp empty / empty"), bi::strncasecmp (QSTRS(53425, ""), QSTRS(53425, ""), 3.0f), 0.0f);
 	// AD_BuiltinsCheckF("strncasecmp *water / sky", strncasecmp("*water1", "SKY", 3), -1);
-	qc::AD_BuiltinsCheckF(Str (QSTR(70487, "strncasecmp *water / sky")), bi::strncasecmp (QSTRS(70488, "*water1"), QSTRS(66938, "SKY"), 3.0f), -1.0f);
+	qc::AD_BuiltinsCheckF(QSTRS(70487, "strncasecmp *water / sky"), bi::strncasecmp (QSTRS(70488, "*water1"), QSTRS(66938, "SKY"), 3.0f), -1.0f);
 	// AD_BuiltinsCheckF("particleeffectnum TE_EXPLOSION", particleeffectnum("TE_EXPLOSION"), 1);
-	qc::AD_BuiltinsCheckF(Str (QSTR(70489, "particleeffectnum TE_EXPLOSION")), bi::particleeffectnum (QSTRS(67467, "TE_EXPLOSION")), 1.0f);
+	qc::AD_BuiltinsCheckF(QSTRS(70489, "particleeffectnum TE_EXPLOSION"), bi::particleeffectnum (QSTRS(67467, "TE_EXPLOSION")), 1.0f);
 	// AD_BuiltinsCheckF("particleeffectnum te_teleport", particleeffectnum("te_teleport"), 8);
-	qc::AD_BuiltinsCheckF(Str (QSTR(70490, "particleeffectnum te_teleport")), bi::particleeffectnum (QSTRS(70491, "te_teleport")), 8.0f);
+	qc::AD_BuiltinsCheckF(QSTRS(70490, "particleeffectnum te_teleport"), bi::particleeffectnum (QSTRS(70491, "te_teleport")), 8.0f);
 	// AD_BuiltinsCheckF("particleeffectnum TE_PLASMA (AD's effectinfo)", particleeffectnum("TE_PLASMA"), 0);
 	bi::particleeffectnum (QSTRS(67468, "TE_PLASMA"));
-	qc::AD_BuiltinsCheckF(Str (QSTR(70492, "particleeffectnum TE_PLASMA (AD's effectinfo)")), F(OFS_RETURN), 0.0f);
+	qc::AD_BuiltinsCheckF(QSTRS(70492, "particleeffectnum TE_PLASMA (AD's effectinfo)"), F(OFS_RETURN), 0.0f);
 	// AD_BuiltinsCheckF("particleeffectnum empty", particleeffectnum(""), 0);
-	qc::AD_BuiltinsCheckF(Str (QSTR(70493, "particleeffectnum empty")), bi::particleeffectnum (QSTRS(53425, "")), 0.0f);
+	qc::AD_BuiltinsCheckF(QSTRS(70493, "particleeffectnum empty"), bi::particleeffectnum (QSTRS(53425, "")), 0.0f);
 	// vector o = p.origin + '0 0 64';
 	o = E(p)->origin + glm::vec3(0.0f, 0.0f, 64.0f);
 	// for(i = 0; i <= 9; i++) pointparticles(i, o, '0 0 1', 2);
@@ -467,24 +467,24 @@ void AD_BuiltinsTest (Ent p)
 	// addstat(-1, ad_EV_FLOAT, ad_moditems);
 	bi::addstat (-1.0f, G->VR_ATT_DAGGER_, fld::ad_moditems);
 	// AD_BuiltinsCheck("effects sent", TRUE, "pointparticles 0-9, te_explosion2, te_particlerain/snow, addstat");
-	qc::AD_BuiltinsCheck(Str (QSTR(70499, "effects sent")), G->TRUE_, Str (QSTR(70500, "pointparticles 0-9, te_explosion2, te_particlerain/snow, add...")));
+	qc::AD_BuiltinsCheck(QSTRS(70499, "effects sent"), G->TRUE_, QSTRS(70500, "pointparticles 0-9, te_explosion2, te_particlerain/snow, add..."));
 	// makevectors([0, p.angles_y, 0]);
 	bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->angles.y);
 	// string floor = AD_BuiltinsSurface("floor", p.origin, '0 0 -1', p);
-	floor = qc::AD_BuiltinsSurface(Str (QSTR(61084, "floor")), E(p)->origin, glm::vec3(0.0f, 0.0f, -1.0f), p);
+	floor = qc::AD_BuiltinsSurface(QSTRS(61084, "floor"), E(p)->origin, glm::vec3(0.0f, 0.0f, -1.0f), p);
 	// string wall = AD_BuiltinsSurface("wall", p.origin, v_forward, p);
-	wall = qc::AD_BuiltinsSurface(Str (QSTR(61087, "wall")), E(p)->origin, G->v_forward, p);
+	wall = qc::AD_BuiltinsSurface(QSTRS(61087, "wall"), E(p)->origin, G->v_forward, p);
 	// string up = AD_BuiltinsSurface("up", p.origin, '0 0 1', p);
-	up = qc::AD_BuiltinsSurface(Str (QSTR(54791, "up")), E(p)->origin, glm::vec3(0.0f, 0.0f, 1.0f), p);
+	up = qc::AD_BuiltinsSurface(QSTRS(54791, "up"), E(p)->origin, glm::vec3(0.0f, 0.0f, 1.0f), p);
 	// if(mapname == "e1m1") // (the faces a brute-force search of e1m1.bsp finds nearest: 5048, 4024, 5036)
 	if (QCPP_SEQ(G->mapname, QSTR(56156, "e1m1")))
 	{
 		// AD_BuiltinsCheck("e1m1 floor texture", floor == "+0slipbot", floor);
-		qc::AD_BuiltinsCheck(Str (QSTR(70501, "e1m1 floor texture")), float(QCPP_SEQ(floor, QSTR(70502, "+0slipbot"))), Str (floor));
+		qc::AD_BuiltinsCheck(QSTRS(70501, "e1m1 floor texture"), float(QCPP_SEQ(floor, QSTR(70502, "+0slipbot"))), Str (floor));
 		// AD_BuiltinsCheck("e1m1 wall texture", wall == "tech08_1", wall);
-		qc::AD_BuiltinsCheck(Str (QSTR(70503, "e1m1 wall texture")), float(QCPP_SEQ(wall, QSTR(70504, "tech08_1"))), Str (wall));
+		qc::AD_BuiltinsCheck(QSTRS(70503, "e1m1 wall texture"), float(QCPP_SEQ(wall, QSTR(70504, "tech08_1"))), Str (wall));
 		// AD_BuiltinsCheck("e1m1 up texture", up == "tech04_3", up);
-		qc::AD_BuiltinsCheck(Str (QSTR(70505, "e1m1 up texture")), float(QCPP_SEQ(up, QSTR(70506, "tech04_3"))), Str (up));
+		qc::AD_BuiltinsCheck(QSTRS(70505, "e1m1 up texture"), float(QCPP_SEQ(up, QSTR(70506, "tech04_3"))), Str (up));
 		// float s = getsurfacenearpoint(world, '160 2824 236');
 		s = bi::getsurfacenearpoint (G->world, glm::vec3(160.0f, 2824.0f, 236.0f));
 		// string sky = getsurfacetexture(world, s);
@@ -492,17 +492,17 @@ void AD_BuiltinsTest (Ent p)
 		// AD_BuiltinsCheck("e1m1 sky face", s == 335 && strncasecmp(sky, "SKY", 3) == 0, sprintf("surface %g \"%s\"", s, sky));
 		t0 = s == 335.0f && bi::strncasecmp (Str (sky), QSTRS(66938, "SKY"), 3.0f) == 0.0f;
 		bi::sprintf (QSTRS(70512, "surface %g \"%s\""), s, sky);
-		qc::AD_BuiltinsCheck(Str (QSTR(70510, "e1m1 sky face")), t0, Str (QI(F(OFS_RETURN))));
+		qc::AD_BuiltinsCheck(QSTRS(70510, "e1m1 sky face"), t0, Str (QI(F(OFS_RETURN))));
 	}
 	// AD_BuiltinsCheckF("getsurfacenearpoint on the player (no brush model)", getsurfacenearpoint(p, p.origin), -1);
 	bi::getsurfacenearpoint (p, E(p)->origin);
-	qc::AD_BuiltinsCheckF(Str (QSTR(70513, "getsurfacenearpoint on the player (no brush model)")), F(OFS_RETURN), -1.0f);
+	qc::AD_BuiltinsCheckF(QSTRS(70513, "getsurfacenearpoint on the player (no brush model)"), F(OFS_RETURN), -1.0f);
 	// AD_BuiltinsCheck("getsurfacetexture -1", getsurfacetexture(world, -1) == "", getsurfacetexture(world, -1));
 	t0 = QCPP_SEQ(bi::getsurfacetexture (G->world, -1.0f).id (), QSTR(53425, ""));
-	qc::AD_BuiltinsCheck(Str (QSTR(70514, "getsurfacetexture -1")), t0, Str (QI(bi::getsurfacetexture (G->world, -1.0f).bits ())));
+	qc::AD_BuiltinsCheck(QSTRS(70514, "getsurfacetexture -1"), t0, Str (QI(bi::getsurfacetexture (G->world, -1.0f).bits ())));
 	// AD_BuiltinsCheck("getsurfacetexture past the last", getsurfacetexture(world, 1000000) == "", getsurfacetexture(world, 1000000));
 	t0 = QCPP_SEQ(bi::getsurfacetexture (G->world, 1000000.0f).id (), QSTR(53425, ""));
-	qc::AD_BuiltinsCheck(Str (QSTR(70515, "getsurfacetexture past the last")), t0, Str (QI(bi::getsurfacetexture (G->world, 1000000.0f).bits ())));
+	qc::AD_BuiltinsCheck(QSTRS(70515, "getsurfacetexture past the last"), t0, Str (QI(bi::getsurfacetexture (G->world, 1000000.0f).bits ())));
 	// bprint(sprintf("adbuiltins: %d passed, %d failed\n", vr_adb_pass, vr_adb_fail));
 	bi::bprint (bi::sprintf (QSTRS(70516, "adbuiltins: %d passed, %d failed\n"), G->vr_adb_pass, G->vr_adb_fail));
 	// };
@@ -758,7 +758,7 @@ void AD_RulesTest (float request, Ent p)
 	if (request == 66.0f)
 	{
 		// ad_trig_skybox = "adgreensky";
-		G->ad_trig_skybox = game::Str (QSTR(70517, "adgreensky"));
+		G->ad_trig_skybox = QSTRS(70517, "adgreensky");
 		// VR_AD_Skybox(p);
 		qc::VR_AD_Skybox(p);
 		// VR_AD_SkyFog(p, 0.3);
@@ -935,7 +935,7 @@ void AD_RulesTest (float request, Ent p)
 			distance = 128.0f;
 		}
 		// entity g = AD_TestSpawn("monster_army", ad_monster_army, muzzle + dir * distance);
-		g_ = qc::AD_TestSpawn(Str (QSTR(53651, "monster_army")), G->ad_monster_army, muzzle + (dir * distance));
+		g_ = qc::AD_TestSpawn(QSTRS(53651, "monster_army"), G->ad_monster_army, muzzle + (dir * distance));
 		// setmodel(g, g.mdl);
 		bi::setmodel (Ent (g_), E(g_)->mdl);
 		// setsize(g, '-16 -16 -24', '16 16 32');
@@ -1030,7 +1030,7 @@ void AD_RulesTest (float request, Ent p)
 	if (request == 198.0f)
 	{
 		// VR_Test_BeginFlags("adrepl", VR_TEST_LOUD);
-		qc::VR_Test_BeginFlags(Str (QSTR(70524, "adrepl")), G->TRUE_);
+		qc::VR_Test_BeginFlags(QSTRS(70524, "adrepl"), G->TRUE_);
 		// makevectors([0, p.v_angle_y, 0]);
 		bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->v_angle.y);
 		// vector at = p.origin + v_forward * 160;
@@ -1045,11 +1045,11 @@ void AD_RulesTest (float request, Ent p)
 		bi::sprintf (QSTRS(70525, "the map's own grunts replaced (AD rules %g, campaign %g, in ..."), t1, F(OFS_RETURN), scope, G->vr_agr_made);
 		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// entity g1 = AD_TestSpawn("monster_army", monster_army, at);
-		g1 = qc::AD_TestSpawn(Str (QSTR(53651, "monster_army")), G->monster_army, at);
+		g1 = qc::AD_TestSpawn(QSTRS(53651, "monster_army"), G->monster_army, at);
 		// VR_Test_Check(g1.vr_ag, "a plain monster_army armed");
-		qc::VR_Test_Check(E(g1)->vr_ag, Str (QSTR(70526, "a plain monster_army armed")));
+		qc::VR_Test_Check(E(g1)->vr_ag, QSTRS(70526, "a plain monster_army armed"));
 		// entity k1 = AD_TestSpawn("monster_hell_knight", monster_hell_knight, at + v_right * 80);
-		k1 = qc::AD_TestSpawn(Str (QSTR(53638, "monster_hell_knight")), G->monster_hell_knight, at + (G->v_right * 80.0f));
+		k1 = qc::AD_TestSpawn(QSTRS(53638, "monster_hell_knight"), G->monster_hell_knight, at + (G->v_right * 80.0f));
 		// VR_Test_Check(k1.vr_ag || !cvar_hget(cvarh_vr_agdknight), "a plain monster_hell_knight armed");
 		t0 = E(k1)->vr_ag;
 		t1 = t0 != 0.0f;
@@ -1057,11 +1057,11 @@ void AD_RulesTest (float request, Ent p)
 		{
 			t1 = !qbi::cvar_hget(G->cvarh_vr_agdknight);
 		}
-		qc::VR_Test_Check(float(t0 || t1), Str (QSTR(70527, "a plain monster_hell_knight armed")));
+		qc::VR_Test_Check(float(t0 || t1), QSTRS(70527, "a plain monster_hell_knight armed"));
 		// entity k2 = spawn();
 		k2 = bi::spawn ().ofs ();
 		// k2.classname = "monster_hell_knight";
-		Ent (k2).set (&qfields::classname, game::Str (QSTR(53638, "monster_hell_knight")));
+		Ent (k2).set (&qfields::classname, QSTRS(53638, "monster_hell_knight"));
 		// k2.spawnflags = 8192; // (AD's MON_POINT_KNIGHT)
 		Ent (k2).set (&qfields::spawnflags, 8192.0f);
 		// setorigin(k2, at - v_right * 80);
@@ -1073,9 +1073,9 @@ void AD_RulesTest (float request, Ent p)
 		// self = os;
 		G->self = Ent (os);
 		// VR_Test_Check(!k2.vr_ag, "AD's point knight (spawnflags 8192) skipped");
-		qc::VR_Test_Check(float(!E(k2)->vr_ag), Str (QSTR(70528, "AD's point knight (spawnflags 8192) skipped")));
+		qc::VR_Test_Check(float(!E(k2)->vr_ag), QSTRS(70528, "AD's point knight (spawnflags 8192) skipped"));
 		// entity r1 = AD_TestSpawn("monster_army_rocket", ad_monster_army_rocket, at + v_forward * 80);
-		r1 = qc::AD_TestSpawn(Str (QSTR(57089, "monster_army_rocket")), G->ad_monster_army_rocket, at + (G->v_forward * 80.0f));
+		r1 = qc::AD_TestSpawn(QSTRS(57089, "monster_army_rocket"), G->ad_monster_army_rocket, at + (G->v_forward * 80.0f));
 		// VR_Test_Check((r1.vr_ag != 0) == (cvar_hget(cvarh_vr_agrunt_repl_variants) != 0),
 		t0 = E(r1)->vr_ag != 0.0f;
 		t1 = qbi::cvar_hget(G->cvarh_vr_agrunt_repl_variants) != 0.0f;
@@ -1122,15 +1122,15 @@ void AD_RulesTest (float request, Ent p)
 	if (request == 10.0f)
 	{
 		// AD_TestTouch(AD_TestSpawn("item_artifact_lavashield", ad_item_artifact_lavashield, ahead), p);
-		qc::AD_TestTouch(Ent (QI(QF(qc::AD_TestSpawn(Str (QSTR(70532, "item_artifact_lavashield")), G->ad_item_artifact_lavashield, ahead)))), p);
+		qc::AD_TestTouch(Ent (QI(QF(qc::AD_TestSpawn(QSTRS(70532, "item_artifact_lavashield"), G->ad_item_artifact_lavashield, ahead)))), p);
 		// AD_TestTouch(AD_TestSpawn("item_artifact_airtank", ad_item_artifact_airtank, ahead), p);
-		qc::AD_TestTouch(Ent (QI(QF(qc::AD_TestSpawn(Str (QSTR(70533, "item_artifact_airtank")), G->ad_item_artifact_airtank, ahead)))), p);
+		qc::AD_TestTouch(Ent (QI(QF(qc::AD_TestSpawn(QSTRS(70533, "item_artifact_airtank"), G->ad_item_artifact_airtank, ahead)))), p);
 		// AD_TestTouch(AD_TestSpawn("item_artifact_blastbelt", ad_item_artifact_blastbelt, ahead), p);
-		qc::AD_TestTouch(Ent (QI(QF(qc::AD_TestSpawn(Str (QSTR(70534, "item_artifact_blastbelt")), G->ad_item_artifact_blastbelt, ahead)))), p);
+		qc::AD_TestTouch(Ent (QI(QF(qc::AD_TestSpawn(QSTRS(70534, "item_artifact_blastbelt"), G->ad_item_artifact_blastbelt, ahead)))), p);
 		// AD_TestTouch(AD_TestSpawn("item_artifact_jumpboots", ad_item_artifact_jumpboots, ahead), p);
-		qc::AD_TestTouch(Ent (QI(QF(qc::AD_TestSpawn(Str (QSTR(70535, "item_artifact_jumpboots")), G->ad_item_artifact_jumpboots, ahead)))), p);
+		qc::AD_TestTouch(Ent (QI(QF(qc::AD_TestSpawn(QSTRS(70535, "item_artifact_jumpboots"), G->ad_item_artifact_jumpboots, ahead)))), p);
 		// AD_TestTouch(AD_TestSpawn("item_artifact_sharp_shooter", ad_item_artifact_sharp_shooter, ahead), p);
-		qc::AD_TestTouch(Ent (QI(QF(qc::AD_TestSpawn(Str (QSTR(70536, "item_artifact_sharp_shooter")), G->ad_item_artifact_sharp_shooter, ahead)))), p);
+		qc::AD_TestTouch(Ent (QI(QF(qc::AD_TestSpawn(QSTRS(70536, "item_artifact_sharp_shooter"), G->ad_item_artifact_sharp_shooter, ahead)))), p);
 		// self = p;
 		G->self = p;
 		// AD_ArtifactsTick();
@@ -1220,7 +1220,7 @@ void AD_RulesTest (float request, Ent p)
 		// ad_ResetPowerSharp(p, 0);
 		qc::ad_ResetPowerSharp(p, 0.0f);
 		// AD_TestTouch(AD_TestSpawn("item_artifact_nail_piercer", ad_item_artifact_nail_piercer, ahead), p);
-		qc::AD_TestTouch(Ent (QI(QF(qc::AD_TestSpawn(Str (QSTR(70540, "item_artifact_nail_piercer")), G->ad_item_artifact_nail_piercer, ahead)))), p);
+		qc::AD_TestTouch(Ent (QI(QF(qc::AD_TestSpawn(QSTRS(70540, "item_artifact_nail_piercer"), G->ad_item_artifact_nail_piercer, ahead)))), p);
 		// vector flat = v_forward;
 		flat = G->v_forward;
 		// flat_z = 0;
@@ -1228,9 +1228,9 @@ void AD_RulesTest (float request, Ent p)
 		// flat = normalize(flat);
 		flat = qbi::normalize(flat);
 		// vr_ad_test_a = AD_TestSpawn("monster_army", monster_army, p.origin + flat * 96);
-		G->vr_ad_test_a = Ent (qc::AD_TestSpawn(Str (QSTR(53651, "monster_army")), G->monster_army, E(p)->origin + (flat * 96.0f)));
+		G->vr_ad_test_a = Ent (qc::AD_TestSpawn(QSTRS(53651, "monster_army"), G->monster_army, E(p)->origin + (flat * 96.0f)));
 		// vr_ad_test_b = AD_TestSpawn("monster_army", monster_army, p.origin + flat * 168);
-		G->vr_ad_test_b = Ent (qc::AD_TestSpawn(Str (QSTR(53651, "monster_army")), G->monster_army, E(p)->origin + (flat * 168.0f)));
+		G->vr_ad_test_b = Ent (qc::AD_TestSpawn(QSTRS(53651, "monster_army"), G->monster_army, E(p)->origin + (flat * 168.0f)));
 		// vr_ad_test_a.ideal_yaw = vr_ad_test_b.ideal_yaw = vectoyaw(flat * -1);
 		bi::vectoyaw (flat * -1.0f);
 		G->vr_ad_test_b.set (&qfields::ideal_yaw, F(OFS_RETURN));
@@ -1273,9 +1273,9 @@ void AD_RulesTest (float request, Ent p)
 		// entity k = spawn();
 		k = bi::spawn ().ofs ();
 		// k.classname = "item_keyx";
-		Ent (k).set (&qfields::classname, game::Str (QSTR(70543, "item_keyx")));
+		Ent (k).set (&qfields::classname, QSTRS(70543, "item_keyx"));
 		// k.mdl = "progs/w_g_key.mdl";
-		Ent (k).set (&qfields::mdl, game::Str (QSTR(53982, "progs/w_g_key.mdl")));
+		Ent (k).set (&qfields::mdl, QSTRS(53982, "progs/w_g_key.mdl"));
 		// k.spawnflags = ad_ITEM_CKEY1;
 		Ent (k).set (&qfields::spawnflags, G->TRUE_);
 		// k.skin = 2;
@@ -1308,7 +1308,7 @@ void AD_RulesTest (float request, Ent p)
 		// entity pyro = spawn();
 		pyro = bi::spawn ().ofs ();
 		// pyro.classname = "ad_test_pyro";
-		Ent (pyro).set (&qfields::classname, game::Str (QSTR(70546, "ad_test_pyro")));
+		Ent (pyro).set (&qfields::classname, QSTRS(70546, "ad_test_pyro"));
 		// self = pyro;
 		G->self = Ent (pyro);
 		// ad_BurnDeBuff(p);
@@ -1390,7 +1390,7 @@ void AD_RulesTest (float request, Ent p)
 	if (request == 21.0f)
 	{
 		// entity g = AD_TestSpawn("monster_army", monster_army, ahead);
-		g__77568 = qc::AD_TestSpawn(Str (QSTR(53651, "monster_army")), G->monster_army, ahead);
+		g__77568 = qc::AD_TestSpawn(QSTRS(53651, "monster_army"), G->monster_army, ahead);
 		// g.health = 200;
 		Ent (g__77568).set (&qfields::health, 200.0f);
 		// g.takedamage = DAMAGE_AIM;
@@ -1404,11 +1404,11 @@ void AD_RulesTest (float request, Ent p)
 		// entity nail = spawn();
 		nail = bi::spawn ().ofs ();
 		// nail.classname = "spike";
-		Ent (nail).set (&qfields::classname, game::Str (QSTR(55218, "spike")));
+		Ent (nail).set (&qfields::classname, QSTRS(55218, "spike"));
 		// entity rocket = spawn();
 		rocket = bi::spawn ().ofs ();
 		// rocket.classname = "missile";
-		Ent (rocket).set (&qfields::classname, game::Str (QSTR(55215, "missile")));
+		Ent (rocket).set (&qfields::classname, QSTRS(55215, "missile"));
 		// float h = g.health;
 		h = E(g__77568)->health;
 		// VR_Hit_Begin(QVR_HITKIND_SHOT, cVR_MainHand, '0 0 0', v_forward);

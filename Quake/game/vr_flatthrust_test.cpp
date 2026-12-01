@@ -110,7 +110,7 @@ void VR_FT_Case ()
 	// if(c == 0) { vr_ft_name = "sword"; return; }
 	if (c == 0.0f)
 	{
-		G->vr_ft_name = game::Str (QSTR(59838, "sword"));
+		G->vr_ft_name = QSTRS(59838, "sword");
 		return;
 	}
 	// if(c == 1) { vr_ft_flags = VR_ADMelee_Flags(VR_SWORDKIND_DAGGER); vr_ft_ahead = 32; vr_ft_name = "dagger"; return; }
@@ -118,7 +118,7 @@ void VR_FT_Case ()
 	{
 		G->vr_ft_flags = qc::VR_ADMelee_Flags(G->IID_EMPATHY_SHIELDS_);
 		G->vr_ft_ahead = 32.0f;
-		G->vr_ft_name = game::Str (QSTR(59825, "dagger"));
+		G->vr_ft_name = QSTRS(59825, "dagger");
 		return;
 	}
 	// if(c == 2) { vr_ft_flags = VR_ADMelee_Flags(VR_SWORDKIND_SPEAR); vr_ft_ahead = 42; vr_ft_name = "spear"; return; }
@@ -126,7 +126,7 @@ void VR_FT_Case ()
 	{
 		G->vr_ft_flags = qc::VR_ADMelee_Flags(G->IID_HORN_OF_CONJURING_);
 		G->vr_ft_ahead = 42.0f;
-		G->vr_ft_name = game::Str (QSTR(59881, "spear"));
+		G->vr_ft_name = QSTRS(59881, "spear");
 		return;
 	}
 	// if(c == 3)
@@ -138,14 +138,14 @@ void VR_FT_Case ()
 		// vr_ft_ahead = 30;
 		G->vr_ft_ahead = 30.0f;
 		// vr_ft_name = "dagger flipped";
-		G->vr_ft_name = game::Str (QSTR(59882, "dagger flipped"));
+		G->vr_ft_name = QSTRS(59882, "dagger flipped");
 		// return;
 		return;
 	}
 	// vr_ft_wid = WID_AXE;
 	G->vr_ft_wid = 2.0f;
 	// vr_ft_name = "axe";
-	G->vr_ft_name = game::Str (QSTR(59883, "axe"));
+	G->vr_ft_name = QSTRS(59883, "axe");
 	// };
 }
 
@@ -184,7 +184,7 @@ void VR_FT_Begin (float xOn)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FT_Begin);
 	// VR_Test_BeginFlags("flatthrust", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(game::Str (QSTR(59884, "flatthrust")), G->TRUE_);
+	qc::VR_Test_BeginFlags(QSTRS(59884, "flatthrust"), G->TRUE_);
 	// cvar_set("vr_knockdown", "0"); // (a blow's chance of one takes the body from the blade)
 	bi::cvar_set (QSTRS(52552, "vr_knockdown"), QSTRS(53525, "0"));
 	// cvar_set("vr_hit_stagger", "0"); // (a blow's own chance of a stagger moves the body off the stab)
@@ -222,7 +222,7 @@ void VR_FT_Frame ()
 	if (!QI(t0))
 	{
 		// VR_Test_Check(FALSE, "flat-screen play only (-flatscreenmode)");
-		qc::VR_Test_Check(G->cVR_OffHand, game::Str (QSTR(59885, "flat-screen play only (-flatscreenmode)")));
+		qc::VR_Test_Check(G->cVR_OffHand, QSTRS(59885, "flat-screen play only (-flatscreenmode)"));
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
 		// vr_et_on = 0;
@@ -325,7 +325,7 @@ void VR_FT_Frame ()
 		if ((G->vr_et_on == 59.0f) && (G->vr_et_case == 0.0f))
 		{
 			// VR_Test_Check(VRGet2HAiming(p), "held (the Lance): off hand attached 2H immediately on equip without swinging");
-			qc::VR_Test_Check(float(!float(!(float)((int)E(p)->vrbits0 & (int)G->FL_MONSTER_))), game::Str (QSTR(59887, "held (the Lance): off hand attached 2H immediately on equip ...")));
+			qc::VR_Test_Check(float(!float(!(float)((int)E(p)->vrbits0 & (int)G->FL_MONSTER_))), QSTRS(59887, "held (the Lance): off hand attached 2H immediately on equip ..."));
 		}
 		// vr_ft_hp = vr_et_m.health;
 		G->vr_ft_hp = E(G->vr_et_m)->health;
@@ -499,21 +499,13 @@ void VR_FM5_Begin ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FM5_Begin);
 	// VR_Test_BeginFlags("flatmelee5", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags (game::Str (QSTR(59898, "flatmelee5")), G->TRUE_);
+	qc::VR_Test_BeginFlags (QSTRS(59898, "flatmelee5"), G->TRUE_);
 	// cvar_set("vr_knockdown", "0");
-	I(OFS_PARM0) = QSTR(52552, "vr_knockdown");
-	I(OFS_PARM1) = QSTR(53525, "0");
-	QCPP_BUILTIN(307074, 2, 49); // cvar_set
+	bi::cvar_set (QSTRS(52552, "vr_knockdown"), QSTRS(53525, "0"));
 	// cvar_set("vr_hit_stagger", "0");
-	I(OFS_PARM0) = QSTR(52436, "vr_hit_stagger");
-	I(OFS_PARM1) = QSTR(53525, "0");
-	QCPP_BUILTIN(307077, 2, 49); // cvar_set
+	bi::cvar_set (QSTRS(52436, "vr_hit_stagger"), QSTRS(53525, "0"));
 	// vr_eh_home = VR_Player().origin;
-	I(OFS_PARM0) = G->world.ofs ();
-	I(OFS_PARM1) = fld::classname;
-	I(OFS_PARM2) = QSTR(53483, "player");
-	QCPP_BUILTIN(307081, 3, 17); // find
-	G->vr_eh_home = E(I(OFS_RETURN))->origin;
+	G->vr_eh_home = E(bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ())->origin;
 	// vr_et_on = 60;
 	G->vr_et_on = 60.0f;
 	// vr_et_case = 0;
@@ -540,42 +532,42 @@ void VR_FM5_Case ()
 	// if(c == 0) { vr_ft_name = "2h equip sword"; return; }
 	if (c == 0.0f)
 	{
-		G->vr_ft_name = game::Str (QSTR(59899, "2h equip sword"));
+		G->vr_ft_name = QSTRS(59899, "2h equip sword");
 		return;
 	}
 	// if(c == 1) { vr_ft_wid = WID_AXE; vr_ft_name = "2h equip axe"; return; }
 	if (c == 1.0f)
 	{
 		G->vr_ft_wid = 2.0f;
-		G->vr_ft_name = game::Str (QSTR(59900, "2h equip axe"));
+		G->vr_ft_name = QSTRS(59900, "2h equip axe");
 		return;
 	}
 	// if(c == 2) { vr_ft_wid = WID_MJOLNIR; vr_ft_name = "2h equip mjolnir"; return; }
 	if (c == 2.0f)
 	{
 		G->vr_ft_wid = 3.0f;
-		G->vr_ft_name = game::Str (QSTR(59901, "2h equip mjolnir"));
+		G->vr_ft_name = QSTRS(59901, "2h equip mjolnir");
 		return;
 	}
 	// if(c == 3) { vr_ft_wid = WID_SUPERAXE; vr_ft_name = "2h equip superaxe"; return; }
 	if (c == 3.0f)
 	{
 		G->vr_ft_wid = 18.0f;
-		G->vr_ft_name = game::Str (QSTR(59902, "2h equip superaxe"));
+		G->vr_ft_name = QSTRS(59902, "2h equip superaxe");
 		return;
 	}
 	// if(c == 4) { vr_ft_flags = VR_ADMelee_Flags(VR_SWORDKIND_SPEAR); vr_ft_name = "2h equip spear"; return; }
 	if (c == 4.0f)
 	{
 		G->vr_ft_flags = qc::VR_ADMelee_Flags(G->IID_HORN_OF_CONJURING_);
-		G->vr_ft_name = game::Str (QSTR(59903, "2h equip spear"));
+		G->vr_ft_name = QSTRS(59903, "2h equip spear");
 		return;
 	}
 	// if(c == 5) { vr_ft_flags = VR_ADMelee_Flags(VR_SWORDKIND_DAGGER); vr_ft_name = "1h equip dagger"; return; }
 	if (c == 5.0f)
 	{
 		G->vr_ft_flags = qc::VR_ADMelee_Flags(G->IID_EMPATHY_SHIELDS_);
-		G->vr_ft_name = game::Str (QSTR(59904, "1h equip dagger"));
+		G->vr_ft_name = QSTRS(59904, "1h equip dagger");
 		return;
 	}
 	// if(c == 6) { vr_ft_flags = VR_ADMelee_Flags(VR_SWORDKIND_DAGGER) | QVR_WPNFLAG_REVGRIP; vr_ft_name = "rev throw dagger"; return; }
@@ -583,14 +575,14 @@ void VR_FM5_Case ()
 	{
 		F(OFS_RETURN) = qc::VR_ADMelee_Flags(G->IID_EMPATHY_SHIELDS_);
 		G->vr_ft_flags = (float)((int)F(OFS_RETURN) | (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
-		G->vr_ft_name = game::Str (QSTR(59905, "rev throw dagger"));
+		G->vr_ft_name = QSTRS(59905, "rev throw dagger");
 		return;
 	}
 	// if(c == 7) { vr_ft_flags = QVR_WPNFLAG_REVGRIP; vr_ft_name = "rev throw sword"; return; }
 	if (c == 7.0f)
 	{
 		G->vr_ft_flags = G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_;
-		G->vr_ft_name = game::Str (QSTR(59906, "rev throw sword"));
+		G->vr_ft_name = QSTRS(59906, "rev throw sword");
 		return;
 	}
 	// if(c == 8) { vr_ft_flags = VR_ADMelee_Flags(VR_SWORDKIND_SPEAR) | QVR_WPNFLAG_REVGRIP; vr_ft_name = "rev throw spear"; return; }
@@ -598,7 +590,7 @@ void VR_FM5_Case ()
 	{
 		F(OFS_RETURN) = qc::VR_ADMelee_Flags(G->IID_HORN_OF_CONJURING_);
 		G->vr_ft_flags = (float)((int)F(OFS_RETURN) | (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
-		G->vr_ft_name = game::Str (QSTR(59907, "rev throw spear"));
+		G->vr_ft_name = QSTRS(59907, "rev throw spear");
 		return;
 	}
 	// if(c == 9) { vr_ft_flags = VR_ADMelee_Flags(VR_SWORDKIND_DAGGER) | QVR_WPNFLAG_REVGRIP; vr_ft_ahead = 30; vr_ft_name = "rev swing dagger"; return; }
@@ -607,7 +599,7 @@ void VR_FM5_Case ()
 		F(OFS_RETURN) = qc::VR_ADMelee_Flags(G->IID_EMPATHY_SHIELDS_);
 		G->vr_ft_flags = (float)((int)F(OFS_RETURN) | (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
 		G->vr_ft_ahead = 30.0f;
-		G->vr_ft_name = game::Str (QSTR(59908, "rev swing dagger"));
+		G->vr_ft_name = QSTRS(59908, "rev swing dagger");
 		return;
 	}
 	// if(c == 10) { vr_ft_flags = QVR_WPNFLAG_REVGRIP; vr_ft_ahead = 36; vr_ft_name = "rev swing sword"; return; }
@@ -615,7 +607,7 @@ void VR_FM5_Case ()
 	{
 		G->vr_ft_flags = G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_;
 		G->vr_ft_ahead = 36.0f;
-		G->vr_ft_name = game::Str (QSTR(59909, "rev swing sword"));
+		G->vr_ft_name = QSTRS(59909, "rev swing sword");
 		return;
 	}
 	// if(c == 11) { vr_ft_flags = QVR_WPNFLAG_REVGRIP; vr_ft_ahead = 36; vr_ft_name = "rev thrust sword"; return; }
@@ -623,7 +615,7 @@ void VR_FM5_Case ()
 	{
 		G->vr_ft_flags = G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_;
 		G->vr_ft_ahead = 36.0f;
-		G->vr_ft_name = game::Str (QSTR(59910, "rev thrust sword"));
+		G->vr_ft_name = QSTRS(59910, "rev thrust sword");
 		return;
 	}
 	// if(c == 12) { vr_ft_flags = VR_ADMelee_Flags(VR_SWORDKIND_SPEAR) | QVR_WPNFLAG_REVGRIP; vr_ft_ahead = 40; vr_ft_name = "rev thrust spear"; return; }
@@ -632,21 +624,21 @@ void VR_FM5_Case ()
 		F(OFS_RETURN) = qc::VR_ADMelee_Flags(G->IID_HORN_OF_CONJURING_);
 		G->vr_ft_flags = (float)((int)F(OFS_RETURN) | (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
 		G->vr_ft_ahead = 40.0f;
-		G->vr_ft_name = game::Str (QSTR(59911, "rev thrust spear"));
+		G->vr_ft_name = QSTRS(59911, "rev thrust spear");
 		return;
 	}
 	// if(c == 13) { vr_ft_ahead = 24; vr_ft_name = "close sword swing"; return; }
 	if (c == 13.0f)
 	{
 		G->vr_ft_ahead = 24.0f;
-		G->vr_ft_name = game::Str (QSTR(59912, "close sword swing"));
+		G->vr_ft_name = QSTRS(59912, "close sword swing");
 		return;
 	}
 	// if(c == 14) { vr_ft_ahead = 24; vr_ft_name = "close sword thrust"; return; }
 	if (c == 14.0f)
 	{
 		G->vr_ft_ahead = 24.0f;
-		G->vr_ft_name = game::Str (QSTR(59913, "close sword thrust"));
+		G->vr_ft_name = QSTRS(59913, "close sword thrust");
 		return;
 	}
 	// vr_ft_flags = VR_ADMelee_Flags(VR_SWORDKIND_SPEAR);
@@ -654,7 +646,7 @@ void VR_FM5_Case ()
 	// vr_ft_ahead = 24;
 	G->vr_ft_ahead = 24.0f;
 	// vr_ft_name = "close spear thrust";
-	G->vr_ft_name = game::Str (QSTR(59914, "close spear thrust"));
+	G->vr_ft_name = QSTRS(59914, "close spear thrust");
 	// };
 }
 
@@ -680,7 +672,7 @@ void VR_FM5_Frame ()
 	if (!QI(t0))
 	{
 		// VR_Test_Check(FALSE, "flat-screen play only (-flatscreenmode)");
-		qc::VR_Test_Check(G->cVR_OffHand, game::Str (QSTR(59885, "flat-screen play only (-flatscreenmode)")));
+		qc::VR_Test_Check(G->cVR_OffHand, QSTRS(59885, "flat-screen play only (-flatscreenmode)"));
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
 		// vr_et_on = 0;

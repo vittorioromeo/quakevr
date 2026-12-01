@@ -410,7 +410,7 @@ void VR_SST_Aimed (Ent p)
 			if (E(p)->burn_fire != G->world)
 			{
 				// VR_Burn_Out(p.burn_fire, "the test"); // (the head's damage next: no burn in it)
-				qc::VR_Burn_Out(E(p)->burn_fire, Str (QSTR(54858, "the test")));
+				qc::VR_Burn_Out(E(p)->burn_fire, QSTRS(54858, "the test"));
 			}
 			// vr_sst_case++;
 		}
@@ -510,7 +510,7 @@ void VR_SST_Aimed (Ent p)
 		// entity grunt = spawn();
 		grunt = bi::spawn ().ofs ();
 		// grunt.classname = "monster_army";
-		Ent (grunt).set (&qfields::classname, game::Str (QSTR(53651, "monster_army")));
+		Ent (grunt).set (&qfields::classname, QSTRS(53651, "monster_army"));
 		// grunt.flags = FL_MONSTER;
 		Ent (grunt).set (&qfields::flags, G->FL_MONSTER_);
 		// p.health = 100;
@@ -520,7 +520,7 @@ void VR_SST_Aimed (Ent p)
 		// p.pain_finished = 0;
 		p.set (&qfields::pain_finished, 0.0f);
 		// p.noise = "";
-		p.set (&qfields::noise, game::Str (QSTR(53425, "")));
+		p.set (&qfields::noise, QSTRS(53425, ""));
 		// float frame0 = p.frame;
 		frame0 = E(p)->frame;
 		// T_Damage(p, grunt, grunt, 1);
@@ -532,7 +532,7 @@ void VR_SST_Aimed (Ent p)
 		// float firstFrame = p.frame;
 		firstFrame = E(p)->frame;
 		// p.noise = "none";
-		p.set (&qfields::noise, game::Str (QSTR(53498, "none")));
+		p.set (&qfields::noise, QSTRS(53498, "none"));
 		// T_Damage(p, grunt, grunt, 1);
 		qc::T_Damage(p, Ent (grunt), Ent (grunt), 1.0f);
 		// remove(grunt);
@@ -582,7 +582,7 @@ void VR_SST_Aimed (Ent p)
 			F(OFS_RETURN) = qc::VR_SST_Hp(p);
 			t1 = F(OFS_RETURN) == G->vr_sst_hp0;
 		}
-		qc::VR_Test_Check(float(t0 && t1), Str (QSTR(60698, "vr_selfshot 0: the palm shot does nothing")));
+		qc::VR_Test_Check(float(t0 && t1), QSTRS(60698, "vr_selfshot 0: the palm shot does nothing"));
 		// cvar_set("vr_selfshot", "1");
 		bi::cvar_set (QSTRS(53075, "vr_selfshot"), QSTRS(54853, "1"));
 		// entity guest = spawn();
@@ -817,7 +817,7 @@ void VR_SelfShotTest_Frame ()
 	if (G->vr_sst_on != ask)
 	{
 		// VR_Test_Begin("selfshot");
-		qc::VR_Test_Begin(Str (QSTR(60712, "selfshot")));
+		qc::VR_Test_Begin(QSTRS(60712, "selfshot"));
 		// vr_sst_on = ask;
 		G->vr_sst_on = ask;
 		// vr_sst_case = 0;

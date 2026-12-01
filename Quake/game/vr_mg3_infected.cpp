@@ -381,7 +381,7 @@ int MG3_Infected_RiseSound ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Infected_RiseSound);
 	// return VR_SoundOr("owned/mg3/infected/death1_rev.wav", "hknight/sight1.wav", "sound/owned/mg3/infected/death1_rev.wav");
-	return qc::VR_SoundOr (Str (QSTR(62984, "owned/mg3/infected/death1_rev.wav")), Str (QSTR(53639, "hknight/sight1.wav")), Str (QSTR(62985, "sound/owned/mg3/infected/death1_rev.wav")));
+	return qc::VR_SoundOr (QSTRS(62984, "owned/mg3/infected/death1_rev.wav"), QSTRS(53639, "hknight/sight1.wav"), QSTRS(62985, "sound/owned/mg3/infected/death1_rev.wav"));
 }
 
 // vr_mg3_infected.qc:71
@@ -390,47 +390,33 @@ void MG3_Infected_PrecacheZombie ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Infected_PrecacheZombie);
 	// precache_model("progs/zombie.mdl");
-	I(OFS_PARM0) = QSTR(55615, "progs/zombie.mdl");
-	QCPP_BUILTIN(400359, 1, 19); // precache_model
+	bi::precache_model (QSTRS(55615, "progs/zombie.mdl"));
 	// precache_model("progs/h_zombie.mdl");
-	I(OFS_PARM0) = QSTR(53720, "progs/h_zombie.mdl");
-	QCPP_BUILTIN(400361, 1, 19); // precache_model
+	bi::precache_model (QSTRS(53720, "progs/h_zombie.mdl"));
 	// precache_model("progs/zom_gib.mdl");
-	I(OFS_PARM0) = QSTR(55616, "progs/zom_gib.mdl");
-	QCPP_BUILTIN(400363, 1, 19); // precache_model
+	bi::precache_model (QSTRS(55616, "progs/zom_gib.mdl"));
 	// precache_sound("zombie/z_idle.wav");
-	I(OFS_PARM0) = QSTR(53636, "zombie/z_idle.wav");
-	QCPP_BUILTIN(400365, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(53636, "zombie/z_idle.wav"));
 	// precache_sound("zombie/z_idle1.wav");
-	I(OFS_PARM0) = QSTR(55617, "zombie/z_idle1.wav");
-	QCPP_BUILTIN(400367, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55617, "zombie/z_idle1.wav"));
 	// precache_sound("zombie/z_shot1.wav");
-	I(OFS_PARM0) = QSTR(55618, "zombie/z_shot1.wav");
-	QCPP_BUILTIN(400369, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55618, "zombie/z_shot1.wav"));
 	// precache_sound("zombie/z_gib.wav");
-	I(OFS_PARM0) = QSTR(55619, "zombie/z_gib.wav");
-	QCPP_BUILTIN(400371, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55619, "zombie/z_gib.wav"));
 	// precache_sound("zombie/z_pain.wav");
-	I(OFS_PARM0) = QSTR(55620, "zombie/z_pain.wav");
-	QCPP_BUILTIN(400373, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55620, "zombie/z_pain.wav"));
 	// precache_sound("zombie/z_pain1.wav");
-	I(OFS_PARM0) = QSTR(55621, "zombie/z_pain1.wav");
-	QCPP_BUILTIN(400375, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55621, "zombie/z_pain1.wav"));
 	// precache_sound("zombie/z_fall.wav");
-	I(OFS_PARM0) = QSTR(55622, "zombie/z_fall.wav");
-	QCPP_BUILTIN(400377, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55622, "zombie/z_fall.wav"));
 	// precache_sound("zombie/z_miss.wav");
-	I(OFS_PARM0) = QSTR(55197, "zombie/z_miss.wav");
-	QCPP_BUILTIN(400379, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55197, "zombie/z_miss.wav"));
 	// precache_sound("zombie/z_hit.wav");
-	I(OFS_PARM0) = QSTR(55623, "zombie/z_hit.wav");
-	QCPP_BUILTIN(400381, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55623, "zombie/z_hit.wav"));
 	// precache_sound("zombie/idle_w2.wav");
-	I(OFS_PARM0) = QSTR(55624, "zombie/idle_w2.wav");
-	QCPP_BUILTIN(400383, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55624, "zombie/idle_w2.wav"));
 	// precache_sound("player/udeath.wav");
-	I(OFS_PARM0) = QSTR(53745, "player/udeath.wav");
-	QCPP_BUILTIN(400385, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(53745, "player/udeath.wav"));
 	// };
 }
 
@@ -440,32 +426,23 @@ void MG3_Infected_PrecacheFiend ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Infected_PrecacheFiend);
 	// precache_model("progs/demon.mdl");
-	I(OFS_PARM0) = QSTR(55468, "progs/demon.mdl");
-	QCPP_BUILTIN(400388, 1, 19); // precache_model
+	bi::precache_model (QSTRS(55468, "progs/demon.mdl"));
 	// precache_model("progs/h_demon.mdl");
-	I(OFS_PARM0) = QSTR(53708, "progs/h_demon.mdl");
-	QCPP_BUILTIN(400390, 1, 19); // precache_model
+	bi::precache_model (QSTRS(53708, "progs/h_demon.mdl"));
 	// precache_sound("demon/ddeath.wav");
-	I(OFS_PARM0) = QSTR(55572, "demon/ddeath.wav");
-	QCPP_BUILTIN(400392, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55572, "demon/ddeath.wav"));
 	// precache_sound("demon/dhit2.wav");
-	I(OFS_PARM0) = QSTR(55573, "demon/dhit2.wav");
-	QCPP_BUILTIN(400394, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55573, "demon/dhit2.wav"));
 	// precache_sound("demon/djump.wav");
-	I(OFS_PARM0) = QSTR(55574, "demon/djump.wav");
-	QCPP_BUILTIN(400396, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55574, "demon/djump.wav"));
 	// precache_sound("demon/dpain1.wav");
-	I(OFS_PARM0) = QSTR(55575, "demon/dpain1.wav");
-	QCPP_BUILTIN(400398, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55575, "demon/dpain1.wav"));
 	// precache_sound("demon/idle1.wav");
-	I(OFS_PARM0) = QSTR(55576, "demon/idle1.wav");
-	QCPP_BUILTIN(400400, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55576, "demon/idle1.wav"));
 	// precache_sound("demon/sight2.wav");
-	I(OFS_PARM0) = QSTR(53632, "demon/sight2.wav");
-	QCPP_BUILTIN(400402, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(53632, "demon/sight2.wav"));
 	// precache_sound("player/udeath.wav");
-	I(OFS_PARM0) = QSTR(53745, "player/udeath.wav");
-	QCPP_BUILTIN(400404, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(53745, "player/udeath.wav"));
 	// };
 }
 
@@ -475,26 +452,19 @@ void VR_Infect_PrecacheDog ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Infect_PrecacheDog);
 	// precache_model("progs/h_dog.mdl");
-	I(OFS_PARM0) = QSTR(53707, "progs/h_dog.mdl");
-	QCPP_BUILTIN(400407, 1, 19); // precache_model
+	bi::precache_model (QSTRS(53707, "progs/h_dog.mdl"));
 	// precache_model("progs/dog.mdl");
-	I(OFS_PARM0) = QSTR(55469, "progs/dog.mdl");
-	QCPP_BUILTIN(400409, 1, 19); // precache_model
+	bi::precache_model (QSTRS(55469, "progs/dog.mdl"));
 	// precache_sound("dog/dattack1.wav");
-	I(OFS_PARM0) = QSTR(55568, "dog/dattack1.wav");
-	QCPP_BUILTIN(400411, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55568, "dog/dattack1.wav"));
 	// precache_sound("dog/ddeath.wav");
-	I(OFS_PARM0) = QSTR(55569, "dog/ddeath.wav");
-	QCPP_BUILTIN(400413, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55569, "dog/ddeath.wav"));
 	// precache_sound("dog/dpain1.wav");
-	I(OFS_PARM0) = QSTR(55570, "dog/dpain1.wav");
-	QCPP_BUILTIN(400415, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55570, "dog/dpain1.wav"));
 	// precache_sound("dog/dsight.wav");
-	I(OFS_PARM0) = QSTR(53637, "dog/dsight.wav");
-	QCPP_BUILTIN(400417, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(53637, "dog/dsight.wav"));
 	// precache_sound("dog/idle.wav");
-	I(OFS_PARM0) = QSTR(55571, "dog/idle.wav");
-	QCPP_BUILTIN(400419, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55571, "dog/idle.wav"));
 	// };
 }
 
@@ -504,29 +474,21 @@ void VR_Infect_PrecacheKnight ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Infect_PrecacheKnight);
 	// precache_model("progs/knight.mdl");
-	I(OFS_PARM0) = QSTR(55473, "progs/knight.mdl");
-	QCPP_BUILTIN(400422, 1, 19); // precache_model
+	bi::precache_model (QSTRS(55473, "progs/knight.mdl"));
 	// precache_model("progs/h_knight.mdl");
-	I(OFS_PARM0) = QSTR(53711, "progs/h_knight.mdl");
-	QCPP_BUILTIN(400424, 1, 19); // precache_model
+	bi::precache_model (QSTRS(53711, "progs/h_knight.mdl"));
 	// precache_sound("knight/kdeath.wav");
-	I(OFS_PARM0) = QSTR(55557, "knight/kdeath.wav");
-	QCPP_BUILTIN(400426, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55557, "knight/kdeath.wav"));
 	// precache_sound("knight/khurt.wav");
-	I(OFS_PARM0) = QSTR(55558, "knight/khurt.wav");
-	QCPP_BUILTIN(400428, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55558, "knight/khurt.wav"));
 	// precache_sound("knight/ksight.wav");
-	I(OFS_PARM0) = QSTR(53629, "knight/ksight.wav");
-	QCPP_BUILTIN(400430, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(53629, "knight/ksight.wav"));
 	// precache_sound("knight/sword1.wav");
-	I(OFS_PARM0) = QSTR(54513, "knight/sword1.wav");
-	QCPP_BUILTIN(400432, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(54513, "knight/sword1.wav"));
 	// precache_sound("knight/sword2.wav");
-	I(OFS_PARM0) = QSTR(54237, "knight/sword2.wav");
-	QCPP_BUILTIN(400434, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(54237, "knight/sword2.wav"));
 	// precache_sound("knight/idle.wav");
-	I(OFS_PARM0) = QSTR(55559, "knight/idle.wav");
-	QCPP_BUILTIN(400436, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55559, "knight/idle.wav"));
 	// };
 }
 
@@ -536,44 +498,31 @@ void VR_Infect_PrecacheHKnight ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Infect_PrecacheHKnight);
 	// precache_model("progs/hknight.mdl");
-	I(OFS_PARM0) = QSTR(55472, "progs/hknight.mdl");
-	QCPP_BUILTIN(400439, 1, 19); // precache_model
+	bi::precache_model (QSTRS(55472, "progs/hknight.mdl"));
 	// precache_model("progs/k_spike.mdl");
-	I(OFS_PARM0) = QSTR(55560, "progs/k_spike.mdl");
-	QCPP_BUILTIN(400441, 1, 19); // precache_model
+	bi::precache_model (QSTRS(55560, "progs/k_spike.mdl"));
 	// precache_model("progs/h_hellkn.mdl");
-	I(OFS_PARM0) = QSTR(53710, "progs/h_hellkn.mdl");
-	QCPP_BUILTIN(400443, 1, 19); // precache_model
+	bi::precache_model (QSTRS(53710, "progs/h_hellkn.mdl"));
 	// precache_sound("hknight/attack1.wav");
-	I(OFS_PARM0) = QSTR(55561, "hknight/attack1.wav");
-	QCPP_BUILTIN(400445, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55561, "hknight/attack1.wav"));
 	// precache_sound("hknight/death1.wav");
-	I(OFS_PARM0) = QSTR(55562, "hknight/death1.wav");
-	QCPP_BUILTIN(400447, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55562, "hknight/death1.wav"));
 	// precache_sound("hknight/pain1.wav");
-	I(OFS_PARM0) = QSTR(55563, "hknight/pain1.wav");
-	QCPP_BUILTIN(400449, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55563, "hknight/pain1.wav"));
 	// precache_sound("hknight/sight1.wav");
-	I(OFS_PARM0) = QSTR(53639, "hknight/sight1.wav");
-	QCPP_BUILTIN(400451, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(53639, "hknight/sight1.wav"));
 	// precache_sound("hknight/hit.wav");
-	I(OFS_PARM0) = QSTR(55564, "hknight/hit.wav");
-	QCPP_BUILTIN(400453, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55564, "hknight/hit.wav"));
 	// precache_sound("hknight/slash1.wav");
-	I(OFS_PARM0) = QSTR(55565, "hknight/slash1.wav");
-	QCPP_BUILTIN(400455, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55565, "hknight/slash1.wav"));
 	// precache_sound("hknight/idle.wav");
-	I(OFS_PARM0) = QSTR(55566, "hknight/idle.wav");
-	QCPP_BUILTIN(400457, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55566, "hknight/idle.wav"));
 	// precache_sound("hknight/grunt.wav");
-	I(OFS_PARM0) = QSTR(55567, "hknight/grunt.wav");
-	QCPP_BUILTIN(400459, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55567, "hknight/grunt.wav"));
 	// precache_sound("knight/sword1.wav");
-	I(OFS_PARM0) = QSTR(54513, "knight/sword1.wav");
-	QCPP_BUILTIN(400461, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(54513, "knight/sword1.wav"));
 	// precache_sound("knight/sword2.wav");
-	I(OFS_PARM0) = QSTR(54237, "knight/sword2.wav");
-	QCPP_BUILTIN(400463, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(54237, "knight/sword2.wav"));
 	// };
 }
 
@@ -583,32 +532,23 @@ void VR_Infect_PrecacheShalrath ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Infect_PrecacheShalrath);
 	// precache_model("progs/shalrath.mdl");
-	I(OFS_PARM0) = QSTR(55477, "progs/shalrath.mdl");
-	QCPP_BUILTIN(400466, 1, 19); // precache_model
+	bi::precache_model (QSTRS(55477, "progs/shalrath.mdl"));
 	// precache_model("progs/h_shal.mdl");
-	I(OFS_PARM0) = QSTR(53715, "progs/h_shal.mdl");
-	QCPP_BUILTIN(400468, 1, 19); // precache_model
+	bi::precache_model (QSTRS(53715, "progs/h_shal.mdl"));
 	// precache_model("progs/v_spike.mdl");
-	I(OFS_PARM0) = QSTR(55604, "progs/v_spike.mdl");
-	QCPP_BUILTIN(400470, 1, 19); // precache_model
+	bi::precache_model (QSTRS(55604, "progs/v_spike.mdl"));
 	// precache_sound("shalrath/attack.wav");
-	I(OFS_PARM0) = QSTR(55605, "shalrath/attack.wav");
-	QCPP_BUILTIN(400472, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55605, "shalrath/attack.wav"));
 	// precache_sound("shalrath/attack2.wav");
-	I(OFS_PARM0) = QSTR(55606, "shalrath/attack2.wav");
-	QCPP_BUILTIN(400474, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55606, "shalrath/attack2.wav"));
 	// precache_sound("shalrath/death.wav");
-	I(OFS_PARM0) = QSTR(55607, "shalrath/death.wav");
-	QCPP_BUILTIN(400476, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55607, "shalrath/death.wav"));
 	// precache_sound("shalrath/idle.wav");
-	I(OFS_PARM0) = QSTR(55608, "shalrath/idle.wav");
-	QCPP_BUILTIN(400478, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55608, "shalrath/idle.wav"));
 	// precache_sound("shalrath/pain.wav");
-	I(OFS_PARM0) = QSTR(55609, "shalrath/pain.wav");
-	QCPP_BUILTIN(400480, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55609, "shalrath/pain.wav"));
 	// precache_sound("shalrath/sight.wav");
-	I(OFS_PARM0) = QSTR(53654, "shalrath/sight.wav");
-	QCPP_BUILTIN(400482, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(53654, "shalrath/sight.wav"));
 	// };
 }
 
@@ -829,7 +769,7 @@ void MG3_Infected_BecomeFiend ()
 	// setsize(self, '-16 -16 -24', '16 16 24'); // (monster_demon1's)
 	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, -24.0f), glm::vec3(16.0f, 16.0f, 24.0f));
 	// self.noise = "demon/sight2.wav";
-	self.set (&qfields::noise, game::Str (QSTR(53632, "demon/sight2.wav")));
+	self.set (&qfields::noise, QSTRS(53632, "demon/sight2.wav"));
 	// self.health = 300;
 	self.set (&qfields::health, 300.0f);
 	// self.max_health = 300;
@@ -864,7 +804,7 @@ void MG3_Infected_BecomeZombie ()
 	// setsize(self, '-12 -12 -24', '12 12 24'); // (monster_zombie's)
 	bi::setsize (G->self, glm::vec3(-12.0f, -12.0f, -24.0f), glm::vec3(12.0f, 12.0f, 24.0f));
 	// self.noise = "zombie/z_idle.wav";
-	self.set (&qfields::noise, game::Str (QSTR(53636, "zombie/z_idle.wav")));
+	self.set (&qfields::noise, QSTRS(53636, "zombie/z_idle.wav"));
 	// self.health = 60;
 	self.set (&qfields::health, 60.0f);
 	// self.max_health = 60;
@@ -1079,19 +1019,19 @@ void MG3_Infected_Turn (Ent attacker)
 	// MG3_Infected_DropWeapon(); // (before the new body: his class and spawnflags still the old monster's)
 	qc::MG3_Infected_DropWeapon();
 	// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(53745, "player/udeath.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
 	// if(self.classname == "monster_army")
 	if (QCPP_SEQ(E(G->self)->classname, QSTR(53651, "monster_army")))
 	{
 		// ThrowGib("progs/h_guard.mdl", self.health);
-		qc::ThrowGib(Str (QSTR(53705, "progs/h_guard.mdl")), E(G->self)->health);
+		qc::ThrowGib(QSTRS(53705, "progs/h_guard.mdl"), E(G->self)->health);
 	}
 	// ThrowGib("progs/gib1.mdl", self.health);
-	qc::ThrowGib(Str (QSTR(53702, "progs/gib1.mdl")), E(G->self)->health);
+	qc::ThrowGib(QSTRS(53702, "progs/gib1.mdl"), E(G->self)->health);
 	// ThrowGib("progs/gib2.mdl", self.health);
-	qc::ThrowGib(Str (QSTR(53703, "progs/gib2.mdl")), E(G->self)->health);
+	qc::ThrowGib(QSTRS(53703, "progs/gib2.mdl"), E(G->self)->health);
 	// ThrowGib("progs/gib3.mdl", self.health);
-	qc::ThrowGib(Str (QSTR(53704, "progs/gib3.mdl")), E(G->self)->health);
+	qc::ThrowGib(QSTRS(53704, "progs/gib3.mdl"), E(G->self)->health);
 	// if(vr_decap_ent == self)
 	if (G->vr_decap_ent == G->self)
 	{
@@ -1269,7 +1209,7 @@ void monster_army_infected ()
 	// MG3_Infected_Mark();
 	qc::MG3_Infected_Mark();
 	// self.classname = "monster_army";
-	game::self ().set (&qfields::classname, game::Str (QSTR(53651, "monster_army")));
+	game::self ().set (&qfields::classname, QSTRS(53651, "monster_army"));
 	// monster_army();
 	qc::monster_army();
 	// };
@@ -1289,7 +1229,7 @@ void monster_knight_infected ()
 	// MG3_Infected_Mark();
 	qc::MG3_Infected_Mark();
 	// self.classname = "monster_knight";
-	game::self ().set (&qfields::classname, game::Str (QSTR(53524, "monster_knight")));
+	game::self ().set (&qfields::classname, QSTRS(53524, "monster_knight"));
 	// monster_knight();
 	qc::monster_knight();
 	// };
@@ -1309,7 +1249,7 @@ void monster_enforcer_infected ()
 	// MG3_Infected_Mark();
 	qc::MG3_Infected_Mark();
 	// self.classname = "monster_enforcer";
-	game::self ().set (&qfields::classname, game::Str (QSTR(53646, "monster_enforcer")));
+	game::self ().set (&qfields::classname, QSTRS(53646, "monster_enforcer"));
 	// monster_enforcer();
 	qc::monster_enforcer();
 	// };
@@ -1512,7 +1452,7 @@ void monster_hell_knight_infected ()
 	// MG3_Infected_Mark();
 	qc::MG3_Infected_Mark();
 	// self.classname = "monster_hell_knight";
-	game::self ().set (&qfields::classname, game::Str (QSTR(53638, "monster_hell_knight")));
+	game::self ().set (&qfields::classname, QSTRS(53638, "monster_hell_knight"));
 	// float corpse = self.spawnflags & (MG3_CORPSE_A | MG3_CORPSE_B);
 	corpse = (float)((int)E(G->self)->spawnflags & (int)8454144.0f);
 	// monster_hell_knight();

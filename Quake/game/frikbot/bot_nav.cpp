@@ -488,7 +488,7 @@ float BotNav_Step ()
 		else if (self->vr_botnav_why == 1.0f)
 		{
 			// BotNav_Stop("the player in sight");
-			qc::BotNav_Stop(game::Str (QSTR(64128, "the player in sight")));
+			qc::BotNav_Stop(QSTRS(64128, "the player in sight"));
 			// return FALSE;
 			return 0.0f;
 		}
@@ -516,7 +516,7 @@ float BotNav_Step ()
 	if (QF(goal) && t0)
 	{
 		// BotNav_Stop("water or a waypoint's way");
-		qc::BotNav_Stop(game::Str (QSTR(64130, "water or a waypoint's way")));
+		qc::BotNav_Stop(QSTRS(64130, "water or a waypoint's way"));
 		// return FALSE;
 		return 0.0f;
 	}
@@ -574,7 +574,7 @@ float BotNav_Step ()
 	if (st.x != 1.0f)
 	{
 		// BotNav_Stop("no navmesh path");
-		qc::BotNav_Stop(game::Str (QSTR(64134, "no navmesh path")));
+		qc::BotNav_Stop(QSTRS(64134, "no navmesh path"));
 		// if(why == 1)
 		if (why == 1.0f)
 		{

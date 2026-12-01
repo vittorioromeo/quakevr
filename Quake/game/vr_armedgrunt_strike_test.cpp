@@ -468,7 +468,7 @@ void VR_AGST_Strike (Ent g_, float c)
 		// vr_agst_crate = spawn();
 		G->vr_agst_crate = Ent (bi::spawn ().ofs ());
 		// vr_agst_crate.classname = "vr_agst_crate";
-		G->vr_agst_crate.set (&qfields::classname, game::Str (QSTR(73051, "vr_agst_crate")));
+		G->vr_agst_crate.set (&qfields::classname, QSTRS(73051, "vr_agst_crate"));
 		// vr_agst_crate.flags = FL_FORCEGRABBABLE;
 		G->vr_agst_crate.set (&qfields::flags, G->FL_FORCEGRABBABLE_);
 		// setsize(vr_agst_crate, '-12 -12 -12', '12 12 12');
@@ -490,7 +490,7 @@ void VR_AGST_Strike (Ent g_, float c)
 		// VR_AG_WeaponStruck(g, w);
 		qc::VR_AG_WeaponStruck(g_, Ent (w));
 		// VR_Hand_Release(p, cVR_MainHand, "test");
-		qc::VR_Hand_Release(Ent (p), G->TRUE_, Str (QSTR(54850, "test")));
+		qc::VR_Hand_Release(Ent (p), G->TRUE_, QSTRS(54850, "test"));
 		// remove(vr_agst_crate);
 		bi::remove (G->vr_agst_crate);
 		// vr_agst_crate = world;

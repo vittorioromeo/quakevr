@@ -751,7 +751,7 @@ void ad_skullw_tfin1 ()
 	// self.angles_y = self.ideal_yaw;
 	QSETF(G->self, fld::angles_y, 582204, self->ideal_yaw);
 	// sound (self, ad_CHAN_AUTO, "skullwiz/blinkin.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->cVR_OffHand, Str (QSTR(69485, "skullwiz/blinkin.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->cVR_OffHand, QSTRS(69485, "skullwiz/blinkin.wav"), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -973,7 +973,7 @@ void ad_skullw_checkblinklist ()
 			goto s582404;
 		}
 		// self.ad_target2 = "";
-		self.set (&qfields::ad_target2, game::Str (QSTR(53425, "")));
+		self.set (&qfields::ad_target2, QSTRS(53425, ""));
 		// ad_skullw_blink();
 		qc::ad_skullw_blink();
 		// };
@@ -1002,12 +1002,12 @@ void ad_skullw_tele1 ()
 	t0 = qbi::random() < 0.5f;
 	if (QI(t0))
 	{
-		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(69486, "skullwiz/blinkspk1.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(69486, "skullwiz/blinkspk1.wav"), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// else sound (self, ad_CHAN_VOICE, "skullwiz/blinkspk2.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(69487, "skullwiz/blinkspk2.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(69487, "skullwiz/blinkspk2.wav"), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -1064,7 +1064,7 @@ void ad_skullw_tele8 ()
 	// ad_particle_explode(self.origin, 100, 1, self.ad_part_style, ad_PARTICLE_BURST_SKULLUP);
 	qc::ad_particle_explode(self->origin, 100.0f, 1.0f, self->ad_part_style, G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
 	// sound (self, ad_CHAN_VOICE, "skullwiz/blinkout.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(69488, "skullwiz/blinkout.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(69488, "skullwiz/blinkout.wav"), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -1148,12 +1148,12 @@ void ad_skullw_fire (glm::vec3 ad_orgofs)
 	t0 = QI(qbi::random() < 0.5f);
 	if (t0)
 	{
-		qc::sound(G->self, G->TRUE_, Str (QSTR(69489, "skullwiz/skull1.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, QSTRS(69489, "skullwiz/skull1.wav"), 1.0f, G->TRUE_);
 		// else sound (self, ad_CHAN_WEAPON, "skullwiz/skull2.wav", 1, ad_ATTN_NORM);
 	}
 	else
 	{
-		qc::sound(G->self, G->TRUE_, Str (QSTR(69490, "skullwiz/skull2.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, QSTRS(69490, "skullwiz/skull2.wav"), 1.0f, G->TRUE_);
 		// ad_ai_face();
 	}
 	qc::ad_ai_face();
@@ -1179,7 +1179,7 @@ void ad_skullw_attack1 ()
 	// void() ad_skullw_attack1 =[ $spellA3, ad_skullw_attack2    ] {
 	QCPP_STATE(71.0f, G->ad_skullw_attack2);
 	// sound (self, ad_CHAN_VOICE, "skullwiz/attack.wav", 1, ad_ATTN_NORM);};
-	qc::sound (G->self, G->VR_ATT_DAGGER_, Str (QSTR(69491, "skullwiz/attack.wav")), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->VR_ATT_DAGGER_, QSTRS(69491, "skullwiz/attack.wav"), 1.0f, G->TRUE_);
 }
 
 // ad/ad_mon_skullwiz.qc:336
@@ -1289,7 +1289,7 @@ void ad_skullw_poison_touch ()
 	// self.modelindex = 0;   // Make sure no model
 	self.set (&qfields::modelindex, 0.0f);
 	// self.model = "";
-	self.set (&qfields::model, game::Str (QSTR(53425, "")));
+	self.set (&qfields::model, QSTRS(53425, ""));
 	// self.think = ad_SUB_Remove;
 	self.set (&qfields::think, G->ad_SUB_Remove);
 	// self.nextthink = time + 0.1;
@@ -1340,7 +1340,7 @@ void ad_skullw_guardian ()
 	// ad_entity_remove(self, 1);
 	qc::ad_entity_remove(G->self, 1.0f);
 	// sound (self, ad_CHAN_WEAPON, "skullwiz/poison_hit.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, Str (QSTR(69495, "skullwiz/poison_hit.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(69495, "skullwiz/poison_hit.wav"), 1.0f, G->TRUE_);
 	// if (other.takedamage) {
 	if (E(G->other)->takedamage != 0.0f)
 	{
@@ -1554,7 +1554,7 @@ void ad_skullw_summon3 ()
 	qc::ad_ai_face ();
 	qc::ad_skullw_sumball (glm::vec3(23.0f, -3.0f, 7.0f), 1.0f);
 	// sound (self, ad_CHAN_BODY, "skullwiz/summon.wav", 1, ad_ATTN_NORM);
-	qc::sound (G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (QSTR(69502, "skullwiz/summon.wav")), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(69502, "skullwiz/summon.wav"), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -2232,7 +2232,7 @@ void ad_skullw_die ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_skullw_die);
 	// sound (self, ad_CHAN_VOICE, "skullwiz/death.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(69531, "skullwiz/death.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(69531, "skullwiz/death.wav"), 1.0f, G->TRUE_);
 	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck();
 	// ad_skullw_remove_attachment();
@@ -2284,7 +2284,7 @@ void ad_monster_skullwiz ()
 		return;
 	}
 	// self.mdl = "progs/mon_skullwiz.mdl";
-	self.set (&qfields::mdl, game::Str (QSTR(69532, "progs/mon_skullwiz.mdl")));
+	self.set (&qfields::mdl, QSTRS(69532, "progs/mon_skullwiz.mdl"));
 	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);
 	// precache_model (ad_MODEL_PROJ_SWSKULL);  // explosive flaming skull
@@ -2296,17 +2296,17 @@ void ad_monster_skullwiz ()
 	// precache_model (ad_SBURST_POISON);    // Poison explosion
 	bi::precache_model (Str (G->ad_SBURST_POISON));
 	// self.ad_gib1mdl = "progs/h_skullwiz.mdl";  // Skull head
-	self.set (&qfields::ad_gib1mdl, game::Str (QSTR(69533, "progs/h_skullwiz.mdl")));
+	self.set (&qfields::ad_gib1mdl, QSTRS(69533, "progs/h_skullwiz.mdl"));
 	// self.ad_gib2mdl = "progs/w_skullbook.mdl";  // Unique book item
-	self.set (&qfields::ad_gib2mdl, game::Str (QSTR(69534, "progs/w_skullbook.mdl")));
+	self.set (&qfields::ad_gib2mdl, QSTRS(69534, "progs/w_skullbook.mdl"));
 	// precache_model (self.ad_gib1mdl);
 	bi::precache_model (self->ad_gib1mdl);
 	// precache_model (self.ad_gib2mdl);
 	bi::precache_model (self->ad_gib2mdl);
 	// self.ad_idle_sound = "skullwiz/idle1.wav";
-	self.set (&qfields::ad_idle_sound, game::Str (QSTR(69535, "skullwiz/idle1.wav")));
+	self.set (&qfields::ad_idle_sound, QSTRS(69535, "skullwiz/idle1.wav"));
 	// self.ad_idle_sound2 = "skullwiz/idle2.wav";
-	self.set (&qfields::ad_idle_sound2, game::Str (QSTR(69536, "skullwiz/idle2.wav")));
+	self.set (&qfields::ad_idle_sound2, QSTRS(69536, "skullwiz/idle2.wav"));
 	// precache_sound (self.ad_idle_sound);
 	bi::precache_sound (self->ad_idle_sound);
 	// precache_sound (self.ad_idle_sound2);
@@ -2314,9 +2314,9 @@ void ad_monster_skullwiz ()
 	// precache_sound ("skullwiz/death.wav");
 	bi::precache_sound (QSTRS(69531, "skullwiz/death.wav"));
 	// self.ad_pain_sound = "skullwiz/pain1.wav";
-	self.set (&qfields::ad_pain_sound, game::Str (QSTR(69537, "skullwiz/pain1.wav")));
+	self.set (&qfields::ad_pain_sound, QSTRS(69537, "skullwiz/pain1.wav"));
 	// self.ad_pain_sound2 = "skullwiz/pain2.wav";
-	self.set (&qfields::ad_pain_sound2, game::Str (QSTR(69538, "skullwiz/pain2.wav")));
+	self.set (&qfields::ad_pain_sound2, QSTRS(69538, "skullwiz/pain2.wav"));
 	// precache_sound (self.ad_pain_sound);
 	bi::precache_sound (self->ad_pain_sound);
 	// precache_sound (self.ad_pain_sound2);
@@ -2340,7 +2340,7 @@ void ad_monster_skullwiz ()
 	// precache_sound ("skullwiz/blinkin.wav");
 	bi::precache_sound (QSTRS(69485, "skullwiz/blinkin.wav"));
 	// self.ad_sight_sound = "skullwiz/sight.wav";
-	self.set (&qfields::ad_sight_sound, game::Str (QSTR(69539, "skullwiz/sight.wav")));
+	self.set (&qfields::ad_sight_sound, QSTRS(69539, "skullwiz/sight.wav"));
 	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (self->ad_sight_sound);
 	// self.solid = ad_SOLID_NOT;   // No interaction with world
@@ -2370,7 +2370,7 @@ void ad_monster_skullwiz ()
 	// self.ad_poisonous = ad_FALSE;   // Only Guardians can be poisonous
 	self.set (&qfields::ad_poisonous, 0.0f);
 	// self.ad_deathstring = " was blown apart by a Skull Wizard\n";
-	self.set (&qfields::ad_deathstring, game::Str (QSTR(69540, " was blown apart by a Skull Wizard\n")));
+	self.set (&qfields::ad_deathstring, QSTRS(69540, " was blown apart by a Skull Wizard\n"));
 	// self.ad_resist_shells = self.ad_resist_nails = 0;
 	self.set (&qfields::ad_resist_nails, 0.0f);
 	self.set (&qfields::ad_resist_shells, 0.0f);

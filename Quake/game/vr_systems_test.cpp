@@ -244,7 +244,7 @@ void VR_ST_Run ()
 			G->vr_st_a = Ent (I(OFS_RETURN));
 			// vr_st_b = VR_ST_Make(vr_crate, "vr_crate", VR_ST_At(160, 31, 0), 0);
 			QSETV(OFS_RETURN, qc::VR_ST_At(160.0f, 31.0f, 0.0f));
-			G->vr_st_b = Ent (qc::VR_ST_Make(G->vr_crate, Str (QSTR(55168, "vr_crate")), QV(OFS_RETURN), 0.0f));
+			G->vr_st_b = Ent (qc::VR_ST_Make(G->vr_crate, QSTRS(55168, "vr_crate"), QV(OFS_RETURN), 0.0f));
 			// VR_Burn_Ignite(vr_st_a, p, vr_st_a.origin, '0 0 1', VR_BURN_TOUCH);
 			qc::VR_Burn_Ignite(G->vr_st_a, Ent (p), E(G->vr_st_a)->origin, glm::vec3(0.0f, 0.0f, 1.0f), G->TRUE_);
 			// VR_ST_Next(1);
@@ -262,7 +262,7 @@ void VR_ST_Run ()
 				bi::dprint (bi::sprintf (QSTRS(58590, "systems_test: 10: the burning grunt lit the crate after %.1f..."), t));
 				// vr_st_c = VR_ST_Make(vr_crate, "vr_crate", VR_ST_At(320, 0, 0), 0);
 				QSETV(OFS_RETURN, qc::VR_ST_At(320.0f, 0.0f, 0.0f));
-				G->vr_st_c = Ent (qc::VR_ST_Make(G->vr_crate, Str (QSTR(55168, "vr_crate")), QV(OFS_RETURN), 0.0f));
+				G->vr_st_c = Ent (qc::VR_ST_Make(G->vr_crate, QSTRS(55168, "vr_crate"), QV(OFS_RETURN), 0.0f));
 				// vr_st_d = VR_ST_Grunt(VR_ST_At(320, 31, 0), TRUE);
 				QSETV(OFS_PARM0, qc::VR_ST_At(320.0f, 31.0f, 0.0f));
 				F(OFS_PARM1) = G->TRUE_;
@@ -300,7 +300,7 @@ void VR_ST_Run ()
 		if (t0 || QF(t1))
 		{
 			// VR_ST_End(FALSE, "the grunt by the burning crate never caught");
-			qc::VR_ST_End(G->cVR_OffHand, Str (QSTR(58593, "the grunt by the burning crate never caught")));
+			qc::VR_ST_End(G->cVR_OffHand, QSTRS(58593, "the grunt by the burning crate never caught"));
 		}
 		// return;
 s268305:
@@ -314,10 +314,10 @@ s268305:
 		{
 			// vr_st_a = VR_ST_Make(vr_crate, "vr_crate", VR_ST_At(220, 40, 0), 0);  // 40 from the blast: inside half its radius (70)
 			QSETV(OFS_RETURN, qc::VR_ST_At(220.0f, 40.0f, 0.0f));
-			G->vr_st_a = Ent (qc::VR_ST_Make(G->vr_crate, Str (QSTR(55168, "vr_crate")), QV(OFS_RETURN), 0.0f));
+			G->vr_st_a = Ent (qc::VR_ST_Make(G->vr_crate, QSTRS(55168, "vr_crate"), QV(OFS_RETURN), 0.0f));
 			// vr_st_b = VR_ST_Make(vr_crate, "vr_crate", VR_ST_At(220, -110, 0), 0); // 110: past half, inside the radius (140)
 			QSETV(OFS_RETURN, qc::VR_ST_At(220.0f, -110.0f, 0.0f));
-			G->vr_st_b = Ent (qc::VR_ST_Make(G->vr_crate, Str (QSTR(55168, "vr_crate")), QV(OFS_RETURN), 0.0f));
+			G->vr_st_b = Ent (qc::VR_ST_Make(G->vr_crate, QSTRS(55168, "vr_crate"), QV(OFS_RETURN), 0.0f));
 			// vr_st_c = VR_ST_Grunt(VR_ST_At(260, 0, 0), TRUE);
 			QSETV(OFS_PARM0, qc::VR_ST_At(260.0f, 0.0f, 0.0f));
 			F(OFS_PARM1) = G->TRUE_;
@@ -404,7 +404,7 @@ s268305:
 		if (b == G->world.ofs ())
 		{
 			// VR_ST_End(FALSE, "no touch button resting in this map");
-			qc::VR_ST_End(G->cVR_OffHand, Str (QSTR(58600, "no touch button resting in this map")));
+			qc::VR_ST_End(G->cVR_OffHand, QSTRS(58600, "no touch button resting in this map"));
 			// return;
 			return;
 		}
@@ -502,14 +502,14 @@ s268305:
 		if (cb == G->world.ofs ())
 		{
 			// VR_ST_End(FALSE, "no command button resting in this map (vrtesthall has them)");
-			qc::VR_ST_End(G->cVR_OffHand, Str (QSTR(58603, "no command button resting in this map (vrtesthall has them)")));
+			qc::VR_ST_End(G->cVR_OffHand, QSTRS(58603, "no command button resting in this map (vrtesthall has them)"));
 			// return;
 			return;
 		}
 		// string was = cb.targetname;
 		was = E(cb)->targetname.id ();
 		// cb.targetname = "echo systems_test: the command button ran\n";
-		Ent (cb).set (&qfields::targetname, game::Str (QSTR(58604, "echo systems_test: the command button ran\n")));
+		Ent (cb).set (&qfields::targetname, QSTRS(58604, "echo systems_test: the command button ran\n"));
 		// entity cg = VR_ST_Grunt(VR_ST_At(160, 0, 0), TRUE);
 		QSETV(OFS_PARM0, qc::VR_ST_At(160.0f, 0.0f, 0.0f));
 		F(OFS_PARM1) = G->TRUE_;
@@ -518,7 +518,7 @@ s268305:
 		// entity cw = spawn();
 		cw = bi::spawn ().ofs ();
 		// cw.classname = "thrown_weapon"; // (VR_Button_Thrown's: a thing flung at it, fast enough)
-		Ent (cw).set (&qfields::classname, game::Str (QSTR(53762, "thrown_weapon")));
+		Ent (cw).set (&qfields::classname, QSTRS(53762, "thrown_weapon"));
 		// cw.velocity = '0 0 -1' * (cvar_hget(cvarh_vr_button_throw_speed) + 100);
 		t0 = qbi::cvar_hget(G->cvarh_vr_button_throw_speed) + 100.0f;
 		v0 = glm::vec3(0.0f, 0.0f, -1.0f) * t0;
@@ -632,7 +632,7 @@ s268305:
 			if (!E(G->vr_st_b)->vr_ag_prop)
 			{
 				// VR_ST_End(FALSE, "the second grunt holds no weapon");
-				qc::VR_ST_End(G->cVR_OffHand, Str (QSTR(58609, "the second grunt holds no weapon")));
+				qc::VR_ST_End(G->cVR_OffHand, QSTRS(58609, "the second grunt holds no weapon"));
 				// return;
 				return;
 			}
@@ -641,7 +641,7 @@ s268305:
 			// vector mid = (vr_ag_wa + vr_ag_wb) * 0.5;
 			mid = (G->vr_ag_wa + G->vr_ag_wb) * 0.5f;
 			// vr_st_c = VR_ST_Make(item_rockets, "item_rockets", vr_st_a.origin + '0 0 200', 0);
-			G->vr_st_c = Ent (qc::VR_ST_Make(G->item_rockets, Str (QSTR(51083, "item_rockets")), E(G->vr_st_a)->origin + glm::vec3(0.0f, 0.0f, 200.0f), 0.0f));
+			G->vr_st_c = Ent (qc::VR_ST_Make(G->item_rockets, QSTRS(51083, "item_rockets"), E(G->vr_st_a)->origin + glm::vec3(0.0f, 0.0f, 200.0f), 0.0f));
 			// vr_st_n = 0;
 			G->vr_st_n = 0.0f;
 			// VR_ST_Next(3);
@@ -698,7 +698,7 @@ s268305:
 			if (t > 2.0f)
 			{
 				// VR_ST_End(FALSE, "the thrown crate never knocked its weapon away");
-				qc::VR_ST_End(G->cVR_OffHand, Str (QSTR(58613, "the thrown crate never knocked its weapon away")));
+				qc::VR_ST_End(G->cVR_OffHand, QSTRS(58613, "the thrown crate never knocked its weapon away"));
 			}
 			// return;
 		}
@@ -727,7 +727,7 @@ s268305:
 			}
 			lit_77541 = t0 && QF(t1);
 			// VR_Status_Douse(vr_st_a, "the status test");
-			qc::VR_Status_Douse(G->vr_st_a, Str (QSTR(58614, "the status test")));
+			qc::VR_Status_Douse(G->vr_st_a, QSTRS(58614, "the status test"));
 			// float out = !(VR_Status(vr_st_a) & VR_STATUS_BURNING) && vr_st_a.burn_fire == world;
 			F(OFS_RETURN) = qc::VR_Status(G->vr_st_a);
 			t0 = !(float)((int)F(OFS_RETURN) & (int)G->TRUE_);
@@ -817,9 +817,9 @@ s268305:
 			G->vr_st_b.set (&qfields::vr_hst_last_chance, -1.0f);
 			G->vr_st_a.set (&qfields::vr_hst_last_chance, -1.0f);
 			// vr_st_c = VR_ST_Make(vr_crate, "vr_crate", vr_st_a.origin + '0 0 120', 0); // dropped: no hand, no owner
-			G->vr_st_c = Ent (qc::VR_ST_Make(G->vr_crate, Str (QSTR(55168, "vr_crate")), E(G->vr_st_a)->origin + glm::vec3(0.0f, 0.0f, 120.0f), 0.0f));
+			G->vr_st_c = Ent (qc::VR_ST_Make(G->vr_crate, QSTRS(55168, "vr_crate"), E(G->vr_st_a)->origin + glm::vec3(0.0f, 0.0f, 120.0f), 0.0f));
 			// vr_st_d = VR_ST_Make(vr_crate, "vr_crate", vr_st_b.origin + '0 0 120', 0); // let go of by your hand
-			G->vr_st_d = Ent (qc::VR_ST_Make(G->vr_crate, Str (QSTR(55168, "vr_crate")), E(G->vr_st_b)->origin + glm::vec3(0.0f, 0.0f, 120.0f), 0.0f));
+			G->vr_st_d = Ent (qc::VR_ST_Make(G->vr_crate, QSTRS(55168, "vr_crate"), E(G->vr_st_b)->origin + glm::vec3(0.0f, 0.0f, 120.0f), 0.0f));
 			// vr_st_d.carry_letgo = p;
 			G->vr_st_d.set (&qfields::carry_letgo, Ent (p));
 			// vr_st_d.carry_letgo_time = time;
@@ -891,13 +891,13 @@ s268911:
 			G->vr_st_a = Ent (I(OFS_RETURN));
 			// vr_st_b = VR_ST_Make(light_torch_small_walltorch, "light_torch_small_walltorch", VR_ST_At(300, 0, 6), 0);
 			QSETV(OFS_RETURN, qc::VR_ST_At(300.0f, 0.0f, 6.0f));
-			G->vr_st_b = Ent (qc::VR_ST_Make(G->light_torch_small_walltorch, Str (QSTR(55270, "light_torch_small_walltorch")), QV(OFS_RETURN), 0.0f));
+			G->vr_st_b = Ent (qc::VR_ST_Make(G->light_torch_small_walltorch, QSTRS(55270, "light_torch_small_walltorch"), QV(OFS_RETURN), 0.0f));
 			// vr_st_c = VR_ST_Make(vr_crate, "vr_crate", VR_ST_At(350, 0, 0), 1);
 			QSETV(OFS_RETURN, qc::VR_ST_At(350.0f, 0.0f, 0.0f));
-			G->vr_st_c = Ent (qc::VR_ST_Make(G->vr_crate, Str (QSTR(55168, "vr_crate")), QV(OFS_RETURN), 1.0f));
+			G->vr_st_c = Ent (qc::VR_ST_Make(G->vr_crate, QSTRS(55168, "vr_crate"), QV(OFS_RETURN), 1.0f));
 			// vr_st_d = VR_ST_Make(vr_crate, "vr_crate", VR_ST_At(392, 0, 0), 1);
 			QSETV(OFS_RETURN, qc::VR_ST_At(392.0f, 0.0f, 0.0f));
-			G->vr_st_d = Ent (qc::VR_ST_Make(G->vr_crate, Str (QSTR(55168, "vr_crate")), QV(OFS_RETURN), 1.0f));
+			G->vr_st_d = Ent (qc::VR_ST_Make(G->vr_crate, QSTRS(55168, "vr_crate"), QV(OFS_RETURN), 1.0f));
 			// VR_ST_Next(1);
 			qc::VR_ST_Next(1.0f);
 			// return;
@@ -1088,7 +1088,7 @@ void VR_SysTest_Frame ()
 	if ((ask >= 10.0f) && (ask <= 17.0f))
 	{
 		// VR_Test_Begin("systems_test");
-		qc::VR_Test_Begin(Str (QSTR(58632, "systems_test")));
+		qc::VR_Test_Begin(QSTRS(58632, "systems_test"));
 		// vr_st_case = ask;
 		G->vr_st_case = ask;
 		// VR_ST_Next(0);

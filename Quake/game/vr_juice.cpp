@@ -455,13 +455,13 @@ void VR_Deflect_Send (Ent e, glm::vec3 xVel, float xHand, game::Str xHow)
 	// e.velocity, speed));
 	bi::dprint (bi::sprintf (QSTRS(54602, "deflect: %s by a %s, in %v (%.0f u/s), out %v (%.0f u/s)\n"), what, xHow, vin, F(OFS_RETURN), E(e)->velocity, speed));
 	// VR_SoundVaried(self, VRGetHandChannel(xHand), "weapons/tink1.wav", 1, ATTN_NORM);
-	qc::VR_SoundVaried(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), game::Str (QSTR(54603, "weapons/tink1.wav")), 1.0f, G->TRUE_);
+	qc::VR_SoundVaried(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTRS(54603, "weapons/tink1.wav"), 1.0f, G->TRUE_);
 	// VR_SoundVaried(self, VRGetHandChannel(xHand), "player/axhit2.wav", 0.6, ATTN_NORM);
-	qc::VR_SoundVaried(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), game::Str (QSTR(53747, "player/axhit2.wav")), 0.600000024f, G->TRUE_);
+	qc::VR_SoundVaried(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTRS(53747, "player/axhit2.wav"), 0.600000024f, G->TRUE_);
 	// particle2(e.origin, dir * 120, QVR_PARTICLE_PRESET_SPARKS, 20);
 	bi::particle2 (E(e)->origin, dir * 120.0f, G->AID_LAVA_NAILS_, 20.0f);
 	// VR_Motion_Event("deflect", what, xHand, 0, e.origin, oldOwner, xHow);
-	qc::VR_Motion_Event(game::Str (QSTR(54604, "deflect")), game::Str (what), xHand, 0.0f, E(e)->origin, Ent (oldOwner), xHow);
+	qc::VR_Motion_Event(QSTRS(54604, "deflect"), game::Str (what), xHand, 0.0f, E(e)->origin, Ent (oldOwner), xHow);
 	// if(xHand != cVR_OffHand)
 	if (xHand != G->cVR_OffHand)
 	{
@@ -629,7 +629,7 @@ void VR_Deflect_Bat ()
 	// dprint(sprintf("deflect: its face %v; off it at %.0f u/s, sent at %.0f\n", n, speed, want));
 	bi::dprint (bi::sprintf (QSTRS(54612, "deflect: its face %v; off it at %.0f u/s, sent at %.0f\n"), n, speed, want));
 	// VR_Deflect_Send(e, v * (want / speed), xHand, "swing");
-	qc::VR_Deflect_Send(Ent (e), v * (want / speed), xHand, game::Str (QSTR(54501, "swing")));
+	qc::VR_Deflect_Send(Ent (e), v * (want / speed), xHand, QSTRS(54501, "swing"));
 	// };
 	QCPP_DONE(); return;
 }

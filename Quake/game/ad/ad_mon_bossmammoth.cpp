@@ -225,7 +225,7 @@ float ad_mammoth_WaveCheck ()
 	if (self->health > 1.0f && self->health < self->ad_bosswavetrig)
 	{
 		// self.noise = "";
-		self.set (&qfields::noise, game::Str (QSTR(53425, "")));
+		self.set (&qfields::noise, QSTRS(53425, ""));
 		// if (self.ad_bosswave == 1) self.noise = self.noise1;
 		switch (qcpp_case(self->ad_bosswave))
 		{
@@ -290,7 +290,7 @@ void ad_mammoth_shieldon ()
 	self.set (&qfields::ad_resist_cells, 1.0f);
 	self.set (&qfields::ad_resist_rockets, 1.0f);
 	// sound (self, ad_CHAN_FEET, "mammoth/shield_on.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->AID_LAVA_NAILS_, Str (QSTR(69818, "mammoth/shield_on.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->AID_LAVA_NAILS_, QSTRS(69818, "mammoth/shield_on.wav"), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -329,7 +329,7 @@ void ad_mammoth_shieldoff ()
 		self.set (&qfields::ad_resist_rockets, 0.75f);
 		// sound (self, ad_CHAN_FEET, "mammoth/shield_off.wav", 1, ad_ATTN_NORM);
 	}
-	qc::sound(G->self, G->AID_LAVA_NAILS_, Str (QSTR(69819, "mammoth/shield_off.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->AID_LAVA_NAILS_, QSTRS(69819, "mammoth/shield_off.wav"), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -384,7 +384,7 @@ void ad_mammothshield_switchoff ()
 		qc::ad_misc_particle_off(self->ad_part_emitter);
 	}
 	// self.model = ""; setmodel(self, self.model);
-	self.set (&qfields::model, game::Str (QSTR(53425, "")));
+	self.set (&qfields::model, QSTRS(53425, ""));
 	bi::setmodel (G->self, self->model);
 	// };
 }
@@ -491,7 +491,7 @@ void ad_mammothshield_setup ()
 	// self.ad_attachment.ad_classtype = ad_CT_ATTACHMENT;
 	self->ad_attachment.set (&qfields::ad_classtype, G->VR_WZ_REACH_);
 	// self.ad_attachment.model = "";
-	self->ad_attachment.set (&qfields::model, game::Str (QSTR(53425, "")));
+	self->ad_attachment.set (&qfields::model, QSTRS(53425, ""));
 	// self.ad_attachment.origin = self.origin;
 	self->ad_attachment.set (&qfields::origin, self->origin);
 	// self.ad_attachment.ad_estate = ad_ESTATE_DISABLE;
@@ -546,7 +546,7 @@ void ad_mammoth_genericgibs (float ad_genqty)
 	// self.ad_gibtype = ad_GIBTYPE_METAL;
 	self.set (&qfields::ad_gibtype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.ad_gib5mdl = "progs/gib_metal1.mdl";
-	self.set (&qfields::ad_gib5mdl, game::Str (QSTR(69037, "progs/gib_metal1.mdl")));
+	self.set (&qfields::ad_gib5mdl, QSTRS(69037, "progs/gib_metal1.mdl"));
 	// ad_ThrowGib(15, ad_genqty + rint(random()*ad_genqty));
 	t0 = QI(ad_genqty + qbi::rint(qbi::random() * ad_genqty));
 	qc::ad_ThrowGib(15.0f, QF(t0));
@@ -563,15 +563,15 @@ void ad_mammoth_uniquegibs ()
 	if (self->state == G->IID_EARTHQUAKE_)
 	{
 		// self.ad_gib1mdl = "progs/gib_mammoth1.mdl"; // Front light panel
-		self.set (&qfields::ad_gib1mdl, game::Str (QSTR(69820, "progs/gib_mammoth1.mdl")));
+		self.set (&qfields::ad_gib1mdl, QSTRS(69820, "progs/gib_mammoth1.mdl"));
 		// self.ad_gib2mdl = "progs/gib_mammoth2.mdl"; // Corner chunk 1
-		self.set (&qfields::ad_gib2mdl, game::Str (QSTR(69821, "progs/gib_mammoth2.mdl")));
+		self.set (&qfields::ad_gib2mdl, QSTRS(69821, "progs/gib_mammoth2.mdl"));
 		// self.ad_gib3mdl = "progs/gib_mammoth3.mdl"; // Arm piece
-		self.set (&qfields::ad_gib3mdl, game::Str (QSTR(69822, "progs/gib_mammoth3.mdl")));
+		self.set (&qfields::ad_gib3mdl, QSTRS(69822, "progs/gib_mammoth3.mdl"));
 		// self.ad_gib4mdl = "progs/gib_mammoth4.mdl"; // Front light panel
-		self.set (&qfields::ad_gib4mdl, game::Str (QSTR(69823, "progs/gib_mammoth4.mdl")));
+		self.set (&qfields::ad_gib4mdl, QSTRS(69823, "progs/gib_mammoth4.mdl"));
 		// self.ad_gib5mdl = "progs/gib_mammoth5.mdl"; // Arm piece
-		self.set (&qfields::ad_gib5mdl, game::Str (QSTR(69824, "progs/gib_mammoth5.mdl")));
+		self.set (&qfields::ad_gib5mdl, QSTRS(69824, "progs/gib_mammoth5.mdl"));
 		// ad_ThrowGib(12, 2);      // Extra corners
 		qc::ad_ThrowGib(12.0f, 2.0f);
 		// ad_ThrowGib(13, 1); ad_ThrowGib(15, 1);  // two arms
@@ -582,15 +582,15 @@ void ad_mammoth_uniquegibs ()
 	else if (self->state == G->MG3_BASE_HEALTH_)
 	{
 		// self.ad_gib1mdl = "progs/gib_mammoth6.mdl"; // Back panel
-		self.set (&qfields::ad_gib1mdl, game::Str (QSTR(69825, "progs/gib_mammoth6.mdl")));
+		self.set (&qfields::ad_gib1mdl, QSTRS(69825, "progs/gib_mammoth6.mdl"));
 		// self.ad_gib2mdl = "progs/gib_mammoth7.mdl"; // Feet jet
-		self.set (&qfields::ad_gib2mdl, game::Str (QSTR(69826, "progs/gib_mammoth7.mdl")));
+		self.set (&qfields::ad_gib2mdl, QSTRS(69826, "progs/gib_mammoth7.mdl"));
 		// self.ad_gib3mdl = "progs/gib_mammoth8.mdl"; // Grenade panel
-		self.set (&qfields::ad_gib3mdl, game::Str (QSTR(69827, "progs/gib_mammoth8.mdl")));
+		self.set (&qfields::ad_gib3mdl, QSTRS(69827, "progs/gib_mammoth8.mdl"));
 		// self.ad_gib4mdl = "progs/gib_mammoth9.mdl"; // Corner chunk 2
-		self.set (&qfields::ad_gib4mdl, game::Str (QSTR(69828, "progs/gib_mammoth9.mdl")));
+		self.set (&qfields::ad_gib4mdl, QSTRS(69828, "progs/gib_mammoth9.mdl"));
 		// self.ad_gib5mdl = "progs/gib_mammoth10.mdl"; // Back Fan
-		self.set (&qfields::ad_gib5mdl, game::Str (QSTR(69829, "progs/gib_mammoth10.mdl")));
+		self.set (&qfields::ad_gib5mdl, QSTRS(69829, "progs/gib_mammoth10.mdl"));
 		// ad_ThrowGib(12, 2);      // three feet
 		qc::ad_ThrowGib(12.0f, 2.0f);
 		// ad_ThrowGib(13, 1); ad_ThrowGib(14, 3);  // grenade panel + corners
@@ -746,17 +746,17 @@ void ad_mammoth_frontlight (float ad_litchance, float ad_litvolume)
 	// if (ad_litchance < 0.2) self.noise = "mammoth/front_light3.wav";
 	if (ad_litchance < 0.200000003f)
 	{
-		self.set (&qfields::noise, game::Str (QSTR(69830, "mammoth/front_light3.wav")));
+		self.set (&qfields::noise, QSTRS(69830, "mammoth/front_light3.wav"));
 		// else if (ad_litchance < 0.7) self.noise = "mammoth/front_light2.wav";
 	}
 	else if (ad_litchance < 0.699999988f)
 	{
-		self.set (&qfields::noise, game::Str (QSTR(69831, "mammoth/front_light2.wav")));
+		self.set (&qfields::noise, QSTRS(69831, "mammoth/front_light2.wav"));
 		// else self.noise = "mammoth/front_light1.wav";
 	}
 	else
 	{
-		self.set (&qfields::noise, game::Str (QSTR(69832, "mammoth/front_light1.wav")));
+		self.set (&qfields::noise, QSTRS(69832, "mammoth/front_light1.wav"));
 		// if (ad_litvolume <= 0) ad_litvolume = 0.25 + (random() * 0.65);
 	}
 	if (ad_litvolume <= 0.0f)
@@ -818,12 +818,12 @@ void ad_mammoth_lightning (glm::vec3 ad_offset)
 	t4 = qbi::random() < 0.5f;
 	if (QI(t4))
 	{
-		qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (QSTR(69833, "mammoth/elec_arch1.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(69833, "mammoth/elec_arch1.wav"), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// else sound (self, ad_CHAN_BODY, "mammoth/elec_arch2.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (QSTR(69834, "mammoth/elec_arch2.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(69834, "mammoth/elec_arch2.wav"), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -1327,7 +1327,7 @@ void ad_mammoth_rocket (glm::vec3 ad_offset, float ad_side)
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// sound (self, ad_CHAN_WEAPON, "mammoth/rocket_fire.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, Str (QSTR(69861, "mammoth/rocket_fire.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(69861, "mammoth/rocket_fire.wav"), 1.0f, G->TRUE_);
 	// self.ad_attack_speed = ad_SPEED_MAMMOTHROCK + (ad_skill * ad_SPEED_MAMMOTHROCKSKILL);
 	self.set (&qfields::ad_attack_speed, G->ad_SPEED_DGQFB + (G->ad_skill * G->VR_SHOVE_MINSPEED_));
 	// makevectors (self.angles);
@@ -1402,7 +1402,7 @@ void ad_mammoth_grenade (glm::vec3 ad_offset, float ad_side)
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// sound (self, ad_CHAN_WEAPON, "weapons/grenade.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, Str (QSTR(56878, "weapons/grenade.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(56878, "weapons/grenade.wav"), 1.0f, G->TRUE_);
 	// self.ad_attack_speed = ad_SPEED_PLAYGRENADE + (ad_crandom()*32);
 	t3 = QI(qc::ad_crandom() * 32.0f);
 	self.set (&qfields::ad_attack_speed, G->VR_TRAILER_CLEAN_RADIUS_ + QF(t3));
@@ -1713,7 +1713,7 @@ void ad_mammoth_frame ()
 			// self.ad_waitmin3 = time + 1.3;
 			game::self ().set (&qfields::ad_waitmin3, G->time + 1.29999995f);
 			// sound (self, ad_CHAN_AUTO, "mammoth/idledrone2.wav", self.volume, ad_ATTN_NORM);
-			qc::sound(G->self, G->cVR_OffHand, Str (QSTR(69862, "mammoth/idledrone2.wav")), E(G->self)->volume, G->TRUE_);
+			qc::sound(G->self, G->cVR_OffHand, QSTRS(69862, "mammoth/idledrone2.wav"), E(G->self)->volume, G->TRUE_);
 		}
 		// self.nextthink = time + 0.1;
 	}
@@ -1943,7 +1943,7 @@ void ad_mammoth_frame ()
 		{
 		case 0:
 			// sound (self, ad_CHAN_BODY, "mammoth/arms_start.wav", 1, ad_ATTN_NORM);
-			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (QSTR(69865, "mammoth/arms_start.wav")), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(69865, "mammoth/arms_start.wav"), 1.0f, G->TRUE_);
 			// else if (self.ad_walkframe == 14) ad_mammoth_frontlight(ad_TRUE, ad_TRUE);
 			break;
 		case 14:
@@ -1952,7 +1952,7 @@ void ad_mammoth_frame ()
 			break;
 		case 15:
 			// sound (self, ad_CHAN_BODY, "mammoth/arms_finish.wav", 1, ad_ATTN_NORM);
-			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (QSTR(69866, "mammoth/arms_finish.wav")), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(69866, "mammoth/arms_finish.wav"), 1.0f, G->TRUE_);
 			break;
 		}
 		// ad_ai_face();
@@ -2147,7 +2147,7 @@ void ad_mammoth_frame ()
 		if (E(G->self)->ad_walkframe == 0.0f)
 		{
 			// sound (self, ad_CHAN_BODY, "mammoth/flame_attack.wav", 1, ad_ATTN_NORM);
-			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (QSTR(69867, "mammoth/flame_attack.wav")), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(69867, "mammoth/flame_attack.wav"), 1.0f, G->TRUE_);
 			// else if (self.ad_walkframe >= 3 && self.ad_walkframe <= 16) {
 		}
 		else
@@ -2163,13 +2163,13 @@ void ad_mammoth_frame ()
 				if (E(G->self)->ad_walkframe < 16.0f)
 				{
 					// sound (self, ad_CHAN_WEAPON, "mammoth/flame_fire.wav", 1, ad_ATTN_NORM);
-					qc::sound(G->self, G->TRUE_, Str (QSTR(69868, "mammoth/flame_fire.wav")), 1.0f, G->TRUE_);
+					qc::sound(G->self, G->TRUE_, QSTRS(69868, "mammoth/flame_fire.wav"), 1.0f, G->TRUE_);
 					// else
 					// sound (self, ad_CHAN_WEAPON, "mammoth/flame_explode.wav", 1, ad_ATTN_NORM);
 				}
 				else
 				{
-					qc::sound(G->self, G->TRUE_, Str (QSTR(69869, "mammoth/flame_explode.wav")), 1.0f, G->TRUE_);
+					qc::sound(G->self, G->TRUE_, QSTRS(69869, "mammoth/flame_explode.wav"), 1.0f, G->TRUE_);
 					// ad_mammoth_jetdump();
 				}
 				qc::ad_mammoth_jetdump();
@@ -2381,7 +2381,7 @@ void ad_mammoth_frame ()
 		switch (qcpp_case(E(G->self)->ad_walkframe))
 		{
 		case 2:
-			qc::sound(G->self, G->TRUE_, Str (QSTR(69895, "mammoth/rocket_load.wav")), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->TRUE_, QSTRS(69895, "mammoth/rocket_load.wav"), 1.0f, G->TRUE_);
 			// else if (self.ad_walkframe == 3) ad_mammoth_fireprojectile( ad_MM_PROJROCK, '28 40 36', 1);
 			break;
 		case 3:
@@ -2442,7 +2442,7 @@ void ad_mammoth_frame ()
 		switch (qcpp_case(E(G->self)->ad_walkframe))
 		{
 		case 3:
-			qc::sound(G->self, G->TRUE_, Str (QSTR(69895, "mammoth/rocket_load.wav")), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->TRUE_, QSTRS(69895, "mammoth/rocket_load.wav"), 1.0f, G->TRUE_);
 			// else if (self.ad_walkframe == 11) ad_mammoth_fireprojectile( ad_MM_PROJROCK, '14 48 56', 1);
 			break;
 		case 11:
@@ -2486,7 +2486,7 @@ void ad_mammoth_frame ()
 			if (E(G->self)->ad_walkframe == 0.0f)
 			{
 				// sound (self, ad_CHAN_BODY, "mammoth/core_attack.wav", 1, ad_ATTN_NORM);
-				qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (QSTR(69920, "mammoth/core_attack.wav")), 1.0f, G->TRUE_);
+				qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(69920, "mammoth/core_attack.wav"), 1.0f, G->TRUE_);
 			}
 			// ad_mammoth_tiltbody(5, 25);
 			qc::ad_mammoth_tiltbody(5.0f, 25.0f);
@@ -2562,7 +2562,7 @@ void ad_mammoth_frame ()
 			switch (qcpp_case(E(G->self)->ad_walkframe))
 			{
 			case 2:
-				qc::sound(G->self, G->TRUE_, Str (QSTR(69926, "mammoth/grenade_load.wav")), 1.0f, G->TRUE_);
+				qc::sound(G->self, G->TRUE_, QSTRS(69926, "mammoth/grenade_load.wav"), 1.0f, G->TRUE_);
 				// else if (self.ad_walkframe == 6) ad_mammoth_fireprojectile( ad_MM_PROJGREN, '30 12 88', 1);
 				break;
 			case 6:
@@ -2603,7 +2603,7 @@ void ad_mammoth_frame ()
 			// if (self.ad_walkframe == 2) sound (self, ad_CHAN_WEAPON, "mammoth/grenade_load.wav", 1, ad_ATTN_NORM);
 			if (E(G->self)->ad_walkframe == 2.0f)
 			{
-				qc::sound(G->self, G->TRUE_, Str (QSTR(69926, "mammoth/grenade_load.wav")), 1.0f, G->TRUE_);
+				qc::sound(G->self, G->TRUE_, QSTRS(69926, "mammoth/grenade_load.wav"), 1.0f, G->TRUE_);
 				// else if (self.ad_walkframe == 6) {
 			}
 			else if (E(G->self)->ad_walkframe == 6.0f)
@@ -3325,17 +3325,17 @@ void ad_mammoth_wakeframe ()
 	{
 	case 4:
 		// sound (self, ad_CHAN_VOICE, "mammoth/wake_start.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(69966, "mammoth/wake_start.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(69966, "mammoth/wake_start.wav"), 1.0f, G->TRUE_);
 		// else if (self.ad_walkframe == 30)
 		break;
 	case 30:
 		// sound (self, ad_CHAN_BODY, "mammoth/arms_start.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (QSTR(69865, "mammoth/arms_start.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(69865, "mammoth/arms_start.wav"), 1.0f, G->TRUE_);
 		// else if (self.ad_walkframe == 40)
 		break;
 	case 40:
 		// sound (self, ad_CHAN_BODY, "mammoth/arms_finish.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (QSTR(69866, "mammoth/arms_finish.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(69866, "mammoth/arms_finish.wav"), 1.0f, G->TRUE_);
 		break;
 	}
 	// if (self.ad_walkframe == 1 || self.ad_walkframe == 4 || self.ad_walkframe == 7)
@@ -3368,7 +3368,7 @@ void ad_mammoth_wakeframe ()
 	if (t0 || QF(t1))
 	{
 		// sound (self, ad_CHAN_AUTO, "mammoth/idledrone2.wav", self.volume, ad_ATTN_NORM);
-		qc::sound(G->self, G->cVR_OffHand, Str (QSTR(69862, "mammoth/idledrone2.wav")), self->volume, G->TRUE_);
+		qc::sound(G->self, G->cVR_OffHand, QSTRS(69862, "mammoth/idledrone2.wav"), self->volume, G->TRUE_);
 	}
 	// self.frame = $wake1 + self.ad_walkframe;
 	self.set (&qfields::frame, 1.0f + self->ad_walkframe);
@@ -3529,7 +3529,7 @@ void ad_mammoth_start ()
 		// if (!self.ad_movelast) self.ad_tethertarget = "";
 		if (!self->ad_movelast)
 		{
-			self.set (&qfields::ad_tethertarget, game::Str (QSTR(53425, "")));
+			self.set (&qfields::ad_tethertarget, QSTRS(53425, ""));
 		}
 		// if (self.ad_tethertarget == "") {
 	}
@@ -3540,7 +3540,7 @@ void ad_mammoth_start ()
 		// self.ad_movelast.owner = self;
 		self->ad_movelast.set (&qfields::owner, G->self);
 		// self.ad_movelast.targetname = "mammoth_pole1";
-		self->ad_movelast.set (&qfields::targetname, game::Str (QSTR(69967, "mammoth_pole1")));
+		self->ad_movelast.set (&qfields::targetname, QSTRS(69967, "mammoth_pole1"));
 		// self.ad_tethertarget = self.ad_movelast.targetname;
 		self.set (&qfields::ad_tethertarget, E(self->ad_movelast)->targetname);
 		// self.ad_movelast.ad_classtype = ad_CT_TETHERENT;
@@ -3593,13 +3593,13 @@ void ad_monster_mammoth ()
 		return;
 	}
 	// self.mdl = "progs/mon_mammoth.mdl";   // Mammoth Phase 1+2
-	self.set (&qfields::mdl, game::Str (QSTR(69968, "progs/mon_mammoth.mdl")));
+	self.set (&qfields::mdl, QSTRS(69968, "progs/mon_mammoth.mdl"));
 	// self.ad_mdl2 = "progs/mon_mammothb.mdl";  // Mammoth Phase 3
-	self.set (&qfields::ad_mdl2, game::Str (QSTR(69969, "progs/mon_mammothb.mdl")));
+	self.set (&qfields::ad_mdl2, QSTRS(69969, "progs/mon_mammothb.mdl"));
 	// self.ad_weaponglow = "progs/mon_mammoth_glow.mdl"; // Blue shield
-	self.set (&qfields::ad_weaponglow, game::Str (QSTR(69970, "progs/mon_mammoth_glow.mdl")));
+	self.set (&qfields::ad_weaponglow, QSTRS(69970, "progs/mon_mammoth_glow.mdl"));
 	// self.ad_headmdl = "progs/mon_mammothd.mdl";  // Final dead chunk
-	self.set (&qfields::ad_headmdl, game::Str (QSTR(69971, "progs/mon_mammothd.mdl")));
+	self.set (&qfields::ad_headmdl, QSTRS(69971, "progs/mon_mammothd.mdl"));
 	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);
 	// precache_model (self.ad_mdl2);
@@ -3635,7 +3635,7 @@ void ad_monster_mammoth ()
 	// self.ad_gibdir = ad_MON_GIBFOUNTAIN;    // Velocity override
 	self.set (&qfields::ad_gibdir, G->CONTENT_WATER_);
 	// self.ad_idle_sound = "mammoth/idle1.wav";
-	self.set (&qfields::ad_idle_sound, game::Str (QSTR(69972, "mammoth/idle1.wav")));
+	self.set (&qfields::ad_idle_sound, QSTRS(69972, "mammoth/idle1.wav"));
 	// precache_sound (self.ad_idle_sound);
 	bi::precache_sound (self->ad_idle_sound);
 	// precache_sound ("mammoth/idledrone2.wav");
@@ -3683,11 +3683,11 @@ void ad_monster_mammoth ()
 	// precache_sound ("mammoth/grenade_fire.wav");
 	bi::precache_sound (QSTRS(69973, "mammoth/grenade_fire.wav"));
 	// self.ad_pain_sound = "mammoth/pain1.wav";
-	self.set (&qfields::ad_pain_sound, game::Str (QSTR(69974, "mammoth/pain1.wav")));
+	self.set (&qfields::ad_pain_sound, QSTRS(69974, "mammoth/pain1.wav"));
 	// precache_sound (self.ad_pain_sound);
 	bi::precache_sound (self->ad_pain_sound);
 	// self.ad_death_sound = "mammoth/death1.wav";
-	self.set (&qfields::ad_death_sound, game::Str (QSTR(69975, "mammoth/death1.wav")));
+	self.set (&qfields::ad_death_sound, QSTRS(69975, "mammoth/death1.wav"));
 	// precache_sound (self.ad_death_sound);
 	bi::precache_sound (self->ad_death_sound);
 	// precache_sound ("mammoth/explode_minor.wav");
@@ -3705,7 +3705,7 @@ void ad_monster_mammoth ()
 	// precache_sound ("mammoth/shield_off.wav");
 	bi::precache_sound (QSTRS(69819, "mammoth/shield_off.wav"));
 	// self.ad_sight_sound = "mammoth/sight1.wav";
-	self.set (&qfields::ad_sight_sound, game::Str (QSTR(69976, "mammoth/sight1.wav")));
+	self.set (&qfields::ad_sight_sound, QSTRS(69976, "mammoth/sight1.wav"));
 	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (self->ad_sight_sound);
 	// self.solid = ad_SOLID_NOT;   // No interaction with world
@@ -3725,7 +3725,7 @@ void ad_monster_mammoth ()
 	// self.ad_poisonous = ad_FALSE;   // Robots are not poisonous
 	self.set (&qfields::ad_poisonous, 0.0f);
 	// self.ad_deathstring = " was obliterated by the Mammoth\n";
-	self.set (&qfields::ad_deathstring, game::Str (QSTR(69980, " was obliterated by the Mammoth\n")));
+	self.set (&qfields::ad_deathstring, QSTRS(69980, " was obliterated by the Mammoth\n"));
 	// self.health = self.max_health = ad_MEGADEATH;
 	self.set (&qfields::max_health, G->ad_MEGADEATH);
 	self.set (&qfields::health, G->ad_MEGADEATH);

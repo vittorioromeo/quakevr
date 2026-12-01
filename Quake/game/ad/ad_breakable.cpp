@@ -324,7 +324,7 @@ void ad_funcbreakable_use ()
 		// self.takedamage = ad_DAMAGE_NO; // No more pain/damage
 		self.set (&qfields::takedamage, 0.0f);
 		// self.model = "";    // hide model
-		self.set (&qfields::model, game::Str (QSTR(53425, "")));
+		self.set (&qfields::model, QSTRS(53425, ""));
 		// self.modelindex = 0;   // Make sure no model
 		self.set (&qfields::modelindex, 0.0f);
 		// self.solid = ad_SOLID_NOT;   // no world interaction
@@ -342,7 +342,7 @@ void ad_funcbreakable_use ()
 		if (self->ad_brkpuff != 0.0f)
 		{
 			// ad_SpawnExplosion(ad_EXPLODE_BURST_SMOKE, self.origin, "");
-			qc::ad_SpawnExplosion(G->IID_EARTHQUAKE_, self->origin, game::Str (QSTR(53425, "")));
+			qc::ad_SpawnExplosion(G->IID_EARTHQUAKE_, self->origin, QSTRS(53425, ""));
 			// if (random() > 0.5) ad_SpawnProjectileSmoke(self.origin, 200, 50, 250);
 			t0 = qbi::random() > 0.5f;
 			if (QI(t0))
@@ -431,7 +431,7 @@ void ad_funcbreakable_use ()
 		// self.modelindex = 0;   // Make sure no model
 		self.set (&qfields::modelindex, 0.0f);
 		// self.model = "";    // hide model
-		self.set (&qfields::model, game::Str (QSTR(53425, "")));
+		self.set (&qfields::model, QSTRS(53425, ""));
 		// self.frame = self.skin = 0;  // reset skin/frames
 		self.set (&qfields::skin, 0.0f);
 		self.set (&qfields::frame, 0.0f);
@@ -565,7 +565,7 @@ void ad_funcbreakable_use ()
 			// ad_newmis = spawn();
 			G->ad_newmis = Ent (bi::spawn ().ofs ());
 			// ad_newmis.classname = "rubble";
-			G->ad_newmis.set (&qfields::classname, game::Str (QSTR(62283, "rubble")));
+			G->ad_newmis.set (&qfields::classname, QSTRS(62283, "rubble"));
 			// ad_newmis.ad_classtype = ad_CT_FUNCBREAKOBJ;
 			G->ad_newmis.set (&qfields::ad_classtype, G->ad_CT_FUNCBREAKOBJ);
 			// ad_newmis.ad_classgroup = ad_CG_TEMPENT;
@@ -2775,7 +2775,7 @@ void ad_breakable_wall_state ()
 	// self.modelindex = 0;
 	self.set (&qfields::modelindex, 0.0f);
 	// self.model = "";
-	self.set (&qfields::model, game::Str (QSTR(53425, "")));
+	self.set (&qfields::model, QSTRS(53425, ""));
 	// };
 }
 
@@ -3080,29 +3080,29 @@ void ad_misc_breakable_vase1 ()
 	// if (self.mdl == "") self.mdl = "progs/brk_vase1.mdl";
 	if (QCPP_SEQ(self->mdl, QSTR(53425, "")))
 	{
-		self.set (&qfields::mdl, game::Str (QSTR(67388, "progs/brk_vase1.mdl")));
+		self.set (&qfields::mdl, QSTRS(67388, "progs/brk_vase1.mdl"));
 	}
 	// precache_model(self.mdl);
 	bi::precache_model (self->mdl);
 	// if (self.ad_brkobj1 == "") self.ad_brkobj1 = "progs/brk_vase1part1.mdl";
 	if (QCPP_SEQ(self->ad_brkobj1, QSTR(53425, "")))
 	{
-		self.set (&qfields::ad_brkobj1, game::Str (QSTR(67389, "progs/brk_vase1part1.mdl")));
+		self.set (&qfields::ad_brkobj1, QSTRS(67389, "progs/brk_vase1part1.mdl"));
 	}
 	// if (self.ad_brkobj2 == "") self.ad_brkobj2 = "progs/brk_vase1part2.mdl";
 	if (QCPP_SEQ(self->ad_brkobj2, QSTR(53425, "")))
 	{
-		self.set (&qfields::ad_brkobj2, game::Str (QSTR(67390, "progs/brk_vase1part2.mdl")));
+		self.set (&qfields::ad_brkobj2, QSTRS(67390, "progs/brk_vase1part2.mdl"));
 	}
 	// if (self.ad_brkobj3 == "") self.ad_brkobj3 = "progs/brk_vase1part3.mdl";
 	if (QCPP_SEQ(self->ad_brkobj3, QSTR(53425, "")))
 	{
-		self.set (&qfields::ad_brkobj3, game::Str (QSTR(67391, "progs/brk_vase1part3.mdl")));
+		self.set (&qfields::ad_brkobj3, QSTRS(67391, "progs/brk_vase1part3.mdl"));
 	}
 	// if (self.ad_brkobj4 == "") self.ad_brkobj4 = "progs/brk_vase1part4.mdl";
 	if (QCPP_SEQ(self->ad_brkobj4, QSTR(53425, "")))
 	{
-		self.set (&qfields::ad_brkobj4, game::Str (QSTR(67392, "progs/brk_vase1part4.mdl")));
+		self.set (&qfields::ad_brkobj4, QSTRS(67392, "progs/brk_vase1part4.mdl"));
 	}
 	// if (self.ad_brkmdltype <= 0) self.ad_brkmdltype = 0;
 	if (self->ad_brkmdltype <= 0.0f)
@@ -3207,43 +3207,43 @@ void ad_misc_breakable_pot_setup ()
 	switch (qcpp_case(self->ad_brkmdltype))
 	{
 	case 11:
-		self.set (&qfields::mdl, game::Str (QSTR(67399, "progs/brk_pot1a.mdl")));
+		self.set (&qfields::mdl, QSTRS(67399, "progs/brk_pot1a.mdl"));
 		// else if (self.ad_brkmdltype == 12) self.mdl = "progs/brk_pot1b.mdl";
 		break;
 	case 12:
-		self.set (&qfields::mdl, game::Str (QSTR(67400, "progs/brk_pot1b.mdl")));
+		self.set (&qfields::mdl, QSTRS(67400, "progs/brk_pot1b.mdl"));
 		// else if (self.ad_brkmdltype == 13) self.mdl = "progs/brk_pot1c.mdl";
 		break;
 	case 13:
-		self.set (&qfields::mdl, game::Str (QSTR(67401, "progs/brk_pot1c.mdl")));
+		self.set (&qfields::mdl, QSTRS(67401, "progs/brk_pot1c.mdl"));
 		// else if (self.ad_brkmdltype == 14) self.mdl = "progs/brk_pot1d.mdl";
 		break;
 	case 14:
-		self.set (&qfields::mdl, game::Str (QSTR(67402, "progs/brk_pot1d.mdl")));
+		self.set (&qfields::mdl, QSTRS(67402, "progs/brk_pot1d.mdl"));
 		// else if (self.ad_brkmdltype == 15) self.mdl = "progs/brk_pot1aflr.mdl";
 		break;
 	case 15:
-		self.set (&qfields::mdl, game::Str (QSTR(67403, "progs/brk_pot1aflr.mdl")));
+		self.set (&qfields::mdl, QSTRS(67403, "progs/brk_pot1aflr.mdl"));
 		// else if (self.ad_brkmdltype == 21) self.mdl = "progs/brk_pot2a.mdl";
 		break;
 	case 21:
-		self.set (&qfields::mdl, game::Str (QSTR(67404, "progs/brk_pot2a.mdl")));
+		self.set (&qfields::mdl, QSTRS(67404, "progs/brk_pot2a.mdl"));
 		// else if (self.ad_brkmdltype == 22) self.mdl = "progs/brk_pot2b.mdl";
 		break;
 	case 22:
-		self.set (&qfields::mdl, game::Str (QSTR(67405, "progs/brk_pot2b.mdl")));
+		self.set (&qfields::mdl, QSTRS(67405, "progs/brk_pot2b.mdl"));
 		// else if (self.ad_brkmdltype == 23) self.mdl = "progs/brk_pot2c.mdl";
 		break;
 	case 23:
-		self.set (&qfields::mdl, game::Str (QSTR(67406, "progs/brk_pot2c.mdl")));
+		self.set (&qfields::mdl, QSTRS(67406, "progs/brk_pot2c.mdl"));
 		// else if (self.ad_brkmdltype == 24) self.mdl = "progs/brk_pot2d.mdl";
 		break;
 	case 24:
-		self.set (&qfields::mdl, game::Str (QSTR(67407, "progs/brk_pot2d.mdl")));
+		self.set (&qfields::mdl, QSTRS(67407, "progs/brk_pot2d.mdl"));
 		// else if (self.ad_brkmdltype == 25) self.mdl = "progs/brk_pot2aflr.mdl";
 		break;
 	case 25:
-		self.set (&qfields::mdl, game::Str (QSTR(67408, "progs/brk_pot2aflr.mdl")));
+		self.set (&qfields::mdl, QSTRS(67408, "progs/brk_pot2aflr.mdl"));
 		break;
 	}
 	// precache_model(self.mdl);
@@ -3413,13 +3413,13 @@ void ad_misc_breakable_pot_setup ()
 	if (self->ad_brkmdltype >= 11.0f && self->ad_brkmdltype <= 15.0f)
 	{
 		// self.ad_brkobj1 = "progs/brk_pot1part1.mdl";
-		self.set (&qfields::ad_brkobj1, game::Str (QSTR(67436, "progs/brk_pot1part1.mdl")));
+		self.set (&qfields::ad_brkobj1, QSTRS(67436, "progs/brk_pot1part1.mdl"));
 		// self.ad_brkobj2 = "progs/brk_pot1part2.mdl";
-		self.set (&qfields::ad_brkobj2, game::Str (QSTR(67437, "progs/brk_pot1part2.mdl")));
+		self.set (&qfields::ad_brkobj2, QSTRS(67437, "progs/brk_pot1part2.mdl"));
 		// self.ad_brkobj3 = "progs/brk_pot1part3.mdl";
-		self.set (&qfields::ad_brkobj3, game::Str (QSTR(67438, "progs/brk_pot1part3.mdl")));
+		self.set (&qfields::ad_brkobj3, QSTRS(67438, "progs/brk_pot1part3.mdl"));
 		// self.ad_brkobj4 = "progs/brk_pot1part4.mdl";
-		self.set (&qfields::ad_brkobj4, game::Str (QSTR(67439, "progs/brk_pot1part4.mdl")));
+		self.set (&qfields::ad_brkobj4, QSTRS(67439, "progs/brk_pot1part4.mdl"));
 		// else if (self.ad_brkmdltype >= 21 && self.ad_brkmdltype <= 25) {
 	}
 	else
@@ -3427,13 +3427,13 @@ void ad_misc_breakable_pot_setup ()
 		if (self->ad_brkmdltype >= 21.0f && self->ad_brkmdltype <= 25.0f)
 		{
 			// self.ad_brkobj1 = "progs/brk_pot2part1.mdl";
-			self.set (&qfields::ad_brkobj1, game::Str (QSTR(67440, "progs/brk_pot2part1.mdl")));
+			self.set (&qfields::ad_brkobj1, QSTRS(67440, "progs/brk_pot2part1.mdl"));
 			// self.ad_brkobj2 = "progs/brk_pot2part2.mdl";
-			self.set (&qfields::ad_brkobj2, game::Str (QSTR(67441, "progs/brk_pot2part2.mdl")));
+			self.set (&qfields::ad_brkobj2, QSTRS(67441, "progs/brk_pot2part2.mdl"));
 			// self.ad_brkobj3 = "progs/brk_pot2part3.mdl";
-			self.set (&qfields::ad_brkobj3, game::Str (QSTR(67442, "progs/brk_pot2part3.mdl")));
+			self.set (&qfields::ad_brkobj3, QSTRS(67442, "progs/brk_pot2part3.mdl"));
 			// self.ad_brkobj4 = "progs/brk_pot2part4.mdl";
-			self.set (&qfields::ad_brkobj4, game::Str (QSTR(67443, "progs/brk_pot2part4.mdl")));
+			self.set (&qfields::ad_brkobj4, QSTRS(67443, "progs/brk_pot2part4.mdl"));
 		}
 		// ad_func_breakable_ceramic_model();
 	}

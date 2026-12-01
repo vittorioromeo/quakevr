@@ -1778,7 +1778,7 @@ float dw_d1_missile (float offSide, float isDash)
 	dmg = ternary_77514;
 	// entity m = DW_Missile(org, normalize(dir) * 750, "progs/proj_d1boss.mdl", 0, dmg, 5);
 	v0 = qbi::normalize(dir) * 750.0f;
-	m = qc::DW_Missile(org, v0, Str (QSTR(76232, "progs/proj_d1boss.mdl")), 0.0f, dmg, 5.0f);
+	m = qc::DW_Missile(org, v0, QSTRS(76232, "progs/proj_d1boss.mdl"), 0.0f, dmg, 5.0f);
 	// m.avelocity = '300 300 300';
 	Ent (m).set (&qfields::avelocity, glm::vec3(300.0f, 300.0f, 300.0f));
 	// m.lip = 750;
@@ -1790,7 +1790,7 @@ float dw_d1_missile (float offSide, float isDash)
 	// m.nextthink = time + delay;
 	Ent (m).set (&qfields::nextthink, G->time + delay);
 	// sound(self, CHAN_WEAPON, "d1boss/proj.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, Str (QSTR(76233, "d1boss/proj.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(76233, "d1boss/proj.wav"), 1.0f, G->TRUE_);
 	// return TRUE;
 	return G->TRUE_;
 }
@@ -1850,7 +1850,7 @@ void dw_d1_bigev ()
 	// if(self.frame == 41) { sound(self, CHAN_VOICE, "d1boss/atk.wav", 1, ATTN_NORM); self.cnt = TRUE; }
 	if (self->frame == 41.0f)
 	{
-		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(76234, "d1boss/atk.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(76234, "d1boss/atk.wav"), 1.0f, G->TRUE_);
 		self.set (&qfields::cnt, G->TRUE_);
 		// };
 		return;
@@ -1901,7 +1901,7 @@ void dw_d1_sideev ()
 	// if(k == 0) { sound(self, CHAN_VOICE, "d1boss/atk.wav", 1, ATTN_NORM); self.lip = self.lip - 1; return; }
 	if (k == 0.0f)
 	{
-		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(76234, "d1boss/atk.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(76234, "d1boss/atk.wav"), 1.0f, G->TRUE_);
 		self.set (&qfields::lip, self->lip - 1.0f);
 		return;
 	}
@@ -2178,7 +2178,7 @@ float dw_d1_survive ()
 	game::self ().set (&qfields::goalentity, G->world);
 	game::self ().set (&qfields::enemy, G->world);
 	// sound(self, CHAN_VOICE, "d1boss/phasechange.wav", 1, ATTN_NONE);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(76236, "d1boss/phasechange.wav")), 1.0f, G->cVR_OffHand);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(76236, "d1boss/phasechange.wav"), 1.0f, G->cVR_OffHand);
 	// DW_Seq(89, 123, DW_AI_NONE, 0, __NULL__, dw_d1_wake);
 	qc::DW_Seq(89.0f, 123.0f, G->cVR_OffHand, 0.0f, game::Fn (QI(0.0f)), G->dw_d1_wake);
 	// return TRUE;
@@ -2205,10 +2205,10 @@ void dw_d1_deathev ()
 		if (!(i < 6.0f)) break;
 		// ThrowGib("progs/gib1.mdl", -50 - random() * 50);
 		t0 = qbi::random() * 50.0f;
-		qc::ThrowGib(Str (QSTR(53702, "progs/gib1.mdl")), -50.0f - t0);
+		qc::ThrowGib(QSTRS(53702, "progs/gib1.mdl"), -50.0f - t0);
 		// ThrowGib("progs/gib3.mdl", -50 - random() * 50);
 		t0 = qbi::random() * 50.0f;
-		qc::ThrowGib(Str (QSTR(53704, "progs/gib3.mdl")), -50.0f - t0);
+		qc::ThrowGib(QSTRS(53704, "progs/gib3.mdl"), -50.0f - t0);
 		// }
 		i = i + 1.0f;
 	}
@@ -2225,7 +2225,7 @@ void dw_d1_die ()
 	// self.solid = SOLID_NOT;
 	game::self ().set (&qfields::solid, 0.0f);
 	// sound(self, CHAN_VOICE, "d1boss/phasechange.wav", 1, ATTN_NONE);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(76236, "d1boss/phasechange.wav")), 1.0f, G->cVR_OffHand);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(76236, "d1boss/phasechange.wav"), 1.0f, G->cVR_OffHand);
 	// DW_UseNamed(self.cu_target4);
 	qc::DW_UseNamed(Str (QI(E(G->self)->cu_target4.bits ())));
 	// DW_Seq(89, 123, DW_AI_NONE, 0, dw_d1_deathev, SUB_Remove);
@@ -2256,7 +2256,7 @@ void dw_d1_pain (Ent, float damage)
 	t0 = qbi::random() > 0.5f;
 	if (QI(t0))
 	{
-		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(76238, "d1boss/pain1.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(76238, "d1boss/pain1.wav"), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
@@ -2264,7 +2264,7 @@ void dw_d1_pain (Ent, float damage)
 	t0 = qbi::random() > 0.75f;
 	if (QI(t0))
 	{
-		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(76239, "d1boss/pain2.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(76239, "d1boss/pain2.wav"), 1.0f, G->TRUE_);
 	}
 	// };
 }
@@ -2320,7 +2320,7 @@ void dw_monster_d1boss ()
 	// precache_sound("d1boss/proj.wav");
 	bi::precache_sound (QSTRS(76233, "d1boss/proj.wav"));
 	// self.classname = "monster_d1boss";
-	self.set (&qfields::classname, game::Str (QSTR(55782, "monster_d1boss")));
+	self.set (&qfields::classname, QSTRS(55782, "monster_d1boss"));
 	// self.dw_mon = DW_MON_D1BOSS;
 	self.set (&qfields::dw_mon, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.health = 1400;
@@ -2350,7 +2350,7 @@ void dw_monster_d1boss ()
 	// if(self.deathtype == "") { self.deathtype = " was put to sleep by The Awoken"; }
 	if (QCPP_SEQ(self->deathtype, QSTR(53425, "")))
 	{
-		self.set (&qfields::deathtype, game::Str (QSTR(76241, " was put to sleep by The Awoken")));
+		self.set (&qfields::deathtype, QSTRS(76241, " was put to sleep by The Awoken"));
 	}
 	// monster_add_to_counter();
 	qc::monster_add_to_counter();
@@ -2450,7 +2450,7 @@ int DW_SwarmShot (glm::vec3 from, glm::vec3 spot, float dmg, float spd)
 	const FnFrame frame (fnum::DW_SwarmShot);
 	int m, mk;
 	// entity m = DW_Missile(from, '0 0 400', "progs/e2/hell_rocket.mdl", 0, dmg, 8);
-	m = qc::DW_Missile(from, glm::vec3(0.0f, 0.0f, 400.0f), Str (QSTR(76248, "progs/e2/hell_rocket.mdl")), 0.0f, dmg, 8.0f);
+	m = qc::DW_Missile(from, glm::vec3(0.0f, 0.0f, 400.0f), QSTRS(76248, "progs/e2/hell_rocket.mdl"), 0.0f, dmg, 8.0f);
 	// m.vr_foeshot = TRUE; // (an enemy's shot whatever fired it: a swing bats it back, vr_deflect)
 	Ent (m).set (&qfields::vr_foeshot, G->TRUE_);
 	// m.lip = spd;
@@ -2462,7 +2462,7 @@ int DW_SwarmShot (glm::vec3 from, glm::vec3 spot, float dmg, float spd)
 	// entity mk = spawn();
 	mk = bi::spawn ().ofs ();
 	// mk.classname = "dw_hellmark";
-	Ent (mk).set (&qfields::classname, game::Str (QSTR(76249, "dw_hellmark")));
+	Ent (mk).set (&qfields::classname, QSTRS(76249, "dw_hellmark"));
 	// setmodel(mk, "progs/e2/marker.mdl");
 	bi::setmodel (Ent (mk), QSTRS(76250, "progs/e2/marker.mdl"));
 	// setorigin(mk, spot);
@@ -3005,15 +3005,15 @@ void dw_d2_intro ()
 	// setmodel(self, "progs/mon_d2bossb.mdl");
 	bi::setmodel (G->self, QSTRS(76260, "progs/mon_d2bossb.mdl"));
 	// ThrowGib("progs/gib_d2bosscrystala.mdl", -50);
-	qc::ThrowGib(Str (QSTR(76261, "progs/gib_d2bosscrystala.mdl")), -50.0f);
+	qc::ThrowGib(QSTRS(76261, "progs/gib_d2bosscrystala.mdl"), -50.0f);
 	// ThrowGib("progs/gib_d2bosscrystalb.mdl", -65);
-	qc::ThrowGib(Str (QSTR(76262, "progs/gib_d2bosscrystalb.mdl")), -65.0f);
+	qc::ThrowGib(QSTRS(76262, "progs/gib_d2bosscrystalb.mdl"), -65.0f);
 	// ThrowGib("progs/gib_d2bosscrystalc.mdl", -55);
-	qc::ThrowGib(Str (QSTR(76264, "progs/gib_d2bosscrystalc.mdl")), -55.0f);
+	qc::ThrowGib(QSTRS(76264, "progs/gib_d2bosscrystalc.mdl"), -55.0f);
 	// ThrowGib("progs/gib_d2bossstonec.mdl", -25);
-	qc::ThrowGib(Str (QSTR(76265, "progs/gib_d2bossstonec.mdl")), -25.0f);
+	qc::ThrowGib(QSTRS(76265, "progs/gib_d2bossstonec.mdl"), -25.0f);
 	// ThrowGib("progs/gib_d2bossstoned.mdl", -25);
-	qc::ThrowGib(Str (QSTR(76266, "progs/gib_d2bossstoned.mdl")), -25.0f);
+	qc::ThrowGib(QSTRS(76266, "progs/gib_d2bossstoned.mdl"), -25.0f);
 	// DW_Boom(self.origin);
 	qc::DW_Boom(self->origin);
 	// self.state = DW_D2_INTRO;
@@ -3131,7 +3131,7 @@ void dw_d2_die ()
 	// dprint("dwboss: d2boss died\n");
 	bi::dprint (QSTRS(76268, "dwboss: d2boss died\n"));
 	// sound(self, CHAN_VOICE, "d2boss/death.wav", 1, ATTN_NONE);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(76269, "d2boss/death.wav")), 1.0f, G->cVR_OffHand);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(76269, "d2boss/death.wav"), 1.0f, G->cVR_OffHand);
 	// self.state = DW_D2_DYING;
 	game::self ().set (&qfields::state, G->VR_GRAB_GRENADE_POUCH_);
 	// self.solid = SOLID_NOT;
@@ -3204,7 +3204,7 @@ void dw_monster_d2boss ()
 	// entity sh = spawn();
 	sh = bi::spawn ().ofs ();
 	// sh.classname = "dw_d2_shield";
-	Ent (sh).set (&qfields::classname, game::Str (QSTR(76271, "dw_d2_shield")));
+	Ent (sh).set (&qfields::classname, QSTRS(76271, "dw_d2_shield"));
 	// sh.movetype = MOVETYPE_NOCLIP;
 	Ent (sh).set (&qfields::movetype, G->FL_CLIENT_);
 	// sh.owner = self;
@@ -3214,7 +3214,7 @@ void dw_monster_d2boss ()
 	// self.dw_child = sh;
 	self.set (&qfields::dw_child, Ent (sh));
 	// self.classname = "monster_d2boss";
-	self.set (&qfields::classname, game::Str (QSTR(55783, "monster_d2boss")));
+	self.set (&qfields::classname, QSTRS(55783, "monster_d2boss"));
 	// self.dw_mon = DW_MON_D2BOSS;
 	self.set (&qfields::dw_mon, G->AID_LAVA_NAILS_);
 	// self.health = self.cu_strength > 0 ? self.cu_strength : 1000;
@@ -3280,7 +3280,7 @@ void dw_monster_d2boss ()
 	// if(self.deathtype == "") { self.deathtype = " was killed by the Sculptor"; }
 	if (QCPP_SEQ(self->deathtype, QSTR(53425, "")))
 	{
-		self.set (&qfields::deathtype, game::Str (QSTR(76272, " was killed by the Sculptor")));
+		self.set (&qfields::deathtype, QSTRS(76272, " was killed by the Sculptor"));
 	}
 	// if(self.targetname == "") // (the toolgun's: no map to wake it)
 	if (QCPP_SEQ(self->targetname, QSTR(53425, "")))
@@ -3486,7 +3486,7 @@ int DW_HellShot (glm::vec3 org, glm::vec3 dir, float spd, float hurt, float life
 	// entity b = spawn();
 	b = bi::spawn ().ofs ();
 	// b.classname = "dw_hellshot";
-	Ent (b).set (&qfields::classname, game::Str (QSTR(76274, "dw_hellshot")));
+	Ent (b).set (&qfields::classname, QSTRS(76274, "dw_hellshot"));
 	// b.owner = self.owner;
 	Ent (b).set (&qfields::owner, self->owner);
 	// b.dw_shooter = self.owner;
@@ -3535,7 +3535,7 @@ int DW_HellPiece (glm::vec3 org)
 	// entity b = spawn();
 	b = bi::spawn ().ofs ();
 	// b.classname = "dw_hellshot";
-	Ent (b).set (&qfields::classname, game::Str (QSTR(76274, "dw_hellshot")));
+	Ent (b).set (&qfields::classname, QSTRS(76274, "dw_hellshot"));
 	// b.owner = self;
 	Ent (b).set (&qfields::owner, G->self);
 	// b.movetype = MOVETYPE_NOCLIP;
@@ -3782,7 +3782,7 @@ void dw_hell_tick ()
 			// m.owner = self.owner;
 			Ent (m).set (&qfields::owner, E(G->self)->owner);
 			// m.classname = "dw_hellshot"; // (its siblings pass each other: DW_MissileTouch)
-			Ent (m).set (&qfields::classname, game::Str (QSTR(76274, "dw_hellshot")));
+			Ent (m).set (&qfields::classname, QSTRS(76274, "dw_hellshot"));
 			// dw_hell_shots = dw_hell_shots + 1;
 			G->dw_hell_shots = G->dw_hell_shots + 1.0f;
 			// self.cnt = self.cnt - 1;
@@ -4094,7 +4094,7 @@ s832821:
 		// entity t = spawn();
 		t = bi::spawn ().ofs ();
 		// t.classname = "dw_helltask";
-		Ent (t).set (&qfields::classname, game::Str (QSTR(76275, "dw_helltask")));
+		Ent (t).set (&qfields::classname, QSTRS(76275, "dw_helltask"));
 		// t.owner = self;
 		Ent (t).set (&qfields::owner, G->self);
 		// t.dw_row = row;

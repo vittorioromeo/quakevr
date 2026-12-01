@@ -272,7 +272,7 @@ void cu_enforcer_fire ()
 	// self.effects = self.effects | cu_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// sound (self, cu_CHAN_WEAPON, "enforcer/enfire.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, game::Str (QSTR(55589, "enforcer/enfire.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(55589, "enforcer/enfire.wav"), 1.0f, G->TRUE_);
 	// cu_org = cu_enforcer_muzzle_org();
 	cu_org = qc::cu_enforcer_muzzle_org();
 	// cu_vec = normalize(cu_enemy_vispos() - cu_org + cu_enemy_aim_vertical());
@@ -379,7 +379,7 @@ void cu_enf_walk1 ()
 	if (t0)
 	{
 		// sound (self, cu_CHAN_VOICE, "enforcer/idle1.wav", 1, cu_ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55591, "enforcer/idle1.wav")), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55591, "enforcer/idle1.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// cu_ai_walk(2);}
 	qc::cu_ai_walk(2.0f);
@@ -546,7 +546,7 @@ void cu_enf_run1 ()
 	if (qbi::random() < 0.200000003f && G->time > E(G->self)->cu_show_hostile)
 	{
 		// sound (self, cu_CHAN_VOICE, "enforcer/idle1.wav", 1, cu_ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55591, "enforcer/idle1.wav")), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55591, "enforcer/idle1.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// self.yaw_speed = 20;
 	game::self ().set (&qfields::yaw_speed, 20.0f);
@@ -1189,13 +1189,13 @@ void cu_enf_pain (Ent, float)
 	if (cu_r < 0.5f)
 	{
 		// sound (self, cu_CHAN_VOICE, "enforcer/pain1.wav", 1, cu_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55592, "enforcer/pain1.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55592, "enforcer/pain1.wav"), 1.0f, G->TRUE_);
 		// else
 		// sound (self, cu_CHAN_VOICE, "enforcer/pain2.wav", 1, cu_ATTN_NORM);
 	}
 	else
 	{
-		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55593, "enforcer/pain2.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55593, "enforcer/pain2.wav"), 1.0f, G->TRUE_);
 		// if (cu_r < 0.2)
 	}
 	if (cu_r < 0.200000003f)
@@ -1476,12 +1476,12 @@ void cu_enf_die ()
 	if (self->health < -35.0f)
 	{
 		// cu_Gib ("progs/h_mega.mdl", self.health);
-		qc::cu_Gib(game::Str (QSTR(53706, "progs/h_mega.mdl")), self->health);
+		qc::cu_Gib(QSTRS(53706, "progs/h_mega.mdl"), self->health);
 		// return;
 		return;
 	}
 	// sound (self, cu_CHAN_VOICE, "enforcer/death1.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55588, "enforcer/death1.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55588, "enforcer/death1.wav"), 1.0f, G->TRUE_);
 	// if (random() > 0.5)
 	t0 = qbi::random() > 0.5f;
 	if (QI(t0))
@@ -1502,7 +1502,7 @@ void cu_monster_enforcer_spawn ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_enforcer_spawn);
 	// self.classname = "monster_enforcer";
-	game::self ().set (&qfields::classname, game::Str (QSTR(53646, "monster_enforcer")));
+	game::self ().set (&qfields::classname, QSTRS(53646, "monster_enforcer"));
 	// self.solid = cu_SOLID_SLIDEBOX;
 	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// setmodel (self, "progs/enforcer.mdl");
@@ -1529,7 +1529,7 @@ void cu_monster_enforcer_spawn ()
 	if (QCPP_SEQ(E(G->self)->deathtype, G->cu_string_null))
 	{
 		// self.deathtype = "was blasted by an Enforcer";
-		game::self ().set (&qfields::deathtype, game::Str (QSTR(76135, "was blasted by an Enforcer")));
+		game::self ().set (&qfields::deathtype, QSTRS(76135, "was blasted by an Enforcer"));
 	}
 	// cu_walkmonster_start();
 	qc::cu_walkmonster_start();

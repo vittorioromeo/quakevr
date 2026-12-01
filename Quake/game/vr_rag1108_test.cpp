@@ -136,7 +136,7 @@ void VR_R18_RemoveBegin (Ent p)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_R18_RemoveBegin);
 	// VR_Test_Begin("rag1108rm");
-	qc::VR_Test_Begin(Str (QSTR(72587, "rag1108rm")));
+	qc::VR_Test_Begin(QSTRS(72587, "rag1108rm"));
 	// vr_r18_a = VR_WPT_SpawnKind(p, VR_AM_GRUNT, WID_ADPYRO, -50, 140, TRUE);
 	G->vr_r18_a = Ent (qc::VR_WPT_SpawnKind(p, G->cVR_OffHand, 26.0f, -50.0f, 140.0f, G->TRUE_));
 	// vr_r18_b = VR_WPT_SpawnKind(p, VR_AM_GRUNT, WID_SHOTGUN, 50, 140, TRUE);
@@ -234,7 +234,7 @@ void VR_R18_RemoveFrame (Ent p)
 			if (G->vr_r18_frames > 144.0f)
 			{
 				// VR_Test_Check(FALSE, "timed out waiting for the dead one's pack");
-				qc::VR_Test_Check(G->cVR_OffHand, Str (QSTR(72590, "timed out waiting for the dead one's pack")));
+				qc::VR_Test_Check(G->cVR_OffHand, QSTRS(72590, "timed out waiting for the dead one's pack"));
 				// vr_r18_state = 13;
 				G->vr_r18_state = 13.0f;
 			}
@@ -252,7 +252,7 @@ void VR_R18_RemoveFrame (Ent p)
 		// VR_Scene_Remove(body); // (vr_scene_clean corpses)
 		qc::VR_Scene_Remove(Ent (body));
 		// VR_Test_Check(VR_R18_Left(body) == 0, "the scene's cleanup takes a dead wearer's pack with it");
-		qc::VR_Test_Check(float(qc::VR_R18_Left(Ent (body)) == 0.0f), Str (QSTR(72592, "the scene's cleanup takes a dead wearer's pack with it")));
+		qc::VR_Test_Check(float(qc::VR_R18_Left(Ent (body)) == 0.0f), QSTRS(72592, "the scene's cleanup takes a dead wearer's pack with it"));
 		// vr_r18_state = 12;
 		G->vr_r18_state = 12.0f;
 		// vr_r18_frames = 0;
@@ -275,7 +275,7 @@ void VR_R18_RemoveFrame (Ent p)
 				// entity f = spawn();
 				f = bi::spawn ().ofs ();
 				// f.classname = "vr_r18_filler";
-				Ent (f).set (&qfields::classname, game::Str (QSTR(72593, "vr_r18_filler")));
+				Ent (f).set (&qfields::classname, QSTRS(72593, "vr_r18_filler"));
 				// }
 				i = i + 1.0f;
 			}
@@ -319,7 +319,7 @@ void VR_R18_RemoveFrame (Ent p)
 			frame.loop ();
 			if (!f2) break;
 			// f2.classname = "vr_r18_gone";
-			Ent (f2).set (&qfields::classname, game::Str (QSTR(72596, "vr_r18_gone")));
+			Ent (f2).set (&qfields::classname, QSTRS(72596, "vr_r18_gone"));
 			// remove(f2);
 			bi::remove (Ent (f2));
 			// }
@@ -345,7 +345,7 @@ void VR_R18_TankBegin (Ent p)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_R18_TankBegin);
 	// VR_Test_Begin("rag1108tank");
-	qc::VR_Test_Begin(Str (QSTR(72597, "rag1108tank")));
+	qc::VR_Test_Begin(QSTRS(72597, "rag1108tank"));
 	// vr_r18_a = VR_WPT_SpawnKind(p, VR_AM_GRUNT, WID_ADPYRO, -100, 150, TRUE);
 	G->vr_r18_a = Ent (qc::VR_WPT_SpawnKind(p, G->cVR_OffHand, 26.0f, -100.0f, 150.0f, G->TRUE_));
 	// vr_r18_b = VR_WPT_SpawnKind(p, VR_AM_KNIGHT, WID_ADPYRO, -50, 150, TRUE);
@@ -455,15 +455,15 @@ void VR_R18_TankFrame (Ent)
 			return;
 		}
 		// VR_R18_TankCheck(vr_r18_a, "a grunt's flamethrower");
-		qc::VR_R18_TankCheck(G->vr_r18_a, Str (QSTR(72601, "a grunt's flamethrower")));
+		qc::VR_R18_TankCheck(G->vr_r18_a, QSTRS(72601, "a grunt's flamethrower"));
 		// VR_R18_TankCheck(vr_r18_b, "a knight's flamethrower");
-		qc::VR_R18_TankCheck(G->vr_r18_b, Str (QSTR(72602, "a knight's flamethrower")));
+		qc::VR_R18_TankCheck(G->vr_r18_b, QSTRS(72602, "a knight's flamethrower"));
 		// VR_R18_TankCheck(vr_r18_c, "a death knight's flamethrower");
-		qc::VR_R18_TankCheck(G->vr_r18_c, Str (QSTR(72603, "a death knight's flamethrower")));
+		qc::VR_R18_TankCheck(G->vr_r18_c, QSTRS(72603, "a death knight's flamethrower"));
 		// VR_R18_TankCheck(vr_r18_d, "an enforcer's flamethrower");
-		qc::VR_R18_TankCheck(G->vr_r18_d, Str (QSTR(72604, "an enforcer's flamethrower")));
+		qc::VR_R18_TankCheck(G->vr_r18_d, QSTRS(72604, "an enforcer's flamethrower"));
 		// VR_R18_TankCheck(vr_r18_e, "a grunt's poison sprayer");
-		qc::VR_R18_TankCheck(G->vr_r18_e, Str (QSTR(72605, "a grunt's poison sprayer")));
+		qc::VR_R18_TankCheck(G->vr_r18_e, QSTRS(72605, "a grunt's poison sprayer"));
 		// localcmd("screenshot\n");
 		bi::localcmd (QSTRS(58264, "screenshot\n"));
 		// vr_r18_state = 21;
@@ -522,7 +522,7 @@ void VR_R18_GibBegin (Ent p)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_R18_GibBegin);
 	// VR_Test_Begin("rag1108gib");
-	qc::VR_Test_Begin(Str (QSTR(72606, "rag1108gib")));
+	qc::VR_Test_Begin(QSTRS(72606, "rag1108gib"));
 	// cvar_set("vr_corpse_gib_overkill", "50");
 	bi::cvar_set (QSTRS(51750, "vr_corpse_gib_overkill"), QSTRS(63538, "50"));
 	// cvar_set("vr_corpse_gib_hit_min", "35");
@@ -717,7 +717,7 @@ void VR_R18_ShoveBegin (Ent p)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_R18_ShoveBegin);
 	// VR_Test_Begin("rag1108shove");
-	qc::VR_Test_Begin(Str (QSTR(72615, "rag1108shove")));
+	qc::VR_Test_Begin(QSTRS(72615, "rag1108shove"));
 	// vr_r18_old = cvar_hget(cvarh_vr_ragdoll_active_getup);
 	G->vr_r18_old = qbi::cvar_hget(G->cvarh_vr_ragdoll_active_getup);
 	// cvar_set("vr_ragdoll_active_getup", "1");
@@ -768,7 +768,7 @@ void VR_R18_ShoveFrame (Ent p)
 	if ((G->vr_r18_state == 40.0f) && (G->vr_r18_frames >= 3.0f))
 	{
 		// VR_Test_Check(VR_Knockdown_Start(g), "knocked down");
-		qc::VR_Test_Check(qc::VR_Knockdown_Start(Ent (g_)), Str (QSTR(58549, "knocked down")));
+		qc::VR_Test_Check(qc::VR_Knockdown_Start(Ent (g_)), QSTRS(58549, "knocked down"));
 		// g.vr_kd_until = time + 0.5;
 		Ent (g_).set (&qfields::vr_kd_until, G->time + 0.5f);
 		// vr_r18_state = 41;
@@ -802,7 +802,7 @@ void VR_R18_ShoveFrame (Ent p)
 			if (t0 && (G->vr_r18_frames > 360.0f))
 			{
 				// VR_Test_Check(FALSE, "it got up before the shove");
-				qc::VR_Test_Check(G->cVR_OffHand, Str (QSTR(72617, "it got up before the shove")));
+				qc::VR_Test_Check(G->cVR_OffHand, QSTRS(72617, "it got up before the shove"));
 				// vr_r18_state = 49;
 				G->vr_r18_state = 49.0f;
 			}

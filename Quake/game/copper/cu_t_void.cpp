@@ -62,11 +62,11 @@ void cu_TintScreen (Ent cu_who, float cu_amt)
 		return;
 	}
 	// stuffcmd(cu_who, "\nv_cshift 0 0 0 ");
-	qc::stuffcmd(cu_who, game::Str (QSTR(76023, "\nv_cshift 0 0 0 ")));
+	qc::stuffcmd(cu_who, QSTRS(76023, "\nv_cshift 0 0 0 "));
 	// stuffcmd(cu_who, ftos(cu_amt));
 	qc::stuffcmd(cu_who, game::Str (QI(bi::ftos (cu_amt).bits ())));
 	// stuffcmd(cu_who, "\n");
-	qc::stuffcmd(cu_who, game::Str (QSTR(53510, "\n")));
+	qc::stuffcmd(cu_who, QSTRS(53510, "\n"));
 	// }
 }
 
@@ -100,23 +100,23 @@ void cu_TintScreenColor (Ent cu_who, float cu_amt, glm::vec3 cu_color)
 		return;
 	}
 	// stuffcmd(cu_who, "\nv_cshift ");
-	qc::stuffcmd(cu_who, game::Str (QSTR(76024, "\nv_cshift ")));
+	qc::stuffcmd(cu_who, QSTRS(76024, "\nv_cshift "));
 	// stuffcmd(cu_who, ftos(cu_color_x));
 	qc::stuffcmd(cu_who, game::Str (QI(bi::ftos (cu_color.x).bits ())));
 	// stuffcmd(cu_who, " ");
-	qc::stuffcmd(cu_who, game::Str (QSTR(53739, " ")));
+	qc::stuffcmd(cu_who, QSTRS(53739, " "));
 	// stuffcmd(cu_who, ftos(cu_color_y));
 	qc::stuffcmd(cu_who, game::Str (QI(bi::ftos (cu_color.y).bits ())));
 	// stuffcmd(cu_who, " ");
-	qc::stuffcmd(cu_who, game::Str (QSTR(53739, " ")));
+	qc::stuffcmd(cu_who, QSTRS(53739, " "));
 	// stuffcmd(cu_who, ftos(cu_color_z));
 	qc::stuffcmd(cu_who, game::Str (QI(bi::ftos (cu_color.z).bits ())));
 	// stuffcmd(cu_who, " ");
-	qc::stuffcmd(cu_who, game::Str (QSTR(53739, " ")));
+	qc::stuffcmd(cu_who, QSTRS(53739, " "));
 	// stuffcmd(cu_who, ftos(cu_amt));
 	qc::stuffcmd(cu_who, game::Str (QI(bi::ftos (cu_amt).bits ())));
 	// stuffcmd(cu_who, "\n");
-	qc::stuffcmd(cu_who, game::Str (QSTR(53510, "\n")));
+	qc::stuffcmd(cu_who, QSTRS(53510, "\n"));
 	// }
 }
 
@@ -141,7 +141,7 @@ void cu_void_unplunge (Ent cu_e)
 		cu_e.set (&qfields::movetype, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	}
 	// cu_e.model = "progs/player.mdl";
-	cu_e.set (&qfields::model, game::Str (QSTR(55482, "progs/player.mdl")));
+	cu_e.set (&qfields::model, QSTRS(55482, "progs/player.mdl"));
 	// cu_SUB_CallAsSelf(cu_W_ResetWeaponState, cu_e); // restore weaponmodel
 	qc::cu_SUB_CallAsSelf(G->cu_W_ResetWeaponState, cu_e);
 	// cu_TintScreen(cu_e,0);
@@ -183,7 +183,7 @@ float cu_void_salvation (Ent cu_me, Ent cu_o)
 		// cu_teleport(cu_o, cu_spot, cu_TRUE, cu_TRUE);
 		qc::cu_teleport(cu_o, Ent (cu_spot), G->TRUE_, G->TRUE_);
 		// sound (cu_o, cu_CHAN_VOICE, "player/land2.wav", 1, cu_ATTN_NORM);
-		qc::sound(cu_o, G->VR_ATT_DAGGER_, game::Str (QSTR(56591, "player/land2.wav")), 1.0f, G->TRUE_);
+		qc::sound(cu_o, G->VR_ATT_DAGGER_, QSTRS(56591, "player/land2.wav"), 1.0f, G->TRUE_);
 		// return cu_TRUE;
 		return G->TRUE_;
 	}
@@ -437,7 +437,7 @@ void cu_player_spawn_void_monitor ()
 	// cu_vmon.owner = self;
 	Ent (cu_vmon).set (&qfields::owner, G->self);
 	// cu_vmon.classname = "player_voidmonitor";
-	Ent (cu_vmon).set (&qfields::classname, game::Str (QSTR(76026, "player_voidmonitor")));
+	Ent (cu_vmon).set (&qfields::classname, QSTRS(76026, "player_voidmonitor"));
 	// cu_vmon.movetype = cu_MOVETYPE_TOSS;
 	Ent (cu_vmon).set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// cu_vmon.solid = cu_SOLID_BBOX;
@@ -508,7 +508,7 @@ s812537:
 	// cu_fall = spawn();
 	cu_fall = bi::spawn ().ofs ();
 	// cu_fall.classname = "trigger_void";
-	Ent (cu_fall).set (&qfields::classname, game::Str (QSTR(75903, "trigger_void")));
+	Ent (cu_fall).set (&qfields::classname, QSTRS(75903, "trigger_void"));
 	// cu_fall.deathtype = self.deathtype;
 	Ent (cu_fall).set (&qfields::deathtype, self->deathtype);
 	// cu_fall.nextthink = time + 0.05;
@@ -743,12 +743,12 @@ void cu_func_void ()
 	// if (self.noise == cu_string_null) self.noise = "player/q3fall.wav";
 	if (QCPP_SEQ(self->noise, G->cu_string_null))
 	{
-		self.set (&qfields::noise, game::Str (QSTR(76029, "player/q3fall.wav")));
+		self.set (&qfields::noise, QSTRS(76029, "player/q3fall.wav"));
 	}
 	// if (self.noise2 == cu_string_null) self.noise2 = "player/splat1.wav";
 	if (QCPP_SEQ(self->noise2, G->cu_string_null))
 	{
-		self.set (&qfields::noise2, game::Str (QSTR(76030, "player/splat1.wav")));
+		self.set (&qfields::noise2, QSTRS(76030, "player/splat1.wav"));
 	}
 	// cu_precache_sound3(self.noise);
 	qc::cu_precache_sound3(self->noise);
@@ -779,7 +779,7 @@ void cu_func_void ()
 	// self.cu_buddy.modelindex = self.modelindex;
 	self->cu_buddy.set (&qfields::modelindex, self->modelindex);
 	// self.cu_buddy.classname = "void_ghost";
-	self->cu_buddy.set (&qfields::classname, game::Str (QSTR(76031, "void_ghost")));
+	self->cu_buddy.set (&qfields::classname, QSTRS(76031, "void_ghost"));
 	// self.cu_buddy.owner = self;
 	self->cu_buddy.set (&qfields::owner, G->self);
 	// self.model = cu_string_null;
@@ -796,7 +796,7 @@ void cu_func_void ()
 	// self.enemy = spawn();
 	self.set (&qfields::enemy, bi::spawn ());
 	// self.enemy.classname = "void_plunge_trigger";
-	self->enemy.set (&qfields::classname, game::Str (QSTR(76032, "void_plunge_trigger")));
+	self->enemy.set (&qfields::classname, QSTRS(76032, "void_plunge_trigger"));
 	// self.enemy.movetype = cu_MOVETYPE_NONE;
 	self->enemy.set (&qfields::movetype, 0.0f);
 	// self.enemy.solid = cu_SOLID_TRIGGER;

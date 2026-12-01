@@ -493,7 +493,7 @@ void VR_STT7_Frame ()
 		if (G->stt7_plat == G->world)
 		{
 			// VR_STT7_Fail("no lift");
-			qc::VR_STT7_Fail(game::Str (QSTR(56320, "no lift")));
+			qc::VR_STT7_Fail(QSTRS(56320, "no lift"));
 			// return;
 			return;
 		}
@@ -508,7 +508,7 @@ void VR_STT7_Frame ()
 			// if(t > 20) { VR_STT7_Fail("timed out: the lift never at its bottom"); }
 			if (t > 20.0f)
 			{
-				qc::VR_STT7_Fail(game::Str (QSTR(56321, "timed out: the lift never at its bottom")));
+				qc::VR_STT7_Fail(QSTRS(56321, "timed out: the lift never at its bottom"));
 			}
 			// return;
 			return;
@@ -545,7 +545,7 @@ void VR_STT7_Frame ()
 			// if(t > 15) { VR_STT7_Fail("timed out: the lift never at its top"); }
 			if (t > 15.0f)
 			{
-				qc::VR_STT7_Fail(game::Str (QSTR(56322, "timed out: the lift never at its top")));
+				qc::VR_STT7_Fail(QSTRS(56322, "timed out: the lift never at its top"));
 			}
 			// return;
 			return;
@@ -561,7 +561,7 @@ void VR_STT7_Frame ()
 			if (G->stt7_m == G->world)
 			{
 				// VR_STT7_Fail("no bot (the script: maxplayers 2; coop 1; impulse 100)");
-				qc::VR_STT7_Fail(game::Str (QSTR(56323, "no bot (the script: maxplayers 2; coop 1; impulse 100)")));
+				qc::VR_STT7_Fail(QSTRS(56323, "no bot (the script: maxplayers 2; coop 1; impulse 100)"));
 				// return;
 				return;
 			}
@@ -624,7 +624,7 @@ void VR_STT7_Frame ()
 				if (qveq(at, glm::vec3(0.0f, 0.0f, 0.0f)))
 				{
 					// VR_STT7_Fail("no place at the top");
-					qc::VR_STT7_Fail(game::Str (QSTR(56324, "no place at the top")));
+					qc::VR_STT7_Fail(QSTRS(56324, "no place at the top"));
 					// return;
 					return;
 				}
@@ -643,7 +643,7 @@ void VR_STT7_Frame ()
 		if (G->stt7_m == G->world)
 		{
 			// VR_STT7_Fail("no monster");
-			qc::VR_STT7_Fail(game::Str (QSTR(56325, "no monster")));
+			qc::VR_STT7_Fail(QSTRS(56325, "no monster"));
 			// return;
 			return;
 		}
@@ -724,7 +724,7 @@ void VR_STT7_Frame ()
 				// if(t > 8) { VR_STT7_Fail("timed out: the bot still in the shaft"); }
 				if (t > 8.0f)
 				{
-					qc::VR_STT7_Fail(game::Str (QSTR(56329, "timed out: the bot still in the shaft")));
+					qc::VR_STT7_Fail(QSTRS(56329, "timed out: the bot still in the shaft"));
 				}
 				// return;
 				return;
@@ -824,7 +824,7 @@ void VR_STT7_Frame ()
 					// if(t > 20) { VR_STT7_Fail("timed out: never went in after him"); }
 					if (t > 20.0f)
 					{
-						qc::VR_STT7_Fail(game::Str (QSTR(56335, "timed out: never went in after him")));
+						qc::VR_STT7_Fail(QSTRS(56335, "timed out: never went in after him"));
 					}
 					// return;
 					return;
@@ -934,7 +934,7 @@ void VR_STT7_Frame ()
 			// if(t > 15) { VR_STT7_Fail("timed out: still in the shaft"); }
 			if (t > 15.0f)
 			{
-				qc::VR_STT7_Fail(game::Str (QSTR(56340, "timed out: still in the shaft")));
+				qc::VR_STT7_Fail(QSTRS(56340, "timed out: still in the shaft"));
 			}
 			// return;
 			return;
@@ -1057,7 +1057,7 @@ void VR_STT7_Start ()
 	// stt7_m = world;
 	G->stt7_m = G->world;
 	// VR_Test_BeginFlags("shafttest", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(game::Str (QSTR(56346, "shafttest")), G->TRUE_);
+	qc::VR_Test_BeginFlags(QSTRS(56346, "shafttest"), G->TRUE_);
 	// VR_STT7_Stage(0);
 	qc::VR_STT7_Stage(0.0f);
 	// };

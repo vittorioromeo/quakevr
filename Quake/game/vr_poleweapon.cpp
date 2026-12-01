@@ -212,7 +212,7 @@ void VR_PoleMelee (float xHand)
 			qc::VRMeleeHapticByHand(xHand);
 			// VR_SoundVaried(self, VRGetHandChannel(xHand), VR_Melee_HitSoundOn(victim, "fisthit.wav", !shaft), 1.0, ATTN_NORM);
 			t8 = (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand));
-			I(OFS_RETURN) = qc::VR_Melee_HitSoundOn(Ent (victim), Str (QSTR(53746, "fisthit.wav")), float(!shaft));
+			I(OFS_RETURN) = qc::VR_Melee_HitSoundOn(Ent (victim), QSTRS(53746, "fisthit.wav"), float(!shaft));
 			qc::VR_SoundVaried(G->self, t8, Str (QI(F(OFS_RETURN))), 1.0f, G->TRUE_);
 			// if(shaft)
 			if (shaft != 0.0f)
@@ -234,7 +234,7 @@ void VR_PoleMelee (float xHand)
 		// VRMeleeHapticByHand(xHand);
 		qc::VRMeleeHapticByHand(xHand);
 		// VR_SoundVaried(self, VRGetHandChannel(xHand), "player/axhit2.wav", 1, ATTN_NORM);
-		qc::VR_SoundVaried(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), Str (QSTR(53747, "player/axhit2.wav")), 1.0f, G->TRUE_);
+		qc::VR_SoundVaried(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTRS(53747, "player/axhit2.wav"), 1.0f, G->TRUE_);
 		// VRSetMeleeHitSoundPlayed(xHand, TRUE);
 		qc::VRSetMeleeHitSoundPlayed(xHand, G->TRUE_);
 	}

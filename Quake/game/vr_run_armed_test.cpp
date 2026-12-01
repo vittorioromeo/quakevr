@@ -296,26 +296,26 @@ void VR_RAT_Knights (float ww)
 	F(OFS_RETURN) = qc::VR_AKN_GunCount();
 	bi::dprint (bi::sprintf (QSTRS(74142, "chainsaw %g, other gun %g (%g unowned or early; %g guns open..."), saw, gun, unowned, F(OFS_RETURN)));
 	// VR_RAT_Share("knights: the sword", sword, n, ws / tot, 0.04);
-	qc::VR_RAT_Share(Str (QSTR(74143, "knights: the sword")), sword, n, ws / tot, 0.0399999991f);
+	qc::VR_RAT_Share(QSTRS(74143, "knights: the sword"), sword, n, ws / tot, 0.0399999991f);
 	// VR_RAT_Share("knights: the crossbow", xbow, n, wx / tot, 0.03);
-	qc::VR_RAT_Share(Str (QSTR(74144, "knights: the crossbow")), xbow, n, wx / tot, 0.0299999993f);
+	qc::VR_RAT_Share(QSTRS(74144, "knights: the crossbow"), xbow, n, wx / tot, 0.0299999993f);
 	// VR_RAT_Share("knights: the chainsaw", saw, n, wc / tot, 0.02);
-	qc::VR_RAT_Share(Str (QSTR(74145, "knights: the chainsaw")), saw, n, wc / tot, 0.0199999996f);
+	qc::VR_RAT_Share(QSTRS(74145, "knights: the chainsaw"), saw, n, wc / tot, 0.0199999996f);
 	// VR_RAT_Share("knights: other guns", gun, n, wg / tot, 0.02);
-	qc::VR_RAT_Share(Str (QSTR(74146, "knights: other guns")), gun, n, wg / tot, 0.0199999996f);
+	qc::VR_RAT_Share(QSTRS(74146, "knights: other guns"), gun, n, wg / tot, 0.0199999996f);
 	// if(sword >= 50)
 	if (sword >= 50.0f)
 	{
 		// VR_RAT_Share("knights: two swords among the swords", dual, sword, VR_AGR_Unit(cvar_hget(cvarh_vr_rangedknights_dual)), 0.05);
 		F(OFS_RETURN) = qc::VR_AGR_Unit(qbi::cvar_hget(G->cvarh_vr_rangedknights_dual));
-		qc::VR_RAT_Share(Str (QSTR(74147, "knights: two swords among the swords")), dual, sword, F(OFS_RETURN), 0.0500000007f);
+		qc::VR_RAT_Share(QSTRS(74147, "knights: two swords among the swords"), dual, sword, F(OFS_RETURN), 0.0500000007f);
 	}
 	// if(xbow >= 50)
 	if (xbow >= 50.0f)
 	{
 		// VR_AGR_Unit(cvar_hget(cvarh_vr_rangedknights_xbow_sword)), 0.08);
 		F(OFS_RETURN) = qc::VR_AGR_Unit(qbi::cvar_hget(G->cvarh_vr_rangedknights_xbow_sword));
-		qc::VR_RAT_Share(Str (QSTR(74148, "knights: crossbow and sword among the crossbows")), xsword, xbow, F(OFS_RETURN), 0.0799999982f);
+		qc::VR_RAT_Share(QSTRS(74148, "knights: crossbow and sword among the crossbows"), xsword, xbow, F(OFS_RETURN), 0.0799999982f);
 	}
 	// if(ws >= wx && ws >= wc && ws >= wg) // (the shipped weights; a test may set the sword's to 0)
 	t0 = (ws >= wx) && (ws >= wc);
@@ -323,7 +323,7 @@ void VR_RAT_Knights (float ww)
 	{
 		// VR_RAT_Expect("knights: the sword the most common", sword > xbow && sword > saw && sword > gun);
 		t0 = (sword > xbow) && (sword > saw);
-		qc::VR_RAT_Expect(Str (QSTR(74149, "knights: the sword the most common")), float(t0 && (sword > gun)));
+		qc::VR_RAT_Expect(QSTRS(74149, "knights: the sword the most common"), float(t0 && (sword > gun)));
 	}
 	// if(!ww)
 	if (!QI(ww))
@@ -565,12 +565,12 @@ void VR_RAT_Map (float rk, float af)
 	// armed, armoured, knights, ranged, takes, pending));
 	bi::dprint (bi::sprintf (QSTRS(74159, "vr_run_armed_check: the map: %g armed (%g armoured), %g knig..."), armed, armoured, knights, ranged, takes, pending));
 	// VR_RAT_Expect("the map: every armed humanoid rolled", pending == 0);
-	qc::VR_RAT_Expect(Str (QSTR(74160, "the map: every armed humanoid rolled")), float(pending == 0.0f));
+	qc::VR_RAT_Expect(QSTRS(74160, "the map: every armed humanoid rolled"), float(pending == 0.0f));
 	// if(!rk)
 	if (!QI(rk))
 	{
 		// VR_RAT_Expect("the map: knights hold swords only", ranged == 0);
-		qc::VR_RAT_Expect(Str (QSTR(74161, "the map: knights hold swords only")), float(ranged == 0.0f));
+		qc::VR_RAT_Expect(QSTRS(74161, "the map: knights hold swords only"), float(ranged == 0.0f));
 		// else if(cvar_hget(cvarh_vr_rangedknights_w_sword) <= 0 && knights > 0)
 	}
 	else
@@ -617,7 +617,7 @@ float VR_Run_ElitesCheck (float ae, float, float)
 	float armed, elites, others, otherElites, pending, ternary_77510, hold0, roll0, arena, preset, tools, map, t0;
 	int probe, e, ternary;
 	// VR_Test_Begin("vr_run_elites_check");
-	qc::VR_Test_Begin(Str (QSTR(74166, "vr_run_elites_check")));
+	qc::VR_Test_Begin(QSTRS(74166, "vr_run_elites_check"));
 	// float armed = 0, elites = 0, others = 0, otherElites = 0, pending = 0;
 	armed = 0.0f;
 	elites = 0.0f;
@@ -747,7 +747,7 @@ float VR_Classic_Check (float, float, float)
 	float modes, wid, grunts, armed, t0;
 	int pl, ternary, e;
 	// VR_Test_Begin("vr_gameplay_classic_check");
-	qc::VR_Test_Begin(Str (QSTR(74171, "vr_gameplay_classic_check")));
+	qc::VR_Test_Begin(QSTRS(74171, "vr_gameplay_classic_check"));
 	// float modes = 0;
 	modes = 0.0f;
 	// for(wid = 1; wid <= 40; wid = wid + 1)
@@ -777,7 +777,7 @@ float VR_Classic_Check (float, float, float)
 		// VR_Reload_ModeOf(WID_REVOLVER) == 0, "the shotgun, rocket launcher and revolver fire from the reserve");
 		t1 = qc::VR_Reload_ModeOf(31.0f) == 0.0f;
 	}
-	qc::VR_Test_Check(float(t0 && t1), Str (QSTR(74173, "the shotgun, rocket launcher and revolver fire from the rese...")));
+	qc::VR_Test_Check(float(t0 && t1), QSTRS(74173, "the shotgun, rocket launcher and revolver fire from the rese..."));
 	// entity pl = VR_Player();
 	pl = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// VR_Test_Check(pl != world && !VRIsWeaponReloadingEnabled(pl),
@@ -799,7 +799,7 @@ float VR_Classic_Check (float, float, float)
 	bi::sprintf (QSTRS(74174, "the player reloads nothing (%s play)"), ternary);
 	qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 	// VR_Test_Check(cvar_hget(cvarh_vr_grunt_burst) == 0, "no burst rifle grunts");
-	qc::VR_Test_Check(float(qbi::cvar_hget(G->cvarh_vr_grunt_burst) == 0.0f), Str (QSTR(74175, "no burst rifle grunts")));
+	qc::VR_Test_Check(float(qbi::cvar_hget(G->cvarh_vr_grunt_burst) == 0.0f), QSTRS(74175, "no burst rifle grunts"));
 	// float grunts = 0;
 	grunts = 0.0f;
 	// float armed = 0;
@@ -834,9 +834,9 @@ float VR_Classic_Check (float, float, float)
 	// dprint(sprintf("vr_gameplay_classic_check: the map: %g grunts, %g armed humanoids\n", grunts, armed));
 	bi::dprint (bi::sprintf (QSTRS(74176, "vr_gameplay_classic_check: the map: %g grunts, %g armed huma..."), grunts, armed));
 	// VR_Test_Check(armed == 0, "no armed humanoid in the map");
-	qc::VR_Test_Check(float(armed == 0.0f), Str (QSTR(74177, "no armed humanoid in the map")));
+	qc::VR_Test_Check(float(armed == 0.0f), QSTRS(74177, "no armed humanoid in the map"));
 	// VR_Test_Check(grunts > 0, "the map's grunts are the original monster_army");
-	qc::VR_Test_Check(float(grunts > 0.0f), Str (QSTR(74178, "the map's grunts are the original monster_army")));
+	qc::VR_Test_Check(float(grunts > 0.0f), QSTRS(74178, "the map's grunts are the original monster_army"));
 	// return vr_test_fail == 0;
 	return G->vr_test_fail == 0.0f;
 }
@@ -852,7 +852,7 @@ float VR_Classic_DropCheck (float, float, float)
 	int pl, g_, e, oldSelf;
 	glm::vec3 at;
 	// VR_Test_Begin("classicdrop");
-	qc::VR_Test_Begin(Str (QSTR(74179, "classicdrop")));
+	qc::VR_Test_Begin(QSTRS(74179, "classicdrop"));
 	// entity pl = VR_Player();
 	pl = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// float held = cvar_hget(cvarh_vr_enemy_held_drops);
@@ -898,7 +898,7 @@ float VR_Classic_DropCheck (float, float, float)
 	}
 	// }
 	// VR_Test_Check(pl != world && g != world, "a live plain grunt in the map");
-	qc::VR_Test_Check(float(float(pl != G->world.ofs ()) && float(g_ != G->world.ofs ())), Str (QSTR(74180, "a live plain grunt in the map")));
+	qc::VR_Test_Check(float(float(pl != G->world.ofs ()) && float(g_ != G->world.ofs ())), QSTRS(74180, "a live plain grunt in the map"));
 	// if(pl == world || g == world)
 	t1 = g_ == G->world.ofs ();
 	if ((pl == G->world.ofs ()) || t1)
@@ -974,29 +974,29 @@ float VR_Classic_DropCheck (float, float, float)
 	// held, at, takeable, lying, packs));
 	bi::dprint (bi::sprintf (QSTRS(74181, "classicdrop: vr_enemy_held_drops %g: grunt gibbed at %v: %g ..."), held, at, takeable, lying, packs));
 	// VR_Test_Check(g.health <= 0, "the grunt died");
-	qc::VR_Test_Check(float(E(g_)->health <= 0.0f), Str (QSTR(74182, "the grunt died")));
+	qc::VR_Test_Check(float(E(g_)->health <= 0.0f), QSTRS(74182, "the grunt died"));
 	// VR_Test_Check(packs >= 1, "its backpack fell (Quake's ammo)");
-	qc::VR_Test_Check(float(packs >= 1.0f), Str (QSTR(74183, "its backpack fell (Quake's ammo)")));
+	qc::VR_Test_Check(float(packs >= 1.0f), QSTRS(74183, "its backpack fell (Quake's ammo)"));
 	// if(held)
 	if (held != 0.0f)
 	{
 		// VR_Test_Check(takeable == 1 && lying == 0 && vr_held_scenery_n == scenery, "its burst rifle fell, to be taken");
 		t0 = (takeable == 1.0f) && (lying == 0.0f);
 		t1 = G->vr_held_scenery_n == scenery;
-		qc::VR_Test_Check(float(t0 && t1), Str (QSTR(74184, "its burst rifle fell, to be taken")));
+		qc::VR_Test_Check(float(t0 && t1), QSTRS(74184, "its burst rifle fell, to be taken"));
 		// else
 		// VR_Test_Check(takeable == 0, "no weapon to take (Classic: enemies drop no weapons)");
 	}
 	else
 	{
-		qc::VR_Test_Check(float(takeable == 0.0f), Str (QSTR(74185, "no weapon to take (Classic: enemies drop no weapons)")));
+		qc::VR_Test_Check(float(takeable == 0.0f), QSTRS(74185, "no weapon to take (Classic: enemies drop no weapons)"));
 		// VR_Test_Check(lying == 1 && vr_held_scenery_n == scenery + 1, "its gun fell as scenery (its death frames have none)");
 		t0 = lying == 1.0f;
 		if (QI(t0))
 		{
 			t1 = G->vr_held_scenery_n == (scenery + 1.0f);
 		}
-		qc::VR_Test_Check(float(t0 && t1), Str (QSTR(74186, "its gun fell as scenery (its death frames have none)")));
+		qc::VR_Test_Check(float(t0 && t1), QSTRS(74186, "its gun fell as scenery (its death frames have none)"));
 		// float burst = cvar_hget(cvarh_vr_grunt_burst);
 	}
 	burst = qbi::cvar_hget(G->cvarh_vr_grunt_burst);
@@ -1044,7 +1044,7 @@ float VR_Classic_DropCheck (float, float, float)
 	bi::sprintf (QSTRS(74188, "vr_grunt_burst 0: a pull begins a burst (%g more to come, %g..."), left, after, clip);
 	qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 	// VR_Test_Check(VR_EnemyGun_Name(WID_GRUNTGUN) == "Burst Rifle", "it is named the burst rifle");
-	qc::VR_Test_Check(float(QCPP_SEQ(qc::VR_EnemyGun_Name(15.0f), QSTR(54132, "Burst Rifle"))), Str (QSTR(74189, "it is named the burst rifle")));
+	qc::VR_Test_Check(float(QCPP_SEQ(qc::VR_EnemyGun_Name(15.0f), QSTR(54132, "Burst Rifle"))), QSTRS(74189, "it is named the burst rifle"));
 	// return vr_test_fail * 1000 + vr_test_pass;
 	return (G->vr_test_fail * 1000.0f) + G->vr_test_pass;
 }

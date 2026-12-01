@@ -259,21 +259,21 @@ int cu_launch_wizspike (glm::vec3 cu_org, glm::vec3 cu_vel)
 	if (G->cu_skill == 3.0f)
 	{
 		// cu_spike = cu_launch_projectile(cu_org, cu_vel*720, "wizspike"); // FLYMISSILE
-		cu_spike = qc::cu_launch_projectile(cu_org, cu_vel * 720.0f, Str (QSTR(55223, "wizspike")));
+		cu_spike = qc::cu_launch_projectile(cu_org, cu_vel * 720.0f, QSTRS(55223, "wizspike"));
 		// cu_spike.dmg = 20;
 		Ent (cu_spike).set (&qfields::dmg, 20.0f);
 		// cu_SUB_ChangeModel (cu_spike, VR_ModelOr("progs/w_spike2.mdl", "progs/w_spike.mdl"));
-		qc::cu_SUB_ChangeModel(Ent (cu_spike), Str (QI(QF (qc::VR_ModelOr(Str (QSTR(76057, "progs/w_spike2.mdl")), Str (QSTR(53531, "progs/w_spike.mdl")))))));
+		qc::cu_SUB_ChangeModel(Ent (cu_spike), Str (QI(QF (qc::VR_ModelOr(QSTRS(76057, "progs/w_spike2.mdl"), QSTRS(53531, "progs/w_spike.mdl"))))));
 		// else
 		// cu_spike = cu_launch_projectile(cu_org, cu_vel*600, "wizspike"); // FLYMISSILE
 	}
 	else
 	{
-		cu_spike = qc::cu_launch_projectile(cu_org, cu_vel * 600.0f, Str (QSTR(55223, "wizspike")));
+		cu_spike = qc::cu_launch_projectile(cu_org, cu_vel * 600.0f, QSTRS(55223, "wizspike"));
 		// cu_spike.dmg = 9;
 		Ent (cu_spike).set (&qfields::dmg, 9.0f);
 		// cu_SUB_ChangeModel (cu_spike, "progs/w_spike.mdl");
-		qc::cu_SUB_ChangeModel(Ent (cu_spike), Str (QSTR(53531, "progs/w_spike.mdl")));
+		qc::cu_SUB_ChangeModel(Ent (cu_spike), QSTRS(53531, "progs/w_spike.mdl"));
 		// cu_spike.touch = cu_spike_touch;
 	}
 	Ent (cu_spike).set (&qfields::touch, G->cu_spike_touch);
@@ -300,7 +300,7 @@ void cu_Wiz_FastFire ()
 		// cu_vec = normalize(cu_dst - self.origin);
 		cu_vec = qbi::normalize(cu_dst - self->origin);
 		// sound (self, cu_CHAN_WEAPON, "wizard/wattack.wav", 1, cu_ATTN_NORM);
-		qc::sound(G->self, G->TRUE_, Str (QSTR(53532, "wizard/wattack.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, QSTRS(53532, "wizard/wattack.wav"), 1.0f, G->TRUE_);
 		// cu_wsp = cu_launch_wizspike (self.origin, cu_vec);
 		cu_wsp = qc::cu_launch_wizspike(self->origin, cu_vec);
 		// cu_wsp.owner = cu_wsp.cu_trueowner = self.owner;
@@ -381,13 +381,13 @@ void cu_Wiz_idlesound ()
 		if (cu_wr > 4.5f)
 		{
 			// sound (self, cu_CHAN_VOICE, "wizard/widle1.wav", 1,  cu_ATTN_IDLE);
-			qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(55612, "wizard/widle1.wav")), 1.0f, G->VR_ATT_DAGGER_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55612, "wizard/widle1.wav"), 1.0f, G->VR_ATT_DAGGER_);
 		}
 		// if (cu_wr < 1.5)
 		if (cu_wr < 1.5f)
 		{
 			// sound (self, cu_CHAN_VOICE, "wizard/widle2.wav", 1, cu_ATTN_IDLE);
-			qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(55613, "wizard/widle2.wav")), 1.0f, G->VR_ATT_DAGGER_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55613, "wizard/widle2.wav"), 1.0f, G->VR_ATT_DAGGER_);
 		}
 		// return;
 	}
@@ -1197,7 +1197,7 @@ void cu_wiz_death1 ()
 	// self.flags = cu_not(self.flags, cu_FL_ONGROUND);
 	self.set (&qfields::flags, qc::cu_not(self->flags, G->FL_ONGROUND_));
 	// sound (self, cu_CHAN_VOICE, "wizard/wdeath.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(55611, "wizard/wdeath.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55611, "wizard/wdeath.wav"), 1.0f, G->TRUE_);
 	// }
 }
 
@@ -1277,7 +1277,7 @@ void cu_wiz_die ()
 	if (self->health < -40.0f)
 	{
 		// cu_Gib ("progs/h_wizard.mdl", self.health);
-		qc::cu_Gib(Str (QSTR(53717, "progs/h_wizard.mdl")), self->health);
+		qc::cu_Gib(QSTRS(53717, "progs/h_wizard.mdl"), self->health);
 		// return;
 		return;
 	}
@@ -1293,7 +1293,7 @@ void cu_Wiz_Pain (Ent, float cu_damage)
 	const FnFrame frame (fnum::cu_Wiz_Pain);
 	float t0;
 	// sound (self, cu_CHAN_VOICE, "wizard/wpain.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(55614, "wizard/wpain.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55614, "wizard/wpain.wav"), 1.0f, G->TRUE_);
 	// if (random()*70 > cu_damage)
 	t0 = qbi::random() * 70.0f;
 	if (t0 > cu_damage)
@@ -1312,7 +1312,7 @@ void cu_monster_wizard_spawn ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_wizard_spawn);
 	// self.classname = "monster_wizard";
-	game::self ().set (&qfields::classname, game::Str (QSTR(53633, "monster_wizard")));
+	game::self ().set (&qfields::classname, QSTRS(53633, "monster_wizard"));
 	// self.solid = cu_SOLID_SLIDEBOX;
 	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// setmodel (self, "progs/wizard.mdl");
@@ -1339,7 +1339,7 @@ void cu_monster_wizard_spawn ()
 	if (QCPP_SEQ(E(G->self)->deathtype, G->cu_string_null))
 	{
 		// self.deathtype = "was scragged by a Scrag";
-		game::self ().set (&qfields::deathtype, game::Str (QSTR(76059, "was scragged by a Scrag")));
+		game::self ().set (&qfields::deathtype, QSTRS(76059, "was scragged by a Scrag"));
 	}
 	// self.height = cu_zeroconvertdefault(self.height, 35);
 	F(OFS_RETURN) = qc::cu_zeroconvertdefault(E(G->self)->height, 35.0f);
@@ -1408,7 +1408,7 @@ void cu_monster_wizard ()
 	// precache_model ("progs/w_spike.mdl");
 	bi::precache_model (QSTRS(53531, "progs/w_spike.mdl"));
 	// precache_model (VR_ModelOr("progs/w_spike2.mdl", "progs/w_spike.mdl"));
-	bi::precache_model (Str (QI (QF(qc::VR_ModelOr(Str (QSTR(76057, "progs/w_spike2.mdl")), Str (QSTR(53531, "progs/w_spike.mdl")))))));
+	bi::precache_model (Str (QI (QF(qc::VR_ModelOr(QSTRS(76057, "progs/w_spike2.mdl"), QSTRS(53531, "progs/w_spike.mdl"))))));
 	// precache_sound ("wizard/hit.wav");  // used by c code
 	bi::precache_sound (QSTRS(55610, "wizard/hit.wav"));
 	// precache_sound ("wizard/wattack.wav");

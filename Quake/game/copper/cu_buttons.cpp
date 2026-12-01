@@ -331,27 +331,27 @@ void cu_button_sounds ()
 	{
 	case 0:
 		// self.noise = "buttons/airbut1.wav";
-		self.set (&qfields::noise, game::Str (QSTR(56434, "buttons/airbut1.wav")));
+		self.set (&qfields::noise, QSTRS(56434, "buttons/airbut1.wav"));
 		// else if (self.sounds == 1)
 		break;
 	case 1:
 		// self.noise = "buttons/switch21.wav";
-		self.set (&qfields::noise, game::Str (QSTR(56435, "buttons/switch21.wav")));
+		self.set (&qfields::noise, QSTRS(56435, "buttons/switch21.wav"));
 		// else if (self.sounds == 2)
 		break;
 	case 2:
 		// self.noise = "buttons/switch02.wav";
-		self.set (&qfields::noise, game::Str (QSTR(56436, "buttons/switch02.wav")));
+		self.set (&qfields::noise, QSTRS(56436, "buttons/switch02.wav"));
 		// else if (self.sounds == 3)
 		break;
 	case 3:
 		// self.noise = "buttons/switch04.wav";
-		self.set (&qfields::noise, game::Str (QSTR(56437, "buttons/switch04.wav")));
+		self.set (&qfields::noise, QSTRS(56437, "buttons/switch04.wav"));
 		// else if (self.sounds == 4)
 		break;
 	case 4:
 		// self.noise = "misc/trigger1.wav";
-		self.set (&qfields::noise, game::Str (QSTR(56846, "misc/trigger1.wav")));
+		self.set (&qfields::noise, QSTRS(56846, "misc/trigger1.wav"));
 		break;
 	}
 	// cu_precache_sound_safe (self.noise);
@@ -836,7 +836,7 @@ void cu_func_button_skill ()
 		// self.cu_strength = 0;
 		self.set (&qfields::cu_strength, 0.0f);
 		// self.netname = "0";
-		self.set (&qfields::netname, game::Str (QSTR(53525, "0")));
+		self.set (&qfields::netname, QSTRS(53525, "0"));
 		// else if (self.spawnflags & 4)
 	}
 	else if ((float)((int)self->spawnflags & (int)4.0f) != 0.0f)
@@ -844,7 +844,7 @@ void cu_func_button_skill ()
 		// self.cu_strength = 2;
 		self.set (&qfields::cu_strength, 2.0f);
 		// self.netname = "2";
-		self.set (&qfields::netname, game::Str (QSTR(54925, "2")));
+		self.set (&qfields::netname, QSTRS(54925, "2"));
 		// else if (self.spawnflags & 8)
 	}
 	else if ((float)((int)self->spawnflags & (int)8.0f) != 0.0f)
@@ -852,7 +852,7 @@ void cu_func_button_skill ()
 		// self.cu_strength = 3;
 		self.set (&qfields::cu_strength, 3.0f);
 		// self.netname = "3";
-		self.set (&qfields::netname, game::Str (QSTR(54890, "3")));
+		self.set (&qfields::netname, QSTRS(54890, "3"));
 		// else // 2 or default
 		// self.cu_strength = 1;
 	}
@@ -860,7 +860,7 @@ void cu_func_button_skill ()
 	{
 		self.set (&qfields::cu_strength, 1.0f);
 		// self.netname = "1";
-		self.set (&qfields::netname, game::Str (QSTR(54853, "1")));
+		self.set (&qfields::netname, QSTRS(54853, "1"));
 		// if (self.spawnflags & 16) // silent
 	}
 	if ((float)((int)self->spawnflags & (int)16.0f) != 0.0f)
@@ -875,25 +875,25 @@ void cu_func_button_skill ()
 		if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 		{
 			// self.message = "EASY skill selected";
-			self.set (&qfields::message, game::Str (QSTR(75934, "EASY skill selected")));
+			self.set (&qfields::message, QSTRS(75934, "EASY skill selected"));
 			// else if (self.spawnflags & 4)
 		}
 		else if ((float)((int)self->spawnflags & (int)4.0f) != 0.0f)
 		{
 			// self.message = "HARD skill selected";
-			self.set (&qfields::message, game::Str (QSTR(75935, "HARD skill selected")));
+			self.set (&qfields::message, QSTRS(75935, "HARD skill selected"));
 			// else if (self.spawnflags & 8)
 		}
 		else if ((float)((int)self->spawnflags & (int)8.0f) != 0.0f)
 		{
 			// self.message = "\bNIGHTMARE\b skill selected";
-			self.set (&qfields::message, game::Str (QSTR(75936, "......... skill selected")));
+			self.set (&qfields::message, QSTRS(75936, "......... skill selected"));
 			// else // 2 or default
 			// self.message = "NORMAL skill selected";
 		}
 		else
 		{
-			self.set (&qfields::message, game::Str (QSTR(75937, "NORMAL skill selected")));
+			self.set (&qfields::message, QSTRS(75937, "NORMAL skill selected"));
 			// self.think = cu_skillbutton_activate; // assume correct position and set up any related target states
 		}
 	}

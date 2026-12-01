@@ -678,7 +678,7 @@ void VR_NLT_BagStep ()
 		if (!G->vr_nlt_bag)
 		{
 			// VR_Test_Check(FALSE, "a lying backpack: none dropped");
-			qc::VR_Test_Check(G->cVR_OffHand, Str (QSTR(75414, "a lying backpack: none dropped")));
+			qc::VR_Test_Check(G->cVR_OffHand, QSTRS(75414, "a lying backpack: none dropped"));
 			// VR_NLT_End();
 			qc::VR_NLT_End();
 		}
@@ -862,7 +862,7 @@ void VR_NLT_WoundStep ()
 		// if(t.burn_fire) { VR_Burn_Out(t.burn_fire, "the nail test's next case"); }
 		if (E(t)->burn_fire)
 		{
-			qc::VR_Burn_Out(E(t)->burn_fire, Str (QSTR(75423, "the nail test's next case")));
+			qc::VR_Burn_Out(E(t)->burn_fire, QSTRS(75423, "the nail test's next case"));
 		}
 		// vr_nlt_wsent = vr_wound_sent;
 		G->vr_nlt_wsent = G->vr_wound_sent;
@@ -1055,13 +1055,13 @@ void VR_NailTest_Frame ()
 			v0 = E(G->vr_nlt_player)->origin + E(G->vr_nlt_player)->view_ofs;
 			eye = v0 + (G->v_forward * 40.0f);
 			// VR_NLT_Hang("progs/spike.mdl", eye - v_right * 8, v_right, 30);
-			qc::VR_NLT_Hang(Str (QSTR(57017, "progs/spike.mdl")), eye - (G->v_right * 8.0f), G->v_right, 30.0f);
+			qc::VR_NLT_Hang(QSTRS(57017, "progs/spike.mdl"), eye - (G->v_right * 8.0f), G->v_right, 30.0f);
 			// VR_NLT_Hang("progs/s_spike.mdl", eye, v_right, 30);
-			qc::VR_NLT_Hang(Str (QSTR(57018, "progs/s_spike.mdl")), eye, G->v_right, 30.0f);
+			qc::VR_NLT_Hang(QSTRS(57018, "progs/s_spike.mdl"), eye, G->v_right, 30.0f);
 			// if(vr_have_lava) { VR_NLT_Hang("progs/lspike.mdl", eye + v_right * 8, v_right, 30); }
 			if (G->vr_have_lava != 0.0f)
 			{
-				qc::VR_NLT_Hang(Str (QSTR(53426, "progs/lspike.mdl")), eye + (G->v_right * 8.0f), G->v_right, 30.0f);
+				qc::VR_NLT_Hang(QSTRS(53426, "progs/lspike.mdl"), eye + (G->v_right * 8.0f), G->v_right, 30.0f);
 			}
 			// dprint(sprintf("nailtest: nails hung before your eyes (vr_nail_scale %g)\n", cvar_hget(cvarh_vr_nail_scale)));
 			F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_nail_scale);
@@ -1070,7 +1070,7 @@ void VR_NailTest_Frame ()
 			return;
 		}
 		// VR_Test_Begin("nailtest");
-		qc::VR_Test_Begin(Str (QSTR(75435, "nailtest")));
+		qc::VR_Test_Begin(QSTRS(75435, "nailtest"));
 		// if(req == 3)
 		if (req == 3.0f)
 		{
@@ -1314,9 +1314,9 @@ void VR_NailTest_Frame ()
 			// vector at = vr_nlt_player.origin + v_forward * 64 + '0 0 16';
 			at = (E(G->vr_nlt_player)->origin + (G->v_forward * 64.0f)) + glm::vec3(0.0f, 0.0f, 16.0f);
 			// VR_NLT_Hang("progs/spike.mdl", at - v_right * 8, v_right, 2);
-			qc::VR_NLT_Hang(Str (QSTR(57017, "progs/spike.mdl")), at - (G->v_right * 8.0f), G->v_right, 2.0f);
+			qc::VR_NLT_Hang(QSTRS(57017, "progs/spike.mdl"), at - (G->v_right * 8.0f), G->v_right, 2.0f);
 			// VR_NLT_Hang("progs/s_spike.mdl", at + v_right * 8, v_right, 2);
-			qc::VR_NLT_Hang(Str (QSTR(57018, "progs/s_spike.mdl")), at + (G->v_right * 8.0f), G->v_right, 2.0f);
+			qc::VR_NLT_Hang(QSTRS(57018, "progs/s_spike.mdl"), at + (G->v_right * 8.0f), G->v_right, 2.0f);
 			// else if(vr_nlt_frames == 4)
 			goto s775131;
 		}

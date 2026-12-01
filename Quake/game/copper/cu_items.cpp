@@ -139,7 +139,7 @@ void cu_ItemPiff ()
 	// particle(cu_org, '-8 -8 0', 8, 16);
 	bi::particle (cu_org, glm::vec3(-8.0f, -8.0f, 0.0f), 8.0f, 16.0f);
 	// sound (self, cu_CHAN_VOICE, "items/itembk2.wav", 1, cu_ATTN_NORM); // play respawn sound
-	qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(53877, "items/itembk2.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(53877, "items/itembk2.wav"), 1.0f, G->TRUE_);
 	// }
 }
 
@@ -385,7 +385,7 @@ void cu_ItemDrop ()
 	if (!t0)
 	{
 		// cu_dprint4(self.classname," fell out of level at ",vtos(self.origin),"\n");
-		qc::cu_dprint4(self->classname, Str (QSTR(75720, " fell out of level at ")), Str (QI(bi::vtos (self->origin).bits ())), Str (QSTR(53510, "\n")));
+		qc::cu_dprint4(self->classname, QSTRS(75720, " fell out of level at "), Str (QI(bi::vtos (self->origin).bits ())), QSTRS(53510, "\n"));
 		// if (self.classname == "item_sigil" || self.classname == "item_key1" || self.classname == "item_key2")
 		t0 = QI(QCPP_SEQ(self->classname, QSTR(53882, "item_sigil")));
 		if (!t0)
@@ -481,7 +481,7 @@ void cu_StartItem ()
 	if (QCPP_SNOT(self->cu_type))
 	{
 		// self.cu_type = "item";
-		self.set (&qfields::cu_type, game::Str (QSTR(75721, "item")));
+		self.set (&qfields::cu_type, QSTRS(75721, "item"));
 	}
 	// self.wad = self.model;  // so it can be restored on respawn
 	self.set (&qfields::wad, self->model);
@@ -1318,7 +1318,7 @@ s789279:
 	if ((float)((int)E(G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
 		// stuffcmd(cu_act, "bf\n");
-		qc::stuffcmd(Ent (cu_act), Str (QSTR(53897, "bf\n")));
+		qc::stuffcmd(Ent (cu_act), QSTRS(53897, "bf\n"));
 	}
 	// if (self.noise != cu_string_null)
 	if (QI(QCPP_SNE(E(G->self)->noise, G->cu_string_null)))
@@ -1398,7 +1398,7 @@ void cu_target_items ()
 	if (QCPP_SEQ(self->deathtype, G->cu_string_null))
 	{
 		// self.deathtype = "had their life removed";
-		self.set (&qfields::deathtype, game::Str (QSTR(75724, "had their life removed")));
+		self.set (&qfields::deathtype, QSTRS(75724, "had their life removed"));
 	}
 	// if (self.items > 0)
 	if (self->items > 0.0f)

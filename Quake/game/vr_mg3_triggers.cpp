@@ -536,7 +536,7 @@ void MG3_explosion_repeater_use ()
 	// c = spawn();
 	c = bi::spawn ().ofs ();
 	// c.classname = "spawned_explosion";
-	Ent (c).set (&qfields::classname, game::Str (QSTR(56904, "spawned_explosion")));
+	Ent (c).set (&qfields::classname, QSTRS(56904, "spawned_explosion"));
 	// c.owner = self;
 	Ent (c).set (&qfields::owner, G->self);
 	// setorigin(c, self.origin);
@@ -721,7 +721,7 @@ void MG3_quad_touch ()
 		// VR_ItemUtil_EntAddItem(other, IID_QUAD);
 		qc::VR_ItemUtil_EntAddItem(G->other, G->MOVETYPE_BOUNCE_);
 		// sound(other, CHAN_ITEM, "items/damage.wav", 1, ATTN_NORM);
-		qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QSTR(54016, "items/damage.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTRS(54016, "items/damage.wav"), 1.0f, G->TRUE_);
 	}
 	// other.super_damage_finished = time + 0.1;
 	G->other.set (&qfields::super_damage_finished, G->time + 0.100000001f);
@@ -956,7 +956,7 @@ void MG3_AggroWake ()
 	// entity t = spawn();
 	t = bi::spawn ().ofs ();
 	// t.classname = "DelayedAggro";
-	Ent (t).set (&qfields::classname, game::Str (QSTR(56909, "DelayedAggro")));
+	Ent (t).set (&qfields::classname, QSTRS(56909, "DelayedAggro"));
 	// t.target = name;
 	Ent (t).set (&qfields::target, game::Str (name));
 	// t.enemy = self.enemy;
@@ -1013,7 +1013,7 @@ void MG3_LorePostThink ()
 		// self.MG3_lore_next = 0;
 		self.set (&qfields::MG3_lore_next, 0.0f);
 		// centerprint(self, "");
-		qc::centerprint(G->self, Str (QSTR(53425, "")));
+		qc::centerprint(G->self, QSTRS(53425, ""));
 	}
 	// };
 }
@@ -1042,7 +1042,7 @@ void trigger_lore ()
 		}
 		if (t0 && t1)
 		{
-			self.set (&qfields::message, game::Str (QSTR(56911, "$mg3_hub_rune1_hint_complete")));
+			self.set (&qfields::message, QSTRS(56911, "$mg3_hub_rune1_hint_complete"));
 			// else if((serverflags & MG3_SF_RUNE2) && self.message == "$mg3_hub_rune2_hint") self.message = "$mg3_hub_rune2_hint_complete";
 		}
 		else
@@ -1055,7 +1055,7 @@ void trigger_lore ()
 			}
 			if (t0 && t1)
 			{
-				self.set (&qfields::message, game::Str (QSTR(56913, "$mg3_hub_rune2_hint_complete")));
+				self.set (&qfields::message, QSTRS(56913, "$mg3_hub_rune2_hint_complete"));
 				// else if((serverflags & MG3_SF_RUNE3) && self.message == "$mg3_hub_rune3_hint") self.message = "$mg3_hub_rune3_hint_complete";
 			}
 			else
@@ -1068,7 +1068,7 @@ void trigger_lore ()
 				}
 				if (t0 && t1)
 				{
-					self.set (&qfields::message, game::Str (QSTR(56915, "$mg3_hub_rune3_hint_complete")));
+					self.set (&qfields::message, QSTRS(56915, "$mg3_hub_rune3_hint_complete"));
 				}
 				// if(mapname == "map4" && self.message == "$mg3_hint_bloody_nightmare_new"
 			}
@@ -1371,12 +1371,12 @@ void MG3_BossEnding ()
 		// if(serverflags & MG3_SF_BN_NEWGAME) nextmap = "boss2"; // (upstream: should not happen)
 		if ((float)((int)G->serverflags & (int)G->QVR_VRBITS0_MAINHAND_RELOADING_) != 0.0f)
 		{
-			G->nextmap = game::Str (QSTR(55734, "boss2"));
+			G->nextmap = QSTRS(55734, "boss2");
 			// else {
 			goto s193012;
 		}
 		// nextmap = "map1";
-		G->nextmap = game::Str (QSTR(55736, "map1"));
+		G->nextmap = QSTRS(55736, "map1");
 		// serverflags = MG3_SF_BN_ACTIVE | MG3_SF_BN_DISCOVERED | MG3_SF_BN_NEWGAME; // the runes cleared
 		G->serverflags = 448.0f;
 		// MG3_upgrade_health = MG3_upgrade_shells = MG3_upgrade_nails = MG3_upgrade_rockets = MG3_upgrade_cells = 0;
@@ -1402,10 +1402,10 @@ void MG3_BossEnding ()
 		// }
 	}
 	// else nextmap = "start";
-	G->nextmap = game::Str (QSTR(54065, "start"));
+	G->nextmap = QSTRS(54065, "start");
 	// MG_intermissiontext = "$mg3_qc_boss_finale";
 s193012:
-	G->MG_intermissiontext = game::Str (QSTR(56923, "$mg3_qc_boss_finale"));
+	G->MG_intermissiontext = QSTRS(56923, "$mg3_qc_boss_finale");
 	// execute_changelevel();
 	qc::execute_changelevel();
 	// };
@@ -1417,9 +1417,9 @@ void MG3_ShubEnding ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_ShubEnding);
 	// nextmap = "start";
-	G->nextmap = game::Str (QSTR(54065, "start"));
+	G->nextmap = QSTRS(54065, "start");
 	// MG_intermissiontext = "$map_dopa_endtext_final"; // (upstream's choice of text)
-	G->MG_intermissiontext = game::Str (QSTR(56924, "$map_dopa_endtext_final"));
+	G->MG_intermissiontext = QSTRS(56924, "$map_dopa_endtext_final");
 	// execute_changelevel();
 	qc::execute_changelevel ();
 	// };

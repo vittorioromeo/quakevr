@@ -235,7 +235,7 @@ void cu_LightningBeam (glm::vec3 cu_start, glm::vec3 cu_limit, Ent cu_from, floa
 		if (cu_targ != G->world.ofs ())
 		{
 			// sound (cu_targ, cu_CHAN_BODY, "weapons/lhit.wav", 1, cu_ATTN_NORM);
-			qc::sound(Ent (cu_targ), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, game::Str (QSTR(57012, "weapons/lhit.wav")), 1.0f, G->TRUE_);
+			qc::sound(Ent (cu_targ), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(57012, "weapons/lhit.wav"), 1.0f, G->TRUE_);
 		}
 		// WriteByte (cu_MSG_BROADCAST, cu_SVC_TEMPENTITY);
 		qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
@@ -331,7 +331,7 @@ void cu_W_FireLightning ()
 	if (E(G->self)->cu_width < G->time)
 	{
 		// sound (self, cu_CHAN_WEAPON, "weapons/lhit.wav", 1, cu_ATTN_NORM);
-		qc::sound(G->self, G->TRUE_, game::Str (QSTR(57012, "weapons/lhit.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, QSTRS(57012, "weapons/lhit.wav"), 1.0f, G->TRUE_);
 		// self.cu_width = time + 0.6;
 		game::self ().set (&qfields::cu_width, G->time + 0.600000024f);
 	}

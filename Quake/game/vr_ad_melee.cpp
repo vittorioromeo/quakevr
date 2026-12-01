@@ -870,9 +870,9 @@ void VR_FlailHead_Attach (Ent xGun, Ent xFrom)
 	// entity h = spawn();
 	h = bi::spawn ().ofs ();
 	// h.classname = "vr_flailhead";
-	Ent (h).set (&qfields::classname, game::Str (QSTR(70817, "vr_flailhead")));
+	Ent (h).set (&qfields::classname, QSTRS(70817, "vr_flailhead"));
 	// h.netname = "flail head";
-	Ent (h).set (&qfields::netname, game::Str (QSTR(70820, "flail head")));
+	Ent (h).set (&qfields::netname, QSTRS(70820, "flail head"));
 	// h.movetype = MOVETYPE_TOSS;
 	Ent (h).set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// h.solid = SOLID_NOT_BUT_TOUCHABLE;
@@ -1785,7 +1785,7 @@ void VR_ADMelee_Think ()
 	if (k == G->TRUE_)
 	{
 		// VR_ADMelee_Report("its second sword lying", w2 != world);
-		qc::VR_ADMelee_Report(Str (QSTR(70841, "its second sword lying")), float(w2 != G->world.ofs ()));
+		qc::VR_ADMelee_Report(QSTRS(70841, "its second sword lying"), float(w2 != G->world.ofs ()));
 		// if(w2)
 		if (w2)
 		{
@@ -1937,7 +1937,7 @@ void VR_ADMelee_TakeNearest (Ent p, float xKeep)
 	t3 = QF(t0) + (E(p)->weapon2 * 0.0f);
 	t2 = E(p)->weaponflags;
 	// p.weaponmodel) && ok);
-	t3 = qc::VR_ADMelee_Carried(Str (QSTR(55897, "main hand")), t3, t2 + (E(p)->weaponflags2 * 0.0f), E(p)->weaponmodel);
+	t3 = qc::VR_ADMelee_Carried(QSTRS(55897, "main hand"), t3, t2 + (E(p)->weaponflags2 * 0.0f), E(p)->weaponmodel);
 	ok = t3 && ok;
 	// entity was = self;
 	was = G->self.ofs ();
@@ -1987,7 +1987,7 @@ void VR_ADMelee_TakeNearest (Ent p, float xKeep)
 		return;
 	}
 	// ok = (VR_ADMelee_Carried("left hip holster", p.holsterweapon2, p.holsterweaponflags2, p.holsterweaponmodel2) && ok);
-	t3 = qc::VR_ADMelee_Carried(Str (QSTR(70849, "left hip holster")), E(p)->holsterweapon2, E(p)->holsterweaponflags2, E(p)->holsterweaponmodel2);
+	t3 = qc::VR_ADMelee_Carried(QSTRS(70849, "left hip holster"), E(p)->holsterweapon2, E(p)->holsterweaponflags2, E(p)->holsterweaponmodel2);
 	ok = t3 && ok;
 	// self = p;
 	G->self = p;
@@ -2001,7 +2001,7 @@ void VR_ADMelee_TakeNearest (Ent p, float xKeep)
 	t6 = E(p)->weapon2;
 	t9 = E(p)->weaponflags2;
 	// p.weaponmodel2) && VRGetEntWeaponFlags(p, cVR_OffHand) == flags && ok);
-	t13 = QI(qc::VR_ADMelee_Carried(Str (QSTR(70850, "off hand (drawn)")), (E(p)->weapon * 0.0f) + t6, (E(p)->weaponflags * 0.0f) + t9, E(p)->weaponmodel2));
+	t13 = QI(qc::VR_ADMelee_Carried(QSTRS(70850, "off hand (drawn)"), (E(p)->weapon * 0.0f) + t6, (E(p)->weaponflags * 0.0f) + t9, E(p)->weaponmodel2));
 	if (QF(t13) != 0.0f)
 	{
 		t12 = E(p)->weaponflags2;
@@ -2031,21 +2031,21 @@ void VR_ADMelee_ReportCarried (Ent p)
 	// float n = 0;
 	n = 0.0f;
 	// n = n + VR_ADMelee_Carried("main hand", p.weapon, p.weaponflags, p.weaponmodel);
-	n = n + qc::VR_ADMelee_Carried(Str (QSTR(55897, "main hand")), E(p)->weapon, E(p)->weaponflags, E(p)->weaponmodel);
+	n = n + qc::VR_ADMelee_Carried(QSTRS(55897, "main hand"), E(p)->weapon, E(p)->weaponflags, E(p)->weaponmodel);
 	// n = n + VR_ADMelee_Carried("off hand", p.weapon2, p.weaponflags2, p.weaponmodel2);
-	n = n + qc::VR_ADMelee_Carried(Str (QSTR(55896, "off hand")), E(p)->weapon2, E(p)->weaponflags2, E(p)->weaponmodel2);
+	n = n + qc::VR_ADMelee_Carried(QSTRS(55896, "off hand"), E(p)->weapon2, E(p)->weaponflags2, E(p)->weaponmodel2);
 	// n = n + VR_ADMelee_Carried("holster 0", p.holsterweapon0, p.holsterweaponflags0, p.holsterweaponmodel0);
-	n = n + qc::VR_ADMelee_Carried(Str (QSTR(70852, "holster 0")), E(p)->holsterweapon0, E(p)->holsterweaponflags0, E(p)->holsterweaponmodel0);
+	n = n + qc::VR_ADMelee_Carried(QSTRS(70852, "holster 0"), E(p)->holsterweapon0, E(p)->holsterweaponflags0, E(p)->holsterweaponmodel0);
 	// n = n + VR_ADMelee_Carried("holster 1", p.holsterweapon1, p.holsterweaponflags1, p.holsterweaponmodel1);
-	n = n + qc::VR_ADMelee_Carried(Str (QSTR(70853, "holster 1")), E(p)->holsterweapon1, E(p)->holsterweaponflags1, E(p)->holsterweaponmodel1);
+	n = n + qc::VR_ADMelee_Carried(QSTRS(70853, "holster 1"), E(p)->holsterweapon1, E(p)->holsterweaponflags1, E(p)->holsterweaponmodel1);
 	// n = n + VR_ADMelee_Carried("holster 2", p.holsterweapon2, p.holsterweaponflags2, p.holsterweaponmodel2);
-	n = n + qc::VR_ADMelee_Carried(Str (QSTR(70854, "holster 2")), E(p)->holsterweapon2, E(p)->holsterweaponflags2, E(p)->holsterweaponmodel2);
+	n = n + qc::VR_ADMelee_Carried(QSTRS(70854, "holster 2"), E(p)->holsterweapon2, E(p)->holsterweaponflags2, E(p)->holsterweaponmodel2);
 	// n = n + VR_ADMelee_Carried("holster 3", p.holsterweapon3, p.holsterweaponflags3, p.holsterweaponmodel3);
-	n = n + qc::VR_ADMelee_Carried(Str (QSTR(70855, "holster 3")), E(p)->holsterweapon3, E(p)->holsterweaponflags3, E(p)->holsterweaponmodel3);
+	n = n + qc::VR_ADMelee_Carried(QSTRS(70855, "holster 3"), E(p)->holsterweapon3, E(p)->holsterweaponflags3, E(p)->holsterweaponmodel3);
 	// n = n + VR_ADMelee_Carried("holster 4", p.holsterweapon4, p.holsterweaponflags4, p.holsterweaponmodel4);
-	n = n + qc::VR_ADMelee_Carried(Str (QSTR(70856, "holster 4")), E(p)->holsterweapon4, E(p)->holsterweaponflags4, E(p)->holsterweaponmodel4);
+	n = n + qc::VR_ADMelee_Carried(QSTRS(70856, "holster 4"), E(p)->holsterweapon4, E(p)->holsterweaponflags4, E(p)->holsterweaponmodel4);
 	// n = n + VR_ADMelee_Carried("holster 5", p.holsterweapon5, p.holsterweaponflags5, p.holsterweaponmodel5);
-	n = n + qc::VR_ADMelee_Carried(Str (QSTR(70857, "holster 5")), E(p)->holsterweapon5, E(p)->holsterweaponflags5, E(p)->holsterweaponmodel5);
+	n = n + qc::VR_ADMelee_Carried(QSTRS(70857, "holster 5"), E(p)->holsterweapon5, E(p)->holsterweaponflags5, E(p)->holsterweaponmodel5);
 	// bprint(sprintf("admelee: carried AD melee weapons on their own models: %g\n", n));
 	bi::bprint (bi::sprintf (QSTRS(70858, "admelee: carried AD melee weapons on their own models: %g\n"), n));
 	// };
@@ -2934,7 +2934,7 @@ void AD_MeleeTest (float request, Ent p)
 	// entity t = spawn();
 	t = bi::spawn ().ofs ();
 	// t.classname = "vr_admelee_test";
-	Ent (t).set (&qfields::classname, game::Str (QSTR(70875, "vr_admelee_test")));
+	Ent (t).set (&qfields::classname, QSTRS(70875, "vr_admelee_test"));
 	// t.owner = p;
 	Ent (t).set (&qfields::owner, p);
 	// if(request >= 120 && request <= 122)

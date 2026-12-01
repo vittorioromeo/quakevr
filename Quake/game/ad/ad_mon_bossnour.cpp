@@ -222,7 +222,7 @@ float ad_nour_WaveCheck ()
 	if (self->health > 1.0f && self->health < self->ad_bosswavetrig)
 	{
 		// self.noise = "";
-		self.set (&qfields::noise, game::Str (QSTR(53425, "")));
+		self.set (&qfields::noise, QSTRS(53425, ""));
 		// if (self.ad_bosswave == 1) self.noise = self.noise1;
 		switch (qcpp_case(self->ad_bosswave))
 		{
@@ -856,7 +856,7 @@ void ad_nour_atta1 ()
 	// self.ad_pain_finished = time + 1;
 	self.set (&qfields::ad_pain_finished, G->time + 1.0f);
 	// sound (self, ad_CHAN_WEAPON, "nour/attack1.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, Str (QSTR(70310, "nour/attack1.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(70310, "nour/attack1.wav"), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -979,7 +979,7 @@ void ad_Fire_NourBomb (glm::vec3 ad_bombofs)
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// sound (self, ad_CHAN_WEAPON, "nour/attack1.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, Str (QSTR(70310, "nour/attack1.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(70310, "nour/attack1.wav"), 1.0f, G->TRUE_);
 	// ad_ai_face();
 	qc::ad_ai_face();
 	// makevectors(self.angles);
@@ -1045,7 +1045,7 @@ void ad_Setup_NourBomb (glm::vec3 ad_bombofs, float ad_bombframe)
 		// self.ad_attachment.skin = 0;
 		self->ad_attachment.set (&qfields::skin, 0.0f);
 		// sound (self, ad_CHAN_WEAPON, "nour/attack2.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->TRUE_, Str (QSTR(70317, "nour/attack2.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, QSTRS(70317, "nour/attack2.wav"), 1.0f, G->TRUE_);
 	}
 	// ad_ai_face();
 	qc::ad_ai_face();
@@ -1257,27 +1257,27 @@ void ad_Spawn_NourFog ()
 	// if (self.lip < 1) self.noise = "misc/r_tele1.wav";
 	if (self->lip < 1.0f)
 	{
-		self.set (&qfields::noise, game::Str (QSTR(56854, "misc/r_tele1.wav")));
+		self.set (&qfields::noise, QSTRS(56854, "misc/r_tele1.wav"));
 		// else if (self.lip < 2) self.noise = "misc/r_tele2.wav";
 	}
 	else if (self->lip < 2.0f)
 	{
-		self.set (&qfields::noise, game::Str (QSTR(56855, "misc/r_tele2.wav")));
+		self.set (&qfields::noise, QSTRS(56855, "misc/r_tele2.wav"));
 		// else if (self.lip < 3) self.noise = "misc/r_tele3.wav";
 	}
 	else if (self->lip < 3.0f)
 	{
-		self.set (&qfields::noise, game::Str (QSTR(56856, "misc/r_tele3.wav")));
+		self.set (&qfields::noise, QSTRS(56856, "misc/r_tele3.wav"));
 		// else if (self.lip < 4) self.noise = "misc/r_tele4.wav";
 	}
 	else if (self->lip < 4.0f)
 	{
-		self.set (&qfields::noise, game::Str (QSTR(53948, "misc/r_tele4.wav")));
+		self.set (&qfields::noise, QSTRS(53948, "misc/r_tele4.wav"));
 		// else self.noise = "misc/r_tele5.wav";
 	}
 	else
 	{
-		self.set (&qfields::noise, game::Str (QSTR(56857, "misc/r_tele5.wav")));
+		self.set (&qfields::noise, QSTRS(56857, "misc/r_tele5.wav"));
 		// sound (self, ad_CHAN_VOICE, self.noise, 1, ad_ATTN_NORM);
 	}
 	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
@@ -1404,7 +1404,7 @@ void ad_Setup_NourMin (glm::vec3 ad_minofs, float ad_minframe)
 		// self.ad_attachment.skin = 1;
 		self->ad_attachment.set (&qfields::skin, 1.0f);
 		// sound (self, ad_CHAN_WEAPON, "nour/attack2.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->TRUE_, Str (QSTR(70317, "nour/attack2.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, QSTRS(70317, "nour/attack2.wav"), 1.0f, G->TRUE_);
 	}
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
@@ -1467,12 +1467,12 @@ void ad_Setup_NourMin (glm::vec3 ad_minofs, float ad_minframe)
 			t3 = QI(qbi::random() < 0.5f);
 			if (t3)
 			{
-				qc::sound(self->ad_bossminchain, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (QSTR(70330, "nour/elec_arch1.wav")), 1.0f, G->TRUE_);
+				qc::sound(self->ad_bossminchain, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(70330, "nour/elec_arch1.wav"), 1.0f, G->TRUE_);
 				// else sound (self.ad_bossminchain, ad_CHAN_BODY, "nour/elec_arch2.wav", 1, ad_ATTN_NORM);
 			}
 			else
 			{
-				qc::sound(self->ad_bossminchain, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (QSTR(70331, "nour/elec_arch2.wav")), 1.0f, G->TRUE_);
+				qc::sound(self->ad_bossminchain, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(70331, "nour/elec_arch2.wav"), 1.0f, G->TRUE_);
 				// self.ad_bossminchain = self.ad_bossminchain.ad_entchain;
 			}
 		}
@@ -1997,7 +1997,7 @@ void ad_nour_explode ()
 		qc::ad_T_RadiusDamage(G->self, G->self, E(G->self)->ad_death_dmg, G->world, G->FL_CLIENT_);
 	}
 	// ad_SpawnExplosion(ad_EXPLODE_PLASMA_BIG, self.origin, "nour/explode_death.wav");
-	qc::ad_SpawnExplosion(G->IID_HORN_OF_CONJURING_, E(G->self)->origin, Str (QSTR(70341, "nour/explode_death.wav")));
+	qc::ad_SpawnExplosion(G->IID_HORN_OF_CONJURING_, E(G->self)->origin, QSTRS(70341, "nour/explode_death.wav"));
 	// self.max_health = ad_MON_GIBEXPLOSION;
 	game::self ().set (&qfields::max_health, G->CONTENT_SLIME_);
 	// ad_ThrowGib(11, 2); // Left Arm
@@ -2160,12 +2160,12 @@ void ad_nour_die9 ()
 			t0 = qbi::random() < 0.5f;
 			if (QI(t0))
 			{
-				qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (QSTR(70330, "nour/elec_arch1.wav")), 1.0f, G->TRUE_);
+				qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(70330, "nour/elec_arch1.wav"), 1.0f, G->TRUE_);
 				// else sound (self, ad_CHAN_BODY, "nour/elec_arch2.wav", 1, ad_ATTN_NORM);
 			}
 			else
 			{
-				qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (QSTR(70331, "nour/elec_arch2.wav")), 1.0f, G->TRUE_);
+				qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(70331, "nour/elec_arch2.wav"), 1.0f, G->TRUE_);
 				// if (random() < 0.2) ad_Fire_NourPlasma('0 0 -16');
 			}
 		}
@@ -2180,7 +2180,7 @@ void ad_nour_die9 ()
 	// if (self.lip == 26) sound (self, ad_CHAN_AUTO, "nour/implode_death.wav", 1, ad_ATTN_NONE);
 	if (E(G->self)->lip == 26.0f)
 	{
-		qc::sound(G->self, G->cVR_OffHand, Str (QSTR(70342, "nour/implode_death.wav")), 1.0f, G->cVR_OffHand);
+		qc::sound(G->self, G->cVR_OffHand, QSTRS(70342, "nour/implode_death.wav"), 1.0f, G->cVR_OffHand);
 	}
 	// if (self.lip == 40) ad_nour_explode();
 	if (E(G->self)->lip == 40.0f)
@@ -2214,7 +2214,7 @@ void ad_nour_die ()
 	// ad_nour_remove_attachment();
 	qc::ad_nour_remove_attachment();
 	// sound (self, ad_CHAN_VOICE, "nour/death.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(70344, "nour/death.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(70344, "nour/death.wav"), 1.0f, G->TRUE_);
 	// self.velocity_x = -200 + 400*random();
 	t0 = QI(400.0f * qbi::random());
 	QSETF(G->self, fld::velocity_x, 615134, -200.0f + QF(t0));
@@ -2355,7 +2355,7 @@ void ad_nour_revealframe ()
 	if (E(G->self)->ad_walkframe == 3.0f)
 	{
 		// sound (self, ad_CHAN_BODY, "nour/reveal.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (QSTR(70345, "nour/reveal.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(70345, "nour/reveal.wav"), 1.0f, G->TRUE_);
 		// else if (self.ad_walkframe == 23)
 	}
 	else if (E(G->self)->ad_walkframe == 23.0f)
@@ -2628,14 +2628,14 @@ void ad_nour_awake ()
 		// ad_trigger_strs(self.message, self);
 		qc::ad_trigger_strs(Str (QI(E(G->self)->message.bits ())), G->self);
 		// self.message = "";
-		game::self ().set (&qfields::message, game::Str (QSTR(53425, "")));
+		game::self ().set (&qfields::message, QSTRS(53425, ""));
 	}
 	// self.ad_message2 = self.target;
 	game::self ().set (&qfields::ad_message2, E(G->self)->target);
 	// self.target = self.ad_target2 = self.ad_deathtarget = "";
-	game::self ().set (&qfields::ad_deathtarget, game::Str (QSTR(53425, "")));
-	game::self ().set (&qfields::ad_target2, game::Str (QSTR(53425, "")));
-	game::self ().set (&qfields::target, game::Str (QSTR(53425, "")));
+	game::self ().set (&qfields::ad_deathtarget, QSTRS(53425, ""));
+	game::self ().set (&qfields::ad_target2, QSTRS(53425, ""));
+	game::self ().set (&qfields::target, QSTRS(53425, ""));
 	// self.ad_pausetime = time + 3.6;
 	game::self ().set (&qfields::ad_pausetime, G->time + 3.5999999f);
 	// ad_nour_revealframe();
@@ -2656,15 +2656,15 @@ void ad_monster_nour ()
 		return;
 	}
 	// self.mdl = "progs/mon_bossnour.mdl";
-	self.set (&qfields::mdl, game::Str (QSTR(70350, "progs/mon_bossnour.mdl")));
+	self.set (&qfields::mdl, QSTRS(70350, "progs/mon_bossnour.mdl"));
 	// self.ad_headmdl = "progs/h_wizard.mdl";
-	self.set (&qfields::ad_headmdl, game::Str (QSTR(53717, "progs/h_wizard.mdl")));
+	self.set (&qfields::ad_headmdl, QSTRS(53717, "progs/h_wizard.mdl"));
 	// self.ad_gib1mdl = "progs/gib_wzarm1.mdl"; // Left arm/stump
-	self.set (&qfields::ad_gib1mdl, game::Str (QSTR(68852, "progs/gib_wzarm1.mdl")));
+	self.set (&qfields::ad_gib1mdl, QSTRS(68852, "progs/gib_wzarm1.mdl"));
 	// self.ad_gib2mdl = "progs/gib_wzarm2.mdl"; // Right arm/stump
-	self.set (&qfields::ad_gib2mdl, game::Str (QSTR(68853, "progs/gib_wzarm2.mdl")));
+	self.set (&qfields::ad_gib2mdl, QSTRS(68853, "progs/gib_wzarm2.mdl"));
 	// self.ad_gib3mdl = "progs/gib_wztail.mdl"; // Tail section
-	self.set (&qfields::ad_gib3mdl, game::Str (QSTR(68854, "progs/gib_wztail.mdl")));
+	self.set (&qfields::ad_gib3mdl, QSTRS(68854, "progs/gib_wztail.mdl"));
 	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);
 	// precache_model (self.ad_headmdl);
@@ -2688,11 +2688,11 @@ void ad_monster_nour ()
 	// precache_model (ad_SBURST_POISON);  // Poison Burst
 	bi::precache_model (Str (G->ad_SBURST_POISON));
 	// self.ad_idle_sound = "nour/idle1.wav";
-	self.set (&qfields::ad_idle_sound, game::Str (QSTR(70351, "nour/idle1.wav")));
+	self.set (&qfields::ad_idle_sound, QSTRS(70351, "nour/idle1.wav"));
 	// self.ad_pain_sound = "nour/pain.wav";
-	self.set (&qfields::ad_pain_sound, game::Str (QSTR(70352, "nour/pain.wav")));
+	self.set (&qfields::ad_pain_sound, QSTRS(70352, "nour/pain.wav"));
 	// self.ad_sight_sound = "nour/sight.wav";
-	self.set (&qfields::ad_sight_sound, game::Str (QSTR(70353, "nour/sight.wav")));
+	self.set (&qfields::ad_sight_sound, QSTRS(70353, "nour/sight.wav"));
 	// precache_sound (self.ad_idle_sound);
 	bi::precache_sound (self->ad_idle_sound);
 	// precache_sound (self.ad_pain_sound);
@@ -2766,7 +2766,7 @@ void ad_monster_nour ()
 	// self.style = ad_NOUR_PHASE0;  // No waves setup
 	self.set (&qfields::style, G->MGH_HORDE_SQUAD_CAT_ERROR_);
 	// self.ad_deathstring = " was picked apart by the Scragmother\n";
-	self.set (&qfields::ad_deathstring, game::Str (QSTR(70354, " was picked apart by the Scragmother\n")));
+	self.set (&qfields::ad_deathstring, QSTRS(70354, " was picked apart by the Scragmother\n"));
 	// if (self.ad_attack_chance <= 0) self.ad_attack_chance = 0;
 	if (self->ad_attack_chance <= 0.0f)
 	{
@@ -2912,8 +2912,8 @@ void ad_monster_vermis ()
 	// self.spawnflags = self.spawnflags | ad_MON_NOUR_BOSS;
 	self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->VR_ATT_DAGGER_));
 	// self.message = ""; self.ad_message2 = "";
-	self.set (&qfields::message, game::Str (QSTR(53425, "")));
-	self.set (&qfields::ad_message2, game::Str (QSTR(53425, "")));
+	self.set (&qfields::message, QSTRS(53425, ""));
+	self.set (&qfields::ad_message2, QSTRS(53425, ""));
 	// self.ad_bosswave = 3; self.ad_bosswaveqty = 1000;
 	self.set (&qfields::ad_bosswave, 3.0f);
 	self.set (&qfields::ad_bosswaveqty, 1000.0f);

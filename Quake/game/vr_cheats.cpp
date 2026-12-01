@@ -66,7 +66,7 @@ void VR_Cheat_TogglePowerup (int xFinished, int xTime, float xIid, game::Str xNa
 		// sprint(self, xName);
 		qc::sprint(G->self, xName);
 		// sprint(self, " OFF\n");
-		qc::sprint(G->self, game::Str (QSTR(58768, " OFF\n")));
+		qc::sprint(G->self, QSTRS(58768, " OFF\n"));
 		// return;
 		return;
 	}
@@ -79,7 +79,7 @@ void VR_Cheat_TogglePowerup (int xFinished, int xTime, float xIid, game::Str xNa
 	// sprint(self, xName);
 	qc::sprint(G->self, xName);
 	// sprint(self, " ON\n");
-	qc::sprint(G->self, game::Str (QSTR(58770, " ON\n")));
+	qc::sprint(G->self, QSTRS(58770, " ON\n"));
 	// };
 }
 
@@ -108,7 +108,7 @@ void VR_Cheat_HealthArmor ()
 	// VR_ItemUtil_EntAddItem(self, IID_ARMOR3);
 	qc::VR_ItemUtil_EntAddItem(G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// sprint(self, "Full health and red armour\n");
-	qc::sprint(G->self, game::Str (QSTR(58771, "Full health and red armour\n")));
+	qc::sprint(G->self, QSTRS(58771, "Full health and red armour\n"));
 	// };
 }
 
@@ -452,7 +452,7 @@ void VR_Scene_Remove (Ent e)
 	if (QCPP_SEQ(E(e)->classname, QSTR(55234, "vr_burn")))
 	{
 		// VR_Burn_Out(e, "cleared");
-		qc::VR_Burn_Out(e, game::Str (QSTR(58773, "cleared")));
+		qc::VR_Burn_Out(e, QSTRS(58773, "cleared"));
 		// return;
 		return;
 	}
@@ -460,7 +460,7 @@ void VR_Scene_Remove (Ent e)
 	if (E(e)->burn_fire)
 	{
 		// VR_Burn_Out(e.burn_fire, "cleared");
-		qc::VR_Burn_Out(E(e)->burn_fire, game::Str (QSTR(58773, "cleared")));
+		qc::VR_Burn_Out(E(e)->burn_fire, QSTRS(58773, "cleared"));
 	}
 	// VR_Head_StopFlies(e);
 	qc::VR_Head_StopFlies(e);

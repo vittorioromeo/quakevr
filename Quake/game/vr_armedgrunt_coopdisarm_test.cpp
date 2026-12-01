@@ -229,7 +229,7 @@ void VR_AGCD_Frame ()
 		if (!G->vr_agt_grunt)
 		{
 			// VR_AGT_Check("coopdisarm: an armed grunt to try", FALSE);
-			qc::VR_AGT_Check(game::Str (QSTR(72952, "coopdisarm: an armed grunt to try")), G->cVR_OffHand);
+			qc::VR_AGT_Check(QSTRS(72952, "coopdisarm: an armed grunt to try"), G->cVR_OffHand);
 			// vr_agt_step = 5;
 			G->vr_agt_step = 5.0f;
 		}

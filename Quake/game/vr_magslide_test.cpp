@@ -201,27 +201,13 @@ void VR_MST_End ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MST_End);
 	// cvar_set("vr_reload_mode_npistol", ftos(vr_mst_mode0));
-	F(OFS_PARM0) = G->vr_mst_mode0;
-	QCPP_BUILTIN(773035, 1, 23); // ftos
-	I(OFS_PARM0) = QSTR(52938, "vr_reload_mode_npistol");
-	F(OFS_PARM1) = F(OFS_RETURN);
-	QCPP_BUILTIN(773038, 2, 49); // cvar_set
+	bi::cvar_set (QSTRS(52938, "vr_reload_mode_npistol"), game::Str (QI (bi::ftos (G->vr_mst_mode0).bits ())));
 	// cvar_set("vr_reload_mode_nail", ftos(vr_mst_mode1));
-	F(OFS_PARM0) = G->vr_mst_mode1;
-	QCPP_BUILTIN(773040, 1, 23); // ftos
-	I(OFS_PARM0) = QSTR(52937, "vr_reload_mode_nail");
-	F(OFS_PARM1) = F(OFS_RETURN);
-	QCPP_BUILTIN(773043, 2, 49); // cvar_set
+	bi::cvar_set (QSTRS(52937, "vr_reload_mode_nail"), game::Str (QI (bi::ftos (G->vr_mst_mode1).bits ())));
 	// cvar_set("vr_weapon_grip_mode", ftos(vr_mst_grip));
-	F(OFS_PARM0) = G->vr_mst_grip;
-	QCPP_BUILTIN(773045, 1, 23); // ftos
-	I(OFS_PARM0) = QSTR(53387, "vr_weapon_grip_mode");
-	F(OFS_PARM1) = F(OFS_RETURN);
-	QCPP_BUILTIN(773048, 2, 49); // cvar_set
+	bi::cvar_set (QSTRS(53387, "vr_weapon_grip_mode"), game::Str (QI (bi::ftos (G->vr_mst_grip).bits ())));
 	// cvar_set("vr_test_magslide", "0");
-	I(OFS_PARM0) = QSTR(75375, "vr_test_magslide");
-	I(OFS_PARM1) = QSTR(53525, "0");
-	QCPP_BUILTIN(773051, 2, 49); // cvar_set
+	bi::cvar_set (QSTRS(75375, "vr_test_magslide"), QSTRS(53525, "0"));
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict ();
 	// vr_mst_step = 0;
@@ -264,7 +250,7 @@ void VR_MagSlide_TestFrame ()
 			return;
 		}
 		// VR_Test_Begin("magslide");
-		qc::VR_Test_Begin(game::Str (QSTR(75377, "magslide")));
+		qc::VR_Test_Begin(QSTRS(75377, "magslide"));
 		// vr_mst_mode0 = cvar_hget(cvarh_vr_reload_mode_npistol);
 		G->vr_mst_mode0 = qbi::cvar_hget(G->cvarh_vr_reload_mode_npistol);
 		// vr_mst_mode1 = cvar_hget(cvarh_vr_reload_mode_nail);
@@ -400,7 +386,7 @@ void VR_MagSlide_TestFrame ()
 			return;
 		}
 		// VR_MST_Button("1");
-		qc::VR_MST_Button(game::Str (QSTR(54853, "1")));
+		qc::VR_MST_Button(QSTRS(54853, "1"));
 		// vr_mst_step = s == 1 ? 2 : s == 6 ? 7 : s == 11 ? 21 : s == 12 ? 31 : 41;
 		if (s == 1.0f)
 		{
@@ -470,7 +456,7 @@ void VR_MagSlide_TestFrame ()
 		bi::sprintf (QSTRS(75381, "the button, hand %s: out of the count at once (clip %g), not..."), t1, F(OFS_RETURN));
 		qc::VR_Test_Check(t0, game::Str (QI(F(OFS_RETURN))));
 		// VR_MST_Button("0");
-		qc::VR_MST_Button(game::Str (QSTR(53525, "0")));
+		qc::VR_MST_Button(QSTRS(53525, "0"));
 		// vr_mst_step = s == 2 ? 3 : s == 7 ? 8 : s == 21 ? 22 : s == 31 ? 32 : 42;
 		if (s == 2.0f)
 		{
@@ -525,7 +511,7 @@ void VR_MagSlide_TestFrame ()
 			return;
 		}
 		// VR_MST_CheckSlide("sliding out", 0, 1, ejectStep);
-		qc::VR_MST_CheckSlide(game::Str (QSTR(75382, "sliding out")), 0.0f, 1.0f, ejectStep);
+		qc::VR_MST_CheckSlide(QSTRS(75382, "sliding out"), 0.0f, 1.0f, ejectStep);
 		// entity r = vr_reload_out_r;
 		r = G->vr_reload_out_r.ofs ();
 		// vector way = vr_reload_out_way;
@@ -659,7 +645,7 @@ void VR_MagSlide_TestFrame ()
 			return;
 		}
 		// VR_MST_CheckSlide("seating", 1, 0, seatStep);
-		qc::VR_MST_CheckSlide(game::Str (QSTR(75389, "seating")), 1.0f, 0.0f, seatStep);
+		qc::VR_MST_CheckSlide(QSTRS(75389, "seating"), 1.0f, 0.0f, seatStep);
 		// if(s == 5)
 		if (s == 5.0f)
 		{
@@ -991,9 +977,9 @@ void VR_MagSlide_TestFrame ()
 		}
 		// VR_MST_CheckSlide("the nailgun seating", 1, 0, 2.5 / (72 * cvar_hget(cvarh_vr_reload_mag_seat_time)));
 		t10 = 72.0f * qbi::cvar_hget(G->cvarh_vr_reload_mag_seat_time);
-		qc::VR_MST_CheckSlide(game::Str (QSTR(75400, "the nailgun seating")), 1.0f, 0.0f, 2.5f / t10);
+		qc::VR_MST_CheckSlide(QSTRS(75400, "the nailgun seating"), 1.0f, 0.0f, 2.5f / t10);
 		// VR_MST_Button("1");
-		qc::VR_MST_Button(game::Str (QSTR(54853, "1")));
+		qc::VR_MST_Button(QSTRS(54853, "1"));
 		// vr_mst_r0 = vr_reload_out_r;
 		G->vr_mst_r0 = G->vr_reload_out_r;
 		// vr_mst_step = 17;
@@ -1018,7 +1004,7 @@ void VR_MagSlide_TestFrame ()
 		bi::sprintf (QSTRS(75401, "the nailgun's button: free at once as ever, no slide (out bi..."), E(p)->vr_mag_out);
 		qc::VR_Test_Check(t10, game::Str (QI(F(OFS_RETURN))));
 		// VR_MST_Button("0");
-		qc::VR_MST_Button(game::Str (QSTR(53525, "0")));
+		qc::VR_MST_Button(QSTRS(53525, "0"));
 		// vr_mst_step = 18;
 		G->vr_mst_step = 18.0f;
 		// vr_mst_frames = 0;
@@ -1045,7 +1031,7 @@ void VR_MagSlide_TestFrame ()
 			return;
 		}
 		// VR_MST_Button("1");
-		qc::VR_MST_Button(game::Str (QSTR(54853, "1")));
+		qc::VR_MST_Button(QSTRS(54853, "1"));
 		// vr_mst_r0 = vr_reload_out_r;
 		G->vr_mst_r0 = G->vr_reload_out_r;
 		// vr_mst_step = 19;
@@ -1083,7 +1069,7 @@ void VR_MagSlide_TestFrame ()
 		bi::sprintf (QSTRS(75403, "Eject Time 0: free at once, a magazine of %g, popping out at..."), E(G->vr_reload_out_r)->vr_ammo_count, qdot(G->vr_reload_out_vel, G->vr_reload_out_way));
 		qc::VR_Test_Check(t10, game::Str (QI(F(OFS_RETURN))));
 		// VR_MST_Button("0");
-		qc::VR_MST_Button(game::Str (QSTR(53525, "0")));
+		qc::VR_MST_Button(QSTRS(53525, "0"));
 		// VR_MST_Seat();
 		qc::VR_MST_Seat();
 		// vr_mst_step = 20;
@@ -1114,7 +1100,7 @@ void VR_MagSlide_TestFrame ()
 		{
 			F(OFS_RETURN) = qc::VR_Reload_MagIn(Ent (p), G->vr_mst_hand);
 		}
-		qc::VR_Test_Check(float(t10 && F(OFS_RETURN)), game::Str (QSTR(75404, "Seat Time 0: home at once, no slide")));
+		qc::VR_Test_Check(float(t10 && F(OFS_RETURN)), QSTRS(75404, "Seat Time 0: home at once, no slide"));
 		// localcmd(sprintf("tune vr_nailpistol_mag_eject_time %g\ntune vr_nailpistol_mag_seat_time %g\n", 0.14, 0.12));
 		bi::localcmd (bi::sprintf (QSTRS(75405, "tune vr_nailpistol_mag_eject_time %g\ntune vr_nailpistol_mag_..."), 0.140000001f, 0.119999997f));
 		// localcmd("vr_mock_hand main\n");

@@ -601,7 +601,7 @@ void ad_GrappleHook_Setup ()
 	// self.ad_hookent.owner = self;
 	self->ad_hookent.set (&qfields::owner, G->self);
 	// self.ad_hookent.classname = "ghookproj";
-	self->ad_hookent.set (&qfields::classname, game::Str (QSTR(67824, "ghookproj")));
+	self->ad_hookent.set (&qfields::classname, QSTRS(67824, "ghookproj"));
 	// self.ad_hookent.ad_classtype = ad_CT_GHOOKPROJ;
 	self->ad_hookent.set (&qfields::ad_classtype, G->ad_MONAI_CHARGEDGARDQ2);
 	// self.ad_hookent.mdl = ad_MODEL_PROJ_GHOOK;
@@ -2022,7 +2022,7 @@ void ad_func_grapplehook ()
 	// self.modelindex = 0;
 	game::self ().set (&qfields::modelindex, 0.0f);
 	// self.model = "";   // hide bmodel surface
-	game::self ().set (&qfields::model, game::Str (QSTR(53425, "")));
+	game::self ().set (&qfields::model, QSTRS(53425, ""));
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs);
 	bi::setsize (G->self, E(G->self)->ad_bbmins, E(G->self)->ad_bbmaxs);
 	// self.oldorigin = ad_bmodel_origin(self);

@@ -283,21 +283,21 @@ void trigger_multiple ()
 		// precache_sound("misc/secret.wav");
 		bi::precache_sound (QSTRS(56845, "misc/secret.wav"));
 		// self.noise = "misc/secret.wav";
-		self.set (&qfields::noise, game::Str (QSTR(56845, "misc/secret.wav")));
+		self.set (&qfields::noise, QSTRS(56845, "misc/secret.wav"));
 		// else if(self.sounds == 2)
 		break;
 	case 2:
 		// precache_sound("misc/talk.wav");
 		bi::precache_sound (QSTRS(54050, "misc/talk.wav"));
 		// self.noise = "misc/talk.wav";
-		self.set (&qfields::noise, game::Str (QSTR(54050, "misc/talk.wav")));
+		self.set (&qfields::noise, QSTRS(54050, "misc/talk.wav"));
 		// else if(self.sounds == 3)
 		break;
 	case 3:
 		// precache_sound("misc/trigger1.wav");
 		bi::precache_sound (QSTRS(56846, "misc/trigger1.wav"));
 		// self.noise = "misc/trigger1.wav";
-		self.set (&qfields::noise, game::Str (QSTR(56846, "misc/trigger1.wav")));
+		self.set (&qfields::noise, QSTRS(56846, "misc/trigger1.wav"));
 		break;
 	}
 	// if((MG1_Campaign() || MG3_Campaign()) && (self.spawnflags & SPAWNFLAG_TRIGGER_FIRST))
@@ -464,7 +464,7 @@ void trigger_secret ()
 	if (QCPP_SNOT(self->message))
 	{
 		// self.message = "You found a secret area!";
-		self.set (&qfields::message, game::Str (QSTR(56848, "You found a secret area!")));
+		self.set (&qfields::message, QSTRS(56848, "You found a secret area!"));
 	}
 	// if(!self.sounds)
 	if (!QI(self->sounds))
@@ -478,7 +478,7 @@ void trigger_secret ()
 		// precache_sound("misc/secret.wav");
 		bi::precache_sound (QSTRS(56845, "misc/secret.wav"));
 		// self.noise = "misc/secret.wav";
-		self.set (&qfields::noise, game::Str (QSTR(56845, "misc/secret.wav")));
+		self.set (&qfields::noise, QSTRS(56845, "misc/secret.wav"));
 		// else if(self.sounds == 2)
 	}
 	else if (self->sounds == 2.0f)
@@ -486,7 +486,7 @@ void trigger_secret ()
 		// precache_sound("misc/talk.wav");
 		bi::precache_sound (QSTRS(54050, "misc/talk.wav"));
 		// self.noise = "misc/talk.wav";
-		self.set (&qfields::noise, game::Str (QSTR(54050, "misc/talk.wav")));
+		self.set (&qfields::noise, QSTRS(54050, "misc/talk.wav"));
 	}
 	// trigger_multiple();
 	qc::trigger_multiple();
@@ -538,7 +538,7 @@ void counter_use ()
 			if (self->count >= 4.0f)
 			{
 				// centerprint(activator, "There are more to go...");
-				qc::centerprint(G->activator, game::Str (QSTR(56849, "There are more to go...")));
+				qc::centerprint(G->activator, QSTRS(56849, "There are more to go..."));
 				// return;
 				return;
 			}
@@ -546,7 +546,7 @@ void counter_use ()
 			if (self->count == 3.0f)
 			{
 				// centerprint(activator, "Only 3 more to go...");
-				qc::centerprint(G->activator, game::Str (QSTR(56850, "Only 3 more to go...")));
+				qc::centerprint(G->activator, QSTRS(56850, "Only 3 more to go..."));
 				// return;
 				return;
 			}
@@ -554,12 +554,12 @@ void counter_use ()
 			if (self->count == 2.0f)
 			{
 				// centerprint(activator, "Only 2 more to go...");
-				qc::centerprint(G->activator, game::Str (QSTR(56851, "Only 2 more to go...")));
+				qc::centerprint(G->activator, QSTRS(56851, "Only 2 more to go..."));
 				// return;
 				return;
 			}
 			// centerprint(activator, "Only 1 more to go...");
-			qc::centerprint(G->activator, game::Str (QSTR(56852, "Only 1 more to go...")));
+			qc::centerprint(G->activator, QSTRS(56852, "Only 1 more to go..."));
 		}
 		// return;
 		return;
@@ -574,7 +574,7 @@ void counter_use ()
 	if (t0 && QF(t1))
 	{
 		// centerprint(activator, "Sequence completed!");
-		qc::centerprint(G->activator, game::Str (QSTR(56853, "Sequence completed!")));
+		qc::centerprint(G->activator, QSTRS(56853, "Sequence completed!"));
 	}
 	// self.enemy = activator;
 	self.set (&qfields::enemy, G->activator);
@@ -722,7 +722,7 @@ void tdeath_touch ()
 		if (E(G->other)->invincible_finished > G->time)
 		{
 			// self.classname = "teledeath2";
-			game::self ().set (&qfields::classname, game::Str (QSTR(56630, "teledeath2")));
+			game::self ().set (&qfields::classname, QSTRS(56630, "teledeath2"));
 		}
 		// if(self.owner.classname != "player")
 		if (QI(QCPP_SNE(E(E(G->self)->owner)->classname, QSTR(53483, "player"))))
@@ -751,7 +751,7 @@ void spawn_tdeath (glm::vec3 org, Ent death_owner)
 	// death = spawn();
 	death = bi::spawn ().ofs ();
 	// death.classname = "teledeath";
-	Ent (death).set (&qfields::classname, game::Str (QSTR(56628, "teledeath")));
+	Ent (death).set (&qfields::classname, QSTRS(56628, "teledeath"));
 	// death.movetype = MOVETYPE_NONE;
 	Ent (death).set (&qfields::movetype, 0.0f);
 	// death.solid = SOLID_TRIGGER;
@@ -968,7 +968,7 @@ void info_teleport_destination ()
 	// self.angles = '0 0 0';
 	self.set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.model = "";
-	self.set (&qfields::model, game::Str (QSTR(53425, "")));
+	self.set (&qfields::model, QSTRS(53425, ""));
 	// self.origin = self.origin + '0 0 27';
 	self.set (&qfields::origin, self->origin + glm::vec3(0.0f, 0.0f, 27.0f));
 	// if(!self.targetname)
@@ -1149,7 +1149,7 @@ void trigger_onlyregistered_touch ()
 	if (t0)
 	{
 		// self.message = "";
-		self.set (&qfields::message, game::Str (QSTR(53425, "")));
+		self.set (&qfields::message, QSTRS(53425, ""));
 		// SUB_UseTargets();
 		qc::SUB_UseTargets();
 		// remove(self);
@@ -1163,7 +1163,7 @@ void trigger_onlyregistered_touch ()
 		// centerprint(other, self.message);
 		qc::centerprint(G->other, self->message);
 		// sound(other, CHAN_BODY, "misc/talk.wav", 1, ATTN_NORM);
-		qc::sound(G->other, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, game::Str (QSTR(54050, "misc/talk.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->other, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(54050, "misc/talk.wav"), 1.0f, G->TRUE_);
 	}
 	// };
 }
@@ -1341,7 +1341,7 @@ void trigger_push_touch ()
 				// other.fly_sound = time + 1.5;
 				G->other.set (&qfields::fly_sound, G->time + 1.5f);
 				// sound(other, CHAN_AUTO, "ambience/windfly.wav", 1, ATTN_NORM);
-				qc::sound(G->other, G->cVR_OffHand, game::Str (QSTR(56865, "ambience/windfly.wav")), 1.0f, G->TRUE_);
+				qc::sound(G->other, G->cVR_OffHand, QSTRS(56865, "ambience/windfly.wav"), 1.0f, G->TRUE_);
 			}
 			// if(self.spawnflags & PUSH_ONCE)
 		}

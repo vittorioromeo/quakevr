@@ -288,7 +288,7 @@ void VR_DPT_Frame ()
 			return;
 		}
 		// VR_DPT_Measure(g, "standing");
-		qc::VR_DPT_Measure(Ent (g_), game::Str (QSTR(58499, "standing")));
+		qc::VR_DPT_Measure(Ent (g_), QSTRS(58499, "standing"));
 		// if(VR_DPT_Wid(vr_dpt_k) == WID_NAILPISTOL && g.vr_ag_prop)
 		t0 = qc::VR_DPT_Wid(G->vr_dpt_k) == 29.0f;
 		if (t0 && E(g_)->vr_ag_prop.bits ())
@@ -296,9 +296,9 @@ void VR_DPT_Frame ()
 			// VR_AGT_Check("drawnpose nail pistol: a pellet 3 units past its front end not counted", !VR_DPT_Pellet(g, 1 + 3 / max(1, vlen(vr_ag_wb - vr_ag_wa))));
 			t0 = 3.0f / qbi::max_(1.0f, qbi::vlen(G->vr_ag_wb - G->vr_ag_wa));
 			t0 = !qc::VR_DPT_Pellet(Ent (g_), 1.0f + t0);
-			qc::VR_AGT_Check(game::Str (QSTR(73894, "drawnpose nail pistol: a pellet 3 units past its front end n...")), t0);
+			qc::VR_AGT_Check(QSTRS(73894, "drawnpose nail pistol: a pellet 3 units past its front end n..."), t0);
 			// VR_AGT_Check("drawnpose nail pistol: a pellet across its middle counted", VR_DPT_Pellet(g, 0.5));
-			qc::VR_AGT_Check(game::Str (QSTR(73895, "drawnpose nail pistol: a pellet across its middle counted")), qc::VR_DPT_Pellet(Ent (g_), 0.5f));
+			qc::VR_AGT_Check(QSTRS(73895, "drawnpose nail pistol: a pellet across its middle counted"), qc::VR_DPT_Pellet(Ent (g_), 0.5f));
 		}
 		// makevectors('0 1 0' * g.angles_y);
 		bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(g_)->angles.y);
@@ -331,9 +331,9 @@ void VR_DPT_Frame ()
 		}
 		// VR_AGT_Check("drawnpose: toppled (a ragdoll)", isragdoll(g));
 		bi::isragdoll (Ent (g_));
-		qc::VR_AGT_Check(game::Str (QSTR(73896, "drawnpose: toppled (a ragdoll)")), F(OFS_RETURN));
+		qc::VR_AGT_Check(QSTRS(73896, "drawnpose: toppled (a ragdoll)"), F(OFS_RETURN));
 		// VR_DPT_Measure(g, "falling");
-		qc::VR_DPT_Measure(Ent (g_), game::Str (QSTR(56575, "falling")));
+		qc::VR_DPT_Measure(Ent (g_), QSTRS(56575, "falling"));
 		// vr_dpt_t0 = time;
 		G->vr_dpt_t0 = G->time;
 		// vr_agt_step = 4;
@@ -362,7 +362,7 @@ void VR_DPT_Frame ()
 			return;
 		}
 		// VR_DPT_Measure(g, "lying");
-		qc::VR_DPT_Measure(Ent (g_), game::Str (QSTR(58570, "lying")));
+		qc::VR_DPT_Measure(Ent (g_), QSTRS(58570, "lying"));
 		// VR_AGT_Remove(g);
 		qc::VR_AGT_Remove(Ent (g_));
 		// vr_agt_grunt = world;

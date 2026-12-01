@@ -254,63 +254,63 @@ void ad_trigger_setup_bubbles ()
 	switch (qcpp_case(self->style))
 	{
 	case 1:
-		self.set (&qfields::mdl, game::Str (QSTR(68275, "progs/s_bubble_grey.spr")));
+		self.set (&qfields::mdl, QSTRS(68275, "progs/s_bubble_grey.spr"));
 		// else if (self.style == 2) self.mdl = "progs/s_bubble_brnd1.spr";
 		break;
 	case 2:
-		self.set (&qfields::mdl, game::Str (QSTR(68276, "progs/s_bubble_brnd1.spr")));
+		self.set (&qfields::mdl, QSTRS(68276, "progs/s_bubble_brnd1.spr"));
 		// else if (self.style == 4) self.mdl = "progs/s_bubble_grn1.spr";
 		break;
 	case 4:
-		self.set (&qfields::mdl, game::Str (QSTR(68277, "progs/s_bubble_grn1.spr")));
+		self.set (&qfields::mdl, QSTRS(68277, "progs/s_bubble_grn1.spr"));
 		// else if (self.style == 5) self.mdl = "progs/s_bubble_red1.spr";
 		break;
 	case 5:
-		self.set (&qfields::mdl, game::Str (QSTR(67470, "progs/s_bubble_red1.spr")));
+		self.set (&qfields::mdl, QSTRS(67470, "progs/s_bubble_red1.spr"));
 		// else if (self.style == 6) self.mdl = "progs/s_bubble_brnd2.spr";
 		break;
 	case 6:
-		self.set (&qfields::mdl, game::Str (QSTR(68278, "progs/s_bubble_brnd2.spr")));
+		self.set (&qfields::mdl, QSTRS(68278, "progs/s_bubble_brnd2.spr"));
 		// else if (self.style == 7) self.mdl = "progs/s_bubble_pinkyel.spr";
 		break;
 	case 7:
-		self.set (&qfields::mdl, game::Str (QSTR(68279, "progs/s_bubble_pinkyel.spr")));
+		self.set (&qfields::mdl, QSTRS(68279, "progs/s_bubble_pinkyel.spr"));
 		// else if (self.style == 8) self.mdl = "progs/s_bubble_brnl1.spr";
 		break;
 	case 8:
-		self.set (&qfields::mdl, game::Str (QSTR(68280, "progs/s_bubble_brnl1.spr")));
+		self.set (&qfields::mdl, QSTRS(68280, "progs/s_bubble_brnl1.spr"));
 		// else if (self.style == 9) self.mdl = "progs/s_bubble_purp1.spr";
 		break;
 	case 9:
-		self.set (&qfields::mdl, game::Str (QSTR(68281, "progs/s_bubble_purp1.spr")));
+		self.set (&qfields::mdl, QSTRS(68281, "progs/s_bubble_purp1.spr"));
 		// else if (self.style == 10) self.mdl = "progs/s_bubble_purp2.spr";
 		break;
 	case 10:
-		self.set (&qfields::mdl, game::Str (QSTR(68282, "progs/s_bubble_purp2.spr")));
+		self.set (&qfields::mdl, QSTRS(68282, "progs/s_bubble_purp2.spr"));
 		// else if (self.style == 11) self.mdl = "progs/s_bubble_brnl2.spr";
 		break;
 	case 11:
-		self.set (&qfields::mdl, game::Str (QSTR(68283, "progs/s_bubble_brnl2.spr")));
+		self.set (&qfields::mdl, QSTRS(68283, "progs/s_bubble_brnl2.spr"));
 		// else if (self.style == 12) self.mdl = "progs/s_bubble_grn2.spr";
 		break;
 	case 12:
-		self.set (&qfields::mdl, game::Str (QSTR(68284, "progs/s_bubble_grn2.spr")));
+		self.set (&qfields::mdl, QSTRS(68284, "progs/s_bubble_grn2.spr"));
 		// else if (self.style == 13) self.mdl = "progs/s_bubble_yellow.spr";
 		break;
 	case 13:
-		self.set (&qfields::mdl, game::Str (QSTR(68285, "progs/s_bubble_yellow.spr")));
+		self.set (&qfields::mdl, QSTRS(68285, "progs/s_bubble_yellow.spr"));
 		// else if (self.style == 14) self.mdl = "progs/s_bubble_blue2.spr";
 		break;
 	case 14:
-		self.set (&qfields::mdl, game::Str (QSTR(68286, "progs/s_bubble_blue2.spr")));
+		self.set (&qfields::mdl, QSTRS(68286, "progs/s_bubble_blue2.spr"));
 		// else if (self.style == 15) self.mdl = "progs/s_bubble_red2.spr";
 		break;
 	case 15:
-		self.set (&qfields::mdl, game::Str (QSTR(68287, "progs/s_bubble_red2.spr")));
+		self.set (&qfields::mdl, QSTRS(68287, "progs/s_bubble_red2.spr"));
 		// else self.mdl = "progs/s_bubble_blue1.spr";
 		break;
 	default:
-		self.set (&qfields::mdl, game::Str (QSTR(67469, "progs/s_bubble_blue1.spr")));
+		self.set (&qfields::mdl, QSTRS(67469, "progs/s_bubble_blue1.spr"));
 		// precache_model(self.mdl);
 		break;
 	}
@@ -465,7 +465,7 @@ void ad_trigger_spawn_bubbles ()
 		// ad_bubble.owner = self;
 		Ent (ad_bubble).set (&qfields::owner, G->self);
 		// ad_bubble.classname = "misc_bubble";
-		Ent (ad_bubble).set (&qfields::classname, game::Str (QSTR(68288, "misc_bubble")));
+		Ent (ad_bubble).set (&qfields::classname, QSTRS(68288, "misc_bubble"));
 		// ad_bubble.ad_classtype = ad_CT_BUBBLE;
 		Ent (ad_bubble).set (&qfields::ad_classtype, G->ad_CT_BUBBLE);
 		// ad_bubble.ad_classgroup = ad_CG_TEMPENT;
@@ -655,12 +655,12 @@ void ad_trigger_secret ()
 	// if (!self.message) self.message = "You found a secret area!";
 	if (QCPP_SNOT(E(G->self)->message))
 	{
-		game::self ().set (&qfields::message, game::Str (QSTR(56848, "You found a secret area!")));
+		game::self ().set (&qfields::message, QSTRS(56848, "You found a secret area!"));
 	}
 	// if (self.spawnflags & ad_TRIG_SECRETNOMSG) self.message = "";
 	if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
-		game::self ().set (&qfields::message, game::Str (QSTR(53425, "")));
+		game::self ().set (&qfields::message, QSTRS(53425, ""));
 	}
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_TRIG_MONSTERS);
 	t0 = E(G->self)->spawnflags - (float)((int)E(G->self)->spawnflags & (int)G->FL_MONSTER_);
@@ -938,7 +938,7 @@ void ad_trigger_teleport_touch ()
 		// if (self.ad_wait2 < 0) self.goalentity.target = "";// only work once
 		if (E(G->self)->ad_wait2 < 0.0f)
 		{
-			Ent (E(G->self)->goalentity).set (&qfields::target, game::Str (QSTR(53425, "")));
+			Ent (E(G->self)->goalentity).set (&qfields::target, QSTRS(53425, ""));
 		}
 		// ad_SUB_UseTargets ();
 	}
@@ -1327,7 +1327,7 @@ void ad_trigger_teleport ()
 	// if (self.noise == "") self.noise = "ambience/hum1.wav";
 	if (QCPP_SEQ(E(G->self)->noise, QSTR(53425, "")))
 	{
-		game::self ().set (&qfields::noise, game::Str (QSTR(56864, "ambience/hum1.wav")));
+		game::self ().set (&qfields::noise, QSTRS(56864, "ambience/hum1.wav"));
 	}
 	// precache_sound (self.noise);
 	bi::precache_sound (E(G->self)->noise);
@@ -1569,7 +1569,7 @@ void ad_trigger_changelevel_fire ()
 	// if (world.model == "maps/ad_tears.bsp") self.map = "start";
 	if (QCPP_SEQ(E(G->world)->model, QSTR(68297, "maps/ad_tears.bsp")))
 	{
-		game::self ().set (&qfields::map, game::Str (QSTR(54065, "start")));
+		game::self ().set (&qfields::map, QSTRS(54065, "start"));
 	}
 	// if (self.map) ad_nextmap = self.map;
 	if (E(G->self)->map.id ())
@@ -1720,7 +1720,7 @@ void ad_trigger_setskill ()
 	// if (self.message == "") self.message = "0";
 	if (QCPP_SEQ(E(G->self)->message, QSTR(53425, "")))
 	{
-		game::self ().set (&qfields::message, game::Str (QSTR(53525, "0")));
+		game::self ().set (&qfields::message, QSTRS(53525, "0"));
 	}
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_TRIG_MONSTERS);
 	t0 = E(G->self)->spawnflags - (float)((int)E(G->self)->spawnflags & (int)G->FL_MONSTER_);
@@ -2036,7 +2036,7 @@ void ad_trigger_push ()
 	if (t0 && QF(t1))
 	{
 		// self.noise = "ambience/windfly.wav";
-		game::self ().set (&qfields::noise, game::Str (QSTR(56865, "ambience/windfly.wav")));
+		game::self ().set (&qfields::noise, QSTRS(56865, "ambience/windfly.wav"));
 	}
 	// if (self.noise == "") self.noise = ad_SOUND_EMPTY;
 	if (QCPP_SEQ(E(G->self)->noise, QSTR(53425, "")))
@@ -2067,8 +2067,7 @@ void ad_trigger_conveyor ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_conveyor);
 	// void() ad_trigger_conveyor = { remove(self); };
-	I(OFS_PARM0) = G->self.ofs ();
-	QCPP_BUILTIN(512215, 1, 14); // remove
+	bi::remove (G->self);
 }
 
 // ad/ad_triggers.qc:1366
@@ -2321,13 +2320,13 @@ void ad_trigger_ladder ()
 			game::self ().set (&qfields::waitmin, 0.449999988f);
 		}
 		// self.noise1 = "player/ladmetal1.wav";
-		game::self ().set (&qfields::noise1, game::Str (QSTR(68300, "player/ladmetal1.wav")));
+		game::self ().set (&qfields::noise1, QSTRS(68300, "player/ladmetal1.wav"));
 		// self.noise2 = "player/ladmetal2.wav";
-		game::self ().set (&qfields::noise2, game::Str (QSTR(68301, "player/ladmetal2.wav")));
+		game::self ().set (&qfields::noise2, QSTRS(68301, "player/ladmetal2.wav"));
 		// self.noise3 = "player/ladmetal3.wav";
-		game::self ().set (&qfields::noise3, game::Str (QSTR(68302, "player/ladmetal3.wav")));
+		game::self ().set (&qfields::noise3, QSTRS(68302, "player/ladmetal3.wav"));
 		// self.noise4 = "player/ladmetal4.wav";
-		game::self ().set (&qfields::noise4, game::Str (QSTR(68303, "player/ladmetal4.wav")));
+		game::self ().set (&qfields::noise4, QSTRS(68303, "player/ladmetal4.wav"));
 		// else if (self.sounds == 2) {  // Wood
 		break;
 	case 2:
@@ -2337,13 +2336,13 @@ void ad_trigger_ladder ()
 			game::self ().set (&qfields::waitmin, 0.400000006f);
 		}
 		// self.noise1 = "player/ladwood1.wav";
-		game::self ().set (&qfields::noise1, game::Str (QSTR(68304, "player/ladwood1.wav")));
+		game::self ().set (&qfields::noise1, QSTRS(68304, "player/ladwood1.wav"));
 		// self.noise2 = "player/ladwood2.wav";
-		game::self ().set (&qfields::noise2, game::Str (QSTR(68305, "player/ladwood2.wav")));
+		game::self ().set (&qfields::noise2, QSTRS(68305, "player/ladwood2.wav"));
 		// self.noise3 = "player/ladwood3.wav";
-		game::self ().set (&qfields::noise3, game::Str (QSTR(68306, "player/ladwood3.wav")));
+		game::self ().set (&qfields::noise3, QSTRS(68306, "player/ladwood3.wav"));
 		// self.noise4 = "player/ladwood4.wav";
-		game::self ().set (&qfields::noise4, game::Str (QSTR(68307, "player/ladwood4.wav")));
+		game::self ().set (&qfields::noise4, QSTRS(68307, "player/ladwood4.wav"));
 		// else if (self.sounds == 3) {  // Old Rope
 		break;
 	case 3:
@@ -2353,13 +2352,13 @@ void ad_trigger_ladder ()
 			game::self ().set (&qfields::waitmin, 0.699999988f);
 		}
 		// self.noise1 = "player/ladrope1.wav";
-		game::self ().set (&qfields::noise1, game::Str (QSTR(68308, "player/ladrope1.wav")));
+		game::self ().set (&qfields::noise1, QSTRS(68308, "player/ladrope1.wav"));
 		// self.noise2 = "player/ladrope2.wav";
-		game::self ().set (&qfields::noise2, game::Str (QSTR(68309, "player/ladrope2.wav")));
+		game::self ().set (&qfields::noise2, QSTRS(68309, "player/ladrope2.wav"));
 		// self.noise3 = "player/ladrope3.wav";
-		game::self ().set (&qfields::noise3, game::Str (QSTR(68310, "player/ladrope3.wav")));
+		game::self ().set (&qfields::noise3, QSTRS(68310, "player/ladrope3.wav"));
 		// self.noise4 = "player/ladrope4.wav";
-		game::self ().set (&qfields::noise4, game::Str (QSTR(68311, "player/ladrope4.wav")));
+		game::self ().set (&qfields::noise4, QSTRS(68311, "player/ladrope4.wav"));
 		// else {
 		// if (!self.waitmin) self.waitmin = 0.5;
 		break;
@@ -2930,13 +2929,13 @@ void ad_trigger_gravity_fire ()
 				if ((float)((int)E(G->other)->flags & (int)G->FL_CLIENT_) != 0.0f)
 				{
 					// sprint(other, "\n\n\n\n\n");
-					qc::sprint(G->other, Str (QSTR(68322, "\n\n\n\n\n")));
+					qc::sprint(G->other, QSTRS(68322, "\n\n\n\n\n"));
 					// else if (ad_client_ent.flags & ad_FL_CLIENT)
 				}
 				else if ((float)((int)E(G->ad_client_ent)->flags & (int)G->FL_CLIENT_) != 0.0f)
 				{
 					// sprint(ad_client_ent, "\n\n\n\n\n");
-					qc::sprint(G->ad_client_ent, Str (QSTR(68322, "\n\n\n\n\n")));
+					qc::sprint(G->ad_client_ent, QSTRS(68322, "\n\n\n\n\n"));
 				}
 				// ad_map_gravity = self.count;
 				G->ad_map_gravity = self->count;
@@ -4267,7 +4266,7 @@ void ad_trigger_monsternojump_fire ()
 		// ad_trigger_strs(self.target, ad_activator);
 		qc::ad_trigger_strs(self->target, G->ad_activator);
 		// self.target = "";
-		self.set (&qfields::target, game::Str (QSTR(53425, "")));
+		self.set (&qfields::target, QSTRS(53425, ""));
 	}
 	// self.ad_bmodel_act.jump_flag = time + self.delay;
 	self->ad_bmodel_act.set (&qfields::jump_flag, G->time + self->delay);
@@ -4532,7 +4531,7 @@ void ad_trigger_monsterjump_fire ()
 		// ad_trigger_strs(self.target, ad_activator);
 		qc::ad_trigger_strs(self->target, G->ad_activator);
 		// self.target = "";
-		self.set (&qfields::target, game::Str (QSTR(53425, "")));
+		self.set (&qfields::target, QSTRS(53425, ""));
 	}
 	// if (self.ad_target2 != "") ad_trigger_strs(self.ad_target2, ad_activator);
 	if (QI(QCPP_SNE(self->ad_target2, QSTR(53425, ""))))
@@ -4657,7 +4656,7 @@ void ad_trigger_drolejump ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_drolejump);
 	// self.noise1 = "monster_drole";
-	game::self ().set (&qfields::noise1, game::Str (QSTR(57104, "monster_drole")));
+	game::self ().set (&qfields::noise1, QSTRS(57104, "monster_drole"));
 	// ad_trigger_monsterjump();
 	qc::ad_trigger_monsterjump();
 	// };
@@ -5035,7 +5034,7 @@ void ad_trigger_heal_touch ()
 		if (QI(QCPP_SNE(self->ad_target2, QSTR(53425, ""))))
 		{
 			qc::ad_trigger_strs(self->ad_target2, G->other);
-			self.set (&qfields::ad_target2, game::Str (QSTR(53425, "")));
+			self.set (&qfields::ad_target2, QSTRS(53425, ""));
 		}
 		// ad_entity_state_off();
 		qc::ad_entity_state_off();
@@ -5046,7 +5045,7 @@ void ad_trigger_heal_touch ()
 	if (QI(QCPP_SNE(self->target, QSTR(53425, ""))))
 	{
 		qc::ad_trigger_strs(self->target, G->other);
-		self.set (&qfields::target, game::Str (QSTR(53425, "")));
+		self.set (&qfields::target, QSTRS(53425, ""));
 	}
 	// if (!self.lip) ad_centerprint (other, self.message);
 	if (!QI(self->lip))
@@ -5202,12 +5201,12 @@ void ad_trigger_heal ()
 	}
 	if (QCPP_SNOT(E(G->self)->message))
 	{
-		game::self ().set (&qfields::message, game::Str (QSTR(68333, "You feel the effects of the healing pool")));
+		game::self ().set (&qfields::message, QSTRS(68333, "You feel the effects of the healing pool"));
 	}
 	// if (!self.ad_message2) self.ad_message2 = "The Healing Pool has expired!";
 	if (QCPP_SNOT(E(G->self)->ad_message2))
 	{
-		game::self ().set (&qfields::ad_message2, game::Str (QSTR(68334, "The Healing Pool has expired!")));
+		game::self ().set (&qfields::ad_message2, QSTRS(68334, "The Healing Pool has expired!"));
 	}
 	// if (self.target != "" ) self.noise1 = self.target;
 	if (QI(QCPP_SNE(E(G->self)->target, QSTR(53425, ""))))
@@ -5339,7 +5338,7 @@ void ad_trigger_tsound_fade ()
 		// self.modelindex = 0;  // Make sure no model
 		self.set (&qfields::modelindex, 0.0f);
 		// self.model = "";
-		self.set (&qfields::model, game::Str (QSTR(53425, "")));
+		self.set (&qfields::model, QSTRS(53425, ""));
 		// self.ad_estate = ad_ESTATE_OFF;
 		self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
 		// return;
@@ -5473,12 +5472,12 @@ void ad_trigger_touchsound ()
 		// if (self.noise == "") self.noise = "player/inh2o.wav";
 		if (QCPP_SEQ(self->noise, QSTR(53425, "")))
 		{
-			self.set (&qfields::noise, game::Str (QSTR(56566, "player/inh2o.wav")));
+			self.set (&qfields::noise, QSTRS(56566, "player/inh2o.wav"));
 		}
 		// if (self.noise1 == "") self.noise1 = "misc/outwater.wav";
 		if (QCPP_SEQ(self->noise1, QSTR(53425, "")))
 		{
-			self.set (&qfields::noise1, game::Str (QSTR(56564, "misc/outwater.wav")));
+			self.set (&qfields::noise1, QSTRS(56564, "misc/outwater.wav"));
 		}
 		// else if (self.sounds == 2) {
 		break;
@@ -5486,12 +5485,12 @@ void ad_trigger_touchsound ()
 		// if (self.noise == "") self.noise = "player/slimbrn2.wav";
 		if (QCPP_SEQ(self->noise, QSTR(53425, "")))
 		{
-			self.set (&qfields::noise, game::Str (QSTR(56567, "player/slimbrn2.wav")));
+			self.set (&qfields::noise, QSTRS(56567, "player/slimbrn2.wav"));
 		}
 		// if (self.noise1 == "") self.noise1 = "misc/outwater.wav";
 		if (QCPP_SEQ(self->noise1, QSTR(53425, "")))
 		{
-			self.set (&qfields::noise1, game::Str (QSTR(56564, "misc/outwater.wav")));
+			self.set (&qfields::noise1, QSTRS(56564, "misc/outwater.wav"));
 		}
 		// else if (self.sounds == 3) {
 		break;
@@ -5499,12 +5498,12 @@ void ad_trigger_touchsound ()
 		// if (self.noise == "") self.noise = "player/inlava.wav";
 		if (QCPP_SEQ(self->noise, QSTR(53425, "")))
 		{
-			self.set (&qfields::noise, game::Str (QSTR(56565, "player/inlava.wav")));
+			self.set (&qfields::noise, QSTRS(56565, "player/inlava.wav"));
 		}
 		// if (self.noise1 == "") self.noise1 = "misc/outwater.wav";
 		if (QCPP_SEQ(self->noise1, QSTR(53425, "")))
 		{
-			self.set (&qfields::noise1, game::Str (QSTR(56564, "misc/outwater.wav")));
+			self.set (&qfields::noise1, QSTRS(56564, "misc/outwater.wav"));
 		}
 		// if (self.noise == "") self.noise = ad_SOUND_EMPTY;
 		break;
@@ -5530,7 +5529,7 @@ void ad_trigger_touchsound ()
 		// if (self.noise2 == "") self.noise2 = "ambience/liquid_drain.wav";
 		if (QCPP_SEQ(self->noise2, QSTR(53425, "")))
 		{
-			self.set (&qfields::noise2, game::Str (QSTR(68335, "ambience/liquid_drain.wav")));
+			self.set (&qfields::noise2, QSTRS(68335, "ambience/liquid_drain.wav"));
 		}
 		// precache_sound(self.noise2);
 		bi::precache_sound (self->noise2);

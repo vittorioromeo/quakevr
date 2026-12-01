@@ -576,7 +576,7 @@ void VR_AGIT_FindWall (Ent p)
 		k = k + 1.0f;
 	}
 	// VR_AGT_Print("no flat wall found");
-	qc::VR_AGT_Print(Str (QSTR(73498, "no flat wall found")));
+	qc::VR_AGT_Print(QSTRS(73498, "no flat wall found"));
 	// };
 }
 
@@ -1371,7 +1371,7 @@ void VR_AGIT_Frame ()
 	if (t0 && (G->vr_agit_phase < 4.0f))
 	{
 		// VR_AGT_Print("press: it died before the press");
-		qc::VR_AGT_Print(Str (QSTR(73527, "press: it died before the press")));
+		qc::VR_AGT_Print(QSTRS(73527, "press: it died before the press"));
 	}
 	// float most = cvar_hget(cvarh_vr_agrunt_fall_keep_impact) * u;
 	most = qbi::cvar_hget(G->cvarh_vr_agrunt_fall_keep_impact) * u;

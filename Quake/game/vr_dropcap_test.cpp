@@ -388,7 +388,7 @@ void VR_DropCapTest_Frame ()
 	// vr_dct_runner = spawn();
 	G->vr_dct_runner = Ent (bi::spawn ().ofs ());
 	// vr_dct_runner.classname = "vr_dropcap_test";
-	G->vr_dct_runner.set (&qfields::classname, game::Str (QSTR(51941, "vr_dropcap_test")));
+	G->vr_dct_runner.set (&qfields::classname, QSTRS(51941, "vr_dropcap_test"));
 	// vr_dct_runner.think = VR_DropCapTest_Think;
 	G->vr_dct_runner.set (&qfields::think, G->VR_DropCapTest_Think);
 	// vr_dct_runner.nextthink = time + 0.1;

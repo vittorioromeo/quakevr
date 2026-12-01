@@ -543,7 +543,7 @@ void VR_FlatGrenade_PutBack ()
 		return;
 	}
 	// VR_Hand_Release(self, h, "stow");
-	qc::VR_Hand_Release(G->self, h, Str (QSTR(57466, "stow")));
+	qc::VR_Hand_Release(G->self, h, QSTRS(57466, "stow"));
 	// g.carry_player = world;
 	Ent (g_).set (&qfields::carry_player, G->world);
 	// VR_HandGrenade_AmmoBack(self, g);
@@ -551,11 +551,11 @@ void VR_FlatGrenade_PutBack ()
 	// VR_HandGrenade_AmmoChanged(self);
 	qc::VR_HandGrenade_AmmoChanged(G->self);
 	// sound(self, VRGetHandChannel(h), "vr/grenade_pouch.wav", 0.6, ATTN_NORM);
-	qc::sound(G->self, (G->FL_CLIENT_ * (h != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (h == G->cVR_OffHand)), Str (QSTR(54680, "vr/grenade_pouch.wav")), 0.600000024f, G->TRUE_);
+	qc::sound(G->self, (G->FL_CLIENT_ * (h != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (h == G->cVR_OffHand)), QSTRS(54680, "vr/grenade_pouch.wav"), 0.600000024f, G->TRUE_);
 	// remove(g);
 	bi::remove (Ent (g_));
 	// VR_FlatGrenade_Cancel("put back in the pouch");
-	qc::VR_FlatGrenade_Cancel(Str (QSTR(57343, "put back in the pouch")));
+	qc::VR_FlatGrenade_Cancel(QSTRS(57343, "put back in the pouch"));
 	// };
 }
 
@@ -577,7 +577,7 @@ float VR_HandGrenade_StowSlot (float xHand)
 	if (t0 && t1)
 	{
 		// VR_FlatGrenade_Cancel("the trip to the pouch called off: a pick of the weapon wheel or the holster menu");
-		qc::VR_FlatGrenade_Cancel(Str (QSTR(57467, "the trip to the pouch called off: a pick of the weapon wheel...")));
+		qc::VR_FlatGrenade_Cancel(QSTRS(57467, "the trip to the pouch called off: a pick of the weapon wheel..."));
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -621,7 +621,7 @@ float VR_HandGrenade_StowSlot (float xHand)
 		// sprint(self, why);
 		qc::sprint(G->self, Str (why));
 		// sound(self, VRGetHandChannel(xHand), "vr/pack_full.wav", 0.7, ATTN_NORM);
-		qc::sound(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), Str (QSTR(54265, "vr/pack_full.wav")), 0.699999988f, G->TRUE_);
+		qc::sound(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTRS(54265, "vr/pack_full.wav"), 0.699999988f, G->TRUE_);
 		// VR_HandGrenade_Haptic(self, xHand, 0.12, 30, 0.8);
 		qc::VR_HandGrenade_Haptic(G->self, xHand, 0.119999997f, 30.0f, 0.800000012f);
 		// dprint(sprintf("grenade: hand %g: not put back (%s)\n", xHand, g.vr_hgren_armed ? "armed" : "the pouch is full"));
@@ -640,7 +640,7 @@ float VR_HandGrenade_StowSlot (float xHand)
 	// float flat = VR_FlatPlay(self);
 	flat = qc::VR_FlatPlay(G->self);
 	// VR_Hand_Release(self, xHand, "stow");
-	qc::VR_Hand_Release(G->self, xHand, Str (QSTR(57466, "stow")));
+	qc::VR_Hand_Release(G->self, xHand, QSTRS(57466, "stow"));
 	// g.carry_player = world;
 	Ent (g_).set (&qfields::carry_player, G->world);
 	// VR_HandGrenade_AmmoBack(self, g);
@@ -650,7 +650,7 @@ float VR_HandGrenade_StowSlot (float xHand)
 	// VR_Carry_HoldGiven(self, xHand, world);
 	qc::VR_Carry_HoldGiven(G->self, xHand, G->world);
 	// sound(self, VRGetHandChannel(xHand), "vr/grenade_pouch.wav", 0.6, ATTN_NORM);
-	qc::sound(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), Str (QSTR(54680, "vr/grenade_pouch.wav")), 0.600000024f, G->TRUE_);
+	qc::sound(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTRS(54680, "vr/grenade_pouch.wav"), 0.600000024f, G->TRUE_);
 	// VR_HandGrenade_Haptic(self, xHand, 0.08, 90, 0.6);
 	qc::VR_HandGrenade_Haptic(G->self, xHand, 0.0799999982f, 90.0f, 0.600000024f);
 	// if(!flat)
@@ -695,7 +695,7 @@ float VR_HandGrenade_StowSlot (float xHand)
 	if (t6 && t7)
 	{
 		// VR_FlatGrenade_Cancel("put back in the pouch by a pick");
-		qc::VR_FlatGrenade_Cancel(Str (QSTR(57474, "put back in the pouch by a pick")));
+		qc::VR_FlatGrenade_Cancel(QSTRS(57474, "put back in the pouch by a pick"));
 	}
 	// return TRUE;
 	return G->TRUE_;
@@ -766,7 +766,7 @@ void VR_FlatGrenade_Key ()
 	if (self->ammo_rockets < 1.0f)
 	{
 		// sprint(self, "No rockets for a grenade.\n");
-		qc::sprint(G->self, Str (QSTR(57476, "No rockets for a grenade.\n")));
+		qc::sprint(G->self, QSTRS(57476, "No rockets for a grenade.\n"));
 		// dprint("flat grenade: G: the pouch is empty (no rockets)\n");
 		bi::dprint (QSTRS(57477, "flat grenade: G: the pouch is empty (no rockets)\n"));
 		// return;
@@ -925,7 +925,7 @@ void VR_Wheel_GrenadeSlot (float xHand, float xMulti)
 	if (I(OFS_RETURN) != G->world.ofs ())
 	{
 		// sprint(self, "That hand carries something: drop it first.\n");
-		qc::sprint(G->self, Str (QSTR(57334, "That hand carries something: drop it first.\n")));
+		qc::sprint(G->self, QSTRS(57334, "That hand carries something: drop it first.\n"));
 		// dprint(sprintf("weapon wheel: hand %g, %s: the hand carries something\n", xHand, kind));
 		bi::dprint (bi::sprintf (QSTRS(57489, "weapon wheel: hand %g, %s: the hand carries something\n"), xHand, kind));
 		// return;
@@ -1241,7 +1241,7 @@ void VR_FlatGrenade_Throw (float xHand, Ent g_, float xHeld)
 	// vector dir = vr_flatthrow_dir;
 	dir = G->vr_flatthrow_dir;
 	// VR_Hand_Release(self, xHand, "throw");
-	qc::VR_Hand_Release(G->self, xHand, Str (QSTR(54258, "throw")));
+	qc::VR_Hand_Release(G->self, xHand, QSTRS(54258, "throw"));
 	// setorigin(g, start);
 	bi::setorigin (g_, start);
 	// VR_Carry_Loose(g);
@@ -1678,7 +1678,7 @@ void VR_FlatGrenade_FrameSlot ()
 		if (!QI(t0))
 		{
 			// VR_FlatGrenade_Cancel("the hand took something else");
-			qc::VR_FlatGrenade_Cancel(Str (QSTR(57507, "the hand took something else")));
+			qc::VR_FlatGrenade_Cancel(QSTRS(57507, "the hand took something else"));
 			// return;
 			return;
 		}
@@ -1690,7 +1690,7 @@ void VR_FlatGrenade_FrameSlot ()
 		if (taken == G->world.ofs () || !E(taken)->vr_hgren)
 		{
 			// VR_FlatGrenade_Cancel("no grenade came out of the pouch");
-			qc::VR_FlatGrenade_Cancel(Str (QSTR(57508, "no grenade came out of the pouch")));
+			qc::VR_FlatGrenade_Cancel(QSTRS(57508, "no grenade came out of the pouch"));
 			// return;
 			return;
 		}
@@ -1786,7 +1786,7 @@ void VR_FlatGrenade_FrameSlot ()
 	if (g_ == G->world.ofs () || qc::VR_Carry_Held(G->self, h) != g_)
 	{
 		// VR_FlatGrenade_Cancel("the grenade left the hand");
-		qc::VR_FlatGrenade_Cancel(Str (QSTR(57512, "the grenade left the hand")));
+		qc::VR_FlatGrenade_Cancel(QSTRS(57512, "the grenade left the hand"));
 		// return;
 		return;
 	}
@@ -1817,7 +1817,7 @@ void VR_FlatGrenade_FrameSlot ()
 		if (pressed != 0.0f)
 		{
 			// VR_HandGrenade_Arm(g, h, "flat: the fire button");
-			qc::VR_HandGrenade_Arm(Ent (g_), h, Str (QSTR(57513, "flat: the fire button")));
+			qc::VR_HandGrenade_Arm(Ent (g_), h, QSTRS(57513, "flat: the fire button"));
 			// VR_FlatGrenade_Set(cvar_hget(cvarh_vr_flat_grenade_arm_mode) == 0 ? VR_FLATGREN_WIND : VR_FLATGREN_ARMED);
 			t8 = qbi::cvar_hget(G->cvarh_vr_flat_grenade_arm_mode) == 0.0f;
 			if (QI(t8))
@@ -2490,7 +2490,7 @@ void VR_FlatThrow_Drop ()
 			dropped = g_;
 		}
 		// VR_FlatGrenade_Cancel("dropped");
-		qc::VR_FlatGrenade_Cancel(Str (QSTR(57357, "dropped")));
+		qc::VR_FlatGrenade_Cancel(QSTRS(57357, "dropped"));
 		// else if(kind == 2)
 	}
 	else if (kind == 2.0f)

@@ -484,7 +484,7 @@ void VR_LMTest_Start ()
 	float i;
 	int names;
 	// VR_Test_BeginFlags("loadmodels", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(Str (QSTR(70879, "loadmodels")), G->TRUE_);
+	qc::VR_Test_BeginFlags(QSTRS(70879, "loadmodels"), G->TRUE_);
 	// vr_lm_n = VR_LMTest_Count();
 	G->vr_lm_n = qc::VR_LMTest_Count();
 	// string names = "";
@@ -509,7 +509,7 @@ void VR_LMTest_Start ()
 	if (G->vr_lm_n < 8.0f)
 	{
 		// VR_Test_Check(FALSE, "fewer weapons than slots");
-		qc::VR_Test_Check(G->cVR_OffHand, Str (QSTR(70881, "fewer weapons than slots")));
+		qc::VR_Test_Check(G->cVR_OffHand, QSTRS(70881, "fewer weapons than slots"));
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
 		// return;

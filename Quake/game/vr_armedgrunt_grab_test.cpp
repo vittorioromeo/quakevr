@@ -1335,7 +1335,7 @@ void VR_AGGT_Run ()
 	if (E(g_)->vr_ag_tug_pl)
 	{
 		// VR_AG_TugEnd(g, FALSE, "test");
-		qc::VR_AG_TugEnd(Ent (g_), G->cVR_OffHand, Str (QSTR(54850, "test")));
+		qc::VR_AG_TugEnd(Ent (g_), G->cVR_OffHand, QSTRS(54850, "test"));
 	}
 	// localcmd("-grabmain\n");
 	bi::localcmd (QSTRS(59186, "-grabmain\n"));
@@ -1430,7 +1430,7 @@ void VR_AGGT_Dual68 ()
 			if (G->time > (G->vr_aggt_t0 + 6.0f))
 			{
 				// VR_AGT_Check("dual tug: it never stood ready:", FALSE);
-				qc::VR_AGT_Check(Str (QSTR(73447, "dual tug: it never stood ready:")), G->cVR_OffHand);
+				qc::VR_AGT_Check(QSTRS(73447, "dual tug: it never stood ready:"), G->cVR_OffHand);
 				// vr_agt_step = 9;
 				G->vr_agt_step = 9.0f;
 			}
@@ -1812,7 +1812,7 @@ void VR_AGGT_Saw69 ()
 		if (c == 1.0f)
 		{
 			// VR_AG_Disarm(g, g.origin - p.origin, 120, "the test's blow");
-			qc::VR_AG_Disarm(Ent (g_), E(g_)->origin - E(p)->origin, 120.0f, Str (QSTR(73455, "the test's blow")));
+			qc::VR_AG_Disarm(Ent (g_), E(g_)->origin - E(p)->origin, 120.0f, QSTRS(73455, "the test's blow"));
 			// else
 			// T_Damage(g, p, p, g.health + 1); // (not gibbed: its gibs flew into the next one's weapon and disarmed it)
 		}
@@ -2094,7 +2094,7 @@ void VR_AGGT_Hold69 ()
 			{
 				ternary = 2.0f;
 			}
-			r = qc::VR_KdTrig_Bump(G->FL_CLIENT_, Ent (g_), Ent (p), t1, back, ternary, Str (QSTR(73467, "the test's charge")));
+			r = qc::VR_KdTrig_Bump(G->FL_CLIENT_, Ent (g_), Ent (p), t1, back, ternary, QSTRS(73467, "the test's charge"));
 			// VR_AGT_Print(sprintf("holdon %s: begun (%g), down %g", VR_AGGT_Name69(c), r, g.vr_knockdown));
 		}
 		I(OFS_RETURN) = qc::VR_AGGT_Name69(c);

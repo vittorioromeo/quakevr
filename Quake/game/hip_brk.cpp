@@ -100,7 +100,7 @@ void trigger_damagethreshold ()
 	// self.angles = '0 0 0';
 	self.set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.classname = "damagethreshold";
-	self.set (&qfields::classname, game::Str (QSTR(62090, "damagethreshold")));
+	self.set (&qfields::classname, QSTRS(62090, "damagethreshold"));
 	// self.solid = SOLID_BSP;
 	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_PUSH;
@@ -150,7 +150,7 @@ void func_breakawaywall ()
 	// self.angles = '0 0 0';
 	self.set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.classname = "breakaway";
-	self.set (&qfields::classname, game::Str (QSTR(62091, "breakaway")));
+	self.set (&qfields::classname, QSTRS(62091, "breakaway"));
 	// self.solid = SOLID_BSP;
 	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_PUSH;
@@ -199,11 +199,11 @@ void func_breakablewallwithrubble ()
 	const FnFrame frame (fnum::func_breakablewallwithrubble);
 	const Ent self = game::self ();
 	// precache_model(VR_ModelOr("progs/rubble1.mdl", "progs/vr_rock1.mdl"));
-	bi::precache_model (Str (QI (QF(qc::VR_ModelOr(Str (QSTR(62092, "progs/rubble1.mdl")), Str (QSTR(53712, "progs/vr_rock1.mdl")))))));
+	bi::precache_model (Str (QI (QF(qc::VR_ModelOr(QSTRS(62092, "progs/rubble1.mdl"), QSTRS(53712, "progs/vr_rock1.mdl"))))));
 	// precache_model(VR_ModelOr("progs/rubble2.mdl", "progs/vr_rock2.mdl"));
-	bi::precache_model (Str (QI (QF(qc::VR_ModelOr(Str (QSTR(62093, "progs/rubble2.mdl")), Str (QSTR(53713, "progs/vr_rock2.mdl")))))));
+	bi::precache_model (Str (QI (QF(qc::VR_ModelOr(QSTRS(62093, "progs/rubble2.mdl"), QSTRS(53713, "progs/vr_rock2.mdl"))))));
 	// precache_model(VR_ModelOr("progs/rubble3.mdl", "progs/vr_rock3.mdl"));
-	bi::precache_model (Str (QI (QF(qc::VR_ModelOr(Str (QSTR(62094, "progs/rubble3.mdl")), Str (QSTR(53714, "progs/vr_rock3.mdl")))))));
+	bi::precache_model (Str (QI (QF(qc::VR_ModelOr(QSTRS(62094, "progs/rubble3.mdl"), QSTRS(53714, "progs/vr_rock3.mdl"))))));
 	// precache_sound("zombie/z_hit.wav");
 	bi::precache_sound (QSTRS(55623, "zombie/z_hit.wav"));
 	// self.mangle = self.angles;
@@ -211,7 +211,7 @@ void func_breakablewallwithrubble ()
 	// self.angles = '0 0 0';
 	self.set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.classname = "breakablewallwithrubble";
-	self.set (&qfields::classname, game::Str (QSTR(54300, "breakablewallwithrubble")));
+	self.set (&qfields::classname, QSTRS(54300, "breakablewallwithrubble"));
 	// self.solid = SOLID_BSP;
 	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_NONE;

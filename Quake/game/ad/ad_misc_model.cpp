@@ -142,7 +142,7 @@ void ad_misc_model_findtarget ()
 		// if (self.goalentity.ad_classtype != ad_CT_PATHCORNER) self.target = "";
 		if (E(self->goalentity)->ad_classtype != G->ad_PARTICLE_STYLE_BLASTBELT)
 		{
-			self.set (&qfields::target, game::Str (QSTR(53425, "")));
+			self.set (&qfields::target, QSTRS(53425, ""));
 			// else {
 			// self.dest1 = self.goalentity.origin - self.origin;
 		}
@@ -1012,17 +1012,17 @@ void ad_misc_model ()
 	if (E(G->self)->ad_locksounds == 1.0f)
 	{
 		// self.noise1 = "misc/laseron.wav";
-		game::self ().set (&qfields::noise1, game::Str (QSTR(68377, "misc/laseron.wav")));
+		game::self ().set (&qfields::noise1, QSTRS(68377, "misc/laseron.wav"));
 		// self.noise2 = "misc/laseroff.wav";
-		game::self ().set (&qfields::noise2, game::Str (QSTR(68376, "misc/laseroff.wav")));
+		game::self ().set (&qfields::noise2, QSTRS(68376, "misc/laseroff.wav"));
 		// else if (self.ad_locksounds == 2) {
 	}
 	else if (E(G->self)->ad_locksounds == 2.0f)
 	{
 		// self.noise1 = "ambience/power_on.wav";
-		game::self ().set (&qfields::noise1, game::Str (QSTR(68378, "ambience/power_on.wav")));
+		game::self ().set (&qfields::noise1, QSTRS(68378, "ambience/power_on.wav"));
 		// self.noise2 = "ambience/power_off.wav";
-		game::self ().set (&qfields::noise2, game::Str (QSTR(68379, "ambience/power_off.wav")));
+		game::self ().set (&qfields::noise2, QSTRS(68379, "ambience/power_off.wav"));
 	}
 	// if (self.noise1 != "") precache_sound(self.noise1);
 	if (QI(QCPP_SNE(E(G->self)->noise1, QSTR(53425, ""))))

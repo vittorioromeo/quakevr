@@ -179,7 +179,7 @@ void VR_PPT_Hit (Ent p, glm::vec3 at, float dmg)
 	// entity inf = spawn();
 	inf = bi::spawn ().ofs ();
 	// inf.classname = "vr_ppt_inflictor";
-	Ent (inf).set (&qfields::classname, game::Str (QSTR(59524, "vr_ppt_inflictor")));
+	Ent (inf).set (&qfields::classname, QSTRS(59524, "vr_ppt_inflictor"));
 	// setorigin(inf, at);
 	bi::setorigin (Ent (inf), at);
 	// p.health = 10000;
@@ -314,7 +314,7 @@ void VR_PPT_Counts (Ent p)
 		pct = pct + 0.0500000007f;
 	}
 	// VR_Test_Check(same, "a damaged red, yellow and green lose pieces at the same pace");
-	qc::VR_Test_Check(same, Str (QSTR(59532, "a damaged red, yellow and green lose pieces at the same pace")));
+	qc::VR_Test_Check(same, QSTRS(59532, "a damaged red, yellow and green lose pieces at the same pace"));
 	// VR_PPT_CleanDebris();
 	qc::VR_PPT_CleanDebris();
 	// };
@@ -365,9 +365,9 @@ void VR_PPT_Hits (Ent p)
 	bi::sprintf (QSTRS(59533, "a hit from the left: one piece, on the left (piece %g, armou..."), i, E(p)->armorvalue);
 	qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 	// VR_Test_Check(vr_pp_cracks == cracks + 1, "... its crack");
-	qc::VR_Test_Check(float(G->vr_pp_cracks == (cracks + 1.0f)), Str (QSTR(59534, "... its crack")));
+	qc::VR_Test_Check(float(G->vr_pp_cracks == (cracks + 1.0f)), QSTRS(59534, "... its crack"));
 	// VR_Test_Check(vr_pp_pulses > pulses, "... a pulse in the hands");
-	qc::VR_Test_Check(float(G->vr_pp_pulses > pulses), Str (QSTR(59535, "... a pulse in the hands")));
+	qc::VR_Test_Check(float(G->vr_pp_pulses > pulses), QSTRS(59535, "... a pulse in the hands"));
 	// float halves = cvar_hget(cvarh_vr_agarmor_split) ? 2 : 1;
 	t0 = qbi::cvar_hget(G->cvarh_vr_agarmor_split) != 0.0f;
 	if (QI(t0))
@@ -428,7 +428,7 @@ void VR_PPT_Hits (Ent p)
 			// VR_PP_Shed(p, sp, 2, FALSE);
 			qc::VR_PP_Shed(p, sp, 2.0f, G->cVR_OffHand);
 			// VR_ART_SplitCheckBy(VR_Test_Check, "your plates", "progs/vrbody.mdl", sp);
-			qc::VR_ART_SplitCheckBy(G->VR_Test_Check, Str (QSTR(59538, "your plates")), Str (QSTR(57956, "progs/vrbody.mdl")), sp);
+			qc::VR_ART_SplitCheckBy(G->VR_Test_Check, QSTRS(59538, "your plates"), QSTRS(57956, "progs/vrbody.mdl"), sp);
 		}
 		// }
 		sp = sp + 1.0f;
@@ -442,7 +442,7 @@ void VR_PPT_Hits (Ent p)
 	// VR_PP_Shed(p, 0, 2, FALSE);
 	qc::VR_PP_Shed(p, 0.0f, 2.0f, G->cVR_OffHand);
 	// VR_ART_SplitCheckBy(VR_Test_Check, "your plates, vr_agarmor_split 0", "progs/vrbody.mdl", 0);
-	qc::VR_ART_SplitCheckBy(G->VR_Test_Check, Str (QSTR(59539, "your plates, vr_agarmor_split 0")), Str (QSTR(57956, "progs/vrbody.mdl")), 0.0f);
+	qc::VR_ART_SplitCheckBy(G->VR_Test_Check, QSTRS(59539, "your plates, vr_agarmor_split 0"), QSTRS(57956, "progs/vrbody.mdl"), 0.0f);
 	// cvar_set("vr_agarmor_split", ftos(split0));
 	bi::cvar_set (QSTRS(51209, "vr_agarmor_split"), Str (QI (bi::ftos (split0).bits ())));
 	// VR_PPT_Set(p, 1, 100);
@@ -510,7 +510,7 @@ void VR_PPT_Hits (Ent p)
 	}
 	// }
 	// VR_Test_Check(ok, "hit down to nothing: the cuirass on while any armour's left");
-	qc::VR_Test_Check(ok, Str (QSTR(59542, "hit down to nothing: the cuirass on while any armour's left")));
+	qc::VR_Test_Check(ok, QSTRS(59542, "hit down to nothing: the cuirass on while any armour's left"));
 	// VR_Test_Check(p.vr_pp_mask == 0 && vr_pp_last_pop == 0, sprintf("... and gone last (mask %g, last piece %g)", p.vr_pp_mask, vr_pp_last_pop));
 	t0 = (E(p)->vr_pp_mask == 0.0f) && (G->vr_pp_last_pop == 0.0f);
 	bi::sprintf (QSTRS(59543, "... and gone last (mask %g, last piece %g)"), E(p)->vr_pp_mask, G->vr_pp_last_pop);
@@ -718,7 +718,7 @@ void VR_PPT_Pick (Ent p, float which)
 	}
 	Ent (it).set (&qfields::classname, game::Str (ternary));
 	// it.model = "pp";
-	Ent (it).set (&qfields::model, game::Str (QSTR(59547, "pp")));
+	Ent (it).set (&qfields::model, QSTRS(59547, "pp"));
 	// entity oldself = self;
 	oldself = G->self.ofs ();
 	// entity oldother = other;
@@ -937,7 +937,7 @@ void VR_PPT_Main (Ent p)
 			// VR_Test_Check(VR_PPT_Client(p, 14) > vr_ppt_begun, "... a morph begun");
 		}
 		F(OFS_RETURN) = qc::VR_PPT_Client(p, 14.0f);
-		qc::VR_Test_Check(float(F(OFS_RETURN) > G->vr_ppt_begun), Str (QSTR(59554, "... a morph begun")));
+		qc::VR_Test_Check(float(F(OFS_RETURN) > G->vr_ppt_begun), QSTRS(59554, "... a morph begun"));
 		// VR_PPT_To(13, 0);
 		qc::VR_PPT_To(13.0f, 0.0f);
 		// };
@@ -959,7 +959,7 @@ void VR_PPT_Main (Ent p)
 			if (!(G->vr_ppt_frames == 10.0f)) goto s297960;
 			// VR_Test_Check((VR_PPT_Client(p, 10) & now) == 0, "... a piece coming in not drawn whole meanwhile");
 			t0 = (float)((int)qc::VR_PPT_Client(p, 10.0f) & (int)now);
-			qc::VR_Test_Check(float(t0 == 0.0f), Str (QSTR(59555, "... a piece coming in not drawn whole meanwhile")));
+			qc::VR_Test_Check(float(t0 == 0.0f), QSTRS(59555, "... a piece coming in not drawn whole meanwhile"));
 			// else
 			goto s297960;
 		}
@@ -977,7 +977,7 @@ void VR_PPT_Main (Ent p)
 		bi::sprintf (QSTRS(59556, "... over time, not a frame: %g frames, %g s (of %g), progres..."), G->vr_ppt_frames, took, expect, G->vr_ppt_prog0, G->vr_ppt_prog);
 		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// VR_Test_Check(vr_ppt_prog > vr_ppt_prog0 + 500, "... its progress climbing");
-		qc::VR_Test_Check(float(G->vr_ppt_prog > (G->vr_ppt_prog0 + 500.0f)), Str (QSTR(59557, "... its progress climbing")));
+		qc::VR_Test_Check(float(G->vr_ppt_prog > (G->vr_ppt_prog0 + 500.0f)), QSTRS(59557, "... its progress climbing"));
 		// VR_Test_Check(VR_PPT_Client(p, 10) == p.vr_pp_mask && VR_PPT_Client(p, 12) == 0, sprintf("... then settled (%g, want %g)", VR_PPT_Client(p, 10), p.vr_pp_mask));
 		F(OFS_RETURN) = qc::VR_PPT_Client(p, 10.0f);
 		t0 = F(OFS_RETURN) == E(p)->vr_pp_mask;
@@ -1076,7 +1076,7 @@ void VR_PPT_Main (Ent p)
 		bi::sprintf (QSTRS(59561, "from the eyes (%s): the helmet worn, not drawn (drawn %g)"), ternary_77512, eyes);
 		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// VR_Test_Check(VR_PPT_Client(p, 16) == 0, "... nothing drawn with the head");
-		qc::VR_Test_Check(float(qc::VR_PPT_Client(p, 16.0f) == 0.0f), Str (QSTR(59563, "... nothing drawn with the head")));
+		qc::VR_Test_Check(float(qc::VR_PPT_Client(p, 16.0f) == 0.0f), QSTRS(59563, "... nothing drawn with the head"));
 		// if(p.vr_flatscreen)
 		if (E(p)->vr_flatscreen != 0.0f)
 		{
@@ -1371,7 +1371,7 @@ float VR_PPT_Halves (Ent p, Str base, float back)
 					// entity h = spawn();
 					h = bi::spawn ().ofs ();
 					// h.classname = "vr_ppt_half";
-					Ent (h).set (&qfields::classname, game::Str (QSTR(59572, "vr_ppt_half")));
+					Ent (h).set (&qfields::classname, QSTRS(59572, "vr_ppt_half"));
 					// setmodel(h, m);
 					bi::setmodel (Ent (h), Str (m));
 					// h.skin = 1;
@@ -2262,7 +2262,7 @@ void VR_PP_TestFrame ()
 		if (ask == 1.0f)
 		{
 			// VR_Test_BeginFlags("pptest", VR_TEST_LOUD);
-			qc::VR_Test_BeginFlags(Str (QSTR(59606, "pptest")), G->TRUE_);
+			qc::VR_Test_BeginFlags(QSTRS(59606, "pptest"), G->TRUE_);
 			// vr_ppt_on = 1;
 			G->vr_ppt_on = 1.0f;
 			// vr_ppt_god = p.flags & FL_GODMODE;
@@ -2295,7 +2295,7 @@ void VR_PP_TestFrame ()
 		if (ask == 2.0f)
 		{
 			// VR_Test_BeginFlags("ppsave", VR_TEST_LOUD);
-			qc::VR_Test_BeginFlags(Str (QSTR(59608, "ppsave")), G->TRUE_);
+			qc::VR_Test_BeginFlags(QSTRS(59608, "ppsave"), G->TRUE_);
 			// VR_PPT_Crooked(p);
 			qc::VR_PPT_Crooked(Ent (p));
 			// p.vr_pp_type = 3;
@@ -2333,7 +2333,7 @@ void VR_PP_TestFrame ()
 		if (ask == 3.0f)
 		{
 			// VR_Test_BeginFlags("pplevel", VR_TEST_LOUD);
-			qc::VR_Test_BeginFlags(Str (QSTR(59613, "pplevel")), G->TRUE_);
+			qc::VR_Test_BeginFlags(QSTRS(59613, "pplevel"), G->TRUE_);
 			// VR_PPT_Crooked(p);
 			qc::VR_PPT_Crooked(Ent (p));
 			// cvar_set("scratch1", ftos(vr_ppt_mask));
@@ -2349,7 +2349,7 @@ void VR_PP_TestFrame ()
 		if (ask == 30.0f)
 		{
 			// VR_Test_BeginFlags("pplevel", VR_TEST_LOUD);
-			qc::VR_Test_BeginFlags(Str (QSTR(59613, "pplevel")), G->TRUE_);
+			qc::VR_Test_BeginFlags(QSTRS(59613, "pplevel"), G->TRUE_);
 			// vr_ppt_on = 30;
 			G->vr_ppt_on = 30.0f;
 			// VR_PPT_To(0, 3);

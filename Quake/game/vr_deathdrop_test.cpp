@@ -486,13 +486,13 @@ void VR_DeathDropTest_Run ()
 	// entity pl = self;
 	pl = G->self.ofs ();
 	// VR_Test_BeginFlags("deathdrops", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(game::Str (QSTR(64276, "deathdrops")), G->TRUE_);
+	qc::VR_Test_BeginFlags(QSTRS(64276, "deathdrops"), G->TRUE_);
 	// VR_Test_Check(deathmatch || coop, "deathmatch or coop (a death drops the weapons)");
-	qc::VR_Test_Check(float(G->deathmatch || G->coop), game::Str (QSTR(64277, "deathmatch or coop (a death drops the weapons)")));
+	qc::VR_Test_Check(float(G->deathmatch || G->coop), QSTRS(64277, "deathmatch or coop (a death drops the weapons)"));
 	// float f = ClientNextAvailable();
 	f = qc::ClientNextAvailable();
 	// VR_Test_Check(f != -1, "a client slot free for a bot (maxplayers 2 or more)");
-	qc::VR_Test_Check(float(f != -1.0f), game::Str (QSTR(64256, "a client slot free for a bot (maxplayers 2 or more)")));
+	qc::VR_Test_Check(float(f != -1.0f), QSTRS(64256, "a client slot free for a bot (maxplayers 2 or more)"));
 	// if(f != -1)
 	if (f != -1.0f)
 	{
@@ -501,10 +501,10 @@ void VR_DeathDropTest_Run ()
 		// entity bot = GetClientEntity(f);
 		bot = qc::GetClientEntity(f);
 		// VR_DDT_KillAndCheck(bot, "the bot");
-		qc::VR_DDT_KillAndCheck(Ent (bot), game::Str (QSTR(64278, "the bot")));
+		qc::VR_DDT_KillAndCheck(Ent (bot), QSTRS(64278, "the bot"));
 	}
 	// VR_DDT_KillAndCheck(pl, "the player");
-	qc::VR_DDT_KillAndCheck(Ent (pl), game::Str (QSTR(64279, "the player")));
+	qc::VR_DDT_KillAndCheck(Ent (pl), QSTRS(64279, "the player"));
 	// self = pl;
 	G->self = Ent (pl);
 	// VR_Test_Verdict();

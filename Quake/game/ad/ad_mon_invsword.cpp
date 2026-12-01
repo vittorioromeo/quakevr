@@ -89,26 +89,26 @@ void ad_invsword_sword_sound ()
 	// if (self.lip < 0.25) sound (self, ad_CHAN_WEAPON, "weapons/sword1a.wav", 1, ad_ATTN_NORM);
 	if (self->lip < 0.25f)
 	{
-		qc::sound(G->self, G->TRUE_, Str (QSTR(68693, "weapons/sword1a.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, QSTRS(68693, "weapons/sword1a.wav"), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// else if (self.lip < 0.5) sound (self, ad_CHAN_WEAPON, "weapons/sword2a.wav", 1, ad_ATTN_NORM);
 	if (self->lip < 0.5f)
 	{
-		qc::sound(G->self, G->TRUE_, Str (QSTR(68716, "weapons/sword2a.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, QSTRS(68716, "weapons/sword2a.wav"), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// else if (self.lip < 0.75) sound (self, ad_CHAN_WEAPON, "weapons/sword1b.wav", 1, ad_ATTN_NORM);
 	if (self->lip < 0.75f)
 	{
-		qc::sound(G->self, G->TRUE_, Str (QSTR(68694, "weapons/sword1b.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, QSTRS(68694, "weapons/sword1b.wav"), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// else sound (self, ad_CHAN_WEAPON, "weapons/sword2b.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, Str (QSTR(68717, "weapons/sword2b.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(68717, "weapons/sword2b.wav"), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -640,7 +640,7 @@ void ad_monster_sword ()
 		return;
 	}
 	// self.mdl = "progs/mon_sword.mdl";
-	self.set (&qfields::mdl, game::Str (QSTR(69234, "progs/mon_sword.mdl")));
+	self.set (&qfields::mdl, QSTRS(69234, "progs/mon_sword.mdl"));
 	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);
 	// self.ad_gib1sound = ad_GIB_IMPACT_METALA;
@@ -649,20 +649,20 @@ void ad_monster_sword ()
 	t0 = qbi::random() < 0.5f;
 	if (QI(t0))
 	{
-		self.set (&qfields::ad_gib2mdl, game::Str (QSTR(53425, "")));
+		self.set (&qfields::ad_gib2mdl, QSTRS(53425, ""));
 	}
 	// if (random() < 0.5) self.ad_gib3mdl = "";
 	t0 = qbi::random() < 0.5f;
 	if (QI(t0))
 	{
-		self.set (&qfields::ad_gib3mdl, game::Str (QSTR(53425, "")));
+		self.set (&qfields::ad_gib3mdl, QSTRS(53425, ""));
 	}
 	// self.ad_idle_sound = ad_SOUND_EMPTY;
 	self.set (&qfields::ad_idle_sound, game::Str (G->ad_SOUND_EMPTY));
 	// precache_sound (self.ad_idle_sound);
 	bi::precache_sound (self->ad_idle_sound);
 	// self.ad_sight_sound = "knight/ksight.wav";
-	self.set (&qfields::ad_sight_sound, game::Str (QSTR(53629, "knight/ksight.wav")));
+	self.set (&qfields::ad_sight_sound, QSTRS(53629, "knight/ksight.wav"));
 	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (self->ad_sight_sound);
 	// self.ad_pain_sound = ad_SOUND_IMP_METAL2;
@@ -714,7 +714,7 @@ void ad_monster_sword ()
 	// self.ad_steptype = ad_FS_FLYING;   // Where's the tiny swordfeet!
 	self.set (&qfields::ad_steptype, G->MOVETYPE_BOUNCE_);
 	// self.ad_deathstring = " was slit open by a Phantom Swordsman\n";
-	self.set (&qfields::ad_deathstring, game::Str (QSTR(56604, " was slit open by a Phantom Swordsman\n")));
+	self.set (&qfields::ad_deathstring, QSTRS(56604, " was slit open by a Phantom Swordsman\n"));
 	// if (self.delay <= 0) self.delay = 0.1;
 	if (self->delay <= 0.0f)
 	{

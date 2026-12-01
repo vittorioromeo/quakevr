@@ -1066,7 +1066,7 @@ void VR_AGPC_Frame ()
 			if (G->vr_agpc_wait > 30.0f)
 			{
 				// VR_AGT_Check("agcat key: the Pistol Aim key never set (timed out)", FALSE);
-				qc::VR_AGT_Check(Str (QSTR(75190, "agcat key: the Pistol Aim key never set (timed out)")), G->cVR_OffHand);
+				qc::VR_AGT_Check(QSTRS(75190, "agcat key: the Pistol Aim key never set (timed out)"), G->cVR_OffHand);
 				// vr_agpc_step = 3;
 				G->vr_agpc_step = 3.0f;
 			}

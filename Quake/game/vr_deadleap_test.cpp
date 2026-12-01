@@ -231,7 +231,7 @@ void VR_DL_Next ()
 	if (G->dl_ask == 21.0f)
 	{
 		// self.classname = "monster_dog";
-		game::self ().set (&qfields::classname, game::Str (QSTR(53519, "monster_dog")));
+		game::self ().set (&qfields::classname, QSTRS(53519, "monster_dog"));
 		// monster_dog();
 		qc::monster_dog();
 		// else if(dl_ask == 22)
@@ -239,7 +239,7 @@ void VR_DL_Next ()
 	else if (G->dl_ask == 22.0f)
 	{
 		// self.classname = "monster_tarbaby";
-		game::self ().set (&qfields::classname, game::Str (QSTR(53521, "monster_tarbaby")));
+		game::self ().set (&qfields::classname, QSTRS(53521, "monster_tarbaby"));
 		// monster_tarbaby();
 		qc::monster_tarbaby();
 		// else
@@ -247,7 +247,7 @@ void VR_DL_Next ()
 	}
 	else
 	{
-		game::self ().set (&qfields::classname, game::Str (QSTR(53520, "monster_demon1")));
+		game::self ().set (&qfields::classname, QSTRS(53520, "monster_demon1"));
 		// monster_demon1();
 		qc::monster_demon1();
 		// dl_m = self;
@@ -343,7 +343,7 @@ void VR_DL_DoKill ()
 		// dl_prey = spawn();
 		G->dl_prey = Ent (bi::spawn ().ofs ());
 		// dl_prey.classname = "vr_dl_prey";
-		G->dl_prey.set (&qfields::classname, game::Str (QSTR(70935, "vr_dl_prey")));
+		G->dl_prey.set (&qfields::classname, QSTRS(70935, "vr_dl_prey"));
 		// dl_prey.takedamage = DAMAGE_YES;
 		G->dl_prey.set (&qfields::takedamage, G->TRUE_);
 		// dl_prey.health = 1;
@@ -389,7 +389,7 @@ void VR_DL_DoKill ()
 		// dl_prey = spawn();
 		G->dl_prey = Ent (bi::spawn ().ofs ());
 		// dl_prey.classname = "vr_dl_thrown";
-		G->dl_prey.set (&qfields::classname, game::Str (QSTR(70939, "vr_dl_thrown")));
+		G->dl_prey.set (&qfields::classname, QSTRS(70939, "vr_dl_thrown"));
 		// dl_prey.solid = SOLID_NOT;
 		G->dl_prey.set (&qfields::solid, 0.0f);
 		// VR_DL_Kill(dl_prey, FALSE);
@@ -691,7 +691,7 @@ void VR_DeadLeap_Start (float xAsk)
 	// dl_scene = 0;
 	G->dl_scene = 0.0f;
 	// VR_Test_BeginFlags("deadleap", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(game::Str (QSTR(70945, "deadleap")), G->TRUE_);
+	qc::VR_Test_BeginFlags(QSTRS(70945, "deadleap"), G->TRUE_);
 	// dl_m = world;
 	G->dl_m = G->world;
 	// };

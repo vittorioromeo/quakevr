@@ -937,7 +937,7 @@ void VR_TP_Begin ()
 	const FnFrame frame (fnum::VR_TP_Begin);
 	float k, k2, k3;
 	// VR_Test_BeginFlags("gibthrow", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(game::Str (QSTR(60310, "gibthrow")), G->TRUE_);
+	qc::VR_Test_BeginFlags(QSTRS(60310, "gibthrow"), G->TRUE_);
 	// vr_eh_home = VR_Player().origin;
 	G->vr_eh_home = E(bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ())->origin;
 	// vr_tp_keep = cvar_hget(cvarh_vr_throw_point_align);

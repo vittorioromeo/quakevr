@@ -73,27 +73,17 @@ void VR_FGT_Begin ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FGT_Begin);
 	// VR_Test_BeginFlags("flipgate", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags (Str (QSTR(60270, "flipgate")), G->TRUE_);
+	qc::VR_Test_BeginFlags (QSTRS(60270, "flipgate"), G->TRUE_);
 	// cvar_set("vr_knockdown", "0");
-	I(OFS_PARM0) = QSTR(52552, "vr_knockdown");
-	I(OFS_PARM1) = QSTR(53525, "0");
-	QCPP_BUILTIN(317563, 2, 49); // cvar_set
+	bi::cvar_set (QSTRS(52552, "vr_knockdown"), QSTRS(53525, "0"));
 	// cvar_set("vr_hit_stagger", "0");
-	I(OFS_PARM0) = QSTR(52436, "vr_hit_stagger");
-	I(OFS_PARM1) = QSTR(53525, "0");
-	QCPP_BUILTIN(317566, 2, 49); // cvar_set
+	bi::cvar_set (QSTRS(52436, "vr_hit_stagger"), QSTRS(53525, "0"));
 	// localcmd("tune vr_revgrip_2h_gate 1\n");
-	I(OFS_PARM0) = QSTR(60271, "tune vr_revgrip_2h_gate 1\n");
-	QCPP_BUILTIN(317568, 1, 39); // localcmd
+	bi::localcmd (QSTRS(60271, "tune vr_revgrip_2h_gate 1\n"));
 	// vr_eh_home = VR_Player().origin;
-	I(OFS_PARM0) = G->world.ofs ();
-	I(OFS_PARM1) = fld::classname;
-	I(OFS_PARM2) = QSTR(53483, "player");
-	QCPP_BUILTIN(317572, 3, 17); // find
-	G->vr_eh_home = E(I(OFS_RETURN))->origin;
+	G->vr_eh_home = E(bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ())->origin;
 	// localcmd("vr_mock_hand_to_absolute 1\n");
-	I(OFS_PARM0) = QSTR(59510, "vr_mock_hand_to_absolute 1\n");
-	QCPP_BUILTIN(317575, 1, 39); // localcmd
+	bi::localcmd (QSTRS(59510, "vr_mock_hand_to_absolute 1\n"));
 	// vr_fg_spot = -1;
 	G->vr_fg_spot = -1.0f;
 	// vr_et_on = 45;
@@ -222,7 +212,7 @@ void VR_FGT_Frame ()
 	if (c == 3.0f)
 	{
 		// VR_Test_Print("flipgate: (case 3: the dagger has no blade hotspot: no half-sword grip to test)\n");
-		qc::VR_Test_Print(Str (QSTR(60277, "flipgate: (case 3: the dagger has no blade hotspot: no half-...")));
+		qc::VR_Test_Print(QSTRS(60277, "flipgate: (case 3: the dagger has no blade hotspot: no half-..."));
 		// VR_EH_NextCase();
 		qc::VR_EH_NextCase();
 		// return;

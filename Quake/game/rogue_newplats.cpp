@@ -793,7 +793,7 @@ void func_new_plat ()
 	const Ent self = game::self ();
 	float negativeHeight, t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/plats/medplat1.wav", "sound/plats/medplat2.wav", "sound/plats/plat1.wav", "sound/plats/plat2.wav"), "Rogue")) { return; 
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(game::Str (QSTR(62446, "sound/plats/medplat1.wav")), game::Str (QSTR(62447, "sound/plats/medplat2.wav")), game::Str (QSTR(62448, "sound/plats/plat1.wav")), game::Str (QSTR(62449, "sound/plats/plat2.wav"))), game::Str (QSTR(62305, "Rogue")));
+	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTRS(62446, "sound/plats/medplat1.wav"), QSTRS(62447, "sound/plats/medplat2.wav"), QSTRS(62448, "sound/plats/plat1.wav"), QSTRS(62449, "sound/plats/plat2.wav")), QSTRS(62305, "Rogue"));
 	if (!QI(t0))
 	{
 		return;
@@ -826,9 +826,9 @@ void func_new_plat ()
 		// precache_sound("plats/plat2.wav");
 		bi::precache_sound (QSTRS(56762, "plats/plat2.wav"));
 		// self.noise = "plats/plat1.wav";
-		self.set (&qfields::noise, game::Str (QSTR(56761, "plats/plat1.wav")));
+		self.set (&qfields::noise, QSTRS(56761, "plats/plat1.wav"));
 		// self.noise1 = "plats/plat2.wav";
-		self.set (&qfields::noise1, game::Str (QSTR(56762, "plats/plat2.wav")));
+		self.set (&qfields::noise1, QSTRS(56762, "plats/plat2.wav"));
 	}
 	// if(self.sounds == 2)
 	if (self->sounds == 2.0f)
@@ -838,16 +838,16 @@ void func_new_plat ()
 		// precache_sound("plats/medplat2.wav");
 		bi::precache_sound (QSTRS(56764, "plats/medplat2.wav"));
 		// self.noise = "plats/medplat1.wav";
-		self.set (&qfields::noise, game::Str (QSTR(56763, "plats/medplat1.wav")));
+		self.set (&qfields::noise, QSTRS(56763, "plats/medplat1.wav"));
 		// self.noise1 = "plats/medplat2.wav";
-		self.set (&qfields::noise1, game::Str (QSTR(56764, "plats/medplat2.wav")));
+		self.set (&qfields::noise1, QSTRS(56764, "plats/medplat2.wav"));
 	}
 	// self.mangle = self.angles;
 	self.set (&qfields::mangle, self->angles);
 	// self.angles = '0 0 0';
 	self.set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.classname = "plat";
-	self.set (&qfields::classname, game::Str (QSTR(56292, "plat")));
+	self.set (&qfields::classname, QSTRS(56292, "plat"));
 	// self.solid = SOLID_BSP;
 	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_PUSH;

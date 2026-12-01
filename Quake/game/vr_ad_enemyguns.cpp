@@ -578,9 +578,9 @@ void VR_FuelTank_Hush (Ent t)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FuelTank_Hush);
 	// sound(t, CHAN_WEAPON, "misc/null.wav", 0.1, ATTN_NORM);
-	qc::sound(t, G->TRUE_, Str (QSTR(54326, "misc/null.wav")), 0.100000001f, G->TRUE_);
+	qc::sound(t, G->TRUE_, QSTRS(54326, "misc/null.wav"), 0.100000001f, G->TRUE_);
 	// sound(t, CHAN_BURN, "misc/null.wav", 0.1, ATTN_NORM);
-	qc::sound(t, G->QVR_HS_RIGHT_HIP_HOLSTER_, Str (QSTR(54326, "misc/null.wav")), 0.100000001f, G->TRUE_);
+	qc::sound(t, G->QVR_HS_RIGHT_HIP_HOLSTER_, QSTRS(54326, "misc/null.wav"), 0.100000001f, G->TRUE_);
 	// };
 }
 
@@ -869,9 +869,9 @@ void VR_FuelTank_Attach (Ent xGun, Ent xFrom)
 	// entity t = spawn();
 	t = bi::spawn ().ofs ();
 	// t.classname = "vr_fueltank";
-	Ent (t).set (&qfields::classname, game::Str (QSTR(55116, "vr_fueltank")));
+	Ent (t).set (&qfields::classname, QSTRS(55116, "vr_fueltank"));
 	// t.netname = "fuel tank";
-	Ent (t).set (&qfields::netname, game::Str (QSTR(70616, "fuel tank")));
+	Ent (t).set (&qfields::netname, QSTRS(70616, "fuel tank"));
 	// t.movetype = MOVETYPE_TOSS;
 	Ent (t).set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// t.solid = SOLID_NOT_BUT_TOUCHABLE;
@@ -1164,7 +1164,7 @@ void VR_HoseCut_Cut (Ent g_, Ent t, glm::vec3 xAt, Ent xBy)
 	}
 	qc::sound(t, G->TRUE_, Str (ternary_77510), 0.699999988f, G->TRUE_);
 	// sound(g, CHAN_AUTO, "weapons/tink1.wav", 0.6, ATTN_NORM);
-	qc::sound(g_, G->cVR_OffHand, Str (QSTR(54603, "weapons/tink1.wav")), 0.600000024f, G->TRUE_);
+	qc::sound(g_, G->cVR_OffHand, QSTRS(54603, "weapons/tink1.wav"), 0.600000024f, G->TRUE_);
 	// particle2(xAt, '0 0 0', QVR_PARTICLE_PRESET_CONTACTSPARKS, 3);
 	bi::particle2 (xAt, glm::vec3(0.0f, 0.0f, 0.0f), G->QVR_PARTICLE_PRESET_CONTACTSPARKS_, 3.0f);
 	// if(poison)
@@ -1555,7 +1555,7 @@ void VR_ADGun_FireRocket (float xHand)
 	const FnFrame frame (fnum::VR_ADGun_FireRocket);
 	const Ent self = game::self ();
 	// sound(self, VRGetGunChannel(xHand), "soldier/rocket_fire.wav", 1, ATTN_NORM);
-	qc::sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), Str (QSTR(68842, "soldier/rocket_fire.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTRS(68842, "soldier/rocket_fire.wav"), 1.0f, G->TRUE_);
 	// self.punchangle_x = -2;
 	QSETF(G->self, fld::punchangle_x, 627586, -2.0f);
 	// VR_FireRocketMissile(xHand);
@@ -1574,7 +1574,7 @@ void VR_ADGun_FireGrenade (float xHand)
 	const FnFrame frame (fnum::VR_ADGun_FireGrenade);
 	const Ent self = game::self ();
 	// sound(self, VRGetGunChannel(xHand), "weapons/grenade.wav", 1, ATTN_NORM);
-	qc::sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), Str (QSTR(56878, "weapons/grenade.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTRS(56878, "weapons/grenade.wav"), 1.0f, G->TRUE_);
 	// self.punchangle_x = -2;
 	QSETF(G->self, fld::punchangle_x, 627617, -2.0f);
 	// VR_FireGrenadeMissile(xHand);
@@ -1806,7 +1806,7 @@ void VR_ADGun_FirePlasma (float xHand, float xWid)
 	// vector dir = VRGetWeaponFireRotFwd(xHand);
 	dir = qc::VRGetWeaponFireRotFwd(xHand);
 	// float speed = max(100, VR_ADGun_Value(xWid, "speed"));
-	speed = qbi::max_(100.0f, qc::VR_ADGun_Value(xWid, Str (QSTR(70626, "speed"))));
+	speed = qbi::max_(100.0f, qc::VR_ADGun_Value(xWid, QSTRS(70626, "speed")));
 	// ad_launch_plasma(VRGetMuzzlePos(xHand), dir, kind, speed);
 	qc::ad_launch_plasma((self->muzzlepos * float(xHand != G->cVR_OffHand)) + (self->offmuzzlepos * float(xHand == G->cVR_OffHand)), dir, kind, speed);
 	// entity m = ad_newmis;
@@ -1822,9 +1822,9 @@ void VR_ADGun_FirePlasma (float xHand, float xWid)
 	// m.vr_adgun_wid = xWid;
 	Ent (m).set (&qfields::vr_adgun_wid, xWid);
 	// m.vr_adgun_dmg = VR_ADGun_Value(xWid, "damage");
-	Ent (m).set (&qfields::vr_adgun_dmg, qc::VR_ADGun_Value(xWid, Str (QSTR(61478, "damage"))));
+	Ent (m).set (&qfields::vr_adgun_dmg, qc::VR_ADGun_Value(xWid, QSTRS(61478, "damage")));
 	// m.vr_adgun_splash = VR_ADGun_Value(xWid, "splash");
-	Ent (m).set (&qfields::vr_adgun_splash, qc::VR_ADGun_Value(xWid, Str (QSTR(70627, "splash"))));
+	Ent (m).set (&qfields::vr_adgun_splash, qc::VR_ADGun_Value(xWid, QSTRS(70627, "splash")));
 	// VR_ShotLaunched(m, xHand); // (its muzzle's crackle: ad_launch_plasma's VR_ADGun_BoltFx, as the monsters')
 	qc::VR_ShotLaunched(Ent (m), xHand);
 	// VRGunHaptic(xHand, 0.3, 60, 0.7);
@@ -1935,13 +1935,13 @@ void VR_ADGun_FireCrossbow (float xHand)
 	int m;
 	glm::vec3 dir, org, ofs, groove, v3;
 	// sound(self, VRGetGunChannel(xHand), "weapons/crossbow_fire.wav", 1, ATTN_NORM);
-	qc::sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), Str (QSTR(68889, "weapons/crossbow_fire.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTRS(68889, "weapons/crossbow_fire.wav"), 1.0f, G->TRUE_);
 	// self.punchangle_x = -1;
 	QSETF(G->self, fld::punchangle_x, 627997, -1.0f);
 	// vector dir = VRGetWeaponFireRotFwd(xHand);
 	dir = qc::VRGetWeaponFireRotFwd(xHand);
 	// float speed = max(100, VR_ADGun_Value(WID_ADCROSSBOW, "speed"));
-	speed = qbi::max_(100.0f, qc::VR_ADGun_Value(28.0f, Str (QSTR(70626, "speed"))));
+	speed = qbi::max_(100.0f, qc::VR_ADGun_Value(28.0f, QSTRS(70626, "speed")));
 	// vector org = VRGetMuzzlePos(xHand);
 	org = (self->muzzlepos * float(xHand != G->cVR_OffHand)) + (self->offmuzzlepos * float(xHand == G->cVR_OffHand));
 	// vector ofs = VR_IMPL_SELECT(xHand, self.offlaunchofs, self.launchofs);
@@ -1993,7 +1993,7 @@ void VR_ADGun_FireCrossbow (float xHand)
 	// m.vr_adgun_wid = WID_ADCROSSBOW;
 	Ent (m).set (&qfields::vr_adgun_wid, 28.0f);
 	// m.vr_adgun_dmg = VR_ADGun_Value(WID_ADCROSSBOW, "damage");
-	Ent (m).set (&qfields::vr_adgun_dmg, qc::VR_ADGun_Value(28.0f, Str (QSTR(61478, "damage"))));
+	Ent (m).set (&qfields::vr_adgun_dmg, qc::VR_ADGun_Value(28.0f, QSTRS(61478, "damage")));
 	// VR_ShotLaunched(m, xHand);
 	qc::VR_ShotLaunched(Ent (m), xHand);
 	// VRGunHaptic(xHand, 0.3, 60, 0.7);
@@ -2009,15 +2009,15 @@ void VR_ADGun_FireDefender (float xHand)
 	float pellets, spread;
 	glm::vec3 v0;
 	// sound(self, VRGetGunChannel(xHand), "enforcer/def_ssg_fire.wav", 1, ATTN_NORM);
-	qc::sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), Str (QSTR(68757, "enforcer/def_ssg_fire.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTRS(68757, "enforcer/def_ssg_fire.wav"), 1.0f, G->TRUE_);
 	// self.punchangle_x = -3;
 	QSETF(G->self, fld::punchangle_x, 628110, -3.0f);
 	// float pellets = max(1, rint(VR_ADGun_Value(WID_ADDEFENDER, "pellets")));
-	pellets = qbi::max_(1.0f, qbi::rint(qc::VR_ADGun_Value(23.0f, Str (QSTR(70631, "pellets")))));
+	pellets = qbi::max_(1.0f, qbi::rint(qc::VR_ADGun_Value(23.0f, QSTRS(70631, "pellets"))));
 	// float spread = max(0, VR_ADGun_Value(WID_ADDEFENDER, "spread"));
-	spread = qbi::max_(0.0f, qc::VR_ADGun_Value(23.0f, Str (QSTR(70632, "spread"))));
+	spread = qbi::max_(0.0f, qc::VR_ADGun_Value(23.0f, QSTRS(70632, "spread")));
 	// vr_pellet_damage = VR_ADGun_Value(WID_ADDEFENDER, "damage");
-	G->vr_pellet_damage = qc::VR_ADGun_Value(23.0f, Str (QSTR(61478, "damage")));
+	G->vr_pellet_damage = qc::VR_ADGun_Value(23.0f, QSTRS(61478, "damage"));
 	// FireBullets(xHand, pellets, VRGetWeaponFireRotFwd(xHand), [spread, spread * 0.55, 0]); // (AD's: 0.18 by 0.1)
 	QSETV(OFS_RETURN, qc::VRGetWeaponFireRotFwd(xHand));
 	v0.x = spread;
@@ -2173,7 +2173,7 @@ void VR_ADGun_Poison (Ent xVictim, Ent xFrom, Ent xBy, float xDps, float xTime)
 		// p = spawn();
 		p = bi::spawn ().ofs ();
 		// p.classname = "vr_adpoison";
-		Ent (p).set (&qfields::classname, game::Str (QSTR(70635, "vr_adpoison")));
+		Ent (p).set (&qfields::classname, QSTRS(70635, "vr_adpoison"));
 		// p.enemy = xVictim;
 		Ent (p).set (&qfields::enemy, xVictim);
 		// p.movetype = MOVETYPE_NONE;
@@ -2295,7 +2295,7 @@ void VR_TankField_Loop (Ent f, float xLevel)
 	else if (E(f)->vr_tf_level > 0.0f)
 	{
 		// sound(f, CHAN_BURN, "misc/null.wav", 0.1, ATTN_NORM);
-		qc::sound(f, G->QVR_HS_RIGHT_HIP_HOLSTER_, Str (QSTR(54326, "misc/null.wav")), 0.100000001f, G->TRUE_);
+		qc::sound(f, G->QVR_HS_RIGHT_HIP_HOLSTER_, QSTRS(54326, "misc/null.wav"), 0.100000001f, G->TRUE_);
 		// vr_tankfield_loops = max(0, vr_tankfield_loops - 1);
 		G->vr_tankfield_loops = qbi::max_(0.0f, G->vr_tankfield_loops - 1.0f);
 	}
@@ -2850,7 +2850,7 @@ void VR_TankField_Flames (Ent f, float s, float xLife)
 		{
 			m = bi::spawn ().ofs ();
 			// m.classname = "vr_tankflame";
-			Ent (m).set (&qfields::classname, game::Str (QSTR(70639, "vr_tankflame")));
+			Ent (m).set (&qfields::classname, QSTRS(70639, "vr_tankflame"));
 			// m.owner = f;
 			Ent (m).set (&qfields::owner, f);
 			// m.movetype = MOVETYPE_NOCLIP;
@@ -3008,7 +3008,7 @@ int VR_TankField_Make (glm::vec3 at, float poison, float s, float xFuel, Ent xBy
 	// entity f = spawn();
 	f = bi::spawn ().ofs ();
 	// f.classname = "vr_tankfield";
-	Ent (f).set (&qfields::classname, game::Str (QSTR(70642, "vr_tankfield")));
+	Ent (f).set (&qfields::classname, QSTRS(70642, "vr_tankfield"));
 	// f.movetype = MOVETYPE_NONE;
 	Ent (f).set (&qfields::movetype, 0.0f);
 	// f.solid = SOLID_NOT;
@@ -3093,7 +3093,7 @@ int VR_TankField_Make (glm::vec3 at, float poison, float s, float xFuel, Ent xBy
 			G->vr_tankfield_whoosh = G->vr_tankfield_whoosh + 1.0f;
 		}
 		// sound(f, CHAN_BODY, "weapons/r_exp3.wav", 0.4 + 0.6 * (s - 0.4) / 0.6, ATTN_NORM);
-		qc::sound(Ent (f), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (QSTR(55486, "weapons/r_exp3.wav")), 0.400000006f + ((0.600000024f * (s - 0.400000006f)) / 0.600000024f), G->TRUE_);
+		qc::sound(Ent (f), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(55486, "weapons/r_exp3.wav"), 0.400000006f + ((0.600000024f * (s - 0.400000006f)) / 0.600000024f), G->TRUE_);
 	}
 	// if(life > 0)
 	if (life > 0.0f)
@@ -3315,7 +3315,7 @@ void VR_FuelTank_BurstNow (Ent t, Ent xBy)
 		// particle2(at, '0 0 0', QVR_PARTICLE_PRESET_SMOKE, 1);
 		bi::particle2 (at, glm::vec3(0.0f, 0.0f, 0.0f), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, 1.0f);
 		// sound(t, CHAN_AUTO, "weapons/tink1.wav", 0.8, ATTN_NORM);
-		qc::sound(t, G->cVR_OffHand, Str (QSTR(54603, "weapons/tink1.wav")), 0.800000012f, G->TRUE_);
+		qc::sound(t, G->cVR_OffHand, QSTRS(54603, "weapons/tink1.wav"), 0.800000012f, G->TRUE_);
 		// if(cvar_hget(cvarh_developer))
 		t0 = qbi::cvar_hget(G->cvarh_developer) != 0.0f;
 		if (QI(t0))
@@ -4027,7 +4027,7 @@ void VR_ADGun_FireFlame (float xHand, float xWid)
 	// entity f = spawn();
 	f = bi::spawn ().ofs ();
 	// f.classname = "vr_adflame";
-	Ent (f).set (&qfields::classname, game::Str (QSTR(70654, "vr_adflame")));
+	Ent (f).set (&qfields::classname, QSTRS(70654, "vr_adflame"));
 	// VR_DamageCredit_FromHand(f, self, xHand);
 	qc::VR_DamageCredit_FromHand(Ent (f), G->self, xHand);
 	// f.owner = self;
@@ -4063,7 +4063,7 @@ void VR_ADGun_FireFlame (float xHand, float xWid)
 	// setsize(f, '0 0 0', '0 0 0');
 	bi::setsize (Ent (f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// float speed = max(100, VR_ADGun_Value(xWid, "speed"));
-	speed = qbi::max_(100.0f, qc::VR_ADGun_Value(xWid, Str (QSTR(70626, "speed"))));
+	speed = qbi::max_(100.0f, qc::VR_ADGun_Value(xWid, QSTRS(70626, "speed")));
 	// f.movedir = dir * speed + randomVec(10);
 	v3 = dir * speed;
 	v3 = v3 + qc::randomVec(10.0f);
@@ -4079,7 +4079,7 @@ void VR_ADGun_FireFlame (float xHand, float xWid)
 	// f.cnt = 0;
 	Ent (f).set (&qfields::cnt, 0.0f);
 	// f.attack_finished = time + VR_ADGun_FlameLife(VR_ADGun_Value(xWid, "range"), speed);
-	F(OFS_RETURN) = qc::VR_ADGun_FlameLife(qc::VR_ADGun_Value(xWid, Str (QSTR(70657, "range"))), speed);
+	F(OFS_RETURN) = qc::VR_ADGun_FlameLife(qc::VR_ADGun_Value(xWid, QSTRS(70657, "range")), speed);
 	Ent (f).set (&qfields::attack_finished, G->time + F(OFS_RETURN));
 	// f.vr_adgun_wid = xWid;
 	Ent (f).set (&qfields::vr_adgun_wid, xWid);
@@ -4090,7 +4090,7 @@ void VR_ADGun_FireFlame (float xHand, float xWid)
 	}
 	else
 	{
-		ternary_77514 = qc::VR_ADGun_Value(xWid, Str (QSTR(61478, "damage")));
+		ternary_77514 = qc::VR_ADGun_Value(xWid, QSTRS(61478, "damage"));
 	}
 	Ent (f).set (&qfields::vr_adgun_dmg, ternary_77514);
 	// f.vr_adgun_burn = (poison || water) ? 0 : VR_ADGun_Value(xWid, "burn");
@@ -4100,13 +4100,13 @@ void VR_ADGun_FireFlame (float xHand, float xWid)
 	}
 	else
 	{
-		ternary_77515 = qc::VR_ADGun_Value(xWid, Str (QSTR(70658, "burn")));
+		ternary_77515 = qc::VR_ADGun_Value(xWid, QSTRS(70658, "burn"));
 	}
 	Ent (f).set (&qfields::vr_adgun_burn, ternary_77515);
 	// f.vr_adgun_poison = poison ? VR_ADGun_Value(xWid, "poison") : 0;
 	if (poison != 0.0f)
 	{
-		t3 = qc::VR_ADGun_Value(xWid, Str (QSTR(70641, "poison")));
+		t3 = qc::VR_ADGun_Value(xWid, QSTRS(70641, "poison"));
 		ternary_77516 = t3;
 	}
 	else
@@ -4117,7 +4117,7 @@ void VR_ADGun_FireFlame (float xHand, float xWid)
 	// f.vr_adgun_ptime = poison ? VR_ADGun_Value(xWid, "poisontime") : 0;
 	if (poison != 0.0f)
 	{
-		t3 = qc::VR_ADGun_Value(xWid, Str (QSTR(70659, "poisontime")));
+		t3 = qc::VR_ADGun_Value(xWid, QSTRS(70659, "poisontime"));
 		ternary_77517 = t3;
 	}
 	else
@@ -4194,14 +4194,14 @@ void VR_ADGun_Frame (float xHand)
 	// float wid = VRGetWeapon(xHand);
 	wid = (self->weapon * (xHand != G->cVR_OffHand)) + (self->weapon2 * (xHand == G->cVR_OffHand));
 	// float gap = max(0.05, VR_ADGun_Value(WID_ADPYRO, "rate")) * 2 + 0.05;
-	t4 = qbi::max_(0.0500000007f, qc::VR_ADGun_Value(26.0f, Str (QSTR(70660, "rate")))) * 2.0f;
+	t4 = qbi::max_(0.0500000007f, qc::VR_ADGun_Value(26.0f, QSTRS(70660, "rate"))) * 2.0f;
 	gap = t4 + 0.0500000007f;
 	// if(wid == WID_ADPYRO || wid == WID_ADFUMIGATOR)
 	t5 = wid == 27.0f;
 	if ((wid == 26.0f) || t5)
 	{
 		// gap = max(0.05, VR_ADGun_Value(wid, "rate")) * 2 + 0.05;
-		t4 = qbi::max_(0.0500000007f, qc::VR_ADGun_Value(wid, Str (QSTR(70660, "rate")))) * 2.0f;
+		t4 = qbi::max_(0.0500000007f, qc::VR_ADGun_Value(wid, QSTRS(70660, "rate"))) * 2.0f;
 		gap = t4 + 0.0500000007f;
 	}
 	// if(time - last < gap && (wid == WID_ADPYRO || wid == WID_ADFUMIGATOR))

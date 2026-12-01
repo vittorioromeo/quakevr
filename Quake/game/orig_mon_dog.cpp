@@ -344,7 +344,7 @@ void dog_walk1 ()
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "dog/idle.wav", 1, ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55571, "dog/idle.wav")), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55571, "dog/idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// ai_walk(8);};
 	qc::ai_walk(8.0f);
@@ -433,7 +433,7 @@ void dog_run1 ()
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "dog/idle.wav", 1, ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55571, "dog/idle.wav")), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55571, "dog/idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// ai_run(16);};
 	qc::ai_run(16.0f);
@@ -587,7 +587,7 @@ void dog_atta4 ()
 	// void() dog_atta4    =[    $attack4,    dog_atta5    ] {
 	QCPP_STATE(3.0f, G->dog_atta5);
 	// sound(self, CHAN_VOICE, "dog/dattack1.wav", 1, ATTN_NORM);
-	qc::sound (G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55568, "dog/dattack1.wav")), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->VR_ATT_DAGGER_, QSTRS(55568, "dog/dattack1.wav"), 1.0f, G->TRUE_);
 	// dog_bite();};
 	qc::dog_bite ();
 }
@@ -943,7 +943,7 @@ void dog_pain (Ent, float)
 	const FnFrame frame (fnum::dog_pain);
 	bool t0;
 	// sound(self, CHAN_VOICE, "dog/dpain1.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55570, "dog/dpain1.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55570, "dog/dpain1.wav"), 1.0f, G->TRUE_);
 	// if(random() > 0.5)
 	t0 = qbi::random() > 0.5f;
 	if (t0)
@@ -1141,20 +1141,20 @@ void dog_die ()
 	if (self->health < -35.0f)
 	{
 		// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(53745, "player/udeath.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
 		// ThrowGib("progs/gib3.mdl", self.health);
-		qc::ThrowGib(game::Str (QSTR(53704, "progs/gib3.mdl")), self->health);
+		qc::ThrowGib(QSTRS(53704, "progs/gib3.mdl"), self->health);
 		// ThrowGib("progs/gib3.mdl", self.health);
-		qc::ThrowGib(game::Str (QSTR(53704, "progs/gib3.mdl")), self->health);
+		qc::ThrowGib(QSTRS(53704, "progs/gib3.mdl"), self->health);
 		// ThrowGib("progs/gib3.mdl", self.health);
-		qc::ThrowGib(game::Str (QSTR(53704, "progs/gib3.mdl")), self->health);
+		qc::ThrowGib(QSTRS(53704, "progs/gib3.mdl"), self->health);
 		// ThrowHead ("progs/h_dog.mdl", self.health);
-		qc::ThrowHead(game::Str (QSTR(53707, "progs/h_dog.mdl")), self->health);
+		qc::ThrowHead(QSTRS(53707, "progs/h_dog.mdl"), self->health);
 		// return;
 		return;
 	}
 	// sound(self, CHAN_VOICE, "dog/ddeath.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55569, "dog/ddeath.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55569, "dog/ddeath.wav"), 1.0f, G->TRUE_);
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// if(random() > 0.5)

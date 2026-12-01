@@ -978,7 +978,7 @@ void ad_monster_deadbody_check ()
 		// self.solid = ad_SOLID_NOT;
 		self.set (&qfields::solid, 0.0f);
 		// self.ad_bodyonflr = "";
-		self.set (&qfields::ad_bodyonflr, game::Str (QSTR(53425, "")));
+		self.set (&qfields::ad_bodyonflr, QSTRS(53425, ""));
 		// self.ad_gibhealth = ad_TRUE;
 		self.set (&qfields::ad_gibhealth, G->TRUE_);
 		// if (self.deadflag == ad_DEAD_EXPLODE) self.think = ad_monster_ThrowGib;
@@ -2407,8 +2407,7 @@ void ad_walkmonster_start_go ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_walkmonster_start_go);
 	// void() ad_walkmonster_start_go = { remove(self); return; };
-	I(OFS_PARM0) = G->self.ofs ();
-	QCPP_BUILTIN(497666, 1, 14); // remove
+	bi::remove (G->self);
 }
 
 // ad/ad_monsters.qc:1219
@@ -2417,8 +2416,7 @@ void ad_flymonster_start_go ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_flymonster_start_go);
 	// void() ad_flymonster_start_go = { remove(self); return; };
-	I(OFS_PARM0) = G->self.ofs ();
-	QCPP_BUILTIN(497669, 1, 14); // remove
+	bi::remove (G->self);
 }
 
 // ad/ad_monsters.qc:1220
@@ -2427,8 +2425,7 @@ void ad_swimmonster_start_go ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_swimmonster_start_go);
 	// void() ad_swimmonster_start_go = { remove(self); return; };
-	I(OFS_PARM0) = G->self.ofs ();
-	QCPP_BUILTIN(497672, 1, 14); // remove
+	bi::remove (G->self);
 }
 } // namespace qc
 

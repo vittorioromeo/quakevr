@@ -165,7 +165,7 @@ void VR_HolsterAmmo_Test ()
 	float t1 = F(77512); // (read before written on a path: the VM's slot)
 	float oldHolster, oldReload, oldNail, oldShot, clip, nails, at, shells, got, full, reloads, ternary, t0, t2, t3, t4, t5;
 	// VR_Test_BeginFlags("holsterammo_test", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(Str (QSTR(57409, "holsterammo_test")), G->TRUE_);
+	qc::VR_Test_BeginFlags(QSTRS(57409, "holsterammo_test"), G->TRUE_);
 	// float oldHolster = cvar_hget(cvarh_vr_holster_mode);
 	oldHolster = qbi::cvar_hget(G->cvarh_vr_holster_mode);
 	// float oldReload = cvar_hget(cvarh_vr_reload_mode);
@@ -211,7 +211,7 @@ void VR_HolsterAmmo_Test ()
 		// VRDrawHolsterWeapon(self, cVR_OffHand, QVR_HS_RIGHT_HIP_HOLSTER);
 		qc::VRDrawHolsterWeapon(G->self, G->cVR_OffHand, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 		// VR_HolsterAmmo_Expect(cVR_OffHand, clip, nails, "reached: let go at a holster, drawn by a grip there");
-		qc::VR_HolsterAmmo_Expect(G->cVR_OffHand, clip, nails, Str (QSTR(57411, "reached: let go at a holster, drawn by a grip there")));
+		qc::VR_HolsterAmmo_Expect(G->cVR_OffHand, clip, nails, QSTRS(57411, "reached: let go at a holster, drawn by a grip there"));
 		// VR_HolsterAmmo_Setup(clip, nails);
 		qc::VR_HolsterAmmo_Setup(clip, nails);
 		// VR_FlatHolster_Put(cVR_MainHand);
@@ -219,7 +219,7 @@ void VR_HolsterAmmo_Test ()
 		// VR_FlatHolster_Cycle(cVR_MainHand);
 		qc::VR_FlatHolster_Cycle(G->TRUE_);
 		// VR_HolsterAmmo_Expect(cVR_MainHand, clip, nails, "5 put away, 2 drawn");
-		qc::VR_HolsterAmmo_Expect(G->TRUE_, clip, nails, Str (QSTR(57412, "5 put away, 2 drawn")));
+		qc::VR_HolsterAmmo_Expect(G->TRUE_, clip, nails, QSTRS(57412, "5 put away, 2 drawn"));
 		// VR_HolsterAmmo_Setup(clip, nails);
 		qc::VR_HolsterAmmo_Setup(clip, nails);
 		// VR_Wheel_Pick(cVR_MainHand, -1);
@@ -273,7 +273,7 @@ void VR_HolsterAmmo_Test ()
 		}
 		t2 = t2 && t3;
 		// VR_HolsterAmmo_What("the wheel's trade: the shotgun back in a holster with its 5 shells"));
-		qc::VR_Test_Check(t2, Str (QI(QF (qc::VR_HolsterAmmo_What(Str (QSTR(57416, "the wheel's trade: the shotgun back in a holster with its 5 ...")))))));
+		qc::VR_Test_Check(t2, Str (QI(QF (qc::VR_HolsterAmmo_What(QSTRS(57416, "the wheel's trade: the shotgun back in a holster with its 5 ..."))))));
 		// VR_HolsterAmmo_Setup(clip, nails);
 		qc::VR_HolsterAmmo_Setup(clip, nails);
 		// VR_FlatHolster_Swap(QVR_HS_LEFT_HIP_HOLSTER, cVR_MainHand);
@@ -281,7 +281,7 @@ void VR_HolsterAmmo_Test ()
 		// VR_FlatHolster_Swap(QVR_HS_LEFT_HIP_HOLSTER, cVR_MainHand);
 		qc::VR_FlatHolster_Swap(G->AID_LAVA_NAILS_, G->TRUE_);
 		// VR_HolsterAmmo_Expect(cVR_MainHand, clip, nails, "the holster menu's swap, in and out");
-		qc::VR_HolsterAmmo_Expect(G->TRUE_, clip, nails, Str (QSTR(57417, "the holster menu's swap, in and out")));
+		qc::VR_HolsterAmmo_Expect(G->TRUE_, clip, nails, QSTRS(57417, "the holster menu's swap, in and out"));
 		// VR_HolsterAmmo_Setup(clip, nails);
 		qc::VR_HolsterAmmo_Setup(clip, nails);
 		// VRTryReloadWeapon(self, cVR_MainHand, WID_NAILGUN, 0);
@@ -703,7 +703,7 @@ void VR_AmmoSwitch_Test ()
 	float oldFlat, oldHolster, oldReload, oldFlatReload, oldFlatEject, oldNail, oldSnail, oldLight, oldEmptyHand, flat, fromSec, l, lw, ternary, short0, t0;
 	int delayedMag, busyMag, t1;
 	// VR_Test_BeginFlags("ammoswitch_test", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(Str (QSTR(57430, "ammoswitch_test")), G->TRUE_);
+	qc::VR_Test_BeginFlags(QSTRS(57430, "ammoswitch_test"), G->TRUE_);
 	// float oldFlat = self.vr_flatscreen;
 	oldFlat = E(G->self)->vr_flatscreen;
 	// float oldHolster = cvar_hget(cvarh_vr_holster_mode);
@@ -825,7 +825,7 @@ void VR_AmmoSwitch_Test ()
 		t3 = E(G->self)->vr_flatrl_due1 == 0.0f;
 	}
 	// "flat Nailgun pending empty-eject delay: N flushes and ejects old normal nail mag immediately");
-	qc::VR_Test_Check(float(t0 && t3), Str (QSTR(57431, "flat Nailgun pending empty-eject delay: N flushes and ejects...")));
+	qc::VR_Test_Check(float(t0 && t3), QSTRS(57431, "flat Nailgun pending empty-eject delay: N flushes and ejects..."));
 	// VR_AmmoSwitch_ClearMags();
 	qc::VR_AmmoSwitch_ClearMags();
 	// VRGiveEntWeapon(self, cVR_MainHand, WID_NAILGUN, 0, 12);
@@ -837,7 +837,7 @@ void VR_AmmoSwitch_Test ()
 	// W_SetCurrentAmmoFor(cVR_MainHand);
 	qc::W_SetCurrentAmmoFor(G->TRUE_);
 	// VR_FlatReload_Start(cVR_MainHand, "test");
-	qc::VR_FlatReload_Start(G->TRUE_, Str (QSTR(54850, "test")));
+	qc::VR_FlatReload_Start(G->TRUE_, QSTRS(54850, "test"));
 	// ToggleSecondaryAmmo(cVR_MainHand);
 	qc::ToggleSecondaryAmmo(G->TRUE_);
 	// entity busyMag = VR_AmmoSwitch_OnlyMag();
@@ -868,7 +868,7 @@ void VR_AmmoSwitch_Test ()
 		t5 = (float)((int)(t3 + (E(G->self)->weaponflags2 * 0.0f)) & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
 	}
 	// "flat Nailgun mid-reload trip: N cancels trip, refunds 12 nails (42), ejects old normal nail mag");
-	qc::VR_Test_Check(float(t0 && t5), Str (QSTR(57432, "flat Nailgun mid-reload trip: N cancels trip, refunds 12 nai...")));
+	qc::VR_Test_Check(float(t0 && t5), QSTRS(57432, "flat Nailgun mid-reload trip: N cancels trip, refunds 12 nai..."));
 	// VR_AmmoSwitch_ClearMags();
 	qc::VR_AmmoSwitch_ClearMags();
 	// for(float l = 0; l < 2; l++)

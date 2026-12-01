@@ -1029,8 +1029,7 @@ void ad_rotate_train ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_rotate_train);
 	// dprint("\b[ROTATE]\b rotate_train not supported anymore!\n");
-	I(OFS_PARM0) = QSTR(66943, "........ rotate_train not supported anymore!\n");
-	QCPP_BUILTIN(447146, 1, 22); // dprint
+	bi::dprint (QSTRS(66943, "........ rotate_train not supported anymore!\n"));
 	// };
 }
 
@@ -1061,7 +1060,7 @@ void ad_func_rotate_train ()
 		// if (self.sounds == 1) self.noise = "plats/train2.wav";
 		if (self->sounds == 1.0f)
 		{
-			self.set (&qfields::noise, game::Str (QSTR(56767, "plats/train2.wav")));
+			self.set (&qfields::noise, QSTRS(56767, "plats/train2.wav"));
 		}
 		// if ( !self.noise1 ) {
 	}
@@ -1075,7 +1074,7 @@ void ad_func_rotate_train ()
 		// if (self.sounds == 1) self.noise1 = "plats/train1.wav";
 		if (self->sounds == 1.0f)
 		{
-			self.set (&qfields::noise1, game::Str (QSTR(56768, "plats/train1.wav")));
+			self.set (&qfields::noise1, QSTRS(56768, "plats/train1.wav"));
 		}
 		// precache_sound( self.noise );
 	}
@@ -1297,7 +1296,7 @@ void ad_rotate_object ()
 		return;
 	}
 	// self.classname = "rotate_object";
-	self.set (&qfields::classname, game::Str (QSTR(62266, "rotate_object")));
+	self.set (&qfields::classname, QSTRS(62266, "rotate_object"));
 	// self.solid = ad_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE;
@@ -1578,31 +1577,31 @@ void ad_func_rotate_door ()
 	if (self->sounds == 1.0f)
 	{
 		// self.noise1 = "doors/latch2.wav";
-		self.set (&qfields::noise1, game::Str (QSTR(56708, "doors/latch2.wav")));
+		self.set (&qfields::noise1, QSTRS(56708, "doors/latch2.wav"));
 		// self.noise2 = "doors/winch2.wav";
-		self.set (&qfields::noise2, game::Str (QSTR(56709, "doors/winch2.wav")));
+		self.set (&qfields::noise2, QSTRS(56709, "doors/winch2.wav"));
 		// self.noise3 = "doors/drclos4.wav";
-		self.set (&qfields::noise3, game::Str (QSTR(55537, "doors/drclos4.wav")));
+		self.set (&qfields::noise3, QSTRS(55537, "doors/drclos4.wav"));
 	}
 	// if (self.sounds == 2) {
 	if (self->sounds == 2.0f)
 	{
 		// self.noise2 = "doors/airdoor1.wav";
-		self.set (&qfields::noise2, game::Str (QSTR(56710, "doors/airdoor1.wav")));
+		self.set (&qfields::noise2, QSTRS(56710, "doors/airdoor1.wav"));
 		// self.noise1 = "doors/airdoor2.wav";
-		self.set (&qfields::noise1, game::Str (QSTR(56711, "doors/airdoor2.wav")));
+		self.set (&qfields::noise1, QSTRS(56711, "doors/airdoor2.wav"));
 		// self.noise3 = "doors/airdoor2.wav";
-		self.set (&qfields::noise3, game::Str (QSTR(56711, "doors/airdoor2.wav")));
+		self.set (&qfields::noise3, QSTRS(56711, "doors/airdoor2.wav"));
 	}
 	// if (self.sounds == 3) {
 	if (self->sounds == 3.0f)
 	{
 		// self.noise2 = "doors/basesec1.wav";
-		self.set (&qfields::noise2, game::Str (QSTR(56712, "doors/basesec1.wav")));
+		self.set (&qfields::noise2, QSTRS(56712, "doors/basesec1.wav"));
 		// self.noise1 = "doors/basesec2.wav";
-		self.set (&qfields::noise1, game::Str (QSTR(56713, "doors/basesec2.wav")));
+		self.set (&qfields::noise1, QSTRS(56713, "doors/basesec2.wav"));
 		// self.noise3 = "doors/basesec2.wav";
-		self.set (&qfields::noise3, game::Str (QSTR(56713, "doors/basesec2.wav")));
+		self.set (&qfields::noise3, QSTRS(56713, "doors/basesec2.wav"));
 	}
 	// if (self.sounds == 4) {
 	if (self->sounds == 4.0f)

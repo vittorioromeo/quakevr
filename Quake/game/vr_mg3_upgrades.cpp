@@ -248,7 +248,7 @@ void MG3_UpgradeTouch ()
 	// sound(other, CHAN_ITEM, self.noise, 1, ATTN_NORM);
 	qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI(E(G->self)->noise.bits ())), 1.0f, G->TRUE_);
 	// stuffcmd(other, "bf\n");
-	qc::stuffcmd(G->other, Str (QSTR(53897, "bf\n")));
+	qc::stuffcmd(G->other, QSTRS(53897, "bf\n"));
 	// entity os = self, oo = other;
 	os = G->self.ofs ();
 	oo = G->other.ofs ();
@@ -365,7 +365,7 @@ void item_upgrade_health ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_upgrade_health);
 	// void() item_upgrade_health = { MG3_UpgradeSpawn(MG3_UPGRADE_HEALTH, "progs/item_h_player.mdl", "", "player/tornoff2.wav", "$mg3_qc_upgrade_health"); };
-	qc::MG3_UpgradeSpawn (G->cVR_OffHand, Str (QSTR(55762, "progs/item_h_player.mdl")), Str (QSTR(53425, "")), Str (QSTR(55763, "player/tornoff2.wav")), Str (QSTR(55764, "$mg3_qc_upgrade_health")));
+	qc::MG3_UpgradeSpawn (G->cVR_OffHand, QSTRS(55762, "progs/item_h_player.mdl"), QSTRS(53425, ""), QSTRS(55763, "player/tornoff2.wav"), QSTRS(55764, "$mg3_qc_upgrade_health"));
 }
 
 /*QUAKED item_upgrade_shells (0 .5 .8) (0 0 0) (32 32 32)
@@ -377,7 +377,7 @@ void item_upgrade_shells ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_upgrade_shells);
 	// void() item_upgrade_shells = { MG3_UpgradeSpawn(AID_SHELLS, "progs/backpackshells.mdl", "owned/mg3/progs/backpackshells.mdl", "weapons/lock4.wav", "$mg3_qc_upgr
-	qc::MG3_UpgradeSpawn (G->TRUE_, Str (QSTR(55765, "progs/backpackshells.mdl")), Str (QSTR(55766, "owned/mg3/progs/backpackshells.mdl")), Str (QSTR(53947, "weapons/lock4.wav")), Str (QSTR(55767, "$mg3_qc_upgrade_shell")));
+	qc::MG3_UpgradeSpawn (G->TRUE_, QSTRS(55765, "progs/backpackshells.mdl"), QSTRS(55766, "owned/mg3/progs/backpackshells.mdl"), QSTRS(53947, "weapons/lock4.wav"), QSTRS(55767, "$mg3_qc_upgrade_shell"));
 }
 
 /*QUAKED item_upgrade_nails (0 .5 .8) (0 0 0) (32 32 32)
@@ -389,7 +389,7 @@ void item_upgrade_nails ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_upgrade_nails);
 	// void() item_upgrade_nails = { MG3_UpgradeSpawn(AID_NAILS, "progs/backpacknails.mdl", "owned/mg3/progs/backpacknails.mdl", "weapons/lock4.wav", "$mg3_qc_upgrade_
-	qc::MG3_UpgradeSpawn (G->VR_ATT_DAGGER_, Str (QSTR(55768, "progs/backpacknails.mdl")), Str (QSTR(55769, "owned/mg3/progs/backpacknails.mdl")), Str (QSTR(53947, "weapons/lock4.wav")), Str (QSTR(55770, "$mg3_qc_upgrade_nail")));
+	qc::MG3_UpgradeSpawn (G->VR_ATT_DAGGER_, QSTRS(55768, "progs/backpacknails.mdl"), QSTRS(55769, "owned/mg3/progs/backpacknails.mdl"), QSTRS(53947, "weapons/lock4.wav"), QSTRS(55770, "$mg3_qc_upgrade_nail"));
 }
 
 /*QUAKED item_upgrade_rockets (0 .5 .8) (0 0 0) (32 32 32)
@@ -401,7 +401,7 @@ void item_upgrade_rockets ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_upgrade_rockets);
 	// void() item_upgrade_rockets = { MG3_UpgradeSpawn(AID_ROCKETS, "progs/backpacker.mdl", "owned/mg3/progs/backpacker.mdl", "weapons/lock4.wav", "$mg3_qc_upgrade_ro
-	qc::MG3_UpgradeSpawn (G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QSTR(55771, "progs/backpacker.mdl")), Str (QSTR(55772, "owned/mg3/progs/backpacker.mdl")), Str (QSTR(53947, "weapons/lock4.wav")), Str (QSTR(55773, "$mg3_qc_upgrade_rocket")));
+	qc::MG3_UpgradeSpawn (G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTRS(55771, "progs/backpacker.mdl"), QSTRS(55772, "owned/mg3/progs/backpacker.mdl"), QSTRS(53947, "weapons/lock4.wav"), QSTRS(55773, "$mg3_qc_upgrade_rocket"));
 }
 
 /*QUAKED item_upgrade_cells (0 .5 .8) (0 0 0) (32 32 32)
@@ -413,7 +413,7 @@ void item_upgrade_cells ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_upgrade_cells);
 	// void() item_upgrade_cells = { MG3_UpgradeSpawn(AID_CELLS, "progs/backpackcells.mdl", "owned/mg3/progs/backpackcells.mdl", "weapons/lock4.wav", "$mg3_qc_upgrade_
-	qc::MG3_UpgradeSpawn (G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (QSTR(55774, "progs/backpackcells.mdl")), Str (QSTR(55775, "owned/mg3/progs/backpackcells.mdl")), Str (QSTR(53947, "weapons/lock4.wav")), Str (QSTR(55776, "$mg3_qc_upgrade_cell")));
+	qc::MG3_UpgradeSpawn (G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(55774, "progs/backpackcells.mdl"), QSTRS(55775, "owned/mg3/progs/backpackcells.mdl"), QSTRS(53947, "weapons/lock4.wav"), QSTRS(55776, "$mg3_qc_upgrade_cell"));
 }
 } // namespace qc
 

@@ -54,30 +54,15 @@ void VR_FW_Finish ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FW_Finish);
 	// localcmd("-back\n");
-	I(OFS_PARM0) = QSTR(59925, "-back\n");
-	QCPP_BUILTIN(307512, 1, 39); // localcmd
+	bi::localcmd (QSTRS(59925, "-back\n"));
 	// cvar_set("vr_knockdown", ftos(vr_fw_saved_kd));
-	F(OFS_PARM0) = G->vr_fw_saved_kd;
-	QCPP_BUILTIN(307514, 1, 23); // ftos
-	I(OFS_PARM0) = QSTR(52552, "vr_knockdown");
-	F(OFS_PARM1) = F(OFS_RETURN);
-	QCPP_BUILTIN(307517, 2, 49); // cvar_set
+	bi::cvar_set (QSTRS(52552, "vr_knockdown"), Str (QI (bi::ftos (G->vr_fw_saved_kd).bits ())));
 	// cvar_set("vr_hit_stagger", ftos(vr_fw_saved_stag));
-	F(OFS_PARM0) = G->vr_fw_saved_stag;
-	QCPP_BUILTIN(307519, 1, 23); // ftos
-	I(OFS_PARM0) = QSTR(52436, "vr_hit_stagger");
-	F(OFS_PARM1) = F(OFS_RETURN);
-	QCPP_BUILTIN(307522, 2, 49); // cvar_set
+	bi::cvar_set (QSTRS(52436, "vr_hit_stagger"), Str (QI (bi::ftos (G->vr_fw_saved_stag).bits ())));
 	// cvar_set("vr_melee_push", ftos(vr_fw_saved_push));
-	F(OFS_PARM0) = G->vr_fw_saved_push;
-	QCPP_BUILTIN(307524, 1, 23); // ftos
-	I(OFS_PARM0) = QSTR(52651, "vr_melee_push");
-	F(OFS_PARM1) = F(OFS_RETURN);
-	QCPP_BUILTIN(307527, 2, 49); // cvar_set
+	bi::cvar_set (QSTRS(52651, "vr_melee_push"), Str (QI (bi::ftos (G->vr_fw_saved_push).bits ())));
 	// cvar_set("vr_embed_probe", "");
-	I(OFS_PARM0) = QSTR(59351, "vr_embed_probe");
-	I(OFS_PARM1) = QSTR(53425, "");
-	QCPP_BUILTIN(307530, 2, 49); // cvar_set
+	bi::cvar_set (QSTRS(59351, "vr_embed_probe"), QSTRS(53425, ""));
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict ();
 	// vr_et_on = 0;
@@ -91,7 +76,7 @@ void VR_FW_Begin ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FW_Begin);
 	// VR_Test_BeginFlags("flatembedwalk", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags (Str (QSTR(59926, "flatembedwalk")), G->TRUE_);
+	qc::VR_Test_BeginFlags (QSTRS(59926, "flatembedwalk"), G->TRUE_);
 	// vr_fw_saved_kd = cvar_hget(cvarh_vr_knockdown);
 	F(OFS_PARM0) = G->cvarh_vr_knockdown;
 	QCPP_BUILTIN(307538, 1, 241); // cvar_hget
@@ -105,23 +90,13 @@ void VR_FW_Begin ()
 	QCPP_BUILTIN(307544, 1, 241); // cvar_hget
 	G->vr_fw_saved_push = F(OFS_RETURN);
 	// cvar_set("vr_knockdown", "0");
-	I(OFS_PARM0) = QSTR(52552, "vr_knockdown");
-	I(OFS_PARM1) = QSTR(53525, "0");
-	QCPP_BUILTIN(307548, 2, 49); // cvar_set
+	bi::cvar_set (QSTRS(52552, "vr_knockdown"), QSTRS(53525, "0"));
 	// cvar_set("vr_hit_stagger", "0");
-	I(OFS_PARM0) = QSTR(52436, "vr_hit_stagger");
-	I(OFS_PARM1) = QSTR(53525, "0");
-	QCPP_BUILTIN(307551, 2, 49); // cvar_set
+	bi::cvar_set (QSTRS(52436, "vr_hit_stagger"), QSTRS(53525, "0"));
 	// cvar_set("vr_melee_push", "0"); // (the blow's push would carry the body off the blade before the walk)
-	I(OFS_PARM0) = QSTR(52651, "vr_melee_push");
-	I(OFS_PARM1) = QSTR(53525, "0");
-	QCPP_BUILTIN(307554, 2, 49); // cvar_set
+	bi::cvar_set (QSTRS(52651, "vr_melee_push"), QSTRS(53525, "0"));
 	// vr_eh_home = VR_Player().origin;
-	I(OFS_PARM0) = G->world.ofs ();
-	I(OFS_PARM1) = fld::classname;
-	I(OFS_PARM2) = QSTR(53483, "player");
-	QCPP_BUILTIN(307558, 3, 17); // find
-	G->vr_eh_home = E(I(OFS_RETURN))->origin;
+	G->vr_eh_home = E(bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ())->origin;
 	// vr_et_on = 64;
 	G->vr_et_on = 64.0f;
 	// vr_et_case = max(0, cvar_hget(cvarh_scratch2)); // (scratch2: the first case)
@@ -142,8 +117,7 @@ void VR_FW_Next ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FW_Next);
 	// localcmd("-back\n");
-	I(OFS_PARM0) = QSTR(59925, "-back\n");
-	QCPP_BUILTIN(307571, 1, 39); // localcmd
+	bi::localcmd (QSTRS(59925, "-back\n"));
 	// VRSetHandEmpty(self, cVR_OffHand);
 	qc::VRSetHandEmpty (G->self, G->cVR_OffHand);
 	// VR_EH_NextCase();
@@ -198,7 +172,7 @@ void VR_FW_Setup ()
 	if (c == 0.0f)
 	{
 		// vr_fw_name = "crate";
-		G->vr_fw_name = game::Str (QSTR(59927, "crate"));
+		G->vr_fw_name = QSTRS(59927, "crate");
 		// vr_et_m = VR_EP_Crate(2, 44);
 		G->vr_et_m = Ent (qc::VR_EP_Crate(2.0f, 44.0f));
 		// return;
@@ -252,7 +226,7 @@ void VR_FW_Setup ()
 		// self = spawn();
 		G->self = Ent (bi::spawn ().ofs ());
 		// self.classname = "monster_ogre";
-		game::self ().set (&qfields::classname, game::Str (QSTR(53624, "monster_ogre")));
+		game::self ().set (&qfields::classname, QSTRS(53624, "monster_ogre"));
 		// setorigin(self, p.origin + v_forward * 52);
 		bi::setorigin (G->self, E(p)->origin + (G->v_forward * 52.0f));
 		// self.angles_y = p.v_viewangle_y + 180;
@@ -319,7 +293,7 @@ void VR_FW_Frame ()
 	if (!QI(t0))
 	{
 		// VR_Test_Check(FALSE, "flat-screen play only (-flatscreenmode)");
-		qc::VR_Test_Check(G->cVR_OffHand, Str (QSTR(59885, "flat-screen play only (-flatscreenmode)")));
+		qc::VR_Test_Check(G->cVR_OffHand, QSTRS(59885, "flat-screen play only (-flatscreenmode)"));
 		// VR_FW_Finish();
 		qc::VR_FW_Finish();
 		// return;

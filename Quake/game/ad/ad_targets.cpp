@@ -435,8 +435,8 @@ void ad_trigger_relay ()
 			game::self ().set (&qfields::waitmin, 0.5f);
 		}
 		// self.noise3 = self.noise4 = "";
-		game::self ().set (&qfields::noise4, game::Str (QSTR(53425, "")));
-		game::self ().set (&qfields::noise3, game::Str (QSTR(53425, "")));
+		game::self ().set (&qfields::noise4, QSTRS(53425, ""));
+		game::self ().set (&qfields::noise3, QSTRS(53425, ""));
 		// if (self.target != "") self.noise3 = self.target;
 		if (QI(QCPP_SNE(E(G->self)->target, QSTR(53425, ""))))
 		{
@@ -453,8 +453,8 @@ void ad_trigger_relay ()
 			game::self ().set (&qfields::noise4, E(G->self)->noise3);
 			// self.target = self.ad_target2 = "";
 		}
-		game::self ().set (&qfields::ad_target2, game::Str (QSTR(53425, "")));
-		game::self ().set (&qfields::target, game::Str (QSTR(53425, "")));
+		game::self ().set (&qfields::ad_target2, QSTRS(53425, ""));
+		game::self ().set (&qfields::target, QSTRS(53425, ""));
 	}
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI(QCPP_SNE(E(G->self)->targetname, QSTR(53425, ""))))
@@ -564,7 +564,7 @@ void ad_trigger_counter_use ()
 		// ad_centerprint (ad_activator, self.ad_startmsg);
 		qc::ad_centerprint(G->ad_activator, self->ad_startmsg);
 		// self.ad_startmsg = "";
-		self.set (&qfields::ad_startmsg, game::Str (QSTR(53425, "")));
+		self.set (&qfields::ad_startmsg, QSTRS(53425, ""));
 		// self.nextthink = time + self.wait;
 		self.set (&qfields::nextthink, G->time + self->wait);
 		// self.think = self.ad_estate_use;
@@ -600,30 +600,30 @@ void ad_trigger_counter_use ()
 				if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
 				{
 					// ad_centerprint3 (ad_activator, "Only ", ftos(self.count), " more to go...");
-					qc::ad_centerprint3(G->ad_activator, Str (QSTR(68337, "Only ")), Str (QI(bi::ftos (self->count).bits ())), Str (QSTR(68338, " more to go...")));
+					qc::ad_centerprint3(G->ad_activator, QSTRS(68337, "Only "), Str (QI(bi::ftos (self->count).bits ())), QSTRS(68338, " more to go..."));
 					// else ad_centerprint (ad_activator, "There are more to go...");
 					goto s516212;
 				}
-				qc::ad_centerprint(G->ad_activator, Str (QSTR(56849, "There are more to go...")));
+				qc::ad_centerprint(G->ad_activator, QSTRS(56849, "There are more to go..."));
 				// return;
 				return;
 			}
 			// else if (self.count == 3) ad_centerprint (ad_activator, "Only 3 more to go...");
 			if (self->count == 3.0f)
 			{
-				qc::ad_centerprint(G->ad_activator, Str (QSTR(56850, "Only 3 more to go...")));
+				qc::ad_centerprint(G->ad_activator, QSTRS(56850, "Only 3 more to go..."));
 				// return;
 				return;
 			}
 			// else if (self.count == 2) ad_centerprint (ad_activator, "Only 2 more to go...");
 			if (self->count == 2.0f)
 			{
-				qc::ad_centerprint(G->ad_activator, Str (QSTR(56851, "Only 2 more to go...")));
+				qc::ad_centerprint(G->ad_activator, QSTRS(56851, "Only 2 more to go..."));
 				// return;
 				return;
 			}
 			// else ad_centerprint (ad_activator, "Only 1 more to go...");
-			qc::ad_centerprint(G->ad_activator, Str (QSTR(56852, "Only 1 more to go...")));
+			qc::ad_centerprint(G->ad_activator, QSTRS(56852, "Only 1 more to go..."));
 		}
 		// return;
 s516212:
@@ -641,7 +641,7 @@ s516212:
 		else if (!QI((float)((int)self->spawnflags & (int)G->TRUE_)))
 		{
 			// ad_centerprint(ad_activator, "Sequence completed!");
-			qc::ad_centerprint(G->ad_activator, Str (QSTR(56853, "Sequence completed!")));
+			qc::ad_centerprint(G->ad_activator, QSTRS(56853, "Sequence completed!"));
 		}
 		// if (self.noise != "") sound (self, ad_CHAN_VOICE, self.noise, 1, ad_ATTN_NORM);
 	}
@@ -1862,7 +1862,7 @@ void ad_trigger_clientmsg ()
 	// if (self.message == "") self.message = "Default Trigger Message!\n";
 	if (QCPP_SEQ(self->message, QSTR(53425, "")))
 	{
-		self.set (&qfields::message, game::Str (QSTR(68356, "Default Trigger Message!\n")));
+		self.set (&qfields::message, QSTRS(68356, "Default Trigger Message!\n"));
 	}
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI(QCPP_SNE(self->targetname, QSTR(53425, ""))))
@@ -1971,11 +1971,11 @@ void ad_trigger_skybox_change (Ent ad_targ)
 		return;
 	}
 	// stuffcmd(ad_targ, "sky ");
-	qc::stuffcmd(ad_targ, Str (QSTR(68358, "sky ")));
+	qc::stuffcmd(ad_targ, QSTRS(68358, "sky "));
 	// stuffcmd(ad_targ, ad_trig_skybox);
 	qc::stuffcmd(ad_targ, G->ad_trig_skybox);
 	// stuffcmd(ad_targ, "\n");
-	qc::stuffcmd(ad_targ, Str (QSTR(53510, "\n")));
+	qc::stuffcmd(ad_targ, QSTRS(53510, "\n"));
 	// };
 }
 
@@ -2050,7 +2050,7 @@ void ad_trigger_skybox ()
 	// if (self.message == "") self.message = "Sky";
 	if (QCPP_SEQ(self->message, QSTR(53425, "")))
 	{
-		self.set (&qfields::message, game::Str (QSTR(68360, "Sky")));
+		self.set (&qfields::message, QSTRS(68360, "Sky"));
 	}
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI(QCPP_SNE(self->targetname, QSTR(53425, ""))))

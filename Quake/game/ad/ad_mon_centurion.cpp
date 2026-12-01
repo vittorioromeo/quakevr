@@ -159,7 +159,7 @@ void ad_centurionhover ()
 		t0 = t0 + t1;
 		self.set (&qfields::waitmin, t0);
 		// sound(self, ad_CHAN_ITEM, "enforcer/cent_hover.wav", 1, ad_ATTN_IDLE);
-		qc::sound(G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QSTR(68882, "enforcer/cent_hover.wav")), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTRS(68882, "enforcer/cent_hover.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// };
 }
@@ -466,7 +466,7 @@ void ad_cent_atk1 ()
 	// void() ad_cent_atk1 =[ $attack1, ad_cent_atk2 ] {
 	QCPP_STATE(8.0f, G->ad_cent_atk2);
 	// sound (self, ad_CHAN_WEAPON, "enforcer/elim_pg_load.wav", 1, ad_ATTN_NORM);};
-	qc::sound (G->self, G->TRUE_, Str (QSTR(68759, "enforcer/elim_pg_load.wav")), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->TRUE_, QSTRS(68759, "enforcer/elim_pg_load.wav"), 1.0f, G->TRUE_);
 }
 
 // ad/ad_mon_centurion.qc:102
@@ -1011,7 +1011,7 @@ void ad_cent_crash ()
 			v0 = v0 + qc::ad_vecrand(0.0f, 32.0f, G->TRUE_);
 			self.set (&qfields::oldorigin, v0);
 			// ad_SpawnExplosion(ad_EXPLODE_BURST_SMOKE, self.oldorigin, "");
-			qc::ad_SpawnExplosion(G->IID_EARTHQUAKE_, self->oldorigin, Str (QSTR(53425, "")));
+			qc::ad_SpawnExplosion(G->IID_EARTHQUAKE_, self->oldorigin, QSTRS(53425, ""));
 			// if (self.flags & ad_FL_ONGROUND) {
 		}
 		if ((float)((int)self->flags & (int)G->FL_ONGROUND_) != 0.0f)
@@ -1309,7 +1309,7 @@ void ad_cent_die ()
 		// self.state = ad_TRUE;
 		game::self ().set (&qfields::state, G->TRUE_);
 		// sound (self, ad_CHAN_VOICE, "enforcer/death1.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(55588, "enforcer/death1.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55588, "enforcer/death1.wav"), 1.0f, G->TRUE_);
 		// self.velocity_x = -200 + 400*random();
 		t0 = 400.0f * qbi::random();
 		QSETF(G->self, fld::velocity_x, 551572, -200.0f + t0);
@@ -1351,9 +1351,9 @@ void ad_monster_centurion ()
 		return;
 	}
 	// self.mdl = "progs/mon_centurion.mdl";
-	self.set (&qfields::mdl, game::Str (QSTR(68883, "progs/mon_centurion.mdl")));
+	self.set (&qfields::mdl, QSTRS(68883, "progs/mon_centurion.mdl"));
 	// self.ad_headmdl = "progs/h_centurion.mdl";
-	self.set (&qfields::ad_headmdl, game::Str (QSTR(68884, "progs/h_centurion.mdl")));
+	self.set (&qfields::ad_headmdl, QSTRS(68884, "progs/h_centurion.mdl"));
 	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);
 	// precache_model (self.ad_headmdl);
@@ -1363,19 +1363,19 @@ void ad_monster_centurion ()
 	// precache_sound ("enforcer/death1.wav");
 	bi::precache_sound (QSTRS(55588, "enforcer/death1.wav"));
 	// self.ad_pain_sound = "enforcer/pain1.wav";
-	self.set (&qfields::ad_pain_sound, game::Str (QSTR(55592, "enforcer/pain1.wav")));
+	self.set (&qfields::ad_pain_sound, QSTRS(55592, "enforcer/pain1.wav"));
 	// self.ad_pain_sound2 = "enforcer/pain2.wav";
-	self.set (&qfields::ad_pain_sound2, game::Str (QSTR(55593, "enforcer/pain2.wav")));
+	self.set (&qfields::ad_pain_sound2, QSTRS(55593, "enforcer/pain2.wav"));
 	// precache_sound (self.ad_pain_sound);
 	bi::precache_sound (self->ad_pain_sound);
 	// precache_sound (self.ad_pain_sound2);
 	bi::precache_sound (self->ad_pain_sound2);
 	// self.ad_idle_sound = "enforcer/idle1.wav";
-	self.set (&qfields::ad_idle_sound, game::Str (QSTR(55591, "enforcer/idle1.wav")));
+	self.set (&qfields::ad_idle_sound, QSTRS(55591, "enforcer/idle1.wav"));
 	// precache_sound (self.ad_idle_sound);
 	bi::precache_sound (self->ad_idle_sound);
 	// self.ad_sight_sound = "enforcer/sight1.wav";
-	self.set (&qfields::ad_sight_sound, game::Str (QSTR(53647, "enforcer/sight1.wav")));
+	self.set (&qfields::ad_sight_sound, QSTRS(53647, "enforcer/sight1.wav"));
 	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (self->ad_sight_sound);
 	// precache_sound ("enforcer/sight2.wav");
@@ -1453,7 +1453,7 @@ void ad_monster_centurion ()
 	// self.ad_attack_offset = '28 8.5 24';
 	self.set (&qfields::ad_attack_offset, glm::vec3(28.0f, 8.5f, 24.0f));
 	// self.ad_deathstring = " was vaporized by a Centurion\n";
-	self.set (&qfields::ad_deathstring, game::Str (QSTR(68888, " was vaporized by a Centurion\n")));
+	self.set (&qfields::ad_deathstring, QSTRS(68888, " was vaporized by a Centurion\n"));
 	// self.ad_resist_shells = self.ad_resist_nails = 0;
 	self.set (&qfields::ad_resist_nails, 0.0f);
 	self.set (&qfields::ad_resist_shells, 0.0f);

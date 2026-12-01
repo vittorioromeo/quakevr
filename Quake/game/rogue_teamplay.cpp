@@ -269,7 +269,7 @@ void TeamAssists (Ent targ, Ent attacker)
 		if ((E(targ)->ctf_flagsince + G->VR_ATT_DAGGER_) > G->time)
 		{
 			// sprint(attacker, "Enemy flag carrier killed, no bonus\n");
-			qc::sprint(attacker, Str (QSTR(62693, "Enemy flag carrier killed, no bonus\n")));
+			qc::sprint(attacker, QSTRS(62693, "Enemy flag carrier killed, no bonus\n"));
 			// } else {
 			// attacker.frags = attacker.frags + CTF_FRAG_CARRIER_BONUS;
 		}
@@ -278,13 +278,13 @@ void TeamAssists (Ent targ, Ent attacker)
 			t1 = QF(QCPP_ADDRESS(attacker, fld::frags, 391076));
 			QCPP_STOREP(QI(t1), QI(E(attacker)->frags + G->VR_ATT_DAGGER_));
 			// sprint(attacker, "Enemy flag carrier killed: ");
-			qc::sprint(attacker, Str (QSTR(62694, "Enemy flag carrier killed: ")));
+			qc::sprint(attacker, QSTRS(62694, "Enemy flag carrier killed: "));
 			// s = ftos(CTF_FRAG_CARRIER_BONUS);
 			s = bi::ftos (G->VR_ATT_DAGGER_).id ();
 			// sprint(attacker, s);
 			qc::sprint(attacker, Str (s));
 			// sprint(attacker, " bonus frags\n");
-			qc::sprint(attacker, Str (QSTR(62695, " bonus frags\n")));
+			qc::sprint(attacker, QSTRS(62695, " bonus frags\n"));
 			// flag_radius = 0;
 		}
 	}
@@ -658,11 +658,11 @@ void TeamCheckTeam ()
 	// n = GetCTFTeam(newcolor);
 	n = qc::GetCTFTeam(newcolor);
 	// sprint(self, "You have been assigned to ");
-	qc::sprint(G->self, Str (QSTR(62704, "You have been assigned to ")));
+	qc::sprint(G->self, QSTRS(62704, "You have been assigned to "));
 	// sprint(self, n);
 	qc::sprint(G->self, Str (n));
 	// sprint(self, " team.\n");
-	qc::sprint(G->self, Str (QSTR(62705, " team.\n")));
+	qc::sprint(G->self, QSTRS(62705, " team.\n"));
 	// self.steam = newcolor;      // Remember what team we're on
 	self.set (&qfields::steam, newcolor);
 	// self.team = newcolor;
@@ -694,7 +694,7 @@ void TeamCheckLock ()
 		// self.ctf_flags = self.ctf_flags - CTF_FLAG_STUFF_COLOR;
 		game::self ().set (&qfields::ctf_flags, E(G->self)->ctf_flags - G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// stuffcmd(self, "color ");
-		qc::stuffcmd(G->self, Str (QSTR(62706, "color ")));
+		qc::stuffcmd(G->self, QSTRS(62706, "color "));
 		// n = self.steam - 1;
 		n = E(G->self)->steam - 1.0f;
 		// s = ftos(n);
@@ -702,7 +702,7 @@ void TeamCheckLock ()
 		// stuffcmd(self, s);
 		qc::stuffcmd(G->self, Str (s));
 		// stuffcmd(self, "\n");
-		qc::stuffcmd(G->self, Str (QSTR(53510, "\n")));
+		qc::stuffcmd(G->self, QSTRS(53510, "\n"));
 		// TeamSetSkin();
 		qc::TeamSetSkin();
 		// return;
@@ -735,9 +735,9 @@ void TeamCheckLock ()
 				if (E(G->self)->suicide_count > 3.0f)
 				{
 					// sprint(self, "You were told you can't change teams.\nGo play color games somewhere else.\n");
-					qc::sprint(G->self, Str (QSTR(62707, "You were told you can't change teams.\nGo play color games so...")));
+					qc::sprint(G->self, QSTRS(62707, "You were told you can't change teams.\nGo play color games so..."));
 					// stuffcmd(self, "disconnect\n");
-					qc::stuffcmd(G->self, Str (QSTR(62708, "disconnect\n")));
+					qc::stuffcmd(G->self, QSTRS(62708, "disconnect\n"));
 					// bprint(self.netname);
 					bi::bprint (E(G->self)->netname);
 					// bprint(" has bad color sense\n");
@@ -754,9 +754,9 @@ void TeamCheckLock ()
 				// self.suicide_count = self.suicide_count + 1;
 				game::self ().set (&qfields::suicide_count, E(G->self)->suicide_count + 1.0f);
 				// sprint(self, "You cannot change teams.\n");
-				qc::sprint(G->self, Str (QSTR(62710, "You cannot change teams.\n")));
+				qc::sprint(G->self, QSTRS(62710, "You cannot change teams.\n"));
 				// stuffcmd(self, "color ");
-				qc::stuffcmd(G->self, Str (QSTR(62706, "color ")));
+				qc::stuffcmd(G->self, QSTRS(62706, "color "));
 				// n = self.steam - 1;
 				n = E(G->self)->steam - 1.0f;
 				// s = ftos(n);
@@ -764,7 +764,7 @@ void TeamCheckLock ()
 				// stuffcmd(self, s);
 				qc::stuffcmd(G->self, Str (s));
 				// stuffcmd(self, "\n");
-				qc::stuffcmd(G->self, Str (QSTR(53510, "\n")));
+				qc::stuffcmd(G->self, QSTRS(53510, "\n"));
 				// self.team = self.steam;
 				game::self ().set (&qfields::team, E(G->self)->steam);
 				// return;
@@ -811,7 +811,7 @@ void RegenFlag (Ent flg)
 	// flg.solid = SOLID_TRIGGER;
 	flg.set (&qfields::solid, G->TRUE_);
 	// sound(flg, CHAN_VOICE, "items/itembk2.wav", 1, ATTN_NORM);    // play respawn sound
-	qc::sound(flg, G->VR_ATT_DAGGER_, Str (QSTR(53877, "items/itembk2.wav")), 1.0f, G->TRUE_);
+	qc::sound(flg, G->VR_ATT_DAGGER_, QSTRS(53877, "items/itembk2.wav"), 1.0f, G->TRUE_);
 	// setorigin(flg, flg.oldorigin);
 	bi::setorigin (flg, E(flg)->oldorigin);
 	// flg.angles = flg.mangle;
@@ -842,7 +842,7 @@ void TeamReturnFlag (Ent flg)
 		if (G->teamplay == G->AID_LAVA_NAILS_)
 		{
 			// centerprint(p, "The flag has been returned!\n");
-			qc::centerprint(Ent (p), Str (QSTR(62711, "The flag has been returned!\n")));
+			qc::centerprint(Ent (p), QSTRS(62711, "The flag has been returned!\n"));
 			// else {
 			// if(teamplay == TEAM_CTF_ALT) {
 		}
@@ -852,19 +852,19 @@ void TeamReturnFlag (Ent flg)
 			if (E(flg)->team == G->AID_LAVA_NAILS_)
 			{
 				// centerprint(p, "......... flag has been returned to base!\n");
-				qc::centerprint(Ent (p), Str (QSTR(62712, "......... flag has been returned to base!\n")));
+				qc::centerprint(Ent (p), QSTRS(62712, "......... flag has been returned to base!\n"));
 				// else if(flg.team == TEAM2)
 			}
 			else if (E(flg)->team == G->VR_GRAB_GRENADE_POUCH_)
 			{
 				// centerprint(p, "............ flag has been returned to base!\n");
-				qc::centerprint(Ent (p), Str (QSTR(62713, "............ flag has been returned to base!\n")));
+				qc::centerprint(Ent (p), QSTRS(62713, "............ flag has been returned to base!\n"));
 				// else
 				// centerprint(p, "Some flag has been returned to base!\n");
 			}
 			else
 			{
-				qc::centerprint(Ent (p), Str (QSTR(62714, "Some flag has been returned to base!\n")));
+				qc::centerprint(Ent (p), QSTRS(62714, "Some flag has been returned to base!\n"));
 				// } else {
 				// if(p.steam != flg.team)
 			}
@@ -872,13 +872,13 @@ void TeamReturnFlag (Ent flg)
 		else if (E(p)->steam != E(flg)->team)
 		{
 			// centerprint(p, "Enemy flag has been returned to base!\n");
-			qc::centerprint(Ent (p), Str (QSTR(62715, "Enemy flag has been returned to base!\n")));
+			qc::centerprint(Ent (p), QSTRS(62715, "Enemy flag has been returned to base!\n"));
 			// else if(p.steam == flg.team)
 		}
 		else if (E(p)->steam == E(flg)->team)
 		{
 			// centerprint(p, "Your flag has been returned to base!\n");
-			qc::centerprint(Ent (p), Str (QSTR(62716, "Your flag has been returned to base!\n")));
+			qc::centerprint(Ent (p), QSTRS(62716, "Your flag has been returned to base!\n"));
 		}
 		// p = VR_NextPlayer(p);
 		p = bi::find (Ent (p), fld::classname, QSTRS(53483, "player")).ofs ();
@@ -1063,7 +1063,7 @@ void TeamFlagTouch ()
 		// bprint(" ......... the flag!\n");
 		bi::bprint (QSTRS(62723, " ......... the flag!\n"));
 		// centerprint(other, "......... ......... ......... ............\n\n............ ...... ...... ............... ............\n");
-		qc::centerprint(G->other, Str (QSTR(62724, "......... ......... ......... ............\n\n............ ......")));
+		qc::centerprint(G->other, QSTRS(62724, "......... ......... ......... ............\n\n............ ......"));
 		// sound(other, CHAN_ITEM, self.noise, 1, ATTN_NORM);
 		qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI(E(G->self)->noise.bits ())), 1.0f, G->TRUE_);
 		// other.ctf_flags = other.ctf_flags | CTF_FLAG_FLAG;
@@ -1092,7 +1092,7 @@ void TeamFlagTouch ()
 			if (p != G->other.ofs ())
 			{
 				// centerprint(p, "The flag has been taken!\n");
-				qc::centerprint(Ent (p), Str (QSTR(62725, "The flag has been taken!\n")));
+				qc::centerprint(Ent (p), QSTRS(62725, "The flag has been taken!\n"));
 			}
 			// p = VR_NextPlayer(p);
 			p = bi::find (Ent (p), fld::classname, QSTRS(53483, "player")).ofs ();
@@ -1146,7 +1146,7 @@ void TeamFlagTouch ()
 				t0 = QI(E(G->other)->items - (float)((int)E(G->other)->items & (int)393216.0f));
 				G->other.set (&qfields::items, QF(t0));
 				// sound(other, CHAN_VOICE, "misc/flagcap.wav", 1, ATTN_NONE);
-				qc::sound(G->other, G->VR_ATT_DAGGER_, Str (QSTR(62728, "misc/flagcap.wav")), 1.0f, G->cVR_OffHand);
+				qc::sound(G->other, G->VR_ATT_DAGGER_, QSTRS(62728, "misc/flagcap.wav"), 1.0f, G->cVR_OffHand);
 				// other.frags = other.frags + CTF_CAPTURE_BONUS;
 				G->other.set (&qfields::frags, E(G->other)->frags + G->VR_GRAB_AMMO_POUCH_);
 				// p = VR_Player();
@@ -1175,20 +1175,20 @@ void TeamFlagTouch ()
 							if (E(G->other)->team == G->AID_LAVA_NAILS_)
 							{
 								// centerprint(self, "............ flag was captured!\n");
-								qc::centerprint(G->self, Str (QSTR(62729, "............ flag was captured!\n")));
+								qc::centerprint(G->self, QSTRS(62729, "............ flag was captured!\n"));
 								// else
 								// centerprint(self, "......... flag was captured!\n");
 							}
 							else
 							{
-								qc::centerprint(G->self, Str (QSTR(62730, "......... flag was captured!\n")));
+								qc::centerprint(G->self, QSTRS(62730, "......... flag was captured!\n"));
 								// else
 								// centerprint(self, "Your flag was captured!\n");
 							}
 						}
 						else
 						{
-							qc::centerprint(G->self, Str (QSTR(62731, "Your flag was captured!\n")));
+							qc::centerprint(G->self, QSTRS(62731, "Your flag was captured!\n"));
 							// self.ctf_lasthurtcarrier = -5;
 						}
 						game::self ().set (&qfields::ctf_lasthurtcarrier, -5.0f);
@@ -1197,7 +1197,7 @@ void TeamFlagTouch ()
 					else if (E(G->self)->team == E(G->other)->team)
 					{
 						// centerprint(self, "Your team captured the flag!\n");
-						qc::centerprint(G->self, Str (QSTR(62732, "Your team captured the flag!\n")));
+						qc::centerprint(G->self, QSTRS(62732, "Your team captured the flag!\n"));
 						// if(self.ctf_lastreturnedflag + CTF_RETURN_FLAG_ASSIST_TIMEOUT > time) {
 						if ((E(G->self)->ctf_lastreturnedflag + G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) > G->time)
 						{
@@ -1296,13 +1296,13 @@ void TeamFlagTouch ()
 	if (E(G->other)->team == G->TRUE_)
 	{
 		// centerprint(other, "......... ......... ......... ............... ............\n\n.................. ...... ...... ......... ............... ............\n");
-		qc::centerprint(G->other, Str (QSTR(62738, "......... ......... ......... ............... ............\n\n...")));
+		qc::centerprint(G->other, QSTRS(62738, "......... ......... ......... ............... ............\n\n..."));
 		// } else {
 		// centerprint(other, "......... ......... ......... ............... ............\n\n.................. ...... ............\n");
 	}
 	else
 	{
-		qc::centerprint(G->other, Str (QSTR(62739, "......... ......... ......... ............... ............\n\n...")));
+		qc::centerprint(G->other, QSTRS(62739, "......... ......... ......... ............... ............\n\n..."));
 		// sound(other, CHAN_ITEM, self.noise, 1, ATTN_NORM);
 	}
 	qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI(E(G->self)->noise.bits ())), 1.0f, G->TRUE_);
@@ -1345,7 +1345,7 @@ void TeamFlagTouch ()
 			if (E(p)->steam == E(G->self)->team)
 			{
 				// centerprint(p, "Your flag has been taken!\n");
-				qc::centerprint(Ent (p), Str (QSTR(62740, "Your flag has been taken!\n")));
+				qc::centerprint(Ent (p), QSTRS(62740, "Your flag has been taken!\n"));
 				// else if(p.steam == other.team)
 			}
 			else if (E(p)->steam == E(G->other)->team)
@@ -1354,13 +1354,13 @@ void TeamFlagTouch ()
 				if (E(G->self)->team == G->AID_LAVA_NAILS_)
 				{
 					// centerprint(p, "Your team has the ......... flag!\n");    // Red Flag
-					qc::centerprint(Ent (p), Str (QSTR(62741, "Your team has the ......... flag!\n")));
+					qc::centerprint(Ent (p), QSTRS(62741, "Your team has the ......... flag!\n"));
 					// else
 					// centerprint(p, "Your team has the ............ flag!\n");    // Blue Flag
 				}
 				else
 				{
-					qc::centerprint(Ent (p), Str (QSTR(62742, "Your team has the ............ flag!\n")));
+					qc::centerprint(Ent (p), QSTRS(62742, "Your team has the ............ flag!\n"));
 					// else
 					// if(self.team == TEAM1)
 				}
@@ -1371,13 +1371,13 @@ void TeamFlagTouch ()
 				if (E(G->other)->steam == G->VR_GRAB_GRENADE_POUCH_)
 				{
 					// centerprint(p, "............ team has the ......... flag!\n"); // Blue has red
-					qc::centerprint(Ent (p), Str (QSTR(62743, "............ team has the ......... flag!\n")));
+					qc::centerprint(Ent (p), QSTRS(62743, "............ team has the ......... flag!\n"));
 					// else // must be team3
 					// centerprint(p, "............ team has the ......... flag!\n"); // grey has red
 				}
 				else
 				{
-					qc::centerprint(Ent (p), Str (QSTR(62743, "............ team has the ......... flag!\n")));
+					qc::centerprint(Ent (p), QSTRS(62743, "............ team has the ......... flag!\n"));
 					// else
 					// if(other.steam == TEAM1)
 				}
@@ -1385,13 +1385,13 @@ void TeamFlagTouch ()
 			else if (E(G->other)->steam == G->AID_LAVA_NAILS_)
 			{
 				// centerprint(p, "......... team has the ............ flag!\n"); // red has blue
-				qc::centerprint(Ent (p), Str (QSTR(62744, "......... team has the ............ flag!\n")));
+				qc::centerprint(Ent (p), QSTRS(62744, "......... team has the ............ flag!\n"));
 				// else // must be team3
 				// centerprint(p, "............ team has the ............ flag!\n");// grey has blue
 			}
 			else
 			{
-				qc::centerprint(Ent (p), Str (QSTR(62745, "............ team has the ............ flag!\n")));
+				qc::centerprint(Ent (p), QSTRS(62745, "............ team has the ............ flag!\n"));
 				// p = VR_NextPlayer(p);
 			}
 		}
@@ -1464,7 +1464,7 @@ void TeamFlagBaseTouch ()
 			t0 = QI(E(G->other)->items - (float)((int)E(G->other)->items & (int)393216.0f));
 			G->other.set (&qfields::items, QF(t0));
 			// sound(other, CHAN_VOICE, "misc/flagcap.wav", 1, ATTN_NONE);
-			qc::sound(G->other, G->VR_ATT_DAGGER_, Str (QSTR(62728, "misc/flagcap.wav")), 1.0f, G->cVR_OffHand);
+			qc::sound(G->other, G->VR_ATT_DAGGER_, QSTRS(62728, "misc/flagcap.wav"), 1.0f, G->cVR_OffHand);
 			// other.frags = other.frags + CTF_CAPTURE_BONUS;
 			G->other.set (&qfields::frags, E(G->other)->frags + G->VR_GRAB_AMMO_POUCH_);
 			// p = VR_Player();
@@ -1566,7 +1566,7 @@ void TeamFlagBaseTouch ()
 		t0 = QI(E(G->other)->items - (float)((int)E(G->other)->items & (int)393216.0f));
 		G->other.set (&qfields::items, QF(t0));
 		// sound(other, CHAN_VOICE, "misc/flagcap.wav", 1, ATTN_NONE);
-		qc::sound(G->other, G->VR_ATT_DAGGER_, Str (QSTR(62728, "misc/flagcap.wav")), 1.0f, G->cVR_OffHand);
+		qc::sound(G->other, G->VR_ATT_DAGGER_, QSTRS(62728, "misc/flagcap.wav"), 1.0f, G->cVR_OffHand);
 		// other.frags = other.frags + CTF_ALT_CAPTURE_BONUS;
 		G->other.set (&qfields::frags, E(G->other)->frags + G->FL_CLIENT_);
 		// p = VR_Player();
@@ -1598,7 +1598,7 @@ void TeamFlagBaseTouch ()
 				if (QF(t0) && t1)
 				{
 					// centerprint(self, "Your flag was captured!\n");
-					qc::centerprint(G->self, Str (QSTR(62731, "Your flag was captured!\n")));
+					qc::centerprint(G->self, QSTRS(62731, "Your flag was captured!\n"));
 					// else if((other.ctf_flags & CTF_FLAG_TEAM2) && self.team == TEAM2)
 				}
 				else
@@ -1612,7 +1612,7 @@ void TeamFlagBaseTouch ()
 					if (QF(t0) && t1)
 					{
 						// centerprint(self, "The enemy flag was captured!\n");
-						qc::centerprint(G->self, Str (QSTR(62747, "The enemy flag was captured!\n")));
+						qc::centerprint(G->self, QSTRS(62747, "The enemy flag was captured!\n"));
 					}
 					// self.ctf_lasthurtcarrier = -5;
 				}
@@ -1622,7 +1622,7 @@ void TeamFlagBaseTouch ()
 			else if (E(G->self)->team == E(G->other)->team)
 			{
 				// centerprint(self, "Your team captured the flag!\n");
-				qc::centerprint(G->self, Str (QSTR(62732, "Your team captured the flag!\n")));
+				qc::centerprint(G->self, QSTRS(62732, "Your team captured the flag!\n"));
 			}
 			// p = VR_NextPlayer(p);
 			p = bi::find (Ent (p), fld::classname, QSTRS(53483, "player")).ofs ();
@@ -2050,12 +2050,12 @@ void item_flag_team1 ()
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/ctfbase.mdl", "progs/ctfmodel.mdl", "sound/misc/flagcap.wav", "sound/misc/flagret.wav") && VR_Has4("sound/misc/flagtk.wa
-	t0 = qc::VR_Has4(Str (QSTR(53459, "progs/ctfbase.mdl")), Str (QSTR(53460, "progs/ctfmodel.mdl")), Str (QSTR(53461, "sound/misc/flagcap.wav")), Str (QSTR(53462, "sound/misc/flagret.wav")));
+	t0 = qc::VR_Has4(QSTRS(53459, "progs/ctfbase.mdl"), QSTRS(53460, "progs/ctfmodel.mdl"), QSTRS(53461, "sound/misc/flagcap.wav"), QSTRS(53462, "sound/misc/flagret.wav"));
 	if (t0 != 0.0f)
 	{
-		F(OFS_RETURN) = qc::VR_Has4(Str (QSTR(53463, "sound/misc/flagtk.wav")), Str (QSTR(53425, "")), Str (QSTR(53425, "")), Str (QSTR(53425, "")));
+		F(OFS_RETURN) = qc::VR_Has4(QSTRS(53463, "sound/misc/flagtk.wav"), QSTRS(53425, ""), QSTRS(53425, ""), QSTRS(53425, ""));
 	}
-	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), Str (QSTR(62305, "Rogue")));
+	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), QSTRS(62305, "Rogue"));
 	if (!QI(t0))
 	{
 		return;
@@ -2082,7 +2082,7 @@ void item_flag_team1 ()
 		// self.team = TEAM1;
 		self.set (&qfields::team, G->AID_LAVA_NAILS_);
 		// place_flagbase(self, "item_flagbase_team1");
-		qc::place_flagbase(G->self, Str (QSTR(62780, "item_flagbase_team1")));
+		qc::place_flagbase(G->self, QSTRS(62780, "item_flagbase_team1"));
 		// remove(self);
 		bi::remove (G->self);
 		// return;
@@ -2108,9 +2108,9 @@ void item_flag_team1 ()
 		// precache_sound("misc/flagret.wav");    // flag return
 		bi::precache_sound (QSTRS(62781, "misc/flagret.wav"));
 		// self.noise = "misc/flagtk.wav";
-		self.set (&qfields::noise, game::Str (QSTR(62779, "misc/flagtk.wav")));
+		self.set (&qfields::noise, QSTRS(62779, "misc/flagtk.wav"));
 		// self.noise1 = "misc/flagret.wav";
-		self.set (&qfields::noise1, game::Str (QSTR(62781, "misc/flagret.wav")));
+		self.set (&qfields::noise1, QSTRS(62781, "misc/flagret.wav"));
 		// setsize(self, '-16 -16 0', '16 16 74');
 		bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 74.0f));
 		// self.nextthink = time + 0.2;    // items start after other solids
@@ -2118,7 +2118,7 @@ void item_flag_team1 ()
 		// self.think = place_flag;
 		self.set (&qfields::think, G->place_flag);
 		// place_flagbase(self, "item_flagbase_team1");
-		qc::place_flagbase(G->self, Str (QSTR(62780, "item_flagbase_team1")));
+		qc::place_flagbase(G->self, QSTRS(62780, "item_flagbase_team1"));
 		// };
 		return;
 	}
@@ -2143,12 +2143,12 @@ void item_flag_team2 ()
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/ctfbase.mdl", "progs/ctfmodel.mdl", "sound/misc/flagcap.wav", "sound/misc/flagret.wav") && VR_Has4("sound/misc/flagtk.wa
-	t0 = qc::VR_Has4(Str (QSTR(53459, "progs/ctfbase.mdl")), Str (QSTR(53460, "progs/ctfmodel.mdl")), Str (QSTR(53461, "sound/misc/flagcap.wav")), Str (QSTR(53462, "sound/misc/flagret.wav")));
+	t0 = qc::VR_Has4(QSTRS(53459, "progs/ctfbase.mdl"), QSTRS(53460, "progs/ctfmodel.mdl"), QSTRS(53461, "sound/misc/flagcap.wav"), QSTRS(53462, "sound/misc/flagret.wav"));
 	if (t0 != 0.0f)
 	{
-		F(OFS_RETURN) = qc::VR_Has4(Str (QSTR(53463, "sound/misc/flagtk.wav")), Str (QSTR(53425, "")), Str (QSTR(53425, "")), Str (QSTR(53425, "")));
+		F(OFS_RETURN) = qc::VR_Has4(QSTRS(53463, "sound/misc/flagtk.wav"), QSTRS(53425, ""), QSTRS(53425, ""), QSTRS(53425, ""));
 	}
-	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), Str (QSTR(62305, "Rogue")));
+	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), QSTRS(62305, "Rogue"));
 	if (!QI(t0))
 	{
 		return;
@@ -2175,7 +2175,7 @@ void item_flag_team2 ()
 		// self.skin = 1;
 		self.set (&qfields::skin, 1.0f);
 		// place_flagbase(self, "item_flagbase_team2");
-		qc::place_flagbase(G->self, Str (QSTR(62782, "item_flagbase_team2")));
+		qc::place_flagbase(G->self, QSTRS(62782, "item_flagbase_team2"));
 		// remove(self);
 		bi::remove (G->self);
 		// return;
@@ -2201,9 +2201,9 @@ void item_flag_team2 ()
 		// precache_sound("misc/flagret.wav");    // flag return
 		bi::precache_sound (QSTRS(62781, "misc/flagret.wav"));
 		// self.noise = "misc/flagtk.wav";
-		self.set (&qfields::noise, game::Str (QSTR(62779, "misc/flagtk.wav")));
+		self.set (&qfields::noise, QSTRS(62779, "misc/flagtk.wav"));
 		// self.noise1 = "misc/flagret.wav";
-		self.set (&qfields::noise1, game::Str (QSTR(62781, "misc/flagret.wav")));
+		self.set (&qfields::noise1, QSTRS(62781, "misc/flagret.wav"));
 		// setsize(self, '-16 -16 0', '16 16 74');
 		bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 74.0f));
 		// self.nextthink = time + 0.2;    // items start after other solids
@@ -2211,7 +2211,7 @@ void item_flag_team2 ()
 		// self.think = place_flag;
 		self.set (&qfields::think, G->place_flag);
 		// place_flagbase(self, "item_flagbase_team2");
-		qc::place_flagbase(G->self, Str (QSTR(62782, "item_flagbase_team2")));
+		qc::place_flagbase(G->self, QSTRS(62782, "item_flagbase_team2"));
 		// };
 		return;
 	}
@@ -2236,12 +2236,12 @@ void item_flag ()
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/ctfbase.mdl", "progs/ctfmodel.mdl", "progs/flag.mdl", "sound/misc/flagcap.wav") && VR_Has4("sound/misc/flagret.wav", "so
-	t0 = qc::VR_Has4(Str (QSTR(53459, "progs/ctfbase.mdl")), Str (QSTR(53460, "progs/ctfmodel.mdl")), Str (QSTR(62783, "progs/flag.mdl")), Str (QSTR(53461, "sound/misc/flagcap.wav")));
+	t0 = qc::VR_Has4(QSTRS(53459, "progs/ctfbase.mdl"), QSTRS(53460, "progs/ctfmodel.mdl"), QSTRS(62783, "progs/flag.mdl"), QSTRS(53461, "sound/misc/flagcap.wav"));
 	if (t0 != 0.0f)
 	{
-		F(OFS_RETURN) = qc::VR_Has4(Str (QSTR(53462, "sound/misc/flagret.wav")), Str (QSTR(53463, "sound/misc/flagtk.wav")), Str (QSTR(53425, "")), Str (QSTR(53425, "")));
+		F(OFS_RETURN) = qc::VR_Has4(QSTRS(53462, "sound/misc/flagret.wav"), QSTRS(53463, "sound/misc/flagtk.wav"), QSTRS(53425, ""), QSTRS(53425, ""));
 	}
-	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), Str (QSTR(62305, "Rogue")));
+	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), QSTRS(62305, "Rogue"));
 	if (!QI(t0))
 	{
 		return;
@@ -2271,9 +2271,9 @@ void item_flag ()
 	// precache_sound("misc/flagret.wav");    // flag return
 	bi::precache_sound (QSTRS(62781, "misc/flagret.wav"));
 	// self.noise = "misc/flagtk.wav";
-	self.set (&qfields::noise, game::Str (QSTR(62779, "misc/flagtk.wav")));
+	self.set (&qfields::noise, QSTRS(62779, "misc/flagtk.wav"));
 	// self.noise1 = "misc/flagret.wav";
-	self.set (&qfields::noise1, game::Str (QSTR(62781, "misc/flagret.wav")));
+	self.set (&qfields::noise1, QSTRS(62781, "misc/flagret.wav"));
 	// setsize(self, '-16 -16 0', '16 16 74');
 	bi::setsize (G->self, glm::vec3(-16.0f, -16.0f, 0.0f), glm::vec3(16.0f, 16.0f, 74.0f));
 	// self.nextthink = time + 0.2;    // items start after other solids
@@ -2281,7 +2281,7 @@ void item_flag ()
 	// self.think = place_flag;
 	self.set (&qfields::think, G->place_flag);
 	// place_flagbase(self, "item_flagbase");
-	qc::place_flagbase(G->self, Str (QSTR(62784, "item_flagbase")));
+	qc::place_flagbase(G->self, QSTRS(62784, "item_flagbase"));
 	// };
 }
 

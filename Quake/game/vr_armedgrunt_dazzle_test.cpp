@@ -457,7 +457,7 @@ void VR_AGDZ_Frame ()
 		// vr_agdz_base / acc >= want);
 		qc::VR_AGT_Check(Str (QI(F(OFS_RETURN))), float((G->vr_agdz_base / acc) >= want));
 		// VR_AGDZ_CheckForearm(g, "grunt", 4);
-		qc::VR_AGDZ_CheckForearm(Ent (g_), Str (QSTR(55662, "grunt")), 4.0f);
+		qc::VR_AGDZ_CheckForearm(Ent (g_), QSTRS(55662, "grunt"), 4.0f);
 		// if(cvar_hget(cvarh_scratch1) == 232)
 		t0 = qbi::cvar_hget(G->cvarh_scratch1) == 232.0f;
 		if (QI(t0))
@@ -491,7 +491,7 @@ void VR_AGDZ_Frame ()
 			if (G->time > G->vr_agdz_until)
 			{
 				// VR_AGT_Check("dazzle: timed out (the lamp stayed on)", FALSE);
-				qc::VR_AGT_Check(Str (QSTR(73166, "dazzle: timed out (the lamp stayed on)")), G->cVR_OffHand);
+				qc::VR_AGT_Check(QSTRS(73166, "dazzle: timed out (the lamp stayed on)"), G->cVR_OffHand);
 				// VR_AGDZ_Step(9);
 				qc::VR_AGDZ_Step(9.0f);
 			}
@@ -567,7 +567,7 @@ void VR_AGDZ_Frame ()
 			if (G->time > G->vr_agdz_until)
 			{
 				// VR_AGT_Check("dazzle: timed out (the lamp stayed off)", FALSE);
-				qc::VR_AGT_Check(Str (QSTR(73169, "dazzle: timed out (the lamp stayed off)")), G->cVR_OffHand);
+				qc::VR_AGT_Check(QSTRS(73169, "dazzle: timed out (the lamp stayed off)"), G->cVR_OffHand);
 				// VR_AGDZ_Step(9);
 				qc::VR_AGDZ_Step(9.0f);
 			}
@@ -580,7 +580,7 @@ void VR_AGDZ_Frame ()
 			// vr_agdz_box = spawn();
 			G->vr_agdz_box = Ent (bi::spawn ().ofs ());
 			// vr_agdz_box.classname = "vr_agdz_box";
-			G->vr_agdz_box.set (&qfields::classname, game::Str (QSTR(73170, "vr_agdz_box")));
+			G->vr_agdz_box.set (&qfields::classname, QSTRS(73170, "vr_agdz_box"));
 			// vr_agdz_box.solid = SOLID_BBOX;
 			G->vr_agdz_box.set (&qfields::solid, G->VR_ATT_DAGGER_);
 			// vr_agdz_box.movetype = MOVETYPE_NONE;
@@ -869,7 +869,7 @@ s723162:
 			}
 			qc::VR_AGT_Check(Str (t1), float(t0 && F(OFS_RETURN)));
 			// VR_AGDZ_CheckForearm(g, "dual wielder", 6.5); // (its hand round the gun's grip, its forearm below it: a little lower)
-			qc::VR_AGDZ_CheckForearm(Ent (g_), Str (QSTR(73181, "dual wielder")), 6.5f);
+			qc::VR_AGDZ_CheckForearm(Ent (g_), QSTRS(73181, "dual wielder"), 6.5f);
 			// if(cvar_hget(cvarh_scratch1) == 232)
 			t0 = qbi::cvar_hget(G->cvarh_scratch1) == 232.0f;
 			if (!QI(t0)) goto s723339;

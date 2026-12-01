@@ -631,7 +631,7 @@ void ad_debuff_fade ()
 		// self.modelindex = 0;  // Make sure no model
 		self.set (&qfields::modelindex, 0.0f);
 		// self.model = "";   // hide model
-		self.set (&qfields::model, game::Str (QSTR(53425, "")));
+		self.set (&qfields::model, QSTRS(53425, ""));
 		// self.think = ad_SUB_Remove;
 		self.set (&qfields::think, G->ad_SUB_Remove);
 		// self.nextthink = time + 0.1;
@@ -714,7 +714,7 @@ void ad_wraith_fire_touch ()
 	// self.modelindex = 0;  // Make sure no model
 	self.set (&qfields::modelindex, 0.0f);
 	// self.model = "";   // hide model
-	self.set (&qfields::model, game::Str (QSTR(53425, "")));
+	self.set (&qfields::model, QSTRS(53425, ""));
 	// self.think = ad_SUB_Remove;
 	self.set (&qfields::think, G->ad_SUB_Remove);
 	// self.nextthink = time + 0.1;
@@ -969,7 +969,7 @@ void ad_wraith_debuff_trail ()
 	// WriteCoord (ad_MSG_BROADCAST, self.ad_finaldest_z);
 	qc::WriteCoord(G->cVR_OffHand, E(G->self)->ad_finaldest.z);
 	// sound(ad_tent, ad_CHAN_WEAPON, "drole/r_explode.wav", 1, ad_ATTN_NORM);
-	qc::sound(Ent (ad_tent), G->TRUE_, Str (QSTR(67647, "drole/r_explode.wav")), 1.0f, G->TRUE_);
+	qc::sound(Ent (ad_tent), G->TRUE_, QSTRS(67647, "drole/r_explode.wav"), 1.0f, G->TRUE_);
 	// ad_wraith_debuff_explode(self.ad_finaldest);
 	qc::ad_wraith_debuff_explode(E(G->self)->ad_finaldest);
 	// };
@@ -1033,7 +1033,7 @@ void ad_wraith_debuff (glm::vec3 ad_orgofs, float ad_dbframe)
 		// self.ad_pain_finished = time + 1.1;
 		self.set (&qfields::ad_pain_finished, G->time + 1.10000002f);
 		// sound (self, ad_CHAN_WEAPON, "wraith/attack1.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->TRUE_, Str (QSTR(69619, "wraith/attack1.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, QSTRS(69619, "wraith/attack1.wav"), 1.0f, G->TRUE_);
 		// setorigin(self.ad_attachment3, self.origin);
 		bi::setorigin (self->ad_attachment3, self->origin);
 		// setmodel(self.ad_attachment3, self.ad_attachment3.mdl);
@@ -1260,7 +1260,7 @@ void ad_wraith_nailball (glm::vec3 ad_orgofs, float ad_nbframe)
 		}
 		self.set (&qfields::ad_pain_finished, G->time + 1.0f);
 		// sound (self, ad_CHAN_WEAPON, "wraith/attack2.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->TRUE_, Str (QSTR(69647, "wraith/attack2.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, QSTRS(69647, "wraith/attack2.wav"), 1.0f, G->TRUE_);
 	}
 	// ad_ai_face();
 	qc::ad_ai_face();
@@ -1528,7 +1528,7 @@ void ad_Setup_WraithEgg (glm::vec3 ad_eggofs, float ad_eggframe)
 		// self.ad_pain_finished = time + 1;
 		self.set (&qfields::ad_pain_finished, G->time + 1.0f);
 		// sound (self, ad_CHAN_WEAPON, "wraith/attack3.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->TRUE_, Str (QSTR(69672, "wraith/attack3.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, QSTRS(69672, "wraith/attack3.wav"), 1.0f, G->TRUE_);
 		// self.skin = self.ad_exactskin + 1;
 		self.set (&qfields::skin, self->ad_exactskin + 1.0f);
 		// self.alpha = ad_WRAITH_ALPHAFIRE;
@@ -2158,7 +2158,7 @@ void ad_wraith_die ()
 	// self.solid = ad_SOLID_NOT;
 	game::self ().set (&qfields::solid, 0.0f);
 	// sound (self, ad_CHAN_VOICE, "wraith/death1.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(69681, "wraith/death1.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(69681, "wraith/death1.wav"), 1.0f, G->TRUE_);
 	// self.skin = self.ad_exactskin;
 	game::self ().set (&qfields::skin, E(G->self)->ad_exactskin);
 	// self.alpha = ad_WRAITH_ALPHA;
@@ -2188,15 +2188,15 @@ void ad_monster_wraith ()
 		return;
 	}
 	// self.mdl = "progs/mon_wraith.mdl";
-	self.set (&qfields::mdl, game::Str (QSTR(69682, "progs/mon_wraith.mdl")));
+	self.set (&qfields::mdl, QSTRS(69682, "progs/mon_wraith.mdl"));
 	// self.ad_weaponglow = "progs/mon_wraith_glow.mdl";
-	self.set (&qfields::ad_weaponglow, game::Str (QSTR(69683, "progs/mon_wraith_glow.mdl")));
+	self.set (&qfields::ad_weaponglow, QSTRS(69683, "progs/mon_wraith_glow.mdl"));
 	// self.ad_gib1mdl = "progs/gib_wraith1.mdl"; // Forearm
-	self.set (&qfields::ad_gib1mdl, game::Str (QSTR(69684, "progs/gib_wraith1.mdl")));
+	self.set (&qfields::ad_gib1mdl, QSTRS(69684, "progs/gib_wraith1.mdl"));
 	// self.ad_gib2mdl = "progs/gib_wraith2.mdl"; // Hand/Claw
-	self.set (&qfields::ad_gib2mdl, game::Str (QSTR(69685, "progs/gib_wraith2.mdl")));
+	self.set (&qfields::ad_gib2mdl, QSTRS(69685, "progs/gib_wraith2.mdl"));
 	// self.ad_gib3mdl = "progs/gib_wraith3.mdl"; // stump?
-	self.set (&qfields::ad_gib3mdl, game::Str (QSTR(69686, "progs/gib_wraith3.mdl")));
+	self.set (&qfields::ad_gib3mdl, QSTRS(69686, "progs/gib_wraith3.mdl"));
 	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);
 	// precache_model (self.ad_weaponglow);  // Glowing halo effect
@@ -2220,11 +2220,11 @@ void ad_monster_wraith ()
 	// precache_model (self.ad_gib3mdl);
 	bi::precache_model (self->ad_gib3mdl);
 	// self.ad_idle_sound = "wraith/idle1.wav";
-	self.set (&qfields::ad_idle_sound, game::Str (QSTR(69687, "wraith/idle1.wav")));
+	self.set (&qfields::ad_idle_sound, QSTRS(69687, "wraith/idle1.wav"));
 	// self.ad_idle_sound2 = "wraith/idle2.wav";
-	self.set (&qfields::ad_idle_sound2, game::Str (QSTR(69688, "wraith/idle2.wav")));
+	self.set (&qfields::ad_idle_sound2, QSTRS(69688, "wraith/idle2.wav"));
 	// self.ad_idle_soundcom = "wraith/idle3.wav";
-	self.set (&qfields::ad_idle_soundcom, game::Str (QSTR(69689, "wraith/idle3.wav")));
+	self.set (&qfields::ad_idle_soundcom, QSTRS(69689, "wraith/idle3.wav"));
 	// precache_sound (self.ad_idle_sound);
 	bi::precache_sound (self->ad_idle_sound);
 	// precache_sound (self.ad_idle_sound2);
@@ -2234,7 +2234,7 @@ void ad_monster_wraith ()
 	// precache_sound ("wraith/death1.wav");
 	bi::precache_sound (QSTRS(69681, "wraith/death1.wav"));
 	// self.ad_pain_sound = "wraith/pain1.wav";
-	self.set (&qfields::ad_pain_sound, game::Str (QSTR(69690, "wraith/pain1.wav")));
+	self.set (&qfields::ad_pain_sound, QSTRS(69690, "wraith/pain1.wav"));
 	// precache_sound (self.ad_pain_sound);
 	bi::precache_sound (self->ad_pain_sound);
 	// precache_sound ("wraith/attack1.wav"); // HITSCAN bolt
@@ -2250,7 +2250,7 @@ void ad_monster_wraith ()
 	// precache_sound ("wraith/bounce.wav"); // Egg bounce
 	bi::precache_sound (QSTRS(67663, "wraith/bounce.wav"));
 	// self.ad_sight_sound = "wraith/sight1.wav";
-	self.set (&qfields::ad_sight_sound, game::Str (QSTR(69691, "wraith/sight1.wav")));
+	self.set (&qfields::ad_sight_sound, QSTRS(69691, "wraith/sight1.wav"));
 	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (self->ad_sight_sound);
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
@@ -2289,7 +2289,7 @@ void ad_monster_wraith ()
 	// self.frame = 1;      // First frame is never used!
 	self.set (&qfields::frame, 1.0f);
 	// self.ad_deathstring = " was shattered by a Wraith\n";
-	self.set (&qfields::ad_deathstring, game::Str (QSTR(69692, " was shattered by a Wraith\n")));
+	self.set (&qfields::ad_deathstring, QSTRS(69692, " was shattered by a Wraith\n"));
 	// self.ad_attack_offset = '30 2 8';  // Half way point
 	self.set (&qfields::ad_attack_offset, glm::vec3(30.0f, 2.0f, 8.0f));
 	// self.ad_resist_shells = self.ad_resist_nails = 0;

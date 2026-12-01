@@ -237,7 +237,7 @@ void func_counter ()
 	// self.state = 0;
 	self.set (&qfields::state, 0.0f);
 	// self.classname = "counter";
-	self.set (&qfields::classname, game::Str (QSTR(61321, "counter")));
+	self.set (&qfields::classname, QSTRS(61321, "counter"));
 	// self.use = counter_off_use;
 	self.set (&qfields::use, G->counter_off_use);
 	// self.think = SUB_Null;
@@ -294,7 +294,7 @@ void func_oncount ()
 		self.set (&qfields::count, 1.0f);
 	}
 	// self.classname = "oncount";
-	self.set (&qfields::classname, game::Str (QSTR(62096, "oncount")));
+	self.set (&qfields::classname, QSTRS(62096, "oncount"));
 	// self.use = oncount_use;
 	self.set (&qfields::use, G->oncount_use);
 	// self.think = SUB_Null;

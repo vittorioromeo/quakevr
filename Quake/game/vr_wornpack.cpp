@@ -831,7 +831,7 @@ void VR_AG_RemoveWith (Ent e)
 			if (E(w)->weapon == 14.0f)
 			{
 				// sound(w, CHAN_WEAPON, "misc/null.wav", 1, ATTN_NORM); // (its engine's loop)
-				qc::sound(Ent (w), G->TRUE_, Str (QSTR(54326, "misc/null.wav")), 1.0f, G->TRUE_);
+				qc::sound(Ent (w), G->TRUE_, QSTRS(54326, "misc/null.wav"), 1.0f, G->TRUE_);
 			}
 			// w.weaponinst = world;
 			Ent (w).set (&qfields::weaponinst, G->world);
@@ -860,7 +860,7 @@ void VR_AG_RemoveWith (Ent e)
 			// t.vr_fuellink = world;
 			Ent (t).set (&qfields::vr_fuellink, G->world);
 			// t.classname = "vr_fueltank_gone"; // (find goes on past it)
-			Ent (t).set (&qfields::classname, game::Str (QSTR(72207, "vr_fueltank_gone")));
+			Ent (t).set (&qfields::classname, QSTRS(72207, "vr_fueltank_gone"));
 			// remove(t);
 			bi::remove (Ent (t));
 			// vr_ag_removed_with++;
@@ -913,7 +913,7 @@ void VR_WP_Think ()
 	if (t0 && t1)
 	{
 		// VR_WP_Log("its wearer removed: the pack with it"); // (removed outright, not dying: never a pack left behind)
-		qc::VR_WP_Log(Str (QSTR(72208, "its wearer removed: the pack with it")));
+		qc::VR_WP_Log(QSTRS(72208, "its wearer removed: the pack with it"));
 		// remove(pk);
 		bi::remove (Ent (pk));
 		// return;
@@ -976,7 +976,7 @@ void VR_WP_Think ()
 	if (QCPP_ENOT(g_) || E(g_)->vr_wp_pack.ofs () != pk)
 	{
 		// VR_WP_Rip(pk, "its wearer gone", pk.velocity); // (removed, faded)
-		qc::VR_WP_Rip(Ent (pk), Str (QSTR(72209, "its wearer gone")), E(pk)->velocity);
+		qc::VR_WP_Rip(Ent (pk), QSTRS(72209, "its wearer gone"), E(pk)->velocity);
 		// return;
 		return;
 	}
@@ -1042,7 +1042,7 @@ void VR_WP_Think ()
 		v1.x = t0;
 		v1.y = t1;
 		v1.z = 250.0f;
-		qc::VR_WP_Rip(Ent (pk), Str (QSTR(57819, "gibbed")), v0 + v1);
+		qc::VR_WP_Rip(Ent (pk), QSTRS(57819, "gibbed"), v0 + v1);
 		// return;
 		return;
 	}
@@ -1157,9 +1157,9 @@ void VR_WP_Spawn (Ent e)
 		// entity zone = spawn();
 		zone = bi::spawn ().ofs ();
 		// zone.classname = "vr_wornpack";
-		Ent (zone).set (&qfields::classname, game::Str (QSTR(58772, "vr_wornpack")));
+		Ent (zone).set (&qfields::classname, QSTRS(58772, "vr_wornpack"));
 		// zone.netname = "backpack";
-		Ent (zone).set (&qfields::netname, game::Str (QSTR(60523, "backpack")));
+		Ent (zone).set (&qfields::netname, QSTRS(60523, "backpack"));
 		// zone.solid = SOLID_NOT;
 		Ent (zone).set (&qfields::solid, 0.0f);
 		// zone.movetype = MOVETYPE_NONE;
@@ -1204,9 +1204,9 @@ void VR_WP_Spawn (Ent e)
 	// entity pk = spawn();
 	pk = bi::spawn ().ofs ();
 	// pk.classname = "vr_wornpack";
-	Ent (pk).set (&qfields::classname, game::Str (QSTR(58772, "vr_wornpack")));
+	Ent (pk).set (&qfields::classname, QSTRS(58772, "vr_wornpack"));
 	// pk.netname = "backpack";
-	Ent (pk).set (&qfields::netname, game::Str (QSTR(60523, "backpack")));
+	Ent (pk).set (&qfields::netname, QSTRS(60523, "backpack"));
 	// setmodel(pk, "progs/backpack.mdl");
 	bi::setmodel (Ent (pk), QSTRS(54033, "progs/backpack.mdl"));
 	// pk.vr_ag_kind = e.vr_ag_kind;
@@ -1513,7 +1513,7 @@ void VR_WP_Impact (Ent m, glm::vec3, float xSpeed)
 	// VR_WP_Log(sprintf("a landing at %.1f m/s", xSpeed));
 	qc::VR_WP_Log(Str (QI(bi::sprintf (QSTRS(72213, "a landing at %.1f m/s"), xSpeed).bits ())));
 	// VR_WP_Rip(pk, "landing", m.velocity * 0.5 + '0 0 160');
-	qc::VR_WP_Rip(Ent (pk), Str (QSTR(72214, "landing")), (E(m)->velocity * 0.5f) + glm::vec3(0.0f, 0.0f, 160.0f));
+	qc::VR_WP_Rip(Ent (pk), QSTRS(72214, "landing"), (E(m)->velocity * 0.5f) + glm::vec3(0.0f, 0.0f, 160.0f));
 	// };
 }
 
@@ -1536,7 +1536,7 @@ void VR_WP_Taken (Ent e)
 		return;
 	}
 	// VR_WP_Off(e, "taken");
-	qc::VR_WP_Off(e, Str (QSTR(57365, "taken")));
+	qc::VR_WP_Off(e, QSTRS(57365, "taken"));
 	// e.think = backpack_think;
 	e.set (&qfields::think, G->backpack_think);
 	// e.nextthink = time + 0.02;

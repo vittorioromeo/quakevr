@@ -536,12 +536,12 @@ void VR_RTH_Frame ()
 	else if (ledge != 0.0f)
 	{
 		// VR_AGT_Check("off the ledge: it fell into the trench", fell);
-		qc::VR_AGT_Check(Str (QSTR(73587, "off the ledge: it fell into the trench")), fell);
+		qc::VR_AGT_Check(QSTRS(73587, "off the ledge: it fell into the trench"), fell);
 		// if(dies)
 		if (dies != 0.0f)
 		{
 			// VR_AGT_Check("off the ledge: its landing killed it", g.health <= 0);
-			qc::VR_AGT_Check(Str (QSTR(73588, "off the ledge: its landing killed it")), float(E(g_)->health <= 0.0f));
+			qc::VR_AGT_Check(QSTRS(73588, "off the ledge: its landing killed it"), float(E(g_)->health <= 0.0f));
 		}
 		// rth_land < 0 ? 0 : rth_n - rth_land + 1, rth_n), rth_land > 0);
 		if (G->rth_land < 0.0f)

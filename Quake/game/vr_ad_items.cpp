@@ -120,20 +120,15 @@ void VR_AD_WorldOnDemand ()
 	// AD_WorldDefaults();
 	qc::AD_WorldDefaults ();
 	// precache_sound(ad_SOUND_HEARTBEAT);
-	I(OFS_PARM0) = G->ad_SOUND_HEARTBEAT;
-	QCPP_BUILTIN(619606, 1, 18); // precache_sound
+	bi::precache_sound (Str (G->ad_SOUND_HEARTBEAT));
 	// precache_sound(ad_SOUND_ARTJUMPBOOTS3A);
-	I(OFS_PARM0) = G->ad_SOUND_ARTJUMPBOOTS3A;
-	QCPP_BUILTIN(619608, 1, 18); // precache_sound
+	bi::precache_sound (Str (G->ad_SOUND_ARTJUMPBOOTS3A));
 	// precache_sound(ad_SOUND_ARTJUMPBOOTS3B);
-	I(OFS_PARM0) = G->ad_SOUND_ARTJUMPBOOTS3B;
-	QCPP_BUILTIN(619610, 1, 18); // precache_sound
+	bi::precache_sound (Str (G->ad_SOUND_ARTJUMPBOOTS3B));
 	// precache_sound(ad_SOUND_ARTJUMPBOOTS3C);
-	I(OFS_PARM0) = G->ad_SOUND_ARTJUMPBOOTS3C;
-	QCPP_BUILTIN(619612, 1, 18); // precache_sound
+	bi::precache_sound (Str (G->ad_SOUND_ARTJUMPBOOTS3C));
 	// dprint("VR: Arcane Dimensions' entities in this map: AD's reduced world setup\n");
-	I(OFS_PARM0) = QSTR(70410, "VR: Arcane Dimensions' entities in this map: AD's reduced wo...");
-	QCPP_BUILTIN(619614, 1, 22); // dprint
+	bi::dprint (QSTRS(70410, "VR: Arcane Dimensions' entities in this map: AD's reduced wo..."));
 	// };
 }
 
@@ -157,13 +152,13 @@ void item_healthvial ()
 		return;
 	}
 	// if(!VR_Pack_RequireSpawn(VR_Has(ad_MODEL_HEAL5), "Arcane Dimensions")) return;
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has(Str (G->ad_MODEL_HEAL5)), Str (QSTR(70411, "Arcane Dimensions")));
+	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has(Str (G->ad_MODEL_HEAL5)), QSTRS(70411, "Arcane Dimensions"));
 	if (!QI(t0))
 	{
 		return;
 	}
 	// self.noise = VR_Has("sound/items/health0.wav") ? ad_SOUND_HEAL05 : "items/r_item1.wav"; // (AD's own sound)
-	t0 = qc::VR_Has(Str (QSTR(70412, "sound/items/health0.wav"))) != 0.0f;
+	t0 = qc::VR_Has(QSTRS(70412, "sound/items/health0.wav")) != 0.0f;
 	if (QI(t0))
 	{
 		ternary = G->ad_SOUND_HEAL05;
@@ -604,7 +599,7 @@ float AD_ArtifactFade (Ent p, int xFinished, int xTime, Str xFade, Str xMessage)
 			// sprint(p, xMessage);
 			qc::sprint(p, xMessage);
 			// stuffcmd(p, "bf\n");
-			qc::stuffcmd(p, Str (QSTR(53897, "bf\n")));
+			qc::stuffcmd(p, QSTRS(53897, "bf\n"));
 			// sound(p, CHAN_AUTO, xFade, 1, ATTN_NORM);
 			qc::sound(p, G->cVR_OffHand, xFade, 1.0f, G->TRUE_);
 			// p.xTime = time + 1;
@@ -616,7 +611,7 @@ float AD_ArtifactFade (Ent p, int xFinished, int xTime, Str xFade, Str xMessage)
 			// p.xTime = time + 1;
 			QSETF(p, xTime, 620042, G->time + 1.0f);
 			// stuffcmd(p, "bf\n");
-			qc::stuffcmd(p, Str (QSTR(53897, "bf\n")));
+			qc::stuffcmd(p, QSTRS(53897, "bf\n"));
 		}
 		// return p.xFinished < time;
 	}
@@ -908,7 +903,7 @@ void AD_ArtifactsTick ()
 	if (t0 && t1)
 	{
 		// if(AD_ArtifactFade(self, ad_lavashield_finished, ad_lavashield_time, ad_SOUND_ARTLSHIELD2, "Aegis is falling apart!\n"))
-		t0 = qc::AD_ArtifactFade(G->self, fld::ad_lavashield_finished, fld::ad_lavashield_time, Str (G->ad_SOUND_ARTLSHIELD2), Str (QSTR(67780, "Aegis is falling apart!\n"))) != 0.0f;
+		t0 = qc::AD_ArtifactFade(G->self, fld::ad_lavashield_finished, fld::ad_lavashield_time, Str (G->ad_SOUND_ARTLSHIELD2), QSTRS(67780, "Aegis is falling apart!\n")) != 0.0f;
 		if (QI(t0))
 		{
 			// ad_ResetPowerLavaShield(self, 0);
@@ -983,7 +978,7 @@ void AD_ArtifactsTick ()
 				self.set (&qfields::ad_airtank_silent, 0.0f);
 			}
 			// if(AD_ArtifactFade(self, ad_airtank_finished, ad_airtank_time, ad_SOUND_ARTAIRTANK2, "Air supply in Tanks is expiring\n"))
-			t0 = qc::AD_ArtifactFade(G->self, fld::ad_airtank_finished, fld::ad_airtank_time, Str (G->ad_SOUND_ARTAIRTANK2), Str (QSTR(67781, "Air supply in Tanks is expiring\n"))) != 0.0f;
+			t0 = qc::AD_ArtifactFade(G->self, fld::ad_airtank_finished, fld::ad_airtank_time, Str (G->ad_SOUND_ARTAIRTANK2), QSTRS(67781, "Air supply in Tanks is expiring\n")) != 0.0f;
 			if (QI(t0))
 			{
 				// ad_ResetPowerAirTank(self, 0);
@@ -991,28 +986,28 @@ void AD_ArtifactsTick ()
 			}
 			// if(AD_ArtifactFade(self, ad_blastbelt_finished, ad_blastbelt_time, ad_SOUND_ARTBLASTBELT2, "Blast belt is failing\n"))
 		}
-		t0 = qc::AD_ArtifactFade(G->self, fld::ad_blastbelt_finished, fld::ad_blastbelt_time, Str (G->ad_SOUND_ARTBLASTBELT2), Str (QSTR(67782, "Blast belt is failing\n"))) != 0.0f;
+		t0 = qc::AD_ArtifactFade(G->self, fld::ad_blastbelt_finished, fld::ad_blastbelt_time, Str (G->ad_SOUND_ARTBLASTBELT2), QSTRS(67782, "Blast belt is failing\n")) != 0.0f;
 		if (QI(t0))
 		{
 			// ad_ResetPowerBlastbelt(self, 0);
 			qc::ad_ResetPowerBlastbelt(G->self, 0.0f);
 		}
 		// if(AD_ArtifactFade(self, ad_jumpboots_finished, ad_jumpboots_time, ad_SOUND_ARTJUMPBOOTS2, "Jump Boots are wearing off\n"))
-		t0 = qc::AD_ArtifactFade(G->self, fld::ad_jumpboots_finished, fld::ad_jumpboots_time, Str (G->ad_SOUND_ARTJUMPBOOTS2), Str (QSTR(67783, "Jump Boots are wearing off\n"))) != 0.0f;
+		t0 = qc::AD_ArtifactFade(G->self, fld::ad_jumpboots_finished, fld::ad_jumpboots_time, Str (G->ad_SOUND_ARTJUMPBOOTS2), QSTRS(67783, "Jump Boots are wearing off\n")) != 0.0f;
 		if (QI(t0))
 		{
 			// ad_ResetPowerJumpBoots(self, 0);
 			qc::ad_ResetPowerJumpBoots(G->self, 0.0f);
 		}
 		// if(AD_ArtifactFade(self, ad_sharpshoot_finished, ad_sharpshoot_time, ad_SOUND_ARTSHARP2, "Sharpshooter has almost gone\n"))
-		t0 = qc::AD_ArtifactFade(G->self, fld::ad_sharpshoot_finished, fld::ad_sharpshoot_time, Str (G->ad_SOUND_ARTSHARP2), Str (QSTR(67784, "Sharpshooter has almost gone\n"))) != 0.0f;
+		t0 = qc::AD_ArtifactFade(G->self, fld::ad_sharpshoot_finished, fld::ad_sharpshoot_time, Str (G->ad_SOUND_ARTSHARP2), QSTRS(67784, "Sharpshooter has almost gone\n")) != 0.0f;
 		if (QI(t0))
 		{
 			// ad_ResetPowerSharp(self, 0);
 			qc::ad_ResetPowerSharp(G->self, 0.0f);
 		}
 		// if(AD_ArtifactFade(self, ad_nailpiercer_finished, ad_nailpiercer_time, ad_SOUND_ARTNAILP2, "Nail Piercer is wearing off\n"))
-		t0 = qc::AD_ArtifactFade(G->self, fld::ad_nailpiercer_finished, fld::ad_nailpiercer_time, Str (G->ad_SOUND_ARTNAILP2), Str (QSTR(67785, "Nail Piercer is wearing off\n"))) != 0.0f;
+		t0 = qc::AD_ArtifactFade(G->self, fld::ad_nailpiercer_finished, fld::ad_nailpiercer_time, Str (G->ad_SOUND_ARTNAILP2), QSTRS(67785, "Nail Piercer is wearing off\n")) != 0.0f;
 		if (QI(t0))
 		{
 			// ad_ResetPowerPiercer(self, 0);

@@ -910,11 +910,7 @@ void VR_RST_Finish ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RST_Finish);
 	// cvar_set("vr_knockdown_debug", ftos(vr_rst_old_debug));
-	F(OFS_PARM0) = G->vr_rst_old_debug;
-	QCPP_BUILTIN(706234, 1, 23); // ftos
-	I(OFS_PARM0) = QSTR(52568, "vr_knockdown_debug");
-	F(OFS_PARM1) = F(OFS_RETURN);
-	QCPP_BUILTIN(706237, 2, 49); // cvar_set
+	bi::cvar_set (QSTRS(52568, "vr_knockdown_debug"), Str (QI (bi::ftos (G->vr_rst_old_debug).bits ())));
 	// vr_rimp_test = 0;
 	G->vr_rimp_test = 0.0f;
 	// vr_rst_state = 0;
@@ -931,7 +927,7 @@ void VR_RST_Begin (Ent p)
 	const FnFrame frame (fnum::VR_RST_Begin);
 	glm::vec3 fw, v0;
 	// VR_Test_Begin("ragsmash");
-	qc::VR_Test_Begin(Str (QSTR(72623, "ragsmash")));
+	qc::VR_Test_Begin(QSTRS(72623, "ragsmash"));
 	// vr_rst_old_debug = cvar_hget(cvarh_vr_knockdown_debug);
 	G->vr_rst_old_debug = qbi::cvar_hget(G->cvarh_vr_knockdown_debug);
 	// cvar_set("vr_knockdown_debug", ftos(max(1, vr_rst_old_debug))); // (2: the engine's every strike too)
@@ -953,7 +949,7 @@ void VR_RST_Begin (Ent p)
 	if (G->vr_rst_g == G->world)
 	{
 		// VR_Test_Check(FALSE, "a grunt spawned");
-		qc::VR_Test_Check(G->cVR_OffHand, Str (QSTR(60785, "a grunt spawned")));
+		qc::VR_Test_Check(G->cVR_OffHand, QSTRS(60785, "a grunt spawned"));
 		// VR_RST_Finish();
 		qc::VR_RST_Finish();
 		// return;
@@ -1106,7 +1102,7 @@ void VR_RWG_Begin (Ent p, float xFirst)
 	float i;
 	glm::vec3 fw, v0, v1;
 	// VR_Test_Begin("wallglue");
-	qc::VR_Test_Begin(Str (QSTR(72628, "wallglue")));
+	qc::VR_Test_Begin(QSTRS(72628, "wallglue"));
 	// vr_rwg_keep_active = cvar_hget(cvarh_vr_ragdoll_active);
 	G->vr_rwg_keep_active = qbi::cvar_hget(G->cvarh_vr_ragdoll_active);
 	// vr_rwg_keep_stagger = cvar_hget(cvarh_vr_ragdoll_active_stagger);
@@ -1711,7 +1707,7 @@ void VR_RagSmash_TestFrame ()
 		{
 			t1 = E(G->vr_rst_g)->health <= 0.0f;
 		}
-		qc::VR_Test_Check(float(t0 && t1), Str (QSTR(72655, "the grunt is a corpse ragdoll")));
+		qc::VR_Test_Check(float(t0 && t1), QSTRS(72655, "the grunt is a corpse ragdoll"));
 		// float d = VR_RST_FindWall();
 		d = qc::VR_RST_FindWall();
 		// VR_Test_Check(d < 160, sprintf("a wall near it (%.0f units)", d));
@@ -1782,7 +1778,7 @@ void VR_RagSmash_TestFrame ()
 		qc::VR_RagImpact_Hit(G->vr_rst_g, G->vr_rst_wall, 2.0f, 15.0f, 2.0f, 0.0f, G->vr_rst_wn);
 		// VR_Test_Check(vr_rsmash_sounds == s1 && vr_rsmash_bloods == b1, "a slow touch (2 m/s): no sound, no blood");
 		t1 = G->vr_rsmash_bloods == b1;
-		qc::VR_Test_Check(float(float(G->vr_rsmash_sounds == s1) && t1), Str (QSTR(72664, "a slow touch (2 m/s): no sound, no blood")));
+		qc::VR_Test_Check(float(float(G->vr_rsmash_sounds == s1) && t1), QSTRS(72664, "a slow touch (2 m/s): no sound, no blood"));
 		// VR_RagImpact_Hit(vr_rst_g, vr_rst_wall, 5, 30, 5, 1, vr_rst_wn);
 		qc::VR_RagImpact_Hit(G->vr_rst_g, G->vr_rst_wall, 5.0f, 30.0f, 5.0f, 1.0f, G->vr_rst_wn);
 		// VR_Test_Check(vr_rsmash_sounds == s1 + 1 && vr_rsmash_bloods == b1 + 1, "a held slam (5 m/s): a sound and blood");
@@ -1791,7 +1787,7 @@ void VR_RagSmash_TestFrame ()
 		{
 			t1 = G->vr_rsmash_bloods == (b1 + 1.0f);
 		}
-		qc::VR_Test_Check(float(t0 && t1), Str (QSTR(72665, "a held slam (5 m/s): a sound and blood")));
+		qc::VR_Test_Check(float(t0 && t1), QSTRS(72665, "a held slam (5 m/s): a sound and blood"));
 		// VR_RagImpact_Hit(vr_rst_g, vr_rst_wall, 5, 30, 5, 1, vr_rst_wn);
 		qc::VR_RagImpact_Hit(G->vr_rst_g, G->vr_rst_wall, 5.0f, 30.0f, 5.0f, 1.0f, G->vr_rst_wn);
 		// VR_Test_Check(vr_rsmash_sounds == s1 + 1 && vr_rsmash_bloods == b1 + 1, "the same again at once: none (cooldown)");
@@ -1800,7 +1796,7 @@ void VR_RagSmash_TestFrame ()
 		{
 			t1 = G->vr_rsmash_bloods == (b1 + 1.0f);
 		}
-		qc::VR_Test_Check(float(t0 && t1), Str (QSTR(72666, "the same again at once: none (cooldown)")));
+		qc::VR_Test_Check(float(t0 && t1), QSTRS(72666, "the same again at once: none (cooldown)"));
 		// float sv = cvar_hget(cvarh_vr_ragsmash_volume);
 		sv_ = qbi::cvar_hget(G->cvarh_vr_ragsmash_volume);
 		// VR_Test_Check(fabs(sv - 1.35) < 0.001 && fabs(vr_rsmash_vol - min(4, (0.25 + 0.75 * vr_rsmash_t) * sv)) < 0.001 &&

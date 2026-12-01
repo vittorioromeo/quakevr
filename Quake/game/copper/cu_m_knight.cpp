@@ -237,7 +237,7 @@ void cu_knight_walk1 ()
 	if (t0)
 	{
 		// sound (self, cu_CHAN_VOICE, "knight/idle.wav", 1,  cu_ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55559, "knight/idle.wav")), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55559, "knight/idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// cu_ai_walk(3);}
 	qc::cu_ai_walk(3.0f);
@@ -384,7 +384,7 @@ void cu_knight_run1 ()
 	if (qbi::random() < 0.200000003f && G->time > E(G->self)->cu_show_hostile)
 	{
 		// sound (self, cu_CHAN_VOICE, "knight/idle.wav", 1,  cu_ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55559, "knight/idle.wav")), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55559, "knight/idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// cu_nmfast();
 	qc::cu_nmfast();
@@ -483,13 +483,13 @@ void cu_knight_runatk1 ()
 	if (t0)
 	{
 		// sound (self, cu_CHAN_WEAPON, "knight/sword2.wav", 1, cu_ATTN_NORM);
-		qc::sound(G->self, G->TRUE_, game::Str (QSTR(54237, "knight/sword2.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, QSTRS(54237, "knight/sword2.wav"), 1.0f, G->TRUE_);
 		// else
 		// sound (self, cu_CHAN_WEAPON, "knight/sword1.wav", 1, cu_ATTN_NORM);
 	}
 	else
 	{
-		qc::sound(G->self, G->TRUE_, game::Str (QSTR(54513, "knight/sword1.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, QSTRS(54513, "knight/sword1.wav"), 1.0f, G->TRUE_);
 		// cu_nmfast();
 	}
 	qc::cu_nmfast();
@@ -616,7 +616,7 @@ void cu_knight_atk1 ()
 	// void() cu_knight_atk1 =[ $attackb1,  cu_knight_atk2 ]
 	QCPP_STATE(43.0f, G->cu_knight_atk2);
 	// sound (self, cu_CHAN_WEAPON, "knight/sword1.wav", 1, cu_ATTN_NORM);
-	qc::sound (G->self, G->TRUE_, game::Str (QSTR(54513, "knight/sword1.wav")), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->TRUE_, QSTRS(54513, "knight/sword1.wav"), 1.0f, G->TRUE_);
 	// cu_nmfast();
 	qc::cu_nmfast ();
 	// cu_ai_charge(0);
@@ -932,7 +932,7 @@ void cu_knight_pain (Ent, float)
 		return;
 	}
 	// sound (self, cu_CHAN_VOICE, "knight/khurt.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55558, "knight/khurt.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55558, "knight/khurt.wav"), 1.0f, G->TRUE_);
 	// cu_r = random();
 	cu_r = qbi::random();
 	// if (cu_r < 0.85)
@@ -1256,12 +1256,12 @@ void cu_knight_die ()
 	if (self->health < -40.0f)
 	{
 		// cu_Gib ("progs/h_knight.mdl", self.health);
-		qc::cu_Gib(game::Str (QSTR(53711, "progs/h_knight.mdl")), self->health);
+		qc::cu_Gib(QSTRS(53711, "progs/h_knight.mdl"), self->health);
 		// return;
 		return;
 	}
 	// sound (self, cu_CHAN_VOICE, "knight/kdeath.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55557, "knight/kdeath.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55557, "knight/kdeath.wav"), 1.0f, G->TRUE_);
 	// if (random() < 0.5)
 	t0 = qbi::random() < 0.5f;
 	if (QI(t0))
@@ -1282,7 +1282,7 @@ void cu_monster_knight_spawn ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_knight_spawn);
 	// self.classname = "monster_knight";
-	game::self ().set (&qfields::classname, game::Str (QSTR(53524, "monster_knight")));
+	game::self ().set (&qfields::classname, QSTRS(53524, "monster_knight"));
 	// self.solid = cu_SOLID_SLIDEBOX;
 	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// setmodel (self, "progs/knight.mdl");
@@ -1311,7 +1311,7 @@ void cu_monster_knight_spawn ()
 	if (QCPP_SEQ(E(G->self)->deathtype, G->cu_string_null))
 	{
 		// self.deathtype = "was slashed by a Knight";
-		game::self ().set (&qfields::deathtype, game::Str (QSTR(76055, "was slashed by a Knight")));
+		game::self ().set (&qfields::deathtype, QSTRS(76055, "was slashed by a Knight"));
 	}
 	// cu_nmspeed(0.075);
 	qc::cu_nmspeed(0.075000003f);

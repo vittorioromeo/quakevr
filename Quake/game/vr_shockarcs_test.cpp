@@ -215,7 +215,7 @@ void VR_ShockArcs_TestFrame ()
 			// vr_sa_caster = spawn();
 			G->vr_sa_caster = Ent (bi::spawn ().ofs ());
 			// vr_sa_caster.classname = "monster_shambler";
-			G->vr_sa_caster.set (&qfields::classname, game::Str (QSTR(53630, "monster_shambler")));
+			G->vr_sa_caster.set (&qfields::classname, QSTRS(53630, "monster_shambler"));
 			// vr_sa_caster.flags = FL_MONSTER;
 			G->vr_sa_caster.set (&qfields::flags, G->FL_MONSTER_);
 			// vr_sa_caster.takedamage = DAMAGE_NO;

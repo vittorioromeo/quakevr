@@ -432,7 +432,7 @@ void VR_HotBlade_Lying ()
 				if (vol > 0.0f)
 				{
 					// sound(t, CHAN_AUTO, "vr/blade_quench.wav", vol, ATTN_NORM);
-					qc::sound(Ent (t), G->cVR_OffHand, game::Str (QSTR(56986, "vr/blade_quench.wav")), vol, G->TRUE_);
+					qc::sound(Ent (t), G->cVR_OffHand, QSTRS(56986, "vr/blade_quench.wav"), vol, G->TRUE_);
 				}
 				// particle2(mid + '0 0 4', '0 0 40', QVR_PARTICLE_PRESET_BIGSMOKE, 6);
 				bi::particle2 (mid + glm::vec3(0.0f, 0.0f, 4.0f), glm::vec3(0.0f, 0.0f, 40.0f), G->IID_WETSUIT_, 6.0f);
@@ -575,7 +575,7 @@ void VR_HotBlade_HandTick (float xHand, float dt)
 			if (vol > 0.0f)
 			{
 				// sound(self, CHAN_AUTO, "vr/blade_quench.wav", vol, ATTN_NORM);
-				qc::sound(G->self, G->cVR_OffHand, game::Str (QSTR(56986, "vr/blade_quench.wav")), vol, G->TRUE_);
+				qc::sound(G->self, G->cVR_OffHand, QSTRS(56986, "vr/blade_quench.wav"), vol, G->TRUE_);
 			}
 			// particle2(at + '0 0 4', '0 0 40', QVR_PARTICLE_PRESET_BIGSMOKE, 6); // steam
 			bi::particle2 (at + glm::vec3(0.0f, 0.0f, 4.0f), glm::vec3(0.0f, 0.0f, 40.0f), G->IID_WETSUIT_, 6.0f);
@@ -628,7 +628,7 @@ void VR_HotBlade_HandTick (float xHand, float dt)
 			if (vol > 0.0f)
 			{
 				// sound(self, CHAN_AUTO, "vr/blade_hot.wav", vol, ATTN_NORM);
-				qc::sound(G->self, G->cVR_OffHand, game::Str (QSTR(56985, "vr/blade_hot.wav")), vol, G->TRUE_);
+				qc::sound(G->self, G->cVR_OffHand, QSTRS(56985, "vr/blade_hot.wav"), vol, G->TRUE_);
 			}
 			// particle2(at, '0 0 30', QVR_PARTICLE_PRESET_SPARKS, 10);
 			bi::particle2 (at, glm::vec3(0.0f, 0.0f, 30.0f), G->AID_LAVA_NAILS_, 10.0f);
@@ -672,7 +672,7 @@ void VR_HotBlade_HandTick (float xHand, float dt)
 		if (vol > 0.0f)
 		{
 			// sound(self, CHAN_AUTO, "vr/blade_sizzle.wav", 0.7 * vol, ATTN_IDLE);
-			qc::sound(G->self, G->cVR_OffHand, game::Str (QSTR(56984, "vr/blade_sizzle.wav")), 0.699999988f * vol, G->VR_ATT_DAGGER_);
+			qc::sound(G->self, G->cVR_OffHand, QSTRS(56984, "vr/blade_sizzle.wav"), 0.699999988f * vol, G->VR_ATT_DAGGER_);
 		}
 		// if(xHand == cVR_OffHand)
 		if (xHand == G->cVR_OffHand)

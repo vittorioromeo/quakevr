@@ -110,7 +110,7 @@ float VR_TestImpulse ()
 		// self = spawn();
 		G->self = Ent (bi::spawn ().ofs ());
 		// self.classname = "monster_army";
-		game::self ().set (&qfields::classname, game::Str (QSTR(53651, "monster_army")));
+		game::self ().set (&qfields::classname, QSTRS(53651, "monster_army"));
 		// setorigin(self, gruntAt);
 		bi::setorigin (G->self, gruntAt);
 		// float gruntFacing = cvar_hget(cvarh_vr_test_spawn_facing);
@@ -389,7 +389,7 @@ float VR_TestImpulse ()
 			// setorigin(self, spawnAt + '0 0 1');
 			bi::setorigin (G->self, spawnAt + glm::vec3(0.0f, 0.0f, 1.0f));
 			// ThrowGib("progs/gib1.mdl", -10);
-			qc::ThrowGib(Str (QSTR(53702, "progs/gib1.mdl")), -10.0f);
+			qc::ThrowGib(QSTRS(53702, "progs/gib1.mdl"), -10.0f);
 			// entity lying = find(world, classname, "");
 			lying = bi::find (G->world, fld::classname, QSTRS(53425, "")).ofs ();
 			// while(lying)
@@ -504,7 +504,7 @@ float VR_TestImpulse ()
 			}
 			else
 			{
-				game::self ().set (&qfields::model, game::Str (QSTR(55058, "progs/vr_brick1.mdl")));
+				game::self ().set (&qfields::model, QSTRS(55058, "progs/vr_brick1.mdl"));
 				// vr_debris_piece();
 				qc::vr_debris_piece();
 				// spawned = self;
@@ -629,7 +629,7 @@ float VR_TestImpulse ()
 				// else if(spawnKind == 113) { self.classname = "item_key1"; item_key1(); } // the silver key (taken at a holster: vr_collect_fx tests)
 				break;
 			case 113:
-				game::self ().set (&qfields::classname, game::Str (QSTR(56869, "item_key1")));
+				game::self ().set (&qfields::classname, QSTRS(56869, "item_key1"));
 				qc::item_key1();
 				// else                      { item_shells(); }
 				break;
@@ -816,7 +816,7 @@ float VR_TestImpulse ()
 	if (E(G->self)->impulse == 245.0f)
 	{
 		// ThrowGib("progs/gib1.mdl", -10);
-		qc::ThrowGib(Str (QSTR(53702, "progs/gib1.mdl")), -10.0f);
+		qc::ThrowGib(QSTRS(53702, "progs/gib1.mdl"), -10.0f);
 		// entity gib = find(world, classname, "");
 		gib = bi::find (G->world, fld::classname, QSTRS(53425, "")).ofs ();
 		// entity newest = world;
@@ -1016,7 +1016,7 @@ float VR_TestImpulse ()
 		// entity shooter = spawn();
 		shooter = bi::spawn ().ofs ();
 		// shooter.classname = "monster_test_shooter";
-		Ent (shooter).set (&qfields::classname, game::Str (QSTR(57606, "monster_test_shooter")));
+		Ent (shooter).set (&qfields::classname, QSTRS(57606, "monster_test_shooter"));
 		// shooter.flags = FL_MONSTER;
 		Ent (shooter).set (&qfields::flags, G->FL_MONSTER_);
 		// shooter.enemy = self;
@@ -1059,7 +1059,7 @@ float VR_TestImpulse ()
 			// shot.velocity = dir * 600;
 			Ent (shot).set (&qfields::velocity, dir * 600.0f);
 			// shot.classname = "wizspike";
-			Ent (shot).set (&qfields::classname, game::Str (QSTR(55223, "wizspike")));
+			Ent (shot).set (&qfields::classname, QSTRS(55223, "wizspike"));
 			// setmodel(shot, "progs/w_spike.mdl");
 			bi::setmodel (Ent (shot), QSTRS(53531, "progs/w_spike.mdl"));
 			// setsize(shot, '0 0 0', '0 0 0');
@@ -1124,7 +1124,7 @@ float VR_TestImpulse ()
 			}
 			Ent (shot).set (&qfields::velocity, dir * ternary_77574);
 			// shot.classname = "knightspike";
-			Ent (shot).set (&qfields::classname, game::Str (QSTR(55222, "knightspike")));
+			Ent (shot).set (&qfields::classname, QSTRS(55222, "knightspike"));
 			// self = player;
 			break;
 		}
@@ -1258,7 +1258,7 @@ s223760:
 		// self = spawn();
 		G->self = Ent (bi::spawn ().ofs ());
 		// self.classname = "monster_knight";
-		game::self ().set (&qfields::classname, game::Str (QSTR(53524, "monster_knight")));
+		game::self ().set (&qfields::classname, QSTRS(53524, "monster_knight"));
 		// setorigin(self, knightAt);
 		bi::setorigin (G->self, knightAt);
 		// self.angles_y = knightPlayer.v_viewangle_y + 180;

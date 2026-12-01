@@ -336,7 +336,7 @@ void VR_STT6_Frame ()
 		if (G->stt6_plat == G->world)
 		{
 			// VR_STT6_Fail("no plat");
-			qc::VR_STT6_Fail(game::Str (QSTR(56301, "no plat")));
+			qc::VR_STT6_Fail(QSTRS(56301, "no plat"));
 			// VR_STT6_NextLift();
 			qc::VR_STT6_NextLift();
 			// return;
@@ -385,7 +385,7 @@ void VR_STT6_Frame ()
 			// if(t > 15) { VR_STT6_Fail("timed out: never at its bottom"); VR_STT6_NextLift(); }
 			if (t > 15.0f)
 			{
-				qc::VR_STT6_Fail(game::Str (QSTR(56302, "timed out: never at its bottom")));
+				qc::VR_STT6_Fail(QSTRS(56302, "timed out: never at its bottom"));
 				qc::VR_STT6_NextLift();
 			}
 			// return;
@@ -397,7 +397,7 @@ void VR_STT6_Frame ()
 		if (G->stt6_m == G->world)
 		{
 			// VR_STT6_Fail("no grunt");
-			qc::VR_STT6_Fail(game::Str (QSTR(56303, "no grunt")));
+			qc::VR_STT6_Fail(QSTRS(56303, "no grunt"));
 			// VR_STT6_NextLift();
 			qc::VR_STT6_NextLift();
 			// return;
@@ -426,7 +426,7 @@ void VR_STT6_Frame ()
 			// if(t > 15) { VR_STT6_Fail("timed out: never at its top"); VR_STT6_NextLift(); }
 			if (t > 15.0f)
 			{
-				qc::VR_STT6_Fail(game::Str (QSTR(56304, "timed out: never at its top")));
+				qc::VR_STT6_Fail(QSTRS(56304, "timed out: never at its top"));
 				qc::VR_STT6_NextLift();
 			}
 			// return;
@@ -441,7 +441,7 @@ void VR_STT6_Frame ()
 			return;
 		}
 		// VR_STT6_Read("up");
-		qc::VR_STT6_Read(game::Str (QSTR(54791, "up")));
+		qc::VR_STT6_Read(QSTRS(54791, "up"));
 		// VR_STT6_Put(p, VR_STT6_Beside(stt6_lift));
 		qc::VR_STT6_Put(Ent (p), qc::VR_STT6_Beside(G->stt6_lift));
 		// VR_STT6_Stage(3);
@@ -458,7 +458,7 @@ void VR_STT6_Frame ()
 			// if(t > 15) { VR_STT6_Fail("timed out: never came down"); VR_STT6_NextLift(); }
 			if (t > 15.0f)
 			{
-				qc::VR_STT6_Fail(game::Str (QSTR(56305, "timed out: never came down")));
+				qc::VR_STT6_Fail(QSTRS(56305, "timed out: never came down"));
 				qc::VR_STT6_NextLift();
 			}
 			// return;
@@ -482,7 +482,7 @@ void VR_STT6_Frame ()
 			// if(t > 15) { VR_STT6_Fail("timed out: never at its bottom"); VR_STT6_NextLift(); }
 			if (t > 15.0f)
 			{
-				qc::VR_STT6_Fail(game::Str (QSTR(56302, "timed out: never at its bottom")));
+				qc::VR_STT6_Fail(QSTRS(56302, "timed out: never at its bottom"));
 				qc::VR_STT6_NextLift();
 			}
 			// return;
@@ -497,7 +497,7 @@ void VR_STT6_Frame ()
 			return;
 		}
 		// VR_STT6_Read("down");
-		qc::VR_STT6_Read(game::Str (QSTR(54440, "down")));
+		qc::VR_STT6_Read(QSTRS(54440, "down"));
 		// VR_STT6_NextLift();
 		qc::VR_STT6_NextLift();
 		// return;
@@ -515,7 +515,7 @@ void VR_STT6_Start ()
 	// stt6_lift = 0;
 	G->stt6_lift = 0.0f;
 	// VR_Test_BeginFlags("lifttest", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(game::Str (QSTR(56306, "lifttest")), G->TRUE_);
+	qc::VR_Test_BeginFlags(QSTRS(56306, "lifttest"), G->TRUE_);
 	// stt6_plat = world;
 	G->stt6_plat = G->world;
 	// stt6_m = world;

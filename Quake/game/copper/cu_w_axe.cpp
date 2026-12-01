@@ -47,7 +47,7 @@ void cu_W_AxeWhiffSound ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_W_AxeWhiffSound);
 	// sound (self, cu_CHAN_OTHER, "weapons/ax1.wav", 1, cu_ATTN_NORM);
-	qc::sound (G->self, G->QVR_HS_RIGHT_HIP_HOLSTER_, game::Str (QSTR(54512, "weapons/ax1.wav")), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->QVR_HS_RIGHT_HIP_HOLSTER_, QSTRS(54512, "weapons/ax1.wav"), 1.0f, G->TRUE_);
 	// }
 }
 
@@ -62,12 +62,12 @@ void cu_W_AxeHitSound ()
 	if (t0)
 	{
 		// sound (self, cu_CHAN_WEAPON, "weapons/axhit1.wav", 1, cu_ATTN_NORM);
-		qc::sound(G->self, G->TRUE_, game::Str (QSTR(75793, "weapons/axhit1.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, QSTRS(75793, "weapons/axhit1.wav"), 1.0f, G->TRUE_);
 		// }
 		return;
 	}
 	// sound (self, cu_CHAN_WEAPON, "weapons/axhit2.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, game::Str (QSTR(75794, "weapons/axhit2.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(75794, "weapons/axhit2.wav"), 1.0f, G->TRUE_);
 	// }
 }
 
@@ -221,7 +221,7 @@ void cu_W_FireAxe ()
 		}
 		else
 		{
-			qc::sound(G->self, G->TRUE_, game::Str (QSTR(55623, "zombie/z_hit.wav")), 1.0f, G->VR_ATT_DAGGER_);
+			qc::sound(G->self, G->TRUE_, QSTRS(55623, "zombie/z_hit.wav"), 1.0f, G->VR_ATT_DAGGER_);
 			// if (cu_has_quad(self))
 		}
 		t1 = qc::cu_has_quad(G->self) != 0.0f;
@@ -268,7 +268,7 @@ void cu_W_FireAxe ()
 		return;
 	}
 	// sound (self, cu_CHAN_WEAPON, "player/axhit2.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, game::Str (QSTR(53747, "player/axhit2.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(53747, "player/axhit2.wav"), 1.0f, G->TRUE_);
 	// cu_gunshot(cu_org);
 	qc::cu_gunshot(cu_org);
 	// }

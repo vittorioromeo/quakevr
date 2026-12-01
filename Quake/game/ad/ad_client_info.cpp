@@ -59,8 +59,7 @@ void ad_info_null ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_null);
 	// void() ad_info_null = { remove(self); };
-	I(OFS_PARM0) = G->self.ofs ();
-	QCPP_BUILTIN(491852, 1, 14); // remove
+	bi::remove (G->self);
 }
 
 // ad/ad_client_info.qc:11
@@ -76,8 +75,7 @@ void ad_info_skyroom ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_skyroom);
 	// void() ad_info_skyroom = { remove(self); };
-	I(OFS_PARM0) = G->self.ofs ();
-	QCPP_BUILTIN(491856, 1, 14); // remove
+	bi::remove (G->self);
 }
 
 // ad/ad_client_info.qc:17
@@ -235,7 +233,7 @@ void ad_info_teleport_angle ()
 		qc::ad_spawn_marker(self->origin, G->cVR_OffHand);
 		// self.ad_angletarget = "";
 	}
-	self.set (&qfields::ad_angletarget, game::Str (QSTR(53425, "")));
+	self.set (&qfields::ad_angletarget, QSTRS(53425, ""));
 	// };
 }
 
@@ -516,8 +514,7 @@ void ad_info_multispawn ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_multispawn);
 	// void() ad_info_multispawn = { remove(self); }
-	I(OFS_PARM0) = G->self.ofs ();
-	QCPP_BUILTIN(492200, 1, 14); // remove
+	bi::remove (G->self);
 }
 
 // ad/ad_client_info.qc:370

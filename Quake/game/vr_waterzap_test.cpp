@@ -512,7 +512,7 @@ void VR_WaterZap_TestFrame ()
 			// vr_wz_caster = spawn();
 			G->vr_wz_caster = Ent (bi::spawn ().ofs ());
 			// vr_wz_caster.classname = "monster_shambler";
-			G->vr_wz_caster.set (&qfields::classname, game::Str (QSTR(53630, "monster_shambler")));
+			G->vr_wz_caster.set (&qfields::classname, QSTRS(53630, "monster_shambler"));
 			// vr_wz_caster.flags = FL_MONSTER;
 			G->vr_wz_caster.set (&qfields::flags, G->FL_MONSTER_);
 			// setorigin(vr_wz_caster, vr_wz_surface + VR_WZ_Dir(vr_wz_yaw) * 150 + '0 0 110');

@@ -260,7 +260,7 @@ void boss_final_rise1 ()
 	const FnFrame frame (fnum::boss_final_rise1);
 	// void() boss_final_rise1  = [$rise1,  boss_final_rise2 ] { sound(self, CHAN_WEAPON, "boss1/out1.wav", 1, ATTN_NORM); };
 	QCPP_STATE(0.0f, G->boss_final_rise2);
-	qc::sound (G->self, G->TRUE_, Str (QSTR(61922, "boss1/out1.wav")), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->TRUE_, QSTRS(61922, "boss1/out1.wav"), 1.0f, G->TRUE_);
 }
 
 // vr_mg3_chthon.qc:93
@@ -270,7 +270,7 @@ void boss_final_rise2 ()
 	const FnFrame frame (fnum::boss_final_rise2);
 	// void() boss_final_rise2  = [$rise2,  boss_final_rise3 ] { sound(self, CHAN_VOICE, "boss1/sight1.wav", 1, ATTN_NORM); };
 	QCPP_STATE(1.0f, G->boss_final_rise3);
-	qc::sound (G->self, G->VR_ATT_DAGGER_, Str (QSTR(61923, "boss1/sight1.wav")), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->VR_ATT_DAGGER_, QSTRS(61923, "boss1/sight1.wav"), 1.0f, G->TRUE_);
 }
 
 // vr_mg3_chthon.qc:94
@@ -1497,7 +1497,7 @@ void boss_final_death1 ()
 	// void() boss_final_death1 = [$death1, boss_final_death2]
 	QCPP_STATE(48.0f, G->boss_final_death2);
 	// sound(self, CHAN_VOICE, "boss1/death.wav", 1, ATTN_NORM);
-	qc::sound (G->self, G->VR_ATT_DAGGER_, Str (QSTR(61930, "boss1/death.wav")), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->VR_ATT_DAGGER_, QSTRS(61930, "boss1/death.wav"), 1.0f, G->TRUE_);
 	// MG3_Chthon_CircleLater(1);
 	qc::MG3_Chthon_CircleLater (1.0f);
 	// MG3_Chthon_CircleLater(3);
@@ -1579,7 +1579,7 @@ void boss_final_death9 ()
 	// void() boss_final_death9 = [$death9, boss_final_death10]
 	QCPP_STATE(56.0f, G->boss_final_death10);
 	// sound(self, CHAN_BODY, "boss1/out1.wav", 1, ATTN_NORM);
-	qc::sound (G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (QSTR(61922, "boss1/out1.wav")), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(61922, "boss1/out1.wav"), 1.0f, G->TRUE_);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_LAVASPLASH);
@@ -1630,7 +1630,7 @@ int MG3_Chthon_Rock (glm::vec3 org, glm::vec3 dir, float speed, Str mdl)
 	// entity m = launch_spike(org, dir);
 	m = qc::launch_spike(org, dir);
 	// m.classname = "rock";
-	Ent (m).set (&qfields::classname, game::Str (QSTR(63110, "rock")));
+	Ent (m).set (&qfields::classname, QSTRS(63110, "rock"));
 	// setmodel(m, mdl);
 	bi::setmodel (Ent (m), mdl);
 	// setsize(m, '0 0 0', '0 0 0');
@@ -1800,7 +1800,7 @@ void boss_final_missile_line_b (glm::vec3 p)
 		// entity m = MG3_Chthon_Rock(org + nv * 8, nv, 300 + crandom() * 100, "owned/mg3/progs/rogue/sphere.mdl");
 		v0 = org + (nv * 8.0f);
 		t2 = qc::crandom() * 100.0f;
-		m = qc::MG3_Chthon_Rock(v0, nv, 300.0f + t2, Str (QSTR(63066, "owned/mg3/progs/rogue/sphere.mdl")));
+		m = qc::MG3_Chthon_Rock(v0, nv, 300.0f + t2, QSTRS(63066, "owned/mg3/progs/rogue/sphere.mdl"));
 		// if(random() > 0.5)
 		t2 = qbi::random() > 0.5f;
 		if (QI(t2))
@@ -1896,7 +1896,7 @@ void boss_final_missile_blast (glm::vec3 p, float spread, float fx)
 		// MG3_Chthon_Rock(org + nv * 8, nv, baseSpeed + crandom() * 100, "owned/mg3/progs/rogue/sphere.mdl");
 		v0 = org + (nv * 8.0f);
 		t3 = qc::crandom() * 100.0f;
-		qc::MG3_Chthon_Rock(v0, nv, baseSpeed + t3, Str (QSTR(63066, "owned/mg3/progs/rogue/sphere.mdl")));
+		qc::MG3_Chthon_Rock(v0, nv, baseSpeed + t3, QSTRS(63066, "owned/mg3/progs/rogue/sphere.mdl"));
 		// orbs = orbs - 1;
 		orbs = orbs - 1.0f;
 	}
@@ -1950,7 +1950,7 @@ void boss_final_missile (glm::vec3 p)
 	// mg3_chthon_lavaballs = mg3_chthon_lavaballs + 1;
 	G->mg3_chthon_lavaballs = G->mg3_chthon_lavaballs + 1.0f;
 	// sound(self, CHAN_WEAPON, "boss1/throw.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, Str (QSTR(61934, "boss1/throw.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(61934, "boss1/throw.wav"), 1.0f, G->TRUE_);
 	// if(self.enemy.health <= 0)
 	if (E(E(G->self)->enemy)->health <= 0.0f)
 	{
@@ -2015,7 +2015,7 @@ void MG3_Chthon_SpiralStep ()
 		// makevectors(self.angles + '0 1 0' * 90 * arm);
 		bi::makevectors (self->angles + (glm::vec3(0.0f, 90.0f, 0.0f) * arm));
 		// entity m = MG3_Chthon_Rock(self.origin + v_forward * 100, v_forward, 100, "owned/mg3/progs/rogue/plasma.mdl");
-		m = qc::MG3_Chthon_Rock(self->origin + (G->v_forward * 100.0f), G->v_forward, 100.0f, Str (QSTR(63097, "owned/mg3/progs/rogue/plasma.mdl")));
+		m = qc::MG3_Chthon_Rock(self->origin + (G->v_forward * 100.0f), G->v_forward, 100.0f, QSTRS(63097, "owned/mg3/progs/rogue/plasma.mdl"));
 		// m.owner = self.owner;
 		Ent (m).set (&qfields::owner, self->owner);
 		// m.nextthink = time + 30;
@@ -2039,7 +2039,7 @@ void MG3_Chthon_Spiral ()
 	// entity s = spawn();
 	s = bi::spawn ().ofs ();
 	// s.classname = "chthon_spiral";
-	Ent (s).set (&qfields::classname, game::Str (QSTR(63120, "chthon_spiral")));
+	Ent (s).set (&qfields::classname, QSTRS(63120, "chthon_spiral"));
 	// setorigin(s, self.origin + '0 0 60');
 	bi::setorigin (Ent (s), self->origin + glm::vec3(0.0f, 0.0f, 60.0f));
 	// vector vec = self.enemy.origin - self.origin;
@@ -2093,7 +2093,7 @@ void MG3_Chthon_Circle ()
 		bi::makevectors (tang);
 		// entity m = MG3_Chthon_Rock(self.origin, v_forward, 250 + crandom() * 100, "owned/mg3/progs/rogue/sphere.mdl");
 		t0 = qc::crandom() * 100.0f;
-		m = qc::MG3_Chthon_Rock(self->origin, G->v_forward, 250.0f + t0, Str (QSTR(63066, "owned/mg3/progs/rogue/sphere.mdl")));
+		m = qc::MG3_Chthon_Rock(self->origin, G->v_forward, 250.0f + t0, QSTRS(63066, "owned/mg3/progs/rogue/sphere.mdl"));
 		// m.nextthink = time + 20;
 		Ent (m).set (&qfields::nextthink, G->time + 20.0f);
 		// if(steps % 4 == 0)
@@ -2126,7 +2126,7 @@ void MG3_Chthon_CircleLater (float wait)
 	// entity t = spawn();
 	t = bi::spawn ().ofs ();
 	// t.classname = "chthon_circle";
-	Ent (t).set (&qfields::classname, game::Str (QSTR(63121, "chthon_circle")));
+	Ent (t).set (&qfields::classname, QSTRS(63121, "chthon_circle"));
 	// t.origin = self.origin + '0 0 60';
 	Ent (t).set (&qfields::origin, self->origin + glm::vec3(0.0f, 0.0f, 60.0f));
 	// t.think = MG3_Chthon_Circle;
@@ -2259,7 +2259,7 @@ void boss_final_pain (Ent, float)
 	// self.mg3_chthon_immune = 1;
 	self.set (&qfields::mg3_chthon_immune, 1.0f);
 	// sound(self, CHAN_WEAPON, "boss1/pain.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, Str (QSTR(61941, "boss1/pain.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(61941, "boss1/pain.wav"), 1.0f, G->TRUE_);
 	// self.pain_finished = time + 3;
 	self.set (&qfields::pain_finished, G->time + 3.0f);
 	// if(fit == 2)
@@ -2335,7 +2335,7 @@ void VR_ComfortFade (Ent p)
 		return;
 	}
 	// stuffcmd(p, "vr_comfort_fade\n");
-	qc::stuffcmd(p, Str (QSTR(63124, "vr_comfort_fade\n")));
+	qc::stuffcmd(p, QSTRS(63124, "vr_comfort_fade\n"));
 	// mg3_chthon_fades = mg3_chthon_fades + 1;
 	G->mg3_chthon_fades = G->mg3_chthon_fades + 1.0f;
 	// };
@@ -2488,7 +2488,7 @@ void info_boss_teleport_first ()
 	// self.angles = '0 0 0';
 	self.set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.model = "";
-	self.set (&qfields::model, game::Str (QSTR(53425, "")));
+	self.set (&qfields::model, QSTRS(53425, ""));
 	// self.origin = self.origin + '0 0 27';
 	self.set (&qfields::origin, self->origin + glm::vec3(0.0f, 0.0f, 27.0f));
 	// };
@@ -2508,7 +2508,7 @@ void info_boss_teleport_second ()
 	// self.angles = '0 0 0';
 	self.set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.model = "";
-	self.set (&qfields::model, game::Str (QSTR(53425, "")));
+	self.set (&qfields::model, QSTRS(53425, ""));
 	// self.origin = self.origin + '0 0 27';
 	self.set (&qfields::origin, self->origin + glm::vec3(0.0f, 0.0f, 27.0f));
 	// };
@@ -2528,7 +2528,7 @@ void info_boss_teleport_boss ()
 	// self.angles = '0 0 0';
 	self.set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.model = "";
-	self.set (&qfields::model, game::Str (QSTR(53425, "")));
+	self.set (&qfields::model, QSTRS(53425, ""));
 	// };
 }
 
@@ -2642,8 +2642,7 @@ void MG3_Chthon_End ()
 	// MG3_BossEnding();
 	qc::MG3_BossEnding ();
 	// remove(self);
-	I(OFS_PARM0) = G->self.ofs ();
-	QCPP_BUILTIN(408293, 1, 14); // remove
+	bi::remove (G->self);
 	// };
 }
 
@@ -2657,7 +2656,7 @@ void MG3_Chthon_Finale ()
 	int t;
 	glm::vec3 dir;
 	// sound(self, CHAN_VOICE, "boss2/pop2.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(62010, "boss2/pop2.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(62010, "boss2/pop2.wav"), 1.0f, G->TRUE_);
 	// float i = 1;
 	i = 1.0f;
 	// while(i < 51)
@@ -2695,7 +2694,7 @@ void MG3_Chthon_Finale ()
 		// entity t = spawn();
 		t = bi::spawn ().ofs ();
 		// t.classname = "chthon_ending";
-		Ent (t).set (&qfields::classname, game::Str (QSTR(63129, "chthon_ending")));
+		Ent (t).set (&qfields::classname, QSTRS(63129, "chthon_ending"));
 		// t.think = MG3_Chthon_End;
 		Ent (t).set (&qfields::think, G->MG3_Chthon_End);
 		// t.nextthink = time + 8;
@@ -2710,50 +2709,35 @@ void MG3_Chthon_Precache ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Chthon_Precache);
 	// precache_model("progs/boss.mdl");
-	I(OFS_PARM0) = QSTR(56466, "progs/boss.mdl");
-	QCPP_BUILTIN(408347, 1, 19); // precache_model
+	bi::precache_model (QSTRS(56466, "progs/boss.mdl"));
 	// precache_model("progs/lavaball.mdl");
-	I(OFS_PARM0) = QSTR(56721, "progs/lavaball.mdl");
-	QCPP_BUILTIN(408349, 1, 19); // precache_model
+	bi::precache_model (QSTRS(56721, "progs/lavaball.mdl"));
 	// precache_model("owned/mg3/progs/rogue/sphere.mdl");
-	I(OFS_PARM0) = QSTR(63066, "owned/mg3/progs/rogue/sphere.mdl");
-	QCPP_BUILTIN(408351, 1, 19); // precache_model
+	bi::precache_model (QSTRS(63066, "owned/mg3/progs/rogue/sphere.mdl"));
 	// precache_model("owned/mg3/progs/rogue/plasma.mdl");
-	I(OFS_PARM0) = QSTR(63097, "owned/mg3/progs/rogue/plasma.mdl");
-	QCPP_BUILTIN(408353, 1, 19); // precache_model
+	bi::precache_model (QSTRS(63097, "owned/mg3/progs/rogue/plasma.mdl"));
 	// precache_model("progs/gib1.mdl");
-	I(OFS_PARM0) = QSTR(53702, "progs/gib1.mdl");
-	QCPP_BUILTIN(408355, 1, 19); // precache_model
+	bi::precache_model (QSTRS(53702, "progs/gib1.mdl"));
 	// precache_model("progs/gib2.mdl");
-	I(OFS_PARM0) = QSTR(53703, "progs/gib2.mdl");
-	QCPP_BUILTIN(408357, 1, 19); // precache_model
+	bi::precache_model (QSTRS(53703, "progs/gib2.mdl"));
 	// precache_model("progs/gib3.mdl");
-	I(OFS_PARM0) = QSTR(53704, "progs/gib3.mdl");
-	QCPP_BUILTIN(408359, 1, 19); // precache_model
+	bi::precache_model (QSTRS(53704, "progs/gib3.mdl"));
 	// precache_sound("weapons/rocket1i.wav");
-	I(OFS_PARM0) = QSTR(56741, "weapons/rocket1i.wav");
-	QCPP_BUILTIN(408361, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(56741, "weapons/rocket1i.wav"));
 	// precache_sound("boss1/out1.wav");
-	I(OFS_PARM0) = QSTR(61922, "boss1/out1.wav");
-	QCPP_BUILTIN(408363, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(61922, "boss1/out1.wav"));
 	// precache_sound("boss1/sight1.wav");
-	I(OFS_PARM0) = QSTR(61923, "boss1/sight1.wav");
-	QCPP_BUILTIN(408365, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(61923, "boss1/sight1.wav"));
 	// precache_sound("misc/power.wav");
-	I(OFS_PARM0) = QSTR(55499, "misc/power.wav");
-	QCPP_BUILTIN(408367, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55499, "misc/power.wav"));
 	// precache_sound("boss1/throw.wav");
-	I(OFS_PARM0) = QSTR(61934, "boss1/throw.wav");
-	QCPP_BUILTIN(408369, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(61934, "boss1/throw.wav"));
 	// precache_sound("boss1/pain.wav");
-	I(OFS_PARM0) = QSTR(61941, "boss1/pain.wav");
-	QCPP_BUILTIN(408371, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(61941, "boss1/pain.wav"));
 	// precache_sound("boss1/death.wav");
-	I(OFS_PARM0) = QSTR(61930, "boss1/death.wav");
-	QCPP_BUILTIN(408373, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(61930, "boss1/death.wav"));
 	// precache_sound("boss2/pop2.wav");
-	I(OFS_PARM0) = QSTR(62010, "boss2/pop2.wav");
-	QCPP_BUILTIN(408375, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(62010, "boss2/pop2.wav"));
 	// };
 }
 
@@ -2785,7 +2769,7 @@ void monster_boss_final ()
 		return;
 	}
 	// if(!VR_Pack_RequireSpawn(MG3_Chthon_Available(), "Dawn of the Machine")) return;
-	t0 = qc::VR_Pack_RequireSpawn(qc::MG3_Chthon_Available(), Str (QSTR(56928, "Dawn of the Machine")));
+	t0 = qc::VR_Pack_RequireSpawn(qc::MG3_Chthon_Available(), QSTRS(56928, "Dawn of the Machine"));
 	if (!QI(t0))
 	{
 		return;
@@ -2793,7 +2777,7 @@ void monster_boss_final ()
 	// MG3_Chthon_Precache();
 	qc::MG3_Chthon_Precache();
 	// self.classname = "monster_boss";
-	self.set (&qfields::classname, game::Str (QSTR(53517, "monster_boss")));
+	self.set (&qfields::classname, QSTRS(53517, "monster_boss"));
 	// self.mg3_chthon = 1;
 	self.set (&qfields::mg3_chthon, 1.0f);
 	// self.mg3_chthon_immune = 1;
@@ -2823,11 +2807,7 @@ void MG3_Chthon_SpawnerWake ()
 	if (!G->activator)
 	{
 		// activator = VR_Player();
-		I(OFS_PARM0) = G->world.ofs ();
-		I(OFS_PARM1) = fld::classname;
-		I(OFS_PARM2) = QSTR(53483, "player");
-		QCPP_BUILTIN(408415, 3, 17); // find
-		G->activator = Ent (I(OFS_RETURN));
+		G->activator = bi::find (G->world, fld::classname, QSTRS(53483, "player"));
 	}
 	// boss_final_awake();
 	qc::boss_final_awake ();
@@ -2841,7 +2821,7 @@ void MG3_Chthon_FromSpawner (Ent user)
 	const FnFrame frame (fnum::MG3_Chthon_FromSpawner);
 	const Ent self = game::self ();
 	// self.classname = "monster_boss_final";
-	self.set (&qfields::classname, game::Str (QSTR(55936, "monster_boss_final")));
+	self.set (&qfields::classname, QSTRS(55936, "monster_boss_final"));
 	// monster_boss_final();
 	qc::monster_boss_final();
 	// if(self.classname != "monster_boss")

@@ -108,7 +108,7 @@ void ad_func_pswitch_finished ()
 		// if (self.wait < 0) self.message = "";
 		if (self->wait < 0.0f)
 		{
-			self.set (&qfields::message, game::Str (QSTR(53425, "")));
+			self.set (&qfields::message, QSTRS(53425, ""));
 		}
 		// if (self.target != "") {
 	}
@@ -119,7 +119,7 @@ void ad_func_pswitch_finished ()
 		// if (self.wait < 0) self.target = "";
 		if (self->wait < 0.0f)
 		{
-			self.set (&qfields::target, game::Str (QSTR(53425, "")));
+			self.set (&qfields::target, QSTRS(53425, ""));
 		}
 		// self.frame = 1;
 	}
@@ -274,19 +274,19 @@ void ad_func_pressureswitch ()
 	switch (qcpp_case(E(G->self)->sounds))
 	{
 	case 0:
-		game::self ().set (&qfields::noise, game::Str (QSTR(56434, "buttons/airbut1.wav")));
+		game::self ().set (&qfields::noise, QSTRS(56434, "buttons/airbut1.wav"));
 		// else if (self.sounds == 1) self.noise = "buttons/switch21.wav";
 		break;
 	case 1:
-		game::self ().set (&qfields::noise, game::Str (QSTR(56435, "buttons/switch21.wav")));
+		game::self ().set (&qfields::noise, QSTRS(56435, "buttons/switch21.wav"));
 		// else if (self.sounds == 2) self.noise = "buttons/switch02.wav";
 		break;
 	case 2:
-		game::self ().set (&qfields::noise, game::Str (QSTR(56436, "buttons/switch02.wav")));
+		game::self ().set (&qfields::noise, QSTRS(56436, "buttons/switch02.wav"));
 		// else if (self.sounds == 3) self.noise = "buttons/switch04.wav";
 		break;
 	case 3:
-		game::self ().set (&qfields::noise, game::Str (QSTR(56437, "buttons/switch04.wav")));
+		game::self ().set (&qfields::noise, QSTRS(56437, "buttons/switch04.wav"));
 		// else if (self.sounds == 4) self.noise = ad_SOUND_EMPTY;
 		break;
 	case 4:

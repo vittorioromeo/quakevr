@@ -221,9 +221,9 @@ int VR_FuelTank_WornMake (Ent p, Ent m)
 	// entity t = spawn();
 	t = bi::spawn ().ofs ();
 	// t.classname = "vr_fueltank_worn";
-	Ent (t).set (&qfields::classname, game::Str (QSTR(55117, "vr_fueltank_worn")));
+	Ent (t).set (&qfields::classname, QSTRS(55117, "vr_fueltank_worn"));
 	// t.netname = "fuel tank";
-	Ent (t).set (&qfields::netname, game::Str (QSTR(70616, "fuel tank")));
+	Ent (t).set (&qfields::netname, QSTRS(70616, "fuel tank"));
 	// t.movetype = MOVETYPE_NOCLIP; // (placed each frame; not NONE: Killed then skips .enemy, who burst it)
 	Ent (t).set (&qfields::movetype, G->FL_CLIENT_);
 	// t.solid = SOLID_NOT_BUT_TOUCHABLE;

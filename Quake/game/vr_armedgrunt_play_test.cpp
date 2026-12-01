@@ -762,7 +762,7 @@ void VR_AGPT_TugSway ()
 	if (E(g_)->vr_ag_tug_pl)
 	{
 		// VR_AG_TugEnd(g, FALSE, "the test's end");
-		qc::VR_AG_TugEnd(Ent (g_), G->cVR_OffHand, Str (QSTR(72729, "the test's end")));
+		qc::VR_AG_TugEnd(Ent (g_), G->cVR_OffHand, QSTRS(72729, "the test's end"));
 	}
 	// VR_AGT_Remove(g);
 	qc::VR_AGT_Remove(Ent (g_));
@@ -1543,7 +1543,7 @@ void VR_AGPT_Paths ()
 		else if (i == 1.0f)
 		{
 			// VR_AG_Disarm(g, g.origin - p.origin, 150, "a blow on its gun hand (test)"); // (VR_AG_Hit's own: test 24 hits)
-			qc::VR_AG_Disarm(Ent (g_), E(g_)->origin - E(p)->origin, 150.0f, Str (QSTR(72756, "a blow on its gun hand (test)")));
+			qc::VR_AG_Disarm(Ent (g_), E(g_)->origin - E(p)->origin, 150.0f, QSTRS(72756, "a blow on its gun hand (test)"));
 			// else if(i == 2 || i == 3)
 		}
 		else if ((i == 2.0f) || (i == 3.0f))
@@ -2945,7 +2945,7 @@ void VR_AGPT_Loot ()
 		// cvar_set("vr_agrunt_rearm", "0"); // (it lies there)
 		bi::cvar_set (QSTRS(51366, "vr_agrunt_rearm"), QSTRS(53525, "0"));
 		// VR_AG_Disarm(g, '1 0 0', 30, "the test");
-		qc::VR_AG_Disarm(Ent (g_), glm::vec3(1.0f, 0.0f, 0.0f), 30.0f, Str (QSTR(54858, "the test")));
+		qc::VR_AG_Disarm(Ent (g_), glm::vec3(1.0f, 0.0f, 0.0f), 30.0f, QSTRS(54858, "the test"));
 		// vr_agt_step = 3;
 		G->vr_agt_step = 3.0f;
 		// vr_agt_until = time + 1.5;
@@ -3240,7 +3240,7 @@ void VR_AGPT_Fresh ()
 	if (G->vr_agt_grunt.bits () && E(G->vr_agt_grunt)->vr_ag_tug_pl.bits ())
 	{
 		// VR_AG_TugEnd(vr_agt_grunt, FALSE, "test");
-		qc::VR_AG_TugEnd(G->vr_agt_grunt, G->cVR_OffHand, Str (QSTR(54850, "test")));
+		qc::VR_AG_TugEnd(G->vr_agt_grunt, G->cVR_OffHand, QSTRS(54850, "test"));
 	}
 	// VR_AGPT_Clear();
 	qc::VR_AGPT_Clear();
@@ -3979,7 +3979,7 @@ void VR_AGPT_TugHand ()
 		else if (mode == 0.0f)
 		{
 			// VR_AGT_Check("tughand still: held on 2 s:", on);
-			qc::VR_AGT_Check(Str (QSTR(72823, "tughand still: held on 2 s:")), on);
+			qc::VR_AGT_Check(QSTRS(72823, "tughand still: held on 2 s:"), on);
 		}
 		// vr_agt_step = 8;
 		G->vr_agt_step = 8.0f;
@@ -3990,7 +3990,7 @@ void VR_AGPT_TugHand ()
 	if (E(g_)->vr_ag_tug_pl)
 	{
 		// VR_AG_TugEnd(g, FALSE, "test");
-		qc::VR_AG_TugEnd(Ent (g_), G->cVR_OffHand, Str (QSTR(54850, "test")));
+		qc::VR_AG_TugEnd(Ent (g_), G->cVR_OffHand, QSTRS(54850, "test"));
 	}
 	// cvar_set("vr_mock_hand_pull", "0");
 	bi::cvar_set (QSTRS(52687, "vr_mock_hand_pull"), QSTRS(53525, "0"));
@@ -4424,7 +4424,7 @@ void VR_AGPT_Pull ()
 		if (!E(g_)->vr_ag_tug_pl)
 		{
 			// VR_AGT_Check("pull: the tug begun:", FALSE);
-			qc::VR_AGT_Check(Str (QSTR(72835, "pull: the tug begun:")), G->cVR_OffHand);
+			qc::VR_AGT_Check(QSTRS(72835, "pull: the tug begun:"), G->cVR_OffHand);
 		}
 		// vr_agt_step = 3;
 		G->vr_agt_step = 3.0f;

@@ -425,7 +425,7 @@ void VR_HotBlade_TestFrame ()
 		if (qvne(f, glm::vec3(0.0f, 0.0f, 0.0f)))
 		{
 			// VR_HotBlade_TestPut(f, "the nearest map flame");
-			qc::VR_HotBlade_TestPut(f, game::Str (QSTR(58672, "the nearest map flame")));
+			qc::VR_HotBlade_TestPut(f, QSTRS(58672, "the nearest map flame"));
 			// else
 			// dprint(sprintf("hotblade: test: no flame (%g fire spots)\n", vr_fire_spots));
 		}
@@ -542,7 +542,7 @@ void VR_HotBlade_TestFrame ()
 			if (best != G->world.ofs ())
 			{
 				// VR_WallTorch_Grip(best, self, cVR_OffHand, "hotblade test");
-				qc::VR_WallTorch_Grip(Ent (best), G->self, G->cVR_OffHand, game::Str (QSTR(58676, "hotblade test")));
+				qc::VR_WallTorch_Grip(Ent (best), G->self, G->cVR_OffHand, QSTRS(58676, "hotblade test"));
 			}
 			// else if(ask == 10)
 		}

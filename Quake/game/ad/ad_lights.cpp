@@ -890,7 +890,7 @@ void ad_setup_light_sound ()
 	// as id's flames do (tgspawn)
 	if (G->vr_spawn_live == 1.0f && QCPP_SEQ(self->noise, QSTR(53425, "")))
 	{
-		self.set (&qfields::noise, game::Str (QSTR(55271, "ambience/fire1.wav")));
+		self.set (&qfields::noise, QSTRS(55271, "ambience/fire1.wav"));
 		bi::precache_sound (self->noise);
 	}
 	// if ( !(self.spawnflags & ad_LIGHT_NOSOUND) && self.noise != "" ) {
@@ -1113,7 +1113,7 @@ void ad_light_off ()
 		// self.modelindex = 0;
 		self.set (&qfields::modelindex, 0.0f);
 		// self.model = "";
-		self.set (&qfields::model, game::Str (QSTR(53425, "")));
+		self.set (&qfields::model, QSTRS(53425, ""));
 	}
 	// lightstyle(self.style, "a");
 	bi::lightstyle (self->style, QSTRS(55407, "a"));
@@ -1309,7 +1309,7 @@ void ad_light_customstyle_start ()
 	if (E(G->self)->ad_customstyle_remap > 0.0f && E(G->self)->style > 0.0f)
 	{
 		// self.ad_customstyle_string = "";
-		game::self ().set (&qfields::ad_customstyle_string, game::Str (QSTR(53425, "")));
+		game::self ().set (&qfields::ad_customstyle_string, QSTRS(53425, ""));
 		// self.think = ad_light_customstyle_finish;
 		game::self ().set (&qfields::think, G->ad_light_customstyle_finish);
 		// self.nextthink = time + 0.3;
@@ -1364,7 +1364,7 @@ void ad_light_fluoro ()
 	// if (self.noise == "") self.noise = "ambience/fl_hum1.wav";
 	if (QCPP_SEQ(E(G->self)->noise, QSTR(53425, "")))
 	{
-		game::self ().set (&qfields::noise, game::Str (QSTR(56716, "ambience/fl_hum1.wav")));
+		game::self ().set (&qfields::noise, QSTRS(56716, "ambience/fl_hum1.wav"));
 	}
 	// precache_sound (self.noise);
 	bi::precache_sound (E(G->self)->noise);
@@ -1387,7 +1387,7 @@ void ad_light_fluorospark ()
 	// if (self.noise == "") self.noise = "ambience/buzz1.wav";
 	if (QCPP_SEQ(E(G->self)->noise, QSTR(53425, "")))
 	{
-		game::self ().set (&qfields::noise, game::Str (QSTR(56717, "ambience/buzz1.wav")));
+		game::self ().set (&qfields::noise, QSTRS(56717, "ambience/buzz1.wav"));
 	}
 	// precache_sound (self.noise);
 	bi::precache_sound (E(G->self)->noise);
@@ -1413,7 +1413,7 @@ void ad_light_globe ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_light_globe);
 	// self.mdl = "progs/s_light.spr";
-	game::self ().set (&qfields::mdl, game::Str (QSTR(56718, "progs/s_light.spr")));
+	game::self ().set (&qfields::mdl, QSTRS(56718, "progs/s_light.spr"));
 	// precache_model (self.mdl);
 	bi::precache_model (E(G->self)->mdl);
 	// setmodel (self, self.mdl);
@@ -1479,14 +1479,14 @@ void ad_light_torch_small_walltorch ()
 	// if (self.mdl == "") self.mdl = "progs/flame.mdl";
 	if (QCPP_SEQ(E(G->self)->mdl, QSTR(53425, "")))
 	{
-		game::self ().set (&qfields::mdl, game::Str (QSTR(56719, "progs/flame.mdl")));
+		game::self ().set (&qfields::mdl, QSTRS(56719, "progs/flame.mdl"));
 	}
 	// precache_model (self.mdl);
 	bi::precache_model (E(G->self)->mdl);
 	// if (self.noise == "") self.noise = "ambience/fire1.wav";
 	if (QCPP_SEQ(E(G->self)->noise, QSTR(53425, "")))
 	{
-		game::self ().set (&qfields::noise, game::Str (QSTR(55271, "ambience/fire1.wav")));
+		game::self ().set (&qfields::noise, QSTRS(55271, "ambience/fire1.wav"));
 	}
 	// precache_sound (self.noise);
 	bi::precache_sound (E(G->self)->noise);
@@ -1532,14 +1532,14 @@ void ad_light_flame_large_yellow ()
 	// if (self.mdl == "") self.mdl = "progs/flame2.mdl";
 	if (QCPP_SEQ(E(G->self)->mdl, QSTR(53425, "")))
 	{
-		game::self ().set (&qfields::mdl, game::Str (QSTR(55323, "progs/flame2.mdl")));
+		game::self ().set (&qfields::mdl, QSTRS(55323, "progs/flame2.mdl"));
 	}
 	// precache_model (self.mdl);
 	bi::precache_model (E(G->self)->mdl);
 	// if (self.noise == "") self.noise = "ambience/fire1.wav";
 	if (QCPP_SEQ(E(G->self)->noise, QSTR(53425, "")))
 	{
-		game::self ().set (&qfields::noise, game::Str (QSTR(55271, "ambience/fire1.wav")));
+		game::self ().set (&qfields::noise, QSTRS(55271, "ambience/fire1.wav"));
 	}
 	// precache_sound (self.noise);
 	bi::precache_sound (E(G->self)->noise);
@@ -1593,14 +1593,14 @@ void ad_light_flame_small_yellow ()
 	// if (self.mdl == "") self.mdl = "progs/flame2.mdl";
 	if (QCPP_SEQ(E(G->self)->mdl, QSTR(53425, "")))
 	{
-		game::self ().set (&qfields::mdl, game::Str (QSTR(55323, "progs/flame2.mdl")));
+		game::self ().set (&qfields::mdl, QSTRS(55323, "progs/flame2.mdl"));
 	}
 	// precache_model (self.mdl);
 	bi::precache_model (E(G->self)->mdl);
 	// if (self.noise == "") self.noise = "ambience/fire1.wav";
 	if (QCPP_SEQ(E(G->self)->noise, QSTR(53425, "")))
 	{
-		game::self ().set (&qfields::noise, game::Str (QSTR(55271, "ambience/fire1.wav")));
+		game::self ().set (&qfields::noise, QSTRS(55271, "ambience/fire1.wav"));
 	}
 	// precache_sound (self.noise);
 	bi::precache_sound (E(G->self)->noise);
@@ -1661,7 +1661,7 @@ void ad_light_postlight ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_light_postlight);
 	// self.mdl = "progs/misc_lightpost.mdl";
-	game::self ().set (&qfields::mdl, game::Str (QSTR(68258, "progs/misc_lightpost.mdl")));
+	game::self ().set (&qfields::mdl, QSTRS(68258, "progs/misc_lightpost.mdl"));
 	// precache_model (self.mdl);
 	bi::precache_model (E(G->self)->mdl);
 	// self.ad_classtype = ad_CT_LIGHTSTATIC;
@@ -1681,7 +1681,7 @@ void ad_light_tubelight ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_light_tubelight);
 	// self.mdl = "progs/misc_lighttube.mdl";
-	game::self ().set (&qfields::mdl, game::Str (QSTR(68259, "progs/misc_lighttube.mdl")));
+	game::self ().set (&qfields::mdl, QSTRS(68259, "progs/misc_lighttube.mdl"));
 	// precache_model (self.mdl);
 	bi::precache_model (E(G->self)->mdl);
 	// self.ad_classtype = ad_CT_LIGHTSTATIC;
@@ -1701,7 +1701,7 @@ void ad_light_flame_pyre ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_light_flame_pyre);
 	// self.mdl = "progs/misc_flame_big.mdl";
-	game::self ().set (&qfields::mdl, game::Str (QSTR(68260, "progs/misc_flame_big.mdl")));
+	game::self ().set (&qfields::mdl, QSTRS(68260, "progs/misc_flame_big.mdl"));
 	// precache_model (self.mdl);
 	bi::precache_model (E(G->self)->mdl);
 	// self.ad_classtype = ad_CT_LIGHTSTATIC;
@@ -1727,7 +1727,7 @@ void ad_light_flame_brazier_short ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_light_flame_brazier_short);
 	// self.mdl = "progs/misc_brazshrt.mdl";
-	game::self ().set (&qfields::mdl, game::Str (QSTR(68261, "progs/misc_brazshrt.mdl")));
+	game::self ().set (&qfields::mdl, QSTRS(68261, "progs/misc_brazshrt.mdl"));
 	// precache_model (self.mdl);
 	bi::precache_model (E(G->self)->mdl);
 	// self.ad_classtype = ad_CT_LIGHTSTATIC;
@@ -1753,7 +1753,7 @@ void ad_light_flame_brazier_tall ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_light_flame_brazier_tall);
 	// self.mdl = "progs/misc_braztall.mdl";
-	game::self ().set (&qfields::mdl, game::Str (QSTR(68262, "progs/misc_braztall.mdl")));
+	game::self ().set (&qfields::mdl, QSTRS(68262, "progs/misc_braztall.mdl"));
 	// precache_model (self.mdl);
 	bi::precache_model (E(G->self)->mdl);
 	// self.ad_classtype = ad_CT_LIGHTSTATIC;
@@ -1779,7 +1779,7 @@ void ad_light_torch_long_walltorch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_light_torch_long_walltorch);
 	// self.mdl = "progs/misc_longtrch.mdl";
-	game::self ().set (&qfields::mdl, game::Str (QSTR(68263, "progs/misc_longtrch.mdl")));
+	game::self ().set (&qfields::mdl, QSTRS(68263, "progs/misc_longtrch.mdl"));
 	// precache_model (self.mdl);
 	bi::precache_model (E(G->self)->mdl);
 	// self.ad_classtype = ad_CT_LIGHTSTATIC;
@@ -1803,7 +1803,7 @@ void ad_light_fixture1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_light_fixture1);
 	// self.mdl = "progs/misc_fixture1.mdl";
-	game::self ().set (&qfields::mdl, game::Str (QSTR(68264, "progs/misc_fixture1.mdl")));
+	game::self ().set (&qfields::mdl, QSTRS(68264, "progs/misc_fixture1.mdl"));
 	// precache_model (self.mdl);
 	bi::precache_model (E(G->self)->mdl);
 	// self.angles_y = self.fixangle;
@@ -1921,17 +1921,17 @@ void ad_light_candle ()
 	// if (self.height == 1) self.mdl = "progs/misc_candle1.mdl";
 	if (E(G->self)->height == 1.0f)
 	{
-		game::self ().set (&qfields::mdl, game::Str (QSTR(68265, "progs/misc_candle1.mdl")));
+		game::self ().set (&qfields::mdl, QSTRS(68265, "progs/misc_candle1.mdl"));
 		// else if (self.height == 2) self.mdl = "progs/misc_candle2.mdl";
 	}
 	else if (E(G->self)->height == 2.0f)
 	{
-		game::self ().set (&qfields::mdl, game::Str (QSTR(68266, "progs/misc_candle2.mdl")));
+		game::self ().set (&qfields::mdl, QSTRS(68266, "progs/misc_candle2.mdl"));
 		// else self.mdl = "progs/misc_candle3.mdl";
 	}
 	else
 	{
-		game::self ().set (&qfields::mdl, game::Str (QSTR(68267, "progs/misc_candle3.mdl")));
+		game::self ().set (&qfields::mdl, QSTRS(68267, "progs/misc_candle3.mdl"));
 		// if (self.t_width < 0) self.t_width = 1 + rint(random()*2);
 	}
 	if (E(G->self)->t_width < 0.0f)

@@ -98,7 +98,7 @@ void shield_spawn (Ent shieldOwner, glm::vec3)
 	// newShield.movetype = MOVETYPE_NONE;
 	Ent (newShield).set (&qfields::movetype, 0.0f);
 	// newShield.classname = "power_shield";
-	Ent (newShield).set (&qfields::classname, game::Str (QSTR(56675, "power_shield")));
+	Ent (newShield).set (&qfields::classname, QSTRS(56675, "power_shield"));
 	// shieldOwner.shield_death_time = time + 0.3;
 	shieldOwner.set (&qfields::shield_death_time, G->time + 0.300000012f);
 	// shieldOwner.shield_entity = newShield;
@@ -153,7 +153,7 @@ float shield_hit (Ent targ, Ent inflictor, Ent, float damage)
 	if (E(targ)->shieldSoundTime < G->time)
 	{
 		// sound(targ, CHAN_ITEM, "shield/hit.wav", 1, ATTN_NORM);
-		qc::sound(targ, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, game::Str (QSTR(61182, "shield/hit.wav")), 1.0f, G->TRUE_);
+		qc::sound(targ, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTRS(61182, "shield/hit.wav"), 1.0f, G->TRUE_);
 		// targ.shieldSoundTime = time + 0.5;
 		targ.set (&qfields::shieldSoundTime, G->time + 0.5f);
 	}

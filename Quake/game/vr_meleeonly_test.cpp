@@ -158,7 +158,7 @@ int VR_MOT_Make (Ent pl, float k)
 	}
 	else
 	{
-		Ent (w).set (&qfields::classname, game::Str (QSTR(51081, "item_shells")));
+		Ent (w).set (&qfields::classname, QSTRS(51081, "item_shells"));
 		// item_shells();
 		qc::item_shells();
 		// if(w.think == PlaceItem)
@@ -318,7 +318,7 @@ float VR_MOT_Offer (Ent pl, float k, float how)
 	if (held != 0.0f)
 	{
 		// VR_Hand_Release(pl, h, "test");
-		qc::VR_Hand_Release(pl, h, Str (QSTR(54850, "test")));
+		qc::VR_Hand_Release(pl, h, QSTRS(54850, "test"));
 	}
 	// if(inHand)
 	if (inHand != 0.0f)
@@ -386,7 +386,7 @@ void VR_MeleeOnlyTest_Run ()
 	// entity pl = self;
 	pl = G->self.ofs ();
 	// VR_Test_BeginFlags("meleeonly", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(Str (QSTR(60958, "meleeonly")), G->TRUE_);
+	qc::VR_Test_BeginFlags(QSTRS(60958, "meleeonly"), G->TRUE_);
 	// float was = cvar_hget(cvarh_vr_run_meleeonly);
 	was = qbi::cvar_hget(G->cvarh_vr_run_meleeonly);
 	// float holds = VRGetEntWeapon(pl, cVR_OffHand);
@@ -453,7 +453,7 @@ void VR_MeleeOnlyTest_Run ()
 		t7 = !qc::VR_Run_RefusesFire(13.0f);
 	}
 	// "melee only: the burst rifle and the flare gun only click, the sword strikes");
-	qc::VR_Test_Check(float(QF(t6) && t7), Str (QSTR(60964, "melee only: the burst rifle and the flare gun only click, th...")));
+	qc::VR_Test_Check(float(QF(t6) && t7), QSTRS(60964, "melee only: the burst rifle and the flare gun only click, th..."));
 	// cvar_set("vr_run_meleeonly", "0");
 	bi::cvar_set (QSTRS(53060, "vr_run_meleeonly"), QSTRS(53525, "0"));
 	// for(float j = 0; j < 4; ++j)

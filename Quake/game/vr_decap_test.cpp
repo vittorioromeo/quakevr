@@ -1676,21 +1676,21 @@ void VR_Decap_BluntTest (float xTest)
 		if (xTest == 56.0f)
 		{
 			what = QSTR(57811, "a nail");
-			Ent (p).set (&qfields::classname, game::Str (QSTR(55218, "spike")));
+			Ent (p).set (&qfields::classname, QSTRS(55218, "spike"));
 			qc::spike_touch();
 			// else if(xTest == 57) { what = "a rocket"; p.classname = "missile"; T_MissileTouch(); }
 		}
 		else if (xTest == 57.0f)
 		{
 			what = QSTR(54724, "a rocket");
-			Ent (p).set (&qfields::classname, game::Str (QSTR(55215, "missile")));
+			Ent (p).set (&qfields::classname, QSTRS(55215, "missile"));
 			qc::T_MissileTouch();
 			// else { what = "a grenade"; p.classname = "grenade"; GrenadeTouch(); }
 		}
 		else
 		{
 			what = QSTR(54726, "a grenade");
-			Ent (p).set (&qfields::classname, game::Str (QSTR(53559, "grenade")));
+			Ent (p).set (&qfields::classname, QSTRS(53559, "grenade"));
 			qc::GrenadeTouch();
 			// self = old;
 		}
@@ -1753,12 +1753,12 @@ void VR_Decap_Test (float xTest)
 		// entity small = spawn(); small.vr_rigid = 1; small.classname = "vr_smallgib"; small.vr_sgib = time;
 		small_ = bi::spawn ().ofs ();
 		Ent (small_).set (&qfields::vr_rigid, 1.0f);
-		Ent (small_).set (&qfields::classname, game::Str (QSTR(55205, "vr_smallgib")));
+		Ent (small_).set (&qfields::classname, QSTRS(55205, "vr_smallgib"));
 		Ent (small_).set (&qfields::vr_sgib, G->time);
 		// float rejected = !VR_Button_Thrown(small);
 		rejected = !qc::VR_Button_Thrown(Ent (small_));
 		// small.classname = "gib"; small.vr_sgib = 0;
-		Ent (small_).set (&qfields::classname, game::Str (QSTR(54301, "gib")));
+		Ent (small_).set (&qfields::classname, QSTRS(54301, "gib"));
 		Ent (small_).set (&qfields::vr_sgib, 0.0f);
 		// VR_Gore_Print(sprintf("buttongibtest: small_rejected=%g large_allowed=%g\n", rejected, VR_Button_Thrown(small)));
 		F(OFS_RETURN) = qc::VR_Button_Thrown(Ent (small_));

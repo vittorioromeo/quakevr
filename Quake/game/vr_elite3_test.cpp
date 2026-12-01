@@ -435,7 +435,7 @@ void VR_E3_Thresholds ()
 	// entity body = spawn();
 	body = bi::spawn ().ofs ();
 	// body.classname = "elite3_body";
-	Ent (body).set (&qfields::classname, game::Str (QSTR(73216, "elite3_body")));
+	Ent (body).set (&qfields::classname, QSTRS(73216, "elite3_body"));
 	// setorigin(body, n.origin + '0 0 40');
 	bi::setorigin (Ent (body), E(n)->origin + glm::vec3(0.0f, 0.0f, 40.0f));
 	// VR_KdTrig_Class(n, 80);
@@ -700,7 +700,7 @@ void VR_E3_Frame ()
 	if ((G->e3_frames == 0.0f) && (G->e3_case == 0.0f))
 	{
 		// VR_AGT_Print("elite3: an ordinary and an elite armed grunt: thresholds, staggers, get-ups");
-		qc::VR_AGT_Print(Str (QSTR(73233, "elite3: an ordinary and an elite armed grunt: thresholds, st...")));
+		qc::VR_AGT_Print(QSTRS(73233, "elite3: an ordinary and an elite armed grunt: thresholds, st..."));
 		// e3_keep_min = cvar_hget(cvarh_vr_knockdown_time_min);
 		G->e3_keep_min = qbi::cvar_hget(G->cvarh_vr_knockdown_time_min);
 		// e3_keep_max = cvar_hget(cvarh_vr_knockdown_time_max);

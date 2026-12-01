@@ -161,7 +161,7 @@ void VR_WallTorch_TestShot ()
 	if (kind == 24.0f)
 	{
 		// VR_WallTorch_Grip(t, self, cVR_MainHand, "test immediate grip");
-		qc::VR_WallTorch_Grip(Ent (t), G->self, G->TRUE_, game::Str (QSTR(55335, "test immediate grip")));
+		qc::VR_WallTorch_Grip(Ent (t), G->self, G->TRUE_, QSTRS(55335, "test immediate grip"));
 		// dprint(sprintf("walltorch grip result: detached=%g held=%g\n", t.wt_state != 0, t.carry_player == self));
 		bi::dprint (bi::sprintf (QSTRS(55336, "walltorch grip result: detached=%g held=%g\n"), float(E(t)->wt_state != 0.0f), float(E(t)->carry_player == G->self)));
 		// return;

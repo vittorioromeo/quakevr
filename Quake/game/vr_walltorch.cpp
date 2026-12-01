@@ -5622,12 +5622,12 @@ void VR_WallTorch_Crackle (Ent t, float xOn)
 	if (xOn != 0.0f)
 	{
 		// sound(t, CHAN_BODY, "ambience/fire1.wav", 0.5, ATTN_STATIC);
-		qc::sound(t, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, game::Str (QSTR(55271, "ambience/fire1.wav")), 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::sound(t, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(55271, "ambience/fire1.wav"), 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// };
 		return;
 	}
 	// sound(t, CHAN_BODY, "misc/null.wav", 0.5, ATTN_STATIC);
-	qc::sound(t, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, game::Str (QSTR(54326, "misc/null.wav")), 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::sound(t, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(54326, "misc/null.wav"), 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// };
 }
 
@@ -5772,7 +5772,7 @@ void VR_WallTorch_Take (Ent t)
 	// VR_WallTorch_Show(t);
 	qc::VR_WallTorch_Show(t);
 	// sound(t, CHAN_AUTO, "vr/torch_pull.wav", 0.9, ATTN_NORM);
-	qc::sound(t, G->cVR_OffHand, game::Str (QSTR(55273, "vr/torch_pull.wav")), 0.899999976f, G->TRUE_);
+	qc::sound(t, G->cVR_OffHand, QSTRS(55273, "vr/torch_pull.wav"), 0.899999976f, G->TRUE_);
 	// VR_WallTorch_Crackle(t, TRUE);
 	qc::VR_WallTorch_Crackle(t, G->TRUE_);
 	// setorigin(t, t.origin);
@@ -5911,7 +5911,7 @@ void VR_WallTorch_KnockOff (Ent t, Ent by, glm::vec3 dir)
 	// setorigin(t, t.origin);
 	bi::setorigin (t, E(t)->origin);
 	// sound(t, CHAN_AUTO, "vr/torch_hit.wav", 1.0, ATTN_NORM);
-	qc::sound(t, G->cVR_OffHand, game::Str (QSTR(55278, "vr/torch_hit.wav")), 1.0f, G->TRUE_);
+	qc::sound(t, G->cVR_OffHand, QSTRS(55278, "vr/torch_hit.wav"), 1.0f, G->TRUE_);
 	// particle2(head, away * 90, QVR_PARTICLE_PRESET_LAVASPIKE, 12); // embers off the hit
 	bi::particle2 (head, away * 90.0f, G->MOVETYPE_BOUNCE_, 12.0f);
 	// particle2(head, away * 60, QVR_PARTICLE_PRESET_SPARKS, 6);
@@ -5950,7 +5950,7 @@ float VR_WallTorch_Shot (Ent targ, Ent inflictor, Ent attacker, float damage, fl
 	if (t0 && F(OFS_RETURN))
 	{
 		// VR_WallTorch_Grip(targ, attacker, hit_hand, "a blow with the grip closed");
-		qc::VR_WallTorch_Grip(targ, attacker, G->hit_hand, game::Str (QSTR(55279, "a blow with the grip closed")));
+		qc::VR_WallTorch_Grip(targ, attacker, G->hit_hand, QSTRS(55279, "a blow with the grip closed"));
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -6090,7 +6090,7 @@ void VR_WallTorch_Handtouch ()
 	if (t0)
 	{
 		// VR_WallTorch_Grip(self, other, hand, "touched");
-		qc::VR_WallTorch_Grip(G->self, G->other, hand, game::Str (QSTR(54656, "touched")));
+		qc::VR_WallTorch_Grip(G->self, G->other, hand, QSTRS(54656, "touched"));
 	}
 	// };
 }
@@ -6352,7 +6352,7 @@ void VR_WallTorch_GoOut (Ent t)
 	// VR_WallTorch_Crackle(t, FALSE);
 	qc::VR_WallTorch_Crackle(t, G->cVR_OffHand);
 	// sound(t, CHAN_AUTO, "vr/torch_out.wav", 0.8, ATTN_NORM);
-	qc::sound(t, G->cVR_OffHand, game::Str (QSTR(55285, "vr/torch_out.wav")), 0.800000012f, G->TRUE_);
+	qc::sound(t, G->cVR_OffHand, QSTRS(55285, "vr/torch_out.wav"), 0.800000012f, G->TRUE_);
 	// particle2(VR_WallTorch_Head(t), '0 0 20', QVR_PARTICLE_PRESET_SMOKE, 4);
 	QSETV(OFS_PARM0, qc::VR_WallTorch_Head(t));
 	QSETV(OFS_PARM1, glm::vec3(0.0f, 0.0f, 20.0f));
@@ -6380,7 +6380,7 @@ void VR_WallTorch_Relight (Ent t, game::Str xFrom)
 	// t.wt_last = time;
 	t.set (&qfields::wt_last, G->time);
 	// sound(t, CHAN_AUTO, "vr/torch_light.wav", 0.8, ATTN_NORM);
-	qc::sound(t, G->cVR_OffHand, game::Str (QSTR(55291, "vr/torch_light.wav")), 0.800000012f, G->TRUE_);
+	qc::sound(t, G->cVR_OffHand, QSTRS(55291, "vr/torch_light.wav"), 0.800000012f, G->TRUE_);
 	// VR_WallTorch_Crackle(t, TRUE);
 	qc::VR_WallTorch_Crackle(t, G->TRUE_);
 	// VR_WallTorch_Show(t);
@@ -7089,7 +7089,7 @@ float VR_WallTorch_Melee (float xHand)
 		G->vr_melee_blunt = G->TRUE_;
 		// VR_SoundVaried(self, VRGetGunChannel(xHand), VR_Melee_HitSoundOn(trace_ent, "fisthit.wav", FALSE), 1.0, ATTN_NORM);
 		t6 = (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand));
-		I(OFS_RETURN) = qc::VR_Melee_HitSoundOn(G->trace_ent, game::Str (QSTR(53746, "fisthit.wav")), G->cVR_OffHand);
+		I(OFS_RETURN) = qc::VR_Melee_HitSoundOn(G->trace_ent, QSTRS(53746, "fisthit.wav"), G->cVR_OffHand);
 		qc::VR_SoundVaried(G->self, t6, game::Str (QI(F(OFS_RETURN))), 1.0f, G->TRUE_);
 		// vr_melee_blunt = FALSE;
 		G->vr_melee_blunt = G->cVR_OffHand;
@@ -7097,7 +7097,7 @@ float VR_WallTorch_Melee (float xHand)
 		if (lit != 0.0f)
 		{
 			// sound(t, CHAN_AUTO, "vr/torch_hit.wav", 0.9, ATTN_NORM);
-			qc::sound(Ent (t), G->cVR_OffHand, game::Str (QSTR(55278, "vr/torch_hit.wav")), 0.899999976f, G->TRUE_);
+			qc::sound(Ent (t), G->cVR_OffHand, QSTRS(55278, "vr/torch_hit.wav"), 0.899999976f, G->TRUE_);
 		}
 		// VRSetMeleeHitSoundPlayed(xHand, TRUE);
 		qc::VRSetMeleeHitSoundPlayed(xHand, G->TRUE_);

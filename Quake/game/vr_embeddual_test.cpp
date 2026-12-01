@@ -49,13 +49,9 @@ void VR_ED_Begin ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ED_Begin);
 	// VR_Test_BeginFlags("embeddual", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags (game::Str (QSTR(59802, "embeddual")), G->TRUE_);
+	qc::VR_Test_BeginFlags (QSTRS(59802, "embeddual"), G->TRUE_);
 	// vr_eh_home = VR_Player().origin;
-	I(OFS_PARM0) = G->world.ofs ();
-	I(OFS_PARM1) = fld::classname;
-	I(OFS_PARM2) = QSTR(53483, "player");
-	QCPP_BUILTIN(304547, 3, 17); // find
-	G->vr_eh_home = E(I(OFS_RETURN))->origin;
+	G->vr_eh_home = E(bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ())->origin;
 	// vr_et_on = 52;
 	G->vr_et_on = 52.0f;
 	// vr_et_case = 0;
@@ -154,8 +150,7 @@ void VR_ED_Next ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ED_Next);
 	// localcmd("vr_flat_aim 0\n");
-	I(OFS_PARM0) = QSTR(59803, "vr_flat_aim 0\n");
-	QCPP_BUILTIN(304601, 1, 39); // localcmd
+	bi::localcmd (QSTRS(59803, "vr_flat_aim 0\n"));
 	// VR_ET_Clean();
 	qc::VR_ET_Clean ();
 	// vr_et_case = vr_et_case + 1;
@@ -194,7 +189,7 @@ void VR_ED_Step ()
 	if (G->vr_et_s == 0.0f && !qc::VR_FlatPlay(Ent (p)))
 	{
 		// VR_Test_Check(FALSE, "flat play off: run with -flatscreenmode (Misc/quakevr/embeddual_test.sh)");
-		qc::VR_Test_Check(G->cVR_OffHand, game::Str (QSTR(59804, "flat play off: run with -flatscreenmode (Misc/quakevr/embedd...")));
+		qc::VR_Test_Check(G->cVR_OffHand, QSTRS(59804, "flat play off: run with -flatscreenmode (Misc/quakevr/embedd..."));
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict();
 		// vr_et_on = 0;
@@ -397,13 +392,13 @@ void VR_ED_Step ()
 			if (G->vr_et_case == 0.0f)
 			{
 				// VR_Embed_Free(w, "the test: pulled out");
-				qc::VR_Embed_Free(Ent (w), game::Str (QSTR(59816, "the test: pulled out")));
+				qc::VR_Embed_Free(Ent (w), QSTRS(59816, "the test: pulled out"));
 				// else
 				// VR_Embed_DropHand(w, vr_ed_hand, "the test: let go");
 			}
 			else
 			{
-				qc::VR_Embed_DropHand(Ent (w), G->vr_ed_hand, game::Str (QSTR(59817, "the test: let go")));
+				qc::VR_Embed_DropHand(Ent (w), G->vr_ed_hand, QSTRS(59817, "the test: let go"));
 				// vr_et_w = w;
 			}
 		}

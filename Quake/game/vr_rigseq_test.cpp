@@ -122,7 +122,7 @@ void VR_RST_Frame ()
 		// g.vr_rigseq_on = VR_RST_Event;
 		QSETI(g_, fld::vr_rigseq_on, 766494, G->VR_RST_Event);
 		// VR_RigSeq_Play(g, "rstest");
-		qc::VR_RigSeq_Play(Ent (g_), Str (QSTR(75154, "rstest")));
+		qc::VR_RigSeq_Play(Ent (g_), QSTRS(75154, "rstest"));
 		// vr_rst_t0 = time;
 		G->vr_rst_t0 = G->time;
 		// vr_agt_until = time + 3;
@@ -184,7 +184,7 @@ void VR_RST_Frame ()
 	}
 	qc::VR_AGT_Check(Str (QI(t1)), float(t0 && t2));
 	// VR_Test_VerdictPart("rigseq:");
-	qc::VR_Test_VerdictPart(Str (QSTR(75160, "rigseq:")));
+	qc::VR_Test_VerdictPart(QSTRS(75160, "rigseq:"));
 	// localcmd("vr_rig2anim_check fixture off\n");
 	bi::localcmd (QSTRS(75161, "vr_rig2anim_check fixture off\n"));
 	// VR_AGT_Remove(g);
@@ -274,7 +274,7 @@ void VR_RST_TauntFrame ()
 		// vr_agt_step = 2;
 		G->vr_agt_step = 2.0f;
 		// VR_AGT_Print("taunt: it sees you");
-		qc::VR_AGT_Print(Str (QSTR(75163, "taunt: it sees you")));
+		qc::VR_AGT_Print(QSTRS(75163, "taunt: it sees you"));
 		// return;
 		QCPP_LEAVE(); return;
 	}
@@ -342,7 +342,7 @@ void VR_RST_TauntFrame ()
 	t0 = t0 && (G->vr_rst_tend >= 1.59899998f);
 	qc::VR_AGT_Check(Str (QI(F(OFS_RETURN))), float(t0 && (G->vr_rst_tend <= 1.62100005f)));
 	// VR_Test_VerdictPart("taunt:");
-	qc::VR_Test_VerdictPart(Str (QSTR(75173, "taunt:")));
+	qc::VR_Test_VerdictPart(QSTRS(75173, "taunt:"));
 	// VR_AGT_Remove(g);
 	qc::VR_AGT_Remove(Ent (g_));
 	// vr_agt_grunt = world;

@@ -126,7 +126,7 @@ void func_explode ()
 	// self.th_die = MG_func_explode_die;
 	self.set (&qfields::th_die, G->MG_func_explode_die);
 	// self.classname = "func_explode";
-	self.set (&qfields::classname, game::Str (QSTR(53698, "func_explode")));
+	self.set (&qfields::classname, QSTRS(53698, "func_explode"));
 	// self.takedamage = DAMAGE_AIM;
 	self.set (&qfields::takedamage, G->VR_ATT_DAGGER_);
 	// };

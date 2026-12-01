@@ -610,7 +610,7 @@ void ad_display_mapvar ()
 	if (G->ad_developer == 0.0f)
 	{
 		// sprint(self,"\b[IMPULSE]\b Only works in developer mode!\n");
-		qc::sprint(G->self, game::Str (QSTR(67769, "......... Only works in developer mode!\n")));
+		qc::sprint(G->self, QSTRS(67769, "......... Only works in developer mode!\n"));
 		// return;
 		return;
 	}
@@ -618,7 +618,7 @@ void ad_display_mapvar ()
 	if (!QI(G->ad_mapvar_cvar))
 	{
 		// sprint(self,"\b[MAPVAR]\b System has not been setup yet!\n");
-		qc::sprint(G->self, game::Str (QSTR(67770, "........ System has not been setup yet!\n")));
+		qc::sprint(G->self, QSTRS(67770, "........ System has not been setup yet!\n"));
 		// return;
 		return;
 	}
@@ -963,11 +963,11 @@ void ad_trigger_mapvar_multiple ()
 	// self.ad_idle_soundcom2 = self.ad_message2;
 	game::self ().set (&qfields::ad_idle_soundcom2, E(G->self)->ad_message2);
 	// self.target = ""; self.ad_target2 = "";
-	game::self ().set (&qfields::target, game::Str (QSTR(53425, "")));
-	game::self ().set (&qfields::ad_target2, game::Str (QSTR(53425, "")));
+	game::self ().set (&qfields::target, QSTRS(53425, ""));
+	game::self ().set (&qfields::ad_target2, QSTRS(53425, ""));
 	// self.message = ""; self.ad_message2 = "";
-	game::self ().set (&qfields::message, game::Str (QSTR(53425, "")));
-	game::self ().set (&qfields::ad_message2, game::Str (QSTR(53425, "")));
+	game::self ().set (&qfields::message, QSTRS(53425, ""));
+	game::self ().set (&qfields::ad_message2, QSTRS(53425, ""));
 	// self.ad_estate_fire = ad_trigger_mapvar_multiple_fire;
 	game::self ().set (&qfields::ad_estate_fire, G->ad_trigger_mapvar_multiple_fire);
 	// ad_trigger_bmodel_setup();

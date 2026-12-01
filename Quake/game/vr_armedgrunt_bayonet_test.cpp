@@ -141,29 +141,13 @@ void VR_AGBY_ChancesBack ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGBY_ChancesBack);
 	// cvar_set("vr_agrunt_bayonet_chance_easy", ftos(vr_agby_keep1));
-	F(OFS_PARM0) = G->vr_agby_keep1;
-	QCPP_BUILTIN(714627, 1, 23); // ftos
-	I(OFS_PARM0) = QSTR(51232, "vr_agrunt_bayonet_chance_easy");
-	F(OFS_PARM1) = F(OFS_RETURN);
-	QCPP_BUILTIN(714630, 2, 49); // cvar_set
+	bi::cvar_set (QSTRS(51232, "vr_agrunt_bayonet_chance_easy"), Str (QI (bi::ftos (G->vr_agby_keep1).bits ())));
 	// cvar_set("vr_agrunt_bayonet_chance_normal", ftos(vr_agby_keep2));
-	F(OFS_PARM0) = G->vr_agby_keep2;
-	QCPP_BUILTIN(714632, 1, 23); // ftos
-	I(OFS_PARM0) = QSTR(51235, "vr_agrunt_bayonet_chance_normal");
-	F(OFS_PARM1) = F(OFS_RETURN);
-	QCPP_BUILTIN(714635, 2, 49); // cvar_set
+	bi::cvar_set (QSTRS(51235, "vr_agrunt_bayonet_chance_normal"), Str (QI (bi::ftos (G->vr_agby_keep2).bits ())));
 	// cvar_set("vr_agrunt_bayonet_chance_hard", ftos(vr_agby_keep3));
-	F(OFS_PARM0) = G->vr_agby_keep3;
-	QCPP_BUILTIN(714637, 1, 23); // ftos
-	I(OFS_PARM0) = QSTR(51233, "vr_agrunt_bayonet_chance_hard");
-	F(OFS_PARM1) = F(OFS_RETURN);
-	QCPP_BUILTIN(714640, 2, 49); // cvar_set
+	bi::cvar_set (QSTRS(51233, "vr_agrunt_bayonet_chance_hard"), Str (QI (bi::ftos (G->vr_agby_keep3).bits ())));
 	// cvar_set("vr_agrunt_bayonet_chance_nm", ftos(vr_agby_keep4));
-	F(OFS_PARM0) = G->vr_agby_keep4;
-	QCPP_BUILTIN(714642, 1, 23); // ftos
-	I(OFS_PARM0) = QSTR(51234, "vr_agrunt_bayonet_chance_nm");
-	F(OFS_PARM1) = F(OFS_RETURN);
-	QCPP_BUILTIN(714645, 2, 49); // cvar_set
+	bi::cvar_set (QSTRS(51234, "vr_agrunt_bayonet_chance_nm"), Str (QI (bi::ftos (G->vr_agby_keep4).bits ())));
 	// };
 }
 
@@ -214,12 +198,9 @@ void VR_AGBY_End ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGBY_End);
 	// localcmd("-grabmain\n-graboff\nvr_test_handcontact 1 0\n");
-	I(OFS_PARM0) = QSTR(72880, "-grabmain\n-graboff\nvr_test_handcontact 1 0\n");
-	QCPP_BUILTIN(714677, 1, 39); // localcmd
+	bi::localcmd (QSTRS(72880, "-grabmain\n-graboff\nvr_test_handcontact 1 0\n"));
 	// cvar_set("vr_agrunt_test", "0");
-	I(OFS_PARM0) = QSTR(51441, "vr_agrunt_test");
-	I(OFS_PARM1) = QSTR(53525, "0");
-	QCPP_BUILTIN(714680, 2, 49); // cvar_set
+	bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
 	// };
 }
 
@@ -262,11 +243,11 @@ void VR_AGBY_Frame ()
 		// vr_agt_step = 1;
 		G->vr_agt_step = 1.0f;
 		// entity a = VR_AGBY_Spawn(WID_SHOTGUN, 140, "1");
-		a = qc::VR_AGBY_Spawn(4.0f, 140.0f, Str (QSTR(54853, "1")));
+		a = qc::VR_AGBY_Spawn(4.0f, 140.0f, QSTRS(54853, "1"));
 		// entity b = VR_AGBY_Spawn(WID_AXE, 140, "1");
-		b = qc::VR_AGBY_Spawn(2.0f, 140.0f, Str (QSTR(54853, "1")));
+		b = qc::VR_AGBY_Spawn(2.0f, 140.0f, QSTRS(54853, "1"));
 		// entity c = VR_AGBY_Spawn(WID_SHOTGUN, 140, "0");
-		c = qc::VR_AGBY_Spawn(4.0f, 140.0f, Str (QSTR(53525, "0")));
+		c = qc::VR_AGBY_Spawn(4.0f, 140.0f, QSTRS(53525, "0"));
 		// a.vr_ag_prop ? VR_Attach_Of(a.vr_ag_prop.weaponinst) : -1), VR_AGBY_Has(a));
 		if (E(a)->vr_ag_prop)
 		{
@@ -287,14 +268,14 @@ void VR_AGBY_Frame ()
 		{
 			t1 = !qc::VR_AGBY_Has(Ent (b));
 		}
-		qc::VR_AGT_Check(Str (QSTR(72882, "agbayonet: chance 1: an axe grunt has none")), float(t0 && t1));
+		qc::VR_AGT_Check(QSTRS(72882, "agbayonet: chance 1: an axe grunt has none"), float(t0 && t1));
 		// VR_AGT_Check("agbayonet: chance 0: a shotgun grunt has none", c.vr_ag_prop && !VR_AGBY_Has(c));
 		t0 = E(c)->vr_ag_prop.bits ();
 		if (QI(t0))
 		{
 			t1 = !qc::VR_AGBY_Has(Ent (c));
 		}
-		qc::VR_AGT_Check(Str (QSTR(72883, "agbayonet: chance 0: a shotgun grunt has none")), float(t0 && t1));
+		qc::VR_AGT_Check(QSTRS(72883, "agbayonet: chance 0: a shotgun grunt has none"), float(t0 && t1));
 		// VR_AGT_Remove(b);
 		qc::VR_AGT_Remove(Ent (b));
 		// VR_AGT_Remove(c);
@@ -356,7 +337,7 @@ void VR_AGBY_Frame ()
 	if (t0 && t1)
 	{
 		// VR_AGT_Check("agbayonet: the grunt is gone", FALSE);
-		qc::VR_AGT_Check(Str (QSTR(72886, "agbayonet: the grunt is gone")), G->cVR_OffHand);
+		qc::VR_AGT_Check(QSTRS(72886, "agbayonet: the grunt is gone"), G->cVR_OffHand);
 		// VR_AGBY_End();
 		qc::VR_AGBY_End();
 		// return;
@@ -405,7 +386,7 @@ void VR_AGBY_Frame ()
 		qc::VR_AGT_Check(Str (QI(F(OFS_RETURN))), float(dmg > 0.0f));
 		// VR_AGT_Check("agbayonet: ... never stuck in you (nothing of its stuck to you)", !VR_AxeStick_IsStuck(g.vr_ag_prop));
 		t0 = !qc::VR_AxeStick_IsStuck(E(g_)->vr_ag_prop);
-		qc::VR_AGT_Check(Str (QSTR(72890, "agbayonet: ... never stuck in you (nothing of its stuck to y...")), t0);
+		qc::VR_AGT_Check(QSTRS(72890, "agbayonet: ... never stuck in you (nothing of its stuck to y..."), t0);
 		// entity os1 = self;
 		os1 = G->self.ofs ();
 		// self = p;
@@ -462,7 +443,7 @@ void VR_AGBY_Frame ()
 		{
 			// VR_AGT_Check("agbayonet: its thrust is a parryable melee blow (VR_Parry_MeleeMonster)", VR_Parry_MeleeMonster(g));
 			F(OFS_RETURN) = qc::VR_Parry_MeleeMonster(Ent (g_));
-			qc::VR_AGT_Check(Str (QSTR(72892, "agbayonet: its thrust is a parryable melee blow (VR_Parry_Me...")), F(OFS_RETURN));
+			qc::VR_AGT_Check(QSTRS(72892, "agbayonet: its thrust is a parryable melee blow (VR_Parry_Me..."), F(OFS_RETURN));
 			// vr_agby_thrust = 2;
 			G->vr_agby_thrust = 2.0f;
 		}
@@ -681,7 +662,7 @@ void VR_AGBY_SpawnOne ()
 	// VR_AGPT_Clear();
 	qc::VR_AGPT_Clear ();
 	// vr_agt_grunt = VR_AGBY_Spawn(WID_SHOTGUN, 160, "1");
-	G->vr_agt_grunt = Ent (qc::VR_AGBY_Spawn (4.0f, 160.0f, Str (QSTR(54853, "1"))));
+	G->vr_agt_grunt = Ent (qc::VR_AGBY_Spawn (4.0f, 160.0f, QSTRS(54853, "1")));
 	// VR_AGT_Hunt(vr_agt_grunt);
 	qc::VR_AGT_Hunt (G->vr_agt_grunt);
 	// VR_AGBY_Has(vr_agt_grunt)));
@@ -693,9 +674,7 @@ void VR_AGBY_SpawnOne ()
 	QCPP_BUILTIN(715157, 3, 65); // sprintf
 	qc::VR_AGT_Print (Str (QI (F(OFS_RETURN))));
 	// cvar_set("vr_agrunt_test", "0");
-	I(OFS_PARM0) = QSTR(51441, "vr_agrunt_test");
-	I(OFS_PARM1) = QSTR(53525, "0");
-	QCPP_BUILTIN(715162, 2, 49); // cvar_set
+	bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
 	// };
 }
 
@@ -719,7 +698,7 @@ void VR_AGBY_StripFrame ()
 		// VR_AGPT_Clear();
 		qc::VR_AGPT_Clear();
 		// vr_agt_grunt = g = VR_AGBY_Spawn(WID_SHOTGUN, 110, "1");
-		I(OFS_RETURN) = qc::VR_AGBY_Spawn(4.0f, 110.0f, Str (QSTR(54853, "1")));
+		I(OFS_RETURN) = qc::VR_AGBY_Spawn(4.0f, 110.0f, QSTRS(54853, "1"));
 		g_ = I(OFS_RETURN);
 		G->vr_agt_grunt = Ent (I(OFS_RETURN));
 		// if(!vr_agby_tgt)
@@ -752,9 +731,9 @@ void VR_AGBY_StripFrame ()
 	if (t0 || t1)
 	{
 		// VR_AGT_Print("agbystrip: the grunt is gone");
-		qc::VR_AGT_Print(Str (QSTR(72900, "agbystrip: the grunt is gone")));
+		qc::VR_AGT_Print(QSTRS(72900, "agbystrip: the grunt is gone"));
 		// VR_AGT_Print("agbystrip: done");
-		qc::VR_AGT_Print(Str (QSTR(72901, "agbystrip: done")));
+		qc::VR_AGT_Print(QSTRS(72901, "agbystrip: done"));
 		// cvar_set("vr_agrunt_test", "0");
 		bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
 		// return;
@@ -822,7 +801,7 @@ void VR_AGBY_StripFrame ()
 		// g.nextthink = -1;
 		Ent (g_).set (&qfields::nextthink, -1.0f);
 		// VR_AGT_Print("agbystrip: done");
-		qc::VR_AGT_Print(Str (QSTR(72901, "agbystrip: done")));
+		qc::VR_AGT_Print(QSTRS(72901, "agbystrip: done"));
 		// cvar_set("vr_agrunt_test", "0");
 		bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
 	}
@@ -851,7 +830,7 @@ void VR_AGBY_LoopStop ()
 		G->vr_agby_tgt = G->world;
 	}
 	// VR_AGT_Print("agbyloop: stopped");
-	qc::VR_AGT_Print(Str (QSTR(72903, "agbyloop: stopped")));
+	qc::VR_AGT_Print(QSTRS(72903, "agbyloop: stopped"));
 	// cvar_set("vr_agrunt_test", "0");
 	bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
 	// };
@@ -890,7 +869,7 @@ void VR_AGBY_LoopFrame (float atYou)
 			qc::VR_AGT_Remove(G->vr_agby_lg);
 		}
 		// vr_agt_grunt = g = VR_AGBY_Spawn(WID_SHOTGUN, 110, "1");
-		I(OFS_RETURN) = qc::VR_AGBY_Spawn(4.0f, 110.0f, Str (QSTR(54853, "1")));
+		I(OFS_RETURN) = qc::VR_AGBY_Spawn(4.0f, 110.0f, QSTRS(54853, "1"));
 		g_ = I(OFS_RETURN);
 		G->vr_agt_grunt = Ent (I(OFS_RETURN));
 		// vr_agby_lg = g;
@@ -905,7 +884,7 @@ void VR_AGBY_LoopFrame (float atYou)
 			// vr_agby_tgt = spawn();
 			G->vr_agby_tgt = Ent (bi::spawn ().ofs ());
 			// vr_agby_tgt.classname = "vr_agby_dummy";
-			G->vr_agby_tgt.set (&qfields::classname, game::Str (QSTR(72904, "vr_agby_dummy")));
+			G->vr_agby_tgt.set (&qfields::classname, QSTRS(72904, "vr_agby_dummy"));
 		}
 		// makevectors('0 1 0' * p.angles_y);
 		bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->angles.y);
@@ -948,7 +927,7 @@ void VR_AGBY_LoopFrame (float atYou)
 		if (QI(t0))
 		{
 			// VR_AGT_Print("agbyloop: Hold Still (vr_agrunt_freeze) is on: it stands frozen until it is off");
-			qc::VR_AGT_Print(Str (QSTR(72907, "agbyloop: Hold Still (vr_agrunt_freeze) is on: it stands fro...")));
+			qc::VR_AGT_Print(QSTRS(72907, "agbyloop: Hold Still (vr_agrunt_freeze) is on: it stands fro..."));
 		}
 		// return;
 		return;
@@ -1018,7 +997,7 @@ void VR_AGBY_LoopFrame (float atYou)
 		if ((most > 0.0f) && (G->vr_agby_loops >= most))
 		{
 			// VR_Test_VerdictPart("agbyloop:");
-			qc::VR_Test_VerdictPart(Str (QSTR(72909, "agbyloop:")));
+			qc::VR_Test_VerdictPart(QSTRS(72909, "agbyloop:"));
 			// VR_AGBY_LoopStop();
 			qc::VR_AGBY_LoopStop();
 			// return;

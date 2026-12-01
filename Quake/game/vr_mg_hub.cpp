@@ -224,7 +224,7 @@ void MG1_sigil_touch ()
 	// sound(other, CHAN_ITEM, self.noise, 1, ATTN_NORM);
 	qc::sound(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI(E(G->self)->noise.bits ())), 1.0f, G->TRUE_);
 	// stuffcmd(other, "bf\n");
-	qc::stuffcmd(G->other, Str (QSTR(53897, "bf\n")));
+	qc::stuffcmd(G->other, QSTRS(53897, "bf\n"));
 	// self.solid = SOLID_NOT; self.model = string_null;
 	game::self ().set (&qfields::solid, 0.0f);
 	game::self ().set (&qfields::model, G->string_null);
@@ -274,7 +274,7 @@ void MG1_item_sigil ()
 	self.set (&qfields::spawnflags, bit);
 	// precache_sound("misc/runekey.wav"); self.noise = "misc/runekey.wav";
 	bi::precache_sound (QSTRS(53968, "misc/runekey.wav"));
-	self.set (&qfields::noise, game::Str (QSTR(53968, "misc/runekey.wav")));
+	self.set (&qfields::noise, QSTRS(53968, "misc/runekey.wav"));
 	// string mdl = i == 1 ? "progs/mg1_rune1.mdl" : i == 2 ? "progs/mg1_rune2.mdl" : i == 3 ? "progs/mg1_rune3.mdl" : i == 4 ? "progs/mg1_rune4.mdl" : i == 5 ? "progs
 	if (i == 1.0f)
 	{
@@ -474,8 +474,8 @@ void mge2m2_rune_egg_opener_use ()
 			game::self ().set (&qfields::state, G->TRUE_);
 			game::self ().set (&qfields::speed, 500.0f);
 			// self.noise1 = "doors/drclos4.wav"; self.noise2 = "doors/doormv1.wav";
-			game::self ().set (&qfields::noise1, game::Str (QSTR(55537, "doors/drclos4.wav")));
-			game::self ().set (&qfields::noise2, game::Str (QSTR(55538, "doors/doormv1.wav")));
+			game::self ().set (&qfields::noise1, QSTRS(55537, "doors/drclos4.wav"));
+			game::self ().set (&qfields::noise2, QSTRS(55538, "doors/doormv1.wav"));
 			// door_go_up();
 			qc::door_go_up();
 		}

@@ -83,7 +83,7 @@ void earthquake_postthink ()
 		if (G->quakeactive == 0.0f)
 		{
 			// sound(self, CHAN_VOICE, "misc/quake.wav", 1, ATTN_NONE);
-			qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55496, "misc/quake.wav")), 1.0f, G->cVR_OffHand);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55496, "misc/quake.wav"), 1.0f, G->cVR_OffHand);
 			// quakeactive = 1;
 			G->quakeactive = 1.0f;
 		}
@@ -100,7 +100,7 @@ void earthquake_postthink ()
 	if (G->quakeactive == 1.0f)
 	{
 		// sound(self, CHAN_VOICE, "misc/quakeend.wav", 1, ATTN_NONE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55497, "misc/quakeend.wav")), 1.0f, G->cVR_OffHand);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55497, "misc/quakeend.wav"), 1.0f, G->cVR_OffHand);
 		// quakeactive = 0;
 		G->quakeactive = 0.0f;
 	}
@@ -137,7 +137,7 @@ void func_earthquake ()
 	// precache_sound("misc/quakeend.wav");
 	bi::precache_sound (QSTRS(55497, "misc/quakeend.wav"));
 	// self.classname = "earthquake";
-	self.set (&qfields::classname, game::Str (QSTR(62265, "earthquake")));
+	self.set (&qfields::classname, QSTRS(62265, "earthquake"));
 	// self.use = hip_earthquake_use;
 	self.set (&qfields::use, G->hip_earthquake_use);
 	// self.think = SUB_Null;

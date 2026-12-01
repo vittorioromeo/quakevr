@@ -6173,41 +6173,29 @@ void VR_SmallGib_Precache ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SmallGib_Precache);
 	// precache_sound("vr/squish1.wav"); // a gib landing or sticking (make_sounds.py)
-	I(OFS_PARM0) = QSTR(55185, "vr/squish1.wav");
-	QCPP_BUILTIN(142922, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55185, "vr/squish1.wav"));
 	// precache_sound("vr/squish2.wav");
-	I(OFS_PARM0) = QSTR(55186, "vr/squish2.wav");
-	QCPP_BUILTIN(142924, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55186, "vr/squish2.wav"));
 	// precache_sound("vr/squish3.wav");
-	I(OFS_PARM0) = QSTR(55187, "vr/squish3.wav");
-	QCPP_BUILTIN(142926, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55187, "vr/squish3.wav"));
 	// precache_sound("vr/squish4.wav");
-	I(OFS_PARM0) = QSTR(55188, "vr/squish4.wav");
-	QCPP_BUILTIN(142928, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55188, "vr/squish4.wav"));
 	// precache_sound("vr/squish_s1.wav"); // a small gib's
-	I(OFS_PARM0) = QSTR(55189, "vr/squish_s1.wav");
-	QCPP_BUILTIN(142930, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55189, "vr/squish_s1.wav"));
 	// precache_sound("vr/squish_s2.wav");
-	I(OFS_PARM0) = QSTR(55190, "vr/squish_s2.wav");
-	QCPP_BUILTIN(142932, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55190, "vr/squish_s2.wav"));
 	// precache_sound("vr/squish_s3.wav");
-	I(OFS_PARM0) = QSTR(55191, "vr/squish_s3.wav");
-	QCPP_BUILTIN(142934, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55191, "vr/squish_s3.wav"));
 	// precache_sound("vr/squish_s4.wav");
-	I(OFS_PARM0) = QSTR(55192, "vr/squish_s4.wav");
-	QCPP_BUILTIN(142936, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55192, "vr/squish_s4.wav"));
 	// precache_model("progs/gib_brain1.mdl"); // brain chunks (make_brains.py)
-	I(OFS_PARM0) = QSTR(55193, "progs/gib_brain1.mdl");
-	QCPP_BUILTIN(142938, 1, 19); // precache_model
+	bi::precache_model (QSTRS(55193, "progs/gib_brain1.mdl"));
 	// precache_model("progs/gib_brain2.mdl");
-	I(OFS_PARM0) = QSTR(55194, "progs/gib_brain2.mdl");
-	QCPP_BUILTIN(142940, 1, 19); // precache_model
+	bi::precache_model (QSTRS(55194, "progs/gib_brain2.mdl"));
 	// precache_model("progs/gib_brain3.mdl");
-	I(OFS_PARM0) = QSTR(55195, "progs/gib_brain3.mdl");
-	QCPP_BUILTIN(142942, 1, 19); // precache_model
+	bi::precache_model (QSTRS(55195, "progs/gib_brain3.mdl"));
 	// precache_model("progs/vr_tooth.mdl"); // teeth (make_teeth.py, vr_teeth.qc)
-	I(OFS_PARM0) = QSTR(55196, "progs/vr_tooth.mdl");
-	QCPP_BUILTIN(142944, 1, 19); // precache_model
+	bi::precache_model (QSTRS(55196, "progs/vr_tooth.mdl"));
 	// };
 }
 
@@ -6748,7 +6736,7 @@ int VR_SmallGib_SpawnAs (glm::vec3 org, glm::vec3 vel, Ent from, float xBrain)
 	// entity g = spawn();
 	g_ = bi::spawn ().ofs ();
 	// g.classname = "vr_smallgib";
-	Ent (g_).set (&qfields::classname, game::Str (QSTR(55205, "vr_smallgib")));
+	Ent (g_).set (&qfields::classname, QSTRS(55205, "vr_smallgib"));
 	// float smin = max(0.05, cvar_hget(cvarh_vr_smallgibs_size_min));
 	smin = qbi::max_(0.0500000007f, qbi::cvar_hget(G->cvarh_vr_smallgibs_size_min));
 	// float smax = max(smin, cvar_hget(cvarh_vr_smallgibs_size_max));

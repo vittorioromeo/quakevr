@@ -568,7 +568,7 @@ void VR_Test_Missiles (float xRockets)
 	else if (xRockets != 0.0f)
 	{
 		// m.classname = "missile";
-		Ent (m).set (&qfields::classname, game::Str (QSTR(55215, "missile")));
+		Ent (m).set (&qfields::classname, QSTRS(55215, "missile"));
 		// setmodel(m, "progs/missile.mdl");
 		bi::setmodel (Ent (m), QSTRS(56739, "progs/missile.mdl"));
 		// setsize(m, '0 0 0', '0 0 0');
@@ -695,7 +695,7 @@ int VR_Test_FireFrom (float xKind, glm::vec3 from, glm::vec3 dir)
 		// m.solid = SOLID_BBOX;
 		Ent (m).set (&qfields::solid, G->VR_ATT_DAGGER_);
 		// m.classname = "grenade";
-		Ent (m).set (&qfields::classname, game::Str (QSTR(53559, "grenade")));
+		Ent (m).set (&qfields::classname, QSTRS(53559, "grenade"));
 		// m.touch = GrenadeTouch;
 		Ent (m).set (&qfields::touch, G->GrenadeTouch);
 		// m.nextthink = time + 2.5;
@@ -737,7 +737,7 @@ int VR_Test_FireFrom (float xKind, glm::vec3 from, glm::vec3 dir)
 		if (xKind == 0.0f)
 		{
 			// m.classname = "missile";
-			Ent (m).set (&qfields::classname, game::Str (QSTR(55215, "missile")));
+			Ent (m).set (&qfields::classname, QSTRS(55215, "missile"));
 			// m.touch = T_MissileTouch;
 			Ent (m).set (&qfields::touch, G->T_MissileTouch);
 			// m.vr_shot_push_kind = 0;
@@ -1127,7 +1127,7 @@ void VR_Test_CrateCover ()
 	F(OFS_RETURN) = qbi::vlen(E(grunt)->origin - E(player)->origin);
 	bi::dprint (bi::sprintf (QSTRS(57660, "cover test: large crate at %v (box %v .. %v), grunt at %v, %..."), E(cover)->origin, E(cover)->mins, E(cover)->maxs, E(grunt)->origin, F(OFS_RETURN)));
 	// centerprint(player, "Crouch behind the large crate:\nthe grunt shouldn't see you.\nStand up, or hold up the small one:\nit should.");
-	qc::centerprint(Ent (player), Str (QSTR(57661, "Crouch behind the large crate:\nthe grunt shouldn't see you.\n...")));
+	qc::centerprint(Ent (player), QSTRS(57661, "Crouch behind the large crate:\nthe grunt shouldn't see you.\n..."));
 	// };
 }
 
@@ -1158,7 +1158,7 @@ void VR_Test_CrateCoverReport ()
 	if (t1 || QF(t2))
 	{
 		// sprint(player, "cover test: no grunt (Crate Cover first)\n");
-		qc::sprint(Ent (player), Str (QSTR(57662, "cover test: no grunt (Crate Cover first)\n")));
+		qc::sprint(Ent (player), QSTRS(57662, "cover test: no grunt (Crate Cover first)\n"));
 		// return;
 		return;
 	}
@@ -1452,7 +1452,7 @@ void VR_Throw_Test2H ()
 	// entity g = spawn();
 	g_ = bi::spawn ().ofs ();
 	// g.classname = "test_gib";
-	Ent (g_).set (&qfields::classname, game::Str (QSTR(57672, "test_gib")));
+	Ent (g_).set (&qfields::classname, QSTRS(57672, "test_gib"));
 	// setmodel(g, "progs/gib1.mdl");
 	bi::setmodel (Ent (g_), QSTRS(53702, "progs/gib1.mdl"));
 	// setsize(g, '0 0 0', '0 0 0');

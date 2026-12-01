@@ -251,7 +251,7 @@ void VR_AKNT_Disarm (Ent g_)
 	// makevectors(g.angles);
 	bi::makevectors (E(g_)->angles);
 	// VR_AG_Disarm(g, v_right, 120, "test 95");
-	qc::VR_AG_Disarm(g_, G->v_right, 120.0f, Str (QSTR(73797, "test 95")));
+	qc::VR_AG_Disarm(g_, G->v_right, 120.0f, QSTRS(73797, "test 95"));
 	// VR_AKNT_Lying(g.origin)), !g.vr_ag_prop && VR_AKNT_Lying(g.origin) == 1);
 	F(OFS_RETURN) = qc::VR_AKNT_Lying(E(g_)->origin);
 	bi::sprintf (QSTRS(73798, "knight disarm: empty-handed (%g), its sword lying by it (%g)"), E(g_)->vr_ag_wid, F(OFS_RETURN));
@@ -1366,7 +1366,7 @@ void VR_KMT_Rest ()
 	// setorigin(self, at + v_right * 80);
 	bi::setorigin (G->self, at + (G->v_right * 80.0f));
 	// self.classname = "monster_ogre";
-	game::self ().set (&qfields::classname, game::Str (QSTR(53624, "monster_ogre")));
+	game::self ().set (&qfields::classname, QSTRS(53624, "monster_ogre"));
 	// vr_agr_hold = vr_agr_hold + 1;
 	G->vr_agr_hold = G->vr_agr_hold + 1.0f;
 	// monster_ogre();
@@ -1440,7 +1440,7 @@ void VR_KMT_DisarmGun (Ent g_)
 	// makevectors(g.angles);
 	bi::makevectors (E(g_)->angles);
 	// VR_AG_Disarm(g, v_right, 120, "test 206");
-	qc::VR_AG_Disarm(g_, G->v_right, 120.0f, Str (QSTR(73833, "test 206")));
+	qc::VR_AG_Disarm(g_, G->v_right, 120.0f, QSTRS(73833, "test 206"));
 	// VR_KMT_OnlyGuns();
 	qc::VR_KMT_OnlyGuns();
 	// };
@@ -1665,7 +1665,7 @@ void VR_KMT_Frame (float t)
 		if (!G->vr_kmt_k)
 		{
 			// VR_AGT_Check("a knight to try: none armed on this map", FALSE);
-			qc::VR_AGT_Check(Str (QSTR(73839, "a knight to try: none armed on this map")), G->cVR_OffHand);
+			qc::VR_AGT_Check(QSTRS(73839, "a knight to try: none armed on this map"), G->cVR_OffHand);
 			// vr_kmt_step = 6;
 			G->vr_kmt_step = 6.0f;
 			// return;
@@ -1715,7 +1715,7 @@ void VR_KMT_Frame (float t)
 		// makevectors(vr_kmt_k.angles);
 		bi::makevectors (E(G->vr_kmt_k)->angles);
 		// VR_AG_Disarm(vr_kmt_k, v_right, 120, "test 206");
-		qc::VR_AG_Disarm(G->vr_kmt_k, G->v_right, 120.0f, Str (QSTR(73833, "test 206")));
+		qc::VR_AG_Disarm(G->vr_kmt_k, G->v_right, 120.0f, QSTRS(73833, "test 206"));
 		// VR_KMT_OnlyGuns();
 		qc::VR_KMT_OnlyGuns();
 		// vr_kmt_t0 = time;

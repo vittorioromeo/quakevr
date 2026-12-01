@@ -273,7 +273,7 @@ void VR_RVT_Target (float xDist)
 	// entity t = spawn();
 	t = bi::spawn ().ofs ();
 	// t.classname = "rv_target";
-	Ent (t).set (&qfields::classname, game::Str (QSTR(75523, "rv_target")));
+	Ent (t).set (&qfields::classname, QSTRS(75523, "rv_target"));
 	// t.solid = SOLID_BBOX;
 	Ent (t).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// t.movetype = MOVETYPE_NONE;
@@ -1489,7 +1489,7 @@ void VR_RVR_Frame ()
 			{
 				F(OFS_RETURN) = qc::VR_Reload_ManualInHand(Ent (p), G->TRUE_);
 			}
-			qc::VR_Test_Check(float(QF(rec) && F(OFS_RETURN)), Str (QSTR(75551, "a revolver in the main hand, loaded by hand")));
+			qc::VR_Test_Check(float(QF(rec) && F(OFS_RETURN)), QSTRS(75551, "a revolver in the main hand, loaded by hand"));
 			// if(rec) { VR_RVR_Set(rec, VR_RVR_LSLS_L); }
 			if (rec)
 			{
@@ -1544,7 +1544,7 @@ void VR_RVR_Frame ()
 			bi::sprintf (QSTRS(75552, "B/Y, spent first: %g spent and %g live dropped (want 2, 0), ..."), G->vr_rv_ej_spent, G->vr_rv_ej_live, t6, F(OFS_RETURN));
 			qc::VR_Test_Check(QF(t5), Str (QI(F(OFS_RETURN))));
 			// VR_Test_Check(!VR_Revolver_EjectReady(h), "right after it the motions don't eject again (the rod still out)");
-			qc::VR_Test_Check(float(!qc::VR_Revolver_EjectReady(Ent (h))), Str (QSTR(75553, "right after it the motions don't eject again (the rod still ...")));
+			qc::VR_Test_Check(float(!qc::VR_Revolver_EjectReady(Ent (h))), QSTRS(75553, "right after it the motions don't eject again (the rod still ..."));
 			// VR_RVR_Next();
 			qc::VR_RVR_Next();
 		}
@@ -1603,7 +1603,7 @@ void VR_RVR_Frame ()
 			// VR_RVR_Set(rec, 1 + 4 * 1 + 64 * 1); // L L - L - -
 			qc::VR_RVR_Set(Ent (rec), 69.0f);
 			// VR_Revolver_Eject(cVR_MainHand, rec, "test: none spent", '0 0 0');
-			qc::VR_Revolver_Eject(G->TRUE_, Ent (rec), Str (QSTR(75556, "test: none spent")), glm::vec3(0.0f, 0.0f, 0.0f));
+			qc::VR_Revolver_Eject(G->TRUE_, Ent (rec), QSTRS(75556, "test: none spent"), glm::vec3(0.0f, 0.0f, 0.0f));
 			// VR_Test_Check(vr_rv_ej_spent == 0 && vr_rv_ej_live == 3 && VR_Revolver_Desc(rec) == "------" && VRGetWeaponClip(cVR_MainHand) == 0,
 			t6 = G->vr_rv_ej_live == 3.0f;
 			t5 = QI((G->vr_rv_ej_spent == 0.0f) && t6);
@@ -1626,7 +1626,7 @@ void VR_RVR_Frame ()
 			// VR_RVR_Set(rec, VR_RVR_LSLS_L);
 			qc::VR_RVR_Set(Ent (rec), G->VR_RVR_LSLS_L_);
 			// VR_Revolver_Eject(cVR_MainHand, rec, "test: the option off", '0 0 0');
-			qc::VR_Revolver_Eject(G->TRUE_, Ent (rec), Str (QSTR(75558, "test: the option off")), glm::vec3(0.0f, 0.0f, 0.0f));
+			qc::VR_Revolver_Eject(G->TRUE_, Ent (rec), QSTRS(75558, "test: the option off"), glm::vec3(0.0f, 0.0f, 0.0f));
 			// VR_Test_Check(vr_rv_ej_spent == 2 && vr_rv_ej_live == 3 && VR_Revolver_Desc(rec) == "------" && VRGetWeaponClip(cVR_MainHand) == 0,
 			t6 = G->vr_rv_ej_live == 3.0f;
 			t5 = QI((G->vr_rv_ej_spent == 2.0f) && t6);
@@ -1734,7 +1734,7 @@ void VR_RVR_Frame ()
 				// float used = FALSE;
 				used = 0.0f;
 				// float snd0 = VR_RVR_CountClass("vr_reload_shell2");
-				snd0 = qc::VR_RVR_CountClass(Str (QSTR(54720, "vr_reload_shell2")));
+				snd0 = qc::VR_RVR_CountClass(QSTRS(54720, "vr_reload_shell2"));
 				// if(sh)
 				if (sh)
 				{
@@ -1768,7 +1768,7 @@ void VR_RVR_Frame ()
 				t5 = QI(QF(t5) && t6);
 				if (t5)
 				{
-					F(OFS_RETURN) = qc::VR_RVR_CountClass(Str (QSTR(54720, "vr_reload_shell2")));
+					F(OFS_RETURN) = qc::VR_RVR_CountClass(QSTRS(54720, "vr_reload_shell2"));
 					t6 = F(OFS_RETURN) == (snd0 + 1.0f);
 				}
 				t5 = QI(QF(t5) && t6);
@@ -1778,7 +1778,7 @@ void VR_RVR_Frame ()
 				I(OFS_RETURN) = qc::VR_Revolver_Desc(Ent (rec));
 				// VR_RVR_CountClass("vr_reload_shell2") - snd0));
 				t7 = F(OFS_RETURN);
-				t8 = qc::VR_RVR_CountClass(Str (QSTR(54720, "vr_reload_shell2"))) - snd0;
+				t8 = qc::VR_RVR_CountClass(QSTRS(54720, "vr_reload_shell2")) - snd0;
 				bi::sprintf (QSTRS(75562, "the pair at chambers 3-4: used %g, %g in (want 2) into %g an..."), used, G->vr_rv_loaded, G->vr_rv_lastch, G->vr_rv_lastch2, t6, t7, t8);
 				qc::VR_Test_Check(QF(t5), Str (QI(F(OFS_RETURN))));
 				// VR_RVR_Set(rec, 1 + 4 + 16 + 64 + 256);
@@ -1885,7 +1885,7 @@ void VR_RVR_Frame ()
 				if (kept)
 				{
 					// VR_Hand_Release(p, cVR_OffHand, "test");
-					qc::VR_Hand_Release(Ent (p), G->cVR_OffHand, Str (QSTR(54850, "test")));
+					qc::VR_Hand_Release(Ent (p), G->cVR_OffHand, QSTRS(54850, "test"));
 					// kept.carry_player = world;
 					Ent (kept).set (&qfields::carry_player, G->world);
 					// remove(kept);
@@ -2074,7 +2074,7 @@ void VR_Revolver_TestFrame ()
 		if (req == 6.0f)
 		{
 			// VR_Test_Begin("rvpop");
-			qc::VR_Test_Begin(Str (QSTR(75571, "rvpop")));
+			qc::VR_Test_Begin(QSTRS(75571, "rvpop"));
 			// vr_rvp_proj0 = cvar_hget(cvarh_vr_ad_projectiles);
 			G->vr_rvp_proj0 = qbi::cvar_hget(G->cvarh_vr_ad_projectiles);
 			// vr_rvp_roll0 = cvar_hget(cvarh_vr_decap_pop_roll);
@@ -2112,7 +2112,7 @@ void VR_Revolver_TestFrame ()
 		if (req == 7.0f)
 		{
 			// VR_Test_Begin("rvreload");
-			qc::VR_Test_Begin(Str (QSTR(75572, "rvreload")));
+			qc::VR_Test_Begin(QSTRS(75572, "rvreload"));
 			// vr_rvt_grip = cvar_hget(cvarh_vr_weapon_grip_mode);
 			G->vr_rvt_grip = qbi::cvar_hget(G->cvarh_vr_weapon_grip_mode);
 			// cvar_set("vr_weapon_grip_mode", "1"); // (as rvtest: the gun stays in the hand without the grip held)
@@ -2133,7 +2133,7 @@ void VR_Revolver_TestFrame ()
 		// cvar_set("vr_revolver_shell_pairs", "0");
 		bi::cvar_set (QSTRS(53038, "vr_revolver_shell_pairs"), QSTRS(53525, "0"));
 		// VR_Test_Begin("rvtest");
-		qc::VR_Test_Begin(Str (QSTR(75573, "rvtest")));
+		qc::VR_Test_Begin(QSTRS(75573, "rvtest"));
 		// vr_rvt_mode = cvar_hget(cvarh_vr_reload_mode_revolver);
 		G->vr_rvt_mode = qbi::cvar_hget(G->cvarh_vr_reload_mode_revolver);
 		// vr_rvt_grip = cvar_hget(cvarh_vr_weapon_grip_mode);
@@ -2925,7 +2925,7 @@ void VR_Revolver_TestFrame ()
 				// vr_rvt_want = VR_RVT_Expect(rec, 2);
 				G->vr_rvt_want = game::Str (qc::VR_RVT_Expect(Ent (rec), 2.0f));
 				// vr_rvt_got = "";
-				G->vr_rvt_got = game::Str (QSTR(53425, ""));
+				G->vr_rvt_got = QSTRS(53425, "");
 				// vr_rvt_shots0 = vr_rv_shots;
 				G->vr_rvt_shots0 = G->vr_rv_shots;
 				// vr_rvt_dry0 = vr_rv_dry;
@@ -3659,7 +3659,7 @@ void VR_Revolver_TestFrame ()
 					if (rs)
 					{
 						// VR_Hand_Release(p, cVR_OffHand, "test");
-						qc::VR_Hand_Release(Ent (p), G->cVR_OffHand, Str (QSTR(54850, "test")));
+						qc::VR_Hand_Release(Ent (p), G->cVR_OffHand, QSTRS(54850, "test"));
 						// rs.carry_player = world;
 						QSETI(rs, fld::carry_player, 781538, G->world);
 						// remove(rs);

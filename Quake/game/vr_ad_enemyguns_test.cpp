@@ -229,7 +229,7 @@ void VR_ADGun_TestPlace (Ent p, float xDist)
 		// t = spawn();
 		t = bi::spawn ().ofs ();
 		// t.classname = "vr_adgun_target";
-		Ent (t).set (&qfields::classname, game::Str (QSTR(70668, "vr_adgun_target")));
+		Ent (t).set (&qfields::classname, QSTRS(70668, "vr_adgun_target"));
 		// t.solid = SOLID_SLIDEBOX;
 		Ent (t).set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// t.movetype = MOVETYPE_NONE;
@@ -831,7 +831,7 @@ void VR_ADGun_ShotsTestThink ()
 			// og.solid = SOLID_BBOX;
 			Ent (og).set (&qfields::solid, G->VR_ATT_DAGGER_);
 			// og.classname = "grenade";
-			Ent (og).set (&qfields::classname, game::Str (QSTR(53559, "grenade")));
+			Ent (og).set (&qfields::classname, QSTRS(53559, "grenade"));
 			// og.velocity = VRGetWeaponFireRotFwd(cVR_MainHand) * 600 + vrProjectileVelocity(cVR_MainHand, VR_PROJK_LOBBED);
 			v3 = qc::VRGetWeaponFireRotFwd(G->TRUE_) * 600.0f;
 			v3 = v3 + qc::vrProjectileVelocity(G->TRUE_, G->TRUE_);
@@ -1318,7 +1318,7 @@ void VR_ADXbow_Think ()
 			m = bi::nextent (Ent (m)).ofs ();
 		}
 		// VR_ADXbow_Report("a living crossbow knight near you", k != world);
-		qc::VR_ADXbow_Report(Str (QSTR(70686, "a living crossbow knight near you")), float(k != G->world.ofs ()));
+		qc::VR_ADXbow_Report(QSTRS(70686, "a living crossbow knight near you"), float(k != G->world.ofs ()));
 		// if(!k)
 		if (!k)
 		{
@@ -1757,7 +1757,7 @@ void VR_ADFred_Think ()
 			m = bi::nextent (Ent (m)).ofs ();
 		}
 		// VR_ADFred_Report("a living Freddie near you", k != world);
-		qc::VR_ADFred_Report(Str (QSTR(70698, "a living Freddie near you")), float(k != G->world.ofs ()));
+		qc::VR_ADFred_Report(QSTRS(70698, "a living Freddie near you"), float(k != G->world.ofs ()));
 		// if(!k)
 		if (!k)
 		{
@@ -2619,7 +2619,7 @@ void AD_TankFieldTest (float request, Ent p)
 			// self.angles_y = p.angles_y + 90;
 			QSETF(G->self, fld::angles_y, 633292, E(p)->angles.y + 90.0f);
 			// self.classname = "monster_army";
-			game::self ().set (&qfields::classname, game::Str (QSTR(53651, "monster_army")));
+			game::self ().set (&qfields::classname, QSTRS(53651, "monster_army"));
 			// monster_army();
 			qc::monster_army();
 			// vr_tankfield_testmon = self;

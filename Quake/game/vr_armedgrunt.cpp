@@ -886,7 +886,7 @@ float VR_AG_RangeOf (float wid)
 	if (QI(t0))
 	{
 		// float reach = VR_ADGun_Value(wid, "range"); // (a flamethrower: well inside its stream's reach)
-		reach = qc::VR_ADGun_Value(wid, Str (QSTR(70657, "range")));
+		reach = qc::VR_ADGun_Value(wid, QSTRS(70657, "range"));
 		// vr_ag_rmin = 80; vr_ag_rpref = max(110, reach * 0.45); vr_ag_rmax = max(160, reach * 0.75);
 		G->vr_ag_rmin = 80.0f;
 		G->vr_ag_rpref = qbi::max_(110.0f, reach * 0.449999988f);
@@ -1911,7 +1911,7 @@ float VR_AG_Decode (float code)
 		if (kind == qk::VR_ADMELEE_PHANTOM)
 		{
 			// return VR_Has("progs/sword.mdl"); // (the Phantom Swordsman's: Rogue's data, AD's or not)
-			return qc::VR_Has(Str (QSTR(53587, "progs/sword.mdl")));
+			return qc::VR_Has(QSTRS(53587, "progs/sword.mdl"));
 		}
 		// return cvar_hget(cvarh_vr_ad_mounted) != 0;
 		t0 = qbi::cvar_hget(G->cvarh_vr_ad_mounted) != 0.0f;
@@ -2173,7 +2173,7 @@ void VR_AG_PlaceProp (Ent g_, Ent p)
 			// VR_AG_DropHeld(g, '0 0 0');
 			qc::VR_AG_DropHeld(g_, glm::vec3(0.0f, 0.0f, 0.0f));
 			// VR_AG_Log("its reach for a weapon cut short: it stays on the floor");
-			qc::VR_AG_Log(Str (QSTR(71485, "its reach for a weapon cut short: it stays on the floor")));
+			qc::VR_AG_Log(QSTRS(71485, "its reach for a weapon cut short: it stays on the floor"));
 			// return;
 			return;
 		}
@@ -2333,7 +2333,7 @@ void VR_AG_PropThink ()
 		// VR_AG_PropSize(self);
 		qc::VR_AG_PropSize(G->self);
 		// self.vr_agr_mdl = "";
-		game::self ().set (&qfields::vr_agr_mdl, game::Str (QSTR(53425, "")));
+		game::self ().set (&qfields::vr_agr_mdl, QSTRS(53425, ""));
 	}
 	// if(g.vr_ag_prop2 == self && g.vr_ag && g.health > 0)
 	t1 = E(g_)->vr_ag;
@@ -2420,7 +2420,7 @@ void VR_AG_PropThink ()
 			if (E(G->self)->weapon == 14.0f)
 			{
 				// sound(self, CHAN_WEAPON, "misc/null.wav", 1, ATTN_NORM); // (its engine's loop; the engine stops it as it is freed too)
-				qc::sound(G->self, G->TRUE_, Str (QSTR(54326, "misc/null.wav")), 1.0f, G->TRUE_);
+				qc::sound(G->self, G->TRUE_, QSTRS(54326, "misc/null.wav"), 1.0f, G->TRUE_);
 			}
 			// self.weaponinst = world;
 			game::self ().set (&qfields::weaponinst, G->world);
@@ -2443,13 +2443,13 @@ void VR_AG_PropThink ()
 		if (t0 && t1)
 		{
 			// VR_AG_TugEnd(g, FALSE, "its weapon gone"); // (never left on: its hold, its stagger)
-			qc::VR_AG_TugEnd(Ent (g_), G->cVR_OffHand, Str (QSTR(71486, "its weapon gone")));
+			qc::VR_AG_TugEnd(Ent (g_), G->cVR_OffHand, QSTRS(71486, "its weapon gone"));
 		}
 		// if(self.weapon == WID_CHAINSAW)
 		if (E(G->self)->weapon == 14.0f)
 		{
 			// sound(self, CHAN_WEAPON, "misc/null.wav", 1, ATTN_NORM); // (its engine's loop)
-			qc::sound(G->self, G->TRUE_, Str (QSTR(54326, "misc/null.wav")), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->TRUE_, QSTRS(54326, "misc/null.wav"), 1.0f, G->TRUE_);
 		}
 		// if(VR_AG_Stream(self.weapon) && (g.vr_ag_prop == self || !g.vr_ag_prop))
 		t0 = qc::VR_AG_Stream(E(G->self)->weapon);
@@ -2900,7 +2900,7 @@ int VR_AG_MakeProp (Ent g_, float wid, float flags, Ent inst)
 	// entity p = spawn();
 	p = bi::spawn ().ofs ();
 	// p.classname = "vr_ag_weapon";
-	Ent (p).set (&qfields::classname, game::Str (QSTR(54163, "vr_ag_weapon")));
+	Ent (p).set (&qfields::classname, QSTRS(54163, "vr_ag_weapon"));
 	// p.owner = g;
 	Ent (p).set (&qfields::owner, g_);
 	// p.weapon = wid;
@@ -3079,7 +3079,7 @@ int VR_AG_DropHeld (Ent g_, glm::vec3 vel)
 	if (E(g_)->vr_ag_tug_pl)
 	{
 		// VR_AG_TugEnd(g, FALSE, "disarmed otherwise");
-		qc::VR_AG_TugEnd(g_, G->cVR_OffHand, Str (QSTR(71487, "disarmed otherwise")));
+		qc::VR_AG_TugEnd(g_, G->cVR_OffHand, QSTRS(71487, "disarmed otherwise"));
 	}
 	// g.vr_ag_took_at = 0;
 	g_.set (&qfields::vr_ag_took_at, 0.0f);
@@ -3091,7 +3091,7 @@ int VR_AG_DropHeld (Ent g_, glm::vec3 vel)
 	if (E(p)->weapon == 14.0f)
 	{
 		// sound(p, CHAN_WEAPON, "misc/null.wav", 1, ATTN_NORM); // (its engine's loop: vr_armedgrunt_pose.qc VR_AGP_Saw)
-		qc::sound(Ent (p), G->TRUE_, Str (QSTR(54326, "misc/null.wav")), 1.0f, G->TRUE_);
+		qc::sound(Ent (p), G->TRUE_, QSTRS(54326, "misc/null.wav"), 1.0f, G->TRUE_);
 		// g.vr_ag_saw_snd = VR_SAW_LOOP_NONE; // (a chainsaw taken up again: its idle played afresh)
 		g_.set (&qfields::vr_ag_saw_snd, 0.0f);
 	}
@@ -5621,7 +5621,7 @@ void vr_ag_hunt ()
 		// self.vr_rigseq_on = VR_AG_SeqEvent;
 		game::self ().set (&qfields::vr_rigseq_on, G->VR_AG_SeqEvent);
 		// VR_RigSeq_Play(self, "taunt");
-		qc::VR_RigSeq_Play(G->self, Str (QSTR(71509, "taunt")));
+		qc::VR_RigSeq_Play(G->self, QSTRS(71509, "taunt"));
 		// self.vr_ag_taunt_until = time + 4;
 		game::self ().set (&qfields::vr_ag_taunt_until, G->time + 4.0f);
 		// self.velocity = '0 0 0';
@@ -5631,7 +5631,7 @@ void vr_ag_hunt ()
 		// self.nextthink = time + 0.1;
 		game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 		// VR_AG_Log("taunting");
-		qc::VR_AG_Log(Str (QSTR(71510, "taunting")));
+		qc::VR_AG_Log(QSTRS(71510, "taunting"));
 		// return;
 		return;
 	}
@@ -5687,7 +5687,7 @@ void VR_AG_AfterAttack ()
 			// VR_AG_DropHeld(self, v_right * (90 * sideQ) + v_forward * 40 + '0 0 120');
 			qc::VR_AG_DropHeld(G->self, ((G->v_right * (90.0f * sideQ)) + (G->v_forward * 40.0f)) + glm::vec3(0.0f, 0.0f, 120.0f));
 			// VR_AG_Log("its second gun spent: thrown away");
-			qc::VR_AG_Log(Str (QSTR(71511, "its second gun spent: thrown away")));
+			qc::VR_AG_Log(QSTRS(71511, "its second gun spent: thrown away"));
 			// p = self.vr_ag_prop;
 			p = E(G->self)->vr_ag_prop.ofs ();
 			// if(VR_AG_Spent(p))
@@ -5720,7 +5720,7 @@ void VR_AG_AfterAttack ()
 			// VR_AG_DropHeld(self, v_right * (90 * sideP) + v_forward * 40 + '0 0 120');
 			qc::VR_AG_DropHeld(G->self, ((G->v_right * (90.0f * sideP)) + (G->v_forward * 40.0f)) + glm::vec3(0.0f, 0.0f, 120.0f));
 			// VR_AG_Log("its weapon spent: thrown away");
-			qc::VR_AG_Log(Str (QSTR(71512, "its weapon spent: thrown away")));
+			qc::VR_AG_Log(QSTRS(71512, "its weapon spent: thrown away"));
 			// VR_AG_DrawMain(self); // (its flare gun: its own weapon now)
 			qc::VR_AG_DrawMain(G->self);
 			// if(reload)
@@ -6179,7 +6179,7 @@ void vr_ag_reload1 ()
 	qc::VR_AM_Anim(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f, G->vr_ag_reload2);
 	qc::VR_AG_ReloadFrame();
 	self.set (&qfields::vr_agp_rl_at, G->time);
-	qc::VR_AG_Log(Str (QSTR(71513, "reloading")));
+	qc::VR_AG_Log(QSTRS(71513, "reloading"));
 }
 
 // vr_armedgrunt.qc:2618
@@ -6220,7 +6220,7 @@ void vr_ag_reload5 ()
 	// void() vr_ag_reload5 = { VR_AM_Anim(VR_AM_A_RELOAD, 4, vr_ag_reload6); VR_AG_ReloadFrame(); sound(self, CHAN_WEAPON, "weapons/lock4.wav", 1, ATTN_NORM); };
 	qc::VR_AM_Anim (G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 4.0f, G->vr_ag_reload6);
 	qc::VR_AG_ReloadFrame ();
-	qc::sound (G->self, G->TRUE_, Str (QSTR(53947, "weapons/lock4.wav")), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->TRUE_, QSTRS(53947, "weapons/lock4.wav"), 1.0f, G->TRUE_);
 }
 
 // vr_armedgrunt.qc:2622
@@ -6470,7 +6470,7 @@ void VR_AG_TakeGrab ()
 	// self.vr_ag_pickups = self.vr_ag_pickups + 1;
 	self.set (&qfields::vr_ag_pickups, self->vr_ag_pickups + 1.0f);
 	// sound(self, CHAN_ITEM, "weapons/pkup.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QSTR(53931, "weapons/pkup.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTRS(53931, "weapons/pkup.wav"), 1.0f, G->TRUE_);
 	// entity p = self.vr_ag_prop2 ? self.vr_ag_prop2 : self.vr_ag_prop;
 	if (self->vr_ag_prop2)
 	{
@@ -7584,7 +7584,7 @@ float VR_AG_CheckAttack ()
 	t1 = t0 != 0.0f;
 	if (QI(t1))
 	{
-		t1 = 0.800000012f * qc::VR_ADGun_Value(E(G->self)->vr_ag_wid, Str (QSTR(70657, "range")));
+		t1 = 0.800000012f * qc::VR_ADGun_Value(E(G->self)->vr_ag_wid, QSTRS(70657, "range"));
 		t1 = d > t1;
 	}
 	if (t0 && t1)
@@ -8216,7 +8216,7 @@ void VR_AG_DrawMain (Ent g_)
 	// vr_ag_flare_draws = vr_ag_flare_draws + 1;
 	G->vr_ag_flare_draws = G->vr_ag_flare_draws + 1.0f;
 	// sound(g, CHAN_WEAPON, "weapons/lock4.wav", 0.7, ATTN_NORM);
-	qc::sound(g_, G->TRUE_, Str (QSTR(53947, "weapons/lock4.wav")), 0.699999988f, G->TRUE_);
+	qc::sound(g_, G->TRUE_, QSTRS(53947, "weapons/lock4.wav"), 0.699999988f, G->TRUE_);
 	// VR_AG_Log(sprintf("its flare gun gone: takes its %s (%g in reserve)", g.vr_ag_prop ? g.vr_ag_prop.netname : "fists",
 	if (E(g_)->vr_ag_prop)
 	{

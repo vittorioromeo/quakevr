@@ -973,23 +973,23 @@ void ad_func_train ()
 		break;
 	case 1:
 		// self.noise = ("plats/train2.wav");
-		game::self ().set (&qfields::noise, game::Str (QSTR(56767, "plats/train2.wav")));
+		game::self ().set (&qfields::noise, QSTRS(56767, "plats/train2.wav"));
 		// self.noise1 = ("plats/train1.wav");
-		game::self ().set (&qfields::noise1, game::Str (QSTR(56768, "plats/train1.wav")));
+		game::self ().set (&qfields::noise1, QSTRS(56768, "plats/train1.wav"));
 		// else if (self.sounds == 11) {
 		break;
 	case 11:
 		// self.noise = "plats/plat2.wav";
-		game::self ().set (&qfields::noise, game::Str (QSTR(56762, "plats/plat2.wav")));
+		game::self ().set (&qfields::noise, QSTRS(56762, "plats/plat2.wav"));
 		// self.noise1 = "plats/plat1.wav";
-		game::self ().set (&qfields::noise1, game::Str (QSTR(56761, "plats/plat1.wav")));
+		game::self ().set (&qfields::noise1, QSTRS(56761, "plats/plat1.wav"));
 		// else if (self.sounds == 12) {
 		break;
 	case 12:
 		// self.noise = "plats/medplat2.wav";
-		game::self ().set (&qfields::noise, game::Str (QSTR(56764, "plats/medplat2.wav")));
+		game::self ().set (&qfields::noise, QSTRS(56764, "plats/medplat2.wav"));
 		// self.noise1 = "plats/medplat1.wav";
-		game::self ().set (&qfields::noise1, game::Str (QSTR(56763, "plats/medplat1.wav")));
+		game::self ().set (&qfields::noise1, QSTRS(56763, "plats/medplat1.wav"));
 		// else {
 		// if (self.noise == "") self.noise = ad_SOUND_EMPTY;
 		break;

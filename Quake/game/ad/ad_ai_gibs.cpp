@@ -63,20 +63,15 @@ void ad_precache_stonegibs ()
 	// ad_gibstone = ad_TRUE;
 	G->ad_gibstone = G->TRUE_;
 	// precache_model (ad_GIB1_STONE);   // New gib - arm/leg
-	I(OFS_PARM0) = G->ad_GIB1_STONE;
-	QCPP_BUILTIN(465468, 1, 19); // precache_model
+	bi::precache_model (Str (G->ad_GIB1_STONE));
 	// precache_model (ad_GIB2_STONE);   // New gib - body
-	I(OFS_PARM0) = G->ad_GIB2_STONE;
-	QCPP_BUILTIN(465470, 1, 19); // precache_model
+	bi::precache_model (Str (G->ad_GIB2_STONE));
 	// precache_model (ad_GIB3_STONE);   // New gib - slice
-	I(OFS_PARM0) = G->ad_GIB3_STONE;
-	QCPP_BUILTIN(465472, 1, 19); // precache_model
+	bi::precache_model (Str (G->ad_GIB3_STONE));
 	// precache_model (ad_GIB4_STONE);   // New gib - small chunk/ball
-	I(OFS_PARM0) = G->ad_GIB4_STONE;
-	QCPP_BUILTIN(465474, 1, 19); // precache_model
+	bi::precache_model (Str (G->ad_GIB4_STONE));
 	// precache_model (ad_GIB5_STONE);   // New gib - large chunk/ball
-	I(OFS_PARM0) = G->ad_GIB5_STONE;
-	QCPP_BUILTIN(465476, 1, 19); // precache_model
+	bi::precache_model (Str (G->ad_GIB5_STONE));
 	// };
 }
 
@@ -88,20 +83,15 @@ void ad_precache_poisongibs ()
 	// ad_gibpoison = ad_TRUE;
 	G->ad_gibpoison = G->TRUE_;
 	// precache_model (ad_GIB1_POISON);   // New gib - arm/leg
-	I(OFS_PARM0) = G->ad_GIB1_POISON;
-	QCPP_BUILTIN(465480, 1, 19); // precache_model
+	bi::precache_model (Str (G->ad_GIB1_POISON));
 	// precache_model (ad_GIB2_POISON);   // New gib - body
-	I(OFS_PARM0) = G->ad_GIB2_POISON;
-	QCPP_BUILTIN(465482, 1, 19); // precache_model
+	bi::precache_model (Str (G->ad_GIB2_POISON));
 	// precache_model (ad_GIB3_POISON);   // New gib - slice
-	I(OFS_PARM0) = G->ad_GIB3_POISON;
-	QCPP_BUILTIN(465484, 1, 19); // precache_model
+	bi::precache_model (Str (G->ad_GIB3_POISON));
 	// precache_model (ad_GIB4_POISON);   // New gib - small chunk/ball
-	I(OFS_PARM0) = G->ad_GIB4_POISON;
-	QCPP_BUILTIN(465486, 1, 19); // precache_model
+	bi::precache_model (Str (G->ad_GIB4_POISON));
 	// precache_model (ad_GIB5_POISON);   // New gib - large chunk/ball
-	I(OFS_PARM0) = G->ad_GIB5_POISON;
-	QCPP_BUILTIN(465488, 1, 19); // precache_model
+	bi::precache_model (Str (G->ad_GIB5_POISON));
 	// };
 }
 
@@ -113,20 +103,15 @@ void ad_precache_bloodgibs ()
 	// ad_gibblood = ad_TRUE;
 	G->ad_gibblood = G->TRUE_;
 	// precache_model (ad_GIB1_BLOOD);   // New gib - arm/leg
-	I(OFS_PARM0) = G->ad_GIB1_BLOOD;
-	QCPP_BUILTIN(465492, 1, 19); // precache_model
+	bi::precache_model (Str (G->ad_GIB1_BLOOD));
 	// precache_model (ad_GIB2_BLOOD);   // New gib - body
-	I(OFS_PARM0) = G->ad_GIB2_BLOOD;
-	QCPP_BUILTIN(465494, 1, 19); // precache_model
+	bi::precache_model (Str (G->ad_GIB2_BLOOD));
 	// precache_model (ad_GIB3_BLOOD);   // New gib - slice
-	I(OFS_PARM0) = G->ad_GIB3_BLOOD;
-	QCPP_BUILTIN(465496, 1, 19); // precache_model
+	bi::precache_model (Str (G->ad_GIB3_BLOOD));
 	// precache_model (ad_GIB4_BLOOD);   // New gib - small chunk/ball
-	I(OFS_PARM0) = G->ad_GIB4_BLOOD;
-	QCPP_BUILTIN(465498, 1, 19); // precache_model
+	bi::precache_model (Str (G->ad_GIB4_BLOOD));
 	// precache_model (ad_GIB5_BLOOD);   // New gib - large chunk/ball
-	I(OFS_PARM0) = G->ad_GIB5_BLOOD;
-	QCPP_BUILTIN(465500, 1, 19); // precache_model
+	bi::precache_model (Str (G->ad_GIB5_BLOOD));
 	// };
 }
 
@@ -650,7 +635,7 @@ void ad_ThrowGib (float ad_gib_no, float ad_gib_qty)
 		// ad_gibitem.owner = self;
 		G->ad_gibitem.set (&qfields::owner, G->self);
 		// ad_gibitem.classname = "item_gib";
-		G->ad_gibitem.set (&qfields::classname, game::Str (QSTR(67576, "item_gib")));
+		G->ad_gibitem.set (&qfields::classname, QSTRS(67576, "item_gib"));
 		// ad_gibitem.ad_classtype = ad_CT_TEMPGIB;
 		G->ad_gibitem.set (&qfields::ad_classtype, G->VR_SHOVE_FRICTION_);
 		// ad_gibitem.ad_classgroup = ad_CG_TEMPENT;
@@ -1121,7 +1106,7 @@ void ad_monster_ThrowGib ()
 	if (E(G->self)->ad_classgroup == G->ad_CG_ZOMBIE)
 	{
 		// sound (self, ad_CHAN_VOICE, "zombie/z_gib.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(55619, "zombie/z_gib.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55619, "zombie/z_gib.wav"), 1.0f, G->TRUE_);
 		// else if (self.ad_gibtype == ad_GIBTYPE_STONE)
 	}
 	else if (E(G->self)->ad_gibtype == G->TRUE_)

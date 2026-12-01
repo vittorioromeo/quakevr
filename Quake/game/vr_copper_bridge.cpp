@@ -234,7 +234,7 @@ void CU_PlayerSpawnedAt (Ent xSpot)
 	// entity t = spawn();
 	t = bi::spawn ().ofs ();
 	// t.classname = "cu_spawntargets";
-	Ent (t).set (&qfields::classname, game::Str (QSTR(76142, "cu_spawntargets")));
+	Ent (t).set (&qfields::classname, QSTRS(76142, "cu_spawntargets"));
 	// t.owner = xSpot;
 	Ent (t).set (&qfields::owner, xSpot);
 	// t.enemy = self;

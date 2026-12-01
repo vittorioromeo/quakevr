@@ -631,7 +631,7 @@ void VR_MRT_ParryFrame ()
 				}
 				// }
 				// VR_AGT_Check("meleerules: no lost soul to bite you", FALSE);
-				qc::VR_AGT_Check(Str (QSTR(72857, "meleerules: no lost soul to bite you")), G->cVR_OffHand);
+				qc::VR_AGT_Check(QSTRS(72857, "meleerules: no lost soul to bite you"), G->cVR_OffHand);
 				// vr_mrt_wait = 0;
 				G->vr_mrt_wait = 0.0f;
 				// cvar_set("vr_agrunt_test", "0");

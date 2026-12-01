@@ -280,7 +280,7 @@ void VR_PDG_Hold (Ent pl)
 	if (t0 || t5)
 	{
 		// VR_PDG_End(pl, "let go");
-		qc::VR_PDG_End(pl, game::Str (QSTR(53514, "let go")));
+		qc::VR_PDG_End(pl, QSTRS(53514, "let go"));
 		// return;
 		return;
 	}
@@ -293,7 +293,7 @@ void VR_PDG_Hold (Ent pl)
 	if (((t0 || t5) || !(float)((int)E(v)->flags & (int)G->FL_CLIENT_)) || ((E(v)->weapon * (vh != G->cVR_OffHand)) + (E(v)->weapon2 * (vh == G->cVR_OffHand))) == 0.0f)
 	{
 		// VR_PDG_End(pl, ""); // (dead, gone -- a leaver's body is DEAD_DEAD --, or it left his hand some other way)
-		qc::VR_PDG_End(pl, game::Str (QSTR(53425, "")));
+		qc::VR_PDG_End(pl, QSTRS(53425, ""));
 		// return;
 		return;
 	}

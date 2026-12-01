@@ -796,7 +796,7 @@ void VR_Knockdown_Stand (float xWhich)
 	if (QF(t0) && t1)
 	{
 		// VR_Knockdown_Afoot("returns to its training pose");
-		qc::VR_Knockdown_Afoot(game::Str (QSTR(63732, "returns to its training pose")));
+		qc::VR_Knockdown_Afoot(QSTRS(63732, "returns to its training pose"));
 		// return;
 		return;
 	}
@@ -910,7 +910,7 @@ void VR_Knockdown_Think ()
 				bi::dprint (bi::sprintf (QSTRS(63734, "parry interrupt: %s recovered (a ragdoll's stagger, %.2f s)\n"), E(G->self)->classname.bits (), G->time - E(G->self)->vr_kd_since));
 			}
 			// VR_Knockdown_Afoot("recovers from its stagger");
-			qc::VR_Knockdown_Afoot(game::Str (QSTR(63735, "recovers from its stagger")));
+			qc::VR_Knockdown_Afoot(QSTRS(63735, "recovers from its stagger"));
 			// return;
 			return;
 		}
@@ -984,7 +984,7 @@ void VR_Knockdown_Think ()
 	if (t0 && F(OFS_RETURN))
 	{
 		// VR_Knockdown_Keep(self, cvar_hget(cvarh_vr_knockdown_keep_time), "held");
-		qc::VR_Knockdown_Keep(G->self, qbi::cvar_hget(G->cvarh_vr_knockdown_keep_time), game::Str (QSTR(54759, "held")));
+		qc::VR_Knockdown_Keep(G->self, qbi::cvar_hget(G->cvarh_vr_knockdown_keep_time), QSTRS(54759, "held"));
 	}
 	// if(time < self.vr_kd_until)
 	if (G->time < E(G->self)->vr_kd_until)
@@ -1050,7 +1050,7 @@ void VR_Knockdown_Think ()
 	if (which >= 3.0f)
 	{
 		// VR_Knockdown_Afoot("rises through its get-up");
-		qc::VR_Knockdown_Afoot(game::Str (QSTR(63740, "rises through its get-up")));
+		qc::VR_Knockdown_Afoot(QSTRS(63740, "rises through its get-up"));
 		// return;
 		return;
 	}

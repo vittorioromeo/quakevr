@@ -851,7 +851,7 @@ void cu_T_DamageApply (Ent cu_targ, Ent cu_inflictor, Ent cu_attacker, float cu_
 		if (E(cu_targ)->cu_invincible_sound < G->time)
 		{
 			// sound (cu_targ, cu_CHAN_ITEM, "items/protect3.wav", 1, cu_ATTN_NORM);
-			qc::sound(cu_targ, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, game::Str (QSTR(53769, "items/protect3.wav")), 1.0f, G->TRUE_);
+			qc::sound(cu_targ, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTRS(53769, "items/protect3.wav"), 1.0f, G->TRUE_);
 			// cu_targ.cu_invincible_sound = time + 1;
 			cu_targ.set (&qfields::cu_invincible_sound, G->time + 1.0f);
 		}
@@ -1134,13 +1134,13 @@ float cu_T_Heal (Ent cu_e, float cu_healamt, float cu_overheal)
 		}
 		cu_e.set (&qfields::health, E(cu_e)->health + cu_healamt);
 		// sprint(cu_e, "You are healed by ");
-		qc::sprint(cu_e, game::Str (QSTR(75711, "You are healed by ")));
+		qc::sprint(cu_e, QSTRS(75711, "You are healed by "));
 		// sprint(cu_e, ftos(cu_healamt));
 		qc::sprint(cu_e, game::Str (QI(bi::ftos (cu_healamt).bits ())));
 		// sprint(cu_e, "\n");
-		qc::sprint(cu_e, game::Str (QSTR(53510, "\n")));
+		qc::sprint(cu_e, QSTRS(53510, "\n"));
 		// stuffcmd (cu_e, "bf\n");
-		qc::stuffcmd(cu_e, game::Str (QSTR(53897, "bf\n")));
+		qc::stuffcmd(cu_e, QSTRS(53897, "bf\n"));
 		// return cu_TRUE;
 		return G->TRUE_;
 	}

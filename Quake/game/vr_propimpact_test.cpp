@@ -188,7 +188,7 @@ int VR_PropImp_Spawn (float xWhat, glm::vec3 xAt)
 		return e;
 	}
 	// e.classname = "breakablewallwithrubble";
-	Ent (e).set (&qfields::classname, game::Str (QSTR(54300, "breakablewallwithrubble")));
+	Ent (e).set (&qfields::classname, QSTRS(54300, "breakablewallwithrubble"));
 	// e.solid = SOLID_BBOX;
 	Ent (e).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// setsize(e, '-16 -16 0', '16 16 32');
@@ -593,11 +593,11 @@ void VR_PropImp_ADStandIn (glm::vec3 xAt, float xStyle, float xHealth, Str xName
 	// xStyle, xHealth, VR_Prop_KindName(kind), VR_Prop_BreakSpeed(e, kind), VR_Prop_Wear(e, kind, 0.4, "test")));
 	t0 = QI(QF (qc::VR_Prop_KindName(kind)));
 	t1 = qc::VR_Prop_BreakSpeed(Ent (e), kind);
-	F(OFS_RETURN) = qc::VR_Prop_Wear(Ent (e), kind, 0.400000006f, Str (QSTR(54850, "test")));
+	F(OFS_RETURN) = qc::VR_Prop_Wear(Ent (e), kind, 0.400000006f, QSTRS(54850, "test"));
 	bi::bprint (bi::sprintf (QSTRS(71125, "propimpact: %s (AD, style %g, health %g): kind %s, break spe..."), xName, xStyle, xHealth, t0, t1, F(OFS_RETURN)));
 	// bprint(sprintf("0.75x %.1f, 1.2x %.1f\n", VR_Prop_Wear(e, kind, 0.75, "test"), VR_Prop_Wear(e, kind, 1.2, "test")));
-	t0 = QI(qc::VR_Prop_Wear(Ent (e), kind, 0.75f, Str (QSTR(54850, "test"))));
-	bi::bprint (bi::sprintf (QSTRS(71126, "0.75x %.1f, 1.2x %.1f\n"), t0, qc::VR_Prop_Wear(Ent (e), kind, 1.20000005f, Str (QSTR(54850, "test")))));
+	t0 = QI(qc::VR_Prop_Wear(Ent (e), kind, 0.75f, QSTRS(54850, "test")));
+	bi::bprint (bi::sprintf (QSTRS(71126, "0.75x %.1f, 1.2x %.1f\n"), t0, qc::VR_Prop_Wear(Ent (e), kind, 1.20000005f, QSTRS(54850, "test"))));
 	// remove(e);
 	bi::remove (Ent (e));
 	// };
@@ -869,13 +869,13 @@ void VR_PropImp_Run ()
 		r = r + 1.0f;
 	}
 	// VR_PropImp_ADStandIn(at, ad_BTYPE_CERAMIC, 1, "vase");
-	qc::VR_PropImp_ADStandIn(at, G->QVR_HS_RIGHT_UPPER_HOLSTER_, 1.0f, Str (QSTR(71130, "vase")));
+	qc::VR_PropImp_ADStandIn(at, G->QVR_HS_RIGHT_UPPER_HOLSTER_, 1.0f, QSTRS(71130, "vase"));
 	// VR_PropImp_ADStandIn(at, ad_BTYPE_GLASS, 20, "window");
-	qc::VR_PropImp_ADStandIn(at, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 20.0f, Str (QSTR(71131, "window")));
+	qc::VR_PropImp_ADStandIn(at, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 20.0f, QSTRS(71131, "window"));
 	// VR_PropImp_ADStandIn(at, ad_BTYPE_WOOD, 75, "wooden");
-	qc::VR_PropImp_ADStandIn(at, G->VR_ATT_DAGGER_, 75.0f, Str (QSTR(71132, "wooden")));
+	qc::VR_PropImp_ADStandIn(at, G->VR_ATT_DAGGER_, 75.0f, QSTRS(71132, "wooden"));
 	// VR_PropImp_ADStandIn(at, ad_BTYPE_METAL, 200, "metal");
-	qc::VR_PropImp_ADStandIn(at, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, 200.0f, Str (QSTR(54306, "metal")));
+	qc::VR_PropImp_ADStandIn(at, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, 200.0f, QSTRS(54306, "metal"));
 	// bprint("propimpact: done\n");
 	bi::bprint (QSTRS(71133, "propimpact: done\n"));
 	// };
@@ -1810,7 +1810,7 @@ void VR_PropImp_FhStep ()
 			// self = spawn();
 			G->self = Ent (bi::spawn ().ofs ());
 			// self.classname = "monster_army";
-			game::self ().set (&qfields::classname, game::Str (QSTR(53651, "monster_army")));
+			game::self ().set (&qfields::classname, QSTRS(53651, "monster_army"));
 			// setorigin(self, at.origin + fwd * 200);
 			bi::setorigin (G->self, E(at)->origin + (fwd * 200.0f));
 			// self.angles_y = at.angles_y + 180;
@@ -2280,7 +2280,7 @@ void VR_PropImp_MtStep ()
 		// self = spawn();
 		G->self = Ent (bi::spawn ().ofs ());
 		// self.classname = "monster_army";
-		game::self ().set (&qfields::classname, game::Str (QSTR(53651, "monster_army")));
+		game::self ().set (&qfields::classname, QSTRS(53651, "monster_army"));
 		// setorigin(self, vr_propimp_mt_at.origin + fwd * 200);
 		bi::setorigin (G->self, E(G->vr_propimp_mt_at)->origin + (fwd * 200.0f));
 		// self.angles_y = vr_propimp_mt_at.angles_y + 180;
@@ -3146,7 +3146,7 @@ void VR_GT_Step ()
 		// self = spawn();
 		G->self = Ent (bi::spawn ().ofs ());
 		// self.classname = "monster_army";
-		game::self ().set (&qfields::classname, game::Str (QSTR(53651, "monster_army")));
+		game::self ().set (&qfields::classname, QSTRS(53651, "monster_army"));
 		// setorigin(self, vr_gt_at);
 		bi::setorigin (G->self, G->vr_gt_at);
 		// self.angles_y = oself.angles_y + 180;
@@ -3829,7 +3829,7 @@ void VR_PropImp_TestFrame ()
 		break;
 	case 7:
 		// VR_Test_BeginFlags("gibtable", VR_TEST_LOUD);
-		qc::VR_Test_BeginFlags(Str (QSTR(71209, "gibtable")), G->TRUE_);
+		qc::VR_Test_BeginFlags(QSTRS(71209, "gibtable"), G->TRUE_);
 		// vr_gt_on = TRUE;
 		G->vr_gt_on = G->TRUE_;
 		// vr_gt_row = 0;
@@ -3866,14 +3866,14 @@ void VR_PropImp_TestFrame ()
 		// vr_propimp_ft_phase = 0;
 		G->vr_propimp_ft_phase = 0.0f;
 		// VR_Test_BeginFlags("fueltankhit", VR_TEST_LOUD);
-		qc::VR_Test_BeginFlags(Str (QSTR(71210, "fueltankhit")), G->TRUE_);
+		qc::VR_Test_BeginFlags(QSTRS(71210, "fueltankhit"), G->TRUE_);
 		// if(!vr_propimp_ft_at)
 		if (!G->vr_propimp_ft_at)
 		{
 			// vr_propimp_ft_at = spawn();
 			G->vr_propimp_ft_at = Ent (bi::spawn ().ofs ());
 			// vr_propimp_ft_at.classname = "vr_propimp_ft_at";
-			G->vr_propimp_ft_at.set (&qfields::classname, game::Str (QSTR(71211, "vr_propimp_ft_at")));
+			G->vr_propimp_ft_at.set (&qfields::classname, QSTRS(71211, "vr_propimp_ft_at"));
 		}
 		// setorigin(vr_propimp_ft_at, self.origin);
 		bi::setorigin (G->vr_propimp_ft_at, E(G->self)->origin);
@@ -3896,14 +3896,14 @@ void VR_PropImp_TestFrame ()
 		// vr_propimp_fh_phase = 0;
 		G->vr_propimp_fh_phase = 0.0f;
 		// VR_Test_BeginFlags("flailhead_hit", VR_TEST_LOUD);
-		qc::VR_Test_BeginFlags(Str (QSTR(71212, "flailhead_hit")), G->TRUE_);
+		qc::VR_Test_BeginFlags(QSTRS(71212, "flailhead_hit"), G->TRUE_);
 		// if(!vr_propimp_fh_at)
 		if (!G->vr_propimp_fh_at)
 		{
 			// vr_propimp_fh_at = spawn();
 			G->vr_propimp_fh_at = Ent (bi::spawn ().ofs ());
 			// vr_propimp_fh_at.classname = "vr_propimp_fh_at";
-			G->vr_propimp_fh_at.set (&qfields::classname, game::Str (QSTR(71213, "vr_propimp_fh_at")));
+			G->vr_propimp_fh_at.set (&qfields::classname, QSTRS(71213, "vr_propimp_fh_at"));
 		}
 		// setorigin(vr_propimp_fh_at, self.origin);
 		bi::setorigin (G->vr_propimp_fh_at, E(G->self)->origin);
@@ -3941,7 +3941,7 @@ void VR_PropImp_TestFrame ()
 		v0.z = 0.0f;
 		G->vr_propimp_hp_fwd = v0;
 		// VR_Test_BeginFlags("hugpunch", VR_TEST_LOUD);
-		qc::VR_Test_BeginFlags(Str (QSTR(71214, "hugpunch")), G->TRUE_);
+		qc::VR_Test_BeginFlags(QSTRS(71214, "hugpunch"), G->TRUE_);
 		// else if(ask == 6)
 		break;
 	case 6:
@@ -3954,14 +3954,14 @@ void VR_PropImp_TestFrame ()
 		// vr_propimp_mt_phase = 0;
 		G->vr_propimp_mt_phase = 0.0f;
 		// VR_Test_BeginFlags("magthrow", VR_TEST_LOUD);
-		qc::VR_Test_BeginFlags(Str (QSTR(71215, "magthrow")), G->TRUE_);
+		qc::VR_Test_BeginFlags(QSTRS(71215, "magthrow"), G->TRUE_);
 		// if(!vr_propimp_mt_at)
 		if (!G->vr_propimp_mt_at)
 		{
 			// vr_propimp_mt_at = spawn();
 			G->vr_propimp_mt_at = Ent (bi::spawn ().ofs ());
 			// vr_propimp_mt_at.classname = "vr_propimp_mt_at";
-			G->vr_propimp_mt_at.set (&qfields::classname, game::Str (QSTR(71216, "vr_propimp_mt_at")));
+			G->vr_propimp_mt_at.set (&qfields::classname, QSTRS(71216, "vr_propimp_mt_at"));
 		}
 		// setorigin(vr_propimp_mt_at, self.origin);
 		bi::setorigin (G->vr_propimp_mt_at, E(G->self)->origin);

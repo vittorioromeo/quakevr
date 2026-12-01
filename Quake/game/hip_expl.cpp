@@ -63,13 +63,13 @@ void exploder_fire ()
 	if (E(G->self)->dmg < 120.0f)
 	{
 		// sound(self , CHAN_AUTO, "misc/shortexp.wav", self.volume, self.speed);
-		qc::sound(G->self, G->cVR_OffHand, game::Str (QSTR(61174, "misc/shortexp.wav")), E(G->self)->volume, E(G->self)->speed);
+		qc::sound(G->self, G->cVR_OffHand, QSTRS(61174, "misc/shortexp.wav"), E(G->self)->volume, E(G->self)->speed);
 		// else
 		// sound(self , CHAN_AUTO, "misc/longexpl.wav", self.volume, self.speed);
 	}
 	else
 	{
-		qc::sound(G->self, G->cVR_OffHand, game::Str (QSTR(61175, "misc/longexpl.wav")), E(G->self)->volume, E(G->self)->speed);
+		qc::sound(G->self, G->cVR_OffHand, QSTRS(61175, "misc/longexpl.wav"), E(G->self)->volume, E(G->self)->speed);
 		// T_RadiusDamage(self, self.owner, self.dmg, other);
 	}
 	qc::T_RadiusDamage(G->self, Ent (QI(E(G->self)->owner.bits ())), E(G->self)->dmg, G->other);
@@ -129,7 +129,7 @@ void func_exploder ()
 	// precache_sound("misc/longexpl.wav");
 	bi::precache_sound (QSTRS(61175, "misc/longexpl.wav"));
 	// self.classname = "exploder";
-	self.set (&qfields::classname, game::Str (QSTR(62098, "exploder")));
+	self.set (&qfields::classname, QSTRS(62098, "exploder"));
 	// self.use = exploder_use;
 	self.set (&qfields::use, G->exploder_use);
 	// if(self.dmg == 0)
@@ -216,7 +216,7 @@ void multi_exploder_fire ()
 	t1 = t1 + (F(OFS_RETURN) * (E(G->self)->absmax.z - E(G->self)->absmin.z));
 	QSETF(expl, fld::origin_z, 366968, t1);
 	// sound(expl , CHAN_VOICE, "misc/shortexp.wav", self.volume, self.speed);
-	qc::sound(Ent (expl), G->VR_ATT_DAGGER_, game::Str (QSTR(61174, "misc/shortexp.wav")), E(G->self)->volume, E(G->self)->speed);
+	qc::sound(Ent (expl), G->VR_ATT_DAGGER_, QSTRS(61174, "misc/shortexp.wav"), E(G->self)->volume, E(G->self)->speed);
 	// T_RadiusDamage(expl, self.owner, self.dmg, other);
 	qc::T_RadiusDamage(Ent (expl), Ent (QI(E(G->self)->owner.bits ())), E(G->self)->dmg, G->other);
 	// if(self.spawnflags & USE_PARTICLES)
@@ -323,7 +323,7 @@ void func_multi_exploder ()
 	// precache_sound("misc/longexpl.wav");
 	bi::precache_sound (QSTRS(61175, "misc/longexpl.wav"));
 	// self.classname = "exploder";
-	self.set (&qfields::classname, game::Str (QSTR(62098, "exploder")));
+	self.set (&qfields::classname, QSTRS(62098, "exploder"));
 	// self.use = multi_exploder_use;
 	self.set (&qfields::use, G->multi_exploder_use);
 	// setmodel(self,self.model);
@@ -333,7 +333,7 @@ void func_multi_exploder ()
 	// self.modelindex = 0;
 	self.set (&qfields::modelindex, 0.0f);
 	// self.model = "";
-	self.set (&qfields::model, game::Str (QSTR(53425, "")));
+	self.set (&qfields::model, QSTRS(53425, ""));
 	// if(self.dmg == 0)
 	if (self->dmg == 0.0f)
 	{

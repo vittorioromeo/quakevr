@@ -2019,7 +2019,7 @@ void ad_dcrossbow_shot ()
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// sound (self, ad_CHAN_WEAPON, "weapons/crossbow_fire.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, Str (QSTR(68889, "weapons/crossbow_fire.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(68889, "weapons/crossbow_fire.wav"), 1.0f, G->TRUE_);
 	// self.ad_attack_speed = VR_ADKnightBoltSpeed();
 	self.set (&qfields::ad_attack_speed, qc::VR_ADKnightBoltSpeed());
 	// makevectors (self.angles);
@@ -3471,7 +3471,7 @@ void ad_dcrossbow_die ()
 	if (!QI(E(G->self)->ad_gibbed))
 	{
 		// sound (self, ad_CHAN_VOICE, "knight/kdeath.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(55557, "knight/kdeath.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55557, "knight/kdeath.wav"), 1.0f, G->TRUE_);
 		// if (random() > 0.5) ad_dcrossbow_die1 ();
 		t0 = qbi::random() > 0.5f;
 		if (QI(t0))
@@ -3492,7 +3492,7 @@ void ad_dcrossbow_crossbow_sound ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dcrossbow_crossbow_sound);
 	// sound (self, ad_CHAN_WEAPON, "weapons/crossbow_swipe.wav", 1, ad_ATTN_NORM);
-	qc::sound (G->self, G->TRUE_, Str (QSTR(68890, "weapons/crossbow_swipe.wav")), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->TRUE_, QSTRS(68890, "weapons/crossbow_swipe.wav"), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -3515,15 +3515,15 @@ void ad_monster_dcrossbow ()
 		return;
 	}
 	// self.mdl = "progs/mon_dcrossbow.mdl";   // crossbow guy
-	game::self ().set (&qfields::mdl, game::Str (QSTR(68891, "progs/mon_dcrossbow.mdl")));
+	game::self ().set (&qfields::mdl, QSTRS(68891, "progs/mon_dcrossbow.mdl"));
 	// self.ad_headmdl = "progs/h_dcrossbow.mdl";
-	game::self ().set (&qfields::ad_headmdl, game::Str (QSTR(68892, "progs/h_dcrossbow.mdl")));
+	game::self ().set (&qfields::ad_headmdl, QSTRS(68892, "progs/h_dcrossbow.mdl"));
 	// self.ad_gib1mdl = "progs/w_dcrossbow.mdl";   // Unique weapon
-	game::self ().set (&qfields::ad_gib1mdl, game::Str (QSTR(68893, "progs/w_dcrossbow.mdl")));
+	game::self ().set (&qfields::ad_gib1mdl, QSTRS(68893, "progs/w_dcrossbow.mdl"));
 	// self.ad_gib2mdl = "progs/gib_knfoot_l.mdl";  // left foot
-	game::self ().set (&qfields::ad_gib2mdl, game::Str (QSTR(68455, "progs/gib_knfoot_l.mdl")));
+	game::self ().set (&qfields::ad_gib2mdl, QSTRS(68455, "progs/gib_knfoot_l.mdl"));
 	// self.ad_gib3mdl = "progs/gib_knfoot_r.mdl";  // right foot
-	game::self ().set (&qfields::ad_gib3mdl, game::Str (QSTR(68456, "progs/gib_knfoot_r.mdl")));
+	game::self ().set (&qfields::ad_gib3mdl, QSTRS(68456, "progs/gib_knfoot_r.mdl"));
 	// precache_model (self.mdl);
 	bi::precache_model (E(G->self)->mdl);
 	// precache_model (self.ad_headmdl);
@@ -3551,15 +3551,15 @@ void ad_monster_dcrossbow ()
 		game::self ().set (&qfields::ad_gib3mdl, G->ad_string_null);
 	}
 	// self.ad_idle_sound = "dknight/dcross_idle.wav";
-	game::self ().set (&qfields::ad_idle_sound, game::Str (QSTR(68894, "dknight/dcross_idle.wav")));
+	game::self ().set (&qfields::ad_idle_sound, QSTRS(68894, "dknight/dcross_idle.wav"));
 	// precache_sound (self.ad_idle_sound);
 	bi::precache_sound (E(G->self)->ad_idle_sound);
 	// self.ad_idle_soundcom = "dknight/dcross_idlecom.wav";
-	game::self ().set (&qfields::ad_idle_soundcom, game::Str (QSTR(68895, "dknight/dcross_idlecom.wav")));
+	game::self ().set (&qfields::ad_idle_soundcom, QSTRS(68895, "dknight/dcross_idlecom.wav"));
 	// precache_sound (self.ad_idle_soundcom);
 	bi::precache_sound (E(G->self)->ad_idle_soundcom);
 	// self.ad_pain_sound = "knight/khurt.wav";
-	game::self ().set (&qfields::ad_pain_sound, game::Str (QSTR(55558, "knight/khurt.wav")));
+	game::self ().set (&qfields::ad_pain_sound, QSTRS(55558, "knight/khurt.wav"));
 	// precache_sound (self.ad_pain_sound);
 	bi::precache_sound (E(G->self)->ad_pain_sound);
 	// precache_sound ("knight/kdeath.wav");
@@ -3577,11 +3577,11 @@ void ad_monster_dcrossbow ()
 	// precache_sound ("weapons/crossbow_swipe.wav");
 	bi::precache_sound (QSTRS(68890, "weapons/crossbow_swipe.wav"));
 	// self.ad_meleehitsound = "weapons/crossbow_hit1.wav";
-	game::self ().set (&qfields::ad_meleehitsound, game::Str (QSTR(68896, "weapons/crossbow_hit1.wav")));
+	game::self ().set (&qfields::ad_meleehitsound, QSTRS(68896, "weapons/crossbow_hit1.wav"));
 	// precache_sound (self.ad_meleehitsound);
 	bi::precache_sound (E(G->self)->ad_meleehitsound);
 	// self.ad_sight_sound = "weapons/crossbow_rdy.wav";
-	game::self ().set (&qfields::ad_sight_sound, game::Str (QSTR(68897, "weapons/crossbow_rdy.wav")));
+	game::self ().set (&qfields::ad_sight_sound, QSTRS(68897, "weapons/crossbow_rdy.wav"));
 	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (E(G->self)->ad_sight_sound);
 	// if (self.ad_poisonous) {
@@ -3630,7 +3630,7 @@ void ad_monster_dcrossbow ()
 	// self.ad_attack_offset = '20 12 28'; // Where to fire bolt from
 	game::self ().set (&qfields::ad_attack_offset, glm::vec3(20.0f, 12.0f, 28.0f));
 	// self.ad_deathstring = " was skewered by a Crossbow Knight\n";
-	game::self ().set (&qfields::ad_deathstring, game::Str (QSTR(68902, " was skewered by a Crossbow Knight\n")));
+	game::self ().set (&qfields::ad_deathstring, QSTRS(68902, " was skewered by a Crossbow Knight\n"));
 	// if (self.spawnflags & ad_MON_DCROSSSNIPER)
 	if ((float)((int)E(G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{

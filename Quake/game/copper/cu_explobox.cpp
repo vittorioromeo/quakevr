@@ -141,7 +141,7 @@ void cu_explobox_explode_go ()
 	// self.takedamage = cu_DAMAGE_NO;
 	game::self ().set (&qfields::takedamage, 0.0f);
 	// self.classname = "explo_box";
-	game::self ().set (&qfields::classname, game::Str (QSTR(55113, "explo_box")));
+	game::self ().set (&qfields::classname, QSTRS(55113, "explo_box"));
 	// self.use = cu_SUB_Null;
 	game::self ().set (&qfields::use, G->cu_SUB_Null);
 	// self.health = 0; // ensure triggered exploboxes don't hurt themselves and loop again
@@ -153,7 +153,7 @@ void cu_explobox_explode_go ()
 	// cu_boom.deathtype = self.deathtype;
 	Ent (cu_boom).set (&qfields::deathtype, E(G->self)->deathtype);
 	// cu_boom.cu_type = "explobox"; // ensure barrelness propagates through the boom
-	Ent (cu_boom).set (&qfields::cu_type, game::Str (QSTR(75710, "explobox")));
+	Ent (cu_boom).set (&qfields::cu_type, QSTRS(75710, "explobox"));
 	// if (self.dmg > 0)
 	if (E(G->self)->dmg > 0.0f)
 	{
@@ -166,7 +166,7 @@ void cu_explobox_explode_go ()
 	if ((float)((int)E(G->self)->spawnflags & (int)1.0f) != 0.0f)
 	{
 		// sound (self, cu_CHAN_VOICE, "blob/death1.wav", 1, cu_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(62050, "blob/death1.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(62050, "blob/death1.wav"), 1.0f, G->TRUE_);
 		// cu_boom.think = cu_BecomeTarExplosion;
 		Ent (cu_boom).set (&qfields::think, G->cu_BecomeTarExplosion);
 		// else if (self.spawnflags & 2)
@@ -331,12 +331,12 @@ void cu_explobox_setup ()
 	const FnFrame frame (fnum::cu_explobox_setup);
 	const Ent self = game::self ();
 	// cu_precache_sound_safe ("weapons/r_exp3.wav");
-	qc::cu_precache_sound_safe(game::Str (QSTR(55486, "weapons/r_exp3.wav")));
+	qc::cu_precache_sound_safe(QSTRS(55486, "weapons/r_exp3.wav"));
 	// if (self.spawnflags & 1)
 	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 	{
 		// cu_precache_sound_safe("blob/death1.wav");
-		qc::cu_precache_sound_safe(game::Str (QSTR(62050, "blob/death1.wav")));
+		qc::cu_precache_sound_safe(QSTRS(62050, "blob/death1.wav"));
 	}
 	// self.cu_th_die = cu_explobox_explode;
 	self.set (&qfields::cu_th_die, G->cu_explobox_explode);
@@ -355,12 +355,12 @@ void cu_explobox_setup ()
 		self.set (&qfields::takedamage, G->VR_ATT_DAGGER_);
 	}
 	// self.cu_type = "explobox";
-	self.set (&qfields::cu_type, game::Str (QSTR(75710, "explobox")));
+	self.set (&qfields::cu_type, QSTRS(75710, "explobox"));
 	// if (self.deathtype == "")
 	if (QCPP_SEQ(self->deathtype, QSTR(53425, "")))
 	{
 		// self.deathtype = "detonated";
-		self.set (&qfields::deathtype, game::Str (QSTR(76002, "detonated")));
+		self.set (&qfields::deathtype, QSTRS(76002, "detonated"));
 	}
 	// self.max_health = self.health;
 	self.set (&qfields::max_health, self->health);
@@ -451,7 +451,7 @@ void cu_misc_explobox ()
 	// self.solid = cu_SOLID_BSP;
 	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// cu_precache_model_safe ("maps/b_explob.bsp");
-	qc::cu_precache_model_safe(game::Str (QSTR(56726, "maps/b_explob.bsp")));
+	qc::cu_precache_model_safe(QSTRS(56726, "maps/b_explob.bsp"));
 	// setmodel (self, "maps/b_explob.bsp");
 	bi::setmodel (G->self, QSTRS(56726, "maps/b_explob.bsp"));
 	// self.dmg = cu_zeroconvertdefault(self.dmg,150);
@@ -487,7 +487,7 @@ void cu_misc_explobox2 ()
 	// self.solid = cu_SOLID_BSP;
 	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// cu_precache_model2_safe ("maps/b_exbox2.bsp");
-	qc::cu_precache_model2_safe(game::Str (QSTR(56728, "maps/b_exbox2.bsp")));
+	qc::cu_precache_model2_safe(QSTRS(56728, "maps/b_exbox2.bsp"));
 	// setmodel (self, "maps/b_exbox2.bsp");
 	bi::setmodel (G->self, QSTRS(56728, "maps/b_exbox2.bsp"));
 	// self.dmg = cu_zeroconvertdefault(self.dmg,100);

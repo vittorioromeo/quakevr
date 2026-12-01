@@ -94,17 +94,17 @@ void dw_kami_explode ()
 	// DW_Boom(self.origin); // (the explosion's sight: BecomeExplosion alone drew none, his note 2026-11-21)
 	qc::DW_Boom (E(G->self)->origin);
 	// sound(self, CHAN_VOICE, "zombie/z_gib.wav", 1, ATTN_NORM);
-	qc::sound (G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55619, "zombie/z_gib.wav")), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->VR_ATT_DAGGER_, QSTRS(55619, "zombie/z_gib.wav"), 1.0f, G->TRUE_);
 	// ThrowGib("progs/gib3.mdl", -60);
-	qc::ThrowGib (game::Str (QSTR(53704, "progs/gib3.mdl")), -60.0f);
+	qc::ThrowGib (QSTRS(53704, "progs/gib3.mdl"), -60.0f);
 	// ThrowGib("progs/gib3.mdl", -60);
-	qc::ThrowGib (game::Str (QSTR(53704, "progs/gib3.mdl")), -60.0f);
+	qc::ThrowGib (QSTRS(53704, "progs/gib3.mdl"), -60.0f);
 	// ThrowGib("progs/gib1.mdl", -60);
-	qc::ThrowGib (game::Str (QSTR(53702, "progs/gib1.mdl")), -60.0f);
+	qc::ThrowGib (QSTRS(53702, "progs/gib1.mdl"), -60.0f);
 	// DW_Blast(self, self, 60, 190);
 	qc::DW_Blast (G->self, G->self, 60.0f, 190.0f);
 	// sound(self, CHAN_WEAPON, "weapons/r_exp3.wav", 1, ATTN_NORM);
-	qc::sound (G->self, G->TRUE_, game::Str (QSTR(55486, "weapons/r_exp3.wav")), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->TRUE_, QSTRS(55486, "weapons/r_exp3.wav"), 1.0f, G->TRUE_);
 	// BecomeExplosion();
 	qc::BecomeExplosion ();
 	// };
@@ -207,7 +207,7 @@ void dw_kami_runev ()
 	if (E(G->self)->cnt <= 0.0f)
 	{
 		// sound(self, CHAN_VOICE, "kamikaze/kami_scream.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(76202, "kamikaze/kami_scream.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(76202, "kamikaze/kami_scream.wav"), 1.0f, G->TRUE_);
 		// self.cnt = 6;
 		game::self ().set (&qfields::cnt, 6.0f);
 		// else { self.cnt = self.cnt - 1; }
@@ -266,7 +266,7 @@ void dw_kami_pain (Ent, float)
 	// self.pain_finished = time + 1.5;
 	game::self ().set (&qfields::pain_finished, G->time + 1.5f);
 	// sound(self, CHAN_VOICE, "kamikaze/kami_pain.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(76203, "kamikaze/kami_pain.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(76203, "kamikaze/kami_pain.wav"), 1.0f, G->TRUE_);
 	// float r = random();
 	r = qbi::random();
 	// if(r < 0.34)      { DW_Seq(49, 57, DW_AI_NONE, 0, __NULL__, DW_Run); }
@@ -330,7 +330,7 @@ void dw_monster_kamikaze ()
 	// precache_sound("zombie/z_gib.wav");
 	bi::precache_sound (QSTRS(55619, "zombie/z_gib.wav"));
 	// self.classname = "monster_kamikaze";
-	self.set (&qfields::classname, game::Str (QSTR(55779, "monster_kamikaze")));
+	self.set (&qfields::classname, QSTRS(55779, "monster_kamikaze"));
 	// self.dw_mon = DW_MON_KAMIKAZE;
 	self.set (&qfields::dw_mon, G->TRUE_);
 	// self.health = 40;
@@ -448,7 +448,7 @@ void dw_brute_punch ()
 	// T_Damage(self.enemy, self, self, 60);
 	qc::T_Damage(Ent (QI(E(G->self)->enemy.bits ())), G->self, G->self, 60.0f);
 	// sound(self, CHAN_WEAPON, "shambler/smack.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, game::Str (QSTR(55603, "shambler/smack.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(55603, "shambler/smack.wav"), 1.0f, G->TRUE_);
 	// makevectors(self.angles);
 	bi::makevectors (E(G->self)->angles);
 	// SpawnMeatSpray(self.origin + v_forward * 16, crandom() * 100 * v_right);
@@ -511,7 +511,7 @@ void dw_brute_grenade (float hand, float spray)
 	}
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// sound(self, CHAN_WEAPON, "brute/shoot.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, game::Str (QSTR(76207, "brute/shoot.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(76207, "brute/shoot.wav"), 1.0f, G->TRUE_);
 	// entity g = spawn();
 	g_ = bi::spawn ().ofs ();
 	// g.owner = self;
@@ -523,7 +523,7 @@ void dw_brute_grenade (float hand, float spray)
 	// g.solid = SOLID_BBOX;
 	Ent (g_).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// g.classname = "ogre_grenade";
-	Ent (g_).set (&qfields::classname, game::Str (QSTR(56879, "ogre_grenade")));
+	Ent (g_).set (&qfields::classname, QSTRS(56879, "ogre_grenade"));
 	// setmodel(g, "progs/grenade.mdl");
 	bi::setmodel (Ent (g_), QSTRS(54214, "progs/grenade.mdl"));
 	// setsize(g, '0 0 0', '0 0 0');
@@ -696,7 +696,7 @@ void dw_brute_meleeev ()
 	}
 	if (t0 || t1)
 	{
-		qc::sound(G->self, G->TRUE_, game::Str (QSTR(76208, "brute/meleeswing.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, QSTRS(76208, "brute/meleeswing.wav"), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
@@ -829,15 +829,15 @@ void dw_brute_die ()
 	if (E(G->self)->health < -150.0f)
 	{
 		// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(53745, "player/udeath.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
 		// ThrowGib("progs/gib1.mdl", self.health);
-		qc::ThrowGib(game::Str (QSTR(53702, "progs/gib1.mdl")), E(G->self)->health);
+		qc::ThrowGib(QSTRS(53702, "progs/gib1.mdl"), E(G->self)->health);
 		// ThrowGib("progs/gib2.mdl", self.health);
-		qc::ThrowGib(game::Str (QSTR(53703, "progs/gib2.mdl")), E(G->self)->health);
+		qc::ThrowGib(QSTRS(53703, "progs/gib2.mdl"), E(G->self)->health);
 		// ThrowGib("progs/gib3.mdl", self.health);
-		qc::ThrowGib(game::Str (QSTR(53704, "progs/gib3.mdl")), E(G->self)->health);
+		qc::ThrowGib(QSTRS(53704, "progs/gib3.mdl"), E(G->self)->health);
 		// ThrowHead("progs/e2/h_brute.mdl", self.health);
-		qc::ThrowHead(game::Str (QSTR(76148, "progs/e2/h_brute.mdl")), E(G->self)->health);
+		qc::ThrowHead(QSTRS(76148, "progs/e2/h_brute.mdl"), E(G->self)->health);
 		// return;
 		return;
 	}
@@ -905,7 +905,7 @@ void dw_monster_brute ()
 	// precache_sound("shambler/smack.wav");
 	bi::precache_sound (QSTRS(55603, "shambler/smack.wav"));
 	// self.classname = "monster_brute";
-	self.set (&qfields::classname, game::Str (QSTR(55780, "monster_brute")));
+	self.set (&qfields::classname, QSTRS(55780, "monster_brute"));
 	// self.dw_mon = DW_MON_BRUTE;
 	self.set (&qfields::dw_mon, G->VR_ATT_DAGGER_);
 	// self.health = 600;
@@ -980,7 +980,7 @@ void dw_exca_fireev ()
 	// if(self.frame == 57) { sound(self, CHAN_WEAPON, "exca/ex_fire.wav", 1, ATTN_NORM); }
 	if (self->frame == 57.0f)
 	{
-		qc::sound(G->self, G->TRUE_, game::Str (QSTR(76215, "exca/ex_fire.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, QSTRS(76215, "exca/ex_fire.wav"), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
@@ -995,7 +995,7 @@ void dw_exca_fireev ()
 		v0 = qc::VR_AI_Origin(self->enemy) + glm::vec3(0.0f, 0.0f, 10.0f);
 		dir = qbi::normalize(v0 - org);
 		// DW_Missile(org, dir * 700, "progs/e2/proj_crystal.mdl", 40, 40, 6);
-		qc::DW_Missile(org, dir * 700.0f, game::Str (QSTR(76216, "progs/e2/proj_crystal.mdl")), 40.0f, 40.0f, 6.0f);
+		qc::DW_Missile(org, dir * 700.0f, QSTRS(76216, "progs/e2/proj_crystal.mdl"), 40.0f, 40.0f, 6.0f);
 		// };
 		return;
 	}
@@ -1025,15 +1025,15 @@ void dw_exca_die ()
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// ThrowGib("progs/e2/gib_excavatord.mdl", -100);
-	qc::ThrowGib(game::Str (QSTR(76217, "progs/e2/gib_excavatord.mdl")), -100.0f);
+	qc::ThrowGib(QSTRS(76217, "progs/e2/gib_excavatord.mdl"), -100.0f);
 	// ThrowGib("progs/e2/gib_excavatorc.mdl", -100);
-	qc::ThrowGib(game::Str (QSTR(76218, "progs/e2/gib_excavatorc.mdl")), -100.0f);
+	qc::ThrowGib(QSTRS(76218, "progs/e2/gib_excavatorc.mdl"), -100.0f);
 	// ThrowGib("progs/e2/gib_excavatorb.mdl", -100);
-	qc::ThrowGib(game::Str (QSTR(76219, "progs/e2/gib_excavatorb.mdl")), -100.0f);
+	qc::ThrowGib(QSTRS(76219, "progs/e2/gib_excavatorb.mdl"), -100.0f);
 	// ThrowGib("progs/e2/gib_excavatora.mdl", -100);
-	qc::ThrowGib(game::Str (QSTR(76220, "progs/e2/gib_excavatora.mdl")), -100.0f);
+	qc::ThrowGib(QSTRS(76220, "progs/e2/gib_excavatora.mdl"), -100.0f);
 	// sound(self, CHAN_WEAPON, "weapons/r_exp3.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, game::Str (QSTR(55486, "weapons/r_exp3.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(55486, "weapons/r_exp3.wav"), 1.0f, G->TRUE_);
 	// DW_Boom(self.origin); // (as the Kamikaze's: BecomeExplosion alone drew none)
 	qc::DW_Boom(self->origin);
 	// BecomeExplosion();
@@ -1136,7 +1136,7 @@ void dw_exca_dive ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_exca_dive);
 	// sound(self, CHAN_VOICE, "exca/ex_kami.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(76221, "exca/ex_kami.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(76221, "exca/ex_kami.wav"), 1.0f, G->TRUE_);
 	// self.touch = dw_exca_divetouch;
 	game::self ().set (&qfields::touch, G->dw_exca_divetouch);
 	// self.th_missile = SUB_Null;
@@ -1244,7 +1244,7 @@ void dw_monster_excavator ()
 	// precache_sound("exca/ex_fire.wav");
 	bi::precache_sound (QSTRS(76215, "exca/ex_fire.wav"));
 	// self.classname = "monster_excavator";
-	self.set (&qfields::classname, game::Str (QSTR(55781, "monster_excavator")));
+	self.set (&qfields::classname, QSTRS(55781, "monster_excavator"));
 	// self.dw_mon = DW_MON_CONSTRUCT;
 	self.set (&qfields::dw_mon, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.health = 600;

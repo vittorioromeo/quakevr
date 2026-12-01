@@ -921,7 +921,7 @@ void VR_BT_Windup ()
 		if (((G->vr_bt_n == 1.0f) && t1) && !qc::VR_DMT_PairFree())
 		{
 			// VR_Test_Check(FALSE, "a free place for the swinger 36 units from the other bot (8 ways tried)");
-			qc::VR_Test_Check(G->cVR_OffHand, Str (QSTR(72144, "a free place for the swinger 36 units from the other bot (8 ...")));
+			qc::VR_Test_Check(G->cVR_OffHand, QSTRS(72144, "a free place for the swinger 36 units from the other bot (8 ..."));
 		}
 		// VR_DMT_HoldPair();
 		qc::VR_DMT_HoldPair();
@@ -1031,7 +1031,7 @@ void VR_BT_Run (float ask)
 	if (G->vr_bt_on != ask)
 	{
 		// VR_Test_BeginFlags("dmtest", VR_TEST_LOUD | VR_TEST_ECHO);
-		qc::VR_Test_BeginFlags(Str (QSTR(72053, "dmtest")), 5.0f);
+		qc::VR_Test_BeginFlags(QSTRS(72053, "dmtest"), 5.0f);
 		// vr_bt_on = ask;
 		G->vr_bt_on = ask;
 		// vr_bt_aim = cvar_hget(cvarh_vr_bot_aim_error);

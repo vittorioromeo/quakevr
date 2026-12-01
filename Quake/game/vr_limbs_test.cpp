@@ -355,7 +355,7 @@ void VR_Limb_TestLookAtCut (float xTest)
 		if (b < 0.0f)
 		{
 			// VR_Gore_Print("limbtest: 39 look: no corpse with a stump near\n");
-			qc::VR_Gore_Print(Str (QSTR(58034, "limbtest: 39 look: no corpse with a stump near\n")));
+			qc::VR_Gore_Print(QSTRS(58034, "limbtest: 39 look: no corpse with a stump near\n"));
 			// return;
 			return;
 		}
@@ -430,7 +430,7 @@ void VR_Limb_TestLookAtCut (float xTest)
 	if (t0 || t7)
 	{
 		// VR_Gore_Print("limbtest: 40 look: no limb thrown\n");
-		qc::VR_Gore_Print(Str (QSTR(58036, "limbtest: 40 look: no limb thrown\n")));
+		qc::VR_Gore_Print(QSTRS(58036, "limbtest: 40 look: no limb thrown\n"));
 		// return;
 		return;
 	}
@@ -592,7 +592,7 @@ void VR_Limb_Test (float xTest)
 				// vr_decap_chance = 0.5;
 				G->vr_decap_chance = 0.5f;
 				// vr_decap_why = "test";
-				G->vr_decap_why = game::Str (QSTR(54850, "test"));
+				G->vr_decap_why = QSTRS(54850, "test");
 				// won = won + VR_Decap_Roll(self);
 				won = won + qc::VR_Decap_Roll(G->self);
 				// }
@@ -991,7 +991,7 @@ void VR_Limb_Test (float xTest)
 		}
 		qc::VR_Gore_Print(Str (QI(bi::sprintf (QSTRS(58054, "limbtest: %g corpse hp %.1f -> %.1f, joint %g\n"), xTest, hpBefore, E(m)->vr_corpse_hp, b).bits ())));
 		// VR_Limb_TestReport(m, "corpse impact", cuts, pops, limbs, fountains);
-		qc::VR_Limb_TestReport(Ent (m), Str (QSTR(58055, "corpse impact")), cuts, pops, limbs, fountains);
+		qc::VR_Limb_TestReport(Ent (m), QSTRS(58055, "corpse impact"), cuts, pops, limbs, fountains);
 		// float cutN = vr_limb_cuts - cuts;
 		cutN = G->vr_limb_cuts - cuts;
 		// float popN = vr_limb_pops - pops;
@@ -1356,7 +1356,7 @@ void VR_Limb_Test (float xTest)
 		if (QF(t2) || t3)
 		{
 			// VR_Gore_Print("limbtest: no limb thrown\n");
-			qc::VR_Gore_Print(Str (QSTR(58071, "limbtest: no limb thrown\n")));
+			qc::VR_Gore_Print(QSTRS(58071, "limbtest: no limb thrown\n"));
 			// return;
 			QCPP_LEAVE(); return;
 		}
@@ -1402,7 +1402,7 @@ void VR_Limb_Test (float xTest)
 		if (m == G->world.ofs ())
 		{
 			// VR_Gore_Print("limbtest: 11: no monster near\n");
-			qc::VR_Gore_Print(Str (QSTR(58074, "limbtest: 11: no monster near\n")));
+			qc::VR_Gore_Print(QSTRS(58074, "limbtest: 11: no monster near\n"));
 			// return;
 			QCPP_LEAVE(); return;
 		}
@@ -1616,7 +1616,7 @@ void VR_Limb_Test (float xTest)
 		bi::ragdolllimbs (Ent (m), 0.0f);
 		qc::VR_Gore_Print(Str (QI(bi::sprintf (QSTRS(58080, "limbtest: %g done: head %g, parts left %g (the torso), limbs..."), xTest, headOk, parts.z, F(OFS_RETURN)).bits ())));
 		// VR_Limb_TestReport(m, "dismembered", cuts, pops, limbs, fountains);
-		qc::VR_Limb_TestReport(Ent (m), Str (QSTR(58081, "dismembered")), cuts, pops, limbs, fountains);
+		qc::VR_Limb_TestReport(Ent (m), QSTRS(58081, "dismembered"), cuts, pops, limbs, fountains);
 		// return;
 		QCPP_LEAVE(); return;
 	}

@@ -60,7 +60,7 @@ int launch_lava_spike (glm::vec3 org, glm::vec3 dir)
 	// newmis.touch = lavaspike_touch;
 	Ent (newmis).set (&qfields::touch, G->lavaspike_touch);
 	// newmis.classname = "lava_spike";
-	Ent (newmis).set (&qfields::classname, game::Str (QSTR(55219, "lava_spike")));
+	Ent (newmis).set (&qfields::classname, QSTRS(55219, "lava_spike"));
 	// newmis.think = SUB_Remove;
 	Ent (newmis).set (&qfields::think, G->SUB_Remove);
 	// newmis.nextthink = time + 6;
@@ -93,7 +93,7 @@ void W_FireSuperLavaSpikes (float xHand)
 	int newmis;
 	glm::vec3 dir;
 	// sound(self, VRGetGunChannel(xHand), "weapons/spike2.wav", 1, ATTN_NORM);
-	qc::sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), game::Str (QSTR(56731, "weapons/spike2.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTRS(56731, "weapons/spike2.wav"), 1.0f, G->TRUE_);
 	// VRSetAttackFinished(xHand, time + 0.2);
 	qc::VRSetAttackFinished(xHand, G->time + 0.200000003f);
 	// delAmmoOrClipAndUpdateCounter(xHand, AID_LAVA_NAILS, 2);
@@ -155,7 +155,7 @@ void W_FireLavaSpikes (float xHand, float ox)
 		return;
 	}
 	// sound(self, VRGetGunChannel(xHand), "weapons/rocket1i.wav", 1, ATTN_NORM);
-	qc::sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), game::Str (QSTR(56741, "weapons/rocket1i.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTRS(56741, "weapons/rocket1i.wav"), 1.0f, G->TRUE_);
 	// VRSetAttackFinished(xHand, time + 0.2);
 	qc::VRSetAttackFinished(xHand, G->time + 0.200000003f);
 	// delAmmoOrClipAndUpdateCounter(xHand, AID_LAVA_NAILS, 1);

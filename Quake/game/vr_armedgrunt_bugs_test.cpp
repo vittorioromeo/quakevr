@@ -271,7 +271,7 @@ void VR_AGBT_PickupBegin (float c)
 		if (src == 1.0f)
 		{
 			// VR_AG_Disarm(g, '0 1 0', 60, "the test");
-			qc::VR_AG_Disarm(Ent (g_), glm::vec3(0.0f, 1.0f, 0.0f), 60.0f, Str (QSTR(54858, "the test")));
+			qc::VR_AG_Disarm(Ent (g_), glm::vec3(0.0f, 1.0f, 0.0f), 60.0f, QSTRS(54858, "the test"));
 			// else
 			// vr_agbt_kd_at = time + 0.5; // (floored then: it lets go, gets up, takes it back)
 		}
@@ -387,7 +387,7 @@ void VR_AGBT_Pickup ()
 		if (t0 || t1)
 		{
 			// VR_Test_VerdictPart("pickups:");
-			qc::VR_Test_VerdictPart(Str (QSTR(73387, "pickups:")));
+			qc::VR_Test_VerdictPart(QSTRS(73387, "pickups:"));
 			// p.flags = p.flags - (p.flags & FL_NOTARGET);
 			t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->VR_HANDGUARD_MAIN_);
 			Ent (p).set (&qfields::flags, t0);

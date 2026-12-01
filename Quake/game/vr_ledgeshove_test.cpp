@@ -602,7 +602,7 @@ void LST_Verdict ()
 		s = s + 1.0f;
 	}
 	// VR_AGT_Check("on its feet at least 75% of the way to the lip, every strength", grounded);
-	qc::VR_AGT_Check(Str (QSTR(73544, "on its feet at least 75% of the way to the lip, every streng...")), grounded);
+	qc::VR_AGT_Check(QSTRS(73544, "on its feet at least 75% of the way to the lip, every streng..."), grounded);
 	// float m0 = lst_vsum[0] / max(1, lst_vn[0]);
 	m0 = G->lst_vsum[0] / qbi::max_(1.0f, G->lst_vn[0]);
 	// float m1 = lst_vsum[1] / max(1, lst_vn[1]);

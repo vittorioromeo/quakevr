@@ -723,7 +723,7 @@ void VR_Spawner_Make ()
 	if (E(sp)->weapon == 0.0f && E(sp)->vr_spawn_arm != 0.0f)
 	{
 		// self.classname = "monster_vr_grunt";
-		game::self ().set (&qfields::classname, game::Str (QSTR(56874, "monster_vr_grunt")));
+		game::self ().set (&qfields::classname, QSTRS(56874, "monster_vr_grunt"));
 		// self.weapon = sp.vr_spawn_arm;
 		game::self ().set (&qfields::weapon, E(sp)->vr_spawn_arm);
 		// monster_vr_grunt();
@@ -1084,7 +1084,7 @@ void trap_vr_shooter_use ()
 	if (self->style == 1.0f)
 	{
 		// sound(self, CHAN_WEAPON, "weapons/grenade.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->TRUE_, Str (QSTR(56878, "weapons/grenade.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, QSTRS(56878, "weapons/grenade.wav"), 1.0f, G->TRUE_);
 		// entity g = spawn();
 		g_ = bi::spawn ().ofs ();
 		// g.owner = self;
@@ -1094,7 +1094,7 @@ void trap_vr_shooter_use ()
 		// g.solid = SOLID_BBOX;
 		Ent (g_).set (&qfields::solid, G->VR_ATT_DAGGER_);
 		// g.classname = "ogre_grenade";
-		Ent (g_).set (&qfields::classname, game::Str (QSTR(56879, "ogre_grenade")));
+		Ent (g_).set (&qfields::classname, QSTRS(56879, "ogre_grenade"));
 		// float flight = 1;
 		flight = 1.0f;
 		// g.velocity = (at - self.origin) * (1 / flight) + '0 0 1' * (0.5 * cvar_hget(cvarh_sv_gravity) * flight);
@@ -1127,7 +1127,7 @@ void trap_vr_shooter_use ()
 	// vector dir = normalize(at - self.origin);
 	dir = qbi::normalize(at - self->origin);
 	// sound(self, CHAN_VOICE, "weapons/spike2.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(56731, "weapons/spike2.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(56731, "weapons/spike2.wav"), 1.0f, G->TRUE_);
 	// entity s = launch_spike(self.origin, dir);
 	s = qc::launch_spike(self->origin, dir);
 	// s.velocity = dir * 500;
@@ -1300,7 +1300,7 @@ void VR_Restock_Put ()
 	if (e != G->world.ofs ())
 	{
 		// sound(self, CHAN_VOICE, "items/itembk2.wav", 0.6, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(53877, "items/itembk2.wav")), 0.600000024f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(53877, "items/itembk2.wav"), 0.600000024f, G->TRUE_);
 		// dprint(sprintf("restock: a new %s at %v (%g were near)\n", self.contents, self.origin, near));
 		bi::dprint (bi::sprintf (QSTRS(56884, "restock: a new %s at %v (%g were near)\n"), self->contents.bits (), self->origin, near_));
 		// };
@@ -1713,7 +1713,7 @@ void target_vr_message_think ()
 			// viewmessage(p, self.message, self.wait);
 			bi::viewmessage (Ent (p), self->message, self->wait);
 			// sound(p, CHAN_VOICE, "misc/talk.wav", 1, ATTN_NORM);
-			qc::sound(Ent (p), G->VR_ATT_DAGGER_, Str (QSTR(54050, "misc/talk.wav")), 1.0f, G->TRUE_);
+			qc::sound(Ent (p), G->VR_ATT_DAGGER_, QSTRS(54050, "misc/talk.wav"), 1.0f, G->TRUE_);
 			// sent = TRUE;
 			sent = G->TRUE_;
 		}

@@ -103,11 +103,11 @@ void ad_centerprint (Ent ad_client, Str ad_s1)
 		return;
 	}
 	// sprint(ad_client, "(centerprint) ");
-	qc::sprint(ad_client, Str (QSTR(66911, "(centerprint) ")));
+	qc::sprint(ad_client, QSTRS(66911, "(centerprint) "));
 	// sprint(ad_client, ad_s1);
 	qc::sprint(ad_client, ad_s1);
 	// sprint(ad_client, "\n");
-	qc::sprint(ad_client, Str (QSTR(53510, "\n")));
+	qc::sprint(ad_client, QSTRS(53510, "\n"));
 	// }
 }
 
@@ -125,7 +125,7 @@ void ad_centerprint3 (Ent ad_client, Str ad_s1, Str ad_s2, Str ad_s3)
 		return;
 	}
 	// sprint(ad_client, "(centerprint) ");
-	qc::sprint(ad_client, Str (QSTR(66911, "(centerprint) ")));
+	qc::sprint(ad_client, QSTRS(66911, "(centerprint) "));
 	// sprint(ad_client, ad_s1);
 	qc::sprint(ad_client, ad_s1);
 	// sprint(ad_client, ad_s2);
@@ -133,7 +133,7 @@ void ad_centerprint3 (Ent ad_client, Str ad_s1, Str ad_s2, Str ad_s3)
 	// sprint(ad_client, ad_s3);
 	qc::sprint(ad_client, ad_s3);
 	// sprint(ad_client, "\n");
-	qc::sprint(ad_client, Str (QSTR(53510, "\n")));
+	qc::sprint(ad_client, QSTRS(53510, "\n"));
 	// }
 }
 
@@ -151,7 +151,7 @@ void ad_centerprint7 (Ent ad_client, Str ad_s1, Str ad_s2, Str ad_s3, Str ad_s4,
 		return;
 	}
 	// sprint(ad_client, "(centerprint) ");
-	qc::sprint(ad_client, Str (QSTR(66911, "(centerprint) ")));
+	qc::sprint(ad_client, QSTRS(66911, "(centerprint) "));
 	// sprint(ad_client, ad_s1);
 	qc::sprint(ad_client, ad_s1);
 	// sprint(ad_client, ad_s2);
@@ -167,7 +167,7 @@ void ad_centerprint7 (Ent ad_client, Str ad_s1, Str ad_s2, Str ad_s3, Str ad_s4,
 	// sprint(ad_client, ad_s7);
 	qc::sprint(ad_client, ad_s7);
 	// sprint(ad_client, "\n");
-	qc::sprint(ad_client, Str (QSTR(53510, "\n")));
+	qc::sprint(ad_client, QSTRS(53510, "\n"));
 	// }
 }
 } // namespace qc

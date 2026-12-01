@@ -50,23 +50,17 @@ void VR_Crowbar_Precache ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Crowbar_Precache);
 	// precache_model("progs/v_crowbar.mdl");
-	I(OFS_PARM0) = QSTR(54135, "progs/v_crowbar.mdl");
-	QCPP_BUILTIN(242216, 1, 19); // precache_model
+	bi::precache_model (QSTRS(54135, "progs/v_crowbar.mdl"));
 	// precache_sound("vr/crowbar_hit1.wav"); // a blow landing on something that bleeds (Misc/quakevr/make_sounds.py)
-	I(OFS_PARM0) = QSTR(58119, "vr/crowbar_hit1.wav");
-	QCPP_BUILTIN(242218, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(58119, "vr/crowbar_hit1.wav"));
 	// precache_sound("vr/crowbar_hit2.wav");
-	I(OFS_PARM0) = QSTR(58120, "vr/crowbar_hit2.wav");
-	QCPP_BUILTIN(242220, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(58120, "vr/crowbar_hit2.wav"));
 	// precache_sound("vr/crowbar_hit3.wav");
-	I(OFS_PARM0) = QSTR(58121, "vr/crowbar_hit3.wav");
-	QCPP_BUILTIN(242222, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(58121, "vr/crowbar_hit3.wav"));
 	// precache_sound("vr/crowbar_wall1.wav"); // on a wall: steel ringing on stone
-	I(OFS_PARM0) = QSTR(58122, "vr/crowbar_wall1.wav");
-	QCPP_BUILTIN(242224, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(58122, "vr/crowbar_wall1.wav"));
 	// precache_sound("vr/crowbar_wall2.wav");
-	I(OFS_PARM0) = QSTR(58123, "vr/crowbar_wall2.wav");
-	QCPP_BUILTIN(242226, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(58123, "vr/crowbar_wall2.wav"));
 	// };
 }
 
@@ -145,8 +139,7 @@ void weapon_crowbar ()
 	QSETV(OFS_PARM3, glm::vec3(0.0f, 0.0f, 0.0f));
 	QCPP_CALL(242282, 4, qct::VR_Crowbar_Spawn);
 	// remove(self);
-	I(OFS_PARM0) = G->self.ofs ();
-	QCPP_BUILTIN(242284, 1, 14); // remove
+	bi::remove (G->self);
 	// };
 }
 

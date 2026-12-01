@@ -810,7 +810,7 @@ void VR_AGX_Frame ()
 			if ((G->time - G->vr_agx_t0) > 2.0f)
 			{
 				// VR_AGT_Check("expose: the last box removed (timed out)", FALSE);
-				qc::VR_AGT_Check(Str (QSTR(73954, "expose: the last box removed (timed out)")), G->cVR_OffHand);
+				qc::VR_AGT_Check(QSTRS(73954, "expose: the last box removed (timed out)"), G->cVR_OffHand);
 				// VR_AGX_End();
 				qc::VR_AGX_End();
 			}
@@ -872,7 +872,7 @@ void VR_AGX_Frame ()
 			if ((G->time - G->vr_agx_t0) > 2.0f)
 			{
 				// VR_AGT_Check("expose: the case's box made (timed out)", FALSE);
-				qc::VR_AGT_Check(Str (QSTR(73958, "expose: the case's box made (timed out)")), G->cVR_OffHand);
+				qc::VR_AGT_Check(QSTRS(73958, "expose: the case's box made (timed out)"), G->cVR_OffHand);
 				// VR_AGX_End();
 				qc::VR_AGX_End();
 			}

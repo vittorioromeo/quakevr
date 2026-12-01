@@ -108,7 +108,7 @@ void MG3_PainLightning (glm::vec3 p)
 	// traceline(org, org + v_forward * 1000, TRUE, self);
 	bi::traceline (org, org + (G->v_forward * 1000.0f), G->TRUE_, G->self);
 	// sound(self, CHAN_BODY, "misc/power.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, game::Str (QSTR(55499, "misc/power.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(55499, "misc/power.wav"), 1.0f, G->TRUE_);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_LIGHTNING3);
@@ -286,7 +286,7 @@ void Orb_idlesound ()
 		t0 = t0 + t1;
 		self.set (&qfields::waitmin, t0);
 		// sound(self, CHAN_VOICE, "boss2/sight.wav", 1, ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(53662, "boss2/sight.wav")), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(53662, "boss2/sight.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// };
 }
@@ -494,7 +494,7 @@ void orb_death1 ()
 	// setsize(self, '0 0 0', '0 0 0');
 	bi::setsize (G->self, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
 	// sound(self, CHAN_VOICE, "owned/mg3/orb/orb_death.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(63067, "owned/mg3/orb/orb_death.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(63067, "owned/mg3/orb/orb_death.wav"), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -616,7 +616,7 @@ void Orb_Pain (Ent, float damage)
 		return;
 	}
 	// sound(self, CHAN_VOICE, "owned/mg3/orb/orb_pain.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(63068, "owned/mg3/orb/orb_pain.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(63068, "owned/mg3/orb/orb_pain.wav"), 1.0f, G->TRUE_);
 	// self.pain_finished = time + 8;
 	self.set (&qfields::pain_finished, G->time + 8.0f);
 	// orb_pain1();
@@ -705,7 +705,7 @@ void orb_blast ()
 		// entity mis = launch_spike(org + newVec * 8, newVec);
 		mis = qc::launch_spike(org + (newVec * 8.0f), newVec);
 		// mis.classname = "orb_sphere";
-		Ent (mis).set (&qfields::classname, game::Str (QSTR(63072, "orb_sphere")));
+		Ent (mis).set (&qfields::classname, QSTRS(63072, "orb_sphere"));
 		// mis.owner = self;
 		Ent (mis).set (&qfields::owner, G->self);
 		// setmodel(mis, "owned/mg3/progs/rogue/sphere.mdl");
@@ -838,29 +838,21 @@ void monster_orb_precache ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_orb_precache);
 	// precache_model("owned/mg3/progs/teleporter_eye_blink.mdl");
-	I(OFS_PARM0) = QSTR(56461, "owned/mg3/progs/teleporter_eye_blink.mdl");
-	QCPP_BUILTIN(404614, 1, 19); // precache_model
+	bi::precache_model (QSTRS(56461, "owned/mg3/progs/teleporter_eye_blink.mdl"));
 	// precache_model("owned/mg3/progs/rogue/sphere.mdl");
-	I(OFS_PARM0) = QSTR(63066, "owned/mg3/progs/rogue/sphere.mdl");
-	QCPP_BUILTIN(404616, 1, 19); // precache_model
+	bi::precache_model (QSTRS(63066, "owned/mg3/progs/rogue/sphere.mdl"));
 	// precache_sound("wizard/hit.wav"); // (the engine's)
-	I(OFS_PARM0) = QSTR(55610, "wizard/hit.wav");
-	QCPP_BUILTIN(404618, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55610, "wizard/hit.wav"));
 	// precache_sound("wizard/wattack.wav");
-	I(OFS_PARM0) = QSTR(53532, "wizard/wattack.wav");
-	QCPP_BUILTIN(404620, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(53532, "wizard/wattack.wav"));
 	// precache_sound("owned/mg3/orb/orb_death.wav");
-	I(OFS_PARM0) = QSTR(63067, "owned/mg3/orb/orb_death.wav");
-	QCPP_BUILTIN(404622, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(63067, "owned/mg3/orb/orb_death.wav"));
 	// precache_sound("owned/mg3/orb/orb_pain.wav");
-	I(OFS_PARM0) = QSTR(63068, "owned/mg3/orb/orb_pain.wav");
-	QCPP_BUILTIN(404624, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(63068, "owned/mg3/orb/orb_pain.wav"));
 	// precache_sound("boss2/sight.wav");
-	I(OFS_PARM0) = QSTR(53662, "boss2/sight.wav");
-	QCPP_BUILTIN(404626, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(53662, "boss2/sight.wav"));
 	// precache_sound("misc/power.wav");
-	I(OFS_PARM0) = QSTR(55499, "misc/power.wav");
-	QCPP_BUILTIN(404628, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55499, "misc/power.wav"));
 	// };
 }
 
@@ -889,7 +881,7 @@ void monster_orb ()
 		return;
 	}
 	// if(!VR_Pack_RequireSpawn(MG3_Orb_Available(), "Dawn of the Machine")) return;
-	t0 = qc::VR_Pack_RequireSpawn(qc::MG3_Orb_Available(), game::Str (QSTR(56928, "Dawn of the Machine")));
+	t0 = qc::VR_Pack_RequireSpawn(qc::MG3_Orb_Available(), QSTRS(56928, "Dawn of the Machine"));
 	if (!QI(t0))
 	{
 		return;

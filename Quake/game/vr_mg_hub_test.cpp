@@ -159,13 +159,13 @@ void MG1_H_Unit ()
 	// float flags = serverflags;
 	flags = G->serverflags;
 	// VR_Test_Begin("mghubtest");
-	qc::VR_Test_Begin(Str (QSTR(61500, "mghubtest")));
+	qc::VR_Test_Begin(QSTRS(61500, "mghubtest"));
 	// float i = 1, bit = 1;
 	i = 1.0f;
 	bit = 1.0f;
 	// entity sink = spawn(); sink.targetname = "mghub_test_sink"; sink.use = MG1_H_Sink;
 	sink = bi::spawn ().ofs ();
-	Ent (sink).set (&qfields::targetname, game::Str (QSTR(61501, "mghub_test_sink")));
+	Ent (sink).set (&qfields::targetname, QSTRS(61501, "mghub_test_sink"));
 	Ent (sink).set (&qfields::use, G->MG1_H_Sink);
 	// while(i <= 5) {
 	for (;;)
@@ -175,7 +175,7 @@ void MG1_H_Unit ()
 		// entity rune = spawn(); self = rune; rune.classname = "item_sigil"; rune.spawnflags = bit; rune.target = sink.targetname;
 		rune = bi::spawn ().ofs ();
 		G->self = Ent (rune);
-		Ent (rune).set (&qfields::classname, game::Str (QSTR(53882, "item_sigil")));
+		Ent (rune).set (&qfields::classname, QSTRS(53882, "item_sigil"));
 		Ent (rune).set (&qfields::spawnflags, bit);
 		t1 = QCPP_ADDRESS(rune, fld::target, 345693);
 		QCPP_STOREP(t1, E(sink)->targetname);
@@ -192,7 +192,7 @@ void MG1_H_Unit ()
 		{
 			t1 = QI(QCPP_SNE(E(rune)->model, QSTR(53425, "")));
 		}
-		qc::VR_Test_Check(float(t0 && QF(t1)), Str (QSTR(61502, "locked rune refuses collection")));
+		qc::VR_Test_Check(float(t0 && QF(t1)), QSTRS(61502, "locked rune refuses collection"));
 		// rune.MG1_rune_locked = FALSE; itemTouch();
 		Ent (rune).set (&qfields::MG1_rune_locked, 0.0f);
 		qc::itemTouch();
@@ -202,10 +202,10 @@ void MG1_H_Unit ()
 		{
 			t1 = QI(qc::MG1_LastRune() == bit);
 		}
-		qc::VR_Test_Check(float(t0 && QF(t1)), Str (QSTR(61503, "rune records owned bit plus last pickup")));
+		qc::VR_Test_Check(float(t0 && QF(t1)), QSTRS(61503, "rune records owned bit plus last pickup"));
 		// itemTouch(); VR_Test_Check(sink.cnt == i,"rune target fires exactly once");
 		qc::itemTouch();
-		qc::VR_Test_Check(float(E(sink)->cnt == i), Str (QSTR(61504, "rune target fires exactly once")));
+		qc::VR_Test_Check(float(E(sink)->cnt == i), QSTRS(61504, "rune target fires exactly once"));
 		// entity spot = MG1_ReturnSpawn();
 		spot = qc::MG1_ReturnSpawn();
 		// VR_Test_Check(spot.netname == sprintf("start_%g", i) && MG1_LastRune() == 0 && (serverflags & 31) == bit,"return chooses authored spot and clears only last-pick
@@ -220,7 +220,7 @@ void MG1_H_Unit ()
 		{
 			t1 = QI((float)((int)G->serverflags & (int)31.0f) == bit);
 		}
-		qc::VR_Test_Check(float(t0 && QF(t1)), Str (QSTR(61506, "return chooses authored spot and clears only last-pickup bit...")));
+		qc::VR_Test_Check(float(t0 && QF(t1)), QSTRS(61506, "return chooses authored spot and clears only last-pickup bit..."));
 		// remove(rune); bit *= 2; i++;
 		bi::remove (Ent (rune));
 		bit = bit * 2.0f;
@@ -281,11 +281,11 @@ void MG1_H_PuzzleDone ()
 	}
 	// }
 	// VR_Test_Check(opened == 8,"all eight authored shell panels move by dest2 at speed500");
-	qc::VR_Test_Check(float(opened == 8.0f), Str (QSTR(61508, "all eight authored shell panels move by dest2 at speed500")));
+	qc::VR_Test_Check(float(opened == 8.0f), QSTRS(61508, "all eight authored shell panels move by dest2 at speed500"));
 	// entity rune = find(world,classname,"item_sigil");
 	rune = bi::find (G->world, fld::classname, QSTRS(53882, "item_sigil")).ofs ();
 	// VR_Test_Check(!rune.MG1_rune_locked,"authored shell button unlocks physical rune pickup");
-	qc::VR_Test_Check(float(!E(rune)->MG1_rune_locked), Str (QSTR(61509, "authored shell button unlocks physical rune pickup")));
+	qc::VR_Test_Check(float(!E(rune)->MG1_rune_locked), QSTRS(61509, "authored shell button unlocks physical rune pickup"));
 	// self = rune; other = p; MG1_sigil_touch();
 	G->self = Ent (rune);
 	G->other = Ent (p);
@@ -302,9 +302,9 @@ void MG1_H_PuzzleDone ()
 	{
 		t1 = QI(QCPP_SEQ(E(rune)->model, QSTR(53425, "")));
 	}
-	qc::VR_Test_Check(float(QF(t0) && QF(t1)), Str (QSTR(61510, "unlocked physical rune awards second episode and runs target...")));
+	qc::VR_Test_Check(float(QF(t0) && QF(t1)), QSTRS(61510, "unlocked physical rune awards second episode and runs target..."));
 	// VR_Test_VerdictPart("puzzle");
-	qc::VR_Test_VerdictPart(Str (QSTR(61511, "puzzle")));
+	qc::VR_Test_VerdictPart(QSTRS(61511, "puzzle"));
 	// remove(manager);
 	bi::remove (Ent (manager));
 	// };
@@ -322,7 +322,7 @@ void MG1_H_PuzzleOpen ()
 	manager = G->self.ofs ();
 	p = E(G->self)->MG1_H_player.ofs ();
 	// VR_Test_Check(!find(world,classname,"mge2m2_electrode_target"),"all four matched electrode endpoints removed after physical presses");
-	qc::VR_Test_Check(float(QCPP_ENOT(bi::find (G->world, fld::classname, QSTRS(55535, "mge2m2_electrode_target")).ofs ())), Str (QSTR(61512, "all four matched electrode endpoints removed after physical ...")));
+	qc::VR_Test_Check(float(QCPP_ENOT(bi::find (G->world, fld::classname, QSTRS(55535, "mge2m2_electrode_target")).ofs ())), QSTRS(61512, "all four matched electrode endpoints removed after physical ..."));
 	// entity counter = find(world,targetname,"electrode_counter");
 	counter = bi::find (G->world, fld::targetname, QSTRS(61513, "electrode_counter")).ofs ();
 	// VR_Test_Check(!counter || counter.count == 0,"authored delayed relays complete four-input counter");
@@ -331,9 +331,9 @@ void MG1_H_PuzzleOpen ()
 	{
 		t1 = E(counter)->count == 0.0f;
 	}
-	qc::VR_Test_Check(float(t0 || t1), Str (QSTR(61514, "authored delayed relays complete four-input counter")));
+	qc::VR_Test_Check(float(t0 || t1), QSTRS(61514, "authored delayed relays complete four-input counter"));
 	// VR_Test_Check(!find(world,targetname,"electrode_fx_repeater"),"counter cancels authored repeating electrode lightning");
-	qc::VR_Test_Check(float(QCPP_ENOT(bi::find (G->world, fld::targetname, QSTRS(61515, "electrode_fx_repeater")).ofs ())), Str (QSTR(61516, "counter cancels authored repeating electrode lightning")));
+	qc::VR_Test_Check(float(QCPP_ENOT(bi::find (G->world, fld::targetname, QSTRS(61515, "electrode_fx_repeater")).ofs ())), QSTRS(61516, "counter cancels authored repeating electrode lightning"));
 	// entity enemy = nextent(world);
 	enemy = bi::nextent (G->world).ofs ();
 	// while(enemy) {
@@ -383,7 +383,7 @@ void MG1_H_PuzzleOpen ()
 		door = bi::find (Ent (door), fld::targetname, QSTRS(61507, "rune_shell")).ofs ();
 	}
 	// VR_Test_Check(panels == 8,"eight authored rune egg panels retained");
-	qc::VR_Test_Check(float(panels == 8.0f), Str (QSTR(61517, "eight authored rune egg panels retained")));
+	qc::VR_Test_Check(float(panels == 8.0f), QSTRS(61517, "eight authored rune egg panels retained"));
 	// entity button = find(world,classname,"func_button");
 	button = bi::find (G->world, fld::classname, QSTRS(54047, "func_button")).ofs ();
 	// while(button && button.target != "open_rune_shell") button = find(button,classname,"func_button");
@@ -426,11 +426,11 @@ void MG1_H_Puzzle ()
 	caller = G->self.ofs ();
 	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// VR_Test_Begin("mghubtest");
-	qc::VR_Test_Begin(Str (QSTR(61500, "mghubtest")));
+	qc::VR_Test_Begin(QSTRS(61500, "mghubtest"));
 	// entity rune = find(world,classname,"item_sigil");
 	rune = bi::find (G->world, fld::classname, QSTRS(53882, "item_sigil")).ofs ();
 	// VR_Test_Check(rune.MG1_rune_locked,"rune starts locked after authored fixer delay");
-	qc::VR_Test_Check(E(rune)->MG1_rune_locked, Str (QSTR(61521, "rune starts locked after authored fixer delay")));
+	qc::VR_Test_Check(E(rune)->MG1_rune_locked, QSTRS(61521, "rune starts locked after authored fixer delay"));
 	// float flags = serverflags; self = rune; other = p;
 	flags = G->serverflags;
 	G->self = Ent (rune);
@@ -438,7 +438,7 @@ void MG1_H_Puzzle ()
 	// rune.handtouch(); VR_Test_Check(!rune.carry_player && serverflags == flags,"locked physical object cannot be grabbed or collected");
 	QCALLD(E(rune)->handtouch);
 	t1 = G->serverflags == flags;
-	qc::VR_Test_Check(float(float(QCPP_ENOT(E(rune)->carry_player)) && t1), Str (QSTR(61522, "locked physical object cannot be grabbed or collected")));
+	qc::VR_Test_Check(float(float(QCPP_ENOT(E(rune)->carry_player)) && t1), QSTRS(61522, "locked physical object cannot be grabbed or collected"));
 	// MG1_sigil_touch(); VR_Test_Check(serverflags == flags && rune.model != "","locked carry callback cannot bypass puzzle");
 	qc::MG1_sigil_touch();
 	t0 = G->serverflags == flags;
@@ -446,7 +446,7 @@ void MG1_H_Puzzle ()
 	{
 		t1 = QCPP_SNE(E(rune)->model, QSTR(53425, ""));
 	}
-	qc::VR_Test_Check(float(t0 && t1), Str (QSTR(61523, "locked carry callback cannot bypass puzzle")));
+	qc::VR_Test_Check(float(t0 && t1), QSTRS(61523, "locked carry callback cannot bypass puzzle"));
 	// entity b = find(world,classname,"mge2m2_electrode_button"); float buttons = 0;
 	b = bi::find (G->world, fld::classname, QSTRS(56415, "mge2m2_electrode_button")).ofs ();
 	buttons = 0.0f;
@@ -479,13 +479,13 @@ void MG1_H_Puzzle ()
 		{
 			t1 = E(b)->state == G->VR_ATT_DAGGER_;
 		}
-		qc::VR_Test_Check(float(t0 && t1), Str (QSTR(61524, "physical electrode button invokes native once-only effect")));
+		qc::VR_Test_Check(float(t0 && t1), QSTRS(61524, "physical electrode button invokes native once-only effect"));
 		// b = find(b,classname,"mge2m2_electrode_button");
 		b = bi::find (Ent (b), fld::classname, QSTRS(56415, "mge2m2_electrode_button")).ofs ();
 	}
 	// }
 	// VR_Test_Check(buttons == 4,"all four authored electrodes retained");
-	qc::VR_Test_Check(float(buttons == 4.0f), Str (QSTR(61525, "all four authored electrodes retained")));
+	qc::VR_Test_Check(float(buttons == 4.0f), QSTRS(61525, "all four authored electrodes retained"));
 	// b = find(world,classname,"func_button");
 	b = bi::find (G->world, fld::classname, QSTRS(54047, "func_button")).ofs ();
 	// while(b && b.target != "rune_shell_plinth_unlock") b = find(b,classname,"func_button");
@@ -730,7 +730,7 @@ void MG1_H_Presser ()
 	}
 	// entity e = spawn(); e.classname = "mghub_presser"; e.think = MG1_H_PresserThink; e.nextthink = time;
 	e = bi::spawn ().ofs ();
-	Ent (e).set (&qfields::classname, game::Str (QSTR(61536, "mghub_presser")));
+	Ent (e).set (&qfields::classname, QSTRS(61536, "mghub_presser"));
 	Ent (e).set (&qfields::think, G->MG1_H_PresserThink);
 	Ent (e).set (&qfields::nextthink, G->time);
 	// };
@@ -853,11 +853,8 @@ void MG1_H_After ()
 	// void() MG1_H_After = { localcmd(sprintf("exec mghub_after%g.cfg\n", cvar_hget(cvarh_vr_mg_hub_stage))); };
 	F(OFS_PARM0) = G->cvarh_vr_mg_hub_stage;
 	QCPP_BUILTIN(346313, 1, 241); // cvar_hget
-	I(OFS_PARM0) = QSTR(61537, "exec mghub_after%g.cfg\n");
-	F(OFS_PARM1) = F(OFS_RETURN);
-	QCPP_BUILTIN(346316, 2, 65); // sprintf
-	F(OFS_PARM0) = F(OFS_RETURN);
-	QCPP_BUILTIN(346318, 1, 39); // localcmd
+	bi::sprintf (QSTRS(61537, "exec mghub_after%g.cfg\n"), F(OFS_RETURN));
+	bi::localcmd (Str (QI (F(OFS_RETURN))));
 }
 
 // vr_mg_hub_test.qc:194

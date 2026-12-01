@@ -213,11 +213,11 @@ void ViolentDeath (float gibCount)
 		frame.loop ();
 		if (!(gibCount > 0.0f)) break;
 		// AccelerateGib ("progs/gib1.mdl", (-4 * gibCount));
-		qc::AccelerateGib(Str (QSTR(53702, "progs/gib1.mdl")), -4.0f * gibCount);
+		qc::AccelerateGib(QSTRS(53702, "progs/gib1.mdl"), -4.0f * gibCount);
 		// AccelerateGib ("progs/gib2.mdl", (-6 * gibCount));
-		qc::AccelerateGib(Str (QSTR(53703, "progs/gib2.mdl")), -6.0f * gibCount);
+		qc::AccelerateGib(QSTRS(53703, "progs/gib2.mdl"), -6.0f * gibCount);
 		// AccelerateGib ("progs/gib3.mdl", (-8 * gibCount));
-		qc::AccelerateGib(Str (QSTR(53704, "progs/gib3.mdl")), -8.0f * gibCount);
+		qc::AccelerateGib(QSTRS(53704, "progs/gib3.mdl"), -8.0f * gibCount);
 		// gibCount = gibCount - 3;
 		gibCount = gibCount - 3.0f;
 	}

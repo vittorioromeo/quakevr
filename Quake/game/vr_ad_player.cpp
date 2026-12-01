@@ -356,20 +356,15 @@ void AD_ResistTellsPrecache ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_ResistTellsPrecache);
 	// precache_model(ad_SBURST_SMOKE);
-	I(OFS_PARM0) = G->ad_SBURST_SMOKE;
-	QCPP_BUILTIN(620974, 1, 19); // precache_model
+	bi::precache_model (Str (G->ad_SBURST_SMOKE));
 	// precache_model(ad_MODEL_PROJ_SMOKE);
-	I(OFS_PARM0) = G->ad_MODEL_PROJ_SMOKE;
-	QCPP_BUILTIN(620976, 1, 19); // precache_model
+	bi::precache_model (Str (G->ad_MODEL_PROJ_SMOKE));
 	// precache_model(ad_MODEL_PROJ_FLESH);
-	I(OFS_PARM0) = G->ad_MODEL_PROJ_FLESH;
-	QCPP_BUILTIN(620978, 1, 19); // precache_model
+	bi::precache_model (Str (G->ad_MODEL_PROJ_FLESH));
 	// precache_model(ad_MODEL_PROJ_FLESHP);
-	I(OFS_PARM0) = G->ad_MODEL_PROJ_FLESHP;
-	QCPP_BUILTIN(620980, 1, 19); // precache_model
+	bi::precache_model (Str (G->ad_MODEL_PROJ_FLESHP));
 	// precache_sound(ad_SOUND_RESIST_ROCKET);
-	I(OFS_PARM0) = G->ad_SOUND_RESIST_ROCKET;
-	QCPP_BUILTIN(620982, 1, 18); // precache_sound
+	bi::precache_sound (Str (G->ad_SOUND_RESIST_ROCKET));
 	// };
 }
 

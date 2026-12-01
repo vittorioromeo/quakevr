@@ -546,7 +546,7 @@ void VR_RagImpact_Deal (Ent m, Ent xBy, glm::vec3 xAt, float xPiece, float xDama
 		if (wear > 0.0f)
 		{
 			// VR_Limb_WearInto(m, xBy, xPiece, wear, vel, QVR_DECAP_BLUNT, hp, "impact");
-			qc::VR_Limb_WearInto(m, xBy, xPiece, wear, vel, G->AID_PLASMA_, hp, game::Str (QSTR(63939, "impact")));
+			qc::VR_Limb_WearInto(m, xBy, xPiece, wear, vel, G->AID_PLASMA_, hp, QSTRS(63939, "impact"));
 		}
 		// return;
 		return;
@@ -582,7 +582,7 @@ void VR_RagImpact_Deal (Ent m, Ent xBy, glm::vec3 xAt, float xPiece, float xDama
 			// vr_decap_chance = 1000; // (sure: past its health, whatever the pop chances)
 			G->vr_decap_chance = 1000.0f;
 			// vr_decap_why = "its head worn through by impacts";
-			G->vr_decap_why = game::Str (QSTR(63940, "its head worn through by impacts"));
+			G->vr_decap_why = QSTRS(63940, "its head worn through by impacts");
 			// pops = ", its head pops";
 			pops = QSTR(63941, ", its head pops");
 		}
@@ -598,7 +598,7 @@ void VR_RagImpact_Deal (Ent m, Ent xBy, glm::vec3 xAt, float xPiece, float xDama
 			// vr_decap_chance = 1000;
 			G->vr_decap_chance = 1000.0f;
 			// vr_decap_why = "a limb worn through by impacts";
-			G->vr_decap_why = game::Str (QSTR(63942, "a limb worn through by impacts"));
+			G->vr_decap_why = QSTRS(63942, "a limb worn through by impacts");
 			// pops = ", the limb pops";
 			pops = QSTR(63943, ", the limb pops");
 		}
@@ -665,12 +665,12 @@ void VR_RagSmash (Ent m, glm::vec3 xAt, float xSpeed, float xExcess, glm::vec3 x
 		// sound_pitch(m, CHAN_AUTO, "zombie/z_hit.wav", vol, ATTN_NORM, 110 - 22 * t + crandom() * 4);
 		t0 = 110.0f - (22.0f * t);
 		t1 = qc::crandom() * 4.0f;
-		qc::sound_pitch(m, G->cVR_OffHand, game::Str (QSTR(55623, "zombie/z_hit.wav")), vol, G->TRUE_, t0 + t1);
+		qc::sound_pitch(m, G->cVR_OffHand, QSTRS(55623, "zombie/z_hit.wav"), vol, G->TRUE_, t0 + t1);
 		// sound_pitch(m, CHAN_AUTO, "demon/dland2.wav", vol * 0.6, ATTN_NORM, 104 - 14 * t + crandom() * 3);
 		t0 = vol * 0.600000024f;
 		t1 = 104.0f - (14.0f * t);
 		t2 = qc::crandom() * 3.0f;
-		qc::sound_pitch(m, G->cVR_OffHand, game::Str (QSTR(53818, "demon/dland2.wav")), t0, G->TRUE_, t1 + t2);
+		qc::sound_pitch(m, G->cVR_OffHand, QSTRS(53818, "demon/dland2.wav"), t0, G->TRUE_, t1 + t2);
 		// vr_rsmash_sounds = vr_rsmash_sounds + 1;
 		G->vr_rsmash_sounds = G->vr_rsmash_sounds + 1.0f;
 	}
@@ -1337,7 +1337,7 @@ void VR_RagImpact_CrushSound (Ent m, float xPopped, float xSpeed, float xDamage,
 		F(OFS_RETURN) = qbi::max_(xDamage / 40.0f, xShare);
 		vol = qbi::min_(1.0f, qbi::max_(0.699999988f, F(OFS_RETURN)));
 		// sound(m, CHAN_AUTO, "player/udeath.wav", vol, ATTN_NORM);
-		qc::sound(m, G->cVR_OffHand, game::Str (QSTR(53745, "player/udeath.wav")), vol, G->TRUE_);
+		qc::sound(m, G->cVR_OffHand, QSTRS(53745, "player/udeath.wav"), vol, G->TRUE_);
 		// else
 		// float least = cvar_hget(cvarh_vr_ragimpact_crush_speed);
 	}
@@ -1352,9 +1352,9 @@ void VR_RagImpact_CrushSound (Ent m, float xPopped, float xSpeed, float xDamage,
 		// vol = 0.45 + 0.4 * t;
 		vol = 0.449999988f + (0.400000006f * t);
 		// VR_SoundVaried(m, CHAN_AUTO, "fisthit.wav", vol, ATTN_NORM);
-		qc::VR_SoundVaried(m, G->cVR_OffHand, game::Str (QSTR(53746, "fisthit.wav")), vol, G->TRUE_);
+		qc::VR_SoundVaried(m, G->cVR_OffHand, QSTRS(53746, "fisthit.wav"), vol, G->TRUE_);
 		// sound(m, CHAN_AUTO, "demon/dland2.wav", vol * 0.6, ATTN_NORM);
-		qc::sound(m, G->cVR_OffHand, game::Str (QSTR(53818, "demon/dland2.wav")), vol * 0.600000024f, G->TRUE_);
+		qc::sound(m, G->cVR_OffHand, QSTRS(53818, "demon/dland2.wav"), vol * 0.600000024f, G->TRUE_);
 		// if(vr_rimp_test || cvar_hget(cvarh_vr_knockdown_debug))
 	}
 	if (!(G->vr_rimp_test != 0.0f))

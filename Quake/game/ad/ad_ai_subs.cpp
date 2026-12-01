@@ -860,7 +860,7 @@ float ad_FindTarget ()
 			// if (ad_sight_entity.health < 0) self.ad_sighttarget = "";
 			if (E(G->ad_sight_entity)->health < 0.0f)
 			{
-				self.set (&qfields::ad_sighttarget, game::Str (QSTR(53425, "")));
+				self.set (&qfields::ad_sighttarget, QSTRS(53425, ""));
 				// else {
 				// if (self.enemy.ad_classtype == ad_CT_ENEMYTARGET) ad_SUB_switchEnemyTarget();
 			}

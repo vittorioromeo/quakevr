@@ -115,16 +115,13 @@ void VR_FGT_End ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FGT_End);
 	// localcmd("-forward\n");
-	I(OFS_PARM0) = QSTR(60536, "-forward\n");
-	QCPP_BUILTIN(328056, 1, 39); // localcmd
+	bi::localcmd (QSTRS(60536, "-forward\n"));
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict ();
 	// vr_fgt_on = 0;
 	G->vr_fgt_on = 0.0f;
 	// cvar_set("vr_flatgate_test", "0");
-	I(OFS_PARM0) = QSTR(52279, "vr_flatgate_test");
-	I(OFS_PARM1) = QSTR(53525, "0");
-	QCPP_BUILTIN(328061, 2, 49); // cvar_set
+	bi::cvar_set (QSTRS(52279, "vr_flatgate_test"), QSTRS(53525, "0"));
 	// };
 }
 
@@ -307,7 +304,7 @@ void VR_FlatGateTest_Frame ()
 	if (G->vr_fgt_on != ask)
 	{
 		// VR_Test_Begin("flatgate");
-		qc::VR_Test_Begin(game::Str (QSTR(60674, "flatgate")));
+		qc::VR_Test_Begin(QSTRS(60674, "flatgate"));
 		// vr_fgt_on = ask;
 		G->vr_fgt_on = ask;
 		// vr_fgt_case = 0;

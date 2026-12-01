@@ -81,7 +81,7 @@ void MG_TestFinish ()
 	float t1 = F(86274); // (read before written on a path: the VM's slot)
 	float t0;
 	// MG_TestCheck(MG_test_targets == 1, "barrel fires its target once");
-	qc::MG_TestCheck(float(G->MG_test_targets == 1.0f), game::Str (QSTR(61330, "barrel fires its target once")));
+	qc::MG_TestCheck(float(G->MG_test_targets == 1.0f), QSTRS(61330, "barrel fires its target once"));
 	// MG_TestCheck(!MG_test_barrel.MG_test_tag || MG_test_barrel.solid == SOLID_NOT,
 	t0 = !E(G->MG_test_barrel)->MG_test_tag;
 	if (!QI(t0))
@@ -89,9 +89,9 @@ void MG_TestFinish ()
 		t1 = E(G->MG_test_barrel)->solid == G->cVR_OffHand;
 	}
 	// "barrel ceases blocking after its delayed explosion");
-	qc::MG_TestCheck(float(t0 || t1), game::Str (QSTR(61331, "barrel ceases blocking after its delayed explosion")));
+	qc::MG_TestCheck(float(t0 || t1), QSTRS(61331, "barrel ceases blocking after its delayed explosion"));
 	// MG_TestCheck(MG_test_actor.classname == "player", "target retains the attacking player as activator");
-	qc::MG_TestCheck(float(QCPP_SEQ(E(G->MG_test_actor)->classname, QSTR(53483, "player"))), game::Str (QSTR(61332, "target retains the attacking player as activator")));
+	qc::MG_TestCheck(float(QCPP_SEQ(E(G->MG_test_actor)->classname, QSTR(53483, "player"))), QSTRS(61332, "target retains the attacking player as activator"));
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// remove(self);
@@ -158,7 +158,7 @@ void MG_TestFrame ()
 		return;
 	}
 	// VR_Test_Begin("mgworldtest");
-	qc::VR_Test_Begin(game::Str (QSTR(61336, "mgworldtest")));
+	qc::VR_Test_Begin(QSTRS(61336, "mgworldtest"));
 	// MG_test_targets = 0;
 	G->MG_test_targets = 0.0f;
 	// entity e = spawn();
@@ -169,14 +169,14 @@ void MG_TestFrame ()
 	Ent (e).set (&qfields::dest, glm::vec3(0.0f, 0.0f, 64.0f));
 	// MG_TestCheck(fabs((MG_func_bob_GetPositionForAngle(90) * '0 0 1') - 64) < 0.001, "bob uses authored degrees");
 	t0 = qdot(qc::MG_func_bob_GetPositionForAngle(90.0f), glm::vec3(0.0f, 0.0f, 1.0f));
-	qc::MG_TestCheck(float(qbi::fabs(t0 - 64.0f) < 0.00100000005f), game::Str (QSTR(61337, "bob uses authored degrees")));
+	qc::MG_TestCheck(float(qbi::fabs(t0 - 64.0f) < 0.00100000005f), QSTRS(61337, "bob uses authored degrees"));
 	// e.count = 0;
 	Ent (e).set (&qfields::count, 0.0f);
 	// e.dest2 = '32 0 0';
 	Ent (e).set (&qfields::dest2, glm::vec3(32.0f, 0.0f, 0.0f));
 	// MG_TestCheck(fabs((MG_func_bob_GetPositionForAngle(0) * '1 0 0') - 32) < 0.001, "bob cosine second amplitude");
 	t0 = qdot(qc::MG_func_bob_GetPositionForAngle(0.0f), glm::vec3(1.0f, 0.0f, 0.0f));
-	qc::MG_TestCheck(float(qbi::fabs(t0 - 32.0f) < 0.00100000005f), game::Str (QSTR(61341, "bob cosine second amplitude")));
+	qc::MG_TestCheck(float(qbi::fabs(t0 - 32.0f) < 0.00100000005f), QSTRS(61341, "bob cosine second amplitude"));
 	// e.angles = '0 0 -15';
 	Ent (e).set (&qfields::angles, glm::vec3(0.0f, 0.0f, -15.0f));
 	// e.avelocity = '0 90 0';
@@ -189,7 +189,7 @@ void MG_TestFrame ()
 	{
 		t1 = E(e)->angles.z == 345.0f;
 	}
-	qc::MG_TestCheck(float(t0 && t1), game::Str (QSTR(61346, "rotation and negative roll normalization")));
+	qc::MG_TestCheck(float(t0 && t1), QSTRS(61346, "rotation and negative roll normalization"));
 	// e.delay = 1;
 	Ent (e).set (&qfields::delay, 1.0f);
 	// e.distance = 1;
@@ -210,7 +210,7 @@ void MG_TestFrame ()
 	{
 		t1 = E(e)->speed == 1.0f;
 	}
-	qc::MG_TestCheck(float(t0 && t1), game::Str (QSTR(61347, "rotation accelerates on")));
+	qc::MG_TestCheck(float(t0 && t1), QSTRS(61347, "rotation accelerates on"));
 	// MG_rotate_object_continuously_use();
 	qc::MG_rotate_object_continuously_use();
 	// MG_rotate_object_tween_tick(1);
@@ -221,7 +221,7 @@ void MG_TestFrame ()
 	{
 		t1 = !E(e)->MG_registered;
 	}
-	qc::MG_TestCheck(float(t0 && t1), game::Str (QSTR(61348, "rotation decelerates off")));
+	qc::MG_TestCheck(float(t0 && t1), QSTRS(61348, "rotation decelerates off"));
 	// e.style = 0;
 	Ent (e).set (&qfields::style, 0.0f);
 	// e.mins = '-10 0 0';
@@ -236,7 +236,7 @@ void MG_TestFrame ()
 	Ent (p).set (&qfields::origin, glm::vec3(95.0f, 0.0f, 0.0f));
 	// MG_TestCheck(fabs(MG_trigger_fog_transition_touch_get_tween(p) - 0.25) < 0.001,
 	// "fog interpolates translated brush bounds");
-	qc::MG_TestCheck(float(qbi::fabs(qc::MG_trigger_fog_transition_touch_get_tween(Ent (p)) - 0.25f) < 0.00100000005f), game::Str (QSTR(61361, "fog interpolates translated brush bounds")));
+	qc::MG_TestCheck(float(qbi::fabs(qc::MG_trigger_fog_transition_touch_get_tween(Ent (p)) - 0.25f) < 0.00100000005f), QSTRS(61361, "fog interpolates translated brush bounds"));
 	// p.origin = porigin;
 	Ent (p).set (&qfields::origin, porigin);
 	// MG_TestCheck(p.MG_fog_valid && fabs(p.fog_density - fog.fog_density) < 0.001,
@@ -247,7 +247,7 @@ void MG_TestFrame ()
 		t1 = qbi::fabs(E(p)->fog_density - E(fog)->fog_density) < 0.00100000005f;
 	}
 	// "spawnpoint falls back to authored world fog");
-	qc::MG_TestCheck(float(t0 && t1), game::Str (QSTR(61362, "spawnpoint falls back to authored world fog")));
+	qc::MG_TestCheck(float(t0 && t1), QSTRS(61362, "spawnpoint falls back to authored world fog"));
 	// remove(e);
 	bi::remove (Ent (e));
 	// MG_test_barrel = find(world, classname, "func_explode");
@@ -274,7 +274,7 @@ void MG_TestFrame ()
 		// self = hazard;
 		G->self = Ent (hazard);
 		// hazard.classname = "func_hurt";
-		Ent (hazard).set (&qfields::classname, game::Str (QSTR(61364, "func_hurt")));
+		Ent (hazard).set (&qfields::classname, QSTRS(61364, "func_hurt"));
 		// hazard.model = barrel.model;
 		Ent (hazard).set (&qfields::model, E(barrel)->model);
 		// hazard.spawnflags = FUNC_HURT_START_ON;
@@ -284,7 +284,7 @@ void MG_TestFrame ()
 		// entity player = spawn();
 		player = bi::spawn ().ofs ();
 		// player.classname = "player";
-		Ent (player).set (&qfields::classname, game::Str (QSTR(53483, "player")));
+		Ent (player).set (&qfields::classname, QSTRS(53483, "player"));
 		// player.ishuman = TRUE;
 		Ent (player).set (&qfields::ishuman, G->TRUE_);
 		// player.flags = FL_CLIENT;
@@ -306,7 +306,7 @@ void MG_TestFrame ()
 		// dprint(sprintf("mgworldtest: hazard health %.2f dmg %.2f next %.2f time %.2f\n", player.health, hazard.dmg, hazard.attack_finished, time));
 		bi::dprint (bi::sprintf (QSTRS(61365, "mgworldtest: hazard health %.2f dmg %.2f next %.2f time %.2f..."), E(player)->health, E(hazard)->dmg, E(hazard)->attack_finished, G->time));
 		// MG_TestCheck(player.health == 90, "hazard damages tracked main hand outside body");
-		qc::MG_TestCheck(float(E(player)->health == 90.0f), game::Str (QSTR(61366, "hazard damages tracked main hand outside body")));
+		qc::MG_TestCheck(float(E(player)->health == 90.0f), QSTRS(61366, "hazard damages tracked main hand outside body"));
 		// hazard.attack_finished = 0;
 		Ent (hazard).set (&qfields::attack_finished, 0.0f);
 		// player.offhandpos = player.handpos;
@@ -318,7 +318,7 @@ void MG_TestFrame ()
 		// dprint(sprintf("mgworldtest: hazard health %.2f dmg %.2f next %.2f time %.2f\n", player.health, hazard.dmg, hazard.attack_finished, time));
 		bi::dprint (bi::sprintf (QSTRS(61365, "mgworldtest: hazard health %.2f dmg %.2f next %.2f time %.2f..."), E(player)->health, E(hazard)->dmg, E(hazard)->attack_finished, G->time));
 		// MG_TestCheck(player.health == 80, "hazard damages tracked off hand outside body");
-		qc::MG_TestCheck(float(E(player)->health == 80.0f), game::Str (QSTR(61367, "hazard damages tracked off hand outside body")));
+		qc::MG_TestCheck(float(E(player)->health == 80.0f), QSTRS(61367, "hazard damages tracked off hand outside body"));
 		// hazard.attack_finished = 0;
 		Ent (hazard).set (&qfields::attack_finished, 0.0f);
 		// player.offhandpos = p.origin;
@@ -328,7 +328,7 @@ void MG_TestFrame ()
 		// dprint(sprintf("mgworldtest: hazard health %.2f dmg %.2f next %.2f time %.2f\n", player.health, hazard.dmg, hazard.attack_finished, time));
 		bi::dprint (bi::sprintf (QSTRS(61365, "mgworldtest: hazard health %.2f dmg %.2f next %.2f time %.2f..."), E(player)->health, E(hazard)->dmg, E(hazard)->attack_finished, G->time));
 		// MG_TestCheck(player.health == 80, "hazard spares hands outside its brush hull");
-		qc::MG_TestCheck(float(E(player)->health == 80.0f), game::Str (QSTR(61368, "hazard spares hands outside its brush hull")));
+		qc::MG_TestCheck(float(E(player)->health == 80.0f), QSTRS(61368, "hazard spares hands outside its brush hull"));
 		// other = player;
 		G->other = Ent (player);
 		// MG_func_hurt_touch();
@@ -336,13 +336,13 @@ void MG_TestFrame ()
 		// dprint(sprintf("mgworldtest: hazard health %.2f dmg %.2f next %.2f time %.2f\n", player.health, hazard.dmg, hazard.attack_finished, time));
 		bi::dprint (bi::sprintf (QSTRS(61365, "mgworldtest: hazard health %.2f dmg %.2f next %.2f time %.2f..."), E(player)->health, E(hazard)->dmg, E(hazard)->attack_finished, G->time));
 		// MG_TestCheck(player.health == 70, "authored body touch damages once");
-		qc::MG_TestCheck(float(E(player)->health == 70.0f), game::Str (QSTR(61369, "authored body touch damages once")));
+		qc::MG_TestCheck(float(E(player)->health == 70.0f), QSTRS(61369, "authored body touch damages once"));
 		// MG_func_hurt_touch();
 		qc::MG_func_hurt_touch();
 		// dprint(sprintf("mgworldtest: hazard health %.2f dmg %.2f next %.2f time %.2f\n", player.health, hazard.dmg, hazard.attack_finished, time));
 		bi::dprint (bi::sprintf (QSTRS(61365, "mgworldtest: hazard health %.2f dmg %.2f next %.2f time %.2f..."), E(player)->health, E(hazard)->dmg, E(hazard)->attack_finished, G->time));
 		// MG_TestCheck(player.health == 70, "hand and body share authored damage cooldown");
-		qc::MG_TestCheck(float(E(player)->health == 70.0f), game::Str (QSTR(61370, "hand and body share authored damage cooldown")));
+		qc::MG_TestCheck(float(E(player)->health == 70.0f), QSTRS(61370, "hand and body share authored damage cooldown"));
 		// MG_func_hurt_use();
 		qc::MG_func_hurt_use();
 		// hazard.attack_finished = 0;
@@ -352,7 +352,7 @@ void MG_TestFrame ()
 		// dprint(sprintf("mgworldtest: hazard health %.2f dmg %.2f next %.2f time %.2f\n", player.health, hazard.dmg, hazard.attack_finished, time));
 		bi::dprint (bi::sprintf (QSTRS(61365, "mgworldtest: hazard health %.2f dmg %.2f next %.2f time %.2f..."), E(player)->health, E(hazard)->dmg, E(hazard)->attack_finished, G->time));
 		// MG_TestCheck(player.health == 70, "toggled hazard off stops damage");
-		qc::MG_TestCheck(float(E(player)->health == 70.0f), game::Str (QSTR(61371, "toggled hazard off stops damage")));
+		qc::MG_TestCheck(float(E(player)->health == 70.0f), QSTRS(61371, "toggled hazard off stops damage"));
 		// remove(player);
 		bi::remove (Ent (player));
 		// remove(hazard);
@@ -362,7 +362,7 @@ void MG_TestFrame ()
 		// entity receiver = spawn();
 		receiver = bi::spawn ().ofs ();
 		// receiver.targetname = "MG_world_test_receiver";
-		Ent (receiver).set (&qfields::targetname, game::Str (QSTR(61372, "MG_world_test_receiver")));
+		Ent (receiver).set (&qfields::targetname, QSTRS(61372, "MG_world_test_receiver"));
 		// receiver.use = MG_TestTarget;
 		Ent (receiver).set (&qfields::use, G->MG_TestTarget);
 		// MG_test_barrel.MG_test_tag = 1;
@@ -371,11 +371,11 @@ void MG_TestFrame ()
 		t1 = QF(QCPP_ADDRESS(G->MG_test_barrel, fld::target, 344224));
 		QCPP_STOREP(QI(t1), E(receiver)->targetname);
 		// MG_test_barrel.killtarget = "";
-		G->MG_test_barrel.set (&qfields::killtarget, game::Str (QSTR(53425, "")));
+		G->MG_test_barrel.set (&qfields::killtarget, QSTRS(53425, ""));
 		// MG_test_blood = vr_blood_sent;
 		G->MG_test_blood = G->vr_blood_sent;
 		// MG_TestCheck(VR_Hit_Metal(MG_test_barrel), "breakable brush follows VR metal impact path");
-		qc::MG_TestCheck(qc::VR_Hit_Metal(G->MG_test_barrel), game::Str (QSTR(61373, "breakable brush follows VR metal impact path")));
+		qc::MG_TestCheck(qc::VR_Hit_Metal(G->MG_test_barrel), QSTRS(61373, "breakable brush follows VR metal impact path"));
 		// entity projectile = spawn();
 		projectile = bi::spawn ().ofs ();
 		// self = projectile;
@@ -387,7 +387,7 @@ void MG_TestFrame ()
 		// spawn_touchblood(10);
 		qc::spawn_touchblood(10.0f);
 		// MG_TestCheck(vr_blood_sent == MG_test_blood, "brush impact emits no blood");
-		qc::MG_TestCheck(float(G->vr_blood_sent == G->MG_test_blood), game::Str (QSTR(61374, "brush impact emits no blood")));
+		qc::MG_TestCheck(float(G->vr_blood_sent == G->MG_test_blood), QSTRS(61374, "brush impact emits no blood"));
 		// remove(projectile);
 		bi::remove (Ent (projectile));
 		// self = p;
@@ -401,7 +401,7 @@ void MG_TestFrame ()
 			t1 = E(G->MG_test_barrel)->nextthink > E(G->MG_test_barrel)->ltime;
 		}
 		// "barrel starts delayed detonation");
-		qc::MG_TestCheck(float(t0 && t1), game::Str (QSTR(61375, "barrel starts delayed detonation")));
+		qc::MG_TestCheck(float(t0 && t1), QSTRS(61375, "barrel starts delayed detonation"));
 		// e = spawn();
 		e = bi::spawn ().ofs ();
 		// e.think = MG_TestFinish;

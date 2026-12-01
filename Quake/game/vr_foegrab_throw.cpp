@@ -393,14 +393,14 @@ float VR_FoeGrab_BreakFree (Ent m, float xDist, float xSound)
 	if (QI(t0))
 	{
 		// VR_Hand_Release(self, cVR_OffHand, "throw");
-		qc::VR_Hand_Release(G->self, G->cVR_OffHand, Str (QSTR(54258, "throw")));
+		qc::VR_Hand_Release(G->self, G->cVR_OffHand, QSTRS(54258, "throw"));
 	}
 	// if(VR_Carry_Held(self, cVR_MainHand) == m)
 	t0 = qc::VR_Carry_Held(G->self, G->TRUE_) == m.ofs ();
 	if (QI(t0))
 	{
 		// VR_Hand_Release(self, cVR_MainHand, "throw");
-		qc::VR_Hand_Release(G->self, G->TRUE_, Str (QSTR(54258, "throw")));
+		qc::VR_Hand_Release(G->self, G->TRUE_, QSTRS(54258, "throw"));
 	}
 	// VR_EnemyShove_Push(self, self.origin - m.origin, xDist);
 	qc::VR_EnemyShove_Push(G->self, E(G->self)->origin - E(m)->origin, xDist);
@@ -408,7 +408,7 @@ float VR_FoeGrab_BreakFree (Ent m, float xDist, float xSound)
 	if (xSound != 0.0f)
 	{
 		// sound(self, CHAN_AUTO, "vr/shove.wav", 1, ATTN_NORM); // (the shove's)
-		qc::sound(G->self, G->cVR_OffHand, Str (QSTR(54567, "vr/shove.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->cVR_OffHand, QSTRS(54567, "vr/shove.wav"), 1.0f, G->TRUE_);
 		// dprint("foegrab: break free plays vr/shove.wav\n");
 		bi::dprint (QSTRS(63921, "foegrab: break free plays vr/shove.wav\n"));
 	}
@@ -477,14 +477,14 @@ void VR_FoeGrab_Crack (Ent m, float xVolume)
 	// float hands = min(1, 0.7 * xVolume);
 	hands = qbi::min_(1.0f, 0.699999988f * xVolume);
 	// sound(self, VRGetHandChannel(cVR_OffHand), "vr/necksnap.wav", hands, ATTN_NORM);
-	qc::sound(G->self, 9.0f, Str (QSTR(61159, "vr/necksnap.wav")), hands, G->TRUE_);
+	qc::sound(G->self, 9.0f, QSTRS(61159, "vr/necksnap.wav"), hands, G->TRUE_);
 	// sound(self, VRGetHandChannel(cVR_MainHand), "vr/necksnap.wav", hands, ATTN_NORM);
-	qc::sound(G->self, 8.0f, Str (QSTR(61159, "vr/necksnap.wav")), hands, G->TRUE_);
+	qc::sound(G->self, 8.0f, QSTRS(61159, "vr/necksnap.wav"), hands, G->TRUE_);
 	// if(m != world)
 	if (m != G->world)
 	{
 		// sound(m, CHAN_VOICE, "vr/necksnap.wav", min(1, xVolume), ATTN_NORM);
-		qc::sound(m, G->VR_ATT_DAGGER_, Str (QSTR(61159, "vr/necksnap.wav")), qbi::min_(1.0f, xVolume), G->TRUE_);
+		qc::sound(m, G->VR_ATT_DAGGER_, QSTRS(61159, "vr/necksnap.wav"), qbi::min_(1.0f, xVolume), G->TRUE_);
 	}
 	// };
 }

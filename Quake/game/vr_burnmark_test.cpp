@@ -164,7 +164,7 @@ void VR_BurnMark_TestFrame ()
 			// vr_bmt_caster = spawn();
 			G->vr_bmt_caster = Ent (bi::spawn ().ofs ());
 			// vr_bmt_caster.classname = "monster_shambler";
-			G->vr_bmt_caster.set (&qfields::classname, game::Str (QSTR(53630, "monster_shambler")));
+			G->vr_bmt_caster.set (&qfields::classname, QSTRS(53630, "monster_shambler"));
 			// vr_bmt_caster.flags = FL_MONSTER;
 			G->vr_bmt_caster.set (&qfields::flags, G->FL_MONSTER_);
 			// setorigin(vr_bmt_caster, VR_BMT_EYE - '0 0 40');

@@ -302,11 +302,11 @@ void ad_trap_sawbladey ()
 		if (self->sounds == 1.0f)
 		{
 			// self.noise = ("traps/sawblade_off.wav");
-			self.set (&qfields::noise, game::Str (QSTR(68655, "traps/sawblade_off.wav")));
+			self.set (&qfields::noise, QSTRS(68655, "traps/sawblade_off.wav"));
 			// self.noise1 = ("traps/sawblade_on.wav");
-			self.set (&qfields::noise1, game::Str (QSTR(68656, "traps/sawblade_on.wav")));
+			self.set (&qfields::noise1, QSTRS(68656, "traps/sawblade_on.wav"));
 			// self.noise2 = ("traps/sawstrike1.wav"); // lunaran
-			self.set (&qfields::noise2, game::Str (QSTR(68657, "traps/sawstrike1.wav")));
+			self.set (&qfields::noise2, QSTRS(68657, "traps/sawstrike1.wav"));
 			// else if (self.sounds == 5) {
 		}
 		else if (self->sounds == 5.0f)
@@ -335,7 +335,7 @@ void ad_trap_sawbladey ()
 		bi::precache_sound (self->noise2);
 	}
 	// self.mdl = "progs/trap_sawblade.mdl";
-	self.set (&qfields::mdl, game::Str (QSTR(68658, "progs/trap_sawblade.mdl")));
+	self.set (&qfields::mdl, QSTRS(68658, "progs/trap_sawblade.mdl"));
 	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);
 	// self.ad_classtype = ad_CT_SAWBLADE;

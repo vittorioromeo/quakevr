@@ -212,7 +212,7 @@ void boss_rise1 ()
 	// void() boss_rise1    =[    $rise1, boss_rise2 ] {
 	QCPP_STATE(0.0f, G->boss_rise2);
 	// sound(self, CHAN_WEAPON, "boss1/out1.wav", 1, ATTN_NORM);
-	qc::sound (G->self, G->TRUE_, game::Str (QSTR(61922, "boss1/out1.wav")), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->TRUE_, QSTRS(61922, "boss1/out1.wav"), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -224,7 +224,7 @@ void boss_rise2 ()
 	// void() boss_rise2    =[    $rise2, boss_rise3 ] {
 	QCPP_STATE(1.0f, G->boss_rise3);
 	// sound(self, CHAN_VOICE, "boss1/sight1.wav", 1, ATTN_NORM);
-	qc::sound (G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(61923, "boss1/sight1.wav")), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->VR_ATT_DAGGER_, QSTRS(61923, "boss1/sight1.wav"), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -1181,7 +1181,7 @@ void boss_death1 ()
 	// void() boss_death1 = [$death1, boss_death2] {
 	QCPP_STATE(48.0f, G->boss_death2);
 	// sound(self, CHAN_VOICE, "boss1/death.wav", 1, ATTN_NORM);
-	qc::sound (G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(61930, "boss1/death.wav")), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->VR_ATT_DAGGER_, QSTRS(61930, "boss1/death.wav"), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -1257,7 +1257,7 @@ void boss_death9 ()
 	// void() boss_death9 = [$death9, boss_death10]
 	QCPP_STATE(56.0f, G->boss_death10);
 	// sound(self, CHAN_BODY, "boss1/out1.wav", 1, ATTN_NORM);
-	qc::sound (G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, game::Str (QSTR(61922, "boss1/out1.wav")), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(61922, "boss1/out1.wav"), 1.0f, G->TRUE_);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_LAVASPLASH);
@@ -1283,8 +1283,7 @@ void boss_death10 ()
 	// SUB_UseTargets();
 	qc::SUB_UseTargets ();
 	// remove(self);
-	I(OFS_PARM0) = G->self.ofs ();
-	QCPP_BUILTIN(354432, 1, 14); // remove
+	bi::remove (G->self);
 	// };
 }
 
@@ -1388,7 +1387,7 @@ void boss_missile (float r, glm::vec3 p)
 	// newmis.touch = T_MissileTouch; // rocket explosion
 	Ent (newmis).set (&qfields::touch, G->T_MissileTouch);
 	// sound(self, CHAN_WEAPON, "boss1/throw.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, game::Str (QSTR(61934, "boss1/throw.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(61934, "boss1/throw.wav"), 1.0f, G->TRUE_);
 	// if(self.enemy.health <= 0)
 	if (E(self->enemy)->health <= 0.0f)
 	{
@@ -1594,7 +1593,7 @@ void lightning_use ()
 	// lightning_end = time + 2;
 	G->lightning_end = G->time + 2.0f;
 	// sound(self, CHAN_VOICE, "misc/power.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55499, "misc/power.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55499, "misc/power.wav"), 1.0f, G->TRUE_);
 	// lightning_fire();
 	qc::lightning_fire();
 	// self = find(world, classname, "monster_boss");
@@ -1611,7 +1610,7 @@ void lightning_use ()
 	if (E(G->le1)->state == G->cVR_OffHand && E(G->self)->health > 0.0f)
 	{
 		// sound(self, CHAN_VOICE, "boss1/pain.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(61941, "boss1/pain.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(61941, "boss1/pain.wav"), 1.0f, G->TRUE_);
 		// self.health = self.health - 1;
 		game::self ().set (&qfields::health, E(G->self)->health - 1.0f);
 		// if(self.health >= 2)

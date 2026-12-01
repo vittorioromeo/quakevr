@@ -235,7 +235,7 @@ void cu_army_walk1 ()
 	if (t0)
 	{
 		// sound (self, cu_CHAN_VOICE, "soldier/idle.wav", 1, cu_ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55583, "soldier/idle.wav")), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55583, "soldier/idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// cu_ai_walk(1);}
 	qc::cu_ai_walk(1.0f);
@@ -482,7 +482,7 @@ void cu_army_run1 ()
 	if (qbi::random() < 0.200000003f && G->time > E(G->self)->cu_show_hostile)
 	{
 		// sound (self, cu_CHAN_VOICE, "soldier/idle.wav", 1, cu_ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55583, "soldier/idle.wav")), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55583, "soldier/idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// cu_ai_run(11);}
 	qc::cu_ai_run(11.0f);
@@ -991,7 +991,7 @@ void cu_army_pain (Ent, float)
 		// cu_army_pain1 ();
 		qc::cu_army_pain1();
 		// sound (self, cu_CHAN_VOICE, "soldier/pain1.wav", 1, cu_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55584, "soldier/pain1.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55584, "soldier/pain1.wav"), 1.0f, G->TRUE_);
 		// }
 		return;
 	}
@@ -1003,7 +1003,7 @@ void cu_army_pain (Ent, float)
 		// cu_army_painb1 ();
 		qc::cu_army_painb1();
 		// sound (self, cu_CHAN_VOICE, "soldier/pain2.wav", 1, cu_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55585, "soldier/pain2.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55585, "soldier/pain2.wav"), 1.0f, G->TRUE_);
 		// }
 		return;
 	}
@@ -1012,7 +1012,7 @@ void cu_army_pain (Ent, float)
 	// cu_army_painc1 ();
 	qc::cu_army_painc1();
 	// sound (self, cu_CHAN_VOICE, "soldier/pain2.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55585, "soldier/pain2.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55585, "soldier/pain2.wav"), 1.0f, G->TRUE_);
 	// }
 }
 
@@ -1040,7 +1040,7 @@ void cu_army_fire ()
 	// self.effects = self.effects | cu_EF_MUZZLEFLASH;
 	game::self ().set (&qfields::effects, (float)((int)E(G->self)->effects | (int)G->VR_ATT_DAGGER_));
 	// sound (self, cu_CHAN_WEAPON, "soldier/sattck1.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, game::Str (QSTR(55586, "soldier/sattck1.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(55586, "soldier/sattck1.wav"), 1.0f, G->TRUE_);
 	// cu_dir = normalize (self.dest);
 	cu_dir = qbi::normalize(E(G->self)->dest);
 	// cu_ClearMultiDamage ();
@@ -1332,7 +1332,7 @@ void cu_army_die ()
 	if (self->health < -35.0f)
 	{
 		// cu_Gib("progs/h_guard.mdl", self.health);
-		qc::cu_Gib(game::Str (QSTR(53705, "progs/h_guard.mdl")), self->health);
+		qc::cu_Gib(QSTRS(53705, "progs/h_guard.mdl"), self->health);
 		// self.ammo_shells = 5;
 		self.set (&qfields::ammo_shells, 5.0f);
 		// cu_DropBackpack();
@@ -1341,7 +1341,7 @@ void cu_army_die ()
 		return;
 	}
 	// sound (self, cu_CHAN_VOICE, "soldier/death1.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55582, "soldier/death1.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55582, "soldier/death1.wav"), 1.0f, G->TRUE_);
 	// if (random() < 0.5)
 	t0 = qbi::random() < 0.5f;
 	if (QI(t0))
@@ -1362,7 +1362,7 @@ void cu_monster_army_spawn ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_army_spawn);
 	// self.classname = "monster_army";
-	game::self ().set (&qfields::classname, game::Str (QSTR(53651, "monster_army")));
+	game::self ().set (&qfields::classname, QSTRS(53651, "monster_army"));
 	// self.solid = cu_SOLID_SLIDEBOX;
 	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// setmodel (self, "progs/soldier.mdl");
@@ -1389,7 +1389,7 @@ void cu_monster_army_spawn ()
 	if (QCPP_SEQ(E(G->self)->deathtype, G->cu_string_null))
 	{
 		// self.deathtype = "was shot by a Grunt";
-		game::self ().set (&qfields::deathtype, game::Str (QSTR(76056, "was shot by a Grunt")));
+		game::self ().set (&qfields::deathtype, QSTRS(76056, "was shot by a Grunt"));
 	}
 	// cu_walkmonster_start ();
 	qc::cu_walkmonster_start();

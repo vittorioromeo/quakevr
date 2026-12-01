@@ -648,7 +648,7 @@ void VR_Tooth_Touch ()
 		if (QI(t0))
 		{
 			// sound(self, CHAN_AUTO, "weapons/tink1.wav", 0.25, ATTN_STATIC);
-			qc::sound(G->self, G->cVR_OffHand, game::Str (QSTR(54603, "weapons/tink1.wav")), 0.25f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::sound(G->self, G->cVR_OffHand, QSTRS(54603, "weapons/tink1.wav"), 0.25f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		}
 		// return;
 		return;

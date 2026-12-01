@@ -550,7 +550,7 @@ void bot_handle_ai ()
 		if (!QI(t1))
 		{
 			// newt = FindThing("door"); // this is likely the door responsible (crossfingers)
-			newt = qc::FindThing(game::Str (QSTR(55536, "door")));
+			newt = qc::FindThing(QSTRS(55536, "door"));
 			// self = b_temp3;
 			G->self = G->b_temp3;
 			// if(self.b_aiflags & AI_DOOR_NO_OPEN)
@@ -720,7 +720,7 @@ void bot_handle_ai ()
 	if ((float)((int)E(G->self)->b_aiflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_) != 0.0f)
 	{
 		// newt = FindThing("plat");
-		newt = qc::FindThing(game::Str (QSTR(56292, "plat")));
+		newt = qc::FindThing(QSTRS(56292, "plat"));
 		// if(newt.state != 1)
 		if (E(newt)->state != 1.0f)
 		{
@@ -847,7 +847,7 @@ void bot_path ()
 		if (t0)
 		{
 			// tele = FindThing("trigger_teleport"); // this is probbly the teleport responsible
-			tele = qc::FindThing(game::Str (QSTR(53551, "trigger_teleport")));
+			tele = qc::FindThing(QSTRS(53551, "trigger_teleport"));
 			// target_add(tele);
 			qc::target_add(Ent (tele));
 		}
@@ -1286,7 +1286,7 @@ s433516:
 		if (isThrownWeapon && t0)
 		{
 			// sound(self, VRGetGunChannel(cVR_MainHand), "forcegrab.wav", 0.75, ATTN_NORM);
-			qc::sound(G->self, 1.0f, game::Str (QSTR(54190, "forcegrab.wav")), 0.75f, G->TRUE_);
+			qc::sound(G->self, 1.0f, QSTRS(54190, "forcegrab.wav"), 0.75f, G->TRUE_);
 			// &self.weapon, &self.weaponflags);
 			t0 = QF(QCPP_ADDRESS(G->self, fld::weapon, 433554));
 			t1 = QF(QCPP_ADDRESS(G->self, fld::weaponflags, 433555));

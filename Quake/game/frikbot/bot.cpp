@@ -566,7 +566,7 @@ s428145:
 		if (QCPP_SEQ(E(E(G->self)->enemy)->classname, QSTR(63997, "botcam"))) goto s428145;
 	}
 	// self.classname = "botcam";
-	game::self ().set (&qfields::classname, game::Str (QSTR(63997, "botcam")));
+	game::self ().set (&qfields::classname, QSTRS(63997, "botcam"));
 	// self.solid = SOLID_NOT;
 	game::self ().set (&qfields::solid, 0.0f);
 	// self.movetype = MOVETYPE_NONE;
@@ -577,7 +577,7 @@ s428145:
 	if (!E(G->self)->enemy)
 	{
 		// sprint(self, "No one left to track!\n");
-		qc::sprint(G->self, Str (QSTR(63998, "No one left to track!\n")));
+		qc::sprint(G->self, QSTRS(63998, "No one left to track!\n"));
 		// msg_entity = self;
 		G->msg_entity = G->self;
 		// WriteByte(MSG_ONE,5);
@@ -598,11 +598,11 @@ s428145:
 		Ent (E(G->self)->enemy).set (&qfields::dmg_save, 0.0f);
 	}
 	// sprint(self, "Now tracking ");
-	qc::sprint(G->self, Str (QSTR(63999, "Now tracking ")));
+	qc::sprint(G->self, QSTRS(63999, "Now tracking "));
 	// sprint(self, self.enemy.netname);
 	qc::sprint(G->self, Str (QI(E(E(G->self)->enemy)->netname.bits ())));
 	// sprint(self, "\n");
-	qc::sprint(G->self, Str (QSTR(53510, "\n")));
+	qc::sprint(G->self, QSTRS(53510, "\n"));
 	// };
 }
 
@@ -1001,7 +1001,7 @@ void BotInit ()
 		// ent.phys_obj = phys_head;
 		Ent (ent).set (&qfields::phys_obj, G->phys_head);
 		// phys_head.classname = "phys_obj";
-		G->phys_head.set (&qfields::classname, game::Str (QSTR(64000, "phys_obj")));
+		G->phys_head.set (&qfields::classname, QSTRS(64000, "phys_obj"));
 		// phys_head.owner = ent;
 		G->phys_head.set (&qfields::owner, Ent (ent));
 		// numents = numents + 1;
@@ -1458,9 +1458,9 @@ void BotDisconnect (Ent bot)
 		game::self ().set (&qfields::frags, 0.0f);
 		game::self ().set (&qfields::b_frags, 0.0f);
 		// self.netname = "";
-		game::self ().set (&qfields::netname, game::Str (QSTR(53425, "")));
+		game::self ().set (&qfields::netname, QSTRS(53425, ""));
 		// self.classname = "";
-		game::self ().set (&qfields::classname, game::Str (QSTR(53425, "")));
+		game::self ().set (&qfields::classname, QSTRS(53425, ""));
 		// self.health = 0;
 		game::self ().set (&qfields::health, 0.0f);
 		// VR_ItemUtil_EntClearItems(self);
@@ -1468,7 +1468,7 @@ void BotDisconnect (Ent bot)
 		// self.armorvalue = 0;
 		game::self ().set (&qfields::armorvalue, 0.0f);
 		// self.weaponmodel = "";
-		game::self ().set (&qfields::weaponmodel, game::Str (QSTR(53425, "")));
+		game::self ().set (&qfields::weaponmodel, QSTRS(53425, ""));
 		// self.b_pants = 0;
 		game::self ().set (&qfields::b_pants, 0.0f);
 		// self.b_shirt = 0;

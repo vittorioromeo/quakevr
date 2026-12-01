@@ -168,19 +168,19 @@ void monster_ogre_marksman ()
 	t0 = !honeyMap;
 	if (!QI(t0))
 	{
-		t1 = !qc::VR_Has(game::Str (QSTR(62847, "progs/mogre.mdl")));
+		t1 = !qc::VR_Has(QSTRS(62847, "progs/mogre.mdl"));
 	}
-	if ((t0 || t1) || !qc::VR_Has(game::Str (QSTR(62848, "progs/s_light2.spr"))))
+	if ((t0 || t1) || !qc::VR_Has(QSTRS(62848, "progs/s_light2.spr")))
 	{
 		// self.wad = "progs/ogre.mdl";
-		self.set (&qfields::wad, game::Str (QSTR(55360, "progs/ogre.mdl")));
+		self.set (&qfields::wad, QSTRS(55360, "progs/ogre.mdl"));
 		// monster_ogre_real();
 		qc::monster_ogre_real();
 		// return;
 		return;
 	}
 	// self.wad = "progs/mogre.mdl";
-	self.set (&qfields::wad, game::Str (QSTR(62847, "progs/mogre.mdl")));
+	self.set (&qfields::wad, QSTRS(62847, "progs/mogre.mdl"));
 	// precache_model("progs/s_light2.spr");
 	bi::precache_model (QSTRS(62848, "progs/s_light2.spr"));
 	// monster_ogre_real();

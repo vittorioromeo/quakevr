@@ -352,7 +352,7 @@ void VR_NPT_Target (float xDist)
 	// entity t = spawn();
 	t = bi::spawn ().ofs ();
 	// t.classname = "np_target";
-	Ent (t).set (&qfields::classname, game::Str (QSTR(75281, "np_target")));
+	Ent (t).set (&qfields::classname, QSTRS(75281, "np_target"));
 	// t.solid = SOLID_BBOX;
 	Ent (t).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// t.movetype = MOVETYPE_NONE;
@@ -527,27 +527,17 @@ void VR_NPA_End ()
 	// VR_NPT_Trigger(0);
 	qc::VR_NPT_Trigger (0.0f);
 	// localcmd("-offhandattack\n");
-	I(OFS_PARM0) = QSTR(59965, "-offhandattack\n");
-	QCPP_BUILTIN(770393, 1, 39); // localcmd
+	bi::localcmd (QSTRS(59965, "-offhandattack\n"));
 	// if(vr_np_target) { remove(vr_np_target); vr_np_target = world; }
 	if (G->vr_np_target)
 	{
-		I(OFS_PARM0) = G->vr_np_target.ofs ();
-		QCPP_BUILTIN(770396, 1, 14); // remove
+		bi::remove (G->vr_np_target);
 		G->vr_np_target = G->world;
 	}
 	// cvar_set("vr_nailpistol_spread", ftos(vr_npa_spread));
-	F(OFS_PARM0) = G->vr_npa_spread;
-	QCPP_BUILTIN(770399, 1, 23); // ftos
-	I(OFS_PARM0) = QSTR(52709, "vr_nailpistol_spread");
-	F(OFS_PARM1) = F(OFS_RETURN);
-	QCPP_BUILTIN(770402, 2, 49); // cvar_set
+	bi::cvar_set (QSTRS(52709, "vr_nailpistol_spread"), Str (QI (bi::ftos (G->vr_npa_spread).bits ())));
 	// cvar_set("vr_weapon_grip_mode", ftos(vr_npa_grip));
-	F(OFS_PARM0) = G->vr_npa_grip;
-	QCPP_BUILTIN(770404, 1, 23); // ftos
-	I(OFS_PARM0) = QSTR(53387, "vr_weapon_grip_mode");
-	F(OFS_PARM1) = F(OFS_RETURN);
-	QCPP_BUILTIN(770407, 2, 49); // cvar_set
+	bi::cvar_set (QSTRS(53387, "vr_weapon_grip_mode"), Str (QI (bi::ftos (G->vr_npa_grip).bits ())));
 	// VR_NPT_Freeze(FALSE);
 	qc::VR_NPT_Freeze (G->cVR_OffHand);
 	// VR_Test_Verdict();
@@ -1052,7 +1042,7 @@ void VR_NailPistol_TestFrame ()
 			QCPP_LEAVE(); return;
 		}
 		// VR_Test_Begin("nphaste");
-		qc::VR_Test_Begin(Str (QSTR(75297, "nphaste")));
+		qc::VR_Test_Begin(QSTRS(75297, "nphaste"));
 		// vr_nph_grip = cvar_hget(cvarh_vr_weapon_grip_mode);
 		G->vr_nph_grip = qbi::cvar_hget(G->cvarh_vr_weapon_grip_mode);
 		// cvar_set("vr_weapon_grip_mode", "1");
@@ -1107,7 +1097,7 @@ void VR_NailPistol_TestFrame ()
 		// self = os5;
 		G->self = Ent (os5);
 		// VR_Test_Begin("npaim");
-		qc::VR_Test_Begin(Str (QSTR(75299, "npaim")));
+		qc::VR_Test_Begin(QSTRS(75299, "npaim"));
 		// vr_npa_spread = cvar_hget(cvarh_vr_nailpistol_spread);
 		G->vr_npa_spread = qbi::cvar_hget(G->cvarh_vr_nailpistol_spread);
 		// vr_npa_grip = cvar_hget(cvarh_vr_weapon_grip_mode);
@@ -1226,7 +1216,7 @@ void VR_NailPistol_TestFrame ()
 			QCPP_LEAVE(); return;
 		}
 		// VR_Test_Begin("nptest");
-		qc::VR_Test_Begin(Str (QSTR(75304, "nptest")));
+		qc::VR_Test_Begin(QSTRS(75304, "nptest"));
 		// vr_npt_mode = cvar_hget(cvarh_vr_reload_mode_npistol);
 		G->vr_npt_mode = qbi::cvar_hget(G->cvarh_vr_reload_mode_npistol);
 		// vr_npt_delay = cvar_hget(cvarh_vr_nailpistol_slide_delay);
@@ -1544,7 +1534,7 @@ void VR_NailPistol_TestFrame ()
 	else if (s == 5.0f)
 	{
 		// entity m = VR_Reload_Eject(p, cVR_MainHand, '0 0 0', -1, "nptest");
-		m = qc::VR_Reload_Eject(Ent (p), G->TRUE_, glm::vec3(0.0f, 0.0f, 0.0f), -1.0f, Str (QSTR(75304, "nptest")));
+		m = qc::VR_Reload_Eject(Ent (p), G->TRUE_, glm::vec3(0.0f, 0.0f, 0.0f), -1.0f, QSTRS(75304, "nptest"));
 		// VR_Test_Check(m != world && m.vr_ammo_count == 0 && m.model == "progs/vr_mag_npistol.mdl" && !VR_Reload_MagIn(p,
 		t4 = m != G->world.ofs ();
 		if (QI(t4))
@@ -1698,7 +1688,7 @@ void VR_NailPistol_TestFrame ()
 				}
 				pulled = QF(t17) && t18;
 				// VR_Test_Check(pulled, "vr_nailpistol_mag_pull 1: pulled off by hand, it comes out into the hand");
-				qc::VR_Test_Check(pulled, Str (QSTR(75322, "vr_nailpistol_mag_pull 1: pulled off by hand, it comes out i...")));
+				qc::VR_Test_Check(pulled, QSTRS(75322, "vr_nailpistol_mag_pull 1: pulled off by hand, it comes out i..."));
 				// }
 			}
 			k5 = k5 + 1.0f;

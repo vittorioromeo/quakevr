@@ -904,7 +904,7 @@ void VR_ARS_Frame (float request)
 	if (request != 0.0f)
 	{
 		// VR_Test_BeginFlags("agarmor shot test", VR_TEST_LOUD);
-		qc::VR_Test_BeginFlags(Str (QSTR(60462, "agarmor shot test")), G->TRUE_);
+		qc::VR_Test_BeginFlags(QSTRS(60462, "agarmor shot test"), G->TRUE_);
 		// vr_ars_rule = cvar_hget(cvarh_vr_agarmor_rule);
 		G->vr_ars_rule = qbi::cvar_hget(G->cvarh_vr_agarmor_rule);
 		// vr_ars_dtime = cvar_hget(cvarh_vr_agarmor_debris_time);
@@ -1216,7 +1216,7 @@ void VR_ARS_Frame (float request)
 		qc::VR_Test_Print(Str (QI(bi::sprintf (QSTRS(60471, "agarmor shot test: the parts' gain: bare %.1f u/s, armoured ..."), G->vr_ars_h0, g_, t0, k, G->vr_ars_hp0 - F(OFS_RETURN)).bits ())));
 		// VR_ART_Check(vr_ars_hp0 - VR_ARS_Pool(b) > 0, "the armoured thigh's plate took the slug");
 		F(OFS_RETURN) = qc::VR_ARS_Pool(Ent (b));
-		qc::VR_ART_Check(float((G->vr_ars_hp0 - F(OFS_RETURN)) > 0.0f), Str (QSTR(60472, "the armoured thigh's plate took the slug")));
+		qc::VR_ART_Check(float((G->vr_ars_hp0 - F(OFS_RETURN)) > 0.0f), QSTRS(60472, "the armoured thigh's plate took the slug"));
 		// VR_ARS_End();
 		qc::VR_ARS_End();
 		// return;
@@ -1240,7 +1240,7 @@ void VR_ARS_Frame (float request)
 		if (G->vr_ars_proj == G->world)
 		{
 			// VR_ART_Check(FALSE, "a plate's debris made");
-			qc::VR_ART_Check(G->cVR_OffHand, Str (QSTR(60473, "a plate's debris made")));
+			qc::VR_ART_Check(G->cVR_OffHand, QSTRS(60473, "a plate's debris made"));
 			// VR_ARS_End();
 			qc::VR_ARS_End();
 			// return;

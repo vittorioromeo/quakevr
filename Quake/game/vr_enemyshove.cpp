@@ -677,7 +677,7 @@ void VR_EnemyShove_Hit ()
 	{
 		ternary_77521 = 1.0f;
 	}
-	qc::sound(G->self, G->TRUE_, game::Str (QSTR(54567, "vr/shove.wav")), ternary_77521, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(54567, "vr/shove.wav"), ternary_77521, G->TRUE_);
 	// VR_EnemyShove_Push(p, to, dist);
 	qc::VR_EnemyShove_Push(Ent (p), to, dist);
 	// if(dist > 0)

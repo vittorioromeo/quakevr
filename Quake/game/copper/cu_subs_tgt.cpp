@@ -175,7 +175,7 @@ void cu_SUB_AddTarget (Ent cu_to, Str cu_tname)
 		return;
 	}
 	// cu_dprint3("\bwarning:\b no room to add target to ", cu_to.classname, "\n");
-	qc::cu_dprint3(Str (QSTR(75666, "........ no room to add target to ")), E(cu_to)->classname, Str (QSTR(53510, "\n")));
+	qc::cu_dprint3(QSTRS(75666, "........ no room to add target to "), E(cu_to)->classname, QSTRS(53510, "\n"));
 	// }
 }
 
@@ -221,7 +221,7 @@ void cu_SUB_MergeTargets (Ent cu_to)
 		if (QI(QCPP_SNE(E(cu_to)->killtarget, G->cu_string_null)))
 		{
 			// cu_dprint3("\bwarning:\b no room to add killtarget to ", cu_to.classname, "\n");
-			qc::cu_dprint3(Str (QSTR(75667, "........ no room to add killtarget to ")), E(cu_to)->classname, Str (QSTR(53510, "\n")));
+			qc::cu_dprint3(QSTRS(75667, "........ no room to add killtarget to "), E(cu_to)->classname, QSTRS(53510, "\n"));
 			// }
 			return;
 		}
@@ -244,8 +244,7 @@ void cu_DelayThink ()
 	// cu_SUB_UseTargetsGo();
 	QCPP_CALL(784282, 0, qct::cu_SUB_UseTargetsGo);
 	// remove(self);
-	I(OFS_PARM0) = G->self.ofs ();
-	QCPP_BUILTIN(784284, 1, 14); // remove
+	bi::remove (G->self);
 	// }
 }
 
@@ -260,8 +259,7 @@ void cu_DelayThinkSilent ()
 	// cu_SUB_UseTargetsGo();
 	QCPP_CALL(784287, 0, qct::cu_SUB_UseTargetsGo);
 	// remove(self);
-	I(OFS_PARM0) = G->self.ofs ();
-	QCPP_BUILTIN(784289, 1, 14); // remove
+	bi::remove (G->self);
 	// }
 }
 
@@ -276,8 +274,7 @@ void cu_DelayThinkRandom ()
 	// cu_SUB_UseRandomTarget ();
 	qc::cu_SUB_UseRandomTarget ();
 	// remove(self);
-	I(OFS_PARM0) = G->self.ofs ();
-	QCPP_BUILTIN(784294, 1, 14); // remove
+	bi::remove (G->self);
 	// }
 }
 
@@ -291,7 +288,7 @@ int cu_SUB_UseTargetsDelay (game::Fn cu_delayedthink)
 	// cu_t = spawn();
 	cu_t = bi::spawn ().ofs ();
 	// cu_t.classname = "DelayedUse";
-	Ent (cu_t).set (&qfields::classname, game::Str (QSTR(54049, "DelayedUse")));
+	Ent (cu_t).set (&qfields::classname, QSTRS(54049, "DelayedUse"));
 	// cu_t.nextthink = time + self.delay;
 	Ent (cu_t).set (&qfields::nextthink, G->time + self->delay);
 	// cu_t.think = cu_delayedthink;
@@ -328,7 +325,7 @@ void cu_SUB_PrintMessage ()
 	// entity cu_client = world;
 	cu_client = G->world.ofs ();
 	// cu_dprint5("Printing message '",self.message,"' to ",cu_activator.classname," ...\n");
-	qc::cu_dprint5(Str (QSTR(75668, "Printing message '")), self->message, Str (QSTR(75669, "' to ")), Str (QI(E(G->cu_activator)->classname.bits ())), Str (QSTR(75670, " ...\n")));
+	qc::cu_dprint5(QSTRS(75668, "Printing message '"), self->message, QSTRS(75669, "' to "), Str (QI(E(G->cu_activator)->classname.bits ())), QSTRS(75670, " ...\n"));
 	// if (cu_activator.classname == "player")
 	if (QCPP_SEQ(E(G->cu_activator)->classname, QSTR(53483, "player")))
 	{
@@ -352,7 +349,7 @@ void cu_SUB_PrintMessage ()
 		}
 		if (!(QF(t0) && t1)) goto s784392;
 		// sound (cu_activator, cu_CHAN_VOICE, "misc/talk.wav", 1, cu_ATTN_NORM);
-		qc::sound(G->cu_activator, G->VR_ATT_DAGGER_, Str (QSTR(54050, "misc/talk.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->cu_activator, G->VR_ATT_DAGGER_, QSTRS(54050, "misc/talk.wav"), 1.0f, G->TRUE_);
 		// }
 		return;
 	}
@@ -379,7 +376,7 @@ void cu_SUB_PrintMessage ()
 		if (QF(t0) && t1)
 		{
 			// sound (cu_client, cu_CHAN_VOICE, "misc/talk.wav", 1, cu_ATTN_NORM);
-			qc::sound(Ent (cu_client), G->VR_ATT_DAGGER_, Str (QSTR(54050, "misc/talk.wav")), 1.0f, G->TRUE_);
+			qc::sound(Ent (cu_client), G->VR_ATT_DAGGER_, QSTRS(54050, "misc/talk.wav"), 1.0f, G->TRUE_);
 		}
 		// if (!coop) break;
 		if (!QI(G->coop))
@@ -485,7 +482,7 @@ float cu_SUB_UseTargetsAlt (int cu_fld)
 	// cu_t = spawn();
 	cu_t = bi::spawn ().ofs ();
 	// cu_t.classname = "DelayedUse";
-	Ent (cu_t).set (&qfields::classname, game::Str (QSTR(54049, "DelayedUse")));
+	Ent (cu_t).set (&qfields::classname, QSTRS(54049, "DelayedUse"));
 	// cu_t.nextthink = time + self.delay;
 	Ent (cu_t).set (&qfields::nextthink, G->time + self->delay);
 	// cu_t.think = cu_SUB_UseTargetsGo;
@@ -513,7 +510,7 @@ void cu_SUB_UseTargetsByField (int cu_fld)
 		return;
 	}
 	// cu_dprint5(cu_activator.classname," caused ",self.classname," to fire target '",self.cu_fld);
-	qc::cu_dprint5(Str (QI(E(G->cu_activator)->classname.bits ())), Str (QSTR(75671, " caused ")), self->classname, Str (QSTR(75672, " to fire target '")), Str (QI(QCPP_LOADF(G->self, cu_fld))));
+	qc::cu_dprint5(Str (QI(E(G->cu_activator)->classname.bits ())), QSTRS(75671, " caused "), self->classname, QSTRS(75672, " to fire target '"), Str (QI(QCPP_LOADF(G->self, cu_fld))));
 	// dprint("'\n");
 	bi::dprint (QSTRS(54074, "'\n"));
 	// cu_act = cu_activator;
@@ -539,7 +536,7 @@ s784472:
 		return;
 	}
 	// cu_dprint3("\bwarning:\b circular tname reference: ", cu_curTgt, ", skipping\n");
-	qc::cu_dprint3(Str (QSTR(75673, "........ circular tname reference: ")), G->cu_curTgt, Str (QSTR(75674, ", skipping\n")));
+	qc::cu_dprint3(QSTRS(75673, "........ circular tname reference: "), G->cu_curTgt, QSTRS(75674, ", skipping\n"));
 	// cu_curTgt = cu_string_null;
 	G->cu_curTgt = G->cu_string_null;
 	// }
@@ -559,7 +556,7 @@ void cu_SUB_KillTargets (Str cu_tname)
 		return;
 	}
 	// cu_dprint5(cu_activator.classname," caused ",self.classname," to \bkill\b target '",cu_tname);
-	qc::cu_dprint5(Str (QI(E(G->cu_activator)->classname.bits ())), Str (QSTR(75671, " caused ")), self->classname, Str (QSTR(75675, " to .... target '")), cu_tname);
+	qc::cu_dprint5(Str (QI(E(G->cu_activator)->classname.bits ())), QSTRS(75671, " caused "), self->classname, QSTRS(75675, " to .... target '"), cu_tname);
 	// dprint("'\n");
 	bi::dprint (QSTRS(54074, "'\n"));
 	// entity cu_t = world;
@@ -591,7 +588,7 @@ int cu_SUB_UseCheck (float cu_hush)
 	if (G->cu_activator == G->world)
 	{
 		// cu_dprint3("  \bwarning:\b  Activator was null!\n  user (self): ", self.classname, ", using player 1\n");
-		qc::cu_dprint3(Str (QSTR(75676, "  ........  Activator was null!\n  user (self): ")), Str (QI(E(G->self)->classname.bits ())), Str (QSTR(75677, ", using player 1\n")));
+		qc::cu_dprint3(QSTRS(75676, "  ........  Activator was null!\n  user (self): "), Str (QI(E(G->self)->classname.bits ())), QSTRS(75677, ", using player 1\n"));
 		// cu_activator = nextent(world);
 		G->cu_activator = Ent (bi::nextent (G->world).ofs ());
 	}
@@ -658,7 +655,7 @@ void cu_SUB_UseTargetsGo ()
 		if (QCPP_SEQ(self->killtarget, self->targetname))
 		{
 			// cu_dprint5("\bwarning:\b ", self.classname, " killtargets itself! (", self.killtarget, ")\n");
-			qc::cu_dprint5(Str (QSTR(75659, "........ ")), self->classname, Str (QSTR(75678, " killtargets itself! (")), self->killtarget, Str (QSTR(62831, ")\n")));
+			qc::cu_dprint5(QSTRS(75659, "........ "), self->classname, QSTRS(75678, " killtargets itself! ("), self->killtarget, QSTRS(62831, ")\n"));
 		}
 		// if (self.killtarget == self.target ||
 		t1 = self->target.id ();
@@ -683,7 +680,7 @@ void cu_SUB_UseTargetsGo ()
 		if (QF(t0) || QF(t1))
 		{
 			// cu_dprint5("\bwarning:\b ", self.classname, " targets and killtargets the same targetname (", self.killtarget, ")\n");
-			qc::cu_dprint5(Str (QSTR(75659, "........ ")), self->classname, Str (QSTR(75679, " targets and killtargets the same targetname (")), self->killtarget, Str (QSTR(62831, ")\n")));
+			qc::cu_dprint5(QSTRS(75659, "........ "), self->classname, QSTRS(75679, " targets and killtargets the same targetname ("), self->killtarget, QSTRS(62831, ")\n"));
 		}
 		// cu_SUB_KillTargets(self.killtarget);
 	}

@@ -171,7 +171,7 @@ int VR_GFT_Launch (Ent p)
 		// g.velocity = '0 0 0';
 		Ent (g_).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// VR_HandGrenade_Arm(g, cVR_MainHand, "the test's pin");
-		qc::VR_HandGrenade_Arm(Ent (g_), G->TRUE_, Str (QSTR(60739, "the test's pin")));
+		qc::VR_HandGrenade_Arm(Ent (g_), G->TRUE_, QSTRS(60739, "the test's pin"));
 		// return g;
 		return g_;
 	}
@@ -191,7 +191,7 @@ int VR_GFT_Launch (Ent p)
 	// vr_gft_target = spawn();
 	G->vr_gft_target = Ent (bi::spawn ().ofs ());
 	// vr_gft_target.classname = "info_test_target";
-	G->vr_gft_target.set (&qfields::classname, game::Str (QSTR(60740, "info_test_target")));
+	G->vr_gft_target.set (&qfields::classname, QSTRS(60740, "info_test_target"));
 	// vr_gft_target.health = 100;
 	G->vr_gft_target.set (&qfields::health, 100.0f);
 	// setorigin(vr_gft_target, far);
@@ -199,7 +199,7 @@ int VR_GFT_Launch (Ent p)
 	// vr_gft_shooter = spawn();
 	G->vr_gft_shooter = Ent (bi::spawn ().ofs ());
 	// vr_gft_shooter.classname = "monster_test_shooter";
-	G->vr_gft_shooter.set (&qfields::classname, game::Str (QSTR(57606, "monster_test_shooter")));
+	G->vr_gft_shooter.set (&qfields::classname, QSTRS(57606, "monster_test_shooter"));
 	// vr_gft_shooter.flags = FL_MONSTER;
 	G->vr_gft_shooter.set (&qfields::flags, G->FL_MONSTER_);
 	// vr_gft_shooter.enemy = vr_gft_target;
@@ -525,7 +525,7 @@ void VR_GrenFuseTest_Frame ()
 	if (G->vr_gft_on != ask)
 	{
 		// VR_Test_Begin("grenfuse");
-		qc::VR_Test_Begin(Str (QSTR(60755, "grenfuse")));
+		qc::VR_Test_Begin(QSTRS(60755, "grenfuse"));
 		// vr_gft_on = ask;
 		G->vr_gft_on = ask;
 		// vr_gft_case = 0;

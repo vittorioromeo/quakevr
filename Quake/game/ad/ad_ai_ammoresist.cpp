@@ -466,7 +466,7 @@ void ad_Resist_Lightning (Ent ad_targ, glm::vec3 ad_org)
 		t1 = QF(QCPP_ADDRESS(G->self, fld::ad_lightning_timer, 469950));
 		QCPP_STOREP(QI(t1), QI(G->time + 0.300000012f));
 		// ad_SpawnExplosion(ad_EXPLODE_BURST_SMOKE, ad_org, "");
-		qc::ad_SpawnExplosion(G->IID_EARTHQUAKE_, ad_org, game::Str (QSTR(53425, "")));
+		qc::ad_SpawnExplosion(G->IID_EARTHQUAKE_, ad_org, QSTRS(53425, ""));
 	}
 	// ad_SpawnProjectileSmoke(ad_org, 200, 50, 150);
 	qc::ad_SpawnProjectileSmoke(ad_org, 200.0f, 50.0f, 150.0f);

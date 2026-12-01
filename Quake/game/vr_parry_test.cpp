@@ -90,7 +90,7 @@ void VR_Parry_DragonTest ()
 	// setorigin(self, p.origin + v_forward * 120);
 	bi::setorigin (G->self, E(p)->origin + (G->v_forward * 120.0f));
 	// self.classname = "monster_dragon";
-	game::self ().set (&qfields::classname, game::Str (QSTR(53660, "monster_dragon")));
+	game::self ().set (&qfields::classname, QSTRS(53660, "monster_dragon"));
 	// monster_dragon();
 	qc::monster_dragon();
 	// self.flags = self.flags | FL_MONSTER | FL_FLY;
@@ -108,7 +108,7 @@ void VR_Parry_DragonTest ()
 	// entity route = spawn();
 	route = bi::spawn ().ofs ();
 	// route.classname = "vr_parry_dragon_route";
-	Ent (route).set (&qfields::classname, game::Str (QSTR(62349, "vr_parry_dragon_route")));
+	Ent (route).set (&qfields::classname, QSTRS(62349, "vr_parry_dragon_route"));
 	// setorigin(route, self.origin + '0 300 0');
 	bi::setorigin (Ent (route), E(G->self)->origin + glm::vec3(0.0f, 300.0f, 0.0f));
 	// route.owner = self;
@@ -168,7 +168,7 @@ void VR_Parry_DragonSwing ()
 	// setorigin(self, p.origin + v_forward * 120);
 	bi::setorigin (G->self, E(p)->origin + (G->v_forward * 120.0f));
 	// self.classname = "monster_dragon";
-	self.set (&qfields::classname, game::Str (QSTR(53660, "monster_dragon")));
+	self.set (&qfields::classname, QSTRS(53660, "monster_dragon"));
 	// monster_dragon();
 	qc::monster_dragon();
 	// self.flags = self.flags | FL_MONSTER | FL_FLY;
@@ -217,7 +217,7 @@ void VR_Parry_SameCallbackTest ()
 	// setorigin(self, p.origin + v_forward * 48);
 	bi::setorigin (G->self, E(p)->origin + (G->v_forward * 48.0f));
 	// self.classname = "monster_knight";
-	game::self ().set (&qfields::classname, game::Str (QSTR(53524, "monster_knight")));
+	game::self ().set (&qfields::classname, QSTRS(53524, "monster_knight"));
 	// vr_agr_hold = vr_agr_hold + 1; // (the stock knight's attack frames below)
 	G->vr_agr_hold = G->vr_agr_hold + 1.0f;
 	// monster_knight();

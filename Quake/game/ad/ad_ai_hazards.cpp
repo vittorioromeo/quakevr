@@ -56,26 +56,19 @@ void ad_PreCache_Flame ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_PreCache_Flame);
 	// precache_model (ad_MODEL_PROJ_FLAMETINY);  // 16 (wide) x  48 (high)
-	I(OFS_PARM0) = G->ad_MODEL_PROJ_FLAMETINY;
-	QCPP_BUILTIN(473422, 1, 19); // precache_model
+	bi::precache_model (Str (G->ad_MODEL_PROJ_FLAMETINY));
 	// precache_model (ad_MODEL_PROJ_FLAMESML);  // 24 (wide) x  64 (high)
-	I(OFS_PARM0) = G->ad_MODEL_PROJ_FLAMESML;
-	QCPP_BUILTIN(473424, 1, 19); // precache_model
+	bi::precache_model (Str (G->ad_MODEL_PROJ_FLAMESML));
 	// precache_model (ad_MODEL_PROJ_FLAMEMED);  // 32 (wide) x  96 (high)
-	I(OFS_PARM0) = G->ad_MODEL_PROJ_FLAMEMED;
-	QCPP_BUILTIN(473426, 1, 19); // precache_model
+	bi::precache_model (Str (G->ad_MODEL_PROJ_FLAMEMED));
 	// precache_sound ("ambience/flames1.wav");
-	I(OFS_PARM0) = QSTR(67614, "ambience/flames1.wav");
-	QCPP_BUILTIN(473428, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(67614, "ambience/flames1.wav"));
 	// precache_sound ("ambience/flames2.wav");
-	I(OFS_PARM0) = QSTR(67615, "ambience/flames2.wav");
-	QCPP_BUILTIN(473430, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(67615, "ambience/flames2.wav"));
 	// precache_sound ("ambience/flames3.wav");
-	I(OFS_PARM0) = QSTR(67616, "ambience/flames3.wav");
-	QCPP_BUILTIN(473432, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(67616, "ambience/flames3.wav"));
 	// precache_sound ("ambience/flames4.wav");
-	I(OFS_PARM0) = QSTR(67617, "ambience/flames4.wav");
-	QCPP_BUILTIN(473434, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(67617, "ambience/flames4.wav"));
 	// };
 }
 
@@ -151,7 +144,7 @@ void ad_HazardProjectile_Finished (Ent ad_targ)
 	if (E(ad_targ)->ad_part_exitpuff != 0.0f)
 	{
 		// ad_SpawnExplosion(ad_EXPLODE_BURST_SMOKE, ad_targ.origin+ad_targ.view_ofs, "");
-		qc::ad_SpawnExplosion(G->IID_EARTHQUAKE_, E(ad_targ)->origin + E(ad_targ)->view_ofs, Str (QSTR(53425, "")));
+		qc::ad_SpawnExplosion(G->IID_EARTHQUAKE_, E(ad_targ)->origin + E(ad_targ)->view_ofs, QSTRS(53425, ""));
 	}
 	// if (ad_targ.ad_part_exitsound) {
 	if (E(ad_targ)->ad_part_exitsound != 0.0f)
@@ -455,7 +448,7 @@ void ad_Touch_HazardProjectile ()
 		// sound (self, ad_CHAN_WEAPON, self.ad_part_soundmiss, 1, ad_ATTN_FEET);
 		qc::sound(G->self, G->TRUE_, Str (QI(E(G->self)->ad_part_soundmiss.bits ())), 1.0f, G->VR_ATT_DAGGER_);
 		// self.ad_part_soundmiss = "";
-		game::self ().set (&qfields::ad_part_soundmiss, game::Str (QSTR(53425, "")));
+		game::self ().set (&qfields::ad_part_soundmiss, QSTRS(53425, ""));
 	}
 	// };
 s473844:
@@ -495,7 +488,7 @@ void ad_Launch_Flame (Ent ad_targ, glm::vec3 ad_org, glm::vec3 ad_dir, float ad_
 	// ad_newmis.owner = ad_targ;
 	G->ad_newmis.set (&qfields::owner, ad_targ);
 	// ad_newmis.classname = "proj_flame"; // obj name, not really used anymore
-	G->ad_newmis.set (&qfields::classname, game::Str (QSTR(67620, "proj_flame")));
+	G->ad_newmis.set (&qfields::classname, QSTRS(67620, "proj_flame"));
 	// ad_newmis.ad_classtype = ad_CT_PROJ_FLAME; // Class type number, quick identity
 	G->ad_newmis.set (&qfields::ad_classtype, G->ad_CT_PROJ_FLAME);
 	// ad_newmis.ad_classgroup = ad_CG_PROJHAZARD; // Special Hazard Projectile Type
@@ -655,22 +648,22 @@ void ad_Launch_Flame (Ent ad_targ, glm::vec3 ad_org, glm::vec3 ad_dir, float ad_
 	// if (ad_newmis.lip < 0.25) ad_newmis.noise = "ambience/flames1.wav";
 	if (E(G->ad_newmis)->lip < 0.25f)
 	{
-		G->ad_newmis.set (&qfields::noise, game::Str (QSTR(67614, "ambience/flames1.wav")));
+		G->ad_newmis.set (&qfields::noise, QSTRS(67614, "ambience/flames1.wav"));
 		// else if (ad_newmis.lip < 0.5) ad_newmis.noise = "ambience/flames2.wav";
 	}
 	else if (E(G->ad_newmis)->lip < 0.5f)
 	{
-		G->ad_newmis.set (&qfields::noise, game::Str (QSTR(67615, "ambience/flames2.wav")));
+		G->ad_newmis.set (&qfields::noise, QSTRS(67615, "ambience/flames2.wav"));
 		// else if (ad_newmis.lip < 0.75) ad_newmis.noise = "ambience/flames3.wav";
 	}
 	else if (E(G->ad_newmis)->lip < 0.75f)
 	{
-		G->ad_newmis.set (&qfields::noise, game::Str (QSTR(67616, "ambience/flames3.wav")));
+		G->ad_newmis.set (&qfields::noise, QSTRS(67616, "ambience/flames3.wav"));
 		// else ad_newmis.noise = "ambience/flames4.wav";
 	}
 	else
 	{
-		G->ad_newmis.set (&qfields::noise, game::Str (QSTR(67617, "ambience/flames4.wav")));
+		G->ad_newmis.set (&qfields::noise, QSTRS(67617, "ambience/flames4.wav"));
 		// sound(ad_newmis, ad_CHAN_VOICE, ad_newmis.noise, 0.3, ad_ATTN_IDLE);
 	}
 	qc::sound(G->ad_newmis, G->VR_ATT_DAGGER_, Str (QI(E(G->ad_newmis)->noise.bits ())), 0.300000012f, G->VR_ATT_DAGGER_);
@@ -846,7 +839,7 @@ void ad_Launch_Trail (glm::vec3 ad_org, glm::vec3 ad_dir, float ad_proj_color, S
 	// self.ad_proj_trcont.owner = self;
 	self->ad_proj_trcont.set (&qfields::owner, G->self);
 	// self.ad_proj_trcont.classname = "proj_trail";
-	self->ad_proj_trcont.set (&qfields::classname, game::Str (QSTR(67627, "proj_trail")));
+	self->ad_proj_trcont.set (&qfields::classname, QSTRS(67627, "proj_trail"));
 	// self.ad_proj_trcont.ad_classtype = ad_CT_CONTROL;
 	self->ad_proj_trcont.set (&qfields::ad_classtype, G->MIN_CHARMER_DISTANCE_);
 	// self.ad_proj_trcont.ad_classgroup = ad_CG_PROJHAZARD;
@@ -977,7 +970,7 @@ void ad_Launch_Hazard (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, fl
 	// ad_newmis.owner = self;
 	G->ad_newmis.set (&qfields::owner, G->self);
 	// ad_newmis.classname = "proj_hazard"; // obj name, not really used anymore
-	G->ad_newmis.set (&qfields::classname, game::Str (QSTR(67628, "proj_hazard")));
+	G->ad_newmis.set (&qfields::classname, QSTRS(67628, "proj_hazard"));
 	// ad_newmis.ad_classtype = ad_proj_type;  // Class type number, quick identity
 	G->ad_newmis.set (&qfields::ad_classtype, ad_proj_type);
 	// ad_newmis.ad_classgroup = ad_CG_PROJHAZARD; // Special Hazard Projectile Type
@@ -1026,7 +1019,7 @@ void ad_Launch_Hazard (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, fl
 		F(OFS_RETURN) = qbi::rint(qbi::random() * 9.0f);
 		G->ad_newmis.set (&qfields::frame, F(OFS_RETURN));
 		// ad_newmis.ad_part_soundmiss = "dknight/dprince_miss.wav";
-		G->ad_newmis.set (&qfields::ad_part_soundmiss, game::Str (QSTR(67629, "dknight/dprince_miss.wav")));
+		G->ad_newmis.set (&qfields::ad_part_soundmiss, QSTRS(67629, "dknight/dprince_miss.wav"));
 		// else if (ad_proj_type == ad_CT_PROJ_SWEEPER2) {
 	}
 	else if (ad_proj_type == G->ad_CT_PROJ_SWEEPER2)
@@ -1041,7 +1034,7 @@ void ad_Launch_Hazard (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, fl
 		F(OFS_RETURN) = qbi::rint(qbi::random() * 9.0f);
 		G->ad_newmis.set (&qfields::frame, F(OFS_RETURN));
 		// ad_newmis.ad_part_soundmiss = "sweeper/hazard_miss.wav";
-		G->ad_newmis.set (&qfields::ad_part_soundmiss, game::Str (QSTR(67630, "sweeper/hazard_miss.wav")));
+		G->ad_newmis.set (&qfields::ad_part_soundmiss, QSTRS(67630, "sweeper/hazard_miss.wav"));
 	}
 	// ad_newmis.velocity = ad_dir;
 	G->ad_newmis.set (&qfields::velocity, ad_dir);

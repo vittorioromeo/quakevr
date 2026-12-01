@@ -63,7 +63,7 @@ void ltrail_fire ()
 	if (QI(QCPP_SNE(E(G->self)->classname, QSTR(62407, "ltrail_end"))))
 	{
 		// sound(self, CHAN_VOICE, "weapons/lhit.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(57012, "weapons/lhit.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(57012, "weapons/lhit.wav"), 1.0f, G->TRUE_);
 		// myTarget = find(world, targetname, self.target);
 		myTarget = bi::find (G->world, fld::targetname, E(G->self)->target).ofs ();
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
@@ -177,7 +177,7 @@ void ltrail_start ()
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/weapons/lhit.wav", "", "", ""), "Rogue")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(game::Str (QSTR(62130, "sound/weapons/lhit.wav")), game::Str (QSTR(53425, "")), game::Str (QSTR(53425, "")), game::Str (QSTR(53425, ""))), game::Str (QSTR(62305, "Rogue")));
+	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTRS(62130, "sound/weapons/lhit.wav"), QSTRS(53425, ""), QSTRS(53425, ""), QSTRS(53425, "")), QSTRS(62305, "Rogue"));
 	if (!QI(t0))
 	{
 		return;
@@ -242,7 +242,7 @@ void ltrail_relay ()
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/weapons/lhit.wav", "", "", ""), "Rogue")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(game::Str (QSTR(62130, "sound/weapons/lhit.wav")), game::Str (QSTR(53425, "")), game::Str (QSTR(53425, "")), game::Str (QSTR(53425, ""))), game::Str (QSTR(62305, "Rogue")));
+	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTRS(62130, "sound/weapons/lhit.wav"), QSTRS(53425, ""), QSTRS(53425, ""), QSTRS(53425, "")), QSTRS(62305, "Rogue"));
 	if (!QI(t0))
 	{
 		return;
@@ -291,7 +291,7 @@ void ltrail_end ()
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/weapons/lhit.wav", "", "", ""), "Rogue")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(game::Str (QSTR(62130, "sound/weapons/lhit.wav")), game::Str (QSTR(53425, "")), game::Str (QSTR(53425, "")), game::Str (QSTR(53425, ""))), game::Str (QSTR(62305, "Rogue")));
+	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTRS(62130, "sound/weapons/lhit.wav"), QSTRS(53425, ""), QSTRS(53425, ""), QSTRS(53425, "")), QSTRS(62305, "Rogue"));
 	if (!QI(t0))
 	{
 		return;

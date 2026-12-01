@@ -72,7 +72,7 @@ void MG3_SZombie_Setup (glm::vec3 org)
 	const FnFrame frame (fnum::MG3_SZombie_Setup);
 	const Ent self = game::self ();
 	// self.classname = "monster_zombie";
-	self.set (&qfields::classname, game::Str (QSTR(53635, "monster_zombie")));
+	self.set (&qfields::classname, QSTRS(53635, "monster_zombie"));
 	// self.mg3_szombie = TRUE;
 	self.set (&qfields::mg3_szombie, G->TRUE_);
 	// VR_Knockdown_SetupOwn(cvarh_vr_knockdown_chance_zombie, MG3_ZOMBIE_PAINE12, zombie_paine13);
@@ -120,7 +120,7 @@ void MG3_SZombie_Setup (glm::vec3 org)
 	// self.yaw_speed = 20;
 	self.set (&qfields::yaw_speed, 20.0f);
 	// self.noise = "zombie/z_idle.wav";
-	self.set (&qfields::noise, game::Str (QSTR(53636, "zombie/z_idle.wav")));
+	self.set (&qfields::noise, QSTRS(53636, "zombie/z_idle.wav"));
 	// self.wad = ZOMBIE_ONGROUND;
 	self.set (&qfields::wad, game::Str (G->ZOMBIE_ONGROUND_));
 	// MG3_Shub_CountMonster();

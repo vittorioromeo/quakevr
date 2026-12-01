@@ -1088,11 +1088,7 @@ int VR_Player ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Player);
 	// inline entity() VR_Player = { return find(world, classname, "player"); };
-	I(OFS_PARM0) = G->world.ofs ();
-	I(OFS_PARM1) = fld::classname;
-	I(OFS_PARM2) = QSTR(53483, "player");
-	QCPP_BUILTIN(84457, 3, 17); // find
-	return I(OFS_RETURN);
+	return bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 }
 
 // vr_util.qc:714

@@ -508,7 +508,7 @@ void VR_FlatDual_Die ()
 		return;
 	}
 	// VR_FlatReload_ProcCancelAll("dual reload: death");
-	qc::VR_FlatReload_ProcCancelAll(Str (QSTR(57374, "dual reload: death")));
+	qc::VR_FlatReload_ProcCancelAll(QSTRS(57374, "dual reload: death"));
 	// dprint(sprintf("flat dual reload: dropped (death): %s; %s\n", VR_FlatDual_Where(cVR_MainHand), VR_FlatDual_Where(cVR_OffHand)));
 	t0 = QF (qc::VR_FlatDual_Where(G->TRUE_));
 	I(OFS_RETURN) = qc::VR_FlatDual_Where(G->cVR_OffHand);
@@ -546,11 +546,11 @@ float VR_FlatDual_Put (float xHand)
 		return 0.0f;
 	}
 	// VR_FlatReload_EjectNow(xHand, "dual reload: holstered");
-	qc::VR_FlatReload_EjectNow(xHand, Str (QSTR(57377, "dual reload: holstered")));
+	qc::VR_FlatReload_EjectNow(xHand, QSTRS(57377, "dual reload: holstered"));
 	// VR_FlatReload_RvEjectFrame(xHand, TRUE);
 	qc::VR_FlatReload_RvEjectFrame(xHand, G->TRUE_);
 	// VR_FlatReload_ProcCloseHand(xHand, "dual reload: holstered");
-	qc::VR_FlatReload_ProcCloseHand(xHand, Str (QSTR(57377, "dual reload: holstered")));
+	qc::VR_FlatReload_ProcCloseHand(xHand, QSTRS(57377, "dual reload: holstered"));
 	// VRHandStopFiring(self, xHand);
 	qc::VRHandStopFiring(G->self, xHand);
 	// VRHolsterHandWeapon(self, xHand, spot);
@@ -630,7 +630,7 @@ float VR_FlatDual_Load (float xHand)
 	// self.vr_fprl_end = 0;
 	self.set (&qfields::vr_fprl_end, 0.0f);
 	// VR_FlatReload_ProcStart(xHand, "dual reload");
-	qc::VR_FlatReload_ProcStart(xHand, Str (QSTR(57381, "dual reload")));
+	qc::VR_FlatReload_ProcStart(xHand, QSTRS(57381, "dual reload"));
 	// return TRUE;
 	return G->TRUE_;
 }
@@ -888,10 +888,10 @@ float VR_FlatDual_Try (float xAuto, Str xWhy)
 			}
 			else
 			{
-				qc::sprint(G->self, Str (QSTR(57388, "Can't reload two guns: no free holster. Free one (holster me...")));
+				qc::sprint(G->self, QSTRS(57388, "Can't reload two guns: no free holster. Free one (holster me..."));
 				// VR_Reload_Sound(self, VRGetGunChannel(other), "vr/reload_empty.wav", 1);
 			}
-			qc::VR_Reload_Sound(G->self, (other != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (other == G->cVR_OffHand)), Str (QSTR(54706, "vr/reload_empty.wav")), 1.0f);
+			qc::VR_Reload_Sound(G->self, (other != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (other == G->cVR_OffHand)), QSTRS(54706, "vr/reload_empty.wav"), 1.0f);
 			// VR_FlatReload_HandName(other), ow));
 			I(OFS_RETURN) = qc::VR_FlatReload_HandName(other);
 			bi::dprint (bi::sprintf (QSTRS(57389, "flat dual reload: refused (%s): no free holster for the %s h..."), xWhy, F(OFS_RETURN), ow));
@@ -1073,7 +1073,7 @@ void VR_FlatDual_Frame ()
 			if (step == G->QVR_HS_RIGHT_UPPER_HOLSTER_)
 			{
 				// VR_FlatDual_End("a gun moved");
-				qc::VR_FlatDual_End(Str (QSTR(57394, "a gun moved")));
+				qc::VR_FlatDual_End(QSTRS(57394, "a gun moved"));
 				// return;
 				return;
 			}
@@ -1100,7 +1100,7 @@ void VR_FlatDual_Frame ()
 		if ((step == G->VR_ATT_DAGGER_) || (step == G->AID_LAVA_NAILS_))
 		{
 			// VR_FlatReload_ProcCancelAll("the test's cut");
-			qc::VR_FlatReload_ProcCancelAll(Str (QSTR(57396, "the test's cut")));
+			qc::VR_FlatReload_ProcCancelAll(QSTRS(57396, "the test's cut"));
 			// return;
 			return;
 		}
@@ -1126,7 +1126,7 @@ void VR_FlatDual_Frame ()
 	if (t2 && F(OFS_RETURN))
 	{
 		// VR_FlatDual_Interrupt("fired");
-		qc::VR_FlatDual_Interrupt(Str (QSTR(57317, "fired")));
+		qc::VR_FlatDual_Interrupt(QSTRS(57317, "fired"));
 		// return;
 		return;
 	}
@@ -1144,7 +1144,7 @@ void VR_FlatDual_Frame ()
 		if (!QI(t2))
 		{
 			// VR_FlatDual_Interrupt("no holster");
-			qc::VR_FlatDual_Interrupt(Str (QSTR(57398, "no holster")));
+			qc::VR_FlatDual_Interrupt(QSTRS(57398, "no holster"));
 			// return;
 			return;
 		}
@@ -1187,7 +1187,7 @@ void VR_FlatDual_Frame ()
 		if (self->vr_fprl_end != 1.0f)
 		{
 			// VR_FlatDual_Interrupt("the reload cancelled");
-			qc::VR_FlatDual_Interrupt(Str (QSTR(57399, "the reload cancelled")));
+			qc::VR_FlatDual_Interrupt(QSTRS(57399, "the reload cancelled"));
 			// return;
 			return;
 		}
@@ -1270,7 +1270,7 @@ void VR_FlatDual_Frame ()
 		if (!QI(t2))
 		{
 			// VR_FlatDual_Interrupt("the draw failed");
-			qc::VR_FlatDual_Interrupt(Str (QSTR(57400, "the draw failed")));
+			qc::VR_FlatDual_Interrupt(QSTRS(57400, "the draw failed"));
 			// return;
 			return;
 		}
@@ -1279,7 +1279,7 @@ void VR_FlatDual_Frame ()
 		if (!QI(t2))
 		{
 			// VR_FlatDual_End("the first gun kept in its hand (its holster taken)");
-			qc::VR_FlatDual_End(Str (QSTR(57401, "the first gun kept in its hand (its holster taken)")));
+			qc::VR_FlatDual_End(QSTRS(57401, "the first gun kept in its hand (its holster taken)"));
 			// return;
 			return;
 		}
@@ -1370,7 +1370,7 @@ void VR_FlatDual_LevelEnd ()
 		return;
 	}
 	// VR_FlatReload_ProcCancelAll("dual reload: the level's end");
-	qc::VR_FlatReload_ProcCancelAll(Str (QSTR(57404, "dual reload: the level's end")));
+	qc::VR_FlatReload_ProcCancelAll(QSTRS(57404, "dual reload: the level's end"));
 	// for(float h = 0; h < 2; h++)
 	h = 0.0f;
 	for (;;)
@@ -1383,7 +1383,7 @@ void VR_FlatDual_LevelEnd ()
 		h = h + 1.0f;
 	}
 	// VR_FlatDual_End("the level's end");
-	qc::VR_FlatDual_End(Str (QSTR(57405, "the level's end")));
+	qc::VR_FlatDual_End(QSTRS(57405, "the level's end"));
 	// };
 }
 } // namespace qc

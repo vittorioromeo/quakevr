@@ -214,10 +214,10 @@ float VR_ADGun_ClipSize (float wid)
 	if ((wid == 26.0f) || (wid == 27.0f))
 	{
 		// return max(1, rint(VR_ADGun_Value(wid, "fuel")));
-		return qbi::max_(1.0f, qbi::rint(qc::VR_ADGun_Value(wid, game::Str (QSTR(53583, "fuel")))));
+		return qbi::max_(1.0f, qbi::rint(qc::VR_ADGun_Value(wid, QSTRS(53583, "fuel"))));
 	}
 	// return max(1, rint(VR_ADGun_Value(wid, "ammo")));
-	return qbi::max_(1.0f, qbi::rint(qc::VR_ADGun_Value(wid, game::Str (QSTR(53584, "ammo")))));
+	return qbi::max_(1.0f, qbi::rint(qc::VR_ADGun_Value(wid, QSTRS(53584, "ammo"))));
 }
 
 // vr_ad_guns_defs.qc:120
@@ -322,7 +322,7 @@ int VR_ADMelee_Model (float xKind)
 	if (xKind == G->AID_PLASMA_)
 	{
 		// return VR_Has("progs/sword.mdl") ? "progs/sword.mdl#melee" : "progs/v_ksword.mdl";
-		t0 = qc::VR_Has(game::Str (QSTR(53587, "progs/sword.mdl"))) != 0.0f;
+		t0 = qc::VR_Has(QSTRS(53587, "progs/sword.mdl")) != 0.0f;
 		if (QI(t0))
 		{
 			ternary = QSTR(53588, "progs/sword.mdl#melee");

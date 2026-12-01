@@ -996,11 +996,11 @@ void VR_AGRT_Stats ()
 		// VR_AGRT_Roll(0, n, 0);
 		qc::VR_AGRT_Roll(0.0f, n, 0.0f);
 		// VR_AGRT_Share("off, grunt: its own gun", vr_agrt_native, 1, 1);
-		qc::VR_AGRT_Share(Str (QSTR(74078, "off, grunt: its own gun")), G->vr_agrt_native, 1.0f, 1.0f);
+		qc::VR_AGRT_Share(QSTRS(74078, "off, grunt: its own gun"), G->vr_agrt_native, 1.0f, 1.0f);
 		// VR_AGRT_Roll(1, n, 0);
 		qc::VR_AGRT_Roll(1.0f, n, 0.0f);
 		// VR_AGRT_Share("off, enforcer: its own gun", vr_agrt_native, 1, 1);
-		qc::VR_AGRT_Share(Str (QSTR(74079, "off, enforcer: its own gun")), G->vr_agrt_native, 1.0f, 1.0f);
+		qc::VR_AGRT_Share(QSTRS(74079, "off, enforcer: its own gun"), G->vr_agrt_native, 1.0f, 1.0f);
 		// return;
 		return;
 	}
@@ -1012,7 +1012,7 @@ void VR_AGRT_Stats ()
 		// VR_AGRT_Roll(0, n, 0);
 		qc::VR_AGRT_Roll(0.0f, n, 0.0f);
 		// VR_AGRT_Share("common 0.3, normal", vr_agrt_t1, 0.24, 0.36);
-		qc::VR_AGRT_Share(Str (QSTR(74080, "common 0.3, normal")), G->vr_agrt_t1, 0.239999995f, 0.360000014f);
+		qc::VR_AGRT_Share(QSTRS(74080, "common 0.3, normal"), G->vr_agrt_t1, 0.239999995f, 0.360000014f);
 		// return;
 		return;
 	}
@@ -1024,7 +1024,7 @@ void VR_AGRT_Stats ()
 		// VR_AGRT_Roll(0, n, 0);
 		qc::VR_AGRT_Roll(0.0f, n, 0.0f);
 		// VR_AGRT_Share("common 0.3, easy (x0.5)", vr_agrt_t1, 0.10, 0.20);
-		qc::VR_AGRT_Share(Str (QSTR(74081, "common 0.3, easy (x0.5)")), G->vr_agrt_t1, 0.100000001f, 0.200000003f);
+		qc::VR_AGRT_Share(QSTRS(74081, "common 0.3, easy (x0.5)"), G->vr_agrt_t1, 0.100000001f, 0.200000003f);
 		// return;
 		return;
 	}
@@ -1036,7 +1036,7 @@ void VR_AGRT_Stats ()
 		// VR_AGRT_Roll(1, n, 0);
 		qc::VR_AGRT_Roll(1.0f, n, 0.0f);
 		// VR_AGRT_Share("common 0.3, hard (x1.5), enforcer", vr_agrt_t1, 0.39, 0.51);
-		qc::VR_AGRT_Share(Str (QSTR(74082, "common 0.3, hard (x1.5), enforcer")), G->vr_agrt_t1, 0.389999986f, 0.50999999f);
+		qc::VR_AGRT_Share(QSTRS(74082, "common 0.3, hard (x1.5), enforcer"), G->vr_agrt_t1, 0.389999986f, 0.50999999f);
 		// return;
 		return;
 	}
@@ -1048,7 +1048,7 @@ void VR_AGRT_Stats ()
 		// VR_AGRT_Roll(0, n, 0);
 		qc::VR_AGRT_Roll(0.0f, n, 0.0f);
 		// VR_AGRT_Share("common 0.3, nightmare (x2)", vr_agrt_t1, 0.53, 0.67);
-		qc::VR_AGRT_Share(Str (QSTR(74085, "common 0.3, nightmare (x2)")), G->vr_agrt_t1, 0.529999971f, 0.670000017f);
+		qc::VR_AGRT_Share(QSTRS(74085, "common 0.3, nightmare (x2)"), G->vr_agrt_t1, 0.529999971f, 0.670000017f);
 		// return;
 		return;
 	}
@@ -1060,9 +1060,9 @@ void VR_AGRT_Stats ()
 		// VR_AGRT_Roll(0, n, 0);
 		qc::VR_AGRT_Roll(0.0f, n, 0.0f);
 		// VR_AGRT_Share("uncommon 0.5, none owned", vr_agrt_t2, 0, 0);
-		qc::VR_AGRT_Share(Str (QSTR(74087, "uncommon 0.5, none owned")), G->vr_agrt_t2, 0.0f, 0.0f);
+		qc::VR_AGRT_Share(QSTRS(74087, "uncommon 0.5, none owned"), G->vr_agrt_t2, 0.0f, 0.0f);
 		// VR_AGRT_Share("uncommon 0.5, none owned: no super shotgun", vr_agrt_ssg, 0, 0);
-		qc::VR_AGRT_Share(Str (QSTR(74088, "uncommon 0.5, none owned: no super shotgun")), G->vr_agrt_ssg, 0.0f, 0.0f);
+		qc::VR_AGRT_Share(QSTRS(74088, "uncommon 0.5, none owned: no super shotgun"), G->vr_agrt_ssg, 0.0f, 0.0f);
 		// return;
 		return;
 	}
@@ -1076,9 +1076,9 @@ void VR_AGRT_Stats ()
 		// VR_AGRT_Roll(0, n, 0);
 		qc::VR_AGRT_Roll(0.0f, n, 0.0f);
 		// VR_AGRT_Share("uncommon 0.5, the super shotgun owned", vr_agrt_t2, 0.43, 0.57);
-		qc::VR_AGRT_Share(Str (QSTR(74089, "uncommon 0.5, the super shotgun owned")), G->vr_agrt_t2, 0.430000007f, 0.569999993f);
+		qc::VR_AGRT_Share(QSTRS(74089, "uncommon 0.5, the super shotgun owned"), G->vr_agrt_t2, 0.430000007f, 0.569999993f);
 		// VR_AGRT_Share("uncommon 0.5, the super shotgun owned: all super shotguns", vr_agrt_ssg, 0.43, 0.57);
-		qc::VR_AGRT_Share(Str (QSTR(74090, "uncommon 0.5, the super shotgun owned: all super shotguns")), G->vr_agrt_ssg, 0.430000007f, 0.569999993f);
+		qc::VR_AGRT_Share(QSTRS(74090, "uncommon 0.5, the super shotgun owned: all super shotguns"), G->vr_agrt_ssg, 0.430000007f, 0.569999993f);
 		// return;
 		return;
 	}
@@ -1111,7 +1111,7 @@ void VR_AGRT_Stats ()
 		// VR_AGRT_Roll(0, n, 0);
 		qc::VR_AGRT_Roll(0.0f, n, 0.0f);
 		// VR_AGRT_Share("rare 0.5, any map", vr_agrt_t3, 0.43, 0.57);
-		qc::VR_AGRT_Share(Str (QSTR(74092, "rare 0.5, any map")), G->vr_agrt_t3, 0.430000007f, 0.569999993f);
+		qc::VR_AGRT_Share(QSTRS(74092, "rare 0.5, any map"), G->vr_agrt_t3, 0.430000007f, 0.569999993f);
 		// return;
 		return;
 	}
@@ -1123,9 +1123,9 @@ void VR_AGRT_Stats ()
 		// VR_AGRT_Roll(0, n, 0);
 		qc::VR_AGRT_Roll(0.0f, n, 0.0f);
 		// VR_AGRT_Share("common 1 + uncommon 1 (capped): its own gun", vr_agrt_native, 0, 0);
-		qc::VR_AGRT_Share(Str (QSTR(74093, "common 1 + uncommon 1 (capped): its own gun")), G->vr_agrt_native, 0.0f, 0.0f);
+		qc::VR_AGRT_Share(QSTRS(74093, "common 1 + uncommon 1 (capped): its own gun"), G->vr_agrt_native, 0.0f, 0.0f);
 		// VR_AGRT_Share("common 1 + uncommon 1 (capped): common", vr_agrt_t1, 0.43, 0.57);
-		qc::VR_AGRT_Share(Str (QSTR(74094, "common 1 + uncommon 1 (capped): common")), G->vr_agrt_t1, 0.430000007f, 0.569999993f);
+		qc::VR_AGRT_Share(QSTRS(74094, "common 1 + uncommon 1 (capped): common"), G->vr_agrt_t1, 0.430000007f, 0.569999993f);
 		// return;
 		return;
 	}
@@ -1137,7 +1137,7 @@ void VR_AGRT_Stats ()
 		// VR_AGRT_Roll(0, n, 0);
 		qc::VR_AGRT_Roll(0.0f, n, 0.0f);
 		// VR_AGRT_Share("dual 0.5 (common guns)", vr_agrt_dual, 0.43, 0.57);
-		qc::VR_AGRT_Share(Str (QSTR(74095, "dual 0.5 (common guns)")), G->vr_agrt_dual, 0.430000007f, 0.569999993f);
+		qc::VR_AGRT_Share(QSTRS(74095, "dual 0.5 (common guns)"), G->vr_agrt_dual, 0.430000007f, 0.569999993f);
 		// return;
 		return;
 	}
@@ -1149,7 +1149,7 @@ void VR_AGRT_Stats ()
 		// VR_AGRT_Roll(1, n, 0);
 		qc::VR_AGRT_Roll(1.0f, n, 0.0f);
 		// VR_AGRT_Share("gun and axe 0.4, enforcer", vr_agrt_gunaxe, 0.33, 0.47);
-		qc::VR_AGRT_Share(Str (QSTR(74096, "gun and axe 0.4, enforcer")), G->vr_agrt_gunaxe, 0.330000013f, 0.469999999f);
+		qc::VR_AGRT_Share(QSTRS(74096, "gun and axe 0.4, enforcer"), G->vr_agrt_gunaxe, 0.330000013f, 0.469999999f);
 		// VR_AGRT_Set(0, 0, 0, 0, 1);
 		qc::VR_AGRT_Set(0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
 		// cvar_set("vr_agrunt_w_axe", "1");
@@ -1159,15 +1159,15 @@ void VR_AGRT_Stats ()
 		// VR_AGRT_Roll(0, n, 0);
 		qc::VR_AGRT_Roll(0.0f, n, 0.0f);
 		// VR_AGRT_Share("gun and a melee weapon 1, grunt", vr_agrt_gunaxe, 1, 1);
-		qc::VR_AGRT_Share(Str (QSTR(74098, "gun and a melee weapon 1, grunt")), G->vr_agrt_gunaxe, 1.0f, 1.0f);
+		qc::VR_AGRT_Share(QSTRS(74098, "gun and a melee weapon 1, grunt"), G->vr_agrt_gunaxe, 1.0f, 1.0f);
 		// VR_AGRT_Share("gun and a melee weapon, axe 1 dagger 1: daggers", vr_agrt_gundagger, 0.43, 0.57);
-		qc::VR_AGRT_Share(Str (QSTR(74099, "gun and a melee weapon, axe 1 dagger 1: daggers")), G->vr_agrt_gundagger, 0.430000007f, 0.569999993f);
+		qc::VR_AGRT_Share(QSTRS(74099, "gun and a melee weapon, axe 1 dagger 1: daggers"), G->vr_agrt_gundagger, 0.430000007f, 0.569999993f);
 		// cvar_set("vr_agrunt_w_axe", "3");
 		bi::cvar_set (QSTRS(51497, "vr_agrunt_w_axe"), QSTRS(54890, "3"));
 		// VR_AGRT_Roll(1, n, 0);
 		qc::VR_AGRT_Roll(1.0f, n, 0.0f);
 		// VR_AGRT_Share("gun and a melee weapon, axe 3 dagger 1, enforcer: daggers", vr_agrt_gundagger, 0.19, 0.31);
-		qc::VR_AGRT_Share(Str (QSTR(74100, "gun and a melee weapon, axe 3 dagger 1, enforcer: daggers")), G->vr_agrt_gundagger, 0.189999998f, 0.310000002f);
+		qc::VR_AGRT_Share(QSTRS(74100, "gun and a melee weapon, axe 3 dagger 1, enforcer: daggers"), G->vr_agrt_gundagger, 0.189999998f, 0.310000002f);
 		// return;
 		return;
 	}
@@ -1189,7 +1189,7 @@ void VR_AGRT_Stats ()
 		// VR_AGRT_Roll(0, 200, 0);
 		qc::VR_AGRT_Roll(0.0f, 200.0f, 0.0f);
 		// VR_AGRT_Share("gun and a melee weapon, dagger 0: daggers", vr_agrt_gundagger, 0, 0);
-		qc::VR_AGRT_Share(Str (QSTR(74102, "gun and a melee weapon, dagger 0: daggers")), G->vr_agrt_gundagger, 0.0f, 0.0f);
+		qc::VR_AGRT_Share(QSTRS(74102, "gun and a melee weapon, dagger 0: daggers"), G->vr_agrt_gundagger, 0.0f, 0.0f);
 		// cvar_set("vr_agrunt_w_axe", "0");
 		bi::cvar_set (QSTRS(51497, "vr_agrunt_w_axe"), QSTRS(53525, "0"));
 		// cvar_set("vr_agrunt_w_dagger", "1");
@@ -1197,7 +1197,7 @@ void VR_AGRT_Stats ()
 		// VR_AGRT_Roll(1, 200, 0);
 		qc::VR_AGRT_Roll(1.0f, 200.0f, 0.0f);
 		// VR_AGRT_Share("gun and a melee weapon, axe 0: daggers", vr_agrt_gundagger, 1, 1);
-		qc::VR_AGRT_Share(Str (QSTR(74103, "gun and a melee weapon, axe 0: daggers")), G->vr_agrt_gundagger, 1.0f, 1.0f);
+		qc::VR_AGRT_Share(QSTRS(74103, "gun and a melee weapon, axe 0: daggers"), G->vr_agrt_gundagger, 1.0f, 1.0f);
 		// cvar_set("vr_agrunt_w_axe", "1");
 		bi::cvar_set (QSTRS(51497, "vr_agrunt_w_axe"), QSTRS(54853, "1"));
 		// for(wk = 0; wk < 16; wk++)
@@ -1392,7 +1392,7 @@ void VR_AGRT_Stats ()
 		t0 = sum1 == sum2;
 		qc::VR_AGT_Check(Str (QI(F(OFS_RETURN))), t0);
 		// VR_AGT_Check("spawns: off, a grunt as it was", plain);
-		qc::VR_AGT_Check(Str (QSTR(74109, "spawns: off, a grunt as it was")), plain);
+		qc::VR_AGT_Check(QSTRS(74109, "spawns: off, a grunt as it was"), plain);
 		// cvar_set("vr_agrunt_repl", "1");
 		bi::cvar_set (QSTRS(51372, "vr_agrunt_repl"), QSTRS(54853, "1"));
 		// entity t = VR_Test_Spawn(world, 0, VR_AGRT_Ahead(200, 0), -1);

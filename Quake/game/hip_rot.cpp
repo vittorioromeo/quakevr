@@ -1031,8 +1031,7 @@ void rotate_train ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::rotate_train);
 	// objerror ("rotate_train entities should be changed to rotate_object with\nfunc_rotate_train controllers\n");
-	I(OFS_PARM0) = QSTR(62272, "rotate_train entities should be changed to rotate_object wit...");
-	QCPP_BUILTIN(376241, 1, 10); // objerror
+	bi::objerror (QSTRS(62272, "rotate_train entities should be changed to rotate_object wit..."));
 	// };
 }
 
@@ -1088,13 +1087,13 @@ void func_rotate_train ()
 		if (self->sounds == 0.0f)
 		{
 			// self.noise = ("misc/null.wav");
-			self.set (&qfields::noise, game::Str (QSTR(54326, "misc/null.wav")));
+			self.set (&qfields::noise, QSTRS(54326, "misc/null.wav"));
 		}
 		// if(self.sounds == 1)
 		if (self->sounds == 1.0f)
 		{
 			// self.noise = ("plats/train2.wav");
-			self.set (&qfields::noise, game::Str (QSTR(56767, "plats/train2.wav")));
+			self.set (&qfields::noise, QSTRS(56767, "plats/train2.wav"));
 		}
 		// if(!self.noise1)
 	}
@@ -1104,13 +1103,13 @@ void func_rotate_train ()
 		if (self->sounds == 0.0f)
 		{
 			// self.noise1 = ("misc/null.wav");
-			self.set (&qfields::noise1, game::Str (QSTR(54326, "misc/null.wav")));
+			self.set (&qfields::noise1, QSTRS(54326, "misc/null.wav"));
 		}
 		// if(self.sounds == 1)
 		if (self->sounds == 1.0f)
 		{
 			// self.noise1 = ("plats/train1.wav");
-			self.set (&qfields::noise1, game::Str (QSTR(56768, "plats/train1.wav")));
+			self.set (&qfields::noise1, QSTRS(56768, "plats/train1.wav"));
 		}
 		// precache_sound(self.noise);
 	}
@@ -1316,7 +1315,7 @@ void rotate_object ()
 	const FnFrame frame (fnum::rotate_object);
 	const Ent self = game::self ();
 	// self.classname = "rotate_object";
-	self.set (&qfields::classname, game::Str (QSTR(62266, "rotate_object")));
+	self.set (&qfields::classname, QSTRS(62266, "rotate_object"));
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = MOVETYPE_NONE;
@@ -1567,12 +1566,12 @@ void func_rotate_door ()
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/doors/airdoor1.wav", "sound/doors/airdoor2.wav", "sound/doors/basesec1.wav", "sound/doors/basesec2.wav") && VR_Has4("sou
-	t0 = qc::VR_Has4(Str (QSTR(62275, "sound/doors/airdoor1.wav")), Str (QSTR(62276, "sound/doors/airdoor2.wav")), Str (QSTR(62277, "sound/doors/basesec1.wav")), Str (QSTR(62278, "sound/doors/basesec2.wav")));
+	t0 = qc::VR_Has4(QSTRS(62275, "sound/doors/airdoor1.wav"), QSTRS(62276, "sound/doors/airdoor2.wav"), QSTRS(62277, "sound/doors/basesec1.wav"), QSTRS(62278, "sound/doors/basesec2.wav"));
 	if (t0 != 0.0f)
 	{
-		F(OFS_RETURN) = qc::VR_Has4(Str (QSTR(62279, "sound/doors/drclos4.wav")), Str (QSTR(62280, "sound/doors/latch2.wav")), Str (QSTR(62281, "sound/doors/winch2.wav")), Str (QSTR(53425, "")));
+		F(OFS_RETURN) = qc::VR_Has4(QSTRS(62279, "sound/doors/drclos4.wav"), QSTRS(62280, "sound/doors/latch2.wav"), QSTRS(62281, "sound/doors/winch2.wav"), QSTRS(53425, ""));
 	}
-	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), Str (QSTR(62108, "Hipnotic")));
+	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), QSTRS(62108, "Hipnotic"));
 	if (!QI(t0))
 	{
 		return;
@@ -1625,11 +1624,11 @@ void func_rotate_door ()
 		// precache_sound("doors/drclos4.wav");
 		bi::precache_sound (QSTRS(55537, "doors/drclos4.wav"));
 		// self.noise1 = "doors/latch2.wav";
-		self.set (&qfields::noise1, game::Str (QSTR(56708, "doors/latch2.wav")));
+		self.set (&qfields::noise1, QSTRS(56708, "doors/latch2.wav"));
 		// self.noise2 = "doors/winch2.wav";
-		self.set (&qfields::noise2, game::Str (QSTR(56709, "doors/winch2.wav")));
+		self.set (&qfields::noise2, QSTRS(56709, "doors/winch2.wav"));
 		// self.noise3 = "doors/drclos4.wav";
-		self.set (&qfields::noise3, game::Str (QSTR(55537, "doors/drclos4.wav")));
+		self.set (&qfields::noise3, QSTRS(55537, "doors/drclos4.wav"));
 	}
 	// if(self.sounds == 2)
 	if (self->sounds == 2.0f)
@@ -1639,11 +1638,11 @@ void func_rotate_door ()
 		// precache_sound("doors/airdoor2.wav");
 		bi::precache_sound (QSTRS(56711, "doors/airdoor2.wav"));
 		// self.noise2 = "doors/airdoor1.wav";
-		self.set (&qfields::noise2, game::Str (QSTR(56710, "doors/airdoor1.wav")));
+		self.set (&qfields::noise2, QSTRS(56710, "doors/airdoor1.wav"));
 		// self.noise1 = "doors/airdoor2.wav";
-		self.set (&qfields::noise1, game::Str (QSTR(56711, "doors/airdoor2.wav")));
+		self.set (&qfields::noise1, QSTRS(56711, "doors/airdoor2.wav"));
 		// self.noise3 = "doors/airdoor2.wav";
-		self.set (&qfields::noise3, game::Str (QSTR(56711, "doors/airdoor2.wav")));
+		self.set (&qfields::noise3, QSTRS(56711, "doors/airdoor2.wav"));
 	}
 	// if(self.sounds == 3)
 	if (self->sounds == 3.0f)
@@ -1653,11 +1652,11 @@ void func_rotate_door ()
 		// precache_sound("doors/basesec2.wav");
 		bi::precache_sound (QSTRS(56713, "doors/basesec2.wav"));
 		// self.noise2 = "doors/basesec1.wav";
-		self.set (&qfields::noise2, game::Str (QSTR(56712, "doors/basesec1.wav")));
+		self.set (&qfields::noise2, QSTRS(56712, "doors/basesec1.wav"));
 		// self.noise1 = "doors/basesec2.wav";
-		self.set (&qfields::noise1, game::Str (QSTR(56713, "doors/basesec2.wav")));
+		self.set (&qfields::noise1, QSTRS(56713, "doors/basesec2.wav"));
 		// self.noise3 = "doors/basesec2.wav";
-		self.set (&qfields::noise3, game::Str (QSTR(56713, "doors/basesec2.wav")));
+		self.set (&qfields::noise3, QSTRS(56713, "doors/basesec2.wav"));
 	}
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);

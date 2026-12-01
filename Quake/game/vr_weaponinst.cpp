@@ -519,7 +519,7 @@ int WeaponInst_Make (float xClip, float xUid)
 	// entity r = spawn();
 	r = bi::spawn ().ofs ();
 	// r.classname = "weapon_inst";
-	Ent (r).set (&qfields::classname, game::Str (QSTR(53470, "weapon_inst")));
+	Ent (r).set (&qfields::classname, QSTRS(53470, "weapon_inst"));
 	// r.wi_uid = WeaponInst_FreeUid(xUid);
 	Ent (r).set (&qfields::wi_uid, qc::WeaponInst_FreeUid(xUid));
 	// r.wi_clip = xClip;
@@ -1046,21 +1046,21 @@ void WeaponInst_RepairAll ()
 		}
 		else
 		{
-			Ent (e).set (&qfields::weaponinst, game::Ent (qc::WeaponInst_Fixed(E(e)->weaponinst, Str (QSTR(53479, "a main hand or a prop")))));
+			Ent (e).set (&qfields::weaponinst, game::Ent (qc::WeaponInst_Fixed(E(e)->weaponinst, QSTRS(53479, "a main hand or a prop"))));
 			// e.weaponinst2 = WeaponInst_Fixed(e.weaponinst2, "an off hand");
-			Ent (e).set (&qfields::weaponinst2, game::Ent (qc::WeaponInst_Fixed(E(e)->weaponinst2, Str (QSTR(53480, "an off hand")))));
+			Ent (e).set (&qfields::weaponinst2, game::Ent (qc::WeaponInst_Fixed(E(e)->weaponinst2, QSTRS(53480, "an off hand"))));
 			// e.holsterweaponinst0 = WeaponInst_Fixed(e.holsterweaponinst0, "a holster");
-			Ent (e).set (&qfields::holsterweaponinst0, game::Ent (qc::WeaponInst_Fixed(E(e)->holsterweaponinst0, Str (QSTR(53481, "a holster")))));
+			Ent (e).set (&qfields::holsterweaponinst0, game::Ent (qc::WeaponInst_Fixed(E(e)->holsterweaponinst0, QSTRS(53481, "a holster"))));
 			// e.holsterweaponinst1 = WeaponInst_Fixed(e.holsterweaponinst1, "a holster");
-			Ent (e).set (&qfields::holsterweaponinst1, game::Ent (qc::WeaponInst_Fixed(E(e)->holsterweaponinst1, Str (QSTR(53481, "a holster")))));
+			Ent (e).set (&qfields::holsterweaponinst1, game::Ent (qc::WeaponInst_Fixed(E(e)->holsterweaponinst1, QSTRS(53481, "a holster"))));
 			// e.holsterweaponinst2 = WeaponInst_Fixed(e.holsterweaponinst2, "a holster");
-			Ent (e).set (&qfields::holsterweaponinst2, game::Ent (qc::WeaponInst_Fixed(E(e)->holsterweaponinst2, Str (QSTR(53481, "a holster")))));
+			Ent (e).set (&qfields::holsterweaponinst2, game::Ent (qc::WeaponInst_Fixed(E(e)->holsterweaponinst2, QSTRS(53481, "a holster"))));
 			// e.holsterweaponinst3 = WeaponInst_Fixed(e.holsterweaponinst3, "a holster");
-			Ent (e).set (&qfields::holsterweaponinst3, game::Ent (qc::WeaponInst_Fixed(E(e)->holsterweaponinst3, Str (QSTR(53481, "a holster")))));
+			Ent (e).set (&qfields::holsterweaponinst3, game::Ent (qc::WeaponInst_Fixed(E(e)->holsterweaponinst3, QSTRS(53481, "a holster"))));
 			// e.holsterweaponinst4 = WeaponInst_Fixed(e.holsterweaponinst4, "a holster");
-			Ent (e).set (&qfields::holsterweaponinst4, game::Ent (qc::WeaponInst_Fixed(E(e)->holsterweaponinst4, Str (QSTR(53481, "a holster")))));
+			Ent (e).set (&qfields::holsterweaponinst4, game::Ent (qc::WeaponInst_Fixed(E(e)->holsterweaponinst4, QSTRS(53481, "a holster"))));
 			// e.holsterweaponinst5 = WeaponInst_Fixed(e.holsterweaponinst5, "a holster");
-			Ent (e).set (&qfields::holsterweaponinst5, game::Ent (qc::WeaponInst_Fixed(E(e)->holsterweaponinst5, Str (QSTR(53481, "a holster")))));
+			Ent (e).set (&qfields::holsterweaponinst5, game::Ent (qc::WeaponInst_Fixed(E(e)->holsterweaponinst5, QSTRS(53481, "a holster"))));
 			// }
 		}
 		e = bi::nextent (Ent (e)).ofs ();

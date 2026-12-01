@@ -2434,7 +2434,7 @@ void VR_AGR_GunAxe (float d)
 		// self.vr_agr_switches = self.vr_agr_switches + 1;
 		self.set (&qfields::vr_agr_switches, self->vr_agr_switches + 1.0f);
 		// VR_AG_Log("gun and axe: its gun spent: thrown away, the axe");
-		qc::VR_AG_Log(Str (QSTR(72189, "gun and axe: its gun spent: thrown away, the axe")));
+		qc::VR_AG_Log(QSTRS(72189, "gun and axe: its gun spent: thrown away, the axe"));
 		// return;
 		return;
 	}
@@ -2454,7 +2454,7 @@ void VR_AGR_GunAxe (float d)
 	if ((onAxe && (d > G->MIN_CHARMER_DISTANCE_)) && rounds)
 	{
 		// VR_DRP_DropHeld(self, "its axe put away for its gun");
-		qc::VR_DRP_DropHeld(G->self, Str (QSTR(72191, "its axe put away for its gun")));
+		qc::VR_DRP_DropHeld(G->self, QSTRS(72191, "its axe put away for its gun"));
 		// VR_AG_Swap(self);
 		qc::VR_AG_Swap(G->self);
 		// self.vr_agr_switches = self.vr_agr_switches + 1;

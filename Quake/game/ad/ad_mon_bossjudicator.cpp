@@ -138,26 +138,26 @@ void ad_judge_sword_sound ()
 	// if (self.lip < 0.25) sound (self, ad_CHAN_WEAPON, "weapons/sword1a.wav", 1, ad_ATTN_NORM);
 	if (self->lip < 0.25f)
 	{
-		qc::sound(G->self, G->TRUE_, Str (QSTR(68693, "weapons/sword1a.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, QSTRS(68693, "weapons/sword1a.wav"), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// else if (self.lip < 0.5) sound (self, ad_CHAN_WEAPON, "weapons/sword2a.wav", 1, ad_ATTN_NORM);
 	if (self->lip < 0.5f)
 	{
-		qc::sound(G->self, G->TRUE_, Str (QSTR(68716, "weapons/sword2a.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, QSTRS(68716, "weapons/sword2a.wav"), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// else if (self.lip < 0.75) sound (self, ad_CHAN_WEAPON, "weapons/sword1b.wav", 1, ad_ATTN_NORM);
 	if (self->lip < 0.75f)
 	{
-		qc::sound(G->self, G->TRUE_, Str (QSTR(68694, "weapons/sword1b.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, QSTRS(68694, "weapons/sword1b.wav"), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// else sound (self, ad_CHAN_WEAPON, "weapons/sword2b.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, Str (QSTR(68717, "weapons/sword2b.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(68717, "weapons/sword2b.wav"), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -219,7 +219,7 @@ float ad_judge_WaveCheck ()
 	if (self->health > 1.0f && self->health < self->ad_bosswavetrig)
 	{
 		// self.noise = "";
-		self.set (&qfields::noise, game::Str (QSTR(53425, "")));
+		self.set (&qfields::noise, QSTRS(53425, ""));
 		// if (self.ad_bosswave == 1) self.noise = self.noise1;
 		switch (qcpp_case(self->ad_bosswave))
 		{
@@ -1007,7 +1007,7 @@ void ad_judge_fistframe ()
 	if (E(G->self)->ad_walkframe == 0.0f)
 	{
 		// sound (self, ad_CHAN_WEAPON, "judge/smash_roar.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->TRUE_, Str (QSTR(70242, "judge/smash_roar.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, QSTRS(70242, "judge/smash_roar.wav"), 1.0f, G->TRUE_);
 		// else if (self.ad_walkframe == 6 && self.enemy) {
 	}
 	else if ((E(G->self)->ad_walkframe == 6.0f) && E(G->self)->enemy.bits ())
@@ -1028,7 +1028,7 @@ void ad_judge_fistframe ()
 		// ad_ai_chargenoturn(4);
 		qc::ad_ai_chargenoturn(4.0f);
 		// self.ad_meleehitsound = "judge/smash_ground.wav";
-		game::self ().set (&qfields::ad_meleehitsound, game::Str (QSTR(70243, "judge/smash_ground.wav")));
+		game::self ().set (&qfields::ad_meleehitsound, QSTRS(70243, "judge/smash_ground.wav"));
 		// ad_ai_shockwave(ad_MONAI_JUDGEIMPACT, ad_MONAI_JUDGESMASHDMG, ad_MONAI_JUDGERADIUS, ad_MONAI_JUDGEFORWARD, ad_MONAI_JUDGEUP);
 		qc::ad_ai_shockwave(G->ad_MONAI_JUDGEIMPACT, G->IID_LAVA_NAILGUN_, G->FL_ONGROUND_, G->VR_THROW_MISSILE_SPEED_, G->VR_SHOVE_FRICTION_);
 	}
@@ -1255,12 +1255,12 @@ void ad_judge_swingframe ()
 			if (E(G->self)->ad_classtype == G->ad_CT_MONJUDGE)
 			{
 				// self.ad_meleehitsound = "judge/smash_hit.wav";
-				game::self ().set (&qfields::ad_meleehitsound, game::Str (QSTR(70246, "judge/smash_hit.wav")));
+				game::self ().set (&qfields::ad_meleehitsound, QSTRS(70246, "judge/smash_hit.wav"));
 				// else self.ad_meleehitsound = "justice/smash_hit.wav";
 			}
 			else
 			{
-				game::self ().set (&qfields::ad_meleehitsound, game::Str (QSTR(70247, "justice/smash_hit.wav")));
+				game::self ().set (&qfields::ad_meleehitsound, QSTRS(70247, "justice/smash_hit.wav"));
 				// self.ad_meleecontact = ad_TRUE;
 			}
 			game::self ().set (&qfields::ad_meleecontact, G->TRUE_);
@@ -1351,12 +1351,12 @@ void ad_judge_smashframe ()
 		if (E(G->self)->ad_classtype == G->ad_CT_MONJUDGE)
 		{
 			// self.ad_meleehitsound = "judge/smash_hitheavy.wav";
-			game::self ().set (&qfields::ad_meleehitsound, game::Str (QSTR(70250, "judge/smash_hitheavy.wav")));
+			game::self ().set (&qfields::ad_meleehitsound, QSTRS(70250, "judge/smash_hitheavy.wav"));
 			// else self.ad_meleehitsound = "justice/smash_hitheavy.wav";
 		}
 		else
 		{
-			game::self ().set (&qfields::ad_meleehitsound, game::Str (QSTR(70251, "justice/smash_hitheavy.wav")));
+			game::self ().set (&qfields::ad_meleehitsound, QSTRS(70251, "justice/smash_hitheavy.wav"));
 			// self.ad_meleecontact = ad_TRUE;
 		}
 		game::self ().set (&qfields::ad_meleecontact, G->TRUE_);
@@ -1396,7 +1396,7 @@ void ad_judge_firemagicA (float)
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// sound (self, ad_CHAN_WEAPON, "justice/magic_fire.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, Str (QSTR(70252, "justice/magic_fire.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(70252, "justice/magic_fire.wav"), 1.0f, G->TRUE_);
 	// ad_ai_trackenemy();
 	qc::ad_ai_trackenemy();
 	// makevectors (self.angles);
@@ -1450,7 +1450,7 @@ void ad_judge_magicAframe ()
 	if (E(G->self)->ad_walkframe == 0.0f)
 	{
 		// sound (self, ad_CHAN_WEAPON, "justice/magic_attack.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->TRUE_, Str (QSTR(70253, "justice/magic_attack.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, QSTRS(70253, "justice/magic_attack.wav"), 1.0f, G->TRUE_);
 		// self.frame = $magicA1;
 		game::self ().set (&qfields::frame, 226.0f);
 		// ad_justice_setup_attachment();
@@ -1566,13 +1566,13 @@ void ad_judge_fireflamewall (float ad_fire_explode)
 			ad_expl_type = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 			// ad_SpawnExplosion(ad_expl_type, ad_eorg, "justice/flame_explode.wav");
 		}
-		qc::ad_SpawnExplosion(ad_expl_type, ad_eorg, Str (QSTR(70254, "justice/flame_explode.wav")));
+		qc::ad_SpawnExplosion(ad_expl_type, ad_eorg, QSTRS(70254, "justice/flame_explode.wav"));
 		// else {
 		// sound (self, ad_CHAN_WEAPON, "justice/flame_fire.wav", 1, ad_ATTN_NORM);
 	}
 	else
 	{
-		qc::sound(G->self, G->TRUE_, Str (QSTR(70255, "justice/flame_fire.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, QSTRS(70255, "justice/flame_fire.wav"), 1.0f, G->TRUE_);
 		// if (random() > 0.5) ad_SpawnProjectileSmoke(ad_eorg, 200, 50, 250);
 		t1 = QI(qbi::random() > 0.5f);
 		if (t1)
@@ -1663,7 +1663,7 @@ void ad_judge_flamewall ()
 		// self.ad_attack_rage = 1;
 		self.set (&qfields::ad_attack_rage, 1.0f);
 		// sound (self, ad_CHAN_WEAPON, "justice/flame_attack.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->TRUE_, Str (QSTR(70256, "justice/flame_attack.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, QSTRS(70256, "justice/flame_attack.wav"), 1.0f, G->TRUE_);
 		// else if (self.ad_walkframe == 6) {
 	}
 	else if (self->ad_walkframe == 6.0f)
@@ -1777,7 +1777,7 @@ void ad_judge_firemagicB (float ad_offset)
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// sound (self, ad_CHAN_WEAPON, "judge/magic_fire.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, Str (QSTR(70257, "judge/magic_fire.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(70257, "judge/magic_fire.wav"), 1.0f, G->TRUE_);
 	// self.ad_attack_speed = ad_SPEED_JUDGEMISSILE + (ad_skill * ad_SPEED_JUDGESKILL);
 	self.set (&qfields::ad_attack_speed, G->ad_CG_OGRE + (G->ad_skill * G->MIN_CHARMER_DISTANCE_));
 	// ad_ai_trackenemy();
@@ -1877,7 +1877,7 @@ void ad_judge_magicBframe ()
 	if (E(G->self)->ad_walkframe == 0.0f)
 	{
 		// sound (self, ad_CHAN_WEAPON, "judge/magic_attack.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->TRUE_, Str (QSTR(70258, "judge/magic_attack.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, QSTRS(70258, "judge/magic_attack.wav"), 1.0f, G->TRUE_);
 		// self.ad_attack_track = self.enemy.origin;
 		v0 = E(E(G->self)->enemy)->origin;
 		game::self ().set (&qfields::ad_attack_track, v0);
@@ -1945,7 +1945,7 @@ void ad_judge_fireflameline ()
 	// ad_fire_col = ad_FLAME_RED;
 	ad_fire_col = G->cVR_OffHand;
 	// ad_Launch_Trail (ad_org, ad_dir, ad_fire_col, "");
-	qc::ad_Launch_Trail(ad_org, ad_dir, ad_fire_col, Str (QSTR(53425, "")));
+	qc::ad_Launch_Trail(ad_org, ad_dir, ad_fire_col, QSTRS(53425, ""));
 	// };
 }
 
@@ -1992,7 +1992,7 @@ void ad_judge_flameline ()
 	if (E(G->self)->ad_walkframe == 0.0f)
 	{
 		// sound (self, ad_CHAN_WEAPON, "judge/flame_attack.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->TRUE_, Str (QSTR(70259, "judge/flame_attack.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, QSTRS(70259, "judge/flame_attack.wav"), 1.0f, G->TRUE_);
 		// else if (self.ad_walkframe == 6) {
 	}
 	else if (E(G->self)->ad_walkframe == 6.0f)
@@ -2129,7 +2129,7 @@ void ad_judge_jump2 ()
 		// self.jump_flag = time + ad_MONAI_JUMPJUDGETIME;
 		self.set (&qfields::jump_flag, G->time + G->VR_ATT_DAGGER_);
 		// sound (self, ad_CHAN_WEAPON, "judge/leap1.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->TRUE_, Str (QSTR(70260, "judge/leap1.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, QSTRS(70260, "judge/leap1.wav"), 1.0f, G->TRUE_);
 		// else {
 		// self.jump_flag = time + ad_MONAI_JUMPJUSTICETIME;
 	}
@@ -2137,7 +2137,7 @@ void ad_judge_jump2 ()
 	{
 		self.set (&qfields::jump_flag, G->time + G->VR_ATT_DAGGER_);
 		// sound (self, ad_CHAN_WEAPON, "justice/leap1.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->TRUE_, Str (QSTR(70261, "justice/leap1.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, QSTRS(70261, "justice/leap1.wav"), 1.0f, G->TRUE_);
 		// makevectors (self.angles);
 	}
 	bi::makevectors (self->angles);
@@ -2648,12 +2648,12 @@ void ad_judge_movesword ()
 			if (E(G->self)->ad_classtype == G->ad_CT_MONJUDGE)
 			{
 				// self.ad_customsound = "judge/sword_draw.wav";
-				game::self ().set (&qfields::ad_customsound, game::Str (QSTR(70262, "judge/sword_draw.wav")));
+				game::self ().set (&qfields::ad_customsound, QSTRS(70262, "judge/sword_draw.wav"));
 				// else self.ad_customsound = "justice/sword_draw.wav";
 			}
 			else
 			{
-				game::self ().set (&qfields::ad_customsound, game::Str (QSTR(70263, "justice/sword_draw.wav")));
+				game::self ().set (&qfields::ad_customsound, QSTRS(70263, "justice/sword_draw.wav"));
 				// sound (self, ad_CHAN_WEAPON, self.ad_customsound, 1, ad_ATTN_NORM);
 			}
 			qc::sound(G->self, G->TRUE_, Str (QI(E(G->self)->ad_customsound.bits ())), 1.0f, G->TRUE_);
@@ -2665,12 +2665,12 @@ void ad_judge_movesword ()
 			if (E(G->self)->ad_classtype == G->ad_CT_MONJUDGE)
 			{
 				// self.ad_customsound = "judge/sword_sheath.wav";
-				game::self ().set (&qfields::ad_customsound, game::Str (QSTR(70264, "judge/sword_sheath.wav")));
+				game::self ().set (&qfields::ad_customsound, QSTRS(70264, "judge/sword_sheath.wav"));
 				// else self.ad_customsound = "justice/sword_sheath.wav";
 			}
 			else
 			{
-				game::self ().set (&qfields::ad_customsound, game::Str (QSTR(70265, "justice/sword_sheath.wav")));
+				game::self ().set (&qfields::ad_customsound, QSTRS(70265, "justice/sword_sheath.wav"));
 				// sound (self, ad_CHAN_WEAPON, self.ad_customsound, 1, ad_ATTN_NORM);
 			}
 			qc::sound(G->self, G->TRUE_, Str (QI(E(G->self)->ad_customsound.bits ())), 1.0f, G->TRUE_);
@@ -2917,27 +2917,27 @@ void ad_Spawn_judgeMinFX ()
 	// if (self.lip < 1) self.noise = "misc/r_tele1.wav";
 	if (self->lip < 1.0f)
 	{
-		self.set (&qfields::noise, game::Str (QSTR(56854, "misc/r_tele1.wav")));
+		self.set (&qfields::noise, QSTRS(56854, "misc/r_tele1.wav"));
 		// else if (self.lip < 2) self.noise = "misc/r_tele2.wav";
 	}
 	else if (self->lip < 2.0f)
 	{
-		self.set (&qfields::noise, game::Str (QSTR(56855, "misc/r_tele2.wav")));
+		self.set (&qfields::noise, QSTRS(56855, "misc/r_tele2.wav"));
 		// else if (self.lip < 3) self.noise = "misc/r_tele3.wav";
 	}
 	else if (self->lip < 3.0f)
 	{
-		self.set (&qfields::noise, game::Str (QSTR(56856, "misc/r_tele3.wav")));
+		self.set (&qfields::noise, QSTRS(56856, "misc/r_tele3.wav"));
 		// else if (self.lip < 4) self.noise = "misc/r_tele4.wav";
 	}
 	else if (self->lip < 4.0f)
 	{
-		self.set (&qfields::noise, game::Str (QSTR(53948, "misc/r_tele4.wav")));
+		self.set (&qfields::noise, QSTRS(53948, "misc/r_tele4.wav"));
 		// else self.noise = "misc/r_tele5.wav";
 	}
 	else
 	{
-		self.set (&qfields::noise, game::Str (QSTR(56857, "misc/r_tele5.wav")));
+		self.set (&qfields::noise, QSTRS(56857, "misc/r_tele5.wav"));
 		// sound (self, ad_CHAN_VOICE, self.noise, 1, ad_ATTN_NORM);
 	}
 	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
@@ -3090,12 +3090,12 @@ void ad_Setup_judgeMin ()
 			t3 = qbi::random() < 0.5f;
 			if (QI(t3))
 			{
-				qc::sound(self->ad_bossminchain, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (QSTR(70266, "judge/elec_arch1.wav")), 1.0f, G->TRUE_);
+				qc::sound(self->ad_bossminchain, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(70266, "judge/elec_arch1.wav"), 1.0f, G->TRUE_);
 				// else sound (self.ad_bossminchain, ad_CHAN_BODY, "judge/elec_arch2.wav", 1, ad_ATTN_NORM);
 			}
 			else
 			{
-				qc::sound(self->ad_bossminchain, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (QSTR(70267, "judge/elec_arch2.wav")), 1.0f, G->TRUE_);
+				qc::sound(self->ad_bossminchain, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(70267, "judge/elec_arch2.wav"), 1.0f, G->TRUE_);
 				// self.ad_bossminchain = self.ad_bossminchain.ad_entchain;
 			}
 		}
@@ -3145,7 +3145,7 @@ void ad_judge_summonframe ()
 		if (E(G->self)->ad_walkframe == 0.0f)
 		{
 			// sound (self, ad_CHAN_WEAPON, "judge/summon.wav", 1, ad_ATTN_NORM);
-			qc::sound(G->self, G->TRUE_, Str (QSTR(70268, "judge/summon.wav")), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->TRUE_, QSTRS(70268, "judge/summon.wav"), 1.0f, G->TRUE_);
 		}
 		// else if (self.ad_walkframe >= 4 && self.ad_walkframe <= 9) {
 	}
@@ -3879,14 +3879,14 @@ void ad_judge_awake ()
 		// ad_trigger_strs(self.message, self);
 		qc::ad_trigger_strs(self->message, G->self);
 		// self.message = "";
-		self.set (&qfields::message, game::Str (QSTR(53425, "")));
+		self.set (&qfields::message, QSTRS(53425, ""));
 	}
 	// self.ad_message2 = self.target;
 	self.set (&qfields::ad_message2, self->target);
 	// self.target = self.ad_target2 = self.ad_deathtarget = "";
-	self.set (&qfields::ad_deathtarget, game::Str (QSTR(53425, "")));
-	self.set (&qfields::ad_target2, game::Str (QSTR(53425, "")));
-	self.set (&qfields::target, game::Str (QSTR(53425, "")));
+	self.set (&qfields::ad_deathtarget, QSTRS(53425, ""));
+	self.set (&qfields::ad_target2, QSTRS(53425, ""));
+	self.set (&qfields::target, QSTRS(53425, ""));
 	// ad_judge_readyframe();
 	qc::ad_judge_readyframe();
 	// };
@@ -3906,15 +3906,15 @@ void ad_monster_judicator ()
 		return;
 	}
 	// self.mdl = "progs/mon_judge.mdl";   // Judicator Knight
-	self.set (&qfields::mdl, game::Str (QSTR(70272, "progs/mon_judge.mdl")));
+	self.set (&qfields::mdl, QSTRS(70272, "progs/mon_judge.mdl"));
 	// self.ad_headmdl = "progs/h_judge.mdl";   // Bloody head
-	self.set (&qfields::ad_headmdl, game::Str (QSTR(58025, "progs/h_judge.mdl")));
+	self.set (&qfields::ad_headmdl, QSTRS(58025, "progs/h_judge.mdl"));
 	// self.ad_gib1mdl = "progs/w_judgesword.mdl"; // Broken sword
-	self.set (&qfields::ad_gib1mdl, game::Str (QSTR(70273, "progs/w_judgesword.mdl")));
+	self.set (&qfields::ad_gib1mdl, QSTRS(70273, "progs/w_judgesword.mdl"));
 	// self.ad_gib2mdl = "progs/gib_judgeboot.mdl"; // Boot lying down
-	self.set (&qfields::ad_gib2mdl, game::Str (QSTR(70274, "progs/gib_judgeboot.mdl")));
+	self.set (&qfields::ad_gib2mdl, QSTRS(70274, "progs/gib_judgeboot.mdl"));
 	// self.ad_gib3mdl = "progs/gib_judgeshould.mdl"; // Shoulder pad
-	self.set (&qfields::ad_gib3mdl, game::Str (QSTR(70275, "progs/gib_judgeshould.mdl")));
+	self.set (&qfields::ad_gib3mdl, QSTRS(70275, "progs/gib_judgeshould.mdl"));
 	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);
 	// precache_model (self.ad_headmdl);
@@ -3928,7 +3928,7 @@ void ad_monster_judicator ()
 	// self.ad_gib1sound = ad_GIB_IMPACT_METALA;
 	self.set (&qfields::ad_gib1sound, G->IID_ANTIGRAV_);
 	// self.ad_idle_sound = "judge/idle1.wav";
-	self.set (&qfields::ad_idle_sound, game::Str (QSTR(70276, "judge/idle1.wav")));
+	self.set (&qfields::ad_idle_sound, QSTRS(70276, "judge/idle1.wav"));
 	// precache_sound (self.ad_idle_sound);
 	bi::precache_sound (self->ad_idle_sound);
 	// precache_model (ad_MODEL_PROJ_RINGSHOCK);
@@ -3966,13 +3966,13 @@ void ad_monster_judicator ()
 	// precache_sound ("judge/leap1.wav");
 	bi::precache_sound (QSTRS(70260, "judge/leap1.wav"));
 	// self.ad_sight_sound = "judge/sight1.wav";
-	self.set (&qfields::ad_sight_sound, game::Str (QSTR(70277, "judge/sight1.wav")));
+	self.set (&qfields::ad_sight_sound, QSTRS(70277, "judge/sight1.wav"));
 	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (self->ad_sight_sound);
 	// self.ad_pain_sound = "judge/pain1.wav";
-	self.set (&qfields::ad_pain_sound, game::Str (QSTR(70278, "judge/pain1.wav")));
+	self.set (&qfields::ad_pain_sound, QSTRS(70278, "judge/pain1.wav"));
 	// self.ad_death_sound = "judge/death1.wav";
-	self.set (&qfields::ad_death_sound, game::Str (QSTR(70279, "judge/death1.wav")));
+	self.set (&qfields::ad_death_sound, QSTRS(70279, "judge/death1.wav"));
 	// precache_sound (self.ad_pain_sound);
 	bi::precache_sound (self->ad_pain_sound);
 	// precache_sound (self.ad_death_sound);
@@ -4052,7 +4052,7 @@ void ad_monster_judicator ()
 	// self.ad_attack_offset4 = '-16 -12 32'; // Movement vector along sword
 	self.set (&qfields::ad_attack_offset4, glm::vec3(-16.0f, -12.0f, 32.0f));
 	// self.ad_deathstring = " was judged unworthy by The Judicator\n";
-	self.set (&qfields::ad_deathstring, game::Str (QSTR(70292, " was judged unworthy by The Judicator\n")));
+	self.set (&qfields::ad_deathstring, QSTRS(70292, " was judged unworthy by The Judicator\n"));
 	// self.ad_attack_count = self.ad_attack_timer = 0;
 	self.set (&qfields::ad_attack_timer, 0.0f);
 	self.set (&qfields::ad_attack_count, 0.0f);
@@ -4207,15 +4207,15 @@ void ad_monster_justice ()
 	const Ent self = game::self ();
 	int t0;
 	// self.mdl = "progs/mon_justice.mdl";    // Justice Knight
-	self.set (&qfields::mdl, game::Str (QSTR(70299, "progs/mon_justice.mdl")));
+	self.set (&qfields::mdl, QSTRS(70299, "progs/mon_justice.mdl"));
 	// self.ad_headmdl = "progs/h_justice.mdl";   // Bloody head
-	self.set (&qfields::ad_headmdl, game::Str (QSTR(58024, "progs/h_justice.mdl")));
+	self.set (&qfields::ad_headmdl, QSTRS(58024, "progs/h_justice.mdl"));
 	// self.ad_gib1mdl = "progs/w_justicesword.mdl";  // Broken sword
-	self.set (&qfields::ad_gib1mdl, game::Str (QSTR(70300, "progs/w_justicesword.mdl")));
+	self.set (&qfields::ad_gib1mdl, QSTRS(70300, "progs/w_justicesword.mdl"));
 	// self.ad_gib2mdl = "progs/gib_justiceboot.mdl";  // Boot lying down
-	self.set (&qfields::ad_gib2mdl, game::Str (QSTR(70301, "progs/gib_justiceboot.mdl")));
+	self.set (&qfields::ad_gib2mdl, QSTRS(70301, "progs/gib_justiceboot.mdl"));
 	// self.ad_gib3mdl = "progs/gib_justiceshould.mdl"; // Shoulder pad
-	self.set (&qfields::ad_gib3mdl, game::Str (QSTR(70302, "progs/gib_justiceshould.mdl")));
+	self.set (&qfields::ad_gib3mdl, QSTRS(70302, "progs/gib_justiceshould.mdl"));
 	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);
 	// precache_model (self.ad_headmdl);
@@ -4229,7 +4229,7 @@ void ad_monster_justice ()
 	// self.ad_gib1sound = ad_GIB_IMPACT_METALA;
 	self.set (&qfields::ad_gib1sound, G->IID_ANTIGRAV_);
 	// self.ad_idle_sound = "justice/idle1.wav";
-	self.set (&qfields::ad_idle_sound, game::Str (QSTR(70303, "justice/idle1.wav")));
+	self.set (&qfields::ad_idle_sound, QSTRS(70303, "justice/idle1.wav"));
 	// precache_sound (self.ad_idle_sound);
 	bi::precache_sound (self->ad_idle_sound);
 	// precache_sound ("justice/smash_hit.wav");
@@ -4241,7 +4241,7 @@ void ad_monster_justice ()
 	// precache_model (ad_MODEL_PROJ_JUDGER);
 	bi::precache_model (Str (G->ad_MODEL_PROJ_JUDGER));
 	// self.ad_weaponglow = "progs/s_judgemagic.spr";
-	self.set (&qfields::ad_weaponglow, game::Str (QSTR(70304, "progs/s_judgemagic.spr")));
+	self.set (&qfields::ad_weaponglow, QSTRS(70304, "progs/s_judgemagic.spr"));
 	// precache_model (self.ad_weaponglow);
 	bi::precache_model (self->ad_weaponglow);
 	// precache_sound ("justice/magic_attack.wav");
@@ -4259,13 +4259,13 @@ void ad_monster_justice ()
 	// precache_sound ("justice/leap1.wav");
 	bi::precache_sound (QSTRS(70261, "justice/leap1.wav"));
 	// self.ad_sight_sound = "justice/sight1.wav";
-	self.set (&qfields::ad_sight_sound, game::Str (QSTR(70306, "justice/sight1.wav")));
+	self.set (&qfields::ad_sight_sound, QSTRS(70306, "justice/sight1.wav"));
 	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (self->ad_sight_sound);
 	// self.ad_pain_sound = "justice/pain1.wav";
-	self.set (&qfields::ad_pain_sound, game::Str (QSTR(70307, "justice/pain1.wav")));
+	self.set (&qfields::ad_pain_sound, QSTRS(70307, "justice/pain1.wav"));
 	// self.ad_death_sound = "justice/death1.wav";
-	self.set (&qfields::ad_death_sound, game::Str (QSTR(70308, "justice/death1.wav")));
+	self.set (&qfields::ad_death_sound, QSTRS(70308, "justice/death1.wav"));
 	// precache_sound (self.ad_pain_sound);
 	bi::precache_sound (self->ad_pain_sound);
 	// precache_sound (self.ad_death_sound);
@@ -4332,7 +4332,7 @@ void ad_monster_justice ()
 	// self.ad_attack_offset = '32 0 -16'; // Firewall ground explosion
 	self.set (&qfields::ad_attack_offset, glm::vec3(32.0f, 0.0f, -16.0f));
 	// self.ad_deathstring = " was cut down by The Sword of Justice\n";
-	self.set (&qfields::ad_deathstring, game::Str (QSTR(70309, " was cut down by The Sword of Justice\n")));
+	self.set (&qfields::ad_deathstring, QSTRS(70309, " was cut down by The Sword of Justice\n"));
 	// self.ad_attack_count = self.ad_attack_timer = 0;
 	self.set (&qfields::ad_attack_timer, 0.0f);
 	self.set (&qfields::ad_attack_count, 0.0f);

@@ -64,7 +64,7 @@ void VR_SpawnLoopTest_Frame ()
 		if (G->vr_slt_n == 0.0f)
 		{
 			// VR_Test_BeginFlags("spawnloop", VR_TEST_LOUD);
-			qc::VR_Test_BeginFlags(game::Str (QSTR(64280, "spawnloop")), G->TRUE_);
+			qc::VR_Test_BeginFlags(QSTRS(64280, "spawnloop"), G->TRUE_);
 		}
 		// vr_slt_n++;
 		G->vr_slt_n = G->vr_slt_n + 1.0f;

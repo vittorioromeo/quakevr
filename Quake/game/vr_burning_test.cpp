@@ -364,7 +364,7 @@ void VR_Burn_TestFrame ()
 		// entity mo = spawn();
 		mo = bi::spawn ().ofs ();
 		// mo.classname = "vr_burn_test_shooter";
-		Ent (mo).set (&qfields::classname, game::Str (QSTR(58560, "vr_burn_test_shooter")));
+		Ent (mo).set (&qfields::classname, QSTRS(58560, "vr_burn_test_shooter"));
 		// mo.flags = FL_MONSTER;
 		Ent (mo).set (&qfields::flags, G->FL_MONSTER_);
 		// makevectors(p.angles);
@@ -383,7 +383,7 @@ void VR_Burn_TestFrame ()
 		QSETV(OFS_RETURN, qbi::normalize((E(p)->origin + glm::vec3(0.0f, 0.0f, 12.0f)) - from16));
 		n16 = qc::launch_spike(from16, QV(OFS_RETURN));
 		// n16.classname = "lava_spike";
-		Ent (n16).set (&qfields::classname, game::Str (QSTR(55219, "lava_spike")));
+		Ent (n16).set (&qfields::classname, QSTRS(55219, "lava_spike"));
 		// n16.touch = lavaspike_touch;
 		Ent (n16).set (&qfields::touch, G->lavaspike_touch);
 		// self = n16;
@@ -856,7 +856,7 @@ void VR_Burn_TestFrame ()
 		// self = os11;
 		G->self = Ent (os11);
 		// nl.classname = "lava_spike";
-		Ent (nl).set (&qfields::classname, game::Str (QSTR(55219, "lava_spike")));
+		Ent (nl).set (&qfields::classname, QSTRS(55219, "lava_spike"));
 		// nl.touch = lavaspike_touch;
 		Ent (nl).set (&qfields::touch, G->lavaspike_touch);
 		// setmodel(nl, "progs/lspike.mdl");

@@ -169,7 +169,7 @@ void func_spawn ()
 		// self.spawnfunction = monster_dog;
 		game::self ().set (&qfields::spawnfunction, G->monster_dog);
 		// self.spawnclassname = "monster_dog";
-		game::self ().set (&qfields::spawnclassname, game::Str (QSTR(53519, "monster_dog")));
+		game::self ().set (&qfields::spawnclassname, QSTRS(53519, "monster_dog"));
 		// self.classname = self.spawnclassname;
 		game::self ().set (&qfields::classname, E(G->self)->spawnclassname);
 		// self.spawnfunction();
@@ -207,7 +207,7 @@ void func_spawn ()
 		// self.spawnfunction = monster_ogre;
 		game::self ().set (&qfields::spawnfunction, G->monster_ogre);
 		// self.spawnclassname = "monster_ogre";
-		game::self ().set (&qfields::spawnclassname, game::Str (QSTR(53624, "monster_ogre")));
+		game::self ().set (&qfields::spawnclassname, QSTRS(53624, "monster_ogre"));
 		// self.classname = self.spawnclassname;
 		game::self ().set (&qfields::classname, E(G->self)->spawnclassname);
 		// self.spawnfunction();
@@ -245,7 +245,7 @@ void func_spawn ()
 		// self.spawnfunction = monster_demon1;
 		game::self ().set (&qfields::spawnfunction, G->monster_demon1);
 		// self.spawnclassname = "monster_demon1";
-		game::self ().set (&qfields::spawnclassname, game::Str (QSTR(53520, "monster_demon1")));
+		game::self ().set (&qfields::spawnclassname, QSTRS(53520, "monster_demon1"));
 		// self.classname = self.spawnclassname;
 		game::self ().set (&qfields::classname, E(G->self)->spawnclassname);
 		// self.spawnfunction();
@@ -283,7 +283,7 @@ void func_spawn ()
 		// self.spawnfunction = monster_zombie;
 		game::self ().set (&qfields::spawnfunction, G->monster_zombie);
 		// self.spawnclassname = "monster_zombie";
-		game::self ().set (&qfields::spawnclassname, game::Str (QSTR(53635, "monster_zombie")));
+		game::self ().set (&qfields::spawnclassname, QSTRS(53635, "monster_zombie"));
 		// self.classname = self.spawnclassname;
 		game::self ().set (&qfields::classname, E(G->self)->spawnclassname);
 		// self.spawnfunction();
@@ -321,7 +321,7 @@ void func_spawn ()
 		// self.spawnfunction = monster_shambler;
 		game::self ().set (&qfields::spawnfunction, G->monster_shambler);
 		// self.spawnclassname = "monster_shambler";
-		game::self ().set (&qfields::spawnclassname, game::Str (QSTR(53630, "monster_shambler")));
+		game::self ().set (&qfields::spawnclassname, QSTRS(53630, "monster_shambler"));
 		// self.classname = self.spawnclassname;
 		game::self ().set (&qfields::classname, E(G->self)->spawnclassname);
 		// self.spawnfunction();
@@ -389,7 +389,7 @@ void func_spawn ()
 		// setmodel(self, "");
 		bi::setmodel (G->self, QSTRS(53425, ""));
 		// self.model = "";
-		game::self ().set (&qfields::model, game::Str (QSTR(53425, "")));
+		game::self ().set (&qfields::model, QSTRS(53425, ""));
 		// setsize(self, self.spawnmins, self.spawnmaxs);
 		bi::setsize (G->self, E(G->self)->spawnmins, E(G->self)->spawnmaxs);
 		// self.spawnsolidtype = self.solid;
@@ -416,7 +416,7 @@ void func_spawn ()
 	// self.modelindex = 0;
 	game::self ().set (&qfields::modelindex, 0.0f);
 	// self.model = "";
-	game::self ().set (&qfields::model, game::Str (QSTR(53425, "")));
+	game::self ().set (&qfields::model, QSTRS(53425, ""));
 	// setmodel(self, self.model);  // set size and link into world
 	bi::setmodel (G->self, E(G->self)->model);
 	// self.use = spawn_use;

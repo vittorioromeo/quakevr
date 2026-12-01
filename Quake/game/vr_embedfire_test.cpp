@@ -195,7 +195,7 @@ float VR_EF_Stab (float t)
 		if (G->vr_et_s == 0.0f)
 		{
 			// vr_eh_givecmd = "vr_ad_test 207\n";
-			G->vr_eh_givecmd = game::Str (QSTR(59971, "vr_ad_test 207\n"));
+			G->vr_eh_givecmd = QSTRS(59971, "vr_ad_test 207\n");
 			// vr_eh_flags = 0;
 			G->vr_eh_flags = 0.0f;
 		}

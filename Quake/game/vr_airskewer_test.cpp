@@ -45,17 +45,13 @@ void VR_AS_Begin ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AS_Begin);
 	// VR_Test_BeginFlags("airskewer", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags (game::Str (QSTR(60409, "airskewer")), G->TRUE_);
+	qc::VR_Test_BeginFlags (QSTRS(60409, "airskewer"), G->TRUE_);
 	// cvar_set("vr_embed", "1");
-	I(OFS_PARM0) = QSTR(51991, "vr_embed");
-	I(OFS_PARM1) = QSTR(54853, "1");
-	QCPP_BUILTIN(320730, 2, 49); // cvar_set
+	bi::cvar_set (QSTRS(51991, "vr_embed"), QSTRS(54853, "1"));
 	// localcmd("tune vr_embed_skewer_most 3\n");
-	I(OFS_PARM0) = QSTR(60410, "tune vr_embed_skewer_most 3\n");
-	QCPP_BUILTIN(320732, 1, 39); // localcmd
+	bi::localcmd (QSTRS(60410, "tune vr_embed_skewer_most 3\n"));
 	// localcmd("vr_mock_hand_glide 0\n+grabmain\n");
-	I(OFS_PARM0) = QSTR(60411, "vr_mock_hand_glide 0\n+grabmain\n");
-	QCPP_BUILTIN(320734, 1, 39); // localcmd
+	bi::localcmd (QSTRS(60411, "vr_mock_hand_glide 0\n+grabmain\n"));
 	// vr_as_case = 0;
 	G->vr_as_case = 0.0f;
 	// vr_as_g = world;

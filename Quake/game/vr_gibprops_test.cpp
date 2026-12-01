@@ -335,7 +335,7 @@ void VR_GibProps_TestFrame ()
 		if (request == 1.0f)
 		{
 			// VR_GPT_Count("gibbed alive");
-			qc::VR_GPT_Count(game::Str (QSTR(71077, "gibbed alive")));
+			qc::VR_GPT_Count(QSTRS(71077, "gibbed alive"));
 			// else
 			goto s643726;
 		}

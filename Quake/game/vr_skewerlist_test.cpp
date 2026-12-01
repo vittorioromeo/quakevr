@@ -50,16 +50,11 @@ void VR_SKL_Begin ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SKL_Begin);
 	// VR_Test_BeginFlags("skewerlist", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags (game::Str (QSTR(59753, "skewerlist")), G->TRUE_);
+	qc::VR_Test_BeginFlags (QSTRS(59753, "skewerlist"), G->TRUE_);
 	// vr_eh_home = VR_Player().origin;
-	I(OFS_PARM0) = G->world.ofs ();
-	I(OFS_PARM1) = fld::classname;
-	I(OFS_PARM2) = QSTR(53483, "player");
-	QCPP_BUILTIN(303024, 3, 17); // find
-	G->vr_eh_home = E(I(OFS_RETURN))->origin;
+	G->vr_eh_home = E(bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ())->origin;
 	// localcmd("vr_mock_hand_to_absolute 1\n");
-	I(OFS_PARM0) = QSTR(59510, "vr_mock_hand_to_absolute 1\n");
-	QCPP_BUILTIN(303027, 1, 39); // localcmd
+	bi::localcmd (QSTRS(59510, "vr_mock_hand_to_absolute 1\n"));
 	// vr_et_on = 49;
 	G->vr_et_on = 49.0f;
 	// vr_et_case = 0;
@@ -293,7 +288,7 @@ void VR_SKL_Step ()
 		{
 			t1 = E(G->vr_skl_g2)->vr_skewer_p.ofs () == p;
 		}
-		qc::VR_Test_Check(float(t0 && t1), game::Str (QSTR(59756, "two gibs on the blade")));
+		qc::VR_Test_Check(float(t0 && t1), QSTRS(59756, "two gibs on the blade"));
 		// if(vr_skl_save)
 		if (G->vr_skl_save != 0.0f)
 		{
@@ -395,7 +390,7 @@ void VR_SKL_Step ()
 			// entity e = spawn();
 			e = bi::spawn ().ofs ();
 			// e.classname = "vr_skl_filler";
-			Ent (e).set (&qfields::classname, game::Str (QSTR(59759, "vr_skl_filler")));
+			Ent (e).set (&qfields::classname, QSTRS(59759, "vr_skl_filler"));
 			// if(e == vr_skl_old) { filler = e; } else { e.think = SUB_Remove; e.nextthink = time + 0.1; }
 			if (e == G->vr_skl_old.ofs ())
 			{
@@ -410,7 +405,7 @@ void VR_SKL_Step ()
 			k = k + 1.0f;
 		}
 		// VR_Test_Check(filler != world, "the removed gib's edict used again");
-		qc::VR_Test_Check(float(filler != G->world.ofs ()), game::Str (QSTR(59760, "the removed gib's edict used again")));
+		qc::VR_Test_Check(float(filler != G->world.ofs ()), QSTRS(59760, "the removed gib's edict used again"));
 		// vr_skl_reb = vr_skewer_rebuilds;
 		G->vr_skl_reb = G->vr_skewer_rebuilds;
 		// entity hit3 = VR_SKL_Shot(p, vr_skl_g2);
@@ -490,7 +485,7 @@ void VR_SKL_Step ()
 			k2 = k2 + 1.0f;
 		}
 		// VR_Test_Check(again != world, "the removed gib's edict used again, for a new gib");
-		qc::VR_Test_Check(float(again != G->world.ofs ()), game::Str (QSTR(59762, "the removed gib's edict used again, for a new gib")));
+		qc::VR_Test_Check(float(again != G->world.ofs ()), QSTRS(59762, "the removed gib's edict used again, for a new gib"));
 		// if(again != world)
 		if (again != G->world.ofs ())
 		{
@@ -525,7 +520,7 @@ void VR_SKL_Step ()
 		{
 			t1 = (hit4 == G->vr_skl_g1.ofs ()) || (hit4 == G->vr_skl_g2.ofs ());
 		}
-		qc::VR_Test_Check(float(t0 && t1), game::Str (QSTR(59764, "a shot across them hits one")));
+		qc::VR_Test_Check(float(t0 && t1), QSTRS(59764, "a shot across them hits one"));
 		// entity rest = hit4 == vr_skl_g1 ? vr_skl_g2 : vr_skl_g1;
 		if (hit4 == G->vr_skl_g1.ofs ())
 		{
@@ -574,7 +569,7 @@ void VR_SKL_Step ()
 		{
 			t1 = E(G->vr_skl_g2)->vr_skewer_p.ofs () == p;
 		}
-		qc::VR_Test_Check(float(t0 && t1), game::Str (QSTR(59766, "two gibs on the blade again")));
+		qc::VR_Test_Check(float(t0 && t1), QSTRS(59766, "two gibs on the blade again"));
 		// VRSetHandEmpty(p, cVR_MainHand); // (the blade gone: as a disconnect's or a death's, VR_Skewer_Find finds none)
 		qc::VRSetHandEmpty(Ent (p), G->TRUE_);
 		// VR_ET_To(16);
@@ -655,7 +650,7 @@ void VR_SKL_AfterLoad ()
 	// vr_skl_phase = 0;
 	G->vr_skl_phase = 0.0f;
 	// VR_Test_BeginFlags("skewerlist", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(game::Str (QSTR(59753, "skewerlist")), G->TRUE_);
+	qc::VR_Test_BeginFlags(QSTRS(59753, "skewerlist"), G->TRUE_);
 	// entity p = VR_Player();
 	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// VR_Test_Check(vr_skl_g1.vr_skewer_p == p && vr_skl_g2.vr_skewer_p == p, "after the load, both gibs on the blade");
@@ -664,7 +659,7 @@ void VR_SKL_AfterLoad ()
 	{
 		t1 = QI(E(G->vr_skl_g2)->vr_skewer_p.ofs () == p);
 	}
-	qc::VR_Test_Check(float(QF(t0) && QF(t1)), game::Str (QSTR(59770, "after the load, both gibs on the blade")));
+	qc::VR_Test_Check(float(QF(t0) && QF(t1)), QSTRS(59770, "after the load, both gibs on the blade"));
 	// VR_SKL_Shot(p, world);
 	qc::VR_SKL_Shot(Ent (p), G->world);
 	// VR_Test_Check(vr_skewer_walked == 2, sprintf("the list made at the load holds both (%g visited)", vr_skewer_walked));
@@ -674,7 +669,7 @@ void VR_SKL_AfterLoad ()
 	// entity hit = VR_SKL_Shot(p, vr_skl_g2);
 	hit = qc::VR_SKL_Shot(Ent (p), G->vr_skl_g2);
 	// VR_Test_Check(hit == vr_skl_g1 || hit == vr_skl_g2, "a shot across them hits one");
-	qc::VR_Test_Check(float(float(hit == G->vr_skl_g1.ofs ()) || float(hit == G->vr_skl_g2.ofs ())), game::Str (QSTR(59764, "a shot across them hits one")));
+	qc::VR_Test_Check(float(float(hit == G->vr_skl_g1.ofs ()) || float(hit == G->vr_skl_g2.ofs ())), QSTRS(59764, "a shot across them hits one"));
 	// entity rest = hit == vr_skl_g1 ? vr_skl_g2 : vr_skl_g1;
 	if (hit == G->vr_skl_g1.ofs ())
 	{
@@ -688,7 +683,7 @@ void VR_SKL_AfterLoad ()
 	// entity hit2 = VR_SKL_Shot(p, rest);
 	hit2 = qc::VR_SKL_Shot(Ent (p), Ent (rest));
 	// VR_Test_Check(hit2 == rest, "a second across the other hits it");
-	qc::VR_Test_Check(float(hit2 == rest), game::Str (QSTR(59772, "a second across the other hits it")));
+	qc::VR_Test_Check(float(hit2 == rest), QSTRS(59772, "a second across the other hits it"));
 	// localcmd("-grabmain\n");
 	bi::localcmd (QSTRS(59186, "-grabmain\n"));
 	// VR_SKL_Gone(vr_skl_g1);

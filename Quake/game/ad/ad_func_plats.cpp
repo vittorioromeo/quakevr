@@ -399,17 +399,17 @@ void ad_func_plat ()
 	if (E(G->self)->sounds == 1.0f)
 	{
 		// self.noise = "plats/plat1.wav";
-		game::self ().set (&qfields::noise, game::Str (QSTR(56761, "plats/plat1.wav")));
+		game::self ().set (&qfields::noise, QSTRS(56761, "plats/plat1.wav"));
 		// self.noise1 = "plats/plat2.wav";
-		game::self ().set (&qfields::noise1, game::Str (QSTR(56762, "plats/plat2.wav")));
+		game::self ().set (&qfields::noise1, QSTRS(56762, "plats/plat2.wav"));
 		// else if (self.sounds == 2) {
 	}
 	else if (E(G->self)->sounds == 2.0f)
 	{
 		// self.noise = "plats/medplat1.wav";
-		game::self ().set (&qfields::noise, game::Str (QSTR(56763, "plats/medplat1.wav")));
+		game::self ().set (&qfields::noise, QSTRS(56763, "plats/medplat1.wav"));
 		// self.noise1 = "plats/medplat2.wav";
-		game::self ().set (&qfields::noise1, game::Str (QSTR(56764, "plats/medplat2.wav")));
+		game::self ().set (&qfields::noise1, QSTRS(56764, "plats/medplat2.wav"));
 		// else {
 		// if (self.noise == "" || self.sounds == 4) self.noise = ad_SOUND_EMPTY;
 	}

@@ -74,11 +74,11 @@ void random_pick_type ()
 	if (randItem < 0.200000003f)
 	{
 		// self.noise = "shield/pickup.wav";
-		self.set (&qfields::noise, game::Str (QSTR(62440, "shield/pickup.wav")));
+		self.set (&qfields::noise, QSTRS(62440, "shield/pickup.wav"));
 		// setmodel(self, "progs/shield.mdl");
 		bi::setmodel (G->self, QSTRS(53439, "progs/shield.mdl"));
 		// self.netname = "Power Shield";
-		self.set (&qfields::netname, game::Str (QSTR(62438, "Power Shield")));
+		self.set (&qfields::netname, QSTRS(62438, "Power Shield"));
 		// self.vr_itemId = IID_SHIELD;
 		self.set (&qfields::vr_itemId, G->IID_SHIELD_);
 		// };
@@ -88,11 +88,11 @@ void random_pick_type ()
 	if (randItem < 0.400000006f)
 	{
 		// self.noise = "belt/pickup.wav";
-		self.set (&qfields::noise, game::Str (QSTR(62441, "belt/pickup.wav")));
+		self.set (&qfields::noise, QSTRS(62441, "belt/pickup.wav"));
 		// setmodel(self, "progs/beltup.mdl");
 		bi::setmodel (G->self, QSTRS(53444, "progs/beltup.mdl"));
 		// self.netname = "Anti-Grav Belt";
-		self.set (&qfields::netname, game::Str (QSTR(62439, "Anti-Grav Belt")));
+		self.set (&qfields::netname, QSTRS(62439, "Anti-Grav Belt"));
 		// self.vr_itemId = IID_ANTIGRAV;
 		self.set (&qfields::vr_itemId, G->IID_ANTIGRAV_);
 		// };
@@ -102,13 +102,13 @@ void random_pick_type ()
 	if (randItem < 0.600000024f)
 	{
 		// self.noise = "items/protect.wav";
-		self.set (&qfields::noise, game::Str (QSTR(54003, "items/protect.wav")));
+		self.set (&qfields::noise, QSTRS(54003, "items/protect.wav"));
 		// setmodel(self, "progs/invulner.mdl");
 		bi::setmodel (G->self, QSTRS(54002, "progs/invulner.mdl"));
 		// self.classname = "item_artifact_invulnerability";
-		self.set (&qfields::classname, game::Str (QSTR(53997, "item_artifact_invulnerability")));
+		self.set (&qfields::classname, QSTRS(53997, "item_artifact_invulnerability"));
 		// self.netname = "Pentagram of Protection";
-		self.set (&qfields::netname, game::Str (QSTR(54005, "Pentagram of Protection")));
+		self.set (&qfields::netname, QSTRS(54005, "Pentagram of Protection"));
 		// self.vr_itemId = IID_INVULNERABILITY;
 		self.set (&qfields::vr_itemId, G->FL_CLIENT_);
 		// };
@@ -118,26 +118,26 @@ void random_pick_type ()
 	if (randItem < 0.800000012f)
 	{
 		// self.noise = "items/inv1.wav";
-		self.set (&qfields::noise, game::Str (QSTR(54011, "items/inv1.wav")));
+		self.set (&qfields::noise, QSTRS(54011, "items/inv1.wav"));
 		// setmodel(self, "progs/invisibl.mdl");
 		bi::setmodel (G->self, QSTRS(54010, "progs/invisibl.mdl"));
 		// self.classname = "item_artifact_invisibility";
-		self.set (&qfields::classname, game::Str (QSTR(53998, "item_artifact_invisibility")));
+		self.set (&qfields::classname, QSTRS(53998, "item_artifact_invisibility"));
 		// self.netname = "Ring of Shadows";
-		self.set (&qfields::netname, game::Str (QSTR(54014, "Ring of Shadows")));
+		self.set (&qfields::netname, QSTRS(54014, "Ring of Shadows"));
 		// self.vr_itemId = IID_INVISIBILITY;
 		self.set (&qfields::vr_itemId, G->AID_PLASMA_);
 		// };
 		return;
 	}
 	// self.noise = "items/damage.wav";
-	self.set (&qfields::noise, game::Str (QSTR(54016, "items/damage.wav")));
+	self.set (&qfields::noise, QSTRS(54016, "items/damage.wav"));
 	// setmodel(self, "progs/quaddama.mdl");
 	bi::setmodel (G->self, QSTRS(54015, "progs/quaddama.mdl"));
 	// self.classname = "item_artifact_super_damage";
-	self.set (&qfields::classname, game::Str (QSTR(54001, "item_artifact_super_damage")));
+	self.set (&qfields::classname, QSTRS(54001, "item_artifact_super_damage"));
 	// self.netname = "Quad Damage";
-	self.set (&qfields::netname, game::Str (QSTR(54018, "Quad Damage")));
+	self.set (&qfields::netname, QSTRS(54018, "Quad Damage"));
 	// self.vr_itemId = IID_QUAD;
 	self.set (&qfields::vr_itemId, G->MOVETYPE_BOUNCE_);
 	// };
@@ -155,17 +155,17 @@ void item_random_powerup ()
 	const FnFrame frame (fnum::item_random_powerup);
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/beltup.mdl", "progs/p_shield.mdl", "progs/shield.mdl", "sound/belt/fadeout.wav") && VR_Has4("sound/belt/pickup.wav", "so
-	t0 = qc::VR_Has4(game::Str (QSTR(53444, "progs/beltup.mdl")), game::Str (QSTR(53440, "progs/p_shield.mdl")), game::Str (QSTR(53439, "progs/shield.mdl")), game::Str (QSTR(53447, "sound/belt/fadeout.wav")));
+	t0 = qc::VR_Has4(QSTRS(53444, "progs/beltup.mdl"), QSTRS(53440, "progs/p_shield.mdl"), QSTRS(53439, "progs/shield.mdl"), QSTRS(53447, "sound/belt/fadeout.wav"));
 	if (t0 != 0.0f)
 	{
-		F(OFS_RETURN) = qc::VR_Has4(game::Str (QSTR(53446, "sound/belt/pickup.wav")), game::Str (QSTR(53445, "sound/belt/use.wav")), game::Str (QSTR(62635, "sound/items/damage.wav")), game::Str (QSTR(62636, "sound/items/damage2.wav")));
+		F(OFS_RETURN) = qc::VR_Has4(QSTRS(53446, "sound/belt/pickup.wav"), QSTRS(53445, "sound/belt/use.wav"), QSTRS(62635, "sound/items/damage.wav"), QSTRS(62636, "sound/items/damage2.wav"));
 	}
-	t0 = ((t0 && F(OFS_RETURN)) && qc::VR_Has4(game::Str (QSTR(62637, "sound/items/damage3.wav")), game::Str (QSTR(62638, "sound/items/inv1.wav")), game::Str (QSTR(62639, "sound/items/inv2.wav")), game::Str (QSTR(62640, "sound/items/inv3.wav")))) && qc::VR_Has4(game::Str (QSTR(62641, "sound/items/protect.wav")), game::Str (QSTR(62642, "sound/items/protect2.wav")), game::Str (QSTR(62643, "sound/items/protect3.wav")), game::Str (QSTR(53443, "sound/shield/fadeout.wav")));
+	t0 = ((t0 && F(OFS_RETURN)) && qc::VR_Has4(QSTRS(62637, "sound/items/damage3.wav"), QSTRS(62638, "sound/items/inv1.wav"), QSTRS(62639, "sound/items/inv2.wav"), QSTRS(62640, "sound/items/inv3.wav"))) && qc::VR_Has4(QSTRS(62641, "sound/items/protect.wav"), QSTRS(62642, "sound/items/protect2.wav"), QSTRS(62643, "sound/items/protect3.wav"), QSTRS(53443, "sound/shield/fadeout.wav"));
 	if (QI(t0))
 	{
-		F(OFS_RETURN) = qc::VR_Has4(game::Str (QSTR(53441, "sound/shield/hit.wav")), game::Str (QSTR(53442, "sound/shield/pickup.wav")), game::Str (QSTR(53425, "")), game::Str (QSTR(53425, "")));
+		F(OFS_RETURN) = qc::VR_Has4(QSTRS(53441, "sound/shield/hit.wav"), QSTRS(53442, "sound/shield/pickup.wav"), QSTRS(53425, ""), QSTRS(53425, ""));
 	}
-	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), game::Str (QSTR(62305, "Rogue")));
+	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), QSTRS(62305, "Rogue"));
 	if (!QI(t0))
 	{
 		return;

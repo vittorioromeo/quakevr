@@ -569,7 +569,7 @@ void VR_FlatReload_RvEjectFrame (float xHand, float xNow)
 	// vr_rv_keep_live = TRUE;
 	G->vr_rv_keep_live = G->TRUE_;
 	// VR_Revolver_Eject(xHand, r, "flat-screen play: swung out", '0 0 0');
-	qc::VR_Revolver_Eject(xHand, Ent (r), Str (QSTR(57284, "flat-screen play: swung out")), glm::vec3(0.0f, 0.0f, 0.0f));
+	qc::VR_Revolver_Eject(xHand, Ent (r), QSTRS(57284, "flat-screen play: swung out"), glm::vec3(0.0f, 0.0f, 0.0f));
 	// vr_rv_keep_live = FALSE;
 	G->vr_rv_keep_live = G->cVR_OffHand;
 	// dprint(sprintf("flat reload: %s hand: the revolver's shells out %.3f s after it swung out\n", VR_FlatReload_HandName(xHand),
@@ -795,7 +795,7 @@ void VR_FlatReload_EjectFrame (float xHand)
 	if (G->time >= (due - 0.00100000005f))
 	{
 		// VR_FlatReload_EjectNow(xHand, "fired empty");
-		qc::VR_FlatReload_EjectNow(xHand, Str (QSTR(57288, "fired empty")));
+		qc::VR_FlatReload_EjectNow(xHand, QSTRS(57288, "fired empty"));
 	}
 	// };
 }
@@ -930,7 +930,7 @@ void VR_FlatReload_Start (float xHand, Str xWhy)
 			if (!QI(t4))
 			{
 				// VR_FlatReload_RvOpen(xHand, "flat-screen play: the reload");
-				qc::VR_FlatReload_RvOpen(xHand, Str (QSTR(57289, "flat-screen play: the reload")));
+				qc::VR_FlatReload_RvOpen(xHand, QSTRS(57289, "flat-screen play: the reload"));
 			}
 			// shut = TRUE;
 			shut = G->TRUE_;
@@ -970,7 +970,7 @@ void VR_FlatReload_Stop (float xHand, float xDone)
 	if (xDone != 0.0f)
 	{
 		// VR_FlatReload_Shut(xHand, "the reload's end");
-		qc::VR_FlatReload_Shut(xHand, Str (QSTR(57291, "the reload's end")));
+		qc::VR_FlatReload_Shut(xHand, QSTRS(57291, "the reload's end"));
 	}
 	// if(xHand == cVR_MainHand)
 	if (xHand == G->TRUE_)
@@ -1427,7 +1427,7 @@ void VR_FlatReload_ProcTake ()
 	// VR_FlatReload_RvEjectFrame(gun, TRUE);
 	qc::VR_FlatReload_RvEjectFrame(gun, G->TRUE_);
 	// VR_FlatReload_ProcEjectHand(gun, "the take, a magazine still in");
-	qc::VR_FlatReload_ProcEjectHand(gun, Str (QSTR(57302, "the take, a magazine still in")));
+	qc::VR_FlatReload_ProcEjectHand(gun, QSTRS(57302, "the take, a magazine still in"));
 	// vr_flatreload_proc_go = TRUE;
 	G->vr_flatreload_proc_go = G->TRUE_;
 	// VR_Reload_Take(free);
@@ -1495,7 +1495,7 @@ void VR_FlatReload_ProcEject ()
 	// float gun = VR_FlatReload_ProcGun();
 	gun = qc::VR_FlatReload_ProcGun();
 	// if(gun < 0 || !VR_FlatReload_ProcEjectHand(gun, "the reload's eject"))
-	if (gun < 0.0f || !qc::VR_FlatReload_ProcEjectHand(gun, Str (QSTR(57304, "the reload's eject"))))
+	if (gun < 0.0f || !qc::VR_FlatReload_ProcEjectHand(gun, QSTRS(57304, "the reload's eject")))
 	{
 		// dprint("flat proc reload: eject: no magazine in a gun reloading\n");
 		bi::dprint (QSTRS(57305, "flat proc reload: eject: no magazine in a gun reloading\n"));
@@ -1537,7 +1537,7 @@ void VR_FlatReload_ProcOpen ()
 		// VR_FlatReload_SetDue(gun, 0);
 		qc::VR_FlatReload_SetDue(gun, 0.0f);
 		// VR_FlatReload_RvOpen(gun, "flat-screen play: the reload's flick");
-		qc::VR_FlatReload_RvOpen(gun, Str (QSTR(57307, "flat-screen play: the reload's flick")));
+		qc::VR_FlatReload_RvOpen(gun, QSTRS(57307, "flat-screen play: the reload's flick"));
 		// self.vr_fprl_prog = time;
 		self.set (&qfields::vr_fprl_prog, G->time);
 		// dprint(sprintf("flat proc reload: %s hand: the revolver swung out: clip %g of %g\n", VR_FlatReload_HandName(gun),
@@ -1574,7 +1574,7 @@ void VR_FlatReload_ProcOpen ()
 	// vr_ssg_eject_after_open = TRUE;
 	G->vr_ssg_eject_after_open = G->TRUE_;
 	// VR_Reload_SsgBreak(self, gun, "flat-screen play: the reload's flick");
-	qc::VR_Reload_SsgBreak(G->self, gun, Str (QSTR(57307, "flat-screen play: the reload's flick")));
+	qc::VR_Reload_SsgBreak(G->self, gun, QSTRS(57307, "flat-screen play: the reload's flick"));
 	// vr_ssg_eject_after_open = FALSE;
 	G->vr_ssg_eject_after_open = G->cVR_OffHand;
 	// vr_ssg_keep_live = FALSE;
@@ -1669,9 +1669,9 @@ void VR_FlatReload_ProcClose ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FlatReload_ProcClose);
 	// VR_FlatReload_ProcCloseHand(cVR_MainHand, "flat-screen play: the reload's flick");
-	qc::VR_FlatReload_ProcCloseHand (G->TRUE_, Str (QSTR(57307, "flat-screen play: the reload's flick")));
+	qc::VR_FlatReload_ProcCloseHand (G->TRUE_, QSTRS(57307, "flat-screen play: the reload's flick"));
 	// VR_FlatReload_ProcCloseHand(cVR_OffHand, "flat-screen play: the reload's flick");
-	qc::VR_FlatReload_ProcCloseHand (G->cVR_OffHand, Str (QSTR(57307, "flat-screen play: the reload's flick")));
+	qc::VR_FlatReload_ProcCloseHand (G->cVR_OffHand, QSTRS(57307, "flat-screen play: the reload's flick"));
 	// };
 }
 
@@ -1687,7 +1687,7 @@ void VR_FlatReload_CloseDueFrame (float xHand)
 	if (self->vr_fprl_closeh == t1 && G->time >= self->vr_fprl_closeat)
 	{
 		// VR_FlatReload_ProcCloseHand(xHand, "flat-screen play: the reload's end (no flick came)");
-		qc::VR_FlatReload_ProcCloseHand(xHand, Str (QSTR(57313, "flat-screen play: the reload's end (no flick came)")));
+		qc::VR_FlatReload_ProcCloseHand(xHand, QSTRS(57313, "flat-screen play: the reload's end (no flick came)"));
 		// self.vr_fprl_closeh = 0;
 		self.set (&qfields::vr_fprl_closeh, 0.0f);
 	}
@@ -1729,7 +1729,7 @@ void VR_FlatReload_ProcFrame (float xHand)
 	if (t2 || t12)
 	{
 		// VR_FlatReload_ProcStop(xHand, FALSE, "the weapon changed");
-		qc::VR_FlatReload_ProcStop(xHand, G->cVR_OffHand, Str (QSTR(57314, "the weapon changed")));
+		qc::VR_FlatReload_ProcStop(xHand, G->cVR_OffHand, QSTRS(57314, "the weapon changed"));
 		// return;
 		return;
 	}
@@ -1738,7 +1738,7 @@ void VR_FlatReload_ProcFrame (float xHand)
 	if (!QI(t2))
 	{
 		// VR_FlatReload_ProcStop(xHand, FALSE, "turned off");
-		qc::VR_FlatReload_ProcStop(xHand, G->cVR_OffHand, Str (QSTR(57315, "turned off")));
+		qc::VR_FlatReload_ProcStop(xHand, G->cVR_OffHand, QSTRS(57315, "turned off"));
 		// return;
 		return;
 	}
@@ -1751,7 +1751,7 @@ void VR_FlatReload_ProcFrame (float xHand)
 	if (!(((self->weapon * (free != G->cVR_OffHand)) + t16) == 0.0f) || ((r != G->world.ofs ()) && (!holdsRound)))
 	{
 		// VR_FlatReload_ProcStop(xHand, FALSE, "the free hand took something else");
-		qc::VR_FlatReload_ProcStop(xHand, G->cVR_OffHand, Str (QSTR(57316, "the free hand took something else")));
+		qc::VR_FlatReload_ProcStop(xHand, G->cVR_OffHand, QSTRS(57316, "the free hand took something else"));
 		// return;
 		return;
 	}
@@ -1760,7 +1760,7 @@ void VR_FlatReload_ProcFrame (float xHand)
 	if (((self->button0 * (xHand != G->cVR_OffHand)) + t21) != 0.0f)
 	{
 		// VR_FlatReload_ProcStop(xHand, FALSE, "fired");
-		qc::VR_FlatReload_ProcStop(xHand, G->cVR_OffHand, Str (QSTR(57317, "fired")));
+		qc::VR_FlatReload_ProcStop(xHand, G->cVR_OffHand, QSTRS(57317, "fired"));
 		// return;
 		return;
 	}
@@ -1788,7 +1788,7 @@ void VR_FlatReload_ProcFrame (float xHand)
 	if (QI(t20))
 	{
 		// VR_FlatReload_ProcStop(xHand, TRUE, "full");
-		qc::VR_FlatReload_ProcStop(xHand, G->TRUE_, Str (QSTR(57036, "full")));
+		qc::VR_FlatReload_ProcStop(xHand, G->TRUE_, QSTRS(57036, "full"));
 		// return;
 		return;
 	}
@@ -1796,7 +1796,7 @@ void VR_FlatReload_ProcFrame (float xHand)
 	if (!holdsRound && qc::VR_FlatReload_Storage(xHand) <= 0.0f)
 	{
 		// VR_FlatReload_ProcStop(xHand, TRUE, "the reserve is out");
-		qc::VR_FlatReload_ProcStop(xHand, G->TRUE_, Str (QSTR(57319, "the reserve is out")));
+		qc::VR_FlatReload_ProcStop(xHand, G->TRUE_, QSTRS(57319, "the reserve is out"));
 		// return;
 		return;
 	}
@@ -1884,7 +1884,7 @@ void VR_FlatReload_Key ()
 		if (t0 && F(OFS_RETURN))
 		{
 			// VR_FlatReload_Begin(hand, "R");
-			qc::VR_FlatReload_Begin(hand, Str (QSTR(57322, "R")));
+			qc::VR_FlatReload_Begin(hand, QSTRS(57322, "R"));
 			// ++n;
 			n = n + 1.0f;
 		}
@@ -2139,7 +2139,7 @@ void VR_FlatReload_AmmoSwitch (float xHand)
 	t8 = (self->weapon * (xHand != G->cVR_OffHand)) + (self->weapon2 * (xHand == G->cVR_OffHand));
 	qc::VRTryUnloadWeapon(G->self, xHand, t8, (self->weaponflags * (xHand != G->cVR_OffHand)) + (self->weaponflags2 * (xHand == G->cVR_OffHand)));
 	// VR_FlatReload_EjectNow(xHand, "the ammo changed");
-	qc::VR_FlatReload_EjectNow(xHand, Str (QSTR(57037, "the ammo changed")));
+	qc::VR_FlatReload_EjectNow(xHand, QSTRS(57037, "the ammo changed"));
 	// };
 }
 
@@ -2377,7 +2377,7 @@ void VR_FlatReload_HandFrameOn (float xHand)
 		if (t17 && F(OFS_RETURN))
 		{
 			// VR_FlatReload_Begin(xHand, "auto: the clip is empty");
-			qc::VR_FlatReload_Begin(xHand, Str (QSTR(57327, "auto: the clip is empty")));
+			qc::VR_FlatReload_Begin(xHand, QSTRS(57327, "auto: the clip is empty"));
 		}
 		// return;
 		return;
@@ -2454,7 +2454,7 @@ void VR_FlatReload_HandFrameOn (float xHand)
 	if (t17 && t32)
 	{
 		// VR_FlatReload_EjectNow(xHand, "fired empty, reloading");
-		qc::VR_FlatReload_EjectNow(xHand, Str (QSTR(57329, "fired empty, reloading")));
+		qc::VR_FlatReload_EjectNow(xHand, QSTRS(57329, "fired empty, reloading"));
 		// VR_FlatReload_RvEjectFrame(xHand, TRUE);
 		qc::VR_FlatReload_RvEjectFrame(xHand, G->TRUE_);
 		// vr_flatreload_go = TRUE;
@@ -2476,11 +2476,11 @@ void VR_FlatReload_HandFrameOn (float xHand)
 		if (t47 && t48)
 		{
 			// VR_Reload_MagOutRelease(self, xHand, "flat-screen play: the reload"); // (the nail pistol's, still sliding out)
-			qc::VR_Reload_MagOutRelease(G->self, xHand, Str (QSTR(57289, "flat-screen play: the reload")));
+			qc::VR_Reload_MagOutRelease(G->self, xHand, QSTRS(57289, "flat-screen play: the reload"));
 			// VRSetEntWeaponFlags(self, xHand, f - QVR_WPNFLAG_NOMAG);
 			qc::VRSetEntWeaponFlags(G->self, xHand, f - G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
 			// VR_Reload_Sound(self, VRGetGunChannel(xHand), "vr/reload_mag_in.wav", 1);
-			qc::VR_Reload_Sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), Str (QSTR(54700, "vr/reload_mag_in.wav")), 1.0f);
+			qc::VR_Reload_Sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTRS(54700, "vr/reload_mag_in.wav"), 1.0f);
 			// dprint(sprintf("flat reload: %s hand: a new magazine seated (clip %g)\n", VR_FlatReload_HandName(xHand),
 			// VRGetEntWeaponClip(self, xHand)));
 			t49 = QF (qc::VR_FlatReload_HandName(xHand));
@@ -2532,7 +2532,7 @@ void VR_FlatReload_HandFrameOn (float xHand)
 	if (ternary_77522 && t49)
 	{
 		// VR_FlatReload_Shut(xHand, "the reload");
-		qc::VR_FlatReload_Shut(xHand, Str (QSTR(57332, "the reload")));
+		qc::VR_FlatReload_Shut(xHand, QSTRS(57332, "the reload"));
 	}
 	// if(time >= at + VR_FlatReload_DownTime() + VR_FlatReload_HoldTime() + VR_FlatReload_UpTime() - 0.001)
 	t49 = at + qc::VR_FlatReload_DownTime();

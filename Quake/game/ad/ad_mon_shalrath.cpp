@@ -463,7 +463,7 @@ void ad_ShalMissile ()
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// sound (self, ad_CHAN_WEAPON, "shalrath/attack2.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, Str (QSTR(55606, "shalrath/attack2.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(55606, "shalrath/attack2.wav"), 1.0f, G->TRUE_);
 	// self.ad_attack_speed = ad_SPEED_SHALMISSILE + (ad_skill * ad_SPEED_SHALSKILL);
 	self.set (&qfields::ad_attack_speed, G->ad_CG_PROJGRENADES + (G->ad_skill * G->IID_ROCKETS_));
 	// ad_Launch_HomingMissile ('0 8 20', '0 0 10', ad_CT_PROJ_SHAL, self.ad_attack_speed);
@@ -535,7 +535,7 @@ void ad_shal_attack1 ()
 	QCPP_STATE(0.0f, G->ad_shal_attack2);
 	qc::ad_ai_face ();
 	// sound (self, ad_CHAN_WEAPON, "shalrath/attack.wav", 1, ad_ATTN_NORM);};
-	qc::sound (G->self, G->TRUE_, Str (QSTR(55605, "shalrath/attack.wav")), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->TRUE_, QSTRS(55605, "shalrath/attack.wav"), 1.0f, G->TRUE_);
 }
 
 // ad/ad_mon_shalrath.qc:168
@@ -667,7 +667,7 @@ void ad_Setup_ShalrathEgg (glm::vec3 ad_eggofs, float ad_eggframe)
 		// self.ad_pain_finished = time + 1;
 		self.set (&qfields::ad_pain_finished, G->time + 1.0f);
 		// sound (self, ad_CHAN_WEAPON, "shalrath/attack3.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->TRUE_, Str (QSTR(68787, "shalrath/attack3.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, QSTRS(68787, "shalrath/attack3.wav"), 1.0f, G->TRUE_);
 		// else if (self.ad_attachment.state == ad_STATE_OFF) return;
 	}
 	else if (E(self->ad_attachment)->state == G->VR_ATT_DAGGER_)
@@ -1041,7 +1041,7 @@ void ad_shal_die ()
 	if (!QI(E(G->self)->ad_gibbed))
 	{
 		// sound (self, ad_CHAN_VOICE, "shalrath/death.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(55607, "shalrath/death.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55607, "shalrath/death.wav"), 1.0f, G->TRUE_);
 		// ad_shal_death1();
 		qc::ad_shal_death1();
 	}
@@ -1066,9 +1066,9 @@ void ad_monster_shalrath ()
 		return;
 	}
 	// self.mdl = "progs/mon_shalrath.mdl"; // Extra skin
-	game::self ().set (&qfields::mdl, game::Str (QSTR(68589, "progs/mon_shalrath.mdl")));
+	game::self ().set (&qfields::mdl, QSTRS(68589, "progs/mon_shalrath.mdl"));
 	// self.ad_headmdl = "progs/h_shalrath.mdl"; // Matching new skin
-	game::self ().set (&qfields::ad_headmdl, game::Str (QSTR(68801, "progs/h_shalrath.mdl")));
+	game::self ().set (&qfields::ad_headmdl, QSTRS(68801, "progs/h_shalrath.mdl"));
 	// precache_model (self.mdl);
 	bi::precache_model (E(G->self)->mdl);
 	// precache_model (self.ad_headmdl);
@@ -1084,13 +1084,13 @@ void ad_monster_shalrath ()
 	// precache_model (ad_MODEL_PROJ_SSHELL);  // Gibs from Egg
 	bi::precache_model (Str (G->ad_MODEL_PROJ_SSHELL));
 	// self.ad_idle_sound = "shalrath/idle.wav";
-	game::self ().set (&qfields::ad_idle_sound, game::Str (QSTR(55608, "shalrath/idle.wav")));
+	game::self ().set (&qfields::ad_idle_sound, QSTRS(55608, "shalrath/idle.wav"));
 	// precache_sound (self.ad_idle_sound);
 	bi::precache_sound (E(G->self)->ad_idle_sound);
 	// precache_sound ("shalrath/death.wav");
 	bi::precache_sound (QSTRS(55607, "shalrath/death.wav"));
 	// self.ad_pain_sound = "shalrath/pain.wav";
-	game::self ().set (&qfields::ad_pain_sound, game::Str (QSTR(55609, "shalrath/pain.wav")));
+	game::self ().set (&qfields::ad_pain_sound, QSTRS(55609, "shalrath/pain.wav"));
 	// precache_sound (self.ad_pain_sound);
 	bi::precache_sound (E(G->self)->ad_pain_sound);
 	// precache_sound ("shalrath/attack.wav"); // Start of attack
@@ -1102,7 +1102,7 @@ void ad_monster_shalrath ()
 	// precache_sound ("shalrath/bounce.wav");  // Egg bounce
 	bi::precache_sound (QSTRS(67664, "shalrath/bounce.wav"));
 	// self.ad_sight_sound = "shalrath/sight.wav";
-	game::self ().set (&qfields::ad_sight_sound, game::Str (QSTR(53654, "shalrath/sight.wav")));
+	game::self ().set (&qfields::ad_sight_sound, QSTRS(53654, "shalrath/sight.wav"));
 	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (E(G->self)->ad_sight_sound);
 	// if (self.ad_poisonous) {
@@ -1150,7 +1150,7 @@ void ad_monster_shalrath ()
 	// self.ad_blockudeath = ad_TRUE;  // no humanoid death sound
 	game::self ().set (&qfields::ad_blockudeath, G->TRUE_);
 	// self.ad_deathstring = " was exploded by a Vore\n";
-	game::self ().set (&qfields::ad_deathstring, game::Str (QSTR(56663, " was exploded by a Vore\n")));
+	game::self ().set (&qfields::ad_deathstring, QSTRS(56663, " was exploded by a Vore\n"));
 	// self.ad_resist_shells = self.ad_resist_nails = 0;
 	game::self ().set (&qfields::ad_resist_nails, 0.0f);
 	game::self ().set (&qfields::ad_resist_shells, 0.0f);

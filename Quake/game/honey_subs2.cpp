@@ -175,7 +175,7 @@ void stuffcmd_digit (Ent client, float f)
 	if (d == 0.0f)
 	{
 		// stuffcmd(client, "0");
-		qc::stuffcmd(client, Str (QSTR(53525, "0")));
+		qc::stuffcmd(client, QSTRS(53525, "0"));
 		// }
 		return;
 	}
@@ -183,7 +183,7 @@ void stuffcmd_digit (Ent client, float f)
 	if (d == 1.0f)
 	{
 		// stuffcmd(client, "1");
-		qc::stuffcmd(client, Str (QSTR(54853, "1")));
+		qc::stuffcmd(client, QSTRS(54853, "1"));
 		// }
 		return;
 	}
@@ -191,7 +191,7 @@ void stuffcmd_digit (Ent client, float f)
 	if (d == 2.0f)
 	{
 		// stuffcmd(client, "2");
-		qc::stuffcmd(client, Str (QSTR(54925, "2")));
+		qc::stuffcmd(client, QSTRS(54925, "2"));
 		// }
 		return;
 	}
@@ -199,7 +199,7 @@ void stuffcmd_digit (Ent client, float f)
 	if (d == 3.0f)
 	{
 		// stuffcmd(client, "3");
-		qc::stuffcmd(client, Str (QSTR(54890, "3")));
+		qc::stuffcmd(client, QSTRS(54890, "3"));
 		// }
 		return;
 	}
@@ -207,7 +207,7 @@ void stuffcmd_digit (Ent client, float f)
 	if (d == 4.0f)
 	{
 		// stuffcmd(client, "4");
-		qc::stuffcmd(client, Str (QSTR(54990, "4")));
+		qc::stuffcmd(client, QSTRS(54990, "4"));
 		// }
 		return;
 	}
@@ -215,7 +215,7 @@ void stuffcmd_digit (Ent client, float f)
 	if (d == 5.0f)
 	{
 		// stuffcmd(client, "5");
-		qc::stuffcmd(client, Str (QSTR(60847, "5")));
+		qc::stuffcmd(client, QSTRS(60847, "5"));
 		// }
 		return;
 	}
@@ -223,7 +223,7 @@ void stuffcmd_digit (Ent client, float f)
 	if (d == 6.0f)
 	{
 		// stuffcmd(client, "6");
-		qc::stuffcmd(client, Str (QSTR(56385, "6")));
+		qc::stuffcmd(client, QSTRS(56385, "6"));
 		// }
 		return;
 	}
@@ -231,7 +231,7 @@ void stuffcmd_digit (Ent client, float f)
 	if (d == 7.0f)
 	{
 		// stuffcmd(client, "7");
-		qc::stuffcmd(client, Str (QSTR(58852, "7")));
+		qc::stuffcmd(client, QSTRS(58852, "7"));
 		// }
 		return;
 	}
@@ -239,7 +239,7 @@ void stuffcmd_digit (Ent client, float f)
 	if (d == 8.0f)
 	{
 		// stuffcmd(client, "8");
-		qc::stuffcmd(client, Str (QSTR(56223, "8")));
+		qc::stuffcmd(client, QSTRS(56223, "8"));
 		// }
 		return;
 	}
@@ -247,7 +247,7 @@ void stuffcmd_digit (Ent client, float f)
 	if (d == 9.0f)
 	{
 		// stuffcmd(client, "9");
-		qc::stuffcmd(client, Str (QSTR(62970, "9")));
+		qc::stuffcmd(client, QSTRS(62970, "9"));
 	}
 	// }
 }
@@ -262,7 +262,7 @@ void stuffcmd_int (Ent client, float f, float numdigits)
 	if (f == 0.0f)
 	{
 		// stuffcmd(client, "0");
-		qc::stuffcmd(client, Str (QSTR(53525, "0")));
+		qc::stuffcmd(client, QSTRS(53525, "0"));
 		// return;
 		return;
 	}
@@ -270,7 +270,7 @@ void stuffcmd_int (Ent client, float f, float numdigits)
 	if (f < 0.0f)
 	{
 		// stuffcmd(client, "-");
-		qc::stuffcmd(client, Str (QSTR(58150, "-")));
+		qc::stuffcmd(client, QSTRS(58150, "-"));
 		// f = fabs(f);
 		f = qbi::fabs(f);
 	}
@@ -320,7 +320,7 @@ void stuffcmd_float (Ent client, float f)
 	if (f == 0.0f)
 	{
 		// stuffcmd(client, "0");
-		qc::stuffcmd(client, Str (QSTR(53525, "0")));
+		qc::stuffcmd(client, QSTRS(53525, "0"));
 		// return;
 		return;
 	}
@@ -338,12 +338,12 @@ void stuffcmd_float (Ent client, float f)
 	if (isNegative != 0.0f)
 	{
 		// stuffcmd(client, "-");
-		qc::stuffcmd(client, Str (QSTR(58150, "-")));
+		qc::stuffcmd(client, QSTRS(58150, "-"));
 	}
 	// stuffcmd_int(client, intpart, 0);
 	qc::stuffcmd_int(client, intpart, 0.0f);
 	// stuffcmd(client, ".");
-	qc::stuffcmd(client, Str (QSTR(58847, ".")));
+	qc::stuffcmd(client, QSTRS(58847, "."));
 	// decpart = mod(f, 1);
 	decpart = qc::mod(f, 1.0f);
 	// decpart = decpart * 10000;

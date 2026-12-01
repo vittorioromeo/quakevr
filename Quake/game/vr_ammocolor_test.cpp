@@ -395,7 +395,7 @@ void VR_ACT_Start ()
 	if ((g_ == 4.0f) && (G->vr_act_size <= 2.0f))
 	{
 		// VR_Test_Print("ammocolor: SKIP the Widowmaker (AD's upgrades are not on here)\n");
-		qc::VR_Test_Print(Str (QSTR(75640, "ammocolor: SKIP the Widowmaker (AD's upgrades are not on her...")));
+		qc::VR_Test_Print(QSTRS(75640, "ammocolor: SKIP the Widowmaker (AD's upgrades are not on her..."));
 		// vr_act_case = vr_act_case + 3;
 		G->vr_act_case = G->vr_act_case + 3.0f;
 		// if(vr_act_case >= VR_ACT_CASES) { VR_ACT_End(); return; }
@@ -475,7 +475,7 @@ void VR_AmmoColor_TestFrame ()
 			return;
 		}
 		// VR_Test_BeginFlags("ammocolor", VR_TEST_LOUD); // (broadcast: its verdict ends a run without developer 1)
-		qc::VR_Test_BeginFlags(Str (QSTR(75644, "ammocolor")), G->TRUE_);
+		qc::VR_Test_BeginFlags(QSTRS(75644, "ammocolor"), G->TRUE_);
 		// vr_act_warn = cvar_hget(cvarh_vr_ammo_color_warn);
 		G->vr_act_warn = qbi::cvar_hget(G->cvarh_vr_ammo_color_warn);
 		// vr_act_debug = cvar_hget(cvarh_vr_ammo_color_debug);

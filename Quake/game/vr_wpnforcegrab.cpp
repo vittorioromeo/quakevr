@@ -922,10 +922,10 @@ float VR_Forcegrab_FlatDropHand (float xHand)
 		if (t15 && t16)
 		{
 			// VR_Embed_DropHand(blade, otherEmbed, "flat drop");
-			qc::VR_Embed_DropHand(Ent (blade), otherEmbed, game::Str (QSTR(54171, "flat drop")));
+			qc::VR_Embed_DropHand(Ent (blade), otherEmbed, QSTRS(54171, "flat drop"));
 		}
 		// VR_Embed_DropHand(blade, xHand, "flat drop");
-		qc::VR_Embed_DropHand(Ent (blade), xHand, game::Str (QSTR(54171, "flat drop")));
+		qc::VR_Embed_DropHand(Ent (blade), xHand, QSTRS(54171, "flat drop"));
 		// dprint(sprintf("flat drop: hand %g let go of its stuck blade\n", xHand));
 		bi::dprint (bi::sprintf (QSTRS(54172, "flat drop: hand %g let go of its stuck blade\n"), xHand));
 		// return TRUE;
@@ -951,10 +951,10 @@ float VR_Forcegrab_FlatDropHand (float xHand)
 	if (t17 && t18)
 	{
 		// VR_Hand_Release(self, other, "drop");
-		qc::VR_Hand_Release(G->self, other, game::Str (QSTR(54173, "drop")));
+		qc::VR_Hand_Release(G->self, other, QSTRS(54173, "drop"));
 	}
 	// VR_Hand_Release(self, xHand, "drop");
-	qc::VR_Hand_Release(G->self, xHand, game::Str (QSTR(54173, "drop")));
+	qc::VR_Hand_Release(G->self, xHand, QSTRS(54173, "drop"));
 	// VR_Carry_Loose(box);
 	qc::VR_Carry_Loose(Ent (box));
 	// dprint(sprintf("flat drop: %s let go by hand %g%s\n", box.classname, xHand, box.carry_2h ? " (it was held in both)" : ""));
@@ -1470,7 +1470,7 @@ void VR_Forcegrab_Launch (Ent e, float xHand)
 	// setorigin(e, e.origin);
 	bi::setorigin (e, E(e)->origin);
 	// sound(e, CHAN_AUTO, "forcegrab.wav", 0.65, ATTN_NORM);
-	qc::sound(e, G->cVR_OffHand, game::Str (QSTR(54190, "forcegrab.wav")), 0.649999976f, G->TRUE_);
+	qc::sound(e, G->cVR_OffHand, QSTRS(54190, "forcegrab.wav"), 0.649999976f, G->TRUE_);
 	// VR_Haptic_ForceLaunch(xHand);
 	qc::VR_Haptic_ForceLaunch(xHand);
 	// dprint("force grab: ");

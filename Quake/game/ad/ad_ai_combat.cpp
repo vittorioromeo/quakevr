@@ -568,8 +568,8 @@ void ad_T_Damage (Ent ad_targ, Ent ad_inflictor, Ent ad_attacker, float ad_damag
 			ad_targ.set (&qfields::ad_turrethealth2, 0.0f);
 			ad_targ.set (&qfields::ad_turrethealth, 0.0f);
 			// ad_targ.ad_turrettarget = ad_targ.ad_turrettarget2 = "";
-			ad_targ.set (&qfields::ad_turrettarget2, game::Str (QSTR(53425, "")));
-			ad_targ.set (&qfields::ad_turrettarget, game::Str (QSTR(53425, "")));
+			ad_targ.set (&qfields::ad_turrettarget2, QSTRS(53425, ""));
+			ad_targ.set (&qfields::ad_turrettarget, QSTRS(53425, ""));
 			// else if (ad_targ.flags & ad_FL_MONSTER) {
 		}
 		else if ((float)((int)E(ad_targ)->flags & (int)G->FL_MONSTER_) != 0.0f)
@@ -613,8 +613,8 @@ void ad_T_Damage (Ent ad_targ, Ent ad_inflictor, Ent ad_attacker, float ad_damag
 						ad_targ.set (&qfields::ad_turrethealth2, 0.0f);
 						ad_targ.set (&qfields::ad_turrethealth, 0.0f);
 						// ad_targ.ad_turrettarget = ad_targ.ad_turrettarget2 = "";
-						ad_targ.set (&qfields::ad_turrettarget2, game::Str (QSTR(53425, "")));
-						ad_targ.set (&qfields::ad_turrettarget, game::Str (QSTR(53425, "")));
+						ad_targ.set (&qfields::ad_turrettarget2, QSTRS(53425, ""));
+						ad_targ.set (&qfields::ad_turrettarget, QSTRS(53425, ""));
 						// else {
 						// ad_targ.ad_turrethealth = ad_targ.ad_turrethealth2;
 					}
@@ -633,7 +633,7 @@ void ad_T_Damage (Ent ad_targ, Ent ad_inflictor, Ent ad_attacker, float ad_damag
 				{
 					ad_targ.set (&qfields::ad_turrethealth, 0.0f);
 					// ad_targ.ad_turrettarget = "";
-					ad_targ.set (&qfields::ad_turrettarget, game::Str (QSTR(53425, "")));
+					ad_targ.set (&qfields::ad_turrettarget, QSTRS(53425, ""));
 					// if (ad_inflictor.ad_classgroup == ad_CG_PROJSHELLS) {
 				}
 			}

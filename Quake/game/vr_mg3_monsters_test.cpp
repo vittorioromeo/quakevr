@@ -62,9 +62,9 @@ void MG3_MT_Total ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_MT_Total);
 	// VR_Test_VerdictPart("total");
-	qc::VR_Test_VerdictPart (Str (QSTR(63014, "total")));
+	qc::VR_Test_VerdictPart (QSTRS(63014, "total"));
 	// VR_Test_Begin("mg3mtest");
-	qc::VR_Test_Begin (Str (QSTR(63015, "mg3mtest")));
+	qc::VR_Test_Begin (QSTRS(63015, "mg3mtest"));
 	// };
 }
 
@@ -448,7 +448,7 @@ void MG3_MT_Step ()
 			t1 = E(G->mg3mt_m4)->vr_mg3_infected == G->VR_ATT_DAGGER_;
 		}
 		// "they are a grunt, a knight, an enforcer and a death knight, infected");
-		qc::VR_Test_Check(float(t0 && t1), Str (QSTR(63024, "they are a grunt, a knight, an enforcer and a death knight, ...")));
+		qc::VR_Test_Check(float(t0 && t1), QSTRS(63024, "they are a grunt, a knight, an enforcer and a death knight, ..."));
 		// mg3mt_step = 5; mg3mt_next = time + 0.7; // (they start: walkmonster_start_go)
 		G->mg3mt_step = 5.0f;
 		G->mg3mt_next = G->time + 0.699999988f;
@@ -530,21 +530,21 @@ void MG3_MT_Step ()
 		bi::sprintf (QSTRS(63029, "no kill counted for the bursts (%g -> %g)"), G->mg3mt_killed, G->killed_monsters);
 		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// MG3_MT_CheckTurned(mg3mt_m1, "the grunt", "monster_zombie", "progs/zombie.mdl", 60);
-		qc::MG3_MT_CheckTurned(G->mg3mt_m1, Str (QSTR(63030, "the grunt")), Str (QSTR(53635, "monster_zombie")), Str (QSTR(55615, "progs/zombie.mdl")), 60.0f);
+		qc::MG3_MT_CheckTurned(G->mg3mt_m1, QSTRS(63030, "the grunt"), QSTRS(53635, "monster_zombie"), QSTRS(55615, "progs/zombie.mdl"), 60.0f);
 		// MG3_MT_CheckTurned(mg3mt_m2, "the knight", "monster_zombie", "progs/zombie.mdl", 60);
-		qc::MG3_MT_CheckTurned(G->mg3mt_m2, Str (QSTR(63031, "the knight")), Str (QSTR(53635, "monster_zombie")), Str (QSTR(55615, "progs/zombie.mdl")), 60.0f);
+		qc::MG3_MT_CheckTurned(G->mg3mt_m2, QSTRS(63031, "the knight"), QSTRS(53635, "monster_zombie"), QSTRS(55615, "progs/zombie.mdl"), 60.0f);
 		// MG3_MT_CheckTurned(mg3mt_m3, "the enforcer", "monster_demon1", "progs/demon.mdl", 300);
-		qc::MG3_MT_CheckTurned(G->mg3mt_m3, Str (QSTR(63032, "the enforcer")), Str (QSTR(53520, "monster_demon1")), Str (QSTR(55468, "progs/demon.mdl")), 300.0f);
+		qc::MG3_MT_CheckTurned(G->mg3mt_m3, QSTRS(63032, "the enforcer"), QSTRS(53520, "monster_demon1"), QSTRS(55468, "progs/demon.mdl"), 300.0f);
 		// MG3_MT_CheckTurned(mg3mt_m4, "the death knight", "monster_demon1", "progs/demon.mdl", 300);
-		qc::MG3_MT_CheckTurned(G->mg3mt_m4, Str (QSTR(63033, "the death knight")), Str (QSTR(53520, "monster_demon1")), Str (QSTR(55468, "progs/demon.mdl")), 300.0f);
+		qc::MG3_MT_CheckTurned(G->mg3mt_m4, QSTRS(63033, "the death knight"), QSTRS(53520, "monster_demon1"), QSTRS(55468, "progs/demon.mdl"), 300.0f);
 		// MG3_MT_CheckDrop(mg3mt_m1, "the grunt", WID_GRUNTGUN, 0);
-		qc::MG3_MT_CheckDrop(G->mg3mt_m1, Str (QSTR(63030, "the grunt")), 15.0f, 0.0f);
+		qc::MG3_MT_CheckDrop(G->mg3mt_m1, QSTRS(63030, "the grunt"), 15.0f, 0.0f);
 		// MG3_MT_CheckDrop(mg3mt_m2, "the knight", WID_SWORD, 0);
-		qc::MG3_MT_CheckDrop(G->mg3mt_m2, Str (QSTR(63031, "the knight")), 13.0f, 0.0f);
+		qc::MG3_MT_CheckDrop(G->mg3mt_m2, QSTRS(63031, "the knight"), 13.0f, 0.0f);
 		// MG3_MT_CheckDrop(mg3mt_m3, "the enforcer", WID_ENFRIFLE, 0);
-		qc::MG3_MT_CheckDrop(G->mg3mt_m3, Str (QSTR(63032, "the enforcer")), 16.0f, 0.0f);
+		qc::MG3_MT_CheckDrop(G->mg3mt_m3, QSTRS(63032, "the enforcer"), 16.0f, 0.0f);
 		// MG3_MT_CheckDrop(mg3mt_m4, "the death knight", WID_SWORD, QVR_WPNFLAG_USE_SECONDARY_AMMO);
-		qc::MG3_MT_CheckDrop(G->mg3mt_m4, Str (QSTR(63033, "the death knight")), 13.0f, G->TRUE_);
+		qc::MG3_MT_CheckDrop(G->mg3mt_m4, QSTRS(63033, "the death knight"), 13.0f, G->TRUE_);
 		// VR_Test_Check(mg3mt_m3.maxs_x == 16 && (mg3mt_m1.maxs_x == 12 || mg3mt_m1.maxs_x == 16), sprintf("their boxes the "
 		t0 = E(G->mg3mt_m3)->maxs.x == 16.0f;
 		if (QI(t0))
@@ -1284,7 +1284,7 @@ void MG3_MT_Step ()
 		// MG3_MT_Hurt(p, mg3mt_m1, mg3mt_m1.health + 5);
 		qc::MG3_MT_Hurt(Ent (p), G->mg3mt_m1, E(G->mg3mt_m1)->health + 5.0f);
 		// VR_Test_Check(mg3mt_m1.classname == "monster_demon1", "killed, he bursts into a fiend");
-		qc::VR_Test_Check(float(QCPP_SEQ(E(G->mg3mt_m1)->classname, QSTR(53520, "monster_demon1"))), Str (QSTR(63064, "killed, he bursts into a fiend")));
+		qc::VR_Test_Check(float(QCPP_SEQ(E(G->mg3mt_m1)->classname, QSTR(53520, "monster_demon1"))), QSTRS(63064, "killed, he bursts into a fiend"));
 		// mg3mt_step = 0;
 		G->mg3mt_step = 0.0f;
 		// MG3_MT_Total();

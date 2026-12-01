@@ -192,7 +192,7 @@ void Laser_Touch ()
 	if (!(t0 && t1))
 	{
 		// sound(self, CHAN_WEAPON, "enforcer/enfstop.wav", 1, ATTN_STATIC);
-		qc::sound(G->self, G->TRUE_, game::Str (QSTR(55590, "enforcer/enfstop.wav")), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::sound(G->self, G->TRUE_, QSTRS(55590, "enforcer/enfstop.wav"), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	}
 	// org = self.origin - 8*normalize(self.velocity);
 	v0 = E(G->self)->origin;
@@ -263,7 +263,7 @@ int LaunchLaser (glm::vec3 org, glm::vec3 vec)
 	if (QCPP_SEQ(self->classname, QSTR(53646, "monster_enforcer")))
 	{
 		// sound(self, CHAN_WEAPON, "enforcer/enfire.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->TRUE_, game::Str (QSTR(55589, "enforcer/enfire.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, QSTRS(55589, "enforcer/enfire.wav"), 1.0f, G->TRUE_);
 	}
 	// vec = VR_AimCone_Bend(normalize(vec), VR_AIM_NARROW); // QVR: a monster's bent to its facing's aim cone (vr_aimcone.qc)
 	vec = qc::VR_AimCone_Bend (qbi::normalize(vec), G->TRUE_);
@@ -280,7 +280,7 @@ int LaunchLaser (glm::vec3 org, glm::vec3 vec)
 	// newmis.effects = EF_DIMLIGHT;
 	Ent (newmis).set (&qfields::effects, G->FL_CLIENT_);
 	// newmis.classname = "enforcer_laser";
-	Ent (newmis).set (&qfields::classname, game::Str (QSTR(61957, "enforcer_laser")));
+	Ent (newmis).set (&qfields::classname, QSTRS(61957, "enforcer_laser"));
 	// setmodel(newmis, "progs/laser.mdl");
 	bi::setmodel (Ent (newmis), QSTRS(55587, "progs/laser.mdl"));
 	// setsize(newmis, '0 0 0', '0 0 0');
@@ -436,7 +436,7 @@ void enf_walk1 ()
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "enforcer/idle1.wav", 1, ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55591, "enforcer/idle1.wav")), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55591, "enforcer/idle1.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// ai_walk(2);};
 	qc::ai_walk(2.0f);
@@ -605,7 +605,7 @@ void enf_run1 ()
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "enforcer/idle1.wav", 1, ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55591, "enforcer/idle1.wav")), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55591, "enforcer/idle1.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// ai_run(18);};
 	qc::ai_run(18.0f);
@@ -1239,13 +1239,13 @@ void enf_pain (Ent, float damage)
 	if (r < 0.5f)
 	{
 		// sound(self, CHAN_VOICE, "enforcer/pain1.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55592, "enforcer/pain1.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55592, "enforcer/pain1.wav"), 1.0f, G->TRUE_);
 		// else
 		// sound(self, CHAN_VOICE, "enforcer/pain2.wav", 1, ATTN_NORM);
 	}
 	else
 	{
-		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55593, "enforcer/pain2.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55593, "enforcer/pain2.wav"), 1.0f, G->TRUE_);
 		// if(r < 0.2)
 	}
 	if (r < 0.200000003f)
@@ -1609,22 +1609,22 @@ void enf_die ()
 	if (self->health < -35.0f)
 	{
 		// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(53745, "player/udeath.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
 		// ThrowHead ("progs/h_mega.mdl", self.health);
-		qc::ThrowHead(game::Str (QSTR(53706, "progs/h_mega.mdl")), self->health);
+		qc::ThrowHead(QSTRS(53706, "progs/h_mega.mdl"), self->health);
 		// ThrowGib("progs/gib1.mdl", self.health);
-		qc::ThrowGib(game::Str (QSTR(53702, "progs/gib1.mdl")), self->health);
+		qc::ThrowGib(QSTRS(53702, "progs/gib1.mdl"), self->health);
 		// ThrowGib("progs/gib2.mdl", self.health);
-		qc::ThrowGib(game::Str (QSTR(53703, "progs/gib2.mdl")), self->health);
+		qc::ThrowGib(QSTRS(53703, "progs/gib2.mdl"), self->health);
 		// ThrowGib("progs/gib3.mdl", self.health);
-		qc::ThrowGib(game::Str (QSTR(53704, "progs/gib3.mdl")), self->health);
+		qc::ThrowGib(QSTRS(53704, "progs/gib3.mdl"), self->health);
 		// EnforcerDrop();
 		qc::EnforcerDrop();
 		// return;
 		return;
 	}
 	// sound(self, CHAN_VOICE, "enforcer/death1.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55588, "enforcer/death1.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55588, "enforcer/death1.wav"), 1.0f, G->TRUE_);
 	// if(random() > 0.5)
 	t0 = qbi::random() > 0.5f;
 	if (QI(t0))

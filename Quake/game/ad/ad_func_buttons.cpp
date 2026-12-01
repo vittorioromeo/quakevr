@@ -436,19 +436,19 @@ void ad_func_button ()
 	switch (qcpp_case(E(G->self)->sounds))
 	{
 	case 0:
-		game::self ().set (&qfields::noise, game::Str (QSTR(56434, "buttons/airbut1.wav")));
+		game::self ().set (&qfields::noise, QSTRS(56434, "buttons/airbut1.wav"));
 		// else if (self.sounds == 1) self.noise = "buttons/switch21.wav";
 		break;
 	case 1:
-		game::self ().set (&qfields::noise, game::Str (QSTR(56435, "buttons/switch21.wav")));
+		game::self ().set (&qfields::noise, QSTRS(56435, "buttons/switch21.wav"));
 		// else if (self.sounds == 2) self.noise = "buttons/switch02.wav";
 		break;
 	case 2:
-		game::self ().set (&qfields::noise, game::Str (QSTR(56436, "buttons/switch02.wav")));
+		game::self ().set (&qfields::noise, QSTRS(56436, "buttons/switch02.wav"));
 		// else if (self.sounds == 3) self.noise = "buttons/switch04.wav";
 		break;
 	case 3:
-		game::self ().set (&qfields::noise, game::Str (QSTR(56437, "buttons/switch04.wav")));
+		game::self ().set (&qfields::noise, QSTRS(56437, "buttons/switch04.wav"));
 		// else if (self.sounds == 4) self.noise = ad_SOUND_EMPTY;
 		break;
 	case 4:

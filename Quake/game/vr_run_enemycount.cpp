@@ -373,9 +373,9 @@ float VR_RunEnemyCount_Place (float k, Ent orig)
 				// self.vr_run_copy = k;
 				self.set (&qfields::vr_run_copy, k);
 				// self.target = "";
-				self.set (&qfields::target, game::Str (QSTR(53425, "")));
+				self.set (&qfields::target, QSTRS(53425, ""));
 				// self.killtarget = "";
-				self.set (&qfields::killtarget, game::Str (QSTR(53425, "")));
+				self.set (&qfields::killtarget, QSTRS(53425, ""));
 				// AD_ForgetDeathTarget(self);
 				qc::AD_ForgetDeathTarget(G->self);
 				// return TRUE;

@@ -198,7 +198,7 @@ void VR_MagHolster_DrawSound (Ent ent, float, float hs, Ent inst)
 		return;
 	}
 	// VR_SoundVaried(ent, CHAN_AUTO, "vr/magholster_draw.wav", dv, ATTN_NORM);
-	qc::VR_SoundVaried(ent, G->cVR_OffHand, game::Str (QSTR(56983, "vr/magholster_draw.wav")), dv, G->TRUE_);
+	qc::VR_SoundVaried(ent, G->cVR_OffHand, QSTRS(56983, "vr/magholster_draw.wav"), dv, G->TRUE_);
 	// dprint(sprintf("magholster: weapon %g drawn from holster %g: the chain's sound\n", inst.wi_uid, s));
 	bi::dprint (bi::sprintf (QSTRS(58462, "magholster: weapon %g drawn from holster %g: the chain's sou..."), E(inst)->wi_uid, s));
 	// };
@@ -459,7 +459,7 @@ void VR_MagHolster_Arrive (Ent e, float s)
 	I(OFS_RETURN) = qc::WeaponInst_Owned(G->self, E(e)->weapon, Ent (ternary));
 	qc::VRSetEntHolsterWeaponInst(G->self, hs, Ent (QI(F(OFS_RETURN))));
 	// VR_SoundVaried(self, CHAN_AUTO, "weapons/holster1.wav", 1, ATTN_NORM);
-	qc::VR_SoundVaried(G->self, G->cVR_OffHand, game::Str (QSTR(56979, "weapons/holster1.wav")), 1.0f, G->TRUE_);
+	qc::VR_SoundVaried(G->self, G->cVR_OffHand, QSTRS(56979, "weapons/holster1.wav"), 1.0f, G->TRUE_);
 	// dprint(sprintf("magholster: weapon %g (%s) home in holster %g after %.2f s of flight\n", e.weaponinst.wi_uid, e.netname, s,
 	t0 = E(e)->weaponinst.bits ();
 	// e.vr_mag_fly ? time - e.vr_mag_fly : 0));
@@ -535,7 +535,7 @@ void VR_MagHolster_Launch (Ent e, float s, game::Str why)
 	if (zv > 0.0f)
 	{
 		// VR_SoundVaried(self, CHAN_AUTO, "vr/magholster_zip.wav", zv, ATTN_NORM);
-		qc::VR_SoundVaried(G->self, G->cVR_OffHand, game::Str (QSTR(56982, "vr/magholster_zip.wav")), zv, G->TRUE_);
+		qc::VR_SoundVaried(G->self, G->cVR_OffHand, QSTRS(56982, "vr/magholster_zip.wav"), zv, G->TRUE_);
 	}
 	// e.weaponinst.wi_uid, e.netname, s, why, vlen(e.origin - VR_MagHolster_Home(self, s)) / VRMetersToUnits(),
 	t0 = E(e)->weaponinst.bits ();
@@ -643,7 +643,7 @@ void VR_MagHolster_Press (float xHand)
 	if (F(OFS_RETURN) != G->cVR_OffHand)
 	{
 		// sprint(self, "Magnetic holsters need Weapon Mode Immersive.\n");
-		qc::sprint(G->self, game::Str (QSTR(58466, "Magnetic holsters need Weapon Mode Immersive.\n")));
+		qc::sprint(G->self, QSTRS(58466, "Magnetic holsters need Weapon Mode Immersive.\n"));
 		// return;
 		return;
 	}
@@ -657,7 +657,7 @@ void VR_MagHolster_Press (float xHand)
 		// VR_MagHolster_SetBound(self, s, 0);
 		qc::VR_MagHolster_SetBound(G->self, s, 0.0f);
 		// VR_SoundVaried(self, VRGetHandChannel(xHand), "vr/flashlight_detach.wav", 0.8, ATTN_NORM);
-		qc::VR_SoundVaried(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), game::Str (QSTR(56981, "vr/flashlight_detach.wav")), 0.800000012f, G->TRUE_);
+		qc::VR_SoundVaried(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTRS(56981, "vr/flashlight_detach.wav"), 0.800000012f, G->TRUE_);
 		// VR_Haptic_LampDetach(xHand);
 		qc::VR_Haptic_LampDetach(xHand);
 		// dprint(sprintf("magholster: holster %g unbound (weapon %g)\n", s, uid));
@@ -714,7 +714,7 @@ void VR_MagHolster_Press (float xHand)
 	// VR_MagHolster_SetBound(self, s, inst.wi_uid);
 	qc::VR_MagHolster_SetBound(G->self, s, E(inst)->wi_uid);
 	// VR_SoundVaried(self, VRGetHandChannel(xHand), "vr/flashlight_attach.wav", 1, ATTN_NORM);
-	qc::VR_SoundVaried(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), game::Str (QSTR(56980, "vr/flashlight_attach.wav")), 1.0f, G->TRUE_);
+	qc::VR_SoundVaried(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTRS(56980, "vr/flashlight_attach.wav"), 1.0f, G->TRUE_);
 	// VR_Haptic_LampAttach(xHand);
 	qc::VR_Haptic_LampAttach(xHand);
 	// xHand == cVR_MainHand ? "main" : "off"));
@@ -871,7 +871,7 @@ void VR_MagHolster_Watch (float s, float xNow)
 	if (xNow != 0.0f)
 	{
 		// VR_MagHolster_Launch(e, s, "called");
-		qc::VR_MagHolster_Launch(Ent (e), s, game::Str (QSTR(58474, "called")));
+		qc::VR_MagHolster_Launch(Ent (e), s, QSTRS(58474, "called"));
 		// };
 		return;
 	}
@@ -890,7 +890,7 @@ void VR_MagHolster_Watch (float s, float xNow)
 	if (t0 && QF(t1))
 	{
 		// VR_MagHolster_Launch(e, s, "time");
-		qc::VR_MagHolster_Launch(Ent (e), s, game::Str (QSTR(58475, "time")));
+		qc::VR_MagHolster_Launch(Ent (e), s, QSTRS(58475, "time"));
 		// };
 		return;
 	}
@@ -904,7 +904,7 @@ void VR_MagHolster_Watch (float s, float xNow)
 	if (t0 && QF(t1))
 	{
 		// VR_MagHolster_Launch(e, s, "distance");
-		qc::VR_MagHolster_Launch(Ent (e), s, game::Str (QSTR(58476, "distance")));
+		qc::VR_MagHolster_Launch(Ent (e), s, QSTRS(58476, "distance"));
 	}
 	// };
 }

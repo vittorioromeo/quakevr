@@ -211,7 +211,7 @@ float VR_DeathDoll_Make (Ent p)
 	// entity b = spawn();
 	b = bi::spawn ().ofs ();
 	// b.classname = "player_body";
-	Ent (b).set (&qfields::classname, game::Str (QSTR(56494, "player_body")));
+	Ent (b).set (&qfields::classname, QSTRS(56494, "player_body"));
 	// setmodel(b, "progs/player.mdl");
 	bi::setmodel (Ent (b), QSTRS(55482, "progs/player.mdl"));
 	// setsize(b, VEC_HULL_MIN, VEC_HULL_MAX);

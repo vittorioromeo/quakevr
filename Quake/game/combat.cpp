@@ -1470,7 +1470,7 @@ void VR_Hit_End ()
 	// hit_hand = -1;
 	G->hit_hand = -1.0f;
 	// hit_weapon = "";
-	G->hit_weapon = game::Str (QSTR(53425, ""));
+	G->hit_weapon = QSTRS(53425, "");
 	// hit_proj = FALSE;
 	G->hit_proj = G->cVR_OffHand;
 	// hit_pos = '0 0 0';
@@ -1776,13 +1776,13 @@ float VR_Corpse_Parts (Ent e)
 	// vr_corpse_healthh = cvarh_vr_corpse_health_grunt;
 	G->vr_corpse_healthh = G->cvarh_vr_corpse_health_grunt;
 	// vr_corpse_head = "";
-	G->vr_corpse_head = game::Str (QSTR(53425, ""));
+	G->vr_corpse_head = QSTRS(53425, "");
 	// vr_corpse_gib1 = "progs/gib1.mdl";
-	G->vr_corpse_gib1 = game::Str (QSTR(53702, "progs/gib1.mdl"));
+	G->vr_corpse_gib1 = QSTRS(53702, "progs/gib1.mdl");
 	// vr_corpse_gib2 = "progs/gib2.mdl";
-	G->vr_corpse_gib2 = game::Str (QSTR(53703, "progs/gib2.mdl"));
+	G->vr_corpse_gib2 = QSTRS(53703, "progs/gib2.mdl");
 	// vr_corpse_gib3 = "progs/gib3.mdl";
-	G->vr_corpse_gib3 = game::Str (QSTR(53704, "progs/gib3.mdl"));
+	G->vr_corpse_gib3 = QSTRS(53704, "progs/gib3.mdl");
 	// if(e.vr_ad_mon)
 	if (E(e)->vr_ad_mon != 0.0f)
 	{
@@ -1793,7 +1793,7 @@ float VR_Corpse_Parts (Ent e)
 	if (E(e)->th_die == G->army_die)
 	{
 		// vr_corpse_head = "progs/h_guard.mdl";
-		G->vr_corpse_head = game::Str (QSTR(53705, "progs/h_guard.mdl"));
+		G->vr_corpse_head = QSTRS(53705, "progs/h_guard.mdl");
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -1801,7 +1801,7 @@ float VR_Corpse_Parts (Ent e)
 	if (E(e)->th_die == G->enf_die)
 	{
 		// vr_corpse_head = "progs/h_mega.mdl";
-		G->vr_corpse_head = game::Str (QSTR(53706, "progs/h_mega.mdl"));
+		G->vr_corpse_head = QSTRS(53706, "progs/h_mega.mdl");
 		// vr_corpse_healthh = cvarh_vr_corpse_health_enforcer;
 		G->vr_corpse_healthh = G->cvarh_vr_corpse_health_enforcer;
 		// return TRUE;
@@ -1811,13 +1811,13 @@ float VR_Corpse_Parts (Ent e)
 	if (E(e)->th_die == G->dog_die)
 	{
 		// vr_corpse_head = "progs/h_dog.mdl";
-		G->vr_corpse_head = game::Str (QSTR(53707, "progs/h_dog.mdl"));
+		G->vr_corpse_head = QSTRS(53707, "progs/h_dog.mdl");
 		// vr_corpse_healthh = cvarh_vr_corpse_health_dog;
 		G->vr_corpse_healthh = G->cvarh_vr_corpse_health_dog;
 		// vr_corpse_gib1 = "progs/gib3.mdl";
-		G->vr_corpse_gib1 = game::Str (QSTR(53704, "progs/gib3.mdl"));
+		G->vr_corpse_gib1 = QSTRS(53704, "progs/gib3.mdl");
 		// vr_corpse_gib2 = "progs/gib3.mdl";
-		G->vr_corpse_gib2 = game::Str (QSTR(53704, "progs/gib3.mdl"));
+		G->vr_corpse_gib2 = QSTRS(53704, "progs/gib3.mdl");
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -1825,13 +1825,13 @@ float VR_Corpse_Parts (Ent e)
 	if (E(e)->th_die == G->demon_die)
 	{
 		// vr_corpse_head = "progs/h_demon.mdl";
-		G->vr_corpse_head = game::Str (QSTR(53708, "progs/h_demon.mdl"));
+		G->vr_corpse_head = QSTRS(53708, "progs/h_demon.mdl");
 		// vr_corpse_healthh = cvarh_vr_corpse_health_fiend;
 		G->vr_corpse_healthh = G->cvarh_vr_corpse_health_fiend;
 		// vr_corpse_gib2 = "progs/gib1.mdl";
-		G->vr_corpse_gib2 = game::Str (QSTR(53702, "progs/gib1.mdl"));
+		G->vr_corpse_gib2 = QSTRS(53702, "progs/gib1.mdl");
 		// vr_corpse_gib3 = "progs/gib1.mdl";
-		G->vr_corpse_gib3 = game::Str (QSTR(53702, "progs/gib1.mdl"));
+		G->vr_corpse_gib3 = QSTRS(53702, "progs/gib1.mdl");
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -1839,13 +1839,13 @@ float VR_Corpse_Parts (Ent e)
 	if (E(e)->th_die == G->ogre_die)
 	{
 		// vr_corpse_head = "progs/h_ogre.mdl";
-		G->vr_corpse_head = game::Str (QSTR(53709, "progs/h_ogre.mdl"));
+		G->vr_corpse_head = QSTRS(53709, "progs/h_ogre.mdl");
 		// vr_corpse_healthh = cvarh_vr_corpse_health_ogre;
 		G->vr_corpse_healthh = G->cvarh_vr_corpse_health_ogre;
 		// vr_corpse_gib1 = "progs/gib3.mdl";
-		G->vr_corpse_gib1 = game::Str (QSTR(53704, "progs/gib3.mdl"));
+		G->vr_corpse_gib1 = QSTRS(53704, "progs/gib3.mdl");
 		// vr_corpse_gib2 = "progs/gib3.mdl";
-		G->vr_corpse_gib2 = game::Str (QSTR(53704, "progs/gib3.mdl"));
+		G->vr_corpse_gib2 = QSTRS(53704, "progs/gib3.mdl");
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -1853,7 +1853,7 @@ float VR_Corpse_Parts (Ent e)
 	if (E(e)->th_die == G->rknight_die)
 	{
 		// vr_corpse_head = "progs/h_hellkn.mdl";
-		G->vr_corpse_head = game::Str (QSTR(53710, "progs/h_hellkn.mdl"));
+		G->vr_corpse_head = QSTRS(53710, "progs/h_hellkn.mdl");
 		// vr_corpse_healthh = cvarh_vr_corpse_health_hellknight;
 		G->vr_corpse_healthh = G->cvarh_vr_corpse_health_hellknight;
 		// return TRUE;
@@ -1890,11 +1890,11 @@ float VR_Corpse_Parts (Ent e)
 		// if(e.spawnflags & 2) // a statue
 		if (!((float)((int)E(e)->spawnflags & (int)2.0f) != 0.0f)) goto s89416;
 		// vr_corpse_gib1 = VR_StatueFile("progs/statgib1.mdl", "progs/vr_rock1.mdl");
-		G->vr_corpse_gib1 = game::Str (qc::VR_StatueFile(Str (QSTR(53452, "progs/statgib1.mdl")), Str (QSTR(53712, "progs/vr_rock1.mdl"))));
+		G->vr_corpse_gib1 = game::Str (qc::VR_StatueFile(QSTRS(53452, "progs/statgib1.mdl"), QSTRS(53712, "progs/vr_rock1.mdl")));
 		// vr_corpse_gib2 = VR_StatueFile("progs/statgib2.mdl", "progs/vr_rock2.mdl");
-		G->vr_corpse_gib2 = game::Str (qc::VR_StatueFile(Str (QSTR(53453, "progs/statgib2.mdl")), Str (QSTR(53713, "progs/vr_rock2.mdl"))));
+		G->vr_corpse_gib2 = game::Str (qc::VR_StatueFile(QSTRS(53453, "progs/statgib2.mdl"), QSTRS(53713, "progs/vr_rock2.mdl")));
 		// vr_corpse_gib3 = VR_StatueFile("progs/statgib3.mdl", "progs/vr_rock3.mdl");
-		G->vr_corpse_gib3 = game::Str (qc::VR_StatueFile(Str (QSTR(53454, "progs/statgib3.mdl")), Str (QSTR(53714, "progs/vr_rock3.mdl"))));
+		G->vr_corpse_gib3 = game::Str (qc::VR_StatueFile(QSTRS(53454, "progs/statgib3.mdl"), QSTRS(53714, "progs/vr_rock3.mdl")));
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -1902,7 +1902,7 @@ float VR_Corpse_Parts (Ent e)
 	if (E(e)->th_die == G->shalrath_die)
 	{
 		// vr_corpse_head = "progs/h_shal.mdl";
-		G->vr_corpse_head = game::Str (QSTR(53715, "progs/h_shal.mdl"));
+		G->vr_corpse_head = QSTRS(53715, "progs/h_shal.mdl");
 		// vr_corpse_healthh = cvarh_vr_corpse_health_vore;
 		G->vr_corpse_healthh = G->cvarh_vr_corpse_health_vore;
 		// return TRUE;
@@ -1912,7 +1912,7 @@ float VR_Corpse_Parts (Ent e)
 	if (E(e)->th_die == G->sham_die)
 	{
 		// vr_corpse_head = "progs/h_shams.mdl";
-		G->vr_corpse_head = game::Str (QSTR(53716, "progs/h_shams.mdl"));
+		G->vr_corpse_head = QSTRS(53716, "progs/h_shams.mdl");
 		// vr_corpse_healthh = cvarh_vr_corpse_health_shambler;
 		G->vr_corpse_healthh = G->cvarh_vr_corpse_health_shambler;
 		// return TRUE;
@@ -1922,13 +1922,13 @@ float VR_Corpse_Parts (Ent e)
 	if (E(e)->th_die == G->wiz_die)
 	{
 		// vr_corpse_head = "progs/h_wizard.mdl";
-		G->vr_corpse_head = game::Str (QSTR(53717, "progs/h_wizard.mdl"));
+		G->vr_corpse_head = QSTRS(53717, "progs/h_wizard.mdl");
 		// vr_corpse_healthh = cvarh_vr_corpse_health_scrag;
 		G->vr_corpse_healthh = G->cvarh_vr_corpse_health_scrag;
 		// vr_corpse_gib1 = "progs/gib2.mdl";
-		G->vr_corpse_gib1 = game::Str (QSTR(53703, "progs/gib2.mdl"));
+		G->vr_corpse_gib1 = QSTRS(53703, "progs/gib2.mdl");
 		// vr_corpse_gib3 = "progs/gib2.mdl";
-		G->vr_corpse_gib3 = game::Str (QSTR(53703, "progs/gib2.mdl"));
+		G->vr_corpse_gib3 = QSTRS(53703, "progs/gib2.mdl");
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -1941,7 +1941,7 @@ float VR_Corpse_Parts (Ent e)
 	if (t0 || QF(t1))
 	{
 		// vr_corpse_head = "";
-		G->vr_corpse_head = game::Str (QSTR(53425, ""));
+		G->vr_corpse_head = QSTRS(53425, "");
 		// vr_corpse_healthh = cvarh_vr_corpse_health_fish;
 		G->vr_corpse_healthh = G->cvarh_vr_corpse_health_fish;
 		// return TRUE;
@@ -1951,13 +1951,13 @@ float VR_Corpse_Parts (Ent e)
 	if (E(e)->th_die == G->gremlin_die)
 	{
 		// vr_corpse_head = "progs/h_grem.mdl";
-		G->vr_corpse_head = game::Str (QSTR(53718, "progs/h_grem.mdl"));
+		G->vr_corpse_head = QSTRS(53718, "progs/h_grem.mdl");
 		// vr_corpse_healthh = cvarh_vr_corpse_health_gremlin;
 		G->vr_corpse_healthh = G->cvarh_vr_corpse_health_gremlin;
 		// vr_corpse_gib2 = "progs/gib1.mdl";
-		G->vr_corpse_gib2 = game::Str (QSTR(53702, "progs/gib1.mdl"));
+		G->vr_corpse_gib2 = QSTRS(53702, "progs/gib1.mdl");
 		// vr_corpse_gib3 = "progs/gib1.mdl";
-		G->vr_corpse_gib3 = game::Str (QSTR(53702, "progs/gib1.mdl"));
+		G->vr_corpse_gib3 = QSTRS(53702, "progs/gib1.mdl");
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -1965,7 +1965,7 @@ float VR_Corpse_Parts (Ent e)
 	if (E(e)->th_die == G->scourge_die)
 	{
 		// vr_corpse_head = "progs/h_scourg.mdl";
-		G->vr_corpse_head = game::Str (QSTR(53719, "progs/h_scourg.mdl"));
+		G->vr_corpse_head = QSTRS(53719, "progs/h_scourg.mdl");
 		// vr_corpse_healthh = cvarh_vr_corpse_health_scourge;
 		G->vr_corpse_healthh = G->cvarh_vr_corpse_health_scourge;
 		// return TRUE;
@@ -1975,7 +1975,7 @@ float VR_Corpse_Parts (Ent e)
 	if (E(e)->th_die == G->supsham_die)
 	{
 		// vr_corpse_head = "progs/h_shams.mdl"; // (Dawn of the Machine's super shambler: as the shambler)
-		G->vr_corpse_head = game::Str (QSTR(53716, "progs/h_shams.mdl"));
+		G->vr_corpse_head = QSTRS(53716, "progs/h_shams.mdl");
 		// vr_corpse_healthh = cvarh_vr_corpse_health_shambler;
 		G->vr_corpse_healthh = G->cvarh_vr_corpse_health_shambler;
 		// return TRUE;
@@ -1985,7 +1985,7 @@ float VR_Corpse_Parts (Ent e)
 	if (E(e)->th_die == G->VR_Decap_ZombieDie)
 	{
 		// vr_corpse_head = "progs/h_zombie.mdl";
-		G->vr_corpse_head = game::Str (QSTR(53720, "progs/h_zombie.mdl"));
+		G->vr_corpse_head = QSTRS(53720, "progs/h_zombie.mdl");
 		// vr_corpse_healthh = e.classname == "monster_mummy" ? cvarh_vr_corpse_health_mummy : cvarh_vr_corpse_health_zombie;
 		if (QCPP_SEQ(E(e)->classname, QSTR(53721, "monster_mummy")))
 		{
@@ -2003,7 +2003,7 @@ float VR_Corpse_Parts (Ent e)
 	if (E(e)->vr_deathdoll)
 	{
 		// vr_corpse_head = "progs/h_player.mdl"; // (a player's ragdoll body, vr_deathdoll.qc: a grunt's corpse health)
-		G->vr_corpse_head = game::Str (QSTR(53722, "progs/h_player.mdl"));
+		G->vr_corpse_head = QSTRS(53722, "progs/h_player.mdl");
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -2011,13 +2011,13 @@ float VR_Corpse_Parts (Ent e)
 	if (E(e)->th_die == G->eel_death)
 	{
 		// vr_corpse_head = "progs/eelgib.mdl";
-		G->vr_corpse_head = game::Str (QSTR(53723, "progs/eelgib.mdl"));
+		G->vr_corpse_head = QSTRS(53723, "progs/eelgib.mdl");
 		// vr_corpse_healthh = cvarh_vr_corpse_health_eel;
 		G->vr_corpse_healthh = G->cvarh_vr_corpse_health_eel;
 		// vr_corpse_gib2 = "progs/gib1.mdl";
-		G->vr_corpse_gib2 = game::Str (QSTR(53702, "progs/gib1.mdl"));
+		G->vr_corpse_gib2 = QSTRS(53702, "progs/gib1.mdl");
 		// vr_corpse_gib3 = "progs/gib1.mdl";
-		G->vr_corpse_gib3 = game::Str (QSTR(53702, "progs/gib1.mdl"));
+		G->vr_corpse_gib3 = QSTRS(53702, "progs/gib1.mdl");
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -2863,7 +2863,7 @@ void VR_Corpse_Gib (Ent c, Ent inflictor, Ent attacker, float damage)
 	// VR_BloodMist((self.absmin + self.absmax) * 0.5, dir, 1.5);
 	qc::VR_BloodMist((E(G->self)->absmin + E(G->self)->absmax) * 0.5f, dir, 1.5f);
 	// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(53745, "player/udeath.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
 	// ThrowGib(vr_corpse_gib1, dm);
 	qc::ThrowGib(G->vr_corpse_gib1, dm);
 	// ThrowGib(vr_corpse_gib2, dm);
@@ -3231,7 +3231,7 @@ void VR_Shove_Start (Ent e, glm::vec3 xDir, float xSpeed)
 		// s = spawn();
 		s = bi::spawn ().ofs ();
 		// s.classname = "vr_shove";
-		Ent (s).set (&qfields::classname, game::Str (QSTR(53750, "vr_shove")));
+		Ent (s).set (&qfields::classname, QSTRS(53750, "vr_shove"));
 		// s.owner = e;
 		Ent (s).set (&qfields::owner, e);
 		// s.pos1 = e.origin; // the highest it has been since it was last on the ground
@@ -4318,7 +4318,7 @@ float T_DamageDeal (Ent targ, Ent inflictor, Ent attacker, float damage, float i
 		if (E(targ)->invincible_sound < G->time)
 		{
 			// sound(targ, CHAN_ITEM, "items/protect3.wav", 1, ATTN_NORM);
-			qc::sound(targ, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QSTR(53769, "items/protect3.wav")), 1.0f, G->TRUE_);
+			qc::sound(targ, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTRS(53769, "items/protect3.wav"), 1.0f, G->TRUE_);
 			// targ.invincible_sound = time + 2;
 			targ.set (&qfields::invincible_sound, G->time + 2.0f);
 		}
@@ -4333,7 +4333,7 @@ float T_DamageDeal (Ent targ, Ent inflictor, Ent attacker, float damage, float i
 		if (E(targ)->empathy_sound < G->time)
 		{
 			// sound(targ, CHAN_ITEM, "hipitems/empathy2.wav", 1, ATTN_NORM);
-			qc::sound(targ, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QSTR(53770, "hipitems/empathy2.wav")), 1.0f, G->TRUE_);
+			qc::sound(targ, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTRS(53770, "hipitems/empathy2.wav"), 1.0f, G->TRUE_);
 			// targ.empathy_sound = time + 0.5;
 			targ.set (&qfields::empathy_sound, G->time + 0.5f);
 		}
@@ -4514,7 +4514,7 @@ float T_DamageDeal (Ent targ, Ent inflictor, Ent attacker, float damage, float i
 		if (kdState == 1.0f)
 		{
 			// VR_Knockdown_Keep(self, cvar_hget(cvarh_vr_knockdown_hit_time), "hit");
-			qc::VR_Knockdown_Keep(G->self, qbi::cvar_hget(G->cvarh_vr_knockdown_hit_time), Str (QSTR(53771, "hit")));
+			qc::VR_Knockdown_Keep(G->self, qbi::cvar_hget(G->cvarh_vr_knockdown_hit_time), QSTRS(53771, "hit"));
 		}
 		// self = oldself;
 	}
@@ -6475,7 +6475,7 @@ s93663:
 		{
 			ternary_77554 = G->vr_parry_at;
 		}
-		qc::VR_Motion_Event(Str (QSTR(53815, "parry")), Str (ternary_77552), ternary_77553, damage, ternary_77554, attacker, Str (QSTR(53817, "cooldown")));
+		qc::VR_Motion_Event(QSTRS(53815, "parry"), Str (ternary_77552), ternary_77553, damage, ternary_77554, attacker, QSTRS(53817, "cooldown"));
 		// VR_Parry_Interrupt(attacker, targ);
 		qc::VR_Parry_Interrupt(attacker, targ);
 		// v_forward = oldForward;
@@ -6528,9 +6528,9 @@ s93663:
 		// self = targ;
 		G->self = targ;
 		// VR_SoundVaried(self, CHAN_AUTO, "fisthit.wav", 1, ATTN_NORM);
-		qc::VR_SoundVaried(G->self, G->cVR_OffHand, Str (QSTR(53746, "fisthit.wav")), 1.0f, G->TRUE_);
+		qc::VR_SoundVaried(G->self, G->cVR_OffHand, QSTRS(53746, "fisthit.wav"), 1.0f, G->TRUE_);
 		// sound(self, CHAN_AUTO, "demon/dland2.wav", 0.5, ATTN_NORM);
-		qc::sound(G->self, G->cVR_OffHand, Str (QSTR(53818, "demon/dland2.wav")), 0.5f, G->TRUE_);
+		qc::sound(G->self, G->cVR_OffHand, QSTRS(53818, "demon/dland2.wav"), 0.5f, G->TRUE_);
 		// haptic(cVR_MainHand, 0.0, 0.3, 60, 1.0);
 		bi::haptic (G->TRUE_, 0.0f, 0.300000012f, 60.0f, 1.0f);
 		// haptic(cVR_OffHand, 0.0, 0.3, 60, 1.0);
@@ -6566,7 +6566,7 @@ s93663:
 		bi::dprint (E(attacker)->classname);
 		bi::dprint (QSTRS(53823, " with crossed arms\n"));
 		// VR_Motion_Event("parry", "arms", -1, damage, VRGetHandPos(cVR_MainHand), attacker, "");
-		qc::VR_Motion_Event(Str (QSTR(53815, "parry")), Str (QSTR(53816, "arms")), -1.0f, damage, (E(G->self)->handpos * 1.0f) + (E(G->self)->offhandpos * 0.0f), attacker, Str (QSTR(53425, "")));
+		qc::VR_Motion_Event(QSTRS(53815, "parry"), QSTRS(53816, "arms"), -1.0f, damage, (E(G->self)->handpos * 1.0f) + (E(G->self)->offhandpos * 0.0f), attacker, QSTRS(53425, ""));
 		// vr_parried = 2;
 		G->vr_parried = 2.0f;
 		// VR_Highlight_Parry(targ, attacker, -1);
@@ -6604,11 +6604,11 @@ s93663:
 			// sound(self, VRGetHandChannel(hand), "vr/parry.wav", min(1, parrySound), ATTN_NORM);
 			t12 = (G->FL_CLIENT_ * (hand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (hand == G->cVR_OffHand));
 			F(OFS_RETURN) = qbi::min_(1.0f, parrySound);
-			qc::sound(G->self, t12, Str (QSTR(53825, "vr/parry.wav")), F(OFS_RETURN), G->TRUE_);
+			qc::sound(G->self, t12, QSTRS(53825, "vr/parry.wav"), F(OFS_RETURN), G->TRUE_);
 			// VR_SoundVaried(self, VRGetHandChannel(hand), "player/axhit2.wav", 0.35 * min(1, parrySound), ATTN_NORM);
 			t15 = (G->FL_CLIENT_ * (hand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (hand == G->cVR_OffHand));
 			t14 = 0.349999994f * qbi::min_(1.0f, parrySound);
-			qc::VR_SoundVaried(G->self, t15, Str (QSTR(53747, "player/axhit2.wav")), t14, G->TRUE_);
+			qc::VR_SoundVaried(G->self, t15, QSTRS(53747, "player/axhit2.wav"), t14, G->TRUE_);
 		}
 		// if(drp && !flatGuard)
 		if (drp && (!flatGuard))
@@ -6680,7 +6680,7 @@ s93663:
 		{
 			ternary_77571 = QSTR(53425, "");
 		}
-		qc::VR_Motion_Event(Str (QSTR(53815, "parry")), Str (QI(t20)), hand, damage, G->vr_parry_at, attacker, Str (ternary_77571));
+		qc::VR_Motion_Event(QSTRS(53815, "parry"), Str (QI(t20)), hand, damage, G->vr_parry_at, attacker, Str (ternary_77571));
 		// vr_parried = 1;
 		G->vr_parried = 1.0f;
 		// if(flatGuard)
@@ -7035,7 +7035,7 @@ void VR_QuadSound (Ent xPlayer, Str xWhy)
 	// xPlayer.super_sound = time + 1;
 	xPlayer.set (&qfields::super_sound, G->time + 1.0f);
 	// sound(xPlayer, CHAN_BODY, "items/damage3.wav", 1, ATTN_NORM);
-	qc::sound(xPlayer, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (QSTR(53834, "items/damage3.wav")), 1.0f, G->TRUE_);
+	qc::sound(xPlayer, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(53834, "items/damage3.wav"), 1.0f, G->TRUE_);
 	// if(cvar_hget(cvarh_vr_debug_shots))
 	t0 = qbi::cvar_hget(G->cvarh_vr_debug_shots) != 0.0f;
 	if (QI(t0))
@@ -7292,7 +7292,7 @@ s94894:
 	if (((r && (damage > 0.0f)) && t1) && (float)((int)E(attacker)->flags & (int)G->FL_CLIENT_))
 	{
 		// VR_QuadSound(attacker, "a blow landed");
-		qc::VR_QuadSound(attacker, Str (QSTR(53836, "a blow landed")));
+		qc::VR_QuadSound(attacker, QSTRS(53836, "a blow landed"));
 	}
 	// if((attacker.flags & FL_CLIENT) && targ != attacker)
 	t0 = (float)((int)E(attacker)->flags & (int)G->FL_CLIENT_);

@@ -912,7 +912,7 @@ void VR_ARK_HoldThink ()
 	if ((G->ark_open && (G->ark_seen_at <= 0.0f)) && (G->time - G->ark_open_at) > G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
 		// VR_ARENA_PrintAll("ARENA - no perk panel to choose on: the offer is withdrawn\n");
-		qc::VR_ARENA_PrintAll(game::Str (QSTR(72362, "ARENA - no perk panel to choose on: the offer is withdrawn\n")));
+		qc::VR_ARENA_PrintAll(QSTRS(72362, "ARENA - no perk panel to choose on: the offer is withdrawn\n"));
 		// dprint("arena_perks: no panel showed the cards, the offer is withdrawn\n");
 		bi::dprint (QSTRS(72363, "arena_perks: no panel showed the cards, the offer is withdra..."));
 		// ark_open = 0;
@@ -958,7 +958,7 @@ void VR_ARK_Offer (float xWave)
 	if (G->ark_offer_n == 0.0f)
 	{
 		// VR_ARENA_PrintAll("ARENA - every perk is taken already\n");
-		qc::VR_ARENA_PrintAll(game::Str (QSTR(72365, "ARENA - every perk is taken already\n")));
+		qc::VR_ARENA_PrintAll(QSTRS(72365, "ARENA - every perk is taken already\n"));
 		// dprint("arena_perks: the pool is empty, nothing to offer\n");
 		bi::dprint (QSTRS(72366, "arena_perks: the pool is empty, nothing to offer\n"));
 		// return;
@@ -1119,7 +1119,7 @@ float VR_ARK_CardPick (float i)
 	// if(p != world) { stuffcmd(p, "bf\n"); } // (the same little haptic the shipped pickups give)
 	if (p != G->world.ofs ())
 	{
-		qc::stuffcmd(Ent (p), game::Str (QSTR(53897, "bf\n")));
+		qc::stuffcmd(Ent (p), QSTRS(53897, "bf\n"));
 	}
 	// dprint(sprintf("arena_perks: %s chosen (card %g of %g, %g perks)\n", name, i + 1, ark_offer_n, VR_ARK_CountTaken()));
 	t0 = i + 1.0f;
@@ -1147,7 +1147,7 @@ void VR_ARK_DebugOffer ()
 	if (!QI(t0))
 	{
 		// VR_ARENA_PrintAll("ARENA - perk cards come only between two waves\n");
-		qc::VR_ARENA_PrintAll(game::Str (QSTR(72375, "ARENA - perk cards come only between two waves\n")));
+		qc::VR_ARENA_PrintAll(QSTRS(72375, "ARENA - perk cards come only between two waves\n"));
 		// return;
 		return;
 	}
@@ -1206,7 +1206,7 @@ void VR_ARK_GiveQuad (Ent p, float xSecs)
 	// VR_ItemUtil_EntAddItem(p, IID_QUAD);
 	qc::VR_ItemUtil_EntAddItem(p, G->MOVETYPE_BOUNCE_);
 	// VR_QuadSound(p, "the arena's Quad Strike");
-	qc::VR_QuadSound(p, game::Str (QSTR(72376, "the arena's Quad Strike")));
+	qc::VR_QuadSound(p, QSTRS(72376, "the arena's Quad Strike"));
 	// }
 }
 

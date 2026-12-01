@@ -297,7 +297,7 @@ void W_SuperAxeMelee (float xHand)
 		{
 			// VR_SoundVaried(self, VRGetGunChannel(xHand), VR_Melee_HitSoundOn(victim, "hipweap/mjolslap.wav", TRUE), 1, ATTN_NORM);
 			t7 = (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand));
-			I(OFS_RETURN) = qc::VR_Melee_HitSoundOn(Ent (victim), game::Str (QSTR(56967, "hipweap/mjolslap.wav")), G->TRUE_);
+			I(OFS_RETURN) = qc::VR_Melee_HitSoundOn(Ent (victim), QSTRS(56967, "hipweap/mjolslap.wav"), G->TRUE_);
 			qc::VR_SoundVaried(G->self, t7, game::Str (QI(F(OFS_RETURN))), 1.0f, G->TRUE_);
 			// VRSetMeleeHitSoundPlayed(xHand, TRUE);
 			qc::VRSetMeleeHitSoundPlayed(xHand, G->TRUE_);
@@ -315,7 +315,7 @@ void W_SuperAxeMelee (float xHand)
 		// VRMeleeHapticByHand(xHand);
 		qc::VRMeleeHapticByHand(xHand);
 		// sound(self, VRGetGunChannel(xHand), "hipweap/mjoltink.wav", 1, ATTN_NORM);
-		qc::sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), game::Str (QSTR(56969, "hipweap/mjoltink.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTRS(56969, "hipweap/mjoltink.wav"), 1.0f, G->TRUE_);
 		// BroadcastGunshotEffect(org);
 		qc::BroadcastGunshotEffect(org);
 		// VRSetMeleeHitSoundPlayed(xHand, TRUE);
@@ -470,7 +470,7 @@ void weapon_superaxe ()
 	float t1;
 	int t0;
 	// self.classname = "weapon_superaxe"; // (an MG3 map's weapon_mjolnir too: weapon_touch knows it by its class)
-	self.set (&qfields::classname, game::Str (QSTR(54136, "weapon_superaxe")));
+	self.set (&qfields::classname, QSTRS(54136, "weapon_superaxe"));
 	// if(self.spawnflags & 128 && !self.height)
 	t0 = QI((float)((int)self->spawnflags & (int)128.0f));
 	t1 = QF(t0) != 0.0f;
@@ -484,7 +484,7 @@ void weapon_superaxe ()
 		self.set (&qfields::height, -2048.0f);
 	}
 	// impl_weapon_item("owned/mg3/progs/g_hammer.mdl", WID_SUPERAXE);
-	qc::impl_weapon_item(game::Str (QSTR(58181, "owned/mg3/progs/g_hammer.mdl")), 18.0f);
+	qc::impl_weapon_item(QSTRS(58181, "owned/mg3/progs/g_hammer.mdl"), 18.0f);
 	// if(self.handtouch == weapon_touch)
 	if (self->handtouch == G->weapon_touch)
 	{
@@ -590,7 +590,7 @@ float MG3_AxeButton_Struck (Ent targ, Ent inflictor, Ent attacker, float isVRMel
 	if (QI(t0))
 	{
 		// vr_button_how = "struck";
-		G->vr_button_how = game::Str (QSTR(58187, "struck"));
+		G->vr_button_how = QSTRS(58187, "struck");
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -610,7 +610,7 @@ float MG3_AxeButton_Struck (Ent targ, Ent inflictor, Ent attacker, float isVRMel
 		// targ.vr_axebtn_msg = time + 0.5;
 		targ.set (&qfields::vr_axebtn_msg, G->time + 0.5f);
 		// centerprint(attacker, "$mg3_qc_axe_button");
-		qc::centerprint(attacker, game::Str (QSTR(58188, "$mg3_qc_axe_button")));
+		qc::centerprint(attacker, QSTRS(58188, "$mg3_qc_axe_button"));
 	}
 	// return FALSE;
 	return 0.0f;
@@ -734,9 +734,9 @@ void MG3_Bloody_Touch ()
 	// other = oldother;
 	G->other = Ent (oldother);
 	// sprint(taker, "$mg3_map2_secret_weapon");
-	qc::sprint(Ent (taker), game::Str (QSTR(58190, "$mg3_map2_secret_weapon")));
+	qc::sprint(Ent (taker), QSTRS(58190, "$mg3_map2_secret_weapon"));
 	// sprint(taker, "\n"); // (the string has none)
-	qc::sprint(Ent (taker), game::Str (QSTR(53510, "\n")));
+	qc::sprint(Ent (taker), QSTRS(53510, "\n"));
 	// dprint(sprintf("bloody: %s taken, bloody bits %g, shells %g\n", self.netname, MG3_BloodyBits(), taker.ammo_shells));
 	F(OFS_RETURN) = qc::MG3_BloodyBits();
 	bi::dprint (bi::sprintf (QSTRS(58191, "bloody: %s taken, bloody bits %g, shells %g\n"), E(G->self)->netname.bits (), F(OFS_RETURN), E(taker)->ammo_shells));
@@ -848,7 +848,7 @@ void MG3_Bloody_Prop (float xWid, float xBit, game::Str xName)
 		return;
 	}
 	// self.classname = "func_weapon_grabbable";
-	self.set (&qfields::classname, game::Str (QSTR(58193, "func_weapon_grabbable")));
+	self.set (&qfields::classname, QSTRS(58193, "func_weapon_grabbable"));
 	// self.weapon = xWid;
 	self.set (&qfields::weapon, xWid);
 	// vr_grab_made = world;
@@ -872,7 +872,7 @@ void toolgun_bloody_sg ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::toolgun_bloody_sg);
 	// void() toolgun_bloody_sg = { MG3_Bloody_Prop(WID_SHOTGUN, MG3_BLOODY_SG, "Bloody Shotgun"); };
-	qc::MG3_Bloody_Prop (4.0f, G->TRUE_, game::Str (QSTR(58194, "Bloody Shotgun")));
+	qc::MG3_Bloody_Prop (4.0f, G->TRUE_, QSTRS(58194, "Bloody Shotgun"));
 }
 
 // vr_mg3_weapons.qc:464
@@ -881,7 +881,7 @@ void toolgun_bloody_ssg ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::toolgun_bloody_ssg);
 	// void() toolgun_bloody_ssg = { MG3_Bloody_Prop(WID_SUPER_SHOTGUN, MG3_BLOODY_SSG, "Bloody Super Shotgun"); };
-	qc::MG3_Bloody_Prop (5.0f, G->VR_ATT_DAGGER_, game::Str (QSTR(58195, "Bloody Super Shotgun")));
+	qc::MG3_Bloody_Prop (5.0f, G->VR_ATT_DAGGER_, QSTRS(58195, "Bloody Super Shotgun"));
 }
 
 // vr_mg3_weapons.qc:469
@@ -917,9 +917,9 @@ void MG3_Bloody_PropTaken (Ent xProp, Ent xTaker)
 	// other = oldother;
 	G->other = Ent (oldother);
 	// sprint(xTaker, "$mg3_map2_secret_weapon");
-	qc::sprint(xTaker, game::Str (QSTR(58190, "$mg3_map2_secret_weapon")));
+	qc::sprint(xTaker, QSTRS(58190, "$mg3_map2_secret_weapon"));
 	// sprint(xTaker, "\n");
-	qc::sprint(xTaker, game::Str (QSTR(53510, "\n")));
+	qc::sprint(xTaker, QSTRS(53510, "\n"));
 	// dprint(sprintf("bloody: %s prop taken, bloody bits %g, shells %g\n", xProp.netname, MG3_BloodyBits(), xTaker.ammo_shells));
 	F(OFS_RETURN) = qc::MG3_BloodyBits();
 	bi::dprint (bi::sprintf (QSTRS(58196, "bloody: %s prop taken, bloody bits %g, shells %g\n"), E(xProp)->netname.bits (), F(OFS_RETURN), E(xTaker)->ammo_shells));
@@ -938,7 +938,7 @@ void weapon_bloody_sg ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_bloody_sg);
 	// void() weapon_bloody_sg = { MG3_Bloody_Spawn(WID_SHOTGUN, MG3_BLOODY_SG, "Bloody Shotgun"); };
-	qc::MG3_Bloody_Spawn (4.0f, G->TRUE_, game::Str (QSTR(58194, "Bloody Shotgun")));
+	qc::MG3_Bloody_Spawn (4.0f, G->TRUE_, QSTRS(58194, "Bloody Shotgun"));
 }
 
 /*QUAKED weapon_bloody_ssg (0 .5 .8) (-16 -16 0) (16 16 32)
@@ -952,7 +952,7 @@ void weapon_bloody_ssg ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_bloody_ssg);
 	// void() weapon_bloody_ssg = { MG3_Bloody_Spawn(WID_SUPER_SHOTGUN, MG3_BLOODY_SSG, "Bloody Super Shotgun"); };
-	qc::MG3_Bloody_Spawn (5.0f, G->VR_ATT_DAGGER_, game::Str (QSTR(58195, "Bloody Super Shotgun")));
+	qc::MG3_Bloody_Spawn (5.0f, G->VR_ATT_DAGGER_, QSTRS(58195, "Bloody Super Shotgun"));
 }
 } // namespace qc
 

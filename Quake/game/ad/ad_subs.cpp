@@ -67,8 +67,7 @@ void ad_SUB_Remove ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_SUB_Remove);
 	// void() ad_SUB_Remove = {remove(self);};
-	I(OFS_PARM0) = G->self.ofs ();
-	QCPP_BUILTIN(444432, 1, 14); // remove
+	bi::remove (G->self);
 }
 
 // ad/ad_subs.qc:10
@@ -198,7 +197,7 @@ void ad_InitTrigger ()
 	// self.modelindex = 0;
 	self.set (&qfields::modelindex, 0.0f);
 	// self.model = "";   // hide bmodel surface
-	self.set (&qfields::model, game::Str (QSTR(53425, "")));
+	self.set (&qfields::model, QSTRS(53425, ""));
 	// };
 }
 
@@ -460,8 +459,7 @@ void ad_DelayThink ()
 	// ad_SUB_UseTargets ();
 	qc::ad_SUB_UseTargets ();
 	// remove(self);
-	I(OFS_PARM0) = G->self.ofs ();
-	QCPP_BUILTIN(444753, 1, 14); // remove
+	bi::remove (G->self);
 	// };
 }
 
@@ -524,7 +522,7 @@ void ad_SUB_UseTargets ()
 		// ad_t = spawn();
 		ad_t = bi::spawn ().ofs ();
 		// ad_t.classname = "DelayedUse";
-		Ent (ad_t).set (&qfields::classname, game::Str (QSTR(54049, "DelayedUse")));
+		Ent (ad_t).set (&qfields::classname, QSTRS(54049, "DelayedUse"));
 		// ad_t.ad_classtype = ad_CT_TRIGRELAYDELAY;
 		Ent (ad_t).set (&qfields::ad_classtype, G->ad_CT_TRIGRELAYDELAY);
 		// ad_t.owner = self;
@@ -819,27 +817,27 @@ void ad_play_teleport ()
 	// if (self.lip < 1) self.noise = "misc/r_tele1.wav";
 	if (self->lip < 1.0f)
 	{
-		self.set (&qfields::noise, game::Str (QSTR(56854, "misc/r_tele1.wav")));
+		self.set (&qfields::noise, QSTRS(56854, "misc/r_tele1.wav"));
 		// else if (self.lip < 2) self.noise = "misc/r_tele2.wav";
 	}
 	else if (self->lip < 2.0f)
 	{
-		self.set (&qfields::noise, game::Str (QSTR(56855, "misc/r_tele2.wav")));
+		self.set (&qfields::noise, QSTRS(56855, "misc/r_tele2.wav"));
 		// else if (self.lip < 3) self.noise = "misc/r_tele3.wav";
 	}
 	else if (self->lip < 3.0f)
 	{
-		self.set (&qfields::noise, game::Str (QSTR(56856, "misc/r_tele3.wav")));
+		self.set (&qfields::noise, QSTRS(56856, "misc/r_tele3.wav"));
 		// else if (self.lip < 4) self.noise = "misc/r_tele4.wav";
 	}
 	else if (self->lip < 4.0f)
 	{
-		self.set (&qfields::noise, game::Str (QSTR(53948, "misc/r_tele4.wav")));
+		self.set (&qfields::noise, QSTRS(53948, "misc/r_tele4.wav"));
 		// else self.noise = "misc/r_tele5.wav";
 	}
 	else
 	{
-		self.set (&qfields::noise, game::Str (QSTR(56857, "misc/r_tele5.wav")));
+		self.set (&qfields::noise, QSTRS(56857, "misc/r_tele5.wav"));
 		// sound (self, ad_CHAN_VOICE, self.noise, 1, ad_ATTN_NORM);
 	}
 	qc::sound(G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
@@ -928,7 +926,7 @@ void ad_tdeath_touch ()
 		// if (other.ad_invincible_finished > time) self.classname = "teledeath2";
 		if (E(G->other)->ad_invincible_finished > G->time)
 		{
-			game::self ().set (&qfields::classname, game::Str (QSTR(56630, "teledeath2")));
+			game::self ().set (&qfields::classname, QSTRS(56630, "teledeath2"));
 		}
 		// if ( !(self.owner.flags & ad_FL_CLIENT) ) {
 		if (!QI((float)((int)E(E(G->self)->owner)->flags & (int)G->FL_CLIENT_)))
@@ -956,7 +954,7 @@ void ad_spawn_tdeath (glm::vec3 ad_org, Ent ad_death_owner)
 	// ad_death = spawn();
 	ad_death = bi::spawn ().ofs ();
 	// ad_death.classname = "teledeath";
-	Ent (ad_death).set (&qfields::classname, game::Str (QSTR(56628, "teledeath")));
+	Ent (ad_death).set (&qfields::classname, QSTRS(56628, "teledeath"));
 	// ad_death.owner = ad_death_owner;
 	Ent (ad_death).set (&qfields::owner, ad_death_owner);
 	// ad_death.movetype = ad_MOVETYPE_NONE;

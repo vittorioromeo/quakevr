@@ -57,7 +57,7 @@ void enforcer_start ()
 		// n.angles = self.angles;
 		Ent (n).set (&qfields::angles, E(G->self)->angles);
 		// n.classname = "monster_enforcer";
-		Ent (n).set (&qfields::classname, game::Str (QSTR(53646, "monster_enforcer")));
+		Ent (n).set (&qfields::classname, QSTRS(53646, "monster_enforcer"));
 		// n.spawnflags = self.spawnflags;
 		Ent (n).set (&qfields::spawnflags, E(G->self)->spawnflags);
 		// n.target = self.target;

@@ -2740,7 +2740,7 @@ int VR_Blow (float xHand)
 		// b = spawn();
 		b = bi::spawn ().ofs ();
 		// b.classname = "vr_blow";
-		Ent (b).set (&qfields::classname, game::Str (QSTR(54352, "vr_blow")));
+		Ent (b).set (&qfields::classname, QSTRS(54352, "vr_blow"));
 		// b.owner = self;
 		Ent (b).set (&qfields::owner, G->self);
 		// if(xHand == cVR_OffHand)

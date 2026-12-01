@@ -241,7 +241,7 @@ void cu_BecomeBlast (float cu_blasttype)
 	if (cu_blasttype == 2.0f)
 	{
 		// setmodel (self, VR_ModelOr("progs/s_explo2.spr", "progs/s_explod.spr"));
-		I(OFS_RETURN) = qc::VR_ModelOr(Str (QSTR(75870, "progs/s_explo2.spr")), Str (QSTR(57005, "progs/s_explod.spr")));
+		I(OFS_RETURN) = qc::VR_ModelOr(QSTRS(75870, "progs/s_explo2.spr"), QSTRS(57005, "progs/s_explod.spr"));
 		bi::setmodel (G->self, Str (QI (F(OFS_RETURN))));
 		// else
 		// setmodel (self, "progs/s_explod.spr");
@@ -1208,7 +1208,7 @@ void cu_target_explosion_go ()
 	if ((float)((int)E(G->self)->spawnflags & (int)1.0f) != 0.0f)
 	{
 		// sound (self, cu_CHAN_VOICE, "blob/death1.wav", 1, cu_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(62050, "blob/death1.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(62050, "blob/death1.wav"), 1.0f, G->TRUE_);
 		// cu_BecomeBlast(1);
 		qc::cu_BecomeBlast(1.0f);
 		// }
@@ -1367,7 +1367,7 @@ void cu_target_explosion ()
 	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 	{
 		// cu_precache_sound_safe("blob/death1.wav");
-		qc::cu_precache_sound_safe(Str (QSTR(62050, "blob/death1.wav")));
+		qc::cu_precache_sound_safe(QSTRS(62050, "blob/death1.wav"));
 	}
 	// if (!self.wait)
 	if (!QI(self->wait))
@@ -1379,7 +1379,7 @@ void cu_target_explosion ()
 	if (QCPP_SEQ(self->deathtype, G->cu_string_null))
 	{
 		// self.deathtype = "joins the smithereens";
-		self.set (&qfields::deathtype, game::Str (QSTR(76035, "joins the smithereens")));
+		self.set (&qfields::deathtype, QSTRS(76035, "joins the smithereens"));
 	}
 	// }
 }
@@ -1546,8 +1546,7 @@ void cu_bubble_remove ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_bubble_remove);
 	// remove(self);
-	I(OFS_PARM0) = G->self.ofs ();
-	QCPP_BUILTIN(814041, 1, 14); // remove
+	bi::remove (G->self);
 	// }
 }
 
@@ -1676,7 +1675,7 @@ int cu_bubble_spawn (glm::vec3 cu_org)
 	// cu_bubble.touch = cu_SUB_RemoveSoon;
 	Ent (cu_bubble).set (&qfields::touch, G->cu_SUB_RemoveSoon);
 	// cu_bubble.classname = "bubble";
-	Ent (cu_bubble).set (&qfields::classname, game::Str (QSTR(56743, "bubble")));
+	Ent (cu_bubble).set (&qfields::classname, QSTRS(56743, "bubble"));
 	// if (random() < 0.2)
 	t0 = QI(qbi::random() < 0.200000003f);
 	if (t0)
@@ -1872,7 +1871,7 @@ void cu_air_bubbles ()
 	if (t0 && t1)
 	{
 		// cu_dprint3("\bwarning:\b air_bubbles at ", vtos(self.origin), " with start_off and no targetname\n");
-		qc::cu_dprint3(Str (QSTR(76036, "........ air_bubbles at ")), Str (QI(bi::vtos (self->origin).bits ())), Str (QSTR(76037, " with start_off and no targetname\n")));
+		qc::cu_dprint3(QSTRS(76036, "........ air_bubbles at "), Str (QI(bi::vtos (self->origin).bits ())), QSTRS(76037, " with start_off and no targetname\n"));
 	}
 	// if (self.targetname != cu_string_null)
 	if (QI(QCPP_SNE(self->targetname, G->cu_string_null)))
@@ -1966,9 +1965,9 @@ s814331:
 		cu_spd = QF(t0) * t7;
 		// cu_chunk = cu_toss_projectile(cu_org, normalize(cu_dir) * cu_spd, "debris");
 		v0 = qbi::normalize(cu_dir) * cu_spd;
-		cu_chunk = qc::cu_toss_projectile(cu_org, v0, Str (QSTR(76038, "debris")));
+		cu_chunk = qc::cu_toss_projectile(cu_org, v0, QSTRS(76038, "debris"));
 		// cu_chunk.cu_type = "debris";
-		Ent (cu_chunk).set (&qfields::cu_type, game::Str (QSTR(76038, "debris")));
+		Ent (cu_chunk).set (&qfields::cu_type, QSTRS(76038, "debris"));
 		// cu_chunk.solid = cu_SOLID_NOT;
 		Ent (cu_chunk).set (&qfields::solid, 0.0f);
 		// if (self.cu_cnt == 3 && cu_i % self.cu_cnt == 2)
@@ -2129,19 +2128,19 @@ void cu_target_debris ()
 	// self.cu_cnt = 3;
 	self.set (&qfields::cu_cnt, 3.0f);
 	// self.model = VR_ModelOr("progs/debris1.mdl", "progs/vr_rock1.mdl");
-	self.set (&qfields::model, game::Str (qc::VR_ModelOr(Str (QSTR(76039, "progs/debris1.mdl")), Str (QSTR(53712, "progs/vr_rock1.mdl")))));
+	self.set (&qfields::model, game::Str (qc::VR_ModelOr(QSTRS(76039, "progs/debris1.mdl"), QSTRS(53712, "progs/vr_rock1.mdl"))));
 	// self.cu_model2 = VR_ModelOr("progs/debris2.mdl", "progs/vr_rock1.mdl");
-	I(OFS_RETURN) = qc::VR_ModelOr(Str (QSTR(76040, "progs/debris2.mdl")), Str (QSTR(53712, "progs/vr_rock1.mdl")));
+	I(OFS_RETURN) = qc::VR_ModelOr(QSTRS(76040, "progs/debris2.mdl"), QSTRS(53712, "progs/vr_rock1.mdl"));
 	QSETI(G->self, fld::cu_model2, 814552, I(OFS_RETURN));
 	// self.cu_model3 = VR_ModelOr("progs/debris3.mdl", "progs/vr_rock1.mdl");
-	I(OFS_RETURN) = qc::VR_ModelOr(Str (QSTR(76041, "progs/debris3.mdl")), Str (QSTR(53712, "progs/vr_rock1.mdl")));
+	I(OFS_RETURN) = qc::VR_ModelOr(QSTRS(76041, "progs/debris3.mdl"), QSTRS(53712, "progs/vr_rock1.mdl"));
 	QSETI(G->self, fld::cu_model3, 814557, I(OFS_RETURN));
 	// precache_model(VR_ModelOr("progs/debris1.mdl", "progs/vr_rock1.mdl"));
-	bi::precache_model (Str (QI (QF(qc::VR_ModelOr(Str (QSTR(76039, "progs/debris1.mdl")), Str (QSTR(53712, "progs/vr_rock1.mdl")))))));
+	bi::precache_model (Str (QI (QF(qc::VR_ModelOr(QSTRS(76039, "progs/debris1.mdl"), QSTRS(53712, "progs/vr_rock1.mdl"))))));
 	// precache_model(VR_ModelOr("progs/debris2.mdl", "progs/vr_rock1.mdl"));
-	bi::precache_model (Str (QI (QF(qc::VR_ModelOr(Str (QSTR(76040, "progs/debris2.mdl")), Str (QSTR(53712, "progs/vr_rock1.mdl")))))));
+	bi::precache_model (Str (QI (QF(qc::VR_ModelOr(QSTRS(76040, "progs/debris2.mdl"), QSTRS(53712, "progs/vr_rock1.mdl"))))));
 	// precache_model(VR_ModelOr("progs/debris3.mdl", "progs/vr_rock1.mdl"));
-	bi::precache_model (Str (QI (QF(qc::VR_ModelOr(Str (QSTR(76041, "progs/debris3.mdl")), Str (QSTR(53712, "progs/vr_rock1.mdl")))))));
+	bi::precache_model (Str (QI (QF(qc::VR_ModelOr(QSTRS(76041, "progs/debris3.mdl"), QSTRS(53712, "progs/vr_rock1.mdl"))))));
 	// }
 s814574:
 }
@@ -2159,7 +2158,7 @@ void cu_target_fade_add (Ent cu_e)
 		// cu_fader = spawn();
 		cu_fader = bi::spawn ().ofs ();
 		// cu_fader.classname = "fader";
-		Ent (cu_fader).set (&qfields::classname, game::Str (QSTR(76042, "fader")));
+		Ent (cu_fader).set (&qfields::classname, QSTRS(76042, "fader"));
 		// cu_fader.enemy = cu_e;
 		Ent (cu_fader).set (&qfields::enemy, cu_e);
 		// cu_fader.chain = self.chain;

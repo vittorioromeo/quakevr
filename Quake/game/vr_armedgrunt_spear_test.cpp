@@ -286,7 +286,7 @@ void VR_AGSP_Frame ()
 	if (t0 || t1)
 	{
 		// VR_AGT_Check("agspear: the grunt is gone", FALSE);
-		qc::VR_AGT_Check(Str (QSTR(72870, "agspear: the grunt is gone")), G->cVR_OffHand);
+		qc::VR_AGT_Check(QSTRS(72870, "agspear: the grunt is gone"), G->cVR_OffHand);
 		// cvar_set("vr_agrunt_test", "0");
 		bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
 		// return;
@@ -447,7 +447,7 @@ void VR_AGSP_Frame ()
 	if (G->time >= G->vr_agt_until)
 	{
 		// VR_AGT_Check("agspear: timed out: no blow struck", FALSE);
-		qc::VR_AGT_Check(Str (QSTR(72878, "agspear: timed out: no blow struck")), G->cVR_OffHand);
+		qc::VR_AGT_Check(QSTRS(72878, "agspear: timed out: no blow struck"), G->cVR_OffHand);
 		// cvar_set("vr_agrunt_test", "0");
 		bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
 	}

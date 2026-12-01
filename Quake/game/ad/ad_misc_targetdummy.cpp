@@ -320,11 +320,11 @@ void ad_misc_targetdummy ()
 	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// self.mdl = "progs/mon_knight.mdl";
-		self.set (&qfields::mdl, game::Str (QSTR(68573, "progs/mon_knight.mdl")));
+		self.set (&qfields::mdl, QSTRS(68573, "progs/mon_knight.mdl"));
 		// self.ad_headmdl = "progs/targd_short.mdl";
-		self.set (&qfields::ad_headmdl, game::Str (QSTR(68574, "progs/targd_short.mdl")));
+		self.set (&qfields::ad_headmdl, QSTRS(68574, "progs/targd_short.mdl"));
 		// self.ad_pain_sound = "knight/khurt.wav";
-		self.set (&qfields::ad_pain_sound, game::Str (QSTR(55558, "knight/khurt.wav")));
+		self.set (&qfields::ad_pain_sound, QSTRS(55558, "knight/khurt.wav"));
 		// self.t_width = ad_FALSE;
 		self.set (&qfields::t_width, 0.0f);
 		// self.ad_bboxtype = ad_BBOX_SHORT;
@@ -336,11 +336,11 @@ void ad_misc_targetdummy ()
 	else if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// self.mdl = "progs/mon_wizard.mdl";
-		self.set (&qfields::mdl, game::Str (QSTR(68578, "progs/mon_wizard.mdl")));
+		self.set (&qfields::mdl, QSTRS(68578, "progs/mon_wizard.mdl"));
 		// self.ad_headmdl = "progs/targd_tall.mdl";
-		self.set (&qfields::ad_headmdl, game::Str (QSTR(68579, "progs/targd_tall.mdl")));
+		self.set (&qfields::ad_headmdl, QSTRS(68579, "progs/targd_tall.mdl"));
 		// self.ad_pain_sound = "wizard/wpain.wav";
-		self.set (&qfields::ad_pain_sound, game::Str (QSTR(55614, "wizard/wpain.wav")));
+		self.set (&qfields::ad_pain_sound, QSTRS(55614, "wizard/wpain.wav"));
 		// self.t_width = ad_FALSE;
 		self.set (&qfields::t_width, 0.0f);
 		// self.ad_bboxtype = ad_BBOX_TALL;
@@ -352,11 +352,11 @@ void ad_misc_targetdummy ()
 	else if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
 		// self.mdl = "progs/ogre.mdl";
-		self.set (&qfields::mdl, game::Str (QSTR(55360, "progs/ogre.mdl")));
+		self.set (&qfields::mdl, QSTRS(55360, "progs/ogre.mdl"));
 		// self.ad_headmdl = "progs/targd_wide.mdl";
-		self.set (&qfields::ad_headmdl, game::Str (QSTR(68580, "progs/targd_wide.mdl")));
+		self.set (&qfields::ad_headmdl, QSTRS(68580, "progs/targd_wide.mdl"));
 		// self.ad_pain_sound = "ogre/ogpain1.wav";
-		self.set (&qfields::ad_pain_sound, game::Str (QSTR(55580, "ogre/ogpain1.wav")));
+		self.set (&qfields::ad_pain_sound, QSTRS(55580, "ogre/ogpain1.wav"));
 		// self.t_width = ad_TRUE;
 		self.set (&qfields::t_width, G->TRUE_);
 		// self.ad_bboxtype = ad_BBOX_WIDE;
@@ -368,11 +368,11 @@ void ad_misc_targetdummy ()
 	else if ((float)((int)self->spawnflags & (int)G->FL_CLIENT_) != 0.0f)
 	{
 		// self.mdl = "progs/mon_hknight.mdl";
-		self.set (&qfields::mdl, game::Str (QSTR(68581, "progs/mon_hknight.mdl")));
+		self.set (&qfields::mdl, QSTRS(68581, "progs/mon_hknight.mdl"));
 		// self.ad_headmdl = "progs/targd_tall.mdl";
-		self.set (&qfields::ad_headmdl, game::Str (QSTR(68579, "progs/targd_tall.mdl")));
+		self.set (&qfields::ad_headmdl, QSTRS(68579, "progs/targd_tall.mdl"));
 		// self.ad_pain_sound = "hknight/pain1.wav";
-		self.set (&qfields::ad_pain_sound, game::Str (QSTR(55563, "hknight/pain1.wav")));
+		self.set (&qfields::ad_pain_sound, QSTRS(55563, "hknight/pain1.wav"));
 		// self.t_width = ad_FALSE;
 		self.set (&qfields::t_width, 0.0f);
 		// self.ad_bboxtype = ad_BBOX_TALL;
@@ -384,11 +384,11 @@ void ad_misc_targetdummy ()
 	else if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
 	{
 		// self.mdl = "progs/mon_zombie.mdl";
-		self.set (&qfields::mdl, game::Str (QSTR(68582, "progs/mon_zombie.mdl")));
+		self.set (&qfields::mdl, QSTRS(68582, "progs/mon_zombie.mdl"));
 		// self.ad_headmdl = "progs/targd_short.mdl";
-		self.set (&qfields::ad_headmdl, game::Str (QSTR(68574, "progs/targd_short.mdl")));
+		self.set (&qfields::ad_headmdl, QSTRS(68574, "progs/targd_short.mdl"));
 		// self.ad_pain_sound = "zombie/z_pain.wav";
-		self.set (&qfields::ad_pain_sound, game::Str (QSTR(55620, "zombie/z_pain.wav")));
+		self.set (&qfields::ad_pain_sound, QSTRS(55620, "zombie/z_pain.wav"));
 		// self.t_width = ad_FALSE;
 		self.set (&qfields::t_width, 0.0f);
 		// self.ad_bboxtype = ad_BBOX_SHORT;
@@ -400,11 +400,11 @@ void ad_misc_targetdummy ()
 	else if ((float)((int)self->spawnflags & (int)G->FL_MONSTER_) != 0.0f)
 	{
 		// self.mdl = "progs/demon.mdl";
-		self.set (&qfields::mdl, game::Str (QSTR(55468, "progs/demon.mdl")));
+		self.set (&qfields::mdl, QSTRS(55468, "progs/demon.mdl"));
 		// self.ad_headmdl = "progs/targd_wide.mdl";
-		self.set (&qfields::ad_headmdl, game::Str (QSTR(68580, "progs/targd_wide.mdl")));
+		self.set (&qfields::ad_headmdl, QSTRS(68580, "progs/targd_wide.mdl"));
 		// self.ad_pain_sound = "demon/dpain1.wav";
-		self.set (&qfields::ad_pain_sound, game::Str (QSTR(55575, "demon/dpain1.wav")));
+		self.set (&qfields::ad_pain_sound, QSTRS(55575, "demon/dpain1.wav"));
 		// self.t_width = ad_TRUE;
 		self.set (&qfields::t_width, G->TRUE_);
 		// self.ad_bboxtype = ad_BBOX_WIDE;
@@ -416,11 +416,11 @@ void ad_misc_targetdummy ()
 	else if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
 	{
 		// self.mdl = "progs/mon_shalrath.mdl";
-		self.set (&qfields::mdl, game::Str (QSTR(68589, "progs/mon_shalrath.mdl")));
+		self.set (&qfields::mdl, QSTRS(68589, "progs/mon_shalrath.mdl"));
 		// self.ad_headmdl = "progs/targd_wide.mdl";
-		self.set (&qfields::ad_headmdl, game::Str (QSTR(68580, "progs/targd_wide.mdl")));
+		self.set (&qfields::ad_headmdl, QSTRS(68580, "progs/targd_wide.mdl"));
 		// self.ad_pain_sound = "shalrath/pain.wav";
-		self.set (&qfields::ad_pain_sound, game::Str (QSTR(55609, "shalrath/pain.wav")));
+		self.set (&qfields::ad_pain_sound, QSTRS(55609, "shalrath/pain.wav"));
 		// self.t_width = ad_TRUE;
 		self.set (&qfields::t_width, G->TRUE_);
 		// self.ad_bboxtype = ad_BBOX_WIDE;
@@ -432,11 +432,11 @@ void ad_misc_targetdummy ()
 	else if ((float)((int)self->spawnflags & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
 	{
 		// self.mdl = "progs/shambler.mdl";
-		self.set (&qfields::mdl, game::Str (QSTR(55478, "progs/shambler.mdl")));
+		self.set (&qfields::mdl, QSTRS(55478, "progs/shambler.mdl"));
 		// self.ad_headmdl = "progs/targd_massive.mdl";
-		self.set (&qfields::ad_headmdl, game::Str (QSTR(68590, "progs/targd_massive.mdl")));
+		self.set (&qfields::ad_headmdl, QSTRS(68590, "progs/targd_massive.mdl"));
 		// self.ad_pain_sound = "shambler/shurt2.wav";
-		self.set (&qfields::ad_pain_sound, game::Str (QSTR(55599, "shambler/shurt2.wav")));
+		self.set (&qfields::ad_pain_sound, QSTRS(55599, "shambler/shurt2.wav"));
 		// self.t_width = ad_FALSE;
 		self.set (&qfields::t_width, 0.0f);
 		// self.ad_bboxtype = ad_BBOX_MASSIVE;
@@ -512,7 +512,7 @@ void ad_misc_targetdummy ()
 	if (self->t_width != 0.0f)
 	{
 		// self.noise = "progs/targd_hull2.mdl";
-		self.set (&qfields::noise, game::Str (QSTR(68594, "progs/targd_hull2.mdl")));
+		self.set (&qfields::noise, QSTRS(68594, "progs/targd_hull2.mdl"));
 		// precache_model(self.noise);
 		bi::precache_model (self->noise);
 		// self.ad_attachment2 = spawn();
@@ -727,7 +727,7 @@ void ad_misc_targetnumber ()
 	// if (self.mdl == "") self.mdl = "progs/misc_digit.mdl";
 	if (QCPP_SEQ(self->mdl, QSTR(53425, "")))
 	{
-		self.set (&qfields::mdl, game::Str (QSTR(68595, "progs/misc_digit.mdl")));
+		self.set (&qfields::mdl, QSTRS(68595, "progs/misc_digit.mdl"));
 	}
 	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);

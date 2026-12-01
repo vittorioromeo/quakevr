@@ -73,7 +73,7 @@ void VR_AGPT2_Check (Str what, float ok)
 	// string tag = vr_test_tag;
 	tag = G->vr_test_tag.id ();
 	// vr_test_tag = "agparry";
-	G->vr_test_tag = game::Str (QSTR(73014, "agparry"));
+	G->vr_test_tag = QSTRS(73014, "agparry");
 	// VR_Test_Check(ok, what);
 	qc::VR_Test_Check(ok, what);
 	// vr_test_tag = tag;
@@ -258,7 +258,7 @@ void VR_AGPT2_End ()
 	// string tag = vr_test_tag;
 	tag = G->vr_test_tag.id ();
 	// vr_test_tag = "agparry"; // (its checks' prefix: VR_AGPT2_Check; agtest's again for its "test N over")
-	G->vr_test_tag = game::Str (QSTR(73014, "agparry"));
+	G->vr_test_tag = QSTRS(73014, "agparry");
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// vr_test_tag = tag;
@@ -569,7 +569,7 @@ void VR_AGPar_Test ()
 		v1 = qbi::normalize(to) * 56.0f;
 		bi::setorigin (G->self, v0 + v1);
 		// self.classname = "monster_ogre";
-		game::self ().set (&qfields::classname, game::Str (QSTR(53624, "monster_ogre")));
+		game::self ().set (&qfields::classname, QSTRS(53624, "monster_ogre"));
 		// monster_ogre();
 		qc::monster_ogre();
 		// self.angles_y = vectoyaw(g.origin - self.origin);

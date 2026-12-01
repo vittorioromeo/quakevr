@@ -328,7 +328,7 @@ float VR_GrenShot_BlowSetsOff (float damage)
 	if (G->vr_grenshot_saw != 0.0f)
 	{
 		// vr_grenshot_why = "a running chainsaw";
-		G->vr_grenshot_why = game::Str (QSTR(54626, "a running chainsaw"));
+		G->vr_grenshot_why = QSTRS(54626, "a running chainsaw");
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -339,7 +339,7 @@ float VR_GrenShot_BlowSetsOff (float damage)
 	if ((hand != G->TRUE_) && t1)
 	{
 		// vr_grenshot_why = "not a hand's blow";
-		G->vr_grenshot_why = game::Str (QSTR(54627, "not a hand's blow"));
+		G->vr_grenshot_why = QSTRS(54627, "not a hand's blow");
 		// return FALSE;
 		return 0.0f;
 	}
@@ -463,7 +463,7 @@ void VR_GrenShot_Knock (Ent g_)
 	{
 		ternary = hand;
 	}
-	qc::VR_Deflect_Send(g_, v, ternary, Str (QSTR(54630, "blow")));
+	qc::VR_Deflect_Send(g_, v, ternary, QSTRS(54630, "blow"));
 	// };
 }
 
@@ -614,7 +614,7 @@ void VR_Grenade_Light (Ent g_, float xNewFuse)
 		// g.vr_gren_lit = TRUE;
 		g_.set (&qfields::vr_gren_lit, G->TRUE_);
 		// sound(g, CHAN_BODY, "vr/grenade_fuse.wav", 1, ATTN_NORM);
-		qc::sound(g_, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (QSTR(54635, "vr/grenade_fuse.wav")), 1.0f, G->TRUE_);
+		qc::sound(g_, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(54635, "vr/grenade_fuse.wav"), 1.0f, G->TRUE_);
 	}
 	// };
 }
@@ -650,7 +650,7 @@ void VR_Grenade_Relight (Ent g_)
 	// vr_gren_rearms++;
 	G->vr_gren_rearms = G->vr_gren_rearms + 1.0f;
 	// sound_pitch(g, CHAN_ITEM, "vr/grenade_pin.wav", 0.5, ATTN_NORM, 150);
-	qc::sound_pitch(g_, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QSTR(54639, "vr/grenade_pin.wav")), 0.5f, G->TRUE_, 150.0f);
+	qc::sound_pitch(g_, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTRS(54639, "vr/grenade_pin.wav"), 0.5f, G->TRUE_, 150.0f);
 	// VR_Grenade_Sparks(g, 12, 90);
 	qc::VR_Grenade_Sparks(g_, 12.0f, 90.0f);
 	// };
@@ -760,7 +760,7 @@ void VR_Grenade_Detach (Ent g_)
 		return;
 	}
 	// VR_Hand_ReleaseThing(p, g, "went off");
-	qc::VR_Hand_ReleaseThing(Ent (p), g_, Str (QSTR(54640, "went off")));
+	qc::VR_Hand_ReleaseThing(Ent (p), g_, QSTRS(54640, "went off"));
 	// g.carry_player = world;
 	g_.set (&qfields::carry_player, G->world);
 	// g.carry_2h = FALSE;
@@ -828,7 +828,7 @@ void VR_Grenade_BounceSound (float xSpeed)
 	// self.vr_gren_bouncenext = time + 0.08;
 	self.set (&qfields::vr_gren_bouncenext, G->time + 0.0799999982f);
 	// sound(self, CHAN_VOICE, "weapons/bounce.wav", min(1, 0.25 + xSpeed / 400), ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(54643, "weapons/bounce.wav")), qbi::min_(1.0f, 0.25f + (xSpeed / 400.0f)), G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(54643, "weapons/bounce.wav"), qbi::min_(1.0f, 0.25f + (xSpeed / 400.0f)), G->TRUE_);
 	// self.vr_gren_bounces = self.vr_gren_bounces + 1;
 	self.set (&qfields::vr_gren_bounces, self->vr_gren_bounces + 1.0f);
 	// if(self.vr_gren_bounces == 1)
@@ -1294,7 +1294,7 @@ float VR_Grenade_Trap (float xHand, Ent g_)
 	// VR_Grenade_TrapHold(g);
 	qc::VR_Grenade_TrapHold(g_);
 	// sound(g, CHAN_VOICE, "weapons/bounce.wav", 0.35, ATTN_NORM); // (a soft slap into the palm)
-	qc::sound(g_, G->VR_ATT_DAGGER_, Str (QSTR(54643, "weapons/bounce.wav")), 0.349999994f, G->TRUE_);
+	qc::sound(g_, G->VR_ATT_DAGGER_, QSTRS(54643, "weapons/bounce.wav"), 0.349999994f, G->TRUE_);
 	// VR_Haptic_GrenadeTrap(xHand);
 	qc::VR_Haptic_GrenadeTrap(xHand);
 	// return TRUE;
@@ -1552,7 +1552,7 @@ float VR_Grenade_HandTouch (Ent xPlayer, float xHand)
 	if (QI(t0))
 	{
 		// VR_Grenade_Meet(xHand, g, "touched");
-		qc::VR_Grenade_Meet(xHand, Ent (g_), Str (QSTR(54656, "touched")));
+		qc::VR_Grenade_Meet(xHand, Ent (g_), QSTRS(54656, "touched"));
 	}
 	// self = g;
 	G->self = Ent (g_);
@@ -1581,7 +1581,7 @@ void VR_Grenade_Released (Ent xBox, float xHand)
 		if (QI(t0))
 		{
 			// VR_HandGrenade_Arm(xBox, xHand, "the lever flies off as it leaves the hand");
-			qc::VR_HandGrenade_Arm(xBox, xHand, Str (QSTR(54657, "the lever flies off as it leaves the hand")));
+			qc::VR_HandGrenade_Arm(xBox, xHand, QSTRS(54657, "the lever flies off as it leaves the hand"));
 			// else
 			// dprint("grenade: a hand grenade let go of unarmed: a dud (take it again to arm it, or put it in the pouch)\n");
 		}
@@ -1618,7 +1618,7 @@ void VR_Grenade_Released (Ent xBox, float xHand)
 	if (qbi::vlen(E(xBox)->velocity) >= G->MIN_CHARMER_DISTANCE_)
 	{
 		// VR_Grenade_Return(xBox, "thrown back"); // (thrown; dropped, it keeps its thrower's blast)
-		qc::VR_Grenade_Return(xBox, Str (QSTR(54661, "thrown back")));
+		qc::VR_Grenade_Return(xBox, QSTRS(54661, "thrown back"));
 	}
 	// if(xBox.vr_hgren_prox && xBox.vr_hgren_armed)
 	t0 = E(xBox)->vr_hgren_prox;
@@ -1669,7 +1669,7 @@ void VR_Grenade_Cue (float xHeld)
 	// self.vr_gren_ticknext = time + gap;
 	game::self ().set (&qfields::vr_gren_ticknext, G->time + gap);
 	// sound(self, CHAN_AUTO, "vr/grenade_tick.wav", 0.8, ATTN_NORM);
-	qc::sound(G->self, G->cVR_OffHand, Str (QSTR(54663, "vr/grenade_tick.wav")), 0.800000012f, G->TRUE_);
+	qc::sound(G->self, G->cVR_OffHand, QSTRS(54663, "vr/grenade_tick.wav"), 0.800000012f, G->TRUE_);
 	// if(xHeld && self.carry_player.ishuman)
 	t0 = xHeld != 0.0f;
 	if (QI(t0))
@@ -2075,7 +2075,7 @@ void VR_HandGrenade_Arm (Ent g_, float xHand, Str xHow)
 	if (t0)
 	{
 		// sound(g, CHAN_AUTO, "vr/grenade_pin.wav", 1, ATTN_NORM);
-		qc::sound(g_, G->cVR_OffHand, Str (QSTR(54639, "vr/grenade_pin.wav")), 1.0f, G->TRUE_);
+		qc::sound(g_, G->cVR_OffHand, QSTRS(54639, "vr/grenade_pin.wav"), 1.0f, G->TRUE_);
 	}
 	// particle2(g.origin + '0 0 2', '0 0 90', QVR_PARTICLE_PRESET_SPARKS, 6);
 	bi::particle2 (E(g_)->origin + glm::vec3(0.0f, 0.0f, 2.0f), glm::vec3(0.0f, 0.0f, 90.0f), G->AID_LAVA_NAILS_, 6.0f);
@@ -2233,7 +2233,7 @@ void VR_HandGrenade_Mine (Ent g_, Ent p)
 	// g.carry_use = SUB_Null;
 	g_.set (&qfields::carry_use, G->SUB_Null);
 	// g.classname = "proximity_grenade";
-	g_.set (&qfields::classname, game::Str (QSTR(54665, "proximity_grenade")));
+	g_.set (&qfields::classname, QSTRS(54665, "proximity_grenade"));
 	// g.movetype = MOVETYPE_TOSS;
 	g_.set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// g.solid = SOLID_BBOX;
@@ -2426,7 +2426,7 @@ void VR_HandGrenade_Take (float xHand)
 	// g.carry_offset = carrypouch(g, VRGetEntHandRot(p, xHand), g.carry_offset);
 	Ent (g_).set (&qfields::carry_offset, bi::carrypouch (Ent (g_), (E(p)->handrot * float(xHand != G->cVR_OffHand)) + (E(p)->offhandrot * float(xHand == G->cVR_OffHand)), E(g_)->carry_offset));
 	// sound(p, VRGetHandChannel(xHand), "vr/grenade_pouch.wav", 0.9, ATTN_NORM);
-	qc::sound(Ent (p), (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), Str (QSTR(54680, "vr/grenade_pouch.wav")), 0.899999976f, G->TRUE_);
+	qc::sound(Ent (p), (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTRS(54680, "vr/grenade_pouch.wav"), 0.899999976f, G->TRUE_);
 	// VR_HandGrenade_Haptic(p, xHand, 0.1, 90, 0.8);
 	qc::VR_HandGrenade_Haptic(Ent (p), xHand, 0.100000001f, 90.0f, 0.800000012f);
 	// dprint(sprintf("grenade: hand %s taken from the pouch by hand %g, %g %s left\n", g.vr_hgren_prox ? "proximity grenade" :
@@ -2487,7 +2487,7 @@ float VR_HandGrenade_LetGo (float xHand, Ent g_)
 		return 0.0f;
 	}
 	// VR_Hand_Release(self, xHand, "grenade");
-	qc::VR_Hand_Release(G->self, xHand, Str (QSTR(53559, "grenade")));
+	qc::VR_Hand_Release(G->self, xHand, QSTRS(53559, "grenade"));
 	// g.carry_player = world;
 	g_.set (&qfields::carry_player, G->world);
 	// VR_HandGrenade_AmmoBack(self, g);
@@ -2495,7 +2495,7 @@ float VR_HandGrenade_LetGo (float xHand, Ent g_)
 	// VR_HandGrenade_AmmoChanged(self);
 	qc::VR_HandGrenade_AmmoChanged(G->self);
 	// sound(self, VRGetHandChannel(xHand), "vr/grenade_pouch.wav", 0.6, ATTN_NORM);
-	qc::sound(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), Str (QSTR(54680, "vr/grenade_pouch.wav")), 0.600000024f, G->TRUE_);
+	qc::sound(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTRS(54680, "vr/grenade_pouch.wav"), 0.600000024f, G->TRUE_);
 	// VR_HandGrenade_Haptic(self, xHand, 0.08, 90, 0.6);
 	qc::VR_HandGrenade_Haptic(G->self, xHand, 0.0799999982f, 90.0f, 0.600000024f);
 	// VR_CollectFx_Note(g);
@@ -2559,7 +2559,7 @@ float VR_HandGrenade_Trigger (float xHand, Ent g_, float xPressed)
 	if ((t0 && t1) && !qc::VR_FlatPlay(G->self))
 	{
 		// VR_HandGrenade_Arm(g, xHand, "the pin pulled");
-		qc::VR_HandGrenade_Arm(g_, xHand, Str (QSTR(54687, "the pin pulled")));
+		qc::VR_HandGrenade_Arm(g_, xHand, QSTRS(54687, "the pin pulled"));
 	}
 	// return TRUE;
 	return G->TRUE_;
@@ -2603,7 +2603,7 @@ void VR_HandGrenade_LevelEnd ()
 			// VR_HandGrenade_AmmoBack(self, g);
 			qc::VR_HandGrenade_AmmoBack(G->self, Ent (g_));
 			// VR_Hand_Release(self, hand, "grenade");
-			qc::VR_Hand_Release(G->self, hand, Str (QSTR(53559, "grenade")));
+			qc::VR_Hand_Release(G->self, hand, QSTRS(53559, "grenade"));
 			// g.carry_player = world;
 			Ent (g_).set (&qfields::carry_player, G->world);
 			// remove(g);

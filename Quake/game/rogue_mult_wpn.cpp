@@ -112,7 +112,7 @@ void MiniGrenadeLaunch (float offsetAngle)
 	// missile.solid = SOLID_BBOX;
 	Ent (missile).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// missile.classname = "MiniGrenade";
-	Ent (missile).set (&qfields::classname, game::Str (QSTR(55217, "MiniGrenade")));
+	Ent (missile).set (&qfields::classname, QSTRS(55217, "MiniGrenade"));
 	// missile.v_angle = self.v_angle;
 	Ent (missile).set (&qfields::v_angle, self->v_angle);
 	// missile.v_angle_y = missile.v_angle_y + offsetAngle;
@@ -174,8 +174,7 @@ void MultiGrenadeExplode ()
 	// MiniGrenadeLaunch(288);
 	qc::MiniGrenadeLaunch (288.0f);
 	// remove(self);
-	I(OFS_PARM0) = G->self.ofs ();
-	QCPP_BUILTIN(385133, 1, 14); // remove
+	bi::remove (G->self);
 	// };
 }
 
@@ -217,7 +216,7 @@ void MultiGrenadeTouch ()
 		return;
 	}
 	// sound(self, CHAN_WEAPON, "weapons/bounce.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, game::Str (QSTR(54643, "weapons/bounce.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(54643, "weapons/bounce.wav"), 1.0f, G->TRUE_);
 	// if(self.velocity == '0 0 0')
 	if (qveq(E(G->self)->velocity, glm::vec3(0.0f, 0.0f, 0.0f)))
 	{
@@ -238,7 +237,7 @@ void W_FireMultiGrenade (float xHand)
 	// delAmmoOrClipAndUpdateCounter(xHand, AID_MULTI_ROCKETS, 1);
 	qc::delAmmoOrClipAndUpdateCounter(xHand, G->QVR_HS_RIGHT_HIP_HOLSTER_, 1.0f);
 	// sound(self, VRGetGunChannel(xHand), "weapons/grenade.wav", 1, ATTN_NORM);
-	qc::sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), game::Str (QSTR(56878, "weapons/grenade.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTRS(56878, "weapons/grenade.wav"), 1.0f, G->TRUE_);
 	// self.punchangle_x = -2;
 	QSETF(G->self, fld::punchangle_x, 385184, -2.0f);
 	// missile = spawn();
@@ -250,7 +249,7 @@ void W_FireMultiGrenade (float xHand)
 	// missile.solid = SOLID_BBOX;
 	Ent (missile).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// missile.classname = "MultiGrenade";
-	Ent (missile).set (&qfields::classname, game::Str (QSTR(54666, "MultiGrenade")));
+	Ent (missile).set (&qfields::classname, QSTRS(54666, "MultiGrenade"));
 	// tmpAngles = VRGetWeaponFireRot(xHand);
 	v0 = qc::VRGetWeaponFireRot(xHand);
 	// makevectors(tmpAngles);
@@ -505,7 +504,7 @@ void MultiRocketLaunch (float xHand, float offset, float frameNum)
 	// missile.solid = SOLID_BBOX;
 	Ent (missile).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// missile.classname = "MultiRocket";
-	Ent (missile).set (&qfields::classname, game::Str (QSTR(55216, "MultiRocket")));
+	Ent (missile).set (&qfields::classname, QSTRS(55216, "MultiRocket"));
 	// missile.delay = time + 4;
 	Ent (missile).set (&qfields::delay, G->time + 4.0f);
 	// missile.frame = frameNum;
@@ -600,7 +599,7 @@ void W_FireMultiRocket (float xHand)
 	// delAmmoOrClipAndUpdateCounter(xHand, AID_MULTI_ROCKETS, 1);
 	qc::delAmmoOrClipAndUpdateCounter(xHand, G->QVR_HS_RIGHT_HIP_HOLSTER_, 1.0f);
 	// sound(self, VRGetGunChannel(xHand), "weapons/sgun1.wav", 1, ATTN_NORM);
-	qc::sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), game::Str (QSTR(56737, "weapons/sgun1.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTRS(56737, "weapons/sgun1.wav"), 1.0f, G->TRUE_);
 	// self.punchangle_x = -2;
 	QSETF(G->self, fld::punchangle_x, 385593, -2.0f);
 	// MultiRocketLaunch(xHand, -10, 2);
@@ -708,7 +707,7 @@ void PlasmaDischarge (Ent current, float doDamage)
 	// WriteVec3(MSG_BROADCAST, self.origin);
 	bi::WriteVec3 (G->cVR_OffHand, E(G->self)->origin);
 	// sound(self, CHAN_VOICE, "weapons/lhit.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(57012, "weapons/lhit.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(57012, "weapons/lhit.wav"), 1.0f, G->TRUE_);
 	// if(doDamage == 1)
 	if (doDamage == 1.0f)
 	{
@@ -804,7 +803,7 @@ void PlasmaTouch ()
 	t0 = QI(qbi::random() * 20.0f);
 	damg = (80.0f + QF(t0)) * plasmaScale;
 	// sound(self, CHAN_WEAPON, "plasma/explode.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, game::Str (QSTR(61179, "plasma/explode.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(61179, "plasma/explode.wav"), 1.0f, G->TRUE_);
 	// VR_Proj_Begin(QVR_PROJ_BLAST, damg); // VR: every projectile's hit (weapons.qc: its blast pops and pushes)
 	qc::VR_Proj_Begin(G->QVR_HS_LEFT_SHOULDER_HOLSTER_, damg);
 	// if(other.health)
@@ -896,7 +895,7 @@ int launch_plasma (glm::vec3 org, glm::vec3 dir)
 	// missile.solid = SOLID_BBOX;
 	Ent (missile).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// missile.classname = "plasma";
-	Ent (missile).set (&qfields::classname, game::Str (QSTR(53560, "plasma")));
+	Ent (missile).set (&qfields::classname, QSTRS(53560, "plasma"));
 	// missile.velocity = dir * 0.01;
 	Ent (missile).set (&qfields::velocity, dir * 0.00999999978f);
 	// missile.avelocity = '300 300 300';
@@ -912,7 +911,7 @@ int launch_plasma (glm::vec3 org, glm::vec3 dir)
 	// setorigin(missile, org);
 	bi::setorigin (Ent (missile), org);
 	// sound(missile, CHAN_WEAPON, "plasma/flight.wav", 1, ATTN_NORM);
-	qc::sound(Ent (missile), G->TRUE_, game::Str (QSTR(61180, "plasma/flight.wav")), 1.0f, G->TRUE_);
+	qc::sound(Ent (missile), G->TRUE_, QSTRS(61180, "plasma/flight.wav"), 1.0f, G->TRUE_);
 	// missile.effects = EF_BRIGHTLIGHT;
 	Ent (missile).set (&qfields::effects, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// missile.think = PlasmaLaunch;
@@ -964,7 +963,7 @@ void W_FirePlasma (float xHand)
 	// delAmmoOrClipAndUpdateCounter(xHand, AID_PLASMA, 1);
 	qc::delAmmoOrClipAndUpdateCounter(xHand, G->AID_PLASMA_, 1.0f);
 	// sound(self, VRGetGunChannel(xHand), "plasma/fire.wav", 0.5, ATTN_NORM);
-	qc::sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), game::Str (QSTR(61181, "plasma/fire.wav")), 0.5f, G->TRUE_);
+	qc::sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTRS(61181, "plasma/fire.wav"), 0.5f, G->TRUE_);
 	// VR_WeaponFired(xHand); // VR: its drawn kick and muzzle flash (vr_weaponfx.cpp)
 	qc::VR_WeaponFired(xHand);
 	// VRGunHaptic(xHand, 0.5, 75, 1.0);

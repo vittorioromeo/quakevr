@@ -477,31 +477,31 @@ void ad_func_door_secret ()
 	if (E(G->self)->sounds == 0.0f || E(G->self)->sounds == 3.0f)
 	{
 		// self.noise1 = "doors/basesec2.wav";
-		game::self ().set (&qfields::noise1, game::Str (QSTR(56713, "doors/basesec2.wav")));
+		game::self ().set (&qfields::noise1, QSTRS(56713, "doors/basesec2.wav"));
 		// self.noise2 = "doors/basesec1.wav";
-		game::self ().set (&qfields::noise2, game::Str (QSTR(56712, "doors/basesec1.wav")));
+		game::self ().set (&qfields::noise2, QSTRS(56712, "doors/basesec1.wav"));
 		// self.noise3 = "doors/basesec2.wav";
-		game::self ().set (&qfields::noise3, game::Str (QSTR(56713, "doors/basesec2.wav")));
+		game::self ().set (&qfields::noise3, QSTRS(56713, "doors/basesec2.wav"));
 		// else if (self.sounds == 1) {
 	}
 	else if (E(G->self)->sounds == 1.0f)
 	{
 		// self.noise1 = "doors/latch2.wav";
-		game::self ().set (&qfields::noise1, game::Str (QSTR(56708, "doors/latch2.wav")));
+		game::self ().set (&qfields::noise1, QSTRS(56708, "doors/latch2.wav"));
 		// self.noise2 = "doors/winch2.wav";
-		game::self ().set (&qfields::noise2, game::Str (QSTR(56709, "doors/winch2.wav")));
+		game::self ().set (&qfields::noise2, QSTRS(56709, "doors/winch2.wav"));
 		// self.noise3 = "doors/drclos4.wav";
-		game::self ().set (&qfields::noise3, game::Str (QSTR(55537, "doors/drclos4.wav")));
+		game::self ().set (&qfields::noise3, QSTRS(55537, "doors/drclos4.wav"));
 		// else if (self.sounds == 2) {
 	}
 	else if (E(G->self)->sounds == 2.0f)
 	{
 		// self.noise1 = "doors/airdoor2.wav";
-		game::self ().set (&qfields::noise1, game::Str (QSTR(56711, "doors/airdoor2.wav")));
+		game::self ().set (&qfields::noise1, QSTRS(56711, "doors/airdoor2.wav"));
 		// self.noise2 = "doors/airdoor1.wav";
-		game::self ().set (&qfields::noise2, game::Str (QSTR(56710, "doors/airdoor1.wav")));
+		game::self ().set (&qfields::noise2, QSTRS(56710, "doors/airdoor1.wav"));
 		// self.noise3 = "doors/airdoor2.wav";
-		game::self ().set (&qfields::noise3, game::Str (QSTR(56711, "doors/airdoor2.wav")));
+		game::self ().set (&qfields::noise3, QSTRS(56711, "doors/airdoor2.wav"));
 	}
 	// if (self.noise == "") self.noise = ad_SOUND_TALK;
 	if (QCPP_SEQ(E(G->self)->noise, QSTR(53425, "")))
@@ -512,19 +512,19 @@ void ad_func_door_secret ()
 	switch (qcpp_case(E(G->self)->ad_locksounds))
 	{
 	case 1:
-		game::self ().set (&qfields::noise, game::Str (QSTR(68396, "doors/rattle1.wav")));
+		game::self ().set (&qfields::noise, QSTRS(68396, "doors/rattle1.wav"));
 		// else if (self.ad_locksounds == 2) self.noise = "doors/rattle2.wav";
 		break;
 	case 2:
-		game::self ().set (&qfields::noise, game::Str (QSTR(68397, "doors/rattle2.wav")));
+		game::self ().set (&qfields::noise, QSTRS(68397, "doors/rattle2.wav"));
 		// else if (self.ad_locksounds == 3) self.noise = "doors/rattle6.wav";
 		break;
 	case 3:
-		game::self ().set (&qfields::noise, game::Str (QSTR(68398, "doors/rattle6.wav")));
+		game::self ().set (&qfields::noise, QSTRS(68398, "doors/rattle6.wav"));
 		// else if (self.ad_locksounds == 13) self.noise = "misc/trigger1.wav";
 		break;
 	case 13:
-		game::self ().set (&qfields::noise, game::Str (QSTR(56846, "misc/trigger1.wav")));
+		game::self ().set (&qfields::noise, QSTRS(56846, "misc/trigger1.wav"));
 		// else if (self.ad_locksounds == 14) self.noise = ad_SOUND_EMPTY;
 		break;
 	case 14:
@@ -532,23 +532,23 @@ void ad_func_door_secret ()
 		// else if (self.ad_locksounds == 16) self.noise = "misc/secret3.wav";
 		break;
 	case 16:
-		game::self ().set (&qfields::noise, game::Str (QSTR(66953, "misc/secret3.wav")));
+		game::self ().set (&qfields::noise, QSTRS(66953, "misc/secret3.wav"));
 		// else if (self.ad_locksounds == 21) self.noise = "doors/rattle_tech1.wav";
 		break;
 	case 21:
-		game::self ().set (&qfields::noise, game::Str (QSTR(68399, "doors/rattle_tech1.wav")));
+		game::self ().set (&qfields::noise, QSTRS(68399, "doors/rattle_tech1.wav"));
 		// else if (self.ad_locksounds == 22) self.noise = "doors/rattle_tech2.wav";
 		break;
 	case 22:
-		game::self ().set (&qfields::noise, game::Str (QSTR(68400, "doors/rattle_tech2.wav")));
+		game::self ().set (&qfields::noise, QSTRS(68400, "doors/rattle_tech2.wav"));
 		// else if (self.ad_locksounds == 23) self.noise = "doors/rattle_tech3.wav";
 		break;
 	case 23:
-		game::self ().set (&qfields::noise, game::Str (QSTR(68401, "doors/rattle_tech3.wav")));
+		game::self ().set (&qfields::noise, QSTRS(68401, "doors/rattle_tech3.wav"));
 		// else if (self.ad_locksounds == 24) self.noise = "doors/rattle_tech4.wav";
 		break;
 	case 24:
-		game::self ().set (&qfields::noise, game::Str (QSTR(68402, "doors/rattle_tech4.wav")));
+		game::self ().set (&qfields::noise, QSTRS(68402, "doors/rattle_tech4.wav"));
 		break;
 	}
 	// precache_sound (self.noise);

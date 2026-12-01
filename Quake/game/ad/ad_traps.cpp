@@ -372,7 +372,7 @@ void ad_trap_spikeshooter ()
 		// self.mdl = ad_MODEL_PROJ_SNG;
 		self.set (&qfields::mdl, game::Str (G->ad_MODEL_PROJ_SNG));
 		// self.noise = "weapons/spike2.wav";
-		self.set (&qfields::noise, game::Str (QSTR(56731, "weapons/spike2.wav")));
+		self.set (&qfields::noise, QSTRS(56731, "weapons/spike2.wav"));
 		// self.ad_classproj = ad_CT_PROJ_SNG;
 		self.set (&qfields::ad_classproj, G->ad_CT_PROJ_SNG);
 		// if (!self.speed) self.speed = ad_SPEED_TRAPSPIKE;
@@ -404,7 +404,7 @@ void ad_trap_spikeshooter ()
 		// self.mdl = ad_MODEL_PROJ_WIZ;
 		self.set (&qfields::mdl, game::Str (G->ad_MODEL_PROJ_WIZ));
 		// self.noise = "weapons/spike2.wav";
-		self.set (&qfields::noise, game::Str (QSTR(56731, "weapons/spike2.wav")));
+		self.set (&qfields::noise, QSTRS(56731, "weapons/spike2.wav"));
 		// self.volume = 0.5;
 		self.set (&qfields::volume, 0.5f);
 		// self.ad_classproj = ad_CT_PROJ_WIZ;
@@ -421,7 +421,7 @@ void ad_trap_spikeshooter ()
 		// self.mdl = ad_MODEL_PROJ_HKN;
 		self.set (&qfields::mdl, game::Str (G->ad_MODEL_PROJ_HKN));
 		// self.noise = "weapons/spike2.wav";
-		self.set (&qfields::noise, game::Str (QSTR(56731, "weapons/spike2.wav")));
+		self.set (&qfields::noise, QSTRS(56731, "weapons/spike2.wav"));
 		// self.volume = 0.5;
 		self.set (&qfields::volume, 0.5f);
 		// self.ad_classproj = ad_CT_PROJ_HKN;
@@ -438,7 +438,7 @@ void ad_trap_spikeshooter ()
 	{
 		self.set (&qfields::mdl, game::Str (G->ad_MODEL_PROJ_NG));
 		// self.noise = "weapons/spike2.wav";
-		self.set (&qfields::noise, game::Str (QSTR(56731, "weapons/spike2.wav")));
+		self.set (&qfields::noise, QSTRS(56731, "weapons/spike2.wav"));
 		// self.ad_classproj = ad_CT_PROJ_NG;
 		self.set (&qfields::ad_classproj, G->ad_CT_PROJ_NG);
 		// if (!self.speed) self.speed = ad_SPEED_TRAPSPIKE;
@@ -512,7 +512,7 @@ void ad_trap_grenadeshooter ()
 	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);
 	// self.noise = "weapons/grenade.wav";
-	self.set (&qfields::noise, game::Str (QSTR(56878, "weapons/grenade.wav")));
+	self.set (&qfields::noise, QSTRS(56878, "weapons/grenade.wav"));
 	// precache_sound (self.noise);
 	bi::precache_sound (self->noise);
 	// if (self.spawnflags & ad_TRAP_LARGEGRENADE) {
@@ -601,7 +601,7 @@ void ad_trap_rocketshooter ()
 		// precache_model (self.mdl);
 		bi::precache_model (self->mdl);
 		// self.noise = "boss1/throw.wav";
-		self.set (&qfields::noise, game::Str (QSTR(61934, "boss1/throw.wav")));
+		self.set (&qfields::noise, QSTRS(61934, "boss1/throw.wav"));
 		// precache_sound (self.noise);
 		bi::precache_sound (self->noise);
 		// self.ad_classproj = ad_CT_PROJ_LAVA;
@@ -620,7 +620,7 @@ void ad_trap_rocketshooter ()
 		// precache_model (self.mdl);
 		bi::precache_model (self->mdl);
 		// self.noise = "gargoyle/attack1.wav";
-		self.set (&qfields::noise, game::Str (QSTR(68597, "gargoyle/attack1.wav")));
+		self.set (&qfields::noise, QSTRS(68597, "gargoyle/attack1.wav"));
 		// precache_sound (self.noise);
 		bi::precache_sound (self->noise);
 		// self.ad_classproj = ad_CT_PROJ_GARG;
@@ -639,7 +639,7 @@ void ad_trap_rocketshooter ()
 		// precache_model (self.mdl);
 		bi::precache_model (self->mdl);
 		// self.noise = "weapons/sgun1.wav";
-		self.set (&qfields::noise, game::Str (QSTR(56737, "weapons/sgun1.wav")));
+		self.set (&qfields::noise, QSTRS(56737, "weapons/sgun1.wav"));
 		// precache_sound (self.noise);
 		bi::precache_sound (self->noise);
 		// precache_sound ("jim/rocket_hit.wav");
@@ -660,7 +660,7 @@ void ad_trap_rocketshooter ()
 		// precache_model (self.mdl);
 		bi::precache_model (self->mdl);
 		// self.noise = "weapons/sgun1.wav";
-		self.set (&qfields::noise, game::Str (QSTR(56737, "weapons/sgun1.wav")));
+		self.set (&qfields::noise, QSTRS(56737, "weapons/sgun1.wav"));
 		// precache_sound (self.noise);
 		bi::precache_sound (self->noise);
 		// self.ad_classproj = ad_CT_PROJ_ROCKET;
@@ -728,7 +728,7 @@ void ad_trap_lightningshooter ()
 	const Ent self = game::self ();
 	int t0;
 	// self.noise = "weapons/lhit.wav";
-	self.set (&qfields::noise, game::Str (QSTR(57012, "weapons/lhit.wav")));
+	self.set (&qfields::noise, QSTRS(57012, "weapons/lhit.wav"));
 	// precache_sound (self.noise);
 	bi::precache_sound (self->noise);
 	// self.ad_classtype = ad_CT_LIGHTSHOOTER;
@@ -1104,9 +1104,9 @@ void ad_trap_gasshooter ()
 		// self.mdl = ad_SBURST_FLAME;
 		self.set (&qfields::mdl, game::Str (G->ad_SBURST_FLAME));
 		// self.noise1 = "traps/flame_loop.wav";
-		self.set (&qfields::noise1, game::Str (QSTR(68599, "traps/flame_loop.wav")));
+		self.set (&qfields::noise1, QSTRS(68599, "traps/flame_loop.wav"));
 		// self.noise2 = "traps/flame_off.wav";
-		self.set (&qfields::noise2, game::Str (QSTR(68600, "traps/flame_off.wav")));
+		self.set (&qfields::noise2, QSTRS(68600, "traps/flame_off.wav"));
 		// else if (self.spawnflags & ad_TRAP_GASPOISON) {
 	}
 	else if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
@@ -1114,9 +1114,9 @@ void ad_trap_gasshooter ()
 		// self.mdl = ad_SBURST_POISON;
 		self.set (&qfields::mdl, game::Str (G->ad_SBURST_POISON));
 		// self.noise1 = "traps/steam_loop.wav";
-		self.set (&qfields::noise1, game::Str (QSTR(68601, "traps/steam_loop.wav")));
+		self.set (&qfields::noise1, QSTRS(68601, "traps/steam_loop.wav"));
 		// self.noise2 = "traps/steam_off.wav";
-		self.set (&qfields::noise2, game::Str (QSTR(68602, "traps/steam_off.wav")));
+		self.set (&qfields::noise2, QSTRS(68602, "traps/steam_off.wav"));
 		// else {
 		// self.spawnflags = self.spawnflags | ad_TRAP_GASSTEAM;
 	}
@@ -1126,9 +1126,9 @@ void ad_trap_gasshooter ()
 		// self.mdl = ad_SBURST_STEAM;
 		self.set (&qfields::mdl, game::Str (G->ad_SBURST_STEAM));
 		// self.noise1 = "traps/steam_loop.wav";
-		self.set (&qfields::noise1, game::Str (QSTR(68601, "traps/steam_loop.wav")));
+		self.set (&qfields::noise1, QSTRS(68601, "traps/steam_loop.wav"));
 		// self.noise2 = "traps/steam_off.wav";
-		self.set (&qfields::noise2, game::Str (QSTR(68602, "traps/steam_off.wav")));
+		self.set (&qfields::noise2, QSTRS(68602, "traps/steam_off.wav"));
 		// if (self.spawnflags & ad_TRAP_GASSILENT) {
 	}
 	if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)

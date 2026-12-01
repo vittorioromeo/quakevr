@@ -271,7 +271,7 @@ void ad_ftop_fire (glm::vec3 ad_orgofs)
 		return;
 	}
 	// sound (self, ad_CHAN_WEAPON, "chthon/attack1.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, Str (QSTR(69985, "chthon/attack1.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(69985, "chthon/attack1.wav"), 1.0f, G->TRUE_);
 	// ad_offang = vectoangles (self.enemy.origin - self.origin);
 	ad_offang = bi::vectoangles (E(self->enemy)->origin - self->origin);
 	// makevectors (ad_offang);
@@ -463,7 +463,7 @@ void ad_ftop_death9 ()
 	// void() ad_ftop_death9 = [$death9, ad_ftop_death10] {
 	QCPP_STATE(56.0f, G->ad_ftop_death10);
 	// sound (self, ad_CHAN_BODY, "chthon/lavasplash.wav", 1, ad_ATTN_NORM);
-	qc::sound (G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (QSTR(69986, "chthon/lavasplash.wav")), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(69986, "chthon/lavasplash.wav"), 1.0f, G->TRUE_);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
 	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_LAVASPLASH);
@@ -508,8 +508,7 @@ void ad_ftop_death11 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ftop_death11);
 	// void() ad_ftop_death11 = { remove(self); };
-	I(OFS_PARM0) = G->self.ofs ();
-	QCPP_BUILTIN(607215, 1, 14); // remove
+	bi::remove (G->self);
 }
 
 // ad/ad_mon_bossfiretop.qc:215
@@ -857,7 +856,7 @@ void ad_ftop_deathsequence ()
 		self.set (&qfields::ad_movetarget3, bi::find (G->world, fld::targetname, self->noise2));
 	}
 	// sound (self, ad_CHAN_WEAPON, "misc/power.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, Str (QSTR(55499, "misc/power.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(55499, "misc/power.wav"), 1.0f, G->TRUE_);
 	// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
 	qc::sound(G->self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
 	// self.ad_attack_finished = time + 1.5;
@@ -891,7 +890,7 @@ void ad_ftop_rise1 ()
 	// void() ad_ftop_rise1 =[ $rise1, ad_ftop_rise2 ] {
 	QCPP_STATE(0.0f, G->ad_ftop_rise2);
 	// sound (self, ad_CHAN_WEAPON, "chthon/lavasplash.wav", 1, ad_ATTN_NORM);};
-	qc::sound (G->self, G->TRUE_, Str (QSTR(69986, "chthon/lavasplash.wav")), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->TRUE_, QSTRS(69986, "chthon/lavasplash.wav"), 1.0f, G->TRUE_);
 }
 
 // ad/ad_mon_bossfiretop.qc:280
@@ -1117,7 +1116,7 @@ void ad_monster_firetopboss ()
 		return;
 	}
 	// self.mdl = "progs/mon_bosschthon.mdl";
-	self.set (&qfields::mdl, game::Str (QSTR(69988, "progs/mon_bosschthon.mdl")));
+	self.set (&qfields::mdl, QSTRS(69988, "progs/mon_bosschthon.mdl"));
 	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);
 	// precache_model (ad_MODEL_PROJ_LAVA);
@@ -1129,15 +1128,15 @@ void ad_monster_firetopboss ()
 	// precache_sound ("misc/power.wav");
 	bi::precache_sound (QSTRS(55499, "misc/power.wav"));
 	// self.ad_pain_sound = "chthon/pain1.wav";
-	self.set (&qfields::ad_pain_sound, game::Str (QSTR(69989, "chthon/pain1.wav")));
+	self.set (&qfields::ad_pain_sound, QSTRS(69989, "chthon/pain1.wav"));
 	// precache_sound (self.ad_pain_sound);
 	bi::precache_sound (self->ad_pain_sound);
 	// self.ad_death_sound = "chthon/death1.wav";
-	self.set (&qfields::ad_death_sound, game::Str (QSTR(69990, "chthon/death1.wav")));
+	self.set (&qfields::ad_death_sound, QSTRS(69990, "chthon/death1.wav"));
 	// precache_sound (self.ad_death_sound);
 	bi::precache_sound (self->ad_death_sound);
 	// self.ad_sight_sound = "chthon/sight1.wav";
-	self.set (&qfields::ad_sight_sound, game::Str (QSTR(69991, "chthon/sight1.wav")));
+	self.set (&qfields::ad_sight_sound, QSTRS(69991, "chthon/sight1.wav"));
 	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (self->ad_sight_sound);
 	// precache_sound ("chthon/lavasplash.wav");
@@ -1159,7 +1158,7 @@ void ad_monster_firetopboss ()
 	// self.ad_poisonous = ad_FALSE;   // Cannot be poisonous
 	self.set (&qfields::ad_poisonous, 0.0f);
 	// self.ad_deathstring = " was destroyed by the Firetop Guardian\n";
-	self.set (&qfields::ad_deathstring, game::Str (QSTR(70224, " was destroyed by the Firetop Guardian\n")));
+	self.set (&qfields::ad_deathstring, QSTRS(70224, " was destroyed by the Firetop Guardian\n"));
 	// self.ad_lastorigin = self.origin; // Origin for camera interpolation
 	self.set (&qfields::ad_lastorigin, self->origin);
 	// ad_setup_passivestate_boss(self);

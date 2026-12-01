@@ -307,7 +307,7 @@ void MG3_EnforcerAltLaser (glm::vec3 org)
 	// VR_AI_Tag(m);
 	qc::VR_AI_Tag(Ent (m));
 	// m.classname = "laser";
-	Ent (m).set (&qfields::classname, game::Str (QSTR(55220, "laser")));
+	Ent (m).set (&qfields::classname, QSTRS(55220, "laser"));
 	// m.movetype = MOVETYPE_FLY;
 	Ent (m).set (&qfields::movetype, G->AID_LAVA_NAILS_);
 	// VR_Proj_Mark(m); // (a projectile: it meets corpses, gibs, knocked-down bodies: weapons.qc)
@@ -407,7 +407,7 @@ void MG3_WizardExtraSpikes (glm::vec3 vec)
 		// m.owner = self.owner;
 		Ent (m).set (&qfields::owner, self->owner);
 		// m.classname = "wizspike";
-		Ent (m).set (&qfields::classname, game::Str (QSTR(55223, "wizspike")));
+		Ent (m).set (&qfields::classname, QSTRS(55223, "wizspike"));
 		// setmodel(m, fileexists("owned/mg3/progs/w_spike2.mdl") ? "owned/mg3/progs/w_spike2.mdl" : "progs/w_spike.mdl");
 		t0 = bi::fileexists (QSTRS(63130, "owned/mg3/progs/w_spike2.mdl")) != 0.0f;
 		if (QI(t0))
@@ -533,7 +533,7 @@ void MG3_OgreBurst ()
 	// h.owner = self;
 	Ent (h).set (&qfields::owner, G->self);
 	// h.classname = "ogre_burst";
-	Ent (h).set (&qfields::classname, game::Str (QSTR(63131, "ogre_burst")));
+	Ent (h).set (&qfields::classname, QSTRS(63131, "ogre_burst"));
 	// h.think = MG3_OgreBurstThink;
 	Ent (h).set (&qfields::think, G->MG3_OgreBurstThink);
 	// h.nextthink = time + 0.3;

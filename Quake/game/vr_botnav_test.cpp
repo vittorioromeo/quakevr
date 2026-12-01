@@ -414,7 +414,7 @@ void VR_BN_Items ()
 		// self = vr_bn_item;
 		G->self = G->vr_bn_item;
 		// vr_bn_item.classname = "weapon_rocketlauncher";
-		G->vr_bn_item.set (&qfields::classname, game::Str (QSTR(54113, "weapon_rocketlauncher")));
+		G->vr_bn_item.set (&qfields::classname, QSTRS(54113, "weapon_rocketlauncher"));
 		// weapon_rocketlauncher();
 		qc::weapon_rocketlauncher();
 		// self = os;
@@ -482,7 +482,7 @@ void VR_BN_Run (float ask)
 	if (G->vr_bn_on != ask)
 	{
 		// VR_Test_BeginFlags("dmtest", VR_TEST_LOUD | VR_TEST_ECHO);
-		qc::VR_Test_BeginFlags(Str (QSTR(72053, "dmtest")), 5.0f);
+		qc::VR_Test_BeginFlags(QSTRS(72053, "dmtest"), 5.0f);
 		// vr_bn_on = ask;
 		G->vr_bn_on = ask;
 		// vr_bn_nav = cvar_hget(cvarh_vr_bot_navmesh);

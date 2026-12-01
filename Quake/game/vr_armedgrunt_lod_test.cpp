@@ -502,7 +502,7 @@ void VR_AGLOD_Frame (float t)
 	// VR_AGT_Print(sprintf("aglod all thinks count/frame %.1f (%s, %g frames)", all / aglod_frames, mapname, aglod_frames));
 	qc::VR_AGT_Print(Str (QI(bi::sprintf (QSTRS(73643, "aglod all thinks count/frame %.1f (%s, %g frames)"), all / G->aglod_frames, G->mapname, G->aglod_frames).bits ())));
 	// VR_AGT_Check("the window counted", aglod_frames == AGLOD_FRAMES);
-	qc::VR_AGT_Check(Str (QSTR(73644, "the window counted")), float(G->aglod_frames == G->ad_ART_JUMPHEIGHT));
+	qc::VR_AGT_Check(QSTRS(73644, "the window counted"), float(G->aglod_frames == G->ad_ART_JUMPHEIGHT));
 	// aglod_step = 0;
 	G->aglod_step = 0.0f;
 	// cvar_set("vr_agrunt_test", "0");
@@ -863,7 +863,7 @@ void VR_AGLOD_WakeFrame ()
 	if (G->aglod_trial == 1.0f)
 	{
 		// VR_AGT_Check("trial 1: attacking within 4 s", aglod_attacked); // (seen 400 units ahead it closes in first: its trace, the same in every run, says it fights as 
-		qc::VR_AGT_Check(Str (QSTR(73657, "trial 1: attacking within 4 s")), G->aglod_attacked);
+		qc::VR_AGT_Check(QSTRS(73657, "trial 1: attacking within 4 s"), G->aglod_attacked);
 	}
 	// VR_AGT_Check(sprintf("trial %g: posed every frame since (%g of %g)", aglod_trial, aglod_poses, floor(4 * 72 + 0.5)),
 	bi::sprintf (QSTRS(73658, "trial %g: posed every frame since (%g of %g)"), G->aglod_trial, G->aglod_poses, 288.0f);
@@ -942,7 +942,7 @@ void VR_AGLOD_PackFrame ()
 		if (QI(t0))
 		{
 			// VR_AGT_Check("run with vr_worn_backpack_lod_near 128 (aglod_test.sh)", FALSE);
-			qc::VR_AGT_Check(Str (QSTR(73662, "run with vr_worn_backpack_lod_near 128 (aglod_test.sh)")), G->cVR_OffHand);
+			qc::VR_AGT_Check(QSTRS(73662, "run with vr_worn_backpack_lod_near 128 (aglod_test.sh)"), G->cVR_OffHand);
 			// VR_AGLOD_PackEnd();
 			qc::VR_AGLOD_PackEnd();
 			// return;
@@ -976,7 +976,7 @@ void VR_AGLOD_PackFrame ()
 		if (G->time > (G->aglod_t0 + 5.0f))
 		{
 			// VR_AGT_Check("a shotgun grunt wearing a pack (timed out)", FALSE);
-			qc::VR_AGT_Check(Str (QSTR(73663, "a shotgun grunt wearing a pack (timed out)")), G->cVR_OffHand);
+			qc::VR_AGT_Check(QSTRS(73663, "a shotgun grunt wearing a pack (timed out)"), G->cVR_OffHand);
 			// VR_AGLOD_PackEnd();
 			qc::VR_AGLOD_PackEnd();
 			// return;
@@ -1047,7 +1047,7 @@ void VR_AGLOD_PackFrame ()
 		if (G->aglod_frames > 200.0f)
 		{
 			// VR_AGT_Check("brought into his view (timed out)", FALSE);
-			qc::VR_AGT_Check(Str (QSTR(73665, "brought into his view (timed out)")), G->cVR_OffHand);
+			qc::VR_AGT_Check(QSTRS(73665, "brought into his view (timed out)"), G->cVR_OffHand);
 			// VR_AGLOD_PackEnd();
 			qc::VR_AGLOD_PackEnd();
 			// return;

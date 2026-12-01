@@ -2242,7 +2242,7 @@ int VR_AgArmor_DebrisOf (Str m, float type, float i, glm::vec3 at, glm::vec3 ang
 	// entity h = spawn();
 	h = bi::spawn ().ofs ();
 	// h.classname = "vr_ar_debris";
-	Ent (h).set (&qfields::classname, game::Str (QSTR(57979, "vr_ar_debris")));
+	Ent (h).set (&qfields::classname, QSTRS(57979, "vr_ar_debris"));
 	// setmodel(h, m);
 	bi::setmodel (Ent (h), m);
 	// h.skin = max(0, type - 1) + 6; // (battered and scorched: make_agarmor.py's last three)
@@ -3468,17 +3468,17 @@ float VR_AgArmor_Damage (Ent targ, Ent inflictor, Ent attacker, float damage, fl
 		// if(r < 0.33) sound(targ, CHAN_AUTO, "weapons/ric1.wav", 0.8, ATTN_NORM);
 		if (r < 0.330000013f)
 		{
-			qc::sound(targ, G->cVR_OffHand, Str (QSTR(56971, "weapons/ric1.wav")), 0.800000012f, G->TRUE_);
+			qc::sound(targ, G->cVR_OffHand, QSTRS(56971, "weapons/ric1.wav"), 0.800000012f, G->TRUE_);
 			// else if(r < 0.66) sound(targ, CHAN_AUTO, "weapons/ric2.wav", 0.8, ATTN_NORM);
 		}
 		else if (r < 0.660000026f)
 		{
-			qc::sound(targ, G->cVR_OffHand, Str (QSTR(56972, "weapons/ric2.wav")), 0.800000012f, G->TRUE_);
+			qc::sound(targ, G->cVR_OffHand, QSTRS(56972, "weapons/ric2.wav"), 0.800000012f, G->TRUE_);
 			// else sound(targ, CHAN_AUTO, "weapons/ric3.wav", 0.8, ATTN_NORM);
 		}
 		else
 		{
-			qc::sound(targ, G->cVR_OffHand, Str (QSTR(56973, "weapons/ric3.wav")), 0.800000012f, G->TRUE_);
+			qc::sound(targ, G->cVR_OffHand, QSTRS(56973, "weapons/ric3.wav"), 0.800000012f, G->TRUE_);
 			// vr_ar_last_save = saved;
 		}
 	}

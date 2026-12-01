@@ -669,7 +669,7 @@ float VR_Limb_Arm (Ent targ, Ent attacker, glm::vec3 xAt, glm::vec3 xVel, float 
 	// vr_decap_limb = xBone;
 	G->vr_decap_limb = xBone;
 	// vr_decap_why = "";
-	G->vr_decap_why = game::Str (QSTR(53425, ""));
+	G->vr_decap_why = QSTRS(53425, "");
 	// return TRUE;
 	return G->TRUE_;
 }
@@ -687,7 +687,7 @@ int VR_Limb_Throw (Ent c, Str m, float xBone, glm::vec3 xAt, glm::vec3 xAng, glm
 	// entity h = spawn();
 	h = bi::spawn ().ofs ();
 	// h.classname = "vr_limb";
-	Ent (h).set (&qfields::classname, game::Str (QSTR(57281, "vr_limb")));
+	Ent (h).set (&qfields::classname, QSTRS(57281, "vr_limb"));
 	// setmodel(h, m);
 	bi::setmodel (Ent (h), m);
 	// h.frame = 0;
@@ -917,7 +917,7 @@ void VR_Limb_EndFountain (Ent h, Ent c, float xBone, float xHead)
 	// entity f = spawn();
 	f = bi::spawn ().ofs ();
 	// f.classname = "vr_limb_fountain";
-	Ent (f).set (&qfields::classname, game::Str (QSTR(57848, "vr_limb_fountain")));
+	Ent (f).set (&qfields::classname, QSTRS(57848, "vr_limb_fountain"));
 	// f.owner = h;
 	Ent (f).set (&qfields::owner, h);
 	// f.enemy = c;
@@ -1053,7 +1053,7 @@ void VR_Limb_MakeRoom ()
 			bi::dprint (bi::sprintf (QSTRS(57849, "limbs: the oldest limb removed (the most is %g)\n"), most));
 		}
 		// oldest.classname = "vr_limb_gone";
-		Ent (oldest).set (&qfields::classname, game::Str (QSTR(57283, "vr_limb_gone")));
+		Ent (oldest).set (&qfields::classname, QSTRS(57283, "vr_limb_gone"));
 		// oldest.nextthink2 = 0;
 		Ent (oldest).set (&qfields::nextthink2, 0.0f);
 		// remove(oldest);
@@ -1155,7 +1155,7 @@ void VR_Limb_Stump (Ent e, float xBone, glm::vec3 xVel, float xPop)
 		// entity f = spawn();
 		f = bi::spawn ().ofs ();
 		// f.classname = "vr_decap_fountain";
-		Ent (f).set (&qfields::classname, game::Str (QSTR(51828, "vr_decap_fountain")));
+		Ent (f).set (&qfields::classname, QSTRS(51828, "vr_decap_fountain"));
 		// f.owner = e;
 		Ent (f).set (&qfields::owner, e);
 		// f.ltime = time;
@@ -1601,7 +1601,7 @@ float VR_Limb_CorpseBlow (Ent c, float xHand, glm::vec3 xAt)
 	// vr_decap_how = how;
 	G->vr_decap_how = how;
 	// vr_decap_why = "a slash at a corpse's limb";
-	G->vr_decap_why = game::Str (QSTR(57856, "a slash at a corpse's limb"));
+	G->vr_decap_why = QSTRS(57856, "a slash at a corpse's limb");
 	// return VR_Decap_Roll(c) && VR_Limb_Cut(c, self, vr_decap_slashvel, how, bone, FALSE);
 	t6 = qc::VR_Decap_Roll(c);
 	if (t6 != 0.0f)
@@ -2406,7 +2406,7 @@ float VR_Limb_BoltArm (Ent targ, glm::vec3 xAt, glm::vec3 xDir, float xDamage)
 	// vr_decap_chance = VR_Decap_PopChance(QVR_DECAP_LIGHTNING, vlen(xAt - (self.origin + self.view_ofs)), 1);
 	G->vr_decap_chance = qc::VR_Decap_PopChance(G->QVR_HS_RIGHT_HIP_HOLSTER_, qbi::vlen(xAt - (self->origin + self->view_ofs)), 1.0f);
 	// vr_decap_why = "a bolt at a limb";
-	G->vr_decap_why = game::Str (QSTR(57865, "a bolt at a limb"));
+	G->vr_decap_why = QSTRS(57865, "a bolt at a limb");
 	// return TRUE;
 	return G->TRUE_;
 }

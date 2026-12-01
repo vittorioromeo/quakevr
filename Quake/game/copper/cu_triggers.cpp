@@ -250,17 +250,17 @@ void cu_InitTriggerSounds ()
 		{
 		case 1:
 			// self.noise = "misc/secret.wav";
-			self.set (&qfields::noise, game::Str (QSTR(56845, "misc/secret.wav")));
+			self.set (&qfields::noise, QSTRS(56845, "misc/secret.wav"));
 			// else if (self.sounds == 2)
 			break;
 		case 2:
 			// self.noise = "misc/talk.wav";
-			self.set (&qfields::noise, game::Str (QSTR(54050, "misc/talk.wav")));
+			self.set (&qfields::noise, QSTRS(54050, "misc/talk.wav"));
 			// else if (self.sounds == 3)
 			break;
 		case 3:
 			// self.noise = "misc/trigger1.wav";
-			self.set (&qfields::noise, game::Str (QSTR(56846, "misc/trigger1.wav")));
+			self.set (&qfields::noise, QSTRS(56846, "misc/trigger1.wav"));
 			break;
 		}
 		// if (self.noise)
@@ -793,7 +793,7 @@ void cu_secret_use ()
 	// cu_SUB_PrintMessage();
 	qc::cu_SUB_PrintMessage();
 	// cu_sprint2_to_others(cu_activator.netname, " found a secret area\n", cu_activator);
-	qc::cu_sprint2_to_others(Str (QI(E(G->cu_activator)->netname.bits ())), Str (QSTR(75942, " found a secret area\n")), G->cu_activator);
+	qc::cu_sprint2_to_others(Str (QI(E(G->cu_activator)->netname.bits ())), QSTRS(75942, " found a secret area\n"), G->cu_activator);
 	// self.touch = cu_SUB_Null;
 	self.set (&qfields::touch, G->cu_SUB_Null);
 	// cu_SUB_RemoveSoon();
@@ -818,7 +818,7 @@ void cu_trigger_secret_setup ()
 	// self.wait = -1;
 	self.set (&qfields::wait, -1.0f);
 	// self.classname = "trigger_secret";
-	self.set (&qfields::classname, game::Str (QSTR(55125, "trigger_secret")));
+	self.set (&qfields::classname, QSTRS(55125, "trigger_secret"));
 	// if (self.message == cu_string_null)
 	if (QCPP_SEQ(self->message, G->cu_string_null))
 	{
@@ -826,13 +826,13 @@ void cu_trigger_secret_setup ()
 		if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 		{
 			// self.message = "You found a \bvery\b secret area!";
-			self.set (&qfields::message, game::Str (QSTR(75943, "You found a .... secret area!")));
+			self.set (&qfields::message, QSTRS(75943, "You found a .... secret area!"));
 			// else
 			// self.message = "You found a secret area!";
 		}
 		else
 		{
-			self.set (&qfields::message, game::Str (QSTR(56848, "You found a secret area!")));
+			self.set (&qfields::message, QSTRS(56848, "You found a secret area!"));
 			// if (!self.sounds)
 		}
 	}
@@ -1171,7 +1171,7 @@ void cu_trigger_onlyregistered_touch ()
 		// centerprint (other, self.message);
 		qc::centerprint(G->other, self->message);
 		// sound (other, cu_CHAN_BODY, "misc/talk.wav", 1, cu_ATTN_NORM);
-		qc::sound(G->other, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (QSTR(54050, "misc/talk.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->other, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(54050, "misc/talk.wav"), 1.0f, G->TRUE_);
 	}
 	// }
 }
@@ -1186,7 +1186,7 @@ void cu_trigger_onlyregistered ()
 	const FnFrame frame (fnum::cu_trigger_onlyregistered);
 	const Ent self = game::self ();
 	// cu_precache_sound_safe ("misc/talk.wav");
-	qc::cu_precache_sound_safe(Str (QSTR(54050, "misc/talk.wav")));
+	qc::cu_precache_sound_safe(QSTRS(54050, "misc/talk.wav"));
 	// cu_InitTrigger ();
 	qc::cu_InitTrigger();
 	// self.touch = cu_trigger_onlyregistered_touch;
@@ -1393,7 +1393,7 @@ void cu_trigger_hurt_box ()
 	// self.delay = cu_zeroconvertdefault(self.delay,1);
 	self.set (&qfields::delay, qc::cu_zeroconvertdefault(self->delay, 1.0f));
 	// self.classname = "trigger_hurt";
-	self.set (&qfields::classname, game::Str (QSTR(62268, "trigger_hurt")));
+	self.set (&qfields::classname, QSTRS(62268, "trigger_hurt"));
 	// }
 }
 
@@ -1580,7 +1580,7 @@ void cu_trigger_push ()
 	if (QCPP_SEQ(self->noise, G->cu_string_null))
 	{
 		// self.noise = "ambience/windfly.wav";
-		self.set (&qfields::noise, game::Str (QSTR(56865, "ambience/windfly.wav")));
+		self.set (&qfields::noise, QSTRS(56865, "ambience/windfly.wav"));
 	}
 	// cu_precache_sound_safe (self.noise);
 	qc::cu_precache_sound_safe(self->noise);
@@ -1909,7 +1909,7 @@ void cu_trigger_monsterjump_box ()
 	// cu_InitTriggerBounds();
 	qc::cu_InitTriggerBounds();
 	// self.classname = "trigger_monsterjump";
-	self.set (&qfields::classname, game::Str (QSTR(75945, "trigger_monsterjump")));
+	self.set (&qfields::classname, QSTRS(75945, "trigger_monsterjump"));
 	// }
 }
 } // namespace qc

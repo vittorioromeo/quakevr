@@ -332,7 +332,7 @@ void VR_FBT_Begin (Ent p)
 	const FnFrame frame (fnum::VR_FBT_Begin);
 	float t0, t1, t2;
 	// VR_Test_BeginFlags("flatblood", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(Str (QSTR(60782, "flatblood")), G->TRUE_);
+	qc::VR_Test_BeginFlags(QSTRS(60782, "flatblood"), G->TRUE_);
 	// if(!VR_FlatPlay(p))
 	t0 = qc::VR_FlatPlay(p);
 	if (!QI(t0))
@@ -474,7 +474,7 @@ void VR_FlatBloodTest_Frame ()
 		if (G->vr_fbt_m == G->world)
 		{
 			// VR_Test_Check(FALSE, "a grunt spawned");
-			qc::VR_Test_Check(G->cVR_OffHand, Str (QSTR(60785, "a grunt spawned")));
+			qc::VR_Test_Check(G->cVR_OffHand, QSTRS(60785, "a grunt spawned"));
 			// VR_FBT_Finish();
 			qc::VR_FBT_Finish();
 			// return;

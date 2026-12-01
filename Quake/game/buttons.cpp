@@ -1167,7 +1167,7 @@ void button_touch_any ()
 		if (dir.z < -0.699999988f)
 		{
 			// vr_button_how = "stepped on";
-			G->vr_button_how = game::Str (QSTR(56430, "stepped on"));
+			G->vr_button_how = QSTRS(56430, "stepped on");
 			// button_touch();
 			qc::button_touch();
 		}
@@ -1328,28 +1328,28 @@ void func_button ()
 		// precache_sound("buttons/airbut1.wav");
 		bi::precache_sound (QSTRS(56434, "buttons/airbut1.wav"));
 		// self.noise = "buttons/airbut1.wav";
-		self.set (&qfields::noise, game::Str (QSTR(56434, "buttons/airbut1.wav")));
+		self.set (&qfields::noise, QSTRS(56434, "buttons/airbut1.wav"));
 		// else if(self.sounds == 1)
 		break;
 	case 1:
 		// precache_sound("buttons/switch21.wav");
 		bi::precache_sound (QSTRS(56435, "buttons/switch21.wav"));
 		// self.noise = "buttons/switch21.wav";
-		self.set (&qfields::noise, game::Str (QSTR(56435, "buttons/switch21.wav")));
+		self.set (&qfields::noise, QSTRS(56435, "buttons/switch21.wav"));
 		// else if(self.sounds == 2)
 		break;
 	case 2:
 		// precache_sound("buttons/switch02.wav");
 		bi::precache_sound (QSTRS(56436, "buttons/switch02.wav"));
 		// self.noise = "buttons/switch02.wav";
-		self.set (&qfields::noise, game::Str (QSTR(56436, "buttons/switch02.wav")));
+		self.set (&qfields::noise, QSTRS(56436, "buttons/switch02.wav"));
 		// else if(self.sounds == 3)
 		break;
 	case 3:
 		// precache_sound("buttons/switch04.wav");
 		bi::precache_sound (QSTRS(56437, "buttons/switch04.wav"));
 		// self.noise = "buttons/switch04.wav";
-		self.set (&qfields::noise, game::Str (QSTR(56437, "buttons/switch04.wav")));
+		self.set (&qfields::noise, QSTRS(56437, "buttons/switch04.wav"));
 		break;
 	}
 	// float mgExplicitMove = MG_ExplicitMoveDir();
@@ -2344,7 +2344,7 @@ void VR_EnemyDispenser_Spawn (float choice)
 	// if(choice == 0)  { self.classname = "monster_army";        monster_army(); }
 	if (choice == 0.0f)
 	{
-		game::self ().set (&qfields::classname, game::Str (QSTR(53651, "monster_army")));
+		game::self ().set (&qfields::classname, QSTRS(53651, "monster_army"));
 		qc::monster_army();
 		// };
 		return;
@@ -2352,7 +2352,7 @@ void VR_EnemyDispenser_Spawn (float choice)
 	// else if(choice == 1)  { self.classname = "monster_ogre";        monster_ogre(); }
 	if (choice == 1.0f)
 	{
-		game::self ().set (&qfields::classname, game::Str (QSTR(53624, "monster_ogre")));
+		game::self ().set (&qfields::classname, QSTRS(53624, "monster_ogre"));
 		qc::monster_ogre();
 		// };
 		return;
@@ -2360,7 +2360,7 @@ void VR_EnemyDispenser_Spawn (float choice)
 	// else if(choice == 2)  { self.classname = "monster_zombie";      monster_zombie(); }
 	if (choice == 2.0f)
 	{
-		game::self ().set (&qfields::classname, game::Str (QSTR(53635, "monster_zombie")));
+		game::self ().set (&qfields::classname, QSTRS(53635, "monster_zombie"));
 		qc::monster_zombie();
 		// };
 		return;
@@ -2368,7 +2368,7 @@ void VR_EnemyDispenser_Spawn (float choice)
 	// else if(choice == 3)  { self.classname = "monster_shambler";    monster_shambler(); }
 	if (choice == 3.0f)
 	{
-		game::self ().set (&qfields::classname, game::Str (QSTR(53630, "monster_shambler")));
+		game::self ().set (&qfields::classname, QSTRS(53630, "monster_shambler"));
 		qc::monster_shambler();
 		// };
 		return;
@@ -2376,7 +2376,7 @@ void VR_EnemyDispenser_Spawn (float choice)
 	// else if(choice == 4)  { self.classname = "monster_wizard";      monster_wizard(); }
 	if (choice == 4.0f)
 	{
-		game::self ().set (&qfields::classname, game::Str (QSTR(53633, "monster_wizard")));
+		game::self ().set (&qfields::classname, QSTRS(53633, "monster_wizard"));
 		qc::monster_wizard();
 		// };
 		return;
@@ -2384,7 +2384,7 @@ void VR_EnemyDispenser_Spawn (float choice)
 	// else if(choice == 5)  { self.classname = "monster_knight";      monster_knight(); }
 	if (choice == 5.0f)
 	{
-		game::self ().set (&qfields::classname, game::Str (QSTR(53524, "monster_knight")));
+		game::self ().set (&qfields::classname, QSTRS(53524, "monster_knight"));
 		qc::monster_knight();
 		// };
 		return;
@@ -2392,7 +2392,7 @@ void VR_EnemyDispenser_Spawn (float choice)
 	// else if(choice == 6)  { self.classname = "monster_hell_knight"; monster_hell_knight(); }
 	if (choice == 6.0f)
 	{
-		game::self ().set (&qfields::classname, game::Str (QSTR(53638, "monster_hell_knight")));
+		game::self ().set (&qfields::classname, QSTRS(53638, "monster_hell_knight"));
 		qc::monster_hell_knight();
 		// };
 		return;
@@ -2400,7 +2400,7 @@ void VR_EnemyDispenser_Spawn (float choice)
 	// else if(choice == 7)  { self.classname = "monster_dog";         monster_dog(); }
 	if (choice == 7.0f)
 	{
-		game::self ().set (&qfields::classname, game::Str (QSTR(53519, "monster_dog")));
+		game::self ().set (&qfields::classname, QSTRS(53519, "monster_dog"));
 		qc::monster_dog();
 		// };
 		return;
@@ -2408,7 +2408,7 @@ void VR_EnemyDispenser_Spawn (float choice)
 	// else if(choice == 8)  { self.classname = "monster_enforcer";    monster_enforcer(); }
 	if (choice == 8.0f)
 	{
-		game::self ().set (&qfields::classname, game::Str (QSTR(53646, "monster_enforcer")));
+		game::self ().set (&qfields::classname, QSTRS(53646, "monster_enforcer"));
 		qc::monster_enforcer();
 		// };
 		return;
@@ -2416,7 +2416,7 @@ void VR_EnemyDispenser_Spawn (float choice)
 	// else if(choice == 9)  { self.classname = "monster_demon1";      monster_demon1(); }
 	if (choice == 9.0f)
 	{
-		game::self ().set (&qfields::classname, game::Str (QSTR(53520, "monster_demon1")));
+		game::self ().set (&qfields::classname, QSTRS(53520, "monster_demon1"));
 		qc::monster_demon1();
 		// };
 		return;
@@ -2424,7 +2424,7 @@ void VR_EnemyDispenser_Spawn (float choice)
 	// else if(choice == 10) { self.classname = "monster_shalrath";    monster_shalrath(); }
 	if (choice == 10.0f)
 	{
-		game::self ().set (&qfields::classname, game::Str (QSTR(53653, "monster_shalrath")));
+		game::self ().set (&qfields::classname, QSTRS(53653, "monster_shalrath"));
 		qc::monster_shalrath();
 		// };
 		return;
@@ -2432,7 +2432,7 @@ void VR_EnemyDispenser_Spawn (float choice)
 	// else if(choice == 11) { self.classname = "monster_tarbaby";     monster_tarbaby(); }
 	if (choice == 11.0f)
 	{
-		game::self ().set (&qfields::classname, game::Str (QSTR(53521, "monster_tarbaby")));
+		game::self ().set (&qfields::classname, QSTRS(53521, "monster_tarbaby"));
 		qc::monster_tarbaby();
 		// };
 		return;
@@ -2440,7 +2440,7 @@ void VR_EnemyDispenser_Spawn (float choice)
 	// else if(choice == 12) { self.classname = "monster_gremlin";     monster_gremlin(); }
 	if (choice == 12.0f)
 	{
-		game::self ().set (&qfields::classname, game::Str (QSTR(53518, "monster_gremlin")));
+		game::self ().set (&qfields::classname, QSTRS(53518, "monster_gremlin"));
 		qc::monster_gremlin();
 		// };
 		return;
@@ -2448,7 +2448,7 @@ void VR_EnemyDispenser_Spawn (float choice)
 	// else if(choice == 13) { self.classname = "monster_scourge";     monster_scourge(); }
 	if (choice == 13.0f)
 	{
-		game::self ().set (&qfields::classname, game::Str (QSTR(53656, "monster_scourge")));
+		game::self ().set (&qfields::classname, QSTRS(53656, "monster_scourge"));
 		qc::monster_scourge();
 		// };
 		return;
@@ -2456,7 +2456,7 @@ void VR_EnemyDispenser_Spawn (float choice)
 	// else if(choice == 14) { self.classname = "monster_mummy";       monster_mummy(); }
 	if (choice == 14.0f)
 	{
-		game::self ().set (&qfields::classname, game::Str (QSTR(53721, "monster_mummy")));
+		game::self ().set (&qfields::classname, QSTRS(53721, "monster_mummy"));
 		qc::monster_mummy();
 		// };
 		return;
@@ -2464,7 +2464,7 @@ void VR_EnemyDispenser_Spawn (float choice)
 	// else if(choice == 15) { self.classname = "monster_sword";       monster_sword(); }
 	if (choice == 15.0f)
 	{
-		game::self ().set (&qfields::classname, game::Str (QSTR(53775, "monster_sword")));
+		game::self ().set (&qfields::classname, QSTRS(53775, "monster_sword"));
 		qc::monster_sword();
 		// };
 		return;
@@ -2472,7 +2472,7 @@ void VR_EnemyDispenser_Spawn (float choice)
 	// else if(choice == 16) { self.classname = "monster_wrath";       monster_wrath(); }
 	if (choice == 16.0f)
 	{
-		game::self ().set (&qfields::classname, game::Str (QSTR(53644, "monster_wrath")));
+		game::self ().set (&qfields::classname, QSTRS(53644, "monster_wrath"));
 		qc::monster_wrath();
 		// };
 		return;
@@ -2480,7 +2480,7 @@ void VR_EnemyDispenser_Spawn (float choice)
 	// else if(choice == 17) { self.classname = "monster_super_wrath"; monster_super_wrath(); }
 	if (choice == 17.0f)
 	{
-		game::self ().set (&qfields::classname, game::Str (QSTR(53774, "monster_super_wrath")));
+		game::self ().set (&qfields::classname, QSTRS(53774, "monster_super_wrath"));
 		qc::monster_super_wrath();
 		// };
 		return;
@@ -2488,7 +2488,7 @@ void VR_EnemyDispenser_Spawn (float choice)
 	// else if(choice == 18) { self.classname = "monster_morph";       self.spawnflags = 4 /* MORPH_EGYPT ./; monster_morph(); }
 	if (choice == 18.0f)
 	{
-		game::self ().set (&qfields::classname, game::Str (QSTR(53776, "monster_morph")));
+		game::self ().set (&qfields::classname, QSTRS(53776, "monster_morph"));
 		game::self ().set (&qfields::spawnflags, 4.0f);
 		qc::monster_morph();
 		// };
@@ -2497,7 +2497,7 @@ void VR_EnemyDispenser_Spawn (float choice)
 	// else if(choice == 19) { self.classname = "monster_dragon";      monster_dragon(); }
 	if (choice == 19.0f)
 	{
-		game::self ().set (&qfields::classname, game::Str (QSTR(53660, "monster_dragon")));
+		game::self ().set (&qfields::classname, QSTRS(53660, "monster_dragon"));
 		qc::monster_dragon();
 		// };
 		return;
@@ -2505,7 +2505,7 @@ void VR_EnemyDispenser_Spawn (float choice)
 	// else if(choice == 20) { self.classname = "monster_ogre_marksman"; monster_ogre_marksman(); }
 	if (choice == 20.0f)
 	{
-		game::self ().set (&qfields::classname, game::Str (QSTR(53665, "monster_ogre_marksman")));
+		game::self ().set (&qfields::classname, QSTRS(53665, "monster_ogre_marksman"));
 		qc::monster_ogre_marksman();
 		// };
 		return;
@@ -2513,7 +2513,7 @@ void VR_EnemyDispenser_Spawn (float choice)
 	// else if(choice == 30) { self.classname = "monster_army_infected"; monster_army_infected(); }
 	if (choice == 30.0f)
 	{
-		game::self ().set (&qfields::classname, game::Str (QSTR(56472, "monster_army_infected")));
+		game::self ().set (&qfields::classname, QSTRS(56472, "monster_army_infected"));
 		qc::monster_army_infected();
 		// };
 		return;
@@ -2521,7 +2521,7 @@ void VR_EnemyDispenser_Spawn (float choice)
 	// else if(choice == 31) { self.classname = "monster_knight_infected"; monster_knight_infected(); }
 	if (choice == 31.0f)
 	{
-		game::self ().set (&qfields::classname, game::Str (QSTR(56473, "monster_knight_infected")));
+		game::self ().set (&qfields::classname, QSTRS(56473, "monster_knight_infected"));
 		qc::monster_knight_infected();
 		// };
 		return;
@@ -2529,7 +2529,7 @@ void VR_EnemyDispenser_Spawn (float choice)
 	// else if(choice == 32) { self.classname = "monster_enforcer_infected"; monster_enforcer_infected(); }
 	if (choice == 32.0f)
 	{
-		game::self ().set (&qfields::classname, game::Str (QSTR(56474, "monster_enforcer_infected")));
+		game::self ().set (&qfields::classname, QSTRS(56474, "monster_enforcer_infected"));
 		qc::monster_enforcer_infected();
 		// };
 		return;
@@ -2537,7 +2537,7 @@ void VR_EnemyDispenser_Spawn (float choice)
 	// else if(choice == 33) { self.classname = "monster_hell_knight_infected"; monster_hell_knight_infected(); }
 	if (choice == 33.0f)
 	{
-		game::self ().set (&qfields::classname, game::Str (QSTR(56475, "monster_hell_knight_infected")));
+		game::self ().set (&qfields::classname, QSTRS(56475, "monster_hell_knight_infected"));
 		qc::monster_hell_knight_infected();
 		// };
 		return;
@@ -2545,7 +2545,7 @@ void VR_EnemyDispenser_Spawn (float choice)
 	// else if(choice == 34) { self.classname = "monster_ogre_rocket"; monster_ogre_rocket(); }
 	if (choice == 34.0f)
 	{
-		game::self ().set (&qfields::classname, game::Str (QSTR(53870, "monster_ogre_rocket")));
+		game::self ().set (&qfields::classname, QSTRS(53870, "monster_ogre_rocket"));
 		qc::monster_ogre_rocket();
 		// };
 		return;
@@ -2553,7 +2553,7 @@ void VR_EnemyDispenser_Spawn (float choice)
 	// else if(choice == 35) { self.classname = "monster_demodog"; monster_demodog(); }
 	if (choice == 35.0f)
 	{
-		game::self ().set (&qfields::classname, game::Str (QSTR(55938, "monster_demodog")));
+		game::self ().set (&qfields::classname, QSTRS(55938, "monster_demodog"));
 		qc::monster_demodog();
 		// };
 		return;
@@ -2561,7 +2561,7 @@ void VR_EnemyDispenser_Spawn (float choice)
 	// else if(choice == 36) { self.classname = "monster_ranged_knight"; monster_ranged_knight(); }
 	if (choice == 36.0f)
 	{
-		game::self ().set (&qfields::classname, game::Str (QSTR(53640, "monster_ranged_knight")));
+		game::self ().set (&qfields::classname, QSTRS(53640, "monster_ranged_knight"));
 		qc::monster_ranged_knight();
 		// };
 		return;
@@ -2569,7 +2569,7 @@ void VR_EnemyDispenser_Spawn (float choice)
 	// else if(choice == 40) { self.classname = "monster_orb";         monster_orb(); }
 	if (choice == 40.0f)
 	{
-		game::self ().set (&qfields::classname, game::Str (QSTR(53627, "monster_orb")));
+		game::self ().set (&qfields::classname, QSTRS(53627, "monster_orb"));
 		qc::monster_orb();
 		// };
 		return;
@@ -2577,7 +2577,7 @@ void VR_EnemyDispenser_Spawn (float choice)
 	// else if(choice == 41) { self.classname = "monster_slime";       monster_slime(); }
 	if (choice == 41.0f)
 	{
-		game::self ().set (&qfields::classname, game::Str (QSTR(56476, "monster_slime")));
+		game::self ().set (&qfields::classname, QSTRS(56476, "monster_slime"));
 		qc::monster_slime();
 		// };
 		return;
@@ -2585,7 +2585,7 @@ void VR_EnemyDispenser_Spawn (float choice)
 	// else if(choice == 42) { self.classname = "monster_ghost";       monster_ghost(); }
 	if (choice == 42.0f)
 	{
-		game::self ().set (&qfields::classname, game::Str (QSTR(56477, "monster_ghost")));
+		game::self ().set (&qfields::classname, QSTRS(56477, "monster_ghost"));
 		qc::monster_ghost();
 		// };
 		return;
@@ -2593,7 +2593,7 @@ void VR_EnemyDispenser_Spawn (float choice)
 	// else if(choice == 43) { self.classname = "misc_sacrifice";      misc_sacrifice(); }
 	if (choice == 43.0f)
 	{
-		game::self ().set (&qfields::classname, game::Str (QSTR(56478, "misc_sacrifice")));
+		game::self ().set (&qfields::classname, QSTRS(56478, "misc_sacrifice"));
 		qc::misc_sacrifice();
 		// };
 		return;
@@ -2601,7 +2601,7 @@ void VR_EnemyDispenser_Spawn (float choice)
 	// else if(choice == 44) { self.classname = "monster_lava_man";    monster_lava_man_mg3(); }
 	if (choice == 44.0f)
 	{
-		game::self ().set (&qfields::classname, game::Str (QSTR(53859, "monster_lava_man")));
+		game::self ().set (&qfields::classname, QSTRS(53859, "monster_lava_man"));
 		qc::monster_lava_man_mg3();
 		// };
 		return;
@@ -2609,7 +2609,7 @@ void VR_EnemyDispenser_Spawn (float choice)
 	// else if(choice == 45) { self.classname = "monster_super_shambler"; monster_super_shambler(); }
 	if (choice == 45.0f)
 	{
-		game::self ().set (&qfields::classname, game::Str (QSTR(53773, "monster_super_shambler")));
+		game::self ().set (&qfields::classname, QSTRS(53773, "monster_super_shambler"));
 		qc::monster_super_shambler();
 		// };
 		return;
@@ -2617,7 +2617,7 @@ void VR_EnemyDispenser_Spawn (float choice)
 	// else if(choice == 60) { self.classname = "monster_oldone_new"; monster_oldone_new(); self.mg3_shub_free = TRUE; }
 	if (choice == 60.0f)
 	{
-		game::self ().set (&qfields::classname, game::Str (QSTR(53860, "monster_oldone_new")));
+		game::self ().set (&qfields::classname, QSTRS(53860, "monster_oldone_new"));
 		qc::monster_oldone_new();
 		game::self ().set (&qfields::mg3_shub_free, G->TRUE_);
 		// };
@@ -2626,7 +2626,7 @@ void VR_EnemyDispenser_Spawn (float choice)
 	// else if(choice == 61) { self.classname = "monster_szombie"; monster_szombie(); }
 	if (choice == 61.0f)
 	{
-		game::self ().set (&qfields::classname, game::Str (QSTR(56479, "monster_szombie")));
+		game::self ().set (&qfields::classname, QSTRS(56479, "monster_szombie"));
 		qc::monster_szombie();
 		// };
 		return;
@@ -2634,7 +2634,7 @@ void VR_EnemyDispenser_Spawn (float choice)
 	// else if(choice == 62) { self.classname = "monster_shub_eye"; monster_shub_eye(); }
 	if (choice == 62.0f)
 	{
-		game::self ().set (&qfields::classname, game::Str (QSTR(53861, "monster_shub_eye")));
+		game::self ().set (&qfields::classname, QSTRS(53861, "monster_shub_eye"));
 		qc::monster_shub_eye();
 		// };
 		return;
@@ -2642,7 +2642,7 @@ void VR_EnemyDispenser_Spawn (float choice)
 	// else if(choice == 63) { self.classname = "monster_shub_seeker"; monster_shub_seeker(); }
 	if (choice == 63.0f)
 	{
-		game::self ().set (&qfields::classname, game::Str (QSTR(53862, "monster_shub_seeker")));
+		game::self ().set (&qfields::classname, QSTRS(53862, "monster_shub_seeker"));
 		qc::monster_shub_seeker();
 		// };
 		return;
@@ -2715,7 +2715,7 @@ void func_enemy_dispenser_use ()
 			if (choice >= 40.0f && QCPP_SEQ(bi::substring (Str (mdl), 0.0f, 6.0f).id (), QSTR(56480, "owned/")))
 			{
 				// centerprint(activator, "Needs Dawn of the Machine (from the Quake re-release)");
-				qc::centerprint(G->activator, Str (QSTR(56481, "Needs Dawn of the Machine (from the Quake re-release)")));
+				qc::centerprint(G->activator, QSTRS(56481, "Needs Dawn of the Machine (from the Quake re-release)"));
 				// return;
 				return;
 			}
@@ -2723,7 +2723,7 @@ void func_enemy_dispenser_use ()
 			if ((choice >= 30.0f) && (choice <= 33.0f))
 			{
 				// centerprint(activator, "Needs the full Quake (not the shareware)");
-				qc::centerprint(G->activator, Str (QSTR(56482, "Needs the full Quake (not the shareware)")));
+				qc::centerprint(G->activator, QSTRS(56482, "Needs the full Quake (not the shareware)"));
 				// return;
 				return;
 			}
@@ -2731,7 +2731,7 @@ void func_enemy_dispenser_use ()
 			if (choice >= 30.0f)
 			{
 				// centerprint(activator, "Needs Dawn of the Machine (from the Quake re-release)");
-				qc::centerprint(G->activator, Str (QSTR(56481, "Needs Dawn of the Machine (from the Quake re-release)")));
+				qc::centerprint(G->activator, QSTRS(56481, "Needs Dawn of the Machine (from the Quake re-release)"));
 				// return;
 				return;
 			}
@@ -2739,7 +2739,7 @@ void func_enemy_dispenser_use ()
 			if (choice >= 14.0f)
 			{
 				// centerprint(activator, "Needs Dissolution of Eternity (a Quake mission pack)");
-				qc::centerprint(G->activator, Str (QSTR(56483, "Needs Dissolution of Eternity (a Quake mission pack)")));
+				qc::centerprint(G->activator, QSTRS(56483, "Needs Dissolution of Eternity (a Quake mission pack)"));
 				// return;
 				return;
 			}
@@ -2747,12 +2747,12 @@ void func_enemy_dispenser_use ()
 			if (choice >= 12.0f)
 			{
 				// centerprint(activator, "Needs Scourge of Armagon (a Quake mission pack)");
-				qc::centerprint(G->activator, Str (QSTR(56484, "Needs Scourge of Armagon (a Quake mission pack)")));
+				qc::centerprint(G->activator, QSTRS(56484, "Needs Scourge of Armagon (a Quake mission pack)"));
 				// return;
 				return;
 			}
 			// centerprint(activator, "Needs the full Quake (not the shareware)");
-			qc::centerprint(G->activator, Str (QSTR(56482, "Needs the full Quake (not the shareware)")));
+			qc::centerprint(G->activator, QSTRS(56482, "Needs the full Quake (not the shareware)"));
 		}
 		// return;
 		return;
@@ -2771,7 +2771,7 @@ void func_enemy_dispenser_use ()
 	if (t0 && t1)
 	{
 		// self.targetname = "vr_test_statue"; // (a statue wakes when used: woken below, as its map's trigger would)
-		game::self ().set (&qfields::targetname, game::Str (QSTR(56485, "vr_test_statue")));
+		game::self ().set (&qfields::targetname, QSTRS(56485, "vr_test_statue"));
 	}
 	// self.angles = '0 1 0' * yaw; // (before its spawn function: walkmonster_start's ideal_yaw is taken from it)
 	game::self ().set (&qfields::angles, glm::vec3(0.0f, 1.0f, 0.0f) * yaw);

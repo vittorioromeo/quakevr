@@ -491,7 +491,7 @@ void ad_func_insvolume_controller_think ()
 			qc::ad_trigger_strs(game::Str (QI(E(self->owner)->target.bits ())), self->owner);
 			// if (self.owner.wait < 0) self.owner.target = "";
 			if (!(E(self->owner)->wait < 0.0f)) goto s523810;
-			self->owner.set (&qfields::target, game::Str (QSTR(53425, "")));
+			self->owner.set (&qfields::target, QSTRS(53425, ""));
 			// };
 			return;
 		}
@@ -504,7 +504,7 @@ void ad_func_insvolume_controller_think ()
 			qc::ad_trigger_strs(game::Str (QI(E(self->owner)->message.bits ())), self->owner);
 			// if (self.owner.wait < 0) self.owner.message = "";
 			if (!(E(self->owner)->wait < 0.0f)) goto s523810;
-			self->owner.set (&qfields::message, game::Str (QSTR(53425, "")));
+			self->owner.set (&qfields::message, QSTRS(53425, ""));
 			// };
 			return;
 		}

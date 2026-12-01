@@ -50,7 +50,7 @@ void VR_E9_Begin ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_E9_Begin);
 	// VR_Test_BeginFlags("embed1108b", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags (Str (QSTR(59721, "embed1108b")), G->TRUE_);
+	qc::VR_Test_BeginFlags (QSTRS(59721, "embed1108b"), G->TRUE_);
 	// vr_e9_snap = cvar_hget(cvarh_vr_snap_turn);
 	F(OFS_PARM0) = G->cvarh_vr_snap_turn;
 	QCPP_BUILTIN(302244, 1, 241); // cvar_hget
@@ -60,24 +60,13 @@ void VR_E9_Begin ()
 	QCPP_BUILTIN(302247, 1, 241); // cvar_hget
 	G->vr_e9_flat = F(OFS_RETURN) != 0.0f;
 	// vr_e9_face = VR_Player().angles;
-	I(OFS_PARM0) = G->world.ofs ();
-	I(OFS_PARM1) = fld::classname;
-	I(OFS_PARM2) = QSTR(53483, "player");
-	QCPP_BUILTIN(302252, 3, 17); // find
-	G->vr_e9_face = E(I(OFS_RETURN))->angles;
+	G->vr_e9_face = E(bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ())->angles;
 	// vr_eh_home = VR_Player().origin;
-	I(OFS_PARM0) = G->world.ofs ();
-	I(OFS_PARM1) = fld::classname;
-	I(OFS_PARM2) = QSTR(53483, "player");
-	QCPP_BUILTIN(302257, 3, 17); // find
-	G->vr_eh_home = E(I(OFS_RETURN))->origin;
+	G->vr_eh_home = E(bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ())->origin;
 	// localcmd("vr_mock_hand_to_absolute 1\n");
-	I(OFS_PARM0) = QSTR(59510, "vr_mock_hand_to_absolute 1\n");
-	QCPP_BUILTIN(302260, 1, 39); // localcmd
+	bi::localcmd (QSTRS(59510, "vr_mock_hand_to_absolute 1\n"));
 	// cvar_set("vr_embed_probe", "on");
-	I(OFS_PARM0) = QSTR(59351, "vr_embed_probe");
-	I(OFS_PARM1) = QSTR(58909, "on");
-	QCPP_BUILTIN(302263, 2, 49); // cvar_set
+	bi::cvar_set (QSTRS(59351, "vr_embed_probe"), QSTRS(58909, "on"));
 	// vr_et_on = 29;
 	G->vr_et_on = 29.0f;
 	// vr_et_case = 0;
@@ -419,24 +408,17 @@ void VR_EP_Begin ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EP_Begin);
 	// VR_Test_BeginFlags("embedprops", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags (Str (QSTR(59739, "embedprops")), G->TRUE_);
+	qc::VR_Test_BeginFlags (QSTRS(59739, "embedprops"), G->TRUE_);
 	// cvar_set("vr_knockdown", "0");
-	I(OFS_PARM0) = QSTR(52552, "vr_knockdown");
-	I(OFS_PARM1) = QSTR(53525, "0");
-	QCPP_BUILTIN(302580, 2, 49); // cvar_set
+	bi::cvar_set (QSTRS(52552, "vr_knockdown"), QSTRS(53525, "0"));
 	// vr_ep_props = cvar_hget(cvarh_vr_embed_props);
 	F(OFS_PARM0) = G->cvarh_vr_embed_props;
 	QCPP_BUILTIN(302582, 1, 241); // cvar_hget
 	G->vr_ep_props = F(OFS_RETURN);
 	// vr_eh_home = VR_Player().origin;
-	I(OFS_PARM0) = G->world.ofs ();
-	I(OFS_PARM1) = fld::classname;
-	I(OFS_PARM2) = QSTR(53483, "player");
-	QCPP_BUILTIN(302587, 3, 17); // find
-	G->vr_eh_home = E(I(OFS_RETURN))->origin;
+	G->vr_eh_home = E(bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ())->origin;
 	// localcmd("vr_mock_hand_to_absolute 1\n");
-	I(OFS_PARM0) = QSTR(59510, "vr_mock_hand_to_absolute 1\n");
-	QCPP_BUILTIN(302590, 1, 39); // localcmd
+	bi::localcmd (QSTRS(59510, "vr_mock_hand_to_absolute 1\n"));
 	// vr_et_on = 30;
 	G->vr_et_on = 30.0f;
 	// vr_et_case = 0;
@@ -452,11 +434,8 @@ void VR_EP_Next ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EP_Next);
 	// localcmd(sprintf("tune vr_embed_props %g\n", vr_ep_props));
-	I(OFS_PARM0) = QSTR(59740, "tune vr_embed_props %g\n");
-	F(OFS_PARM1) = G->vr_ep_props;
-	QCPP_BUILTIN(302598, 2, 65); // sprintf
-	F(OFS_PARM0) = F(OFS_RETURN);
-	QCPP_BUILTIN(302600, 1, 39); // localcmd
+	bi::sprintf (QSTRS(59740, "tune vr_embed_props %g\n"), G->vr_ep_props);
+	bi::localcmd (Str (QI (F(OFS_RETURN))));
 	// vr_ee_target = world; // (VR_ET_Clean removes it: it is vr_et_m)
 	G->vr_ee_target = G->world;
 	// VR_EH_NextCase();

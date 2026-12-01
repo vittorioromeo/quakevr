@@ -396,9 +396,9 @@ void func_plat ()
 		// precache_sound("plats/plat2.wav");
 		bi::precache_sound (QSTRS(56762, "plats/plat2.wav"));
 		// self.noise = "plats/plat1.wav";
-		self.set (&qfields::noise, game::Str (QSTR(56761, "plats/plat1.wav")));
+		self.set (&qfields::noise, QSTRS(56761, "plats/plat1.wav"));
 		// self.noise1 = "plats/plat2.wav";
-		self.set (&qfields::noise1, game::Str (QSTR(56762, "plats/plat2.wav")));
+		self.set (&qfields::noise1, QSTRS(56762, "plats/plat2.wav"));
 	}
 	// if(self.sounds == 2)
 	if (self->sounds == 2.0f)
@@ -408,16 +408,16 @@ void func_plat ()
 		// precache_sound("plats/medplat2.wav");
 		bi::precache_sound (QSTRS(56764, "plats/medplat2.wav"));
 		// self.noise = "plats/medplat1.wav";
-		self.set (&qfields::noise, game::Str (QSTR(56763, "plats/medplat1.wav")));
+		self.set (&qfields::noise, QSTRS(56763, "plats/medplat1.wav"));
 		// self.noise1 = "plats/medplat2.wav";
-		self.set (&qfields::noise1, game::Str (QSTR(56764, "plats/medplat2.wav")));
+		self.set (&qfields::noise1, QSTRS(56764, "plats/medplat2.wav"));
 	}
 	// self.mangle = self.angles;
 	self.set (&qfields::mangle, self->angles);
 	// self.angles = '0 0 0';
 	self.set (&qfields::angles, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self.classname = "plat";
-	self.set (&qfields::classname, game::Str (QSTR(56292, "plat")));
+	self.set (&qfields::classname, QSTRS(56292, "plat"));
 	// self.solid = SOLID_BSP;
 	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_PUSH;
@@ -645,11 +645,11 @@ void func_train ()
 	if (self->sounds == 0.0f)
 	{
 		// self.noise = ("misc/null.wav");
-		self.set (&qfields::noise, game::Str (QSTR(54326, "misc/null.wav")));
+		self.set (&qfields::noise, QSTRS(54326, "misc/null.wav"));
 		// precache_sound("misc/null.wav");
 		bi::precache_sound (QSTRS(54326, "misc/null.wav"));
 		// self.noise1 = ("misc/null.wav");
-		self.set (&qfields::noise1, game::Str (QSTR(54326, "misc/null.wav")));
+		self.set (&qfields::noise1, QSTRS(54326, "misc/null.wav"));
 		// precache_sound("misc/null.wav");
 		bi::precache_sound (QSTRS(54326, "misc/null.wav"));
 	}
@@ -657,11 +657,11 @@ void func_train ()
 	if (self->sounds == 1.0f)
 	{
 		// self.noise = ("plats/train2.wav");
-		self.set (&qfields::noise, game::Str (QSTR(56767, "plats/train2.wav")));
+		self.set (&qfields::noise, QSTRS(56767, "plats/train2.wav"));
 		// precache_sound("plats/train2.wav");
 		bi::precache_sound (QSTRS(56767, "plats/train2.wav"));
 		// self.noise1 = ("plats/train1.wav");
-		self.set (&qfields::noise1, game::Str (QSTR(56768, "plats/train1.wav")));
+		self.set (&qfields::noise1, QSTRS(56768, "plats/train1.wav"));
 		// precache_sound("plats/train1.wav");
 		bi::precache_sound (QSTRS(56768, "plats/train1.wav"));
 	}
@@ -676,7 +676,7 @@ void func_train ()
 	// self.use = train_use;
 	self.set (&qfields::use, G->train_use);
 	// self.classname = "train";
-	self.set (&qfields::classname, game::Str (QSTR(56769, "train")));
+	self.set (&qfields::classname, QSTRS(56769, "train"));
 	// setmodel(self, self.model);
 	bi::setmodel (G->self, self->model);
 	// setsize(self, self.mins , self.maxs);
@@ -724,11 +724,11 @@ void misc_teleporttrain ()
 	// self.avelocity = '100 200 300';
 	self.set (&qfields::avelocity, glm::vec3(100.0f, 200.0f, 300.0f));
 	// self.noise = ("misc/null.wav");
-	self.set (&qfields::noise, game::Str (QSTR(54326, "misc/null.wav")));
+	self.set (&qfields::noise, QSTRS(54326, "misc/null.wav"));
 	// precache_sound("misc/null.wav");
 	bi::precache_sound (QSTRS(54326, "misc/null.wav"));
 	// self.noise1 = ("misc/null.wav");
-	self.set (&qfields::noise1, game::Str (QSTR(54326, "misc/null.wav")));
+	self.set (&qfields::noise1, QSTRS(54326, "misc/null.wav"));
 	// precache_sound("misc/null.wav");
 	bi::precache_sound (QSTRS(54326, "misc/null.wav"));
 	// precache_model2("progs/teleport.mdl");

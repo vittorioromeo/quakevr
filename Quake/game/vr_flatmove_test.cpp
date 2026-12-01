@@ -47,9 +47,7 @@ void VR_FMT_End ()
 	// vr_fmt_on = 0;
 	G->vr_fmt_on = 0.0f;
 	// cvar_set("vr_flatmove_test", "0");
-	I(OFS_PARM0) = QSTR(52282, "vr_flatmove_test");
-	I(OFS_PARM1) = QSTR(53525, "0");
-	QCPP_BUILTIN(330280, 2, 49); // cvar_set
+	bi::cvar_set (QSTRS(52282, "vr_flatmove_test"), QSTRS(53525, "0"));
 	// };
 }
 

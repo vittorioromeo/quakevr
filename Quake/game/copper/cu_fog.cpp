@@ -339,11 +339,11 @@ void cu_fog_set (Ent cu_client, float cu_density, glm::vec3 cu_color, float cu_s
 		// float cu_skyz = cu_zeroconvert(cu_sky);
 		cu_skyz = qc::cu_zeroconvert(cu_sky);
 		// stuffcmd(cu_client, "r_skyfog ");
-		qc::stuffcmd(cu_client, game::Str (QSTR(76022, "r_skyfog ")));
+		qc::stuffcmd(cu_client, QSTRS(76022, "r_skyfog "));
 		// cu_stuffcmd_float(cu_client, cu_skyz);
 		qc::cu_stuffcmd_float(cu_client, cu_skyz);
 		// stuffcmd(cu_client, "\n");
-		qc::stuffcmd(cu_client, game::Str (QSTR(53510, "\n")));
+		qc::stuffcmd(cu_client, QSTRS(53510, "\n"));
 	}
 	// cu_fog_save(cu_client, cu_density, cu_color, cu_sky);
 	qc::cu_fog_save(cu_client, cu_density, cu_color, cu_sky);

@@ -198,98 +198,98 @@ int VR_FFX_SpawnKind (float xKind, glm::vec3 xAt)
 	}
 	else if (xKind == 3.0f)
 	{
-		Ent (it).set (&qfields::classname, game::Str (QSTR(56869, "item_key1")));
+		Ent (it).set (&qfields::classname, QSTRS(56869, "item_key1"));
 		qc::item_key1();
 		// else if(xKind == 4)  { it.classname = "item_key2";   item_key2(); }
 	}
 	else if (xKind == 4.0f)
 	{
-		Ent (it).set (&qfields::classname, game::Str (QSTR(56870, "item_key2")));
+		Ent (it).set (&qfields::classname, QSTRS(56870, "item_key2"));
 		qc::item_key2();
 		// else if(xKind == 5)  { it.classname = "item_artifact_envirosuit"; item_artifact_envirosuit(); }
 	}
 	else if (xKind == 5.0f)
 	{
-		Ent (it).set (&qfields::classname, game::Str (QSTR(53999, "item_artifact_envirosuit")));
+		Ent (it).set (&qfields::classname, QSTRS(53999, "item_artifact_envirosuit"));
 		qc::item_artifact_envirosuit();
 		// else if(xKind == 6)  { it.classname = "item_sigil"; it.spawnflags = 1; item_sigil(); }
 	}
 	else if (xKind == 6.0f)
 	{
-		Ent (it).set (&qfields::classname, game::Str (QSTR(53882, "item_sigil")));
+		Ent (it).set (&qfields::classname, QSTRS(53882, "item_sigil"));
 		Ent (it).set (&qfields::spawnflags, 1.0f);
 		qc::item_sigil();
 		// else if(xKind == 7)  { it.classname = "item_shells"; item_shells(); }
 	}
 	else if (xKind == 7.0f)
 	{
-		Ent (it).set (&qfields::classname, game::Str (QSTR(51081, "item_shells")));
+		Ent (it).set (&qfields::classname, QSTRS(51081, "item_shells"));
 		qc::item_shells();
 		// else if(xKind == 8)  { it.classname = "item_health"; item_health(); }
 	}
 	else if (xKind == 8.0f)
 	{
-		Ent (it).set (&qfields::classname, game::Str (QSTR(54263, "item_health")));
+		Ent (it).set (&qfields::classname, QSTRS(54263, "item_health"));
 		qc::item_health();
 		// else if(xKind == 9)  { it.classname = "item_artifact_super_damage"; item_artifact_super_damage(); }
 	}
 	else if (xKind == 9.0f)
 	{
-		Ent (it).set (&qfields::classname, game::Str (QSTR(54001, "item_artifact_super_damage")));
+		Ent (it).set (&qfields::classname, QSTRS(54001, "item_artifact_super_damage"));
 		qc::item_artifact_super_damage();
 		// else if(xKind == 10) { it.classname = "item_artifact_invulnerability"; item_artifact_invulnerability(); }
 	}
 	else if (xKind == 10.0f)
 	{
-		Ent (it).set (&qfields::classname, game::Str (QSTR(53997, "item_artifact_invulnerability")));
+		Ent (it).set (&qfields::classname, QSTRS(53997, "item_artifact_invulnerability"));
 		qc::item_artifact_invulnerability();
 		// else if(xKind == 11) { it.classname = "item_artifact_invisibility"; item_artifact_invisibility(); }
 	}
 	else if (xKind == 11.0f)
 	{
-		Ent (it).set (&qfields::classname, game::Str (QSTR(53998, "item_artifact_invisibility")));
+		Ent (it).set (&qfields::classname, QSTRS(53998, "item_artifact_invisibility"));
 		qc::item_artifact_invisibility();
 		// else if(xKind == 12) { it.classname = "weapon_supershotgun"; weapon_supershotgun(); }
 	}
 	else if (xKind == 12.0f)
 	{
-		Ent (it).set (&qfields::classname, game::Str (QSTR(54096, "weapon_supershotgun")));
+		Ent (it).set (&qfields::classname, QSTRS(54096, "weapon_supershotgun"));
 		qc::weapon_supershotgun();
 		// else if(xKind == 13) { it.classname = "item_rockets"; item_rockets(); }
 	}
 	else if (xKind == 13.0f)
 	{
-		Ent (it).set (&qfields::classname, game::Str (QSTR(51083, "item_rockets")));
+		Ent (it).set (&qfields::classname, QSTRS(51083, "item_rockets"));
 		qc::item_rockets();
 		// else if(xKind == 14) { it.classname = "item_cells"; item_cells(); }
 	}
 	else if (xKind == 14.0f)
 	{
-		Ent (it).set (&qfields::classname, game::Str (QSTR(51087, "item_cells")));
+		Ent (it).set (&qfields::classname, QSTRS(51087, "item_cells"));
 		qc::item_cells();
 		// else if(xKind == 15) { it.classname = "item_spikes"; item_spikes(); }
 	}
 	else if (xKind == 15.0f)
 	{
-		Ent (it).set (&qfields::classname, game::Str (QSTR(51082, "item_spikes")));
+		Ent (it).set (&qfields::classname, QSTRS(51082, "item_spikes"));
 		qc::item_spikes();
 		// else if(xKind == 16) { it.classname = "item_shells"; item_shells(); }  // (his shells full: it stays)
 	}
 	else if (xKind == 16.0f)
 	{
-		Ent (it).set (&qfields::classname, game::Str (QSTR(51081, "item_shells")));
+		Ent (it).set (&qfields::classname, QSTRS(51081, "item_shells"));
 		qc::item_shells();
 		// else if(xKind == 17) { it.classname = "item_health"; item_health(); }  // (his health full: it stays)
 	}
 	else if (xKind == 17.0f)
 	{
-		Ent (it).set (&qfields::classname, game::Str (QSTR(54263, "item_health")));
+		Ent (it).set (&qfields::classname, QSTRS(54263, "item_health"));
 		qc::item_health();
 		// else if(xKind == 18) { it.classname = "item_health"; it.spawnflags = H_MEGA; item_health(); } // (over 100)
 	}
 	else if (xKind == 18.0f)
 	{
-		Ent (it).set (&qfields::classname, game::Str (QSTR(54263, "item_health")));
+		Ent (it).set (&qfields::classname, QSTRS(54263, "item_health"));
 		Ent (it).set (&qfields::spawnflags, G->VR_ATT_DAGGER_);
 		qc::item_health();
 		// else // a backpack, as a monster drops it (DropBackpack: the armed grunts' too), put on his way at rest
@@ -871,7 +871,7 @@ void VR_FFX_Hold (Ent p)
 			bi::sprintf (QSTRS(60532, "%s: the hand keeps it after the shots"), E(G->vr_ffx_item)->classname.bits ());
 			qc::VR_Test_Check(t12, Str (QI(F(OFS_RETURN))));
 			// VR_Hand_Release(p, cVR_OffHand, "test");
-			qc::VR_Hand_Release(p, G->cVR_OffHand, Str (QSTR(54850, "test")));
+			qc::VR_Hand_Release(p, G->cVR_OffHand, QSTRS(54850, "test"));
 			// VR_Carry_Loose(vr_ffx_item);
 			qc::VR_Carry_Loose(G->vr_ffx_item);
 		}
@@ -1241,7 +1241,7 @@ void VR_FFX_Better (Ent p)
 			I(OFS_RETURN) = qc::VR_Carry_Held(p, G->TRUE_);
 			t1 = I(OFS_RETURN) == G->world.ofs ();
 		}
-		qc::VR_Test_Check(float(t0 && t1), Str (QSTR(60541, "... and nothing is left in a hand")));
+		qc::VR_Test_Check(float(t0 && t1), QSTRS(60541, "... and nothing is left in a hand"));
 		// VR_Test_Check(p.vr_pp_mask != 0, sprintf("... the plates respond (mask %g)", p.vr_pp_mask));
 		t0 = E(p)->vr_pp_mask != 0.0f;
 		bi::sprintf (QSTRS(60542, "... the plates respond (mask %g)"), E(p)->vr_pp_mask);
@@ -1690,7 +1690,7 @@ void VR_FFX_PropFist (Ent p)
 		v7 = qc::VR_FFX_Ahead(p) * 64.0f;
 		bi::setorigin (G->vr_ffx_item, v4 + v7);
 		// vr_ffx_item.model = "progs/vr_brick1.mdl";
-		G->vr_ffx_item.set (&qfields::model, game::Str (QSTR(55058, "progs/vr_brick1.mdl")));
+		G->vr_ffx_item.set (&qfields::model, QSTRS(55058, "progs/vr_brick1.mdl"));
 		// self = vr_ffx_item;
 		G->self = G->vr_ffx_item;
 		// vr_debris_piece();
@@ -1878,7 +1878,7 @@ void VR_FFX_PropFist (Ent p)
 				// VR_Test_Check(VR_Carry_Held(p, cVR_OffHand) == vr_ffx_item, "... the brick still in the off hand");
 			}
 			I(OFS_RETURN) = qc::VR_Carry_Held(p, G->cVR_OffHand);
-			qc::VR_Test_Check(float(I(OFS_RETURN) == G->vr_ffx_item.ofs ()), Str (QSTR(60564, "... the brick still in the off hand")));
+			qc::VR_Test_Check(float(I(OFS_RETURN) == G->vr_ffx_item.ofs ()), QSTRS(60564, "... the brick still in the off hand"));
 			// VR_FFX_To(vr_ffx_s == 8 ? 30 : vr_ffx_s == 31 ? 9 : vr_ffx_s + 1, 36); // (the hand settled in the guard again)
 			if (G->vr_ffx_s == 8.0f)
 			{
@@ -1919,7 +1919,7 @@ void VR_FFX_PropFist (Ent p)
 		v16 = qc::VR_FFX_Ahead(p) * 64.0f;
 		bi::setorigin (G->vr_ffx_item2, (v15 + v16) + glm::vec3(0.0f, 0.0f, 40.0f));
 		// vr_ffx_item2.classname = "light_torch_small_walltorch"; // (as the map's, the toolgun's: what makes it a torch, VR_WallTorch_IsTorch)
-		G->vr_ffx_item2.set (&qfields::classname, game::Str (QSTR(55270, "light_torch_small_walltorch")));
+		G->vr_ffx_item2.set (&qfields::classname, QSTRS(55270, "light_torch_small_walltorch"));
 		// self = vr_ffx_item2;
 		G->self = G->vr_ffx_item2;
 		// float oldLive = vr_spawn_live;
@@ -2120,7 +2120,7 @@ void VR_FFX_Packs (Ent p)
 			I(OFS_RETURN) = qc::VR_Carry_Held(p, G->TRUE_);
 			t1 = I(OFS_RETURN) == G->world.ofs ();
 		}
-		qc::VR_Test_Check(float(t0 && t1), Str (QSTR(60541, "... and nothing is left in a hand")));
+		qc::VR_Test_Check(float(t0 && t1), QSTRS(60541, "... and nothing is left in a hand"));
 		// entity oself = self;
 		oself = G->self.ofs ();
 		// for(float k = 0; k < 2; k++)
@@ -2840,7 +2840,7 @@ void VR_FFX_RouteSetup (Ent p)
 			// setorigin(b, VRGetEntHandPos(p, pHand));
 			bi::setorigin (Ent (b), (E(p)->handpos * float(pHand != G->cVR_OffHand)) + (E(p)->offhandpos * float(pHand == G->cVR_OffHand)));
 			// b.model = "progs/vr_brick1.mdl";
-			Ent (b).set (&qfields::model, game::Str (QSTR(55058, "progs/vr_brick1.mdl")));
+			Ent (b).set (&qfields::model, QSTRS(55058, "progs/vr_brick1.mdl"));
 			// self = b;
 			G->self = Ent (b);
 			// vr_debris_piece();
@@ -2913,7 +2913,7 @@ void VR_FFX_RouteDrop (Ent p)
 			if (t0)
 			{
 				// VR_Hand_Release(p, hand, "test");
-				qc::VR_Hand_Release(p, hand, Str (QSTR(54850, "test")));
+				qc::VR_Hand_Release(p, hand, QSTRS(54850, "test"));
 				// VR_Carry_Loose(b);
 				qc::VR_Carry_Loose(Ent (b));
 			}
@@ -3331,7 +3331,7 @@ void VR_FFX_Grenade (Ent p)
 		{
 			g_ = bi::spawn ().ofs ();
 			// g.classname = "grenade";
-			Ent (g_).set (&qfields::classname, game::Str (QSTR(53559, "grenade")));
+			Ent (g_).set (&qfields::classname, QSTRS(53559, "grenade"));
 			// g.movetype = MOVETYPE_BOUNCE;
 			Ent (g_).set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
 			// g.solid = SOLID_BBOX;
@@ -3531,7 +3531,7 @@ void VR_FFX_GuideGrenade (Ent p)
 	// entity g = spawn();
 	g_ = bi::spawn ().ofs ();
 	// g.classname = "grenade";
-	Ent (g_).set (&qfields::classname, game::Str (QSTR(53559, "grenade")));
+	Ent (g_).set (&qfields::classname, QSTRS(53559, "grenade"));
 	// g.movetype = MOVETYPE_BOUNCE;
 	Ent (g_).set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
 	// g.solid = SOLID_BBOX;
@@ -3631,7 +3631,7 @@ void VR_FFX_GuideThrowAt (Ent p)
 	// entity g = spawn();
 	g_ = bi::spawn ().ofs ();
 	// g.classname = "grenade";
-	Ent (g_).set (&qfields::classname, game::Str (QSTR(53559, "grenade")));
+	Ent (g_).set (&qfields::classname, QSTRS(53559, "grenade"));
 	// g.movetype = MOVETYPE_BOUNCE;
 	Ent (g_).set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
 	// g.solid = SOLID_BBOX;
@@ -4181,7 +4181,7 @@ void VR_FlatItemsTest_Frame ()
 	if (G->vr_ffx_on != ask)
 	{
 		// VR_Test_Begin("flatitems");
-		qc::VR_Test_Begin(Str (QSTR(60642, "flatitems")));
+		qc::VR_Test_Begin(QSTRS(60642, "flatitems"));
 		// vr_ffx_on = ask;
 		G->vr_ffx_on = ask;
 		// vr_ffx_case = 0;

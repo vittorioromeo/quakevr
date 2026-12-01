@@ -1293,7 +1293,7 @@ void AD_PlayerPostThink ()
 		// string fire = self.ad_target2;
 		fire = E(G->self)->ad_target2.id ();
 		// self.ad_target2 = "";
-		game::self ().set (&qfields::ad_target2, game::Str (QSTR(53425, "")));
+		game::self ().set (&qfields::ad_target2, QSTRS(53425, ""));
 		// ad_trigger_strs(fire, self);
 		qc::ad_trigger_strs(Str (fire), G->self);
 	}
@@ -1333,16 +1333,16 @@ float AD_PlayerLanded ()
 		if (E(G->self)->watertype == G->CONTENT_WATER_)
 		{
 			// sound(self, CHAN_BODY, "player/h2ojump.wav", 1, ATTN_NORM);
-			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (QSTR(56590, "player/h2ojump.wav")), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(56590, "player/h2ojump.wav"), 1.0f, G->TRUE_);
 			// if(ad_map_falldmgwater > 0)
 			if (G->ad_map_falldmgwater > 0.0f)
 			{
 				// self.deathtype = "falling";
-				game::self ().set (&qfields::deathtype, game::Str (QSTR(56575, "falling")));
+				game::self ().set (&qfields::deathtype, QSTRS(56575, "falling"));
 				// T_Damage(self, world, world, ad_map_falldmgwater);
 				qc::T_Damage(G->self, G->world, G->world, G->ad_map_falldmgwater);
 				// sound(self, CHAN_VOICE, "player/land.wav", 1, ATTN_NORM);
-				qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(53912, "player/land.wav")), 1.0f, G->TRUE_);
+				qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(53912, "player/land.wav"), 1.0f, G->TRUE_);
 			}
 			// else if(self.jump_flag < ad_map_fallspeedhigh && ad_map_falldmg > 0)
 		}
@@ -1352,17 +1352,17 @@ float AD_PlayerLanded ()
 			if ((E(G->self)->jump_flag < G->ad_map_fallspeedhigh) && t1)
 			{
 				// self.deathtype = "falling";
-				game::self ().set (&qfields::deathtype, game::Str (QSTR(56575, "falling")));
+				game::self ().set (&qfields::deathtype, QSTRS(56575, "falling"));
 				// T_Damage(self, world, world, ad_map_falldmg);
 				qc::T_Damage(G->self, G->world, G->world, G->ad_map_falldmg);
 				// sound(self, CHAN_VOICE, "player/land2.wav", 1, ATTN_NORM);
-				qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(56591, "player/land2.wav")), 1.0f, G->TRUE_);
+				qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(56591, "player/land2.wav"), 1.0f, G->TRUE_);
 				// else
 				// sound(self, CHAN_VOICE, "player/land.wav", 1, ATTN_NORM);
 			}
 			else
 			{
-				qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(53912, "player/land.wav")), 1.0f, G->TRUE_);
+				qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(53912, "player/land.wav"), 1.0f, G->TRUE_);
 				// if(self.watertype != CONTENT_WATER && time - self.stl_climb_time > 0.5)
 			}
 		}
@@ -1395,7 +1395,7 @@ void AD_ItemAppear ()
 	// setsize(self, self.vr_ad_offmins, self.vr_ad_offmaxs);
 	bi::setsize (G->self, self->vr_ad_offmins, self->vr_ad_offmaxs);
 	// self.vr_ad_offmodel = "";
-	self.set (&qfields::vr_ad_offmodel, game::Str (QSTR(53425, "")));
+	self.set (&qfields::vr_ad_offmodel, QSTRS(53425, ""));
 	// self.use = SUB_Null;
 	self.set (&qfields::use, G->SUB_Null);
 	// self.nextthink = time + 0.1;
@@ -2182,7 +2182,7 @@ void AD_ChangelevelSpawn ()
 	// if(mapname == "ad_tears") self.map = "start";
 	if (QCPP_SEQ(G->mapname, QSTR(70369, "ad_tears")))
 	{
-		self.set (&qfields::map, game::Str (QSTR(54065, "start")));
+		self.set (&qfields::map, QSTRS(54065, "start"));
 	}
 	// self.ad_estate = VR_SF_Has(self, VR_SF_STARTOFF) ? ad_ESTATE_OFF : ad_ESTATE_ON;
 	t0 = qc::VR_SF_Has(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f;
@@ -2348,7 +2348,7 @@ void AD_ForgetDeathTarget (Ent e)
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_ForgetDeathTarget);
 	// e.ad_deathtarget = "";
-	e.set (&qfields::ad_deathtarget, game::Str (QSTR(53425, "")));
+	e.set (&qfields::ad_deathtarget, QSTRS(53425, ""));
 	// };
 }
 
@@ -3520,7 +3520,7 @@ void AD_FireWidowmaker (float xHand)
 	F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_ad_widowmaker_shot_volume);
 	F(OFS_RETURN) = qbi::min_(4.0f, F(OFS_RETURN));
 	F(OFS_RETURN) = qbi::max_(0.0f, F(OFS_RETURN));
-	qc::sound(G->self, t3, Str (QSTR(70358, "vr/widowmaker_shot.wav")), F(OFS_RETURN), G->TRUE_);
+	qc::sound(G->self, t3, QSTRS(70358, "vr/widowmaker_shot.wav"), F(OFS_RETURN), G->TRUE_);
 	// self.punchangle_x = -3;
 	QSETF(G->self, fld::punchangle_x, 618138, -3.0f);
 	// delAmmoOrClipAndUpdateCounter(xHand, AID_SHELLS, 1);
@@ -3979,7 +3979,7 @@ void AD_UpgradeProp (float xWid)
 		return;
 	}
 	// self.classname = "func_weapon_grabbable";
-	self.set (&qfields::classname, game::Str (QSTR(58193, "func_weapon_grabbable")));
+	self.set (&qfields::classname, QSTRS(58193, "func_weapon_grabbable"));
 	// self.weapon = xWid;
 	self.set (&qfields::weapon, xWid);
 	// vr_grab_adup = AD_UpgradeFor(xWid);
@@ -4027,8 +4027,7 @@ void weapon_upgrade_ghook ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_upgrade_ghook);
 	// remove(self);
-	I(OFS_PARM0) = G->self.ofs ();
-	QCPP_BUILTIN(618571, 1, 14); // remove
+	bi::remove (G->self);
 	// };
 }
 

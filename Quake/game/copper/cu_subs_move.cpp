@@ -238,7 +238,7 @@ void cu_SUB_CalcMoveLight (glm::vec3 cu_tstart, glm::vec3 cu_tdest, float cu_tsp
 		// entity cu_mon = spawn();
 		cu_mon = bi::spawn ().ofs ();
 		// cu_mon.classname = "shadowmonitor";
-		Ent (cu_mon).set (&qfields::classname, game::Str (QSTR(75665, "shadowmonitor")));
+		Ent (cu_mon).set (&qfields::classname, QSTRS(75665, "shadowmonitor"));
 		// cu_mon.owner = self;
 		Ent (cu_mon).set (&qfields::owner, G->self);
 		// cu_mon.state = self.state; // removes self if these stop matching

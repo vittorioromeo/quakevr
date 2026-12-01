@@ -1180,7 +1180,7 @@ void VR_DRP_Frame (Ent g_, Ent w)
 		// w.vr_drp_t0 = 0;
 		w.set (&qfields::vr_drp_t0, 0.0f);
 		// VR_DRP_DropHeld(g, "its swing cut short");
-		qc::VR_DRP_DropHeld(g_, Str (QSTR(71969, "its swing cut short")));
+		qc::VR_DRP_DropHeld(g_, QSTRS(71969, "its swing cut short"));
 		// return;
 		return;
 	}
@@ -1826,7 +1826,7 @@ float VR_DRP_Blow (Ent pl, Ent g_, float damage)
 				// entity f = spawn();
 				f = bi::spawn ().ofs ();
 				// f.classname = "vr_drp_held";
-				Ent (f).set (&qfields::classname, game::Str (QSTR(71970, "vr_drp_held")));
+				Ent (f).set (&qfields::classname, QSTRS(71970, "vr_drp_held"));
 				// f.owner = g;
 				Ent (f).set (&qfields::owner, g_);
 				// f.enemy = pl;

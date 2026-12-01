@@ -263,31 +263,31 @@ int VR_ArmourStudio_SpawnBeast (game::Str mdl, float ahead)
 	// if(mdl == "progs/dog.mdl") { self.classname = "monster_dog"; monster_dog(); }
 	if (QCPP_SEQ(mdl, QSTR(55469, "progs/dog.mdl")))
 	{
-		game::self ().set (&qfields::classname, game::Str (QSTR(53519, "monster_dog")));
+		game::self ().set (&qfields::classname, QSTRS(53519, "monster_dog"));
 		qc::monster_dog();
 		// else if(mdl == "progs/ogre.mdl") { self.classname = "monster_ogre"; monster_ogre(); }
 	}
 	else if (QCPP_SEQ(mdl, QSTR(55360, "progs/ogre.mdl")))
 	{
-		game::self ().set (&qfields::classname, game::Str (QSTR(53624, "monster_ogre")));
+		game::self ().set (&qfields::classname, QSTRS(53624, "monster_ogre"));
 		qc::monster_ogre();
 		// else if(mdl == "progs/wizard.mdl") { self.classname = "monster_wizard"; monster_wizard(); }
 	}
 	else if (QCPP_SEQ(mdl, QSTR(55481, "progs/wizard.mdl")))
 	{
-		game::self ().set (&qfields::classname, game::Str (QSTR(53633, "monster_wizard")));
+		game::self ().set (&qfields::classname, QSTRS(53633, "monster_wizard"));
 		qc::monster_wizard();
 		// else if(mdl == "progs/demon.mdl") { self.classname = "monster_demon1"; monster_demon1(); }
 	}
 	else if (QCPP_SEQ(mdl, QSTR(55468, "progs/demon.mdl")))
 	{
-		game::self ().set (&qfields::classname, game::Str (QSTR(53520, "monster_demon1")));
+		game::self ().set (&qfields::classname, QSTRS(53520, "monster_demon1"));
 		qc::monster_demon1();
 		// else if(mdl == "progs/shambler.mdl") { self.classname = "monster_shambler"; monster_shambler(); }
 	}
 	else if (QCPP_SEQ(mdl, QSTR(55478, "progs/shambler.mdl")))
 	{
-		game::self ().set (&qfields::classname, game::Str (QSTR(53630, "monster_shambler")));
+		game::self ().set (&qfields::classname, QSTRS(53630, "monster_shambler"));
 		qc::monster_shambler();
 		// else { remove(self); self = p; vr_ar_hold_roll = 0; return world; }
 	}

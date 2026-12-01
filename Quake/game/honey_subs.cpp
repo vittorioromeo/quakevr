@@ -99,7 +99,7 @@ void DelayCenterprint_think ()
 	// centerprint(self.enemy, self.message);
 	qc::centerprint (Ent (QI (self->enemy.bits ())), game::Str (QI (self->message.bits ())));
 	// sound(self.enemy, CHAN_VOICE, "misc/talk.wav", 1, ATTN_NORM);
-	qc::sound (Ent (QI (self->enemy.bits ())), G->VR_ATT_DAGGER_, game::Str (QSTR(54050, "misc/talk.wav")), 1.0f, G->TRUE_);
+	qc::sound (Ent (QI (self->enemy.bits ())), G->VR_ATT_DAGGER_, QSTRS(54050, "misc/talk.wav"), 1.0f, G->TRUE_);
 	// }
 }
 

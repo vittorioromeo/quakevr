@@ -139,7 +139,7 @@ void VR_Climb_TestBlast ()
 	// entity b = spawn();
 	b = bi::spawn ().ofs ();
 	// b.classname = "vr_testblast";
-	Ent (b).set (&qfields::classname, game::Str (QSTR(55933, "vr_testblast")));
+	Ent (b).set (&qfields::classname, QSTRS(55933, "vr_testblast"));
 	// b.owner = self;
 	Ent (b).set (&qfields::owner, G->self);
 	// b.think = VR_Climb_TestBlastGo;

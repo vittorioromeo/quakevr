@@ -805,7 +805,7 @@ void VR_AGP_CastVolley (Ent g_, glm::vec3 org, glm::vec3 grip, float by)
 	// entity c = spawn();
 	c = bi::spawn ().ofs ();
 	// c.classname = "vr_ag_caster";
-	Ent (c).set (&qfields::classname, game::Str (QSTR(71540, "vr_ag_caster")));
+	Ent (c).set (&qfields::classname, QSTRS(71540, "vr_ag_caster"));
 	// c.owner = g;
 	Ent (c).set (&qfields::owner, g_);
 	// c.cnt = -1;
@@ -924,7 +924,7 @@ void VR_AGP_BayonetStab (float xHand)
 		}
 		// VR_SoundVaried(self, VRGetHandChannel(xHand), VR_Melee_HitSoundOn(victim, "knight/sword2.wav", TRUE), 1.0, ATTN_NORM);
 		t4 = (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand));
-		I(OFS_RETURN) = qc::VR_Melee_HitSoundOn(Ent (victim), game::Str (QSTR(54237, "knight/sword2.wav")), G->TRUE_);
+		I(OFS_RETURN) = qc::VR_Melee_HitSoundOn(Ent (victim), QSTRS(54237, "knight/sword2.wav"), G->TRUE_);
 		qc::VR_SoundVaried(G->self, t4, game::Str (QI(F(OFS_RETURN))), 1.0f, G->TRUE_);
 		// return;
 		return;
@@ -932,7 +932,7 @@ void VR_AGP_BayonetStab (float xHand)
 	// VR_Melee_WallMark(xHand, xdmg, FALSE); // (a wall: a stab's mark, as a sword's point leaves)
 	qc::VR_Melee_WallMark(xHand, xdmg, G->cVR_OffHand);
 	// VR_SoundVaried(self, VRGetHandChannel(xHand), "player/axhit2.wav", 1, ATTN_NORM);
-	qc::VR_SoundVaried(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), game::Str (QSTR(53747, "player/axhit2.wav")), 1.0f, G->TRUE_);
+	qc::VR_SoundVaried(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTRS(53747, "player/axhit2.wav"), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -2175,7 +2175,7 @@ void VR_AGP_Saw (Ent g_, Ent p)
 		if (want == G->cVR_OffHand && E(g_)->vr_ag_saw_snd > 0.0f)
 		{
 			// sound(p, CHAN_WEAPON, "vr/saw_stall.wav", 1, ATTN_NORM);
-			qc::sound(p, G->TRUE_, game::Str (QSTR(57689, "vr/saw_stall.wav")), 1.0f, G->TRUE_);
+			qc::sound(p, G->TRUE_, QSTRS(57689, "vr/saw_stall.wav"), 1.0f, G->TRUE_);
 			// else if(want != VR_SAW_LOOP_NONE)
 		}
 		else if (want != G->cVR_OffHand)
@@ -4262,7 +4262,7 @@ void VR_AGK_Hold (Ent g_, Ent p)
 		// vr_agk_tgt = spawn();
 		G->vr_agk_tgt = Ent (bi::spawn ().ofs ());
 		// vr_agk_tgt.classname = "vr_agk_target";
-		G->vr_agk_tgt.set (&qfields::classname, game::Str (QSTR(71772, "vr_agk_target")));
+		G->vr_agk_tgt.set (&qfields::classname, QSTRS(71772, "vr_agk_target"));
 	}
 	// float gun = VR_AGK_IsGun(cls);
 	gun = qc::VR_AGK_IsGun(cls_);
@@ -4668,9 +4668,9 @@ int VR_AGK_LiveTarget ()
 		// vr_agk_ltgt = spawn();
 		G->vr_agk_ltgt = Ent (bi::spawn ().ofs ());
 		// vr_agk_ltgt.classname = "vr_agk_live_target";
-		G->vr_agk_ltgt.set (&qfields::classname, game::Str (QSTR(71778, "vr_agk_live_target")));
+		G->vr_agk_ltgt.set (&qfields::classname, QSTRS(71778, "vr_agk_live_target"));
 		// vr_agk_ltgt.netname = "the Pose Studio's target";
-		G->vr_agk_ltgt.set (&qfields::netname, game::Str (QSTR(71779, "the Pose Studio's target")));
+		G->vr_agk_ltgt.set (&qfields::netname, QSTRS(71779, "the Pose Studio's target"));
 		// vr_agk_ltgt.solid = SOLID_BBOX; // (its AI shoots only with a clear shot at it: CheckAttack)
 		G->vr_agk_ltgt.set (&qfields::solid, G->VR_ATT_DAGGER_);
 		// vr_agk_ltgt.movetype = MOVETYPE_NONE;
@@ -5060,7 +5060,7 @@ void VR_AGK_Live (Ent g_, Ent p, float loop)
 		// makevectors([0, g.angles_y + 60, 0]);
 		bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * (E(g_)->angles.y + 60.0f));
 		// VR_AG_Disarm(g, v_forward, 120, "the Pose Studio");
-		qc::VR_AG_Disarm(g_, G->v_forward, 120.0f, game::Str (QSTR(71782, "the Pose Studio")));
+		qc::VR_AG_Disarm(g_, G->v_forward, 120.0f, QSTRS(71782, "the Pose Studio"));
 	}
 	// if(!g.vr_agk_live_knock && (g.vr_ag_prop || !g.vr_agk_live_armed))
 	t0 = !E(g_)->vr_agk_live_knock;
@@ -6822,7 +6822,7 @@ void VR_AGP_Spawn (Ent g_)
 	// entity e = spawn();
 	e = bi::spawn ().ofs ();
 	// e.classname = "vr_ag_poser";
-	Ent (e).set (&qfields::classname, game::Str (QSTR(71786, "vr_ag_poser")));
+	Ent (e).set (&qfields::classname, QSTRS(71786, "vr_ag_poser"));
 	// e.owner = g;
 	Ent (e).set (&qfields::owner, g_);
 	// e.think = VR_AGP_PoserThink;

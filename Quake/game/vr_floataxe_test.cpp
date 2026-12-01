@@ -102,19 +102,13 @@ void VR_FA_Begin ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FA_Begin);
 	// VR_Test_BeginFlags("floataxe", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags (Str (QSTR(60400, "floataxe")), G->TRUE_);
+	qc::VR_Test_BeginFlags (QSTRS(60400, "floataxe"), G->TRUE_);
 	// vr_eh_home = VR_Player().origin;
-	I(OFS_PARM0) = G->world.ofs ();
-	I(OFS_PARM1) = fld::classname;
-	I(OFS_PARM2) = QSTR(53483, "player");
-	QCPP_BUILTIN(320388, 3, 17); // find
-	G->vr_eh_home = E(I(OFS_RETURN))->origin;
+	G->vr_eh_home = E(bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ())->origin;
 	// vr_fa_case = 0;
 	G->vr_fa_case = 0.0f;
 	// cvar_set("vr_knockdown", "0");
-	I(OFS_PARM0) = QSTR(52552, "vr_knockdown");
-	I(OFS_PARM1) = QSTR(53525, "0");
-	QCPP_BUILTIN(320393, 2, 49); // cvar_set
+	bi::cvar_set (QSTRS(52552, "vr_knockdown"), QSTRS(53525, "0"));
 	// vr_et_on = 83;
 	G->vr_et_on = 83.0f;
 	// vr_et_case = 0;

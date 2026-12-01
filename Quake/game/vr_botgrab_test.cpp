@@ -343,7 +343,7 @@ void VR_BG_Run (float ask)
 		// vr_bg_filled = FALSE;
 		G->vr_bg_filled = G->cVR_OffHand;
 		// VR_Test_BeginFlags("dmtest", VR_TEST_LOUD | VR_TEST_ECHO); // (16's hold line too: to every client)
-		qc::VR_Test_BeginFlags(Str (QSTR(72053, "dmtest")), 5.0f);
+		qc::VR_Test_BeginFlags(QSTRS(72053, "dmtest"), 5.0f);
 	}
 	// vr_bg_n++;
 	G->vr_bg_n = G->vr_bg_n + 1.0f;
@@ -355,12 +355,12 @@ void VR_BG_Run (float ask)
 		if (G->vr_bg_n >= G->ad_ART_JUMPHEIGHT)
 		{
 			// VR_Test_Print("dmtest: hold: FAIL no human and victim (timed out)\n");
-			qc::VR_Test_Print(Str (QSTR(72155, "dmtest: hold: FAIL no human and victim (timed out)\n")));
+			qc::VR_Test_Print(QSTRS(72155, "dmtest: hold: FAIL no human and victim (timed out)\n"));
 			// if(ask != 16)
 			if (ask != 16.0f)
 			{
 				// VR_Test_Check(FALSE, "a human and the victim (timed out)");
-				qc::VR_Test_Check(G->cVR_OffHand, Str (QSTR(72156, "a human and the victim (timed out)")));
+				qc::VR_Test_Check(G->cVR_OffHand, QSTRS(72156, "a human and the victim (timed out)"));
 				// VR_Test_Verdict();
 				qc::VR_Test_Verdict();
 			}

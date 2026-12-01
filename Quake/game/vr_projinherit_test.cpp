@@ -255,7 +255,7 @@ void VR_PIT_Strafe (Ent p)
 	if (n == G->world.ofs ())
 	{
 		// VR_Test_Check(FALSE, "strafe: no nail fired");
-		qc::VR_Test_Check(G->cVR_OffHand, Str (QSTR(60718, "strafe: no nail fired")));
+		qc::VR_Test_Check(G->cVR_OffHand, QSTRS(60718, "strafe: no nail fired"));
 		// else
 		// float dn = VR_DegreesBetween(n.velocity, fwd);
 	}
@@ -368,7 +368,7 @@ void VR_PIT_Forward (Ent p)
 	if (n == G->world.ofs ())
 	{
 		// VR_Test_Check(FALSE, "forward: no nail fired");
-		qc::VR_Test_Check(G->cVR_OffHand, Str (QSTR(60723, "forward: no nail fired")));
+		qc::VR_Test_Check(G->cVR_OffHand, QSTRS(60723, "forward: no nail fired"));
 		// else
 		// float gn = (n.velocity - fwd * base) * fwd;
 	}
@@ -632,7 +632,7 @@ void VR_ProjInheritTest_Frame ()
 	if (G->vr_pit_on != ask)
 	{
 		// VR_Test_Begin("projinherit");
-		qc::VR_Test_Begin(Str (QSTR(60732, "projinherit")));
+		qc::VR_Test_Begin(QSTRS(60732, "projinherit"));
 		// vr_pit_on = ask;
 		G->vr_pit_on = ask;
 		// vr_pit_rocket = cvar_hget(cvarh_vr_proj_inherit_rocket_across);

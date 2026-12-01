@@ -325,11 +325,11 @@ void VR_AFT_Run (Ent p)
 	// entity d = vr_aft_d;
 	d = G->vr_aft_d.ofs ();
 	// VR_AFT_PiecesAt(a, "dead ragdoll");
-	qc::VR_AFT_PiecesAt(Ent (a), Str (QSTR(60423, "dead ragdoll")));
+	qc::VR_AFT_PiecesAt(Ent (a), QSTRS(60423, "dead ragdoll"));
 	// VR_AFT_PiecesAt(b, "active ragdoll");
-	qc::VR_AFT_PiecesAt(Ent (b), Str (QSTR(60424, "active ragdoll")));
+	qc::VR_AFT_PiecesAt(Ent (b), QSTRS(60424, "active ragdoll"));
 	// VR_AFT_PiecesAt(d, "standing");
-	qc::VR_AFT_PiecesAt(Ent (d), Str (QSTR(58499, "standing")));
+	qc::VR_AFT_PiecesAt(Ent (d), QSTRS(58499, "standing"));
 	// VR_AFT_RightLegWear(a);
 	qc::VR_AFT_RightLegWear(Ent (a));
 	// float pb = VR_AFT_LimbPiece(b);
@@ -611,7 +611,7 @@ void VR_AFT_Run (Ent p)
 		t1 = t1 >= ((G->time + F(OFS_RETURN)) - 0.00999999978f);
 	}
 	// "debris held when its time is up: kept, its fade put off again");
-	qc::VR_ART_Check(float(t0 && t1), Str (QSTR(60439, "debris held when its time is up: kept, its fade put off agai...")));
+	qc::VR_ART_Check(float(t0 && t1), QSTRS(60439, "debris held when its time is up: kept, its fade put off agai..."));
 	// self = p;
 	G->self = p;
 	// VR_Carry_Release(cVR_MainHand, fade);
@@ -624,7 +624,7 @@ void VR_AFT_Run (Ent p)
 	{
 		t1 = E(fade)->carry_player == G->world;
 	}
-	qc::VR_ART_Check(float(t0 && t1), Str (QSTR(60440, "debris let go: still there")));
+	qc::VR_ART_Check(float(t0 && t1), QSTRS(60440, "debris let go: still there"));
 	// VR_AgArmor_Give(d, 1, 1023);
 	qc::VR_AgArmor_Give(Ent (d), 1.0f, 1023.0f);
 	// at = limbpiece(d, 0, 10);
@@ -720,35 +720,17 @@ void VR_AgArmor_FxTestEnd ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AgArmor_FxTestEnd);
 	// remove(vr_aft_b);
-	I(OFS_PARM0) = G->vr_aft_b.ofs ();
-	QCPP_BUILTIN(321862, 1, 14); // remove
+	bi::remove (G->vr_aft_b);
 	// remove(vr_aft_d);
-	I(OFS_PARM0) = G->vr_aft_d.ofs ();
-	QCPP_BUILTIN(321864, 1, 14); // remove
+	bi::remove (G->vr_aft_d);
 	// cvar_set("vr_agarmor_rule", ftos(vr_aft_rule));
-	F(OFS_PARM0) = G->vr_aft_rule;
-	QCPP_BUILTIN(321866, 1, 23); // ftos
-	I(OFS_PARM0) = QSTR(51196, "vr_agarmor_rule");
-	F(OFS_PARM1) = F(OFS_RETURN);
-	QCPP_BUILTIN(321869, 2, 49); // cvar_set
+	bi::cvar_set (QSTRS(51196, "vr_agarmor_rule"), Str (QI (bi::ftos (G->vr_aft_rule).bits ())));
 	// cvar_set("vr_agarmor_helmet_head", ftos(vr_aft_helm));
-	F(OFS_PARM0) = G->vr_aft_helm;
-	QCPP_BUILTIN(321871, 1, 23); // ftos
-	I(OFS_PARM0) = QSTR(51190, "vr_agarmor_helmet_head");
-	F(OFS_PARM1) = F(OFS_RETURN);
-	QCPP_BUILTIN(321874, 2, 49); // cvar_set
+	bi::cvar_set (QSTRS(51190, "vr_agarmor_helmet_head"), Str (QI (bi::ftos (G->vr_aft_helm).bits ())));
 	// cvar_set("vr_agarmor_block_cuts", ftos(vr_aft_cuts));
-	F(OFS_PARM0) = G->vr_aft_cuts;
-	QCPP_BUILTIN(321876, 1, 23); // ftos
-	I(OFS_PARM0) = QSTR(51187, "vr_agarmor_block_cuts");
-	F(OFS_PARM1) = F(OFS_RETURN);
-	QCPP_BUILTIN(321879, 2, 49); // cvar_set
+	bi::cvar_set (QSTRS(51187, "vr_agarmor_block_cuts"), Str (QI (bi::ftos (G->vr_aft_cuts).bits ())));
 	// cvar_set("vr_agarmor_debris_time", ftos(vr_aft_dtime));
-	F(OFS_PARM0) = G->vr_aft_dtime;
-	QCPP_BUILTIN(321881, 1, 23); // ftos
-	I(OFS_PARM0) = QSTR(51188, "vr_agarmor_debris_time");
-	F(OFS_PARM1) = F(OFS_RETURN);
-	QCPP_BUILTIN(321884, 2, 49); // cvar_set
+	bi::cvar_set (QSTRS(51188, "vr_agarmor_debris_time"), Str (QI (bi::ftos (G->vr_aft_dtime).bits ())));
 	// vr_aft_busy = 0;
 	G->vr_aft_busy = 0.0f;
 	// VR_Test_Verdict();
@@ -771,7 +753,7 @@ void VR_AgArmor_FxTestFrame (float start)
 	if (start != 0.0f)
 	{
 		// VR_Test_BeginFlags("agarmor fx test", VR_TEST_LOUD); // (its lines printed without developer 1)
-		qc::VR_Test_BeginFlags(Str (QSTR(60445, "agarmor fx test")), G->TRUE_);
+		qc::VR_Test_BeginFlags(QSTRS(60445, "agarmor fx test"), G->TRUE_);
 		// vr_aft_rule = cvar_hget(cvarh_vr_agarmor_rule);
 		G->vr_aft_rule = qbi::cvar_hget(G->cvarh_vr_agarmor_rule);
 		// vr_aft_helm = cvar_hget(cvarh_vr_agarmor_helmet_head);
@@ -825,7 +807,7 @@ void VR_AgArmor_FxTestFrame (float start)
 		if (t0 || t1)
 		{
 			// VR_ART_Check(FALSE, "B can be knocked down");
-			qc::VR_ART_Check(G->cVR_OffHand, Str (QSTR(60447, "B can be knocked down")));
+			qc::VR_ART_Check(G->cVR_OffHand, QSTRS(60447, "B can be knocked down"));
 		}
 		// vr_aft_b.velocity = normalize(vr_aft_b.origin - p.origin) * 220 + '0 0 120';
 		v0 = qbi::normalize(E(G->vr_aft_b)->origin - E(p)->origin) * 220.0f;

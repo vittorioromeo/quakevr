@@ -49,7 +49,7 @@ void MG3_Slime_Explode ()
 	const Ent self = game::self ();
 	glm::vec3 v0, v1;
 	// sound(self, CHAN_VOICE, "blob/death1.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(62050, "blob/death1.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(62050, "blob/death1.wav"), 1.0f, G->TRUE_);
 	// self.origin = self.origin - 8 * normalize(self.velocity);
 	v0 = self->origin;
 	v1 = 8.0f * qbi::normalize(self->velocity);
@@ -131,7 +131,7 @@ void MG3_Slime_BlobTouch ()
 	// entity c = spawn();
 	c = bi::spawn ().ofs ();
 	// c.classname = "monster_tarbaby";
-	Ent (c).set (&qfields::classname, game::Str (QSTR(53521, "monster_tarbaby")));
+	Ent (c).set (&qfields::classname, QSTRS(53521, "monster_tarbaby"));
 	// c.angles_y = crandom() * 180;
 	t0 = QI(qc::crandom() * 180.0f);
 	QSETF(c, fld::angles_y, 405393, QF(t0));
@@ -196,7 +196,7 @@ void MG3_Slime_Blob (float xOffset)
 	// entity m = spawn();
 	m = bi::spawn ().ofs ();
 	// m.classname = "slime_blob";
-	Ent (m).set (&qfields::classname, game::Str (QSTR(63096, "slime_blob")));
+	Ent (m).set (&qfields::classname, QSTRS(63096, "slime_blob"));
 	// m.owner = self;
 	Ent (m).set (&qfields::owner, G->self);
 	// m.enemy = self.enemy;
@@ -283,7 +283,7 @@ void monster_slime ()
 	// self.mg3_slimekin = TRUE;
 	self.set (&qfields::mg3_slimekin, G->TRUE_);
 	// self.classname = "monster_tarbaby";
-	self.set (&qfields::classname, game::Str (QSTR(53521, "monster_tarbaby")));
+	self.set (&qfields::classname, QSTRS(53521, "monster_tarbaby"));
 	// monster_tarbaby();
 	qc::monster_tarbaby();
 	// if(self.model == "")

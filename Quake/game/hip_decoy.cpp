@@ -111,43 +111,43 @@ void decoy_walk1 ()
 		if (r < 0.140000001f)
 		{
 			// VR_SoundVaried(self, CHAN_AUTO, "misc/foot1.wav", 0.5, ATTN_NORM);
-			qc::VR_SoundVaried(G->self, G->cVR_OffHand, game::Str (QSTR(56775, "misc/foot1.wav")), 0.5f, G->TRUE_);
+			qc::VR_SoundVaried(G->self, G->cVR_OffHand, QSTRS(56775, "misc/foot1.wav"), 0.5f, G->TRUE_);
 			// else if(r < 0.29)
 		}
 		else if (r < 0.289999992f)
 		{
 			// VR_SoundVaried(self, CHAN_AUTO, "misc/foot2.wav", 0.5, ATTN_NORM);
-			qc::VR_SoundVaried(G->self, G->cVR_OffHand, game::Str (QSTR(56777, "misc/foot2.wav")), 0.5f, G->TRUE_);
+			qc::VR_SoundVaried(G->self, G->cVR_OffHand, QSTRS(56777, "misc/foot2.wav"), 0.5f, G->TRUE_);
 			// else if(r < 0.43)
 		}
 		else if (r < 0.430000007f)
 		{
 			// VR_SoundVaried(self, CHAN_AUTO, "misc/foot3.wav", 0.5, ATTN_NORM);
-			qc::VR_SoundVaried(G->self, G->cVR_OffHand, game::Str (QSTR(56779, "misc/foot3.wav")), 0.5f, G->TRUE_);
+			qc::VR_SoundVaried(G->self, G->cVR_OffHand, QSTRS(56779, "misc/foot3.wav"), 0.5f, G->TRUE_);
 			// else if(r < 0.58)
 		}
 		else if (r < 0.579999983f)
 		{
 			// VR_SoundVaried(self, CHAN_AUTO, "misc/foot4.wav", 0.5, ATTN_NORM);
-			qc::VR_SoundVaried(G->self, G->cVR_OffHand, game::Str (QSTR(56781, "misc/foot4.wav")), 0.5f, G->TRUE_);
+			qc::VR_SoundVaried(G->self, G->cVR_OffHand, QSTRS(56781, "misc/foot4.wav"), 0.5f, G->TRUE_);
 			// else if(r < 0.72)
 		}
 		else if (r < 0.720000029f)
 		{
 			// VR_SoundVaried(self, CHAN_AUTO, "misc/foot5.wav", 0.5, ATTN_NORM);
-			qc::VR_SoundVaried(G->self, G->cVR_OffHand, game::Str (QSTR(56782, "misc/foot5.wav")), 0.5f, G->TRUE_);
+			qc::VR_SoundVaried(G->self, G->cVR_OffHand, QSTRS(56782, "misc/foot5.wav"), 0.5f, G->TRUE_);
 			// else if(r < 0.86)
 		}
 		else if (r < 0.860000014f)
 		{
 			// VR_SoundVaried(self, CHAN_AUTO, "misc/foot6.wav", 0.5, ATTN_NORM);
-			qc::VR_SoundVaried(G->self, G->cVR_OffHand, game::Str (QSTR(56783, "misc/foot6.wav")), 0.5f, G->TRUE_);
+			qc::VR_SoundVaried(G->self, G->cVR_OffHand, QSTRS(56783, "misc/foot6.wav"), 0.5f, G->TRUE_);
 			// else
 			// VR_SoundVaried(self, CHAN_AUTO, "misc/foot7.wav", 0.5, ATTN_NORM);
 		}
 		else
 		{
-			qc::VR_SoundVaried(G->self, G->cVR_OffHand, game::Str (QSTR(56784, "misc/foot7.wav")), 0.5f, G->TRUE_);
+			qc::VR_SoundVaried(G->self, G->cVR_OffHand, QSTRS(56784, "misc/foot7.wav"), 0.5f, G->TRUE_);
 			// self.frame = self.frame + self.walkframe;
 		}
 	}
@@ -165,7 +165,7 @@ void setup_decoy (Ent decoy)
 	const FnFrame frame (fnum::setup_decoy);
 	int pl;
 	// decoy.classname = "monster_decoy";
-	decoy.set (&qfields::classname, game::Str (QSTR(53626, "monster_decoy")));
+	decoy.set (&qfields::classname, QSTRS(53626, "monster_decoy"));
 	// setmodel(decoy, "progs/player.mdl");
 	bi::setmodel (decoy, QSTRS(55482, "progs/player.mdl"));
 	// setsize(decoy, VEC_HULL_MIN, VEC_HULL_MAX);

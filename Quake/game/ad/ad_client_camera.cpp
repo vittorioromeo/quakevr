@@ -165,14 +165,14 @@ void ad_FinishIntermissionCamera ()
 				// WriteByte (ad_MSG_ALL, ad_SVC_FINALE);
 				qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 				// WriteString (ad_MSG_ALL, "As the corpse of the monstrous entity\nChthon sinks back into the lava whence\nit rose, you grip the Rune of Earth\nMagic tightly. Now
-				qc::WriteString(G->VR_ATT_DAGGER_, Str (QSTR(56508, "As the corpse of the monstrous entity\nChthon sinks back into...")));
+				qc::WriteString(G->VR_ATT_DAGGER_, QSTRS(56508, "As the corpse of the monstrous entity\nChthon sinks back into..."));
 				// return;
 				return;
 			}
 			// WriteByte (ad_MSG_ALL, ad_SVC_FINALE);
 			qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 			// WriteString (ad_MSG_ALL, "As the corpse of the monstrous entity\nChthon sinks back into the lava whence\nit rose, you grip the Rune of Earth\nMagic tightly. Now
-			qc::WriteString(G->VR_ATT_DAGGER_, Str (QSTR(56509, "As the corpse of the monstrous entity\nChthon sinks back into...")));
+			qc::WriteString(G->VR_ATT_DAGGER_, QSTRS(56509, "As the corpse of the monstrous entity\nChthon sinks back into..."));
 			// return;
 			return;
 		}
@@ -188,7 +188,7 @@ void ad_FinishIntermissionCamera ()
 			// WriteByte (ad_MSG_ALL, ad_SVC_FINALE);
 			qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 			// WriteString (ad_MSG_ALL, "The Rune of Black Magic throbs evilly in\nyour hand and whispers dark thoughts\ninto your brain. You learn the inmost\nlore of the Hel
-			qc::WriteString(G->VR_ATT_DAGGER_, Str (QSTR(56511, "The Rune of Black Magic throbs evilly in\nyour hand and whisp...")));
+			qc::WriteString(G->VR_ATT_DAGGER_, QSTRS(56511, "The Rune of Black Magic throbs evilly in\nyour hand and whisp..."));
 			// return;
 			return;
 		}
@@ -204,7 +204,7 @@ void ad_FinishIntermissionCamera ()
 			// WriteByte (ad_MSG_ALL, ad_SVC_FINALE);
 			qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 			// WriteString (ad_MSG_ALL, "The charred viscera of diabolic horrors\nbubble viscously as you seize the Rune\nof Hell Magic. Its heat scorches your\nhand, and its 
-			qc::WriteString(G->VR_ATT_DAGGER_, Str (QSTR(56513, "The charred viscera of diabolic horrors\nbubble viscously as ...")));
+			qc::WriteString(G->VR_ATT_DAGGER_, QSTRS(56513, "The charred viscera of diabolic horrors\nbubble viscously as ..."));
 			// return;
 			return;
 		}
@@ -220,7 +220,7 @@ void ad_FinishIntermissionCamera ()
 			// WriteByte (ad_MSG_ALL, ad_SVC_FINALE);
 			qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 			// WriteString (ad_MSG_ALL, "Despite the awful might of the Elder\nWorld, you have achieved the Rune of\nElder Magic, capstone of all types of\narcane wisdom. Beyo
-			qc::WriteString(G->VR_ATT_DAGGER_, Str (QSTR(56515, "Despite the awful might of the Elder\nWorld, you have achieve...")));
+			qc::WriteString(G->VR_ATT_DAGGER_, QSTRS(56515, "Despite the awful might of the Elder\nWorld, you have achieve..."));
 			// return;
 			return;
 		}
@@ -246,7 +246,7 @@ void ad_FinishIntermissionCamera ()
 		// WriteByte (ad_MSG_ALL, ad_SVC_FINALE);
 		qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
 		// WriteString (ad_MSG_ALL, "Now, you have all four Runes. You sense\ntremendous invisible forces moving to\nunseal ancient barriers. Shub-Niggurath\nhad hoped to 
-		qc::WriteString(G->VR_ATT_DAGGER_, Str (QSTR(56525, "Now, you have all four Runes. You sense\ntremendous invisible...")));
+		qc::WriteString(G->VR_ATT_DAGGER_, QSTRS(56525, "Now, you have all four Runes. You sense\ntremendous invisible..."));
 		// return;
 		return;
 	}
@@ -311,7 +311,7 @@ void ad_NextIntermissionCamera ()
 		// ad_trigger_strs(self.goalentity.target, self);
 		qc::ad_trigger_strs(Str (QI(E(self->goalentity)->target.bits ())), G->self);
 		// self.goalentity.target = "";
-		self->goalentity.set (&qfields::target, game::Str (QSTR(53425, "")));
+		self->goalentity.set (&qfields::target, QSTRS(53425, ""));
 	}
 	// if (ad_fog_active && self.goalentity.fog_density > 0) {
 	t0 = G->ad_fog_active != 0.0f;

@@ -216,7 +216,7 @@ void func_elvtr_button ()
 	float t0;
 	glm::vec3 v0, v1;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/buttons/airbut1.wav", "sound/buttons/switch02.wav", "sound/buttons/switch04.wav", "sound/buttons/switch21.wav"), "Rogue"
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(game::Str (QSTR(62374, "sound/buttons/airbut1.wav")), game::Str (QSTR(62375, "sound/buttons/switch02.wav")), game::Str (QSTR(62376, "sound/buttons/switch04.wav")), game::Str (QSTR(62377, "sound/buttons/switch21.wav"))), game::Str (QSTR(62305, "Rogue")));
+	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTRS(62374, "sound/buttons/airbut1.wav"), QSTRS(62375, "sound/buttons/switch02.wav"), QSTRS(62376, "sound/buttons/switch04.wav"), QSTRS(62377, "sound/buttons/switch21.wav")), QSTRS(62305, "Rogue"));
 	if (!QI(t0))
 	{
 		return;
@@ -227,7 +227,7 @@ void func_elvtr_button ()
 		// precache_sound("buttons/airbut1.wav");
 		bi::precache_sound (QSTRS(56434, "buttons/airbut1.wav"));
 		// self.noise = "buttons/airbut1.wav";
-		self.set (&qfields::noise, game::Str (QSTR(56434, "buttons/airbut1.wav")));
+		self.set (&qfields::noise, QSTRS(56434, "buttons/airbut1.wav"));
 	}
 	// if(self.sounds == 1)
 	if (self->sounds == 1.0f)
@@ -235,7 +235,7 @@ void func_elvtr_button ()
 		// precache_sound("buttons/switch21.wav");
 		bi::precache_sound (QSTRS(56435, "buttons/switch21.wav"));
 		// self.noise = "buttons/switch21.wav";
-		self.set (&qfields::noise, game::Str (QSTR(56435, "buttons/switch21.wav")));
+		self.set (&qfields::noise, QSTRS(56435, "buttons/switch21.wav"));
 	}
 	// if(self.sounds == 2)
 	if (self->sounds == 2.0f)
@@ -243,7 +243,7 @@ void func_elvtr_button ()
 		// precache_sound("buttons/switch02.wav");
 		bi::precache_sound (QSTRS(56436, "buttons/switch02.wav"));
 		// self.noise = "buttons/switch02.wav";
-		self.set (&qfields::noise, game::Str (QSTR(56436, "buttons/switch02.wav")));
+		self.set (&qfields::noise, QSTRS(56436, "buttons/switch02.wav"));
 	}
 	// if(self.sounds == 3)
 	if (self->sounds == 3.0f)
@@ -251,7 +251,7 @@ void func_elvtr_button ()
 		// precache_sound("buttons/switch04.wav");
 		bi::precache_sound (QSTRS(56437, "buttons/switch04.wav"));
 		// self.noise = "buttons/switch04.wav";
-		self.set (&qfields::noise, game::Str (QSTR(56437, "buttons/switch04.wav")));
+		self.set (&qfields::noise, QSTRS(56437, "buttons/switch04.wav"));
 	}
 	// SetMovedir ();
 	qc::SetMovedir();

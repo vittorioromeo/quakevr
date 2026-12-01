@@ -164,7 +164,7 @@ int VR_PD_Holder (Ent pl, float h)
 		// e = spawn();
 		e = bi::spawn ().ofs ();
 		// e.classname = "vr_pd_hand";
-		Ent (e).set (&qfields::classname, game::Str (QSTR(71979, "vr_pd_hand")));
+		Ent (e).set (&qfields::classname, QSTRS(71979, "vr_pd_hand"));
 		// e.owner = pl;
 		Ent (e).set (&qfields::owner, pl);
 		// e.cnt = h;
@@ -348,7 +348,7 @@ void VR_PD_DisarmSound (Ent pl, float h)
 	{
 		ternary_77504 = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 	}
-	qc::sound(Ent (at), ternary_77504, game::Str (QSTR(61157, "vr/disarm_clang.wav")), vol, G->TRUE_);
+	qc::sound(Ent (at), ternary_77504, QSTRS(61157, "vr/disarm_clang.wav"), vol, G->TRUE_);
 	// if(pl.flags & FL_CLIENT)
 	if ((float)((int)E(pl)->flags & (int)G->FL_CLIENT_) != 0.0f)
 	{
@@ -459,7 +459,7 @@ float VR_Player_Disarm (Ent v, float vh, Ent taker, float th, glm::vec3 dir, flo
 	}
 	else
 	{
-		qc::sprint(v, game::Str (QSTR(71986, "Your weapon is knocked out of your hand!\n")));
+		qc::sprint(v, QSTRS(71986, "Your weapon is knocked out of your hand!\n"));
 		// VR_PD_Log(sprintf("%s's hand %g: %s: %s", v.netname, vh, why, taker ? "taken" : "knocked out"));
 	}
 	if (taker)
@@ -495,7 +495,7 @@ void VR_PD_Disarm (Ent pl, float h, glm::vec3 dir, float speed, game::Str why)
 	bi::sprintf (QSTRS(71885, "weapons/ric%g.wav"), t6);
 	qc::sound(pl, G->cVR_OffHand, game::Str (QI(F(OFS_RETURN))), 1.0f, G->TRUE_);
 	// stuffcmd(pl, "bf\n"); // (a flash, as a pickup's)
-	qc::stuffcmd(pl, game::Str (QSTR(53897, "bf\n")));
+	qc::stuffcmd(pl, QSTRS(53897, "bf\n"));
 	// if(VR_Player_Disarm(pl, h, world, 0, dir, speed, why))
 	t6 = qc::VR_Player_Disarm(pl, h, G->world, 0.0f, dir, speed, why) != 0.0f;
 	if (QI(t6))
@@ -655,13 +655,13 @@ void VR_PD_Warn (Ent pl, float h, glm::vec3 dir)
 	if (vol > 0.0f)
 	{
 		// sound(pl, CHAN_AUTO, "weapons/tink1.wav", vol, ATTN_NORM);
-		qc::sound(pl, G->cVR_OffHand, game::Str (QSTR(54603, "weapons/tink1.wav")), vol, G->TRUE_);
+		qc::sound(pl, G->cVR_OffHand, QSTRS(54603, "weapons/tink1.wav"), vol, G->TRUE_);
 	}
 	// if(pl.flags & FL_CLIENT)
 	if ((float)((int)E(pl)->flags & (int)G->FL_CLIENT_) != 0.0f)
 	{
 		// sprint(pl, "Your grip on your weapon loosens!\n");
-		qc::sprint(pl, game::Str (QSTR(71991, "Your grip on your weapon loosens!\n")));
+		qc::sprint(pl, QSTRS(71991, "Your grip on your weapon loosens!\n"));
 	}
 	// vr_pd_warns = vr_pd_warns + 1;
 	G->vr_pd_warns = G->vr_pd_warns + 1.0f;
@@ -1244,7 +1244,7 @@ void VR_PD_Frame (Ent pl)
 				// st.vr_ags_pend = FALSE;
 				Ent (st).set (&qfields::vr_ags_pend, 0.0f);
 				// VR_PD_Disarm(pl, h, st.vr_ags_dir, 300, "a projectile");
-				qc::VR_PD_Disarm(pl, h, E(st)->vr_ags_dir, 300.0f, game::Str (QSTR(57869, "a projectile")));
+				qc::VR_PD_Disarm(pl, h, E(st)->vr_ags_dir, 300.0f, QSTRS(57869, "a projectile"));
 				// continue;
 				// if(!st.vr_ags_pend)
 			}

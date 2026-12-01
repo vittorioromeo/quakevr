@@ -322,7 +322,7 @@ void func_particlefield ()
 		self.set (&qfields::count, 2.0f);
 	}
 	// self.classname = "particlefield";
-	self.set (&qfields::classname, game::Str (QSTR(62250, "particlefield")));
+	self.set (&qfields::classname, QSTRS(62250, "particlefield"));
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = MOVETYPE_NONE;
@@ -464,7 +464,7 @@ void func_togglewall ()
 	const FnFrame frame (fnum::func_togglewall);
 	const Ent self = game::self ();
 	// self.classname = "togglewall";
-	self.set (&qfields::classname, game::Str (QSTR(62257, "togglewall")));
+	self.set (&qfields::classname, QSTRS(62257, "togglewall"));
 	// self.movetype = MOVETYPE_PUSH;
 	self.set (&qfields::movetype, G->AID_PLASMA_);
 	// self.mdl = self.model;
@@ -485,13 +485,13 @@ void func_togglewall ()
 	if (QCPP_SNOT(self->noise))
 	{
 		// self.noise = ("misc/null.wav");
-		self.set (&qfields::noise, game::Str (QSTR(54326, "misc/null.wav")));
+		self.set (&qfields::noise, QSTRS(54326, "misc/null.wav"));
 	}
 	// if(!self.noise1)
 	if (QCPP_SNOT(self->noise1))
 	{
 		// self.noise1 = ("misc/null.wav");
-		self.set (&qfields::noise1, game::Str (QSTR(54326, "misc/null.wav")));
+		self.set (&qfields::noise1, QSTRS(54326, "misc/null.wav"));
 	}
 	// precache_sound(self.noise);
 	bi::precache_sound (self->noise);

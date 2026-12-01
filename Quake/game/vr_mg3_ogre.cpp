@@ -50,9 +50,7 @@ float MG3_RocketOgre_Available ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_RocketOgre_Available);
 	// float() MG3_RocketOgre_Available = { return fileexists(MG3_OGRE_ROCKET_MDL); };
-	I(OFS_PARM0) = G->MG3_OGRE_ROCKET_MDL_;
-	QCPP_BUILTIN(401205, 1, 301); // fileexists
-	return F(OFS_RETURN);
+	return bi::fileexists (game::Str (G->MG3_OGRE_ROCKET_MDL_));
 }
 
 // vr_mg3_ogre.qc:55
@@ -61,35 +59,25 @@ void MG3_RocketOgre_Precache ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_RocketOgre_Precache);
 	// precache_model(MG3_OGRE_ROCKET_MDL);
-	I(OFS_PARM0) = G->MG3_OGRE_ROCKET_MDL_;
-	QCPP_BUILTIN(401208, 1, 19); // precache_model
+	bi::precache_model (game::Str (G->MG3_OGRE_ROCKET_MDL_));
 	// precache_model("progs/missile.mdl");
-	I(OFS_PARM0) = QSTR(56739, "progs/missile.mdl");
-	QCPP_BUILTIN(401210, 1, 19); // precache_model
+	bi::precache_model (QSTRS(56739, "progs/missile.mdl"));
 	// precache_sound("weapons/sgun1.wav");
-	I(OFS_PARM0) = QSTR(56737, "weapons/sgun1.wav");
-	QCPP_BUILTIN(401212, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(56737, "weapons/sgun1.wav"));
 	// precache_sound("owned/mg3/armagon/idle1.wav");
-	I(OFS_PARM0) = QSTR(62993, "owned/mg3/armagon/idle1.wav");
-	QCPP_BUILTIN(401214, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(62993, "owned/mg3/armagon/idle1.wav"));
 	// precache_sound("owned/mg3/armagon/idle2.wav");
-	I(OFS_PARM0) = QSTR(62994, "owned/mg3/armagon/idle2.wav");
-	QCPP_BUILTIN(401216, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(62994, "owned/mg3/armagon/idle2.wav"));
 	// precache_sound("owned/mg3/armagon/idle3.wav");
-	I(OFS_PARM0) = QSTR(62995, "owned/mg3/armagon/idle3.wav");
-	QCPP_BUILTIN(401218, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(62995, "owned/mg3/armagon/idle3.wav"));
 	// precache_sound("owned/mg3/armagon/idle4.wav");
-	I(OFS_PARM0) = QSTR(62996, "owned/mg3/armagon/idle4.wav");
-	QCPP_BUILTIN(401220, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(62996, "owned/mg3/armagon/idle4.wav"));
 	// precache_sound("owned/mg3/armagon/pain.wav");
-	I(OFS_PARM0) = QSTR(62997, "owned/mg3/armagon/pain.wav");
-	QCPP_BUILTIN(401222, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(62997, "owned/mg3/armagon/pain.wav"));
 	// precache_sound("owned/mg3/armagon/sight.wav");
-	I(OFS_PARM0) = QSTR(62998, "owned/mg3/armagon/sight.wav");
-	QCPP_BUILTIN(401224, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(62998, "owned/mg3/armagon/sight.wav"));
 	// precache_sound("owned/mg3/armagon/sight2.wav");
-	I(OFS_PARM0) = QSTR(62999, "owned/mg3/armagon/sight2.wav");
-	QCPP_BUILTIN(401226, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(62999, "owned/mg3/armagon/sight2.wav"));
 	// };
 }
 
@@ -285,7 +273,7 @@ void MG3_OgreFireRocket ()
 	// self.effects = self.effects | EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// sound(self, CHAN_WEAPON, "weapons/sgun1.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, game::Str (QSTR(56737, "weapons/sgun1.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(56737, "weapons/sgun1.wav"), 1.0f, G->TRUE_);
 	// entity missile = spawn();
 	missile = bi::spawn ().ofs ();
 	// missile.owner = self;
@@ -295,7 +283,7 @@ void MG3_OgreFireRocket ()
 	// missile.solid = SOLID_BBOX;
 	Ent (missile).set (&qfields::solid, G->VR_ATT_DAGGER_);
 	// missile.classname = "ogre_missile";
-	Ent (missile).set (&qfields::classname, game::Str (QSTR(63000, "ogre_missile")));
+	Ent (missile).set (&qfields::classname, QSTRS(63000, "ogre_missile"));
 	// missile.velocity = VR_AimCone_Bend(v, VR_AIM_NARROW); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
 	Ent (missile).set (&qfields::velocity, qc::VR_AimCone_Bend(v, G->TRUE_));
 	// missile.angles = vectoangles(missile.velocity);
@@ -388,7 +376,7 @@ void monster_ogre_rocket ()
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(MG3_RocketOgre_Available(), "Dawn of the Machine"))
-	t0 = qc::VR_Pack_RequireSpawn(qc::MG3_RocketOgre_Available(), game::Str (QSTR(56928, "Dawn of the Machine")));
+	t0 = qc::VR_Pack_RequireSpawn(qc::MG3_RocketOgre_Available(), QSTRS(56928, "Dawn of the Machine"));
 	if (!QI(t0))
 	{
 		// return;
@@ -399,7 +387,7 @@ void monster_ogre_rocket ()
 	// self.vr_mg3_mon = MG3_MON_ROCKET_OGRE;
 	self.set (&qfields::vr_mg3_mon, G->TRUE_);
 	// self.classname = "monster_ogre";
-	self.set (&qfields::classname, game::Str (QSTR(53624, "monster_ogre")));
+	self.set (&qfields::classname, QSTRS(53624, "monster_ogre"));
 	// if(!MG_WorldCampaign() && self.spawnflags <= 1)
 	if (!qc::MG_WorldCampaign() && self->spawnflags <= 1.0f)
 	{

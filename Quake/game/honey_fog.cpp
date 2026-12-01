@@ -55,23 +55,23 @@ void setFog (Ent client, float density, glm::vec3 color)
 	QCPP_VM ();
 	const FnFrame frame (fnum::setFog);
 	// stuffcmd(client, "\nfog ");
-	qc::stuffcmd(client, game::Str (QSTR(62820, "\nfog ")));
+	qc::stuffcmd(client, QSTRS(62820, "\nfog "));
 	// stuffcmd_float(client, density);
 	qc::stuffcmd_float(client, density);
 	// stuffcmd(client, " ");
-	qc::stuffcmd(client, game::Str (QSTR(53739, " ")));
+	qc::stuffcmd(client, QSTRS(53739, " "));
 	// stuffcmd_float(client, color_x);
 	qc::stuffcmd_float(client, color.x);
 	// stuffcmd(client, " ");
-	qc::stuffcmd(client, game::Str (QSTR(53739, " ")));
+	qc::stuffcmd(client, QSTRS(53739, " "));
 	// stuffcmd_float(client, color_y);
 	qc::stuffcmd_float(client, color.y);
 	// stuffcmd(client, " ");
-	qc::stuffcmd(client, game::Str (QSTR(53739, " ")));
+	qc::stuffcmd(client, QSTRS(53739, " "));
 	// stuffcmd_float(client, color_z);
 	qc::stuffcmd_float(client, color.z);
 	// stuffcmd(client, "\n");
-	qc::stuffcmd(client, game::Str (QSTR(53510, "\n")));
+	qc::stuffcmd(client, QSTRS(53510, "\n"));
 	// }
 }
 

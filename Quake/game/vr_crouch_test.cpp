@@ -349,7 +349,7 @@ void VR_SphitTest_Lean (float edge)
 		// entity wall = spawn();
 		wall = bi::spawn ().ofs ();
 		// wall.classname = "sphitwall";
-		Ent (wall).set (&qfields::classname, game::Str (QSTR(60481, "sphitwall")));
+		Ent (wall).set (&qfields::classname, QSTRS(60481, "sphitwall"));
 		// setmodel(wall, "*1");
 		bi::setmodel (Ent (wall), QSTRS(60482, "*1"));
 		// wall.solid = SOLID_BSP;
@@ -477,7 +477,7 @@ void VR_SphitTest_Wall (Ent player, float edge, float ahead)
 		// entity wall = spawn();
 		wall = bi::spawn ().ofs ();
 		// wall.classname = "sphitwall";
-		Ent (wall).set (&qfields::classname, game::Str (QSTR(60481, "sphitwall")));
+		Ent (wall).set (&qfields::classname, QSTRS(60481, "sphitwall"));
 		// setmodel(wall, "*1");
 		bi::setmodel (Ent (wall), QSTRS(60482, "*1"));
 		// wall.solid = SOLID_BSP;
@@ -561,13 +561,13 @@ void VR_SphitDps_End (Ent)
 	}
 	bi::bprint (bi::sprintf (QSTRS(60493, "sphitlean: dps open %.2f lean %.2f hidden %.2f (lean %.0f%% ..."), G->vr_sphitdps_open, G->vr_sphitdps_lean, G->vr_sphitdps_hidden, ternary));
 	// VR_Test_BeginFlags("sphitlean", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(Str (QSTR(60494, "sphitlean")), G->TRUE_);
+	qc::VR_Test_BeginFlags(QSTRS(60494, "sphitlean"), G->TRUE_);
 	// VR_Test_Check(vr_sphitdps_open > vr_sphitdps_lean, "leaning from cover takes less than standing in the open");
-	qc::VR_Test_Check(float(G->vr_sphitdps_open > G->vr_sphitdps_lean), Str (QSTR(60495, "leaning from cover takes less than standing in the open")));
+	qc::VR_Test_Check(float(G->vr_sphitdps_open > G->vr_sphitdps_lean), QSTRS(60495, "leaning from cover takes less than standing in the open"));
 	// VR_Test_Check(vr_sphitdps_lean > 0, "leaning from cover is shot at");
-	qc::VR_Test_Check(float(G->vr_sphitdps_lean > 0.0f), Str (QSTR(60496, "leaning from cover is shot at")));
+	qc::VR_Test_Check(float(G->vr_sphitdps_lean > 0.0f), QSTRS(60496, "leaning from cover is shot at"));
 	// VR_Test_Check(vr_sphitdps_hidden == 0, "hidden behind the wall takes nothing");
-	qc::VR_Test_Check(float(G->vr_sphitdps_hidden == 0.0f), Str (QSTR(60497, "hidden behind the wall takes nothing")));
+	qc::VR_Test_Check(float(G->vr_sphitdps_hidden == 0.0f), QSTRS(60497, "hidden behind the wall takes nothing"));
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// };

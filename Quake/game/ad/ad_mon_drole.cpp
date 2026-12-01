@@ -1579,7 +1579,7 @@ void ad_drole_claw (float ad_side)
 	if (QF(t0) || QF(t1))
 	{
 		// sound (self, ad_CHAN_WEAPON, "drole/swipe.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->TRUE_, Str (QSTR(68991, "drole/swipe.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, QSTRS(68991, "drole/swipe.wav"), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
@@ -1587,12 +1587,12 @@ void ad_drole_claw (float ad_side)
 	t0 = QI(qbi::random() < 0.5f);
 	if (t0)
 	{
-		qc::sound(G->self, G->TRUE_, Str (QSTR(68992, "drole/strike1.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, QSTRS(68992, "drole/strike1.wav"), 1.0f, G->TRUE_);
 		// else sound (self, ad_CHAN_WEAPON, "drole/strike2.wav", 1, ad_ATTN_NORM);
 	}
 	else
 	{
-		qc::sound(G->self, G->TRUE_, Str (QSTR(68993, "drole/strike2.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, QSTRS(68993, "drole/strike2.wav"), 1.0f, G->TRUE_);
 		// ad_ldmg = 12 + 6*random();
 	}
 	t0 = QI(6.0f * qbi::random());
@@ -1645,7 +1645,7 @@ void ad_drole_clawR2 ()
 	QCPP_STATE(138.0f, G->ad_drole_clawR3);
 	qc::ad_drole_charge (26.0f);
 	// sound (self, ad_CHAN_WEAPON, "drole/swipe.wav", 1, ad_ATTN_NORM);};
-	qc::sound (G->self, G->TRUE_, Str (QSTR(68991, "drole/swipe.wav")), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->TRUE_, QSTRS(68991, "drole/swipe.wav"), 1.0f, G->TRUE_);
 }
 
 // ad/ad_mon_drole.qc:267
@@ -1774,7 +1774,7 @@ void ad_drole_clawR14 ()
 	QCPP_STATE(150.0f, G->ad_drole_clawR15);
 	qc::ad_drole_charge (26.0f);
 	// sound (self, ad_CHAN_WEAPON, "drole/swipe.wav", 1, ad_ATTN_NORM);};
-	qc::sound (G->self, G->TRUE_, Str (QSTR(68991, "drole/swipe.wav")), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->TRUE_, QSTRS(68991, "drole/swipe.wav"), 1.0f, G->TRUE_);
 }
 
 // ad/ad_mon_drole.qc:282
@@ -1832,7 +1832,7 @@ void ad_drole_clawL2 ()
 	QCPP_STATE(154.0f, G->ad_drole_clawL3);
 	qc::ad_drole_charge (26.0f);
 	// sound (self, ad_CHAN_WEAPON, "drole/swipe.wav", 1, ad_ATTN_NORM);};
-	qc::sound (G->self, G->TRUE_, Str (QSTR(68991, "drole/swipe.wav")), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->TRUE_, QSTRS(68991, "drole/swipe.wav"), 1.0f, G->TRUE_);
 }
 
 // ad/ad_mon_drole.qc:292
@@ -1961,7 +1961,7 @@ void ad_drole_clawL14 ()
 	QCPP_STATE(166.0f, G->ad_drole_clawL15);
 	qc::ad_drole_charge (26.0f);
 	// sound (self, ad_CHAN_WEAPON, "drole/swipe.wav", 1, ad_ATTN_NORM);};
-	qc::sound (G->self, G->TRUE_, Str (QSTR(68991, "drole/swipe.wav")), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->TRUE_, QSTRS(68991, "drole/swipe.wav"), 1.0f, G->TRUE_);
 }
 
 // ad/ad_mon_drole.qc:307
@@ -2128,7 +2128,7 @@ void ad_drole_magic1 ()
 	v0 = E(self->enemy)->origin;
 	self.set (&qfields::ad_attack_track, v0);
 	// sound(self, ad_CHAN_WEAPON, "drole/fire.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, Str (QSTR(68994, "drole/fire.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(68994, "drole/fire.wav"), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -2287,7 +2287,7 @@ void ad_drole_pain (Ent, Ent ad_attacker, float ad_damage)
 		// if (self.ad_attack_rage) sound (self, ad_CHAN_VOICE, "drole/enrage.wav", 0.5, ad_ATTN_NORM);
 		if (self->ad_attack_rage != 0.0f)
 		{
-			qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(68995, "drole/enrage.wav")), 0.5f, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(68995, "drole/enrage.wav"), 0.5f, G->TRUE_);
 			// else sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
 		}
 		else
@@ -2566,7 +2566,7 @@ void ad_drole_die ()
 	if (!QI(E(G->self)->ad_gibbed))
 	{
 		// sound (self, ad_CHAN_VOICE, "drole/death.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(68996, "drole/death.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(68996, "drole/death.wav"), 1.0f, G->TRUE_);
 		// ad_drole_death1 ();
 		qc::ad_drole_death1();
 	}
@@ -2586,15 +2586,15 @@ void ad_monster_drole ()
 		return;
 	}
 	// self.mdl = "progs/mon_drole.mdl";
-	self.set (&qfields::mdl, game::Str (QSTR(68997, "progs/mon_drole.mdl")));
+	self.set (&qfields::mdl, QSTRS(68997, "progs/mon_drole.mdl"));
 	// self.ad_headmdl = "progs/h_drole.mdl";
-	self.set (&qfields::ad_headmdl, game::Str (QSTR(68998, "progs/h_drole.mdl")));
+	self.set (&qfields::ad_headmdl, QSTRS(68998, "progs/h_drole.mdl"));
 	// self.ad_gib1mdl = "progs/gib_drolearm1.mdl"; // Top arm (pose 1)
-	self.set (&qfields::ad_gib1mdl, game::Str (QSTR(68999, "progs/gib_drolearm1.mdl")));
+	self.set (&qfields::ad_gib1mdl, QSTRS(68999, "progs/gib_drolearm1.mdl"));
 	// self.ad_gib2mdl = "progs/gib_drolearm2.mdl"; // Top arm (pose 2)
-	self.set (&qfields::ad_gib2mdl, game::Str (QSTR(69000, "progs/gib_drolearm2.mdl")));
+	self.set (&qfields::ad_gib2mdl, QSTRS(69000, "progs/gib_drolearm2.mdl"));
 	// self.ad_gib3mdl = "progs/gib_droleleg1.mdl"; // stretched out leg
-	self.set (&qfields::ad_gib3mdl, game::Str (QSTR(69001, "progs/gib_droleleg1.mdl")));
+	self.set (&qfields::ad_gib3mdl, QSTRS(69001, "progs/gib_droleleg1.mdl"));
 	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);
 	// precache_model (self.ad_headmdl);
@@ -2608,7 +2608,7 @@ void ad_monster_drole ()
 	// precache_model (ad_MODEL_PROJ_DROLE);  // growing fireball
 	bi::precache_model (Str (G->ad_MODEL_PROJ_DROLE));
 	// self.ad_idle_sound = "drole/idle.wav";
-	self.set (&qfields::ad_idle_sound, game::Str (QSTR(69002, "drole/idle.wav")));
+	self.set (&qfields::ad_idle_sound, QSTRS(69002, "drole/idle.wav"));
 	// precache_sound (self.ad_idle_sound);
 	bi::precache_sound (self->ad_idle_sound);
 	// precache_sound ("drole/enrage.wav"); // sight2.wav
@@ -2616,7 +2616,7 @@ void ad_monster_drole ()
 	// precache_sound ("drole/death.wav");
 	bi::precache_sound (QSTRS(68996, "drole/death.wav"));
 	// self.ad_pain_sound = "drole/pain.wav";
-	self.set (&qfields::ad_pain_sound, game::Str (QSTR(69003, "drole/pain.wav")));
+	self.set (&qfields::ad_pain_sound, QSTRS(69003, "drole/pain.wav"));
 	// precache_sound (self.ad_pain_sound);
 	bi::precache_sound (self->ad_pain_sound);
 	// precache_sound ("drole/fire.wav");  // Launch rockets
@@ -2630,7 +2630,7 @@ void ad_monster_drole ()
 	// precache_sound ("drole/swipe.wav");  // Missed melee
 	bi::precache_sound (QSTRS(68991, "drole/swipe.wav"));
 	// self.ad_sight_sound = "drole/sight.wav";
-	self.set (&qfields::ad_sight_sound, game::Str (QSTR(69004, "drole/sight.wav")));
+	self.set (&qfields::ad_sight_sound, QSTRS(69004, "drole/sight.wav"));
 	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (self->ad_sight_sound);
 	// if (self.ad_poisonous) {
@@ -2676,7 +2676,7 @@ void ad_monster_drole ()
 	// self.ad_attack_offset = '0 0 34';  // Middle of chest
 	self.set (&qfields::ad_attack_offset, glm::vec3(0.0f, 0.0f, 34.0f));
 	// self.ad_deathstring = " was decimated by a Drole\n";
-	self.set (&qfields::ad_deathstring, game::Str (QSTR(69008, " was decimated by a Drole\n")));
+	self.set (&qfields::ad_deathstring, QSTRS(69008, " was decimated by a Drole\n"));
 	// self.ad_resist_shells = self.ad_resist_nails = 0;
 	self.set (&qfields::ad_resist_nails, 0.0f);
 	self.set (&qfields::ad_resist_shells, 0.0f);

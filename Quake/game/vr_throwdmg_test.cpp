@@ -174,12 +174,9 @@ void VR_TD_Start ()
 	// vr_td_maxdmg = 0;
 	G->vr_td_maxdmg = 0.0f;
 	// cvar_set("vr_knockdown", "0");
-	I(OFS_PARM0) = QSTR(52552, "vr_knockdown");
-	I(OFS_PARM1) = QSTR(53525, "0");
-	QCPP_BUILTIN(319957, 2, 49); // cvar_set
+	bi::cvar_set (QSTRS(52552, "vr_knockdown"), QSTRS(53525, "0"));
 	// localcmd("tune vr_throw_point_align 0\n"); // (each blade arrives as thrown: point first, flat, handle first)
-	I(OFS_PARM0) = QSTR(60377, "tune vr_throw_point_align 0\n");
-	QCPP_BUILTIN(319959, 1, 39); // localcmd
+	bi::localcmd (QSTRS(60377, "tune vr_throw_point_align 0\n"));
 	// VR_ET_To(10);
 	qc::VR_ET_To (10.0f);
 	// };

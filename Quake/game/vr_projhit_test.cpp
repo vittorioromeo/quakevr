@@ -97,7 +97,7 @@ int VR_ProjTest_Launch (float xKind, glm::vec3 from, glm::vec3 dir)
 				// m.vr_adgun_wid = WID_ADCROSSBOW;
 				Ent (m).set (&qfields::vr_adgun_wid, 28.0f);
 				// m.vr_adgun_dmg = VR_ADGun_Value(WID_ADCROSSBOW, "damage");
-				Ent (m).set (&qfields::vr_adgun_dmg, qc::VR_ADGun_Value(28.0f, Str (QSTR(61478, "damage"))));
+				Ent (m).set (&qfields::vr_adgun_dmg, qc::VR_ADGun_Value(28.0f, QSTRS(61478, "damage")));
 			}
 			// else if(xKind == 7)
 		}
@@ -112,7 +112,7 @@ int VR_ProjTest_Launch (float xKind, glm::vec3 from, glm::vec3 dir)
 			// m.vr_adgun_wid = WID_ADPLASMA;
 			Ent (m).set (&qfields::vr_adgun_wid, 22.0f);
 			// m.vr_adgun_dmg = VR_ADGun_Value(WID_ADPLASMA, "damage");
-			Ent (m).set (&qfields::vr_adgun_dmg, qc::VR_ADGun_Value(22.0f, Str (QSTR(61478, "damage"))));
+			Ent (m).set (&qfields::vr_adgun_dmg, qc::VR_ADGun_Value(22.0f, QSTRS(61478, "damage")));
 			// m.vr_adgun_splash = 0;
 			Ent (m).set (&qfields::vr_adgun_splash, 0.0f);
 			// else if(xKind == 9)
@@ -369,7 +369,7 @@ void AD_ProjHitTest (float, Ent p)
 	// makevectors(p.angles);
 	bi::makevectors (E(p)->angles);
 	// entity g = AD_TestSpawn("monster_army", monster_army, p.origin + v_forward * 160 + '0 0 8');
-	g_ = qc::AD_TestSpawn(Str (QSTR(53651, "monster_army")), G->monster_army, (E(p)->origin + (G->v_forward * 160.0f)) + glm::vec3(0.0f, 0.0f, 8.0f));
+	g_ = qc::AD_TestSpawn(QSTRS(53651, "monster_army"), G->monster_army, (E(p)->origin + (G->v_forward * 160.0f)) + glm::vec3(0.0f, 0.0f, 8.0f));
 	// self = os;
 	G->self = Ent (os);
 	// if(g.mdl != "")

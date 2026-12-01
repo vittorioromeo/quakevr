@@ -132,7 +132,7 @@ void VR_AxeStick_EndTug (Ent e)
 	if (t0 && QF(t1))
 	{
 		// VR_Hand_Unbusy(e.vr_stick_tugger, e.vr_stick_tughand, VR_HOLD_TUG, "axe tug over");
-		qc::VR_Hand_Unbusy(E(e)->vr_stick_tugger, E(e)->vr_stick_tughand, G->MOVETYPE_BOUNCE_, game::Str (QSTR(58309, "axe tug over")));
+		qc::VR_Hand_Unbusy(E(e)->vr_stick_tugger, E(e)->vr_stick_tughand, G->MOVETYPE_BOUNCE_, QSTRS(58309, "axe tug over"));
 	}
 	// e.vr_stick_tug = 0;
 	e.set (&qfields::vr_stick_tug, 0.0f);
@@ -424,7 +424,7 @@ void VR_AxeStick_Stuck (float xKind, float xSpeed)
 	if (QI(t0))
 	{
 		// VR_SoundVaried(self, CHAN_AUTO, "vr/blade_flesh_in.wav", 1, ATTN_NORM);
-		qc::VR_SoundVaried(G->self, G->cVR_OffHand, game::Str (QSTR(55829, "vr/blade_flesh_in.wav")), 1.0f, G->TRUE_);
+		qc::VR_SoundVaried(G->self, G->cVR_OffHand, QSTRS(55829, "vr/blade_flesh_in.wav"), 1.0f, G->TRUE_);
 		// SpawnBlood(self.vr_stick_at, self.vr_stick_dir * -60, 12);
 		qc::SpawnBlood(E(G->self)->vr_stick_at, E(G->self)->vr_stick_dir * -60.0f, 12.0f);
 		// else
@@ -432,7 +432,7 @@ void VR_AxeStick_Stuck (float xKind, float xSpeed)
 	}
 	else
 	{
-		qc::VR_SoundVaried(G->self, G->cVR_OffHand, game::Str (QSTR(53747, "player/axhit2.wav")), 1.0f, G->TRUE_);
+		qc::VR_SoundVaried(G->self, G->cVR_OffHand, QSTRS(53747, "player/axhit2.wav"), 1.0f, G->TRUE_);
 		// particle2(self.vr_stick_at, '0 0 0', QVR_PARTICLE_PRESET_BULLETPUFF, 12);
 		bi::particle2 (E(G->self)->vr_stick_at, glm::vec3(0.0f, 0.0f, 0.0f), G->cVR_OffHand, 12.0f);
 		// if(cvar_hget(cvarh_vr_debug_axestick))
@@ -585,7 +585,7 @@ void VR_AxeStick_PulledOut (Ent e)
 		// SpawnBlood(e.vr_stick_at, e.vr_stick_dir * -120, 20);
 		qc::SpawnBlood(E(e)->vr_stick_at, E(e)->vr_stick_dir * -120.0f, 20.0f);
 		// VR_SoundVaried(e, CHAN_AUTO, "vr/blade_flesh_out.wav", 1, ATTN_NORM);
-		qc::VR_SoundVaried(e, G->cVR_OffHand, game::Str (QSTR(58314, "vr/blade_flesh_out.wav")), 1.0f, G->TRUE_);
+		qc::VR_SoundVaried(e, G->cVR_OffHand, QSTRS(58314, "vr/blade_flesh_out.wav"), 1.0f, G->TRUE_);
 		// else
 		// particle2(e.vr_stick_at, e.vr_stick_dir * -20, QVR_PARTICLE_PRESET_BULLETPUFF, 8);
 	}
@@ -625,7 +625,7 @@ void VR_AxeStick_Fall (Ent e)
 	if (t0)
 	{
 		// VR_Embed_Free(e, "what it is in let go of it"); // (the hand has it back)
-		qc::VR_Embed_Free(e, game::Str (QSTR(58316, "what it is in let go of it")));
+		qc::VR_Embed_Free(e, QSTRS(58316, "what it is in let go of it"));
 		// return;
 		return;
 	}
@@ -679,7 +679,7 @@ void VR_AxeStick_Tug (Ent e, Ent xPlayer, float xHand)
 	// e.vr_stick_tughand = xHand;
 	e.set (&qfields::vr_stick_tughand, xHand);
 	// VR_Hand_Busy(xPlayer, xHand, VR_HOLD_TUG, e, "axe tug");
-	qc::VR_Hand_Busy(xPlayer, xHand, G->MOVETYPE_BOUNCE_, e, game::Str (QSTR(58318, "axe tug")));
+	qc::VR_Hand_Busy(xPlayer, xHand, G->MOVETYPE_BOUNCE_, e, QSTRS(58318, "axe tug"));
 	// haptic(xHand, 0.0, max(0.05, e.vr_stick_tug - time), 40, 0.8);
 	bi::haptic (xHand, 0.0f, qbi::max_(0.0500000007f, E(e)->vr_stick_tug - G->time), 40.0f, 0.800000012f);
 	// if(cvar_hget(cvarh_vr_debug_axestick))
@@ -953,7 +953,7 @@ float VR_AxeStick_Plate (glm::vec3 xAt, glm::vec3 xDir)
 	// VR_AgArmor_HitFx(other, xAt, xDir * -1, 10);
 	qc::VR_AgArmor_HitFx(G->other, xAt, xDir * -1.0f, 10.0f);
 	// VR_SoundVaried(self, CHAN_AUTO, "player/axhit2.wav", 1, ATTN_NORM);
-	qc::VR_SoundVaried(G->self, G->cVR_OffHand, game::Str (QSTR(53747, "player/axhit2.wav")), 1.0f, G->TRUE_);
+	qc::VR_SoundVaried(G->self, G->cVR_OffHand, QSTRS(53747, "player/axhit2.wav"), 1.0f, G->TRUE_);
 	// if(cvar_hget(cvarh_vr_debug_axestick))
 	t0 = qbi::cvar_hget(G->cvarh_vr_debug_axestick) != 0.0f;
 	if (QI(t0))

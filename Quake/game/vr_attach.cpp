@@ -275,7 +275,7 @@ void VR_Attach_Put (Ent p, float xGunHand, Ent xProp)
 	// remove(xProp);
 	bi::remove (xProp);
 	// sound(p, CHAN_AUTO, "vr/reload_mag_in.wav", 1, ATTN_NORM);
-	qc::sound(p, G->cVR_OffHand, Str (QSTR(54700, "vr/reload_mag_in.wav")), 1.0f, G->TRUE_);
+	qc::sound(p, G->cVR_OffHand, QSTRS(54700, "vr/reload_mag_in.wav"), 1.0f, G->TRUE_);
 	// vr_att_attached = vr_att_attached + 1;
 	G->vr_att_attached = G->vr_att_attached + 1.0f;
 	// if(cvar_hget(cvarh_developer)) dprint(sprintf("attach: kind %g on weapon #%g (hand %g)\n", kind, inst.wi_uid, xGunHand));
@@ -313,7 +313,7 @@ void VR_Attach_PutDagger (Ent p, float xGunHand, float xHand)
 	// VR_Attach_Ammo(p);
 	qc::VR_Attach_Ammo(p);
 	// sound(p, CHAN_AUTO, "vr/reload_mag_in.wav", 1, ATTN_NORM);
-	qc::sound(p, G->cVR_OffHand, Str (QSTR(54700, "vr/reload_mag_in.wav")), 1.0f, G->TRUE_);
+	qc::sound(p, G->cVR_OffHand, QSTRS(54700, "vr/reload_mag_in.wav"), 1.0f, G->TRUE_);
 	// vr_att_attached = vr_att_attached + 1;
 	G->vr_att_attached = G->vr_att_attached + 1.0f;
 	// if(cvar_hget(cvarh_developer)) dprint(sprintf("attach: dagger #%g on weapon #%g (hand %g)\n", d.wi_uid, inst.wi_uid, xGunHand));
@@ -385,7 +385,7 @@ void VR_Attach_TakeOff (Ent p, float xHand, float xByKey)
 		// VR_Attach_Ammo(p);
 		qc::VR_Attach_Ammo(p);
 		// sound(p, CHAN_AUTO, "vr/reload_mag_out.wav", 1, ATTN_NORM);
-		qc::sound(p, G->cVR_OffHand, Str (QSTR(54701, "vr/reload_mag_out.wav")), 1.0f, G->TRUE_);
+		qc::sound(p, G->cVR_OffHand, QSTRS(54701, "vr/reload_mag_out.wav"), 1.0f, G->TRUE_);
 		// vr_att_detached = vr_att_detached + 1;
 		G->vr_att_detached = G->vr_att_detached + 1.0f;
 		// if(cvar_hget(cvarh_developer)) dprint(sprintf("attach: dagger #%g off weapon #%g into hand %g\n", d.wi_uid, inst.wi_uid, xHand));
@@ -440,7 +440,7 @@ void VR_Attach_TakeOff (Ent p, float xHand, float xByKey)
 	// VR_Carry_Start(p, xHand, e);
 	qc::VR_Carry_Start(p, xHand, Ent (e));
 	// sound(p, CHAN_AUTO, "vr/reload_mag_out.wav", 1, ATTN_NORM);
-	qc::sound(p, G->cVR_OffHand, Str (QSTR(54701, "vr/reload_mag_out.wav")), 1.0f, G->TRUE_);
+	qc::sound(p, G->cVR_OffHand, QSTRS(54701, "vr/reload_mag_out.wav"), 1.0f, G->TRUE_);
 	// vr_att_detached = vr_att_detached + 1;
 	G->vr_att_detached = G->vr_att_detached + 1.0f;
 	// if(cvar_hget(cvarh_developer)) dprint(sprintf("attach: kind %g off weapon #%g into hand %g\n", kind, inst.wi_uid, xHand));

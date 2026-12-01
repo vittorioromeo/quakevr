@@ -56,7 +56,7 @@ void cu_Cheat_Keys ()
 	// cu_key_give_gold(self);
 	qc::cu_key_give_gold(G->self);
 	// stuffcmd(self,"bf\n");
-	qc::stuffcmd(G->self, game::Str (QSTR(53897, "bf\n")));
+	qc::stuffcmd(G->self, QSTRS(53897, "bf\n"));
 	// }
 }
 
@@ -96,7 +96,7 @@ void cu_Cheat_Items ()
 	// cu_W_Select(cu_IT_ROCKET_LAUNCHER);
 	qc::cu_W_Select(G->FL_MONSTER_);
 	// stuffcmd(self,"bf\n");
-	qc::stuffcmd(G->self, game::Str (QSTR(53897, "bf\n")));
+	qc::stuffcmd(G->self, QSTRS(53897, "bf\n"));
 	// }
 }
 
@@ -119,7 +119,7 @@ void cu_Cheat_Genocide ()
 		if ((float)((int)E(cu_t)->cu_customflags & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
 		{
 			// cu_t.classname = "trigger_relay";
-			Ent (cu_t).set (&qfields::classname, game::Str (QSTR(75862, "trigger_relay")));
+			Ent (cu_t).set (&qfields::classname, QSTRS(75862, "trigger_relay"));
 			// cu_t.count = 0;
 			Ent (cu_t).set (&qfields::count, 0.0f);
 			// cu_t.use = cu_trigger_relay_use;
@@ -187,14 +187,14 @@ void cu_Cheat_Undying ()
 	if ((float)((int)self->cu_customflags & (int)G->QVR_VRBITS0_MAINHAND_RELOADING_) != 0.0f)
 	{
 		// sprint(self, "Undying mode disabled\n");
-		qc::sprint(G->self, game::Str (QSTR(75863, "Undying mode disabled\n")));
+		qc::sprint(G->self, QSTRS(75863, "Undying mode disabled\n"));
 		// self.cu_customflags = cu_not(self.cu_customflags, cu_CFL_UNDYING);
 		self.set (&qfields::cu_customflags, qc::cu_not(self->cu_customflags, G->QVR_VRBITS0_MAINHAND_RELOADING_));
 		// return;
 		return;
 	}
 	// sprint(self, "Undying mode enabled\n");
-	qc::sprint(G->self, game::Str (QSTR(75864, "Undying mode enabled\n")));
+	qc::sprint(G->self, QSTRS(75864, "Undying mode enabled\n"));
 	// self.cu_customflags |= cu_CFL_UNDYING;
 	self.set (&qfields::cu_customflags, (float)((int)self->cu_customflags | (int)G->QVR_VRBITS0_MAINHAND_RELOADING_));
 	// }
@@ -213,7 +213,7 @@ void cu_Cheat_Quad ()
 		return;
 	}
 	// stuffcmd(self, "bf\n");
-	qc::stuffcmd(G->self, game::Str (QSTR(53897, "bf\n")));
+	qc::stuffcmd(G->self, QSTRS(53897, "bf\n"));
 	// self.items = self.items | cu_IT_QUAD;
 	self.set (&qfields::items, (float)((int)self->items | (int)G->QVR_VRBITS0_MAINHAND_PRIMARY_));
 	// cu_powerup_super_damage(self, 30);
@@ -234,7 +234,7 @@ void cu_Cheat_Pent ()
 		return;
 	}
 	// stuffcmd(self, "bf\n");
-	qc::stuffcmd(G->self, game::Str (QSTR(53897, "bf\n")));
+	qc::stuffcmd(G->self, QSTRS(53897, "bf\n"));
 	// self.items = self.items | cu_IT_INVULNERABILITY;
 	self.set (&qfields::items, (float)((int)self->items | (int)G->QVR_VRBITS0_MAINHAND_SECONDARY_));
 	// cu_powerup_invulnerability(self, 30);
@@ -255,7 +255,7 @@ void cu_Cheat_Ring ()
 		return;
 	}
 	// stuffcmd(self, "bf\n");
-	qc::stuffcmd(G->self, game::Str (QSTR(53897, "bf\n")));
+	qc::stuffcmd(G->self, QSTRS(53897, "bf\n"));
 	// self.items = self.items | cu_IT_INVISIBILITY;
 	self.set (&qfields::items, (float)((int)self->items | (int)G->QVR_VRBITS0_OFFHAND_SECONDARY_));
 	// cu_powerup_invisibility(self, 30);
@@ -276,7 +276,7 @@ void cu_Cheat_Suit ()
 		return;
 	}
 	// stuffcmd(self, "bf\n");
-	qc::stuffcmd(G->self, game::Str (QSTR(53897, "bf\n")));
+	qc::stuffcmd(G->self, QSTRS(53897, "bf\n"));
 	// self.items = self.items | cu_IT_SUIT;
 	self.set (&qfields::items, (float)((int)self->items | (int)G->QVR_VRBITS0_OFFHAND_PRIMARY_));
 	// cu_powerup_envirosuit(self, 30);
@@ -461,7 +461,7 @@ s795022:
 			// sound(self, cu_CHAN_VOICE, "player/tornoff2.wav", 1, cu_ATTN_STATIC);
 s795024:
 			frame.loop ();
-			qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55763, "player/tornoff2.wav")), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55763, "player/tornoff2.wav"), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 			// centerprint(self, cu_version_s);
 			qc::centerprint(G->self, game::Str (G->cu_version_s));
 			// break;

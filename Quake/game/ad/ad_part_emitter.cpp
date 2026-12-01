@@ -82,7 +82,7 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 	// ad_pe_ent.ad_spr_frame = 1;     // Use all sprite frames (Light/Dark)
 	ad_pe_ent.set (&qfields::ad_spr_frame, 1.0f);
 	// ad_pe_ent.ad_dpp_name = "";     // DP particle effect name
-	ad_pe_ent.set (&qfields::ad_dpp_name, game::Str (QSTR(53425, "")));
+	ad_pe_ent.set (&qfields::ad_dpp_name, QSTRS(53425, ""));
 	// ad_pe_ent.ad_dpp_wait = 0.1;     // Defautlt timer
 	ad_pe_ent.set (&qfields::ad_dpp_wait, 0.100000001f);
 	// ad_pe_ent.ad_dpp_rnd = 1;      // Random time multiplier
@@ -2288,7 +2288,7 @@ void ad_misc_particle_delay ()
 	// if (!self.ad_pemit_target) self.target = "";
 	if (!self->ad_pemit_target)
 	{
-		self.set (&qfields::target, game::Str (QSTR(53425, "")));
+		self.set (&qfields::target, QSTRS(53425, ""));
 	}
 	// if (!self.ad_start_delay) self.ad_start_delay = 1 + (random()*2);
 	if (!QI(self->ad_start_delay))
@@ -2537,7 +2537,7 @@ void ad_misc_particle_copytemplate ()
 	}
 	else
 	{
-		self.set (&qfields::ad_dpp_name, game::Str (QSTR(53425, "")));
+		self.set (&qfields::ad_dpp_name, QSTRS(53425, ""));
 		// if (self.owner.ad_dpp_wait) self.ad_dpp_wait = self.owner.ad_dpp_wait;
 	}
 	if (E(self->owner)->ad_dpp_wait != 0.0f)
@@ -3247,7 +3247,7 @@ void ad_Default_ParticleTrail (Ent ad_targ)
 		// ad_targ.ad_part_style = ad_PARTICLE_BURST_RED;
 		ad_targ.set (&qfields::ad_part_style, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// ad_targ.ad_dpp_name = "TR_ROCKET";
-		ad_targ.set (&qfields::ad_dpp_name, game::Str (QSTR(67569, "TR_ROCKET")));
+		ad_targ.set (&qfields::ad_dpp_name, QSTRS(67569, "TR_ROCKET"));
 		// ad_targ.ad_part_qccol1 = 70; // Light red (64+6)
 		ad_targ.set (&qfields::ad_part_qccol1, 70.0f);
 		// ad_targ.ad_part_qccol2 = 104; // Skin/Yellow (96+8)

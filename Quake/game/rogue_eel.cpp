@@ -223,7 +223,7 @@ void eel_walk1 ()
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "eel/eactive1.wav", 1, ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(62365, "eel/eactive1.wav")), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(62365, "eel/eactive1.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// ai_walk(6);
 	qc::ai_walk(6.0f);
@@ -300,7 +300,7 @@ void eel_run1 ()
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "eel/eactive1.wav", 1, ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(62365, "eel/eactive1.wav")), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(62365, "eel/eactive1.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// ai_run(10);
 	qc::ai_run(10.0f);
@@ -499,7 +499,7 @@ void eel_attack8 ()
 	// eel_pitch_change();
 	qc::eel_pitch_change();
 	// sound(self, CHAN_WEAPON, "eel/eatt1.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, game::Str (QSTR(62366, "eel/eatt1.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(62366, "eel/eatt1.wav"), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -568,7 +568,7 @@ void eel_death1 ()
 	// self.effects = 0;
 	self.set (&qfields::effects, 0.0f);
 	// sound(self, CHAN_VOICE, "eel/edie3r.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(62367, "eel/edie3r.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(62367, "eel/edie3r.wav"), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -698,7 +698,7 @@ void eel_death15 ()
 	const FnFrame frame (fnum::eel_death15);
 	// void() eel_death15 =[    $eeldth9,    eel_death16    ] {droptofloor();};
 	QCPP_STATE(14.0f, G->eel_death16);
-	QCPP_BUILTIN(381408, 0, 30); // droptofloor
+	bi::droptofloor ();
 }
 
 // rogue_eel.qc:142
@@ -730,13 +730,13 @@ void eel_death ()
 		// self.effects = 0;
 		self.set (&qfields::effects, 0.0f);
 		// ThrowHead ("progs/eelgib.mdl", self.health);
-		qc::ThrowHead(game::Str (QSTR(53723, "progs/eelgib.mdl")), self->health);
+		qc::ThrowHead(QSTRS(53723, "progs/eelgib.mdl"), self->health);
 		// ThrowGib("progs/gib1.mdl", self.health);
-		qc::ThrowGib(game::Str (QSTR(53702, "progs/gib1.mdl")), self->health);
+		qc::ThrowGib(QSTRS(53702, "progs/gib1.mdl"), self->health);
 		// ThrowGib("progs/gib1.mdl", self.health);
-		qc::ThrowGib(game::Str (QSTR(53702, "progs/gib1.mdl")), self->health);
+		qc::ThrowGib(QSTRS(53702, "progs/gib1.mdl"), self->health);
 		// ThrowGib("progs/gib1.mdl", self.health);
-		qc::ThrowGib(game::Str (QSTR(53702, "progs/gib1.mdl")), self->health);
+		qc::ThrowGib(QSTRS(53702, "progs/gib1.mdl"), self->health);
 		// return;
 		return;
 	}
@@ -771,7 +771,7 @@ void eel_pain1 ()
 	// self.pain_finished = time + 1;
 	self.set (&qfields::pain_finished, G->time + 1.0f);
 	// sound(self, CHAN_VOICE, "eel/epain3.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(62368, "eel/epain3.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(62368, "eel/epain3.wav"), 1.0f, G->TRUE_);
 	// self.skin=0;
 	self.set (&qfields::skin, 0.0f);
 	// };
@@ -841,12 +841,12 @@ void monster_eel ()
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/eel2.mdl", "progs/eelgib.mdl", "sound/eel/eactive1.wav", "sound/eel/eatt1.wav") && VR_Has4("sound/eel/edie3r.wav", "soun
-	t0 = qc::VR_Has4(game::Str (QSTR(57105, "progs/eel2.mdl")), game::Str (QSTR(53723, "progs/eelgib.mdl")), game::Str (QSTR(62369, "sound/eel/eactive1.wav")), game::Str (QSTR(62370, "sound/eel/eatt1.wav")));
+	t0 = qc::VR_Has4(QSTRS(57105, "progs/eel2.mdl"), QSTRS(53723, "progs/eelgib.mdl"), QSTRS(62369, "sound/eel/eactive1.wav"), QSTRS(62370, "sound/eel/eatt1.wav"));
 	if (t0 != 0.0f)
 	{
-		F(OFS_RETURN) = qc::VR_Has4(game::Str (QSTR(62371, "sound/eel/edie3r.wav")), game::Str (QSTR(62372, "sound/eel/eelc5.wav")), game::Str (QSTR(62373, "sound/eel/epain3.wav")), game::Str (QSTR(53425, "")));
+		F(OFS_RETURN) = qc::VR_Has4(QSTRS(62371, "sound/eel/edie3r.wav"), QSTRS(62372, "sound/eel/eelc5.wav"), QSTRS(62373, "sound/eel/epain3.wav"), QSTRS(53425, ""));
 	}
-	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), game::Str (QSTR(62305, "Rogue")));
+	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), QSTRS(62305, "Rogue"));
 	if (!QI(t0))
 	{
 		return;

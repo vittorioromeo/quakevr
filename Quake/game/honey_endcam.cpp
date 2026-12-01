@@ -93,7 +93,7 @@ void clear_idlescale ()
 		frame.loop ();
 		if (!(p != G->world.ofs ())) break;
 		// stuffcmd(p, "v_iyaw_level 0\nv_iroll_level 0\nv_ipitch_level 0\n");
-		qc::stuffcmd(Ent (p), game::Str (QSTR(62809, "v_iyaw_level 0\nv_iroll_level 0\nv_ipitch_level 0\n")));
+		qc::stuffcmd(Ent (p), QSTRS(62809, "v_iyaw_level 0\nv_iroll_level 0\nv_ipitch_level 0\n"));
 		// p = VR_NextPlayer(p);
 		p = bi::find (Ent (p), fld::classname, QSTRS(53483, "player")).ofs ();
 	}
@@ -115,19 +115,19 @@ void reset_idlescale ()
 		frame.loop ();
 		if (!(p != G->world.ofs ())) break;
 		// stuffcmd(p, "v_iyaw_level ");
-		qc::stuffcmd(Ent (p), game::Str (QSTR(62810, "v_iyaw_level ")));
+		qc::stuffcmd(Ent (p), QSTRS(62810, "v_iyaw_level "));
 		// stuffcmd_float(p, endcam.pos1_x);
 		qc::stuffcmd_float(Ent (p), E(G->endcam)->pos1.x);
 		// stuffcmd(p, "\nv_iroll_level ");
-		qc::stuffcmd(Ent (p), game::Str (QSTR(62811, "\nv_iroll_level ")));
+		qc::stuffcmd(Ent (p), QSTRS(62811, "\nv_iroll_level "));
 		// stuffcmd_float(p, endcam.pos1_y);
 		qc::stuffcmd_float(Ent (p), E(G->endcam)->pos1.y);
 		// stuffcmd(p, "\nv_ipitch_level ");
-		qc::stuffcmd(Ent (p), game::Str (QSTR(62812, "\nv_ipitch_level ")));
+		qc::stuffcmd(Ent (p), QSTRS(62812, "\nv_ipitch_level "));
 		// stuffcmd_float(p, endcam.pos1_z);
 		qc::stuffcmd_float(Ent (p), E(G->endcam)->pos1.z);
 		// stuffcmd(p, "\n");
-		qc::stuffcmd(Ent (p), game::Str (QSTR(53510, "\n")));
+		qc::stuffcmd(Ent (p), QSTRS(53510, "\n"));
 		// p = VR_NextPlayer(p);
 		p = bi::find (Ent (p), fld::classname, QSTRS(53483, "player")).ofs ();
 	}
@@ -154,7 +154,7 @@ void endcam_done ()
 		}
 		else
 		{
-			G->nextmap = game::Str (QSTR(54065, "start"));
+			G->nextmap = QSTRS(54065, "start");
 			// GotoNextMap();
 		}
 	}
@@ -192,7 +192,7 @@ void endcam_cutscene ()
 		// other.movetype = MOVETYPE_NONE;
 		G->other.set (&qfields::movetype, 0.0f);
 		// other.weaponmodel = "";
-		G->other.set (&qfields::weaponmodel, game::Str (QSTR(53425, "")));
+		G->other.set (&qfields::weaponmodel, QSTRS(53425, ""));
 		// other.modelindex = 0;
 		G->other.set (&qfields::modelindex, 0.0f);
 		// setorigin(other, endcam.origin);
@@ -204,7 +204,7 @@ void endcam_cutscene ()
 	// WriteByte(MSG_ALL, SVC_CUTSCENE);
 	qc::WriteByte(G->VR_ATT_DAGGER_, G->IID_PLASMA_GUN_);
 	// WriteString (MSG_ALL, "");
-	qc::WriteString(G->VR_ATT_DAGGER_, game::Str (QSTR(53425, "")));
+	qc::WriteString(G->VR_ATT_DAGGER_, QSTRS(53425, ""));
 	// }
 }
 
@@ -251,7 +251,7 @@ void endcam_muzak_start ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::endcam_muzak_start);
 	// sound(self, CHAN_VOICE, "honey/muzak4.wav", 1, ATTN_NONE);
-	qc::sound (G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(62813, "honey/muzak4.wav")), 1.0f, G->cVR_OffHand);
+	qc::sound (G->self, G->VR_ATT_DAGGER_, QSTRS(62813, "honey/muzak4.wav"), 1.0f, G->cVR_OffHand);
 	// }
 }
 

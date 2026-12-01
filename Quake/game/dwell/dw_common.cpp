@@ -311,7 +311,7 @@ void DW_MissileTouch ()
 		qc::T_RadiusDamage(G->self, Ent (QI(E(G->self)->owner.bits ())), E(G->self)->cnt, G->other);
 	}
 	// sound(self, CHAN_WEAPON, "weapons/r_exp3.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, Str (QSTR(55486, "weapons/r_exp3.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(55486, "weapons/r_exp3.wav"), 1.0f, G->TRUE_);
 	// DW_Boom(self.origin);
 	qc::DW_Boom(E(G->self)->origin);
 	// remove(self);
@@ -345,7 +345,7 @@ int DW_Missile (glm::vec3 org, glm::vec3 vel, Str mdl, float direct, float splas
 	// m.enemy = self.enemy;
 	Ent (m).set (&qfields::enemy, self->enemy);
 	// m.classname = "dw_missile";
-	Ent (m).set (&qfields::classname, game::Str (QSTR(76144, "dw_missile")));
+	Ent (m).set (&qfields::classname, QSTRS(76144, "dw_missile"));
 	// m.movetype = MOVETYPE_FLYMISSILE;
 	Ent (m).set (&qfields::movetype, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 	// m.solid = SOLID_BBOX;
@@ -597,7 +597,7 @@ void DW_MonsterRow ()
 		F(54562) = 221.0f;
 		QCALL(qc::VR_AD_MonKd, 34.0f, 5.0f, 61.0f, 10.0f, G->cvarh_vr_corpse_health_shambler, G->cvarh_vr_knockdown_chance_shambler, 211.0f, 199.0f);
 		// self.ad_headmdl = "progs/e2/h_brute.mdl";
-		self.set (&qfields::ad_headmdl, game::Str (QSTR(76148, "progs/e2/h_brute.mdl")));
+		self.set (&qfields::ad_headmdl, QSTRS(76148, "progs/e2/h_brute.mdl"));
 		// };
 		return;
 	}

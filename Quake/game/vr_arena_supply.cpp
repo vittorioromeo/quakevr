@@ -647,7 +647,7 @@ int VR_ARENA_SupplyLine ()
 	// if(ar_drop_shards == 1) { s = VR_ARENA_ListAdd(s, "an armour shard"); }
 	if (G->ar_drop_shards == 1.0f)
 	{
-		s = qc::VR_ARENA_ListAdd(game::Str (s), game::Str (QSTR(72391, "an armour shard")));
+		s = qc::VR_ARENA_ListAdd(game::Str (s), QSTRS(72391, "an armour shard"));
 		// else if(ar_drop_shards > 1) { s = VR_ARENA_ListAdd(s, sprintf("%g armour shards", ar_drop_shards)); }
 	}
 	else if (G->ar_drop_shards > 1.0f)
@@ -658,7 +658,7 @@ int VR_ARENA_SupplyLine ()
 	// if(ar_dir_drop_mega > 0) { s = VR_ARENA_ListAdd(s, "a megahealth"); }
 	if (G->ar_dir_drop_mega > 0.0f)
 	{
-		s = qc::VR_ARENA_ListAdd(game::Str (s), game::Str (QSTR(72393, "a megahealth")));
+		s = qc::VR_ARENA_ListAdd(game::Str (s), QSTRS(72393, "a megahealth"));
 	}
 	// if(ar_dir_drop_ammo > 0) { s = VR_ARENA_ListAdd(s, ar_dir_drop_ammo > 1 ? sprintf("%g boxes of shells", ar_dir_drop_ammo) : "a box of shells"); }
 	if (G->ar_dir_drop_ammo > 0.0f)
@@ -678,15 +678,15 @@ int VR_ARENA_SupplyLine ()
 	switch (qcpp_case(G->ar_dir_drop_power))
 	{
 	case 9:
-		s = qc::VR_ARENA_ListAdd(game::Str (s), game::Str (QSTR(72395, "a QUAD DAMAGE")));
+		s = qc::VR_ARENA_ListAdd(game::Str (s), QSTRS(72395, "a QUAD DAMAGE"));
 		// else if(ar_dir_drop_power == 10) { s = VR_ARENA_ListAdd(s, "a RING OF SHADOWS"); }
 		break;
 	case 10:
-		s = qc::VR_ARENA_ListAdd(game::Str (s), game::Str (QSTR(72396, "a RING OF SHADOWS")));
+		s = qc::VR_ARENA_ListAdd(game::Str (s), QSTRS(72396, "a RING OF SHADOWS"));
 		// else if(ar_dir_drop_power == 11) { s = VR_ARENA_ListAdd(s, "a PENTAGRAM"); }
 		break;
 	case 11:
-		s = qc::VR_ARENA_ListAdd(game::Str (s), game::Str (QSTR(72397, "a PENTAGRAM")));
+		s = qc::VR_ARENA_ListAdd(game::Str (s), QSTRS(72397, "a PENTAGRAM"));
 		break;
 	}
 	// if(s == "") { return ""; }

@@ -376,7 +376,7 @@ int make_waypoint (glm::vec3 org)
 	// point = spawn();
 	point = bi::spawn ().ofs ();
 	// point.classname = "waypoint";
-	Ent (point).set (&qfields::classname, game::Str (QSTR(64006, "waypoint")));
+	Ent (point).set (&qfields::classname, QSTRS(64006, "waypoint"));
 	// point.solid = SOLID_TRIGGER;
 	Ent (point).set (&qfields::solid, G->TRUE_);
 	// point.movetype = MOVETYPE_NONE;
@@ -1610,7 +1610,7 @@ void SpawnTempWaypoint (glm::vec3 org)
 		tep = QCPP_LOAD(G->self, I(23527));
 		// tep.classname = "temp_waypoint";
 	}
-	Ent (tep).set (&qfields::classname, game::Str (QSTR(64009, "temp_waypoint")));
+	Ent (tep).set (&qfields::classname, QSTRS(64009, "temp_waypoint"));
 	// tep.solid = SOLID_TRIGGER;
 	Ent (tep).set (&qfields::solid, G->TRUE_);
 	// tep.movetype = MOVETYPE_NOCLIP;

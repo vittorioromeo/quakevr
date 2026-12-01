@@ -501,7 +501,7 @@ void VR_DCTest_Place (float xDist, float xItems)
 		// t = spawn();
 		t = bi::spawn ().ofs ();
 		// t.classname = "vr_dmgcredit_target";
-		Ent (t).set (&qfields::classname, game::Str (QSTR(71110, "vr_dmgcredit_target")));
+		Ent (t).set (&qfields::classname, QSTRS(71110, "vr_dmgcredit_target"));
 		// t.solid = SOLID_SLIDEBOX;
 		Ent (t).set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// t.movetype = MOVETYPE_NONE;
@@ -795,7 +795,7 @@ void VR_DCTest_Think ()
 		// if(!vr_dctest_pass) { vr_dctest_by = ""; } // (what struck it in either pass)
 		if (!QI(G->vr_dctest_pass))
 		{
-			G->vr_dctest_by = game::Str (QSTR(53425, ""));
+			G->vr_dctest_by = QSTRS(53425, "");
 		}
 		// float clip = VRGetEntWeaponClip(p, cVR_MainHand);
 		clip = qc::VRGetEntWeaponClip(Ent (p), G->TRUE_);
@@ -949,7 +949,7 @@ void VR_DCTest_Frame ()
 	G->vr_dctest_ticks = 0.0f;
 	G->vr_dctest_pass = 0.0f;
 	// VR_Test_BeginFlags("dmgcredit", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(Str (QSTR(71115, "dmgcredit")), G->TRUE_);
+	qc::VR_Test_BeginFlags(QSTRS(71115, "dmgcredit"), G->TRUE_);
 	// vr_dctest_index = 0;
 	G->vr_dctest_index = 0.0f;
 	// vr_dctest_end = VR_DCTEST_COUNT;
@@ -984,7 +984,7 @@ void VR_DCTest_Frame ()
 	// entity d = spawn();
 	d = bi::spawn ().ofs ();
 	// d.classname = "vr_dmgcredit_test";
-	Ent (d).set (&qfields::classname, game::Str (QSTR(51937, "vr_dmgcredit_test")));
+	Ent (d).set (&qfields::classname, QSTRS(51937, "vr_dmgcredit_test"));
 	// d.think = VR_DCTest_Think;
 	Ent (d).set (&qfields::think, G->VR_DCTest_Think);
 	// d.nextthink = time + 0.1;

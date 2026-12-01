@@ -106,7 +106,7 @@ void cu_worldspawn ()
 	// cu_fog_fixKeys(); // -1 -> 0 switch, if world has fog values
 	qc::cu_fog_fixKeys();
 	// cu_keyType = "Key"; // default if there are no keys placed in the map
-	G->cu_keyType = game::Str (QSTR(75757, "Key"));
+	G->cu_keyType = QSTRS(75757, "Key");
 	// if (cvar("pr_checkextension"))
 	t0 = bi::cvar (QSTRS(67897, "pr_checkextension")) != 0.0f;
 	if (QI(t0))
@@ -182,9 +182,9 @@ void cu_worldspawn ()
 	// precache_sound ("items/armor1.wav");  // armor up
 	bi::precache_sound (QSTRS(53900, "items/armor1.wav"));
 	// cu_precache_sound3("items/pack.wav"); // backpacks can play either of these
-	qc::cu_precache_sound3(Str (QSTR(75769, "items/pack.wav")));
+	qc::cu_precache_sound3(QSTRS(75769, "items/pack.wav"));
 	// cu_precache_sound3("items/patch.wav");
-	qc::cu_precache_sound3(Str (QSTR(75770, "items/patch.wav")));
+	qc::cu_precache_sound3(QSTRS(75770, "items/patch.wav"));
 	// precache_sound ("player/gib.wav");   // player gib sound
 	bi::precache_sound (QSTRS(56829, "player/gib.wav"));
 	// precache_sound ("player/udeath.wav");  // player gib sound
@@ -252,7 +252,7 @@ void cu_worldspawn ()
 	// precache_model ("progs/s_explod.spr"); // sprite explosion
 	bi::precache_model (QSTRS(57005, "progs/s_explod.spr"));
 	// precache_model (VR_ModelOr("progs/s_explo2.spr", "progs/s_explod.spr")); // sprite weak explosion
-	bi::precache_model (Str (QI (QF(qc::VR_ModelOr(Str (QSTR(75870, "progs/s_explo2.spr")), Str (QSTR(57005, "progs/s_explod.spr")))))));
+	bi::precache_model (Str (QI (QF(qc::VR_ModelOr(QSTRS(75870, "progs/s_explo2.spr"), QSTRS(57005, "progs/s_explod.spr"))))));
 	// precache_model ("progs/bolt.mdl");  // for lightning gun
 	bi::precache_model (QSTRS(55595, "progs/bolt.mdl"));
 	// precache_model ("progs/bolt2.mdl");  // for lightning gun
@@ -291,7 +291,7 @@ void cu_InitBodyQueue ()
 	// cu_bq = spawn();
 	cu_bq = bi::spawn ().ofs ();
 	// cu_bq.classname = "bodyqueue";
-	Ent (cu_bq).set (&qfields::classname, game::Str (QSTR(75871, "bodyqueue")));
+	Ent (cu_bq).set (&qfields::classname, QSTRS(75871, "bodyqueue"));
 	// cu_bq.owner = cu_bq;
 	Ent (cu_bq).set (&qfields::owner, Ent (cu_bq));
 	// cu_bodyqueue_head = cu_bq;
@@ -306,7 +306,7 @@ void cu_InitBodyQueue ()
 		// cu_bq = spawn();
 		cu_bq = bi::spawn ().ofs ();
 		// cu_bq.classname = "bodyqueue";
-		Ent (cu_bq).set (&qfields::classname, game::Str (QSTR(75871, "bodyqueue")));
+		Ent (cu_bq).set (&qfields::classname, QSTRS(75871, "bodyqueue"));
 		// cu_bq.owner = cu_bodyqueue_head.owner;
 		Ent (cu_bq).set (&qfields::owner, E(G->cu_bodyqueue_head)->owner);
 		// cu_bodyqueue_head.owner = cu_bq;

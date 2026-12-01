@@ -907,7 +907,7 @@ void VR_FlatGrab_LetGoDrag (float xHand)
 	// propdrag(world, self, xHand, '0 0 0', -1, 0, 0, 0);
 	bi::propdrag (G->world, G->self, xHand, glm::vec3(0.0f, 0.0f, 0.0f), -1.0f, 0.0f, 0.0f, 0.0f);
 	// VR_Hand_Unbusy(self, xHand, VR_HOLD_DRAG, "letgo");
-	qc::VR_Hand_Unbusy(G->self, xHand, G->IID_EMPATHY_SHIELDS_, game::Str (QSTR(54260, "letgo")));
+	qc::VR_Hand_Unbusy(G->self, xHand, G->IID_EMPATHY_SHIELDS_, QSTRS(54260, "letgo"));
 	// self.vr_flatgrab_hands = self.vr_flatgrab_hands - (self.vr_flatgrab_hands & VR_FlatGrab_HandBit(xHand));
 	t0 = self->vr_flatgrab_hands;
 	t1 = self->vr_flatgrab_hands;
@@ -989,7 +989,7 @@ float VR_FlatGrab_TakeDrag (Ent e, glm::vec3 eye, glm::vec3 aim, float canMain, 
 			if (QI(t1))
 			{
 				// VR_Hand_Busy(self, h, VR_HOLD_DRAG, e, "drag");
-				qc::VR_Hand_Busy(G->self, h, G->IID_EMPATHY_SHIELDS_, e, game::Str (QSTR(57557, "drag")));
+				qc::VR_Hand_Busy(G->self, h, G->IID_EMPATHY_SHIELDS_, e, QSTRS(57557, "drag"));
 				// self.vr_flatgrab_hands = self.vr_flatgrab_hands | VR_FlatGrab_HandBit(h);
 				t1 = self->vr_flatgrab_hands;
 				t1 = (float)((int)t1 | (int)qc::VR_FlatGrab_HandBit(h));
@@ -1486,7 +1486,7 @@ void VR_FlatGrab_ReleaseHeld (Ent xRag, glm::vec3 xVel)
 	if (hadOff != 0.0f)
 	{
 		// VR_Hand_Release(self, cVR_OffHand, "letgo");
-		qc::VR_Hand_Release(G->self, G->cVR_OffHand, game::Str (QSTR(54260, "letgo")));
+		qc::VR_Hand_Release(G->self, G->cVR_OffHand, QSTRS(54260, "letgo"));
 		// VR_Ragdoll_LetGo(cVR_OffHand, xRag);
 		qc::VR_Ragdoll_LetGo(G->cVR_OffHand, xRag);
 		// self.vr_flatgrab_hands = self.vr_flatgrab_hands - (self.vr_flatgrab_hands & 1);
@@ -1497,7 +1497,7 @@ void VR_FlatGrab_ReleaseHeld (Ent xRag, glm::vec3 xVel)
 	if (hadMain != 0.0f)
 	{
 		// VR_Hand_Release(self, cVR_MainHand, "letgo");
-		qc::VR_Hand_Release(G->self, G->TRUE_, game::Str (QSTR(54260, "letgo")));
+		qc::VR_Hand_Release(G->self, G->TRUE_, QSTRS(54260, "letgo"));
 		// VR_Ragdoll_LetGo(cVR_MainHand, xRag);
 		qc::VR_Ragdoll_LetGo(G->TRUE_, xRag);
 		// self.vr_flatgrab_hands = self.vr_flatgrab_hands - (self.vr_flatgrab_hands & 2);

@@ -192,7 +192,7 @@ void VR_AGDT_TryEnd (Ent p, Ent g_)
 	if (E(g_)->vr_ag_tug_pl)
 	{
 		// VR_AG_TugEnd(g, FALSE, "test");
-		qc::VR_AG_TugEnd(g_, G->cVR_OffHand, Str (QSTR(54850, "test")));
+		qc::VR_AG_TugEnd(g_, G->cVR_OffHand, QSTRS(54850, "test"));
 	}
 	// localcmd("-grabmain\n");
 	bi::localcmd (QSTRS(59186, "-grabmain\n"));
@@ -481,7 +481,7 @@ void VR_AGDT_Down ()
 			break;
 		case 1:
 			// r = VR_KdTrig_Bump(VR_KDT_TACKLE, g, p, cvar_hget(cvarh_vr_kdtrig_tackle_weight), back, 1, "the test's charge");
-			r = qc::VR_KdTrig_Bump(G->FL_CLIENT_, Ent (g_), Ent (p), qbi::cvar_hget(G->cvarh_vr_kdtrig_tackle_weight), back, 1.0f, Str (QSTR(73467, "the test's charge")));
+			r = qc::VR_KdTrig_Bump(G->FL_CLIENT_, Ent (g_), Ent (p), qbi::cvar_hget(G->cvarh_vr_kdtrig_tackle_weight), back, 1.0f, QSTRS(73467, "the test's charge"));
 			// else if(vr_agdt_m == 2)
 			break;
 		case 2:
@@ -697,7 +697,7 @@ void VR_AGDT_Down ()
 		// vr_agdt_press = time;
 		G->vr_agdt_press = G->time;
 		// vr_ag_tug_why = "";
-		G->vr_ag_tug_why = game::Str (QSTR(53425, ""));
+		G->vr_ag_tug_why = QSTRS(53425, "");
 		// vr_agt_step = 4;
 		G->vr_agt_step = 4.0f;
 		// return;
@@ -1118,7 +1118,7 @@ void VR_AGWS_Frame ()
 			// cvar_set("vr_agrunt_shotdisarm_chance_scale", "0");
 			bi::cvar_set (QSTRS(51404, "vr_agrunt_shotdisarm_chance_scale"), QSTRS(53525, "0"));
 			// VR_Test_Nest("agtest", VR_TEST_LOUD); // (its own tally)
-			qc::VR_Test_Nest(Str (QSTR(72488, "agtest")), G->TRUE_);
+			qc::VR_Test_Nest(QSTRS(72488, "agtest"), G->TRUE_);
 		}
 		// if(vr_agws_w > 5)
 		if (G->vr_agws_w > 5.0f)
@@ -1130,7 +1130,7 @@ void VR_AGWS_Frame ()
 			// cvar_set("vr_agrunt_shotdisarm_chance_scale", ftos(vr_agws_keep_scale));
 			bi::cvar_set (QSTRS(51404, "vr_agrunt_shotdisarm_chance_scale"), Str (QI (bi::ftos (G->vr_agws_keep_scale).bits ())));
 			// VR_Test_VerdictPart("weaponshot:");
-			qc::VR_Test_VerdictPart(Str (QSTR(73750, "weaponshot:")));
+			qc::VR_Test_VerdictPart(QSTRS(73750, "weaponshot:"));
 			// VR_Test_Unnest();
 			qc::VR_Test_Unnest();
 			// VR_AGPT_Clear();

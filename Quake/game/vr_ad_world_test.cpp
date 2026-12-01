@@ -162,7 +162,7 @@ void AD_WorldTest (float request, Ent p)
 				}
 				else
 				{
-					Ent (prop).set (&qfields::classname, game::Str (QSTR(70422, "vr_ad_button_test_prop")));
+					Ent (prop).set (&qfields::classname, QSTRS(70422, "vr_ad_button_test_prop"));
 					// setsize(prop, '-4 -4 -4', '4 4 4');
 					bi::setsize (Ent (prop), glm::vec3(-4.0f, -4.0f, -4.0f), glm::vec3(4.0f, 4.0f, 4.0f));
 					// setorigin(prop, (button.absmin + button.absmax) * 0.5);
@@ -173,7 +173,7 @@ void AD_WorldTest (float request, Ent p)
 					// VR_Buttons_PropFrame(p, cVR_MainHand);
 					qc::VR_Buttons_PropFrame(p, G->TRUE_);
 					// VR_Hand_Release(p, cVR_MainHand, "test"); self = button;
-					qc::VR_Hand_Release(p, G->TRUE_, Str (QSTR(54850, "test")));
+					qc::VR_Hand_Release(p, G->TRUE_, QSTRS(54850, "test"));
 					G->self = Ent (button);
 					// remove(prop);
 				}
@@ -343,7 +343,7 @@ void AD_WorldTest (float request, Ent p)
 		bi::bprint (bi::sprintf (QSTRS(70433, "adworld: holster ammo %g held %g models %s/%s\n"), E(p)->ammo_shells, float(I(OFS_RETURN) != G->world.ofs ()), E(p)->weaponmodel.bits (), E(p)->weaponmodel2.bits ()));
 		// entity placed = spawn(); placed.classname = "item_backpack";
 		placed = bi::spawn ().ofs ();
-		Ent (placed).set (&qfields::classname, game::Str (QSTR(68207, "item_backpack")));
+		Ent (placed).set (&qfields::classname, QSTRS(68207, "item_backpack"));
 		// placed.origin = p.origin + '96 0 24'; placed.ammo_shells = 5;
 		Ent (placed).set (&qfields::origin, E(p)->origin + glm::vec3(96.0f, 0.0f, 24.0f));
 		Ent (placed).set (&qfields::ammo_shells, 5.0f);
@@ -489,7 +489,7 @@ void AD_WorldTest (float request, Ent p)
 		// entity flat = spawn();
 		flat = bi::spawn ().ofs ();
 		// flat.classname = "vr_test_flatladder";
-		Ent (flat).set (&qfields::classname, game::Str (QSTR(70444, "vr_test_flatladder")));
+		Ent (flat).set (&qfields::classname, QSTRS(70444, "vr_test_flatladder"));
 		// flat.solid = SOLID_TRIGGER;
 		Ent (flat).set (&qfields::solid, G->TRUE_);
 		// flat.vr_climb_ladder = 1;

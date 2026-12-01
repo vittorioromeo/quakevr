@@ -1173,7 +1173,7 @@ float VR_Decap_Slash (float xHand, glm::vec3 xAt, float xLive)
 	// float thing = b.mh_thing;
 	thing = E(b)->mh_thing;
 	// vr_decap_no = "not a blade held by its handle";
-	G->vr_decap_no = game::Str (QSTR(57730, "not a blade held by its handle"));
+	G->vr_decap_no = QSTRS(57730, "not a blade held by its handle");
 	// if(b.mh_free || (thing != VR_MTHING_SWORD && thing != VR_MTHING_AXE && thing != VR_MTHING_SAW) ||
 	t0 = E(b)->mh_free;
 	t1 = t0 != 0.0f;
@@ -1730,7 +1730,7 @@ float VR_Decap_Judge (Ent targ, float xHand)
 	int b, zone, ternary_77525, kind, no, angles;
 	glm::vec3 oldForward, oldRight, oldUp, at, p, ternary, q, line, vp, axis, across, side, v0;
 	// vr_decap_judge_why = "";
-	G->vr_decap_judge_why = game::Str (QSTR(53425, ""));
+	G->vr_decap_judge_why = QSTRS(53425, "");
 	// vr_decap_judge_zone = 0;
 	G->vr_decap_judge_zone = 0.0f;
 	// if(xHand < 0 || !(self.flags & FL_CLIENT) || !VR_Decap_Judged(targ))
@@ -2241,7 +2241,7 @@ void VR_Decap_PopEffects (Ent e, glm::vec3 xAt, glm::vec3 xVel)
 	I(OFS_RETURN) = qc::VR_Gib_SquishSound(G->cVR_OffHand);
 	qc::VR_SoundVaried(e, G->cVR_OffHand, Str (QI(F(OFS_RETURN))), 1.0f, G->TRUE_);
 	// sound(e, CHAN_BODY, "player/udeath.wav", 0.8, ATTN_NORM);
-	qc::sound(e, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (QSTR(53745, "player/udeath.wav")), 0.800000012f, G->TRUE_);
+	qc::sound(e, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(53745, "player/udeath.wav"), 0.800000012f, G->TRUE_);
 	// vr_decap_pops++;
 	G->vr_decap_pops = G->vr_decap_pops + 1.0f;
 	// };
@@ -2337,7 +2337,7 @@ void VR_Decap_Effects (Ent e, glm::vec3 xVel, float xHow)
 		I(OFS_RETURN) = qc::VR_Gib_SquishSound(G->cVR_OffHand);
 		qc::VR_SoundVaried(e, G->cVR_OffHand, Str (QI(F(OFS_RETURN))), 1.0f, G->TRUE_);
 		// sound(e, CHAN_BODY, "player/udeath.wav", 0.5, ATTN_NORM);
-		qc::sound(e, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (QSTR(53745, "player/udeath.wav")), 0.5f, G->TRUE_);
+		qc::sound(e, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(53745, "player/udeath.wav"), 0.5f, G->TRUE_);
 		// VR_BloodMist(neck, xVel, 0.6);
 		qc::VR_BloodMist(neck, xVel, 0.600000024f);
 		// VR_Gore_Burst(neck, out, 0.5);
@@ -2380,7 +2380,7 @@ void VR_Decap_Effects (Ent e, glm::vec3 xVel, float xHow)
 		// entity f = spawn();
 		f = bi::spawn ().ofs ();
 		// f.classname = "vr_decap_fountain";
-		Ent (f).set (&qfields::classname, game::Str (QSTR(51828, "vr_decap_fountain")));
+		Ent (f).set (&qfields::classname, QSTRS(51828, "vr_decap_fountain"));
 		// f.owner = e;
 		Ent (f).set (&qfields::owner, e);
 		// f.ltime = time;
@@ -3046,7 +3046,7 @@ float VR_Decap_HeadBoltArm (Ent targ, glm::vec3 xAt, glm::vec3 xDir, float xDama
 	// vr_decap_chance = VR_Decap_PopChance(QVR_DECAP_LIGHTNING, vlen(xAt - (self.origin + self.view_ofs)), 1);
 	G->vr_decap_chance = qc::VR_Decap_PopChance(G->QVR_HS_RIGHT_HIP_HOLSTER_, qbi::vlen(xAt - (self->origin + self->view_ofs)), 1.0f);
 	// vr_decap_why = "a bolt";
-	G->vr_decap_why = game::Str (QSTR(57767, "a bolt"));
+	G->vr_decap_why = QSTRS(57767, "a bolt");
 	// return TRUE;
 	return G->TRUE_;
 }

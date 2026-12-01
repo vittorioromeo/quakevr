@@ -136,7 +136,7 @@ void ad_setup_tethersystem ()
 			// dprint("\n");
 			bi::dprint (QSTRS(53510, "\n"));
 			// self.ad_tethertarget = "";
-			self.set (&qfields::ad_tethertarget, game::Str (QSTR(53425, "")));
+			self.set (&qfields::ad_tethertarget, QSTRS(53425, ""));
 			// return;
 			return;
 		}
@@ -170,7 +170,7 @@ void ad_setup_tethersystem ()
 				self.set (&qfields::ad_th_tether, self->ad_th_missile);
 			}
 			// self.ad_tethertarget = "";
-			self.set (&qfields::ad_tethertarget, game::Str (QSTR(53425, "")));
+			self.set (&qfields::ad_tethertarget, QSTRS(53425, ""));
 		}
 		// };
 	}

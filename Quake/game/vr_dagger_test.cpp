@@ -57,7 +57,7 @@ void VR_DG_Begin ()
 	float ternary;
 	bool t0;
 	// VR_Test_BeginFlags("embeddagger", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(game::Str (QSTR(59822, "embeddagger")), G->TRUE_);
+	qc::VR_Test_BeginFlags(QSTRS(59822, "embeddagger"), G->TRUE_);
 	// cvar_set("vr_knockdown", "0"); // (as test 7: a blow's chance of one takes the body from the hand)
 	bi::cvar_set (QSTRS(52552, "vr_knockdown"), QSTRS(53525, "0"));
 	// cvar_set("vr_hit_stagger", "0"); // (as test 11: a blow's own chance of a stagger moves the body off the stab)
@@ -543,13 +543,13 @@ void VR_DG_Frame ()
 			if (dag != 0.0f)
 			{
 				// VR_Test_Check(g.vr_skewer_p == world, "a second gib is not taken (blade full: one at most)");
-				qc::VR_Test_Check(float(E(g_)->vr_skewer_p == G->world), game::Str (QSTR(59841, "a second gib is not taken (blade full: one at most)")));
+				qc::VR_Test_Check(float(E(g_)->vr_skewer_p == G->world), QSTRS(59841, "a second gib is not taken (blade full: one at most)"));
 				// else
 				// VR_Test_Check(g.vr_skewer_p == p, "a second gib is taken, as before");
 			}
 			else
 			{
-				qc::VR_Test_Check(float(E(g_)->vr_skewer_p.ofs () == p), game::Str (QSTR(59842, "a second gib is taken, as before")));
+				qc::VR_Test_Check(float(E(g_)->vr_skewer_p.ofs () == p), QSTRS(59842, "a second gib is taken, as before"));
 				// VR_ET_To(3);
 			}
 			qc::VR_ET_To(3.0f);

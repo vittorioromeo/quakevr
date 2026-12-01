@@ -52,8 +52,7 @@ void cu_SUB_Remove ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_SUB_Remove);
 	// void() cu_SUB_Remove = { remove(self); }
-	I(OFS_PARM0) = G->self.ofs ();
-	QCPP_BUILTIN(783697, 1, 14); // remove
+	bi::remove (G->self);
 }
 
 // copper/cu_subs.qc:24
@@ -112,7 +111,7 @@ void cu_RemoveTarget (Ent cu_victim)
 		bi::remove (E(cu_victim)->cu_trigger_field);
 	}
 	// sound(cu_victim, cu_CHAN_VOICE, "misc/null.wav", 1, 1);
-	qc::sound(cu_victim, G->VR_ATT_DAGGER_, Str (QSTR(54326, "misc/null.wav")), 1.0f, 1.0f);
+	qc::sound(cu_victim, G->VR_ATT_DAGGER_, QSTRS(54326, "misc/null.wav"), 1.0f, 1.0f);
 	// remove (cu_victim);
 	bi::remove (cu_victim);
 	// }
@@ -225,7 +224,7 @@ float cu_SUB_ShouldSpawn ()
 			// cu_t.impulse = self.impulse;
 			Ent (cu_t).set (&qfields::impulse, self->impulse);
 			// cu_t.classname = "tg_imp";
-			Ent (cu_t).set (&qfields::classname, game::Str (QSTR(75658, "tg_imp")));
+			Ent (cu_t).set (&qfields::classname, QSTRS(75658, "tg_imp"));
 			// self.impulse = 0;
 			self.set (&qfields::impulse, 0.0f);
 			// return cu_TRUE;
@@ -233,7 +232,7 @@ float cu_SUB_ShouldSpawn ()
 		}
 		// else cu_dprint5("\bwarning:\b ", self.classname," with impulse ", ftos(self.impulse), "not in the triggerable range (20-39)\n");
 		bi::ftos (self->impulse);
-		qc::cu_dprint5(Str (QSTR(75659, "........ ")), self->classname, Str (QSTR(75660, " with impulse ")), Str (QI(F(OFS_RETURN))), Str (QSTR(75661, "not in the triggerable range (20-39)\n")));
+		qc::cu_dprint5(QSTRS(75659, "........ "), self->classname, QSTRS(75660, " with impulse "), Str (QI(F(OFS_RETURN))), QSTRS(75661, "not in the triggerable range (20-39)\n"));
 	}
 	// return cu_TRUE;
 	return G->TRUE_;

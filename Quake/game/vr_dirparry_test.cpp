@@ -189,7 +189,7 @@ int VR_DRPT_Knight (float dist)
 	// self = spawn();
 	G->self = Ent (bi::spawn ().ofs ());
 	// self.classname = "monster_knight";
-	game::self ().set (&qfields::classname, game::Str (QSTR(53524, "monster_knight")));
+	game::self ().set (&qfields::classname, QSTRS(53524, "monster_knight"));
 	// setorigin(self, at);
 	bi::setorigin (G->self, at);
 	// self.angles_y = vectoyaw(p.origin - at);
@@ -778,7 +778,7 @@ void VR_DRPT_Judge (Ent g_, float c)
 		// cvar_set("vr_eyeshot", "3"); // (its verdict held 3 s from its blow: drawn now)
 		bi::cvar_set (QSTRS(72741, "vr_eyeshot"), QSTRS(54890, "3"));
 		// VR_AGT_Print("dirparryshot: the strike's verdict held");
-		qc::VR_AGT_Print(Str (QSTR(73268, "dirparryshot: the strike's verdict held")));
+		qc::VR_AGT_Print(QSTRS(73268, "dirparryshot: the strike's verdict held"));
 	}
 	// if(c == 10)
 	if (c == 10.0f)

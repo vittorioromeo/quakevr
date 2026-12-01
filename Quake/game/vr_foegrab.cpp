@@ -161,7 +161,7 @@ float VR_FoeGrab_Taken (Ent m, float xHand, float)
 		if (t0)
 		{
 			// VR_Stealth_Log(m, "touched (held)");
-			qc::VR_Stealth_Log(m, game::Str (QSTR(56401, "touched (held)")));
+			qc::VR_Stealth_Log(m, QSTRS(56401, "touched (held)"));
 		}
 		// VR_Stealth_Spot(m, self);
 		qc::VR_Stealth_Spot(m, G->self);

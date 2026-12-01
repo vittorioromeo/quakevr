@@ -123,13 +123,13 @@ int ad_fetch_particle ()
 	if (G->ad_part_debug == 1.0f)
 	{
 		// sprint(ad_client_ent, "CREATE Particle ("); sprint(ad_client_ent, ftos(ad_part_total));
-		qc::sprint(G->ad_client_ent, game::Str (QSTR(67453, "CREATE Particle (")));
+		qc::sprint(G->ad_client_ent, QSTRS(67453, "CREATE Particle ("));
 		qc::sprint(G->ad_client_ent, game::Str (QI(bi::ftos (G->ad_part_total).bits ())));
 		// sprint(ad_client_ent, "/"); sprint(ad_client_ent, ftos(ad_part_max));
-		qc::sprint(G->ad_client_ent, game::Str (QSTR(67454, "/")));
+		qc::sprint(G->ad_client_ent, QSTRS(67454, "/"));
 		qc::sprint(G->ad_client_ent, game::Str (QI(bi::ftos (G->ad_part_max).bits ())));
 		// sprint(ad_client_ent, ")\n");
-		qc::sprint(G->ad_client_ent, game::Str (QSTR(62831, ")\n")));
+		qc::sprint(G->ad_client_ent, QSTRS(62831, ")\n"));
 	}
 	// if (ad_part_total >= ad_part_max - 1) {
 	if (G->ad_part_total >= (G->ad_part_max - 1.0f))
@@ -240,7 +240,7 @@ void ad_generate_particlechain ()
 			// ad_part.ad_part_active = ad_FALSE;
 			G->ad_part.set (&qfields::ad_part_active, 0.0f);
 			// ad_part.classname = "particle";
-			G->ad_part.set (&qfields::classname, game::Str (QSTR(67464, "particle")));
+			G->ad_part.set (&qfields::classname, QSTRS(67464, "particle"));
 			// ad_part.ad_classtype = ad_CT_PARTICLE;
 			G->ad_part.set (&qfields::ad_classtype, G->GH_HOLD_SPEED_);
 			// if (ad_engine == ad_ENG_DPEXT) ad_part.effects = ad_part.effects + ad_EF_NOSHADOW;
@@ -399,83 +399,57 @@ void ad_setup_particleprecache ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_setup_particleprecache);
 	// precache_model (ad_PART_TORCH1);   // Embers - Red/Yellow
-	I(OFS_PARM0) = G->ad_PART_TORCH1;
-	QCPP_BUILTIN(459790, 1, 19); // precache_model
+	bi::precache_model (game::Str (G->ad_PART_TORCH1));
 	// precache_model (ad_PART_TORCH2);   // Embers - Red/Yellow
-	I(OFS_PARM0) = G->ad_PART_TORCH2;
-	QCPP_BUILTIN(459792, 1, 19); // precache_model
+	bi::precache_model (game::Str (G->ad_PART_TORCH2));
 	// precache_model (ad_PART_BOOKRUNE1);  // Celtic Book Runes
-	I(OFS_PARM0) = G->ad_PART_BOOKRUNE1;
-	QCPP_BUILTIN(459794, 1, 19); // precache_model
+	bi::precache_model (game::Str (G->ad_PART_BOOKRUNE1));
 	// precache_model (ad_PART_BOOKRUNE2);  // Celtic Book Runes
-	I(OFS_PARM0) = G->ad_PART_BOOKRUNE2;
-	QCPP_BUILTIN(459796, 1, 19); // precache_model
+	bi::precache_model (game::Str (G->ad_PART_BOOKRUNE2));
 	// precache_model (ad_PART_BUBBLE_BLUE);  // Bubbles - Blue
-	I(OFS_PARM0) = G->ad_PART_BUBBLE_BLUE;
-	QCPP_BUILTIN(459798, 1, 19); // precache_model
+	bi::precache_model (game::Str (G->ad_PART_BUBBLE_BLUE));
 	// precache_model (ad_PART_DOTMED_BLUE);  // Dots - Medium Blue
-	I(OFS_PARM0) = G->ad_PART_DOTMED_BLUE;
-	QCPP_BUILTIN(459800, 1, 19); // precache_model
+	bi::precache_model (game::Str (G->ad_PART_DOTMED_BLUE));
 	// precache_model (ad_PART_DOTSML_BLUE);  // Dots - Small Blue
-	I(OFS_PARM0) = G->ad_PART_DOTSML_BLUE;
-	QCPP_BUILTIN(459802, 1, 19); // precache_model
+	bi::precache_model (game::Str (G->ad_PART_DOTSML_BLUE));
 	// precache_model (ad_PART_DOTMED_DBLUE);  // Dots - Medium Dark Blue
-	I(OFS_PARM0) = G->ad_PART_DOTMED_DBLUE;
-	QCPP_BUILTIN(459804, 1, 19); // precache_model
+	bi::precache_model (game::Str (G->ad_PART_DOTMED_DBLUE));
 	// precache_model (ad_PART_DOTSML_DBLUE);  // Dots - Small Dark Blue
-	I(OFS_PARM0) = G->ad_PART_DOTSML_DBLUE;
-	QCPP_BUILTIN(459806, 1, 19); // precache_model
+	bi::precache_model (game::Str (G->ad_PART_DOTSML_DBLUE));
 	// precache_model (ad_PART_BUBBLE_YELLOW); // Bubbles - Yellow
-	I(OFS_PARM0) = G->ad_PART_BUBBLE_YELLOW;
-	QCPP_BUILTIN(459808, 1, 19); // precache_model
+	bi::precache_model (game::Str (G->ad_PART_BUBBLE_YELLOW));
 	// precache_model (ad_PART_DOTMED_YELLOW); // Dots - Medium Yellow
-	I(OFS_PARM0) = G->ad_PART_DOTMED_YELLOW;
-	QCPP_BUILTIN(459810, 1, 19); // precache_model
+	bi::precache_model (game::Str (G->ad_PART_DOTMED_YELLOW));
 	// precache_model (ad_PART_DOTSML_YELLOW); // Dots - Small Yellow
-	I(OFS_PARM0) = G->ad_PART_DOTSML_YELLOW;
-	QCPP_BUILTIN(459812, 1, 19); // precache_model
+	bi::precache_model (game::Str (G->ad_PART_DOTSML_YELLOW));
 	// precache_model (ad_PART_DOTSML_GOLD);  // Dots - Small Gold
-	I(OFS_PARM0) = G->ad_PART_DOTSML_GOLD;
-	QCPP_BUILTIN(459814, 1, 19); // precache_model
+	bi::precache_model (game::Str (G->ad_PART_DOTSML_GOLD));
 	// precache_model (ad_PART_BUBBLE_RED);  // Bubbles - Red
-	I(OFS_PARM0) = G->ad_PART_BUBBLE_RED;
-	QCPP_BUILTIN(459816, 1, 19); // precache_model
+	bi::precache_model (game::Str (G->ad_PART_BUBBLE_RED));
 	// precache_model (ad_PART_DOTMED_RED);  // Dots - Medium Red
-	I(OFS_PARM0) = G->ad_PART_DOTMED_RED;
-	QCPP_BUILTIN(459818, 1, 19); // precache_model
+	bi::precache_model (game::Str (G->ad_PART_DOTMED_RED));
 	// precache_model (ad_PART_DOTSML_RED);  // Dots - Small Red
-	I(OFS_PARM0) = G->ad_PART_DOTSML_RED;
-	QCPP_BUILTIN(459820, 1, 19); // precache_model
+	bi::precache_model (game::Str (G->ad_PART_DOTSML_RED));
 	// precache_model (ad_PART_DOTMED_GREEN);  // Dots - Medium Green
-	I(OFS_PARM0) = G->ad_PART_DOTMED_GREEN;
-	QCPP_BUILTIN(459822, 1, 19); // precache_model
+	bi::precache_model (game::Str (G->ad_PART_DOTMED_GREEN));
 	// precache_model (ad_PART_DOTSML_GREEN);  // Dots - Small Green
-	I(OFS_PARM0) = G->ad_PART_DOTSML_GREEN;
-	QCPP_BUILTIN(459824, 1, 19); // precache_model
+	bi::precache_model (game::Str (G->ad_PART_DOTSML_GREEN));
 	// precache_model (ad_PART_DOTMED_LGREEN); // Dots - Medium Light Green
-	I(OFS_PARM0) = G->ad_PART_DOTMED_LGREEN;
-	QCPP_BUILTIN(459826, 1, 19); // precache_model
+	bi::precache_model (game::Str (G->ad_PART_DOTMED_LGREEN));
 	// precache_model (ad_PART_DOTSML_LGREEN); // Dots - Small Light Green
-	I(OFS_PARM0) = G->ad_PART_DOTSML_LGREEN;
-	QCPP_BUILTIN(459828, 1, 19); // precache_model
+	bi::precache_model (game::Str (G->ad_PART_DOTSML_LGREEN));
 	// precache_model (ad_PART_DOTSML_PURP);  // Dots - Purple/Pink
-	I(OFS_PARM0) = G->ad_PART_DOTSML_PURP;
-	QCPP_BUILTIN(459830, 1, 19); // precache_model
+	bi::precache_model (game::Str (G->ad_PART_DOTSML_PURP));
 	// precache_model (ad_PART_DOTMED_PURP);  // Dots - Purple/Pink
-	I(OFS_PARM0) = G->ad_PART_DOTMED_PURP;
-	QCPP_BUILTIN(459832, 1, 19); // precache_model
+	bi::precache_model (game::Str (G->ad_PART_DOTMED_PURP));
 	// precache_model (ad_PART_BUBBLE_WHITE);  // Bubbles - White
-	I(OFS_PARM0) = G->ad_PART_BUBBLE_WHITE;
-	QCPP_BUILTIN(459834, 1, 19); // precache_model
+	bi::precache_model (game::Str (G->ad_PART_BUBBLE_WHITE));
 	// precache_model (ad_PART_DOTSML_WHITE);  // Dots - Small White
-	I(OFS_PARM0) = G->ad_PART_DOTSML_WHITE;
-	QCPP_BUILTIN(459836, 1, 19); // precache_model
+	bi::precache_model (game::Str (G->ad_PART_DOTSML_WHITE));
 	// precache_model (ad_PART_DOTMED_GREY);  // Dots - Medium Grey
-	I(OFS_PARM0) = G->ad_PART_DOTMED_GREY;
-	QCPP_BUILTIN(459838, 1, 19); // precache_model
+	bi::precache_model (game::Str (G->ad_PART_DOTMED_GREY));
 	// precache_model (ad_PART_DOTSML_GREY);  // Dots - Small Grey
-	I(OFS_PARM0) = G->ad_PART_DOTSML_GREY;
-	QCPP_BUILTIN(459840, 1, 19); // precache_model
+	bi::precache_model (game::Str (G->ad_PART_DOTSML_GREY));
 	// };
 }
 } // namespace qc

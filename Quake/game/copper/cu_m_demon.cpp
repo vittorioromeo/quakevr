@@ -267,7 +267,7 @@ void cu_demon1_walk1 ()
 	if (t0)
 	{
 		// sound (self, cu_CHAN_VOICE, "demon/idle1.wav", 1, cu_ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55576, "demon/idle1.wav")), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55576, "demon/idle1.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// cu_ai_walk(8);
 	qc::cu_ai_walk(8.0f);
@@ -414,7 +414,7 @@ void cu_demon1_run6 ()
 	if (qbi::random() < 0.200000003f && G->time > E(G->self)->cu_show_hostile)
 	{
 		// sound (self, cu_CHAN_VOICE, "demon/idle1.wav", 1, cu_ATTN_IDLE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55576, "demon/idle1.wav")), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55576, "demon/idle1.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// }
 }
@@ -580,7 +580,7 @@ void cu_demon1_pain (Ent, float cu_damage)
 	// cu_PainFinished(1);
 	qc::cu_PainFinished(1.0f);
 	// sound (self, cu_CHAN_VOICE, "demon/dpain1.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55575, "demon/dpain1.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55575, "demon/dpain1.wav"), 1.0f, G->TRUE_);
 	// cu_demon1_pain1 ();
 	qc::cu_demon1_pain1();
 	// }
@@ -594,7 +594,7 @@ void cu_demon1_die1 ()
 	// void() cu_demon1_die1  =[ $death1,  cu_demon1_die2 ] {
 	QCPP_STATE(45.0f, G->cu_demon1_die2);
 	// sound (self, cu_CHAN_VOICE, "demon/ddeath.wav", 1, cu_ATTN_NORM);}
-	qc::sound (G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55572, "demon/ddeath.wav")), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->VR_ATT_DAGGER_, QSTRS(55572, "demon/ddeath.wav"), 1.0f, G->TRUE_);
 }
 
 // copper/cu_m_demon.qc:145
@@ -681,7 +681,7 @@ void cu_demon_die ()
 	if (self->health < -80.0f)
 	{
 		// cu_Gib ("progs/h_demon.mdl", self.health);
-		qc::cu_Gib(game::Str (QSTR(53708, "progs/h_demon.mdl")), self->health);
+		qc::cu_Gib(QSTRS(53708, "progs/h_demon.mdl"), self->health);
 		// return;
 		return;
 	}
@@ -719,7 +719,7 @@ void cu_demon1_jump1 ()
 	// cu_ai_attack_finished(0.5);
 	qc::cu_ai_attack_finished(0.5f);
 	// sound (self, cu_CHAN_VOICE, "demon/djump.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55574, "demon/djump.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55574, "demon/djump.wav"), 1.0f, G->TRUE_);
 	// cu_nmfast();
 	qc::cu_nmfast();
 	// }
@@ -1522,7 +1522,7 @@ void cu_Demon_Melee (float cu_side)
 		return;
 	}
 	// sound (self, cu_CHAN_WEAPON, "demon/dhit2.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, game::Str (QSTR(55573, "demon/dhit2.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(55573, "demon/dhit2.wav"), 1.0f, G->TRUE_);
 	// cu_ldmg = 10 + 5*random();
 	t0 = QI(5.0f * qbi::random());
 	cu_ldmg = 10.0f + QF(t0);
@@ -1587,7 +1587,7 @@ void cu_monster_demon_spawn ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_demon_spawn);
 	// self.classname = "monster_demon1";
-	game::self ().set (&qfields::classname, game::Str (QSTR(53520, "monster_demon1")));
+	game::self ().set (&qfields::classname, QSTRS(53520, "monster_demon1"));
 	// self.solid = cu_SOLID_SLIDEBOX;
 	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// setmodel (self, "progs/demon.mdl");
@@ -1620,7 +1620,7 @@ void cu_monster_demon_spawn ()
 	if (QCPP_SEQ(E(G->self)->deathtype, G->cu_string_null))
 	{
 		// self.deathtype = "was eviscerated by a Fiend";
-		game::self ().set (&qfields::deathtype, game::Str (QSTR(76052, "was eviscerated by a Fiend")));
+		game::self ().set (&qfields::deathtype, QSTRS(76052, "was eviscerated by a Fiend"));
 	}
 	// cu_walkmonster_start();
 	qc::cu_walkmonster_start();

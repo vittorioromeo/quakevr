@@ -96,95 +96,65 @@ void VR_Crates_Precache ()
 	// vr_crates_done = FALSE;
 	G->vr_crates_done = G->cVR_OffHand;
 	// precache_model("progs/vr_crate1.mdl");
-	I(OFS_PARM0) = QSTR(55090, "progs/vr_crate1.mdl");
-	QCPP_BUILTIN(140339, 1, 19); // precache_model
+	bi::precache_model (QSTRS(55090, "progs/vr_crate1.mdl"));
 	// precache_model("progs/vr_crate2.mdl");
-	I(OFS_PARM0) = QSTR(55091, "progs/vr_crate2.mdl");
-	QCPP_BUILTIN(140341, 1, 19); // precache_model
+	bi::precache_model (QSTRS(55091, "progs/vr_crate2.mdl"));
 	// precache_model("progs/vr_barrel.mdl");
-	I(OFS_PARM0) = QSTR(55092, "progs/vr_barrel.mdl");
-	QCPP_BUILTIN(140343, 1, 19); // precache_model
+	bi::precache_model (QSTRS(55092, "progs/vr_barrel.mdl"));
 	// precache_model("progs/vr_plank1.mdl");
-	I(OFS_PARM0) = QSTR(55093, "progs/vr_plank1.mdl");
-	QCPP_BUILTIN(140345, 1, 19); // precache_model
+	bi::precache_model (QSTRS(55093, "progs/vr_plank1.mdl"));
 	// precache_model("progs/vr_plank2.mdl");
-	I(OFS_PARM0) = QSTR(55094, "progs/vr_plank2.mdl");
-	QCPP_BUILTIN(140347, 1, 19); // precache_model
+	bi::precache_model (QSTRS(55094, "progs/vr_plank2.mdl"));
 	// precache_model("progs/vr_plank3.mdl");
-	I(OFS_PARM0) = QSTR(55095, "progs/vr_plank3.mdl");
-	QCPP_BUILTIN(140349, 1, 19); // precache_model
+	bi::precache_model (QSTRS(55095, "progs/vr_plank3.mdl"));
 	// precache_model("progs/vr_plank4.mdl");
-	I(OFS_PARM0) = QSTR(55096, "progs/vr_plank4.mdl");
-	QCPP_BUILTIN(140351, 1, 19); // precache_model
+	bi::precache_model (QSTRS(55096, "progs/vr_plank4.mdl"));
 	// precache_sound("vr/crate_break1.wav");
-	I(OFS_PARM0) = QSTR(55097, "vr/crate_break1.wav");
-	QCPP_BUILTIN(140353, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55097, "vr/crate_break1.wav"));
 	// precache_sound("vr/crate_break2.wav");
-	I(OFS_PARM0) = QSTR(55098, "vr/crate_break2.wav");
-	QCPP_BUILTIN(140355, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55098, "vr/crate_break2.wav"));
 	// precache_sound("vr/crate_break3.wav");
-	I(OFS_PARM0) = QSTR(55099, "vr/crate_break3.wav");
-	QCPP_BUILTIN(140357, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55099, "vr/crate_break3.wav"));
 	// precache_sound("vr/crate_hit1.wav");
-	I(OFS_PARM0) = QSTR(55100, "vr/crate_hit1.wav");
-	QCPP_BUILTIN(140359, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55100, "vr/crate_hit1.wav"));
 	// precache_sound("vr/crate_hit2.wav");
-	I(OFS_PARM0) = QSTR(55101, "vr/crate_hit2.wav");
-	QCPP_BUILTIN(140361, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55101, "vr/crate_hit2.wav"));
 	// precache_sound("vr/crate_hit3.wav");
-	I(OFS_PARM0) = QSTR(55102, "vr/crate_hit3.wav");
-	QCPP_BUILTIN(140363, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55102, "vr/crate_hit3.wav"));
 	// precache_sound("vr/crate_dust1.wav");
-	I(OFS_PARM0) = QSTR(55103, "vr/crate_dust1.wav");
-	QCPP_BUILTIN(140365, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55103, "vr/crate_dust1.wav"));
 	// precache_sound("vr/crate_dust2.wav");
-	I(OFS_PARM0) = QSTR(55104, "vr/crate_dust2.wav");
-	QCPP_BUILTIN(140367, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55104, "vr/crate_dust2.wav"));
 	// precache_sound("vr/phys/wood_m1.wav");
-	I(OFS_PARM0) = QSTR(55105, "vr/phys/wood_m1.wav");
-	QCPP_BUILTIN(140369, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55105, "vr/phys/wood_m1.wav"));
 	// precache_sound("vr/phys/wood_m2.wav");
-	I(OFS_PARM0) = QSTR(55106, "vr/phys/wood_m2.wav");
-	QCPP_BUILTIN(140371, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55106, "vr/phys/wood_m2.wav"));
 	// precache_sound("vr/phys/wood_m3.wav");
-	I(OFS_PARM0) = QSTR(55107, "vr/phys/wood_m3.wav");
-	QCPP_BUILTIN(140373, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55107, "vr/phys/wood_m3.wav"));
 	// precache_sound("vr/phys/wood_m4.wav");
-	I(OFS_PARM0) = QSTR(55108, "vr/phys/wood_m4.wav");
-	QCPP_BUILTIN(140375, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55108, "vr/phys/wood_m4.wav"));
 	// precache_sound("vr/phys/metal_h1.wav"); // (an explosive box struck: VR_Metal_Sound)
-	I(OFS_PARM0) = QSTR(55109, "vr/phys/metal_h1.wav");
-	QCPP_BUILTIN(140377, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55109, "vr/phys/metal_h1.wav"));
 	// precache_sound("vr/phys/metal_h2.wav");
-	I(OFS_PARM0) = QSTR(55110, "vr/phys/metal_h2.wav");
-	QCPP_BUILTIN(140379, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55110, "vr/phys/metal_h2.wav"));
 	// precache_sound("vr/phys/metal_h3.wav");
-	I(OFS_PARM0) = QSTR(55111, "vr/phys/metal_h3.wav");
-	QCPP_BUILTIN(140381, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55111, "vr/phys/metal_h3.wav"));
 	// precache_sound("vr/phys/metal_h4.wav");
-	I(OFS_PARM0) = QSTR(55112, "vr/phys/metal_h4.wav");
-	QCPP_BUILTIN(140383, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(55112, "vr/phys/metal_h4.wav"));
 	// precache_model("maps/b_shell0.bsp");
-	I(OFS_PARM0) = QSTR(53949, "maps/b_shell0.bsp");
-	QCPP_BUILTIN(140385, 1, 19); // precache_model
+	bi::precache_model (QSTRS(53949, "maps/b_shell0.bsp"));
 	// precache_model("maps/b_nail0.bsp");
-	I(OFS_PARM0) = QSTR(53954, "maps/b_nail0.bsp");
-	QCPP_BUILTIN(140387, 1, 19); // precache_model
+	bi::precache_model (QSTRS(53954, "maps/b_nail0.bsp"));
 	// precache_model("maps/b_rock0.bsp");
-	I(OFS_PARM0) = QSTR(53958, "maps/b_rock0.bsp");
-	QCPP_BUILTIN(140389, 1, 19); // precache_model
+	bi::precache_model (QSTRS(53958, "maps/b_rock0.bsp"));
 	// precache_model("maps/b_batt0.bsp");
-	I(OFS_PARM0) = QSTR(53963, "maps/b_batt0.bsp");
-	QCPP_BUILTIN(140391, 1, 19); // precache_model
+	bi::precache_model (QSTRS(53963, "maps/b_batt0.bsp"));
 	// precache_model("maps/b_bh10.bsp");
-	I(OFS_PARM0) = QSTR(53883, "maps/b_bh10.bsp");
-	QCPP_BUILTIN(140393, 1, 19); // precache_model
+	bi::precache_model (QSTRS(53883, "maps/b_bh10.bsp"));
 	// precache_sound("weapons/lock4.wav");
-	I(OFS_PARM0) = QSTR(53947, "weapons/lock4.wav");
-	QCPP_BUILTIN(140395, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(53947, "weapons/lock4.wav"));
 	// precache_sound("items/r_item1.wav");
-	I(OFS_PARM0) = QSTR(53884, "items/r_item1.wav");
-	QCPP_BUILTIN(140397, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(53884, "items/r_item1.wav"));
 	// };
 }
 
@@ -1820,7 +1790,7 @@ void VR_CratePiece_Setup (Ent p)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_CratePiece_Setup);
 	// p.classname = "vr_crate_piece";
-	p.set (&qfields::classname, game::Str (QSTR(55119, "vr_crate_piece")));
+	p.set (&qfields::classname, QSTRS(55119, "vr_crate_piece"));
 	// p.vr_cratekind = 3;
 	p.set (&qfields::vr_cratekind, 3.0f);
 	// p.movetype = MOVETYPE_TOSS;
@@ -1928,7 +1898,7 @@ void VR_CratePiece_MakeRoom (float xMore)
 		// VR_CratePiece_Burst(oldest, '0 0 0');
 		qc::VR_CratePiece_Burst(Ent (oldest), glm::vec3(0.0f, 0.0f, 0.0f));
 		// oldest.classname = "vr_crate_piece_gone"; // (counted no more)
-		Ent (oldest).set (&qfields::classname, game::Str (QSTR(55120, "vr_crate_piece_gone")));
+		Ent (oldest).set (&qfields::classname, QSTRS(55120, "vr_crate_piece_gone"));
 		// count--;
 		count = count + -1.0f;
 	}
@@ -2073,27 +2043,27 @@ void VR_Crate_Item (glm::vec3 at, float kind, glm::vec3 mid, glm::vec3 dir)
 	switch (qcpp_case(kind))
 	{
 	case 0:
-		game::self ().set (&qfields::classname, game::Str (QSTR(51081, "item_shells")));
+		game::self ().set (&qfields::classname, QSTRS(51081, "item_shells"));
 		qc::item_shells();
 		// else if(kind == 1) { self.classname = "item_spikes"; item_spikes(); }
 		break;
 	case 1:
-		game::self ().set (&qfields::classname, game::Str (QSTR(51082, "item_spikes")));
+		game::self ().set (&qfields::classname, QSTRS(51082, "item_spikes"));
 		qc::item_spikes();
 		// else if(kind == 2) { self.classname = "item_rockets"; item_rockets(); }
 		break;
 	case 2:
-		game::self ().set (&qfields::classname, game::Str (QSTR(51083, "item_rockets")));
+		game::self ().set (&qfields::classname, QSTRS(51083, "item_rockets"));
 		qc::item_rockets();
 		// else if(kind == 3) { self.classname = "item_cells"; item_cells(); }
 		break;
 	case 3:
-		game::self ().set (&qfields::classname, game::Str (QSTR(51087, "item_cells")));
+		game::self ().set (&qfields::classname, QSTRS(51087, "item_cells"));
 		qc::item_cells();
 		// else               { self.classname = "item_health"; self.spawnflags = 1; item_health(); } // H_ROTTEN: the small one (15)
 		break;
 	default:
-		game::self ().set (&qfields::classname, game::Str (QSTR(54263, "item_health")));
+		game::self ().set (&qfields::classname, QSTRS(54263, "item_health"));
 		game::self ().set (&qfields::spawnflags, 1.0f);
 		qc::item_health();
 		// dprint(sprintf("crate: holds %s\n", self.classname));
@@ -2363,7 +2333,7 @@ void VR_Crate_Break ()
 	// crate.vr_cratekind = 0;
 	Ent (crate).set (&qfields::vr_cratekind, 0.0f);
 	// crate.classname = "vr_crate_broken";
-	Ent (crate).set (&qfields::classname, game::Str (QSTR(55118, "vr_crate_broken")));
+	Ent (crate).set (&qfields::classname, QSTRS(55118, "vr_crate_broken"));
 	// crate.think = SUB_Remove;
 	Ent (crate).set (&qfields::think, G->SUB_Remove);
 	// crate.nextthink = time + 0.1;
@@ -2411,7 +2381,7 @@ void VR_Crate_Setup (Ent e, float kind)
 	const FnFrame frame (fnum::VR_Crate_Setup);
 	float h, ternary;
 	// e.classname = "vr_crate";
-	e.set (&qfields::classname, game::Str (QSTR(55168, "vr_crate")));
+	e.set (&qfields::classname, QSTRS(55168, "vr_crate"));
 	// e.vr_cratekind = kind;
 	e.set (&qfields::vr_cratekind, kind);
 	// e.vr_blocksight = 1;

@@ -68,12 +68,12 @@ void ad_lftos (Ent ad_str_player, float ad_str_num, float ad_topbit, float ad_bo
 		// if (ad_buffer & ad_BUFFER_STUFFCMD) stuffcmd(ad_str_player, "-");
 		if ((float)((int)ad_buffer & (int)G->TRUE_) != 0.0f)
 		{
-			qc::stuffcmd(ad_str_player, game::Str (QSTR(58150, "-")));
+			qc::stuffcmd(ad_str_player, QSTRS(58150, "-"));
 			// else if (ad_buffer & ad_BUFFER_SPRINT) sprint(ad_str_player, "-");
 		}
 		else if ((float)((int)ad_buffer & (int)G->VR_ATT_DAGGER_) != 0.0f)
 		{
-			qc::sprint(ad_str_player, game::Str (QSTR(58150, "-")));
+			qc::sprint(ad_str_player, QSTRS(58150, "-"));
 			// else if (ad_buffer & ad_BUFFER_DPRINT) dprint("-");
 		}
 		else if ((float)((int)ad_buffer & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
@@ -116,12 +116,12 @@ void ad_lftos (Ent ad_str_player, float ad_str_num, float ad_topbit, float ad_bo
 			// if (ad_buffer & ad_BUFFER_STUFFCMD) stuffcmd(ad_str_player, " ");
 			if ((float)((int)ad_buffer & (int)G->TRUE_) != 0.0f)
 			{
-				qc::stuffcmd(ad_str_player, game::Str (QSTR(53739, " ")));
+				qc::stuffcmd(ad_str_player, QSTRS(53739, " "));
 				// else if (ad_buffer & ad_BUFFER_SPRINT) sprint(ad_str_player, " ");
 			}
 			else if ((float)((int)ad_buffer & (int)G->VR_ATT_DAGGER_) != 0.0f)
 			{
-				qc::sprint(ad_str_player, game::Str (QSTR(53739, " ")));
+				qc::sprint(ad_str_player, QSTRS(53739, " "));
 				// else if (ad_buffer & ad_BUFFER_DPRINT) dprint(" ");
 			}
 			else if ((float)((int)ad_buffer & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
@@ -165,14 +165,14 @@ void ad_lftos (Ent ad_str_player, float ad_str_num, float ad_topbit, float ad_bo
 			// if (ad_buffer & ad_BUFFER_STUFFCMD) stuffcmd(ad_str_player, "0");
 			if ((float)((int)ad_buffer & (int)G->TRUE_) != 0.0f)
 			{
-				qc::stuffcmd(ad_str_player, game::Str (QSTR(53525, "0")));
+				qc::stuffcmd(ad_str_player, QSTRS(53525, "0"));
 				// return;
 				return;
 			}
 			// else if (ad_buffer & ad_BUFFER_SPRINT) sprint(ad_str_player, "0");
 			if ((float)((int)ad_buffer & (int)G->VR_ATT_DAGGER_) != 0.0f)
 			{
-				qc::sprint(ad_str_player, game::Str (QSTR(53525, "0")));
+				qc::sprint(ad_str_player, QSTRS(53525, "0"));
 				// return;
 				return;
 			}
@@ -196,12 +196,12 @@ void ad_lftos (Ent ad_str_player, float ad_str_num, float ad_topbit, float ad_bo
 			// if (ad_buffer & ad_BUFFER_STUFFCMD) stuffcmd(ad_str_player, "0.");
 			if ((float)((int)ad_buffer & (int)G->TRUE_) != 0.0f)
 			{
-				qc::stuffcmd(ad_str_player, game::Str (QSTR(66950, "0.")));
+				qc::stuffcmd(ad_str_player, QSTRS(66950, "0."));
 				// else if (ad_buffer & ad_BUFFER_SPRINT) sprint(ad_str_player, "0.");
 			}
 			else if ((float)((int)ad_buffer & (int)G->VR_ATT_DAGGER_) != 0.0f)
 			{
-				qc::sprint(ad_str_player, game::Str (QSTR(66950, "0.")));
+				qc::sprint(ad_str_player, QSTRS(66950, "0."));
 				// else if (ad_buffer & ad_BUFFER_DPRINT) dprint("0.");
 			}
 			else if ((float)((int)ad_buffer & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
@@ -213,12 +213,12 @@ void ad_lftos (Ent ad_str_player, float ad_str_num, float ad_topbit, float ad_bo
 		}
 		else if ((float)((int)ad_buffer & (int)G->TRUE_) != 0.0f)
 		{
-			qc::stuffcmd(ad_str_player, game::Str (QSTR(58847, ".")));
+			qc::stuffcmd(ad_str_player, QSTRS(58847, "."));
 			// else if (ad_buffer & ad_BUFFER_SPRINT) sprint(ad_str_player, ".");
 		}
 		else if ((float)((int)ad_buffer & (int)G->VR_ATT_DAGGER_) != 0.0f)
 		{
-			qc::sprint(ad_str_player, game::Str (QSTR(58847, ".")));
+			qc::sprint(ad_str_player, QSTRS(58847, "."));
 			// else if (ad_buffer & ad_BUFFER_DPRINT) dprint(".");
 		}
 		else if ((float)((int)ad_buffer & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
@@ -331,31 +331,31 @@ void ad_change_fog (Ent ad_client)
 		return;
 	}
 	// stuffcmd(ad_client, "\n\n\nfog ");
-	qc::stuffcmd(ad_client, game::Str (QSTR(66951, "\n\n\nfog ")));
+	qc::stuffcmd(ad_client, QSTRS(66951, "\n\n\nfog "));
 	// ad_lftos(ad_client, ad_fog_control.ad_fog_currden, 2,3, ad_BUFFER_STUFFCMD);
 	qc::ad_lftos(ad_client, E(G->ad_fog_control)->ad_fog_currden, 2.0f, 3.0f, G->TRUE_);
 	// stuffcmd(ad_client, " ");
-	qc::stuffcmd(ad_client, game::Str (QSTR(53739, " ")));
+	qc::stuffcmd(ad_client, QSTRS(53739, " "));
 	// ad_lftos(ad_client, ad_fog_control.ad_fog_currcol_x, 1,3, ad_BUFFER_STUFFCMD);
 	qc::ad_lftos(ad_client, E(G->ad_fog_control)->ad_fog_currcol.x, 1.0f, 3.0f, G->TRUE_);
 	// stuffcmd(ad_client, " ");
-	qc::stuffcmd(ad_client, game::Str (QSTR(53739, " ")));
+	qc::stuffcmd(ad_client, QSTRS(53739, " "));
 	// ad_lftos(ad_client, ad_fog_control.ad_fog_currcol_y, 1,3, ad_BUFFER_STUFFCMD);
 	qc::ad_lftos(ad_client, E(G->ad_fog_control)->ad_fog_currcol.y, 1.0f, 3.0f, G->TRUE_);
 	// stuffcmd(ad_client, " ");
-	qc::stuffcmd(ad_client, game::Str (QSTR(53739, " ")));
+	qc::stuffcmd(ad_client, QSTRS(53739, " "));
 	// ad_lftos(ad_client, ad_fog_control.ad_fog_currcol_z, 1,3, ad_BUFFER_STUFFCMD);
 	qc::ad_lftos(ad_client, E(G->ad_fog_control)->ad_fog_currcol.z, 1.0f, 3.0f, G->TRUE_);
 	// if (ad_ext_dpfog) {
 	if (G->ad_ext_dpfog != 0.0f)
 	{
 		// stuffcmd(ad_client, " ");
-		qc::stuffcmd(ad_client, game::Str (QSTR(53739, " ")));
+		qc::stuffcmd(ad_client, QSTRS(53739, " "));
 		// stuffcmd(ad_client, ad_fog_control.ad_fog_dpextra);
 		qc::stuffcmd(ad_client, game::Str (QI(E(G->ad_fog_control)->ad_fog_dpextra.bits ())));
 	}
 	// stuffcmd(ad_client, "\n");
-	qc::stuffcmd(ad_client, game::Str (QSTR(53510, "\n")));
+	qc::stuffcmd(ad_client, QSTRS(53510, "\n"));
 	// };
 }
 
@@ -623,11 +623,11 @@ void ad_change_skyfog (Ent ad_client)
 		return;
 	}
 	// stuffcmd(ad_client, "\n\n\nr_skyfog ");
-	qc::stuffcmd(ad_client, game::Str (QSTR(66952, "\n\n\nr_skyfog ")));
+	qc::stuffcmd(ad_client, QSTRS(66952, "\n\n\nr_skyfog "));
 	// ad_lftos(ad_client, ad_skyfog_control.ad_skyfog_currden, 1,3, ad_BUFFER_STUFFCMD);
 	qc::ad_lftos(ad_client, E(G->ad_skyfog_control)->ad_skyfog_currden, 1.0f, 3.0f, G->TRUE_);
 	// stuffcmd(ad_client, "\n");
-	qc::stuffcmd(ad_client, game::Str (QSTR(53510, "\n")));
+	qc::stuffcmd(ad_client, QSTRS(53510, "\n"));
 	// };
 }
 

@@ -233,19 +233,19 @@ void ad_Touch_Bullet ()
 		if (E(G->self)->lip < 0.5f)
 		{
 			t0 = qbi::random() * 0.5f;
-			qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(54603, "weapons/tink1.wav")), t0, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(54603, "weapons/tink1.wav"), t0, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 			// else if (self.lip < 0.7) sound(self, ad_CHAN_VOICE, "weapons/ric2.wav", random()*0.5, ad_ATTN_LOW);
 			goto s474735;
 		}
 		if (E(G->self)->lip < 0.699999988f)
 		{
 			t0 = qbi::random() * 0.5f;
-			qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(56972, "weapons/ric2.wav")), t0, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(56972, "weapons/ric2.wav"), t0, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 			// else sound(self, ad_CHAN_VOICE, "weapons/ric3.wav", random()*0.5, ad_ATTN_LOW);
 			goto s474735;
 		}
 		t0 = qbi::random() * 0.5f;
-		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(56973, "weapons/ric3.wav")), t0, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(56973, "weapons/ric3.wav"), t0, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// };
 		return;
 	}
@@ -278,7 +278,7 @@ void ad_Launch_Bullet (glm::vec3 ad_org, glm::vec3 ad_dir, float ad_proj_type, f
 	// ad_newmis.owner = self;
 	G->ad_newmis.set (&qfields::owner, G->self);
 	// ad_newmis.classname = "proj_bullet"; // obj name, not really used anymore
-	G->ad_newmis.set (&qfields::classname, game::Str (QSTR(67631, "proj_bullet")));
+	G->ad_newmis.set (&qfields::classname, QSTRS(67631, "proj_bullet"));
 	// ad_newmis.ad_classtype = ad_proj_type;  // Class type number, quick identity
 	G->ad_newmis.set (&qfields::ad_classtype, ad_proj_type);
 	// ad_newmis.ad_classgroup = ad_CG_PROJSHELLS; // Ammo type
@@ -830,7 +830,7 @@ void ad_launch_plasma (glm::vec3 ad_org, glm::vec3 ad_dir, float ad_proj_type, f
 	// ad_newmis.owner = self;
 	G->ad_newmis.set (&qfields::owner, G->self);
 	// ad_newmis.classname = "proj_plasma"; // obj name, not really used anymore
-	G->ad_newmis.set (&qfields::classname, game::Str (QSTR(67635, "proj_plasma")));
+	G->ad_newmis.set (&qfields::classname, QSTRS(67635, "proj_plasma"));
 	// ad_newmis.ad_classtype = ad_CT_PROJ_PLASMA; // Class type number, quick identity
 	G->ad_newmis.set (&qfields::ad_classtype, G->ad_CT_PROJ_PLASMA);
 	// ad_newmis.ad_classgroup = ad_CG_PROJCELLS; // Ammo type
@@ -1246,12 +1246,12 @@ void ad_Touch_Projectile ()
 			t1 = qbi::random() < 0.300000012f;
 			if (QI(t1))
 			{
-				qc::sound(G->self, G->TRUE_, Str (QSTR(67636, "weapons/bolt_hit1.wav")), 1.0f, G->TRUE_);
+				qc::sound(G->self, G->TRUE_, QSTRS(67636, "weapons/bolt_hit1.wav"), 1.0f, G->TRUE_);
 				// else sound (self, ad_CHAN_WEAPON, "weapons/bolt_hit4.wav", 1, ad_ATTN_NORM);
 			}
 			else
 			{
-				qc::sound(G->self, G->TRUE_, Str (QSTR(67637, "weapons/bolt_hit4.wav")), 1.0f, G->TRUE_);
+				qc::sound(G->self, G->TRUE_, QSTRS(67637, "weapons/bolt_hit4.wav"), 1.0f, G->TRUE_);
 				// if (other.ad_classtype == self.owner.ad_classtype) self.dmg = ad_DAMAGE_BOLT0;
 			}
 			t2 = E(E(G->self)->owner)->ad_classtype;
@@ -1282,7 +1282,7 @@ void ad_Touch_Projectile ()
 			else if (E(G->self)->ad_classtype == G->ad_CT_PROJ_FLESH)
 			{
 				// sound (self, ad_CHAN_WEAPON, "zombie/z_hit.wav", 1, ad_ATTN_NORM);
-				qc::sound(G->self, G->TRUE_, Str (QSTR(55623, "zombie/z_hit.wav")), 1.0f, G->TRUE_);
+				qc::sound(G->self, G->TRUE_, QSTRS(55623, "zombie/z_hit.wav"), 1.0f, G->TRUE_);
 				// self.dmg = ad_DAMAGE_FLESH;
 				game::self ().set (&qfields::dmg, G->MOVETYPE_BOUNCE_);
 				// else if (self.ad_classtype == ad_CT_PROJ_SCORP) {
@@ -1558,31 +1558,31 @@ void ad_Touch_Projectile ()
 			if (E(G->self)->ad_classtype == G->ad_CT_PROJ_FLESH)
 			{
 				// sound (self, ad_CHAN_WEAPON, "zombie/z_miss.wav", 1, ad_ATTN_NORM);
-				qc::sound(G->self, G->TRUE_, Str (QSTR(55197, "zombie/z_miss.wav")), 1.0f, G->TRUE_);
+				qc::sound(G->self, G->TRUE_, QSTRS(55197, "zombie/z_miss.wav"), 1.0f, G->TRUE_);
 				// else if (self.ad_classtype == ad_CT_PROJ_SPID)
 			}
 			else if (E(G->self)->ad_classtype == G->ad_CT_PROJ_SPID)
 			{
 				// sound (self, ad_CHAN_WEAPON, "spider/miss.wav", 1, ad_ATTN_NORM);
-				qc::sound(G->self, G->TRUE_, Str (QSTR(67638, "spider/miss.wav")), 1.0f, G->TRUE_);
+				qc::sound(G->self, G->TRUE_, QSTRS(67638, "spider/miss.wav"), 1.0f, G->TRUE_);
 				// else if (self.ad_classtype == ad_CT_PROJ_SWAMP)
 			}
 			else if (E(G->self)->ad_classtype == G->ad_CT_PROJ_SWAMP)
 			{
 				// sound (self, ad_CHAN_WEAPON, "swampling/miss.wav", 1, ad_ATTN_NORM);
-				qc::sound(G->self, G->TRUE_, Str (QSTR(67639, "swampling/miss.wav")), 1.0f, G->TRUE_);
+				qc::sound(G->self, G->TRUE_, QSTRS(67639, "swampling/miss.wav"), 1.0f, G->TRUE_);
 				// else if (self.ad_classtype == ad_CT_PROJ_VORE)
 			}
 			else if (E(G->self)->ad_classtype == G->ad_CT_PROJ_VORE)
 			{
 				// sound (self, ad_CHAN_WEAPON, "voreling/miss.wav", 1, ad_ATTN_NORM);
-				qc::sound(G->self, G->TRUE_, Str (QSTR(67640, "voreling/miss.wav")), 1.0f, G->TRUE_);
+				qc::sound(G->self, G->TRUE_, QSTRS(67640, "voreling/miss.wav"), 1.0f, G->TRUE_);
 				// else if (self.ad_classtype == ad_CT_PROJ_ELF)
 			}
 			else if (E(G->self)->ad_classtype == G->ad_CT_PROJ_ELF)
 			{
 				// sound (self, ad_CHAN_WEAPON, "xmas/elf/miss.wav", 1, ad_ATTN_NORM);
-				qc::sound(G->self, G->TRUE_, Str (QSTR(67641, "xmas/elf/miss.wav")), 1.0f, G->TRUE_);
+				qc::sound(G->self, G->TRUE_, QSTRS(67641, "xmas/elf/miss.wav"), 1.0f, G->TRUE_);
 				// else if (self.ad_classtype == ad_CT_PROJ_BOLT1) {
 			}
 			else if (E(G->self)->ad_classtype == G->ad_CT_PROJ_BOLT1)
@@ -1591,12 +1591,12 @@ void ad_Touch_Projectile ()
 				t1 = qbi::random() < 0.5f;
 				if (QI(t1))
 				{
-					qc::sound(G->self, G->TRUE_, Str (QSTR(67642, "weapons/bolt_hit2.wav")), 1.0f, G->TRUE_);
+					qc::sound(G->self, G->TRUE_, QSTRS(67642, "weapons/bolt_hit2.wav"), 1.0f, G->TRUE_);
 					// else sound (self, ad_CHAN_WEAPON, "weapons/bolt_hit3.wav", 1, ad_ATTN_NORM);
 				}
 				else
 				{
-					qc::sound(G->self, G->TRUE_, Str (QSTR(67643, "weapons/bolt_hit3.wav")), 1.0f, G->TRUE_);
+					qc::sound(G->self, G->TRUE_, QSTRS(67643, "weapons/bolt_hit3.wav"), 1.0f, G->TRUE_);
 					// self.velocity = self.avelocity = '0 0 0';
 				}
 			}
@@ -1715,7 +1715,7 @@ void ad_launch_projectile (glm::vec3 ad_org, glm::vec3 ad_dir, float ad_proj_typ
 	// ad_newmis.owner = self;
 	G->ad_newmis.set (&qfields::owner, G->self);
 	// ad_newmis.classname = "proj_nail";  // obj name, not really used anymore
-	G->ad_newmis.set (&qfields::classname, game::Str (QSTR(67644, "proj_nail")));
+	G->ad_newmis.set (&qfields::classname, QSTRS(67644, "proj_nail"));
 	// ad_newmis.ad_classtype = ad_proj_type;  // Class type number, quick identity
 	G->ad_newmis.set (&qfields::ad_classtype, ad_proj_type);
 	// if (ad_newmis.ad_classtype == ad_CT_PROJ_NG || ad_newmis.ad_classtype == ad_CT_PROJ_SNG)
@@ -2328,7 +2328,7 @@ void ad_Launch_HomingMissile (glm::vec3 ad_orgofs, glm::vec3 ad_targofs, float a
 	G->ad_newmis.set (&qfields::ad_oldenemy, G->self);
 	G->ad_newmis.set (&qfields::owner, G->self);
 	// ad_newmis.classname = "proj_rocket";  // obj name, not really used anymore
-	G->ad_newmis.set (&qfields::classname, game::Str (QSTR(67645, "proj_rocket")));
+	G->ad_newmis.set (&qfields::classname, QSTRS(67645, "proj_rocket"));
 	// ad_newmis.ad_classtype = ad_proj_type;   // Class type number, quick identity
 	G->ad_newmis.set (&qfields::ad_classtype, ad_proj_type);
 	// ad_newmis.ad_classgroup = ad_CG_PROJROCKETS;  // Ammo type
@@ -3009,7 +3009,7 @@ void ad_Launch_Missile (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 	// ad_newmis.owner = self;
 	G->ad_newmis.set (&qfields::owner, G->self);
 	// ad_newmis.classname = "proj_rocket"; // obj name, not really used anymore
-	G->ad_newmis.set (&qfields::classname, game::Str (QSTR(67645, "proj_rocket")));
+	G->ad_newmis.set (&qfields::classname, QSTRS(67645, "proj_rocket"));
 	// ad_newmis.ad_classtype = ad_proj_type;  // Class type number, quick identity
 	G->ad_newmis.set (&qfields::ad_classtype, ad_proj_type);
 	// ad_newmis.ad_classgroup = ad_CG_PROJROCKETS; // Ammo type
@@ -3117,7 +3117,7 @@ void ad_Launch_Missile (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 		// setmodel (ad_newmis, ad_MODEL_PROJ_DGUARDQ);
 		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_DGUARDQ));
 		// ad_newmis.noise = "dguard/hit.wav";
-		G->ad_newmis.set (&qfields::noise, game::Str (QSTR(67646, "dguard/hit.wav")));
+		G->ad_newmis.set (&qfields::noise, QSTRS(67646, "dguard/hit.wav"));
 		// else if (ad_proj_type == ad_CT_PROJ_DROLE) {
 	}
 	else if (ad_proj_type == G->ad_CT_PROJ_DROLE)
@@ -3133,7 +3133,7 @@ void ad_Launch_Missile (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_DROLE));
 			// ad_newmis.noise = "drole/r_explode.wav";
 		}
-		G->ad_newmis.set (&qfields::noise, game::Str (QSTR(67647, "drole/r_explode.wav")));
+		G->ad_newmis.set (&qfields::noise, QSTRS(67647, "drole/r_explode.wav"));
 		// ad_newmis.nextthink = time + 0.025;
 		G->ad_newmis.set (&qfields::nextthink, G->time + 0.0250000004f);
 		// ad_newmis.think = self.ad_th_updmissile;
@@ -3145,7 +3145,7 @@ void ad_Launch_Missile (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 		// setmodel(ad_newmis, ad_MODEL_PROJ_RAIND);
 		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_RAIND));
 		// ad_newmis.noise = "xmas/raindeer/hit.wav";
-		G->ad_newmis.set (&qfields::noise, game::Str (QSTR(67648, "xmas/raindeer/hit.wav")));
+		G->ad_newmis.set (&qfields::noise, QSTRS(67648, "xmas/raindeer/hit.wav"));
 		// else if (ad_proj_type == ad_CT_PROJ_BLORD) {
 	}
 	else if (ad_proj_type == G->ad_CT_PROJ_BLORD)
@@ -3166,7 +3166,7 @@ void ad_Launch_Missile (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 		}
 		G->ad_newmis.set (&qfields::frame, 7.0f);
 		// ad_newmis.noise = "boglord/slime_explode.wav";
-		G->ad_newmis.set (&qfields::noise, game::Str (QSTR(67649, "boglord/slime_explode.wav")));
+		G->ad_newmis.set (&qfields::noise, QSTRS(67649, "boglord/slime_explode.wav"));
 		// else if (ad_proj_type == ad_CT_PROJ_JIM2) {
 	}
 	else if (ad_proj_type == G->ad_CT_PROJ_JIM2)
@@ -3174,7 +3174,7 @@ void ad_Launch_Missile (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 		// setmodel(ad_newmis, ad_MODEL_PROJ_ROCKET);
 		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_ROCKET));
 		// ad_newmis.noise = "jim/rocket_hit.wav";
-		G->ad_newmis.set (&qfields::noise, game::Str (QSTR(67650, "jim/rocket_hit.wav")));
+		G->ad_newmis.set (&qfields::noise, QSTRS(67650, "jim/rocket_hit.wav"));
 		// else if (ad_proj_type == ad_CT_PROJ_SEEKER) {
 	}
 	else if (ad_proj_type == G->ad_CT_PROJ_SEEKER)
@@ -3182,7 +3182,7 @@ void ad_Launch_Missile (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 		// setmodel(ad_newmis, ad_MODEL_PROJ_ROCKET);
 		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_ROCKET));
 		// ad_newmis.noise = "seeker/rocket_hit.wav";
-		G->ad_newmis.set (&qfields::noise, game::Str (QSTR(67651, "seeker/rocket_hit.wav")));
+		G->ad_newmis.set (&qfields::noise, QSTRS(67651, "seeker/rocket_hit.wav"));
 		// else if (ad_proj_type == ad_CT_PROJ_LAVA) setmodel (ad_newmis, ad_MODEL_PROJ_LAVA);
 	}
 	else if (ad_proj_type == G->ad_CT_PROJ_LAVA)
@@ -3219,12 +3219,12 @@ void ad_Launch_Missile (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 		t0 = qbi::random() < 0.5f;
 		if (QI(t0))
 		{
-			G->ad_newmis.set (&qfields::noise, game::Str (QSTR(67652, "eidolon/rock_hit1.wav")));
+			G->ad_newmis.set (&qfields::noise, QSTRS(67652, "eidolon/rock_hit1.wav"));
 			// else ad_newmis.noise = "eidolon/rock_hit2.wav";
 		}
 		else
 		{
-			G->ad_newmis.set (&qfields::noise, game::Str (QSTR(67653, "eidolon/rock_hit2.wav")));
+			G->ad_newmis.set (&qfields::noise, QSTRS(67653, "eidolon/rock_hit2.wav"));
 			// if (random() < 0.5) ad_newmis.height = ad_EXPLODE_MED;
 		}
 		t0 = qbi::random() < 0.5f;
@@ -3239,7 +3239,7 @@ void ad_Launch_Missile (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 		// setmodel (ad_newmis, ad_MODEL_PROJ_GSHARD);
 		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_GSHARD));
 		// ad_newmis.noise = "golem/iceshard_impact.wav";
-		G->ad_newmis.set (&qfields::noise, game::Str (QSTR(67654, "golem/iceshard_impact.wav")));
+		G->ad_newmis.set (&qfields::noise, QSTRS(67654, "golem/iceshard_impact.wav"));
 		// ad_newmis.height = ad_EXPLODE_ICE_BIG;
 		G->ad_newmis.set (&qfields::height, G->IID_MULTI_ROCKETS_);
 		// ad_newmis.nextthink = time + 0.1;
@@ -3264,7 +3264,7 @@ void ad_Launch_Missile (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_ROCKET));
 			// ad_newmis.noise = "soldier/rocket_hit.wav";
 		}
-		G->ad_newmis.set (&qfields::noise, game::Str (QSTR(67655, "soldier/rocket_hit.wav")));
+		G->ad_newmis.set (&qfields::noise, QSTRS(67655, "soldier/rocket_hit.wav"));
 		// ad_newmis.ad_attack_speed = 200;
 		G->ad_newmis.set (&qfields::ad_attack_speed, 200.0f);
 		// ad_newmis.ad_attack_rage = ad_TRUE;
@@ -3286,7 +3286,7 @@ void ad_Launch_Missile (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_ROCKET));
 			// ad_newmis.noise = "deflector/rocket_hit.wav";
 		}
-		G->ad_newmis.set (&qfields::noise, game::Str (QSTR(67656, "deflector/rocket_hit.wav")));
+		G->ad_newmis.set (&qfields::noise, QSTRS(67656, "deflector/rocket_hit.wav"));
 		// ad_newmis.ad_attack_speed = 200;
 		G->ad_newmis.set (&qfields::ad_attack_speed, 200.0f);
 		// ad_newmis.ad_attack_rage = ad_TRUE; // Steering missile
@@ -3318,7 +3318,7 @@ void ad_Launch_Missile (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 		// setmodel(ad_newmis, ad_MODEL_PROJ_JUDGER);
 		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_JUDGER));
 		// ad_newmis.noise = "judge/magic_hit.wav";
-		G->ad_newmis.set (&qfields::noise, game::Str (QSTR(67657, "judge/magic_hit.wav")));
+		G->ad_newmis.set (&qfields::noise, QSTRS(67657, "judge/magic_hit.wav"));
 		// ad_newmis.ad_attack_speed = 100;
 		G->ad_newmis.set (&qfields::ad_attack_speed, 100.0f);
 		// ad_newmis.ad_attack_rage = ad_TRUE; // Steering missile
@@ -3342,7 +3342,7 @@ void ad_Launch_Missile (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 		// setmodel(ad_newmis, ad_MODEL_PROJ_ROCKET);
 		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_ROCKET));
 		// ad_newmis.noise = "mammoth/rocket_hit.wav";
-		G->ad_newmis.set (&qfields::noise, game::Str (QSTR(67658, "mammoth/rocket_hit.wav")));
+		G->ad_newmis.set (&qfields::noise, QSTRS(67658, "mammoth/rocket_hit.wav"));
 		// ad_newmis.ad_attack_speed = 200;
 		G->ad_newmis.set (&qfields::ad_attack_speed, 200.0f);
 		// ad_newmis.ad_attack_rage = ad_TRUE; // Steering missile
@@ -3356,11 +3356,11 @@ void ad_Launch_Missile (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 		// setmodel(ad_newmis, ad_MODEL_PROJ_SWEEPER1);
 		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_SWEEPER1));
 		// ad_newmis.noise = "sweeper/mine_hit.wav";
-		G->ad_newmis.set (&qfields::noise, game::Str (QSTR(67659, "sweeper/mine_hit.wav")));
+		G->ad_newmis.set (&qfields::noise, QSTRS(67659, "sweeper/mine_hit.wav"));
 		// ad_newmis.ad_attack_instant = ad_TRUE;
 		G->ad_newmis.set (&qfields::ad_attack_instant, G->TRUE_);
 		// ad_newmis.noise1 = "sweeper/mine_fire.wav";
-		G->ad_newmis.set (&qfields::noise1, game::Str (QSTR(67660, "sweeper/mine_fire.wav")));
+		G->ad_newmis.set (&qfields::noise1, QSTRS(67660, "sweeper/mine_fire.wav"));
 		// ad_newmis.ad_attack_speed = 200;
 		G->ad_newmis.set (&qfields::ad_attack_speed, 200.0f);
 		// ad_newmis.ad_attack_rage = ad_TRUE; // Steering missile
@@ -3512,7 +3512,7 @@ void ad_Explode_Grenade ()
 		// self.origin = self.oldorigin;
 		game::self ().set (&qfields::origin, E(G->self)->oldorigin);
 		// self.noise = "nour/explode2.wav";
-		game::self ().set (&qfields::noise, game::Str (QSTR(67661, "nour/explode2.wav")));
+		game::self ().set (&qfields::noise, QSTRS(67661, "nour/explode2.wav"));
 		// else if (!self.dmg) self.dmg = ad_DAMAGE_PLAYGRENADE;
 	}
 	else if (!QI(E(G->self)->dmg))
@@ -3743,7 +3743,7 @@ void ad_Launch_Grenade (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 	// ad_newmis.owner = self;
 	G->ad_newmis.set (&qfields::owner, G->self);
 	// ad_newmis.classname = "proj_grenade"; // obj name, not really used anymore
-	G->ad_newmis.set (&qfields::classname, game::Str (QSTR(67662, "proj_grenade")));
+	G->ad_newmis.set (&qfields::classname, QSTRS(67662, "proj_grenade"));
 	// ad_newmis.ad_classtype = ad_proj_type;  // Class type number, quick identity
 	G->ad_newmis.set (&qfields::ad_classtype, ad_proj_type);
 	// ad_newmis.ad_classgroup = ad_CG_PROJGRENADES;// Ammo type
@@ -3760,7 +3760,7 @@ void ad_Launch_Grenade (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 	// ad_newmis.think = ad_Explode_Grenade;
 	G->ad_newmis.set (&qfields::think, G->ad_Explode_Grenade);
 	// ad_newmis.noise = "weapons/bounce.wav";
-	G->ad_newmis.set (&qfields::noise, game::Str (QSTR(54643, "weapons/bounce.wav")));
+	G->ad_newmis.set (&qfields::noise, QSTRS(54643, "weapons/bounce.wav"));
 	// ad_newmis.ad_bbmins = ad_newmis.ad_bbmaxs = ad_VEC_ORIGIN;
 	G->ad_newmis.set (&qfields::ad_bbmaxs, G->VEC_ORIGIN_);
 	G->ad_newmis.set (&qfields::ad_bbmins, G->VEC_ORIGIN_);
@@ -3810,7 +3810,7 @@ void ad_Launch_Grenade (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 			// setmodel( ad_newmis, ad_MODEL_PROJ_WEGG);
 			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_WEGG));
 			// ad_newmis.noise = "wraith/bounce.wav";
-			G->ad_newmis.set (&qfields::noise, game::Str (QSTR(67663, "wraith/bounce.wav")));
+			G->ad_newmis.set (&qfields::noise, QSTRS(67663, "wraith/bounce.wav"));
 			// else if (self.ad_classtype == ad_CT_MONSHAL) {
 		}
 		else if (self->ad_classtype == G->ad_CT_MONSHAL)
@@ -3818,7 +3818,7 @@ void ad_Launch_Grenade (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 			// setmodel( ad_newmis, ad_MODEL_PROJ_SEGG);
 			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_SEGG));
 			// ad_newmis.noise = "shalrath/bounce.wav";
-			G->ad_newmis.set (&qfields::noise, game::Str (QSTR(67664, "shalrath/bounce.wav")));
+			G->ad_newmis.set (&qfields::noise, QSTRS(67664, "shalrath/bounce.wav"));
 		}
 		// ad_newmis.ad_classgroup = ad_CG_MINIONEGG;  // Proper group type
 		G->ad_newmis.set (&qfields::ad_classgroup, G->ad_CG_MINIONEGG);
@@ -3883,7 +3883,7 @@ void ad_Launch_Grenade (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 		// ad_newmis.frame = 7; // Large size
 		G->ad_newmis.set (&qfields::frame, 7.0f);
 		// ad_newmis.noise = "nour/bounce.wav";
-		G->ad_newmis.set (&qfields::noise, game::Str (QSTR(67665, "nour/bounce.wav")));
+		G->ad_newmis.set (&qfields::noise, QSTRS(67665, "nour/bounce.wav"));
 		// else if (ad_proj_type == ad_CT_PROJ_CHTHON2) {
 	}
 	else if (ad_proj_type == G->ad_CT_PROJ_CHTHON2)
@@ -3896,7 +3896,7 @@ void ad_Launch_Grenade (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 		F(OFS_RETURN) = qbi::rint(qbi::random() * 9.0f);
 		G->ad_newmis.set (&qfields::frame, F(OFS_RETURN));
 		// ad_newmis.noise = "chthon/bounce.wav";
-		G->ad_newmis.set (&qfields::noise, game::Str (QSTR(67666, "chthon/bounce.wav")));
+		G->ad_newmis.set (&qfields::noise, QSTRS(67666, "chthon/bounce.wav"));
 		// ad_newmis.dmg = self.ad_pos3_z;
 		G->ad_newmis.set (&qfields::dmg, self->ad_pos3.z);
 		// else if (ad_proj_type == ad_CT_PROJ_SHUB2) {
@@ -3909,7 +3909,7 @@ void ad_Launch_Grenade (glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 ad_avel, f
 		F(OFS_RETURN) = qbi::rint(qbi::random() * 9.0f);
 		G->ad_newmis.set (&qfields::frame, F(OFS_RETURN));
 		// ad_newmis.noise = "shub/bounce.wav";
-		G->ad_newmis.set (&qfields::noise, game::Str (QSTR(67667, "shub/bounce.wav")));
+		G->ad_newmis.set (&qfields::noise, QSTRS(67667, "shub/bounce.wav"));
 		// ad_newmis.dmg = self.ad_pos3_z;
 		G->ad_newmis.set (&qfields::dmg, self->ad_pos3.z);
 		// else if (ad_proj_type == ad_CT_PROJ_SHELLC) {
@@ -3971,7 +3971,7 @@ void ad_MonsterGrenadeSound ()
 	float t0;
 	// { sound (self, ad_CHAN_WEAPON, "weapons/gl_loadshort.wav", 0.1+random()*0.5, ad_ATTN_LOW); };
 	t0 = qbi::random() * 0.5f;
-	qc::sound(G->self, G->TRUE_, Str (QSTR(67668, "weapons/gl_loadshort.wav")), 0.100000001f + t0, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::sound(G->self, G->TRUE_, QSTRS(67668, "weapons/gl_loadshort.wav"), 0.100000001f + t0, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 }
 
 // ad/ad_ai_projectiles.qc:2032
@@ -3994,7 +3994,7 @@ void ad_MonsterFireGrenade (glm::vec3 ad_grenade_org, glm::vec3 ad_grenade_enemy
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// sound (self, ad_CHAN_WEAPON, "weapons/grenade.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, Str (QSTR(56878, "weapons/grenade.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(56878, "weapons/grenade.wav"), 1.0f, G->TRUE_);
 	// if ( ad_query_configflag(ad_SVR_ZAWARE) || self.ad_no_zaware ) {
 	t2 = qc::ad_query_configflag(G->QVR_VRBITS0_OFFHAND_SECONDARY_);
 	if (t2 || self->ad_no_zaware)
@@ -4068,7 +4068,7 @@ void ad_Touch_ShellCasing ()
 	{
 		// sound(self, ad_CHAN_VOICE, "weapons/shellc.wav", random()*0.25, ad_ATTN_LOW);
 		t0 = qbi::random() * 0.25f;
-		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(67669, "weapons/shellc.wav")), t0, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(67669, "weapons/shellc.wav"), t0, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	}
 	// };
 }

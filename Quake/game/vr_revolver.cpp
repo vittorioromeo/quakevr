@@ -98,32 +98,23 @@ void VR_Revolver_Precache ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Revolver_Precache);
 	// precache_model("progs/v_revolver.mdl");
-	I(OFS_PARM0) = QSTR(54147, "progs/v_revolver.mdl");
-	QCPP_BUILTIN(243718, 1, 19); // precache_model
+	bi::precache_model (QSTRS(54147, "progs/v_revolver.mdl"));
 	// precache_sound("weapons/shotgn2.wav");
-	I(OFS_PARM0) = QSTR(56974, "weapons/shotgn2.wav");
-	QCPP_BUILTIN(243720, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(56974, "weapons/shotgn2.wav"));
 	// precache_sound("weapons/guncock.wav");
-	I(OFS_PARM0) = QSTR(56970, "weapons/guncock.wav");
-	QCPP_BUILTIN(243722, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(56970, "weapons/guncock.wav"));
 	// precache_sound("vr/derived/revolver_shot.wav"); // (its shot: layered from the game's own as it loads, vr_audio.cpp)
-	I(OFS_PARM0) = QSTR(58147, "vr/derived/revolver_shot.wav");
-	QCPP_BUILTIN(243724, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(58147, "vr/derived/revolver_shot.wav"));
 	// precache_sound("gunclick.wav");
-	I(OFS_PARM0) = QSTR(54712, "gunclick.wav");
-	QCPP_BUILTIN(243726, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(54712, "gunclick.wav"));
 	// precache_sound("vr/reload_ssg_open.wav");
-	I(OFS_PARM0) = QSTR(54709, "vr/reload_ssg_open.wav");
-	QCPP_BUILTIN(243728, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(54709, "vr/reload_ssg_open.wav"));
 	// precache_sound("vr/reload_ssg_close.wav");
-	I(OFS_PARM0) = QSTR(54711, "vr/reload_ssg_close.wav");
-	QCPP_BUILTIN(243730, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(54711, "vr/reload_ssg_close.wav"));
 	// precache_sound("vr/reload_ssg_eject.wav");
-	I(OFS_PARM0) = QSTR(54710, "vr/reload_ssg_eject.wav");
-	QCPP_BUILTIN(243732, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(54710, "vr/reload_ssg_eject.wav"));
 	// precache_sound("vr/gadget_click_on.wav");
-	I(OFS_PARM0) = QSTR(58148, "vr/gadget_click_on.wav");
-	QCPP_BUILTIN(243734, 1, 18); // precache_sound
+	bi::precache_sound (QSTRS(58148, "vr/gadget_click_on.wav"));
 	// };
 }
 
@@ -416,7 +407,7 @@ int VR_Revolver_Hand (Ent p, float xHand)
 		// h = spawn();
 		h = bi::spawn ().ofs ();
 		// h.classname = "rv_hand";
-		Ent (h).set (&qfields::classname, game::Str (QSTR(58152, "rv_hand")));
+		Ent (h).set (&qfields::classname, QSTRS(58152, "rv_hand"));
 		// h.owner = p;
 		Ent (h).set (&qfields::owner, p);
 		// if(xHand == cVR_OffHand) { p.vr_rv_h2 = h; } else { p.vr_rv_h = h; }
@@ -725,7 +716,7 @@ void W_FireRevolver (float xHand)
 	// sound_pitch(self, VRGetGunChannel(xHand), "vr/derived/revolver_shot.wav", vol, ATTN_NORM, 100 + crandom() * 3);
 	t3 = (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand));
 	t2 = qc::crandom() * 3.0f;
-	qc::sound_pitch(G->self, t3, Str (QSTR(58147, "vr/derived/revolver_shot.wav")), vol, G->TRUE_, 100.0f + t2);
+	qc::sound_pitch(G->self, t3, QSTRS(58147, "vr/derived/revolver_shot.wav"), vol, G->TRUE_, 100.0f + t2);
 	// delAmmoOrClipAndUpdateCounter(xHand, AID_SHELLS, 1);
 	qc::delAmmoOrClipAndUpdateCounter(xHand, G->TRUE_, 1.0f);
 	// entity rec = VRGetEntWeaponInst(self, xHand);
@@ -843,7 +834,7 @@ void VR_Revolver_Fall (float xHand)
 		return;
 	}
 	// sound(self, VRGetHandChannel(xHand), "gunclick.wav", 1, ATTN_NORM);
-	qc::sound(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), Str (QSTR(54712, "gunclick.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTRS(54712, "gunclick.wav"), 1.0f, G->TRUE_);
 	// VRGunHaptic(xHand, 0.03, 180, 0.4);
 	qc::VRGunHaptic(xHand, 0.0299999993f, 180.0f, 0.400000006f);
 	// vr_rv_dry++;
@@ -920,7 +911,7 @@ void VR_Revolver_Attack (float xHand, float, int xOutAttackFinished)
 		if (QI(t0))
 		{
 			// sound(self, VRGetHandChannel(xHand), "gunclick.wav", 1, ATTN_NORM);
-			qc::sound(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), Str (QSTR(54712, "gunclick.wav")), 1.0f, G->TRUE_);
+			qc::sound(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTRS(54712, "gunclick.wav"), 1.0f, G->TRUE_);
 			// *xOutAttackFinished = time + 0.5;
 			QCPP_STOREP(xOutAttackFinished, QI(G->time + 0.5f));
 			// VR_Reload_Log(sprintf("a dry click: the revolver (hand %g) is open", xHand));
@@ -929,7 +920,7 @@ void VR_Revolver_Attack (float xHand, float, int xOutAttackFinished)
 			return;
 		}
 		// VR_Reload_Log("the revolver's cylinder is out: it doesn't fire");
-		qc::VR_Reload_Log(Str (QSTR(58156, "the revolver's cylinder is out: it doesn't fire")));
+		qc::VR_Reload_Log(QSTRS(58156, "the revolver's cylinder is out: it doesn't fire"));
 		// return;
 		return;
 	}
@@ -984,7 +975,7 @@ void VR_Revolver_Open (float xHand, Ent r, Str xHow)
 	Ent (h).set (&qfields::rvh_ejpeak, 0.0f);
 	Ent (h).set (&qfields::rvh_ejrun, 0.0f);
 	// VR_RV_Sound(self, VRGetGunChannel(xHand), "vr/reload_ssg_open.wav", 0.9, 135);
-	qc::VR_RV_Sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), Str (QSTR(54709, "vr/reload_ssg_open.wav")), 0.899999976f, 135.0f);
+	qc::VR_RV_Sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTRS(54709, "vr/reload_ssg_open.wav"), 0.899999976f, 135.0f);
 	// VR_Reload_Haptic(self, xHand, 0.06, 90, 0.8);
 	qc::VR_Reload_Haptic(G->self, xHand, 0.0599999987f, 90.0f, 0.800000012f);
 	// vr_rv_opened++;
@@ -1118,7 +1109,7 @@ void VR_Revolver_Close (float xHand, Ent r, Str xHow)
 	// h.rvh_toggled = time;
 	Ent (h).set (&qfields::rvh_toggled, G->time);
 	// VR_RV_Sound(self, VRGetGunChannel(xHand), "vr/reload_ssg_close.wav", 1, 125);
-	qc::VR_RV_Sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), Str (QSTR(54711, "vr/reload_ssg_close.wav")), 1.0f, 125.0f);
+	qc::VR_RV_Sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTRS(54711, "vr/reload_ssg_close.wav"), 1.0f, 125.0f);
 	// VR_Reload_Haptic(self, xHand, 0.08, 60, 1);
 	qc::VR_Reload_Haptic(G->self, xHand, 0.0799999982f, 60.0f, 1.0f);
 	// vr_rv_closed++;
@@ -1194,7 +1185,7 @@ s244631:
 	// h.rvh_rod = time + 0.35;
 	Ent (h).set (&qfields::rvh_rod, G->time + 0.349999994f);
 	// VR_RV_Sound(self, CHAN_AUTO, "vr/reload_ssg_eject.wav", 0.9, 115);
-	qc::VR_RV_Sound(G->self, G->cVR_OffHand, Str (QSTR(54710, "vr/reload_ssg_eject.wav")), 0.899999976f, 115.0f);
+	qc::VR_RV_Sound(G->self, G->cVR_OffHand, QSTRS(54710, "vr/reload_ssg_eject.wav"), 0.899999976f, 115.0f);
 	// VR_Reload_Haptic(self, xHand, 0.05, 140, 0.6);
 	qc::VR_Reload_Haptic(G->self, xHand, 0.0500000007f, 140.0f, 0.600000024f);
 	// if(spent > 0)
@@ -1356,7 +1347,7 @@ float VR_Revolver_LoadInto (float xGunHand, Ent xRound, float xHeld)
 			}
 			qc::VR_Reload_Haptic(G->self, ternary_77506, 0.0599999987f, 40.0f, 0.600000024f);
 			// VR_Reload_Sound(self, VRGetGunChannel(xGunHand), "vr/reload_blocked.wav", 1);
-			qc::VR_Reload_Sound(G->self, (xGunHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xGunHand == G->cVR_OffHand)), Str (QSTR(54707, "vr/reload_blocked.wav")), 1.0f);
+			qc::VR_Reload_Sound(G->self, (xGunHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xGunHand == G->cVR_OffHand)), QSTRS(54707, "vr/reload_blocked.wav"), 1.0f);
 			// VR_Reload_Log(g.wi_rv_open ? "the revolver's chambers are full" : "the revolver is shut: swing its cylinder out first");
 			if (E(g_)->wi_rv_open != 0.0f)
 			{
@@ -1464,9 +1455,9 @@ float VR_Revolver_LoadInto (float xGunHand, Ent xRound, float xHeld)
 	if (QI(t6))
 	{
 		// VR_Reload_Sound(self, CHAN_AUTO, "vr/reload_full.wav", 0.8);
-		qc::VR_Reload_Sound(G->self, G->cVR_OffHand, Str (QSTR(54708, "vr/reload_full.wav")), 0.800000012f);
+		qc::VR_Reload_Sound(G->self, G->cVR_OffHand, QSTRS(54708, "vr/reload_full.wav"), 0.800000012f);
 		// VR_Reload_Log("the revolver's chambers are full now");
-		qc::VR_Reload_Log(Str (QSTR(58165, "the revolver's chambers are full now")));
+		qc::VR_Reload_Log(QSTRS(58165, "the revolver's chambers are full now"));
 	}
 	// if(n == 2)
 	if (n == 2.0f)
@@ -1485,7 +1476,7 @@ float VR_Revolver_LoadInto (float xGunHand, Ent xRound, float xHeld)
 		if (xHeld != 0.0f)
 		{
 			// VR_Hand_Release(self, xHand, "revolver");
-			qc::VR_Hand_Release(G->self, xHand, Str (QSTR(58166, "revolver")));
+			qc::VR_Hand_Release(G->self, xHand, QSTRS(58166, "revolver"));
 			// xRound.carry_player = world;
 			xRound.set (&qfields::carry_player, G->world);
 		}
@@ -2100,7 +2091,7 @@ void VR_Revolver_OtherHand (float xHand, Ent h, Ent r)
 	F(OFS_RETURN) = qbi::max_(t5, F(OFS_RETURN));
 	r.set (&qfields::wi_rv_spin, F(OFS_RETURN));
 	// VR_RV_Sound(self, CHAN_AUTO, "vr/gadget_click_on.wav", 0.5, 70);
-	qc::VR_RV_Sound(G->self, G->cVR_OffHand, Str (QSTR(58148, "vr/gadget_click_on.wav")), 0.5f, 70.0f);
+	qc::VR_RV_Sound(G->self, G->cVR_OffHand, QSTRS(58148, "vr/gadget_click_on.wav"), 0.5f, 70.0f);
 	// VR_Reload_Haptic(self, other, 0.04, 200, 0.4);
 	qc::VR_Reload_Haptic(G->self, other, 0.0399999991f, 200.0f, 0.400000006f);
 	// VR_Reload_Log(sprintf("the revolver's cylinder spun (a swipe at %.2f m/s): %.0f deg/s", vt, r.wi_rv_spin));
@@ -2175,7 +2166,7 @@ void VR_Revolver_SpinStep (Ent r)
 			// r.wi_rv_ofs = 0;
 			r.set (&qfields::wi_rv_ofs, 0.0f);
 			// sound(self, CHAN_AUTO, "gunclick.wav", 0.4, ATTN_NORM);
-			qc::sound(G->self, G->cVR_OffHand, Str (QSTR(54712, "gunclick.wav")), 0.400000006f, G->TRUE_);
+			qc::sound(G->self, G->cVR_OffHand, QSTRS(54712, "gunclick.wav"), 0.400000006f, G->TRUE_);
 			// else
 			// r.wi_rv_ofs = r.wi_rv_ofs - step * (r.wi_rv_ofs > 0 ? 1 : -1);
 		}
@@ -2337,7 +2328,7 @@ void VR_Revolver_ReloadFrame (float xHand, Ent h, Ent r)
 		if (secEdge && F(OFS_RETURN))
 		{
 			// VR_Revolver_Open(xHand, r, "the eject button");
-			qc::VR_Revolver_Open(xHand, r, Str (QSTR(58179, "the eject button")));
+			qc::VR_Revolver_Open(xHand, r, QSTRS(58179, "the eject button"));
 			// return;
 			return;
 		}
@@ -2363,12 +2354,12 @@ void VR_Revolver_ReloadFrame (float xHand, Ent h, Ent r)
 		if (QI(t5))
 		{
 			// VR_Revolver_Close(xHand, r, "the button");
-			qc::VR_Revolver_Close(xHand, r, Str (QSTR(54755, "the button")));
+			qc::VR_Revolver_Close(xHand, r, QSTRS(54755, "the button"));
 			// return;
 			return;
 		}
 		// VR_Revolver_Eject(xHand, r, "the eject button", '0 0 0');
-		qc::VR_Revolver_Eject(xHand, r, Str (QSTR(58179, "the eject button")), glm::vec3(0.0f, 0.0f, 0.0f));
+		qc::VR_Revolver_Eject(xHand, r, QSTRS(58179, "the eject button"), glm::vec3(0.0f, 0.0f, 0.0f));
 		// return;
 		return;
 	}
@@ -2692,7 +2683,7 @@ void weapon_revolver ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_revolver);
 	// impl_weapon_item("progs/v_revolver.mdl", WID_REVOLVER);
-	qc::impl_weapon_item (Str (QSTR(54147, "progs/v_revolver.mdl")), 31.0f);
+	qc::impl_weapon_item (QSTRS(54147, "progs/v_revolver.mdl"), 31.0f);
 	// };
 }
 } // namespace qc

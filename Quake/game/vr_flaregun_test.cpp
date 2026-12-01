@@ -8280,7 +8280,7 @@ void VR_FLT_ClearFlares ()
 		// entity nx = find(f, classname, "vr_flare");
 		nx = bi::find (Ent (f), fld::classname, QSTRS(58510, "vr_flare")).ofs ();
 		// sound(f, CHAN_BODY, "misc/null.wav", 1, ATTN_IDLE);
-		qc::sound(Ent (f), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (QSTR(54326, "misc/null.wav")), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(Ent (f), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(54326, "misc/null.wav"), 1.0f, G->VR_ATT_DAGGER_);
 		// remove(f);
 		bi::remove (Ent (f));
 		// f = nx;
@@ -8748,7 +8748,7 @@ void VR_FLC_Tops (float xSettled)
 		return;
 	}
 	// VR_Test_Begin("flaretops");
-	qc::VR_Test_Begin(Str (QSTR(75464, "flaretops")));
+	qc::VR_Test_Begin(QSTRS(75464, "flaretops"));
 	// VR_Test_Check(guns > 0 && bars > 0, sprintf("settled: %g flare guns, %g crowbars", guns, bars));
 	t0 = (guns > 0.0f) && (bars > 0.0f);
 	bi::sprintf (QSTRS(75465, "settled: %g flare guns, %g crowbars"), guns, bars);
@@ -8813,7 +8813,7 @@ void VR_FLC_Frame ()
 	if (req == 7.0f)
 	{
 		// VR_FLC_List("first plan");
-		qc::VR_FLC_List(Str (QSTR(75469, "first plan")));
+		qc::VR_FLC_List(QSTRS(75469, "first plan"));
 		// cvar_set("temp1", ftos(vr_flc_hash));
 		bi::cvar_set (QSTRS(51115, "temp1"), Str (QI (bi::ftos (G->vr_flc_hash).bits ())));
 		// cvar_set("vr_flare_test", "8");
@@ -8826,7 +8826,7 @@ void VR_FLC_Frame ()
 	// float first = cvar_hget(cvarh_temp1);
 	first = qbi::cvar_hget(G->cvarh_temp1);
 	// VR_FLC_List("planned again");
-	qc::VR_FLC_List(Str (QSTR(75470, "planned again")));
+	qc::VR_FLC_List(QSTRS(75470, "planned again"));
 	// float ok = first == vr_flc_hash && vr_flc_n > 0 && vr_flc_far == 0;
 	t0 = (first == G->vr_flc_hash) && (G->vr_flc_n > 0.0f);
 	ok = t0 && (G->vr_flc_far == 0.0f);
@@ -9499,7 +9499,7 @@ void VR_FLT_Frame ()
 				}
 				if (!(G->vr_flt_frames == 432.0f)) goto s777039;
 				// VR_FLT_Check(FALSE, "the wall's flare: never stuck or never out");
-				qc::VR_FLT_Check(G->cVR_OffHand, Str (QSTR(75497, "the wall's flare: never stuck or never out")));
+				qc::VR_FLT_Check(G->cVR_OffHand, QSTRS(75497, "the wall's flare: never stuck or never out"));
 				// VR_FLT_End();
 				qc::VR_FLT_End();
 				// return;

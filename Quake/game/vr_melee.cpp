@@ -5038,7 +5038,7 @@ float VR_Melee_Decide (float xHand, Ent b, float xI, float xKind)
 		// b.mh_strength = vr_msw_decide;
 		b.set (&qfields::mh_strength, G->vr_msw_decide);
 		// b.mh_way = "down";
-		b.set (&qfields::mh_way, game::Str (QSTR(54440, "down")));
+		b.set (&qfields::mh_way, QSTRS(54440, "down"));
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -5102,7 +5102,7 @@ float VR_Melee_Decide (float xHand, Ent b, float xI, float xKind)
 			// kind = VR_MKIND_SLAP;
 			kind = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 			// b.mh_part = "the open hand";
-			b.set (&qfields::mh_part, game::Str (QSTR(54441, "the open hand")));
+			b.set (&qfields::mh_part, QSTRS(54441, "the open hand"));
 		}
 		// way = b.mh_vgrip;
 		way = E(b)->mh_vgrip;
@@ -5158,7 +5158,7 @@ float VR_Melee_Decide (float xHand, Ent b, float xI, float xKind)
 				// b.mh_c_f = 1;
 				b.set (&qfields::mh_c_f, 1.0f);
 				// b.mh_part = "the tip";
-				b.set (&qfields::mh_part, game::Str (QSTR(54380, "the tip")));
+				b.set (&qfields::mh_part, QSTRS(54380, "the tip"));
 				// kind = VR_MKIND_STAB;
 				kind = G->TRUE_;
 				// need = minSpeed * VR_MELEE_STAB_SPEED;
@@ -5266,7 +5266,7 @@ float VR_Melee_Decide (float xHand, Ent b, float xI, float xKind)
 				// b.mh_c_f = 1;
 				b.set (&qfields::mh_c_f, 1.0f);
 				// b.mh_part = "the tip";
-				b.set (&qfields::mh_part, game::Str (QSTR(54380, "the tip")));
+				b.set (&qfields::mh_part, QSTRS(54380, "the tip"));
 				// way = b.mh_vfar;
 				way = E(b)->mh_vfar;
 				// speed = vgrip;

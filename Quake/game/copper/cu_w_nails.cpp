@@ -106,7 +106,7 @@ void cu_W_FireNailgun ()
 	// makevectors( cu_v );
 	bi::makevectors (cu_v);
 	// sound (self, cu_CHAN_WEAPON, "weapons/rocket1i.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, game::Str (QSTR(56741, "weapons/rocket1i.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(56741, "weapons/rocket1i.wav"), 1.0f, G->TRUE_);
 	// self.currentammo = self.ammo_nails = self.ammo_nails - 1;
 	t2 = self->ammo_nails - 1.0f;
 	self.set (&qfields::ammo_nails, t2);
@@ -154,7 +154,7 @@ void cu_W_FirePerforator ()
 	glm::vec3 cu_offset = QV(77362); // (read before written on a path: the VM's slot)
 	glm::vec3 v0, v1;
 	// sound (self, cu_CHAN_WEAPON, "weapons/spike2.wav", 1, cu_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, game::Str (QSTR(56731, "weapons/spike2.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(56731, "weapons/spike2.wav"), 1.0f, G->TRUE_);
 	// self.currentammo = self.ammo_nails = self.ammo_nails - 2;
 	t0 = self->ammo_nails - 2.0f;
 	self.set (&qfields::ammo_nails, t0);
@@ -369,7 +369,7 @@ s794149:
 		if (QCPP_SEQ(E(G->self)->classname, QSTR(55220, "laser")))
 		{
 			// sound (self, cu_CHAN_WEAPON, "enforcer/enfstop.wav", 1, cu_ATTN_STATIC);
-			qc::sound(G->self, G->TRUE_, game::Str (QSTR(55590, "enforcer/enfstop.wav")), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::sound(G->self, G->TRUE_, QSTRS(55590, "enforcer/enfstop.wav"), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 			// particle (self.origin, self.velocity*-0.01, 235, 15);
 			bi::particle (E(G->self)->origin, E(G->self)->velocity * -0.00999999978f, 235.0f, 15.0f);
 		}

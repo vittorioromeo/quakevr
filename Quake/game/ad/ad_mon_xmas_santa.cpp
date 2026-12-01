@@ -513,7 +513,7 @@ void ad_SantaMelee ()
 		return;
 	}
 	// sound(self, ad_CHAN_WEAPON, "xmas/santa/sack_hit.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, Str (QSTR(69753, "xmas/santa/sack_hit.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(69753, "xmas/santa/sack_hit.wav"), 1.0f, G->TRUE_);
 	// ad_ldmg = (random() + random() + random()) * 20;
 	t0 = QI(qbi::random());
 	t0 = QI(QF(t0) + qbi::random());
@@ -575,7 +575,7 @@ void ad_santa_sack4 ()
 	QCPP_STATE(35.0f, G->ad_santa_sack5);
 	qc::ad_ai_face ();
 	// sound(self, ad_CHAN_WEAPON, "xmas/santa/sack_swing.wav", 1, ad_ATTN_NORM);
-	qc::sound (G->self, G->TRUE_, Str (QSTR(69754, "xmas/santa/sack_swing.wav")), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->TRUE_, QSTRS(69754, "xmas/santa/sack_swing.wav"), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -670,7 +670,7 @@ void ad_Santa_FireSnow ()
 	// self.ad_attack_speed = ad_SPEED_SANTAPROJ + (ad_skill * ad_SPEED_SANTASKILL);
 	self.set (&qfields::ad_attack_speed, G->VR_TRAILER_CLEAN_RADIUS_ + (G->ad_skill * G->MAX_CHARMER_DISTANCE_));
 	// sound (self, ad_CHAN_WEAPON, "xmas/santa/fire.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, Str (QSTR(69755, "xmas/santa/fire.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(69755, "xmas/santa/fire.wav"), 1.0f, G->TRUE_);
 	// ad_ai_trackenemy();
 	qc::ad_ai_trackenemy();
 	// makevectors (self.angles);
@@ -704,7 +704,7 @@ void ad_santa_snow1 ()
 	QCPP_STATE(28.0f, G->ad_santa_snow2);
 	qc::ad_ai_trackenemy ();
 	// sound(self, ad_CHAN_WEAPON, "xmas/santa/fire.wav", 1, ad_ATTN_NORM);
-	qc::sound (G->self, G->TRUE_, Str (QSTR(69755, "xmas/santa/fire.wav")), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->TRUE_, QSTRS(69755, "xmas/santa/fire.wav"), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -1147,15 +1147,15 @@ void ad_monster_xmas_santa ()
 		return;
 	}
 	// self.mdl = "progs/xmas/mon_santa.mdl";  // Big Sack Man!
-	self.set (&qfields::mdl, game::Str (QSTR(69756, "progs/xmas/mon_santa.mdl")));
+	self.set (&qfields::mdl, QSTRS(69756, "progs/xmas/mon_santa.mdl"));
 	// self.ad_headmdl = "progs/xmas/h_santa.mdl"; // Pointy Face
-	self.set (&qfields::ad_headmdl, game::Str (QSTR(58026, "progs/xmas/h_santa.mdl")));
+	self.set (&qfields::ad_headmdl, QSTRS(58026, "progs/xmas/h_santa.mdl"));
 	// self.ad_gib1mdl = "progs/xmas/gib_santagun.mdl";
-	self.set (&qfields::ad_gib1mdl, game::Str (QSTR(69757, "progs/xmas/gib_santagun.mdl")));
+	self.set (&qfields::ad_gib1mdl, QSTRS(69757, "progs/xmas/gib_santagun.mdl"));
 	// self.ad_gib2mdl = "progs/xmas/gib_santasack.mdl";
-	self.set (&qfields::ad_gib2mdl, game::Str (QSTR(69758, "progs/xmas/gib_santasack.mdl")));
+	self.set (&qfields::ad_gib2mdl, QSTRS(69758, "progs/xmas/gib_santasack.mdl"));
 	// self.ad_gib3mdl = "progs/xmas/gib_snowball.mdl"; // Snowballs
-	self.set (&qfields::ad_gib3mdl, game::Str (QSTR(69744, "progs/xmas/gib_snowball.mdl")));
+	self.set (&qfields::ad_gib3mdl, QSTRS(69744, "progs/xmas/gib_snowball.mdl"));
 	// self.ad_gib1sound = ad_GIB_IMPACT_WOOD;
 	self.set (&qfields::ad_gib1sound, G->VR_MELEE_JUMP_);
 	// self.ad_gib2sound = ad_GIB_IMPACT_WOOD;
@@ -1174,15 +1174,15 @@ void ad_monster_xmas_santa ()
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// self.ad_idle_sound = "xmas/santa/good_hohoho.wav";
-		self.set (&qfields::ad_idle_sound, game::Str (QSTR(69759, "xmas/santa/good_hohoho.wav")));
+		self.set (&qfields::ad_idle_sound, QSTRS(69759, "xmas/santa/good_hohoho.wav"));
 		// precache_sound (self.ad_idle_sound);
 		bi::precache_sound (self->ad_idle_sound);
 		// self.ad_sight_sound = "xmas/santa/good_hohoho.wav";
-		self.set (&qfields::ad_sight_sound, game::Str (QSTR(69759, "xmas/santa/good_hohoho.wav")));
+		self.set (&qfields::ad_sight_sound, QSTRS(69759, "xmas/santa/good_hohoho.wav"));
 		// precache_sound (self.ad_sight_sound);
 		bi::precache_sound (self->ad_sight_sound);
 		// self.noise2 = "xmas/santa/good_saved.wav";
-		self.set (&qfields::noise2, game::Str (QSTR(69760, "xmas/santa/good_saved.wav")));
+		self.set (&qfields::noise2, QSTRS(69760, "xmas/santa/good_saved.wav"));
 		// precache_sound (self.noise2);
 		bi::precache_sound (self->noise2);
 		// else {
@@ -1190,23 +1190,23 @@ void ad_monster_xmas_santa ()
 	}
 	else
 	{
-		self.set (&qfields::ad_idle_sound, game::Str (QSTR(69761, "xmas/santa/hohoho.wav")));
+		self.set (&qfields::ad_idle_sound, QSTRS(69761, "xmas/santa/hohoho.wav"));
 		// self.ad_idle_sound2 = "xmas/santa/laugh1.wav"; // long laugh
-		self.set (&qfields::ad_idle_sound2, game::Str (QSTR(69762, "xmas/santa/laugh1.wav")));
+		self.set (&qfields::ad_idle_sound2, QSTRS(69762, "xmas/santa/laugh1.wav"));
 		// precache_sound (self.ad_idle_sound);
 		bi::precache_sound (self->ad_idle_sound);
 		// precache_sound (self.ad_idle_sound2);
 		bi::precache_sound (self->ad_idle_sound2);
 		// self.ad_idle_soundcom = "xmas/santa/laugh3_com.wav";
-		self.set (&qfields::ad_idle_soundcom, game::Str (QSTR(69763, "xmas/santa/laugh3_com.wav")));
+		self.set (&qfields::ad_idle_soundcom, QSTRS(69763, "xmas/santa/laugh3_com.wav"));
 		// self.ad_idle_soundcom2 = "xmas/santa/hohoho.wav";
-		self.set (&qfields::ad_idle_soundcom2, game::Str (QSTR(69761, "xmas/santa/hohoho.wav")));
+		self.set (&qfields::ad_idle_soundcom2, QSTRS(69761, "xmas/santa/hohoho.wav"));
 		// precache_sound (self.ad_idle_soundcom);
 		bi::precache_sound (self->ad_idle_soundcom);
 		// precache_sound (self.ad_idle_soundcom2);
 		bi::precache_sound (self->ad_idle_soundcom2);
 		// self.ad_sight_sound = "xmas/santa/sight.wav";
-		self.set (&qfields::ad_sight_sound, game::Str (QSTR(69764, "xmas/santa/sight.wav")));
+		self.set (&qfields::ad_sight_sound, QSTRS(69764, "xmas/santa/sight.wav"));
 		// precache_sound (self.ad_sight_sound);
 		bi::precache_sound (self->ad_sight_sound);
 		// precache_sound ("xmas/santa/sack_swing.wav");
@@ -1217,11 +1217,11 @@ void ad_monster_xmas_santa ()
 	// precache_sound ("xmas/santa/fire.wav");
 	bi::precache_sound (QSTRS(69755, "xmas/santa/fire.wav"));
 	// self.ad_pain_sound = "xmas/santa/pain1.wav";
-	self.set (&qfields::ad_pain_sound, game::Str (QSTR(69765, "xmas/santa/pain1.wav")));
+	self.set (&qfields::ad_pain_sound, QSTRS(69765, "xmas/santa/pain1.wav"));
 	// self.ad_pain_sound2 = "xmas/santa/pain2.wav";
-	self.set (&qfields::ad_pain_sound2, game::Str (QSTR(69766, "xmas/santa/pain2.wav")));
+	self.set (&qfields::ad_pain_sound2, QSTRS(69766, "xmas/santa/pain2.wav"));
 	// self.ad_death_sound = "xmas/santa/death2.wav";
-	self.set (&qfields::ad_death_sound, game::Str (QSTR(69767, "xmas/santa/death2.wav")));
+	self.set (&qfields::ad_death_sound, QSTRS(69767, "xmas/santa/death2.wav"));
 	// precache_sound (self.ad_pain_sound);
 	bi::precache_sound (self->ad_pain_sound);
 	// precache_sound (self.ad_pain_sound2);
@@ -1271,7 +1271,7 @@ void ad_monster_xmas_santa ()
 	// self.ad_attack_rage = ad_TRUE;  // Not in combat yet
 	self.set (&qfields::ad_attack_rage, G->TRUE_);
 	// self.ad_deathstring = " was wrapped up by Santa\n";
-	self.set (&qfields::ad_deathstring, game::Str (QSTR(69771, " was wrapped up by Santa\n")));
+	self.set (&qfields::ad_deathstring, QSTRS(69771, " was wrapped up by Santa\n"));
 	// self.ad_resist_shells = self.ad_resist_nails = 0;
 	self.set (&qfields::ad_resist_nails, 0.0f);
 	self.set (&qfields::ad_resist_shells, 0.0f);
@@ -1305,7 +1305,7 @@ void ad_monster_xmas_santa ()
 		if (QCPP_SEQ(self->message, QSTR(53425, "")))
 		{
 			// self.message = "You have rescued Santa!\nfrom the claws of hell!\n";
-			self.set (&qfields::message, game::Str (QSTR(69773, "You have rescued Santa!\nfrom the claws of hell!\n")));
+			self.set (&qfields::message, QSTRS(69773, "You have rescued Santa!\nfrom the claws of hell!\n"));
 		}
 		// self.ad_resist_shells = self.ad_resist_nails = 1.0;
 		self.set (&qfields::ad_resist_nails, 1.0f);

@@ -137,7 +137,7 @@ void VR_Shock_Crackle (Ent t)
 	// t.vr_shock_crackle = time;
 	t.set (&qfields::vr_shock_crackle, G->time);
 	// sound(t, CHAN_AUTO, "misc/power.wav", min(1, vol), ATTN_NORM);
-	qc::sound(t, G->cVR_OffHand, game::Str (QSTR(55499, "misc/power.wav")), qbi::min_(1.0f, vol), G->TRUE_);
+	qc::sound(t, G->cVR_OffHand, QSTRS(55499, "misc/power.wav"), qbi::min_(1.0f, vol), G->TRUE_);
 	// dprint("shock: "); dprint(t.classname); dprint(" crackles, volume "); dprint(ftos(min(1, vol))); dprint("\n");
 	bi::dprint (QSTRS(58686, "shock: "));
 	bi::dprint (E(t)->classname);

@@ -233,7 +233,7 @@ void VR_AGRB_End (Ent p, Ent g_)
 	if (E(g_)->vr_ag_tug_pl)
 	{
 		// VR_AG_TugEnd(g, FALSE, "test");
-		qc::VR_AG_TugEnd(g_, G->cVR_OffHand, Str (QSTR(54850, "test")));
+		qc::VR_AG_TugEnd(g_, G->cVR_OffHand, QSTRS(54850, "test"));
 	}
 	// localcmd("-grabmain\n-graboff\n");
 	bi::localcmd (QSTRS(60269, "-grabmain\n-graboff\n"));
@@ -789,7 +789,7 @@ void VR_AGRB_Frame ()
 		// vr_agrb_press2 = 0;
 		G->vr_agrb_press2 = 0.0f;
 		// vr_ag_tug_why = "";
-		G->vr_ag_tug_why = game::Str (QSTR(53425, ""));
+		G->vr_ag_tug_why = QSTRS(53425, "");
 		// vr_agt_step = 4;
 		G->vr_agt_step = 4.0f;
 		// return;

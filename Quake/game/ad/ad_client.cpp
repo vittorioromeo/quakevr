@@ -953,7 +953,7 @@ void ad_NextLevel ()
 		t0 = bi::cvar (QSTRS(51097, "registered"));
 		if (!QI(t0))
 		{
-			G->mapname = game::Str (QSTR(56156, "e1m1"));
+			G->mapname = QSTRS(56156, "e1m1");
 			// else if (ad_query_configflag(ad_SVR_RUNE_KEY1) == ad_FALSE) {
 		}
 		else
@@ -962,7 +962,7 @@ void ad_NextLevel ()
 			if (F(OFS_RETURN) == G->cVR_OffHand)
 			{
 				// mapname = "e1m1";
-				G->mapname = game::Str (QSTR(56156, "e1m1"));
+				G->mapname = QSTRS(56156, "e1m1");
 				// ad_update_configflag(ad_SVR_RUNE_KEY1, ad_TRUE);
 				qc::ad_update_configflag(G->TRUE_, G->TRUE_);
 				// else if (ad_query_configflag(ad_SVR_RUNE_KEY2) == ad_FALSE) {
@@ -973,7 +973,7 @@ void ad_NextLevel ()
 				if (F(OFS_RETURN) == G->cVR_OffHand)
 				{
 					// mapname = "e2m1";
-					G->mapname = game::Str (QSTR(56556, "e2m1"));
+					G->mapname = QSTRS(56556, "e2m1");
 					// ad_update_configflag(ad_SVR_RUNE_KEY1, ad_TRUE);
 					qc::ad_update_configflag(G->TRUE_, G->TRUE_);
 					// else if (ad_query_configflag(ad_SVR_RUNE_KEY3) == ad_FALSE) {
@@ -984,7 +984,7 @@ void ad_NextLevel ()
 					if (F(OFS_RETURN) == G->cVR_OffHand)
 					{
 						// mapname = "e3m1";
-						G->mapname = game::Str (QSTR(56557, "e3m1"));
+						G->mapname = QSTRS(56557, "e3m1");
 						// ad_update_configflag(ad_SVR_RUNE_KEY1, ad_TRUE);
 						qc::ad_update_configflag(G->TRUE_, G->TRUE_);
 						// else if (ad_query_configflag(ad_SVR_RUNE_KEY4) == ad_FALSE) {
@@ -995,7 +995,7 @@ void ad_NextLevel ()
 						if (F(OFS_RETURN) == G->cVR_OffHand)
 						{
 							// mapname = "e4m1";
-							G->mapname = game::Str (QSTR(56558, "e4m1"));
+							G->mapname = QSTRS(56558, "e4m1");
 							// ad_update_configflag(ad_SVR_RUNE_KEY1, ad_FALSE);
 							qc::ad_update_configflag(G->TRUE_, G->cVR_OffHand);
 							// ad_update_configflag(ad_SVR_RUNE_KEY2, ad_FALSE);
@@ -1021,7 +1021,7 @@ void ad_NextLevel ()
 		if (!ad_o)
 		{
 			// mapname = "start";
-			G->mapname = game::Str (QSTR(54065, "start"));
+			G->mapname = QSTRS(54065, "start");
 			// ad_o = spawn();
 			ad_o = bi::spawn ().ofs ();
 			// ad_o.map = mapname;
@@ -1358,7 +1358,7 @@ void ad_PutClientInServer ()
 	// ad_client_ent = self;
 	G->ad_client_ent = G->self;
 	// self.classname = "player";
-	self.set (&qfields::classname, game::Str (QSTR(53483, "player")));
+	self.set (&qfields::classname, QSTRS(53483, "player"));
 	// self.ad_classtype = ad_CT_PLAYER;
 	self.set (&qfields::ad_classtype, G->AID_PLASMA_);
 	// self.ad_classgroup = ad_CG_PLAYERS;
@@ -1397,7 +1397,7 @@ void ad_PutClientInServer ()
 	}
 	else
 	{
-		self.set (&qfields::ad_target2, game::Str (QSTR(53425, "")));
+		self.set (&qfields::ad_target2, QSTRS(53425, ""));
 		// if (ad_spot.ad_cameratarget) self.ad_cameratarget = ad_spot.ad_cameratarget;
 	}
 	if (E(ad_spot)->ad_cameratarget.id ())
@@ -1935,9 +1935,9 @@ void ad_PlayerPostThink ()
 			if (t0 && (G->ad_framecount > G->ad_RND_OFFSET))
 			{
 				// self.deathtype = "loadingevil";
-				game::self ().set (&qfields::deathtype, game::Str (QSTR(67899, "loadingevil")));
+				game::self ().set (&qfields::deathtype, QSTRS(67899, "loadingevil"));
 				// ad_centerprint(self,"Cannot resurrect EVIL mode!?!\n");
-				qc::ad_centerprint(G->self, Str (QSTR(67900, "Cannot resurrect EVIL mode!?!\n")));
+				qc::ad_centerprint(G->self, QSTRS(67900, "Cannot resurrect EVIL mode!?!\n"));
 				// ad_T_Damage(self, world, world, ad_MEGADEATH, ad_NOARMOR);
 				qc::ad_T_Damage(G->self, G->world, G->world, G->ad_MEGADEATH, G->VR_ATT_DAGGER_);
 				// return;
@@ -1954,11 +1954,11 @@ void ad_PlayerPostThink ()
 				// ad_liquid_alpha = world.ad_water_alpha;
 				G->ad_liquid_alpha = E(G->world)->ad_water_alpha;
 				// stuffcmd(self, "\nr_wateralpha ");
-				qc::stuffcmd(G->self, Str (QSTR(67901, "\nr_wateralpha ")));
+				qc::stuffcmd(G->self, QSTRS(67901, "\nr_wateralpha "));
 				// ad_lftos(self, ad_liquid_alpha ,1,3, ad_BUFFER_STUFFCMD);
 				qc::ad_lftos(G->self, G->ad_liquid_alpha, 1.0f, 3.0f, G->TRUE_);
 				// stuffcmd(self, "\n");
-				qc::stuffcmd(G->self, Str (QSTR(53510, "\n")));
+				qc::stuffcmd(G->self, QSTRS(53510, "\n"));
 				// dprint("\b[CLIENT]\b Water Alpha (");
 				bi::dprint (QSTRS(67902, "........ Water Alpha ("));
 				// ad_lftos(self, ad_liquid_alpha ,1,3, ad_BUFFER_DPRINT);
@@ -2169,7 +2169,7 @@ void ad_PlayerPostThink ()
 	{
 		// ad_trigger_strs(self.ad_target2, self); self.ad_target2 = "";
 		qc::ad_trigger_strs(Str (QI(E(G->self)->ad_target2.bits ())), G->self);
-		game::self ().set (&qfields::ad_target2, game::Str (QSTR(53425, "")));
+		game::self ().set (&qfields::ad_target2, QSTRS(53425, ""));
 	}
 	// ad_W_WeaponFrame ();
 	qc::ad_W_WeaponFrame();
@@ -2269,16 +2269,16 @@ void ad_PlayerPostThink ()
 		if (E(G->self)->watertype == G->CONTENT_WATER_)
 		{
 			// sound (self, ad_CHAN_BODY, "player/h2ojump.wav", 1, ad_ATTN_NORM);
-			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (QSTR(56590, "player/h2ojump.wav")), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(56590, "player/h2ojump.wav"), 1.0f, G->TRUE_);
 			// if (ad_map_falldmgwater > 0) {
 			if (G->ad_map_falldmgwater > 0.0f)
 			{
 				// ad_T_Damage (self, world, world, ad_map_falldmgwater, ad_DAMARMOR);
 				qc::ad_T_Damage(G->self, G->world, G->world, G->ad_map_falldmgwater, G->TRUE_);
 				// sound (self, ad_CHAN_VOICE, "player/land.wav", 1, ad_ATTN_NORM);
-				qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(53912, "player/land.wav")), 1.0f, G->TRUE_);
+				qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(53912, "player/land.wav"), 1.0f, G->TRUE_);
 				// self.deathtype = "falling";
-				game::self ().set (&qfields::deathtype, game::Str (QSTR(56575, "falling")));
+				game::self ().set (&qfields::deathtype, QSTRS(56575, "falling"));
 			}
 			// else if (self.jump_flag < ad_map_fallspeedhigh) {
 		}
@@ -2290,21 +2290,21 @@ void ad_PlayerPostThink ()
 				// ad_T_Damage (self, world, world, ad_map_falldmg, ad_DAMARMOR);
 				qc::ad_T_Damage(G->self, G->world, G->world, G->ad_map_falldmg, G->TRUE_);
 				// sound (self, ad_CHAN_VOICE, "player/land2.wav", 1, ad_ATTN_NORM);
-				qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(56591, "player/land2.wav")), 1.0f, G->TRUE_);
+				qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(56591, "player/land2.wav"), 1.0f, G->TRUE_);
 				// self.deathtype = "falling";
-				game::self ().set (&qfields::deathtype, game::Str (QSTR(56575, "falling")));
+				game::self ().set (&qfields::deathtype, QSTRS(56575, "falling"));
 				// else sound (self, ad_CHAN_VOICE, "player/land.wav", 1, ad_ATTN_NORM);
 			}
 			else
 			{
-				qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(53912, "player/land.wav")), 1.0f, G->TRUE_);
+				qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(53912, "player/land.wav"), 1.0f, G->TRUE_);
 				// else
 				// sound (self, ad_CHAN_VOICE, "player/land.wav", 1, ad_ATTN_NORM);
 			}
 		}
 		else
 		{
-			qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(53912, "player/land.wav")), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(53912, "player/land.wav"), 1.0f, G->TRUE_);
 			// self.jump_flag = 0;
 		}
 		game::self ().set (&qfields::jump_flag, 0.0f);
@@ -2315,7 +2315,7 @@ void ad_PlayerPostThink ()
 		// sound (self, ad_CHAN_BODY, self.ad_touchedsound, 1, ad_ATTN_NORM);
 		qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (QI(E(G->self)->ad_touchedsound.bits ())), 1.0f, G->TRUE_);
 		// self.ad_touchedsound = "";
-		game::self ().set (&qfields::ad_touchedsound, game::Str (QSTR(53425, "")));
+		game::self ().set (&qfields::ad_touchedsound, QSTRS(53425, ""));
 	}
 	// if (!(self.flags & ad_FL_ONGROUND)) self.jump_flag = self.velocity_z;
 	if (!QI((float)((int)E(G->self)->flags & (int)G->FL_ONGROUND_)))
@@ -2375,12 +2375,12 @@ void ad_PlayerJump ()
 			t0 = qbi::random() < 0.5f;
 			if (QI(t0))
 			{
-				qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (QSTR(56559, "misc/water1.wav")), 1.0f, G->TRUE_);
+				qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(56559, "misc/water1.wav"), 1.0f, G->TRUE_);
 				// return;
 				return;
 			}
 			// else sound (self, ad_CHAN_BODY, "misc/water2.wav", 1, ad_ATTN_NORM);
-			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (QSTR(56560, "misc/water2.wav")), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(56560, "misc/water2.wav"), 1.0f, G->TRUE_);
 		}
 		// return;
 		return;
@@ -2562,13 +2562,13 @@ void ad_WaterMove ()
 		if (E(G->self)->ad_air_finished < G->time)
 		{
 			// sound (self, ad_CHAN_VOICE, "player/gasp2.wav", 1, ad_ATTN_NORM);
-			qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(54522, "player/gasp2.wav")), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(54522, "player/gasp2.wav"), 1.0f, G->TRUE_);
 			// else if (self.ad_air_finished < time + (ad_WATER_AIR-3))
 		}
 		else if (E(G->self)->ad_air_finished < (G->time + 9.0f))
 		{
 			// sound (self, ad_CHAN_VOICE, "player/gasp1.wav", 1, ad_ATTN_NORM);
-			qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(54521, "player/gasp1.wav")), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(54521, "player/gasp1.wav"), 1.0f, G->TRUE_);
 		}
 		// self.ad_air_finished = time + ad_WATER_AIR;
 		t1 = QF(QCPP_ADDRESS(G->self, fld::ad_air_finished, 490770));
@@ -2603,7 +2603,7 @@ void ad_WaterMove ()
 		if ((float)((int)E(G->self)->flags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
 		{
 			// sound (self, ad_CHAN_BODY, "misc/outwater.wav", 1, ad_ATTN_NORM);
-			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (QSTR(56564, "misc/outwater.wav")), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(56564, "misc/outwater.wav"), 1.0f, G->TRUE_);
 			// self.flags = self.flags - ad_FL_INWATER;
 			game::self ().set (&qfields::flags, E(G->self)->flags - G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
 		}
@@ -2655,19 +2655,19 @@ void ad_WaterMove ()
 		if (E(G->self)->watertype == G->CONTENT_LAVA_)
 		{
 			// sound (self, ad_CHAN_BODY, "player/inlava.wav", 1, ad_ATTN_NORM);
-			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (QSTR(56565, "player/inlava.wav")), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(56565, "player/inlava.wav"), 1.0f, G->TRUE_);
 		}
 		// if (self.watertype == ad_CONTENT_WATER)
 		if (E(G->self)->watertype == G->CONTENT_WATER_)
 		{
 			// sound (self, ad_CHAN_BODY, "player/inh2o.wav", 1, ad_ATTN_NORM);
-			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (QSTR(56566, "player/inh2o.wav")), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(56566, "player/inh2o.wav"), 1.0f, G->TRUE_);
 		}
 		// if (self.watertype == ad_CONTENT_SLIME)
 		if (E(G->self)->watertype == G->CONTENT_SLIME_)
 		{
 			// sound (self, ad_CHAN_BODY, "player/slimbrn2.wav", 1, ad_ATTN_NORM);
-			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (QSTR(56567, "player/slimbrn2.wav")), 1.0f, G->TRUE_);
+			qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(56567, "player/slimbrn2.wav"), 1.0f, G->TRUE_);
 		}
 		// self.flags = self.flags + ad_FL_INWATER;
 		game::self ().set (&qfields::flags, E(G->self)->flags + G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);

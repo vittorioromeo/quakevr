@@ -48,24 +48,17 @@ void VR_E8_Begin ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_E8_Begin);
 	// VR_Test_BeginFlags("embed1108", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags (Str (QSTR(59696, "embed1108")), G->TRUE_);
+	qc::VR_Test_BeginFlags (QSTRS(59696, "embed1108"), G->TRUE_);
 	// cvar_set("vr_knockdown", "0"); // (as test 7: a blow's chance of one takes the body from the hand)
-	I(OFS_PARM0) = QSTR(52552, "vr_knockdown");
-	I(OFS_PARM1) = QSTR(53525, "0");
-	QCPP_BUILTIN(301478, 2, 49); // cvar_set
+	bi::cvar_set (QSTRS(52552, "vr_knockdown"), QSTRS(53525, "0"));
 	// vr_e8_brake = cvar_hget(cvarh_vr_embed_brake);
 	F(OFS_PARM0) = G->cvarh_vr_embed_brake;
 	QCPP_BUILTIN(301480, 1, 241); // cvar_hget
 	G->vr_e8_brake = F(OFS_RETURN);
 	// vr_eh_home = VR_Player().origin;
-	I(OFS_PARM0) = G->world.ofs ();
-	I(OFS_PARM1) = fld::classname;
-	I(OFS_PARM2) = QSTR(53483, "player");
-	QCPP_BUILTIN(301485, 3, 17); // find
-	G->vr_eh_home = E(I(OFS_RETURN))->origin;
+	G->vr_eh_home = E(bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ())->origin;
 	// localcmd("vr_mock_hand_to_absolute 1\n");
-	I(OFS_PARM0) = QSTR(59510, "vr_mock_hand_to_absolute 1\n");
-	QCPP_BUILTIN(301488, 1, 39); // localcmd
+	bi::localcmd (QSTRS(59510, "vr_mock_hand_to_absolute 1\n"));
 	// vr_et_on = 28;
 	G->vr_et_on = 28.0f;
 	// vr_et_case = 0;
@@ -81,11 +74,8 @@ void VR_E8_Next ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_E8_Next);
 	// localcmd(sprintf("tune vr_embed_brake %g\n", vr_e8_brake));
-	I(OFS_PARM0) = QSTR(59697, "tune vr_embed_brake %g\n");
-	F(OFS_PARM1) = G->vr_e8_brake;
-	QCPP_BUILTIN(301496, 2, 65); // sprintf
-	F(OFS_PARM0) = F(OFS_RETURN);
-	QCPP_BUILTIN(301498, 1, 39); // localcmd
+	bi::sprintf (QSTRS(59697, "tune vr_embed_brake %g\n"), G->vr_e8_brake);
+	bi::localcmd (Str (QI (F(OFS_RETURN))));
 	// VR_EH_NextCase();
 	qc::VR_EH_NextCase ();
 	// };
@@ -236,7 +226,7 @@ void VR_E8_Step ()
 		if ((G->vr_et_s == 3.0f) && t1)
 		{
 			// VR_Test_Check(vr_e8_g.vr_skewer_p == p, "case 5: a gib skewered on the blade in the hand");
-			qc::VR_Test_Check(float(E(G->vr_e8_g)->vr_skewer_p.ofs () == p), Str (QSTR(59699, "case 5: a gib skewered on the blade in the hand")));
+			qc::VR_Test_Check(float(E(G->vr_e8_g)->vr_skewer_p.ofs () == p), QSTRS(59699, "case 5: a gib skewered on the blade in the hand"));
 			// if(vr_e8_g.vr_skewer_p == p)
 			if (E(G->vr_e8_g)->vr_skewer_p.ofs () == p)
 			{
@@ -329,7 +319,7 @@ void VR_E8_Step ()
 				{
 					t1 = !E(G->vr_et_m)->vr_gib;
 				}
-				qc::VR_Test_Check(float(t0 && t1), Str (QSTR(59701, "case 6: the grunt lies dead, a ragdoll")));
+				qc::VR_Test_Check(float(t0 && t1), QSTRS(59701, "case 6: the grunt lies dead, a ragdoll"));
 				// vr_ee_target = vr_et_m;
 				G->vr_ee_target = G->vr_et_m;
 				// vr_eh_down = 1;
@@ -358,7 +348,7 @@ void VR_E8_Step ()
 			qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 			// VR_Test_Check(VR_EH_Blade() != world, "the axe stays in it, held");
 			I(OFS_RETURN) = qc::VR_EH_Blade();
-			qc::VR_Test_Check(float(I(OFS_RETURN) != G->world.ofs ()), Str (QSTR(59703, "the axe stays in it, held")));
+			qc::VR_Test_Check(float(I(OFS_RETURN) != G->world.ofs ()), QSTRS(59703, "the axe stays in it, held"));
 			// vr_ee_target = world;
 			G->vr_ee_target = G->world;
 			// vr_eh_down = 0;
@@ -415,7 +405,7 @@ void VR_E8_Step ()
 				// entity d = spawn();
 				d = bi::spawn ().ofs ();
 				// d.classname = "monster_army"; // (as the map's: the dummy stands as a grunt)
-				Ent (d).set (&qfields::classname, game::Str (QSTR(53651, "monster_army")));
+				Ent (d).set (&qfields::classname, QSTRS(53651, "monster_army"));
 				// setorigin(d, g.origin);
 				bi::setorigin (Ent (d), E(g_)->origin);
 				// d.angles = g.angles;
@@ -555,7 +545,7 @@ void VR_E8_Step ()
 				t1 = E(p)->weapon;
 				t5 = QI((t1 + (E(p)->weapon2 * 0.0f)) == wid);
 			}
-			qc::VR_Test_Check(float(t0 && QF(t5)), Str (QSTR(59710, "pulled out: back in the hand")));
+			qc::VR_Test_Check(float(t0 && QF(t5)), QSTRS(59710, "pulled out: back in the hand"));
 			// VR_ET_To(12);
 			qc::VR_ET_To(12.0f);
 			// return;
@@ -770,7 +760,7 @@ void VR_E8_Step ()
 	if ((G->vr_et_case == 3.0f) && (G->vr_et_s == 10.0f))
 	{
 		// VR_Test_Check(w != world, "case 3: stuck");
-		qc::VR_Test_Check(float(w != G->world.ofs ()), Str (QSTR(59719, "case 3: stuck")));
+		qc::VR_Test_Check(float(w != G->world.ofs ()), QSTRS(59719, "case 3: stuck"));
 		// if(w == world)
 		if (w == G->world.ofs ())
 		{

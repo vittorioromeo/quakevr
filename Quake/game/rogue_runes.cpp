@@ -78,7 +78,7 @@ void RuneTouch ()
 		if (E(G->other)->runetime < G->time)
 		{
 			// centerprint(other, "You already have a rune\n");
-			qc::centerprint(G->other, game::Str (QSTR(62644, "You already have a rune\n")));
+			qc::centerprint(G->other, QSTRS(62644, "You already have a rune\n"));
 		}
 		// other.runetime = time + 5;
 		G->other.set (&qfields::runetime, G->time + 5.0f);
@@ -89,30 +89,30 @@ void RuneTouch ()
 	t0 = QI((float)((int)E(G->other)->rune | (int)self->rune));
 	G->other.set (&qfields::rune, QF(t0));
 	// VR_SoundVaried(other, CHAN_ITEM, "weapons/pkup.wav", 1, ATTN_NORM);
-	qc::VR_SoundVaried(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, game::Str (QSTR(53931, "weapons/pkup.wav")), 1.0f, G->TRUE_);
+	qc::VR_SoundVaried(G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTRS(53931, "weapons/pkup.wav"), 1.0f, G->TRUE_);
 	// if(self.rune & ITEM_RUNE1)
 	if ((float)((int)self->rune & (int)G->TRUE_) != 0.0f)
 	{
 		// centerprint(other, "Earth Magic\n\nRESISTANCE");
-		qc::centerprint(G->other, game::Str (QSTR(62645, "Earth Magic\n\nRESISTANCE")));
+		qc::centerprint(G->other, QSTRS(62645, "Earth Magic\n\nRESISTANCE"));
 		// else if(self.rune & ITEM_RUNE2)
 	}
 	else if ((float)((int)self->rune & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// centerprint(other, "Black Magic\n\nSTRENGTH");
-		qc::centerprint(G->other, game::Str (QSTR(62646, "Black Magic\n\nSTRENGTH")));
+		qc::centerprint(G->other, QSTRS(62646, "Black Magic\n\nSTRENGTH"));
 		// else if(self.rune & ITEM_RUNE3)
 	}
 	else if ((float)((int)self->rune & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
 		// centerprint(other, "Hell Magic\n\nHASTE");
-		qc::centerprint(G->other, game::Str (QSTR(62647, "Hell Magic\n\nHASTE")));
+		qc::centerprint(G->other, QSTRS(62647, "Hell Magic\n\nHASTE"));
 		// else if(self.rune & ITEM_RUNE4)
 	}
 	else if ((float)((int)self->rune & (int)G->FL_CLIENT_) != 0.0f)
 	{
 		// centerprint(other, "Edler Magic\n\nRegeneration");
-		qc::centerprint(G->other, game::Str (QSTR(62648, "Edler Magic\n\nRegeneration")));
+		qc::centerprint(G->other, QSTRS(62648, "Edler Magic\n\nRegeneration"));
 	}
 	// remove(self);
 	bi::remove (G->self);
@@ -267,8 +267,7 @@ void DoSpawnRunes ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::DoSpawnRunes);
 	// remove(self);
-	I(OFS_PARM0) = G->self.ofs ();
-	QCPP_BUILTIN(389460, 1, 14); // remove
+	bi::remove (G->self);
 	// SpawnRune(ITEM_RUNE1, world);
 	qc::SpawnRune (G->TRUE_, G->world);
 	// SpawnRune(ITEM_RUNE2, world);
@@ -322,7 +321,7 @@ float RuneApplyEarth (float damage, Ent who)
 		if (E(who)->rune1_last_noise_time < G->time)
 		{
 			// sound(who, CHAN_ITEM, "runes/end1.wav", 1, ATTN_NORM);
-			qc::sound(who, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, game::Str (QSTR(62325, "runes/end1.wav")), 1.0f, G->TRUE_);
+			qc::sound(who, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTRS(62325, "runes/end1.wav"), 1.0f, G->TRUE_);
 			// who.rune1_last_noise_time = time + 1.0;
 			who.set (&qfields::rune1_last_noise_time, G->time + 1.0f);
 		}
@@ -345,7 +344,7 @@ void RuneApplyBlackNoise (Ent who)
 		if (E(who)->rune2_last_noise_time < G->time)
 		{
 			// sound(who, CHAN_ITEM, "runes/end2.wav", 1, ATTN_NORM);
-			qc::sound(who, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, game::Str (QSTR(62649, "runes/end2.wav")), 1.0f, G->TRUE_);
+			qc::sound(who, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTRS(62649, "runes/end2.wav"), 1.0f, G->TRUE_);
 			// who.rune2_last_noise_time = time + 1.0;
 			who.set (&qfields::rune2_last_noise_time, G->time + 1.0f);
 		}
@@ -385,7 +384,7 @@ float RuneApplyHell (float tvalue, Ent who)
 		if (E(who)->rune3_last_noise_time < G->time)
 		{
 			// sound(who, CHAN_ITEM, "runes/end3.wav", 1, ATTN_NORM);
-			qc::sound(who, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, game::Str (QSTR(62650, "runes/end3.wav")), 1.0f, G->TRUE_);
+			qc::sound(who, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTRS(62650, "runes/end3.wav"), 1.0f, G->TRUE_);
 			// who.rune3_last_noise_time = time + 1.0;
 			who.set (&qfields::rune3_last_noise_time, G->time + 1.0f);
 		}
@@ -468,7 +467,7 @@ void RuneApplyElder (Ent who)
 		if (E(who)->rune4_last_regen_time < G->time && E(who)->health < 100.0f)
 		{
 			// sound(who, CHAN_ITEM, "runes/end4.wav", 1, ATTN_NORM);
-			qc::sound(who, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, game::Str (QSTR(62651, "runes/end4.wav")), 1.0f, G->TRUE_);
+			qc::sound(who, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTRS(62651, "runes/end4.wav"), 1.0f, G->TRUE_);
 			// who.health = who.health + 5;
 			who.set (&qfields::health, E(who)->health + 5.0f);
 			// if(who.health > 100)

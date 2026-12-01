@@ -141,7 +141,7 @@ void MG3_LavaMan_Spawn ()
 		return;
 	}
 	// if(!VR_Pack_RequireSpawn(MG3_LavaMan_Available(), "Dawn of the Machine")) return;
-	t0 = qc::VR_Pack_RequireSpawn(qc::MG3_LavaMan_Available(), game::Str (QSTR(56928, "Dawn of the Machine")));
+	t0 = qc::VR_Pack_RequireSpawn(qc::MG3_LavaMan_Available(), QSTRS(56928, "Dawn of the Machine"));
 	if (!QI(t0))
 	{
 		return;
@@ -165,7 +165,7 @@ void MG3_LavaMan_Spawn ()
 	// precache_sound("boss1/death.wav");
 	bi::precache_sound (QSTRS(61930, "boss1/death.wav"));
 	// self.classname = "monster_lava_man";
-	self.set (&qfields::classname, game::Str (QSTR(53859, "monster_lava_man")));
+	self.set (&qfields::classname, QSTRS(53859, "monster_lava_man"));
 	// self.mg3_lavaman = TRUE;
 	self.set (&qfields::mg3_lavaman, G->TRUE_);
 	// monster_add_to_counter();

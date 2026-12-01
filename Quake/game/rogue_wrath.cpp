@@ -833,7 +833,7 @@ void wrath_attack ()
 		qc::wrath_at_c01();
 		// sound(self, CHAN_VOICE, "wrath/watt.wav", 1, ATTN_NORM);
 	}
-	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(62667, "wrath/watt.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(62667, "wrath/watt.wav"), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -1028,7 +1028,7 @@ void wrath_pain (Ent, float)
 	}
 	self.set (&qfields::pain_finished, G->time + 3.0f);
 	// sound(self, CHAN_VOICE, "wrath/wpain.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(62654, "wrath/wpain.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(62654, "wrath/wpain.wav"), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -1040,7 +1040,7 @@ void wrath_die02 ()
 	// void()    wrath_die02 =[ $wrthdt02, wrath_die03 ]
 	QCPP_STATE(73.0f, G->wrath_die03);
 	// { sound(self, CHAN_VOICE, "wrath/wdthc.wav", 1, ATTN_NORM); };
-	qc::sound (G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(62668, "wrath/wdthc.wav")), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->VR_ATT_DAGGER_, QSTRS(62668, "wrath/wdthc.wav"), 1.0f, G->TRUE_);
 }
 
 // rogue_wrath.qc:169
@@ -1114,11 +1114,11 @@ void wrath_die15 ()
 	// void()    wrath_die15 =[ $wrthdt15, wrath_die15 ]
 	QCPP_STATE(86.0f, G->wrath_die15);
 	// ThrowGib("progs/wrthgib1.mdl", self.health);
-	qc::ThrowGib(game::Str (QSTR(62657, "progs/wrthgib1.mdl")), E(G->self)->health);
+	qc::ThrowGib(QSTRS(62657, "progs/wrthgib1.mdl"), E(G->self)->health);
 	// ThrowGib("progs/wrthgib2.mdl", self.health);
-	qc::ThrowGib(game::Str (QSTR(62658, "progs/wrthgib2.mdl")), E(G->self)->health);
+	qc::ThrowGib(QSTRS(62658, "progs/wrthgib2.mdl"), E(G->self)->health);
 	// ThrowGib("progs/wrthgib3.mdl", self.health);
-	qc::ThrowGib(game::Str (QSTR(62659, "progs/wrthgib3.mdl")), E(G->self)->health);
+	qc::ThrowGib(QSTRS(62659, "progs/wrthgib3.mdl"), E(G->self)->health);
 	// T_RadiusDamage(self, self, 80, world);
 	qc::T_RadiusDamage(G->self, G->self, 80.0f, G->world);
 	// self.origin = self.origin + '0 0 24';
@@ -1148,17 +1148,17 @@ void monster_wrath ()
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/w_ball.mdl", "progs/wrath.mdl", "progs/wrthgib1.mdl", "progs/wrthgib2.mdl") && VR_Has4("progs/wrthgib3.mdl", "sound/wrat
-	t0 = qc::VR_Has4(game::Str (QSTR(62661, "progs/w_ball.mdl")), game::Str (QSTR(56454, "progs/wrath.mdl")), game::Str (QSTR(62657, "progs/wrthgib1.mdl")), game::Str (QSTR(62658, "progs/wrthgib2.mdl")));
+	t0 = qc::VR_Has4(QSTRS(62661, "progs/w_ball.mdl"), QSTRS(56454, "progs/wrath.mdl"), QSTRS(62657, "progs/wrthgib1.mdl"), QSTRS(62658, "progs/wrthgib2.mdl"));
 	if (t0 != 0.0f)
 	{
-		F(OFS_RETURN) = qc::VR_Has4(game::Str (QSTR(62659, "progs/wrthgib3.mdl")), game::Str (QSTR(62663, "sound/wrath/watt.wav")), game::Str (QSTR(62664, "sound/wrath/wdthc.wav")), game::Str (QSTR(62665, "sound/wrath/wpain.wav")));
+		F(OFS_RETURN) = qc::VR_Has4(QSTRS(62659, "progs/wrthgib3.mdl"), QSTRS(62663, "sound/wrath/watt.wav"), QSTRS(62664, "sound/wrath/wdthc.wav"), QSTRS(62665, "sound/wrath/wpain.wav"));
 	}
 	t0 = t0 && F(OFS_RETURN);
 	if (QI(t0))
 	{
-		F(OFS_RETURN) = qc::VR_Has4(game::Str (QSTR(62666, "sound/wrath/wsee.wav")), game::Str (QSTR(53425, "")), game::Str (QSTR(53425, "")), game::Str (QSTR(53425, "")));
+		F(OFS_RETURN) = qc::VR_Has4(QSTRS(62666, "sound/wrath/wsee.wav"), QSTRS(53425, ""), QSTRS(53425, ""), QSTRS(53425, ""));
 	}
-	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), game::Str (QSTR(62305, "Rogue")));
+	t0 = qc::VR_Pack_RequireSpawn(float(t0 && F(OFS_RETURN)), QSTRS(62305, "Rogue"));
 	if (!QI(t0))
 	{
 		return;
@@ -1416,7 +1416,7 @@ void WrathMissileTouch ()
 	// T_RadiusDamage(self, self.owner, 20, world);
 	qc::T_RadiusDamage(G->self, Ent (QI(E(G->self)->owner.bits ())), 20.0f, G->world);
 	// sound(self, CHAN_WEAPON, "weapons/r_exp3.wav", 1, ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, game::Str (QSTR(55486, "weapons/r_exp3.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(55486, "weapons/r_exp3.wav"), 1.0f, G->TRUE_);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);

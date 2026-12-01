@@ -1135,7 +1135,7 @@ float VR_AG_TugJoin (Ent g_, Ent pl, float h)
 		}
 		h1 = ternary;
 		// VR_AG_TugEnd(g, TRUE, "torn free by your other hand's grab");
-		qc::VR_AG_TugEnd(g_, G->TRUE_, Str (QSTR(71827, "torn free by your other hand's grab")));
+		qc::VR_AG_TugEnd(g_, G->TRUE_, QSTRS(71827, "torn free by your other hand's grab"));
 		// VR_AG_Yank(g, pl, h1);
 		qc::VR_AG_Yank(g_, pl, h1);
 		// return TRUE;
@@ -1227,7 +1227,7 @@ float VR_AG_TugRagFrame (Ent g_, Ent p, Ent pl, float h)
 		if (QI(t0))
 		{
 			// VR_AG_Log("tug: it got up: the tug goes on, it standing its ground");
-			qc::VR_AG_Log(Str (QSTR(71829, "tug: it got up: the tug goes on, it standing its ground")));
+			qc::VR_AG_Log(QSTRS(71829, "tug: it got up: the tug goes on, it standing its ground"));
 			// return TRUE;
 			return G->TRUE_;
 		}
@@ -1237,14 +1237,14 @@ float VR_AG_TugRagFrame (Ent g_, Ent p, Ent pl, float h)
 			// float hk = VR_AG_TugWinHand(g, pl);
 			hk = qc::VR_AG_TugWinHand(g_, pl);
 			// VR_AG_TugEnd(g, TRUE, "it went down");
-			qc::VR_AG_TugEnd(g_, G->TRUE_, Str (QSTR(71830, "it went down")));
+			qc::VR_AG_TugEnd(g_, G->TRUE_, QSTRS(71830, "it went down"));
 			// VR_AG_Yank(g, pl, hk);
 			qc::VR_AG_Yank(g_, pl, hk);
 			// return TRUE;
 			return G->TRUE_;
 		}
 		// VR_AG_TugEnd(g, FALSE, "it got up");
-		qc::VR_AG_TugEnd(g_, G->cVR_OffHand, Str (QSTR(71831, "it got up")));
+		qc::VR_AG_TugEnd(g_, G->cVR_OffHand, QSTRS(71831, "it got up"));
 		// return FALSE;
 		return 0.0f;
 	}
@@ -1255,12 +1255,12 @@ float VR_AG_TugRagFrame (Ent g_, Ent p, Ent pl, float h)
 		if (E(g_)->vr_ag_tug_two != 0.0f)
 		{
 			// VR_AG_TugPromote(g, pl, "its hold lost"); // (the other hand holds on: the tug goes on with it)
-			qc::VR_AG_TugPromote(g_, pl, Str (QSTR(71832, "its hold lost")));
+			qc::VR_AG_TugPromote(g_, pl, QSTRS(71832, "its hold lost"));
 			// return TRUE;
 			return G->TRUE_;
 		}
 		// VR_AG_TugEnd(g, FALSE, "torn away"); // (the hold lost: the limb left far behind your hand)
-		qc::VR_AG_TugEnd(g_, G->cVR_OffHand, Str (QSTR(71818, "torn away")));
+		qc::VR_AG_TugEnd(g_, G->cVR_OffHand, QSTRS(71818, "torn away"));
 		// return FALSE;
 		return 0.0f;
 	}
@@ -1279,7 +1279,7 @@ float VR_AG_TugRagFrame (Ent g_, Ent p, Ent pl, float h)
 		if (f2 < 0.0f)
 		{
 			// VR_AG_TugLetGoOne(g, pl, VR_AG_OtherHand(h), "its hold lost");
-			qc::VR_AG_TugLetGoOne(g_, pl, qc::VR_AG_OtherHand(h), Str (QSTR(71832, "its hold lost")));
+			qc::VR_AG_TugLetGoOne(g_, pl, qc::VR_AG_OtherHand(h), QSTRS(71832, "its hold lost"));
 			// else
 			// f = f + f2 * max(0, cvar_hget(cvarh_vr_agrunt_tug_two_hand_mult));
 		}
@@ -1311,7 +1311,7 @@ float VR_AG_TugRagFrame (Ent g_, Ent p, Ent pl, float h)
 		// float hd = VR_AG_TugWinHand(g, pl);
 		hd = qc::VR_AG_TugWinHand(g_, pl);
 		// VR_AG_TugEnd(g, TRUE, "it went down"); // (no room to stand: down, it lets go)
-		qc::VR_AG_TugEnd(g_, G->TRUE_, Str (QSTR(71830, "it went down")));
+		qc::VR_AG_TugEnd(g_, G->TRUE_, QSTRS(71830, "it went down"));
 		// VR_AG_Yank(g, pl, hd);
 		qc::VR_AG_Yank(g_, pl, hd);
 		// return TRUE;
@@ -1384,7 +1384,7 @@ float VR_AG_TugRagFrame (Ent g_, Ent p, Ent pl, float h)
 	if (t0 && t1)
 	{
 		// VR_AG_TugEnd(g, FALSE, "wrenched free");
-		qc::VR_AG_TugEnd(g_, G->cVR_OffHand, Str (QSTR(71820, "wrenched free")));
+		qc::VR_AG_TugEnd(g_, G->cVR_OffHand, QSTRS(71820, "wrenched free"));
 		// return TRUE;
 		return G->TRUE_;
 	}
@@ -1753,7 +1753,7 @@ float VR_AG_TugFrame (Ent g_, Ent p)
 		if (t0 || t5)
 		{
 			// VR_AG_TugLetGoOne(g, pl, h2, "let go");
-			qc::VR_AG_TugLetGoOne(g_, Ent (pl), h2, Str (QSTR(53514, "let go")));
+			qc::VR_AG_TugLetGoOne(g_, Ent (pl), h2, QSTRS(53514, "let go"));
 		}
 		// float h = g.vr_ag_tug_hand;
 	}
@@ -1771,7 +1771,7 @@ float VR_AG_TugFrame (Ent g_, Ent p)
 		if ((E(pl)->health > 0.0f) && E(g_)->vr_ag_tug_two)
 		{
 			// VR_AG_TugPromote(g, pl, "let go");
-			qc::VR_AG_TugPromote(g_, Ent (pl), Str (QSTR(53514, "let go")));
+			qc::VR_AG_TugPromote(g_, Ent (pl), QSTRS(53514, "let go"));
 			// h = g.vr_ag_tug_hand;
 			h = E(g_)->vr_ag_tug_hand;
 			// else
@@ -1779,7 +1779,7 @@ float VR_AG_TugFrame (Ent g_, Ent p)
 		}
 		else
 		{
-			qc::VR_AG_TugEnd(g_, G->cVR_OffHand, Str (QSTR(53514, "let go")));
+			qc::VR_AG_TugEnd(g_, G->cVR_OffHand, QSTRS(53514, "let go"));
 			// return FALSE;
 			return 0.0f;
 			// if(VR_AG_TugStrike(g, p))
@@ -1799,7 +1799,7 @@ float VR_AG_TugFrame (Ent g_, Ent p)
 		// float hh = VR_AG_TugWinHand(g, pl);
 		hh = qc::VR_AG_TugWinHand(g_, Ent (pl));
 		// VR_AG_TugEnd(g, TRUE, "badly hurt");
-		qc::VR_AG_TugEnd(g_, G->TRUE_, Str (QSTR(71797, "badly hurt")));
+		qc::VR_AG_TugEnd(g_, G->TRUE_, QSTRS(71797, "badly hurt"));
 		// VR_AG_Yank(g, pl, hh);
 		qc::VR_AG_Yank(g_, Ent (pl), hh);
 		// return TRUE;
@@ -1955,7 +1955,7 @@ void VR_AG_Parried (Ent attacker, Ent targ)
 			qc::VR_AG_Swap(attacker);
 		}
 		// VR_AG_DisarmBy(attacker, targ, attacker.origin - targ.origin, 120, "its blow parried");
-		qc::VR_AG_DisarmBy(attacker, targ, E(attacker)->origin - E(targ)->origin, 120.0f, Str (QSTR(71841, "its blow parried")));
+		qc::VR_AG_DisarmBy(attacker, targ, E(attacker)->origin - E(targ)->origin, 120.0f, QSTRS(71841, "its blow parried"));
 	}
 	// };
 }
@@ -3493,7 +3493,7 @@ float VR_AG_Reachable (Ent g_, Ent w)
 	if (bi::pointcontents (E(w)->origin + glm::vec3(0.0f, 0.0f, 4.0f)) != G->MGH_HORDE_SQUAD_CAT_ERROR_)
 	{
 		// vr_ag_reach_why = "in a liquid";
-		G->vr_ag_reach_why = game::Str (QSTR(58515, "in a liquid"));
+		G->vr_ag_reach_why = QSTRS(58515, "in a liquid");
 		// return FALSE; // (floating, sunk)
 		return 0.0f;
 	}
@@ -3508,7 +3508,7 @@ float VR_AG_Reachable (Ent g_, Ent w)
 	if (t0 || t6)
 	{
 		// vr_ag_reach_why = "not on a floor";
-		G->vr_ag_reach_why = game::Str (QSTR(71868, "not on a floor"));
+		G->vr_ag_reach_why = QSTRS(71868, "not on a floor");
 		// return FALSE;
 		return 0.0f;
 	}
@@ -3579,7 +3579,7 @@ float VR_AG_Reachable (Ent g_, Ent w)
 		i = i + 1.0f;
 	}
 	// vr_ag_reach_why = "a step at its end";
-	G->vr_ag_reach_why = game::Str (QSTR(71871, "a step at its end"));
+	G->vr_ag_reach_why = QSTRS(71871, "a step at its end");
 	// return fabs(prev_z - end_z) <= VR_AG_STEP;
 	return qbi::fabs(prev.z - end.z) <= G->QVR_PARTICLE_PRESET_BATTERYSMOKE_;
 }

@@ -111,7 +111,7 @@ void VR_AGSN_Frame ()
 			t0 = E(p)->flags - (float)((int)E(p)->flags & (int)192.0f);
 			Ent (p).set (&qfields::flags, t0);
 			// VR_Test_VerdictPart("test 211 over:");
-			qc::VR_Test_VerdictPart(Str (QSTR(73693, "test 211 over:")));
+			qc::VR_Test_VerdictPart(QSTRS(73693, "test 211 over:"));
 			// vr_agsn_case = 0;
 			G->vr_agsn_case = 0.0f;
 			// cvar_set("vr_agrunt_test", "0");
@@ -206,7 +206,7 @@ void VR_AGSN_Frame ()
 				// vr_agsn_w.weaponinst = world;
 				G->vr_agsn_w.set (&qfields::weaponinst, G->world);
 				// vr_agsn_w.classname = "taken"; // (a freed entity keeps its classname: what a pick-up by another does)
-				G->vr_agsn_w.set (&qfields::classname, game::Str (QSTR(57365, "taken")));
+				G->vr_agsn_w.set (&qfields::classname, QSTRS(57365, "taken"));
 				// remove(vr_agsn_w); // (taken away by someone else)
 				bi::remove (G->vr_agsn_w);
 			}
@@ -238,7 +238,7 @@ void VR_AGSN_Frame ()
 			if (G->time >= G->vr_agt_until)
 			{
 				// VR_AGT_Check("second 4: never set out", FALSE);
-				qc::VR_AGT_Check(Str (QSTR(73694, "second 4: never set out")), G->cVR_OffHand);
+				qc::VR_AGT_Check(QSTRS(73694, "second 4: never set out"), G->cVR_OffHand);
 				// vr_agsn_case = c + 1;
 				G->vr_agsn_case = c + 1.0f;
 				// vr_agt_step = 0;

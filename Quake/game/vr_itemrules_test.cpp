@@ -145,7 +145,7 @@ int VR_ITT_Spawn (Str xClass, glm::vec3 xAt, float xFlags)
 	// it.spawnflags = xFlags;
 	Ent (it).set (&qfields::spawnflags, xFlags);
 	// it.target = "vr_itt_target";
-	Ent (it).set (&qfields::target, game::Str (QSTR(60968, "vr_itt_target")));
+	Ent (it).set (&qfields::target, QSTRS(60968, "vr_itt_target"));
 	// self = it;
 	G->self = Ent (it);
 	// if(xClass == "item_health") { item_health(); }
@@ -381,15 +381,15 @@ void VR_ItemTargetsTest_Run ()
 	float oldHealth, oldShells, oldType, oldArmor, hadKey;
 	int p, counter, t0;
 	// VR_Test_BeginFlags("itemtargets", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(Str (QSTR(60974, "itemtargets")), G->TRUE_);
+	qc::VR_Test_BeginFlags(QSTRS(60974, "itemtargets"), G->TRUE_);
 	// entity p = self;
 	p = G->self.ofs ();
 	// entity counter = spawn();
 	counter = bi::spawn ().ofs ();
 	// counter.classname = "vr_itt_counter";
-	Ent (counter).set (&qfields::classname, game::Str (QSTR(60975, "vr_itt_counter")));
+	Ent (counter).set (&qfields::classname, QSTRS(60975, "vr_itt_counter"));
 	// counter.targetname = "vr_itt_target";
-	Ent (counter).set (&qfields::targetname, game::Str (QSTR(60968, "vr_itt_target")));
+	Ent (counter).set (&qfields::targetname, QSTRS(60968, "vr_itt_target"));
 	// counter.use = VR_ITT_Use;
 	Ent (counter).set (&qfields::use, G->VR_ITT_Use);
 	// float oldHealth = p.health, oldShells = p.ammo_shells, oldType = p.armortype, oldArmor = p.armorvalue;
@@ -400,19 +400,19 @@ void VR_ItemTargetsTest_Run ()
 	// float hadKey = VR_ItemUtil_EntHasItem(p, IID_KEY1);
 	hadKey = qc::VR_ItemUtil_EntHasItem(Ent (p), G->AID_LAVA_NAILS_);
 	// VR_Test_Check(VRIsHandEmpty(p, cVR_MainHand), "the main hand is empty (for the weapon's grip)");
-	qc::VR_Test_Check(qc::VRIsHandEmpty(Ent (p), G->TRUE_), Str (QSTR(60976, "the main hand is empty (for the weapon's grip)")));
+	qc::VR_Test_Check(qc::VRIsHandEmpty(Ent (p), G->TRUE_), QSTRS(60976, "the main hand is empty (for the weapon's grip)"));
 	// vr_itt_case = 0;
 	G->vr_itt_case = 0.0f;
 	// VR_ITT_Case(p, "item_health", "at full health", 0);
-	qc::VR_ITT_Case(Ent (p), Str (QSTR(54263, "item_health")), Str (QSTR(60977, "at full health")), 0.0f);
+	qc::VR_ITT_Case(Ent (p), QSTRS(54263, "item_health"), QSTRS(60977, "at full health"), 0.0f);
 	// VR_ITT_Case(p, "item_shells", "with shells at the cap", 0);
-	qc::VR_ITT_Case(Ent (p), Str (QSTR(51081, "item_shells")), Str (QSTR(60978, "with shells at the cap")), 0.0f);
+	qc::VR_ITT_Case(Ent (p), QSTRS(51081, "item_shells"), QSTRS(60978, "with shells at the cap"), 0.0f);
 	// VR_ITT_Case(p, "item_key1", "with the key held", 0);
-	qc::VR_ITT_Case(Ent (p), Str (QSTR(56869, "item_key1")), Str (QSTR(60979, "with the key held")), 0.0f);
+	qc::VR_ITT_Case(Ent (p), QSTRS(56869, "item_key1"), QSTRS(60979, "with the key held"), 0.0f);
 	// VR_ITT_Case(p, ITEM_NAME_ARMOR1, "under red armour", 0);
-	qc::VR_ITT_Case(Ent (p), Str (G->ITEM_NAME_ARMOR1_), Str (QSTR(60980, "under red armour")), 0.0f);
+	qc::VR_ITT_Case(Ent (p), Str (G->ITEM_NAME_ARMOR1_), QSTRS(60980, "under red armour"), 0.0f);
 	// VR_ITT_Case(p, "weapon_supershotgun", "by a hand that doesn't grip", 0);
-	qc::VR_ITT_Case(Ent (p), Str (QSTR(54096, "weapon_supershotgun")), Str (QSTR(60981, "by a hand that doesn't grip")), 0.0f);
+	qc::VR_ITT_Case(Ent (p), QSTRS(54096, "weapon_supershotgun"), QSTRS(60981, "by a hand that doesn't grip"), 0.0f);
 	// VRSetMainHandGrabbingBit(p, FALSE);
 	qc::VRSetMainHandGrabbingBit(Ent (p), G->cVR_OffHand);
 	// if(VR_GameUtil_EnableHoneyExtensions())
@@ -422,13 +422,13 @@ void VR_ItemTargetsTest_Run ()
 		// vr_itt_case = 0;
 		G->vr_itt_case = 0.0f;
 		// VR_ITT_Case(p, "item_health", "at full health (a Honey secret)", HONEY_SPAWNFLAG_ITEM_SECRET);
-		qc::VR_ITT_Case(Ent (p), Str (QSTR(54263, "item_health")), Str (QSTR(60982, "at full health (a Honey secret)")), G->VR_HANDGUARD_MAIN_);
+		qc::VR_ITT_Case(Ent (p), QSTRS(54263, "item_health"), QSTRS(60982, "at full health (a Honey secret)"), G->VR_HANDGUARD_MAIN_);
 		// else
 		// VR_Test_Print("itemtargets: (Honey's extensions off here: the secret case not run)\n");
 	}
 	else
 	{
-		qc::VR_Test_Print(Str (QSTR(60983, "itemtargets: (Honey's extensions off here: the secret case n...")));
+		qc::VR_Test_Print(QSTRS(60983, "itemtargets: (Honey's extensions off here: the secret case n..."));
 		// remove(counter);
 	}
 	bi::remove (Ent (counter));
@@ -704,7 +704,7 @@ void VR_CtfParmsTest_Run ()
 	float oldTeamplay, bad;
 	int p, t0;
 	// VR_Test_BeginFlags("ctfparms", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(Str (QSTR(60994, "ctfparms")), G->TRUE_);
+	qc::VR_Test_BeginFlags(QSTRS(60994, "ctfparms"), G->TRUE_);
 	// entity p = self;
 	p = G->self.ofs ();
 	// float oldTeamplay = cvar_hget(cvarh_teamplay);
@@ -773,11 +773,7 @@ float VR_RDT_Clip ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RDT_Clip);
 	// float() VR_RDT_Clip = { return VRGetEntWeaponClip(VR_Player(), cVR_MainHand); };
-	I(OFS_PARM0) = G->world.ofs ();
-	I(OFS_PARM1) = fld::classname;
-	I(OFS_PARM2) = QSTR(53483, "player");
-	QCPP_BUILTIN(336052, 3, 17); // find
-	return qc::VRGetEntWeaponClip (Ent (QI (F(OFS_RETURN))), G->TRUE_);
+	return qc::VRGetEntWeaponClip (Ent (QI (bi::find (G->world, fld::classname, QSTRS(53483, "player")).bits ())), G->TRUE_);
 }
 
 // vr_itemrules_test.qc:238
@@ -788,7 +784,7 @@ void VR_ReadyTest_Start ()
 	float t1 = F(86159); // (read before written on a path: the VM's slot)
 	int p, t0;
 	// VR_Test_BeginFlags("readytime", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(Str (QSTR(60999, "readytime")), G->TRUE_);
+	qc::VR_Test_BeginFlags(QSTRS(60999, "readytime"), G->TRUE_);
 	// entity p = self;
 	p = G->self.ofs ();
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_SHOTGUN, 0, WeaponIdToBaseClipSize(WID_SHOTGUN));
@@ -810,7 +806,7 @@ void VR_ReadyTest_Start ()
 	// vr_rdt_other = spawn();
 	G->vr_rdt_other = Ent (bi::spawn ().ofs ());
 	// vr_rdt_other.classname = "vr_rdt_other";
-	G->vr_rdt_other.set (&qfields::classname, game::Str (QSTR(61001, "vr_rdt_other")));
+	G->vr_rdt_other.set (&qfields::classname, QSTRS(61001, "vr_rdt_other"));
 	// vr_rdt_other.vr_readytime = time + 30; // (another player just spawned)
 	G->vr_rdt_other.set (&qfields::vr_readytime, G->time + 30.0f);
 	// vr_rdt_clip = VR_RDT_Clip();
@@ -910,7 +906,7 @@ void VR_MjolnirModelTest_Run ()
 	float hadHealth;
 	int p, t0;
 	// VR_Test_BeginFlags("mjolnirmodel", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(Str (QSTR(61007, "mjolnirmodel")), G->TRUE_);
+	qc::VR_Test_BeginFlags(QSTRS(61007, "mjolnirmodel"), G->TRUE_);
 	// entity p = self;
 	p = G->self.ofs ();
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_MJOLNIR, 0, 0);
@@ -998,7 +994,7 @@ void VR_CrucialLiftTest_Run ()
 	int t0 = I(77503); // (read before written on a path: the VM's slot)
 	int p, lift, gun, w;
 	// VR_Test_BeginFlags("crucial_lift", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags(Str (QSTR(61012, "crucial_lift")), G->TRUE_);
+	qc::VR_Test_BeginFlags(QSTRS(61012, "crucial_lift"), G->TRUE_);
 	// entity p = self;
 	p = G->self.ofs ();
 	// entity lift = find(world, targetname, "lift1");
@@ -1063,7 +1059,7 @@ void VR_CrucialLiftTest_Run ()
 		F(OFS_RETURN) = qc::VR_WeaponUtil_EntHasWeapon(Ent (p), 5.0f);
 	}
 	// "the map's super shotgun taken");
-	qc::VR_Test_Check(float(QF(t0) && F(OFS_RETURN)), Str (QSTR(61018, "the map's super shotgun taken")));
+	qc::VR_Test_Check(float(QF(t0) && F(OFS_RETURN)), QSTRS(61018, "the map's super shotgun taken"));
 	// VR_Test_Check(lift.state == STATE_DOWN, sprintf("its pickup sent the lift down (state %g)", lift.state));
 	t0 = QI(E(lift)->state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	bi::sprintf (QSTRS(61019, "its pickup sent the lift down (state %g)"), E(lift)->state);
@@ -1071,7 +1067,7 @@ void VR_CrucialLiftTest_Run ()
 	// entity w = spawn();
 	w = bi::spawn ().ofs ();
 	// w.classname = "vr_cltest_wait";
-	Ent (w).set (&qfields::classname, game::Str (QSTR(61020, "vr_cltest_wait")));
+	Ent (w).set (&qfields::classname, QSTRS(61020, "vr_cltest_wait"));
 	// w.enemy = lift;
 	Ent (w).set (&qfields::enemy, Ent (lift));
 	// w.ltime = time + 10;

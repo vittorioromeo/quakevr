@@ -118,7 +118,7 @@ void cu_tbaby_idle ()
 	if (t0)
 	{
 		// sound (self, cu_CHAN_BODY, "blob/idle.wav", 1, cu_ATTN_IDLE);
-		qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, game::Str (QSTR(76081, "blob/idle.wav")), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound(G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(76081, "blob/idle.wav"), 1.0f, G->VR_ATT_DAGGER_);
 	}
 	// }
 }
@@ -843,7 +843,7 @@ void cu_Tar_JumpTouch ()
 				// cu_T_Damage (other, self, self, cu_ldmg);
 				qc::cu_T_Damage(G->other, G->self, G->self, cu_ldmg, 0.0f);
 				// sound (self, cu_CHAN_WEAPON, "blob/hit1.wav", 1, cu_ATTN_NORM);
-				qc::sound(G->self, G->TRUE_, game::Str (QSTR(62045, "blob/hit1.wav")), 1.0f, G->TRUE_);
+				qc::sound(G->self, G->TRUE_, QSTRS(62045, "blob/hit1.wav"), 1.0f, G->TRUE_);
 			}
 			// else
 			// sound (self, cu_CHAN_WEAPON, "blob/land1.wav", 1, cu_ATTN_NORM);
@@ -851,7 +851,7 @@ void cu_Tar_JumpTouch ()
 	}
 	else
 	{
-		qc::sound(G->self, G->TRUE_, game::Str (QSTR(62046, "blob/land1.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->TRUE_, QSTRS(62046, "blob/land1.wav"), 1.0f, G->TRUE_);
 		// cu_Tar_JumpTouchGround();
 	}
 	qc::cu_Tar_JumpTouchGround();
@@ -1056,7 +1056,7 @@ void cu_tbaby_die2 ()
 	// cu_T_RadiusDamage (self, self, 120, world, cu_DMGTYPE_EXPLOSION );
 	qc::cu_T_RadiusDamage (G->self, G->self, 120.0f, G->world, G->TRUE_);
 	// sound (self, cu_CHAN_VOICE, "blob/death1.wav", 1, cu_ATTN_NORM);
-	qc::sound (G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(62050, "blob/death1.wav")), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->VR_ATT_DAGGER_, QSTRS(62050, "blob/death1.wav"), 1.0f, G->TRUE_);
 	// cu_BecomeTarExplosion ();
 	qc::cu_BecomeTarExplosion ();
 	// }
@@ -1138,7 +1138,7 @@ void cu_monster_tarbaby_spawn ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_tarbaby_spawn);
 	// self.classname = "monster_tarbaby";
-	game::self ().set (&qfields::classname, game::Str (QSTR(53521, "monster_tarbaby")));
+	game::self ().set (&qfields::classname, QSTRS(53521, "monster_tarbaby"));
 	// self.solid = cu_SOLID_SLIDEBOX;
 	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// setmodel (self, "progs/tarbaby.mdl");
@@ -1171,7 +1171,7 @@ void cu_monster_tarbaby_spawn ()
 	if (QCPP_SEQ(E(G->self)->deathtype, G->cu_string_null))
 	{
 		// self.deathtype = "was slimed by a Spawn";
-		game::self ().set (&qfields::deathtype, game::Str (QSTR(76082, "was slimed by a Spawn")));
+		game::self ().set (&qfields::deathtype, QSTRS(76082, "was slimed by a Spawn"));
 	}
 	// cu_walkmonster_start ();
 	qc::cu_walkmonster_start();

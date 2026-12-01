@@ -71,8 +71,7 @@ void SUB_Remove ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::SUB_Remove);
 	// void() SUB_Remove = {remove(self);};
-	I(OFS_PARM0) = G->self.ofs ();
-	QCPP_BUILTIN(101115, 1, 14); // remove
+	bi::remove (G->self);
 }
 
 // subs.qc:14
@@ -135,7 +134,7 @@ void InitTrigger ()
 	// self.modelindex = 0;
 	self.set (&qfields::modelindex, 0.0f);
 	// self.model = "";
-	self.set (&qfields::model, game::Str (QSTR(53425, "")));
+	self.set (&qfields::model, QSTRS(53425, ""));
 	// };
 }
 
@@ -387,7 +386,7 @@ void SUB_UseTargets ()
 		// t = spawn();
 		t = bi::spawn ().ofs ();
 		// t.classname = "DelayedUse";
-		Ent (t).set (&qfields::classname, game::Str (QSTR(54049, "DelayedUse")));
+		Ent (t).set (&qfields::classname, QSTRS(54049, "DelayedUse"));
 		// t.nextthink = time + self.delay;
 		Ent (t).set (&qfields::nextthink, G->time + E(G->self)->delay);
 		// t.think = DelayThink;
@@ -443,7 +442,7 @@ void SUB_UseTargets ()
 		if (QCPP_SNOT(E(G->self)->noise))
 		{
 			// sound(activator, CHAN_VOICE, "misc/talk.wav", 1, ATTN_NORM);
-			qc::sound(G->activator, G->VR_ATT_DAGGER_, game::Str (QSTR(54050, "misc/talk.wav")), 1.0f, G->TRUE_);
+			qc::sound(G->activator, G->VR_ATT_DAGGER_, QSTRS(54050, "misc/talk.wav"), 1.0f, G->TRUE_);
 		}
 		// if(self.killtarget != NULLSTR)
 	}

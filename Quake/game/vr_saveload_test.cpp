@@ -43,7 +43,7 @@ void VR_SLTest_Start ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SLTest_Start);
 	// VR_Test_BeginFlags("sltest", VR_TEST_LOUD | VR_TEST_ECHO);
-	qc::VR_Test_BeginFlags (game::Str (QSTR(72489, "sltest")), 5.0f);
+	qc::VR_Test_BeginFlags (QSTRS(72489, "sltest"), 5.0f);
 	// vr_slt_phase = 1;
 	G->vr_slt_phase = 1.0f;
 	// vr_slt_until = time + 30;
@@ -199,7 +199,7 @@ void VR_SLTest_Frame ()
 			if (G->time > G->vr_slt_until)
 			{
 				// VR_Test_Check(FALSE, "timed out: the waterdrips scene not placed (run vr_scenario waterdrips first)");
-				qc::VR_Test_Check(G->cVR_OffHand, game::Str (QSTR(72494, "timed out: the waterdrips scene not placed (run vr_scenario ...")));
+				qc::VR_Test_Check(G->cVR_OffHand, QSTRS(72494, "timed out: the waterdrips scene not placed (run vr_scenario ..."));
 				// vr_slt_phase = 0;
 				G->vr_slt_phase = 0.0f;
 				// VR_Test_Verdict();
@@ -209,7 +209,7 @@ void VR_SLTest_Frame ()
 			return;
 		}
 		// VR_SLTest_Hands(p, "before");
-		qc::VR_SLTest_Hands(Ent (p), game::Str (QSTR(72495, "before")));
+		qc::VR_SLTest_Hands(Ent (p), QSTRS(72495, "before"));
 		// VR_SLTest_Grunts();
 		qc::VR_SLTest_Grunts();
 		// localcmd("vr_drips_soak\n");
@@ -240,9 +240,9 @@ void VR_SLTest_Frame ()
 		return;
 	}
 	// VR_SLTest_Hands(p, "after the load");
-	qc::VR_SLTest_Hands(Ent (p), game::Str (QSTR(72498, "after the load")));
+	qc::VR_SLTest_Hands(Ent (p), QSTRS(72498, "after the load"));
 	// VR_Test_Check(VR_SLTest_Grunts() >= 2, "after the load: two armed grunts");
-	qc::VR_Test_Check(float(qc::VR_SLTest_Grunts() >= 2.0f), game::Str (QSTR(72499, "after the load: two armed grunts")));
+	qc::VR_Test_Check(float(qc::VR_SLTest_Grunts() >= 2.0f), QSTRS(72499, "after the load: two armed grunts"));
 	// vr_slt_phase = 0;
 	G->vr_slt_phase = 0.0f;
 	// localcmd("echo \"sltest: wet after\"\nvr_drips_info\nvr_wounds_info\n");

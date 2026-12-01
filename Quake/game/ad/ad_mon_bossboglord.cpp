@@ -748,7 +748,7 @@ void ad_bogl_smash1 ()
 	if (self->ad_meleeattack == 0.0f)
 	{
 		// sound (self, ad_CHAN_VOICE, "boglord/melee1.wav", 1, ad_ATTN_NORM);}
-		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(70055, "boglord/melee1.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(70055, "boglord/melee1.wav"), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
@@ -756,12 +756,12 @@ void ad_bogl_smash1 ()
 	if (self->ad_meleeattack == 1.0f)
 	{
 		// sound (self, ad_CHAN_VOICE, "boglord/melee2.wav", 1, ad_ATTN_NORM);}
-		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(70056, "boglord/melee2.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(70056, "boglord/melee2.wav"), 1.0f, G->TRUE_);
 		// };
 		return;
 	}
 	// else {sound (self, ad_CHAN_VOICE, "boglord/melee3.wav", 1, ad_ATTN_NORM);}
-	qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(70057, "boglord/melee3.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(70057, "boglord/melee3.wav"), 1.0f, G->TRUE_);
 	// };
 }
 
@@ -905,7 +905,7 @@ void ad_bogl_lightning ()
 	// self.ad_attack_speed = ad_SPEED_BLORDBOLT + (ad_skill * ad_SPEED_BLORDSKILL);
 	self.set (&qfields::ad_attack_speed, G->VR_TRAILER_CLEAN_RADIUS_ + (G->ad_skill * G->ad_CG_PROJGRENADES));
 	// sound (self, ad_CHAN_WEAPON, "boglord/bolt_fire.wav", 1, ad_ATTN_NORM);
-	qc::sound(G->self, G->TRUE_, Str (QSTR(70100, "boglord/bolt_fire.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(70100, "boglord/bolt_fire.wav"), 1.0f, G->TRUE_);
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.ad_pos3 + ad_vecrand(10,10,1);
@@ -1073,7 +1073,7 @@ void ad_bogl_magic1 ()
 	// self.ad_pain_finished = time + 1;
 	self.set (&qfields::ad_pain_finished, G->time + 1.0f);
 	// sound (self, ad_CHAN_WEAPON, "boglord/attack2.wav", 1, ad_ATTN_NORM);};
-	qc::sound(G->self, G->TRUE_, Str (QSTR(70101, "boglord/attack2.wav")), 1.0f, G->TRUE_);
+	qc::sound(G->self, G->TRUE_, QSTRS(70101, "boglord/attack2.wav"), 1.0f, G->TRUE_);
 }
 
 // ad/ad_mon_bossboglord.qc:335
@@ -1133,7 +1133,7 @@ void ad_bogl_magic6 ()
 	// ad_bogl_finish_attachment();
 	qc::ad_bogl_finish_attachment ();
 	// ad_SpawnExplosion(self.ad_part_life, self.ad_pos3, "boglord/slime_explode.wav");
-	qc::ad_SpawnExplosion (self->ad_part_life, self->ad_pos3, Str (QSTR(67649, "boglord/slime_explode.wav")));
+	qc::ad_SpawnExplosion (self->ad_part_life, self->ad_pos3, QSTRS(67649, "boglord/slime_explode.wav"));
 	// };
 }
 
@@ -1408,7 +1408,7 @@ void ad_bogl_die ()
 	if (!QI(E(G->self)->ad_gibbed))
 	{
 		// sound (self, ad_CHAN_VOICE, "boglord/death1.wav", 1, ad_ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, Str (QSTR(70126, "boglord/death1.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(70126, "boglord/death1.wav"), 1.0f, G->TRUE_);
 		// ad_bogl_death1 ();
 		qc::ad_bogl_death1();
 		// };
@@ -1448,7 +1448,7 @@ void ad_bogl_wakeup2 ()
 	// void() ad_bogl_wakeup2 =[ $smash8,  ad_bogl_wakeup3 ] {
 	QCPP_STATE(42.0f, G->ad_bogl_wakeup3);
 	// sound (self, ad_CHAN_VOICE, "boglord/melee3.wav", 1, ad_ATTN_NORM);};
-	qc::sound (G->self, G->VR_ATT_DAGGER_, Str (QSTR(70057, "boglord/melee3.wav")), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->VR_ATT_DAGGER_, QSTRS(70057, "boglord/melee3.wav"), 1.0f, G->TRUE_);
 }
 
 // ad/ad_mon_bossboglord.qc:442
@@ -1500,20 +1500,20 @@ void ad_monster_boglord ()
 		return;
 	}
 	// self.mdl = "progs/mon_bossboglord.mdl";
-	self.set (&qfields::mdl, game::Str (QSTR(70127, "progs/mon_bossboglord.mdl")));
+	self.set (&qfields::mdl, QSTRS(70127, "progs/mon_bossboglord.mdl"));
 	// if (self.spawnflags & ad_MON_BOGL_STRONG) {
 	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
 	{
 		// self.ad_headmdl = "progs/h_boglordb.mdl";  // +2 skins
-		self.set (&qfields::ad_headmdl, game::Str (QSTR(70128, "progs/h_boglordb.mdl")));
+		self.set (&qfields::ad_headmdl, QSTRS(70128, "progs/h_boglordb.mdl"));
 		// self.ad_gib1mdl = "progs/gib_blclaw1b.mdl"; // Left claw
-		self.set (&qfields::ad_gib1mdl, game::Str (QSTR(70129, "progs/gib_blclaw1b.mdl")));
+		self.set (&qfields::ad_gib1mdl, QSTRS(70129, "progs/gib_blclaw1b.mdl"));
 		// self.ad_gib2mdl = "progs/gib_blclaw2b.mdl"; // Right claw
-		self.set (&qfields::ad_gib2mdl, game::Str (QSTR(70130, "progs/gib_blclaw2b.mdl")));
+		self.set (&qfields::ad_gib2mdl, QSTRS(70130, "progs/gib_blclaw2b.mdl"));
 		// self.ad_gib3mdl = "progs/gib_blfoot1b.mdl"; // foot
-		self.set (&qfields::ad_gib3mdl, game::Str (QSTR(70131, "progs/gib_blfoot1b.mdl")));
+		self.set (&qfields::ad_gib3mdl, QSTRS(70131, "progs/gib_blfoot1b.mdl"));
 		// self.ad_gib4mdl = "progs/gib_blfoot2b.mdl"; // foot
-		self.set (&qfields::ad_gib4mdl, game::Str (QSTR(70132, "progs/gib_blfoot2b.mdl")));
+		self.set (&qfields::ad_gib4mdl, QSTRS(70132, "progs/gib_blfoot2b.mdl"));
 		// self.ad_part_style = ad_PARTICLE_BURST_RED;
 		self.set (&qfields::ad_part_style, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// self.ad_part_life = ad_EXPLODE_MED;
@@ -1528,21 +1528,21 @@ void ad_monster_boglord ()
 		// self.ad_poisonous = ad_FALSE;  // Cannot be poisonous
 		self.set (&qfields::ad_poisonous, 0.0f);
 		// self.ad_deathstring = " was toasted by a Fire Shambler\n";
-		self.set (&qfields::ad_deathstring, game::Str (QSTR(70133, " was toasted by a Fire Shambler\n")));
+		self.set (&qfields::ad_deathstring, QSTRS(70133, " was toasted by a Fire Shambler\n"));
 		// else {
 		// self.ad_headmdl = "progs/h_boglord.mdl";  // +2 skins
 	}
 	else
 	{
-		self.set (&qfields::ad_headmdl, game::Str (QSTR(70134, "progs/h_boglord.mdl")));
+		self.set (&qfields::ad_headmdl, QSTRS(70134, "progs/h_boglord.mdl"));
 		// self.ad_gib1mdl = "progs/gib_blclaw1.mdl";  // Left claw
-		self.set (&qfields::ad_gib1mdl, game::Str (QSTR(68834, "progs/gib_blclaw1.mdl")));
+		self.set (&qfields::ad_gib1mdl, QSTRS(68834, "progs/gib_blclaw1.mdl"));
 		// self.ad_gib2mdl = "progs/gib_blclaw2.mdl";  // Right claw
-		self.set (&qfields::ad_gib2mdl, game::Str (QSTR(68835, "progs/gib_blclaw2.mdl")));
+		self.set (&qfields::ad_gib2mdl, QSTRS(68835, "progs/gib_blclaw2.mdl"));
 		// self.ad_gib3mdl = "progs/gib_blfoot1.mdl";  // foot
-		self.set (&qfields::ad_gib3mdl, game::Str (QSTR(68836, "progs/gib_blfoot1.mdl")));
+		self.set (&qfields::ad_gib3mdl, QSTRS(68836, "progs/gib_blfoot1.mdl"));
 		// self.ad_gib4mdl = "progs/gib_blfoot2.mdl";  // foot
-		self.set (&qfields::ad_gib4mdl, game::Str (QSTR(68837, "progs/gib_blfoot2.mdl")));
+		self.set (&qfields::ad_gib4mdl, QSTRS(68837, "progs/gib_blfoot2.mdl"));
 		// self.ad_part_style = ad_PARTICLE_BURST_YELLOW;
 		self.set (&qfields::ad_part_style, G->TRUE_);
 		// self.ad_part_life = ad_EXPLODE_POISON_MED;
@@ -1561,7 +1561,7 @@ void ad_monster_boglord ()
 		// self.ad_gibtype = ad_GIBTYPE_POISON; // Liquid Poison
 		self.set (&qfields::ad_gibtype, G->MOVETYPE_BOUNCE_);
 		// self.ad_deathstring = " was obliterated by The Bog Lord\n";
-		self.set (&qfields::ad_deathstring, game::Str (QSTR(70135, " was obliterated by The Bog Lord\n")));
+		self.set (&qfields::ad_deathstring, QSTRS(70135, " was obliterated by The Bog Lord\n"));
 		// precache_model (self.mdl);
 	}
 	bi::precache_model (self->mdl);
@@ -1590,9 +1590,9 @@ void ad_monster_boglord ()
 	// precache_model (ad_MODEL_PROJ_BLORDBOLT2);
 	bi::precache_model (Str (G->ad_MODEL_PROJ_BLORDBOLT2));
 	// self.ad_idle_sound = "boglord/idle1.wav";
-	self.set (&qfields::ad_idle_sound, game::Str (QSTR(70136, "boglord/idle1.wav")));
+	self.set (&qfields::ad_idle_sound, QSTRS(70136, "boglord/idle1.wav"));
 	// self.ad_idle_sound2 = "boglord/idle2.wav";
-	self.set (&qfields::ad_idle_sound2, game::Str (QSTR(70137, "boglord/idle2.wav")));
+	self.set (&qfields::ad_idle_sound2, QSTRS(70137, "boglord/idle2.wav"));
 	// precache_sound (self.ad_idle_sound);
 	bi::precache_sound (self->ad_idle_sound);
 	// precache_sound (self.ad_idle_sound2);
@@ -1600,9 +1600,9 @@ void ad_monster_boglord ()
 	// precache_sound ("boglord/death1.wav");
 	bi::precache_sound (QSTRS(70126, "boglord/death1.wav"));
 	// self.ad_pain_sound = "boglord/pain1.wav";
-	self.set (&qfields::ad_pain_sound, game::Str (QSTR(70138, "boglord/pain1.wav")));
+	self.set (&qfields::ad_pain_sound, QSTRS(70138, "boglord/pain1.wav"));
 	// self.ad_pain_sound2 = "boglord/pain2.wav";
-	self.set (&qfields::ad_pain_sound2, game::Str (QSTR(70139, "boglord/pain2.wav")));
+	self.set (&qfields::ad_pain_sound2, QSTRS(70139, "boglord/pain2.wav"));
 	// precache_sound (self.ad_pain_sound);
 	bi::precache_sound (self->ad_pain_sound);
 	// precache_sound (self.ad_pain_sound2);
@@ -1622,7 +1622,7 @@ void ad_monster_boglord ()
 	// precache_sound ("boglord/slime_miss.wav");
 	bi::precache_sound (QSTRS(70140, "boglord/slime_miss.wav"));
 	// self.ad_sight_sound = "boglord/sight.wav";
-	self.set (&qfields::ad_sight_sound, game::Str (QSTR(70141, "boglord/sight.wav")));
+	self.set (&qfields::ad_sight_sound, QSTRS(70141, "boglord/sight.wav"));
 	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (self->ad_sight_sound);
 	// precache_sound ("boglord/thud.wav");

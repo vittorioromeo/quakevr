@@ -281,28 +281,17 @@ void VR_RG_Begin ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RG_Begin);
 	// VR_Test_BeginFlags("revgrip", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags (game::Str (QSTR(60203, "revgrip")), G->TRUE_);
+	qc::VR_Test_BeginFlags (QSTRS(60203, "revgrip"), G->TRUE_);
 	// cvar_set("vr_knockdown", "0");
-	I(OFS_PARM0) = QSTR(52552, "vr_knockdown");
-	I(OFS_PARM1) = QSTR(53525, "0");
-	QCPP_BUILTIN(315422, 2, 49); // cvar_set
+	bi::cvar_set (QSTRS(52552, "vr_knockdown"), QSTRS(53525, "0"));
 	// cvar_set("vr_hit_stagger", "0");
-	I(OFS_PARM0) = QSTR(52436, "vr_hit_stagger");
-	I(OFS_PARM1) = QSTR(53525, "0");
-	QCPP_BUILTIN(315425, 2, 49); // cvar_set
+	bi::cvar_set (QSTRS(52436, "vr_hit_stagger"), QSTRS(53525, "0"));
 	// cvar_set("vr_embed_probe", "");
-	I(OFS_PARM0) = QSTR(59351, "vr_embed_probe");
-	I(OFS_PARM1) = QSTR(53425, "");
-	QCPP_BUILTIN(315428, 2, 49); // cvar_set
+	bi::cvar_set (QSTRS(59351, "vr_embed_probe"), QSTRS(53425, ""));
 	// vr_eh_home = VR_Player().origin;
-	I(OFS_PARM0) = G->world.ofs ();
-	I(OFS_PARM1) = fld::classname;
-	I(OFS_PARM2) = QSTR(53483, "player");
-	QCPP_BUILTIN(315432, 3, 17); // find
-	G->vr_eh_home = E(I(OFS_RETURN))->origin;
+	G->vr_eh_home = E(bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ())->origin;
 	// localcmd("vr_mock_hand_to_absolute 1\n");
-	I(OFS_PARM0) = QSTR(59510, "vr_mock_hand_to_absolute 1\n");
-	QCPP_BUILTIN(315435, 1, 39); // localcmd
+	bi::localcmd (QSTRS(59510, "vr_mock_hand_to_absolute 1\n"));
 	// vr_et_on = 42;
 	G->vr_et_on = 42.0f;
 	// vr_et_case = 0;
@@ -600,7 +589,7 @@ void VR_RG_Frame ()
 			bi::sprintf (QSTRS(60214, "the dagger given: drawn upright (flip %.2f)"), may.x);
 			qc::VR_Test_Check(t0, game::Str (QI(F(OFS_RETURN))));
 			// VR_Test_Check(may_y == 1, "the dagger may be held reversed (Weapon Offsets' Reverse Grip)");
-			qc::VR_Test_Check(float(may.y == 1.0f), game::Str (QSTR(60215, "the dagger may be held reversed (Weapon Offsets' Reverse Gri...")));
+			qc::VR_Test_Check(float(may.y == 1.0f), QSTRS(60215, "the dagger may be held reversed (Weapon Offsets' Reverse Gri..."));
 			// VR_Test_Print(sprintf("revgrip: the upright dagger's blade %v\n", vr_rg_blade));
 			qc::VR_Test_Print(game::Str (QI(bi::sprintf (QSTRS(60216, "revgrip: the upright dagger's blade %v\n"), G->vr_rg_blade).bits ())));
 			// VR_ET_NextCase();
@@ -809,7 +798,7 @@ s315950:
 				t4 = qc::getHolsterWeapon(G->QVR_HS_RIGHT_HIP_HOLSTER_) == 13.0f;
 			}
 			// "reversed, holstered at the right hip");
-			qc::VR_Test_Check(float(t7 && t4), game::Str (QSTR(60222, "reversed, holstered at the right hip")));
+			qc::VR_Test_Check(float(t7 && t4), QSTRS(60222, "reversed, holstered at the right hip"));
 			// VR_ET_To(2);
 			qc::VR_ET_To(2.0f);
 			// return;
@@ -826,7 +815,7 @@ s315950:
 			{
 				F(OFS_RETURN) = qc::VR_RG_Reversed();
 			}
-			qc::VR_Test_Check(float(t9 && F(OFS_RETURN)), game::Str (QSTR(60223, "drawn again: still reversed")));
+			qc::VR_Test_Check(float(t9 && F(OFS_RETURN)), QSTRS(60223, "drawn again: still reversed"));
 			// VR_ET_To(3);
 			qc::VR_ET_To(3.0f);
 			// return;
@@ -906,7 +895,7 @@ s315950:
 			{
 				t12 = (float)((int)E(w)->weaponflags & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
 			}
-			qc::VR_Test_Check(float(t9 || t12), game::Str (QSTR(60226, "the stuck blade keeps its reversed grip")));
+			qc::VR_Test_Check(float(t9 || t12), QSTRS(60226, "the stuck blade keeps its reversed grip"));
 			// VR_Test_Check(vr_eh_fw_z < -0.5, sprintf("the blow went down (its way %v)", vr_eh_fw));
 			t9 = G->vr_eh_fw.z < -0.5f;
 			bi::sprintf (QSTRS(60227, "the blow went down (its way %v)"), G->vr_eh_fw);

@@ -626,7 +626,7 @@ void VR_DHT_Frame ()
 			if (t > 10.0f)
 			{
 				// VR_AGT_Check("disarmhull hunt: timed out (no hand hull drawn)", FALSE);
-				qc::VR_AGT_Check(Str (QSTR(73931, "disarmhull hunt: timed out (no hand hull drawn)")), G->cVR_OffHand);
+				qc::VR_AGT_Check(QSTRS(73931, "disarmhull hunt: timed out (no hand hull drawn)"), G->cVR_OffHand);
 				// vr_agt_step = 7;
 				G->vr_agt_step = 7.0f;
 			}

@@ -128,7 +128,7 @@ float VR_Highlight_Kill (Ent targ, Ent inflictor, Ent attacker, float isVRMelee)
 	float byBox, score, headshot, melee, t0;
 	int tags, c;
 	// vr_hl_what = "";
-	G->vr_hl_what = game::Str (QSTR(53425, ""));
+	G->vr_hl_what = QSTRS(53425, "");
 	// if(!highlighting() || !(targ.flags & FL_MONSTER) || targ.health > 0)
 	t0 = !bi::highlighting ();
 	if (!QI(t0))

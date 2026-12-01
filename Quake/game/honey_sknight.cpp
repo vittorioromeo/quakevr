@@ -383,7 +383,7 @@ void sknight_setup_spears (Ent sknight)
 		// spear = spawn();
 		spear = bi::spawn ().ofs ();
 		// spear.classname = "spear";
-		Ent (spear).set (&qfields::classname, game::Str (QSTR(59881, "spear")));
+		Ent (spear).set (&qfields::classname, QSTRS(59881, "spear"));
 		// spear.cnt = i;
 		Ent (spear).set (&qfields::cnt, i);
 		// spear.solid = SOLID_NOT;
@@ -419,21 +419,21 @@ void sknight_die ()
 	if (self->health < -40.0f)
 	{
 		// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(53745, "player/udeath.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(53745, "player/udeath.wav"), 1.0f, G->TRUE_);
 		// ThrowHead ("progs/h_hellkn.mdl", self.health);
-		qc::ThrowHead(game::Str (QSTR(53710, "progs/h_hellkn.mdl")), self->health);
+		qc::ThrowHead(QSTRS(53710, "progs/h_hellkn.mdl"), self->health);
 		// ThrowGib("progs/gib1.mdl", self.health);
-		qc::ThrowGib(game::Str (QSTR(53702, "progs/gib1.mdl")), self->health);
+		qc::ThrowGib(QSTRS(53702, "progs/gib1.mdl"), self->health);
 		// ThrowGib("progs/gib2.mdl", self.health);
-		qc::ThrowGib(game::Str (QSTR(53703, "progs/gib2.mdl")), self->health);
+		qc::ThrowGib(QSTRS(53703, "progs/gib2.mdl"), self->health);
 		// ThrowGib("progs/gib3.mdl", self.health);
-		qc::ThrowGib(game::Str (QSTR(53704, "progs/gib3.mdl")), self->health);
+		qc::ThrowGib(QSTRS(53704, "progs/gib3.mdl"), self->health);
 		// }else{
 		// sound(self, CHAN_VOICE, "hknight/death1.wav", 1, ATTN_NORM);
 	}
 	else
 	{
-		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(55562, "hknight/death1.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(55562, "hknight/death1.wav"), 1.0f, G->TRUE_);
 		// self.think = SUB_Null;
 	}
 	self.set (&qfields::think, G->SUB_Null);

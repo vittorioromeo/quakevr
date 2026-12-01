@@ -53,13 +53,13 @@ void VR_Toolgun_Precache ()
 	// precache_model("progs/vrtorch.mdl");
 	bi::precache_model (QSTRS(55272, "progs/vrtorch.mdl"));
 	// if(VR_Has("progs/candle.mdl")) { precache_model("progs/candle.mdl"); }
-	t0 = qc::VR_Has(game::Str (QSTR(58131, "progs/candle.mdl"))) != 0.0f;
+	t0 = qc::VR_Has(QSTRS(58131, "progs/candle.mdl")) != 0.0f;
 	if (t0)
 	{
 		bi::precache_model (QSTRS(58131, "progs/candle.mdl"));
 	}
 	// if(VR_Has("progs/lantern.mdl")) { precache_model("progs/lantern.mdl"); }
-	t0 = qc::VR_Has(game::Str (QSTR(58132, "progs/lantern.mdl"))) != 0.0f;
+	t0 = qc::VR_Has(QSTRS(58132, "progs/lantern.mdl")) != 0.0f;
 	if (t0)
 	{
 		bi::precache_model (QSTRS(58132, "progs/lantern.mdl"));
@@ -105,49 +105,49 @@ void VR_Toolgun_Precache ()
 	// precache_model("maps/b_exbox2.bsp");
 	bi::precache_model (QSTRS(56728, "maps/b_exbox2.bsp"));
 	// if(VR_Has("maps/b_lnail0.bsp")) { precache_model("maps/b_lnail0.bsp"); }
-	t0 = qc::VR_Has(game::Str (QSTR(53956, "maps/b_lnail0.bsp"))) != 0.0f;
+	t0 = qc::VR_Has(QSTRS(53956, "maps/b_lnail0.bsp")) != 0.0f;
 	if (t0)
 	{
 		bi::precache_model (QSTRS(53956, "maps/b_lnail0.bsp"));
 	}
 	// if(VR_Has("maps/b_lnail1.bsp")) { precache_model("maps/b_lnail1.bsp"); }
-	t0 = qc::VR_Has(game::Str (QSTR(53957, "maps/b_lnail1.bsp"))) != 0.0f;
+	t0 = qc::VR_Has(QSTRS(53957, "maps/b_lnail1.bsp")) != 0.0f;
 	if (t0)
 	{
 		bi::precache_model (QSTRS(53957, "maps/b_lnail1.bsp"));
 	}
 	// if(VR_Has("maps/b_mrock0.bsp")) { precache_model("maps/b_mrock0.bsp"); }
-	t0 = qc::VR_Has(game::Str (QSTR(53961, "maps/b_mrock0.bsp"))) != 0.0f;
+	t0 = qc::VR_Has(QSTRS(53961, "maps/b_mrock0.bsp")) != 0.0f;
 	if (t0)
 	{
 		bi::precache_model (QSTRS(53961, "maps/b_mrock0.bsp"));
 	}
 	// if(VR_Has("maps/b_mrock1.bsp")) { precache_model("maps/b_mrock1.bsp"); }
-	t0 = qc::VR_Has(game::Str (QSTR(53960, "maps/b_mrock1.bsp"))) != 0.0f;
+	t0 = qc::VR_Has(QSTRS(53960, "maps/b_mrock1.bsp")) != 0.0f;
 	if (t0)
 	{
 		bi::precache_model (QSTRS(53960, "maps/b_mrock1.bsp"));
 	}
 	// if(VR_Has("maps/b_plas0.bsp")) { precache_model("maps/b_plas0.bsp"); }
-	t0 = qc::VR_Has(game::Str (QSTR(53965, "maps/b_plas0.bsp"))) != 0.0f;
+	t0 = qc::VR_Has(QSTRS(53965, "maps/b_plas0.bsp")) != 0.0f;
 	if (t0)
 	{
 		bi::precache_model (QSTRS(53965, "maps/b_plas0.bsp"));
 	}
 	// if(VR_Has("maps/b_plas1.bsp")) { precache_model("maps/b_plas1.bsp"); }
-	t0 = qc::VR_Has(game::Str (QSTR(53964, "maps/b_plas1.bsp"))) != 0.0f;
+	t0 = qc::VR_Has(QSTRS(53964, "maps/b_plas1.bsp")) != 0.0f;
 	if (t0)
 	{
 		bi::precache_model (QSTRS(53964, "maps/b_plas1.bsp"));
 	}
 	// if(VR_Has("maps/ad_brk/rock01.bsp")) { precache_model("maps/ad_brk/rock01.bsp"); }
-	t0 = qc::VR_Has(game::Str (QSTR(58133, "maps/ad_brk/rock01.bsp"))) != 0.0f;
+	t0 = qc::VR_Has(QSTRS(58133, "maps/ad_brk/rock01.bsp")) != 0.0f;
 	if (t0)
 	{
 		bi::precache_model (QSTRS(58133, "maps/ad_brk/rock01.bsp"));
 	}
 	// if(VR_Has("maps/ad_brk/rock02.bsp")) { precache_model("maps/ad_brk/rock02.bsp"); }
-	t0 = qc::VR_Has(game::Str (QSTR(58134, "maps/ad_brk/rock02.bsp"))) != 0.0f;
+	t0 = qc::VR_Has(QSTRS(58134, "maps/ad_brk/rock02.bsp")) != 0.0f;
 	if (t0)
 	{
 		bi::precache_model (QSTRS(58134, "maps/ad_brk/rock02.bsp"));

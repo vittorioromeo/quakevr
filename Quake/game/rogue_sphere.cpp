@@ -120,7 +120,7 @@ void sphere_attack ()
 	if (E(self->enemy)->health < 1.0f)
 	{
 		// sprint(self.owner, "You are denied Vengeance");
-		qc::sprint(self->owner, game::Str (QSTR(62671, "You are denied Vengeance")));
+		qc::sprint(self->owner, QSTRS(62671, "You are denied Vengeance"));
 		// remove(self);
 		bi::remove (G->self);
 		// return;
@@ -145,7 +145,7 @@ void sphere_think ()
 	if (self->shieldSoundTime < G->time)
 	{
 		// sound(self, CHAN_VOICE, "sphere/sphere.wav", 1, ATTN_NORM);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(62672, "sphere/sphere.wav")), 1.0f, G->TRUE_);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(62672, "sphere/sphere.wav"), 1.0f, G->TRUE_);
 		// self.shieldSoundTime = time + 4;
 		self.set (&qfields::shieldSoundTime, G->time + 4.0f);
 	}
@@ -155,7 +155,7 @@ void sphere_think ()
 		// VR_ItemUtil_EntDelItem(self.owner, IID_V_SPHERE);
 		qc::VR_ItemUtil_EntDelItem(self->owner, G->IID_V_SPHERE_);
 		// sprint(self.owner, "Vengeance Sphere Lost\n");
-		qc::sprint(self->owner, game::Str (QSTR(62673, "Vengeance Sphere Lost\n")));
+		qc::sprint(self->owner, QSTRS(62673, "Vengeance Sphere Lost\n"));
 		// remove(self);
 		bi::remove (G->self);
 		// return;
@@ -214,7 +214,7 @@ void sphere_spawn ()
 	// missile.solid = SOLID_NOT;
 	Ent (missile).set (&qfields::solid, 0.0f);
 	// missile.classname = "Vengeance";
-	Ent (missile).set (&qfields::classname, game::Str (QSTR(53700, "Vengeance")));
+	Ent (missile).set (&qfields::classname, QSTRS(53700, "Vengeance"));
 	// missile.owner = other;
 	Ent (missile).set (&qfields::owner, G->other);
 	// missile.weapon = 0;
@@ -247,7 +247,7 @@ void item_sphere ()
 	const Ent self = game::self ();
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/sphere.mdl", "sound/sphere/sphere.wav", "", ""), "Rogue")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(game::Str (QSTR(53448, "progs/sphere.mdl")), game::Str (QSTR(53449, "sound/sphere/sphere.wav")), game::Str (QSTR(53425, "")), game::Str (QSTR(53425, ""))), game::Str (QSTR(62305, "Rogue")));
+	t0 = qc::VR_Pack_RequireSpawn(qc::VR_Has4(QSTRS(53448, "progs/sphere.mdl"), QSTRS(53449, "sound/sphere/sphere.wav"), QSTRS(53425, ""), QSTRS(53425, "")), QSTRS(62305, "Rogue"));
 	if (!QI(t0))
 	{
 		return;
@@ -265,11 +265,11 @@ void item_sphere ()
 	// precache_sound("sphere/sphere.wav");
 	bi::precache_sound (QSTRS(62672, "sphere/sphere.wav"));
 	// self.noise = "sphere/sphere.wav";
-	self.set (&qfields::noise, game::Str (QSTR(62672, "sphere/sphere.wav")));
+	self.set (&qfields::noise, QSTRS(62672, "sphere/sphere.wav"));
 	// self.netname = "Vengeance Sphere";
-	self.set (&qfields::netname, game::Str (QSTR(62674, "Vengeance Sphere")));
+	self.set (&qfields::netname, QSTRS(62674, "Vengeance Sphere"));
 	// self.classname = "item_sphere";
-	self.set (&qfields::classname, game::Str (QSTR(62437, "item_sphere")));
+	self.set (&qfields::classname, QSTRS(62437, "item_sphere"));
 	// self.handtouch = newitems_touch;
 	self.set (&qfields::handtouch, G->newitems_touch);
 	// setmodel(self, "progs/sphere.mdl");

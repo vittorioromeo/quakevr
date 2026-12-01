@@ -1304,7 +1304,7 @@ void VR_AGPP_Case95 (Ent g_, float c)
 		if (el > 1.0f)
 		{
 			// VR_AGPP_Note(FALSE, "no guard in 1 s");
-			qc::VR_AGPP_Note(G->cVR_OffHand, Str (QSTR(73355, "no guard in 1 s")));
+			qc::VR_AGPP_Note(G->cVR_OffHand, QSTRS(73355, "no guard in 1 s"));
 			// vr_agt_step = 3;
 			G->vr_agt_step = 3.0f;
 		}
@@ -1829,7 +1829,7 @@ void VR_AGPP_Case96 (Ent g_, float c)
 		if ((G->time - G->vr_agpp_tD) > 1.0f)
 		{
 			// VR_AGPP_Note(FALSE, "not raised again in 1 s");
-			qc::VR_AGPP_Note(G->cVR_OffHand, Str (QSTR(73383, "not raised again in 1 s")));
+			qc::VR_AGPP_Note(G->cVR_OffHand, QSTRS(73383, "not raised again in 1 s"));
 			// vr_agt_step = 3;
 			G->vr_agt_step = 3.0f;
 		}

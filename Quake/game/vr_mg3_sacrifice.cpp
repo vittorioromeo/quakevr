@@ -80,23 +80,23 @@ void MG3_Sacrifice_Gib (float xTargets)
 	// self.origin = self.origin + '0 0 -32';
 	self.set (&qfields::origin, self->origin + glm::vec3(0.0f, 0.0f, -32.0f));
 	// ThrowGib("progs/gib1.mdl", -10);
-	qc::ThrowGib(game::Str (QSTR(53702, "progs/gib1.mdl")), -10.0f);
+	qc::ThrowGib(QSTRS(53702, "progs/gib1.mdl"), -10.0f);
 	// ThrowGib("progs/gib2.mdl", -10);
-	qc::ThrowGib(game::Str (QSTR(53703, "progs/gib2.mdl")), -10.0f);
+	qc::ThrowGib(QSTRS(53703, "progs/gib2.mdl"), -10.0f);
 	// ThrowGib("progs/gib3.mdl", -10);
-	qc::ThrowGib(game::Str (QSTR(53704, "progs/gib3.mdl")), -10.0f);
+	qc::ThrowGib(QSTRS(53704, "progs/gib3.mdl"), -10.0f);
 	// if(random() < 0.5)
 	t0 = QI(qbi::random() < 0.5f);
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "player/gib.wav", 1, ATTN_NONE);
-		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(56829, "player/gib.wav")), 1.0f, G->cVR_OffHand);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(56829, "player/gib.wav"), 1.0f, G->cVR_OffHand);
 		// else
 		// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NONE);
 	}
 	else
 	{
-		qc::sound(G->self, G->VR_ATT_DAGGER_, game::Str (QSTR(53745, "player/udeath.wav")), 1.0f, G->cVR_OffHand);
+		qc::sound(G->self, G->VR_ATT_DAGGER_, QSTRS(53745, "player/udeath.wav"), 1.0f, G->cVR_OffHand);
 		// mg3_sacrifices = mg3_sacrifices + 1;
 	}
 	G->mg3_sacrifices = G->mg3_sacrifices + 1.0f;
@@ -187,7 +187,7 @@ void misc_sacrifice ()
 		return;
 	}
 	// if(!VR_Pack_RequireSpawn(MG3_Sacrifice_Available(), "Dawn of the Machine")) return;
-	t0 = qc::VR_Pack_RequireSpawn(qc::MG3_Sacrifice_Available(), game::Str (QSTR(56928, "Dawn of the Machine")));
+	t0 = qc::VR_Pack_RequireSpawn(qc::MG3_Sacrifice_Available(), QSTRS(56928, "Dawn of the Machine"));
 	if (!QI(t0))
 	{
 		return;
@@ -273,61 +273,61 @@ void get_sacrifice_count (Ent counter)
 	// if(counter.count == 1) MG_PrintAll("$mg3_qc_sacricie_count_1_more");
 	if (E(counter)->count == 1.0f)
 	{
-		qc::MG_PrintAll(game::Str (QSTR(63086, "$mg3_qc_sacricie_count_1_more")));
+		qc::MG_PrintAll(QSTRS(63086, "$mg3_qc_sacricie_count_1_more"));
 		// };
 		return;
 	}
 	// else if(counter.count == 2) MG_PrintAll("$mg3_qc_sacricie_count_2_more");
 	if (E(counter)->count == 2.0f)
 	{
-		qc::MG_PrintAll(game::Str (QSTR(63087, "$mg3_qc_sacricie_count_2_more")));
+		qc::MG_PrintAll(QSTRS(63087, "$mg3_qc_sacricie_count_2_more"));
 		// };
 		return;
 	}
 	// else if(counter.count == 3) MG_PrintAll("$mg3_qc_sacricie_count_3_more");
 	if (E(counter)->count == 3.0f)
 	{
-		qc::MG_PrintAll(game::Str (QSTR(63088, "$mg3_qc_sacricie_count_3_more")));
+		qc::MG_PrintAll(QSTRS(63088, "$mg3_qc_sacricie_count_3_more"));
 		// };
 		return;
 	}
 	// else if(counter.count == 4) MG_PrintAll("$mg3_qc_sacricie_count_4_more");
 	if (E(counter)->count == 4.0f)
 	{
-		qc::MG_PrintAll(game::Str (QSTR(63089, "$mg3_qc_sacricie_count_4_more")));
+		qc::MG_PrintAll(QSTRS(63089, "$mg3_qc_sacricie_count_4_more"));
 		// };
 		return;
 	}
 	// else if(counter.count == 5) MG_PrintAll("$mg3_qc_sacricie_count_5_more");
 	if (E(counter)->count == 5.0f)
 	{
-		qc::MG_PrintAll(game::Str (QSTR(63090, "$mg3_qc_sacricie_count_5_more")));
+		qc::MG_PrintAll(QSTRS(63090, "$mg3_qc_sacricie_count_5_more"));
 		// };
 		return;
 	}
 	// else if(counter.count == 6) MG_PrintAll("$mg3_qc_sacricie_count_6_more");
 	if (E(counter)->count == 6.0f)
 	{
-		qc::MG_PrintAll(game::Str (QSTR(63091, "$mg3_qc_sacricie_count_6_more")));
+		qc::MG_PrintAll(QSTRS(63091, "$mg3_qc_sacricie_count_6_more"));
 		// };
 		return;
 	}
 	// else if(counter.count == 7) MG_PrintAll("$mg3_qc_sacricie_count_7_more");
 	if (E(counter)->count == 7.0f)
 	{
-		qc::MG_PrintAll(game::Str (QSTR(63092, "$mg3_qc_sacricie_count_7_more")));
+		qc::MG_PrintAll(QSTRS(63092, "$mg3_qc_sacricie_count_7_more"));
 		// };
 		return;
 	}
 	// else if(counter.count == 8) MG_PrintAll("$mg3_qc_sacricie_count_8_more");
 	if (E(counter)->count == 8.0f)
 	{
-		qc::MG_PrintAll(game::Str (QSTR(63093, "$mg3_qc_sacricie_count_8_more")));
+		qc::MG_PrintAll(QSTRS(63093, "$mg3_qc_sacricie_count_8_more"));
 		// };
 		return;
 	}
 	// else MG_PrintAll("$mg3_qc_sacricie_count_more");
-	qc::MG_PrintAll(game::Str (QSTR(63094, "$mg3_qc_sacricie_count_more")));
+	qc::MG_PrintAll(QSTRS(63094, "$mg3_qc_sacricie_count_more"));
 	// };
 }
 
@@ -374,7 +374,7 @@ void sacrifice_counter_use ()
 	if (t0 && QF(t1))
 	{
 		// MG_PrintAll("$mg3_qc_sacricie_count_complete");
-		qc::MG_PrintAll(game::Str (QSTR(63095, "$mg3_qc_sacricie_count_complete")));
+		qc::MG_PrintAll(QSTRS(63095, "$mg3_qc_sacricie_count_complete"));
 	}
 	// self.enemy = activator;
 	self.set (&qfields::enemy, G->activator);

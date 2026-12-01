@@ -500,7 +500,7 @@ void VR_OGFT_End ()
 	t0 = E(p)->flags - (float)((int)E(p)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
 	Ent (p).set (&qfields::flags, t0);
 	// VR_Test_VerdictPart("test 204 over:");
-	qc::VR_Test_VerdictPart(game::Str (QSTR(73709, "test 204 over:")));
+	qc::VR_Test_VerdictPart(QSTRS(73709, "test 204 over:"));
 	// cvar_set("vr_agrunt_test", "0");
 	bi::cvar_set (QSTRS(51441, "vr_agrunt_test"), QSTRS(53525, "0"));
 	// };
@@ -549,7 +549,7 @@ void VR_OGFT_Frame ()
 		if (t0 && QF(t2))
 		{
 			// VR_AGT_Print("ogre friends: rocket ogre: SKIP (no Dawn of the Machine data)");
-			qc::VR_AGT_Print(game::Str (QSTR(73710, "ogre friends: rocket ogre: SKIP (no Dawn of the Machine data...")));
+			qc::VR_AGT_Print(QSTRS(73710, "ogre friends: rocket ogre: SKIP (no Dawn of the Machine data..."));
 			// VR_OGFT_End();
 			qc::VR_OGFT_End();
 			// return;

@@ -54,7 +54,7 @@ void VR_RigSeq_Stop (Ent m)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RigSeq_Stop);
 	// m.vr_rigseq = "-";
-	m.set (&qfields::vr_rigseq, game::Str (QSTR(58150, "-")));
+	m.set (&qfields::vr_rigseq, QSTRS(58150, "-"));
 	// };
 }
 
