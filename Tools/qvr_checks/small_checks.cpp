@@ -79,6 +79,15 @@ int checkGameGview(const Ctx& ctx, const Args& args, Out& out)
     return runPython(ctx, "Misc/quakevr/game_gview.py", Args{"--check"}, out);
 }
 
+// game_unity: the game unity groups at the build's default size (QvrGameUnity=8) average 4 files or more
+// (Misc/quakevr/game_unity.py --check; unityfix: a name every file defines had left 701 groups of one file each, which
+// only showed as a slow build). Skipped without Python.
+int checkGameUnity(const Ctx& ctx, const Args& args, Out& out)
+{
+    (void)args;
+    return runPython(ctx, "Misc/quakevr/game_unity.py", Args{"--check"}, out);
+}
+
 // cvar_areas: Quake/vr/cvars/vr_cvars_<area>.hpp (the cvars by area, includes-8) are what
 // Misc/quakevr/includes/gen_cvar_areas.py writes from vr_cvars.inc now (a cvar added without rerunning it). Skipped
 // without Python.
