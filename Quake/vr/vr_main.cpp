@@ -274,6 +274,7 @@
 #include "vr_api_fs.h"
 #include "vr_api_client.h"
 #include "vr_api_content.h"
+#include "vr_api_progs.h" // VR_QCCpp_Init
 #include "q_gltypes.h"
 #include "vr_api_render.h"
 
@@ -2696,6 +2697,9 @@ extern "C" void VR_Init()
     relight::registerCommands(); // vr_relight, vr_relight_cancel, vr_relight_revert... (vr_relight.cpp)
     loading::registerCommands(); // vr_loading_wait (vr_loading.cpp)
     cheats::registerCommands(); // vr_scene_clean, vr_scene_count (vr_cheats.cpp)
+    // vr_qc_cpp_info (vr_qccpp.cpp): the game code's flavour; vmremove dropped its call, so the linker stripped the
+    // flavour string package-quakevr.ps1 and check_apk.sh look for in the exe (beta7: "ironwail.exe has no game code").
+    VR_QCCpp_Init();
     noteDeprecatedFlags(); // -vrmock, -vr-hide-mirror, -vr-unattended: their new names said
 
     state->restartRequested = true;

@@ -84,8 +84,9 @@ if [ "$build" = "release" ] || [ "$build" = "release-testkey" ]; then
 	sections="$("$llvm/llvm-readelf$exe" -S "$(win "$packed")" 2>&1)"
 	! grep -q -E " \.symtab | \.debug_" <<< "$sections"; check "the APK's libquakevr.so stripped (no .symtab, no debug sections)" $?
 	! grep -a -q -e "-dev build" "$packed"; check "a release engine (no -dev build info: QVR_RELEASE)" $?
-	# (the game code's tests name tune_reset: QVR_ANDROID_TESTS's measurement APK keeps them)
-	[ "${QVR_ANDROID_TESTS:-0}" = "1" ] || { ! grep -a -q -e "tune_reset" "$packed"; check "a release engine (no live tuning: QVR_RELEASE)" $?; }
+	# (live tuning's own console message, vr_tunables.cpp's development half; a bare "tune_reset" is no proof: since
+	# vmimage the game's string table keeps the tests' localcmd strings, "tune_reset vr_...", in every flavour)
+	! grep -a -q -e "tune_reset: no tuning constant" "$packed"; check "a release engine (no live tuning: QVR_RELEASE)" $?
 	# (build_native.sh's release: -DQVR_NO_TESTS=ON)
 	if [ "${QVR_ANDROID_TESTS:-0}" = "1" ]; then # (build_native.sh's measurement APK: never published)
 		echo "check_apk: note: QVR_ANDROID_TESTS=1: the game code's tests built in (a headset measurement APK, never published)"

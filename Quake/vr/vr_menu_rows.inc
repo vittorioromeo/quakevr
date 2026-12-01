@@ -4900,6 +4900,12 @@ QVR_CYCLE(vr_flat_dlss_mode, "DLSS Mode",
     "With Upscaling DLSS: the resolution the view is drawn at before DLSS enlarges it (it replaces Render Scale). "
     "DLAA: full resolution, only the antialiasing. Quality, Balanced, Performance, Ultra Performance: lower, faster.",
     {0.f, "DLAA"}, {1.f, "Quality"}, {2.f, "Balanced"}, {3.f, "Performance"}, {4.f, "Ultra Performance"})
+QVR_CYCLE(vr_flat_dlss_nr, "DLSS 5 Neural Rendering",
+    "NVIDIA's generative DLSS 5 filter on the DLSS image: a photoreal relighting, heavy on the card. Quake VR ships none: "
+    "this switches a third-party OptiScaler_DLSSNR you installed next to the game (its OptiScaler.ini, [DlssNr] Enabled; "
+    "a backup of the file is kept) and applies at the next start. Its strengths are set in its own overlay (Insert). "
+    "Needs Upscaling DLSS; officially RTX 50 cards only. Unsupported.",
+    {0.f, "Off"}, {1.f, "On"})
 QVR_SLIDER(vr_flat_upscale_sharpness, "Sharpening", 0.f, 1.f, 0.05f, "%.2f", noExt,
     "How much the upscaler sharpens the desktop screen's view (FSR, NIS). Too much makes edges shimmer.")
 QVR_CYCLE(vr_flat_reflex, "NVIDIA Reflex",

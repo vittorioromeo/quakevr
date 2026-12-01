@@ -521,6 +521,15 @@ void VR_Footstep_TestFrame ()
 
 #else // (a release: the QuakeC's empty stubs)
 
+namespace // (the tests' fnum and FnFrame above are inside QVR_TESTS: the stubs' own, the same numbers)
+{
+namespace fnum
+{
+constexpr int VR_Footstep_TestFrame = 21250;
+} // namespace fnum
+using game::FnFrame;
+} // namespace
+
 namespace qc
 {
 void VR_Footstep_TestFrame ()
