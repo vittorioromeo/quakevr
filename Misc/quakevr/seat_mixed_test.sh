@@ -1,7 +1,8 @@
 #!/bin/bash
 # seat_mixed_test.sh <agent> -- mixedseats (docs/vr-port/SPLITSCREEN.md, "Mixed VR + flat seats"; Quake/vr/vr_seatmixed_test.cpp
 # vr_seat_mixed_test): the mock headset (no -flatscreenmode) hosting coop e1m1, maxplayers 2: vr_coop_flatseat 1 brings the
-# desk seat in (seat 2, flat, on the desktop's keyboard, mouse and spare pads), it walks and turns by them, picks up, switches,
+# desk seat in (seat 2, flat, on the desktop's keyboard, mouse and spare pads); the headset's controllers (sticks, hand, buttons)
+# move seat 1 alone, seat 2's move and arms untouched (flatseatleak); it walks and turns by them, picks up, switches,
 # fires and reloads a weapon, is hurt, opens and shuts its own menu and console (phase 3) while seat 1
 # stays in the headset; seat 1 fires and is hurt; the two listeners' sound, shared and on his own output, each output
 # measured (phase 4: sound on, SDL's dummy driver, the volume at 0.5); its menu's Quit and vr_coop_flatseat 0 take it out.

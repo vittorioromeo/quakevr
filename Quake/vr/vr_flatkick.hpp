@@ -196,6 +196,12 @@ struct GameReport
     float     footWeaponAhead{0.f}; // ... and how far in front of its middle (towards the kicker)
     glm::vec3 footWeaponA{0.f};     // ... that weapon's line then (its grip end and its far end: VR_AG_WeaponLine)
     glm::vec3 footWeaponB{0.f};
+    // kickdisarm3: the last kick's spot (kickSpot: where its blow lands, vr_flat_kick_debug's marker) on an armed enemy:
+    // its edict number (0 none), the spot's gap to its weapon's own shape less the foot's radius (999 none asked), and
+    // the kicks whose weapon strike the spot made (the foot's path missed it or met it on the torso), all kicks.
+    int   spotEnt{0};
+    float spotWeaponGap{999.f};
+    int   spotStrikes{0};
 };
 [[nodiscard]] GameReport& gameReport();
 
@@ -263,8 +269,32 @@ struct FootBlow
     float margin{0.f};
     float torso{0.f};
     float front{0.f};
+    // kickdisarm3 (his words 2026-12-01, words_1201flat5 item 6: "with the debug visualization clearly showing that the
+    // kick target is the enemy's gun disarm volume, the kick fails to disarm the enemy"): the blow's spot (kickSpot),
+    // the sweep's landing on the body it meets first: `spotOfs` that enemy (its progs offset; 0 none), seen from `eye`
+    // (his head). With vr_flat_kick_disarm_spot the exact test also takes the line from `eye` to the spot within
+    // `margin` of its weapon's shape as the foot on it (the marker on the gun as he sees it; the torso zone not asked):
+    // the drawn path, aimed vr_flat_kick_aim_up over the torso height, passes over a gun held low or meets one held
+    // across the body near its middle (the torso zone) while the blow lands on the gun.
+    int       spotOfs{0};
+    glm::vec3 spot{0.f};
+    glm::vec3 eye{0.f};
 };
 [[nodiscard]] FootBlow& gameFoot();
+// kickdisarm3: the kick's spot for `player` looking at `yaw`, `pitch` (spot(): the body the sweep meets first, where;
+// vr_flat_kick_debug's marker): that body's progs offset (EDICT_TO_PROG) into `targetOfs`, its edict number into
+// `targetNum`, the point into `at` and where it is seen from (the blow's head point) into `eye`; false when the sweep
+// meets no body (or the camera asks a stomp). On the server's VM (vr_flatkick_disarm.cpp).
+[[nodiscard]] bool kickSpot(const edict_s* player,
+                            float          yaw,
+                            float          pitch,
+                            int&           targetOfs,
+                            int&           targetNum,
+                            glm::vec3&     at,
+                            glm::vec3&     eye);
+// kickdisarm3 (the test's placing): the path `a`..`b`'s gap to the grunt's (its progs offset) weapon in hand's own
+// shape (VR_AGS_HullGap's part 1, no padding); 999 when it holds none. In the game (vr_armedgrunt_parry.cpp).
+[[nodiscard]] float gameWeaponGap(int gruntOfs, const glm::vec3& a, const glm::vec3& b);
 // kickdisarm2 (vr_flat_kick_disarm_test's placing): the grunt's (its progs offset: EDICT_TO_PROG) weapon in hand's line
 // now (VR_AG_WeaponLine: its grip end `a`, its far end `b`); false when it holds none. In the game
 // (vr_armedgrunt_parry.cpp); on the server's VM.

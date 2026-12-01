@@ -6,6 +6,7 @@
 #include <glm/gtc/quaternion.hpp>
 #include "q_defs.h"
 #include "common.h"
+#include "vr_bodyaction.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Vocabulary/Optional.hpp"
@@ -68,14 +69,17 @@ void                      writeDrawnHand(sizebuf_t* buf, const VrDrawnHand& h, c
 // How this client poses its body (vr_avatar.cpp's inputs beyond the head and hands): the torso's yaw
 // (hands::State::bodyYaw), the head's height over the play space's floor and its learnt standing height (metres: the
 // crouch, the legs' fit) and how sure a lean is. Multiplayer only (valid): the other players pose his body by it
-// (MP_PLAN.md, B2d). Written as a byte (valid), then a 16-bit angle, two shorts (mm) and a byte (255ths): 8 B.
+// (MP_PLAN.md, B2d). Written as a byte (valid), then a 16-bit angle, two shorts (mm) and a byte (255ths): 8 B; then his
+// body action (flatanimsync: the kick, the stomp, the leg sweep, the wall kick, as his own client poses them: a byte,
+// 12 B more while one runs; vr_bodyaction.hpp).
 struct VrBodyPose
 {
-    bool  valid{false};
-    float yaw{0.f};
-    float headHeight{0.f};
-    float standingHeight{0.f};
-    float leanHold{0.f};
+    bool              valid{false};
+    float             yaw{0.f};
+    float             headHeight{0.f};
+    float             standingHeight{0.f};
+    float             leanHold{0.f};
+    bodyaction::State action;
 };
 void                     writeBodyPose(sizebuf_t* buf, const VrBodyPose& p);
 [[nodiscard]] VrBodyPose readBodyPose();

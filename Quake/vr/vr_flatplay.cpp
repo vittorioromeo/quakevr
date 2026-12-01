@@ -3380,7 +3380,7 @@ void pollKeys()
     // view never reaches into the ceiling of a vent the box just passes: 12 at the default 16.)
     const float boxTop = za::max(12.f, vr_prone_height.value);
     const float eye = za::clamp(vr_flat_prone_eye.value, 6.f, za::max(6.f, za::min(vr_prone_eye.value - 2.f, boxTop - 4.f)));
-    return za::clamp(cl.viewheight + 24.f - eye, 0.f, 44.f);
+    return za::clamp(cl.viewheight + 24.f + eyeLift() - eye, 0.f, 68.f); // (deskcam: from the lifted standing eyes)
 }
 
 // Underwater (waterlevel >= 2: swimming depth or submerged): crouch keys swim down without crouching when
@@ -3886,10 +3886,10 @@ void pollKeysFlat()
     // over his own lowered eyes, its cap always under them, and capping by it dragged the view down in steps of a box
     // (8 units a frame: the crouch looked instant). localEyeCap says nothing then (-1).
     const float cap  = qvr::hull::localEyeCap();
-    const float down = za::clamp(vr_flat_crouch_drop.value, 0.f, 40.f);
+    const float down = za::max(0.f, za::clamp(vr_flat_crouch_drop.value, 0.f, 40.f) + eyeLift()); // (crouchDrop's span)
     if (cap >= 0.f && down > 0.f)
     {
-        const float standEye = cl.viewheight + 24.f;
+        const float standEye = cl.viewheight + 24.f + eyeLift(); // (deskcam: the body's own standing eyes)
         const float least    = za::clamp((standEye - cap) / down, 0.f, 1.f);
         if (keyState().ratio < least)
         {
@@ -4606,10 +4606,30 @@ float crouchDrop()
 {
     // Lying down (vr_flat_key_prone) goes lower than the crouch: the deeper of the two.
     // A slide (vr_flatmove.cpp) takes him vr_flat_slide_drop lower than the crouch.
-    return active() ? za::max(keyState().ratio * za::clamp(vr_flat_crouch_drop.value, 0.f, 40.f),
-                              keyState().proneRatio * proneDrop()) +
-                          flatmove::slideDrop()
-                    : 0.f;
+    // (deskcam: from the lifted standing eyes, eyeLift: the crouch's own drop and the lift, so a full crouch's eyes are
+    // where Quake's put them, inside the same crouched box; lying down measures to its eye height itself: proneDrop.)
+    return active()
+               ? za::max(keyState().ratio * za::max(0.f, za::clamp(vr_flat_crouch_drop.value, 0.f, 40.f) + eyeLift()),
+                         keyState().proneRatio * proneDrop()) +
+                     flatmove::slideDrop()
+               : 0.f;
+}
+
+float bodyEyeLift(float eyeMetres, float m2u)
+{
+    constexpr float quakeEye = DEFAULT_VIEWHEIGHT + 24.f; // Quake's standing eyes over the box's feet (mins z -24)
+    constexpr float most     = 24.f;                      // (avatar.cpp's flatLiftMost: the body height range's ends)
+    return vr_flat_eye_from_body.value != 0.f && eyeMetres > 0.f ? za::clamp(eyeMetres * m2u - quakeEye, -most, most) : 0.f;
+}
+
+float eyeLift()
+{
+    return active() ? bodyEyeLift(units::eyeHeight(), units::metresToUnits()) : 0.f;
+}
+
+float eyeOverOrigin()
+{
+    return cl.viewheight + eyeLift() - crouchDrop();
 }
 
 float proneRatio()
@@ -4995,7 +5015,9 @@ glm::vec3 bodyRide(const hands::State& s)
         return glm::vec3{0.f};
     }
     const glm::vec3 aim{cl.viewangles[0], cl.viewangles[1], cl.viewangles[2]};
-    const glm::vec3 cam = flycam::eyeOrg(); // (his own eye, not the fly camera's)
+    // (his own eye, not the fly camera's; mantle4: less a flat mantle's lean the view went in with, the body leaning by
+    // itself in avatar::pose -- ridden too, it leant in twice)
+    const glm::vec3 cam = flycam::eyeOrg() - climb::mantleViewShifted();
     return (cam - (s.head + camShiftWorld(aim))) * rideShare() + fwdBob(flycam::eyeAngles());
 }
 
@@ -5008,8 +5030,8 @@ bool viewMove(const hands::State& s, glm::vec3& move, glm::vec3& turn)
     }
     const glm::vec3 aim{cl.viewangles[0], cl.viewangles[1], cl.viewangles[2]};
     const glm::vec3 camAngles = flycam::eyeAngles();
-    move                      = flycam::eyeOrg() - (s.head + camShiftWorld(camAngles));
-    turn                      = camAngles - aim;
+    move = flycam::eyeOrg() - climb::mantleViewShifted() - (s.head + camShiftWorld(camAngles)); // (mantle4: bodyRide's)
+    turn = camAngles - aim;
     for (int i = 0; i < 3; i++)
     {
         turn[i] = za::remainder(turn[i], 360.f); // (-180..180: a yaw over the wrap is a small turn)
@@ -7196,7 +7218,7 @@ void traceCrouch(float eyeZ)
         t.left = static_cast<int>(vr_flat_crouch_trace.value);
     }
     t.lastFrame      = host_framecount;
-    const float down = za::clamp(vr_flat_crouch_drop.value, 0.f, 40.f);
+    const float down = za::max(0.f, za::clamp(vr_flat_crouch_drop.value, 0.f, 40.f) + eyeLift()); // (crouchDrop's span)
     // The most the eye may move a frame: the drop over the crouch's time at the ease's steepest (1.5: smoothstep's).
     const float steepest = crouchSmooth() ? 1.5f : 1.f;
     const float allow    = down * steepest * keyState().lastDt / za::clamp(vr_flat_crouch_time.value, 0.05f, 2.f);
@@ -7352,7 +7374,8 @@ extern "C" void VR_FlatViewDrop(float* vieworg, const float* viewangles)
     const glm::vec3 nudge = qvr::flatplay::camShiftWorld(qvr::geom::vec(viewangles));
     vieworg[0] += nudge.x;
     vieworg[1] += nudge.y;
-    vieworg[2] += nudge.z - qvr::flatplay::crouchDrop();
+    // (deskcam: the body's own standing eyes, eyeLift, before the crouch's drop from them)
+    vieworg[2] += nudge.z + qvr::flatplay::eyeLift() - qvr::flatplay::crouchDrop();
     qvr::flatplay::traceCrouch(vieworg[2]);
     qvr::flatplay::traceViewOrg = {vieworg[0], vieworg[1], vieworg[2]};
 }

@@ -1705,7 +1705,11 @@ za::Vector<Item> pageDebugReports()
         command("Splitscreen: Feet on the Floor", "vr_feet_floor")
             .help("vr_feet_floor: this seat's drawn feet over the floor under them, in units (below 0: sunk in it): your own "
                   "body's lowest foot vertex and every other player's body's soles. A flat-screen body stands on its box's "
-                  "floor (flatfeet)."),
+                  "floor (flatfeet), and this seat's view, posed head and body eye height over its box's feet (deskcam)."),
+        command("Flatscreen: Eye Height Test", "vr_flat_eye_test")
+            .help("vr_flat_eye_test (Misc/quakevr/flat_eye_test.sh): standing still in a flat-screen game, the view and the "
+                  "posed head at the body's own eye height over the box's feet (vr_flat_eye_from_body 1), the lower foot "
+                  "on the floor. \"flat_eye_test: N passed, M failed\"."),
         command("Splitscreen: Feet Test", "vr_flat_feet_test; deathmatch 0; coop 1; maxplayers 4; map vrtesthall")
             .help("vr_flat_feet_test (Misc/quakevr/flat_feet_test.sh): a coop game on vrtesthall, flatscreen; a mock pad "
                   "joins seat 2: each seat's own feet and its copy of the other's, standing, crouched and walking within "
@@ -1741,6 +1745,13 @@ za::Vector<Item> pageDebugReports()
         toggle("Network: Lockstep Move Log", vr_mp_lockstep_movelog)
             .help("vr_mp_lockstep_movelog: a lockstep server prints every move it runs, each value as the world gets it "
                   "(\"mp_movelog:\" lines): the harness compares two runs' moves, the lockstep's inputs."),
+        command("Network: Trace a Player's Legs", "vr_mp_legtrace 0 2")
+            .help("vr_mp_legtrace <ent> <seconds> (mpbodysync): each frame, a player's ankles off his pelvis as posed here "
+                  "(0: your own body; another player's entity: your copy of him) and his body action, then each ankle's "
+                  "peak (\"mp_legs:\" lines; mp_test.py bodysync)."),
+        toggle("Network: Body Actions Unsent", vr_mp_test_noaction)
+            .help("vr_mp_test_noaction: your moves send no body action (kick, stomp, leg sweep, wall kick): the other "
+                  "players see your body stand still through them (mp_test.py bodysync's red check)."),
         command("Network: Held Weapons", "vr_mp_drawn")
             .help("vr_mp_drawn: each hand's held weapon as this client draws it (its hotspots, the two-handed hold, a weapon "
                   "carried off its handle) and, hosting, as the server places each player's from what his client sent."),
@@ -1888,6 +1899,11 @@ za::Vector<Item> pageDebugReports()
         command("Player Markers Report", "vr_coop_markers_report")
             .help("vr_coop_markers_report: each view's player markers as last drawn (seen, behind a wall, or an edge "
                   "arrow; where on screen; the distance) and the places the server sent (QVR_SVC_PLAYERPOS)."),
+        cycle("Player Markers: Say Scheme",
+              vr_coop_markers_scheme,
+              {{0.f, "Real"}, {1.f, "Headset"}, {2.f, "Keyboard+Mouse"}, {3.f, "Gamepad"}})
+            .help("vr_coop_markers_scheme: the control scheme this game's players tell the server (the icon by their "
+                  "name on the other players' markers, nameicons): Real is the one each plays with now."),
         slider("Network: Voice Budget", vr_net_voice_bytes, 0.f, 16000.f, 500.f, "%.0f B/s")
             .help("vr_net_voice_bytes: hosting, each player's voice chat bytes a second at most (at most half his rate cap); "
                   "frames waiting over 0.3 s are dropped. 0: no voice relayed."),

@@ -68,6 +68,17 @@ extern cvar_t language;
 static qboolean windowhasfocus = true;	//just in case sdl fails to tell us... -- seat-shared: the window's
 static textmode_t textmode = TEXTMODE_OFF;	// QVR: seat-shared: the window's text input (the console and menus': one, phase 9)
 static keydevice_t lastactivetype = KD_NONE;	// QVR: seat-shared: the menus' button glyphs (one menu, phase 9)
+// QVR BEGIN: nameicons: each seat's own last device (a pad's use in the pad's seat; the keyboard's and the mouse's in the
+// desk seat), for its control scheme (IN_SeatUsesGamepad: the player markers' icons, vr/vr_playerscheme.cpp)
+static keydevice_t seatlastactive[MAX_SPLITSEATS];	// QVR: seat-shared: by seat
+
+static void IN_NoteActive (keydevice_t type, int seat)
+{
+	lastactivetype = type;
+	if (seat >= 0 && seat < MAX_SPLITSEATS)
+		seatlastactive[seat] = type;
+}
+// QVR END
 
 static cvar_t in_debugkeys = {"in_debugkeys", "0", CVAR_NONE};
 
@@ -772,6 +783,18 @@ int IN_GamepadLastUsed (void)
 	// QVR END
 }
 
+// QVR BEGIN: nameicons: nonzero when seat plays on a gamepad: a pad's seat (no keyboard drives it), or the desk seat
+// (the keyboard player's) when its own pad was the device it last used (vr/vr_playerscheme.cpp: his marker's icon)
+int IN_SeatUsesGamepad (int seat)
+{
+	if (seat < 0 || seat >= MAX_SPLITSEATS)
+		return 0;
+	if (seat != CL_SeatDesk ())
+		return 1;
+	return IN_SeatPad (seat) != NULL && seatlastactive[seat] == KD_GAMEPAD;
+}
+// QVR END
+
 void IN_UseNextGamepad (int dir, qboolean allow_disable)
 {
 	int i, j, numiter, numdev;
@@ -1024,6 +1047,8 @@ void IN_MouseMotion(int dx, int dy)
 		return;
 	mouse->mouse_dx += dx;
 	mouse->mouse_dy += dy;
+	if (abs (dx) + abs (dy) >= 2) // nameicons: a mouse look counts as the desk seat's mouse in use (not a menu's glyphs')
+		seatlastactive[CLAMP (0, CL_SeatDesk (), MAX_SPLITSEATS - 1)] = KD_MOUSE;
 	// QVR END
 }
 
@@ -1183,14 +1208,14 @@ static void IN_JoyKeyEvent(qboolean wasdown, qboolean isdown, int key, double *t
 			if (currenttime >= *timer)
 			{
 				*timer = currenttime + 1.0 / repeatrate;
-				lastactivetype = KD_GAMEPAD;
+				IN_NoteActive (KD_GAMEPAD, CL_SeatIndex ()); // QVR: nameicons: (and the pad's seat's: the current one)
 				IN_PadKeyEvent(key, true); // QVR: padflat: through the menus' gamepad cursor
 			}
 		}
 		else
 		{
 			*timer = 0;
-			lastactivetype = KD_GAMEPAD;
+			IN_NoteActive (KD_GAMEPAD, CL_SeatIndex ()); // QVR: nameicons: (and the pad's seat's: the current one)
 			IN_PadKeyEvent(key, false); // QVR: padflat: through the menus' gamepad cursor
 		}
 	}
@@ -1199,7 +1224,7 @@ static void IN_JoyKeyEvent(qboolean wasdown, qboolean isdown, int key, double *t
 		if (isdown)
 		{
 			*timer = currenttime + repeatdelay;
-			lastactivetype = KD_GAMEPAD;
+			IN_NoteActive (KD_GAMEPAD, CL_SeatIndex ()); // QVR: nameicons: (and the pad's seat's: the current one)
 			IN_PadKeyEvent(key, true); // QVR: padflat: through the menus' gamepad cursor
 		}
 	}
@@ -1269,7 +1294,7 @@ static void IN_PadEmit (joypad_t *pad, const joybuttonstate_t *newbuttons, const
 	{
 		// QVR: the left stick moved the menu's gamepad cursor (padflat; the d-pad still steps the rows)
 		if (IN_AxisMagnitude (IN_GetMoveAxis (newaxisstate)) > joy_deadzone_move.value)
-			lastactivetype = KD_GAMEPAD;
+			IN_NoteActive (KD_GAMEPAD, CL_SeatIndex ()); // QVR: nameicons: (and the pad's seat's: the current one)
 	}
 	else if (Key_SeatDest () != key_game) // QVR: split21: the seat's destination
 	{
@@ -1282,11 +1307,11 @@ static void IN_PadEmit (joypad_t *pad, const joybuttonstate_t *newbuttons, const
 		IN_JoyKeyEvent(old_move.y >  stickthreshold, new_move.y >  stickthreshold, K_DOWNARROW,		&pad->emulatedkeytimer[3]);
 		// QVR END
 	}
-	else if (lastactivetype != KD_GAMEPAD)
+	else if (lastactivetype != KD_GAMEPAD || seatlastactive[CLAMP (0, CL_SeatIndex (), MAX_SPLITSEATS - 1)] != KD_GAMEPAD) // QVR: nameicons: (the pad's seat's own too)
 	{
 		if (IN_AxisMagnitude (IN_GetLookAxis (newaxisstate)) > joy_deadzone_look.value || // QVR: splitscreen: the pad's
 			IN_AxisMagnitude (IN_GetMoveAxis (newaxisstate)) > joy_deadzone_move.value)
-			lastactivetype = KD_GAMEPAD;
+			IN_NoteActive (KD_GAMEPAD, CL_SeatIndex ()); // QVR: nameicons: (and the pad's seat's: the current one)
 	}
 
 	// QVR BEGIN: splitscreen: the triggers' keys and the kept state (moved up); IN_PadPoll, the rest of IN_Commands for any pad
@@ -2126,7 +2151,7 @@ void IN_SendKeyEvents (void)
 			}
 			break;
 		case SDL_TEXTINPUT:
-			lastactivetype = KD_KEYBOARD;
+			IN_NoteActive (KD_KEYBOARD, CL_SeatDesk ()); // QVR: nameicons: (and the desk seat's)
 
 			if (in_debugkeys.value)
 				IN_DebugTextEvent(&event);
@@ -2145,7 +2170,7 @@ void IN_SendKeyEvents (void)
 		case SDL_KEYUP:
 			down = (event.key.state == SDL_PRESSED);
 
-			lastactivetype = KD_KEYBOARD;
+			IN_NoteActive (KD_KEYBOARD, CL_SeatDesk ()); // QVR: nameicons: (and the desk seat's)
 
 			if (in_debugkeys.value)
 				IN_DebugKeyEvent(&event);
@@ -2167,7 +2192,7 @@ void IN_SendKeyEvents (void)
 							event.button.button);
 				break;
 			}
-			lastactivetype = KD_MOUSE;
+			IN_NoteActive (KD_MOUSE, CL_SeatDesk ()); // QVR: nameicons: (and the desk seat's)
 			if (key_dest == key_menu && VR_MenuSeat () == CL_SeatDesk ()) // QVR: (splitopts; mixedseats: the desk seat's menu)
 				M_Mousemove (event.button.x, event.button.y);
 			else if (key_dest == key_console)
@@ -2176,7 +2201,7 @@ void IN_SendKeyEvents (void)
 			break;
 
 		case SDL_MOUSEWHEEL:
-			lastactivetype = KD_MOUSE;
+			IN_NoteActive (KD_MOUSE, CL_SeatDesk ()); // QVR: nameicons: (and the desk seat's)
 			if (event.wheel.y > 0)
 			{
 				Key_Event(K_MWHEELUP, true);

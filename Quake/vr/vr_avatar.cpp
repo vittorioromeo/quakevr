@@ -489,15 +489,22 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
     const Bind& bd = bind();
     b.m2w          = detail::metresToUnits() * (scale > 0.f ? scale : detail::bodyScale());
     b.floorZ       = s.head.z - s.headHeight * detail::metresToUnits();
-    // flatfeet (his feedback 2026-11-29: "in flatscreen mode it seems like the players' feet penetrate the floor a little
-    // bit, this is noticeable in splitscreen"): a flat-screen body's head stands at Quake's view height over its box's feet
-    // (46 units), not at its body height (vr_flat_body_height: 1.55 m at vr_world_scale 1.2 is 48.8 units), so the floor
-    // the head's height gives was 2.8 units under the box's: the feet sank. Its floor is raised to the box's (the legs fitted
-    // that much shorter: legFit, the trunk where it was), and its feet stand on its box's floor (footFloorZ: the local body's
-    // floorZ also rides the view's bob and a step's easing with the drawn body; the feet do not).
-    const bool flatBody = posingOther() ? subject->flat : localFlat();
+    // flatfeet (his feedback 2026-11-29: "in flatscreen mode it seems like the players' feet penetrate the floor a
+    // little bit, this is noticeable in splitscreen"): a flat-screen body's head stands at Quake's view height over its
+    // box's feet (46 units), not at its body height (vr_flat_body_height: 1.55 m at vr_world_scale 1.2 is 48.8 units),
+    // so the floor the head's height gives was 2.8 units under the box's: the feet sank. Its floor is raised to the
+    // box's (the legs fitted that much shorter: legFit, the trunk where it was), and its feet stand on its box's floor
+    // (footFloorZ: the local body's floorZ also rides the view's bob and a step's easing with the drawn body; the feet
+    // do not). deskcam (his words 2026-12-01: "Let's try lifting the camera and un-shortening the legs"): with vr_flat_eye_from_body
+    // on (the default) a flat body's head stands at its own eye height over its box's feet (flatplay::bodyEyeLift over
+    // Quake's 46: his client lifts his view, his posed head and the head his moves send, so another's copy comes lifted
+    // too), the floor its head gives is its box's already: nothing raised, the legs full length. (Another's lift is
+    // taken as this client's setting gives it: the same in one process, splitscreen and the desk seat.)
+    const bool  flatBody  = posingOther() ? subject->flat : localFlat();
+    const float m2uFloor  = detail::metresToUnits();
     const float floorLift = flatBody && s.standingHeight > 0.f
-                                ? za::clamp(s.standingHeight * detail::metresToUnits() - (DEFAULT_VIEWHEIGHT + flatBoxFeet),
+                                ? za::clamp(s.standingHeight * m2uFloor - (DEFAULT_VIEWHEIGHT + flatBoxFeet) -
+                                                flatplay::bodyEyeLift(s.standingHeight, m2uFloor),
                                             -flatLiftMost,
                                             flatLiftMost)
                                 : 0.f;
@@ -856,9 +863,10 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
             bone->rot = b.lieRoll * bone->rot;
         }
     }
-    // The front kick's lean back (flat-screen play, vr_flatkick.cpp; his own body only): the trunk about the neck's top
-    // as the pitch's, so the head stays at the eyes and the hips come forward under the kick.
-    if (crouchPose && !posingOther())
+    // The front kick's lean back (flat-screen play, vr_flatkick.cpp; every body's, from its player's body action:
+    // flatanimsync): the trunk about the neck's top as the pitch's, so the head stays at the eyes and the hips come
+    // forward under the kick.
+    if (crouchPose)
     {
         // (stomp3: a stomp's twist to the left about the up axis, on top.)
         if (const float lean = flatkick::torsoLean(), twist = flatkick::torsoTwist(); lean != 0.f || twist != 0.f)
@@ -2686,6 +2694,7 @@ glm::vec3 pose(const hands::State& sIn, qmodel_t* model, const entity_t* ent, co
             k.shoulder[hand] = b.bones[clav + 1].pos;
             k.elbow[hand]    = b.bones[clav + 2].pos;
             k.wrist[hand]    = b.bones[clav + 3].pos;
+            k.handAxis[hand] = b.bones[clav + 3].rot[0];
             k.hip[side]      = b.bones[side == 0 ? ThighL : ThighR].pos;
             k.knee[side]     = b.bones[side == 0 ? CalfL : CalfR].pos;
             const Bone& foot = b.bones[side == 0 ? FootL : FootR];
@@ -2847,9 +2856,13 @@ glm::vec3 poseOther(int                 player,
         o = Other{}; // (out of sight a while, or another player in the slot: his feet placed afresh)
     }
     swapOther(o);
-    subject                = &who;
+    subject = &who;
+    // (flatanimsync: his body action posed by the actions' own code, from his avatar: what they read of a body his)
+    const bodyaction::Actor actor{who.action, s.headAngles[YAW], who.onGround, s.playerOrigin, who.player};
+    bodyaction::setPosingOther(&actor);
     const glm::vec3 origin = pose(s, model, ent, handPoses, true); // (seen from outside: always with legs)
-    subject                = nullptr;
+    bodyaction::setPosingOther(nullptr);
+    subject = nullptr;
     swapOther(o);
     o.frame   = host_framecount;
     o.posedAt = realtime;

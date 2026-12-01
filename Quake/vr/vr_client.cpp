@@ -15,6 +15,7 @@
 #include "vr_mapcheck.hpp"
 #include "vr_clientprefs.hpp"
 #include "vr_playercolour.hpp"
+#include "vr_playerscheme.hpp"
 #include "vr_moveguard.hpp"
 #include "vr_arenaxray.hpp"
 #include "vr_attach.hpp"
@@ -666,6 +667,8 @@ void poseMove(VrMove& move)
         move.body.headHeight     = hs.headHeight;
         move.body.standingHeight = hs.standingHeight;
         move.body.leanHold       = hs.leanHold;
+        // (flatanimsync: his kick, stomp, sweep, wall kick; mpbodysync's red check: none sent under vr_mp_test_noaction)
+        move.body.action = vr_mp_test_noaction.value != 0.f ? bodyaction::State{} : bodyaction::local();
         view::netHolsters(move.holsters); // (and his holsters: B6b)
         flashlight::netLamp(move.lamp);   // (and his torch: wpnsync)
         view::netGear(move.gear);         // (and his worn gear: syncfix)
@@ -1354,6 +1357,7 @@ extern "C" void VR_WriteMoveExtras(sizebuf_t* buf, int forward, int side, int up
         mpavatar::sendCalibration(); // (multiplayer: this player's calibration, when it changed; reliable)
         clientprefs::send();         // (and his per-player preferences)
         playercolour::send();        // (and his hue, his colours made from it: splitmenu2)
+        playerscheme::send();        // (and his control scheme, for his marker's icon: nameicons)
     }
 }
 

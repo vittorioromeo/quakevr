@@ -51,12 +51,15 @@
 #include "vr_box3d.hpp"
 #include "vr_geom.hpp"
 #include "vr_mpavatar.hpp"
+#include "vr_avatar.hpp"
+#include "vr_bodyaction.hpp"
 #include "vr_netmove.hpp"
 #include "vr_predict.hpp"
 #include "vr_netsnap.hpp"
 #include "vr_progs.hpp"
 #include "vr_clientprefs.hpp"
 #include "vr_playercolour.hpp"
+#include "vr_playerscheme.hpp"
 #include "vr_moveguard.hpp"
 #include "vr_nethud.hpp"
 #include "vr_serverbrowser.hpp"
@@ -150,6 +153,25 @@ struct Trace
 };
 // seat-shared: the MP tests' own
 Trace trace;
+
+// vr_mp_legtrace <ent> <seconds> (mpbodysync; Debug > Reports > Network: Trace a Player's Legs): each frame for that
+// many seconds of this client's game time, a player's body as posed here -- this client's own (his entity, or 0) or
+// another player's copy -- its ankles off its pelvis and his body action (kind, time into it) as this client has it
+// ("mp_legs:"), then "mp_legs: done" with each ankle's farthest from where it was at the start (the peak). mp_test.py
+// bodysync compares a kicker's own trace with another client's trace of his copy.
+struct LegTrace
+{
+    int       ent{0};
+    double    until{-1.0};
+    double    lastTime{-1.0};
+    int       n{0};
+    int       kinds{0}; // the body actions seen (1 << kind)
+    bool      restSet{false};
+    glm::vec3 rest[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    float     most[2]{0.f, 0.f};
+};
+// seat-shared: the MP tests' own
+LegTrace legTrace;
 
 // vr_mp_near's sounds: the last ones started on this game (S_StartSoundPitch, sound on), whoever started them.
 struct HeardSound
@@ -448,6 +470,89 @@ void traceFrame()
     {
         Con_Printf("mp_trace: done\n");
     }
+}
+
+void legTraceDone()
+{
+    Con_Printf("mp_legs: done ent=%d n=%d most=%.2f %.2f kinds=%d\n",
+               legTrace.ent,
+               legTrace.n,
+               static_cast<double>(legTrace.most[0]),
+               static_cast<double>(legTrace.most[1]),
+               legTrace.kinds);
+    legTrace.until = -1.0;
+}
+
+void legTrace_f()
+{
+    if (Cmd_Argc() < 3)
+    {
+        Con_Printf(
+            "vr_mp_legtrace <player entity, 0 you> <seconds>: each frame, his ankles off his pelvis as posed here and "
+            "his body action\n");
+        return;
+    }
+    const int ent  = Q_atoi(Cmd_Argv(1));
+    legTrace       = LegTrace{};
+    legTrace.ent   = ent > 0 ? ent : cl.viewentity;
+    legTrace.until = cl.time + q_max(Q_atof(Cmd_Argv(2)), 0.f);
+    if (cls.signon != SIGNONS)
+    {
+        Con_Printf("mp_legs: not connected\n");
+        legTraceDone();
+    }
+}
+
+void legTraceFrame()
+{
+    if (legTrace.until < 0.0)
+    {
+        return;
+    }
+    if (cls.signon != SIGNONS || cl.time >= legTrace.until)
+    {
+        legTraceDone();
+        return;
+    }
+    if (cl.time == legTrace.lastTime)
+    {
+        return; // (no time passed: one sample a game frame)
+    }
+    const bool            own = legTrace.ent == cl.viewentity;
+    qvr::avatar::Skeleton k;
+    if (own ? !qvr::avatar::skeleton(k) : !qvr::mpavatar::drawnSkeleton(legTrace.ent, k))
+    {
+        return; // (not posed this frame)
+    }
+    legTrace.lastTime              = cl.time;
+    const qvr::bodyaction::State a = own ? qvr::bodyaction::local() : qvr::mpavatar::heardActionOf(legTrace.ent);
+    const glm::vec3              at[2]{k.ankle[0] - k.pelvis, k.ankle[1] - k.pelvis};
+    for (int side = 0; side < 2; side++)
+    {
+        if (legTrace.restSet)
+        {
+            legTrace.most[side] = q_max(legTrace.most[side], glm::distance(at[side], legTrace.rest[side]));
+        }
+        else
+        {
+            legTrace.rest[side] = at[side];
+        }
+    }
+    legTrace.restSet = true;
+    legTrace.kinds |= 1 << (a.kind & 7);
+    legTrace.n++;
+    Con_Printf("mp_legs: ent=%d ct=%.4f k=%d fl=%d s=%.3f l=%.2f %.2f %.2f r=%.2f %.2f %.2f\n",
+               legTrace.ent,
+               cl.time,
+               a.kind,
+               a.flags,
+               static_cast<double>(a.since),
+               static_cast<double>(at[0].x),
+               static_cast<double>(at[0].y),
+               static_cast<double>(at[0].z),
+               static_cast<double>(at[1].x),
+               static_cast<double>(at[1].y),
+               static_cast<double>(at[1].z));
 }
 
 void status_f()
@@ -1041,6 +1146,7 @@ extern "C" void VR_MpTestInit(void)
     Cmd_AddCommand("vr_mp_status", status_f);
     Cmd_AddCommand("vr_mp_world", world_f); // (B15)
     Cmd_AddCommand("vr_mp_trace", trace_f);
+    Cmd_AddCommand("vr_mp_legtrace", legTrace_f); // (mpbodysync)
     Cmd_AddCommand("vr_mp_lockstep_status", lockstepStatus_f);
     Cmd_AddCommand("vr_mp_near", near_f); // (the sync audit, 2026-11-21)
     qvr::netmove::init();                 // vr_netmove_selftest
@@ -1051,6 +1157,7 @@ extern "C" void VR_MpTestInit(void)
     qvr::mpavatar::init();     // vr_mp_avatars
     qvr::clientprefs::init();  // vr_mp_prefs, the "vr_prefs" client command
     qvr::playercolour::init(); // the "vr_hue" client command (splitmenu2)
+    qvr::playerscheme::init(); // the "vr_scheme" client command (nameicons)
     qvr::moveguard::init();    // vr_moveguard_selftest
     qvr::browser::init();      // (B13) vr_mp_browse, vr_mp_favourite
     qvr::nethud::init();       // (B13) vr_net_hud_report
@@ -1087,5 +1194,6 @@ extern "C" void VR_MpTestFrame(void)
     {
         watchFrame();
         traceFrame();
+        legTraceFrame();
     }
 }

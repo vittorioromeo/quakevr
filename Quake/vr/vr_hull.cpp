@@ -3683,6 +3683,16 @@ float crouchTopNum(int num)
     return proneNow[num] && sv.worldmodel ? proneHeight(sv.worldmodel) : crouchBox[num];
 }
 
+// The local player's client number on this server (1 .. svs.maxclients) as the client-side code asks after him: the
+// current seat's own (progs::hostSlot: its loopback's slot), so a desk seat beside the headset (mixed seats,
+// SPLITSCREEN.md section 44) or a splitscreen seat 2-4 reads its own box, not seat 1's (flatseatleak: seat 1's jump
+// dropped the desk player's view by its crouched box). 1, as ever, when no seat's client is found (a dedicated server).
+[[nodiscard]] int localNum()
+{
+    const int slot = progs::hostSlot();
+    return slot >= 0 && slot + 1 < crouchSlots ? slot + 1 : 1;
+}
+
 // The client's crouched box's height (0: standing).
 float crouchTop(const edict_t* ent)
 {
@@ -6284,7 +6294,7 @@ bool clipPortal(const edict_t* ent,
 
 int playerBoxFits(qmodel_t* world, const glm::vec3& start, const glm::vec3& end)
 {
-    const float crouch = crouchTopNum(1); // (the local player: the client's lean)
+    const float crouch = crouchTopNum(localNum()); // (the local player: the client's lean; the current seat's)
     if ((vr_hull_width.value <= 0.f && crouch <= 0.f) || !world || world != sv.worldmodel || !sv.active)
     {
         return -1;
@@ -6543,11 +6553,12 @@ LocalHold localHold()
     {
         return out;
     }
-    out.kind    = holdKind[1];
-    out.hidden  = holdHidden[1];
-    out.eye     = holdEye[1];
-    out.ceiling = holdCeiling[1];
-    out.top     = crouchTopNum(1);
+    const int n = localNum();
+    out.kind    = holdKind[n];
+    out.hidden  = holdHidden[n];
+    out.eye     = holdEye[n];
+    out.ceiling = holdCeiling[n];
+    out.top     = crouchTopNum(n);
     return out;
 }
 
@@ -6579,24 +6590,25 @@ int localProne()
     {
         return -1;
     }
-    return proneOn() && proneNow[1] ? 1 : 0;
+    return proneOn() && proneNow[localNum()] ? 1 : 0;
 }
 
 bool localRiseFits()
 {
-    if (!sv.active || !sv.worldmodel || svs.maxclients < 1 || !proneNow[1])
+    const int n = localNum();
+    if (!sv.active || !sv.worldmodel || svs.maxclients < 1 || !proneNow[n])
     {
         return true;
     }
     progs::ServerVm vm; // (asked from the client's frame: no VM is current)
-    edict_t*        ent = progs::playerEdict();
+    edict_t*        ent = svs.clients[n - 1].edict;
     if (!ent || ent->free)
     {
         return true;
     }
     float levels[maxCrouchLevels];
     crouchLevels(sv.worldmodel, levels);
-    return boxFitsAt(ent, 1, levels[0]);
+    return boxFitsAt(ent, n, levels[0]);
 }
 
 bool isFlat(const edict_t* ent)
@@ -6616,13 +6628,14 @@ float localEyeCap()
     // (Nothing while his crouch key holds him down: that box is the lowest one over his own lowered eyes, chosen by
     // them, so it is no ceiling to them -- capped by it, the view was dragged down a box at a time, 7 units a frame.
     // Only a box the world keeps him in after he lets go caps the view's rise.)
-    if (!sv.active || !sv.worldmodel || crouchFlatHeld[1] || crouchFlatProne[1])
+    const int n = localNum();
+    if (!sv.active || !sv.worldmodel || crouchFlatHeld[n] || crouchFlatProne[n])
     {
         return -1.f;
     }
-    const float top = crouchTopNum(1); // (the local player, as playerBoxFits asks)
+    const float top = crouchTopNum(n); // (the local player, as playerBoxFits asks)
     // (Lying down, the lying box is lower than the crouch's headroom: Quake's near plane under its top, 4.)
-    const float headroom = proneNow[1] ? flatProneHeadroom : flatEyeHeadroom;
+    const float headroom = proneNow[n] ? flatProneHeadroom : flatEyeHeadroom;
     return top > 0.f ? za::max(0.f, top - headroom) : -1.f;
 }
 

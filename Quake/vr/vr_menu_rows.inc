@@ -11043,6 +11043,12 @@ QVR_CYCLE(vr_coop_markers_hidden,
           "as for a player out of view.",
           {1.f, "Dimmed Marker"},
           {0.f, "Edge Arrow"})
+QVR_CYCLE(vr_coop_markers_icons,
+          "Control Scheme Icons",
+          "A small icon by each player's name on his marker: a headset for a VR player, a keyboard and mouse, or a "
+          "gamepad, as he plays now.",
+          {1.f, "On"},
+          {0.f, "Off"})
 
 // vr_menu_settings.inc: pageVrsSound
 QVR_SLIDER_BYNAME(volume, "Volume", 0.f, 1.f, 0.05f, "%.2f", noExt, "The game's sounds.")
@@ -15619,6 +15625,11 @@ QVR_SLIDER(vr_flat_body_height,
            noExt,
            "Playing on the desktop screen: the body's eye height. The body, its poses and the weapons you hold are sized to "
            "it; the headset's Height (VR Settings) is for VR only (vr_flat_body_height).")
+QVR_TOGGLE(vr_flat_eye_from_body,
+           "Eyes At Body Height",
+           "Playing on the desktop screen: on, you see from the body's own eye height (Body Height), its legs full "
+           "length; off, from Quake's fixed view height, a little lower, the body's legs shortened to fit "
+           "(vr_flat_eye_from_body).")
 QVR_SLIDER(vr_flat_mantle_grunt_delay,
            "Mantle Grunt Delay",
            0.f,
