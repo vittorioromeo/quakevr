@@ -2709,9 +2709,10 @@ constexpr float flatStrungHeight = 110.f; // (ropes7) units over the floor: the 
 constexpr float altApartMean = 6.f; // (ropeclimb2) units: climbing, the drawn palms' heights apart on average at least
 constexpr float altSwapRise = 40.f; // (ropeclimb2) units: climbing, the higher hand changes at least once in this much rise
 constexpr float flatPoleHeight = 85.f;    // (ropes8a) a level pole's (as high as the strung rope settles: no sag)
-// (ropeclimb3) `pose`: in his eyes, then from his front right and from behind on his left, over the eyes looking up.
-constexpr const char* flatPoseShots = "screenshot\nvr_flat_orbit -60 32 -14 -5\nwait\nwait\nscreenshot\n"
-                                      "vr_flat_orbit 215 32 -14 -5\nwait\nwait\nscreenshot\nvr_flat_orbit\n";
+// (ropeclimb3) `pose`: in his eyes, then from his front right and from behind on his left, a little over the eyes
+// looking down at the hands and arms (the hands over his head are in the frame, the body under them).
+constexpr const char* flatPoseShots = "screenshot\nvr_flat_orbit -55 52 -4 12\nwait\nwait\nscreenshot\n"
+                                      "vr_flat_orbit 205 52 -4 12\nwait\nwait\nscreenshot\nvr_flat_orbit\n";
 
 // (flatfb1124b, his flat note 2026-11-24: "the arms/IK jitter visually" sliding down) A frame of a slide: each drawn hand's
 // palm and elbow from the drawn body (the player's entity as drawn: its origin), against last frame's (a hand locked on

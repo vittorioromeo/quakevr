@@ -4872,7 +4872,7 @@ int flatRopeFrame(edict_t* ent, Climber& c, const VrMove& move, double time)
     const float shoulderUp = ladderShoulder(ent, move).z - origin.z;
     const float speed = c.phase == Phase::Slipping ? pmove::hangSlipSink
                         : slide                    ? za::clamp(vr_flat_rope_slide_speed.value, 20.f, 800.f)
-                                                   : za::clamp(vr_flat_ladder_speed.value, 20.f, 400.f);
+                                                   : za::clamp(vr_flat_rope_climb_speed.value, 20.f, 400.f); // (ropeclimb3b)
     const float yaw = glm::radians(move.headAngles.y);
     const glm::vec3 fwd{za::cos(yaw), za::sin(yaw), 0.f};
     const glm::vec3 low = holdNow(c.grips[lo]), high = holdNow(c.grips[hi]);
