@@ -58,6 +58,7 @@ constexpr int weapon_bloody_ssg = 3657;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
 
@@ -499,7 +500,7 @@ void MG3_SuperAxe_SpawnAhead (Ent p, float xDist)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_SuperAxe_SpawnAhead);
-	int e, oldself;
+	int e;
 	glm::vec3 fwd, v0, v1;
 	// makevectors(p.v_angle);
 	bi::makevectors (E(p)->v_angle);
@@ -510,9 +511,8 @@ void MG3_SuperAxe_SpawnAhead (Ent p, float xDist)
 	// entity e = spawn();
 	e = bi::spawn ().ofs ();
 	// entity oldself = self;
-	oldself = G->self.ofs ();
 	// self = e;
-	G->self = Ent (e);
+	const SelfScope selfScope{Ent (e)};
 	// setorigin(e, p.origin + normalize(fwd) * xDist);
 	v0 = E(p)->origin;
 	v1 = qbi::normalize(fwd) * xDist;
@@ -520,7 +520,6 @@ void MG3_SuperAxe_SpawnAhead (Ent p, float xDist)
 	// weapon_superaxe();
 	qc::weapon_superaxe();
 	// self = oldself;
-	G->self = Ent (oldself);
 	// };
 }
 

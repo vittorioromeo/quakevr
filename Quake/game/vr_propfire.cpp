@@ -38,6 +38,7 @@ constexpr int VR_PropFire_Frame = 3782;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 
 // embedghost (his VR notes vrtesthall_2026-11-30_17-36-25, 17-43-51): the hand's own drawn model while a stuck gun's frame
 // runs on it (Begin to End), per hand (0 off, 1 main). Whatever runs there may set the hand's model from the weapon it then
@@ -619,7 +620,7 @@ void VR_PropFire_HudFrame (Ent p)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PropFire_HudFrame);
 	float bits, ternary, ternary_77504;
-	int o, m, oldSelf;
+	int o, m;
 	// entity o = VR_PropFire_Held(p, cVR_OffHand);
 	o = qc::VR_PropFire_Held(p, G->cVR_OffHand).ofs ();
 	// entity m = VR_PropFire_Held(p, cVR_MainHand);
@@ -651,9 +652,8 @@ void VR_PropFire_HudFrame (Ent p)
 	// p.vr_pfire_hud = bits;
 	p.set (&qfields::vr_pfire_hud, bits);
 	// entity oldSelf = self;
-	oldSelf = G->self.ofs ();
 	// self = p;
-	G->self = p;
+	const SelfScope selfScope (p);
 	// self.currentammo = VRGetCurrentAmmo(cVR_MainHand);
 	F(OFS_RETURN) = qc::VRGetCurrentAmmo(G->TRUE_);
 	game::self ().set (&qfields::currentammo, F(OFS_RETURN));
@@ -663,7 +663,6 @@ void VR_PropFire_HudFrame (Ent p)
 	// updateAmmoCounters();
 	qc::updateAmmoCounters();
 	// self = oldSelf;
-	G->self = Ent (oldSelf);
 	// };
 }
 

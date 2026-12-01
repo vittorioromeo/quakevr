@@ -83,6 +83,7 @@ constexpr int VR_AGR_GunAxe = 20489;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -1580,7 +1581,7 @@ void VR_AGR_Resolve (Ent g_)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGR_Resolve);
 	float ternary, want, want2, flags;
-	int oldself, inst, ternary_77506, ternary_77507, ternary_77508, t0;
+	int inst, ternary_77506, ternary_77507, ternary_77508, t0;
 	// g.vr_agr_pending = 0;
 	g_.set (&qfields::vr_agr_pending, 0.0f);
 	// VR_AGR_Pick(g.vr_ag_kind, g.vr_agr_seed);
@@ -1601,9 +1602,8 @@ void VR_AGR_Resolve (Ent g_)
 		return;
 	}
 	// entity oldself = self;
-	oldself = G->self.ofs ();
 	// self = g;
-	G->self = g_;
+	const SelfScope selfScope (g_);
 	// VR_AGR_Unmake(self.vr_ag_prop);
 	qc::VR_AGR_Unmake(Ent (QI(E(G->self)->vr_ag_prop.bits ())));
 	// VR_AGR_Unmake(self.vr_ag_prop2);
@@ -1684,7 +1684,6 @@ void VR_AGR_Resolve (Ent g_)
 	}
 	qc::VR_AG_Log(Str (QI(bi::sprintf (QSTRS(72187, "replacement rolled: %s%s%s"), ternary_77506, ternary_77507, ternary_77508).bits ())));
 	// self = oldself;
-	G->self = Ent (oldself);
 	// };
 }
 

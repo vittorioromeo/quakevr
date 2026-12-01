@@ -49,6 +49,7 @@ constexpr int VR_AGBY_LoopFrame = 20965;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -227,7 +228,7 @@ void VR_AGBY_Frame ()
 	float t2 = F(77514); // (read before written on a path: the VM's slot)
 	float t4 = F(77516); // (read before written on a path: the VM's slot)
 	float ternary, dmg, t0, t3, t6, t8, t9, t10, t12, t13;
-	int p, g_, a, b, c, os1, os, w, c5, os5, r6, t5;
+	int p, g_, a, b, c, w, c5, r6, t5;
 	glm::vec3 v0;
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player.ofs ();
@@ -388,15 +389,15 @@ void VR_AGBY_Frame ()
 		t0 = !qc::VR_AxeStick_IsStuck(E(g_)->vr_ag_prop);
 		qc::VR_AGT_Check(QSTRS(72890, "agbayonet: ... never stuck in you (nothing of its stuck to y..."), t0);
 		// entity os1 = self;
-		os1 = G->self.ofs ();
 		// self = p;
-		G->self = Ent (p);
-		// VRGiveEntWeapon(p, cVR_MainHand, WID_CROWBAR, 0, 0); // (the meleerules test's guard: the crowbar across)
-		qc::VRGiveEntWeapon(Ent (p), G->TRUE_, 17.0f, 0.0f, 0.0f);
-		// W_SetCurrentAmmo();
-		qc::W_SetCurrentAmmo();
-		// self = os1;
-		G->self = Ent (os1);
+		{
+			const SelfScope selfScope{Ent (p)};
+			// VRGiveEntWeapon(p, cVR_MainHand, WID_CROWBAR, 0, 0); // (the meleerules test's guard: the crowbar across)
+			qc::VRGiveEntWeapon(Ent (p), G->TRUE_, 17.0f, 0.0f, 0.0f);
+			// W_SetCurrentAmmo();
+			qc::W_SetCurrentAmmo();
+			// self = os1;
+		}
 		// localcmd("vr_mock_hand off -0.35 0.85 0 0 0 0\nvr_mock_hand main 0.15 1.35 -0.35 0 90 0\nwait5\nimpulse 249\n");
 		bi::localcmd (QSTRS(72891, "vr_mock_hand off -0.35 0.85 0 0 0 0\nvr_mock_hand main 0.15 1..."));
 		// vr_agby_p0 = vr_parry_count;
@@ -424,13 +425,13 @@ void VR_AGBY_Frame ()
 		if (G->vr_agby_s0 >= 0.0f)
 		{
 			// entity os = self;
-			os = G->self.ofs ();
 			// self = g;
-			G->self = Ent (g_);
-			// VR_AGP_Thrust(); // (its next thrust at once, not after its shove's cool-down)
-			qc::VR_AGP_Thrust();
-			// self = os;
-			G->self = Ent (os);
+			{
+				const SelfScope selfScope2{Ent (g_)};
+				// VR_AGP_Thrust(); // (its next thrust at once, not after its shove's cool-down)
+				qc::VR_AGP_Thrust();
+				// self = os;
+			}
 			// vr_agby_s0 = -1; // (forced)
 			G->vr_agby_s0 = -1.0f;
 			// vr_agby_p0 = vr_parry_count;
@@ -598,15 +599,15 @@ void VR_AGBY_Frame ()
 		}
 		qc::VR_AGT_Check(Str (QI(t8)), float(QF(t5) && t9));
 		// entity os5 = self;
-		os5 = G->self.ofs ();
 		// self = p;
-		G->self = Ent (p);
-		// VRGiveEntWeapon(p, cVR_MainHand, WID_NAILGUN, 0, 0);
-		qc::VRGiveEntWeapon(Ent (p), G->TRUE_, 6.0f, 0.0f, 0.0f);
-		// W_SetCurrentAmmo();
-		qc::W_SetCurrentAmmo();
-		// self = os5;
-		G->self = Ent (os5);
+		{
+			const SelfScope selfScope3{Ent (p)};
+			// VRGiveEntWeapon(p, cVR_MainHand, WID_NAILGUN, 0, 0);
+			qc::VRGiveEntWeapon(Ent (p), G->TRUE_, 6.0f, 0.0f, 0.0f);
+			// W_SetCurrentAmmo();
+			qc::W_SetCurrentAmmo();
+			// self = os5;
+		}
 		// localcmd("impulse 52\n");
 		bi::localcmd (QSTRS(60104, "impulse 52\n"));
 		// VR_AGBY_To(6);
@@ -685,7 +686,7 @@ void VR_AGBY_StripFrame ()
 	const FnFrame frame (fnum::VR_AGBY_StripFrame);
 	float t1 = F(87701); // (read before written on a path: the VM's slot)
 	float side, s, t0;
-	int p, g_, t, ternary, os;
+	int p, g_, t, ternary;
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
@@ -771,13 +772,13 @@ void VR_AGBY_StripFrame ()
 			return;
 		}
 		// entity os = self;
-		os = G->self.ofs ();
 		// self = g;
-		G->self = Ent (g_);
-		// VR_AGP_Thrust();
-		qc::VR_AGP_Thrust();
-		// self = os;
-		G->self = Ent (os);
+		{
+			const SelfScope selfScope{Ent (g_)};
+			// VR_AGP_Thrust();
+			qc::VR_AGP_Thrust();
+			// self = os;
+		}
 		// vr_agt_step = 2;
 		G->vr_agt_step = 2.0f;
 	}
@@ -842,7 +843,7 @@ void VR_AGBY_LoopFrame (float atYou)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGBY_LoopFrame);
 	float ok, most, t0, t1;
-	int p, g_, ternary, ternary_77503, t, ternary_77505, ternary_77507, os;
+	int p, g_, ternary, ternary_77503, t, ternary_77505, ternary_77507;
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
@@ -1011,15 +1012,15 @@ void VR_AGBY_LoopFrame (float atYou)
 		return;
 	}
 	// entity os = self;
-	os = G->self.ofs ();
 	// self = g;
-	G->self = Ent (g_);
-	// VR_AGP_Thrust();
-	qc::VR_AGP_Thrust();
-	// self.vr_ag_act_hit = 2; // (no blow dealt: harmless, at you too)
-	game::self ().set (&qfields::vr_ag_act_hit, 2.0f);
-	// self = os;
-	G->self = Ent (os);
+	{
+		const SelfScope selfScope{Ent (g_)};
+		// VR_AGP_Thrust();
+		qc::VR_AGP_Thrust();
+		// self.vr_ag_act_hit = 2; // (no blow dealt: harmless, at you too)
+		game::self ().set (&qfields::vr_ag_act_hit, 2.0f);
+		// self = os;
+	}
 	// vr_agby_loops = vr_agby_loops + 1;
 	G->vr_agby_loops = G->vr_agby_loops + 1.0f;
 	// vr_agby_min = 0;

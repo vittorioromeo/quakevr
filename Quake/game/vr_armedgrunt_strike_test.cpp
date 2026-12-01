@@ -45,6 +45,7 @@ constexpr int VR_AGST_Frame = 21016;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -196,7 +197,7 @@ void VR_AGST_Blow ()
 	float sp = F(OFS_PARM6);
 	float closed = F(OFS_PARM7);
 	float thing, ternary;
-	int pl, was, b, t0;
+	int pl, b, t0;
 	glm::vec3 a0 = QV(OFS_PARM0);
 	glm::vec3 a1 = QV(OFS_PARM1);
 	glm::vec3 b0 = QV(OFS_PARM2);
@@ -208,13 +209,13 @@ void VR_AGST_Blow ()
 	// entity pl = vr_agt_player;
 	pl = G->vr_agt_player.ofs ();
 	// entity was = self;
-	was = G->self.ofs ();
 	// self = pl;
-	G->self = Ent (pl);
-	// entity b = VR_Blow(cVR_MainHand);
-	b = qc::VR_Blow(G->TRUE_).ofs ();
-	// self = was;
-	G->self = Ent (was);
+	{
+		const SelfScope selfScope{Ent (pl)};
+		// entity b = VR_Blow(cVR_MainHand);
+		b = qc::VR_Blow(G->TRUE_).ofs ();
+		// self = was;
+	}
 	// b.mh_thing = thing;
 	Ent (b).set (&qfields::mh_thing, thing);
 	// b.mh_time = time;
@@ -278,7 +279,7 @@ float VR_AGST_Melee (Ent g_, glm::vec3 at, glm::vec3 dir)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGST_Melee);
 	float mult, h0;
-	int p, was;
+	int p;
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player.ofs ();
 	// float mult = VR_Melee_Positional(g, at, dir);
@@ -288,17 +289,17 @@ float VR_AGST_Melee (Ent g_, glm::vec3 at, glm::vec3 dir)
 	// float h0 = g.health;
 	h0 = E(g_)->health;
 	// entity was = self;
-	was = G->self.ofs ();
 	// self = p;
-	G->self = Ent (p);
-	// VR_Hit_Begin(QVR_HITKIND_MELEE, cVR_MainHand, at, dir);
-	qc::VR_Hit_Begin(G->TRUE_, G->TRUE_, at, dir);
-	// T_Damage_VRMelee(g, p, p, 20);
-	qc::T_Damage_VRMelee(g_, Ent (p), Ent (p), 20.0f);
-	// VR_Hit_End();
-	qc::VR_Hit_End();
-	// self = was;
-	G->self = Ent (was);
+	{
+		const SelfScope selfScope{Ent (p)};
+		// VR_Hit_Begin(QVR_HITKIND_MELEE, cVR_MainHand, at, dir);
+		qc::VR_Hit_Begin(G->TRUE_, G->TRUE_, at, dir);
+		// T_Damage_VRMelee(g, p, p, 20);
+		qc::T_Damage_VRMelee(g_, Ent (p), Ent (p), 20.0f);
+		// VR_Hit_End();
+		qc::VR_Hit_End();
+		// self = was;
+	}
 	// return h0 - g.health;
 	return h0 - E(g_)->health;
 }
@@ -341,7 +342,7 @@ void VR_AGST_Strike (Ent g_, float c)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGST_Strike);
 	float step, n0, d0, fb, sp, state, expectDis, expectParry, dmg, okExtra, alone, hs, ternary_77554, h0, kept, disarmed, parried, okDis, okParry, ok, t0, t1, t2_77585;
-	int p, w, extra, ternary, t, t2, was, want, ternary_77577, got, ternary_77579;
+	int p, w, extra, ternary, t, t2, want, ternary_77577, got, ternary_77579;
 	glm::vec3 wa, wb, along, side, up, bar, at, g0, g1, f, toBody, c11, hq, a, b, bodyAt, v0, v1;
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player.ofs ();
@@ -564,15 +565,15 @@ void VR_AGST_Strike (Ent g_, float c)
 		// float h0 = g.health;
 		h0 = E(g_)->health;
 		// entity was = self;
-		was = G->self.ofs ();
 		// self = t2;
-		G->self = Ent (t2);
-		// PositionalDamage(g, t2.origin, normalize(toBody));
-		qc::PositionalDamage(g_, E(t2)->origin, qbi::normalize(toBody));
-		// T_Damage(g, t2, p, 5);
-		qc::T_Damage(g_, Ent (t2), Ent (p), 5.0f);
-		// self = was;
-		G->self = Ent (was);
+		{
+			const SelfScope selfScope{Ent (t2)};
+			// PositionalDamage(g, t2.origin, normalize(toBody));
+			qc::PositionalDamage(g_, E(t2)->origin, qbi::normalize(toBody));
+			// T_Damage(g, t2, p, 5);
+			qc::T_Damage(g_, Ent (t2), Ent (p), 5.0f);
+			// self = was;
+		}
 		// extra = sprintf(", %g damage, %.1f kg, aimed %.2f off its hand, struck %.2f off (hand hull %g)", h0 - g.health,
 		t0 = h0 - E(g_)->health;
 		// VR_Thrown_Mass(t2), VR_AG_BlowGap(g, w, c11), VR_AG_BlowGap(g, w, vr_hr_at), hq_z);

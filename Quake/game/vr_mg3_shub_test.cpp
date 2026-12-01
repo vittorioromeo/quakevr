@@ -55,6 +55,7 @@ constexpr int MG3_ShubTestFrame = 9293;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -217,17 +218,14 @@ void MG3_ST_Wake (Ent e, Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_ST_Wake);
-	int oldself;
 	// entity oldself = self;
-	oldself = G->self.ofs ();
 	// self = e;
-	G->self = e;
+	const SelfScope selfScope (e);
 	// self.enemy = p;
 	game::self ().set (&qfields::enemy, p);
 	// FoundTarget();
 	qc::FoundTarget();
 	// self = oldself;
-	G->self = Ent (oldself);
 	// };
 }
 
@@ -797,7 +795,7 @@ void MG3_ST_EndStep ()
 	const FnFrame frame (fnum::MG3_ST_EndStep);
 	float up, i, zs, t0;
 	int t2 = I(86387); // (read before written on a path: the VM's slot)
-	int p, m, oldself, z, oldself2;
+	int p, m, z;
 	glm::vec3 v;
 	// entity p = VR_Player();
 	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
@@ -817,19 +815,19 @@ void MG3_ST_EndStep ()
 		// MG3_ST_Wake(m, p);
 		qc::MG3_ST_Wake(Ent (m), Ent (p));
 		// entity oldself = self;
-		oldself = G->self.ofs ();
 		// self = m;
-		G->self = Ent (m);
-		// spawn_blaster();
-		qc::spawn_blaster();
-		// spawn_eye();
-		qc::spawn_eye();
-		// MG3_SZombie_Raise();
-		qc::MG3_SZombie_Raise();
-		// MG3_SZombie_Raise();
-		qc::MG3_SZombie_Raise();
-		// self = oldself;
-		G->self = Ent (oldself);
+		{
+			const SelfScope selfScope{Ent (m)};
+			// spawn_blaster();
+			qc::spawn_blaster();
+			// spawn_eye();
+			qc::spawn_eye();
+			// MG3_SZombie_Raise();
+			qc::MG3_SZombie_Raise();
+			// MG3_SZombie_Raise();
+			qc::MG3_SZombie_Raise();
+			// self = oldself;
+		}
 		// m.mg3_shub_phase = 4;
 		Ent (m).set (&qfields::mg3_shub_phase, 4.0f);
 		// m.mg3_shub_immune = 0;
@@ -957,13 +955,13 @@ void MG3_ST_EndStep ()
 	if ((G->mg3st_step == 23.0f) || (G->mg3st_step == 24.0f))
 	{
 		// entity oldself2 = self;
-		oldself2 = G->self.ofs ();
 		// self = p;
-		G->self = Ent (p);
-		// ExitIntermission();
-		qc::ExitIntermission();
-		// self = oldself2;
-		G->self = Ent (oldself2);
+		{
+			const SelfScope selfScope2{Ent (p)};
+			// ExitIntermission();
+			qc::ExitIntermission();
+			// self = oldself2;
+		}
 		// if(mg3st_step == 23)
 		if (G->mg3st_step == 23.0f)
 		{

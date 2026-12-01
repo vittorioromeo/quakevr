@@ -79,6 +79,7 @@ constexpr int VR_PickupTest_Frame = 3696;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -1393,7 +1394,7 @@ Ent VR_ClassTest_Spawn (Str c, glm::vec3 at, float wid)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ClassTest_Spawn);
 	float t1 = F(83264); // (read before written on a path: the VM's slot)
-	int e, oself, w, t0;
+	int e, w, t0;
 	// entity e = spawn();
 	e = bi::spawn ().ofs ();
 	// e.classname = c;
@@ -1401,41 +1402,41 @@ Ent VR_ClassTest_Spawn (Str c, glm::vec3 at, float wid)
 	// setorigin(e, at);
 	bi::setorigin (Ent (e), at);
 	// entity oself = self;
-	oself = G->self.ofs ();
 	// self = e;
-	G->self = Ent (e);
-	// if(c == "weapon_axe")           { weapon_axe(); }
-	if (QCPP_SEQ(c, QSTR(54086, "weapon_axe")))
 	{
-		qc::weapon_axe();
-		// else if(c == "weapon_knight_sword")  { weapon_knight_sword(); }
+		const SelfScope selfScope{Ent (e)};
+		// if(c == "weapon_axe")           { weapon_axe(); }
+		if (QCPP_SEQ(c, QSTR(54086, "weapon_axe")))
+		{
+			qc::weapon_axe();
+			// else if(c == "weapon_knight_sword")  { weapon_knight_sword(); }
+		}
+		else if (QCPP_SEQ(c, QSTR(54125, "weapon_knight_sword")))
+		{
+			qc::weapon_knight_sword();
+			// else if(c == "weapon_hknight_sword") { weapon_hknight_sword(); }
+		}
+		else if (QCPP_SEQ(c, QSTR(58236, "weapon_hknight_sword")))
+		{
+			qc::weapon_hknight_sword();
+			// else if(c == "weapon_chainsaw")      { weapon_chainsaw(); }
+		}
+		else if (QCPP_SEQ(c, QSTR(54128, "weapon_chainsaw")))
+		{
+			qc::weapon_chainsaw();
+			// else if(c == "weapon_gruntgun")      { weapon_gruntgun(); }
+		}
+		else if (QCPP_SEQ(c, QSTR(54130, "weapon_gruntgun")))
+		{
+			qc::weapon_gruntgun();
+			// else                                 { weapon_enfrifle(); }
+		}
+		else
+		{
+			qc::weapon_enfrifle();
+			// self = oself;
+		}
 	}
-	else if (QCPP_SEQ(c, QSTR(54125, "weapon_knight_sword")))
-	{
-		qc::weapon_knight_sword();
-		// else if(c == "weapon_hknight_sword") { weapon_hknight_sword(); }
-	}
-	else if (QCPP_SEQ(c, QSTR(58236, "weapon_hknight_sword")))
-	{
-		qc::weapon_hknight_sword();
-		// else if(c == "weapon_chainsaw")      { weapon_chainsaw(); }
-	}
-	else if (QCPP_SEQ(c, QSTR(54128, "weapon_chainsaw")))
-	{
-		qc::weapon_chainsaw();
-		// else if(c == "weapon_gruntgun")      { weapon_gruntgun(); }
-	}
-	else if (QCPP_SEQ(c, QSTR(54130, "weapon_gruntgun")))
-	{
-		qc::weapon_gruntgun();
-		// else                                 { weapon_enfrifle(); }
-	}
-	else
-	{
-		qc::weapon_enfrifle();
-		// self = oself;
-	}
-	G->self = Ent (oself);
 	// vr_classtest_spawner = e;
 	G->vr_classtest_spawner = Ent (e);
 	// entity w = nextent(world);
@@ -2669,7 +2670,7 @@ void VR_PickupTest_Frame ()
 	const FnFrame frame (fnum::VR_PickupTest_Frame);
 	float t1 = F(83301); // (read before written on a path: the VM's slot)
 	float ask;
-	int kp, kself, pself, pgself, tself, p, tpself, oself;
+	int kp, pself, pgself, tself, p, oself;
 	bool t0;
 	// VR_LMTest_Frame(); // (its next step, once a load's first frames ran)
 	qc::VR_LMTest_Frame();
@@ -2681,9 +2682,8 @@ void VR_PickupTest_Frame ()
 		// entity kp = VR_Player();
 		kp = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 		// entity kself = self;
-		kself = G->self.ofs ();
 		// self = kp;
-		G->self = Ent (kp);
+		const SelfScope selfScope{Ent (kp)};
 		// if(kp != world)
 		if (kp != G->world.ofs ())
 		{
@@ -2691,7 +2691,6 @@ void VR_PickupTest_Frame ()
 			qc::VR_KeyTipTest_Frame();
 		}
 		// self = kself;
-		G->self = Ent (kself);
 	}
 	// if(palmrest_step && VR_Player() != world)
 	t0 = G->palmrest_step != 0.0f;
@@ -2788,13 +2787,11 @@ void VR_PickupTest_Frame ()
 			return;
 		}
 		// entity tpself = self;
-		tpself = G->self.ofs ();
 		// self = p;
-		G->self = Ent (p);
+		const SelfScope selfScope2{Ent (p)};
 		// VR_TutPitTest_Start();
 		qc::VR_TutPitTest_Start();
 		// self = tpself;
-		G->self = Ent (tpself);
 		// return;
 		return;
 	}

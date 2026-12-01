@@ -66,6 +66,7 @@ constexpr int MG3_BestiaryTestFrame = 9313;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -265,17 +266,14 @@ void MG3_BT_Wake (Ent m, Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_BT_Wake);
-	int oldself;
 	// entity oldself = self;
-	oldself = G->self.ofs ();
 	// self = m;
-	G->self = m;
+	const SelfScope selfScope (m);
 	// self.enemy = p;
 	game::self ().set (&qfields::enemy, p);
 	// FoundTarget();
 	qc::FoundTarget();
 	// self = oldself;
-	G->self = Ent (oldself);
 	// };
 }
 

@@ -40,6 +40,7 @@ constexpr int cu_trap_lightning = 22645;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
 
@@ -413,7 +414,7 @@ void cu_trap_lightning_fire ()
 	float t2 = F(87873); // (read before written on a path: the VM's slot)
 	float cu_i;
 	int t1 = I(87872); // (read before written on a path: the VM's slot)
-	int cu_last, cu_oself, t0;
+	int cu_last, t0;
 	glm::vec3 cu_tgt, cu_org, cu_nudge;
 	// float cu_i = 0;
 	cu_i = 0.0f;
@@ -641,15 +642,13 @@ s810311:
 					bi::ftos (E(G->self)->cu_strength);
 					qc::cu_dprint4(game::Str (t0), QSTRS(53739, " "), game::Str (QI(F(OFS_RETURN))), QSTRS(76016, " zapping cthon with a thing\n"));
 					// cu_oself = self;
-					cu_oself = G->self.ofs ();
 					// self = trace_ent;
-					G->self = G->trace_ent;
+					const SelfScope selfScope (G->trace_ent);
 					// self.health = self.health - 1;
 					game::self ().set (&qfields::health, E(G->self)->health - 1.0f);
 					// cu_boss_pain(cu_activator, 1);
 					qc::cu_boss_pain(G->cu_activator, 1.0f);
 					// self = cu_oself;
-					G->self = Ent (cu_oself);
 				}
 				// } while (cu_i < 8 && trace_ent != world);
 			}

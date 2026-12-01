@@ -72,6 +72,7 @@ constexpr int VR_SmallGib_TestFrame = 4068;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -3509,7 +3510,7 @@ void VR_SmallGib_TestStart (float xCase)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SmallGib_TestStart);
 	float n, ternary, dmg, ternary_77503, wd, ternary_77506, wfrac, ternary_77525, k, lowest, firstFive, s, bestFrac, yaw, w, ternary_77554, cnt, rigid, asleep, stuck, held, brains, sz, szMin, szMax, last, r, qs, ternary_77571, b0, bd, ternary_77574, gc, uf, crowd, ternary_77584, i, ring, ang, t0, t4;
-	int m, mon, oself20, spot, oself18, lg, spk, ternary_77527, ternary_77528, oself, g_, tg, q, p, made;
+	int m, mon, spot, lg, spk, ternary_77527, ternary_77528, oself, g_, tg, q, p, made;
 	glm::vec3 weye, wto, feet, from, at, wallDir, eye, wall, from_77550, qd, feet_77576, ufd, c, at_77592, v0, v1, v3, v4;
 	// if(xCase == 29)
 	if (xCase == 29.0f)
@@ -3634,13 +3635,13 @@ void VR_SmallGib_TestStart (float xCase)
 		// mon.ammo_shells = 5;
 		Ent (mon).set (&qfields::ammo_shells, 5.0f);
 		// entity oself20 = self;
-		oself20 = G->self.ofs ();
 		// self = mon;
-		G->self = Ent (mon);
-		// DropBackpack();
-		qc::DropBackpack();
-		// self = oself20;
-		G->self = Ent (oself20);
+		{
+			const SelfScope selfScope{Ent (mon)};
+			// DropBackpack();
+			qc::DropBackpack();
+			// self = oself20;
+		}
 		// remove(mon);
 		bi::remove (Ent (mon));
 		// vr_sgib_test_a = self.health;
@@ -3673,13 +3674,13 @@ void VR_SmallGib_TestStart (float xCase)
 		// setorigin(spot, self.origin);
 		bi::setorigin (Ent (spot), E(G->self)->origin);
 		// entity oself18 = self;
-		oself18 = G->self.ofs ();
 		// self = spot;
-		G->self = Ent (spot);
-		// ThrowGib("progs/gib1.mdl", -10);
-		qc::ThrowGib(QSTRS(53702, "progs/gib1.mdl"), -10.0f);
-		// self = oself18;
-		G->self = Ent (oself18);
+		{
+			const SelfScope selfScope2{Ent (spot)};
+			// ThrowGib("progs/gib1.mdl", -10);
+			qc::ThrowGib(QSTRS(53702, "progs/gib1.mdl"), -10.0f);
+			// self = oself18;
+		}
 		// vr_sgib_test_g = world;
 		G->vr_sgib_test_g = G->world;
 		// for(entity lg = nextent(world); lg != world; lg = nextent(lg))

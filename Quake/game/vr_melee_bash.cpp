@@ -90,6 +90,7 @@ constexpr int VR_Melee_WallMark = 1285;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -700,7 +701,7 @@ float VR_Stamina_Parry (Ent p, float hand, float twoHanded)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Stamina_Parry);
 	float most, oneCost, cost, ternary, before, left, knocked, low, warn, t0, t2;
-	int oldSelf, ternary_77512, ternary_77513, ternary_77514;
+	int ternary_77512, ternary_77513, ternary_77514;
 	// float most = VR_Stamina_Max();
 	most = qc::VR_Stamina_Max();
 	// float oneCost = max(0, cvar_hget(cvarh_vr_parry_stamina_cost));
@@ -743,29 +744,29 @@ float VR_Stamina_Parry (Ent p, float hand, float twoHanded)
 		low = G->TRUE_;
 	}
 	// entity oldSelf = self;
-	oldSelf = G->self.ofs ();
 	// self = p;
-	G->self = p;
-	// float warn = min(1, max(0, cvar_hget(cvarh_vr_parry_stamina_warn)));
-	warn = qbi::min_(1.0f, qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_parry_stamina_warn)));
-	// if(warn > 0 && knocked)
-	if ((warn > 0.0f) && knocked)
 	{
-		// sound(self, CHAN_AUTO, "player/gasp1.wav", warn, ATTN_NORM);
-		qc::sound(G->self, G->cVR_OffHand, QSTRS(54521, "player/gasp1.wav"), warn, G->TRUE_);
-		// haptic(hand, 0.0, 0.5, 30, warn);
-		bi::haptic (hand, 0.0f, 0.5f, 30.0f, warn);
-		// else if(warn > 0 && low)
+		const SelfScope selfScope (p);
+		// float warn = min(1, max(0, cvar_hget(cvarh_vr_parry_stamina_warn)));
+		warn = qbi::min_(1.0f, qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_parry_stamina_warn)));
+		// if(warn > 0 && knocked)
+		if ((warn > 0.0f) && knocked)
+		{
+			// sound(self, CHAN_AUTO, "player/gasp1.wav", warn, ATTN_NORM);
+			qc::sound(G->self, G->cVR_OffHand, QSTRS(54521, "player/gasp1.wav"), warn, G->TRUE_);
+			// haptic(hand, 0.0, 0.5, 30, warn);
+			bi::haptic (hand, 0.0f, 0.5f, 30.0f, warn);
+			// else if(warn > 0 && low)
+		}
+		else if ((warn > 0.0f) && low)
+		{
+			// sound(self, CHAN_AUTO, "player/gasp2.wav", 0.8 * warn, ATTN_NORM);
+			qc::sound(G->self, G->cVR_OffHand, QSTRS(54522, "player/gasp2.wav"), 0.800000012f * warn, G->TRUE_);
+			// haptic(hand, 0.32, 0.18, 30, 0.8 * warn);
+			bi::haptic (hand, 0.319999993f, 0.180000007f, 30.0f, 0.800000012f * warn);
+		}
+		// self = oldSelf;
 	}
-	else if ((warn > 0.0f) && low)
-	{
-		// sound(self, CHAN_AUTO, "player/gasp2.wav", 0.8 * warn, ATTN_NORM);
-		qc::sound(G->self, G->cVR_OffHand, QSTRS(54522, "player/gasp2.wav"), 0.800000012f * warn, G->TRUE_);
-		// haptic(hand, 0.32, 0.18, 30, 0.8 * warn);
-		bi::haptic (hand, 0.319999993f, 0.180000007f, 30.0f, 0.800000012f * warn);
-	}
-	// self = oldSelf;
-	G->self = Ent (oldSelf);
 	// dprint(sprintf("stamina: %g of %g left (%s, -%g)%s\n", rint(left), rint(most), twoHanded ? "two hands" : "one hand",
 	t0 = qbi::rint(left);
 	t2 = qbi::rint(most);

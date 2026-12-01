@@ -42,6 +42,7 @@ constexpr int VR_Attr_TestOne = 21063;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -172,11 +173,9 @@ float VR_ATT_Knob (Ent g_, float which)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ATT_Knob);
 	float v;
-	int oldself;
 	// entity oldself = self;
-	oldself = G->self.ofs ();
 	// self = g;
-	G->self = g_;
+	const SelfScope selfScope (g_);
 	// float v = 0;
 	v = 0.0f;
 	// if(which == 0) { v = VR_AGAI_FireRate(); }
@@ -205,7 +204,6 @@ float VR_ATT_Knob (Ent g_, float which)
 		v = qc::VR_AG_Speed();
 	}
 	// self = oldself;
-	G->self = Ent (oldself);
 	// return v;
 	return v;
 }

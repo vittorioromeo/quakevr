@@ -45,6 +45,7 @@ constexpr int VR_SelfShotTest_Frame = 4507;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -190,19 +191,19 @@ Ent VR_SST_Flare (Ent p, glm::vec3 xFrom, glm::vec3 xDir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SST_Flare);
-	int oldSelf, f;
+	int f;
 	// entity oldSelf = self;
-	oldSelf = G->self.ofs ();
 	// self = p;
-	G->self = p;
-	// entity f = VR_Flare_Launch(xFrom, xDir, cvar_hget(cvarh_vr_flaregun_speed), '0 0 0');
-	f = qc::VR_Flare_Launch(xFrom, xDir, qbi::cvar_hget(G->cvarh_vr_flaregun_speed), glm::vec3(0.0f, 0.0f, 0.0f)).ofs ();
-	// VR_ShotLaunched(f, cVR_MainHand);
-	qc::VR_ShotLaunched(Ent (f), G->TRUE_);
-	// setorigin(f, xFrom);
-	bi::setorigin (Ent (f), xFrom);
-	// self = oldSelf;
-	G->self = Ent (oldSelf);
+	{
+		const SelfScope selfScope (p);
+		// entity f = VR_Flare_Launch(xFrom, xDir, cvar_hget(cvarh_vr_flaregun_speed), '0 0 0');
+		f = qc::VR_Flare_Launch(xFrom, xDir, qbi::cvar_hget(G->cvarh_vr_flaregun_speed), glm::vec3(0.0f, 0.0f, 0.0f)).ofs ();
+		// VR_ShotLaunched(f, cVR_MainHand);
+		qc::VR_ShotLaunched(Ent (f), G->TRUE_);
+		// setorigin(f, xFrom);
+		bi::setorigin (Ent (f), xFrom);
+		// self = oldSelf;
+	}
 	// return f;
 	return Ent (f);
 }
@@ -212,19 +213,19 @@ Ent VR_SST_Nail (Ent p, glm::vec3 xFrom, glm::vec3 xDir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SST_Nail);
-	int oldSelf, n;
+	int n;
 	// entity oldSelf = self;
-	oldSelf = G->self.ofs ();
 	// self = p;
-	G->self = p;
-	// entity n = launch_spike(xFrom, xDir);
-	n = qc::launch_spike(xFrom, xDir).ofs ();
-	// VR_ShotLaunched(n, cVR_MainHand);
-	qc::VR_ShotLaunched(Ent (n), G->TRUE_);
-	// setorigin(n, xFrom); // (where it starts: VR_ShotPlace moves it back only for something solid along the gun)
-	bi::setorigin (Ent (n), xFrom);
-	// self = oldSelf;
-	G->self = Ent (oldSelf);
+	{
+		const SelfScope selfScope (p);
+		// entity n = launch_spike(xFrom, xDir);
+		n = qc::launch_spike(xFrom, xDir).ofs ();
+		// VR_ShotLaunched(n, cVR_MainHand);
+		qc::VR_ShotLaunched(Ent (n), G->TRUE_);
+		// setorigin(n, xFrom); // (where it starts: VR_ShotPlace moves it back only for something solid along the gun)
+		bi::setorigin (Ent (n), xFrom);
+		// self = oldSelf;
+	}
 	// return n;
 	return Ent (n);
 }
@@ -234,15 +235,12 @@ void VR_SST_Shoot (Ent p, glm::vec3 xDir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SST_Shoot);
-	int oldSelf;
 	// entity oldSelf = self;
-	oldSelf = G->self.ofs ();
 	// self = p;
-	G->self = p;
+	const SelfScope selfScope (p);
 	// FireBullets(cVR_MainHand, 1, xDir, '0 0 0');
 	qc::FireBullets(G->TRUE_, 1.0f, xDir, glm::vec3(0.0f, 0.0f, 0.0f));
 	// self = oldSelf;
-	G->self = Ent (oldSelf);
 	// };
 }
 
@@ -669,12 +667,11 @@ void VR_SST_FireHand (Ent p, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SST_FireHand);
-	int oldSelf, n;
+	int n;
 	glm::vec3 fwd, muzzle;
 	// entity oldSelf = self;
-	oldSelf = G->self.ofs ();
 	// self = p;
-	G->self = p;
+	const SelfScope selfScope (p);
 	// vector fwd = VRGetWeaponFireRotFwd(xHand);
 	fwd = qc::VRGetWeaponFireRotFwd(xHand);
 	// vector muzzle = VRGetMuzzlePos(xHand);
@@ -690,7 +687,6 @@ void VR_SST_FireHand (Ent p, float xHand)
 	// VR_SelfShot_Segment(p, xHand, muzzle, muzzle + fwd * 600);
 	qc::VR_SelfShot_Segment(p, xHand, muzzle, muzzle + (fwd * 600.0f));
 	// self = oldSelf;
-	G->self = Ent (oldSelf);
 	// };
 }
 
@@ -796,7 +792,7 @@ void VR_SelfShotTest_Frame ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SelfShotTest_Frame);
 	float ask;
-	int p, oldSelf;
+	int p;
 	// float ask = cvar_hget(cvarh_vr_selfshot_test);
 	ask = qbi::cvar_hget(G->cvarh_vr_selfshot_test);
 	// if(!ask)
@@ -847,9 +843,8 @@ void VR_SelfShotTest_Frame ()
 		return;
 	}
 	// entity oldSelf = self;
-	oldSelf = G->self.ofs ();
 	// self = p; // (the hands' getters read self)
-	G->self = Ent (p);
+	const SelfScope selfScope{Ent (p)};
 	// if(ask == 1) { VR_SST_Aimed(p); }
 	if (ask == 1.0f)
 	{
@@ -866,7 +861,6 @@ void VR_SelfShotTest_Frame ()
 		qc::VR_SST_End();
 		// self = oldSelf;
 	}
-	G->self = Ent (oldSelf);
 	// };
 }
 } // namespace qc

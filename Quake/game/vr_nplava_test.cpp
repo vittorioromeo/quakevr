@@ -41,6 +41,7 @@ constexpr int VR_NPL_Tick = 21654;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -157,7 +158,7 @@ void VR_NPL_Give ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_NPL_Give);
-	int p, os;
+	int p;
 	// entity p = vr_npt_player;
 	p = G->vr_npt_player.ofs ();
 	// VR_WeaponUtil_EntAddWeapon(p, WID_NAILPISTOL);
@@ -166,13 +167,13 @@ void VR_NPL_Give ()
 	F(OFS_RETURN) = qc::VR_NailPistol_MagSize();
 	qc::VRGiveEntWeapon(Ent (p), G->TRUE_, 29.0f, 0.0f, F(OFS_RETURN));
 	// entity os = self;
-	os = G->self.ofs ();
 	// self = p;
-	G->self = Ent (p);
-	// W_SetCurrentAmmoFor(cVR_MainHand);
-	qc::W_SetCurrentAmmoFor(G->TRUE_);
-	// self = os;
-	G->self = Ent (os);
+	{
+		const SelfScope selfScope{Ent (p)};
+		// W_SetCurrentAmmoFor(cVR_MainHand);
+		qc::W_SetCurrentAmmoFor(G->TRUE_);
+		// self = os;
+	}
 	// p.ammo_nails = 50;
 	Ent (p).set (&qfields::ammo_nails, 50.0f);
 	// p.ammo_lava_nails = 30;
@@ -258,7 +259,7 @@ void VR_NPL_Frame ()
 	const FnFrame frame (fnum::VR_NPL_Frame);
 	float t5 = F(77514); // (read before written on a path: the VM's slot)
 	float lava, ph, shots, each, dealt, t0, t2, t3, t4, t6, t8;
-	int p, ternary, os1, ternary_77503, r;
+	int p, ternary, ternary_77503, r;
 	// entity p = vr_npt_player;
 	p = G->vr_npt_player.ofs ();
 	// vr_npl_frames++;
@@ -312,13 +313,13 @@ void VR_NPL_Frame ()
 			return;
 		}
 		// entity os1 = self;
-		os1 = G->self.ofs ();
 		// self = p;
-		G->self = Ent (p);
-		// VR_Test_Check(VR_HasOtherAmmo(cVR_MainHand), "the nail pistol has another ammo (its lava nails) to switch to");
-		qc::VR_Test_Check(qc::VR_HasOtherAmmo(G->TRUE_), QSTRS(75350, "the nail pistol has another ammo (its lava nails) to switch ..."));
-		// self = os1;
-		G->self = Ent (os1);
+		{
+			const SelfScope selfScope{Ent (p)};
+			// VR_Test_Check(VR_HasOtherAmmo(cVR_MainHand), "the nail pistol has another ammo (its lava nails) to switch to");
+			qc::VR_Test_Check(qc::VR_HasOtherAmmo(G->TRUE_), QSTRS(75350, "the nail pistol has another ammo (its lava nails) to switch ..."));
+			// self = os1;
+		}
 		// VR_Test_Check(!lava && p.weaponmodel == "progs/v_nailpistol.mdl", sprintf("it starts on its nails (%s)", p.weaponmodel));
 		t2 = !lava;
 		if (QI(t2))
@@ -715,20 +716,19 @@ float VR_NPL_Tick ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_NPL_Tick);
-	int os;
 	// if(!vr_npl_on) return FALSE;
 	if (!QI(G->vr_npl_on))
 	{
 		return 0.0f;
 	}
 	// entity os = self;
-	os = G->self.ofs ();
 	// self = vr_npt_player;
-	G->self = G->vr_npt_player;
-	// VR_NPL_Frame();
-	qc::VR_NPL_Frame();
-	// self = os;
-	G->self = Ent (os);
+	{
+		const SelfScope selfScope (G->vr_npt_player);
+		// VR_NPL_Frame();
+		qc::VR_NPL_Frame();
+		// self = os;
+	}
 	// return TRUE;
 	return G->TRUE_;
 }

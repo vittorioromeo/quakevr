@@ -36,6 +36,7 @@ constexpr int VR_AGCD_Frame = 20986;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
 
@@ -154,7 +155,7 @@ void VR_AGCD_Blast (glm::vec3 at, glm::vec3 spread)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGCD_Blast);
-	int pl, oldself;
+	int pl;
 	glm::vec3 eye, dir, from;
 	// entity pl = vr_agt_player;
 	pl = G->vr_agt_player.ofs ();
@@ -165,9 +166,8 @@ void VR_AGCD_Blast (glm::vec3 at, glm::vec3 spread)
 	// vector from = at - dir * 96;
 	from = at - (dir * 96.0f);
 	// entity oldself = self;
-	oldself = G->self.ofs ();
 	// self = pl;
-	G->self = Ent (pl);
+	const SelfScope selfScope{Ent (pl)};
 	// vr_pellet_damage = cvar_hget(cvarh_vr_dmg_shotgun);
 	G->vr_pellet_damage = qbi::cvar_hget(G->cvarh_vr_dmg_shotgun);
 	// VR_Hit_Begin(QVR_HITKIND_SHOT, cVR_MainHand, '0 0 0', dir);
@@ -183,7 +183,6 @@ void VR_AGCD_Blast (glm::vec3 at, glm::vec3 spread)
 	// vr_pellet_damage = 0;
 	G->vr_pellet_damage = 0.0f;
 	// self = oldself;
-	G->self = Ent (oldself);
 	// };
 }
 

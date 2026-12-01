@@ -81,6 +81,7 @@ constexpr int VR_PropImp_TestFrame = 19845;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -507,7 +508,7 @@ void VR_PropImp_Thrown (Ent e, Str xName, float xSpeed, float xThrown)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PropImp_Thrown);
 	float h0, broken, ternary_77507;
-	int os, ternary, ternary_77508, ternary_77509;
+	int ternary, ternary_77508, ternary_77509;
 	// float h0 = e.health;
 	h0 = E(e)->health;
 	// if(xThrown)
@@ -519,15 +520,15 @@ void VR_PropImp_Thrown (Ent e, Str xName, float xSpeed, float xThrown)
 		e.set (&qfields::carry_letgo, G->self);
 	}
 	// entity os = self;
-	os = G->self.ofs ();
 	// self = e;
-	G->self = e;
-	// other = world;
-	G->other = G->world;
-	// e.vr_impact(xSpeed);
-	QCALLD(E(e)->vr_impact, xSpeed);
-	// self = os;
-	G->self = Ent (os);
+	{
+		const SelfScope selfScope (e);
+		// other = world;
+		G->other = G->world;
+		// e.vr_impact(xSpeed);
+		QCALLD(E(e)->vr_impact, xSpeed);
+		// self = os;
+	}
 	// float broken = VR_PropImp_Broken(e);
 	broken = qc::VR_PropImp_Broken(e);
 	// xThrown ? "thrown" : "dropped", xSpeed, h0, broken ? 0 : e.health, broken ? "broken" : (e.health < h0 ? "damaged" : "unhurt")));

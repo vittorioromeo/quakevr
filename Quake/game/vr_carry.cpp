@@ -192,6 +192,7 @@ constexpr int VR_Carry_Setup = 1129;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -1639,7 +1640,7 @@ void VR_Carry_Nudge (Ent xPlayer, float xHand, Ent xBox)
 	float t17 = F(77562); // (read before written on a path: the VM's slot)
 	float speed, pushMass, along, t0, t2, t3, t6, t14, t18;
 	int t1 = I(77519); // (read before written on a path: the VM's slot)
-	int ternary, ternary_77503, ternary_77504, pushSelf, ternary_77515, ternary_77516, oldSelf;
+	int ternary, ternary_77503, ternary_77504, ternary_77515, ternary_77516;
 	glm::vec3 v, d, v6, v7, v15;
 	// if(time < xBox.carry_nudgetime || xBox.carry_player != world)
 	t0 = G->time < E(xBox)->carry_nudgetime;
@@ -1824,13 +1825,11 @@ void VR_Carry_Nudge (Ent xPlayer, float xHand, Ent xBox)
 		if (E(xPlayer)->ishuman != 0.0f)
 		{
 			// entity pushSelf = self;
-			pushSelf = G->self.ofs ();
 			// self = xPlayer;
-			G->self = xPlayer;
+			const SelfScope selfScope (xPlayer);
 			// VR_Haptic_SoftKnock(xHand);
 			qc::VR_Haptic_SoftKnock(xHand);
 			// self = pushSelf;
-			G->self = Ent (pushSelf);
 		}
 		// return;
 		return;
@@ -1896,13 +1895,11 @@ void VR_Carry_Nudge (Ent xPlayer, float xHand, Ent xBox)
 	if (E(xPlayer)->ishuman != 0.0f)
 	{
 		// entity oldSelf = self;
-		oldSelf = G->self.ofs ();
 		// self = xPlayer;
-		G->self = xPlayer;
+		const SelfScope selfScope2 (xPlayer);
 		// VR_Haptic_SoftKnock(xHand);
 		qc::VR_Haptic_SoftKnock(xHand);
 		// self = oldSelf;
-		G->self = Ent (oldSelf);
 	}
 	// };
 }
@@ -2053,7 +2050,7 @@ void VR_Carry_Start (Ent xPlayer, float xHand, Ent xBox)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Carry_Start);
 	float ternary;
-	int oldSelf, grab, t0;
+	int grab, t0;
 	// dprint("carry: taken\n");
 	bi::dprint (QSTRS(54235, "carry: taken\n"));
 	// VR_WP_Taken(xBox); // (a dead one's worn backpack: off its back, vr_wornpack.qc)
@@ -2097,9 +2094,8 @@ void VR_Carry_Start (Ent xPlayer, float xHand, Ent xBox)
 	// VR_Hand_Take(xPlayer, xHand, xBox);
 	qc::VR_Hand_Take(xPlayer, xHand, xBox);
 	// entity oldSelf = self;
-	oldSelf = G->self.ofs ();
 	// self = xPlayer;
-	G->self = xPlayer;
+	const SelfScope selfScope (xPlayer);
 	// if(VR_WallTorch_IsTorch(xBox))
 	t0 = QI(qc::VR_WallTorch_IsTorch(xBox) != 0.0f);
 	if (t0)
@@ -2140,7 +2136,6 @@ void VR_Carry_Start (Ent xPlayer, float xHand, Ent xBox)
 	}
 	qc::VR_Haptic_GrabProp(xHand);
 	// self = oldSelf;
-	G->self = Ent (oldSelf);
 	// };
 }
 
@@ -4828,7 +4823,7 @@ void VR_Ragdoll_Handtouch ()
 	const FnFrame frame (fnum::VR_Ragdoll_Handtouch);
 	float t1 = F(78729); // (read before written on a path: the VM's slot)
 	float hand, took;
-	int oldSelf, t0;
+	int t0;
 	// if(other.classname != "player" || VRIsTouchingHandFake(other) || !isragdoll(self))
 	t0 = QI(QCPP_SNE(E(G->other)->classname, QSTR(53483, "player")));
 	if (!t0)
@@ -4898,13 +4893,11 @@ void VR_Ragdoll_Handtouch ()
 		// dprint("\n");
 		bi::dprint (QSTRS(53510, "\n"));
 		// entity oldSelf = self;
-		oldSelf = G->self.ofs ();
 		// self = other;
-		G->self = G->other;
+		const SelfScope selfScope (G->other);
 		// VR_Haptic_RagdollTouch(hand);
 		qc::VR_Haptic_RagdollTouch(hand);
 		// self = oldSelf;
-		G->self = Ent (oldSelf);
 	}
 	// };
 }

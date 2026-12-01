@@ -44,6 +44,7 @@ constexpr int VR_SysTest_Frame = 3960;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -126,7 +127,7 @@ Ent VR_ST_Make (game::Fn xSpawn, Str xClass, glm::vec3 xAt, float xFlags)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ST_Make);
-	int e, oself;
+	int e;
 	// entity e = spawn();
 	e = bi::spawn ().ofs ();
 	// e.classname = xClass;
@@ -136,13 +137,13 @@ Ent VR_ST_Make (game::Fn xSpawn, Str xClass, glm::vec3 xAt, float xFlags)
 	// setorigin(e, xAt);
 	bi::setorigin (Ent (e), xAt);
 	// entity oself = self;
-	oself = G->self.ofs ();
 	// self = e;
-	G->self = Ent (e);
-	// xSpawn();
-	QCALLD(xSpawn);
-	// self = oself;
-	G->self = Ent (oself);
+	{
+		const SelfScope selfScope{Ent (e)};
+		// xSpawn();
+		QCALLD(xSpawn);
+		// self = oself;
+	}
 	// return e;
 	return Ent (e);
 }

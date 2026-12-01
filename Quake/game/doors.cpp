@@ -60,6 +60,7 @@ constexpr int func_door_secret = 2401;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
 
@@ -337,7 +338,6 @@ void door_use ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::door_use);
-	int oself;
 	// self.message = "";            // door message are for touch only
 	game::self ().set (&qfields::message, QSTRS(53425, ""));
 	// self.owner.message = "";
@@ -345,13 +345,11 @@ void door_use ()
 	// self.enemy.message = "";
 	Ent (E(G->self)->enemy).set (&qfields::message, QSTRS(53425, ""));
 	// oself = self;
-	oself = G->self.ofs ();
 	// self = self.owner;
-	G->self = E(G->self)->owner;
+	const SelfScope selfScope (E(G->self)->owner);
 	// door_fire();
 	qc::door_fire();
 	// self = oself;
-	G->self = Ent (oself);
 	// };
 }
 
@@ -388,11 +386,9 @@ void door_killed ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::door_killed);
-	int oself;
 	// oself = self;
-	oself = G->self.ofs ();
 	// self = self.owner;
-	G->self = E(G->self)->owner;
+	const SelfScope selfScope (E(G->self)->owner);
 	// self.health = self.max_health;
 	game::self ().set (&qfields::health, E(G->self)->max_health);
 	// self.takedamage = DAMAGE_NO;    // wil be reset upon return
@@ -400,7 +396,6 @@ void door_killed ()
 	// door_use();
 	qc::door_use();
 	// self = oself;
-	G->self = Ent (oself);
 	// };
 }
 

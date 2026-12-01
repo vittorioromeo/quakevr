@@ -35,6 +35,7 @@ constexpr int VR_E8_Step = 4232;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -90,7 +91,7 @@ void VR_E8_Step ()
 	float t10 = F(85061); // (read before written on a path: the VM's slot)
 	float t, b, k, before, dummy, wid, ternary, ternary_77524, ternary_77527, off, along, behind, t0, t1, t2;
 	int t5 = I(85056); // (read before written on a path: the VM's slot)
-	int p, w, g_, d, os, ternary_77528, ternary_77529, found;
+	int p, w, g_, d, ternary_77528, ternary_77529, found;
 	glm::vec3 at, mid, eye, from, to, torso, c, from_77538, v4;
 	// entity p = self;
 	p = G->self.ofs ();
@@ -413,13 +414,13 @@ void VR_E8_Step ()
 				// remove(g);
 				bi::remove (Ent (g_));
 				// entity os = self;
-				os = G->self.ofs ();
 				// self = d;
-				G->self = Ent (d);
-				// vr_dummy();
-				qc::vr_dummy();
-				// self = os;
-				G->self = Ent (os);
+				{
+					const SelfScope selfScope{Ent (d)};
+					// vr_dummy();
+					qc::vr_dummy();
+					// self = os;
+				}
 				// g = d;
 				g_ = d;
 				// else

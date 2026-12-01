@@ -122,6 +122,7 @@ constexpr int VR_ADWeapons_Report = 19664;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -4358,7 +4359,7 @@ Ent VR_ADWeapons_Make (Ent p, float choice, float xDist)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADWeapons_Make);
 	float wid;
-	int e, was, ternary, t;
+	int e, ternary, t;
 	// makevectors(p.angles_y * '0 1 0');
 	bi::makevectors (E(p)->angles.y * glm::vec3(0.0f, 1.0f, 0.0f));
 	// entity e = spawn();
@@ -4366,13 +4367,13 @@ Ent VR_ADWeapons_Make (Ent p, float choice, float xDist)
 	// setorigin(e, p.origin + v_forward * xDist + '0 0 8');
 	bi::setorigin (Ent (e), (E(p)->origin + (G->v_forward * xDist)) + glm::vec3(0.0f, 0.0f, 8.0f));
 	// entity was = self;
-	was = G->self.ofs ();
 	// self = e;
-	G->self = Ent (e);
-	// VR_EnemyDispenser_Spawn(choice);
-	qc::VR_EnemyDispenser_Spawn(choice);
-	// self = was;
-	G->self = Ent (was);
+	{
+		const SelfScope selfScope{Ent (e)};
+		// VR_EnemyDispenser_Spawn(choice);
+		qc::VR_EnemyDispenser_Spawn(choice);
+		// self = was;
+	}
 	// if(choice < 312)
 	if (choice < 312.0f)
 	{

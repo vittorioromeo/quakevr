@@ -43,6 +43,7 @@ constexpr int MG3_OgreBurstVelocity = 9089;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -457,7 +458,7 @@ void MG3_OgreBurstThink ()
 	const FnFrame frame (fnum::MG3_OgreBurstThink);
 	float t0;
 	int t1 = I(86387); // (read before written on a path: the VM's slot)
-	int ogre, oldself;
+	int ogre;
 	// entity ogre = self.owner;
 	ogre = E(G->self)->owner.ofs ();
 	// if(ogre.health <= 0 || !ogre.enemy || ogre.mg3_burst <= 0)
@@ -479,29 +480,29 @@ void MG3_OgreBurstThink ()
 		return;
 	}
 	// entity oldself = self;
-	oldself = G->self.ofs ();
 	// self = ogre;
-	G->self = Ent (ogre);
-	// self.mg3_burst = self.mg3_burst - 1;
-	t1 = QCPP_ADDRESS(G->self, fld::mg3_burst, 408768);
-	QCPP_STOREP(t1, QI(E(G->self)->mg3_burst - 1.0f));
-	// self.mg3_bursting = TRUE;
-	game::self ().set (&qfields::mg3_bursting, G->TRUE_);
-	// if(cvar_hget(cvarh_vr_ogre_friendly_care) <= 0 || !VR_Ogre_FriendInWay()) // (a friend come in the way: this one not thrown)
-	t0 = qbi::cvar_hget(G->cvarh_vr_ogre_friendly_care) <= 0.0f;
-	if (!QI(t0))
 	{
-		t1 = QI(QCPP_ENOT(qc::VR_Ogre_FriendInWay()));
+		const SelfScope selfScope{Ent (ogre)};
+		// self.mg3_burst = self.mg3_burst - 1;
+		t1 = QCPP_ADDRESS(G->self, fld::mg3_burst, 408768);
+		QCPP_STOREP(t1, QI(E(G->self)->mg3_burst - 1.0f));
+		// self.mg3_bursting = TRUE;
+		game::self ().set (&qfields::mg3_bursting, G->TRUE_);
+		// if(cvar_hget(cvarh_vr_ogre_friendly_care) <= 0 || !VR_Ogre_FriendInWay()) // (a friend come in the way: this one not thrown)
+		t0 = qbi::cvar_hget(G->cvarh_vr_ogre_friendly_care) <= 0.0f;
+		if (!QI(t0))
+		{
+			t1 = QI(QCPP_ENOT(qc::VR_Ogre_FriendInWay()));
+		}
+		if (t0 || QF(t1))
+		{
+			// OgreFireGrenade();
+			qc::OgreFireGrenade();
+		}
+		// self.mg3_bursting = FALSE;
+		game::self ().set (&qfields::mg3_bursting, 0.0f);
+		// self = oldself;
 	}
-	if (t0 || QF(t1))
-	{
-		// OgreFireGrenade();
-		qc::OgreFireGrenade();
-	}
-	// self.mg3_bursting = FALSE;
-	game::self ().set (&qfields::mg3_bursting, 0.0f);
-	// self = oldself;
-	G->self = Ent (oldself);
 	// mg3_bn_extra = mg3_bn_extra + 1;
 	G->mg3_bn_extra = G->mg3_bn_extra + 1.0f;
 	// self.nextthink = time + 0.3;

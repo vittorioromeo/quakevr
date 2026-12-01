@@ -98,6 +98,7 @@ constexpr int VR_Decap_TestFrame = 3400;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -1719,7 +1720,7 @@ void VR_Decap_Test (float xTest)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Decap_Test);
 	float rejected, heads, before, pops, ternary_77513, dmg, saw, ternary_77524, ternary_77525, weapon, thing, ternary_77532, kind, f, along, speed, ternary_77538, struck, headsNow, rag, t0, t2;
-	int small_, g_, player, m, hl, ternary, what, ternary_77516, b, ternary_77537, cb, ternary_77544, ternary_77545, ternary_77548, h;
+	int small_, g_, m, hl, ternary, what, ternary_77516, b, ternary_77537, cb, ternary_77544, ternary_77545, ternary_77548, h;
 	glm::vec3 at, playerOrigin, away, aim, down, neck, v0;
 	// if(xTest >= 49 && xTest <= 58)
 	if ((xTest >= 49.0f) && (xTest <= 58.0f))
@@ -1777,8 +1778,7 @@ void VR_Decap_Test (float xTest)
 		if (g_ != G->world.ofs () && E(g_)->health <= 0.0f)
 		{
 			// entity player = self; self = g;
-			player = G->self.ofs ();
-			G->self = Ent (g_);
+			const SelfScope selfScope{Ent (g_)};
 			// self.solid = SOLID_NOT;
 			game::self ().set (&qfields::solid, 0.0f);
 			// gremlin_flip8();
@@ -1786,7 +1786,6 @@ void VR_Decap_Test (float xTest)
 			// VR_Corpse_Watch(g);
 			qc::VR_Corpse_Watch(Ent (g_));
 			// self = player;
-			G->self = Ent (player);
 		}
 		// return;
 		return;

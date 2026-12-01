@@ -32,6 +32,7 @@ constexpr int AD_MonstersTestFrame = 19741;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
 
@@ -246,7 +247,7 @@ void AD_MonstersTestFrame ()
 	const FnFrame frame (fnum::AD_MonstersTestFrame);
 	float t2 = F(77512); // (read before written on a path: the VM's slot)
 	float request, ternary, before, r, t0, t1;
-	int p, m, oldSelf, p5, m5, e5, oldSelf5;
+	int p, m, p5, m5, e5;
 	// float request = cvar_hget(cvarh_vr_ad_mtest);
 	request = qbi::cvar_hget(G->cvarh_vr_ad_mtest);
 	// if(!request)
@@ -283,22 +284,22 @@ void AD_MonstersTestFrame ()
 		// if(m != world)
 		if (!(m != G->world.ofs ())) goto s639267;
 		// entity oldSelf = self;
-		oldSelf = G->self.ofs ();
 		// self = p;
-		G->self = Ent (p);
-		// T_Damage(m, p, p, request == 3 ? max(1, m.health) : 1000);
-		if (request == 3.0f)
 		{
-			t0 = qbi::max_(1.0f, E(m)->health);
-			ternary = t0;
+			const SelfScope selfScope{Ent (p)};
+			// T_Damage(m, p, p, request == 3 ? max(1, m.health) : 1000);
+			if (request == 3.0f)
+			{
+				t0 = qbi::max_(1.0f, E(m)->health);
+				ternary = t0;
+			}
+			else
+			{
+				ternary = 1000.0f;
+			}
+			qc::T_Damage(Ent (m), Ent (p), Ent (p), ternary);
+			// self = oldSelf;
 		}
-		else
-		{
-			ternary = 1000.0f;
-		}
-		qc::T_Damage(Ent (m), Ent (p), Ent (p), ternary);
-		// self = oldSelf;
-		G->self = Ent (oldSelf);
 		// m.ad_gibbed, m.modelindex != 0));
 		bi::dprint (bi::sprintf (QSTRS(70900, "admtest: %s hit: health %g corpse %g gibbed %g drawn %g\n"), E(m)->classname.bits (), E(m)->health, E(m)->vr_corpse, E(m)->ad_gibbed, float(E(m)->modelindex != 0.0f)));
 		// };
@@ -354,13 +355,13 @@ void AD_MonstersTestFrame ()
 			// float before = killed_monsters;
 			before = G->killed_monsters;
 			// entity oldSelf5 = self;
-			oldSelf5 = G->self.ofs ();
 			// self = p5;
-			G->self = Ent (p5);
-			// float r = VR_FoeGrab_NeckSnap(m5, 1, 0);
-			r = qc::VR_FoeGrab_NeckSnap(Ent (m5), 1.0f, 0.0f);
-			// self = oldSelf5;
-			G->self = Ent (oldSelf5);
+			{
+				const SelfScope selfScope2{Ent (p5)};
+				// float r = VR_FoeGrab_NeckSnap(m5, 1, 0);
+				r = qc::VR_FoeGrab_NeckSnap(Ent (m5), 1.0f, 0.0f);
+				// self = oldSelf5;
+			}
 			// m5.health, m5.deadflag, killed_monsters - before));
 			bi::dprint (bi::sprintf (QSTRS(70901, "admtest: %s neck snapped: result %g health %g deadflag %g ki..."), E(m5)->classname.bits (), r, E(m5)->health, E(m5)->deadflag, G->killed_monsters - before));
 		}

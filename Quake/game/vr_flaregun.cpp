@@ -60,6 +60,7 @@ constexpr int weapon_flaregun = 3986;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
 
@@ -347,7 +348,7 @@ void VR_Flare_Strike (Ent f, Ent e)
 	const FnFrame frame (fnum::VR_Flare_Strike);
 	float dmg, burn;
 	int t1 = I(83937); // (read before written on a path: the VM's slot)
-	int os, t0;
+	int t0;
 	// f.vr_flare_struck = TRUE;
 	f.set (&qfields::vr_flare_struck, G->TRUE_);
 	// vr_fg_hits++;
@@ -391,9 +392,8 @@ void VR_Flare_Strike (Ent f, Ent e)
 		bi::dprint (bi::sprintf (QSTRS(58642, "flaregun: flare hit %s: %g (health %g)\n"), E(e)->classname.bits (), dmg, E(e)->health));
 	}
 	// entity os = self;
-	os = G->self.ofs ();
 	// self = f; // (the inflictor's touch)
-	G->self = f;
+	const SelfScope selfScope (f);
 	// if(T_Damage(e, f, f.owner, dmg))
 	t0 = QI(qc::T_Damage(e, f, E(f)->owner, dmg) != 0.0f);
 	if (t0)
@@ -402,7 +402,6 @@ void VR_Flare_Strike (Ent f, Ent e)
 		qc::spawn_touchblood(dmg);
 	}
 	// self = os;
-	G->self = Ent (os);
 	// };
 }
 

@@ -137,6 +137,7 @@ constexpr int VR_Grapple_Report = 2027;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
 
@@ -1181,7 +1182,6 @@ void VR_Grapple_GunInHand (Ent p, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Grapple_GunInHand);
-	int oldSelf;
 	glm::vec3 v7;
 	// gg_where = GW_HAND;
 	G->gg_where = G->TRUE_;
@@ -1190,16 +1190,14 @@ void VR_Grapple_GunInHand (Ent p, float xHand)
 	// gg_hand = xHand;
 	G->gg_hand = xHand;
 	// entity oldSelf = self;
-	oldSelf = G->self.ofs ();
 	// self = p;
-	G->self = p;
+	const SelfScope selfScope (p);
 	// makevectors(VRGetHandRot(xHand));
 	bi::makevectors ((E(G->self)->handrot * float(xHand != G->cVR_OffHand)) + (E(G->self)->offhandrot * float(xHand == G->cVR_OffHand)));
 	// gg_at = VRGetMuzzlePos(xHand) + v_forward * 1.5;
 	v7 = (E(G->self)->muzzlepos * float(xHand != G->cVR_OffHand)) + (E(G->self)->offmuzzlepos * float(xHand == G->cVR_OffHand));
 	G->gg_at = v7 + (G->v_forward * 1.5f);
 	// self = oldSelf;
-	G->self = Ent (oldSelf);
 	// };
 }
 
@@ -1704,7 +1702,6 @@ void VR_Grapple_Home (Ent h, game::Str xWhy)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Grapple_Home);
 	float t0;
-	int oldSelf;
 	// if(VR_Grapple_Debug())
 	t0 = qc::VR_Grapple_Debug() != 0.0f;
 	if (QI(t0))
@@ -1721,9 +1718,8 @@ void VR_Grapple_Home (Ent h, game::Str xWhy)
 		if (G->gg_where == G->TRUE_)
 		{
 			// entity oldSelf = self;
-			oldSelf = G->self.ofs ();
 			// self = gg_player;
-			G->self = G->gg_player;
+			const SelfScope selfScope (G->gg_player);
 			// VRSetEntWeaponFlags(self, gg_hand, VR_Grapple_StripTag(VRGetWeaponFlags(gg_hand)));
 			F(OFS_RETURN) = qc::VR_Grapple_StripTag((E(G->self)->weaponflags * (G->gg_hand != G->cVR_OffHand)) + (E(G->self)->weaponflags2 * (G->gg_hand == G->cVR_OffHand)));
 			qc::VRSetEntWeaponFlags(G->self, G->gg_hand, F(OFS_RETURN));
@@ -1750,7 +1746,6 @@ void VR_Grapple_Home (Ent h, game::Str xWhy)
 			// VR_Grapple_Haptic(gg_hand, 0.08, 120, 0.6);
 			qc::VR_Grapple_Haptic(G->gg_hand, 0.0799999982f, 120.0f, 0.600000024f);
 			// self = oldSelf;
-			G->self = Ent (oldSelf);
 			// else if(gg_where == GW_HOLSTER)
 		}
 		else if (G->gg_where == G->VR_ATT_DAGGER_)
@@ -5514,7 +5509,7 @@ void VR_Grapple_Service (Ent h)
 	const FnFrame frame (fnum::VR_Grapple_Service);
 	float t1 = F(80695); // (read before written on a path: the VM's slot)
 	float found, moved, t0;
-	int where, ternary, holder, ternary_77505, oldSelf, oldSelf2;
+	int where, ternary, holder, ternary_77505;
 	// if(h.gh_served == time)
 	if (E(h)->gh_served == G->time)
 	{
@@ -5641,9 +5636,8 @@ void VR_Grapple_Service (Ent h)
 			return;
 		}
 		// entity oldSelf = self;
-		oldSelf = G->self.ofs ();
 		// self = gg_player;
-		G->self = G->gg_player;
+		const SelfScope selfScope (G->gg_player);
 		// if(gg_where == GW_HAND)
 		if (G->gg_where == G->TRUE_)
 		{
@@ -5657,14 +5651,12 @@ void VR_Grapple_Service (Ent h)
 			qc::VR_Grapple_ServiceHeld(h, -1.0f);
 			// self = oldSelf;
 		}
-		G->self = Ent (oldSelf);
 		// return;
 		return;
 	}
 	// entity oldSelf2 = self;
-	oldSelf2 = G->self.ofs ();
 	// self = h;
-	G->self = h;
+	const SelfScope selfScope2 (h);
 	// if(h.gh_state == GS_RETRACT)
 	if (E(h)->gh_state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
@@ -5700,7 +5692,6 @@ void VR_Grapple_Service (Ent h)
 		}
 		// self = oldSelf2;
 	}
-	G->self = Ent (oldSelf2);
 	// };
 }
 

@@ -65,6 +65,7 @@ constexpr int VR_DMRulesTest_Frame = 20405;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -424,7 +425,6 @@ void VR_DMT_Arm (Ent pl)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DMT_Arm);
 	float t0;
-	int os;
 	// if(!VRIsHandWeaponless(pl, cVR_MainHand))
 	t0 = E(pl)->weapon;
 	if (!((t0 + (E(pl)->weapon2 * 0.0f)) == 0.0f))
@@ -433,15 +433,13 @@ void VR_DMT_Arm (Ent pl)
 		return;
 	}
 	// entity os = self;
-	os = G->self.ofs ();
 	// self = pl;
-	G->self = pl;
+	const SelfScope selfScope (pl);
 	// VR_WeaponUtil_EntAddWeapon(pl, WID_SHOTGUN);
 	qc::VR_WeaponUtil_EntAddWeapon(pl, 4.0f);
 	// VRGiveEntWeapon(pl, cVR_MainHand, WID_SHOTGUN, 0, 5);
 	qc::VRGiveEntWeapon(pl, G->TRUE_, 4.0f, 0.0f, 5.0f);
 	// self = os;
-	G->self = Ent (os);
 	// };
 }
 
@@ -1223,7 +1221,6 @@ void VR_DMT_ArmWith (Ent pl, float xWid)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DMT_ArmWith);
 	float wid, t0, t2, t4;
-	int os;
 	// float wid = VRGetEntWeapon(pl, cVR_MainHand);
 	t0 = E(pl)->weapon;
 	wid = t0 + (E(pl)->weapon2 * 0.0f);
@@ -1234,9 +1231,8 @@ void VR_DMT_ArmWith (Ent pl, float xWid)
 		return;
 	}
 	// entity os = self;
-	os = G->self.ofs ();
 	// self = pl;
-	G->self = pl;
+	const SelfScope selfScope (pl);
 	// if(!VRIsHandWeaponless(pl, cVR_MainHand))
 	t2 = E(pl)->weapon;
 	if (!((t2 + (E(pl)->weapon2 * 0.0f)) == 0.0f))
@@ -1256,7 +1252,6 @@ void VR_DMT_ArmWith (Ent pl, float xWid)
 		qc::W_SetCurrentAmmoFor(G->TRUE_);
 		// self = os;
 	}
-	G->self = Ent (os);
 	// };
 }
 
@@ -1275,7 +1270,7 @@ void VR_DMT_Parry (float ask)
 	const FnFrame frame (fnum::VR_DMT_Parry);
 	float t3 = F(77526); // (read before written on a path: the VM's slot)
 	float landed, lost, ternary, read, parried, t0, t1, t4, t5, t7, t8;
-	int p, os, got;
+	int p, got;
 	glm::vec3 spot, ba, bb, ha, hb;
 	// if(vr_dmt_on != ask)
 	if (G->vr_dmt_on != ask)
@@ -1433,14 +1428,14 @@ void VR_DMT_Parry (float ask)
 		// vr_dmt_read0 = vr_drp_pvp_n;
 		G->vr_dmt_read0 = G->vr_drp_pvp_n;
 		// entity os = self;
-		os = G->self.ofs ();
 		// self = vr_dmt_bot;
-		G->self = G->vr_dmt_bot;
-		// W_Fire_Melee(cVR_MainHand, &vr_dmt_bot.attack_finished);
-		t0 = QF(QCPP_ADDRESS(G->vr_dmt_bot, fld::attack_finished, 681751));
-		qc::W_Fire_Melee(G->TRUE_, QI(t0));
-		// self = os;
-		G->self = Ent (os);
+		{
+			const SelfScope selfScope (G->vr_dmt_bot);
+			// W_Fire_Melee(cVR_MainHand, &vr_dmt_bot.attack_finished);
+			t0 = QF(QCPP_ADDRESS(G->vr_dmt_bot, fld::attack_finished, 681751));
+			qc::W_Fire_Melee(G->TRUE_, QI(t0));
+			// self = os;
+		}
 		// vr_dmt_swung = time;
 		G->vr_dmt_swung = G->time;
 		// VR_Test_Check(vr_dmt_bot.vr_botswing == time, "the bot's sword swing begun (its hand swings it)");
@@ -2236,7 +2231,7 @@ void VR_DMT_Loose (float ask)
 	const FnFrame frame (fnum::VR_DMT_Loose);
 	float t1 = F(77511); // (read before written on a path: the VM's slot)
 	float gibs, weapons, far_, t0;
-	int p, e, os, e_77509;
+	int p, e, e_77509;
 	glm::vec3 at;
 	// if(vr_dmt_on != ask)
 	if (G->vr_dmt_on != ask)
@@ -2454,13 +2449,13 @@ void VR_DMT_Loose (float ask)
 		// lastspawn = vr_dmt_start;
 		G->lastspawn = G->vr_dmt_start;
 		// entity os = self;
-		os = G->self.ofs ();
 		// self = vr_dmt_bot;
-		G->self = G->vr_dmt_bot;
-		// PutClientInServer();
-		qc::PutClientInServer();
-		// self = os;
-		G->self = Ent (os);
+		{
+			const SelfScope selfScope (G->vr_dmt_bot);
+			// PutClientInServer();
+			qc::PutClientInServer();
+			// self = os;
+		}
 		// vector at = vr_dmt_bot.origin - '0 0 1';
 		at = E(G->vr_dmt_bot)->origin - glm::vec3(0.0f, 0.0f, 1.0f);
 		// float far = vlen(at - vr_dmt_start.origin);
@@ -2663,7 +2658,7 @@ void VR_DMT_Bots (float ask)
 	const FnFrame frame (fnum::VR_DMT_Bots);
 	float t11 = F(87609); // (read before written on a path: the VM's slot)
 	float ternary, ok, landed, parried, raised, ternary_77509, mw, ow, two, ternary_77514, both, t0, t1, t4, t6, t10;
-	int p, ternary_77503, os, got, bot, t5;
+	int p, ternary_77503, got, bot, t5;
 	// if(vr_dmt_on != ask)
 	if (G->vr_dmt_on != ask)
 	{
@@ -2855,14 +2850,14 @@ void VR_DMT_Bots (float ask)
 		// vr_dmt_bot2.vr_botswing = 0;
 		G->vr_dmt_bot2.set (&qfields::vr_botswing, 0.0f);
 		// entity os = self;
-		os = G->self.ofs ();
 		// self = vr_dmt_bot2;
-		G->self = G->vr_dmt_bot2;
-		// W_Fire_Melee(cVR_MainHand, &vr_dmt_bot2.attack_finished);
-		t0 = QF(QCPP_ADDRESS(G->vr_dmt_bot2, fld::attack_finished, 683172));
-		qc::W_Fire_Melee(G->TRUE_, QI(t0));
-		// self = os;
-		G->self = Ent (os);
+		{
+			const SelfScope selfScope (G->vr_dmt_bot2);
+			// W_Fire_Melee(cVR_MainHand, &vr_dmt_bot2.attack_finished);
+			t0 = QF(QCPP_ADDRESS(G->vr_dmt_bot2, fld::attack_finished, 683172));
+			qc::W_Fire_Melee(G->TRUE_, QI(t0));
+			// self = os;
+		}
 		// vr_dmt_swung = time;
 		G->vr_dmt_swung = G->time;
 		// VR_Test_Check(vr_dmt_bot2.vr_botswing == time, sprintf("case %g: %s's sword swing begun (a flat player's overhead swing)",
@@ -3238,7 +3233,7 @@ void VR_DMT_Rewind (float ask)
 	const FnFrame frame (fnum::VR_DMT_Rewind);
 	float t1 = F(87609); // (read before written on a path: the VM's slot)
 	float b0, n0, b1, n1, b2, n2, t0;
-	int p, os;
+	int p;
 	glm::vec3 eye;
 	// VR_Test_BeginFlags("dmtest", VR_TEST_LOUD | VR_TEST_ECHO);
 	qc::VR_Test_BeginFlags(QSTRS(72053, "dmtest"), 5.0f);
@@ -3291,26 +3286,26 @@ void VR_DMT_Rewind (float ask)
 	if (G->vr_dmt_human)
 	{
 		// entity os = self;
-		os = G->self.ofs ();
 		// self = vr_dmt_human;
-		G->self = G->vr_dmt_human;
-		// vector eye = self.origin + self.view_ofs;
-		eye = E(G->self)->origin + E(G->self)->view_ofs;
-		// float b0 = lagcompcount(0), n0 = lagcompcount(1);
-		b0 = bi::lagcompcount (0.0f);
-		n0 = bi::lagcompcount (1.0f);
-		// FireBulletsImpl(14, '0 0 1', '0.1 0.1 0', eye, 256, FALSE);
-		qc::FireBulletsImpl(14.0f, glm::vec3(0.0f, 0.0f, 1.0f), glm::vec3(0.100000001f, 0.100000001f, 0.0f), eye, 256.0f, G->cVR_OffHand);
-		// float b1 = lagcompcount(0), n1 = lagcompcount(1);
-		b1 = bi::lagcompcount (0.0f);
-		n1 = bi::lagcompcount (1.0f);
-		// LightningDamage(eye, eye + '0 0 256', self, 0);
-		qc::LightningDamage(eye, eye + glm::vec3(0.0f, 0.0f, 256.0f), G->self, 0.0f);
-		// float b2 = lagcompcount(0), n2 = lagcompcount(1);
-		b2 = bi::lagcompcount (0.0f);
-		n2 = bi::lagcompcount (1.0f);
-		// self = os;
-		G->self = Ent (os);
+		{
+			const SelfScope selfScope (G->vr_dmt_human);
+			// vector eye = self.origin + self.view_ofs;
+			eye = E(G->self)->origin + E(G->self)->view_ofs;
+			// float b0 = lagcompcount(0), n0 = lagcompcount(1);
+			b0 = bi::lagcompcount (0.0f);
+			n0 = bi::lagcompcount (1.0f);
+			// FireBulletsImpl(14, '0 0 1', '0.1 0.1 0', eye, 256, FALSE);
+			qc::FireBulletsImpl(14.0f, glm::vec3(0.0f, 0.0f, 1.0f), glm::vec3(0.100000001f, 0.100000001f, 0.0f), eye, 256.0f, G->cVR_OffHand);
+			// float b1 = lagcompcount(0), n1 = lagcompcount(1);
+			b1 = bi::lagcompcount (0.0f);
+			n1 = bi::lagcompcount (1.0f);
+			// LightningDamage(eye, eye + '0 0 256', self, 0);
+			qc::LightningDamage(eye, eye + glm::vec3(0.0f, 0.0f, 256.0f), G->self, 0.0f);
+			// float b2 = lagcompcount(0), n2 = lagcompcount(1);
+			b2 = bi::lagcompcount (0.0f);
+			n2 = bi::lagcompcount (1.0f);
+			// self = os;
+		}
 		// VR_Test_Check(b1 - b0 == 1 && n1 - n0 >= 14, sprintf(
 		t0 = (b1 - b0) == 1.0f && (n1 - n0) >= 14.0f;
 		// "his 14-pellet blast: one rewind (%g), its pellets inside it (%g)", b1 - b0, n1 - n0));

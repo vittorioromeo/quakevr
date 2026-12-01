@@ -165,6 +165,7 @@ constexpr int AD_HoseCutTest = 19684;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -219,7 +220,7 @@ void VR_ADGun_TestPlace (Ent p, float xDist)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADGun_TestPlace);
-	int t, oldSelf;
+	int t;
 	glm::vec3 at, v3, v4;
 	// entity t = vr_adgun_test_target;
 	t = G->vr_adgun_test_target.ofs ();
@@ -252,15 +253,15 @@ void VR_ADGun_TestPlace (Ent p, float xDist)
 	// t.health = 100000;
 	Ent (t).set (&qfields::health, 100000.0f);
 	// entity oldSelf = self;
-	oldSelf = G->self.ofs ();
 	// self = p;
-	G->self = p;
-	// vector at = VRGetMuzzlePos(cVR_MainHand) + VRGetWeaponFireRotFwd(cVR_MainHand) * xDist;
-	v3 = (E(G->self)->muzzlepos * 1.0f) + (E(G->self)->offmuzzlepos * 0.0f);
-	v4 = qc::VRGetWeaponFireRotFwd(G->TRUE_) * xDist;
-	at = v3 + v4;
-	// self = oldSelf;
-	G->self = Ent (oldSelf);
+	{
+		const SelfScope selfScope (p);
+		// vector at = VRGetMuzzlePos(cVR_MainHand) + VRGetWeaponFireRotFwd(cVR_MainHand) * xDist;
+		v3 = (E(G->self)->muzzlepos * 1.0f) + (E(G->self)->offmuzzlepos * 0.0f);
+		v4 = qc::VRGetWeaponFireRotFwd(G->TRUE_) * xDist;
+		at = v3 + v4;
+		// self = oldSelf;
+	}
 	// setorigin(t, at - '0 0 4');
 	bi::setorigin (Ent (t), at - glm::vec3(0.0f, 0.0f, 4.0f));
 	// };
@@ -413,20 +414,20 @@ void VR_ADGun_FxTestPlace (Ent p)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADGun_FxTestPlace);
 	float gap, ternary, t0;
-	int m, oldSelf;
+	int m;
 	glm::vec3 fwd, at;
 	// entity m = vr_adgun_t73_mon;
 	m = G->vr_adgun_t73_mon.ofs ();
 	// entity oldSelf = self;
-	oldSelf = G->self.ofs ();
 	// self = p;
-	G->self = p;
-	// vector fwd = VRGetWeaponFireRotFwd(cVR_MainHand);
-	fwd = qc::VRGetWeaponFireRotFwd(G->TRUE_);
-	// vector at = VRGetMuzzlePos(cVR_MainHand);
-	at = (E(G->self)->muzzlepos * 1.0f) + (E(G->self)->offmuzzlepos * 0.0f);
-	// self = oldSelf;
-	G->self = Ent (oldSelf);
+	{
+		const SelfScope selfScope (p);
+		// vector fwd = VRGetWeaponFireRotFwd(cVR_MainHand);
+		fwd = qc::VRGetWeaponFireRotFwd(G->TRUE_);
+		// vector at = VRGetMuzzlePos(cVR_MainHand);
+		at = (E(G->self)->muzzlepos * 1.0f) + (E(G->self)->offmuzzlepos * 0.0f);
+		// self = oldSelf;
+	}
 	// if(vr_adgun_t73_fly)
 	if (G->vr_adgun_t73_fly != 0.0f)
 	{
@@ -1193,20 +1194,19 @@ void VR_ADXbow_Target (Ent p, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADXbow_Target);
-	int was;
 	glm::vec3 at, v3, v4;
 	// VR_ADGun_TestPlace(p, 64);
 	qc::VR_ADGun_TestPlace(p, 64.0f);
 	// entity was = self;
-	was = G->self.ofs ();
 	// self = p;
-	G->self = p;
-	// vector at = VRGetMuzzlePos(xHand) + VRGetWeaponFireRotFwd(xHand) * 40;
-	v3 = (E(G->self)->muzzlepos * float(xHand != G->cVR_OffHand)) + (E(G->self)->offmuzzlepos * float(xHand == G->cVR_OffHand));
-	v4 = qc::VRGetWeaponFireRotFwd(xHand) * 40.0f;
-	at = v3 + v4;
-	// self = was;
-	G->self = Ent (was);
+	{
+		const SelfScope selfScope (p);
+		// vector at = VRGetMuzzlePos(xHand) + VRGetWeaponFireRotFwd(xHand) * 40;
+		v3 = (E(G->self)->muzzlepos * float(xHand != G->cVR_OffHand)) + (E(G->self)->offmuzzlepos * float(xHand == G->cVR_OffHand));
+		v4 = qc::VRGetWeaponFireRotFwd(xHand) * 40.0f;
+		at = v3 + v4;
+		// self = was;
+	}
 	// setorigin(vr_adgun_test_target, at - '0 0 4');
 	bi::setorigin (G->vr_adgun_test_target, at - glm::vec3(0.0f, 0.0f, 4.0f));
 	// vr_adgun_test_target.health = 100000;
@@ -1243,19 +1243,18 @@ void VR_ADXbow_Hold (Ent p, float xHand)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADXbow_Hold);
 	float t8;
-	int was;
 	glm::vec3 toMuzzle, v6;
 	// entity was = self;
-	was = G->self.ofs ();
 	// self = p;
-	G->self = p;
-	// vector toMuzzle = VRGetMuzzlePos(xHand) - VRGetHandPos(xHand);
-	v6 = (E(G->self)->muzzlepos * float(xHand != G->cVR_OffHand)) + (E(G->self)->offmuzzlepos * float(xHand == G->cVR_OffHand));
-	toMuzzle = v6 - ((E(G->self)->handpos * float(xHand != G->cVR_OffHand)) + (E(G->self)->offhandpos * float(xHand == G->cVR_OffHand)));
-	// makevectors(VRGetWeaponFireRot(xHand));
-	bi::makevectors (qc::VRGetWeaponFireRot(xHand));
-	// self = was;
-	G->self = Ent (was);
+	{
+		const SelfScope selfScope (p);
+		// vector toMuzzle = VRGetMuzzlePos(xHand) - VRGetHandPos(xHand);
+		v6 = (E(G->self)->muzzlepos * float(xHand != G->cVR_OffHand)) + (E(G->self)->offmuzzlepos * float(xHand == G->cVR_OffHand));
+		toMuzzle = v6 - ((E(G->self)->handpos * float(xHand != G->cVR_OffHand)) + (E(G->self)->offhandpos * float(xHand == G->cVR_OffHand)));
+		// makevectors(VRGetWeaponFireRot(xHand));
+		bi::makevectors (qc::VRGetWeaponFireRot(xHand));
+		// self = was;
+	}
 	// xHand, VRGetEntWeapon(p, xHand), toMuzzle * v_forward, toMuzzle * v_right, toMuzzle * v_up));
 	t8 = (E(p)->weapon * (xHand != G->cVR_OffHand)) + (E(p)->weapon2 * (xHand == G->cVR_OffHand));
 	bi::bprint (bi::sprintf (QSTRS(70685, "adxb: hold (hand %g, weapon %g): muzzle %.1f ahead of the ha..."), xHand, t8, qdot(toMuzzle, G->v_forward), qdot(toMuzzle, G->v_right), qdot(toMuzzle, G->v_up)));
@@ -1717,7 +1716,7 @@ void VR_ADFred_Think ()
 	float t2 = F(77513); // (read before written on a path: the VM's slot)
 	float t5 = F(86817); // (read before written on a path: the VM's slot)
 	float cut, ternary_77507, ternary_77508, t0, t3;
-	int p, k, m, ternary, w, t, ternary_77506, os, ternary_77510;
+	int p, k, m, ternary, w, t, ternary_77506, ternary_77510;
 	// entity p = self.owner;
 	p = E(G->self)->owner.ofs ();
 	// if(vr_adfred_step == 0)
@@ -1923,13 +1922,13 @@ void VR_ADFred_Think ()
 		// vr_adfred_drops = vr_adgun_freddie_drops;
 		G->vr_adfred_drops = G->vr_adgun_freddie_drops;
 		// entity os = self;
-		os = G->self.ofs ();
 		// self = self.enemy;
-		G->self = E(G->self)->enemy;
-		// ad_monster_ThrowGib();
-		qc::ad_monster_ThrowGib();
-		// self = os;
-		G->self = Ent (os);
+		{
+			const SelfScope selfScope (E(G->self)->enemy);
+			// ad_monster_ThrowGib();
+			qc::ad_monster_ThrowGib();
+			// self = os;
+		}
 		// vr_adgun_freddie_drops - vr_adfred_drops), self.enemy.ad_gibbed && vr_adgun_freddie_drops == vr_adfred_drops);
 		bi::sprintf (QSTRS(70708, "his body gibbed after the cut: no second super nailgun (%g)"), G->vr_adgun_freddie_drops - G->vr_adfred_drops);
 		t2 = E(E(G->self)->enemy)->ad_gibbed;
@@ -2930,7 +2929,7 @@ void AD_HoseCutTest (float request, Ent p)
 	const FnFrame frame (fnum::AD_HoseCutTest);
 	float t11 = F(86827); // (read before written on a path: the VM's slot)
 	float ternary, along, thing, len, i, ternary_77533, cuts, ternary_77536, held, bursts, fields, t0, t2;
-	int m, ternary_77503, ternary_77504, g_, t, b, sweeper, ternary_77537, ternary_77538, ct, thrower, f, ternary_77548;
+	int m, ternary_77503, ternary_77504, g_, t, b, ternary_77537, ternary_77538, ct, f, ternary_77548;
 	glm::vec3 mid, dir, perp, floorAt, hoseAt, g1, g0, from, v0;
 	// if(request == 191)
 	if (request == 191.0f)
@@ -3120,13 +3119,13 @@ void AD_HoseCutTest (float request, Ent p)
 		// float cuts = vr_hosecut_count;
 		cuts = G->vr_hosecut_count;
 		// entity sweeper = self;
-		sweeper = G->self.ofs ();
 		// self = p; // (VR_Melee_Strike's: the player's blow)
-		G->self = p;
-		// VR_HoseCut_Melee(cVR_MainHand, b);
-		qc::VR_HoseCut_Melee(G->TRUE_, Ent (b));
-		// self = sweeper;
-		G->self = Ent (sweeper);
+		{
+			const SelfScope selfScope (p);
+			// VR_HoseCut_Melee(cVR_MainHand, b);
+			qc::VR_HoseCut_Melee(G->TRUE_, Ent (b));
+			// self = sweeper;
+		}
 		// vr_hosecut_speed_test = 0;
 		G->vr_hosecut_speed_test = 0.0f;
 		// thing, b.mh_wid, len, vr_rib_n, cvar_hget(cvarh_temp1) > 0 ? cvar_hget(cvarh_temp1) : 5, hoseAt, along));
@@ -3212,13 +3211,13 @@ void AD_HoseCutTest (float request, Ent p)
 		// makevectors(p.angles_y * '0 1 0');
 		bi::makevectors (E(p)->angles.y * glm::vec3(0.0f, 1.0f, 0.0f));
 		// entity thrower = self;
-		thrower = G->self.ofs ();
 		// self = p;
-		G->self = p;
-		// VR_Carry_Throw(ct, v_forward * 450 + '0 0 200');
-		qc::VR_Carry_Throw(Ent (ct), (G->v_forward * 450.0f) + glm::vec3(0.0f, 0.0f, 200.0f));
-		// self = thrower;
-		G->self = Ent (thrower);
+		{
+			const SelfScope selfScope2 (p);
+			// VR_Carry_Throw(ct, v_forward * 450 + '0 0 200');
+			qc::VR_Carry_Throw(Ent (ct), (G->v_forward * 450.0f) + glm::vec3(0.0f, 0.0f, 200.0f));
+			// self = thrower;
+		}
 		// vr_ad_test_z = ct.origin_x; // (where it was thrown from: 196's distance)
 		G->vr_ad_test_z = E(ct)->origin.x;
 		// vr_ad_test_clip = ct.origin_y;

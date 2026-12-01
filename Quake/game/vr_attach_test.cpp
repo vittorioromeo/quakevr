@@ -90,6 +90,7 @@ constexpr int VR_AER_FrameSeen = 4348;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -195,19 +196,19 @@ Ent VR_AT_Bayonet (float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AT_Bayonet);
-	int e, oldSelf;
+	int e;
 	// entity e = spawn();
 	e = bi::spawn ().ofs ();
 	// setorigin(e, VRGetEntHandPos(self, xHand));
 	bi::setorigin (Ent (e), (E(G->self)->handpos * float(xHand != G->cVR_OffHand)) + (E(G->self)->offhandpos * float(xHand == G->cVR_OffHand)));
 	// entity oldSelf = self;
-	oldSelf = G->self.ofs ();
 	// self = e;
-	G->self = Ent (e);
-	// vr_bayonet();
-	qc::vr_bayonet();
-	// self = oldSelf;
-	G->self = Ent (oldSelf);
+	{
+		const SelfScope selfScope{Ent (e)};
+		// vr_bayonet();
+		qc::vr_bayonet();
+		// self = oldSelf;
+	}
 	// setorigin(e, VRGetEntHandPos(self, xHand));
 	bi::setorigin (Ent (e), (E(G->self)->handpos * float(xHand != G->cVR_OffHand)) + (E(G->self)->offhandpos * float(xHand == G->cVR_OffHand)));
 	// VR_Carry_Start(self, xHand, e);
@@ -2748,13 +2749,12 @@ void VR_AT_PersistSet ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AT_PersistSet);
 	float hs;
-	int p, oldself, r, dg;
+	int p, r, dg;
 	// entity p = VR_Player(); // (StartFrame runs the tests: self is whatever ran last, after a level change not the player)
 	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// entity oldself = self;
-	oldself = G->self.ofs ();
 	// self = p;
-	G->self = Ent (p);
+	const SelfScope selfScope{Ent (p)};
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_SHOTGUN, 0, 0);
 	qc::VRGiveEntWeapon(Ent (p), G->TRUE_, 4.0f, 0.0f, 0.0f);
 	// if(VRGetEntWeaponInst(p, cVR_MainHand) == world)
@@ -2808,7 +2808,6 @@ void VR_AT_PersistSet ()
 	// bprint(sprintf("attachpersist: set (the dagger #%g)\n", dg.wi_uid));
 	bi::bprint (bi::sprintf (QSTRS(60133, "attachpersist: set (the dagger #%g)\n"), E(dg)->wi_uid));
 	// self = oldself;
-	G->self = Ent (oldself);
 	// };
 }
 
@@ -2819,13 +2818,12 @@ void VR_AT_PersistCheck ()
 	const FnFrame frame (fnum::VR_AT_PersistCheck);
 	float t15 = F(77527); // (read before written on a path: the VM's slot)
 	float ternary, hs, ternary_77505, dgid, ternary_77508, ternary_77509, ternary_77511, t0, t2, t3, t5, t6, t8, t10, t12, t13, t18;
-	int p, oldself, m, r, o, d, t7, t11;
+	int p, m, r, o, d, t7, t11;
 	// entity p = VR_Player();
 	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// entity oldself = self;
-	oldself = G->self.ofs ();
 	// self = p; // (getHolsterWeapon reads self)
-	G->self = Ent (p);
+	const SelfScope selfScope{Ent (p)};
 	// VR_Test_BeginFlags("attachpersist", VR_TEST_LOUD);
 	qc::VR_Test_BeginFlags(QSTRS(60134, "attachpersist"), G->TRUE_);
 	// entity m = VRGetEntWeaponInst(p, cVR_MainHand);
@@ -2949,7 +2947,6 @@ void VR_AT_PersistCheck ()
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// self = oldself;
-	G->self = Ent (oldself);
 	// };
 }
 
@@ -3106,13 +3103,12 @@ void VR_AREC_Set ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AREC_Set);
 	float hs, hs2, t0, t2, t3;
-	int p, oldself, keep, h, l, bd, t1;
+	int p, keep, h, l, bd, t1;
 	// entity p = VR_Player();
 	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// entity oldself = self;
-	oldself = G->self.ofs ();
 	// self = p;
-	G->self = Ent (p);
+	const SelfScope selfScope{Ent (p)};
 	// cvar_set("vr_attach_daggers", "1");
 	bi::cvar_set (QSTRS(51599, "vr_attach_daggers"), QSTRS(54853, "1"));
 	// p.items = p.items | IT_NAILGUN;
@@ -3213,7 +3209,6 @@ void VR_AREC_Set ()
 	F(OFS_RETURN) = qc::VR_AREC_Uid(4.0f);
 	bi::bprint (bi::sprintf (QSTRS(60140, "attachrec: set (guns #%g #%g #%g #%g, stowed #%g)\n"), t0, t1, t2, t3, F(OFS_RETURN)));
 	// self = oldself;
-	G->self = Ent (oldself);
 	// };
 }
 
@@ -3273,13 +3268,12 @@ void VR_AREC_Check ()
 	float t1 = F(77505); // (read before written on a path: the VM's slot)
 	float t4 = F(77508); // (read before written on a path: the VM's slot)
 	float t2, t6;
-	int p, oldself, s, b, d, t0, t3, t7;
+	int p, s, b, d, t0, t3, t7;
 	// entity p = VR_Player();
 	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// entity oldself = self;
-	oldself = G->self.ofs ();
 	// self = p;
-	G->self = Ent (p);
+	const SelfScope selfScope{Ent (p)};
 	// VR_Test_BeginFlags("attachrec", VR_TEST_LOUD);
 	qc::VR_Test_BeginFlags(QSTRS(60142, "attachrec"), G->TRUE_);
 	// VR_AREC_CheckGun(VRGetEntWeaponInst(p, cVR_MainHand), 0, "the main hand's nailgun");
@@ -3382,7 +3376,6 @@ void VR_AREC_Check ()
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict();
 	// self = oldself;
-	G->self = Ent (oldself);
 	// };
 }
 
@@ -3414,13 +3407,12 @@ void VR_AT_HolsterSet ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AT_HolsterSet);
-	int p, oldself;
+	int p;
 	// entity p = VR_Player();
 	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// entity oldself = self;
-	oldself = G->self.ofs ();
 	// self = p; // (setHolsterWeapon reads self)
-	G->self = Ent (p);
+	const SelfScope selfScope{Ent (p)};
 	// VRSetHandEmpty(p, cVR_MainHand);
 	qc::VRSetHandEmpty(Ent (p), G->TRUE_);
 	// VRSetHandEmpty(p, cVR_OffHand);
@@ -3434,7 +3426,6 @@ void VR_AT_HolsterSet ()
 	// bprint("attachholster: set\n");
 	bi::bprint (QSTRS(60151, "attachholster: set\n"));
 	// self = oldself;
-	G->self = Ent (oldself);
 	// };
 }
 

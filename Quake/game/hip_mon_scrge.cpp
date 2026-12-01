@@ -116,6 +116,7 @@ constexpr int monster_scourge = 7036;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
 
@@ -1373,7 +1374,7 @@ void ScourgeTriggerTouch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ScourgeTriggerTouch);
 	float t1;
-	int targ, t0;
+	int targ;
 	glm::vec3 dir;
 	// if(other.flags & (FL_MONSTER | FL_CLIENT))
 	if ((float)((int)E(G->other)->flags & (int)40.0f) != 0.0f)
@@ -1412,24 +1413,24 @@ void ScourgeTriggerTouch ()
 	if (G->time > E(E(G->self)->lastvictim)->duration)
 	{
 		// tempent = self;
-		t0 = G->self.ofs ();
 		// self = targ;
-		G->self = Ent (targ);
-		// if(random()<0.5)
-		t1 = qbi::random() < 0.5f;
-		if (QI(t1))
 		{
-			// scourge_strafeleft1();
-			qc::scourge_strafeleft1();
-			// else
-			// scourge_straferight1();
+			const SelfScope selfScope{Ent (targ)};
+			// if(random()<0.5)
+			t1 = qbi::random() < 0.5f;
+			if (QI(t1))
+			{
+				// scourge_strafeleft1();
+				qc::scourge_strafeleft1();
+				// else
+				// scourge_straferight1();
+			}
+			else
+			{
+				qc::scourge_straferight1();
+				// self = tempent;
+			}
 		}
-		else
-		{
-			qc::scourge_straferight1();
-			// self = tempent;
-		}
-		G->self = Ent (t0);
 		// self.lastvictim.duration = time + 1.25;
 		Ent (E(G->self)->lastvictim).set (&qfields::duration, G->time + 1.25f);
 	}

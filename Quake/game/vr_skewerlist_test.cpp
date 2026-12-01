@@ -38,6 +38,7 @@ constexpr int VR_SKL_AfterLoad = 4247;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
 
@@ -124,7 +125,6 @@ Ent VR_SKL_Shot (Ent p, Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SKL_Shot);
-	int os;
 	glm::vec3 at, ternary;
 	// makevectors(p.angles);
 	bi::makevectors (E(p)->angles);
@@ -145,13 +145,13 @@ Ent VR_SKL_Shot (Ent p, Ent g_)
 	// hit_hand = -1;
 	G->hit_hand = -1.0f;
 	// entity os = self;
-	os = G->self.ofs ();
 	// self = p;
-	G->self = p;
-	// VR_Gib_TraceHeld(at + v_right * 60, at - v_right * 60);
-	qc::VR_Gib_TraceHeld(at + (G->v_right * 60.0f), at - (G->v_right * 60.0f));
-	// self = os;
-	G->self = Ent (os);
+	{
+		const SelfScope selfScope (p);
+		// VR_Gib_TraceHeld(at + v_right * 60, at - v_right * 60);
+		qc::VR_Gib_TraceHeld(at + (G->v_right * 60.0f), at - (G->v_right * 60.0f));
+		// self = os;
+	}
 	// return trace_ent;
 	return G->trace_ent;
 }

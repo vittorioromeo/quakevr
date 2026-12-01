@@ -46,6 +46,7 @@ constexpr int VR_Attach_Unpack = 1557;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -137,15 +138,12 @@ void VR_Attach_Ammo (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Attach_Ammo);
-	int oldSelf;
 	// entity oldSelf = self;
-	oldSelf = G->self.ofs ();
 	// self = p;
-	G->self = p;
+	const SelfScope selfScope (p);
 	// W_SetCurrentAmmo();
 	qc::W_SetCurrentAmmo();
 	// self = oldSelf;
-	G->self = Ent (oldSelf);
 	// };
 }
 
@@ -331,7 +329,7 @@ void VR_Attach_TakeOff (Ent p, float xHand, float xByKey)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Attach_TakeOff);
 	float g_, kind, ternary, fb, ternary_77509, ternary_77518, t2;
-	int inst, d, ternary_77507, e, oldSelf, t4;
+	int inst, d, ternary_77507, e, t4;
 	glm::vec3 at, a;
 	// float g = VRGetOtherHand(xHand);
 	g_ = (G->cVR_OffHand * (xHand != G->cVR_OffHand)) + (xHand == G->cVR_OffHand);
@@ -410,13 +408,13 @@ void VR_Attach_TakeOff (Ent p, float xHand, float xByKey)
 	// setorigin(e, at);
 	bi::setorigin (Ent (e), at);
 	// entity oldSelf = self;
-	oldSelf = G->self.ofs ();
 	// self = e;
-	G->self = Ent (e);
-	// vr_bayonet(); // (it lies where it is put below: its spawn's drop to the floor undone)
-	qc::vr_bayonet();
-	// self = oldSelf;
-	G->self = Ent (oldSelf);
+	{
+		const SelfScope selfScope{Ent (e)};
+		// vr_bayonet(); // (it lies where it is put below: its spawn's drop to the floor undone)
+		qc::vr_bayonet();
+		// self = oldSelf;
+	}
 	// vector a = VRGetEntHandRot(p, xByKey ? xHand : g);
 	if (xByKey != 0.0f)
 	{

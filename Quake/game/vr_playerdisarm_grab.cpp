@@ -33,6 +33,7 @@ constexpr int VR_PDG_Frame = 20366;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
 
@@ -54,16 +55,15 @@ float VR_PDG_Gap (Ent v, float vh, glm::vec3 at)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PDG_Gap);
 	float ok, d, i;
-	int was;
 	glm::vec3 hs;
 	// entity was = self;
-	was = G->self.ofs ();
 	// self = v; // (VR_Melee_Line's helpers read self)
-	G->self = v;
-	// float ok = VR_Parry_WeaponLine(v, vh);
-	ok = qc::VR_Parry_WeaponLine(v, vh);
-	// self = was;
-	G->self = Ent (was);
+	{
+		const SelfScope selfScope (v);
+		// float ok = VR_Parry_WeaponLine(v, vh);
+		ok = qc::VR_Parry_WeaponLine(v, vh);
+		// self = was;
+	}
 	// if(!ok)
 	if (!QI(ok))
 	{

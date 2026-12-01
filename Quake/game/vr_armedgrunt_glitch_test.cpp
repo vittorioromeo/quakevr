@@ -42,6 +42,7 @@ constexpr int VR_AGTest_Glitch = 20905;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -480,7 +481,7 @@ void VR_AGG_Next ()
 	const FnFrame frame (fnum::VR_AGG_Next);
 	float kind, set, w1, ternary;
 	int t2 = I(87689); // (read before written on a path: the VM's slot)
-	int p, g_, tg, oldself, sub, ternary_77508, ternary_77509, t0;
+	int p, g_, tg, sub, ternary_77508, ternary_77509, t0;
 	glm::vec3 num;
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player.ofs ();
@@ -544,15 +545,15 @@ void VR_AGG_Next ()
 	// setorigin(tg, vr_agg_centre + v_forward * 220);
 	bi::setorigin (Ent (tg), G->vr_agg_centre + (G->v_forward * 220.0f));
 	// entity oldself = self;
-	oldself = G->self.ofs ();
 	// self = g;
-	G->self = Ent (g_);
-	// self.enemy = tg;
-	game::self ().set (&qfields::enemy, Ent (tg));
-	// FoundTarget();
-	qc::FoundTarget();
-	// self = oldself;
-	G->self = Ent (oldself);
+	{
+		const SelfScope selfScope{Ent (g_)};
+		// self.enemy = tg;
+		game::self ().set (&qfields::enemy, Ent (tg));
+		// FoundTarget();
+		qc::FoundTarget();
+		// self = oldself;
+	}
 	// vr_agg_at = cvar_hget(cvarh_temp1) == 1 ? time - VR_AGG_CLOSE_AT : time;
 	t2 = QI(qbi::cvar_hget(G->cvarh_temp1) == 1.0f);
 	if (t2)
@@ -608,7 +609,7 @@ void VR_AGTest_Glitch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGTest_Glitch);
 	float ternary, s, end, ternary_77505, a, ternary_77510, ternary_77511, ternary_77512, t0;
-	int p, g_, tg, oldself, t1;
+	int p, g_, tg, t1;
 	glm::vec3 at, v0;
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player.ofs ();
@@ -801,15 +802,13 @@ void VR_AGTest_Glitch ()
 		if (t0 && QF(t1))
 		{
 			// entity oldself = self;
-			oldself = G->self.ofs ();
 			// self = g;
-			G->self = Ent (g_);
+			const SelfScope selfScope{Ent (g_)};
 			// self.enemy = tg;
 			game::self ().set (&qfields::enemy, Ent (tg));
 			// FoundTarget();
 			qc::FoundTarget();
 			// self = oldself;
-			G->self = Ent (oldself);
 		}
 		// if(s >= 13.2 && vr_agg_hits < 1 + floor((s - 13.2) / 0.7) && vr_agg_hits < 3)
 		t0 = s >= 13.1999998f;

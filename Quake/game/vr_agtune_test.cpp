@@ -49,6 +49,7 @@ constexpr int VR_AGTune_TestFrame = 21307;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -10936,17 +10937,14 @@ void VR_AGTT_Hunt (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGTT_Hunt);
-	int oldself;
 	// entity oldself = self;
-	oldself = G->self.ofs ();
 	// self = g;
-	G->self = g_;
+	const SelfScope selfScope (g_);
 	// self.enemy = vr_agtt_pl;
 	game::self ().set (&qfields::enemy, G->vr_agtt_pl);
 	// FoundTarget();
 	qc::FoundTarget();
 	// self = oldself;
-	G->self = Ent (oldself);
 	// };
 }
 
@@ -11100,7 +11098,6 @@ float VR_AGTT_Reload (float wid)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGTT_Reload);
 	float t, ternary;
-	int oldself;
 	// if(vr_agtt_phase == 0)
 	if (G->vr_agtt_phase == 0.0f)
 	{
@@ -11115,13 +11112,13 @@ float VR_AGTT_Reload (float wid)
 		// vr_agtt_shots = vr_agtt_g.vr_ag_reloads;
 		G->vr_agtt_shots = E(G->vr_agtt_g)->vr_ag_reloads;
 		// entity oldself = self;
-		oldself = G->self.ofs ();
 		// self = vr_agtt_g;
-		G->self = G->vr_agtt_g;
-		// vr_ag_reload1();
-		qc::vr_ag_reload1();
-		// self = oldself;
-		G->self = Ent (oldself);
+		{
+			const SelfScope selfScope (G->vr_agtt_g);
+			// vr_ag_reload1();
+			qc::vr_ag_reload1();
+			// self = oldself;
+		}
 		// vr_agtt_t0 = time;
 		G->vr_agtt_t0 = G->time;
 		// vr_agtt_phase = 1;
@@ -11159,18 +11156,17 @@ float VR_AGTT_Step (Ent g_, float rel)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGTT_Step);
 	float d;
-	int oldself;
 	glm::vec3 o;
 	// vector o = g.origin;
 	o = E(g_)->origin;
 	// entity oldself = self;
-	oldself = G->self.ofs ();
 	// self = g;
-	G->self = g_;
-	// VR_AG_Walk(g.angles_y + rel, 10);
-	qc::VR_AG_Walk(E(g_)->angles.y + rel, 10.0f);
-	// self = oldself;
-	G->self = Ent (oldself);
+	{
+		const SelfScope selfScope (g_);
+		// VR_AG_Walk(g.angles_y + rel, 10);
+		qc::VR_AG_Walk(E(g_)->angles.y + rel, 10.0f);
+		// self = oldself;
+	}
 	// float d = vlen(g.origin - o);
 	d = qbi::vlen(E(g_)->origin - o);
 	// setorigin(g, o);
@@ -11226,16 +11222,15 @@ void VR_AGTT_SwingBegin (Ent g_, float raised)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGTT_SwingBegin);
-	int oldself;
 	glm::vec3 v0;
 	// entity oldself = self;
-	oldself = G->self.ofs ();
 	// self = g;
-	G->self = g_;
-	// VR_AGP_Begin(VR_AGP_SWING);
-	qc::VR_AGP_Begin(G->VR_ATT_DAGGER_);
-	// self = oldself;
-	G->self = Ent (oldself);
+	{
+		const SelfScope selfScope (g_);
+		// VR_AGP_Begin(VR_AGP_SWING);
+		qc::VR_AGP_Begin(G->VR_ATT_DAGGER_);
+		// self = oldself;
+	}
 	// g.vr_ag_act_kind = 0;
 	g_.set (&qfields::vr_ag_act_kind, 0.0f);
 	// g.vr_ag_act_var = 0.5;

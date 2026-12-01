@@ -61,6 +61,7 @@ constexpr int VR_Reload_Test = 1520;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -2776,7 +2777,7 @@ void VR_Reload_TestPouchCatchWatch ()
 	const FnFrame frame (fnum::VR_Reload_TestPouchCatchWatch);
 	float t1 = F(80293); // (read before written on a path: the VM's slot)
 	float c, gone, past, late, now, t0, t2;
-	int p, w, r, os;
+	int p, r;
 	// entity p = self.owner;
 	p = E(G->self)->owner.ofs ();
 	// if(vr_rt_pc_settle > 0)
@@ -2788,13 +2789,11 @@ void VR_Reload_TestPouchCatchWatch ()
 		if (G->vr_rt_pc_settle == 0.0f)
 		{
 			// entity w = self;
-			w = G->self.ofs ();
 			// self = p;
-			G->self = Ent (p);
+			const SelfScope selfScope{Ent (p)};
 			// VR_Reload_TestPouchCatchEject();
 			qc::VR_Reload_TestPouchCatchEject();
 			// self = w;
-			G->self = Ent (w);
 		}
 		// self.nextthink = time;
 		game::self ().set (&qfields::nextthink, G->time);
@@ -2916,13 +2915,13 @@ void VR_Reload_TestPouchCatchWatch ()
 	// vr_rt_pc_case = c + 1;
 	G->vr_rt_pc_case = c + 1.0f;
 	// entity os = self;
-	os = G->self.ofs ();
 	// self = p;
-	G->self = Ent (p);
-	// VR_Reload_TestPouchCatchNext();
-	qc::VR_Reload_TestPouchCatchNext();
-	// self = os;
-	G->self = Ent (os);
+	{
+		const SelfScope selfScope2{Ent (p)};
+		// VR_Reload_TestPouchCatchNext();
+		qc::VR_Reload_TestPouchCatchNext();
+		// self = os;
+	}
 	// if(vr_rt_pc_watch != world)
 	if (G->vr_rt_pc_watch != G->world)
 	{

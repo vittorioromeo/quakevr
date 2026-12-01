@@ -49,6 +49,7 @@ constexpr int VR_CrushTest_Frame = 20896;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -91,20 +92,17 @@ void VR_CST_Move (Ent m, glm::vec3 xTo)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_CST_Move);
-	int oldSelf;
 	glm::vec3 c;
 	// vector c = (m.mins + m.maxs) * 0.5;
 	c = (E(m)->mins + E(m)->maxs) * 0.5f;
 	// c_z = m.mins_z;
 	c.z = E(m)->mins.z;
 	// entity oldSelf = self;
-	oldSelf = G->self.ofs ();
 	// self = m;
-	G->self = m;
+	const SelfScope selfScope (m);
 	// SUB_CalcMove(xTo - c, 100, SUB_Null);
 	qc::SUB_CalcMove(xTo - c, 100.0f, G->SUB_Null);
 	// self = oldSelf;
-	G->self = Ent (oldSelf);
 	// };
 }
 

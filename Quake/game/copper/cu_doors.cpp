@@ -84,6 +84,7 @@ constexpr int cu_func_door_secret = 22385;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
 
@@ -394,17 +395,14 @@ void cu_door_killed ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_door_killed);
-	int cu_oself;
 	// cu_oself = self;
-	cu_oself = G->self.ofs ();
 	// self = self.owner;
-	G->self = E(G->self)->owner;
+	const SelfScope selfScope (E(G->self)->owner);
 	// self.health = self.max_health;
 	game::self ().set (&qfields::health, E(G->self)->max_health);
 	// cu_door_use ();
 	qc::cu_door_use();
 	// self = cu_oself;
-	G->self = Ent (cu_oself);
 	// }
 }
 
@@ -1527,11 +1525,10 @@ void cu_secret_door_force (Ent cu_door)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_secret_door_force);
 	float t1 = F(87872); // (read before written on a path: the VM's slot)
-	int cu_oself, t0;
+	int t0;
 	// cu_oself = self;
-	cu_oself = G->self.ofs ();
 	// self = cu_door;
-	G->self = cu_door;
+	const SelfScope selfScope (cu_door);
 	// if (self.think == cu_secretdoor_move4) // waiting in open pos, extend timer
 	if (E(G->self)->think == G->cu_secretdoor_move4)
 	{
@@ -1560,7 +1557,6 @@ void cu_secret_door_force (Ent cu_door)
 		}
 		// self = cu_oself;
 	}
-	G->self = Ent (cu_oself);
 	// }
 }
 

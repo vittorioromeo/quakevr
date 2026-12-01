@@ -40,6 +40,7 @@ constexpr int VR_EnemyShove_Hit = 2037;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
 
@@ -485,7 +486,7 @@ void VR_EnemyShove_Hit ()
 	const FnFrame frame (fnum::VR_EnemyShove_Hit);
 	float t1 = F(77526); // (read before written on a path: the VM's slot)
 	float up, off, ternary, cone, reach, lands, enforcer, vore, dmg, ternary_77513, ternary_77514, healthBefore, parried, dist, ternary_77518, ternary_77519, resisted, ternary_77521;
-	int p, ternary_77509, oldSelf, ternary_77523, ternary_77524, t0;
+	int p, ternary_77509, ternary_77523, ternary_77524, t0;
 	glm::vec3 to;
 	// entity p = self.vr_eshove_target;
 	p = E(G->self)->vr_eshove_target.ofs ();
@@ -691,15 +692,13 @@ void VR_EnemyShove_Hit ()
 	if (!QI(parried))
 	{
 		// entity oldSelf = self;
-		oldSelf = G->self.ofs ();
 		// self = p;
-		G->self = Ent (p);
+		const SelfScope selfScope{Ent (p)};
 		// haptic(cVR_MainHand, 0.0, 0.2, 50, 0.8);
 		bi::haptic (G->TRUE_, 0.0f, 0.200000003f, 50.0f, 0.800000012f);
 		// haptic(cVR_OffHand, 0.0, 0.2, 50, 0.8);
 		bi::haptic (G->cVR_OffHand, 0.0f, 0.200000003f, 50.0f, 0.800000012f);
 		// self = oldSelf;
-		G->self = Ent (oldSelf);
 	}
 	// self.classname, parried == 1 ? " (parried)" : (parried == 2 ? " (parried, crossed arms)" : ""), dmg,
 	if (parried == 1.0f)

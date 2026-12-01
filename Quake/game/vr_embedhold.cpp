@@ -89,6 +89,7 @@ constexpr int VR_Embed_LevelEnd = 3769;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 constexpr int foregripCarried = 2; // QC QVR_WPNFLAG_FOREGRIP_CARRIED: the hand holds its gun anywhere but its grip
 namespace bi = game::bi;
 using game::Str;
@@ -598,15 +599,12 @@ void VR_Embed_Haptic (Ent p, float xHand, float xFor, float xFreq, float xAmp)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Embed_Haptic);
-	int was;
 	// entity was = self;
-	was = G->self.ofs ();
 	// self = p;
-	G->self = p;
+	const SelfScope selfScope (p);
 	// haptic(xHand, 0.0, xFor, xFreq, xAmp);
 	bi::haptic (xHand, 0.0f, xFor, xFreq, xAmp);
 	// self = was;
-	G->self = Ent (was);
 	// };
 }
 
@@ -1823,7 +1821,6 @@ void VR_Embed_Drag (Ent e, Ent h, glm::vec3 xHand, float xFar, glm::vec3 xWalk)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Embed_Drag);
 	float pull, yaw, t0, t1;
-	int was;
 	glm::vec3 way;
 	// if(h.health <= 0 || h.vr_knockdown || !(h.flags & FL_MONSTER) || !(h.flags & FL_ONGROUND) ||
 	t1 = E(h)->vr_knockdown;
@@ -1867,9 +1864,8 @@ void VR_Embed_Drag (Ent e, Ent h, glm::vec3 xHand, float xFar, glm::vec3 xWalk)
 		return;
 	}
 	// entity was = self;
-	was = G->self.ofs ();
 	// self = h;
-	G->self = h;
+	const SelfScope selfScope (h);
 	// float yaw = vectoyaw(way);
 	yaw = bi::vectoyaw (way);
 	// if(!walkmove(yaw, pull))
@@ -1880,7 +1876,6 @@ void VR_Embed_Drag (Ent e, Ent h, glm::vec3 xHand, float xFar, glm::vec3 xWalk)
 		bi::walkmove (yaw, pull * 0.5f);
 	}
 	// self = was;
-	G->self = Ent (was);
 	// };
 }
 

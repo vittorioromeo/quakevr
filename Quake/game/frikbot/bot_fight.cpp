@@ -70,6 +70,7 @@ constexpr int bot_fight_style = 9553;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
 
@@ -1351,7 +1352,6 @@ glm::vec3 bot_reach_point (Ent e, float vh)
 	QCPP_VM ();
 	const FnFrame frame (fnum::bot_reach_point);
 	float ok;
-	int was;
 	glm::vec3 ternary;
 	// if(!(e.flags & FL_CLIENT))
 	if (!QI((float)((int)E(e)->flags & (int)G->FL_CLIENT_)))
@@ -1360,13 +1360,13 @@ glm::vec3 bot_reach_point (Ent e, float vh)
 		return (E(e)->absmin + E(e)->absmax) * 0.5f;
 	}
 	// entity was = self;
-	was = G->self.ofs ();
 	// self = e; // (VR_Melee_Line's helpers read self)
-	G->self = e;
-	// float ok = VR_Parry_WeaponLine(e, vh);
-	ok = qc::VR_Parry_WeaponLine(e, vh);
-	// self = was;
-	G->self = Ent (was);
+	{
+		const SelfScope selfScope (e);
+		// float ok = VR_Parry_WeaponLine(e, vh);
+		ok = qc::VR_Parry_WeaponLine(e, vh);
+		// self = was;
+	}
 	// return ok ? (vr_parry_butt + vr_parry_end) * 0.5 : '0 0 0';
 	if (ok != 0.0f)
 	{

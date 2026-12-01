@@ -45,6 +45,7 @@ constexpr int VR_AGIT_Frame = 21151;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -492,23 +493,23 @@ void VR_AGIT_HeadCheck (Ent p, Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGIT_HeadCheck);
-	int oldself, far_, near_;
+	int far_, near_;
 	glm::vec3 over, in;
 	// entity oldself = self;
-	oldself = G->self.ofs ();
 	// self = p;
-	G->self = p;
-	// vector over = g.origin + '13 5 28';
-	over = E(g_)->origin + glm::vec3(13.0f, 5.0f, 28.0f);
-	// entity far = VR_Headbutt_Target(over, normalize(g.origin - over));
-	QSETV(OFS_RETURN, qbi::normalize(E(g_)->origin - over));
-	far_ = qc::VR_Headbutt_Target(over, QV(OFS_RETURN)).ofs ();
-	// vector in = g.origin + '0 0 12';
-	in = E(g_)->origin + glm::vec3(0.0f, 0.0f, 12.0f);
-	// entity near = VR_Headbutt_Target(in, '0 0 -1');
-	near_ = qc::VR_Headbutt_Target(in, glm::vec3(0.0f, 0.0f, -1.0f)).ofs ();
-	// self = oldself;
-	G->self = Ent (oldself);
+	{
+		const SelfScope selfScope (p);
+		// vector over = g.origin + '13 5 28';
+		over = E(g_)->origin + glm::vec3(13.0f, 5.0f, 28.0f);
+		// entity far = VR_Headbutt_Target(over, normalize(g.origin - over));
+		QSETV(OFS_RETURN, qbi::normalize(E(g_)->origin - over));
+		far_ = qc::VR_Headbutt_Target(over, QV(OFS_RETURN)).ofs ();
+		// vector in = g.origin + '0 0 12';
+		in = E(g_)->origin + glm::vec3(0.0f, 0.0f, 12.0f);
+		// entity near = VR_Headbutt_Target(in, '0 0 -1');
+		near_ = qc::VR_Headbutt_Target(in, glm::vec3(0.0f, 0.0f, -1.0f)).ofs ();
+		// self = oldself;
+	}
 	// near.classname), far != g && near == g);
 	bi::sprintf (QSTRS(73496, "impact bending over it, lying: a head 31 units off its middl..."), E(far_)->classname.bits (), E(near_)->classname.bits ());
 	qc::VR_AGT_Check(Str (QI(F(OFS_RETURN))), float((far_ != g_.ofs ()) && (near_ == g_.ofs ())));
@@ -638,7 +639,7 @@ void VR_AGIT_Ledge ()
 	const FnFrame frame (fnum::VR_AGIT_Ledge);
 	float t1 = F(77531); // (read before written on a path: the VM's slot)
 	float u, c, t, ternary_77525, fell, t0, t2, t4;
-	int p, g_, ternary_77518, ternary_77519, oldself, ternary_77527, ternary_77528, ternary_77529;
+	int p, g_, ternary_77518, ternary_77519, ternary_77527, ternary_77528, ternary_77529;
 	glm::vec3 at, ternary, ternary_77509, ternary_77512, ternary_77515, oldpos;
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player.ofs ();
@@ -786,17 +787,17 @@ void VR_AGIT_Ledge ()
 		// vector oldpos = g.origin;
 		oldpos = E(g_)->origin;
 		// entity oldself = self;
-		oldself = G->self.ofs ();
 		// self = p;
-		G->self = Ent (p);
-		// vr_bash_exhaust_dmg = 0;
-		G->vr_bash_exhaust_dmg = 0.0f;
-		// vr_bash_exhaust_push = 0;
-		G->vr_bash_exhaust_push = 0.0f;
-		// VR_Bash_Hit(g, g.origin, '-1 0 0', QVR_HITKIND_SHOVE, -1, 1, 1);
-		qc::VR_Bash_Hit(Ent (g_), E(g_)->origin, glm::vec3(-1.0f, 0.0f, 0.0f), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, -1.0f, 1.0f, 1.0f);
-		// self = oldself;
-		G->self = Ent (oldself);
+		{
+			const SelfScope selfScope{Ent (p)};
+			// vr_bash_exhaust_dmg = 0;
+			G->vr_bash_exhaust_dmg = 0.0f;
+			// vr_bash_exhaust_push = 0;
+			G->vr_bash_exhaust_push = 0.0f;
+			// VR_Bash_Hit(g, g.origin, '-1 0 0', QVR_HITKIND_SHOVE, -1, 1, 1);
+			qc::VR_Bash_Hit(Ent (g_), E(g_)->origin, glm::vec3(-1.0f, 0.0f, 0.0f), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, -1.0f, 1.0f, 1.0f);
+			// self = oldself;
+		}
 		// VR_AGT_Print(sprintf("%s: shoved: down %g, stagger %g, velocity %v", VR_AGIT_LedgeName(c), g.vr_knockdown, g.vr_kd_stagger, g.velocity));
 		I(OFS_RETURN) = qc::VR_AGIT_LedgeName(c).id ();
 		qc::VR_AGT_Print(Str (QI(bi::sprintf (QSTRS(73518, "%s: shoved: down %g, stagger %g, velocity %v"), F(OFS_RETURN), E(g_)->vr_knockdown, E(g_)->vr_kd_stagger, E(g_)->velocity).bits ())));

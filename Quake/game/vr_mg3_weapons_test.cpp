@@ -56,6 +56,7 @@ constexpr int MG3_WeaponsTestFrame = 4819;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -82,11 +83,9 @@ float MG3_WT_Strike (Ent p, Ent v)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_WT_Strike);
 	float before, burst;
-	int oldself;
 	// entity oldself = self;
-	oldself = G->self.ofs ();
 	// self = p;
-	G->self = p;
+	const SelfScope selfScope (p);
 	// float before = v.health;
 	before = E(v)->health;
 	// makevectors(p.v_angle);
@@ -96,7 +95,6 @@ float MG3_WT_Strike (Ent p, Ent v)
 	// mg3wt_lastdmg = before - v.health;
 	G->mg3wt_lastdmg = before - E(v)->health;
 	// self = oldself;
-	G->self = Ent (oldself);
 	// return burst;
 	return burst;
 }
@@ -137,11 +135,9 @@ void MG3_WT_GiveMain (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_WT_GiveMain);
-	int oldself;
 	// entity oldself = self;
-	oldself = G->self.ofs ();
 	// self = p;
-	G->self = p;
+	const SelfScope selfScope (p);
 	// VR_WeaponUtil_EntAddWeapon(p, WID_SUPERAXE);
 	qc::VR_WeaponUtil_EntAddWeapon(p, 18.0f);
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_SUPERAXE, 0, 0);
@@ -149,7 +145,6 @@ void MG3_WT_GiveMain (Ent p)
 	// W_SetCurrentAmmoFor(cVR_MainHand);
 	qc::W_SetCurrentAmmoFor(G->TRUE_);
 	// self = oldself;
-	G->self = Ent (oldself);
 	// };
 }
 
@@ -622,11 +617,10 @@ void MG3_WT_HitButton (Ent p, Ent b, float k)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_WT_HitButton);
-	int oldself, thing, ternary, ternary_77505;
+	int thing, ternary, ternary_77505;
 	// entity oldself = self;
-	oldself = G->self.ofs ();
 	// self = p;
-	G->self = p;
+	const SelfScope selfScope (p);
 	// entity thing = world;
 	thing = G->world.ofs ();
 	// if(k == 2 || k == 3)
@@ -702,7 +696,6 @@ void MG3_WT_HitButton (Ent p, Ent b, float k)
 		bi::remove (Ent (thing));
 	}
 	// self = oldself;
-	G->self = Ent (oldself);
 	// };
 }
 
@@ -1341,19 +1334,17 @@ void MG3_WT_TestBolt (glm::vec3 xFrom, glm::vec3 xDir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_WT_TestBolt);
-	int p, oldself, bolt;
+	int p, bolt;
 	// entity p = VR_Player();
 	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// entity oldself = self;
-	oldself = G->self.ofs ();
 	// self = p;
-	G->self = Ent (p);
+	const SelfScope selfScope{Ent (p)};
 	// entity bolt = HIP_LaunchLaser(xFrom, xDir, '0 0 0', 0);
 	bolt = qc::HIP_LaunchLaser(xFrom, xDir, glm::vec3(0.0f, 0.0f, 0.0f), 0.0f).ofs ();
 	// bolt.mg3wt_bolt = 2;
 	Ent (bolt).set (&qfields::mg3wt_bolt, 2.0f);
 	// self = oldself;
-	G->self = Ent (oldself);
 	// };
 }
 

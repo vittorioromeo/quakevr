@@ -38,6 +38,7 @@ constexpr int VR_DeadAnim_TestFrame = 19749;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
 
@@ -541,7 +542,7 @@ void VR_DeadAnim_TestFrame ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DeadAnim_TestFrame);
 	float ask;
-	int p, oself;
+	int p;
 	// VR_DeadLeap_Frame();
 	qc::VR_DeadLeap_Frame();
 	// float ask = cvar_hget(cvarh_vr_deadanim_test);
@@ -563,13 +564,11 @@ void VR_DeadAnim_TestFrame ()
 		return;
 	}
 	// entity oself = self;
-	oself = G->self.ofs ();
 	// self = p;
-	G->self = Ent (p);
+	const SelfScope selfScope{Ent (p)};
 	// VR_DeadAnim_Test(ask);
 	qc::VR_DeadAnim_Test(ask);
 	// self = oself;
-	G->self = Ent (oself);
 	// };
 }
 } // namespace qc

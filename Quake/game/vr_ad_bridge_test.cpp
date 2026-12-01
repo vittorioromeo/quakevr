@@ -42,6 +42,7 @@ constexpr int AD_TestWake = 19489;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
 
@@ -55,7 +56,7 @@ void AD_Test (float request)
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_Test);
 	float wid, ternary, shells, cells, before, after, t0, t2, t3, t6;
-	int p, cam, oself, oother, oself5, os8, oself_77506, e, ternary_77514, t7;
+	int p, cam, oself, oother, oself5, oself_77506, e, ternary_77514, t7;
 	// entity p = VR_Player();
 	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// if(request >= 10)
@@ -157,13 +158,13 @@ void AD_Test (float request)
 	if ((request == 8.0f) || (request == 9.0f))
 	{
 		// entity os8 = self;
-		os8 = G->self.ofs ();
 		// self = p;
-		G->self = Ent (p);
-		// SetChangeParms();
-		qc::SetChangeParms();
-		// self = os8;
-		G->self = Ent (os8);
+		{
+			const SelfScope selfScope{Ent (p)};
+			// SetChangeParms();
+			qc::SetChangeParms();
+			// self = os8;
+		}
 		// bprint(sprintf("adtest: slots before %g %g | %g %g %g ", parm8, parm10, parm11, parm12, parm13));
 		bi::bprint (bi::sprintf (QSTRS(70402, "adtest: slots before %g %g | %g %g %g "), G->parm8, G->parm10, G->parm11, G->parm12, G->parm13));
 		// bprint(sprintf("%g %g %g\n", parm14, parm15, parm16));

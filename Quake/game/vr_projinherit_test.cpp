@@ -43,6 +43,7 @@ constexpr int VR_ProjInheritTest_Frame = 4519;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -610,7 +611,7 @@ void VR_ProjInheritTest_Frame ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ProjInheritTest_Frame);
 	float ask;
-	int p, oldSelf;
+	int p;
 	glm::vec3 v4;
 	// float ask = cvar_hget(cvarh_vr_projinherit_test);
 	ask = qbi::cvar_hget(G->cvarh_vr_projinherit_test);
@@ -665,9 +666,8 @@ void VR_ProjInheritTest_Frame ()
 		return;
 	}
 	// entity oldSelf = self;
-	oldSelf = G->self.ofs ();
 	// self = p; // (the hands' getters and the guns read self)
-	G->self = Ent (p);
+	const SelfScope selfScope{Ent (p)};
 	// if(ask == 1) { VR_PIT_Mock(p); }
 	if (ask == 1.0f)
 	{
@@ -684,7 +684,6 @@ void VR_ProjInheritTest_Frame ()
 		qc::VR_PIT_End();
 		// self = oldSelf;
 	}
-	G->self = Ent (oldSelf);
 	// };
 }
 } // namespace qc

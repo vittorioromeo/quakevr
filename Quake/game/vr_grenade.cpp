@@ -94,6 +94,7 @@ constexpr int VR_Lob_Aim = 1360;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -1946,7 +1947,6 @@ void VR_HandGrenade_Haptic (Ent p, float xHand, float xDuration, float xFrequenc
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HandGrenade_Haptic);
-	int oldSelf;
 	// if(!p.ishuman)
 	if (!QI(E(p)->ishuman))
 	{
@@ -1954,13 +1954,11 @@ void VR_HandGrenade_Haptic (Ent p, float xHand, float xDuration, float xFrequenc
 		return;
 	}
 	// entity oldSelf = self;
-	oldSelf = G->self.ofs ();
 	// self = p;
-	G->self = p;
+	const SelfScope selfScope (p);
 	// haptic(xHand, 0.0, xDuration, xFrequency, xAmplitude);
 	bi::haptic (xHand, 0.0f, xDuration, xFrequency, xAmplitude);
 	// self = oldSelf;
-	G->self = Ent (oldSelf);
 	// };
 }
 
@@ -1969,15 +1967,12 @@ void VR_HandGrenade_AmmoChanged (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HandGrenade_AmmoChanged);
-	int oldSelf;
 	// entity oldSelf = self;
-	oldSelf = G->self.ofs ();
 	// self = p;
-	G->self = p;
+	const SelfScope selfScope (p);
 	// W_SetCurrentAmmo();
 	qc::W_SetCurrentAmmo();
 	// self = oldSelf;
-	G->self = Ent (oldSelf);
 	// };
 }
 

@@ -67,6 +67,7 @@ constexpr int AD_MeleeTest = 19720;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -442,7 +443,7 @@ void VR_Flail_Hit (Ent p, float xHand, Ent t, glm::vec3 xAt, glm::vec3 xDir, flo
 	float t1 = F(77535); // (read before written on a path: the VM's slot)
 	float t6 = F(86836); // (read before written on a path: the VM's slot)
 	float least, xBoth, dmg, ternary, most, strength, counter, speed, dmgSpeed, before, t0, t3;
-	int was, b, cEnt, ternary_77532, ternary_77533;
+	int b, cEnt, ternary_77532, ternary_77533;
 	glm::vec3 cPos, cDir, cNormal;
 	// float least = max(0, cvar_hget(cvarh_vr_flail_min_speed));
 	least = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_flail_min_speed));
@@ -505,91 +506,91 @@ void VR_Flail_Hit (Ent p, float xHand, Ent t, glm::vec3 xAt, glm::vec3 xDir, flo
 		return;
 	}
 	// entity was = self;
-	was = G->self.ofs ();
 	// self = p;
-	G->self = p;
-	// entity b = VR_Blow(xHand);
-	b = qc::VR_Blow(xHand).ofs ();
-	// entity cEnt = b.mh_c_ent;
-	cEnt = E(b)->mh_c_ent.ofs ();
-	// vector cPos = b.mh_c_pos;
-	cPos = E(b)->mh_c_pos;
-	// vector cDir = b.mh_c_dir;
-	cDir = E(b)->mh_c_dir;
-	// vector cNormal = b.mh_c_normal;
-	cNormal = E(b)->mh_c_normal;
-	// float strength = b.mh_strength;
-	strength = E(b)->mh_strength;
-	// float counter = b.mh_counter;
-	counter = E(b)->mh_counter;
-	// float speed = b.mh_speed;
-	speed = E(b)->mh_speed;
-	// float dmgSpeed = b.mh_dmgspeed;
-	dmgSpeed = E(b)->mh_dmgspeed;
-	// b.mh_c_ent = t;
-	Ent (b).set (&qfields::mh_c_ent, t);
-	// b.mh_c_pos = xAt;
-	Ent (b).set (&qfields::mh_c_pos, xAt);
-	// b.mh_c_dir = normalize(xDir);
-	Ent (b).set (&qfields::mh_c_dir, qbi::normalize(xDir));
-	// b.mh_c_normal = -b.mh_c_dir;
-	Ent (b).set (&qfields::mh_c_normal, glm::vec3(0.0f, 0.0f, 0.0f) - E(b)->mh_c_dir);
-	// b.mh_strength = 1;
-	Ent (b).set (&qfields::mh_strength, 1.0f);
-	// b.mh_counter = 0;
-	Ent (b).set (&qfields::mh_counter, 0.0f);
-	// b.mh_speed = xSpeed;
-	Ent (b).set (&qfields::mh_speed, xSpeed);
-	// b.mh_dmgspeed = xSpeed;
-	Ent (b).set (&qfields::mh_dmgspeed, xSpeed);
-	// VRSetMeleeHitSoundPlayed(xHand, FALSE);
-	qc::VRSetMeleeHitSoundPlayed(xHand, G->cVR_OffHand);
-	// VR_Hit_Begin(QVR_HITKIND_MELEE, xHand, '0 0 0', '0 0 0');
-	qc::VR_Hit_Begin(G->TRUE_, xHand, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
-	// vr_mdmg_core = 0; // (no strength cap: its damage is its own)
-	G->vr_mdmg_core = 0.0f;
-	// vr_melee_blunt = TRUE;
-	G->vr_melee_blunt = G->TRUE_;
-	// vr_sgib_at = xAt;
-	G->vr_sgib_at = xAt;
-	// vr_melee_blowhand = xHand + 1;
-	G->vr_melee_blowhand = xHand + 1.0f;
-	// vr_flail_damage = dmg;
-	G->vr_flail_damage = dmg;
-	// float before = t.health;
-	before = E(t)->health;
-	// VR_Flail_Rattle(p, xHand, xSpeed);
-	qc::VR_Flail_Rattle(p, xHand, xSpeed);
-	// W_SwordMelee(xHand);
-	qc::W_SwordMelee(xHand);
-	// vr_flail_damage = 0;
-	G->vr_flail_damage = 0.0f;
-	// vr_melee_blowhand = 0;
-	G->vr_melee_blowhand = 0.0f;
-	// vr_melee_blunt = FALSE;
-	G->vr_melee_blunt = G->cVR_OffHand;
-	// vr_sgib_at = '0 0 0';
-	G->vr_sgib_at = glm::vec3(0.0f, 0.0f, 0.0f);
-	// VR_Hit_End();
-	qc::VR_Hit_End();
-	// b.mh_c_ent = cEnt;
-	Ent (b).set (&qfields::mh_c_ent, Ent (cEnt));
-	// b.mh_c_pos = cPos;
-	Ent (b).set (&qfields::mh_c_pos, cPos);
-	// b.mh_c_dir = cDir;
-	Ent (b).set (&qfields::mh_c_dir, cDir);
-	// b.mh_c_normal = cNormal;
-	Ent (b).set (&qfields::mh_c_normal, cNormal);
-	// b.mh_strength = strength;
-	Ent (b).set (&qfields::mh_strength, strength);
-	// b.mh_counter = counter;
-	Ent (b).set (&qfields::mh_counter, counter);
-	// b.mh_speed = speed;
-	Ent (b).set (&qfields::mh_speed, speed);
-	// b.mh_dmgspeed = dmgSpeed;
-	Ent (b).set (&qfields::mh_dmgspeed, dmgSpeed);
-	// self = was;
-	G->self = Ent (was);
+	{
+		const SelfScope selfScope (p);
+		// entity b = VR_Blow(xHand);
+		b = qc::VR_Blow(xHand).ofs ();
+		// entity cEnt = b.mh_c_ent;
+		cEnt = E(b)->mh_c_ent.ofs ();
+		// vector cPos = b.mh_c_pos;
+		cPos = E(b)->mh_c_pos;
+		// vector cDir = b.mh_c_dir;
+		cDir = E(b)->mh_c_dir;
+		// vector cNormal = b.mh_c_normal;
+		cNormal = E(b)->mh_c_normal;
+		// float strength = b.mh_strength;
+		strength = E(b)->mh_strength;
+		// float counter = b.mh_counter;
+		counter = E(b)->mh_counter;
+		// float speed = b.mh_speed;
+		speed = E(b)->mh_speed;
+		// float dmgSpeed = b.mh_dmgspeed;
+		dmgSpeed = E(b)->mh_dmgspeed;
+		// b.mh_c_ent = t;
+		Ent (b).set (&qfields::mh_c_ent, t);
+		// b.mh_c_pos = xAt;
+		Ent (b).set (&qfields::mh_c_pos, xAt);
+		// b.mh_c_dir = normalize(xDir);
+		Ent (b).set (&qfields::mh_c_dir, qbi::normalize(xDir));
+		// b.mh_c_normal = -b.mh_c_dir;
+		Ent (b).set (&qfields::mh_c_normal, glm::vec3(0.0f, 0.0f, 0.0f) - E(b)->mh_c_dir);
+		// b.mh_strength = 1;
+		Ent (b).set (&qfields::mh_strength, 1.0f);
+		// b.mh_counter = 0;
+		Ent (b).set (&qfields::mh_counter, 0.0f);
+		// b.mh_speed = xSpeed;
+		Ent (b).set (&qfields::mh_speed, xSpeed);
+		// b.mh_dmgspeed = xSpeed;
+		Ent (b).set (&qfields::mh_dmgspeed, xSpeed);
+		// VRSetMeleeHitSoundPlayed(xHand, FALSE);
+		qc::VRSetMeleeHitSoundPlayed(xHand, G->cVR_OffHand);
+		// VR_Hit_Begin(QVR_HITKIND_MELEE, xHand, '0 0 0', '0 0 0');
+		qc::VR_Hit_Begin(G->TRUE_, xHand, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 0.0f));
+		// vr_mdmg_core = 0; // (no strength cap: its damage is its own)
+		G->vr_mdmg_core = 0.0f;
+		// vr_melee_blunt = TRUE;
+		G->vr_melee_blunt = G->TRUE_;
+		// vr_sgib_at = xAt;
+		G->vr_sgib_at = xAt;
+		// vr_melee_blowhand = xHand + 1;
+		G->vr_melee_blowhand = xHand + 1.0f;
+		// vr_flail_damage = dmg;
+		G->vr_flail_damage = dmg;
+		// float before = t.health;
+		before = E(t)->health;
+		// VR_Flail_Rattle(p, xHand, xSpeed);
+		qc::VR_Flail_Rattle(p, xHand, xSpeed);
+		// W_SwordMelee(xHand);
+		qc::W_SwordMelee(xHand);
+		// vr_flail_damage = 0;
+		G->vr_flail_damage = 0.0f;
+		// vr_melee_blowhand = 0;
+		G->vr_melee_blowhand = 0.0f;
+		// vr_melee_blunt = FALSE;
+		G->vr_melee_blunt = G->cVR_OffHand;
+		// vr_sgib_at = '0 0 0';
+		G->vr_sgib_at = glm::vec3(0.0f, 0.0f, 0.0f);
+		// VR_Hit_End();
+		qc::VR_Hit_End();
+		// b.mh_c_ent = cEnt;
+		Ent (b).set (&qfields::mh_c_ent, Ent (cEnt));
+		// b.mh_c_pos = cPos;
+		Ent (b).set (&qfields::mh_c_pos, cPos);
+		// b.mh_c_dir = cDir;
+		Ent (b).set (&qfields::mh_c_dir, cDir);
+		// b.mh_c_normal = cNormal;
+		Ent (b).set (&qfields::mh_c_normal, cNormal);
+		// b.mh_strength = strength;
+		Ent (b).set (&qfields::mh_strength, strength);
+		// b.mh_counter = counter;
+		Ent (b).set (&qfields::mh_counter, counter);
+		// b.mh_speed = speed;
+		Ent (b).set (&qfields::mh_speed, speed);
+		// b.mh_dmgspeed = dmgSpeed;
+		Ent (b).set (&qfields::mh_dmgspeed, dmgSpeed);
+		// self = was;
+	}
 	// vr_flail_hits++;
 	G->vr_flail_hits = G->vr_flail_hits + 1.0f;
 	// vr_flail_last = dmg;
@@ -1223,59 +1224,59 @@ float VR_ADMelee_Blow (Ent p, float xHand, float xBoth)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADMelee_Blow);
 	float bits, ternary;
-	int t, was, b;
+	int t, b;
 	// entity t = vr_adgun_test_target;
 	t = G->vr_adgun_test_target.ofs ();
 	// t.health = 100000;
 	Ent (t).set (&qfields::health, 100000.0f);
 	// entity was = self;
-	was = G->self.ofs ();
 	// self = p;
-	G->self = p;
-	// entity b = VR_Blow(xHand);
-	b = qc::VR_Blow(xHand).ofs ();
-	// makevectors(p.v_angle);
-	bi::makevectors (E(p)->v_angle);
-	// b.mh_c_ent = t;
-	Ent (b).set (&qfields::mh_c_ent, Ent (t));
-	// b.mh_c_pos = t.origin + '0 0 16';
-	Ent (b).set (&qfields::mh_c_pos, E(t)->origin + glm::vec3(0.0f, 0.0f, 16.0f));
-	// b.mh_c_dir = v_forward;
-	Ent (b).set (&qfields::mh_c_dir, G->v_forward);
-	// b.mh_c_normal = -v_forward;
-	Ent (b).set (&qfields::mh_c_normal, glm::vec3(0.0f, 0.0f, 0.0f) - G->v_forward);
-	// b.mh_strength = 1;
-	Ent (b).set (&qfields::mh_strength, 1.0f);
-	// b.mh_counter = 0;
-	Ent (b).set (&qfields::mh_counter, 0.0f);
-	// float bits = p.vrbits0;
-	bits = E(p)->vrbits0;
-	// p.vrbits0 = xBoth ? (p.vrbits0 | QVR_VRBITS0_2H_AIMING) : (p.vrbits0 - (p.vrbits0 & QVR_VRBITS0_2H_AIMING));
-	if (xBoth != 0.0f)
 	{
-		ternary = (float)((int)E(p)->vrbits0 | (int)G->FL_MONSTER_);
+		const SelfScope selfScope (p);
+		// entity b = VR_Blow(xHand);
+		b = qc::VR_Blow(xHand).ofs ();
+		// makevectors(p.v_angle);
+		bi::makevectors (E(p)->v_angle);
+		// b.mh_c_ent = t;
+		Ent (b).set (&qfields::mh_c_ent, Ent (t));
+		// b.mh_c_pos = t.origin + '0 0 16';
+		Ent (b).set (&qfields::mh_c_pos, E(t)->origin + glm::vec3(0.0f, 0.0f, 16.0f));
+		// b.mh_c_dir = v_forward;
+		Ent (b).set (&qfields::mh_c_dir, G->v_forward);
+		// b.mh_c_normal = -v_forward;
+		Ent (b).set (&qfields::mh_c_normal, glm::vec3(0.0f, 0.0f, 0.0f) - G->v_forward);
+		// b.mh_strength = 1;
+		Ent (b).set (&qfields::mh_strength, 1.0f);
+		// b.mh_counter = 0;
+		Ent (b).set (&qfields::mh_counter, 0.0f);
+		// float bits = p.vrbits0;
+		bits = E(p)->vrbits0;
+		// p.vrbits0 = xBoth ? (p.vrbits0 | QVR_VRBITS0_2H_AIMING) : (p.vrbits0 - (p.vrbits0 & QVR_VRBITS0_2H_AIMING));
+		if (xBoth != 0.0f)
+		{
+			ternary = (float)((int)E(p)->vrbits0 | (int)G->FL_MONSTER_);
+		}
+		else
+		{
+			ternary = E(p)->vrbits0 - (float)((int)E(p)->vrbits0 & (int)G->FL_MONSTER_);
+		}
+		p.set (&qfields::vrbits0, ternary);
+		// VRSetMeleeHitSoundPlayed(xHand, FALSE);
+		qc::VRSetMeleeHitSoundPlayed(xHand, G->cVR_OffHand);
+		// vr_melee_blunt = VR_ADMelee_Blunt(VR_ADMelee_Kind(VRGetEntWeaponFlags(p, xHand))); // (as client.qc's blow)
+		G->vr_melee_blunt = qc::VR_ADMelee_Blunt(qc::VR_ADMelee_Kind((E(p)->weaponflags * (xHand != G->cVR_OffHand)) + (E(p)->weaponflags2 * (xHand == G->cVR_OffHand))));
+		// W_SwordMelee(xHand);
+		qc::W_SwordMelee(xHand);
+		// vr_melee_blunt = FALSE;
+		G->vr_melee_blunt = G->cVR_OffHand;
+		// p.vrbits0 = bits;
+		p.set (&qfields::vrbits0, bits);
+		// b.mh_c_ent = world;
+		Ent (b).set (&qfields::mh_c_ent, G->world);
+		// b.mh_c_pos = '0 0 0';
+		Ent (b).set (&qfields::mh_c_pos, glm::vec3(0.0f, 0.0f, 0.0f));
+		// self = was;
 	}
-	else
-	{
-		ternary = E(p)->vrbits0 - (float)((int)E(p)->vrbits0 & (int)G->FL_MONSTER_);
-	}
-	p.set (&qfields::vrbits0, ternary);
-	// VRSetMeleeHitSoundPlayed(xHand, FALSE);
-	qc::VRSetMeleeHitSoundPlayed(xHand, G->cVR_OffHand);
-	// vr_melee_blunt = VR_ADMelee_Blunt(VR_ADMelee_Kind(VRGetEntWeaponFlags(p, xHand))); // (as client.qc's blow)
-	G->vr_melee_blunt = qc::VR_ADMelee_Blunt(qc::VR_ADMelee_Kind((E(p)->weaponflags * (xHand != G->cVR_OffHand)) + (E(p)->weaponflags2 * (xHand == G->cVR_OffHand))));
-	// W_SwordMelee(xHand);
-	qc::W_SwordMelee(xHand);
-	// vr_melee_blunt = FALSE;
-	G->vr_melee_blunt = G->cVR_OffHand;
-	// p.vrbits0 = bits;
-	p.set (&qfields::vrbits0, bits);
-	// b.mh_c_ent = world;
-	Ent (b).set (&qfields::mh_c_ent, G->world);
-	// b.mh_c_pos = '0 0 0';
-	Ent (b).set (&qfields::mh_c_pos, glm::vec3(0.0f, 0.0f, 0.0f));
-	// self = was;
-	G->self = Ent (was);
 	// return 100000 - t.health;
 	return 100000.0f - E(t)->health;
 }
@@ -1285,19 +1286,19 @@ void VR_ADMelee_Hold (Ent p, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADMelee_Hold);
-	int was, ternary;
+	int ternary;
 	glm::vec3 d, v6;
 	// entity was = self;
-	was = G->self.ofs ();
 	// self = p;
-	G->self = p;
-	// vector d = VRGetMuzzlePos(xHand) - VRGetHandPos(xHand);
-	v6 = (E(G->self)->muzzlepos * float(xHand != G->cVR_OffHand)) + (E(G->self)->offmuzzlepos * float(xHand == G->cVR_OffHand));
-	d = v6 - ((E(G->self)->handpos * float(xHand != G->cVR_OffHand)) + (E(G->self)->offhandpos * float(xHand == G->cVR_OffHand)));
-	// makevectors(VRGetWeaponFireRot(xHand));
-	bi::makevectors (qc::VRGetWeaponFireRot(xHand));
-	// self = was;
-	G->self = Ent (was);
+	{
+		const SelfScope selfScope (p);
+		// vector d = VRGetMuzzlePos(xHand) - VRGetHandPos(xHand);
+		v6 = (E(G->self)->muzzlepos * float(xHand != G->cVR_OffHand)) + (E(G->self)->offmuzzlepos * float(xHand == G->cVR_OffHand));
+		d = v6 - ((E(G->self)->handpos * float(xHand != G->cVR_OffHand)) + (E(G->self)->offhandpos * float(xHand == G->cVR_OffHand)));
+		// makevectors(VRGetWeaponFireRot(xHand));
+		bi::makevectors (qc::VRGetWeaponFireRot(xHand));
+		// self = was;
+	}
 	// (xHand == cVR_OffHand ? p.weaponmodel2 : p.weaponmodel), vlen(d), d * v_forward, d * v_right, d * v_up));
 	if (xHand == G->cVR_OffHand)
 	{
@@ -1377,19 +1378,19 @@ void VR_ADMelee_Finish ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADMelee_Finish);
 	float reach, t1;
-	int p, was, ternary, t0;
+	int p, ternary, t0;
 	glm::vec3 v6;
 	// entity p = self.owner;
 	p = E(G->self)->owner.ofs ();
 	// entity was = self;
-	was = G->self.ofs ();
 	// self = p;
-	G->self = Ent (p);
-	// float reach = vlen(VRGetMuzzlePos(cVR_MainHand) - VRGetHandPos(cVR_MainHand));
-	v6 = (E(G->self)->muzzlepos * 1.0f) + (E(G->self)->offmuzzlepos * 0.0f);
-	reach = qbi::vlen(v6 - ((E(G->self)->handpos * 1.0f) + (E(G->self)->offhandpos * 0.0f)));
-	// self = was;
-	G->self = Ent (was);
+	{
+		const SelfScope selfScope{Ent (p)};
+		// float reach = vlen(VRGetMuzzlePos(cVR_MainHand) - VRGetHandPos(cVR_MainHand));
+		v6 = (E(G->self)->muzzlepos * 1.0f) + (E(G->self)->offmuzzlepos * 0.0f);
+		reach = qbi::vlen(v6 - ((E(G->self)->handpos * 1.0f) + (E(G->self)->offhandpos * 0.0f)));
+		// self = was;
+	}
 	// VR_ADMelee_Report(sprintf("held a moment on (%s, its tip %.1f from the hand)", p.weaponmodel, reach),
 	bi::sprintf (QSTRS(70825, "held a moment on (%s, its tip %.1f from the hand)"), E(p)->weaponmodel.bits (), reach);
 	// p.weaponmodel == WeaponIdToModel(WID_SWORD, vr_admelee_flags) && reach > 15);

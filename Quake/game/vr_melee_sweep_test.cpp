@@ -75,6 +75,7 @@ constexpr int VR_Melee_SweepTestFrame = 4628;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -2482,7 +2483,7 @@ void VR_Melee_SweepTestFrame ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Melee_SweepTestFrame);
 	float mode;
-	int p, was;
+	int p;
 	bool t0;
 	// if(vr_b1_on && VR_Player() != world)
 	t0 = G->vr_b1_on != 0.0f;
@@ -2561,13 +2562,11 @@ void VR_Melee_SweepTestFrame ()
 		// vr_b1_on = TRUE;
 		G->vr_b1_on = G->TRUE_;
 		// entity was = self;
-		was = G->self.ofs ();
 		// self = p;
-		G->self = Ent (p);
+		const SelfScope selfScope{Ent (p)};
 		// VR_B1_Give(0);
 		qc::VR_B1_Give(0.0f);
 		// self = was;
-		G->self = Ent (was);
 		// };
 		return;
 	}

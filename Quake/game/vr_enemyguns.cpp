@@ -68,6 +68,7 @@ constexpr int VR_EnemyGuns_TakeNearest = 3555;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
 
@@ -847,7 +848,6 @@ void VR_EnemyGun_SpentArcs (Ent p, float xWhere, Ent xLying, float xLeft)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EnemyGun_SpentArcs);
 	float ternary;
-	int oldSelf;
 	// vr_enemygun_spent_arcs++;
 	G->vr_enemygun_spent_arcs = G->vr_enemygun_spent_arcs + 1.0f;
 	// if(xWhere == 3)
@@ -859,9 +859,8 @@ void VR_EnemyGun_SpentArcs (Ent p, float xWhere, Ent xLying, float xLeft)
 		return;
 	}
 	// entity oldSelf = self;
-	oldSelf = G->self.ofs ();
 	// self = p;
-	G->self = p;
+	const SelfScope selfScope (p);
 	// watershock(QVR_SHOCK_GUN, p.origin, xWhere == 2 ? cVR_MainHand : cVR_OffHand, xLeft);
 	if (xWhere == 2.0f)
 	{
@@ -873,7 +872,6 @@ void VR_EnemyGun_SpentArcs (Ent p, float xWhere, Ent xLying, float xLeft)
 	}
 	bi::watershock (G->FL_CLIENT_, E(p)->origin, ternary, xLeft);
 	// self = oldSelf;
-	G->self = Ent (oldSelf);
 	// };
 }
 

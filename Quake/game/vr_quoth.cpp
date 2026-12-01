@@ -64,6 +64,7 @@ constexpr int ad_item_flashlight = 24724;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -76,7 +77,6 @@ void VR_Quoth_AliasUse ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Quoth_AliasUse);
-	int oself;
 	// if (!self.owner.use)
 	if (!E(E(G->self)->owner)->use)
 	{
@@ -84,13 +84,11 @@ void VR_Quoth_AliasUse ()
 		return;
 	}
 	// oself = self;
-	oself = G->self.ofs ();
 	// self = self.owner;
-	G->self = E(G->self)->owner;
+	const SelfScope selfScope (E(G->self)->owner);
 	// self.use();
 	QCALLD(E(G->self)->use);
 	// self = oself;
-	G->self = Ent (oself);
 	// };
 }
 

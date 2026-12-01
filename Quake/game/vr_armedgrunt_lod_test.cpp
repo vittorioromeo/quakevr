@@ -44,6 +44,7 @@ constexpr int VR_AGLOD_CensusFrame = 21173;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -274,7 +275,6 @@ float VR_AGLOD_State (Ent g_)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGLOD_State);
 	float sees, ternary, ternary_77503, t0;
-	int keep;
 	// if(g.health <= 0)
 	if (E(g_)->health <= 0.0f)
 	{
@@ -285,13 +285,13 @@ float VR_AGLOD_State (Ent g_)
 	if (E(g_)->enemy)
 	{
 		// entity keep = self;
-		keep = G->self.ofs ();
 		// self = g;
-		G->self = g_;
-		// float sees = visible(g.enemy);
-		sees = qc::visible(E(g_)->enemy);
-		// self = keep;
-		G->self = Ent (keep);
+		{
+			const SelfScope selfScope (g_);
+			// float sees = visible(g.enemy);
+			sees = qc::visible(E(g_)->enemy);
+			// self = keep;
+		}
 		// return sees ? 3 : 2;
 		if (sees != 0.0f)
 		{

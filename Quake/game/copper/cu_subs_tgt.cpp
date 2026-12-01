@@ -52,6 +52,7 @@ constexpr int cu_SUB_VerifyTriggerable = 21868;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -435,20 +436,17 @@ void cu_SUB_UseEntTargets (Ent cu_t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_SUB_UseEntTargets);
-	int cu_oself;
 	// if (cu_t == world) return;
 	if (cu_t == G->world)
 	{
 		return;
 	}
 	// entity cu_oself = self;
-	cu_oself = G->self.ofs ();
 	// self = cu_t;
-	G->self = cu_t;
+	const SelfScope selfScope (cu_t);
 	// cu_SUB_UseTargets();
 	qc::cu_SUB_UseTargets();
 	// self = cu_oself;
-	G->self = Ent (cu_oself);
 	// }
 }
 

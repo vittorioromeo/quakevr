@@ -72,6 +72,7 @@ constexpr int VR_Tutorial_Frame = 2707;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -457,7 +458,7 @@ void VR_Spawner_Rouse (Ent xSpawner)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Spawner_Rouse);
 	float t1 = F(80793); // (read before written on a path: the VM's slot)
-	int p, e, oself, t0;
+	int p, e, t0;
 	// entity p = xSpawner.vr_spawn_by;
 	p = E(xSpawner)->vr_spawn_by.ofs ();
 	// if(p.classname != "player" || p.health <= 0 || (p.flags & FL_NOTARGET))
@@ -509,15 +510,13 @@ void VR_Spawner_Rouse (Ent xSpawner)
 		if (QF(t0) && t1)
 		{
 			// entity oself = self;
-			oself = G->self.ofs ();
 			// self = e;
-			G->self = Ent (e);
+			const SelfScope selfScope{Ent (e)};
 			// self.enemy = p;
 			game::self ().set (&qfields::enemy, Ent (p));
 			// FoundTarget();
 			qc::FoundTarget();
 			// self = oself;
-			G->self = Ent (oself);
 		}
 		// }
 		e = bi::nextent (Ent (e)).ofs ();
@@ -1794,7 +1793,7 @@ void VR_Tutorial_Frame ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Tutorial_Frame);
 	float n, t0;
-	int cp, p, oself;
+	int cp, p;
 	// if(mapname != "vrtutorial")
 	if (QI(QCPP_SNE(G->mapname, QSTR(54064, "vrtutorial"))))
 	{
@@ -1833,13 +1832,13 @@ void VR_Tutorial_Frame ()
 		return;
 	}
 	// entity oself = self;
-	oself = G->self.ofs ();
 	// self = cp;
-	G->self = Ent (cp);
-	// VR_Checkpoint_Take();
-	qc::VR_Checkpoint_Take();
-	// self = oself;
-	G->self = Ent (oself);
+	{
+		const SelfScope selfScope{Ent (cp)};
+		// VR_Checkpoint_Take();
+		qc::VR_Checkpoint_Take();
+		// self = oself;
+	}
 	// setorigin(p, cp.origin);
 	bi::setorigin (Ent (p), E(cp)->origin);
 	// p.velocity = '0 0 0';

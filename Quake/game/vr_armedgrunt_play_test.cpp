@@ -76,6 +76,7 @@ constexpr int VR_AGPT_Frame = 20944;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -174,7 +175,7 @@ Str VR_AGPT_Shoot (Ent e, float n)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGPT_Shoot);
 	float k;
-	int p, what, oldself;
+	int p, what;
 	glm::vec3 at, ternary, from, dir, v0;
 	bool t0;
 	// entity p = vr_agt_player;
@@ -231,21 +232,21 @@ Str VR_AGPT_Shoot (Ent e, float n)
 	// string what = trace_ent.classname;
 	what = E(G->trace_ent)->classname.id ();
 	// entity oldself = self;
-	oldself = G->self.ofs ();
 	// self = p;
-	G->self = Ent (p);
-	// VR_Hit_Begin(QVR_HITKIND_SHOT, cVR_MainHand, '0 0 0', dir);
-	qc::VR_Hit_Begin(G->AID_LAVA_NAILS_, G->TRUE_, glm::vec3(0.0f, 0.0f, 0.0f), dir);
-	// vr_tracer_hand = cVR_MainHand;
-	G->vr_tracer_hand = G->TRUE_;
-	// vr_tracer_from = from;
-	G->vr_tracer_from = from;
-	// FireBulletsImpl(n, dir, '0 0 0', from, 2048, FALSE);
-	qc::FireBulletsImpl(n, dir, glm::vec3(0.0f, 0.0f, 0.0f), from, 2048.0f, G->cVR_OffHand);
-	// VR_Hit_End();
-	qc::VR_Hit_End();
-	// self = oldself;
-	G->self = Ent (oldself);
+	{
+		const SelfScope selfScope{Ent (p)};
+		// VR_Hit_Begin(QVR_HITKIND_SHOT, cVR_MainHand, '0 0 0', dir);
+		qc::VR_Hit_Begin(G->AID_LAVA_NAILS_, G->TRUE_, glm::vec3(0.0f, 0.0f, 0.0f), dir);
+		// vr_tracer_hand = cVR_MainHand;
+		G->vr_tracer_hand = G->TRUE_;
+		// vr_tracer_from = from;
+		G->vr_tracer_from = from;
+		// FireBulletsImpl(n, dir, '0 0 0', from, 2048, FALSE);
+		qc::FireBulletsImpl(n, dir, glm::vec3(0.0f, 0.0f, 0.0f), from, 2048.0f, G->cVR_OffHand);
+		// VR_Hit_End();
+		qc::VR_Hit_End();
+		// self = oldself;
+	}
 	// return what;
 	return Str (what);
 }
@@ -1694,7 +1695,7 @@ void VR_AGPT_Pickup ()
 	QCPP_ENTERF(20921);
 	float t0, t1;
 	int t2 = I(87691); // (read before written on a path: the VM's slot)
-	int p, g_, os, w, ternary, ternary_77504, ternary_77505;
+	int p, g_, w, ternary, ternary_77504, ternary_77505;
 	glm::vec3 v0;
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player.ofs ();
@@ -1742,15 +1743,13 @@ void VR_AGPT_Pickup ()
 				if (G->vr_agt_step == 11.0f)
 				{
 					// entity os = self;
-					os = G->self.ofs ();
 					// self = g;
-					G->self = Ent (g_);
+					const SelfScope selfScope{Ent (g_)};
 					// self.pain_finished = 0;
 					QSETF(G->self, fld::pain_finished, 710432, 0.0f);
 					// self.th_pain(p, 4); // (hit as it reaches)
 					QCALLD(E(G->self)->th_pain, p, 4.0f);
 					// self = os;
-					G->self = Ent (os);
 				}
 				// if(time < g.vr_ag_took_grab && g.vr_ag_prop)
 			}
@@ -2981,7 +2980,7 @@ void VR_AGPT_WeaponBlow ()
 	const FnFrame frame (fnum::VR_AGPT_WeaponBlow);
 	float near_, fb, slow, hard, t0;
 	int t2 = I(87691); // (read before written on a path: the VM's slot)
-	int p, g_, was, b, ternary, ternary_77508, t1;
+	int p, g_, b, ternary, ternary_77508, t1;
 	glm::vec3 v0;
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player.ofs ();
@@ -3025,13 +3024,13 @@ void VR_AGPT_WeaponBlow ()
 	// float fb = vr_ag_feedbacks;
 	fb = G->vr_ag_feedbacks;
 	// entity was = self;
-	was = G->self.ofs ();
 	// self = p;
-	G->self = Ent (p);
-	// entity b = VR_Blow(cVR_MainHand);
-	b = qc::VR_Blow(G->TRUE_).ofs ();
-	// self = was;
-	G->self = Ent (was);
+	{
+		const SelfScope selfScope{Ent (p)};
+		// entity b = VR_Blow(cVR_MainHand);
+		b = qc::VR_Blow(G->TRUE_).ofs ();
+		// self = was;
+	}
 	// VRSetMainHandGrabbingBit(p, TRUE);
 	qc::VRSetMainHandGrabbingBit(Ent (p), G->TRUE_);
 	// b.mh_thing = VR_MTHING_FIST;
@@ -4076,7 +4075,7 @@ void VR_AGPT_Grab ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGPT_Grab);
 	float want, on, placed, ok, t0;
-	int p, g_, oldself, ternary, t1;
+	int p, g_, ternary, t1;
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
@@ -4246,17 +4245,17 @@ void VR_AGPT_Grab ()
 			// p.handvel = v_forward * 3; // (metres a second)
 			Ent (p).set (&qfields::handvel, G->v_forward * 3.0f);
 			// entity oldself = self;
-			oldself = G->self.ofs ();
 			// self = g.vr_ag_prop;
-			G->self = E(g_)->vr_ag_prop;
-			// self.handtouch_ent = p;
-			game::self ().set (&qfields::handtouch_ent, Ent (p));
-			// self.handtouch_hand = cVR_MainHand;
-			game::self ().set (&qfields::handtouch_hand, G->TRUE_);
-			// VR_AG_PropHandTouch();
-			qc::VR_AG_PropHandTouch();
-			// self = oldself;
-			G->self = Ent (oldself);
+			{
+				const SelfScope selfScope (E(g_)->vr_ag_prop);
+				// self.handtouch_ent = p;
+				game::self ().set (&qfields::handtouch_ent, Ent (p));
+				// self.handtouch_hand = cVR_MainHand;
+				game::self ().set (&qfields::handtouch_hand, G->TRUE_);
+				// VR_AG_PropHandTouch();
+				qc::VR_AG_PropHandTouch();
+				// self = oldself;
+			}
 			// p.mainhand_lastgrabtime = time - 2;
 			Ent (p).set (&qfields::mainhand_lastgrabtime, G->time - 2.0f);
 		}

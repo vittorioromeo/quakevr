@@ -34,6 +34,7 @@ constexpr int VR_Motion_Equip = 4700;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -86,7 +87,7 @@ void VR_Motion_Hit (Ent xTarg, Ent xAttacker, float xDamage, float xIsVRMelee)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Motion_Hit);
 	float hand, ternary_77505, decap;
-	int ternary, sub, point, oldSelf, b, oldSelf2, ternary_77515;
+	int ternary, sub, point, b, ternary_77515;
 	glm::vec3 at;
 	// if(!(xAttacker.flags & FL_CLIENT) || xTarg == xAttacker)
 	if ((!(float)((int)E(xAttacker)->flags & (int)G->FL_CLIENT_)) || (xTarg == xAttacker))
@@ -155,13 +156,13 @@ void VR_Motion_Hit (Ent xTarg, Ent xAttacker, float xDamage, float xIsVRMelee)
 	if ((hand >= 0.0f) && E(xAttacker)->ishuman)
 	{
 		// entity oldSelf = self;
-		oldSelf = G->self.ofs ();
 		// self = xAttacker;
-		G->self = xAttacker;
-		// entity b = VR_Blow(hand);
-		b = qc::VR_Blow(hand).ofs ();
-		// self = oldSelf;
-		G->self = Ent (oldSelf);
+		{
+			const SelfScope selfScope (xAttacker);
+			// entity b = VR_Blow(hand);
+			b = qc::VR_Blow(hand).ofs ();
+			// self = oldSelf;
+		}
 		// sub = VR_Melee_Category(b.mh_kind, b.mh_thing);
 		sub = qc::VR_Melee_Category(E(b)->mh_kind, E(b)->mh_thing).id ();
 		// point = b.mh_part;
@@ -179,13 +180,13 @@ void VR_Motion_Hit (Ent xTarg, Ent xAttacker, float xDamage, float xIsVRMelee)
 	if ((hand >= 0.0f) && E(xAttacker)->ishuman)
 	{
 		// entity oldSelf2 = self;
-		oldSelf2 = G->self.ofs ();
 		// self = xAttacker;
-		G->self = xAttacker;
-		// float decap = VR_Decap_Judge(xTarg, hand);
-		decap = qc::VR_Decap_Judge(xTarg, hand);
-		// self = oldSelf2;
-		G->self = Ent (oldSelf2);
+		{
+			const SelfScope selfScope2 (xAttacker);
+			// float decap = VR_Decap_Judge(xTarg, hand);
+			decap = qc::VR_Decap_Judge(xTarg, hand);
+			// self = oldSelf2;
+		}
 		// if(decap >= 0)
 		if (decap >= 0.0f)
 		{

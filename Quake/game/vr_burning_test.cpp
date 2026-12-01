@@ -36,6 +36,7 @@ constexpr int VR_Burn_TestFrame = 3951;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -324,7 +325,7 @@ void VR_Burn_TestFrame ()
 	const FnFrame frame (fnum::VR_Burn_TestFrame);
 	float ask, before16, lit16, ok16, yourFlames, wid, btd, bi, bd, i, fk, back, d13, fd13, k13, i13, sk13, half13, npd, bestd, cand, ternary_77597, ternary_77598, ternary_77599, t0, t2, t4, t11;
 	int t1 = I(77604); // (read before written on a path: the VM's slot)
-	int p, mo, os16, oo16, n16, ternary, oself, bt, tt, ternary_77524, ternary_77525, os, fs, m13, e13, t13, ternary_77569, np, q, os11, nl, best, e, f, how, ternary_77590;
+	int p, mo, os16, oo16, n16, ternary, bt, tt, ternary_77524, ternary_77525, m13, e13, t13, ternary_77569, np, q, nl, best, e, f, how, ternary_77590;
 	glm::vec3 hit, from16, flame, way, so, fo, fm, fway, f13, s13, w13, o13, pm, from, emid, mid, at, v0, v1;
 	// float ask = cvar_hget(cvarh_vr_burn_test);
 	ask = qbi::cvar_hget(G->cvarh_vr_burn_test);
@@ -471,13 +472,13 @@ void VR_Burn_TestFrame ()
 		F(OFS_RETURN) = qc::WeaponIdToBaseClipSize(wid);
 		qc::VRSetEntWeaponClip(Ent (p), G->TRUE_, F(OFS_RETURN));
 		// entity oself = self;
-		oself = G->self.ofs ();
 		// self = p;
-		G->self = Ent (p);
-		// W_SetCurrentAmmoFor(cVR_MainHand);
-		qc::W_SetCurrentAmmoFor(G->TRUE_);
-		// self = oself;
-		G->self = Ent (oself);
+		{
+			const SelfScope selfScope{Ent (p)};
+			// W_SetCurrentAmmoFor(cVR_MainHand);
+			qc::W_SetCurrentAmmoFor(G->TRUE_);
+			// self = oself;
+		}
 		// dprint("burning: test 5: lava nails loaded in the main hand\n");
 		bi::dprint (QSTRS(58566, "burning: test 5: lava nails loaded in the main hand\n"));
 		// return;
@@ -560,13 +561,13 @@ void VR_Burn_TestFrame ()
 		// vector way = normalize(flame - (p.origin + '0 0 16'));
 		way = qbi::normalize(flame - (E(p)->origin + glm::vec3(0.0f, 0.0f, 16.0f)));
 		// entity os = self;
-		os = G->self.ofs ();
 		// self = p;
-		G->self = Ent (p);
-		// launch_spike(flame - way * 48, way);
-		qc::launch_spike(flame - (way * 48.0f), way);
-		// self = os;
-		G->self = Ent (os);
+		{
+			const SelfScope selfScope2{Ent (p)};
+			// launch_spike(flame - way * 48, way);
+			qc::launch_spike(flame - (way * 48.0f), way);
+			// self = os;
+		}
 		// dprint(sprintf("burning: test 6: a nail at the torch's flame at %v\n", flame));
 		bi::dprint (bi::sprintf (QSTRS(58571, "burning: test 6: a nail at the torch's flame at %v\n"), flame));
 		// return;
@@ -627,13 +628,13 @@ void VR_Burn_TestFrame ()
 		t4 = qbi::vlen(G->trace_endpos - fm) - 4.0f;
 		back = qbi::max_(8.0f, t4);
 		// entity fs = self;
-		fs = G->self.ofs ();
 		// self = p;
-		G->self = Ent (p);
-		// launch_spike(fm - fway * back, fway);
-		qc::launch_spike(fm - (fway * back), fway);
-		// self = fs;
-		G->self = Ent (fs);
+		{
+			const SelfScope selfScope3{Ent (p)};
+			// launch_spike(fm - fway * back, fway);
+			qc::launch_spike(fm - (fway * back), fway);
+			// self = fs;
+		}
 		// fk, fm, bd, back));
 		bi::dprint (bi::sprintf (QSTRS(58573, "burning: test 12: a nail at the map's flame (kind %g) at %v,..."), fk, fm, bd, back));
 		// return;
@@ -847,14 +848,14 @@ void VR_Burn_TestFrame ()
 		v1 = qbi::normalize(E(p)->origin - pm) * 20.0f;
 		from = v0 + v1;
 		// entity os11 = self;
-		os11 = G->self.ofs ();
 		// self = p;
-		G->self = Ent (p);
-		// entity nl = launch_spike(from, normalize(pm - from));
-		QSETV(OFS_RETURN, qbi::normalize(pm - from));
-		nl = qc::launch_spike(from, QV(OFS_RETURN)).ofs ();
-		// self = os11;
-		G->self = Ent (os11);
+		{
+			const SelfScope selfScope4{Ent (p)};
+			// entity nl = launch_spike(from, normalize(pm - from));
+			QSETV(OFS_RETURN, qbi::normalize(pm - from));
+			nl = qc::launch_spike(from, QV(OFS_RETURN)).ofs ();
+			// self = os11;
+		}
 		// nl.classname = "lava_spike";
 		Ent (nl).set (&qfields::classname, QSTRS(55219, "lava_spike"));
 		// nl.touch = lavaspike_touch;

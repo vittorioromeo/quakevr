@@ -32,6 +32,7 @@ constexpr int VR_RTH_Frame = 21160;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -151,7 +152,7 @@ void VR_RTH_Frame ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RTH_Frame);
 	float ledge, off, dies, smashing, ternary, ternary_77509, k, slot, inSecond, i, ternary_77515, ternary_77516, back, lying, timedout, fell, ternary_77531, i2, t0, t4;
-	int p, g_, oldself, name, ternary_77522, ternary_77523, ternary_77524, ternary_77525, ending, ternary_77527, ternary_77528, ternary_77529, ternary_77530;
+	int p, g_, name, ternary_77522, ternary_77523, ternary_77524, ternary_77525, ending, ternary_77527, ternary_77528, ternary_77529, ternary_77530;
 	glm::vec3 at;
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player.ofs ();
@@ -300,32 +301,32 @@ void VR_RTH_Frame ()
 		// rth_last = g.origin;
 		G->rth_last = E(g_)->origin;
 		// entity oldself = self;
-		oldself = G->self.ofs ();
 		// self = p;
-		G->self = Ent (p);
-		// vr_bash_exhaust_dmg = 0;
-		G->vr_bash_exhaust_dmg = 0.0f;
-		// vr_bash_exhaust_push = 0;
-		G->vr_bash_exhaust_push = 0.0f;
-		// if(ledge)
-		if (ledge != 0.0f)
 		{
-			// VR_Bash_Hit(g, g.origin, '-1 0 0', QVR_HITKIND_SHOVE, -1, 1, VR_Shove_HandsPush(TRUE));
-			F(OFS_RETURN) = qc::VR_Shove_HandsPush(G->TRUE_);
-			qc::VR_Bash_Hit(Ent (g_), E(g_)->origin, glm::vec3(-1.0f, 0.0f, 0.0f), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, -1.0f, 1.0f, F(OFS_RETURN));
-			// else if(!VR_Knockdown_Try(g, '1 0 0', QVR_HITKIND_SHOVE, -1, 1))
-		}
-		else
-		{
-			t0 = qc::VR_Knockdown_Try(Ent (g_), glm::vec3(1.0f, 0.0f, 0.0f), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, -1.0f, 1.0f);
-			if (!QI(t0))
+			const SelfScope selfScope{Ent (p)};
+			// vr_bash_exhaust_dmg = 0;
+			G->vr_bash_exhaust_dmg = 0.0f;
+			// vr_bash_exhaust_push = 0;
+			G->vr_bash_exhaust_push = 0.0f;
+			// if(ledge)
+			if (ledge != 0.0f)
 			{
-				// VR_Knockdown_Start(g);
-				qc::VR_Knockdown_Start(Ent (g_));
+				// VR_Bash_Hit(g, g.origin, '-1 0 0', QVR_HITKIND_SHOVE, -1, 1, VR_Shove_HandsPush(TRUE));
+				F(OFS_RETURN) = qc::VR_Shove_HandsPush(G->TRUE_);
+				qc::VR_Bash_Hit(Ent (g_), E(g_)->origin, glm::vec3(-1.0f, 0.0f, 0.0f), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, -1.0f, 1.0f, F(OFS_RETURN));
+				// else if(!VR_Knockdown_Try(g, '1 0 0', QVR_HITKIND_SHOVE, -1, 1))
 			}
-			// self = oldself;
+			else
+			{
+				t0 = qc::VR_Knockdown_Try(Ent (g_), glm::vec3(1.0f, 0.0f, 0.0f), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, -1.0f, 1.0f);
+				if (!QI(t0))
+				{
+					// VR_Knockdown_Start(g);
+					qc::VR_Knockdown_Start(Ent (g_));
+				}
+				// self = oldself;
+			}
 		}
-		G->self = Ent (oldself);
 		// if(dies)
 		if (dies != 0.0f)
 		{

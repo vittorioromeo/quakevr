@@ -111,6 +111,7 @@ constexpr int func_enemy_dispenser = 2293;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -139,7 +140,6 @@ void VRButtonPressHaptic (Ent entPlayer)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VRButtonPressHaptic);
 	float t0;
-	int oldSelf;
 	// if(!entPlayer.ishuman)
 	if (!QI(E(entPlayer)->ishuman))
 	{
@@ -147,9 +147,8 @@ void VRButtonPressHaptic (Ent entPlayer)
 		return;
 	}
 	// entity oldSelf = self;
-	oldSelf = G->self.ofs ();
 	// self = entPlayer;
-	G->self = entPlayer;
+	const SelfScope selfScope (entPlayer);
 	// if(VRIsTouchingHandFake(entPlayer))
 	t0 = qc::VRIsTouchingHandFake(entPlayer) != 0.0f;
 	if (QI(t0))
@@ -166,7 +165,6 @@ void VRButtonPressHaptic (Ent entPlayer)
 		bi::haptic (qc::VRGetTouchingHand(entPlayer), 0.0f, 0.300000012f, 75.0f, 1.0f);
 		// self = oldSelf;
 	}
-	G->self = Ent (oldSelf);
 	// }
 }
 

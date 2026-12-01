@@ -43,6 +43,7 @@ constexpr int VR_STT7_BotGoal = 20417;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -278,7 +279,7 @@ float VR_BT_Find (float two)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_BT_Find);
 	float t0, t1;
-	int p, os;
+	int p;
 	// vr_dmt_bot = vr_dmt_bot2 = vr_dmt_human = world;
 	G->vr_dmt_human = G->world;
 	G->vr_dmt_bot2 = G->world;
@@ -335,13 +336,11 @@ float VR_BT_Find (float two)
 	if (t0 && t1)
 	{
 		// entity os = self;
-		os = G->self.ofs ();
 		// self = vr_dmt_human;
-		G->self = G->vr_dmt_human;
+		const SelfScope selfScope (G->vr_dmt_human);
 		// BotConnect(0, 0, cvar_hget(cvarh_skill));
 		qc::BotConnect(0.0f, 0.0f, qbi::cvar_hget(G->cvarh_skill));
 		// self = os;
-		G->self = Ent (os);
 	}
 	// return vr_dmt_bot && vr_dmt_human && (!two || vr_dmt_bot2);
 	t0 = G->vr_dmt_bot.bits () && G->vr_dmt_human.bits ();
@@ -883,7 +882,7 @@ void VR_BT_Windup ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_BT_Windup);
 	float landed, parried, want, t0, t1;
-	int d, a, ternary, ternary_77502, os;
+	int d, a, ternary, ternary_77502;
 	// entity d = vr_dmt_bot, a = vr_dmt_bot2;
 	d = G->vr_dmt_bot.ofs ();
 	a = G->vr_dmt_bot2.ofs ();
@@ -940,14 +939,14 @@ void VR_BT_Windup ()
 		// a.vr_botswing = 0;
 		Ent (a).set (&qfields::vr_botswing, 0.0f);
 		// entity os = self;
-		os = G->self.ofs ();
 		// self = a;
-		G->self = Ent (a);
-		// W_Fire_Melee(cVR_MainHand, &a.attack_finished);
-		t0 = QF(QCPP_ADDRESS(a, fld::attack_finished, 684524));
-		qc::W_Fire_Melee(G->TRUE_, QI(t0));
-		// self = os;
-		G->self = Ent (os);
+		{
+			const SelfScope selfScope{Ent (a)};
+			// W_Fire_Melee(cVR_MainHand, &a.attack_finished);
+			t0 = QF(QCPP_ADDRESS(a, fld::attack_finished, 684524));
+			qc::W_Fire_Melee(G->TRUE_, QI(t0));
+			// self = os;
+		}
 		// vr_bt_t0 = time;
 		G->vr_bt_t0 = G->time;
 		// vr_bt_first = -1;
@@ -1145,7 +1144,6 @@ void VR_STT7_BotGoal (Ent b, float what, glm::vec3 at)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT7_BotGoal);
-	int os;
 	// if(what == 0)
 	if (what == 0.0f)
 	{
@@ -1161,13 +1159,13 @@ void VR_STT7_BotGoal (Ent b, float what, glm::vec3 at)
 		return;
 	}
 	// entity os = self;
-	os = G->self.ofs ();
 	// self = b;
-	G->self = b;
-	// SpawnTempWaypoint(at);
-	qc::SpawnTempWaypoint(at);
-	// self = os;
-	G->self = Ent (os);
+	{
+		const SelfScope selfScope (b);
+		// SpawnTempWaypoint(at);
+		qc::SpawnTempWaypoint(at);
+		// self = os;
+	}
 	// if(what == 2)
 	if (what == 2.0f)
 	{

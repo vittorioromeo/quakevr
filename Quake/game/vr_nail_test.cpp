@@ -51,6 +51,7 @@ constexpr int VR_NailTest_Frame = 21681;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -287,7 +288,7 @@ void VR_NLT_SweepNail (float xOff)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_NLT_SweepNail);
 	float t6 = F(87828); // (read before written on a path: the VM's slot)
-	int g_, os, n, t0;
+	int g_, n, t0;
 	glm::vec3 dir, side, v0;
 	// entity g = vr_nlt_g;
 	g_ = G->vr_nlt_g.ofs ();
@@ -304,14 +305,14 @@ void VR_NLT_SweepNail (float xOff)
 	// side_y = dir_x;
 	side.y = dir.x;
 	// entity os = self;
-	os = G->self.ofs ();
 	// self = vr_nlt_player;
-	G->self = G->vr_nlt_player;
-	// entity n = launch_spike(g.origin + '0 0 8' - dir * 200 + side * xOff, dir);
-	v0 = (E(g_)->origin + glm::vec3(0.0f, 0.0f, 8.0f)) - (dir * 200.0f);
-	n = qc::launch_spike(v0 + (side * xOff), dir).ofs ();
-	// self = os;
-	G->self = Ent (os);
+	{
+		const SelfScope selfScope (G->vr_nlt_player);
+		// entity n = launch_spike(g.origin + '0 0 8' - dir * 200 + side * xOff, dir);
+		v0 = (E(g_)->origin + glm::vec3(0.0f, 0.0f, 8.0f)) - (dir * 200.0f);
+		n = qc::launch_spike(v0 + (side * xOff), dir).ofs ();
+		// self = os;
+	}
 	// n.touch = VR_NLT_NailTouch;
 	Ent (n).set (&qfields::touch, G->VR_NLT_NailTouch);
 	// n.vr_nlt_off = xOff;
@@ -338,15 +339,15 @@ Ent VR_NLT_Hang (Str xModel, glm::vec3 xAt, glm::vec3 xDir, float xLife)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_NLT_Hang);
-	int os, n;
+	int n;
 	// entity os = self;
-	os = G->self.ofs ();
 	// self = vr_nlt_player;
-	G->self = G->vr_nlt_player;
-	// entity n = launch_spike(xAt, xDir);
-	n = qc::launch_spike(xAt, xDir).ofs ();
-	// self = os;
-	G->self = Ent (os);
+	{
+		const SelfScope selfScope (G->vr_nlt_player);
+		// entity n = launch_spike(xAt, xDir);
+		n = qc::launch_spike(xAt, xDir).ofs ();
+		// self = os;
+	}
 	// setmodel(n, xModel);
 	bi::setmodel (Ent (n), xModel);
 	// setsize(n, VEC_ORIGIN, VEC_ORIGIN);
@@ -568,7 +569,7 @@ void VR_NLT_BagNail (float xOff, float xUp)
 	const FnFrame frame (fnum::VR_NLT_BagNail);
 	float t2 = F(87828); // (read before written on a path: the VM's slot)
 	float back;
-	int os, n, t1;
+	int n, t1;
 	glm::vec3 d, v0;
 	// vector d = vr_nlt_bmid - vr_nlt_player.origin;
 	d = G->vr_nlt_bmid - E(G->vr_nlt_player)->origin;
@@ -577,14 +578,14 @@ void VR_NLT_BagNail (float xOff, float xUp)
 	// float back = min(100, vlen(d));
 	back = qbi::min_(100.0f, qbi::vlen(d));
 	// entity os = self;
-	os = G->self.ofs ();
 	// self = vr_nlt_player;
-	G->self = G->vr_nlt_player;
-	// entity n = launch_spike(vr_nlt_bmid + '0 0 1' * xUp - vr_nlt_dir * back + vr_nlt_side * xOff, vr_nlt_dir);
-	v0 = (G->vr_nlt_bmid + (glm::vec3(0.0f, 0.0f, 1.0f) * xUp)) - (G->vr_nlt_dir * back);
-	n = qc::launch_spike(v0 + (G->vr_nlt_side * xOff), G->vr_nlt_dir).ofs ();
-	// self = os;
-	G->self = Ent (os);
+	{
+		const SelfScope selfScope (G->vr_nlt_player);
+		// entity n = launch_spike(vr_nlt_bmid + '0 0 1' * xUp - vr_nlt_dir * back + vr_nlt_side * xOff, vr_nlt_dir);
+		v0 = (G->vr_nlt_bmid + (glm::vec3(0.0f, 0.0f, 1.0f) * xUp)) - (G->vr_nlt_dir * back);
+		n = qc::launch_spike(v0 + (G->vr_nlt_side * xOff), G->vr_nlt_dir).ofs ();
+		// self = os;
+	}
 	// n.touch = VR_NLT_BagTouch;
 	Ent (n).set (&qfields::touch, G->VR_NLT_BagTouch);
 	// n.vr_nlt_off = xOff;

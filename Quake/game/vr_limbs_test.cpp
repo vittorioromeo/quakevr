@@ -52,6 +52,7 @@ constexpr int VR_Gore_TestCrowd = 3524;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -1754,7 +1755,7 @@ void VR_TestCut_Frame ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_TestCut_Frame);
 	float want;
-	int pl, oself;
+	int pl;
 	// float want = cvar_hget(cvarh_vr_test_cut);
 	want = qbi::cvar_hget(G->cvarh_vr_test_cut);
 	// if(want < 1)
@@ -1774,13 +1775,11 @@ void VR_TestCut_Frame ()
 		return;
 	}
 	// entity oself = self;
-	oself = G->self.ofs ();
 	// self = pl;
-	G->self = Ent (pl);
+	const SelfScope selfScope{Ent (pl)};
 	// VR_TestCut(want);
 	qc::VR_TestCut(want);
 	// self = oself;
-	G->self = Ent (oself);
 	// };
 }
 

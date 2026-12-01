@@ -97,6 +97,7 @@ constexpr int VR_Burn_NailFrame = 3947;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -2631,7 +2632,7 @@ void VR_Burn_OnYou (Ent t, float dt)
 	const FnFrame frame (fnum::VR_Burn_OnYou);
 	float t1 = F(77550); // (read before written on a path: the VM's slot)
 	float hand, selfOn, dropOn, got, deep, parts, other, ternary, onYou, upsideDown, onHand, ternary_77525, ternary_77526, buzz, need, side, ternary_77531, ternary_77532, k, ternary_77537, amp, needD, kd, ternary_77545, t0, t2;
-	int p, oldSelf, ternary_77543;
+	int p, ternary_77543;
 	glm::vec3 at, out, headAt, handAt, ternary_77533, hp;
 	// entity p = t.carry_player;
 	p = E(t)->carry_player.ofs ();
@@ -2735,9 +2736,8 @@ void VR_Burn_OnYou (Ent t, float dt)
 	// float buzz = max(0, cvar_hget(cvarh_vr_burn_self_haptic));
 	buzz = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_burn_self_haptic));
 	// entity oldSelf = self;
-	oldSelf = G->self.ofs ();
 	// self = p;
-	G->self = Ent (p);
+	const SelfScope selfScope{Ent (p)};
 	// if(onYou)
 	if (onYou != 0.0f)
 	{
@@ -2873,7 +2873,6 @@ void VR_Burn_OnYou (Ent t, float dt)
 		}
 		// self = oldSelf;
 	}
-	G->self = Ent (oldSelf);
 	// };
 }
 
@@ -3009,7 +3008,7 @@ void VR_Burn_MapFrame ()
 	const FnFrame frame (fnum::VR_Burn_MapFrame);
 	float t2 = F(83929); // (read before written on a path: the VM's slot)
 	float anyFire, dt, ternary, i, kind, ternary_77509, ternary_77510, deep, side, ternary_77513, need, ternary_77515, ternary_77517, k, ternary_77522, buzz, t0, t1;
-	int p, t, oldSelf;
+	int p, t;
 	glm::vec3 o, ternary_77518;
 	// float anyFire = -1; // (any fire in the map: looked up once per frame, for the first player that needs it)
 	anyFire = -1.0f;
@@ -3239,9 +3238,8 @@ void VR_Burn_MapFrame ()
 					}
 					need = ternary_77515;
 					// entity oldSelf = self;
-					oldSelf = G->self.ofs ();
 					// self = p;
-					G->self = Ent (p);
+					const SelfScope selfScope{Ent (p)};
 					// if(p.burn_map_on >= need)
 					if (E(p)->burn_map_on >= need)
 					{
@@ -3307,7 +3305,6 @@ void VR_Burn_MapFrame ()
 						}
 						// self = oldSelf;
 					}
-					G->self = Ent (oldSelf);
 					// }
 				}
 			}

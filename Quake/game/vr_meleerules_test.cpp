@@ -38,6 +38,7 @@ constexpr int VR_MRT_ParryFrame = 20950;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -156,7 +157,7 @@ void VR_MRT_Frame ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MRT_Frame);
 	float c, d, dmg, cone, t0, t1, t4;
-	int p, g_, arc, ag, m, leap, round, shove, os;
+	int p, g_, arc, ag, m, leap, round, shove;
 	glm::vec3 to, a, v0;
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player.ofs ();
@@ -382,13 +383,13 @@ void VR_MRT_Frame ()
 	}
 	qc::VR_AGT_Check(Str (QI(t1)), float(t0 && t4));
 	// entity os = self;
-	os = G->self.ofs ();
 	// self = g;
-	G->self = Ent (g_);
-	// float cone = VR_MeleeArc_ShoveAngle();
-	cone = qc::VR_MeleeArc_ShoveAngle();
-	// self = os;
-	G->self = Ent (os);
+	{
+		const SelfScope selfScope{Ent (g_)};
+		// float cone = VR_MeleeArc_ShoveAngle();
+		cone = qc::VR_MeleeArc_ShoveAngle();
+		// self = os;
+	}
 	// shove.classname, shove.vr_melee_arc, shove.vr_melee_reach, cone),
 	bi::sprintf (QSTRS(72851, "meleerules: Show Melee Arcs: a shove's cone (%s, cone %.1f, ..."), E(shove)->classname.bits (), E(shove)->vr_melee_arc, E(shove)->vr_melee_reach, cone);
 	// shove != world && shove.vr_melee_arc > 0 && fabs(cone - 60) < 1);
@@ -523,7 +524,7 @@ void VR_MRT_ParryFrame ()
 	const FnFrame frame (fnum::VR_MRT_ParryFrame);
 	float t1 = F(87690); // (read before written on a path: the VM's slot)
 	float d, bestyaw, a, best, woke, chomp, chomping, t0;
-	int p, wasGive, m, os, mon, en, via;
+	int p, m, mon, en, via;
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player.ofs ();
 	// if(vr_agt_step == 0)
@@ -535,16 +536,16 @@ void VR_MRT_ParryFrame ()
 			// vr_mrt_wait = time + 3;
 			G->vr_mrt_wait = G->time + 3.0f;
 			// entity wasGive = self;
-			wasGive = G->self.ofs ();
 			// self = p;
-			G->self = Ent (p);
-			// VRGiveEntWeapon(p, cVR_MainHand, WID_CROWBAR, 0, WeaponIdToBaseClipSize(WID_CROWBAR));
-			F(OFS_RETURN) = qc::WeaponIdToBaseClipSize(17.0f);
-			qc::VRGiveEntWeapon(Ent (p), G->TRUE_, 17.0f, 0.0f, F(OFS_RETURN));
-			// W_SetCurrentAmmoFor(cVR_MainHand);
-			qc::W_SetCurrentAmmoFor(G->TRUE_);
-			// self = wasGive;
-			G->self = Ent (wasGive);
+			{
+				const SelfScope selfScope{Ent (p)};
+				// VRGiveEntWeapon(p, cVR_MainHand, WID_CROWBAR, 0, WeaponIdToBaseClipSize(WID_CROWBAR));
+				F(OFS_RETURN) = qc::WeaponIdToBaseClipSize(17.0f);
+				qc::VRGiveEntWeapon(Ent (p), G->TRUE_, 17.0f, 0.0f, F(OFS_RETURN));
+				// W_SetCurrentAmmoFor(cVR_MainHand);
+				qc::W_SetCurrentAmmoFor(G->TRUE_);
+				// self = wasGive;
+			}
 			// vr_mrt_grip0 = cvar_hget(cvarh_vr_weapon_grip_mode);
 			G->vr_mrt_grip0 = qbi::cvar_hget(G->cvarh_vr_weapon_grip_mode);
 			// cvar_set("vr_weapon_grip_mode", "1");
@@ -641,13 +642,13 @@ void VR_MRT_ParryFrame ()
 			return;
 		}
 		// entity os = self;
-		os = G->self.ofs ();
 		// self = vr_mrt_mon;
-		G->self = G->vr_mrt_mon;
-		// float woke = AD_TestWake(p);
-		woke = qc::AD_TestWake(Ent (p));
-		// self = os;
-		G->self = Ent (os);
+		{
+			const SelfScope selfScope2 (G->vr_mrt_mon);
+			// float woke = AD_TestWake(p);
+			woke = qc::AD_TestWake(Ent (p));
+			// self = os;
+		}
 		// if(!woke)
 		if (!QI(woke))
 		{

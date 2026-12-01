@@ -48,6 +48,7 @@ constexpr int VR_Quoth_FieldTest = 24737;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -151,15 +152,12 @@ void VR_QT_Use (Ent s)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_QT_Use);
-	int oself;
 	// oself = self;
-	oself = G->self.ofs ();
 	// self = s;
-	G->self = s;
+	const SelfScope selfScope (s);
 	// s.use();
 	QCALLD(E(s)->use);
 	// self = oself;
-	G->self = Ent (oself);
 	// };
 }
 
@@ -775,7 +773,7 @@ void VR_QF_Think ()
 	const FnFrame frame (fnum::VR_QF_Think);
 	float hits, t0;
 	int t1 = I(88024); // (read before written on a path: the VM's slot)
-	int os, fx;
+	int fx;
 	// if (time < vr_qf_end)
 	if (G->time < G->vr_qf_end)
 	{
@@ -788,15 +786,13 @@ void VR_QF_Think ()
 		if (t0 && QF(t1))
 		{
 			// local entity os = self;
-			os = G->self.ofs ();
 			// self = vr_qf_foe;
-			G->self = G->vr_qf_foe;
+			const SelfScope selfScope (G->vr_qf_foe);
 			// self.enemy = vr_qf_player;
 			game::self ().set (&qfields::enemy, G->vr_qf_player);
 			// FoundTarget();
 			qc::FoundTarget();
 			// self = os;
-			G->self = Ent (os);
 		}
 		// self.nextthink = time + 0.1;
 		game::self ().set (&qfields::nextthink, G->time + 0.100000001f);

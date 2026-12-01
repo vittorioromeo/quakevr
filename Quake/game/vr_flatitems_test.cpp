@@ -78,6 +78,7 @@ constexpr int VR_FlatItemsTest_Frame = 4485;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -549,7 +550,7 @@ void VR_FFX_Hold (Ent p)
 	float t1 = F(77521); // (read before written on a path: the VM's slot)
 	float ternary, kind, ternary_77502, ternary_77503, ternary_77504, ternary_77505, ternary_77506, grabMain, t0, t3, t5, t7, t8, t12, t14;
 	int t6 = I(77526); // (read before written on a path: the VM's slot)
-	int onGrab, ternary_77509, onOther, ternary_77511, oldSelf, eTakes, ternary_77514, ternary_77515, ternary_77516;
+	int onGrab, ternary_77509, onOther, ternary_77511, eTakes, ternary_77514, ternary_77515, ternary_77516;
 	glm::vec3 v0, v1;
 	// if(vr_ffx_s == 0) // the shotgun in the main hand, the off hand free
 	if (G->vr_ffx_s == 0.0f)
@@ -688,16 +689,16 @@ void VR_FFX_Hold (Ent p)
 		// makeforward(p.v_angle);
 		bi::makeforward (E(p)->v_angle);
 		// entity oldSelf = self;
-		oldSelf = G->self.ofs ();
 		// self = p; // (the search's traces pass its self)
-		G->self = p;
-		// entity eTakes = VR_Forcegrab_FindTargetAlong(VRGetHeadPos(p), v_forward);
-		QSETV(OFS_PARM0, qc::VRGetHeadPos(p));
-		QSETV(OFS_PARM1, G->v_forward);
-		QCPP_CALL(324667, 2, qct::VR_Forcegrab_FindTargetAlong);
-		eTakes = I(OFS_RETURN);
-		// self = oldSelf;
-		G->self = Ent (oldSelf);
+		{
+			const SelfScope selfScope (p);
+			// entity eTakes = VR_Forcegrab_FindTargetAlong(VRGetHeadPos(p), v_forward);
+			QSETV(OFS_PARM0, qc::VRGetHeadPos(p));
+			QSETV(OFS_PARM1, G->v_forward);
+			QCPP_CALL(324667, 2, qct::VR_Forcegrab_FindTargetAlong);
+			eTakes = I(OFS_RETURN);
+			// self = oldSelf;
+		}
 		// VR_Test_Check(onGrab == eTakes && !p.offhand_fglocked && !p.mainhand_fglocked && onOther == world,
 		t0 = onGrab == eTakes;
 		if (QI(t0))
@@ -3675,7 +3676,7 @@ void VR_FFX_GuideDrop (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FFX_GuideDrop);
-	int g_, oself;
+	int g_;
 	bool t0;
 	// entity g = vr_ffx_guideGren;
 	g_ = G->vr_ffx_guideGren.ofs ();
@@ -3692,13 +3693,11 @@ void VR_FFX_GuideDrop (Ent p)
 	if (t0)
 	{
 		// entity oself = self;
-		oself = G->self.ofs ();
 		// self = p;
-		G->self = p;
+		const SelfScope selfScope (p);
 		// VR_Carry_Release(cVR_OffHand, g);
 		qc::VR_Carry_Release(G->cVR_OffHand, Ent (g_));
 		// self = oself;
-		G->self = Ent (oself);
 	}
 	// remove(g);
 	bi::remove (Ent (g_));
@@ -3726,7 +3725,7 @@ void VR_FFX_Guide (Ent p)
 	const FnFrame frame (fnum::VR_FFX_Guide);
 	float t1 = F(85921); // (read before written on a path: the VM's slot)
 	float catches, guides, ternary_77509, ternary_77510, lead, met, took, held, caught, t0;
-	int what, ternary, ternary_77502, ternary_77503, ternary_77504, ternary_77505, oself, tg;
+	int what, ternary, ternary_77502, ternary_77503, ternary_77504, ternary_77505, tg;
 	glm::vec3 v0;
 	// string what = vr_ffx_case == 0 ? "the quick grenade wound up by B" : (vr_ffx_case == 1 ? "the axe wound up by B" :
 	if (G->vr_ffx_case == 0.0f)
@@ -3862,14 +3861,14 @@ void VR_FFX_Guide (Ent p)
 	if (G->vr_ffx_s == 4.0f)
 	{
 		// entity oself = self;
-		oself = G->self.ofs ();
 		// self = p;
-		G->self = p;
-		// float catches = VR_Grenade_HandCatches(cVR_OffHand, VR_Blow(cVR_OffHand));
-		I(OFS_RETURN) = qc::VR_Blow(G->cVR_OffHand).ofs ();
-		catches = qc::VR_Grenade_HandCatches(G->cVR_OffHand, Ent (QI(F(OFS_RETURN))));
-		// self = oself;
-		G->self = Ent (oself);
+		{
+			const SelfScope selfScope (p);
+			// float catches = VR_Grenade_HandCatches(cVR_OffHand, VR_Blow(cVR_OffHand));
+			I(OFS_RETURN) = qc::VR_Blow(G->cVR_OffHand).ofs ();
+			catches = qc::VR_Grenade_HandCatches(G->cVR_OffHand, Ent (QI(F(OFS_RETURN))));
+			// self = oself;
+		}
 		// float guides = VR_FlatThrow_Guides(p, cVR_OffHand);
 		guides = qc::VR_FlatThrow_Guides(p, G->cVR_OffHand);
 		// if(vr_ffx_case <= 1)

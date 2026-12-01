@@ -50,6 +50,7 @@ constexpr int VR_PD_Blow = 20360;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
 
@@ -378,7 +379,7 @@ float VR_Player_Disarm (Ent v, float vh, Ent taker, float th, glm::vec3 dir, flo
 	const FnFrame frame (fnum::VR_Player_Disarm);
 	float t8 = F(77530); // (read before written on a path: the VM's slot)
 	float ternary, catching, t0, t11, t14;
-	int oldSelf, w, ternary_77512;
+	int w, ternary_77512;
 	glm::vec3 v3, v4;
 	// if(!(v.flags & FL_CLIENT) || VRIsHandWeaponless(v, vh))
 	t0 = !(float)((int)E(v)->flags & (int)G->FL_CLIENT_);
@@ -392,28 +393,28 @@ float VR_Player_Disarm (Ent v, float vh, Ent taker, float th, glm::vec3 dir, flo
 		return 0.0f;
 	}
 	// entity oldSelf = self;
-	oldSelf = G->self.ofs ();
 	// self = v; // (the hand's getters, the buzz and the drop read self)
-	G->self = v;
-	// haptic(vh, 0.0, 0.35, 120, 1.0);
-	bi::haptic (vh, 0.0f, 0.349999994f, 120.0f, 1.0f);
-	// vr_wpn_dropped = world;
-	G->vr_wpn_dropped = G->world;
-	// DropWeaponInHandScaled(v, vh, VRGetEntWeapon(v, vh), VRGetEntWeaponFlags(v, vh),
-	t11 = (E(v)->weapon * (vh != G->cVR_OffHand)) + (E(v)->weapon2 * (vh == G->cVR_OffHand));
-	t14 = (E(v)->weaponflags * (vh != G->cVR_OffHand)) + (E(v)->weaponflags2 * (vh == G->cVR_OffHand));
-	// taker ? 0 : max(0, cvar_hget(cvarh_vr_weight_drop_velocity)));
-	if (taker)
 	{
-		ternary = 0.0f;
+		const SelfScope selfScope (v);
+		// haptic(vh, 0.0, 0.35, 120, 1.0);
+		bi::haptic (vh, 0.0f, 0.349999994f, 120.0f, 1.0f);
+		// vr_wpn_dropped = world;
+		G->vr_wpn_dropped = G->world;
+		// DropWeaponInHandScaled(v, vh, VRGetEntWeapon(v, vh), VRGetEntWeaponFlags(v, vh),
+		t11 = (E(v)->weapon * (vh != G->cVR_OffHand)) + (E(v)->weapon2 * (vh == G->cVR_OffHand));
+		t14 = (E(v)->weaponflags * (vh != G->cVR_OffHand)) + (E(v)->weaponflags2 * (vh == G->cVR_OffHand));
+		// taker ? 0 : max(0, cvar_hget(cvarh_vr_weight_drop_velocity)));
+		if (taker)
+		{
+			ternary = 0.0f;
+		}
+		else
+		{
+			ternary = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_weight_drop_velocity));
+		}
+		qc::DropWeaponInHandScaled(v, vh, t11, t14, ternary);
+		// self = oldSelf;
 	}
-	else
-	{
-		ternary = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_weight_drop_velocity));
-	}
-	qc::DropWeaponInHandScaled(v, vh, t11, t14, ternary);
-	// self = oldSelf;
-	G->self = Ent (oldSelf);
 	// entity w = vr_wpn_dropped;
 	w = G->vr_wpn_dropped.ofs ();
 	// VR_PD_DisarmSound(v, vh); // (the clang where it left the hand, before a taker takes it)
@@ -638,17 +639,16 @@ void VR_PD_Warn (Ent pl, float h, glm::vec3 dir)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PD_Warn);
 	float vol;
-	int oldSelf;
 	// entity oldSelf = self;
-	oldSelf = G->self.ofs ();
 	// self = pl; // (the hand's knock and buzz read self)
-	G->self = pl;
-	// handimpact(h, 4, normalize(dir));
-	bi::handimpact (h, 4.0f, qbi::normalize(dir));
-	// haptic(h, 0.0, 0.2, 90, 0.8);
-	bi::haptic (h, 0.0f, 0.200000003f, 90.0f, 0.800000012f);
-	// self = oldSelf;
-	G->self = Ent (oldSelf);
+	{
+		const SelfScope selfScope (pl);
+		// handimpact(h, 4, normalize(dir));
+		bi::handimpact (h, 4.0f, qbi::normalize(dir));
+		// haptic(h, 0.0, 0.2, 90, 0.8);
+		bi::haptic (h, 0.0f, 0.200000003f, 90.0f, 0.800000012f);
+		// self = oldSelf;
+	}
 	// float vol = min(1, max(0, cvar_hget(cvarh_vr_player_disarm_sound)));
 	vol = qbi::min_(1.0f, qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_player_disarm_sound)));
 	// if(vol > 0)

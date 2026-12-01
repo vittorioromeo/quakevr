@@ -37,6 +37,7 @@ constexpr int ambient_secret_spawn = 8347;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
 
@@ -358,19 +359,19 @@ Ent ambient_secret_spawn (glm::vec3 org)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ambient_secret_spawn);
-	int ambi, oself;
+	int ambi;
 	// ambi = spawn();
 	ambi = bi::spawn ().ofs ();
 	// setorigin(ambi, org);
 	bi::setorigin (Ent (ambi), org);
 	// oself= self;
-	oself = G->self.ofs ();
 	// self = ambi;
-	G->self = Ent (ambi);
-	// ambient_secret_think();
-	qc::ambient_secret_think();
-	// self = oself;
-	G->self = Ent (oself);
+	{
+		const SelfScope selfScope{Ent (ambi)};
+		// ambient_secret_think();
+		qc::ambient_secret_think();
+		// self = oself;
+	}
 	// return ambi;
 	return Ent (ambi);
 }

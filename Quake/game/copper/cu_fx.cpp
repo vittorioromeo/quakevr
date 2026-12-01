@@ -105,6 +105,7 @@ constexpr int cu_target_fade = 22774;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -1170,7 +1171,7 @@ void cu_screenshake_oneshot (float cu_attack, float cu_sustain, float cu_release
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_screenshake_oneshot);
-	int cu_shake, cu_oself;
+	int cu_shake;
 	// cu_shake = spawn();
 	cu_shake = bi::spawn ().ofs ();
 	// cu_shake.delay = cu_attack;
@@ -1182,15 +1183,13 @@ void cu_screenshake_oneshot (float cu_attack, float cu_sustain, float cu_release
 	// cu_shake.cu_strength = cu_str;
 	Ent (cu_shake).set (&qfields::cu_strength, cu_str);
 	// cu_oself = self;
-	cu_oself = G->self.ofs ();
 	// self = cu_shake;
-	G->self = Ent (cu_shake);
+	const SelfScope selfScope{Ent (cu_shake)};
 	// cu_target_screenshake();
 	qc::cu_target_screenshake();
 	// cu_screenshake_use();
 	qc::cu_screenshake_use();
 	// self = cu_oself;
-	G->self = Ent (cu_oself);
 	// }
 }
 

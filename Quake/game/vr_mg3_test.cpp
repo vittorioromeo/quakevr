@@ -75,6 +75,7 @@ constexpr int MG3_TestFrame = 4786;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -539,13 +540,10 @@ void MG3_T_Use (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_T_Use);
-	int os;
 	// void(entity e) MG3_T_Use = { entity os = self; self = e; activator = MG3_T_player; e.use(); self = os; };
-	os = G->self.ofs ();
-	G->self = e;
+	const SelfScope selfScope (e);
 	G->activator = G->MG3_T_player;
 	QCALLD(E(e)->use);
-	G->self = Ent (os);
 }
 
 // vr_mg3_test.qc:105
@@ -1207,7 +1205,7 @@ void MG3_T_Keys ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_T_Keys);
 	float relays, full, due, hits, bad, early, pre, fired, t0;
-	int p, m, r, b, os, e, t1;
+	int p, m, r, b, e, t1;
 	// entity p = VR_Player(); if(!p) return;
 	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	if (!p)
@@ -1426,11 +1424,9 @@ void MG3_T_Keys ()
 			b = bi::find (Ent (b), fld::targetname, E(m)->aggro_target).ofs ();
 		}
 		// entity os = self; self = m; self.enemy = p; FoundTarget(); self = os;
-		os = G->self.ofs ();
-		G->self = Ent (m);
+		const SelfScope selfScope{Ent (m)};
 		game::self ().set (&qfields::enemy, Ent (p));
 		qc::FoundTarget();
-		G->self = Ent (os);
 		// else dprint("mg3test: no sleeping monster with an aggro_target here\n");
 	}
 	else
@@ -1529,7 +1525,7 @@ void MG3_T_Items ()
 	const FnFrame frame (fnum::MG3_T_Items);
 	float t2 = F(86274); // (read before written on a path: the VM's slot)
 	float n, hidden, rn, rok, good, wantz, before, t30, during, after, sf, megas, hid;
-	int p, e, dest, ternary, ternary_77515, os, kt, first, os2, t0;
+	int p, e, dest, ternary, ternary_77515, kt, first, t0;
 	glm::vec3 keep, from;
 	// entity p = VR_Player(); if(!p) return;
 	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
@@ -1782,10 +1778,10 @@ void MG3_T_Items ()
 		during = qc::MG3_T_LavaHurts(Ent (p));
 		// p.lavasuit_finished = time - 1; entity os = self; self = p; CheckPowerups(); self = os;
 		Ent (p).set (&qfields::lavasuit_finished, G->time - 1.0f);
-		os = G->self.ofs ();
-		G->self = Ent (p);
-		qc::CheckPowerups();
-		G->self = Ent (os);
+		{
+			const SelfScope selfScope{Ent (p)};
+			qc::CheckPowerups();
+		}
 		// float after = MG3_T_LavaHurts(p);
 		after = qc::MG3_T_LavaHurts(Ent (p));
 		// dprint(sprintf("mg3test: lava suit %g s; lava/slime hurt (1 lava, 2 slime) before %g, wearing %g, worn out %g; respawns %g\n", t30, before, during, after, e.wai
@@ -1892,10 +1888,10 @@ void MG3_T_Items ()
 	if (first)
 	{
 		// entity os2 = self; self = first; first.use(); self = os2;
-		os2 = G->self.ofs ();
-		G->self = Ent (first);
-		QCALLD(E(first)->use);
-		G->self = Ent (os2);
+		{
+			const SelfScope selfScope2{Ent (first)};
+			QCALLD(E(first)->use);
+		}
 		// VR_Test_Check(first.model != string_null && first.solid == SOLID_TRIGGER, "a trigger-brought item appears when used");
 		t0 = QI(QCPP_SNE(E(first)->model, G->string_null));
 		if (t0)
@@ -1918,7 +1914,7 @@ void MG3_T_Runes ()
 	const FnFrame frame (fnum::MG3_T_Runes);
 	float sf, n, bit;
 	int t1 = I(86274); // (read before written on a path: the VM's slot)
-	int p, e, os, t0;
+	int p, e, t0;
 	// entity p = VR_Player(); if(!p) return;
 	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	if (!p)
@@ -1946,10 +1942,8 @@ void MG3_T_Runes ()
 		}
 		if (QF(t0) && QF(t1))
 		{
-			os = G->self.ofs ();
-			G->self = Ent (e);
+			const SelfScope selfScope{Ent (e)};
 			QCALLD(E(e)->use);
-			G->self = Ent (os);
 		}
 		// if(e.model != string_null) {
 		if (QI(QCPP_SNE(E(e)->model, G->string_null)))

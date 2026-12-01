@@ -165,6 +165,7 @@ constexpr int VR_AD_ShaftBlocked = 19478;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -777,22 +778,21 @@ float VR_AD_SetCurrentAmmo (Ent targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_SetCurrentAmmo);
-	int oldSelf;
 	// if(!(targ.flags & FL_CLIENT)) return FALSE;
 	if (!QI((float)((int)E(targ)->flags & (int)G->FL_CLIENT_)))
 	{
 		return 0.0f;
 	}
 	// entity oldSelf = self;
-	oldSelf = G->self.ofs ();
 	// self = targ;
-	G->self = targ;
-	// W_SetCurrentAmmoFor(cVR_MainHand);
-	qc::W_SetCurrentAmmoFor(G->TRUE_);
-	// W_SetCurrentAmmoFor(cVR_OffHand);
-	qc::W_SetCurrentAmmoFor(G->cVR_OffHand);
-	// self = oldSelf;
-	G->self = Ent (oldSelf);
+	{
+		const SelfScope selfScope (targ);
+		// W_SetCurrentAmmoFor(cVR_MainHand);
+		qc::W_SetCurrentAmmoFor(G->TRUE_);
+		// W_SetCurrentAmmoFor(cVR_OffHand);
+		qc::W_SetCurrentAmmoFor(G->cVR_OffHand);
+		// self = oldSelf;
+	}
 	// return TRUE;
 	return G->TRUE_;
 }

@@ -94,6 +94,7 @@ constexpr int VR_Melee_Event = 1179;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -2798,7 +2799,7 @@ float VR_Melee_RagdollPush (Ent targ, Ent attacker)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Melee_RagdollPush);
 	float rag, speed, ternary, held, mass, ternary_77508, bounce, most, m2u, body, dv, t0, t1;
-	int oldSelf, b;
+	int b;
 	glm::vec3 dir, at, ternary_77518;
 	// if(!(attacker.flags & FL_CLIENT) || hit_kind != QVR_HITKIND_MELEE || hit_hand < 0 || hit_dir == '0 0 0')
 	t0 = (!(float)((int)E(attacker)->flags & (int)G->FL_CLIENT_)) || (G->hit_kind != G->TRUE_);
@@ -2828,25 +2829,25 @@ float VR_Melee_RagdollPush (Ent targ, Ent attacker)
 		return 0.0f;
 	}
 	// entity oldSelf = self;
-	oldSelf = G->self.ofs ();
 	// self = attacker;
-	G->self = attacker;
-	// entity b = VR_Blow(hit_hand);
-	b = qc::VR_Blow(G->hit_hand).ofs ();
-	// float speed = b.mh_dmgspeed > 0 ? b.mh_dmgspeed : b.mh_speed; // m/s
-	if (E(b)->mh_dmgspeed > 0.0f)
 	{
-		ternary = E(b)->mh_dmgspeed;
+		const SelfScope selfScope (attacker);
+		// entity b = VR_Blow(hit_hand);
+		b = qc::VR_Blow(G->hit_hand).ofs ();
+		// float speed = b.mh_dmgspeed > 0 ? b.mh_dmgspeed : b.mh_speed; // m/s
+		if (E(b)->mh_dmgspeed > 0.0f)
+		{
+			ternary = E(b)->mh_dmgspeed;
+		}
+		else
+		{
+			ternary = E(b)->mh_speed;
+		}
+		speed = ternary;
+		// float held = max(0, VR_Weight_HeldMass(attacker, hit_hand));
+		held = qbi::max_(0.0f, qc::VR_Weight_HeldMass(attacker, G->hit_hand));
+		// self = oldSelf;
 	}
-	else
-	{
-		ternary = E(b)->mh_speed;
-	}
-	speed = ternary;
-	// float held = max(0, VR_Weight_HeldMass(attacker, hit_hand));
-	held = qbi::max_(0.0f, qc::VR_Weight_HeldMass(attacker, G->hit_hand));
-	// self = oldSelf;
-	G->self = Ent (oldSelf);
 	// float mass = held > 0 ? held + max(0, cvar_hget(cvarh_vr_box3d_weapon_arm_mass)) : max(0.1, cvar_hget(cvarh_vr_box3d_hand_mass));
 	if (held > 0.0f)
 	{

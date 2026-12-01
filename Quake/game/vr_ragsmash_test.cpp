@@ -51,6 +51,7 @@ constexpr int VR_RagSmash_TestFrame = 20877;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -1217,7 +1218,7 @@ void VR_RWG_Frame (Ent p)
 	const FnFrame frame (fnum::VR_RWG_Frame);
 	float t2 = F(87690); // (read before written on a path: the VM's slot)
 	float w, open, ternary, ternary_77504, ternary_77505, ternary_77507, rag, ternary_77509, ternary_77510, near_, propped, ternary_77516, ternary_77517, ternary_77518, ternary_77519, c, tick, ternary_77522, hmean, t0;
-	int g_, oldSelf, how, ternary_77525, ternary_77526, ternary_77527, cell, ternary_77529;
+	int g_, how, ternary_77525, ternary_77526, ternary_77527, cell, ternary_77529;
 	glm::vec3 mid, v0, v1;
 	// entity g = vr_rwg_g;
 	g_ = G->vr_rwg_g.ofs ();
@@ -1347,30 +1348,30 @@ void VR_RWG_Frame (Ent p)
 		// g.enemy = p;
 		Ent (g_).set (&qfields::enemy, p);
 		// entity oldSelf = self;
-		oldSelf = G->self.ofs ();
 		// self = p;
-		G->self = p;
-		// vr_bash_exhaust_dmg = 0;
-		G->vr_bash_exhaust_dmg = 0.0f;
-		// vr_bash_exhaust_push = 0;
-		G->vr_bash_exhaust_push = 0.0f;
-		// VR_Bash_Hit(g, g.origin + '0 0 16', vr_rst_way * (VR_RWG_Var() == 3 ? -1 : 1), QVR_HITKIND_SHOVE, -1, 0,
-		v0 = E(g_)->origin + glm::vec3(0.0f, 0.0f, 16.0f);
-		t0 = qc::VR_RWG_Var() == 3.0f;
-		if (QI(t0))
 		{
-			ternary_77507 = -1.0f;
+			const SelfScope selfScope (p);
+			// vr_bash_exhaust_dmg = 0;
+			G->vr_bash_exhaust_dmg = 0.0f;
+			// vr_bash_exhaust_push = 0;
+			G->vr_bash_exhaust_push = 0.0f;
+			// VR_Bash_Hit(g, g.origin + '0 0 16', vr_rst_way * (VR_RWG_Var() == 3 ? -1 : 1), QVR_HITKIND_SHOVE, -1, 0,
+			v0 = E(g_)->origin + glm::vec3(0.0f, 0.0f, 16.0f);
+			t0 = qc::VR_RWG_Var() == 3.0f;
+			if (QI(t0))
+			{
+				ternary_77507 = -1.0f;
+			}
+			else
+			{
+				ternary_77507 = 1.0f;
+			}
+			v1 = G->vr_rst_way * ternary_77507;
+			// VR_Shove_HandsPush(TRUE));
+			F(OFS_RETURN) = qc::VR_Shove_HandsPush(G->TRUE_);
+			qc::VR_Bash_Hit(Ent (g_), v0, v1, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, -1.0f, 0.0f, F(OFS_RETURN));
+			// self = oldSelf;
 		}
-		else
-		{
-			ternary_77507 = 1.0f;
-		}
-		v1 = G->vr_rst_way * ternary_77507;
-		// VR_Shove_HandsPush(TRUE));
-		F(OFS_RETURN) = qc::VR_Shove_HandsPush(G->TRUE_);
-		qc::VR_Bash_Hit(Ent (g_), v0, v1, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, -1.0f, 0.0f, F(OFS_RETURN));
-		// self = oldSelf;
-		G->self = Ent (oldSelf);
 		// vr_rwg_hsum = 0;
 		G->vr_rwg_hsum = 0.0f;
 		// vr_rwg_state = 3;

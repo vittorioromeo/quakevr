@@ -105,6 +105,7 @@ constexpr int MGH_NextArena = 1900;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -3566,7 +3567,7 @@ void MGH_SpawnWave2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MGH_SpawnWave2);
 	float squad_type, squad_cat, row, ternary, t0, t1;
-	int t, oself, squad_name;
+	int t, squad_name;
 	// local float squad_type = 0;
 	squad_type = 0.0f;
 	// local string squad_name = ""; // specific squad name
@@ -3647,13 +3648,13 @@ void MGH_SpawnWave2 ()
 		// t.wait = time + MGH_SPAWN_RESET_TIME; // block spawnpoint from reuse for a duration
 		Ent (t).set (&qfields::wait, G->time + G->AID_LAVA_NAILS_);
 		// oself = self;
-		oself = G->self.ofs ();
 		// self = t;
-		G->self = Ent (t);
-		// SUB_UseTargets();
-		qc::SUB_UseTargets();
-		// self = oself;
-		G->self = Ent (oself);
+		{
+			const SelfScope selfScope{Ent (t)};
+			// SUB_UseTargets();
+			qc::SUB_UseTargets();
+			// self = oself;
+		}
 		// if (!t.angles)
 		if (qvnot(E(t)->angles))
 		{
@@ -3726,7 +3727,7 @@ float MGH_SpawnWavePrep ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MGH_SpawnWavePrep);
 	float playercount, playerscalar, t0, t1;
-	int p, stemp, t2;
+	int p, t2;
 	// MGH_key_spawned = FALSE;
 	G->MGH_key_spawned = G->cVR_OffHand;
 	// if (MGH_HordeGetPlayersAlive() < 1)
@@ -3867,21 +3868,21 @@ float MGH_SpawnWavePrep ()
 		frame.loop ();
 		if (!p) break;
 		// stemp = self;
-		stemp = G->self.ofs ();
 		// self = p;
-		G->self = Ent (p);
-		// if (self.use != SUB_Null)
-		if (E(G->self)->use != G->SUB_Null)
 		{
-			// if (self.use)
-			if (E(G->self)->use)
+			const SelfScope selfScope{Ent (p)};
+			// if (self.use != SUB_Null)
+			if (E(G->self)->use != G->SUB_Null)
 			{
-				// self.use ();
-				QCALLD(E(G->self)->use);
+				// if (self.use)
+				if (E(G->self)->use)
+				{
+					// self.use ();
+					QCALLD(E(G->self)->use);
+				}
+				// self = stemp;
 			}
-			// self = stemp;
 		}
-		G->self = Ent (stemp);
 		// p = find (p, targetname, self.target);
 		p = bi::find (Ent (p), fld::targetname, E(G->self)->target).ofs ();
 	}
@@ -3983,7 +3984,7 @@ void MGH_RespawnAllPlayers ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MGH_RespawnAllPlayers);
-	int p, oself;
+	int p;
 	// p = VR_Player();
 	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// while (p)
@@ -3995,13 +3996,11 @@ void MGH_RespawnAllPlayers ()
 		if (E(p)->deadflag > 0.0f)
 		{
 			// oself = self;
-			oself = G->self.ofs ();
 			// self = p;
-			G->self = Ent (p);
+			const SelfScope selfScope{Ent (p)};
 			// MGH_Revive();
 			qc::MGH_Revive();
 			// self = oself;
-			G->self = Ent (oself);
 		}
 		// p = VR_NextPlayer(p);
 		p = bi::find (Ent (p), fld::classname, QSTRS(53483, "player")).ofs ();
@@ -4275,7 +4274,7 @@ void MGH_horde_spawn_powerup ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MGH_horde_spawn_powerup);
 	float t0;
-	int powerup, caller;
+	int powerup;
 	// if (!MGH_powerup_chance)
 	if (!QI(G->MGH_powerup_chance))
 	{
@@ -4349,10 +4348,8 @@ void MGH_horde_spawn_powerup ()
 			// setsize (powerup, '-12 -12 -12', '12 12 12'); entity caller=self; self=powerup; VR_PickupObj_Mark(QVR_PICKUPOBJ_HOLSTER); self=caller;
 		}
 		bi::setsize (Ent (powerup), glm::vec3(-12.0f, -12.0f, -12.0f), glm::vec3(12.0f, 12.0f, 12.0f));
-		caller = G->self.ofs ();
-		G->self = Ent (powerup);
+		const SelfScope selfScope{Ent (powerup)};
 		qc::VR_PickupObj_Mark(G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
-		G->self = Ent (caller);
 		// };
 		return;
 	}
@@ -4366,7 +4363,6 @@ void MGH_remote_wavecheck ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MGH_remote_wavecheck);
-	int stemp;
 	// if(!MGH_horde_ent || (intermission_running))
 	if (QCPP_ENOT(G->MGH_horde_ent) || G->intermission_running)
 	{
@@ -4396,13 +4392,11 @@ void MGH_remote_wavecheck ()
 	// dprint("\n");
 	bi::dprint (QSTRS(53510, "\n"));
 	// local entity stemp = self; // the entity that is triggering the remote wavecheck
-	stemp = G->self.ofs ();
 	// self = MGH_horde_ent;
-	G->self = G->MGH_horde_ent;
+	const SelfScope selfScope (G->MGH_horde_ent);
 	// self.use();
 	QCALLD(E(G->self)->use);
 	// self = stemp; // set self back to whatever it was
-	G->self = Ent (stemp);
 	// };
 }
 
@@ -4526,10 +4520,9 @@ void MGH_PlacePickup (Ent item, float kind)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MGH_PlacePickup);
 	float ternary, ternary_77503;
-	int caller, t0;
+	int t0;
 	// entity caller=self; self=item;
-	caller = G->self.ofs ();
-	G->self = item;
+	const SelfScope selfScope (item);
 	// item.handtouch=item.touch;
 	item.set (&qfields::handtouch, E(item)->touch);
 	// if(kind == 1 || kind == 2) {
@@ -4572,7 +4565,6 @@ void MGH_PlacePickup (Ent item, float kind)
 		qc::VR_PickupObj_Mark(ternary_77503);
 		// self=caller;
 	}
-	G->self = Ent (caller);
 	// };
 }
 

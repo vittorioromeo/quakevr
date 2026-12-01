@@ -52,6 +52,7 @@ constexpr int VR_STT2_Frame = 2173;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -141,7 +142,6 @@ void VR_STT2_Calm (Ent m, float yaw)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT2_Calm);
-	int os;
 	// if(m == world)
 	if (m == G->world)
 	{
@@ -182,15 +182,13 @@ void VR_STT2_Calm (Ent m, float yaw)
 	// m.pain_finished = 0;
 	m.set (&qfields::pain_finished, 0.0f);
 	// entity os = self;
-	os = G->self.ofs ();
 	// self = m;
-	G->self = m;
+	const SelfScope selfScope (m);
 	// self.pausetime = 99999999;
 	game::self ().set (&qfields::pausetime, 100000000.0f);
 	// self.th_stand();
 	QCALLD(E(G->self)->th_stand);
 	// self = os;
-	G->self = Ent (os);
 	// };
 }
 

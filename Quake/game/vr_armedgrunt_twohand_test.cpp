@@ -35,6 +35,7 @@ constexpr int VR_AG2_Frame = 20991;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -114,7 +115,7 @@ float VR_AG2_OffStrike (Ent g_, Ent p, float sp)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AG2_OffStrike);
-	int pl, was, b;
+	int pl, b;
 	// entity pl = vr_agt_player;
 	pl = G->vr_agt_player.ofs ();
 	// VR_AG_WeaponLine(p);
@@ -128,13 +129,13 @@ float VR_AG2_OffStrike (Ent g_, Ent p, float sp)
 	// pl.velocity = '0 0 0';
 	Ent (pl).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// entity was = self;
-	was = G->self.ofs ();
 	// self = pl;
-	G->self = Ent (pl);
-	// entity b = VR_Blow(cVR_OffHand);
-	b = qc::VR_Blow(G->cVR_OffHand).ofs ();
-	// self = was;
-	G->self = Ent (was);
+	{
+		const SelfScope selfScope{Ent (pl)};
+		// entity b = VR_Blow(cVR_OffHand);
+		b = qc::VR_Blow(G->cVR_OffHand).ofs ();
+		// self = was;
+	}
 	// b.mh_thing = VR_MTHING_FIST;
 	Ent (b).set (&qfields::mh_thing, 0.0f);
 	// b.mh_time = time;

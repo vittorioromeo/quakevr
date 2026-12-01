@@ -125,6 +125,7 @@ constexpr int SuperDamageSound = 3089;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -2389,7 +2390,6 @@ void VRReloadWeapon (Ent entPlayer, float xHand, float xWeapon, float xWeaponFla
 	QCPP_VM ();
 	const FnFrame frame (fnum::VRReloadWeapon);
 	float clip, ammoId, missingAmmo, remainingAmmo, clampedMissingAmmo, ternary, t3, t4;
-	int oself;
 	// float clip = VRGetEntWeaponClip(entPlayer, xHand);
 	clip = qc::VRGetEntWeaponClip(entPlayer, xHand);
 	// VRGunHaptic(xHand, 0.25, 70, 1.0);
@@ -2424,9 +2424,8 @@ void VRReloadWeapon (Ent entPlayer, float xHand, float xWeapon, float xWeaponFla
 	if (t3 && t4)
 	{
 		// entity oself = self;
-		oself = G->self.ofs ();
 		// self = entPlayer;
-		G->self = entPlayer;
+		const SelfScope selfScope (entPlayer);
 		// ejectcasings(xHand, QVR_CASING_SHOTGUNSHELL, clamp(missingAmmo, 1, 2), 0,
 		// VR_HandGrabUtil_IsHandReloadFlicking(entPlayer, xHand) ? QVR_EJECT_FLICK : 0);
 		t3 = qc::clamp(missingAmmo, 1.0f, 2.0f);
@@ -2440,7 +2439,6 @@ void VRReloadWeapon (Ent entPlayer, float xHand, float xWeapon, float xWeaponFla
 		}
 		bi::ejectcasings (xHand, G->cVR_OffHand, t3, 0.0f, ternary);
 		// self = oself;
-		G->self = Ent (oself);
 	}
 	// }
 }
@@ -2851,15 +2849,12 @@ void VRHandStopFiring (Ent ent, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VRHandStopFiring);
-	int oself;
 	// entity oself = self;
-	oself = G->self.ofs ();
 	// self = ent;
-	G->self = ent;
+	const SelfScope selfScope (ent);
 	// player_run(xHand);
 	qc::player_run(xHand);
 	// self = oself;
-	G->self = Ent (oself);
 	// }
 }
 
@@ -3195,7 +3190,7 @@ void VR_FlatSwapHands (Ent ent)
 	const FnFrame frame (fnum::VR_FlatSwapHands);
 	float t1 = F(77513); // (read before written on a path: the VM's slot)
 	float ternary, ternary_77503, wm, wo, fm, fo, am, t0, t4, t9;
-	int tm, to, im, io, oself, t5;
+	int tm, to, im, io, t5;
 	// if(VR_FlatGrenade_SwapBusy(ent))
 	t0 = qc::VR_FlatGrenade_SwapBusy(ent) != 0.0f;
 	if (QI(t0))
@@ -3366,13 +3361,13 @@ void VR_FlatSwapHands (Ent ent)
 	// VR_SoundVaried(ent, VRGetHandChannel(cVR_OffHand), "knight/sword2.wav", 0.7, ATTN_NORM);
 	qc::VR_SoundVaried(ent, 9.0f, QSTRS(54237, "knight/sword2.wav"), 0.699999988f, G->TRUE_);
 	// entity oself = self;
-	oself = G->self.ofs ();
 	// self = ent;
-	G->self = ent;
-	// W_SetCurrentAmmo();
-	qc::W_SetCurrentAmmo();
-	// self = oself;
-	G->self = Ent (oself);
+	{
+		const SelfScope selfScope (ent);
+		// W_SetCurrentAmmo();
+		qc::W_SetCurrentAmmo();
+		// self = oself;
+	}
 	// dprint(sprintf("flat swap: main hand %g -> %g, off hand %g -> %g\n", wm, wo, wo, wm));
 	bi::dprint (bi::sprintf (QSTRS(57277, "flat swap: main hand %g -> %g, off hand %g -> %g\n"), wm, wo, wo, wm));
 	// };

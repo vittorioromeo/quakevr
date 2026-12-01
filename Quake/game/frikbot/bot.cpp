@@ -68,6 +68,7 @@ constexpr int BotImpulses = 9493;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -1435,11 +1436,10 @@ void BotDisconnect (Ent bot)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::BotDisconnect);
-	int h, uself;
+	int h;
 	// uself = self;
-	uself = G->self.ofs ();
 	// self = bot;
-	G->self = bot;
+	const SelfScope selfScope (bot);
 	// bot_count = bot_count - 1;
 	G->bot_count = G->bot_count - 1.0f;
 	// current_bots = current_bots - (current_bots & ClientBitFlag(self.b_num - 1));
@@ -1487,7 +1487,6 @@ void BotDisconnect (Ent bot)
 		game::self ().set (&qfields::b_clientno, -1.0f);
 	}
 	// self = uself;
-	G->self = Ent (uself);
 	// };
 }
 

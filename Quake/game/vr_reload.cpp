@@ -162,6 +162,7 @@ constexpr int VR_Reload_LevelEnd = 1484;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -553,7 +554,6 @@ float VR_Reload_AmmoByMag (Ent p, float xHand)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Reload_AmmoByMag);
 	float other;
-	int was;
 	// if(!p.ishuman || VR_FlatPlay(p) || !VR_Reload_ManualInHand(p, xHand))
 	if ((!E(p)->ishuman || qc::VR_FlatPlay(p)) || !qc::VR_Reload_ManualInHand(p, xHand))
 	{
@@ -561,13 +561,11 @@ float VR_Reload_AmmoByMag (Ent p, float xHand)
 		return 0.0f;
 	}
 	// entity was = self;
-	was = G->self.ofs ();
 	// self = p;
-	G->self = p;
+	const SelfScope selfScope (p);
 	// float other = VR_HasOtherAmmo(xHand);
 	other = qc::VR_HasOtherAmmo(xHand);
 	// self = was;
-	G->self = Ent (was);
 	// return other;
 	return other;
 }
@@ -901,7 +899,6 @@ void VR_Reload_Haptic (Ent p, float xHand, float xDuration, float xFrequency, fl
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Reload_Haptic);
 	float k;
-	int oldSelf;
 	// float k = cvar_hget(cvarh_vr_reload_haptics);
 	k = qbi::cvar_hget(G->cvarh_vr_reload_haptics);
 	// if(!p.ishuman || k <= 0)
@@ -911,13 +908,11 @@ void VR_Reload_Haptic (Ent p, float xHand, float xDuration, float xFrequency, fl
 		return;
 	}
 	// entity oldSelf = self;
-	oldSelf = G->self.ofs ();
 	// self = p;
-	G->self = p;
+	const SelfScope selfScope (p);
 	// haptic(xHand, 0.0, xDuration, xFrequency, min(1, xAmplitude * k));
 	bi::haptic (xHand, 0.0f, xDuration, xFrequency, qbi::min_(1.0f, xAmplitude * k));
 	// self = oldSelf;
-	G->self = Ent (oldSelf);
 	// };
 }
 
@@ -1051,15 +1046,12 @@ void VR_Reload_AmmoChanged (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Reload_AmmoChanged);
-	int oldSelf;
 	// entity oldSelf = self;
-	oldSelf = G->self.ofs ();
 	// self = p;
-	G->self = p;
+	const SelfScope selfScope (p);
 	// W_SetCurrentAmmo();
 	qc::W_SetCurrentAmmo();
 	// self = oldSelf;
-	G->self = Ent (oldSelf);
 	// };
 }
 
@@ -4320,7 +4312,7 @@ void VR_Reload_SsgBreak (Ent p, float xHand, Str xHow)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Reload_SsgBreak);
 	float f, spent, live, kept, ternary, i, side, ternary_77516, t7, t11, t12;
-	int oself, r, ternary_77518;
+	int r, ternary_77518;
 	glm::vec3 at, ternary_77511, v15, v16;
 	// float f = VRGetEntWeaponFlags(p, xHand);
 	f = (E(p)->weaponflags * (xHand != G->cVR_OffHand)) + (E(p)->weaponflags2 * (xHand == G->cVR_OffHand));
@@ -4364,9 +4356,8 @@ void VR_Reload_SsgBreak (Ent p, float xHand, Str xHow)
 	if (spent > 0.0f)
 	{
 		// entity oself = self;
-		oself = G->self.ofs ();
 		// self = p;
-		G->self = p;
+		const SelfScope selfScope (p);
 		// if(vr_ssg_eject_after_open)
 		if (G->vr_ssg_eject_after_open != 0.0f)
 		{
@@ -4383,7 +4374,6 @@ void VR_Reload_SsgBreak (Ent p, float xHand, Str xHow)
 			bi::ejectcasings (xHand, G->cVR_OffHand, spent, 0.0799999982f, 0.0f);
 			// self = oself;
 		}
-		G->self = Ent (oself);
 	}
 	// vector at = VR_HAND_FIELD(p, xHand, loadportpos, offloadportpos);
 	if (xHand == G->TRUE_)

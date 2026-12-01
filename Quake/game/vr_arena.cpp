@@ -208,6 +208,7 @@ constexpr int info_arena_item = 20677;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -13010,7 +13011,6 @@ void VR_ARENA_WorldSpawn ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARENA_WorldSpawn);
 	float t0, t1, t2, t3, t4;
-	int oself;
 	// if(!VR_ARENA_On()) { return; }
 	t0 = qc::VR_ARENA_On();
 	if (!QI(t0))
@@ -13134,13 +13134,13 @@ void VR_ARENA_WorldSpawn ()
 	// ar_count_at = 0;
 	G->ar_count_at = 0.0f;
 	// entity oself = self;
-	oself = G->self.ofs ();
 	// self = ar_mgr;
-	G->self = G->ar_mgr;
-	// VR_ARENA_RestBegin(max(1, VR_ARENA_RestTime()));
-	qc::VR_ARENA_RestBegin(qbi::max_(1.0f, qc::VR_ARENA_RestTime()));
-	// self = oself;
-	G->self = Ent (oself);
+	{
+		const SelfScope selfScope (G->ar_mgr);
+		// VR_ARENA_RestBegin(max(1, VR_ARENA_RestTime()));
+		qc::VR_ARENA_RestBegin(qbi::max_(1.0f, qc::VR_ARENA_RestTime()));
+		// self = oself;
+	}
 	// VR_ARENA_SkillLevel(), VR_ARENA_SkillName(VR_ARENA_SkillLevel()), cvar_hget(cvarh_vr_arena_skill_impact),
 	t0 = qc::VR_ARENA_SkillLevel();
 	t1 = qc::VR_ARENA_SkillName(qc::VR_ARENA_SkillLevel()).bits ();

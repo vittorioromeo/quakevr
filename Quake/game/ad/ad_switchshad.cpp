@@ -34,6 +34,7 @@ constexpr int ad_func_shadow = 10023;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -163,7 +164,7 @@ void ad_func_shadow_controller ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_shadow_controller);
-	int ad_tself, t1;
+	int t1;
 	// self.think = ad_func_shadow_controller;
 	game::self ().set (&qfields::think, G->ad_func_shadow_controller);
 	// self.nextthink = time + 0.1;
@@ -197,14 +198,12 @@ void ad_func_shadow_controller ()
 			game::self ().set (&qfields::state, 0.0f);
 		}
 		// ad_tself = self;
-		ad_tself = G->self.ofs ();
 		// self = self.owner;
-		G->self = E(G->self)->owner;
+		const SelfScope selfScope (E(G->self)->owner);
 		// lightstyle(self.ad_switchshadstyle, ad_shad_str[self.count]);
 		qc::ArrayGet_ad_shad_str(E(G->self)->count);
 		bi::lightstyle (E(G->self)->ad_switchshadstyle, Str (QI (F(OFS_RETURN))));
 		// self = ad_tself;
-		G->self = Ent (ad_tself);
 	}
 	// };
 }

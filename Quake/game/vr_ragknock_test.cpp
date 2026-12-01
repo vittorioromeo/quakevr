@@ -37,6 +37,7 @@ constexpr int VR_RK_Frame = 21163;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -366,7 +367,7 @@ void VR_RK_Frame ()
 	float t1 = F(87717); // (read before written on a path: the VM's slot)
 	float t2 = F(87718); // (read before written on a path: the VM's slot)
 	float j, n, ternary_77511, ternary_77518, flight, stillNow, ternary_77527, bodyDown, settled, done, timedout, t0;
-	int p, ternary, ternary_77503, ternary_77507, t, b, oldself, ternary_77532, ternary_77533, ternary_77534, ternary_77535, ternary_77536;
+	int p, ternary, ternary_77503, ternary_77507, t, b, ternary_77532, ternary_77533, ternary_77534, ternary_77535, ternary_77536;
 	glm::vec3 at, off, pat, from, to, v0;
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player.ofs ();
@@ -634,9 +635,8 @@ void VR_RK_Frame ()
 		else if (G->rk_case == 2.0f)
 		{
 			// entity oldself = self;
-			oldself = G->self.ofs ();
 			// self = p;
-			G->self = Ent (p);
+			const SelfScope selfScope{Ent (p)};
 			// vr_bash_exhaust_dmg = 0;
 			G->vr_bash_exhaust_dmg = 0.0f;
 			// vr_bash_exhaust_push = 0;
@@ -645,7 +645,6 @@ void VR_RK_Frame ()
 			F(OFS_RETURN) = qc::VR_Shove_HandsPush(G->TRUE_);
 			qc::VR_Bash_Hit(Ent (b), E(b)->origin, glm::vec3(0.0f, -1.0f, 0.0f), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, -1.0f, 1.0f, F(OFS_RETURN));
 			// self = oldself;
-			G->self = Ent (oldself);
 			// else
 			// T_Damage(b, p, p, b.health + 1);
 		}

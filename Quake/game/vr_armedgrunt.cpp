@@ -216,6 +216,7 @@ constexpr int VR_AM_ArmAll = 20063;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -1257,12 +1258,11 @@ float VR_AG_BlowLands (Ent g_, Ent p)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AG_BlowLands);
 	float lands;
-	int os, ternary, t0;
+	int ternary, t0;
 	glm::vec3 to;
 	// entity os = self;
-	os = G->self.ofs ();
 	// self = g;
-	G->self = g_;
+	const SelfScope selfScope (g_);
 	// float lands = TRUE;
 	lands = G->TRUE_;
 	// if(self.enemy && VR_MeleeArc_On())
@@ -1303,7 +1303,6 @@ float VR_AG_BlowLands (Ent g_, Ent p)
 		}
 		// self = os;
 	}
-	G->self = Ent (os);
 	// return lands;
 	return lands;
 }
@@ -2136,7 +2135,7 @@ void VR_AG_PlaceProp (Ent g_, Ent p)
 	const FnFrame frame (fnum::VR_AG_PlaceProp);
 	float t1 = F(86981); // (read before written on a path: the VM's slot)
 	float t0;
-	int t, oldself;
+	int t;
 	// if(g.vr_ag_took_at > 0 && time < g.vr_ag_took_grab && !VR_AG_Taking(g))
 	t0 = E(g_)->vr_ag_took_at > 0.0f;
 	if (QI(t0))
@@ -2194,13 +2193,11 @@ void VR_AG_PlaceProp (Ent g_, Ent p)
 		// g.vr_ag_took_done = 1;
 		g_.set (&qfields::vr_ag_took_done, 1.0f);
 		// entity oldself = self;
-		oldself = G->self.ofs ();
 		// self = g;
-		G->self = g_;
+		const SelfScope selfScope (g_);
 		// VR_AG_TakeGrab();
 		qc::VR_AG_TakeGrab();
 		// self = oldself;
-		G->self = Ent (oldself);
 	}
 	// if(isragdoll(g))
 	t0 = bi::isragdoll (g_) != 0.0f;
@@ -6651,7 +6648,7 @@ float VR_AG_SecondOk (Ent g_, Ent w)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AG_SecondOk);
 	float range, tmax, sees, d, spent, ternary, t1;
-	int oldself, t0;
+	int t0;
 	glm::vec3 v0;
 	// if(!g.vr_ag_prop || g.vr_ag_dual)
 	t1 = E(g_)->vr_ag_dual;
@@ -6673,17 +6670,17 @@ float VR_AG_SecondOk (Ent g_, Ent w)
 	if (QF(t0) && t1)
 	{
 		// entity oldself = self;
-		oldself = G->self.ofs ();
 		// self = g;
-		G->self = g_;
-		// traceline(g.origin + g.view_ofs, VR_AI_Origin(g.enemy) + g.enemy.view_ofs, FALSE, g);
-		v0 = E(g_)->origin + E(g_)->view_ofs;
-		QSETV(OFS_RETURN, qc::VR_AI_Origin(E(g_)->enemy));
-		bi::traceline (v0, QV(OFS_RETURN) + E(E(g_)->enemy)->view_ofs, G->cVR_OffHand, g_);
-		// float sees = trace_ent == g.enemy;
-		sees = G->trace_ent == E(g_)->enemy;
-		// self = oldself;
-		G->self = Ent (oldself);
+		{
+			const SelfScope selfScope (g_);
+			// traceline(g.origin + g.view_ofs, VR_AI_Origin(g.enemy) + g.enemy.view_ofs, FALSE, g);
+			v0 = E(g_)->origin + E(g_)->view_ofs;
+			QSETV(OFS_RETURN, qc::VR_AI_Origin(E(g_)->enemy));
+			bi::traceline (v0, QV(OFS_RETURN) + E(E(g_)->enemy)->view_ofs, G->cVR_OffHand, g_);
+			// float sees = trace_ent == g.enemy;
+			sees = G->trace_ent == E(g_)->enemy;
+			// self = oldself;
+		}
 		// if(sees)
 		if (sees != 0.0f)
 		{

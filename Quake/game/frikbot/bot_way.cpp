@@ -48,6 +48,7 @@ constexpr int SpawnTempWaypoint = 9517;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -1153,17 +1154,17 @@ void mark_path (Ent this_)
 	QCPP_VM ();
 	const FnFrame frame (fnum::mark_path);
 	float flag;
-	int t, oself, t0;
+	int t, t0;
 	// ClearMyRoute();
 	qc::ClearMyRoute();
 	// oself = self;
-	oself = G->self.ofs ();
 	// self = this;
-	G->self = this_;
-	// t = FindWayPoint(this.current_way);
-	t = qc::FindWayPoint(E(this_)->current_way).ofs ();
-	// self = oself;
-	G->self = Ent (oself);
+	{
+		const SelfScope selfScope (this_);
+		// t = FindWayPoint(this.current_way);
+		t = qc::FindWayPoint(E(this_)->current_way).ofs ();
+		// self = oself;
+	}
 	// if(this.classname != "player")
 	if (QI(QCPP_SNE(E(this_)->classname, QSTR(53483, "player"))))
 	{
@@ -1289,7 +1290,6 @@ void WaypointThink ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::WaypointThink);
-	int oself;
 	// if(self.items == -1)
 	if (E(G->self)->items == -1.0f)
 	{
@@ -1387,13 +1387,13 @@ void WaypointThink ()
 		if (G->direct_route != 0.0f)
 		{
 			// oself = self;
-			oself = G->self.ofs ();
 			// self = route_table;
-			G->self = G->route_table;
-			// bot_get_path(self.target1, FALSE);
-			qc::bot_get_path(Ent (QI(E(G->self)->target1.bits ())), G->cVR_OffHand);
-			// self = oself;
-			G->self = Ent (oself);
+			{
+				const SelfScope selfScope (G->route_table);
+				// bot_get_path(self.target1, FALSE);
+				qc::bot_get_path(Ent (QI(E(G->self)->target1.bits ())), G->cVR_OffHand);
+				// self = oself;
+			}
 			// direct_route = FALSE;
 			G->direct_route = G->cVR_OffHand;
 		}

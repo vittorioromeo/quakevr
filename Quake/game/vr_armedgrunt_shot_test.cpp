@@ -48,6 +48,7 @@ constexpr int VR_AGS_ProjTestFrame = 20981;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -331,7 +332,7 @@ void VR_AGST_Fire (Ent g_, Ent p)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGST_Fire);
 	float n, ternary, ternary_77517, ternary_77524;
-	int pl, oldself;
+	int pl;
 	glm::vec3 at, eye, dir, from, spread, ternary_77521, v0;
 	// entity pl = vr_agt_player;
 	pl = G->vr_agt_player.ofs ();
@@ -344,9 +345,8 @@ void VR_AGST_Fire (Ent g_, Ent p)
 	// vector from = at - dir * vr_agst_dist;
 	from = at - (dir * G->vr_agst_dist);
 	// entity oldself = self;
-	oldself = G->self.ofs ();
 	// self = pl;
-	G->self = Ent (pl);
+	const SelfScope selfScope{Ent (pl)};
 	// if(vr_agst_kind == 2)
 	if (G->vr_agst_kind == 2.0f)
 	{
@@ -419,7 +419,6 @@ void VR_AGST_Fire (Ent g_, Ent p)
 		G->vr_pellet_damage = 0.0f;
 		// self = oldself;
 	}
-	G->self = Ent (oldself);
 	// };
 }
 
@@ -967,7 +966,7 @@ void VR_AGPJ_Fire (Ent g_, Ent p, float k, float w)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGPJ_Fire);
 	float ternary;
-	int pl, oldself, e;
+	int pl, e;
 	glm::vec3 at, dir, from;
 	// entity pl = vr_agt_player;
 	pl = G->vr_agt_player.ofs ();
@@ -986,9 +985,8 @@ void VR_AGPJ_Fire (Ent g_, Ent p, float k, float w)
 	}
 	from = at - (dir * ternary);
 	// entity oldself = self;
-	oldself = G->self.ofs ();
 	// self = pl;
-	G->self = Ent (pl);
+	const SelfScope selfScope{Ent (pl)};
 	// if(k == 4)
 	if (k == 4.0f)
 	{
@@ -1041,7 +1039,6 @@ void VR_AGPJ_Fire (Ent g_, Ent p, float k, float w)
 		}
 		// self = oldself;
 	}
-	G->self = Ent (oldself);
 	// };
 }
 

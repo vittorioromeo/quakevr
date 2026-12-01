@@ -45,6 +45,7 @@ constexpr int VR_AGAW_Frame = 21029;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -227,7 +228,7 @@ void VR_AGAW_Calm (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGAW_Calm);
-	int p, was;
+	int p;
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player.ofs ();
 	// g.enemy = world;
@@ -246,13 +247,11 @@ void VR_AGAW_Calm (Ent g_)
 	// g.velocity = '0 0 0';
 	g_.set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 	// entity was = self;
-	was = G->self.ofs ();
 	// self = g;
-	G->self = g_;
+	const SelfScope selfScope (g_);
 	// self.th_stand();
 	QCALLD(E(G->self)->th_stand);
 	// self = was;
-	G->self = Ent (was);
 	// };
 }
 
@@ -335,7 +334,7 @@ void VR_AGAW_DualBlow (Ent g_)
 	const FnFrame frame (fnum::VR_AGAW_DualBlow);
 	float st, t0;
 	int t1 = I(87701); // (read before written on a path: the VM's slot)
-	int first, second, was;
+	int first, second;
 	glm::vec3 at, side;
 	// vector at = VR_AGAW_Target(g, vr_agaw_aim);
 	at = qc::VR_AGAW_Target(g_, G->vr_agaw_aim);
@@ -354,9 +353,8 @@ void VR_AGAW_DualBlow (Ent g_)
 	// entity second = g.vr_ag_prop2;
 	second = E(g_)->vr_ag_prop2.ofs ();
 	// entity was = self;
-	was = G->self.ofs ();
 	// self = first;
-	G->self = Ent (first);
+	const SelfScope selfScope{Ent (first)};
 	// VR_AG_PropThink();
 	qc::VR_AG_PropThink();
 	// if(second && (g.vr_ag_prop == second || g.vr_ag_prop2 == second)) // (still held: not removed by a drop)
@@ -377,7 +375,6 @@ void VR_AGAW_DualBlow (Ent g_)
 		qc::VR_AG_PropThink();
 	}
 	// self = was;
-	G->self = Ent (was);
 	// };
 }
 

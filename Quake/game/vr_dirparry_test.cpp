@@ -57,6 +57,7 @@ constexpr int VR_DRPT_Frame = 21090;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -2130,7 +2131,7 @@ void VR_DRPT_Frame ()
 	const FnFrame frame (fnum::VR_DRPT_Frame);
 	float t2 = F(87717); // (read before written on a path: the VM's slot)
 	float c, ternary_77504, geo, ternary_77507, ternary_77508, k, gc, upright, ternary_77546, ternary_77548, ternary_77550, t0;
-	int p, g_, ternary, ternary_77503, ternary_77505, ternary_77545, was2, was;
+	int p, g_, ternary, ternary_77503, ternary_77505, ternary_77545;
 	glm::vec3 h, r, ternary_77515, ra, ternary_77522, rb, ternary_77528, toG, side, ternary_77539, ternary_77542, v0;
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player.ofs ();
@@ -2516,29 +2517,29 @@ void VR_DRPT_Frame ()
 		if ((c >= 13.0f) && (G->vr_drpt_lk > 0.0f))
 		{
 			// entity was2 = self;
-			was2 = G->self.ofs ();
 			// self = g;
-			G->self = Ent (g_);
-			// g.enemy = p;
-			Ent (g_).set (&qfields::enemy, Ent (p));
-			// VR_AGP_Begin(vr_drpt_lk >= 4 ? VR_AGP_SAW : VR_AGP_SWING);
-			if (G->vr_drpt_lk >= 4.0f)
 			{
-				ternary_77548 = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+				const SelfScope selfScope{Ent (g_)};
+				// g.enemy = p;
+				Ent (g_).set (&qfields::enemy, Ent (p));
+				// VR_AGP_Begin(vr_drpt_lk >= 4 ? VR_AGP_SAW : VR_AGP_SWING);
+				if (G->vr_drpt_lk >= 4.0f)
+				{
+					ternary_77548 = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+				}
+				else
+				{
+					ternary_77548 = G->VR_ATT_DAGGER_;
+				}
+				qc::VR_AGP_Begin(ternary_77548);
+				// g.vr_ag_act_kind = min(3, vr_drpt_lk);
+				Ent (g_).set (&qfields::vr_ag_act_kind, qbi::min_(3.0f, G->vr_drpt_lk));
+				// g.vr_ag_act_hand = 0;
+				Ent (g_).set (&qfields::vr_ag_act_hand, 0.0f);
+				// g.vr_ag_act_var = 0.5;
+				Ent (g_).set (&qfields::vr_ag_act_var, 0.5f);
+				// self = was2;
 			}
-			else
-			{
-				ternary_77548 = G->VR_ATT_DAGGER_;
-			}
-			qc::VR_AGP_Begin(ternary_77548);
-			// g.vr_ag_act_kind = min(3, vr_drpt_lk);
-			Ent (g_).set (&qfields::vr_ag_act_kind, qbi::min_(3.0f, G->vr_drpt_lk));
-			// g.vr_ag_act_hand = 0;
-			Ent (g_).set (&qfields::vr_ag_act_hand, 0.0f);
-			// g.vr_ag_act_var = 0.5;
-			Ent (g_).set (&qfields::vr_ag_act_var, 0.5f);
-			// self = was2;
-			G->self = Ent (was2);
 			// vr_drpt_t0 = time;
 			G->vr_drpt_t0 = G->time;
 			// vr_agt_step = 3;
@@ -2573,21 +2574,21 @@ void VR_DRPT_Frame ()
 		// vr_drp_hand = -1;
 		G->vr_drp_hand = -1.0f;
 		// entity was = self;
-		was = G->self.ofs ();
 		// self = g;
-		G->self = Ent (g_);
-		// g.enemy = p;
-		Ent (g_).set (&qfields::enemy, Ent (p));
-		// VR_AGP_Begin(VR_AGP_SWING);
-		qc::VR_AGP_Begin(G->VR_ATT_DAGGER_);
-		// g.vr_ag_act_kind = VR_DRPT_Kind(c);
-		Ent (g_).set (&qfields::vr_ag_act_kind, qc::VR_DRPT_Kind(c));
-		// g.vr_ag_act_hand = 0;
-		Ent (g_).set (&qfields::vr_ag_act_hand, 0.0f);
-		// g.vr_ag_act_var = 0.5; // (its swing's variation fixed: a random one moved case 5's blade from run to run)
-		Ent (g_).set (&qfields::vr_ag_act_var, 0.5f);
-		// self = was;
-		G->self = Ent (was);
+		{
+			const SelfScope selfScope2{Ent (g_)};
+			// g.enemy = p;
+			Ent (g_).set (&qfields::enemy, Ent (p));
+			// VR_AGP_Begin(VR_AGP_SWING);
+			qc::VR_AGP_Begin(G->VR_ATT_DAGGER_);
+			// g.vr_ag_act_kind = VR_DRPT_Kind(c);
+			Ent (g_).set (&qfields::vr_ag_act_kind, qc::VR_DRPT_Kind(c));
+			// g.vr_ag_act_hand = 0;
+			Ent (g_).set (&qfields::vr_ag_act_hand, 0.0f);
+			// g.vr_ag_act_var = 0.5; // (its swing's variation fixed: a random one moved case 5's blade from run to run)
+			Ent (g_).set (&qfields::vr_ag_act_var, 0.5f);
+			// self = was;
+		}
 		// vr_drpt_t0 = time;
 		G->vr_drpt_t0 = G->time;
 		// vr_drpt_refd = FALSE;

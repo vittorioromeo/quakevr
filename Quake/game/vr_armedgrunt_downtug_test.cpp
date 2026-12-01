@@ -42,6 +42,7 @@ constexpr int VR_AGDT_Frame = 21200;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -1003,15 +1004,14 @@ void VR_AGWS_Fire (glm::vec3 from, glm::vec3 dir)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGWS_Fire);
 	float n, ternary, ternary_77515;
-	int pl, oldself;
+	int pl;
 	glm::vec3 spread, ternary_77512;
 	bool t0;
 	// entity pl = vr_agt_player;
 	pl = G->vr_agt_player.ofs ();
 	// entity oldself = self;
-	oldself = G->self.ofs ();
 	// self = pl;
-	G->self = Ent (pl);
+	const SelfScope selfScope{Ent (pl)};
 	// if(vr_agws_s == 1)
 	if (G->vr_agws_s == 1.0f)
 	{
@@ -1082,7 +1082,6 @@ void VR_AGWS_Fire (glm::vec3 from, glm::vec3 dir)
 		G->vr_pellet_damage = 0.0f;
 		// self = oldself;
 	}
-	G->self = Ent (oldself);
 	// };
 }
 

@@ -80,6 +80,7 @@ constexpr int VR_KdTrig_Frame = 9408;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
 
@@ -3870,7 +3871,7 @@ void VR_KdTrig_TestHit (Ent pl, Ent best, float xMode)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_KdTrig_TestHit);
 	float yaw, ternary, ternary_77514, ternary_77515, ternary_77516, ternary_77517, ternary_77519, before, full, t0;
-	int oldSelf, blast, ternary_77520, was;
+	int oldSelf, blast, ternary_77520;
 	glm::vec3 eye, chest, dir, v0, v1;
 	// vector eye = pl.origin + pl.view_ofs;
 	eye = E(pl)->origin + E(pl)->view_ofs;
@@ -4048,19 +4049,19 @@ void VR_KdTrig_TestHit (Ent pl, Ent best, float xMode)
 			break;
 		case 11:
 			// entity was = self;
-			was = G->self.ofs ();
 			// self = best;
-			G->self = best;
-			// self.vr_eshove_target = pl;
-			game::self ().set (&qfields::vr_eshove_target, pl);
-			// vr_parry_test_force = cvar_hget(cvarh_vr_kdtrig_test_parry);
-			G->vr_parry_test_force = qbi::cvar_hget(G->cvarh_vr_kdtrig_test_parry);
-			// VR_EnemyShove_Hit();
-			qc::VR_EnemyShove_Hit();
-			// vr_parry_test_force = 0;
-			G->vr_parry_test_force = 0.0f;
-			// self = was;
-			G->self = Ent (was);
+			{
+				const SelfScope selfScope (best);
+				// self.vr_eshove_target = pl;
+				game::self ().set (&qfields::vr_eshove_target, pl);
+				// vr_parry_test_force = cvar_hget(cvarh_vr_kdtrig_test_parry);
+				G->vr_parry_test_force = qbi::cvar_hget(G->cvarh_vr_kdtrig_test_parry);
+				// VR_EnemyShove_Hit();
+				qc::VR_EnemyShove_Hit();
+				// vr_parry_test_force = 0;
+				G->vr_parry_test_force = 0.0f;
+				// self = was;
+			}
 			// else if(xMode == 14) // (14: your shoulder charge connecting at full speed: its feel, knock and cry)
 			break;
 		case 14:

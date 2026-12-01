@@ -97,6 +97,7 @@ constexpr int VR_AG_SeekCheck = 20234;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -308,7 +309,7 @@ void VR_AG_TugEnd (Ent g_, float won, Str why)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AG_TugEnd);
 	float stumble, ternary_77506, ternary_77509, ternary_77510, t0;
-	int pl, ternary, ternary_77504, ternary_77507, oldself;
+	int pl, ternary, ternary_77504, ternary_77507;
 	glm::vec3 v0;
 	// entity pl = g.vr_ag_tug_pl;
 	pl = E(g_)->vr_ag_tug_pl.ofs ();
@@ -393,9 +394,8 @@ void VR_AG_TugEnd (Ent g_, float won, Str why)
 	if ((float)((int)E(pl)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
 		// entity oldself = self;
-		oldself = G->self.ofs ();
 		// self = pl;
-		G->self = Ent (pl);
+		const SelfScope selfScope{Ent (pl)};
 		// haptic(g.vr_ag_tug_hand, 0, won ? 0.15 : 0.25, won ? 120 : 60, 1);
 		if (won != 0.0f)
 		{
@@ -415,7 +415,6 @@ void VR_AG_TugEnd (Ent g_, float won, Str why)
 		}
 		bi::haptic (E(g_)->vr_ag_tug_hand, 0.0f, ternary_77509, ternary_77510, 1.0f);
 		// self = oldself;
-		G->self = Ent (oldself);
 	}
 	// };
 }
@@ -1108,7 +1107,7 @@ float VR_AG_TugJoin (Ent g_, Ent pl, float h)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AG_TugJoin);
 	float h1, ternary, grip, dn, ternary_77507, ternary_77508, t0, t1;
-	int p, oldself;
+	int p;
 	glm::vec3 v0, v4;
 	// entity p = g.vr_ag_prop;
 	p = E(g_)->vr_ag_prop.ofs ();
@@ -1181,13 +1180,13 @@ float VR_AG_TugJoin (Ent g_, Ent pl, float h)
 	F(OFS_RETURN) = qbi::vlen(v4 - E(p)->origin);
 	qc::VR_AG_Log(Str (QI(bi::sprintf (QSTRS(71828, "tug: hand %g joins hand %g, %.1f units from its weapon"), h, E(g_)->vr_ag_tug_hand, F(OFS_RETURN)).bits ())));
 	// entity oldself = self;
-	oldself = G->self.ofs ();
 	// self = pl;
-	G->self = pl;
-	// haptic(h, 0, 0.1, 80, 0.6);
-	bi::haptic (h, 0.0f, 0.100000001f, 80.0f, 0.600000024f);
-	// self = oldself;
-	G->self = Ent (oldself);
+	{
+		const SelfScope selfScope (pl);
+		// haptic(h, 0, 0.1, 80, 0.6);
+		bi::haptic (h, 0.0f, 0.100000001f, 80.0f, 0.600000024f);
+		// self = oldself;
+	}
 	// return TRUE;
 	return G->TRUE_;
 }
@@ -1199,7 +1198,7 @@ float VR_AG_TugRagFrame (Ent g_, Ent p, Ent pl, float h)
 	const FnFrame frame (fnum::VR_AG_TugRagFrame);
 	float t1 = F(77521); // (read before written on a path: the VM's slot)
 	float f, hk, fj, fs, f2, hd, ts, dt, ease, hw, brk, cap, gain, t0;
-	int won, ternary, ternary_77518, oldself;
+	int won, ternary, ternary_77518;
 	// float f = VR_AG_TugPull(g, pl, h);
 	f = qc::VR_AG_TugPull(g_, pl, h);
 	// if(f < 0 && g.vr_ag_tug_down > 0 && !isragdoll(g) && g.vr_ag_prop)
@@ -1412,9 +1411,8 @@ float VR_AG_TugRagFrame (Ent g_, Ent p, Ent pl, float h)
 			qc::VR_AG_Log(Str (QI(bi::sprintf (QSTRS(71833, "tug: pull %.0f N (joint %.0f, stretch %.0f), held %.2f s, %...."), f, G->vr_ag_tug_fjoint, G->vr_ag_tug_fstretch, E(g_)->vr_ag_tug_held, E(g_)->vr_ag_tug_imp, ternary_77518).bits ())));
 		}
 		// entity oldself = self;
-		oldself = G->self.ofs ();
 		// self = pl;
-		G->self = pl;
+		const SelfScope selfScope (pl);
 		// haptic(h, 0, 0.1, 40 + 140 * gain, 0.25 + 0.75 * gain);
 		bi::haptic (h, 0.0f, 0.100000001f, 40.0f + (140.0f * gain), 0.25f + (0.75f * gain));
 		// if(random() < 0.3 + 0.5 * gain)
@@ -1425,7 +1423,6 @@ float VR_AG_TugRagFrame (Ent g_, Ent p, Ent pl, float h)
 			bi::handimpact (h, t0, qbi::normalize((E(g_)->origin + glm::vec3(0.0f, 0.0f, 16.0f)) - ((E(pl)->handpos * float(h != G->cVR_OffHand)) + (E(pl)->offhandpos * float(h == G->cVR_OffHand)))));
 		}
 		// self = oldself;
-		G->self = Ent (oldself);
 	}
 	// return TRUE;
 	return G->TRUE_;
@@ -1583,7 +1580,7 @@ float VR_AG_TugBegin (Ent g_, Ent pl, float h)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AG_TugBegin);
 	float eased, ternary;
-	int why, oldself, ternary_77506, t0;
+	int why, ternary_77506, t0;
 	bool t1;
 	// if(g.vr_ag_tug_pl)
 	if (E(g_)->vr_ag_tug_pl)
@@ -1636,21 +1633,21 @@ float VR_AG_TugBegin (Ent g_, Ent pl, float h)
 	// g.vr_ag_tug_down = eased;
 	g_.set (&qfields::vr_ag_tug_down, eased);
 	// entity oldself = self;
-	oldself = G->self.ofs ();
 	// self = g;
-	G->self = g_;
-	// if(self.enemy != pl)
-	if (E(G->self)->enemy != pl)
 	{
-		// self.enemy = pl;
-		game::self ().set (&qfields::enemy, pl);
-		// FoundTarget();
-		qc::FoundTarget();
+		const SelfScope selfScope (g_);
+		// if(self.enemy != pl)
+		if (E(G->self)->enemy != pl)
+		{
+			// self.enemy = pl;
+			game::self ().set (&qfields::enemy, pl);
+			// FoundTarget();
+			qc::FoundTarget();
+		}
+		// self.vr_ag_act = 0;
+		game::self ().set (&qfields::vr_ag_act, 0.0f);
+		// self = oldself;
 	}
-	// self.vr_ag_act = 0;
-	game::self ().set (&qfields::vr_ag_act, 0.0f);
-	// self = oldself;
-	G->self = Ent (oldself);
 	// if(!(eased ? VR_AG_TugDownBegin(g, pl, h) : VR_AG_TugRagBegin(g, pl, h)))
 	if (eased != 0.0f)
 	{
@@ -2328,15 +2325,15 @@ float VR_AG_SwingSpeed (Ent pl, float h)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AG_SwingSpeed);
-	int was, b;
+	int b;
 	// entity was = self;
-	was = G->self.ofs ();
 	// self = pl;
-	G->self = pl;
-	// entity b = VR_Blow(h);
-	b = qc::VR_Blow(h).ofs ();
-	// self = was;
-	G->self = Ent (was);
+	{
+		const SelfScope selfScope (pl);
+		// entity b = VR_Blow(h);
+		b = qc::VR_Blow(h).ofs ();
+		// self = was;
+	}
 	// if(b.mh_thing == VR_MTHING_NONE || fabs(time - b.mh_time) > 0.2) // (its clock: the player's, a frame or so ahead)
 	if (E(b)->mh_thing == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_ || qbi::fabs(G->time - E(b)->mh_time) > 0.200000003f)
 	{
@@ -2353,15 +2350,15 @@ float VR_AG_SwingBefore (Ent pl, float h)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AG_SwingBefore);
 	float t0;
-	int was, b;
+	int b;
 	// entity was = self;
-	was = G->self.ofs ();
 	// self = pl;
-	G->self = pl;
-	// entity b = VR_Blow(h);
-	b = qc::VR_Blow(h).ofs ();
-	// self = was;
-	G->self = Ent (was);
+	{
+		const SelfScope selfScope (pl);
+		// entity b = VR_Blow(h);
+		b = qc::VR_Blow(h).ofs ();
+		// self = was;
+	}
 	// if(b.mh_thing == VR_MTHING_NONE || fabs(time - b.mh_time) > 0.2)
 	if (E(b)->mh_thing == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_ || qbi::fabs(G->time - E(b)->mh_time) > 0.200000003f)
 	{
@@ -2546,7 +2543,6 @@ void VR_AG_StrikeKnock (Ent pl, float h)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AG_StrikeKnock);
-	int was;
 	// if(h == cVR_MainHand) { pl.vr_ag_knock_at = time; } else { pl.vr_ag_knock_off = time; }
 	if (h == G->TRUE_)
 	{
@@ -2557,13 +2553,11 @@ void VR_AG_StrikeKnock (Ent pl, float h)
 		pl.set (&qfields::vr_ag_knock_off, G->time);
 		// entity was = self;
 	}
-	was = G->self.ofs ();
 	// self = pl;
-	G->self = pl;
+	const SelfScope selfScope (pl);
 	// VR_Haptic_KnockOut(h);
 	qc::VR_Haptic_KnockOut(h);
 	// self = was;
-	G->self = Ent (was);
 	// };
 }
 

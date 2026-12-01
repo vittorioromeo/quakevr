@@ -39,6 +39,7 @@ constexpr int VR_GrenFuseTest_Frame = 4527;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -158,7 +159,7 @@ Ent VR_GFT_Launch (Ent p)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_GFT_Launch);
 	float t2;
-	int g_, oldSelf, e;
+	int g_, e;
 	glm::vec3 far_, near_;
 	// entity g = world;
 	g_ = G->world.ofs ();
@@ -210,13 +211,13 @@ Ent VR_GFT_Launch (Ent p)
 	bi::vectoangles (far_ - near_);
 	QSETV3(G->vr_gft_shooter, fld::angles, 329923, QV(OFS_RETURN));
 	// entity oldSelf = self;
-	oldSelf = G->self.ofs ();
 	// self = vr_gft_shooter;
-	G->self = G->vr_gft_shooter;
-	// OgreFireGrenade();
-	qc::OgreFireGrenade();
-	// self = oldSelf;
-	G->self = Ent (oldSelf);
+	{
+		const SelfScope selfScope (G->vr_gft_shooter);
+		// OgreFireGrenade();
+		qc::OgreFireGrenade();
+		// self = oldSelf;
+	}
 	// for(entity e = nextent(world); e; e = nextent(e))
 	e = bi::nextent (G->world).ofs ();
 	for (;;)
@@ -504,7 +505,7 @@ void VR_GrenFuseTest_Frame ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_GrenFuseTest_Frame);
 	float ask;
-	int p, oldSelf;
+	int p;
 	// float ask = cvar_hget(cvarh_vr_grenfuse_test);
 	ask = qbi::cvar_hget(G->cvarh_vr_grenfuse_test);
 	// if(!ask)
@@ -563,9 +564,8 @@ void VR_GrenFuseTest_Frame ()
 		return;
 	}
 	// entity oldSelf = self;
-	oldSelf = G->self.ofs ();
 	// self = p; // (the hands' getters and the guns read self)
-	G->self = Ent (p);
+	const SelfScope selfScope{Ent (p)};
 	// if(ask == 1) { VR_GFT_Run(p); }
 	if (ask == 1.0f)
 	{
@@ -577,7 +577,6 @@ void VR_GrenFuseTest_Frame ()
 		qc::VR_GFT_End();
 		// self = oldSelf;
 	}
-	G->self = Ent (oldSelf);
 	// };
 }
 } // namespace qc

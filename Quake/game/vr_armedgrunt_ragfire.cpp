@@ -31,6 +31,7 @@ constexpr int VR_AG_RagFire = 20314;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
 
@@ -87,7 +88,6 @@ float VR_AG_RagFireInterval (int g_, int p, float first)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AG_RagFireInterval);
 	float rate, iv, fr;
-	int oldself;
 	rate = qbi::max_(0.0500000007f, qbi::cvar_hget(G->cvarh_vr_agrunt_ragfire_rate));
 	if (first == 0.0f && qc::VR_AG_Class(E(p)->weapon) == 4.0f && (int)(E(g_)->vr_ag_rf_shots + 1.0f) % 5 != 0)
 	{
@@ -98,10 +98,10 @@ float VR_AG_RagFireInterval (int g_, int p, float first)
 		}
 		return iv / rate;
 	}
-	oldself = G->self.ofs ();
-	G->self = Ent (g_);
-	fr = qc::VR_AGAI_FireRate();
-	G->self = Ent (oldself);
+	{
+		const SelfScope selfScope{Ent (g_)};
+		fr = qc::VR_AGAI_FireRate();
+	}
 	return (1.0f + qbi::random()) / fr / rate;
 }
 

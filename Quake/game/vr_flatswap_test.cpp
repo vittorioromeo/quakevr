@@ -64,6 +64,7 @@ constexpr int VR_FlatSwapTest_Frame = 4573;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -311,11 +312,9 @@ void VR_FSW_Give (Ent p, float xHand, float xWid)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FSW_Give);
 	float ternary;
-	int oldself;
 	// entity oldself = self;
-	oldself = G->self.ofs ();
 	// self = p;
-	G->self = p;
+	const SelfScope selfScope (p);
 	// VRGiveEntWeapon(p, xHand, xWid, 0, xWid == WID_FIST ? 0 : WeaponIdToBaseClipSize(xWid));
 	if (xWid == 0.0f)
 	{
@@ -329,7 +328,6 @@ void VR_FSW_Give (Ent p, float xHand, float xWid)
 	// W_SetCurrentAmmoFor(xHand);
 	qc::W_SetCurrentAmmoFor(xHand);
 	// self = oldself;
-	G->self = Ent (oldself);
 	// };
 }
 
@@ -1381,7 +1379,7 @@ void VR_FSW_Clip (Ent p)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FSW_Clip);
 	float c, k, acted, settle, fired, j, h, ternary, w, want, mirror, ternary_77513, c0, short0, c1, c1want, ternary_77519, t0, t1, t8, t9, t13, t14, t15;
-	int oself, os, ternary_77514, ternary_77520;
+	int os, ternary_77514, ternary_77520;
 	// float c = vr_fsw_case;
 	c = G->vr_fsw_case;
 	// if(vr_fsw_s == 0)
@@ -1396,19 +1394,19 @@ void VR_FSW_Clip (Ent p)
 			return;
 		}
 		// entity oself = self;
-		oself = G->self.ofs ();
 		// self = p;
-		G->self = p;
-		// VRGiveEntWeapon(p, cVR_MainHand, WID_SHOTGUN, 0, 0);
-		qc::VRGiveEntWeapon(p, G->TRUE_, 4.0f, 0.0f, 0.0f);
-		// W_SetCurrentAmmoFor(cVR_MainHand);
-		qc::W_SetCurrentAmmoFor(G->TRUE_);
-		// VRGiveEntWeapon(p, cVR_OffHand, WID_FLAREGUN, 0, 0);
-		qc::VRGiveEntWeapon(p, G->cVR_OffHand, 30.0f, 0.0f, 0.0f);
-		// W_SetCurrentAmmoFor(cVR_OffHand);
-		qc::W_SetCurrentAmmoFor(G->cVR_OffHand);
-		// self = oself;
-		G->self = Ent (oself);
+		{
+			const SelfScope selfScope (p);
+			// VRGiveEntWeapon(p, cVR_MainHand, WID_SHOTGUN, 0, 0);
+			qc::VRGiveEntWeapon(p, G->TRUE_, 4.0f, 0.0f, 0.0f);
+			// W_SetCurrentAmmoFor(cVR_MainHand);
+			qc::W_SetCurrentAmmoFor(G->TRUE_);
+			// VRGiveEntWeapon(p, cVR_OffHand, WID_FLAREGUN, 0, 0);
+			qc::VRGiveEntWeapon(p, G->cVR_OffHand, 30.0f, 0.0f, 0.0f);
+			// W_SetCurrentAmmoFor(cVR_OffHand);
+			qc::W_SetCurrentAmmoFor(G->cVR_OffHand);
+			// self = oself;
+		}
 		// p.ammo_shells = 20;
 		p.set (&qfields::ammo_shells, 20.0f);
 		// VR_FSW_To(1, 20);
@@ -1612,15 +1610,12 @@ float VR_FNK_Hol (Ent p, float i)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FNK_Hol);
 	float w;
-	int os;
 	// entity os = self;
-	os = G->self.ofs ();
 	// self = p;
-	G->self = p;
+	const SelfScope selfScope (p);
 	// float w = getHolsterWeapon(VR_FlatHolster_Hotspot(i));
 	w = qc::getHolsterWeapon(qc::VR_FlatHolster_Hotspot(i));
 	// self = os;
-	G->self = Ent (os);
 	// return w;
 	return w;
 }
@@ -1630,11 +1625,10 @@ void VR_FNK_SetOne (Ent p, float i, float wid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FNK_SetOne);
-	int os, inst;
+	int inst;
 	// entity os = self;
-	os = G->self.ofs ();
 	// self = p;
-	G->self = p;
+	const SelfScope selfScope (p);
 	// entity inst = world;
 	inst = G->world.ofs ();
 	// if(wid != WID_FIST)
@@ -1648,7 +1642,6 @@ void VR_FNK_SetOne (Ent p, float i, float wid)
 	// VR_FlatHolster_Set(VR_FlatHolster_Hotspot(i), wid, 0, inst);
 	qc::VR_FlatHolster_Set(qc::VR_FlatHolster_Hotspot(i), wid, 0.0f, Ent (inst));
 	// self = os;
-	G->self = Ent (os);
 	// };
 }
 

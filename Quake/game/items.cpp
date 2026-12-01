@@ -139,6 +139,7 @@ constexpr int Backpack_Setup = 878;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -2537,7 +2538,7 @@ void ammo_touch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ammo_touch);
 	float t1 = F(78229); // (read before written on a path: the VM's slot)
-	int stemp, t0;
+	int t0;
 	// if (self.model == string_null || self.solid == SOLID_NOT)
 	t0 = QI(QCPP_SEQ(E(G->self)->model, G->string_null));
 	if (!t0)
@@ -2670,13 +2671,13 @@ void ammo_touch ()
 	// stuffcmd(other, "bf\n");
 	qc::stuffcmd(G->other, QSTRS(53897, "bf\n"));
 	// stemp = self;
-	stemp = G->self.ofs ();
 	// self = other;
-	G->self = G->other;
-	// W_SetCurrentAmmo();
-	qc::W_SetCurrentAmmo();
-	// self = stemp;
-	G->self = Ent (stemp);
+	{
+		const SelfScope selfScope (G->other);
+		// W_SetCurrentAmmo();
+		qc::W_SetCurrentAmmo();
+		// self = stemp;
+	}
 	// self.model = string_null;
 	game::self ().set (&qfields::model, G->string_null);
 	// self.solid = SOLID_NOT;

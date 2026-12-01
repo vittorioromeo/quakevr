@@ -42,6 +42,7 @@ constexpr int VR_DeadLeap_Start = 19757;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
 
@@ -161,11 +162,9 @@ void VR_DL_Kill (Ent xBy, float xBlow)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DL_Kill);
-	int oself;
 	// entity oself = self;
-	oself = G->self.ofs ();
 	// self = xBy;
-	G->self = xBy;
+	const SelfScope selfScope (xBy);
 	// if(xBlow)
 	if (xBlow != 0.0f)
 	{
@@ -185,7 +184,6 @@ void VR_DL_Kill (Ent xBy, float xBlow)
 		qc::T_Damage(G->dl_m, xBy, xBy, E(G->dl_m)->health + 5.0f);
 		// self = oself;
 	}
-	G->self = Ent (oself);
 	// };
 }
 
@@ -493,7 +491,7 @@ void VR_DeadLeap_Frame ()
 	QCPP_ENTERF(19756);
 	float t1 = F(86936); // (read before written on a path: the VM's slot)
 	float s, pass, t0;
-	int p, oself, state;
+	int p, state;
 	// if(!dl_ask)
 	if (!QI(G->dl_ask))
 	{
@@ -535,13 +533,13 @@ void VR_DeadLeap_Frame ()
 		if (t0 || (s == 11.0f))
 		{
 			// entity oself = self;
-			oself = G->self.ofs ();
 			// self = dl_m;
-			G->self = G->dl_m;
-			// self.th_missile();
-			QCALLD(E(G->self)->th_missile);
-			// self = oself;
-			G->self = Ent (oself);
+			{
+				const SelfScope selfScope (G->dl_m);
+				// self.th_missile();
+				QCALLD(E(G->self)->th_missile);
+				// self = oself;
+			}
 			// dl_stage = 1;
 			G->dl_stage = 1.0f;
 			// dl_t0 = time;

@@ -90,6 +90,7 @@ constexpr int VR_Dummy_Nearest = 4684;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -221,7 +222,7 @@ Str VR_Dummy_Kind (Ent inflictor, Ent attacker, float isVRMelee)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Dummy_Kind);
 	float lunge, threshold, ternary_77512, ternary_77513, wid, t6, t9, t12, t20, t21;
-	int ternary, bash, ternary_77514, ternary_77515, ternary_77516, shove, ternary_77518, ternary_77519, ternary_77520, oldSelf, b, what, weapon, ternary_77526, gib, ternary_77528;
+	int ternary, bash, ternary_77514, ternary_77515, ternary_77516, shove, ternary_77518, ternary_77519, ternary_77520, b, what, weapon, ternary_77526, gib, ternary_77528;
 	glm::vec3 orange, cyan;
 	// vector orange = '1 0.6 0.15';
 	orange = glm::vec3(1.0f, 0.600000024f, 0.150000006f);
@@ -369,13 +370,13 @@ Str VR_Dummy_Kind (Ent inflictor, Ent attacker, float isVRMelee)
 		// float wid = VRGetEntWeapon(attacker, hit_hand);
 		wid = (E(attacker)->weapon * (G->hit_hand != G->cVR_OffHand)) + (E(attacker)->weapon2 * (G->hit_hand == G->cVR_OffHand));
 		// entity oldSelf = self;
-		oldSelf = G->self.ofs ();
 		// self = attacker;
-		G->self = attacker;
-		// entity b = VR_Blow(hit_hand);
-		b = qc::VR_Blow(G->hit_hand).ofs ();
-		// self = oldSelf;
-		G->self = Ent (oldSelf);
+		{
+			const SelfScope selfScope (attacker);
+			// entity b = VR_Blow(hit_hand);
+			b = qc::VR_Blow(G->hit_hand).ofs ();
+			// self = oldSelf;
+		}
 		// string what = VR_Melee_KindName(b.mh_kind, b.mh_thing);
 		what = qc::VR_Melee_KindName(E(b)->mh_kind, E(b)->mh_thing).id ();
 		// if(b.mh_way != "")
@@ -1062,7 +1063,7 @@ float VR_Dummy_Hit (Ent targ, Ent inflictor, Ent attacker, float damage, float i
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Dummy_Hit);
 	float shown, gruntLeft, lethal, killed, judged, lean, t0;
-	int kind, part, streak, decap, oldSelf2, ternary, hpText, ternary_77528, ternary_77529, line, oldSelf, t4;
+	int kind, part, streak, decap, ternary, hpText, ternary_77528, ternary_77529, line, t4;
 	glm::vec3 oldForward, oldRight, oldUp, at, dir, ternary_77534, v0;
 	// vector oldForward = v_forward;
 	oldForward = G->v_forward;
@@ -1145,13 +1146,13 @@ float VR_Dummy_Hit (Ent targ, Ent inflictor, Ent attacker, float damage, float i
 	if (t0 && QF(t4))
 	{
 		// entity oldSelf2 = self;
-		oldSelf2 = G->self.ofs ();
 		// self = attacker;
-		G->self = attacker;
-		// float judged = VR_Decap_Judge(targ, hit_hand);
-		judged = qc::VR_Decap_Judge(targ, G->hit_hand);
-		// self = oldSelf2;
-		G->self = Ent (oldSelf2);
+		{
+			const SelfScope selfScope (attacker);
+			// float judged = VR_Decap_Judge(targ, hit_hand);
+			judged = qc::VR_Decap_Judge(targ, G->hit_hand);
+			// self = oldSelf2;
+		}
 		// if(judged > 0 || (judged == 0 && vr_decap_judge_zone))
 		t0 = judged > 0.0f;
 		if (!QI(t0))
@@ -1271,13 +1272,13 @@ float VR_Dummy_Hit (Ent targ, Ent inflictor, Ent attacker, float damage, float i
 	F(OFS_RETURN) = qbi::min_(20.0f, F(OFS_RETURN));
 	QSETF(targ, fld::vr_dummy_lean_z, 341161, F(OFS_RETURN));
 	// entity oldSelf = self;
-	oldSelf = G->self.ofs ();
 	// self = targ;
-	G->self = targ;
-	// self.th_pain(attacker, damage);
-	QCALLD(E(G->self)->th_pain, attacker, damage);
-	// self = oldSelf;
-	G->self = Ent (oldSelf);
+	{
+		const SelfScope selfScope2 (targ);
+		// self.th_pain(attacker, damage);
+		QCALLD(E(G->self)->th_pain, attacker, damage);
+		// self = oldSelf;
+	}
 	// targ.health = VR_DUMMY_HEALTH;
 	targ.set (&qfields::health, G->VR_DUMMY_HEALTH_);
 	// hit_targ = world;

@@ -40,6 +40,7 @@ constexpr int ad_T_RadiusDamage = 10205;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
 
@@ -120,10 +121,9 @@ void ad_Killed (Ent ad_targ, Ent ad_attacker)
 	const FnFrame frame (fnum::ad_Killed);
 	float t1 = F(86474); // (read before written on a path: the VM's slot)
 	float t2 = F(86476); // (read before written on a path: the VM's slot)
-	int ad_oself, t0;
+	int t0;
 	// ad_oself = self; self = ad_targ;
-	ad_oself = G->self.ofs ();
-	G->self = ad_targ;
+	const SelfScope selfScope (ad_targ);
 	// self.ad_activate = ad_attacker;  // Always keep track of what did damage
 	game::self ().set (&qfields::ad_activate, ad_attacker);
 	// if (self.movetype == ad_MOVETYPE_PUSH || (self.movetype == ad_MOVETYPE_NONE && !(self.flags & ad_FL_MONSTER)) ||
@@ -228,7 +228,6 @@ void ad_Killed (Ent ad_targ, Ent ad_attacker)
 			// self = ad_oself;
 		}
 	}
-	G->self = Ent (ad_oself);
 	// };
 }
 

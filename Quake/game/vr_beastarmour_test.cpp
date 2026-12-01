@@ -89,6 +89,7 @@ constexpr int VR_BMP_Frame = 4113;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -3502,7 +3503,7 @@ void VR_ARC_Frame (float req)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARC_Frame);
 	float i, row, t0;
-	int p, g_, oself, e, nx;
+	int p, g_, e, nx;
 	// entity p = VR_Player();
 	p = bi::find (G->world, fld::classname, QSTRS(53483, "player")).ofs ();
 	// if(req == 23)
@@ -3528,18 +3529,18 @@ void VR_ARC_Frame (float req)
 			// VR_AgArmor_Give(g, 2, VR_BAT_Slots(1));
 			qc::VR_AgArmor_Give(Ent (g_), 2.0f, qc::VR_BAT_Slots(1.0f));
 			// entity oself = self;
-			oself = G->self.ofs ();
 			// self = g;
-			G->self = Ent (g_);
-			// self.enemy = self.goalentity = p;
-			game::self ().set (&qfields::goalentity, Ent (p));
-			game::self ().set (&qfields::enemy, Ent (p));
-			// self.attack_finished = time + 100;
-			game::self ().set (&qfields::attack_finished, G->time + 100.0f);
-			// ogre_run1();
-			qc::ogre_run1();
-			// self = oself;
-			G->self = Ent (oself);
+			{
+				const SelfScope selfScope{Ent (g_)};
+				// self.enemy = self.goalentity = p;
+				game::self ().set (&qfields::goalentity, Ent (p));
+				game::self ().set (&qfields::enemy, Ent (p));
+				// self.attack_finished = time + 100;
+				game::self ().set (&qfields::attack_finished, G->time + 100.0f);
+				// ogre_run1();
+				qc::ogre_run1();
+				// self = oself;
+			}
 			// i = i + 1;
 			i = i + 1.0f;
 		}
@@ -3860,7 +3861,7 @@ void VR_TTK_Fire (Ent p)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_TTK_Fire);
 	float w, a1, a2, ternary, ternary_77521, t1;
-	int e, oself;
+	int e;
 	glm::vec3 mid, to, src, aim, dir, ternary_77522, v0, v1;
 	// entity e = vr_ttk_e;
 	e = G->vr_ttk_e.ofs ();
@@ -3897,57 +3898,57 @@ void VR_TTK_Fire (Ent p)
 	// vector dir = normalize(aim - src);
 	dir = qbi::normalize(aim - src);
 	// entity oself = self;
-	oself = G->self.ofs ();
 	// self = p;
-	G->self = p;
-	// if(w == 2)
-	if (w == 2.0f)
 	{
-		// vr_ttk_nail = launch_spike(aim - dir * 48, dir); // (on the same line, near: a frame or two in flight)
-		G->vr_ttk_nail = qc::launch_spike(aim - (dir * 48.0f), dir);
-		// vr_ttk_nail_until = time + 0.5;
-		G->vr_ttk_nail_until = G->time + 0.5f;
-		// else
-		// VR_Hit_Begin(QVR_HITKIND_SHOT, 0, '0 0 0', dir);
+		const SelfScope selfScope (p);
+		// if(w == 2)
+		if (w == 2.0f)
+		{
+			// vr_ttk_nail = launch_spike(aim - dir * 48, dir); // (on the same line, near: a frame or two in flight)
+			G->vr_ttk_nail = qc::launch_spike(aim - (dir * 48.0f), dir);
+			// vr_ttk_nail_until = time + 0.5;
+			G->vr_ttk_nail_until = G->time + 0.5f;
+			// else
+			// VR_Hit_Begin(QVR_HITKIND_SHOT, 0, '0 0 0', dir);
+		}
+		else
+		{
+			qc::VR_Hit_Begin(G->AID_LAVA_NAILS_, 0.0f, glm::vec3(0.0f, 0.0f, 0.0f), dir);
+			// vr_pellet_damage = cvar_hget(w == 0 ? cvarh_vr_dmg_shotgun : cvarh_vr_dmg_super_shotgun);
+			if (w == 0.0f)
+			{
+				ternary = G->cvarh_vr_dmg_shotgun;
+			}
+			else
+			{
+				ternary = G->cvarh_vr_dmg_super_shotgun;
+			}
+			G->vr_pellet_damage = qbi::cvar_hget(ternary);
+			// FireBulletsImpl(w == 0 ? 6 : 14, dir, w == 0 ? '0.01 0.01 0' : '0.035 0.025 0', src, 2048, FALSE);
+			if (w == 0.0f)
+			{
+				ternary_77521 = 6.0f;
+			}
+			else
+			{
+				ternary_77521 = 14.0f;
+			}
+			if (w == 0.0f)
+			{
+				ternary_77522 = glm::vec3(0.00999999978f, 0.00999999978f, 0.0f);
+			}
+			else
+			{
+				ternary_77522 = glm::vec3(0.0350000001f, 0.0250000004f, 0.0f);
+			}
+			qc::FireBulletsImpl(ternary_77521, dir, ternary_77522, src, 2048.0f, G->cVR_OffHand);
+			// vr_pellet_damage = 0;
+			G->vr_pellet_damage = 0.0f;
+			// VR_Hit_End();
+			qc::VR_Hit_End();
+			// self = oself;
+		}
 	}
-	else
-	{
-		qc::VR_Hit_Begin(G->AID_LAVA_NAILS_, 0.0f, glm::vec3(0.0f, 0.0f, 0.0f), dir);
-		// vr_pellet_damage = cvar_hget(w == 0 ? cvarh_vr_dmg_shotgun : cvarh_vr_dmg_super_shotgun);
-		if (w == 0.0f)
-		{
-			ternary = G->cvarh_vr_dmg_shotgun;
-		}
-		else
-		{
-			ternary = G->cvarh_vr_dmg_super_shotgun;
-		}
-		G->vr_pellet_damage = qbi::cvar_hget(ternary);
-		// FireBulletsImpl(w == 0 ? 6 : 14, dir, w == 0 ? '0.01 0.01 0' : '0.035 0.025 0', src, 2048, FALSE);
-		if (w == 0.0f)
-		{
-			ternary_77521 = 6.0f;
-		}
-		else
-		{
-			ternary_77521 = 14.0f;
-		}
-		if (w == 0.0f)
-		{
-			ternary_77522 = glm::vec3(0.00999999978f, 0.00999999978f, 0.0f);
-		}
-		else
-		{
-			ternary_77522 = glm::vec3(0.0350000001f, 0.0250000004f, 0.0f);
-		}
-		qc::FireBulletsImpl(ternary_77521, dir, ternary_77522, src, 2048.0f, G->cVR_OffHand);
-		// vr_pellet_damage = 0;
-		G->vr_pellet_damage = 0.0f;
-		// VR_Hit_End();
-		qc::VR_Hit_End();
-		// self = oself;
-	}
-	G->self = Ent (oself);
 	// vr_ttk_shots = vr_ttk_shots + 1;
 	G->vr_ttk_shots = G->vr_ttk_shots + 1.0f;
 	// };

@@ -70,6 +70,7 @@ constexpr int VR_Skewer_AllOff = 3820;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -780,13 +781,12 @@ float VR_Skewer_Gripper (Ent g_, Ent p)
 	const FnFrame frame (fnum::VR_Skewer_Gripper);
 	float t1 = F(83602); // (read before written on a path: the VM's slot)
 	float hand;
-	int was, t0;
+	int t0;
 	// float hand = -1;
 	hand = -1.0f;
 	// entity was = self;
-	was = G->self.ofs ();
 	// self = p; // (carryreach: self's hand)
-	G->self = p;
+	const SelfScope selfScope (p);
 	// if(g.vr_skewer_w != world || g.vr_skewer_hand != cVR_MainHand)
 	t0 = QI(E(g_)->vr_skewer_w != G->world);
 	if (!t0)
@@ -850,7 +850,6 @@ float VR_Skewer_Gripper (Ent g_, Ent p)
 		}
 		// self = was;
 	}
-	G->self = Ent (was);
 	// return hand;
 	return hand;
 }

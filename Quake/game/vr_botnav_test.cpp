@@ -39,6 +39,7 @@ constexpr int VR_BotNavTest_Frame = 20431;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -101,7 +102,7 @@ void VR_BN_Reset ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_BN_Reset);
-	int b, os;
+	int b;
 	// entity b = vr_dmt_bot;
 	b = G->vr_dmt_bot.ofs ();
 	// setorigin(b, vr_bn_start);
@@ -114,15 +115,15 @@ void VR_BN_Reset ()
 	// b.health = 100;
 	Ent (b).set (&qfields::health, 100.0f);
 	// entity os = self;
-	os = G->self.ofs ();
 	// self = b;
-	G->self = Ent (b);
-	// ClearMyRoute();
-	qc::ClearMyRoute();
-	// navbot(b, world, 2);
-	bi::navbot (Ent (b), G->world, 2.0f);
-	// self = os;
-	G->self = Ent (os);
+	{
+		const SelfScope selfScope{Ent (b)};
+		// ClearMyRoute();
+		qc::ClearMyRoute();
+		// navbot(b, world, 2);
+		bi::navbot (Ent (b), G->world, 2.0f);
+		// self = os;
+	}
 	// b.target1 = b.target2 = b.target3 = b.target4 = b.enemy = world;
 	Ent (b).set (&qfields::enemy, G->world);
 	Ent (b).set (&qfields::target4, G->world);
@@ -477,7 +478,7 @@ void VR_BN_Run (float ask)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_BN_Run);
 	float ok, t0;
-	int os, st;
+	int st;
 	// if(vr_bn_on != ask)
 	if (G->vr_bn_on != ask)
 	{
@@ -515,13 +516,11 @@ void VR_BN_Run (float ask)
 		if (t0 && (G->vr_bn_n == 36.0f))
 		{
 			// entity os = self;
-			os = G->self.ofs ();
 			// self = vr_dmt_human;
-			G->self = G->vr_dmt_human;
+			const SelfScope selfScope (G->vr_dmt_human);
 			// BotConnect(0, 0, cvar_hget(cvarh_skill)); // (no bot yet: one added, as his impulse 100 does)
 			qc::BotConnect(0.0f, 0.0f, qbi::cvar_hget(G->cvarh_skill));
 			// self = os;
-			G->self = Ent (os);
 		}
 		// if(!ok && (vr_bn_n < VR_BN_GIVEUP))
 		if ((!ok) && (G->vr_bn_n < G->ad_ART_JUMPHEIGHT))

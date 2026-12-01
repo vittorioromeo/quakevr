@@ -89,6 +89,7 @@ constexpr int VR_AGTest_Frame = 20816;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -545,11 +546,9 @@ void VR_AGT_Hunt (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGT_Hunt);
-	int oldself;
 	// entity oldself = self;
-	oldself = G->self.ofs ();
 	// self = g;
-	G->self = g_;
+	const SelfScope selfScope (g_);
 	// self.enemy = vr_agt_player; // (first: an unarmed one's stand in that start looks for a weapon, and would not know you are near)
 	game::self ().set (&qfields::enemy, G->vr_agt_player);
 	// if(self.think == walkmonster_start_go)
@@ -563,7 +562,6 @@ void VR_AGT_Hunt (Ent g_)
 	// FoundTarget();
 	qc::FoundTarget();
 	// self = oldself;
-	G->self = Ent (oldself);
 	// };
 }
 
@@ -2839,7 +2837,7 @@ void VR_AGTest_DualGuns ()
 	float t1 = F(77525); // (read before written on a path: the VM's slot)
 	float t2 = F(77526); // (read before written on a path: the VM's slot)
 	float keepPen, heldBefore, sp1, aim1, sp2, aim2, want, k2, k1, kickNow, t0, t3, t4;
-	int g_, p, a, b, oldself, pa, ternary, pb, ternary_77517, e, src, ternary_77520, l, ternary_77522, ternary_77523;
+	int g_, p, a, b, pa, ternary, pb, ternary_77517, e, src, ternary_77520, l, ternary_77522, ternary_77523;
 	// entity g = vr_agt_grunt;
 	g_ = G->vr_agt_grunt.ofs ();
 	// entity p = vr_agt_player;
@@ -3060,29 +3058,29 @@ void VR_AGTest_DualGuns ()
 		// vr_agt_until = time + 0.1;
 		G->vr_agt_until = G->time + 0.100000001f;
 		// entity oldself = self;
-		oldself = G->self.ofs ();
 		// self = g;
-		G->self = Ent (g_);
-		// g.enemy = p;
-		Ent (g_).set (&qfields::enemy, Ent (p));
-		// g.vr_ag_prop.weaponinst.wi_clip = 50;
-		Ent (E(E(g_)->vr_ag_prop)->weaponinst).set (&qfields::wi_clip, 50.0f);
-		// VR_AG_ShootProp(g.vr_ag_prop);
-		qc::VR_AG_ShootProp(E(g_)->vr_ag_prop);
-		// float k2 = vr_ag_last_kick;
-		k2 = G->vr_ag_last_kick;
-		// self = vr_agt_g2;
-		G->self = G->vr_agt_g2;
-		// vr_agt_g2.enemy = p;
-		G->vr_agt_g2.set (&qfields::enemy, Ent (p));
-		// vr_agt_g2.vr_ag_prop.weaponinst.wi_clip = 50;
-		Ent (E(E(G->vr_agt_g2)->vr_ag_prop)->weaponinst).set (&qfields::wi_clip, 50.0f);
-		// VR_AG_ShootProp(vr_agt_g2.vr_ag_prop);
-		qc::VR_AG_ShootProp(Ent (QI(E(G->vr_agt_g2)->vr_ag_prop.bits ())));
-		// float k1 = vr_ag_last_kick;
-		k1 = G->vr_ag_last_kick;
-		// self = oldself;
-		G->self = Ent (oldself);
+		{
+			const SelfScope selfScope{Ent (g_)};
+			// g.enemy = p;
+			Ent (g_).set (&qfields::enemy, Ent (p));
+			// g.vr_ag_prop.weaponinst.wi_clip = 50;
+			Ent (E(E(g_)->vr_ag_prop)->weaponinst).set (&qfields::wi_clip, 50.0f);
+			// VR_AG_ShootProp(g.vr_ag_prop);
+			qc::VR_AG_ShootProp(E(g_)->vr_ag_prop);
+			// float k2 = vr_ag_last_kick;
+			k2 = G->vr_ag_last_kick;
+			// self = vr_agt_g2;
+			G->self = G->vr_agt_g2;
+			// vr_agt_g2.enemy = p;
+			G->vr_agt_g2.set (&qfields::enemy, Ent (p));
+			// vr_agt_g2.vr_ag_prop.weaponinst.wi_clip = 50;
+			Ent (E(E(G->vr_agt_g2)->vr_ag_prop)->weaponinst).set (&qfields::wi_clip, 50.0f);
+			// VR_AG_ShootProp(vr_agt_g2.vr_ag_prop);
+			qc::VR_AG_ShootProp(Ent (QI(E(G->vr_agt_g2)->vr_ag_prop.bits ())));
+			// float k1 = vr_ag_last_kick;
+			k1 = G->vr_ag_last_kick;
+			// self = oldself;
+		}
 		// vr_agt_index + 1, k2, g.vr_ag_prop.vr_ag_hk, k1));
 		qc::VR_AGT_Print(Str (QI(bi::sprintf (QSTRS(72462, "guns: kick: shot %g: two super nailguns' aim up %.2f deg at ..."), G->vr_agt_index + 1.0f, k2, E(E(g_)->vr_ag_prop)->vr_ag_hk, k1).bits ())));
 		// vr_agt_kick_sum = vr_agt_kick_sum + k2;

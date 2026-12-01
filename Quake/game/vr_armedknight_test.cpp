@@ -60,6 +60,7 @@ constexpr int VR_KMT_Frame = 21244;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -1455,7 +1456,7 @@ void VR_KMT_Frame (float t)
 	float t3 = F(87719); // (read before written on a path: the VM's slot)
 	float dt, ternary_77505, ternary_77510, ternary_77511, ternary_77512, t0;
 	int t1 = I(77515); // (read before written on a path: the VM's slot)
-	int p, oldself, ternary, lies, ternary_77506, ternary_77507, ternary_77508, lying, ternary_77513;
+	int p, ternary, lies, ternary_77506, ternary_77507, ternary_77508, lying, ternary_77513;
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player.ofs ();
 	// float dt = time - vr_kmt_t0;
@@ -1579,15 +1580,15 @@ void VR_KMT_Frame (float t)
 		if (G->vr_kmt_k)
 		{
 			// entity oldself = self;
-			oldself = G->self.ofs ();
 			// self = vr_kmt_k;
-			G->self = G->vr_kmt_k;
-			// activator = p;
-			G->activator = Ent (p);
-			// self.use();
-			QCALLD(E(G->self)->use);
-			// self = oldself;
-			G->self = Ent (oldself);
+			{
+				const SelfScope selfScope (G->vr_kmt_k);
+				// activator = p;
+				G->activator = Ent (p);
+				// self.use();
+				QCALLD(E(G->self)->use);
+				// self = oldself;
+			}
 			// vr_kmt_t0 = time;
 			G->vr_kmt_t0 = G->time;
 			// vr_kmt_step = 8;

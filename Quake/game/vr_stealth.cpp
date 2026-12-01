@@ -138,6 +138,7 @@ constexpr int VR_Stealth_Frame = 2138;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -1767,7 +1768,7 @@ void VR_Stealth_Spot (Ent m, Ent p)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Stealth_Spot);
 	float t1 = F(80710); // (read before written on a path: the VM's slot)
-	int os, t0;
+	int t0;
 	// if(m.enemy != world || (p.flags & FL_NOTARGET) || (p.items & IT_INVISIBILITY))
 	t0 = QI(E(m)->enemy != G->world);
 	if (!t0)
@@ -1785,15 +1786,13 @@ void VR_Stealth_Spot (Ent m, Ent p)
 		return;
 	}
 	// entity os = self;
-	os = G->self.ofs ();
 	// self = m;
-	G->self = m;
+	const SelfScope selfScope (m);
 	// self.enemy = p;
 	game::self ().set (&qfields::enemy, p);
 	// VR_Stealth_Found();
 	qc::VR_Stealth_Found();
 	// self = os;
-	G->self = Ent (os);
 	// };
 }
 
@@ -4440,7 +4439,7 @@ void VR_Stealth_NoiseGates (glm::vec3 org, float range, Ent src, float kind, flo
 	float t1 = F(77540); // (read before written on a path: the VM's slot)
 	float count, ternary, g_, b, a, d, reach, f, ternary_77533, spotted, t0;
 	int t2 = I(80711); // (read before written on a path: the VM's slot)
-	int e, os;
+	int e;
 	glm::vec3 n, mid, img, ear, cross, p, ternary_77536, v0;
 	// float count = cvar_hget(cvarh_vr_stealth_gates) ? portal_ai_gateinfo(0, 0) : 0;
 	t0 = qbi::cvar_hget(G->cvarh_vr_stealth_gates) != 0.0f;
@@ -4606,9 +4605,8 @@ void VR_Stealth_NoiseGates (glm::vec3 org, float range, Ent src, float kind, flo
 									if (own != 0.0f)
 									{
 										// entity os = self;
-										os = G->self.ofs ();
 										// self = e;
-										G->self = Ent (e);
+										const SelfScope selfScope{Ent (e)};
 										// spotted = (!(src.flags & FL_NOTARGET) && !(src.items & IT_INVISIBILITY) && visible(src));
 										t0 = !(float)((int)E(src)->flags & (int)G->VR_HANDGUARD_MAIN_);
 										if (QI(t0))
@@ -4622,7 +4620,6 @@ void VR_Stealth_NoiseGates (glm::vec3 org, float range, Ent src, float kind, flo
 										}
 										spotted = t0 && F(OFS_RETURN);
 										// self = os;
-										G->self = Ent (os);
 									}
 									// if(spotted)
 									if (spotted != 0.0f)

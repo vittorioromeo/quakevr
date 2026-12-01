@@ -44,6 +44,7 @@ constexpr int VR_Rag1108_TestFrame = 20864;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -697,17 +698,14 @@ void VR_R18_Shove (Ent p, Ent g_, float hand, float push)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_R18_Shove);
-	int oldSelf;
 	// makevectors([0, p.angles_y, 0]);
 	bi::makevectors (glm::vec3(0.0f, 1.0f, 0.0f) * E(p)->angles.y);
 	// entity oldSelf = self;
-	oldSelf = G->self.ofs ();
 	// self = p;
-	G->self = p;
+	const SelfScope selfScope (p);
 	// VR_Bash_Hit(g, g.origin + '0 0 16', v_forward, QVR_HITKIND_SHOVE, hand, 0, push);
 	qc::VR_Bash_Hit(g_, E(g_)->origin + glm::vec3(0.0f, 0.0f, 16.0f), G->v_forward, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, hand, 0.0f, push);
 	// self = oldSelf;
-	G->self = Ent (oldSelf);
 	// };
 }
 

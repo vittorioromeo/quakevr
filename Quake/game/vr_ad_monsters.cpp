@@ -106,6 +106,7 @@ constexpr int VR_AD_LiveBossStart = 19573;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
@@ -966,7 +967,7 @@ void VR_AD_Pain (Ent e, Ent attacker, float damage, float xStagger)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_Pain);
 	float t1 = F(86632); // (read before written on a path: the VM's slot)
-	int oldSelf, t0;
+	int t0;
 	// if(!e.ad_th_pain || e.health <= 0)
 	t0 = QI(!(E(e)->ad_th_pain));
 	if (!t0)
@@ -979,9 +980,8 @@ void VR_AD_Pain (Ent e, Ent attacker, float damage, float xStagger)
 		return;
 	}
 	// entity oldSelf = self;
-	oldSelf = G->self.ofs ();
 	// self = e;
-	G->self = e;
+	const SelfScope selfScope (e);
 	// e.ad_pain_finished = 0;
 	e.set (&qfields::ad_pain_finished, 0.0f);
 	// e.ad_th_pain(attacker, attacker, damage);
@@ -993,7 +993,6 @@ void VR_AD_Pain (Ent e, Ent attacker, float damage, float xStagger)
 		e.set (&qfields::ad_attack_finished, qbi::max_(E(e)->ad_attack_finished, G->time + xStagger));
 	}
 	// self = oldSelf;
-	G->self = Ent (oldSelf);
 	// };
 }
 

@@ -35,6 +35,7 @@ constexpr int VR_Knockdown_Test = 9366;
 } // namespace fnum
 using game::FnFrame;
 using game::Ent;
+using game::SelfScope;
 namespace bi = game::bi;
 } // namespace
 
@@ -49,7 +50,7 @@ void VR_Knockdown_Test (float xMode)
 	float t5 = F(86388); // (read before written on a path: the VM's slot)
 	float removed, shd, nearest, distance, level, bestDist, d, nearest_77529, two, ternary_77537, ternary_77538, dmg, ternary_77547, ternary_77548, t0, t4;
 	int ternary = I(77527); // (read before written on a path: the VM's slot)
-	int next, mon, hm, ho, sh, s, aimAt, was2, was, m, down, body, best, x, near_, y, ternary_77535, ternary_77536, ternary_77542;
+	int next, mon, hm, ho, sh, s, aimAt, was2, m, down, body, best, x, near_, y, ternary_77535, ternary_77536, ternary_77542;
 	glm::vec3 lorg2, lorg, away, short_, dir, v0, v1;
 	// if(xMode == 70)
 	if (xMode == 70.0f)
@@ -259,9 +260,8 @@ void VR_Knockdown_Test (float xMode)
 		if (xMode == 27.0f)
 		{
 			// entity was = self;
-			was = G->self.ofs ();
 			// self = sh;
-			G->self = Ent (sh);
+			const SelfScope selfScope{Ent (sh)};
 			// if(sh.classname == "monster_army") { army_fire(); }
 			if (QCPP_SEQ(E(sh)->classname, QSTR(53651, "monster_army")))
 			{
@@ -280,7 +280,6 @@ void VR_Knockdown_Test (float xMode)
 				qc::LaunchLaser(lorg, QV(OFS_RETURN) - E(sh)->origin);
 				// self = was;
 			}
-			G->self = Ent (was);
 		}
 		// return;
 		return;
