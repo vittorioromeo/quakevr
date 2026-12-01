@@ -24,6 +24,7 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
  */
 
+// QVR BEGIN: includes (the includes rounds: explicit headers for quakedef.h's split)
 #include "q_defs.h"
 #include <stdio.h>
 #include <string.h>
@@ -35,6 +36,7 @@
 #include "client.h"
 #include "filelist.h"
 #include "vr/vr_alloccount.h"
+// QVR END
 
 #if defined(USE_CODEC_MP3)
 #include "snd_codec.h"
@@ -405,7 +407,7 @@ static qboolean S_MP3_CodecOpenStream (snd_stream_t *stream)
 		return false;
 	}
 
-	stream->priv = VR_HeapCalloc(1, sizeof(mp3_priv_t));
+	stream->priv = VR_HeapCalloc(1, sizeof(mp3_priv_t)); // QVR: the counted heap (vr_alloc_sites)
 	if (!stream->priv)
 	{
 		Con_Printf("Insufficient memory for MP3 audio\n");
@@ -425,7 +427,7 @@ static qboolean S_MP3_CodecOpenStream (snd_stream_t *stream)
 	{
 		return true;
 	}
-	VR_HeapFree(stream->priv);
+	VR_HeapFree(stream->priv); // QVR: the counted heap (vr_alloc_sites)
 	return false;
 }
 
@@ -438,7 +440,7 @@ static int S_MP3_CodecReadStream (snd_stream_t *stream, int bytes, void *buffer)
 static void S_MP3_CodecCloseStream (snd_stream_t *stream)
 {
 	mp3_stopread(stream);
-	VR_HeapFree(stream->priv);
+	VR_HeapFree(stream->priv); // QVR: the counted heap (vr_alloc_sites)
 	S_CodecUtilClose(&stream);
 }
 

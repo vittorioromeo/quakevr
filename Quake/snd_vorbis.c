@@ -21,6 +21,7 @@
  *
  */
 
+// QVR BEGIN: includes (the includes rounds: explicit headers for quakedef.h's split)
 #include "q_stdinc.h" /* (the C library its included pieces call) */
 #include <stdio.h>
 #include "common.h"
@@ -32,7 +33,9 @@
 #include "snd_codeci.h"
 #include "snd_vorbis.h"
 #include "vr/vr_api_fs.h"
+// QVR END
 
+// QVR BEGIN: the decoders: libvorbisfile and/or stb_vorbis (the Quest's)
 /* QVR: the decoders. VORBIS_USE_STB: stb_vorbis alone (a build without
  * libvorbisfile: the Quest's Android build). libvorbisfile (or Tremor) with
  * QVR_STB_VORBIS: stb_vorbis in the fake-Android mode only (-fakeandroid),
@@ -51,6 +54,7 @@
 #endif
 
 #if VORBIS_HAVE_LIB
+// QVR END
 #define OV_EXCLUDE_STATIC_CALLBACKS
 #if defined(VORBIS_USE_TREMOR)
 /* for Tremor / Vorbisfile api differences,
@@ -59,12 +63,14 @@
 #else
 #include <vorbis/vorbisfile.h>
 #endif
+// QVR BEGIN: stb_vorbis declarations (the Quest decoder)
 #endif
 
 #if VORBIS_HAVE_STB
 #define STB_VORBIS_HEADER_ONLY
 #include "vr/external/stb_vorbis/stb_vorbis.c"
 #endif
+// QVR END
 
 /* Vorbis codec can return the samples in a number of different
  * formats, we use the standard signed short format. */
@@ -72,42 +78,9 @@
 #define VORBIS_SAMPLEWIDTH 2
 #define VORBIS_SIGNED_DATA 1
 
-/* QVR: one stream's decoder state (stream->priv) */
-typedef struct
-{
-#if VORBIS_HAVE_LIB
-	OggVorbis_File ov;
-#endif
-#if VORBIS_HAVE_STB
-	stb_vorbis *stb;	/* non-NULL: this stream is stb_vorbis's */
-#endif
-	int channels;
-} vorbis_stream_t;
+#include "vr/iw/snd_vorbis_state.c" // QVR: the streams' decoder state and choice (libvorbisfile or stb_vorbis) (moved out as it was)
 
-/* QVR: whether new streams decode with stb_vorbis */
-static qboolean S_VORBIS_UseStb (void)
-{
-#if !VORBIS_HAVE_LIB
-	return true;
-#elif VORBIS_HAVE_STB
-	return VR_Android () != 0;
-#else
-	return false;
-#endif
-}
-
-const char *S_VORBIS_DecoderName (void)
-{
-	if (S_VORBIS_UseStb ())
-		return "stb_vorbis";
-#if defined(VORBIS_USE_TREMOR)
-	return "tremor";
-#else
-	return "libvorbisfile";
-#endif
-}
-
-#if VORBIS_HAVE_LIB
+#if VORBIS_HAVE_LIB // QVR: libvorbisfile's callbacks (none in an stb_vorbis-only build)
 /* CALLBACK FUNCTIONS: */
 
 static int ovc_fclose (void *f)
@@ -128,20 +101,32 @@ static ov_callbacks ovc_qfs =
 	(int (*)(void *))				ovc_fclose,
 	(long (*)(void *))				FS_ftell
 };
+#endif // QVR (VORBIS_HAVE_LIB)
 
-static qboolean S_VORBIS_OpenLib (snd_stream_t *stream, vorbis_stream_t *vs)
+static qboolean S_VORBIS_CodecInitialize (void)
 {
-	OggVorbis_File *ovFile = &vs->ov;
+	return true;
+}
+
+static void S_VORBIS_CodecShutdown (void)
+{
+}
+
+#if VORBIS_HAVE_LIB // QVR: libvorbisfile's open and read (stb_vorbis's below)
+static qboolean S_VORBIS_OpenLib (snd_stream_t *stream, vorbis_stream_t *vs) // QVR: was S_VORBIS_CodecOpenStream (its libvorbisfile part)
+{
+	OggVorbis_File *ovFile = &vs->ov; // QVR: the stream state (vorbis_stream_t)
 	vorbis_info *ovf_info;
 	long numstreams;
 	int res;
+// QVR: was the Z_Malloc and stream->priv set here (now the caller, S_VORBIS_CodecOpenStream)
 
 	res = ov_open_callbacks(&stream->fh, ovFile, NULL, 0, ovc_qfs);
 	if (res != 0)
 	{
 		Con_Printf("%s is not a valid Ogg Vorbis file (error %i).\n",
 				stream->name, res);
-		return false;
+		return false; // QVR: nothing to clear yet
 	}
 
 	if (!ov_seekable(ovFile))
@@ -174,14 +159,14 @@ static qboolean S_VORBIS_OpenLib (snd_stream_t *stream, vorbis_stream_t *vs)
 	}
 
 	stream->info.rate = ovf_info->rate;
-	vs->channels = ovf_info->channels;
+	vs->channels = ovf_info->channels; // QVR: the stream info set by the caller
 	return true;
 _fail:
-	ov_clear(ovFile);
+	ov_clear(ovFile); // QVR: the caller frees the state
 	return false;
 }
 
-static int S_VORBIS_ReadLib (vorbis_stream_t *vs, int bytes, void *buffer)
+static int S_VORBIS_ReadLib (vorbis_stream_t *vs, int bytes, void *buffer) // QVR: was S_VORBIS_CodecReadStream (its libvorbisfile part)
 {
 	int	section;	/* FIXME: handle section changes */
 	int	cnt, res, rem;
@@ -198,7 +183,7 @@ static int S_VORBIS_ReadLib (vorbis_stream_t *vs, int bytes, void *buffer)
 	 * # For both of the libraries, if the audio is multichannel,
 	 *   the channels are interleaved in the output buffer.
 	 */
-		res = ov_read( &vs->ov, ptr, rem,
+		res = ov_read( &vs->ov, ptr, rem, // QVR: the stream state
 #ifndef VORBIS_USE_TREMOR
 				host_bigendian,
 				VORBIS_SAMPLEWIDTH,
@@ -218,68 +203,10 @@ static int S_VORBIS_ReadLib (vorbis_stream_t *vs, int bytes, void *buffer)
 		return res;
 	return cnt;
 }
+// QVR BEGIN: stb_vorbis's open and read (the Quest's decoder)
 #endif	/* VORBIS_HAVE_LIB */
 
-#if VORBIS_HAVE_STB
-/* QVR: stb_vorbis reads the stream's part of its file itself (a pak's
- * entry, a rerelease's file in place: fh.start, fh.length) */
-static qboolean S_VORBIS_OpenStb (snd_stream_t *stream, vorbis_stream_t *vs)
-{
-	stb_vorbis_info info;
-	int err = 0;
-
-	if (fseek (stream->fh.file, stream->fh.start, SEEK_SET) != 0)
-	{
-		Con_Printf ("Couldn't seek in %s.\n", stream->name);
-		return false;
-	}
-	vs->stb = stb_vorbis_open_file_section (stream->fh.file, 0, &err, NULL, (unsigned int) stream->fh.length);
-	if (!vs->stb)
-	{
-		Con_Printf ("%s is not a valid Ogg Vorbis file (stb_vorbis error %i).\n", stream->name, err);
-		return false;
-	}
-	info = stb_vorbis_get_info (vs->stb);
-	if (info.channels != 1 && info.channels != 2)
-	{
-		Con_Printf ("Unsupported number of channels %d in %s\n", info.channels, stream->name);
-		stb_vorbis_close (vs->stb);
-		vs->stb = NULL;
-		return false;
-	}
-	stream->info.rate = (int) info.sample_rate;
-	vs->channels = info.channels;
-	return true;
-}
-
-/* host-endian signed 16-bit, interleaved, as ov_read gives it */
-static int S_VORBIS_ReadStb (vorbis_stream_t *vs, int bytes, void *buffer)
-{
-	const int framebytes = VORBIS_SAMPLEWIDTH * vs->channels;
-	int frames = bytes / framebytes, cnt = 0, got;
-	short *ptr = (short *) buffer;
-
-	while (frames > 0)
-	{
-		got = stb_vorbis_get_samples_short_interleaved (vs->stb, vs->channels, ptr, frames * vs->channels);
-		if (got <= 0)
-			break;
-		ptr += got * vs->channels;
-		cnt += got * framebytes;
-		frames -= got;
-	}
-	return cnt;
-}
-#endif	/* VORBIS_HAVE_STB */
-
-static qboolean S_VORBIS_CodecInitialize (void)
-{
-	return true;
-}
-
-static void S_VORBIS_CodecShutdown (void)
-{
-}
+#include "vr/iw/snd_vorbis_stb.c" // QVR: stb_vorbis's open and read (the Quest's decoder) (moved out as it was)
 
 static qboolean S_VORBIS_CodecOpenStream (snd_stream_t *stream)
 {
@@ -327,9 +254,11 @@ static int S_VORBIS_CodecReadStream (snd_stream_t *stream, int bytes, void *buff
 	return -1;
 #endif
 }
+// QVR END
 
 static void S_VORBIS_CodecCloseStream (snd_stream_t *stream)
 {
+	// QVR BEGIN: libvorbisfile or stb_vorbis
 	vorbis_stream_t *vs = (vorbis_stream_t *) stream->priv;
 
 #if VORBIS_HAVE_STB
@@ -343,11 +272,13 @@ static void S_VORBIS_CodecCloseStream (snd_stream_t *stream)
 #endif
 	}
 	Z_Free(vs);
+	// QVR END
 	S_CodecUtilClose(&stream);
 }
 
 static int S_VORBIS_CodecRewindStream (snd_stream_t *stream)
 {
+	// QVR BEGIN: libvorbisfile or stb_vorbis
 	vorbis_stream_t *vs = (vorbis_stream_t *) stream->priv;
 
 #if VORBIS_HAVE_STB
@@ -363,6 +294,7 @@ static int S_VORBIS_CodecRewindStream (snd_stream_t *stream)
 #else
 	return -1;
 #endif
+	// QVR END
 }
 
 snd_codec_t vorbis_codec =
@@ -381,3 +313,4 @@ snd_codec_t vorbis_codec =
 };
 
 #endif	/* USE_CODEC_VORBIS */
+

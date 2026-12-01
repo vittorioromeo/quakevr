@@ -14868,6 +14868,23 @@ so that pushes are 60% strong as what they are now."
 ## vrstartonly (round25)
 - vrstart's four world menu panels showed in Dimension of the Past's start (and any map loaded after vrstart): vr_worldui.cpp readMap() skipped re-reading when cl.worldmodel's pointer matched, but the next map's model reuses the slot. Now keyed on the model pointer, entity text pointer and file name. Checked headless (-game dopa): vrstart 4, e5start 0, start 0, vrstart 4, vrtutorial 5 (its own tutorial panels).
 
+## iwmove4: batch B4 (model/world drawing) isolated and marked (branch agent/iwmove4, 2026-12-01)
+
+- Batch B4 of `iw_diff.py --batches` (14 files: r_alias, r_world, r_brush, r_sprite, r_part, gl_mesh, gl_model.c/h,
+  gl_rlight, gl_refrag, gl_sky, gl_fog, gl_warp, render.h): 69% -> 100% hunks marked, `--check --strict` silent for them;
+  +5177/-381 -> +3375/-388 vs upstream (r_alias +1930 -> +1172, r_world +1454 -> +844, gl_mesh +386 -> +165). No behaviour change.
+- Moved as they were into `Quake/vr/iw/` (whole new definitions only, included at the same place, so the hot render paths
+  stay in their translation unit): r_alias_meshpool, r_alias_posedbox (posed boxes, cull stats: 531 lines), r_alias_wounds,
+  r_alias_sortdepth; r_world_bmodelwounds, r_world_arrays (merges, pre-merges, the arrays' draws, qfov3's one pass: 364
+  lines), r_world_calltextures, r_world_fragments, r_world_solidsplit, r_world_liquidmesh; r_brush_runtime; r_sprite_copies,
+  r_sprite_soft; gl_mesh_pools; gl_model_surfhash, gl_model_reload, gl_model_entsubmodels, gl_model_aliassortkey;
+  gl_rlight_holdspoint; gl_fog_check. Each block a verbatim run of origin/next's lines; the 14 files with their blocks
+  expanded equal origin/next once comments and whitespace are stripped. 13 seat_state allowlist keys renamed to the blocks.
+- Upstream code that the VR refactors split (R_DrawAliasModel_Real's transform, R_ChooseBModelProgram's dither,
+  R_AddBModelCall's texture choice) stays in place, bracketed. Class d: 3 cosmetic edits reverted (gl_fog.c `;}`,
+  r_world.c `=ent`, `=zfix`); the Hunk_*NoFill calls stay `Hunk_Alloc*` (zone.c has none), marked.
+- Tests: build 0 warnings; smoke e1m1 with the moved commands (vr_fog_check 1002/0, mod_surfhash, r_alias_pool_info);
+  permdecal_test, stereo_single_es_test, animsmooth_test.
 ## Sharpening on top of DLSS (branch agent/dlsssharpen, 2026-12-01)
 - His ask (words_1201flat2 item 4): flat Sharpening (vr_flat_upscale_sharpness, default 0.5) now works under Upscaling DLSS: RCAS alone (the FSR pass's sharpening, same strength mapping) runs on DLSS's full-size output, after the warp (blood, flashes) and before the HUD/menus, exactly where FSR's RCAS runs. DLSS's own sharpness is deprecated in current SDKs, so it is never set. The Scaling page's flat Sharpening row is no longer dimmed under DLSS; its help names DLSS.
 - How: vr_upscale.cpp: VR_FlatUpscaling returns 1 at the same size when VR_DlssDrawn() and the sharpness is above 0, so R_WarpScaleView warps into the upscaler's source and VR_FlatUpscaleResolve runs resampleWith's native path (sharpenAtNative, as vr_upscale_sharpen_native does for the eyes). No gl_* file touched. Splitscreen: per seat tile (VR_DlssDrawn is per view). FlatResolveStats.sharpens counts these passes.
@@ -14911,3 +14928,82 @@ move/rotate too much during the animation, it looks jittery, please make it look
 - Open: the elbow still moves fast (not a flip) for a frame or two as the hand eases back past the shoulder after the push
   off (the arm folds there); first person armed, lip 48: the off elbow planted 5.9 off its place (the other ledges pass);
   no screenshots taken (his review in game: the scenario).
+
+## The expansions' explosive boxes as loose props (branch agent/explobox, 2026-12-01)
+- His ask (words_1201flat3 item 2): the boxes in Dimension of the Past (E5M1) didn't move. Now, with Physics Explosive
+  Boxes (vr_explobox_physics, default 1) as id1's: pushed, carried, thrown, blown up by shots or a hard hit.
+- The rerelease's func_explode (DoP, Dimension of the Machine; vr_mg_world.cpp): a map submodel whose origin is the
+  map's 0 0 0, so a 1-degree turn in a hand swung it ~11 units. Made a prop with its origin moved to its middle and the
+  submodel drawn round it (model_offset -middle), its box lo/hi - middle, VR_Explobox_Setup, vr_prop_mass as id1's
+  box per volume (80.5 kg for 32x32x64; a submodel has no Held Object Offsets). The die timer uses time (no ltime off a
+  pusher); detonation at origin + box middle, out of the hands, model_offset cleared; Killed treats it as a pusher
+  (fires its target once, not monster_death_use too).
+- Engine: a brush solid prop's box adds its model_offset (vr_box3d.cpp localBox, vr_rigid.cpp makeLocalBox);
+  R_GetEntityBounds culls an offset brush by its turned radius round the origin (VR_BrushDrawOffset).
+- Arcane Dimensions' model boxes (ad_misc_explobox/2, Quoth's bio/plasma boxes; not floating, not the brush
+  ad_func_explobox): VR_Explobox_Setup in ad_misc_explobox_on, mass per volume; estate off forgets the carry and the
+  body; AD's Killed runs ad_th_die for CT_EXPLO_BOX at TOSS. VR_Prop_Kind/VR_Prop_Metal know both. id1, hipnotic,
+  rogue and Copper use id1's misc_explobox (already props).
+- Tests: `python Misc/quakevr/explobox_test.py <agent> [e5m1|ad]` 12/0 (e5m1 needs the Steam rerelease's dopa pak:
+  props, approach, grab and lift, push by walking, nails; AD on vrtesthall: slide, nails). vr_mg_world_test 2 on e5m1
+  19/0.
+- Open: ad_func_explobox (AD's brush box) stays fixed (its estate toggles swap its model); the mass is a constant (80.5
+  kg per 32x32x64), not his prop-0 Mass tuning.
+## Flat kick looking almost straight down stomps (branch agent/kickstomp, 2026-12-01)
+
+His words (words_1201flat2 item 2): "make the kick action perform a stomp when looking almost straight down (add
+tolerance), so that I can stomp enemies on the ground? Should deal roughly the same damage as a punch and have a lower
+stamina cost than a front kick."
+
+- **What:** on the ground with the camera `vr_flat_kick_stomp_pitch` (60) degrees or more down, the kick key stomps: the
+  same chamber (knee up), then the foot stamps down onto the spot `vr_flat_kick_stomp_ahead` (14 u) ahead, on the body
+  stomped or the floor (`_foot_up` 3 u over it), sole down; the trunk lean and view move are `_body` (0.3) of the kick's.
+  In the air it stays a jumping kick. Under the threshold the front kick (with kickaim's capped tilt) is unchanged.
+- **Game:** impulse 114 -> `VR_FlatStomp` (vr_melee_bash.cpp): `qvr::flatkick::stompAim` picks the nearest knocked-down
+  enemy (`vr_knockdown`) or monster corpse (health <= 0) that takes damage, lying on his floor within `_radius` (20 u) of
+  the spot; a standing enemy is never stomped. It takes a punch's melee hit from the foot (`VR_FlatKick_Melee`, the
+  kick's punch path) for a punch's damage: `vr_dmg_fist` x `vr_melee_dmg_multiplier` x quad's (W_FistMelee's
+  VRMeleeDmg base without a swing's speed factors), times `_damage` (1): 11 by default. Stamina: the front kick's x
+  `_stamina` (0.5): 15 vs the kick's 30; a stomp that meets nothing pays Blows: Miss Stamina of it (3).
+- **Tunables:** Debug > Tunables, "Front Kick: Stomp: ..." rows (Look Down From, Ahead, Reach, Damage, Stamina, Foot
+  Height, Body Share). `vr_flatplay_debug 1` prints each stomp ("flatstomp: ...") and when the game is told.
+- **Files:** vr_flatkick.cpp (press, leg, footToes, view/lean share, impulse), vr_flatkick.hpp, vr_flatkick_stomp.cpp
+  (stompAim, the report, the test), vr_melee_bash.cpp, weapons.cpp (impulse 114), decls/vr_melee.h.
+- **Test** `vr_flat_kick_stomp_test` (Debug > Tests > Front Kick Stomp Test; -flatscreenmode, vrtesthall): threshold
+  logic; a downed grunt stomped (11 asked = a punch's, 11 lost, stamina 15 < kick 30, no front kick); a standing grunt
+  4 u ahead not stomped (health kept, 3 paid); a corpse stomped; 5 deg under the threshold a front kick. 12/0 (3 runs in a row; the test waits for each
+  fresh grunt to start, takedamage on, before knocking it down: one knocked down before its start never takes damage). Scene `flatkick_stomp`. vr_flat_kick_tilt_test's steep kick now looks min(80, threshold - 2) down (past
+  the threshold it would stomp): 12/0.
+- **Open:** a stomp on a corpse is a melee hit (sound, blood) but its health does not drop (T_Damage_VRMelee on a
+  corpse). A stomp that meets nothing plays no floor thud. Two early runs of the stomp test timed out with the game's
+  stomp never counted (no flatstomp line); not reproduced in the 9 runs since. vr_flat_kick_test fails 1 check (knockdown
+  chance kick 0.388 vs want 0.413) with the stomp off too: not this branch (since kickpush3 or later).
+## compdbmsvc: compile_commands.json works with MSYS2 clangd
+
+Misc/quakevr/compile_db.py now inserts -imsvc entries (MSVC STL + atlmfc, Windows SDK ucrt/um/shared/winrt, found from the clang-cl path inside VS) into every entry, so a clangd that cannot locate VS (MSYS2 22.1.8) resolves <initializer_list>, <sys/types.h>. Before: MSYS2 clangd --check errors 3/1/0/5/0 (InitializerList.hpp, vr_hands.cpp, combat.cpp, sv_phys.c, vr_hands.hpp); after 0/0/0/0/0 on both MSYS2 and VS clangd. Rerun Misc/quakevr/compile_db.py to refresh the root database. No .clangd needed.
+## braidrelief (2026-12-01)
+vr_rope_braid_relief default 0.8 -> 1.2 (tunables.inc + rope hpp); shader unchanged, colour untouched. Shots: scratch/braid_0.8.png, braid_1.2.png (vr_rope_test in vrropes, not a close up).
+
+## Ironwail isolation, batch B8 host + audio (branch agent/iwmove8, 2026-12-01)
+- IRONWAIL_ISOLATION.md's five steps on host.c, every snd_* and bgmusic* (27 files): all 100% marked, `iw_diff.py
+  --check --strict` has no line for them. Batch: +2771/-347, 66% marked -> +1804/-342, 100%.
+- Per file (+/- vs upstream, marked before -> 100%): host.c +680/-131 87% -> +635/-131; snd_dma.c +820/-46 77% ->
+  +313/-46; snd_mix.c +583/-61 66% -> +349/-61; snd_vorbis.c +206/-28 17% -> +129/-18; bgmusic.c +169/-48 29% ->
+  +65/-53; snd_mem.c 57% (+138/-11), snd_sdl.c 17% (+61/-4), snd_codec.c +52/-3 33% -> +11/-3; the 19 small codec
+  files and headers (includes rounds, the counted heap) 0-50% -> 100% at the same size or +1-2 lines.
+- Moved as they were to `Quake/vr/iw/` (25 files, included at the same place): host_clearseats, host_keepmapmodels,
+  host_autosavenow, host_nextseat, host_fixedclock (its include above _Host_Frame's comment); snd_dma_seats, _sfxlist,
+  _mixstate, _mixstats, _forget, _cutoffs, _defer, _seatambient, _mixpool, _soundtime, _mixjob; snd_mix_transfertest,
+  _seatlevels, _seatwater, _desk, _paintrate; snd_vorbis_state, snd_vorbis_stb; snd_codec_openat; bgmusic_streamexts,
+  bgmusic_decode. Kept inline, bracketed: Host_SendPrespawn (upstream's prespawn lines as a function), snd_mix.c's
+  tests' lowpass and shadow filters (their function-local statics would fail the statics check under vr/), the paint
+  loop's S_PaintChannel (upstream's loop body).
+- One reorder, no behaviour change: snd_vorbis.c's S_VORBIS_CodecInitialize/Shutdown back at upstream's place (the
+  `#if VORBIS_HAVE_LIB` split around them); the trailing blank line upstream has restored. Everything else is token for
+  token origin/next's once the iw blocks are inlined (scratch/iwmove8_same.py).
+- seat_state_allowlist.txt: the 9 moved snd_dma.c variables listed under their iw files (renamed, nothing added).
+## iwmove9 (B9 platform/build/rest + the plan's last step)
+B9 is 100% marked (50% before): include rewrites got `QVR BEGIN/END: includes` pairs, hooks `// QVR: ...`, 30 blocks of 4+ lines bracketed (`--check --strict` is silent for B9); `Makefile.w64`'s cosmetic win32 -> win64 comment edit reverted. `iw_diff.py` counts a deleted file as marked. Added `iw_markers` to qvr_checks (`iw_diff.py --check --strict`): REPORTING-ONLY (non-fatal in `main.cpp`'s allEntries) because B8 (host + audio, 66%) is not shipped: flip its `fatal` to true when iwmove8 is in. IRONWAIL_ISOLATION.md / IRONWAIL_DIFF.md totals regenerated (97% marked, +21098/-7272). `seat_state --tighten` dropped 40 stale allowlist entries (not ~53).
+- iw_markers (qvr_checks: iw_diff.py --check --strict) made fatal: every batch reads 100% marked; `qvr_checks all` green.
+- Tests: smoke e1m1; vr_snd_wrap_test 5/0, vr_snd_mixcheck_test 4/0, vr_voice_test 38/0 (with -Sound); questogg 12/0;
+  music_test 5/2 and vr_snd_test 45/1 ("distance: in sight") are the known pre-existing failures. 0 build warnings.

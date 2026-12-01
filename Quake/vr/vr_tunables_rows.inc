@@ -2194,6 +2194,13 @@ QVR_TUNABLE_SLIDER(vr_flat_kick_jump_foot_roll, "Front Kick: Jumping Foot Roll (
 QVR_TUNABLE_SLIDER(vr_flat_kick_jump_stamina, "Front Kick: Jumping Stamina", 0.0f, 4.0f, 0.05f, "x%.2f", 0.0f, 10.0f, "A kick in the air: its stamina, times the ground kick's. (vr_flat_kick_jump_stamina)")
 QVR_TUNABLE_SLIDER(vr_flat_kick_jump_push, "Front Kick: Jumping Push", 0.0f, 4.0f, 0.05f, "x%.2f", 0.0f, 10.0f, "A kick in the air: its push, times the ground kick's. (vr_flat_kick_jump_push)")
 QVR_TUNABLE_SLIDER(vr_flat_kick_jump_damage, "Front Kick: Jumping Damage", 0.0f, 4.0f, 0.05f, "x%.2f", 0.0f, 10.0f, "A kick in the air: its damage, times the ground kick's. (vr_flat_kick_jump_damage)")
+QVR_TUNABLE_SLIDER(vr_flat_kick_stomp_pitch, "Front Kick: Stomp: Look Down From", 30.0f, 90.0f, 1.0f, "%.0f deg", 0.0f, 90.0f, "Looking down at least this far (degrees), the kick key stomps instead of kicking: the knee up, the foot down onto a knocked-down enemy or a corpse just ahead (on the ground; 90: never). (vr_flat_kick_stomp_pitch)")
+QVR_TUNABLE_SLIDER(vr_flat_kick_stomp_ahead, "Front Kick: Stomp: Ahead", 0.0f, 32.0f, 1.0f, "%.0f u", -16.0f, 48.0f, "Units ahead of the player's middle where the stomping foot comes down. (vr_flat_kick_stomp_ahead)")
+QVR_TUNABLE_SLIDER(vr_flat_kick_stomp_radius, "Front Kick: Stomp: Reach", 4.0f, 48.0f, 1.0f, "%.0f u", 0.0f, 96.0f, "Units around the stomp's spot a knocked-down enemy or a corpse must lie within to be stomped. (vr_flat_kick_stomp_radius)")
+QVR_TUNABLE_SLIDER(vr_flat_kick_stomp_damage, "Front Kick: Stomp: Damage", 0.0f, 4.0f, 0.05f, "x%.2f", 0.0f, 20.0f, "The stomp's damage, times a punch's (Fist Damage times the melee multiplier and quad's). (vr_flat_kick_stomp_damage)")
+QVR_TUNABLE_SLIDER(vr_flat_kick_stomp_stamina, "Front Kick: Stomp: Stamina", 0.0f, 2.0f, 0.05f, "x%.2f", 0.0f, 10.0f, "The stomp's stamina, times the front kick's; a stomp that meets nothing pays Blows: Miss Stamina of it. (vr_flat_kick_stomp_stamina)")
+QVR_TUNABLE_SLIDER(vr_flat_kick_stomp_foot_up, "Front Kick: Stomp: Foot Height", -4.0f, 16.0f, 0.5f, "%.1f u", -8.0f, 32.0f, "Units over the floor (or the body stomped) the drawn foot comes down to. (vr_flat_kick_stomp_foot_up)")
+QVR_TUNABLE_SLIDER(vr_flat_kick_stomp_body, "Front Kick: Stomp: Body Share", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "The share of the front kick's trunk lean and view move a stomp makes. (vr_flat_kick_stomp_body)")
 
 QVR_TUNABLE_GROUP("Flatscreen > Hand Swap")
 QVR_TUNABLE_SLIDER(vr_flat_swap_in, "Swap: Meet Time", 0.02f, 1.f, 0.01f, "%.2f s", 0.02f, 2.f, "Flat-screen hand swap (3, with Swap Animation on): how long the hands take to meet; the swap happens as they do (vr_flat_swap_in).")

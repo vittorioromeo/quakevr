@@ -13,6 +13,10 @@
 Flat-screen or VR: Start Dimension of the Past (or any other campaign) after visiting the hub: its start map has no menu panels floating in it, only vrstart shows the four settings panels. {tags:vr,flatscreen} {test:vrstart_panels}
 Flat-screen: with Upscaling DLSS (Quality), the Scaling page's Sharpening slider is no longer greyed out: drag it from 0 to 0.5 to 1 and edges and textures get visibly crisper on top of DLSS, with no halos or shimmer at 0.5; the HUD and menus are not sharpened {tags:flatscreen,graphics} {test:dlss}
 Flat-screen: kick and shove dogs and grunts: a kicked dog lands a few metres away instead of flying 7-8 m, a shove throws it less far; Shove Strength (vr_flat_shove_push, now 0.6) scales both. {tags:flatscreen,enemies} {test:flatkick_launch}
+Flat-screen or VR: Braided ropes (vrropes hall) show deeper relief in the strands (vr_rope_braid_relief 1.2, was 0.8); colour unchanged. {tags:vr,flatscreen} {test:vrropes}
+Flat-screen: knock a grunt down, step up to it, look almost straight down and press the kick key: the knee comes up and the foot stamps down on it for about a punch's damage and less stamina than a front kick; a standing enemy is never stomped {tags:flatscreen,enemies} {test:flatkick_stomp}
+Flat-screen or VR: Dimension of the Past (E5M1): the explosive boxes are loose props now: push one by walking into it, pick one up, throw it, shoot it: it blows up where it lies (Physics Explosive Boxes on). {tags:vr,flatscreen,mods} {test:explobox_e5m1}
+Flat-screen or VR: Arcane Dimensions: its explosive boxes (and Quoth's bio/plasma boxes) can be pushed, carried and thrown, and still blow up when shot. {tags:vr,flatscreen,mods} {test:explobox_ad}
 
 [1. Installer, start-up and platforms]
 ## Setup and Quest install

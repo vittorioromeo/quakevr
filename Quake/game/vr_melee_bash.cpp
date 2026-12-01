@@ -19,6 +19,8 @@
 #include "../vr/vr_flatkick.hpp"
 #include "../vr/tunables/vr_tunables_flat.hpp"
 #include "../vr/cvars/vr_cvars_flat.hpp"
+#include "../vr/cvars/vr_cvars_misc_f.hpp"
+#include "console.h"
 
 namespace
 {
@@ -3690,6 +3692,65 @@ void VR_FlatKick ()
 	qvr::flatkick::setGameKicking (true, qvr::flatkick::jumpKick (G->self.ed ())); // (jumpkick: pressed in the air)
 	qc::VR_FlatShove (G->cVR_OffHand, 1.0f);
 	qvr::flatkick::setGameKicking (false);
+}
+
+// kickstomp (his words 2026-12-01: "make the kick action perform a stomp when looking almost straight down ... Should deal
+// roughly the same damage as a punch and have a lower stamina cost than a front kick"): the flat kick looking down past
+// vr_flat_kick_stomp_pitch, as the foot comes down (impulse 114, sent by vr_flatkick.cpp): a knocked-down enemy or a corpse
+// lying at the spot (qvr::flatkick::stompAim; never a standing one) takes a punch's melee hit from the foot
+// (VR_FlatKick_Melee) for a punch's damage (Fist Damage times the melee multiplier and quad's, W_FistMelee's VRMeleeDmg
+// without a swing's speed) times vr_flat_kick_stomp_damage; its stamina the front kick's times vr_flat_kick_stomp_stamina
+// (one that meets nothing its miss share, vr_flat_blow_miss_stamina).
+void VR_FlatStomp ()
+{
+	QCPP_VM ();
+	if (qvr::vr_flatplay_debug.value != 0.0f)
+	{
+		Con_Printf ("flatstomp: the game's stomp (flat play %g)\n", qc::VR_FlatPlay (G->self));
+	}
+	if (qvr::vr_flat_kick.value == 0.0f || !qc::VR_FlatPlay (G->self))
+	{
+		return;
+	}
+	const Ent self = game::self ();
+	qvr::flatkick::StompReport& r = qvr::flatkick::stompReport ();
+	r.stomps++;
+	const qvr::flatkick::Stomp s = qvr::flatkick::stompAim (G->self.ed (), self->v_viewangle.y);
+	self.set (&qfields::vr_blow_time, G->time); // (bullet time's screen tap: vr_bullettime_tap_blow_quiet)
+	float cost = qbi::cvar_hget (G->cvarh_vr_shove_stamina_cost_2h) * qbi::max_ (0.0f, qvr::vr_flat_kick_stamina.value) *
+	             qc::clamp (qvr::vr_flat_kick_stomp_stamina.value, 0.0f, 10.0f);
+	if (!s.found)
+	{
+		cost = cost * qc::clamp (qvr::vr_flat_blow_miss_stamina.value, 0.0f, 1.0f);
+	}
+	r.stamina = qbi::cvar_hget (G->cvarh_vr_shove_stamina) != 0.0f ? cost : 0.0f;
+	if (r.stamina > 0.0f)
+	{
+		qc::VR_Stamina_Effort (self, r.stamina, qstr::shove);
+	}
+	r.punch = qbi::cvar_hget (G->cvarh_vr_dmg_fist) * qbi::cvar_hget (G->cvarh_vr_melee_dmg_multiplier) * qc::VRMeleeDmgQuadMult (self);
+	r.target = s.target;
+	r.asked = 0.0f;
+	r.damage = 0.0f;
+	if (!s.found)
+	{
+		r.missed++;
+		if (qvr::vr_flatplay_debug.value != 0.0f)
+		{
+			Con_Printf ("flatstomp: nothing lying at %.0f %.0f %.0f, stamina %.1f\n", s.spot.x, s.spot.y, s.spot.z, r.stamina);
+		}
+		return;
+	}
+	r.hits++;
+	const int e = EDICT_TO_PROG (EDICT_NUM (s.target));
+	const float healthWas = E(e)->health;
+	r.asked = r.punch * qc::clamp (qvr::vr_flat_kick_stomp_damage.value, 0.0f, 20.0f);
+	qc::VR_FlatKick_Melee (e, s.at, glm::vec3 (0.0f, 0.0f, -1.0f), r.asked);
+	r.damage = healthWas - E(e)->health;
+	if (qvr::vr_flatplay_debug.value != 0.0f)
+	{
+		Con_Printf ("flatstomp: on %d, asked %.1f (a punch's %.1f), lost %.1f, stamina %.1f\n", s.target, r.asked, r.punch, r.damage, r.stamina);
+	}
 }
 
 // vr_melee_bash.qc:1497

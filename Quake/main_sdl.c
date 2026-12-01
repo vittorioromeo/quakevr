@@ -21,6 +21,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 */
 
+// QVR BEGIN: includes (the includes rounds: quakedef.h split; the VR API)
 #include "q_version.h"
 #include "q_stdinc.h"
 #include "q_items.h"
@@ -39,6 +40,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_api_host.h"
 #include "vr/vr_api_runtime.h"
 #include "vr/vr_api_fs.h"
+// QVR END: includes
 #if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
 #include <SDL2/SDL.h>
 #else
@@ -145,6 +147,7 @@ static quakeparms_t	parms;
 
 int main(int argc, char *argv[])
 {
+// QVR: int t (the -heapsize parse) is gone
 	double		time, oldtime, newtime;
 
 	host_parms = &parms;
@@ -159,6 +162,7 @@ int main(int argc, char *argv[])
 
 	isDedicated = (COM_CheckParm("-dedicated") != 0);
 
+	// QVR BEGIN: the frame loop's VR hooks
 	{ // QVR: on Android (or -fakeandroid on the PC) the external files folder and the Android crash handler (vr_android.cpp)
 		const char *androidBase = VR_AndroidStart (argc, argv);
 		if (androidBase)
@@ -167,6 +171,7 @@ int main(int argc, char *argv[])
 
 	VR_InstallCrashHandler (); // QVR: a crash or fatal error writes a report with its stack (quakevr/crash; vr_crash.cpp)
 
+	// QVR END
 	Sys_InitSDL ();
 
 	Sys_Init();
@@ -191,10 +196,12 @@ int main(int argc, char *argv[])
 			newtime = Sys_DoubleTime ();
 			time = newtime - oldtime;
 
+			// QVR BEGIN: the frame loop's VR hooks
 			// QVR: with host_fixedtick, a frame each server tick (72 Hz) rather than sys_ticrate's (20 Hz): every
 			// move a client sends is used, and the clients' updates come evenly
 			const double ticrate = host_fixedtick.value && host_netinterval ? q_min ((double)sys_ticrate.value, host_netinterval) : sys_ticrate.value;
 			while (time < ticrate )
+			// QVR END
 			{
 				SDL_Delay(1);
 				newtime = Sys_DoubleTime ();
@@ -212,27 +219,29 @@ int main(int argc, char *argv[])
 	while (1)
 	{
 		/* If we have no input focus at all, sleep a bit */
+		// QVR BEGIN: the frame loop's VR hooks
 		// QVR: never while VR runs (the runtime's xrWaitFrame paces the frames; the headset needs every one), nor for a
 		// test run in the background (its hidden window), unless vr_debug_window_unfocused acts out a lost focus
 		const qboolean testbg = getenv ("QVR_TEST_BACKGROUND") != NULL;
 		const qboolean unfocused = VR_DebugWindowUnfocused () || (!testbg && !VID_HasMouseOrInputFocus ());
 		// QVR: profiling builds: the loop's waits outside the host frame as zones (perf 2026-11-09: hitches between frames)
 		if ((unfocused || (cl.paused && !testbg)) && !VR_HeadsetUp ())
+		// QVR END
 		{
-			VR_TRACY_DETAIL (1, "frame: unfocused sleep", SDL_Delay(16));
+			VR_TRACY_DETAIL (1, "frame: unfocused sleep", SDL_Delay(16)); // QVR: a profiling zone
 		}
 		/* If we're minimised, sleep a bit more */
 		if (VID_IsMinimized() && !VR_HeadsetUp () && !getenv ("QVR_TEST_BACKGROUND")) // QVR: a test run's hidden window draws too
 		{
 			scr_skipupdate = 1;
-			VR_TRACY_DETAIL (1, "frame: minimized sleep", SDL_Delay(32));
+			VR_TRACY_DETAIL (1, "frame: minimized sleep", SDL_Delay(32)); // QVR: a profiling zone
 		}
 		else
 		{
 			scr_skipupdate = 0;
 		}
 
-		VR_TRACY_DETAIL (1, "frame: throttle", newtime = Sys_Throttle (oldtime));
+		VR_TRACY_DETAIL (1, "frame: throttle", newtime = Sys_Throttle (oldtime)); // QVR: a profiling zone
 		time = newtime - oldtime;
 
 		Host_Frame (time);

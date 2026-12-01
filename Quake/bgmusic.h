@@ -25,9 +25,11 @@
 #ifndef _BGMUSIC_H_
 #define _BGMUSIC_H_
 
+// QVR BEGIN: includes (the includes rounds: explicit headers for quakedef.h's split)
 #include "q_defs.h"
 #include "cvar.h"
 
+// QVR END
 extern qboolean	bgmloop;
 extern cvar_t	bgm_extmusic;
 
