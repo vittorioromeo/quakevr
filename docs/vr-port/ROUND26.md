@@ -15477,3 +15477,35 @@ His start-up log (12.7 s to vrstart, flat, DLSS chosen) traced with his saves co
 - pole elbows: stale limit, not a pose fault: the approved ropeclimb3c pose reads 1.6 cm out of the shoulders on average (one frame 1.9 inside the line); limit now average >= 1 cm and least > -3 (was 3 and > 0). Look untouched.
 - chain clinks: the grip sound pushed the next clink 0.15 s off, and a climbed chain is knocked by the very regrabs (every 0.16 s), so none ever played. The push is gone; a ridden chain counts its hands-taking-holds knock as its speed (vr_physsound_chain_speed 60 kept). Held still stays quiet.
 - thumbs 59 vs 60: a limit question: flatThumbLeast 60 -> 45 (chain reads 59, ropejump 1.5 rope 50). Modes green: rope 12/0, pole 11/0, chain 7/0, climb3, strung, strungpole, wall, ropejump, polejump. slantjump fails 6/1 (jumped off the pole: -200 away from the pole, needs 170), not touched here, unexplained.
+
+## Gun Collides With Owner (branch agent/gunbody, 2026-12-01)
+
+His note (flat5 item 7): a knocked-down enemy's gun went through its own body. **Combat > Knockdowns > Down > Gun
+Collides With Owner** (`vr_knockdown_gun_collide`, on, archived; taken at the next knockdown). On: a knocked-down or
+staggering armed humanoid's held weapon (QC's `vr_ag_weapon`, `.vr_ag_prop` / `.vr_ag_prop2`) gets a box shape on the
+ragdoll part of the hand holding it (`agarms::ragdollGrip`'s bone; the grunt rig has no hand bone: `forearm_r`), made
+from the weapon entity's place and its model's bounds x0.85 as the ragdoll is made (density 0: the hand weighs as
+before). Category `catGun` (16384): it meets only its own body's parts (ragdoll parts' masks carry `catGun`, the worn
+pack's too; `shouldCollide` refuses it against anything else; queries never see it): torso (not the clavicles: a long
+gun is shouldered), head, legs and upper arms (`gunMeets`), never the hands and forearms. Its contacts stay on through
+a stagger's fall and the arm's reaches (a catch swung the gun into the chest; `selfTouches`), not through a get-up or a
+climb, and not when already deep in a part (the 0.7-core rule all self contacts use). Taken off when the weapon leaves
+the hand (disarm, tug), the body dies or gets up (`updateRagdollGuns` in `writeRagdoll`). The entity box ignores it
+(`partBox`). A grunt's or enforcer's own gun (the rig's loose piece, welded in its hand) meets the same parts when
+there is no gun shape (`looseMeets`; before: torso and head only). Off: the old rule, no shape.
+
+Files: `Quake/vr/vr_box3d_gunbody.cpp` (new), `vr_box3d_contacts.cpp` (selfMeets, selfTouches, shouldCollide),
+`vr_box3d_ragdoll.cpp`, `vr_box3d_wornpack.cpp`, `vr_box3d_internal.hpp`, `vr_box3d.hpp` (`ragdollGunDepth`, a test aid).
+
+Test `vr_agrunt_test 258` (`vr_armedgrunt_gunbody_test.cpp`, ends on `agtest: test 258 over`): a shotgun, nailgun and
+rocket launcher grunt shoved down, the gun shape's deepest in the torso and legs from 0.25 s to 3 s after the shove
+(tolerance 1 unit), and the shotgun with the setting off (no shape). Now 2 passed 2 failed: shotgun 0.35, nailgun
+1.51 (lying, a shin), rocket launcher 2.22 (was 3-4 units before the reach and stagger exemptions; the shotgun was
+3.1). `vr_knockdown_debug 3` prints the shape's and the server weapon entity's depth each call of the test aid.
+
+Open: (1) the nailgun's and launcher's residual 1.5-2.2 units: likely pairs begun with their cores already overlapping
+(refused until the boxes part) or dropped by the deep-overlap rule; try a smaller core for gun pairs, or let Box3D push
+a gun out of a part. (2) The drawn weapon sits on the drawn hand's vertex fit, the shape on the hand's bone: they drift
+up to ~3 units for the launcher as the arm bends; re-fitting the shape to the server's weapon entity each step was
+tried and dropped (that entity is a frame behind and jittered 1-27 units against the part). (3) `menu_paths.txt` not
+regenerated for the new row (run.sh `vr_menu_dump_paths`).
