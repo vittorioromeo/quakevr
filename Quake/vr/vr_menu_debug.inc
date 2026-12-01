@@ -1737,6 +1737,13 @@ za::Vector<Item> pageDebugReports()
         toggle("Network: Lockstep Move Log", vr_mp_lockstep_movelog)
             .help("vr_mp_lockstep_movelog: a lockstep server prints every move it runs, each value as the world gets it "
                   "(\"mp_movelog:\" lines): the harness compares two runs' moves, the lockstep's inputs."),
+        command("Network: Trace a Player's Legs", "vr_mp_legtrace 0 2")
+            .help("vr_mp_legtrace <ent> <seconds> (mpbodysync): each frame, a player's ankles off his pelvis as posed here "
+                  "(0: your own body; another player's entity: your copy of him) and his body action, then each ankle's "
+                  "peak (\"mp_legs:\" lines; mp_test.py bodysync)."),
+        toggle("Network: Body Actions Unsent", vr_mp_test_noaction)
+            .help("vr_mp_test_noaction: your moves send no body action (kick, stomp, leg sweep, wall kick): the other "
+                  "players see your body stand still through them (mp_test.py bodysync's red check)."),
         command("Network: Held Weapons", "vr_mp_drawn")
             .help("vr_mp_drawn: each hand's held weapon as this client draws it (its hotspots, the two-handed hold, a weapon "
                   "carried off its handle) and, hosting, as the server places each player's from what his client sent."),

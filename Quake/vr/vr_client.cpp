@@ -666,10 +666,11 @@ void poseMove(VrMove& move)
         move.body.headHeight     = hs.headHeight;
         move.body.standingHeight = hs.standingHeight;
         move.body.leanHold       = hs.leanHold;
-        move.body.action         = bodyaction::local(); // (flatanimsync: his kick, stomp, sweep, wall kick)
-        view::netHolsters(move.holsters);               // (and his holsters: B6b)
-        flashlight::netLamp(move.lamp);                 // (and his torch: wpnsync)
-        view::netGear(move.gear);                       // (and his worn gear: syncfix)
+        // (flatanimsync: his kick, stomp, sweep, wall kick; mpbodysync's red check: none sent under vr_mp_test_noaction)
+        move.body.action = vr_mp_test_noaction.value != 0.f ? bodyaction::State{} : bodyaction::local();
+        view::netHolsters(move.holsters); // (and his holsters: B6b)
+        flashlight::netLamp(move.lamp);   // (and his torch: wpnsync)
+        view::netGear(move.gear);         // (and his worn gear: syncfix)
     }
 
     move.headVel = hs.headVel;

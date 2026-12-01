@@ -26,6 +26,7 @@ extern cvar_t vr_mp_room;
 extern cvar_t vr_mp_favourites;
 extern cvar_t vr_mp_recent;
 extern cvar_t vr_mp_watch_dist;
+extern cvar_t vr_mp_test_noaction;
 extern cvar_t vr_mp_test_cheat;
 extern cvar_t vr_mp_guard_debug;
 extern cvar_t vr_mp_lockstep;
