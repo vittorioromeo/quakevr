@@ -25,6 +25,7 @@
 #include <glm/trigonometric.hpp>
 #include "common.h"
 #include "cmd.h"
+#include "host.h"
 #include "console.h"
 #include "progs.h"
 #include "client.h"
@@ -69,6 +70,7 @@ constexpr float lyingHeight = 32.f; // units: the downed grunt's box (its ragdol
 constexpr float stompLook   = 75.f; // degrees down he looks for the stomps
 constexpr float standGap    = 36.f; // units from him to the standing grunt's middle (the boxes 4 apart)
 constexpr float slack       = 0.01f;
+constexpr float soleTilt    = 10.f; // stomp2: degrees the sole may lie off the ground's normal at the contact
 
 enum class Kind
 {
@@ -99,9 +101,28 @@ struct Result
     float healthBefore{0.f}, healthAfter{0.f};
 };
 
+// stomp2: the downed grunt's stomp sampled each frame of its run: its parts (stompStage) in order, their frames, the
+// raised foot held still, the game's stomp counted, the foot at its contact.
+struct Phases
+{
+    int       first[6]{-1, -1, -1, -1, -1, -1}; // the run's frame each part was first seen
+    int       count[6]{0, 0, 0, 0, 0, 0};       // frames seen in each
+    int       last{0};                          // the part seen last
+    bool      ordered{true};                    // never back to an earlier part, none skipped
+    int       frame{0};                         // the run's frames
+    bool      holdSeen{false};
+    glm::vec3 holdFoot{0.f};
+    float     holdMove{0.f};   // the ankle's most way off where the hold started (units)
+    int       damageFrame{-1}; // host_framecount when the game's stomp was seen counted
+    StompFoot foot;            // the foot at the contact
+    int       shot{0};         // `shots`: screenshots taken (shotTime)
+};
+
 struct StompTest
 {
     bool           on{false};
+    bool           shots{false};
+    Phases         ph;
     Stage          stage{Stage::Wait};
     int            kick{0};
     int            frames{0};
@@ -182,6 +203,8 @@ void checkThreshold()
     check(!stompWanted(350.f) && stompWanted(360.f - 280.f), "a pitch sent as 0..360 is read as -180..180 (350: 10 up)");
 }
 
+void checkPhases();
+
 void finish()
 {
     StompTest&  t                = stt;
@@ -227,8 +250,109 @@ void finish()
     check(c.stomp && c.hits == 1 && c.target > 0, "the stomp lands on a corpse");
     check(!l.stomp && l.stomps == 0 && l.kicks == 1,
           "looking down a little under the threshold the kick key kicks (kickaim's tilt)");
+    checkPhases();
     t.tally.verdict("flat_kick_stomp_test");
     t.on = false;
+}
+
+// stomp2: one frame of the downed grunt's stomp (`counted`: the game's stomp counted by now).
+void samplePhases(StompTest& t, bool counted)
+{
+    Phases&          ph = t.ph;
+    const int        s  = stompStage();
+    const StompFoot& f  = stompFoot();
+    if (s > 0)
+    {
+        if (s < ph.last || s > ph.last + 1)
+        {
+            ph.ordered = false;
+        }
+        if (ph.first[s] < 0)
+        {
+            ph.first[s] = ph.frame;
+        }
+        ph.count[s]++;
+        ph.last = s;
+        if (s == 2 && f.drawn)
+        {
+            if (!ph.holdSeen)
+            {
+                ph.holdSeen = true;
+                ph.holdFoot = f.at;
+            }
+            ph.holdMove = za::max(ph.holdMove, glm::distance(f.at, ph.holdFoot));
+        }
+        if (f.contact)
+        {
+            ph.foot = f;
+        }
+        Posed ps;
+        while (t.shots && ph.shot < shotCount && posed(ps) && ps.since >= shotTime(ph.shot))
+        {
+            Cbuf_AddText("screenshot\n");
+            ph.shot++;
+        }
+    }
+    if (counted && ph.damageFrame < 0)
+    {
+        ph.damageFrame = host_framecount;
+    }
+    ph.frame++;
+}
+
+// stomp2's checks on the downed grunt's stomp.
+void checkPhases()
+{
+    const Phases&    ph    = stt.ph;
+    const StompTimes w     = stompTimes();
+    const StompFoot& f     = ph.foot;
+    const float      fps   = 72.f;
+    const auto       spent = [&](int a, int b)
+    { return ph.first[a] >= 0 && ph.first[b] >= 0 ? ph.first[b] - ph.first[a] : -1; };
+    Con_Printf(
+        "flat_kick_stomp_test: stomp parts (frames): raise %d, hold %d, stomp %d, settle %d, recover %d (want %.1f %.1f "
+        "%.1f %.1f %.1f); ordered %d; the raised foot moved %.2f u through the hold\n",
+        ph.count[1],
+        spent(2, 3),
+        spent(3, 4),
+        spent(4, 5),
+        ph.count[5],
+        w.raise * fps,
+        w.hold * fps,
+        w.stomp * fps,
+        w.settle * fps,
+        w.recover * fps,
+        ph.ordered ? 1 : 0,
+        ph.holdMove);
+    Con_Printf(
+        "flat_kick_stomp_test: contact frame %d, the game told at frame %d, its stomp counted at frame %d; the sole %.1f "
+        "deg off the ground's normal (pitch %.1f, roll %.1f, yaw %.1f); the ankle %.1f u off its target (%.1f ahead, "
+        "%.1f out, %.1f over his floor)\n",
+        f.contactFrame,
+        f.sentFrame,
+        ph.damageFrame,
+        f.tilt,
+        f.pitch,
+        f.roll,
+        f.yaw,
+        glm::distance(f.foot, f.target),
+        f.ahead,
+        f.side,
+        f.over);
+    const bool all = ph.first[1] >= 0 && ph.first[2] >= 0 && ph.first[3] >= 0 && ph.first[4] >= 0 && ph.first[5] >= 0;
+    check(all && ph.ordered, "the stomp plays its parts in order: raise, hold, stomp, settle, recover");
+    check(spent(2, 3) >= 1 && za::abs(static_cast<float>(spent(2, 3)) - w.hold * fps) <= 1.5f && ph.holdMove < 0.5f,
+          "the knee holds raised for Hold Time (the foot still)");
+    check(za::abs(static_cast<float>(ph.count[1]) - w.raise * fps) <= 2.5f &&
+              za::abs(static_cast<float>(spent(3, 4)) - w.stomp * fps) <= 1.5f &&
+              za::abs(static_cast<float>(spent(4, 5)) - w.settle * fps) <= 1.5f &&
+              za::abs(static_cast<float>(ph.count[5]) - w.recover * fps) <= 2.5f,
+          "the raise, the stomp, the settle and the recovery take their tunables' times");
+    check(f.contact && f.sentFrame == f.contactFrame, "the game's stomp is sent on the foot's contact frame");
+    check(ph.damageFrame >= f.contactFrame && ph.damageFrame - f.contactFrame <= 2,
+          "the stomp's damage lands with the contact (not at the press)");
+    check(f.contact && f.tilt <= soleTilt,
+          "at the contact the sole lies flat on the ground (within 10 degrees of its normal)");
 }
 
 [[nodiscard]] bool stepTest(StompTest& t)
@@ -365,6 +489,10 @@ void finish()
             if (t.frames == 1)
             {
                 Cbuf_AddText("vr_stamina_set 1\n");
+                if (kind == Kind::Down && t.shots)
+                {
+                    Cbuf_AddText("vr_flat_orbit 90 80 6\n"); // (stomp2's strip: from his side)
+                }
             }
             if (!cl.onground || busy())
             {
@@ -397,6 +525,10 @@ void finish()
         {
             const StompReport& sr    = stompReport();
             const int          kicks = gameReport().kicks - t.kicksWas;
+            if (kind == Kind::Down)
+            {
+                samplePhases(t, sr.stomps != t.before.stomps);
+            }
             if (!busy() && (sr.stomps != t.before.stomps || kicks > 0))
             {
                 Result& r = t.results[t.kick];
@@ -413,6 +545,10 @@ void finish()
                 }
                 const edict_t* g = edictAt(t.grunt);
                 r.healthAfter    = g ? g->v.health : 0.f;
+                if (kind == Kind::Down && t.shots)
+                {
+                    Cbuf_AddText("vr_flat_orbit\n"); // (the side view off)
+                }
                 if (kind == Kind::Down && r.target != t.grunt)
                 {
                     r.target = -r.target; // (another body met: not the downed grunt)
@@ -443,8 +579,9 @@ void finish()
 
 void stompTest_f()
 {
-    stt    = StompTest{};
-    stt.on = true;
+    stt       = StompTest{};
+    stt.on    = true;
+    stt.shots = Cmd_Argc() > 1 && q_strcasecmp(Cmd_Argv(1), "shots") == 0;
     Con_Printf("flat_kick_stomp_test: started\n");
 }
 
