@@ -303,7 +303,7 @@ void item_artifact_empathy_shields (Ent self)
 /*QUAKED weapon_mjolnir (0 .5 .8) (-16 -16 0) (16 16 32)
 */
 // hip_items.qc:175
-void weapon_mjolnir ()
+void weapon_mjolnir (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_mjolnir);
@@ -313,36 +313,36 @@ void weapon_mjolnir ()
 	if (t0)
 	{
 		// weapon_superaxe(); // Dawn of the Machine's weapon_mjolnir is its Super Axe (vr_mg3_weapons.qc)
-		qc::weapon_superaxe(game::self ());
+		qc::weapon_superaxe(self);
 		// return;
 		return;
 	}
 	// impl_weapon_item("progs/g_hammer.mdl", WID_MJOLNIR);
-	qc::impl_weapon_item(game::self (), QSTRS(62116, "progs/g_hammer.mdl"), 3.0f);
+	qc::impl_weapon_item(self, QSTRS(62116, "progs/g_hammer.mdl"), 3.0f);
 	// }
 }
 
 /*QUAKED weapon_laser_gun (0 .5 .8) (-16 -16 0) (16 16 32)
 */
 // hip_items.qc:187
-void weapon_laser_gun ()
+void weapon_laser_gun (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_laser_gun);
 	// impl_weapon_item("progs/g_laserg.mdl", WID_LASER_CANNON);
-	qc::impl_weapon_item (game::self (), QSTRS(62117, "progs/g_laserg.mdl"), 12.0f);
+	qc::impl_weapon_item (self, QSTRS(62117, "progs/g_laserg.mdl"), 12.0f);
 	// }
 }
 
 /*QUAKED weapon_proximity_gun (0 .5 .8) (-16 -16 0) (16 16 32)
 */
 // hip_items.qc:194
-void weapon_proximity_gun ()
+void weapon_proximity_gun (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_proximity_gun);
 	// impl_weapon_item("progs/g_prox.mdl", WID_PROXIMITY_GUN);
-	qc::impl_weapon_item (game::self (), QSTRS(62118, "progs/g_prox.mdl"), 9.0f);
+	qc::impl_weapon_item (self, QSTRS(62118, "progs/g_prox.mdl"), 9.0f);
 	// }
 }
 
@@ -1597,19 +1597,19 @@ void item_artifact_empathy_shields ()
 void weapon_mjolnir ()
 {
 	float *const qg = qcvm->globals;
-	qc::weapon_mjolnir ();
+	qc::weapon_mjolnir (game::self ());
 	QCPP_DONEG();
 }
 void weapon_laser_gun ()
 {
 	float *const qg = qcvm->globals;
-	qc::weapon_laser_gun ();
+	qc::weapon_laser_gun (game::self ());
 	QCPP_DONEG();
 }
 void weapon_proximity_gun ()
 {
 	float *const qg = qcvm->globals;
-	qc::weapon_proximity_gun ();
+	qc::weapon_proximity_gun (game::self ());
 	QCPP_DONEG();
 }
 void spikemine_Home ()

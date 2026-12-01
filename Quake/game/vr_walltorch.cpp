@@ -7077,7 +7077,7 @@ float VR_WallTorch_Melee (float xHand)
 	if (first != 0.0f)
 	{
 		// VRMeleeHapticByHand(xHand);
-		qc::VRMeleeHapticByHand(xHand);
+		qc::VRMeleeHapticByHand(game::self (), xHand);
 		// vr_melee_blunt = TRUE; // a wooden knock (VR_Melee_HitSound's); on an explosive box a metal one
 		G->vr_melee_blunt = G->TRUE_;
 		// VR_SoundVaried(self, VRGetGunChannel(xHand), VR_Melee_HitSoundOn(trace_ent, "fisthit.wav", FALSE), 1.0, ATTN_NORM);

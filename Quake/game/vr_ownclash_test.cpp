@@ -309,7 +309,7 @@ void VR_Clash_E2EPlace (float xAcross)
 }
 
 // vr_ownclash_test.qc:171
-float VR_Clash_E2EGap ()
+float VR_Clash_E2EGap (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Clash_E2EGap);
@@ -320,9 +320,9 @@ float VR_Clash_E2EGap ()
 	float t0, t1, t4;
 	int b0, b1;
 	// entity b0 = VR_Blow(cVR_MainHand);
-	b0 = qc::VR_Blow(game::self (), G->TRUE_).ofs ();
+	b0 = qc::VR_Blow(self, G->TRUE_).ofs ();
 	// entity b1 = VR_Blow(cVR_OffHand);
-	b1 = qc::VR_Blow(game::self (), G->cVR_OffHand).ofs ();
+	b1 = qc::VR_Blow(self, G->cVR_OffHand).ofs ();
 	// return VR_AG_SegDist(b0.mh_cp[0], b0.mh_cp[b0.mh_n - 1], b1.mh_cp[0], b1.mh_cp[b1.mh_n - 1]);
 	t0 = (E(b0)->mh_n - 1.0f) * 3.0f;
 	t1 = (qc::ArrayGet_mh_cp(t0), F(OFS_RETURN));
@@ -393,8 +393,8 @@ void VR_Clash_E2EFrame (Ent self)
 		// "two swords held");
 		qc::VR_Test_Check(float(t4 && t5), QSTRS(73149, "two swords held"));
 		// VR_Test_Check(VR_Clash_E2EGap() > 4, sprintf("the blades apart before the swing (%.1f units)", VR_Clash_E2EGap()));
-		t4 = qc::VR_Clash_E2EGap() > 4.0f;
-		F(OFS_RETURN) = qc::VR_Clash_E2EGap();
+		t4 = qc::VR_Clash_E2EGap(game::self ()) > 4.0f;
+		F(OFS_RETURN) = qc::VR_Clash_E2EGap(game::self ());
 		bi::sprintf (QSTRS(73150, "the blades apart before the swing (%.1f units)"), F(OFS_RETURN));
 		qc::VR_Test_Check(t4, Str (QI(F(OFS_RETURN))));
 		// vr_clash_e2e = vr_clash_e2e + 1;
@@ -446,7 +446,7 @@ void VR_Clash_E2EFrame (Ent self)
 		// VR_Test_Check(vr_clash_slow > vr_clash_e2e_slow, sprintf("... its meeting counted as too slow (the blades %.1f "
 		t4 = G->vr_clash_slow > G->vr_clash_e2e_slow;
 		// "units apart now)", VR_Clash_E2EGap()));
-		F(OFS_RETURN) = qc::VR_Clash_E2EGap();
+		F(OFS_RETURN) = qc::VR_Clash_E2EGap(game::self ());
 		bi::sprintf (QSTRS(73153, "... its meeting counted as too slow (the blades %.1f units a..."), F(OFS_RETURN));
 		qc::VR_Test_Check(t4, Str (QI(F(OFS_RETURN))));
 		// vr_clash_e2e = 3;
@@ -577,7 +577,7 @@ void VR_Clash_E2EPlace ()
 void VR_Clash_E2EGap ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Clash_E2EGap ();
+	F(OFS_RETURN) = qc::VR_Clash_E2EGap (game::self ());
 }
 void VR_Clash_E2EFrame ()
 {

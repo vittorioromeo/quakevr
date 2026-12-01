@@ -59,7 +59,7 @@ void VR_Run_NewParms ()
 		return;
 	}
 	// VR_RunStartWeapon_NewParms();
-	qc::VR_RunStartWeapon_NewParms();
+	qc::VR_RunStartWeapon_NewParms(game::self ());
 	// };
 }
 
@@ -96,12 +96,12 @@ float VR_Run_RefusesEnt (Ent e)
 }
 
 // vr_run.qc:45
-void VR_Run_ItemSpawned ()
+void VR_Run_ItemSpawned (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Run_ItemSpawned);
 	// VR_RunPickups_ItemSpawned();
-	qc::VR_RunPickups_ItemSpawned (game::self ());
+	qc::VR_RunPickups_ItemSpawned (self);
 	// };
 }
 
@@ -439,7 +439,7 @@ void VR_Run_RefusesEnt ()
 void VR_Run_ItemSpawned ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Run_ItemSpawned ();
+	qc::VR_Run_ItemSpawned (game::self ());
 	QCPP_DONEG();
 }
 void VR_Run_MapSpawned ()

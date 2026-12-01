@@ -99,7 +99,7 @@ float CU_Damage (Ent targ, Ent inflictor, Ent attacker, float damage)
 }
 
 // vr_copper_bridge.qc:46
-void CU_WorldSpawn ()
+void CU_WorldSpawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::CU_WorldSpawn);
@@ -112,7 +112,7 @@ void CU_WorldSpawn ()
 		return;
 	}
 	// cu_worldspawn(); // (self is the world)
-	qc::cu_worldspawn(game::self ());
+	qc::cu_worldspawn(self);
 	// };
 }
 
@@ -299,7 +299,7 @@ void CU_Damage ()
 void CU_WorldSpawn ()
 {
 	float *const qg = qcvm->globals;
-	qc::CU_WorldSpawn ();
+	qc::CU_WorldSpawn (game::self ());
 	QCPP_DONEG();
 }
 void CU_Frame ()

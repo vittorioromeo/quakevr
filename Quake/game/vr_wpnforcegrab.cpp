@@ -857,7 +857,7 @@ float VR_Forcegrab_FlatDropHand (float xHand)
 		// float flags = VRGetEntWeaponFlags(self, xHand);
 		flags = (self->weaponflags * (xHand != G->cVR_OffHand)) + (self->weaponflags2 * (xHand == G->cVR_OffHand));
 		// DropWeaponInHand(self, xHand, wid, flags);
-		qc::DropWeaponInHand(G->self, xHand, wid, flags);
+		qc::DropWeaponInHand(self, G->self, xHand, wid, flags);
 		// VRHandStopFiring(self, xHand);
 		qc::VRHandStopFiring(G->self, xHand);
 		// dprint(sprintf("flat drop: weapon %g out of hand %g\n", wid, xHand));
@@ -1770,14 +1770,14 @@ void VR_Forcegrab_HandFrame (Ent self, float xHand)
 }
 
 // vr_wpnforcegrab.qc:937
-void W_Frame_Forcegrab ()
+void W_Frame_Forcegrab (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::W_Frame_Forcegrab);
 	// VR_Forcegrab_HandFrame(cVR_MainHand);
-	qc::VR_Forcegrab_HandFrame (game::self (), G->TRUE_);
+	qc::VR_Forcegrab_HandFrame (self, G->TRUE_);
 	// VR_Forcegrab_HandFrame(cVR_OffHand);
-	qc::VR_Forcegrab_HandFrame (game::self (), G->cVR_OffHand);
+	qc::VR_Forcegrab_HandFrame (self, G->cVR_OffHand);
 	// }
 }
 } // namespace qc
@@ -1954,7 +1954,7 @@ void VR_Forcegrab_HandFrame ()
 void W_Frame_Forcegrab ()
 {
 	float *const qg = qcvm->globals;
-	qc::W_Frame_Forcegrab ();
+	qc::W_Frame_Forcegrab (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

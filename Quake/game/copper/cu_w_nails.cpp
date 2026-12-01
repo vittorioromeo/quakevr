@@ -124,7 +124,7 @@ void cu_W_FireNailgun (Ent self)
 	}
 	cu_org = qc::cu_W_SpikeOrigin(self, cu_offset);
 	// cu_launch_nail(cu_org, cu_dir * 1996);
-	qc::cu_launch_nail(cu_org, cu_dir * 1996.0f);
+	qc::cu_launch_nail(game::self (), cu_org, cu_dir * 1996.0f);
 	// self.cu_attack_finished += 0.09;
 	self.set (&qfields::cu_attack_finished, self->cu_attack_finished + 0.0900000036f);
 	// }
@@ -191,12 +191,12 @@ void cu_W_FirePerforator (Ent self)
 	v0 = qc::cu_W_SpikeOrigin(self, cu_offset);
 	v1 = qc::cu_W_SpikeDir(G->v_forward, 2.0f);
 	t0 = qbi::random() * 30.0f;
-	cu_spike1 = qc::cu_launch_nail(v0, v1 * (940.0f + t0)).ofs ();
+	cu_spike1 = qc::cu_launch_nail(game::self (), v0, v1 * (940.0f + t0)).ofs ();
 	// cu_spike2 = cu_launch_nail(cu_W_SpikeOrigin(-cu_offset), cu_W_SpikeDir(v_forward, 2) * (1020 + random()*30));
 	v0 = qc::cu_W_SpikeOrigin(self, glm::vec3(0.0f, 0.0f, 0.0f) - cu_offset);
 	v1 = qc::cu_W_SpikeDir(G->v_forward, 2.0f);
 	t0 = qbi::random() * 30.0f;
-	cu_spike2 = qc::cu_launch_nail(v0, v1 * (1020.0f + t0)).ofs ();
+	cu_spike2 = qc::cu_launch_nail(game::self (), v0, v1 * (1020.0f + t0)).ofs ();
 	// cu_spike1.think = cu_spike_unfatten;
 	Ent (cu_spike1).set (&qfields::think, G->cu_spike_unfatten);
 	// cu_spike2.think = cu_spike_unfatten;
@@ -232,7 +232,7 @@ void cu_W_FireSpikes (Ent self)
 	if (self->ammo_nails < 1.0f || (self->ammo_nails < 2.0f && !(float)((int)self->items & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)))
 	{
 		// cu_W_SelectBestWeapon();
-		qc::cu_W_SelectBestWeapon();
+		qc::cu_W_SelectBestWeapon(game::self ());
 		// return;
 		return;
 	}

@@ -291,12 +291,12 @@ float VR_AD_StealthSee (Ent client)
 }
 
 // vr_ad_stealth.qc:109
-void VR_AD_StealthHostile ()
+void VR_AD_StealthHostile (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_StealthHostile);
 	// VR_Stealth_Hostile();
-	qc::VR_Stealth_Hostile (game::self ());
+	qc::VR_Stealth_Hostile (self);
 	// };
 }
 
@@ -415,7 +415,7 @@ void VR_AD_StealthSee ()
 void VR_AD_StealthHostile ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_AD_StealthHostile ();
+	qc::VR_AD_StealthHostile (game::self ());
 	QCPP_DONEG();
 }
 void VR_AD_StealthStand ()

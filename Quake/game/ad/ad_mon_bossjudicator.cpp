@@ -2087,13 +2087,13 @@ s611635:
 }
 
 // ad/ad_mon_bossjudicator.qc:1204
-void ad_judge_jump1 ()
+void ad_judge_jump1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_judge_jump1);
 	// void() ad_judge_jump1 = [ $jump1, ad_judge_jump2 ] {ad_ai_face();};
 	QCPP_STATE(96.0f, G->ad_judge_jump2);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_bossjudicator.qc:1205
@@ -2186,13 +2186,13 @@ void ad_judge_jump5 (Ent self)
 }
 
 // ad/ad_mon_bossjudicator.qc:1237
-void ad_judge_jump6 ()
+void ad_judge_jump6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_judge_jump6);
 	// void() ad_judge_jump6 = [ $jump6, ad_judge_jump7 ] {ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(101.0f, G->ad_judge_jump7);
-	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
+	qc::ad_monster_footstep (self, G->cVR_OffHand);
 }
 
 // ad/ad_mon_bossjudicator.qc:1238
@@ -2563,7 +2563,7 @@ void ad_judge_finishsword ()
 	// else if (self.state == ad_JUDGE_JUMP) ad_judge_jump1();
 	if (E(G->self)->state == G->IID_ROCKETS_)
 	{
-		qc::ad_judge_jump1();
+		qc::ad_judge_jump1(game::self ());
 		// };
 		return;
 	}
@@ -3434,23 +3434,23 @@ void ad_judge_dieA8 ()
 }
 
 // ad/ad_mon_bossjudicator.qc:1816
-void ad_judge_dieA9 ()
+void ad_judge_dieA9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_judge_dieA9);
 	// void() ad_judge_dieA9 =[ $deathA9, ad_judge_dieA10 ] {ad_monster_death_postcheck();};
 	QCPP_STATE(120.0f, G->ad_judge_dieA10);
-	qc::ad_monster_death_postcheck (game::self ());
+	qc::ad_monster_death_postcheck (self);
 }
 
 // ad/ad_mon_bossjudicator.qc:1817
-void ad_judge_dieA10 ()
+void ad_judge_dieA10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_judge_dieA10);
 	// void() ad_judge_dieA10 =[ $deathA10, ad_judge_dieA10 ] {ad_monster_deadbody_check();};
 	QCPP_STATE(121.0f, G->ad_judge_dieA10);
-	qc::ad_monster_deadbody_check (game::self ());
+	qc::ad_monster_deadbody_check (self);
 }
 
 // ad/ad_mon_bossjudicator.qc:1820
@@ -3522,23 +3522,23 @@ void ad_judge_dieB7 (Ent self)
 }
 
 // ad/ad_mon_bossjudicator.qc:1828
-void ad_judge_dieB8 ()
+void ad_judge_dieB8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_judge_dieB8);
 	// void() ad_judge_dieB8 =[ $deathB8, ad_judge_dieB9 ] {ad_monster_death_postcheck();};
 	QCPP_STATE(110.0f, G->ad_judge_dieB9);
-	qc::ad_monster_death_postcheck (game::self ());
+	qc::ad_monster_death_postcheck (self);
 }
 
 // ad/ad_mon_bossjudicator.qc:1829
-void ad_judge_dieB9 ()
+void ad_judge_dieB9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_judge_dieB9);
 	// void() ad_judge_dieB9 =[ $deathB9, ad_judge_dieB9 ] {ad_monster_deadbody_check();};
 	QCPP_STATE(111.0f, G->ad_judge_dieB9);
-	qc::ad_monster_deadbody_check (game::self ());
+	qc::ad_monster_deadbody_check (self);
 }
 
 // ad/ad_mon_bossjudicator.qc:1833
@@ -4573,7 +4573,7 @@ void ad_judge_JumpTouch ()
 void ad_judge_jump1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_judge_jump1 ();
+	qc::ad_judge_jump1 (game::self ());
 	QCPP_DONEG();
 }
 void ad_judge_jump2 ()
@@ -4603,7 +4603,7 @@ void ad_judge_jump5 ()
 void ad_judge_jump6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_judge_jump6 ();
+	qc::ad_judge_jump6 (game::self ());
 	QCPP_DONEG();
 }
 void ad_judge_jump7 ()
@@ -4783,13 +4783,13 @@ void ad_judge_dieA8 ()
 void ad_judge_dieA9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_judge_dieA9 ();
+	qc::ad_judge_dieA9 (game::self ());
 	QCPP_DONEG();
 }
 void ad_judge_dieA10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_judge_dieA10 ();
+	qc::ad_judge_dieA10 (game::self ());
 	QCPP_DONEG();
 }
 void ad_judge_dieB1 ()
@@ -4837,13 +4837,13 @@ void ad_judge_dieB7 ()
 void ad_judge_dieB8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_judge_dieB8 ();
+	qc::ad_judge_dieB8 (game::self ());
 	QCPP_DONEG();
 }
 void ad_judge_dieB9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_judge_dieB9 ();
+	qc::ad_judge_dieB9 (game::self ());
 	QCPP_DONEG();
 }
 void ad_judge_die ()

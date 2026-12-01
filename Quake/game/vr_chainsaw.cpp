@@ -187,16 +187,16 @@ void VR_Saw_Silence (Ent self, float xHand)
 }
 
 // vr_chainsaw.qc:142
-void VR_Chainsaw_Silence ()
+void VR_Chainsaw_Silence (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Chainsaw_Silence);
 	// VR_Saw_SoundsLive();
 	qc::VR_Saw_SoundsLive ();
 	// VR_Saw_Silence(cVR_MainHand);
-	qc::VR_Saw_Silence (game::self (), G->TRUE_);
+	qc::VR_Saw_Silence (self, G->TRUE_);
 	// VR_Saw_Silence(cVR_OffHand);
-	qc::VR_Saw_Silence (game::self (), G->cVR_OffHand);
+	qc::VR_Saw_Silence (self, G->cVR_OffHand);
 	// };
 }
 
@@ -1530,7 +1530,7 @@ void VR_Chainsaw_DropAll (Ent self)
 		{
 			// DropWeaponInHand(self, hand, VRGetWeapon(hand), VRGetWeaponFlags(hand));
 			t12 = (self->weapon * (hand != G->cVR_OffHand)) + (self->weapon2 * (hand == G->cVR_OffHand));
-			qc::DropWeaponInHand(self, hand, t12, (self->weaponflags * (hand != G->cVR_OffHand)) + (self->weaponflags2 * (hand == G->cVR_OffHand)));
+			qc::DropWeaponInHand(game::self (), self, hand, t12, (self->weaponflags * (hand != G->cVR_OffHand)) + (self->weaponflags2 * (hand == G->cVR_OffHand)));
 			// VR_Saw_Silence(hand); // (the hand's loop: the prop plays its own)
 			qc::VR_Saw_Silence(self, hand);
 		}
@@ -1675,7 +1675,7 @@ void VR_Saw_Silence ()
 void VR_Chainsaw_Silence ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Chainsaw_Silence ();
+	qc::VR_Chainsaw_Silence (game::self ());
 	QCPP_DONEG();
 }
 void VR_Saw_Debug ()

@@ -163,7 +163,7 @@ void ad_item_progspawn_off (Ent ad_targ)
 	if (QF(t0) && E(ad_targ)->ad_part_emitter.bits ())
 	{
 		// ad_misc_particle_off(ad_targ.ad_part_emitter);
-		qc::ad_misc_particle_off(E(ad_targ)->ad_part_emitter);
+		qc::ad_misc_particle_off(game::self (), E(ad_targ)->ad_part_emitter);
 	}
 	// };
 }
@@ -221,13 +221,13 @@ void ad_item_progspawn_on (Ent ad_targ, Ent ad_spnlist)
 		if (QF(t0) && E(ad_targ)->ad_part_emitter.bits ())
 		{
 			// ad_misc_particle_off(ad_targ.ad_part_emitter);
-			qc::ad_misc_particle_off(E(ad_targ)->ad_part_emitter);
+			qc::ad_misc_particle_off(game::self (), E(ad_targ)->ad_part_emitter);
 			// else if (ad_targ.ad_part_active < 1 && ad_targ.ad_part_emitter)
 		}
 		else if ((E(ad_targ)->ad_part_active < 1.0f) && E(ad_targ)->ad_part_emitter.bits ())
 		{
 			// ad_misc_particle_off(ad_targ.ad_part_emitter);
-			qc::ad_misc_particle_off(E(ad_targ)->ad_part_emitter);
+			qc::ad_misc_particle_off(game::self (), E(ad_targ)->ad_part_emitter);
 			// else if (ad_targ.ad_part_active > 0) {
 		}
 		else if (E(ad_targ)->ad_part_active > 0.0f)

@@ -198,7 +198,7 @@ void VR_WeaponInst_Test ()
 			return;
 		}
 		// VRHolsterHandWeapon(self, cVR_MainHand, slot);
-		qc::VRHolsterHandWeapon(G->self, G->TRUE_, slot);
+		qc::VRHolsterHandWeapon(game::self (), G->self, G->TRUE_, slot);
 		// else if(step == 2)
 	}
 	else if (step == 2.0f)
@@ -217,7 +217,7 @@ void VR_WeaponInst_Test ()
 			return;
 		}
 		// VRDrawHolsterWeapon(self, cVR_MainHand, slot);
-		qc::VRDrawHolsterWeapon(G->self, G->TRUE_, slot);
+		qc::VRDrawHolsterWeapon(game::self (), G->self, G->TRUE_, slot);
 		// else if(step == 3 || step == 9)
 	}
 	else if ((step == 3.0f) || (step == 9.0f))
@@ -234,7 +234,7 @@ void VR_WeaponInst_Test ()
 		hand = ternary;
 		// DropWeaponInHand(self, hand, VRGetEntWeapon(self, hand), VRGetEntWeaponFlags(self, hand));
 		t9 = (E(G->self)->weapon * (hand != G->cVR_OffHand)) + (E(G->self)->weapon2 * (hand == G->cVR_OffHand));
-		qc::DropWeaponInHand(G->self, hand, t9, (E(G->self)->weaponflags * (hand != G->cVR_OffHand)) + (E(G->self)->weaponflags2 * (hand == G->cVR_OffHand)));
+		qc::DropWeaponInHand(game::self (), G->self, hand, t9, (E(G->self)->weaponflags * (hand != G->cVR_OffHand)) + (E(G->self)->weaponflags2 * (hand == G->cVR_OffHand)));
 		// else if(step == 4)
 	}
 	else if (step == 4.0f)
@@ -297,7 +297,7 @@ void VR_WeaponInst_Test ()
 		// if(step == 5) VRHandOffWeapon(self, cVR_MainHand);
 		if (step == 5.0f)
 		{
-			qc::VRHandOffWeapon(G->self, G->TRUE_);
+			qc::VRHandOffWeapon(game::self (), G->self, G->TRUE_);
 			// else          VRSwitchWeaponHands(self, cVR_MainHand);
 		}
 		else
@@ -326,7 +326,7 @@ void VR_WeaponInst_Test ()
 		// if(step == 6) VRTakeCarriedWeapon(self, cVR_MainHand);
 		if (step == 6.0f)
 		{
-			qc::VRTakeCarriedWeapon(G->self, G->TRUE_);
+			qc::VRTakeCarriedWeapon(game::self (), G->self, G->TRUE_);
 			// else          VRSwitchWeaponHands(self, cVR_OffHand);
 		}
 		else

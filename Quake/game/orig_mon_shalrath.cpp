@@ -381,93 +381,93 @@ void shal_attack1 (Ent self)
 }
 
 // orig_mon_shalrath.qc:67
-void shal_attack2 ()
+void shal_attack2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::shal_attack2);
 	// void() shal_attack2     =[      $attack2,       shal_attack3    ] {ai_face();};
 	QCPP_STATE(1.0f, G->shal_attack3);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // orig_mon_shalrath.qc:68
-void shal_attack3 ()
+void shal_attack3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::shal_attack3);
 	// void() shal_attack3     =[      $attack3,       shal_attack4    ] {ai_face();};
 	QCPP_STATE(2.0f, G->shal_attack4);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // orig_mon_shalrath.qc:69
-void shal_attack4 ()
+void shal_attack4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::shal_attack4);
 	// void() shal_attack4     =[      $attack4,       shal_attack5    ] {ai_face();};
 	QCPP_STATE(3.0f, G->shal_attack5);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // orig_mon_shalrath.qc:70
-void shal_attack5 ()
+void shal_attack5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::shal_attack5);
 	// void() shal_attack5     =[      $attack5,       shal_attack6    ] {ai_face();};
 	QCPP_STATE(4.0f, G->shal_attack6);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // orig_mon_shalrath.qc:71
-void shal_attack6 ()
+void shal_attack6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::shal_attack6);
 	// void() shal_attack6     =[      $attack6,       shal_attack7    ] {ai_face();};
 	QCPP_STATE(5.0f, G->shal_attack7);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // orig_mon_shalrath.qc:72
-void shal_attack7 ()
+void shal_attack7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::shal_attack7);
 	// void() shal_attack7     =[      $attack7,       shal_attack8    ] {ai_face();};
 	QCPP_STATE(6.0f, G->shal_attack8);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // orig_mon_shalrath.qc:73
-void shal_attack8 ()
+void shal_attack8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::shal_attack8);
 	// void() shal_attack8     =[      $attack8,       shal_attack9    ] {ai_face();};
 	QCPP_STATE(7.0f, G->shal_attack9);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // orig_mon_shalrath.qc:74
-void shal_attack9 ()
+void shal_attack9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::shal_attack9);
 	// void() shal_attack9     =[      $attack9,       shal_attack10   ] {ShalMissile();};
 	QCPP_STATE(8.0f, G->shal_attack10);
-	qc::ShalMissile (game::self ());
+	qc::ShalMissile (self);
 }
 
 // orig_mon_shalrath.qc:75
-void shal_attack10 ()
+void shal_attack10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::shal_attack10);
 	// void() shal_attack10    =[      $attack10,      shal_attack11   ] {ai_face();};
 	QCPP_STATE(9.0f, G->shal_attack11);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // orig_mon_shalrath.qc:76
@@ -494,33 +494,33 @@ void shal_shove1 (Ent self)
 }
 
 // orig_mon_shalrath.qc:85
-void shal_shove2 ()
+void shal_shove2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::shal_shove2);
 	// void() shal_shove2      =[      $shove2,        shal_shove3     ] {ai_face();};
 	QCPP_STATE(37.0f, G->shal_shove3);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // orig_mon_shalrath.qc:86
-void shal_shove3 ()
+void shal_shove3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::shal_shove3);
 	// void() shal_shove3      =[      $shove3,        shal_shove4     ] {ai_face();};
 	QCPP_STATE(38.0f, G->shal_shove4);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // orig_mon_shalrath.qc:87
-void shal_shove4 ()
+void shal_shove4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::shal_shove4);
 	// void() shal_shove4      =[      $shove4,        shal_shove5     ] {ai_face();};
 	QCPP_STATE(39.0f, G->shal_shove5);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // orig_mon_shalrath.qc:88
@@ -1121,55 +1121,55 @@ void shal_attack1 ()
 void shal_attack2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::shal_attack2 ();
+	qc::shal_attack2 (game::self ());
 	QCPP_DONEG();
 }
 void shal_attack3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::shal_attack3 ();
+	qc::shal_attack3 (game::self ());
 	QCPP_DONEG();
 }
 void shal_attack4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::shal_attack4 ();
+	qc::shal_attack4 (game::self ());
 	QCPP_DONEG();
 }
 void shal_attack5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::shal_attack5 ();
+	qc::shal_attack5 (game::self ());
 	QCPP_DONEG();
 }
 void shal_attack6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::shal_attack6 ();
+	qc::shal_attack6 (game::self ());
 	QCPP_DONEG();
 }
 void shal_attack7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::shal_attack7 ();
+	qc::shal_attack7 (game::self ());
 	QCPP_DONEG();
 }
 void shal_attack8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::shal_attack8 ();
+	qc::shal_attack8 (game::self ());
 	QCPP_DONEG();
 }
 void shal_attack9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::shal_attack9 ();
+	qc::shal_attack9 (game::self ());
 	QCPP_DONEG();
 }
 void shal_attack10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::shal_attack10 ();
+	qc::shal_attack10 (game::self ());
 	QCPP_DONEG();
 }
 void shal_attack11 ()
@@ -1187,19 +1187,19 @@ void shal_shove1 ()
 void shal_shove2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::shal_shove2 ();
+	qc::shal_shove2 (game::self ());
 	QCPP_DONEG();
 }
 void shal_shove3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::shal_shove3 ();
+	qc::shal_shove3 (game::self ());
 	QCPP_DONEG();
 }
 void shal_shove4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::shal_shove4 ();
+	qc::shal_shove4 (game::self ());
 	QCPP_DONEG();
 }
 void shal_shove5 ()

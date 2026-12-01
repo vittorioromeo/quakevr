@@ -61,7 +61,7 @@ float point_visible (Ent self, glm::vec3 spot1, glm::vec3 spot2)
 }
 
 // honey_ai.qc:39
-float bbox_visible (Ent client, glm::vec3 spot2)
+float bbox_visible (Ent self, Ent client, glm::vec3 spot2)
 {
 	const FnFrame frame (fnum::bbox_visible);
 	float res, bbox_scale;
@@ -77,7 +77,7 @@ float bbox_visible (Ent client, glm::vec3 spot2)
 	// bboxspot_z = spot1_z;
 	bboxspot.z = spot1.z;
 	// res = point_visible(bboxspot, spot2);
-	res = qc::point_visible(game::self (), bboxspot, spot2);
+	res = qc::point_visible(self, bboxspot, spot2);
 	// if(res) return res;
 	if (res != 0.0f)
 	{
@@ -90,7 +90,7 @@ float bbox_visible (Ent client, glm::vec3 spot2)
 	// bboxspot_z = spot1_z;
 	bboxspot.z = spot1.z;
 	// res = point_visible(bboxspot, spot2);
-	res = qc::point_visible(game::self (), bboxspot, spot2);
+	res = qc::point_visible(self, bboxspot, spot2);
 	// if(res) return res;
 	if (res != 0.0f)
 	{
@@ -103,7 +103,7 @@ float bbox_visible (Ent client, glm::vec3 spot2)
 	// bboxspot_z = spot1_z;
 	bboxspot.z = spot1.z;
 	// res = point_visible(bboxspot, spot2);
-	res = qc::point_visible(game::self (), bboxspot, spot2);
+	res = qc::point_visible(self, bboxspot, spot2);
 	// if(res) return res;
 	if (res != 0.0f)
 	{
@@ -116,7 +116,7 @@ float bbox_visible (Ent client, glm::vec3 spot2)
 	// bboxspot_z = spot1_z;
 	bboxspot.z = spot1.z;
 	// res = point_visible(bboxspot, spot2);
-	res = qc::point_visible(game::self (), bboxspot, spot2);
+	res = qc::point_visible(self, bboxspot, spot2);
 	// if(res) return res;
 	if (res != 0.0f)
 	{
@@ -168,7 +168,7 @@ float canSee (Ent src, Ent targ)
 	if (t0)
 	{
 		// if(bbox_visible(targ, src.origin + src.view_ofs))
-		t0 = qc::bbox_visible(targ, E(src)->origin + E(src)->view_ofs) != 0.0f;
+		t0 = qc::bbox_visible(game::self (), targ, E(src)->origin + E(src)->view_ofs) != 0.0f;
 		if (t0)
 		{
 			// res = TRUE;
@@ -193,7 +193,7 @@ void point_visible ()
 void bbox_visible ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::bbox_visible (Ent (I(OFS_PARM0)), QV(OFS_PARM1));
+	F(OFS_RETURN) = qc::bbox_visible (game::self (), Ent (I(OFS_PARM0)), QV(OFS_PARM1));
 }
 void infront_v ()
 {

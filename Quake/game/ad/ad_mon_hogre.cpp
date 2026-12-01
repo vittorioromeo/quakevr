@@ -645,44 +645,44 @@ void ad_hogre_run8 ()
 }
 
 // ad/ad_mon_hogre.qc:136
-void ad_hogre_swing1 ()
+void ad_hogre_swing1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_swing1);
 	// void() ad_hogre_swing1 =[ $swing1, ad_hogre_swing2 ] {ad_ai_charge(10);ad_hogre_sound(2);};
 	QCPP_STATE(40.0f, G->ad_hogre_swing2);
-	qc::ad_ai_charge (game::self (), 10.0f);
-	qc::ad_hogre_sound (game::self (), 2.0f);
+	qc::ad_ai_charge (self, 10.0f);
+	qc::ad_hogre_sound (self, 2.0f);
 }
 
 // ad/ad_mon_hogre.qc:137
-void ad_hogre_swing2 ()
+void ad_hogre_swing2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_swing2);
 	// void() ad_hogre_swing2 =[ $swing2, ad_hogre_swing3 ] {ad_ai_charge(10);};
 	QCPP_STATE(41.0f, G->ad_hogre_swing3);
-	qc::ad_ai_charge (game::self (), 10.0f);
+	qc::ad_ai_charge (self, 10.0f);
 }
 
 // ad/ad_mon_hogre.qc:138
-void ad_hogre_swing3 ()
+void ad_hogre_swing3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_swing3);
 	// void() ad_hogre_swing3 =[ $swing3, ad_hogre_swing4 ] {ad_ai_charge(6);};
 	QCPP_STATE(42.0f, G->ad_hogre_swing4);
-	qc::ad_ai_charge (game::self (), 6.0f);
+	qc::ad_ai_charge (self, 6.0f);
 }
 
 // ad/ad_mon_hogre.qc:139
-void ad_hogre_swing4 ()
+void ad_hogre_swing4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_swing4);
 	// void() ad_hogre_swing4 =[ $swing4, ad_hogre_swing5 ] {ad_ai_charge(6);};
 	QCPP_STATE(43.0f, G->ad_hogre_swing5);
-	qc::ad_ai_charge (game::self (), 6.0f);
+	qc::ad_ai_charge (self, 6.0f);
 }
 
 // ad/ad_mon_hogre.qc:140
@@ -799,85 +799,85 @@ void ad_hogre_swing11 ()
 }
 
 // ad/ad_mon_hogre.qc:147
-void ad_hogre_swing12 ()
+void ad_hogre_swing12 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_swing12);
 	// void() ad_hogre_swing12=[ $swing12, ad_hogre_swing13 ] {ad_ai_face();};
 	QCPP_STATE(51.0f, G->ad_hogre_swing13);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_hogre.qc:148
-void ad_hogre_swing13 ()
+void ad_hogre_swing13 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_swing13);
 	// void() ad_hogre_swing13=[ $swing13, ad_hogre_swing14 ] {ad_ai_face();};
 	QCPP_STATE(52.0f, G->ad_hogre_swing14);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_hogre.qc:149
-void ad_hogre_swing14 ()
+void ad_hogre_swing14 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_swing14);
 	// void() ad_hogre_swing14=[ $swing14, ad_hogre_run1 ] {ad_ai_face();};
 	QCPP_STATE(53.0f, G->ad_hogre_run1);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_hogre.qc:152
-void ad_hogre_smash1 ()
+void ad_hogre_smash1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_smash1);
 	// void() ad_hogre_smash1 =[ $smash1, ad_hogre_smash2 ] {ad_ai_charge(9);ad_hogre_sound(2);};
 	QCPP_STATE(54.0f, G->ad_hogre_smash2);
-	qc::ad_ai_charge (game::self (), 9.0f);
-	qc::ad_hogre_sound (game::self (), 2.0f);
+	qc::ad_ai_charge (self, 9.0f);
+	qc::ad_hogre_sound (self, 2.0f);
 }
 
 // ad/ad_mon_hogre.qc:153
-void ad_hogre_smash2 ()
+void ad_hogre_smash2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_smash2);
 	// void() ad_hogre_smash2 =[ $smash2, ad_hogre_smash3 ] {ad_ai_charge(9);};
 	QCPP_STATE(55.0f, G->ad_hogre_smash3);
-	qc::ad_ai_charge (game::self (), 9.0f);
+	qc::ad_ai_charge (self, 9.0f);
 }
 
 // ad/ad_mon_hogre.qc:154
-void ad_hogre_smash3 ()
+void ad_hogre_smash3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_smash3);
 	// void() ad_hogre_smash3 =[ $smash3, ad_hogre_smash4 ] {ad_monster_footstep(ad_FALSE); ad_ai_charge(9);};
 	QCPP_STATE(56.0f, G->ad_hogre_smash4);
-	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
-	qc::ad_ai_charge (game::self (), 9.0f);
+	qc::ad_monster_footstep (self, G->cVR_OffHand);
+	qc::ad_ai_charge (self, 9.0f);
 }
 
 // ad/ad_mon_hogre.qc:155
-void ad_hogre_smash4 ()
+void ad_hogre_smash4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_smash4);
 	// void() ad_hogre_smash4 =[ $smash4, ad_hogre_smash5 ] {ad_ai_charge(12);};
 	QCPP_STATE(57.0f, G->ad_hogre_smash5);
-	qc::ad_ai_charge (game::self (), 12.0f);
+	qc::ad_ai_charge (self, 12.0f);
 }
 
 // ad/ad_mon_hogre.qc:156
-void ad_hogre_smash5 ()
+void ad_hogre_smash5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_smash5);
 	// void() ad_hogre_smash5 =[ $smash5, ad_hogre_smash6 ] {ad_ai_charge(12);};
 	QCPP_STATE(58.0f, G->ad_hogre_smash6);
-	qc::ad_ai_charge (game::self (), 12.0f);
+	qc::ad_ai_charge (self, 12.0f);
 }
 
 // ad/ad_mon_hogre.qc:157
@@ -1003,85 +1003,85 @@ void ad_hogre_smash11 ()
 }
 
 // ad/ad_mon_hogre.qc:164
-void ad_hogre_smash12 ()
+void ad_hogre_smash12 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_smash12);
 	// void() ad_hogre_smash12=[ $smash12, ad_hogre_smash13 ] {ad_ai_face();};
 	QCPP_STATE(65.0f, G->ad_hogre_smash13);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_hogre.qc:165
-void ad_hogre_smash13 ()
+void ad_hogre_smash13 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_smash13);
 	// void() ad_hogre_smash13=[ $smash13, ad_hogre_smash14 ] {ad_ai_face();};
 	QCPP_STATE(66.0f, G->ad_hogre_smash14);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_hogre.qc:166
-void ad_hogre_smash14 ()
+void ad_hogre_smash14 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_smash14);
 	// void() ad_hogre_smash14=[ $smash14, ad_hogre_run1 ] {ad_ai_face();};
 	QCPP_STATE(67.0f, G->ad_hogre_run1);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_hogre.qc:169
-void ad_hogre_thrust1 ()
+void ad_hogre_thrust1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_thrust1);
 	// void() ad_hogre_thrust1 =[ $thrust1, ad_hogre_thrust2 ] {ad_ai_charge(12);ad_hogre_sound(2);};
 	QCPP_STATE(68.0f, G->ad_hogre_thrust2);
-	qc::ad_ai_charge (game::self (), 12.0f);
-	qc::ad_hogre_sound (game::self (), 2.0f);
+	qc::ad_ai_charge (self, 12.0f);
+	qc::ad_hogre_sound (self, 2.0f);
 }
 
 // ad/ad_mon_hogre.qc:170
-void ad_hogre_thrust2 ()
+void ad_hogre_thrust2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_thrust2);
 	// void() ad_hogre_thrust2 =[ $thrust2, ad_hogre_thrust3 ] {ad_ai_charge(12);};
 	QCPP_STATE(69.0f, G->ad_hogre_thrust3);
-	qc::ad_ai_charge (game::self (), 12.0f);
+	qc::ad_ai_charge (self, 12.0f);
 }
 
 // ad/ad_mon_hogre.qc:171
-void ad_hogre_thrust3 ()
+void ad_hogre_thrust3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_thrust3);
 	// void() ad_hogre_thrust3 =[ $thrust3, ad_hogre_thrust4 ] {ad_ai_charge(15);};
 	QCPP_STATE(70.0f, G->ad_hogre_thrust4);
-	qc::ad_ai_charge (game::self (), 15.0f);
+	qc::ad_ai_charge (self, 15.0f);
 }
 
 // ad/ad_mon_hogre.qc:172
-void ad_hogre_thrust4 ()
+void ad_hogre_thrust4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_thrust4);
 	// void() ad_hogre_thrust4 =[ $thrust4, ad_hogre_thrust5 ] {ad_ai_charge(7);};
 	QCPP_STATE(71.0f, G->ad_hogre_thrust5);
-	qc::ad_ai_charge (game::self (), 7.0f);
+	qc::ad_ai_charge (self, 7.0f);
 }
 
 // ad/ad_mon_hogre.qc:173
-void ad_hogre_thrust5 ()
+void ad_hogre_thrust5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_thrust5);
 	// void() ad_hogre_thrust5 =[ $thrust5, ad_hogre_thrust6 ] {ad_ai_charge(14);ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(72.0f, G->ad_hogre_thrust6);
-	qc::ad_ai_charge (game::self (), 14.0f);
-	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
+	qc::ad_ai_charge (self, 14.0f);
+	qc::ad_monster_footstep (self, G->cVR_OffHand);
 }
 
 // ad/ad_mon_hogre.qc:174
@@ -1151,33 +1151,33 @@ void ad_hogre_thrust11 ()
 }
 
 // ad/ad_mon_hogre.qc:180
-void ad_hogre_thrust12 ()
+void ad_hogre_thrust12 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_thrust12);
 	// void() ad_hogre_thrust12 =[ $thrust12, ad_hogre_thrust13 ] {ad_ai_face();};
 	QCPP_STATE(79.0f, G->ad_hogre_thrust13);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_hogre.qc:181
-void ad_hogre_thrust13 ()
+void ad_hogre_thrust13 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_thrust13);
 	// void() ad_hogre_thrust13 =[ $thrust13, ad_hogre_thrust14 ] {ad_ai_face();};
 	QCPP_STATE(80.0f, G->ad_hogre_thrust14);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_hogre.qc:182
-void ad_hogre_thrust14 ()
+void ad_hogre_thrust14 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_thrust14);
 	// void() ad_hogre_thrust14 =[ $thrust14, ad_hogre_run1 ] {ad_ai_face();};
 	QCPP_STATE(81.0f, G->ad_hogre_run1);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_hogre.qc:186
@@ -1190,19 +1190,19 @@ void ad_hogre_melee (Ent self)
 	// if (self.lip < 0.2 && ad_skill > ad_SKILL_NORMAL) ad_hogre_thrust1();
 	if ((self->lip < 0.200000003f) && (G->ad_skill > G->TRUE_))
 	{
-		qc::ad_hogre_thrust1();
+		qc::ad_hogre_thrust1(game::self ());
 		// };
 		return;
 	}
 	// else if (self.lip < 0.4) ad_hogre_smash1();
 	if (self->lip < 0.400000006f)
 	{
-		qc::ad_hogre_smash1();
+		qc::ad_hogre_smash1(game::self ());
 		// };
 		return;
 	}
 	// else ad_hogre_swing1();
-	qc::ad_hogre_swing1();
+	qc::ad_hogre_swing1(game::self ());
 	// };
 }
 
@@ -1258,33 +1258,33 @@ void ad_hogre_shoot4 (Ent self)
 }
 
 // ad/ad_mon_hogre.qc:205
-void ad_hogre_shoot5 ()
+void ad_hogre_shoot5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_shoot5);
 	// void() ad_hogre_shoot5 =[ $shootB5,  ad_hogre_shoot6 ] {ad_ai_face();};
 	QCPP_STATE(107.0f, G->ad_hogre_shoot6);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_hogre.qc:206
-void ad_hogre_shoot6 ()
+void ad_hogre_shoot6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_shoot6);
 	// void() ad_hogre_shoot6 =[ $shootB6,  ad_hogre_shoot7 ] {ad_ai_face();};
 	QCPP_STATE(108.0f, G->ad_hogre_shoot7);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_hogre.qc:207
-void ad_hogre_shoot7 ()
+void ad_hogre_shoot7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_shoot7);
 	// void() ad_hogre_shoot7 =[ $shootB7,  ad_hogre_run1 ] {ad_ai_face();};
 	QCPP_STATE(109.0f, G->ad_hogre_run1);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_hogre.qc:212
@@ -1339,7 +1339,7 @@ void ad_hogre_painB1 ()
 	const FnFrame frame (fnum::ad_hogre_painB1);
 	// void() ad_hogre_painB1 =[ $painB1, ad_hogre_painB2 ] {ad_ai_pain(7);};
 	QCPP_STATE(116.0f, G->ad_hogre_painB2);
-	qc::ad_ai_pain (7.0f);
+	qc::ad_ai_pain (game::self (), 7.0f);
 }
 
 // ad/ad_mon_hogre.qc:222
@@ -1349,7 +1349,7 @@ void ad_hogre_painB2 ()
 	const FnFrame frame (fnum::ad_hogre_painB2);
 	// void() ad_hogre_painB2 =[ $painB2, ad_hogre_painB3 ] {ad_ai_pain(5);};
 	QCPP_STATE(117.0f, G->ad_hogre_painB3);
-	qc::ad_ai_pain (5.0f);
+	qc::ad_ai_pain (game::self (), 5.0f);
 }
 
 // ad/ad_mon_hogre.qc:223
@@ -1362,13 +1362,13 @@ void ad_hogre_painB3 ()
 }
 
 // ad/ad_mon_hogre.qc:224
-void ad_hogre_painB4 ()
+void ad_hogre_painB4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_painB4);
 	// void() ad_hogre_painB4 =[ $painB4, ad_hogre_painB5 ] {ad_monster_footstep(ad_FALSE); };
 	QCPP_STATE(119.0f, G->ad_hogre_painB5);
-	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
+	qc::ad_monster_footstep (self, G->cVR_OffHand);
 }
 
 // ad/ad_mon_hogre.qc:225
@@ -1381,84 +1381,84 @@ void ad_hogre_painB5 ()
 }
 
 // ad/ad_mon_hogre.qc:226
-void ad_hogre_painB6 ()
+void ad_hogre_painB6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_painB6);
 	// void() ad_hogre_painB6 =[ $painB6, ad_hogre_painB7 ] {ad_ai_forward(2);};
 	QCPP_STATE(121.0f, G->ad_hogre_painB7);
-	qc::ad_ai_forward (game::self (), 2.0f);
+	qc::ad_ai_forward (self, 2.0f);
 }
 
 // ad/ad_mon_hogre.qc:227
-void ad_hogre_painB7 ()
+void ad_hogre_painB7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_painB7);
 	// void() ad_hogre_painB7 =[ $painB7, ad_hogre_painB8 ] {ad_ai_forward(2);};
 	QCPP_STATE(122.0f, G->ad_hogre_painB8);
-	qc::ad_ai_forward (game::self (), 2.0f);
+	qc::ad_ai_forward (self, 2.0f);
 }
 
 // ad/ad_mon_hogre.qc:228
-void ad_hogre_painB8 ()
+void ad_hogre_painB8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_painB8);
 	// void() ad_hogre_painB8 =[ $painB8, ad_hogre_painB9 ] {ad_ai_forward(2);};
 	QCPP_STATE(123.0f, G->ad_hogre_painB9);
-	qc::ad_ai_forward (game::self (), 2.0f);
+	qc::ad_ai_forward (self, 2.0f);
 }
 
 // ad/ad_mon_hogre.qc:229
-void ad_hogre_painB9 ()
+void ad_hogre_painB9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_painB9);
 	// void() ad_hogre_painB9 =[ $painB9, ad_hogre_painB10 ] {ad_ai_forward(2);};
 	QCPP_STATE(124.0f, G->ad_hogre_painB10);
-	qc::ad_ai_forward (game::self (), 2.0f);
+	qc::ad_ai_forward (self, 2.0f);
 }
 
 // ad/ad_mon_hogre.qc:230
-void ad_hogre_painB10 ()
+void ad_hogre_painB10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_painB10);
 	// void() ad_hogre_painB10 =[ $painB10, ad_hogre_painB11 ] {ad_ai_forward(2);};
 	QCPP_STATE(125.0f, G->ad_hogre_painB11);
-	qc::ad_ai_forward (game::self (), 2.0f);
+	qc::ad_ai_forward (self, 2.0f);
 }
 
 // ad/ad_mon_hogre.qc:231
-void ad_hogre_painB11 ()
+void ad_hogre_painB11 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_painB11);
 	// void() ad_hogre_painB11 =[ $painB11, ad_hogre_painB12 ] {ad_ai_forward(2);};
 	QCPP_STATE(126.0f, G->ad_hogre_painB12);
-	qc::ad_ai_forward (game::self (), 2.0f);
+	qc::ad_ai_forward (self, 2.0f);
 }
 
 // ad/ad_mon_hogre.qc:232
-void ad_hogre_painB12 ()
+void ad_hogre_painB12 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_painB12);
 	// void() ad_hogre_painB12 =[ $painB12, ad_hogre_painB13 ] {ad_ai_forward(2);};
 	QCPP_STATE(127.0f, G->ad_hogre_painB13);
-	qc::ad_ai_forward (game::self (), 2.0f);
+	qc::ad_ai_forward (self, 2.0f);
 }
 
 // ad/ad_mon_hogre.qc:233
-void ad_hogre_painB13 ()
+void ad_hogre_painB13 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_painB13);
 	// void() ad_hogre_painB13 =[ $painB13, ad_hogre_run1    ] {ad_monster_footstep(ad_FALSE); ad_ai_forward(2);};
 	QCPP_STATE(128.0f, G->ad_hogre_run1);
-	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
-	qc::ad_ai_forward (game::self (), 2.0f);
+	qc::ad_monster_footstep (self, G->cVR_OffHand);
+	qc::ad_ai_forward (self, 2.0f);
 }
 
 // ad/ad_mon_hogre.qc:238
@@ -1468,7 +1468,7 @@ void ad_hogre_painC1 ()
 	const FnFrame frame (fnum::ad_hogre_painC1);
 	// void() ad_hogre_painC1 =[ $painC1, ad_hogre_painC2 ] {ad_ai_pain(5);};
 	QCPP_STATE(129.0f, G->ad_hogre_painC2);
-	qc::ad_ai_pain (5.0f);
+	qc::ad_ai_pain (game::self (), 5.0f);
 }
 
 // ad/ad_mon_hogre.qc:239
@@ -1478,7 +1478,7 @@ void ad_hogre_painC2 ()
 	const FnFrame frame (fnum::ad_hogre_painC2);
 	// void() ad_hogre_painC2 =[ $painC2, ad_hogre_painC3 ] {ad_ai_pain(2);};
 	QCPP_STATE(130.0f, G->ad_hogre_painC3);
-	qc::ad_ai_pain (2.0f);
+	qc::ad_ai_pain (game::self (), 2.0f);
 }
 
 // ad/ad_mon_hogre.qc:240
@@ -1500,13 +1500,13 @@ void ad_hogre_painC4 ()
 }
 
 // ad/ad_mon_hogre.qc:242
-void ad_hogre_painC5 ()
+void ad_hogre_painC5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_painC5);
 	// void() ad_hogre_painC5 =[ $painC5, ad_hogre_painC6 ] {ad_hogre_sound(3);}; // Ogre hits floor
 	QCPP_STATE(133.0f, G->ad_hogre_painC6);
-	qc::ad_hogre_sound (game::self (), 3.0f);
+	qc::ad_hogre_sound (self, 3.0f);
 }
 
 // ad/ad_mon_hogre.qc:243
@@ -1546,13 +1546,13 @@ void ad_hogre_painC9 ()
 }
 
 // ad/ad_mon_hogre.qc:247
-void ad_hogre_painC10 ()
+void ad_hogre_painC10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_painC10);
 	// void() ad_hogre_painC10=[ $painC10, ad_hogre_painC11 ] {ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(138.0f, G->ad_hogre_painC11);
-	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
+	qc::ad_monster_footstep (self, G->cVR_OffHand);
 }
 
 // ad/ad_mon_hogre.qc:248
@@ -1574,54 +1574,54 @@ void ad_hogre_painC12 ()
 }
 
 // ad/ad_mon_hogre.qc:250
-void ad_hogre_painC13 ()
+void ad_hogre_painC13 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_painC13);
 	// void() ad_hogre_painC13=[ $painC13, ad_hogre_painC14 ] {ad_monster_footstep(ad_FALSE);ad_ai_forward(3);};
 	QCPP_STATE(141.0f, G->ad_hogre_painC14);
-	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
-	qc::ad_ai_forward (game::self (), 3.0f);
+	qc::ad_monster_footstep (self, G->cVR_OffHand);
+	qc::ad_ai_forward (self, 3.0f);
 }
 
 // ad/ad_mon_hogre.qc:251
-void ad_hogre_painC14 ()
+void ad_hogre_painC14 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_painC14);
 	// void() ad_hogre_painC14=[ $painC14, ad_hogre_painC15 ] {ad_ai_forward(4);};
 	QCPP_STATE(142.0f, G->ad_hogre_painC15);
-	qc::ad_ai_forward (game::self (), 4.0f);
+	qc::ad_ai_forward (self, 4.0f);
 }
 
 // ad/ad_mon_hogre.qc:252
-void ad_hogre_painC15 ()
+void ad_hogre_painC15 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_painC15);
 	// void() ad_hogre_painC15=[ $painC15, ad_hogre_painC16 ] {ad_ai_forward(4);};
 	QCPP_STATE(143.0f, G->ad_hogre_painC16);
-	qc::ad_ai_forward (game::self (), 4.0f);
+	qc::ad_ai_forward (self, 4.0f);
 }
 
 // ad/ad_mon_hogre.qc:253
-void ad_hogre_painC16 ()
+void ad_hogre_painC16 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_painC16);
 	// void() ad_hogre_painC16=[ $painC16, ad_hogre_painC17 ] {ad_ai_forward(5);};
 	QCPP_STATE(144.0f, G->ad_hogre_painC17);
-	qc::ad_ai_forward (game::self (), 5.0f);
+	qc::ad_ai_forward (self, 5.0f);
 }
 
 // ad/ad_mon_hogre.qc:254
-void ad_hogre_painC17 ()
+void ad_hogre_painC17 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_painC17);
 	// void() ad_hogre_painC17=[ $painC17, ad_hogre_run1 ] {ad_ai_forward(4);};
 	QCPP_STATE(145.0f, G->ad_hogre_run1);
-	qc::ad_ai_forward (game::self (), 4.0f);
+	qc::ad_ai_forward (self, 4.0f);
 }
 
 // ad/ad_mon_hogre.qc:258
@@ -1690,13 +1690,13 @@ void ad_hogre_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 }
 
 // ad/ad_mon_hogre.qc:299
-void ad_hogre_dieS1 ()
+void ad_hogre_dieS1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_dieS1);
 	// void() ad_hogre_dieS1 =[ $deathS1, ad_hogre_dieS2 ] {ad_ai_forward(14);};
 	QCPP_STATE(154.0f, G->ad_hogre_dieS2);
-	qc::ad_ai_forward (game::self (), 14.0f);
+	qc::ad_ai_forward (self, 14.0f);
 }
 
 // ad/ad_mon_hogre.qc:300
@@ -1728,33 +1728,33 @@ void ad_hogre_dieS3 ()
 }
 
 // ad/ad_mon_hogre.qc:303
-void ad_hogre_dieS4 ()
+void ad_hogre_dieS4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_dieS4);
 	// void() ad_hogre_dieS4 =[ $deathS4, ad_hogre_dieS5 ] {ad_ai_forward(1);};
 	QCPP_STATE(157.0f, G->ad_hogre_dieS5);
-	qc::ad_ai_forward (game::self (), 1.0f);
+	qc::ad_ai_forward (self, 1.0f);
 }
 
 // ad/ad_mon_hogre.qc:304
-void ad_hogre_dieS5 ()
+void ad_hogre_dieS5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_dieS5);
 	// void() ad_hogre_dieS5 =[ $deathS5, ad_hogre_dieS6 ] {ad_ai_forward(1);};
 	QCPP_STATE(158.0f, G->ad_hogre_dieS6);
-	qc::ad_ai_forward (game::self (), 1.0f);
+	qc::ad_ai_forward (self, 1.0f);
 }
 
 // ad/ad_mon_hogre.qc:305
-void ad_hogre_dieS6 ()
+void ad_hogre_dieS6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_dieS6);
 	// void() ad_hogre_dieS6 =[ $deathS6, ad_hogre_dieS7 ] {ad_ai_forward(1);};
 	QCPP_STATE(159.0f, G->ad_hogre_dieS7);
-	qc::ad_ai_forward (game::self (), 1.0f);
+	qc::ad_ai_forward (self, 1.0f);
 }
 
 // ad/ad_mon_hogre.qc:306
@@ -1767,43 +1767,43 @@ void ad_hogre_dieS7 ()
 }
 
 // ad/ad_mon_hogre.qc:307
-void ad_hogre_dieS8 ()
+void ad_hogre_dieS8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_dieS8);
 	// void() ad_hogre_dieS8 =[ $deathS8, ad_hogre_dieS9 ] {ad_hogre_sound(3);}; // Chainsaw hits floor
 	QCPP_STATE(161.0f, G->ad_hogre_dieS9);
-	qc::ad_hogre_sound (game::self (), 3.0f);
+	qc::ad_hogre_sound (self, 3.0f);
 }
 
 // ad/ad_mon_hogre.qc:308
-void ad_hogre_dieS9 ()
+void ad_hogre_dieS9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_dieS9);
 	// void() ad_hogre_dieS9 =[ $deathS9, ad_hogre_dieS10] {ad_monster_death_postcheck();};
 	QCPP_STATE(162.0f, G->ad_hogre_dieS10);
-	qc::ad_monster_death_postcheck (game::self ());
+	qc::ad_monster_death_postcheck (self);
 }
 
 // ad/ad_mon_hogre.qc:309
-void ad_hogre_dieS10 ()
+void ad_hogre_dieS10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_dieS10);
 	// void() ad_hogre_dieS10=[ $deathS10, ad_hogre_dieS10] {ad_monster_deadbody_check();};
 	QCPP_STATE(163.0f, G->ad_hogre_dieS10);
-	qc::ad_monster_deadbody_check (game::self ());
+	qc::ad_monster_deadbody_check (self);
 }
 
 // ad/ad_mon_hogre.qc:314
-void ad_hogre_dieA1 ()
+void ad_hogre_dieA1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_dieA1);
 	// void() ad_hogre_dieA1 =[ $deathA1, ad_hogre_dieA2 ] {ad_ai_forward(14);};
 	QCPP_STATE(164.0f, G->ad_hogre_dieA2);
-	qc::ad_ai_forward (game::self (), 14.0f);
+	qc::ad_ai_forward (self, 14.0f);
 }
 
 // ad/ad_mon_hogre.qc:315
@@ -1835,33 +1835,33 @@ void ad_hogre_dieA3 ()
 }
 
 // ad/ad_mon_hogre.qc:318
-void ad_hogre_dieA4 ()
+void ad_hogre_dieA4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_dieA4);
 	// void() ad_hogre_dieA4 =[ $deathA4, ad_hogre_dieA5 ] {ad_ai_forward(1);};
 	QCPP_STATE(167.0f, G->ad_hogre_dieA5);
-	qc::ad_ai_forward (game::self (), 1.0f);
+	qc::ad_ai_forward (self, 1.0f);
 }
 
 // ad/ad_mon_hogre.qc:319
-void ad_hogre_dieA5 ()
+void ad_hogre_dieA5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_dieA5);
 	// void() ad_hogre_dieA5 =[ $deathA5, ad_hogre_dieA6 ] {ad_ai_forward(1);};
 	QCPP_STATE(168.0f, G->ad_hogre_dieA6);
-	qc::ad_ai_forward (game::self (), 1.0f);
+	qc::ad_ai_forward (self, 1.0f);
 }
 
 // ad/ad_mon_hogre.qc:320
-void ad_hogre_dieA6 ()
+void ad_hogre_dieA6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_dieA6);
 	// void() ad_hogre_dieA6 =[ $deathA6, ad_hogre_dieA7 ] {ad_ai_forward(1);};
 	QCPP_STATE(169.0f, G->ad_hogre_dieA7);
-	qc::ad_ai_forward (game::self (), 1.0f);
+	qc::ad_ai_forward (self, 1.0f);
 }
 
 // ad/ad_mon_hogre.qc:321
@@ -1874,43 +1874,43 @@ void ad_hogre_dieA7 ()
 }
 
 // ad/ad_mon_hogre.qc:322
-void ad_hogre_dieA8 ()
+void ad_hogre_dieA8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_dieA8);
 	// void() ad_hogre_dieA8 =[ $deathA8, ad_hogre_dieA9 ] {ad_hogre_sound(3);}; // Chainsaw hits floor
 	QCPP_STATE(171.0f, G->ad_hogre_dieA9);
-	qc::ad_hogre_sound (game::self (), 3.0f);
+	qc::ad_hogre_sound (self, 3.0f);
 }
 
 // ad/ad_mon_hogre.qc:323
-void ad_hogre_dieA9 ()
+void ad_hogre_dieA9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_dieA9);
 	// void() ad_hogre_dieA9 =[ $deathA9, ad_hogre_dieA10] {ad_monster_death_postcheck();};
 	QCPP_STATE(172.0f, G->ad_hogre_dieA10);
-	qc::ad_monster_death_postcheck (game::self ());
+	qc::ad_monster_death_postcheck (self);
 }
 
 // ad/ad_mon_hogre.qc:324
-void ad_hogre_dieA10 ()
+void ad_hogre_dieA10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_dieA10);
 	// void() ad_hogre_dieA10=[ $deathA10, ad_hogre_dieA10] {ad_monster_deadbody_check();};
 	QCPP_STATE(173.0f, G->ad_hogre_dieA10);
-	qc::ad_monster_deadbody_check (game::self ());
+	qc::ad_monster_deadbody_check (self);
 }
 
 // ad/ad_mon_hogre.qc:329
-void ad_hogre_dieB1 ()
+void ad_hogre_dieB1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_dieB1);
 	// void() ad_hogre_dieB1 =[ $deathB1, ad_hogre_dieB2 ] {ad_ai_back(4);};
 	QCPP_STATE(174.0f, G->ad_hogre_dieB2);
-	qc::ad_ai_back (game::self (), 4.0f);
+	qc::ad_ai_back (self, 4.0f);
 }
 
 // ad/ad_mon_hogre.qc:330
@@ -1942,13 +1942,13 @@ void ad_hogre_dieB3 ()
 }
 
 // ad/ad_mon_hogre.qc:333
-void ad_hogre_dieB4 ()
+void ad_hogre_dieB4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_dieB4);
 	// void() ad_hogre_dieB4 =[ $deathB4, ad_hogre_dieB5 ] {ad_ai_back(1);};
 	QCPP_STATE(177.0f, G->ad_hogre_dieB5);
-	qc::ad_ai_back (game::self (), 1.0f);
+	qc::ad_ai_back (self, 1.0f);
 }
 
 // ad/ad_mon_hogre.qc:334
@@ -1970,33 +1970,33 @@ void ad_hogre_dieB6 ()
 }
 
 // ad/ad_mon_hogre.qc:336
-void ad_hogre_dieB7 ()
+void ad_hogre_dieB7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_dieB7);
 	// void() ad_hogre_dieB7 =[ $deathB7, ad_hogre_dieB8 ] {ad_ai_back(1);};
 	QCPP_STATE(180.0f, G->ad_hogre_dieB8);
-	qc::ad_ai_back (game::self (), 1.0f);
+	qc::ad_ai_back (self, 1.0f);
 }
 
 // ad/ad_mon_hogre.qc:337
-void ad_hogre_dieB8 ()
+void ad_hogre_dieB8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_dieB8);
 	// void() ad_hogre_dieB8 =[ $deathB8, ad_hogre_dieB9 ] {ad_ai_back(1);};
 	QCPP_STATE(181.0f, G->ad_hogre_dieB9);
-	qc::ad_ai_back (game::self (), 1.0f);
+	qc::ad_ai_back (self, 1.0f);
 }
 
 // ad/ad_mon_hogre.qc:338
-void ad_hogre_dieB9 ()
+void ad_hogre_dieB9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_dieB9);
 	// void() ad_hogre_dieB9 =[ $deathB9, ad_hogre_dieB10] {ad_hogre_sound(3);}; // Chainsaw
 	QCPP_STATE(182.0f, G->ad_hogre_dieB10);
-	qc::ad_hogre_sound (game::self (), 3.0f);
+	qc::ad_hogre_sound (self, 3.0f);
 }
 
 // ad/ad_mon_hogre.qc:339
@@ -2027,23 +2027,23 @@ void ad_hogre_dieB12 ()
 }
 
 // ad/ad_mon_hogre.qc:342
-void ad_hogre_dieB13 ()
+void ad_hogre_dieB13 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_dieB13);
 	// void() ad_hogre_dieB13=[ $deathB13, ad_hogre_dieB14] {ad_monster_death_postcheck();};
 	QCPP_STATE(186.0f, G->ad_hogre_dieB14);
-	qc::ad_monster_death_postcheck (game::self ());
+	qc::ad_monster_death_postcheck (self);
 }
 
 // ad/ad_mon_hogre.qc:343
-void ad_hogre_dieB14 ()
+void ad_hogre_dieB14 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_dieB14);
 	// void() ad_hogre_dieB14=[ $deathB14, ad_hogre_dieB14] {ad_monster_deadbody_check();};
 	QCPP_STATE(187.0f, G->ad_hogre_dieB14);
-	qc::ad_monster_deadbody_check (game::self ());
+	qc::ad_monster_deadbody_check (self);
 }
 
 // ad/ad_mon_hogre.qc:347
@@ -2064,19 +2064,19 @@ void ad_hogre_die ()
 		// if (self.lip < 0.05) ad_hogre_dieS1();
 		if (E(G->self)->lip < 0.0500000007f)
 		{
-			qc::ad_hogre_dieS1();
+			qc::ad_hogre_dieS1(game::self ());
 			// };
 			return;
 		}
 		// else if (self.lip < 0.5) ad_hogre_dieA1();
 		if (E(G->self)->lip < 0.5f)
 		{
-			qc::ad_hogre_dieA1();
+			qc::ad_hogre_dieA1(game::self ());
 			// };
 			return;
 		}
 		// else ad_hogre_dieB1();
-		qc::ad_hogre_dieB1();
+		qc::ad_hogre_dieB1(game::self ());
 	}
 	// };
 }
@@ -2116,13 +2116,13 @@ void ad_hogre_sound (Ent self, float ad_soundtype)
 }
 
 // ad/ad_mon_hogre.qc:374
-void ad_hogre_wakeup1a ()
+void ad_hogre_wakeup1a (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_wakeup1a);
 	// void() ad_hogre_wakeup1a =[ $smash7, ad_hogre_wakeup2a ] {ad_monster_sightsound();};
 	QCPP_STATE(60.0f, G->ad_hogre_wakeup2a);
-	qc::ad_monster_sightsound (game::self ());
+	qc::ad_monster_sightsound (self);
 }
 
 // ad/ad_mon_hogre.qc:375
@@ -2198,13 +2198,13 @@ void ad_hogre_wakeup9a ()
 }
 
 // ad/ad_mon_hogre.qc:384
-void ad_hogre_wakeup1b ()
+void ad_hogre_wakeup1b (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_wakeup1b);
 	// void() ad_hogre_wakeup1b =[ $thrust7, ad_hogre_wakeup2b ] {ad_monster_sightsound();};
 	QCPP_STATE(74.0f, G->ad_hogre_wakeup2b);
-	qc::ad_monster_sightsound (game::self ());
+	qc::ad_monster_sightsound (self);
 }
 
 // ad/ad_mon_hogre.qc:385
@@ -2288,12 +2288,12 @@ void ad_hogre_wakeup1 ()
 	t0 = qbi::random() < 0.699999988f;
 	if (t0)
 	{
-		qc::ad_hogre_wakeup1a();
+		qc::ad_hogre_wakeup1a(game::self ());
 		// };
 		return;
 	}
 	// else ad_hogre_wakeup1b();
-	qc::ad_hogre_wakeup1b();
+	qc::ad_hogre_wakeup1b(game::self ());
 	// };
 }
 
@@ -2716,25 +2716,25 @@ void ad_hogre_run8 ()
 void ad_hogre_swing1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_swing1 ();
+	qc::ad_hogre_swing1 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_swing2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_swing2 ();
+	qc::ad_hogre_swing2 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_swing3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_swing3 ();
+	qc::ad_hogre_swing3 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_swing4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_swing4 ();
+	qc::ad_hogre_swing4 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_swing5 ()
@@ -2782,49 +2782,49 @@ void ad_hogre_swing11 ()
 void ad_hogre_swing12 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_swing12 ();
+	qc::ad_hogre_swing12 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_swing13 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_swing13 ();
+	qc::ad_hogre_swing13 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_swing14 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_swing14 ();
+	qc::ad_hogre_swing14 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_smash1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_smash1 ();
+	qc::ad_hogre_smash1 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_smash2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_smash2 ();
+	qc::ad_hogre_smash2 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_smash3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_smash3 ();
+	qc::ad_hogre_smash3 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_smash4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_smash4 ();
+	qc::ad_hogre_smash4 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_smash5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_smash5 ();
+	qc::ad_hogre_smash5 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_smash6 ()
@@ -2866,49 +2866,49 @@ void ad_hogre_smash11 ()
 void ad_hogre_smash12 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_smash12 ();
+	qc::ad_hogre_smash12 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_smash13 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_smash13 ();
+	qc::ad_hogre_smash13 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_smash14 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_smash14 ();
+	qc::ad_hogre_smash14 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_thrust1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_thrust1 ();
+	qc::ad_hogre_thrust1 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_thrust2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_thrust2 ();
+	qc::ad_hogre_thrust2 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_thrust3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_thrust3 ();
+	qc::ad_hogre_thrust3 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_thrust4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_thrust4 ();
+	qc::ad_hogre_thrust4 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_thrust5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_thrust5 ();
+	qc::ad_hogre_thrust5 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_thrust6 ()
@@ -2950,19 +2950,19 @@ void ad_hogre_thrust11 ()
 void ad_hogre_thrust12 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_thrust12 ();
+	qc::ad_hogre_thrust12 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_thrust13 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_thrust13 ();
+	qc::ad_hogre_thrust13 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_thrust14 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_thrust14 ();
+	qc::ad_hogre_thrust14 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_melee ()
@@ -2998,19 +2998,19 @@ void ad_hogre_shoot4 ()
 void ad_hogre_shoot5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_shoot5 ();
+	qc::ad_hogre_shoot5 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_shoot6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_shoot6 ();
+	qc::ad_hogre_shoot6 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_shoot7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_shoot7 ();
+	qc::ad_hogre_shoot7 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_painA1 ()
@@ -3064,7 +3064,7 @@ void ad_hogre_painB3 ()
 void ad_hogre_painB4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_painB4 ();
+	qc::ad_hogre_painB4 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_painB5 ()
@@ -3076,49 +3076,49 @@ void ad_hogre_painB5 ()
 void ad_hogre_painB6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_painB6 ();
+	qc::ad_hogre_painB6 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_painB7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_painB7 ();
+	qc::ad_hogre_painB7 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_painB8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_painB8 ();
+	qc::ad_hogre_painB8 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_painB9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_painB9 ();
+	qc::ad_hogre_painB9 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_painB10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_painB10 ();
+	qc::ad_hogre_painB10 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_painB11 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_painB11 ();
+	qc::ad_hogre_painB11 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_painB12 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_painB12 ();
+	qc::ad_hogre_painB12 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_painB13 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_painB13 ();
+	qc::ad_hogre_painB13 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_painC1 ()
@@ -3148,7 +3148,7 @@ void ad_hogre_painC4 ()
 void ad_hogre_painC5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_painC5 ();
+	qc::ad_hogre_painC5 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_painC6 ()
@@ -3178,7 +3178,7 @@ void ad_hogre_painC9 ()
 void ad_hogre_painC10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_painC10 ();
+	qc::ad_hogre_painC10 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_painC11 ()
@@ -3196,31 +3196,31 @@ void ad_hogre_painC12 ()
 void ad_hogre_painC13 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_painC13 ();
+	qc::ad_hogre_painC13 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_painC14 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_painC14 ();
+	qc::ad_hogre_painC14 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_painC15 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_painC15 ();
+	qc::ad_hogre_painC15 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_painC16 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_painC16 ();
+	qc::ad_hogre_painC16 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_painC17 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_painC17 ();
+	qc::ad_hogre_painC17 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_pain ()
@@ -3232,7 +3232,7 @@ void ad_hogre_pain ()
 void ad_hogre_dieS1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_dieS1 ();
+	qc::ad_hogre_dieS1 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_dieS2 ()
@@ -3250,19 +3250,19 @@ void ad_hogre_dieS3 ()
 void ad_hogre_dieS4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_dieS4 ();
+	qc::ad_hogre_dieS4 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_dieS5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_dieS5 ();
+	qc::ad_hogre_dieS5 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_dieS6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_dieS6 ();
+	qc::ad_hogre_dieS6 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_dieS7 ()
@@ -3274,25 +3274,25 @@ void ad_hogre_dieS7 ()
 void ad_hogre_dieS8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_dieS8 ();
+	qc::ad_hogre_dieS8 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_dieS9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_dieS9 ();
+	qc::ad_hogre_dieS9 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_dieS10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_dieS10 ();
+	qc::ad_hogre_dieS10 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_dieA1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_dieA1 ();
+	qc::ad_hogre_dieA1 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_dieA2 ()
@@ -3310,19 +3310,19 @@ void ad_hogre_dieA3 ()
 void ad_hogre_dieA4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_dieA4 ();
+	qc::ad_hogre_dieA4 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_dieA5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_dieA5 ();
+	qc::ad_hogre_dieA5 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_dieA6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_dieA6 ();
+	qc::ad_hogre_dieA6 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_dieA7 ()
@@ -3334,25 +3334,25 @@ void ad_hogre_dieA7 ()
 void ad_hogre_dieA8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_dieA8 ();
+	qc::ad_hogre_dieA8 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_dieA9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_dieA9 ();
+	qc::ad_hogre_dieA9 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_dieA10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_dieA10 ();
+	qc::ad_hogre_dieA10 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_dieB1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_dieB1 ();
+	qc::ad_hogre_dieB1 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_dieB2 ()
@@ -3370,7 +3370,7 @@ void ad_hogre_dieB3 ()
 void ad_hogre_dieB4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_dieB4 ();
+	qc::ad_hogre_dieB4 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_dieB5 ()
@@ -3388,19 +3388,19 @@ void ad_hogre_dieB6 ()
 void ad_hogre_dieB7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_dieB7 ();
+	qc::ad_hogre_dieB7 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_dieB8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_dieB8 ();
+	qc::ad_hogre_dieB8 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_dieB9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_dieB9 ();
+	qc::ad_hogre_dieB9 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_dieB10 ()
@@ -3424,13 +3424,13 @@ void ad_hogre_dieB12 ()
 void ad_hogre_dieB13 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_dieB13 ();
+	qc::ad_hogre_dieB13 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_dieB14 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_dieB14 ();
+	qc::ad_hogre_dieB14 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_die ()
@@ -3448,7 +3448,7 @@ void ad_hogre_sound ()
 void ad_hogre_wakeup1a ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_wakeup1a ();
+	qc::ad_hogre_wakeup1a (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_wakeup2a ()
@@ -3502,7 +3502,7 @@ void ad_hogre_wakeup9a ()
 void ad_hogre_wakeup1b ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogre_wakeup1b ();
+	qc::ad_hogre_wakeup1b (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogre_wakeup2b ()

@@ -76,12 +76,12 @@ ends (0.1: 10% longer; unset with no rope_length: taut). Strung level or slanted
 it is traversed hanging under it, hand over hand (a monkey traverse).
 */
 // vr_ropes.qc:38
-void vr_rope ()
+void vr_rope (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::vr_rope);
 	// VR_Rope_Setup(0);
-	qc::VR_Rope_Setup (game::self (), 0.0f);
+	qc::VR_Rope_Setup (self, 0.0f);
 	// };
 }
 
@@ -90,12 +90,12 @@ Quake VR: a climbable chain, hanging from its origin: a vr_rope drawn as a chain
 with the same keys and the same behaviour.
 */
 // vr_ropes.qc:47
-void vr_chain ()
+void vr_chain (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::vr_chain);
 	// VR_Rope_Setup(1);
-	qc::VR_Rope_Setup (game::self (), 1.0f);
+	qc::VR_Rope_Setup (self, 1.0f);
 	// };
 }
 
@@ -106,12 +106,12 @@ it is traversed hanging under it). It never moves (but with a mover), climbed as
 round it. "rope_thickness": units across (3); "rope_style": 1 metal (else wood: its look, sounds and haptics).
 */
 // vr_ropes.qc:58
-void vr_pole ()
+void vr_pole (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::vr_pole);
 	// VR_Rope_Setup(0);
-	qc::VR_Rope_Setup (game::self (), 0.0f);
+	qc::VR_Rope_Setup (self, 0.0f);
 	// };
 }
 
@@ -146,19 +146,19 @@ void VR_Rope_Setup ()
 void vr_rope ()
 {
 	float *const qg = qcvm->globals;
-	qc::vr_rope ();
+	qc::vr_rope (game::self ());
 	QCPP_DONEG();
 }
 void vr_chain ()
 {
 	float *const qg = qcvm->globals;
-	qc::vr_chain ();
+	qc::vr_chain (game::self ());
 	QCPP_DONEG();
 }
 void vr_pole ()
 {
 	float *const qg = qcvm->globals;
-	qc::vr_pole ();
+	qc::vr_pole (game::self ());
 	QCPP_DONEG();
 }
 void vr_pole_solid ()

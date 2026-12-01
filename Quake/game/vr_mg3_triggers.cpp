@@ -1383,7 +1383,7 @@ void MG3_BossEnding ()
 s193012:
 	G->MG_intermissiontext = QSTRS(56923, "$mg3_qc_boss_finale");
 	// execute_changelevel();
-	qc::execute_changelevel();
+	qc::execute_changelevel(game::self ());
 	// };
 }
 
@@ -1397,7 +1397,7 @@ void MG3_ShubEnding ()
 	// MG_intermissiontext = "$map_dopa_endtext_final"; // (upstream's choice of text)
 	G->MG_intermissiontext = QSTRS(56924, "$map_dopa_endtext_final");
 	// execute_changelevel();
-	qc::execute_changelevel ();
+	qc::execute_changelevel (game::self ());
 	// };
 }
 } // namespace qc

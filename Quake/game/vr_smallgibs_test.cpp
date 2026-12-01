@@ -2854,7 +2854,7 @@ void VR_SmallGib_StickThrow (Ent self, float xCell)
 }
 
 // vr_smallgibs_test.qc:442
-void VR_SmallGib_StickRound (float xRound)
+void VR_SmallGib_StickRound (Ent self, float xRound)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SmallGib_StickRound);
@@ -2868,7 +2868,7 @@ void VR_SmallGib_StickRound (float xRound)
 		frame.loop ();
 		if (!(m < G->QVR_HS_RIGHT_HIP_HOLSTER_)) break;
 		// VR_SmallGib_StickThrow(speed * VR_GST_MODELS + m);
-		qc::VR_SmallGib_StickThrow(game::self (), (speed * G->QVR_HS_RIGHT_HIP_HOLSTER_) + m);
+		qc::VR_SmallGib_StickThrow(self, (speed * G->QVR_HS_RIGHT_HIP_HOLSTER_) + m);
 		// }
 		m = m + 1.0f;
 	}
@@ -2940,7 +2940,7 @@ void VR_SmallGib_StickFrame ()
 	if (G->vr_gst_k < (G->vr_gst_n * G->QVR_HS_RIGHT_UPPER_HOLSTER_))
 	{
 		// VR_SmallGib_StickRound(vr_gst_k);
-		qc::VR_SmallGib_StickRound(G->vr_gst_k);
+		qc::VR_SmallGib_StickRound(game::self (), G->vr_gst_k);
 		// return;
 		return;
 	}
@@ -4369,7 +4369,7 @@ void VR_SmallGib_TestStart (float xCase)
 				gc = gc + 1.0f;
 			}
 			// VR_SmallGib_StickRound(0);
-			qc::VR_SmallGib_StickRound(0.0f);
+			qc::VR_SmallGib_StickRound(game::self (), 0.0f);
 			// vr_sgib_test_t = time;
 			G->vr_sgib_test_t = G->time;
 			// else if(xCase == 25)
@@ -5542,7 +5542,7 @@ void VR_SmallGib_StickThrow ()
 void VR_SmallGib_StickRound ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_SmallGib_StickRound (F(OFS_PARM0));
+	qc::VR_SmallGib_StickRound (game::self (), F(OFS_PARM0));
 	QCPP_DONEG();
 }
 void VR_SmallGib_StickFrame ()

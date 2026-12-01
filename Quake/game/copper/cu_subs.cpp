@@ -77,7 +77,7 @@ void cu_SUB_RemoveSoon (Ent self)
 }
 
 // copper/cu_subs.qc:44
-void cu_RemoveTarget (Ent cu_victim)
+void cu_RemoveTarget (Ent self, Ent cu_victim)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_RemoveTarget);
@@ -92,7 +92,7 @@ void cu_RemoveTarget (Ent cu_victim)
 	if (t0 && t1)
 	{
 		// cu_addmonster(-1);
-		qc::cu_addmonster(game::self (), -1.0f);
+		qc::cu_addmonster(self, -1.0f);
 		// else if (cu_victim.cu_customflags & cu_CFL_SPAWNER)
 	}
 	else if ((float)((int)E(cu_victim)->cu_customflags & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
@@ -101,7 +101,7 @@ void cu_RemoveTarget (Ent cu_victim)
 		if (E(cu_victim)->count > 0.0f)
 		{
 			// cu_addmonster(-1 * cu_victim.count);
-			qc::cu_addmonster(game::self (), -1.0f * E(cu_victim)->count);
+			qc::cu_addmonster(self, -1.0f * E(cu_victim)->count);
 		}
 		// else if (cu_victim.cu_trigger_field != world)
 	}
@@ -259,7 +259,7 @@ void cu_SUB_RemoveSoon ()
 void cu_RemoveTarget ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_RemoveTarget (Ent (I(OFS_PARM0)));
+	qc::cu_RemoveTarget (game::self (), Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void cu_SUB_CallAsSelf ()

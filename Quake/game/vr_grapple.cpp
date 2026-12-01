@@ -181,7 +181,7 @@ float VR_Grapple_MaxLen ()
 }
 
 // vr_grapple.qc:209
-void VR_Grapple_Haptic (float xHand, float xDuration, float xFrequency, float xAmplitude)
+void VR_Grapple_Haptic (Ent self, float xHand, float xDuration, float xFrequency, float xAmplitude)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Grapple_Haptic);
@@ -198,7 +198,7 @@ void VR_Grapple_Haptic (float xHand, float xDuration, float xFrequency, float xA
 	if ((k > 0.0f) && (xAmplitude > 0.0f))
 	{
 		// VRGunHaptic(xHand, xDuration, xFrequency, min(1, xAmplitude * k));
-		qc::VRGunHaptic(game::self (), xHand, xDuration, xFrequency, qbi::min_(1.0f, xAmplitude * k));
+		qc::VRGunHaptic(self, xHand, xDuration, xFrequency, qbi::min_(1.0f, xAmplitude * k));
 	}
 	// };
 }
@@ -1440,23 +1440,23 @@ Ent getHook (Ent self, float xHand)
 }
 
 // vr_grapple.qc:742
-float getHookOut (float xHand)
+float getHookOut (Ent self, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::getHookOut);
 	// return getHook(xHand) != world;
-	I(OFS_RETURN) = qc::getHook(game::self (), xHand).ofs ();
+	I(OFS_RETURN) = qc::getHook(self, xHand).ofs ();
 	return I(OFS_RETURN) != G->world.ofs ();
 }
 
 // vr_grapple.qc:748
-float getOnHook (float xHand)
+float getOnHook (Ent self, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::getOnHook);
 	float t0;
 	// return getHook(xHand).gh_state == GS_BITTEN;
-	t0 = E(qc::getHook(game::self (), xHand))->gh_state;
+	t0 = E(qc::getHook(self, xHand))->gh_state;
 	return t0 == G->TRUE_;
 }
 
@@ -1467,10 +1467,10 @@ float VR_Grapple_ButtonsBusy (float xHand)
 	const FnFrame frame (fnum::VR_Grapple_ButtonsBusy);
 	float t0;
 	// return getHookOut(xHand) || getHookOut(1 - xHand);
-	t0 = qc::getHookOut(xHand);
+	t0 = qc::getHookOut(game::self (), xHand);
 	if (!(t0 != 0.0f))
 	{
-		F(OFS_RETURN) = qc::getHookOut(1.0f - xHand);
+		F(OFS_RETURN) = qc::getHookOut(game::self (), 1.0f - xHand);
 	}
 	return t0 || F(OFS_RETURN);
 }
@@ -1741,7 +1741,7 @@ void VR_Grapple_Home (Ent h, game::Str xWhy)
 			}
 			qc::VR_SoundVaried(G->self, (G->FL_CLIENT_ * (G->gg_hand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (G->gg_hand == G->cVR_OffHand)), QSTRS(54603, "weapons/tink1.wav"), 0.600000024f, G->TRUE_);
 			// VR_Grapple_Haptic(gg_hand, 0.08, 120, 0.6);
-			qc::VR_Grapple_Haptic(G->gg_hand, 0.0799999982f, 120.0f, 0.600000024f);
+			qc::VR_Grapple_Haptic(game::self (), G->gg_hand, 0.0799999982f, 120.0f, 0.600000024f);
 			// self = oldSelf;
 			// else if(gg_where == GW_HOLSTER)
 		}
@@ -1989,7 +1989,7 @@ void VR_Grapple_QuickRelease (Ent self, float xHand)
 	// entity h = getHook(xHand);
 	h = qc::getHook(self, xHand).ofs ();
 	// VR_Grapple_Haptic(xHand, 0.05, 160, 0.5);
-	qc::VR_Grapple_Haptic(xHand, 0.0500000007f, 160.0f, 0.5f);
+	qc::VR_Grapple_Haptic(game::self (), xHand, 0.0500000007f, 160.0f, 0.5f);
 	// if(h == world)
 	if (h == G->world.ofs ())
 	{
@@ -2020,7 +2020,7 @@ void VR_Grapple_Detach (float xHand)
 	// entity h = getHook(xHand);
 	h = qc::getHook(game::self (), xHand).ofs ();
 	// VR_Grapple_Haptic(xHand, 0.05, 160, 0.5);
-	qc::VR_Grapple_Haptic(xHand, 0.0500000007f, 160.0f, 0.5f);
+	qc::VR_Grapple_Haptic(game::self (), xHand, 0.0500000007f, 160.0f, 0.5f);
 	// if(h == world || (h.gh_state != GS_BITTEN && h.gh_state != GS_FLYING))
 	if (h == G->world.ofs () || (E(h)->gh_state != G->TRUE_ && E(h)->gh_state != G->cVR_OffHand))
 	{
@@ -2344,7 +2344,7 @@ void VR_Grapple_Bite (Ent h, Ent t, glm::vec3 xAt)
 		G->self = G->gg_player;
 	}
 	// VR_Grapple_Haptic(xHand, 0.1, 120, 0.8);
-	qc::VR_Grapple_Haptic(xHand, 0.100000001f, 120.0f, 0.800000012f);
+	qc::VR_Grapple_Haptic(game::self (), xHand, 0.100000001f, 120.0f, 0.800000012f);
 	// if(VR_Grapple_Debug())
 	t0 = QI(qc::VR_Grapple_Debug() != 0.0f);
 	if (t0)
@@ -2724,7 +2724,7 @@ void W_FireGrapple (Ent self, float xHand)
 	int newmis;
 	glm::vec3 v10;
 	// if(getHookOut(xHand)) // (its hook out: it fires only once the hook is back)
-	t0 = qc::getHookOut(xHand) != 0.0f;
+	t0 = qc::getHookOut(game::self (), xHand) != 0.0f;
 	if (QI(t0))
 	{
 		// return;
@@ -2831,7 +2831,7 @@ void VR_Grapple_Taut (Ent self, Ent, float xHand, float xSpeed)
 	t4 = (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand));
 	qc::sound(self, t4, QSTRS(55842, "vr/grapple_taut.wav"), 0.349999994f + (0.649999976f * k), G->TRUE_);
 	// VR_Grapple_Haptic(xHand, 0.08, 70, 0.3 + 0.7 * k);
-	qc::VR_Grapple_Haptic(xHand, 0.0799999982f, 70.0f, 0.300000012f + (0.699999988f * k));
+	qc::VR_Grapple_Haptic(game::self (), xHand, 0.0799999982f, 70.0f, 0.300000012f + (0.699999988f * k));
 	// if(VR_Grapple_Debug())
 	t3 = qc::VR_Grapple_Debug() != 0.0f;
 	if (QI(t3))
@@ -3146,7 +3146,7 @@ void VR_Grapple_ReelFeel (Ent self, Ent h, float xHand, float xLoad, float xMovi
 			amp = 0.550000012f;
 		}
 		// VR_Grapple_Haptic(xHand, 0.06, 90 + 60 * (1 - xLoad), amp);
-		qc::VR_Grapple_Haptic(xHand, 0.0599999987f, 90.0f + (60.0f * (1.0f - xLoad)), amp);
+		qc::VR_Grapple_Haptic(game::self (), xHand, 0.0599999987f, 90.0f + (60.0f * (1.0f - xLoad)), amp);
 		// h.gh_haptic_at = time + 0.05;
 		h.set (&qfields::gh_haptic_at, G->time + 0.0500000007f);
 	}
@@ -3154,7 +3154,7 @@ void VR_Grapple_ReelFeel (Ent self, Ent h, float xHand, float xLoad, float xMovi
 }
 
 // vr_grapple.qc:1667
-void VR_Grapple_Stamina (Ent h)
+void VR_Grapple_Stamina (Ent self, Ent h)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Grapple_Stamina);
@@ -3178,7 +3178,7 @@ void VR_Grapple_Stamina (Ent h)
 	// h.gh_stamina_at = time + 0.25;
 	h.set (&qfields::gh_stamina_at, G->time + 0.25f);
 	// float share = VR_Stamina_Effort(cost * 0.25, "grapple reel");
-	share = qc::VR_Stamina_Effort(game::self (), cost * 0.25f, QSTRS(55846, "grapple reel"));
+	share = qc::VR_Stamina_Effort(self, cost * 0.25f, QSTRS(55846, "grapple reel"));
 	// h.gh_stamina_mult = 1;
 	h.set (&qfields::gh_stamina_mult, 1.0f);
 	// if(share < 1)
@@ -3477,7 +3477,7 @@ void VR_Grapple_Unwind (Ent self, Ent h, float xHand, float xUnreeling)
 		if (moving != 0.0f)
 		{
 			// VR_Grapple_Haptic(xHand, 0.025, 200 + 60 * (1 - load), 0.08 + 0.25 * load);
-			qc::VR_Grapple_Haptic(xHand, 0.0250000004f, 200.0f + (60.0f * (1.0f - load)), 0.0799999982f + (0.25f * load));
+			qc::VR_Grapple_Haptic(game::self (), xHand, 0.0250000004f, 200.0f + (60.0f * (1.0f - load)), 0.0799999982f + (0.25f * load));
 		}
 		// h.gh_haptic_at = time + 0.035;
 		h.set (&qfields::gh_haptic_at, G->time + 0.0350000001f);
@@ -4133,7 +4133,7 @@ void VR_Grapple_ServiceMonster (Ent h, float xHand, float xReeling)
 	if (xReeling != 0.0f)
 	{
 		// VR_Grapple_Stamina(h);
-		qc::VR_Grapple_Stamina(h);
+		qc::VR_Grapple_Stamina(self, h);
 		// want = grapplereel(h, d, shortest);
 		want = bi::grapplereel (h, d, shortest);
 		// if(h.gh_class == GH_SMALL && cvar_hget(cvarh_vr_grapple_stagger) && time >= h.gh_stagger_at && want > 40)
@@ -4832,7 +4832,7 @@ float VR_Grapple_OtherDriver (float xHand)
 	const FnFrame frame (fnum::VR_Grapple_OtherDriver);
 	float t0;
 	// if(getHookOut(1 - xHand))
-	t0 = qc::getHookOut(1.0f - xHand) != 0.0f;
+	t0 = qc::getHookOut(game::self (), 1.0f - xHand) != 0.0f;
 	if (QI(t0))
 	{
 		// return -1;
@@ -4891,14 +4891,14 @@ float VR_Grapple_UnreelHeld (Ent self, float xHand)
 }
 
 // vr_grapple.qc:2632
-float VR_Grapple_Buttons (Ent h, float xHand)
+float VR_Grapple_Buttons (Ent self, Ent h, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Grapple_Buttons);
 	float reeling, unreeling, t0;
 	int t1;
 	// float reeling = VR_Grapple_ReelHeld(xHand);
-	reeling = qc::VR_Grapple_ReelHeld(game::self (), xHand);
+	reeling = qc::VR_Grapple_ReelHeld(self, xHand);
 	// if(reeling && !h.gh_reel)
 	t0 = reeling != 0.0f;
 	if (QI(t0))
@@ -4945,7 +4945,7 @@ float VR_Grapple_Buttons (Ent h, float xHand)
 		h.set (&qfields::gh_reel, 0.0f);
 	}
 	// float unreeling = VR_Grapple_UnreelButton(h, xHand, VR_Grapple_UnreelHeld(xHand), reeling);
-	unreeling = qc::VR_Grapple_UnreelButton(game::self (), h, xHand, qc::VR_Grapple_UnreelHeld(game::self (), xHand), reeling);
+	unreeling = qc::VR_Grapple_UnreelButton(self, h, xHand, qc::VR_Grapple_UnreelHeld(self, xHand), reeling);
 	// VR_Grapple_Payout(h, unreeling, reeling);
 	qc::VR_Grapple_Payout(h, unreeling, reeling);
 	// if(unreeling && !h.gh_unreel)
@@ -5000,7 +5000,7 @@ float VR_Grapple_Buttons (Ent h, float xHand)
 	if (E(h)->gh_payout > 0.0f)
 	{
 		// VR_Grapple_Unwind(h, xHand, unreeling);
-		qc::VR_Grapple_Unwind(game::self (), h, xHand, unreeling);
+		qc::VR_Grapple_Unwind(self, h, xHand, unreeling);
 	}
 	// return reeling;
 	return reeling;
@@ -5292,7 +5292,7 @@ void VR_Grapple_ServiceHeld (Ent h, float xHand)
 	if (xHand >= 0.0f)
 	{
 		// reeling = VR_Grapple_Buttons(h, xHand);
-		reeling = qc::VR_Grapple_Buttons(h, xHand);
+		reeling = qc::VR_Grapple_Buttons(game::self (), h, xHand);
 	}
 	// if(h.gh_state == GS_LOOSE)
 	if (E(h)->gh_state == G->VR_ATT_DAGGER_)
@@ -5777,7 +5777,7 @@ void VR_Grapple_GunFrames (Ent self)
 		frame.loop ();
 		if (!(hand <= G->TRUE_)) break;
 		// if(VRGetWeapon(hand) == WID_GRAPPLE && getHookOut(hand) && VRGetWeaponFrame(hand) == 0)
-		if ((((self->weapon * (hand != G->cVR_OffHand)) + (self->weapon2 * (hand == G->cVR_OffHand))) == 1.0f && qc::getHookOut(hand)) && ((self->weaponframe * (hand != G->cVR_OffHand)) + (self->weaponframe2 * (hand == G->cVR_OffHand))) == 0.0f)
+		if ((((self->weapon * (hand != G->cVR_OffHand)) + (self->weapon2 * (hand == G->cVR_OffHand))) == 1.0f && qc::getHookOut(game::self (), hand)) && ((self->weaponframe * (hand != G->cVR_OffHand)) + (self->weaponframe2 * (hand == G->cVR_OffHand))) == 0.0f)
 		{
 			// VRSetWeaponFrame(hand, 2);
 			qc::VRSetWeaponFrame(self, hand, 2.0f);
@@ -6020,7 +6020,7 @@ void VR_Grapple_MaxLen ()
 void VR_Grapple_Haptic ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Grapple_Haptic (F(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3));
+	qc::VR_Grapple_Haptic (game::self (), F(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3));
 	QCPP_DONEG();
 }
 void VR_Grapple_MonsterMass ()
@@ -6194,12 +6194,12 @@ void getHook ()
 void getHookOut ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::getHookOut (F(OFS_PARM0));
+	F(OFS_RETURN) = qc::getHookOut (game::self (), F(OFS_PARM0));
 }
 void getOnHook ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::getOnHook (F(OFS_PARM0));
+	F(OFS_RETURN) = qc::getOnHook (game::self (), F(OFS_PARM0));
 }
 void VR_Grapple_ButtonsBusy ()
 {
@@ -6361,7 +6361,7 @@ void VR_Grapple_ReelFeel ()
 void VR_Grapple_Stamina ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Grapple_Stamina (Ent (I(OFS_PARM0)));
+	qc::VR_Grapple_Stamina (game::self (), Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void VR_Grapple_Log ()
@@ -6491,7 +6491,7 @@ void VR_Grapple_UnreelHeld ()
 void VR_Grapple_Buttons ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Grapple_Buttons (Ent (I(OFS_PARM0)), F(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_Grapple_Buttons (game::self (), Ent (I(OFS_PARM0)), F(OFS_PARM1));
 }
 void VR_Grapple_Trigger ()
 {

@@ -183,33 +183,33 @@ void sword_atk1 (Ent self)
 }
 
 // rogue_invis_sw.qc:79
-void sword_atk2 ()
+void sword_atk2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_atk2);
 	// void()  sword_atk2  =[  $attackb2,      sword_atk3  ] {ai_charge(14);};
 	QCPP_STATE(10.0f, G->sword_atk3);
-	qc::ai_charge (game::self (), 14.0f);
+	qc::ai_charge (self, 14.0f);
 }
 
 // rogue_invis_sw.qc:80
-void sword_atk3 ()
+void sword_atk3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_atk3);
 	// void()  sword_atk3  =[  $attackb3,      sword_atk4  ] {ai_charge(14);};
 	QCPP_STATE(11.0f, G->sword_atk4);
-	qc::ai_charge (game::self (), 14.0f);
+	qc::ai_charge (self, 14.0f);
 }
 
 // rogue_invis_sw.qc:81
-void sword_atk4 ()
+void sword_atk4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_atk4);
 	// void()  sword_atk4  =[  $attackb4,      sword_atk5  ] {ai_charge(14);};
 	QCPP_STATE(12.0f, G->sword_atk5);
-	qc::ai_charge (game::self (), 14.0f);
+	qc::ai_charge (self, 14.0f);
 }
 
 // rogue_invis_sw.qc:82
@@ -243,33 +243,33 @@ void sword_atk7 ()
 }
 
 // rogue_invis_sw.qc:85
-void sword_atk8 ()
+void sword_atk8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_atk8);
 	// void()  sword_atk8  =[  $attackb8,      sword_atk9  ] {ai_charge(14);};
 	QCPP_STATE(16.0f, G->sword_atk9);
-	qc::ai_charge (game::self (), 14.0f);
+	qc::ai_charge (self, 14.0f);
 }
 
 // rogue_invis_sw.qc:86
-void sword_atk9 ()
+void sword_atk9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_atk9);
 	// void()  sword_atk9  =[  $attackb9,      sword_atk10] {ai_charge(14);};
 	QCPP_STATE(17.0f, G->sword_atk10);
-	qc::ai_charge (game::self (), 14.0f);
+	qc::ai_charge (self, 14.0f);
 }
 
 // rogue_invis_sw.qc:87
-void sword_atk10 ()
+void sword_atk10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_atk10);
 	// void()  sword_atk10=[   $attackb10,     sword_run1  ] {ai_charge(14);};
 	QCPP_STATE(18.0f, G->sword_run1);
-	qc::ai_charge (game::self (), 14.0f);
+	qc::ai_charge (self, 14.0f);
 }
 
 // rogue_invis_sw.qc:91
@@ -682,19 +682,19 @@ void sword_atk1 ()
 void sword_atk2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::sword_atk2 ();
+	qc::sword_atk2 (game::self ());
 	QCPP_DONEG();
 }
 void sword_atk3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::sword_atk3 ();
+	qc::sword_atk3 (game::self ());
 	QCPP_DONEG();
 }
 void sword_atk4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::sword_atk4 ();
+	qc::sword_atk4 (game::self ());
 	QCPP_DONEG();
 }
 void sword_atk5 ()
@@ -718,19 +718,19 @@ void sword_atk7 ()
 void sword_atk8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::sword_atk8 ();
+	qc::sword_atk8 (game::self ());
 	QCPP_DONEG();
 }
 void sword_atk9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::sword_atk9 ();
+	qc::sword_atk9 (game::self ());
 	QCPP_DONEG();
 }
 void sword_atk10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::sword_atk10 ();
+	qc::sword_atk10 (game::self ());
 	QCPP_DONEG();
 }
 void sword_die1 ()

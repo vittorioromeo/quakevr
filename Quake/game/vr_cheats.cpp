@@ -175,7 +175,7 @@ void VR_Cheat_FillClip (Ent self, float xHand)
 	const FnFrame frame (fnum::VR_Cheat_FillClip);
 	float size;
 	// if(!VRIsWeaponReloadingEnabledFor(self, xHand) || VRIsAmmolessWeapon(xHand))
-	if (!qc::VRIsWeaponReloadingEnabledFor(self, self, xHand) || qc::VRIsAmmolessWeapon(xHand))
+	if (!qc::VRIsWeaponReloadingEnabledFor(self, self, xHand) || qc::VRIsAmmolessWeapon(game::self (), xHand))
 	{
 		// return;
 		return;
@@ -244,7 +244,7 @@ void VR_Cheat_AmmoFrame (Ent self)
 	if ((t0 + self->ammo_cells) != before)
 	{
 		// updateAmmoCounters();
-		qc::updateAmmoCounters();
+		qc::updateAmmoCounters(game::self ());
 	}
 	// };
 }

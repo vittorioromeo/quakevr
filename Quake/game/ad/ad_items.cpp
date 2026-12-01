@@ -389,7 +389,7 @@ void ad_item_respawn ()
 		if (E(E(G->self)->ad_respawn_part)->ad_classtype == G->ad_CT_PARTICLEEMIT)
 		{
 			// ad_misc_particle_off(self.ad_respawn_part);
-			qc::ad_misc_particle_off(Ent (QI(E(G->self)->ad_respawn_part.bits ())));
+			qc::ad_misc_particle_off(game::self (), Ent (QI(E(G->self)->ad_respawn_part.bits ())));
 		}
 		// if (self.ad_respawn_style & ad_PARTICLE_BURST_RING)
 		if ((float)((int)E(G->self)->ad_respawn_style & (int)G->QVR_VRBITS0_MAINHAND_RELOADING_) != 0.0f)
@@ -533,7 +533,7 @@ void ad_start_item_respawn ()
 			// if (self.ad_part_emitter) ad_misc_particle_off(self.ad_part_emitter);
 			if (E(G->self)->ad_part_emitter)
 			{
-				qc::ad_misc_particle_off(Ent (QI(E(G->self)->ad_part_emitter.bits ())));
+				qc::ad_misc_particle_off(game::self (), Ent (QI(E(G->self)->ad_part_emitter.bits ())));
 			}
 			// if (self.ad_respawn_effect) {
 			if (E(G->self)->ad_respawn_effect != 0.0f)

@@ -104,7 +104,7 @@ void ad_CheckAttack ()
 		// self.ad_attack_state = ad_AS_MELEE;
 		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// if (VR_MeleeArc_Launch()) self.ad_th_melee (); // AD support: melee arc: facing away, it turns first (ad_ai_run_melee; fight.qc)
-		t0 = qc::VR_MeleeArc_Launch() != 0.0f;
+		t0 = qc::VR_MeleeArc_Launch(game::self ()) != 0.0f;
 		if (QI(t0))
 		{
 			QCALLD(E(G->self)->ad_th_melee);
@@ -260,7 +260,7 @@ void ad_SoldierCheckAttack ()
 				// self.ad_attack_state = ad_AS_MELEE;
 				game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 				// if (VR_MeleeArc_Launch()) self.ad_th_melee (); // AD support: melee arc: facing away, it turns first (ad_ai_run_melee; fight.qc)
-				t0 = qc::VR_MeleeArc_Launch() != 0.0f;
+				t0 = qc::VR_MeleeArc_Launch(game::self ()) != 0.0f;
 				if (QI(t0))
 				{
 					QCALLD(E(G->self)->ad_th_melee);
@@ -347,7 +347,7 @@ void ad_PyroCheckAttack ()
 		// self.ad_attack_state = ad_AS_MELEE;
 		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// if (VR_MeleeArc_Launch()) self.ad_th_melee (); // AD support: melee arc: facing away, it turns first (ad_ai_run_melee; fight.qc)
-		t0 = qc::VR_MeleeArc_Launch() != 0.0f;
+		t0 = qc::VR_MeleeArc_Launch(game::self ()) != 0.0f;
 		if (QI(t0))
 		{
 			QCALLD(E(G->self)->ad_th_melee);
@@ -371,7 +371,7 @@ void ad_ShamCheckAttack ()
 		// self.ad_attack_state = ad_AS_MELEE;
 		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// if (VR_MeleeArc_Launch()) self.ad_th_melee (); // AD support: melee arc: facing away, it turns first (ad_ai_run_melee; fight.qc)
-		t0 = qc::VR_MeleeArc_Launch() != 0.0f;
+		t0 = qc::VR_MeleeArc_Launch(game::self ()) != 0.0f;
 		if (QI(t0))
 		{
 			QCALLD(E(G->self)->ad_th_melee);
@@ -427,7 +427,7 @@ void ad_BogLordCheckAttack ()
 			{
 				// self.ad_attack_state = ad_AS_MELEE; if (VR_MeleeArc_Launch()) self.ad_th_melee (); // AD support: melee arc: facing away, it turns first (ad_ai_run_melee; fight
 				game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
-				t0 = qc::VR_MeleeArc_Launch() != 0.0f;
+				t0 = qc::VR_MeleeArc_Launch(game::self ()) != 0.0f;
 				if (!QI(t0)) goto s479131;
 				QCALLD(E(G->self)->ad_th_melee);
 				// return;
@@ -467,7 +467,7 @@ s479131:
 		}
 		// else { self.ad_attack_state = ad_AS_MELEE; if (VR_MeleeArc_Launch()) self.ad_th_melee (); } // AD support: melee arc: facing away, it turns first (ad_ai_run_mel
 		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
-		t0 = qc::VR_MeleeArc_Launch() != 0.0f;
+		t0 = qc::VR_MeleeArc_Launch(game::self ()) != 0.0f;
 		if (QI(t0))
 		{
 			QCALLD(E(G->self)->ad_th_melee);
@@ -515,7 +515,7 @@ s479131:
 		// self.ad_attack_state = ad_AS_MELEE;
 		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// if (VR_MeleeArc_Launch()) self.ad_th_melee (); // AD support: melee arc: facing away, it turns first (ad_ai_run_melee; fight.qc)
-		t0 = qc::VR_MeleeArc_Launch() != 0.0f;
+		t0 = qc::VR_MeleeArc_Launch(game::self ()) != 0.0f;
 		if (!QI(t0)) goto s479206;
 		QCALLD(E(G->self)->ad_th_melee);
 		// };
@@ -543,7 +543,7 @@ void ad_SeekerCheckAttack ()
 			// self.ad_attack_state = ad_AS_MELEE;
 			game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 			// if (VR_MeleeArc_Launch()) self.ad_th_melee (); // AD support: melee arc: facing away, it turns first (ad_ai_run_melee; fight.qc)
-			t0 = qc::VR_MeleeArc_Launch() != 0.0f;
+			t0 = qc::VR_MeleeArc_Launch(game::self ()) != 0.0f;
 			if (!QI(t0)) goto s479228;
 			QCALLD(E(G->self)->ad_th_melee);
 			// return;
@@ -1013,7 +1013,7 @@ void ad_DeflectorCheckAttack ()
 				// self.ad_attack_state = ad_AS_MELEE;
 				game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 				// if (VR_MeleeArc_Launch()) self.ad_th_melee (); // AD support: melee arc: facing away, it turns first (ad_ai_run_melee; fight.qc)
-				t0 = qc::VR_MeleeArc_Launch() != 0.0f;
+				t0 = qc::VR_MeleeArc_Launch(game::self ()) != 0.0f;
 				if (QI(t0))
 				{
 					QCALLD(E(G->self)->ad_th_melee);
@@ -1031,7 +1031,7 @@ void ad_DeflectorCheckAttack ()
 				// self.ad_attack_state = ad_AS_MELEE;
 				game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 				// if (VR_MeleeArc_Launch()) self.ad_th_melee (); // AD support: melee arc: facing away, it turns first (ad_ai_run_melee; fight.qc)
-				t0 = qc::VR_MeleeArc_Launch() != 0.0f;
+				t0 = qc::VR_MeleeArc_Launch(game::self ()) != 0.0f;
 				if (QI(t0))
 				{
 					QCALLD(E(G->self)->ad_th_melee);
@@ -1078,7 +1078,7 @@ void ad_DefenderCheckAttack ()
 		// self.ad_attack_state = ad_AS_MELEE;
 		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// if (VR_MeleeArc_Launch()) self.ad_th_melee (); // AD support: melee arc: facing away, it turns first (ad_ai_run_melee; fight.qc)
-		t0 = qc::VR_MeleeArc_Launch() != 0.0f;
+		t0 = qc::VR_MeleeArc_Launch(game::self ()) != 0.0f;
 		if (QI(t0))
 		{
 			QCALLD(E(G->self)->ad_th_melee);
@@ -1113,7 +1113,7 @@ void ad_DefenderCheckAttack ()
 		// self.ad_attack_state = ad_AS_MELEE;
 		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// if (VR_MeleeArc_Launch()) self.ad_th_melee (); // AD support: melee arc: facing away, it turns first (ad_ai_run_melee; fight.qc)
-		t0 = qc::VR_MeleeArc_Launch() != 0.0f;
+		t0 = qc::VR_MeleeArc_Launch(game::self ()) != 0.0f;
 		if (!QI(t0)) goto s479667;
 		QCALLD(E(G->self)->ad_th_melee);
 		// };
@@ -2334,7 +2334,7 @@ void ad_FishCheckAttack ()
 		// self.ad_attack_state = ad_AS_MELEE;
 		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// if (VR_MeleeArc_Launch()) self.ad_th_melee (); // AD support: melee arc: facing away, it turns first (ad_ai_run_melee; fight.qc)
-		t0 = qc::VR_MeleeArc_Launch() != 0.0f;
+		t0 = qc::VR_MeleeArc_Launch(game::self ()) != 0.0f;
 		if (QI(t0))
 		{
 			QCALLD(E(G->self)->ad_th_melee);
@@ -2862,7 +2862,7 @@ void ad_DGuardQCheckAttack ()
 		// self.ad_attack_state = ad_AS_MELEE;
 		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// if (VR_MeleeArc_Launch()) self.ad_th_melee (); // AD support: melee arc: facing away, it turns first (ad_ai_run_melee; fight.qc)
-		t0 = qc::VR_MeleeArc_Launch() != 0.0f;
+		t0 = qc::VR_MeleeArc_Launch(game::self ()) != 0.0f;
 		if (QI(t0))
 		{
 			QCALLD(E(G->self)->ad_th_melee);
@@ -2958,7 +2958,7 @@ void ad_DSergeantCheckAttack ()
 		// self.ad_attack_state = ad_AS_MELEE;
 		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// if (VR_MeleeArc_Launch()) self.ad_th_melee (); // AD support: melee arc: facing away, it turns first (ad_ai_run_melee; fight.qc)
-		t0 = qc::VR_MeleeArc_Launch() != 0.0f;
+		t0 = qc::VR_MeleeArc_Launch(game::self ()) != 0.0f;
 		if (QI(t0))
 		{
 			QCALLD(E(G->self)->ad_th_melee);
@@ -3046,7 +3046,7 @@ void ad_DLordCheckAttack ()
 		// self.ad_attack_state = ad_AS_MELEE;
 		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// if (VR_MeleeArc_Launch()) self.ad_th_melee (); // AD support: melee arc: facing away, it turns first (ad_ai_run_melee; fight.qc)
-		t0 = qc::VR_MeleeArc_Launch() != 0.0f;
+		t0 = qc::VR_MeleeArc_Launch(game::self ()) != 0.0f;
 		if (QI(t0))
 		{
 			QCALLD(E(G->self)->ad_th_melee);
@@ -3132,7 +3132,7 @@ void ad_DPrinceCheckAttack ()
 		// self.ad_attack_state = ad_AS_MELEE;
 		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// if (VR_MeleeArc_Launch()) self.ad_th_melee (); // AD support: melee arc: facing away, it turns first (ad_ai_run_melee; fight.qc)
-		t0 = qc::VR_MeleeArc_Launch() != 0.0f;
+		t0 = qc::VR_MeleeArc_Launch(game::self ()) != 0.0f;
 		if (QI(t0))
 		{
 			QCALLD(E(G->self)->ad_th_melee);
@@ -3226,7 +3226,7 @@ void ad_DFuryCheckAttack ()
 		// self.ad_attack_state = ad_AS_MELEE;
 		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// if (VR_MeleeArc_Launch()) self.ad_th_melee (); // AD support: melee arc: facing away, it turns first (ad_ai_run_melee; fight.qc)
-		t0 = qc::VR_MeleeArc_Launch() != 0.0f;
+		t0 = qc::VR_MeleeArc_Launch(game::self ()) != 0.0f;
 		if (QI(t0))
 		{
 			QCALLD(E(G->self)->ad_th_melee);
@@ -3662,7 +3662,7 @@ void ad_SpawnCheckAttack ()
 		// self.ad_attack_state = ad_AS_MELEE;
 		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// if (VR_MeleeArc_Launch()) self.ad_th_melee (); // AD support: melee arc: facing away, it turns first (ad_ai_run_melee; fight.qc)
-		t0 = qc::VR_MeleeArc_Launch() != 0.0f;
+		t0 = qc::VR_MeleeArc_Launch(game::self ()) != 0.0f;
 		if (QI(t0))
 		{
 			QCALLD(E(G->self)->ad_th_melee);
@@ -3830,7 +3830,7 @@ void ad_ScorpionCheckAttack ()
 		// self.ad_attack_state = ad_AS_MELEE;
 		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// if (VR_MeleeArc_Launch()) self.ad_th_melee (); // AD support: melee arc: facing away, it turns first (ad_ai_run_melee; fight.qc)
-		t0 = qc::VR_MeleeArc_Launch() != 0.0f;
+		t0 = qc::VR_MeleeArc_Launch(game::self ()) != 0.0f;
 		if (QI(t0))
 		{
 			QCALLD(E(G->self)->ad_th_melee);

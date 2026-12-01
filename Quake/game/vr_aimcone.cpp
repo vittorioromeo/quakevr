@@ -269,14 +269,14 @@ float VR_AimCone_Yaw (Ent m, glm::vec3 dir)
 }
 
 // vr_aimcone.qc:102
-float VR_AimCone_Off (Ent m)
+float VR_AimCone_Off (Ent self, Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AimCone_Off);
 	float ternary;
 	glm::vec3 d;
 	// vector d = VR_AI_Origin(m.enemy) - m.origin;
-	QSETV(OFS_RETURN, qc::VR_AI_Origin(game::self (), E(m)->enemy));
+	QSETV(OFS_RETURN, qc::VR_AI_Origin(self, E(m)->enemy));
 	d = QV(OFS_RETURN) - E(m)->origin;
 	// d_z = 0;
 	d.z = 0.0f;
@@ -291,14 +291,14 @@ float VR_AimCone_Off (Ent m)
 }
 
 // vr_aimcone.qc:112
-glm::vec3 VR_AimCone_Bend (glm::vec3 dir, float kind)
+glm::vec3 VR_AimCone_Bend (Ent self, glm::vec3 dir, float kind)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AimCone_Bend);
 	float lk, flat, cone, d, yaw, ternary, t0;
 	int m;
 	// entity m = VR_AimCone_Shooter();
-	m = qc::VR_AimCone_Shooter(game::self ()).ofs ();
+	m = qc::VR_AimCone_Shooter(self).ofs ();
 	// if(m)
 	if (m)
 	{
@@ -366,7 +366,7 @@ glm::vec3 VR_AimCone_Bend (glm::vec3 dir, float kind)
 	{
 		// m.origin, vr_aimcone_last_off, cone, VR_AimCone_Fire(kind), VR_AimCone_Off(m), vr_aimcone_last_bent));
 		t0 = qc::VR_AimCone_Fire(kind);
-		F(OFS_RETURN) = qc::VR_AimCone_Off(Ent (m));
+		F(OFS_RETURN) = qc::VR_AimCone_Off(self, Ent (m));
 		bi::bprint (bi::sprintf (QSTRS(53871, "aimcone: %s at %v shot %.0f deg off (aim %.0f, fire %.0f; hi..."), E(m)->classname.bits (), E(m)->origin, G->vr_aimcone_last_off, cone, t0, F(OFS_RETURN), G->vr_aimcone_last_bent));
 	}
 	// return dir;
@@ -421,7 +421,7 @@ float VR_AimCone_Wait (Ent self, game::Fn fn, float kind)
 	t0 = kind == G->cVR_OffHand;
 	if (!QI(t0))
 	{
-		t1 = qc::VR_AimCone_Off(Ent (m));
+		t1 = qc::VR_AimCone_Off(game::self (), Ent (m));
 		t1 = t1 <= qc::VR_AimCone_Fire(kind);
 	}
 	if (t0 || t1)
@@ -459,7 +459,7 @@ float VR_AimCone_Wait (Ent self, game::Fn fn, float kind)
 	{
 		// bprint(sprintf("aimcone: %s waits: him %.0f deg off (fire %.0f)\n", m.classname, VR_AimCone_Off(m),
 		// VR_AimCone_Fire(kind)));
-		t0 = qc::VR_AimCone_Off(Ent (m));
+		t0 = qc::VR_AimCone_Off(game::self (), Ent (m));
 		F(OFS_RETURN) = qc::VR_AimCone_Fire(kind);
 		bi::bprint (bi::sprintf (QSTRS(53872, "aimcone: %s waits: him %.0f deg off (fire %.0f)\n"), E(m)->classname.bits (), t0, F(OFS_RETURN)));
 	}
@@ -499,7 +499,7 @@ void VR_AimCone_HoldThink ()
 			bi::ChangeYaw ();
 		}
 		// go = VR_AimCone_Off(m) <= VR_AimCone_Fire(self.vr_aim_kind);
-		t0 = qc::VR_AimCone_Off(Ent (m));
+		t0 = qc::VR_AimCone_Off(game::self (), Ent (m));
 		go = t0 <= qc::VR_AimCone_Fire(E(G->self)->vr_aim_kind);
 	}
 	// if(!go)
@@ -519,7 +519,7 @@ void VR_AimCone_HoldThink ()
 	if (t0 && QF(m))
 	{
 		// VR_AimCone_Off(m)));
-		F(OFS_RETURN) = qc::VR_AimCone_Off(Ent (m));
+		F(OFS_RETURN) = qc::VR_AimCone_Off(game::self (), Ent (m));
 		bi::bprint (bi::sprintf (QSTRS(53873, "aimcone: %s waited %.2f s: him %.0f deg off\n"), E(m)->classname.bits (), G->vr_aimcone_last_wait, F(OFS_RETURN)));
 	}
 	// self.vr_aim_holding = 0;
@@ -644,7 +644,7 @@ void VR_AimCone_ShowFrame ()
 					if (print != 0.0f)
 					{
 						// kind, m.vr_aim_cone, m.vr_aim_fire, VR_AimCone_Off(m), m.vr_aim_holding ? " (waiting)" : ""));
-						F(OFS_RETURN) = qc::VR_AimCone_Off(Ent (m));
+						F(OFS_RETURN) = qc::VR_AimCone_Off(game::self (), Ent (m));
 						t1 = F(OFS_RETURN);
 						if (E(m)->vr_aim_holding != 0.0f)
 						{
@@ -706,12 +706,12 @@ void VR_AimCone_Yaw ()
 void VR_AimCone_Off ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_AimCone_Off (Ent (I(OFS_PARM0)));
+	F(OFS_RETURN) = qc::VR_AimCone_Off (game::self (), Ent (I(OFS_PARM0)));
 }
 void VR_AimCone_Bend ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_AimCone_Bend (QV(OFS_PARM0), F(OFS_PARM1));
+	const glm::vec3 r = qc::VR_AimCone_Bend (game::self (), QV(OFS_PARM0), F(OFS_PARM1));
 	QSETV(OFS_RETURN, r);
 }
 void VR_AimCone_Wait ()

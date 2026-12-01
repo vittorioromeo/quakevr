@@ -772,7 +772,7 @@ float VR_Stealth_TrailNav (Ent m)
 }
 
 // vr_stealth.qc:285
-float VR_Stealth_GateSight ()
+float VR_Stealth_GateSight (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Stealth_GateSight);
@@ -781,7 +781,7 @@ float VR_Stealth_GateSight ()
 	t0 = qbi::cvar_hget(G->cvarh_vr_stealth_gates);
 	if (t0 != 0.0f)
 	{
-		F(OFS_RETURN) = qc::VR_Stealth_MeterOn(game::self ());
+		F(OFS_RETURN) = qc::VR_Stealth_MeterOn(self);
 	}
 	return t0 && F(OFS_RETURN);
 }
@@ -5708,7 +5708,7 @@ void VR_Stealth_TrailNav ()
 void VR_Stealth_GateSight ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Stealth_GateSight ();
+	F(OFS_RETURN) = qc::VR_Stealth_GateSight (game::self ());
 }
 void VR_Stealth_Carried ()
 {

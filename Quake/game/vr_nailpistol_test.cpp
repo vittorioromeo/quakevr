@@ -815,7 +815,7 @@ void VR_NPH_End ()
 }
 
 // vr_nailpistol_test.qc:347
-void VR_NPH_Frame ()
+void VR_NPH_Frame (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_NPH_Frame);
@@ -840,7 +840,7 @@ void VR_NPH_Frame ()
 		F(OFS_RETURN) = qc::WeaponIdToBaseClipSize(w);
 		qc::VRGiveEntWeapon(Ent (p), G->TRUE_, w, 0.0f, F(OFS_RETURN));
 		// W_SetCurrentAmmoFor(cVR_MainHand);
-		qc::W_SetCurrentAmmoFor(game::self (), G->TRUE_);
+		qc::W_SetCurrentAmmoFor(self, G->TRUE_);
 		// p.ammo_nails = 150;
 		Ent (p).set (&qfields::ammo_nails, 150.0f);
 		// p.ammo_cells = 100;
@@ -988,7 +988,7 @@ void VR_NailPistol_TestFrame ()
 		{
 			const SelfScope selfScope (G->vr_npt_player);
 			// VR_NPH_Frame();
-			qc::VR_NPH_Frame();
+			qc::VR_NPH_Frame(game::self ());
 			// self = osh;
 		}
 		// return;
@@ -2387,7 +2387,7 @@ void VR_NPH_End ()
 void VR_NPH_Frame ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_NPH_Frame ();
+	qc::VR_NPH_Frame (game::self ());
 	QCPP_DONEG();
 }
 void VR_NailPistol_TestFrame ()

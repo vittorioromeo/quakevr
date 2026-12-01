@@ -169,12 +169,12 @@ void cu_ItemSpawn (Ent self)
 }
 
 // copper/cu_items.qc:116
-void cu_SUB_regen ()
+void cu_SUB_regen (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_SUB_regen);
 	// void() cu_SUB_regen = {cu_ItemSpawn();}
-	qc::cu_ItemSpawn (game::self ());
+	qc::cu_ItemSpawn (self);
 }
 
 // copper/cu_items.qc:124
@@ -588,7 +588,7 @@ void cu_target_items_setweapon (Ent cu_e)
 	if (!QI((float)((int)E(G->self)->weapon & (int)E(G->self)->items)))
 	{
 		// cu_W_SelectBestWeapon();
-		qc::cu_W_SelectBestWeapon();
+		qc::cu_W_SelectBestWeapon(game::self ());
 	}
 	// self = cu_tgi;
 	G->self = Ent (cu_tgi);
@@ -1518,7 +1518,7 @@ void cu_ItemSpawn ()
 void cu_SUB_regen ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_SUB_regen ();
+	qc::cu_SUB_regen (game::self ());
 	QCPP_DONEG();
 }
 void cu_ItemDespawnBlink ()

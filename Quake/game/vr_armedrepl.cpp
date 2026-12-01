@@ -1640,7 +1640,7 @@ void VR_AGR_Resolve (Ent g_)
 		// inst.wi_adup = vr_ag_dec_up;
 		Ent (inst).set (&qfields::wi_adup, G->vr_ag_dec_up);
 		// inst.wi_clip = VR_AG_ClipOf(want, inst);
-		Ent (inst).set (&qfields::wi_clip, qc::VR_AG_ClipOf(want, Ent (inst)));
+		Ent (inst).set (&qfields::wi_clip, qc::VR_AG_ClipOf(game::self (), want, Ent (inst)));
 	}
 	// self.vr_ag_code = vr_agr_code;
 	game::self ().set (&qfields::vr_ag_code, G->vr_agr_code);

@@ -137,7 +137,7 @@ void VR_EF_Begin (float xAsk)
 }
 
 // vr_embedfire_test.qc:76
-void VR_EF_Next ()
+void VR_EF_Next (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EF_Next);
@@ -146,7 +146,7 @@ void VR_EF_Next ()
 	// VR_EF_To(0);
 	qc::VR_EF_To (0.0f);
 	// VR_EH_NextCase();
-	qc::VR_EH_NextCase (game::self ());
+	qc::VR_EH_NextCase (self);
 	// };
 }
 
@@ -432,7 +432,7 @@ void VR_EF_Frame ()
 		bi::sprintf (QSTRS(59998, "timed out: case %g state %g/%g"), G->vr_et_case, G->vr_et_s, G->vr_ef_s);
 		qc::VR_Test_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
 		// VR_EF_Next();
-		qc::VR_EF_Next();
+		qc::VR_EF_Next(game::self ());
 		// return;
 		return;
 	}
@@ -521,7 +521,7 @@ void VR_EF_Frame ()
 		if (w == G->world.ofs ())
 		{
 			// VR_EF_Next();
-			qc::VR_EF_Next();
+			qc::VR_EF_Next(game::self ());
 			// return;
 			return;
 		}
@@ -643,7 +643,7 @@ void VR_EF_Frame ()
 	if (t0 && t1)
 	{
 		// VR_EF_Next();
-		qc::VR_EF_Next();
+		qc::VR_EF_Next(game::self ());
 		// };
 		return;
 	}
@@ -715,7 +715,7 @@ void VR_EF_Frame ()
 		bi::sprintf (QSTRS(60036, "%s: the trigger held and let go fires nothing (shots %g, cha..."), G->vr_ef_name, G->dw_variant_shots - G->vr_ef_shots, G->dw_lc_starts - G->vr_ef_starts, G->vr_ef_cells - E(p)->ammo_cells);
 		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// VR_EF_Next();
-		qc::VR_EF_Next();
+		qc::VR_EF_Next(game::self ());
 		// };
 		return;
 	}
@@ -757,7 +757,7 @@ void VR_EF_Frame ()
 		bi::sprintf (QSTRS(60037, "%s: a pull, no shot (pulls %g, shots %g, cells %g)"), G->vr_ef_name, pulls, G->dw_variant_shots - G->vr_ef_shots, G->vr_ef_cells - E(p)->ammo_cells);
 		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// VR_EF_Next();
-		qc::VR_EF_Next();
+		qc::VR_EF_Next(game::self ());
 		// };
 		return;
 	}
@@ -878,7 +878,7 @@ void VR_EF_Begin ()
 void VR_EF_Next ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_EF_Next ();
+	qc::VR_EF_Next (game::self ());
 	QCPP_DONEG();
 }
 void VR_EF_Note ()

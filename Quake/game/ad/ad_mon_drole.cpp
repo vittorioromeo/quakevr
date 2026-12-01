@@ -1626,13 +1626,13 @@ void ad_drole_charge (Ent self, float ad_ragespd)
 }
 
 // ad/ad_mon_drole.qc:264
-void ad_drole_clawR1 ()
+void ad_drole_clawR1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_clawR1);
 	// void() ad_drole_clawR1 = [ $clawR1, ad_drole_clawR2 ] {ad_drole_charge(27);};
 	QCPP_STATE(137.0f, G->ad_drole_clawR2);
-	qc::ad_drole_charge (game::self (), 27.0f);
+	qc::ad_drole_charge (self, 27.0f);
 }
 
 // ad/ad_mon_drole.qc:265
@@ -1648,24 +1648,24 @@ void ad_drole_clawR2 (Ent self)
 }
 
 // ad/ad_mon_drole.qc:267
-void ad_drole_clawR3 ()
+void ad_drole_clawR3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_clawR3);
 	// void() ad_drole_clawR3 = [ $clawR3, ad_drole_clawR4 ] {ad_monster_footstep(ad_FALSE);ad_drole_charge(30);};
 	QCPP_STATE(139.0f, G->ad_drole_clawR4);
-	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
-	qc::ad_drole_charge (game::self (), 30.0f);
+	qc::ad_monster_footstep (self, G->cVR_OffHand);
+	qc::ad_drole_charge (self, 30.0f);
 }
 
 // ad/ad_mon_drole.qc:268
-void ad_drole_clawR4 ()
+void ad_drole_clawR4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_clawR4);
 	// void() ad_drole_clawR4 = [ $clawR4, ad_drole_clawR5 ] {ad_drole_charge(28);};
 	QCPP_STATE(140.0f, G->ad_drole_clawR5);
-	qc::ad_drole_charge (game::self (), 28.0f);
+	qc::ad_drole_charge (self, 28.0f);
 }
 
 // ad/ad_mon_drole.qc:269
@@ -1681,54 +1681,54 @@ void ad_drole_clawR5 ()
 }
 
 // ad/ad_mon_drole.qc:271
-void ad_drole_clawR6 ()
+void ad_drole_clawR6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_clawR6);
 	// void() ad_drole_clawR6 = [ $clawR6, ad_drole_clawR7 ] {ad_drole_charge(26);};
 	QCPP_STATE(142.0f, G->ad_drole_clawR7);
-	qc::ad_drole_charge (game::self (), 26.0f);
+	qc::ad_drole_charge (self, 26.0f);
 }
 
 // ad/ad_mon_drole.qc:272
-void ad_drole_clawR7 ()
+void ad_drole_clawR7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_clawR7);
 	// void() ad_drole_clawR7 = [ $clawR7, ad_drole_clawR8 ] {ad_monster_footstep(ad_FALSE);ad_drole_charge(30);};
 	QCPP_STATE(143.0f, G->ad_drole_clawR8);
-	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
-	qc::ad_drole_charge (game::self (), 30.0f);
+	qc::ad_monster_footstep (self, G->cVR_OffHand);
+	qc::ad_drole_charge (self, 30.0f);
 }
 
 // ad/ad_mon_drole.qc:273
-void ad_drole_clawR8 ()
+void ad_drole_clawR8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_clawR8);
 	// void() ad_drole_clawR8 = [ $clawR8, ad_drole_clawR9 ] {ad_drole_charge(28);};
 	QCPP_STATE(144.0f, G->ad_drole_clawR9);
-	qc::ad_drole_charge (game::self (), 28.0f);
+	qc::ad_drole_charge (self, 28.0f);
 }
 
 // ad/ad_mon_drole.qc:274
-void ad_drole_clawR9 ()
+void ad_drole_clawR9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_clawR9);
 	// void() ad_drole_clawR9 = [ $clawR9, ad_drole_clawR10 ] {ad_drole_charge(27);};
 	QCPP_STATE(145.0f, G->ad_drole_clawR10);
-	qc::ad_drole_charge (game::self (), 27.0f);
+	qc::ad_drole_charge (self, 27.0f);
 }
 
 // ad/ad_mon_drole.qc:275
-void ad_drole_clawR10 ()
+void ad_drole_clawR10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_clawR10);
 	// void() ad_drole_clawR10 = [ $clawR10, ad_drole_clawR11 ] {ad_drole_charge(26);};
 	QCPP_STATE(146.0f, G->ad_drole_clawR11);
-	qc::ad_drole_charge (game::self (), 26.0f);
+	qc::ad_drole_charge (self, 26.0f);
 }
 
 // ad/ad_mon_drole.qc:276
@@ -1745,23 +1745,23 @@ void ad_drole_clawR11 ()
 }
 
 // ad/ad_mon_drole.qc:278
-void ad_drole_clawR12 ()
+void ad_drole_clawR12 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_clawR12);
 	// void() ad_drole_clawR12 = [ $clawR12, ad_drole_clawR13 ] {ad_drole_charge(28);};
 	QCPP_STATE(148.0f, G->ad_drole_clawR13);
-	qc::ad_drole_charge (game::self (), 28.0f);
+	qc::ad_drole_charge (self, 28.0f);
 }
 
 // ad/ad_mon_drole.qc:279
-void ad_drole_clawR13 ()
+void ad_drole_clawR13 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_clawR13);
 	// void() ad_drole_clawR13 = [ $clawR13, ad_drole_clawR14 ] {ad_drole_charge(27);};
 	QCPP_STATE(149.0f, G->ad_drole_clawR14);
-	qc::ad_drole_charge (game::self (), 27.0f);
+	qc::ad_drole_charge (self, 27.0f);
 }
 
 // ad/ad_mon_drole.qc:280
@@ -1777,14 +1777,14 @@ void ad_drole_clawR14 (Ent self)
 }
 
 // ad/ad_mon_drole.qc:282
-void ad_drole_clawR15 ()
+void ad_drole_clawR15 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_clawR15);
 	// void() ad_drole_clawR15 = [ $clawR15, ad_drole_clawR16 ] {ad_monster_footstep(ad_FALSE);ad_drole_charge(30);};
 	QCPP_STATE(151.0f, G->ad_drole_clawR16);
-	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
-	qc::ad_drole_charge (game::self (), 30.0f);
+	qc::ad_monster_footstep (self, G->cVR_OffHand);
+	qc::ad_drole_charge (self, 30.0f);
 }
 
 // ad/ad_mon_drole.qc:283
@@ -1806,19 +1806,19 @@ void ad_drole_clawR16 (Ent self)
 	}
 	if ((t0 && QF(t1)) && qc::ad_visible(self, self->enemy))
 	{
-		qc::ad_drole_clawL1();
+		qc::ad_drole_clawL1(game::self ());
 	}
 	// };
 }
 
 // ad/ad_mon_drole.qc:289
-void ad_drole_clawL1 ()
+void ad_drole_clawL1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_clawL1);
 	// void() ad_drole_clawL1 = [ $clawL1, ad_drole_clawL2 ] {ad_drole_charge(27);};
 	QCPP_STATE(153.0f, G->ad_drole_clawL2);
-	qc::ad_drole_charge (game::self (), 27.0f);
+	qc::ad_drole_charge (self, 27.0f);
 }
 
 // ad/ad_mon_drole.qc:290
@@ -1834,24 +1834,24 @@ void ad_drole_clawL2 (Ent self)
 }
 
 // ad/ad_mon_drole.qc:292
-void ad_drole_clawL3 ()
+void ad_drole_clawL3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_clawL3);
 	// void() ad_drole_clawL3 = [ $clawL3, ad_drole_clawL4 ] {ad_monster_footstep(ad_FALSE);ad_drole_charge(30);};
 	QCPP_STATE(155.0f, G->ad_drole_clawL4);
-	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
-	qc::ad_drole_charge (game::self (), 30.0f);
+	qc::ad_monster_footstep (self, G->cVR_OffHand);
+	qc::ad_drole_charge (self, 30.0f);
 }
 
 // ad/ad_mon_drole.qc:293
-void ad_drole_clawL4 ()
+void ad_drole_clawL4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_clawL4);
 	// void() ad_drole_clawL4 = [ $clawL4, ad_drole_clawL5 ] {ad_drole_charge(28);};
 	QCPP_STATE(156.0f, G->ad_drole_clawL5);
-	qc::ad_drole_charge (game::self (), 28.0f);
+	qc::ad_drole_charge (self, 28.0f);
 }
 
 // ad/ad_mon_drole.qc:294
@@ -1867,54 +1867,54 @@ void ad_drole_clawL5 ()
 }
 
 // ad/ad_mon_drole.qc:296
-void ad_drole_clawL6 ()
+void ad_drole_clawL6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_clawL6);
 	// void() ad_drole_clawL6 = [ $clawL6, ad_drole_clawL7 ] {ad_drole_charge(26);};
 	QCPP_STATE(158.0f, G->ad_drole_clawL7);
-	qc::ad_drole_charge (game::self (), 26.0f);
+	qc::ad_drole_charge (self, 26.0f);
 }
 
 // ad/ad_mon_drole.qc:297
-void ad_drole_clawL7 ()
+void ad_drole_clawL7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_clawL7);
 	// void() ad_drole_clawL7 = [ $clawL7, ad_drole_clawL8 ] {ad_monster_footstep(ad_FALSE);ad_drole_charge(30);};
 	QCPP_STATE(159.0f, G->ad_drole_clawL8);
-	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
-	qc::ad_drole_charge (game::self (), 30.0f);
+	qc::ad_monster_footstep (self, G->cVR_OffHand);
+	qc::ad_drole_charge (self, 30.0f);
 }
 
 // ad/ad_mon_drole.qc:298
-void ad_drole_clawL8 ()
+void ad_drole_clawL8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_clawL8);
 	// void() ad_drole_clawL8 = [ $clawL8, ad_drole_clawL9 ] {ad_drole_charge(28);};
 	QCPP_STATE(160.0f, G->ad_drole_clawL9);
-	qc::ad_drole_charge (game::self (), 28.0f);
+	qc::ad_drole_charge (self, 28.0f);
 }
 
 // ad/ad_mon_drole.qc:299
-void ad_drole_clawL9 ()
+void ad_drole_clawL9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_clawL9);
 	// void() ad_drole_clawL9 = [ $clawL9, ad_drole_clawL10 ] {ad_drole_charge(27);};
 	QCPP_STATE(161.0f, G->ad_drole_clawL10);
-	qc::ad_drole_charge (game::self (), 27.0f);
+	qc::ad_drole_charge (self, 27.0f);
 }
 
 // ad/ad_mon_drole.qc:300
-void ad_drole_clawL10 ()
+void ad_drole_clawL10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_clawL10);
 	// void() ad_drole_clawL10 = [ $clawL10, ad_drole_clawL11 ] {ad_drole_charge(26);};
 	QCPP_STATE(162.0f, G->ad_drole_clawL11);
-	qc::ad_drole_charge (game::self (), 26.0f);
+	qc::ad_drole_charge (self, 26.0f);
 }
 
 // ad/ad_mon_drole.qc:301
@@ -1931,23 +1931,23 @@ void ad_drole_clawL11 ()
 }
 
 // ad/ad_mon_drole.qc:303
-void ad_drole_clawL12 ()
+void ad_drole_clawL12 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_clawL12);
 	// void() ad_drole_clawL12 = [ $clawL12, ad_drole_clawL13 ] {ad_drole_charge(28);};
 	QCPP_STATE(164.0f, G->ad_drole_clawL13);
-	qc::ad_drole_charge (game::self (), 28.0f);
+	qc::ad_drole_charge (self, 28.0f);
 }
 
 // ad/ad_mon_drole.qc:304
-void ad_drole_clawL13 ()
+void ad_drole_clawL13 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_clawL13);
 	// void() ad_drole_clawL13 = [ $clawL13, ad_drole_clawL14 ] {ad_drole_charge(27);};
 	QCPP_STATE(165.0f, G->ad_drole_clawL14);
-	qc::ad_drole_charge (game::self (), 27.0f);
+	qc::ad_drole_charge (self, 27.0f);
 }
 
 // ad/ad_mon_drole.qc:305
@@ -1963,14 +1963,14 @@ void ad_drole_clawL14 (Ent self)
 }
 
 // ad/ad_mon_drole.qc:307
-void ad_drole_clawL15 ()
+void ad_drole_clawL15 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_clawL15);
 	// void() ad_drole_clawL15 = [ $clawL15, ad_drole_clawL16 ] {ad_monster_footstep(ad_FALSE);ad_drole_charge(30);};
 	QCPP_STATE(167.0f, G->ad_drole_clawL16);
-	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
-	qc::ad_drole_charge (game::self (), 30.0f);
+	qc::ad_monster_footstep (self, G->cVR_OffHand);
+	qc::ad_drole_charge (self, 30.0f);
 }
 
 // ad/ad_mon_drole.qc:308
@@ -1992,7 +1992,7 @@ void ad_drole_clawL16 (Ent self)
 	}
 	if ((t0 && QF(t1)) && qc::ad_visible(self, self->enemy))
 	{
-		qc::ad_drole_clawR1();
+		qc::ad_drole_clawR1(game::self ());
 	}
 	// };
 }
@@ -2006,12 +2006,12 @@ void ad_drole_melee ()
 	t0 = qbi::random() < 0.5f;
 	if (t0)
 	{
-		qc::ad_drole_clawR1();
+		qc::ad_drole_clawR1(game::self ());
 		// };
 		return;
 	}
 	// else ad_drole_clawL1();
-	qc::ad_drole_clawL1();
+	qc::ad_drole_clawL1(game::self ());
 	// };
 }
 
@@ -2124,144 +2124,144 @@ void ad_drole_magic1 (Ent self)
 }
 
 // ad/ad_mon_drole.qc:360
-void ad_drole_magic2 ()
+void ad_drole_magic2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_magic2);
 	// void() ad_drole_magic2 = [ $magic2, ad_drole_magic3 ] {ad_ai_trackenemy();};
 	QCPP_STATE(101.0f, G->ad_drole_magic3);
-	qc::ad_ai_trackenemy (game::self ());
+	qc::ad_ai_trackenemy (self);
 }
 
 // ad/ad_mon_drole.qc:361
-void ad_drole_magic3 ()
+void ad_drole_magic3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_magic3);
 	// void() ad_drole_magic3 = [ $magic3, ad_drole_magic4 ] {ad_ai_trackenemy();};
 	QCPP_STATE(102.0f, G->ad_drole_magic4);
-	qc::ad_ai_trackenemy (game::self ());
+	qc::ad_ai_trackenemy (self);
 }
 
 // ad/ad_mon_drole.qc:362
-void ad_drole_magic4 ()
+void ad_drole_magic4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_magic4);
 	// void() ad_drole_magic4 = [ $magic4, ad_drole_magic5 ] {ad_ai_trackenemy();ad_drole_fire();};
 	QCPP_STATE(103.0f, G->ad_drole_magic5);
-	qc::ad_ai_trackenemy (game::self ());
-	qc::ad_drole_fire (game::self ());
+	qc::ad_ai_trackenemy (self);
+	qc::ad_drole_fire (self);
 }
 
 // ad/ad_mon_drole.qc:363
-void ad_drole_magic5 ()
+void ad_drole_magic5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_magic5);
 	// void() ad_drole_magic5 = [ $magic5, ad_drole_magic6 ] {ad_ai_face();};
 	QCPP_STATE(104.0f, G->ad_drole_magic6);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_drole.qc:364
-void ad_drole_magic6 ()
+void ad_drole_magic6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_magic6);
 	// void() ad_drole_magic6 = [ $magic6, ad_drole_magic7 ] {ad_ai_face();};
 	QCPP_STATE(105.0f, G->ad_drole_magic7);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_drole.qc:365
-void ad_drole_magic7 ()
+void ad_drole_magic7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_magic7);
 	// void() ad_drole_magic7 = [ $magic7, ad_drole_magic8 ] {ad_ai_face();};
 	QCPP_STATE(106.0f, G->ad_drole_magic8);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_drole.qc:366
-void ad_drole_magic8 ()
+void ad_drole_magic8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_magic8);
 	// void() ad_drole_magic8 = [ $magic8, ad_drole_magic9 ] {ad_ai_face();};
 	QCPP_STATE(107.0f, G->ad_drole_magic9);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_drole.qc:367
-void ad_drole_magic9 ()
+void ad_drole_magic9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_magic9);
 	// void() ad_drole_magic9 = [ $magic9, ad_drole_run ] {ad_ai_face();};
 	QCPP_STATE(108.0f, G->ad_drole_run);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_drole.qc:370
-void ad_drole_pain1 ()
+void ad_drole_pain1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_pain1);
 	// void() ad_drole_pain1 = [ $pain1, ad_drole_pain2 ] {ad_ai_back(8);};
 	QCPP_STATE(131.0f, G->ad_drole_pain2);
-	qc::ad_ai_back (game::self (), 8.0f);
+	qc::ad_ai_back (self, 8.0f);
 }
 
 // ad/ad_mon_drole.qc:371
-void ad_drole_pain2 ()
+void ad_drole_pain2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_pain2);
 	// void() ad_drole_pain2 = [ $pain2, ad_drole_pain3 ] {ad_ai_back(10);};
 	QCPP_STATE(132.0f, G->ad_drole_pain3);
-	qc::ad_ai_back (game::self (), 10.0f);
+	qc::ad_ai_back (self, 10.0f);
 }
 
 // ad/ad_mon_drole.qc:372
-void ad_drole_pain3 ()
+void ad_drole_pain3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_pain3);
 	// void() ad_drole_pain3 = [ $pain3, ad_drole_pain4 ] {ad_ai_back(10);};
 	QCPP_STATE(133.0f, G->ad_drole_pain4);
-	qc::ad_ai_back (game::self (), 10.0f);
+	qc::ad_ai_back (self, 10.0f);
 }
 
 // ad/ad_mon_drole.qc:373
-void ad_drole_pain4 ()
+void ad_drole_pain4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_pain4);
 	// void() ad_drole_pain4 = [ $pain4, ad_drole_pain5 ] {ad_ai_back(8);};
 	QCPP_STATE(134.0f, G->ad_drole_pain5);
-	qc::ad_ai_back (game::self (), 8.0f);
+	qc::ad_ai_back (self, 8.0f);
 }
 
 // ad/ad_mon_drole.qc:374
-void ad_drole_pain5 ()
+void ad_drole_pain5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_pain5);
 	// void() ad_drole_pain5 = [ $pain5, ad_drole_pain6 ] {ad_ai_back(6);};
 	QCPP_STATE(135.0f, G->ad_drole_pain6);
-	qc::ad_ai_back (game::self (), 6.0f);
+	qc::ad_ai_back (self, 6.0f);
 }
 
 // ad/ad_mon_drole.qc:375
-void ad_drole_pain6 ()
+void ad_drole_pain6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_pain6);
 	// void() ad_drole_pain6 = [ $pain6, ad_drole_run ] {ad_ai_back(4);};
 	QCPP_STATE(136.0f, G->ad_drole_run);
-	qc::ad_ai_back (game::self (), 4.0f);
+	qc::ad_ai_back (self, 4.0f);
 }
 
 // ad/ad_mon_drole.qc:379
@@ -2287,7 +2287,7 @@ void ad_drole_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 		}
 		if (self->ad_pain_check == 1.0f)
 		{
-			qc::ad_drole_pain1();
+			qc::ad_drole_pain1(game::self ());
 			// };
 			return;
 		}
@@ -2299,7 +2299,7 @@ void ad_drole_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			// self.ad_axhitme = 0;
 			self.set (&qfields::ad_axhitme, 0.0f);
 			// ad_drole_pain1 ();
-			qc::ad_drole_pain1();
+			qc::ad_drole_pain1(game::self ());
 		}
 		// };
 	}
@@ -2526,23 +2526,23 @@ void ad_drole_death24 ()
 }
 
 // ad/ad_mon_drole.qc:424
-void ad_drole_death25 ()
+void ad_drole_death25 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_death25);
 	// void() ad_drole_death25 = [ $death25, ad_drole_death26 ] {ad_monster_death_postcheck();};
 	QCPP_STATE(193.0f, G->ad_drole_death26);
-	qc::ad_monster_death_postcheck (game::self ());
+	qc::ad_monster_death_postcheck (self);
 }
 
 // ad/ad_mon_drole.qc:425
-void ad_drole_death26 ()
+void ad_drole_death26 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_death26);
 	// void() ad_drole_death26 = [ $death26, ad_drole_death26 ] {ad_monster_deadbody_check();};
 	QCPP_STATE(194.0f, G->ad_drole_death26);
-	qc::ad_monster_deadbody_check (game::self ());
+	qc::ad_monster_deadbody_check (self);
 }
 
 // ad/ad_mon_drole.qc:429
@@ -3471,7 +3471,7 @@ void ad_drole_charge ()
 void ad_drole_clawR1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_drole_clawR1 ();
+	qc::ad_drole_clawR1 (game::self ());
 	QCPP_DONEG();
 }
 void ad_drole_clawR2 ()
@@ -3483,13 +3483,13 @@ void ad_drole_clawR2 ()
 void ad_drole_clawR3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_drole_clawR3 ();
+	qc::ad_drole_clawR3 (game::self ());
 	QCPP_DONEG();
 }
 void ad_drole_clawR4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_drole_clawR4 ();
+	qc::ad_drole_clawR4 (game::self ());
 	QCPP_DONEG();
 }
 void ad_drole_clawR5 ()
@@ -3501,31 +3501,31 @@ void ad_drole_clawR5 ()
 void ad_drole_clawR6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_drole_clawR6 ();
+	qc::ad_drole_clawR6 (game::self ());
 	QCPP_DONEG();
 }
 void ad_drole_clawR7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_drole_clawR7 ();
+	qc::ad_drole_clawR7 (game::self ());
 	QCPP_DONEG();
 }
 void ad_drole_clawR8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_drole_clawR8 ();
+	qc::ad_drole_clawR8 (game::self ());
 	QCPP_DONEG();
 }
 void ad_drole_clawR9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_drole_clawR9 ();
+	qc::ad_drole_clawR9 (game::self ());
 	QCPP_DONEG();
 }
 void ad_drole_clawR10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_drole_clawR10 ();
+	qc::ad_drole_clawR10 (game::self ());
 	QCPP_DONEG();
 }
 void ad_drole_clawR11 ()
@@ -3537,13 +3537,13 @@ void ad_drole_clawR11 ()
 void ad_drole_clawR12 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_drole_clawR12 ();
+	qc::ad_drole_clawR12 (game::self ());
 	QCPP_DONEG();
 }
 void ad_drole_clawR13 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_drole_clawR13 ();
+	qc::ad_drole_clawR13 (game::self ());
 	QCPP_DONEG();
 }
 void ad_drole_clawR14 ()
@@ -3555,7 +3555,7 @@ void ad_drole_clawR14 ()
 void ad_drole_clawR15 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_drole_clawR15 ();
+	qc::ad_drole_clawR15 (game::self ());
 	QCPP_DONEG();
 }
 void ad_drole_clawR16 ()
@@ -3567,7 +3567,7 @@ void ad_drole_clawR16 ()
 void ad_drole_clawL1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_drole_clawL1 ();
+	qc::ad_drole_clawL1 (game::self ());
 	QCPP_DONEG();
 }
 void ad_drole_clawL2 ()
@@ -3579,13 +3579,13 @@ void ad_drole_clawL2 ()
 void ad_drole_clawL3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_drole_clawL3 ();
+	qc::ad_drole_clawL3 (game::self ());
 	QCPP_DONEG();
 }
 void ad_drole_clawL4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_drole_clawL4 ();
+	qc::ad_drole_clawL4 (game::self ());
 	QCPP_DONEG();
 }
 void ad_drole_clawL5 ()
@@ -3597,31 +3597,31 @@ void ad_drole_clawL5 ()
 void ad_drole_clawL6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_drole_clawL6 ();
+	qc::ad_drole_clawL6 (game::self ());
 	QCPP_DONEG();
 }
 void ad_drole_clawL7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_drole_clawL7 ();
+	qc::ad_drole_clawL7 (game::self ());
 	QCPP_DONEG();
 }
 void ad_drole_clawL8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_drole_clawL8 ();
+	qc::ad_drole_clawL8 (game::self ());
 	QCPP_DONEG();
 }
 void ad_drole_clawL9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_drole_clawL9 ();
+	qc::ad_drole_clawL9 (game::self ());
 	QCPP_DONEG();
 }
 void ad_drole_clawL10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_drole_clawL10 ();
+	qc::ad_drole_clawL10 (game::self ());
 	QCPP_DONEG();
 }
 void ad_drole_clawL11 ()
@@ -3633,13 +3633,13 @@ void ad_drole_clawL11 ()
 void ad_drole_clawL12 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_drole_clawL12 ();
+	qc::ad_drole_clawL12 (game::self ());
 	QCPP_DONEG();
 }
 void ad_drole_clawL13 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_drole_clawL13 ();
+	qc::ad_drole_clawL13 (game::self ());
 	QCPP_DONEG();
 }
 void ad_drole_clawL14 ()
@@ -3651,7 +3651,7 @@ void ad_drole_clawL14 ()
 void ad_drole_clawL15 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_drole_clawL15 ();
+	qc::ad_drole_clawL15 (game::self ());
 	QCPP_DONEG();
 }
 void ad_drole_clawL16 ()
@@ -3705,85 +3705,85 @@ void ad_drole_magic1 ()
 void ad_drole_magic2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_drole_magic2 ();
+	qc::ad_drole_magic2 (game::self ());
 	QCPP_DONEG();
 }
 void ad_drole_magic3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_drole_magic3 ();
+	qc::ad_drole_magic3 (game::self ());
 	QCPP_DONEG();
 }
 void ad_drole_magic4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_drole_magic4 ();
+	qc::ad_drole_magic4 (game::self ());
 	QCPP_DONEG();
 }
 void ad_drole_magic5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_drole_magic5 ();
+	qc::ad_drole_magic5 (game::self ());
 	QCPP_DONEG();
 }
 void ad_drole_magic6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_drole_magic6 ();
+	qc::ad_drole_magic6 (game::self ());
 	QCPP_DONEG();
 }
 void ad_drole_magic7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_drole_magic7 ();
+	qc::ad_drole_magic7 (game::self ());
 	QCPP_DONEG();
 }
 void ad_drole_magic8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_drole_magic8 ();
+	qc::ad_drole_magic8 (game::self ());
 	QCPP_DONEG();
 }
 void ad_drole_magic9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_drole_magic9 ();
+	qc::ad_drole_magic9 (game::self ());
 	QCPP_DONEG();
 }
 void ad_drole_pain1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_drole_pain1 ();
+	qc::ad_drole_pain1 (game::self ());
 	QCPP_DONEG();
 }
 void ad_drole_pain2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_drole_pain2 ();
+	qc::ad_drole_pain2 (game::self ());
 	QCPP_DONEG();
 }
 void ad_drole_pain3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_drole_pain3 ();
+	qc::ad_drole_pain3 (game::self ());
 	QCPP_DONEG();
 }
 void ad_drole_pain4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_drole_pain4 ();
+	qc::ad_drole_pain4 (game::self ());
 	QCPP_DONEG();
 }
 void ad_drole_pain5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_drole_pain5 ();
+	qc::ad_drole_pain5 (game::self ());
 	QCPP_DONEG();
 }
 void ad_drole_pain6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_drole_pain6 ();
+	qc::ad_drole_pain6 (game::self ());
 	QCPP_DONEG();
 }
 void ad_drole_pain ()
@@ -3939,13 +3939,13 @@ void ad_drole_death24 ()
 void ad_drole_death25 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_drole_death25 ();
+	qc::ad_drole_death25 (game::self ());
 	QCPP_DONEG();
 }
 void ad_drole_death26 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_drole_death26 ();
+	qc::ad_drole_death26 (game::self ());
 	QCPP_DONEG();
 }
 void ad_drole_die ()

@@ -1116,23 +1116,23 @@ void ad_turretb_return (Ent self)
 }
 
 // ad/ad_mon_turretbal.qc:439
-void ad_turretb_return2 ()
+void ad_turretb_return2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_turretb_return2);
 	// void() ad_turretb_return2 =[ $wakeup6, ad_turretb_return3 ] {ad_turretb_ai_return();};
 	QCPP_STATE(16.0f, G->ad_turretb_return3);
-	qc::ad_turretb_ai_return (game::self ());
+	qc::ad_turretb_ai_return (self);
 }
 
 // ad/ad_mon_turretbal.qc:440
-void ad_turretb_return3 ()
+void ad_turretb_return3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_turretb_return3);
 	// void() ad_turretb_return3 =[ $wakeup4, ad_turretb_return4 ] {ad_turretb_ai_return();};
 	QCPP_STATE(14.0f, G->ad_turretb_return4);
-	qc::ad_turretb_ai_return (game::self ());
+	qc::ad_turretb_ai_return (self);
 }
 
 // ad/ad_mon_turretbal.qc:441
@@ -2390,13 +2390,13 @@ void ad_turretb_return ()
 void ad_turretb_return2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_turretb_return2 ();
+	qc::ad_turretb_return2 (game::self ());
 	QCPP_DONEG();
 }
 void ad_turretb_return3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_turretb_return3 ();
+	qc::ad_turretb_return3 (game::self ());
 	QCPP_DONEG();
 }
 void ad_turretb_return4 ()

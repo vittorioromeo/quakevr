@@ -1453,7 +1453,7 @@ float VR_Limb_Blow (Ent self, Ent targ, Ent attacker, float xDamage)
 	// vr_decap_quiet = TRUE;
 	G->vr_decap_quiet = G->TRUE_;
 	// float how = VR_Decap_Slash(hit_hand, b.mh_c_pos, TRUE);
-	how = qc::VR_Decap_Slash(G->hit_hand, E(b)->mh_c_pos, G->TRUE_);
+	how = qc::VR_Decap_Slash(game::self (), G->hit_hand, E(b)->mh_c_pos, G->TRUE_);
 	// vr_decap_quiet = FALSE;
 	G->vr_decap_quiet = G->cVR_OffHand;
 	// if(how && VR_Limb_Arm(targ, attacker, b.mh_c_pos, vr_decap_slashvel, how, bone))
@@ -1583,7 +1583,7 @@ float VR_Limb_CorpseBlow (Ent c, float xHand, glm::vec3 xAt)
 	// vr_decap_quiet = TRUE;
 	G->vr_decap_quiet = G->TRUE_;
 	// float how = VR_Decap_Slash(xHand, xAt, FALSE);
-	how = qc::VR_Decap_Slash(xHand, xAt, G->cVR_OffHand);
+	how = qc::VR_Decap_Slash(game::self (), xHand, xAt, G->cVR_OffHand);
 	// vr_decap_quiet = FALSE;
 	G->vr_decap_quiet = G->cVR_OffHand;
 	// if(!how || !VR_Decap_HowOn(how))
@@ -2027,7 +2027,7 @@ float VR_Limb_Saw (Ent e, float xHand, glm::vec3 xAt)
 	// entity b = VR_Blow(xHand);
 	b = qc::VR_Blow(game::self (), xHand).ofs ();
 	// vector vel = VR_Blow_ToWorld(VR_Melee_PointVel(b, 1)) * VRMetersToUnits();
-	v0 = qc::VR_Blow_ToWorld(qc::VR_Melee_PointVel(Ent (b), 1.0f));
+	v0 = qc::VR_Blow_ToWorld(game::self (), qc::VR_Melee_PointVel(Ent (b), 1.0f));
 	vel = v0 * qc::VRMetersToUnits();
 	// if(e.health <= 0 || e.vr_corpse == 2 || e.vr_corpse_dying)
 	t0 = E(e)->health <= 0.0f || E(e)->vr_corpse == 2.0f;
@@ -2902,20 +2902,20 @@ float VR_Limb_GibsWanted (Ent self)
 }
 
 // vr_limbs.qc:1111
-float VR_Decap_Blow (Ent targ, Ent attacker, float xDamage)
+float VR_Decap_Blow (Ent self, Ent targ, Ent attacker, float xDamage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Decap_Blow);
 	bool t0;
 	// if(VR_Decap_HeadBlow(targ, attacker, xDamage))
-	t0 = qc::VR_Decap_HeadBlow(game::self (), targ, attacker, xDamage) != 0.0f;
+	t0 = qc::VR_Decap_HeadBlow(self, targ, attacker, xDamage) != 0.0f;
 	if (t0)
 	{
 		// return TRUE;
 		return G->TRUE_;
 	}
 	// return VR_Limb_Blow(targ, attacker, xDamage);
-	return qc::VR_Limb_Blow(game::self (), targ, attacker, xDamage);
+	return qc::VR_Limb_Blow(self, targ, attacker, xDamage);
 }
 
 // vr_limbs.qc:1120
@@ -2983,37 +2983,37 @@ void VR_Decap_Pellet (Ent e, float xDamage, glm::vec3 xAt, glm::vec3 xDir)
 }
 
 // vr_limbs.qc:1155
-float VR_Decap_BlastArm (Ent targ)
+float VR_Decap_BlastArm (Ent self, Ent targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Decap_BlastArm);
 	bool t0;
 	// if(VR_Decap_HeadBlastArm(targ))
-	t0 = qc::VR_Decap_HeadBlastArm(game::self (), targ) != 0.0f;
+	t0 = qc::VR_Decap_HeadBlastArm(self, targ) != 0.0f;
 	if (t0)
 	{
 		// return TRUE;
 		return G->TRUE_;
 	}
 	// return VR_Limb_BlastArm(targ);
-	return qc::VR_Limb_BlastArm(game::self (), targ);
+	return qc::VR_Limb_BlastArm(self, targ);
 }
 
 // vr_limbs.qc:1164
-float VR_Decap_BoltArm (Ent targ, glm::vec3 xAt, glm::vec3 xDir, float xDamage)
+float VR_Decap_BoltArm (Ent self, Ent targ, glm::vec3 xAt, glm::vec3 xDir, float xDamage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Decap_BoltArm);
 	bool t0;
 	// if(VR_Decap_HeadBoltArm(targ, xAt, xDir, xDamage))
-	t0 = qc::VR_Decap_HeadBoltArm(game::self (), targ, xAt, xDir, xDamage) != 0.0f;
+	t0 = qc::VR_Decap_HeadBoltArm(self, targ, xAt, xDir, xDamage) != 0.0f;
 	if (t0)
 	{
 		// return TRUE;
 		return G->TRUE_;
 	}
 	// return VR_Limb_BoltArm(targ, xAt, xDir, xDamage);
-	return qc::VR_Limb_BoltArm(game::self (), targ, xAt, xDir, xDamage);
+	return qc::VR_Limb_BoltArm(self, targ, xAt, xDir, xDamage);
 }
 
 // vr_limbs.qc:1179
@@ -3384,7 +3384,7 @@ void VR_Limb_GibsWanted ()
 void VR_Decap_Blow ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Decap_Blow (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
+	F(OFS_RETURN) = qc::VR_Decap_Blow (game::self (), Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), F(OFS_PARM2));
 }
 void VR_Decap_CorpseBlow ()
 {
@@ -3410,12 +3410,12 @@ void VR_Decap_Pellet ()
 void VR_Decap_BlastArm ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Decap_BlastArm (Ent (I(OFS_PARM0)));
+	F(OFS_RETURN) = qc::VR_Decap_BlastArm (game::self (), Ent (I(OFS_PARM0)));
 }
 void VR_Decap_BoltArm ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Decap_BoltArm (Ent (I(OFS_PARM0)), QV(OFS_PARM1), QV(OFS_PARM2), F(OFS_PARM3));
+	F(OFS_RETURN) = qc::VR_Decap_BoltArm (game::self (), Ent (I(OFS_PARM0)), QV(OFS_PARM1), QV(OFS_PARM2), F(OFS_PARM3));
 }
 void VR_Decap_ProjArm ()
 {

@@ -101,12 +101,12 @@ void cu_T_ExplosiveTouch ()
 	if (QCPP_SEQ(E(G->other)->classname, QSTR(53630, "monster_shambler")))
 	{
 		// cu_BecomeWeakExplosion();
-		qc::cu_BecomeWeakExplosion();
+		qc::cu_BecomeWeakExplosion(game::self ());
 		// }
 		return;
 	}
 	// cu_BecomeExplosion();
-	qc::cu_BecomeExplosion();
+	qc::cu_BecomeExplosion(game::self ());
 	// }
 }
 
@@ -188,7 +188,7 @@ void cu_W_FireRocket (Ent self)
 	// cu_loc = self.origin + v_forward * 8 + '0 0 16';
 	cu_loc = (self->origin + (G->v_forward * 8.0f)) + glm::vec3(0.0f, 0.0f, 16.0f);
 	// cu_missile = cu_launch_rocket( cu_loc, v_forward * 1000 );
-	cu_missile = qc::cu_launch_rocket(cu_loc, G->v_forward * 1000.0f).ofs ();
+	cu_missile = qc::cu_launch_rocket(game::self (), cu_loc, G->v_forward * 1000.0f).ofs ();
 	// self.cu_attack_finished = time + 0.8;
 	self.set (&qfields::cu_attack_finished, G->time + 0.800000012f);
 	// }
@@ -207,7 +207,7 @@ void cu_GrenadeExplode ()
 	F(OFS_PARM4) = G->TRUE_;
 	QCPP_CALL(793781, 5, qct::cu_T_RadiusDamage);
 	// cu_BecomeExplosion ();
-	qc::cu_BecomeExplosion ();
+	qc::cu_BecomeExplosion (game::self ());
 	// }
 }
 

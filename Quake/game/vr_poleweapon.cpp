@@ -70,16 +70,16 @@ float VR_PoleWeapon (float xWid, float xFlags)
 }
 
 // vr_poleweapon.qc:25
-float VR_PoleHeld (float xHand)
+float VR_PoleHeld (Ent self, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PoleHeld);
 	float t0;
 	// return VR_SpearHeld(xHand) || DW_LanceHeld(xHand);
-	t0 = qc::VR_SpearHeld(game::self (), xHand);
+	t0 = qc::VR_SpearHeld(self, xHand);
 	if (!(t0 != 0.0f))
 	{
-		F(OFS_RETURN) = qc::DW_LanceHeld(game::self (), xHand);
+		F(OFS_RETURN) = qc::DW_LanceHeld(self, xHand);
 	}
 	return t0 || F(OFS_RETURN);
 }
@@ -207,7 +207,7 @@ void VR_PoleMelee (float xHand)
 		if (((E(G->self)->melee_hit_sound_played * (xHand != G->cVR_OffHand)) + (E(G->self)->offhand_melee_hit_sound_played * (xHand == G->cVR_OffHand))) == G->cVR_OffHand)
 		{
 			// VRMeleeHapticByHand(xHand);
-			qc::VRMeleeHapticByHand(xHand);
+			qc::VRMeleeHapticByHand(game::self (), xHand);
 			// VR_SoundVaried(self, VRGetHandChannel(xHand), VR_Melee_HitSoundOn(victim, "fisthit.wav", !shaft), 1.0, ATTN_NORM);
 			t8 = (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand));
 			I(OFS_RETURN) = qc::VR_Melee_HitSoundOn(game::self (), Ent (victim), QSTRS(53746, "fisthit.wav"), float(!shaft)).id ();
@@ -230,7 +230,7 @@ void VR_PoleMelee (float xHand)
 	if (((E(G->self)->melee_hit_sound_played * (xHand != G->cVR_OffHand)) + (E(G->self)->offhand_melee_hit_sound_played * (xHand == G->cVR_OffHand))) == G->cVR_OffHand)
 	{
 		// VRMeleeHapticByHand(xHand);
-		qc::VRMeleeHapticByHand(xHand);
+		qc::VRMeleeHapticByHand(game::self (), xHand);
 		// VR_SoundVaried(self, VRGetHandChannel(xHand), "player/axhit2.wav", 1, ATTN_NORM);
 		qc::VR_SoundVaried(G->self, (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)), QSTRS(53747, "player/axhit2.wav"), 1.0f, G->TRUE_);
 		// VRSetMeleeHitSoundPlayed(xHand, TRUE);
@@ -258,7 +258,7 @@ void VR_PoleWeapon ()
 void VR_PoleHeld ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_PoleHeld (F(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_PoleHeld (game::self (), F(OFS_PARM0));
 }
 void VR_PoleHeadFrom ()
 {

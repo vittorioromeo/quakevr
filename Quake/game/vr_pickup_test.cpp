@@ -149,7 +149,7 @@ void VR_PickupTest_SpawnFunc (Ent self, float wid)
 	if (wid == 4.0f)
 	{
 		self.set (&qfields::classname, QSTRS(54093, "weapon_shotgun"));
-		qc::weapon_shotgun();
+		qc::weapon_shotgun(game::self ());
 		// };
 		return;
 	}
@@ -157,7 +157,7 @@ void VR_PickupTest_SpawnFunc (Ent self, float wid)
 	if (wid == 5.0f)
 	{
 		self.set (&qfields::classname, QSTRS(54096, "weapon_supershotgun"));
-		qc::weapon_supershotgun();
+		qc::weapon_supershotgun(game::self ());
 		// };
 		return;
 	}
@@ -165,7 +165,7 @@ void VR_PickupTest_SpawnFunc (Ent self, float wid)
 	if (wid == 6.0f)
 	{
 		self.set (&qfields::classname, QSTRS(54099, "weapon_nailgun"));
-		qc::weapon_nailgun();
+		qc::weapon_nailgun(game::self ());
 		// };
 		return;
 	}
@@ -173,7 +173,7 @@ void VR_PickupTest_SpawnFunc (Ent self, float wid)
 	if (wid == 7.0f)
 	{
 		self.set (&qfields::classname, QSTRS(54103, "weapon_supernailgun"));
-		qc::weapon_supernailgun();
+		qc::weapon_supernailgun(game::self ());
 		// };
 		return;
 	}
@@ -181,7 +181,7 @@ void VR_PickupTest_SpawnFunc (Ent self, float wid)
 	if (wid == 8.0f)
 	{
 		self.set (&qfields::classname, QSTRS(54107, "weapon_grenadelauncher"));
-		qc::weapon_grenadelauncher();
+		qc::weapon_grenadelauncher(game::self ());
 		// };
 		return;
 	}
@@ -189,7 +189,7 @@ void VR_PickupTest_SpawnFunc (Ent self, float wid)
 	if (wid == 10.0f)
 	{
 		self.set (&qfields::classname, QSTRS(54113, "weapon_rocketlauncher"));
-		qc::weapon_rocketlauncher();
+		qc::weapon_rocketlauncher(game::self ());
 		// };
 		return;
 	}
@@ -197,7 +197,7 @@ void VR_PickupTest_SpawnFunc (Ent self, float wid)
 	if (wid == 11.0f)
 	{
 		self.set (&qfields::classname, QSTRS(54118, "weapon_lightning"));
-		qc::weapon_lightning();
+		qc::weapon_lightning(game::self ());
 		// };
 		return;
 	}
@@ -205,7 +205,7 @@ void VR_PickupTest_SpawnFunc (Ent self, float wid)
 	if (wid == 3.0f)
 	{
 		self.set (&qfields::classname, QSTRS(54089, "weapon_mjolnir"));
-		qc::weapon_mjolnir();
+		qc::weapon_mjolnir(game::self ());
 		// };
 		return;
 	}
@@ -213,13 +213,13 @@ void VR_PickupTest_SpawnFunc (Ent self, float wid)
 	if (wid == 12.0f)
 	{
 		self.set (&qfields::classname, QSTRS(54122, "weapon_laser_gun"));
-		qc::weapon_laser_gun();
+		qc::weapon_laser_gun(game::self ());
 		// };
 		return;
 	}
 	// else                                 { self.classname = "weapon_proximity_gun"; weapon_proximity_gun(); }
 	self.set (&qfields::classname, QSTRS(54111, "weapon_proximity_gun"));
-	qc::weapon_proximity_gun();
+	qc::weapon_proximity_gun(game::self ());
 	// };
 }
 
@@ -1086,7 +1086,7 @@ float VR_FgBusyTest_Offer (float xHow, float xBusy)
 		// VRSetHandEmpty(pl, h);
 		qc::VRSetHandEmpty(Ent (pl), h);
 		// W_SetCurrentAmmo();
-		qc::W_SetCurrentAmmo();
+		qc::W_SetCurrentAmmo(game::self ());
 		// else if(xHow == 1 && w.model != string_null)
 	}
 	else
@@ -1403,32 +1403,32 @@ Ent VR_ClassTest_Spawn (Str c, glm::vec3 at, float wid)
 		// if(c == "weapon_axe")           { weapon_axe(); }
 		if (QCPP_SEQ(c, QSTR(54086, "weapon_axe")))
 		{
-			qc::weapon_axe();
+			qc::weapon_axe(game::self ());
 			// else if(c == "weapon_knight_sword")  { weapon_knight_sword(); }
 		}
 		else if (QCPP_SEQ(c, QSTR(54125, "weapon_knight_sword")))
 		{
-			qc::weapon_knight_sword();
+			qc::weapon_knight_sword(game::self ());
 			// else if(c == "weapon_hknight_sword") { weapon_hknight_sword(); }
 		}
 		else if (QCPP_SEQ(c, QSTR(58236, "weapon_hknight_sword")))
 		{
-			qc::weapon_hknight_sword();
+			qc::weapon_hknight_sword(game::self ());
 			// else if(c == "weapon_chainsaw")      { weapon_chainsaw(); }
 		}
 		else if (QCPP_SEQ(c, QSTR(54128, "weapon_chainsaw")))
 		{
-			qc::weapon_chainsaw();
+			qc::weapon_chainsaw(game::self ());
 			// else if(c == "weapon_gruntgun")      { weapon_gruntgun(); }
 		}
 		else if (QCPP_SEQ(c, QSTR(54130, "weapon_gruntgun")))
 		{
-			qc::weapon_gruntgun();
+			qc::weapon_gruntgun(game::self ());
 			// else                                 { weapon_enfrifle(); }
 		}
 		else
 		{
-			qc::weapon_enfrifle();
+			qc::weapon_enfrifle(game::self ());
 			// self = oself;
 		}
 	}

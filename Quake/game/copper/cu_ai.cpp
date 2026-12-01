@@ -445,7 +445,7 @@ float cu_ReprioritizeEnemy (Ent self)
 		t0 = QI((float)((int)E(cu_pl)->flags & (int)G->FL_CLIENT_) != 0.0f);
 		if (!t0) break;
 		// if (cu_FilterTarget(cu_pl))
-		t0 = QI(qc::cu_FilterTarget(Ent (cu_pl)) != 0.0f);
+		t0 = QI(qc::cu_FilterTarget(game::self (), Ent (cu_pl)) != 0.0f);
 		if (t0)
 		{
 			// cu_priority = cu_enemy_priority(cu_pl);
@@ -1024,7 +1024,7 @@ s785589:
 }
 
 // copper/cu_ai.qc:634
-float cu_FilterTarget (Ent cu_client)
+float cu_FilterTarget (Ent self, Ent cu_client)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_FilterTarget);
@@ -1054,7 +1054,7 @@ float cu_FilterTarget (Ent cu_client)
 		return 0.0f;
 	}
 	// if (cu_range(cu_client) == cu_RANGE_TOOFAR)
-	F(OFS_RETURN) = qc::cu_range(game::self (), cu_client);
+	F(OFS_RETURN) = qc::cu_range(self, cu_client);
 	if (F(OFS_RETURN) == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
 	{
 		// return cu_FALSE;
@@ -1105,7 +1105,7 @@ s785674:
 		return 0.0f;
 	}
 	// if (!cu_FilterTarget(cu_client))
-	t0 = qc::cu_FilterTarget(Ent (cu_client));
+	t0 = qc::cu_FilterTarget(game::self (), Ent (cu_client));
 	if (!QI(t0))
 	{
 		// return cu_FALSE;
@@ -1115,7 +1115,7 @@ s785674:
 	t0 = QCPP_SNE(E(cu_client)->classname, QSTR(53483, "player"));
 	if (QI(t0))
 	{
-		t1 = !qc::cu_FilterTarget(E(cu_client)->enemy);
+		t1 = !qc::cu_FilterTarget(game::self (), E(cu_client)->enemy);
 	}
 	if (t0 && t1)
 	{
@@ -1634,37 +1634,37 @@ float cu_ai_floatmove_ceiltrace (Ent self, glm::vec3 cu_mask)
 }
 
 // copper/cu_ai.qc:1047
-float cu_ai_floatmove_ceilcheck ()
+float cu_ai_floatmove_ceilcheck (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ai_floatmove_ceilcheck);
 	float t0;
 	// if (!cu_ai_floatmove_ceiltrace('0 0 1')) return cu_FALSE;
-	t0 = qc::cu_ai_floatmove_ceiltrace(game::self (), glm::vec3(0.0f, 0.0f, 1.0f));
+	t0 = qc::cu_ai_floatmove_ceiltrace(self, glm::vec3(0.0f, 0.0f, 1.0f));
 	if (!QI(t0))
 	{
 		return 0.0f;
 	}
 	// if (!cu_ai_floatmove_ceiltrace('1 1 1')) return cu_FALSE;
-	t0 = qc::cu_ai_floatmove_ceiltrace(game::self (), glm::vec3(1.0f, 1.0f, 1.0f));
+	t0 = qc::cu_ai_floatmove_ceiltrace(self, glm::vec3(1.0f, 1.0f, 1.0f));
 	if (!QI(t0))
 	{
 		return 0.0f;
 	}
 	// if (!cu_ai_floatmove_ceiltrace('-1 1 1')) return cu_FALSE;
-	t0 = qc::cu_ai_floatmove_ceiltrace(game::self (), glm::vec3(-1.0f, 1.0f, 1.0f));
+	t0 = qc::cu_ai_floatmove_ceiltrace(self, glm::vec3(-1.0f, 1.0f, 1.0f));
 	if (!QI(t0))
 	{
 		return 0.0f;
 	}
 	// if (!cu_ai_floatmove_ceiltrace('1 -1 1')) return cu_FALSE;
-	t0 = qc::cu_ai_floatmove_ceiltrace(game::self (), glm::vec3(1.0f, -1.0f, 1.0f));
+	t0 = qc::cu_ai_floatmove_ceiltrace(self, glm::vec3(1.0f, -1.0f, 1.0f));
 	if (!QI(t0))
 	{
 		return 0.0f;
 	}
 	// if (!cu_ai_floatmove_ceiltrace('-1 -1 1')) return cu_FALSE;
-	t0 = qc::cu_ai_floatmove_ceiltrace(game::self (), glm::vec3(-1.0f, -1.0f, 1.0f));
+	t0 = qc::cu_ai_floatmove_ceiltrace(self, glm::vec3(-1.0f, -1.0f, 1.0f));
 	if (!QI(t0))
 	{
 		return 0.0f;
@@ -1694,7 +1694,7 @@ float cu_ai_fishmovecheck (Ent self)
 	if (!t0)
 	{
 		// !cu_ai_floatmove_ceilcheck()) // goddamn fish noclipping through ceilings
-		t1 = !qc::cu_ai_floatmove_ceilcheck();
+		t1 = !qc::cu_ai_floatmove_ceilcheck(game::self ());
 	}
 	if (t0 || t1)
 	{
@@ -1924,16 +1924,16 @@ void cu_ai_floatmove_finish (Ent self, float cu_dist)
 }
 
 // copper/cu_ai.qc:1201
-void cu_movetogoalplus (float cu_dist)
+void cu_movetogoalplus (Ent self, float cu_dist)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_movetogoalplus);
 	// cu_ai_floatmove_start();
-	qc::cu_ai_floatmove_start(game::self ());
+	qc::cu_ai_floatmove_start(self);
 	// movetogoal(cu_dist);
 	bi::movetogoal (cu_dist);
 	// cu_ai_floatmove_finish(cu_dist);
-	qc::cu_ai_floatmove_finish(game::self (), cu_dist);
+	qc::cu_ai_floatmove_finish(self, cu_dist);
 	// }
 }
 
@@ -1965,14 +1965,14 @@ float cu_walkmoveplus (Ent self, float cu_yaw, float cu_dist)
 }
 
 // copper/cu_ai.qc:1231
-float cu_walkmove_jitter (float cu_yaw, float cu_dist)
+float cu_walkmove_jitter (Ent self, float cu_yaw, float cu_dist)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_walkmove_jitter);
 	float cu_yd;
 	bool t0;
 	// if (cu_walkmoveplus(cu_yaw, cu_dist)) return cu_TRUE;
-	t0 = qc::cu_walkmoveplus(game::self (), cu_yaw, cu_dist) != 0.0f;
+	t0 = qc::cu_walkmoveplus(self, cu_yaw, cu_dist) != 0.0f;
 	if (t0)
 	{
 		return G->TRUE_;
@@ -1989,13 +1989,13 @@ float cu_walkmove_jitter (float cu_yaw, float cu_dist)
 		cu_yd = 15.0f;
 		// if (cu_walkmoveplus(cu_yaw + cu_yd, cu_dist)) return cu_TRUE;
 	}
-	t0 = qc::cu_walkmoveplus(game::self (), cu_yaw + cu_yd, cu_dist) != 0.0f;
+	t0 = qc::cu_walkmoveplus(self, cu_yaw + cu_yd, cu_dist) != 0.0f;
 	if (t0)
 	{
 		return G->TRUE_;
 	}
 	// if (cu_walkmoveplus(cu_yaw - cu_yd, cu_dist)) return cu_TRUE;
-	t0 = qc::cu_walkmoveplus(game::self (), cu_yaw - cu_yd, cu_dist) != 0.0f;
+	t0 = qc::cu_walkmoveplus(self, cu_yaw - cu_yd, cu_dist) != 0.0f;
 	if (t0)
 	{
 		return G->TRUE_;
@@ -2019,15 +2019,15 @@ void cu_ai_rush (float cu_d)
 	// cu_ai_face();
 	qc::cu_ai_face(game::self ());
 	// if ( !cu_walkmove_jitter(self.ideal_yaw, cu_d) )
-	t0 = qc::cu_walkmove_jitter(E(G->self)->ideal_yaw, cu_d);
+	t0 = qc::cu_walkmove_jitter(game::self (), E(G->self)->ideal_yaw, cu_d);
 	if (!QI(t0))
 	{
 		// if ( !cu_walkmove_jitter(self.ideal_yaw, cu_d * 0.5) )
-		t0 = qc::cu_walkmove_jitter(E(G->self)->ideal_yaw, cu_d * 0.5f);
+		t0 = qc::cu_walkmove_jitter(game::self (), E(G->self)->ideal_yaw, cu_d * 0.5f);
 		if (!QI(t0))
 		{
 			// if (!cu_walkmove_jitter(self.ideal_yaw, 1))
-			t0 = qc::cu_walkmove_jitter(E(G->self)->ideal_yaw, 1.0f);
+			t0 = qc::cu_walkmove_jitter(game::self (), E(G->self)->ideal_yaw, 1.0f);
 			if (!QI(t0))
 			{
 				// if (self.oldorigin == self.origin && cu_d > 0)
@@ -2069,15 +2069,15 @@ float cu_ai_charge (float cu_d)
 	// cu_ai_face();
 	qc::cu_ai_face(game::self ());
 	// if ( !cu_walkmove_jitter(self.ideal_yaw, cu_d) )
-	t0 = qc::cu_walkmove_jitter(E(G->self)->ideal_yaw, cu_d);
+	t0 = qc::cu_walkmove_jitter(game::self (), E(G->self)->ideal_yaw, cu_d);
 	if (!QI(t0))
 	{
 		// if ( !cu_walkmove_jitter(self.ideal_yaw, cu_d * 0.5) )
-		t0 = qc::cu_walkmove_jitter(E(G->self)->ideal_yaw, cu_d * 0.5f);
+		t0 = qc::cu_walkmove_jitter(game::self (), E(G->self)->ideal_yaw, cu_d * 0.5f);
 		if (!QI(t0))
 		{
 			// if (cu_walkmove_jitter(self.ideal_yaw, 1))
-			t0 = qc::cu_walkmove_jitter(E(G->self)->ideal_yaw, 1.0f) != 0.0f;
+			t0 = qc::cu_walkmove_jitter(game::self (), E(G->self)->ideal_yaw, 1.0f) != 0.0f;
 			if (!QI(t0)) goto s786507;
 			// return cu_TRUE;
 			return G->TRUE_;
@@ -2117,7 +2117,7 @@ void cu_ai_charge_side ()
 	// cu_heading = vectoyaw(cu_dtemp - self.origin);
 	cu_heading = bi::vectoyaw (cu_dtemp - E(G->self)->origin);
 	// cu_walkmove_jitter(cu_heading, 20);
-	qc::cu_walkmove_jitter(cu_heading, 20.0f);
+	qc::cu_walkmove_jitter(game::self (), cu_heading, 20.0f);
 	// }
 }
 
@@ -2195,7 +2195,7 @@ void cu_ai_forward (Ent self, float cu_dist)
 {
 	const FnFrame frame (fnum::cu_ai_forward);
 	// cu_walkmove_jitter (self.angles_y, cu_dist);
-	qc::cu_walkmove_jitter(self->angles.y, cu_dist);
+	qc::cu_walkmove_jitter(game::self (), self->angles.y, cu_dist);
 	// }
 }
 
@@ -2204,25 +2204,25 @@ void cu_ai_back (Ent self, float cu_dist)
 {
 	const FnFrame frame (fnum::cu_ai_back);
 	// cu_walkmove_jitter ( (self.angles_y+180), cu_dist);
-	qc::cu_walkmove_jitter(self->angles.y + 180.0f, cu_dist);
+	qc::cu_walkmove_jitter(game::self (), self->angles.y + 180.0f, cu_dist);
 	// }
 }
 
 // copper/cu_ai.qc:1410
-void cu_ai_pain (float cu_dist)
+void cu_ai_pain (Ent self, float cu_dist)
 {
 	const FnFrame frame (fnum::cu_ai_pain);
 	// cu_ai_back (cu_dist);
-	qc::cu_ai_back(game::self (), cu_dist);
+	qc::cu_ai_back(self, cu_dist);
 	// }
 }
 
 // copper/cu_ai.qc:1422
-void cu_ai_painforward (float cu_dist)
+void cu_ai_painforward (Ent self, float cu_dist)
 {
 	const FnFrame frame (fnum::cu_ai_painforward);
 	// cu_ai_forward (cu_dist);
-	qc::cu_ai_forward(game::self (), cu_dist);
+	qc::cu_ai_forward(self, cu_dist);
 	// }
 }
 
@@ -2247,7 +2247,7 @@ void cu_ai_walk (float cu_dist)
 		return;
 	}
 	// cu_movetogoalplus(cu_dist); // wraps movetogoal
-	qc::cu_movetogoalplus(cu_dist);
+	qc::cu_movetogoalplus(game::self (), cu_dist);
 	// }
 }
 
@@ -2552,7 +2552,7 @@ s786767:
 		return;
 	}
 	// cu_movetogoalplus(cu_dist); // wraps movetogoal()
-	qc::cu_movetogoalplus(cu_dist);
+	qc::cu_movetogoalplus(game::self (), cu_dist);
 	// }
 }
 
@@ -2697,7 +2697,7 @@ void cu_FoundTarget ()
 void cu_FilterTarget ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::cu_FilterTarget (Ent (I(OFS_PARM0)));
+	F(OFS_RETURN) = qc::cu_FilterTarget (game::self (), Ent (I(OFS_PARM0)));
 }
 void cu_FindTarget ()
 {
@@ -2765,7 +2765,7 @@ void cu_ai_floatmove_ceiltrace ()
 void cu_ai_floatmove_ceilcheck ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::cu_ai_floatmove_ceilcheck ();
+	F(OFS_RETURN) = qc::cu_ai_floatmove_ceilcheck (game::self ());
 }
 void cu_ai_fishmovecheck ()
 {
@@ -2786,7 +2786,7 @@ void cu_ai_floatmove_finish ()
 void cu_movetogoalplus ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_movetogoalplus (F(OFS_PARM0));
+	qc::cu_movetogoalplus (game::self (), F(OFS_PARM0));
 	QCPP_DONEG();
 }
 void cu_walkmoveplus ()
@@ -2797,7 +2797,7 @@ void cu_walkmoveplus ()
 void cu_walkmove_jitter ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::cu_walkmove_jitter (F(OFS_PARM0), F(OFS_PARM1));
+	F(OFS_RETURN) = qc::cu_walkmove_jitter (game::self (), F(OFS_PARM0), F(OFS_PARM1));
 }
 void cu_ai_rush ()
 {
@@ -2843,13 +2843,13 @@ void cu_ai_back ()
 void cu_ai_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_ai_pain (F(OFS_PARM0));
+	qc::cu_ai_pain (game::self (), F(OFS_PARM0));
 	QCPP_DONEG();
 }
 void cu_ai_painforward ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_ai_painforward (F(OFS_PARM0));
+	qc::cu_ai_painforward (game::self (), F(OFS_PARM0));
 	QCPP_DONEG();
 }
 void cu_ai_walk ()

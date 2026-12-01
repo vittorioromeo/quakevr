@@ -159,12 +159,12 @@ void cu_powerup_touch ()
 }
 
 // copper/cu_item_powerups.qc:104
-void cu_precache_invulnerability ()
+void cu_precache_invulnerability (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_precache_invulnerability);
 	// cu_precache_model_safe ("progs/invul.mdl");
-	qc::cu_precache_model_safe (game::self (), QSTRS(75748, "progs/invul.mdl"));
+	qc::cu_precache_model_safe (self, QSTRS(75748, "progs/invul.mdl"));
 	// cu_precache_sound_safe ("items/protect.wav");
 	qc::cu_precache_sound_safe (QSTRS(54003, "items/protect.wav"));
 	// cu_precache_sound_safe ("items/protect2.wav");
@@ -198,7 +198,7 @@ void cu_item_artifact_invulnerability (Ent self)
 	// self.touch = cu_powerup_touch;
 	self.set (&qfields::touch, G->cu_powerup_touch);
 	// cu_precache_invulnerability();
-	qc::cu_precache_invulnerability();
+	qc::cu_precache_invulnerability(game::self ());
 	// self.noise = "items/protect.wav";
 	self.set (&qfields::noise, QSTRS(54003, "items/protect.wav"));
 	// setmodel (self, "progs/invul.mdl");
@@ -221,12 +221,12 @@ void cu_item_artifact_invulnerability (Ent self)
 }
 
 // copper/cu_item_powerups.qc:148
-void cu_precache_envirosuit ()
+void cu_precache_envirosuit (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_precache_envirosuit);
 	// cu_precache_model_safe ("progs/suit.mdl");
-	qc::cu_precache_model_safe (game::self (), QSTRS(54006, "progs/suit.mdl"));
+	qc::cu_precache_model_safe (self, QSTRS(54006, "progs/suit.mdl"));
 	// cu_precache_sound_safe ("items/suit.wav");
 	qc::cu_precache_sound_safe (QSTRS(54007, "items/suit.wav"));
 	// cu_precache_sound_safe ("items/suit2.wav");
@@ -258,7 +258,7 @@ void cu_item_artifact_envirosuit (Ent self)
 	// self.touch = cu_powerup_touch;
 	self.set (&qfields::touch, G->cu_powerup_touch);
 	// cu_precache_envirosuit();
-	qc::cu_precache_envirosuit();
+	qc::cu_precache_envirosuit(game::self ());
 	// self.noise = "items/suit.wav";
 	self.set (&qfields::noise, QSTRS(54007, "items/suit.wav"));
 	// setmodel (self, "progs/suit.mdl");
@@ -281,12 +281,12 @@ void cu_item_artifact_envirosuit (Ent self)
 }
 
 // copper/cu_item_powerups.qc:191
-void cu_precache_invisibility ()
+void cu_precache_invisibility (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_precache_invisibility);
 	// cu_precache_model_safe ("progs/invis.mdl");
-	qc::cu_precache_model_safe (game::self (), QSTRS(75749, "progs/invis.mdl"));
+	qc::cu_precache_model_safe (self, QSTRS(75749, "progs/invis.mdl"));
 	// cu_precache_sound_safe ("items/inv1.wav");
 	qc::cu_precache_sound_safe (QSTRS(54011, "items/inv1.wav"));
 	// cu_precache_sound_safe ("items/inv2.wav");
@@ -321,7 +321,7 @@ void cu_item_artifact_invisibility (Ent self)
 	// self.touch = cu_powerup_touch;
 	self.set (&qfields::touch, G->cu_powerup_touch);
 	// cu_precache_invisibility();
-	qc::cu_precache_invisibility();
+	qc::cu_precache_invisibility(game::self ());
 	// self.noise = "items/inv1.wav";
 	self.set (&qfields::noise, QSTRS(54011, "items/inv1.wav"));
 	// setmodel (self, "progs/invis.mdl");
@@ -344,12 +344,12 @@ void cu_item_artifact_invisibility (Ent self)
 }
 
 // copper/cu_item_powerups.qc:237
-void cu_precache_super_damage ()
+void cu_precache_super_damage (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_precache_super_damage);
 	// cu_precache_model_safe ("progs/quaddama.mdl");
-	qc::cu_precache_model_safe (game::self (), QSTRS(54015, "progs/quaddama.mdl"));
+	qc::cu_precache_model_safe (self, QSTRS(54015, "progs/quaddama.mdl"));
 	// cu_precache_sound_safe ("items/damage.wav");
 	qc::cu_precache_sound_safe (QSTRS(54016, "items/damage.wav"));
 	// cu_precache_sound_safe ("items/damage2.wav");
@@ -383,7 +383,7 @@ void cu_item_artifact_super_damage (Ent self)
 	// self.touch = cu_powerup_touch;
 	self.set (&qfields::touch, G->cu_powerup_touch);
 	// cu_precache_super_damage();
-	qc::cu_precache_super_damage();
+	qc::cu_precache_super_damage(game::self ());
 	// setmodel (self, "progs/quaddama.mdl");
 	bi::setmodel (self, QSTRS(54015, "progs/quaddama.mdl"));
 	// self.netname = "Quad Damage";
@@ -442,7 +442,7 @@ void cu_powerup_touch ()
 void cu_precache_invulnerability ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_precache_invulnerability ();
+	qc::cu_precache_invulnerability (game::self ());
 	QCPP_DONEG();
 }
 void cu_item_artifact_invulnerability ()
@@ -454,7 +454,7 @@ void cu_item_artifact_invulnerability ()
 void cu_precache_envirosuit ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_precache_envirosuit ();
+	qc::cu_precache_envirosuit (game::self ());
 	QCPP_DONEG();
 }
 void cu_item_artifact_envirosuit ()
@@ -466,7 +466,7 @@ void cu_item_artifact_envirosuit ()
 void cu_precache_invisibility ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_precache_invisibility ();
+	qc::cu_precache_invisibility (game::self ());
 	QCPP_DONEG();
 }
 void cu_item_artifact_invisibility ()
@@ -478,7 +478,7 @@ void cu_item_artifact_invisibility ()
 void cu_precache_super_damage ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_precache_super_damage ();
+	qc::cu_precache_super_damage (game::self ());
 	QCPP_DONEG();
 }
 void cu_item_artifact_super_damage ()

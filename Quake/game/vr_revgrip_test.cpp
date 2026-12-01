@@ -60,13 +60,13 @@ float VR_RG_Dagger ()
 }
 
 // vr_revgrip_test.qc:28
-glm::vec3 VR_RG_Line ()
+glm::vec3 VR_RG_Line (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RG_Line);
 	int b;
 	// entity b = VR_Blow(cVR_MainHand);
-	b = qc::VR_Blow(game::self (), G->TRUE_).ofs ();
+	b = qc::VR_Blow(self, G->TRUE_).ofs ();
 	// return normalize(b.mh_far - b.mh_grip);
 	return qbi::normalize(E(b)->mh_far - E(b)->mh_grip);
 }
@@ -464,7 +464,7 @@ void VR_RG_Catch (float xDown, float xForce, float t)
 		// float turn = VR_RG_TurnBetween(vr_rg_f0, vr_rg_u0, f1, u1);
 		turn = qc::VR_RG_TurnBetween(G->vr_rg_f0, G->vr_rg_u0, f1, u1);
 		// float along = VR_RG_Line() * vr_rg_blade;
-		QSETV(OFS_RETURN, qc::VR_RG_Line());
+		QSETV(OFS_RETURN, qc::VR_RG_Line(game::self ()));
 		along = qdot(QV(OFS_RETURN), G->vr_rg_blade);
 		// if(want2)
 		if (want2 != 0.0f)
@@ -573,7 +573,7 @@ void VR_RG_Frame ()
 			// vr_rg_u0 = weapondrawnpose(p, h, 45);
 			G->vr_rg_u0 = bi::weapondrawnpose (Ent (p), h, 45.0f);
 			// vr_rg_blade = VR_RG_Line();
-			G->vr_rg_blade = qc::VR_RG_Line();
+			G->vr_rg_blade = qc::VR_RG_Line(game::self ());
 			// vector may = weapondrawnpose(p, h, 46);
 			may = bi::weapondrawnpose (Ent (p), h, 46.0f);
 			// VR_Test_Check(vlen(vr_rg_f0) > 0.9 && !VR_RG_Reversed() && may_x < 0.01, sprintf("the dagger given: drawn upright (flip %.2f)", may_x));
@@ -787,7 +787,7 @@ s315950:
 		if ((G->vr_et_s == 1.0f) && (t > 0.300000012f))
 		{
 			// VRHolsterHandWeapon(p, h, QVR_HS_RIGHT_HIP_HOLSTER);
-			qc::VRHolsterHandWeapon(Ent (p), h, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+			qc::VRHolsterHandWeapon(game::self (), Ent (p), h, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 			// VR_Test_Check(VRIsHandWeaponless(p, h) && getHolsterWeapon(QVR_HS_RIGHT_HIP_HOLSTER) == WID_SWORD,
 			t7 = ((E(p)->weapon * (h != G->cVR_OffHand)) + (E(p)->weapon2 * (h == G->cVR_OffHand))) == 0.0f;
 			t4 = t7 != 0.0f;
@@ -806,7 +806,7 @@ s315950:
 		if ((G->vr_et_s == 2.0f) && (t > 0.300000012f))
 		{
 			// VRDrawHolsterWeapon(p, h, QVR_HS_RIGHT_HIP_HOLSTER);
-			qc::VRDrawHolsterWeapon(Ent (p), h, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+			qc::VRDrawHolsterWeapon(game::self (), Ent (p), h, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 			// VR_Test_Check(VRGetEntWeapon(p, h) == WID_SWORD && VR_RG_Reversed(), "drawn again: still reversed");
 			t9 = ((E(p)->weapon * (h != G->cVR_OffHand)) + (E(p)->weapon2 * (h == G->cVR_OffHand))) == 13.0f;
 			if (QI(t9))
@@ -958,7 +958,7 @@ void VR_RG_Dagger ()
 void VR_RG_Line ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_RG_Line ();
+	const glm::vec3 r = qc::VR_RG_Line (game::self ());
 	QSETV(OFS_RETURN, r);
 }
 void VR_RG_DaggerAt ()

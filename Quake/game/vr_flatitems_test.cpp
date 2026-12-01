@@ -182,19 +182,19 @@ Ent VR_FFX_SpawnKind (float xKind, glm::vec3 xAt)
 	if (xKind == 0.0f)
 	{
 		Ent (it).set (&qfields::classname, game::Str (G->ITEM_NAME_ARMOR1_));
-		qc::item_armor1();
+		qc::item_armor1(game::self ());
 		// else if(xKind == 1)  { it.classname = ITEM_NAME_ARMOR2;   item_armor2(); }
 	}
 	else if (xKind == 1.0f)
 	{
 		Ent (it).set (&qfields::classname, game::Str (G->ITEM_NAME_ARMOR2_));
-		qc::item_armor2();
+		qc::item_armor2(game::self ());
 		// else if(xKind == 2)  { it.classname = ITEM_NAME_ARMORINV; item_armorInv(); }
 	}
 	else if (xKind == 2.0f)
 	{
 		Ent (it).set (&qfields::classname, game::Str (G->ITEM_NAME_ARMORINV_));
-		qc::item_armorInv();
+		qc::item_armorInv(game::self ());
 		// else if(xKind == 3)  { it.classname = "item_key1";   item_key1(); }
 	}
 	else if (xKind == 3.0f)
@@ -225,7 +225,7 @@ Ent VR_FFX_SpawnKind (float xKind, glm::vec3 xAt)
 	else if (xKind == 7.0f)
 	{
 		Ent (it).set (&qfields::classname, QSTRS(51081, "item_shells"));
-		qc::item_shells();
+		qc::item_shells(game::self ());
 		// else if(xKind == 8)  { it.classname = "item_health"; item_health(); }
 	}
 	else if (xKind == 8.0f)
@@ -255,31 +255,31 @@ Ent VR_FFX_SpawnKind (float xKind, glm::vec3 xAt)
 	else if (xKind == 12.0f)
 	{
 		Ent (it).set (&qfields::classname, QSTRS(54096, "weapon_supershotgun"));
-		qc::weapon_supershotgun();
+		qc::weapon_supershotgun(game::self ());
 		// else if(xKind == 13) { it.classname = "item_rockets"; item_rockets(); }
 	}
 	else if (xKind == 13.0f)
 	{
 		Ent (it).set (&qfields::classname, QSTRS(51083, "item_rockets"));
-		qc::item_rockets();
+		qc::item_rockets(game::self ());
 		// else if(xKind == 14) { it.classname = "item_cells"; item_cells(); }
 	}
 	else if (xKind == 14.0f)
 	{
 		Ent (it).set (&qfields::classname, QSTRS(51087, "item_cells"));
-		qc::item_cells();
+		qc::item_cells(game::self ());
 		// else if(xKind == 15) { it.classname = "item_spikes"; item_spikes(); }
 	}
 	else if (xKind == 15.0f)
 	{
 		Ent (it).set (&qfields::classname, QSTRS(51082, "item_spikes"));
-		qc::item_spikes();
+		qc::item_spikes(game::self ());
 		// else if(xKind == 16) { it.classname = "item_shells"; item_shells(); }  // (his shells full: it stays)
 	}
 	else if (xKind == 16.0f)
 	{
 		Ent (it).set (&qfields::classname, QSTRS(51081, "item_shells"));
-		qc::item_shells();
+		qc::item_shells(game::self ());
 		// else if(xKind == 17) { it.classname = "item_health"; item_health(); }  // (his health full: it stays)
 	}
 	else if (xKind == 17.0f)

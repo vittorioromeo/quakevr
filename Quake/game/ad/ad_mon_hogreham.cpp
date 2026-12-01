@@ -476,54 +476,54 @@ void ad_hogreham_run8 ()
 }
 
 // ad/ad_mon_hogreham.qc:109
-void ad_hogreham_swing1 ()
+void ad_hogreham_swing1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_swing1);
 	// void() ad_hogreham_swing1 =[ $swing1, ad_hogreham_swing2 ] {ad_ai_charge(4);};
 	QCPP_STATE(28.0f, G->ad_hogreham_swing2);
-	qc::ad_ai_charge (game::self (), 4.0f);
+	qc::ad_ai_charge (self, 4.0f);
 }
 
 // ad/ad_mon_hogreham.qc:110
-void ad_hogreham_swing2 ()
+void ad_hogreham_swing2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_swing2);
 	// void() ad_hogreham_swing2 =[ $swing2, ad_hogreham_swing3 ] {ad_ai_charge(8);ad_hogreham_sound(4);};
 	QCPP_STATE(29.0f, G->ad_hogreham_swing3);
-	qc::ad_ai_charge (game::self (), 8.0f);
-	qc::ad_hogreham_sound (game::self (), 4.0f);
+	qc::ad_ai_charge (self, 8.0f);
+	qc::ad_hogreham_sound (self, 4.0f);
 }
 
 // ad/ad_mon_hogreham.qc:111
-void ad_hogreham_swing3 ()
+void ad_hogreham_swing3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_swing3);
 	// void() ad_hogreham_swing3 =[ $swing3, ad_hogreham_swing4 ] {ad_ai_charge(8);};
 	QCPP_STATE(30.0f, G->ad_hogreham_swing4);
-	qc::ad_ai_charge (game::self (), 8.0f);
+	qc::ad_ai_charge (self, 8.0f);
 }
 
 // ad/ad_mon_hogreham.qc:112
-void ad_hogreham_swing4 ()
+void ad_hogreham_swing4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_swing4);
 	// void() ad_hogreham_swing4 =[ $swing4, ad_hogreham_swing5 ] {ad_ai_charge(8);};
 	QCPP_STATE(31.0f, G->ad_hogreham_swing5);
-	qc::ad_ai_charge (game::self (), 8.0f);
+	qc::ad_ai_charge (self, 8.0f);
 }
 
 // ad/ad_mon_hogreham.qc:113
-void ad_hogreham_swing5 ()
+void ad_hogreham_swing5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_swing5);
 	// void() ad_hogreham_swing5 =[ $swing5, ad_hogreham_swing6 ] {ad_ai_charge(12);};
 	QCPP_STATE(32.0f, G->ad_hogreham_swing6);
-	qc::ad_ai_charge (game::self (), 12.0f);
+	qc::ad_ai_charge (self, 12.0f);
 }
 
 // ad/ad_mon_hogreham.qc:114
@@ -544,177 +544,177 @@ void ad_hogreham_swing6 ()
 }
 
 // ad/ad_mon_hogreham.qc:118
-void ad_hogreham_swing7 ()
+void ad_hogreham_swing7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_swing7);
 	// void() ad_hogreham_swing7 =[ $swing7, ad_hogreham_swing8 ] {ad_ai_forward(7);ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(34.0f, G->ad_hogreham_swing8);
-	qc::ad_ai_forward (game::self (), 7.0f);
-	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
+	qc::ad_ai_forward (self, 7.0f);
+	qc::ad_monster_footstep (self, G->cVR_OffHand);
 }
 
 // ad/ad_mon_hogreham.qc:119
-void ad_hogreham_swing8 ()
+void ad_hogreham_swing8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_swing8);
 	// void() ad_hogreham_swing8 =[ $swing8, ad_hogreham_swing9 ] {ad_ai_forward(3);};
 	QCPP_STATE(35.0f, G->ad_hogreham_swing9);
-	qc::ad_ai_forward (game::self (), 3.0f);
+	qc::ad_ai_forward (self, 3.0f);
 }
 
 // ad/ad_mon_hogreham.qc:120
-void ad_hogreham_swing9 ()
+void ad_hogreham_swing9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_swing9);
 	// void() ad_hogreham_swing9 =[ $swing9, ad_hogreham_swing10 ] {ad_ai_forward(3);};
 	QCPP_STATE(36.0f, G->ad_hogreham_swing10);
-	qc::ad_ai_forward (game::self (), 3.0f);
+	qc::ad_ai_forward (self, 3.0f);
 }
 
 // ad/ad_mon_hogreham.qc:121
-void ad_hogreham_swing10 ()
+void ad_hogreham_swing10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_swing10);
 	// void() ad_hogreham_swing10 =[ $swing10, ad_hogreham_swing11 ] {ad_ai_forward(3);};
 	QCPP_STATE(37.0f, G->ad_hogreham_swing11);
-	qc::ad_ai_forward (game::self (), 3.0f);
+	qc::ad_ai_forward (self, 3.0f);
 }
 
 // ad/ad_mon_hogreham.qc:122
-void ad_hogreham_swing11 ()
+void ad_hogreham_swing11 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_swing11);
 	// void() ad_hogreham_swing11 =[ $swing11, ad_hogreham_swing12 ] {ad_ai_forward(3);};
 	QCPP_STATE(38.0f, G->ad_hogreham_swing12);
-	qc::ad_ai_forward (game::self (), 3.0f);
+	qc::ad_ai_forward (self, 3.0f);
 }
 
 // ad/ad_mon_hogreham.qc:123
-void ad_hogreham_swing12 ()
+void ad_hogreham_swing12 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_swing12);
 	// void() ad_hogreham_swing12 =[ $swing12, ad_hogreham_swing13 ] {ad_ai_face();ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(39.0f, G->ad_hogreham_swing13);
-	qc::ad_ai_face (game::self ());
-	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
+	qc::ad_ai_face (self);
+	qc::ad_monster_footstep (self, G->cVR_OffHand);
 }
 
 // ad/ad_mon_hogreham.qc:124
-void ad_hogreham_swing13 ()
+void ad_hogreham_swing13 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_swing13);
 	// void() ad_hogreham_swing13 =[ $swing13, ad_hogreham_swing14 ] {ad_ai_face();};
 	QCPP_STATE(40.0f, G->ad_hogreham_swing14);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_hogreham.qc:125
-void ad_hogreham_swing14 ()
+void ad_hogreham_swing14 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_swing14);
 	// void() ad_hogreham_swing14 =[ $swing14, ad_hogreham_run1 ] {ad_ai_face();};
 	QCPP_STATE(41.0f, G->ad_hogreham_run1);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_hogreham.qc:128
-void ad_hogreham_smash1 ()
+void ad_hogreham_smash1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_smash1);
 	// void() ad_hogreham_smash1 =[ $smash1, ad_hogreham_smash2 ] {ad_ai_charge(10);};
 	QCPP_STATE(42.0f, G->ad_hogreham_smash2);
-	qc::ad_ai_charge (game::self (), 10.0f);
+	qc::ad_ai_charge (self, 10.0f);
 }
 
 // ad/ad_mon_hogreham.qc:129
-void ad_hogreham_smash2 ()
+void ad_hogreham_smash2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_smash2);
 	// void() ad_hogreham_smash2 =[ $smash2, ad_hogreham_smash3 ] {ad_ai_charge(10);ad_hogreham_sound(4);};
 	QCPP_STATE(43.0f, G->ad_hogreham_smash3);
-	qc::ad_ai_charge (game::self (), 10.0f);
-	qc::ad_hogreham_sound (game::self (), 4.0f);
+	qc::ad_ai_charge (self, 10.0f);
+	qc::ad_hogreham_sound (self, 4.0f);
 }
 
 // ad/ad_mon_hogreham.qc:130
-void ad_hogreham_smash3 ()
+void ad_hogreham_smash3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_smash3);
 	// void() ad_hogreham_smash3 =[ $smash3, ad_hogreham_smash4 ] {ad_ai_charge(10);};
 	QCPP_STATE(44.0f, G->ad_hogreham_smash4);
-	qc::ad_ai_charge (game::self (), 10.0f);
+	qc::ad_ai_charge (self, 10.0f);
 }
 
 // ad/ad_mon_hogreham.qc:131
-void ad_hogreham_smash4 ()
+void ad_hogreham_smash4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_smash4);
 	// void() ad_hogreham_smash4 =[ $smash4, ad_hogreham_smash5 ] {ad_ai_charge(8);};
 	QCPP_STATE(45.0f, G->ad_hogreham_smash5);
-	qc::ad_ai_charge (game::self (), 8.0f);
+	qc::ad_ai_charge (self, 8.0f);
 }
 
 // ad/ad_mon_hogreham.qc:132
-void ad_hogreham_smash5 ()
+void ad_hogreham_smash5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_smash5);
 	// void() ad_hogreham_smash5 =[ $smash5, ad_hogreham_smash6 ] {ad_ai_charge(6);};
 	QCPP_STATE(46.0f, G->ad_hogreham_smash6);
-	qc::ad_ai_charge (game::self (), 6.0f);
+	qc::ad_ai_charge (self, 6.0f);
 }
 
 // ad/ad_mon_hogreham.qc:133
-void ad_hogreham_smash6 ()
+void ad_hogreham_smash6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_smash6);
 	// void() ad_hogreham_smash6 =[ $smash6, ad_hogreham_smash7 ] {ad_ai_face();};
 	QCPP_STATE(47.0f, G->ad_hogreham_smash7);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_hogreham.qc:134
-void ad_hogreham_smash7 ()
+void ad_hogreham_smash7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_smash7);
 	// void() ad_hogreham_smash7 =[ $smash7, ad_hogreham_smash8 ] {ad_ai_face();};
 	QCPP_STATE(48.0f, G->ad_hogreham_smash8);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_hogreham.qc:135
-void ad_hogreham_smash8 ()
+void ad_hogreham_smash8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_smash8);
 	// void() ad_hogreham_smash8 =[ $smash8, ad_hogreham_smash9 ] {ad_ai_face();ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(49.0f, G->ad_hogreham_smash9);
-	qc::ad_ai_face (game::self ());
-	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
+	qc::ad_ai_face (self);
+	qc::ad_monster_footstep (self, G->cVR_OffHand);
 }
 
 // ad/ad_mon_hogreham.qc:136
-void ad_hogreham_smash9 ()
+void ad_hogreham_smash9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_smash9);
 	// void() ad_hogreham_smash9 =[ $smash9, ad_hogreham_smash10 ] {ad_ai_face();};
 	QCPP_STATE(50.0f, G->ad_hogreham_smash10);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_hogreham.qc:137
@@ -763,103 +763,103 @@ void ad_hogreham_smash12 ()
 }
 
 // ad/ad_mon_hogreham.qc:147
-void ad_hogreham_smash13 ()
+void ad_hogreham_smash13 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_smash13);
 	// void() ad_hogreham_smash13 =[ $smash13, ad_hogreham_smash14 ] {ad_ai_face();};
 	QCPP_STATE(54.0f, G->ad_hogreham_smash14);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_hogreham.qc:148
-void ad_hogreham_smash14 ()
+void ad_hogreham_smash14 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_smash14);
 	// void() ad_hogreham_smash14 =[ $smash14, ad_hogreham_run1 ] {ad_ai_face();};
 	QCPP_STATE(55.0f, G->ad_hogreham_run1);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_hogreham.qc:157
-void ad_hogreham_slam1 ()
+void ad_hogreham_slam1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_slam1);
 	// void() ad_hogreham_slam1 =[ $slam1,  ad_hogreham_slam2 ] {ad_ai_charge(2);};
 	QCPP_STATE(56.0f, G->ad_hogreham_slam2);
-	qc::ad_ai_charge (game::self (), 2.0f);
+	qc::ad_ai_charge (self, 2.0f);
 }
 
 // ad/ad_mon_hogreham.qc:158
-void ad_hogreham_slam2 ()
+void ad_hogreham_slam2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_slam2);
 	// void() ad_hogreham_slam2 =[ $slam2,  ad_hogreham_slam3 ] {ad_ai_charge(2);};
 	QCPP_STATE(57.0f, G->ad_hogreham_slam3);
-	qc::ad_ai_charge (game::self (), 2.0f);
+	qc::ad_ai_charge (self, 2.0f);
 }
 
 // ad/ad_mon_hogreham.qc:159
-void ad_hogreham_slam3 ()
+void ad_hogreham_slam3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_slam3);
 	// void() ad_hogreham_slam3 =[ $slam3,  ad_hogreham_slam4 ] {ad_ai_charge(2);};
 	QCPP_STATE(58.0f, G->ad_hogreham_slam4);
-	qc::ad_ai_charge (game::self (), 2.0f);
+	qc::ad_ai_charge (self, 2.0f);
 }
 
 // ad/ad_mon_hogreham.qc:160
-void ad_hogreham_slam4 ()
+void ad_hogreham_slam4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_slam4);
 	// void() ad_hogreham_slam4 =[ $slam4,  ad_hogreham_slam5 ] {ad_ai_charge(2);};
 	QCPP_STATE(59.0f, G->ad_hogreham_slam5);
-	qc::ad_ai_charge (game::self (), 2.0f);
+	qc::ad_ai_charge (self, 2.0f);
 }
 
 // ad/ad_mon_hogreham.qc:161
-void ad_hogreham_slam5 ()
+void ad_hogreham_slam5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_slam5);
 	// void() ad_hogreham_slam5 =[ $slam5,  ad_hogreham_slam6 ] {ad_ai_charge(3);};
 	QCPP_STATE(60.0f, G->ad_hogreham_slam6);
-	qc::ad_ai_charge (game::self (), 3.0f);
+	qc::ad_ai_charge (self, 3.0f);
 }
 
 // ad/ad_mon_hogreham.qc:162
-void ad_hogreham_slam6 ()
+void ad_hogreham_slam6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_slam6);
 	// void() ad_hogreham_slam6 =[ $slam6,  ad_hogreham_slam7 ] {ad_ai_charge(3);};
 	QCPP_STATE(61.0f, G->ad_hogreham_slam7);
-	qc::ad_ai_charge (game::self (), 3.0f);
+	qc::ad_ai_charge (self, 3.0f);
 }
 
 // ad/ad_mon_hogreham.qc:163
-void ad_hogreham_slam7 ()
+void ad_hogreham_slam7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_slam7);
 	// void() ad_hogreham_slam7 =[ $slam7,  ad_hogreham_slam8 ] {ad_ai_face();};
 	QCPP_STATE(62.0f, G->ad_hogreham_slam8);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_hogreham.qc:164
-void ad_hogreham_slam8 ()
+void ad_hogreham_slam8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_slam8);
 	// void() ad_hogreham_slam8 =[ $slam8,  ad_hogreham_slam9 ] {ad_ai_face();};
 	QCPP_STATE(63.0f, G->ad_hogreham_slam9);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_hogreham.qc:165
@@ -885,33 +885,33 @@ void ad_hogreham_slam9 (Ent self)
 }
 
 // ad/ad_mon_hogreham.qc:170
-void ad_hogreham_slam10 ()
+void ad_hogreham_slam10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_slam10);
 	// void() ad_hogreham_slam10 =[ $slam10, ad_hogreham_slam11 ] {ad_ai_charge(8);};
 	QCPP_STATE(65.0f, G->ad_hogreham_slam11);
-	qc::ad_ai_charge (game::self (), 8.0f);
+	qc::ad_ai_charge (self, 8.0f);
 }
 
 // ad/ad_mon_hogreham.qc:171
-void ad_hogreham_slam11 ()
+void ad_hogreham_slam11 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_slam11);
 	// void() ad_hogreham_slam11 =[ $slam11, ad_hogreham_slam12 ] {ad_ai_charge(8);};
 	QCPP_STATE(66.0f, G->ad_hogreham_slam12);
-	qc::ad_ai_charge (game::self (), 8.0f);
+	qc::ad_ai_charge (self, 8.0f);
 }
 
 // ad/ad_mon_hogreham.qc:172
-void ad_hogreham_slam12 ()
+void ad_hogreham_slam12 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_slam12);
 	// void() ad_hogreham_slam12 =[ $slam12, ad_hogreham_slam13 ] {ad_ai_charge(4);};
 	QCPP_STATE(67.0f, G->ad_hogreham_slam13);
-	qc::ad_ai_charge (game::self (), 4.0f);
+	qc::ad_ai_charge (self, 4.0f);
 }
 
 // ad/ad_mon_hogreham.qc:173
@@ -930,13 +930,13 @@ void ad_hogreham_slam13 ()
 }
 
 // ad/ad_mon_hogreham.qc:177
-void ad_hogreham_slam14 ()
+void ad_hogreham_slam14 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_slam14);
 	// void() ad_hogreham_slam14 =[ $slam14, ad_hogreham_slam15 ] {ad_ai_chargenoturn(3);};
 	QCPP_STATE(69.0f, G->ad_hogreham_slam15);
-	qc::ad_ai_chargenoturn (game::self (), 3.0f);
+	qc::ad_ai_chargenoturn (self, 3.0f);
 }
 
 // ad/ad_mon_hogreham.qc:178
@@ -991,7 +991,7 @@ void ad_hogreham_melee (Ent self)
 	// if (self.spawnflags & ad_MON_HOGRE_METAL) ad_hogreham_slam1();
 	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
-		qc::ad_hogreham_slam1();
+		qc::ad_hogreham_slam1(game::self ());
 		// };
 		return;
 	}
@@ -1000,12 +1000,12 @@ void ad_hogreham_melee (Ent self)
 	// if (self.lip < 0.5) ad_hogreham_smash1();
 	if (self->lip < 0.5f)
 	{
-		qc::ad_hogreham_smash1();
+		qc::ad_hogreham_smash1(game::self ());
 		// };
 		return;
 	}
 	// else ad_hogreham_swing1();
-	qc::ad_hogreham_swing1();
+	qc::ad_hogreham_swing1(game::self ());
 	// };
 }
 
@@ -1061,33 +1061,33 @@ void ad_hogreham_shoot4 (Ent self)
 }
 
 // ad/ad_mon_hogreham.qc:216
-void ad_hogreham_shoot5 ()
+void ad_hogreham_shoot5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_shoot5);
 	// void() ad_hogreham_shoot5 =[ $shoot5,  ad_hogreham_shoot6 ] {ad_ai_face();};
 	QCPP_STATE(85.0f, G->ad_hogreham_shoot6);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_hogreham.qc:217
-void ad_hogreham_shoot6 ()
+void ad_hogreham_shoot6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_shoot6);
 	// void() ad_hogreham_shoot6 =[ $shoot6,  ad_hogreham_shoot7 ] {ad_ai_face();};
 	QCPP_STATE(86.0f, G->ad_hogreham_shoot7);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_hogreham.qc:218
-void ad_hogreham_shoot7 ()
+void ad_hogreham_shoot7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_shoot7);
 	// void() ad_hogreham_shoot7 =[ $shoot7,  ad_hogreham_run1 ] {ad_ai_face();};
 	QCPP_STATE(87.0f, G->ad_hogreham_run1);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_hogreham.qc:223
@@ -1142,7 +1142,7 @@ void ad_hogreham_painB1 ()
 	const FnFrame frame (fnum::ad_hogreham_painB1);
 	// void() ad_hogreham_painB1 =[ $painB1, ad_hogreham_painB2 ] {ad_ai_pain(7);};
 	QCPP_STATE(99.0f, G->ad_hogreham_painB2);
-	qc::ad_ai_pain (7.0f);
+	qc::ad_ai_pain (game::self (), 7.0f);
 }
 
 // ad/ad_mon_hogreham.qc:233
@@ -1152,7 +1152,7 @@ void ad_hogreham_painB2 ()
 	const FnFrame frame (fnum::ad_hogreham_painB2);
 	// void() ad_hogreham_painB2 =[ $painB2, ad_hogreham_painB3 ] {ad_ai_pain(5);};
 	QCPP_STATE(100.0f, G->ad_hogreham_painB3);
-	qc::ad_ai_pain (5.0f);
+	qc::ad_ai_pain (game::self (), 5.0f);
 }
 
 // ad/ad_mon_hogreham.qc:234
@@ -1165,13 +1165,13 @@ void ad_hogreham_painB3 ()
 }
 
 // ad/ad_mon_hogreham.qc:235
-void ad_hogreham_painB4 ()
+void ad_hogreham_painB4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_painB4);
 	// void() ad_hogreham_painB4 =[ $painB4, ad_hogreham_painB5 ] {ad_monster_footstep(ad_FALSE); };
 	QCPP_STATE(102.0f, G->ad_hogreham_painB5);
-	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
+	qc::ad_monster_footstep (self, G->cVR_OffHand);
 }
 
 // ad/ad_mon_hogreham.qc:236
@@ -1184,84 +1184,84 @@ void ad_hogreham_painB5 ()
 }
 
 // ad/ad_mon_hogreham.qc:237
-void ad_hogreham_painB6 ()
+void ad_hogreham_painB6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_painB6);
 	// void() ad_hogreham_painB6 =[ $painB6, ad_hogreham_painB7 ] {ad_ai_forward(2);};
 	QCPP_STATE(104.0f, G->ad_hogreham_painB7);
-	qc::ad_ai_forward (game::self (), 2.0f);
+	qc::ad_ai_forward (self, 2.0f);
 }
 
 // ad/ad_mon_hogreham.qc:238
-void ad_hogreham_painB7 ()
+void ad_hogreham_painB7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_painB7);
 	// void() ad_hogreham_painB7 =[ $painB7, ad_hogreham_painB8 ] {ad_ai_forward(2);};
 	QCPP_STATE(105.0f, G->ad_hogreham_painB8);
-	qc::ad_ai_forward (game::self (), 2.0f);
+	qc::ad_ai_forward (self, 2.0f);
 }
 
 // ad/ad_mon_hogreham.qc:239
-void ad_hogreham_painB8 ()
+void ad_hogreham_painB8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_painB8);
 	// void() ad_hogreham_painB8 =[ $painB8, ad_hogreham_painB9 ] {ad_ai_forward(2);};
 	QCPP_STATE(106.0f, G->ad_hogreham_painB9);
-	qc::ad_ai_forward (game::self (), 2.0f);
+	qc::ad_ai_forward (self, 2.0f);
 }
 
 // ad/ad_mon_hogreham.qc:240
-void ad_hogreham_painB9 ()
+void ad_hogreham_painB9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_painB9);
 	// void() ad_hogreham_painB9 =[ $painB9, ad_hogreham_painB10] {ad_ai_forward(2);};
 	QCPP_STATE(107.0f, G->ad_hogreham_painB10);
-	qc::ad_ai_forward (game::self (), 2.0f);
+	qc::ad_ai_forward (self, 2.0f);
 }
 
 // ad/ad_mon_hogreham.qc:241
-void ad_hogreham_painB10 ()
+void ad_hogreham_painB10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_painB10);
 	// void() ad_hogreham_painB10=[ $painB10, ad_hogreham_painB11] {ad_ai_forward(2);};
 	QCPP_STATE(108.0f, G->ad_hogreham_painB11);
-	qc::ad_ai_forward (game::self (), 2.0f);
+	qc::ad_ai_forward (self, 2.0f);
 }
 
 // ad/ad_mon_hogreham.qc:242
-void ad_hogreham_painB11 ()
+void ad_hogreham_painB11 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_painB11);
 	// void() ad_hogreham_painB11=[ $painB11, ad_hogreham_painB12] {ad_ai_forward(2);};
 	QCPP_STATE(109.0f, G->ad_hogreham_painB12);
-	qc::ad_ai_forward (game::self (), 2.0f);
+	qc::ad_ai_forward (self, 2.0f);
 }
 
 // ad/ad_mon_hogreham.qc:243
-void ad_hogreham_painB12 ()
+void ad_hogreham_painB12 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_painB12);
 	// void() ad_hogreham_painB12=[ $painB12, ad_hogreham_painB13] {ad_ai_forward(2);};
 	QCPP_STATE(110.0f, G->ad_hogreham_painB13);
-	qc::ad_ai_forward (game::self (), 2.0f);
+	qc::ad_ai_forward (self, 2.0f);
 }
 
 // ad/ad_mon_hogreham.qc:244
-void ad_hogreham_painB13 ()
+void ad_hogreham_painB13 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_painB13);
 	// void() ad_hogreham_painB13=[ $painB13, ad_hogreham_run1 ] {ad_monster_footstep(ad_FALSE); ad_ai_forward(2);};
 	QCPP_STATE(111.0f, G->ad_hogreham_run1);
-	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
-	qc::ad_ai_forward (game::self (), 2.0f);
+	qc::ad_monster_footstep (self, G->cVR_OffHand);
+	qc::ad_ai_forward (self, 2.0f);
 }
 
 // ad/ad_mon_hogreham.qc:249
@@ -1271,7 +1271,7 @@ void ad_hogreham_painC1 ()
 	const FnFrame frame (fnum::ad_hogreham_painC1);
 	// void() ad_hogreham_painC1 =[ $painC1, ad_hogreham_painC2 ] {ad_ai_pain(5);};
 	QCPP_STATE(112.0f, G->ad_hogreham_painC2);
-	qc::ad_ai_pain (5.0f);
+	qc::ad_ai_pain (game::self (), 5.0f);
 }
 
 // ad/ad_mon_hogreham.qc:250
@@ -1281,7 +1281,7 @@ void ad_hogreham_painC2 ()
 	const FnFrame frame (fnum::ad_hogreham_painC2);
 	// void() ad_hogreham_painC2 =[ $painC2, ad_hogreham_painC3 ] {ad_ai_pain(2);};
 	QCPP_STATE(113.0f, G->ad_hogreham_painC3);
-	qc::ad_ai_pain (2.0f);
+	qc::ad_ai_pain (game::self (), 2.0f);
 }
 
 // ad/ad_mon_hogreham.qc:251
@@ -1303,13 +1303,13 @@ void ad_hogreham_painC4 ()
 }
 
 // ad/ad_mon_hogreham.qc:253
-void ad_hogreham_painC5 ()
+void ad_hogreham_painC5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_painC5);
 	// void() ad_hogreham_painC5 =[ $painC5, ad_hogreham_painC6 ] {ad_hogreham_sound(3);}; // Ogre hits floor
 	QCPP_STATE(116.0f, G->ad_hogreham_painC6);
-	qc::ad_hogreham_sound (game::self (), 3.0f);
+	qc::ad_hogreham_sound (self, 3.0f);
 }
 
 // ad/ad_mon_hogreham.qc:254
@@ -1349,13 +1349,13 @@ void ad_hogreham_painC9 ()
 }
 
 // ad/ad_mon_hogreham.qc:258
-void ad_hogreham_painC10 ()
+void ad_hogreham_painC10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_painC10);
 	// void() ad_hogreham_painC10=[ $painC10, ad_hogreham_painC11 ] {ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(121.0f, G->ad_hogreham_painC11);
-	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
+	qc::ad_monster_footstep (self, G->cVR_OffHand);
 }
 
 // ad/ad_mon_hogreham.qc:259
@@ -1377,54 +1377,54 @@ void ad_hogreham_painC12 ()
 }
 
 // ad/ad_mon_hogreham.qc:261
-void ad_hogreham_painC13 ()
+void ad_hogreham_painC13 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_painC13);
 	// void() ad_hogreham_painC13=[ $painC13, ad_hogreham_painC14 ] {ad_monster_footstep(ad_FALSE);ad_ai_forward(3);};
 	QCPP_STATE(124.0f, G->ad_hogreham_painC14);
-	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
-	qc::ad_ai_forward (game::self (), 3.0f);
+	qc::ad_monster_footstep (self, G->cVR_OffHand);
+	qc::ad_ai_forward (self, 3.0f);
 }
 
 // ad/ad_mon_hogreham.qc:262
-void ad_hogreham_painC14 ()
+void ad_hogreham_painC14 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_painC14);
 	// void() ad_hogreham_painC14=[ $painC14, ad_hogreham_painC15 ] {ad_ai_forward(4);};
 	QCPP_STATE(125.0f, G->ad_hogreham_painC15);
-	qc::ad_ai_forward (game::self (), 4.0f);
+	qc::ad_ai_forward (self, 4.0f);
 }
 
 // ad/ad_mon_hogreham.qc:263
-void ad_hogreham_painC15 ()
+void ad_hogreham_painC15 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_painC15);
 	// void() ad_hogreham_painC15=[ $painC15, ad_hogreham_painC16 ] {ad_ai_forward(4);};
 	QCPP_STATE(126.0f, G->ad_hogreham_painC16);
-	qc::ad_ai_forward (game::self (), 4.0f);
+	qc::ad_ai_forward (self, 4.0f);
 }
 
 // ad/ad_mon_hogreham.qc:264
-void ad_hogreham_painC16 ()
+void ad_hogreham_painC16 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_painC16);
 	// void() ad_hogreham_painC16=[ $painC16, ad_hogreham_painC17 ] {ad_ai_forward(5);};
 	QCPP_STATE(127.0f, G->ad_hogreham_painC17);
-	qc::ad_ai_forward (game::self (), 5.0f);
+	qc::ad_ai_forward (self, 5.0f);
 }
 
 // ad/ad_mon_hogreham.qc:265
-void ad_hogreham_painC17 ()
+void ad_hogreham_painC17 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_painC17);
 	// void() ad_hogreham_painC17=[ $painC17, ad_hogreham_run1 ] {ad_ai_forward(4);};
 	QCPP_STATE(128.0f, G->ad_hogreham_run1);
-	qc::ad_ai_forward (game::self (), 4.0f);
+	qc::ad_ai_forward (self, 4.0f);
 }
 
 // ad/ad_mon_hogreham.qc:269
@@ -1493,13 +1493,13 @@ void ad_hogreham_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 }
 
 // ad/ad_mon_hogreham.qc:308
-void ad_hogreham_dieA1 ()
+void ad_hogreham_dieA1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_dieA1);
 	// void() ad_hogreham_dieA1 =[ $deathA1, ad_hogreham_dieA2 ] {ad_ai_forward(14);};
 	QCPP_STATE(137.0f, G->ad_hogreham_dieA2);
-	qc::ad_ai_forward (game::self (), 14.0f);
+	qc::ad_ai_forward (self, 14.0f);
 }
 
 // ad/ad_mon_hogreham.qc:309
@@ -1531,43 +1531,43 @@ void ad_hogreham_dieA3 ()
 }
 
 // ad/ad_mon_hogreham.qc:312
-void ad_hogreham_dieA4 ()
+void ad_hogreham_dieA4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_dieA4);
 	// void() ad_hogreham_dieA4 =[ $deathA4, ad_hogreham_dieA5 ] {ad_ai_forward(1);};
 	QCPP_STATE(140.0f, G->ad_hogreham_dieA5);
-	qc::ad_ai_forward (game::self (), 1.0f);
+	qc::ad_ai_forward (self, 1.0f);
 }
 
 // ad/ad_mon_hogreham.qc:313
-void ad_hogreham_dieA5 ()
+void ad_hogreham_dieA5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_dieA5);
 	// void() ad_hogreham_dieA5 =[ $deathA5, ad_hogreham_dieA6 ] {ad_ai_forward(1);};
 	QCPP_STATE(141.0f, G->ad_hogreham_dieA6);
-	qc::ad_ai_forward (game::self (), 1.0f);
+	qc::ad_ai_forward (self, 1.0f);
 }
 
 // ad/ad_mon_hogreham.qc:314
-void ad_hogreham_dieA6 ()
+void ad_hogreham_dieA6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_dieA6);
 	// void() ad_hogreham_dieA6 =[ $deathA6, ad_hogreham_dieA7 ] {ad_ai_forward(1);};
 	QCPP_STATE(142.0f, G->ad_hogreham_dieA7);
-	qc::ad_ai_forward (game::self (), 1.0f);
+	qc::ad_ai_forward (self, 1.0f);
 }
 
 // ad/ad_mon_hogreham.qc:315
-void ad_hogreham_dieA7 ()
+void ad_hogreham_dieA7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_dieA7);
 	// void() ad_hogreham_dieA7 =[ $deathA7, ad_hogreham_dieA8 ] {ad_hogreham_sound(3);}; // Hammer hits floor
 	QCPP_STATE(143.0f, G->ad_hogreham_dieA8);
-	qc::ad_hogreham_sound (game::self (), 3.0f);
+	qc::ad_hogreham_sound (self, 3.0f);
 }
 
 // ad/ad_mon_hogreham.qc:316
@@ -1580,33 +1580,33 @@ void ad_hogreham_dieA8 ()
 }
 
 // ad/ad_mon_hogreham.qc:317
-void ad_hogreham_dieA9 ()
+void ad_hogreham_dieA9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_dieA9);
 	// void() ad_hogreham_dieA9 =[ $deathA9, ad_hogreham_dieA10 ] {ad_monster_death_postcheck();};
 	QCPP_STATE(145.0f, G->ad_hogreham_dieA10);
-	qc::ad_monster_death_postcheck (game::self ());
+	qc::ad_monster_death_postcheck (self);
 }
 
 // ad/ad_mon_hogreham.qc:318
-void ad_hogreham_dieA10 ()
+void ad_hogreham_dieA10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_dieA10);
 	// void() ad_hogreham_dieA10 =[ $deathA10, ad_hogreham_dieA10 ] {ad_monster_deadbody_check();};
 	QCPP_STATE(146.0f, G->ad_hogreham_dieA10);
-	qc::ad_monster_deadbody_check (game::self ());
+	qc::ad_monster_deadbody_check (self);
 }
 
 // ad/ad_mon_hogreham.qc:321
-void ad_hogreham_dieB1 ()
+void ad_hogreham_dieB1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_dieB1);
 	// void() ad_hogreham_dieB1 =[ $deathB1, ad_hogreham_dieB2 ] {ad_ai_back(4);};
 	QCPP_STATE(147.0f, G->ad_hogreham_dieB2);
-	qc::ad_ai_back (game::self (), 4.0f);
+	qc::ad_ai_back (self, 4.0f);
 }
 
 // ad/ad_mon_hogreham.qc:322
@@ -1667,33 +1667,33 @@ void ad_hogreham_dieB6 ()
 }
 
 // ad/ad_mon_hogreham.qc:328
-void ad_hogreham_dieB7 ()
+void ad_hogreham_dieB7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_dieB7);
 	// void() ad_hogreham_dieB7 =[ $deathB7, ad_hogreham_dieB8 ] {ad_ai_back(1);};
 	QCPP_STATE(153.0f, G->ad_hogreham_dieB8);
-	qc::ad_ai_back (game::self (), 1.0f);
+	qc::ad_ai_back (self, 1.0f);
 }
 
 // ad/ad_mon_hogreham.qc:329
-void ad_hogreham_dieB8 ()
+void ad_hogreham_dieB8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_dieB8);
 	// void() ad_hogreham_dieB8 =[ $deathB8, ad_hogreham_dieB9 ] {ad_ai_back(1);};
 	QCPP_STATE(154.0f, G->ad_hogreham_dieB9);
-	qc::ad_ai_back (game::self (), 1.0f);
+	qc::ad_ai_back (self, 1.0f);
 }
 
 // ad/ad_mon_hogreham.qc:330
-void ad_hogreham_dieB9 ()
+void ad_hogreham_dieB9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_dieB9);
 	// void() ad_hogreham_dieB9 =[ $deathB9, ad_hogreham_dieB10 ] {ad_hogreham_sound(3);}; // Hammer hits floor
 	QCPP_STATE(155.0f, G->ad_hogreham_dieB10);
-	qc::ad_hogreham_sound (game::self (), 3.0f);
+	qc::ad_hogreham_sound (self, 3.0f);
 }
 
 // ad/ad_mon_hogreham.qc:331
@@ -1724,23 +1724,23 @@ void ad_hogreham_dieB12 ()
 }
 
 // ad/ad_mon_hogreham.qc:334
-void ad_hogreham_dieB13 ()
+void ad_hogreham_dieB13 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_dieB13);
 	// void() ad_hogreham_dieB13 =[ $deathB13, ad_hogreham_dieB14 ] {ad_monster_death_postcheck();};
 	QCPP_STATE(159.0f, G->ad_hogreham_dieB14);
-	qc::ad_monster_death_postcheck (game::self ());
+	qc::ad_monster_death_postcheck (self);
 }
 
 // ad/ad_mon_hogreham.qc:335
-void ad_hogreham_dieB14 ()
+void ad_hogreham_dieB14 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_dieB14);
 	// void() ad_hogreham_dieB14 =[ $deathB14, ad_hogreham_dieB14 ] {ad_monster_deadbody_check();};
 	QCPP_STATE(160.0f, G->ad_hogreham_dieB14);
-	qc::ad_monster_deadbody_check (game::self ());
+	qc::ad_monster_deadbody_check (self);
 }
 
 // ad/ad_mon_hogreham.qc:338
@@ -1761,12 +1761,12 @@ void ad_hogreham_die ()
 		// if (self.lip < 0.5) ad_hogreham_dieA1();
 		if (E(G->self)->lip < 0.5f)
 		{
-			qc::ad_hogreham_dieA1();
+			qc::ad_hogreham_dieA1(game::self ());
 			// };
 			return;
 		}
 		// else ad_hogreham_dieB1();
-		qc::ad_hogreham_dieB1();
+		qc::ad_hogreham_dieB1(game::self ());
 	}
 	// };
 }
@@ -1806,13 +1806,13 @@ void ad_hogreham_sound (Ent self, float ad_soundtype)
 }
 
 // ad/ad_mon_hogreham.qc:364
-void ad_hogreham_wakeup1a ()
+void ad_hogreham_wakeup1a (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_wakeup1a);
 	// void() ad_hogreham_wakeup1a =[ $smash7,  ad_hogreham_wakeup2a ] {ad_monster_sightsound();};
 	QCPP_STATE(48.0f, G->ad_hogreham_wakeup2a);
-	qc::ad_monster_sightsound (game::self ());
+	qc::ad_monster_sightsound (self);
 }
 
 // ad/ad_mon_hogreham.qc:365
@@ -2252,31 +2252,31 @@ void ad_hogreham_run8 ()
 void ad_hogreham_swing1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_swing1 ();
+	qc::ad_hogreham_swing1 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_swing2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_swing2 ();
+	qc::ad_hogreham_swing2 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_swing3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_swing3 ();
+	qc::ad_hogreham_swing3 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_swing4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_swing4 ();
+	qc::ad_hogreham_swing4 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_swing5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_swing5 ();
+	qc::ad_hogreham_swing5 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_swing6 ()
@@ -2288,103 +2288,103 @@ void ad_hogreham_swing6 ()
 void ad_hogreham_swing7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_swing7 ();
+	qc::ad_hogreham_swing7 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_swing8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_swing8 ();
+	qc::ad_hogreham_swing8 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_swing9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_swing9 ();
+	qc::ad_hogreham_swing9 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_swing10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_swing10 ();
+	qc::ad_hogreham_swing10 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_swing11 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_swing11 ();
+	qc::ad_hogreham_swing11 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_swing12 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_swing12 ();
+	qc::ad_hogreham_swing12 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_swing13 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_swing13 ();
+	qc::ad_hogreham_swing13 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_swing14 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_swing14 ();
+	qc::ad_hogreham_swing14 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_smash1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_smash1 ();
+	qc::ad_hogreham_smash1 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_smash2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_smash2 ();
+	qc::ad_hogreham_smash2 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_smash3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_smash3 ();
+	qc::ad_hogreham_smash3 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_smash4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_smash4 ();
+	qc::ad_hogreham_smash4 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_smash5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_smash5 ();
+	qc::ad_hogreham_smash5 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_smash6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_smash6 ();
+	qc::ad_hogreham_smash6 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_smash7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_smash7 ();
+	qc::ad_hogreham_smash7 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_smash8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_smash8 ();
+	qc::ad_hogreham_smash8 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_smash9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_smash9 ();
+	qc::ad_hogreham_smash9 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_smash10 ()
@@ -2408,61 +2408,61 @@ void ad_hogreham_smash12 ()
 void ad_hogreham_smash13 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_smash13 ();
+	qc::ad_hogreham_smash13 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_smash14 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_smash14 ();
+	qc::ad_hogreham_smash14 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_slam1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_slam1 ();
+	qc::ad_hogreham_slam1 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_slam2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_slam2 ();
+	qc::ad_hogreham_slam2 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_slam3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_slam3 ();
+	qc::ad_hogreham_slam3 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_slam4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_slam4 ();
+	qc::ad_hogreham_slam4 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_slam5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_slam5 ();
+	qc::ad_hogreham_slam5 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_slam6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_slam6 ();
+	qc::ad_hogreham_slam6 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_slam7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_slam7 ();
+	qc::ad_hogreham_slam7 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_slam8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_slam8 ();
+	qc::ad_hogreham_slam8 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_slam9 ()
@@ -2474,19 +2474,19 @@ void ad_hogreham_slam9 ()
 void ad_hogreham_slam10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_slam10 ();
+	qc::ad_hogreham_slam10 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_slam11 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_slam11 ();
+	qc::ad_hogreham_slam11 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_slam12 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_slam12 ();
+	qc::ad_hogreham_slam12 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_slam13 ()
@@ -2498,7 +2498,7 @@ void ad_hogreham_slam13 ()
 void ad_hogreham_slam14 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_slam14 ();
+	qc::ad_hogreham_slam14 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_slam15 ()
@@ -2552,19 +2552,19 @@ void ad_hogreham_shoot4 ()
 void ad_hogreham_shoot5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_shoot5 ();
+	qc::ad_hogreham_shoot5 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_shoot6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_shoot6 ();
+	qc::ad_hogreham_shoot6 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_shoot7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_shoot7 ();
+	qc::ad_hogreham_shoot7 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_painA1 ()
@@ -2618,7 +2618,7 @@ void ad_hogreham_painB3 ()
 void ad_hogreham_painB4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_painB4 ();
+	qc::ad_hogreham_painB4 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_painB5 ()
@@ -2630,49 +2630,49 @@ void ad_hogreham_painB5 ()
 void ad_hogreham_painB6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_painB6 ();
+	qc::ad_hogreham_painB6 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_painB7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_painB7 ();
+	qc::ad_hogreham_painB7 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_painB8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_painB8 ();
+	qc::ad_hogreham_painB8 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_painB9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_painB9 ();
+	qc::ad_hogreham_painB9 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_painB10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_painB10 ();
+	qc::ad_hogreham_painB10 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_painB11 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_painB11 ();
+	qc::ad_hogreham_painB11 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_painB12 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_painB12 ();
+	qc::ad_hogreham_painB12 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_painB13 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_painB13 ();
+	qc::ad_hogreham_painB13 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_painC1 ()
@@ -2702,7 +2702,7 @@ void ad_hogreham_painC4 ()
 void ad_hogreham_painC5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_painC5 ();
+	qc::ad_hogreham_painC5 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_painC6 ()
@@ -2732,7 +2732,7 @@ void ad_hogreham_painC9 ()
 void ad_hogreham_painC10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_painC10 ();
+	qc::ad_hogreham_painC10 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_painC11 ()
@@ -2750,31 +2750,31 @@ void ad_hogreham_painC12 ()
 void ad_hogreham_painC13 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_painC13 ();
+	qc::ad_hogreham_painC13 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_painC14 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_painC14 ();
+	qc::ad_hogreham_painC14 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_painC15 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_painC15 ();
+	qc::ad_hogreham_painC15 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_painC16 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_painC16 ();
+	qc::ad_hogreham_painC16 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_painC17 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_painC17 ();
+	qc::ad_hogreham_painC17 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_pain ()
@@ -2786,7 +2786,7 @@ void ad_hogreham_pain ()
 void ad_hogreham_dieA1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_dieA1 ();
+	qc::ad_hogreham_dieA1 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_dieA2 ()
@@ -2804,25 +2804,25 @@ void ad_hogreham_dieA3 ()
 void ad_hogreham_dieA4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_dieA4 ();
+	qc::ad_hogreham_dieA4 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_dieA5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_dieA5 ();
+	qc::ad_hogreham_dieA5 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_dieA6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_dieA6 ();
+	qc::ad_hogreham_dieA6 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_dieA7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_dieA7 ();
+	qc::ad_hogreham_dieA7 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_dieA8 ()
@@ -2834,19 +2834,19 @@ void ad_hogreham_dieA8 ()
 void ad_hogreham_dieA9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_dieA9 ();
+	qc::ad_hogreham_dieA9 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_dieA10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_dieA10 ();
+	qc::ad_hogreham_dieA10 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_dieB1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_dieB1 ();
+	qc::ad_hogreham_dieB1 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_dieB2 ()
@@ -2882,19 +2882,19 @@ void ad_hogreham_dieB6 ()
 void ad_hogreham_dieB7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_dieB7 ();
+	qc::ad_hogreham_dieB7 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_dieB8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_dieB8 ();
+	qc::ad_hogreham_dieB8 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_dieB9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_dieB9 ();
+	qc::ad_hogreham_dieB9 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_dieB10 ()
@@ -2918,13 +2918,13 @@ void ad_hogreham_dieB12 ()
 void ad_hogreham_dieB13 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_dieB13 ();
+	qc::ad_hogreham_dieB13 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_dieB14 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_dieB14 ();
+	qc::ad_hogreham_dieB14 (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_die ()
@@ -2942,7 +2942,7 @@ void ad_hogreham_sound ()
 void ad_hogreham_wakeup1a ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_hogreham_wakeup1a ();
+	qc::ad_hogreham_wakeup1a (game::self ());
 	QCPP_DONEG();
 }
 void ad_hogreham_wakeup2a ()

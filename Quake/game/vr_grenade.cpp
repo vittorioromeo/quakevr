@@ -319,7 +319,7 @@ void VR_GrenShot_SetOff (Ent g_, Ent xBy, float xDelay, Str xHow)
 }
 
 // vr_grenade.qc:236
-float VR_GrenShot_BlowSetsOff (float damage)
+float VR_GrenShot_BlowSetsOff (Ent self, float damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_GrenShot_BlowSetsOff);
@@ -345,7 +345,7 @@ float VR_GrenShot_BlowSetsOff (float damage)
 		return 0.0f;
 	}
 	// entity b = VR_Blow(hand);
-	b = qc::VR_Blow(game::self (), hand).ofs ();
+	b = qc::VR_Blow(self, hand).ofs ();
 	// float heavy = ((b.mh_thing == VR_MTHING_SWORD || b.mh_thing == VR_MTHING_AXE || b.mh_thing == VR_MTHING_CLUB ||
 	t0 = E(b)->mh_thing == G->TRUE_;
 	if (!QI(t0))
@@ -414,7 +414,7 @@ void VR_GrenShot_Knock (Ent self, Ent g_)
 			v = E(b)->mh_vgrip;
 		}
 		// v = VR_Blow_ToWorld(v) * VRMetersToUnits() + self.velocity;
-		v0 = qc::VR_Blow_ToWorld(v);
+		v0 = qc::VR_Blow_ToWorld(game::self (), v);
 		v0 = v0 * qc::VRMetersToUnits();
 		v = v0 + self->velocity;
 		// else
@@ -468,7 +468,7 @@ void VR_GrenShot_Knock (Ent self, Ent g_)
 }
 
 // vr_grenade.qc:299
-float VR_GrenShot_Damage (Ent targ, Ent inflictor, Ent attacker, float damage, float xMelee)
+float VR_GrenShot_Damage (Ent self, Ent targ, Ent inflictor, Ent attacker, float damage, float xMelee)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_GrenShot_Damage);
@@ -504,7 +504,7 @@ float VR_GrenShot_Damage (Ent targ, Ent inflictor, Ent attacker, float damage, f
 			return 0.0f;
 		}
 		// if(!VR_GrenShot_BlowSetsOff(damage))
-		t0 = qc::VR_GrenShot_BlowSetsOff(damage);
+		t0 = qc::VR_GrenShot_BlowSetsOff(self, damage);
 		if (!QI(t0))
 		{
 			// if(time < targ.vr_deflect_time + VR_GRENSHOT_BATTED)
@@ -531,7 +531,7 @@ float VR_GrenShot_Damage (Ent targ, Ent inflictor, Ent attacker, float damage, f
 			if ((float)((int)E(attacker)->flags & (int)G->FL_CLIENT_) != 0.0f)
 			{
 				// VR_GrenShot_Knock(targ);
-				qc::VR_GrenShot_Knock(game::self (), targ);
+				qc::VR_GrenShot_Knock(self, targ);
 			}
 			// return FALSE;
 			return 0.0f;
@@ -1966,7 +1966,7 @@ void VR_HandGrenade_AmmoChanged (Ent p)
 	// self = p;
 	const SelfScope selfScope (p);
 	// W_SetCurrentAmmo();
-	qc::W_SetCurrentAmmo();
+	qc::W_SetCurrentAmmo(game::self ());
 	// self = oldSelf;
 	// };
 }
@@ -3051,7 +3051,7 @@ void VR_GrenShot_SetOff ()
 void VR_GrenShot_BlowSetsOff ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_GrenShot_BlowSetsOff (F(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_GrenShot_BlowSetsOff (game::self (), F(OFS_PARM0));
 }
 void VR_GrenShot_Knock ()
 {
@@ -3062,7 +3062,7 @@ void VR_GrenShot_Knock ()
 void VR_GrenShot_Damage ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_GrenShot_Damage (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), Ent (I(OFS_PARM2)), F(OFS_PARM3), F(OFS_PARM4));
+	F(OFS_RETURN) = qc::VR_GrenShot_Damage (game::self (), Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)), Ent (I(OFS_PARM2)), F(OFS_PARM3), F(OFS_PARM4));
 }
 void VR_Grenade_On ()
 {

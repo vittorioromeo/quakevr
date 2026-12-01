@@ -602,23 +602,23 @@ Keys:
 "wait" delay between triggerings (default: 0.2) (NOTE: wait -1 with all_clients will not work like you think.)
 */
 // copper/cu_triggers.qc:415
-void cu_trigger_multiple ()
+void cu_trigger_multiple (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_trigger_multiple);
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn(game::self ());
+	t0 = qc::cu_SUB_ShouldSpawn(self);
 	if (!QI(t0))
 	{
 		return;
 	}
 	// cu_InitTriggerSounds();
-	qc::cu_InitTriggerSounds(game::self ());
+	qc::cu_InitTriggerSounds(self);
 	// cu_init_trigger_multiple();
-	qc::cu_init_trigger_multiple(game::self ());
+	qc::cu_init_trigger_multiple(self);
 	// cu_InitTrigger ();
-	qc::cu_InitTrigger(game::self ());
+	qc::cu_InitTrigger(self);
 	// }
 }
 
@@ -705,7 +705,7 @@ void cu_trigger_once (Ent self)
 	// self.wait = -1;
 	self.set (&qfields::wait, -1.0f);
 	// cu_trigger_multiple();
-	qc::cu_trigger_multiple();
+	qc::cu_trigger_multiple(game::self ());
 	// }
 }
 
@@ -1823,21 +1823,21 @@ Keys:
 "distance" width of cone (in degrees) that counts as 'in front' if ONLY_FRONT checked
 */
 // copper/cu_triggers.qc:1289
-void cu_trigger_monsterjump ()
+void cu_trigger_monsterjump (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_trigger_monsterjump);
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn(game::self ());
+	t0 = qc::cu_SUB_ShouldSpawn(self);
 	if (!QI(t0))
 	{
 		return;
 	}
 	// cu_trigger_monsterjump_init();
-	qc::cu_trigger_monsterjump_init(game::self ());
+	qc::cu_trigger_monsterjump_init(self);
 	// cu_InitTrigger();
-	qc::cu_InitTrigger(game::self ());
+	qc::cu_InitTrigger(self);
 	// }
 }
 
@@ -1961,7 +1961,7 @@ void cu_init_trigger_multiple ()
 void cu_trigger_multiple ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_trigger_multiple ();
+	qc::cu_trigger_multiple (game::self ());
 	QCPP_DONEG();
 }
 void cu_trigger_multiple_box ()
@@ -2121,7 +2121,7 @@ void cu_trigger_monsterjump_init ()
 void cu_trigger_monsterjump ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_trigger_monsterjump ();
+	qc::cu_trigger_monsterjump (game::self ());
 	QCPP_DONEG();
 }
 void cu_trigger_monsterjump_box ()

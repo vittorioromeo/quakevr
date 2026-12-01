@@ -1283,7 +1283,7 @@ void VR_DRPT_BStart (Ent g_, float k)
 		// else if(k == 3) { demon1_atta1(); }
 		break;
 	case 3:
-		qc::demon1_atta1();
+		qc::demon1_atta1(game::self ());
 		// else if(k == 4) { sham_smash1(); }
 		break;
 	case 4:
@@ -1291,7 +1291,7 @@ void VR_DRPT_BStart (Ent g_, float k)
 		// else if(k == 5) { dog_atta1(); }
 		break;
 	case 5:
-		qc::dog_atta1();
+		qc::dog_atta1(game::self ());
 		// else if(k == 7)
 		break;
 	case 7:

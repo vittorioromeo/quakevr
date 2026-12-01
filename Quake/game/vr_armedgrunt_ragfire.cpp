@@ -91,7 +91,7 @@ float VR_AG_RagFireInterval (int g_, int p, float first)
 	rate = qbi::max_(0.0500000007f, qbi::cvar_hget(G->cvarh_vr_agrunt_ragfire_rate));
 	if (first == 0.0f && qc::VR_AG_Class(E(p)->weapon) == 4.0f && (int)(E(g_)->vr_ag_rf_shots + 1.0f) % 5 != 0)
 	{
-		iv = qc::VR_AG_FireInterval(Ent (p));
+		iv = qc::VR_AG_FireInterval(game::self (), Ent (p));
 		if (iv <= 0.0f)
 		{
 			iv = 0.100000001f;

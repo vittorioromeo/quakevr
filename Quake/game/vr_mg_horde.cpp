@@ -2286,7 +2286,7 @@ void MGH_horde_ammo_touch ()
 			// self = temp_player;
 			G->self = Ent (t0);
 			// W_SetCurrentAmmo();
-			qc::W_SetCurrentAmmo();
+			qc::W_SetCurrentAmmo(game::self ());
 			// self = t;
 			G->self = Ent (t);
 		}

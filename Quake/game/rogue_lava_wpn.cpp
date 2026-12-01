@@ -254,7 +254,7 @@ void lavaspike_touch ()
 		}
 		else
 		{
-			qc::spike_bullethole();
+			qc::spike_bullethole(game::self ());
 			// WriteByte(MSG_BROADCAST, TE_SPIKE);
 			qc::WriteByte(G->cVR_OffHand, G->cVR_OffHand);
 			// WriteVec3(MSG_BROADCAST, self.origin);
@@ -336,7 +336,7 @@ void superlavaspike_touch ()
 	}
 	else
 	{
-		qc::spike_bullethole();
+		qc::spike_bullethole(game::self ());
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 		qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 		// WriteByte(MSG_BROADCAST, TE_SUPERSPIKE);

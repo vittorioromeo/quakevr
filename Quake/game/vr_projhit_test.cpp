@@ -44,7 +44,7 @@ namespace qc
 {
 
 // vr_projhit_test.qc:24
-Ent VR_ProjTest_Launch (float xKind, glm::vec3 from, glm::vec3 dir)
+Ent VR_ProjTest_Launch (Ent self, float xKind, glm::vec3 from, glm::vec3 dir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ProjTest_Launch);
@@ -59,7 +59,7 @@ Ent VR_ProjTest_Launch (float xKind, glm::vec3 from, glm::vec3 dir)
 	if (xKind == 5.0f)
 	{
 		// m = HIP_LaunchLaser(from, dir, '0 0 0', 0);
-		m = qc::HIP_LaunchLaser(game::self (), from, dir, glm::vec3(0.0f, 0.0f, 0.0f), 0.0f).ofs ();
+		m = qc::HIP_LaunchLaser(self, from, dir, glm::vec3(0.0f, 0.0f, 0.0f), 0.0f).ofs ();
 		// else if(xKind == 6 || xKind == 8 || xKind == 11)
 	}
 	else
@@ -86,7 +86,7 @@ Ent VR_ProjTest_Launch (float xKind, glm::vec3 from, glm::vec3 dir)
 			}
 			t = ternary;
 			// ad_launch_projectile(from, dir, t, speed);
-			qc::ad_launch_projectile(game::self (), from, dir, t, speed);
+			qc::ad_launch_projectile(self, from, dir, t, speed);
 			// m = ad_newmis;
 			m = G->ad_newmis.ofs ();
 			// if(xKind == 6)
@@ -104,7 +104,7 @@ Ent VR_ProjTest_Launch (float xKind, glm::vec3 from, glm::vec3 dir)
 		else if (xKind == 7.0f)
 		{
 			// ad_launch_plasma(from, dir, ad_CT_MONARMYPLASMA, speed); // (the plasma soldier's dropped rifle's: VR_ADGun_FirePlasma)
-			qc::ad_launch_plasma(game::self (), from, dir, G->ad_CT_MONARMYPLASMA, speed);
+			qc::ad_launch_plasma(self, from, dir, G->ad_CT_MONARMYPLASMA, speed);
 			// m = ad_newmis;
 			m = G->ad_newmis.ofs ();
 			// m.touch = VR_ADGun_PlasmaTouch;
@@ -120,13 +120,13 @@ Ent VR_ProjTest_Launch (float xKind, glm::vec3 from, glm::vec3 dir)
 		else if (xKind == 9.0f)
 		{
 			// m = launch_lava_spike(from, dir);
-			m = qc::launch_lava_spike(game::self (), from, dir).ofs ();
+			m = qc::launch_lava_spike(self, from, dir).ofs ();
 			// else if(xKind == 12)
 		}
 		else if (xKind == 12.0f)
 		{
 			// m = launch_plasma(from, dir);
-			m = qc::launch_plasma(game::self (), from, dir).ofs ();
+			m = qc::launch_plasma(self, from, dir).ofs ();
 		}
 		// if(m == world)
 	}
@@ -476,7 +476,7 @@ namespace qct
 void VR_ProjTest_Launch ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_ProjTest_Launch (F(OFS_PARM0), QV(OFS_PARM1), QV(OFS_PARM2)).ofs ();
+	I(OFS_RETURN) = qc::VR_ProjTest_Launch (game::self (), F(OFS_PARM0), QV(OFS_PARM1), QV(OFS_PARM2)).ofs ();
 }
 void VR_ProjTest_Way ()
 {

@@ -641,7 +641,7 @@ void VR_BT_Weapons ()
 		// self = b;
 		G->self = Ent (b);
 		// float pick = bot_pick_weapon(-1);
-		pick = qc::bot_pick_weapon(-1.0f);
+		pick = qc::bot_pick_weapon(game::self (), -1.0f);
 		// bot_weapon_switch(-1);
 		qc::bot_weapon_switch(game::self (), -1.0f);
 		// self = os;
@@ -710,13 +710,13 @@ void VR_BT_Weapons ()
 		// self = b;
 		G->self = Ent (b);
 		// float melee = bot_pick_weapon(-1);
-		melee = qc::bot_pick_weapon(-1.0f);
+		melee = qc::bot_pick_weapon(game::self (), -1.0f);
 		// VR_WeaponUtil_EntAddWeapon(b, WID_NAILPISTOL);
 		qc::VR_WeaponUtil_EntAddWeapon(Ent (b), 29.0f);
 		// VR_AmmoUtil_SetAmmoCountByAmmoId(b, AID_NAILS, 50);
 		qc::VR_AmmoUtil_SetAmmoCountByAmmoId(Ent (b), G->VR_ATT_DAGGER_, 50.0f);
 		// float np = bot_pick_weapon(-1);
-		np = qc::bot_pick_weapon(-1.0f);
+		np = qc::bot_pick_weapon(game::self (), -1.0f);
 		// self = os;
 		G->self = Ent (os);
 		// VR_Test_Check(VR_AG_Class(melee) == VR_AG_CLASS_MELEE, sprintf("no shells, its revolver empty: its melee weapon (%s)",
@@ -779,7 +779,7 @@ void VR_BT_Weapons ()
 		// self = b;
 		G->self = Ent (b);
 		// W_SetCurrentAmmo();
-		qc::W_SetCurrentAmmo();
+		qc::W_SetCurrentAmmo(game::self ());
 		// self = os;
 		G->self = Ent (os);
 		// b.enemy = b.vr_botreact_of = world;

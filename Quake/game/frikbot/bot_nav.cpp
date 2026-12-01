@@ -179,7 +179,7 @@ void BotNav_NoteSeen (Ent self)
 }
 
 // frikbot/bot_nav.qc:52
-void BotNav_Note ()
+void BotNav_Note (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::BotNav_Note);
@@ -189,7 +189,7 @@ void BotNav_Note ()
 	if (t0)
 	{
 		// BotNav_NoteSeen();
-		qc::BotNav_NoteSeen(game::self ());
+		qc::BotNav_NoteSeen(self);
 	}
 	// };
 }
@@ -734,7 +734,7 @@ void BotNav_NoteSeen ()
 void BotNav_Note ()
 {
 	float *const qg = qcvm->globals;
-	qc::BotNav_Note ();
+	qc::BotNav_Note (game::self ());
 	QCPP_DONEG();
 }
 void BotNav_FoeOk ()

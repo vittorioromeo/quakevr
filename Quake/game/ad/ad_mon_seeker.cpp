@@ -636,53 +636,53 @@ void ad_seek_melee1 (Ent self)
 }
 
 // ad/ad_mon_seeker.qc:317
-void ad_seek_melee2 ()
+void ad_seek_melee2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_seek_melee2);
 	// void() ad_seek_melee2 = [ $punch2, ad_seek_melee3 ] {ad_ai_charge(15);};
 	QCPP_STATE(50.0f, G->ad_seek_melee3);
-	qc::ad_ai_charge (game::self (), 15.0f);
+	qc::ad_ai_charge (self, 15.0f);
 }
 
 // ad/ad_mon_seeker.qc:318
-void ad_seek_melee3 ()
+void ad_seek_melee3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_seek_melee3);
 	// void() ad_seek_melee3 = [ $punch3, ad_seek_melee4 ] {ad_ai_charge(20);};
 	QCPP_STATE(51.0f, G->ad_seek_melee4);
-	qc::ad_ai_charge (game::self (), 20.0f);
+	qc::ad_ai_charge (self, 20.0f);
 }
 
 // ad/ad_mon_seeker.qc:319
-void ad_seek_melee4 ()
+void ad_seek_melee4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_seek_melee4);
 	// void() ad_seek_melee4 = [ $punch4, ad_seek_melee5 ] {ad_ai_charge(25);};
 	QCPP_STATE(52.0f, G->ad_seek_melee5);
-	qc::ad_ai_charge (game::self (), 25.0f);
+	qc::ad_ai_charge (self, 25.0f);
 }
 
 // ad/ad_mon_seeker.qc:320
-void ad_seek_melee5 ()
+void ad_seek_melee5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_seek_melee5);
 	// void() ad_seek_melee5 = [ $punch5, ad_seek_melee6 ] {ad_ai_charge(30);};
 	QCPP_STATE(53.0f, G->ad_seek_melee6);
-	qc::ad_ai_charge (game::self (), 30.0f);
+	qc::ad_ai_charge (self, 30.0f);
 }
 
 // ad/ad_mon_seeker.qc:321
-void ad_seek_melee6 ()
+void ad_seek_melee6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_seek_melee6);
 	// void() ad_seek_melee6 = [ $punch6, ad_seek_melee7 ] {ad_ai_charge(30);};
 	QCPP_STATE(54.0f, G->ad_seek_melee7);
-	qc::ad_ai_charge (game::self (), 30.0f);
+	qc::ad_ai_charge (self, 30.0f);
 }
 
 // ad/ad_mon_seeker.qc:322
@@ -1375,7 +1375,7 @@ void ad_seek_wakeup ()
 	// if (self.ad_part_emitter) ad_misc_particle_off(self.ad_part_emitter);
 	if (self->ad_part_emitter)
 	{
-		qc::ad_misc_particle_off(self->ad_part_emitter);
+		qc::ad_misc_particle_off(self, self->ad_part_emitter);
 	}
 	// if (self.ad_target2 != "") ad_trigger_strs(self.ad_target2, self);
 	if (QI(QCPP_SNE(self->ad_target2, QSTR(53425, ""))))
@@ -1754,31 +1754,31 @@ void ad_seek_melee1 ()
 void ad_seek_melee2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_seek_melee2 ();
+	qc::ad_seek_melee2 (game::self ());
 	QCPP_DONEG();
 }
 void ad_seek_melee3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_seek_melee3 ();
+	qc::ad_seek_melee3 (game::self ());
 	QCPP_DONEG();
 }
 void ad_seek_melee4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_seek_melee4 ();
+	qc::ad_seek_melee4 (game::self ());
 	QCPP_DONEG();
 }
 void ad_seek_melee5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_seek_melee5 ();
+	qc::ad_seek_melee5 (game::self ());
 	QCPP_DONEG();
 }
 void ad_seek_melee6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_seek_melee6 ();
+	qc::ad_seek_melee6 (game::self ());
 	QCPP_DONEG();
 }
 void ad_seek_melee7 ()

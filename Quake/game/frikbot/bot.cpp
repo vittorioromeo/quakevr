@@ -1334,7 +1334,7 @@ void BotConnect (float whichteam, float whatbot, float whatskill)
 	}
 	else
 	{
-		I(OFS_RETURN) = qc::PickARandomName().id ();
+		I(OFS_RETURN) = qc::PickARandomName(game::self ()).id ();
 		game::self ().set (&qfields::netname, game::Str (I(OFS_RETURN)));
 		// whatskill = rint(whatskill);
 	}

@@ -476,33 +476,33 @@ void ad_pinch_melee (float ad_side)
 }
 
 // ad/ad_mon_scorpion.qc:108
-void ad_pinch_claw1 ()
+void ad_pinch_claw1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pinch_claw1);
 	// void() ad_pinch_claw1 =[ $attackB2,  ad_pinch_claw2 ] {ad_ai_face();};
 	QCPP_STATE(26.0f, G->ad_pinch_claw2);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_scorpion.qc:109
-void ad_pinch_claw2 ()
+void ad_pinch_claw2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pinch_claw2);
 	// void() ad_pinch_claw2 =[ $attackB4,  ad_pinch_claw3 ] {ad_ai_face();};
 	QCPP_STATE(28.0f, G->ad_pinch_claw3);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_scorpion.qc:110
-void ad_pinch_claw3 ()
+void ad_pinch_claw3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pinch_claw3);
 	// void() ad_pinch_claw3 =[ $attackB6,  ad_pinch_claw4 ] {ad_ai_face();};
 	QCPP_STATE(30.0f, G->ad_pinch_claw4);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_scorpion.qc:111
@@ -516,23 +516,23 @@ void ad_pinch_claw4 ()
 }
 
 // ad/ad_mon_scorpion.qc:112
-void ad_pinch_claw5 ()
+void ad_pinch_claw5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pinch_claw5);
 	// void() ad_pinch_claw5 =[ $attackB10,  ad_pinch_claw6 ] {ad_ai_face();};
 	QCPP_STATE(34.0f, G->ad_pinch_claw6);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_scorpion.qc:113
-void ad_pinch_claw6 ()
+void ad_pinch_claw6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pinch_claw6);
 	// void() ad_pinch_claw6 =[ $attackB12,  ad_pinch_claw7 ] {ad_ai_face();};
 	QCPP_STATE(36.0f, G->ad_pinch_claw7);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_scorpion.qc:114
@@ -671,58 +671,58 @@ void ad_pinch_tail1 (Ent self)
 }
 
 // ad/ad_mon_scorpion.qc:166
-void ad_pinch_tail2 ()
+void ad_pinch_tail2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pinch_tail2);
 	// void() ad_pinch_tail2 =[ $attackA4,  ad_pinch_tail3 ] {ad_ai_face();};
 	QCPP_STATE(3.0f, G->ad_pinch_tail3);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_scorpion.qc:167
-void ad_pinch_tail3 ()
+void ad_pinch_tail3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pinch_tail3);
 	// void() ad_pinch_tail3 =[ $attackA6,  ad_pinch_tail4 ] {ad_ai_face();};
 	QCPP_STATE(5.0f, G->ad_pinch_tail4);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_scorpion.qc:168
-void ad_pinch_tail4 ()
+void ad_pinch_tail4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pinch_tail4);
 	// void() ad_pinch_tail4 =[ $attackA8,  ad_pinch_tail5 ] {ad_ai_face();};
 	QCPP_STATE(7.0f, G->ad_pinch_tail5);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_scorpion.qc:169
-void ad_pinch_tail5 ()
+void ad_pinch_tail5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pinch_tail5);
 	// void() ad_pinch_tail5 =[ $attackA10,  ad_pinch_tail6 ] {ad_ai_face();};
 	QCPP_STATE(9.0f, G->ad_pinch_tail6);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_scorpion.qc:170
-void ad_pinch_tail6 ()
+void ad_pinch_tail6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pinch_tail6);
 	// void() ad_pinch_tail6 =[ $attackA12,  ad_pinch_tail7 ] {ad_ai_face();ad_pinch_tailsound();};
 	QCPP_STATE(11.0f, G->ad_pinch_tail7);
-	qc::ad_ai_face (game::self ());
-	qc::ad_pinch_tailsound (game::self ());
+	qc::ad_ai_face (self);
+	qc::ad_pinch_tailsound (self);
 }
 
 // ad/ad_mon_scorpion.qc:171
-void ad_pinch_tail7 ()
+void ad_pinch_tail7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pinch_tail7);
@@ -730,33 +730,33 @@ void ad_pinch_tail7 ()
 	// void() ad_pinch_tail7 =[ $attackA14,  ad_pinch_tail8 ] {
 	QCPP_STATE(13.0f, G->ad_pinch_tail8);
 	// if (VR_AimCone_Wait(ad_pinch_tail7, VR_AIM_WIDE)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(game::self (), G->ad_pinch_tail7, G->VR_ATT_DAGGER_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait(self, G->ad_pinch_tail7, G->VR_ATT_DAGGER_) != 0.0f;
 	if (t0)
 	{
 		return;
 	}
 	// ad_pinch_tailspike('32 8 14');};
-	qc::ad_pinch_tailspike(game::self (), glm::vec3(32.0f, 8.0f, 14.0f));
+	qc::ad_pinch_tailspike(self, glm::vec3(32.0f, 8.0f, 14.0f));
 }
 
 // ad/ad_mon_scorpion.qc:174
-void ad_pinch_tail8 ()
+void ad_pinch_tail8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pinch_tail8);
 	// void() ad_pinch_tail8 = [ $attackA16,  ad_pinch_tail9 ] {ad_pinch_tailsound();};
 	QCPP_STATE(15.0f, G->ad_pinch_tail9);
-	qc::ad_pinch_tailsound (game::self ());
+	qc::ad_pinch_tailsound (self);
 }
 
 // ad/ad_mon_scorpion.qc:175
-void ad_pinch_tail9 ()
+void ad_pinch_tail9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pinch_tail9);
 	// void() ad_pinch_tail9 = [ $attackA18,  ad_pinch_tail10 ] {ad_ai_face();};
 	QCPP_STATE(17.0f, G->ad_pinch_tail10);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_scorpion.qc:176
@@ -769,13 +769,13 @@ void ad_pinch_tail10 ()
 }
 
 // ad/ad_mon_scorpion.qc:177
-void ad_pinch_tail11 ()
+void ad_pinch_tail11 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pinch_tail11);
 	// void() ad_pinch_tail11 =[ $attackA22,  ad_pinch_run1 ] {ad_ai_face();};
 	QCPP_STATE(21.0f, G->ad_pinch_run1);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_scorpion.qc:183
@@ -855,13 +855,13 @@ void ad_pinch_leap1 (Ent self)
 }
 
 // ad/ad_mon_scorpion.qc:219
-void ad_pinch_leap2 ()
+void ad_pinch_leap2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pinch_leap2);
 	// void() ad_pinch_leap2 =[ $attackC3, ad_pinch_leap3 ] {ad_ai_face(); };
 	QCPP_STATE(54.0f, G->ad_pinch_leap3);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_scorpion.qc:220
@@ -906,23 +906,23 @@ void ad_pinch_leap3 (Ent self)
 }
 
 // ad/ad_mon_scorpion.qc:239
-void ad_pinch_leap4 ()
+void ad_pinch_leap4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pinch_leap4);
 	// void() ad_pinch_leap4 =[ $attackC7, ad_pinch_leap5 ] {ad_ai_face();};
 	QCPP_STATE(58.0f, G->ad_pinch_leap5);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_scorpion.qc:240
-void ad_pinch_leap5 ()
+void ad_pinch_leap5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pinch_leap5);
 	// void() ad_pinch_leap5 =[ $attackC8, ad_pinch_leap6 ] {ad_ai_face();};
 	QCPP_STATE(59.0f, G->ad_pinch_leap6);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_scorpion.qc:241
@@ -954,53 +954,53 @@ void ad_pinch_leap6 (Ent self)
 }
 
 // ad/ad_mon_scorpion.qc:251
-void ad_pinch_leap8 ()
+void ad_pinch_leap8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pinch_leap8);
 	// void() ad_pinch_leap8 =[ $attackC10, ad_pinch_leap9 ] {ad_ai_charge(4);};
 	QCPP_STATE(61.0f, G->ad_pinch_leap9);
-	qc::ad_ai_charge (game::self (), 4.0f);
+	qc::ad_ai_charge (self, 4.0f);
 }
 
 // ad/ad_mon_scorpion.qc:252
-void ad_pinch_leap9 ()
+void ad_pinch_leap9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pinch_leap9);
 	// void() ad_pinch_leap9 =[ $attackC11, ad_pinch_leap10] {ad_ai_charge(4);};
 	QCPP_STATE(62.0f, G->ad_pinch_leap10);
-	qc::ad_ai_charge (game::self (), 4.0f);
+	qc::ad_ai_charge (self, 4.0f);
 }
 
 // ad/ad_mon_scorpion.qc:253
-void ad_pinch_leap10 ()
+void ad_pinch_leap10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pinch_leap10);
 	// void() ad_pinch_leap10 =[ $attackC12, ad_pinch_leap11] {ad_ai_charge(4);};
 	QCPP_STATE(63.0f, G->ad_pinch_leap11);
-	qc::ad_ai_charge (game::self (), 4.0f);
+	qc::ad_ai_charge (self, 4.0f);
 }
 
 // ad/ad_mon_scorpion.qc:254
-void ad_pinch_leap11 ()
+void ad_pinch_leap11 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pinch_leap11);
 	// void() ad_pinch_leap11 =[ $attackC14, ad_pinch_leap12] {ad_ai_charge(4);};
 	QCPP_STATE(65.0f, G->ad_pinch_leap12);
-	qc::ad_ai_charge (game::self (), 4.0f);
+	qc::ad_ai_charge (self, 4.0f);
 }
 
 // ad/ad_mon_scorpion.qc:255
-void ad_pinch_leap12 ()
+void ad_pinch_leap12 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pinch_leap12);
 	// void() ad_pinch_leap12 =[ $attackC16, ad_pinch_leap13] {ad_ai_charge(4);};
 	QCPP_STATE(67.0f, G->ad_pinch_leap13);
-	qc::ad_ai_charge (game::self (), 4.0f);
+	qc::ad_ai_charge (self, 4.0f);
 }
 
 // ad/ad_mon_scorpion.qc:256
@@ -1056,83 +1056,83 @@ void ad_pinch_grow1 ()
 }
 
 // ad/ad_mon_scorpion.qc:267
-void ad_pinch_grow2 ()
+void ad_pinch_grow2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pinch_grow2);
 	// void() ad_pinch_grow2 = [ $grow2, ad_pinch_grow3 ] {ad_pinch_growangle();};
 	QCPP_STATE(106.0f, G->ad_pinch_grow3);
-	qc::ad_pinch_growangle (game::self ());
+	qc::ad_pinch_growangle (self);
 }
 
 // ad/ad_mon_scorpion.qc:268
-void ad_pinch_grow3 ()
+void ad_pinch_grow3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pinch_grow3);
 	// void() ad_pinch_grow3 = [ $grow3, ad_pinch_grow4 ] {ad_pinch_growangle();};
 	QCPP_STATE(107.0f, G->ad_pinch_grow4);
-	qc::ad_pinch_growangle (game::self ());
+	qc::ad_pinch_growangle (self);
 }
 
 // ad/ad_mon_scorpion.qc:269
-void ad_pinch_grow4 ()
+void ad_pinch_grow4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pinch_grow4);
 	// void() ad_pinch_grow4 = [ $grow4, ad_pinch_grow5 ] {ad_pinch_growangle();};
 	QCPP_STATE(108.0f, G->ad_pinch_grow5);
-	qc::ad_pinch_growangle (game::self ());
+	qc::ad_pinch_growangle (self);
 }
 
 // ad/ad_mon_scorpion.qc:270
-void ad_pinch_grow5 ()
+void ad_pinch_grow5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pinch_grow5);
 	// void() ad_pinch_grow5 = [ $grow5, ad_pinch_grow6 ] {ad_pinch_growangle();};
 	QCPP_STATE(109.0f, G->ad_pinch_grow6);
-	qc::ad_pinch_growangle (game::self ());
+	qc::ad_pinch_growangle (self);
 }
 
 // ad/ad_mon_scorpion.qc:271
-void ad_pinch_grow6 ()
+void ad_pinch_grow6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pinch_grow6);
 	// void() ad_pinch_grow6 = [ $grow6, ad_pinch_grow7 ] {ad_pinch_growangle();};
 	QCPP_STATE(110.0f, G->ad_pinch_grow7);
-	qc::ad_pinch_growangle (game::self ());
+	qc::ad_pinch_growangle (self);
 }
 
 // ad/ad_mon_scorpion.qc:272
-void ad_pinch_grow7 ()
+void ad_pinch_grow7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pinch_grow7);
 	// void() ad_pinch_grow7 = [ $grow7, ad_pinch_grow8 ] {ad_pinch_growangle();};
 	QCPP_STATE(111.0f, G->ad_pinch_grow8);
-	qc::ad_pinch_growangle (game::self ());
+	qc::ad_pinch_growangle (self);
 }
 
 // ad/ad_mon_scorpion.qc:273
-void ad_pinch_grow8 ()
+void ad_pinch_grow8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pinch_grow8);
 	// void() ad_pinch_grow8 = [ $grow8, ad_pinch_grow9 ] {ad_pinch_growangle();};
 	QCPP_STATE(112.0f, G->ad_pinch_grow9);
-	qc::ad_pinch_growangle (game::self ());
+	qc::ad_pinch_growangle (self);
 }
 
 // ad/ad_mon_scorpion.qc:274
-void ad_pinch_grow9 ()
+void ad_pinch_grow9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pinch_grow9);
 	// void() ad_pinch_grow9 = [ $grow9, ad_pinch_grow10] {ad_pinch_growangle();};
 	QCPP_STATE(113.0f, G->ad_pinch_grow10);
-	qc::ad_pinch_growangle (game::self ());
+	qc::ad_pinch_growangle (self);
 }
 
 // ad/ad_mon_scorpion.qc:275
@@ -1425,23 +1425,23 @@ void ad_pinch_die9 ()
 }
 
 // ad/ad_mon_scorpion.qc:352
-void ad_pinch_die10 ()
+void ad_pinch_die10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pinch_die10);
 	// void() ad_pinch_die10  =[ $death19, ad_pinch_die11] {ad_monster_death_postcheck();};
 	QCPP_STATE(92.0f, G->ad_pinch_die11);
-	qc::ad_monster_death_postcheck (game::self ());
+	qc::ad_monster_death_postcheck (self);
 }
 
 // ad/ad_mon_scorpion.qc:353
-void ad_pinch_die11 ()
+void ad_pinch_die11 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pinch_die11);
 	// void() ad_pinch_die11  =[ $death21, ad_pinch_die11] {ad_monster_deadbody_check();};
 	QCPP_STATE(94.0f, G->ad_pinch_die11);
-	qc::ad_monster_deadbody_check (game::self ());
+	qc::ad_monster_deadbody_check (self);
 }
 
 // ad/ad_mon_scorpion.qc:357
@@ -1741,7 +1741,7 @@ void ad_minion_scorpion (glm::vec3 ad_minion_org, Ent ad_minion_targ)
 	float t0;
 	int ad_minion;
 	// if (ad_entity_pcontent(ad_minion_org)) return;
-	t0 = qc::ad_entity_pcontent(ad_minion_org) != 0.0f;
+	t0 = qc::ad_entity_pcontent(self, ad_minion_org) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -1976,19 +1976,19 @@ void ad_pinch_melee ()
 void ad_pinch_claw1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_pinch_claw1 ();
+	qc::ad_pinch_claw1 (game::self ());
 	QCPP_DONEG();
 }
 void ad_pinch_claw2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_pinch_claw2 ();
+	qc::ad_pinch_claw2 (game::self ());
 	QCPP_DONEG();
 }
 void ad_pinch_claw3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_pinch_claw3 ();
+	qc::ad_pinch_claw3 (game::self ());
 	QCPP_DONEG();
 }
 void ad_pinch_claw4 ()
@@ -2000,13 +2000,13 @@ void ad_pinch_claw4 ()
 void ad_pinch_claw5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_pinch_claw5 ();
+	qc::ad_pinch_claw5 (game::self ());
 	QCPP_DONEG();
 }
 void ad_pinch_claw6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_pinch_claw6 ();
+	qc::ad_pinch_claw6 (game::self ());
 	QCPP_DONEG();
 }
 void ad_pinch_claw7 ()
@@ -2054,49 +2054,49 @@ void ad_pinch_tail1 ()
 void ad_pinch_tail2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_pinch_tail2 ();
+	qc::ad_pinch_tail2 (game::self ());
 	QCPP_DONEG();
 }
 void ad_pinch_tail3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_pinch_tail3 ();
+	qc::ad_pinch_tail3 (game::self ());
 	QCPP_DONEG();
 }
 void ad_pinch_tail4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_pinch_tail4 ();
+	qc::ad_pinch_tail4 (game::self ());
 	QCPP_DONEG();
 }
 void ad_pinch_tail5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_pinch_tail5 ();
+	qc::ad_pinch_tail5 (game::self ());
 	QCPP_DONEG();
 }
 void ad_pinch_tail6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_pinch_tail6 ();
+	qc::ad_pinch_tail6 (game::self ());
 	QCPP_DONEG();
 }
 void ad_pinch_tail7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_pinch_tail7 ();
+	qc::ad_pinch_tail7 (game::self ());
 	QCPP_DONEG();
 }
 void ad_pinch_tail8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_pinch_tail8 ();
+	qc::ad_pinch_tail8 (game::self ());
 	QCPP_DONEG();
 }
 void ad_pinch_tail9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_pinch_tail9 ();
+	qc::ad_pinch_tail9 (game::self ());
 	QCPP_DONEG();
 }
 void ad_pinch_tail10 ()
@@ -2108,7 +2108,7 @@ void ad_pinch_tail10 ()
 void ad_pinch_tail11 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_pinch_tail11 ();
+	qc::ad_pinch_tail11 (game::self ());
 	QCPP_DONEG();
 }
 void ad_pinch_jumptouch ()
@@ -2126,7 +2126,7 @@ void ad_pinch_leap1 ()
 void ad_pinch_leap2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_pinch_leap2 ();
+	qc::ad_pinch_leap2 (game::self ());
 	QCPP_DONEG();
 }
 void ad_pinch_leap3 ()
@@ -2138,13 +2138,13 @@ void ad_pinch_leap3 ()
 void ad_pinch_leap4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_pinch_leap4 ();
+	qc::ad_pinch_leap4 (game::self ());
 	QCPP_DONEG();
 }
 void ad_pinch_leap5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_pinch_leap5 ();
+	qc::ad_pinch_leap5 (game::self ());
 	QCPP_DONEG();
 }
 void ad_pinch_leap6 ()
@@ -2156,31 +2156,31 @@ void ad_pinch_leap6 ()
 void ad_pinch_leap8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_pinch_leap8 ();
+	qc::ad_pinch_leap8 (game::self ());
 	QCPP_DONEG();
 }
 void ad_pinch_leap9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_pinch_leap9 ();
+	qc::ad_pinch_leap9 (game::self ());
 	QCPP_DONEG();
 }
 void ad_pinch_leap10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_pinch_leap10 ();
+	qc::ad_pinch_leap10 (game::self ());
 	QCPP_DONEG();
 }
 void ad_pinch_leap11 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_pinch_leap11 ();
+	qc::ad_pinch_leap11 (game::self ());
 	QCPP_DONEG();
 }
 void ad_pinch_leap12 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_pinch_leap12 ();
+	qc::ad_pinch_leap12 (game::self ());
 	QCPP_DONEG();
 }
 void ad_pinch_leap13 ()
@@ -2210,49 +2210,49 @@ void ad_pinch_grow1 ()
 void ad_pinch_grow2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_pinch_grow2 ();
+	qc::ad_pinch_grow2 (game::self ());
 	QCPP_DONEG();
 }
 void ad_pinch_grow3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_pinch_grow3 ();
+	qc::ad_pinch_grow3 (game::self ());
 	QCPP_DONEG();
 }
 void ad_pinch_grow4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_pinch_grow4 ();
+	qc::ad_pinch_grow4 (game::self ());
 	QCPP_DONEG();
 }
 void ad_pinch_grow5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_pinch_grow5 ();
+	qc::ad_pinch_grow5 (game::self ());
 	QCPP_DONEG();
 }
 void ad_pinch_grow6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_pinch_grow6 ();
+	qc::ad_pinch_grow6 (game::self ());
 	QCPP_DONEG();
 }
 void ad_pinch_grow7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_pinch_grow7 ();
+	qc::ad_pinch_grow7 (game::self ());
 	QCPP_DONEG();
 }
 void ad_pinch_grow8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_pinch_grow8 ();
+	qc::ad_pinch_grow8 (game::self ());
 	QCPP_DONEG();
 }
 void ad_pinch_grow9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_pinch_grow9 ();
+	qc::ad_pinch_grow9 (game::self ());
 	QCPP_DONEG();
 }
 void ad_pinch_grow10 ()
@@ -2390,13 +2390,13 @@ void ad_pinch_die9 ()
 void ad_pinch_die10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_pinch_die10 ();
+	qc::ad_pinch_die10 (game::self ());
 	QCPP_DONEG();
 }
 void ad_pinch_die11 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_pinch_die11 ();
+	qc::ad_pinch_die11 (game::self ());
 	QCPP_DONEG();
 }
 void ad_pinch_die ()

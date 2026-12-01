@@ -36,7 +36,7 @@ game::Ent VR_AgArmor_DebrisAt (game::Ent, float, glm::vec3, glm::vec3, glm::vec3
 float VR_AgArmor_DebrisBroken (game::Ent, game::Str, float, float, glm::vec3, glm::vec3, glm::vec3);
 float VR_AgArmor_Debris (game::Ent, float);
 void VR_AgArmor_Break (game::Ent, float);
-void VR_AgArmor_Shed (game::Ent, float);
+void VR_AgArmor_Shed (game::Ent, game::Ent, float);
 void VR_AgArmor_CutPrepare (game::Ent, float);
 void VR_AgArmor_CutDone (game::Ent, float, glm::vec3);
 float VR_AgArmor_Holds (game::Ent, float);

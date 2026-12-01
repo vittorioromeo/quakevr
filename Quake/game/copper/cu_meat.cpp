@@ -220,7 +220,7 @@ void cu_SpawnMeatSpray (glm::vec3 cu_org, glm::vec3 cu_vel)
 	t1 = 50.0f * qbi::random();
 	cu_mvel.z = cu_mvel.z + (250.0f + t1);
 	// cu_meat = cu_toss_projectile(cu_org, cu_mvel, "gib");
-	cu_meat = qc::cu_toss_projectile(cu_org, cu_mvel, QSTRS(54301, "gib")).ofs ();
+	cu_meat = qc::cu_toss_projectile(game::self (), cu_org, cu_mvel, QSTRS(54301, "gib")).ofs ();
 	// cu_meat.cu_type = "gib";
 	Ent (cu_meat).set (&qfields::cu_type, QSTRS(54301, "gib"));
 	// cu_meat.avelocity = '3000 1000 2000';
@@ -518,12 +518,12 @@ s787265:
 }
 
 // copper/cu_meat.qc:298
-void cu_misc_meat_fireworks ()
+void cu_misc_meat_fireworks (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_misc_meat_fireworks);
 	// void() cu_misc_meat_fireworks = {cu_target_meat_fireworks();}
-	qc::cu_target_meat_fireworks (game::self ());
+	qc::cu_target_meat_fireworks (self);
 }
 } // namespace qc
 
@@ -604,7 +604,7 @@ void cu_target_meat_fireworks ()
 void cu_misc_meat_fireworks ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_misc_meat_fireworks ();
+	qc::cu_misc_meat_fireworks (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

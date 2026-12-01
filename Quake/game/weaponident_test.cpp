@@ -249,7 +249,7 @@ void holsterAndDraw (QG_VIEW *G, int p, float hand, float hs, int want, const ch
 	qc::VRGiveEntWeapon (Ent (p), hand, 0.0f, 0.0f, 0.0f);
 	const int got = qc::WeaponInst_Ident (wid, qc::VRGetEntHolsterWeaponInst (Ent (p), hs).ofs ());
 	check (got == want, "%s: holster holds %s (got %s)", what, identName (want), identName (got));
-	qc::VRDrawHolsterWeapon (Ent (p), hand, hs);
+	qc::VRDrawHolsterWeapon (G->self, Ent (p), hand, hs);
 	G->self = os;
 	checkHand (p, hand, want, what);
 }

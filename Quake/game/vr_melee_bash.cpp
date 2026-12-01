@@ -228,7 +228,7 @@ void VR_Swish_Play (Ent self, Str s, float chan, float vol, float more)
 }
 
 // vr_melee_bash.qc:96
-void VR_Swish_Blow (float xHand, Ent b, Str s)
+void VR_Swish_Blow (Ent self, float xHand, Ent b, Str s)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Swish_Blow);
@@ -240,7 +240,7 @@ void VR_Swish_Blow (float xHand, Ent b, Str s)
 	if (!qbi::cvar_hget(G->cvarh_vr_melee_swish) || E(b)->mh_thing == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
 		// VR_Swish_Play(s, vr_swish_chan, 1, 0);
-		qc::VR_Swish_Play(game::self (), s, G->vr_swish_chan, 1.0f, 0.0f);
+		qc::VR_Swish_Play(self, s, G->vr_swish_chan, 1.0f, 0.0f);
 		// return;
 		return;
 	}
@@ -257,12 +257,12 @@ void VR_Swish_Blow (float xHand, Ent b, Str s)
 	// dprint(sprintf("melee swish: blow, hand %g, %.2f of its landing speed, volume %.2f, %s\n", xHand, x, vol, s));
 	bi::dprint (bi::sprintf (QSTRS(54515, "melee swish: blow, hand %g, %.2f of its landing speed, volum..."), xHand, x, vol, s));
 	// VR_Swish_Play(s, vr_swish_chan, vol, VR_SWISH_PITCH * u);
-	qc::VR_Swish_Play(game::self (), s, G->vr_swish_chan, vol, G->QVR_HS_RIGHT_HIP_HOLSTER_ * u);
+	qc::VR_Swish_Play(self, s, G->vr_swish_chan, vol, G->QVR_HS_RIGHT_HIP_HOLSTER_ * u);
 	// };
 }
 
 // vr_melee_bash.qc:112
-void VR_Swish_Frame (float xHand, Ent b)
+void VR_Swish_Frame (Ent self, float xHand, Ent b)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Swish_Frame);
@@ -364,14 +364,14 @@ void VR_Swish_Frame (float xHand, Ent b)
 	t0 = E(b)->mh_thing == G->cVR_OffHand;
 	if (QI(t0))
 	{
-		t1 = QI(!qc::VR_Melee_ClosedFist(game::self (), xHand));
+		t1 = QI(!qc::VR_Melee_ClosedFist(self, xHand));
 	}
 	open = t0 && QF(t1);
 	// if(open && !VR_Melee_Slaps(xHand, b))
 	t0 = open != 0.0f;
 	if (QI(t0))
 	{
-		t0 = !qc::VR_Melee_Slaps(xHand, b);
+		t0 = !qc::VR_Melee_Slaps(self, xHand, b);
 	}
 	if (open && t0)
 	{
@@ -385,7 +385,7 @@ void VR_Swish_Frame (float xHand, Ent b)
 	// b.mh_sw_peak, vol, s));
 	bi::dprint (bi::sprintf (QSTRS(54517, "melee swish: soft, hand %g, %.2f of its landing speed at mos..."), xHand, E(b)->mh_sw_peak, vol, s));
 	// VR_Swish_Play(s, vr_swish_chan, vol, -VR_SWISH_PITCH * (1 - t));
-	qc::VR_Swish_Play(game::self (), Str (s), G->vr_swish_chan, vol, -6.0f * (1.0f - t));
+	qc::VR_Swish_Play(self, Str (s), G->vr_swish_chan, vol, -6.0f * (1.0f - t));
 	// };
 }
 
@@ -450,7 +450,7 @@ void VR_Melee_Whoosh (Ent self, float xHand, Ent b)
 		t0 = E(b)->mh_overland < 2.0f;
 		if (!QI(t0))
 		{
-			t1 = !qc::VR_Melee_Slaps(xHand, b);
+			t1 = !qc::VR_Melee_Slaps(game::self (), xHand, b);
 		}
 		if (t0 || t1)
 		{
@@ -502,7 +502,7 @@ void VR_Melee_Whoosh (Ent self, float xHand, Ent b)
 		// !VR_Melee_WristMoved(b, how) || VR_Melee_Wiggled(b) || VR_Melee_Reloading(b))
 		t1 = !qc::VR_Melee_WristMoved(b, how);
 	}
-	if (((t0 || t1) || qc::VR_Melee_Wiggled(b)) || qc::VR_Melee_Reloading(b))
+	if (((t0 || t1) || qc::VR_Melee_Wiggled(b)) || qc::VR_Melee_Reloading(game::self (), b))
 	{
 		// return;
 		return;
@@ -586,7 +586,7 @@ void VR_Melee_Whoosh (Ent self, float xHand, Ent b)
 		return;
 	}
 	// VR_Swish_Blow(xHand, b, s); // (louder the faster; a little higher or lower each time)
-	qc::VR_Swish_Blow(xHand, b, Str (s));
+	qc::VR_Swish_Blow(game::self (), xHand, b, Str (s));
 	// };
 }
 
@@ -1477,7 +1477,7 @@ float VR_Bash_TorchPushing (Ent self, float xHand, Ent b, glm::vec3 xFwd, float 
 }
 
 // vr_melee_bash.qc:735
-float VR_Bash_Pushing (float xHand, Ent b, glm::vec3 xFwd, float xSpeed)
+float VR_Bash_Pushing (Ent self, float xHand, Ent b, glm::vec3 xFwd, float xSpeed)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Bash_Pushing);
@@ -1490,7 +1490,7 @@ float VR_Bash_Pushing (float xHand, Ent b, glm::vec3 xFwd, float xSpeed)
 		// v = b.mh_vgrip;
 		v = E(b)->mh_vgrip;
 		// vector palm = VR_Blow_ToPlaySpace(VR_Melee_Palm(xHand));
-		palm = qc::VR_Blow_ToPlaySpace(game::self (), qc::VR_Melee_Palm(game::self (), xHand));
+		palm = qc::VR_Blow_ToPlaySpace(self, qc::VR_Melee_Palm(self, xHand));
 		// if(v * palm < vlen(v) * VR_BASH_PALM_ALONG)
 		t0 = qdot(v, palm);
 		t1 = qbi::vlen(v) * G->VR_SLAP_RADIAL_;
@@ -2362,7 +2362,7 @@ void VR_Bash_DeflectStart (Ent self, float xHand, glm::vec3 xForward, glm::vec3 
 		return;
 	}
 	// self.vr_bashdef_vel = VR_Blow_ToWorld(xPushVel) * VRMetersToUnits();
-	v0 = qc::VR_Blow_ToWorld(xPushVel);
+	v0 = qc::VR_Blow_ToWorld(game::self (), xPushVel);
 	v0 = v0 * qc::VRMetersToUnits();
 	self.set (&qfields::vr_bashdef_vel, v0);
 	// if(time > self.vr_bashdef_until)
@@ -2760,7 +2760,7 @@ void VR_Bash ()
 			F(OFS_RETURN) = qc::VR_PlayerTime();
 			t10 = F(OFS_RETURN) - E(b)->mh_stance_since;
 			// VR_Bash_Pushing(h, b, pfwd, speed)));
-			F(OFS_RETURN) = qc::VR_Bash_Pushing(h, Ent (b), pfwd, speed);
+			F(OFS_RETURN) = qc::VR_Bash_Pushing(self, h, Ent (b), pfwd, speed);
 			bi::dprint (bi::sprintf (QSTRS(54576, "melee debug: held %.2f ok %g pushing %g\n"), t10, E(b)->mh_push_ok, F(OFS_RETURN)));
 		}
 		// float going = b.mh_push_ok && b.mh_push_stance == 1 && VR_PlayerTime() - b.mh_push_last <= VR_BASH_GAP;
@@ -2787,7 +2787,7 @@ void VR_Bash ()
 		t10 = stance || going;
 		if (QI(t10))
 		{
-			F(OFS_RETURN) = qc::VR_Bash_Pushing(h, Ent (b), pfwd, speed);
+			F(OFS_RETURN) = qc::VR_Bash_Pushing(self, h, Ent (b), pfwd, speed);
 		}
 		if (t10 && F(OFS_RETURN))
 		{
@@ -2979,7 +2979,7 @@ void VR_Bash ()
 			t18 = E(ob)->mh_pushing;
 			if (!(t18 != 0.0f))
 			{
-				F(OFS_RETURN) = qc::VR_Bash_Pushing(other, Ent (ob), pfwd, speed * G->VR_MELEE_POMMEL_SWORD_);
+				F(OFS_RETURN) = qc::VR_Bash_Pushing(self, other, Ent (ob), pfwd, speed * G->VR_MELEE_POMMEL_SWORD_);
 			}
 			t18 = t18 || F(OFS_RETURN);
 		}
@@ -3103,16 +3103,16 @@ void VR_Bash ()
 		// float m2u = VRMetersToUnits();
 		m2u = qc::VRMetersToUnits();
 		// self.vr_bashdef_mvn = VR_Blow_ToWorld(bm.mh_vnear) * m2u;
-		v9 = qc::VR_Blow_ToWorld(E(bm)->mh_vnear) * m2u;
+		v9 = qc::VR_Blow_ToWorld(self, E(bm)->mh_vnear) * m2u;
 		self.set (&qfields::vr_bashdef_mvn, v9);
 		// self.vr_bashdef_mvf = VR_Blow_ToWorld(bm.mh_vfar) * m2u;
-		v9 = qc::VR_Blow_ToWorld(E(bm)->mh_vfar) * m2u;
+		v9 = qc::VR_Blow_ToWorld(self, E(bm)->mh_vfar) * m2u;
 		self.set (&qfields::vr_bashdef_mvf, v9);
 		// self.vr_bashdef_ovn = VR_Blow_ToWorld(bo.mh_vnear) * m2u;
-		v9 = qc::VR_Blow_ToWorld(E(bo)->mh_vnear) * m2u;
+		v9 = qc::VR_Blow_ToWorld(self, E(bo)->mh_vnear) * m2u;
 		self.set (&qfields::vr_bashdef_ovn, v9);
 		// self.vr_bashdef_ovf = VR_Blow_ToWorld(bo.mh_vfar) * m2u;
-		v9 = qc::VR_Blow_ToWorld(E(bo)->mh_vfar) * m2u;
+		v9 = qc::VR_Blow_ToWorld(self, E(bo)->mh_vfar) * m2u;
 		self.set (&qfields::vr_bashdef_ovf, v9);
 		// VR_Bash_DeflectStart(both ? -1 : readyHand, fwd, pushVel, both);
 		if (both != 0.0f)
@@ -3757,7 +3757,7 @@ float VR_Melee_Strike (float xHand)
 	// VR_Melee_Whoosh(xHand, b);
 	qc::VR_Melee_Whoosh(self, xHand, Ent (b));
 	// VR_Swish_Frame(xHand, b); // (swings short of a blow: vr_melee_swish)
-	qc::VR_Swish_Frame(xHand, Ent (b));
+	qc::VR_Swish_Frame(self, xHand, Ent (b));
 	// if(b.mh_pushing)
 	if (E(b)->mh_pushing != 0.0f)
 	{
@@ -3769,7 +3769,7 @@ float VR_Melee_Strike (float xHand)
 	// float struck = VR_Melee_Sweep(xHand, b);
 	struck = qc::VR_Melee_Sweep(self, xHand, Ent (b));
 	// VR_HoseCut_Melee(xHand, b); // AD support: a blade cuts a hose lying about, its sweep's lines (vr_ad_enemyguns.qc)
-	qc::VR_HoseCut_Melee(xHand, Ent (b));
+	qc::VR_HoseCut_Melee(self, xHand, Ent (b));
 	// return VR_Melee_StrikeAfter(xHand, b, struck);
 	return qc::VR_Melee_StrikeAfter(self, xHand, Ent (b), struck);
 }
@@ -4181,13 +4181,13 @@ void VR_Swish_Play ()
 void VR_Swish_Blow ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Swish_Blow (F(OFS_PARM0), Ent (I(OFS_PARM1)), Str (I(OFS_PARM2)));
+	qc::VR_Swish_Blow (game::self (), F(OFS_PARM0), Ent (I(OFS_PARM1)), Str (I(OFS_PARM2)));
 	QCPP_DONEG();
 }
 void VR_Swish_Frame ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_Swish_Frame (F(OFS_PARM0), Ent (I(OFS_PARM1)));
+	qc::VR_Swish_Frame (game::self (), F(OFS_PARM0), Ent (I(OFS_PARM1)));
 	QCPP_DONEG();
 }
 void VR_Melee_Whoosh ()
@@ -4322,7 +4322,7 @@ void VR_Bash_TorchPushing ()
 void VR_Bash_Pushing ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Bash_Pushing (F(OFS_PARM0), Ent (I(OFS_PARM1)), QV(OFS_PARM2), F(OFS_PARM3));
+	F(OFS_RETURN) = qc::VR_Bash_Pushing (game::self (), F(OFS_PARM0), Ent (I(OFS_PARM1)), QV(OFS_PARM2), F(OFS_PARM3));
 }
 void VR_Bash_Find ()
 {

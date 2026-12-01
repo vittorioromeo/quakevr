@@ -569,7 +569,7 @@ void VR_AGST_Strike (Ent g_, float c)
 		{
 			const SelfScope selfScope{Ent (t2)};
 			// PositionalDamage(g, t2.origin, normalize(toBody));
-			qc::PositionalDamage(g_, E(t2)->origin, qbi::normalize(toBody));
+			qc::PositionalDamage(game::self (), g_, E(t2)->origin, qbi::normalize(toBody));
 			// T_Damage(g, t2, p, 5);
 			qc::T_Damage(g_, Ent (t2), Ent (p), 5.0f);
 			// self = was;

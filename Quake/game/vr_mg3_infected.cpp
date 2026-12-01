@@ -691,7 +691,7 @@ void MG3_Infected_DropWeapon ()
 			qc::VR_AG_SoldierDrop(self);
 		}
 		// VR_AgArmor_Shed(self, self.health);
-		qc::VR_AgArmor_Shed(G->self, self->health);
+		qc::VR_AgArmor_Shed(self, G->self, self->health);
 		// self.vr_ag = 0;
 		self.set (&qfields::vr_ag, 0.0f);
 		// self.vr_agr = 0;

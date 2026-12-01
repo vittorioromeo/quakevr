@@ -742,11 +742,11 @@ void eel_death (Ent self)
 }
 
 // rogue_eel.qc:167
-void eel_pain (Ent, float)
+void eel_pain (Ent self, Ent, float)
 {
 	const FnFrame frame (fnum::eel_pain);
 	// eel_pain1();
-	qc::eel_pain1(game::self ());
+	qc::eel_pain1(self);
 	// }
 }
 
@@ -1204,7 +1204,7 @@ void eel_death ()
 void eel_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::eel_pain (Ent (I(OFS_PARM0)), F(OFS_PARM1));
+	qc::eel_pain (game::self (), Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void eel_pain1 ()

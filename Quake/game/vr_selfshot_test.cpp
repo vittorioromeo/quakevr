@@ -673,7 +673,7 @@ void VR_SST_FireHand (Ent p, float xHand)
 	// self = p;
 	const SelfScope selfScope (p);
 	// vector fwd = VRGetWeaponFireRotFwd(xHand);
-	fwd = qc::VRGetWeaponFireRotFwd(xHand);
+	fwd = qc::VRGetWeaponFireRotFwd(game::self (), xHand);
 	// vector muzzle = VRGetMuzzlePos(xHand);
 	muzzle = (E(G->self)->muzzlepos * float(xHand != G->cVR_OffHand)) + (E(G->self)->offmuzzlepos * float(xHand == G->cVR_OffHand));
 	// FireBullets(xHand, 6, fwd, '0.04 0.04 0');

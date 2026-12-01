@@ -328,7 +328,7 @@ void OgreGrenadeAim (Ent self, Ent missile)
 		missile.set (&qfields::velocity, qc::MG3_OgreBurstVelocity(self, E(missile)->velocity));
 		// missile.velocity = VR_AimCone_Bend(missile.velocity, VR_AIM_WIDE); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
 	}
-	missile.set (&qfields::velocity, qc::VR_AimCone_Bend(E(missile)->velocity, G->VR_ATT_DAGGER_));
+	missile.set (&qfields::velocity, qc::VR_AimCone_Bend(game::self (), E(missile)->velocity, G->VR_ATT_DAGGER_));
 	// };
 }
 
@@ -925,33 +925,33 @@ void ogre_swing1 (Ent self)
 }
 
 // orig_mon_ogre.qc:313
-void ogre_swing2 ()
+void ogre_swing2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ogre_swing2);
 	// void() ogre_swing2    =[    $swing2,        ogre_swing3    ] {ai_charge(1);};
 	QCPP_STATE(34.0f, G->ogre_swing3);
-	qc::ai_charge (game::self (), 1.0f);
+	qc::ai_charge (self, 1.0f);
 }
 
 // orig_mon_ogre.qc:314
-void ogre_swing3 ()
+void ogre_swing3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ogre_swing3);
 	// void() ogre_swing3    =[    $swing3,        ogre_swing4    ] {ai_charge(4);};
 	QCPP_STATE(35.0f, G->ogre_swing4);
-	qc::ai_charge (game::self (), 4.0f);
+	qc::ai_charge (self, 4.0f);
 }
 
 // orig_mon_ogre.qc:315
-void ogre_swing4 ()
+void ogre_swing4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ogre_swing4);
 	// void() ogre_swing4    =[    $swing4,        ogre_swing5    ] {ai_charge(13);};
 	QCPP_STATE(36.0f, G->ogre_swing5);
-	qc::ai_charge (game::self (), 13.0f);
+	qc::ai_charge (self, 13.0f);
 }
 
 // orig_mon_ogre.qc:316
@@ -1061,33 +1061,33 @@ void ogre_swing11 ()
 }
 
 // orig_mon_ogre.qc:323
-void ogre_swing12 ()
+void ogre_swing12 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ogre_swing12);
 	// void() ogre_swing12    =[    $swing12,        ogre_swing13 ] {ai_charge(3);};
 	QCPP_STATE(44.0f, G->ogre_swing13);
-	qc::ai_charge (game::self (), 3.0f);
+	qc::ai_charge (self, 3.0f);
 }
 
 // orig_mon_ogre.qc:324
-void ogre_swing13 ()
+void ogre_swing13 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ogre_swing13);
 	// void() ogre_swing13    =[    $swing13,        ogre_swing14 ] {ai_charge(8);};
 	QCPP_STATE(45.0f, G->ogre_swing14);
-	qc::ai_charge (game::self (), 8.0f);
+	qc::ai_charge (self, 8.0f);
 }
 
 // orig_mon_ogre.qc:325
-void ogre_swing14 ()
+void ogre_swing14 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ogre_swing14);
 	// void() ogre_swing14    =[    $swing14,        ogre_run1    ] {ai_charge(9);};
 	QCPP_STATE(46.0f, G->ogre_run1);
-	qc::ai_charge (game::self (), 9.0f);
+	qc::ai_charge (self, 9.0f);
 }
 
 // orig_mon_ogre.qc:327
@@ -1104,43 +1104,43 @@ void ogre_smash1 (Ent self)
 }
 
 // orig_mon_ogre.qc:330
-void ogre_smash2 ()
+void ogre_smash2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ogre_smash2);
 	// void() ogre_smash2    =[    $smash2,        ogre_smash3    ] {ai_charge(0);};
 	QCPP_STATE(48.0f, G->ogre_smash3);
-	qc::ai_charge (game::self (), 0.0f);
+	qc::ai_charge (self, 0.0f);
 }
 
 // orig_mon_ogre.qc:331
-void ogre_smash3 ()
+void ogre_smash3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ogre_smash3);
 	// void() ogre_smash3    =[    $smash3,        ogre_smash4    ] {ai_charge(0);};
 	QCPP_STATE(49.0f, G->ogre_smash4);
-	qc::ai_charge (game::self (), 0.0f);
+	qc::ai_charge (self, 0.0f);
 }
 
 // orig_mon_ogre.qc:332
-void ogre_smash4 ()
+void ogre_smash4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ogre_smash4);
 	// void() ogre_smash4    =[    $smash4,        ogre_smash5    ] {ai_charge(1);};
 	QCPP_STATE(50.0f, G->ogre_smash5);
-	qc::ai_charge (game::self (), 1.0f);
+	qc::ai_charge (self, 1.0f);
 }
 
 // orig_mon_ogre.qc:333
-void ogre_smash5 ()
+void ogre_smash5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ogre_smash5);
 	// void() ogre_smash5    =[    $smash5,        ogre_smash6    ] {ai_charge(4);};
 	QCPP_STATE(51.0f, G->ogre_smash6);
-	qc::ai_charge (game::self (), 4.0f);
+	qc::ai_charge (self, 4.0f);
 }
 
 // orig_mon_ogre.qc:334
@@ -1215,63 +1215,63 @@ void ogre_smash11 ()
 }
 
 // orig_mon_ogre.qc:341
-void ogre_smash12 ()
+void ogre_smash12 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ogre_smash12);
 	// void() ogre_smash12    =[    $smash12,        ogre_smash13 ] {ai_charge(0);};
 	QCPP_STATE(58.0f, G->ogre_smash13);
-	qc::ai_charge (game::self (), 0.0f);
+	qc::ai_charge (self, 0.0f);
 }
 
 // orig_mon_ogre.qc:342
-void ogre_smash13 ()
+void ogre_smash13 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ogre_smash13);
 	// void() ogre_smash13    =[    $smash13,        ogre_smash14 ] {ai_charge(4);};
 	QCPP_STATE(59.0f, G->ogre_smash14);
-	qc::ai_charge (game::self (), 4.0f);
+	qc::ai_charge (self, 4.0f);
 }
 
 // orig_mon_ogre.qc:343
-void ogre_smash14 ()
+void ogre_smash14 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ogre_smash14);
 	// void() ogre_smash14    =[    $smash14,        ogre_run1    ] {ai_charge(12);};
 	QCPP_STATE(60.0f, G->ogre_run1);
-	qc::ai_charge (game::self (), 12.0f);
+	qc::ai_charge (self, 12.0f);
 }
 
 // orig_mon_ogre.qc:345
-void ogre_nail1 ()
+void ogre_nail1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ogre_nail1);
 	// void() ogre_nail1    =[    $shoot1,        ogre_nail2    ] {ai_face();};
 	QCPP_STATE(61.0f, G->ogre_nail2);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // orig_mon_ogre.qc:346
-void ogre_nail2 ()
+void ogre_nail2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ogre_nail2);
 	// void() ogre_nail2    =[    $shoot2,        ogre_nail3    ] {ai_face();};
 	QCPP_STATE(62.0f, G->ogre_nail3);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // orig_mon_ogre.qc:347
-void ogre_nail3 ()
+void ogre_nail3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ogre_nail3);
 	// void() ogre_nail3    =[    $shoot2,        ogre_nail4    ] {ai_face();};
 	QCPP_STATE(62.0f, G->ogre_nail4);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // orig_mon_ogre.qc:348
@@ -1316,33 +1316,33 @@ void ogre_nail4 (Ent self)
 }
 
 // orig_mon_ogre.qc:362
-void ogre_nail5 ()
+void ogre_nail5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ogre_nail5);
 	// void() ogre_nail5    =[    $shoot4,        ogre_nail6    ] {ai_face();};
 	QCPP_STATE(64.0f, G->ogre_nail6);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // orig_mon_ogre.qc:363
-void ogre_nail6 ()
+void ogre_nail6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ogre_nail6);
 	// void() ogre_nail6    =[    $shoot5,        ogre_nail7    ] {ai_face();};
 	QCPP_STATE(65.0f, G->ogre_nail7);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // orig_mon_ogre.qc:364
-void ogre_nail7 ()
+void ogre_nail7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ogre_nail7);
 	// void() ogre_nail7    =[    $shoot6,        ogre_run1    ] {ai_face();};
 	QCPP_STATE(66.0f, G->ogre_run1);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // orig_mon_ogre.qc:366
@@ -1481,33 +1481,33 @@ void ogre_paind1 ()
 }
 
 // orig_mon_ogre.qc:387
-void ogre_paind2 ()
+void ogre_paind2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ogre_paind2);
 	// void()    ogre_paind2    =[    $paind2,    ogre_paind3    ] {ai_pain(10);};
 	QCPP_STATE(82.0f, G->ogre_paind3);
-	qc::ai_pain (game::self (), 10.0f);
+	qc::ai_pain (self, 10.0f);
 }
 
 // orig_mon_ogre.qc:388
-void ogre_paind3 ()
+void ogre_paind3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ogre_paind3);
 	// void()    ogre_paind3    =[    $paind3,    ogre_paind4    ] {ai_pain(9);};
 	QCPP_STATE(83.0f, G->ogre_paind4);
-	qc::ai_pain (game::self (), 9.0f);
+	qc::ai_pain (self, 9.0f);
 }
 
 // orig_mon_ogre.qc:389
-void ogre_paind4 ()
+void ogre_paind4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ogre_paind4);
 	// void()    ogre_paind4    =[    $paind4,    ogre_paind5    ] {ai_pain(4);};
 	QCPP_STATE(84.0f, G->ogre_paind5);
-	qc::ai_pain (game::self (), 4.0f);
+	qc::ai_pain (self, 4.0f);
 }
 
 // orig_mon_ogre.qc:390
@@ -1628,33 +1628,33 @@ void ogre_paine1 ()
 }
 
 // orig_mon_ogre.qc:404
-void ogre_paine2 ()
+void ogre_paine2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ogre_paine2);
 	// void()    ogre_paine2    =[    $paine2,    ogre_paine3    ] {ai_pain(10);};
 	QCPP_STATE(98.0f, G->ogre_paine3);
-	qc::ai_pain (game::self (), 10.0f);
+	qc::ai_pain (self, 10.0f);
 }
 
 // orig_mon_ogre.qc:405
-void ogre_paine3 ()
+void ogre_paine3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ogre_paine3);
 	// void()    ogre_paine3    =[    $paine3,    ogre_paine4    ] {ai_pain(9);};
 	QCPP_STATE(99.0f, G->ogre_paine4);
-	qc::ai_pain (game::self (), 9.0f);
+	qc::ai_pain (self, 9.0f);
 }
 
 // orig_mon_ogre.qc:406
-void ogre_paine4 ()
+void ogre_paine4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ogre_paine4);
 	// void()    ogre_paine4    =[    $paine4,    ogre_paine5    ] {ai_pain(4);};
 	QCPP_STATE(100.0f, G->ogre_paine5);
-	qc::ai_pain (game::self (), 4.0f);
+	qc::ai_pain (self, 4.0f);
 }
 
 // orig_mon_ogre.qc:407
@@ -2216,7 +2216,7 @@ void ogre_die ()
 }
 
 // orig_mon_ogre.qc:568
-void ogre_melee ()
+void ogre_melee (Ent self)
 {
 	const FnFrame frame (fnum::ogre_melee);
 	bool t0;
@@ -2225,12 +2225,12 @@ void ogre_melee ()
 	if (t0)
 	{
 		// ogre_smash1();
-		qc::ogre_smash1(game::self ());
+		qc::ogre_smash1(self);
 		// };
 		return;
 	}
 	// ogre_swing1();
-	qc::ogre_swing1(game::self ());
+	qc::ogre_swing1(self);
 	// };
 }
 
@@ -2643,19 +2643,19 @@ void ogre_swing1 ()
 void ogre_swing2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ogre_swing2 ();
+	qc::ogre_swing2 (game::self ());
 	QCPP_DONEG();
 }
 void ogre_swing3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ogre_swing3 ();
+	qc::ogre_swing3 (game::self ());
 	QCPP_DONEG();
 }
 void ogre_swing4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ogre_swing4 ();
+	qc::ogre_swing4 (game::self ());
 	QCPP_DONEG();
 }
 void ogre_swing5 ()
@@ -2703,19 +2703,19 @@ void ogre_swing11 ()
 void ogre_swing12 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ogre_swing12 ();
+	qc::ogre_swing12 (game::self ());
 	QCPP_DONEG();
 }
 void ogre_swing13 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ogre_swing13 ();
+	qc::ogre_swing13 (game::self ());
 	QCPP_DONEG();
 }
 void ogre_swing14 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ogre_swing14 ();
+	qc::ogre_swing14 (game::self ());
 	QCPP_DONEG();
 }
 void ogre_smash1 ()
@@ -2727,25 +2727,25 @@ void ogre_smash1 ()
 void ogre_smash2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ogre_smash2 ();
+	qc::ogre_smash2 (game::self ());
 	QCPP_DONEG();
 }
 void ogre_smash3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ogre_smash3 ();
+	qc::ogre_smash3 (game::self ());
 	QCPP_DONEG();
 }
 void ogre_smash4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ogre_smash4 ();
+	qc::ogre_smash4 (game::self ());
 	QCPP_DONEG();
 }
 void ogre_smash5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ogre_smash5 ();
+	qc::ogre_smash5 (game::self ());
 	QCPP_DONEG();
 }
 void ogre_smash6 ()
@@ -2787,37 +2787,37 @@ void ogre_smash11 ()
 void ogre_smash12 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ogre_smash12 ();
+	qc::ogre_smash12 (game::self ());
 	QCPP_DONEG();
 }
 void ogre_smash13 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ogre_smash13 ();
+	qc::ogre_smash13 (game::self ());
 	QCPP_DONEG();
 }
 void ogre_smash14 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ogre_smash14 ();
+	qc::ogre_smash14 (game::self ());
 	QCPP_DONEG();
 }
 void ogre_nail1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ogre_nail1 ();
+	qc::ogre_nail1 (game::self ());
 	QCPP_DONEG();
 }
 void ogre_nail2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ogre_nail2 ();
+	qc::ogre_nail2 (game::self ());
 	QCPP_DONEG();
 }
 void ogre_nail3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ogre_nail3 ();
+	qc::ogre_nail3 (game::self ());
 	QCPP_DONEG();
 }
 void ogre_nail4 ()
@@ -2829,19 +2829,19 @@ void ogre_nail4 ()
 void ogre_nail5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ogre_nail5 ();
+	qc::ogre_nail5 (game::self ());
 	QCPP_DONEG();
 }
 void ogre_nail6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ogre_nail6 ();
+	qc::ogre_nail6 (game::self ());
 	QCPP_DONEG();
 }
 void ogre_nail7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ogre_nail7 ();
+	qc::ogre_nail7 (game::self ());
 	QCPP_DONEG();
 }
 void ogre_pain1 ()
@@ -2937,19 +2937,19 @@ void ogre_paind1 ()
 void ogre_paind2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ogre_paind2 ();
+	qc::ogre_paind2 (game::self ());
 	QCPP_DONEG();
 }
 void ogre_paind3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ogre_paind3 ();
+	qc::ogre_paind3 (game::self ());
 	QCPP_DONEG();
 }
 void ogre_paind4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ogre_paind4 ();
+	qc::ogre_paind4 (game::self ());
 	QCPP_DONEG();
 }
 void ogre_paind5 ()
@@ -3033,19 +3033,19 @@ void ogre_paine1 ()
 void ogre_paine2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ogre_paine2 ();
+	qc::ogre_paine2 (game::self ());
 	QCPP_DONEG();
 }
 void ogre_paine3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ogre_paine3 ();
+	qc::ogre_paine3 (game::self ());
 	QCPP_DONEG();
 }
 void ogre_paine4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ogre_paine4 ();
+	qc::ogre_paine4 (game::self ());
 	QCPP_DONEG();
 }
 void ogre_paine5 ()
@@ -3279,7 +3279,7 @@ void ogre_die ()
 void ogre_melee ()
 {
 	float *const qg = qcvm->globals;
-	qc::ogre_melee ();
+	qc::ogre_melee (game::self ());
 	QCPP_DONEG();
 }
 void monster_ogre_precache ()

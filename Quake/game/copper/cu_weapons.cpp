@@ -399,12 +399,12 @@ float cu_W_BestWeapon (Ent self)
 }
 
 // copper/cu_weapons.qc:165
-void cu_W_SelectBestWeapon ()
+void cu_W_SelectBestWeapon (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_W_SelectBestWeapon);
 	// cu_W_Select(cu_W_BestWeapon());
-	qc::cu_W_Select (game::self (), qc::cu_W_BestWeapon (game::self ()));
+	qc::cu_W_Select (self, qc::cu_W_BestWeapon (self));
 	// }
 }
 
@@ -915,7 +915,7 @@ void cu_W_Attack ()
 	if (t0 && t1)
 	{
 		// cu_W_SelectBestWeapon();
-		qc::cu_W_SelectBestWeapon();
+		qc::cu_W_SelectBestWeapon(game::self ());
 		// if (!self.weapon || self.weapon == cu_IT_AXE)
 		if (!E(G->self)->weapon || E(G->self)->weapon == G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_)
 		{
@@ -1050,7 +1050,7 @@ void cu_W_BestWeapon ()
 void cu_W_SelectBestWeapon ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_W_SelectBestWeapon ();
+	qc::cu_W_SelectBestWeapon (game::self ());
 	QCPP_DONEG();
 }
 void cu_W_SelectBestShotgun ()

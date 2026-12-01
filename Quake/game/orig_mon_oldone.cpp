@@ -722,13 +722,13 @@ void old_thrash19 ()
 }
 
 // orig_mon_oldone.qc:99
-void old_thrash20 ()
+void old_thrash20 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::old_thrash20);
 	// void() old_thrash20       =[      $shake20, old_thrash20      ] {finale_4();};
 	QCPP_STATE(65.0f, G->old_thrash20);
-	qc::finale_4 (game::self ());
+	qc::finale_4 (self);
 }
 
 // orig_mon_oldone.qc:104
@@ -1412,7 +1412,7 @@ void old_thrash19 ()
 void old_thrash20 ()
 {
 	float *const qg = qcvm->globals;
-	qc::old_thrash20 ();
+	qc::old_thrash20 (game::self ());
 	QCPP_DONEG();
 }
 void finale_1 ()

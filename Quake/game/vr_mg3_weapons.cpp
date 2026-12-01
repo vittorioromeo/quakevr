@@ -290,7 +290,7 @@ void W_SuperAxeMelee (float xHand)
 		// entity victim = trace_ent; // (T_Damage may trace: an explosive box blowing up)
 		victim = G->trace_ent.ofs ();
 		// VRMeleeHapticByHand(xHand);
-		qc::VRMeleeHapticByHand(xHand);
+		qc::VRMeleeHapticByHand(game::self (), xHand);
 		// MG3_SuperAxe_Strike(xHand, victim, org, xdmg);
 		qc::MG3_SuperAxe_Strike(xHand, Ent (victim), org, xdmg);
 		// if(VRGetMeleeHitSoundPlayed(xHand) == FALSE)
@@ -314,7 +314,7 @@ void W_SuperAxeMelee (float xHand)
 	if (G->trace_fraction != 1.0f && ((E(G->self)->melee_hit_sound_played * (xHand != G->cVR_OffHand)) + (E(G->self)->offhand_melee_hit_sound_played * (xHand == G->cVR_OffHand))) == G->cVR_OffHand)
 	{
 		// VRMeleeHapticByHand(xHand);
-		qc::VRMeleeHapticByHand(xHand);
+		qc::VRMeleeHapticByHand(game::self (), xHand);
 		// sound(self, VRGetGunChannel(xHand), "hipweap/mjoltink.wav", 1, ATTN_NORM);
 		qc::sound(G->self, (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)), QSTRS(56969, "hipweap/mjoltink.wav"), 1.0f, G->TRUE_);
 		// BroadcastGunshotEffect(org);
@@ -861,21 +861,21 @@ void MG3_Bloody_Prop (Ent self, float xWid, float xBit, game::Str xName)
 }
 
 // vr_mg3_weapons.qc:463
-void toolgun_bloody_sg ()
+void toolgun_bloody_sg (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::toolgun_bloody_sg);
 	// void() toolgun_bloody_sg = { MG3_Bloody_Prop(WID_SHOTGUN, MG3_BLOODY_SG, "Bloody Shotgun"); };
-	qc::MG3_Bloody_Prop (game::self (), 4.0f, G->TRUE_, QSTRS(58194, "Bloody Shotgun"));
+	qc::MG3_Bloody_Prop (self, 4.0f, G->TRUE_, QSTRS(58194, "Bloody Shotgun"));
 }
 
 // vr_mg3_weapons.qc:464
-void toolgun_bloody_ssg ()
+void toolgun_bloody_ssg (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::toolgun_bloody_ssg);
 	// void() toolgun_bloody_ssg = { MG3_Bloody_Prop(WID_SUPER_SHOTGUN, MG3_BLOODY_SSG, "Bloody Super Shotgun"); };
-	qc::MG3_Bloody_Prop (game::self (), 5.0f, G->VR_ATT_DAGGER_, QSTRS(58195, "Bloody Super Shotgun"));
+	qc::MG3_Bloody_Prop (self, 5.0f, G->VR_ATT_DAGGER_, QSTRS(58195, "Bloody Super Shotgun"));
 }
 
 // vr_mg3_weapons.qc:469
@@ -927,12 +927,12 @@ Dawn of the Machine's bloody shotgun: in Dawn of the Machine only in a Bloody Ni
 Taken: the shotgun and 30 shells, and every shotgun refires in 0.28 s for the rest of the game. "target": fired when taken.
 */
 // vr_mg3_weapons.qc:490
-void weapon_bloody_sg ()
+void weapon_bloody_sg (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_bloody_sg);
 	// void() weapon_bloody_sg = { MG3_Bloody_Spawn(WID_SHOTGUN, MG3_BLOODY_SG, "Bloody Shotgun"); };
-	qc::MG3_Bloody_Spawn (game::self (), 4.0f, G->TRUE_, QSTRS(58194, "Bloody Shotgun"));
+	qc::MG3_Bloody_Spawn (self, 4.0f, G->TRUE_, QSTRS(58194, "Bloody Shotgun"));
 }
 
 /*QUAKED weapon_bloody_ssg (0 .5 .8) (-16 -16 0) (16 16 32)
@@ -941,12 +941,12 @@ once). Taken: the super shotgun and 30 shells, and every super shotgun fires 28 
 "target": fired when taken.
 */
 // vr_mg3_weapons.qc:497
-void weapon_bloody_ssg ()
+void weapon_bloody_ssg (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_bloody_ssg);
 	// void() weapon_bloody_ssg = { MG3_Bloody_Spawn(WID_SUPER_SHOTGUN, MG3_BLOODY_SSG, "Bloody Super Shotgun"); };
-	qc::MG3_Bloody_Spawn (game::self (), 5.0f, G->VR_ATT_DAGGER_, QSTRS(58195, "Bloody Super Shotgun"));
+	qc::MG3_Bloody_Spawn (self, 5.0f, G->VR_ATT_DAGGER_, QSTRS(58195, "Bloody Super Shotgun"));
 }
 } // namespace qc
 
@@ -1071,13 +1071,13 @@ void MG3_Bloody_Prop ()
 void toolgun_bloody_sg ()
 {
 	float *const qg = qcvm->globals;
-	qc::toolgun_bloody_sg ();
+	qc::toolgun_bloody_sg (game::self ());
 	QCPP_DONEG();
 }
 void toolgun_bloody_ssg ()
 {
 	float *const qg = qcvm->globals;
-	qc::toolgun_bloody_ssg ();
+	qc::toolgun_bloody_ssg (game::self ());
 	QCPP_DONEG();
 }
 void MG3_Bloody_PropTaken ()
@@ -1089,13 +1089,13 @@ void MG3_Bloody_PropTaken ()
 void weapon_bloody_sg ()
 {
 	float *const qg = qcvm->globals;
-	qc::weapon_bloody_sg ();
+	qc::weapon_bloody_sg (game::self ());
 	QCPP_DONEG();
 }
 void weapon_bloody_ssg ()
 {
 	float *const qg = qcvm->globals;
-	qc::weapon_bloody_ssg ();
+	qc::weapon_bloody_ssg (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

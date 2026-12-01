@@ -526,7 +526,7 @@ void VR_DCTest_Place (Ent self, float xDist, float xItems)
 	// vector from = VRGetMuzzlePos(cVR_MainHand);
 	from = (self->muzzlepos * 1.0f) + (self->offmuzzlepos * 0.0f);
 	// vector dir = VRGetWeaponFireRotFwd(cVR_MainHand);
-	dir = qc::VRGetWeaponFireRotFwd(G->TRUE_);
+	dir = qc::VRGetWeaponFireRotFwd(game::self (), G->TRUE_);
 	// traceline(from, from + dir * (xDist + 40), TRUE, self); // (no monsters; short of the wall or floor it points at)
 	bi::traceline (from, from + (dir * (xDist + 40.0f)), G->TRUE_, self);
 	// setorigin(t, from + dir * max(48, (xDist + 40) * trace_fraction - 40) - '0 0 4');
@@ -550,7 +550,7 @@ void VR_DCTest_Fire (float i)
 	if (i >= 20.0f)
 	{
 		// vector dir = VRGetWeaponFireRotFwd(h);
-		dir = qc::VRGetWeaponFireRotFwd(h);
+		dir = qc::VRGetWeaponFireRotFwd(game::self (), h);
 		// CreateThrownWeapon(self, wid, 0, WeaponInst_New(WeaponIdToBaseClipSize(wid)), VRGetMuzzlePos(h),
 		t0 = qc::WeaponInst_New(qc::WeaponIdToBaseClipSize(wid)).bits ();
 		v4 = (E(G->self)->muzzlepos * float(h != G->cVR_OffHand)) + (E(G->self)->offmuzzlepos * float(h == G->cVR_OffHand));
@@ -808,7 +808,7 @@ void VR_DCTest_Think ()
 			t0 = qc::VR_DCTest_Name(i).bits ();
 			v4 = (E(G->self)->muzzlepos * 1.0f) + (E(G->self)->offmuzzlepos * 0.0f);
 			// vr_dctest_target.origin, clip, VRGetEntWeaponClip(p, cVR_MainHand)));
-			v3 = qc::VRGetWeaponFireRotFwd(G->TRUE_);
+			v3 = qc::VRGetWeaponFireRotFwd(game::self (), G->TRUE_);
 			F(OFS_RETURN) = qc::VRGetEntWeaponClip(Ent (p), G->TRUE_);
 			bi::dprint (bi::sprintf (QSTRS(71111, "dmgcredit: %s pass %g: muzzle %v aim %v target %v, clip %g -..."), t0, G->vr_dctest_pass, v4, v3, E(G->vr_dctest_target)->origin, clip, F(OFS_RETURN)));
 		}

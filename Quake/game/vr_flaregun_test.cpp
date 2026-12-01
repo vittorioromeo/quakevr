@@ -8413,7 +8413,7 @@ void VR_FLT_Give (float req)
 			qc::W_SetCurrentAmmoFor(game::self (), G->cVR_OffHand);
 		}
 		// updateAmmoCounters();
-		qc::updateAmmoCounters();
+		qc::updateAmmoCounters(game::self ());
 		// dprint(sprintf("flaretest: a flare gun in %s\n", req == 3 ? "both hands" : "the main hand"));
 		if (req == 3.0f)
 		{
@@ -8960,7 +8960,7 @@ void VR_FLM_Frame (Ent self)
 			bi::sprintf (QSTRS(75476, "the second from the bottom barrel's: barrel %g, %.3f units u..."), G->vr_flt_barrel1, along, want, across);
 			qc::VR_FLT_Check(t0, Str (QI(F(OFS_RETURN))));
 			// float off1 = VR_DegreesBetween(vr_fg_lastflare.velocity, VRGetWeaponFireRotFwd(cVR_MainHand));
-			QSETV(OFS_RETURN, qc::VRGetWeaponFireRotFwd(G->TRUE_));
+			QSETV(OFS_RETURN, qc::VRGetWeaponFireRotFwd(game::self (), G->TRUE_));
 			off1 = qc::VR_DegreesBetween(E(G->vr_fg_lastflare)->velocity, QV(OFS_RETURN));
 			// VR_FLT_Check(off1 < 0.5, sprintf("the second along the shot line: %.3f degrees off", off1));
 			t0 = off1 < 0.5f;
@@ -9027,7 +9027,7 @@ void VR_FLT_Frame ()
 			// W_SetCurrentAmmoFor(cVR_MainHand);
 			qc::W_SetCurrentAmmoFor(game::self (), G->TRUE_);
 			// updateAmmoCounters();
-			qc::updateAmmoCounters();
+			qc::updateAmmoCounters(game::self ());
 			// VRSetAttackFinished(cVR_MainHand, 0);
 			qc::VRSetAttackFinished(game::self (), G->TRUE_, 0.0f);
 			// vr_fg_shots = vr_fg_dry = 0;

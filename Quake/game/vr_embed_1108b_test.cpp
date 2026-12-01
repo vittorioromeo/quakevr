@@ -77,7 +77,7 @@ void VR_E9_Begin ()
 }
 
 // vr_embed_1108b_test.qc:51
-void VR_E9_Next ()
+void VR_E9_Next (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_E9_Next);
@@ -94,7 +94,7 @@ void VR_E9_Next ()
 	// cvar_set("vr_snap_turn", ftos(vr_e9_snap));
 	bi::cvar_set (QSTRS(53198, "vr_snap_turn"), Str (QI (bi::ftos (G->vr_e9_snap).bits ())));
 	// VR_EH_NextCase();
-	qc::VR_EH_NextCase(game::self ());
+	qc::VR_EH_NextCase(self);
 	// };
 }
 
@@ -164,7 +164,7 @@ void VR_E9_Step ()
 	if ((G->vr_et_s == 2.0f) && (t > 0.300000012f))
 	{
 		// vr_e9_g = VR_ETS_Gib(p, VR_ETS_OnLine(0));
-		QSETV(OFS_RETURN, qc::VR_ETS_OnLine(0.0f));
+		QSETV(OFS_RETURN, qc::VR_ETS_OnLine(game::self (), 0.0f));
 		G->vr_e9_g = qc::VR_ETS_Gib(Ent (p), QV(OFS_RETURN));
 		// VR_ETS_PutOn(vr_e9_g, 0);
 		qc::VR_ETS_PutOn(G->vr_e9_g, 0.0f);
@@ -187,7 +187,7 @@ void VR_E9_Step ()
 		if (E(G->vr_e9_g)->vr_skewer_p.ofs () != p)
 		{
 			// VR_E9_Next();
-			qc::VR_E9_Next();
+			qc::VR_E9_Next(game::self ());
 			// return;
 			return;
 		}
@@ -380,7 +380,7 @@ void VR_E9_Step ()
 			qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 			// VR_E9_Next();
 		}
-		qc::VR_E9_Next();
+		qc::VR_E9_Next(game::self ());
 		// };
 		return;
 	}
@@ -396,7 +396,7 @@ void VR_E9_Step ()
 		bi::sprintf (QSTRS(59738, "case %g: the gib came off the blade while turning or moving"), G->vr_et_case);
 		qc::VR_Test_Check(G->cVR_OffHand, Str (QI(F(OFS_RETURN))));
 		// VR_E9_Next();
-		qc::VR_E9_Next();
+		qc::VR_E9_Next(game::self ());
 	}
 	// };
 s302574:
@@ -429,7 +429,7 @@ void VR_EP_Begin ()
 }
 
 // vr_embed_1108b_test.qc:206
-void VR_EP_Next ()
+void VR_EP_Next (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EP_Next);
@@ -439,7 +439,7 @@ void VR_EP_Next ()
 	// vr_ee_target = world; // (VR_ET_Clean removes it: it is vr_et_m)
 	G->vr_ee_target = G->world;
 	// VR_EH_NextCase();
-	qc::VR_EH_NextCase (game::self ());
+	qc::VR_EH_NextCase (self);
 	// };
 }
 
@@ -603,7 +603,7 @@ void VR_EP_Step ()
 			bi::sprintf (QSTRS(59744, "case 4: Crates: Blades Stick off: %s doesn't stay in (blade ..."), what, float(w != G->world.ofs ()));
 			qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 			// VR_EP_Next();
-			qc::VR_EP_Next();
+			qc::VR_EP_Next(game::self ());
 			// return;
 			return;
 		}
@@ -621,7 +621,7 @@ void VR_EP_Step ()
 		if ((w == G->world.ofs ()) || (G->vr_et_case == 3.0f))
 		{
 			// VR_EP_Next();
-			qc::VR_EP_Next();
+			qc::VR_EP_Next(game::self ());
 			// return;
 			return;
 		}
@@ -767,7 +767,7 @@ void VR_EP_Step ()
 		bi::sprintf (QSTRS(59750, "the crate pushed away %.1f units: the blade rides it (%.1f u..."), went, off);
 		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// VR_EP_Next();
-		qc::VR_EP_Next();
+		qc::VR_EP_Next(game::self ());
 		// return;
 		return;
 	}
@@ -794,7 +794,7 @@ void VR_EP_Step ()
 		bi::sprintf (QSTRS(59751, "pulled back along the blade: out, in the hand (weapon %g; th..."), t6, F(OFS_RETURN));
 		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// VR_EP_Next();
-		qc::VR_EP_Next();
+		qc::VR_EP_Next(game::self ());
 		// return;
 		return;
 	}
@@ -818,7 +818,7 @@ void VR_EP_Step ()
 		// vr_et_m = world; // (gone)
 		G->vr_et_m = G->world;
 		// VR_EP_Next();
-		qc::VR_EP_Next();
+		qc::VR_EP_Next(game::self ());
 		// return;
 		return;
 	}
@@ -838,7 +838,7 @@ void VR_E9_Begin ()
 void VR_E9_Next ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_E9_Next ();
+	qc::VR_E9_Next (game::self ());
 	QCPP_DONEG();
 }
 void VR_E9_Step ()
@@ -856,7 +856,7 @@ void VR_EP_Begin ()
 void VR_EP_Next ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_EP_Next ();
+	qc::VR_EP_Next (game::self ());
 	QCPP_DONEG();
 }
 void VR_EP_Crate ()

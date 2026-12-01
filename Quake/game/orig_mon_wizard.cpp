@@ -288,7 +288,7 @@ void Wiz_FastFire ()
 		QSETV(OFS_RETURN, qc::VR_AI_Origin(self, self->enemy));
 		dst = QV(OFS_RETURN) - (13.0f * self->movedir);
 		// vec = VR_AimCone_Bend(normalize(dst - self.origin), VR_AIM_WIDE); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
-		vec = qc::VR_AimCone_Bend (qbi::normalize(dst - self->origin), G->VR_ATT_DAGGER_);
+		vec = qc::VR_AimCone_Bend (self, qbi::normalize(dst - self->origin), G->VR_ATT_DAGGER_);
 		// sound(self, CHAN_WEAPON, "wizard/wattack.wav", 1, ATTN_NORM);
 		qc::sound(G->self, G->TRUE_, QSTRS(53532, "wizard/wattack.wav"), 1.0f, G->TRUE_);
 		// newmis = launch_spike (self.origin, vec);
@@ -791,106 +791,106 @@ void wiz_run14 ()
 }
 
 // orig_mon_wizard.qc:315
-void wiz_fast1 ()
+void wiz_fast1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::wiz_fast1);
 	// void()    wiz_fast1    =[    $magatt1,        wiz_fast2    ] {ai_face();Wiz_StartFast();};
 	QCPP_STATE(29.0f, G->wiz_fast2);
-	qc::ai_face (game::self ());
-	qc::Wiz_StartFast (game::self ());
+	qc::ai_face (self);
+	qc::Wiz_StartFast (self);
 }
 
 // orig_mon_wizard.qc:316
-void wiz_fast2 ()
+void wiz_fast2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::wiz_fast2);
 	// void()    wiz_fast2    =[    $magatt2,        wiz_fast3    ] {ai_face();};
 	QCPP_STATE(30.0f, G->wiz_fast3);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // orig_mon_wizard.qc:317
-void wiz_fast3 ()
+void wiz_fast3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::wiz_fast3);
 	// void()    wiz_fast3    =[    $magatt3,        wiz_fast4    ] {ai_face();};
 	QCPP_STATE(31.0f, G->wiz_fast4);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // orig_mon_wizard.qc:318
-void wiz_fast4 ()
+void wiz_fast4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::wiz_fast4);
 	// void()    wiz_fast4    =[    $magatt4,        wiz_fast5    ] {ai_face();};
 	QCPP_STATE(32.0f, G->wiz_fast5);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // orig_mon_wizard.qc:319
-void wiz_fast5 ()
+void wiz_fast5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::wiz_fast5);
 	// void()    wiz_fast5    =[    $magatt5,        wiz_fast6    ] {ai_face();};
 	QCPP_STATE(33.0f, G->wiz_fast6);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // orig_mon_wizard.qc:320
-void wiz_fast6 ()
+void wiz_fast6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::wiz_fast6);
 	// void()    wiz_fast6    =[    $magatt6,        wiz_fast7    ] {ai_face();};
 	QCPP_STATE(34.0f, G->wiz_fast7);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // orig_mon_wizard.qc:321
-void wiz_fast7 ()
+void wiz_fast7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::wiz_fast7);
 	// void()    wiz_fast7    =[    $magatt5,        wiz_fast8    ] {ai_face();};
 	QCPP_STATE(33.0f, G->wiz_fast8);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // orig_mon_wizard.qc:322
-void wiz_fast8 ()
+void wiz_fast8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::wiz_fast8);
 	// void()    wiz_fast8    =[    $magatt4,        wiz_fast9    ] {ai_face();};
 	QCPP_STATE(32.0f, G->wiz_fast9);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // orig_mon_wizard.qc:323
-void wiz_fast9 ()
+void wiz_fast9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::wiz_fast9);
 	// void()    wiz_fast9    =[    $magatt3,        wiz_fast10    ] {ai_face();};
 	QCPP_STATE(31.0f, G->wiz_fast10);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // orig_mon_wizard.qc:324
-void wiz_fast10 ()
+void wiz_fast10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::wiz_fast10);
 	// void()    wiz_fast10    =[    $magatt2,        wiz_run1    ] {ai_face();SUB_AttackFinished(2);WizardAttackFinished();};
 	QCPP_STATE(30.0f, G->wiz_run1);
-	qc::ai_face (game::self ());
-	qc::SUB_AttackFinished (game::self (), 2.0f);
-	qc::WizardAttackFinished (game::self ());
+	qc::ai_face (self);
+	qc::SUB_AttackFinished (self, 2.0f);
+	qc::WizardAttackFinished (self);
 }
 
 // orig_mon_wizard.qc:326
@@ -1071,7 +1071,7 @@ void Wiz_Missile ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::Wiz_Missile);
 	// wiz_fast1();
-	qc::wiz_fast1 ();
+	qc::wiz_fast1 (game::self ());
 	// };
 }
 
@@ -1442,61 +1442,61 @@ void wiz_run14 ()
 void wiz_fast1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::wiz_fast1 ();
+	qc::wiz_fast1 (game::self ());
 	QCPP_DONEG();
 }
 void wiz_fast2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::wiz_fast2 ();
+	qc::wiz_fast2 (game::self ());
 	QCPP_DONEG();
 }
 void wiz_fast3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::wiz_fast3 ();
+	qc::wiz_fast3 (game::self ());
 	QCPP_DONEG();
 }
 void wiz_fast4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::wiz_fast4 ();
+	qc::wiz_fast4 (game::self ());
 	QCPP_DONEG();
 }
 void wiz_fast5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::wiz_fast5 ();
+	qc::wiz_fast5 (game::self ());
 	QCPP_DONEG();
 }
 void wiz_fast6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::wiz_fast6 ();
+	qc::wiz_fast6 (game::self ());
 	QCPP_DONEG();
 }
 void wiz_fast7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::wiz_fast7 ();
+	qc::wiz_fast7 (game::self ());
 	QCPP_DONEG();
 }
 void wiz_fast8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::wiz_fast8 ();
+	qc::wiz_fast8 (game::self ());
 	QCPP_DONEG();
 }
 void wiz_fast9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::wiz_fast9 ();
+	qc::wiz_fast9 (game::self ());
 	QCPP_DONEG();
 }
 void wiz_fast10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::wiz_fast10 ();
+	qc::wiz_fast10 (game::self ());
 	QCPP_DONEG();
 }
 void wiz_pain1 ()

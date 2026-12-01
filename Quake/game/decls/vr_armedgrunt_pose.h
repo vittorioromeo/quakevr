@@ -22,7 +22,7 @@ float VR_AGP_TwoHanded (game::Ent);
 float VR_AGP_Speed (game::Ent);
 void VR_AGP_Times (game::Ent);
 float VR_AGP_Length (game::Ent);
-glm::vec3 VR_AGP_TargetLocal (game::Ent);
+glm::vec3 VR_AGP_TargetLocal (game::Ent, game::Ent);
 void VR_AGP_CastShot (game::Ent, glm::vec3, float);
 float VR_AGP_CastSide (game::Ent);
 glm::vec3 VR_AGP_Palm (game::Ent);

@@ -77,7 +77,7 @@ void cu_sham_melee ();
 void cu_CastLightning ();
 void cu_sham_spawn_effect (game::Ent);
 void cu_sham_magic1 (game::Ent);
-void cu_sham_magic2 ();
+void cu_sham_magic2 (game::Ent);
 void cu_sham_magic2nm ();
 void cu_sham_magic3 (game::Ent);
 void cu_sham_magic4 (game::Ent);

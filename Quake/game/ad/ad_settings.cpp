@@ -787,27 +787,27 @@ void ad_ImpulseCommands ()
 	}
 	else if (E(G->self)->impulse == 240.0f)
 	{
-		qc::ad_givesigil(G->VR_GRAB_AMMO_POUCH_);
+		qc::ad_givesigil(game::self (), G->VR_GRAB_AMMO_POUCH_);
 		// else if (self.impulse == 241) ad_givesigil(ad_SVR_RUNE_KEY1); // Give various sigil to player
 	}
 	else if (E(G->self)->impulse == 241.0f)
 	{
-		qc::ad_givesigil(G->TRUE_);
+		qc::ad_givesigil(game::self (), G->TRUE_);
 		// else if (self.impulse == 242) ad_givesigil(ad_SVR_RUNE_KEY2); // Will be reset on map load
 	}
 	else if (E(G->self)->impulse == 242.0f)
 	{
-		qc::ad_givesigil(G->VR_ATT_DAGGER_);
+		qc::ad_givesigil(game::self (), G->VR_ATT_DAGGER_);
 		// else if (self.impulse == 243) ad_givesigil(ad_SVR_RUNE_KEY3); // Mainly used for testing
 	}
 	else if (E(G->self)->impulse == 243.0f)
 	{
-		qc::ad_givesigil(G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		qc::ad_givesigil(game::self (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// else if (self.impulse == 244) ad_givesigil(ad_SVR_RUNE_KEY4);
 	}
 	else if (E(G->self)->impulse == 244.0f)
 	{
-		qc::ad_givesigil(G->FL_CLIENT_);
+		qc::ad_givesigil(game::self (), G->FL_CLIENT_);
 		// else if (self.impulse == 245) ad_givekey(ad_IT_KEY1 + ad_IT_KEY2); // Both
 	}
 	else if (E(G->self)->impulse == 245.0f)
@@ -1921,25 +1921,25 @@ void ad_display_configflag (Ent self)
 }
 
 // ad/ad_settings.qc:816
-void ad_givesigil (float ad_sigil_bit)
+void ad_givesigil (Ent self, float ad_sigil_bit)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_givesigil);
 	float t0;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
-	t0 = qc::ad_impulse_activecameras(game::self ()) != 0.0f;
+	t0 = qc::ad_impulse_activecameras(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
-	t0 = qc::ad_impulse_playeronly(game::self ()) != 0.0f;
+	t0 = qc::ad_impulse_playeronly(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
 	}
 	// if (ad_impulse_devonlymode()) return;  // Dev mode only
-	t0 = qc::ad_impulse_devonlymode(game::self ()) != 0.0f;
+	t0 = qc::ad_impulse_devonlymode(self) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -4129,7 +4129,7 @@ void ad_display_configflag ()
 void ad_givesigil ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_givesigil (F(OFS_PARM0));
+	qc::ad_givesigil (game::self (), F(OFS_PARM0));
 	QCPP_DONEG();
 }
 void ad_givekey ()

@@ -99,7 +99,7 @@ void VR_HolsterAmmo_Setup (Ent self, float xClip, float xNails)
 }
 
 // vr_holsterammo_test.qc:45
-float VR_HolsterAmmo_SlotOf (float xWid)
+float VR_HolsterAmmo_SlotOf (Ent self, float xWid)
 {
 	const FnFrame frame (fnum::VR_HolsterAmmo_SlotOf);
 	float i;
@@ -111,7 +111,7 @@ float VR_HolsterAmmo_SlotOf (float xWid)
 		frame.loop ();
 		if (!(i < 6.0f)) break;
 		// if(getHolsterWeapon(VR_FlatHolster_Hotspot(i)) == xWid)
-		t0 = qc::getHolsterWeapon(game::self (), qc::VR_FlatHolster_Hotspot(i)) == xWid;
+		t0 = qc::getHolsterWeapon(self, qc::VR_FlatHolster_Hotspot(i)) == xWid;
 		if (t0)
 		{
 			// return i;
@@ -193,7 +193,7 @@ void VR_HolsterAmmo_Test ()
 		// VR_HolsterAmmo_Setup(clip, nails);
 		qc::VR_HolsterAmmo_Setup(self, clip, nails);
 		// VRLetGoAtHolster(self, cVR_MainHand, QVR_HS_RIGHT_HIP_HOLSTER, WID_NAILGUN, 0, TRUE);
-		qc::VRLetGoAtHolster(G->self, G->TRUE_, G->QVR_HS_RIGHT_HIP_HOLSTER_, 6.0f, 0.0f, G->TRUE_);
+		qc::VRLetGoAtHolster(self, G->self, G->TRUE_, G->QVR_HS_RIGHT_HIP_HOLSTER_, 6.0f, 0.0f, G->TRUE_);
 		// VR_Test_Check(getHolsterWeapon(QVR_HS_RIGHT_HIP_HOLSTER) == WID_NAILGUN &&
 		t0 = qc::getHolsterWeapon(self, G->QVR_HS_RIGHT_HIP_HOLSTER_) == 6.0f;
 		if (QI(t0))
@@ -207,7 +207,7 @@ void VR_HolsterAmmo_Test ()
 		I(OFS_RETURN) = qc::VR_HolsterAmmo_What(Str (QI(bi::sprintf (QSTRS(57410, "let go at a holster: in it with %g rounds"), E(qc::VRGetEntHolsterWeaponInst(G->self, G->QVR_HS_RIGHT_HIP_HOLSTER_))->wi_clip).bits ()))).id ();
 		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// VRDrawHolsterWeapon(self, cVR_OffHand, QVR_HS_RIGHT_HIP_HOLSTER);
-		qc::VRDrawHolsterWeapon(G->self, G->cVR_OffHand, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+		qc::VRDrawHolsterWeapon(self, G->self, G->cVR_OffHand, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 		// VR_HolsterAmmo_Expect(cVR_OffHand, clip, nails, "reached: let go at a holster, drawn by a grip there");
 		qc::VR_HolsterAmmo_Expect(self, G->cVR_OffHand, clip, nails, QSTRS(57411, "reached: let go at a holster, drawn by a grip there"));
 		// VR_HolsterAmmo_Setup(clip, nails);
@@ -223,7 +223,7 @@ void VR_HolsterAmmo_Test ()
 		// VR_Wheel_Pick(cVR_MainHand, -1);
 		qc::VR_Wheel_Pick(G->TRUE_, -1.0f);
 		// float at = VR_HolsterAmmo_SlotOf(WID_NAILGUN);
-		at = qc::VR_HolsterAmmo_SlotOf(6.0f);
+		at = qc::VR_HolsterAmmo_SlotOf(self, 6.0f);
 		// VR_Wheel_Pick(cVR_OffHand, at);
 		qc::VR_Wheel_Pick(G->cVR_OffHand, at);
 		// VR_HolsterAmmo_Expect(cVR_OffHand, clip, nails, sprintf("the wheel's EMPTY HAND, its slot %g drawn by the other hand", at));
@@ -253,14 +253,14 @@ void VR_HolsterAmmo_Test ()
 		I(OFS_RETURN) = qc::VR_HolsterAmmo_What(Str (QI(bi::sprintf (QSTRS(57414, "the wheel's trade: the shotgun drawn with %g shells (5)"), shells).bits ()))).id ();
 		qc::VR_Test_Check(t2, Str (QI(F(OFS_RETURN))));
 		// at = VR_HolsterAmmo_SlotOf(WID_NAILGUN);
-		at = qc::VR_HolsterAmmo_SlotOf(6.0f);
+		at = qc::VR_HolsterAmmo_SlotOf(self, 6.0f);
 		// VR_Wheel_Pick(cVR_MainHand, at);
 		qc::VR_Wheel_Pick(G->TRUE_, at);
 		// VR_HolsterAmmo_Expect(cVR_MainHand, clip, nails, sprintf("the wheel's trade and back (slot %g)", at));
 		bi::sprintf (QSTRS(57415, "the wheel's trade and back (slot %g)"), at);
 		qc::VR_HolsterAmmo_Expect(self, G->TRUE_, clip, nails, Str (QI(F(OFS_RETURN))));
 		// at = VR_HolsterAmmo_SlotOf(WID_SHOTGUN);
-		at = qc::VR_HolsterAmmo_SlotOf(4.0f);
+		at = qc::VR_HolsterAmmo_SlotOf(self, 4.0f);
 		// VR_Test_Check(at >= 0 && VRGetEntHolsterWeaponInst(self, VR_FlatHolster_Hotspot(at)).wi_clip == 5,
 		t2 = at >= 0.0f;
 		if (QI(t2))
@@ -320,11 +320,11 @@ void VR_HolsterAmmo_Test ()
 	// VR_HolsterAmmo_Setup(clip, nails);
 	qc::VR_HolsterAmmo_Setup(self, clip, nails);
 	// VRLetGoAtHolster(self, cVR_MainHand, QVR_HS_RIGHT_HIP_HOLSTER, WID_NAILGUN, 0, TRUE);
-	qc::VRLetGoAtHolster(G->self, G->TRUE_, G->QVR_HS_RIGHT_HIP_HOLSTER_, 6.0f, 0.0f, G->TRUE_);
+	qc::VRLetGoAtHolster(self, G->self, G->TRUE_, G->QVR_HS_RIGHT_HIP_HOLSTER_, 6.0f, 0.0f, G->TRUE_);
 	// VR_Wheel_Pick(cVR_MainHand, -1);
 	qc::VR_Wheel_Pick(G->TRUE_, -1.0f);
 	// VRDrawHolsterWeapon(self, cVR_MainHand, QVR_HS_RIGHT_HIP_HOLSTER);
-	qc::VRDrawHolsterWeapon(G->self, G->TRUE_, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	qc::VRDrawHolsterWeapon(self, G->self, G->TRUE_, G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// VR_Test_Check(VRGetEntWeapon(self, cVR_MainHand) == WID_NAILGUN && self.ammo_nails == nails &&
 	t2 = self->weapon;
 	t5 = t2 + (self->weapon2 * 0.0f);
@@ -990,7 +990,7 @@ void VR_HolsterAmmo_Setup ()
 void VR_HolsterAmmo_SlotOf ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_HolsterAmmo_SlotOf (F(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_HolsterAmmo_SlotOf (game::self (), F(OFS_PARM0));
 }
 void VR_HolsterAmmo_Expect ()
 {

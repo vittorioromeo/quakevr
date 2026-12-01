@@ -344,7 +344,7 @@ void VR_Decap_TestBlow (Ent self, glm::vec3 xAt, float xThing, float xKind, floa
 }
 
 // vr_decap_test.qc:79
-float VR_Decap_TestSweep (Ent m, glm::vec3)
+float VR_Decap_TestSweep (Ent self, Ent m, glm::vec3)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Decap_TestSweep);
@@ -353,13 +353,13 @@ float VR_Decap_TestSweep (Ent m, glm::vec3)
 	int b;
 	glm::vec3 way, p, v0, v1;
 	// entity b = VR_Blow(cVR_MainHand);
-	b = qc::VR_Blow(game::self (), G->TRUE_).ofs ();
+	b = qc::VR_Blow(self, G->TRUE_).ofs ();
 	// VR_Melee_LayoutOf(b);
 	qc::VR_Melee_LayoutOf(Ent (b));
 	// vector way = b.mh_c_dir;
 	way = E(b)->mh_c_dir;
 	// if(!VR_Blow_Strikable(m) || !VR_Melee_BoxTarget(m))
-	t0 = !qc::VR_Blow_Strikable(game::self (), m);
+	t0 = !qc::VR_Blow_Strikable(self, m);
 	if (!QI(t0))
 	{
 		t1 = !qc::VR_Melee_BoxTarget(m);
@@ -1406,7 +1406,7 @@ void VR_Decap_PopTest (float p0)
 }
 
 // vr_decap_test.qc:355
-float VR_Decap_TestBluntBlow (glm::vec3 xAt, float xClass, float xLevel)
+float VR_Decap_TestBluntBlow (Ent self, glm::vec3 xAt, float xClass, float xLevel)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Decap_TestBluntBlow);
@@ -1454,12 +1454,12 @@ float VR_Decap_TestBluntBlow (glm::vec3 xAt, float xClass, float xLevel)
 	}
 	// VR_Decap_TestBlow(xAt, thing, kind, f, 0, VR_DECAP_TEST_SPEED[xLevel]);
 	qc::ArrayGet_VR_DECAP_TEST_SPEED(xLevel);
-	qc::VR_Decap_TestBlow(game::self (), xAt, thing, kind, f, 0.0f, F(OFS_RETURN));
+	qc::VR_Decap_TestBlow(self, xAt, thing, kind, f, 0.0f, F(OFS_RETURN));
 	// if(xClass == VR_DECAP_BCLASS_MJOLNIR)
 	if (xClass == G->AID_LAVA_NAILS_)
 	{
 		// VR_Blow(cVR_MainHand).mh_wid = WID_MJOLNIR;
-		I(OFS_RETURN) = qc::VR_Blow(game::self (), G->TRUE_).ofs ();
+		I(OFS_RETURN) = qc::VR_Blow(self, G->TRUE_).ofs ();
 		Ent (I(OFS_RETURN)).set (&qfields::mh_wid, 3.0f);
 	}
 	// return base * VR_DECAP_TEST_STRENGTH[xLevel];
@@ -1528,7 +1528,7 @@ void VR_Decap_BluntTest (float xTest)
 				popped = 0.0f;
 				c = 0.0f;
 				// float dmg = VR_Decap_TestBluntBlow(at, cls, lvl) * hm;
-				dmg = qc::VR_Decap_TestBluntBlow(at, cls_, lvl) * hm;
+				dmg = qc::VR_Decap_TestBluntBlow(game::self (), at, cls_, lvl) * hm;
 				// m.health = 100000;
 				Ent (m).set (&qfields::health, 100000.0f);
 				// vr_decap_ent = world;
@@ -1538,7 +1538,7 @@ void VR_Decap_BluntTest (float xTest)
 				// VR_Hit_Begin(QVR_HITKIND_MELEE, cVR_MainHand, at, dir);
 				qc::VR_Hit_Begin(G->TRUE_, G->TRUE_, at, dir);
 				// float yes = VR_Decap_Blow(m, self, dmg);
-				yes = qc::VR_Decap_Blow(Ent (m), G->self, dmg);
+				yes = qc::VR_Decap_Blow(game::self (), Ent (m), G->self, dmg);
 				// VR_Hit_End();
 				qc::VR_Hit_End();
 				// vr_decap_ent = world;
@@ -1618,7 +1618,7 @@ void VR_Decap_BluntTest (float xTest)
 		// float k = xTest - 50;
 		k = xTest - 50.0f;
 		// float d = VR_Decap_TestBluntBlow(at, k, 2);
-		d = qc::VR_Decap_TestBluntBlow(at, k, 2.0f);
+		d = qc::VR_Decap_TestBluntBlow(game::self (), at, k, 2.0f);
 		// what = sprintf("a hard %s blow (%.0f damage, chance %.4f)", VR_Decap_BluntName(k), d,
 		I(OFS_RETURN) = qc::VR_Decap_BluntName(k).id ();
 		// VR_Decap_BluntChance(k, VR_DECAP_TEST_SPEED[2], d * max(1, cvar_hget(cvarh_vr_headshot_mult))));
@@ -2255,7 +2255,7 @@ void VR_Decap_Test (float xTest)
 		if ((xTest == 61.0f) || (xTest == 29.0f))
 		{
 			// float struck = VR_Decap_TestSweep(m, at);
-			struck = qc::VR_Decap_TestSweep(Ent (m), at);
+			struck = qc::VR_Decap_TestSweep(game::self (), Ent (m), at);
 			// VR_Gore_Print(sprintf("decaptest: 61 the sweep %s %s%s at %v\n", struck ? "strikes" : "misses", m.classname,
 			if (struck != 0.0f)
 			{
@@ -2406,7 +2406,7 @@ void VR_Decap_TestBlow ()
 void VR_Decap_TestSweep ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Decap_TestSweep (Ent (I(OFS_PARM0)), QV(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_Decap_TestSweep (game::self (), Ent (I(OFS_PARM0)), QV(OFS_PARM1));
 }
 void VR_Decap_TestShot ()
 {
@@ -2433,7 +2433,7 @@ void VR_Decap_PopTest ()
 void VR_Decap_TestBluntBlow ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Decap_TestBluntBlow (QV(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2));
+	F(OFS_RETURN) = qc::VR_Decap_TestBluntBlow (game::self (), QV(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2));
 }
 void VR_Decap_BluntTest ()
 {

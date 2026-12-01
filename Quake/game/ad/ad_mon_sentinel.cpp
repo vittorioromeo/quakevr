@@ -266,7 +266,7 @@ void ad_sent_inpain (Ent self)
 	// self.frame = $pain1 + self.ad_inpain;
 	self.set (&qfields::frame, 10.0f + self->ad_inpain);
 	// ad_ai_backface(5-self.ad_inpain);
-	qc::ad_ai_backface(5.0f - self->ad_inpain);
+	qc::ad_ai_backface(game::self (), 5.0f - self->ad_inpain);
 	// self.think = ad_sent_inpain;
 	self.set (&qfields::think, G->ad_sent_inpain);
 	// self.nextthink = time + 0.1;

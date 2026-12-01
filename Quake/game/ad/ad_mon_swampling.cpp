@@ -636,44 +636,44 @@ void ad_swampling_run8 ()
 }
 
 // ad/ad_mon_swampling.qc:126
-void ad_swampling_slide1 ()
+void ad_swampling_slide1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_swampling_slide1);
 	// void() ad_swampling_slide1 =[ $walk1,  ad_swampling_slide2 ] {ad_ai_run_slide(6); ad_monster_idle_sound();};
 	QCPP_STATE(34.0f, G->ad_swampling_slide2);
-	qc::ad_ai_run_slide (game::self (), 6.0f);
-	qc::ad_monster_idle_sound (game::self ());
+	qc::ad_ai_run_slide (self, 6.0f);
+	qc::ad_monster_idle_sound (self);
 }
 
 // ad/ad_mon_swampling.qc:127
-void ad_swampling_slide2 ()
+void ad_swampling_slide2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_swampling_slide2);
 	// void() ad_swampling_slide2 =[ $walk2,  ad_swampling_slide3 ] {ad_ai_run_slide(4);};
 	QCPP_STATE(35.0f, G->ad_swampling_slide3);
-	qc::ad_ai_run_slide (game::self (), 4.0f);
+	qc::ad_ai_run_slide (self, 4.0f);
 }
 
 // ad/ad_mon_swampling.qc:128
-void ad_swampling_slide3 ()
+void ad_swampling_slide3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_swampling_slide3);
 	// void() ad_swampling_slide3 =[ $walk3,  ad_swampling_slide4 ] {ad_ai_run_slide(6);};
 	QCPP_STATE(36.0f, G->ad_swampling_slide4);
-	qc::ad_ai_run_slide (game::self (), 6.0f);
+	qc::ad_ai_run_slide (self, 6.0f);
 }
 
 // ad/ad_mon_swampling.qc:129
-void ad_swampling_slide4 ()
+void ad_swampling_slide4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_swampling_slide4);
 	// void() ad_swampling_slide4 =[ $walk4,  ad_swampling_slide5 ] {ad_ai_run_slide(4);};
 	QCPP_STATE(37.0f, G->ad_swampling_slide5);
-	qc::ad_ai_run_slide (game::self (), 4.0f);
+	qc::ad_ai_run_slide (self, 4.0f);
 }
 
 // ad/ad_mon_swampling.qc:130
@@ -766,7 +766,7 @@ void ad_swampling_spit3 (Ent self)
 }
 
 // ad/ad_mon_swampling.qc:167
-void ad_swampling_spit4 ()
+void ad_swampling_spit4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_swampling_spit4);
@@ -774,33 +774,33 @@ void ad_swampling_spit4 ()
 	// void() ad_swampling_spit4 = [ $bite2, ad_swampling_spit5 ] {
 	QCPP_STATE(50.0f, G->ad_swampling_spit5);
 	// if (VR_AimCone_Wait(ad_swampling_spit4, VR_AIM_WIDE)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(game::self (), G->ad_swampling_spit4, G->VR_ATT_DAGGER_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait(self, G->ad_swampling_spit4, G->VR_ATT_DAGGER_) != 0.0f;
 	if (t0)
 	{
 		return;
 	}
 	// ad_swampling_spitacid(-0.1);};
-	qc::ad_swampling_spitacid(game::self (), -0.100000001f);
+	qc::ad_swampling_spitacid(self, -0.100000001f);
 }
 
 // ad/ad_mon_swampling.qc:170
-void ad_swampling_spit5 ()
+void ad_swampling_spit5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_swampling_spit5);
 	// void() ad_swampling_spit5 = [ $bite3, ad_swampling_spit6 ] {ad_swampling_spitacid(0);};
 	QCPP_STATE(51.0f, G->ad_swampling_spit6);
-	qc::ad_swampling_spitacid (game::self (), 0.0f);
+	qc::ad_swampling_spitacid (self, 0.0f);
 }
 
 // ad/ad_mon_swampling.qc:171
-void ad_swampling_spit6 ()
+void ad_swampling_spit6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_swampling_spit6);
 	// void() ad_swampling_spit6 = [ $bite4, ad_swampling_spit7 ] {ad_swampling_spitacid(0.1);};
 	QCPP_STATE(52.0f, G->ad_swampling_spit7);
-	qc::ad_swampling_spitacid (game::self (), 0.100000001f);
+	qc::ad_swampling_spitacid (self, 0.100000001f);
 }
 
 // ad/ad_mon_swampling.qc:172
@@ -899,33 +899,33 @@ void ad_swampling_melee ()
 }
 
 // ad/ad_mon_swampling.qc:209
-void ad_swampling_bite1 ()
+void ad_swampling_bite1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_swampling_bite1);
 	// void() ad_swampling_bite1 =[ $bite1, ad_swampling_bite2 ] {ad_ai_face();};
 	QCPP_STATE(49.0f, G->ad_swampling_bite2);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_swampling.qc:211
-void ad_swampling_bite2 ()
+void ad_swampling_bite2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_swampling_bite2);
 	// void() ad_swampling_bite2 =[ $bite2, ad_swampling_bite3 ] {ad_ai_face();};
 	QCPP_STATE(50.0f, G->ad_swampling_bite3);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_swampling.qc:212
-void ad_swampling_bite3 ()
+void ad_swampling_bite3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_swampling_bite3);
 	// void() ad_swampling_bite3 =[ $bite3, ad_swampling_bite4 ] {ad_ai_face();};
 	QCPP_STATE(51.0f, G->ad_swampling_bite4);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_swampling.qc:213
@@ -1055,13 +1055,13 @@ void ad_swampling_leap1 (Ent self)
 }
 
 // ad/ad_mon_swampling.qc:264
-void ad_swampling_leap2 ()
+void ad_swampling_leap2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_swampling_leap2);
 	// void() ad_swampling_leap2 =[ $jump2, ad_swampling_leap3 ] {ad_ai_face();};
 	QCPP_STATE(44.0f, G->ad_swampling_leap3);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_swampling.qc:265
@@ -1142,33 +1142,33 @@ void ad_swampling_leap6 (Ent self)
 }
 
 // ad/ad_mon_swampling.qc:288
-void ad_swampling_leap7 ()
+void ad_swampling_leap7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_swampling_leap7);
 	// void() ad_swampling_leap7 =[ $jump3, ad_swampling_leap8 ] {ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(45.0f, G->ad_swampling_leap8);
-	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
+	qc::ad_monster_footstep (self, G->cVR_OffHand);
 }
 
 // ad/ad_mon_swampling.qc:289
-void ad_swampling_leap8 ()
+void ad_swampling_leap8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_swampling_leap8);
 	// void() ad_swampling_leap8 =[ $jump2, ad_swampling_leap9 ] {ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(44.0f, G->ad_swampling_leap9);
-	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
+	qc::ad_monster_footstep (self, G->cVR_OffHand);
 }
 
 // ad/ad_mon_swampling.qc:290
-void ad_swampling_leap9 ()
+void ad_swampling_leap9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_swampling_leap9);
 	// void() ad_swampling_leap9 =[ $jump1, ad_swampling_run1 ] {ad_ai_resetangles();};
 	QCPP_STATE(43.0f, G->ad_swampling_run1);
-	qc::ad_ai_resetangles (game::self ());
+	qc::ad_ai_resetangles (self);
 }
 
 // ad/ad_mon_swampling.qc:295
@@ -1451,83 +1451,83 @@ void ad_swampling_grow1 ()
 }
 
 // ad/ad_mon_swampling.qc:399
-void ad_swampling_grow2 ()
+void ad_swampling_grow2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_swampling_grow2);
 	// void() ad_swampling_grow2 = [ $grow2, ad_swampling_grow3 ] {ad_swampling_growangle();};
 	QCPP_STATE(25.0f, G->ad_swampling_grow3);
-	qc::ad_swampling_growangle (game::self ());
+	qc::ad_swampling_growangle (self);
 }
 
 // ad/ad_mon_swampling.qc:400
-void ad_swampling_grow3 ()
+void ad_swampling_grow3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_swampling_grow3);
 	// void() ad_swampling_grow3 = [ $grow3, ad_swampling_grow4 ] {ad_swampling_growangle();};
 	QCPP_STATE(26.0f, G->ad_swampling_grow4);
-	qc::ad_swampling_growangle (game::self ());
+	qc::ad_swampling_growangle (self);
 }
 
 // ad/ad_mon_swampling.qc:401
-void ad_swampling_grow4 ()
+void ad_swampling_grow4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_swampling_grow4);
 	// void() ad_swampling_grow4 = [ $grow4, ad_swampling_grow5 ] {ad_swampling_growangle();};
 	QCPP_STATE(27.0f, G->ad_swampling_grow5);
-	qc::ad_swampling_growangle (game::self ());
+	qc::ad_swampling_growangle (self);
 }
 
 // ad/ad_mon_swampling.qc:402
-void ad_swampling_grow5 ()
+void ad_swampling_grow5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_swampling_grow5);
 	// void() ad_swampling_grow5 = [ $grow5, ad_swampling_grow6 ] {ad_swampling_growangle();};
 	QCPP_STATE(28.0f, G->ad_swampling_grow6);
-	qc::ad_swampling_growangle (game::self ());
+	qc::ad_swampling_growangle (self);
 }
 
 // ad/ad_mon_swampling.qc:403
-void ad_swampling_grow6 ()
+void ad_swampling_grow6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_swampling_grow6);
 	// void() ad_swampling_grow6 = [ $grow6, ad_swampling_grow7 ] {ad_swampling_growangle();};
 	QCPP_STATE(29.0f, G->ad_swampling_grow7);
-	qc::ad_swampling_growangle (game::self ());
+	qc::ad_swampling_growangle (self);
 }
 
 // ad/ad_mon_swampling.qc:404
-void ad_swampling_grow7 ()
+void ad_swampling_grow7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_swampling_grow7);
 	// void() ad_swampling_grow7 = [ $grow7, ad_swampling_grow8 ] {ad_swampling_growangle();};
 	QCPP_STATE(30.0f, G->ad_swampling_grow8);
-	qc::ad_swampling_growangle (game::self ());
+	qc::ad_swampling_growangle (self);
 }
 
 // ad/ad_mon_swampling.qc:405
-void ad_swampling_grow8 ()
+void ad_swampling_grow8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_swampling_grow8);
 	// void() ad_swampling_grow8 = [ $grow8, ad_swampling_grow9 ] {ad_swampling_growangle();};
 	QCPP_STATE(31.0f, G->ad_swampling_grow9);
-	qc::ad_swampling_growangle (game::self ());
+	qc::ad_swampling_growangle (self);
 }
 
 // ad/ad_mon_swampling.qc:406
-void ad_swampling_grow9 ()
+void ad_swampling_grow9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_swampling_grow9);
 	// void() ad_swampling_grow9 = [ $grow9, ad_swampling_grow10] {ad_swampling_growangle();};
 	QCPP_STATE(32.0f, G->ad_swampling_grow10);
-	qc::ad_swampling_growangle (game::self ());
+	qc::ad_swampling_growangle (self);
 }
 
 // ad/ad_mon_swampling.qc:407
@@ -1710,23 +1710,23 @@ void ad_swampling_die4 ()
 }
 
 // ad/ad_mon_swampling.qc:483
-void ad_swampling_die5 ()
+void ad_swampling_die5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_swampling_die5);
 	// void() ad_swampling_die5 =[ $death5, ad_swampling_die6 ] {ad_monster_death_postcheck();};
 	QCPP_STATE(62.0f, G->ad_swampling_die6);
-	qc::ad_monster_death_postcheck (game::self ());
+	qc::ad_monster_death_postcheck (self);
 }
 
 // ad/ad_mon_swampling.qc:484
-void ad_swampling_die6 ()
+void ad_swampling_die6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_swampling_die6);
 	// void() ad_swampling_die6 =[ $death6, ad_swampling_die6 ] {ad_monster_deadbody_check();};
 	QCPP_STATE(63.0f, G->ad_swampling_die6);
-	qc::ad_monster_deadbody_check (game::self ());
+	qc::ad_monster_deadbody_check (self);
 }
 
 // ad/ad_mon_swampling.qc:487
@@ -1779,23 +1779,23 @@ void ad_swampling_dieB5 ()
 }
 
 // ad/ad_mon_swampling.qc:493
-void ad_swampling_dieB6 ()
+void ad_swampling_dieB6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_swampling_dieB6);
 	// void() ad_swampling_dieB6 =[ $deathB6, ad_swampling_dieB7 ] {ad_monster_death_postcheck();};
 	QCPP_STATE(69.0f, G->ad_swampling_dieB7);
-	qc::ad_monster_death_postcheck (game::self ());
+	qc::ad_monster_death_postcheck (self);
 }
 
 // ad/ad_mon_swampling.qc:494
-void ad_swampling_dieB7 ()
+void ad_swampling_dieB7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_swampling_dieB7);
 	// void() ad_swampling_dieB7 =[ $deathB7, ad_swampling_dieB7 ] {ad_monster_deadbody_check();};
 	QCPP_STATE(70.0f, G->ad_swampling_dieB7);
-	qc::ad_monster_deadbody_check (game::self ());
+	qc::ad_monster_deadbody_check (self);
 }
 
 // ad/ad_mon_swampling.qc:498
@@ -2283,25 +2283,25 @@ void ad_swampling_run8 ()
 void ad_swampling_slide1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_swampling_slide1 ();
+	qc::ad_swampling_slide1 (game::self ());
 	QCPP_DONEG();
 }
 void ad_swampling_slide2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_swampling_slide2 ();
+	qc::ad_swampling_slide2 (game::self ());
 	QCPP_DONEG();
 }
 void ad_swampling_slide3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_swampling_slide3 ();
+	qc::ad_swampling_slide3 (game::self ());
 	QCPP_DONEG();
 }
 void ad_swampling_slide4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_swampling_slide4 ();
+	qc::ad_swampling_slide4 (game::self ());
 	QCPP_DONEG();
 }
 void ad_swampling_slide5 ()
@@ -2337,19 +2337,19 @@ void ad_swampling_spit3 ()
 void ad_swampling_spit4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_swampling_spit4 ();
+	qc::ad_swampling_spit4 (game::self ());
 	QCPP_DONEG();
 }
 void ad_swampling_spit5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_swampling_spit5 ();
+	qc::ad_swampling_spit5 (game::self ());
 	QCPP_DONEG();
 }
 void ad_swampling_spit6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_swampling_spit6 ();
+	qc::ad_swampling_spit6 (game::self ());
 	QCPP_DONEG();
 }
 void ad_swampling_spit7 ()
@@ -2379,19 +2379,19 @@ void ad_swampling_melee ()
 void ad_swampling_bite1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_swampling_bite1 ();
+	qc::ad_swampling_bite1 (game::self ());
 	QCPP_DONEG();
 }
 void ad_swampling_bite2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_swampling_bite2 ();
+	qc::ad_swampling_bite2 (game::self ());
 	QCPP_DONEG();
 }
 void ad_swampling_bite3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_swampling_bite3 ();
+	qc::ad_swampling_bite3 (game::self ());
 	QCPP_DONEG();
 }
 void ad_swampling_bite4 ()
@@ -2433,7 +2433,7 @@ void ad_swampling_leap1 ()
 void ad_swampling_leap2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_swampling_leap2 ();
+	qc::ad_swampling_leap2 (game::self ());
 	QCPP_DONEG();
 }
 void ad_swampling_leap3 ()
@@ -2463,19 +2463,19 @@ void ad_swampling_leap6 ()
 void ad_swampling_leap7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_swampling_leap7 ();
+	qc::ad_swampling_leap7 (game::self ());
 	QCPP_DONEG();
 }
 void ad_swampling_leap8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_swampling_leap8 ();
+	qc::ad_swampling_leap8 (game::self ());
 	QCPP_DONEG();
 }
 void ad_swampling_leap9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_swampling_leap9 ();
+	qc::ad_swampling_leap9 (game::self ());
 	QCPP_DONEG();
 }
 void ad_swampling_idleup1 ()
@@ -2571,49 +2571,49 @@ void ad_swampling_grow1 ()
 void ad_swampling_grow2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_swampling_grow2 ();
+	qc::ad_swampling_grow2 (game::self ());
 	QCPP_DONEG();
 }
 void ad_swampling_grow3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_swampling_grow3 ();
+	qc::ad_swampling_grow3 (game::self ());
 	QCPP_DONEG();
 }
 void ad_swampling_grow4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_swampling_grow4 ();
+	qc::ad_swampling_grow4 (game::self ());
 	QCPP_DONEG();
 }
 void ad_swampling_grow5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_swampling_grow5 ();
+	qc::ad_swampling_grow5 (game::self ());
 	QCPP_DONEG();
 }
 void ad_swampling_grow6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_swampling_grow6 ();
+	qc::ad_swampling_grow6 (game::self ());
 	QCPP_DONEG();
 }
 void ad_swampling_grow7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_swampling_grow7 ();
+	qc::ad_swampling_grow7 (game::self ());
 	QCPP_DONEG();
 }
 void ad_swampling_grow8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_swampling_grow8 ();
+	qc::ad_swampling_grow8 (game::self ());
 	QCPP_DONEG();
 }
 void ad_swampling_grow9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_swampling_grow9 ();
+	qc::ad_swampling_grow9 (game::self ());
 	QCPP_DONEG();
 }
 void ad_swampling_grow10 ()
@@ -2673,13 +2673,13 @@ void ad_swampling_die4 ()
 void ad_swampling_die5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_swampling_die5 ();
+	qc::ad_swampling_die5 (game::self ());
 	QCPP_DONEG();
 }
 void ad_swampling_die6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_swampling_die6 ();
+	qc::ad_swampling_die6 (game::self ());
 	QCPP_DONEG();
 }
 void ad_swampling_dieB1 ()
@@ -2715,13 +2715,13 @@ void ad_swampling_dieB5 ()
 void ad_swampling_dieB6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_swampling_dieB6 ();
+	qc::ad_swampling_dieB6 (game::self ());
 	QCPP_DONEG();
 }
 void ad_swampling_dieB7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_swampling_dieB7 ();
+	qc::ad_swampling_dieB7 (game::self ());
 	QCPP_DONEG();
 }
 void ad_swampling_die ()

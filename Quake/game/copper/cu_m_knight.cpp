@@ -765,157 +765,157 @@ void cu_knight_attack ()
 }
 
 // copper/cu_m_knight.qc:153
-void cu_knight_pain1 ()
+void cu_knight_pain1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_knight_pain1);
 	// void() cu_knight_pain1 =[ $pain1,  cu_knight_pain2 ] {cu_nmfast(); cu_ai_nop();  }
 	QCPP_STATE(28.0f, G->cu_knight_pain2);
-	qc::cu_nmfast (game::self ());
-	qc::cu_ai_nop (game::self ());
+	qc::cu_nmfast (self);
+	qc::cu_ai_nop (self);
 }
 
 // copper/cu_m_knight.qc:154
-void cu_knight_pain2 ()
+void cu_knight_pain2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_knight_pain2);
 	// void() cu_knight_pain2 =[ $pain2,  cu_knight_pain3 ] {cu_nmfast(); cu_ai_nop(); }
 	QCPP_STATE(29.0f, G->cu_knight_pain3);
-	qc::cu_nmfast (game::self ());
-	qc::cu_ai_nop (game::self ());
+	qc::cu_nmfast (self);
+	qc::cu_ai_nop (self);
 }
 
 // copper/cu_m_knight.qc:155
-void cu_knight_pain3 ()
+void cu_knight_pain3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_knight_pain3);
 	// void() cu_knight_pain3 =[ $pain3,  cu_knight_run1 ] {cu_nmfast(); cu_ai_nop(); }
 	QCPP_STATE(30.0f, G->cu_knight_run1);
-	qc::cu_nmfast (game::self ());
-	qc::cu_ai_nop (game::self ());
+	qc::cu_nmfast (self);
+	qc::cu_ai_nop (self);
 }
 
 // copper/cu_m_knight.qc:157
-void cu_knight_painb1 ()
+void cu_knight_painb1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_knight_painb1);
 	// void() cu_knight_painb1 =[ $painb1, cu_knight_painb2 ] {cu_nmfast(); cu_ai_nop(); }
 	QCPP_STATE(31.0f, G->cu_knight_painb2);
-	qc::cu_nmfast (game::self ());
-	qc::cu_ai_nop (game::self ());
+	qc::cu_nmfast (self);
+	qc::cu_ai_nop (self);
 }
 
 // copper/cu_m_knight.qc:158
-void cu_knight_painb2 ()
+void cu_knight_painb2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_knight_painb2);
 	// void() cu_knight_painb2 =[ $painb2, cu_knight_painb3 ] {cu_nmfast(); cu_ai_painforward(3);}
 	QCPP_STATE(32.0f, G->cu_knight_painb3);
-	qc::cu_nmfast (game::self ());
-	qc::cu_ai_painforward (3.0f);
+	qc::cu_nmfast (self);
+	qc::cu_ai_painforward (self, 3.0f);
 }
 
 // copper/cu_m_knight.qc:159
-void cu_knight_painb3 ()
+void cu_knight_painb3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_knight_painb3);
 	// void() cu_knight_painb3 =[ $painb3, cu_knight_painb4 ] {cu_nmfast(); cu_ai_nop();}
 	QCPP_STATE(33.0f, G->cu_knight_painb4);
-	qc::cu_nmfast (game::self ());
-	qc::cu_ai_nop (game::self ());
+	qc::cu_nmfast (self);
+	qc::cu_ai_nop (self);
 }
 
 // copper/cu_m_knight.qc:160
-void cu_knight_painb4 ()
+void cu_knight_painb4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_knight_painb4);
 	// void() cu_knight_painb4 =[ $painb4, cu_knight_painb5 ] {cu_nmfast(); cu_ai_nop();}
 	QCPP_STATE(34.0f, G->cu_knight_painb5);
-	qc::cu_nmfast (game::self ());
-	qc::cu_ai_nop (game::self ());
+	qc::cu_nmfast (self);
+	qc::cu_ai_nop (self);
 }
 
 // copper/cu_m_knight.qc:161
-void cu_knight_painb5 ()
+void cu_knight_painb5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_knight_painb5);
 	// void() cu_knight_painb5 =[ $painb5, cu_knight_painb6 ] {cu_nmfast(); cu_ai_painforward(2);}
 	QCPP_STATE(35.0f, G->cu_knight_painb6);
-	qc::cu_nmfast (game::self ());
-	qc::cu_ai_painforward (2.0f);
+	qc::cu_nmfast (self);
+	qc::cu_ai_painforward (self, 2.0f);
 }
 
 // copper/cu_m_knight.qc:162
-void cu_knight_painb6 ()
+void cu_knight_painb6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_knight_painb6);
 	// void() cu_knight_painb6 =[ $painb6, cu_knight_painb7 ] {cu_nmfast(); cu_ai_painforward(4);}
 	QCPP_STATE(36.0f, G->cu_knight_painb7);
-	qc::cu_nmfast (game::self ());
-	qc::cu_ai_painforward (4.0f);
+	qc::cu_nmfast (self);
+	qc::cu_ai_painforward (self, 4.0f);
 }
 
 // copper/cu_m_knight.qc:163
-void cu_knight_painb7 ()
+void cu_knight_painb7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_knight_painb7);
 	// void() cu_knight_painb7 =[ $painb7, cu_knight_painb8 ] {cu_nmfast(); cu_ai_painforward(2);}
 	QCPP_STATE(37.0f, G->cu_knight_painb8);
-	qc::cu_nmfast (game::self ());
-	qc::cu_ai_painforward (2.0f);
+	qc::cu_nmfast (self);
+	qc::cu_ai_painforward (self, 2.0f);
 }
 
 // copper/cu_m_knight.qc:164
-void cu_knight_painb8 ()
+void cu_knight_painb8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_knight_painb8);
 	// void() cu_knight_painb8 =[ $painb8, cu_knight_painb9 ] {cu_nmfast(); cu_ai_painforward(5);}
 	QCPP_STATE(38.0f, G->cu_knight_painb9);
-	qc::cu_nmfast (game::self ());
-	qc::cu_ai_painforward (5.0f);
+	qc::cu_nmfast (self);
+	qc::cu_ai_painforward (self, 5.0f);
 }
 
 // copper/cu_m_knight.qc:165
-void cu_knight_painb9 ()
+void cu_knight_painb9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_knight_painb9);
 	// void() cu_knight_painb9 =[ $painb9, cu_knight_painb10 ] {cu_nmfast(); cu_ai_painforward(5);}
 	QCPP_STATE(39.0f, G->cu_knight_painb10);
-	qc::cu_nmfast (game::self ());
-	qc::cu_ai_painforward (5.0f);
+	qc::cu_nmfast (self);
+	qc::cu_ai_painforward (self, 5.0f);
 }
 
 // copper/cu_m_knight.qc:166
-void cu_knight_painb10 ()
+void cu_knight_painb10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_knight_painb10);
 	// void() cu_knight_painb10 =[ $painb10, cu_knight_painb11 ] {cu_nmfast(); cu_ai_nop();}
 	QCPP_STATE(40.0f, G->cu_knight_painb11);
-	qc::cu_nmfast (game::self ());
-	qc::cu_ai_nop (game::self ());
+	qc::cu_nmfast (self);
+	qc::cu_ai_nop (self);
 }
 
 // copper/cu_m_knight.qc:167
-void cu_knight_painb11 ()
+void cu_knight_painb11 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_knight_painb11);
 	// void() cu_knight_painb11 =[ $painb11, cu_knight_run1 ] {cu_nmfast(); cu_ai_nop();}
 	QCPP_STATE(41.0f, G->cu_knight_run1);
-	qc::cu_nmfast (game::self ());
-	qc::cu_ai_nop (game::self ());
+	qc::cu_nmfast (self);
+	qc::cu_ai_nop (self);
 }
 
 // copper/cu_m_knight.qc:170
@@ -938,13 +938,13 @@ void cu_knight_pain (Ent self, Ent, float)
 	if (cu_r < 0.850000024f)
 	{
 		// cu_knight_pain1 ();
-		qc::cu_knight_pain1();
+		qc::cu_knight_pain1(game::self ());
 		// else
 		// cu_knight_painb1 ();
 	}
 	else
 	{
-		qc::cu_knight_painb1();
+		qc::cu_knight_painb1(game::self ());
 		// cu_PainFinished(1);
 	}
 	qc::cu_PainFinished(self, 1.0f);
@@ -1724,85 +1724,85 @@ void cu_knight_attack ()
 void cu_knight_pain1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_knight_pain1 ();
+	qc::cu_knight_pain1 (game::self ());
 	QCPP_DONEG();
 }
 void cu_knight_pain2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_knight_pain2 ();
+	qc::cu_knight_pain2 (game::self ());
 	QCPP_DONEG();
 }
 void cu_knight_pain3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_knight_pain3 ();
+	qc::cu_knight_pain3 (game::self ());
 	QCPP_DONEG();
 }
 void cu_knight_painb1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_knight_painb1 ();
+	qc::cu_knight_painb1 (game::self ());
 	QCPP_DONEG();
 }
 void cu_knight_painb2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_knight_painb2 ();
+	qc::cu_knight_painb2 (game::self ());
 	QCPP_DONEG();
 }
 void cu_knight_painb3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_knight_painb3 ();
+	qc::cu_knight_painb3 (game::self ());
 	QCPP_DONEG();
 }
 void cu_knight_painb4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_knight_painb4 ();
+	qc::cu_knight_painb4 (game::self ());
 	QCPP_DONEG();
 }
 void cu_knight_painb5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_knight_painb5 ();
+	qc::cu_knight_painb5 (game::self ());
 	QCPP_DONEG();
 }
 void cu_knight_painb6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_knight_painb6 ();
+	qc::cu_knight_painb6 (game::self ());
 	QCPP_DONEG();
 }
 void cu_knight_painb7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_knight_painb7 ();
+	qc::cu_knight_painb7 (game::self ());
 	QCPP_DONEG();
 }
 void cu_knight_painb8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_knight_painb8 ();
+	qc::cu_knight_painb8 (game::self ());
 	QCPP_DONEG();
 }
 void cu_knight_painb9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_knight_painb9 ();
+	qc::cu_knight_painb9 (game::self ());
 	QCPP_DONEG();
 }
 void cu_knight_painb10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_knight_painb10 ();
+	qc::cu_knight_painb10 (game::self ());
 	QCPP_DONEG();
 }
 void cu_knight_painb11 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_knight_painb11 ();
+	qc::cu_knight_painb11 (game::self ());
 	QCPP_DONEG();
 }
 void cu_knight_pain ()

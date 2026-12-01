@@ -505,12 +505,12 @@ void ad_info_multispawn (Ent self)
 }
 
 // ad/ad_client_info.qc:370
-void ad_func_hordespawn ()
+void ad_func_hordespawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_hordespawn);
 	// void() ad_func_hordespawn = { ad_info_multispawn(); };
-	qc::ad_info_multispawn (game::self ());
+	qc::ad_info_multispawn (self);
 }
 } // namespace qc
 
@@ -628,7 +628,7 @@ void ad_info_multispawn ()
 void ad_func_hordespawn ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_func_hordespawn ();
+	qc::ad_func_hordespawn (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

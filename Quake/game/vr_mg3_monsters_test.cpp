@@ -684,7 +684,7 @@ void MG3_MT_Step ()
 		// ai_face();
 		qc::ai_face(game::self ());
 		// ogre_nail1();
-		qc::ogre_nail1();
+		qc::ogre_nail1(game::self ());
 		// self = os2;
 		G->self = game::Ent (os2);
 		// mg3mt_step = 22; mg3mt_next = time + 0.45;
@@ -1113,7 +1113,7 @@ void MG3_MT_Step ()
 		// ai_face();
 		qc::ai_face(game::self ());
 		// rknight_magicc1();
-		qc::rknight_magicc1();
+		qc::rknight_magicc1(game::self ());
 		// self = os4;
 		G->self = game::Ent (os4);
 		// mg3mt_step = 42; mg3mt_next = time + 0.8;

@@ -282,7 +282,7 @@ void MG3_OgreFireRocket (Ent self)
 	// missile.classname = "ogre_missile";
 	Ent (missile).set (&qfields::classname, QSTRS(63000, "ogre_missile"));
 	// missile.velocity = VR_AimCone_Bend(v, VR_AIM_NARROW); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
-	Ent (missile).set (&qfields::velocity, qc::VR_AimCone_Bend(v, G->TRUE_));
+	Ent (missile).set (&qfields::velocity, qc::VR_AimCone_Bend(game::self (), v, G->TRUE_));
 	// missile.angles = vectoangles(missile.velocity);
 	Ent (missile).set (&qfields::angles, bi::vectoangles (E(missile)->velocity));
 	// missile.touch = MG3_OgreMissileTouch;

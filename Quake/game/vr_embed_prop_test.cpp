@@ -144,7 +144,7 @@ void VR_EQ_Crate ()
 		if (w == G->world.ofs ())
 		{
 			// VR_EP_Next();
-			qc::VR_EP_Next();
+			qc::VR_EP_Next(game::self ());
 			// return;
 			return;
 		}
@@ -310,7 +310,7 @@ void VR_EQ_Crate ()
 		bi::sprintf (QSTRS(59785, "pulling the crate drags the blade: pushed %.1f units, where ..."), pushed, drift);
 		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// VR_EP_Next();
-		qc::VR_EP_Next();
+		qc::VR_EP_Next(game::self ());
 	}
 	// };
 s303975:
@@ -392,7 +392,7 @@ void VR_EQ_Gib ()
 		// makevectors(p.v_angle);
 		bi::makevectors (E(p)->v_angle);
 		// vr_ets_g[0] = VR_ETS_Gib(p, VR_ETS_OnLine(0));
-		QSETV(OFS_RETURN, qc::VR_ETS_OnLine(0.0f));
+		QSETV(OFS_RETURN, qc::VR_ETS_OnLine(game::self (), 0.0f));
 		G->vr_ets_g[0] = qc::VR_ETS_Gib(Ent (p), QV(OFS_RETURN)).ofs ();
 		// VR_ET_To(2);
 		qc::VR_ET_To(2.0f);
@@ -697,7 +697,7 @@ void VR_EQ_Gib ()
 			G->vr_ets_g[0] = G->world.ofs ();
 		}
 		// VR_EP_Next();
-		qc::VR_EP_Next();
+		qc::VR_EP_Next(game::self ());
 	}
 	// };
 s304527:

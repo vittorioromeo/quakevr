@@ -356,7 +356,7 @@ void VR_NailPistol_SpikeTouch ()
 	if (!QI(bleed))
 	{
 		// spike_bullethole();
-		qc::spike_bullethole();
+		qc::spike_bullethole(game::self ());
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 		qc::WriteByte(G->cVR_OffHand, G->SVC_TEMPENTITY_);
 		// WriteByte(MSG_BROADCAST, TE_SPIKE);
@@ -534,7 +534,7 @@ void W_FireNailPistol (float xHand)
 		// vr_np_lastfrom = newmis.origin;
 		G->vr_np_lastfrom = E(newmis)->origin;
 		// vr_np_lastfwd = VRGetWeaponFireRotFwd(xHand);
-		G->vr_np_lastfwd = qc::VRGetWeaponFireRotFwd(xHand);
+		G->vr_np_lastfwd = qc::VRGetWeaponFireRotFwd(self, xHand);
 		// vr_np_lasthitat = 0;
 		G->vr_np_lasthitat = 0.0f;
 	}
@@ -548,7 +548,7 @@ void W_FireNailPistol (float xHand)
 		F(OFS_RETURN) = qc::getCurrentAmmoOrClip(self, xHand);
 		bi::dprint (bi::sprintf (QSTRS(58143, "nailpistol: hand %g fired from %v at %v, %g left\n"), xHand, v13, E(newmis)->velocity, F(OFS_RETURN)));
 		// vector fwd = VRGetWeaponFireRotFwd(xHand);
-		fwd = qc::VRGetWeaponFireRotFwd(xHand);
+		fwd = qc::VRGetWeaponFireRotFwd(self, xHand);
 		// VR_DegreesBetween(newmis.velocity, fwd), VR_DegreesBetween(dir, fwd), carried, VRGetHandVel(xHand),
 		t10 = qc::VR_DegreesBetween(E(newmis)->velocity, fwd);
 		t12 = qc::VR_DegreesBetween(dir, fwd);
@@ -584,7 +584,7 @@ void VR_NailPistol_Attack (float xHand, float, int xOutAttackFinished)
 		t1 = t0 != 0.0f;
 		if (QI(t1))
 		{
-			F(OFS_RETURN) = qc::W_CheckNoAmmo(xHand);
+			F(OFS_RETURN) = qc::W_CheckNoAmmo(self, xHand);
 		}
 		t0 = !(t0 && F(OFS_RETURN));
 	}
@@ -623,7 +623,7 @@ void VR_NailPistol_Attack (float xHand, float, int xOutAttackFinished)
 	// float cool = max(0.02, cvar_hget(cvarh_vr_nailpistol_cooldown));
 	cool = qbi::max_(0.0199999996f, qbi::cvar_hget(G->cvarh_vr_nailpistol_cooldown));
 	// if(!W_CheckNoAmmo(xHand))
-	t0 = qc::W_CheckNoAmmo(xHand);
+	t0 = qc::W_CheckNoAmmo(self, xHand);
 	if (!QI(t0))
 	{
 		// sound(self, VRGetHandChannel(xHand), "gunclick.wav", 1, ATTN_NORM);
@@ -851,14 +851,14 @@ void VR_NailPistol_HandFrame (Ent self, float xHand)
 }
 
 // vr_nailpistol.qc:407
-void VR_NailPistol_PlayerFrame ()
+void VR_NailPistol_PlayerFrame (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_NailPistol_PlayerFrame);
 	// VR_NailPistol_HandFrame(cVR_MainHand);
-	qc::VR_NailPistol_HandFrame (game::self (), G->TRUE_);
+	qc::VR_NailPistol_HandFrame (self, G->TRUE_);
 	// VR_NailPistol_HandFrame(cVR_OffHand);
-	qc::VR_NailPistol_HandFrame (game::self (), G->cVR_OffHand);
+	qc::VR_NailPistol_HandFrame (self, G->cVR_OffHand);
 	// };
 }
 
@@ -867,12 +867,12 @@ Quake VR's nail pistol: one-handed, semi-automatic, a 12-round magazine in its g
 other weapons are (with 24 nails); its own model lies there (no classic pickup model).
 */
 // vr_nailpistol.qc:417
-void weapon_nailpistol ()
+void weapon_nailpistol (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_nailpistol);
 	// impl_weapon_item("progs/v_nailpistol.mdl", WID_NAILPISTOL);
-	qc::impl_weapon_item (game::self (), QSTRS(54142, "progs/v_nailpistol.mdl"), 29.0f);
+	qc::impl_weapon_item (self, QSTRS(54142, "progs/v_nailpistol.mdl"), 29.0f);
 	// };
 }
 } // namespace qc
@@ -961,13 +961,13 @@ void VR_NailPistol_HandFrame ()
 void VR_NailPistol_PlayerFrame ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_NailPistol_PlayerFrame ();
+	qc::VR_NailPistol_PlayerFrame (game::self ());
 	QCPP_DONEG();
 }
 void weapon_nailpistol ()
 {
 	float *const qg = qcvm->globals;
-	qc::weapon_nailpistol ();
+	qc::weapon_nailpistol (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

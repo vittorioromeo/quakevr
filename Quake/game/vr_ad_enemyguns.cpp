@@ -1296,7 +1296,7 @@ float VR_HoseCut_Ribs (Ent self, Ent b, Ent t, Ent g_, float xFrom)
 }
 
 // vr_ad_enemyguns.qc:616
-void VR_HoseCut_Melee (float, Ent b)
+void VR_HoseCut_Melee (Ent self, float, Ent b)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HoseCut_Melee);
@@ -1409,7 +1409,7 @@ void VR_HoseCut_Melee (float, Ent b)
 			if (t0 && (phi.z >= lo.z))
 			{
 				// if(VR_HoseCut_Ribs(b, e, eg, from))
-				t0 = qc::VR_HoseCut_Ribs(game::self (), b, Ent (e), Ent (eg), from) != 0.0f;
+				t0 = qc::VR_HoseCut_Ribs(self, b, Ent (e), Ent (eg), from) != 0.0f;
 				if (QI(t0))
 				{
 					// return;
@@ -1801,7 +1801,7 @@ void VR_ADGun_FirePlasma (Ent self, float xHand, float xWid)
 		kind = G->ad_CT_MONCENTURION;
 	}
 	// vector dir = VRGetWeaponFireRotFwd(xHand);
-	dir = qc::VRGetWeaponFireRotFwd(xHand);
+	dir = qc::VRGetWeaponFireRotFwd(game::self (), xHand);
 	// float speed = max(100, VR_ADGun_Value(xWid, "speed"));
 	speed = qbi::max_(100.0f, qc::VR_ADGun_Value(xWid, QSTRS(70626, "speed")));
 	// ad_launch_plasma(VRGetMuzzlePos(xHand), dir, kind, speed);
@@ -1935,7 +1935,7 @@ void VR_ADGun_FireCrossbow (Ent self, float xHand)
 	// self.punchangle_x = -1;
 	QSETF(self, fld::punchangle_x, 627997, -1.0f);
 	// vector dir = VRGetWeaponFireRotFwd(xHand);
-	dir = qc::VRGetWeaponFireRotFwd(xHand);
+	dir = qc::VRGetWeaponFireRotFwd(game::self (), xHand);
 	// float speed = max(100, VR_ADGun_Value(WID_ADCROSSBOW, "speed"));
 	speed = qbi::max_(100.0f, qc::VR_ADGun_Value(28.0f, QSTRS(70626, "speed")));
 	// vector org = VRGetMuzzlePos(xHand);
@@ -2015,7 +2015,7 @@ void VR_ADGun_FireDefender (float xHand)
 	// vr_pellet_damage = VR_ADGun_Value(WID_ADDEFENDER, "damage");
 	G->vr_pellet_damage = qc::VR_ADGun_Value(23.0f, QSTRS(61478, "damage"));
 	// FireBullets(xHand, pellets, VRGetWeaponFireRotFwd(xHand), [spread, spread * 0.55, 0]); // (AD's: 0.18 by 0.1)
-	QSETV(OFS_RETURN, qc::VRGetWeaponFireRotFwd(xHand));
+	QSETV(OFS_RETURN, qc::VRGetWeaponFireRotFwd(game::self (), xHand));
 	v0.x = spread;
 	v0.y = spread * 0.550000012f;
 	v0.z = 0.0f;
@@ -4012,7 +4012,7 @@ void VR_ADGun_FireFlame (Ent self, float xHand, float xWid)
 	// VR_ADGun_SetStream(xHand, time);
 	qc::VR_ADGun_SetStream(self, xHand, G->time);
 	// vector dir = VRGetWeaponFireRotFwd(xHand);
-	dir = qc::VRGetWeaponFireRotFwd(xHand);
+	dir = qc::VRGetWeaponFireRotFwd(game::self (), xHand);
 	// vector org = VRGetMuzzlePos(xHand);
 	org = (self->muzzlepos * float(xHand != G->cVR_OffHand)) + (self->offmuzzlepos * float(xHand == G->cVR_OffHand));
 	// entity f = spawn();
@@ -4321,7 +4321,7 @@ float VR_ADGun_Attack (float xHand, float xWeapon, float, int xOutAttackFinished
 	QCPP_CALL(630516, 2, qct::RuneApplyHell);
 	QCPP_STOREP(xOutAttackFinished, QI(G->time + F(OFS_RETURN)));
 	// updateAmmoCounters();
-	qc::updateAmmoCounters();
+	qc::updateAmmoCounters(game::self ());
 	// if(VRGetWeaponClip(xHand) < 1)
 	t0 = qc::VRGetWeaponClip(game::self (), xHand) < 1.0f;
 	if (QI(t0))
@@ -4792,7 +4792,7 @@ void VR_HoseCut_Ribs ()
 void VR_HoseCut_Melee ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_HoseCut_Melee (F(OFS_PARM0), Ent (I(OFS_PARM1)));
+	qc::VR_HoseCut_Melee (game::self (), F(OFS_PARM0), Ent (I(OFS_PARM1)));
 	QCPP_DONEG();
 }
 void VR_ADGun_LimbCut ()

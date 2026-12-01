@@ -97,7 +97,7 @@ void VR_HotBlade_TestPut (Ent self, glm::vec3 xTo, game::Str xWhat)
 }
 
 // vr_hotblade_test.qc:34
-glm::vec3 VR_HotBlade_TestFlame ()
+glm::vec3 VR_HotBlade_TestFlame (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HotBlade_TestFlame);
@@ -106,7 +106,7 @@ glm::vec3 VR_HotBlade_TestFlame ()
 	int e;
 	glm::vec3 tip, best, o, ternary;
 	// vector tip = VR_HotBlade_TestTip();
-	tip = qc::VR_HotBlade_TestTip(game::self ());
+	tip = qc::VR_HotBlade_TestTip(self);
 	// vector best = '0 0 0';
 	best = glm::vec3(0.0f, 0.0f, 0.0f);
 	// float bestD = 100000;
@@ -417,7 +417,7 @@ void VR_HotBlade_TestFrame ()
 	else if (ask == 7.0f)
 	{
 		// vector f = VR_HotBlade_TestFlame();
-		f = qc::VR_HotBlade_TestFlame();
+		f = qc::VR_HotBlade_TestFlame(game::self ());
 		// if(f != '0 0 0')
 		if (qvne(f, glm::vec3(0.0f, 0.0f, 0.0f)))
 		{
@@ -760,7 +760,7 @@ void VR_HotBlade_TestPut ()
 void VR_HotBlade_TestFlame ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_HotBlade_TestFlame ();
+	const glm::vec3 r = qc::VR_HotBlade_TestFlame (game::self ());
 	QSETV(OFS_RETURN, r);
 }
 void VR_HotBlade_TestFind ()

@@ -634,7 +634,7 @@ float VR_TestImpulse ()
 				// else                      { item_shells(); }
 				break;
 			default:
-				qc::item_shells();
+				qc::item_shells(game::self ());
 				// if((spawnKind == 100 || spawnKind == 101 || spawnKind == 113) && !VRPlaceItemNow()) // (its final size from the first frame)
 				break;
 			}
@@ -1323,7 +1323,7 @@ s223760:
 			// self.classname = ITEM_NAME_ARMOR1;
 			game::self ().set (&qfields::classname, game::Str (G->ITEM_NAME_ARMOR1_));
 			// item_armor1();
-			qc::item_armor1();
+			qc::item_armor1(game::self ());
 			// else if(armorKind == 1)
 		}
 		else if (armorKind == 1.0f)
@@ -1331,7 +1331,7 @@ s223760:
 			// self.classname = ITEM_NAME_ARMOR2;
 			game::self ().set (&qfields::classname, game::Str (G->ITEM_NAME_ARMOR2_));
 			// item_armor2();
-			qc::item_armor2();
+			qc::item_armor2(game::self ());
 			// else
 			// self.classname = ITEM_NAME_ARMORINV;
 		}
@@ -1339,7 +1339,7 @@ s223760:
 		{
 			game::self ().set (&qfields::classname, game::Str (G->ITEM_NAME_ARMORINV_));
 			// item_armorInv();
-			qc::item_armorInv();
+			qc::item_armorInv(game::self ());
 			// dprint("test: "); dprint(self.classname); dprint(" at "); dprint(vtos(armorAt)); dprint(", head ");
 		}
 		bi::dprint (QSTRS(57601, "test: "));

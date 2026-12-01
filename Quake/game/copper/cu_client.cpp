@@ -263,7 +263,7 @@ void cu_DecodeLevelParms (Ent self)
 	if (!t0)
 	{
 		// cu_W_SelectBestWeapon();
-		qc::cu_W_SelectBestWeapon();
+		qc::cu_W_SelectBestWeapon(game::self ());
 	}
 	// cu_armor_set_type(self);
 	qc::cu_armor_set_type(self);
@@ -774,7 +774,7 @@ Ent cu_NextCoopStart (Ent cu_spot)
 }
 
 // copper/cu_client.qc:486
-Ent cu_SelectSpawnPoint ()
+Ent cu_SelectSpawnPoint (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_SelectSpawnPoint);
@@ -824,7 +824,7 @@ Ent cu_SelectSpawnPoint ()
 		// if (!cu_teleport_check_for_client(cu_spot))
 s795988:
 		frame.loop ();
-		t0 = qc::cu_teleport_check_for_client(game::self (), Ent (cu_spot));
+		t0 = qc::cu_teleport_check_for_client(self, Ent (cu_spot));
 		if (!QI(t0))
 		{
 			// break;
@@ -938,7 +938,7 @@ void cu_PutClientInServer ()
 	int cu_spot, t0, t1;
 	glm::vec3 v0;
 	// cu_spot = cu_SelectSpawnPoint();
-	cu_spot = qc::cu_SelectSpawnPoint().ofs ();
+	cu_spot = qc::cu_SelectSpawnPoint(game::self ()).ofs ();
 	// self.classname = "player";
 	game::self ().set (&qfields::classname, QSTRS(53483, "player"));
 	// self.max_health = 100;
@@ -2105,12 +2105,12 @@ void cu_info_player_start_test (Ent self)
 }
 
 // copper/cu_client.qc:1921
-void cu_testplayerstart ()
+void cu_testplayerstart (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_testplayerstart);
 	// void() cu_testplayerstart = {cu_info_player_start_test();} // back compat with old editors that use regioned compiles
-	qc::cu_info_player_start_test (game::self ());
+	qc::cu_info_player_start_test (self);
 }
 
 /*cu:QUAKED info_player_deathmatch (1 0 1) (-16 -16 -24) (16 16 24)
@@ -2120,12 +2120,12 @@ potential spawning position for deathmatch games
 "fog_color"/"fog_density"/"fog_sky" set the fog when spawning at this spot (fog_sky 0 = no change, -1 = clear to 0)
 */
 // copper/cu_client.qc:1933
-void cu_info_player_deathmatch ()
+void cu_info_player_deathmatch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_info_player_deathmatch);
 	// cu_fog_fixKeys();
-	qc::cu_fog_fixKeys (game::self ());
+	qc::cu_fog_fixKeys (self);
 	// }
 }
 
@@ -2278,7 +2278,7 @@ void cu_NextCoopStart ()
 void cu_SelectSpawnPoint ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::cu_SelectSpawnPoint ().ofs ();
+	I(OFS_RETURN) = qc::cu_SelectSpawnPoint (game::self ()).ofs ();
 }
 void cu_PutClientInServer ()
 {
@@ -2337,13 +2337,13 @@ void cu_info_player_start_test ()
 void cu_testplayerstart ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_testplayerstart ();
+	qc::cu_testplayerstart (game::self ());
 	QCPP_DONEG();
 }
 void cu_info_player_deathmatch ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_info_player_deathmatch ();
+	qc::cu_info_player_deathmatch (game::self ());
 	QCPP_DONEG();
 }
 void cu_coop_lock ()

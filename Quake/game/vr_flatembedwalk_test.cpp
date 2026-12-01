@@ -250,13 +250,13 @@ void VR_FW_Setup ()
 }
 
 // vr_flatembedwalk_test.qc:132
-float VR_FW_How (Ent p, Ent)
+float VR_FW_How (Ent self, Ent p, Ent)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FW_How);
 	float t0;
 	// if(VR_EH_Blade() != world)
-	I(OFS_RETURN) = qc::VR_EH_Blade(game::self ()).ofs ();
+	I(OFS_RETURN) = qc::VR_EH_Blade(self).ofs ();
 	if (I(OFS_RETURN) != G->world.ofs ())
 	{
 		// return 3;
@@ -720,7 +720,7 @@ void VR_FW_Frame ()
 		// if(w == world || t > 3)
 		if (!((w == G->world.ofs ()) || (t > 3.0f))) goto s308334;
 		// vr_fw_end = VR_FW_How(p, vr_fw_w);
-		G->vr_fw_end = qc::VR_FW_How(Ent (p), G->vr_fw_w);
+		G->vr_fw_end = qc::VR_FW_How(game::self (), Ent (p), G->vr_fw_w);
 		// localcmd("-back\n");
 		bi::localcmd (QSTRS(59925, "-back\n"));
 		// VR_ET_To(5);
@@ -888,7 +888,7 @@ void VR_FW_Setup ()
 void VR_FW_How ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_FW_How (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
+	F(OFS_RETURN) = qc::VR_FW_How (game::self (), Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
 }
 void VR_FW_Frame ()
 {

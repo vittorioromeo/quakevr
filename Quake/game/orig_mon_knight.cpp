@@ -507,33 +507,33 @@ void knight_runatk1 (Ent self)
 }
 
 // orig_mon_knight.qc:107
-void knight_runatk2 ()
+void knight_runatk2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::knight_runatk2);
 	// void()    knight_runatk2    =[    $runattack2,    knight_runatk3    ] {ai_charge_side();};
 	QCPP_STATE(18.0f, G->knight_runatk3);
-	qc::ai_charge_side (game::self ());
+	qc::ai_charge_side (self);
 }
 
 // orig_mon_knight.qc:108
-void knight_runatk3 ()
+void knight_runatk3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::knight_runatk3);
 	// void()    knight_runatk3    =[    $runattack3,    knight_runatk4    ] {ai_charge_side();};
 	QCPP_STATE(19.0f, G->knight_runatk4);
-	qc::ai_charge_side (game::self ());
+	qc::ai_charge_side (self);
 }
 
 // orig_mon_knight.qc:109
-void knight_runatk4 ()
+void knight_runatk4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::knight_runatk4);
 	// void()    knight_runatk4    =[    $runattack4,    knight_runatk5    ] {ai_charge_side();};
 	QCPP_STATE(20.0f, G->knight_runatk5);
-	qc::ai_charge_side (game::self ());
+	qc::ai_charge_side (self);
 }
 
 // orig_mon_knight.qc:110
@@ -587,23 +587,23 @@ void knight_runatk9 ()
 }
 
 // orig_mon_knight.qc:115
-void knight_runatk10 ()
+void knight_runatk10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::knight_runatk10);
 	// void()    knight_runatk10    =[    $runattack10,    knight_runatk11    ] {ai_charge_side();};
 	QCPP_STATE(26.0f, G->knight_runatk11);
-	qc::ai_charge_side (game::self ());
+	qc::ai_charge_side (self);
 }
 
 // orig_mon_knight.qc:116
-void knight_runatk11 ()
+void knight_runatk11 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::knight_runatk11);
 	// void()    knight_runatk11    =[    $runattack11,    knight_run1    ] {ai_charge(10);};
 	QCPP_STATE(27.0f, G->knight_run1);
-	qc::ai_charge (game::self (), 10.0f);
+	qc::ai_charge (self, 10.0f);
 }
 
 // orig_mon_knight.qc:118
@@ -620,43 +620,43 @@ void knight_atk1 (Ent self)
 }
 
 // orig_mon_knight.qc:122
-void knight_atk2 ()
+void knight_atk2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::knight_atk2);
 	// void()    knight_atk2    =[    $attackb2,        knight_atk3    ] {ai_charge(7);};
 	QCPP_STATE(43.0f, G->knight_atk3);
-	qc::ai_charge (game::self (), 7.0f);
+	qc::ai_charge (self, 7.0f);
 }
 
 // orig_mon_knight.qc:123
-void knight_atk3 ()
+void knight_atk3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::knight_atk3);
 	// void()    knight_atk3    =[    $attackb3,        knight_atk4    ] {ai_charge(4);};
 	QCPP_STATE(44.0f, G->knight_atk4);
-	qc::ai_charge (game::self (), 4.0f);
+	qc::ai_charge (self, 4.0f);
 }
 
 // orig_mon_knight.qc:124
-void knight_atk4 ()
+void knight_atk4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::knight_atk4);
 	// void()    knight_atk4    =[    $attackb4,        knight_atk5    ] {ai_charge(0);};
 	QCPP_STATE(45.0f, G->knight_atk5);
-	qc::ai_charge (game::self (), 0.0f);
+	qc::ai_charge (self, 0.0f);
 }
 
 // orig_mon_knight.qc:125
-void knight_atk5 ()
+void knight_atk5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::knight_atk5);
 	// void()    knight_atk5    =[    $attackb5,        knight_atk6    ] {ai_charge(3);};
 	QCPP_STATE(46.0f, G->knight_atk6);
-	qc::ai_charge (game::self (), 3.0f);
+	qc::ai_charge (self, 3.0f);
 }
 
 // orig_mon_knight.qc:126
@@ -694,23 +694,23 @@ void knight_atk8 ()
 }
 
 // orig_mon_knight.qc:130
-void knight_atk9 ()
+void knight_atk9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::knight_atk9);
 	// void()    knight_atk9    =[    $attackb9,        knight_atk10] {ai_charge(1);};
 	QCPP_STATE(50.0f, G->knight_atk10);
-	qc::ai_charge (game::self (), 1.0f);
+	qc::ai_charge (self, 1.0f);
 }
 
 // orig_mon_knight.qc:131
-void knight_atk10 ()
+void knight_atk10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::knight_atk10);
 	// void()    knight_atk10=[    $attackb10,        knight_run1    ] {ai_charge(5);};
 	QCPP_STATE(51.0f, G->knight_run1);
-	qc::ai_charge (game::self (), 5.0f);
+	qc::ai_charge (self, 5.0f);
 }
 
 // orig_mon_knight.qc:139
@@ -1694,19 +1694,19 @@ void knight_runatk1 ()
 void knight_runatk2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::knight_runatk2 ();
+	qc::knight_runatk2 (game::self ());
 	QCPP_DONEG();
 }
 void knight_runatk3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::knight_runatk3 ();
+	qc::knight_runatk3 (game::self ());
 	QCPP_DONEG();
 }
 void knight_runatk4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::knight_runatk4 ();
+	qc::knight_runatk4 (game::self ());
 	QCPP_DONEG();
 }
 void knight_runatk5 ()
@@ -1742,13 +1742,13 @@ void knight_runatk9 ()
 void knight_runatk10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::knight_runatk10 ();
+	qc::knight_runatk10 (game::self ());
 	QCPP_DONEG();
 }
 void knight_runatk11 ()
 {
 	float *const qg = qcvm->globals;
-	qc::knight_runatk11 ();
+	qc::knight_runatk11 (game::self ());
 	QCPP_DONEG();
 }
 void knight_atk1 ()
@@ -1760,25 +1760,25 @@ void knight_atk1 ()
 void knight_atk2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::knight_atk2 ();
+	qc::knight_atk2 (game::self ());
 	QCPP_DONEG();
 }
 void knight_atk3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::knight_atk3 ();
+	qc::knight_atk3 (game::self ());
 	QCPP_DONEG();
 }
 void knight_atk4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::knight_atk4 ();
+	qc::knight_atk4 (game::self ());
 	QCPP_DONEG();
 }
 void knight_atk5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::knight_atk5 ();
+	qc::knight_atk5 (game::self ());
 	QCPP_DONEG();
 }
 void knight_atk6 ()
@@ -1802,13 +1802,13 @@ void knight_atk8 ()
 void knight_atk9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::knight_atk9 ();
+	qc::knight_atk9 (game::self ());
 	QCPP_DONEG();
 }
 void knight_atk10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::knight_atk10 ();
+	qc::knight_atk10 (game::self ());
 	QCPP_DONEG();
 }
 void knight_pain1 ()

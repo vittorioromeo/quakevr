@@ -142,7 +142,7 @@ void VR_Attach_Ammo (Ent p)
 	// self = p;
 	const SelfScope selfScope (p);
 	// W_SetCurrentAmmo();
-	qc::W_SetCurrentAmmo();
+	qc::W_SetCurrentAmmo(game::self ());
 	// self = oldSelf;
 	// };
 }

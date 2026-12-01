@@ -2434,13 +2434,13 @@ void dw_d2_turn (Ent self, float want)
 }
 
 // dwell/dw_bosses.qc:276
-Ent DW_SwarmShot (glm::vec3 from, glm::vec3 spot, float dmg, float spd)
+Ent DW_SwarmShot (Ent self, glm::vec3 from, glm::vec3 spot, float dmg, float spd)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::DW_SwarmShot);
 	int m, mk;
 	// entity m = DW_Missile(from, '0 0 400', "progs/e2/hell_rocket.mdl", 0, dmg, 8);
-	m = qc::DW_Missile(game::self (), from, glm::vec3(0.0f, 0.0f, 400.0f), QSTRS(76248, "progs/e2/hell_rocket.mdl"), 0.0f, dmg, 8.0f).ofs ();
+	m = qc::DW_Missile(self, from, glm::vec3(0.0f, 0.0f, 400.0f), QSTRS(76248, "progs/e2/hell_rocket.mdl"), 0.0f, dmg, 8.0f).ofs ();
 	// m.vr_foeshot = TRUE; // (an enemy's shot whatever fired it: a swing bats it back, vr_deflect)
 	Ent (m).set (&qfields::vr_foeshot, G->TRUE_);
 	// m.lip = spd;
@@ -2543,7 +2543,7 @@ void dw_d2_swarm (Ent self)
 		// traceline(spot + '0 0 256', spot - '0 0 1024', TRUE, self);
 		bi::traceline (spot + glm::vec3(0.0f, 0.0f, 256.0f), spot - glm::vec3(0.0f, 0.0f, 1024.0f), G->TRUE_, self);
 		// DW_SwarmShot(self.origin + '0 0 160', trace_endpos, dmg, 400 + 50 * i); // (the swarm lands spread out)
-		qc::DW_SwarmShot(self->origin + glm::vec3(0.0f, 0.0f, 160.0f), G->trace_endpos, dmg, 400.0f + (50.0f * i));
+		qc::DW_SwarmShot(game::self (), self->origin + glm::vec3(0.0f, 0.0f, 160.0f), G->trace_endpos, dmg, 400.0f + (50.0f * i));
 		// }
 		i = i + 1.0f;
 	}
@@ -3753,7 +3753,7 @@ void dw_hell_tick ()
 			// traceline(spot + '0 0 64', spot - '0 0 1024', TRUE, self.enemy);
 			bi::traceline (spot + glm::vec3(0.0f, 0.0f, 64.0f), spot - glm::vec3(0.0f, 0.0f, 1024.0f), G->TRUE_, E(G->self)->enemy);
 			// entity m = DW_SwarmShot(self.origin, trace_endpos, r.dmg, r.speed);
-			m = qc::DW_SwarmShot(E(G->self)->origin, G->trace_endpos, r_dmg, v2.z).ofs ();
+			m = qc::DW_SwarmShot(game::self (), E(G->self)->origin, G->trace_endpos, r_dmg, v2.z).ofs ();
 			// m.owner = self.owner;
 			Ent (m).set (&qfields::owner, E(G->self)->owner);
 			// m.classname = "dw_hellshot"; // (its siblings pass each other: DW_MissileTouch)
@@ -4343,7 +4343,7 @@ void dw_d2_turn ()
 void DW_SwarmShot ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::DW_SwarmShot (QV(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3)).ofs ();
+	I(OFS_RETURN) = qc::DW_SwarmShot (game::self (), QV(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3)).ofs ();
 }
 void dw_d2_swarm ()
 {

@@ -115,15 +115,15 @@ void VR_MeleeOnlyBotTest_Run ()
 	// bot.ammo_rockets = 10;
 	Ent (bot).set (&qfields::ammo_rockets, 10.0f);
 	// VR_Test_Check(bot_pick_weapon(-1) == WID_SWORD && bot_pick_weapon(300) == WID_SWORD && bot_pick_weapon(40) == WID_SWORD,
-	t0 = qc::bot_pick_weapon(-1.0f) == 13.0f;
+	t0 = qc::bot_pick_weapon(game::self (), -1.0f) == 13.0f;
 	if (QI(t0))
 	{
-		t2 = qc::bot_pick_weapon(300.0f) == 13.0f;
+		t2 = qc::bot_pick_weapon(game::self (), 300.0f) == 13.0f;
 	}
 	t0 = t0 && t2;
 	if (QI(t0))
 	{
-		t2 = qc::bot_pick_weapon(40.0f) == 13.0f;
+		t2 = qc::bot_pick_weapon(game::self (), 40.0f) == 13.0f;
 	}
 	// "given a shotgun and a rocket launcher, it keeps the dagger");
 	qc::VR_Test_Check(float(t0 && t2), QSTRS(64260, "given a shotgun and a rocket launcher, it keeps the dagger"));
@@ -263,7 +263,7 @@ void VR_MeleeOnlyBotTest_Run ()
 	// cvar_set("vr_run_meleeonly", "0");
 	bi::cvar_set (QSTRS(53060, "vr_run_meleeonly"), QSTRS(53525, "0"));
 	// VR_Test_Check(bot_pick_weapon(-1) == WID_ROCKET_LAUNCHER, "off: it picks the rocket launcher");
-	qc::VR_Test_Check(float(qc::bot_pick_weapon(-1.0f) == 10.0f), QSTRS(64268, "off: it picks the rocket launcher"));
+	qc::VR_Test_Check(float(qc::bot_pick_weapon(game::self (), -1.0f) == 10.0f), QSTRS(64268, "off: it picks the rocket launcher"));
 	// e = VR_MOT_Make(bot, 1);
 	e = qc::VR_MOT_Make(Ent (bot), 1.0f).ofs ();
 	// VR_Test_Check(e != world && priority_for_thing(e) > 0, "off: a map's shotgun pickup is a goal");

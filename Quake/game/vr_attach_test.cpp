@@ -291,7 +291,7 @@ void VR_AT_Attachment (float xHand)
 		// vr_at_dg = VRGetEntWeaponInst(self, xHand);
 		G->vr_at_dg = qc::VRGetEntWeaponInst(G->self, xHand);
 		// W_SetCurrentAmmo();
-		qc::W_SetCurrentAmmo();
+		qc::W_SetCurrentAmmo(game::self ());
 		// return;
 		return;
 	}
@@ -839,7 +839,7 @@ void VR_AT_HudCheck (Ent self, Str xWhat)
 	if (QI(t0))
 	{
 		t1 = E(p)->weaponclipsize;
-		t1 = t1 == qc::VR_ClipSizeOf(G->vr_at_wid, G->vr_at_rec);
+		t1 = t1 == qc::VR_ClipSizeOf(game::self (), G->vr_at_wid, G->vr_at_rec);
 	}
 	t0 = t0 && t1;
 	if (QI(t0))
@@ -1183,7 +1183,7 @@ void VR_AT_Frame ()
 		// VRSetEntHolsterWeaponInst(p, hs, world);
 		qc::VRSetEntHolsterWeaponInst(Ent (p), hs, G->world);
 		// VRLetGoAtHolster(p, h, hs, WID_SHOTGUN, 0, TRUE);
-		qc::VRLetGoAtHolster(Ent (p), h, hs, 4.0f, 0.0f, G->TRUE_);
+		qc::VRLetGoAtHolster(game::self (), Ent (p), h, hs, 4.0f, 0.0f, G->TRUE_);
 		// entity hr = VRGetEntHolsterWeaponInst(p, hs);
 		hr = qc::VRGetEntHolsterWeaponInst(Ent (p), hs).ofs ();
 		// VR_Test_Check(getHolsterWeapon(hs) == WID_SHOTGUN && hr == vr_at_rec && hr.wi_attach == vr_at_kind,
@@ -1207,7 +1207,7 @@ void VR_AT_Frame ()
 		bi::sprintf (QSTRS(60078, "holstered: the same record, the bayonet on it (attach %g)"), ternary_77506);
 		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// VRDrawHolsterWeapon(p, h, hs);
-		qc::VRDrawHolsterWeapon(Ent (p), h, hs);
+		qc::VRDrawHolsterWeapon(game::self (), Ent (p), h, hs);
 		// entity dr = VRGetEntWeaponInst(p, h);
 		dr = qc::VRGetEntWeaponInst(Ent (p), h).ofs ();
 		// VR_Test_Check(VRGetEntWeapon(p, h) == WID_SHOTGUN && dr == vr_at_rec && dr.wi_attach == vr_at_kind,
@@ -1227,7 +1227,7 @@ void VR_AT_Frame ()
 		bi::sprintf (QSTRS(60079, "drawn again: the bayonet on it (attach %g)"), ternary_77508);
 		qc::VR_Test_Check(t7, Str (QI(F(OFS_RETURN))));
 		// VRLetGoAtHolster(p, h, hs, WID_SHOTGUN, 0, TRUE);
-		qc::VRLetGoAtHolster(Ent (p), h, hs, 4.0f, 0.0f, G->TRUE_);
+		qc::VRLetGoAtHolster(game::self (), Ent (p), h, hs, 4.0f, 0.0f, G->TRUE_);
 		// VR_FlatHolster_Drop(hs);
 		qc::VR_FlatHolster_Drop(game::self (), hs);
 		// vr_at_w = VR_AT_Lying(vr_at_rec);
@@ -3544,7 +3544,7 @@ void VR_AttachMPTest_Frame ()
 				F(OFS_RETURN) = qc::VR_ADMelee_Flags(G->IID_EMPATHY_SHIELDS_);
 				qc::VRGiveEntWeapon(G->self, G->cVR_OffHand, 13.0f, F(OFS_RETURN), 0.0f);
 				// W_SetCurrentAmmo();
-				qc::W_SetCurrentAmmo();
+				qc::W_SetCurrentAmmo(game::self ());
 				// self = dself;
 				G->self = Ent (dself);
 				// bprint(sprintf("attachmp: dagger in player %g's off hand\n", dwho));
@@ -4208,7 +4208,7 @@ void VR_ATG_Frame ()
 		bi::localcmd (bi::sprintf (QSTRS(60174, "echo attachguns_mark holster %s\n"), F(OFS_RETURN)));
 		// VRLetGoAtHolster(p, h, hs, VR_ATG_Wid(vr_atg_i), 0, TRUE);
 		F(OFS_RETURN) = qc::VR_ATG_Wid(G->vr_atg_i);
-		qc::VRLetGoAtHolster(Ent (p), h, hs, F(OFS_RETURN), 0.0f, G->TRUE_);
+		qc::VRLetGoAtHolster(game::self (), Ent (p), h, hs, F(OFS_RETURN), 0.0f, G->TRUE_);
 		// VR_AT_To(11);
 		qc::VR_AT_To(11.0f);
 		// };
@@ -4315,27 +4315,27 @@ void VR_ATG_Frame ()
 			// if(k == 0) weapon_nailgun();
 			if (k == 0.0f)
 			{
-				qc::weapon_nailgun();
+				qc::weapon_nailgun(game::self ());
 			}
 			// if(k == 1) weapon_grenadelauncher();
 			if (k == 1.0f)
 			{
-				qc::weapon_grenadelauncher();
+				qc::weapon_grenadelauncher(game::self ());
 			}
 			// if(k == 2) weapon_rocketlauncher();
 			if (k == 2.0f)
 			{
-				qc::weapon_rocketlauncher();
+				qc::weapon_rocketlauncher(game::self ());
 			}
 			// if(k == 3) weapon_lightning();
 			if (k == 3.0f)
 			{
-				qc::weapon_lightning();
+				qc::weapon_lightning(game::self ());
 			}
 			// if(k == 4) weapon_proximity_gun();
 			if (k == 4.0f)
 			{
-				qc::weapon_proximity_gun();
+				qc::weapon_proximity_gun(game::self ());
 			}
 			// self = oldSelf;
 			G->self = Ent (oldSelf);
@@ -4481,13 +4481,13 @@ void VR_AER_Fire (Ent self, float u, Ent r)
 	if (r != G->world)
 	{
 		// r.wi_clip = VR_ClipSizeOf(VR_AER_Wid(vr_atg_i), r);
-		r.set (&qfields::wi_clip, qc::VR_ClipSizeOf(qc::VR_AER_Wid(G->vr_atg_i), r));
+		r.set (&qfields::wi_clip, qc::VR_ClipSizeOf(game::self (), qc::VR_AER_Wid(G->vr_atg_i), r));
 	}
 	// };
 }
 
 // vr_attach_test.qc:1681
-void VR_AER_PhaseStart ()
+void VR_AER_PhaseStart (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AER_PhaseStart);
@@ -4504,7 +4504,7 @@ void VR_AER_PhaseStart ()
 	// vr_aer_press = 0;
 	G->vr_aer_press = 0.0f;
 	// VRSetAttackFinished(cVR_MainHand, 0);
-	qc::VRSetAttackFinished (game::self (), G->TRUE_, 0.0f);
+	qc::VRSetAttackFinished (self, G->TRUE_, 0.0f);
 	// };
 }
 
@@ -4620,7 +4620,7 @@ void VR_AER_Frame ()
 	if ((G->vr_at_s == 1.0f) && (u > 0.400000006f))
 	{
 		// VR_AER_PhaseStart();
-		qc::VR_AER_PhaseStart();
+		qc::VR_AER_PhaseStart(game::self ());
 		// VR_AT_To(2);
 		qc::VR_AT_To(2.0f);
 		// };
@@ -4808,7 +4808,7 @@ void VR_AER_Frame ()
 	if ((G->vr_at_s == 4.0f) && t8)
 	{
 		// VR_AER_PhaseStart();
-		qc::VR_AER_PhaseStart();
+		qc::VR_AER_PhaseStart(game::self ());
 		// vr_at_health = vr_et_m != world ? vr_et_m.health : 0;
 		if (G->vr_et_m != G->world)
 		{
@@ -5242,7 +5242,7 @@ void VR_AER_Fire ()
 void VR_AER_PhaseStart ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_AER_PhaseStart ();
+	qc::VR_AER_PhaseStart (game::self ());
 	QCPP_DONEG();
 }
 void VR_AER_FrameSeen ()

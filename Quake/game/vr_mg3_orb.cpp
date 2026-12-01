@@ -399,15 +399,15 @@ void orb_fast4 ()
 }
 
 // vr_mg3_orb.qc:183
-void orb_fast5 ()
+void orb_fast5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::orb_fast5);
 	// void() orb_fast5 = [$blink2, orb_run1] {ai_face(); SUB_AttackFinished(2); OrbAttackFinished();};
 	QCPP_STATE(2.0f, G->orb_run1);
-	qc::ai_face (game::self ());
-	qc::SUB_AttackFinished (game::self (), 2.0f);
-	qc::OrbAttackFinished (game::self ());
+	qc::ai_face (self);
+	qc::SUB_AttackFinished (self, 2.0f);
+	qc::OrbAttackFinished (self);
 }
 
 // vr_mg3_orb.qc:186
@@ -577,12 +577,12 @@ void orb_death_touch ()
 }
 
 // vr_mg3_orb.qc:248
-void orb_die ()
+void orb_die (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::orb_die);
 	// orb_death1();
-	qc::orb_death1 (game::self ());
+	qc::orb_death1 (self);
 	// };
 }
 
@@ -615,12 +615,12 @@ void Orb_Pain (Ent self, Ent, float damage)
 }
 
 // vr_mg3_orb.qc:266
-void Orb_Missile ()
+void Orb_Missile (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::Orb_Missile);
 	// orb_fast1();
-	qc::orb_fast1 (game::self ());
+	qc::orb_fast1 (self);
 	// };
 }
 
@@ -707,7 +707,7 @@ void orb_blast ()
 		v0 = newVec * (baseSpeed + t0);
 		QSETV3(mis, fld::velocity_x, 404507, v0);
 		// mis.velocity = VR_AimCone_Bend(mis.velocity, VR_AIM_NARROW); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
-		QSETV(OFS_RETURN, qc::VR_AimCone_Bend(E(mis)->velocity, G->TRUE_));
+		QSETV(OFS_RETURN, qc::VR_AimCone_Bend(self, E(mis)->velocity, G->TRUE_));
 		QSETV3(mis, fld::velocity_x, 404512, QV(OFS_RETURN));
 		// mis.avelocity = '300 300 300';
 		Ent (mis).set (&qfields::avelocity, glm::vec3(300.0f, 300.0f, 300.0f));
@@ -989,7 +989,7 @@ void orb_fast4 ()
 void orb_fast5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::orb_fast5 ();
+	qc::orb_fast5 (game::self ());
 	QCPP_DONEG();
 }
 void orb_pain1 ()
@@ -1049,7 +1049,7 @@ void orb_death_touch ()
 void orb_die ()
 {
 	float *const qg = qcvm->globals;
-	qc::orb_die ();
+	qc::orb_die (game::self ());
 	QCPP_DONEG();
 }
 void Orb_Pain ()
@@ -1061,7 +1061,7 @@ void Orb_Pain ()
 void Orb_Missile ()
 {
 	float *const qg = qcvm->globals;
-	qc::Orb_Missile ();
+	qc::Orb_Missile (game::self ());
 	QCPP_DONEG();
 }
 void orb_blast ()

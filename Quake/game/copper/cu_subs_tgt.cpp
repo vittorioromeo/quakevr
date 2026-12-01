@@ -566,7 +566,7 @@ void cu_SUB_KillTargets (Ent self, Str cu_tname)
 			return;
 		}
 		// cu_RemoveTarget (cu_t);
-		qc::cu_RemoveTarget(Ent (cu_t));
+		qc::cu_RemoveTarget(game::self (), Ent (cu_t));
 	}
 	// } while ( 1 );
 }
@@ -924,7 +924,7 @@ s784740:
 			if (cu_randy > 0.0f) goto s784740;
 			// cu_RemoveTarget(cu_t);
 		}
-		qc::cu_RemoveTarget(Ent (cu_t));
+		qc::cu_RemoveTarget(game::self (), Ent (cu_t));
 	}
 	// }
 }

@@ -2042,22 +2042,22 @@ void VR_Crate_Item (glm::vec3 at, float kind, glm::vec3 mid, glm::vec3 dir)
 	{
 	case 0:
 		game::self ().set (&qfields::classname, QSTRS(51081, "item_shells"));
-		qc::item_shells();
+		qc::item_shells(game::self ());
 		// else if(kind == 1) { self.classname = "item_spikes"; item_spikes(); }
 		break;
 	case 1:
 		game::self ().set (&qfields::classname, QSTRS(51082, "item_spikes"));
-		qc::item_spikes();
+		qc::item_spikes(game::self ());
 		// else if(kind == 2) { self.classname = "item_rockets"; item_rockets(); }
 		break;
 	case 2:
 		game::self ().set (&qfields::classname, QSTRS(51083, "item_rockets"));
-		qc::item_rockets();
+		qc::item_rockets(game::self ());
 		// else if(kind == 3) { self.classname = "item_cells"; item_cells(); }
 		break;
 	case 3:
 		game::self ().set (&qfields::classname, QSTRS(51087, "item_cells"));
-		qc::item_cells();
+		qc::item_cells(game::self ());
 		// else               { self.classname = "item_health"; self.spawnflags = 1; item_health(); } // H_ROTTEN: the small one (15)
 		break;
 	default:

@@ -724,7 +724,7 @@ Ent VR_Test_FireFrom (float xKind, glm::vec3 from, glm::vec3 dir)
 		if (xKind >= 5.0f)
 		{
 			// m = VR_ProjTest_Launch(xKind, from, dir); // (the other games' projectiles: vr_projhit_test.qc)
-			m = qc::VR_ProjTest_Launch(xKind, from, dir).ofs ();
+			m = qc::VR_ProjTest_Launch(game::self (), xKind, from, dir).ofs ();
 			// if(m == world)
 			if (!(m == G->world.ofs ())) goto s224802;
 			// return world;

@@ -836,93 +836,93 @@ void ad_ZombieThrowFlesh (Ent self, glm::vec3 ad_st)
 }
 
 // ad/ad_mon_zombie.qc:152
-void ad_zombie_atta1 ()
+void ad_zombie_atta1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_atta1);
 	// void() ad_zombie_atta1  =[ $atta1,  ad_zombie_atta2 ] {ad_ai_face();};
 	QCPP_STATE(52.0f, G->ad_zombie_atta2);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_zombie.qc:153
-void ad_zombie_atta2 ()
+void ad_zombie_atta2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_atta2);
 	// void() ad_zombie_atta2  =[ $atta2,  ad_zombie_atta3 ] {ad_ai_face();};
 	QCPP_STATE(53.0f, G->ad_zombie_atta3);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_zombie.qc:154
-void ad_zombie_atta3 ()
+void ad_zombie_atta3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_atta3);
 	// void() ad_zombie_atta3  =[ $atta3,  ad_zombie_atta4 ] {ad_ai_face();};
 	QCPP_STATE(54.0f, G->ad_zombie_atta4);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_zombie.qc:155
-void ad_zombie_atta4 ()
+void ad_zombie_atta4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_atta4);
 	// void() ad_zombie_atta4  =[ $atta4,  ad_zombie_atta5 ] {ad_ai_face();};
 	QCPP_STATE(55.0f, G->ad_zombie_atta5);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_zombie.qc:156
-void ad_zombie_atta5 ()
+void ad_zombie_atta5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_atta5);
 	// void() ad_zombie_atta5  =[ $atta5,  ad_zombie_atta6 ] {ad_ai_face();};
 	QCPP_STATE(56.0f, G->ad_zombie_atta6);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_zombie.qc:157
-void ad_zombie_atta6 ()
+void ad_zombie_atta6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_atta6);
 	// void() ad_zombie_atta6  =[ $atta6,  ad_zombie_atta7 ] {ad_ai_face();};
 	QCPP_STATE(57.0f, G->ad_zombie_atta7);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_zombie.qc:158
-void ad_zombie_atta7 ()
+void ad_zombie_atta7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_atta7);
 	// void() ad_zombie_atta7  =[ $atta7,  ad_zombie_atta8 ] {ad_ai_face();};
 	QCPP_STATE(58.0f, G->ad_zombie_atta8);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_zombie.qc:159
-void ad_zombie_atta8 ()
+void ad_zombie_atta8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_atta8);
 	// void() ad_zombie_atta8  =[ $atta8,  ad_zombie_atta9 ] {ad_ai_face();};
 	QCPP_STATE(59.0f, G->ad_zombie_atta9);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_zombie.qc:160
-void ad_zombie_atta9 ()
+void ad_zombie_atta9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_atta9);
 	// void() ad_zombie_atta9  =[ $atta9,  ad_zombie_atta10 ] {ad_ai_face();};
 	QCPP_STATE(60.0f, G->ad_zombie_atta10);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_zombie.qc:161
@@ -954,7 +954,7 @@ void ad_zombie_atta11 (Ent self)
 }
 
 // ad/ad_mon_zombie.qc:167
-void ad_zombie_atta12 ()
+void ad_zombie_atta12 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_atta12);
@@ -962,15 +962,15 @@ void ad_zombie_atta12 ()
 	// void() ad_zombie_atta12 =[ $atta12, ad_zombie_atta13 ] {
 	QCPP_STATE(63.0f, G->ad_zombie_atta13);
 	// if (VR_AimCone_Wait(ad_zombie_atta12, VR_AIM_WIDE)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(game::self (), G->ad_zombie_atta12, G->VR_ATT_DAGGER_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait(self, G->ad_zombie_atta12, G->VR_ATT_DAGGER_) != 0.0f;
 	if (t0)
 	{
 		return;
 	}
 	// ad_ai_face();
-	qc::ad_ai_face(game::self ());
+	qc::ad_ai_face(self);
 	// ad_ZombieThrowFlesh('8 12 28');};
-	qc::ad_ZombieThrowFlesh(game::self (), glm::vec3(8.0f, 12.0f, 28.0f));
+	qc::ad_ZombieThrowFlesh(self, glm::vec3(8.0f, 12.0f, 28.0f));
 }
 
 // ad/ad_mon_zombie.qc:171
@@ -983,103 +983,103 @@ void ad_zombie_atta13 ()
 }
 
 // ad/ad_mon_zombie.qc:174
-void ad_zombie_attb1 ()
+void ad_zombie_attb1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_attb1);
 	// void() ad_zombie_attb1  =[ $attb1,  ad_zombie_attb2 ] {ad_ai_face();};
 	QCPP_STATE(65.0f, G->ad_zombie_attb2);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_zombie.qc:175
-void ad_zombie_attb2 ()
+void ad_zombie_attb2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_attb2);
 	// void() ad_zombie_attb2  =[ $attb2,  ad_zombie_attb3 ] {ad_ai_face();};
 	QCPP_STATE(66.0f, G->ad_zombie_attb3);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_zombie.qc:176
-void ad_zombie_attb3 ()
+void ad_zombie_attb3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_attb3);
 	// void() ad_zombie_attb3  =[ $attb3,  ad_zombie_attb4 ] {ad_ai_face();};
 	QCPP_STATE(67.0f, G->ad_zombie_attb4);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_zombie.qc:177
-void ad_zombie_attb4 ()
+void ad_zombie_attb4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_attb4);
 	// void() ad_zombie_attb4  =[ $attb4,  ad_zombie_attb5 ] {ad_ai_face();};
 	QCPP_STATE(68.0f, G->ad_zombie_attb5);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_zombie.qc:178
-void ad_zombie_attb5 ()
+void ad_zombie_attb5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_attb5);
 	// void() ad_zombie_attb5  =[ $attb5,  ad_zombie_attb6 ] {ad_ai_face();};
 	QCPP_STATE(69.0f, G->ad_zombie_attb6);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_zombie.qc:179
-void ad_zombie_attb6 ()
+void ad_zombie_attb6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_attb6);
 	// void() ad_zombie_attb6  =[ $attb6,  ad_zombie_attb7 ] {ad_ai_face();};
 	QCPP_STATE(70.0f, G->ad_zombie_attb7);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_zombie.qc:180
-void ad_zombie_attb7 ()
+void ad_zombie_attb7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_attb7);
 	// void() ad_zombie_attb7  =[ $attb7,  ad_zombie_attb8 ] {ad_ai_face();};
 	QCPP_STATE(71.0f, G->ad_zombie_attb8);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_zombie.qc:181
-void ad_zombie_attb8 ()
+void ad_zombie_attb8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_attb8);
 	// void() ad_zombie_attb8  =[ $attb8,  ad_zombie_attb9 ] {ad_ai_face();};
 	QCPP_STATE(72.0f, G->ad_zombie_attb9);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_zombie.qc:182
-void ad_zombie_attb9 ()
+void ad_zombie_attb9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_attb9);
 	// void() ad_zombie_attb9  =[ $attb9,  ad_zombie_attb10 ] {ad_ai_face();};
 	QCPP_STATE(73.0f, G->ad_zombie_attb10);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_zombie.qc:183
-void ad_zombie_attb10 ()
+void ad_zombie_attb10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_attb10);
 	// void() ad_zombie_attb10 =[ $attb10, ad_zombie_attb11 ] {ad_ai_face();};
 	QCPP_STATE(74.0f, G->ad_zombie_attb11);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_zombie.qc:184
@@ -1107,7 +1107,7 @@ void ad_zombie_attb12 (Ent self)
 }
 
 // ad/ad_mon_zombie.qc:188
-void ad_zombie_attb13 ()
+void ad_zombie_attb13 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_attb13);
@@ -1115,15 +1115,15 @@ void ad_zombie_attb13 ()
 	// void() ad_zombie_attb13 =[ $attb13, ad_zombie_attb14 ] {
 	QCPP_STATE(77.0f, G->ad_zombie_attb14);
 	// if (VR_AimCone_Wait(ad_zombie_attb13, VR_AIM_WIDE)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(game::self (), G->ad_zombie_attb13, G->VR_ATT_DAGGER_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait(self, G->ad_zombie_attb13, G->VR_ATT_DAGGER_) != 0.0f;
 	if (t0)
 	{
 		return;
 	}
 	// ad_ai_face();
-	qc::ad_ai_face(game::self ());
+	qc::ad_ai_face(self);
 	// ad_ZombieThrowFlesh('6 -6 26');};
-	qc::ad_ZombieThrowFlesh(game::self (), glm::vec3(6.0f, -6.0f, 26.0f));
+	qc::ad_ZombieThrowFlesh(self, glm::vec3(6.0f, -6.0f, 26.0f));
 }
 
 // ad/ad_mon_zombie.qc:192
@@ -1136,83 +1136,83 @@ void ad_zombie_attb14 ()
 }
 
 // ad/ad_mon_zombie.qc:195
-void ad_zombie_attc1 ()
+void ad_zombie_attc1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_attc1);
 	// void() ad_zombie_attc1  =[ $attc1,  ad_zombie_attc2 ] {ad_ai_face();};
 	QCPP_STATE(79.0f, G->ad_zombie_attc2);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_zombie.qc:196
-void ad_zombie_attc2 ()
+void ad_zombie_attc2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_attc2);
 	// void() ad_zombie_attc2  =[ $attc2,  ad_zombie_attc3 ] {ad_ai_face();};
 	QCPP_STATE(80.0f, G->ad_zombie_attc3);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_zombie.qc:197
-void ad_zombie_attc3 ()
+void ad_zombie_attc3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_attc3);
 	// void() ad_zombie_attc3  =[ $attc3,  ad_zombie_attc4 ] {ad_ai_face();};
 	QCPP_STATE(81.0f, G->ad_zombie_attc4);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_zombie.qc:198
-void ad_zombie_attc4 ()
+void ad_zombie_attc4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_attc4);
 	// void() ad_zombie_attc4  =[ $attc4,  ad_zombie_attc5 ] {ad_ai_face();};
 	QCPP_STATE(82.0f, G->ad_zombie_attc5);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_zombie.qc:199
-void ad_zombie_attc5 ()
+void ad_zombie_attc5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_attc5);
 	// void() ad_zombie_attc5  =[ $attc5,  ad_zombie_attc6 ] {ad_ai_face();};
 	QCPP_STATE(83.0f, G->ad_zombie_attc6);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_zombie.qc:200
-void ad_zombie_attc6 ()
+void ad_zombie_attc6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_attc6);
 	// void() ad_zombie_attc6  =[ $attc6,  ad_zombie_attc7 ] {ad_ai_face();};
 	QCPP_STATE(84.0f, G->ad_zombie_attc7);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_zombie.qc:201
-void ad_zombie_attc7 ()
+void ad_zombie_attc7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_attc7);
 	// void() ad_zombie_attc7  =[ $attc7,  ad_zombie_attc8 ] {ad_ai_face();};
 	QCPP_STATE(85.0f, G->ad_zombie_attc8);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_zombie.qc:202
-void ad_zombie_attc8 ()
+void ad_zombie_attc8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_attc8);
 	// void() ad_zombie_attc8  =[ $attc8,  ad_zombie_attc9 ] {ad_ai_face();};
 	QCPP_STATE(86.0f, G->ad_zombie_attc9);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_zombie.qc:203
@@ -1240,7 +1240,7 @@ void ad_zombie_attc10 (Ent self)
 }
 
 // ad/ad_mon_zombie.qc:207
-void ad_zombie_attc11 ()
+void ad_zombie_attc11 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_attc11);
@@ -1248,15 +1248,15 @@ void ad_zombie_attc11 ()
 	// void() ad_zombie_attc11 =[ $attc11, ad_zombie_attc12 ] {
 	QCPP_STATE(89.0f, G->ad_zombie_attc12);
 	// if (VR_AimCone_Wait(ad_zombie_attc11, VR_AIM_WIDE)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait(game::self (), G->ad_zombie_attc11, G->VR_ATT_DAGGER_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait(self, G->ad_zombie_attc11, G->VR_ATT_DAGGER_) != 0.0f;
 	if (t0)
 	{
 		return;
 	}
 	// ad_ai_face();
-	qc::ad_ai_face(game::self ());
+	qc::ad_ai_face(self);
 	// ad_ZombieThrowFlesh('18 13 24');};
-	qc::ad_ZombieThrowFlesh(game::self (), glm::vec3(18.0f, 13.0f, 24.0f));
+	qc::ad_ZombieThrowFlesh(self, glm::vec3(18.0f, 13.0f, 24.0f));
 }
 
 // ad/ad_mon_zombie.qc:211
@@ -1289,50 +1289,50 @@ void ad_zombie_missile (Ent self)
 	// if (self.ad_meleeattack == 1) ad_zombie_atta1 ();
 	if (self->ad_meleeattack == 1.0f)
 	{
-		qc::ad_zombie_atta1();
+		qc::ad_zombie_atta1(game::self ());
 		// };
 		return;
 	}
 	// else if (self.ad_meleeattack == 2) ad_zombie_attb1 ();
 	if (self->ad_meleeattack == 2.0f)
 	{
-		qc::ad_zombie_attb1();
+		qc::ad_zombie_attb1(game::self ());
 		// };
 		return;
 	}
 	// else ad_zombie_attc1 ();
-	qc::ad_zombie_attc1();
+	qc::ad_zombie_attc1(game::self ());
 	// };
 }
 
 // ad/ad_mon_zombie.qc:231
-void ad_zombie_paina1 ()
+void ad_zombie_paina1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_paina1);
 	// void() ad_zombie_paina1 =[ $paina1, ad_zombie_paina2 ] {ad_zombie_sound(4);};
 	QCPP_STATE(91.0f, G->ad_zombie_paina2);
-	qc::ad_zombie_sound (game::self (), 4.0f);
+	qc::ad_zombie_sound (self, 4.0f);
 }
 
 // ad/ad_mon_zombie.qc:232
-void ad_zombie_paina2 ()
+void ad_zombie_paina2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_paina2);
 	// void() ad_zombie_paina2 =[ $paina2, ad_zombie_paina3 ] {ad_ai_painforward(3);};
 	QCPP_STATE(92.0f, G->ad_zombie_paina3);
-	qc::ad_ai_painforward (game::self (), 3.0f);
+	qc::ad_ai_painforward (self, 3.0f);
 }
 
 // ad/ad_mon_zombie.qc:233
-void ad_zombie_paina3 ()
+void ad_zombie_paina3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_paina3);
 	// void() ad_zombie_paina3 =[ $paina3, ad_zombie_paina4 ] {ad_ai_painforward(1);};
 	QCPP_STATE(93.0f, G->ad_zombie_paina4);
-	qc::ad_ai_painforward (game::self (), 1.0f);
+	qc::ad_ai_painforward (self, 1.0f);
 }
 
 // ad/ad_mon_zombie.qc:234
@@ -1342,7 +1342,7 @@ void ad_zombie_paina4 ()
 	const FnFrame frame (fnum::ad_zombie_paina4);
 	// void() ad_zombie_paina4 =[ $paina4, ad_zombie_paina5 ] {ad_ai_pain(1);};
 	QCPP_STATE(94.0f, G->ad_zombie_paina5);
-	qc::ad_ai_pain (1.0f);
+	qc::ad_ai_pain (game::self (), 1.0f);
 }
 
 // ad/ad_mon_zombie.qc:235
@@ -1352,7 +1352,7 @@ void ad_zombie_paina5 ()
 	const FnFrame frame (fnum::ad_zombie_paina5);
 	// void() ad_zombie_paina5 =[ $paina5, ad_zombie_paina6 ] {ad_ai_pain(3);};
 	QCPP_STATE(95.0f, G->ad_zombie_paina6);
-	qc::ad_ai_pain (3.0f);
+	qc::ad_ai_pain (game::self (), 3.0f);
 }
 
 // ad/ad_mon_zombie.qc:236
@@ -1362,7 +1362,7 @@ void ad_zombie_paina6 ()
 	const FnFrame frame (fnum::ad_zombie_paina6);
 	// void() ad_zombie_paina6 =[ $paina6, ad_zombie_paina7 ] {ad_ai_pain(1);};
 	QCPP_STATE(96.0f, G->ad_zombie_paina7);
-	qc::ad_ai_pain (1.0f);
+	qc::ad_ai_pain (game::self (), 1.0f);
 }
 
 // ad/ad_mon_zombie.qc:237
@@ -1420,13 +1420,13 @@ void ad_zombie_paina12 ()
 }
 
 // ad/ad_mon_zombie.qc:245
-void ad_zombie_painc1 ()
+void ad_zombie_painc1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_painc1);
 	// void() ad_zombie_painc1 =[ $painc1, ad_zombie_painc2 ] {ad_zombie_sound(4);};
 	QCPP_STATE(131.0f, G->ad_zombie_painc2);
-	qc::ad_zombie_sound (game::self (), 4.0f);
+	qc::ad_zombie_sound (self, 4.0f);
 }
 
 // ad/ad_mon_zombie.qc:246
@@ -1445,7 +1445,7 @@ void ad_zombie_painc3 ()
 	const FnFrame frame (fnum::ad_zombie_painc3);
 	// void() ad_zombie_painc3 =[ $painc3, ad_zombie_painc4 ] {ad_ai_pain(3);};
 	QCPP_STATE(133.0f, G->ad_zombie_painc4);
-	qc::ad_ai_pain (3.0f);
+	qc::ad_ai_pain (game::self (), 3.0f);
 }
 
 // ad/ad_mon_zombie.qc:248
@@ -1455,7 +1455,7 @@ void ad_zombie_painc4 ()
 	const FnFrame frame (fnum::ad_zombie_painc4);
 	// void() ad_zombie_painc4 =[ $painc4, ad_zombie_painc5 ] {ad_ai_pain(1);};
 	QCPP_STATE(134.0f, G->ad_zombie_painc5);
-	qc::ad_ai_pain (1.0f);
+	qc::ad_ai_pain (game::self (), 1.0f);
 }
 
 // ad/ad_mon_zombie.qc:249
@@ -1513,23 +1513,23 @@ void ad_zombie_painc10 ()
 }
 
 // ad/ad_mon_zombie.qc:255
-void ad_zombie_painc11 ()
+void ad_zombie_painc11 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_painc11);
 	// void() ad_zombie_painc11 =[ $painc11, ad_zombie_painc12 ] {ad_ai_painforward(1);};
 	QCPP_STATE(141.0f, G->ad_zombie_painc12);
-	qc::ad_ai_painforward (game::self (), 1.0f);
+	qc::ad_ai_painforward (self, 1.0f);
 }
 
 // ad/ad_mon_zombie.qc:256
-void ad_zombie_painc12 ()
+void ad_zombie_painc12 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_painc12);
 	// void() ad_zombie_painc12 =[ $painc12, ad_zombie_painc13 ] {ad_ai_painforward(1);};
 	QCPP_STATE(142.0f, G->ad_zombie_painc13);
-	qc::ad_ai_painforward (game::self (), 1.0f);
+	qc::ad_ai_painforward (self, 1.0f);
 }
 
 // ad/ad_mon_zombie.qc:257
@@ -1587,13 +1587,13 @@ void ad_zombie_painc18 ()
 }
 
 // ad/ad_mon_zombie.qc:265
-void ad_zombie_paind1 ()
+void ad_zombie_paind1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_paind1);
 	// void() ad_zombie_paind1 =[ $paind1, ad_zombie_paind2 ] {ad_zombie_sound(4);};
 	QCPP_STATE(149.0f, G->ad_zombie_paind2);
-	qc::ad_zombie_sound (game::self (), 4.0f);
+	qc::ad_zombie_sound (self, 4.0f);
 }
 
 // ad/ad_mon_zombie.qc:266
@@ -1666,7 +1666,7 @@ void ad_zombie_paind9 ()
 	const FnFrame frame (fnum::ad_zombie_paind9);
 	// void() ad_zombie_paind9 =[ $paind9, ad_zombie_paind10 ] {ad_ai_pain(1);};
 	QCPP_STATE(157.0f, G->ad_zombie_paind10);
-	qc::ad_ai_pain (1.0f);
+	qc::ad_ai_pain (game::self (), 1.0f);
 }
 
 // ad/ad_mon_zombie.qc:274
@@ -1722,7 +1722,7 @@ void ad_zombie_painb2 ()
 	const FnFrame frame (fnum::ad_zombie_painb2);
 	// void() ad_zombie_painb2 =[ $painb2, ad_zombie_painb3 ] {ad_ai_pain(2);};
 	QCPP_STATE(104.0f, G->ad_zombie_painb3);
-	qc::ad_ai_pain (2.0f);
+	qc::ad_ai_pain (game::self (), 2.0f);
 }
 
 // ad/ad_mon_zombie.qc:284
@@ -1732,7 +1732,7 @@ void ad_zombie_painb3 ()
 	const FnFrame frame (fnum::ad_zombie_painb3);
 	// void() ad_zombie_painb3 =[ $painb3, ad_zombie_painb4 ] {ad_ai_pain(8);};
 	QCPP_STATE(105.0f, G->ad_zombie_painb4);
-	qc::ad_ai_pain (8.0f);
+	qc::ad_ai_pain (game::self (), 8.0f);
 }
 
 // ad/ad_mon_zombie.qc:285
@@ -1742,7 +1742,7 @@ void ad_zombie_painb4 ()
 	const FnFrame frame (fnum::ad_zombie_painb4);
 	// void() ad_zombie_painb4 =[ $painb4, ad_zombie_painb5 ] {ad_ai_pain(6);};
 	QCPP_STATE(106.0f, G->ad_zombie_painb5);
-	qc::ad_ai_pain (6.0f);
+	qc::ad_ai_pain (game::self (), 6.0f);
 }
 
 // ad/ad_mon_zombie.qc:286
@@ -1752,7 +1752,7 @@ void ad_zombie_painb5 ()
 	const FnFrame frame (fnum::ad_zombie_painb5);
 	// void() ad_zombie_painb5 =[ $painb5, ad_zombie_painb6 ] {ad_ai_pain(2);};
 	QCPP_STATE(107.0f, G->ad_zombie_painb6);
-	qc::ad_ai_pain (2.0f);
+	qc::ad_ai_pain (game::self (), 2.0f);
 }
 
 // ad/ad_mon_zombie.qc:287
@@ -1765,13 +1765,13 @@ void ad_zombie_painb6 ()
 }
 
 // ad/ad_mon_zombie.qc:288
-void ad_zombie_painb7 ()
+void ad_zombie_painb7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_painb7);
 	// void() ad_zombie_painb7 =[ $painb7, ad_zombie_painb8 ] {ad_zombie_sound(5);};
 	QCPP_STATE(109.0f, G->ad_zombie_painb8);
-	qc::ad_zombie_sound (game::self (), 5.0f);
+	qc::ad_zombie_sound (self, 5.0f);
 }
 
 // ad/ad_mon_zombie.qc:289
@@ -1785,14 +1785,14 @@ void ad_zombie_painb8 (Ent self)
 }
 
 // ad/ad_mon_zombie.qc:290
-void ad_zombie_painb9 ()
+void ad_zombie_painb9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_painb9);
 	// void() ad_zombie_painb9 =[ $painb9, ad_zombie_painb9 ] {
 	QCPP_STATE(111.0f, G->ad_zombie_painb9);
 	// ad_zombie_onground(ad_MONAI_ZOMBIEUPB);};
-	qc::ad_zombie_onground (game::self (), G->VR_ATT_DAGGER_);
+	qc::ad_zombie_onground (self, G->VR_ATT_DAGGER_);
 }
 
 // ad/ad_mon_zombie.qc:294
@@ -1931,14 +1931,14 @@ void ad_zombie_painb24 ()
 }
 
 // ad/ad_mon_zombie.qc:309
-void ad_zombie_painb25 ()
+void ad_zombie_painb25 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_painb25);
 	// void() ad_zombie_painb25 =[ $painb25, ad_zombie_painb26 ] {ad_monster_footstep(ad_FALSE); ad_ai_painforward(1);};
 	QCPP_STATE(127.0f, G->ad_zombie_painb26);
-	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
-	qc::ad_ai_painforward (game::self (), 1.0f);
+	qc::ad_monster_footstep (self, G->cVR_OffHand);
+	qc::ad_ai_painforward (self, 1.0f);
 }
 
 // ad/ad_mon_zombie.qc:310
@@ -1994,7 +1994,7 @@ void ad_zombie_paine2 ()
 	const FnFrame frame (fnum::ad_zombie_paine2);
 	// void() ad_zombie_paine2 =[ $paine2, ad_zombie_paine3 ] {ad_ai_pain(8);};
 	QCPP_STATE(163.0f, G->ad_zombie_paine3);
-	qc::ad_ai_pain (8.0f);
+	qc::ad_ai_pain (game::self (), 8.0f);
 }
 
 // ad/ad_mon_zombie.qc:323
@@ -2004,7 +2004,7 @@ void ad_zombie_paine3 ()
 	const FnFrame frame (fnum::ad_zombie_paine3);
 	// void() ad_zombie_paine3 =[ $paine3, ad_zombie_paine4 ] {ad_ai_pain(5);};
 	QCPP_STATE(164.0f, G->ad_zombie_paine4);
-	qc::ad_ai_pain (5.0f);
+	qc::ad_ai_pain (game::self (), 5.0f);
 }
 
 // ad/ad_mon_zombie.qc:324
@@ -2014,7 +2014,7 @@ void ad_zombie_paine4 ()
 	const FnFrame frame (fnum::ad_zombie_paine4);
 	// void() ad_zombie_paine4 =[ $paine4, ad_zombie_paine5 ] {ad_ai_pain(3);};
 	QCPP_STATE(165.0f, G->ad_zombie_paine5);
-	qc::ad_ai_pain (3.0f);
+	qc::ad_ai_pain (game::self (), 3.0f);
 }
 
 // ad/ad_mon_zombie.qc:325
@@ -2024,7 +2024,7 @@ void ad_zombie_paine5 ()
 	const FnFrame frame (fnum::ad_zombie_paine5);
 	// void() ad_zombie_paine5 =[ $paine5, ad_zombie_paine6 ] {ad_ai_pain(1);};
 	QCPP_STATE(166.0f, G->ad_zombie_paine6);
-	qc::ad_ai_pain (1.0f);
+	qc::ad_ai_pain (game::self (), 1.0f);
 }
 
 // ad/ad_mon_zombie.qc:326
@@ -2034,7 +2034,7 @@ void ad_zombie_paine6 ()
 	const FnFrame frame (fnum::ad_zombie_paine6);
 	// void() ad_zombie_paine6 =[ $paine6, ad_zombie_paine7 ] {ad_ai_pain(2);};
 	QCPP_STATE(167.0f, G->ad_zombie_paine7);
-	qc::ad_ai_pain (2.0f);
+	qc::ad_ai_pain (game::self (), 2.0f);
 }
 
 // ad/ad_mon_zombie.qc:327
@@ -2044,7 +2044,7 @@ void ad_zombie_paine7 ()
 	const FnFrame frame (fnum::ad_zombie_paine7);
 	// void() ad_zombie_paine7 =[ $paine7, ad_zombie_paine8 ] {ad_ai_pain(1);};
 	QCPP_STATE(168.0f, G->ad_zombie_paine8);
-	qc::ad_ai_pain (1.0f);
+	qc::ad_ai_pain (game::self (), 1.0f);
 }
 
 // ad/ad_mon_zombie.qc:328
@@ -2054,7 +2054,7 @@ void ad_zombie_paine8 ()
 	const FnFrame frame (fnum::ad_zombie_paine8);
 	// void() ad_zombie_paine8 =[ $paine8, ad_zombie_paine9 ] {ad_ai_pain(1);};
 	QCPP_STATE(169.0f, G->ad_zombie_paine9);
-	qc::ad_ai_pain (1.0f);
+	qc::ad_ai_pain (game::self (), 1.0f);
 }
 
 // ad/ad_mon_zombie.qc:329
@@ -2064,17 +2064,17 @@ void ad_zombie_paine9 ()
 	const FnFrame frame (fnum::ad_zombie_paine9);
 	// void() ad_zombie_paine9 =[ $paine9, ad_zombie_paine10 ] {ad_ai_pain(2);};
 	QCPP_STATE(170.0f, G->ad_zombie_paine10);
-	qc::ad_ai_pain (2.0f);
+	qc::ad_ai_pain (game::self (), 2.0f);
 }
 
 // ad/ad_mon_zombie.qc:330
-void ad_zombie_paine10 ()
+void ad_zombie_paine10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_paine10);
 	// void() ad_zombie_paine10 =[ $paine10, ad_zombie_paine11 ] {ad_zombie_sound(5);};
 	QCPP_STATE(171.0f, G->ad_zombie_paine11);
-	qc::ad_zombie_sound (game::self (), 5.0f);
+	qc::ad_zombie_sound (self, 5.0f);
 }
 
 // ad/ad_mon_zombie.qc:331
@@ -2088,14 +2088,14 @@ void ad_zombie_paine11 (Ent self)
 }
 
 // ad/ad_mon_zombie.qc:332
-void ad_zombie_paine12 ()
+void ad_zombie_paine12 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_paine12);
 	// void() ad_zombie_paine12 =[ $paine12, ad_zombie_paine12 ] {
 	QCPP_STATE(173.0f, G->ad_zombie_paine12);
 	// ad_zombie_onground(ad_MONAI_ZOMBIEUPE);};
-	qc::ad_zombie_onground (game::self (), G->FL_CLIENT_);
+	qc::ad_zombie_onground (self, G->FL_CLIENT_);
 }
 
 // ad/ad_mon_zombie.qc:336
@@ -2198,43 +2198,43 @@ void ad_zombie_paine23 ()
 }
 
 // ad/ad_mon_zombie.qc:347
-void ad_zombie_paine24 ()
+void ad_zombie_paine24 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_paine24);
 	// void() ad_zombie_paine24 =[ $paine24, ad_zombie_paine25 ] {ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(185.0f, G->ad_zombie_paine25);
-	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
+	qc::ad_monster_footstep (self, G->cVR_OffHand);
 }
 
 // ad/ad_mon_zombie.qc:348
-void ad_zombie_paine25 ()
+void ad_zombie_paine25 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_paine25);
 	// void() ad_zombie_paine25 =[ $paine25, ad_zombie_paine26 ] {ad_ai_painforward(5);};
 	QCPP_STATE(186.0f, G->ad_zombie_paine26);
-	qc::ad_ai_painforward (game::self (), 5.0f);
+	qc::ad_ai_painforward (self, 5.0f);
 }
 
 // ad/ad_mon_zombie.qc:349
-void ad_zombie_paine26 ()
+void ad_zombie_paine26 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_paine26);
 	// void() ad_zombie_paine26 =[ $paine26, ad_zombie_paine27 ] {ad_ai_painforward(3);};
 	QCPP_STATE(187.0f, G->ad_zombie_paine27);
-	qc::ad_ai_painforward (game::self (), 3.0f);
+	qc::ad_ai_painforward (self, 3.0f);
 }
 
 // ad/ad_mon_zombie.qc:350
-void ad_zombie_paine27 ()
+void ad_zombie_paine27 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_paine27);
 	// void() ad_zombie_paine27 =[ $paine27, ad_zombie_paine28 ] {ad_ai_painforward(1);};
 	QCPP_STATE(188.0f, G->ad_zombie_paine28);
-	qc::ad_ai_painforward (game::self (), 1.0f);
+	qc::ad_ai_painforward (self, 1.0f);
 }
 
 // ad/ad_mon_zombie.qc:351
@@ -2244,7 +2244,7 @@ void ad_zombie_paine28 ()
 	const FnFrame frame (fnum::ad_zombie_paine28);
 	// void() ad_zombie_paine28 =[ $paine28, ad_zombie_paine29 ] {ad_ai_pain(1);};
 	QCPP_STATE(189.0f, G->ad_zombie_paine29);
-	qc::ad_ai_pain (1.0f);
+	qc::ad_ai_pain (game::self (), 1.0f);
 }
 
 // ad/ad_mon_zombie.qc:352
@@ -2354,7 +2354,7 @@ void ad_zombie_pain (Ent, Ent ad_attacker, float ad_take)
 	// if (self.lip < 0.25) ad_zombie_paina1 ();  // 12 frames (bent over, short)
 	if (self->lip < 0.25f)
 	{
-		qc::ad_zombie_paina1();
+		qc::ad_zombie_paina1(self);
 		// };
 		return;
 	}
@@ -2368,12 +2368,12 @@ void ad_zombie_pain (Ent, Ent ad_attacker, float ad_take)
 	// else if (self.lip < 0.75) ad_zombie_painc1 (); // 18 frames (bent over, long)
 	if (self->lip < 0.75f)
 	{
-		qc::ad_zombie_painc1();
+		qc::ad_zombie_painc1(self);
 		// };
 		return;
 	}
 	// else ad_zombie_paind1 ();      // 13 frames (slight hit)
-	qc::ad_zombie_paind1();
+	qc::ad_zombie_paind1(self);
 	// };
 }
 
@@ -2666,13 +2666,13 @@ void ad_zombie_die ()
 }
 
 // ad/ad_mon_zombie.qc:568
-void ad_zombie_cruc1 ()
+void ad_zombie_cruc1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_cruc1);
 	// void() ad_zombie_cruc1 = [$cruc_1,ad_zombie_cruc2] {ad_zombie_sound(1);};
 	QCPP_STATE(192.0f, G->ad_zombie_cruc2);
-	qc::ad_zombie_sound (game::self (), 1.0f);
+	qc::ad_zombie_sound (self, 1.0f);
 }
 
 // ad/ad_mon_zombie.qc:569
@@ -2810,7 +2810,7 @@ void ad_zombie_cruc_spawn (Ent self)
 	// self.ad_pain_timeout = 1;    // Default
 	self.set (&qfields::ad_pain_timeout, 1.0f);
 	// ad_zombie_cruc1 ();     // Time to do some moaning
-	qc::ad_zombie_cruc1();
+	qc::ad_zombie_cruc1(game::self ());
 	// };
 }
 
@@ -3423,55 +3423,55 @@ void ad_ZombieThrowFlesh ()
 void ad_zombie_atta1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_zombie_atta1 ();
+	qc::ad_zombie_atta1 (game::self ());
 	QCPP_DONEG();
 }
 void ad_zombie_atta2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_zombie_atta2 ();
+	qc::ad_zombie_atta2 (game::self ());
 	QCPP_DONEG();
 }
 void ad_zombie_atta3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_zombie_atta3 ();
+	qc::ad_zombie_atta3 (game::self ());
 	QCPP_DONEG();
 }
 void ad_zombie_atta4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_zombie_atta4 ();
+	qc::ad_zombie_atta4 (game::self ());
 	QCPP_DONEG();
 }
 void ad_zombie_atta5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_zombie_atta5 ();
+	qc::ad_zombie_atta5 (game::self ());
 	QCPP_DONEG();
 }
 void ad_zombie_atta6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_zombie_atta6 ();
+	qc::ad_zombie_atta6 (game::self ());
 	QCPP_DONEG();
 }
 void ad_zombie_atta7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_zombie_atta7 ();
+	qc::ad_zombie_atta7 (game::self ());
 	QCPP_DONEG();
 }
 void ad_zombie_atta8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_zombie_atta8 ();
+	qc::ad_zombie_atta8 (game::self ());
 	QCPP_DONEG();
 }
 void ad_zombie_atta9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_zombie_atta9 ();
+	qc::ad_zombie_atta9 (game::self ());
 	QCPP_DONEG();
 }
 void ad_zombie_atta10 ()
@@ -3489,7 +3489,7 @@ void ad_zombie_atta11 ()
 void ad_zombie_atta12 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_zombie_atta12 ();
+	qc::ad_zombie_atta12 (game::self ());
 	QCPP_DONEG();
 }
 void ad_zombie_atta13 ()
@@ -3501,61 +3501,61 @@ void ad_zombie_atta13 ()
 void ad_zombie_attb1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_zombie_attb1 ();
+	qc::ad_zombie_attb1 (game::self ());
 	QCPP_DONEG();
 }
 void ad_zombie_attb2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_zombie_attb2 ();
+	qc::ad_zombie_attb2 (game::self ());
 	QCPP_DONEG();
 }
 void ad_zombie_attb3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_zombie_attb3 ();
+	qc::ad_zombie_attb3 (game::self ());
 	QCPP_DONEG();
 }
 void ad_zombie_attb4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_zombie_attb4 ();
+	qc::ad_zombie_attb4 (game::self ());
 	QCPP_DONEG();
 }
 void ad_zombie_attb5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_zombie_attb5 ();
+	qc::ad_zombie_attb5 (game::self ());
 	QCPP_DONEG();
 }
 void ad_zombie_attb6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_zombie_attb6 ();
+	qc::ad_zombie_attb6 (game::self ());
 	QCPP_DONEG();
 }
 void ad_zombie_attb7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_zombie_attb7 ();
+	qc::ad_zombie_attb7 (game::self ());
 	QCPP_DONEG();
 }
 void ad_zombie_attb8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_zombie_attb8 ();
+	qc::ad_zombie_attb8 (game::self ());
 	QCPP_DONEG();
 }
 void ad_zombie_attb9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_zombie_attb9 ();
+	qc::ad_zombie_attb9 (game::self ());
 	QCPP_DONEG();
 }
 void ad_zombie_attb10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_zombie_attb10 ();
+	qc::ad_zombie_attb10 (game::self ());
 	QCPP_DONEG();
 }
 void ad_zombie_attb11 ()
@@ -3573,7 +3573,7 @@ void ad_zombie_attb12 ()
 void ad_zombie_attb13 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_zombie_attb13 ();
+	qc::ad_zombie_attb13 (game::self ());
 	QCPP_DONEG();
 }
 void ad_zombie_attb14 ()
@@ -3585,49 +3585,49 @@ void ad_zombie_attb14 ()
 void ad_zombie_attc1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_zombie_attc1 ();
+	qc::ad_zombie_attc1 (game::self ());
 	QCPP_DONEG();
 }
 void ad_zombie_attc2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_zombie_attc2 ();
+	qc::ad_zombie_attc2 (game::self ());
 	QCPP_DONEG();
 }
 void ad_zombie_attc3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_zombie_attc3 ();
+	qc::ad_zombie_attc3 (game::self ());
 	QCPP_DONEG();
 }
 void ad_zombie_attc4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_zombie_attc4 ();
+	qc::ad_zombie_attc4 (game::self ());
 	QCPP_DONEG();
 }
 void ad_zombie_attc5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_zombie_attc5 ();
+	qc::ad_zombie_attc5 (game::self ());
 	QCPP_DONEG();
 }
 void ad_zombie_attc6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_zombie_attc6 ();
+	qc::ad_zombie_attc6 (game::self ());
 	QCPP_DONEG();
 }
 void ad_zombie_attc7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_zombie_attc7 ();
+	qc::ad_zombie_attc7 (game::self ());
 	QCPP_DONEG();
 }
 void ad_zombie_attc8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_zombie_attc8 ();
+	qc::ad_zombie_attc8 (game::self ());
 	QCPP_DONEG();
 }
 void ad_zombie_attc9 ()
@@ -3645,7 +3645,7 @@ void ad_zombie_attc10 ()
 void ad_zombie_attc11 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_zombie_attc11 ();
+	qc::ad_zombie_attc11 (game::self ());
 	QCPP_DONEG();
 }
 void ad_zombie_attc12 ()
@@ -3663,19 +3663,19 @@ void ad_zombie_missile ()
 void ad_zombie_paina1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_zombie_paina1 ();
+	qc::ad_zombie_paina1 (game::self ());
 	QCPP_DONEG();
 }
 void ad_zombie_paina2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_zombie_paina2 ();
+	qc::ad_zombie_paina2 (game::self ());
 	QCPP_DONEG();
 }
 void ad_zombie_paina3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_zombie_paina3 ();
+	qc::ad_zombie_paina3 (game::self ());
 	QCPP_DONEG();
 }
 void ad_zombie_paina4 ()
@@ -3735,7 +3735,7 @@ void ad_zombie_paina12 ()
 void ad_zombie_painc1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_zombie_painc1 ();
+	qc::ad_zombie_painc1 (game::self ());
 	QCPP_DONEG();
 }
 void ad_zombie_painc2 ()
@@ -3795,13 +3795,13 @@ void ad_zombie_painc10 ()
 void ad_zombie_painc11 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_zombie_painc11 ();
+	qc::ad_zombie_painc11 (game::self ());
 	QCPP_DONEG();
 }
 void ad_zombie_painc12 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_zombie_painc12 ();
+	qc::ad_zombie_painc12 (game::self ());
 	QCPP_DONEG();
 }
 void ad_zombie_painc13 ()
@@ -3843,7 +3843,7 @@ void ad_zombie_painc18 ()
 void ad_zombie_paind1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_zombie_paind1 ();
+	qc::ad_zombie_paind1 (game::self ());
 	QCPP_DONEG();
 }
 void ad_zombie_paind2 ()
@@ -3957,7 +3957,7 @@ void ad_zombie_painb6 ()
 void ad_zombie_painb7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_zombie_painb7 ();
+	qc::ad_zombie_painb7 (game::self ());
 	QCPP_DONEG();
 }
 void ad_zombie_painb8 ()
@@ -3969,7 +3969,7 @@ void ad_zombie_painb8 ()
 void ad_zombie_painb9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_zombie_painb9 ();
+	qc::ad_zombie_painb9 (game::self ());
 	QCPP_DONEG();
 }
 void ad_zombie_painb10 ()
@@ -4065,7 +4065,7 @@ void ad_zombie_painb24 ()
 void ad_zombie_painb25 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_zombie_painb25 ();
+	qc::ad_zombie_painb25 (game::self ());
 	QCPP_DONEG();
 }
 void ad_zombie_painb26 ()
@@ -4143,7 +4143,7 @@ void ad_zombie_paine9 ()
 void ad_zombie_paine10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_zombie_paine10 ();
+	qc::ad_zombie_paine10 (game::self ());
 	QCPP_DONEG();
 }
 void ad_zombie_paine11 ()
@@ -4155,7 +4155,7 @@ void ad_zombie_paine11 ()
 void ad_zombie_paine12 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_zombie_paine12 ();
+	qc::ad_zombie_paine12 (game::self ());
 	QCPP_DONEG();
 }
 void ad_zombie_paine13 ()
@@ -4227,25 +4227,25 @@ void ad_zombie_paine23 ()
 void ad_zombie_paine24 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_zombie_paine24 ();
+	qc::ad_zombie_paine24 (game::self ());
 	QCPP_DONEG();
 }
 void ad_zombie_paine25 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_zombie_paine25 ();
+	qc::ad_zombie_paine25 (game::self ());
 	QCPP_DONEG();
 }
 void ad_zombie_paine26 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_zombie_paine26 ();
+	qc::ad_zombie_paine26 (game::self ());
 	QCPP_DONEG();
 }
 void ad_zombie_paine27 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_zombie_paine27 ();
+	qc::ad_zombie_paine27 (game::self ());
 	QCPP_DONEG();
 }
 void ad_zombie_paine28 ()
@@ -4299,7 +4299,7 @@ void ad_zombie_die ()
 void ad_zombie_cruc1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_zombie_cruc1 ();
+	qc::ad_zombie_cruc1 (game::self ());
 	QCPP_DONEG();
 }
 void ad_zombie_cruc2 ()

@@ -869,7 +869,7 @@ void mummyFireGrenade (Ent self, glm::vec3 st)
 	// missile.velocity_z = 200;
 	QSETF(missile, fld::velocity_z, 386314, 200.0f);
 	// missile.velocity = VR_AimCone_Bend(missile.velocity, VR_AIM_WIDE); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
-	Ent (missile).set (&qfields::velocity, qc::VR_AimCone_Bend(E(missile)->velocity, G->VR_ATT_DAGGER_));
+	Ent (missile).set (&qfields::velocity, qc::VR_AimCone_Bend(game::self (), E(missile)->velocity, G->VR_ATT_DAGGER_));
 	// missile.avelocity = '3000 1000 2000';
 	Ent (missile).set (&qfields::avelocity, glm::vec3(3000.0f, 1000.0f, 2000.0f));
 	// missile.touch = mummyGrenadeTouch;
@@ -888,399 +888,399 @@ void mummyFireGrenade (Ent self, glm::vec3 st)
 }
 
 // rogue_mummy.qc:199
-void mummy_atta1 ()
+void mummy_atta1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_atta1);
 	// void() mummy_atta1     =[  $atta1,     mummy_atta2    ] {ai_face();};
 	QCPP_STATE(52.0f, G->mummy_atta2);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // rogue_mummy.qc:200
-void mummy_atta2 ()
+void mummy_atta2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_atta2);
 	// void() mummy_atta2     =[  $atta2,     mummy_atta3    ] {ai_face();};
 	QCPP_STATE(53.0f, G->mummy_atta3);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // rogue_mummy.qc:201
-void mummy_atta3 ()
+void mummy_atta3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_atta3);
 	// void() mummy_atta3     =[  $atta3,     mummy_atta4    ] {ai_face();};
 	QCPP_STATE(54.0f, G->mummy_atta4);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // rogue_mummy.qc:202
-void mummy_atta4 ()
+void mummy_atta4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_atta4);
 	// void() mummy_atta4     =[  $atta4,     mummy_atta5    ] {ai_face();};
 	QCPP_STATE(55.0f, G->mummy_atta5);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // rogue_mummy.qc:203
-void mummy_atta5 ()
+void mummy_atta5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_atta5);
 	// void() mummy_atta5     =[  $atta5,     mummy_atta6    ] {ai_face();};
 	QCPP_STATE(56.0f, G->mummy_atta6);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // rogue_mummy.qc:204
-void mummy_atta6 ()
+void mummy_atta6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_atta6);
 	// void() mummy_atta6     =[  $atta6,     mummy_atta7    ] {ai_face();};
 	QCPP_STATE(57.0f, G->mummy_atta7);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // rogue_mummy.qc:205
-void mummy_atta7 ()
+void mummy_atta7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_atta7);
 	// void() mummy_atta7     =[  $atta7,     mummy_atta8    ] {ai_face();};
 	QCPP_STATE(58.0f, G->mummy_atta8);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // rogue_mummy.qc:206
-void mummy_atta8 ()
+void mummy_atta8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_atta8);
 	// void() mummy_atta8     =[  $atta8,     mummy_atta9    ] {ai_face();};
 	QCPP_STATE(59.0f, G->mummy_atta9);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // rogue_mummy.qc:207
-void mummy_atta9 ()
+void mummy_atta9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_atta9);
 	// void() mummy_atta9     =[  $atta9,     mummy_atta10   ] {ai_face();};
 	QCPP_STATE(60.0f, G->mummy_atta10);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // rogue_mummy.qc:208
-void mummy_atta10 ()
+void mummy_atta10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_atta10);
 	// void() mummy_atta10    =[  $atta10,    mummy_atta11   ] {ai_face();};
 	QCPP_STATE(61.0f, G->mummy_atta11);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // rogue_mummy.qc:209
-void mummy_atta11 ()
+void mummy_atta11 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_atta11);
 	// void() mummy_atta11    =[  $atta11,    mummy_atta12   ] {ai_face();};
 	QCPP_STATE(62.0f, G->mummy_atta12);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // rogue_mummy.qc:210
-void mummy_atta12 ()
+void mummy_atta12 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_atta12);
 	// void() mummy_atta12    =[  $atta12,    mummy_atta13   ] {ai_face();};
 	QCPP_STATE(63.0f, G->mummy_atta13);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // rogue_mummy.qc:211
-void mummy_atta13 ()
+void mummy_atta13 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_atta13);
 	// void() mummy_atta13    =[  $atta13,    mummy_run1 ]
 	QCPP_STATE(64.0f, G->mummy_run1);
 	// { ai_face(); mummyFireGrenade('-10 -22 30'); };
-	qc::ai_face (game::self ());
-	qc::mummyFireGrenade (game::self (), glm::vec3(-10.0f, -22.0f, 30.0f));
+	qc::ai_face (self);
+	qc::mummyFireGrenade (self, glm::vec3(-10.0f, -22.0f, 30.0f));
 }
 
 // rogue_mummy.qc:214
-void mummy_attb1 ()
+void mummy_attb1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_attb1);
 	// void() mummy_attb1     =[  $attb1,     mummy_attb2    ] {ai_face();};
 	QCPP_STATE(65.0f, G->mummy_attb2);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // rogue_mummy.qc:215
-void mummy_attb2 ()
+void mummy_attb2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_attb2);
 	// void() mummy_attb2     =[  $attb2,     mummy_attb3    ] {ai_face();};
 	QCPP_STATE(66.0f, G->mummy_attb3);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // rogue_mummy.qc:216
-void mummy_attb3 ()
+void mummy_attb3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_attb3);
 	// void() mummy_attb3     =[  $attb3,     mummy_attb4    ] {ai_face();};
 	QCPP_STATE(67.0f, G->mummy_attb4);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // rogue_mummy.qc:217
-void mummy_attb4 ()
+void mummy_attb4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_attb4);
 	// void() mummy_attb4     =[  $attb4,     mummy_attb5    ] {ai_face();};
 	QCPP_STATE(68.0f, G->mummy_attb5);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // rogue_mummy.qc:218
-void mummy_attb5 ()
+void mummy_attb5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_attb5);
 	// void() mummy_attb5     =[  $attb5,     mummy_attb6    ] {ai_face();};
 	QCPP_STATE(69.0f, G->mummy_attb6);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // rogue_mummy.qc:219
-void mummy_attb6 ()
+void mummy_attb6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_attb6);
 	// void() mummy_attb6     =[  $attb6,     mummy_attb7    ] {ai_face();};
 	QCPP_STATE(70.0f, G->mummy_attb7);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // rogue_mummy.qc:220
-void mummy_attb7 ()
+void mummy_attb7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_attb7);
 	// void() mummy_attb7     =[  $attb7,     mummy_attb8    ] {ai_face();};
 	QCPP_STATE(71.0f, G->mummy_attb8);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // rogue_mummy.qc:221
-void mummy_attb8 ()
+void mummy_attb8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_attb8);
 	// void() mummy_attb8     =[  $attb8,     mummy_attb9    ] {ai_face();};
 	QCPP_STATE(72.0f, G->mummy_attb9);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // rogue_mummy.qc:222
-void mummy_attb9 ()
+void mummy_attb9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_attb9);
 	// void() mummy_attb9     =[  $attb9,     mummy_attb10   ] {ai_face();};
 	QCPP_STATE(73.0f, G->mummy_attb10);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // rogue_mummy.qc:223
-void mummy_attb10 ()
+void mummy_attb10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_attb10);
 	// void() mummy_attb10    =[  $attb10,    mummy_attb11   ] {ai_face();};
 	QCPP_STATE(74.0f, G->mummy_attb11);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // rogue_mummy.qc:224
-void mummy_attb11 ()
+void mummy_attb11 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_attb11);
 	// void() mummy_attb11    =[  $attb11,    mummy_attb12   ] {ai_face();};
 	QCPP_STATE(75.0f, G->mummy_attb12);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // rogue_mummy.qc:225
-void mummy_attb12 ()
+void mummy_attb12 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_attb12);
 	// void() mummy_attb12    =[  $attb12,    mummy_attb13   ] {ai_face();};
 	QCPP_STATE(76.0f, G->mummy_attb13);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // rogue_mummy.qc:226
-void mummy_attb13 ()
+void mummy_attb13 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_attb13);
 	// void() mummy_attb13    =[  $attb13,    mummy_attb14   ] {ai_face();};
 	QCPP_STATE(77.0f, G->mummy_attb14);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // rogue_mummy.qc:227
-void mummy_attb14 ()
+void mummy_attb14 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_attb14);
 	// void() mummy_attb14    =[  $attb13,    mummy_run1 ]
 	QCPP_STATE(77.0f, G->mummy_run1);
 	// { ai_face(); mummyFireGrenade('-10 -24 29'); };
-	qc::ai_face (game::self ());
-	qc::mummyFireGrenade (game::self (), glm::vec3(-10.0f, -24.0f, 29.0f));
+	qc::ai_face (self);
+	qc::mummyFireGrenade (self, glm::vec3(-10.0f, -24.0f, 29.0f));
 }
 
 // rogue_mummy.qc:230
-void mummy_attc1 ()
+void mummy_attc1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_attc1);
 	// void() mummy_attc1     =[  $attc1,     mummy_attc2    ] {ai_face();};
 	QCPP_STATE(79.0f, G->mummy_attc2);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // rogue_mummy.qc:231
-void mummy_attc2 ()
+void mummy_attc2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_attc2);
 	// void() mummy_attc2     =[  $attc2,     mummy_attc3    ] {ai_face();};
 	QCPP_STATE(80.0f, G->mummy_attc3);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // rogue_mummy.qc:232
-void mummy_attc3 ()
+void mummy_attc3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_attc3);
 	// void() mummy_attc3     =[  $attc3,     mummy_attc4    ] {ai_face();};
 	QCPP_STATE(81.0f, G->mummy_attc4);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // rogue_mummy.qc:233
-void mummy_attc4 ()
+void mummy_attc4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_attc4);
 	// void() mummy_attc4     =[  $attc4,     mummy_attc5    ] {ai_face();};
 	QCPP_STATE(82.0f, G->mummy_attc5);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // rogue_mummy.qc:234
-void mummy_attc5 ()
+void mummy_attc5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_attc5);
 	// void() mummy_attc5     =[  $attc5,     mummy_attc6    ] {ai_face();};
 	QCPP_STATE(83.0f, G->mummy_attc6);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // rogue_mummy.qc:235
-void mummy_attc6 ()
+void mummy_attc6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_attc6);
 	// void() mummy_attc6     =[  $attc6,     mummy_attc7    ] {ai_face();};
 	QCPP_STATE(84.0f, G->mummy_attc7);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // rogue_mummy.qc:236
-void mummy_attc7 ()
+void mummy_attc7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_attc7);
 	// void() mummy_attc7     =[  $attc7,     mummy_attc8    ] {ai_face();};
 	QCPP_STATE(85.0f, G->mummy_attc8);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // rogue_mummy.qc:237
-void mummy_attc8 ()
+void mummy_attc8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_attc8);
 	// void() mummy_attc8     =[  $attc8,     mummy_attc9    ] {ai_face();};
 	QCPP_STATE(86.0f, G->mummy_attc9);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // rogue_mummy.qc:238
-void mummy_attc9 ()
+void mummy_attc9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_attc9);
 	// void() mummy_attc9     =[  $attc9,     mummy_attc10   ] {ai_face();};
 	QCPP_STATE(87.0f, G->mummy_attc10);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // rogue_mummy.qc:239
-void mummy_attc10 ()
+void mummy_attc10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_attc10);
 	// void() mummy_attc10    =[  $attc10,    mummy_attc11   ] {ai_face();};
 	QCPP_STATE(88.0f, G->mummy_attc11);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // rogue_mummy.qc:240
-void mummy_attc11 ()
+void mummy_attc11 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_attc11);
 	// void() mummy_attc11    =[  $attc11,    mummy_attc12   ] {ai_face();};
 	QCPP_STATE(89.0f, G->mummy_attc12);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // rogue_mummy.qc:241
-void mummy_attc12 ()
+void mummy_attc12 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_attc12);
 	// void() mummy_attc12    =[  $attc12,    mummy_run1     ]
 	QCPP_STATE(90.0f, G->mummy_run1);
 	// { ai_face(); mummyFireGrenade('-12 -19 29'); };
-	qc::ai_face (game::self ());
-	qc::mummyFireGrenade (game::self (), glm::vec3(-12.0f, -19.0f, 29.0f));
+	qc::ai_face (self);
+	qc::mummyFireGrenade (self, glm::vec3(-12.0f, -19.0f, 29.0f));
 }
 
 // rogue_mummy.qc:245
@@ -1294,7 +1294,7 @@ void mummy_missile ()
 	if (r < 0.300000012f)
 	{
 		// mummy_atta1();
-		qc::mummy_atta1();
+		qc::mummy_atta1(game::self ());
 		// };
 		return;
 	}
@@ -1302,12 +1302,12 @@ void mummy_missile ()
 	if (r < 0.600000024f)
 	{
 		// mummy_attb1();
-		qc::mummy_attb1();
+		qc::mummy_attb1(game::self ());
 		// };
 		return;
 	}
 	// mummy_attc1();
-	qc::mummy_attc1();
+	qc::mummy_attc1(game::self ());
 	// };
 }
 
@@ -1343,33 +1343,33 @@ void mummy_paina3 (Ent self)
 }
 
 // rogue_mummy.qc:271
-void mummy_paina4 ()
+void mummy_paina4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_paina4);
 	// void() mummy_paina4    =[  $paina4,    mummy_paina5   ] {ai_pain(1);};
 	QCPP_STATE(94.0f, G->mummy_paina5);
-	qc::ai_pain (game::self (), 1.0f);
+	qc::ai_pain (self, 1.0f);
 }
 
 // rogue_mummy.qc:272
-void mummy_paina5 ()
+void mummy_paina5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_paina5);
 	// void() mummy_paina5    =[  $paina5,    mummy_paina6   ] {ai_pain(3);};
 	QCPP_STATE(95.0f, G->mummy_paina6);
-	qc::ai_pain (game::self (), 3.0f);
+	qc::ai_pain (self, 3.0f);
 }
 
 // rogue_mummy.qc:273
-void mummy_paina6 ()
+void mummy_paina6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_paina6);
 	// void() mummy_paina6    =[  $paina6,    mummy_paina7   ] {ai_pain(1);};
 	QCPP_STATE(96.0f, G->mummy_paina7);
-	qc::ai_pain (game::self (), 1.0f);
+	qc::ai_pain (self, 1.0f);
 }
 
 // rogue_mummy.qc:274
@@ -1438,43 +1438,43 @@ void mummy_painb1 (Ent self)
 }
 
 // rogue_mummy.qc:283
-void mummy_painb2 ()
+void mummy_painb2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_painb2);
 	// void() mummy_painb2    =[  $painb2,    mummy_painb3   ] {ai_pain(2);};
 	QCPP_STATE(104.0f, G->mummy_painb3);
-	qc::ai_pain (game::self (), 2.0f);
+	qc::ai_pain (self, 2.0f);
 }
 
 // rogue_mummy.qc:284
-void mummy_painb3 ()
+void mummy_painb3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_painb3);
 	// void() mummy_painb3    =[  $painb3,    mummy_painb4   ] {ai_pain(8);};
 	QCPP_STATE(105.0f, G->mummy_painb4);
-	qc::ai_pain (game::self (), 8.0f);
+	qc::ai_pain (self, 8.0f);
 }
 
 // rogue_mummy.qc:285
-void mummy_painb4 ()
+void mummy_painb4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_painb4);
 	// void() mummy_painb4    =[  $painb4,    mummy_painb5   ] {ai_pain(6);};
 	QCPP_STATE(106.0f, G->mummy_painb5);
-	qc::ai_pain (game::self (), 6.0f);
+	qc::ai_pain (self, 6.0f);
 }
 
 // rogue_mummy.qc:286
-void mummy_painb5 ()
+void mummy_painb5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_painb5);
 	// void() mummy_painb5    =[  $painb5,    mummy_painb6   ] {ai_pain(2);};
 	QCPP_STATE(107.0f, G->mummy_painb6);
-	qc::ai_pain (game::self (), 2.0f);
+	qc::ai_pain (self, 2.0f);
 }
 
 // rogue_mummy.qc:287
@@ -1708,23 +1708,23 @@ void mummy_painc2 ()
 }
 
 // rogue_mummy.qc:315
-void mummy_painc3 ()
+void mummy_painc3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_painc3);
 	// void() mummy_painc3    =[  $painc3,    mummy_painc4   ] {ai_pain(3);};
 	QCPP_STATE(133.0f, G->mummy_painc4);
-	qc::ai_pain (game::self (), 3.0f);
+	qc::ai_pain (self, 3.0f);
 }
 
 // rogue_mummy.qc:316
-void mummy_painc4 ()
+void mummy_painc4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_painc4);
 	// void() mummy_painc4    =[  $painc4,    mummy_painc5   ] {ai_pain(1);};
 	QCPP_STATE(134.0f, G->mummy_painc5);
-	qc::ai_pain (game::self (), 1.0f);
+	qc::ai_pain (self, 1.0f);
 }
 
 // rogue_mummy.qc:317
@@ -1930,13 +1930,13 @@ void mummy_paind8 ()
 }
 
 // rogue_mummy.qc:341
-void mummy_paind9 ()
+void mummy_paind9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_paind9);
 	// void() mummy_paind9    =[  $paind9,    mummy_paind10  ] {ai_pain(1);};
 	QCPP_STATE(157.0f, G->mummy_paind10);
-	qc::ai_pain (game::self (), 1.0f);
+	qc::ai_pain (self, 1.0f);
 }
 
 // rogue_mummy.qc:342
@@ -1987,83 +1987,83 @@ void mummy_paine1 (Ent self)
 }
 
 // rogue_mummy.qc:349
-void mummy_paine2 ()
+void mummy_paine2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_paine2);
 	// void() mummy_paine2    =[  $paine2,    mummy_paine3   ] {ai_pain(8);};
 	QCPP_STATE(163.0f, G->mummy_paine3);
-	qc::ai_pain (game::self (), 8.0f);
+	qc::ai_pain (self, 8.0f);
 }
 
 // rogue_mummy.qc:350
-void mummy_paine3 ()
+void mummy_paine3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_paine3);
 	// void() mummy_paine3    =[  $paine3,    mummy_paine4   ] {ai_pain(5);};
 	QCPP_STATE(164.0f, G->mummy_paine4);
-	qc::ai_pain (game::self (), 5.0f);
+	qc::ai_pain (self, 5.0f);
 }
 
 // rogue_mummy.qc:351
-void mummy_paine4 ()
+void mummy_paine4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_paine4);
 	// void() mummy_paine4    =[  $paine4,    mummy_paine5   ] {ai_pain(3);};
 	QCPP_STATE(165.0f, G->mummy_paine5);
-	qc::ai_pain (game::self (), 3.0f);
+	qc::ai_pain (self, 3.0f);
 }
 
 // rogue_mummy.qc:352
-void mummy_paine5 ()
+void mummy_paine5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_paine5);
 	// void() mummy_paine5    =[  $paine5,    mummy_paine6   ] {ai_pain(1);};
 	QCPP_STATE(166.0f, G->mummy_paine6);
-	qc::ai_pain (game::self (), 1.0f);
+	qc::ai_pain (self, 1.0f);
 }
 
 // rogue_mummy.qc:353
-void mummy_paine6 ()
+void mummy_paine6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_paine6);
 	// void() mummy_paine6    =[  $paine6,    mummy_paine7   ] {ai_pain(2);};
 	QCPP_STATE(167.0f, G->mummy_paine7);
-	qc::ai_pain (game::self (), 2.0f);
+	qc::ai_pain (self, 2.0f);
 }
 
 // rogue_mummy.qc:354
-void mummy_paine7 ()
+void mummy_paine7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_paine7);
 	// void() mummy_paine7    =[  $paine7,    mummy_paine8   ] {ai_pain(1);};
 	QCPP_STATE(168.0f, G->mummy_paine8);
-	qc::ai_pain (game::self (), 1.0f);
+	qc::ai_pain (self, 1.0f);
 }
 
 // rogue_mummy.qc:355
-void mummy_paine8 ()
+void mummy_paine8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_paine8);
 	// void() mummy_paine8    =[  $paine8,    mummy_paine9   ] {ai_pain(1);};
 	QCPP_STATE(169.0f, G->mummy_paine9);
-	qc::ai_pain (game::self (), 1.0f);
+	qc::ai_pain (self, 1.0f);
 }
 
 // rogue_mummy.qc:356
-void mummy_paine9 ()
+void mummy_paine9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_paine9);
 	// void() mummy_paine9    =[  $paine9,    mummy_paine10  ] {ai_pain(2);};
 	QCPP_STATE(170.0f, G->mummy_paine10);
-	qc::ai_pain (game::self (), 2.0f);
+	qc::ai_pain (self, 2.0f);
 }
 
 // rogue_mummy.qc:357
@@ -2258,13 +2258,13 @@ void mummy_paine27 (Ent self)
 }
 
 // rogue_mummy.qc:392
-void mummy_paine28 ()
+void mummy_paine28 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_paine28);
 	// void() mummy_paine28   =[  $paine28,   mummy_paine29  ] {ai_pain(1);};
 	QCPP_STATE(189.0f, G->mummy_paine29);
-	qc::ai_pain (game::self (), 1.0f);
+	qc::ai_pain (self, 1.0f);
 }
 
 // rogue_mummy.qc:393
@@ -2842,235 +2842,235 @@ void mummyFireGrenade ()
 void mummy_atta1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_atta1 ();
+	qc::mummy_atta1 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_atta2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_atta2 ();
+	qc::mummy_atta2 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_atta3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_atta3 ();
+	qc::mummy_atta3 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_atta4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_atta4 ();
+	qc::mummy_atta4 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_atta5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_atta5 ();
+	qc::mummy_atta5 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_atta6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_atta6 ();
+	qc::mummy_atta6 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_atta7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_atta7 ();
+	qc::mummy_atta7 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_atta8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_atta8 ();
+	qc::mummy_atta8 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_atta9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_atta9 ();
+	qc::mummy_atta9 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_atta10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_atta10 ();
+	qc::mummy_atta10 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_atta11 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_atta11 ();
+	qc::mummy_atta11 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_atta12 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_atta12 ();
+	qc::mummy_atta12 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_atta13 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_atta13 ();
+	qc::mummy_atta13 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_attb1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_attb1 ();
+	qc::mummy_attb1 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_attb2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_attb2 ();
+	qc::mummy_attb2 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_attb3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_attb3 ();
+	qc::mummy_attb3 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_attb4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_attb4 ();
+	qc::mummy_attb4 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_attb5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_attb5 ();
+	qc::mummy_attb5 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_attb6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_attb6 ();
+	qc::mummy_attb6 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_attb7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_attb7 ();
+	qc::mummy_attb7 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_attb8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_attb8 ();
+	qc::mummy_attb8 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_attb9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_attb9 ();
+	qc::mummy_attb9 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_attb10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_attb10 ();
+	qc::mummy_attb10 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_attb11 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_attb11 ();
+	qc::mummy_attb11 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_attb12 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_attb12 ();
+	qc::mummy_attb12 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_attb13 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_attb13 ();
+	qc::mummy_attb13 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_attb14 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_attb14 ();
+	qc::mummy_attb14 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_attc1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_attc1 ();
+	qc::mummy_attc1 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_attc2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_attc2 ();
+	qc::mummy_attc2 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_attc3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_attc3 ();
+	qc::mummy_attc3 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_attc4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_attc4 ();
+	qc::mummy_attc4 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_attc5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_attc5 ();
+	qc::mummy_attc5 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_attc6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_attc6 ();
+	qc::mummy_attc6 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_attc7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_attc7 ();
+	qc::mummy_attc7 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_attc8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_attc8 ();
+	qc::mummy_attc8 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_attc9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_attc9 ();
+	qc::mummy_attc9 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_attc10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_attc10 ();
+	qc::mummy_attc10 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_attc11 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_attc11 ();
+	qc::mummy_attc11 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_attc12 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_attc12 ();
+	qc::mummy_attc12 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_missile ()
@@ -3100,19 +3100,19 @@ void mummy_paina3 ()
 void mummy_paina4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_paina4 ();
+	qc::mummy_paina4 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_paina5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_paina5 ();
+	qc::mummy_paina5 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_paina6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_paina6 ();
+	qc::mummy_paina6 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_paina7 ()
@@ -3160,25 +3160,25 @@ void mummy_painb1 ()
 void mummy_painb2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_painb2 ();
+	qc::mummy_painb2 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_painb3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_painb3 ();
+	qc::mummy_painb3 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_painb4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_painb4 ();
+	qc::mummy_painb4 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_painb5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_painb5 ();
+	qc::mummy_painb5 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_painb6 ()
@@ -3334,13 +3334,13 @@ void mummy_painc2 ()
 void mummy_painc3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_painc3 ();
+	qc::mummy_painc3 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_painc4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_painc4 ();
+	qc::mummy_painc4 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_painc5 ()
@@ -3478,7 +3478,7 @@ void mummy_paind8 ()
 void mummy_paind9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_paind9 ();
+	qc::mummy_paind9 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_paind10 ()
@@ -3514,49 +3514,49 @@ void mummy_paine1 ()
 void mummy_paine2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_paine2 ();
+	qc::mummy_paine2 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_paine3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_paine3 ();
+	qc::mummy_paine3 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_paine4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_paine4 ();
+	qc::mummy_paine4 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_paine5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_paine5 ();
+	qc::mummy_paine5 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_paine6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_paine6 ();
+	qc::mummy_paine6 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_paine7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_paine7 ();
+	qc::mummy_paine7 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_paine8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_paine8 ();
+	qc::mummy_paine8 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_paine9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_paine9 ();
+	qc::mummy_paine9 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_paine10 ()
@@ -3670,7 +3670,7 @@ void mummy_paine27 ()
 void mummy_paine28 ()
 {
 	float *const qg = qcvm->globals;
-	qc::mummy_paine28 ();
+	qc::mummy_paine28 (game::self ());
 	QCPP_DONEG();
 }
 void mummy_paine29 ()

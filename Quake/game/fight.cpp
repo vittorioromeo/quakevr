@@ -151,7 +151,7 @@ float CheckAttack ()
 		if (E(G->self)->th_melee)
 		{
 			// if(!VR_MeleeArc_Launch())
-			t0 = qc::VR_MeleeArc_Launch();
+			t0 = qc::VR_MeleeArc_Launch(game::self ());
 			if (!QI(t0))
 			{
 				// self.attack_state = AS_MELEE; // QVR: facing away: it turns first (ai_run_melee; melee arc)
@@ -519,18 +519,18 @@ float VR_MeleeArc_SizeMore (Ent self)
 }
 
 // fight.qc:263
-float VR_MeleeArc_Angle (float wide)
+float VR_MeleeArc_Angle (Ent self, float wide)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MeleeArc_Angle);
 	float a, ternary, ternary_77505, ternary_77506, t0, t1;
 	glm::vec3 kind;
 	// vector kind = VR_MeleeArc_Kind();
-	kind = qc::VR_MeleeArc_Kind(game::self ());
+	kind = qc::VR_MeleeArc_Kind(self);
 	// float a = cvar_hget(cvarh_vr_enemy_melee_arc_angle) * (1 + cvar_hget(cvarh_vr_enemy_melee_arc_size) * VR_MeleeArc_SizeMore());
 	t0 = qbi::cvar_hget(G->cvarh_vr_enemy_melee_arc_angle);
 	t1 = qbi::cvar_hget(G->cvarh_vr_enemy_melee_arc_size);
-	t1 = t1 * qc::VR_MeleeArc_SizeMore(game::self ());
+	t1 = t1 * qc::VR_MeleeArc_SizeMore(self);
 	a = t0 * (1.0f + t1);
 	// a = a * kind_x + (wide ? cvar_hget(cvarh_vr_enemy_melee_arc_wide) : 0);
 	t0 = a * kind.x;
@@ -563,17 +563,17 @@ float VR_MeleeArc_Angle (float wide)
 }
 
 // fight.qc:270
-float VR_MeleeArc_Reach (float base)
+float VR_MeleeArc_Reach (Ent self, float base)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MeleeArc_Reach);
 	float r, ternary, t0;
 	glm::vec3 kind;
 	// vector kind = VR_MeleeArc_Kind();
-	kind = qc::VR_MeleeArc_Kind(game::self ());
+	kind = qc::VR_MeleeArc_Kind(self);
 	// float r = base * (1 + cvar_hget(cvarh_vr_enemy_melee_reach_size) * VR_MeleeArc_SizeMore()) * kind_y;
 	t0 = qbi::cvar_hget(G->cvarh_vr_enemy_melee_reach_size);
-	t0 = t0 * qc::VR_MeleeArc_SizeMore(game::self ());
+	t0 = t0 * qc::VR_MeleeArc_SizeMore(self);
 	r = (base * (1.0f + t0)) * kind.y;
 	// return r < 0 ? 0 : r;
 	if (r < 0.0f)
@@ -605,7 +605,7 @@ float VR_MeleeReach (Ent self, float base)
 	t0 = qc::VR_MeleeArc_On(self) != 0.0f;
 	if (QI(t0))
 	{
-		t0 = qc::VR_MeleeArc_Reach(base);
+		t0 = qc::VR_MeleeArc_Reach(game::self (), base);
 		ternary = t0;
 		return ternary;
 	}
@@ -661,7 +661,7 @@ float VR_MeleeArc_Hits (Ent self, float wide)
 	// float off = VR_MeleeArc_Off();
 	off = qc::VR_MeleeArc_Off(self);
 	// float arc = VR_MeleeArc_Angle(wide);
-	arc = qc::VR_MeleeArc_Angle(wide);
+	arc = qc::VR_MeleeArc_Angle(game::self (), wide);
 	// vr_meleearc_last_off = off;
 	G->vr_meleearc_last_off = off;
 	// vr_meleearc_last_time = time;
@@ -696,7 +696,7 @@ float VR_MeleeArc_Hits (Ent self, float wide)
 		// on ? VR_MeleeArc_Reach(vr_meleearc_reach_base) : vr_meleearc_reach_base,
 		if (on != 0.0f)
 		{
-			t0 = QI(qc::VR_MeleeArc_Reach(G->vr_meleearc_reach_base));
+			t0 = QI(qc::VR_MeleeArc_Reach(game::self (), G->vr_meleearc_reach_base));
 			ternary_77504 = QF(t0);
 		}
 		else
@@ -745,7 +745,7 @@ float VR_MeleeBlow (Ent self, float inreach, float wide, float los)
 	t0 = QI(qc::VR_MeleeArc_On(self) != 0.0f);
 	if (t0)
 	{
-		t0 = QI(qc::VR_MeleeArc_Reach(base));
+		t0 = QI(qc::VR_MeleeArc_Reach(game::self (), base));
 		ternary_77504 = QF(t0);
 	}
 	else
@@ -879,7 +879,7 @@ float VR_MeleeArc_ShoveAngle ()
 	// vr_meleearc_shove = TRUE;
 	G->vr_meleearc_shove = G->TRUE_;
 	// float a = VR_MeleeArc_Angle(FALSE);
-	a = qc::VR_MeleeArc_Angle(G->cVR_OffHand);
+	a = qc::VR_MeleeArc_Angle(game::self (), G->cVR_OffHand);
 	// vr_meleearc_shove = FALSE;
 	G->vr_meleearc_shove = G->cVR_OffHand;
 	// return a;
@@ -887,18 +887,18 @@ float VR_MeleeArc_ShoveAngle ()
 }
 
 // fight.qc:410
-float VR_MeleeArc_Launch ()
+float VR_MeleeArc_Launch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MeleeArc_Launch);
 	float t1 = F(77500); // (read before written on a path: the VM's slot)
 	float t0;
 	// return !VR_MeleeArc_On() || VR_MeleeArc_Off() <= VR_MeleeArc_Angle(FALSE);
-	t0 = !qc::VR_MeleeArc_On(game::self ());
+	t0 = !qc::VR_MeleeArc_On(self);
 	if (!QI(t0))
 	{
-		t1 = qc::VR_MeleeArc_Off(game::self ());
-		t1 = t1 <= qc::VR_MeleeArc_Angle(G->cVR_OffHand);
+		t1 = qc::VR_MeleeArc_Off(self);
+		t1 = t1 <= qc::VR_MeleeArc_Angle(self, G->cVR_OffHand);
 	}
 	return t0 || t1;
 }
@@ -996,7 +996,7 @@ void VR_MeleeArc_ShowFrame ()
 				// self.vr_melee_arc = on ? VR_MeleeArc_Angle(FALSE) : 180;
 				if (on != 0.0f)
 				{
-					t0 = qc::VR_MeleeArc_Angle(G->cVR_OffHand);
+					t0 = qc::VR_MeleeArc_Angle(game::self (), G->cVR_OffHand);
 					ternary_77508 = t0;
 				}
 				else
@@ -1009,7 +1009,7 @@ void VR_MeleeArc_ShowFrame ()
 				{
 					if (on != 0.0f)
 					{
-						t0 = qc::VR_MeleeArc_Angle(G->TRUE_);
+						t0 = qc::VR_MeleeArc_Angle(game::self (), G->TRUE_);
 						ternary_77509 = t0;
 					}
 					else
@@ -1026,7 +1026,7 @@ void VR_MeleeArc_ShowFrame ()
 				// self.vr_melee_reach = on ? VR_MeleeArc_Reach(base) : base;
 				if (on != 0.0f)
 				{
-					t0 = qc::VR_MeleeArc_Reach(base);
+					t0 = qc::VR_MeleeArc_Reach(game::self (), base);
 					ternary_77511 = t0;
 				}
 				else
@@ -1070,7 +1070,7 @@ void VR_MeleeArc_ShowFrame ()
 				if (print != 0.0f)
 				{
 					// self.classname, rule, self.size_x, self.vr_melee_arc, VR_MeleeArc_Angle(TRUE),
-					F(OFS_RETURN) = qc::VR_MeleeArc_Angle(G->TRUE_);
+					F(OFS_RETURN) = qc::VR_MeleeArc_Angle(game::self (), G->TRUE_);
 					// self.vr_melee_reach, base));
 					bi::bprint (bi::sprintf (QSTRS(53857, "meleearc: show %s rule %g width %g arc %.1f wide %.1f reach ..."), E(G->self)->classname.bits (), rule, E(G->self)->size.x, E(G->self)->vr_melee_arc, F(OFS_RETURN), E(G->self)->vr_melee_reach, base));
 				}
@@ -1152,14 +1152,14 @@ void VR_MeleeArc_TurnEnd (Ent self)
 }
 
 // fight.qc:520
-void VR_MeleeArc_Face ()
+void VR_MeleeArc_Face (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MeleeArc_Face);
 	// void() VR_MeleeArc_Face = { VR_MeleeArc_TurnBegin(); ai_face(); VR_MeleeArc_TurnEnd(); };
-	qc::VR_MeleeArc_TurnBegin (game::self ());
-	qc::ai_face (game::self ());
-	qc::VR_MeleeArc_TurnEnd (game::self ());
+	qc::VR_MeleeArc_TurnBegin (self);
+	qc::ai_face (self);
+	qc::VR_MeleeArc_TurnEnd (self);
 }
 
 // fight.qc:523
@@ -1658,12 +1658,12 @@ void VR_MeleeArc_SizeMore ()
 void VR_MeleeArc_Angle ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_MeleeArc_Angle (F(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_MeleeArc_Angle (game::self (), F(OFS_PARM0));
 }
 void VR_MeleeArc_Reach ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_MeleeArc_Reach (F(OFS_PARM0));
+	F(OFS_RETURN) = qc::VR_MeleeArc_Reach (game::self (), F(OFS_PARM0));
 }
 void VR_MeleeReach ()
 {
@@ -1709,7 +1709,7 @@ void VR_MeleeArc_ShoveAngle ()
 void VR_MeleeArc_Launch ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_MeleeArc_Launch ();
+	F(OFS_RETURN) = qc::VR_MeleeArc_Launch (game::self ());
 }
 void VR_MeleeArc_ShowFrame ()
 {
@@ -1732,7 +1732,7 @@ void VR_MeleeArc_TurnEnd ()
 void VR_MeleeArc_Face ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_MeleeArc_Face ();
+	qc::VR_MeleeArc_Face (game::self ());
 	QCPP_DONEG();
 }
 void ai_charge ()

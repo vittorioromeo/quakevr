@@ -2005,7 +2005,7 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 }
 
 // ad/ad_part_emitter.qc:1025
-void ad_misc_particle_off (Ent ad_pe_ent)
+void ad_misc_particle_off (Ent self, Ent ad_pe_ent)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_particle_off);
@@ -2035,9 +2035,9 @@ void ad_misc_particle_off (Ent ad_pe_ent)
 	if (E(ad_pe_ent)->ad_part_style == G->VR_MELEE_JUMP_)
 	{
 		// ad_particle_ring(ad_pe_ent.origin, '0 0 4', '4 4 16', ad_pe_ent.ad_part_vol_x+8, ad_pe_ent.ad_part_limit, ad_pe_ent.ad_part_life, 4 );
-		qc::ad_particle_ring(game::self (), E(ad_pe_ent)->origin, glm::vec3(0.0f, 0.0f, 4.0f), glm::vec3(4.0f, 4.0f, 16.0f), E(ad_pe_ent)->ad_part_vol.x + 8.0f, E(ad_pe_ent)->ad_part_limit, E(ad_pe_ent)->ad_part_life, 4.0f);
+		qc::ad_particle_ring(self, E(ad_pe_ent)->origin, glm::vec3(0.0f, 0.0f, 4.0f), glm::vec3(4.0f, 4.0f, 16.0f), E(ad_pe_ent)->ad_part_vol.x + 8.0f, E(ad_pe_ent)->ad_part_limit, E(ad_pe_ent)->ad_part_life, 4.0f);
 		// ad_particle_ring(ad_pe_ent.origin, '0 0 4', '0 0 12', ad_pe_ent.ad_part_vol_x-4, ad_pe_ent.ad_part_limit, ad_pe_ent.ad_part_life, 1 );
-		qc::ad_particle_ring(game::self (), E(ad_pe_ent)->origin, glm::vec3(0.0f, 0.0f, 4.0f), glm::vec3(0.0f, 0.0f, 12.0f), E(ad_pe_ent)->ad_part_vol.x + -4.0f, E(ad_pe_ent)->ad_part_limit, E(ad_pe_ent)->ad_part_life, 1.0f);
+		qc::ad_particle_ring(self, E(ad_pe_ent)->origin, glm::vec3(0.0f, 0.0f, 4.0f), glm::vec3(0.0f, 0.0f, 12.0f), E(ad_pe_ent)->ad_part_vol.x + -4.0f, E(ad_pe_ent)->ad_part_limit, E(ad_pe_ent)->ad_part_life, 1.0f);
 	}
 	// };
 }
@@ -2133,7 +2133,7 @@ void ad_misc_particle_use (Ent self)
 	// ad_spawn_arrow(self.origin,'-90 0 0',0);
 	qc::ad_spawn_arrow(self->origin, glm::vec3(-90.0f, 0.0f, 0.0f), 0.0f);
 	// ad_misc_particle_off(self);
-	qc::ad_misc_particle_off(self);
+	qc::ad_misc_particle_off(game::self (), self);
 	// };
 s464109:
 }
@@ -2217,7 +2217,7 @@ void ad_misc_particle_switch_off (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_particle_switch_off);
 	// void() ad_misc_particle_switch_off = { ad_misc_particle_off(self); };
-	qc::ad_misc_particle_off (self);
+	qc::ad_misc_particle_off (game::self (), self);
 }
 
 // ad/ad_part_emitter.qc:1122
@@ -3619,7 +3619,7 @@ void ad_misc_particle_style ()
 void ad_misc_particle_off ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_misc_particle_off (Ent (I(OFS_PARM0)));
+	qc::ad_misc_particle_off (game::self (), Ent (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void ad_misc_particle_use ()

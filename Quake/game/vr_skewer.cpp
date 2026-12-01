@@ -998,7 +998,7 @@ float VR_Skewer_Grip (Ent g_)
 				g_.set (&qfields::vr_skewer_gripv, QV(OFS_RETURN));
 			}
 			// VRMeleeHapticByHand(h);
-			qc::VRMeleeHapticByHand(h);
+			qc::VRMeleeHapticByHand(game::self (), h);
 			// dprint(sprintf("skewer: %s held by hand %g\n", g.classname, h));
 			bi::dprint (bi::sprintf (QSTRS(58407, "skewer: %s held by hand %g\n"), E(g_)->classname.bits (), h));
 		}
@@ -1522,7 +1522,7 @@ float VR_Skewer_Impact (Ent g_)
 	if (w == G->world.ofs ())
 	{
 		// VRMeleeHapticByHand(g.vr_skewer_hand);
-		qc::VRMeleeHapticByHand(E(g_)->vr_skewer_hand);
+		qc::VRMeleeHapticByHand(game::self (), E(g_)->vr_skewer_hand);
 	}
 	// VR_Gib_Burst(g, normalize(dir));
 	qc::VR_Gib_Burst(g_, qbi::normalize(dir));
@@ -2129,7 +2129,7 @@ float VR_Skewer_Blow (Ent self, float xHand, Ent b, Ent g_, glm::vec3 xAt, glm::
 	// VRSetMeleeHitSoundPlayed(xHand, TRUE);
 	qc::VRSetMeleeHitSoundPlayed(self, xHand, G->TRUE_);
 	// VRMeleeHapticByHand(xHand);
-	qc::VRMeleeHapticByHand(xHand);
+	qc::VRMeleeHapticByHand(game::self (), xHand);
 	// VR_Gib_Squish(g, 0.8);
 	qc::VR_Gib_Squish(g_, 0.800000012f);
 	// return TRUE;
@@ -2505,7 +2505,7 @@ float VR_Skewer_CutOn (Ent g_, Ent c, Ent by, float xHow, glm::vec3 xCut)
 	// VR_Skewer_Place(g);
 	qc::VR_Skewer_Place(g_);
 	// VRMeleeHapticByHand(hand);
-	qc::VRMeleeHapticByHand(hand);
+	qc::VRMeleeHapticByHand(game::self (), hand);
 	// dprint(sprintf("skewer: %s cut off %s onto hand %g's blade (its edge %.1f units from the cut)\n", g.classname, c.classname, hand, bestD));
 	bi::dprint (bi::sprintf (QSTRS(58421, "skewer: %s cut off %s onto hand %g's blade (its edge %.1f un..."), E(g_)->classname.bits (), E(c)->classname.bits (), hand, bestD));
 	// return TRUE;

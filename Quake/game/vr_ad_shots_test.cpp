@@ -590,7 +590,7 @@ void AD_ShotsTest (float request, Ent p)
 			// self = p;
 			G->self = p;
 			// float bat = VR_GrenShot_Damage(g, p, p, 10, TRUE);
-			bat = qc::VR_GrenShot_Damage(Ent (g__77524), p, p, 10.0f, G->TRUE_);
+			bat = qc::VR_GrenShot_Damage(game::self (), Ent (g__77524), p, p, 10.0f, G->TRUE_);
 			// bprint(sprintf("adshots-test: grenade bat %g speed %.1f spent %g\n", bat, vlen(g.velocity), g.vr_shot_off));
 			bi::bprint (bi::sprintf (QSTRS(70967, "adshots-test: grenade bat %g speed %.1f spent %g\n"), bat, qbi::vlen(E(g__77524)->velocity), E(g__77524)->vr_shot_off));
 			// VR_Carry_Start(p, cVR_MainHand, g);

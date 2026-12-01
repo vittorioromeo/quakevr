@@ -1741,43 +1741,43 @@ void gremlin_run15 ()
 }
 
 // hip_mon_grem.qc:607
-void gremlin_jump1 ()
+void gremlin_jump1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::gremlin_jump1);
 	// void()   gremlin_jump1   =[ $jump1.asc,     gremlin_jump2   ] {ai_face();};
 	QCPP_STATE(44.0f, G->gremlin_jump2);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // hip_mon_grem.qc:608
-void gremlin_jump2 ()
+void gremlin_jump2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::gremlin_jump2);
 	// void()   gremlin_jump2   =[ $jump2.asc,     gremlin_jump3   ] {ai_face();};
 	QCPP_STATE(45.0f, G->gremlin_jump3);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // hip_mon_grem.qc:609
-void gremlin_jump3 ()
+void gremlin_jump3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::gremlin_jump3);
 	// void()   gremlin_jump3   =[ $jump3.asc,     gremlin_jump4   ] {ai_face();};
 	QCPP_STATE(46.0f, G->gremlin_jump4);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // hip_mon_grem.qc:610
-void gremlin_jump4 ()
+void gremlin_jump4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::gremlin_jump4);
 	// void()   gremlin_jump4   =[ $jump4.asc,     gremlin_jump5   ] {ai_face();};
 	QCPP_STATE(47.0f, G->gremlin_jump5);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // hip_mon_grem.qc:611
@@ -2272,73 +2272,73 @@ void gremlin_rocket6 ()
 }
 
 // hip_mon_grem.qc:753
-void gremlin_lunge1 ()
+void gremlin_lunge1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::gremlin_lunge1);
 	// void()   gremlin_lunge1   =[ $lunge1.asc,     gremlin_lunge2   ] {ai_charge(0);};
 	QCPP_STATE(124.0f, G->gremlin_lunge2);
-	qc::ai_charge (game::self (), 0.0f);
+	qc::ai_charge (self, 0.0f);
 }
 
 // hip_mon_grem.qc:754
-void gremlin_lunge2 ()
+void gremlin_lunge2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::gremlin_lunge2);
 	// void()   gremlin_lunge2   =[ $lunge2.asc,     gremlin_lunge3   ] {ai_charge(0);};
 	QCPP_STATE(125.0f, G->gremlin_lunge3);
-	qc::ai_charge (game::self (), 0.0f);
+	qc::ai_charge (self, 0.0f);
 }
 
 // hip_mon_grem.qc:755
-void gremlin_lunge3 ()
+void gremlin_lunge3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::gremlin_lunge3);
 	// void()   gremlin_lunge3   =[ $lunge3.asc,     gremlin_lunge4   ] {ai_charge(0);};
 	QCPP_STATE(126.0f, G->gremlin_lunge4);
-	qc::ai_charge (game::self (), 0.0f);
+	qc::ai_charge (self, 0.0f);
 }
 
 // hip_mon_grem.qc:756
-void gremlin_lunge4 ()
+void gremlin_lunge4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::gremlin_lunge4);
 	// void()   gremlin_lunge4   =[ $lunge4.asc,     gremlin_lunge5   ] {ai_charge(0);};
 	QCPP_STATE(127.0f, G->gremlin_lunge5);
-	qc::ai_charge (game::self (), 0.0f);
+	qc::ai_charge (self, 0.0f);
 }
 
 // hip_mon_grem.qc:757
-void gremlin_lunge5 ()
+void gremlin_lunge5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::gremlin_lunge5);
 	// void()   gremlin_lunge5   =[ $lunge5.asc,     gremlin_lunge6   ] {ai_charge(0);};
 	QCPP_STATE(128.0f, G->gremlin_lunge6);
-	qc::ai_charge (game::self (), 0.0f);
+	qc::ai_charge (self, 0.0f);
 }
 
 // hip_mon_grem.qc:758
-void gremlin_lunge6 ()
+void gremlin_lunge6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::gremlin_lunge6);
 	// void()   gremlin_lunge6   =[ $lunge6.asc,     gremlin_lunge7   ] {ai_charge(0);};
 	QCPP_STATE(129.0f, G->gremlin_lunge7);
-	qc::ai_charge (game::self (), 0.0f);
+	qc::ai_charge (self, 0.0f);
 }
 
 // hip_mon_grem.qc:759
-void gremlin_lunge7 ()
+void gremlin_lunge7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::gremlin_lunge7);
 	// void()   gremlin_lunge7   =[ $lunge7.asc,     gremlin_lunge8   ] {ai_charge(15);};
 	QCPP_STATE(130.0f, G->gremlin_lunge8);
-	qc::ai_charge (game::self (), 15.0f);
+	qc::ai_charge (self, 15.0f);
 }
 
 // hip_mon_grem.qc:760
@@ -2353,83 +2353,83 @@ void gremlin_lunge8 ()
 }
 
 // hip_mon_grem.qc:761
-void gremlin_lunge9 ()
+void gremlin_lunge9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::gremlin_lunge9);
 	// void()   gremlin_lunge9   =[ $lunge9.asc,     gremlin_lunge10] {ai_charge(0);};
 	QCPP_STATE(132.0f, G->gremlin_lunge10);
-	qc::ai_charge (game::self (), 0.0f);
+	qc::ai_charge (self, 0.0f);
 }
 
 // hip_mon_grem.qc:762
-void gremlin_lunge10 ()
+void gremlin_lunge10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::gremlin_lunge10);
 	// void()   gremlin_lunge10  =[ $lunge10.asc,    gremlin_lunge11] {ai_charge(0);};
 	QCPP_STATE(133.0f, G->gremlin_lunge11);
-	qc::ai_charge (game::self (), 0.0f);
+	qc::ai_charge (self, 0.0f);
 }
 
 // hip_mon_grem.qc:763
-void gremlin_lunge11 ()
+void gremlin_lunge11 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::gremlin_lunge11);
 	// void()   gremlin_lunge11  =[ $lunge11.asc,    gremlin_run1] {ai_charge(0);};
 	QCPP_STATE(134.0f, G->gremlin_run1);
-	qc::ai_charge (game::self (), 0.0f);
+	qc::ai_charge (self, 0.0f);
 }
 
 // hip_mon_grem.qc:765
-void gremlin_claw1 ()
+void gremlin_claw1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::gremlin_claw1);
 	// void()   gremlin_claw1   =[ $attk1.asc,     gremlin_claw2   ] {ai_charge(0);};
 	QCPP_STATE(60.0f, G->gremlin_claw2);
-	qc::ai_charge (game::self (), 0.0f);
+	qc::ai_charge (self, 0.0f);
 }
 
 // hip_mon_grem.qc:766
-void gremlin_claw2 ()
+void gremlin_claw2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::gremlin_claw2);
 	// void()   gremlin_claw2   =[ $attk2.asc,     gremlin_claw3   ] {ai_charge(0);};
 	QCPP_STATE(61.0f, G->gremlin_claw3);
-	qc::ai_charge (game::self (), 0.0f);
+	qc::ai_charge (self, 0.0f);
 }
 
 // hip_mon_grem.qc:767
-void gremlin_claw3 ()
+void gremlin_claw3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::gremlin_claw3);
 	// void()   gremlin_claw3   =[ $attk3.asc,     gremlin_claw4   ] {ai_charge(0);};
 	QCPP_STATE(62.0f, G->gremlin_claw4);
-	qc::ai_charge (game::self (), 0.0f);
+	qc::ai_charge (self, 0.0f);
 }
 
 // hip_mon_grem.qc:768
-void gremlin_claw4 ()
+void gremlin_claw4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::gremlin_claw4);
 	// void()   gremlin_claw4   =[ $attk4.asc,     gremlin_claw5   ] {ai_charge(0);};
 	QCPP_STATE(63.0f, G->gremlin_claw5);
-	qc::ai_charge (game::self (), 0.0f);
+	qc::ai_charge (self, 0.0f);
 }
 
 // hip_mon_grem.qc:769
-void gremlin_claw5 ()
+void gremlin_claw5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::gremlin_claw5);
 	// void()   gremlin_claw5   =[ $attk5.asc,     gremlin_claw6   ] {ai_charge(0);};
 	QCPP_STATE(64.0f, G->gremlin_claw6);
-	qc::ai_charge (game::self (), 0.0f);
+	qc::ai_charge (self, 0.0f);
 }
 
 // hip_mon_grem.qc:770
@@ -2444,103 +2444,103 @@ void gremlin_claw6 ()
 }
 
 // hip_mon_grem.qc:771
-void gremlin_claw7 ()
+void gremlin_claw7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::gremlin_claw7);
 	// void()   gremlin_claw7   =[ $attk7.asc,     gremlin_claw8   ] {ai_charge(15);};
 	QCPP_STATE(66.0f, G->gremlin_claw8);
-	qc::ai_charge (game::self (), 15.0f);
+	qc::ai_charge (self, 15.0f);
 }
 
 // hip_mon_grem.qc:772
-void gremlin_claw8 ()
+void gremlin_claw8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::gremlin_claw8);
 	// void()   gremlin_claw8   =[ $attk8.asc,     gremlin_claw9   ] {ai_charge(0);};
 	QCPP_STATE(67.0f, G->gremlin_claw9);
-	qc::ai_charge (game::self (), 0.0f);
+	qc::ai_charge (self, 0.0f);
 }
 
 // hip_mon_grem.qc:773
-void gremlin_claw9 ()
+void gremlin_claw9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::gremlin_claw9);
 	// void()   gremlin_claw9   =[ $attk9.asc,     gremlin_claw10] {ai_charge(0);};
 	QCPP_STATE(68.0f, G->gremlin_claw10);
-	qc::ai_charge (game::self (), 0.0f);
+	qc::ai_charge (self, 0.0f);
 }
 
 // hip_mon_grem.qc:774
-void gremlin_claw10 ()
+void gremlin_claw10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::gremlin_claw10);
 	// void()   gremlin_claw10  =[ $attk10.asc,    gremlin_claw11] {ai_charge(0);};
 	QCPP_STATE(69.0f, G->gremlin_claw11);
-	qc::ai_charge (game::self (), 0.0f);
+	qc::ai_charge (self, 0.0f);
 }
 
 // hip_mon_grem.qc:775
-void gremlin_claw11 ()
+void gremlin_claw11 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::gremlin_claw11);
 	// void()   gremlin_claw11  =[ $attk11.asc,    gremlin_run1] {ai_charge(0);};
 	QCPP_STATE(70.0f, G->gremlin_run1);
-	qc::ai_charge (game::self (), 0.0f);
+	qc::ai_charge (self, 0.0f);
 }
 
 // hip_mon_grem.qc:777
-void gremlin_gorge1 ()
+void gremlin_gorge1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::gremlin_gorge1);
 	// void()   gremlin_gorge1   =[ $maul1.asc,     gremlin_gorge2] {ai_charge(1);};
 	QCPP_STATE(71.0f, G->gremlin_gorge2);
-	qc::ai_charge (game::self (), 1.0f);
+	qc::ai_charge (self, 1.0f);
 }
 
 // hip_mon_grem.qc:778
-void gremlin_gorge2 ()
+void gremlin_gorge2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::gremlin_gorge2);
 	// void()   gremlin_gorge2   =[ $maul2.asc,     gremlin_gorge3] {ai_charge(1);};
 	QCPP_STATE(72.0f, G->gremlin_gorge3);
-	qc::ai_charge (game::self (), 1.0f);
+	qc::ai_charge (self, 1.0f);
 }
 
 // hip_mon_grem.qc:779
-void gremlin_gorge3 ()
+void gremlin_gorge3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::gremlin_gorge3);
 	// void()   gremlin_gorge3   =[ $maul3.asc,     gremlin_gorge4] {ai_charge(2);};
 	QCPP_STATE(73.0f, G->gremlin_gorge4);
-	qc::ai_charge (game::self (), 2.0f);
+	qc::ai_charge (self, 2.0f);
 }
 
 // hip_mon_grem.qc:780
-void gremlin_gorge4 ()
+void gremlin_gorge4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::gremlin_gorge4);
 	// void()   gremlin_gorge4   =[ $maul4.asc,     gremlin_gorge5] {ai_charge(0);};
 	QCPP_STATE(74.0f, G->gremlin_gorge5);
-	qc::ai_charge (game::self (), 0.0f);
+	qc::ai_charge (self, 0.0f);
 }
 
 // hip_mon_grem.qc:781
-void gremlin_gorge5 ()
+void gremlin_gorge5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::gremlin_gorge5);
 	// void()   gremlin_gorge5   =[ $maul5.asc,     gremlin_gorge6] {ai_charge(0);};
 	QCPP_STATE(75.0f, G->gremlin_gorge6);
-	qc::ai_charge (game::self (), 0.0f);
+	qc::ai_charge (self, 0.0f);
 }
 
 // hip_mon_grem.qc:782
@@ -2555,13 +2555,13 @@ void gremlin_gorge6 ()
 }
 
 // hip_mon_grem.qc:783
-void gremlin_gorge7 ()
+void gremlin_gorge7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::gremlin_gorge7);
 	// void()   gremlin_gorge7   =[ $maul7.asc,     gremlin_gorge8] {ai_charge(0);};
 	QCPP_STATE(77.0f, G->gremlin_gorge8);
-	qc::ai_charge (game::self (), 0.0f);
+	qc::ai_charge (self, 0.0f);
 }
 
 // hip_mon_grem.qc:784
@@ -2576,53 +2576,53 @@ void gremlin_gorge8 ()
 }
 
 // hip_mon_grem.qc:785
-void gremlin_gorge9 ()
+void gremlin_gorge9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::gremlin_gorge9);
 	// void()   gremlin_gorge9   =[ $maul9.asc,     gremlin_gorge10] {ai_charge(0);};
 	QCPP_STATE(79.0f, G->gremlin_gorge10);
-	qc::ai_charge (game::self (), 0.0f);
+	qc::ai_charge (self, 0.0f);
 }
 
 // hip_mon_grem.qc:786
-void gremlin_gorge10 ()
+void gremlin_gorge10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::gremlin_gorge10);
 	// void()   gremlin_gorge10   =[ $maul10.asc,     gremlin_gorge11] {ai_charge(0);};
 	QCPP_STATE(80.0f, G->gremlin_gorge11);
-	qc::ai_charge (game::self (), 0.0f);
+	qc::ai_charge (self, 0.0f);
 }
 
 // hip_mon_grem.qc:787
-void gremlin_gorge11 ()
+void gremlin_gorge11 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::gremlin_gorge11);
 	// void()   gremlin_gorge11   =[ $maul11.asc,     gremlin_gorge12] {ai_charge(0);};
 	QCPP_STATE(81.0f, G->gremlin_gorge12);
-	qc::ai_charge (game::self (), 0.0f);
+	qc::ai_charge (self, 0.0f);
 }
 
 // hip_mon_grem.qc:788
-void gremlin_gorge12 ()
+void gremlin_gorge12 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::gremlin_gorge12);
 	// void()   gremlin_gorge12   =[ $maul12.asc,     gremlin_gorge13] {ai_charge(0);};
 	QCPP_STATE(82.0f, G->gremlin_gorge13);
-	qc::ai_charge (game::self (), 0.0f);
+	qc::ai_charge (self, 0.0f);
 }
 
 // hip_mon_grem.qc:789
-void gremlin_gorge13 ()
+void gremlin_gorge13 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::gremlin_gorge13);
 	// void()   gremlin_gorge13   =[ $maul13.asc,     gremlin_gorge1] {ai_charge(0);};
 	QCPP_STATE(83.0f, G->gremlin_gorge1);
-	qc::ai_charge (game::self (), 0.0f);
+	qc::ai_charge (self, 0.0f);
 }
 
 // hip_mon_grem.qc:791
@@ -3310,13 +3310,13 @@ void gremlin_flip1 (Ent self)
 }
 
 // hip_mon_grem.qc:947
-void gremlin_flip2 ()
+void gremlin_flip2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::gremlin_flip2);
 	// void()   gremlin_flip2    =[ $flip2.asc,    gremlin_flip3 ] {ai_face();};
 	QCPP_STATE(117.0f, G->gremlin_flip3);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // hip_mon_grem.qc:948
@@ -3548,7 +3548,7 @@ void Gremlin_MeleeAttack (Ent self)
 	if (self->gorging != 0.0f)
 	{
 		// gremlin_gorge1();
-		qc::gremlin_gorge1();
+		qc::gremlin_gorge1(game::self ());
 		// }
 		return;
 	}
@@ -3588,7 +3588,7 @@ void Gremlin_MeleeAttack (Ent self)
 	if (num < 0.300000012f)
 	{
 		// gremlin_claw1();
-		qc::gremlin_claw1();
+		qc::gremlin_claw1(game::self ());
 		// }
 		return;
 	}
@@ -3596,12 +3596,12 @@ void Gremlin_MeleeAttack (Ent self)
 	if (num < 0.600000024f)
 	{
 		// gremlin_lunge1();
-		qc::gremlin_lunge1();
+		qc::gremlin_lunge1(game::self ());
 		// }
 		return;
 	}
 	// gremlin_claw1();
-	qc::gremlin_claw1();
+	qc::gremlin_claw1(game::self ());
 	// }
 }
 
@@ -3764,7 +3764,7 @@ void Gremlin_FireRocket (Ent self)
 	t0 = qc::crandom() * 0.100000001f;
 	dir = v0 + (t0 * G->v_up);
 	// missile.velocity = VR_AimCone_Bend(normalize(dir), VR_AIM_NARROW); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
-	Ent (missile).set (&qfields::velocity, qc::VR_AimCone_Bend (qbi::normalize(dir), G->TRUE_));
+	Ent (missile).set (&qfields::velocity, qc::VR_AimCone_Bend (game::self (), qbi::normalize(dir), G->TRUE_));
 	// missile.velocity = missile.velocity * 1000;
 	Ent (missile).set (&qfields::velocity, E(missile)->velocity * 1000.0f);
 	// missile.angles = vectoangles(missile.velocity);
@@ -3819,7 +3819,7 @@ void Gremlin_FireNailGun (float)
 	t0 = qc::crandom() * 0.100000001f;
 	dir = v0 + (t0 * G->v_up);
 	// dir = VR_AimCone_Bend(normalize(dir), VR_AIM_NARROW); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
-	dir = qc::VR_AimCone_Bend (qbi::normalize(dir), G->TRUE_);
+	dir = qc::VR_AimCone_Bend (self, qbi::normalize(dir), G->TRUE_);
 	// launch_spike (self.origin + '0 0 16', dir);
 	qc::launch_spike(self->origin + glm::vec3(0.0f, 0.0f, 16.0f), dir);
 	// };
@@ -4011,7 +4011,7 @@ void Gremlin_FireLightningGun ()
 	t0 = qc::crandom() * 0.100000001f;
 	dir = v0 + (t0 * G->v_up);
 	// dir = VR_AimCone_Bend(normalize(dir), VR_AIM_NARROW); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
-	dir = qc::VR_AimCone_Bend (qbi::normalize(dir), G->TRUE_);
+	dir = qc::VR_AimCone_Bend (game::self (), qbi::normalize(dir), G->TRUE_);
 	// VR_AI_Lightning(org, dir, 600, TE_LIGHTNING2, 30);
 	qc::VR_AI_Lightning(org, dir, 600.0f, G->QVR_HS_RIGHT_HIP_HOLSTER_, 30.0f);
 	// };
@@ -4078,7 +4078,7 @@ void GremlinFireProximityGrenade (Ent self)
 	// missile.velocity_z = 200;
 	QSETF(missile, fld::velocity_z, 373221, 200.0f);
 	// missile.velocity = VR_AimCone_Bend(missile.velocity, VR_AIM_WIDE); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
-	Ent (missile).set (&qfields::velocity, qc::VR_AimCone_Bend(E(missile)->velocity, G->VR_ATT_DAGGER_));
+	Ent (missile).set (&qfields::velocity, qc::VR_AimCone_Bend(game::self (), E(missile)->velocity, G->VR_ATT_DAGGER_));
 	// missile.avelocity = '100 600 100';
 	Ent (missile).set (&qfields::avelocity, glm::vec3(100.0f, 600.0f, 100.0f));
 	// missile.angles = vectoangles(missile.velocity);
@@ -4254,7 +4254,7 @@ void Gremlin_MissileAttack ()
 		if (qbi::random() < 0.100000001f && (float)((int)E(G->self)->flags & (int)G->FL_ONGROUND_))
 		{
 			// gremlin_jump1();
-			qc::gremlin_jump1();
+			qc::gremlin_jump1(game::self ());
 			// return;
 			return;
 		}
@@ -4263,7 +4263,7 @@ void Gremlin_MissileAttack ()
 	if ((float)((int)E(G->self)->flags & (int)G->FL_ONGROUND_) != 0.0f)
 	{
 		// gremlin_jump1();
-		qc::gremlin_jump1();
+		qc::gremlin_jump1(game::self ());
 	}
 	// }
 }
@@ -4427,7 +4427,7 @@ void Gremlin_Melee (float side)
 	[[maybe_unused]] glm::vec3 delta;
 	glm::vec3 v0;
 	// VR_MeleeArc_Face(); // QVR: (melee arc: fight.qc)
-	qc::VR_MeleeArc_Face();
+	qc::VR_MeleeArc_Face(game::self ());
 	// delta = self.enemy.origin - self.origin;
 	delta = E(E(G->self)->enemy)->origin - E(G->self)->origin;
 	// if(!VR_MeleeBlow_Near(100, FALSE, TRUE))
@@ -5191,25 +5191,25 @@ void gremlin_run15 ()
 void gremlin_jump1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::gremlin_jump1 ();
+	qc::gremlin_jump1 (game::self ());
 	QCPP_DONEG();
 }
 void gremlin_jump2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::gremlin_jump2 ();
+	qc::gremlin_jump2 (game::self ());
 	QCPP_DONEG();
 }
 void gremlin_jump3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::gremlin_jump3 ();
+	qc::gremlin_jump3 (game::self ());
 	QCPP_DONEG();
 }
 void gremlin_jump4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::gremlin_jump4 ();
+	qc::gremlin_jump4 (game::self ());
 	QCPP_DONEG();
 }
 void gremlin_jump5 ()
@@ -5473,43 +5473,43 @@ void gremlin_rocket6 ()
 void gremlin_lunge1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::gremlin_lunge1 ();
+	qc::gremlin_lunge1 (game::self ());
 	QCPP_DONEG();
 }
 void gremlin_lunge2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::gremlin_lunge2 ();
+	qc::gremlin_lunge2 (game::self ());
 	QCPP_DONEG();
 }
 void gremlin_lunge3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::gremlin_lunge3 ();
+	qc::gremlin_lunge3 (game::self ());
 	QCPP_DONEG();
 }
 void gremlin_lunge4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::gremlin_lunge4 ();
+	qc::gremlin_lunge4 (game::self ());
 	QCPP_DONEG();
 }
 void gremlin_lunge5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::gremlin_lunge5 ();
+	qc::gremlin_lunge5 (game::self ());
 	QCPP_DONEG();
 }
 void gremlin_lunge6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::gremlin_lunge6 ();
+	qc::gremlin_lunge6 (game::self ());
 	QCPP_DONEG();
 }
 void gremlin_lunge7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::gremlin_lunge7 ();
+	qc::gremlin_lunge7 (game::self ());
 	QCPP_DONEG();
 }
 void gremlin_lunge8 ()
@@ -5521,49 +5521,49 @@ void gremlin_lunge8 ()
 void gremlin_lunge9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::gremlin_lunge9 ();
+	qc::gremlin_lunge9 (game::self ());
 	QCPP_DONEG();
 }
 void gremlin_lunge10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::gremlin_lunge10 ();
+	qc::gremlin_lunge10 (game::self ());
 	QCPP_DONEG();
 }
 void gremlin_lunge11 ()
 {
 	float *const qg = qcvm->globals;
-	qc::gremlin_lunge11 ();
+	qc::gremlin_lunge11 (game::self ());
 	QCPP_DONEG();
 }
 void gremlin_claw1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::gremlin_claw1 ();
+	qc::gremlin_claw1 (game::self ());
 	QCPP_DONEG();
 }
 void gremlin_claw2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::gremlin_claw2 ();
+	qc::gremlin_claw2 (game::self ());
 	QCPP_DONEG();
 }
 void gremlin_claw3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::gremlin_claw3 ();
+	qc::gremlin_claw3 (game::self ());
 	QCPP_DONEG();
 }
 void gremlin_claw4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::gremlin_claw4 ();
+	qc::gremlin_claw4 (game::self ());
 	QCPP_DONEG();
 }
 void gremlin_claw5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::gremlin_claw5 ();
+	qc::gremlin_claw5 (game::self ());
 	QCPP_DONEG();
 }
 void gremlin_claw6 ()
@@ -5575,61 +5575,61 @@ void gremlin_claw6 ()
 void gremlin_claw7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::gremlin_claw7 ();
+	qc::gremlin_claw7 (game::self ());
 	QCPP_DONEG();
 }
 void gremlin_claw8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::gremlin_claw8 ();
+	qc::gremlin_claw8 (game::self ());
 	QCPP_DONEG();
 }
 void gremlin_claw9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::gremlin_claw9 ();
+	qc::gremlin_claw9 (game::self ());
 	QCPP_DONEG();
 }
 void gremlin_claw10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::gremlin_claw10 ();
+	qc::gremlin_claw10 (game::self ());
 	QCPP_DONEG();
 }
 void gremlin_claw11 ()
 {
 	float *const qg = qcvm->globals;
-	qc::gremlin_claw11 ();
+	qc::gremlin_claw11 (game::self ());
 	QCPP_DONEG();
 }
 void gremlin_gorge1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::gremlin_gorge1 ();
+	qc::gremlin_gorge1 (game::self ());
 	QCPP_DONEG();
 }
 void gremlin_gorge2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::gremlin_gorge2 ();
+	qc::gremlin_gorge2 (game::self ());
 	QCPP_DONEG();
 }
 void gremlin_gorge3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::gremlin_gorge3 ();
+	qc::gremlin_gorge3 (game::self ());
 	QCPP_DONEG();
 }
 void gremlin_gorge4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::gremlin_gorge4 ();
+	qc::gremlin_gorge4 (game::self ());
 	QCPP_DONEG();
 }
 void gremlin_gorge5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::gremlin_gorge5 ();
+	qc::gremlin_gorge5 (game::self ());
 	QCPP_DONEG();
 }
 void gremlin_gorge6 ()
@@ -5641,7 +5641,7 @@ void gremlin_gorge6 ()
 void gremlin_gorge7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::gremlin_gorge7 ();
+	qc::gremlin_gorge7 (game::self ());
 	QCPP_DONEG();
 }
 void gremlin_gorge8 ()
@@ -5653,31 +5653,31 @@ void gremlin_gorge8 ()
 void gremlin_gorge9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::gremlin_gorge9 ();
+	qc::gremlin_gorge9 (game::self ());
 	QCPP_DONEG();
 }
 void gremlin_gorge10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::gremlin_gorge10 ();
+	qc::gremlin_gorge10 (game::self ());
 	QCPP_DONEG();
 }
 void gremlin_gorge11 ()
 {
 	float *const qg = qcvm->globals;
-	qc::gremlin_gorge11 ();
+	qc::gremlin_gorge11 (game::self ());
 	QCPP_DONEG();
 }
 void gremlin_gorge12 ()
 {
 	float *const qg = qcvm->globals;
-	qc::gremlin_gorge12 ();
+	qc::gremlin_gorge12 (game::self ());
 	QCPP_DONEG();
 }
 void gremlin_gorge13 ()
 {
 	float *const qg = qcvm->globals;
-	qc::gremlin_gorge13 ();
+	qc::gremlin_gorge13 (game::self ());
 	QCPP_DONEG();
 }
 void gremlin_look1 ()
@@ -6025,7 +6025,7 @@ void gremlin_flip1 ()
 void gremlin_flip2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::gremlin_flip2 ();
+	qc::gremlin_flip2 (game::self ());
 	QCPP_DONEG();
 }
 void gremlin_flip3 ()

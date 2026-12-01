@@ -59,7 +59,7 @@ float VR_FT_DropCase ()
 }
 
 // vr_flatthrust_test.qc:30
-void VR_FT_Next ()
+void VR_FT_Next (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FT_Next);
@@ -72,7 +72,7 @@ void VR_FT_Next ()
 		return;
 	}
 	// VR_EH_NextCase();
-	qc::VR_EH_NextCase(game::self ());
+	qc::VR_EH_NextCase(self);
 	// };
 }
 
@@ -237,7 +237,7 @@ void VR_FT_Frame ()
 		bi::sprintf (QSTRS(59886, "timed out: case %s state %g"), G->vr_ft_name, G->vr_et_s);
 		qc::VR_Test_Check(G->cVR_OffHand, game::Str (QI(F(OFS_RETURN))));
 		// VR_FT_Next();
-		qc::VR_FT_Next();
+		qc::VR_FT_Next(game::self ());
 		// return;
 		return;
 	}
@@ -363,7 +363,7 @@ void VR_FT_Frame ()
 			// dprint(sprintf("flatthrust: the axe's V did %g damage\n", dmg));
 			bi::dprint (bi::sprintf (QSTRS(59890, "flatthrust: the axe's V did %g damage\n"), dmg));
 			// VR_FT_Next();
-			qc::VR_FT_Next();
+			qc::VR_FT_Next(game::self ());
 			// return;
 			return;
 		}
@@ -445,7 +445,7 @@ void VR_FT_Frame ()
 		// vr_ft_held = world;
 		G->vr_ft_held = G->world;
 		// VR_FT_Next();
-		qc::VR_FT_Next();
+		qc::VR_FT_Next(game::self ());
 		// };
 		return;
 	}
@@ -488,7 +488,7 @@ void VR_FT_Frame ()
 			qc::VR_Test_Check(t7, game::Str (QI(F(OFS_RETURN))));
 		}
 		// VR_FT_Next();
-		qc::VR_FT_Next();
+		qc::VR_FT_Next(game::self ());
 	}
 	// };
 }
@@ -962,7 +962,7 @@ void VR_FT_DropCase ()
 void VR_FT_Next ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_FT_Next ();
+	qc::VR_FT_Next (game::self ());
 	QCPP_DONEG();
 }
 void VR_FT_Case ()

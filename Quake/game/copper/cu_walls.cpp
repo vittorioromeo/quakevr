@@ -430,12 +430,12 @@ void cu_func_static_point (Ent self)
 A simple entity that looks solid but lets you walk through it. Functionally identical to a func_static.
 */
 // copper/cu_walls.qc:345
-void cu_func_illusionary ()
+void cu_func_illusionary (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_func_illusionary);
 	// cu_func_static();
-	qc::cu_func_static (game::self ());
+	qc::cu_func_static (self);
 	// }
 }
 
@@ -640,7 +640,7 @@ void cu_func_static_point ()
 void cu_func_illusionary ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_func_illusionary ();
+	qc::cu_func_illusionary (game::self ());
 	QCPP_DONEG();
 }
 void cu_gate_use ()

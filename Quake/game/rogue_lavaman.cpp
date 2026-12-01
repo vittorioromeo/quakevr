@@ -1223,223 +1223,223 @@ void lavaman_charge (Ent self)
 }
 
 // rogue_lavaman.qc:237
-void lavaman_fire1 ()
+void lavaman_fire1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_fire1);
 	// void() lavaman_fire1 =[ $attack1, lavaman_fire2 ] { ai_face();};
 	QCPP_STATE(57.0f, G->lavaman_fire2);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // rogue_lavaman.qc:238
-void lavaman_fire2 ()
+void lavaman_fire2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_fire2);
 	// void() lavaman_fire2 =[ $attack2, lavaman_fire3 ] {lavaman_charge();};
 	QCPP_STATE(58.0f, G->lavaman_fire3);
-	qc::lavaman_charge (game::self ());
+	qc::lavaman_charge (self);
 }
 
 // rogue_lavaman.qc:239
-void lavaman_fire3 ()
+void lavaman_fire3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_fire3);
 	// void() lavaman_fire3 =[ $attack3, lavaman_fire4 ] { ai_face();};
 	QCPP_STATE(59.0f, G->lavaman_fire4);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // rogue_lavaman.qc:240
-void lavaman_fire4 ()
+void lavaman_fire4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_fire4);
 	// void() lavaman_fire4 =[ $attack4, lavaman_fire5 ] {ai_face();};
 	QCPP_STATE(60.0f, G->lavaman_fire5);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // rogue_lavaman.qc:241
-void lavaman_fire5 ()
+void lavaman_fire5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_fire5);
 	// void() lavaman_fire5 =[ $attack5, lavaman_fire6 ] {lavaman_charge();};
 	QCPP_STATE(61.0f, G->lavaman_fire6);
-	qc::lavaman_charge (game::self ());
+	qc::lavaman_charge (self);
 }
 
 // rogue_lavaman.qc:242
-void lavaman_fire6 ()
+void lavaman_fire6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_fire6);
 	// void() lavaman_fire6 =[ $attack6, lavaman_fire7 ] {ai_face();};
 	QCPP_STATE(62.0f, G->lavaman_fire7);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // rogue_lavaman.qc:243
-void lavaman_fire7 ()
+void lavaman_fire7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_fire7);
 	// void() lavaman_fire7 =[ $attack7, lavaman_fire8 ] {lavaman_missile(1);};
 	QCPP_STATE(63.0f, G->lavaman_fire8);
-	qc::lavaman_missile (game::self (), 1.0f);
+	qc::lavaman_missile (self, 1.0f);
 }
 
 // rogue_lavaman.qc:244
-void lavaman_fire8 ()
+void lavaman_fire8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_fire8);
 	// void() lavaman_fire8 =[ $attack8, lavaman_fire9 ] {ai_face();};
 	QCPP_STATE(64.0f, G->lavaman_fire9);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // rogue_lavaman.qc:245
-void lavaman_fire9 ()
+void lavaman_fire9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_fire9);
 	// void() lavaman_fire9 =[ $attack9, lavaman_fire10 ] {ai_face();};
 	QCPP_STATE(65.0f, G->lavaman_fire10);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // rogue_lavaman.qc:246
-void lavaman_fire10 ()
+void lavaman_fire10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_fire10);
 	// void() lavaman_fire10 =[ $attack10, lavaman_fire11 ] {lavaman_charge();};
 	QCPP_STATE(66.0f, G->lavaman_fire11);
-	qc::lavaman_charge (game::self ());
+	qc::lavaman_charge (self);
 }
 
 // rogue_lavaman.qc:247
-void lavaman_fire11 ()
+void lavaman_fire11 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_fire11);
 	// void() lavaman_fire11 =[ $attack11, lavaman_fire12 ] {ai_face();};
 	QCPP_STATE(67.0f, G->lavaman_fire12);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // rogue_lavaman.qc:248
-void lavaman_fire12 ()
+void lavaman_fire12 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_fire12);
 	// void() lavaman_fire12 =[ $attack12, lavaman_fire13 ] {lavaman_charge();};
 	QCPP_STATE(68.0f, G->lavaman_fire13);
-	qc::lavaman_charge (game::self ());
+	qc::lavaman_charge (self);
 }
 
 // rogue_lavaman.qc:249
-void lavaman_fire13 ()
+void lavaman_fire13 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_fire13);
 	// void() lavaman_fire13 =[ $attack13, lavaman_fire14 ] {ai_face();};
 	QCPP_STATE(69.0f, G->lavaman_fire14);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // rogue_lavaman.qc:250
-void lavaman_fire14 ()
+void lavaman_fire14 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_fire14);
 	// void() lavaman_fire14 =[ $attack14, lavaman_fire15 ] {ai_face();};
 	QCPP_STATE(70.0f, G->lavaman_fire15);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // rogue_lavaman.qc:251
-void lavaman_fire15 ()
+void lavaman_fire15 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_fire15);
 	// void() lavaman_fire15 =[ $attack15, lavaman_fire16 ] {lavaman_charge();};
 	QCPP_STATE(71.0f, G->lavaman_fire16);
-	qc::lavaman_charge (game::self ());
+	qc::lavaman_charge (self);
 }
 
 // rogue_lavaman.qc:252
-void lavaman_fire16 ()
+void lavaman_fire16 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_fire16);
 	// void() lavaman_fire16 =[ $attack16, lavaman_fire17 ] {lavaman_charge();};
 	QCPP_STATE(72.0f, G->lavaman_fire17);
-	qc::lavaman_charge (game::self ());
+	qc::lavaman_charge (self);
 }
 
 // rogue_lavaman.qc:253
-void lavaman_fire17 ()
+void lavaman_fire17 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_fire17);
 	// void() lavaman_fire17 =[ $attack17, lavaman_fire18 ] {ai_face();};
 	QCPP_STATE(73.0f, G->lavaman_fire18);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // rogue_lavaman.qc:254
-void lavaman_fire18 ()
+void lavaman_fire18 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_fire18);
 	// void() lavaman_fire18 =[ $attack18, lavaman_fire19 ] {lavaman_missile(2);};
 	QCPP_STATE(74.0f, G->lavaman_fire19);
-	qc::lavaman_missile (game::self (), 2.0f);
+	qc::lavaman_missile (self, 2.0f);
 }
 
 // rogue_lavaman.qc:255
-void lavaman_fire19 ()
+void lavaman_fire19 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_fire19);
 	// void() lavaman_fire19 =[ $attack19, lavaman_fire20 ] {ai_face();};
 	QCPP_STATE(75.0f, G->lavaman_fire20);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // rogue_lavaman.qc:256
-void lavaman_fire20 ()
+void lavaman_fire20 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_fire20);
 	// void() lavaman_fire20 =[ $attack20, lavaman_fire21 ] {ai_face();};
 	QCPP_STATE(76.0f, G->lavaman_fire21);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // rogue_lavaman.qc:257
-void lavaman_fire21 ()
+void lavaman_fire21 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_fire21);
 	// void() lavaman_fire21 =[ $attack21, lavaman_fire22 ] {ai_face();};
 	QCPP_STATE(77.0f, G->lavaman_fire22);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // rogue_lavaman.qc:258
-void lavaman_fire22 ()
+void lavaman_fire22 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_fire22);
 	// void() lavaman_fire22 =[ $attack22, lavaman_fire23 ] {lavaman_charge();};
 	QCPP_STATE(78.0f, G->lavaman_fire23);
-	qc::lavaman_charge (game::self ());
+	qc::lavaman_charge (self);
 }
 
 // rogue_lavaman.qc:259
@@ -2640,133 +2640,133 @@ void lavaman_charge ()
 void lavaman_fire1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::lavaman_fire1 ();
+	qc::lavaman_fire1 (game::self ());
 	QCPP_DONEG();
 }
 void lavaman_fire2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::lavaman_fire2 ();
+	qc::lavaman_fire2 (game::self ());
 	QCPP_DONEG();
 }
 void lavaman_fire3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::lavaman_fire3 ();
+	qc::lavaman_fire3 (game::self ());
 	QCPP_DONEG();
 }
 void lavaman_fire4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::lavaman_fire4 ();
+	qc::lavaman_fire4 (game::self ());
 	QCPP_DONEG();
 }
 void lavaman_fire5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::lavaman_fire5 ();
+	qc::lavaman_fire5 (game::self ());
 	QCPP_DONEG();
 }
 void lavaman_fire6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::lavaman_fire6 ();
+	qc::lavaman_fire6 (game::self ());
 	QCPP_DONEG();
 }
 void lavaman_fire7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::lavaman_fire7 ();
+	qc::lavaman_fire7 (game::self ());
 	QCPP_DONEG();
 }
 void lavaman_fire8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::lavaman_fire8 ();
+	qc::lavaman_fire8 (game::self ());
 	QCPP_DONEG();
 }
 void lavaman_fire9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::lavaman_fire9 ();
+	qc::lavaman_fire9 (game::self ());
 	QCPP_DONEG();
 }
 void lavaman_fire10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::lavaman_fire10 ();
+	qc::lavaman_fire10 (game::self ());
 	QCPP_DONEG();
 }
 void lavaman_fire11 ()
 {
 	float *const qg = qcvm->globals;
-	qc::lavaman_fire11 ();
+	qc::lavaman_fire11 (game::self ());
 	QCPP_DONEG();
 }
 void lavaman_fire12 ()
 {
 	float *const qg = qcvm->globals;
-	qc::lavaman_fire12 ();
+	qc::lavaman_fire12 (game::self ());
 	QCPP_DONEG();
 }
 void lavaman_fire13 ()
 {
 	float *const qg = qcvm->globals;
-	qc::lavaman_fire13 ();
+	qc::lavaman_fire13 (game::self ());
 	QCPP_DONEG();
 }
 void lavaman_fire14 ()
 {
 	float *const qg = qcvm->globals;
-	qc::lavaman_fire14 ();
+	qc::lavaman_fire14 (game::self ());
 	QCPP_DONEG();
 }
 void lavaman_fire15 ()
 {
 	float *const qg = qcvm->globals;
-	qc::lavaman_fire15 ();
+	qc::lavaman_fire15 (game::self ());
 	QCPP_DONEG();
 }
 void lavaman_fire16 ()
 {
 	float *const qg = qcvm->globals;
-	qc::lavaman_fire16 ();
+	qc::lavaman_fire16 (game::self ());
 	QCPP_DONEG();
 }
 void lavaman_fire17 ()
 {
 	float *const qg = qcvm->globals;
-	qc::lavaman_fire17 ();
+	qc::lavaman_fire17 (game::self ());
 	QCPP_DONEG();
 }
 void lavaman_fire18 ()
 {
 	float *const qg = qcvm->globals;
-	qc::lavaman_fire18 ();
+	qc::lavaman_fire18 (game::self ());
 	QCPP_DONEG();
 }
 void lavaman_fire19 ()
 {
 	float *const qg = qcvm->globals;
-	qc::lavaman_fire19 ();
+	qc::lavaman_fire19 (game::self ());
 	QCPP_DONEG();
 }
 void lavaman_fire20 ()
 {
 	float *const qg = qcvm->globals;
-	qc::lavaman_fire20 ();
+	qc::lavaman_fire20 (game::self ());
 	QCPP_DONEG();
 }
 void lavaman_fire21 ()
 {
 	float *const qg = qcvm->globals;
-	qc::lavaman_fire21 ();
+	qc::lavaman_fire21 (game::self ());
 	QCPP_DONEG();
 }
 void lavaman_fire22 ()
 {
 	float *const qg = qcvm->globals;
-	qc::lavaman_fire22 ();
+	qc::lavaman_fire22 (game::self ());
 	QCPP_DONEG();
 }
 void lavaman_fire23 ()

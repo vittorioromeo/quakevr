@@ -541,73 +541,73 @@ void ad_boil_expl1 (Ent self)
 }
 
 // ad/ad_mon_boil.qc:89
-void ad_boil_expl2 ()
+void ad_boil_expl2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_boil_expl2);
 	// void() ad_boil_expl2 = [ $explode2, ad_boil_expl3 ] {ad_ai_face();};
 	QCPP_STATE(41.0f, G->ad_boil_expl3);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_boil.qc:90
-void ad_boil_expl3 ()
+void ad_boil_expl3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_boil_expl3);
 	// void() ad_boil_expl3 = [ $explode3, ad_boil_expl4 ] {ad_ai_face();};
 	QCPP_STATE(42.0f, G->ad_boil_expl4);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_boil.qc:91
-void ad_boil_expl4 ()
+void ad_boil_expl4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_boil_expl4);
 	// void() ad_boil_expl4 = [ $explode4, ad_boil_expl5 ] {ad_ai_face();};
 	QCPP_STATE(43.0f, G->ad_boil_expl5);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_boil.qc:92
-void ad_boil_expl5 ()
+void ad_boil_expl5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_boil_expl5);
 	// void() ad_boil_expl5 = [ $explode5, ad_boil_expl6 ] {ad_ai_face();};
 	QCPP_STATE(44.0f, G->ad_boil_expl6);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_boil.qc:93
-void ad_boil_expl6 ()
+void ad_boil_expl6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_boil_expl6);
 	// void() ad_boil_expl6 = [ $explode6, ad_boil_expl7 ] {ad_ai_face();};
 	QCPP_STATE(45.0f, G->ad_boil_expl7);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_boil.qc:94
-void ad_boil_expl7 ()
+void ad_boil_expl7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_boil_expl7);
 	// void() ad_boil_expl7 = [ $explode7, ad_boil_expl8 ] {ad_ai_face();};
 	QCPP_STATE(46.0f, G->ad_boil_expl8);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_boil.qc:95
-void ad_boil_expl8 ()
+void ad_boil_expl8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_boil_expl8);
 	// void() ad_boil_expl8 = [ $explode8, ad_boil_expl9 ] {ad_ai_face();};
 	QCPP_STATE(47.0f, G->ad_boil_expl9);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_boil.qc:96
@@ -1706,43 +1706,43 @@ void ad_boil_expl1 ()
 void ad_boil_expl2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_boil_expl2 ();
+	qc::ad_boil_expl2 (game::self ());
 	QCPP_DONEG();
 }
 void ad_boil_expl3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_boil_expl3 ();
+	qc::ad_boil_expl3 (game::self ());
 	QCPP_DONEG();
 }
 void ad_boil_expl4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_boil_expl4 ();
+	qc::ad_boil_expl4 (game::self ());
 	QCPP_DONEG();
 }
 void ad_boil_expl5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_boil_expl5 ();
+	qc::ad_boil_expl5 (game::self ());
 	QCPP_DONEG();
 }
 void ad_boil_expl6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_boil_expl6 ();
+	qc::ad_boil_expl6 (game::self ());
 	QCPP_DONEG();
 }
 void ad_boil_expl7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_boil_expl7 ();
+	qc::ad_boil_expl7 (game::self ());
 	QCPP_DONEG();
 }
 void ad_boil_expl8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_boil_expl8 ();
+	qc::ad_boil_expl8 (game::self ());
 	QCPP_DONEG();
 }
 void ad_boil_expl9 ()

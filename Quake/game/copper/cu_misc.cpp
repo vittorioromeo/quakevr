@@ -79,13 +79,13 @@ void cu_info_null (Ent self)
 Used as a positional target for lighting. Present in game.
 */
 // copper/cu_misc.qc:32
-void cu_info_notnull ()
+void cu_info_notnull (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_info_notnull);
 	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn(game::self ());
+	t0 = qc::cu_SUB_ShouldSpawn(self);
 	if (!QI(t0))
 	{
 		return;
@@ -675,7 +675,7 @@ void cu_target_kill_remove (Ent cu_t)
 	if ((float)((int)E(G->self)->spawnflags & (int)1.0f) == 0.0f)
 	{
 		// cu_RemoveTarget(cu_t);
-		qc::cu_RemoveTarget(cu_t);
+		qc::cu_RemoveTarget(game::self (), cu_t);
 		// return;
 		return;
 	}
@@ -715,7 +715,7 @@ void cu_target_kill_remove (Ent cu_t)
 		return;
 	}
 	// cu_RemoveTarget(cu_t);
-	qc::cu_RemoveTarget(cu_t);
+	qc::cu_RemoveTarget(game::self (), cu_t);
 	// }
 }
 
@@ -1491,7 +1491,7 @@ void cu_info_null ()
 void cu_info_notnull ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_info_notnull ();
+	qc::cu_info_notnull (game::self ());
 	QCPP_DONEG();
 }
 void cu_misc_model_animate ()

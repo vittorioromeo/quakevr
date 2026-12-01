@@ -220,7 +220,7 @@ void AD_HealthItemsTest (float request, Ent p)
 		}
 		else
 		{
-			qc::item_healthgem();
+			qc::item_healthgem(game::self ());
 			// VRPlaceItemNow();
 		}
 		qc::VRPlaceItemNow();
@@ -832,19 +832,19 @@ void AD_RulesTest (float request, Ent p)
 				switch (qcpp_case(kind))
 				{
 				case 0:
-					qc::item_shells();
+					qc::item_shells(game::self ());
 					// else if(kind == 1) item_spikes();
 					break;
 				case 1:
-					qc::item_spikes();
+					qc::item_spikes(game::self ());
 					// else if(kind == 2) item_rockets();
 					break;
 				case 2:
-					qc::item_rockets();
+					qc::item_rockets(game::self ());
 					// else item_cells();
 					break;
 				default:
-					qc::item_cells();
+					qc::item_cells(game::self ());
 					// entity report = spawn();
 					break;
 				}
@@ -1310,7 +1310,7 @@ void AD_RulesTest (float request, Ent p)
 		// self = pyro;
 		G->self = Ent (pyro);
 		// ad_BurnDeBuff(p);
-		qc::ad_BurnDeBuff(p);
+		qc::ad_BurnDeBuff(game::self (), p);
 		// self = os;
 		G->self = Ent (os);
 		// remove(pyro);

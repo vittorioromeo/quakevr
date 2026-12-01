@@ -2583,7 +2583,7 @@ void vr_dummy_attack_toggle_think (Ent self)
 }
 
 // vr_dummy.qc:1367
-void vr_dummy_attack_toggle_use ()
+void vr_dummy_attack_toggle_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::vr_dummy_attack_toggle_use);
@@ -2602,7 +2602,7 @@ void vr_dummy_attack_toggle_use ()
 	}
 	bi::cvar_set (QSTRS(51949, "vr_dummy_attacks"), Str (ternary));
 	// vr_dummy_attack_toggle_show();
-	qc::vr_dummy_attack_toggle_show(game::self ());
+	qc::vr_dummy_attack_toggle_show(self);
 	// if(!(activator.flags & FL_CLIENT))
 	if (!QI((float)((int)E(G->activator)->flags & (int)G->FL_CLIENT_)))
 	{
@@ -2969,7 +2969,7 @@ void vr_dummy_attack_toggle_think ()
 void vr_dummy_attack_toggle_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::vr_dummy_attack_toggle_use ();
+	qc::vr_dummy_attack_toggle_use (game::self ());
 	QCPP_DONEG();
 }
 void vr_dummy_attack_toggle ()

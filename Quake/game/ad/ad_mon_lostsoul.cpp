@@ -834,83 +834,83 @@ void ad_lost_grow1 ()
 }
 
 // ad/ad_mon_lostsoul.qc:413
-void ad_lost_grow2 ()
+void ad_lost_grow2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_lost_grow2);
 	// void() ad_lost_grow2 = [ $grow2, ad_lost_grow3 ] {ad_lost_growangle();};
 	QCPP_STATE(67.0f, G->ad_lost_grow3);
-	qc::ad_lost_growangle (game::self ());
+	qc::ad_lost_growangle (self);
 }
 
 // ad/ad_mon_lostsoul.qc:414
-void ad_lost_grow3 ()
+void ad_lost_grow3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_lost_grow3);
 	// void() ad_lost_grow3 = [ $grow3, ad_lost_grow4 ] {ad_lost_growangle();};
 	QCPP_STATE(68.0f, G->ad_lost_grow4);
-	qc::ad_lost_growangle (game::self ());
+	qc::ad_lost_growangle (self);
 }
 
 // ad/ad_mon_lostsoul.qc:415
-void ad_lost_grow4 ()
+void ad_lost_grow4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_lost_grow4);
 	// void() ad_lost_grow4 = [ $grow4, ad_lost_grow5 ] {ad_lost_growangle();};
 	QCPP_STATE(69.0f, G->ad_lost_grow5);
-	qc::ad_lost_growangle (game::self ());
+	qc::ad_lost_growangle (self);
 }
 
 // ad/ad_mon_lostsoul.qc:416
-void ad_lost_grow5 ()
+void ad_lost_grow5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_lost_grow5);
 	// void() ad_lost_grow5 = [ $grow5, ad_lost_grow6 ] {ad_lost_growangle();};
 	QCPP_STATE(70.0f, G->ad_lost_grow6);
-	qc::ad_lost_growangle (game::self ());
+	qc::ad_lost_growangle (self);
 }
 
 // ad/ad_mon_lostsoul.qc:417
-void ad_lost_grow6 ()
+void ad_lost_grow6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_lost_grow6);
 	// void() ad_lost_grow6 = [ $grow6, ad_lost_grow7 ] {ad_lost_growangle();};
 	QCPP_STATE(71.0f, G->ad_lost_grow7);
-	qc::ad_lost_growangle (game::self ());
+	qc::ad_lost_growangle (self);
 }
 
 // ad/ad_mon_lostsoul.qc:418
-void ad_lost_grow7 ()
+void ad_lost_grow7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_lost_grow7);
 	// void() ad_lost_grow7 = [ $grow7, ad_lost_grow8 ] {ad_lost_growangle();};
 	QCPP_STATE(72.0f, G->ad_lost_grow8);
-	qc::ad_lost_growangle (game::self ());
+	qc::ad_lost_growangle (self);
 }
 
 // ad/ad_mon_lostsoul.qc:419
-void ad_lost_grow8 ()
+void ad_lost_grow8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_lost_grow8);
 	// void() ad_lost_grow8 = [ $grow8, ad_lost_grow9 ] {ad_lost_growangle();};
 	QCPP_STATE(73.0f, G->ad_lost_grow9);
-	qc::ad_lost_growangle (game::self ());
+	qc::ad_lost_growangle (self);
 }
 
 // ad/ad_mon_lostsoul.qc:420
-void ad_lost_grow9 ()
+void ad_lost_grow9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_lost_grow9);
 	// void() ad_lost_grow9 = [ $grow9, ad_lost_grow10] {ad_lost_growangle();};
 	QCPP_STATE(74.0f, G->ad_lost_grow10);
-	qc::ad_lost_growangle (game::self ());
+	qc::ad_lost_growangle (self);
 }
 
 // ad/ad_mon_lostsoul.qc:421
@@ -1301,7 +1301,7 @@ void ad_minion_lostsoul (glm::vec3 ad_minion_org, Ent ad_minion_targ)
 	float t0;
 	int ad_minion;
 	// if (ad_entity_pcontent(ad_minion_org)) return;
-	t0 = qc::ad_entity_pcontent(ad_minion_org) != 0.0f;
+	t0 = qc::ad_entity_pcontent(game::self (), ad_minion_org) != 0.0f;
 	if (QI(t0))
 	{
 		return;
@@ -1443,49 +1443,49 @@ void ad_lost_grow1 ()
 void ad_lost_grow2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_lost_grow2 ();
+	qc::ad_lost_grow2 (game::self ());
 	QCPP_DONEG();
 }
 void ad_lost_grow3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_lost_grow3 ();
+	qc::ad_lost_grow3 (game::self ());
 	QCPP_DONEG();
 }
 void ad_lost_grow4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_lost_grow4 ();
+	qc::ad_lost_grow4 (game::self ());
 	QCPP_DONEG();
 }
 void ad_lost_grow5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_lost_grow5 ();
+	qc::ad_lost_grow5 (game::self ());
 	QCPP_DONEG();
 }
 void ad_lost_grow6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_lost_grow6 ();
+	qc::ad_lost_grow6 (game::self ());
 	QCPP_DONEG();
 }
 void ad_lost_grow7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_lost_grow7 ();
+	qc::ad_lost_grow7 (game::self ());
 	QCPP_DONEG();
 }
 void ad_lost_grow8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_lost_grow8 ();
+	qc::ad_lost_grow8 (game::self ());
 	QCPP_DONEG();
 }
 void ad_lost_grow9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_lost_grow9 ();
+	qc::ad_lost_grow9 (game::self ());
 	QCPP_DONEG();
 }
 void ad_lost_grow10 ()

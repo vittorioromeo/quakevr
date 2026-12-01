@@ -482,12 +482,12 @@ Keys:
 "count" - limit number of times to respawn
 */
 // copper/cu_item_health_armor.qc:325
-void cu_item_armor1 ()
+void cu_item_armor1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_item_armor1);
 	// void() cu_item_armor1 = { cu_StartArmor(0,100); }
-	qc::cu_StartArmor (game::self (), 0.0f, 100.0f);
+	qc::cu_StartArmor (self, 0.0f, 100.0f);
 }
 
 /*cu:QUAKED item_armor2 (0 .5 .5) (-16 -16 0) (16 16 32) ? ? SUSPENDED
@@ -500,12 +500,12 @@ Keys:
 "count" - limit number of times to respawn
 */
 // copper/cu_item_health_armor.qc:340
-void cu_item_armor2 ()
+void cu_item_armor2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_item_armor2);
 	// void() cu_item_armor2 = { cu_StartArmor(1,150); }
-	qc::cu_StartArmor (game::self (), 1.0f, 150.0f);
+	qc::cu_StartArmor (self, 1.0f, 150.0f);
 }
 
 /*cu:QUAKED item_armorInv (0 .5 .5) (-16 -16 0) (16 16 32) ? ? SUSPENDED
@@ -566,13 +566,13 @@ void cu_StartArmor ()
 void cu_item_armor1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_item_armor1 ();
+	qc::cu_item_armor1 (game::self ());
 	QCPP_DONEG();
 }
 void cu_item_armor2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_item_armor2 ();
+	qc::cu_item_armor2 (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

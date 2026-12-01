@@ -558,23 +558,23 @@ void ad_eel_die13 ()
 }
 
 // ad/ad_mon_eel.qc:130
-void ad_eel_die14 ()
+void ad_eel_die14 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eel_die14);
 	// void() ad_eel_die14 = [ $edeath14, ad_eel_die15 ] {ad_monster_death_postcheck();};
 	QCPP_STATE(19.0f, G->ad_eel_die15);
-	qc::ad_monster_death_postcheck (game::self ());
+	qc::ad_monster_death_postcheck (self);
 }
 
 // ad/ad_mon_eel.qc:131
-void ad_eel_die15 ()
+void ad_eel_die15 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eel_die15);
 	// void() ad_eel_die15 = [ $edeath15, ad_eel_die15 ] {ad_monster_deadbody_check();};
 	QCPP_STATE(20.0f, G->ad_eel_die15);
-	qc::ad_monster_deadbody_check (game::self ());
+	qc::ad_monster_deadbody_check (self);
 }
 
 // ad/ad_mon_eel.qc:135
@@ -959,13 +959,13 @@ void ad_eel_die13 ()
 void ad_eel_die14 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_eel_die14 ();
+	qc::ad_eel_die14 (game::self ());
 	QCPP_DONEG();
 }
 void ad_eel_die15 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_eel_die15 ();
+	qc::ad_eel_die15 (game::self ());
 	QCPP_DONEG();
 }
 void ad_eel_die ()

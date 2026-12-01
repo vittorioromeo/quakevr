@@ -148,12 +148,12 @@ glm::vec3 VRGetWeaponFireRot (Ent self, float xHand)
 }
 
 // vr_util.qc:106
-glm::vec3 VRGetWeaponFireRotFwd (float xHand)
+glm::vec3 VRGetWeaponFireRotFwd (Ent self, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VRGetWeaponFireRotFwd);
 	// makeforward(VRGetWeaponFireRot(xHand));
-	bi::makeforward (qc::VRGetWeaponFireRot(game::self (), xHand));
+	bi::makeforward (qc::VRGetWeaponFireRot(self, xHand));
 	// return v_forward;
 	return G->v_forward;
 }
@@ -397,12 +397,12 @@ float VRGetCurrentAmmo (Ent self, float xHand)
 }
 
 // vr_util.qc:310
-float VRIsAmmolessWeapon (float xHand)
+float VRIsAmmolessWeapon (Ent self, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VRIsAmmolessWeapon);
 	// return VRGetCurrentAmmo(xHand) == AID_NONE;
-	F(OFS_RETURN) = qc::VRGetCurrentAmmo(game::self (), xHand);
+	F(OFS_RETURN) = qc::VRGetCurrentAmmo(self, xHand);
 	return F(OFS_RETURN) == G->cVR_OffHand;
 }
 
@@ -970,7 +970,7 @@ float VRIsWeaponReloadingEnabledForInst (Ent ent, float wid, Ent inst)
 		t2 = t1 != 0.0f;
 		if (!t2)
 		{
-			F(OFS_RETURN) = qc::VR_Reload_ModeOfInst(wid, inst);
+			F(OFS_RETURN) = qc::VR_Reload_ModeOfInst(game::self (), wid, inst);
 			t2 = F(OFS_RETURN) != G->cVR_OffHand;
 		}
 		t1 = t1 || t2;
@@ -1029,7 +1029,7 @@ float VRIsWeaponReloadFlickingEnabledFor (Ent self, Ent ent, float xHand)
 	t0 = t0 && F(OFS_RETURN);
 	if (QI(t0))
 	{
-		t5 = !qc::AD_WidowmakerIn(ent, xHand);
+		t5 = !qc::AD_WidowmakerIn(game::self (), ent, xHand);
 	}
 	return t0 && t5;
 }
@@ -1367,7 +1367,7 @@ void VRGetWeaponFireRot ()
 void VRGetWeaponFireRotFwd ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::VRGetWeaponFireRotFwd (F(OFS_PARM0));
+	const glm::vec3 r = qc::VRGetWeaponFireRotFwd (game::self (), F(OFS_PARM0));
 	QSETV(OFS_RETURN, r);
 }
 void VR_WeaponFired ()
@@ -1460,7 +1460,7 @@ void VRGetCurrentAmmo ()
 void VRIsAmmolessWeapon ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VRIsAmmolessWeapon (F(OFS_PARM0));
+	F(OFS_RETURN) = qc::VRIsAmmolessWeapon (game::self (), F(OFS_PARM0));
 }
 void VRPassEntWeapon ()
 {

@@ -1166,11 +1166,11 @@ glm::vec3 VR_FlatThrow_FromShifted (Ent self, float xHand, float xUp, glm::vec3 
 }
 
 // vr_flatgrenade.qc:535
-glm::vec3 VR_FlatThrow_From (float xHand, float xUp)
+glm::vec3 VR_FlatThrow_From (Ent self, float xHand, float xUp)
 {
 	const FnFrame frame (fnum::VR_FlatThrow_From);
 	// return VR_FlatThrow_FromShifted(xHand, xUp, '0 0 0');
-	return qc::VR_FlatThrow_FromShifted(game::self (), xHand, xUp, glm::vec3(0.0f, 0.0f, 0.0f));
+	return qc::VR_FlatThrow_FromShifted(self, xHand, xUp, glm::vec3(0.0f, 0.0f, 0.0f));
 }
 
 // vr_flatgrenade.qc:542
@@ -1226,7 +1226,7 @@ void VR_FlatGrenade_Throw (float xHand, Ent g_, float xHeld)
 	// float up = VR_FlatGrenade_Up();
 	up = qc::VR_FlatGrenade_Up();
 	// vector start = VR_FlatThrow_From(xHand, up);
-	start = qc::VR_FlatThrow_From(xHand, up);
+	start = qc::VR_FlatThrow_From(self, xHand, up);
 	// vector dir = vr_flatthrow_dir;
 	dir = G->vr_flatthrow_dir;
 	// VR_Hand_Release(self, xHand, "throw");
@@ -1993,15 +1993,15 @@ float VR_FlatThrow_What (Ent self, float xHand)
 }
 
 // vr_flatgrenade.qc:913
-float VR_FlatThrow_Choose ()
+float VR_FlatThrow_Choose (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FlatThrow_Choose);
 	float wOff, wMain;
 	// float wOff = VR_FlatThrow_What(cVR_OffHand);
-	wOff = qc::VR_FlatThrow_What(game::self (), G->cVR_OffHand);
+	wOff = qc::VR_FlatThrow_What(self, G->cVR_OffHand);
 	// float wMain = VR_FlatThrow_What(cVR_MainHand);
-	wMain = qc::VR_FlatThrow_What(game::self (), G->TRUE_);
+	wMain = qc::VR_FlatThrow_What(self, G->TRUE_);
 	// if(wOff == 2 || wOff == 3) { return cVR_OffHand; }
 	if ((wOff == 2.0f) || (wOff == 3.0f))
 	{
@@ -2247,7 +2247,7 @@ void VR_FlatThrow_Press (Ent self)
 		return;
 	}
 	// float h = VR_FlatThrow_Choose();
-	h = qc::VR_FlatThrow_Choose();
+	h = qc::VR_FlatThrow_Choose(game::self ());
 	// if(h < 0)
 	if (h < 0.0f)
 	{
@@ -2395,7 +2395,7 @@ void VR_FlatThrow_Drop ()
 		return;
 	}
 	// vector from = VR_FlatThrow_From(h, 0);
-	from = qc::VR_FlatThrow_From(h, 0.0f);
+	from = qc::VR_FlatThrow_From(self, h, 0.0f);
 	// vector dir = vr_flatthrow_dir;
 	dir = G->vr_flatthrow_dir;
 	// vector rot = VRGetHandRot(h);
@@ -2522,7 +2522,7 @@ void VR_FlatThrow_Drop ()
 			G->vr_wpn_dropped = G->world;
 			// DropWeaponInHand(self, h, VRGetEntWeapon(self, h), VRGetEntWeaponFlags(self, h));
 			t29 = (self->weapon * (h != G->cVR_OffHand)) + (self->weapon2 * (h == G->cVR_OffHand));
-			qc::DropWeaponInHand(G->self, h, t29, (self->weaponflags * (h != G->cVR_OffHand)) + (self->weaponflags2 * (h == G->cVR_OffHand)));
+			qc::DropWeaponInHand(self, G->self, h, t29, (self->weaponflags * (h != G->cVR_OffHand)) + (self->weaponflags2 * (h == G->cVR_OffHand)));
 			// VRHandStopFiring(self, h);
 			qc::VRHandStopFiring(G->self, h);
 			// dropped = vr_wpn_dropped;
@@ -2666,7 +2666,7 @@ void VR_FlatThrow_Throw (float xHeld)
 	// float speed = VR_FlatThrow_Speed(xHeld);
 	speed = qc::VR_FlatThrow_Speed(xHeld);
 	// vector from = VR_FlatThrow_From(h, VR_FlatThrow_Up());
-	from = qc::VR_FlatThrow_From(h, qc::VR_FlatThrow_Up());
+	from = qc::VR_FlatThrow_From(self, h, qc::VR_FlatThrow_Up());
 	// vector ang = vr_flatthrow_ang;
 	ang = G->vr_flatthrow_ang;
 	// vector dir = vr_flatthrow_dir;
@@ -2800,7 +2800,7 @@ void VR_FlatThrow_Throw (float xHeld)
 			G->vr_wpn_dropped = G->world;
 			// DropWeaponInHand(self, h, VRGetEntWeapon(self, h), VRGetEntWeaponFlags(self, h));
 			t28 = (self->weapon * (h != G->cVR_OffHand)) + (self->weapon2 * (h == G->cVR_OffHand));
-			qc::DropWeaponInHand(G->self, h, t28, (self->weaponflags * (h != G->cVR_OffHand)) + (self->weaponflags2 * (h == G->cVR_OffHand)));
+			qc::DropWeaponInHand(self, G->self, h, t28, (self->weaponflags * (h != G->cVR_OffHand)) + (self->weaponflags2 * (h == G->cVR_OffHand)));
 			// VRHandStopFiring(self, h);
 			qc::VRHandStopFiring(G->self, h);
 			// thrown = vr_wpn_dropped;
@@ -3795,7 +3795,7 @@ void VR_FlatThrow_FromShifted ()
 void VR_FlatThrow_From ()
 {
 	float *const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_FlatThrow_From (F(OFS_PARM0), F(OFS_PARM1));
+	const glm::vec3 r = qc::VR_FlatThrow_From (game::self (), F(OFS_PARM0), F(OFS_PARM1));
 	QSETV(OFS_RETURN, r);
 }
 void VR_FlatGrenade_Speed ()
@@ -3883,7 +3883,7 @@ void VR_FlatThrow_What ()
 void VR_FlatThrow_Choose ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_FlatThrow_Choose ();
+	F(OFS_RETURN) = qc::VR_FlatThrow_Choose (game::self ());
 }
 void VR_FlatThrow_BeginWind ()
 {

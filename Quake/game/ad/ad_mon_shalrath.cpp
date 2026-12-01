@@ -533,84 +533,84 @@ void ad_shal_attack1 (Ent self)
 }
 
 // ad/ad_mon_shalrath.qc:168
-void ad_shal_attack2 ()
+void ad_shal_attack2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_shal_attack2);
 	// void() ad_shal_attack2  =[ $attack2, ad_shal_attack3 ] {ad_ai_face();};
 	QCPP_STATE(1.0f, G->ad_shal_attack3);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_shalrath.qc:169
-void ad_shal_attack3 ()
+void ad_shal_attack3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_shal_attack3);
 	// void() ad_shal_attack3  =[ $attack3, ad_shal_attack4 ] {ad_ai_face();};
 	QCPP_STATE(2.0f, G->ad_shal_attack4);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_shalrath.qc:170
-void ad_shal_attack4 ()
+void ad_shal_attack4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_shal_attack4);
 	// void() ad_shal_attack4  =[ $attack4, ad_shal_attack5 ] {ad_ai_face();};
 	QCPP_STATE(3.0f, G->ad_shal_attack5);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_shalrath.qc:171
-void ad_shal_attack5 ()
+void ad_shal_attack5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_shal_attack5);
 	// void() ad_shal_attack5  =[ $attack5, ad_shal_attack6 ] {ad_ai_face();};
 	QCPP_STATE(4.0f, G->ad_shal_attack6);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_shalrath.qc:172
-void ad_shal_attack6 ()
+void ad_shal_attack6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_shal_attack6);
 	// void() ad_shal_attack6  =[ $attack6, ad_shal_attack7 ] {ad_Setup_ShalHome('-26 12 20',0);};
 	QCPP_STATE(5.0f, G->ad_shal_attack7);
-	qc::ad_Setup_ShalHome (game::self (), glm::vec3(-26.0f, 12.0f, 20.0f), 0.0f);
+	qc::ad_Setup_ShalHome (self, glm::vec3(-26.0f, 12.0f, 20.0f), 0.0f);
 }
 
 // ad/ad_mon_shalrath.qc:173
-void ad_shal_attack7 ()
+void ad_shal_attack7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_shal_attack7);
 	// void() ad_shal_attack7  =[ $attack7, ad_shal_attack8 ] {ad_Setup_ShalHome('-18 10 30',2);};
 	QCPP_STATE(6.0f, G->ad_shal_attack8);
-	qc::ad_Setup_ShalHome (game::self (), glm::vec3(-18.0f, 10.0f, 30.0f), 2.0f);
+	qc::ad_Setup_ShalHome (self, glm::vec3(-18.0f, 10.0f, 30.0f), 2.0f);
 }
 
 // ad/ad_mon_shalrath.qc:174
-void ad_shal_attack8 ()
+void ad_shal_attack8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_shal_attack8);
 	// void() ad_shal_attack8  =[ $attack8, ad_shal_attack9 ] {ad_Setup_ShalHome('12 8 36',7);};
 	QCPP_STATE(7.0f, G->ad_shal_attack9);
-	qc::ad_Setup_ShalHome (game::self (), glm::vec3(12.0f, 8.0f, 36.0f), 7.0f);
+	qc::ad_Setup_ShalHome (self, glm::vec3(12.0f, 8.0f, 36.0f), 7.0f);
 }
 
 // ad/ad_mon_shalrath.qc:175
-void ad_shal_attack9 ()
+void ad_shal_attack9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_shal_attack9);
 	// void() ad_shal_attack9  =[ $attack9, ad_shal_attack10] {ad_shalrath_finish_attachment();ad_ShalMissile();};
 	QCPP_STATE(8.0f, G->ad_shal_attack10);
-	qc::ad_shalrath_finish_attachment (game::self ());
-	qc::ad_ShalMissile (game::self ());
+	qc::ad_shalrath_finish_attachment (self);
+	qc::ad_ShalMissile (self);
 }
 
 // ad/ad_mon_shalrath.qc:176
@@ -684,94 +684,94 @@ void ad_Setup_ShalrathEgg (Ent self, glm::vec3 ad_eggofs, float ad_eggframe)
 }
 
 // ad/ad_mon_shalrath.qc:216
-void ad_shal_minion1 ()
+void ad_shal_minion1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_shal_minion1);
 	// void() ad_shal_minion1  =[ $attack1, ad_shal_minion2 ] {ad_ai_face();};
 	QCPP_STATE(0.0f, G->ad_shal_minion2);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_shalrath.qc:217
-void ad_shal_minion2 ()
+void ad_shal_minion2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_shal_minion2);
 	// void() ad_shal_minion2  =[ $attack2, ad_shal_minion3 ] {ad_Setup_ShalrathEgg('2 24 18',0);};
 	QCPP_STATE(1.0f, G->ad_shal_minion3);
-	qc::ad_Setup_ShalrathEgg (game::self (), glm::vec3(2.0f, 24.0f, 18.0f), 0.0f);
+	qc::ad_Setup_ShalrathEgg (self, glm::vec3(2.0f, 24.0f, 18.0f), 0.0f);
 }
 
 // ad/ad_mon_shalrath.qc:218
-void ad_shal_minion3 ()
+void ad_shal_minion3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_shal_minion3);
 	// void() ad_shal_minion3  =[ $attack3, ad_shal_minion4 ] {ad_Setup_ShalrathEgg('-8 24 18',1);};
 	QCPP_STATE(2.0f, G->ad_shal_minion4);
-	qc::ad_Setup_ShalrathEgg (game::self (), glm::vec3(-8.0f, 24.0f, 18.0f), 1.0f);
+	qc::ad_Setup_ShalrathEgg (self, glm::vec3(-8.0f, 24.0f, 18.0f), 1.0f);
 }
 
 // ad/ad_mon_shalrath.qc:219
-void ad_shal_minion4 ()
+void ad_shal_minion4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_shal_minion4);
 	// void() ad_shal_minion4  =[ $attack4, ad_shal_minion5 ] {ad_Setup_ShalrathEgg('-18 22 17',1);};
 	QCPP_STATE(3.0f, G->ad_shal_minion5);
-	qc::ad_Setup_ShalrathEgg (game::self (), glm::vec3(-18.0f, 22.0f, 17.0f), 1.0f);
+	qc::ad_Setup_ShalrathEgg (self, glm::vec3(-18.0f, 22.0f, 17.0f), 1.0f);
 }
 
 // ad/ad_mon_shalrath.qc:220
-void ad_shal_minion5 ()
+void ad_shal_minion5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_shal_minion5);
 	// void() ad_shal_minion5  =[ $attack5, ad_shal_minion6 ] {ad_Setup_ShalrathEgg('-28 18 16',2);};
 	QCPP_STATE(4.0f, G->ad_shal_minion6);
-	qc::ad_Setup_ShalrathEgg (game::self (), glm::vec3(-28.0f, 18.0f, 16.0f), 2.0f);
+	qc::ad_Setup_ShalrathEgg (self, glm::vec3(-28.0f, 18.0f, 16.0f), 2.0f);
 }
 
 // ad/ad_mon_shalrath.qc:221
-void ad_shal_minion6 ()
+void ad_shal_minion6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_shal_minion6);
 	// void() ad_shal_minion6  =[ $attack6, ad_shal_minion7 ] {ad_Setup_ShalrathEgg('-26 12 20',3);};
 	QCPP_STATE(5.0f, G->ad_shal_minion7);
-	qc::ad_Setup_ShalrathEgg (game::self (), glm::vec3(-26.0f, 12.0f, 20.0f), 3.0f);
+	qc::ad_Setup_ShalrathEgg (self, glm::vec3(-26.0f, 12.0f, 20.0f), 3.0f);
 }
 
 // ad/ad_mon_shalrath.qc:222
-void ad_shal_minion7 ()
+void ad_shal_minion7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_shal_minion7);
 	// void() ad_shal_minion7  =[ $attack7, ad_shal_minion8 ] {ad_Setup_ShalrathEgg('-18 10 30',4);};
 	QCPP_STATE(6.0f, G->ad_shal_minion8);
-	qc::ad_Setup_ShalrathEgg (game::self (), glm::vec3(-18.0f, 10.0f, 30.0f), 4.0f);
+	qc::ad_Setup_ShalrathEgg (self, glm::vec3(-18.0f, 10.0f, 30.0f), 4.0f);
 }
 
 // ad/ad_mon_shalrath.qc:223
-void ad_shal_minion8 ()
+void ad_shal_minion8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_shal_minion8);
 	// void() ad_shal_minion8  =[ $attack8, ad_shal_minion9 ] {ad_Setup_ShalrathEgg('12 8 36',5);};
 	QCPP_STATE(7.0f, G->ad_shal_minion9);
-	qc::ad_Setup_ShalrathEgg (game::self (), glm::vec3(12.0f, 8.0f, 36.0f), 5.0f);
+	qc::ad_Setup_ShalrathEgg (self, glm::vec3(12.0f, 8.0f, 36.0f), 5.0f);
 }
 
 // ad/ad_mon_shalrath.qc:224
-void ad_shal_minion9 ()
+void ad_shal_minion9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_shal_minion9);
 	// void() ad_shal_minion9  =[ $attack9, ad_shal_minion10] {ad_shalrath_finish_attachment();ad_Create_Egg('12 8 36');};
 	QCPP_STATE(8.0f, G->ad_shal_minion10);
-	qc::ad_shalrath_finish_attachment (game::self ());
-	qc::ad_Create_Egg (game::self (), glm::vec3(12.0f, 8.0f, 36.0f));
+	qc::ad_shalrath_finish_attachment (self);
+	qc::ad_Create_Egg (self, glm::vec3(12.0f, 8.0f, 36.0f));
 }
 
 // ad/ad_mon_shalrath.qc:225
@@ -851,7 +851,7 @@ void ad_shal_magic (Ent self)
 			F(OFS_RETURN) = qc::ad_query_minionactive(self);
 			if (F(OFS_RETURN) == G->TRUE_)
 			{
-				qc::ad_shal_minion1();
+				qc::ad_shal_minion1(game::self ());
 				// else self.think = self.ad_th_run;
 				goto s545150;
 			}
@@ -879,13 +879,13 @@ void ad_shal_pain1 ()
 }
 
 // ad/ad_mon_shalrath.qc:275
-void ad_shal_pain2 ()
+void ad_shal_pain2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_shal_pain2);
 	// void() ad_shal_pain2 =[ $pain2, ad_shal_pain3 ] {ad_shalrath_finish_attachment();};
 	QCPP_STATE(12.0f, G->ad_shal_pain3);
-	qc::ad_shalrath_finish_attachment (game::self ());
+	qc::ad_shalrath_finish_attachment (self);
 }
 
 // ad/ad_mon_shalrath.qc:276
@@ -1000,23 +1000,23 @@ void ad_shal_death5 ()
 }
 
 // ad/ad_mon_shalrath.qc:309
-void ad_shal_death6 ()
+void ad_shal_death6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_shal_death6);
 	// void() ad_shal_death6 =[ $death6, ad_shal_death7 ] {ad_monster_death_postcheck();};
 	QCPP_STATE(21.0f, G->ad_shal_death7);
-	qc::ad_monster_death_postcheck (game::self ());
+	qc::ad_monster_death_postcheck (self);
 }
 
 // ad/ad_mon_shalrath.qc:310
-void ad_shal_death7 ()
+void ad_shal_death7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_shal_death7);
 	// void() ad_shal_death7 =[ $death7, ad_shal_death7 ] {ad_monster_deadbody_check();};
 	QCPP_STATE(22.0f, G->ad_shal_death7);
-	qc::ad_monster_deadbody_check (game::self ());
+	qc::ad_monster_deadbody_check (self);
 }
 
 // ad/ad_mon_shalrath.qc:314
@@ -1377,49 +1377,49 @@ void ad_shal_attack1 ()
 void ad_shal_attack2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_shal_attack2 ();
+	qc::ad_shal_attack2 (game::self ());
 	QCPP_DONEG();
 }
 void ad_shal_attack3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_shal_attack3 ();
+	qc::ad_shal_attack3 (game::self ());
 	QCPP_DONEG();
 }
 void ad_shal_attack4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_shal_attack4 ();
+	qc::ad_shal_attack4 (game::self ());
 	QCPP_DONEG();
 }
 void ad_shal_attack5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_shal_attack5 ();
+	qc::ad_shal_attack5 (game::self ());
 	QCPP_DONEG();
 }
 void ad_shal_attack6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_shal_attack6 ();
+	qc::ad_shal_attack6 (game::self ());
 	QCPP_DONEG();
 }
 void ad_shal_attack7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_shal_attack7 ();
+	qc::ad_shal_attack7 (game::self ());
 	QCPP_DONEG();
 }
 void ad_shal_attack8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_shal_attack8 ();
+	qc::ad_shal_attack8 (game::self ());
 	QCPP_DONEG();
 }
 void ad_shal_attack9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_shal_attack9 ();
+	qc::ad_shal_attack9 (game::self ());
 	QCPP_DONEG();
 }
 void ad_shal_attack10 ()
@@ -1443,55 +1443,55 @@ void ad_Setup_ShalrathEgg ()
 void ad_shal_minion1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_shal_minion1 ();
+	qc::ad_shal_minion1 (game::self ());
 	QCPP_DONEG();
 }
 void ad_shal_minion2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_shal_minion2 ();
+	qc::ad_shal_minion2 (game::self ());
 	QCPP_DONEG();
 }
 void ad_shal_minion3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_shal_minion3 ();
+	qc::ad_shal_minion3 (game::self ());
 	QCPP_DONEG();
 }
 void ad_shal_minion4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_shal_minion4 ();
+	qc::ad_shal_minion4 (game::self ());
 	QCPP_DONEG();
 }
 void ad_shal_minion5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_shal_minion5 ();
+	qc::ad_shal_minion5 (game::self ());
 	QCPP_DONEG();
 }
 void ad_shal_minion6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_shal_minion6 ();
+	qc::ad_shal_minion6 (game::self ());
 	QCPP_DONEG();
 }
 void ad_shal_minion7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_shal_minion7 ();
+	qc::ad_shal_minion7 (game::self ());
 	QCPP_DONEG();
 }
 void ad_shal_minion8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_shal_minion8 ();
+	qc::ad_shal_minion8 (game::self ());
 	QCPP_DONEG();
 }
 void ad_shal_minion9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_shal_minion9 ();
+	qc::ad_shal_minion9 (game::self ());
 	QCPP_DONEG();
 }
 void ad_shal_minion10 ()
@@ -1521,7 +1521,7 @@ void ad_shal_pain1 ()
 void ad_shal_pain2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_shal_pain2 ();
+	qc::ad_shal_pain2 (game::self ());
 	QCPP_DONEG();
 }
 void ad_shal_pain3 ()
@@ -1581,13 +1581,13 @@ void ad_shal_death5 ()
 void ad_shal_death6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_shal_death6 ();
+	qc::ad_shal_death6 (game::self ());
 	QCPP_DONEG();
 }
 void ad_shal_death7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_shal_death7 ();
+	qc::ad_shal_death7 (game::self ());
 	QCPP_DONEG();
 }
 void ad_shal_die ()

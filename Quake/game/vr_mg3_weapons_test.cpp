@@ -1638,12 +1638,12 @@ void MG3_WeaponsTestFrame ()
 			G->self = Ent (bi::spawn ().ofs ());
 			v0 = E(p13)->origin + (G->v_forward * 48.0f);
 			bi::setorigin (G->self, v0 + (G->v_right * 24.0f));
-			qc::weapon_bloody_sg();
+			qc::weapon_bloody_sg(game::self ());
 			// self = spawn(); setorigin(self, p13.origin + v_forward * 48 - v_right * 24); weapon_bloody_ssg();
 			G->self = Ent (bi::spawn ().ofs ());
 			v0 = E(p13)->origin + (G->v_forward * 48.0f);
 			bi::setorigin (G->self, v0 - (G->v_right * 24.0f));
-			qc::weapon_bloody_ssg();
+			qc::weapon_bloody_ssg(game::self ());
 			// self = os13;
 			G->self = Ent (os13);
 			// dprint("mg3wtest: two bloody shotguns spawned ahead\n");

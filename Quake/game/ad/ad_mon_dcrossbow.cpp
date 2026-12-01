@@ -2040,33 +2040,33 @@ void ad_dcrossbow_shot (Ent self)
 }
 
 // ad/ad_mon_dcrossbow.qc:341
-void ad_dcrossbow_fire1 ()
+void ad_dcrossbow_fire1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dcrossbow_fire1);
 	// void() ad_dcrossbow_fire1 =[ $tfire1, ad_dcrossbow_fire2 ] {ad_dcrossbow_shot();};
 	QCPP_STATE(174.0f, G->ad_dcrossbow_fire2);
-	qc::ad_dcrossbow_shot (game::self ());
+	qc::ad_dcrossbow_shot (self);
 }
 
 // ad/ad_mon_dcrossbow.qc:342
-void ad_dcrossbow_fire2 ()
+void ad_dcrossbow_fire2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dcrossbow_fire2);
 	// void() ad_dcrossbow_fire2 =[ $tfire2, ad_dcrossbow_fire3 ] {ad_ai_face();};
 	QCPP_STATE(175.0f, G->ad_dcrossbow_fire3);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_dcrossbow.qc:343
-void ad_dcrossbow_fire3 ()
+void ad_dcrossbow_fire3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dcrossbow_fire3);
 	// void() ad_dcrossbow_fire3 =[ $tfire3, ad_dcrossbow_fire5 ] {ad_ai_face();};
 	QCPP_STATE(176.0f, G->ad_dcrossbow_fire5);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_dcrossbow.qc:344
@@ -2194,23 +2194,23 @@ void ad_dcrossbow_fire24 ()
 }
 
 // ad/ad_mon_dcrossbow.qc:358
-void ad_dcrossbow_fire26 ()
+void ad_dcrossbow_fire26 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dcrossbow_fire26);
 	// void() ad_dcrossbow_fire26 =[ $tfire26, ad_dcrossbow_fire28] {ad_ai_face();};
 	QCPP_STATE(190.0f, G->ad_dcrossbow_fire28);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_dcrossbow.qc:359
-void ad_dcrossbow_fire28 ()
+void ad_dcrossbow_fire28 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dcrossbow_fire28);
 	// void() ad_dcrossbow_fire28 =[ $tfire28, ad_dcrossbow_fire30] {ad_ai_face();};
 	QCPP_STATE(191.0f, G->ad_dcrossbow_fire30);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_dcrossbow.qc:360
@@ -2271,7 +2271,7 @@ void ad_dcrossbow_checkattack ()
 		// if (random() < self.ad_attack_chance) ad_dcrossbow_fire1();
 		F(OFS_RETURN) = qbi::random();
 		if (!(F(OFS_RETURN) < E(G->self)->ad_attack_chance)) goto s552472;
-		qc::ad_dcrossbow_fire1();
+		qc::ad_dcrossbow_fire1(game::self ());
 		// };
 		return;
 	}
@@ -2426,13 +2426,13 @@ void ad_dcrossbow_slideup2 ()
 }
 
 // ad/ad_mon_dcrossbow.qc:430
-void ad_dcrossbow_slideup3 ()
+void ad_dcrossbow_slideup3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dcrossbow_slideup3);
 	// void() ad_dcrossbow_slideup3 =[ $tready3, ad_dcrossbow_slideup4 ] {ad_ai_face();};
 	QCPP_STATE(163.0f, G->ad_dcrossbow_slideup4);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_dcrossbow.qc:431
@@ -2445,23 +2445,23 @@ void ad_dcrossbow_slideup4 ()
 }
 
 // ad/ad_mon_dcrossbow.qc:432
-void ad_dcrossbow_slideup5 ()
+void ad_dcrossbow_slideup5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dcrossbow_slideup5);
 	// void() ad_dcrossbow_slideup5 =[ $tready5, ad_dcrossbow_slideup6 ] {ad_ai_face();};
 	QCPP_STATE(165.0f, G->ad_dcrossbow_slideup6);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_dcrossbow.qc:433
-void ad_dcrossbow_slideup6 ()
+void ad_dcrossbow_slideup6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dcrossbow_slideup6);
 	// void() ad_dcrossbow_slideup6 =[ $tready6, ad_dcrossbow_slideup7 ] {ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(166.0f, G->ad_dcrossbow_slideup7);
-	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
+	qc::ad_monster_footstep (self, G->cVR_OffHand);
 }
 
 // ad/ad_mon_dcrossbow.qc:434
@@ -2613,13 +2613,13 @@ void ad_dcrossbow_ready2 ()
 }
 
 // ad/ad_mon_dcrossbow.qc:473
-void ad_dcrossbow_ready3 ()
+void ad_dcrossbow_ready3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dcrossbow_ready3);
 	// void() ad_dcrossbow_ready3 =[ $tready3, ad_dcrossbow_ready4 ] {ad_ai_face();};
 	QCPP_STATE(163.0f, G->ad_dcrossbow_ready4);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_dcrossbow.qc:474
@@ -2632,23 +2632,23 @@ void ad_dcrossbow_ready4 ()
 }
 
 // ad/ad_mon_dcrossbow.qc:475
-void ad_dcrossbow_ready5 ()
+void ad_dcrossbow_ready5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dcrossbow_ready5);
 	// void() ad_dcrossbow_ready5 =[ $tready5, ad_dcrossbow_ready6 ] {ad_ai_face();};
 	QCPP_STATE(165.0f, G->ad_dcrossbow_ready6);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_dcrossbow.qc:476
-void ad_dcrossbow_ready6 ()
+void ad_dcrossbow_ready6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dcrossbow_ready6);
 	// void() ad_dcrossbow_ready6 =[ $tready6, ad_dcrossbow_ready7 ] {ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(166.0f, G->ad_dcrossbow_ready7);
-	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
+	qc::ad_monster_footstep (self, G->cVR_OffHand);
 }
 
 // ad/ad_mon_dcrossbow.qc:477
@@ -2678,24 +2678,24 @@ void ad_dcrossbow_slice1 (Ent self)
 }
 
 // ad/ad_mon_dcrossbow.qc:488
-void ad_dcrossbow_slice2 ()
+void ad_dcrossbow_slice2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dcrossbow_slice2);
 	// void() ad_dcrossbow_slice2 =[ $slice3, ad_dcrossbow_slice3 ] {ad_ai_face(); ad_dcrossbow_crossbow_sound();};
 	QCPP_STATE(136.0f, G->ad_dcrossbow_slice3);
-	qc::ad_ai_face (game::self ());
-	qc::ad_dcrossbow_crossbow_sound (game::self ());
+	qc::ad_ai_face (self);
+	qc::ad_dcrossbow_crossbow_sound (self);
 }
 
 // ad/ad_mon_dcrossbow.qc:489
-void ad_dcrossbow_slice3 ()
+void ad_dcrossbow_slice3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dcrossbow_slice3);
 	// void() ad_dcrossbow_slice3 =[ $slice4, ad_dcrossbow_slice4 ] {ad_ai_face();};
 	QCPP_STATE(137.0f, G->ad_dcrossbow_slice4);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_dcrossbow.qc:490
@@ -2758,13 +2758,13 @@ void ad_dcrossbow_slice9 ()
 }
 
 // ad/ad_mon_dcrossbow.qc:496
-void ad_dcrossbow_slice10 ()
+void ad_dcrossbow_slice10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dcrossbow_slice10);
 	// void() ad_dcrossbow_slice10 =[ $slice11, ad_dcrossbow_slice11 ] {ad_ai_face();};
 	QCPP_STATE(144.0f, G->ad_dcrossbow_slice11);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_dcrossbow.qc:497
@@ -2789,45 +2789,45 @@ void ad_dcrossbow_smash1 (Ent self)
 }
 
 // ad/ad_mon_dcrossbow.qc:502
-void ad_dcrossbow_smash2 ()
+void ad_dcrossbow_smash2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dcrossbow_smash2);
 	// void() ad_dcrossbow_smash2 =[ $smash3, ad_dcrossbow_smash3 ] {ad_ai_charge(7);};
 	QCPP_STATE(148.0f, G->ad_dcrossbow_smash3);
-	qc::ad_ai_charge (game::self (), 7.0f);
+	qc::ad_ai_charge (self, 7.0f);
 }
 
 // ad/ad_mon_dcrossbow.qc:503
-void ad_dcrossbow_smash3 ()
+void ad_dcrossbow_smash3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dcrossbow_smash3);
 	// void() ad_dcrossbow_smash3 =[ $smash4, ad_dcrossbow_smash4 ] {ad_monster_footstep(ad_FALSE); ad_ai_charge(4);};
 	QCPP_STATE(149.0f, G->ad_dcrossbow_smash4);
-	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
-	qc::ad_ai_charge (game::self (), 4.0f);
+	qc::ad_monster_footstep (self, G->cVR_OffHand);
+	qc::ad_ai_charge (self, 4.0f);
 }
 
 // ad/ad_mon_dcrossbow.qc:504
-void ad_dcrossbow_smash4 ()
+void ad_dcrossbow_smash4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dcrossbow_smash4);
 	// void() ad_dcrossbow_smash4 =[ $smash5, ad_dcrossbow_smash5 ] {ad_ai_face();};
 	QCPP_STATE(150.0f, G->ad_dcrossbow_smash5);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_dcrossbow.qc:505
-void ad_dcrossbow_smash5 ()
+void ad_dcrossbow_smash5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dcrossbow_smash5);
 	// void() ad_dcrossbow_smash5 =[ $smash6, ad_dcrossbow_smash6 ] {ad_dcrossbow_crossbow_sound(); ad_ai_charge(3);};
 	QCPP_STATE(151.0f, G->ad_dcrossbow_smash6);
-	qc::ad_dcrossbow_crossbow_sound (game::self ());
-	qc::ad_ai_charge (game::self (), 3.0f);
+	qc::ad_dcrossbow_crossbow_sound (self);
+	qc::ad_ai_charge (self, 3.0f);
 }
 
 // ad/ad_mon_dcrossbow.qc:506
@@ -2866,23 +2866,23 @@ void ad_dcrossbow_smash8 ()
 }
 
 // ad/ad_mon_dcrossbow.qc:509
-void ad_dcrossbow_smash9 ()
+void ad_dcrossbow_smash9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dcrossbow_smash9);
 	// void() ad_dcrossbow_smash9 =[ $smash10, ad_dcrossbow_smash10 ] {ad_ai_charge(1);};
 	QCPP_STATE(155.0f, G->ad_dcrossbow_smash10);
-	qc::ad_ai_charge (game::self (), 1.0f);
+	qc::ad_ai_charge (self, 1.0f);
 }
 
 // ad/ad_mon_dcrossbow.qc:510
-void ad_dcrossbow_smash10 ()
+void ad_dcrossbow_smash10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dcrossbow_smash10);
 	// void() ad_dcrossbow_smash10 =[ $smash12, ad_dcrossbow_smash11 ] {ad_ai_charge(1);};
 	QCPP_STATE(157.0f, G->ad_dcrossbow_smash11);
-	qc::ad_ai_charge (game::self (), 1.0f);
+	qc::ad_ai_charge (self, 1.0f);
 }
 
 // ad/ad_mon_dcrossbow.qc:511
@@ -3023,13 +3023,13 @@ void ad_dcrossbow_painD3 ()
 }
 
 // ad/ad_mon_dcrossbow.qc:551
-void ad_dcrossbow_painD4 ()
+void ad_dcrossbow_painD4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dcrossbow_painD4);
 	// void() ad_dcrossbow_painD4 =[ $painD4,  ad_dcrossbow_painD5 ] {ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(217.0f, G->ad_dcrossbow_painD5);
-	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
+	qc::ad_monster_footstep (self, G->cVR_OffHand);
 }
 
 // ad/ad_mon_dcrossbow.qc:552
@@ -3060,13 +3060,13 @@ void ad_dcrossbow_painD7 ()
 }
 
 // ad/ad_mon_dcrossbow.qc:555
-void ad_dcrossbow_painD8 ()
+void ad_dcrossbow_painD8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dcrossbow_painD8);
 	// void() ad_dcrossbow_painD8 =[ $painD8,  ad_dcrossbow_painD9 ] {ad_monster_footstep(ad_FALSE);};
 	QCPP_STATE(221.0f, G->ad_dcrossbow_painD9);
-	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
+	qc::ad_monster_footstep (self, G->cVR_OffHand);
 }
 
 // ad/ad_mon_dcrossbow.qc:556
@@ -3143,13 +3143,13 @@ s552846:
 }
 
 // ad/ad_mon_dcrossbow.qc:586
-void ad_dcrossbow_die1 ()
+void ad_dcrossbow_die1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dcrossbow_die1);
 	// void() ad_dcrossbow_die1 =[ $death1, ad_dcrossbow_die2 ] {ad_ai_forward(10);};
 	QCPP_STATE(225.0f, G->ad_dcrossbow_die2);
-	qc::ad_ai_forward (game::self (), 10.0f);
+	qc::ad_ai_forward (self, 10.0f);
 }
 
 // ad/ad_mon_dcrossbow.qc:587
@@ -3225,33 +3225,33 @@ void ad_dcrossbow_die8 (Ent self)
 }
 
 // ad/ad_mon_dcrossbow.qc:596
-void ad_dcrossbow_die9 ()
+void ad_dcrossbow_die9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dcrossbow_die9);
 	// void() ad_dcrossbow_die9 =[ $death9, ad_dcrossbow_die10 ] {ad_ai_forward(11);};
 	QCPP_STATE(233.0f, G->ad_dcrossbow_die10);
-	qc::ad_ai_forward (game::self (), 11.0f);
+	qc::ad_ai_forward (self, 11.0f);
 }
 
 // ad/ad_mon_dcrossbow.qc:597
-void ad_dcrossbow_die10 ()
+void ad_dcrossbow_die10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dcrossbow_die10);
 	// void() ad_dcrossbow_die10 =[ $death10, ad_dcrossbow_die11 ] {ad_monster_death_postcheck();};
 	QCPP_STATE(234.0f, G->ad_dcrossbow_die11);
-	qc::ad_monster_death_postcheck (game::self ());
+	qc::ad_monster_death_postcheck (self);
 }
 
 // ad/ad_mon_dcrossbow.qc:598
-void ad_dcrossbow_die11 ()
+void ad_dcrossbow_die11 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dcrossbow_die11);
 	// void() ad_dcrossbow_die11 =[ $death11, ad_dcrossbow_die11 ] {ad_monster_deadbody_check();};
 	QCPP_STATE(235.0f, G->ad_dcrossbow_die11);
-	qc::ad_monster_deadbody_check (game::self ());
+	qc::ad_monster_deadbody_check (self);
 }
 
 // ad/ad_mon_dcrossbow.qc:600
@@ -3423,23 +3423,23 @@ void ad_dcrossbow_dieb18 ()
 }
 
 // ad/ad_mon_dcrossbow.qc:620
-void ad_dcrossbow_dieb19 ()
+void ad_dcrossbow_dieb19 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dcrossbow_dieb19);
 	// void() ad_dcrossbow_dieb19 =[ $deathb19, ad_dcrossbow_dieb20 ] {ad_monster_death_postcheck();};
 	QCPP_STATE(254.0f, G->ad_dcrossbow_dieb20);
-	qc::ad_monster_death_postcheck (game::self ());
+	qc::ad_monster_death_postcheck (self);
 }
 
 // ad/ad_mon_dcrossbow.qc:621
-void ad_dcrossbow_dieb20 ()
+void ad_dcrossbow_dieb20 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dcrossbow_dieb20);
 	// void() ad_dcrossbow_dieb20 =[ $deathb20, ad_dcrossbow_dieb20 ] {ad_monster_deadbody_check();};
 	QCPP_STATE(255.0f, G->ad_dcrossbow_dieb20);
-	qc::ad_monster_deadbody_check (game::self ());
+	qc::ad_monster_deadbody_check (self);
 }
 
 // ad/ad_mon_dcrossbow.qc:624
@@ -3461,7 +3461,7 @@ void ad_dcrossbow_die ()
 		t0 = qbi::random() > 0.5f;
 		if (QI(t0))
 		{
-			qc::ad_dcrossbow_die1();
+			qc::ad_dcrossbow_die1(game::self ());
 			// };
 			return;
 		}
@@ -4635,19 +4635,19 @@ void ad_dcrossbow_shot ()
 void ad_dcrossbow_fire1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_dcrossbow_fire1 ();
+	qc::ad_dcrossbow_fire1 (game::self ());
 	QCPP_DONEG();
 }
 void ad_dcrossbow_fire2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_dcrossbow_fire2 ();
+	qc::ad_dcrossbow_fire2 (game::self ());
 	QCPP_DONEG();
 }
 void ad_dcrossbow_fire3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_dcrossbow_fire3 ();
+	qc::ad_dcrossbow_fire3 (game::self ());
 	QCPP_DONEG();
 }
 void ad_dcrossbow_fire5 ()
@@ -4731,13 +4731,13 @@ void ad_dcrossbow_fire24 ()
 void ad_dcrossbow_fire26 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_dcrossbow_fire26 ();
+	qc::ad_dcrossbow_fire26 (game::self ());
 	QCPP_DONEG();
 }
 void ad_dcrossbow_fire28 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_dcrossbow_fire28 ();
+	qc::ad_dcrossbow_fire28 (game::self ());
 	QCPP_DONEG();
 }
 void ad_dcrossbow_fire30 ()
@@ -4815,7 +4815,7 @@ void ad_dcrossbow_slideup2 ()
 void ad_dcrossbow_slideup3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_dcrossbow_slideup3 ();
+	qc::ad_dcrossbow_slideup3 (game::self ());
 	QCPP_DONEG();
 }
 void ad_dcrossbow_slideup4 ()
@@ -4827,13 +4827,13 @@ void ad_dcrossbow_slideup4 ()
 void ad_dcrossbow_slideup5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_dcrossbow_slideup5 ();
+	qc::ad_dcrossbow_slideup5 (game::self ());
 	QCPP_DONEG();
 }
 void ad_dcrossbow_slideup6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_dcrossbow_slideup6 ();
+	qc::ad_dcrossbow_slideup6 (game::self ());
 	QCPP_DONEG();
 }
 void ad_dcrossbow_slideup7 ()
@@ -4899,7 +4899,7 @@ void ad_dcrossbow_ready2 ()
 void ad_dcrossbow_ready3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_dcrossbow_ready3 ();
+	qc::ad_dcrossbow_ready3 (game::self ());
 	QCPP_DONEG();
 }
 void ad_dcrossbow_ready4 ()
@@ -4911,13 +4911,13 @@ void ad_dcrossbow_ready4 ()
 void ad_dcrossbow_ready5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_dcrossbow_ready5 ();
+	qc::ad_dcrossbow_ready5 (game::self ());
 	QCPP_DONEG();
 }
 void ad_dcrossbow_ready6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_dcrossbow_ready6 ();
+	qc::ad_dcrossbow_ready6 (game::self ());
 	QCPP_DONEG();
 }
 void ad_dcrossbow_ready7 ()
@@ -4935,13 +4935,13 @@ void ad_dcrossbow_slice1 ()
 void ad_dcrossbow_slice2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_dcrossbow_slice2 ();
+	qc::ad_dcrossbow_slice2 (game::self ());
 	QCPP_DONEG();
 }
 void ad_dcrossbow_slice3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_dcrossbow_slice3 ();
+	qc::ad_dcrossbow_slice3 (game::self ());
 	QCPP_DONEG();
 }
 void ad_dcrossbow_slice4 ()
@@ -4983,7 +4983,7 @@ void ad_dcrossbow_slice9 ()
 void ad_dcrossbow_slice10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_dcrossbow_slice10 ();
+	qc::ad_dcrossbow_slice10 (game::self ());
 	QCPP_DONEG();
 }
 void ad_dcrossbow_slice11 ()
@@ -5001,25 +5001,25 @@ void ad_dcrossbow_smash1 ()
 void ad_dcrossbow_smash2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_dcrossbow_smash2 ();
+	qc::ad_dcrossbow_smash2 (game::self ());
 	QCPP_DONEG();
 }
 void ad_dcrossbow_smash3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_dcrossbow_smash3 ();
+	qc::ad_dcrossbow_smash3 (game::self ());
 	QCPP_DONEG();
 }
 void ad_dcrossbow_smash4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_dcrossbow_smash4 ();
+	qc::ad_dcrossbow_smash4 (game::self ());
 	QCPP_DONEG();
 }
 void ad_dcrossbow_smash5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_dcrossbow_smash5 ();
+	qc::ad_dcrossbow_smash5 (game::self ());
 	QCPP_DONEG();
 }
 void ad_dcrossbow_smash6 ()
@@ -5043,13 +5043,13 @@ void ad_dcrossbow_smash8 ()
 void ad_dcrossbow_smash9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_dcrossbow_smash9 ();
+	qc::ad_dcrossbow_smash9 (game::self ());
 	QCPP_DONEG();
 }
 void ad_dcrossbow_smash10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_dcrossbow_smash10 ();
+	qc::ad_dcrossbow_smash10 (game::self ());
 	QCPP_DONEG();
 }
 void ad_dcrossbow_smash11 ()
@@ -5121,7 +5121,7 @@ void ad_dcrossbow_painD3 ()
 void ad_dcrossbow_painD4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_dcrossbow_painD4 ();
+	qc::ad_dcrossbow_painD4 (game::self ());
 	QCPP_DONEG();
 }
 void ad_dcrossbow_painD5 ()
@@ -5145,7 +5145,7 @@ void ad_dcrossbow_painD7 ()
 void ad_dcrossbow_painD8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_dcrossbow_painD8 ();
+	qc::ad_dcrossbow_painD8 (game::self ());
 	QCPP_DONEG();
 }
 void ad_dcrossbow_painD9 ()
@@ -5175,7 +5175,7 @@ void ad_dcrossbow_pain ()
 void ad_dcrossbow_die1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_dcrossbow_die1 ();
+	qc::ad_dcrossbow_die1 (game::self ());
 	QCPP_DONEG();
 }
 void ad_dcrossbow_die2 ()
@@ -5223,19 +5223,19 @@ void ad_dcrossbow_die8 ()
 void ad_dcrossbow_die9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_dcrossbow_die9 ();
+	qc::ad_dcrossbow_die9 (game::self ());
 	QCPP_DONEG();
 }
 void ad_dcrossbow_die10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_dcrossbow_die10 ();
+	qc::ad_dcrossbow_die10 (game::self ());
 	QCPP_DONEG();
 }
 void ad_dcrossbow_die11 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_dcrossbow_die11 ();
+	qc::ad_dcrossbow_die11 (game::self ());
 	QCPP_DONEG();
 }
 void ad_dcrossbow_dieb1 ()
@@ -5349,13 +5349,13 @@ void ad_dcrossbow_dieb18 ()
 void ad_dcrossbow_dieb19 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_dcrossbow_dieb19 ();
+	qc::ad_dcrossbow_dieb19 (game::self ());
 	QCPP_DONEG();
 }
 void ad_dcrossbow_dieb20 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_dcrossbow_dieb20 ();
+	qc::ad_dcrossbow_dieb20 (game::self ());
 	QCPP_DONEG();
 }
 void ad_dcrossbow_die ()

@@ -355,7 +355,7 @@ void AD_ShadowAxeBlow (Ent p, Ent e)
 		// bprint(sprintf("adshadowaxe: blow on %s: tracked %g human %g contact %g inpain %g\n", e.classname, VRHandsTracked(p),
 		t3 = !(!(float)((int)E(p)->vrbits0 & (int)G->QVR_VRBITS0_HANDSTRACKED_));
 		// p.ishuman, VR_Blow_Contact(cVR_MainHand), e.ad_inpain));
-		F(OFS_RETURN) = qc::VR_Blow_Contact(G->TRUE_);
+		F(OFS_RETURN) = qc::VR_Blow_Contact(game::self (), G->TRUE_);
 		bi::bprint (bi::sprintf (QSTRS(70989, "adshadowaxe: blow on %s: tracked %g human %g contact %g inpa..."), E(e)->classname.bits (), t3, E(p)->ishuman, F(OFS_RETURN), E(e)->ad_inpain));
 	}
 	// W_FireAxe(cVR_MainHand);
@@ -1202,7 +1202,7 @@ s642417:
 	// float tube = rint(cvar_hget(cvarh_vr_ad_widowmaker_tube));
 	tube = qbi::rint(qbi::cvar_hget(G->cvarh_vr_ad_widowmaker_tube));
 	// float got = AD_WidowmakerIn(p, cVR_MainHand) ? VRGetEntWeaponClip(p, cVR_MainHand) : -1;
-	t0 = qc::AD_WidowmakerIn(Ent (p), G->TRUE_) != 0.0f;
+	t0 = qc::AD_WidowmakerIn(game::self (), Ent (p), G->TRUE_) != 0.0f;
 	if (QI(t0))
 	{
 		t0 = qc::VRGetEntWeaponClip(Ent (p), G->TRUE_);
@@ -1586,7 +1586,7 @@ void AD_UpgradesTest (float request, Ent p)
 		// vector at4 = self.origin;
 		at4 = E(G->self)->origin;
 		// toolgun_upgrade_lg();
-		qc::toolgun_upgrade_lg();
+		qc::toolgun_upgrade_lg(game::self ());
 		// self = os4;
 		G->self = Ent (os4);
 		// entity w4 = world;
@@ -1658,7 +1658,7 @@ void AD_UpgradesTest (float request, Ent p)
 		// vector at = self.origin;
 		at = E(G->self)->origin;
 		// toolgun_upgrade_ssg();
-		qc::toolgun_upgrade_ssg();
+		qc::toolgun_upgrade_ssg(game::self ());
 		// self = os3;
 		G->self = Ent (os3);
 		// entity w = world; // (the weapon laid there: the newest with an upgraded record near it)

@@ -257,7 +257,7 @@ void VR_ADGun_TestPlace (Ent p, float xDist)
 		const SelfScope selfScope (p);
 		// vector at = VRGetMuzzlePos(cVR_MainHand) + VRGetWeaponFireRotFwd(cVR_MainHand) * xDist;
 		v3 = (E(G->self)->muzzlepos * 1.0f) + (E(G->self)->offmuzzlepos * 0.0f);
-		v4 = qc::VRGetWeaponFireRotFwd(G->TRUE_) * xDist;
+		v4 = qc::VRGetWeaponFireRotFwd(game::self (), G->TRUE_) * xDist;
 		at = v3 + v4;
 		// self = oldSelf;
 	}
@@ -422,7 +422,7 @@ void VR_ADGun_FxTestPlace (Ent p)
 	{
 		const SelfScope selfScope (p);
 		// vector fwd = VRGetWeaponFireRotFwd(cVR_MainHand);
-		fwd = qc::VRGetWeaponFireRotFwd(G->TRUE_);
+		fwd = qc::VRGetWeaponFireRotFwd(game::self (), G->TRUE_);
 		// vector at = VRGetMuzzlePos(cVR_MainHand);
 		at = (E(G->self)->muzzlepos * 1.0f) + (E(G->self)->offmuzzlepos * 0.0f);
 		// self = oldSelf;
@@ -833,7 +833,7 @@ void VR_ADGun_ShotsTestThink ()
 			// og.classname = "grenade";
 			Ent (og).set (&qfields::classname, QSTRS(53559, "grenade"));
 			// og.velocity = VRGetWeaponFireRotFwd(cVR_MainHand) * 600 + vrProjectileVelocity(cVR_MainHand, VR_PROJK_LOBBED);
-			v3 = qc::VRGetWeaponFireRotFwd(G->TRUE_) * 600.0f;
+			v3 = qc::VRGetWeaponFireRotFwd(game::self (), G->TRUE_) * 600.0f;
 			v3 = v3 + qc::vrProjectileVelocity(game::self (), G->TRUE_, G->TRUE_);
 			Ent (og).set (&qfields::velocity, v3);
 			// og.avelocity = '300 300 300';
@@ -1202,7 +1202,7 @@ void VR_ADXbow_Target (Ent p, float xHand)
 		const SelfScope selfScope (p);
 		// vector at = VRGetMuzzlePos(xHand) + VRGetWeaponFireRotFwd(xHand) * 40;
 		v3 = (E(G->self)->muzzlepos * float(xHand != G->cVR_OffHand)) + (E(G->self)->offmuzzlepos * float(xHand == G->cVR_OffHand));
-		v4 = qc::VRGetWeaponFireRotFwd(xHand) * 40.0f;
+		v4 = qc::VRGetWeaponFireRotFwd(game::self (), xHand) * 40.0f;
 		at = v3 + v4;
 		// self = was;
 	}
@@ -1432,7 +1432,7 @@ void VR_ADXbow_Think ()
 		// entity bolt = ad_newmis;
 		bolt = G->ad_newmis.ofs ();
 		// vector fwd = VRGetWeaponFireRotFwd(cVR_MainHand);
-		fwd = qc::VRGetWeaponFireRotFwd(G->TRUE_);
+		fwd = qc::VRGetWeaponFireRotFwd(game::self (), G->TRUE_);
 		// vector groove = VRGetMuzzlePos(cVR_MainHand);
 		groove = (E(G->self)->muzzlepos * 1.0f) + (E(G->self)->offmuzzlepos * 0.0f);
 		// if(cvar_hget(cvarh_vr_adgun_crossbow_anim) && self.launchofs != '0 0 0')
@@ -1571,7 +1571,7 @@ void VR_ADXbow_Think ()
 		if (freeHip != 0.0f)
 		{
 			// VRHolsterHandWeapon(p, cVR_MainHand, QVR_HS_LEFT_HIP_HOLSTER);
-			qc::VRHolsterHandWeapon(Ent (p), G->TRUE_, G->AID_LAVA_NAILS_);
+			qc::VRHolsterHandWeapon(game::self (), Ent (p), G->TRUE_, G->AID_LAVA_NAILS_);
 		}
 		// float inHolster = getHolsterWeapon(QVR_HS_LEFT_HIP_HOLSTER);
 		inHolster = qc::getHolsterWeapon(game::self (), G->AID_LAVA_NAILS_);
@@ -1615,7 +1615,7 @@ void VR_ADXbow_Think ()
 		// VRSetHandEmpty(p, cVR_OffHand);
 		qc::VRSetHandEmpty(Ent (p), G->cVR_OffHand);
 		// VRDrawHolsterWeapon(p, cVR_OffHand, QVR_HS_LEFT_HIP_HOLSTER);
-		qc::VRDrawHolsterWeapon(Ent (p), G->cVR_OffHand, G->AID_LAVA_NAILS_);
+		qc::VRDrawHolsterWeapon(game::self (), Ent (p), G->cVR_OffHand, G->AID_LAVA_NAILS_);
 		// self = was;
 		G->self = Ent (was);
 		// VR_ADXbow_Report(sprintf("drawn into the off hand (weapon %g, %g bolts)", VRGetEntWeapon(p, cVR_OffHand),
@@ -2134,7 +2134,7 @@ void AD_FuelTankTest (float request, Ent p)
 		// self = p;
 		G->self = p;
 		// DropWeaponInHand(p, dh, dw, VRGetEntWeaponFlags(p, dh));
-		qc::DropWeaponInHand(p, dh, dw, (E(p)->weaponflags * (dh != G->cVR_OffHand)) + (E(p)->weaponflags2 * (dh == G->cVR_OffHand)));
+		qc::DropWeaponInHand(game::self (), p, dh, dw, (E(p)->weaponflags * (dh != G->cVR_OffHand)) + (E(p)->weaponflags2 * (dh == G->cVR_OffHand)));
 		// self = was;
 		G->self = Ent (was);
 		// bprint(sprintf("fueltank: dropped %s from the %s hand\n", WeaponIdToWeaponName(dw), request == 153 ? "main" : "off"));
@@ -3122,7 +3122,7 @@ void AD_HoseCutTest (float request, Ent p)
 		{
 			const SelfScope selfScope (p);
 			// VR_HoseCut_Melee(cVR_MainHand, b);
-			qc::VR_HoseCut_Melee(G->TRUE_, Ent (b));
+			qc::VR_HoseCut_Melee(game::self (), G->TRUE_, Ent (b));
 			// self = sweeper;
 		}
 		// vr_hosecut_speed_test = 0;

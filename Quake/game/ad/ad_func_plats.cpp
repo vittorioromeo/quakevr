@@ -628,12 +628,12 @@ void ad_func_plat ()
 }
 
 // ad/ad_func_plats.qc:335
-void ad_plat_hit_bottom ()
+void ad_plat_hit_bottom (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_plat_hit_bottom);
 	// void() ad_plat_hit_bottom = { ad_func_plat_hit_bottom(); };
-	qc::ad_func_plat_hit_bottom (game::self ());
+	qc::ad_func_plat_hit_bottom (self);
 }
 } // namespace qc
 
@@ -715,7 +715,7 @@ void ad_func_plat ()
 void ad_plat_hit_bottom ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_plat_hit_bottom ();
+	qc::ad_plat_hit_bottom (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

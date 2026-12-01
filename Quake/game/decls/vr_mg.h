@@ -84,7 +84,7 @@ void MG_func_hurt_use (game::Ent);
 void MG_func_hurt_tick (float);
 void func_hurt (game::Ent);
 void ambient_generic (game::Ent);
-float MG_TriggerGuard ();
+float MG_TriggerGuard (game::Ent);
 float MG_MessageAll (game::Ent);
 void MG_PrintAll (game::Str);
 float MG_CountTargets (game::Ent);

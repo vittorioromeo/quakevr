@@ -417,7 +417,7 @@ void VR_BN_Items ()
 		// vr_bn_item.classname = "weapon_rocketlauncher";
 		G->vr_bn_item.set (&qfields::classname, QSTRS(54113, "weapon_rocketlauncher"));
 		// weapon_rocketlauncher();
-		qc::weapon_rocketlauncher();
+		qc::weapon_rocketlauncher(game::self ());
 		// self = os;
 		G->self = Ent (os);
 		// vr_bn_item.current_way = w3; // (its waypoint: FrikBot's priority adds the route's nearness)

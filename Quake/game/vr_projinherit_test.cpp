@@ -202,7 +202,7 @@ glm::vec3 VR_PIT_LobbedWant (Ent self)
 	}
 	hv = ternary;
 	// vector aim = VRGetWeaponFireRotFwd(cVR_MainHand);
-	aim = qc::VRGetWeaponFireRotFwd(G->TRUE_);
+	aim = qc::VRGetWeaponFireRotFwd(game::self (), G->TRUE_);
 	// vector va = aim * (self.velocity * aim);
 	va = aim * qdot(self->velocity, aim);
 	// return va * cvar_hget(cvarh_vr_proj_inherit_lobbed_along) + (self.velocity - va) * cvar_hget(cvarh_vr_proj_inherit_lobbed_across) +
@@ -335,7 +335,7 @@ void VR_PIT_Forward (Ent p)
 	// VR_PIT_Arm(p);
 	qc::VR_PIT_Arm(game::self (), p);
 	// vector fwd = VRGetWeaponFireRotFwd(cVR_MainHand);
-	fwd = qc::VRGetWeaponFireRotFwd(G->TRUE_);
+	fwd = qc::VRGetWeaponFireRotFwd(game::self (), G->TRUE_);
 	// vector vel0 = p.velocity;
 	vel0 = E(p)->velocity;
 	// p.velocity = VEC_ORIGIN;
@@ -425,7 +425,7 @@ void VR_PIT_Flick (Ent p)
 	// vector hv = VRGetHandVel(cVR_MainHand);
 	hv = (self->handvel * 1.0f) + (self->offhandvel * 0.0f);
 	// vector fwd = VRGetWeaponFireRotFwd(cVR_MainHand);
-	fwd = qc::VRGetWeaponFireRotFwd(G->TRUE_);
+	fwd = qc::VRGetWeaponFireRotFwd(self, G->TRUE_);
 	// entity g = VR_FireGrenadeMissile(cVR_MainHand);
 	g_ = qc::VR_FireGrenadeMissile(G->TRUE_).ofs ();
 	// vector kept = VR_PIT_Kept(g);

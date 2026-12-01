@@ -2723,7 +2723,7 @@ float VR_Reload_ModeOf (float wid)
 }
 
 // vr_weaponutil.qc:384
-float VR_Reload_ModeOfInst (float wid, game::Ent inst)
+float VR_Reload_ModeOfInst (game::Ent self, float wid, game::Ent inst)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Reload_ModeOfInst);
@@ -2731,14 +2731,14 @@ float VR_Reload_ModeOfInst (float wid, game::Ent inst)
 	// float own = -1;
 	own = -1.0f;
 	// if(wid == WID_SUPER_SHOTGUN && AD_Widowmaker(inst))    { own = cvar_hget(cvarh_vr_reload_mode_widow); }
-	if (wid == 5.0f && qc::AD_Widowmaker(game::self (), inst))
+	if (wid == 5.0f && qc::AD_Widowmaker(self, inst))
 	{
 		own = qbi::cvar_hget(G->cvarh_vr_reload_mode_widow);
 		// else if(wid == WID_LIGHTNING && AD_PlasmaGunInst(inst)) { own = cvar_hget(cvarh_vr_reload_mode_adplasma); }
 	}
 	else
 	{
-		if (wid == 11.0f && qc::AD_PlasmaGunInst(game::self (), inst))
+		if (wid == 11.0f && qc::AD_PlasmaGunInst(self, inst))
 		{
 			own = qbi::cvar_hget(G->cvarh_vr_reload_mode_adplasma);
 			// else                                                    { return VR_Reload_ModeOf(wid); }
@@ -2867,18 +2867,18 @@ float WeaponIdToBaseClipSize (float wid)
 }
 
 // vr_weaponutil.qc:435
-float VR_ClipSizeOf (float wid, game::Ent inst)
+float VR_ClipSizeOf (game::Ent self, float wid, game::Ent inst)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ClipSizeOf);
 	// if(wid == WID_SUPER_SHOTGUN && AD_Widowmaker(inst))
-	if (wid == 5.0f && qc::AD_Widowmaker(game::self (), inst))
+	if (wid == 5.0f && qc::AD_Widowmaker(self, inst))
 	{
 		// return max(2, rint(cvar_hget(cvarh_vr_ad_widowmaker_tube)));
 		return qbi::max_(2.0f, qbi::rint(qbi::cvar_hget(G->cvarh_vr_ad_widowmaker_tube)));
 	}
 	// if(wid == WID_LIGHTNING && AD_PlasmaGunInst(inst))
-	if (wid == 11.0f && qc::AD_PlasmaGunInst(game::self (), inst))
+	if (wid == 11.0f && qc::AD_PlasmaGunInst(self, inst))
 	{
 		// return max(1, rint(cvar_hget(cvarh_vr_ad_plasmagun_cell)));
 		return qbi::max_(1.0f, qbi::rint(qbi::cvar_hget(G->cvarh_vr_ad_plasmagun_cell)));
@@ -2895,7 +2895,7 @@ float VR_ClipSizeIn (game::Ent p, float xHand)
 	float t4;
 	// return VR_ClipSizeOf(VRGetEntWeapon(p, xHand), VRGetEntWeaponInst(p, xHand));
 	t4 = (E(p)->weapon * (xHand != G->cVR_OffHand)) + (E(p)->weapon2 * (xHand == G->cVR_OffHand));
-	return qc::VR_ClipSizeOf(t4, game::Ent (QI(qc::VRGetEntWeaponInst(p, xHand).bits ())));
+	return qc::VR_ClipSizeOf(game::self (), t4, game::Ent (QI(qc::VRGetEntWeaponInst(p, xHand).bits ())));
 }
 
 // vr_weaponutil.qc:457
@@ -3057,7 +3057,7 @@ void VR_Reload_ModeOf ()
 void VR_Reload_ModeOfInst ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Reload_ModeOfInst (F(OFS_PARM0), game::Ent (I(OFS_PARM1)));
+	F(OFS_RETURN) = qc::VR_Reload_ModeOfInst (game::self (), F(OFS_PARM0), game::Ent (I(OFS_PARM1)));
 }
 void VR_Reload_BestMode ()
 {
@@ -3077,7 +3077,7 @@ void WeaponIdToBaseClipSize ()
 void VR_ClipSizeOf ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_ClipSizeOf (F(OFS_PARM0), game::Ent (I(OFS_PARM1)));
+	F(OFS_RETURN) = qc::VR_ClipSizeOf (game::self (), F(OFS_PARM0), game::Ent (I(OFS_PARM1)));
 }
 void VR_ClipSizeIn ()
 {

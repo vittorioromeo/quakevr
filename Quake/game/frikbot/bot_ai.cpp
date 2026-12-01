@@ -1732,7 +1732,7 @@ void BotAI ()
 	// bot_clips_to_ammo(); // QVR: a loaded gun it took fires its rounds (a bot never reloads)
 	qc::bot_clips_to_ammo(game::self ());
 	// if(!W_CheckNoAmmo(cVR_MainHand) && random() > 0.3)
-	t0 = !qc::W_CheckNoAmmo(G->TRUE_);
+	t0 = !qc::W_CheckNoAmmo(game::self (), G->TRUE_);
 	if (QI(t0))
 	{
 		t1 = QI(qbi::random() > 0.300000012f);
@@ -1743,7 +1743,7 @@ void BotAI ()
 		qc::bot_weapon_switch(game::self (), 1.0f);
 	}
 	// BotNav_Note(); // QVR: the player in sight noted (vr_bot_navmesh, bot_nav.qc)
-	qc::BotNav_Note();
+	qc::BotNav_Note(game::self ());
 	// if(route_table == self)
 	if (G->route_table == G->self)
 	{

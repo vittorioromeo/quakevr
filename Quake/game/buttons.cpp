@@ -1909,7 +1909,7 @@ Ent VR_WeaponGrabbable_Make (Ent xSpawner)
 		Ent (inst).set (&qfields::wi_adup, 0.0f);
 	}
 	// inst.wi_clip = VR_ClipSizeOf(xSpawner.weapon, inst); // (the Widowmaker's: its whole tube, not the super shotgun's 2)
-	Ent (inst).set (&qfields::wi_clip, qc::VR_ClipSizeOf(E(xSpawner)->weapon, Ent (inst)));
+	Ent (inst).set (&qfields::wi_clip, qc::VR_ClipSizeOf(game::self (), E(xSpawner)->weapon, Ent (inst)));
 	// WeaponIdToThrowDamage(xSpawner.weapon)
 	F(OFS_RETURN) = qc::WeaponIdToThrowDamage(E(xSpawner)->weapon);
 	// );
@@ -1997,12 +1997,12 @@ physics object as func_weapon_grabbable's weapons (the same as one with weapon 2
 own axe pickup spawns instead. AS_PLACED: it lies as "angles" turn it (none: any way).
 */
 // buttons.qc:922
-void weapon_axe ()
+void weapon_axe (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_axe);
 	// void() weapon_axe = { VR_WeaponClass_Spawn(WID_AXE, 0); };
-	qc::VR_WeaponClass_Spawn (game::self (), 2.0f, 0.0f);
+	qc::VR_WeaponClass_Spawn (self, 2.0f, 0.0f);
 }
 
 /*QUAKED weapon_knight_sword (0 .5 .8) (-8 -8 -8) (8 8 8) AS_PLACED BY_HANDLE
@@ -2010,12 +2010,12 @@ A knight's sword lying ready to be picked up (Quake VR): a melee weapon, one han
 settles on the floor (func_weapon_grabbable with weapon 13). AS_PLACED: it lies as "angles" turn it (none: any way).
 */
 // buttons.qc:927
-void weapon_knight_sword ()
+void weapon_knight_sword (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_knight_sword);
 	// void() weapon_knight_sword = { VR_WeaponClass_Spawn(WID_SWORD, 0); };
-	qc::VR_WeaponClass_Spawn (game::self (), 13.0f, 0.0f);
+	qc::VR_WeaponClass_Spawn (self, 13.0f, 0.0f);
 }
 
 /*QUAKED weapon_hknight_sword (0 .5 .8) (-8 -8 -8) (8 8 8) AS_PLACED BY_HANDLE
@@ -2024,12 +2024,12 @@ origin and settles on the floor (func_weapon_grabbable with weapon 13, weaponfla
 turn it (none: any way).
 */
 // buttons.qc:933
-void weapon_hknight_sword ()
+void weapon_hknight_sword (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_hknight_sword);
 	// void() weapon_hknight_sword = { VR_WeaponClass_Spawn(WID_SWORD, QVR_WPNFLAG_USE_SECONDARY_AMMO); };
-	qc::VR_WeaponClass_Spawn (game::self (), 13.0f, G->TRUE_);
+	qc::VR_WeaponClass_Spawn (self, 13.0f, G->TRUE_);
 }
 
 /*QUAKED weapon_dagger (0 .5 .8) (-8 -8 -8) (8 8 8) AS_PLACED BY_HANDLE
@@ -2038,14 +2038,14 @@ sticks in and is thrown as a sword does). It falls from its origin and settles o
 weapon 13, weaponflags 3072). AS_PLACED: it lies as "angles" turn it (none: any way).
 */
 // buttons.qc:939
-void weapon_dagger ()
+void weapon_dagger (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_dagger);
 	// void() weapon_dagger = { VR_WeaponClass_Spawn(WID_SWORD, VR_ADMelee_Flags(VR_SWORDKIND_DAGGER)); };
 	// (tutfix3: the flags as the call returns them; the conversion read a stale OFS_RETURN, 0, so a dagger spawned as a
 	// knight's sword and vrtutorial's dagger restock, seeing no dagger, made one every 6 seconds)
-	qc::VR_WeaponClass_Spawn (game::self (), 13.0f, qc::VR_ADMelee_Flags (G->IID_EMPATHY_SHIELDS_));
+	qc::VR_WeaponClass_Spawn (self, 13.0f, qc::VR_ADMelee_Flags (G->IID_EMPATHY_SHIELDS_));
 }
 
 /*QUAKED weapon_spear (0 .5 .8) (-8 -8 -8) (8 8 8) AS_PLACED BY_HANDLE
@@ -2055,12 +2055,12 @@ from its origin and settles on the floor (func_weapon_grabbable with weapon 13, 
 "angles" turn it (none: any way).
 */
 // buttons.qc:946
-void weapon_spear ()
+void weapon_spear (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_spear);
 	// void() weapon_spear = { VR_WeaponClass_Spawn(WID_SWORD, VR_ADMelee_Flags(VR_SWORDKIND_SPEAR)); };
-	qc::VR_WeaponClass_Spawn (game::self (), 13.0f, qc::VR_ADMelee_Flags (G->IID_HORN_OF_CONJURING_)); // (tutfix3: as weapon_dagger's)
+	qc::VR_WeaponClass_Spawn (self, 13.0f, qc::VR_ADMelee_Flags (G->IID_HORN_OF_CONJURING_)); // (tutfix3: as weapon_dagger's)
 }
 
 /*QUAKED weapon_chainsaw (0 .5 .8) (-8 -8 -8) (8 8 8) AS_PLACED BY_HANDLE
@@ -2069,12 +2069,12 @@ origin and settles on the floor (func_weapon_grabbable with weapon 14). AS_PLACE
 any way).
 */
 // buttons.qc:952
-void weapon_chainsaw ()
+void weapon_chainsaw (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_chainsaw);
 	// void() weapon_chainsaw = { VR_WeaponClass_Spawn(WID_CHAINSAW, 0); };
-	qc::VR_WeaponClass_Spawn (game::self (), 14.0f, 0.0f);
+	qc::VR_WeaponClass_Spawn (self, 14.0f, 0.0f);
 }
 
 /*QUAKED weapon_gruntgun (0 .5 .8) (-8 -8 -8) (8 8 8) AS_PLACED BY_HANDLE
@@ -2083,12 +2083,12 @@ of yours). It falls from its origin and settles on the floor (func_weapon_grabba
 as "angles" turn it (none: any way).
 */
 // buttons.qc:958
-void weapon_gruntgun ()
+void weapon_gruntgun (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_gruntgun);
 	// void() weapon_gruntgun = { VR_WeaponClass_Spawn(WID_GRUNTGUN, 0); };
-	qc::VR_WeaponClass_Spawn (game::self (), 15.0f, 0.0f);
+	qc::VR_WeaponClass_Spawn (self, 15.0f, 0.0f);
 }
 
 /*QUAKED weapon_enfrifle (0 .5 .8) (-8 -8 -8) (8 8 8) AS_PLACED BY_HANDLE
@@ -2097,12 +2097,12 @@ falls from its origin and settles on the floor (func_weapon_grabbable with weapo
 turn it (none: any way).
 */
 // buttons.qc:964
-void weapon_enfrifle ()
+void weapon_enfrifle (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_enfrifle);
 	// void() weapon_enfrifle = { VR_WeaponClass_Spawn(WID_ENFRIFLE, 0); };
-	qc::VR_WeaponClass_Spawn (game::self (), 16.0f, 0.0f);
+	qc::VR_WeaponClass_Spawn (self, 16.0f, 0.0f);
 }
 
 // buttons.qc:986
@@ -3054,49 +3054,49 @@ void VR_WeaponClass_Spawn ()
 void weapon_axe ()
 {
 	float *const qg = qcvm->globals;
-	qc::weapon_axe ();
+	qc::weapon_axe (game::self ());
 	QCPP_DONEG();
 }
 void weapon_knight_sword ()
 {
 	float *const qg = qcvm->globals;
-	qc::weapon_knight_sword ();
+	qc::weapon_knight_sword (game::self ());
 	QCPP_DONEG();
 }
 void weapon_hknight_sword ()
 {
 	float *const qg = qcvm->globals;
-	qc::weapon_hknight_sword ();
+	qc::weapon_hknight_sword (game::self ());
 	QCPP_DONEG();
 }
 void weapon_dagger ()
 {
 	float *const qg = qcvm->globals;
-	qc::weapon_dagger ();
+	qc::weapon_dagger (game::self ());
 	QCPP_DONEG();
 }
 void weapon_spear ()
 {
 	float *const qg = qcvm->globals;
-	qc::weapon_spear ();
+	qc::weapon_spear (game::self ());
 	QCPP_DONEG();
 }
 void weapon_chainsaw ()
 {
 	float *const qg = qcvm->globals;
-	qc::weapon_chainsaw ();
+	qc::weapon_chainsaw (game::self ());
 	QCPP_DONEG();
 }
 void weapon_gruntgun ()
 {
 	float *const qg = qcvm->globals;
-	qc::weapon_gruntgun ();
+	qc::weapon_gruntgun (game::self ());
 	QCPP_DONEG();
 }
 void weapon_enfrifle ()
 {
 	float *const qg = qcvm->globals;
-	qc::weapon_enfrifle ();
+	qc::weapon_enfrifle (game::self ());
 	QCPP_DONEG();
 }
 void VR_EnemyDispenser_Model ()

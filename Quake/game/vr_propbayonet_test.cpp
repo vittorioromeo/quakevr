@@ -186,7 +186,7 @@ void dropFrame ()
 	if (pb.frames < 12)
 		return;
 	giveWithBayonet ();
-	qc::DropWeaponInHand (Ent (pb.player), handMain, pb.wid, 0.0f);
+	qc::DropWeaponInHand (game::self (), Ent (pb.player), handMain, pb.wid, 0.0f);
 	pb.frames = 0;
 	pb.step = Step::Land;
 }

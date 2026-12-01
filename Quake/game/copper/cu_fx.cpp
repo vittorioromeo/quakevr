@@ -264,30 +264,30 @@ void cu_BecomeBlast (Ent self, float cu_blasttype)
 }
 
 // copper/cu_fx.qc:69
-void cu_BecomeExplosion ()
+void cu_BecomeExplosion (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_BecomeExplosion);
 	// void() cu_BecomeExplosion = { cu_BecomeBlast(0); }
-	qc::cu_BecomeBlast (game::self (), 0.0f);
+	qc::cu_BecomeBlast (self, 0.0f);
 }
 
 // copper/cu_fx.qc:70
-void cu_BecomeTarExplosion ()
+void cu_BecomeTarExplosion (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_BecomeTarExplosion);
 	// void() cu_BecomeTarExplosion = { cu_BecomeBlast(1); }
-	qc::cu_BecomeBlast (game::self (), 1.0f);
+	qc::cu_BecomeBlast (self, 1.0f);
 }
 
 // copper/cu_fx.qc:71
-void cu_BecomeWeakExplosion ()
+void cu_BecomeWeakExplosion (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_BecomeWeakExplosion);
 	// void() cu_BecomeWeakExplosion = { cu_BecomeBlast(2); }
-	qc::cu_BecomeBlast (game::self (), 2.0f);
+	qc::cu_BecomeBlast (self, 2.0f);
 }
 
 // copper/cu_fx.qc:74
@@ -1939,7 +1939,7 @@ s814331:
 		cu_spd = QF(t0) * t7;
 		// cu_chunk = cu_toss_projectile(cu_org, normalize(cu_dir) * cu_spd, "debris");
 		v0 = qbi::normalize(cu_dir) * cu_spd;
-		cu_chunk = qc::cu_toss_projectile(cu_org, v0, QSTRS(76038, "debris")).ofs ();
+		cu_chunk = qc::cu_toss_projectile(game::self (), cu_org, v0, QSTRS(76038, "debris")).ofs ();
 		// cu_chunk.cu_type = "debris";
 		Ent (cu_chunk).set (&qfields::cu_type, QSTRS(76038, "debris"));
 		// cu_chunk.solid = cu_SOLID_NOT;
@@ -2328,7 +2328,7 @@ void cu_target_fade_set (Ent self, float cu_f)
 }
 
 // copper/cu_fx.qc:1354
-void cu_target_fade_lerp (float cu_a_from, float cu_a_to, float cu_f)
+void cu_target_fade_lerp (Ent self, float cu_a_from, float cu_a_to, float cu_f)
 {
 	const FnFrame frame (fnum::cu_target_fade_lerp);
 	float cu_blend;
@@ -2351,7 +2351,7 @@ void cu_target_fade_lerp (float cu_a_from, float cu_a_to, float cu_f)
 		cu_blend = qc::cu_lerp(cu_a_from, cu_a_to, cu_f);
 		// cu_target_fade_set(cu_blend);
 	}
-	qc::cu_target_fade_set(game::self (), cu_blend);
+	qc::cu_target_fade_set(self, cu_blend);
 	// }
 }
 
@@ -2378,7 +2378,7 @@ void cu_target_fade_think ()
 		cu_f = cu_n / cu_d;
 		// cu_target_fade_lerp(self.cu_ALPHA_START, self.cu_ALPHA_END, cu_f);
 	}
-	qc::cu_target_fade_lerp(E(G->self)->health, E(G->self)->max_health, cu_f);
+	qc::cu_target_fade_lerp(game::self (), E(G->self)->health, E(G->self)->max_health, cu_f);
 	// if (cu_f >= 1)
 	if (cu_f >= 1.0f)
 	{
@@ -2984,19 +2984,19 @@ void cu_BecomeBlast ()
 void cu_BecomeExplosion ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_BecomeExplosion ();
+	qc::cu_BecomeExplosion (game::self ());
 	QCPP_DONEG();
 }
 void cu_BecomeTarExplosion ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_BecomeTarExplosion ();
+	qc::cu_BecomeTarExplosion (game::self ());
 	QCPP_DONEG();
 }
 void cu_BecomeWeakExplosion ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_BecomeWeakExplosion ();
+	qc::cu_BecomeWeakExplosion (game::self ());
 	QCPP_DONEG();
 }
 void cu_fx_explode ()
@@ -3227,7 +3227,7 @@ void cu_target_fade_set ()
 void cu_target_fade_lerp ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_target_fade_lerp (F(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2));
+	qc::cu_target_fade_lerp (game::self (), F(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2));
 	QCPP_DONEG();
 }
 void cu_target_fade_think ()

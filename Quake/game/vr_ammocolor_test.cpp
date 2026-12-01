@@ -215,7 +215,7 @@ float VR_ACT_Give (float xHand, float g_, float xFill)
 		// W_SetCurrentAmmoFor(xHand);
 		qc::W_SetCurrentAmmoFor(game::self (), xHand);
 		// updateAmmoCounters();
-		qc::updateAmmoCounters();
+		qc::updateAmmoCounters(game::self ());
 		// self = os;
 	}
 	// vr_act_loaded = clip;
@@ -386,7 +386,7 @@ void VR_ACT_Start ()
 			// VRSetEntHolsterWeaponInst(p, QVR_HS_LEFT_HIP_HOLSTER, world);
 			qc::VRSetEntHolsterWeaponInst(Ent (p), G->AID_LAVA_NAILS_, G->world);
 			// VRHolsterHandWeapon(p, vr_act_hand, QVR_HS_LEFT_HIP_HOLSTER); // (files the record under self)
-			qc::VRHolsterHandWeapon(Ent (p), G->vr_act_hand, G->AID_LAVA_NAILS_);
+			qc::VRHolsterHandWeapon(game::self (), Ent (p), G->vr_act_hand, G->AID_LAVA_NAILS_);
 			// self = os;
 		}
 		// cvar_set("vr_ammo_color_probe", "2"); // (the left hip's stat: body::LeftHip)

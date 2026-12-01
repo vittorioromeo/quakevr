@@ -1737,7 +1737,7 @@ void VR_Reload_TestLying (float xStep)
 		ow = (self->weapon * 0.0f) + t2;
 		// DropWeaponInHand(self, cVR_OffHand, ow, VRGetEntWeaponFlags(self, cVR_OffHand));
 		t5 = self->weaponflags2;
-		qc::DropWeaponInHand(G->self, G->cVR_OffHand, ow, (self->weaponflags * 0.0f) + t5);
+		qc::DropWeaponInHand(self, G->self, G->cVR_OffHand, ow, (self->weaponflags * 0.0f) + t5);
 		// bprint(sprintf("reload: the off hand's gun (%g) let go of\n", ow));
 		bi::bprint (bi::sprintf (QSTRS(54950, "reload: the off hand's gun (%g) let go of\n"), ow));
 		// return;

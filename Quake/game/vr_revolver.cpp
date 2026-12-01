@@ -502,7 +502,7 @@ float VR_Revolver_Frame (Ent self, float xHand)
 }
 
 // vr_revolver.qc:284
-float VR_Revolver_ChamberFor (float xGunHand, Ent r, glm::vec3 xAt)
+float VR_Revolver_ChamberFor (Ent self, float xGunHand, Ent r, glm::vec3 xAt)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Revolver_ChamberFor);
@@ -515,7 +515,7 @@ float VR_Revolver_ChamberFor (float xGunHand, Ent r, glm::vec3 xAt)
 	// vector d = '0 0 0';
 	d = glm::vec3(0.0f, 0.0f, 0.0f);
 	// if(VR_Revolver_Frame(xGunHand))
-	t0 = qc::VR_Revolver_Frame(game::self (), xGunHand) != 0.0f;
+	t0 = qc::VR_Revolver_Frame(self, xGunHand) != 0.0f;
 	if (QI(t0))
 	{
 		// d = xAt - vr_rv_port;
@@ -730,7 +730,7 @@ void W_FireRevolver (float xHand)
 	// float k = max(0, cvar_hget(cvarh_vr_revolver_spread)) * 0.0174533; // (radians: small, its tangent)
 	k = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_revolver_spread)) * 0.0174532998f;
 	// FireBullets(xHand, 1, VRGetWeaponFireRotFwd(xHand), '1 1 0' * k);
-	qc::FireBullets(xHand, 1.0f, qc::VRGetWeaponFireRotFwd(xHand), glm::vec3(1.0f, 1.0f, 0.0f) * k);
+	qc::FireBullets(xHand, 1.0f, qc::VRGetWeaponFireRotFwd(game::self (), xHand), glm::vec3(1.0f, 1.0f, 0.0f) * k);
 	// VR_Revolver_SlugEnd();
 	qc::VR_Revolver_SlugEnd();
 	// self.effects = self.effects | EF_MUZZLEFLASH;
@@ -1318,7 +1318,7 @@ float VR_Revolver_LoadInto (float xGunHand, Ent xRound, float xHeld)
 	if (E(g_)->wi_rv_open != 0.0f)
 	{
 		QSETV(OFS_RETURN, qc::VR_Reload_RoundRef(xRound));
-		t2 = qc::VR_Revolver_ChamberFor(xGunHand, Ent (g_), QV(OFS_RETURN));
+		t2 = qc::VR_Revolver_ChamberFor(game::self (), xGunHand, Ent (g_), QV(OFS_RETURN));
 		ternary = t2;
 	}
 	else
@@ -1373,7 +1373,7 @@ float VR_Revolver_LoadInto (float xGunHand, Ent xRound, float xHeld)
 	if (t4 && F(OFS_RETURN))
 	{
 		// j = VR_Revolver_ChamberFor(xGunHand, g, VR_Reload_RoundRef(xRound));
-		j = qc::VR_Revolver_ChamberFor(xGunHand, Ent (g_), qc::VR_Reload_RoundRef(xRound));
+		j = qc::VR_Revolver_ChamberFor(game::self (), xGunHand, Ent (g_), qc::VR_Reload_RoundRef(xRound));
 	}
 	// float n = 1;
 	n = 1.0f;
@@ -2674,12 +2674,12 @@ Quake VR's heavy revolver: one-handed, double action, six chambers of your shell
 weapons are (with 12 shells); its own model lies there (no classic pickup model).
 */
 // vr_revolver.qc:1208
-void weapon_revolver ()
+void weapon_revolver (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_revolver);
 	// impl_weapon_item("progs/v_revolver.mdl", WID_REVOLVER);
-	qc::impl_weapon_item (game::self (), QSTRS(54147, "progs/v_revolver.mdl"), 31.0f);
+	qc::impl_weapon_item (self, QSTRS(54147, "progs/v_revolver.mdl"), 31.0f);
 	// };
 }
 } // namespace qc
@@ -2769,7 +2769,7 @@ void VR_Revolver_Frame ()
 void VR_Revolver_ChamberFor ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Revolver_ChamberFor (F(OFS_PARM0), Ent (I(OFS_PARM1)), QV(OFS_PARM2));
+	F(OFS_RETURN) = qc::VR_Revolver_ChamberFor (game::self (), F(OFS_PARM0), Ent (I(OFS_PARM1)), QV(OFS_PARM2));
 }
 void VR_RV_Sound ()
 {
@@ -2920,7 +2920,7 @@ void VR_Revolver_PlayerFrame ()
 void weapon_revolver ()
 {
 	float *const qg = qcvm->globals;
-	qc::weapon_revolver ();
+	qc::weapon_revolver (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

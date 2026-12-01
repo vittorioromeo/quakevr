@@ -661,7 +661,7 @@ void ad_FoundTarget (Ent self)
 		I(OFS_RETURN) = I(616); return;
 	}
 	// VR_AD_StealthHostile();
-	qc::VR_AD_StealthHostile();
+	qc::VR_AD_StealthHostile(game::self ());
 	// if (self.ad_liquidblock == ad_TRUE && self.ad_th_missile)
 	t1 = self->ad_th_missile.num ();
 	if ((self->ad_liquidblock == G->TRUE_) && QF(t1))
@@ -764,7 +764,7 @@ void ad_FoundHuntTarget (Ent self, float ad_wakeupothers)
 		return;
 	}
 	// VR_AD_StealthHostile();
-	qc::VR_AD_StealthHostile();
+	qc::VR_AD_StealthHostile(game::self ());
 	// if (self.ad_liquidblock == ad_TRUE && self.ad_th_missile)
 	if ((self->ad_liquidblock == G->TRUE_) && self->ad_th_missile.bits ())
 	{
@@ -1090,22 +1090,22 @@ void ad_ai_back (Ent self, float ad_dist)
 }
 
 // ad/ad_ai_subs.qc:710
-void ad_ai_backface (float ad_dist)
+void ad_ai_backface (Ent self, float ad_dist)
 {
 	const FnFrame frame (fnum::ad_ai_backface);
 	// ad_ai_face();
-	qc::ad_ai_face(game::self ());
+	qc::ad_ai_face(self);
 	// ad_ai_back(ad_dist);
-	qc::ad_ai_back(game::self (), ad_dist);
+	qc::ad_ai_back(self, ad_dist);
 	// };
 }
 
 // ad/ad_ai_subs.qc:719
-void ad_ai_pain (float ad_dist)
+void ad_ai_pain (Ent self, float ad_dist)
 {
 	const FnFrame frame (fnum::ad_ai_pain);
 	// ad_ai_back (ad_dist);
-	qc::ad_ai_back(game::self (), ad_dist);
+	qc::ad_ai_back(self, ad_dist);
 	// };
 }
 
@@ -2296,13 +2296,13 @@ void ad_ai_back ()
 void ad_ai_backface ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_ai_backface (F(OFS_PARM0));
+	qc::ad_ai_backface (game::self (), F(OFS_PARM0));
 	QCPP_DONEG();
 }
 void ad_ai_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_ai_pain (F(OFS_PARM0));
+	qc::ad_ai_pain (game::self (), F(OFS_PARM0));
 	QCPP_DONEG();
 }
 void ad_ai_painforward ()

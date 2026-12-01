@@ -11229,7 +11229,7 @@ Ent VR_ARENA_SpawnDrop (float xWhat, glm::vec3 xAt)
 		{
 		case 8:
 			Ent (it).set (&qfields::classname, QSTRS(51081, "item_shells"));
-			qc::item_shells();
+			qc::item_shells(game::self ());
 			// else if(xWhat == 9) { it.classname = "item_artifact_super_damage"; item_artifact_super_damage(); }
 			break;
 		case 9:
@@ -11256,7 +11256,7 @@ Ent VR_ARENA_SpawnDrop (float xWhat, glm::vec3 xAt)
 		// setorigin(it, xAt + '0 0 8');
 		bi::setorigin (Ent (it), xAt + glm::vec3(0.0f, 0.0f, 8.0f));
 		// item_armorInv();
-		qc::item_armorInv();
+		qc::item_armorInv(game::self ());
 		// self.armortype = 0.8;
 		game::self ().set (&qfields::armortype, 0.800000012f);
 		// self.armorvalue = 200;
@@ -11297,11 +11297,11 @@ Ent VR_ARENA_SpawnDrop (float xWhat, glm::vec3 xAt)
 		// if(xWhat == 3) { item_armor2(); } else { item_armor1(); }
 		if (xWhat == 3.0f)
 		{
-			qc::item_armor2();
+			qc::item_armor2(game::self ());
 		}
 		else
 		{
-			qc::item_armor1();
+			qc::item_armor1(game::self ());
 			// self.armortype  = xWhat == 3 ? 0.6 : 0.3; // (its touch's own values: the map's keys, for a made item)
 		}
 		if (xWhat == 3.0f)

@@ -276,7 +276,7 @@ float VR_Reload_ImmersiveForInst (float xWeapon, Ent xInst)
 	float t1 = F(79471); // (read before written on a path: the VM's slot)
 	float t0;
 	// return VR_Reload_ModeOfInst(xWeapon, xInst) == QVR_RELOADMODE_IMMERSIVE && getWeaponMode() == QVR_WEAPONMODE_IMMERSIVE;
-	F(OFS_RETURN) = qc::VR_Reload_ModeOfInst(xWeapon, xInst);
+	F(OFS_RETURN) = qc::VR_Reload_ModeOfInst(game::self (), xWeapon, xInst);
 	t0 = F(OFS_RETURN) == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	if (QI(t0))
 	{
@@ -315,7 +315,7 @@ float VR_Reload_IsFront (float xWeapon)
 }
 
 // vr_reload.qc:182
-float VR_Reload_ManualForInst (float xWeapon, Ent xInst)
+float VR_Reload_ManualForInst (Ent self, float xWeapon, Ent xInst)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Reload_ManualForInst);
@@ -346,7 +346,7 @@ float VR_Reload_ManualForInst (float xWeapon, Ent xInst)
 			t2 = xWeapon == 5.0f;
 			if (t2)
 			{
-				t3 = qc::AD_Widowmaker(game::self (), xInst);
+				t3 = qc::AD_Widowmaker(self, xInst);
 				if (!(t3 != 0.0f))
 				{
 					F(OFS_RETURN) = qbi::cvar_hget(G->cvarh_vr_reload_ssg_break);
@@ -366,7 +366,7 @@ float VR_Reload_ManualFor (float xWeapon)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Reload_ManualFor);
 	// return VR_Reload_ManualForInst(xWeapon, world);
-	return qc::VR_Reload_ManualForInst(xWeapon, G->world);
+	return qc::VR_Reload_ManualForInst(game::self (), xWeapon, G->world);
 }
 
 // vr_reload.qc:206
@@ -384,7 +384,7 @@ float VR_Reload_ManualInHand (Ent p, float xHand)
 	}
 	// return VR_Reload_ManualForInst(VRGetEntWeapon(p, xHand), VRGetEntWeaponInst(p, xHand));
 	t4 = (E(p)->weapon * (xHand != G->cVR_OffHand)) + (E(p)->weapon2 * (xHand == G->cVR_OffHand));
-	return qc::VR_Reload_ManualForInst(t4, Ent (Ent (QI(qc::VRGetEntWeaponInst(p, xHand).bits ()))));
+	return qc::VR_Reload_ManualForInst(game::self (), t4, Ent (Ent (QI(qc::VRGetEntWeaponInst(p, xHand).bits ()))));
 }
 
 // vr_reload.qc:220
@@ -402,7 +402,7 @@ float VR_Reload_SsgIsOpen (Ent p, float xHand)
 		t5 = qc::VR_Reload_ManualInHand(p, xHand);
 		if (!(t5 != 0.0f))
 		{
-			F(OFS_RETURN) = qc::VR_FlatReload_SsgBreaks(p, xHand);
+			F(OFS_RETURN) = qc::VR_FlatReload_SsgBreaks(game::self (), p, xHand);
 		}
 		t5 = t5 || F(OFS_RETURN);
 	}
@@ -415,7 +415,7 @@ float VR_Reload_SsgIsOpen (Ent p, float xHand)
 	t4 = t4 && t9;
 	if (QI(t4))
 	{
-		t9 = !qc::AD_WidowmakerIn(p, xHand);
+		t9 = !qc::AD_WidowmakerIn(game::self (), p, xHand);
 	}
 	return t4 && t9;
 }
@@ -431,7 +431,7 @@ float VR_Reload_SsgBreaks (Ent p, float xHand)
 	t4 = ((E(p)->weapon * (xHand != G->cVR_OffHand)) + t5) == 5.0f && qc::VR_Reload_ManualInHand(p, xHand);
 	if (QI(t4))
 	{
-		t5 = !qc::AD_WidowmakerIn(p, xHand);
+		t5 = !qc::AD_WidowmakerIn(game::self (), p, xHand);
 	}
 	return t4 && t5;
 }
@@ -452,7 +452,7 @@ void VR_Reload_SsgFired (Ent self, float xHand, float xCount)
 	const FnFrame frame (fnum::VR_Reload_SsgFired);
 	float f, spent, t4;
 	// if(!VR_Reload_SsgBreaks(self, xHand) && !VR_FlatReload_SsgBreaks(self, xHand))
-	if (!qc::VR_Reload_SsgBreaks(self, xHand) && !qc::VR_FlatReload_SsgBreaks(self, xHand))
+	if (!qc::VR_Reload_SsgBreaks(self, xHand) && !qc::VR_FlatReload_SsgBreaks(game::self (), self, xHand))
 	{
 		// return;
 		return;
@@ -1048,7 +1048,7 @@ void VR_Reload_AmmoChanged (Ent p)
 	// self = p;
 	const SelfScope selfScope (p);
 	// W_SetCurrentAmmo();
-	qc::W_SetCurrentAmmo();
+	qc::W_SetCurrentAmmo(game::self ());
 	// self = oldSelf;
 	// };
 }
@@ -2727,18 +2727,18 @@ float VR_Reload_PortRadius (float xWeapon)
 }
 
 // vr_reload.qc:1315
-float VR_Reload_PortRadiusOf (float xWeapon, Ent xInst)
+float VR_Reload_PortRadiusOf (Ent self, float xWeapon, Ent xInst)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Reload_PortRadiusOf);
 	// if(xWeapon == WID_SUPER_SHOTGUN && AD_Widowmaker(xInst))
-	if (xWeapon == 5.0f && qc::AD_Widowmaker(game::self (), xInst))
+	if (xWeapon == 5.0f && qc::AD_Widowmaker(self, xInst))
 	{
 		// return cvar_hget(cvarh_vr_reload_port_widow_radius);
 		return qbi::cvar_hget(G->cvarh_vr_reload_port_widow_radius);
 	}
 	// if(xWeapon == WID_LIGHTNING && AD_PlasmaGunInst(xInst))
-	if (xWeapon == 11.0f && qc::AD_PlasmaGunInst(game::self (), xInst))
+	if (xWeapon == 11.0f && qc::AD_PlasmaGunInst(self, xInst))
 	{
 		// return cvar_hget(cvarh_vr_reload_port_adplasma_radius);
 		return qbi::cvar_hget(G->cvarh_vr_reload_port_adplasma_radius);
@@ -2755,7 +2755,7 @@ float VR_Reload_PortRadiusIn (Ent p, float xHand)
 	float t4;
 	// return VR_Reload_PortRadiusOf(VRGetEntWeapon(p, xHand), VRGetEntWeaponInst(p, xHand));
 	t4 = (E(p)->weapon * (xHand != G->cVR_OffHand)) + (E(p)->weapon2 * (xHand == G->cVR_OffHand));
-	return qc::VR_Reload_PortRadiusOf(t4, Ent (Ent (QI(qc::VRGetEntWeaponInst(p, xHand).bits ()))));
+	return qc::VR_Reload_PortRadiusOf(game::self (), t4, Ent (Ent (QI(qc::VRGetEntWeaponInst(p, xHand).bits ()))));
 }
 
 // vr_reload.qc:1335
@@ -3419,7 +3419,7 @@ void VR_Reload_Take (float xHand)
 	}
 	n = ternary_77510;
 	// if(AD_WidowmakerIn(self, VRGetOtherHand(xHand)) && VR_Reload_ManualInHand(self, VRGetOtherHand(xHand)))
-	t15 = qc::AD_WidowmakerIn(G->self, (G->cVR_OffHand * (xHand != G->cVR_OffHand)) + (xHand == G->cVR_OffHand));
+	t15 = qc::AD_WidowmakerIn(self, G->self, (G->cVR_OffHand * (xHand != G->cVR_OffHand)) + (xHand == G->cVR_OffHand));
 	if (t15 != 0.0f)
 	{
 		F(OFS_RETURN) = qc::VR_Reload_ManualInHand(G->self, (G->cVR_OffHand * (xHand != G->cVR_OffHand)) + (xHand == G->cVR_OffHand));
@@ -5428,12 +5428,12 @@ float VR_Reload_FrontLiesWithin (Ent self, float xGunHand, Ent r, float xLoose)
 }
 
 // vr_reload.qc:2471
-float VR_Reload_FrontLies (float xGunHand, Ent r)
+float VR_Reload_FrontLies (Ent self, float xGunHand, Ent r)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Reload_FrontLies);
 	// return VR_Reload_FrontLiesWithin(xGunHand, r, FALSE);
-	return qc::VR_Reload_FrontLiesWithin(game::self (), xGunHand, r, G->cVR_OffHand);
+	return qc::VR_Reload_FrontLiesWithin(self, xGunHand, r, G->cVR_OffHand);
 }
 
 // vr_reload.qc:2482
@@ -5747,7 +5747,7 @@ float VR_Reload_HeldFrame (float xHand, Ent r)
 		return qc::VR_Reload_MagAtWell(xHand, r);
 	}
 	// if(!VR_Reload_FrontLies(gunHand, r))
-	t5 = qc::VR_Reload_FrontLies(gunHand, r);
+	t5 = qc::VR_Reload_FrontLies(self, gunHand, r);
 	if (!QI(t5))
 	{
 		// if(!r.vr_ammo_full)
@@ -6842,7 +6842,7 @@ void VR_Reload_PouchFrame (float xHand)
 	// float ssg = VR_Reload_SsgBreaks(self, xHand);
 	ssg = qc::VR_Reload_SsgBreaks(G->self, xHand);
 	// float widow = AD_WidowmakerIn(self, xHand); // (AD support: its tube, a handful a touch)
-	widow = qc::AD_WidowmakerIn(G->self, xHand);
+	widow = qc::AD_WidowmakerIn(self, G->self, xHand);
 	// float mag = VR_Reload_UsesMag(w);
 	mag = qc::VR_Reload_UsesMag(w);
 	// float debug = cvar_hget(cvarh_vr_reload_debug);
@@ -7118,7 +7118,7 @@ float VR_Reload_PropAmmoFor (Ent g_)
 	t0 = QI(QF(t0) || QF(t1));
 	if (!t0)
 	{
-		t1 = QI(!qc::VR_Reload_ManualForInst(E(g_)->weapon, E(g_)->weaponinst));
+		t1 = QI(!qc::VR_Reload_ManualForInst(game::self (), E(g_)->weapon, E(g_)->weaponinst));
 	}
 	if (QF(t0) || QF(t1))
 	{
@@ -7173,7 +7173,7 @@ float VR_Reload_PropTakes (Ent g_, Ent r)
 }
 
 // vr_reload.qc:3304
-float VR_Reload_PropRoom (Ent g_, Ent r)
+float VR_Reload_PropRoom (Ent self, Ent g_, Ent r)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Reload_PropRoom);
@@ -7199,14 +7199,14 @@ float VR_Reload_PropRoom (Ent g_, Ent r)
 	{
 		t1 = !(float)((int)E(g_)->weaponflags & (int)G->FL_MONSTER_);
 	}
-	if ((t0 && t1) && !qc::AD_Widowmaker(game::self (), E(g_)->weaponinst))
+	if ((t0 && t1) && !qc::AD_Widowmaker(self, E(g_)->weaponinst))
 	{
 		// return FALSE;
 		return 0.0f;
 	}
 	// return g.weaponinst.wi_clip < VR_ClipSizeOf(w, g.weaponinst);
 	t0 = E(E(g_)->weaponinst)->wi_clip;
-	t0 = t0 < qc::VR_ClipSizeOf(w, E(g_)->weaponinst);
+	t0 = t0 < qc::VR_ClipSizeOf(self, w, E(g_)->weaponinst);
 	return t0;
 }
 
@@ -7297,7 +7297,7 @@ float VR_Reload_IntoProp (Ent g_, Ent r, Ent xBy, float xHand)
 	if (QI(t0))
 	{
 		// n = min(n, VR_ClipSizeOf(w, g.weaponinst));
-		n = qbi::min_(n, qc::VR_ClipSizeOf(w, E(g_)->weaponinst));
+		n = qbi::min_(n, qc::VR_ClipSizeOf(game::self (), w, E(g_)->weaponinst));
 		// if(xBy && r.vr_ammo_count > n)
 		if (xBy)
 		{
@@ -7327,7 +7327,7 @@ float VR_Reload_IntoProp (Ent g_, Ent r, Ent xBy, float xHand)
 	{
 		clip = E(E(g_)->weaponinst)->wi_clip;
 		// n = min(n, VR_ClipSizeOf(w, g.weaponinst) - clip);
-		t0 = qc::VR_ClipSizeOf(w, E(g_)->weaponinst) - clip;
+		t0 = qc::VR_ClipSizeOf(game::self (), w, E(g_)->weaponinst) - clip;
 		n = qbi::min_(n, t0);
 		// g.weaponinst.wi_clip = clip + n;
 		E(g_)->weaponinst.set (&qfields::wi_clip, clip + n);
@@ -7338,11 +7338,11 @@ float VR_Reload_IntoProp (Ent g_, Ent r, Ent xBy, float xHand)
 		// VR_Reload_Log(sprintf("%g into the %s lying about (%s): its magazine %g of %g", n, g.netname, how, clip + n,
 		t0 = clip + n;
 		// VR_ClipSizeOf(w, g.weaponinst)));
-		F(OFS_RETURN) = qc::VR_ClipSizeOf(w, E(g_)->weaponinst);
+		F(OFS_RETURN) = qc::VR_ClipSizeOf(game::self (), w, E(g_)->weaponinst);
 		qc::VR_Reload_Log(Str (Str (QI(bi::sprintf (QSTRS(54832, "%g into the %s lying about (%s): its magazine %g of %g"), n, E(g_)->netname.bits (), how, t0, F(OFS_RETURN)).bits ()))));
 		// if(clip + n >= VR_ClipSizeOf(w, g.weaponinst))
 		t0 = clip + n;
-		t0 = t0 >= qc::VR_ClipSizeOf(w, E(g_)->weaponinst);
+		t0 = t0 >= qc::VR_ClipSizeOf(game::self (), w, E(g_)->weaponinst);
 		if (QI(t0))
 		{
 			// VR_Reload_Sound(g, CHAN_AUTO, "vr/reload_full.wav", 1);
@@ -7393,7 +7393,7 @@ void VR_Reload_PropRound (Ent g_, Ent r)
 	// vector port = g.loadportpos;
 	port = E(g_)->loadportpos;
 	// float radius = VR_Reload_PortRadiusOf(g.weapon, g.weaponinst);
-	radius = qc::VR_Reload_PortRadiusOf(E(g_)->weapon, E(g_)->weaponinst);
+	radius = qc::VR_Reload_PortRadiusOf(game::self (), E(g_)->weapon, E(g_)->weaponinst);
 	// float within = radius + VR_Reload_MagRadius(r.vr_ammo_wid);
 	within = radius + qc::VR_Reload_MagRadius(E(r)->vr_ammo_wid);
 	// if(r.carry_player)
@@ -7456,7 +7456,7 @@ void VR_Reload_PropRound (Ent g_, Ent r)
 			return;
 		}
 		// if(!VR_Reload_PropRoom(g, r) || !VR_Reload_PropLies(g, r, FALSE))
-		t0 = QI(!qc::VR_Reload_PropRoom(g_, r));
+		t0 = QI(!qc::VR_Reload_PropRoom(game::self (), g_, r));
 		if (!t0)
 		{
 			t1 = !qc::VR_Reload_PropLies(g_, r, G->cVR_OffHand);
@@ -7533,7 +7533,7 @@ void VR_Reload_PropRound (Ent g_, Ent r)
 	t0 = QI(QF(t0) && F(OFS_RETURN));
 	if (t0)
 	{
-		F(OFS_RETURN) = qc::VR_Reload_PropRoom(g_, r);
+		F(OFS_RETURN) = qc::VR_Reload_PropRoom(game::self (), g_, r);
 	}
 	t0 = QI(QF(t0) && F(OFS_RETURN));
 	if (t0)
@@ -7728,7 +7728,7 @@ void VR_Reload_IsFront ()
 void VR_Reload_ManualForInst ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Reload_ManualForInst (F(OFS_PARM0), Ent (I(OFS_PARM1)));
+	F(OFS_RETURN) = qc::VR_Reload_ManualForInst (game::self (), F(OFS_PARM0), Ent (I(OFS_PARM1)));
 }
 void VR_Reload_ManualFor ()
 {
@@ -8064,7 +8064,7 @@ void VR_Reload_PortRadius ()
 void VR_Reload_PortRadiusOf ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Reload_PortRadiusOf (F(OFS_PARM0), Ent (I(OFS_PARM1)));
+	F(OFS_RETURN) = qc::VR_Reload_PortRadiusOf (game::self (), F(OFS_PARM0), Ent (I(OFS_PARM1)));
 }
 void VR_Reload_PortRadiusIn ()
 {
@@ -8216,7 +8216,7 @@ void VR_Reload_FrontLiesWithin ()
 void VR_Reload_FrontLies ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Reload_FrontLies (F(OFS_PARM0), Ent (I(OFS_PARM1)));
+	F(OFS_RETURN) = qc::VR_Reload_FrontLies (game::self (), F(OFS_PARM0), Ent (I(OFS_PARM1)));
 }
 void VR_Reload_LoadInto ()
 {
@@ -8331,7 +8331,7 @@ void VR_Reload_PropTakes ()
 void VR_Reload_PropRoom ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Reload_PropRoom (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
+	F(OFS_RETURN) = qc::VR_Reload_PropRoom (game::self (), Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
 }
 void VR_Reload_PropLies ()
 {

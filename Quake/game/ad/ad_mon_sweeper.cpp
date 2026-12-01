@@ -1175,7 +1175,7 @@ void ad_sweeper_wakeup ()
 	// if (self.ad_part_emitter) ad_misc_particle_off(self.ad_part_emitter);
 	if (self->ad_part_emitter)
 	{
-		qc::ad_misc_particle_off(self->ad_part_emitter);
+		qc::ad_misc_particle_off(self, self->ad_part_emitter);
 	}
 	// if (self.ad_target2 != "") ad_trigger_strs(self.ad_target2, self);
 	if (QI(QCPP_SNE(self->ad_target2, QSTR(53425, ""))))

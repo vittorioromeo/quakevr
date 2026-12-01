@@ -1708,7 +1708,7 @@ void Killed (Ent targ, Ent attacker)
 	// self.gravity = 1.0;
 	game::self ().set (&qfields::gravity, 1.0f);
 	// ClientObituary(self, attacker);
-	qc::ClientObituary(G->self, attacker);
+	qc::ClientObituary(game::self (), G->self, attacker);
 	// self.takedamage = DAMAGE_NO;
 	game::self ().set (&qfields::takedamage, 0.0f);
 	// MGH_Kill(attacker);
@@ -2894,7 +2894,7 @@ void VR_Corpse_Gib (Ent c, Ent inflictor, Ent attacker, float damage)
 		if (E(G->self)->vr_ar_type > 0.0f)
 		{
 			// VR_AgArmor_Shed(self, dm); // (and its armour's plates left: vr_agarmor.qc)
-			qc::VR_AgArmor_Shed(G->self, dm);
+			qc::VR_AgArmor_Shed(game::self (), G->self, dm);
 		}
 		// VR_Limb_GibAll(dm); // (and its own limbs: vr_gib_limbs, vr_limbs.qc)
 		qc::VR_Limb_GibAll(game::self (), dm);
@@ -3039,7 +3039,7 @@ void VR_Corpse_StrikeFrame (float xHand)
 	// float thing = VR_Melee_Thing(self, xHand);
 	thing = qc::VR_Melee_Thing(G->self, xHand);
 	// float bodyHit = VR_Melee_BodyCarries(xHand, thing) ? max(0, cvar_hget(cvarh_vr_melee_body_speed)) : 0;
-	t1 = qc::VR_Melee_BodyCarries(xHand, thing) != 0.0f;
+	t1 = qc::VR_Melee_BodyCarries(game::self (), xHand, thing) != 0.0f;
 	if (QI(t1))
 	{
 		t1 = qbi::max_(0.0f, qbi::cvar_hget(G->cvarh_vr_melee_body_speed));
@@ -4558,7 +4558,7 @@ float T_DamageImpl (Ent targ, Ent inflictor, Ent attacker, float damage, float i
 	if (E(targ)->vr_shootnade != 0.0f)
 	{
 		// return VR_GrenShot_Damage(targ, inflictor, attacker, damage, isVRMelee);
-		return qc::VR_GrenShot_Damage(targ, inflictor, attacker, damage, isVRMelee);
+		return qc::VR_GrenShot_Damage(game::self (), targ, inflictor, attacker, damage, isVRMelee);
 	}
 	// QVR: a crucified zombie on its wall (vr_crucified.cpp): its hits summed until they tear it off, then this one dealt
 	// to it as an active zombie
@@ -6703,7 +6703,7 @@ s93663:
 			G->self = targ;
 			// DropWeaponInHand(self, hand, VRGetEntWeapon(self, hand), VRGetEntWeaponFlags(self, hand));
 			t25 = (E(G->self)->weapon * (hand != G->cVR_OffHand)) + (E(G->self)->weapon2 * (hand == G->cVR_OffHand));
-			qc::DropWeaponInHand(G->self, hand, t25, (E(G->self)->weaponflags * (hand != G->cVR_OffHand)) + (E(G->self)->weaponflags2 * (hand == G->cVR_OffHand)));
+			qc::DropWeaponInHand(game::self (), G->self, hand, t25, (E(G->self)->weaponflags * (hand != G->cVR_OffHand)) + (E(G->self)->weaponflags2 * (hand == G->cVR_OffHand)));
 			// sprint(self, cvar_hget(cvarh_vr_parry_stamina) ? "Exhausted: the blow knocks the weapon out of your hand!\n" :
 			t25 = qbi::cvar_hget(G->cvarh_vr_parry_stamina) != 0.0f;
 			if (QI(t25))
@@ -7204,7 +7204,7 @@ s94894:
 		// VR_GoreSnd_FaceBlow(targ, attacker, damage); // VR: a heavy blow to the face: a choke, not a cry (vr_teeth.qc)
 		qc::VR_GoreSnd_FaceBlow(game::self (), targ, attacker, damage);
 		// decap = VR_Decap_Blow(targ, attacker, damage); // VR: a beheading cut (vr_decap.qc): Killed cuts the head off
-		decap = qc::VR_Decap_Blow(targ, attacker, damage);
+		decap = qc::VR_Decap_Blow(game::self (), targ, attacker, damage);
 	}
 	// float alive = targ.health > 0 && !targ.vr_corpse && !targ.vr_corpse_dying; // (a corpse keeps its own health to gib)
 	t0 = E(targ)->health > 0.0f;

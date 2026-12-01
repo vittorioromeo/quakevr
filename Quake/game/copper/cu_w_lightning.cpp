@@ -307,7 +307,7 @@ void cu_W_FireLightning ()
 	if (E(G->self)->ammo_cells < 1.0f)
 	{
 		// cu_W_SelectBestWeapon();
-		qc::cu_W_SelectBestWeapon();
+		qc::cu_W_SelectBestWeapon(game::self ());
 		// return;
 		return;
 	}

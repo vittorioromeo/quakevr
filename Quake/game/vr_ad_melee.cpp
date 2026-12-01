@@ -1959,7 +1959,7 @@ void VR_ADMelee_TakeNearest (Ent p, float xKeep)
 	// VRSetEntHolsterWeaponInst(p, hs, world);
 	qc::VRSetEntHolsterWeaponInst(p, hs, G->world);
 	// VRHolsterHandWeapon(p, cVR_MainHand, hs);
-	qc::VRHolsterHandWeapon(p, G->TRUE_, hs);
+	qc::VRHolsterHandWeapon(game::self (), p, G->TRUE_, hs);
 	// float kept = getHolsterWeaponFlags(hs);
 	kept = qc::getHolsterWeaponFlags(game::self (), hs);
 	// self = was;
@@ -1991,7 +1991,7 @@ void VR_ADMelee_TakeNearest (Ent p, float xKeep)
 	// VRSetHandEmpty(p, cVR_OffHand);
 	qc::VRSetHandEmpty(p, G->cVR_OffHand);
 	// VRDrawHolsterWeapon(p, cVR_OffHand, QVR_HS_LEFT_HIP_HOLSTER);
-	qc::VRDrawHolsterWeapon(p, G->cVR_OffHand, G->AID_LAVA_NAILS_);
+	qc::VRDrawHolsterWeapon(game::self (), p, G->cVR_OffHand, G->AID_LAVA_NAILS_);
 	// self = was;
 	G->self = Ent (was);
 	// ok = (VR_ADMelee_Carried("off hand (drawn)", VRGetEntWeapon(p, cVR_OffHand), VRGetEntWeaponFlags(p, cVR_OffHand),
@@ -2305,7 +2305,7 @@ void VR_ADMelee_HolsterTest (Ent p, float xNew)
 		t3 = t0 + (E(p)->weapon2 * 0.0f);
 		t2 = E(p)->weaponflags;
 		t5 = E(p)->weaponflags2 * 0.0f;
-		qc::VRLetGoAtHolster(p, G->TRUE_, hs, t3, t2 + t5, G->TRUE_);
+		qc::VRLetGoAtHolster(game::self (), p, G->TRUE_, hs, t3, t2 + t5, G->TRUE_);
 		// float inHolster = ((getHolsterWeapon(hs) == WID_SWORD) && (VR_ADMelee_Kind(getHolsterWeaponFlags(hs)) == kind));
 		t3 = qc::getHolsterWeapon(game::self (), hs) == 13.0f;
 		if (QI(t3))
@@ -2527,7 +2527,7 @@ void VR_FlailHead_Test (float request, Ent p)
 		G->self = p;
 		// DropWeaponInHand(p, cVR_MainHand, dw, VRGetEntWeaponFlags(p, cVR_MainHand));
 		t2 = E(p)->weaponflags;
-		qc::DropWeaponInHand(p, G->TRUE_, dw, t2 + (E(p)->weaponflags2 * 0.0f));
+		qc::DropWeaponInHand(game::self (), p, G->TRUE_, dw, t2 + (E(p)->weaponflags2 * 0.0f));
 		// self = was;
 		G->self = Ent (was);
 		// bprint(sprintf("flailhead: dropped %s from the main hand (its head was at %v)\n", WeaponIdToWeaponName(dw), p.vr_flail_head));

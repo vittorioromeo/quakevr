@@ -66,7 +66,7 @@ void VR_AS_Begin ()
 }
 
 // vr_airskewer_test.qc:40
-Ent VR_AS_Gib (Ent p, glm::vec3 xAt, float xThrown)
+Ent VR_AS_Gib (Ent self, Ent p, glm::vec3 xAt, float xThrown)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AS_Gib);
@@ -100,7 +100,7 @@ Ent VR_AS_Gib (Ent p, glm::vec3 xAt, float xThrown)
 		qc::VR_Carry_Loose(Ent (g_));
 		// VR_Carry_Throw(g, '0 0 1' * (VR_AS_THROW * VRMetersToUnits()));
 		F(OFS_RETURN) = qc::VRMetersToUnits();
-		qc::VR_Carry_Throw(game::self (), Ent (g_), glm::vec3(0.0f, 0.0f, 1.0f) * (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * F(OFS_RETURN)));
+		qc::VR_Carry_Throw(self, Ent (g_), glm::vec3(0.0f, 0.0f, 1.0f) * (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * F(OFS_RETURN)));
 		// VR_Gib_Released(g, vlen(g.velocity), cVR_OffHand);
 		qc::VR_Gib_Released(Ent (g_), qbi::vlen(E(g_)->velocity), G->cVR_OffHand);
 		// float gs = (g.gravity > 0) ? g.gravity : 1;
@@ -207,7 +207,7 @@ void VR_AS_Frame (Ent self)
 		}
 		at = v3 + ternary;
 		// vr_as_g = VR_AS_Gib(p, at, vr_as_case != 3);
-		G->vr_as_g = qc::VR_AS_Gib(Ent (p), at, float(G->vr_as_case != 3.0f));
+		G->vr_as_g = qc::VR_AS_Gib(game::self (), Ent (p), at, float(G->vr_as_case != 3.0f));
 		// VR_ET_To(3);
 		qc::VR_ET_To(3.0f);
 		// };
@@ -377,7 +377,7 @@ void VR_AS_Begin ()
 void VR_AS_Gib ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_AS_Gib (Ent (I(OFS_PARM0)), QV(OFS_PARM1), F(OFS_PARM2)).ofs ();
+	I(OFS_RETURN) = qc::VR_AS_Gib (game::self (), Ent (I(OFS_PARM0)), QV(OFS_PARM1), F(OFS_PARM2)).ofs ();
 }
 void VR_AS_Frame ()
 {

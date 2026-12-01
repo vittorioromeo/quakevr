@@ -8,7 +8,7 @@
 namespace qc
 {
 float point_visible (game::Ent, glm::vec3, glm::vec3);
-float bbox_visible (game::Ent, glm::vec3);
+float bbox_visible (game::Ent, game::Ent, glm::vec3);
 float infront_v (game::Ent, glm::vec3);
 float canSee (game::Ent, game::Ent);
 void button_disable (game::Ent);

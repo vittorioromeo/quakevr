@@ -1576,7 +1576,7 @@ void dragon_boom2 ()
 	// self.velocity = self.dragonLastVelocity;
 	self.set (&qfields::velocity, self->dragonLastVelocity);
 	// ViolentDeath(15);
-	qc::ViolentDeath(15.0f);
+	qc::ViolentDeath(self, 15.0f);
 	// self.target = "dragondoor";
 	self.set (&qfields::target, QSTRS(62334, "dragondoor"));
 	// SUB_UseTargets();
@@ -1705,193 +1705,193 @@ void dragon_death1 (Ent self)
 }
 
 // rogue_dragon.qc:676
-void dragon_death2 ()
+void dragon_death2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dragon_death2);
 	// void() dragon_death2 = [ $drgdth02, dragon_death3 ] {dragon_explode();};
 	QCPP_STATE(81.0f, G->dragon_death3);
-	qc::dragon_explode (game::self ());
+	qc::dragon_explode (self);
 }
 
 // rogue_dragon.qc:677
-void dragon_death3 ()
+void dragon_death3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dragon_death3);
 	// void() dragon_death3 = [ $drgdth03, dragon_death4 ] {dragon_explode();};
 	QCPP_STATE(82.0f, G->dragon_death4);
-	qc::dragon_explode (game::self ());
+	qc::dragon_explode (self);
 }
 
 // rogue_dragon.qc:678
-void dragon_death4 ()
+void dragon_death4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dragon_death4);
 	// void() dragon_death4 = [ $drgdth04, dragon_death5 ] {dragon_explode();};
 	QCPP_STATE(83.0f, G->dragon_death5);
-	qc::dragon_explode (game::self ());
+	qc::dragon_explode (self);
 }
 
 // rogue_dragon.qc:679
-void dragon_death5 ()
+void dragon_death5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dragon_death5);
 	// void() dragon_death5 = [ $drgdth05, dragon_death6 ] {dragon_explode();};
 	QCPP_STATE(84.0f, G->dragon_death6);
-	qc::dragon_explode (game::self ());
+	qc::dragon_explode (self);
 }
 
 // rogue_dragon.qc:680
-void dragon_death6 ()
+void dragon_death6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dragon_death6);
 	// void() dragon_death6 = [ $drgdth06, dragon_death7 ] {dragon_explode();};
 	QCPP_STATE(85.0f, G->dragon_death7);
-	qc::dragon_explode (game::self ());
+	qc::dragon_explode (self);
 }
 
 // rogue_dragon.qc:681
-void dragon_death7 ()
+void dragon_death7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dragon_death7);
 	// void() dragon_death7 = [ $drgdth07, dragon_death8 ] {dragon_explode();};
 	QCPP_STATE(86.0f, G->dragon_death8);
-	qc::dragon_explode (game::self ());
+	qc::dragon_explode (self);
 }
 
 // rogue_dragon.qc:682
-void dragon_death8 ()
+void dragon_death8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dragon_death8);
 	// void() dragon_death8 = [ $drgdth08, dragon_death9 ] {dragon_explode();};
 	QCPP_STATE(87.0f, G->dragon_death9);
-	qc::dragon_explode (game::self ());
+	qc::dragon_explode (self);
 }
 
 // rogue_dragon.qc:683
-void dragon_death9 ()
+void dragon_death9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dragon_death9);
 	// void() dragon_death9 = [ $drgdth09, dragon_death10 ] {dragon_explode();};
 	QCPP_STATE(88.0f, G->dragon_death10);
-	qc::dragon_explode (game::self ());
+	qc::dragon_explode (self);
 }
 
 // rogue_dragon.qc:684
-void dragon_death10 ()
+void dragon_death10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dragon_death10);
 	// void() dragon_death10 = [ $drgdth10, dragon_death11 ] {dragon_explode();};
 	QCPP_STATE(89.0f, G->dragon_death11);
-	qc::dragon_explode (game::self ());
+	qc::dragon_explode (self);
 }
 
 // rogue_dragon.qc:685
-void dragon_death11 ()
+void dragon_death11 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dragon_death11);
 	// void() dragon_death11 = [ $drgdth11, dragon_death12 ] {dragon_explode();};
 	QCPP_STATE(90.0f, G->dragon_death12);
-	qc::dragon_explode (game::self ());
+	qc::dragon_explode (self);
 }
 
 // rogue_dragon.qc:686
-void dragon_death12 ()
+void dragon_death12 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dragon_death12);
 	// void() dragon_death12 = [ $drgdth12, dragon_death13 ] {dragon_explode();};
 	QCPP_STATE(91.0f, G->dragon_death13);
-	qc::dragon_explode (game::self ());
+	qc::dragon_explode (self);
 }
 
 // rogue_dragon.qc:687
-void dragon_death13 ()
+void dragon_death13 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dragon_death13);
 	// void() dragon_death13 = [ $drgdth13, dragon_death14 ] {dragon_explode();};
 	QCPP_STATE(92.0f, G->dragon_death14);
-	qc::dragon_explode (game::self ());
+	qc::dragon_explode (self);
 }
 
 // rogue_dragon.qc:688
-void dragon_death14 ()
+void dragon_death14 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dragon_death14);
 	// void() dragon_death14 = [ $drgdth14, dragon_death15 ] {dragon_explode();};
 	QCPP_STATE(93.0f, G->dragon_death15);
-	qc::dragon_explode (game::self ());
+	qc::dragon_explode (self);
 }
 
 // rogue_dragon.qc:689
-void dragon_death15 ()
+void dragon_death15 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dragon_death15);
 	// void() dragon_death15 = [ $drgdth15, dragon_death16 ] {dragon_explode();};
 	QCPP_STATE(94.0f, G->dragon_death16);
-	qc::dragon_explode (game::self ());
+	qc::dragon_explode (self);
 }
 
 // rogue_dragon.qc:690
-void dragon_death16 ()
+void dragon_death16 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dragon_death16);
 	// void() dragon_death16 = [ $drgdth16, dragon_death17 ] {dragon_explode();};
 	QCPP_STATE(95.0f, G->dragon_death17);
-	qc::dragon_explode (game::self ());
+	qc::dragon_explode (self);
 }
 
 // rogue_dragon.qc:691
-void dragon_death17 ()
+void dragon_death17 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dragon_death17);
 	// void() dragon_death17 = [ $drgdth17, dragon_death18 ] {dragon_explode();};
 	QCPP_STATE(96.0f, G->dragon_death18);
-	qc::dragon_explode (game::self ());
+	qc::dragon_explode (self);
 }
 
 // rogue_dragon.qc:692
-void dragon_death18 ()
+void dragon_death18 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dragon_death18);
 	// void() dragon_death18 = [ $drgdth18, dragon_death19 ] {dragon_explode();};
 	QCPP_STATE(97.0f, G->dragon_death19);
-	qc::dragon_explode (game::self ());
+	qc::dragon_explode (self);
 }
 
 // rogue_dragon.qc:693
-void dragon_death19 ()
+void dragon_death19 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dragon_death19);
 	// void() dragon_death19 = [ $drgdth19, dragon_death20 ] {dragon_explode();};
 	QCPP_STATE(98.0f, G->dragon_death20);
-	qc::dragon_explode (game::self ());
+	qc::dragon_explode (self);
 }
 
 // rogue_dragon.qc:694
-void dragon_death20 ()
+void dragon_death20 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dragon_death20);
 	// void() dragon_death20 = [ $drgdth20, dragon_death21 ] {dragon_explode();};
 	QCPP_STATE(99.0f, G->dragon_death21);
-	qc::dragon_explode (game::self ());
+	qc::dragon_explode (self);
 }
 
 // rogue_dragon.qc:695
@@ -1903,7 +1903,7 @@ void dragon_death21 ()
 	// void() dragon_death21 = [ $drgdth21, dragon_death21 ]
 	QCPP_STATE(100.0f, G->dragon_death21);
 	// ViolentDeath(39);
-	qc::ViolentDeath(39.0f);
+	qc::ViolentDeath(self, 39.0f);
 	// self.target = "dragondoor";
 	self.set (&qfields::target, QSTRS(62334, "dragondoor"));
 	// SUB_UseTargets();
@@ -2657,115 +2657,115 @@ void dragon_death1 ()
 void dragon_death2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::dragon_death2 ();
+	qc::dragon_death2 (game::self ());
 	QCPP_DONEG();
 }
 void dragon_death3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::dragon_death3 ();
+	qc::dragon_death3 (game::self ());
 	QCPP_DONEG();
 }
 void dragon_death4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::dragon_death4 ();
+	qc::dragon_death4 (game::self ());
 	QCPP_DONEG();
 }
 void dragon_death5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::dragon_death5 ();
+	qc::dragon_death5 (game::self ());
 	QCPP_DONEG();
 }
 void dragon_death6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::dragon_death6 ();
+	qc::dragon_death6 (game::self ());
 	QCPP_DONEG();
 }
 void dragon_death7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::dragon_death7 ();
+	qc::dragon_death7 (game::self ());
 	QCPP_DONEG();
 }
 void dragon_death8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::dragon_death8 ();
+	qc::dragon_death8 (game::self ());
 	QCPP_DONEG();
 }
 void dragon_death9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::dragon_death9 ();
+	qc::dragon_death9 (game::self ());
 	QCPP_DONEG();
 }
 void dragon_death10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::dragon_death10 ();
+	qc::dragon_death10 (game::self ());
 	QCPP_DONEG();
 }
 void dragon_death11 ()
 {
 	float *const qg = qcvm->globals;
-	qc::dragon_death11 ();
+	qc::dragon_death11 (game::self ());
 	QCPP_DONEG();
 }
 void dragon_death12 ()
 {
 	float *const qg = qcvm->globals;
-	qc::dragon_death12 ();
+	qc::dragon_death12 (game::self ());
 	QCPP_DONEG();
 }
 void dragon_death13 ()
 {
 	float *const qg = qcvm->globals;
-	qc::dragon_death13 ();
+	qc::dragon_death13 (game::self ());
 	QCPP_DONEG();
 }
 void dragon_death14 ()
 {
 	float *const qg = qcvm->globals;
-	qc::dragon_death14 ();
+	qc::dragon_death14 (game::self ());
 	QCPP_DONEG();
 }
 void dragon_death15 ()
 {
 	float *const qg = qcvm->globals;
-	qc::dragon_death15 ();
+	qc::dragon_death15 (game::self ());
 	QCPP_DONEG();
 }
 void dragon_death16 ()
 {
 	float *const qg = qcvm->globals;
-	qc::dragon_death16 ();
+	qc::dragon_death16 (game::self ());
 	QCPP_DONEG();
 }
 void dragon_death17 ()
 {
 	float *const qg = qcvm->globals;
-	qc::dragon_death17 ();
+	qc::dragon_death17 (game::self ());
 	QCPP_DONEG();
 }
 void dragon_death18 ()
 {
 	float *const qg = qcvm->globals;
-	qc::dragon_death18 ();
+	qc::dragon_death18 (game::self ());
 	QCPP_DONEG();
 }
 void dragon_death19 ()
 {
 	float *const qg = qcvm->globals;
-	qc::dragon_death19 ();
+	qc::dragon_death19 (game::self ());
 	QCPP_DONEG();
 }
 void dragon_death20 ()
 {
 	float *const qg = qcvm->globals;
-	qc::dragon_death20 ();
+	qc::dragon_death20 (game::self ());
 	QCPP_DONEG();
 }
 void dragon_death21 ()

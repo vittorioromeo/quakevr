@@ -176,7 +176,7 @@ void VR_SP_Frame ()
 				// vr_sp_hp = vr_et_m.health;
 				G->vr_sp_hp = E(G->vr_et_m)->health;
 				// VR_Test_Check(VR_PoleHeld(h), "the spear in the hand is a pole weapon (VR_PoleHeld: the Lance's blow, VR_PoleMelee)");
-				qc::VR_Test_Check(qc::VR_PoleHeld(h), QSTRS(59846, "the spear in the hand is a pole weapon (VR_PoleHeld: the Lan..."));
+				qc::VR_Test_Check(qc::VR_PoleHeld(game::self (), h), QSTRS(59846, "the spear in the hand is a pole weapon (VR_PoleHeld: the Lan..."));
 			}
 			// if(VR_EH_Blow(WID_SWORD, 6, 0, FALSE, t))
 			t0 = qc::VR_EH_Blow(13.0f, 6.0f, 0.0f, G->cVR_OffHand, t) != 0.0f;
@@ -721,7 +721,7 @@ void VR_SP_Frame ()
 			{
 				ternary_77511 = qc::VR_SP_InHand(Ent (p), h);
 			}
-			F(OFS_RETURN) = qc::VR_PoleHeld(h);
+			F(OFS_RETURN) = qc::VR_PoleHeld(game::self (), h);
 			bi::sprintf (QSTRS(59870, "%s in the hand (a pole weapon: %g)"), what, F(OFS_RETURN));
 			qc::VR_Test_Check(ternary_77511, game::Str (QI(F(OFS_RETURN))));
 			// VR_Test_Check(b.mh_kind == VR_MKIND_POMMEL && b.mh_part == "the shaft", sprintf("%s's swing landed with its shaft, a blunt blow (kind %g, %s, %.2f of the line)"

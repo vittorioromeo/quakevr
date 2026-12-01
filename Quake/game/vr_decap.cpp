@@ -1160,7 +1160,7 @@ float VR_Decap_OnMeleeHead (Ent e, glm::vec3 xAt, glm::vec3 xDir)
 }
 
 // vr_decap.qc:270
-float VR_Decap_Slash (float xHand, glm::vec3 xAt, float xLive)
+float VR_Decap_Slash (Ent self, float xHand, glm::vec3 xAt, float xLive)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Decap_Slash);
@@ -1169,7 +1169,7 @@ float VR_Decap_Slash (float xHand, glm::vec3 xAt, float xLive)
 	int b, no, ternary_77515, ternary_77516;
 	glm::vec3 line, vp, axis, v0;
 	// entity b = VR_Blow(xHand);
-	b = qc::VR_Blow(game::self (), xHand).ofs ();
+	b = qc::VR_Blow(self, xHand).ofs ();
 	// float thing = b.mh_thing;
 	thing = E(b)->mh_thing;
 	// vr_decap_no = "not a blade held by its handle";
@@ -1327,7 +1327,7 @@ float VR_Decap_Slash (float xHand, glm::vec3 xAt, float xLive)
 		return 0.0f;
 	}
 	// vr_decap_slashvel = VR_Blow_ToWorld(vp) * VRMetersToUnits();
-	v0 = qc::VR_Blow_ToWorld(vp);
+	v0 = qc::VR_Blow_ToWorld(self, vp);
 	G->vr_decap_slashvel = v0 * qc::VRMetersToUnits();
 	// return how;
 	return how;
@@ -1673,7 +1673,7 @@ float VR_Decap_HeadBlow (Ent self, Ent targ, Ent attacker, float xDamage)
 	if (onHead != 0.0f)
 	{
 		// float how = VR_Decap_Slash(hit_hand, b.mh_c_pos, TRUE);
-		how = qc::VR_Decap_Slash(G->hit_hand, E(b)->mh_c_pos, G->TRUE_);
+		how = qc::VR_Decap_Slash(game::self (), G->hit_hand, E(b)->mh_c_pos, G->TRUE_);
 		// if(how && VR_Decap_Arm(targ, attacker, b.mh_c_pos, vr_decap_slashvel, how))
 		if (how != 0.0f)
 		{
@@ -1847,7 +1847,7 @@ float VR_Decap_Judge (Ent self, Ent targ, float xHand)
 	// vr_decap_quiet = TRUE;
 	G->vr_decap_quiet = G->TRUE_;
 	// float how = VR_Decap_Slash(xHand, at, TRUE);
-	how = qc::VR_Decap_Slash(xHand, at, G->TRUE_);
+	how = qc::VR_Decap_Slash(game::self (), xHand, at, G->TRUE_);
 	// vr_decap_quiet = FALSE;
 	G->vr_decap_quiet = G->cVR_OffHand;
 	// float yes = onZone && how && VR_Decap_HowOn(how);
@@ -2687,7 +2687,7 @@ float VR_Decap_HeadCorpseBlow (Ent c, float xHand, glm::vec3 xAt)
 		t6 = bi::hitmodel_target (c);
 		if (t6 != 0.0f)
 		{
-			QSETV(OFS_RETURN, qc::VR_Blow_ToWorld(E(b)->mh_vfar));
+			QSETV(OFS_RETURN, qc::VR_Blow_ToWorld(game::self (), E(b)->mh_vfar));
 			F(OFS_RETURN) = qc::VR_Decap_OnMeleeHead(c, xAt, QV(OFS_RETURN));
 		}
 		on = t6 && F(OFS_RETURN);
@@ -2699,7 +2699,7 @@ float VR_Decap_HeadCorpseBlow (Ent c, float xHand, glm::vec3 xAt)
 		return 0.0f;
 	}
 	// float how = VR_Decap_Slash(xHand, xAt, FALSE);
-	how = qc::VR_Decap_Slash(xHand, xAt, G->cVR_OffHand);
+	how = qc::VR_Decap_Slash(game::self (), xHand, xAt, G->cVR_OffHand);
 	// return how && VR_Decap_HowOn(how) && VR_Decap_Cut(c, self, vr_decap_slashvel, how);
 	if (how != 0.0f)
 	{
@@ -2736,7 +2736,7 @@ float VR_Decap_HeadSaw (Ent e, float xHand, glm::vec3 xAt)
 	// entity b = VR_Blow(xHand);
 	b = qc::VR_Blow(game::self (), xHand).ofs ();
 	// vector vel = VR_Blow_ToWorld(VR_Melee_PointVel(b, 1)) * VRMetersToUnits();
-	v0 = qc::VR_Blow_ToWorld(qc::VR_Melee_PointVel(Ent (b), 1.0f));
+	v0 = qc::VR_Blow_ToWorld(game::self (), qc::VR_Melee_PointVel(Ent (b), 1.0f));
 	vel = v0 * qc::VRMetersToUnits();
 	// vector dir = normalize(VRGetMuzzlePos(xHand) - VRGetHandPos(xHand));
 	v6 = (E(G->self)->muzzlepos * float(xHand != G->cVR_OffHand)) + (E(G->self)->offmuzzlepos * float(xHand == G->cVR_OffHand));
@@ -3806,7 +3806,7 @@ void VR_Decap_OnMeleeHead ()
 void VR_Decap_Slash ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_Decap_Slash (F(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2));
+	F(OFS_RETURN) = qc::VR_Decap_Slash (game::self (), F(OFS_PARM0), QV(OFS_PARM1), F(OFS_PARM2));
 }
 void VR_Decap_BluntName ()
 {

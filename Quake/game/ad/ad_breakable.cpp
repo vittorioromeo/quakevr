@@ -3136,12 +3136,12 @@ void ad_misc_breakable_vase1 (Ent self)
 }
 
 // ad/ad_breakable.qc:1676
-void ad_func_breakable_vase ()
+void ad_func_breakable_vase (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_breakable_vase);
 	// void() ad_func_breakable_vase = { ad_misc_breakable_vase1(); };
-	qc::ad_misc_breakable_vase1 (game::self ());
+	qc::ad_misc_breakable_vase1 (self);
 }
 
 // ad/ad_breakable.qc:1680
@@ -3755,7 +3755,7 @@ void ad_misc_breakable_vase1 ()
 void ad_func_breakable_vase ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_func_breakable_vase ();
+	qc::ad_func_breakable_vase (game::self ());
 	QCPP_DONEG();
 }
 void ad_misc_breakable_pot_setup ()

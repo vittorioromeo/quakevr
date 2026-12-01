@@ -181,7 +181,7 @@ float VR_Deflect_SwingWhy (Ent b)
 					}
 					else
 					{
-						t0 = qc::VR_Melee_Reloading(b) != 0.0f;
+						t0 = qc::VR_Melee_Reloading(game::self (), b) != 0.0f;
 						if (QI(t0))
 						{
 							// why = VR_BAT_WHY_RELOAD;
@@ -740,14 +740,14 @@ void VR_Deflect (float xHand, Ent b)
 			v0.x = (qc::ArrayGet_bat_va(t0), F(OFS_RETURN));
 			v0.y = (qc::ArrayGet_bat_va(t0 + 1.0f), F(OFS_RETURN));
 			v0.z = (qc::ArrayGet_bat_va(t0 + 2.0f), F(OFS_RETURN));
-			v1 = qc::VR_Blow_ToWorld(E(b)->mh_vnear) * m2u;
+			v1 = qc::VR_Blow_ToWorld(self, E(b)->mh_vnear) * m2u;
 			QSETV3(b, QI(v0.x), 123572, v1 + self->velocity);
 			// b.bat_vb[b.bat_i] = VR_Blow_ToWorld(b.mh_vfar) * m2u + self.velocity;
 			t0 = E(b)->bat_i * 3.0f;
 			v0.x = (qc::ArrayGet_bat_vb(t0), F(OFS_RETURN));
 			v0.y = (qc::ArrayGet_bat_vb(t0 + 1.0f), F(OFS_RETURN));
 			v0.z = (qc::ArrayGet_bat_vb(t0 + 2.0f), F(OFS_RETURN));
-			v1 = qc::VR_Blow_ToWorld(E(b)->mh_vfar) * m2u;
+			v1 = qc::VR_Blow_ToWorld(self, E(b)->mh_vfar) * m2u;
 			QSETV3(b, QI(v0.x), 123590, v1 + self->velocity);
 			// b.bat_t[b.bat_i] = time;
 			qc::ArrayGet_bat_t(E(b)->bat_i);

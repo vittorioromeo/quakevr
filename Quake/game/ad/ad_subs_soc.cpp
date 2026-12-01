@@ -446,7 +446,7 @@ s445533:
 }
 
 // ad/ad_subs_soc.qc:299
-float ad_check_skyvector (glm::vec3 ad_bborg, float ad_bbx, float ad_bby, float ad_bbz)
+float ad_check_skyvector (Ent self, glm::vec3 ad_bborg, float ad_bbx, float ad_bby, float ad_bbz)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_check_skyvector);
@@ -458,7 +458,7 @@ float ad_check_skyvector (glm::vec3 ad_bborg, float ad_bbx, float ad_bby, float 
 	// ad_skyorg_z = ad_bborg_z + ad_bbz;
 	ad_skyorg.z = ad_bborg.z + ad_bbz;
 	// if (ad_check_skycontent(ad_skyorg) == ad_TRUE) return ad_TRUE;
-	F(OFS_RETURN) = qc::ad_check_skycontent(game::self (), ad_skyorg);
+	F(OFS_RETURN) = qc::ad_check_skycontent(self, ad_skyorg);
 	if (F(OFS_RETURN) == G->TRUE_)
 	{
 		return G->TRUE_;
@@ -468,7 +468,7 @@ float ad_check_skyvector (glm::vec3 ad_bborg, float ad_bbx, float ad_bby, float 
 }
 
 // ad/ad_subs_soc.qc:336
-float ad_entity_pcontent (glm::vec3 ad_pc_org)
+float ad_entity_pcontent (Ent self, glm::vec3 ad_pc_org)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_entity_pcontent);
@@ -482,7 +482,7 @@ float ad_entity_pcontent (glm::vec3 ad_pc_org)
 		return G->TRUE_;
 	}
 	// if (ad_check_skycontent(ad_pc_org)) return ad_TRUE;
-	t0 = qc::ad_check_skycontent(game::self (), ad_pc_org) != 0.0f;
+	t0 = qc::ad_check_skycontent(self, ad_pc_org) != 0.0f;
 	if (t0)
 	{
 		return G->TRUE_;
@@ -1108,12 +1108,12 @@ void ad_check_skycontent ()
 void ad_check_skyvector ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::ad_check_skyvector (QV(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3));
+	F(OFS_RETURN) = qc::ad_check_skyvector (game::self (), QV(OFS_PARM0), F(OFS_PARM1), F(OFS_PARM2), F(OFS_PARM3));
 }
 void ad_entity_pcontent ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::ad_entity_pcontent (QV(OFS_PARM0));
+	F(OFS_RETURN) = qc::ad_entity_pcontent (game::self (), QV(OFS_PARM0));
 }
 void ad_update_hud_totals ()
 {

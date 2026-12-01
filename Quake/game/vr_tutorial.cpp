@@ -144,22 +144,22 @@ Ent VR_Tut_Make (Str cls_, glm::vec3 at, float xFlags, Str xModel, glm::vec3 xAn
 	// if(cls == "item_shells")         { item_shells(); }
 	if (QCPP_SEQ(cls_, QSTR(51081, "item_shells")))
 	{
-		qc::item_shells();
+		qc::item_shells(game::self ());
 		// else if(cls == "item_spikes")         { item_spikes(); }
 	}
 	else if (QCPP_SEQ(cls_, QSTR(51082, "item_spikes")))
 	{
-		qc::item_spikes();
+		qc::item_spikes(game::self ());
 		// else if(cls == "item_rockets")        { item_rockets(); }
 	}
 	else if (QCPP_SEQ(cls_, QSTR(51083, "item_rockets")))
 	{
-		qc::item_rockets();
+		qc::item_rockets(game::self ());
 		// else if(cls == "item_cells")          { item_cells(); }
 	}
 	else if (QCPP_SEQ(cls_, QSTR(51087, "item_cells")))
 	{
-		qc::item_cells();
+		qc::item_cells(game::self ());
 		// else if(cls == "item_health")         { item_health(); }
 	}
 	else if (QCPP_SEQ(cls_, QSTR(54263, "item_health")))
@@ -179,42 +179,42 @@ Ent VR_Tut_Make (Str cls_, glm::vec3 at, float xFlags, Str xModel, glm::vec3 xAn
 	}
 	else if (QCPP_SEQ(cls_, QSTR(54093, "weapon_shotgun")))
 	{
-		qc::weapon_shotgun();
+		qc::weapon_shotgun(game::self ());
 		// else if(cls == "weapon_supershotgun") { weapon_supershotgun(); }
 	}
 	else if (QCPP_SEQ(cls_, QSTR(54096, "weapon_supershotgun")))
 	{
-		qc::weapon_supershotgun();
+		qc::weapon_supershotgun(game::self ());
 		// else if(cls == "weapon_nailgun")      { weapon_nailgun(); }
 	}
 	else if (QCPP_SEQ(cls_, QSTR(54099, "weapon_nailgun")))
 	{
-		qc::weapon_nailgun();
+		qc::weapon_nailgun(game::self ());
 		// else if(cls == "weapon_supernailgun") { weapon_supernailgun(); }
 	}
 	else if (QCPP_SEQ(cls_, QSTR(54103, "weapon_supernailgun")))
 	{
-		qc::weapon_supernailgun();
+		qc::weapon_supernailgun(game::self ());
 		// else if(cls == "weapon_axe")          { weapon_axe(); }
 	}
 	else if (QCPP_SEQ(cls_, QSTR(54086, "weapon_axe")))
 	{
-		qc::weapon_axe();
+		qc::weapon_axe(game::self ());
 		// else if(cls == "weapon_knight_sword") { weapon_knight_sword(); }
 	}
 	else if (QCPP_SEQ(cls_, QSTR(54125, "weapon_knight_sword")))
 	{
-		qc::weapon_knight_sword();
+		qc::weapon_knight_sword(game::self ());
 		// else if(cls == "weapon_dagger")       { weapon_dagger(); }
 	}
 	else if (QCPP_SEQ(cls_, QSTR(56871, "weapon_dagger")))
 	{
-		qc::weapon_dagger();
+		qc::weapon_dagger(game::self ());
 		// else if(cls == "item_armor1")         { item_armor1(); }
 	}
 	else if (QCPP_SEQ(cls_, QSTR(51088, "item_armor1")))
 	{
-		qc::item_armor1();
+		qc::item_armor1(game::self ());
 		// else if(cls == "vr_debris_piece")     { e.model = xModel; item = FALSE; vr_debris_piece(); }
 	}
 	else if (QCPP_SEQ(cls_, QSTR(56872, "vr_debris_piece")))

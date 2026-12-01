@@ -808,12 +808,12 @@ This is the camera point for the intermission.
 Use mangle instead of angle, so you can set pitch or roll as well as yaw.  'pitch roll yaw'
 */
 // client.qc:18
-void info_intermission ()
+void info_intermission (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::info_intermission);
 	// MG3_RuneRemoved(); // Dawn of the Machine: a view only with so many runes (vr_mg3_defs.qc)
-	qc::MG3_RuneRemoved (game::self ());
+	qc::MG3_RuneRemoved (self);
 	// };
 }
 
@@ -2080,7 +2080,7 @@ void IntermissionThink (Ent self)
 }
 
 // client.qc:743
-void execute_changelevel ()
+void execute_changelevel (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::execute_changelevel);
@@ -2170,7 +2170,7 @@ void execute_changelevel ()
 		if (t0 && QF(t1))
 		{
 			// fog_setOverrideConditional(other, fogsettings.view_ofs, fogsettings.ideal_yaw, 1);
-			qc::fog_setOverrideConditional(game::self (), G->other, E(fogsettings)->view_ofs, E(fogsettings)->ideal_yaw, 1.0f);
+			qc::fog_setOverrideConditional(self, G->other, E(fogsettings)->view_ofs, E(fogsettings)->ideal_yaw, 1.0f);
 		}
 		// other = VR_NextPlayer(other);
 		G->other = Ent (bi::find (G->other, fld::classname, QSTRS(53483, "player")).ofs ());
@@ -2522,11 +2522,11 @@ float VR_DMPlaceBlocked (Ent self, glm::vec3 org)
 }
 
 // client.qc:1028
-float VR_DMSpotBlocked (Ent spot)
+float VR_DMSpotBlocked (Ent self, Ent spot)
 {
 	const FnFrame frame (fnum::VR_DMSpotBlocked);
 	// return VR_DMPlaceBlocked(spot.origin);
-	return qc::VR_DMPlaceBlocked(game::self (), E(spot)->origin);
+	return qc::VR_DMPlaceBlocked(self, E(spot)->origin);
 }
 
 // client.qc:1044
@@ -2659,7 +2659,7 @@ Ent VR_BesideSpotTake (Ent spot)
 }
 
 // client.qc:1088
-Ent VR_DMBesideSpot (Ent from)
+Ent VR_DMBesideSpot (Ent self, Ent from)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DMBesideSpot);
@@ -2694,7 +2694,7 @@ Ent VR_DMBesideSpot (Ent from)
 			}
 			// if(VR_DMSpotBeside(spot))
 		}
-		t0 = QI(qc::VR_DMSpotBeside(game::self (), Ent (spot)) != 0.0f);
+		t0 = QI(qc::VR_DMSpotBeside(self, Ent (spot)) != 0.0f);
 		if (t0)
 		{
 			// dprint(sprintf("dm spawn: every start taken; beside one at %s (%.0f units from it)\n", vtos(vr_dm_beside_at),
@@ -2751,7 +2751,7 @@ float VR_DMSpotClear ()
 		frame.loop ();
 		if (!spot) break;
 		// if(!VR_DMSpotBlocked(spot))
-		t0 = qc::VR_DMSpotBlocked(Ent (spot));
+		t0 = qc::VR_DMSpotBlocked(game::self (), Ent (spot));
 		if (!QI(t0))
 		{
 			// return TRUE;
@@ -2762,7 +2762,7 @@ float VR_DMSpotClear ()
 	}
 	// }
 	// return VR_DMBesideSpot(lastspawn) != world;
-	I(OFS_RETURN) = qc::VR_DMBesideSpot(G->lastspawn).ofs ();
+	I(OFS_RETURN) = qc::VR_DMBesideSpot(game::self (), G->lastspawn).ofs ();
 	return I(OFS_RETURN) != G->world.ofs ();
 }
 
@@ -2833,7 +2833,7 @@ Ent VR_CoopSpotRound (Ent from)
 }
 
 // client.qc:1165
-Ent VR_CoopSpawnPoint ()
+Ent VR_CoopSpawnPoint (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_CoopSpawnPoint);
@@ -2856,7 +2856,7 @@ Ent VR_CoopSpawnPoint ()
 		frame.loop ();
 		if (!(k < 64.0f)) break;
 		// if(!VR_DMSpotBlocked(s))
-		t0 = qc::VR_DMSpotBlocked(Ent (s));
+		t0 = qc::VR_DMSpotBlocked(self, Ent (s));
 		if (!QI(t0))
 		{
 			// lastspawn = s;
@@ -2886,7 +2886,7 @@ Ent VR_CoopSpawnPoint ()
 		frame.loop ();
 		if (!(j < 64.0f)) break;
 		// if(VR_DMSpotBeside(s))
-		t0 = qc::VR_DMSpotBeside(game::self (), Ent (s)) != 0.0f;
+		t0 = qc::VR_DMSpotBeside(self, Ent (s)) != 0.0f;
 		if (QI(t0))
 		{
 			// dprint(sprintf("coop spawn: every start taken; beside one at %s\n", vtos(vr_dm_beside_at)));
@@ -2993,7 +2993,7 @@ s180948:
 			return bi::find (G->world, fld::classname, QSTRS(56503, "info_player_start"));
 		}
 		// spot = VR_CoopSpawnPoint();
-		spot = qc::VR_CoopSpawnPoint().ofs ();
+		spot = qc::VR_CoopSpawnPoint(game::self ()).ofs ();
 		// if(spot != world)
 		if (spot != G->world.ofs ())
 		{
@@ -3066,7 +3066,7 @@ s180948:
 					if (t == 0.0f)
 					{
 						// entity beside = VR_DMBesideSpot(lastspawn);
-						beside = qc::VR_DMBesideSpot(G->lastspawn).ofs ();
+						beside = qc::VR_DMBesideSpot(game::self (), G->lastspawn).ofs ();
 						// if(beside)
 						if (beside)
 						{
@@ -3078,7 +3078,7 @@ s180948:
 					return Ent (startspot);
 				}
 				// pcount = VR_DMSpotBlocked(spot); // VR (B13): a living player near it (stock: any player within 32)
-				pcount = qc::VR_DMSpotBlocked(Ent (spot));
+				pcount = qc::VR_DMSpotBlocked(game::self (), Ent (spot));
 				// if(pcount == 0)
 				if (!(pcount == 0.0f)) continue;
 				// if(t == TEAM1)
@@ -3119,14 +3119,14 @@ s180948:
 					// dprint("SelectSpawnPoint: deathmatch, no info_player_deathmatch: coop's starts\n");
 					bi::dprint (QSTRS(56549, "SelectSpawnPoint: deathmatch, no info_player_deathmatch: coo..."));
 					// spot = VR_CoopSpawnPoint();
-					spot = qc::VR_CoopSpawnPoint().ofs ();
+					spot = qc::VR_CoopSpawnPoint(game::self ()).ofs ();
 					// if(spot)
 					if (!spot) break;
 					// return spot;
 					return Ent (spot);
 				}
 				// entity besideAll = VR_DMBesideSpot(spot); // every start taken: a place beside one, else the first
-				besideAll = qc::VR_DMBesideSpot(Ent (spot)).ofs ();
+				besideAll = qc::VR_DMBesideSpot(game::self (), Ent (spot)).ofs ();
 				// if(besideAll)
 				if (besideAll)
 				{
@@ -3274,7 +3274,7 @@ void PutClientInServer ()
 	// spot = SelectSpawnPoint ();
 	spot = qc::SelectSpawnPoint(game::self ()).ofs ();
 	// W_SetCurrentAmmo();
-	qc::W_SetCurrentAmmo();
+	qc::W_SetCurrentAmmo(game::self ());
 	// self.attack_finished = time;
 	game::self ().set (&qfields::attack_finished, G->time);
 	// self.offhand_attack_finished = time;
@@ -4610,9 +4610,9 @@ void PlayerPreThink ()
 	// VR_Grapple_PlayerFrame();
 	qc::VR_Grapple_PlayerFrame();
 	// VR_NailPistol_PlayerFrame(); // its trigger re-armed, its slide, its smoke (vr_nailpistol.qc)
-	qc::VR_NailPistol_PlayerFrame();
+	qc::VR_NailPistol_PlayerFrame(game::self ());
 	// VR_FlareGun_PlayerFrame(); // its trigger re-armed, its muzzles' smoke (vr_flaregun.qc)
-	qc::VR_FlareGun_PlayerFrame();
+	qc::VR_FlareGun_PlayerFrame(game::self ());
 	// VR_Revolver_PlayerFrame(); // its hammer, cylinder and chambers, its loading by hand (vr_revolver.qc)
 	qc::VR_Revolver_PlayerFrame();
 	// VR_EnemyShove_PlayerFrame();
@@ -4910,7 +4910,7 @@ void PlayerPostThink ()
 		// earthquake_postthink();
 		qc::earthquake_postthink(game::self ());
 		// VR_Chainsaw_Silence(); // QVR: its engine's loop stops
-		qc::VR_Chainsaw_Silence();
+		qc::VR_Chainsaw_Silence(game::self ());
 		// return;     // intermission or finale
 		return;
 	}
@@ -4938,7 +4938,7 @@ void PlayerPostThink ()
 		// VR_Carry_Dead(); // QVR: what the hands carried drops
 		qc::VR_Carry_Dead(game::self ());
 		// VR_Chainsaw_Silence(); // QVR: its engine's loop stops
-		qc::VR_Chainsaw_Silence();
+		qc::VR_Chainsaw_Silence(game::self ());
 		// return;
 		return;
 	}
@@ -5205,7 +5205,7 @@ void ClientDisconnect (Ent self)
 }
 
 // client.qc:2720
-void ClientObituary (Ent targ, Ent attacker)
+void ClientObituary (Ent self, Ent targ, Ent attacker)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ClientObituary);
@@ -5371,7 +5371,7 @@ s183018:
 			if (G->teamplay == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 			{
 				// dmatch_score (targ, attacker);
-				qc::dmatch_score(game::self (), targ, attacker);
+				qc::dmatch_score(self, targ, attacker);
 				// else
 				// attacker.frags = attacker.frags + 1;
 			}
@@ -6117,7 +6117,7 @@ void VR_Melee_Deal (float xHand)
 			// vr_melee_blowhand = xHand + 1; // a prop it breaks by the impact rule (T_Damage_VRMelee, VR_Prop_BlowDamage)
 			G->vr_melee_blowhand = xHand + 1.0f;
 			// if(VR_PoleHeld(xHand))
-			t4 = qc::VR_PoleHeld(xHand) != 0.0f;
+			t4 = qc::VR_PoleHeld(game::self (), xHand) != 0.0f;
 			if (QI(t4))
 			{
 				// DoXHandMeleeImpl(xHand, "", VR_PoleMelee);
@@ -6606,7 +6606,7 @@ void ArrayGet_VR_OBIT_TRAPS ()
 void info_intermission ()
 {
 	float *const qg = qcvm->globals;
-	qc::info_intermission ();
+	qc::info_intermission (game::self ());
 	QCPP_DONEG();
 }
 void SetChangeParms ()
@@ -6671,7 +6671,7 @@ void IntermissionThink ()
 void execute_changelevel ()
 {
 	float *const qg = qcvm->globals;
-	qc::execute_changelevel ();
+	qc::execute_changelevel (game::self ());
 	QCPP_DONEG();
 }
 void changelevel_touch ()
@@ -6706,7 +6706,7 @@ void VR_DMPlaceBlocked ()
 void VR_DMSpotBlocked ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_DMSpotBlocked (Ent (I(OFS_PARM0)));
+	F(OFS_RETURN) = qc::VR_DMSpotBlocked (game::self (), Ent (I(OFS_PARM0)));
 }
 void VR_DMSpotBeside ()
 {
@@ -6721,7 +6721,7 @@ void VR_BesideSpotTake ()
 void VR_DMBesideSpot ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_DMBesideSpot (Ent (I(OFS_PARM0))).ofs ();
+	I(OFS_RETURN) = qc::VR_DMBesideSpot (game::self (), Ent (I(OFS_PARM0))).ofs ();
 }
 void VR_DMSpotClear ()
 {
@@ -6741,7 +6741,7 @@ void VR_CoopSpotRound ()
 void VR_CoopSpawnPoint ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::VR_CoopSpawnPoint ().ofs ();
+	I(OFS_RETURN) = qc::VR_CoopSpawnPoint (game::self ()).ofs ();
 }
 void SelectSpawnPoint ()
 {
@@ -6910,7 +6910,7 @@ void ClientDisconnect ()
 void ClientObituary ()
 {
 	float *const qg = qcvm->globals;
-	qc::ClientObituary (Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
+	qc::ClientObituary (game::self (), Ent (I(OFS_PARM0)), Ent (I(OFS_PARM1)));
 	QCPP_DONEG();
 }
 void DoMainHandMeleeImpl ()

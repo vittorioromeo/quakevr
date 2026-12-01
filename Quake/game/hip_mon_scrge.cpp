@@ -253,7 +253,7 @@ void SCOURGE_FireSpikes (float ox)
 	QSETV(OFS_RETURN, qc::VR_AI_Origin(self, self->enemy));
 	vec = (QV(OFS_RETURN) + (200.0f * G->v_forward)) - src;
 	// vec = VR_AimCone_Bend(normalize(vec), VR_AIM_NARROW); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
-	vec = qc::VR_AimCone_Bend (qbi::normalize(vec), G->TRUE_);
+	vec = qc::VR_AimCone_Bend (self, qbi::normalize(vec), G->TRUE_);
 	// sound(self, CHAN_WEAPON, "weapons/rocket1i.wav", 1, ATTN_NORM);
 	qc::sound(G->self, G->TRUE_, QSTRS(56741, "weapons/rocket1i.wav"), 1.0f, G->TRUE_);
 	// launch_spike(src, vec);
@@ -273,7 +273,7 @@ void Attack_With_Tail ()
 	[[maybe_unused]] glm::vec3 delta;
 	glm::vec3 v0;
 	// VR_MeleeArc_Face(); // QVR: (melee arc: fight.qc)
-	qc::VR_MeleeArc_Face();
+	qc::VR_MeleeArc_Face(game::self ());
 	// vector delta = self.enemy.origin - self.origin;
 	delta = E(E(G->self)->enemy)->origin - E(G->self)->origin;
 	// if(!VR_MeleeBlow_Near(100, FALSE, TRUE))
@@ -698,53 +698,53 @@ void scourge_strafeleft1 (Ent self)
 }
 
 // hip_mon_scrge.qc:206
-void scourge_strafeleft2 ()
+void scourge_strafeleft2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::scourge_strafeleft2);
 	// void()   scourge_strafeleft2   =[ $walk2.asc , scourge_strafeleft3   ] {ai_left(20);};
 	QCPP_STATE(13.0f, G->scourge_strafeleft3);
-	qc::ai_left (game::self (), 20.0f);
+	qc::ai_left (self, 20.0f);
 }
 
 // hip_mon_scrge.qc:207
-void scourge_strafeleft3 ()
+void scourge_strafeleft3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::scourge_strafeleft3);
 	// void()   scourge_strafeleft3   =[ $walk3.asc , scourge_strafeleft4   ] {ai_left(20);};
 	QCPP_STATE(14.0f, G->scourge_strafeleft4);
-	qc::ai_left (game::self (), 20.0f);
+	qc::ai_left (self, 20.0f);
 }
 
 // hip_mon_scrge.qc:208
-void scourge_strafeleft4 ()
+void scourge_strafeleft4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::scourge_strafeleft4);
 	// void()   scourge_strafeleft4   =[ $walk4.asc , scourge_strafeleft5   ] {ai_left(14);};
 	QCPP_STATE(15.0f, G->scourge_strafeleft5);
-	qc::ai_left (game::self (), 14.0f);
+	qc::ai_left (self, 14.0f);
 }
 
 // hip_mon_scrge.qc:209
-void scourge_strafeleft5 ()
+void scourge_strafeleft5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::scourge_strafeleft5);
 	// void()   scourge_strafeleft5   =[ $walk5.asc , scourge_strafeleft6   ] {ai_left(14);};
 	QCPP_STATE(16.0f, G->scourge_strafeleft6);
-	qc::ai_left (game::self (), 14.0f);
+	qc::ai_left (self, 14.0f);
 }
 
 // hip_mon_scrge.qc:210
-void scourge_strafeleft6 ()
+void scourge_strafeleft6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::scourge_strafeleft6);
 	// void()   scourge_strafeleft6   =[ $walk6.asc , scourge_run1   ] {ai_left(14);};
 	QCPP_STATE(17.0f, G->scourge_run1);
-	qc::ai_left (game::self (), 14.0f);
+	qc::ai_left (self, 14.0f);
 }
 
 // hip_mon_scrge.qc:212
@@ -760,53 +760,53 @@ void scourge_straferight1 (Ent self)
 }
 
 // hip_mon_scrge.qc:213
-void scourge_straferight2 ()
+void scourge_straferight2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::scourge_straferight2);
 	// void()   scourge_straferight2   =[ $walk2.asc , scourge_straferight3   ] {ai_right(20);};
 	QCPP_STATE(13.0f, G->scourge_straferight3);
-	qc::ai_right (game::self (), 20.0f);
+	qc::ai_right (self, 20.0f);
 }
 
 // hip_mon_scrge.qc:214
-void scourge_straferight3 ()
+void scourge_straferight3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::scourge_straferight3);
 	// void()   scourge_straferight3   =[ $walk3.asc , scourge_straferight4   ] {ai_right(20);};
 	QCPP_STATE(14.0f, G->scourge_straferight4);
-	qc::ai_right (game::self (), 20.0f);
+	qc::ai_right (self, 20.0f);
 }
 
 // hip_mon_scrge.qc:215
-void scourge_straferight4 ()
+void scourge_straferight4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::scourge_straferight4);
 	// void()   scourge_straferight4   =[ $walk4.asc , scourge_straferight5   ] {ai_right(14);};
 	QCPP_STATE(15.0f, G->scourge_straferight5);
-	qc::ai_right (game::self (), 14.0f);
+	qc::ai_right (self, 14.0f);
 }
 
 // hip_mon_scrge.qc:216
-void scourge_straferight5 ()
+void scourge_straferight5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::scourge_straferight5);
 	// void()   scourge_straferight5   =[ $walk5.asc , scourge_straferight6   ] {ai_right(14);};
 	QCPP_STATE(16.0f, G->scourge_straferight6);
-	qc::ai_right (game::self (), 14.0f);
+	qc::ai_right (self, 14.0f);
 }
 
 // hip_mon_scrge.qc:217
-void scourge_straferight6 ()
+void scourge_straferight6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::scourge_straferight6);
 	// void()   scourge_straferight6   =[ $walk6.asc , scourge_run1   ] {ai_right(14);};
 	QCPP_STATE(17.0f, G->scourge_run1);
-	qc::ai_right (game::self (), 14.0f);
+	qc::ai_right (self, 14.0f);
 }
 
 // hip_mon_scrge.qc:219
@@ -1010,33 +1010,33 @@ void scourge_melee1 (Ent self)
 }
 
 // hip_mon_scrge.qc:271
-void scourge_melee2 ()
+void scourge_melee2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::scourge_melee2);
 	// void()   scourge_melee2 =[ $sting2.asc,   scourge_melee3 ] {ai_charge(3);};
 	QCPP_STATE(21.0f, G->scourge_melee3);
-	qc::ai_charge (game::self (), 3.0f);
+	qc::ai_charge (self, 3.0f);
 }
 
 // hip_mon_scrge.qc:272
-void scourge_melee3 ()
+void scourge_melee3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::scourge_melee3);
 	// void()   scourge_melee3 =[ $sting3.asc,   scourge_melee4 ] {ai_charge(2);};
 	QCPP_STATE(22.0f, G->scourge_melee4);
-	qc::ai_charge (game::self (), 2.0f);
+	qc::ai_charge (self, 2.0f);
 }
 
 // hip_mon_scrge.qc:273
-void scourge_melee4 ()
+void scourge_melee4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::scourge_melee4);
 	// void()   scourge_melee4 =[ $sting4.asc,   scourge_melee5 ] {ai_charge(2);};
 	QCPP_STATE(23.0f, G->scourge_melee5);
-	qc::ai_charge (game::self (), 2.0f);
+	qc::ai_charge (self, 2.0f);
 }
 
 // hip_mon_scrge.qc:274
@@ -1054,13 +1054,13 @@ void scourge_melee5 (Ent self)
 }
 
 // hip_mon_scrge.qc:279
-void scourge_melee6 ()
+void scourge_melee6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::scourge_melee6);
 	// void()   scourge_melee6 =[ $sting6.asc,   scourge_melee7 ] {ai_charge(1);};
 	QCPP_STATE(25.0f, G->scourge_melee7);
-	qc::ai_charge (game::self (), 1.0f);
+	qc::ai_charge (self, 1.0f);
 }
 
 // hip_mon_scrge.qc:280
@@ -1076,45 +1076,45 @@ void scourge_melee7 ()
 }
 
 // hip_mon_scrge.qc:284
-void scourge_melee8 ()
+void scourge_melee8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::scourge_melee8);
 	// void()   scourge_melee8   =[ $sting8.asc,   scourge_melee9   ] {ai_face();};
 	QCPP_STATE(27.0f, G->scourge_melee9);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // hip_mon_scrge.qc:285
-void scourge_melee9 ()
+void scourge_melee9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::scourge_melee9);
 	// void()   scourge_melee9   =[ $sting9.asc,   scourge_melee10   ] {ai_face();};
 	QCPP_STATE(28.0f, G->scourge_melee10);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // hip_mon_scrge.qc:286
-void scourge_melee10 ()
+void scourge_melee10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::scourge_melee10);
 	// void()   scourge_melee10   =[ $sting10.asc,   scourge_melee11   ] {ai_face();};
 	QCPP_STATE(29.0f, G->scourge_melee11);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // hip_mon_scrge.qc:287
-void scourge_melee11 ()
+void scourge_melee11 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::scourge_melee11);
 	// void()   scourge_melee11   =[ $sting11.asc,  scourge_run1 ] {ai_face();
 	QCPP_STATE(30.0f, G->scourge_run1);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 	// SUB_CheckRefire (scourge_melee1);
-	qc::SUB_CheckRefire (game::self (), G->scourge_melee1);
+	qc::SUB_CheckRefire (self, G->scourge_melee1);
 	// };
 }
 
@@ -1319,15 +1319,15 @@ void scourge_die ()
 }
 
 // hip_mon_scrge.qc:364
-void scourge_melee ()
+void scourge_melee (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::scourge_melee);
 	// scourge_melee1();
-	qc::scourge_melee1 (game::self ());
+	qc::scourge_melee1 (self);
 	// SUB_AttackFinished (2*random());
 	QCPP_BUILTIN(374593, 0, 7); // random
-	qc::SUB_AttackFinished (game::self (), 2.0f * F(OFS_RETURN));
+	qc::SUB_AttackFinished (self, 2.0f * F(OFS_RETURN));
 	// }
 }
 
@@ -1717,31 +1717,31 @@ void scourge_strafeleft1 ()
 void scourge_strafeleft2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::scourge_strafeleft2 ();
+	qc::scourge_strafeleft2 (game::self ());
 	QCPP_DONEG();
 }
 void scourge_strafeleft3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::scourge_strafeleft3 ();
+	qc::scourge_strafeleft3 (game::self ());
 	QCPP_DONEG();
 }
 void scourge_strafeleft4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::scourge_strafeleft4 ();
+	qc::scourge_strafeleft4 (game::self ());
 	QCPP_DONEG();
 }
 void scourge_strafeleft5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::scourge_strafeleft5 ();
+	qc::scourge_strafeleft5 (game::self ());
 	QCPP_DONEG();
 }
 void scourge_strafeleft6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::scourge_strafeleft6 ();
+	qc::scourge_strafeleft6 (game::self ());
 	QCPP_DONEG();
 }
 void scourge_straferight1 ()
@@ -1753,31 +1753,31 @@ void scourge_straferight1 ()
 void scourge_straferight2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::scourge_straferight2 ();
+	qc::scourge_straferight2 (game::self ());
 	QCPP_DONEG();
 }
 void scourge_straferight3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::scourge_straferight3 ();
+	qc::scourge_straferight3 (game::self ());
 	QCPP_DONEG();
 }
 void scourge_straferight4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::scourge_straferight4 ();
+	qc::scourge_straferight4 (game::self ());
 	QCPP_DONEG();
 }
 void scourge_straferight5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::scourge_straferight5 ();
+	qc::scourge_straferight5 (game::self ());
 	QCPP_DONEG();
 }
 void scourge_straferight6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::scourge_straferight6 ();
+	qc::scourge_straferight6 (game::self ());
 	QCPP_DONEG();
 }
 void scourge_turn1 ()
@@ -1873,19 +1873,19 @@ void scourge_melee1 ()
 void scourge_melee2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::scourge_melee2 ();
+	qc::scourge_melee2 (game::self ());
 	QCPP_DONEG();
 }
 void scourge_melee3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::scourge_melee3 ();
+	qc::scourge_melee3 (game::self ());
 	QCPP_DONEG();
 }
 void scourge_melee4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::scourge_melee4 ();
+	qc::scourge_melee4 (game::self ());
 	QCPP_DONEG();
 }
 void scourge_melee5 ()
@@ -1897,7 +1897,7 @@ void scourge_melee5 ()
 void scourge_melee6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::scourge_melee6 ();
+	qc::scourge_melee6 (game::self ());
 	QCPP_DONEG();
 }
 void scourge_melee7 ()
@@ -1909,25 +1909,25 @@ void scourge_melee7 ()
 void scourge_melee8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::scourge_melee8 ();
+	qc::scourge_melee8 (game::self ());
 	QCPP_DONEG();
 }
 void scourge_melee9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::scourge_melee9 ();
+	qc::scourge_melee9 (game::self ());
 	QCPP_DONEG();
 }
 void scourge_melee10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::scourge_melee10 ();
+	qc::scourge_melee10 (game::self ());
 	QCPP_DONEG();
 }
 void scourge_melee11 ()
 {
 	float *const qg = qcvm->globals;
-	qc::scourge_melee11 ();
+	qc::scourge_melee11 (game::self ());
 	QCPP_DONEG();
 }
 void scourge_pain1 ()
@@ -2011,7 +2011,7 @@ void scourge_die ()
 void scourge_melee ()
 {
 	float *const qg = qcvm->globals;
-	qc::scourge_melee ();
+	qc::scourge_melee (game::self ());
 	QCPP_DONEG();
 }
 void ScourgeTriggerThink ()

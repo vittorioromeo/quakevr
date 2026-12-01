@@ -1146,13 +1146,13 @@ void cu_sham_magic1 (Ent self)
 }
 
 // copper/cu_m_shambler.qc:283
-void cu_sham_magic2 ()
+void cu_sham_magic2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_sham_magic2);
 	// void() cu_sham_magic2     =[      $magic2,       cu_sham_magic3    ] {cu_ai_face();}
 	QCPP_STATE(66.0f, G->cu_sham_magic3);
-	qc::cu_ai_face (game::self ());
+	qc::cu_ai_face (self);
 }
 
 // copper/cu_m_shambler.qc:284
@@ -2159,7 +2159,7 @@ void cu_sham_magic1 ()
 void cu_sham_magic2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_sham_magic2 ();
+	qc::cu_sham_magic2 (game::self ());
 	QCPP_DONEG();
 }
 void cu_sham_magic2nm ()

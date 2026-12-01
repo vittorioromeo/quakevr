@@ -75,13 +75,13 @@ Ent VR_SKL_StabInto (Ent p, Ent g_)
 	if (g_ == G->world)
 	{
 		// g = VR_ETS_Gib(p, VR_ETS_OnLine(0));
-		g_ = qc::VR_ETS_Gib(p, qc::VR_ETS_OnLine(0.0f));
+		g_ = qc::VR_ETS_Gib(p, qc::VR_ETS_OnLine(game::self (), 0.0f));
 		// else
 		// vector at = VR_ETS_OnLine(0);
 	}
 	else
 	{
-		at = qc::VR_ETS_OnLine(0.0f);
+		at = qc::VR_ETS_OnLine(game::self (), 0.0f);
 		// setmodel(g, "progs/gib1.mdl");
 		bi::setmodel (g_, QSTRS(53702, "progs/gib1.mdl"));
 		// setsize(g, '0 0 0', '0 0 0');

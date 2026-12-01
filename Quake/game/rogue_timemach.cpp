@@ -374,21 +374,21 @@ void time_pain_impl (Ent self)
 }
 
 // rogue_timemach.qc:181
-void time_pain (Ent, float)
+void time_pain (Ent self, Ent, float)
 {
 	const FnFrame frame (fnum::time_pain);
 	// time_pain_impl();
-	qc::time_pain_impl(game::self ());
+	qc::time_pain_impl(self);
 	// };
 }
 
 // rogue_timemach.qc:186
-void time_pain_die ()
+void time_pain_die (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::time_pain_die);
 	// time_pain_impl();
-	qc::time_pain_impl (game::self ());
+	qc::time_pain_impl (self);
 	// };
 }
 
@@ -551,13 +551,13 @@ void time_pain_impl ()
 void time_pain ()
 {
 	float *const qg = qcvm->globals;
-	qc::time_pain (Ent (I(OFS_PARM0)), F(OFS_PARM1));
+	qc::time_pain (game::self (), Ent (I(OFS_PARM0)), F(OFS_PARM1));
 	QCPP_DONEG();
 }
 void time_pain_die ()
 {
 	float *const qg = qcvm->globals;
-	qc::time_pain_die ();
+	qc::time_pain_die (game::self ());
 	QCPP_DONEG();
 }
 void item_time_machine ()

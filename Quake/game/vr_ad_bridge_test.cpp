@@ -127,7 +127,7 @@ void AD_Test (float request)
 		// setorigin(self, p.origin + v_forward * 48);
 		bi::setorigin (G->self, E(p)->origin + (G->v_forward * 48.0f));
 		// weapon_upgrade_ssg();
-		qc::weapon_upgrade_ssg();
+		qc::weapon_upgrade_ssg(game::self ());
 		// bprint(sprintf("adtest: %s (%s) put at %v\n", self.classname, self.netname, self.origin));
 		bi::bprint (bi::sprintf (QSTRS(70399, "adtest: %s (%s) put at %v\n"), E(G->self)->classname.bits (), E(G->self)->netname.bits (), E(G->self)->origin));
 		// self = oself5;

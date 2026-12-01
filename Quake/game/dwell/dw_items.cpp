@@ -268,33 +268,33 @@ void dw_powerup (Ent self, Str mdl, Str nm, Str snd, float kind)
 Dwell's Haste: 20 s, weapons refire in 0.6 of their time.
 */
 // dwell/dw_items.qc:70
-void dw_item_artifact_haste ()
+void dw_item_artifact_haste (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_item_artifact_haste);
 	// void() dw_item_artifact_haste = { dw_powerup("progs/e2/item_haste.mdl", "Haste", "items/haste1.wav", DW_PW_HASTE); };
-	qc::dw_powerup (game::self (), QSTRS(76156, "progs/e2/item_haste.mdl"), QSTRS(76157, "Haste"), QSTRS(76158, "items/haste1.wav"), G->TRUE_);
+	qc::dw_powerup (self, QSTRS(76156, "progs/e2/item_haste.mdl"), QSTRS(76157, "Haste"), QSTRS(76158, "items/haste1.wav"), G->TRUE_);
 }
 
 /*dw:QUAKED item_artifact_berserk (0 .5 .8) (-16 -16 -24) (16 16 32)
 Dwell's Berserk: 30 s, melee 11 times as hard, half the damage taken.
 */
 // dwell/dw_items.qc:74
-void dw_item_artifact_berserk ()
+void dw_item_artifact_berserk (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_item_artifact_berserk);
 	// void() dw_item_artifact_berserk = { dw_powerup("progs/item_berserk.mdl", "Berserk", "items/axe_powerup.wav", DW_PW_BERSERK); };
-	qc::dw_powerup (game::self (), QSTRS(76159, "progs/item_berserk.mdl"), QSTRS(76160, "Berserk"), QSTRS(76161, "items/axe_powerup.wav"), G->VR_ATT_DAGGER_);
+	qc::dw_powerup (self, QSTRS(76159, "progs/item_berserk.mdl"), QSTRS(76160, "Berserk"), QSTRS(76161, "items/axe_powerup.wav"), G->VR_ATT_DAGGER_);
 }
 
 // dwell/dw_items.qc:75
-void dw_item_artifact_wetsuit ()
+void dw_item_artifact_wetsuit (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_item_artifact_wetsuit);
 	// void() dw_item_artifact_wetsuit = { dw_powerup("progs/item_diving.mdl", "Wetsuit", "items/wetsuit.wav", DW_PW_WETSUIT); };
-	qc::dw_powerup (game::self (), QSTRS(76162, "progs/item_diving.mdl"), QSTRS(62110, "Wetsuit"), QSTRS(76163, "items/wetsuit.wav"), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	qc::dw_powerup (self, QSTRS(76162, "progs/item_diving.mdl"), QSTRS(62110, "Wetsuit"), QSTRS(76163, "items/wetsuit.wav"), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 }
 
 // dwell/dw_items.qc:79
@@ -552,24 +552,24 @@ void dw_weapon (Ent self, Str mdl, float wid, float xVar, Str nm)
 Dwell's Rotary Shotgun (for now a super shotgun firing Dwell's 20 pellets).
 */
 // dwell/dw_items.qc:158
-void dw_weapon_quad_shotgun ()
+void dw_weapon_quad_shotgun (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_weapon_quad_shotgun);
 	// void() dw_weapon_quad_shotgun = { dw_weapon("progs/g_shot3.mdl", WID_SUPER_SHOTGUN, DW_VAR_ROTARY, "Rotary Shotgun"); };
-	qc::dw_weapon (game::self (), QSTRS(66922, "progs/g_shot3.mdl"), 5.0f, G->TRUE_, QSTRS(76175, "Rotary Shotgun"));
+	qc::dw_weapon (self, QSTRS(66922, "progs/g_shot3.mdl"), 5.0f, G->TRUE_, QSTRS(76175, "Rotary Shotgun"));
 }
 
 /*dw:QUAKED weapon_railgun (0 .5 .8) (-16 -16 0) (16 16 32)
 Dwell's Crystal Lance (for now a lightning gun firing Dwell's piercing beam: 150 each, 6 cells).
 */
 // dwell/dw_items.qc:162
-void dw_weapon_railgun ()
+void dw_weapon_railgun (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_weapon_railgun);
 	// void() dw_weapon_railgun = { dw_weapon("progs/g_rail.mdl", WID_LIGHTNING, DW_VAR_LANCE, "Crystal Lance"); };
-	qc::dw_weapon (game::self (), QSTRS(76176, "progs/g_rail.mdl"), 11.0f, G->VR_ATT_DAGGER_, QSTRS(59970, "Crystal Lance"));
+	qc::dw_weapon (self, QSTRS(76176, "progs/g_rail.mdl"), 11.0f, G->VR_ATT_DAGGER_, QSTRS(59970, "Crystal Lance"));
 }
 
 // dwell/dw_items.qc:167
@@ -597,21 +597,21 @@ void DW_WeaponProp (Ent self, float xWid, float xVar)
 }
 
 // dwell/dw_items.qc:177
-void toolgun_dw_rotary ()
+void toolgun_dw_rotary (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::toolgun_dw_rotary);
 	// void() toolgun_dw_rotary = { DW_WeaponProp(WID_SUPER_SHOTGUN, DW_VAR_ROTARY); };
-	qc::DW_WeaponProp (game::self (), 5.0f, G->TRUE_);
+	qc::DW_WeaponProp (self, 5.0f, G->TRUE_);
 }
 
 // dwell/dw_items.qc:178
-void toolgun_dw_lance ()
+void toolgun_dw_lance (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::toolgun_dw_lance);
 	// void() toolgun_dw_lance = { DW_WeaponProp(WID_LIGHTNING, DW_VAR_LANCE); };
-	qc::DW_WeaponProp (game::self (), 11.0f, G->VR_ATT_DAGGER_);
+	qc::DW_WeaponProp (self, 11.0f, G->VR_ATT_DAGGER_);
 }
 
 // dwell/dw_items.qc:183
@@ -703,7 +703,7 @@ void DW_VariantGiven (Ent xPickup, Ent p, float xHand)
 	if (((E(inst)->wi_dwvar == G->TRUE_) && E(p)->ishuman) && qc::VRIsWeaponReloadingEnabledForInst(p, 5.0f, Ent (inst)))
 	{
 		// VRSetEntWeaponClip(p, xHand, VR_ClipSizeOf(WID_SUPER_SHOTGUN, inst));
-		qc::VRSetEntWeaponClip(p, xHand, qc::VR_ClipSizeOf(5.0f, Ent (inst)));
+		qc::VRSetEntWeaponClip(p, xHand, qc::VR_ClipSizeOf(game::self (), 5.0f, Ent (inst)));
 	}
 	// };
 }
@@ -1055,7 +1055,7 @@ void dw_fire_lance (float xHand)
 	}
 	else
 	{
-		ternary_77509 = qc::VRGetWeaponFireRotFwd(xHand);
+		ternary_77509 = qc::VRGetWeaponFireRotFwd(game::self (), xHand);
 	}
 	dir = ternary_77509;
 	// vector start = src; // (drawn from its tip)
@@ -1242,7 +1242,7 @@ float DW_FireVariant (float xHand, int xOutAttackFinished)
 		return 0.0f;
 	}
 	// vector dir = VRGetWeaponFireRotFwd(xHand);
-	dir = qc::VRGetWeaponFireRotFwd(xHand);
+	dir = qc::VRGetWeaponFireRotFwd(game::self (), xHand);
 	// if(v == DW_VAR_LANCE)
 	if (v == G->VR_ATT_DAGGER_)
 	{
@@ -1343,7 +1343,7 @@ float DW_LanceInHand (Ent self, float xHand)
 }
 
 // dwell/dw_items.qc:460
-float DW_LanceCharged (float xHand)
+float DW_LanceCharged (Ent self, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::DW_LanceCharged);
@@ -1352,7 +1352,7 @@ float DW_LanceCharged (float xHand)
 	t0 = qbi::cvar_hget(G->cvarh_vr_dw_lance_charge) > 0.0f;
 	if (QI(t0))
 	{
-		F(OFS_RETURN) = qc::DW_LanceInHand(game::self (), xHand);
+		F(OFS_RETURN) = qc::DW_LanceInHand(self, xHand);
 	}
 	return t0 && F(OFS_RETURN);
 }
@@ -1906,19 +1906,19 @@ void dw_powerup ()
 void dw_item_artifact_haste ()
 {
 	float *const qg = qcvm->globals;
-	qc::dw_item_artifact_haste ();
+	qc::dw_item_artifact_haste (game::self ());
 	QCPP_DONEG();
 }
 void dw_item_artifact_berserk ()
 {
 	float *const qg = qcvm->globals;
-	qc::dw_item_artifact_berserk ();
+	qc::dw_item_artifact_berserk (game::self ());
 	QCPP_DONEG();
 }
 void dw_item_artifact_wetsuit ()
 {
 	float *const qg = qcvm->globals;
-	qc::dw_item_artifact_wetsuit ();
+	qc::dw_item_artifact_wetsuit (game::self ());
 	QCPP_DONEG();
 }
 void dw_powerup_end ()
@@ -1948,13 +1948,13 @@ void dw_weapon ()
 void dw_weapon_quad_shotgun ()
 {
 	float *const qg = qcvm->globals;
-	qc::dw_weapon_quad_shotgun ();
+	qc::dw_weapon_quad_shotgun (game::self ());
 	QCPP_DONEG();
 }
 void dw_weapon_railgun ()
 {
 	float *const qg = qcvm->globals;
-	qc::dw_weapon_railgun ();
+	qc::dw_weapon_railgun (game::self ());
 	QCPP_DONEG();
 }
 void DW_WeaponProp ()
@@ -1966,13 +1966,13 @@ void DW_WeaponProp ()
 void toolgun_dw_rotary ()
 {
 	float *const qg = qcvm->globals;
-	qc::toolgun_dw_rotary ();
+	qc::toolgun_dw_rotary (game::self ());
 	QCPP_DONEG();
 }
 void toolgun_dw_lance ()
 {
 	float *const qg = qcvm->globals;
-	qc::toolgun_dw_lance ();
+	qc::toolgun_dw_lance (game::self ());
 	QCPP_DONEG();
 }
 void DW_PickupOwned ()
@@ -2062,7 +2062,7 @@ void DW_LanceInHand ()
 void DW_LanceCharged ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::DW_LanceCharged (F(OFS_PARM0));
+	F(OFS_RETURN) = qc::DW_LanceCharged (game::self (), F(OFS_PARM0));
 }
 void DW_LanceCanPay ()
 {

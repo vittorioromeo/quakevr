@@ -8,7 +8,7 @@
 namespace qc
 {
 glm::vec3 VRGetWeaponFireRot (game::Ent, float);
-glm::vec3 VRGetWeaponFireRotFwd (float);
+glm::vec3 VRGetWeaponFireRotFwd (game::Ent, float);
 void VR_WeaponFired (game::Ent, float);
 glm::vec3 VRForwardOf (glm::vec3);
 int asPainFn (int);
@@ -24,7 +24,7 @@ void VRSetLavaGunFired (game::Ent, float, float);
 glm::vec3 VRGetHeadPos (game::Ent);
 glm::vec3 VRGetEntHandVelU (game::Ent, float);
 float VRGetCurrentAmmo (game::Ent, float);
-float VRIsAmmolessWeapon (float);
+float VRIsAmmolessWeapon (game::Ent, float);
 void VRPassEntWeapon (game::Ent, float, float);
 void VRSetEntWeapon (game::Ent, float, float);
 void VRSetEntWeaponFlags (game::Ent, float, float);

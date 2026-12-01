@@ -541,7 +541,7 @@ float VR_FlatDual_Put (float xHand)
 	// VRHandStopFiring(self, xHand);
 	qc::VRHandStopFiring(G->self, xHand);
 	// VRHolsterHandWeapon(self, xHand, spot);
-	qc::VRHolsterHandWeapon(G->self, xHand, spot);
+	qc::VRHolsterHandWeapon(self, G->self, xHand, spot);
 	// VR_FlatHolster_Remember(xHand, -1);
 	qc::VR_FlatHolster_Remember(self, xHand, -1.0f);
 	// dprint(sprintf("flat dual reload: %s hand put its gun in holster %g (%.2f s)\n", VR_FlatReload_HandName(xHand), hs - 1,
@@ -587,14 +587,14 @@ float VR_FlatDual_Draw (float xHand)
 }
 
 // vr_flatdualreload.qc:268
-float VR_FlatDual_ChooseHs (float xHand, float xVacant)
+float VR_FlatDual_ChooseHs (Ent self, float xHand, float xVacant)
 {
 	const FnFrame frame (fnum::VR_FlatDual_ChooseHs);
 	float i;
 	// float i = VR_FlatHolster_FreeFor(xHand, -1, xVacant);
-	i = qc::VR_FlatHolster_FreeFor(xHand, -1.0f, xVacant);
+	i = qc::VR_FlatHolster_FreeFor(self, xHand, -1.0f, xVacant);
 	// VR_FlatDual_SetHs(xHand, i + 1);
-	qc::VR_FlatDual_SetHs(game::self (), xHand, i + 1.0f);
+	qc::VR_FlatDual_SetHs(self, xHand, i + 1.0f);
 	// return i >= 0;
 	return i >= 0.0f;
 }
@@ -844,7 +844,7 @@ float VR_FlatDual_Try (Ent self, float xAuto, Str xWhy)
 	t24 = !qc::WeaponIdToHolsterable(ow, ofl);
 	if (!QI(t24))
 	{
-		t25 = qc::VR_FlatHolster_FreeFor(other, -1.0f, -1.0f) < 0.0f;
+		t25 = qc::VR_FlatHolster_FreeFor(game::self (), other, -1.0f, -1.0f) < 0.0f;
 	}
 	if (t24 || t25)
 	{
@@ -934,7 +934,7 @@ float VR_FlatDual_Try (Ent self, float xAuto, Str xWhy)
 	F(OFS_RETURN) = qc::VR_FlatDual_Total(self);
 	self.set (&qfields::vr_fdrl_total, F(OFS_RETURN));
 	// VR_FlatDual_ChooseHs(other, -1);
-	qc::VR_FlatDual_ChooseHs(other, -1.0f);
+	qc::VR_FlatDual_ChooseHs(game::self (), other, -1.0f);
 	// vr_fdrl_starts++;
 	G->vr_fdrl_starts = G->vr_fdrl_starts + 1.0f;
 	// VRGetEntWeaponClip(self, cVR_MainHand), VR_ClipSizeIn(self, cVR_MainHand)));
@@ -1223,7 +1223,7 @@ void VR_FlatDual_Frame ()
 		if (wantOther != 0.0f)
 		{
 			t2 = qc::VR_FlatDual_Hs(self, other) - 1.0f;
-			F(OFS_RETURN) = qc::VR_FlatDual_ChooseHs(first, t2);
+			F(OFS_RETURN) = qc::VR_FlatDual_ChooseHs(self, first, t2);
 		}
 		if (wantOther && F(OFS_RETURN))
 		{
@@ -1494,7 +1494,7 @@ void VR_FlatDual_Draw ()
 void VR_FlatDual_ChooseHs ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::VR_FlatDual_ChooseHs (F(OFS_PARM0), F(OFS_PARM1));
+	F(OFS_RETURN) = qc::VR_FlatDual_ChooseHs (game::self (), F(OFS_PARM0), F(OFS_PARM1));
 }
 void VR_FlatDual_Load ()
 {

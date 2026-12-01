@@ -101,13 +101,13 @@ void buzzsaw_fly (Ent self)
 }
 
 // rogue_buzzsaw.qc:46
-void buzzsaw_fly1 ()
+void buzzsaw_fly1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::buzzsaw_fly1);
 	// void() buzzsaw_fly1 = [ $bzzrot01, buzzsaw_fly1 ] { buzzsaw_fly(); };
 	QCPP_STATE(1.0f, G->buzzsaw_fly1);
-	qc::buzzsaw_fly (game::self ());
+	qc::buzzsaw_fly (self);
 }
 
 // rogue_buzzsaw.qc:49
@@ -603,7 +603,7 @@ void buzzsaw_fly ()
 void buzzsaw_fly1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::buzzsaw_fly1 ();
+	qc::buzzsaw_fly1 (game::self ());
 	QCPP_DONEG();
 }
 void buzzsaw_touch ()

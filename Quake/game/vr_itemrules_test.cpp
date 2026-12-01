@@ -156,7 +156,7 @@ Ent VR_ITT_Spawn (Str xClass, glm::vec3 xAt, float xFlags)
 	}
 	else if (QCPP_SEQ(xClass, QSTR(51081, "item_shells")))
 	{
-		qc::item_shells();
+		qc::item_shells(game::self ());
 		// else if(xClass == "item_key1") { item_key1(); }
 	}
 	else if (QCPP_SEQ(xClass, QSTR(56869, "item_key1")))
@@ -166,12 +166,12 @@ Ent VR_ITT_Spawn (Str xClass, glm::vec3 xAt, float xFlags)
 	}
 	else if (QCPP_SEQ(xClass, G->ITEM_NAME_ARMOR1_))
 	{
-		qc::item_armor1();
+		qc::item_armor1(game::self ());
 		// else { weapon_supershotgun(); }
 	}
 	else
 	{
-		qc::weapon_supershotgun();
+		qc::weapon_supershotgun(game::self ());
 		// VRPlaceItemNow();
 	}
 	qc::VRPlaceItemNow();

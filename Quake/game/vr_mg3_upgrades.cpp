@@ -256,7 +256,7 @@ void MG3_UpgradeTouch ()
 	qc::bound_other_ammo();
 	// self = other; W_SetCurrentAmmo(); self = os; other = oo;
 	G->self = G->other;
-	qc::W_SetCurrentAmmo();
+	qc::W_SetCurrentAmmo(game::self ());
 	G->self = Ent (os);
 	G->other = Ent (oo);
 	// self.model = string_null;
@@ -358,60 +358,60 @@ void MG3_UpgradeSpawn (Ent self, float kind, Str mdl, Str owned, Str snd, Str na
 Dawn of the Machine: health capacity upgrade (+10 health capacity, once per map; heals to the new capacity).
 */
 // vr_mg3_upgrades.qc:130
-void item_upgrade_health ()
+void item_upgrade_health (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_upgrade_health);
 	// void() item_upgrade_health = { MG3_UpgradeSpawn(MG3_UPGRADE_HEALTH, "progs/item_h_player.mdl", "", "player/tornoff2.wav", "$mg3_qc_upgrade_health"); };
-	qc::MG3_UpgradeSpawn (game::self (), G->cVR_OffHand, QSTRS(55762, "progs/item_h_player.mdl"), QSTRS(53425, ""), QSTRS(55763, "player/tornoff2.wav"), QSTRS(55764, "$mg3_qc_upgrade_health"));
+	qc::MG3_UpgradeSpawn (self, G->cVR_OffHand, QSTRS(55762, "progs/item_h_player.mdl"), QSTRS(53425, ""), QSTRS(55763, "player/tornoff2.wav"), QSTRS(55764, "$mg3_qc_upgrade_health"));
 }
 
 /*QUAKED item_upgrade_shells (0 .5 .8) (0 0 0) (32 32 32)
 Dawn of the Machine: shell capacity upgrade (+10 shells capacity, once per map; fills it).
 */
 // vr_mg3_upgrades.qc:135
-void item_upgrade_shells ()
+void item_upgrade_shells (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_upgrade_shells);
 	// void() item_upgrade_shells = { MG3_UpgradeSpawn(AID_SHELLS, "progs/backpackshells.mdl", "owned/mg3/progs/backpackshells.mdl", "weapons/lock4.wav", "$mg3_qc_upgr
-	qc::MG3_UpgradeSpawn (game::self (), G->TRUE_, QSTRS(55765, "progs/backpackshells.mdl"), QSTRS(55766, "owned/mg3/progs/backpackshells.mdl"), QSTRS(53947, "weapons/lock4.wav"), QSTRS(55767, "$mg3_qc_upgrade_shell"));
+	qc::MG3_UpgradeSpawn (self, G->TRUE_, QSTRS(55765, "progs/backpackshells.mdl"), QSTRS(55766, "owned/mg3/progs/backpackshells.mdl"), QSTRS(53947, "weapons/lock4.wav"), QSTRS(55767, "$mg3_qc_upgrade_shell"));
 }
 
 /*QUAKED item_upgrade_nails (0 .5 .8) (0 0 0) (32 32 32)
 Dawn of the Machine: nail capacity upgrade (+10 nails capacity, once per map; fills it).
 */
 // vr_mg3_upgrades.qc:140
-void item_upgrade_nails ()
+void item_upgrade_nails (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_upgrade_nails);
 	// void() item_upgrade_nails = { MG3_UpgradeSpawn(AID_NAILS, "progs/backpacknails.mdl", "owned/mg3/progs/backpacknails.mdl", "weapons/lock4.wav", "$mg3_qc_upgrade_
-	qc::MG3_UpgradeSpawn (game::self (), G->VR_ATT_DAGGER_, QSTRS(55768, "progs/backpacknails.mdl"), QSTRS(55769, "owned/mg3/progs/backpacknails.mdl"), QSTRS(53947, "weapons/lock4.wav"), QSTRS(55770, "$mg3_qc_upgrade_nail"));
+	qc::MG3_UpgradeSpawn (self, G->VR_ATT_DAGGER_, QSTRS(55768, "progs/backpacknails.mdl"), QSTRS(55769, "owned/mg3/progs/backpacknails.mdl"), QSTRS(53947, "weapons/lock4.wav"), QSTRS(55770, "$mg3_qc_upgrade_nail"));
 }
 
 /*QUAKED item_upgrade_rockets (0 .5 .8) (0 0 0) (32 32 32)
 Dawn of the Machine: rocket capacity upgrade (+10 rockets capacity, once per map; fills it).
 */
 // vr_mg3_upgrades.qc:145
-void item_upgrade_rockets ()
+void item_upgrade_rockets (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_upgrade_rockets);
 	// void() item_upgrade_rockets = { MG3_UpgradeSpawn(AID_ROCKETS, "progs/backpacker.mdl", "owned/mg3/progs/backpacker.mdl", "weapons/lock4.wav", "$mg3_qc_upgrade_ro
-	qc::MG3_UpgradeSpawn (game::self (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTRS(55771, "progs/backpacker.mdl"), QSTRS(55772, "owned/mg3/progs/backpacker.mdl"), QSTRS(53947, "weapons/lock4.wav"), QSTRS(55773, "$mg3_qc_upgrade_rocket"));
+	qc::MG3_UpgradeSpawn (self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, QSTRS(55771, "progs/backpacker.mdl"), QSTRS(55772, "owned/mg3/progs/backpacker.mdl"), QSTRS(53947, "weapons/lock4.wav"), QSTRS(55773, "$mg3_qc_upgrade_rocket"));
 }
 
 /*QUAKED item_upgrade_cells (0 .5 .8) (0 0 0) (32 32 32)
 Dawn of the Machine: cell capacity upgrade (+10 cells capacity, once per map; fills it).
 */
 // vr_mg3_upgrades.qc:150
-void item_upgrade_cells ()
+void item_upgrade_cells (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_upgrade_cells);
 	// void() item_upgrade_cells = { MG3_UpgradeSpawn(AID_CELLS, "progs/backpackcells.mdl", "owned/mg3/progs/backpackcells.mdl", "weapons/lock4.wav", "$mg3_qc_upgrade_
-	qc::MG3_UpgradeSpawn (game::self (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(55774, "progs/backpackcells.mdl"), QSTRS(55775, "owned/mg3/progs/backpackcells.mdl"), QSTRS(53947, "weapons/lock4.wav"), QSTRS(55776, "$mg3_qc_upgrade_cell"));
+	qc::MG3_UpgradeSpawn (self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, QSTRS(55774, "progs/backpackcells.mdl"), QSTRS(55775, "owned/mg3/progs/backpackcells.mdl"), QSTRS(53947, "weapons/lock4.wav"), QSTRS(55776, "$mg3_qc_upgrade_cell"));
 }
 } // namespace qc
 
@@ -449,31 +449,31 @@ void MG3_UpgradeSpawn ()
 void item_upgrade_health ()
 {
 	float *const qg = qcvm->globals;
-	qc::item_upgrade_health ();
+	qc::item_upgrade_health (game::self ());
 	QCPP_DONEG();
 }
 void item_upgrade_shells ()
 {
 	float *const qg = qcvm->globals;
-	qc::item_upgrade_shells ();
+	qc::item_upgrade_shells (game::self ());
 	QCPP_DONEG();
 }
 void item_upgrade_nails ()
 {
 	float *const qg = qcvm->globals;
-	qc::item_upgrade_nails ();
+	qc::item_upgrade_nails (game::self ());
 	QCPP_DONEG();
 }
 void item_upgrade_rockets ()
 {
 	float *const qg = qcvm->globals;
-	qc::item_upgrade_rockets ();
+	qc::item_upgrade_rockets (game::self ());
 	QCPP_DONEG();
 }
 void item_upgrade_cells ()
 {
 	float *const qg = qcvm->globals;
-	qc::item_upgrade_cells ();
+	qc::item_upgrade_cells (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

@@ -517,7 +517,7 @@ void ad_FireBullets (float ad_shotcount, glm::vec3 ad_spread)
 			ad_dir = qbi::normalize(ad_dir - ad_src);
 			// ad_dir = VR_AimCone_Bend(ad_dir, VR_AIM_NARROW); // AD support: aim cone: bent to the shooter's facing (vr_aimcone.qc)
 		}
-		ad_dir = qc::VR_AimCone_Bend(ad_dir, G->TRUE_);
+		ad_dir = qc::VR_AimCone_Bend(game::self (), ad_dir, G->TRUE_);
 		// ad_ClearMultiDamage ();
 	}
 	qc::ad_ClearMultiDamage();

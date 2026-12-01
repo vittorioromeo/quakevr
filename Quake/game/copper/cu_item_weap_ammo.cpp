@@ -264,7 +264,7 @@ void cu_weapon_shotgun (Ent self)
 		return;
 	}
 	// cu_precache_model3 ("progs/g_shotgn.mdl");
-	qc::cu_precache_model3(QSTRS(75733, "progs/g_shotgn.mdl"));
+	qc::cu_precache_model3(game::self (), QSTRS(75733, "progs/g_shotgn.mdl"));
 	// setmodel (self, "progs/g_shotgn.mdl");
 	bi::setmodel (self, QSTRS(75733, "progs/g_shotgn.mdl"));
 	// self.items = cu_IT_SHOTGUN;

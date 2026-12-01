@@ -732,7 +732,7 @@ float bot_can_fire (Ent self, float wid)
 }
 
 // frikbot/bot_fight.qc:333
-float bot_pick_weapon (float brange)
+float bot_pick_weapon (Ent self, float brange)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::bot_pick_weapon);
@@ -749,7 +749,7 @@ float bot_pick_weapon (float brange)
 		// float wid = bot_pick_nth(i);
 		wid = qc::bot_pick_nth(i);
 		// if(bot_can_fire(wid))
-		t2 = qc::bot_can_fire(game::self (), wid) != 0.0f;
+		t2 = qc::bot_can_fire(self, wid) != 0.0f;
 		if (t2)
 		{
 			// vector v = weapon_range(wid);
@@ -770,7 +770,7 @@ float bot_pick_weapon (float brange)
 		i = i + 1.0f;
 	}
 	// return bot_melee_weapon();
-	return qc::bot_melee_weapon(game::self ());
+	return qc::bot_melee_weapon(self);
 }
 
 // frikbot/bot_fight.qc:350
@@ -781,7 +781,7 @@ void bot_weapon_switch (Ent self, float brange)
 	float t1 = F(86430); // (read before written on a path: the VM's slot)
 	float wid, t0;
 	// float wid = bot_pick_weapon(brange);
-	wid = qc::bot_pick_weapon(brange);
+	wid = qc::bot_pick_weapon(game::self (), brange);
 	// if(wid != self.weapon && wid == self.holsterweapon2)
 	t0 = wid != self->weapon;
 	if (QI(t0))
@@ -810,7 +810,7 @@ void bot_weapon_switch (Ent self, float brange)
 	}
 	self.set (&qfields::weapon, wid);
 	// W_SetCurrentAmmo();
-	qc::W_SetCurrentAmmo();
+	qc::W_SetCurrentAmmo(game::self ());
 	// };
 }
 
@@ -2096,13 +2096,13 @@ void bot_offhand_ai ()
 		t10 = QI(qc::VR_AG_Class(ow) != 1.0f);
 		if (t10)
 		{
-			t11 = !qc::W_CheckNoAmmo(G->cVR_OffHand);
+			t11 = !qc::W_CheckNoAmmo(game::self (), G->cVR_OffHand);
 		}
 		if (QF(t10) && t11)
 		{
 			// DropWeaponInHand(self, cVR_OffHand, ow, VRGetEntWeaponFlags(self, cVR_OffHand)); // (spent: its hand free again)
 			t12 = E(G->self)->weaponflags2;
-			qc::DropWeaponInHand(G->self, G->cVR_OffHand, ow, (E(G->self)->weaponflags * 0.0f) + t12);
+			qc::DropWeaponInHand(game::self (), G->self, G->cVR_OffHand, ow, (E(G->self)->weaponflags * 0.0f) + t12);
 		}
 		// self = os;
 		G->self = Ent (os);
@@ -2542,7 +2542,7 @@ void bot_can_fire ()
 void bot_pick_weapon ()
 {
 	float *const qg = qcvm->globals;
-	F(OFS_RETURN) = qc::bot_pick_weapon (F(OFS_PARM0));
+	F(OFS_RETURN) = qc::bot_pick_weapon (game::self (), F(OFS_PARM0));
 }
 void bot_weapon_switch ()
 {

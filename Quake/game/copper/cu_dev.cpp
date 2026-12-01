@@ -609,7 +609,7 @@ void cu_dev_add_meatball ()
 	// entity cu_meatball = spawn();
 	cu_meatball = bi::spawn ().ofs ();
 	// entity cu_spot = cu_SelectSpawnPoint();
-	cu_spot = qc::cu_SelectSpawnPoint().ofs ();
+	cu_spot = qc::cu_SelectSpawnPoint(game::self ()).ofs ();
 	// cu_meatball.classname = "meatball";
 	Ent (cu_meatball).set (&qfields::classname, QSTRS(75861, "meatball"));
 	// setmodel(cu_meatball, "progs/player.mdl");

@@ -26,7 +26,7 @@ float VR_Stealth_Via (float);
 glm::vec3 VR_Stealth_WayTo (glm::vec3, float);
 float VR_Stealth_MarkerVia (game::Ent);
 float VR_Stealth_TrailNav (game::Ent);
-float VR_Stealth_GateSight ();
+float VR_Stealth_GateSight (game::Ent);
 glm::vec3 VR_Stealth_Carried (glm::vec3, glm::vec3, glm::vec3, float);
 float VR_Stealth_ViaAfter (float, float, float);
 void VR_Stealth_Crossed (game::Ent, glm::vec3, float, float, float);

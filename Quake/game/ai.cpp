@@ -464,7 +464,7 @@ float visible (Ent self, Ent client)
 	}
 	if (t0 && t1)
 	{
-		res = qc::bbox_visible(self, spot2);
+		res = qc::bbox_visible(game::self (), self, spot2);
 		// else                                   { res = point_visible(spot1, spot2); }
 	}
 	else
@@ -496,7 +496,7 @@ float visible (Ent self, Ent client)
 	{
 		if (!(ranged != 0.0f))
 		{
-			F(OFS_RETURN) = qc::VR_Stealth_GateSight();
+			F(OFS_RETURN) = qc::VR_Stealth_GateSight(game::self ());
 		}
 		t1 = ranged || F(OFS_RETURN);
 	}
@@ -1148,7 +1148,7 @@ s87915:
 			t1 = QI(qc::VR_AI_PortalEligible(self));
 			if (!(QF(t1) != 0.0f))
 			{
-				F(OFS_RETURN) = qc::VR_Stealth_GateSight();
+				F(OFS_RETURN) = qc::VR_Stealth_GateSight(self);
 			}
 			t1 = QI(QF(t1) || F(OFS_RETURN));
 		}

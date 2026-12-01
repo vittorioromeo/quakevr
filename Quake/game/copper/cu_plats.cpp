@@ -2200,12 +2200,12 @@ CRUSHER		don't reverse when blocked
 STOP_*		when triggered off, keep oscillating until reaching the low/high/midpoint and stop there. checking more than one adds eligible stopping places, and the bobber will stop at the first one reached.
 */
 // copper/cu_plats.qc:1365
-void cu_func_bobbing_point ()
+void cu_func_bobbing_point (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_func_bobbing_point);
 	// void() cu_func_bobbing_point = {cu_func_bobbing();}
-	qc::cu_func_bobbing (game::self ());
+	qc::cu_func_bobbing (self);
 }
 
 // copper/cu_plats.qc:1370
@@ -2581,7 +2581,7 @@ void cu_func_bobbing_spawn ()
 void cu_func_bobbing_point ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_func_bobbing_point ();
+	qc::cu_func_bobbing_point (game::self ());
 	QCPP_DONEG();
 }
 void cu_teleball_init ()

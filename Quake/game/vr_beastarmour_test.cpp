@@ -3122,7 +3122,7 @@ void VR_DLT_Move (Ent p, float c)
 	{
 	case 0:
 		// dog_leap1();
-		qc::dog_leap1();
+		qc::dog_leap1(game::self ());
 		// else if(k == 1)
 		break;
 	case 1:

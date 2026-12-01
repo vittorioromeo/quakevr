@@ -70,7 +70,7 @@ void VR_E8_Begin ()
 }
 
 // vr_embed_1108_test.qc:36
-void VR_E8_Next ()
+void VR_E8_Next (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_E8_Next);
@@ -78,7 +78,7 @@ void VR_E8_Next ()
 	bi::sprintf (QSTRS(59697, "tune vr_embed_brake %g\n"), G->vr_e8_brake);
 	bi::localcmd (Str (QI (F(OFS_RETURN))));
 	// VR_EH_NextCase();
-	qc::VR_EH_NextCase (game::self ());
+	qc::VR_EH_NextCase (self);
 	// };
 }
 
@@ -169,7 +169,7 @@ void VR_E8_Step ()
 			bi::sprintf (QSTRS(59698, "case 4: a blade's strike on a dead ragdoll wounds where it s..."), t1, F(OFS_RETURN));
 			qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 			// VR_E8_Next();
-			qc::VR_E8_Next();
+			qc::VR_E8_Next(game::self ());
 		}
 		// return;
 		return;
@@ -211,7 +211,7 @@ void VR_E8_Step ()
 		if ((G->vr_et_s == 2.0f) && (t > 0.300000012f))
 		{
 			// vr_e8_g = VR_ETS_Gib(p, VR_ETS_OnLine(0));
-			QSETV(OFS_RETURN, qc::VR_ETS_OnLine(0.0f));
+			QSETV(OFS_RETURN, qc::VR_ETS_OnLine(game::self (), 0.0f));
 			G->vr_e8_g = qc::VR_ETS_Gib(Ent (p), QV(OFS_RETURN));
 			// VR_ETS_PutOn(vr_e8_g, 0);
 			qc::VR_ETS_PutOn(G->vr_e8_g, 0.0f);
@@ -262,7 +262,7 @@ void VR_E8_Step ()
 			// remove(vr_e8_g); // (loose now, or still on the blade: nothing removed it)
 			bi::remove (G->vr_e8_g);
 			// VR_E8_Next();
-			qc::VR_E8_Next();
+			qc::VR_E8_Next(game::self ());
 		}
 		// return;
 		return;
@@ -361,7 +361,7 @@ void VR_E8_Step ()
 			// cvar_set("vr_decap_corpses", ftos(vr_e8_decap));
 			bi::cvar_set (QSTRS(51827, "vr_decap_corpses"), Str (QI (bi::ftos (G->vr_e8_decap).bits ())));
 			// VR_E8_Next();
-			qc::VR_E8_Next();
+			qc::VR_E8_Next(game::self ());
 		}
 		// return;
 		return;
@@ -578,7 +578,7 @@ void VR_E8_Step ()
 				G->vr_et_m = G->world;
 			}
 			// VR_E8_Next();
-			qc::VR_E8_Next();
+			qc::VR_E8_Next(game::self ());
 		}
 		// return;
 		return;
@@ -648,7 +648,7 @@ void VR_E8_Step ()
 		if (w == G->world.ofs ())
 		{
 			// VR_E8_Next();
-			qc::VR_E8_Next();
+			qc::VR_E8_Next(game::self ());
 			// return;
 			return;
 		}
@@ -688,7 +688,7 @@ void VR_E8_Step ()
 		bi::sprintf (QSTRS(59716, "the body fallen, the blade with it: its wound %.1f units fro..."), off, E(G->vr_et_w)->vr_stick_at, torso);
 		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// VR_E8_Next();
-		qc::VR_E8_Next();
+		qc::VR_E8_Next(game::self ());
 		// return;
 		return;
 	}
@@ -704,7 +704,7 @@ void VR_E8_Step ()
 		if (w == G->world.ofs ())
 		{
 			// VR_E8_Next();
-			qc::VR_E8_Next();
+			qc::VR_E8_Next(game::self ());
 			// return;
 			return;
 		}
@@ -753,7 +753,7 @@ void VR_E8_Step ()
 		}
 		Ent (p).set (&qfields::velocity, glm::vec3(0.0f, 0.0f, 0.0f));
 		// VR_E8_Next();
-		qc::VR_E8_Next();
+		qc::VR_E8_Next(game::self ());
 		// return;
 		return;
 	}
@@ -766,7 +766,7 @@ void VR_E8_Step ()
 		if (w == G->world.ofs ())
 		{
 			// VR_E8_Next();
-			qc::VR_E8_Next();
+			qc::VR_E8_Next(game::self ());
 			// return;
 			return;
 		}
@@ -800,7 +800,7 @@ void VR_E8_Step ()
 		bi::sprintf (QSTRS(59720, "a force grab finds the blade in its own host (found %s, the ..."), E(found)->classname.bits (), behind);
 		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// VR_E8_Next();
-		qc::VR_E8_Next();
+		qc::VR_E8_Next(game::self ());
 		// return;
 		return;
 	}
@@ -820,7 +820,7 @@ void VR_E8_Begin ()
 void VR_E8_Next ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_E8_Next ();
+	qc::VR_E8_Next (game::self ());
 	QCPP_DONEG();
 }
 void VR_E8_Step ()

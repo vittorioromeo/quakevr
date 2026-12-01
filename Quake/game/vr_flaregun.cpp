@@ -926,7 +926,7 @@ void W_FireFlareGun (Ent self, float xHand)
 		// VRSetWeaponClip(xHand, clip - 1);
 		qc::VRSetWeaponClip(self, xHand, clip - 1.0f);
 		// updateAmmoCounters();
-		qc::updateAmmoCounters();
+		qc::updateAmmoCounters(game::self ());
 		// VR_ShotLaunched(f, xHand); // behind what the muzzle is inside (VR_ShotPlace)
 		qc::VR_ShotLaunched(self, Ent (f), xHand);
 	}
@@ -966,7 +966,7 @@ void W_FireFlareGun (Ent self, float xHand)
 		// vr_fg_lastfrom = f.origin;
 		G->vr_fg_lastfrom = E(f)->origin;
 		// vr_fg_lastfwd = VRGetWeaponFireRotFwd(xHand);
-		G->vr_fg_lastfwd = qc::VRGetWeaponFireRotFwd(xHand);
+		G->vr_fg_lastfwd = qc::VRGetWeaponFireRotFwd(game::self (), xHand);
 		// vr_fg_lastbarrel = barrel;
 		G->vr_fg_lastbarrel = barrel;
 	}
@@ -1146,14 +1146,14 @@ void VR_FlareGun_HandFrame (Ent self, float xHand)
 }
 
 // vr_flaregun.qc:570
-void VR_FlareGun_PlayerFrame ()
+void VR_FlareGun_PlayerFrame (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FlareGun_PlayerFrame);
 	// VR_FlareGun_HandFrame(cVR_MainHand);
-	qc::VR_FlareGun_HandFrame (game::self (), G->TRUE_);
+	qc::VR_FlareGun_HandFrame (self, G->TRUE_);
 	// VR_FlareGun_HandFrame(cVR_OffHand);
-	qc::VR_FlareGun_HandFrame (game::self (), G->cVR_OffHand);
+	qc::VR_FlareGun_HandFrame (self, G->cVR_OffHand);
 	// };
 }
 
@@ -1377,7 +1377,7 @@ void VR_FlareGun_HandFrame ()
 void VR_FlareGun_PlayerFrame ()
 {
 	float *const qg = qcvm->globals;
-	qc::VR_FlareGun_PlayerFrame ();
+	qc::VR_FlareGun_PlayerFrame (game::self ());
 	QCPP_DONEG();
 }
 void VR_FlareGun_Spawn ()

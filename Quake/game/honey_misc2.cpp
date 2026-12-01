@@ -480,7 +480,7 @@ void PlayerHitPitBottom (Ent self)
 	// fog_setOverride(self, '1 0 0', 16, 1.0, 0.1);
 	qc::fog_setOverride(self, self, glm::vec3(1.0f, 0.0f, 0.0f), 16.0f, 1.0f, 0.100000001f);
 	// ClientObituary(self, self.enemy);
-	qc::ClientObituary(self, self->enemy);
+	qc::ClientObituary(game::self (), self, self->enemy);
 	// self.deadflag = DEAD_DEAD;
 	self.set (&qfields::deadflag, G->VR_ATT_DAGGER_);
 	// self.health = -45 - (30*random());

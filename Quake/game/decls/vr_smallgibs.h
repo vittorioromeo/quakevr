@@ -62,7 +62,7 @@ void VR_SmallGib_TestSpeedLanded (game::Ent, float);
 float VR_SmallGib_TestNearHealth (game::Ent, game::Ent);
 game::Str VR_SmallGib_StickName (float);
 void VR_SmallGib_StickThrow (game::Ent, float);
-void VR_SmallGib_StickRound (float);
+void VR_SmallGib_StickRound (game::Ent, float);
 void VR_SmallGib_StickFrame ();
 void VR_SmallGib_TestBloodless (game::Ent, float);
 game::Ent VR_SmallGib_TestHead (glm::vec3);

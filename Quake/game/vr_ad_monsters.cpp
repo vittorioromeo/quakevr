@@ -2501,7 +2501,7 @@ float VR_AD_DispenserSpawn (float choice)
 	if (choice == 308.0f)
 	{
 		game::self ().set (&qfields::classname, QSTRS(70456, "item_healthgem"));
-		qc::item_healthgem();
+		qc::item_healthgem(game::self ());
 		// return TRUE;
 		return G->TRUE_;
 	}

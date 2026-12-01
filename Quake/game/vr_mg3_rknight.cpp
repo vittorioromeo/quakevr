@@ -302,7 +302,7 @@ void rknight_shot (float xOffset, float xVariant)
 		return;
 	}
 	// vec = VR_AimCone_Bend(vec, VR_AIM_WIDE); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
-	vec = qc::VR_AimCone_Bend(vec, G->VR_ATT_DAGGER_);
+	vec = qc::VR_AimCone_Bend(self, vec, G->VR_ATT_DAGGER_);
 	// entity newmis = launch_spike(org, vec);
 	newmis = qc::launch_spike(org, vec).ofs ();
 	// newmis.classname = "knightspike";
@@ -999,13 +999,13 @@ void rknight_pain_sound (Ent self)
 }
 
 // vr_mg3_rknight.qc:259
-void rknight_pain1 ()
+void rknight_pain1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rknight_pain1);
 	// void() rknight_pain1 =[ $pain1, rknight_pain2 ] {rknight_pain_sound();};
 	QCPP_STATE(37.0f, G->rknight_pain2);
-	qc::rknight_pain_sound (game::self ());
+	qc::rknight_pain_sound (self);
 }
 
 // vr_mg3_rknight.qc:260
@@ -1060,7 +1060,7 @@ void rknight_pain (Ent self, Ent, float damage)
 	if ((G->time - self->pain_finished) > 5.0f)
 	{
 		// rknight_pain1(); // (always, when it has been a while)
-		qc::rknight_pain1();
+		qc::rknight_pain1(game::self ());
 		// self.pain_finished = time + 1;
 		self.set (&qfields::pain_finished, G->time + 1.0f);
 		// return;
@@ -1076,7 +1076,7 @@ void rknight_pain (Ent self, Ent, float damage)
 	// self.pain_finished = time + 1;
 	self.set (&qfields::pain_finished, G->time + 1.0f);
 	// rknight_pain1();
-	qc::rknight_pain1();
+	qc::rknight_pain1(game::self ());
 	// };
 }
 
@@ -1327,73 +1327,73 @@ void rknight_die (Ent self)
 }
 
 // vr_mg3_rknight.qc:334
-void rknight_magica1 ()
+void rknight_magica1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rknight_magica1);
 	// void() rknight_magica1 =[ $magica1, rknight_magica2 ] {ai_face();};
 	QCPP_STATE(79.0f, G->rknight_magica2);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // vr_mg3_rknight.qc:335
-void rknight_magica2 ()
+void rknight_magica2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rknight_magica2);
 	// void() rknight_magica2 =[ $magica2, rknight_magica3 ] {ai_face();};
 	QCPP_STATE(80.0f, G->rknight_magica3);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // vr_mg3_rknight.qc:336
-void rknight_magica3 ()
+void rknight_magica3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rknight_magica3);
 	// void() rknight_magica3 =[ $magica3, rknight_magica4 ] {ai_face();};
 	QCPP_STATE(81.0f, G->rknight_magica4);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // vr_mg3_rknight.qc:337
-void rknight_magica4 ()
+void rknight_magica4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rknight_magica4);
 	// void() rknight_magica4 =[ $magica4, rknight_magica5 ] {ai_face();};
 	QCPP_STATE(82.0f, G->rknight_magica5);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // vr_mg3_rknight.qc:338
-void rknight_magica5 ()
+void rknight_magica5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rknight_magica5);
 	// void() rknight_magica5 =[ $magica5, rknight_magica6 ] {ai_face();};
 	QCPP_STATE(83.0f, G->rknight_magica6);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // vr_mg3_rknight.qc:339
-void rknight_magica6 ()
+void rknight_magica6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rknight_magica6);
 	// void() rknight_magica6 =[ $magica6, rknight_magica7 ] {ai_face();};
 	QCPP_STATE(84.0f, G->rknight_magica7);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // vr_mg3_rknight.qc:340
-void rknight_magica7 ()
+void rknight_magica7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rknight_magica7);
 	// void() rknight_magica7 =[ $magica7, rknight_magica8 ] {ai_face();};
 	QCPP_STATE(85.0f, G->rknight_magica8);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // vr_mg3_rknight.qc:341
@@ -1460,73 +1460,73 @@ void rknight_magica12 ()
 }
 
 // vr_mg3_rknight.qc:348
-void rknight_magica13 ()
+void rknight_magica13 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rknight_magica13);
 	// void() rknight_magica13 =[ $magica13, rknight_magica14 ] {ai_face();};
 	QCPP_STATE(91.0f, G->rknight_magica14);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // vr_mg3_rknight.qc:349
-void rknight_magica14 ()
+void rknight_magica14 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rknight_magica14);
 	// void() rknight_magica14 =[ $magica14, rknight_run ] {ai_face();};
 	QCPP_STATE(92.0f, G->rknight_run);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // vr_mg3_rknight.qc:351
-void rknight_magicb1 ()
+void rknight_magicb1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rknight_magicb1);
 	// void() rknight_magicb1 =[ $magicb1, rknight_magicb2 ] {ai_face();};
 	QCPP_STATE(93.0f, G->rknight_magicb2);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // vr_mg3_rknight.qc:352
-void rknight_magicb2 ()
+void rknight_magicb2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rknight_magicb2);
 	// void() rknight_magicb2 =[ $magicb2, rknight_magicb3 ] {ai_face();};
 	QCPP_STATE(94.0f, G->rknight_magicb3);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // vr_mg3_rknight.qc:353
-void rknight_magicb3 ()
+void rknight_magicb3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rknight_magicb3);
 	// void() rknight_magicb3 =[ $magicb3, rknight_magicb4 ] {ai_face();};
 	QCPP_STATE(95.0f, G->rknight_magicb4);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // vr_mg3_rknight.qc:354
-void rknight_magicb4 ()
+void rknight_magicb4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rknight_magicb4);
 	// void() rknight_magicb4 =[ $magicb4, rknight_magicb5 ] {ai_face();};
 	QCPP_STATE(96.0f, G->rknight_magicb5);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // vr_mg3_rknight.qc:355
-void rknight_magicb5 ()
+void rknight_magicb5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rknight_magicb5);
 	// void() rknight_magicb5 =[ $magicb5, rknight_magicb6 ] {ai_face();};
 	QCPP_STATE(97.0f, G->rknight_magicb6);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // vr_mg3_rknight.qc:356
@@ -1629,63 +1629,63 @@ void rknight_magicb12 ()
 }
 
 // vr_mg3_rknight.qc:374
-void rknight_magicb13 ()
+void rknight_magicb13 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rknight_magicb13);
 	// void() rknight_magicb13 =[ $magicb13, rknight_run ] {ai_face();};
 	QCPP_STATE(105.0f, G->rknight_run);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // vr_mg3_rknight.qc:376
-void rknight_magicc1 ()
+void rknight_magicc1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rknight_magicc1);
 	// void() rknight_magicc1 =[ $magicc1, rknight_magicc2 ] {ai_face();};
 	QCPP_STATE(155.0f, G->rknight_magicc2);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // vr_mg3_rknight.qc:377
-void rknight_magicc2 ()
+void rknight_magicc2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rknight_magicc2);
 	// void() rknight_magicc2 =[ $magicc2, rknight_magicc3 ] {ai_face();};
 	QCPP_STATE(156.0f, G->rknight_magicc3);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // vr_mg3_rknight.qc:378
-void rknight_magicc3 ()
+void rknight_magicc3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rknight_magicc3);
 	// void() rknight_magicc3 =[ $magicc3, rknight_magicc4 ] {ai_face();};
 	QCPP_STATE(157.0f, G->rknight_magicc4);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // vr_mg3_rknight.qc:379
-void rknight_magicc4 ()
+void rknight_magicc4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rknight_magicc4);
 	// void() rknight_magicc4 =[ $magicc4, rknight_magicc5 ] {ai_face();};
 	QCPP_STATE(158.0f, G->rknight_magicc5);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // vr_mg3_rknight.qc:380
-void rknight_magicc5 ()
+void rknight_magicc5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rknight_magicc5);
 	// void() rknight_magicc5 =[ $magicc5, rknight_magicc6 ] {ai_face();};
 	QCPP_STATE(159.0f, G->rknight_magicc6);
-	qc::ai_face (game::self ());
+	qc::ai_face (self);
 }
 
 // vr_mg3_rknight.qc:381
@@ -1783,7 +1783,7 @@ void rknight_magic (Ent self)
 	if (t1)
 	{
 		// rknight_magicb1();
-		qc::rknight_magicb1();
+		qc::rknight_magicb1(game::self ());
 		// return;
 		return;
 	}
@@ -1802,12 +1802,12 @@ void rknight_magic (Ent self)
 	if (t1)
 	{
 		// rknight_magica1();
-		qc::rknight_magica1();
+		qc::rknight_magica1(game::self ());
 		// };
 		return;
 	}
 	// rknight_magicc1();
-	qc::rknight_magicc1();
+	qc::rknight_magicc1(game::self ());
 	// };
 }
 
@@ -2275,7 +2275,7 @@ void rknight_pain_sound ()
 void rknight_pain1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::rknight_pain1 ();
+	qc::rknight_pain1 (game::self ());
 	QCPP_DONEG();
 }
 void rknight_pain2 ()
@@ -2443,43 +2443,43 @@ void rknight_die ()
 void rknight_magica1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::rknight_magica1 ();
+	qc::rknight_magica1 (game::self ());
 	QCPP_DONEG();
 }
 void rknight_magica2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::rknight_magica2 ();
+	qc::rknight_magica2 (game::self ());
 	QCPP_DONEG();
 }
 void rknight_magica3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::rknight_magica3 ();
+	qc::rknight_magica3 (game::self ());
 	QCPP_DONEG();
 }
 void rknight_magica4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::rknight_magica4 ();
+	qc::rknight_magica4 (game::self ());
 	QCPP_DONEG();
 }
 void rknight_magica5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::rknight_magica5 ();
+	qc::rknight_magica5 (game::self ());
 	QCPP_DONEG();
 }
 void rknight_magica6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::rknight_magica6 ();
+	qc::rknight_magica6 (game::self ());
 	QCPP_DONEG();
 }
 void rknight_magica7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::rknight_magica7 ();
+	qc::rknight_magica7 (game::self ());
 	QCPP_DONEG();
 }
 void rknight_magica8 ()
@@ -2515,43 +2515,43 @@ void rknight_magica12 ()
 void rknight_magica13 ()
 {
 	float *const qg = qcvm->globals;
-	qc::rknight_magica13 ();
+	qc::rknight_magica13 (game::self ());
 	QCPP_DONEG();
 }
 void rknight_magica14 ()
 {
 	float *const qg = qcvm->globals;
-	qc::rknight_magica14 ();
+	qc::rknight_magica14 (game::self ());
 	QCPP_DONEG();
 }
 void rknight_magicb1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::rknight_magicb1 ();
+	qc::rknight_magicb1 (game::self ());
 	QCPP_DONEG();
 }
 void rknight_magicb2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::rknight_magicb2 ();
+	qc::rknight_magicb2 (game::self ());
 	QCPP_DONEG();
 }
 void rknight_magicb3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::rknight_magicb3 ();
+	qc::rknight_magicb3 (game::self ());
 	QCPP_DONEG();
 }
 void rknight_magicb4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::rknight_magicb4 ();
+	qc::rknight_magicb4 (game::self ());
 	QCPP_DONEG();
 }
 void rknight_magicb5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::rknight_magicb5 ();
+	qc::rknight_magicb5 (game::self ());
 	QCPP_DONEG();
 }
 void rknight_magicb6 ()
@@ -2599,37 +2599,37 @@ void rknight_magicb12 ()
 void rknight_magicb13 ()
 {
 	float *const qg = qcvm->globals;
-	qc::rknight_magicb13 ();
+	qc::rknight_magicb13 (game::self ());
 	QCPP_DONEG();
 }
 void rknight_magicc1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::rknight_magicc1 ();
+	qc::rknight_magicc1 (game::self ());
 	QCPP_DONEG();
 }
 void rknight_magicc2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::rknight_magicc2 ();
+	qc::rknight_magicc2 (game::self ());
 	QCPP_DONEG();
 }
 void rknight_magicc3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::rknight_magicc3 ();
+	qc::rknight_magicc3 (game::self ());
 	QCPP_DONEG();
 }
 void rknight_magicc4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::rknight_magicc4 ();
+	qc::rknight_magicc4 (game::self ());
 	QCPP_DONEG();
 }
 void rknight_magicc5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::rknight_magicc5 ();
+	qc::rknight_magicc5 (game::self ());
 	QCPP_DONEG();
 }
 void rknight_magicc6 ()

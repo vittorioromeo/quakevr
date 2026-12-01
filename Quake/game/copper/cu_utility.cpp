@@ -1041,11 +1041,11 @@ void cu_precache_model2_safe (Ent self, Str cu_s)
 }
 
 // copper/cu_utility.qc:427
-void cu_precache_model3 (Str cu_s)
+void cu_precache_model3 (Ent self, Str cu_s)
 {
 	const FnFrame frame (fnum::cu_precache_model3);
 	// void(string cu_s) cu_precache_model3 = { cu_precache_model2_safe(cu_s); }
-	qc::cu_precache_model2_safe(game::self (), cu_s);
+	qc::cu_precache_model2_safe(self, cu_s);
 }
 
 // copper/cu_utility.qc:428
@@ -1909,7 +1909,7 @@ void cu_precache_model2_safe ()
 void cu_precache_model3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_precache_model3 (Str (I(OFS_PARM0)));
+	qc::cu_precache_model3 (game::self (), Str (I(OFS_PARM0)));
 	QCPP_DONEG();
 }
 void cu_precache_sound3 ()

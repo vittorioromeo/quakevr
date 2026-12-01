@@ -42,7 +42,7 @@ namespace qc
 {
 
 // rogue_dmatch.qc:6
-void tag_token_respawn ()
+void tag_token_respawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::tag_token_respawn);
@@ -56,7 +56,7 @@ void tag_token_respawn ()
 		return;
 	}
 	// spawnPoint = SelectSpawnPoint();
-	spawnPoint = qc::SelectSpawnPoint(game::self ()).ofs ();
+	spawnPoint = qc::SelectSpawnPoint(self).ofs ();
 	// setorigin(tagToken, spawnPoint.origin);
 	bi::setorigin (Ent (tagToken), E(spawnPoint)->origin);
 	// tag_token_owner = world;
@@ -291,7 +291,7 @@ void dmatch_score (Ent self, Ent targ, Ent attacker)
 			// tagToken.touch = tag_token_touch;
 			Ent (tagToken).set (&qfields::touch, G->tag_token_touch);
 			// tag_token_respawn();
-			qc::tag_token_respawn();
+			qc::tag_token_respawn(game::self ());
 			// };
 			return;
 		}
@@ -337,7 +337,7 @@ namespace qct
 void tag_token_respawn ()
 {
 	float *const qg = qcvm->globals;
-	qc::tag_token_respawn ();
+	qc::tag_token_respawn (game::self ());
 	QCPP_DONEG();
 }
 void tag_token_fall ()

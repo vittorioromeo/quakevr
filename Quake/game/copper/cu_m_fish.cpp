@@ -1256,102 +1256,102 @@ void cu_f_death21 ()
 }
 
 // copper/cu_m_fish.qc:218
-void cu_f_pain1 ()
+void cu_f_pain1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_f_pain1);
 	// void() cu_f_pain1 =[ $pain1, cu_f_pain2 ] {cu_nmfast(); cu_ai_nop();}
 	QCPP_STATE(57.0f, G->cu_f_pain2);
-	qc::cu_nmfast (game::self ());
-	qc::cu_ai_nop (game::self ());
+	qc::cu_nmfast (self);
+	qc::cu_ai_nop (self);
 }
 
 // copper/cu_m_fish.qc:219
-void cu_f_pain2 ()
+void cu_f_pain2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_f_pain2);
 	// void() cu_f_pain2 =[ $pain2, cu_f_pain3 ] {cu_nmfast(); cu_ai_pain(6);}
 	QCPP_STATE(58.0f, G->cu_f_pain3);
-	qc::cu_nmfast (game::self ());
-	qc::cu_ai_pain (6.0f);
+	qc::cu_nmfast (self);
+	qc::cu_ai_pain (self, 6.0f);
 }
 
 // copper/cu_m_fish.qc:220
-void cu_f_pain3 ()
+void cu_f_pain3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_f_pain3);
 	// void() cu_f_pain3 =[ $pain3, cu_f_pain4 ] {cu_nmfast(); cu_ai_pain(6);}
 	QCPP_STATE(59.0f, G->cu_f_pain4);
-	qc::cu_nmfast (game::self ());
-	qc::cu_ai_pain (6.0f);
+	qc::cu_nmfast (self);
+	qc::cu_ai_pain (self, 6.0f);
 }
 
 // copper/cu_m_fish.qc:221
-void cu_f_pain4 ()
+void cu_f_pain4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_f_pain4);
 	// void() cu_f_pain4 =[ $pain4, cu_f_pain5 ] {cu_nmfast(); cu_ai_pain(6);}
 	QCPP_STATE(60.0f, G->cu_f_pain5);
-	qc::cu_nmfast (game::self ());
-	qc::cu_ai_pain (6.0f);
+	qc::cu_nmfast (self);
+	qc::cu_ai_pain (self, 6.0f);
 }
 
 // copper/cu_m_fish.qc:222
-void cu_f_pain5 ()
+void cu_f_pain5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_f_pain5);
 	// void() cu_f_pain5 =[ $pain5, cu_f_pain6 ] {cu_nmfast(); cu_ai_pain(6);}
 	QCPP_STATE(61.0f, G->cu_f_pain6);
-	qc::cu_nmfast (game::self ());
-	qc::cu_ai_pain (6.0f);
+	qc::cu_nmfast (self);
+	qc::cu_ai_pain (self, 6.0f);
 }
 
 // copper/cu_m_fish.qc:223
-void cu_f_pain6 ()
+void cu_f_pain6 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_f_pain6);
 	// void() cu_f_pain6 =[ $pain6, cu_f_pain7 ] {cu_nmfast(); cu_ai_pain(6);}
 	QCPP_STATE(62.0f, G->cu_f_pain7);
-	qc::cu_nmfast (game::self ());
-	qc::cu_ai_pain (6.0f);
+	qc::cu_nmfast (self);
+	qc::cu_ai_pain (self, 6.0f);
 }
 
 // copper/cu_m_fish.qc:224
-void cu_f_pain7 ()
+void cu_f_pain7 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_f_pain7);
 	// void() cu_f_pain7 =[ $pain7, cu_f_pain8 ] {cu_nmfast(); cu_ai_pain(6);}
 	QCPP_STATE(63.0f, G->cu_f_pain8);
-	qc::cu_nmfast (game::self ());
-	qc::cu_ai_pain (6.0f);
+	qc::cu_nmfast (self);
+	qc::cu_ai_pain (self, 6.0f);
 }
 
 // copper/cu_m_fish.qc:225
-void cu_f_pain8 ()
+void cu_f_pain8 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_f_pain8);
 	// void() cu_f_pain8 =[ $pain8, cu_f_pain9 ] {cu_nmfast(); cu_ai_pain(6);}
 	QCPP_STATE(64.0f, G->cu_f_pain9);
-	qc::cu_nmfast (game::self ());
-	qc::cu_ai_pain (6.0f);
+	qc::cu_nmfast (self);
+	qc::cu_ai_pain (self, 6.0f);
 }
 
 // copper/cu_m_fish.qc:226
-void cu_f_pain9 ()
+void cu_f_pain9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_f_pain9);
 	// void() cu_f_pain9 =[ $pain9, cu_f_run1 ]  {cu_nmfast(); cu_ai_pain(6);}
 	QCPP_STATE(65.0f, G->cu_f_run1);
-	qc::cu_nmfast (game::self ());
-	qc::cu_ai_pain (6.0f);
+	qc::cu_nmfast (self);
+	qc::cu_ai_pain (self, 6.0f);
 }
 
 // copper/cu_m_fish.qc:229
@@ -1365,14 +1365,14 @@ void cu_fish_pain (Ent self, Ent, float)
 		return;
 	}
 	// cu_f_pain1 ();
-	qc::cu_f_pain1();
+	qc::cu_f_pain1(game::self ());
 	// cu_PainFinished(1);
 	qc::cu_PainFinished(self, 1.0f);
 	// }
 }
 
 // copper/cu_m_fish.qc:236
-void cu_fish_throwgib ()
+void cu_fish_throwgib (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_fish_throwgib);
@@ -1388,7 +1388,7 @@ void cu_fish_throwgib ()
 	// cu_mvel_z = random() * 256;
 	cu_mvel.z = qbi::random() * 256.0f;
 	// cu_meat = cu_ThrowGib("progs/zom_gib.mdl", cu_mvel);
-	cu_meat = qc::cu_ThrowGib(game::self (), QSTRS(55616, "progs/zom_gib.mdl"), cu_mvel).ofs ();
+	cu_meat = qc::cu_ThrowGib(self, QSTRS(55616, "progs/zom_gib.mdl"), cu_mvel).ofs ();
 	// cu_meat.cu_lifetime_finished = time + 1;
 	Ent (cu_meat).set (&qfields::cu_lifetime_finished, G->time + 1.0f);
 	// }
@@ -1421,11 +1421,11 @@ void cu_fish_gib (Ent self)
 	// sound (self, cu_CHAN_VOICE, "player/tornoff2.wav", 1, cu_ATTN_NORM);
 	qc::sound(self, G->VR_ATT_DAGGER_, QSTRS(55763, "player/tornoff2.wav"), 1.0f, G->TRUE_);
 	// cu_fish_throwgib();
-	qc::cu_fish_throwgib();
+	qc::cu_fish_throwgib(game::self ());
 	// cu_fish_throwgib();
-	qc::cu_fish_throwgib();
+	qc::cu_fish_throwgib(game::self ());
 	// cu_fish_throwgib();
-	qc::cu_fish_throwgib();
+	qc::cu_fish_throwgib(game::self ());
 	// remove(self);
 	bi::remove (self);
 	// }
@@ -2230,55 +2230,55 @@ void cu_f_death21 ()
 void cu_f_pain1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_f_pain1 ();
+	qc::cu_f_pain1 (game::self ());
 	QCPP_DONEG();
 }
 void cu_f_pain2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_f_pain2 ();
+	qc::cu_f_pain2 (game::self ());
 	QCPP_DONEG();
 }
 void cu_f_pain3 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_f_pain3 ();
+	qc::cu_f_pain3 (game::self ());
 	QCPP_DONEG();
 }
 void cu_f_pain4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_f_pain4 ();
+	qc::cu_f_pain4 (game::self ());
 	QCPP_DONEG();
 }
 void cu_f_pain5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_f_pain5 ();
+	qc::cu_f_pain5 (game::self ());
 	QCPP_DONEG();
 }
 void cu_f_pain6 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_f_pain6 ();
+	qc::cu_f_pain6 (game::self ());
 	QCPP_DONEG();
 }
 void cu_f_pain7 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_f_pain7 ();
+	qc::cu_f_pain7 (game::self ());
 	QCPP_DONEG();
 }
 void cu_f_pain8 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_f_pain8 ();
+	qc::cu_f_pain8 (game::self ());
 	QCPP_DONEG();
 }
 void cu_f_pain9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_f_pain9 ();
+	qc::cu_f_pain9 (game::self ());
 	QCPP_DONEG();
 }
 void cu_fish_pain ()
@@ -2290,7 +2290,7 @@ void cu_fish_pain ()
 void cu_fish_throwgib ()
 {
 	float *const qg = qcvm->globals;
-	qc::cu_fish_throwgib ();
+	qc::cu_fish_throwgib (game::self ());
 	QCPP_DONEG();
 }
 void cu_fish_gib ()

@@ -227,14 +227,14 @@ void item_random_powerup (Ent self)
 }
 
 // rogue_random.qc:120
-void random_regen ()
+void random_regen (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::random_regen);
 	// random_pick_type();
-	qc::random_pick_type (game::self ());
+	qc::random_pick_type (self);
 	// SUB_regen();
-	qc::SUB_regen (game::self ());
+	qc::SUB_regen (self);
 	// };
 }
 } // namespace qc
@@ -257,7 +257,7 @@ void item_random_powerup ()
 void random_regen ()
 {
 	float *const qg = qcvm->globals;
-	qc::random_regen ();
+	qc::random_regen (game::self ());
 	QCPP_DONEG();
 }
 } // namespace qct

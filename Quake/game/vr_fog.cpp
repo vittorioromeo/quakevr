@@ -207,7 +207,7 @@ void MG_trigger_fog_activate (Ent self)
 }
 
 // vr_fog.qc:99
-void MG_trigger_fog_use ()
+void MG_trigger_fog_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_trigger_fog_use);
@@ -217,7 +217,7 @@ void MG_trigger_fog_use ()
 	// other = activator;
 	G->other = G->activator;
 	// MG_trigger_fog_activate();
-	qc::MG_trigger_fog_activate(game::self ());
+	qc::MG_trigger_fog_activate(self);
 	// other = oother;
 	G->other = Ent (oother);
 	// };
@@ -422,7 +422,7 @@ void MG_trigger_fog_activate ()
 void MG_trigger_fog_use ()
 {
 	float *const qg = qcvm->globals;
-	qc::MG_trigger_fog_use ();
+	qc::MG_trigger_fog_use (game::self ());
 	QCPP_DONEG();
 }
 void trigger_fog ()

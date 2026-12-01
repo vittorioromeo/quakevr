@@ -284,7 +284,7 @@ void VR_PE_PoleFrame ()
 	if ((G->vr_et_s == 1.0f) && (t > 0.800000012f))
 	{
 		// VR_Test_Check(VR_PoleHeld(h), sprintf("%s held in the main hand (a pole weapon; holds %g)", vr_pe_name, VRGetEntWeapon(p, h)));
-		t0 = qc::VR_PoleHeld(h);
+		t0 = qc::VR_PoleHeld(game::self (), h);
 		bi::sprintf (QSTRS(59972, "%s held in the main hand (a pole weapon; holds %g)"), G->vr_pe_name, (E(p)->weapon * (h != G->cVR_OffHand)) + (E(p)->weapon2 * (h == G->cVR_OffHand)));
 		qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));
 		// localcmd("vr_embed_probe reset\n");
@@ -869,7 +869,7 @@ void VR_VS_Frame ()
 	if ((G->vr_vs_s == 1.0f) && t1)
 	{
 		// if(!VR_PoleHeld(cVR_MainHand) || vr_vs_cm == (vr_et_case == 0 ? 1 : 2))
-		t0 = !qc::VR_PoleHeld(G->TRUE_);
+		t0 = !qc::VR_PoleHeld(game::self (), G->TRUE_);
 		if (!QI(t0))
 		{
 			if (G->vr_et_case == 0.0f)
@@ -885,7 +885,7 @@ void VR_VS_Frame ()
 		if (t0 || t1)
 		{
 			// VR_Test_Check(VR_PoleHeld(cVR_MainHand), sprintf("%s held in the main hand (a pole weapon; holds %g)", vr_pe_name, VRGetEntWeapon(p, cVR_MainHand)));
-			t0 = qc::VR_PoleHeld(G->TRUE_);
+			t0 = qc::VR_PoleHeld(game::self (), G->TRUE_);
 			t1 = E(p)->weapon;
 			bi::sprintf (QSTRS(59972, "%s held in the main hand (a pole weapon; holds %g)"), G->vr_pe_name, t1 + (E(p)->weapon2 * 0.0f));
 			qc::VR_Test_Check(t0, Str (QI(F(OFS_RETURN))));

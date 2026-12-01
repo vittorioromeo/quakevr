@@ -209,7 +209,7 @@ Str BotName (Ent self, float r)
 }
 
 // frikbot/bot_misc.qc:154
-Str PickARandomName ()
+Str PickARandomName (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::PickARandomName);
@@ -233,7 +233,7 @@ Str PickARandomName ()
 		// test = ceil(random() * 16);
 		test = qbi::ceil(qbi::random() * 16.0f);
 		// h = BotName(test);
-		h = qc::BotName(game::self (), test).id ();
+		h = qc::BotName(self, test).id ();
 		// t = find(world, netname, h);
 		t = bi::find (G->world, fld::netname, Str (h)).ofs ();
 		// if(t == world)
@@ -1182,7 +1182,7 @@ void BotName ()
 void PickARandomName ()
 {
 	float *const qg = qcvm->globals;
-	I(OFS_RETURN) = qc::PickARandomName ().id ();
+	I(OFS_RETURN) = qc::PickARandomName (game::self ()).id ();
 }
 void bot_start_topic ()
 {

@@ -474,15 +474,15 @@ void VR_DG_Frame ()
 			// makevectors(p.v_angle);
 			bi::makevectors (E(p)->v_angle);
 			// vr_ets_g[0] = VR_ETS_Head(p, VR_ETS_OnLine(0));
-			QSETV(OFS_RETURN, qc::VR_ETS_OnLine(0.0f));
+			QSETV(OFS_RETURN, qc::VR_ETS_OnLine(game::self (), 0.0f));
 			G->vr_ets_g[0] = qc::VR_ETS_Head(Ent (p), QV(OFS_RETURN)).ofs ();
 			// vr_ets_g[1] = VR_ETS_Gib(p, VR_ETS_OnLine(0));
-			QSETV(OFS_RETURN, qc::VR_ETS_OnLine(0.0f));
+			QSETV(OFS_RETURN, qc::VR_ETS_OnLine(game::self (), 0.0f));
 			G->vr_ets_g[1] = qc::VR_ETS_Gib(Ent (p), QV(OFS_RETURN)).ofs ();
 			// vr_ets_g[1].vr_prop_mass = 12.4; // (a soldier's leg)
 			Ent (G->vr_ets_g[1]).set (&qfields::vr_prop_mass, 12.3999996f);
 			// vr_ets_g[2] = VR_ETS_Gib(p, VR_ETS_OnLine(0));
-			QSETV(OFS_RETURN, qc::VR_ETS_OnLine(0.0f));
+			QSETV(OFS_RETURN, qc::VR_ETS_OnLine(game::self (), 0.0f));
 			G->vr_ets_g[2] = qc::VR_ETS_Gib(Ent (p), QV(OFS_RETURN)).ofs ();
 			// VR_ET_To(2);
 			qc::VR_ET_To(2.0f);

@@ -206,12 +206,12 @@ void item_healthvial (Ent self)
 The health vial's old name (Arcane Dimensions).
 */
 // vr_ad_items.qc:94
-void item_healthgem ()
+void item_healthgem (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_healthgem);
 	// void() item_healthgem = { item_healthvial(); };
-	qc::item_healthvial (game::self ());
+	qc::item_healthvial (self);
 }
 
 // vr_ad_items.qc:102
@@ -1310,7 +1310,7 @@ void item_healthvial ()
 void item_healthgem ()
 {
 	float *const qg = qcvm->globals;
-	qc::item_healthgem ();
+	qc::item_healthgem (game::self ());
 	QCPP_DONEG();
 }
 void VR_AD_ArtifactItems ()

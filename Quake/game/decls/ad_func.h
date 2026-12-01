@@ -136,7 +136,7 @@ void ad_func_plat_off (game::Ent);
 void ad_func_plat_disable (game::Ent);
 void ad_func_plat_blocked ();
 void ad_func_plat ();
-void ad_plat_hit_bottom ();
+void ad_plat_hit_bottom (game::Ent);
 void ad_func_train_stop (game::Ent);
 glm::vec3 ad_func_train_origin (game::Ent, game::Ent);
 void ad_func_train_pause ();

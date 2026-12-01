@@ -415,7 +415,7 @@ void ad_f_pain2 (Ent self)
 	// if (self.ad_walkframe > 1) ad_ai_pain(self.ad_move_state_y/2);
 	if (self->ad_walkframe > 1.0f)
 	{
-		qc::ad_ai_pain(self->ad_move_state.y / 2.0f);
+		qc::ad_ai_pain(game::self (), self->ad_move_state.y / 2.0f);
 	}
 	// };
 }
@@ -463,12 +463,12 @@ void ad_fish_pain (Ent self, Ent, Ent, float)
 }
 
 // ad/ad_mon_fish.qc:174
-void ad_f_deathend ()
+void ad_f_deathend (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_f_deathend);
 	// void() ad_f_deathend = { ad_monster_deadbody_check(); };
-	qc::ad_monster_deadbody_check (game::self ());
+	qc::ad_monster_deadbody_check (self);
 }
 
 // ad/ad_mon_fish.qc:177
@@ -509,7 +509,7 @@ void ad_f_death2 ()
 	// if (self.ad_walkframe > 19) ad_f_deathend();
 	if (E(G->self)->ad_walkframe > 19.0f)
 	{
-		qc::ad_f_deathend();
+		qc::ad_f_deathend(game::self ());
 	}
 	// };
 }
@@ -817,7 +817,7 @@ void ad_fish_pain ()
 void ad_f_deathend ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_f_deathend ();
+	qc::ad_f_deathend (game::self ());
 	QCPP_DONEG();
 }
 void ad_f_death2 ()

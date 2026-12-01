@@ -753,23 +753,23 @@ void ad_pyro_fire (Ent self)
 }
 
 // ad/ad_mon_pyro.qc:237
-void ad_pyro_atk1 ()
+void ad_pyro_atk1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pyro_atk1);
 	// void() ad_pyro_atk1 =[ $attack1, ad_pyro_atk2 ] {ad_ai_face();};
 	QCPP_STATE(31.0f, G->ad_pyro_atk2);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_pyro.qc:238
-void ad_pyro_atk2 ()
+void ad_pyro_atk2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pyro_atk2);
 	// void() ad_pyro_atk2 =[ $attack3, ad_pyro_atk3 ] {ad_ai_face();};
 	QCPP_STATE(33.0f, G->ad_pyro_atk3);
-	qc::ad_ai_face (game::self ());
+	qc::ad_ai_face (self);
 }
 
 // ad/ad_mon_pyro.qc:239
@@ -1091,23 +1091,23 @@ void ad_pyro_die3 ()
 }
 
 // ad/ad_mon_pyro.qc:312
-void ad_pyro_die4 ()
+void ad_pyro_die4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pyro_die4);
 	// void() ad_pyro_die4 =[ $death4, ad_pyro_die5 ] {ad_ai_forward(14);};
 	QCPP_STATE(44.0f, G->ad_pyro_die5);
-	qc::ad_ai_forward (game::self (), 14.0f);
+	qc::ad_ai_forward (self, 14.0f);
 }
 
 // ad/ad_mon_pyro.qc:313
-void ad_pyro_die5 ()
+void ad_pyro_die5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pyro_die5);
 	// void() ad_pyro_die5 =[ $death5, ad_pyro_die6 ] {ad_ai_forward(2);};
 	QCPP_STATE(45.0f, G->ad_pyro_die6);
-	qc::ad_ai_forward (game::self (), 2.0f);
+	qc::ad_ai_forward (self, 2.0f);
 }
 
 // ad/ad_mon_pyro.qc:314
@@ -1138,63 +1138,63 @@ void ad_pyro_die8 ()
 }
 
 // ad/ad_mon_pyro.qc:317
-void ad_pyro_die9 ()
+void ad_pyro_die9 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pyro_die9);
 	// void() ad_pyro_die9 =[ $death9, ad_pyro_die10 ] {ad_ai_forward(3);};
 	QCPP_STATE(49.0f, G->ad_pyro_die10);
-	qc::ad_ai_forward (game::self (), 3.0f);
+	qc::ad_ai_forward (self, 3.0f);
 }
 
 // ad/ad_mon_pyro.qc:318
-void ad_pyro_die10 ()
+void ad_pyro_die10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pyro_die10);
 	// void() ad_pyro_die10 =[ $death10, ad_pyro_die11 ] {ad_ai_forward(5);};
 	QCPP_STATE(50.0f, G->ad_pyro_die11);
-	qc::ad_ai_forward (game::self (), 5.0f);
+	qc::ad_ai_forward (self, 5.0f);
 }
 
 // ad/ad_mon_pyro.qc:319
-void ad_pyro_die11 ()
+void ad_pyro_die11 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pyro_die11);
 	// void() ad_pyro_die11 =[ $death11, ad_pyro_die12 ] {ad_ai_forward(5);};
 	QCPP_STATE(51.0f, G->ad_pyro_die12);
-	qc::ad_ai_forward (game::self (), 5.0f);
+	qc::ad_ai_forward (self, 5.0f);
 }
 
 // ad/ad_mon_pyro.qc:320
-void ad_pyro_die12 ()
+void ad_pyro_die12 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pyro_die12);
 	// void() ad_pyro_die12 =[ $death12, ad_pyro_die13 ] {ad_ai_forward(5);};
 	QCPP_STATE(52.0f, G->ad_pyro_die13);
-	qc::ad_ai_forward (game::self (), 5.0f);
+	qc::ad_ai_forward (self, 5.0f);
 }
 
 // ad/ad_mon_pyro.qc:321
-void ad_pyro_die13 ()
+void ad_pyro_die13 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pyro_die13);
 	// void() ad_pyro_die13 =[ $death13, ad_pyro_die14 ] {ad_monster_death_postcheck();};
 	QCPP_STATE(53.0f, G->ad_pyro_die14);
-	qc::ad_monster_death_postcheck (game::self ());
+	qc::ad_monster_death_postcheck (self);
 }
 
 // ad/ad_mon_pyro.qc:322
-void ad_pyro_die14 ()
+void ad_pyro_die14 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pyro_die14);
 	// void() ad_pyro_die14 =[ $death14, ad_pyro_die14 ] {ad_monster_deadbody_check();};
 	QCPP_STATE(54.0f, G->ad_pyro_die14);
-	qc::ad_monster_deadbody_check (game::self ());
+	qc::ad_monster_deadbody_check (self);
 }
 
 // ad/ad_mon_pyro.qc:325
@@ -1287,23 +1287,23 @@ void ad_pyro_fdie9 ()
 }
 
 // ad/ad_mon_pyro.qc:335
-void ad_pyro_fdie10 ()
+void ad_pyro_fdie10 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pyro_fdie10);
 	// void() ad_pyro_fdie10 =[ $fdeath10, ad_pyro_fdie11 ] {ad_monster_death_postcheck();};
 	QCPP_STATE(64.0f, G->ad_pyro_fdie11);
-	qc::ad_monster_death_postcheck (game::self ());
+	qc::ad_monster_death_postcheck (self);
 }
 
 // ad/ad_mon_pyro.qc:336
-void ad_pyro_fdie11 ()
+void ad_pyro_fdie11 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pyro_fdie11);
 	// void() ad_pyro_fdie11 =[ $fdeath11, ad_pyro_fdie11 ] {ad_monster_deadbody_check();};
 	QCPP_STATE(65.0f, G->ad_pyro_fdie11);
-	qc::ad_monster_deadbody_check (game::self ());
+	qc::ad_monster_deadbody_check (self);
 }
 
 // ad/ad_mon_pyro.qc:340
@@ -1858,13 +1858,13 @@ void ad_pyro_fire ()
 void ad_pyro_atk1 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_pyro_atk1 ();
+	qc::ad_pyro_atk1 (game::self ());
 	QCPP_DONEG();
 }
 void ad_pyro_atk2 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_pyro_atk2 ();
+	qc::ad_pyro_atk2 (game::self ());
 	QCPP_DONEG();
 }
 void ad_pyro_atk3 ()
@@ -2014,13 +2014,13 @@ void ad_pyro_die3 ()
 void ad_pyro_die4 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_pyro_die4 ();
+	qc::ad_pyro_die4 (game::self ());
 	QCPP_DONEG();
 }
 void ad_pyro_die5 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_pyro_die5 ();
+	qc::ad_pyro_die5 (game::self ());
 	QCPP_DONEG();
 }
 void ad_pyro_die6 ()
@@ -2044,37 +2044,37 @@ void ad_pyro_die8 ()
 void ad_pyro_die9 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_pyro_die9 ();
+	qc::ad_pyro_die9 (game::self ());
 	QCPP_DONEG();
 }
 void ad_pyro_die10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_pyro_die10 ();
+	qc::ad_pyro_die10 (game::self ());
 	QCPP_DONEG();
 }
 void ad_pyro_die11 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_pyro_die11 ();
+	qc::ad_pyro_die11 (game::self ());
 	QCPP_DONEG();
 }
 void ad_pyro_die12 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_pyro_die12 ();
+	qc::ad_pyro_die12 (game::self ());
 	QCPP_DONEG();
 }
 void ad_pyro_die13 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_pyro_die13 ();
+	qc::ad_pyro_die13 (game::self ());
 	QCPP_DONEG();
 }
 void ad_pyro_die14 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_pyro_die14 ();
+	qc::ad_pyro_die14 (game::self ());
 	QCPP_DONEG();
 }
 void ad_pyro_fdie1 ()
@@ -2134,13 +2134,13 @@ void ad_pyro_fdie9 ()
 void ad_pyro_fdie10 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_pyro_fdie10 ();
+	qc::ad_pyro_fdie10 (game::self ());
 	QCPP_DONEG();
 }
 void ad_pyro_fdie11 ()
 {
 	float *const qg = qcvm->globals;
-	qc::ad_pyro_fdie11 ();
+	qc::ad_pyro_fdie11 (game::self ());
 	QCPP_DONEG();
 }
 void ad_pyro_die ()

@@ -359,7 +359,7 @@ s794990:
 			// cu_W_SelectBestWeapon();
 s794992:
 			frame.loop ();
-			qc::cu_W_SelectBestWeapon();
+			qc::cu_W_SelectBestWeapon(game::self ());
 			// break;
 			goto s795128;
 			// cu_W_SelectLastWeapon();
