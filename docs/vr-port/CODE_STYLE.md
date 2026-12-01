@@ -1,8 +1,40 @@
 # Code conventions (Quake/vr)
 
-How the VR module keeps state, and what it builds on. The rest of the style (formatting, naming, comments) is the
-surrounding code's: read a neighbouring file and write like it. Where a feature lives, a frame's flow and where new
-code goes: [ARCHITECTURE.md](ARCHITECTURE.md).
+How the VR module keeps state, and what it builds on. Formatting is clang-format's (next section); the rest of the
+style (naming, comments) is the surrounding code's: read a neighbouring file and write like it. Where a feature lives,
+a frame's flow and where new code goes: [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Formatting and clang-tidy
+
+Our first-party C/C++ is clang-formatted and clang-tidy-checked (his ask, 2026-12-01: "automatic clang-format and
+clang-tidy checks to our first-party code", from Zancle's configurations). The tools are Visual Studio's own LLVM
+(`VC/Tools/Llvm/x64/bin`, found as the toolchain finds clang-cl: `qvr_paths.find_llvm`, `QVR_LLVM_DIR` to override).
+
+- **Scope**: `Misc/quakevr/clang_scope.txt`, one list both checks read: `Quake/vr/vr_*`, `Quake/game/**` (not its
+  generated `gview/`, `decls/`, `game_bi.h`, `game_consts.h`, `game_frames.*`, `game_gview_check.cpp`, nor the big
+  tables `game_defs.cpp`, `game_table.cpp`), the 24 split headers (`Quake/q_*.h`, `client_seat.h`, ...; not the
+  generated `q_glapi.h`), `Tools/qvr_checks`. Out: Ironwail's own files and every hook in them, `Quake/vr/iw/*.c`,
+  `Quake/vr/external`, `Quake/thirdparty`, generated files (`Quake/vr/cvars`, `Quake/vr/tunables`, the generated
+  `vr_*.inc` data: their generator's output is the truth). A new generated file goes into the list as a `-` line.
+- **Configs**: `.clang-format` and `.clang-tidy` at the root, Zancle's with our changes marked `QVR:` (the first
+  reformat changed whitespace and comments only: no include sorting, qualifier moves, semicolon removal, digit
+  separators or string splitting; the tidy checks Zancle's minus the ones that flood, with their counts).
+- **Gates**: code laid out as a table or aligned by hand (tunables/cvars rows, menu rows, `.inc` data, constant
+  blocks, matrices, ASCII diagrams in code) goes between `// clang-format off` and `// clang-format on` lines (the
+  comment exactly so, a reason on the line above); a file that is all table gets one gate at its top. Gate a new table
+  before formatting it, not after.
+- **Run**: `qvr format` (the changed files: since the merge base with origin/next, committed or not, and new ones),
+  `qvr format -All`, `qvr format -Fix` (formats them in place); the same as `python Misc/quakevr/clang_checks.py
+  format [--all] [--fix] [files]` or `qvr_checks format`. The kit's build and the ship run it on the changed files
+  (`qvr_checks all`: FORMAT CHECK FAILED). `qvr tidy [-All] [-Fix]` / `clang_checks.py tidy` / `qvr_checks tidy`:
+  clang-tidy over the changed `.c`/`.cpp` files (and the in-scope headers they include) with the root
+  `compile_commands.json` (`qvr compdb`; made when missing); on demand, not in the build (a few seconds a file).
+  Findings already there are in `Misc/quakevr/clang_tidy_baseline.txt` (a file's count of a check may only shrink):
+  fix a new one, or `// NOLINT(check): why`.
+- **The reformat** is one mechanical commit, "clang-format first-party code", in `.git-blame-ignore-revs`
+  (`git config blame.ignoreRevsFile .git-blame-ignore-revs`). `python Misc/quakevr/format_all.py --commit` makes it,
+  `--redo` makes it again on a newer origin/next, `--check-tokens REV` proves it changed no token. A branch from
+  before it: merge it, then `qvr format -Fix` your changed files.
 
 ## Includes and the build's speed
 
