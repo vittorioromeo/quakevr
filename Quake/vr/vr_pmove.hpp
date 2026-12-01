@@ -16,6 +16,7 @@
 #include "bspfile.h"
 #include "world.h"
 #include "vr_slide.hpp"
+#include "vr_walljump.hpp"
 
 namespace qvr::pmove
 {
@@ -83,6 +84,7 @@ struct Rules
     float crawlMost{120.f};      // ... its speed at most (vr_prone_crawl_max_speed)
     bool slide{false};           // a headset's slide runs in the moves (vr_slide.cpp: not flatscreen, not lying down; B14)
     slide::Tuning slideTuning;   // ... on the server's numbers
+    walljump::Tuning wallJump;   // wall jumps (vr_walljump.hpp; .on: vr_walljump, a server rule)
 };
 
 // VR_AfterCrawlMove's crawl (vr_physics_water.cpp; archive/ROUND24.md, "Crawling with the arms"): how quickly, per second, the
@@ -264,6 +266,7 @@ struct Body
     slide::Slide slide;                    // the slide (Rules::slide: slide::move in each walking move; B14) ...
     double slideClock{0.0};                // ... its clock at the move (the server's time; a replay's own from 0)
     float staminaLeft{1e9f};               // ... the stamina he has (a slide too tired for its first part does not start)
+    walljump::State wallJump;              // wall jumps' memory (vr_walljump.hpp)
 
     virtual ~Body() = default;
     // The map's contents at a point (SV_PointContents: the world's, a current as water).
@@ -309,6 +312,9 @@ struct Body
         staminaLeft -= part;
         return 1.f;
     }
+    // He jumped off a wall (vr_walljump.hpp: his velocity already set): the stamina (the server's QuakeC pays it), the
+    // grunt, the foot's knock and his client's kick are the server's.
+    virtual void wallJumped(const walljump::Kick& k) { staminaLeft -= k.cost; }
 };
 
 // Walls and floors met during the last playerMove (a prediction's "flat ground": none but the floor, no step).
