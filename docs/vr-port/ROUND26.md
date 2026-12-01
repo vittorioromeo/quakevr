@@ -14874,3 +14874,33 @@ so that pushes are 60% strong as what they are now."
 - VR: DLSS is flat-only (vr_dlss.hpp), so nothing changes for the eyes (vr_upscale_sharpness keeps sharpening FSR/NIS, and RCAS at scale 1 with vr_upscale_sharpen_native). A VR mock run with Upscaling DLSS chosen and FSR sharpening on the eyes ran clean.
 - Tests: vr_dlss_test checks the sharpen passes (every frame above 0, none at 0); dlss_test.sh's DLAA case now runs at Sharpening 0 (4/0 runs, real DLSS). split_upscale_test.sh 94/0, flatscale_test.sh 18/0, settings_page_test 23/0. Flat pair (DLSS Quality, e1m1 start, sharpness 0 vs 0.5, same frame): mean abs diff 0.23/255, 0.4% pixels > 2, Laplacian energy 6.65 -> 7.42 (+12%).
 - Open: the 0.5 default now sharpens DLSS players' view too (it was ignored before); 0 turns it off.
+
+## Flat kick looking almost straight down stomps (branch agent/kickstomp, 2026-12-01)
+
+His words (words_1201flat2 item 2): "make the kick action perform a stomp when looking almost straight down (add
+tolerance), so that I can stomp enemies on the ground? Should deal roughly the same damage as a punch and have a lower
+stamina cost than a front kick."
+
+- **What:** on the ground with the camera `vr_flat_kick_stomp_pitch` (60) degrees or more down, the kick key stomps: the
+  same chamber (knee up), then the foot stamps down onto the spot `vr_flat_kick_stomp_ahead` (14 u) ahead, on the body
+  stomped or the floor (`_foot_up` 3 u over it), sole down; the trunk lean and view move are `_body` (0.3) of the kick's.
+  In the air it stays a jumping kick. Under the threshold the front kick (with kickaim's capped tilt) is unchanged.
+- **Game:** impulse 114 -> `VR_FlatStomp` (vr_melee_bash.cpp): `qvr::flatkick::stompAim` picks the nearest knocked-down
+  enemy (`vr_knockdown`) or monster corpse (health <= 0) that takes damage, lying on his floor within `_radius` (20 u) of
+  the spot; a standing enemy is never stomped. It takes a punch's melee hit from the foot (`VR_FlatKick_Melee`, the
+  kick's punch path) for a punch's damage: `vr_dmg_fist` x `vr_melee_dmg_multiplier` x quad's (W_FistMelee's
+  VRMeleeDmg base without a swing's speed factors), times `_damage` (1): 11 by default. Stamina: the front kick's x
+  `_stamina` (0.5): 15 vs the kick's 30; a stomp that meets nothing pays Blows: Miss Stamina of it (3).
+- **Tunables:** Debug > Tunables, "Front Kick: Stomp: ..." rows (Look Down From, Ahead, Reach, Damage, Stamina, Foot
+  Height, Body Share). `vr_flatplay_debug 1` prints each stomp ("flatstomp: ...") and when the game is told.
+- **Files:** vr_flatkick.cpp (press, leg, footToes, view/lean share, impulse), vr_flatkick.hpp, vr_flatkick_stomp.cpp
+  (stompAim, the report, the test), vr_melee_bash.cpp, weapons.cpp (impulse 114), decls/vr_melee.h.
+- **Test** `vr_flat_kick_stomp_test` (Debug > Tests > Front Kick Stomp Test; -flatscreenmode, vrtesthall): threshold
+  logic; a downed grunt stomped (11 asked = a punch's, 11 lost, stamina 15 < kick 30, no front kick); a standing grunt
+  4 u ahead not stomped (health kept, 3 paid); a corpse stomped; 5 deg under the threshold a front kick. 12/0 (the last 4 runs
+  in a row; two runs before them ended exit=1 with no output, cause not seen). Scene `flatkick_stomp`. vr_flat_kick_tilt_test's steep kick now looks min(80, threshold - 2) down (past
+  the threshold it would stomp): 12/0.
+- **Open:** a stomp on a corpse is a melee hit (sound, blood) but its health does not drop (T_Damage_VRMelee on a
+  corpse). A stomp that meets nothing plays no floor thud. Two early runs of the stomp test timed out with the game's
+  stomp never counted (impulse not seen); not reproduced in 6 later runs. vr_flat_kick_test fails 1 check (knockdown
+  chance kick 0.388 vs want 0.413) with the stomp off too: not this branch (since kickpush3 or later).
